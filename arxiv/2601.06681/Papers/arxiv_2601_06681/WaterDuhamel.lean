@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Maciej Tadej, Ricardo Martinez-Garcia,
    Michael Hecht, "Extinction and persistence criteria in non-local Klausmeier model of
-   vegetation dynamics on flat landscapes", arXiv:2601.06681 (v1),
+   vegetation dynamics on flat landscapes", arXiv:2601.06681 (v2),
    https://arxiv.org/abs/2601.06681. Original paper copyright (c) 2026 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -22,12 +22,12 @@ import Mathlib.MeasureTheory.Integral.IntervalIntegral.Basic
 import Mathlib.MeasureTheory.Integral.IntervalIntegral.FundThmCalculus
 
 /-!
-# Water Duhamel Operator, $L^\infty$ Estimates, and Gauge-Shifted Invariance (arXiv:2601.06681v1)
+# Water Duhamel Operator, $L^\infty$ Estimates, and Gauge-Shifted Invariance (arXiv:2601.06681v2)
 
 This module constructs and analyzes the `DirichletC0Space` ($C_0(\Omega)$)-valued Duhamel
 integral operator for the linear water equation $\partial_t w = \mathcal{B} w + g(t)$
 ($\mathcal{B} = d_w \Delta - I$) with forcing $g \in C([0, T]; C_{0,\Omega}(\mathbb{R}^n))
-\subset L^1((0, T); L^1(\Omega)) \cap L^\infty((0, T) \times \Omega)$ from `arXiv:2601.06681v1`,
+\subset L^1((0, T); L^1(\Omega)) \cap L^\infty((0, T) \times \Omega)$ from `arXiv:2601.06681v2`,
 proved under standard Lean axioms.
 
 ## Main declarations

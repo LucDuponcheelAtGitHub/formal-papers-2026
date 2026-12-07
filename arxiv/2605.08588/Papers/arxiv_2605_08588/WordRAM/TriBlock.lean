@@ -177,12 +177,13 @@ theorem ceilDiv_div_three_le_five {m s : ℕ} (hs : 3 ≤ s) (hm : m ≤ s) :
 
 namespace TriBlock
 
-/-- Number of caller registers (protocol `0..12` plus scratch `13..36`). -/
-abbrev callerRegs : ℕ := 37
+/-- Number of caller registers (protocol `0..12`, reserved witness slots `13..14`, and
+scratch `15..38`). -/
+abbrev callerRegs : ℕ := 39
 /-- Total register count `callerRegs + (r + 4)` including the `TriCallee r` bank. -/
 abbrev totalRegs (r : ℕ) : ℕ := callerRegs + (r + 4)
 
-theorem callerRegs_eq : callerRegs = 37 := rfl
+theorem callerRegs_eq : callerRegs = 39 := rfl
 
 theorem totalRegs_eq (r : ℕ) : totalRegs r = callerRegs + (r + 4) := rfl
 
@@ -213,54 +214,54 @@ abbrev rMat {r : ℕ} : Fin (totalRegs r) := ⟨11, by unfold totalRegs callerRe
 /-- Protocol register `12`: sticky Boolean output flag `rOut`. -/
 abbrev rOut {r : ℕ} : Fin (totalRegs r) := ⟨12, by unfold totalRegs callerRegs; omega⟩
 
-/-- Constant register `13`: holds `0`. -/
-abbrev rZero {r : ℕ} : Fin (totalRegs r) := ⟨13, by unfold totalRegs callerRegs; omega⟩
-/-- Constant register `14`: holds `1`. -/
-abbrev rOne {r : ℕ} : Fin (totalRegs r) := ⟨14, by unfold totalRegs callerRegs; omega⟩
-/-- Constant register `15`: holds `3`. -/
-abbrev rThree {r : ℕ} : Fin (totalRegs r) := ⟨15, by unfold totalRegs callerRegs; omega⟩
-/-- Scratch register `16`: chunk size `b = s / 3`. -/
-abbrev rB {r : ℕ} : Fin (totalRegs r) := ⟨16, by unfold totalRegs callerRegs; omega⟩
-/-- Scratch register `17`: current `X` chunk offset. -/
-abbrev rXOff {r : ℕ} : Fin (totalRegs r) := ⟨17, by unfold totalRegs callerRegs; omega⟩
-/-- Scratch register `18`: current `Y` chunk offset. -/
-abbrev rYOff {r : ℕ} : Fin (totalRegs r) := ⟨18, by unfold totalRegs callerRegs; omega⟩
-/-- Scratch register `19`: current `Z` chunk offset. -/
-abbrev rZOff {r : ℕ} : Fin (totalRegs r) := ⟨19, by unfold totalRegs callerRegs; omega⟩
-/-- Scratch register `20`: current `X` sub-slice base address. -/
-abbrev rXCur {r : ℕ} : Fin (totalRegs r) := ⟨20, by unfold totalRegs callerRegs; omega⟩
-/-- Scratch register `21`: current `Y` sub-slice base address. -/
-abbrev rYCur {r : ℕ} : Fin (totalRegs r) := ⟨21, by unfold totalRegs callerRegs; omega⟩
-/-- Scratch register `22`: current `Z` sub-slice base address. -/
-abbrev rZCur {r : ℕ} : Fin (totalRegs r) := ⟨22, by unfold totalRegs callerRegs; omega⟩
-/-- Scratch register `23`: current `X` sub-slice length `a'`. -/
-abbrev rAP {r : ℕ} : Fin (totalRegs r) := ⟨23, by unfold totalRegs callerRegs; omega⟩
-/-- Scratch register `24`: current `Y` sub-slice length `b'`. -/
-abbrev rBP {r : ℕ} : Fin (totalRegs r) := ⟨24, by unfold totalRegs callerRegs; omega⟩
-/-- Scratch register `25`: current `Z` sub-slice length `c'`. -/
-abbrev rCP {r : ℕ} : Fin (totalRegs r) := ⟨25, by unfold totalRegs callerRegs; omega⟩
-/-- Scratch register `26`: `a' + b'`. -/
-abbrev rAB {r : ℕ} : Fin (totalRegs r) := ⟨26, by unfold totalRegs callerRegs; omega⟩
-/-- Scratch register `27`: sub-graph vertex count `m = a' + b' + c'`. -/
-abbrev rM {r : ℕ} : Fin (totalRegs r) := ⟨27, by unfold totalRegs callerRegs; omega⟩
-/-- Scratch register `28`: `m * m`. -/
-abbrev rMM {r : ℕ} : Fin (totalRegs r) := ⟨28, by unfold totalRegs callerRegs; omega⟩
-/-- Scratch register `29`: free memory pointer `matBase + m * m`. -/
-abbrev rFree {r : ℕ} : Fin (totalRegs r) := ⟨29, by unfold totalRegs callerRegs; omega⟩
-/-- Scratch register `30`: outer loop index `i`. -/
-abbrev rI {r : ℕ} : Fin (totalRegs r) := ⟨30, by unfold totalRegs callerRegs; omega⟩
-/-- Scratch register `31`: inner loop index `j`. -/
-abbrev rJ {r : ℕ} : Fin (totalRegs r) := ⟨31, by unfold totalRegs callerRegs; omega⟩
-/-- Scratch register `32`: auxiliary loop/weight register `k`. -/
-abbrev rK {r : ℕ} : Fin (totalRegs r) := ⟨32, by unfold totalRegs callerRegs; omega⟩
-/-- Scratch register `33`: memory address scratch register. -/
-abbrev rAddr {r : ℕ} : Fin (totalRegs r) := ⟨33, by unfold totalRegs callerRegs; omega⟩
-/-- Scratch register `34`: value scratch register. -/
-abbrev rVal {r : ℕ} : Fin (totalRegs r) := ⟨34, by unfold totalRegs callerRegs; omega⟩
-/-- Scratch register `35`: temporary arithmetic register. -/
-abbrev rTmp {r : ℕ} : Fin (totalRegs r) := ⟨35, by unfold totalRegs callerRegs; omega⟩
-/-- Scratch register `36`: adjacency row base register. -/
-abbrev rRow {r : ℕ} : Fin (totalRegs r) := ⟨36, by unfold totalRegs callerRegs; omega⟩
+/-- Constant register `15`: holds `0`. -/
+abbrev rZero {r : ℕ} : Fin (totalRegs r) := ⟨15, by unfold totalRegs callerRegs; omega⟩
+/-- Constant register `16`: holds `1`. -/
+abbrev rOne {r : ℕ} : Fin (totalRegs r) := ⟨16, by unfold totalRegs callerRegs; omega⟩
+/-- Constant register `17`: holds `3`. -/
+abbrev rThree {r : ℕ} : Fin (totalRegs r) := ⟨17, by unfold totalRegs callerRegs; omega⟩
+/-- Scratch register `18`: chunk size `b = s / 3`. -/
+abbrev rB {r : ℕ} : Fin (totalRegs r) := ⟨18, by unfold totalRegs callerRegs; omega⟩
+/-- Scratch register `19`: current `X` chunk offset. -/
+abbrev rXOff {r : ℕ} : Fin (totalRegs r) := ⟨19, by unfold totalRegs callerRegs; omega⟩
+/-- Scratch register `20`: current `Y` chunk offset. -/
+abbrev rYOff {r : ℕ} : Fin (totalRegs r) := ⟨20, by unfold totalRegs callerRegs; omega⟩
+/-- Scratch register `21`: current `Z` chunk offset. -/
+abbrev rZOff {r : ℕ} : Fin (totalRegs r) := ⟨21, by unfold totalRegs callerRegs; omega⟩
+/-- Scratch register `22`: current `X` sub-slice base address. -/
+abbrev rXCur {r : ℕ} : Fin (totalRegs r) := ⟨22, by unfold totalRegs callerRegs; omega⟩
+/-- Scratch register `23`: current `Y` sub-slice base address. -/
+abbrev rYCur {r : ℕ} : Fin (totalRegs r) := ⟨23, by unfold totalRegs callerRegs; omega⟩
+/-- Scratch register `24`: current `Z` sub-slice base address. -/
+abbrev rZCur {r : ℕ} : Fin (totalRegs r) := ⟨24, by unfold totalRegs callerRegs; omega⟩
+/-- Scratch register `25`: current `X` sub-slice length `a'`. -/
+abbrev rAP {r : ℕ} : Fin (totalRegs r) := ⟨25, by unfold totalRegs callerRegs; omega⟩
+/-- Scratch register `26`: current `Y` sub-slice length `b'`. -/
+abbrev rBP {r : ℕ} : Fin (totalRegs r) := ⟨26, by unfold totalRegs callerRegs; omega⟩
+/-- Scratch register `27`: current `Z` sub-slice length `c'`. -/
+abbrev rCP {r : ℕ} : Fin (totalRegs r) := ⟨27, by unfold totalRegs callerRegs; omega⟩
+/-- Scratch register `28`: `a' + b'`. -/
+abbrev rAB {r : ℕ} : Fin (totalRegs r) := ⟨28, by unfold totalRegs callerRegs; omega⟩
+/-- Scratch register `29`: sub-graph vertex count `m = a' + b' + c'`. -/
+abbrev rM {r : ℕ} : Fin (totalRegs r) := ⟨29, by unfold totalRegs callerRegs; omega⟩
+/-- Scratch register `30`: `m * m`. -/
+abbrev rMM {r : ℕ} : Fin (totalRegs r) := ⟨30, by unfold totalRegs callerRegs; omega⟩
+/-- Scratch register `31`: free memory pointer `matBase + m * m`. -/
+abbrev rFree {r : ℕ} : Fin (totalRegs r) := ⟨31, by unfold totalRegs callerRegs; omega⟩
+/-- Scratch register `32`: outer loop index `i`. -/
+abbrev rI {r : ℕ} : Fin (totalRegs r) := ⟨32, by unfold totalRegs callerRegs; omega⟩
+/-- Scratch register `33`: inner loop index `j`. -/
+abbrev rJ {r : ℕ} : Fin (totalRegs r) := ⟨33, by unfold totalRegs callerRegs; omega⟩
+/-- Scratch register `34`: auxiliary loop/weight register `k`. -/
+abbrev rK {r : ℕ} : Fin (totalRegs r) := ⟨34, by unfold totalRegs callerRegs; omega⟩
+/-- Scratch register `35`: memory address scratch register. -/
+abbrev rAddr {r : ℕ} : Fin (totalRegs r) := ⟨35, by unfold totalRegs callerRegs; omega⟩
+/-- Scratch register `36`: value scratch register. -/
+abbrev rVal {r : ℕ} : Fin (totalRegs r) := ⟨36, by unfold totalRegs callerRegs; omega⟩
+/-- Scratch register `37`: temporary arithmetic register. -/
+abbrev rTmp {r : ℕ} : Fin (totalRegs r) := ⟨37, by unfold totalRegs callerRegs; omega⟩
+/-- Scratch register `38`: adjacency row base register. -/
+abbrev rRow {r : ℕ} : Fin (totalRegs r) := ⟨38, by unfold totalRegs callerRegs; omega⟩
 
 /-- Disjoint register bank embedding `TriCallee r` at registers `callerRegs .. totalRegs r - 1`. -/
 abbrev triBank {r : ℕ} (k : Fin (r + 4)) : Fin (totalRegs r) :=
@@ -295,7 +296,7 @@ structure ProtoRegs {r : ℕ} (n adjBase wtBase wVal S s xBase yBase bLen zBase 
 theorem ProtoRegs.of_agree {r n adjBase wtBase wVal S s xBase yBase bLen zBase cLen matBase : ℕ}
     {u v : Data (totalRegs r)}
     (h : ProtoRegs n adjBase wtBase wVal S s xBase yBase bLen zBase cLen matBase u)
-    (hag : ∀ k : Fin (totalRegs r), (k.val ≤ 11 ∨ (13 ≤ k.val ∧ k.val ≤ 15)) →
+    (hag : ∀ k : Fin (totalRegs r), (k.val ≤ 11 ∨ (15 ≤ k.val ∧ k.val ≤ 17)) →
       v.regs k = u.regs k) :
     ProtoRegs n adjBase wtBase wVal S s xBase yBase bLen zBase cLen matBase v where
   hrN := by rw [hag _ (by simp)]; exact h.hrN
@@ -316,10 +317,10 @@ theorem ProtoRegs.of_agree {r n adjBase wtBase wVal S s xBase yBase bLen zBase c
 
 theorem ProtoRegs.set_scratch_iff
     {r n adjBase wtBase wVal S s xBase yBase bLen zBase cLen matBase : ℕ}
-    {u : Data (totalRegs r)} {k : Fin (totalRegs r)} (hk : k.val = 12 ∨ 16 ≤ k.val) (val : ℕ) :
+    {u : Data (totalRegs r)} {k : Fin (totalRegs r)} (hk : k.val = 12 ∨ 18 ≤ k.val) (val : ℕ) :
     ProtoRegs n adjBase wtBase wVal S s xBase yBase bLen zBase cLen matBase (u.set k val) ↔
       ProtoRegs n adjBase wtBase wVal S s xBase yBase bLen zBase cLen matBase u := by
-  have hne : ∀ j : Fin (totalRegs r), (j.val ≤ 11 ∨ (13 ≤ j.val ∧ j.val ≤ 15)) → j ≠ k := by
+  have hne : ∀ j : Fin (totalRegs r), (j.val ≤ 11 ∨ (15 ≤ j.val ∧ j.val ≤ 17)) → j ≠ k := by
     intro j hj heq; subst heq; omega
   exact ⟨fun h => h.of_agree fun j hj => by simp [Data.set_regs, hne j hj],
     fun h => h.of_agree fun j hj => by simp [Data.set_regs, hne j hj]⟩

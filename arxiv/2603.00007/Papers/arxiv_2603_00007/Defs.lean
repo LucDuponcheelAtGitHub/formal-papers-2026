@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Chao Wang, "Local Stability and
    Quantitative Bounds for the Betke-Henk-Wills Conjecture", arXiv:2603.00007,
-   https://arxiv.org/abs/2603.00007v1. Original paper copyright (c) 2026 the author(s), licensed
+   https://arxiv.org/abs/2603.00007v2. Original paper copyright (c) 2026 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
    statements and proofs translated and formalized in Lean 4; no endorsement by the original
@@ -25,7 +25,7 @@ import TauCeti.Topology.MetricSpace.DiscreteAddSubgroup
 
 This module introduces the foundational carriers, invariants, and predicates used throughout
 the formalization of Chao Wang's preprint *Quantitative Stability of the Betke-Henk-Wills
-Conjecture* (`arXiv:2603.00007v1`, March 2026):
+Conjecture* (`arXiv:2603.00007v2`, March 2026):
 
 ## Main declarations
 

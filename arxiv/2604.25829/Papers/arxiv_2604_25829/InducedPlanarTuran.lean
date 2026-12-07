@@ -18,18 +18,21 @@ public import PaperLib.Combinatorics.SimpleGraph.OddIndependence
 /-!
 # Induced Planar Turán Numbers and Section 5 Conjectures
 
-Defines the induced planar Turán number `SimpleGraph.inducedPlanarExtremalNumber`, the induced
-planar extremality predicate `SimpleGraph.IsInducedPlanarExtremal`, the triangulated pentagon
-$C_{5,2}$ (`SimpleGraph.triangulatedPentagonGraph`), and the three Section 1/5 conjecture
-statements (`SimpleGraph.InducedPlanarTuranThreeMulSubSixConjecture`,
-`SimpleGraph.TriangulatedPentagonPlanarTuranConjecture`, and
-`SimpleGraph.InducedPathSixPlanarTuranConjecture`) from `arXiv:2604.25829`, together with their
-basic order, congruence, monotonicity, and Euler upper-bound interfaces.
+Defines the induced planar Turán number `Papers.arxiv_2604_25829.inducedPlanarExtremalNumber`, the
+induced planar extremality predicate `Papers.arxiv_2604_25829.IsInducedPlanarExtremal`, the
+triangulated pentagon $C_{5,2}$ (`Papers.arxiv_2604_25829.triangulatedPentagonGraph`), and the
+three Section 1/5 conjecture statements
+(`Papers.arxiv_2604_25829.InducedPlanarTuranThreeMulSubSixConjecture`,
+`Papers.arxiv_2604_25829.TriangulatedPentagonPlanarTuranConjecture`, and
+`Papers.arxiv_2604_25829.InducedPathSixPlanarTuranConjecture`) from `arXiv:2604.25829`, together
+with their basic order, congruence, monotonicity, and Euler upper-bound interfaces.
 -/
 
-@[expose] public section
+public section
 
-namespace SimpleGraph
+open SimpleGraph
+
+namespace Papers.arxiv_2604_25829
 
 section InducedPlanarExtremalNumber
 
@@ -38,11 +41,11 @@ variable {V W W₁ W₂ : Type*}
 /-- The *induced planar Turán number* $\mathrm{ex}_{\mathcal{P}}(n, H^{\mathrm{ind}})$ is the
 maximum number of edges in an induced-`H`-free topologically planar simple graph on `n` vertices
 (equal to `0` if no induced-`H`-free topologically planar graph on `n` vertices exists). -/
-noncomputable def inducedPlanarExtremalNumber (n : ℕ) (H : SimpleGraph W) : ℕ :=
+@[expose] noncomputable def inducedPlanarExtremalNumber (n : ℕ) (H : SimpleGraph W) : ℕ :=
   sSup {m : ℕ | ∃ G : SimpleGraph (Fin n), G.IsTopologicallyPlanar ∧
     G.IsInducedSubgraphFree H ∧ G.edgeSet.ncard = m}
 
-/-- Definitional expansion of `SimpleGraph.inducedPlanarExtremalNumber`. -/
+/-- Definitional expansion of `inducedPlanarExtremalNumber`. -/
 theorem inducedPlanarExtremalNumber_def (n : ℕ) (H : SimpleGraph W) :
     inducedPlanarExtremalNumber n H =
       sSup {m : ℕ | ∃ G : SimpleGraph (Fin n), G.IsTopologicallyPlanar ∧
@@ -51,21 +54,21 @@ theorem inducedPlanarExtremalNumber_def (n : ℕ) (H : SimpleGraph W) :
 /-- A simple graph `G` on `V` is *induced-planar-extremal* for forbidding `H` if `G` is
 topologically planar, induced-`H`-free, and has at least as many edges (`edgeSet.ncard`) as every
 other induced-`H`-free topologically planar simple graph on `V`. -/
-def IsInducedPlanarExtremal (G : SimpleGraph V) (H : SimpleGraph W) : Prop :=
+@[expose] def IsInducedPlanarExtremal (G : SimpleGraph V) (H : SimpleGraph W) : Prop :=
   G.IsTopologicallyPlanar ∧ G.IsInducedSubgraphFree H ∧
     ∀ G' : SimpleGraph V, G'.IsTopologicallyPlanar → G'.IsInducedSubgraphFree H →
       G'.edgeSet.ncard ≤ G.edgeSet.ncard
 
-/-- Definitional expansion of `SimpleGraph.IsInducedPlanarExtremal`. -/
+/-- Definitional expansion of `IsInducedPlanarExtremal`. -/
 theorem isInducedPlanarExtremal_def (G : SimpleGraph V) (H : SimpleGraph W) :
-    G.IsInducedPlanarExtremal H =
+    IsInducedPlanarExtremal G H =
       (G.IsTopologicallyPlanar ∧ G.IsInducedSubgraphFree H ∧
         ∀ G' : SimpleGraph V, G'.IsTopologicallyPlanar → G'.IsInducedSubgraphFree H →
           G'.edgeSet.ncard ≤ G.edgeSet.ncard) := rfl
 
 @[simp, grind =]
 theorem isInducedPlanarExtremal_iff {G : SimpleGraph V} {H : SimpleGraph W} :
-    G.IsInducedPlanarExtremal H ↔
+    IsInducedPlanarExtremal G H ↔
       G.IsTopologicallyPlanar ∧ G.IsInducedSubgraphFree H ∧
         ∀ G' : SimpleGraph V, G'.IsTopologicallyPlanar → G'.IsInducedSubgraphFree H →
           G'.edgeSet.ncard ≤ G.edgeSet.ncard := Iff.rfl
@@ -162,7 +165,7 @@ section TriangulatedPentagonAndConjectures
 
 /-- The triangulated pentagon $C_{5,2}$ on `Fin 5`: the $5$-cycle `0 - 1 - 2 - 3 - 4 - 0` with
 chords `0 - 2` and `0 - 3` (`7` edges). -/
-def triangulatedPentagonGraph : SimpleGraph (Fin 5) where
+@[expose] def triangulatedPentagonGraph : SimpleGraph (Fin 5) where
   Adj u v := u ≠ v ∧ (u = 0 ∨ v = 0 ∨ (u = 1 ∧ v = 2) ∨ (u = 2 ∧ v = 1) ∨
     (u = 2 ∧ v = 3) ∨ (u = 3 ∧ v = 2) ∨ (u = 3 ∧ v = 4) ∨ (u = 4 ∧ v = 3))
   symm := ⟨fun _ _ ⟨hne, h⟩ ↦ ⟨hne.symm, by tauto⟩⟩
@@ -185,17 +188,17 @@ theorem triangulatedPentagonGraph_card_edgeFinset :
     triangulatedPentagonGraph.edgeFinset.card = 7 := by
   decide
 
-/-- Conjecture from Section 1 (`main.tex:257`) and Section 5 (`main.tex:1245`) of
-`arXiv:2604.25829`: characterization of finite graphs `F` with
-$\mathrm{ex}_{\mathcal{P}}(n, F^{\mathrm{ind}}) = 3n - 6$ for all `6 ≤ n` as those satisfying
-one of the four conditions of Proposition 1.2 (refuted in `ConjecturesDisproofs.lean`). -/
-def InducedPlanarTuranThreeMulSubSixConjecture : Prop :=
+/-- Conjecture from Section 1 (`main.tex:257`) of `arXiv:2604.25829`: characterization of finite
+graphs `F` with $\mathrm{ex}_{\mathcal{P}}(n, F^{\mathrm{ind}}) = 3n - 6$ for all `6 ≤ n` as
+those satisfying one of the four conditions of Proposition 1.2 (refuted in
+`ConjecturesDisproofs.lean`). -/
+@[expose] def InducedPlanarTuranThreeMulSubSixConjecture : Prop :=
   ∀ (m : ℕ) (F : SimpleGraph (Fin m)),
     (∀ n : ℕ, 6 ≤ n → inducedPlanarExtremalNumber n F = 3 * n - 6) ↔
       ((⊤ : SimpleGraph (Fin 4)) ⊑ F ∨ ¬ F.IsChordal ∨ ¬ F.IsClawFree ∨
         ((⊤ : SimpleGraph (Fin 3)) ⊕g (⊤ : SimpleGraph (Fin 3))) ⊴ F)
 
-/-- Definitional expansion of `SimpleGraph.InducedPlanarTuranThreeMulSubSixConjecture`. -/
+/-- Definitional expansion of `InducedPlanarTuranThreeMulSubSixConjecture`. -/
 theorem inducedPlanarTuranThreeMulSubSixConjecture_iff :
     InducedPlanarTuranThreeMulSubSixConjecture ↔
       ∀ (m : ℕ) (F : SimpleGraph (Fin m)),
@@ -206,24 +209,24 @@ theorem inducedPlanarTuranThreeMulSubSixConjecture_iff :
 /-- Conjecture from Section 5 (`main.tex:1245`) of `arXiv:2604.25829`:
 $\mathrm{ex}_{\mathcal{P}}(n, C_{5,2}^{\mathrm{ind}}) \le \frac{48}{17}(n - 2)$ for all `5 ≤ n`
 (refuted at `n = 5, 6, 8` in `ConjecturesDisproofs.lean`). -/
-def TriangulatedPentagonPlanarTuranConjecture : Prop :=
+@[expose] def TriangulatedPentagonPlanarTuranConjecture : Prop :=
   ∀ n : ℕ, 5 ≤ n → 17 * inducedPlanarExtremalNumber n triangulatedPentagonGraph ≤ 48 * (n - 2)
 
-/-- Definitional expansion of `SimpleGraph.TriangulatedPentagonPlanarTuranConjecture`. -/
+/-- Definitional expansion of `TriangulatedPentagonPlanarTuranConjecture`. -/
 theorem triangulatedPentagonPlanarTuranConjecture_iff :
     TriangulatedPentagonPlanarTuranConjecture ↔
       ∀ n : ℕ, 5 ≤ n →
         17 * inducedPlanarExtremalNumber n triangulatedPentagonGraph ≤ 48 * (n - 2) := Iff.rfl
 
-/-- Open **Conjecture 5.1** (`\label{P_6}`, `main.tex:1248-1255`) of `arXiv:2604.25829`:
+/-- Open **Conjecture 5.1** (`main.tex:1248-1255`) of `arXiv:2604.25829`:
 for every `3 ≤ n`, $\mathrm{ex}_{\mathcal{P}}(n, P_6^{\mathrm{ind}}) = 3n - 6$ for `n ≤ 19` and
 $\lfloor \frac{50}{17}(n - 2) \rfloor + 1$ for `n ≥ 20`. -/
-def InducedPathSixPlanarTuranConjecture : Prop :=
+@[expose] def InducedPathSixPlanarTuranConjecture : Prop :=
   ∀ n : ℕ, 3 ≤ n →
     inducedPlanarExtremalNumber n (pathGraph 6) =
       if n ≤ 19 then 3 * n - 6 else 50 * (n - 2) / 17 + 1
 
-/-- Definitional expansion of `SimpleGraph.InducedPathSixPlanarTuranConjecture`. -/
+/-- Definitional expansion of `InducedPathSixPlanarTuranConjecture`. -/
 theorem inducedPathSixPlanarTuranConjecture_iff :
     InducedPathSixPlanarTuranConjecture ↔
       ∀ n : ℕ, 3 ≤ n →
@@ -232,4 +235,4 @@ theorem inducedPathSixPlanarTuranConjecture_iff :
 
 end TriangulatedPentagonAndConjectures
 
-end SimpleGraph
+end Papers.arxiv_2604_25829

@@ -34,8 +34,8 @@ import Mathlib.Tactic
 
 Lean 4 formalization (under standard Lean axioms, without `sorry`) of marginal-likelihood and
 posterior measurability, the observational $O_p(n^{-1/2})$ posterior concentration theorem under the
-independence model `S3` (`thm:non_ident_S3`), and the exact $\chi_1^2$ distributional asymptotics
-of the shifted log-posterior odds (`remark:log_posterior_chi`) for `arXiv:2603.26460`.
+independence model `S3` (Theorem 3.2), and the exact $\chi_1^2$ distributional asymptotics
+of the shifted log-posterior odds (Remark 4) for `arXiv:2603.26460`.
 
 ## Main declarations
 
@@ -44,34 +44,35 @@ of the shifted log-posterior odds (`remark:log_posterior_chi`) for `arXiv:2603.2
   `measurable_obsMarginalLik_S3`, `measurable_obsPosterior`,
   `measurable_mixMarginalLik_S1`, `measurable_mixMarginalLik_S2`,
   `measurable_mixMarginalLik_S3`, `measurable_mixPosterior`.
-- **Observational $O_p(n^{-1/2})$ concentration (`thm:non_ident_S3`)**:
+- **Observational $O_p(n^{-1/2})$ concentration (Theorem 3.2)**:
   `boundedInProbability_sqrt_mul_obsMarginalLik_S1_div_S3`,
   `boundedInProbability_sqrt_mul_obsMarginalLik_S2_div_S3`,
   `boundedInProbability_sqrt_mul_one_sub_obsPosterior_S3`,
   `tendstoInDistribution_sqrt_mul_one_sub_obsPosterior_S3`.
-- **Log-posterior odds $\chi_1^2$ limit (`remark:log_posterior_chi`)**:
+- **Log-posterior odds $\chi_1^2$ limit (Remark 4)**:
   `tendstoInDistribution_log_obsPosterior_odds_S1_S3`,
   `tendstoInDistribution_log_obsPosterior_odds_S2_S3`.
 
 ## Source correspondence
 
 Corresponds to `arXiv:2603.26460`:
-- Section 3.2, Theorem `thm:non_ident_S3` and Appendix C (lines 800–855):
+- Section 3.2, Theorem 3.2 (`uai2026-template.tex:225–230`) and Appendix C
+  (`uai2026-template.tex:797–855`):
   `boundedInProbability_sqrt_mul_obsMarginalLik_S1_div_S3`,
   `boundedInProbability_sqrt_mul_obsMarginalLik_S2_div_S3`,
   `boundedInProbability_sqrt_mul_one_sub_obsPosterior_S3`,
   `tendstoInDistribution_sqrt_mul_one_sub_obsPosterior_S3`.
-- Section 3.2, Remark `remark:log_posterior_chi` (`\eqref{eq:conv_to_chi_sq}`):
+- Section 3.2, Remark 4 (Eq. (4), `uai2026-template.tex:233–241`):
   `tendstoInDistribution_log_obsPosterior_odds_S1_S3`,
   `tendstoInDistribution_log_obsPosterior_odds_S2_S3`.
 
 ## Formalization Notes
 
-- In Remark `remark:log_posterior_chi` (`\eqref{eq:conv_to_chi_sq}`), the displayed statistic
-  omits the factor of $2$ on the log-prior ratio, omits the determinant ratio
-  $\log(\tau_1^{*2}/\tau_2^{*2})$ (or $\log(\tau_2^{*2}/\tau_1^{*2})$ for $S^2$), omits
-  $\log(2\pi)$, and reverses the sign on the constant shift. The exact $\chi_1^2$ limit requires
-  subtracting $\log(2\pi) + \log(\tau_1^{*2}/\tau_2^{*2}) + 2\log(\pi(\theta^*\mid S^1) /
+- In Remark 4 (Eq. (4), `uai2026-template.tex:238`), the displayed statistic omits the factor of
+  $2$ on the log-prior ratio, omits the determinant ratio $\log(\tau_1^{*2}/\tau_2^{*2})$ (or
+  $\log(\tau_2^{*2}/\tau_1^{*2})$ for $S^2$), omits $\log(2\pi)$, and reverses the sign on the
+  constant shift. The exact $\chi_1^2$ limit requires subtracting
+  $\log(2\pi) + \log(\tau_1^{*2}/\tau_2^{*2}) + 2\log(\pi(\theta^*\mid S^1) /
   \pi(\theta^*\mid S^3))$ (and analogously for $S^2$).
 -/
 
@@ -491,7 +492,7 @@ theorem measurable_mixPosterior
   rw [heq]
   exact hS.div ((hm1.add hm2).add hm3)
 
-/-! ### 2. Observational Independence Concentration (`thm:non_ident_S3`) & Remark 4 -/
+/-! ### 2. Observational Independence Concentration (Theorem 3.2) & Remark 4 -/
 
 private lemma measurable_suffS1X' (n : ℕ) :
     Measurable fun x : ℕ → EuclideanSpace ℝ (Fin 2) ↦ suffS1X x n := by
@@ -829,7 +830,7 @@ private lemma obsMarginalLik_nonneg_S3 (prior12 : CausalStructure → ℝ × ℝ
     mul_nonneg (Finset.prod_nonneg fun i _ ↦ obsDensity_nonneg _ _ _ _ _)
       (h_pos3 _ (mem_paramDomain2Prod_of_vec hθ)).le
 
-/-- **Observational independence posterior concentration (Theorem `thm:non_ident_S3`)**:
+/-- **Observational independence posterior concentration (Theorem 3.2)**:
 under `obsProductLaw .S3 0 τ₁Sq τ₂Sq` with `0 < τ₁Sq, 0 < τ₂Sq` and $C^4$, integrable, positive
 priors, `√n * (1 - obsPosterior prior12 prior3 x n .S3)` is `O_p(1)`. -/
 theorem boundedInProbability_sqrt_mul_one_sub_obsPosterior_S3
@@ -1212,8 +1213,8 @@ private lemma tendstoInMeasure_two_mul_log_div_sub_zero
   have hlog := ((Real.continuousAt_log hL.ne').tendsto.comp hx).const_mul 2
   simpa [sub_self] using hlog.sub (tendsto_const_nhds (x := 2 * Real.log L))
 
-/-- **Shifted log-posterior odds $\chi_1^2$ limit (`S1` vs `S3`, repaired Remark
-`remark:log_posterior_chi`)**: under `obsProductLaw .S3 0 τ₁Sq τ₂Sq`,
+/-- **Shifted log-posterior odds $\chi_1^2$ limit (`S1` vs `S3`, repaired Remark 4, Eq. (4))**:
+under `obsProductLaw .S3 0 τ₁Sq τ₂Sq`,
 `2 * log (√n * (obsPosterior ... .S1 / obsPosterior ... .S3)) - (log (2π) + log (τ₁² / τ₂²) +
 2 * log (π(θ* | S1) / π(θ* | S3)))` converges in distribution to `chiSquaredMeasure 1`. -/
 theorem tendstoInDistribution_log_obsPosterior_odds_S1_S3
@@ -1299,8 +1300,8 @@ theorem tendstoInDistribution_log_obsPosterior_odds_S1_S3
     (ℓ3 := obsLogLik .S3 0 (obsMLE3 x n).1 (obsMLE3 x n).2 x n) h1 h3]
   dsimp [A1, A3, obsLaplace1, obsLaplace3]; ring
 
-/-- **Shifted log-posterior odds $\chi_1^2$ limit (`S2` vs `S3`, repaired Remark
-`remark:log_posterior_chi`)**: under `obsProductLaw .S3 0 τ₁Sq τ₂Sq`,
+/-- **Shifted log-posterior odds $\chi_1^2$ limit (`S2` vs `S3`, repaired Remark 4, Eq. (4))**:
+under `obsProductLaw .S3 0 τ₁Sq τ₂Sq`,
 `2 * log (√n * (obsPosterior ... .S2 / obsPosterior ... .S3)) - (log (2π) + log (τ₂² / τ₁²) +
 2 * log (π(θ* | S2) / π(θ* | S3)))` converges in distribution to `chiSquaredMeasure 1`. -/
 theorem tendstoInDistribution_log_obsPosterior_odds_S2_S3

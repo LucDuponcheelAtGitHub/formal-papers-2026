@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Jeffrey Humpherys, "Riccati Stability
-   Without Auxiliary Matrices", arXiv:2609.06275, https://arxiv.org/abs/2609.06275v1. Public
+   Without Auxiliary Matrices", arXiv:2609.06275, https://arxiv.org/abs/2609.06275v2. Public
    domain dedication under CC0 1.0 (https://creativecommons.org/publicdomain/zero/1.0/),
    provided without warranties (see
    https://creativecommons.org/publicdomain/zero/1.0/legalcode). Modifications: formalized in
@@ -38,7 +38,7 @@ proves elementary monotonicity, scalar homogeneity, similarity invariance, the t
 
 ## Source correspondence
 
-`arXiv:2609.06275v1`, Section 2 (lines 108–133 of `Riccati_final.tex`):
+`arXiv:2609.06275v2`, Section 2 (lines 108–133 of `Riccati_final.tex`):
 - `\label{def:cov}`, `\label{eq:covdef}` (lines 110–132): `covBalanceSet`, `covRadius`,
   `le_sSup_norm_sq_of_mem_covBalanceSet`, `covRadius_sq_eq_sSup`, `covRadius_sq_mem_covBalanceSet`,
   `isGreatest_covBalanceSet`.

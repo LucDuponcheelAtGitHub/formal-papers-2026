@@ -12,11 +12,12 @@ module
 -/
 
 public import PaperLib.NumberTheory.IntegralLattice.ReedSolomonLattice.Basic
-public import PaperLib.NumberTheory.IntegralLattice.ReedSolomonLattice.WanDensity
-public import Papers.arxiv_2610_14380.BinomialAsymptotics
+public import Papers.arxiv_2610_14380.ExplicitCraigPolyTime
 public import Papers.arxiv_2610_14380.LpLattice
 
 import Mathlib.Analysis.SpecialFunctions.Pow.Asymptotics
+import PaperLib.NumberTheory.IntegralLattice.ReedSolomonLattice.WanDensity
+import Papers.arxiv_2610_14380.BinomialAsymptotics
 
 /-!
 # Constructions of Exact Locally Dense Lattices and Large Kissing Numbers from Craig Lattices
@@ -36,12 +37,13 @@ Density", arXiv:2610.14380 (2026-10-09):
   Prime-Number-Theorem padded rank-$n$ construction in $\mathbb{R}^n$ achieving
   $\kappa_p(\mathcal{L}) \ge e^{\sqrt{n} - o(\sqrt{n})}$ for all $p \ge 1$.
 - **Section 4.2 & Appendix C (`thm:locally dense construction`, `cor:refinement of wan`,
-  `thm: Wan locally dense to Craig`, `cor:explicit-construction`)**: Wan's deterministic
+  `thm: Wan locally dense to Craig`, `cor:explicit-construction`, Remark 4.8)**: Wan's
   Reed–Solomon binary-coset bound, its $k = \lfloor \alpha q^{1/4} / 2 \rfloor$ endpoint refinement,
-  and the resulting explicit deterministic Craig-lattice family achieving
-  $\kappa_p(A_{q-1}^{(k)} + \mathbb{Z}\vec{y}) \ge 2^{\Omega(q^{1/4} \log q)}$ and
-  $\kappa_p(n) \ge 2^{\Omega(n^{1/4} \log n)}$ simultaneously for all $p \ge 1$ under the explicit
-  Wan preprint `Prop` hypotheses (`WanBinaryCosetEventuallyGeHypothesis` and
+  and the resulting deterministic $\mathrm{poly}(q)$-time / $\mathrm{poly}(n)$-time explicit
+  Craig-lattice family achieving
+  $\kappa_p(A_{q-1}^{(k)} + \mathbb{Z}\vec{y}) \ge 2^{\Omega(q^{1/4} \log q)}$
+  and $\kappa_p(n) \ge 2^{\Omega(n^{1/4} \log n)}$ simultaneously for all $p \ge 1$ under the
+  explicit Wan preprint `Prop` hypotheses (`WanBinaryCosetEventuallyGeHypothesis` and
   `WanBinaryCosetTwoMulBoundHypothesis`).
 
 ## Main declarations
@@ -53,30 +55,34 @@ Density", arXiv:2610.14380 (2026-10-09):
   `exists_simultaneous_subexponential_kissingNumber_lattice`.
 - `wan_rsLattice_local_density`, `wan_rsLattice_endpoint_refinement`,
   `wan_craigLattice_isExactLocallyDense`, `wan_explicit_craigLattice_kissingNumber_ge`,
-  `wan_explicit_maxKissingNumber_eventually_ge`.
+  `wan_explicit_craigLattice_kissingNumber_ge_polyTime`,
+  `wan_explicit_maxKissingNumber_eventually_ge`,
+  `wan_explicit_maxKissingNumber_eventually_ge_polyTime`.
 
 ## Source correspondence
 
-- `\label{def:craig}`, `\label{thm:minimum bound}`:
+- Definition 2.7, Theorem 2.8:
   `isRankLattice_craigLattice`, `isRankLattice_rsLattice`, `minDist_craigLattice_ge`.
-- `\label{thm:craig}`: `exists_craig_target_simultaneous_exact`,
+- Theorem 4.1: `exists_craig_target_simultaneous_exact`,
   `exists_const_craig_isExactLocallyDense`.
-- `\label{cor:craig kn}`: `exists_craig_kissingNumber_ge`.
-- `\label{rmk:padding}`, `\label{thm:kn-lower-bounds-main}` (item 1):
+- Corollary 4.2: `exists_craig_kissingNumber_ge`.
+- Remark 4.3, Theorem 1.1 (item 1):
   `exists_subexponential_kissingNumber_lattice`,
   `exists_simultaneous_subexponential_kissingNumber_lattice`.
-- `\label{thm:locally dense construction}`: `wan_rsLattice_local_density`.
-- `\label{cor:refinement of wan}`: `wan_rsLattice_endpoint_refinement`.
-- `\label{thm: Wan locally dense to Craig}`: `wan_craigLattice_isExactLocallyDense`.
-- `\label{cor:explicit-construction}`: `wan_explicit_craigLattice_kissingNumber_ge`,
-  `wan_explicit_maxKissingNumber_eventually_ge`.
+- Theorem 4.4: `wan_rsLattice_local_density`.
+- Theorem 4.5: `wan_rsLattice_endpoint_refinement`.
+- Theorem 4.6: `wan_craigLattice_isExactLocallyDense`.
+- Corollary 4.7: `wan_explicit_craigLattice_kissingNumber_ge`,
+  `wan_explicit_craigLattice_kissingNumber_ge_polyTime`,
+  `wan_explicit_maxKissingNumber_eventually_ge`,
+  `wan_explicit_maxKissingNumber_eventually_ge_polyTime`.
 
 ## Formalization Notes
 
 None.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2610_14380
 
@@ -97,7 +103,7 @@ theorem isRankLattice_craigLattice (q m : ℕ) : IsRankLattice (q - 1) (craigLat
   rw [isRankLattice_def]
   exact ⟨discreteTopology_craigLattice q m, finrank_craigLattice q m⟩
 
-/-- Minimum distance of the Reed–Solomon lattice (`\label{thm:locally dense construction}`, item 1):
+/-- Minimum distance of the Reed–Solomon lattice (Theorem 4.4, item 1):
 for any prime $q$, $1 \le p$, and $1 \le k$ with $2 k \le q$,
 $\lambda_1^{(p)}(\mathcal{L}_{q, k}) \ge (2 k)^{1/p}$. -/
 theorem minDist_rsLattice_ge {q k : ℕ} (hq : q.Prime) {p : ℝ} (hp : 1 ≤ p)
@@ -644,8 +650,7 @@ private theorem exists_simultaneous_rank_lattice_padding_eq_dim {q n : ℕ}
         by rw [hemb_norm, hminL']; exact hvn⟩
   rw [kissingNumber_def, kissingNumber_def, hS_eq, Set.ncard_image_of_injective _ hemb_inj]
 
-/-- Simultaneous-in-$p$ version of Theorem 1.1(1) & Remark 4.3 (`\label{rmk:padding}`,
-`\label{thm:kn-lower-bounds-main}` item 1):
+/-- Simultaneous-in-$p$ version of Theorem 1.1(1) & Remark 4.3:
 there exists $\delta : \mathbb{N} \to \mathbb{R}$ with $\delta(n) = o(\sqrt{n})$ such that for
 every $n \ge 1$, there exists a single rank-$n$ lattice $\mathcal{L} \subseteq \mathbb{R}^n$
 achieving $\kappa_p(\mathcal{L}) \ge e^{\sqrt{n} - \delta(n)}$ simultaneously for all $p \ge 1$. -/
@@ -749,7 +754,7 @@ theorem exists_simultaneous_subexponential_kissingNumber_lattice :
       _ ≤ (N : ℝ) := hN
       _ ≤ (kissingNumber p Lq : ℝ) := by exact_mod_cast hkn
 
-/-- Theorem 1.1(1) (`\label{thm:kn-lower-bounds-main}` item 1):
+/-- Theorem 1.1(1):
 there exists $\delta : \mathbb{N} \to \mathbb{R}$ with $\delta(n) = o(\sqrt{n})$ such that for all
 $p \ge 1$ and all $n \ge 1$, there exists a rank-$n$ lattice $\mathcal{L} \subseteq \mathbb{R}^n$
 satisfying $\kappa_p(\mathcal{L}) \ge e^{\sqrt{n} - \delta(n)}$ (and consequently
@@ -788,7 +793,7 @@ abbrev WanBinaryCosetTwoMulBoundHypothesis : Prop :=
         ((q : ℝ) ^ (((k : ℝ) - 2) / 2) - (2 * (k : ℝ)) ^ (2 * k)) <
       ((rsBinaryCoset q k (2 * k)).ncard : ℝ) * (Nat.factorial (2 * k) : ℝ)
 
-/-- Theorem 4.4 (`\label{thm:locally dense construction}`, citing Wan 2026 Theorem 6.3):
+/-- Theorem 4.4 (citing Wan 2026 Theorem 6.3):
 for $0 < \varepsilon < 1$, $0 < \varepsilon_1 < \frac{\varepsilon}{2(1 + \varepsilon)}$, and
 $p \ge 1$, setting $k = \lfloor q^{\varepsilon_1} / 2 \rfloor$ and
 $h = \lfloor (1 + \varepsilon) k \rfloor$, for all sufficiently large primes $q$ one has $1 \le k$,
@@ -959,7 +964,7 @@ theorem wan_explicit_craigLattice_kissingNumber_ge (hWan : WanBinaryCosetTwoMulB
   have hkn := (kissingNumber_sup_zspan_ge_of_isExactLocallyDense (hld p hp)).2.2
   exact hN.trans (by exact_mod_cast hkn)
 
-/-- Remark 4.8 (all-$n$ padding of `\label{cor:explicit-construction}`):
+/-- Remark 4.8 (all-$n$ padding of Corollary 4.7):
 assuming `WanBinaryCosetTwoMulBoundHypothesis`, there exists $c > 0$ such that for all
 sufficiently large $n$, there exists an explicitly padded rank-$n$ lattice
 $\mathcal{L} \subseteq \mathbb{R}^n$ achieving
@@ -1080,6 +1085,152 @@ theorem wan_explicit_maxKissingNumber_eventually_ge
     rw [hL'_kn p hp]
     exact hrpow_mono.trans (hLq_kn p hp)
   exact ⟨hkn_ge, hkn_ge.trans (by exact_mod_cast kissingNumber_le_maxKissingNumber hp hL'_rank)⟩
+
+/-- Deterministic $\mathrm{poly}(q)$-time complexity clause of Corollary 4.7:
+for any rational parameter $\alpha = a / b \in (0, 1)$,
+the deterministic algorithm `explicitWanCraigBasisList a b` runs in polynomial time in unary `q`
+and, assuming `WanBinaryCosetTwoMulBoundHypothesis`, for all sufficiently large primes `q`
+emits the column-major flattened `q × q` integer basis matrix `craigExplicitBasis q k` (at
+$k = \lfloor (a / b) q^{1/4} / 2 \rfloor$) spanning $A_{q-1}^{(k)} + \mathbb{Z}\vec{y}$ of
+rank `q` with $\kappa_p \ge 2^{c q^{1/4} \log q}$ simultaneously for all $p \ge 1$. -/
+theorem wan_explicit_craigLattice_kissingNumber_ge_polyTime
+    (hWan : WanBinaryCosetTwoMulBoundHypothesis)
+    {a b : ℕ} (ha : 0 < a) (hab : a < b) :
+    _root_.Computability.ComputableInPolyTime Turing.MultiTapeTM.encUnary
+      (Turing.MultiTapeTM.encList Turing.MultiTapeTM.encIntBin)
+      (explicitWanCraigBasisList a b) ∧
+    ∃ c > (0 : ℝ), ∀ᶠ (q : ℕ) in atTop, q.Prime →
+      let k : ℕ := ⌊((a : ℝ) / (b : ℝ)) * (q : ℝ) ^ (1 / 4 : ℝ) / 2⌋₊
+      let y : Fin q → ℝ := prefixBinaryVec q (2 * k)
+      let L : Submodule ℤ (Fin q → ℝ) :=
+        colLatticeSubmodule ((craigExplicitBasis q k).map Int.cast)
+      explicitWanCraigBasisList a b q =
+        (List.finRange q).flatMap (fun j ↦ (List.finRange q).map fun i ↦
+          craigExplicitBasis q k i j) ∧
+        L = craigLattice q k ⊔ Submodule.span ℤ {y} ∧
+        IsRankLattice q L ∧
+        ∀ p : ℝ, 1 ≤ p →
+          (2 : ℝ) ^ (c * (q : ℝ) ^ (1 / 4 : ℝ) * Real.log (q : ℝ)) ≤
+            (kissingNumber p L : ℝ) := by
+  have hb : 0 < b := lt_trans ha hab
+  have hα₀ : (0 : ℝ) < (a : ℝ) / (b : ℝ) := by positivity
+  have hα₁ : (a : ℝ) / (b : ℝ) < 1 := by
+    rw [div_lt_one (by exact_mod_cast hb)]
+    exact_mod_cast hab
+  refine ⟨explicitWanCraigBasisList_polyTime a b, ?_⟩
+  obtain ⟨c, hc, hwan⟩ := wan_explicit_craigLattice_kissingNumber_ge hWan hα₀ hα₁
+  refine ⟨c, hc, ?_⟩
+  filter_upwards [hwan, eventually_wan_k_bounds hα₀ hα₁] with q hq_wan ⟨_, hk1, h2kq⟩ hqp
+  intro k y L
+  have hk_eq : explicitWanK a b q = k := explicitWanK_eq_floor hb
+  have hspan : L = craigLattice q k ⊔ Submodule.span ℤ {y} :=
+    colLatticeSubmodule_craigExplicitBasis hqp hk1 h2kq
+  obtain ⟨hrank, hkn⟩ := hq_wan hqp
+  refine ⟨?_, hspan, ?_, fun p hp ↦ ?_⟩
+  · rw [explicitWanCraigBasisList_def, hk_eq, craigBasisList_eq_flatten_cols]
+  · rwa [hspan]
+  · simpa only [hspan] using hkn p hp
+
+/-- Deterministic $\mathrm{poly}(n)$-time complexity clause of Remark 4.8:
+`explicitPaddedCraigBasisList` runs in polynomial time in unary `n` and, assuming
+`WanBinaryCosetTwoMulBoundHypothesis`, there exists `c > 0` such that for all sufficiently large
+`n`, `explicitPaddedCraigBasisList n` is the column-major flattened `n × n` integer basis matrix
+of `explicitPaddedCraigBasis n`, whose column lattice `L` satisfies `IsRankLattice n L` and
+$\kappa_p(L) \ge 2^{c n^{1/4} \log n}$ simultaneously for all $p \ge 1$. -/
+theorem wan_explicit_maxKissingNumber_eventually_ge_polyTime
+    (hWan : WanBinaryCosetTwoMulBoundHypothesis) :
+    _root_.Computability.ComputableInPolyTime Turing.MultiTapeTM.encUnary
+      (Turing.MultiTapeTM.encList Turing.MultiTapeTM.encIntBin) explicitPaddedCraigBasisList ∧
+    ∃ c > (0 : ℝ), ∀ᶠ (n : ℕ) in atTop,
+      let L : Submodule ℤ (Fin n → ℝ) :=
+        colLatticeSubmodule ((explicitPaddedCraigBasis n).map Int.cast)
+      explicitPaddedCraigBasisList n =
+        (List.finRange n).flatMap (fun j ↦ (List.finRange n).map fun i ↦
+          explicitPaddedCraigBasis n i j) ∧
+      IsRankLattice n L ∧
+        ∀ p : ℝ, 1 ≤ p →
+          (2 : ℝ) ^ (c * (n : ℝ) ^ (1 / 4 : ℝ) * Real.log (n : ℝ)) ≤ (kissingNumber p L : ℝ) ∧
+            (2 : ℝ) ^ (c * (n : ℝ) ^ (1 / 4 : ℝ) * Real.log (n : ℝ)) ≤
+              (maxKissingNumber p n : ℝ) := by
+  refine ⟨explicitPaddedCraigBasisList_polyTime, ?_⟩
+  obtain ⟨c₀, hc₀, hwan⟩ :=
+    wan_explicit_craigLattice_kissingNumber_ge hWan (α := 1 / 2) (by norm_num) (by norm_num)
+  obtain ⟨Q₀, hQ₀⟩ := eventually_atTop.mp
+    (hwan.and (eventually_wan_k_bounds (α := 1 / 2) (by norm_num) (by norm_num)))
+  refine ⟨c₀ / 4, by positivity, ?_⟩
+  have hprime_half := exists_prime_between_of_lt_one (ε := 1 / 2) (by norm_num)
+  filter_upwards [hprime_half, eventually_ge_atTop (max 16 (2 * Q₀))] with n hpr hn_big
+  obtain ⟨q₀, hq₀p, _, hq₀_gt, hq₀_le⟩ := hpr
+  let q : ℕ := largestPrimeLE n
+  have hn16 : 16 ≤ n := (le_max_left _ _).trans hn_big
+  have hn2Q : 2 * Q₀ ≤ n := (le_max_right _ _).trans hn_big
+  have hqp : q.Prime := largestPrimeLE_prime (by omega)
+  have hq₀_le_q : q₀ ≤ q := le_largestPrimeLE_of_prime_le hq₀p hq₀_le
+  have hq_gt_half : (n : ℝ) / 2 < (q : ℝ) := by
+    have h1 : (1 - (1 / 2 : ℝ)) * (n : ℝ) < (q₀ : ℝ) := hq₀_gt
+    have h2 : (q₀ : ℝ) ≤ (q : ℝ) := by exact_mod_cast hq₀_le_q
+    linarith
+  have hq_ge_Q₀ : Q₀ ≤ q := by
+    have : (Q₀ : ℝ) < (q : ℝ) := by
+      have : (2 * Q₀ : ℝ) ≤ (n : ℝ) := by exact_mod_cast hn2Q
+      linarith
+    exact Nat.le_of_lt (by exact_mod_cast this)
+  obtain ⟨hwan_q, ⟨_, hk1, h2kq⟩⟩ := hQ₀ q hq_ge_Q₀
+  obtain ⟨_, hLq_kn⟩ := hwan_q hqp
+  have hk_eq : explicitWanK 1 2 q = ⌊(1 / 2 : ℝ) * (q : ℝ) ^ (1 / 4 : ℝ) / 2⌋₊ := by
+    simpa only [Nat.cast_one, Nat.cast_ofNat] using explicitWanK_eq_floor (a := 1) (b := 2) (q := q)
+      (by norm_num)
+  have hk1' : 1 ≤ explicitWanK 1 2 (largestPrimeLE n) := by change 1 ≤ explicitWanK 1 2 q; omega
+  have h2kq' : 2 * explicitWanK 1 2 (largestPrimeLE n) ≤ largestPrimeLE n := by
+    change 2 * explicitWanK 1 2 q ≤ q; omega
+  obtain ⟨hL_rank, hL_kn⟩ := explicitPaddedCraigBasis_rank_and_kissingNumber hn16 hk1' h2kq'
+  refine ⟨explicitPaddedCraigBasisList_eq_flatten_cols n, hL_rank, fun p hp ↦ ?_⟩
+  have hexp_le :
+      (c₀ / 4) * (n : ℝ) ^ (1 / 4 : ℝ) * Real.log (n : ℝ) ≤
+        c₀ * (q : ℝ) ^ (1 / 4 : ℝ) * Real.log (q : ℝ) := by
+    have hn16_r : (16 : ℝ) ≤ (n : ℝ) := by exact_mod_cast hn16
+    have hn_pos : (0 : ℝ) < (n : ℝ) := by linarith
+    have hq_pos : (0 : ℝ) < (q : ℝ) := by linarith
+    have hq_rpow : (n : ℝ) ^ (1 / 4 : ℝ) / 2 ≤ (q : ℝ) ^ (1 / 4 : ℝ) := by
+      have hhalf_rpow : ((n : ℝ) / 2) ^ (1 / 4 : ℝ) ≤ (q : ℝ) ^ (1 / 4 : ℝ) :=
+        Real.rpow_le_rpow (by positivity) hq_gt_half.le (by norm_num)
+      have h2_rpow : (1 / 2 : ℝ) ≤ ((1 / 2 : ℝ) ^ (1 / 4 : ℝ)) := by
+        simpa using Real.rpow_le_rpow_of_exponent_ge (by norm_num) (by norm_num)
+          (by norm_num : (1 / 4 : ℝ) ≤ 1)
+      calc (n : ℝ) ^ (1 / 4 : ℝ) / 2
+          = (n : ℝ) ^ (1 / 4 : ℝ) * (1 / 2) := by ring
+        _ ≤ (n : ℝ) ^ (1 / 4 : ℝ) * ((1 / 2 : ℝ) ^ (1 / 4 : ℝ)) :=
+            mul_le_mul_of_nonneg_left h2_rpow (by positivity)
+        _ = ((n : ℝ) * (1 / 2)) ^ (1 / 4 : ℝ) :=
+            (Real.mul_rpow hn_pos.le (by norm_num)).symm
+        _ = ((n : ℝ) / 2) ^ (1 / 4 : ℝ) := by ring_nf
+        _ ≤ (q : ℝ) ^ (1 / 4 : ℝ) := hhalf_rpow
+    have hlog_half : Real.log (n : ℝ) / 2 ≤ Real.log (q : ℝ) := by
+      have hsqrt_le : Real.sqrt (n : ℝ) ≤ (n : ℝ) / 2 := by
+        have h2_le : (2 : ℝ) ≤ Real.sqrt (n : ℝ) := Real.le_sqrt_of_sq_le (by linarith)
+        have hsq : Real.sqrt (n : ℝ) * 2 ≤ Real.sqrt (n : ℝ) * Real.sqrt (n : ℝ) :=
+          mul_le_mul_of_nonneg_left h2_le (Real.sqrt_nonneg _)
+        rw [Real.mul_self_sqrt hn_pos.le] at hsq
+        linarith
+      have hlog_sq := Real.log_le_log (Real.sqrt_pos.mpr hn_pos) (hsqrt_le.trans hq_gt_half.le)
+      rwa [Real.log_sqrt hn_pos.le] at hlog_sq
+    have hlogn_nn : 0 ≤ Real.log (n : ℝ) := Real.log_nonneg (by linarith)
+    calc (c₀ / 4) * (n : ℝ) ^ (1 / 4 : ℝ) * Real.log (n : ℝ)
+        = c₀ * ((n : ℝ) ^ (1 / 4 : ℝ) / 2) * (Real.log (n : ℝ) / 2) := by ring
+      _ ≤ c₀ * (q : ℝ) ^ (1 / 4 : ℝ) * Real.log (q : ℝ) := by
+          exact mul_le_mul (mul_le_mul_of_nonneg_left hq_rpow hc₀.le) hlog_half
+            (by positivity) (by positivity)
+  have hrpow_mono :
+      (2 : ℝ) ^ ((c₀ / 4) * (n : ℝ) ^ (1 / 4 : ℝ) * Real.log (n : ℝ)) ≤
+        (2 : ℝ) ^ (c₀ * (q : ℝ) ^ (1 / 4 : ℝ) * Real.log (q : ℝ)) :=
+    Real.rpow_le_rpow_of_exponent_le (by norm_num) hexp_le
+  have hkn_ge :
+      (2 : ℝ) ^ ((c₀ / 4) * (n : ℝ) ^ (1 / 4 : ℝ) * Real.log (n : ℝ)) ≤
+        (kissingNumber p
+          (colLatticeSubmodule ((explicitPaddedCraigBasis n).map Int.cast)) : ℝ) := by
+    rw [hL_kn p hp, hk_eq]
+    exact hrpow_mono.trans (hLq_kn p hp)
+  exact ⟨hkn_ge, hkn_ge.trans (by exact_mod_cast kissingNumber_le_maxKissingNumber hp hL_rank)⟩
 
 end WanExplicit
 

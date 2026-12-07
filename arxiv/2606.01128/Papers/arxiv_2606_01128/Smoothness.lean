@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Tehila Dahan, Bassel Hamoud, Roie Reshef,
    Martin Jaggi, Kfir Y. Levy, "Local MixVR: Breaking the Communication-Sample Dependence in
-   Distributed Learning", arXiv:2606.01128, https://arxiv.org/abs/2606.01128. Original paper
+   Distributed Learning", arXiv:2606.01128v1, https://arxiv.org/abs/2606.01128. Original paper
    copyright (c) 2026 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -24,7 +24,7 @@ import Mathlib.Tactic.Positivity
 import Mathlib.Tactic.Ring
 
 /-!
-# Smoothness implications and auxiliary inequalities (`arXiv:2606.01128`, Sections A & C)
+# Smoothness implications and auxiliary inequalities (`arXiv:2606.01128v1`, Sections A & C)
 
 This module formalizes Appendix A (implications of random-function `L`-smoothness, unbiasedness
 and `L`-smoothness of the expected objective `f(x) = E_{z ∼ D}[f(x; z)]`, bounded smoothness
@@ -34,16 +34,16 @@ Lemma C.2 `lem:average`), and Hilbert-space variance identities used throughout 
 
 ## Main results
 
-* `Papers.«arxiv-2606.01128».hasGradientAt_trueRisk`, `gradient_trueRisk`,
+* `Papers.arxiv_2606_01128.hasGradientAt_trueRisk`, `gradient_trueRisk`,
   `lipschitzWith_gradient_trueRisk`: expected objective differentiability, gradient unbiasedness,
   and `L`-smoothness (`main.tex:374`).
-* `Papers.«arxiv-2606.01128».bounded_smoothness_variance_of_lipschitz`: `eq:Main` implies
+* `Papers.arxiv_2606_01128.bounded_smoothness_variance_of_lipschitz`: `eq:Main` implies
   `eq:sigmal` for `σ_L = L ∈ [0, L]` (`main.tex:695-702`).
-* `Papers.«arxiv-2606.01128».lemma_smooth_functions`: **Lemma A.1** (`lem:smooth-functions`,
+* `Papers.arxiv_2606_01128.lemma_smooth_functions`: **Lemma A.1** (`lem:smooth-functions`,
   `main.tex:704-719`), `‖∇ f x‖² ≤ 2 L (f x - f xStar)`.
-* `Papers.«arxiv-2606.01128».cocoercive_at_min`: co-coercivity at a global minimizer.
-* `Papers.«arxiv-2606.01128».lemma_generic`: **Lemma C.1** (`lem:Generic`, `main.tex:746-763`).
-* `Papers.«arxiv-2606.01128».lemma_average`: **Lemma C.2** (`lem:average`, `main.tex:765-776`).
+* `Papers.arxiv_2606_01128.cocoercive_at_min`: co-coercivity at a global minimizer.
+* `Papers.arxiv_2606_01128.lemma_generic`: **Lemma C.1** (`lem:Generic`, `main.tex:746-763`).
+* `Papers.arxiv_2606_01128.lemma_average`: **Lemma C.2** (`lem:average`, `main.tex:765-776`).
 * Hilbert norm-squared helpers including `norm_sub_sq_le_two`, `norm_add_sq_le_param`, and
   `avg_norm_sq_sub_eq_add`.
 -/

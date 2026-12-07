@@ -1,5 +1,7 @@
 # Branch-and-Cut for Maximum $k$-Independent Sets with Spectral Bounds (`arXiv:2611.20957v1`)
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of the mathematical foundations, valid inequalities, spectral bounds, graph reductions, and branch-and-cut correctness proofs from Aida Abiad, Julian Golak, and Arne Schulz, *"Branch-and-Cut for Maximum $k$-Independent Sets with Spectral Bounds"* (`arXiv:2611.20957v1`).
 
 ## Scope

@@ -13,7 +13,7 @@ module
 public import Papers.arxiv_2607_04361.KernelSliceBound
 public import Papers.arxiv_2607_04361.TransportSystem
 import Papers.arxiv_2607_04361.L2Operators
-import all Papers.arxiv_2607_04361.BacksteppingKernels
+import Papers.arxiv_2607_04361.BacksteppingKernels
 import Mathlib.Analysis.SpecificLimits.Normed
 import Mathlib.MeasureTheory.Constructions.Pi
 import Mathlib.MeasureTheory.Function.L2Space
@@ -114,7 +114,8 @@ theorem transportSol_closedLoopResidualOn_eq (w0 : ℝ → ℝ)
 
 /-! ## Section 2: Boundary Residual Regularity -/
 
-private lemma measurable_slice_Icc_of_prod {Δ : ℝ} (G : ℝ → ℝ → ℝ)
+/-- Measurability of a constant-time slice of a jointly measurable function on `[0, Δ] × [0, 1]`. -/
+theorem measurable_slice_Icc_of_prod {Δ : ℝ} (G : ℝ → ℝ → ℝ)
     (hG : Measurable (fun q : ℝ × ℝ ↦
       if q ∈ Set.Icc 0 Δ ×ˢ Set.Icc (0 : ℝ) 1 then G q.1 q.2 else 0))
     {τ' : ℝ} (hτ' : τ' ∈ Set.Icc 0 Δ) :
@@ -125,16 +126,19 @@ private lemma measurable_slice_Icc_of_prod {Δ : ℝ} (G : ℝ → ℝ → ℝ)
       simp only [hy, hτ', Set.mem_prod, and_self, and_false, ↓reduceIte]) ▸
     hG.comp (measurable_const.prodMk measurable_id)
 
-private lemma sum_Icc_two_eq_range (g : ℕ → ℝ) {M : ℕ} (_hM : 2 ≤ M) :
+/-- Reindexing a finite sum over `Finset.Icc 2 M` to `Finset.range (M - 1)`. -/
+theorem sum_Icc_two_eq_range (g : ℕ → ℝ) {M : ℕ} (_hM : 2 ≤ M) :
     (∑ n ∈ Finset.Icc 2 M, g n) = ∑ k ∈ Finset.range (M - 1), g (k + 2) := by
   rw [show Finset.Icc 2 M = Finset.Ico 2 (M + 1) by ext; simp, Finset.sum_Ico_eq_sum_range,
     show M + 1 - 2 = M - 1 by omega]
   exact Finset.sum_congr rfl fun k _ ↦ by rw [add_comm 2 k]
 
-private lemma ae_mem_Icc01 : ∀ᵐ x ∂unitIntervalMeasure, x ∈ Set.Icc (0 : ℝ) 1 := by
+/-- Almost every point with respect to `unitIntervalMeasure` lies in `[0, 1]`. -/
+theorem ae_mem_Icc01 : ∀ᵐ x ∂unitIntervalMeasure, x ∈ Set.Icc (0 : ℝ) 1 := by
   rw [unitIntervalMeasure_def]; exact self_mem_ae_restrict measurableSet_Icc
 
-private lemma measurable_setIntegral_param {α β : Type*} [MeasurableSpace α] [MeasureSpace β]
+/-- Joint measurability of a parameterized set integral over measurable slices of a product set. -/
+theorem measurable_setIntegral_param {α β : Type*} [MeasurableSpace α] [MeasureSpace β]
     [SigmaFinite (volume : Measure β)] {S : Set (α × β)} (hS : MeasurableSet S)
     {H : α → β → ℝ} (hH : Measurable (Function.uncurry H)) :
     Measurable fun a ↦ ∫ b in {b | (a, b) ∈ S}, H a b := by
@@ -151,7 +155,8 @@ private lemma measurable_setIntegral_param {α β : Type*} [MeasurableSpace α] 
   exact hEq ▸ (hH.indicator hS).stronglyMeasurable (β := ℝ).integral_prod_right
     (f := fun a b ↦ S.indicator (Function.uncurry H) (a, b)).measurable
 
-private lemma measurable_simplex_integral_param {α : Type*} [MeasurableSpace α] {n : ℕ}
+/-- Measurability of a parameterized simplex integral with measurable radius and integrand. -/
+theorem measurable_simplex_integral_param {α : Type*} [MeasurableSpace α] {n : ℕ}
     {r : α → ℝ} (hr : Measurable r) {H : α → (Fin n → ℝ) → ℝ}
     (hH : Measurable (Function.uncurry H)) :
     Measurable fun a ↦ ∫ η in simplex n (r a), H a η := by
@@ -167,7 +172,9 @@ private lemma measurable_simplex_integral_param {α : Type*} [MeasurableSpace α
   exact measurable_setIntegral_param (S := {q : α × (Fin n → ℝ) | q.2 ∈ simplex n (r q.1)})
     ((hS1.inter hS2).measurableSet.preimage ((hr.comp measurable_fst).prodMk measurable_snd)) hH
 
-private lemma measurable_uncurry_volterraTerm_param {n : ℕ} {g : ℝ → (Fin n → ℝ) → ℝ}
+/-- Joint measurability of `(t, x) ↦ volterraTerm n g (v t) x` for jointly measurable `g` and
+`v`. -/
+theorem measurable_uncurry_volterraTerm_param {n : ℕ} {g : ℝ → (Fin n → ℝ) → ℝ}
     {v : ℝ → ℝ → ℝ} (hg : Measurable (Function.uncurry g))
     (hv : Measurable (Function.uncurry v)) :
     Measurable (fun p : ℝ × ℝ ↦ volterraTerm n g (v p.1) p.2) := by
@@ -267,7 +274,8 @@ theorem memLinfIci0_closedLoopResidual
 
 /-! ## Section 3: Shuffle-Fubini Upgrade to $L^1(0, 1)$ and Integral Product Rule -/
 
-private lemma measurable_setIntegral_Icc_local {α : Type*} [MeasurableSpace α]
+/-- Measurability of a parameterized integral over `[lo a, hi a]`. -/
+theorem measurable_setIntegral_Icc_local {α : Type*} [MeasurableSpace α]
     {lo hi : α → ℝ} (hlo : Measurable lo) (hhi : Measurable hi)
     {F : α → ℝ → ℝ} (hF : Measurable (Function.uncurry F)) :
     Measurable fun a ↦ ∫ s in Set.Icc (lo a) (hi a), F a s :=
@@ -275,13 +283,15 @@ private lemma measurable_setIntegral_Icc_local {α : Type*} [MeasurableSpace α]
     ((measurableSet_le (hlo.comp measurable_fst) measurable_snd).inter
       (measurableSet_le measurable_snd (hhi.comp measurable_fst))) hF
 
-private lemma integrable_Icc_of_meas_bd {a b M : ℝ} {g : ℝ → ℝ} (hg : Measurable g)
+/-- A measurable function uniformly bounded on `[a, b]` is integrable on `[a, b]`. -/
+theorem integrable_Icc_of_meas_bd {a b M : ℝ} {g : ℝ → ℝ} (hg : Measurable g)
     (hb : ∀ τ ∈ Set.Icc a b, |g τ| ≤ M) : IntegrableOn g (Set.Icc a b) volume :=
   Measure.integrableOn_of_bounded isCompact_Icc.measure_lt_top.ne hg.aestronglyMeasurable
     (M := M) (by rw [ae_restrict_iff' measurableSet_Icc]
                  exact Eventually.of_forall fun τ hτ ↦ (Real.norm_eq_abs _).trans_le (hb τ hτ))
 
-private lemma integral_Icc_split {a b c : ℝ} (hab : a ≤ b) (hbc : b ≤ c) {g : ℝ → ℝ}
+/-- Interval additivity of the Bochner set integral on `[a, b]` and `[b, c]`. -/
+theorem integral_Icc_split {a b c : ℝ} (hab : a ≤ b) (hbc : b ≤ c) {g : ℝ → ℝ}
     (hg : IntegrableOn g (Set.Icc a c) volume) :
     (∫ s in Set.Icc a c, g s) = (∫ s in Set.Icc a b, g s) + ∫ s in Set.Icc b c, g s := by
   rw [← restrict_Ico_eq_restrict_Icc (a := a) (b := b), show Set.Icc a c = Set.Ico a b ∪
@@ -300,7 +310,9 @@ private lemma shuffleLeft_measurable_param {n p j : ℕ} (hjn : p ≤ n) (S : Fi
     · simp only [shuffleLeft_of_gt _ _ _ _ _ (show j < i.1 by omega)]
       exact (measurable_pi_apply _).comp measurable_fst
 
-private lemma abs_integral_mul_simplex_le {n : ℕ} {x M : ℝ} {k G : (Fin n → ℝ) → ℝ}
+/-- Integrability and $L^1$ bound for multiplying an integrable function on $T_n(x)$ by a
+bounded measurable kernel. -/
+theorem abs_integral_mul_simplex_le {n : ℕ} {x M : ℝ} {k G : (Fin n → ℝ) → ℝ}
     (hkM : Measurable k) (_hM0 : 0 ≤ M) (hkB : ∀ η ∈ simplex n x, |k η| ≤ M)
     (hG : IntegrableOn G (simplex n x) volume) :
     IntegrableOn (fun η ↦ k η * G η) (simplex n x) volume ∧
@@ -320,7 +332,8 @@ private lemma abs_integral_mul_simplex_le {n : ℕ} {x M : ℝ} {k G : (Fin n �
     rw [abs_mul]; exact mul_le_mul_of_nonneg_right (hkB η hη) (abs_nonneg _)
   · rw [integral_const_mul, simplexMeasure_def, simplexL1Norm_eq_integral hG]
 
-private lemma memL201_abs_local {u : ℝ → ℝ} (hu : MemL201 u) :
+/-- Absolute value preserves $L^2(0, 1)$ membership and norm. -/
+theorem memL201_abs_local {u : ℝ → ℝ} (hu : MemL201 u) :
     MemL201 (fun s ↦ |u s|) ∧ l2Norm (fun s ↦ |u s|) = l2Norm u := by
   have hmem : MemL201 (fun s ↦ |u s|) :=
     (memL201_def _).mpr (((memL201_def _).mp hu).norm.ae_eq (Eventually.of_forall fun _ ↦
@@ -329,7 +342,8 @@ private lemma memL201_abs_local {u : ℝ → ℝ} (hu : MemL201 u) :
     ((memL201_def _).mp hmem).aestronglyMeasurable ((memL201_def _).mp hu).aestronglyMeasurable
     (Eventually.of_forall fun _ ↦ by simp [Real.norm_eq_abs]))⟩
 
-private lemma integral_tensorProd_abs_le {n : ℕ} {y r : ℝ} (hy : y ∈ Set.Icc (0 : ℝ) 1)
+/-- Integral of $|v|^{\otimes n}$ over $T_n(y)$ is bounded by $\|v\|_{L^2(0,1)}^n / n!$. -/
+theorem integral_tensorProd_abs_le {n : ℕ} {y r : ℝ} (hy : y ∈ Set.Icc (0 : ℝ) 1)
     {v : ℝ → ℝ} (hv : MemL201 v) (hvr : l2Norm v ≤ r) :
     (∫ η in simplex n y, tensorProd n (fun s ↦ |v s|) η) ≤ r ^ n / (n.factorial : ℝ) := by
   obtain ⟨hv_abs, hnorm⟩ := memL201_abs_local hv
@@ -343,7 +357,8 @@ private lemma integral_tensorProd_abs_le {n : ℕ} {y r : ℝ} (hy : y ∈ Set.I
     (div_le_div_of_nonneg_right (pow_le_pow_left₀ (l2Norm_nonneg _) (hnorm ▸ hvr) n)
       (Nat.cast_nonneg _))
 
-private lemma couplingOp_slice_measurable_and_bdd {n m : ℕ} (hm : 2 ≤ m) (hmn : m ≤ n - 1)
+/-- Measurability and uniform bound for a fixed-time slice of `couplingOp n m k g`. -/
+theorem couplingOp_slice_measurable_and_bdd {n m : ℕ} (hm : 2 ≤ m) (hmn : m ≤ n - 1)
     {k : ℝ → (Fin (n - m + 1) → ℝ) → ℝ} {g : ℝ → (Fin m → ℝ) → ℝ}
     (hkM : Measurable (Function.uncurry k)) (hgM : Measurable (Function.uncurry g))
     {Mk Mg : ℝ} (hMk : 0 ≤ Mk) (hMg : 0 ≤ Mg)
@@ -416,7 +431,8 @@ private lemma tendsto_cutoffVal (v : ℝ → ℝ) (s : ℝ) :
   rcases abs_le.mp ((Nat.le_ceil |v s|).trans (Nat.cast_le.mpr hM)) with ⟨hlo, hhi⟩
   dsimp only [cutoffVal]; rw [min_eq_right hhi, max_eq_right hlo]
 
-private lemma integrableOn_prod_erase_simplex {n : ℕ} (j : Fin n) {v : ℝ → ℝ}
+/-- Integrability of the product $\prod_{i \ne j} v(\eta_i)$ over $T_n(y)$ for $v \in L^1(0,1)$. -/
+theorem integrableOn_prod_erase_simplex {n : ℕ} (j : Fin n) {v : ℝ → ℝ}
     (hvL1 : MemL101 v) {y : ℝ} (hy : y ∈ Set.Icc (0 : ℝ) 1) :
     IntegrableOn (fun η : Fin n → ℝ ↦ ∏ i ∈ Finset.univ.erase j, v (η i))
       (simplex n y) volume := by
@@ -432,7 +448,9 @@ private lemma integrableOn_prod_erase_simplex {n : ℕ} (j : Fin n) {v : ℝ →
       exact Finset.prod_congr rfl fun i hi ↦ by simp [Finset.ne_of_mem_erase hi])
     (measurableSet_simplex n y)
 
-private theorem integral_couplingOp_mul_tensorProd_memL101 {n m : ℕ} (hm : 2 ≤ m)
+/-- Shuffle-Fubini identity for `couplingOp` tested against $v^{\otimes n}$ with
+$v \in L^1(0,1)$. -/
+theorem integral_couplingOp_mul_tensorProd_memL101 {n m : ℕ} (hm : 2 ≤ m)
     (hmn : m ≤ n - 1) {k : ℝ → (Fin (n - m + 1) → ℝ) → ℝ} {g : ℝ → (Fin m → ℝ) → ℝ}
     (hkM : Measurable (Function.uncurry k)) (hgM : Measurable (Function.uncurry g))
     (hkB : ∃ Mk ≥ 0, ∀ z ∈ Set.Icc (0 : ℝ) 1, ∀ η ∈ simplex (n - m + 1) z, |k z η| ≤ Mk)
@@ -527,7 +545,8 @@ private theorem integral_couplingOp_mul_tensorProd_memL101 {n m : ℕ} (hm : 2 �
         ⟨Mk, hMk, hkbd⟩ ⟨Mg, hMg, hgbd⟩ (hcut_m M) hy ⟨M, Nat.cast_nonneg M, fun s _ ↦ hcut_bd M s⟩)
       hRHS
 
-private theorem fiber_fubini_local {α β : Type*} [MeasureSpace α] [MeasureSpace β]
+/-- Fubini theorem for fibered sets $S = \{(a, b) : a \in A, b \in B(a)\}$. -/
+theorem fiber_fubini_local {α β : Type*} [MeasureSpace α] [MeasureSpace β]
     [SigmaFinite (volume : Measure α)] [SigmaFinite (volume : Measure β)]
     (A : Set α) (B : α → Set β) (hA : MeasurableSet A) (hB : ∀ a, MeasurableSet (B a))
     {S : Set (α × β)} (hS_eq : S = {p : α × β | p.1 ∈ A ∧ p.2 ∈ B p.1})
@@ -654,7 +673,9 @@ private theorem integral_prod_rule_two {σ_star P0 Q0 : ℝ} (hσ : 0 ≤ σ_sta
     hP σ_star ⟨hσ, le_rfl⟩, hQ σ_star ⟨hσ, le_rfl⟩]
   change (P0 + Ip σ_star) * (Q0 + Iq σ_star) - P0 * Q0 = _; linarith
 
-private theorem integral_prod_rule_kernel_mul_prod {n : ℕ} {σ_star K0 : ℝ} (hσ : 0 ≤ σ_star)
+/-- Integral product rule for a kernel multiplied by a finite product of absolutely continuous
+functions. -/
+theorem integral_prod_rule_kernel_mul_prod {n : ℕ} {σ_star K0 : ℝ} (hσ : 0 ≤ σ_star)
     {K dK : ℝ → ℝ} {A da : Fin n → ℝ → ℝ} {A0 : Fin n → ℝ}
     (hdK_meas : Measurable dK) (hda_meas : ∀ i, Measurable (da i))
     {MK Ma : ℝ} (hMK : 0 ≤ MK) (hMa : 0 ≤ Ma)

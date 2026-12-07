@@ -16,7 +16,6 @@ public import PaperLib.NumberTheory.Analytic.SelbergDelange.ZetaPower
 public import Papers.arxiv_2608_07198.AnalyticKernelTools
 public import Papers.arxiv_2608_07198.ArithAppTools
 public import Papers.arxiv_2608_07198.FractionalDivisor
-public import Papers.arxiv_2608_07198.SiegelWalfiszLogBound
 
 import Mathlib.Analysis.Calculus.MeanValue
 import Mathlib.Analysis.Complex.Basic
@@ -24,14 +23,14 @@ import Mathlib.Analysis.SpecialFunctions.Gamma.Basic
 import Mathlib.Analysis.SpecialFunctions.Pow.Deriv
 import Mathlib.Data.Nat.Totient
 import Mathlib.NumberTheory.EulerProduct.DirichletLSeries
+import Papers.arxiv_2608_07198.SiegelWalfiszLogBound
 
 /-!
 # Selberg–Delange Input and Major-Arc Coefficients
 
 Formalizes Section 5.1 and the preparatory coefficient layer of Section 5.3
-(, , (i), ,
-and ) of Nicolas Robles, "Heath-Brown identities for fractional powers of
-$\zeta$" (`arXiv:2608.07198`).
+(Proposition 5.1, Lemma 5.8, Proposition 5.9(i), Eq. (5.7), and Eq. (5.11)) of Nicolas Robles,
+"Heath-Brown identities for fractional powers of $\zeta$" (`arXiv:2608.07198`).
 
 ## Main declarations
 
@@ -41,8 +40,8 @@ $\zeta$" (`arXiv:2608.07198`).
 - `prop_LSD`: Paper-level specialization of the Selberg–Delange theorem
   (`AnalyticNumberTheory.selberg_delange_bounded`) together with uniform Cauchy bounds for
   `AnalyticNumberTheory.selbergDelangeKappa`.
-- `prop_LSD_false_without_one_le_M`: Disproof of the unguarded `0 < M` form of Proposition
-   without the lower bound `1 ≤ M`.
+- `prop_LSD_false_without_one_le_M`: Disproof of the unguarded `0 < M` form of Proposition 5.1
+  (`prop:LSD`) without the lower bound `1 ≤ M`.
 - `coprimeDivisorCoeff`, `coprimeEulerCorrection`, `coprimeEulerCorrection_one`, `lem_propertyP`:
   The coprime Dirichlet series $F_q(s) = \sum_{(b,q)=1} d_z(b) b^{-s} = \zeta(s)^z G_q(s)$ and its
   verification of Property $\mathcal{P}(z; 1/4, 1, 3^{\omega(q)})$.
@@ -52,7 +51,7 @@ $\zeta$" (`arXiv:2608.07198`).
 - `majorArcTheta_zero`, `majorArcCoeff_zero`, `exists_norm_majorArcTheta_le`,
   `exists_norm_majorArcCoeff_le`: Leading evaluations $\theta_0(z, q) = \lambda_0(z, q) =
   g_z(q) / \Gamma(z)$ and decay bounds $\ll_{z, j, \varepsilon} q^{-1 + \varepsilon}$
-  ((i), ).
+  (Proposition 5.9(i), Eq. (1.12)).
 -/
 
 public section

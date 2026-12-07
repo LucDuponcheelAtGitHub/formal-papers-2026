@@ -2,7 +2,7 @@ module
 /- Source paper attribution (adapted work):
 Adapted (AI-generated Lean 4 formalization) from: Liu Liu, Limin Xu, and Zhenyi Zhu,
 "Dynamical low-rank approximation for the semiclassical Schrödinger equation with uncertainties",
-arXiv:2602.06808 (v1), https://arxiv.org/abs/2602.06808.
+arXiv:2602.06808 (v2), https://arxiv.org/abs/2602.06808.
 Original paper copyright (c) 2026 Liu Liu, Limin Xu, and Zhenyi Zhu, licensed under
 CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
 (see Section 5 of https://creativecommons.org/licenses/by/4.0/legalcode).
@@ -18,7 +18,7 @@ import Mathlib.Analysis.SpecialFunctions.ExpDeriv
 # Erratum 3 Witness: Sign Discrepancy in Algorithm 2 on the 1D Quantum Harmonic Oscillator
 
 This module completes the continuous quantum harmonic oscillator (QHO) witness for the $S$-step
-sign discrepancy in Algorithm 2 (`DLR.tex`, line 451) of `arXiv:2602.06808v1`. Combining the
+sign discrepancy in Algorithm 2 (`DLR.tex`, line 451) of `arXiv:2602.06808v2`. Combining the
 finite-energy $K$-step PDE uniqueness and scalar ODE uniqueness theorems from
 `Papers.«arxiv-2602.06808».SchrodingerKStepUniq` with the QHO ground-state data from
 `Papers.«arxiv-2602.06808».SchrodingerQHO`, we prove:

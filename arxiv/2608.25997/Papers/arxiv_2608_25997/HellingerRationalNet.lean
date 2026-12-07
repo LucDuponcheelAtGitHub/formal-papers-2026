@@ -19,7 +19,7 @@ import Mathlib.Analysis.SpecialFunctions.Integrals.Basic
 
 Formalizes the countable rational mixture reduction, Dudley entropy integral estimate, and
 elementary Young/algebraic helper inequalities used in the empirical peeling step of
-Theorem `\label{thm:direct-rate}` (`main.tex` L1399–1445).
+Theorem 5.1 (`main.tex` L1399–1445).
 -/
 
 public section

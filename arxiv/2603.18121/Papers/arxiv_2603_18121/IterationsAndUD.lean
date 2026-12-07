@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Milan Pasteka, "One one type of
-   ud-preserving mapping", arXiv:2603.18121 (v1), https://arxiv.org/abs/2603.18121. Original
+   ud-preserving mapping", arXiv:2603.18121 (v3), https://arxiv.org/abs/2603.18121. Original
    paper copyright (c) 2026 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -25,13 +25,14 @@ import Mathlib.NumberTheory.PrimeCounting
 import TauCeti.Data.Fin.Basic
 
 /-!
-# Carry-Free Orbits, Buck Equidistribution of Iterations, and Equidistribution Preservation
+# Carry-Free Orbits, Irrational Orbit Locus, and Buck Equidistribution
 
-This module formalizes Section 2 (L182–258) of Milan Paštéka, *On one type of ud-preserving
-mapping* (`arXiv:2603.18121v1`), analyzing `(udPermMap m π)^[n] α` on the carry-free locus
-`IsOrbitCarryFree` and unconditionally on `[0, 1]` under `IsZeroTailCarryFree` (with
-full-length cyclic coordinates characterized by `(π i).cycleType = {m i}`), plus preservation
-of Weyl uniform distribution modulo `1`.
+This module formalizes Section 2 (L189–322) of Milan Paštéka, *On one type of ud-preserving
+mapping* (`arXiv:2603.18121v3`), analyzing `(udPermMap m π)^[n] α` on the carry-free locus
+`IsOrbitCarryFree`, on the irrational orbit locus `irrationalOrbitSet` ($\mathbb{I} = [0, 1]
+\setminus \bigcup_{n=1}^{\infty} T_{\boldsymbol{\pi}}^{-n}(\mathbb{Q})$), and unconditionally on
+`[0, 1]` under `IsZeroTailCarryFree` (with full-length cyclic coordinates characterized by
+`(π i).cycleType = {m i}`), plus preservation of Weyl uniform distribution modulo `1`.
 
 ## Main declarations
 
@@ -42,6 +43,11 @@ of Weyl uniform distribution modulo `1`.
   `preimage_iterate_cantorCylinder_subset_arithProg`,
   `isBuckEquidistributedModOne_iterate_of_isOrbitCarryFree`,
   `iterate_preimage_singleton_buckMeasurable_zero_of_isOrbitCarryFree`.
+- Theorem 2 irrational orbit locus (`𝕀`): `irrationalOrbitSet`, `irrationalOrbitSet_def`,
+  `mem_irrationalOrbitSet_iff`, `iterate_udPermMap_eq_cantorSeriesSum_of_mem_irrationalOrbitSet`,
+  `irrationalOrbitSet_inter_Ico_subset_isOrbitCarryFree`,
+  `countable_Icc_diff_irrationalOrbitSet`, `volume_Icc_diff_irrationalOrbitSet_eq_zero`,
+  `exists_mem_irrationalOrbitSet`, `isBuckEquidistributedModOne_iterate_of_mem_irrationalOrbitSet`.
 - Zero-tail carry-freeness & unconditional Buck equidistribution on `[0, 1]`:
   `IsZeroTailCarryFree`, `isZeroTailCarryFree_def`, `isZeroTailCarryFree_iff`,
   `isZeroTailCarryFree_finRotate`, `exists_iterate_isOrbitCarryFree_of_isZeroTailCarryFree`,
@@ -53,31 +59,38 @@ of Weyl uniform distribution modulo `1`.
 
 ## Source correspondence
 
-Corresponds to `buckudtiterations.tex` (`arXiv:2603.18121v1`):
-- Eq. `\label{suma}` repaired (L202–204): `IsOrbitCarryFree`, `countable_not_isOrbitCarryFree`,
+Corresponds to `Buckudtiterationsnew.tex` (`arXiv:2603.18121v3`):
+- Eq. (4) repaired (L189–192): `IsOrbitCarryFree`, `countable_not_isOrbitCarryFree`,
   `volume_not_isOrbitCarryFree_eq_zero`, `exists_isOrbitCarryFree`,
   `iterate_udPermMap_eq_cantorSeriesSum`.
-- Eq. `\label{prva}` (L240–245): `preimage_iterate_cantorCylinder_subset_arithProg`.
-- Theorem 1 `\label{iter}` repaired (L182–184, L232–251):
+- Eq. (7) (L282–285): `preimage_iterate_cantorCylinder_subset_arithProg`.
+- Theorem 1 repaired (L193–195, L275–305):
   `isBuckEquidistributedModOne_iterate_of_isOrbitCarryFree`, `IsZeroTailCarryFree`,
   `isZeroTailCarryFree_finRotate`, `exists_iterate_isOrbitCarryFree_of_isZeroTailCarryFree`,
   `isBuckEquidistributedModOne_iterate_of_isZeroTailCarryFree`,
   `isBuckEquidistributedModOne_iterate_nth_prime_finRotate`.
-- Point 7 repaired (L228–230): `iterate_preimage_singleton_buckMeasurable_zero_of_isOrbitCarryFree`,
+- Point 9 repaired (L271–273): `iterate_preimage_singleton_buckMeasurable_zero_of_isOrbitCarryFree`,
   `iterate_preimage_singleton_buckMeasurable_zero_of_isZeroTailCarryFree`.
-- Point 8 (L253–257): `udPermMap_preserves_equidistribution`.
+- Theorem 2 (L307–314): `irrationalOrbitSet`,
+  `iterate_udPermMap_eq_cantorSeriesSum_of_mem_irrationalOrbitSet`,
+  `irrationalOrbitSet_inter_Ico_subset_isOrbitCarryFree`,
+  `countable_Icc_diff_irrationalOrbitSet`, `volume_Icc_diff_irrationalOrbitSet_eq_zero`,
+  `exists_mem_irrationalOrbitSet`.
+- Point 10 (L321–322): `udPermMap_preserves_equidistribution`.
 
 ## Formalization Notes
 
-In `buckudtiterations.tex` (`arXiv:2603.18121v1`), Eq. `\label{suma}` (L202–204), Theorem 1
-`\label{iter}` (L182–184), and Point 7 (L228–230) claim coordinatewise Cantor evaluation and Buck
-equidistribution for every $\alpha \in [0, 1)$ and full-length cyclic $\pi_i$
-(`(π i).cycleType = {m i}`). When $\pi_j(b_j(\alpha)) = m_j - 1$ for all large $j$, carries
-shift the canonical Cantor digits and can create periodic orbits on a countable set
-(`Papers/arxiv_2603_18121/ErrataCounterexamples.lean`, `README.md#formalization-notes`). Below, Form
-A restricts to
-`IsOrbitCarryFree m π α`, while Form B holds for every $\alpha \in [0, 1]$ under
-`IsZeroTailCarryFree m π` (including `finRotate`).
+In `Buckudtiterationsnew.tex` (`arXiv:2603.18121v3`), Eq. (4) (L189–192), Theorem 1 (L193–195),
+and Point 9 (L271–273) state coordinatewise Cantor evaluation and Buck equidistribution for every
+$\alpha \in [0, 1)$ and full-length cyclic $\pi_i$ (`(π i).cycleType = {m i}`). When
+$\pi_j^n(b_j(\alpha)) = m_j - 1$ for all large $j$, carries shift the canonical Cantor digits and
+can create periodic orbits on a countable set (`Papers/arxiv_2603_18121/ErrataCounterexamples.lean`,
+`README.md#formalization-notes`). Below, Form
+A restricts to `IsOrbitCarryFree m π α`, while Form B holds for every $\alpha \in [0, 1]$ under
+`IsZeroTailCarryFree m π` (including `finRotate`). In addition, Theorem 2 (L307–314) is formalized
+directly on $\mathbb{I} = [0, 1] \setminus \bigcup_{n=1}^{\infty}
+T_{\boldsymbol{\pi}}^{-n}(\mathbb{Q})$ (`irrationalOrbitSet`) via Point 1
+(`cantor_expansion_frequently_lt_pred_of_irrational`).
 -/
 
 public section
@@ -324,6 +337,241 @@ theorem iterate_preimage_singleton_buckMeasurable_zero_of_isOrbitCarryFree {m : 
     (Real.isBuckEquidistributedModOne_iff_preimage_of_mem_Icc hv_Icc).mp hud {x}
       Set.ordConnected_singleton (Set.singleton_subset_iff.mpr hx)
   exact ⟨hmeas, by simpa [MeasureTheory.Measure.real] using hdens⟩
+
+/-! ### Theorem 2: Irrational orbit locus `𝕀` and coordinatewise iteration -/
+
+/-- The irrational orbit locus `𝕀 = [0, 1] \ ⋃_{n ≥ 1} T_π^{-n}(ℚ)` of points in `[0, 1]`
+whose positive iterates under `udPermMap m π` are all irrational. -/
+noncomputable def irrationalOrbitSet (m : ℕ → ℕ) (π : (j : ℕ) → Equiv.Perm (Fin (m j))) :
+    Set ℝ :=
+  Set.Icc (0 : ℝ) 1 \
+    ⋃ n : ℕ, ⋃ (_ : 1 ≤ n), ((udPermMap m π)^[n]) ⁻¹' Set.range ((↑) : ℚ → ℝ)
+
+/-- Definitional equality for `irrationalOrbitSet`. -/
+theorem irrationalOrbitSet_def (m : ℕ → ℕ) (π : (j : ℕ) → Equiv.Perm (Fin (m j))) :
+    irrationalOrbitSet m π =
+      Set.Icc (0 : ℝ) 1 \
+        ⋃ n : ℕ, ⋃ (_ : 1 ≤ n), ((udPermMap m π)^[n]) ⁻¹' Set.range ((↑) : ℚ → ℝ) := by
+  rfl
+
+/-- Membership characterization for `irrationalOrbitSet`. -/
+theorem mem_irrationalOrbitSet_iff {m : ℕ → ℕ} {π : (j : ℕ) → Equiv.Perm (Fin (m j))}
+    {α : ℝ} :
+    α ∈ irrationalOrbitSet m π ↔
+      α ∈ Set.Icc (0 : ℝ) 1 ∧ ∀ n : ℕ, 1 ≤ n → Irrational ((udPermMap m π)^[n] α) := by
+  simp [irrationalOrbitSet, Irrational]
+
+private lemma iterate_udPermMap_succ_eq_and_digits_of_mem_irrationalOrbitSet {m : ℕ → ℕ}
+    (hm : ∀ i, 2 ≤ m i) (π : (j : ℕ) → Equiv.Perm (Fin (m j))) {α : ℝ}
+    (hα : α ∈ irrationalOrbitSet m π) (k : ℕ) :
+    (udPermMap m π)^[k + 1] α =
+      Real.cantorSeriesSum m
+        (fun j ↦ applyPermDigit m (fun i ↦ π i ^ (k + 1)) j (Real.cantorDigit m α j)) ∧
+      (udPermMap m π)^[k + 1] α ∈ Set.Ico (0 : ℝ) 1 ∧
+      ∀ j, Real.cantorDigit m ((udPermMap m π)^[k + 1] α) j =
+        applyPermDigit m (fun i ↦ π i ^ (k + 1)) j (Real.cantorDigit m α j) := by
+  have hm₁ : ∀ i, 1 ≤ m i := fun i ↦ Nat.one_le_of_lt (hm i)
+  obtain ⟨_, hirr⟩ := mem_irrationalOrbitSet_iff.mp hα
+  induction k with
+  | zero =>
+    let d : ℕ → ℕ := fun j ↦
+      applyPermDigit m (fun i ↦ π i ^ 1) j (Real.cantorDigit m α j)
+    have hd : ∀ j, d j < m j := fun j ↦ applyPermDigit_lt _ (Real.cantorDigit_lt hm₁ α j)
+    have heq : (udPermMap m π)^[1] α = Real.cantorSeriesSum m d := by
+      simp [udPermMap_def, d]
+    have hirr1 : Irrational ((udPermMap m π)^[1] α) := hirr 1 le_rfl
+    obtain ⟨hmem, hdig⟩ :=
+      cantorDigit_eq_of_irrational_of_cantorSeriesSum_eq hm hirr1 hd heq.symm
+    exact ⟨heq, hmem, hdig⟩
+  | succ k ih =>
+    obtain ⟨_, _, hdig_k⟩ := ih
+    let d : ℕ → ℕ := fun j ↦
+      applyPermDigit m (fun i ↦ π i ^ (k + 2)) j (Real.cantorDigit m α j)
+    have hd : ∀ j, d j < m j := fun j ↦ applyPermDigit_lt _ (Real.cantorDigit_lt hm₁ α j)
+    have hstep_dig : ∀ j,
+        applyPermDigit m π j (Real.cantorDigit m ((udPermMap m π)^[k + 1] α) j) = d j :=
+      fun j ↦ by
+        rw [hdig_k j, applyPermDigit_mul π (fun i ↦ π i ^ (k + 1)) (Real.cantorDigit_lt hm₁ α j),
+          show (fun i ↦ π i * π i ^ (k + 1)) = fun i ↦ π i ^ (k + 2) from
+            funext fun i ↦ (pow_succ' (π i) (k + 1)).symm]
+    have heq : (udPermMap m π)^[k + 2] α = Real.cantorSeriesSum m d := by
+      rw [Function.iterate_succ_apply', udPermMap_def]
+      simp_rw [hstep_dig]
+    have hirr_succ : Irrational ((udPermMap m π)^[k + 2] α) := hirr (k + 2) (by omega)
+    obtain ⟨hmem, hdig⟩ :=
+      cantorDigit_eq_of_irrational_of_cantorSeriesSum_eq hm hirr_succ hd heq.symm
+    exact ⟨heq, hmem, hdig⟩
+
+/-- Theorem 2: For every `α ∈ irrationalOrbitSet m π` (`𝕀 = [0, 1] \ ⋃_{n ≥ 1} T_π^{-n}(ℚ)`),
+the `n`-th iterate `(udPermMap m π)^[n] α` equals the coordinatewise Cantor series
+`T_π^{(n)}(α)` for all `n : ℕ`. -/
+theorem iterate_udPermMap_eq_cantorSeriesSum_of_mem_irrationalOrbitSet {m : ℕ → ℕ}
+    (hm : ∀ i, 2 ≤ m i) (π : (j : ℕ) → Equiv.Perm (Fin (m j))) {α : ℝ}
+    (hα : α ∈ irrationalOrbitSet m π) (n : ℕ) :
+    (udPermMap m π)^[n] α =
+      Real.cantorSeriesSum m
+        (fun j ↦ applyPermDigit m (fun i ↦ π i ^ n) j (Real.cantorDigit m α j)) := by
+  cases n with
+  | zero =>
+    have hIcc : α ∈ Set.Icc (0 : ℝ) 1 := (mem_irrationalOrbitSet_iff.mp hα).1
+    have hrefl : (fun i ↦ π i ^ 0) = fun i ↦ Equiv.refl (Fin (m i)) :=
+      funext fun i ↦ pow_zero (π i)
+    rw [Function.iterate_zero_apply]
+    simp_rw [hrefl, applyPermDigit_refl]
+    exact (Real.cantorSeriesSum_cantorDigit hm hIcc).symm
+  | succ k =>
+    exact (iterate_udPermMap_succ_eq_and_digits_of_mem_irrationalOrbitSet hm π hα k).1
+
+/-- Every point of `irrationalOrbitSet m π ∩ [0, 1)` is orbit carry-free (`IsOrbitCarryFree`). -/
+theorem irrationalOrbitSet_inter_Ico_subset_isOrbitCarryFree {m : ℕ → ℕ} (hm : ∀ i, 2 ≤ m i)
+    (π : (j : ℕ) → Equiv.Perm (Fin (m j))) :
+    irrationalOrbitSet m π ∩ Set.Ico (0 : ℝ) 1 ⊆ {α : ℝ | IsOrbitCarryFree m π α} := by
+  intro α ⟨hα, hα_Ico⟩ n
+  have hm₁ : ∀ i, 1 ≤ m i := fun i ↦ Nat.one_le_of_lt (hm i)
+  cases n with
+  | zero =>
+    have hrefl : (fun i ↦ π i ^ 0) = fun i ↦ Equiv.refl (Fin (m i)) :=
+      funext fun i ↦ pow_zero (π i)
+    simp_rw [hrefl, applyPermDigit_refl]
+    exact Real.frequently_cantorDigit_lt_pred hm hα_Ico
+  | succ k =>
+    have hirr : Irrational ((udPermMap m π)^[k + 1] α) :=
+      (mem_irrationalOrbitSet_iff.mp hα).2 (k + 1) (by omega)
+    have heq :=
+      (iterate_udPermMap_succ_eq_and_digits_of_mem_irrationalOrbitSet hm π hα k).1
+    exact cantor_expansion_frequently_lt_pred_of_irrational hm hirr
+      (fun j ↦ applyPermDigit_lt _ (Real.cantorDigit_lt hm₁ α j)) heq.symm
+
+private lemma countable_preimage_udPermMap_singleton {m : ℕ → ℕ} (hm : ∀ i, 2 ≤ m i)
+    (π : (j : ℕ) → Equiv.Perm (Fin (m j))) (y : ℝ) :
+    ({α : ℝ | α ∈ Set.Icc (0 : ℝ) 1 ∧ udPermMap m π α = y}).Countable := by
+  have hm₁ : ∀ i, 1 ≤ m i := fun i ↦ Nat.one_le_of_lt (hm i)
+  let tailFun : ℕ × ℕ → ℝ := fun ⟨N, q⟩ ↦ (q : ℝ) / (Real.cantorBaseProd m N : ℝ) +
+    ∑' r : ℕ, (((π (N + r)).symm ⟨m (N + r) - 1,
+      Nat.sub_lt (hm₁ (N + r)) Nat.one_pos⟩).val : ℝ) /
+        (Real.cantorBaseProd m (N + r + 1) : ℝ)
+  let properPoint : ℝ := Real.cantorSeriesSum m (fun j ↦
+    ((π j).symm ⟨Real.cantorDigit m y j, Real.cantorDigit_lt hm₁ y j⟩).val)
+  have hsub : {α : ℝ | α ∈ Set.Icc (0 : ℝ) 1 ∧ udPermMap m π α = y} ⊆
+      insert 1 (insert properPoint (Set.range tailFun)) := by
+    intro α ⟨hα, hy⟩
+    rcases eq_or_lt_of_le hα.2 with rfl | hlt
+    · exact Set.mem_insert _ _
+    · refine Set.mem_insert_of_mem _ ?_
+      have hα_Ico : α ∈ Set.Ico (0 : ℝ) 1 := ⟨hα.1, hlt⟩
+      by_cases hfreq : ∃ᶠ j in Filter.atTop,
+          applyPermDigit m π j (Real.cantorDigit m α j) < m j - 1
+      · left
+        have hdig : ∀ j, Real.cantorDigit m y j =
+            applyPermDigit m π j (Real.cantorDigit m α j) := by
+          have h := (Real.cantorDigit_eq_of_cantorSeriesSum_eq hm
+            (fun j ↦ applyPermDigit_lt π (Real.cantorDigit_lt hm₁ α j)) hfreq).2
+          rw [← udPermMap_def, hy] at h
+          exact h
+        have hα_dig : ∀ j, Real.cantorDigit m α j =
+            ((π j).symm ⟨Real.cantorDigit m y j, Real.cantorDigit_lt hm₁ y j⟩).val := fun j ↦ by
+          have hltj := Real.cantorDigit_lt hm₁ α j
+          have heq : π j ⟨Real.cantorDigit m α j, hltj⟩ =
+              ⟨Real.cantorDigit m y j, Real.cantorDigit_lt hm₁ y j⟩ :=
+            Fin.ext ((applyPermDigit_of_lt π hltj).symm.trans (hdig j).symm)
+          exact congrArg Fin.val ((Equiv.eq_symm_apply (π j)).mpr heq)
+        rw [← Real.cantorSeriesSum_cantorDigit hm hα]
+        exact congrArg (Real.cantorSeriesSum m) (funext hα_dig)
+      · right
+        rw [Filter.not_frequently, Filter.eventually_atTop] at hfreq
+        obtain ⟨N, hN⟩ := hfreq
+        exact ⟨⟨N, ⌊α * (Real.cantorBaseProd m N : ℝ)⌋₊⟩,
+          (eq_floor_div_add_max_tail hm π hα_Ico N fun j hj ↦ Nat.le_of_not_lt (hN j hj)).symm⟩
+  exact (((Set.countable_range tailFun).insert properPoint).insert 1).mono hsub
+
+private lemma countable_preimage_iterate_udPermMap {m : ℕ → ℕ} (hm : ∀ i, 2 ≤ m i)
+    (π : (j : ℕ) → Equiv.Perm (Fin (m j))) (n : ℕ) {S : Set ℝ} (hS : S.Countable) :
+    ({α : ℝ | α ∈ Set.Icc (0 : ℝ) 1 ∧ (udPermMap m π)^[n] α ∈ S}).Countable := by
+  induction n generalizing S with
+  | zero => exact hS.mono fun α ⟨_, hαS⟩ ↦ by simpa using hαS
+  | succ n ih =>
+    let S' : Set ℝ := {β : ℝ | β ∈ Set.Icc (0 : ℝ) 1 ∧ (udPermMap m π)^[n] β ∈ S}
+    have hS' : S'.Countable := ih hS
+    have hEq : {α : ℝ | α ∈ Set.Icc (0 : ℝ) 1 ∧ (udPermMap m π)^[n + 1] α ∈ S} =
+        ⋃ y ∈ S', {α : ℝ | α ∈ Set.Icc (0 : ℝ) 1 ∧ udPermMap m π α = y} := by
+      ext α
+      simp only [Set.mem_ofPred_eq, Set.mem_iUnion, exists_prop, S']
+      constructor
+      · rintro ⟨hα, hmem⟩
+        exact ⟨udPermMap m π α, ⟨udPermMap_mem_Icc hm π α,
+          by simpa [Function.iterate_succ_apply] using hmem⟩, hα, rfl⟩
+      · rintro ⟨y, ⟨_, hy⟩, hα, rfl⟩
+        exact ⟨hα, by simpa [Function.iterate_succ_apply] using hy⟩
+    rw [hEq]
+    exact hS'.biUnion fun y _ ↦ countable_preimage_udPermMap_singleton hm π y
+
+/-- For radices `2 ≤ m i` and any permutation family `π`, the complement
+`[0, 1] \ irrationalOrbitSet m π` is countable. -/
+theorem countable_Icc_diff_irrationalOrbitSet {m : ℕ → ℕ} (hm : ∀ i, 2 ≤ m i)
+    (π : (j : ℕ) → Equiv.Perm (Fin (m j))) :
+    (Set.Icc (0 : ℝ) 1 \ irrationalOrbitSet m π).Countable := by
+  have hEq : Set.Icc (0 : ℝ) 1 \ irrationalOrbitSet m π =
+      ⋃ n : ℕ, {α : ℝ | α ∈ Set.Icc (0 : ℝ) 1 ∧
+        (udPermMap m π)^[n + 1] α ∈ Set.range ((↑) : ℚ → ℝ)} := by
+    ext α
+    simp only [Set.mem_sdiff, mem_irrationalOrbitSet_iff, Irrational, Set.mem_iUnion,
+      Set.mem_ofPred_eq]
+    push Not
+    constructor
+    · rintro ⟨hα, hnot⟩
+      obtain ⟨n, hn, hq⟩ := hnot hα
+      obtain ⟨k, rfl⟩ := Nat.exists_eq_succ_of_ne_zero (by omega : n ≠ 0)
+      exact ⟨k, hα, hq⟩
+    · rintro ⟨k, hα, hq⟩
+      exact ⟨hα, fun _ ↦ ⟨k + 1, by omega, hq⟩⟩
+  rw [hEq]
+  exact Set.countable_iUnion fun n ↦
+    countable_preimage_iterate_udPermMap hm π (n + 1) (Set.countable_range ((↑) : ℚ → ℝ))
+
+/-- For radices `2 ≤ m i` and any permutation family `π`, the complement
+`[0, 1] \ irrationalOrbitSet m π` has Lebesgue measure zero. -/
+theorem volume_Icc_diff_irrationalOrbitSet_eq_zero {m : ℕ → ℕ} (hm : ∀ i, 2 ≤ m i)
+    (π : (j : ℕ) → Equiv.Perm (Fin (m j))) :
+    MeasureTheory.volume (Set.Icc (0 : ℝ) 1 \ irrationalOrbitSet m π) = 0 :=
+  (countable_Icc_diff_irrationalOrbitSet hm π).measure_zero MeasureTheory.volume
+
+/-- For every radix sequence `2 ≤ m i` and permutation family `π`, the irrational orbit locus
+`irrationalOrbitSet m π` is nonempty (even inside `[0, 1)`). -/
+theorem exists_mem_irrationalOrbitSet {m : ℕ → ℕ} (hm : ∀ i, 2 ≤ m i)
+    (π : (j : ℕ) → Equiv.Perm (Fin (m j))) :
+    ∃ α ∈ Set.Ico (0 : ℝ) 1, α ∈ irrationalOrbitSet m π := by
+  by_contra hnot
+  push Not at hnot
+  have hsub : Set.Ico (0 : ℝ) 1 ⊆ Set.Icc (0 : ℝ) 1 \ irrationalOrbitSet m π :=
+    fun α hα ↦ ⟨Set.Ico_subset_Icc_self hα, hnot α hα⟩
+  have hzero : MeasureTheory.volume (Set.Ico (0 : ℝ) 1) = 0 :=
+    measure_mono_null hsub (volume_Icc_diff_irrationalOrbitSet_eq_zero hm π)
+  rw [Real.volume_Ico] at hzero
+  norm_num at hzero
+
+/-- For pairwise coprime radices `m` and full-length cyclic permutations `π i`
+(`(π i).cycleType = {m i}`), the orbit `n ↦ (udPermMap m π)^[n] α` of every point
+`α ∈ irrationalOrbitSet m π` is Buck equidistributed modulo `1`. -/
+theorem isBuckEquidistributedModOne_iterate_of_mem_irrationalOrbitSet {m : ℕ → ℕ}
+    (hcop : Pairwise (Nat.Coprime on m)) {π : (j : ℕ) → Equiv.Perm (Fin (m j))}
+    (hπ : ∀ i, (π i).cycleType = {m i}) {α : ℝ} (hα : α ∈ irrationalOrbitSet m π) :
+    Real.IsBuckEquidistributedModOne (fun n : ℕ ↦ (udPermMap m π)^[n] α) := by
+  have hm : ∀ i, 2 ≤ m i := fun i ↦ two_le_of_cycleType_eq_singleton (hπ i)
+  have h1_Ico : udPermMap m π α ∈ Set.Ico (0 : ℝ) 1 := by
+    simpa using
+      (iterate_udPermMap_succ_eq_and_digits_of_mem_irrationalOrbitSet hm π hα 0).2.1
+  have h1_irr : udPermMap m π α ∈ irrationalOrbitSet m π := by
+    refine mem_irrationalOrbitSet_iff.mpr ⟨Set.Ico_subset_Icc_self h1_Ico, fun n hn ↦ ?_⟩
+    rw [← Function.iterate_succ_apply (udPermMap m π) n α]
+    exact (mem_irrationalOrbitSet_iff.mp hα).2 (n + 1) (by omega)
+  have h1_cf : IsOrbitCarryFree m π (udPermMap m π α) :=
+    irrationalOrbitSet_inter_Ico_subset_isOrbitCarryFree hm π ⟨h1_irr, h1_Ico⟩
+  have hshift : Real.IsBuckEquidistributedModOne
+      (fun n : ℕ ↦ (udPermMap m π)^[n + 1] α) := by
+    simpa [Function.iterate_succ_apply] using
+      isBuckEquidistributedModOne_iterate_of_isOrbitCarryFree hcop hπ h1_Ico h1_cf
+  exact (Real.isBuckEquidistributedModOne_shift_iff
+    (fun n : ℕ ↦ (udPermMap m π)^[n] α) 1).mp hshift
 
 /-! ### Zero-tail carry-freeness and unconditional Buck equidistribution on `[0, 1]` -/
 

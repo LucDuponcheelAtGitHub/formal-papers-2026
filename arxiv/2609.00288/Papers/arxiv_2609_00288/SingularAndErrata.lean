@@ -26,9 +26,9 @@ import TauCeti.Analysis.Matrix.Eigenvalues.Basic
 import TauCeti.LinearAlgebra.Matrix.Rank
 
 /-!
-# Singular Sample Covariance, Eigenvalue–VIF Bounds, Existence Conjecture, and Errata
+# Singular Sample Covariance, Eigenvalue–VIF Bounds, Existence Conjecture, and Notes
 
-This module formalizes Section 7 and the Case-1 source discrepancies from
+This module formalizes Section 7 and the source discrepancy counterexamples and repairs from
 Jack Storror Carter, *Parameterising Gaussian Graphical Models* (`arXiv:2609.00288v1`) under
 standard Lean axioms:
 
@@ -42,11 +42,12 @@ standard Lean axioms:
    (`max_i ψ_i → ∞ ↔ λ_min(Δ) → 0`).
 3. **Section 7 open conjecture predicate**: `nullity`, `nullity_one`, `nullity_singularEquicorr`,
    and `PenalizedVifExistenceConjecture` (Carter & Molinari 2025, `arXiv:2510.25712`).
-4. **Source discrepancy counterexamples**:
-   - Line 218 (`subsec:Joint`): `not_isCorrelationMatrix_inv_convexComb_finTwo`,
-     `not_sigmaFOC_double_inv_finTwo`, `exists_invCorrMatrix_sigmaFOC_not_linearComb`, and
-     `isCorrelationMatrix_inv_sigmaFOC_finTwo_iff`.
-   - Lines 112–120 & 140–144 (`sec:CovCor`, `sec:PrePC`):
+4. **Source discrepancy counterexamples and sharp characterizations**:
+   - Section 6.2 (`main.tex:218`): `not_isCorrelationMatrix_inv_convexComb_finTwo`,
+     `not_sigmaFOC_double_inv_finTwo`, `exists_invCorrMatrix_sigmaFOC_not_linearComb`,
+     `isCorrelationMatrix_inv_sigmaFOC_finTwo_iff`, and
+     `isCorrelationMatrix_inv_sigmaFOC_sqrt_diag_finTwo_iff`.
+   - Sections 2 and 3 (`main.tex:112–120, 140–144`):
      `cov2cor_scaleMatrix_ne_zero_counterexample`.
 
 ## Main declarations
@@ -59,18 +60,20 @@ standard Lean axioms:
   `tendsto_max_vif_atTop_iff_tendsto_minEigenvalue_zero`
 - `nullity`, `nullity_one`, `nullity_singularEquicorr`, `PenalizedVifExistenceConjecture`
 - `not_isCorrelationMatrix_inv_convexComb_finTwo`, `not_sigmaFOC_double_inv_finTwo`,
-  `exists_invCorrMatrix_sigmaFOC_not_linearComb`, `cov2cor_scaleMatrix_ne_zero_counterexample`
+  `exists_invCorrMatrix_sigmaFOC_not_linearComb`, `isCorrelationMatrix_inv_sigmaFOC_finTwo_iff`,
+  `isCorrelationMatrix_inv_sigmaFOC_sqrt_diag_finTwo_iff`,
+  `cov2cor_scaleMatrix_ne_zero_counterexample`
 
 ## Source correspondence
 
 Corresponds to `main.tex` (`arXiv:2609.00288v1`):
-- Section `\label{sec:Singular}` (lines 240–263)
-- Section `\label{subsec:Joint}` (line 218)
-- Sections `\label{sec:CovCor}` & `\label{sec:PrePC}` (lines 112–120, 140–144)
+- Section 7 (`lines 240–263`)
+- Section 6.2 (`line 218`)
+- Section 2 and Section 3 (`lines 112–120, 140–144`)
 
 ## Formalization Notes
 
-Formalizes counterexamples and repairs for the two Case-1 discrepancies documented in
+Formalizes counterexamples and sharp repairs for the two source discrepancies documented in
 `README.md#formalization-notes`.
 -/
 
@@ -86,7 +89,7 @@ open Matrix Filter Topology
 
 section SingularUnbounded
 
-private lemma posSemidef_vecMulVec_self_real {ι : Type*} [Finite ι] (v : ι → ℝ) :
+private lemma posSemidef_vecMulVec_self_real {ι : Type*} (v : ι → ℝ) :
     (vecMulVec v v).PosSemidef := by
   simpa using Matrix.posSemidef_vecMulVec_self_star v
 
@@ -118,7 +121,7 @@ private lemma exists_unit_eigenvector_zero_of_not_posDef {ι : Type*} [Fintype �
   · have hmul := hS.isHermitian.mulVec_eigenvectorBasis k
     rwa [hk_zero, zero_smul] at hmul
 
-private lemma posDef_one_add_smul_vecMulVec {ι : Type*} [Finite ι] [DecidableEq ι] (v : ι → ℝ)
+private lemma posDef_one_add_smul_vecMulVec {ι : Type*} [DecidableEq ι] (v : ι → ℝ)
     {t : ℝ} (ht : 0 ≤ t) :
     (1 + t • vecMulVec v v).PosDef :=
   Matrix.PosDef.one.add_posSemidef ((posSemidef_vecMulVec_self_real v).smul ht)
@@ -817,9 +820,9 @@ theorem penalizedVifExistenceConjecture_hypotheses_nonvacuous :
 
 end ExistenceConjecture
 
-/-! ### 4. Case-1 Source Discrepancy Counterexamples -/
+/-! ### 4. Source Discrepancy Counterexamples and Sharp Characterizations -/
 
-section SourceErrata
+section SourceDiscrepancies
 
 private lemma finTwo_posDef_of_diag_offDiag {a d t : ℝ} (ha : 0 < a) (hdet : t ^ 2 < a * d) :
     (Matrix.of fun i j : Fin 2 ↦ if i = j then (if i = 0 then a else d) else t).PosDef := by
@@ -865,7 +868,7 @@ private lemma cTwo_inv_eq :
   rw [inv_finTwo_symm_eq (by norm_num)]
   ext i j; fin_cases i <;> fin_cases j <;> norm_num
 
-/-- **Erratum 1(a) (`main.tex` line 218)**: the convex combination
+/-- **Discrepancy 1(a) (Section 6.2, `main.tex:218`)**: the convex combination
 `K₂ = (1/2) • C₂⁻¹ + (1/2) • 1` satisfies `SigmaFOC C₂ K₂ (fun _ ↦ 1)`, yet
 `K₂⁻¹ 0 0 = 14 / 15 ≠ 1`, so `K₂` is not an inverse correlation matrix. -/
 theorem not_isCorrelationMatrix_inv_convexComb_finTwo :
@@ -899,8 +902,8 @@ theorem not_isCorrelationMatrix_inv_convexComb_finTwo :
   have h1 := hcorr.diag 0
   linarith
 
-/-- **Erratum 1(b) (`main.tex` line 218)**: an arbitrary non-affine positive linear combination
-`K₂' = 2 • C₂⁻¹ + 1` fails `SigmaFOC C₂ K₂' (fun _ ↦ 1)`. -/
+/-- **Discrepancy 1(b) (Section 6.2, `main.tex:218`)**: an arbitrary non-affine positive linear
+combination `K₂' = 2 • C₂⁻¹ + 1` fails `SigmaFOC C₂ K₂' (fun _ ↦ 1)`. -/
 theorem not_sigmaFOC_double_inv_finTwo :
     let C₂ : Matrix (Fin 2) (Fin 2) ℝ := Matrix.of fun i j ↦ if i = j then 1 else 1 / 2
     let K₂' : Matrix (Fin 2) (Fin 2) ℝ := (2 : ℝ) • C₂⁻¹ + 1
@@ -924,10 +927,10 @@ theorem not_sigmaFOC_double_inv_finTwo :
   simp only [C₂, Matrix.of_apply, div_one] at h0
   norm_num at h0
 
-/-- **Erratum 1(c) (`main.tex` line 218)**: in dimension `p = 3`, there exist genuine positive
-definite correlation matrices `C₃` and `R₃` such that `K₃ = R₃⁻¹` is an inverse correlation matrix
-satisfying `SigmaFOC C₃ K₃ (fun _ ↦ 1)`, yet `K₃` is not any linear combination `a • C₃⁻¹ + b • 1`.
--/
+/-- **Discrepancy 1(c) (Section 6.2, `main.tex:218`)**: in dimension `p = 3`, there exist genuine
+positive-definite correlation matrices `C₃` and `R₃` such that `K₃ = R₃⁻¹` is an inverse
+correlation matrix satisfying `SigmaFOC C₃ K₃ (fun _ ↦ 1)`, yet `K₃` is not any linear
+combination `a • C₃⁻¹ + b • 1`. -/
 theorem exists_invCorrMatrix_sigmaFOC_not_linearComb :
     let C₃ : Matrix (Fin 3) (Fin 3) ℝ := Matrix.of fun i j ↦
       if i = j then 1 else if (i = 0 ∧ j = 1) ∨ (i = 1 ∧ j = 0) then 1 / 5 else 1 / 2
@@ -1005,8 +1008,8 @@ theorem exists_invCorrMatrix_sigmaFOC_not_linearComb :
   norm_num at h01 h02
   linarith
 
-/-- **Sharp `2 × 2` characterization (`Erratum 1` repair)**: for `2 × 2` correlation matrices
-`C` and `R`, `SigmaFOC C R⁻¹ (fun _ ↦ 1)` holds if and only if `R = C` or `R = 1`. -/
+/-- **Sharp `2 × 2` characterization (Section 6.2, `main.tex:218`)**: for `2 × 2` correlation
+matrices `C` and `R`, `SigmaFOC C R⁻¹ (fun _ ↦ 1)` holds if and only if `R = C` or `R = 1`. -/
 theorem isCorrelationMatrix_inv_sigmaFOC_finTwo_iff {C R : Matrix (Fin 2) (Fin 2) ℝ}
     (hC : IsCorrelationMatrix C) (hR : IsCorrelationMatrix R) :
     SigmaFOC C R⁻¹ (fun _ ↦ 1) ↔ R = C ∨ R = 1 := by
@@ -1049,8 +1052,24 @@ theorem isCorrelationMatrix_inv_sigmaFOC_finTwo_iff {C R : Matrix (Fin 2) (Fin 2
         simp [hR.diag 0, hR.diag 1, hC.diag 0, hC.diag 1, hR10, hC10, hrc']
   · rintro (rfl | rfl) <;> simp [sq]
 
-/-- **Erratum 2 (`main.tex` lines 112–120 & 140–144)**: scale invariance of `cov2cor` and
-`negPartialCorr` requires uniform sign (in particular `b_i > 0`), not merely `b_i ≠ 0`. -/
+/-- **General `2 × 2` characterization at `\sigma_i = \sqrt{S_{ii}}` (Section 6.2,
+`main.tex:218`)**: for any `2 × 2` positive-definite `S` and correlation matrix `R`,
+`SigmaFOC S R⁻¹ (fun i ↦ Real.sqrt (S i i))` holds if and only if `R = cov2cor S` or `R = 1`. -/
+theorem isCorrelationMatrix_inv_sigmaFOC_sqrt_diag_finTwo_iff {S R : Matrix (Fin 2) (Fin 2) ℝ}
+    (hS : S.PosDef) (hR : IsCorrelationMatrix R) :
+    SigmaFOC S R⁻¹ (fun i ↦ Real.sqrt (S i i)) ↔ R = cov2cor S ∨ R = 1 := by
+  have hC : IsCorrelationMatrix (cov2cor S) := PosDef.isCorrelationMatrix_cov2cor hS
+  have h1 := sigmaFOC_sqrt_diag_iff (fun _ ↦ hS.diag_pos) hR.posDef.inv.isHermitian
+  have h2 := sigmaFOC_sqrt_diag_iff (fun _ ↦ hC.posDef.diag_pos) hR.posDef.inv.isHermitian
+  have hones : (fun i : Fin 2 ↦ Real.sqrt (cov2cor S i i)) = fun _ ↦ 1 := by
+    ext i; rw [hC.diag i, Real.sqrt_one]
+  rw [hones, hC.cov2cor_eq_self] at h2
+  rw [h1, ← h2]
+  exact isCorrelationMatrix_inv_sigmaFOC_finTwo_iff hC hR
+
+/-- **Discrepancy 2 (Sections 2 and 3, `main.tex:112–120, 140–144`)**: scale invariance of
+`cov2cor` and `negPartialCorr` requires uniform sign (e.g. `0 < b_i * b_j`), not merely
+`b_i ≠ 0`. -/
 theorem cov2cor_scaleMatrix_ne_zero_counterexample :
     let S₂ : Matrix (Fin 2) (Fin 2) ℝ := Matrix.of fun i j ↦ if i = j then 1 else 1 / 2
     let b₂ : Fin 2 → ℝ := fun i ↦ if i = 0 then 1 else -1
@@ -1071,6 +1090,6 @@ theorem cov2cor_scaleMatrix_ne_zero_counterexample :
     simp only [negPartialCorr_apply, scaleMatrix_apply, b₂, Matrix.of_apply] at h01
     norm_num at h01
 
-end SourceErrata
+end SourceDiscrepancies
 
 end Papers.arxiv_2609_00288

@@ -1,5 +1,7 @@
 # A Generalisation of the Burau Representation and Groups $G_n^3$ for Classical Braids
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of Vassily Olegovich Manturov and Igor Mikhailovich Nikonov, *"A
 generalisation of the Burau representation and groups $G_{n}^{3}$ for classical braids"*,
 `arXiv:2602.07890v1` (submitted 8 February 2026).

@@ -13,10 +13,10 @@ module
 public import Mathlib.Analysis.Complex.ExponentialBounds
 public import Mathlib.NumberTheory.DiophantineApproximation.ContinuedFractions
 public import Mathlib.NumberTheory.Real.GoldenRatio
-public import Mathlib.Tactic.FieldSimp
-public import Mathlib.Tactic.Linarith
-public import Mathlib.Tactic.NormNum
-public import Mathlib.Tactic.Ring
+import Mathlib.Tactic.FieldSimp
+import Mathlib.Tactic.Linarith
+import Mathlib.Tactic.NormNum
+import Mathlib.Tactic.Ring
 
 /-!
 # High-Precision Logarithm Bounds & Continued Fraction Convergents (`arXiv:2606.24908`, Section 3)

@@ -33,7 +33,7 @@ and 5.4 of *Lozenge Tiling by Computing Distances* (`arXiv:2603.02476`,
   connected region $R$ and constraints $X_1 \subseteq R^1$, $X_2 \subseteq \mathrm{int}(R^1)$,
   `solveTilingBellmanFord` decides tilability, constructs a valid tiling solution when feasible
   (using the automatic modulo-3 height congruence of single-source shortest-path distances), and
-  runs in $O(|R|^2)$ time (`bellmanFord_tiling_time_bound`);
+  runs in $O(|R|^2)$ time (`solveTilingBellmanFord_time_bound`);
 - the closed-form distance function `posGridDist` in the positive graph $G^+$ on $\triangle^0$
   (`main.tex:1185-1188, 1198-1200`), proved equal to the exact shortest-path length in $G^+$;
 - the finite contracted graph $G^{+-}$ and **Claim `cl`** (`infinite_dc_feasible_iff_contracted`,
@@ -465,31 +465,32 @@ noncomputable def solveTilingBellmanFord {R : Region} (hfin : R.IsFinite)
     vertFinset.attach.toList.map fun x => ⟨x.1, (Set.Finite.mem_toFinset _).mp x.2⟩
   let s : RegionVert R := ⟨hR.vertices_nonempty.some, hR.vertices_nonempty.some_mem⟩
   let adj := dcAdjList R X₁ X₂
-  exact bellmanFordTimed adj vs s >>= fun res =>
-    match res with
-    | none => pure none
-    | some d =>
-      TimeM.tick (3 * hfin.toFinset.card) >>= fun _ =>
-        let h : TriVertex → ℤ := fun v =>
-          if hv : v ∈ R.vertices then (d ⟨v, hv⟩).untopD 0 else 0
-        -- Every vertex is reachable from `s` and `h` is a congruent DC solution whenever
-        -- `bellmanFord` succeeds; extract via classical witness if `res = bellmanFord adj vs s`.
-        if hsol : IsDCSolution R X₁ X₂ h ∧ IsHeightCongruent R h then
-          pure (some (tilingOfCongruentHeight hX₁ hX₂ hsol.2
-            (fun e he => hsol.1 e.src e.tgt 1 (Or.inl ⟨e, he, rfl, rfl, rfl⟩))
-            (fun e he => hsol.1 e.tgt e.src (-1) (Or.inr (Or.inl ⟨e, he, by
-              rcases he with (hb | h1) | h2
-              · exact R.boundaryEdges_subset_edges hb
-              · exact hX₁ h1
-              · exact R.intEdges_subset_edges (hX₂ h2), rfl, rfl, rfl⟩)))
-            (fun e he => by
-              have h1 := hsol.1 e.leftVertex e.rightVertex 0
-                (Or.inr (Or.inr ⟨e, he, hX₂ he, Or.inl ⟨rfl, rfl⟩, rfl⟩))
-              have h2 := hsol.1 e.rightVertex e.leftVertex 0
-                (Or.inr (Or.inr ⟨e, he, hX₂ he, Or.inr ⟨rfl, rfl⟩, rfl⟩))
-              omega)))
-        else
-          pure none
+  exact TimeM.tick vs.length >>= fun _ =>
+    bellmanFordTimed adj vs s >>= fun res =>
+      match res with
+      | none => pure none
+      | some d =>
+        TimeM.tick (3 * hfin.toFinset.card) >>= fun _ =>
+          let h : TriVertex → ℤ := fun v =>
+            if hv : v ∈ R.vertices then (d ⟨v, hv⟩).untopD 0 else 0
+          -- Every vertex is reachable from `s` and `h` is a congruent DC solution whenever
+          -- `bellmanFord` succeeds; extract via classical witness if `res = bellmanFord adj vs s`.
+          if hsol : IsDCSolution R X₁ X₂ h ∧ IsHeightCongruent R h then
+            pure (some (tilingOfCongruentHeight hX₁ hX₂ hsol.2
+              (fun e he => hsol.1 e.src e.tgt 1 (Or.inl ⟨e, he, rfl, rfl, rfl⟩))
+              (fun e he => hsol.1 e.tgt e.src (-1) (Or.inr (Or.inl ⟨e, he, by
+                rcases he with (hb | h1) | h2
+                · exact R.boundaryEdges_subset_edges hb
+                · exact hX₁ h1
+                · exact R.intEdges_subset_edges (hX₂ h2), rfl, rfl, rfl⟩)))
+              (fun e he => by
+                have h1 := hsol.1 e.leftVertex e.rightVertex 0
+                  (Or.inr (Or.inr ⟨e, he, hX₂ he, Or.inl ⟨rfl, rfl⟩, rfl⟩))
+                have h2 := hsol.1 e.rightVertex e.leftVertex 0
+                  (Or.inr (Or.inr ⟨e, he, hX₂ he, Or.inr ⟨rfl, rfl⟩, rfl⟩))
+                omega)))
+          else
+            pure none
 
 /-- **Bellman–Ford Corollary (Correctness, `main.tex:456-462`)**: for any finite simply connected
 region `R` and constraints `X₁ ⊆ R¹`, `X₂ ⊆ int(R¹)`, `solveTilingBellmanFord` returns `some T`
@@ -589,11 +590,11 @@ theorem solveTilingBellmanFord_isSome_iff {R : Region} (hfin : R.IsFinite)
 
 /-- **Bellman–Ford Corollary (Time Complexity `O(|R|²)`, `main.tex:456-462, 977-978`)**:
 for any finite simply connected region `R`, the running time of `solveTilingBellmanFord` is at most
-`120 * |R²|²`. -/
+`123 * |R²|²`. -/
 theorem solveTilingBellmanFord_time_bound {R : Region} (hfin : R.IsFinite)
     (hR : R.IsSimplyConnected) {X₁ X₂ : Set PosEdge}
     (hX₁ : X₁ ⊆ R.edges) (hX₂ : X₂ ⊆ R.intEdges) :
-    (solveTilingBellmanFord hfin hR hX₁ hX₂).time ≤ 120 * hfin.toFinset.card ^ 2 := by
+    (solveTilingBellmanFord hfin hR hX₁ hX₂).time ≤ 123 * hfin.toFinset.card ^ 2 := by
   classical
   let vertFinset : Finset TriVertex := (Region.vertices_finite_of_isFinite hfin).toFinset
   let vs : List (RegionVert R) :=
@@ -613,6 +614,7 @@ theorem solveTilingBellmanFord_time_bound {R : Region} (hfin : R.IsFinite)
     exact Finset.one_le_card.mpr ⟨t, (Set.Finite.mem_toFinset _).mpr ht⟩
   have hvert_le : vs.length ≤ 3 * hfin.toFinset.card := by
     rw [hvs_len]; exact card_vertices_le_three_mul_triangles hfin
+  have hsetup_le : vs.length ≤ 3 * hfin.toFinset.card ^ 2 := by nlinarith
   have hbf_time : (bellmanFordTimed adj vs s).time ≤ 117 * hfin.toFinset.card ^ 2 := by
     rw [bellmanFordTimed_time adj vs s hvs_ne]
     have hpass := passCost_le_of_deg_le adj vs 12 (fun u _ => dcAdjList_length_le R X₁ X₂ u)
@@ -624,20 +626,18 @@ theorem solveTilingBellmanFord_time_bound {R : Region} (hfin : R.IsFinite)
       _ = 117 * hfin.toFinset.card ^ 2 := by ring
   unfold solveTilingBellmanFord
   dsimp only
-  simp only [TimeM.time_bind]
-  change (bellmanFordTimed adj vs s).time + _ ≤ _
+  simp only [TimeM.time_bind, TimeM.time_tick]
+  change vs.length + ((bellmanFordTimed adj vs s).time + _) ≤ _
   cases hres : (bellmanFordTimed adj vs s).ret with
   | none =>
     simp only [TimeM.time_pure, add_zero]
-    exact le_trans hbf_time (Nat.mul_le_mul_right _ (by omega))
+    omega
   | some d =>
     simp only [TimeM.time_bind, TimeM.time_tick]
     split_ifs <;> simp only [TimeM.time_pure, add_zero]
-    · have hlin : 3 * hfin.toFinset.card ≤ 3 * hfin.toFinset.card ^ 2 := by
-        nlinarith
+    · have hlin : 3 * hfin.toFinset.card ≤ 3 * hfin.toFinset.card ^ 2 := by nlinarith
       omega
-    · have hlin : 3 * hfin.toFinset.card ≤ 3 * hfin.toFinset.card ^ 2 := by
-        nlinarith
+    · have hlin : 3 * hfin.toFinset.card ≤ 3 * hfin.toFinset.card ^ 2 := by nlinarith
       omega
 
 /-! ### Exact Distance Formula in `G⁺` (`main.tex:1185-1188, 1198-1200`) -/
@@ -1032,7 +1032,7 @@ theorem mem_contractedAdjList_iff {X₁ X₂ : Finset PosEdge} {vs : List (NegVe
       · exact absurd (he' ▸ he) h'
 
 /-- Timed decision procedure for tiling the entire infinite triangular grid `Tiling(△, X₁, X₂)`
-(`Corollary \ref{col}`, `main.tex:468-474, 1192-1207`): constructs `G⁺⁻` on `negGraphVerts X₁ X₂`
+(`Corollary col`, `main.tex:468-474, 1192-1207`): constructs `G⁺⁻` on `negGraphVerts X₁ X₂`
 and runs `bellmanFordTimed`. -/
 noncomputable def decideInfiniteTiling (X₁ X₂ : Finset PosEdge) : TimeM ℕ Bool :=
   let vs : List (NegVert X₁ X₂) :=
@@ -1041,8 +1041,9 @@ noncomputable def decideInfiniteTiling (X₁ X₂ : Finset PosEdge) : TimeM ℕ 
   | [] => TimeM.tick 1 >>= fun _ => pure true
   | s :: rest =>
     let allVs := s :: rest
-    bellmanFordTimed (contractedAdjList X₁ X₂ allVs) allVs s >>= fun res =>
-      pure res.isSome
+    TimeM.tick allVs.length >>= fun _ =>
+      bellmanFordTimed (contractedAdjList X₁ X₂ allVs) allVs s >>= fun res =>
+        pure res.isSome
 
 /-- **Corollary `col` (Correctness, `main.tex:468-474`)**: for any finite edge constraint sets
 `X₁, X₂`, `decideInfiniteTiling X₁ X₂` returns `true` if and only if the infinite tiling instance
@@ -1142,9 +1143,9 @@ theorem decideInfiniteTiling_correct (X₁ X₂ : Finset PosEdge) :
 
 /-- **Corollary `col` (Time Complexity `O(|X₁ ∪ X₂|³)`, `main.tex:468-474, 1203-1207`)**:
 when `X₁ ∪ X₂` is nonempty, `decideInfiniteTiling X₁ X₂` runs in at most
-`224 * (X₁ ∪ X₂).card ^ 3` steps (and in `1` step when `X₁ ∪ X₂ = ∅`). -/
+`228 * (X₁ ∪ X₂).card ^ 3` steps (and in `1` step when `X₁ ∪ X₂ = ∅`). -/
 theorem decideInfiniteTiling_time_bound (X₁ X₂ : Finset PosEdge) :
-    (decideInfiniteTiling X₁ X₂).time ≤ 224 * (X₁ ∪ X₂).card ^ 3 + 1 := by
+    (decideInfiniteTiling X₁ X₂).time ≤ 228 * (X₁ ∪ X₂).card ^ 3 + 1 := by
   unfold decideInfiniteTiling
   set vs : List (NegVert X₁ X₂) := (negGraphVerts X₁ X₂).attach.toList with hvs_def
   have hlen : vs.length = (negGraphVerts X₁ X₂).card := by
@@ -1155,7 +1156,7 @@ theorem decideInfiniteTiling_time_bound (X₁ X₂ : Finset PosEdge) :
     dsimp only
     set allVs := s :: rest
     have hne : allVs ≠ [] := List.cons_ne_nil s rest
-    simp only [TimeM.time_bind, TimeM.time_pure, add_zero]
+    simp only [TimeM.time_bind, TimeM.time_tick, TimeM.time_pure, add_zero]
     rw [bellmanFordTimed_time _ allVs s hne]
     have hpass := passCost_le_of_deg_le (contractedAdjList X₁ X₂ allVs) allVs (allVs.length + 9)
       (fun u _ => contractedAdjList_length_le X₁ X₂ allVs u)
@@ -1165,6 +1166,9 @@ theorem decideInfiniteTiling_time_bound (X₁ X₂ : Finset PosEdge) :
       rw [hlen']; exact card_negGraphVerts_le X₁ X₂
     have hcard_pos : 1 ≤ (X₁ ∪ X₂).card := by
       have : 1 ≤ allVs.length := by simp [allVs]
+      omega
+    have hsetup_le : allVs.length ≤ 4 * (X₁ ∪ X₂).card ^ 3 := by
+      have hp : (X₁ ∪ X₂).card ≤ (X₁ ∪ X₂).card ^ 3 := Nat.le_self_pow (by decide) _
       omega
     have hbound : allVs.length * passCost (contractedAdjList X₁ X₂ allVs) allVs ≤
         224 * (X₁ ∪ X₂).card ^ 3 := by
@@ -1180,7 +1184,7 @@ theorem decideInfiniteTiling_time_bound (X₁ X₂ : Finset PosEdge) :
 
 theorem decideInfiniteTiling_time_bound_of_nonempty {X₁ X₂ : Finset PosEdge}
     (hne : (X₁ ∪ X₂).Nonempty) :
-    (decideInfiniteTiling X₁ X₂).time ≤ 224 * (X₁ ∪ X₂).card ^ 3 := by
+    (decideInfiniteTiling X₁ X₂).time ≤ 228 * (X₁ ∪ X₂).card ^ 3 := by
   unfold decideInfiniteTiling
   set vs : List (NegVert X₁ X₂) := (negGraphVerts X₁ X₂).attach.toList with hvs_def
   have hlen : vs.length = (negGraphVerts X₁ X₂).card := by
@@ -1197,7 +1201,7 @@ theorem decideInfiniteTiling_time_bound_of_nonempty {X₁ X₂ : Finset PosEdge}
   | cons s rest =>
     dsimp only
     set allVs := s :: rest
-    simp only [TimeM.time_bind, TimeM.time_pure, add_zero]
+    simp only [TimeM.time_bind, TimeM.time_tick, TimeM.time_pure, add_zero]
     rw [bellmanFordTimed_time _ allVs s (List.cons_ne_nil s rest)]
     have hpass := passCost_le_of_deg_le (contractedAdjList X₁ X₂ allVs) allVs (allVs.length + 9)
       (fun u _ => contractedAdjList_length_le X₁ X₂ allVs u)
@@ -1205,13 +1209,19 @@ theorem decideInfiniteTiling_time_bound_of_nonempty {X₁ X₂ : Finset PosEdge}
     have hcard_le : allVs.length ≤ 4 * (X₁ ∪ X₂).card := by
       rw [hlen']; exact card_negGraphVerts_le X₁ X₂
     have hcard_pos : 1 ≤ (X₁ ∪ X₂).card := Finset.one_le_card.mpr hne
-    calc allVs.length * passCost (contractedAdjList X₁ X₂ allVs) allVs
-        ≤ allVs.length * ((1 + (allVs.length + 9)) * allVs.length) :=
-          Nat.mul_le_mul_left _ hpass
-      _ = allVs.length ^ 2 * (allVs.length + 10) := by ring
-      _ ≤ (4 * (X₁ ∪ X₂).card) ^ 2 * (4 * (X₁ ∪ X₂).card + 10 * (X₁ ∪ X₂).card) := by
-          refine Nat.mul_le_mul (Nat.pow_le_pow_left hcard_le 2) ?_
-          omega
-      _ = 224 * (X₁ ∪ X₂).card ^ 3 := by ring
+    have hsetup_le : allVs.length ≤ 4 * (X₁ ∪ X₂).card ^ 3 := by
+      have hp : (X₁ ∪ X₂).card ≤ (X₁ ∪ X₂).card ^ 3 := Nat.le_self_pow (by decide) _
+      omega
+    have hbf : allVs.length * passCost (contractedAdjList X₁ X₂ allVs) allVs ≤
+        224 * (X₁ ∪ X₂).card ^ 3 := by
+      calc allVs.length * passCost (contractedAdjList X₁ X₂ allVs) allVs
+          ≤ allVs.length * ((1 + (allVs.length + 9)) * allVs.length) :=
+            Nat.mul_le_mul_left _ hpass
+        _ = allVs.length ^ 2 * (allVs.length + 10) := by ring
+        _ ≤ (4 * (X₁ ∪ X₂).card) ^ 2 * (4 * (X₁ ∪ X₂).card + 10 * (X₁ ∪ X₂).card) := by
+            refine Nat.mul_le_mul (Nat.pow_le_pow_left hcard_le 2) ?_
+            omega
+        _ = 224 * (X₁ ∪ X₂).card ^ 3 := by ring
+    omega
 
 end Papers.arxiv_2603_02476

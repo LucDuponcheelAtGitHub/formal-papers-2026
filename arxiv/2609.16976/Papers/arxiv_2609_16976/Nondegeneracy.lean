@@ -40,9 +40,9 @@ the cumulative-sum factorization `Γ_H = A C_N Aᵀ` (`arXiv:2609.16976`).
 
 ## Source correspondence
 
-* `Lemma \ref{le:nondeg}` (`manuscript.tex:290`): `posDef_mmfbmCovMatrix`, `infoScalar_pos`,
+* Lemma 2.3 (`manuscript.tex:290`): `posDef_mmfbmCovMatrix`, `infoScalar_pos`,
   `posDef_incrCovMatrix`.
-* `Remark \ref{re:half}` (`manuscript.tex:261`): holds for all `H_r ∈ (0, 1)`.
+* Remark 2.2 (`manuscript.tex:261`): holds for all `H_r ∈ (0, 1)`.
 -/
 
 public section
@@ -268,7 +268,7 @@ private lemma harmonic_sin_iteratedDeriv_odd (j : ℕ) (x : ℝ) :
   rw [hfn, deriv_const_mul _ Real.differentiableAt_sin, Real.deriv_sin]
 
 /-- For `h > 0` and `H_r ∈ (0, 1)`, the single-component covariance matrix `Γ_{H_r}` is
-symmetric positive definite (`Lemma \ref{le:nondeg}`). -/
+symmetric positive definite (Lemma 2.3). -/
 theorem posDef_singleFbmCovMatrix {h H_r : ℝ} (hh : 0 < h) (hH0 : 0 < H_r) (hH1 : H_r < 1)
     (N : ℕ) : (singleFbmCovMatrix h H_r N).PosDef := by
   refine Matrix.PosDef.of_dotProduct_mulVec_pos ?_ fun c hc ↦ ?_
@@ -400,7 +400,7 @@ theorem posDef_singleFbmCovMatrix {h H_r : ℝ} (hh : 0 < h) (hH0 : 0 < H_r) (hH
     exact (mul_eq_zero.mp hi0).resolve_right hti
   · simpa only [Pi.star_apply, star_trivial] using hlt
 
-/-- **Lemma `le:nondeg`**: Under `h > 0`, `m > 0`, and `H_r ∈ (0, 1)`, `Γ_H` is symmetric
+/-- **Lemma 2.3**: Under `h > 0`, `m > 0`, and `H_r ∈ (0, 1)`, `Γ_H` is symmetric
 positive definite, hence invertible and `d_N = Tᵀ Γ_H⁻¹ T > 0` for `N ≥ 1`. -/
 theorem posDef_mmfbmCovMatrix {h : ℝ} (hh : 0 < h) {m : ℕ} (hm : 0 < m)
     {H : Fin m → ℝ} (hH : IsValidHurstVector H) (N : ℕ) :
@@ -420,7 +420,7 @@ theorem posDef_mmfbmCovMatrix {h : ℝ} (hh : 0 < h) {m : ℕ} (hm : 0 < m)
   rw [hsplit]
   exact (hsingle hr₀).add_posSemidef hrest
 
-/-- Positivity of the information scalar `d_N = Tᵀ Γ_H⁻¹ T > 0` (`le:nondeg`). -/
+/-- Positivity of the information scalar `d_N = Tᵀ Γ_H⁻¹ T > 0` (Lemma 2.3). -/
 theorem infoScalar_pos {h : ℝ} (hh : 0 < h) {m : ℕ} (hm : 0 < m)
     {H : Fin m → ℝ} (hH : IsValidHurstVector H) {N : ℕ} (hN : 1 ≤ N) :
     0 < infoScalar h H N := by
@@ -596,7 +596,7 @@ theorem incrCovMatrix_eq_firstDiff_mul_mmfbmCov {h : ℝ} (hh : 0 ≤ h) {m : �
     _ = firstDiffMatrix N * (cumSumMatrix N * incrCovMatrix h H N * (cumSumMatrix N)ᵀ) *
           (firstDiffMatrix N)ᵀ := by simp only [Matrix.mul_assoc]
 
-/-- The Toeplitz increment covariance matrix `C_N` is symmetric positive definite (`le:nondeg`). -/
+/-- The Toeplitz increment covariance matrix `C_N` is symmetric positive definite (Lemma 2.3). -/
 theorem posDef_incrCovMatrix {h : ℝ} (hh : 0 < h) {m : ℕ} (hm : 0 < m)
     {H : Fin m → ℝ} (hH : IsValidHurstVector H) (N : ℕ) :
     (incrCovMatrix h H N).PosDef := by

@@ -1,7 +1,7 @@
 module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Ye Feng, Jianfeng Lu, "State-space models
-   through the lens of ensemble control", arXiv:2603.13587, https://arxiv.org/abs/2603.13587.
+   through the lens of ensemble control", arXiv:2603.13587v1, https://arxiv.org/abs/2603.13587.
    Original paper copyright (c) 2026 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -10,6 +10,9 @@ module
 -/
 
 public import Papers.arxiv_2603_13587.Defs
+public import Papers.arxiv_2603_13587.RepairedAssumption
+public import Papers.arxiv_2603_13587.SSMPontryagin
+public import Papers.arxiv_2603_13587.SuccessiveApproximationsLimit
 
 import Mathlib.Analysis.Calculus.ContDiff.Basic
 import Mathlib.Analysis.Calculus.ContDiff.Operations
@@ -24,21 +27,20 @@ import TauCeti.Topology.ContinuousMap.Ascoli
 # Current-Value Parameterization and Linear SSM Regularity (Section 2.3)
 
 Formalization of the current-value parameterization framework and the standard linear state-space
-model (`\eqref{eq:linear_ssm}`) from Section 2.3 (`\label{sec:form}` / `\subsection{Examples}`):
+model (Eq. (2.6)) from Section 2.3 (Examples):
 
 1. **Current-value parameterization (`main.tex:358-363`)**: `currentValParam`, joint continuity,
    `C^2` control derivatives and bounds, Arzelà–Ascoli equicontinuity of `D_u` on compact
-   `Ω_set × U`, `ω`-differentiability with uniform `∂_ω` bounds, strong joint continuity
+   `ΩSet × U`, `ω`-differentiability with uniform `∂_ω` bounds, strong joint continuity
    `(t, ω, u, h) ↦ ∂_ω[h]`, and `IsCurrentValRegular`.
-2. **Standard linear SSM (`main.tex:364-368`, `\eqref{eq:linear_ssm}`)**: `linearSSMProblem`,
+2. **Standard linear SSM (`main.tex:364-368`, Eq. (2.6))**: `linearSSMProblem`,
    `linearSSMProblem_drift_eq`, `linearSSMProblem_regularity`, and counterexamples
    `linearSSMProblem_not_continuous_domega_B` and `linearSSMProblem_not_equicont_du_tilde`.
 
 ## Source correspondence
 
 Anchored to `main.tex` (`arXiv:2603.13587v1`, Section 2.3):
-autonomous parameterization (`main.tex:358-363`) and linear SSM (`\label{eq:linear_ssm}`,
-`main.tex:364-368`).
+autonomous parameterization (`main.tex:358-363`) and linear SSM (Eq. (2.6), `main.tex:364-368`).
 
 ## Formalization Notes
 
@@ -106,22 +108,22 @@ theorem mem_evalImage_iff {T : ℝ} {d : ℕ}
     {S : Set C(Icc (0 : ℝ) T, EuclideanSpace ℝ (Fin d))} {ξ : EuclideanSpace ℝ (Fin d)} :
     ξ ∈ evalImage S ↔ ∃ ω ∈ S, ∃ τ : Icc (0 : ℝ) T, ω τ = ξ := by rfl
 
-/-- Compactness of `evalImage Ω_set` when `Ω_set` is compact in `C([0, T], ℝ^d)`. -/
+/-- Compactness of `evalImage ΩSet` when `ΩSet` is compact in `C([0, T], ℝ^d)`. -/
 theorem isCompact_evalImage {T : ℝ} {d : ℕ}
-    {Ω_set : Set C(Icc (0 : ℝ) T, EuclideanSpace ℝ (Fin d))} (hΩ : IsCompact Ω_set) :
-    IsCompact (evalImage Ω_set) := by
-  have heq : evalImage Ω_set =
+    {ΩSet : Set C(Icc (0 : ℝ) T, EuclideanSpace ℝ (Fin d))} (hΩ : IsCompact ΩSet) :
+    IsCompact (evalImage ΩSet) := by
+  have heq : evalImage ΩSet =
       (fun p : C(Icc (0 : ℝ) T, EuclideanSpace ℝ (Fin d)) × Icc (0 : ℝ) T ↦ p.1 p.2) ''
-        (Ω_set ×ˢ univ) := by
+        (ΩSet ×ˢ univ) := by
     ext ξ; simp only [mem_evalImage_iff, mem_image, mem_prod, mem_univ, and_true, Prod.exists]
     exact ⟨fun ⟨ω, hω, τ, h⟩ ↦ ⟨ω, τ, hω, h⟩, fun ⟨ω, τ, hω, h⟩ ↦ ⟨ω, hω, τ, h⟩⟩
   rw [heq]; have : CompactSpace (Icc (0 : ℝ) T) := isCompact_iff_compactSpace.mp isCompact_Icc
   exact (hΩ.prod isCompact_univ).image continuous_eval
 
-/-- Boundedness of `evalImage Ω_tilde` when `Ω_tilde` is bounded in `C([0, T], ℝ^d)`. -/
+/-- Boundedness of `evalImage ΩTilde` when `ΩTilde` is bounded in `C([0, T], ℝ^d)`. -/
 theorem isBounded_evalImage {T : ℝ} {d : ℕ}
-    {Ω_tilde : Set C(Icc (0 : ℝ) T, EuclideanSpace ℝ (Fin d))}
-    (hΩ : Bornology.IsBounded Ω_tilde) : Bornology.IsBounded (evalImage Ω_tilde) := by
+    {ΩTilde : Set C(Icc (0 : ℝ) T, EuclideanSpace ℝ (Fin d))}
+    (hΩ : Bornology.IsBounded ΩTilde) : Bornology.IsBounded (evalImage ΩTilde) := by
   rcases hΩ.subset_closedBall (0 : C(Icc (0 : ℝ) T, EuclideanSpace ℝ (Fin d))) with ⟨R, hR⟩
   refine isBounded_iff_forall_norm_le.mpr ⟨max R 0, fun ξ ⟨ω, hω, τ, hξ⟩ ↦ ?_⟩; subst hξ
   have hωR : ‖ω‖ ≤ R := by simpa [Metric.mem_closedBall, dist_zero_right] using hR hω
@@ -134,16 +136,16 @@ private lemma continuous_evalProj {T : ℝ} (hT : 0 ≤ T) (d m : ℕ) :
     ((continuous_projIcc (a := (0 : ℝ)) (b := T) (h := hT)).comp continuous_fst))).prodMk
     (continuous_snd.comp continuous_snd)
 
-/-- Joint continuity of `(t, ω, u) ↦ currentValParam hT F_val t ω u` on `[0, T] × Ω_tilde × U`
-when `F_val` is jointly continuous on `evalImage Ω_tilde ×ˢ U`. -/
+/-- Joint continuity of `(t, ω, u) ↦ currentValParam hT F_val t ω u` on `[0, T] × ΩTilde × U`
+when `F_val` is jointly continuous on `evalImage ΩTilde ×ˢ U`. -/
 theorem continuousOn_currentValParam {T : ℝ} (hT : 0 ≤ T) {d m : ℕ} {E : Type*}
     [TopologicalSpace E] (F_val : EuclideanSpace ℝ (Fin d) → EuclideanSpace ℝ (Fin m) → E)
-    {Ω_tilde : Set C(Icc (0 : ℝ) T, EuclideanSpace ℝ (Fin d))} {U : Set (EuclideanSpace ℝ (Fin m))}
+    {ΩTilde : Set C(Icc (0 : ℝ) T, EuclideanSpace ℝ (Fin d))} {U : Set (EuclideanSpace ℝ (Fin m))}
     (hF : ContinuousOn (fun p : EuclideanSpace ℝ (Fin d) × EuclideanSpace ℝ (Fin m) ↦
-      F_val p.1 p.2) (evalImage Ω_tilde ×ˢ U)) :
+      F_val p.1 p.2) (evalImage ΩTilde ×ˢ U)) :
     ContinuousOn (fun p : ℝ × C(Icc (0 : ℝ) T, EuclideanSpace ℝ (Fin d)) ×
       EuclideanSpace ℝ (Fin m) ↦ currentValParam hT F_val p.1 p.2.1 p.2.2)
-      (Icc 0 T ×ˢ Ω_tilde ×ˢ U) :=
+      (Icc 0 T ×ˢ ΩTilde ×ˢ U) :=
   hF.comp (continuous_evalProj hT d m).continuousOn fun ⟨t, ω, _⟩ ⟨_, hω, hu⟩ ↦
     ⟨⟨ω, hω, Set.projIcc 0 T hT t, rfl⟩, hu⟩
 
@@ -194,17 +196,17 @@ private lemma continuous_d2u_pair_right {E₁ E₂ F : Type*}
     (hG.continuous_iteratedFDeriv le_rfl)
 
 /-- Uniform norm boundedness of a continuous map evaluated along `currentValParam` over
-`[0, T] × Ω_tilde × U` when `Ω_tilde` is bounded and `U` is compact. -/
+`[0, T] × ΩTilde × U` when `ΩTilde` is bounded and `U` is compact. -/
 theorem bddAbove_image_currentValParam_of_continuous {T : ℝ} (hT : 0 ≤ T) {d m : ℕ} {E F : Type*}
     [NormedAddCommGroup F] (H : EuclideanSpace ℝ (Fin d) → EuclideanSpace ℝ (Fin m) → E)
     (Φ : E → F) (hcont : Continuous (fun p : EuclideanSpace ℝ (Fin d) ×
       EuclideanSpace ℝ (Fin m) ↦ Φ (H p.1 p.2)))
-    {Ω_tilde : Set C(Icc (0 : ℝ) T, EuclideanSpace ℝ (Fin d))}
-    (hΩ_bdd : Bornology.IsBounded Ω_tilde) {U : Set (EuclideanSpace ℝ (Fin m))} (hU : IsCompact U) :
+    {ΩTilde : Set C(Icc (0 : ℝ) T, EuclideanSpace ℝ (Fin d))}
+    (hΩ_bdd : Bornology.IsBounded ΩTilde) {U : Set (EuclideanSpace ℝ (Fin m))} (hU : IsCompact U) :
     BddAbove ((fun p : ℝ × C(Icc (0 : ℝ) T, EuclideanSpace ℝ (Fin d)) ×
       EuclideanSpace ℝ (Fin m) ↦ ‖Φ (currentValParam hT H p.1 p.2.1 p.2.2)‖) ''
-        (Icc 0 T ×ˢ Ω_tilde ×ˢ U)) := by
-  have hK : IsCompact (closure (evalImage Ω_tilde) ×ˢ U) :=
+        (Icc 0 T ×ˢ ΩTilde ×ˢ U)) := by
+  have hK : IsCompact (closure (evalImage ΩTilde) ×ˢ U) :=
     (isBounded_evalImage hΩ_bdd).isCompact_closure.prod hU
   refine (hK.image (continuous_norm.comp hcont)).bddAbove.mono ?_
   rintro _ ⟨⟨t, ω, u⟩, ⟨_, hω, hu⟩, rfl⟩
@@ -245,19 +247,19 @@ private lemma exists_modulus_of_osc {α : Type*} (distFn oscFn : α → ℝ)
   · simp only [θ, ha0, ↓reduceIte]; exact le_csSup (hS_bdd (distFn a)) ⟨a, le_rfl, rfl⟩
 
 /-- **Arzelà–Ascoli equicontinuity modulus for a compact trajectory set (`main.tex:362`)**.
-If `Ω_set ⊆ C([0, T], ℝ^d)` is compact, then `IsCompact.equicontinuous` yields a modulus of
-continuity `θ_ω` bounding `‖ω(t) - ω(s)‖ ≤ θ_ω(|t - s|)` uniformly over `ω ∈ Ω_set`. -/
+If `ΩSet ⊆ C([0, T], ℝ^d)` is compact, then `IsCompact.equicontinuous` yields a modulus of
+continuity `θ_ω` bounding `‖ω(t) - ω(s)‖ ≤ θ_ω(|t - s|)` uniformly over `ω ∈ ΩSet`. -/
 theorem isCompact_equicontinuous_modulus {T : ℝ} (_hT : 0 ≤ T) {d : ℕ}
-    {Ω_set : Set C(Icc (0 : ℝ) T, EuclideanSpace ℝ (Fin d))} (hΩ : IsCompact Ω_set) :
+    {ΩSet : Set C(Icc (0 : ℝ) T, EuclideanSpace ℝ (Fin d))} (hΩ : IsCompact ΩSet) :
     ∃ θ_ω : ℝ → ℝ, IsModulusOfContinuity θ_ω ∧
       ∀ (t s : Icc (0 : ℝ) T) (ω : C(Icc (0 : ℝ) T, EuclideanSpace ℝ (Fin d))),
-        ω ∈ Ω_set → ‖ω t - ω s‖ ≤ θ_ω |t.1 - s.1| := by
+        ω ∈ ΩSet → ‖ω t - ω s‖ ≤ θ_ω |t.1 - s.1| := by
   rcases hΩ.isBounded.subset_closedBall (0 : C(Icc (0 : ℝ) T, EuclideanSpace ℝ (Fin d)))
     with ⟨R, hR⟩
   have : CompactSpace (Icc (0 : ℝ) T) := isCompact_iff_compactSpace.mp isCompact_Icc
   have hunif := CompactSpace.uniformEquicontinuous_of_equicontinuous hΩ.equicontinuous
   obtain ⟨θ, hθ, hmod⟩ := exists_modulus_of_osc
-    (fun a : Icc (0 : ℝ) T × Icc (0 : ℝ) T × ↥Ω_set ↦ |a.1.1 - a.2.1.1|)
+    (fun a : Icc (0 : ℝ) T × Icc (0 : ℝ) T × ↥ΩSet ↦ |a.1.1 - a.2.1.1|)
     (fun a ↦ ‖a.2.2.1 a.1 - a.2.2.1 a.2.1‖) (fun _ ↦ abs_nonneg _) (fun _ ↦ norm_nonneg _)
     (fun ⟨t, s, _⟩ h0 ↦ by
       obtain rfl : t = s := Subtype.ext (sub_eq_zero.mp (abs_eq_zero.mp h0)); simp)
@@ -274,38 +276,38 @@ theorem isCompact_equicontinuous_modulus {T : ℝ} (_hT : 0 ≤ T) {d : ℕ}
   exact ⟨θ, hθ, fun t s ω hω ↦ hmod (t, s, ⟨ω, hω⟩)⟩
 
 /-- Structural regularity bundle satisfied by a coefficient map `F(t, ω; u)` over
-`(Ω_tilde, Ω_set, U)`: joint continuity & bound, `C²` in `u` with jointly continuous bounded
-`D_u, D_u²`, `D_u` equicontinuity on compact `Ω_set × U`, `ω`-differentiability with uniform
+`(ΩTilde, ΩSet, U)`: joint continuity & bound, `C²` in `u` with jointly continuous bounded
+`D_u, D_u²`, `D_u` equicontinuity on compact `ΩSet × U`, `ω`-differentiability with uniform
 `∂_ω` bound, strong joint continuity `(t, ω, u, h) ↦ ∂_ω[h]`, and fixed-`t` `∂_ω` continuity. -/
 structure IsCurrentValRegular {T : ℝ} (_hT : 0 ≤ T) {d m : ℕ} {E : Type*}
     [NormedAddCommGroup E] [NormedSpace ℝ E]
     (F : ℝ → C(Icc (0 : ℝ) T, EuclideanSpace ℝ (Fin d)) → EuclideanSpace ℝ (Fin m) → E)
-    (Ω_tilde Ω_set : Set C(Icc (0 : ℝ) T, EuclideanSpace ℝ (Fin d)))
+    (ΩTilde ΩSet : Set C(Icc (0 : ℝ) T, EuclideanSpace ℝ (Fin d)))
     (U : Set (EuclideanSpace ℝ (Fin m))) : Prop where
   continuous : ContinuousOn (fun p : ℝ × C(Icc (0 : ℝ) T, EuclideanSpace ℝ (Fin d)) ×
-    EuclideanSpace ℝ (Fin m) ↦ F p.1 p.2.1 p.2.2) (Icc 0 T ×ˢ Ω_tilde ×ˢ U)
-  bound : ∃ M : ℝ, 0 < M ∧ ∀ t ∈ Icc 0 T, ∀ ω ∈ Ω_tilde, ∀ u ∈ U, ‖F t ω u‖ ≤ M
-  contDiff_u : ∀ t ∈ Icc 0 T, ∀ ω ∈ Ω_tilde, ContDiff ℝ 2 (fun u ↦ F t ω u)
+    EuclideanSpace ℝ (Fin m) ↦ F p.1 p.2.1 p.2.2) (Icc 0 T ×ˢ ΩTilde ×ˢ U)
+  bound : ∃ M : ℝ, 0 < M ∧ ∀ t ∈ Icc 0 T, ∀ ω ∈ ΩTilde, ∀ u ∈ U, ‖F t ω u‖ ≤ M
+  contDiff_u : ∀ t ∈ Icc 0 T, ∀ ω ∈ ΩTilde, ContDiff ℝ 2 (fun u ↦ F t ω u)
   continuous_du : ContinuousOn (fun p : ℝ × C(Icc (0 : ℝ) T, EuclideanSpace ℝ (Fin d)) ×
     EuclideanSpace ℝ (Fin m) ↦ fderiv ℝ (fun u ↦ F p.1 p.2.1 u) p.2.2)
-    (Icc 0 T ×ˢ Ω_tilde ×ˢ U)
+    (Icc 0 T ×ˢ ΩTilde ×ˢ U)
   continuous_d2u : ContinuousOn (fun p : ℝ × C(Icc (0 : ℝ) T, EuclideanSpace ℝ (Fin d)) ×
     EuclideanSpace ℝ (Fin m) ↦ iteratedFDeriv ℝ 2 (fun u ↦ F p.1 p.2.1 u) p.2.2)
-    (Icc 0 T ×ˢ Ω_tilde ×ˢ U)
+    (Icc 0 T ×ˢ ΩTilde ×ˢ U)
   bddAbove_du : BddAbove ((fun p : ℝ × C(Icc (0 : ℝ) T, EuclideanSpace ℝ (Fin d)) ×
     EuclideanSpace ℝ (Fin m) ↦ ‖fderiv ℝ (fun u ↦ F p.1 p.2.1 u) p.2.2‖) ''
-    (Icc 0 T ×ˢ Ω_tilde ×ˢ U))
+    (Icc 0 T ×ˢ ΩTilde ×ˢ U))
   bddAbove_d2u : BddAbove ((fun p : ℝ × C(Icc (0 : ℝ) T, EuclideanSpace ℝ (Fin d)) ×
     EuclideanSpace ℝ (Fin m) ↦ ‖iteratedFDeriv ℝ 2 (fun u ↦ F p.1 p.2.1 u) p.2.2‖) ''
-    (Icc 0 T ×ˢ Ω_tilde ×ˢ U))
+    (Icc 0 T ×ˢ ΩTilde ×ˢ U))
   equicont_du : ∃ θ : ℝ → ℝ, IsModulusOfContinuity θ ∧
-    ∀ t ∈ Icc 0 T, ∀ s ∈ Icc 0 T, ∀ ω ∈ Ω_set, ∀ u ∈ U,
+    ∀ t ∈ Icc 0 T, ∀ s ∈ Icc 0 T, ∀ ω ∈ ΩSet, ∀ u ∈ U,
       ‖fderiv ℝ (fun v ↦ F t ω v) u - fderiv ℝ (fun v ↦ F s ω v) u‖ ≤ θ |t - s|
-  differentiable_omega : ∀ t ∈ Icc 0 T, ∀ ω ∈ Ω_tilde, ∀ u ∈ U,
+  differentiable_omega : ∀ t ∈ Icc 0 T, ∀ ω ∈ ΩTilde, ∀ u ∈ U,
     DifferentiableAt ℝ (fun ω' ↦ F t ω' u) ω
   bddAbove_domega : BddAbove ((fun p : ℝ × C(Icc (0 : ℝ) T, EuclideanSpace ℝ (Fin d)) ×
     EuclideanSpace ℝ (Fin m) ↦ ‖fderiv ℝ (fun ω' ↦ F p.1 ω' p.2.2) p.2.1‖) ''
-    (Icc 0 T ×ˢ Ω_tilde ×ˢ U))
+    (Icc 0 T ×ˢ ΩTilde ×ˢ U))
   continuous_domega_apply : Continuous (fun q : ℝ × C(Icc (0 : ℝ) T, EuclideanSpace ℝ (Fin d)) ×
     EuclideanSpace ℝ (Fin m) × C(Icc (0 : ℝ) T, EuclideanSpace ℝ (Fin d)) ↦
       fderiv ℝ (fun ω' ↦ F q.1 ω' q.2.2.1) q.2.1 q.2.2.2)
@@ -322,41 +324,41 @@ variable {T : ℝ} {hT : 0 ≤ T} {d m : ℕ} {E : Type*} [NormedAddCommGroup E]
 theorem continuousOn_du_currentValParam
     (hF : ContDiff ℝ 2 (fun p : EuclideanSpace ℝ (Fin d) × EuclideanSpace ℝ (Fin m) ↦
       F_val p.1 p.2))
-    (Ω_tilde : Set C(Icc (0 : ℝ) T, EuclideanSpace ℝ (Fin d)))
+    (ΩTilde : Set C(Icc (0 : ℝ) T, EuclideanSpace ℝ (Fin d)))
     (U : Set (EuclideanSpace ℝ (Fin m))) :
     ContinuousOn (fun p : ℝ × C(Icc (0 : ℝ) T, EuclideanSpace ℝ (Fin d)) ×
       EuclideanSpace ℝ (Fin m) ↦
         fderiv ℝ (fun v ↦ currentValParam hT F_val p.1 p.2.1 v) p.2.2)
-      (Icc 0 T ×ˢ Ω_tilde ×ˢ U) :=
+      (Icc 0 T ×ˢ ΩTilde ×ˢ U) :=
   ((continuous_fderiv_pair_right hF).comp (continuous_evalProj hT d m)).continuousOn
 
 /-- Second-order `u`-derivative regularity and joint continuity for a `C²` `F_val`. -/
 theorem continuousOn_d2u_currentValParam
     (hF : ContDiff ℝ 2 (fun p : EuclideanSpace ℝ (Fin d) × EuclideanSpace ℝ (Fin m) ↦
       F_val p.1 p.2))
-    (Ω_tilde : Set C(Icc (0 : ℝ) T, EuclideanSpace ℝ (Fin d)))
+    (ΩTilde : Set C(Icc (0 : ℝ) T, EuclideanSpace ℝ (Fin d)))
     (U : Set (EuclideanSpace ℝ (Fin m))) :
     ContinuousOn (fun p : ℝ × C(Icc (0 : ℝ) T, EuclideanSpace ℝ (Fin d)) ×
       EuclideanSpace ℝ (Fin m) ↦
         iteratedFDeriv ℝ 2 (fun v ↦ currentValParam hT F_val p.1 p.2.1 v) p.2.2)
-      (Icc 0 T ×ˢ Ω_tilde ×ˢ U) :=
+      (Icc 0 T ×ˢ ΩTilde ×ˢ U) :=
   ((continuous_d2u_pair_right hF).comp (continuous_evalProj hT d m)).continuousOn
 
 /-- Uniform `u`-derivative bounds `BddAbove` for `D_u` and `D_u²` of a `C²` `F_val`. -/
 theorem bddAbove_du_d2u_currentValParam
     (hF : ContDiff ℝ 2 (fun p : EuclideanSpace ℝ (Fin d) × EuclideanSpace ℝ (Fin m) ↦
       F_val p.1 p.2))
-    {Ω_tilde : Set C(Icc (0 : ℝ) T, EuclideanSpace ℝ (Fin d))}
-    (hΩ_bdd : Bornology.IsBounded Ω_tilde) {U : Set (EuclideanSpace ℝ (Fin m))} (hU : IsCompact U) :
+    {ΩTilde : Set C(Icc (0 : ℝ) T, EuclideanSpace ℝ (Fin d))}
+    (hΩ_bdd : Bornology.IsBounded ΩTilde) {U : Set (EuclideanSpace ℝ (Fin m))} (hU : IsCompact U) :
     BddAbove ((fun p : ℝ × C(Icc (0 : ℝ) T, EuclideanSpace ℝ (Fin d)) ×
       EuclideanSpace ℝ (Fin m) ↦
         ‖fderiv ℝ (fun v ↦ currentValParam hT F_val p.1 p.2.1 v) p.2.2‖) ''
-        (Icc 0 T ×ˢ Ω_tilde ×ˢ U)) ∧
+        (Icc 0 T ×ˢ ΩTilde ×ˢ U)) ∧
     BddAbove ((fun p : ℝ × C(Icc (0 : ℝ) T, EuclideanSpace ℝ (Fin d)) ×
       EuclideanSpace ℝ (Fin m) ↦
         ‖iteratedFDeriv ℝ 2 (fun v ↦ currentValParam hT F_val p.1 p.2.1 v) p.2.2‖) ''
-        (Icc 0 T ×ˢ Ω_tilde ×ˢ U)) := by
-  have hK : IsCompact (closure (evalImage Ω_tilde) ×ˢ U) :=
+        (Icc 0 T ×ˢ ΩTilde ×ˢ U)) := by
+  have hK : IsCompact (closure (evalImage ΩTilde) ×ˢ U) :=
     (isBounded_evalImage hΩ_bdd).isCompact_closure.prod hU
   refine ⟨(hK.image (continuous_norm.comp (continuous_fderiv_pair_right hF))).bddAbove.mono ?_,
       (hK.image (continuous_norm.comp (continuous_d2u_pair_right hF))).bddAbove.mono ?_⟩
@@ -368,21 +370,21 @@ theorem bddAbove_du_d2u_currentValParam
       ⟨subset_closure ⟨ω, hω, Set.projIcc 0 T hT t, rfl⟩, hu⟩, rfl⟩
 
 /-- **Equicontinuity of `D_u` for autonomous / current-value parameterizations (`main.tex:362`)**.
-If `Ω_set` and `U` are compact and `(ξ, u) ↦ fderiv ℝ (F_val ξ) u` is continuous on
-`evalImage Ω_set ×ˢ U`, then `t ↦ D_u F(t, ω; u)` is equicontinuous uniformly on `Ω_set × U`. -/
+If `ΩSet` and `U` are compact and `(ξ, u) ↦ fderiv ℝ (F_val ξ) u` is continuous on
+`evalImage ΩSet ×ˢ U`, then `t ↦ D_u F(t, ω; u)` is equicontinuous uniformly on `ΩSet × U`. -/
 theorem currentValParam_equicontinuous_du
-    {Ω_set : Set C(Icc (0 : ℝ) T, EuclideanSpace ℝ (Fin d))} (hΩ : IsCompact Ω_set)
+    {ΩSet : Set C(Icc (0 : ℝ) T, EuclideanSpace ℝ (Fin d))} (hΩ : IsCompact ΩSet)
     {U : Set (EuclideanSpace ℝ (Fin m))} (hU : IsCompact U)
     (hdu : ContinuousOn (fun p : EuclideanSpace ℝ (Fin d) × EuclideanSpace ℝ (Fin m) ↦
-      fderiv ℝ (fun v ↦ F_val p.1 v) p.2) (evalImage Ω_set ×ˢ U)) :
+      fderiv ℝ (fun v ↦ F_val p.1 v) p.2) (evalImage ΩSet ×ˢ U)) :
     ∃ θ : ℝ → ℝ, IsModulusOfContinuity θ ∧
-      ∀ t ∈ Icc 0 T, ∀ s ∈ Icc 0 T, ∀ ω ∈ Ω_set, ∀ u ∈ U,
+      ∀ t ∈ Icc 0 T, ∀ s ∈ Icc 0 T, ∀ ω ∈ ΩSet, ∀ u ∈ U,
         ‖fderiv ℝ (fun v ↦ currentValParam hT F_val t ω v) u -
           fderiv ℝ (fun v ↦ currentValParam hT F_val s ω v) u‖ ≤ θ |t - s| := by
-  have hK : IsCompact (evalImage Ω_set ×ˢ U) := (isCompact_evalImage hΩ).prod hU
+  have hK : IsCompact (evalImage ΩSet ×ˢ U) := (isCompact_evalImage hΩ).prod hU
   rcases (hK.image_of_continuousOn (continuous_norm.comp_continuousOn hdu)).bddAbove with ⟨M, hM⟩
   obtain ⟨θ_ω, hθ_ω, hω_mod⟩ := isCompact_equicontinuous_modulus hT hΩ
-  let A := Icc (0 : ℝ) T × Icc (0 : ℝ) T × ↥Ω_set × ↥U
+  let A := Icc (0 : ℝ) T × Icc (0 : ℝ) T × ↥ΩSet × ↥U
   let osc : A → ℝ := fun ⟨t, s, ω, u⟩ ↦
     ‖fderiv ℝ (fun v ↦ F_val (ω.1 t) v) u.1 - fderiv ℝ (fun v ↦ F_val (ω.1 s) v) u.1‖
   obtain ⟨θ, hθ, hmod⟩ := exists_modulus_of_osc (fun a : A ↦ |a.1.1 - a.2.1.1|) osc
@@ -440,19 +442,19 @@ theorem fderiv_omega_currentValParam (t : ℝ) (ω : C(Icc (0 : ℝ) T, Euclidea
         (evalCLM (Set.projIcc 0 T hT t) d) :=
   (hasFDerivAt_omega_currentValParam F_val t ω u hdiff).fderiv
 
-/-- Uniform operator-norm bound for `∂_ω (currentValParam hT F_val)` over `[0, T] × Ω_tilde × U`. -/
+/-- Uniform operator-norm bound for `∂_ω (currentValParam hT F_val)` over `[0, T] × ΩTilde × U`. -/
 theorem bddAbove_domega_currentValParam
     (hF : ContDiff ℝ 1 (fun p : EuclideanSpace ℝ (Fin d) × EuclideanSpace ℝ (Fin m) ↦
       F_val p.1 p.2))
-    {Ω_tilde : Set C(Icc (0 : ℝ) T, EuclideanSpace ℝ (Fin d))}
-    (hΩ_bdd : Bornology.IsBounded Ω_tilde) {U : Set (EuclideanSpace ℝ (Fin m))} (hU : IsCompact U) :
+    {ΩTilde : Set C(Icc (0 : ℝ) T, EuclideanSpace ℝ (Fin d))}
+    (hΩ_bdd : Bornology.IsBounded ΩTilde) {U : Set (EuclideanSpace ℝ (Fin m))} (hU : IsCompact U) :
     BddAbove ((fun p : ℝ × C(Icc (0 : ℝ) T, EuclideanSpace ℝ (Fin d)) ×
       EuclideanSpace ℝ (Fin m) ↦
         ‖fderiv ℝ (fun ω' ↦ currentValParam hT F_val p.1 ω' p.2.2) p.2.1‖) ''
-        (Icc 0 T ×ˢ Ω_tilde ×ˢ U)) := by
+        (Icc 0 T ×ˢ ΩTilde ×ˢ U)) := by
   let G := fun p : EuclideanSpace ℝ (Fin d) × EuclideanSpace ℝ (Fin m) ↦ F_val p.1 p.2
   have himg : IsCompact ((fun p : EuclideanSpace ℝ (Fin d) × EuclideanSpace ℝ (Fin m) ↦
-      ‖fderiv ℝ G p‖) '' (closure (evalImage Ω_tilde) ×ˢ U)) :=
+      ‖fderiv ℝ G p‖) '' (closure (evalImage ΩTilde) ×ˢ U)) :=
     ((isBounded_evalImage hΩ_bdd).isCompact_closure.prod hU).image
       (continuous_norm.comp (hF.continuous_fderiv one_ne_zero))
   rcases himg.bddAbove with ⟨M, hM⟩
@@ -539,10 +541,10 @@ theorem continuous_domega_apply_currentValParam
 theorem currentValParam_regularity
     (hF : ContDiff ℝ 2 (fun p : EuclideanSpace ℝ (Fin d) × EuclideanSpace ℝ (Fin m) ↦
       F_val p.1 p.2))
-    {Ω_tilde Ω_set : Set C(Icc (0 : ℝ) T, EuclideanSpace ℝ (Fin d))}
-    (hΩ_bdd : Bornology.IsBounded Ω_tilde) (hΩ_comp : IsCompact Ω_set)
+    {ΩTilde ΩSet : Set C(Icc (0 : ℝ) T, EuclideanSpace ℝ (Fin d))}
+    (hΩ_bdd : Bornology.IsBounded ΩTilde) (hΩ_comp : IsCompact ΩSet)
     {U : Set (EuclideanSpace ℝ (Fin m))} (hU_comp : IsCompact U) :
-    IsCurrentValRegular hT (currentValParam hT F_val) Ω_tilde Ω_set U := by
+    IsCurrentValRegular hT (currentValParam hT F_val) ΩTilde ΩSet U := by
   have hF1 : ContDiff ℝ 1 (fun p : EuclideanSpace ℝ (Fin d) × EuclideanSpace ℝ (Fin m) ↦
       F_val p.1 p.2) := hF.of_le (by decide)
   rcases bddAbove_image_currentValParam_of_continuous hT F_val id hF.continuous hΩ_bdd hU_comp
@@ -554,8 +556,8 @@ theorem currentValParam_regularity
       bound := ⟨max M0 1, by positivity, fun t ht ω hω u hu ↦
         (hM0 ⟨(t, ω, u), ⟨ht, hω, hu⟩, rfl⟩).trans (le_max_left M0 1)⟩
       contDiff_u := fun _ _ _ _ ↦ hF.comp (contDiff_const.prodMk contDiff_id)
-      continuous_du := continuousOn_du_currentValParam F_val hF Ω_tilde U
-      continuous_d2u := continuousOn_d2u_currentValParam F_val hF Ω_tilde U
+      continuous_du := continuousOn_du_currentValParam F_val hF ΩTilde U
+      continuous_d2u := continuousOn_d2u_currentValParam F_val hF ΩTilde U
       bddAbove_du := hdu_bdd, bddAbove_d2u := hd2u_bdd
       equicont_du := currentValParam_equicontinuous_du F_val hΩ_comp hU_comp
         (continuous_fderiv_pair_right hF).continuousOn
@@ -569,7 +571,7 @@ end CurrentValRegularTheorems
 
 end CurrentValue
 
-/-! ### 2. Standard Linear State-Space Model (`main.tex:364-368`, `\eqref{eq:linear_ssm}`) -/
+/-! ### 2. Standard Linear State-Space Model (`main.tex:364-368`, Eq. (2.6)) -/
 
 section LinearSSM
 
@@ -639,24 +641,24 @@ noncomputable def linearSSMParam {n d : ℕ}
     linearSSMParam (linearSSMA n d u) (linearSSMB n d u) = u := by
   simp [linearSSMA, linearSSMB, linearSSMParam]
 
-/-- Standard linear state-space model `\eqref{eq:linear_ssm}` realized as an `SSMProblem` with
+/-- Standard linear state-space model (Eq. (2.6)) realized as an `SSMProblem` with
 trainable matrices `(A, B) ∈ ℝ^{n×n} × ℝ^{n×d}` packed into `u`. -/
 @[expose] noncomputable def linearSSMProblem {n d d' : ℕ}
     (T : ℝ) (hT : 0 < T) (α : ℝ) (hα : 0 < α) (β : ℝ) (hβ : 0 < β)
-    (Ω_tilde Ω_set : Set C(Icc (0 : ℝ) T, EuclideanSpace ℝ (Fin d)))
-    (hΩ_sub : Ω_set ⊆ Ω_tilde) (μ : Measure ↥Ω_set) (isProb : IsProbabilityMeasure μ)
-    (Ω_out : Set C(Icc (0 : ℝ) T, EuclideanSpace ℝ (Fin d')))
-    (F_target : C(Icc (0 : ℝ) T, EuclideanSpace ℝ (Fin d)) →
+    (ΩTilde ΩSet : Set C(Icc (0 : ℝ) T, EuclideanSpace ℝ (Fin d)))
+    (hΩ_sub : ΩSet ⊆ ΩTilde) (μ : Measure ↥ΩSet) (isProb : IsProbabilityMeasure μ)
+    (ΩOut : Set C(Icc (0 : ℝ) T, EuclideanSpace ℝ (Fin d')))
+    (FTarget : C(Icc (0 : ℝ) T, EuclideanSpace ℝ (Fin d)) →
       C(Icc (0 : ℝ) T, EuclideanSpace ℝ (Fin d')))
-    (hF_maps : MapsTo F_target Ω_tilde Ω_out)
+    (hF_maps : MapsTo FTarget ΩTilde ΩOut)
     (x₀ : C(Icc (0 : ℝ) T, EuclideanSpace ℝ (Fin d)) → EuclideanSpace ℝ (Fin n))
-    (hx₀_cont : ContinuousOn x₀ Ω_set)
+    (hx₀_cont : ContinuousOn x₀ ΩSet)
     (U : Set (EuclideanSpace ℝ (Fin (n * n + n * d))))
     (C : Matrix (Fin d') (Fin n) ℝ) : SSMProblem n (n * n + n * d) d d' where
   T := T; hT := hT; α := α; hα := hα; β := β; hβ := hβ
-  Ω_tilde := Ω_tilde; Ω_set := Ω_set; hΩ_sub := hΩ_sub
-  μ := μ; isProb := isProb; Ω_out := Ω_out
-  F_target := F_target; hF_maps := hF_maps; x₀ := x₀; hx₀_cont := hx₀_cont; U := U
+  ΩTilde := ΩTilde; ΩSet := ΩSet; hΩ_sub := hΩ_sub
+  μ := μ; isProb := isProb; ΩOut := ΩOut
+  FTarget := FTarget; hF_maps := hF_maps; x₀ := x₀; hx₀_cont := hx₀_cont; U := U
   A _ _ u := linearSSMA n d u
   B t ω u := currentValParam hT.le (fun ξ v ↦ matVec (linearSSMB n d v) ξ) t ω u
   C := C
@@ -705,37 +707,37 @@ private lemma exists_pos_le_lt {T δ : ℝ} (hT : 0 < T) (hδ : 0 < δ) :
 section LinearSSMTheorems
 
 variable {n d d' : ℕ} {T : ℝ} {hT : 0 < T} {α : ℝ} {hα : 0 < α} {β : ℝ} {hβ : 0 < β}
-  {Ω_tilde Ω_set : Set C(Icc (0 : ℝ) T, EuclideanSpace ℝ (Fin d))}
-  {hΩ_sub : Ω_set ⊆ Ω_tilde} {μ : Measure ↥Ω_set} {isProb : IsProbabilityMeasure μ}
-  {Ω_out : Set C(Icc (0 : ℝ) T, EuclideanSpace ℝ (Fin d'))}
-  {F_target : C(Icc (0 : ℝ) T, EuclideanSpace ℝ (Fin d)) →
+  {ΩTilde ΩSet : Set C(Icc (0 : ℝ) T, EuclideanSpace ℝ (Fin d))}
+  {hΩ_sub : ΩSet ⊆ ΩTilde} {μ : Measure ↥ΩSet} {isProb : IsProbabilityMeasure μ}
+  {ΩOut : Set C(Icc (0 : ℝ) T, EuclideanSpace ℝ (Fin d'))}
+  {FTarget : C(Icc (0 : ℝ) T, EuclideanSpace ℝ (Fin d)) →
     C(Icc (0 : ℝ) T, EuclideanSpace ℝ (Fin d'))}
-  {hF_maps : MapsTo F_target Ω_tilde Ω_out}
+  {hF_maps : MapsTo FTarget ΩTilde ΩOut}
   {x₀ : C(Icc (0 : ℝ) T, EuclideanSpace ℝ (Fin d)) → EuclideanSpace ℝ (Fin n)}
-  {hx₀_cont : ContinuousOn x₀ Ω_set} {U : Set (EuclideanSpace ℝ (Fin (n * n + n * d)))}
+  {hx₀_cont : ContinuousOn x₀ ΩSet} {U : Set (EuclideanSpace ℝ (Fin (n * n + n * d)))}
   {C : Matrix (Fin d') (Fin n) ℝ}
 
 @[simp] theorem linearSSMProblem_T :
-    (linearSSMProblem T hT α hα β hβ Ω_tilde Ω_set hΩ_sub μ isProb Ω_out F_target
+    (linearSSMProblem T hT α hα β hβ ΩTilde ΩSet hΩ_sub μ isProb ΩOut FTarget
       hF_maps x₀ hx₀_cont U C).T = T := by rfl
 
 @[simp] theorem linearSSMProblem_A (t : ℝ) (ω : C(Icc (0 : ℝ) T, EuclideanSpace ℝ (Fin d)))
     (u : EuclideanSpace ℝ (Fin (n * n + n * d))) :
-    (linearSSMProblem T hT α hα β hβ Ω_tilde Ω_set hΩ_sub μ isProb Ω_out F_target
+    (linearSSMProblem T hT α hα β hβ ΩTilde ΩSet hΩ_sub μ isProb ΩOut FTarget
       hF_maps x₀ hx₀_cont U C).A t ω u = linearSSMA n d u := by rfl
 
 @[simp] theorem linearSSMProblem_B (t : ℝ) (ω : C(Icc (0 : ℝ) T, EuclideanSpace ℝ (Fin d)))
     (u : EuclideanSpace ℝ (Fin (n * n + n * d))) :
-    (linearSSMProblem T hT α hα β hβ Ω_tilde Ω_set hΩ_sub μ isProb Ω_out F_target
+    (linearSSMProblem T hT α hα β hβ ΩTilde ΩSet hΩ_sub μ isProb ΩOut FTarget
       hF_maps x₀ hx₀_cont U C).B t ω u =
       currentValParam hT.le (fun ξ v ↦ matVec (linearSSMB n d v) ξ) t ω u := by rfl
 
-/-- Drift equation `\eqref{eq:linear_ssm}` for `linearSSMProblem`:
+/-- Drift equation (Eq. (2.6)) for `linearSSMProblem`:
 `ssmDrift S t x u ω = A(u) x + B(u) ω(t)` for `t ∈ [0, T]`. -/
 theorem linearSSMProblem_drift_eq {t : ℝ} (ht : t ∈ Icc 0 T) (x : EuclideanSpace ℝ (Fin n))
     (u : EuclideanSpace ℝ (Fin (n * n + n * d)))
     (ω : C(Icc (0 : ℝ) T, EuclideanSpace ℝ (Fin d))) :
-    ssmDrift (linearSSMProblem T hT α hα β hβ Ω_tilde Ω_set hΩ_sub μ isProb Ω_out F_target
+    ssmDrift (linearSSMProblem T hT α hα β hβ ΩTilde ΩSet hΩ_sub μ isProb ΩOut FTarget
       hF_maps x₀ hx₀_cont U C) t x u ω =
       matVec (linearSSMA n d u) x + matVec (linearSSMB n d u) (ω ⟨t, ht⟩) := by
   dsimp only [linearSSMProblem]; rw [ssmDrift_apply]; dsimp only
@@ -743,15 +745,15 @@ theorem linearSSMProblem_drift_eq {t : ℝ} (ht : t ∈ Icc 0 T) (x : EuclideanS
 
 /-- Structural regularity satisfied by `linearSSMProblem`: both `A` and `B` satisfy
 `IsCurrentValRegular` (with `∂_ω A = 0` additionally operator-norm continuous). -/
-theorem linearSSMProblem_regularity (hΩ_bdd : Bornology.IsBounded Ω_tilde)
-    (hΩ_comp : IsCompact Ω_set) (hU_comp : IsCompact U) :
-    let S := linearSSMProblem T hT α hα β hβ Ω_tilde Ω_set hΩ_sub μ isProb Ω_out F_target
+theorem linearSSMProblem_regularity (hΩ_bdd : Bornology.IsBounded ΩTilde)
+    (hΩ_comp : IsCompact ΩSet) (hU_comp : IsCompact U) :
+    let S := linearSSMProblem T hT α hα β hβ ΩTilde ΩSet hΩ_sub μ isProb ΩOut FTarget
       hF_maps x₀ hx₀_cont U C
-    IsCurrentValRegular hT.le S.A Ω_tilde Ω_set U ∧
-    IsCurrentValRegular hT.le S.B Ω_tilde Ω_set U ∧
+    IsCurrentValRegular hT.le S.A ΩTilde ΩSet U ∧
+    IsCurrentValRegular hT.le S.B ΩTilde ΩSet U ∧
     ContinuousOn (fun p : ℝ × C(Icc (0 : ℝ) T, EuclideanSpace ℝ (Fin d)) ×
       EuclideanSpace ℝ (Fin (n * n + n * d)) ↦
-        fderiv ℝ (fun ω' ↦ S.A p.1 ω' p.2.2) p.2.1) (Icc 0 T ×ˢ Ω_tilde ×ˢ U) := by
+        fderiv ℝ (fun ω' ↦ S.A p.1 ω' p.2.2) p.2.1) (Icc 0 T ×ˢ ΩTilde ×ˢ U) := by
   dsimp only [linearSSMProblem]
   let L := ((linearSSMB n d).comp (ContinuousLinearMap.snd ℝ (EuclideanSpace ℝ (Fin d)) _)).prod
     (ContinuousLinearMap.fst ℝ (EuclideanSpace ℝ (Fin d)) _)
@@ -791,11 +793,11 @@ theorem linearSSMProblem_regularity (hΩ_bdd : Bornology.IsBounded Ω_tilde)
 theorem linearSSMProblem_not_continuous_domega_B
     {u₀ : EuclideanSpace ℝ (Fin (n * n + n * d))} (hu₀ : u₀ ∈ U)
     (hB_ne : linearSSMB n d u₀ ≠ 0) :
-    let S := linearSSMProblem T hT α hα β hβ Ω_tilde Ω_set hΩ_sub μ isProb Ω_out F_target
+    let S := linearSSMProblem T hT α hα β hβ ΩTilde ΩSet hΩ_sub μ isProb ΩOut FTarget
       hF_maps x₀ hx₀_cont U C
     ¬ ContinuousOn (fun p : ℝ × C(Icc (0 : ℝ) T, EuclideanSpace ℝ (Fin d)) ×
       EuclideanSpace ℝ (Fin (n * n + n * d)) ↦
-        fderiv ℝ (fun ω' ↦ S.B p.1 ω' p.2.2) p.2.1) (Icc 0 T ×ˢ Ω_tilde ×ˢ U) := by
+        fderiv ℝ (fun ω' ↦ S.B p.1 ω' p.2.2) p.2.1) (Icc 0 T ×ˢ ΩTilde ×ˢ U) := by
   dsimp only [linearSSMProblem]; intro hcont
   obtain ⟨ω₀⟩ := nonempty_of_isProbabilityMeasure μ
   have hv_ex : ∃ v : EuclideanSpace ℝ (Fin d), ‖v‖ ≤ 1 ∧ matVec (linearSSMB n d u₀) v ≠ 0 := by
@@ -836,14 +838,14 @@ theorem linearSSMProblem_not_continuous_domega_B
       _ = ‖L0 - Lt‖ := mul_one _
   linarith
 
-/-- Counterexample showing that for `linearSSMProblem` (`1 ≤ n`, `1 ≤ d`, open `Ω_tilde`,
-nonempty `U`), `D_u B` fails uniform equicontinuity on the open set `Ω_tilde`. -/
+/-- Counterexample showing that for `linearSSMProblem` (`1 ≤ n`, `1 ≤ d`, open `ΩTilde`,
+nonempty `U`), `D_u B` fails uniform equicontinuity on the open set `ΩTilde`. -/
 theorem linearSSMProblem_not_equicont_du_tilde (hn : 1 ≤ n) (hd : 1 ≤ d)
-    (hΩ_open : IsOpen Ω_tilde) (hU_ne : U.Nonempty) :
-    let S := linearSSMProblem T hT α hα β hβ Ω_tilde Ω_set hΩ_sub μ isProb Ω_out F_target
+    (hΩ_open : IsOpen ΩTilde) (hU_ne : U.Nonempty) :
+    let S := linearSSMProblem T hT α hα β hβ ΩTilde ΩSet hΩ_sub μ isProb ΩOut FTarget
       hF_maps x₀ hx₀_cont U C
     ¬ ∃ θ_B : ℝ → ℝ, IsModulusOfContinuity θ_B ∧
-      ∀ t ∈ Icc 0 T, ∀ s ∈ Icc 0 T, ∀ ω ∈ Ω_tilde, ∀ u ∈ U,
+      ∀ t ∈ Icc 0 T, ∀ s ∈ Icc 0 T, ∀ ω ∈ ΩTilde, ∀ u ∈ U,
         ‖fderiv ℝ (fun v ↦ S.B t ω v) u - fderiv ℝ (fun v ↦ S.B s ω v) u‖ ≤ θ_B |t - s| := by
   dsimp only [linearSSMProblem]; rintro ⟨θ_B, hθ_B, hbound⟩
   obtain ⟨ω₀⟩ := nonempty_of_isProbabilityMeasure μ; obtain ⟨u₀, hu₀⟩ := hU_ne
@@ -879,7 +881,7 @@ theorem linearSSMProblem_not_equicont_du_tilde (hn : 1 ≤ n) (hd : 1 ≤ d)
     (ω₀.val.continuous.comp (continuous_projIcc (h := hT.le))).continuousAt (r / 4) (by positivity)
   obtain ⟨t, ht_pos, ht_le, ht_lt⟩ := exists_pos_le_lt hT (lt_min hδ₁_pos hδ₂_pos)
   let ω := ω₀.val + (r / 2) • bumpPath hT t e0d
-  have hω_mem : ω ∈ Ω_tilde := hr_ball <| by
+  have hω_mem : ω ∈ ΩTilde := hr_ball <| by
     rw [Metric.mem_ball, dist_eq_norm, add_sub_cancel_left, norm_smul, Real.norm_eq_abs,
       abs_of_pos (by positivity)]
     linarith [mul_le_mul_of_nonneg_left (norm_bumpPath_le hT ht_pos he0d_norm.le)
@@ -939,5 +941,458 @@ theorem linearSSMProblem_not_equicont_du_tilde (hn : 1 ≤ n) (hd : 1 ≤ d)
 end LinearSSMTheorems
 
 end LinearSSM
+
+/-! ### 3. Connecting `IsCurrentValRegular` to `SSMRepairedAssumption` and End-to-End Theorems -/
+
+section CurrentValToRepaired
+
+/-- Any `SSMProblem` whose coefficients `A` and `B` satisfy `IsCurrentValRegular` and whose
+domain, output, target, control, and readout fields satisfy Assumption 2.1(1)-(4),(8) satisfies
+`SSMRepairedAssumption` with any positive uniform bounds `M_A, M_B` on `S.A` and `S.B`. -/
+theorem toSSMRepairedAssumption_of_currentValRegular {n m d d' : ℕ} (S : SSMProblem n m d d')
+    {M_out M_A M_B : ℝ}
+    (hOpen_tilde : IsOpen S.ΩTilde) (hBdd_tilde : Bornology.IsBounded S.ΩTilde)
+    (hCmp_omega : IsCompact S.ΩSet) (hConv_omega : Convex ℝ S.ΩSet)
+    (hCmp_out : IsCompact S.ΩOut) (hM_out_pos : 0 < M_out)
+    (hBound_out : ∀ ω' ∈ S.ΩOut, ‖ω'‖ ≤ M_out)
+    (hF_cd : ContDiffOn ℝ 1 S.FTarget S.ΩTilde) (hx0_cd : ContDiffOn ℝ 1 S.x₀ S.ΩTilde)
+    (hU_ne : S.U.Nonempty) (hU_conv : Convex ℝ S.U) (hU_cmp : IsCompact S.U)
+    (hA : IsCurrentValRegular S.hT.le S.A S.ΩTilde S.ΩSet S.U)
+    (hB : IsCurrentValRegular S.hT.le S.B S.ΩTilde S.ΩSet S.U)
+    (hM_A_pos : 0 < M_A)
+    (hBound_A : ∀ t ∈ Icc 0 S.T, ∀ ω ∈ S.ΩTilde, ∀ u ∈ S.U, ‖S.A t ω u‖ ≤ M_A)
+    (hM_B_pos : 0 < M_B)
+    (hBound_B : ∀ t ∈ Icc 0 S.T, ∀ ω ∈ S.ΩTilde, ∀ u ∈ S.U, ‖S.B t ω u‖ ≤ M_B)
+    (hdim : n ≤ d') (hinj_C : Function.Injective (Matrix.toEuclideanLin S.C)) :
+    SSMRepairedAssumption S M_out M_A M_B := by
+  let hA_eq := hA.equicont_du
+  let hB_eq := hB.equicont_du
+  refine
+    { isOpen_tilde := hOpen_tilde
+      isBounded_tilde := hBdd_tilde
+      isCompact_omega := hCmp_omega
+      convex_omega := hConv_omega
+      isCompact_out := hCmp_out
+      hM_out_pos := hM_out_pos
+      bound_out := hBound_out
+      contDiff_F := hF_cd
+      contDiff_x0 := hx0_cd
+      nonempty_U := hU_ne
+      convex_U := hU_conv
+      isCompact_U := hU_cmp
+      continuous_A := hA.continuous
+      continuous_B := hB.continuous
+      hM_A_pos := hM_A_pos
+      hM_B_pos := hM_B_pos
+      bound_A := hBound_A
+      bound_B := hBound_B
+      exists_open_contDiff_u := ⟨univ, isOpen_univ, subset_univ _, fun t ht ω hω ↦
+        ⟨(hA.contDiff_u t ht ω hω).contDiffOn, (hB.contDiff_u t ht ω hω).contDiffOn⟩⟩
+      continuous_duA := hA.continuous_du
+      continuous_duB := hB.continuous_du
+      continuous_d2uA := hA.continuous_d2u
+      continuous_d2uB := hB.continuous_d2u
+      bddAbove_duA := hA.bddAbove_du
+      bddAbove_duB := hB.bddAbove_du
+      bddAbove_d2uA := hA.bddAbove_d2u
+      bddAbove_d2uB := hB.bddAbove_d2u
+      equicont_du := ⟨hA_eq.choose, hB_eq.choose, hA_eq.choose_spec.1, hB_eq.choose_spec.1,
+        hA_eq.choose_spec.2, hB_eq.choose_spec.2⟩
+      differentiable_omega_A := hA.differentiable_omega
+      differentiable_omega_B := hB.differentiable_omega
+      continuous_domega_apply_A := fun h_dir ↦
+        (hA.continuous_domega_apply.comp (continuous_fst.prodMk
+          ((continuous_fst.comp continuous_snd).prodMk
+            ((continuous_snd.comp continuous_snd).prodMk continuous_const)))).continuousOn
+      continuous_domega_apply_B := fun h_dir ↦
+        (hB.continuous_domega_apply.comp (continuous_fst.prodMk
+          ((continuous_fst.comp continuous_snd).prodMk
+            ((continuous_snd.comp continuous_snd).prodMk continuous_const)))).continuousOn
+      locally_bdd_domega_A := fun ω hω ↦ by
+        obtain ⟨δ, hδ, hball⟩ := Metric.isOpen_iff.mp hOpen_tilde ω hω
+        obtain ⟨C_A, hC_A⟩ := hA.bddAbove_domega
+        exact ⟨δ, hδ, hball, max C_A 0, le_max_right _ _, fun t ht ω' hω' u hu ↦
+          (hC_A ⟨(t, ω', u), ⟨ht, hball hω', hu⟩, rfl⟩).trans (le_max_left _ _)⟩
+      locally_bdd_domega_B := fun ω hω ↦ by
+        obtain ⟨δ, hδ, hball⟩ := Metric.isOpen_iff.mp hOpen_tilde ω hω
+        obtain ⟨C_B, hC_B⟩ := hB.bddAbove_domega
+        exact ⟨δ, hδ, hball, max C_B 0, le_max_right _ _, fun t ht ω' hω' u hu ↦
+          (hC_B ⟨(t, ω', u), ⟨ht, hball hω', hu⟩, rfl⟩).trans (le_max_left _ _)⟩
+      bddAbove_domega_omega_A :=
+        hA.bddAbove_domega.mono (image_mono (prod_mono Subset.rfl (prod_mono S.hΩ_sub Subset.rfl)))
+      bddAbove_domega_omega_B :=
+        hB.bddAbove_domega.mono (image_mono (prod_mono Subset.rfl (prod_mono S.hΩ_sub Subset.rfl)))
+      dim_le_out := hdim
+      injective_C := hinj_C }
+
+/-- Existential form of `toSSMRepairedAssumption_of_currentValRegular`, extracting positive bounds
+`M_A, M_B` from `hA.bound` and `hB.bound`. -/
+theorem exists_ssmRepairedAssumption_of_currentValRegular {n m d d' : ℕ} (S : SSMProblem n m d d')
+    {M_out : ℝ}
+    (hOpen_tilde : IsOpen S.ΩTilde) (hBdd_tilde : Bornology.IsBounded S.ΩTilde)
+    (hCmp_omega : IsCompact S.ΩSet) (hConv_omega : Convex ℝ S.ΩSet)
+    (hCmp_out : IsCompact S.ΩOut) (hM_out_pos : 0 < M_out)
+    (hBound_out : ∀ ω' ∈ S.ΩOut, ‖ω'‖ ≤ M_out)
+    (hF_cd : ContDiffOn ℝ 1 S.FTarget S.ΩTilde) (hx0_cd : ContDiffOn ℝ 1 S.x₀ S.ΩTilde)
+    (hU_ne : S.U.Nonempty) (hU_conv : Convex ℝ S.U) (hU_cmp : IsCompact S.U)
+    (hA : IsCurrentValRegular S.hT.le S.A S.ΩTilde S.ΩSet S.U)
+    (hB : IsCurrentValRegular S.hT.le S.B S.ΩTilde S.ΩSet S.U)
+    (hdim : n ≤ d') (hinj_C : Function.Injective (Matrix.toEuclideanLin S.C)) :
+    ∃ M_A M_B : ℝ, SSMRepairedAssumption S M_out M_A M_B := by
+  obtain ⟨M_A, hMA_pos, hMA⟩ := hA.bound
+  obtain ⟨M_B, hMB_pos, hMB⟩ := hB.bound
+  exact ⟨M_A, M_B, toSSMRepairedAssumption_of_currentValRegular S hOpen_tilde hBdd_tilde
+    hCmp_omega hConv_omega hCmp_out hM_out_pos hBound_out hF_cd hx0_cd hU_ne hU_conv hU_cmp
+    hA hB hMA_pos hMA hMB_pos hMB hdim hinj_C⟩
+
+/-- The standard linear SSM (Eq. (2.6), `linearSSMProblem`) satisfies
+`SSMRepairedAssumption` under standard domain, compactness, smoothness, and rank hypotheses. -/
+theorem linearSSMProblem_repairedAssumption {n d d' : ℕ} {T : ℝ} {hT : 0 < T}
+    {α : ℝ} {hα : 0 < α} {β : ℝ} {hβ : 0 < β}
+    {ΩTilde ΩSet : Set C(Icc (0 : ℝ) T, EuclideanSpace ℝ (Fin d))}
+    {hΩ_sub : ΩSet ⊆ ΩTilde} {μ : Measure ↥ΩSet} {isProb : IsProbabilityMeasure μ}
+    {ΩOut : Set C(Icc (0 : ℝ) T, EuclideanSpace ℝ (Fin d'))}
+    {FTarget : C(Icc (0 : ℝ) T, EuclideanSpace ℝ (Fin d)) →
+      C(Icc (0 : ℝ) T, EuclideanSpace ℝ (Fin d'))}
+    {hF_maps : MapsTo FTarget ΩTilde ΩOut}
+    {x₀ : C(Icc (0 : ℝ) T, EuclideanSpace ℝ (Fin d)) → EuclideanSpace ℝ (Fin n)}
+    {hx₀_cont : ContinuousOn x₀ ΩSet} {U : Set (EuclideanSpace ℝ (Fin (n * n + n * d)))}
+    {C : Matrix (Fin d') (Fin n) ℝ} {M_out : ℝ}
+    (hOpen_tilde : IsOpen ΩTilde) (hBdd_tilde : Bornology.IsBounded ΩTilde)
+    (hCmp_omega : IsCompact ΩSet) (hConv_omega : Convex ℝ ΩSet)
+    (hCmp_out : IsCompact ΩOut) (hM_out_pos : 0 < M_out)
+    (hBound_out : ∀ ω' ∈ ΩOut, ‖ω'‖ ≤ M_out)
+    (hF_cd : ContDiffOn ℝ 1 FTarget ΩTilde) (hx0_cd : ContDiffOn ℝ 1 x₀ ΩTilde)
+    (hU_ne : U.Nonempty) (hU_conv : Convex ℝ U) (hU_cmp : IsCompact U)
+    (hdim : n ≤ d') (hinj_C : Function.Injective (Matrix.toEuclideanLin C)) :
+    ∃ M_A M_B : ℝ,
+      SSMRepairedAssumption (linearSSMProblem T hT α hα β hβ ΩTilde ΩSet hΩ_sub μ isProb
+        ΩOut FTarget hF_maps x₀ hx₀_cont U C) M_out M_A M_B := by
+  obtain ⟨hA, hB, _⟩ := linearSSMProblem_regularity (T := T) (hT := hT) (α := α) (hα := hα)
+    (β := β) (hβ := hβ) (hΩ_sub := hΩ_sub) (μ := μ) (isProb := isProb) (ΩOut := ΩOut)
+    (FTarget := FTarget) (hF_maps := hF_maps) (x₀ := x₀) (hx₀_cont := hx₀_cont)
+    (C := C) hBdd_tilde hCmp_omega hU_cmp
+  exact exists_ssmRepairedAssumption_of_currentValRegular _ hOpen_tilde hBdd_tilde hCmp_omega
+    hConv_omega hCmp_out hM_out_pos hBound_out hF_cd hx0_cd hU_ne hU_conv hU_cmp hA hB
+    hdim hinj_C
+
+/-- **Theorem 3.2 (PMP) instantiated on `linearSSMProblem`** via `SSMRepairedAssumption`. -/
+theorem linearSSMProblem_pontryagin_maximum_principle {n d d' : ℕ} {T : ℝ} {hT : 0 < T}
+    {α : ℝ} {hα : 0 < α} {β : ℝ} {hβ : 0 < β}
+    {ΩTilde ΩSet : Set C(Icc (0 : ℝ) T, EuclideanSpace ℝ (Fin d))}
+    {hΩ_sub : ΩSet ⊆ ΩTilde} {μ : Measure ↥ΩSet} {isProb : IsProbabilityMeasure μ}
+    {ΩOut : Set C(Icc (0 : ℝ) T, EuclideanSpace ℝ (Fin d'))}
+    {FTarget : C(Icc (0 : ℝ) T, EuclideanSpace ℝ (Fin d)) →
+      C(Icc (0 : ℝ) T, EuclideanSpace ℝ (Fin d'))}
+    {hF_maps : MapsTo FTarget ΩTilde ΩOut}
+    {x₀ : C(Icc (0 : ℝ) T, EuclideanSpace ℝ (Fin d)) → EuclideanSpace ℝ (Fin n)}
+    {hx₀_cont : ContinuousOn x₀ ΩSet} {U : Set (EuclideanSpace ℝ (Fin (n * n + n * d)))}
+    {C : Matrix (Fin d') (Fin n) ℝ} {M_out M_A M_B : ℝ}
+    (h : SSMRepairedAssumption (linearSSMProblem T hT α hα β hβ ΩTilde ΩSet hΩ_sub μ isProb
+      ΩOut FTarget hF_maps x₀ hx₀_cont U C) M_out M_A M_B)
+    {u_star : ℝ → EuclideanSpace ℝ (Fin (n * n + n * d))}
+    {x_star : ℝ → ↥ΩSet → EuclideanSpace ℝ (Fin n)}
+    (hmin : IsW11LocalMinimizer (linearSSMProblem T hT α hα β hβ ΩTilde ΩSet hΩ_sub μ isProb
+      ΩOut FTarget hF_maps x₀ hx₀_cont U C).toEnsembleProblem u_star x_star) :
+    let S := linearSSMProblem T hT α hα β hβ ΩTilde ΩSet hΩ_sub μ isProb
+      ΩOut FTarget hF_maps x₀ hx₀_cont U C
+    ∃ p : ℝ → ↥S.ΩSet → EuclideanSpace ℝ (Fin n),
+      (∀ ω : ↥S.ΩSet, AbsolutelyContinuousOnInterval (fun t ↦ p t ω) 0 S.T) ∧
+      (∀ ω : ↥S.ΩSet,
+        IsSSMAdjointTrajectory S u_star ω.val (fun t ↦ x_star t ω) (fun t ↦ p t ω)) ∧
+      (∀ t ∈ Icc 0 S.T, Measurable (fun ω ↦ p t ω)) ∧
+      (∀ ω : ↥S.ΩSet, ∀ t ∈ Icc 0 S.T, ‖p t ω‖ ≤ constMP S M_out M_A M_B) ∧
+      (∀ᵐ t ∂volume.restrict (Icc 0 S.T),
+        IsMaxOn (fun u ↦ ssmHamiltonian S (x_star t) (p t) u t) S.U (u_star t)) :=
+  ssm_pontryagin_maximum_principle_repaired h hmin
+
+/-- **Theorem 4.1 (Method of Successive Approximations) instantiated on `linearSSMProblem`** via
+`SSMRepairedAssumption`. -/
+theorem linearSSMProblem_conv_max_prin {n d d' : ℕ} {T : ℝ} {hT : 0 < T}
+    {α : ℝ} {hα : 0 < α} {β : ℝ} {hβ : 0 < β}
+    {ΩTilde ΩSet : Set C(Icc (0 : ℝ) T, EuclideanSpace ℝ (Fin d))}
+    {hΩ_sub : ΩSet ⊆ ΩTilde} {μ : Measure ↥ΩSet} {isProb : IsProbabilityMeasure μ}
+    {ΩOut : Set C(Icc (0 : ℝ) T, EuclideanSpace ℝ (Fin d'))}
+    {FTarget : C(Icc (0 : ℝ) T, EuclideanSpace ℝ (Fin d)) →
+      C(Icc (0 : ℝ) T, EuclideanSpace ℝ (Fin d'))}
+    {hF_maps : MapsTo FTarget ΩTilde ΩOut}
+    {x₀ : C(Icc (0 : ℝ) T, EuclideanSpace ℝ (Fin d)) → EuclideanSpace ℝ (Fin n)}
+    {hx₀_cont : ContinuousOn x₀ ΩSet} {U : Set (EuclideanSpace ℝ (Fin (n * n + n * d)))}
+    {C : Matrix (Fin d') (Fin n) ℝ} {M_out M_A M_B : ℝ}
+    (h : SSMRepairedAssumption (linearSSMProblem T hT α hα β hβ ΩTilde ΩSet hΩ_sub μ isProb
+      ΩOut FTarget hF_maps x₀ hx₀_cont U C) M_out M_A M_B)
+    (u₀ : ℝ → EuclideanSpace ℝ (Fin (n * n + n * d)))
+    (hu₀_cont : ContinuousOn u₀ (Icc 0 T)) (hu₀_U : ∀ t ∈ Icc 0 T, u₀ t ∈ U)
+    (hβ_gt : constBeta0 (linearSSMProblem T hT α hα β hβ ΩTilde ΩSet hΩ_sub μ isProb
+      ΩOut FTarget hF_maps x₀ hx₀_cont U C) M_out M_A M_B < β) :
+    let S := linearSSMProblem T hT α hα β hβ ΩTilde ΩSet hΩ_sub μ isProb
+      ΩOut FTarget hF_maps x₀ hx₀_cont U C
+    let hlam := constLambda_pos_of_constBeta0_lt S h hβ_gt
+    ∃ (φ : ℕ → ℕ) (u_star : ℝ → EuclideanSpace ℝ (Fin (n * n + n * d)))
+      (x_star p_star : ℝ → ↥S.ΩSet → EuclideanSpace ℝ (Fin n)),
+      IsSSMUniformSubseq S h u₀ hu₀_cont hu₀_U hlam φ u_star x_star p_star ∧
+      IsAdmissiblePair S.toEnsembleProblem u_star x_star ∧
+      IsEnsembleAdjoint S.toEnsembleProblem u_star x_star p_star ∧
+      (∀ ω : ↥S.ΩSet, IsSSMStateTrajectory S u_star ω.val (fun t ↦ x_star t ω)) ∧
+      (∀ ω : ↥S.ΩSet,
+        IsSSMAdjointTrajectory S u_star ω.val (fun t ↦ x_star t ω) (fun t ↦ p_star t ω)) ∧
+      (∀ t ∈ Icc 0 S.T,
+        IsMaxOn (fun u ↦ ssmHamiltonian S (x_star t) (p_star t) u t) S.U (u_star t)) :=
+  thm_conv_max_prin_repaired _ h u₀ hu₀_cont hu₀_U hβ_gt
+
+/-- **Corollary 5.1 (Global optimality of Algorithm 1 limit) instantiated on `linearSSMProblem`**
+via `SSMRepairedAssumption`. -/
+theorem linearSSMProblem_cor_ssm_global_optimality {n d d' : ℕ} {T : ℝ} {hT : 0 < T}
+    {α : ℝ} {hα : 0 < α} {β : ℝ} {hβ : 0 < β}
+    {ΩTilde ΩSet : Set C(Icc (0 : ℝ) T, EuclideanSpace ℝ (Fin d))}
+    {hΩ_sub : ΩSet ⊆ ΩTilde} {μ : Measure ↥ΩSet} {isProb : IsProbabilityMeasure μ}
+    {ΩOut : Set C(Icc (0 : ℝ) T, EuclideanSpace ℝ (Fin d'))}
+    {FTarget : C(Icc (0 : ℝ) T, EuclideanSpace ℝ (Fin d)) →
+      C(Icc (0 : ℝ) T, EuclideanSpace ℝ (Fin d'))}
+    {hF_maps : MapsTo FTarget ΩTilde ΩOut}
+    {x₀ : C(Icc (0 : ℝ) T, EuclideanSpace ℝ (Fin d)) → EuclideanSpace ℝ (Fin n)}
+    {hx₀_cont : ContinuousOn x₀ ΩSet} {U : Set (EuclideanSpace ℝ (Fin (n * n + n * d)))}
+    {C : Matrix (Fin d') (Fin n) ℝ} {M_out M_A M_B : ℝ}
+    (h : SSMRepairedAssumption (linearSSMProblem T hT α hα β hβ ΩTilde ΩSet hΩ_sub μ isProb
+      ΩOut FTarget hF_maps x₀ hx₀_cont U C) M_out M_A M_B)
+    (hn : 0 < n) (hα_gt : 1 / (2 * minEigCtC C) < α)
+    (hβ_gt :
+      let S := linearSSMProblem T hT α hα β hβ ΩTilde ΩSet hΩ_sub μ isProb
+        ΩOut FTarget hF_maps x₀ hx₀_cont U C
+      (1 / 2) * constMP S M_out M_A M_B * (constHA S * constMX S M_A M_B + constHB S) +
+        max (constCE S M_out M_A M_B) ((1 / 2) * (constMP S M_out M_A M_B * constGA S) ^ 2) <
+          β)
+    (u₀ : ℝ → EuclideanSpace ℝ (Fin (n * n + n * d)))
+    (hu₀_cont : ContinuousOn u₀ (Icc 0 T)) (hu₀_U : ∀ t ∈ Icc 0 T, u₀ t ∈ U) :
+    let S := linearSSMProblem T hT α hα β hβ ΩTilde ΩSet hΩ_sub μ isProb
+      ΩOut FTarget hF_maps x₀ hx₀_cont U C
+    let hβ₀ : constBeta0 S M_out M_A M_B < S.β := by
+      rw [constBeta0_def]
+      have hm := le_max_left (constCE S M_out M_A M_B)
+        ((1 / 2) * (constMP S M_out M_A M_B * constGA S) ^ 2)
+      exact (add_le_add le_rfl hm).trans_lt hβ_gt
+    let hlam := constLambda_pos_of_constBeta0_lt S h hβ₀
+    ∃ (φ : ℕ → ℕ) (u_star : ℝ → EuclideanSpace ℝ (Fin (n * n + n * d)))
+      (x_star p_star : ℝ → ↥S.ΩSet → EuclideanSpace ℝ (Fin n)),
+      IsSSMUniformSubseq S h u₀ hu₀_cont hu₀_U hlam φ u_star x_star p_star ∧
+      IsAdmissiblePair S.toEnsembleProblem u_star x_star ∧
+      IsEnsembleAdjoint S.toEnsembleProblem u_star x_star p_star ∧
+      (∀ t ∈ Icc 0 S.T,
+        IsMaxOn (fun u ↦ ssmHamiltonian S (x_star t) (p_star t) u t) S.U (u_star t)) ∧
+      IsOptimalPair S.toEnsembleProblem u_star x_star :=
+  cor_ssm_global_optimality_repaired _ h hn hα_gt hβ_gt u₀ hu₀_cont hu₀_U
+
+private noncomputable def linConstPath :
+    ℝ →L[ℝ] C(Icc (0 : ℝ) 1, EuclideanSpace ℝ (Fin 1)) :=
+  LinearMap.mkContinuous
+    { toFun := fun c ↦ ContinuousMap.const _ (WithLp.toLp 2 fun _ ↦ c)
+      map_add' := fun _ _ ↦ by ext τ i; simp
+      map_smul' := fun _ _ ↦ by ext τ i; simp }
+    1 (fun c ↦ by
+      rw [one_mul, ContinuousMap.norm_le _ (norm_nonneg c)]
+      intro _; rw [EuclideanSpace.norm_eq]; simp [Real.norm_eq_abs, Real.sqrt_sq_eq_abs])
+
+private noncomputable def linConstVecPath :
+    EuclideanSpace ℝ (Fin 1) →L[ℝ] C(Icc (0 : ℝ) 1, EuclideanSpace ℝ (Fin 1)) :=
+  LinearMap.mkContinuous
+    { toFun := fun v ↦ ContinuousMap.const _ v
+      map_add' := fun _ _ ↦ by ext τ i; simp
+      map_smul' := fun _ _ ↦ by ext τ i; simp }
+    1 (fun v ↦ by
+      rw [one_mul, ContinuousMap.norm_le _ (norm_nonneg v)]
+      intro _; exact le_rfl)
+
+private noncomputable def linProbMeasure :
+    Measure ↥(linConstPath '' Icc (-1 : ℝ) 1) :=
+  let ν₀ : Measure ℝ := (2⁻¹ : ℝ≥0∞) • volume.restrict (Icc (-1 : ℝ) 1)
+  let φ : ℝ → ↥(linConstPath '' Icc (-1 : ℝ) 1) := fun c ↦
+    let c' := (Set.projIcc (-1 : ℝ) 1 (by norm_num) c : ℝ)
+    ⟨linConstPath c', c', (Set.projIcc (-1 : ℝ) 1 (by norm_num) c).2, rfl⟩
+  Measure.map φ ν₀
+
+private lemma isProbabilityMeasure_linProbMeasure :
+    IsProbabilityMeasure linProbMeasure := by
+  let ν₀ : Measure ℝ := (2⁻¹ : ℝ≥0∞) • volume.restrict (Icc (-1 : ℝ) 1)
+  have hν₀ : IsProbabilityMeasure ν₀ := by
+    refine ⟨?_⟩; simp only [ν₀, smul_apply, smul_eq_mul, Measure.restrict_apply_univ,
+      Real.volume_Icc, sub_neg_eq_add]
+    norm_num; rw [ENNReal.inv_mul_cancel (by norm_num) (by norm_num)]
+  have hφ : Continuous (fun c : ℝ ↦
+      (⟨linConstPath (Set.projIcc (-1 : ℝ) 1 (by norm_num) c),
+        (Set.projIcc (-1 : ℝ) 1 (by norm_num) c : ℝ),
+        (Set.projIcc (-1 : ℝ) 1 (by norm_num) c).2, rfl⟩ :
+        ↥(linConstPath '' Icc (-1 : ℝ) 1))) :=
+    (linConstPath.continuous.comp (continuous_subtype_val.comp continuous_projIcc)).subtype_mk _
+  refine ⟨?_⟩; change (Measure.map _ ν₀) univ = 1
+  rw [Measure.map_apply hφ.measurable MeasurableSet.univ, Set.preimage_univ]; exact hν₀.measure_univ
+
+private noncomputable def linTargetCLM :
+    C(Icc (0 : ℝ) 1, EuclideanSpace ℝ (Fin 1)) →L[ℝ]
+      C(Icc (0 : ℝ) 1, EuclideanSpace ℝ (Fin 1)) :=
+  linConstVecPath.comp (evalCLM ⟨0, left_mem_Icc.mpr zero_le_one⟩ 1)
+
+private noncomputable def linWitnessProblem (α : ℝ) (hα : 0 < α) (β : ℝ) (hβ : 0 < β) :
+    SSMProblem 1 (1 * 1 + 1 * 1) 1 1 :=
+  linearSSMProblem 1 zero_lt_one α hα β hβ (Metric.ball 0 2) (linConstPath '' Icc (-1 : ℝ) 1)
+    (by
+      rintro ω ⟨c, hc, rfl⟩; rw [Metric.mem_ball, dist_zero_right]
+      have hnorm : ‖linConstPath c‖ ≤ |c| := by
+        simpa [Real.norm_eq_abs] using (linConstPath.le_opNorm c).trans
+          (mul_le_of_le_one_left (norm_nonneg c) (LinearMap.mkContinuous_norm_le _ zero_le_one _))
+      linarith [abs_le.mpr ⟨hc.1, hc.2⟩])
+    linProbMeasure isProbabilityMeasure_linProbMeasure
+    (linConstVecPath '' Metric.closedBall 0 2) linTargetCLM
+    (fun ω hω ↦ by
+      rw [Metric.mem_ball, dist_zero_right] at hω
+      refine ⟨evalCLM ⟨0, left_mem_Icc.mpr zero_le_one⟩ 1 ω, ?_, rfl⟩
+      rw [Metric.mem_closedBall, dist_zero_right]
+      exact ((evalCLM ⟨0, left_mem_Icc.mpr zero_le_one⟩ 1).le_opNorm ω).trans
+        ((mul_le_of_le_one_left (norm_nonneg ω) (norm_evalCLM_le_one _ 1)).trans hω.le))
+    (fun _ ↦ 0) continuousOn_const (Metric.closedBall 0 1) (1 : Matrix (Fin 1) (Fin 1) ℝ)
+
+/-- **Non-degenerate witness for `linearSSMProblem`**: exhibits a concrete `linearSSMProblem`
+that simultaneously (1) violates literal `SSMMainAssumption` (failing both `continuous_domega_B`
+and `equicont_du` on `ΩTilde`), (2) satisfies `SSMRepairedAssumption`, and (3) satisfies all
+hypotheses and weight thresholds of Theorems 3.2, 4.1, and Corollary 5.1. -/
+theorem exists_nondegenerate_linearSSM_global_optimality :
+    ∃ (α : ℝ) (hα : 0 < α) (β : ℝ) (hβ : 0 < β)
+      (ΩSet : Set C(Icc (0 : ℝ) 1, EuclideanSpace ℝ (Fin 1)))
+      (hΩ_sub : ΩSet ⊆ Metric.ball 0 2) (μ : Measure ↥ΩSet) (isProb : IsProbabilityMeasure μ)
+      (ΩOut : Set C(Icc (0 : ℝ) 1, EuclideanSpace ℝ (Fin 1)))
+      (FTarget : C(Icc (0 : ℝ) 1, EuclideanSpace ℝ (Fin 1)) →
+        C(Icc (0 : ℝ) 1, EuclideanSpace ℝ (Fin 1)))
+      (hF_maps : MapsTo FTarget (Metric.ball 0 2) ΩOut)
+      (M_out M_A M_B : ℝ) (u₀ : ℝ → EuclideanSpace ℝ (Fin (1 * 1 + 1 * 1))),
+      let S := linearSSMProblem 1 zero_lt_one α hα β hβ (Metric.ball 0 2) ΩSet hΩ_sub μ isProb
+        ΩOut FTarget hF_maps (fun _ ↦ 0) continuousOn_const (Metric.closedBall 0 1)
+        (1 : Matrix (Fin 1) (Fin 1) ℝ)
+      SSMRepairedAssumption S M_out M_A M_B ∧
+      1 / (2 * minEigCtC S.C) < S.α ∧
+      constBeta0 S M_out M_A M_B < S.β ∧
+      (1 / 2) * constMP S M_out M_A M_B * (constHA S * constMX S M_A M_B + constHB S) +
+        max (constCE S M_out M_A M_B)
+          ((1 / 2) * (constMP S M_out M_A M_B * constGA S) ^ 2) < S.β ∧
+      ContinuousOn u₀ (Icc 0 S.T) ∧
+      (∀ t ∈ Icc 0 S.T, u₀ t ∈ S.U) ∧
+      (∃ u₁ u₂, u₁ ∈ S.U ∧ u₂ ∈ S.U ∧ u₁ ≠ u₂) ∧
+      (∃ ω₁ ω₂, ω₁ ∈ S.ΩSet ∧ ω₂ ∈ S.ΩSet ∧ ω₁ ≠ ω₂ ∧
+        S.FTarget ω₁ ≠ S.FTarget ω₂) ∧
+      (¬ ContinuousOn (fun p : ℝ × C(Icc (0 : ℝ) 1, EuclideanSpace ℝ (Fin 1)) ×
+          EuclideanSpace ℝ (Fin (1 * 1 + 1 * 1)) ↦
+        fderiv ℝ (fun ω' ↦ S.B p.1 ω' p.2.2) p.2.1)
+          (Icc 0 1 ×ˢ Metric.ball 0 2 ×ˢ Metric.closedBall 0 1)) ∧
+      (¬ ∃ θ_B : ℝ → ℝ, IsModulusOfContinuity θ_B ∧
+        ∀ t ∈ Icc 0 1, ∀ s ∈ Icc 0 1, ∀ ω ∈ Metric.ball (0 : C(Icc (0 : ℝ) 1,
+          EuclideanSpace ℝ (Fin 1))) 2, ∀ u ∈ Metric.closedBall 0 1,
+          ‖fderiv ℝ (fun v ↦ S.B t ω v) u - fderiv ℝ (fun v ↦ S.B s ω v) u‖ ≤ θ_B |t - s|) := by
+  have hC_inj : Function.Injective (Matrix.toEuclideanLin (1 : Matrix (Fin 1) (Fin 1) ℝ)) :=
+    fun x y hxy ↦ by
+      ext i; have := congrArg (fun v : EuclideanSpace ℝ (Fin 1) ↦ v.ofLp i) hxy
+      simpa [Matrix.toEuclideanLin] using this
+  have hlamC : 0 < minEigCtC (1 : Matrix (Fin 1) (Fin 1) ℝ) :=
+    minEigCtC_pos_of_injective Nat.one_pos hC_inj
+  let α_val : ℝ := 1 / (2 * minEigCtC (1 : Matrix (Fin 1) (Fin 1) ℝ)) + 1
+  have hα_pos : 0 < α_val := by positivity
+  have hrep : ∀ (α : ℝ) (hα : 0 < α) (β : ℝ) (hβ : 0 < β),
+      ∃ M_A M_B : ℝ, SSMRepairedAssumption (linWitnessProblem α hα β hβ) 2 M_A M_B :=
+    fun α hα β hβ ↦ linearSSMProblem_repairedAssumption Metric.isOpen_ball Metric.isBounded_ball
+      (isCompact_Icc.image linConstPath.continuous)
+      ((convex_Icc (-1 : ℝ) 1).linear_image linConstPath.toLinearMap)
+      ((isCompact_closedBall (0 : EuclideanSpace ℝ (Fin 1)) 2).image linConstVecPath.continuous)
+      two_pos (by
+        rintro _ ⟨v, hv, rfl⟩
+        rw [Metric.mem_closedBall, dist_zero_right] at hv
+        exact ((linConstVecPath.le_opNorm v).trans
+          (mul_le_of_le_one_left (norm_nonneg v)
+            (LinearMap.mkContinuous_norm_le _ zero_le_one _))).trans hv)
+      (linTargetCLM.contDiff : ContDiff ℝ 1 linTargetCLM).contDiffOn
+      (contDiff_const : ContDiff ℝ 1 (fun _ ↦ (0 : EuclideanSpace ℝ (Fin 1)))).contDiffOn
+      ⟨0, Metric.mem_closedBall_self zero_le_one⟩
+      (convex_closedBall (0 : EuclideanSpace ℝ (Fin (1 * 1 + 1 * 1))) 1)
+      (isCompact_closedBall (0 : EuclideanSpace ℝ (Fin (1 * 1 + 1 * 1))) 1)
+      le_rfl hC_inj
+  obtain ⟨M_A, M_B, h₁⟩ := hrep α_val hα_pos 1 one_pos
+  let S₁ := linWitnessProblem α_val hα_pos 1 one_pos
+  let β_thresh : ℝ :=
+    (1 / 2) * constMP S₁ 2 M_A M_B * (constHA S₁ * constMX S₁ M_A M_B + constHB S₁) +
+      max (constCE S₁ 2 M_A M_B) ((1 / 2) * (constMP S₁ 2 M_A M_B * constGA S₁) ^ 2)
+  have hβ_thresh_nn : 0 ≤ β_thresh := by
+    have h1 := h₁.constMP_nonneg; have h2 := h₁.constHA_nonneg; have h3 := h₁.constMX_pos.le
+    have h4 := h₁.constHB_nonneg; have h5 := h₁.constCE_nonneg
+    have hmax : 0 ≤ max (constCE S₁ 2 M_A M_B)
+        ((1 / 2) * (constMP S₁ 2 M_A M_B * constGA S₁) ^ 2) :=
+      h5.trans (le_max_left _ _)
+    dsimp only [β_thresh]; positivity
+  let β_val : ℝ := β_thresh + 1
+  have hβ_pos : 0 < β_val := by linarith
+  let S := linWitnessProblem α_val hα_pos β_val hβ_pos
+  have hS : SSMRepairedAssumption S 2 M_A M_B :=
+    { h₁ with
+      isOpen_tilde := h₁.isOpen_tilde }
+  have hα_gt : 1 / (2 * minEigCtC S.C) < S.α := by
+    change 1 / (2 * minEigCtC (1 : Matrix (Fin 1) (Fin 1) ℝ)) < α_val
+    dsimp only [α_val]; linarith
+  have hconst_eq :
+      (1 / 2) * constMP S 2 M_A M_B * (constHA S * constMX S M_A M_B + constHB S) +
+        max (constCE S 2 M_A M_B) ((1 / 2) * (constMP S 2 M_A M_B * constGA S) ^ 2) =
+          β_thresh := by
+    simp only [β_thresh, constMP_def, constCE_def, constCX_def, constMX_def, supNormX0_def,
+      constGA_def, constGB_def, constHA_def, constHB_def, S, S₁, linWitnessProblem,
+      linearSSMProblem]
+  have hβ_gt : (1 / 2) * constMP S 2 M_A M_B * (constHA S * constMX S M_A M_B + constHB S) +
+      max (constCE S 2 M_A M_B) ((1 / 2) * (constMP S 2 M_A M_B * constGA S) ^ 2) < S.β := by
+    rw [hconst_eq]; change β_thresh < β_thresh + 1; linarith
+  have hβ₀_gt : constBeta0 S 2 M_A M_B < S.β := by
+    rw [constBeta0_def]
+    have hm := le_max_left (constCE S 2 M_A M_B)
+      ((1 / 2) * (constMP S 2 M_A M_B * constGA S) ^ 2)
+    linarith
+  let δu : EuclideanSpace ℝ (Fin (1 * 1 + 1 * 1)) :=
+    linearSSMParam (0 : Matrix (Fin 1) (Fin 1) ℝ) (1 : Matrix (Fin 1) (Fin 1) ℝ)
+  have hδu_ne : δu ≠ 0 := fun h0 ↦ by
+    have hB0 : linearSSMB 1 1 δu = 0 := by rw [h0, map_zero]
+    rw [linearSSMB_linearSSMParam] at hB0
+    have h00 := congrArg (fun M : Matrix (Fin 1) (Fin 1) ℝ ↦ M 0 0) hB0
+    simp at h00
+  let u₂ : EuclideanSpace ℝ (Fin (1 * 1 + 1 * 1)) := (1 / (‖δu‖ + 1)) • δu
+  have hu₁ : (0 : EuclideanSpace ℝ (Fin (1 * 1 + 1 * 1))) ∈ S.U :=
+    Metric.mem_closedBall_self zero_le_one
+  have hu₂ : u₂ ∈ S.U := by
+    change dist u₂ 0 ≤ 1
+    rw [dist_zero_right, norm_smul, Real.norm_eq_abs, abs_of_pos (by positivity)]
+    calc (1 / (‖δu‖ + 1)) * ‖δu‖ = ‖δu‖ / (‖δu‖ + 1) := by ring
+      _ ≤ 1 := (div_le_one (by positivity)).mpr (by linarith [norm_nonneg δu])
+  have hB_u₂ : linearSSMB 1 1 u₂ ≠ 0 := by
+    intro h0
+    rw [map_smul, linearSSMB_linearSSMParam] at h0
+    have h00 := congrArg (fun M : Matrix (Fin 1) (Fin 1) ℝ ↦ M 0 0) h0
+    simp only [Matrix.smul_apply, smul_eq_mul, Matrix.one_apply_eq, mul_one,
+      Matrix.zero_apply] at h00
+    linarith [show 0 < 1 / (‖δu‖ + 1) by positivity]
+  have hune : (0 : EuclideanSpace ℝ (Fin (1 * 1 + 1 * 1))) ≠ u₂ := fun h ↦ by
+    apply hB_u₂; rw [← h, map_zero]
+  let ω₁ := linConstPath 0
+  let ω₂ := linConstPath 1
+  have hω₁ : ω₁ ∈ S.ΩSet := ⟨0, by norm_num, rfl⟩
+  have hω₂ : ω₂ ∈ S.ΩSet := ⟨1, by norm_num, rfl⟩
+  have hωne : ω₁ ≠ ω₂ := fun h ↦ by
+    have := congrArg (fun w : C(Icc (0 : ℝ) 1, EuclideanSpace ℝ (Fin 1)) ↦
+      (w ⟨0, left_mem_Icc.mpr zero_le_one⟩).ofLp 0) h
+    simp [ω₁, ω₂, linConstPath] at this
+  have hFne : S.FTarget ω₁ ≠ S.FTarget ω₂ := fun h ↦ by
+    have := congrArg (fun w : C(Icc (0 : ℝ) 1, EuclideanSpace ℝ (Fin 1)) ↦
+      (w ⟨0, left_mem_Icc.mpr zero_le_one⟩).ofLp 0) h
+    simp [S, linWitnessProblem, linearSSMProblem, linTargetCLM, linConstVecPath, evalCLM_apply,
+      ω₁, ω₂, linConstPath] at this
+  exact ⟨α_val, hα_pos, β_val, hβ_pos, linConstPath '' Icc (-1 : ℝ) 1,
+    S.hΩ_sub, linProbMeasure, isProbabilityMeasure_linProbMeasure,
+    linConstVecPath '' Metric.closedBall 0 2, linTargetCLM, S.hF_maps,
+    2, M_A, M_B, fun _ ↦ 0,
+    hS, hα_gt, hβ₀_gt, hβ_gt, continuousOn_const, fun _ _ ↦ hu₁,
+    ⟨0, u₂, hu₁, hu₂, hune⟩, ⟨ω₁, ω₂, hω₁, hω₂, hωne, hFne⟩,
+    linearSSMProblem_not_continuous_domega_B hu₂ hB_u₂,
+    linearSSMProblem_not_equicont_du_tilde le_rfl le_rfl Metric.isOpen_ball ⟨0, hu₁⟩⟩
+
+end CurrentValToRepaired
 
 end Papers.arxiv_2603_13587

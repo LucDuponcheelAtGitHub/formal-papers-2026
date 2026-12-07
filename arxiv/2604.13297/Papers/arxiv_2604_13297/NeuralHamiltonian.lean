@@ -9,8 +9,11 @@ module
    endorsement by the original authors is implied. See README.md.
 -/
 
-public import Papers.arxiv_2604_13297.Defs
+public import Mathlib.Analysis.Calculus.ContDiff.Defs
+public import Mathlib.Analysis.Calculus.Gradient.Basic
+public import Mathlib.Analysis.InnerProductSpace.PiL2
 
+import Papers.arxiv_2604_13297.Defs
 import Mathlib.Analysis.Calculus.ContDiff.Deriv
 import Mathlib.Analysis.Calculus.ContDiff.Operations
 import Mathlib.Analysis.Calculus.Deriv.Add
@@ -33,21 +36,21 @@ and Section III-D of `arXiv:2604.13297v1`:
    Euclidean composition $\sigma_\delta(\|\mathbf{x} - \mathbf{x}_{\mathrm{eq}}\|_2)$, and the
    uniform gradient bound $\|\nabla_{\mathbf{x}} \sigma_\delta(\|\mathbf{x} -
    \mathbf{x}_{\mathrm{eq}}\|_2)\|_2 < 1$ (Remark 1).
-2. **The $d$-differentiable step function $h(\sigma)$ (Equation (6)) and ratio
-   $g(\sigma)$ (Equation (8))**: polynomial core `stepPoly`, binomial
+2. **The $d$-differentiable step function $h(\sigma)$ (Equation (10)) and ratio
+   $g(\sigma)$ (Equation (12))**: polynomial core `stepPoly`, binomial
    identity, exact derivative $h'(\sigma) = (d+1)\binom{2d+1}{d} (\sigma/\sigma_b)^d
    (1 - \sigma/\sigma_b)^d / \sigma_b$ on $(0, \sigma_b)$, positive-coefficient representation
    $P_d(u) = u^{d+1} \sum_{k=0}^d \binom{d+k}{k} (1-u)^k$, $C^1$ boundary matching at $\sigma = 0$
    and $\sigma = \sigma_b$, and the logarithmic derivative factorization
    $h'(\sigma) = g(\sigma) h(\sigma) / \sigma$ with $g(0) = d + 1 > 0$.
-3. **Single-equilibrium neural Hamiltonian (Equations (5) & (7)) and Remark 2**:
+3. **Single-equilibrium neural Hamiltonian (Equations (6) & (11)) and Remark 2**:
 $\hat{H}(\mathbf{x}) =
    \mathbf{NN}_H(\mathbf{x}) h(\sigma(\|\mathbf{x} - \mathbf{x}_{\mathrm{eq}}\|_2))$, exact zero and
    vanishing gradient at $\mathbf{x}_{\mathrm{eq}}$, strict positivity for $\mathbf{x} \neq
    \mathbf{x}_{\mathrm{eq}}$, exact recovery $\hat{H}(\mathbf{x}) = \mathbf{NN}_H(\mathbf{x})$ for
    $\|\mathbf{x} - \mathbf{x}_{\mathrm{eq}}\|_2 \ge b$, and the local relaxation architecture of
    Remark 2.
-4. **Multi-equilibrium neural Hamiltonian (Equations (11) & (12))**:
+4. **Multi-equilibrium neural Hamiltonian (Equations (15) & (17))**:
 $\hat{H}_{\mathrm{mul}}(\mathbf{x}) = \mathbf{NN}_H(\mathbf{x})
    h_\Sigma(\mathbf{x})$ over pairwise disjoint active balls $\Omega_{b_i} =
    \mathcal{B}(\mathbf{x}_{\mathrm{eq}}^{(i)}, b_i)$, global nonnegativity, and local reduction on
@@ -256,7 +259,7 @@ end SmoothDist
 
 section SmoothStep
 
-/-- Polynomial core of the $d$-differentiable step function (Equation (6)):
+/-- Polynomial core of the $d$-differentiable step function (Equation (10)):
 $P_d(u) = u^{d+1} \sum_{j=0}^d \binom{d+j}{j} \binom{2d+1}{d-j} (-u)^j$. -/
 @[expose]
 def stepPoly (d : ℕ) (u : ℝ) : ℝ :=
@@ -466,7 +469,7 @@ theorem stepPoly_lt_one (d : ℕ) {u : ℝ} (hu0 : 0 < u) (hu1 : u < 1) :
   rw [← stepPoly_one d]
   exact strictMonoOn_stepPoly d ⟨hu0.le, hu1.le⟩ ⟨zero_le_one, le_rfl⟩ hu1
 
-/-- The $d$-differentiable step function $h(\sigma)$ from Equation (6). -/
+/-- The $d$-differentiable step function $h(\sigma)$ from Equation (10). -/
 @[expose]
 def smoothStep (d : ℕ) (σ_b σ : ℝ) : ℝ :=
   if σ ≤ 0 then 0 else if σ < σ_b then stepPoly d (σ / σ_b) else 1
@@ -628,31 +631,116 @@ theorem deriv_smoothStep {d : ℕ} (hd : 1 ≤ d) {σ_b : ℝ} (hσb : 0 < σ_b)
     deriv (smoothStep d σ_b) σ = smoothStepDeriv d σ_b σ :=
   (hasDerivAt_smoothStep hd hσb σ).deriv
 
-theorem contDiff_smoothStep {d : ℕ} (hd : 1 ≤ d) {σ_b : ℝ} (hσb : 0 < σ_b) :
-    ContDiff ℝ 1 (smoothStep d σ_b) := by
-  have hd0 : d ≠ 0 := Nat.ne_of_gt hd
-  rw [contDiff_one_iff_deriv]
-  refine ⟨fun σ ↦ (hasDerivAt_smoothStep hd hσb σ).differentiableAt, ?_⟩
-  have hderiv : deriv (smoothStep d σ_b) = fun σ ↦
-      (d + 1 : ℝ) * (Nat.choose (2 * d + 1) d : ℝ) *
-        (max 0 (min (σ / σ_b) 1)) ^ d * (1 - max 0 (min (σ / σ_b) 1)) ^ d / σ_b := by
-    ext σ
-    rw [deriv_smoothStep hd hσb σ, smoothStepDeriv]
-    split_ifs with h1 h2
-    · have hle : σ / σ_b ≤ 0 := div_nonpos_of_nonpos_of_nonneg h1 hσb.le
-      rw [min_eq_left (hle.trans zero_le_one), max_eq_left hle, zero_pow hd0]
+private theorem stepPoly_one_sub (d : ℕ) (u : ℝ) :
+    stepPoly d (1 - u) = 1 - stepPoly d u := by
+  let f : ℝ → ℝ := fun w ↦ stepPoly d (1 - w) + stepPoly d w
+  have hf : ∀ w : ℝ, HasDerivAt f 0 w := fun w ↦ by
+    have h1 : HasDerivAt (fun s : ℝ ↦ stepPoly d (1 - s))
+        (-((d + 1 : ℝ) * (Nat.choose (2 * d + 1) d : ℝ) * (1 - w) ^ d *
+          (1 - (1 - w)) ^ d)) w := by
+      have hcomp := (hasDerivAt_stepPoly d (1 - w)).comp w
+        ((hasDerivAt_const w (1 : ℝ)).sub (hasDerivAt_id w))
+      change HasDerivAt (fun s : ℝ ↦ stepPoly d (1 - s)) _ w at hcomp
+      convert hcomp using 1
       ring
-    · have h0 : 0 < σ / σ_b := div_pos (not_le.mp h1) hσb
-      have h1' : σ / σ_b < 1 := (div_lt_one hσb).mpr h2
-      rw [min_eq_left h1'.le, max_eq_right h0.le]
-    · have hge : 1 ≤ σ / σ_b := (one_le_div hσb).mpr (not_lt.mp h2)
-      rw [min_eq_right hge, max_eq_right zero_le_one, sub_self, zero_pow hd0]
-      ring
-  rw [hderiv]
-  have hclamp : Continuous fun σ : ℝ ↦ max 0 (min (σ / σ_b) 1) :=
-    continuous_const.max ((continuous_id.div_const σ_b).min continuous_const)
-  exact (((continuous_const.mul (hclamp.pow d)).mul
-    ((continuous_const.sub hclamp).pow d)).div_const σ_b)
+    have h2 := hasDerivAt_stepPoly d w
+    convert h1.add h2 using 1
+    simp only [sub_sub_cancel]
+    ring
+  have hconst : f u = f 0 := is_const_of_deriv_eq_zero
+    (fun w ↦ (hf w).differentiableAt) (fun w ↦ (hf w).deriv) u 0
+  have hf0 : f 0 = 1 := by simp [f]
+  linarith [hconst, hf0]
+
+private theorem contDiff_posPart_pow :
+    ∀ k : ℕ, ContDiff ℝ k (fun t : ℝ ↦ (max (0 : ℝ) t) ^ (k + 1))
+  | 0 => by
+    have hc : Continuous (fun t : ℝ ↦ (max (0 : ℝ) t) ^ (0 + 1)) :=
+      ((continuous_const (y := (0 : ℝ))).max continuous_id).pow 1
+    exact contDiff_zero.mpr hc
+  | k + 1 => by
+    have hd : ∀ t : ℝ, HasDerivAt (fun s : ℝ ↦ (max (0 : ℝ) s) ^ (k + 2))
+        ((k + 2 : ℝ) * (max (0 : ℝ) t) ^ (k + 1)) t := by
+      intro t
+      rcases lt_trichotomy t 0 with hlt | rfl | hgt
+      · have hev : (fun s : ℝ ↦ (max (0 : ℝ) s) ^ (k + 2)) =ᶠ[𝓝 t] fun _ ↦ (0 : ℝ) := by
+          filter_upwards [gt_mem_nhds hlt] with s hs
+          simp [max_eq_left hs.le]
+        rw [max_eq_left hlt.le, zero_pow (Nat.succ_ne_zero k), mul_zero]
+        exact (hasDerivAt_const t (0 : ℝ)).congr_of_eventuallyEq hev
+      · rw [max_self, zero_pow (Nat.succ_ne_zero k), mul_zero]
+        have hIic : HasDerivWithinAt (fun s : ℝ ↦ (max (0 : ℝ) s) ^ (k + 2)) 0 (Set.Iic 0) 0 :=
+          (hasDerivWithinAt_const 0 (Set.Iic 0) (0 : ℝ)).congr
+            (fun s hs ↦ by simp [max_eq_left hs]) (by simp)
+        have hIci : HasDerivWithinAt (fun s : ℝ ↦ (max (0 : ℝ) s) ^ (k + 2)) 0 (Set.Ici 0) 0 := by
+          have hp : HasDerivWithinAt (fun s : ℝ ↦ s ^ (k + 2)) 0 (Set.Ici 0) 0 := by
+            simpa using (hasDerivAt_pow (k + 2) (0 : ℝ)).hasDerivWithinAt (s := Set.Ici 0)
+          exact hp.congr (fun s hs ↦ by simp [max_eq_right (Set.mem_Ici.mp hs)]) (by simp)
+        have hunion := hIic.union hIci
+        rwa [Set.Iic_union_Ici, hasDerivWithinAt_univ] at hunion
+      · have hev : (fun s : ℝ ↦ (max (0 : ℝ) s) ^ (k + 2)) =ᶠ[𝓝 t] fun s ↦ s ^ (k + 2) := by
+          filter_upwards [lt_mem_nhds hgt] with s hs
+          rw [max_eq_right hs.le]
+        rw [max_eq_right hgt.le]
+        have hp := hasDerivAt_pow (k + 2) t
+        have hp' : HasDerivAt (fun s : ℝ ↦ s ^ (k + 2)) ((k + 2 : ℝ) * t ^ (k + 1)) t := by
+          convert hp using 1
+          push_cast
+          ring
+        exact hp'.congr_of_eventuallyEq hev
+    rw [Nat.cast_succ, contDiff_succ_iff_deriv]
+    refine ⟨fun t ↦ (hd t).differentiableAt, fun htop ↦ absurd htop (by simp), ?_⟩
+    have hderiv : deriv (fun s : ℝ ↦ (max (0 : ℝ) s) ^ (k + 2)) =
+        fun t ↦ (k + 2 : ℝ) * (max (0 : ℝ) t) ^ (k + 1) :=
+      funext fun t ↦ (hd t).deriv
+    rw [hderiv]
+    exact contDiff_const.mul (contDiff_posPart_pow k)
+
+/-- The step function $h(\sigma)$ of Equation (10) (`3-Data-drivenModelReduction.tex`, line 90)
+is $d$-times continuously differentiable (`ContDiff ℝ d`) on $\mathbb{R}$. -/
+theorem contDiff_smoothStep (d : ℕ) {σ_b : ℝ} (hσb : 0 < σ_b) :
+    ContDiff ℝ d (smoothStep d σ_b) := by
+  let stepQuot : ℝ → ℝ := fun u ↦ ∑ j ∈ Finset.range (d + 1),
+    (Nat.choose (d + j) j : ℝ) * (Nat.choose (2 * d + 1) (d - j) : ℝ) * (-u) ^ j
+  have hstepQuot_cd : ContDiff ℝ d stepQuot := by
+    refine ContDiff.sum fun j _ ↦ ?_
+    exact contDiff_const.mul ((contDiff_id.neg).pow j)
+  have hleft_cd : ContDiff ℝ d (fun s : ℝ ↦
+      (max (0 : ℝ) (s / σ_b)) ^ (d + 1) * stepQuot (s / σ_b)) := by
+    have hdiv : ContDiff ℝ d (fun s : ℝ ↦ s / σ_b) := contDiff_id.div_const σ_b
+    exact ((contDiff_posPart_pow d).comp hdiv).mul (hstepQuot_cd.comp hdiv)
+  have hright_cd : ContDiff ℝ d (fun s : ℝ ↦
+      1 - (max (0 : ℝ) (1 - s / σ_b)) ^ (d + 1) * stepQuot (1 - s / σ_b)) := by
+    have hsub : ContDiff ℝ d (fun s : ℝ ↦ 1 - s / σ_b) :=
+      contDiff_const.sub (contDiff_id.div_const σ_b)
+    exact contDiff_const.sub (((contDiff_posPart_pow d).comp hsub).mul (hstepQuot_cd.comp hsub))
+  rw [contDiff_iff_contDiffAt]
+  intro σ
+  rcases lt_or_ge σ σ_b with hlt | hge
+  · have hev : smoothStep d σ_b =ᶠ[𝓝 σ]
+        fun s ↦ (max (0 : ℝ) (s / σ_b)) ^ (d + 1) * stepQuot (s / σ_b) := by
+      filter_upwards [gt_mem_nhds hlt] with s hs
+      rcases le_or_gt s 0 with hs0 | hs0
+      · have hdiv0 : s / σ_b ≤ 0 := div_nonpos_of_nonpos_of_nonneg hs0 hσb.le
+        rw [smoothStep_of_nonpos d σ_b hs0, max_eq_left hdiv0, zero_pow (Nat.succ_ne_zero d),
+          zero_mul]
+      · have hdiv0 : 0 ≤ s / σ_b := (div_pos hs0 hσb).le
+        rw [smoothStep_of_mem_Ioo d hs0 hs, max_eq_right hdiv0, stepPoly]
+    exact (hleft_cd.contDiffAt).congr_of_eventuallyEq hev
+  · have hgt0 : 0 < σ := lt_of_lt_of_le hσb hge
+    have hev : smoothStep d σ_b =ᶠ[𝓝 σ]
+        fun s ↦ 1 - (max (0 : ℝ) (1 - s / σ_b)) ^ (d + 1) * stepQuot (1 - s / σ_b) := by
+      filter_upwards [lt_mem_nhds hgt0] with s hs0
+      rcases lt_or_ge s σ_b with hsb | hsb
+      · have hsub0 : 0 ≤ 1 - s / σ_b := sub_nonneg.mpr ((div_lt_one hσb).mpr hsb).le
+        rw [smoothStep_of_mem_Ioo d hs0 hsb, max_eq_right hsub0]
+        change stepPoly d (s / σ_b) = 1 - stepPoly d (1 - s / σ_b)
+        rw [stepPoly_one_sub]
+        ring
+      · have hsub0 : 1 - s / σ_b ≤ 0 := sub_nonpos.mpr ((one_le_div hσb).mpr hsb)
+        rw [smoothStep_of_ge d hσb hsb, max_eq_left hsub0, zero_pow (Nat.succ_ne_zero d),
+          zero_mul, sub_zero]
+    exact (hright_cd.contDiffAt).congr_of_eventuallyEq hev
 
 theorem deriv_smoothStep_pos {d : ℕ} (hd : 1 ≤ d) {σ_b : ℝ} (hσb : 0 < σ_b) {σ : ℝ}
     (h0 : 0 < σ) (hb : σ < σ_b) :
@@ -675,7 +763,7 @@ theorem deriv_smoothStep_zero {d : ℕ} (hd : 1 ≤ d) {σ_b : ℝ} (hσb : 0 < 
     deriv (smoothStep d σ_b) 0 = 0 := by
   rw [deriv_smoothStep hd hσb 0, smoothStepDeriv_of_nonpos d σ_b le_rfl]
 
-/-- The ratio $g(\sigma)$ from Equation (8). -/
+/-- The ratio $g(\sigma)$ from Equation (12). -/
 @[expose]
 def stepRatio (d : ℕ) (σ_b σ : ℝ) : ℝ :=
   (∑ j ∈ Finset.range (d + 1),
@@ -722,7 +810,7 @@ private theorem mul_stepRatio_denom_eq_stepPoly (d : ℕ) (u : ℝ) :
   ring
 
 /-- Factorization $h'(\sigma) = g(\sigma) \frac{h(\sigma)}{\sigma}$ on $(0, \sigma_b)$
-(Section III-B, line 111 and Equation (8)). -/
+(Section III-B, line 111 and Equation (12)). -/
 theorem deriv_smoothStep_eq_stepRatio_mul {d : ℕ} (hd : 1 ≤ d) {σ_b : ℝ} (hσb : 0 < σ_b)
     {σ : ℝ} (h0 : 0 < σ) (hb : σ < σ_b) :
     deriv (smoothStep d σ_b) σ = stepRatio d σ_b σ * (smoothStep d σ_b σ / σ) := by
@@ -828,7 +916,7 @@ private theorem hasGradientAt_fun_sum {ι : Type*} (s : Finset ι)
   rw [hasGradientAt_iff_hasFDerivAt, map_sum]
   exact HasFDerivAt.fun_sum fun i hi ↦ (hf i hi).hasFDerivAt
 
-/-- Proposed single-equilibrium neural Hamiltonian (Equation (5)):
+/-- Proposed single-equilibrium neural Hamiltonian (Equation (6)):
 $\hat{H}(\mathbf{x}) = \mathbf{NN}_H(\mathbf{x}) h(\sigma(\|\mathbf{x} -
 \mathbf{x}_{\mathrm{eq}}\|_2))$. -/
 @[expose]
@@ -866,7 +954,7 @@ theorem neuralHamiltonian_eq_nnH_of_ge (nnH : EuclideanSpace ℝ n → ℝ) (d :
     (smoothDist_le_iff hδ hb.le (norm_nonneg _)).mpr hge
   rw [neuralHamiltonian, smoothStep_of_ge d hσb hσge, mul_one]
 
-/-- Gradient of the proposed single-equilibrium neural Hamiltonian (Equation (7)). -/
+/-- Gradient of the proposed single-equilibrium neural Hamiltonian (Equation (11)). -/
 theorem hasGradientAt_neuralHamiltonian {nnH : EuclideanSpace ℝ n → ℝ} {d : ℕ} (hd : 1 ≤ d)
     {b δ : ℝ} (hb : 0 < b) (hδ : 0 < δ) (x_eq : EuclideanSpace ℝ n) {x : EuclideanSpace ℝ n}
     (hnnH : DifferentiableAt ℝ nnH x) :
@@ -888,7 +976,8 @@ theorem hasGradientAt_neuralHamiltonian {nnH : EuclideanSpace ℝ n → ℝ} {d 
   convert hprod using 1
   rw [smul_smul, smul_smul, div_eq_mul_inv]
 
-/-- Closed-form gradient expression for the single-equilibrium neural Hamiltonian (Equation (7)). -/
+/-- Closed-form gradient expression for the single-equilibrium neural Hamiltonian
+(Equation (11)). -/
 theorem gradient_neuralHamiltonian {nnH : EuclideanSpace ℝ n → ℝ} {d : ℕ} (hd : 1 ≤ d)
     {b δ : ℝ} (hb : 0 < b) (hδ : 0 < δ) (x_eq : EuclideanSpace ℝ n) {x : EuclideanSpace ℝ n}
     (hnnH : DifferentiableAt ℝ nnH x) :
@@ -901,8 +990,8 @@ theorem gradient_neuralHamiltonian {nnH : EuclideanSpace ℝ n → ℝ} {d : ℕ
 theorem contDiff_neuralHamiltonian {nnH : EuclideanSpace ℝ n → ℝ} {d : ℕ} (hd : 1 ≤ d)
     {b δ : ℝ} (hb : 0 < b) (hδ : 0 < δ) (x_eq : EuclideanSpace ℝ n) (hnnH : ContDiff ℝ 1 nnH) :
     ContDiff ℝ 1 (neuralHamiltonian nnH d b δ x_eq) :=
-  hnnH.mul ((contDiff_smoothStep hd (smoothDist_pos hδ hb.ne')).comp
-    (contDiff_smoothNormDist hδ x_eq))
+  hnnH.mul (((contDiff_smoothStep d (smoothDist_pos hδ hb.ne')).of_le
+    (by exact_mod_cast hd)).comp (contDiff_smoothNormDist hδ x_eq))
 
 /-- The proposed neural Hamiltonian has exact zero gradient at $\mathbf{x}_{\mathrm{eq}}$. -/
 theorem gradient_neuralHamiltonian_at_eq {nnH : EuclideanSpace ℝ n → ℝ} {d : ℕ} (hd : 1 ≤ d)
@@ -1003,7 +1092,7 @@ section MultiEquilibrium
 variable {n ι : Type*} [Fintype n] [Fintype ι]
 
 /-- Multi-equilibrium step factor $h_\Sigma(\mathbf{x}) = \sum_{i=1}^{n_{\mathrm{eq}}}
-h_i(\sigma_i) - n_{\mathrm{eq}} + 1$ from Equation (11). -/
+h_i(\sigma_i) - n_{\mathrm{eq}} + 1$ from Equation (15). -/
 @[expose]
 def multiStepFactor (d : ℕ) (δ : ℝ) (x_eq : ι → EuclideanSpace ℝ n) (b : ι → ℝ)
     (x : EuclideanSpace ℝ n) : ℝ :=
@@ -1011,7 +1100,7 @@ def multiStepFactor (d : ℕ) (δ : ℝ) (x_eq : ι → EuclideanSpace ℝ n) (b
     (Fintype.card ι : ℝ) + 1
 
 /-- Multi-equilibrium proposed neural Hamiltonian $\hat{H}_{\mathrm{mul}}(\mathbf{x}) =
-\mathbf{NN}_H(\mathbf{x}) h_\Sigma(\mathbf{x})$ from Equation (11). -/
+\mathbf{NN}_H(\mathbf{x}) h_\Sigma(\mathbf{x})$ from Equation (15). -/
 @[expose]
 def multiNeuralHamiltonian (nnH : EuclideanSpace ℝ n → ℝ) (d : ℕ) (δ : ℝ)
     (x_eq : ι → EuclideanSpace ℝ n) (b : ι → ℝ) (x : EuclideanSpace ℝ n) : ℝ :=
@@ -1138,8 +1227,8 @@ theorem contDiff_multiNeuralHamiltonian {nnH : EuclideanSpace ℝ n → ℝ} {d 
     (hnnH : ContDiff ℝ 1 nnH) :
     ContDiff ℝ 1 (multiNeuralHamiltonian nnH d δ x_eq b) := by
   refine hnnH.mul (((ContDiff.sum fun i _ ↦ ?_).sub contDiff_const).add contDiff_const)
-  exact (contDiff_smoothStep hd (smoothDist_pos hδ (hb i).ne')).comp
-    (contDiff_smoothNormDist hδ (x_eq i))
+  exact ((contDiff_smoothStep d (smoothDist_pos hδ (hb i).ne')).of_le
+    (by exact_mod_cast hd)).comp (contDiff_smoothNormDist hδ (x_eq i))
 
 private theorem hasGradientAt_multiNeuralHamiltonian {nnH : EuclideanSpace ℝ n → ℝ} {d : ℕ}
     (hd : 1 ≤ d) {δ : ℝ} (hδ : 0 < δ) (x_eq : ι → EuclideanSpace ℝ n) {b : ι → ℝ}
@@ -1179,7 +1268,8 @@ private theorem hasGradientAt_multiNeuralHamiltonian {nnH : EuclideanSpace ℝ n
   refine Finset.sum_congr rfl fun i _ ↦ ?_
   rw [smul_smul, smul_smul, div_eq_mul_inv]
 
-/-- Closed-form gradient expression for the multi-equilibrium neural Hamiltonian (Equation (12)). -/
+/-- Closed-form gradient expression for the multi-equilibrium neural Hamiltonian
+(Equation (17)). -/
 theorem gradient_multiNeuralHamiltonian {nnH : EuclideanSpace ℝ n → ℝ} {d : ℕ} (hd : 1 ≤ d)
     {δ : ℝ} (hδ : 0 < δ) (x_eq : ι → EuclideanSpace ℝ n) {b : ι → ℝ} (hb : ∀ i, 0 < b i)
     {x : EuclideanSpace ℝ n} (hnnH : DifferentiableAt ℝ nnH x) :
@@ -1190,8 +1280,8 @@ theorem gradient_multiNeuralHamiltonian {nnH : EuclideanSpace ℝ n → ℝ} {d 
           Real.sqrt (‖x - x_eq i‖ ^ 2 + δ ^ 2)) • (x - x_eq i) :=
   (hasGradientAt_multiNeuralHamiltonian hd hδ x_eq hb hnnH).gradient
 
-/-- On each active ball $\Omega_{b_i}$, the multi-equilibrium gradient (Equation (12)) reduces to
-the single-equilibrium gradient (Equation (7)) centered at $\mathbf{x}_{\mathrm{eq}}^{(i)}$. -/
+/-- On each active ball $\Omega_{b_i}$, the multi-equilibrium gradient (Equation (17)) reduces to
+the single-equilibrium gradient (Equation (11)) centered at $\mathbf{x}_{\mathrm{eq}}^{(i)}$. -/
 theorem gradient_multiNeuralHamiltonian_eq_on_closedBall
     {nnH : EuclideanSpace ℝ n → ℝ} {d : ℕ} (hd : 1 ≤ d) {δ : ℝ} (hδ : 0 < δ)
     {x_eq : ι → EuclideanSpace ℝ n} {b : ι → ℝ} (hb : ∀ i, 0 < b i)

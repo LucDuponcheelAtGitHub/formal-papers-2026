@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Hamed Ghaemi-Dizicheh, Shahram Dehdashti,
-   Janis Nötzel, "Transport in spinful non-Hermitian gauge lattices", arXiv:2610.40317 (v1),
+   Janis Nötzel, "Transport in spinful non-Hermitian gauge lattices", arXiv:2610.40317 (v2),
    https://arxiv.org/abs/2610.40317. Original paper copyright (c) 2026 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -23,7 +23,7 @@ import Mathlib.Tactic.LinearCombination
 # Analytical Abelian Transport Equations and Spin-Resolved Boundary Conditions
 
 Sec. II--III active-channel bridge, Sec. IV finite-length transfer matrices, and Sec. IV.A of
-`arXiv:2610.40317v1` (`V3.tex` L1991--2168, 2458--2465, 2608--2624, 2728--2860):
+`arXiv:2610.40317v2` (`V3.tex` L1991--2168, 2458--2465, 2608--2624, 2728--2860):
 `leftLeadTransfer`, `rightLeadTransfer`, `spinfulTransportTransfer`, `spinfulModalTransfer`,
 `abelianTransportTransfer`, `modalTransfer1x1`, `abelianFPlus`--`abelianTRL`).
 -/

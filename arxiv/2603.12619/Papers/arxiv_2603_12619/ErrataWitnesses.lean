@@ -21,7 +21,7 @@ import Mathlib.LinearAlgebra.Matrix.Determinant.Basic
 # Concrete Counterexamples for Source Discrepancies (`arXiv:2603.12619v1`)
 
 This module constructs genuine, non-degenerate finite-antenna wireless MIMO/RIS counterexamples
-certifying each of the four compiled-source discrepancies documented in
+certifying each of the five compiled-source discrepancies documented in
 `README.md#formalization-notes` for `arXiv:2603.12619v1`
 (`p141_SPIM_IRS_v3_TWC_revision.tex`), satisfying all standing
 and local constraints (`HasConstantModulus`, `HasHybridPower`, `HasCombinerConstantModulus`,
@@ -30,39 +30,40 @@ cross-module bridge `seFD_le_risQuadForm_bound` for Eq. (31).
 
 ## Main declarations
 
-- **Erratum 1 counterexample**: `Papers.arxiv_2603_12619.erratum1_lemma1_counterexample`.
-- **Erratum 2 counterexamples**: `Papers.arxiv_2603_12619.theorem1RHSAsWritten`,
+- **Discrepancy 1 counterexamples**: `Papers.arxiv_2603_12619.erratum1_lemma1_counterexample`,
+  `Papers.arxiv_2603_12619.erratum1_eq11_counterexample`.
+- **Discrepancy 2 counterexamples**: `Papers.arxiv_2603_12619.theorem1RHSAsWritten`,
   `Papers.arxiv_2603_12619.erratum2_theorem1_ideal_beamformer_counterexample`,
   `Papers.arxiv_2603_12619.erratum2_theorem1_two_pattern_spim_counterexample`.
-- **Erratum 3 counterexample**: `Papers.arxiv_2603_12619.optRIS3AsWritten`,
+- **Discrepancy 3 counterexample**: `Papers.arxiv_2603_12619.optRIS3AsWritten`,
   `Papers.arxiv_2603_12619.erratum3_opt_RIS3_counterexample`.
-- **Erratum 4 counterexamples**: `Papers.arxiv_2603_12619.OptRISMU2AsWritten`,
+- **Discrepancy 4 counterexamples**: `Papers.arxiv_2603_12619.OptRISMU2AsWritten`,
   `Papers.arxiv_2603_12619.erratum4_opt_RIS_MU_vector_counterexample`,
   `Papers.arxiv_2603_12619.erratum4_opt_RIS_MU_noise_counterexample`.
-- **Cross-module RIS upper bound**: `Papers.arxiv_2603_12619.seFD_le_risQuadForm_bound`.
+- **OMP step-5 residual witness & cross-module RIS upper bound**:
+  `Papers.arxiv_2603_12619.ompResidualUpdate_not_orth_ne_R`,
+  `Papers.arxiv_2603_12619.seFD_le_risQuadForm_bound`.
 
 ## Source correspondence
 
 Corresponds to `p141_SPIM_IRS_v3_TWC_revision.tex`
 (`arXiv:2603.12619v1`):
-- Section III-B, Eq. (14) (`\label{se_mmWave}`, L390), Lemma 1 (`\label{lemma1}`, L393–396), and
-  Appendix A Eq. (47) (`\label{SE_15}`, L1024): `erratum1_lemma1_counterexample`.
-- Section III-B, Theorem 2 (`\label{thereom1}` / Eq. (16) `\label{thereom1eq}`, L414–421) and
-  Appendix B (`\label{proofT1}`, L1046–1132):
+- Section III-A, Eq. (11) (L368–371), Section III-B, Eq. (14) (L390), Lemma 1 (L393–396), and
+  Appendix A Eq. (47) (L1024): `erratum1_lemma1_counterexample`, `erratum1_eq11_counterexample`.
+- Section III-B, Theorem 2 (Eq. (16), L414–421) and Appendix B (L1046–1132):
   `theorem1RHSAsWritten`, `erratum2_theorem1_ideal_beamformer_counterexample`,
   `erratum2_theorem1_two_pattern_spim_counterexample`.
-- Section IV-B, Eq. (31) (`\label{upperBound_RIS}`, L625–629) and Eq. (32) (`\label{opt_RIS2}`,
-  L631–636): `seFD_le_risQuadForm_bound`.
-- Section IV-B, Eq. (33) (`\label{opt_RIS3}`, L637–641) and L643: `optRIS3AsWritten`,
+- Section IV-A.1, Algorithm 1 Step 5 (L603): `ompResidualUpdate_not_orth_ne_R`.
+- Section IV-B, Eq. (31) (L625–629) and Eq. (32) (L631–636): `seFD_le_risQuadForm_bound`.
+- Section IV-B, Eq. (33) (L637–641) and L643: `optRIS3AsWritten`,
   `erratum3_opt_RIS3_counterexample`.
-- Section V-B, L772, Eq. (45) (`\label{opt_RIS_MU2}`, L773–778), and Eq. (46)
-  (`\label{opt_RIS_MU3}`, L782–790): `OptRISMU2AsWritten`,
+- Section V-B, L772, Eq. (45) (L773–778), and Eq. (46) (L782–790): `OptRISMU2AsWritten`,
   `erratum4_opt_RIS_MU_vector_counterexample`, `erratum4_opt_RIS_MU_noise_counterexample`.
 
 ## Formalization Notes
 
-See `README.md#formalization-notes` for full mathematical documentation of the four
-compiled-source discrepancies certified in Sections 1–4 below.
+See `README.md#formalization-notes` for full mathematical documentation of the compiled-source
+discrepancies certified in Sections 1–5 below.
 -/
 
 public section
@@ -140,6 +141,74 @@ theorem erratum1_lemma1_counterexample :
   refine ⟨H_RU, ψ, H_BR, A, B, hA, hP, hrep_eq, hspim_val, hasw_val, ?_⟩
   rw [hspim_val, hasw_val]
   exact ne_of_lt (Real.logb_lt_logb one_lt_two (by norm_num) (by norm_num))
+
+/-- Genuine `N̄ = 2, N = 2, N_RF = 1, N_S = 1, M = 2, S = 1, σ_n² = 2` witness certifying that
+Eq. (11) (L368–371) fails as written when the numerator `|\mathbf{M}_i|` is retained after factoring
+out `log₂ |\mathbf{M}_i|`: `|M 0| = 6`, `|M 0 + M 0| = 24`, and
+`log₂(6 / 24) ≠ log₂ 6 + log₂(6 / 24)`. -/
+theorem erratum1_eq11_counterexample :
+    ∃ (H_RU : Matrix (Fin 2) (Fin 2) ℂ) (ψ : Fin 2 → ℝ) (H_BR : Matrix (Fin 2) (Fin 2) ℂ)
+      (A : Fin 1 → Matrix (Fin 2) (Fin 1) ℂ) (B : Fin 1 → Matrix (Fin 1) (Fin 1) ℂ),
+      HasConstantModulus (A 0) ∧
+      HasHybridPower (A 0 * B 0) ∧
+      let H := cascadedChannel H_RU (risPhaseMatrix ψ) H_BR
+      let M : Fin 1 → Matrix (Fin 2) (Fin 2) ℂ := fun i ↦ receivedCov 2 H (A i * B i)
+      (M 0).det.re = 6 ∧
+      (M 0 + M 0).det.re = 24 ∧
+      (1 : ℝ)⁻¹ * ∑ i : Fin 1,
+          Real.logb 2 (∑ j : Fin 1, (M i).det.re / (M i + M j).det.re) ≠
+        (1 : ℝ)⁻¹ * ∑ i : Fin 1, Real.logb 2 (M i).det.re +
+          (1 : ℝ)⁻¹ * ∑ i : Fin 1,
+            Real.logb 2 (∑ j : Fin 1, (M i).det.re / (M i + M j).det.re) := by
+  let r : ℝ := (Real.sqrt 2)⁻¹
+  let H_RU : Matrix (Fin 2) (Fin 2) ℂ := 1
+  let ψ : Fin 2 → ℝ := fun _ ↦ 0
+  let H_BR : Matrix (Fin 2) (Fin 2) ℂ := 1
+  let A : Fin 1 → Matrix (Fin 2) (Fin 1) ℂ := fun _ ↦ Matrix.of fun _ _ ↦ (r : ℂ)
+  let B : Fin 1 → Matrix (Fin 1) (Fin 1) ℂ := fun _ ↦ 1
+  have hr_sq : (r : ℂ) * star (r : ℂ) = (2 : ℂ)⁻¹ := by
+    have h2 : Real.sqrt 2 * Real.sqrt 2 = 2 := Real.mul_self_sqrt (by norm_num)
+    rw [RCLike.star_def, Complex.conj_ofReal, ← Complex.ofReal_mul]
+    have hrr : r * r = 2⁻¹ := by dsimp [r]; rw [← mul_inv, h2]
+    rw [hrr, Complex.ofReal_inv, Complex.ofReal_ofNat]
+  have hA : HasConstantModulus (A 0) := fun n j ↦ by
+    fin_cases n <;> fin_cases j <;> simp [A, r]
+  have hAB : A 0 * B 0 = A 0 := Matrix.mul_one _
+  have hP : HasHybridPower (A 0 * B 0) := by
+    rw [hasHybridPower_iff, hAB]
+    simpa using norm_sq_eq_card_cols_of_hasConstantModulus (by norm_num : 0 < 2) hA
+  have hΨ : risPhaseMatrix ψ = 1 := by
+    ext i j; fin_cases i <;> fin_cases j <;> simp [risPhaseMatrix_def, ψ]
+  have hH : cascadedChannel H_RU (risPhaseMatrix ψ) H_BR = 1 := by
+    simp [cascadedChannel_def, H_RU, H_BR, hΨ]
+  let M : Fin 1 → Matrix (Fin 2) (Fin 2) ℂ :=
+    fun i ↦ receivedCov 2 (cascadedChannel H_RU (risPhaseMatrix ψ) H_BR) (A i * B i)
+  have hM0_eq : M 0 = Matrix.of ![![5 / 2, 1 / 2], ![1 / 2, 5 / 2]] := by
+    ext i j
+    fin_cases i <;> fin_cases j <;>
+    · simp only [M, receivedCov_def, hH, hAB, A, Matrix.one_mul, Matrix.mul_one,
+        Matrix.conjTranspose_one, Matrix.add_apply, Matrix.smul_apply, Matrix.one_apply,
+        Matrix.mul_apply, Fin.sum_univ_one, Matrix.of_apply, Matrix.conjTranspose_apply,
+        smul_eq_mul, hr_sq]
+      norm_num
+  have hM0_det : (M 0).det.re = 6 := by
+    rw [hM0_eq, Matrix.det_fin_two]; norm_num
+  have hM00_det : (M 0 + M 0).det.re = 24 := by
+    have hsum : M 0 + M 0 = Matrix.of ![![5, 1], ![1, 5]] := by
+      rw [hM0_eq]; ext i j; fin_cases i <;> fin_cases j <;> simp <;> norm_num
+    rw [hsum, Matrix.det_fin_two]; norm_num
+  refine ⟨H_RU, ψ, H_BR, A, B, hA, hP, hM0_det, hM00_det, ?_⟩
+  intro heq
+  simp only [Finset.univ_unique, Fin.default_eq_zero, Finset.sum_singleton, inv_one, one_mul]
+    at heq
+  have hdet : (receivedCov 2 (cascadedChannel H_RU (risPhaseMatrix ψ) H_BR)
+      (A 0 * B 0)).det.re = 6 := hM0_det
+  rw [hdet] at heq
+  have hlog6 : Real.logb 2 6 = 0 := by linarith
+  have hgt : (0 : ℝ) < Real.logb 2 6 := by
+    rw [← Real.logb_one (b := 2)]
+    exact Real.logb_lt_logb one_lt_two zero_lt_one (by norm_num)
+  linarith
 
 /-! ### 2. Erratum 2: Theorem 2 (`thereom1` / `thereom1eq`) and Appendix B (`se_mmwave`, `xi2`) -/
 
@@ -717,7 +786,85 @@ theorem erratum4_opt_RIS_MU_noise_counterexample :
   exact ⟨fun _ ↦ c₀, fun _ ↦ I₂, I₂, fun _ ↦ A₀, fun _ ↦ b₀, fun _ ↦ 1, fun _ ↦ 1, v,
     hA, hc, hs, fun _ ↦ one_pos, hv, hasw, hnot_sinr⟩
 
-/-! ### 5. Cross-module bridge connecting `seFD` (Section III-B) and Eq. (31) (Section IV-B) -/
+/-! ### 5. Algorithm 1 Step 5 (`R_res = R` requirement for OMP residual orthogonality) -/
+
+/-- Witness certifying that literal Algorithm 1 Step 5 (`L603`) fails residual orthogonality when
+`R_res ≠ R`: starting from `R = !![1; 0]` and two constant-modulus atoms `A₁ = (√2)⁻¹ !![1; 1]`
+and `A₂ = (√2)⁻¹ !![1, 1; 1, I]`, the step-1 residual `R₁ = ompResidualUpdate R A₁ R` satisfies
+`A₁ᴴ * R₁ = 0`, yet `A₂ᴴ * ompResidualUpdate R A₂ R₁ ≠ 0` (whereas `ompResidual_orth_of_eq_R`
+gives `A₂ᴴ * ompResidualUpdate R A₂ R = 0`). -/
+theorem ompResidualUpdate_not_orth_ne_R :
+    ∃ (R : Matrix (Fin 2) (Fin 1) ℂ) (A₁ : Matrix (Fin 2) (Fin 1) ℂ)
+      (A₂ : Matrix (Fin 2) (Fin 2) ℂ),
+      HasConstantModulus A₁ ∧ HasConstantModulus A₂ ∧
+      let R₁ := ompResidualUpdate R A₁ R
+      A₁ᴴ * R₁ = 0 ∧
+      A₂ᴴ * ompResidualUpdate R A₂ R = 0 ∧
+      A₂ᴴ * ompResidualUpdate R A₂ R₁ ≠ 0 := by
+  let r : ℝ := (Real.sqrt 2)⁻¹
+  let R : Matrix (Fin 2) (Fin 1) ℂ := Matrix.of ![![1], ![0]]
+  let A₁ : Matrix (Fin 2) (Fin 1) ℂ := Matrix.of ![![(r : ℂ)], ![r]]
+  let A₂ : Matrix (Fin 2) (Fin 2) ℂ := Matrix.of ![![(r : ℂ), r], ![r, Complex.I * r]]
+  have hr_ne : r ≠ 0 := inv_ne_zero (Real.sqrt_pos.mpr two_pos).ne'
+  have hr_sq : (r : ℂ) * (r : ℂ) = (2 : ℂ)⁻¹ := by
+    have h2 : Real.sqrt 2 * Real.sqrt 2 = 2 := Real.mul_self_sqrt (by norm_num)
+    rw [← Complex.ofReal_mul, show r * r = 2⁻¹ by dsimp [r]; rw [← mul_inv, h2]]; norm_num
+  have hCM1 : HasConstantModulus A₁ := fun n j ↦ by
+    fin_cases n <;> fin_cases j <;> simp [A₁, r]
+  have hCM2 : HasConstantModulus A₂ := fun n j ↦ by
+    fin_cases n <;> fin_cases j <;> simp [A₂, r]
+  have hA1_gram : A₁ᴴ * A₁ = 1 := by
+    ext i j; fin_cases i; fin_cases j
+    simp [A₁, Matrix.mul_apply, Fin.sum_univ_two, hr_sq]; norm_num
+  have hA1R : A₁ᴴ * R = Matrix.of ![![(r : ℂ)]] := by
+    ext i j; fin_cases i; fin_cases j
+    simp [A₁, R, Matrix.mul_apply, Fin.sum_univ_two]
+  have hR1 : ompResidualUpdate R A₁ R = Matrix.of ![![(2 : ℂ)⁻¹], ![-(2 : ℂ)⁻¹]] := by
+    rw [ompResidualUpdate_def, hA1_gram, Matrix.pinv_one, Matrix.one_mul, hA1R]
+    ext i j; fin_cases i <;> fin_cases j <;>
+      simp [R, A₁, hr_sq]; norm_num
+  have hA2_det_ne : A₂.det ≠ 0 := by
+    rw [Matrix.det_fin_two]
+    simp only [A₂, Matrix.of_apply, Matrix.cons_val_zero, Matrix.cons_val_one]
+    have heq : (r : ℂ) * (Complex.I * r) - (r : ℂ) * r =
+        ((r : ℂ) * (r : ℂ)) * (Complex.I - 1) := by ring
+    rw [heq, hr_sq]
+    intro h0
+    have hI : Complex.I - 1 = 0 := by
+      rcases mul_eq_zero.mp h0 with h | h
+      · exfalso; norm_num at h
+      · exact h
+    have him : (Complex.I - 1).im = 0 := congrArg Complex.im hI
+    simp at him
+  have hG_det_ne : (A₂ᴴ * A₂).det ≠ 0 := by
+    rw [Matrix.det_mul, Matrix.det_conjTranspose]
+    exact mul_ne_zero (star_ne_zero.mpr hA2_det_ne) hA2_det_ne
+  have hG_unit : IsUnit (A₂ᴴ * A₂) := (Matrix.isUnit_iff_isUnit_det _).mpr (Ne.isUnit hG_det_ne)
+  have hproj2 : A₂ * ((A₂ᴴ * A₂).pinv * A₂ᴴ) = 1 := by
+    rw [Matrix.IsUnit.pinv_eq_inv hG_unit]
+    have hinv_eq : (A₂ᴴ * A₂)⁻¹ * A₂ᴴ = A₂⁻¹ := by
+      calc (A₂ᴴ * A₂)⁻¹ * A₂ᴴ
+          = (A₂ᴴ * A₂)⁻¹ * ((A₂ᴴ * A₂) * A₂⁻¹) := by
+              rw [Matrix.mul_assoc, Matrix.mul_nonsing_inv A₂ (Ne.isUnit hA2_det_ne),
+                Matrix.mul_one]
+        _ = ((A₂ᴴ * A₂)⁻¹ * (A₂ᴴ * A₂)) * A₂⁻¹ := (Matrix.mul_assoc _ _ _).symm
+        _ = 1 * A₂⁻¹ := by rw [Matrix.nonsing_inv_mul _ (Ne.isUnit hG_det_ne)]
+        _ = A₂⁻¹ := Matrix.one_mul _
+    rw [hinv_eq, Matrix.mul_nonsing_inv A₂ (Ne.isUnit hA2_det_ne)]
+  have hne : A₂ᴴ * ompResidualUpdate R A₂ (ompResidualUpdate R A₁ R) ≠ 0 := by
+    have hupd : ompResidualUpdate R A₂ (ompResidualUpdate R A₁ R) =
+        Matrix.of ![![(2 : ℂ)⁻¹], ![(2 : ℂ)⁻¹]] := by
+      rw [ompResidualUpdate_def, ← Matrix.mul_assoc, hproj2, Matrix.one_mul, hR1]
+      ext i j; fin_cases i <;> fin_cases j <;> simp [R]; norm_num
+    rw [hupd]
+    intro h0
+    have h00 := congrArg (fun M : Matrix (Fin 2) (Fin 1) ℂ ↦ (M 0 0).re) h0
+    simp [A₂, Matrix.mul_apply, Fin.sum_univ_two] at h00
+    exact hr_ne (by linarith)
+  exact ⟨R, A₁, A₂, hCM1, hCM2, ompResidual_orth_of_eq_R R A₁,
+    ompResidual_orth_of_eq_R R A₂, hne⟩
+
+/-! ### 6. Cross-module bridge connecting `seFD` (Section III-B) and Eq. (31) (Section IV-B) -/
 
 /-- Quadratic-form trace upper bound on full-digital spectral efficiency:
 for `0 < N_S ≤ min NBar N` and `0 < σSq`, `seFD σSq hNS σ` is bounded above by

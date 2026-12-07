@@ -2,8 +2,8 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Jyoti, Ruchi, Lalit Kumar Vashisht, "Nagy
-   and Pollard-Hilding-Type Stability of Hilbert-Schmidt Frames", arXiv:2609.22528v2,
-   https://arxiv.org/abs/2609.22528v2. Original paper copyright (c) 2026 the author(s), licensed
+   and Pollard-Hilding-Type Stability of Hilbert-Schmidt Frames", arXiv:2609.22528v1,
+   https://arxiv.org/abs/2609.22528v1. Original paper copyright (c) 2026 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
    statements and proofs translated and formalized in Lean 4; no endorsement by the original
@@ -18,7 +18,7 @@ import PaperLib.Analysis.GeneralizedFrame.Perturbation
 # Nagy-Type Stability of Hilbert–Schmidt Frames
 
 Formalizes Section 3 of Jyoti, Ruchi, and Lalit Kumar Vashisht,
-*Nagy and Pollard-Hilding-Type Stability of Hilbert-Schmidt Frames* (`arXiv:2609.22528v2`).
+*Nagy and Pollard-Hilding-Type Stability of Hilbert-Schmidt Frames* (`arXiv:2609.22528v1`).
 
 ## Main declarations
 
@@ -40,7 +40,7 @@ Formalizes Section 3 of Jyoti, Ruchi, and Lalit Kumar Vashisht,
 
 ## Source correspondence
 
-From `LalitKV.tex` (`arXiv:2609.22528v2`):
+From `LalitKV.tex` (`arXiv:2609.22528v1`):
 
 - Theorem 3.1 (Eq. (3.1), lines 218–228): Nagy-type stability under mixed
   quadratic perturbations of finite frame-operator sums

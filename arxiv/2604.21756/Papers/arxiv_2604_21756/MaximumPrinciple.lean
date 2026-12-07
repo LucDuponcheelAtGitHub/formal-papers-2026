@@ -23,17 +23,18 @@ Formalizes Section 3 (`sec:max`) of `arXiv:2604.21756`:
   \underline{\theta}(t) = \theta_* - \frac{C_0}{\rho c_p} t > 0$ on $[0, T_0)$, where
   $T_0 = \frac{\rho c_p \theta_*}{C_0}$ (with $T_0 = +\infty$ when $C_0 = 0$), and the uniform
   lower bound $\underline{\theta}_{\mathcal{T}} > 0$ on $[0, \mathcal{T}]$ for $\mathcal{T} < T_0$.
-* **Remark 3.1 (`rem:theta_global`)**: Global-in-time positivity $\theta(x, t) \ge \theta_* > 0$
+* **Remark 3.2 (`rem:theta_global`)**: Global-in-time positivity $\theta(x, t) \ge \theta_* > 0$
   when $C_0 = 0$ (nonnegative total thermal source).
-* **Corollary 3.2 (`cor:Arrhenius`)**: Upper bound $\theta(x, t) \le M'$ on $Q_{\mathcal{T}}$ via
-  the affine super-solution $\overline{\theta}(t) = \|\theta_0\|_{L^\infty(\Omega)} +
+* **Corollary 3.3 (`cor:Arrhenius`)**: Pointwise-in-time upper bound $\theta(x, t) \le
+  \overline{\theta}(t) = M_0 + \frac{t}{\rho c_p} M_S \le M'$ on $Q_{\mathcal{T}}$ via the affine
+  super-solution $\overline{\theta}(t) = \|\theta_0\|_{L^\infty(\Omega)} +
   \frac{t}{\rho c_p} \|S\|_{L^\infty(Q_{\mathcal{T}})}$ and uniform bounds $0 \le K_d(\theta),
   K_r(\theta) \le M$ on $Q_{\mathcal{T}}$.
-* **Theorem 3.3 (`thm:c_bounds`)**: Confinement of the chemical fraction $c(x, t) \in [0, 1]$ a.e.
+* **Theorem 3.4 (`thm:c_bounds`)**: Confinement of the chemical fraction $c(x, t) \in [0, 1]$ a.e.
   in $Q_{\mathcal{T}}$ whenever $\theta > 0$ a.e.
-* **Lemma 3.4 (`lem:F_sign`)**: Boundary sign properties of the double-well derivative
+* **Lemma 3.6 (`lem:F_sign`)**: Boundary sign properties of the double-well derivative
   $F'(\phi) = \frac{1}{2}\phi(1 - \phi)(1 - 2\phi)$ for $\phi < 0$ and $\phi > 1$.
-* **Theorem 3.5 (`thm:phi_bounds`)**: Confinement of the phase variable $\phi(x, t) \in [0, 1]$
+* **Theorem 3.7 (`thm:phi_bounds`)**: Confinement of the phase variable $\phi(x, t) \in [0, 1]$
   a.e. in $Q_{\mathcal{T}}$ whenever $c \in [0, 1]$ a.e., together with full invariance of the
   physically admissible domain $\mathcal{D}$ (`admissible_domain_invariance`).
 
@@ -77,7 +78,7 @@ namespace Papers.arxiv_2604_21756
 open Filter MeasureTheory Set TopologicalSpace
 open scoped ENNReal InnerProductSpace Topology
 
-/-! ### 1. Temperature Positivity & Upper Bound (Theorem 3.1, Remark 3.1, Corollary 3.2) -/
+/-! ### 1. Temperature Positivity & Upper Bound (Theorem 3.1, Remark 3.2, Corollary 3.3) -/
 
 section TemperatureBounds
 
@@ -362,7 +363,7 @@ theorem theta_positivity
     filter_upwards [h_main t ht] with x hx
     exact lt_of_lt_of_le hpos hx
 
-/-- **Remark 3.1**: When $C_0 = 0$ (nonnegative total thermal source),
+/-- **Remark 3.2**: When $C_0 = 0$ (nonnegative total thermal source),
 the positivity horizon is $T_0 = +\infty$, the sub-solution $\underline{\theta}(t) = \theta_*$ is
 constant, and $\theta(x, t) \ge \theta_* > 0$ holds on $[0, \mathcal{T}]$ for every
 $\mathcal{T} > 0$. -/
@@ -414,7 +415,7 @@ theorem theta_global_positivity_of_nonneg_source
   simpa only [tempLowerBound_zero_source] using hres.1 t ht
 
 /-- Affine temperature super-solution $\overline{\theta}(t) = M_0 + \frac{t}{\rho c_p} M_S$
-from Corollary 3.2. -/
+from Corollary 3.3. -/
 def tempUpperBound (M₀ M_S ρ c_p t : ℝ) : ℝ :=
   M₀ + (t / (ρ * c_p)) * M_S
 
@@ -438,10 +439,11 @@ theorem tempUpperBound_monotone {M₀ M_S ρ c_p : ℝ}
     div_le_div_of_nonneg_right hst (mul_pos hρ hcp).le
   nlinarith
 
-/-- **Corollary 3.2**: For every $\mathcal{T} < T_0$, there exist
-$M' = M_0 + \frac{\mathcal{T}}{\rho c_p} M_S > 0$ and $M > 0$ such that
-$0 < \underline{\theta}_{\mathcal{T}} \le \theta(x, t) \le M'$ and
-$0 \le K_d(\theta(x, t)), K_r(\theta(x, t)) \le M$ a.e. in $Q_{\mathcal{T}}$. -/
+/-- **Corollary 3.3**: For every $\mathcal{T} < T_0$, there exists $M > 0$ such that for all
+$t \in [0, \mathcal{T}]$,
+$0 < \underline{\theta}_{\mathcal{T}} \le \theta(x, t) \le \overline{\theta}(t) =
+M_0 + \frac{t}{\rho c_p} M_S$ and
+$0 \le K_d(\theta(x, t)), K_r(\theta(x, t)) \le M$ a.e. in $\Omega$. -/
 theorem theta_upper_bound_and_arrhenius_bounds
     {Ω_open : Opens (EuclideanSpace ℝ (Fin N))}
     [IsFiniteMeasure (volume.restrict (Ω_open : Set (EuclideanSpace ℝ (Fin N))))]
@@ -457,7 +459,7 @@ theorem theta_upper_bound_and_arrhenius_bounds
     (hk : HasConductivityBounds k)
     (hK : HasKineticRateBounds K_d K_r)
     (hparam : HasPositiveParameters ρ c_p d_c τ_φ ε lam β γ α L_c L_φ)
-    (hθ_star : 0 < θ_star) (hC₀ : 0 ≤ C₀) (hM_S : 0 ≤ M_S)
+    (hθ_star : 0 < θ_star) (hC₀ : 0 ≤ C₀) (_hM_S : 0 ≤ M_S)
     (hθ₀_bounds : ∀ᵐ x ∂volume.restrict (Ω_open : Set (EuclideanSpace ℝ (Fin N))),
       θ_star ≤ θ₀ x ∧ θ₀ x ≤ M₀)
     (hH_meas : ∀ t ∈ Set.Ioo 0 𝒯,
@@ -490,7 +492,7 @@ theorem theta_upper_bound_and_arrhenius_bounds
             (TauCeti.W1p.const (tempUpperBound M₀ M_S ρ c_p t) - θ t)) x) t) :
     (∀ t ∈ Set.Icc 0 𝒯, ∀ᵐ x ∂volume.restrict (Ω_open : Set (EuclideanSpace ℝ (Fin N))),
       tempLowerBoundOnInterval θ_star C₀ ρ c_p 𝒯 ≤ TauCeti.W1p.value (θ t) x ∧
-      TauCeti.W1p.value (θ t) x ≤ tempUpperBound M₀ M_S ρ c_p 𝒯) ∧
+      TauCeti.W1p.value (θ t) x ≤ tempUpperBound M₀ M_S ρ c_p t) ∧
     (∃ M : ℝ, 0 < M ∧ ∀ t ∈ Set.Icc 0 𝒯,
       ∀ᵐ x ∂volume.restrict (Ω_open : Set (EuclideanSpace ℝ (Fin N))),
         0 ≤ K_d (TauCeti.W1p.value (θ t) x) ∧ K_d (TauCeti.W1p.value (θ t) x) ≤ M ∧
@@ -616,7 +618,7 @@ theorem theta_upper_bound_and_arrhenius_bounds
       tempUpperBound_zero, hθ0]
     linarith [hb.2]
   have h_ub : ∀ t ∈ Set.Icc 0 𝒯,
-      ∀ᵐ x ∂μ, TauCeti.W1p.value (θ t) x ≤ tempUpperBound M₀ M_S ρ c_p 𝒯 := by
+      ∀ᵐ x ∂μ, TauCeti.W1p.value (θ t) x ≤ tempUpperBound M₀ M_S ρ c_p t := by
     intro t ht
     have hΦt_le : Φ t ≤ 0 := by
       have h1 : Φ t ≤ Φ 0 * Real.exp (0 * t) := hgr t ht
@@ -629,7 +631,6 @@ theorem theta_upper_bound_and_arrhenius_bounds
         (TauCeti.W1p.const (tempUpperBound M₀ M_S ρ c_p t)) (θ t),
       Lp.coeFn_const (2 : ℝ≥0∞) μ (tempUpperBound M₀ M_S ρ c_p t)] with x hzx hsub hc
     rw [hsub, Pi.sub_apply, TauCeti.W1p.value_const, hc, Function.const_apply] at hzx
-    have hmono := tempUpperBound_monotone (M₀ := M₀) hM_S hρ hcp ht.2
     linarith
   have hθ_min_pos := tempLowerBoundOnInterval_pos hθ_star hC₀ hρ hcp h𝒯.le h𝒯_lt
   obtain ⟨_, _, hK_nn, hK_bdd⟩ := hK
@@ -643,13 +644,13 @@ theorem theta_upper_bound_and_arrhenius_bounds
 
 end TemperatureBounds
 
-/-! ### 2. Confinement of the Chemical Fraction $c$ in $[0, 1]$ (Theorem 3.3) -/
+/-! ### 2. Confinement of the Chemical Fraction $c$ in $[0, 1]$ (Theorem 3.4) -/
 
 section ChemicalBounds
 
 variable {N : ℕ}
 
-/-- **Theorem 3.3**: Under hypotheses `(H1)`–`(H6)`, whenever $\theta > 0$
+/-- **Theorem 3.4**: Under hypotheses `(H1)`–`(H6)`, whenever $\theta > 0$
 and $0 \le K_d(\theta), K_r(\theta) \le M$ a.e. on $Q_{\mathcal{T}}$, any solution $c$ satisfies
 $0 \le c(x, t) \le 1$ a.e. in $\Omega$ for all $t \in [0, \mathcal{T}]$. -/
 theorem chemical_fraction_bounds
@@ -822,13 +823,13 @@ theorem chemical_fraction_bounds
 
 end ChemicalBounds
 
-/-! ### 3. Sign of $F'$ and Confinement of $\phi$ in $[0, 1]$ (Lemma 3.4, Theorem 3.5) -/
+/-! ### 3. Sign of $F'$ and Confinement of $\phi$ in $[0, 1]$ (Lemma 3.6, Theorem 3.7) -/
 
 section PhaseBounds
 
 variable {N : ℕ}
 
-/-- **Lemma 3.4**: For $F'(\phi) = \frac{1}{2}\phi(1 - \phi)(1 - 2\phi)$:
+/-- **Lemma 3.6**: For $F'(\phi) = \frac{1}{2}\phi(1 - \phi)(1 - 2\phi)$:
 * For $\phi < 0$: $F'(\phi) \cdot [\phi]^- \le 0$, i.e. $F'(\phi) \cdot (-[\phi]^-) \ge 0$;
 * For $\phi > 1$: $F'(\phi) \cdot [\phi - 1]^+ \ge 0$;
 and both inequalities hold everywhere on $\mathbb{R}$. -/
@@ -861,8 +862,8 @@ theorem doubleWellFDeriv_boundary_sign :
   refine ⟨fun φ _ ↦ ⟨hneg_all φ, by linarith [hneg_all φ]⟩,
     fun φ _ ↦ hpos_all φ, hneg_all, hpos_all⟩
 
-/-- **Theorem 3.5**: Under hypotheses `(H1)`–`(H6)` and
-$c \in [0, 1]$ a.e. on $Q_{\mathcal{T}}$ (Theorem 3.3), any solution $\phi$ satisfies
+/-- **Theorem 3.7**: Under hypotheses `(H1)`–`(H6)` and
+$c \in [0, 1]$ a.e. on $Q_{\mathcal{T}}$ (Theorem 3.4), any solution $\phi$ satisfies
 $0 \le \phi(x, t) \le 1$ a.e. in $\Omega$ for all $t \in [0, \mathcal{T}]$. -/
 theorem phase_variable_bounds
     {Ω_open : Opens (EuclideanSpace ℝ (Fin N))}

@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Jeffrey Humpherys, "Riccati Stability
-   Without Auxiliary Matrices", arXiv:2609.06275, https://arxiv.org/abs/2609.06275v1. Public
+   Without Auxiliary Matrices", arXiv:2609.06275, https://arxiv.org/abs/2609.06275v2. Public
    domain dedication under CC0 1.0 (https://creativecommons.org/publicdomain/zero/1.0/),
    provided without warranties (see
    https://creativecommons.org/publicdomain/zero/1.0/legalcode). Modifications: formalized in
@@ -28,7 +28,7 @@ multiplication operators on `ℓ²(α, ℂ)` and identifies the canonical C⋆-a
 
 ## Source correspondence & errata
 
-`arXiv:2609.06275v1`, Section 5 (`Riccati_final.tex`:380). Source discrepancies: none.
+`arXiv:2609.06275v2`, Section 5 (`Riccati_final.tex`:380). Source discrepancies: none.
 -/
 
 public section

@@ -60,7 +60,7 @@ small prime-power divisors of `Nat.totient`, `ArithmeticFunction.dedekindPsi`, a
 
 ## Source correspondence
 
-- `main.tex` (`arXiv:2608.19972v1`):
+- `main.tex` (`arXiv:2608.19972v2`):
   - Section 2 (`\label{main1-lemma}`, line 410):
     `dvd_dedekindPsi_of_prime_dvd_of_dvd_add_one`,
     `exists_const_card_filter_not_dvd_dedekindPsi_le`,

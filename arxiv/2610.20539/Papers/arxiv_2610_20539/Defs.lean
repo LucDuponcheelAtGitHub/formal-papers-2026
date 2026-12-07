@@ -53,13 +53,13 @@ neighbor geometry for `arXiv:2610.20539`.
 ## Source correspondence
 
 * `main.tex` (`arXiv:2610.20539`):
-  - Eq. `(1)-(3)`: `boxSet`, `PartiallySeparableObj`.
-  - Section 2.2 and Eq. `(6)-(9)`:
+  - Eq. `(1)–(3)`: `boxSet`, `PartiallySeparableObj`.
+  - Section 2.2, Eq. `(5)–(6)`, and Eq. `(13)`:
     `SeparableQuadModel`, `UnderestimatesOn`, `ddcuResidualSum`, `ddcuResidualSum_nonneg`,
     `exists_underestimatesOn_separableQuadModel`.
-  - Formulation 1: `formulationOneLB`.
-  - Formulation 2: `residual`, `safetyFactor`, `formulationTwoLB`.
-  - Eq. `(16)-(23)`:
+  - Formulation 1 (Eq. `(14)`): `formulationOneLB`.
+  - Formulation 2 (Eq. `(17)–(19)`): `residual`, `safetyFactor`, `formulationTwoLB`.
+  - Eq. `(21)–(22)` and Eq. `(35)–(37)`:
     `rawResidualSlope`, `GeomAccepted`, `neighborDir`, `dirAlignment`, `dirAmplification`,
     `maxDirAmplification`, `maxNeighborDist`.
 
@@ -333,14 +333,12 @@ def PartiallySeparableObj.couplingProj {ds K : ℕ} (P : PartiallySeparableObj d
 
 theorem PartiallySeparableObj.couplingProj_def {ds K : ℕ} (P : PartiallySeparableObj ds K)
     (k : Fin K) (s : EuclideanSpace ℝ (Fin ds)) :
-    P.couplingProj k s = WithLp.toLp 2 (fun l ↦ s (P.couplingIdx k l)) := by
-  rfl
+    P.couplingProj k s = WithLp.toLp 2 (fun l ↦ s (P.couplingIdx k l)) := by rfl
 
 @[simp]
 theorem PartiallySeparableObj.couplingProj_apply {ds K : ℕ} (P : PartiallySeparableObj ds K)
     (k : Fin K) (s : EuclideanSpace ℝ (Fin ds)) (l : Fin (P.dsk k)) :
-    P.couplingProj k s l = s (P.couplingIdx k l) := by
-  rfl
+    P.couplingProj k s l = s (P.couplingIdx k l) := by rfl
 
 theorem PartiallySeparableObj.continuous_couplingProj {ds K : ℕ} (P : PartiallySeparableObj ds K)
     (k : Fin K) : Continuous (P.couplingProj k) := by
@@ -374,15 +372,13 @@ def PartiallySeparableObj.blockCouplingBox {ds K : ℕ} (P : PartiallySeparableO
 theorem PartiallySeparableObj.blockCouplingBox_def {ds K : ℕ} (P : PartiallySeparableObj ds K)
     (k : Fin K) (ls us : Fin ds → ℝ) :
     P.blockCouplingBox k ls us =
-      boxSet (fun l ↦ ls (P.couplingIdx k l)) (fun l ↦ us (P.couplingIdx k l)) := by
-  rfl
+      boxSet (fun l ↦ ls (P.couplingIdx k l)) (fun l ↦ us (P.couplingIdx k l)) := by rfl
 
 @[simp]
 theorem PartiallySeparableObj.mem_blockCouplingBox {ds K : ℕ} (P : PartiallySeparableObj ds K)
     (k : Fin K) {ls us : Fin ds → ℝ} {sk : EuclideanSpace ℝ (Fin (P.dsk k))} :
     sk ∈ P.blockCouplingBox k ls us ↔
-      ∀ l : Fin (P.dsk k), sk l ∈ Icc (ls (P.couplingIdx k l)) (us (P.couplingIdx k l)) := by
-  rfl
+      ∀ l : Fin (P.dsk k), sk l ∈ Icc (ls (P.couplingIdx k l)) (us (P.couplingIdx k l)) := by rfl
 
 theorem PartiallySeparableObj.couplingProj_mem_blockCouplingBox {ds K : ℕ}
     (P : PartiallySeparableObj ds K) (k : Fin K) {ls us : Fin ds → ℝ}
@@ -397,8 +393,7 @@ def PartiallySeparableObj.eval {ds K : ℕ} (P : PartiallySeparableObj ds K)
 
 theorem PartiallySeparableObj.eval_def {ds K : ℕ} (P : PartiallySeparableObj ds K)
     (s : EuclideanSpace ℝ (Fin ds)) (x : (k : Fin K) → EuclideanSpace ℝ (Fin (P.dk k))) :
-    P.eval s x = ∑ k : Fin K, P.blockFun k (pairSum (P.couplingProj k s) (x k)) := by
-  rfl
+    P.eval s x = ∑ k : Fin K, P.blockFun k (pairSum (P.couplingProj k s) (x k)) := by rfl
 
 end PartiallySeparable
 

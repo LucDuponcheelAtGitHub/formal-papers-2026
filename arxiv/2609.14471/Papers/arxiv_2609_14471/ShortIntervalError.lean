@@ -25,13 +25,13 @@ import Papers.arxiv_2609_14471.MinorArcs
 This module formalizes the short-interval congruence decomposition,
 uniform polylogarithmic bound on $H(q,a)$, boundary counterexample at $t = 1$, and Fejér-weighted
 major-arc error sum estimate from Section 5 of Qijun Gu and Minh Quang Nguyễn's conditional
-power-saving bound for Sárközy's theorem on shifted primes (`arXiv:2609.14471v4`,
+power-saving bound for Sárközy's theorem on shifted primes (`arXiv:2609.14471v2`,
 `conditional_paper_v4.tex`, lines 726–772 and 820–822) under standard Lean axioms.
 
 ## Main declarations
 
 - `Papers.arxiv_2609_14471.shortIntervalH_boundary_counterexample`:
-  Counterexample at $t = 1$ showing that `\label{decomp for H(qat)}` requires $t$ in the interior
+  Counterexample at $t = 1$ showing that Lemma 5.2 requires $t$ in the interior
   range $L + 2 \le t \le N - L$.
 - `Papers.arxiv_2609_14471.norm_shortIntervalMainH_le`:
   Uniform bound $\|H(q,a)\| \ll (1 + \log R)^5 (1 + \log Q)^5$.
@@ -42,12 +42,11 @@ power-saving bound for Sárközy's theorem on shifted primes (`arXiv:2609.14471v
 
 ## Source correspondence
 
-- `conditional_paper_v4.tex`, Section 5 (`\label{sec5}`,
-  lines 726–772 and 820–822): `\label{decomp for H(qat)}`.
+- `conditional_paper_v4.tex`, Section 5 (lines 726–772 and 820–822): Lemma 5.2.
 
 ## Formalization Notes
 
-- In `\label{decomp for H(qat)}` (lines 726–740), the global truncation of $g(n)$ to
+- In Lemma 5.2 (lines 726–740), the global truncation of $g(n)$ to
   $1 \le n \le N$ means the pointwise asymptotic $H_{q,a}(t) = H(q,a) + E(t)$ holds on the
   interior $L + 2 \le t \le N - L$ (under the paper's reduced-fraction convention $\gcd(a, q) = 1$,
   lines 1410 and 1422), whereas at the boundary $t = 1$ half of $[1 - L, 1 + L]$ vanishes
@@ -108,7 +107,7 @@ private lemma card_Icc_two_filter_dvd_le (M : ℕ) {d : ℕ} (hd : 1 ≤ d) :
   rw [show (Finset.Icc 1 (M / d)).card = M / d by rw [Nat.card_Icc]; cases M / d <;> simp] at hcard
   exact (Nat.cast_le.mpr hcard).trans Nat.cast_div_le
 
-/-- Boundary counterexample to an unrestricted statement of `\label{decomp for H(qat)}` at
+/-- Boundary counterexample to an unrestricted statement of Lemma 5.2 at
 $t = 1 \in [1, N]$: for $R = Q = 2$, $T = 1$, $q = 1$, $a = 0$ ($\gcd(0, 1) = 1$), and every
 $N \ge 80$, one has $Q = R = 2 \le N^{1/5}$ while
 $\|H_{1,0}(1) - H(1,0)\| \ge 5$, because $g(n) = 0$ on $1 - L \le n \le 1$ zeroes out more than
@@ -734,7 +733,7 @@ theorem norm_shortIntervalH_sub_mainH_le_of_interior :
   rw [show Real.exp 48 = Real.exp 24 * Real.exp 24 by rw [← Real.exp_add]; norm_num]
   field_simp [hL_pos.ne']; ring
 
-/-- Full Fejér-weighted major-arc error sum bound (`\label{sec5}`, line 821):
+/-- Full Fejér-weighted major-arc error sum bound (Section 5, line 821):
 for every $\varepsilon > 0$ there exists $C > 0$ such that under $N \ge 1$, $1 \le Q$,
 $Q^2 \le N$, $1 \le R \le N$, $1 \le T$, $(1 < T \lor R Q^2 \le N)$, $q \ge 1$, and
 $\gcd(a, q) = 1$,

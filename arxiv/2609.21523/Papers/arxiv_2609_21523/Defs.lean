@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Ronald Katende, "What Must Survive? Exact
-   Task-Information--State Frontiers Under Partial Task Revelation", arXiv:2609.21523 (v1),
+   Task-Information--State Frontiers Under Partial Task Revelation", arXiv:2609.21523 (v2),
    https://arxiv.org/abs/2609.21523. Original paper copyright (c) 2026 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -21,7 +21,7 @@ import Mathlib.Analysis.Normed.Operator.ContinuousLinearMap
 /-!
 # Core Definitions for Task-Information--State Frontiers
 
-Defines the Euclidean task-family framework of Katende (arXiv:2609.21523v1): stacked task
+Defines the Euclidean task-family framework of Katende (arXiv:2609.21523v2): stacked task
 operators on finite-dimensional Euclidean spaces, continuous encoder/decoder recovery protocols,
 the exact and approximate retained-state frontiers $p^*(K)$ and $p^*_{K,\varepsilon}$, dual
 advice-cardinality and bit frontiers $\kappa(p)$ and $b^*(p)$, numerical rank $r_\tau(L)$,
@@ -40,7 +40,7 @@ partition-to-assignment equivalence lemmas.
 
 ## Source correspondence
 
-- `main.tex` (arXiv:2609.21523v1): Section 1 (L71–93) and
+- `main.tex` (arXiv:2609.21523v2): Section 1 (L71–93) and
   Section 2 definitions (L98–291).
 
 ## Formalization Notes

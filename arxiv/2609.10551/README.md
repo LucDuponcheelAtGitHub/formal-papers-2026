@@ -1,5 +1,7 @@
 # Formalization of `arxiv-2609.10551` — *EVTradeMatch: A Mobility-Aware Multi-Objective Matching Framework for EV--EV Energy Trading*
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 ## Formalization Notes
 
 Reviewed source: *EVTradeMatch: A Mobility-Aware Multi-Objective Matching Framework for EV--EV Energy Trading*, by Md. Mahfujur Rahman, Alistair Barros, Raja Jurdak, and Darshika Koggalahewa (`arXiv:2609.10551v1`, submitted `2026-07-06`, updated `2026-09-11`; LaTeX source `bare_jrnl_new_sample4.tex`).

@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Konrad Kułakowski, Kamil Pustelnik, Jacek
    Szybowski, "Geometric mean-based pairwise comparison method with the reference values --
-   statistical approach", arXiv:2607.10038 (v1), https://arxiv.org/abs/2607.10038v1. Original
+   statistical approach", arXiv:2607.10038 (v3), https://arxiv.org/abs/2607.10038v3. Original
    paper copyright (c) 2026 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -18,7 +18,7 @@ public import Mathlib.Analysis.SpecialFunctions.Exp
 # Multi-Expert Group Decision HRE and Weighted Least Squares
 
 Formalizes Section 6 (`sec:Towards-Group-Decision`) of Kułakowski, Pustelnik, and Szybowski
-(`arXiv:2607.10038v1`): multi-expert incomplete geometric Heuristic Rating Estimation (HRE)
+(`arXiv:2607.10038v3`): multi-expert incomplete geometric Heuristic Rating Estimation (HRE)
 with $m$ experts supplying heterogeneous pairwise comparison matrices $C^{(1)}, \ldots, C^{(m)}$
 over a common set of alternatives and shared reference set $I_K$, the aggregated normal matrix
 $L_U = \sum_{s=1}^m (X_U^{(s)})^\top X_U^{(s)}$, the union comparison graph

@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Wentu Song, Kui Cai, Tony Q. S. Quek, "On
    the Sequence Reconstruction Problem for the Single-Deletion Two-Substitution Channel",
-   arXiv:2601.07547 (v1), https://arxiv.org/abs/2601.07547. Original paper copyright (c) 2026
+   arXiv:2601.07547 (v2), https://arxiv.org/abs/2601.07547. Original paper copyright (c) 2026
    the author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/),
    provided without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
    Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
@@ -20,7 +20,7 @@ import Mathlib.Tactic.Ring
 
 This module establishes sharp asymptotic tightness constructions for the single-deletion
 two-substitution channel intersection size $|B^{\mathrm{DS}}_{1,2}(\bm x, \bm x')|$ and
-formalizes explicit counterexamples documenting discrepancies in `arXiv:2601.07547v1`, all
+formalizes explicit counterexamples documenting discrepancies in `arXiv:2601.07547v2`, all
 under standard Lean axioms.
 
 ## Main declarations
@@ -56,7 +56,7 @@ under standard Lean axioms.
 
 ## Source correspondence
 
-* Section I, Theorem 1 tightness (`arXiv:2601.07547v1`, lines 278–282):
+* Section I, Theorem 1 tightness (`arXiv:2601.07547v2`, lines 278–282):
   `main_thm_tight_of_three_le`, `main_thm_tight_binary`.
 * Section III.A, Claim 4 (lines 1244–1256): `counterexample_claim_four`.
 * Section III.A, alternating-sequence example (lines 1391–1401):

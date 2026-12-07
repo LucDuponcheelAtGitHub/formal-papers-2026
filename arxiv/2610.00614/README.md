@@ -1,13 +1,13 @@
 # Total Path Length in Power-Weight Recursive Trees: Martingale Limits and Global Fluctuations
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of `arXiv:2610.00614v1` (`arXiv:2610.00614`) by Marek Gałązka and Hanna
 Wdowicka under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`), with zero
 custom axioms, zero `megatheorem` dependencies, and zero open-conjecture assumptions. Every
-probabilistic, martingale, asymptotic, and binary search tree theorem across Sections 2–9 is proved
-on canonical measure-theoretic and inductive carriers; for Corollary 3.2's unit-cost word-RAM
-generation complexity remark, no machine bit-complexity model is introduced, and its algorithmic
-content is formalized functionally via exact `2(n - 1)` uniform integer draw counts, a
-single-counter streaming state machine, and exact output-law equivalence (`Sampler.lean`).
+probabilistic, martingale, asymptotic, binary search tree, and randomized word-RAM complexity
+theorem across Sections 2–9 is proved on canonical measure-theoretic, inductive, and bounded-word
+RAM carriers.
 
 ## Source & Attribution
 
@@ -31,15 +31,17 @@ in `namespace Papers.arxiv_2610_00614` under standard Lean axioms:
   Proposition 2.1 (Bernoulli sum law, probability generating function, expectation, and variance),
   and Lemma 2.3 (asymptotics and summability of `p_n = n^α / W_n` across `α > -1`, `α = -1`, and
   `α < -1`).
-- **Young-age exact generator** (`Sampler.lean`):
-  Proposition 3.1 (two-sample ordered-distinct-pair parent rule for `α = 1`) and the rejection-free
-  parent-array and streaming generators of Section 3 (`rejectionFreePairEquiv`,
-  `generateYoungAgeParents`, `youngAgeStreamStep`, `runYoungAgeStream`). For Corollary 3.2, rather
-  than introducing a word-RAM bit-complexity model, the formalization proves that
-  `generateYoungAgeParents` consumes `2(n - 1)` independent uniform integer draws to output the
-  length-`(n - 1)` parent vector with the exact joint young-age parent distribution, while
-  `runYoungAgeStream` iterates the single-counter `youngAgeStreamStep` transition to emit the exact
-  joint directed edge stream under `powerTreeMeasure 1`.
+- **Young-age exact generator & bounded-word RAM complexity** (`WordRAM.lean`, `WordRAMSim.lean`,
+  `WordRAMArrayAddrs.lean`, `WordRAMStreamSim.lean`, `Sampler.lean`):
+  Proposition 3.1 (two-sample ordered-distinct-pair parent rule for `α = 1`), the rejection-free
+  parent-array and streaming generators (`rejectionFreePairEquiv`, `generateYoungAgeParents`,
+  `youngAgeStreamStep`, `runYoungAgeStream`), and the unit-cost bounded-word RAM realization
+  (`WordRAMRandProgram`, `youngAgeWordBits`, `youngAgeArrayProg`, `youngAgeStreamProg`,
+  `youngAge_wordRAM_generation_complexity`) extending `PaperLib.Computability.WordRAM` with
+  constant-time uniform integer sampling and write-only edge streaming, proving `O(log n)`-bit
+  word width, `Θ(n)` time and `Θ(n)` space for generating `(K_2, ..., K_n)`, `Θ(n)` time and
+  `O(1)` extra working space for streaming `((2, K_2), ..., (n, K_n))`, and exact joint
+  output-law equivalence with `powerTreeMeasure 1` (Corollary 3.2).
 - **Expected total path length & first-order / second-order phase transitions** (`Expectation.lean`):
   the quenched conditional root-traversal query cost identity conditioned on the finite `n`-vertex
   tree `treeQuerySigma n`, Theorem 4.1 (exact expectation and asymptotic expansions across `α > -1`,
@@ -76,22 +78,15 @@ in `namespace Papers.arxiv_2610_00614` under standard Lean axioms:
 
 | Paper Section | Lean Module | Key Results |
 |:--- |:--- |:--- |
-| §2 Weighted recursive trees and power weights | `Papers/arxiv-2610.00614/Model.lean` | Coupled tree space, Proposition 2.1, Lemma 2.3 |
-| §3 Linear-time generator for the young-age tree | `Papers/arxiv-2610.00614/Model.lean`, `Papers/arxiv-2610.00614/Sampler.lean` | Proposition 3.1, rejection-free & streaming generators (Corollary 3.2) |
-| §4 Expected total path length & phase transition | `Papers/arxiv-2610.00614/Expectation.lean` | Conditional query average, Theorem 4.1, Corollary 4.2, Proposition 4.3, Corollary 4.4 |
-| §5 Weighted-depth martingales & innovations | `Papers/arxiv-2610.00614/Martingale.lean` | Proposition 5.1, Theorem 5.2, Proposition 5.3 |
-| §6 Linear-scale limit theorem & uniform tree | `Papers/arxiv-2610.00614/LimitTheorem.lean`, `Papers/arxiv-2610.00614/OldAge.lean` | Lemma 6.1, Theorem 6.2, Corollary 6.3, Remark 6.4, Corollary 6.5, Corollary 6.6 |
-| §7 The summable old-age phase | `Papers/arxiv-2610.00614/OldAge.lean` | Theorem 7.1 |
-| §8 Young-age second-order analysis & BST comparison | `Papers/arxiv-2610.00614/BinarySearchTree.lean`, `Papers/arxiv-2610.00614/YoungAge.lean` | Random BST moments & marginals, Proposition 8.1, Theorem 8.2, Corollary 8.3 |
-| §9 Root-traversal costs | `Papers/arxiv-2610.00614/Model.lean`, `Papers/arxiv-2610.00614/OldAge.lean` | `traceToRoot`, Corollary 9.1 |
+| §2 Weighted recursive trees and power weights | `Papers/arxiv_2610_00614/Model.lean` | Coupled tree space, Proposition 2.1, Lemma 2.3 |
+| §3 Linear-time generator for the young-age tree | `Papers/arxiv_2610_00614/Model.lean`, `Papers/arxiv_2610_00614/WordRAM.lean`, `Papers/arxiv_2610_00614/WordRAMSim.lean`, `Papers/arxiv_2610_00614/WordRAMArrayAddrs.lean`, `Papers/arxiv_2610_00614/WordRAMStreamSim.lean`, `Papers/arxiv_2610_00614/Sampler.lean` | Proposition 3.1, rejection-free & streaming generators, unit-cost bounded-word RAM complexity (Corollary 3.2) |
+| §4 Expected total path length & phase transition | `Papers/arxiv_2610_00614/Expectation.lean` | Conditional query average, Theorem 4.1, Corollary 4.2, Proposition 4.3, Corollary 4.4 |
+| §5 Weighted-depth martingales & innovations | `Papers/arxiv_2610_00614/Martingale.lean` | Proposition 5.1, Theorem 5.2, Proposition 5.3 |
+| §6 Linear-scale limit theorem & uniform tree | `Papers/arxiv_2610_00614/LimitTheorem.lean`, `Papers/arxiv_2610_00614/OldAge.lean` | Lemma 6.1, Theorem 6.2, Corollary 6.3, Remark 6.4, Corollary 6.5, Corollary 6.6 |
+| §7 The summable old-age phase | `Papers/arxiv_2610_00614/OldAge.lean` | Theorem 7.1 |
+| §8 Young-age second-order analysis & BST comparison | `Papers/arxiv_2610_00614/BinarySearchTree.lean`, `Papers/arxiv_2610_00614/YoungAge.lean` | Random BST moments & marginals, Proposition 8.1, Theorem 8.2, Corollary 8.3 |
+| §9 Root-traversal costs | `Papers/arxiv_2610_00614/Model.lean`, `Papers/arxiv_2610_00614/OldAge.lean` | `traceToRoot`, Corollary 9.1 |
 
 ## Formalization Notes
 
-- **Corollary 3.2 (word-RAM generation complexity, `Sampler.lean`)**: Rather than introducing a
-  hardware word-RAM or bit-level machine complexity model, the formalization models the
-  algorithmic and distributional content functionally: `rejectionFreePairEquiv` provides the
-  rejection-free bijection onto ordered distinct pairs, `generateYoungAgeParents` consumes
-  `2(n - 1)` independent uniform integer draws into `Vector ℕ (n - 1)`, `runYoungAgeStream`
-  iterates the single-counter `YoungAgeStreamState` transition `youngAgeStreamStep` to emit
-  `Vector (ℕ × ℕ) (n - 1)` in constant working state, and `map_generateYoungAgeParents_eq` and
-  `map_runYoungAgeStream_snd_eq` prove exact joint-law equivalence with `powerTreeMeasure 1`.
+- **Unit-cost bounded-word RAM model for Corollary 3.2 (`WordRAM.lean`, `WordRAMSim.lean`, `WordRAMArrayAddrs.lean`, `WordRAMStreamSim.lean`, `Sampler.lean`)**: Extending `PaperLib.Computability.WordRAM` (`WordRAMRandProgram`, `WordRAMRandInstr`, `randStepPMF`, `runStepsPMF`), the formalization models unit-cost uniform integer sampling (`sampleUnif`) and write-only edge streaming (`emitPair`) under $O(\log n)$-bit words (`youngAgeWordBits n = max 5 (Nat.clog 2 (n + 1))`, proved $\Theta(\log n)$ in `youngAgeWordBits_isTheta_log` and $O(\log n)$ in `youngAgeWordBits_isBigO_log`). `youngAgeArrayProg` generates `(K_2, ..., K_n)` in memory cells `0..n - 2` in $\Theta(n)$ steps and $\Theta(n)$ accessed words (`youngAgeArrayProg_time_isTheta`, `youngAgeArrayProg_space_isTheta`, `youngAgeArrayProg_space_spec`), while `youngAgeStreamProg` emits `((2, K_2), ..., (n, K_n))` in $\Theta(n)$ steps with zero memory writes and $O(1)$ extra working space (`youngAgeStreamProg_time_isTheta`, `youngAgeStreamProg_extraSpace_bound`, `youngAgeStreamProg_extraSpace_isBigO_one`), both matching `powerTreeMeasure 1` exactly (`youngAge_wordRAM_generation_complexity`).

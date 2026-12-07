@@ -1,5 +1,7 @@
 # On the Maximum Number of Edges of $k$-Cacti (`arXiv:2606.06298v2`)
 
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of the definitions, lemmas, propositions, theorems, and corollaries of Yuanqiu Huang and Licheng Zhang, *On the maximum number of edges of $k$-cacti* (`arXiv:2606.06298v2`), verified under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`).
 
 ## Formalization Notes

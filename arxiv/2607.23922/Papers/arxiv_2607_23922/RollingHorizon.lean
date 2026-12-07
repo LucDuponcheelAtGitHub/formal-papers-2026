@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Eunbin Cho, Junki Cho, Hakjin Lee, Jaehoon
    Sim, Junghoon Seo, "Scalable No-Stockout Charging Scheduling for Battery Swapping Under
-   Time-of-Use Prices", arXiv:2607.23922 (v1), https://arxiv.org/abs/2607.23922. Original paper
+   Time-of-Use Prices", arXiv:2607.23922 (v2), https://arxiv.org/abs/2607.23922. Original paper
    copyright (c) 2026 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -22,7 +22,7 @@ import Mathlib.Tactic.Ring
 # Rolling-Horizon Carry-In Augmentation and Equivalence
 
 This module formalizes the rolling-horizon source-job and ongoing-charge carry-in augmentation of
-Cho, Cho, Lee, Sim, and Seo (`arXiv:2607.23922v1`, Section 5.6, `sec:controllers`), proving that
+Cho, Cho, Lee, Sim, and Seo (`arXiv:2607.23922v2`, Section 5.6, `sec:controllers`), proving that
 Models F and R retain identical feasible projections and optimal objective values on every
 carry-in augmented look-ahead window.
 
@@ -55,7 +55,7 @@ open Finset
 section RollingHorizon
 
 /-- Carry-in state of a physical battery at a rolling-horizon re-plan epoch
-(`arXiv:2607.23922v1`, Section 5.6): ready at epoch `0`, in-trip/waiting with known release epoch
+(`arXiv:2607.23922v2`, Section 5.6): ready at epoch `0`, in-trip/waiting with known release epoch
 `r_src` and charger-dependent duration `tau_src`, or ongoing charge occupying `c_src` for
 `t_rem` remaining slots. -/
 inductive CarryInState (C : Type*) where

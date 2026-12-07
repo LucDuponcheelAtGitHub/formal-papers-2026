@@ -1,8 +1,8 @@
 module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Jinglong Zhao, "Optimal Control Variates
-   for Survey Sampling and Causal Inference", arXiv:2608.15333 (v1),
-   https://arxiv.org/abs/2608.15333v1. Original paper copyright (c) 2026 the author(s), licensed
+   for Survey Sampling and Causal Inference", arXiv:2608.15333 (v2),
+   https://arxiv.org/abs/2608.15333v2. Original paper copyright (c) 2026 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
    statements and proofs translated and formalized in Lean 4; no endorsement by the original
@@ -21,14 +21,14 @@ Formalizes network-interference exposure mappings, stacked `2n`-dimensional expo
 potential outcomes, marginal exposure probability and pairwise covariance matrices, the design
 regularity structure `IsNetInterferenceDesign`, and the SUTVA and circle-network neighborhood
 interference examples from Section 3.1 of Jinglong Zhao, *"Optimal Control Variates for Survey
-Sampling and Causal Inference"* (`arXiv:2608.15333v1`), under standard Lean axioms.
+Sampling and Causal Inference"* (`arXiv:2608.15333v2`), under standard Lean axioms.
 
 ## Main declarations
 
 - Section 3.1 design & assumptions: `netFirstIdx`, `netSecondIdx`, `unitOfNetIdx`,
   `HasKnownExposureMapping`, `HasExposureOutcomes`, `netObs`, `netATE`, `netYVec`, `netExpBool`,
   `netD`, `netProb₁`, `netProb₁_def`, `netProb₀`, `netProb₀_def`, `netPi₁`, `netPi₀`,
-  `netPiMatrix`, `netOmega`, `IsNetInterferenceDesign`.
+  `inv_netPi₁`, `inv_netPi₀`, `netPiMatrix`, `netOmega`, `IsNetInterferenceDesign`.
 - Examples 4 & 5: `sutvaExposure`,
   `netOmega_sutvaExposure_blocks`, `isNetInterferenceDesign_sutva_bernoulliHalf`, `circleDist`,
   `circleAdj`, `circleExposure`, `circleDepNbhd`, `circleNetwork_bernoulliHalf_properties`,
@@ -36,11 +36,10 @@ Sampling and Causal Inference"* (`arXiv:2608.15333v1`), under standard Lean axio
 
 ## Source correspondence
 
-Corresponds to `main.tex` (`arXiv:2608.15333v1`):
-- Section 3.1 (`\label{sec:ExpDesign:general}`, lines 789–975), Assumption 4
-  (`\label{asp:Exposure}`, line 812), Assumption `1†` (`\label{asp:ExpDesign:general}`, line 862),
-  Example 4 (`\label{exa:SUTVA}`, line 883), and Example 5 (`\label{exa:GATE}`, line 927;
-  Figure 1, line 904).
+Corresponds to `main.tex` (`arXiv:2608.15333v2`):
+- Section 3.1 (`main.tex:789–975`), Assumption 4 (`main.tex:812`),
+  Assumption `1†` (`main.tex:862`), Example 4 (`main.tex:883`), and Example 5 (`main.tex:927`;
+  Figure 1, `main.tex:904`).
 
 ## Formalization notes
 
@@ -49,7 +48,7 @@ Corresponds to `main.tex` (`arXiv:2608.15333v1`):
   `Papers/arxiv_2608_15333/README.md` (`## Formalization Notes`).
 -/
 
-@[expose] public section
+public section
 
 open Filter MeasureTheory ProbabilityTheory Set unitInterval
 open scoped ENNReal Matrix NNReal ProbabilityTheory
@@ -68,22 +67,25 @@ def netSecondIdx {n : ℕ} (i : Fin n) : Fin (2 * n) := ⟨n + i.1, by omega⟩
 def unitOfNetIdx {n : ℕ} (k : Fin (2 * n)) : Fin n :=
   if h : k.1 < n then ⟨k.1, h⟩ else ⟨k.1 - n, by omega⟩
 
-@[simp, grind =] theorem val_netFirstIdx {n : ℕ} (i : Fin n) : (netFirstIdx i).1 = i.1 := rfl
-@[simp, grind =] theorem val_netSecondIdx {n : ℕ} (i : Fin n) : (netSecondIdx i).1 = n + i.1 := rfl
-theorem netFirstIdx_lt {n : ℕ} (i : Fin n) : (netFirstIdx i).1 < n := i.2
+@[simp, grind =] theorem val_netFirstIdx {n : ℕ} (i : Fin n) : (netFirstIdx i).1 = i.1 := by rfl
+@[simp, grind =] theorem val_netSecondIdx {n : ℕ} (i : Fin n) : (netSecondIdx i).1 = n + i.1 := by
+  rfl
+theorem netFirstIdx_lt {n : ℕ} (i : Fin n) : (netFirstIdx i).1 < n := by exact i.2
 theorem not_netSecondIdx_lt {n : ℕ} (i : Fin n) : ¬ (netSecondIdx i).1 < n := by
   simp only [val_netSecondIdx]; omega
-@[simp] theorem netFirstIdx_inj {n : ℕ} {i j : Fin n} : netFirstIdx i = netFirstIdx j ↔ i = j :=
-  ⟨fun h ↦ Fin.ext (by simpa using congrArg Fin.val h), congrArg netFirstIdx⟩
+@[simp] theorem netFirstIdx_inj {n : ℕ} {i j : Fin n} : netFirstIdx i = netFirstIdx j ↔ i = j := by
+  exact ⟨fun h ↦ Fin.ext (by simpa using congrArg Fin.val h), congrArg netFirstIdx⟩
 @[simp] theorem netSecondIdx_inj {n : ℕ} {i j : Fin n} :
-    netSecondIdx i = netSecondIdx j ↔ i = j :=
-  ⟨fun h ↦ Fin.ext (by have hv := congrArg Fin.val h; simp only [val_netSecondIdx] at hv; omega),
+    netSecondIdx i = netSecondIdx j ↔ i = j := by
+  exact ⟨fun h ↦ Fin.ext (by
+    have hv := congrArg Fin.val h; simp only [val_netSecondIdx] at hv; omega),
     congrArg netSecondIdx⟩
 @[simp] theorem netFirstIdx_ne_netSecondIdx {n : ℕ} (i j : Fin n) :
-    netFirstIdx i ≠ netSecondIdx j := fun h ↦ by
-  have hv := congrArg Fin.val h; simp only [val_netFirstIdx, val_netSecondIdx] at hv; omega
+    netFirstIdx i ≠ netSecondIdx j := by
+  intro h; have hv := congrArg Fin.val h; simp only [val_netFirstIdx, val_netSecondIdx] at hv; omega
 @[simp] theorem netSecondIdx_ne_netFirstIdx {n : ℕ} (i j : Fin n) :
-    netSecondIdx i ≠ netFirstIdx j := (netFirstIdx_ne_netSecondIdx j i).symm
+    netSecondIdx i ≠ netFirstIdx j := by
+  exact (netFirstIdx_ne_netSecondIdx j i).symm
 @[simp] theorem unitOfNetIdx_netFirstIdx {n : ℕ} (i : Fin n) : unitOfNetIdx (netFirstIdx i) = i :=
   by simp [unitOfNetIdx]
 @[simp] theorem unitOfNetIdx_netSecondIdx {n : ℕ} (i : Fin n) :
@@ -119,8 +121,8 @@ theorem sum_fin_two_mul {n : ℕ} {M : Type*} [AddCommMonoid M] (g : Fin (2 * n)
 theorem dotProduct_fin_two_mul {n : ℕ} (u v : Fin (2 * n) → ℝ) :
     dotProduct u v =
       dotProduct (fun i ↦ u (netFirstIdx i)) (fun i ↦ v (netFirstIdx i)) +
-        dotProduct (fun i ↦ u (netSecondIdx i)) (fun i ↦ v (netSecondIdx i)) :=
-  sum_fin_two_mul fun k ↦ u k * v k
+        dotProduct (fun i ↦ u (netSecondIdx i)) (fun i ↦ v (netSecondIdx i)) := by
+  exact sum_fin_two_mul fun k ↦ u k * v k
 
 section ExposureDesign
 
@@ -133,22 +135,24 @@ def HasKnownExposureMapping (f : (i : Fin n) → (Fin n → Bool) → Δ i)
 theorem hasKnownExposureMapping_def (f : (i : Fin n) → (Fin n → Bool) → Δ i)
     (Yfull : Fin n → (Fin n → Bool) → ℝ) :
     HasKnownExposureMapping f Yfull =
-      (∀ (i : Fin n) (w w' : Fin n → Bool), f i w = f i w' → Yfull i w = Yfull i w') := rfl
+      (∀ (i : Fin n) (w w' : Fin n → Bool), f i w = f i w' → Yfull i w = Yfull i w') := by rfl
 @[simp] theorem hasKnownExposureMapping_iff (f : (i : Fin n) → (Fin n → Bool) → Δ i)
     (Yfull : Fin n → (Fin n → Bool) → ℝ) :
     HasKnownExposureMapping f Yfull ↔
-      ∀ (i : Fin n) (w w' : Fin n → Bool), f i w = f i w' → Yfull i w = Yfull i w' := Iff.rfl
+      ∀ (i : Fin n) (w w' : Fin n → Bool), f i w = f i w' → Yfull i w = Yfull i w' := by
+  exact Iff.rfl
 
 /-- Consistency of `Yfull` with reduced potential outcomes `Y₁, Y₀` at target exposures `d₁, d₀`. -/
 def HasExposureOutcomes (f : (i : Fin n) → (Fin n → Bool) → Δ i)
     (Yfull : Fin n → (Fin n → Bool) → ℝ) (d₁ d₀ : ∀ i, Δ i) (Y₁ Y₀ : Fin n → ℝ) : Prop :=
   (∀ (i : Fin n) (w : Fin n → Bool), f i w = d₁ i → Yfull i w = Y₁ i) ∧
     (∀ (i : Fin n) (w : Fin n → Bool), f i w = d₀ i → Yfull i w = Y₀ i)
-@[simp] theorem hasExposureOutcomes_iff (f : (i : Fin n) → (Fin n → Bool) → Δ i)
+theorem hasExposureOutcomes_iff (f : (i : Fin n) → (Fin n → Bool) → Δ i)
     (Yfull : Fin n → (Fin n → Bool) → ℝ) (d₁ d₀ : ∀ i, Δ i) (Y₁ Y₀ : Fin n → ℝ) :
     HasExposureOutcomes f Yfull d₁ d₀ Y₁ Y₀ ↔
       (∀ (i : Fin n) (w : Fin n → Bool), f i w = d₁ i → Yfull i w = Y₁ i) ∧
-        (∀ (i : Fin n) (w : Fin n → Bool), f i w = d₀ i → Yfull i w = Y₀ i) := Iff.rfl
+        (∀ (i : Fin n) (w : Fin n → Bool), f i w = d₀ i → Yfull i w = Y₀ i) := by
+  exact Iff.rfl
 
 /-- Under `HasKnownExposureMapping f Yfull`, attainable exposures determine `HasExposureOutcomes`.
 -/
@@ -157,8 +161,8 @@ theorem HasKnownExposureMapping.hasExposureOutcomes {f : (i : Fin n) → (Fin n 
     {d₁ d₀ : ∀ i, Δ i} {Y₁ Y₀ : Fin n → ℝ} {w₁ w₀ : Fin n → Fin n → Bool}
     (hw₁ : ∀ i, f i (w₁ i) = d₁ i) (hw₀ : ∀ i, f i (w₀ i) = d₀ i)
     (hY₁ : ∀ i, Y₁ i = Yfull i (w₁ i)) (hY₀ : ∀ i, Y₀ i = Yfull i (w₀ i)) :
-    HasExposureOutcomes f Yfull d₁ d₀ Y₁ Y₀ :=
-  ⟨fun i w hw ↦ (hexp i w (w₁ i) (hw.trans (hw₁ i).symm)).trans (hY₁ i).symm,
+    HasExposureOutcomes f Yfull d₁ d₀ Y₁ Y₀ := by
+  exact ⟨fun i w hw ↦ (hexp i w (w₁ i) (hw.trans (hw₁ i).symm)).trans (hY₁ i).symm,
     fun i w hw ↦ (hexp i w (w₀ i) (hw.trans (hw₀ i).symm)).trans (hY₀ i).symm⟩
 
 /-- Observed outcome `Y_i(W(ω))` of unit `i` under random treatment assignment `W`. -/
@@ -166,7 +170,7 @@ def netObs {Ω : Type*} (W : Fin n → Ω → Bool) (Yfull : Fin n → (Fin n �
     (i : Fin n) (ω : Ω) : ℝ := Yfull i (fun j ↦ W j ω)
 @[simp, grind =] theorem netObs_apply {Ω : Type*} (W : Fin n → Ω → Bool)
     (Yfull : Fin n → (Fin n → Bool) → ℝ) (i : Fin n) (ω : Ω) :
-    netObs W Yfull i ω = Yfull i (fun j ↦ W j ω) := rfl
+    netObs W Yfull i ω = Yfull i (fun j ↦ W j ω) := by rfl
 
 /-- Observed-outcome factorization under `HasKnownExposureMapping`. -/
 theorem netObs_eq_of_hasKnownExposureMapping {Ω : Type*} {W : Fin n → Ω → Bool}
@@ -175,14 +179,14 @@ theorem netObs_eq_of_hasKnownExposureMapping {Ω : Type*} {W : Fin n → Ω → 
     {w₁ w₀ : Fin n → Fin n → Bool} (hw₁ : ∀ i, f i (w₁ i) = d₁ i) (hw₀ : ∀ i, f i (w₀ i) = d₀ i)
     (hY₁ : ∀ i, Y₁ i = Yfull i (w₁ i)) (hY₀ : ∀ i, Y₀ i = Yfull i (w₀ i)) (i : Fin n) (ω : Ω) :
     (f i (fun j ↦ W j ω) = d₁ i → netObs W Yfull i ω = Y₁ i) ∧
-      (f i (fun j ↦ W j ω) = d₀ i → netObs W Yfull i ω = Y₀ i) :=
+      (f i (fun j ↦ W j ω) = d₀ i → netObs W Yfull i ω = Y₀ i) := by
   let hout := hexp.hasExposureOutcomes hw₁ hw₀ hY₁ hY₀
-  ⟨hout.1 i (fun j ↦ W j ω), hout.2 i (fun j ↦ W j ω)⟩
+  exact ⟨hout.1 i (fun j ↦ W j ω), hout.2 i (fun j ↦ W j ω)⟩
 
 /-- Finite-population average treatment effect $\tau(\delta_1, \delta_0)$. -/
 noncomputable def netATE (Y₁ Y₀ : Fin n → ℝ) : ℝ := (1 / (n : ℝ)) * ∑ i : Fin n, (Y₁ i - Y₀ i)
 theorem netATE_def (Y₁ Y₀ : Fin n → ℝ) :
-    netATE Y₁ Y₀ = (1 / (n : ℝ)) * ∑ i : Fin n, (Y₁ i - Y₀ i) := rfl
+    netATE Y₁ Y₀ = (1 / (n : ℝ)) * ∑ i : Fin n, (Y₁ i - Y₀ i) := by rfl
 
 /-- Stacked `2n`-dimensional potential outcome vector `(Y(δ₁)ᵀ, -Y(δ₀)ᵀ)ᵀ`. -/
 def netYVec (Y₁ Y₀ : Fin n → ℝ) (k : Fin (2 * n)) : ℝ :=
@@ -201,7 +205,7 @@ def netExpBool {Ω : Type*} [∀ i, DecidableEq (Δ i)] (W : Fin n → Ω → Bo
 @[simp, grind =] theorem netExpBool_apply {Ω : Type*} [∀ i, DecidableEq (Δ i)]
     (W : Fin n → Ω → Bool) (f : (i : Fin n) → (Fin n → Bool) → Δ i)
     (d : ∀ i, Δ i) (i : Fin n) (ω : Ω) :
-    netExpBool W f d i ω = decide (f i (fun j ↦ W j ω) = d i) := rfl
+    netExpBool W f d i ω = decide (f i (fun j ↦ W j ω) = d i) := by rfl
 
 /-- Stacked `2n`-dimensional real `{0, 1}`-exposure indicator family `D`. -/
 def netD {Ω : Type*} [∀ i, DecidableEq (Δ i)] (W : Fin n → Ω → Bool)
@@ -234,19 +238,19 @@ variable (P : Measure Ω) (W : Fin n → Ω → Bool) (f : (i : Fin n) → (Fin 
 /-- Marginal probability $\Pr_P(f_i(W) = d_{1,i})$ of exposure condition `d₁`. -/
 noncomputable def netProb₁ (i : Fin n) : ℝ := P.real {ω | f i (fun j ↦ W j ω) = d₁ i}
 theorem netProb₁_def (i : Fin n) :
-    netProb₁ P W f d₁ i = P.real {ω | f i (fun j ↦ W j ω) = d₁ i} := rfl
+    netProb₁ P W f d₁ i = P.real {ω | f i (fun j ↦ W j ω) = d₁ i} := by rfl
 /-- Marginal probability $\Pr_P(f_i(W) = d_{0,i})$ of exposure condition `d₀`. -/
 noncomputable def netProb₀ (i : Fin n) : ℝ := P.real {ω | f i (fun j ↦ W j ω) = d₀ i}
 theorem netProb₀_def (i : Fin n) :
-    netProb₀ P W f d₀ i = P.real {ω | f i (fun j ↦ W j ω) = d₀ i} := rfl
+    netProb₀ P W f d₀ i = P.real {ω | f i (fun j ↦ W j ω) = d₀ i} := by rfl
 /-- Diagonal `n × n` matrix $\Pi(1) = \mathrm{diag}(\Pr_P(\mathcal{E}_i(1)))$. -/
 noncomputable def netPi₁ : Matrix (Fin n) (Fin n) ℝ := Matrix.diagonal (netProb₁ P W f d₁)
 @[simp, grind =] theorem netPi₁_apply (i j : Fin n) :
-    netPi₁ P W f d₁ i j = Matrix.diagonal (netProb₁ P W f d₁) i j := rfl
+    netPi₁ P W f d₁ i j = Matrix.diagonal (netProb₁ P W f d₁) i j := by rfl
 /-- Diagonal `n × n` matrix $\Pi(0) = \mathrm{diag}(\Pr_P(\mathcal{E}_i(0)))$. -/
 noncomputable def netPi₀ : Matrix (Fin n) (Fin n) ℝ := Matrix.diagonal (netProb₀ P W f d₀)
 @[simp, grind =] theorem netPi₀_apply (i j : Fin n) :
-    netPi₀ P W f d₀ i j = Matrix.diagonal (netProb₀ P W f d₀) i j := rfl
+    netPi₀ P W f d₀ i j = Matrix.diagonal (netProb₀ P W f d₀) i j := by rfl
 /-- Diagonal `2n × 2n` marginal exposure probability matrix $\Pi = \mathrm{diag}(\Pi(1), \Pi(0))$.
 -/
 noncomputable def netPiMatrix : Matrix (Fin (2 * n)) (Fin (2 * n)) ℝ :=
@@ -255,14 +259,15 @@ noncomputable def netPiMatrix : Matrix (Fin (2 * n)) (Fin (2 * n)) ℝ :=
 theorem netPiMatrix_def :
     netPiMatrix P W f d₁ d₀ = Matrix.diagonal fun k ↦
       if h : k.1 < n then netProb₁ P W f d₁ ⟨k.1, h⟩
-      else netProb₀ P W f d₀ ⟨k.1 - n, by omega⟩ := rfl
+      else netProb₀ P W f d₀ ⟨k.1 - n, by omega⟩ := by rfl
 /-- Pairwise `2n × 2n` covariance matrix $\Omega = \mathrm{Cov}_P(D)$ of `netD`. -/
 noncomputable def netOmega [∀ i, DecidableEq (Δ i)] : Matrix (Fin (2 * n)) (Fin (2 * n)) ℝ :=
   covMatrixOfRV P (netD W f d₁ d₀)
 theorem netOmega_def [∀ i, DecidableEq (Δ i)] :
-    netOmega P W f d₁ d₀ = covMatrixOfRV P (netD W f d₁ d₀) := rfl
+    netOmega P W f d₁ d₀ = covMatrixOfRV P (netD W f d₁ d₀) := by rfl
 @[simp, grind =] theorem netOmega_apply [∀ i, DecidableEq (Δ i)] (k l : Fin (2 * n)) :
-    netOmega P W f d₁ d₀ k l = covariance (netD W f d₁ d₀ k) (netD W f d₁ d₀ l) P := rfl
+    netOmega P W f d₁ d₀ k l = covariance (netD W f d₁ d₀ k) (netD W f d₁ d₀ l) P := by
+  rw [netOmega_def, covMatrixOfRV_apply]
 
 @[simp, grind =] theorem netPiMatrix_netFirstIdx (i : Fin n) :
     netPiMatrix P W f d₁ d₀ (netFirstIdx i) (netFirstIdx i) = netProb₁ P W f d₁ i := by
@@ -280,12 +285,12 @@ private lemma diagonal_inv_of_ne_zero {ι : Type*} [Fintype ι] [DecidableEq ι]
 /-- Explicit diagonal inverse of `netPi₁`, `netPi₀`, and `netPiMatrix` under nonzero entries. -/
 theorem inv_netPi₁ {P : Measure Ω} {W : Fin n → Ω → Bool} {f : (i : Fin n) → (Fin n → Bool) → Δ i}
     {d₁ : ∀ i, Δ i} (h₁ : ∀ i, netProb₁ P W f d₁ i ≠ 0) :
-    (netPi₁ P W f d₁)⁻¹ = Matrix.diagonal (fun i ↦ (netProb₁ P W f d₁ i)⁻¹) :=
-  diagonal_inv_of_ne_zero h₁
+    (netPi₁ P W f d₁)⁻¹ = Matrix.diagonal (fun i ↦ (netProb₁ P W f d₁ i)⁻¹) := by
+  exact diagonal_inv_of_ne_zero h₁
 theorem inv_netPi₀ {P : Measure Ω} {W : Fin n → Ω → Bool} {f : (i : Fin n) → (Fin n → Bool) → Δ i}
     {d₀ : ∀ i, Δ i} (h₀ : ∀ i, netProb₀ P W f d₀ i ≠ 0) :
-    (netPi₀ P W f d₀)⁻¹ = Matrix.diagonal (fun i ↦ (netProb₀ P W f d₀ i)⁻¹) :=
-  diagonal_inv_of_ne_zero h₀
+    (netPi₀ P W f d₀)⁻¹ = Matrix.diagonal (fun i ↦ (netProb₀ P W f d₀ i)⁻¹) := by
+  exact diagonal_inv_of_ne_zero h₀
 theorem inv_netPiMatrix {P : Measure Ω} {W : Fin n → Ω → Bool}
     {f : (i : Fin n) → (Fin n → Bool) → Δ i} {d₁ d₀ : ∀ i, Δ i}
     (h₁ : ∀ i, netProb₁ P W f d₁ i ≠ 0) (h₀ : ∀ i, netProb₀ P W f d₀ i ≠ 0) :
@@ -300,12 +305,12 @@ theorem inv_netPiMatrix {P : Measure Ω} {W : Fin n → Ω → Bool}
 /-- Measurability of `netExpBool`, `netObs`, and `netD`. -/
 theorem measurable_netExpBool [∀ i, DecidableEq (Δ i)] {W : Fin n → Ω → Bool}
     (hW : ∀ j, Measurable (W j)) (f : (i : Fin n) → (Fin n → Bool) → Δ i)
-    (d : ∀ i, Δ i) (i : Fin n) : Measurable (netExpBool W f d i) :=
-  (Measurable.of_discrete (f := fun w : Fin n → Bool ↦ decide (f i w = d i))).comp
+    (d : ∀ i, Δ i) (i : Fin n) : Measurable (netExpBool W f d i) := by
+  exact (Measurable.of_discrete (f := fun w : Fin n → Bool ↦ decide (f i w = d i))).comp
     (measurable_pi_iff.mpr hW)
 theorem measurable_netObs {W : Fin n → Ω → Bool} (hW : ∀ j, Measurable (W j))
-    (Yfull : Fin n → (Fin n → Bool) → ℝ) (i : Fin n) : Measurable (netObs W Yfull i) :=
-  (Measurable.of_discrete (f := Yfull i)).comp (measurable_pi_iff.mpr hW)
+    (Yfull : Fin n → (Fin n → Bool) → ℝ) (i : Fin n) : Measurable (netObs W Yfull i) := by
+  exact (Measurable.of_discrete (f := Yfull i)).comp (measurable_pi_iff.mpr hW)
 theorem measurable_netD [∀ i, DecidableEq (Δ i)] {W : Fin n → Ω → Bool}
     (hW : ∀ j, Measurable (W j)) (f : (i : Fin n) → (Fin n → Bool) → Δ i)
     (d₁ d₀ : ∀ i, Δ i) (k : Fin (2 * n)) : Measurable (netD W f d₁ d₀ k) := by
@@ -320,8 +325,8 @@ theorem measurable_netD [∀ i, DecidableEq (Δ i)] {W : Fin n → Ω → Bool}
 theorem memLp_two_netD [∀ i, DecidableEq (Δ i)] {P : Measure Ω} [IsProbabilityMeasure P]
     {W : Fin n → Ω → Bool} (hW : ∀ j, Measurable (W j))
     (f : (i : Fin n) → (Fin n → Bool) → Δ i) (d₁ d₀ : ∀ i, Δ i) (k : Fin (2 * n)) :
-    MemLp (netD W f d₁ d₀ k) 2 P :=
-  memLp_two_of_mem_Icc (measurable_netD hW f d₁ d₀ k) (netD_mem_Icc W f d₁ d₀ k)
+    MemLp (netD W f d₁ d₀ k) 2 P := by
+  exact memLp_two_of_mem_Icc (measurable_netD hW f d₁ d₀ k) (netD_mem_Icc W f d₁ d₀ k)
 
 theorem integral_netD_eq [∀ i, DecidableEq (Δ i)] {P : Measure Ω} {W : Fin n → Ω → Bool}
     (hW : ∀ j, Measurable (W j)) (f : (i : Fin n) → (Fin n → Bool) → Δ i)
@@ -333,12 +338,13 @@ theorem integral_netD_eq [∀ i, DecidableEq (Δ i)] {P : Measure Ω} {W : Fin n
   · simp only [netD_netSecondIdx, netPiMatrix_netSecondIdx]
     rw [integral_boolIndicator_eq_measureReal (measurable_netExpBool hW f d₀) i]; simp [netProb₀]
 
-theorem isSymm_netOmega [∀ i, DecidableEq (Δ i)] : (netOmega P W f d₁ d₀).IsSymm :=
-  isSymm_covMatrixOfRV P (netD W f d₁ d₀)
+theorem isSymm_netOmega [∀ i, DecidableEq (Δ i)] : (netOmega P W f d₁ d₀).IsSymm := by
+  exact isSymm_covMatrixOfRV P (netD W f d₁ d₀)
 theorem posSemidef_netOmega [∀ i, DecidableEq (Δ i)] {P : Measure Ω} [IsProbabilityMeasure P]
     {W : Fin n → Ω → Bool} (hW : ∀ j, Measurable (W j))
     (f : (i : Fin n) → (Fin n → Bool) → Δ i) (d₁ d₀ : ∀ i, Δ i) :
-    (netOmega P W f d₁ d₀).PosSemidef := posSemidef_covMatrixOfRV (memLp_two_netD hW f d₁ d₀)
+    (netOmega P W f d₁ d₀).PosSemidef := by
+  exact posSemidef_covMatrixOfRV (memLp_two_netD hW f d₁ d₀)
 
 /-- Experimental design regularity under network interference: slow-decay marginal positivity of
 both exposure conditions and bounded-degree dependency neighborhoods for `netD`. -/
@@ -371,14 +377,16 @@ theorem IsNetInterferenceDesign.netProb₁_pos [∀ i, DecidableEq (Δ i)] {P : 
     {W : Fin n → Ω → Bool} {f : (i : Fin n) → (Fin n → Bool) → Δ i} {d₁ d₀ : ∀ i, Δ i}
     {N : Fin (2 * n) → Finset (Fin (2 * n))} {π_lo d_bar α β : ℝ}
     (h : IsNetInterferenceDesign P W f d₁ d₀ N π_lo d_bar α β) (hn : 0 < n) (i : Fin n) :
-    0 < netProb₁ P W f d₁ i :=
-  (mul_pos h.π_lo_pos (Real.rpow_pos_of_pos (Nat.cast_pos.mpr hn) (-β))).trans_le (h.positivity₁ i)
+    0 < netProb₁ P W f d₁ i := by
+  exact (mul_pos h.π_lo_pos (Real.rpow_pos_of_pos (Nat.cast_pos.mpr hn) (-β))).trans_le
+    (h.positivity₁ i)
 theorem IsNetInterferenceDesign.netProb₀_pos [∀ i, DecidableEq (Δ i)] {P : Measure Ω}
     {W : Fin n → Ω → Bool} {f : (i : Fin n) → (Fin n → Bool) → Δ i} {d₁ d₀ : ∀ i, Δ i}
     {N : Fin (2 * n) → Finset (Fin (2 * n))} {π_lo d_bar α β : ℝ}
     (h : IsNetInterferenceDesign P W f d₁ d₀ N π_lo d_bar α β) (hn : 0 < n) (i : Fin n) :
-    0 < netProb₀ P W f d₀ i :=
-  (mul_pos h.π_lo_pos (Real.rpow_pos_of_pos (Nat.cast_pos.mpr hn) (-β))).trans_le (h.positivity₀ i)
+    0 < netProb₀ P W f d₀ i := by
+  exact (mul_pos h.π_lo_pos (Real.rpow_pos_of_pos (Nat.cast_pos.mpr hn) (-β))).trans_le
+    (h.positivity₀ i)
 end MeasurableDesign
 end ExposureDesign
 
@@ -404,6 +412,8 @@ private lemma hasDependencyNeighborhoods_netD_of_local_bernoulli {n : ℕ} {Δ :
     (hsymm : ∀ k l, l ∈ N k ↔ k ∈ N l)
     (hdisj : ∀ k l, l ∉ N k → Disjoint (A (unitOfNetIdx k)) (A (unitOfNetIdx l))) :
     HasDependencyNeighborhoods (bernoulliDesignMeasure pvec) (netD bernoulliCoord f d₁ d₀) N := by
+  have hber : (bernoulliCoord : Fin n → (Fin n → Bool) → Bool) = fun j ω ↦ ω j :=
+    funext fun j ↦ funext fun ω ↦ bernoulliCoord_apply j ω
   have hfactor (k : Fin (2 * n)) (S : Finset (Fin n)) (hsub : A (unitOfNetIdx k) ⊆ S)
       (ω : Fin n → Bool) : netD bernoulliCoord f d₁ d₀ k ω =
         netD bernoulliCoord f d₁ d₀ k (finsetBoolExt S (fun m : S ↦ ω m.1)) := by
@@ -412,13 +422,15 @@ private lemma hasDependencyNeighborhoods_netD_of_local_bernoulli {n : ℕ} {Δ :
     rcases fin_two_mul_cases k with ⟨i, rfl⟩ | ⟨i, rfl⟩
     · rw [unitOfNetIdx_netFirstIdx] at hsub
       have h1 : netExpBool bernoulliCoord f d₁ i ω =
-          netExpBool bernoulliCoord f d₁ i (finsetBoolExt S fun m : S ↦ ω m.1) :=
-        congrArg (fun x ↦ decide (x = d₁ i)) (hfeq i hsub)
+          netExpBool bernoulliCoord f d₁ i (finsetBoolExt S fun m : S ↦ ω m.1) := by
+        simp only [netExpBool_apply, bernoulliCoord_apply]
+        exact congrArg (fun x ↦ decide (x = d₁ i)) (hfeq i hsub)
       simp only [netD_netFirstIdx, boolIndicator_apply, h1]
     · rw [unitOfNetIdx_netSecondIdx] at hsub
       have h0 : netExpBool bernoulliCoord f d₀ i ω =
-          netExpBool bernoulliCoord f d₀ i (finsetBoolExt S fun m : S ↦ ω m.1) :=
-        congrArg (fun x ↦ decide (x = d₀ i)) (hfeq i hsub)
+          netExpBool bernoulliCoord f d₀ i (finsetBoolExt S fun m : S ↦ ω m.1) := by
+        simp only [netExpBool_apply, bernoulliCoord_apply]
+        exact congrArg (fun x ↦ decide (x = d₀ i)) (hfeq i hsub)
       simp only [netD_netSecondIdx, boolIndicator_apply, h0]
   refine ⟨measurable_netD measurable_bernoulliCoord f d₁ d₀, hself, hsymm, fun k ↦ ?_,
     fun k₁ k₂ ↦ ?_⟩
@@ -432,9 +444,13 @@ private lemma hasDependencyNeighborhoods_netD_of_local_bernoulli {n : ℕ} {Δ :
       ((measurable_netD measurable_pi_apply f d₁ d₀ k).comp (measurable_finsetBoolExt S))
       (measurable_pi_iff.mpr fun (l : {l : Fin (2 * n) // l ∉ N k}) ↦
         (measurable_netD measurable_pi_apply f d₁ d₀ l.1).comp (measurable_finsetBoolExt T))).congr
-      (Eventually.of_forall fun ω ↦ (hfactor k S Finset.Subset.rfl ω).symm)
-      (Eventually.of_forall fun ω ↦ funext fun l ↦ (hfactor l.1 T (Finset.subset_biUnion_of_mem
-        (fun m ↦ A (unitOfNetIdx m)) (Finset.mem_filter.mpr ⟨Finset.mem_univ l.1, l.2⟩)) ω).symm)
+      (Eventually.of_forall fun ω ↦ by
+        simp only [Function.comp_apply, bernoulliCoord_apply, ← hber]
+        exact (hfactor k S Finset.Subset.rfl ω).symm)
+      (Eventually.of_forall fun ω ↦ funext fun l ↦ by
+        simp only [Function.comp_apply, bernoulliCoord_apply, ← hber]
+        exact (hfactor l.1 T (Finset.subset_biUnion_of_mem
+          (fun m ↦ A (unitOfNetIdx m)) (Finset.mem_filter.mpr ⟨Finset.mem_univ l.1, l.2⟩)) ω).symm)
   · let S := A (unitOfNetIdx k₁) ∪ A (unitOfNetIdx k₂)
     let T := (Finset.univ.filter fun l : Fin (2 * n) ↦ l ∉ N k₁ ∪ N k₂).biUnion
       fun l ↦ A (unitOfNetIdx l)
@@ -450,15 +466,19 @@ private lemma hasDependencyNeighborhoods_netD_of_local_bernoulli {n : ℕ} {Δ :
         ((measurable_netD measurable_pi_apply f d₁ d₀ k₂).comp (measurable_finsetBoolExt S)))
       (measurable_pi_iff.mpr fun (l : {l : Fin (2 * n) // l ∉ N k₁ ∪ N k₂}) ↦
         (measurable_netD measurable_pi_apply f d₁ d₀ l.1).comp (measurable_finsetBoolExt T))).congr
-      (Eventually.of_forall fun ω ↦ Prod.ext (hfactor k₁ S Finset.subset_union_left ω).symm
-        (hfactor k₂ S Finset.subset_union_right ω).symm)
-      (Eventually.of_forall fun ω ↦ funext fun l ↦ (hfactor l.1 T (Finset.subset_biUnion_of_mem
-        (fun m ↦ A (unitOfNetIdx m)) (Finset.mem_filter.mpr ⟨Finset.mem_univ l.1, l.2⟩)) ω).symm)
+      (Eventually.of_forall fun ω ↦ by
+        simp only [Function.comp_apply, bernoulliCoord_apply, ← hber]
+        exact Prod.ext (hfactor k₁ S Finset.subset_union_left ω).symm
+          (hfactor k₂ S Finset.subset_union_right ω).symm)
+      (Eventually.of_forall fun ω ↦ funext fun l ↦ by
+        simp only [Function.comp_apply, bernoulliCoord_apply, ← hber]
+        exact (hfactor l.1 T (Finset.subset_biUnion_of_mem
+          (fun m ↦ A (unitOfNetIdx m)) (Finset.mem_filter.mpr ⟨Finset.mem_univ l.1, l.2⟩)) ω).symm)
 
 /-- Direct unit-level exposure mapping `f_i(w) = w_i` representing no interference (SUTVA). -/
 def sutvaExposure {n : ℕ} (i : Fin n) (w : Fin n → Bool) : Bool := w i
 @[simp, grind =] theorem sutvaExposure_apply {n : ℕ} (i : Fin n) (w : Fin n → Bool) :
-    sutvaExposure i w = w i := rfl
+    sutvaExposure i w = w i := by rfl
 theorem netExpBool_sutvaExposure_true {Ω : Type*} {n : ℕ} (W : Fin n → Ω → Bool)
     (i : Fin n) (ω : Ω) : netExpBool W sutvaExposure (fun _ ↦ true) i ω = W i ω := by
   simp only [netExpBool_apply, sutvaExposure_apply]; by_cases h : W i ω = true <;> simp [h]
@@ -506,8 +526,8 @@ theorem netOmega_sutvaExposure_blocks {Ω : Type*} {n : ℕ} [MeasurableSpace Ω
 for the `2n` SUTVA exposure indicators under independent Bernoulli assignment. -/
 def sutvaDepNbhd {n : ℕ} (k : Fin (2 * n)) : Finset (Fin (2 * n)) :=
   {netFirstIdx (unitOfNetIdx k), netSecondIdx (unitOfNetIdx k)}
-@[simp] theorem card_sutvaDepNbhd {n : ℕ} (k : Fin (2 * n)) : (sutvaDepNbhd k).card = 2 :=
-  Finset.card_pair (netFirstIdx_ne_netSecondIdx _ _)
+@[simp] theorem card_sutvaDepNbhd {n : ℕ} (k : Fin (2 * n)) : (sutvaDepNbhd k).card = 2 := by
+  exact Finset.card_pair (netFirstIdx_ne_netSecondIdx _ _)
 
 /-- Under symmetric Bernoulli(`1/2`) assignment, SUTVA satisfies `netProb₁ = 1/2`, `netProb₀ = 1/2`,
 and `IsNetInterferenceDesign` with dependency neighborhoods of cardinality `2`. -/
@@ -547,7 +567,7 @@ theorem isNetInterferenceDesign_sutva_bernoulliHalf (n : ℕ) :
 /-- Geodesic distance between units `i` and `j` on the `n`-cycle graph. -/
 def circleDist {n : ℕ} (i j : Fin n) : ℕ := min ((i.1 + n - j.1) % n) ((j.1 + n - i.1) % n)
 theorem circleDist_def {n : ℕ} (i j : Fin n) :
-    circleDist i j = min ((i.1 + n - j.1) % n) ((j.1 + n - i.1) % n) := rfl
+    circleDist i j = min ((i.1 + n - j.1) % n) ((j.1 + n - i.1) % n) := by rfl
 
 private lemma mod_add_sub_fin {n : ℕ} (a b : Fin n) :
     (a.1 + n - b.1) % n = if b.1 ≤ a.1 then a.1 - b.1 else a.1 + n - b.1 := by
@@ -562,7 +582,8 @@ private lemma circleDist_eq_ite {n : ℕ} (i j : Fin n) :
 
 @[simp] theorem circleDist_self {n : ℕ} (i : Fin n) : circleDist i i = 0 := by
   simp [circleDist_eq_ite]
-theorem circleDist_comm {n : ℕ} (i j : Fin n) : circleDist i j = circleDist j i := Nat.min_comm _ _
+theorem circleDist_comm {n : ℕ} (i j : Fin n) : circleDist i j = circleDist j i := by
+  exact Nat.min_comm _ _
 theorem circleDist_triangle {n : ℕ} (i j k : Fin n) :
     circleDist i k ≤ circleDist i j + circleDist j k := by
   simp only [circleDist_eq_ite]; split_ifs <;> omega
@@ -571,12 +592,12 @@ theorem circleDist_triangle {n : ℕ} (i j k : Fin n) :
 def circlePrev {n : ℕ} (hn : 5 ≤ n) (i : Fin n) : Fin n :=
   ⟨(i.1 + n - 1) % n, Nat.mod_lt _ (by omega)⟩
 theorem circlePrev_def {n : ℕ} (hn : 5 ≤ n) (i : Fin n) :
-    circlePrev hn i = ⟨(i.1 + n - 1) % n, Nat.mod_lt _ (by omega)⟩ := rfl
+    circlePrev hn i = ⟨(i.1 + n - 1) % n, Nat.mod_lt _ (by omega)⟩ := by rfl
 /-- Successor `(i + 1) mod n` on the `n`-cycle (`n ≥ 5`). -/
 def circleNext {n : ℕ} (hn : 5 ≤ n) (i : Fin n) : Fin n :=
   ⟨(i.1 + 1) % n, Nat.mod_lt _ (by omega)⟩
 theorem circleNext_def {n : ℕ} (hn : 5 ≤ n) (i : Fin n) :
-    circleNext hn i = ⟨(i.1 + 1) % n, Nat.mod_lt _ (by omega)⟩ := rfl
+    circleNext hn i = ⟨(i.1 + 1) % n, Nat.mod_lt _ (by omega)⟩ := by rfl
 
 private lemma val_circlePrev {n : ℕ} (hn : 5 ≤ n) (i : Fin n) :
     (circlePrev hn i).1 = if i.1 = 0 then n - 1 else i.1 - 1 := by
@@ -593,7 +614,7 @@ private lemma val_circleNext {n : ℕ} (hn : 5 ≤ n) (i : Fin n) :
 def circleAdj {n : ℕ} (hn : 5 ≤ n) (i : Fin n) : Finset (Fin n) :=
   {circlePrev hn i, i, circleNext hn i}
 theorem circleAdj_def {n : ℕ} (hn : 5 ≤ n) (i : Fin n) :
-    circleAdj hn i = {circlePrev hn i, i, circleNext hn i} := rfl
+    circleAdj hn i = {circlePrev hn i, i, circleNext hn i} := by rfl
 
 /-- Membership in `circleAdj hn i` is equivalent to `circleDist i j ≤ 1`. -/
 theorem mem_circleAdj_iff {n : ℕ} (hn : 5 ≤ n) (i j : Fin n) :
@@ -613,21 +634,21 @@ theorem mem_circleAdj_iff {n : ℕ} (hn : 5 ≤ n) (i j : Fin n) :
 def circleExposure {n : ℕ} (hn : 5 ≤ n) (i : Fin n) (w : Fin n → Bool) :
     circleAdj hn i → Bool := fun j ↦ w j.1
 theorem circleExposure_def {n : ℕ} (hn : 5 ≤ n) (i : Fin n) (w : Fin n → Bool) :
-    circleExposure hn i w = fun j ↦ w j.1 := rfl
+    circleExposure hn i w = fun j ↦ w j.1 := by rfl
 /-- All-treated neighborhood exposure profile $\mathbf{1}_{\mathcal{A}_i}$. -/
 def circleAllTreated {n : ℕ} (hn : 5 ≤ n) (i : Fin n) : circleAdj hn i → Bool := fun _ ↦ true
 theorem circleAllTreated_def {n : ℕ} (hn : 5 ≤ n) (i : Fin n) :
-    circleAllTreated hn i = fun _ ↦ true := rfl
+    circleAllTreated hn i = fun _ ↦ true := by rfl
 /-- All-control neighborhood exposure profile $\mathbf{0}_{\mathcal{A}_i}$. -/
 def circleAllControl {n : ℕ} (hn : 5 ≤ n) (i : Fin n) : circleAdj hn i → Bool := fun _ ↦ false
 theorem circleAllControl_def {n : ℕ} (hn : 5 ≤ n) (i : Fin n) :
-    circleAllControl hn i = fun _ ↦ false := rfl
+    circleAllControl hn i = fun _ ↦ false := by rfl
 /-- Dependency neighborhood `{l | circleDist (unitOfNetIdx k) (unitOfNetIdx l) ≤ 2}` (`n ≥ 5`). -/
 def circleDepNbhd {n : ℕ} (_hn : 5 ≤ n) (k : Fin (2 * n)) : Finset (Fin (2 * n)) :=
   Finset.univ.filter fun l ↦ circleDist (unitOfNetIdx k) (unitOfNetIdx l) ≤ 2
 theorem circleDepNbhd_def {n : ℕ} (hn : 5 ≤ n) (k : Fin (2 * n)) :
     circleDepNbhd hn k =
-      Finset.univ.filter fun l ↦ circleDist (unitOfNetIdx k) (unitOfNetIdx l) ≤ 2 := rfl
+      Finset.univ.filter fun l ↦ circleDist (unitOfNetIdx k) (unitOfNetIdx l) ≤ 2 := by rfl
 
 private lemma circleShift_mod {n : ℕ} (hn : 5 ≤ n) (i : Fin n) {x : ℕ} (hx : x < 5) :
     (i.1 + n + x - 2) % n = if i.1 + x < 2 then i.1 + n + x - 2
@@ -729,8 +750,8 @@ private lemma card_inter_circleAdj {n : ℕ} (hn : 5 ≤ n) (i j : Fin n) :
     have htri := circleDist_triangle i m j; rw [circleDist_comm m j] at htri; omega
 
 private lemma circleExposure_eq_iff {n : ℕ} (hn : 5 ≤ n) (i : Fin n) (w : Fin n → Bool) (b : Bool) :
-    (circleExposure hn i w = fun _ ↦ b) ↔ ∀ m ∈ circleAdj hn i, w m = b :=
-  ⟨fun h m hm ↦ congrFun h ⟨m, hm⟩, fun h ↦ funext fun m ↦ h m.1 m.2⟩
+    (circleExposure hn i w = fun _ ↦ b) ↔ ∀ m ∈ circleAdj hn i, w m = b := by
+  exact ⟨fun h m hm ↦ congrFun h ⟨m, hm⟩, fun h ↦ funext fun m ↦ h m.1 m.2⟩
 
 /-- Exact marginal probabilities (`1 / 8`), block covariance entries (`Ω^{(1)}` and `Ω^{(2)}`), and
 `IsNetInterferenceDesign` verification (neighborhood size `10`) for circle-network neighborhood
@@ -767,7 +788,8 @@ theorem circleNetwork_bernoulliHalf_properties {n : ℕ} (hn : 5 ≤ n) :
           Set.ext fun ω ↦ circleExposure_eq_iff hn i ω b, hcyl, card_circleAdj hn i]; norm_num
   have hexp_iff (b : Bool) (m : Fin n) (ω : Fin n → Bool) :
       netExpBool bernoulliCoord (circleExposure hn) (fun _ _ ↦ b) m ω = true ↔
-        circleExposure hn m ω = fun _ ↦ b := decide_eq_true_iff
+        circleExposure hn m ω = fun _ ↦ b := by
+    simp only [netExpBool_apply, bernoulliCoord_apply, decide_eq_true_eq]
   have hexp_set (b : Bool) (i : Fin n) :
       {ω : Fin n → Bool |
           netExpBool bernoulliCoord (circleExposure hn) (fun _ _ ↦ b) i ω = true} =
@@ -848,11 +870,17 @@ theorem circleNetwork_bernoulliHalf_properties {n : ℕ} (hn : 5 ≤ n) :
       simpa [covMatrixOfRV_apply, hd1, hd0] using covMatrixOfRV_eq_zero_of_not_mem hdep
         (netD_mem_Icc bernoulliCoord (circleExposure hn) (circleAllTreated hn)
           (circleAllControl hn)) hnot
-  refine ⟨fun i ↦ hprob true i, fun i ↦ hprob false i, fun i j ↦ ?_,
-    ⟨by norm_num, le_rfl, zero_lt_one, fun i ↦ by rw [show netProb₁ P bernoulliCoord
-      (circleExposure hn) (circleAllTreated hn) i = 1 / 8 from hprob true i]; norm_num,
-      fun i ↦ by rw [show netProb₀ P bernoulliCoord (circleExposure hn) (circleAllControl hn) i =
-        1 / 8 from hprob false i]; norm_num,
+  have hp1 (i : Fin n) : netProb₁ P bernoulliCoord (circleExposure hn) (circleAllTreated hn) i =
+      1 / 8 := by
+    simp only [netProb₁_def, bernoulliCoord_apply, circleAllTreated_def]
+    exact hprob true i
+  have hp0 (i : Fin n) : netProb₀ P bernoulliCoord (circleExposure hn) (circleAllControl hn) i =
+      1 / 8 := by
+    simp only [netProb₀_def, bernoulliCoord_apply, circleAllControl_def]
+    exact hprob false i
+  refine ⟨hp1, hp0, fun i j ↦ ?_,
+    ⟨by norm_num, le_rfl, zero_lt_one, fun i ↦ by rw [hp1 i]; norm_num,
+      fun i ↦ by rw [hp0 i]; norm_num,
       by norm_num, le_rfl, zero_lt_one, measurable_bernoulliCoord, hdep,
       fun k ↦ by rw [card_circleDepNbhd hn k]; norm_num⟩⟩
   refine ⟨by simpa only [Ω, netOmega, covMatrixOfRV_apply, hd1] using hsame true i j,

@@ -1,5 +1,7 @@
 # Group Maps on Initial Intervals (`arXiv:2610.12087v1`)
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 This directory contains a complete, unconditional Lean 4 formalization of John M. Campbell's
 resolution of the 1990 Forcade–Pollington conjecture on group maps over initial integer intervals,
 verified under standard Lean axioms (`propext`, `Classical.choice`, and `Quot.sound` only, with

@@ -1,5 +1,7 @@
 # Reachability under Arc Crossing Changes (`arXiv:2608.07319v1`)
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of every compiled definition, lemma, proposition, theorem, corollary, remark, and worked example in Bo Chen, Jinbo Geng, and Zerui Wu, *Reachability under Arc Crossing Changes* (`arXiv:2608.07319v1`, `reachability_under_arc_crossing_changes.tex`), proved strictly under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`) with zero axiomatized claims and zero open-conjecture hypotheses.
 
 ## Source & Attribution

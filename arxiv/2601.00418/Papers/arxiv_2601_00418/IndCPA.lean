@@ -15,10 +15,9 @@ public import Cslib.Crypto.Negligible
 public import Cslib.Crypto.Protocols.PerfectSecrecy.Basic
 public import Cslib.Probability.PMF
 public import CslibFrontier.Crypto.Game
-public import CslibFrontier.Crypto.Game.HiddenBit
 public import CslibFrontier.Crypto.Primitives.PRF.Finite
 public import Papers.arxiv_2601_00418.Correctness
-import Mathlib.Data.FinEnum
+import CslibFrontier.Crypto.Game.HiddenBit
 import Mathlib.Data.Fintype.Card
 import Mathlib.Data.Fintype.Pi
 
@@ -39,8 +38,10 @@ Formalizes Theorem 3 (`thm:indcpa`, `main.tex:409-436`) and the PRF preliminary 
 - `Papers.arxiv_2601_00418.ProbIndCpaAdversary`, `indcpaExperimentPRF`, `indcpaToPrfAdversary`:
   probabilistic IND-CPA experiment for general keyed obfuscation families `F` and its explicit
   1-query `Cslib.Crypto.PRF.Adversary` reduction
-- `Papers.arxiv_2601_00418.threeQueryAffineDistinguisher`:
-  explicit 3-query `Cslib.Crypto.PRF.Adversary` against the affine family `(λ, r) ↦ λ · x + r`
+- `Papers.arxiv_2601_00418.threeQueryAffineDistinguisher`,
+  `Papers.arxiv_2601_00418.twoQueryAffineDistinguisherP2`:
+  explicit 3-query (`p ≥ 3`) and 2-query (`p = 2`) `Cslib.Crypto.PRF.Adversary` distinguishers
+  against the affine family `(λ, r) ↦ λ · x + r`
 
 ## Main results
 
@@ -59,11 +60,14 @@ Formalizes Theorem 3 (`thm:indcpa`, `main.tex:409-436`) and the PRF preliminary 
   Theorem 3 for general keyed PRF families `F` — exact equality between the CPPDD IND-CPA
   guessing advantage and `Cslib.Crypto.PRF.advantage F (indcpaToPrfAdversary ...)`, yielding
   asymptotic IND-CPA security from PRF security
-- `Papers.arxiv_2601_00418.affine_not_multiquery_prf_three_queries`:
-  formalization note on Section 5.1 (`main.tex:327`), showing the affine family achieves exact
-  3-query PRF advantage `1 - p^(-D)` for `p ≥ 3, D ≥ 1` while having `0` 1-query advantage
-- `Papers.arxiv_2601_00418.indcpa_nonvacuity`:
-  concrete unconditional witness verifying both security theorems and the 3-query bound
+- `Papers.arxiv_2601_00418.affine_not_multiquery_prf_three_queries`,
+  `Papers.arxiv_2601_00418.affine_not_multiquery_prf_two_queries_p2`:
+  formalization notes on Section 5.1 (`main.tex:327`), showing the affine family achieves exact
+  3-query PRF advantage `1 - p^(-D)` for `p ≥ 3, D ≥ 1` (and 2-query advantage `1 - 2^(-D)` for
+  `p = 2, D ≥ 1`) while having `0` 1-query advantage
+- `Papers.arxiv_2601_00418.indcpa_nonvacuity`,
+  `Papers.arxiv_2601_00418.indcpa_affine_nonvacuity`:
+  concrete unconditional witnesses verifying both security theorems and the 3-query bound
 -/
 
 public section
@@ -105,6 +109,13 @@ noncomputable def affineObfEncScheme (p D : ℕ) [NeZero p] :
     EncScheme (Fin D → ZMod p) (ObfKey p D) (Fin D → ZMod p) :=
   EncScheme.ofPure (PMF.uniformOfFintype (ObfKey p D)) obfuscate deobfuscate
     correctness_deobfuscation
+
+/-- Unfolding equation for `affineObfEncScheme`. -/
+theorem affineObfEncScheme_eq (p D : ℕ) [NeZero p] :
+    affineObfEncScheme p D =
+      EncScheme.ofPure (PMF.uniformOfFintype (ObfKey p D)) obfuscate deobfuscate
+        correctness_deobfuscation := by
+  rfl
 
 /-- Ciphertext distribution of `affineObfEncScheme` is uniform on `𝔽_p^D` for every message. -/
 theorem affineObfEncScheme_ciphertextDist {p D : ℕ} [NeZero p] (x : Fin D → ZMod p) :
@@ -237,6 +248,87 @@ def buildAdversaryView {N p D : ℕ} [Fact p.Prime] {α : Type*}
     opCodes := θ
     consensusKeys := kc }
 
+/-- Unfolding equation for `buildAdversaryView`. -/
+theorem buildAdversaryView_eq {N p D : ℕ} [Fact p.Prime] {α : Type*}
+    (H : ZMod p → α) (k : Fin N)
+    (corruptedData : {i : Fin N // i ≠ k} → (Fin D → ZMod p))
+    (corruptedKeys : {i : Fin N // i ≠ k} → ObfKey p D)
+    (θ : Fin N → OpCode) (kc : Fin N → Fin D → ZMod p)
+    (ok : Fin D → ZMod p) :
+    buildAdversaryView H k corruptedData corruptedKeys θ kc ok =
+      let obf : Fin N → Fin D → ZMod p := fun i =>
+        if h : i = k then ok else obfuscate (corruptedKeys ⟨i, h⟩) (corruptedData ⟨i, h⟩)
+      let L₀ := initialAggregate obf
+      { consensusLocked := consensusLockedVec L₀ θ kc
+        stepChecksums := coordStepChecksums H L₀ θ kc
+        corruptedObf := fun i => obfuscate (corruptedKeys i) (corruptedData i)
+        corruptedObfKeys := corruptedKeys
+        opCodes := θ
+        consensusKeys := kc } := by
+  rfl
+
+/-- Field projection for `(buildAdversaryView ...).consensusLocked`. -/
+theorem buildAdversaryView_consensusLocked {N p D : ℕ} [Fact p.Prime] {α : Type*}
+    (H : ZMod p → α) (k : Fin N)
+    (corruptedData : {i : Fin N // i ≠ k} → (Fin D → ZMod p))
+    (corruptedKeys : {i : Fin N // i ≠ k} → ObfKey p D)
+    (θ : Fin N → OpCode) (kc : Fin N → Fin D → ZMod p)
+    (ok : Fin D → ZMod p) :
+    (buildAdversaryView H k corruptedData corruptedKeys θ kc ok).consensusLocked =
+      consensusLockedVec (initialAggregate fun i =>
+        if h : i = k then ok else obfuscate (corruptedKeys ⟨i, h⟩) (corruptedData ⟨i, h⟩))
+        θ kc := by rfl
+
+/-- Field projection for `(buildAdversaryView ...).stepChecksums`. -/
+theorem buildAdversaryView_stepChecksums {N p D : ℕ} [Fact p.Prime] {α : Type*}
+    (H : ZMod p → α) (k : Fin N)
+    (corruptedData : {i : Fin N // i ≠ k} → (Fin D → ZMod p))
+    (corruptedKeys : {i : Fin N // i ≠ k} → ObfKey p D)
+    (θ : Fin N → OpCode) (kc : Fin N → Fin D → ZMod p)
+    (ok : Fin D → ZMod p) :
+    (buildAdversaryView H k corruptedData corruptedKeys θ kc ok).stepChecksums =
+      coordStepChecksums H (initialAggregate fun i =>
+        if h : i = k then ok else obfuscate (corruptedKeys ⟨i, h⟩) (corruptedData ⟨i, h⟩))
+        θ kc := by rfl
+
+/-- Field projection for `(buildAdversaryView ...).corruptedObf`. -/
+theorem buildAdversaryView_corruptedObf {N p D : ℕ} [Fact p.Prime] {α : Type*}
+    (H : ZMod p → α) (k : Fin N)
+    (corruptedData : {i : Fin N // i ≠ k} → (Fin D → ZMod p))
+    (corruptedKeys : {i : Fin N // i ≠ k} → ObfKey p D)
+    (θ : Fin N → OpCode) (kc : Fin N → Fin D → ZMod p)
+    (ok : Fin D → ZMod p) (i : {i : Fin N // i ≠ k}) :
+    (buildAdversaryView H k corruptedData corruptedKeys θ kc ok).corruptedObf i =
+      obfuscate (corruptedKeys i) (corruptedData i) := by rfl
+
+/-- Field projection for `(buildAdversaryView ...).corruptedObfKeys`. -/
+theorem buildAdversaryView_corruptedObfKeys {N p D : ℕ} [Fact p.Prime] {α : Type*}
+    (H : ZMod p → α) (k : Fin N)
+    (corruptedData : {i : Fin N // i ≠ k} → (Fin D → ZMod p))
+    (corruptedKeys : {i : Fin N // i ≠ k} → ObfKey p D)
+    (θ : Fin N → OpCode) (kc : Fin N → Fin D → ZMod p)
+    (ok : Fin D → ZMod p) :
+    (buildAdversaryView H k corruptedData corruptedKeys θ kc ok).corruptedObfKeys =
+      corruptedKeys := by rfl
+
+/-- Field projection for `(buildAdversaryView ...).opCodes`. -/
+theorem buildAdversaryView_opCodes {N p D : ℕ} [Fact p.Prime] {α : Type*}
+    (H : ZMod p → α) (k : Fin N)
+    (corruptedData : {i : Fin N // i ≠ k} → (Fin D → ZMod p))
+    (corruptedKeys : {i : Fin N // i ≠ k} → ObfKey p D)
+    (θ : Fin N → OpCode) (kc : Fin N → Fin D → ZMod p)
+    (ok : Fin D → ZMod p) :
+    (buildAdversaryView H k corruptedData corruptedKeys θ kc ok).opCodes = θ := by rfl
+
+/-- Field projection for `(buildAdversaryView ...).consensusKeys`. -/
+theorem buildAdversaryView_consensusKeys {N p D : ℕ} [Fact p.Prime] {α : Type*}
+    (H : ZMod p → α) (k : Fin N)
+    (corruptedData : {i : Fin N // i ≠ k} → (Fin D → ZMod p))
+    (corruptedKeys : {i : Fin N // i ≠ k} → ObfKey p D)
+    (θ : Fin N → OpCode) (kc : Fin N → Fin D → ZMod p)
+    (ok : Fin D → ZMod p) :
+    (buildAdversaryView H k corruptedData corruptedKeys θ kc ok).consensusKeys = kc := by rfl
+
 /-- The full adversary view distribution under fresh uniform affine keys `(λ_k, r_k)` is
 identical for every honest payload `x` (equal to the view induced by uniform `U ∈ 𝔽_p^D`). -/
 theorem indcpa_view_dist_indep {N p D : ℕ} [Fact p.Prime] {α : Type*}
@@ -276,6 +368,22 @@ noncomputable def indcpaGameAffine {N p D : ℕ} [Fact p.Prime] {State α : Type
         let ok := obfuscate key (if b then d1 else d0)
         let view := buildAdversaryView H k corruptedData corruptedKeys θ kc ok
         (adv.guess st view).map fun b' => (b' == b)
+
+/-- Unfolding equation for `indcpaGameAffine`. -/
+theorem indcpaGameAffine_eq {N p D : ℕ} [Fact p.Prime] {State α : Type*}
+    (H : ZMod p → α) (k : Fin N)
+    (corruptedData : {i : Fin N // i ≠ k} → (Fin D → ZMod p))
+    (corruptedKeys : {i : Fin N // i ≠ k} → ObfKey p D)
+    (θ : Fin N → OpCode) (kc : Fin N → Fin D → ZMod p)
+    (adv : IndCpaAdversary State α N p D k) :
+    indcpaGameAffine H k corruptedData corruptedKeys θ kc adv =
+      (PMF.uniformOfFintype Bool).bind fun b =>
+        adv.choose.bind fun ⟨⟨d0, d1⟩, st⟩ =>
+          (PMF.uniformOfFintype (ObfKey p D)).bind fun key =>
+            let ok := obfuscate key (if b then d1 else d0)
+            let view := buildAdversaryView H k corruptedData corruptedKeys θ kc ok
+            (adv.guess st view).map fun b' => (b' == b) := by
+  rfl
 
 /-- **Theorem 3 (IND-CPA Semantic Security, Affine Information-Theoretic Form)**
 (`thm:indcpa`, `main.tex:413-436`): with freshly sampled uniform obfuscation keys
@@ -371,6 +479,26 @@ noncomputable def indcpaExperimentPRF {Key State α : Type} [Fintype Key] [Nonem
   let b' ← adv.guess st view
   pure (b' == b)
 
+/-- Unfolding equation for `indcpaExperimentPRF`. -/
+theorem indcpaExperimentPRF_eq {Key State α : Type} [Fintype Key] [Nonempty Key]
+    {N p D : ℕ} [Fact p.Prime]
+    (F : Key → (Fin D → ZMod p) → (Fin D → ZMod p))
+    (H : ZMod p → α) (k : Fin N)
+    (corruptedData : {i : Fin N // i ≠ k} → (Fin D → ZMod p))
+    (corruptedKeys : {i : Fin N // i ≠ k} → ObfKey p D)
+    (θ : Fin N → OpCode) (kc : Fin N → Fin D → ZMod p)
+    (adv : ProbIndCpaAdversary State α N p D k) :
+    indcpaExperimentPRF F H k corruptedData corruptedKeys θ kc adv =
+      (do
+        let s ← ProbComp.uniform Key
+        let b ← ProbComp.uniform Bool
+        let ⟨⟨d0, d1⟩, st⟩ ← adv.choose
+        let ok := F s (if b then d1 else d0)
+        let view := buildAdversaryView H k corruptedData corruptedKeys θ kc ok
+        let b' ← adv.guess st view
+        pure (b' == b)) := by
+  rfl
+
 /-- Explicit 1-query `Cslib.Crypto.PRF.Adversary` reduction constructed from a CPPDD IND-CPA
 adversary (`main.tex:427-436`): queries the PRF oracle once on `D_k^b`, constructs the full
 protocol view, and checks whether `adv` guesses `b`. -/
@@ -390,6 +518,24 @@ noncomputable def indcpaToPrfAdversary {State α : Type} {N p D : ℕ} [Fact p.P
     let b' ← ProbOracleComp.sample (adv.guess choice.2 view)
     pure (b' == b) : ProbOracleComp (fun _ : Fin D → ZMod p => Fin D → ZMod p) Bool)
 
+/-- Unfolding equation for `indcpaToPrfAdversary`. -/
+theorem indcpaToPrfAdversary_eq {State α : Type} {N p D : ℕ} [Fact p.Prime]
+    (H : ZMod p → α) (k : Fin N)
+    (corruptedData : {i : Fin N // i ≠ k} → (Fin D → ZMod p))
+    (corruptedKeys : {i : Fin N // i ≠ k} → ObfKey p D)
+    (θ : Fin N → OpCode) (kc : Fin N → Fin D → ZMod p)
+    (adv : ProbIndCpaAdversary State α N p D k) :
+    indcpaToPrfAdversary H k corruptedData corruptedKeys θ kc adv =
+      (do
+        let b ← ProbOracleComp.sample (ProbComp.uniform Bool)
+        let choice ← ProbOracleComp.sample adv.choose
+        let ok ← ProbOracleComp.query (spec := fun _ : Fin D → ZMod p => Fin D → ZMod p)
+          (if b then choice.1.2 else choice.1.1)
+        let view := buildAdversaryView H k corruptedData corruptedKeys θ kc ok
+        let b' ← ProbOracleComp.sample (adv.guess choice.2 view)
+        pure (b' == b) : ProbOracleComp (fun _ : Fin D → ZMod p => Fin D → ZMod p) Bool) := by
+  rfl
+
 /-- Running `PRF.realExperiment F` on `indcpaToPrfAdversary` equals `indcpaExperimentPRF F`. -/
 theorem prf_realExperiment_indcpa_eq {Key State α : Type} [Fintype Key] [Nonempty Key]
     {N p D : ℕ} [Fact p.Prime]
@@ -401,6 +547,7 @@ theorem prf_realExperiment_indcpa_eq {Key State α : Type} [Fintype Key] [Nonemp
     (adv : ProbIndCpaAdversary State α N p D k) :
     PRF.realExperiment F (indcpaToPrfAdversary H k corruptedData corruptedKeys θ kc adv) =
       indcpaExperimentPRF F H k corruptedData corruptedKeys θ kc adv := by
+  have _ := (adv.choose, adv.guess)
   simp only [PRF.realExperiment, indcpaToPrfAdversary, indcpaExperimentPRF,
     ProbOracleComp.run_bind, ProbOracleComp.run_sample, ProbOracleComp.run_query,
     ProbOracleComp.run_pure, pure_bind]
@@ -458,7 +605,9 @@ theorem theorem_indcpa_prf_reduction {Key State α : Type} [Fintype Key] [Nonemp
     Game.guessingAdvantage
       (ProbComp.eval (indcpaExperimentPRF F H k corruptedData corruptedKeys θ kc adv)) =
       PRF.advantage F (indcpaToPrfAdversary H k corruptedData corruptedKeys θ kc adv) := by
-  rw [PRF.advantage, prf_realExperiment_indcpa_eq, eval_prf_idealExperiment_indcpa]
+  rw [PRF.advantage,
+    prf_realExperiment_indcpa_eq F H k corruptedData corruptedKeys θ kc adv,
+    eval_prf_idealExperiment_indcpa H k corruptedData corruptedKeys θ kc adv]
 
 /-- **Theorem 3 (Asymptotic IND-CPA from Secure PRF)** (`thm:indcpa`, `main.tex:413-436`):
 given a family of CPPDD setups and keyed obfuscation families `F n`, if `F` is a secure PRF
@@ -496,6 +645,10 @@ theorem theorem_indcpa_of_secure_prf
 /-- The affine family `F_{(λ, r)}(x) = λ · x + r` described in Section 5.1 (`main.tex:327`). -/
 def affinePrfFamily (p D : ℕ) : ObfKey p D → (Fin D → ZMod p) → (Fin D → ZMod p) :=
   obfuscate
+
+/-- Evaluation formula for `affinePrfFamily`. -/
+theorem affinePrfFamily_apply (p D : ℕ) (key : ObfKey p D) (x : Fin D → ZMod p) :
+    affinePrfFamily p D key x = obfuscate key x := by rfl
 
 /-- On the single-query reduction `indcpaToPrfAdversary`, the affine family has exact PRF
 advantage `0` (explaining why single-session IND-CPA holds unconditionally). -/
@@ -537,6 +690,20 @@ def threeQueryAffineDistinguisher (p D : ℕ) :
       (fun _ => (2 : ZMod p))
     pure (decide (y2 - y0 = fun d => (2 : ZMod p) * (y1 d - y0 d))) :
     ProbOracleComp (fun _ : Fin D → ZMod p => Fin D → ZMod p) Bool)
+
+/-- Unfolding equation for `threeQueryAffineDistinguisher`. -/
+theorem threeQueryAffineDistinguisher_eq (p D : ℕ) :
+    threeQueryAffineDistinguisher p D =
+      (do
+        let y0 ← ProbOracleComp.query (spec := fun _ : Fin D → ZMod p => Fin D → ZMod p)
+          (fun _ => (0 : ZMod p))
+        let y1 ← ProbOracleComp.query (spec := fun _ : Fin D → ZMod p => Fin D → ZMod p)
+          (fun _ => (1 : ZMod p))
+        let y2 ← ProbOracleComp.query (spec := fun _ : Fin D → ZMod p => Fin D → ZMod p)
+          (fun _ => (2 : ZMod p))
+        pure (decide (y2 - y0 = fun d => (2 : ZMod p) * (y1 d - y0 d))) :
+        ProbOracleComp (fun _ : Fin D → ZMod p => Fin D → ZMod p) Bool) := by
+  rfl
 
 /-- Formalization note on Section 5.1 (`main.tex:327`): for every prime `p ≥ 3` and dimension
 `D ≥ 1`, the affine family `F_{(λ, r)}(x) = λ · x + r` is **not** a secure multi-query PRF:
@@ -676,18 +843,149 @@ theorem affine_not_multiquery_prf_three_queries {p D : ℕ} [Fact p.Prime]
     exact inv_anti₀ (by norm_num) (by exact_mod_cast hpD_ge)
   linarith
 
+/-- Explicit 2-query `Cslib.Crypto.PRF.Adversary` for `𝔽_2^D` querying `0, 1` and testing
+`f(1) - f(0) = 1` (since `𝔽_2^× = {1}`). -/
+def twoQueryAffineDistinguisherP2 (D : ℕ) :
+    PRF.Adversary (Fin D → ZMod 2) (Fin D → ZMod 2) :=
+  (do
+    let y0 ← ProbOracleComp.query (spec := fun _ : Fin D → ZMod 2 => Fin D → ZMod 2)
+      (fun _ => (0 : ZMod 2))
+    let y1 ← ProbOracleComp.query (spec := fun _ : Fin D → ZMod 2 => Fin D → ZMod 2)
+      (fun _ => (1 : ZMod 2))
+    pure (decide (y1 - y0 = fun _ => (1 : ZMod 2))) :
+    ProbOracleComp (fun _ : Fin D → ZMod 2 => Fin D → ZMod 2) Bool)
+
+/-- Unfolding equation for `twoQueryAffineDistinguisherP2`. -/
+theorem twoQueryAffineDistinguisherP2_eq (D : ℕ) :
+    twoQueryAffineDistinguisherP2 D =
+      (do
+        let y0 ← ProbOracleComp.query (spec := fun _ : Fin D → ZMod 2 => Fin D → ZMod 2)
+          (fun _ => (0 : ZMod 2))
+        let y1 ← ProbOracleComp.query (spec := fun _ : Fin D → ZMod 2 => Fin D → ZMod 2)
+          (fun _ => (1 : ZMod 2))
+        pure (decide (y1 - y0 = fun _ => (1 : ZMod 2))) :
+        ProbOracleComp (fun _ : Fin D → ZMod 2 => Fin D → ZMod 2) Bool) := by
+  rfl
+
+/-- Companion to `affine_not_multiquery_prf_three_queries` for prime `p = 2` and `D ≥ 1`:
+2 queries already achieve exact PRF advantage `1 - 2^(-D) ≥ 1/2`. -/
+theorem affine_not_multiquery_prf_two_queries_p2 {D : ℕ} (hD : 1 ≤ D) :
+    PRF.advantage (affinePrfFamily 2 D) (twoQueryAffineDistinguisherP2 D) =
+      1 - ((2 ^ D : ℕ) : ℝ≥0)⁻¹ ∧
+      (1 : ℝ) / 2 ≤
+        (PRF.advantage (affinePrfFamily 2 D) (twoQueryAffineDistinguisherP2 D) : ℝ) := by
+  let _ : Fact (Nat.Prime 2) := ⟨by decide⟩
+  let x0 : Fin D → ZMod 2 := fun _ => 0
+  let x1 : Fin D → ZMod 2 := fun _ => 1
+  have h10 : x1 ≠ x0 := by
+    intro h
+    have h0 := congrFun h ⟨0, by omega⟩
+    exact one_ne_zero h0
+  have hreal : ProbComp.eval
+      (PRF.realExperiment (affinePrfFamily 2 D) (twoQueryAffineDistinguisherP2 D)) =
+      PMF.pure true := by
+    simp only [PRF.realExperiment, twoQueryAffineDistinguisherP2, ProbOracleComp.run_bind,
+      ProbOracleComp.run_query, ProbOracleComp.run_pure, pure_bind, ProbComp.eval_bind,
+      ProbComp.eval_uniform, ProbComp.eval_pure]
+    have haff : ∀ key : ObfKey 2 D,
+        decide (affinePrfFamily 2 D key x1 - affinePrfFamily 2 D key x0 =
+          fun _ => (1 : ZMod 2)) = true := by
+      intro key
+      rw [decide_eq_true_eq]
+      funext d
+      have hlam : (key.lam : ZMod 2) = 1 := by
+        have hlt : (key.lam : ZMod 2).val < 2 := ZMod.val_lt _
+        have hne0 : (key.lam : ZMod 2).val ≠ 0 := by
+          intro h
+          apply key.lam.ne_zero
+          rw [← ZMod.natCast_zmod_val (key.lam : ZMod 2), h]
+          rfl
+        have hv : (key.lam : ZMod 2).val = 1 := by omega
+        rw [← ZMod.natCast_zmod_val (key.lam : ZMod 2), hv]
+        rfl
+      simp only [Pi.sub_apply, affinePrfFamily, obfuscate_apply, x0, x1, hlam]
+      ring
+    change (PMF.uniformOfFintype (ObfKey 2 D)).bind
+      (fun key => PMF.pure (decide (affinePrfFamily 2 D key x1 - affinePrfFamily 2 D key x0 =
+        fun _ => (1 : ZMod 2)))) = PMF.pure true
+    simp_rw [haff]
+    exact PMF.bind_const _ _
+  have hideal_true :
+      ProbComp.eval (PRF.idealExperiment (twoQueryAffineDistinguisherP2 D)) true =
+        ((2 ^ D : ℕ) : ℝ≥0∞)⁻¹ := by
+    rw [PRF.eval_idealExperiment_eq_runWith_memoize]
+    simp only [twoQueryAffineDistinguisherP2, ProbOracleComp.runWith_bind,
+      ProbOracleComp.runWith_query, ProbOracleComp.runWith_pure, memoize_of_none _ _ [] rfl,
+      PMF.monad_bind_eq_bind, PMF.monad_pure_eq_pure, PMF.map_bind, PMF.pure_map,
+      PMF.bind_bind, PMF.pure_bind]
+    rw [PMF.bind_apply]
+    have hstep0 : ∀ y0 : Fin D → ZMod 2,
+        ((memoize (fun _ => PMF.uniformOfFintype (Fin D → ZMod 2)) x1 [(x0, y0)]).bind
+          fun p1 => PMF.pure (decide (p1.1 - y0 = fun _ => (1 : ZMod 2)))) true =
+        ((2 ^ D : ℕ) : ℝ≥0∞)⁻¹ := by
+      intro y0
+      have hl1 : ([(x0, y0)] : List ((Fin D → ZMod 2) × (Fin D → ZMod 2))).lookup x1 = none := by
+        simp [List.lookup, beq_eq_false_iff_ne.mpr h10]
+      rw [memoize_of_none _ _ _ hl1]
+      simp only [PMF.monad_bind_eq_bind, PMF.monad_pure_eq_pure, PMF.bind_bind, PMF.pure_bind]
+      let target : Fin D → ZMod 2 := fun d => y0 d + 1
+      rw [PMF.bind_apply, tsum_eq_single target]
+      · have heqT : decide (target - y0 = fun _ => (1 : ZMod 2)) = true := by
+          rw [decide_eq_true_eq]
+          funext d
+          simp only [Pi.sub_apply, target]
+          ring
+        rw [heqT, PMF.pure_apply_self, mul_one, PMF.uniformOfFintype_apply, Fintype.card_pi]
+        simp [Finset.prod_const, ZMod.card]
+      · intro y1 hy1
+        have hneT : decide (y1 - y0 = fun _ => (1 : ZMod 2)) = false := by
+          rw [decide_eq_false_iff_not]
+          intro h
+          apply hy1
+          funext d
+          have hd := congrFun h d
+          simp only [Pi.sub_apply] at hd
+          simp only [target, ← hd]
+          ring
+        rw [hneT, PMF.pure_apply_of_ne _ _ (by decide), mul_zero]
+    change ∑' y0, PMF.uniformOfFintype (Fin D → ZMod 2) y0 *
+      ((memoize (fun _ => PMF.uniformOfFintype (Fin D → ZMod 2)) x1 [(x0, y0)]).bind
+        fun p1 => PMF.pure (decide (p1.1 - y0 = fun _ => (1 : ZMod 2)))) true = _
+    simp_rw [hstep0]
+    rw [ENNReal.tsum_mul_right, PMF.tsum_coe, one_mul]
+  have hideal_succ : Game.succProbability
+      (ProbComp.eval (PRF.idealExperiment (twoQueryAffineDistinguisherP2 D))) =
+      ((2 ^ D : ℕ) : ℝ≥0)⁻¹ := by
+    rw [Game.succProbability, hideal_true, ENNReal.toNNReal_inv, ENNReal.toNNReal_natCast]
+  have hadv : PRF.advantage (affinePrfFamily 2 D) (twoQueryAffineDistinguisherP2 D) =
+      1 - ((2 ^ D : ℕ) : ℝ≥0)⁻¹ := by
+    rw [PRF.advantage, hreal, Game.advantage_pure_true_left, Game.failProbability_eq, hideal_succ]
+  refine ⟨hadv, ?_⟩
+  rw [hadv]
+  have h2D_ge : (2 : ℕ) ≤ 2 ^ D := by
+    calc (2 : ℕ) = 2 ^ 1 := (pow_one 2).symm
+      _ ≤ 2 ^ D := Nat.pow_le_pow_right (by omega) hD
+  have hinv_le_nn : ((2 ^ D : ℕ) : ℝ≥0)⁻¹ ≤ 1 := by
+    have h1 : (1 : ℝ≥0) ≤ ((2 ^ D : ℕ) : ℝ≥0) := by
+      exact_mod_cast (show 1 ≤ 2 ^ D by omega)
+    exact inv_le_one_of_one_le₀ h1
+  rw [NNReal.coe_sub hinv_le_nn, NNReal.coe_one, NNReal.coe_inv, NNReal.coe_natCast]
+  have hinv_le_half : ((2 ^ D : ℕ) : ℝ)⁻¹ ≤ (1 : ℝ) / 2 := by
+    rw [one_div]
+    exact inv_anti₀ (by norm_num) (by exact_mod_cast h2D_ge)
+  linarith
+
 /-! ### Unconditional Non-Degenerate Joint-Hypothesis Witness for Theorem 3 -/
 
-/-- Unconditional non-degenerate witness for `theorem_indcpa_affine`,
-`theorem_indcpa_prf_reduction`, and `affine_not_multiquery_prf_three_queries`
-(`p = 7, N = 3, D = 2, κ = 8`). -/
+/-- Unconditional non-degenerate witness for `theorem_indcpa_prf_reduction` and
+`affine_not_multiquery_prf_three_queries` (`p = 7, N = 3, D = 2, κ = 8`). -/
 theorem indcpa_nonvacuity :
     let _ : Fact (Nat.Prime 7) := ⟨by decide⟩
     ∃ (H : ZMod 7 → BitVec 8) (k : Fin 3)
       (corruptedData : {i : Fin 3 // i ≠ k} → (Fin 2 → ZMod 7))
       (corruptedKeys : {i : Fin 3 // i ≠ k} → ObfKey 7 2)
       (θ : Fin 3 → OpCode) (kc : Fin 3 → Fin 2 → ZMod 7)
-      (adv : ProbIndCpaAdversary Unit (BitVec 8) 3 7 2 k),
+      (adv : ProbIndCpaAdversary Bool (BitVec 8) 3 7 2 k),
       ConsensusKeysInvertible θ kc ∧
       Game.guessingAdvantage
         (ProbComp.eval (indcpaExperimentPRF (affinePrfFamily 7 2) H k
@@ -704,9 +1002,9 @@ theorem indcpa_nonvacuity :
   let corruptedKeys : {i : Fin 3 // i ≠ k} → ObfKey 7 2 := fun _ => ⟨u3, ![1, 1]⟩
   let θ : Fin 3 → OpCode := ![.add, .mul, .sub]
   let kc : Fin 3 → Fin 2 → ZMod 7 := ![![2, 3], ![4, 5], ![1, 6]]
-  let adv : ProbIndCpaAdversary Unit (BitVec 8) 3 7 2 k :=
-    { choose := pure ((![1, 2], ![3, 4]), ())
-      guess := fun _ view => pure (decide (view.consensusLocked 0 = 0)) }
+  let adv : ProbIndCpaAdversary Bool (BitVec 8) 3 7 2 k :=
+    { choose := pure ((![1, 2], ![3, 4]), true)
+      guess := fun st view => pure (st && decide (view.consensusLocked 0 = 0)) }
   have hinv : ConsensusKeysInvertible θ kc := by
     rw [consensusKeysInvertible_iff]
     intro i
@@ -719,5 +1017,40 @@ theorem indcpa_nonvacuity :
     corruptedData corruptedKeys θ kc adv
   have h3 := (affine_not_multiquery_prf_three_queries (p := 7) (D := 2) (by decide) (by decide)).2
   exact ⟨H, k, corruptedData, corruptedKeys, θ, kc, adv, hinv, hred.trans h1, h1, h3⟩
+
+/-- Unconditional non-degenerate witness for `theorem_indcpa_affine` and `indcpaGameAffine`
+(`p = 7, N = 3, D = 2, κ = 8`). -/
+theorem indcpa_affine_nonvacuity :
+    let _ : Fact (Nat.Prime 7) := ⟨by decide⟩
+    ∃ (H : ZMod 7 → BitVec 8) (k : Fin 3)
+      (corruptedData : {i : Fin 3 // i ≠ k} → (Fin 2 → ZMod 7))
+      (corruptedKeys : {i : Fin 3 // i ≠ k} → ObfKey 7 2)
+      (θ : Fin 3 → OpCode) (kc : Fin 3 → Fin 2 → ZMod 7)
+      (adv : IndCpaAdversary Bool (BitVec 8) 3 7 2 k),
+      ConsensusKeysInvertible θ kc ∧
+      Game.guessingAdvantage
+        (indcpaGameAffine H k corruptedData corruptedKeys θ kc adv) = 0 ∧
+      |(Game.succProbability
+        (indcpaGameAffine H k corruptedData corruptedKeys θ kc adv) : ℝ) - 1 / 2| = 0 := by
+  let _ : Fact (Nat.Prime 7) := ⟨by decide⟩
+  let H : ZMod 7 → BitVec 8 := fun x => BitVec.ofNat 8 x.val
+  let k : Fin 3 := ⟨1, by decide⟩
+  let corruptedData : {i : Fin 3 // i ≠ k} → (Fin 2 → ZMod 7) := fun _ => ![1, 2]
+  let u3 : (ZMod 7)ˣ := Units.mkOfMulEqOne 3 5 (by decide)
+  let corruptedKeys : {i : Fin 3 // i ≠ k} → ObfKey 7 2 := fun _ => ⟨u3, ![1, 1]⟩
+  let θ : Fin 3 → OpCode := ![.add, .mul, .sub]
+  let kc : Fin 3 → Fin 2 → ZMod 7 := ![![2, 3], ![4, 5], ![1, 6]]
+  let adv : IndCpaAdversary Bool (BitVec 8) 3 7 2 k :=
+    { choose := PMF.pure ((![1, 2], ![3, 4]), true)
+      guess := fun st view => PMF.pure (st && decide (view.consensusLocked 0 = 0)) }
+  have hinv : ConsensusKeysInvertible θ kc := by
+    rw [consensusKeysInvertible_iff]
+    intro i
+    rw [vecOpInvertible_iff]
+    intro d
+    rw [opInvertible_iff]
+    fin_cases i <;> fin_cases d <;> decide
+  have hthm := theorem_indcpa_affine H k corruptedData corruptedKeys θ kc adv
+  exact ⟨H, k, corruptedData, corruptedKeys, θ, kc, adv, hinv, hthm.1, hthm.2⟩
 
 end Papers.arxiv_2601_00418

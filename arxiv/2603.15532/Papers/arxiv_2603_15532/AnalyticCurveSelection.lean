@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Phi Dung Hoang, Hong Duc Nguyen, "On the
-   separation Łojasiewicz exponents of real analytic sets in the real plane", arXiv:2603.15532 (v1),
+   separation Łojasiewicz exponents of real analytic sets in the real plane", arXiv:2603.15532 (v2),
    https://arxiv.org/abs/2603.15532. Original paper copyright (c) 2026 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -19,7 +19,7 @@ import Mathlib.Analysis.Analytic.IsolatedZeros
 Formalizes Equation (10) (`\label{Eqn10}`, `analyticCurveExps`,
 `separationLojasiewiczExp_eq_sSup_analytic_arcs`) of Section 3 (`\label{Section3}`, lines 282–286)
 of Phi-Dung Hoang and Hong-Duc Nguyen, *On the separation Łojasiewicz exponents of real analytic
-sets in the real plane* (`arXiv:2603.15532v1`), proved entirely under standard Lean axioms:
+sets in the real plane* (`arXiv:2603.15532v2`), proved entirely under standard Lean axioms:
 
 * `analyticCurveExps` and `separationLojasiewiczExp_eq_sSup_analytic_arcs`:
   $\mathscr{L}(V_f, V_g) = \sup_\gamma \ell(\gamma)$ over all real analytic curves

@@ -43,7 +43,7 @@ $dF_j^n(\cdot; \alpha, \beta)$), together with basic degree, endpoint, and linea
 
 ## Source correspondence
 
-* Compiled source `GL-dual-basis.tex` (`arXiv:2606.11355v1`):
+* Compiled source `GL-dual-basis.tex` (`arXiv:2606.11355v2`):
   - `\label{A:Assumption-1}`,
     `\label{E:GL-quadrature}`: `tauNode`, `glWeight`, `glQuadrature`.
   - `\label{E:Def-F^n_i}`, `\label{E:Def-G^n_i}`: `glAuxPoly`, `glPoly`.

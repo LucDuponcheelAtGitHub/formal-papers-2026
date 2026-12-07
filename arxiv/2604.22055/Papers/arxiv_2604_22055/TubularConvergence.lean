@@ -26,13 +26,16 @@ in Section 4.2 and Section 4.3 of `arXiv:2604.22055v1`, building on `LaplaceAsym
 
 - `Papers.arxiv_2604_22055.tubular_convergence_second_moment`,
   `Papers.arxiv_2604_22055.tubular_convergence_exterior_tail`: repaired Theorem 4.2(i)
-  (`𝔼_{π_ε}[‖v_x‖²] ≤ C ε` inside any reach-bounded tube and exponential exterior tail decay).
+  (`𝔼_{π_ε}[‖v_x‖²] ≤ C ε` inside any reach-bounded tube and exponential exterior tail decay),
+  without requiring compactness of `M` (`_of_isCompact` wrappers provided).
 - `Papers.arxiv_2604_22055.tubular_convergence_weak`,
   `Papers.arxiv_2604_22055.tubular_convergence_weak_probMeasure`,
   `Papers.arxiv_2604_22055.tubular_convergence_weak_targetMeasure_of_det_const`: repaired
-  Theorem 4.2(ii) (`π_ε ⇒ μ̃`, and `π_ε ⇒ μ` when `det G` is constant on `M`).
+  Theorem 4.2(ii) (`π_ε ⇒ μ̃`, and `π_ε ⇒ μ` when `det G` is constant on `M`), valid for
+  non-compact manifolds under `AmbientHessianAssumptions` and `TubularSurfaceAssumptions`.
 - `Papers.arxiv_2604_22055.gram_approximation_expected_error`: repaired Theorem 4.3(ii) (`O(√ε)`
-  expected Jacobian approximation error under `Π`).
+  expected Jacobian approximation error under `Π`), valid for non-compact manifolds under
+  `AmbientHessianAssumptions` and `TubularSurfaceAssumptions`.
 - `Papers.arxiv_2604_22055.unnormProdDensity`,
   `Papers.arxiv_2604_22055.gram_approximation_weighted_error`,
   `Papers.arxiv_2604_22055.exists_uniform_sqrt_tube_mass_lower_bound`: weighted acceptance error
@@ -45,8 +48,9 @@ in Section 4.2 and Section 4.3 of `arXiv:2604.22055v1`, building on `LaplaceAsym
 
 ## Formalization Notes
 
-See `README.md#formalization-notes` for compactness, exterior coercivity, `(det G)⁻¹/²` weak
-limit correction, and admissible-radius admissibility conditions in Theorems 4.2 and 4.3(ii).
+See `README.md#formalization-notes` for non-compact surface integrability, exterior coercivity,
+`(det G)⁻¹/²` weak limit correction, and admissible-radius admissibility conditions in Theorems 4.2
+and 4.3(ii).
 -/
 
 public section
@@ -61,20 +65,22 @@ section TubularConvergenceMain
 variable {n m : ℕ}
 
 /-- Exponential tail decay of `relaxedMeasure V ξ ε` outside any tubular neighborhood
-`tubularDomain (implicitManifold ξ) r` (`r > 0`) under exterior coercivity. -/
+`tubularDomain (implicitManifold ξ) r` (`r > 0`) under exterior coercivity (valid for
+non-compact manifolds under `AmbientHessianAssumptions ξ` and `TubularSurfaceAssumptions V ξ`). -/
 theorem tubular_convergence_exterior_tail
     {V : EuclideanSpace ℝ (Fin n) → ℝ}
     {ξ : EuclideanSpace ℝ (Fin n) → EuclideanSpace ℝ (Fin m)}
-    (hξ : ConstraintAssumptions ξ) (hM : (implicitManifold ξ).Nonempty)
-    (hM_comp : IsCompact (implicitManifold ξ)) (hV : PotentialAssumptions V)
-    (hcoer : ExteriorCoercive ξ) {r : ℝ} (hr : 0 < r) :
+    (hξ : ConstraintAssumptions ξ) (hamb : AmbientHessianAssumptions ξ)
+    (hM : (implicitManifold ξ).Nonempty) (hV : PotentialAssumptions V)
+    (hsurf : TubularSurfaceAssumptions V ξ) (hcoer : ExteriorCoercive ξ)
+    {r : ℝ} (hr : 0 < r) :
     ∃ ε₀ α C : ℝ, 0 < ε₀ ∧ 0 < α ∧ 0 < C ∧
       ∀ ε ∈ Ioc 0 ε₀,
         (relaxedMeasure V ξ ε).real (tubularDomain (implicitManifold ξ) r)ᶜ ≤
           C * Real.exp (-α / ε) := by
   obtain ⟨α₀, hα₀, hα₀_bd⟩ := (exteriorCoercive_def ξ).mp hcoer r hr
   obtain ⟨ε₀, c₁, _, hε₀, hc₁, _, hZ_bd⟩ :=
-    relaxedNormalizer_bounds_of_isCompact hξ hM hM_comp hV hcoer
+    relaxedNormalizer_bounds hξ hamb hM hV hsurf hcoer
   let T_r := tubularDomain (implicitManifold ξ) r
   have hT_meas : MeasurableSet T_r := measurableSet_tubularDomain _ _
   let K_V : ℝ := ∫ x, Real.exp (-V x) ∂volume
@@ -119,30 +125,34 @@ theorem tubular_convergence_exterior_tail
     _ = (K_V / c₁) * Real.exp (-(α₀ / 2) / ε) := by ring
 
 /-- **Repaired Theorem 4.2(i)**: under
-`ConstraintAssumptions ξ`, `PotentialAssumptions V`, nonempty compact `M = implicitManifold ξ`,
-and `ExteriorCoercive ξ`, for every reach-bounded radius `τ > 0`
-(`ENNReal.ofReal τ ≤ federerReachEdist M`), both the in-tube squared normal displacement
-expectation and the exterior tail probability are `O(ε)` as `ε → 0⁺`. -/
+`ConstraintAssumptions ξ`, `AmbientHessianAssumptions ξ`, nonempty `M = implicitManifold ξ`,
+`PotentialAssumptions V`, `TubularSurfaceAssumptions V ξ`, and `ExteriorCoercive ξ`, for every
+reach-bounded radius `τ > 0` (`ENNReal.ofReal τ ≤ federerReachEdist M`), both the in-tube squared
+normal displacement expectation and the exterior tail probability are `O(ε)` as `ε → 0⁺`. -/
 theorem tubular_convergence_second_moment
     {V : EuclideanSpace ℝ (Fin n) → ℝ}
     {ξ : EuclideanSpace ℝ (Fin n) → EuclideanSpace ℝ (Fin m)}
-    (hξ : ConstraintAssumptions ξ) (hM : (implicitManifold ξ).Nonempty)
-    (hM_comp : IsCompact (implicitManifold ξ)) (hV : PotentialAssumptions V)
-    (hcoer : ExteriorCoercive ξ) {τ : ℝ} (hτ : 0 < τ)
+    (hξ : ConstraintAssumptions ξ) (hamb : AmbientHessianAssumptions ξ)
+    (hM : (implicitManifold ξ).Nonempty) (hV : PotentialAssumptions V)
+    (hsurf : TubularSurfaceAssumptions V ξ) (hcoer : ExteriorCoercive ξ)
+    {τ : ℝ} (hτ : 0 < τ)
     (hreach : ENNReal.ofReal τ ≤ federerReachEdist (implicitManifold ξ)) :
     ∃ ε₀ C : ℝ, 0 < ε₀ ∧ 0 < C ∧
       ∀ ε ∈ Ioc 0 ε₀,
         (∫ x in tubularDomain (implicitManifold ξ) τ,
           ‖tubularNormalCoord ξ x‖ ^ 2 ∂(relaxedMeasure V ξ ε)) ≤ C * ε ∧
         (relaxedMeasure V ξ ε).real (tubularDomain (implicitManifold ξ) τ)ᶜ ≤ C * ε := by
-  obtain ⟨τ₀, c_g, hτ₀, hτ₀_le, hreach₀, hc_g, hτ₀_prop⟩ :=
-    exists_laplace_tube_radius hξ hM hM_comp hτ
+  obtain ⟨τ_dom, hτ_dom, g_dom, hg_int, hg_bd⟩ := hsurf.normal_exp_dominated
+  obtain ⟨τ₀, c_g, hτ₀, hτ₀_dom, hreach₀, hc_g, hτ₀_prop⟩ :=
+    exists_laplace_tube_radius hξ hamb hM (lt_min hτ hτ_dom)
+  have hτ₀_le : τ₀ ≤ τ := hτ₀_dom.trans (min_le_left _ _)
+  have hτ₀_dom_le : τ₀ ≤ τ_dom := hτ₀_dom.trans (min_le_right _ _)
   obtain ⟨ε_Z, c₁, _, hε_Z, hc₁, _, hZ_bd⟩ :=
-    relaxedNormalizer_bounds_of_isCompact hξ hM hM_comp hV hcoer
+    relaxedNormalizer_bounds hξ hamb hM hV hsurf hcoer
   obtain ⟨ε_t0, α₀, C_t0, hε_t0, hα₀, hC_t0, htail_0⟩ :=
-    tubular_convergence_exterior_tail hξ hM hM_comp hV hcoer hτ₀
+    tubular_convergence_exterior_tail hξ hamb hM hV hsurf hcoer hτ₀
   obtain ⟨ε_t, α_t, C_t, hε_t, hα_t, hC_t, htail_τ⟩ :=
-    tubular_convergence_exterior_tail hξ hM hM_comp hV hcoer hτ
+    tubular_convergence_exterior_tail hξ hamb hM hV hsurf hcoer hτ
   obtain ⟨c, hc, hlb⟩ := hξ.exists_gram_lower_bound
   let μ_S := surfaceMeasure n m (implicitManifold ξ)
   have hM_meas := (isClosed_implicitManifold hξ.smooth.continuous).measurableSet
@@ -152,9 +162,11 @@ theorem tubular_convergence_second_moment
     measurableSet_tubularDomain _ _
   have hT₀_sub : tubularDomain (implicitManifold ξ) τ₀ ⊆ tubularDomain (implicitManifold ξ) τ :=
     fun x hx ↦ mem_tubularDomain_iff.mpr (lt_of_lt_of_le (mem_tubularDomain_iff.mp hx) hτ₀_le)
-  have hlim2 := tendsto_norm_rescaled_fibers hξ hM hM_comp hV hτ₀ hc_g
+  have hlim2 := tendsto_norm_rescaled_fibers hξ hamb hV hsurf.gradient_bound hτ₀ hc_g
     (fun q hq v hv ↦ ⟨(hτ₀_prop q hq v hv).2.1, (hτ₀_prop q hq v hv).2.2.1,
-      (hτ₀_prop q hq v hv).2.2.2.2⟩) (φ := fun _ ↦ (1 : ℝ)) continuous_const (M_φ := 1)
+      (hτ₀_prop q hq v hv).2.2.2.2⟩) hg_int
+    (fun q hq v hv ↦ hg_bd q hq v (hv.trans_le hτ₀_dom_le))
+    (φ := fun _ ↦ (1 : ℝ)) continuous_const (M_φ := 1)
     (fun _ ↦ by norm_num) 2 (Or.inr rfl)
   set L₂ : ℝ := ∫ q, (∫ w : EuclideanSpace ℝ (Fin m),
     ‖w‖ ^ 2 * ((Real.sqrt (gramMatrix ξ q).det * 1 * Real.exp (-V q)) *
@@ -412,11 +424,27 @@ theorem tubular_convergence_second_moment
       _ = C_out * ε := by simp [C_out]; ring
       _ ≤ C * ε := mul_le_mul_of_nonneg_right (le_trans (by linarith) (le_max_right _ _)) hε.1.le
 
+theorem tubular_convergence_second_moment_of_isCompact
+    {V : EuclideanSpace ℝ (Fin n) → ℝ}
+    {ξ : EuclideanSpace ℝ (Fin n) → EuclideanSpace ℝ (Fin m)}
+    (hξ : ConstraintAssumptions ξ) (hM : (implicitManifold ξ).Nonempty)
+    (hM_comp : IsCompact (implicitManifold ξ)) (hV : PotentialAssumptions V)
+    (hcoer : ExteriorCoercive ξ) {τ : ℝ} (hτ : 0 < τ)
+    (hreach : ENNReal.ofReal τ ≤ federerReachEdist (implicitManifold ξ)) :
+    ∃ ε₀ C : ℝ, 0 < ε₀ ∧ 0 < C ∧
+      ∀ ε ∈ Ioc 0 ε₀,
+        (∫ x in tubularDomain (implicitManifold ξ) τ,
+          ‖tubularNormalCoord ξ x‖ ^ 2 ∂(relaxedMeasure V ξ ε)) ≤ C * ε ∧
+        (relaxedMeasure V ξ ε).real (tubularDomain (implicitManifold ξ) τ)ᶜ ≤ C * ε :=
+  tubular_convergence_second_moment hξ (ambientHessianAssumptions_of_isCompact hξ hM hM_comp)
+    hM hV (tubularSurfaceAssumptions_of_isCompact hξ hM hM_comp hV.smooth.continuous)
+    hcoer hτ hreach
+
 private lemma integral_relaxedLimitMeasure_eq
     {V : EuclideanSpace ℝ (Fin n) → ℝ}
     {ξ : EuclideanSpace ℝ (Fin n) → EuclideanSpace ℝ (Fin m)}
     (hξ : ConstraintAssumptions ξ) (hM : (implicitManifold ξ).Nonempty)
-    (hM_comp : IsCompact (implicitManifold ξ)) (hV : Continuous V)
+    (hsurf : TubularSurfaceAssumptions V ξ) (hV : Continuous V)
     (φ : EuclideanSpace ℝ (Fin n) →ᵇ ℝ) :
     ∫ q, φ q ∂(relaxedLimitMeasure V ξ) =
       (∫ q, φ q * (Real.exp (-V q) / Real.sqrt (gramMatrix ξ q).det)
@@ -424,24 +452,10 @@ private lemma integral_relaxedLimitMeasure_eq
       ∫ q, Real.exp (-V q) / Real.sqrt (gramMatrix ξ q).det
         ∂(surfaceMeasure n m (implicitManifold ξ)) := by
   let μ_S := surfaceMeasure n m (implicitManifold ξ)
-  have : IsFiniteMeasure μ_S := isFiniteMeasure_surfaceMeasure_of_isCompact hξ hM_comp
-  have hM_meas := (isClosed_implicitManifold hξ.smooth.continuous).measurableSet
-  obtain ⟨_, htop⟩ := relaxedLimitWeight_lintegral_bounds hξ hM hM_comp hV
+  obtain ⟨_, htop⟩ := relaxedLimitWeight_lintegral_bounds hξ hM hsurf hV
   have hw_meas := measurable_relaxedLimitWeight hV hξ.smooth
-  have hint_w : Integrable (fun q ↦ Real.exp (-V q) / Real.sqrt (gramMatrix ξ q).det) μ_S := by
-    obtain ⟨c_min, _, hc_min, _, hG⟩ := gram_det_bounds_of_isCompact hξ hM hM_comp
-    obtain ⟨q_min, _, hq_min⟩ := hM_comp.exists_isMinOn hM hV.continuousOn
-    have hm : Measurable fun q : EuclideanSpace ℝ (Fin n) ↦
-        Real.exp (-V q) / Real.sqrt (gramMatrix ξ q).det :=
-      (Real.continuous_exp.comp hV.neg).measurable.div
-        (Real.continuous_sqrt.comp (continuous_det_gramMatrix hξ.smooth)).measurable
-    refine (integrable_const (Real.exp (-V q_min) / Real.sqrt c_min)).mono'
-      hm.aestronglyMeasurable ?_
-    rw [show μ_S = (μHE[n - m]).restrict (implicitManifold ξ) from surfaceMeasure_def _ _ _]
-    refine (ae_restrict_iff' hM_meas).mpr (Filter.Eventually.of_forall fun q hq ↦ ?_)
-    rw [Real.norm_eq_abs, abs_of_nonneg (div_nonneg (Real.exp_pos _).le (Real.sqrt_nonneg _))]
-    exact div_le_div₀ (Real.exp_pos _).le (Real.exp_le_exp.mpr (neg_le_neg (hq_min hq)))
-      (Real.sqrt_pos.mpr hc_min) (Real.sqrt_le_sqrt (hG q hq).1)
+  have hint_w : Integrable (fun q ↦ Real.exp (-V q) / Real.sqrt (gramMatrix ξ q).det) μ_S :=
+    integrable_relaxedLimitWeight_real hξ hsurf hV
   have hZ_eq : (∫⁻ q, relaxedLimitWeight V ξ q ∂μ_S).toReal =
       ∫ q, Real.exp (-V q) / Real.sqrt (gramMatrix ξ q).det ∂μ_S := by
     have hae : (fun q ↦ relaxedLimitWeight V ξ q) =ᵐ[μ_S] fun q ↦
@@ -460,20 +474,22 @@ private lemma integral_relaxedLimitMeasure_eq
   rw [relaxedLimitWeight_def, ENNReal.toReal_ofReal
     (div_nonneg (Real.exp_pos _).le (Real.sqrt_nonneg _)), mul_comm]
 
-/-- **Repaired Theorem 4.2(ii)** (`\label{thm:tubular_convergence}`, integral form): for every
+/-- **Repaired Theorem 4.2(ii)** (Section 4.1, integral form): for every
 bounded continuous function `φ`, `∫ φ dπ_ε → ∫ φ dμ̃` as `ε → 0⁺`, where
-`μ̃ = relaxedLimitMeasure V ξ`. -/
+`μ̃ = relaxedLimitMeasure V ξ` (valid on non-compact manifolds under `AmbientHessianAssumptions ξ`
+and `TubularSurfaceAssumptions V ξ`). -/
 theorem tubular_convergence_weak
     {V : EuclideanSpace ℝ (Fin n) → ℝ}
     {ξ : EuclideanSpace ℝ (Fin n) → EuclideanSpace ℝ (Fin m)}
-    (hξ : ConstraintAssumptions ξ) (hM : (implicitManifold ξ).Nonempty)
-    (hM_comp : IsCompact (implicitManifold ξ)) (hV : PotentialAssumptions V)
-    (hcoer : ExteriorCoercive ξ) (φ : EuclideanSpace ℝ (Fin n) →ᵇ ℝ) :
+    (hξ : ConstraintAssumptions ξ) (hamb : AmbientHessianAssumptions ξ)
+    (hM : (implicitManifold ξ).Nonempty) (hV : PotentialAssumptions V)
+    (hsurf : TubularSurfaceAssumptions V ξ) (hcoer : ExteriorCoercive ξ)
+    (φ : EuclideanSpace ℝ (Fin n) →ᵇ ℝ) :
     Tendsto (fun ε : ℝ ↦ ∫ x, φ x ∂(relaxedMeasure V ξ ε))
       (𝓝[>] 0) (𝓝 (∫ q, φ q ∂(relaxedLimitMeasure V ξ))) := by
-  have hnum := tendsto_integral_exp_neg_div_rpow hξ hM hM_comp hV hcoer
+  have hnum := tendsto_integral_exp_neg_div_rpow hξ hamb hM hV hsurf hcoer
     φ.continuous (M_φ := ‖φ‖) (fun x ↦ by simpa [Real.norm_eq_abs] using φ.norm_coe_le_norm x)
-  obtain ⟨hden, hden_pos⟩ := tendsto_relaxedNormalizer_div_rpow hξ hM hM_comp hV hcoer
+  obtain ⟨hden, hden_pos⟩ := tendsto_relaxedNormalizer_div_rpow hξ hamb hM hV hsurf hcoer
   have hdiv := hnum.div hden hden_pos.ne'
   have hpi_pos : (Real.pi ^ ((m : ℝ) / 2)) ≠ 0 := (Real.rpow_pos_of_pos Real.pi_pos _).ne'
   have hlim_eq : (Real.pi ^ ((m : ℝ) / 2) *
@@ -484,7 +500,7 @@ theorem tubular_convergence_weak
           ∂(surfaceMeasure n m (implicitManifold ξ))) =
       ∫ q, φ q ∂(relaxedLimitMeasure V ξ) := by
     rw [mul_div_mul_left _ _ hpi_pos,
-      integral_relaxedLimitMeasure_eq hξ hM hM_comp hV.smooth.continuous φ]
+      integral_relaxedLimitMeasure_eq hξ hM hsurf hV.smooth.continuous φ]
   rw [hlim_eq] at hdiv
   refine hdiv.congr' ?_
   filter_upwards [self_mem_nhdsWithin] with ε (hε : 0 < ε)
@@ -502,13 +518,24 @@ theorem tubular_convergence_weak
   dsimp only [Pi.div_apply]
   rw [heq_num, div_div_div_cancel_right₀ (Real.rpow_pos_of_pos hε _).ne']
 
-/-- **Repaired Theorem 4.2(ii)** (`ProbabilityMeasure` topology): `π_ε → μ̃` weakly as `ε → 0⁺`. -/
-theorem tubular_convergence_weak_probMeasure
+theorem tubular_convergence_weak_of_isCompact
     {V : EuclideanSpace ℝ (Fin n) → ℝ}
     {ξ : EuclideanSpace ℝ (Fin n) → EuclideanSpace ℝ (Fin m)}
     (hξ : ConstraintAssumptions ξ) (hM : (implicitManifold ξ).Nonempty)
     (hM_comp : IsCompact (implicitManifold ξ)) (hV : PotentialAssumptions V)
-    (hcoer : ExteriorCoercive ξ) :
+    (hcoer : ExteriorCoercive ξ) (φ : EuclideanSpace ℝ (Fin n) →ᵇ ℝ) :
+    Tendsto (fun ε : ℝ ↦ ∫ x, φ x ∂(relaxedMeasure V ξ ε))
+      (𝓝[>] 0) (𝓝 (∫ q, φ q ∂(relaxedLimitMeasure V ξ))) :=
+  tubular_convergence_weak hξ (ambientHessianAssumptions_of_isCompact hξ hM hM_comp)
+    hM hV (tubularSurfaceAssumptions_of_isCompact hξ hM hM_comp hV.smooth.continuous) hcoer φ
+
+/-- **Repaired Theorem 4.2(ii)** (`ProbabilityMeasure` topology): `π_ε → μ̃` weakly as `ε → 0⁺`. -/
+theorem tubular_convergence_weak_probMeasure
+    {V : EuclideanSpace ℝ (Fin n) → ℝ}
+    {ξ : EuclideanSpace ℝ (Fin n) → EuclideanSpace ℝ (Fin m)}
+    (hξ : ConstraintAssumptions ξ) (hamb : AmbientHessianAssumptions ξ)
+    (hM : (implicitManifold ξ).Nonempty) (hV : PotentialAssumptions V)
+    (hsurf : TubularSurfaceAssumptions V ξ) (hcoer : ExteriorCoercive ξ) :
     Tendsto
       (fun ε : Ioi (0 : ℝ) ↦
         let _ : IsProbabilityMeasure (relaxedMeasure V ξ ε.1) :=
@@ -516,17 +543,17 @@ theorem tubular_convergence_weak_probMeasure
         (relaxedMeasure V ξ ε.1).toProbabilityMeasure)
       (Filter.comap Subtype.val (𝓝[>] 0))
       (𝓝 (let _ : IsProbabilityMeasure (relaxedLimitMeasure V ξ) :=
-          isProbabilityMeasure_relaxedLimitMeasure hξ hM hM_comp hV.smooth.continuous
+          isProbabilityMeasure_relaxedLimitMeasure hξ hM hsurf hV.smooth.continuous
         (relaxedLimitMeasure V ξ).toProbabilityMeasure)) := by
   rw [ProbabilityMeasure.tendsto_iff_forall_integral_tendsto]
   intro φ
   have ht : Tendsto (fun ε : Ioi (0 : ℝ) ↦ ∫ x, φ x ∂(relaxedMeasure V ξ ε.1))
       (Filter.comap Subtype.val (𝓝[>] 0))
       (𝓝 (∫ q, φ q ∂(relaxedLimitMeasure V ξ))) :=
-    (tubular_convergence_weak hξ hM hM_comp hV hcoer φ).comp
+    (tubular_convergence_weak hξ hamb hM hV hsurf hcoer φ).comp
       (tendsto_comap (f := (Subtype.val : Ioi (0 : ℝ) → ℝ)))
   have : IsProbabilityMeasure (relaxedLimitMeasure V ξ) :=
-    isProbabilityMeasure_relaxedLimitMeasure hξ hM hM_comp hV.smooth.continuous
+    isProbabilityMeasure_relaxedLimitMeasure hξ hM hsurf hV.smooth.continuous
   rw [Measure.coe_toProbabilityMeasure]
   refine ht.congr' (Filter.Eventually.of_forall fun ε ↦ ?_)
   dsimp only
@@ -539,15 +566,15 @@ theorem tubular_convergence_weak_probMeasure
 theorem tubular_convergence_weak_targetMeasure_of_det_const
     {V : EuclideanSpace ℝ (Fin n) → ℝ}
     {ξ : EuclideanSpace ℝ (Fin n) → EuclideanSpace ℝ (Fin m)}
-    (hξ : ConstraintAssumptions ξ) (hM : (implicitManifold ξ).Nonempty)
-    (hM_comp : IsCompact (implicitManifold ξ)) (hV : PotentialAssumptions V)
-    (hcoer : ExteriorCoercive ξ) {c_det : ℝ}
+    (hξ : ConstraintAssumptions ξ) (hamb : AmbientHessianAssumptions ξ)
+    (hM : (implicitManifold ξ).Nonempty) (hV : PotentialAssumptions V)
+    (hsurf : TubularSurfaceAssumptions V ξ) (hcoer : ExteriorCoercive ξ) {c_det : ℝ}
     (hconst : ∀ q ∈ implicitManifold ξ, (gramMatrix ξ q).det = c_det)
     (φ : EuclideanSpace ℝ (Fin n) →ᵇ ℝ) :
     Tendsto (fun ε : ℝ ↦ ∫ x, φ x ∂(relaxedMeasure V ξ ε))
       (𝓝[>] 0) (𝓝 (∫ q, φ q ∂(targetMeasure V ξ))) := by
   rw [← relaxedLimitMeasure_eq_targetMeasure_of_det_const hξ hM hV.smooth.continuous hconst]
-  exact tubular_convergence_weak hξ hM hM_comp hV hcoer φ
+  exact tubular_convergence_weak hξ hamb hM hV hsurf hcoer φ
 
 end TubularConvergenceMain
 
@@ -594,7 +621,8 @@ theorem measurable_unnormProdDensity {V : EuclideanSpace ℝ (Fin n) → ℝ}
 private lemma jacobian_bounds_on_involutiveTube
     {ξ : EuclideanSpace ℝ (Fin n) → EuclideanSpace ℝ (Fin m)}
     (hξ : ConstraintAssumptions ξ) (hM : (implicitManifold ξ).Nonempty)
-    (hM_comp : IsCompact (implicitManifold ξ)) {τ : ℝ} (hτ : 0 < τ)
+    (hgrad : ∃ B_grad > 0, ∀ q ∈ implicitManifold ξ, ‖fderiv ℝ ξ q‖ ≤ B_grad)
+    {τ : ℝ} (hτ : 0 < τ)
     (hreach : ENNReal.ofReal τ ≤ federerReachEdist (implicitManifold ξ))
     (hE_bd : ∀ q ∈ implicitManifold ξ, ∀ v : EuclideanSpace ℝ (Fin m),
       ‖normalGrad ξ q v‖ < τ → ‖tangentHessianOp ξ q v‖ ≤ 1 / 2) :
@@ -606,7 +634,7 @@ private lemma jacobian_bounds_on_involutiveTube
         c_J ≤ exactExchangeJac ξ z ∧ exactExchangeJac ξ z ≤ M_J ∧
         c_J ≤ gramExchangeJac ξ z ∧ gramExchangeJac ξ z ≤ M_J := by
   obtain ⟨C, hC, hH⟩ := hξ.exists_hessian_bound
-  obtain ⟨c_min, c_max, hc_min, hc_minmax, hG⟩ := gram_det_bounds_of_isCompact hξ hM hM_comp
+  obtain ⟨c_min, c_max, hc_min, hc_minmax, hG⟩ := gram_det_bounds_of_fderiv_bound hξ hgrad
   have hc_max : 0 < c_max := hc_min.trans_le hc_minmax
   obtain ⟨_, _, _, _, _, hright⟩ := tubular_bijection_of_le_federerReachEdist hξ hM hτ hreach
   have hjac_pos : ∀ q ∈ implicitManifold ξ, ∀ v : EuclideanSpace ℝ (Fin m),
@@ -637,13 +665,15 @@ private lemma jacobian_bounds_on_involutiveTube
 /-- **Repaired Theorem 4.3(ii)**: for any
 admissible tube radius `τ > 0` (`ENNReal.ofReal τ ≤ federerReachEdist M` and `‖E(q, v)‖ ≤ 1 / 2`
 for `‖∇ξ(q) v‖ < τ`), the expected Gram Jacobian approximation error over `involutiveTube ξ τ`
-under `Π = μ × π_ε` is `O(√ε)` as `ε → 0⁺`. -/
+under `Π = μ × π_ε` is `O(√ε)` as `ε → 0⁺` (valid on non-compact manifolds under
+`AmbientHessianAssumptions ξ` and `TubularSurfaceAssumptions V ξ`). -/
 theorem gram_approximation_expected_error
     {V : EuclideanSpace ℝ (Fin n) → ℝ}
     {ξ : EuclideanSpace ℝ (Fin n) → EuclideanSpace ℝ (Fin m)}
-    (hξ : ConstraintAssumptions ξ) (hM : (implicitManifold ξ).Nonempty)
-    (hM_comp : IsCompact (implicitManifold ξ)) (hV : PotentialAssumptions V)
-    (hcoer : ExteriorCoercive ξ) {τ : ℝ} (hτ : 0 < τ)
+    (hξ : ConstraintAssumptions ξ) (hamb : AmbientHessianAssumptions ξ)
+    (hM : (implicitManifold ξ).Nonempty) (hV : PotentialAssumptions V)
+    (hsurf : TubularSurfaceAssumptions V ξ) (hcoer : ExteriorCoercive ξ)
+    {τ : ℝ} (hτ : 0 < τ)
     (hreach : ENNReal.ofReal τ ≤ federerReachEdist (implicitManifold ξ))
     (hE_bd : ∀ q ∈ implicitManifold ξ, ∀ v : EuclideanSpace ℝ (Fin m),
       ‖normalGrad ξ q v‖ < τ → ‖tangentHessianOp ξ q v‖ ≤ 1 / 2) :
@@ -653,14 +683,15 @@ theorem gram_approximation_expected_error
           |gramExchangeJac ξ z - exactExchangeJac ξ z|
           ∂((targetMeasure V ξ).prod (relaxedMeasure V ξ ε)) ≤ C * Real.sqrt ε := by
   obtain ⟨ε₂, C₂, hε₂, hC₂, hmom2⟩ :=
-    tubular_convergence_second_moment hξ hM hM_comp hV hcoer hτ hreach
+    tubular_convergence_second_moment hξ hamb hM hV hsurf hcoer hτ hreach
   obtain ⟨C_lip, _, M_J, hC_lip, _, hM_J, hjac_pos, hbd⟩ :=
-    jacobian_bounds_on_involutiveTube hξ hM hM_comp hτ hreach hE_bd
+    jacobian_bounds_on_involutiveTube hξ hM hsurf.gradient_bound hτ hreach hE_bd
   obtain ⟨c, hc, hlb⟩ := hξ.exists_gram_lower_bound
   obtain ⟨_, _, hv_cont, _, _, hright⟩ :=
     tubular_bijection_of_le_federerReachEdist hξ hM hτ hreach
   have : IsProbabilityMeasure (targetMeasure V ξ) :=
-    isProbabilityMeasure_targetMeasure hξ hM hM_comp hV.smooth.continuous
+    isProbabilityMeasure_targetMeasure_of_integrable hξ hM hV.smooth.continuous
+      (hsurf.integrable_exp hξ hV.smooth.continuous)
   let D := involutiveTube ξ τ
   have hD_meas : MeasurableSet D := measurableSet_involutiveTube hξ hM hτ hreach
   have hT_meas : MeasurableSet (tubularDomain (implicitManifold ξ) τ) :=
@@ -804,15 +835,36 @@ private lemma abs_min_one_mul_sub_min_one_mul_le {r g e c_J : ℝ}
       have hrg_nn : 0 ≤ r * g := mul_nonneg hr hg
       linarith
 
-/-- Weighted acceptance-probability `L¹` error bound for Theorem 4.5:
-replacing `exactExchangeJac` by `gramExchangeJac` inside the Metropolis–Hastings acceptance
-ratio incurs `O(√ε)` expected error under `Π = μ × π_ε` on `involutiveTube ξ τ`. -/
-theorem gram_approximation_weighted_error
+theorem gram_approximation_expected_error_of_isCompact
     {V : EuclideanSpace ℝ (Fin n) → ℝ}
     {ξ : EuclideanSpace ℝ (Fin n) → EuclideanSpace ℝ (Fin m)}
     (hξ : ConstraintAssumptions ξ) (hM : (implicitManifold ξ).Nonempty)
     (hM_comp : IsCompact (implicitManifold ξ)) (hV : PotentialAssumptions V)
     (hcoer : ExteriorCoercive ξ) {τ : ℝ} (hτ : 0 < τ)
+    (hreach : ENNReal.ofReal τ ≤ federerReachEdist (implicitManifold ξ))
+    (hE_bd : ∀ q ∈ implicitManifold ξ, ∀ v : EuclideanSpace ℝ (Fin m),
+      ‖normalGrad ξ q v‖ < τ → ‖tangentHessianOp ξ q v‖ ≤ 1 / 2) :
+    ∃ ε₀ C : ℝ, 0 < ε₀ ∧ 0 < C ∧
+      ∀ ε ∈ Ioc 0 ε₀,
+        ∫ z in involutiveTube ξ τ,
+          |gramExchangeJac ξ z - exactExchangeJac ξ z|
+          ∂((targetMeasure V ξ).prod (relaxedMeasure V ξ ε)) ≤ C * Real.sqrt ε :=
+  gram_approximation_expected_error hξ (ambientHessianAssumptions_of_isCompact hξ hM hM_comp)
+    hM hV (tubularSurfaceAssumptions_of_isCompact hξ hM hM_comp hV.smooth.continuous)
+    hcoer hτ hreach hE_bd
+
+/-- Weighted acceptance-probability `L¹` error bound for Theorem 4.5:
+replacing `exactExchangeJac` by `gramExchangeJac` inside the Metropolis–Hastings acceptance
+ratio incurs `O(√ε)` expected error under `Π = μ × π_ε` on `involutiveTube ξ τ`
+(valid on non-compact manifolds under `AmbientHessianAssumptions ξ` and
+`TubularSurfaceAssumptions V ξ`). -/
+theorem gram_approximation_weighted_error
+    {V : EuclideanSpace ℝ (Fin n) → ℝ}
+    {ξ : EuclideanSpace ℝ (Fin n) → EuclideanSpace ℝ (Fin m)}
+    (hξ : ConstraintAssumptions ξ) (hamb : AmbientHessianAssumptions ξ)
+    (hM : (implicitManifold ξ).Nonempty) (hV : PotentialAssumptions V)
+    (hsurf : TubularSurfaceAssumptions V ξ) (hcoer : ExteriorCoercive ξ)
+    {τ : ℝ} (hτ : 0 < τ)
     (hreach : ENNReal.ofReal τ ≤ federerReachEdist (implicitManifold ξ))
     (hE_bd : ∀ q ∈ implicitManifold ξ, ∀ v : EuclideanSpace ℝ (Fin m),
       ‖normalGrad ξ q v‖ < τ → ‖tangentHessianOp ξ q v‖ ≤ 1 / 2) :
@@ -825,11 +877,12 @@ theorem gram_approximation_weighted_error
               unnormProdDensity V ξ ε z) * exactExchangeJac ξ z)|
           ∂((targetMeasure V ξ).prod (relaxedMeasure V ξ ε)) ≤ C * Real.sqrt ε := by
   obtain ⟨ε₀, C_err, hε₀, hC_err, herr⟩ :=
-    gram_approximation_expected_error hξ hM hM_comp hV hcoer hτ hreach hE_bd
+    gram_approximation_expected_error hξ hamb hM hV hsurf hcoer hτ hreach hE_bd
   obtain ⟨_, c_J, M_J, _, hc_J, _, hjac_pos, hbd⟩ :=
-    jacobian_bounds_on_involutiveTube hξ hM hM_comp hτ hreach hE_bd
+    jacobian_bounds_on_involutiveTube hξ hM hsurf.gradient_bound hτ hreach hE_bd
   have : IsProbabilityMeasure (targetMeasure V ξ) :=
-    isProbabilityMeasure_targetMeasure hξ hM hM_comp hV.smooth.continuous
+    isProbabilityMeasure_targetMeasure_of_integrable hξ hM hV.smooth.continuous
+      (hsurf.integrable_exp hξ hV.smooth.continuous)
   let D := involutiveTube ξ τ
   have hD_meas : MeasurableSet D := measurableSet_involutiveTube hξ hM hτ hreach
   refine ⟨ε₀, (2 / c_J) * C_err, hε₀, mul_pos (by positivity) hC_err, fun ε hε ↦ ?_⟩
@@ -907,6 +960,27 @@ theorem gram_approximation_weighted_error
     _ ≤ (2 / c_J) * (C_err * Real.sqrt ε) := mul_le_mul_of_nonneg_left (herr ε hε) (by positivity)
     _ = ((2 / c_J) * C_err) * Real.sqrt ε := by ring
 
+theorem gram_approximation_weighted_error_of_isCompact
+    {V : EuclideanSpace ℝ (Fin n) → ℝ}
+    {ξ : EuclideanSpace ℝ (Fin n) → EuclideanSpace ℝ (Fin m)}
+    (hξ : ConstraintAssumptions ξ) (hM : (implicitManifold ξ).Nonempty)
+    (hM_comp : IsCompact (implicitManifold ξ)) (hV : PotentialAssumptions V)
+    (hcoer : ExteriorCoercive ξ) {τ : ℝ} (hτ : 0 < τ)
+    (hreach : ENNReal.ofReal τ ≤ federerReachEdist (implicitManifold ξ))
+    (hE_bd : ∀ q ∈ implicitManifold ξ, ∀ v : EuclideanSpace ℝ (Fin m),
+      ‖normalGrad ξ q v‖ < τ → ‖tangentHessianOp ξ q v‖ ≤ 1 / 2) :
+    ∃ ε₀ C : ℝ, 0 < ε₀ ∧ 0 < C ∧
+      ∀ ε ∈ Ioc 0 ε₀,
+        ∫ z in involutiveTube ξ τ,
+          |min 1 ((unnormProdDensity V ξ ε (exchangeMap ξ τ z) /
+              unnormProdDensity V ξ ε z) * gramExchangeJac ξ z) -
+            min 1 ((unnormProdDensity V ξ ε (exchangeMap ξ τ z) /
+              unnormProdDensity V ξ ε z) * exactExchangeJac ξ z)|
+          ∂((targetMeasure V ξ).prod (relaxedMeasure V ξ ε)) ≤ C * Real.sqrt ε :=
+  gram_approximation_weighted_error hξ (ambientHessianAssumptions_of_isCompact hξ hM hM_comp)
+    hM hV (tubularSurfaceAssumptions_of_isCompact hξ hM hM_comp hV.smooth.continuous)
+    hcoer hτ hreach hE_bd
+
 /-- **Uniform `√ε`-tube mass and acceptance lower bound** (used in Theorem 4.4 & 4.5): for any
 admissible tube radius `τ > 0` and any measurable subset `A ⊆ M` with positive surface measure,
 the `√ε`-tube `T_A` over `A` has `relaxedMeasure V ξ ε T_A ≥ c_mass > 0` uniformly for
@@ -960,7 +1034,9 @@ theorem exists_uniform_sqrt_tube_mass_lower_bound
   have hL_ξ_nn : 0 ≤ L_ξ := norm_nonneg _
   obtain ⟨c_min, _, hc_min, _, hG⟩ := gram_det_bounds_of_isCompact hξ hM hM_comp
   obtain ⟨_, c_J, _, _, hc_J, _, hjac_pos, hbd⟩ :=
-    jacobian_bounds_on_involutiveTube hξ hM hM_comp hτ hreach hE_bd
+    jacobian_bounds_on_involutiveTube hξ hM
+      (tubularSurfaceAssumptions_of_isCompact hξ hM hM_comp hV.smooth.continuous).gradient_bound
+      hτ hreach hE_bd
   obtain ⟨ε_Z, c₁, c₂, hε_Z, hc₁, hc₂_ge, hZ_bd⟩ :=
     relaxedNormalizer_bounds_of_isCompact hξ hM hM_comp hV hcoer
   have hc₂ : 0 < c₂ := lt_of_lt_of_le hc₁ hc₂_ge

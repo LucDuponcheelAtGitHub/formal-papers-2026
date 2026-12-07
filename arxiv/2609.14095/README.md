@@ -1,5 +1,7 @@
 # A Rigidity Property of the Deformed $q$-Exponential Function
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 - **Author**: Ronald Orozco López
 - **Source**: `arXiv:2609.14095v1` (`2026-09-12`, *A Rigidity Property of the Deformed q-Exponential Function*)
 - **Axiom Footprint**: standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`); zero custom axioms, zero external pillar axioms, and zero conditional conjecture hypotheses.

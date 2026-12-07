@@ -28,7 +28,7 @@ import Mathlib.Topology.Order.Lattice
 /-!
 # Directional Relevance in the Robust Linear Programming Template (`arXiv:2606.14648v1`)
 
-Lean 4 formalization under standard Lean axioms of Appendix D (*Directional relevance in the robust
+Lean 4 formalization under standard Lean axioms of Appendix F (*Directional relevance in the robust
 LP template*) of Pedro Chumpitaz-Flores, My Duong, Juan S. Borrero, and
 Kaixun Hua, *Which Directions Matter? Sparse Design for Affine Robust Optimization*
 (`arXiv:2606.14648v1`, <https://arxiv.org/abs/2606.14648v1>).
@@ -63,22 +63,20 @@ Kaixun Hua, *Which Directions Matter? Sparse Design for Affine Robust Optimizati
 
 ## Source correspondence
 
-`arXiv:2606.14648v1`, Appendix D (`content/0_appendix_theo_2.tex`, lines
-1–291): `\label{asp:lp-template}`, `\eqref{eq:US}`, `\eqref{eq:support}` (`augAtomVec`,
-`augIndexFinset`, `atomicVecSet`, `sSup_dotProduct_atomicVecSet`, `robustLPObj`, `robustLPVal`,
-`lpToAffineRobustProblem`, `robustObj_lpToAffineRobustProblem`, `optVal_lpToAffineRobustProblem`);
-`\eqref{eq:full-primal}`, `\eqref{eq:full-dual}`, Proposition `\ref{prop:full-dual}`
+`arXiv:2606.14648v1`, Appendix F (`content/0_appendix_theo_2.tex`, lines 1–291): Assumption F.1,
+Equations (1)–(2) (`augAtomVec`, `augIndexFinset`, `atomicVecSet`, `sSup_dotProduct_atomicVecSet`,
+`robustLPObj`, `robustLPVal`, `lpToAffineRobustProblem`, `robustObj_lpToAffineRobustProblem`,
+`optVal_lpToAffineRobustProblem`); Equations (11)–(12), Proposition F.2
 (`IsEpigraphPrimalFeasible`, `IsEpigraphPrimalOptimal`, `IsRobustDualFeasible`,
-`IsRobustDualOptimal`, `robustLP_strong_duality`); value-relevant indices and relevant face
-(`relevantIndices`, `relevantFace`, `worstCasePerturbation`, `normalizedRelevantDir`,
-`normalizedRelevantDir_mem_relevantFace`); Theorem `\ref{thm:dir-suff-global}`,
-`\eqref{eq:crel-in-S-global}` (`global_directional_sufficiency`,
-`exists_robustLP_polyhedron_witness`); and Theorem `\ref{thm:nofreelunch-instance}`
+`IsRobustDualOptimal`, `robustLP_strong_duality`); Definition F.3 (`relevantIndices`,
+`relevantFace`, `worstCasePerturbation`, `normalizedRelevantDir`,
+`normalizedRelevantDir_mem_relevantFace`); Theorem F.4, Equation (13)
+(`global_directional_sufficiency`, `exists_robustLP_polyhedron_witness`); and Theorem F.5
 (`noFreeLunch_without_nullAtom_counterexample`, `noFreeLunch_repaired`).
 
 ## Formalization Notes
 
-- **Statement discrepancy in `arXiv:2606.14648v1`, Theorem `\ref{thm:nofreelunch-instance}`
+- **Statement discrepancy in `arXiv:2606.14648v1`, Appendix F, Theorem F.5
   (`content/0_appendix_theo_2.tex`, lines 214–290)**: Assuming strict convex-hull inclusion without
   the null atom $d_0 = 0$, $\mathrm{conv}\{d_i : i \in S\} \subsetneq \mathrm{conv}\{d_i : i \in
   [N]\}$, fails to ensure a positive value gap when both maxima over $[N]$ and $S$ are negative:
@@ -90,7 +88,7 @@ Kaixun Hua, *Which Directions Matter? Sparse Design for Affine Robust Optimizati
   inclusion hypothesis gives the sharp repaired theorem (`noFreeLunch_repaired`).
 -/
 
-@[expose] public section
+public section
 noncomputable section
 
 open scoped InnerProductSpace Matrix
@@ -101,21 +99,21 @@ namespace Papers.arxiv_2606_14648
 section DictionaryAndObjective
 
 /-- Augmented dictionary map adjoining the null atom `0` at `none` to `d : Fin N → (Fin p → ℝ)`. -/
-def augAtomVec {p N : ℕ} (d : Fin N → (Fin p → ℝ)) : Option (Fin N) → (Fin p → ℝ)
+@[expose] def augAtomVec {p N : ℕ} (d : Fin N → (Fin p → ℝ)) : Option (Fin N) → (Fin p → ℝ)
   | none => 0
   | some i => d i
 lemma augAtomVec_def {p N : ℕ} (d : Fin N → (Fin p → ℝ)) :
-    augAtomVec d = fun | none => 0 | some i => d i := rfl
+    augAtomVec d = fun | none => 0 | some i => d i := by rfl
 @[simp, grind =] lemma augAtomVec_none {p N : ℕ} (d : Fin N → (Fin p → ℝ)) :
-    augAtomVec d none = 0 := rfl
+    augAtomVec d none = 0 := by rfl
 @[simp, grind =] lemma augAtomVec_some {p N : ℕ} (d : Fin N → (Fin p → ℝ)) (i : Fin N) :
-    augAtomVec d (some i) = d i := rfl
+    augAtomVec d (some i) = d i := by rfl
 
 /-- Augmented index finset `S₀ = S ∪ {0}` embedded into `Option (Fin N)` via `insert none`. -/
-def augIndexFinset {N : ℕ} (S : Finset (Fin N)) : Finset (Option (Fin N)) :=
+@[expose] def augIndexFinset {N : ℕ} (S : Finset (Fin N)) : Finset (Option (Fin N)) :=
   insert none (S.image some)
 lemma augIndexFinset_def {N : ℕ} (S : Finset (Fin N)) :
-    augIndexFinset S = insert none (S.image some) := rfl
+    augIndexFinset S = insert none (S.image some) := by rfl
 @[simp] lemma none_mem_augIndexFinset {N : ℕ} (S : Finset (Fin N)) :
     none ∈ augIndexFinset S := Finset.mem_insert_self none (S.image some)
 @[simp, grind =] lemma some_mem_augIndexFinset {N : ℕ} (S : Finset (Fin N)) (i : Fin N) :
@@ -158,11 +156,11 @@ def atomicVecSet {p N : ℕ} (d : Fin N → (Fin p → ℝ)) (S : Finset (Fin N)
   {u | ∃ α : Fin N → ℝ, (∀ i ∈ S, 0 ≤ α i) ∧ (∑ i ∈ S, α i ≤ r) ∧ u = ∑ i ∈ S, α i • d i}
 lemma atomicVecSet_def {p N : ℕ} (d : Fin N → (Fin p → ℝ)) (S : Finset (Fin N)) (r : ℝ) :
     atomicVecSet d S r = {u | ∃ α : Fin N → ℝ,
-      (∀ i ∈ S, 0 ≤ α i) ∧ (∑ i ∈ S, α i ≤ r) ∧ u = ∑ i ∈ S, α i • d i} := rfl
+      (∀ i ∈ S, 0 ≤ α i) ∧ (∑ i ∈ S, α i ≤ r) ∧ u = ∑ i ∈ S, α i • d i} := by rfl
 @[simp, grind =] lemma mem_atomicVecSet_iff {p N : ℕ} (d : Fin N → (Fin p → ℝ))
     (S : Finset (Fin N)) (r : ℝ) (u : Fin p → ℝ) :
     u ∈ atomicVecSet d S r ↔
-      ∃ α : Fin N → ℝ, (∀ i ∈ S, 0 ≤ α i) ∧ (∑ i ∈ S, α i ≤ r) ∧ u = ∑ i ∈ S, α i • d i := .rfl
+      ∃ α : Fin N → ℝ, (∀ i ∈ S, 0 ≤ α i) ∧ (∑ i ∈ S, α i ≤ r) ∧ u = ∑ i ∈ S, α i • d i := by rfl
 
 lemma zero_mem_atomicVecSet {p N : ℕ} (d : Fin N → (Fin p → ℝ)) (S : Finset (Fin N))
     {r : ℝ} (hr : 0 ≤ r) : (0 : Fin p → ℝ) ∈ atomicVecSet d S r := by
@@ -229,11 +227,11 @@ lemma robustLPObj_def {n p N : ℕ} (c0 : Fin n → ℝ) (M : Matrix (Fin n) (Fi
     (d : Fin N → (Fin p → ℝ)) (r : ℝ) (S : Finset (Fin N)) :
     robustLPObj c0 M d r S = fun x : Fin n → ℝ ↦ c0 ⬝ᵥ x +
       r * (augIndexFinset S).sup' (augIndexFinset_nonempty S)
-        (fun i ↦ augAtomVec d i ⬝ᵥ (Mᵀ *ᵥ x)) := rfl
+        (fun i ↦ augAtomVec d i ⬝ᵥ (Mᵀ *ᵥ x)) := by rfl
 @[simp, grind =] lemma robustLPObj_apply {n p N : ℕ} (c0 : Fin n → ℝ) (M : Matrix (Fin n) (Fin p) ℝ)
     (d : Fin N → (Fin p → ℝ)) (r : ℝ) (S : Finset (Fin N)) (x : Fin n → ℝ) :
     robustLPObj c0 M d r S x = c0 ⬝ᵥ x + r * (augIndexFinset S).sup' (augIndexFinset_nonempty S)
-      (fun i ↦ augAtomVec d i ⬝ᵥ (Mᵀ *ᵥ x)) := rfl
+      (fun i ↦ augAtomVec d i ⬝ᵥ (Mᵀ *ᵥ x)) := by rfl
 
 private lemma mulVec_dotProduct {k l : ℕ} (M : Matrix (Fin k) (Fin l) ℝ)
     (u : Fin l → ℝ) (x : Fin k → ℝ) : (M *ᵥ u) ⬝ᵥ x = u ⬝ᵥ (Mᵀ *ᵥ x) := by
@@ -292,7 +290,7 @@ lemma robustLPVal_def {m n p N : ℕ} (A : Matrix (Fin m) (Fin n) ℝ) (b : Fin 
     (c0 : Fin n → ℝ) (M : Matrix (Fin n) (Fin p) ℝ) (d : Fin N → (Fin p → ℝ))
     (r : ℝ) (S : Finset (Fin N)) :
     robustLPVal A b c0 M d r S =
-      sInf (robustLPObj c0 M d r S '' {x : Fin n → ℝ | ∀ k, (A *ᵥ x) k ≤ b k}) := rfl
+      sInf (robustLPObj c0 M d r S '' {x : Fin n → ℝ | ∀ k, (A *ᵥ x) k ≤ b k}) := by rfl
 
 lemma robustLPVal_mono {m n p N : ℕ} (A : Matrix (Fin m) (Fin n) ℝ) (b : Fin m → ℝ)
     (c0 : Fin n → ℝ) (M : Matrix (Fin n) (Fin p) ℝ) (d : Fin N → (Fin p → ℝ))
@@ -311,23 +309,23 @@ end DictionaryAndObjective
 section EpigraphPrimalAndDual
 
 /-- Epigraph primal feasibility for `(P[S])`: `A *ᵥ x ≤ b` and `(M d_i)ᵀ x ≤ t` for `i ∈ S₀`. -/
-def IsEpigraphPrimalFeasible {m n p N : ℕ} (A : Matrix (Fin m) (Fin n) ℝ) (b : Fin m → ℝ)
+@[expose] def IsEpigraphPrimalFeasible {m n p N : ℕ} (A : Matrix (Fin m) (Fin n) ℝ) (b : Fin m → ℝ)
     (M : Matrix (Fin n) (Fin p) ℝ) (d : Fin N → (Fin p → ℝ)) (S : Finset (Fin N))
     (x : Fin n → ℝ) (t : ℝ) : Prop :=
   (∀ k, (A *ᵥ x) k ≤ b k) ∧ ∀ i ∈ augIndexFinset S, augAtomVec d i ⬝ᵥ (Mᵀ *ᵥ x) ≤ t
 lemma isEpigraphPrimalFeasible_def {m n p N : ℕ} (A : Matrix (Fin m) (Fin n) ℝ) (b : Fin m → ℝ)
     (M : Matrix (Fin n) (Fin p) ℝ) (d : Fin N → (Fin p → ℝ)) (S : Finset (Fin N))
     (x : Fin n → ℝ) (t : ℝ) : IsEpigraphPrimalFeasible A b M d S x t =
-      ((∀ k, (A *ᵥ x) k ≤ b k) ∧ ∀ i ∈ augIndexFinset S, augAtomVec d i ⬝ᵥ (Mᵀ *ᵥ x) ≤ t) := rfl
+      ((∀ k, (A *ᵥ x) k ≤ b k) ∧ ∀ i ∈ augIndexFinset S, augAtomVec d i ⬝ᵥ (Mᵀ *ᵥ x) ≤ t) := by rfl
 @[simp, grind =] lemma isEpigraphPrimalFeasible_iff {m n p N : ℕ}
     (A : Matrix (Fin m) (Fin n) ℝ) (b : Fin m → ℝ) (M : Matrix (Fin n) (Fin p) ℝ)
     (d : Fin N → (Fin p → ℝ)) (S : Finset (Fin N)) (x : Fin n → ℝ) (t : ℝ) :
     IsEpigraphPrimalFeasible A b M d S x t ↔
-      (∀ k, (A *ᵥ x) k ≤ b k) ∧ ∀ i ∈ augIndexFinset S, augAtomVec d i ⬝ᵥ (Mᵀ *ᵥ x) ≤ t := .rfl
+      (∀ k, (A *ᵥ x) k ≤ b k) ∧ ∀ i ∈ augIndexFinset S, augAtomVec d i ⬝ᵥ (Mᵀ *ᵥ x) ≤ t := by rfl
 
 /-- Epigraph primal optimality for `(P[S])`: `(x, t)` is feasible and minimizes `c₀ ⬝ᵥ x + r * t`.
 -/
-def IsEpigraphPrimalOptimal {m n p N : ℕ} (A : Matrix (Fin m) (Fin n) ℝ) (b : Fin m → ℝ)
+@[expose] def IsEpigraphPrimalOptimal {m n p N : ℕ} (A : Matrix (Fin m) (Fin n) ℝ) (b : Fin m → ℝ)
     (c0 : Fin n → ℝ) (M : Matrix (Fin n) (Fin p) ℝ) (d : Fin N → (Fin p → ℝ))
     (r : ℝ) (S : Finset (Fin N)) (x : Fin n → ℝ) (t : ℝ) : Prop :=
   IsEpigraphPrimalFeasible A b M d S x t ∧
@@ -337,18 +335,18 @@ lemma isEpigraphPrimalOptimal_def {m n p N : ℕ} (A : Matrix (Fin m) (Fin n) �
     (r : ℝ) (S : Finset (Fin N)) (x : Fin n → ℝ) (t : ℝ) :
     IsEpigraphPrimalOptimal A b c0 M d r S x t = (IsEpigraphPrimalFeasible A b M d S x t ∧
       ∀ x' t', IsEpigraphPrimalFeasible A b M d S x' t' →
-        c0 ⬝ᵥ x + r * t ≤ c0 ⬝ᵥ x' + r * t') := rfl
+        c0 ⬝ᵥ x + r * t ≤ c0 ⬝ᵥ x' + r * t') := by rfl
 @[simp, grind =] lemma isEpigraphPrimalOptimal_iff {m n p N : ℕ}
     (A : Matrix (Fin m) (Fin n) ℝ) (b : Fin m → ℝ) (c0 : Fin n → ℝ)
     (M : Matrix (Fin n) (Fin p) ℝ) (d : Fin N → (Fin p → ℝ))
     (r : ℝ) (S : Finset (Fin N)) (x : Fin n → ℝ) (t : ℝ) :
     IsEpigraphPrimalOptimal A b c0 M d r S x t ↔ IsEpigraphPrimalFeasible A b M d S x t ∧
       ∀ x' t', IsEpigraphPrimalFeasible A b M d S x' t' →
-        c0 ⬝ᵥ x + r * t ≤ c0 ⬝ᵥ x' + r * t' := .rfl
+        c0 ⬝ᵥ x + r * t ≤ c0 ⬝ᵥ x' + r * t' := by rfl
 
 /-- Dual feasibility for `(D[S])`: `Aᵀ *ᵥ lam = -c₀ - M *ᵥ (∑ i ∈ S₀, μ_i d_i)`,
 `∑ i ∈ S₀, μ_i = r`, `lam ≥ 0`, and `μ_i ≥ 0` for `i ∈ S₀`. -/
-def IsRobustDualFeasible {m n p N : ℕ} (A : Matrix (Fin m) (Fin n) ℝ) (c0 : Fin n → ℝ)
+@[expose] def IsRobustDualFeasible {m n p N : ℕ} (A : Matrix (Fin m) (Fin n) ℝ) (c0 : Fin n → ℝ)
     (M : Matrix (Fin n) (Fin p) ℝ) (d : Fin N → (Fin p → ℝ))
     (r : ℝ) (S : Finset (Fin N)) (lam : Fin m → ℝ) (μ : Option (Fin N) → ℝ) : Prop :=
   Aᵀ *ᵥ lam = -c0 - M *ᵥ (∑ i ∈ augIndexFinset S, μ i • augAtomVec d i) ∧
@@ -358,7 +356,7 @@ lemma isRobustDualFeasible_def {m n p N : ℕ} (A : Matrix (Fin m) (Fin n) ℝ) 
     (lam : Fin m → ℝ) (μ : Option (Fin N) → ℝ) : IsRobustDualFeasible A c0 M d r S lam μ =
       (Aᵀ *ᵥ lam = -c0 - M *ᵥ (∑ i ∈ augIndexFinset S, μ i • augAtomVec d i) ∧
         (∑ i ∈ augIndexFinset S, μ i = r) ∧ (∀ k, 0 ≤ lam k) ∧
-        ∀ i ∈ augIndexFinset S, 0 ≤ μ i) := rfl
+        ∀ i ∈ augIndexFinset S, 0 ≤ μ i) := by rfl
 @[simp, grind =] lemma isRobustDualFeasible_iff {m n p N : ℕ}
     (A : Matrix (Fin m) (Fin n) ℝ) (c0 : Fin n → ℝ) (M : Matrix (Fin n) (Fin p) ℝ)
     (d : Fin N → (Fin p → ℝ)) (r : ℝ) (S : Finset (Fin N))
@@ -366,10 +364,10 @@ lemma isRobustDualFeasible_def {m n p N : ℕ} (A : Matrix (Fin m) (Fin n) ℝ) 
     IsRobustDualFeasible A c0 M d r S lam μ ↔
       Aᵀ *ᵥ lam = -c0 - M *ᵥ (∑ i ∈ augIndexFinset S, μ i • augAtomVec d i) ∧
         (∑ i ∈ augIndexFinset S, μ i = r) ∧ (∀ k, 0 ≤ lam k) ∧
-        ∀ i ∈ augIndexFinset S, 0 ≤ μ i := .rfl
+        ∀ i ∈ augIndexFinset S, 0 ≤ μ i := by rfl
 
 /-- Dual optimality for `(D[S])`: `(lam, μ)` is dual feasible and maximizes `-(b ⬝ᵥ lam)`. -/
-def IsRobustDualOptimal {m n p N : ℕ} (A : Matrix (Fin m) (Fin n) ℝ) (b : Fin m → ℝ)
+@[expose] def IsRobustDualOptimal {m n p N : ℕ} (A : Matrix (Fin m) (Fin n) ℝ) (b : Fin m → ℝ)
     (c0 : Fin n → ℝ) (M : Matrix (Fin n) (Fin p) ℝ) (d : Fin N → (Fin p → ℝ))
     (r : ℝ) (S : Finset (Fin N)) (lam : Fin m → ℝ) (μ : Option (Fin N) → ℝ) : Prop :=
   IsRobustDualFeasible A c0 M d r S lam μ ∧
@@ -379,14 +377,14 @@ lemma isRobustDualOptimal_def {m n p N : ℕ} (A : Matrix (Fin m) (Fin n) ℝ) (
     (S : Finset (Fin N)) (lam : Fin m → ℝ) (μ : Option (Fin N) → ℝ) :
     IsRobustDualOptimal A b c0 M d r S lam μ = (IsRobustDualFeasible A c0 M d r S lam μ ∧
       ∀ lam' μ', IsRobustDualFeasible A c0 M d r S lam' μ' →
-        -(b ⬝ᵥ lam') ≤ -(b ⬝ᵥ lam)) := rfl
+        -(b ⬝ᵥ lam') ≤ -(b ⬝ᵥ lam)) := by rfl
 @[simp, grind =] lemma isRobustDualOptimal_iff {m n p N : ℕ}
     (A : Matrix (Fin m) (Fin n) ℝ) (b : Fin m → ℝ) (c0 : Fin n → ℝ)
     (M : Matrix (Fin n) (Fin p) ℝ) (d : Fin N → (Fin p → ℝ))
     (r : ℝ) (S : Finset (Fin N)) (lam : Fin m → ℝ) (μ : Option (Fin N) → ℝ) :
     IsRobustDualOptimal A b c0 M d r S lam μ ↔ IsRobustDualFeasible A c0 M d r S lam μ ∧
       ∀ lam' μ', IsRobustDualFeasible A c0 M d r S lam' μ' →
-        -(b ⬝ᵥ lam') ≤ -(b ⬝ᵥ lam) := .rfl
+        -(b ⬝ᵥ lam') ≤ -(b ⬝ᵥ lam) := by rfl
 
 private def epigraphBotMatrix {n p N : ℕ} (M : Matrix (Fin n) (Fin p) ℝ)
     (d : Fin N → (Fin p → ℝ)) (S : Finset (Fin N)) :
@@ -615,7 +613,7 @@ section DirectionalSufficiency
 def relevantIndices {N : ℕ} (muStar : Option (Fin N) → ℝ) : Finset (Fin N) :=
   Finset.univ.filter fun i ↦ 0 < muStar (some i)
 lemma relevantIndices_def {N : ℕ} (muStar : Option (Fin N) → ℝ) :
-    relevantIndices muStar = Finset.univ.filter fun i ↦ 0 < muStar (some i) := rfl
+    relevantIndices muStar = Finset.univ.filter fun i ↦ 0 < muStar (some i) := by rfl
 @[simp, grind =] lemma mem_relevantIndices_iff {N : ℕ} (muStar : Option (Fin N) → ℝ) (i : Fin N) :
     i ∈ relevantIndices muStar ↔ 0 < muStar (some i) := by simp [relevantIndices]
 
@@ -625,7 +623,7 @@ def relevantFace {p N : ℕ} (d : Fin N → (Fin p → ℝ)) (muStar : Option (F
   convexHull ℝ (insert (0 : Fin p → ℝ) (d '' (relevantIndices muStar : Set (Fin N))))
 lemma relevantFace_def {p N : ℕ} (d : Fin N → (Fin p → ℝ)) (muStar : Option (Fin N) → ℝ) :
     relevantFace d muStar =
-      convexHull ℝ (insert (0 : Fin p → ℝ) (d '' (relevantIndices muStar : Set (Fin N)))) := rfl
+      convexHull ℝ (insert (0 : Fin p → ℝ) (d '' (relevantIndices muStar : Set (Fin N)))) := by rfl
 lemma relevantFace_eq_convexHull_image {p N : ℕ} (d : Fin N → (Fin p → ℝ))
     (muStar : Option (Fin N) → ℝ) : relevantFace d muStar = convexHull ℝ
       (augAtomVec d '' (augIndexFinset (relevantIndices muStar) : Set (Option (Fin N)))) := by
@@ -641,10 +639,10 @@ def worstCasePerturbation {p N : ℕ} (d : Fin N → (Fin p → ℝ))
   ∑ i : Option (Fin N), muStar i • augAtomVec d i
 lemma worstCasePerturbation_def {p N : ℕ} (d : Fin N → (Fin p → ℝ))
     (muStar : Option (Fin N) → ℝ) :
-    worstCasePerturbation d muStar = ∑ i : Option (Fin N), muStar i • augAtomVec d i := rfl
+    worstCasePerturbation d muStar = ∑ i : Option (Fin N), muStar i • augAtomVec d i := by rfl
 @[simp, grind =] lemma worstCasePerturbation_apply {p N : ℕ} (d : Fin N → (Fin p → ℝ))
     (muStar : Option (Fin N) → ℝ) :
-    worstCasePerturbation d muStar = ∑ i : Option (Fin N), muStar i • augAtomVec d i := rfl
+    worstCasePerturbation d muStar = ∑ i : Option (Fin N), muStar i • augAtomVec d i := by rfl
 
 lemma worstCasePerturbation_eq_sum_relevantIndices {p N : ℕ} (d : Fin N → (Fin p → ℝ))
     {muStar : Option (Fin N) → ℝ} (hnonneg : ∀ i : Fin N, 0 ≤ muStar (some i)) :
@@ -660,10 +658,10 @@ def normalizedRelevantDir {p N : ℕ} (d : Fin N → (Fin p → ℝ)) (r : ℝ)
   (1 / r) • worstCasePerturbation d muStar
 lemma normalizedRelevantDir_def {p N : ℕ} (d : Fin N → (Fin p → ℝ)) (r : ℝ)
     (muStar : Option (Fin N) → ℝ) :
-    normalizedRelevantDir d r muStar = (1 / r) • worstCasePerturbation d muStar := rfl
+    normalizedRelevantDir d r muStar = (1 / r) • worstCasePerturbation d muStar := by rfl
 @[simp, grind =] lemma normalizedRelevantDir_apply {p N : ℕ} (d : Fin N → (Fin p → ℝ)) (r : ℝ)
     (muStar : Option (Fin N) → ℝ) :
-    normalizedRelevantDir d r muStar = (1 / r) • worstCasePerturbation d muStar := rfl
+    normalizedRelevantDir d r muStar = (1 / r) • worstCasePerturbation d muStar := by rfl
 
 lemma normalizedRelevantDir_mem_relevantFace {p N : ℕ} (d : Fin N → (Fin p → ℝ))
     {r : ℝ} (hr : 0 < r) {muStar : Option (Fin N) → ℝ}
@@ -906,7 +904,7 @@ private lemma isCompact_euclideanPolyhedron {m n : ℕ} (A : Matrix (Fin m) (Fin
     ext x; exact ⟨fun hx ↦ ⟨x.ofLp, hx, rfl⟩, fun ⟨_, hy, h⟩ ↦ h ▸ hy⟩
   rw [himg]; exact (isCompact_lpPolyhedron A b hX_bdd).image (PiLp.continuous_toLp 2 _)
 
-/-- Canonical embedding of the Appendix D robust LP template over a nonempty bounded polyhedron
+/-- Canonical embedding of the Appendix F robust LP template over a nonempty bounded polyhedron
 `{x : Fin n → ℝ | A *ᵥ x ≤ b}` with `0 < r` into Section 2's `AffineRobustProblem n p N` on
 `EuclideanSpace ℝ (Fin n)` and `EuclideanSpace ℝ (Fin p)`. -/
 def lpToAffineRobustProblem {m n p N : ℕ} (A : Matrix (Fin m) (Fin n) ℝ) (b : Fin m → ℝ)
@@ -932,7 +930,7 @@ def lpToAffineRobustProblem {m n p N : ℕ} (A : Matrix (Fin m) (Fin n) ℝ) (b 
     (r : ℝ) (hX_ne : {x : Fin n → ℝ | A *ᵥ x ≤ b}.Nonempty)
     (hX_bdd : Bornology.IsBounded {x : Fin n → ℝ | A *ᵥ x ≤ b}) (hr : 0 < r) :
     (lpToAffineRobustProblem A b c0 M d r hX_ne hX_bdd hr).X =
-      {x : EuclideanSpace ℝ (Fin n) | A *ᵥ x.ofLp ≤ b} := rfl
+      {x : EuclideanSpace ℝ (Fin n) | A *ᵥ x.ofLp ≤ b} := by rfl
 
 private lemma inner_toLp_eq_dotProduct {k : ℕ} (u v : Fin k → ℝ) :
     ⟪WithLp.toLp 2 u, WithLp.toLp 2 v⟫_ℝ = u ⬝ᵥ v := by

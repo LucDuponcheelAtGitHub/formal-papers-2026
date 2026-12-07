@@ -1,8 +1,8 @@
 module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Jinglong Zhao, "Optimal Control Variates
-   for Survey Sampling and Causal Inference", arXiv:2608.15333 (v1),
-   https://arxiv.org/abs/2608.15333v1. Original paper copyright (c) 2026 the author(s), licensed
+   for Survey Sampling and Causal Inference", arXiv:2608.15333 (v2),
+   https://arxiv.org/abs/2608.15333v2. Original paper copyright (c) 2026 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
    statements and proofs translated and formalized in Lean 4; no endorsement by the original
@@ -22,7 +22,7 @@ This module provides shared indicator-variable identities (`boolIndicator`, `boo
 the canonical product Bernoulli design measure (`bernoulliDesignMeasure`) used across survey
 sampling (Section 2), causal inference under network interference (Section 3), and causal inference
 under SUTVA (Section EC.1) of Jinglong Zhao, *"Optimal Control Variates for Survey Sampling and
-Causal Inference"* (`arXiv:2608.15333v1`), under standard Lean axioms.
+Causal Inference"* (`arXiv:2608.15333v2`), under standard Lean axioms.
 
 ## Main declarations
 
@@ -37,17 +37,17 @@ Causal Inference"* (`arXiv:2608.15333v1`), under standard Lean axioms.
 
 ## Source correspondence
 
-Corresponds to `main.tex` (`arXiv:2608.15333v1`):
+Corresponds to `main.tex` (`arXiv:2608.15333v2`):
 - Sampling and treatment indicators in Sections 2.1, 3.1, and EC.1.1:
   `boolIndicator`, `boolNegIndicator`, `covariance_boolIndicator_boolNegIndicator`,
   `covariance_boolNegIndicator_self_eq`.
-- Example 1 (`\label{exa:Bernoulli}`, line 338), Example 4 (`\label{exa:SUTVA}`, line 883),
-  Example 5 (`\label{exa:GATE}`, line 927), and Example EC.1 (`\label{exa:BernoulliExp}`,
-  line 1737): `bernoulliDesignMeasure`, `hasDependencyNeighborhoods_bernoulliCoord`,
+- Example 1 (`main.tex:338`), Example 4 (`main.tex:883`),
+  Example 5 (`main.tex:927`), and Example EC.1 (`main.tex:1737`):
+  `bernoulliDesignMeasure`, `hasDependencyNeighborhoods_bernoulliCoord`,
   `bernoulliDesignMeasure_real_finset_eq`, `covMatrixOfRV_bernoulliDesignMeasure`.
 -/
 
-@[expose] public section
+public section
 
 open MeasureTheory ProbabilityTheory Set unitInterval
 open scoped ENNReal NNReal ProbabilityTheory
@@ -65,13 +65,13 @@ def boolIndicator {Ω ι : Type*} (W : ι → Ω → Bool) (i : ι) (ω : Ω) : 
 
 /-- Definitional unfolding of `boolIndicator`. -/
 theorem boolIndicator_def {Ω ι : Type*} (W : ι → Ω → Bool) (i : ι) :
-    boolIndicator W i = fun ω ↦ if W i ω then 1 else 0 :=
+    boolIndicator W i = fun ω ↦ if W i ω then 1 else 0 := by
   rfl
 
 /-- Pointwise evaluation of `boolIndicator`. -/
 @[simp, grind =]
 theorem boolIndicator_apply {Ω ι : Type*} (W : ι → Ω → Bool) (i : ι) (ω : Ω) :
-    boolIndicator W i ω = if W i ω then 1 else 0 :=
+    boolIndicator W i ω = if W i ω then 1 else 0 := by
   rfl
 
 /-- Real `{0, 1}`-indicator `𝕀{W i ω = false}` of the complementary assignment event. -/
@@ -80,13 +80,13 @@ def boolNegIndicator {Ω ι : Type*} (W : ι → Ω → Bool) (i : ι) (ω : Ω)
 
 /-- Definitional unfolding of `boolNegIndicator`. -/
 theorem boolNegIndicator_def {Ω ι : Type*} (W : ι → Ω → Bool) (i : ι) :
-    boolNegIndicator W i = fun ω ↦ if W i ω then 0 else 1 :=
+    boolNegIndicator W i = fun ω ↦ if W i ω then 0 else 1 := by
   rfl
 
 /-- Pointwise evaluation of `boolNegIndicator`. -/
 @[simp, grind =]
 theorem boolNegIndicator_apply {Ω ι : Type*} (W : ι → Ω → Bool) (i : ι) (ω : Ω) :
-    boolNegIndicator W i ω = if W i ω then 0 else 1 :=
+    boolNegIndicator W i ω = if W i ω then 0 else 1 := by
   rfl
 
 /-- Complementary indicator relation `𝕀{W_i = false} = 1 - 𝕀{W_i = true}`. -/
@@ -113,7 +113,7 @@ theorem boolIndicator_sq {Ω ι : Type*} (W : ι → Ω → Bool) (i : ι) (ω :
 theorem boolIndicator_mul_eq_indicator {Ω ι : Type*} (W : ι → Ω → Bool) (i j : ι) (ω : Ω) :
     boolIndicator W i ω * boolIndicator W j ω =
       {ω' : Ω | W i ω' = true ∧ W j ω' = true}.indicator (fun _ ↦ (1 : ℝ)) ω := by
-  dsimp only [boolIndicator_apply]
+  simp only [boolIndicator_apply]
   by_cases hi : W i ω = true <;> by_cases hj : W j ω = true <;> simp [hi, hj]
 
 /-- `boolIndicator W i` equals the set indicator `{ω | W i ω = true}.indicator 1`. -/
@@ -124,19 +124,19 @@ theorem boolIndicator_eq_indicator {Ω ι : Type*} (W : ι → Ω → Bool) (i :
 
 /-- Measurability of `boolIndicator W i` from measurability of `W i`. -/
 theorem measurable_boolIndicator {Ω ι : Type*} [MeasurableSpace Ω] {W : ι → Ω → Bool}
-    (hW : ∀ i, Measurable (W i)) (i : ι) : Measurable (boolIndicator W i) :=
-  (Measurable.of_discrete (f := fun b : Bool ↦ if b then (1 : ℝ) else 0)).comp (hW i)
+    (hW : ∀ i, Measurable (W i)) (i : ι) : Measurable (boolIndicator W i) := by
+  exact (Measurable.of_discrete (f := fun b : Bool ↦ if b then (1 : ℝ) else 0)).comp (hW i)
 
 /-- Measurability of `boolNegIndicator W i` from measurability of `W i`. -/
 theorem measurable_boolNegIndicator {Ω ι : Type*} [MeasurableSpace Ω] {W : ι → Ω → Bool}
-    (hW : ∀ i, Measurable (W i)) (i : ι) : Measurable (boolNegIndicator W i) :=
-  (Measurable.of_discrete (f := fun b : Bool ↦ if b then (0 : ℝ) else 1)).comp (hW i)
+    (hW : ∀ i, Measurable (W i)) (i : ι) : Measurable (boolNegIndicator W i) := by
+  exact (Measurable.of_discrete (f := fun b : Bool ↦ if b then (0 : ℝ) else 1)).comp (hW i)
 
 /-- Every measurable `boolIndicator W i` on a probability space belongs to `ℒ²(P)`. -/
 theorem memLp_two_boolIndicator {Ω ι : Type*} [MeasurableSpace Ω] {P : Measure Ω}
     [IsProbabilityMeasure P] {W : ι → Ω → Bool} (hW : ∀ i, Measurable (W i)) (i : ι) :
-    MemLp (boolIndicator W i) 2 P :=
-  memLp_two_of_mem_Icc (measurable_boolIndicator hW i) (boolIndicator_mem_Icc W i)
+    MemLp (boolIndicator W i) 2 P := by
+  exact memLp_two_of_mem_Icc (measurable_boolIndicator hW i) (boolIndicator_mem_Icc W i)
 
 /-- Every measurable `boolNegIndicator W i` on a probability space belongs to `ℒ²(P)`. -/
 theorem memLp_two_boolNegIndicator {Ω ι : Type*} [MeasurableSpace Ω] {P : Measure Ω}
@@ -233,7 +233,7 @@ noncomputable def bernoulliDesignMeasure {ι : Type*} [Fintype ι] (π : ι → 
 
 /-- Definitional unfolding of `bernoulliDesignMeasure`. -/
 theorem bernoulliDesignMeasure_def {ι : Type*} [Fintype ι] (π : ι → unitInterval) :
-    bernoulliDesignMeasure π = Measure.pi fun i ↦ bernoulliMeasure true false (π i) :=
+    bernoulliDesignMeasure π = Measure.pi fun i ↦ bernoulliMeasure true false (π i) := by
   rfl
 
 /-- `bernoulliDesignMeasure π` is a probability measure. -/
@@ -249,13 +249,13 @@ def bernoulliCoord {ι : Type*} (i : ι) (ω : ι → Bool) : Bool :=
 /-- Pointwise evaluation of `bernoulliCoord`. -/
 @[simp, grind =]
 theorem bernoulliCoord_apply {ι : Type*} (i : ι) (ω : ι → Bool) :
-    bernoulliCoord i ω = ω i :=
+    bernoulliCoord i ω = ω i := by
   rfl
 
 /-- Coordinate projections `bernoulliCoord` are measurable. -/
 theorem measurable_bernoulliCoord {ι : Type*} (i : ι) :
-    Measurable (bernoulliCoord (ι := ι) i) :=
-  measurable_pi_apply i
+    Measurable (bernoulliCoord (ι := ι) i) := by
+  exact measurable_pi_apply i
 
 /-- Coordinate projections `bernoulliCoord` are mutually independent under
 `bernoulliDesignMeasure π`. -/
@@ -270,16 +270,17 @@ theorem iIndepFun_bernoulliCoord {ι : Type*} [Fintype ι] (π : ι → unitInte
 theorem hasDependencyNeighborhoods_bernoulliCoord {ι : Type*} [Fintype ι] [DecidableEq ι]
     (π : ι → unitInterval) :
     HasDependencyNeighborhoods (bernoulliDesignMeasure π) (bernoulliCoord (ι := ι))
-      (fun i ↦ {i}) :=
-  HasDependencyNeighborhoods.of_iIndepFun (iIndepFun_bernoulliCoord π) measurable_bernoulliCoord
+      (fun i ↦ {i}) := by
+  exact HasDependencyNeighborhoods.of_iIndepFun (iIndepFun_bernoulliCoord π)
+    measurable_bernoulliCoord
 
 /-- Under `bernoulliDesignMeasure π`, the `{0, 1}` indicators `boolIndicator bernoulliCoord` have
 singleton dependency neighborhoods `N i = {i}`. -/
 theorem hasDependencyNeighborhoods_boolIndicator_bernoulli {ι : Type*} [Fintype ι] [DecidableEq ι]
     (π : ι → unitInterval) :
     HasDependencyNeighborhoods (bernoulliDesignMeasure π)
-      (boolIndicator (bernoulliCoord (ι := ι))) (fun i ↦ {i}) :=
-  (hasDependencyNeighborhoods_bernoulliCoord π).comp
+      (boolIndicator (bernoulliCoord (ι := ι))) (fun i ↦ {i}) := by
+  exact (hasDependencyNeighborhoods_bernoulliCoord π).comp
     fun _ ↦ Measurable.of_discrete (f := fun b : Bool ↦ if b then (1 : ℝ) else 0)
 
 /-- Exact cylinder probability under `bernoulliDesignMeasure π`: for any subset `A : Finset ι` and
@@ -325,9 +326,9 @@ theorem covMatrixOfRV_bernoulliDesignMeasure {ι : Type*} [Fintype ι] [Decidabl
       variance_boolIndicator_eq measurable_bernoulliCoord i]
     simp only [bernoulliCoord_apply]
     rw [bernoulliDesignMeasure_real_coord_true]
-  · rw [covMatrixOfRV_apply, Matrix.diagonal_apply_ne _ hij]
+  · rw [Matrix.diagonal_apply_ne _ hij]
     exact covMatrixOfRV_eq_zero_of_not_mem (hasDependencyNeighborhoods_boolIndicator_bernoulli π)
-      (boolIndicator_mem_Icc _) (by simp [Ne.symm hij])
+      (boolIndicator_mem_Icc _) (i := i) (j := j) (Finset.notMem_singleton.mpr (Ne.symm hij))
 
 end BernoulliDesignMeasure
 

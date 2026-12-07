@@ -26,9 +26,9 @@ import TauCeti.Analysis.Calculus.SecondDerivative
 # Generalized Poisson Bracket, Velocity Hessian, and Legendre Transforms
 
 Formalizes phase-space packing, the generalized canonical Poisson bracket, smeared canonical
-brackets (Eqs. 287–288), generalized
+brackets (lines 287–288), generalized
 canonical momenta, velocity Hessian, and standard/symmetric Legendre
-transforms (Eqs. 270, 274) from Sections 2–3 of Pazarci, Ghazanfari, and Gahramanov
+transforms (lines 270, 274) from Sections 2–3 of Pazarci, Ghazanfari, and Gahramanov
 (`arXiv:2609.22066v1`).
 
 ## Main declarations
@@ -42,14 +42,16 @@ transforms (Eqs. 270, 274) from Sections 2–3 of Pazarci, Ghazanfari, and Gahra
   `Papers.arxiv_2609_22066.genPoissonBracketNonAut_smearPhi_smearPi`: generalized Poisson
   bracket and smeared canonical commutation relations.
 * `Papers.arxiv_2609_22066.genVelocityMomentum`, `Papers.arxiv_2609_22066.velocityHessian`,
-  `Papers.arxiv_2609_22066.velocityHessian_eq_zero_of_affineVel`,
+  `Papers.arxiv_2609_22066.genVelocityHessian`, `Papers.arxiv_2609_22066.genVelocityHessianDiag`,
+  `Papers.arxiv_2609_22066.genVelocityHessianRefl`,
+  `Papers.arxiv_2609_22066.genVelocityHessian_eq_zero_of_affineVel`,
   `Papers.arxiv_2609_22066.legendreHamStd`, `Papers.arxiv_2609_22066.legendreHamSym`,
-  `Papers.arxiv_2609_22066.integral_legendreHamSym_eq_std`: canonical momenta, velocity Hessian,
-  and standard/symmetrized Legendre transforms under standard Lean axioms.
+  `Papers.arxiv_2609_22066.integral_legendreHamSym_eq_std`: canonical momenta, full generalized
+  velocity Hessian, and standard/symmetrized Legendre transforms under standard Lean axioms.
 
 ## Source correspondence
 
-Section 2 (`\label{NL formalism}`, Part II, lines 176–196) and Section 3 (lines 242–290) of
+Section 2 (Part II, lines 176–196) and Section 3 (lines 242–290) of
 `article_arxiv.tex` (`arXiv:2609.22066v1`).
 
 ## Formalization Notes
@@ -279,7 +281,7 @@ theorem genPoissonBracket_eq_integral_sum {N n : ℕ}
   rw [genPoissonBracket_def, poissonBracketOfDeriv_def,
     ← integral_finsetSum Finset.univ (fun α _ ↦ hint α)]
 
-/-! ### Smeared Canonical Brackets (Eqs. 287–288) -/
+/-! ### Smeared Canonical Brackets (lines 287–288) -/
 
 /-- Smeared canonical field density `η(x) φ^α(x)`. -/
 def smearPhiDensity {N n : ℕ} (α : Fin N) (η : ℝ → ℝ) (x : ℝ)
@@ -401,7 +403,7 @@ private lemma genFuncDerivNonAut_coord {M : ℕ} (n : ℕ) (γ₀ : Fin M) (w : 
   simpa only [(Fin.natAdd_injective N N).eq_iff] using
     genFuncDerivNonAut_coord n (Fin.natAdd N α) ζ (packPhase φ π) x (Fin.natAdd N β)
 
-/-- Smeared canonical Poisson bracket `{∫ η φ^α, ∫ ζ π_β} = δ_{αβ} ∫ η ζ` (Eqs. 287–288). -/
+/-- Smeared canonical Poisson bracket `{∫ η φ^α, ∫ ζ π_β} = δ_{αβ} ∫ η ζ` (lines 287–288). -/
 @[simp] theorem genPoissonBracketNonAut_smearPhi_smearPi {N : ℕ} (n : ℕ) (α β : Fin N)
     (η ζ : ℝ → ℝ) (φ π : ℝ → Fin N → ℝ) :
     genPoissonBracketNonAut (n := n) (smearPhiDensity α η) (smearPiDensity β ζ) φ π =
@@ -419,7 +421,7 @@ private lemma genFuncDerivNonAut_coord {M : ℕ} (n : ℕ) (γ₀ : Fin M) (w : 
       · subst hγα; simp [hab]
       · simp [hγα]
 
-/-- Smeared canonical Poisson bracket `{∫ η π_α, ∫ ζ φ^β} = -δ_{αβ} ∫ η ζ` (Eqs. 287–288). -/
+/-- Smeared canonical Poisson bracket `{∫ η π_α, ∫ ζ φ^β} = -δ_{αβ} ∫ η ζ` (lines 287–288). -/
 @[simp] theorem genPoissonBracketNonAut_smearPi_smearPhi {N : ℕ} (n : ℕ) (α β : Fin N)
     (η ζ : ℝ → ℝ) (φ π : ℝ → Fin N → ℝ) :
     genPoissonBracketNonAut (n := n) (smearPiDensity α η) (smearPhiDensity β ζ) φ π =
@@ -471,25 +473,25 @@ theorem genVelocityMomentum_eq_of_hasFDerivAt {N n : ℕ}
 
 theorem genVelocityMomentum_of_local {N n : ℕ} {L : FieldJet N n × FieldJet N n → ℝ}
     (hloc : ∀ p₁ p₂ : FieldJet N n, L (p₁, p₂) = L (p₁, 0))
-    (u : ℝ → ℝ → Fin N → ℝ) (x t : ℝ) (α : Fin N) :
+    {u : ℝ → ℝ → Fin N → ℝ} {x t : ℝ}
+    (hL : DifferentiableAt ℝ L (spaceTimeJetPair N n u (-x) t)) (α : Fin N) :
     genVelocityMomentum L u x t α = partialVelLoc L (spaceTimeJetPair N n u x t) α := by
   have hvan : fderiv ℝ L (spaceTimeJetPair N n u (-x) t) (0, (Pi.single α 1, 0)) = 0 := by
     let p := spaceTimeJetPair N n u (-x) t
-    by_cases hd : DifferentiableAt ℝ L p
-    · have hg : HasFDerivAt (fun q : FieldJet N n ↦ (p.1, q))
-          (ContinuousLinearMap.inr ℝ (FieldJet N n) (FieldJet N n)) p.2 :=
-        (hasFDerivAt_const p.1 p.2).prodMk (hasFDerivAt_id p.2)
-      have hcomp := hd.hasFDerivAt.comp p.2 hg
-      have hconst : (L ∘ fun q : FieldJet N n ↦ (p.1, q)) = fun _ ↦ L (p.1, 0) :=
-        funext fun q ↦ hloc p.1 q
-      rw [hconst] at hcomp
-      exact DFunLike.congr_fun (hcomp.unique (hasFDerivAt_const (L (p.1, 0)) p.2))
-        (Pi.single α 1, 0)
-    · dsimp only [p] at hd
-      rw [fderiv_zero_of_not_differentiableAt hd]; rfl
+    have hg : HasFDerivAt (fun q : FieldJet N n ↦ (p.1, q))
+        (ContinuousLinearMap.inr ℝ (FieldJet N n) (FieldJet N n)) p.2 :=
+      (hasFDerivAt_const p.1 p.2).prodMk (hasFDerivAt_id p.2)
+    have hcomp := hL.hasFDerivAt.comp p.2 hg
+    have hconst : (L ∘ fun q : FieldJet N n ↦ (p.1, q)) = fun _ ↦ L (p.1, 0) :=
+      funext fun q ↦ hloc p.1 q
+    rw [hconst] at hcomp
+    exact DFunLike.congr_fun (hcomp.unique (hasFDerivAt_const (L (p.1, 0)) p.2))
+      (Pi.single α 1, 0)
   rw [genVelocityMomentum_def, partialVelRefl_def, hvan, add_zero]
 
-/-- Velocity Hessian matrix `M_{ij} = ∂²L / (∂v_i ∂v_j)`. -/
+/-- Local-local velocity Hessian block `∂²L / (∂v₁,ᵢ ∂v₁,ⱼ)` at `p`; see `genVelocityHessian`
+for all four local, cross, and reflected blocks of the generalized velocity Hessian
+(Eq. (25), line 244). -/
 def velocityHessian {N n : ℕ} (L : FieldJet N n × FieldJet N n → ℝ)
     (p : FieldJet N n × FieldJet N n) (i j : Fin N) : ℝ :=
   fderiv ℝ (fun v : Fin N → ℝ ↦
@@ -506,7 +508,7 @@ theorem velocityHessian_def {N n : ℕ} (L : FieldJet N n × FieldJet N n → �
     velocityHessian (0 : FieldJet N n × FieldJet N n → ℝ) p i j = 0 := by
   simp [velocityHessian_def]
 
-/-- Identical vanishing of the velocity Hessian for Lagrangians affine in velocities. -/
+/-- Identical vanishing of the local velocity Hessian for Lagrangians affine in velocities. -/
 theorem velocityHessian_eq_zero_of_affineVel {N n : ℕ}
     {L : FieldJet N n × FieldJet N n → ℝ}
     {A : SpatialJet N n → SpatialJet N n → ℝ}
@@ -542,13 +544,171 @@ theorem velocityHessian_symm {N n : ℕ} {L : FieldJet N n × FieldJet N n → �
   exact TauCeti.fderiv_fderiv_apply_comm hslice.contDiffAt (by simp)
     (Pi.single i 1) (Pi.single j 1)
 
-/-- Standard Legendre Hamiltonian density `ℋ_L = ∑_α π_α φ^α_t - L` (Eq. 270). -/
+/-- Full generalized velocity Hessian block `∂²L / (∂v_a^i ∂v_b^j)` on the full velocity pair
+`(v₁, v₂) = (p.1.1, p.2.1)`, where `0` indexes the local velocity `v₁` and `1` indexes the
+reflected velocity `v₂` (Eq. (25), line 244). -/
+def genVelocityHessian {N n : ℕ} (L : FieldJet N n × FieldJet N n → ℝ)
+    (p : FieldJet N n × FieldJet N n) (a b : Fin 2) (i j : Fin N) : ℝ :=
+  fderiv ℝ (fun v : (Fin N → ℝ) × (Fin N → ℝ) ↦
+    fderiv ℝ (fun w : (Fin N → ℝ) × (Fin N → ℝ) ↦ L ((w.1, p.1.2), (w.2, p.2.2))) v
+      (if a = 0 then (Pi.single i 1, 0) else (0, Pi.single i 1)))
+    (p.1.1, p.2.1)
+    (if b = 0 then (Pi.single j 1, 0) else (0, Pi.single j 1))
+
+theorem genVelocityHessian_def {N n : ℕ} (L : FieldJet N n × FieldJet N n → ℝ)
+    (p : FieldJet N n × FieldJet N n) (a b : Fin 2) (i j : Fin N) :
+    genVelocityHessian L p a b i j =
+      fderiv ℝ (fun v : (Fin N → ℝ) × (Fin N → ℝ) ↦
+        fderiv ℝ (fun w : (Fin N → ℝ) × (Fin N → ℝ) ↦ L ((w.1, p.1.2), (w.2, p.2.2))) v
+          (if a = 0 then (Pi.single i 1, 0) else (0, Pi.single i 1)))
+        (p.1.1, p.2.1)
+        (if b = 0 then (Pi.single j 1, 0) else (0, Pi.single j 1)) := (rfl)
+
+@[simp] theorem genVelocityHessian_zero {N n : ℕ} (p : FieldJet N n × FieldJet N n)
+    (a b : Fin 2) (i j : Fin N) :
+    genVelocityHessian (0 : FieldJet N n × FieldJet N n → ℝ) p a b i j = 0 := by
+  simp [genVelocityHessian_def]
+
+/-- For `C²` Lagrangians, the `(0, 0)` local-local block of `genVelocityHessian` coincides with
+`velocityHessian`. -/
+theorem genVelocityHessian_zero_zero_eq_velocityHessian {N n : ℕ}
+    {L : FieldJet N n × FieldJet N n → ℝ} (hL : ContDiff ℝ 2 L)
+    (p : FieldJet N n × FieldJet N n) (i j : Fin N) :
+    genVelocityHessian L p 0 0 i j = velocityHessian L p i j := by
+  let g : (Fin N → ℝ) × (Fin N → ℝ) → ℝ := fun w ↦ L ((w.1, p.1.2), (w.2, p.2.2))
+  have hg : ContDiff ℝ 2 g :=
+    hL.comp ((contDiff_fst.prodMk contDiff_const).prodMk (contDiff_snd.prodMk contDiff_const))
+  have hslice_eq : (fun w : Fin N → ℝ ↦ L ((w, p.1.2), p.2)) = fun w : Fin N → ℝ ↦ g (w, p.2.1) :=
+    funext fun w ↦ by simp [g]
+  have hf1 : (fun v : Fin N → ℝ ↦
+      fderiv ℝ (fun w : Fin N → ℝ ↦ L ((w, p.1.2), p.2)) v (Pi.single i 1)) =
+      fun v : Fin N → ℝ ↦ fderiv ℝ g (v, p.2.1) (Pi.single i 1, 0) := by
+    ext v; rw [hslice_eq]
+    have hinl : HasFDerivAt (fun w : Fin N → ℝ ↦ (w, p.2.1))
+        (ContinuousLinearMap.inl ℝ (Fin N → ℝ) (Fin N → ℝ)) v :=
+      (hasFDerivAt_id v).prodMk (hasFDerivAt_const p.2.1 v)
+    have hd : DifferentiableAt ℝ g (v, p.2.1) := (hg.differentiable (by decide)).differentiableAt
+    rw [show (fun w : Fin N → ℝ ↦ g (w, p.2.1)) = g ∘ fun w ↦ (w, p.2.1) from rfl,
+      (hd.hasFDerivAt.comp v hinl).fderiv]; rfl
+  have houter : DifferentiableAt ℝ
+      (fun u : (Fin N → ℝ) × (Fin N → ℝ) ↦ fderiv ℝ g u (Pi.single i 1, 0)) (p.1.1, p.2.1) :=
+    ((hg.fderiv_right (m := 1) (by decide)).differentiable (by decide) _).clm_apply
+      (differentiableAt_const _)
+  have hinl0 : HasFDerivAt (fun v : Fin N → ℝ ↦ (v, p.2.1))
+      (ContinuousLinearMap.inl ℝ (Fin N → ℝ) (Fin N → ℝ)) p.1.1 :=
+    (hasFDerivAt_id p.1.1).prodMk (hasFDerivAt_const p.2.1 p.1.1)
+  rw [velocityHessian_def, hf1, genVelocityHessian_def,
+    show (fun v : Fin N → ℝ ↦ fderiv ℝ g (v, p.2.1) (Pi.single i 1, 0)) =
+      (fun u ↦ fderiv ℝ g u (Pi.single i 1, 0)) ∘ fun v ↦ (v, p.2.1) from rfl,
+    (houter.hasFDerivAt.comp p.1.1 hinl0).fderiv]
+  simp [g]
+
+/-- Identical vanishing of all four local/cross/reflected blocks of `genVelocityHessian` for
+Lagrangians affine in the full velocity pair `(v₁, v₂)`. -/
+theorem genVelocityHessian_eq_zero_of_affineVel {N n : ℕ}
+    {L : FieldJet N n × FieldJet N n → ℝ}
+    {A : SpatialJet N n → SpatialJet N n → ℝ}
+    {B₁ B₂ : Fin N → SpatialJet N n → SpatialJet N n → ℝ}
+    (hL : ∀ (v₁ v₂ : Fin N → ℝ) (s₁ s₂ : SpatialJet N n),
+      L ((v₁, s₁), (v₂, s₂)) =
+        A s₁ s₂ + (∑ α : Fin N, B₁ α s₁ s₂ * v₁ α) + (∑ α : Fin N, B₂ α s₁ s₂ * v₂ α))
+    (p : FieldJet N n × FieldJet N n) (a b : Fin 2) (i j : Fin N) :
+    genVelocityHessian L p a b i j = 0 := by
+  rw [genVelocityHessian_def]
+  let c₀ : ℝ := A p.1.2 p.2.2
+  let lin : ((Fin N → ℝ) × (Fin N → ℝ)) →L[ℝ] ℝ :=
+    (∑ α : Fin N, B₁ α p.1.2 p.2.2 •
+      (ContinuousLinearMap.proj (R := ℝ) (φ := fun _ : Fin N ↦ ℝ) α).comp
+        (ContinuousLinearMap.fst ℝ (Fin N → ℝ) (Fin N → ℝ))) +
+    (∑ α : Fin N, B₂ α p.1.2 p.2.2 •
+      (ContinuousLinearMap.proj (R := ℝ) (φ := fun _ : Fin N ↦ ℝ) α).comp
+        (ContinuousLinearMap.snd ℝ (Fin N → ℝ) (Fin N → ℝ)))
+  have hslice : (fun w : (Fin N → ℝ) × (Fin N → ℝ) ↦ L ((w.1, p.1.2), (w.2, p.2.2))) =
+      fun w ↦ c₀ + lin w := by
+    ext w; rw [hL w.1 w.2 p.1.2 p.2.2]
+    simp only [c₀, lin, add_apply, FunLike.coe_sum, Finset.sum_apply,
+      smul_apply, ContinuousLinearMap.comp_apply, ContinuousLinearMap.coe_fst',
+      ContinuousLinearMap.coe_snd', ContinuousLinearMap.proj_apply, smul_eq_mul]; ring
+  have hfd : ∀ v : (Fin N → ℝ) × (Fin N → ℝ),
+      fderiv ℝ (fun w : (Fin N → ℝ) × (Fin N → ℝ) ↦ L ((w.1, p.1.2), (w.2, p.2.2))) v
+        (if a = 0 then (Pi.single i 1, 0) else (0, Pi.single i 1)) =
+        lin (if a = 0 then (Pi.single i 1, 0) else (0, Pi.single i 1)) := fun v ↦ by
+    have hd : HasFDerivAt (fun w : (Fin N → ℝ) × (Fin N → ℝ) ↦ c₀ + lin w) (0 + lin) v :=
+      (hasFDerivAt_const c₀ v).add lin.hasFDerivAt
+    rw [hslice, hd.fderiv]; simp
+  simp_rw [hfd]; simp
+
+/-- Symmetry `genVelocityHessian L p a b i j = genVelocityHessian L p b a j i` across all
+local, cross, and reflected velocity blocks for `C²` Lagrangians. -/
+theorem genVelocityHessian_symm {N n : ℕ} {L : FieldJet N n × FieldJet N n → ℝ}
+    (hL : ContDiff ℝ 2 L) (p : FieldJet N n × FieldJet N n) (a b : Fin 2) (i j : Fin N) :
+    genVelocityHessian L p a b i j = genVelocityHessian L p b a j i := by
+  have hslice : ContDiff ℝ 2
+      (fun w : (Fin N → ℝ) × (Fin N → ℝ) ↦ L ((w.1, p.1.2), (w.2, p.2.2))) :=
+    hL.comp ((contDiff_fst.prodMk contDiff_const).prodMk (contDiff_snd.prodMk contDiff_const))
+  exact TauCeti.fderiv_fderiv_apply_comm hslice.contDiffAt (by simp) _ _
+
+/-- Same-point (`δ(x - y)`) generalized second velocity derivative kernel
+`∂²L/∂v₁,ᵢ∂v₁,ⱼ(x) + ∂²L/∂v₂,ᵢ∂v₂,ⱼ(-x)` evaluated on a field `u` at `(x, t)`
+(Eq. (25), line 244). -/
+def genVelocityHessianDiag {N n : ℕ} (L : FieldJet N n × FieldJet N n → ℝ)
+    (u : ℝ → ℝ → Fin N → ℝ) (x t : ℝ) (i j : Fin N) : ℝ :=
+  genVelocityHessian L (spaceTimeJetPair N n u x t) 0 0 i j +
+    genVelocityHessian L (spaceTimeJetPair N n u (-x) t) 1 1 i j
+
+/-- Reflected-point (`δ(x + y)`) generalized second velocity derivative kernel
+`∂²L/∂v₁,ᵢ∂v₂,ⱼ(x) + ∂²L/∂v₂,ᵢ∂v₁,ⱼ(-x)` evaluated on a field `u` at `(x, t)`
+(Eq. (25), line 244). -/
+def genVelocityHessianRefl {N n : ℕ} (L : FieldJet N n × FieldJet N n → ℝ)
+    (u : ℝ → ℝ → Fin N → ℝ) (x t : ℝ) (i j : Fin N) : ℝ :=
+  genVelocityHessian L (spaceTimeJetPair N n u x t) 0 1 i j +
+    genVelocityHessian L (spaceTimeJetPair N n u (-x) t) 1 0 i j
+
+theorem genVelocityHessianDiag_def {N n : ℕ} (L : FieldJet N n × FieldJet N n → ℝ)
+    (u : ℝ → ℝ → Fin N → ℝ) (x t : ℝ) (i j : Fin N) :
+    genVelocityHessianDiag L u x t i j =
+      genVelocityHessian L (spaceTimeJetPair N n u x t) 0 0 i j +
+        genVelocityHessian L (spaceTimeJetPair N n u (-x) t) 1 1 i j := (rfl)
+
+theorem genVelocityHessianRefl_def {N n : ℕ} (L : FieldJet N n × FieldJet N n → ℝ)
+    (u : ℝ → ℝ → Fin N → ℝ) (x t : ℝ) (i j : Fin N) :
+    genVelocityHessianRefl L u x t i j =
+      genVelocityHessian L (spaceTimeJetPair N n u x t) 0 1 i j +
+        genVelocityHessian L (spaceTimeJetPair N n u (-x) t) 1 0 i j := (rfl)
+
+theorem genVelocityHessianDiag_eq_zero_of_affineVel {N n : ℕ}
+    {L : FieldJet N n × FieldJet N n → ℝ}
+    {A : SpatialJet N n → SpatialJet N n → ℝ}
+    {B₁ B₂ : Fin N → SpatialJet N n → SpatialJet N n → ℝ}
+    (hL : ∀ (v₁ v₂ : Fin N → ℝ) (s₁ s₂ : SpatialJet N n),
+      L ((v₁, s₁), (v₂, s₂)) =
+        A s₁ s₂ + (∑ α : Fin N, B₁ α s₁ s₂ * v₁ α) + (∑ α : Fin N, B₂ α s₁ s₂ * v₂ α))
+    (u : ℝ → ℝ → Fin N → ℝ) (x t : ℝ) (i j : Fin N) :
+    genVelocityHessianDiag L u x t i j = 0 := by
+  rw [genVelocityHessianDiag_def,
+    genVelocityHessian_eq_zero_of_affineVel hL _ 0 0 i j,
+    genVelocityHessian_eq_zero_of_affineVel hL _ 1 1 i j, add_zero]
+
+theorem genVelocityHessianRefl_eq_zero_of_affineVel {N n : ℕ}
+    {L : FieldJet N n × FieldJet N n → ℝ}
+    {A : SpatialJet N n → SpatialJet N n → ℝ}
+    {B₁ B₂ : Fin N → SpatialJet N n → SpatialJet N n → ℝ}
+    (hL : ∀ (v₁ v₂ : Fin N → ℝ) (s₁ s₂ : SpatialJet N n),
+      L ((v₁, s₁), (v₂, s₂)) =
+        A s₁ s₂ + (∑ α : Fin N, B₁ α s₁ s₂ * v₁ α) + (∑ α : Fin N, B₂ α s₁ s₂ * v₂ α))
+    (u : ℝ → ℝ → Fin N → ℝ) (x t : ℝ) (i j : Fin N) :
+    genVelocityHessianRefl L u x t i j = 0 := by
+  rw [genVelocityHessianRefl_def,
+    genVelocityHessian_eq_zero_of_affineVel hL _ 0 1 i j,
+    genVelocityHessian_eq_zero_of_affineVel hL _ 1 0 i j, add_zero]
+
+/-- Standard Legendre Hamiltonian density `ℋ_L = ∑_α π_α φ^α_t - L` (line 270). -/
 def legendreHamStd {N n : ℕ} (L : FieldJet N n × FieldJet N n → ℝ)
     (φ π φ_t : ℝ → Fin N → ℝ) (x : ℝ) : ℝ :=
   (∑ α : Fin N, π x α * φ_t x α) -
     L ((φ_t x, spatialJet N n φ x), (φ_t (-x), spatialJet N n φ (-x)))
 
-/-- Spatially symmetric Legendre Hamiltonian density (Eq. 274). -/
+/-- Spatially symmetric Legendre Hamiltonian density (line 274). -/
 def legendreHamSym {N n : ℕ} (L : FieldJet N n × FieldJet N n → ℝ)
     (φ π φ_t : ℝ → Fin N → ℝ) (x : ℝ) : ℝ :=
   (1 / 2 : ℝ) * (∑ α : Fin N, (π x α * φ_t x α + π (-x) α * φ_t (-x) α)) -

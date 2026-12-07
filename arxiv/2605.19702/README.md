@@ -1,5 +1,7 @@
 # A Hierarchy of Tinhofer Graphs: Separations and Membership Testing
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 (`v4.36.0`) formalization of Sutanay Bhattacharjee, Ameya Panse, and Jayalal Sarma,
 *"A Hierarchy of Tinhofer Graphs: Separations and Membership Testing"* (`arXiv:2605.19702v1`),
 verified under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`).
@@ -89,16 +91,6 @@ wrappers and documented below.
 | Claim 5.2 (`k-tinhofer.tex:701`) | `Papers.arxiv_2605_19702.not_claim_c_1`, `Papers.arxiv_2605_19702.not_isDiscrete_sec5Graph` | Any `k : ℕ` and circuit `cOneAndOne` ($1 \land 1 \in \text{MCVP}$, evaluating to $1$). | `swapLastTwoTopPairsAut k inst` swaps $P_{k+3}$ and $P_{k+4}$ on `sec5Graph k inst` for every circuit, so `sec5Graph k cOneAndOne` is never discrete. | `sec5Graph`, `VertexColoredGraph.IsDiscrete`, `swapLastTwoTopPairsAut`, `cOneAndOne`, `Cslib.Complexity.MonotoneCircuitValue`. | Public `0`-`sorry` disproof under standard Lean axioms paired with `nonvacuity_sec5_circuits`. | `SOURCE_REFUTED (disproved by Papers.arxiv_2605_19702.not_claim_c_1; logged in README.md ## Formalization Notes)` |
 | Claim 5.3 (`k-tinhofer.tex:708`) | `Papers.arxiv_2605_19702.not_claim_c_0`, `Papers.arxiv_2605_19702.not_isKTinhofer_one_sec5Graph_cZeroAndZero` | Integer $k \ge 1$ (`hk : 1 ≤ k`) and circuit `cZeroAndZero` ($0 \land 0 \notin \text{MCVP}$, evaluating to $0$). | Initial coloring of `sec5Graph k cZeroAndZero` is already equitable (`isEquitable_sec5Color_cZeroAndZero`), while parallel edges from $P_0$ to $P_1, P_2$ restrict $\mathrm{Aut}(N)$ on `topMid`, so $N$ is not even $1$-Tinhofer. | `sec5Graph`, `VertexColoredGraph.IsKTinhofer`, `cZeroAndZero`, `Cslib.Complexity.MonotoneCircuitValue`. | Public `0`-`sorry` disproof under standard Lean axioms paired with `nonvacuity_sec5_circuits`. | `SOURCE_REFUTED (disproved by Papers.arxiv_2605_19702.not_claim_c_0; logged in README.md ## Formalization Notes)` |
 | Lemma 5.4 (`k-tinhofer.tex:718`) | `(omitted downstream dependent)` | Depends strictly on refuted `Claim 5.2` (yes-instances mapped to discrete graphs) and `Claim 5.3` (no-instances mapped to $k$-Tinhofer non-$(k+1)$-Tinhofer graphs). | Omitted as a downstream dependent of refuted `Claim 5.2` and `Claim 5.3` (without conditional wrapper). | `sec5Graph`, `kTinhoferTestingPromise`, `Cslib.Complexity.MonotoneCircuitValue`. | Verified strict logical dependence in `k-tinhofer.tex:722-724`. | `DOWNSTREAM_OF_REFUTED (Claim 5.2 -> Papers.arxiv_2605_19702.not_claim_c_1; omitted per README.md)` |
-
-## Refuted Key Results
-
-- `Lemma 3.3 (k-tinhofer.tex:366, arXiv:2605.19702v1)`: refuted by `Papers.arxiv_2605_19702.not_lemma_quot_graph` (non-vacuity witness: `Papers.arxiv_2605_19702.nonvacuity_not_lemma_quot_graph`; valid forward and discrete-leaf cases proved in `Papers.arxiv_2605_19702.quotientGraph_eq_of_coloredIso` and `Papers.arxiv_2605_19702.nonempty_coloredIso_of_quotientGraph_eq_of_isDiscrete`).
-- `Theorem 1.2 (k-tinhofer.tex:162, arXiv:2605.19702v1)`: refuted for every $k \ge 0$ by `Papers.arxiv_2605_19702.not_introthmcharacterizationirtree` (base case $k = 0$: `Papers.arxiv_2605_19702.not_introthmcharacterizationirtree_zero`; non-vacuity witness: `Papers.arxiv_2605_19702.nonvacuity_not_introthmcharacterizationirtree`).
-- `Lemma 5.1 (k-tinhofer.tex:693, arXiv:2605.19702v1)`: refuted for every $k \ge 1$ by `Papers.arxiv_2605_19702.not_lemma_comp_k_not_succ_tin` (with universal even-flip invariant `Papers.arxiv_2605_19702.even_flips_topPairs_sec5Graph` and non-vacuity witness `Papers.arxiv_2605_19702.nonvacuity_sec5_circuits`).
-- `Claim 5.2 (k-tinhofer.tex:701, arXiv:2605.19702v1)`: refuted for every $k \ge 0$ by `Papers.arxiv_2605_19702.not_claim_c_1` (non-vacuity witness: `Papers.arxiv_2605_19702.nonvacuity_sec5_circuits`).
-- `Claim 5.3 (k-tinhofer.tex:708, arXiv:2605.19702v1)`: refuted for every $k \ge 1$ by `Papers.arxiv_2605_19702.not_claim_c_0` (non-vacuity witness: `Papers.arxiv_2605_19702.nonvacuity_sec5_circuits`).
-
-Downstream results not formalized (depend on refuted `Claim 5.2` via `Papers.arxiv_2605_19702.not_claim_c_1` and `Claim 5.3` via `Papers.arxiv_2605_19702.not_claim_c_0`): `Lemma 5.4 (k-tinhofer.tex:718)`, `Theorem 1.4 (k-tinhofer.tex:180)`.
 
 ## Formalization Notes
 

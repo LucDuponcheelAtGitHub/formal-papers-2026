@@ -58,13 +58,13 @@ $\widehat{r} = (x, y, \alpha(x, y)(z + \beta(x, y)))$.
 
 ## Source correspondence
 
-* `\label{sec2-1:Generalization_of_VCTs}` (`main.tex`, lines
-  284–336): generalized VCT map, Jacobian matrix, and Jacobian determinant.
-* `\label{eq:VCT}` (`main.tex`, lines 287–310): `vctMap`, `vctInvMap`, `vctEquiv`,
+* Section 2.1 (`main.tex`, lines 284–336): generalized VCT map, Jacobian matrix, and Jacobian
+  determinant.
+* Eq. (1) (`main.tex`, lines 287–310): `vctMap`, `vctInvMap`, `vctEquiv`,
   `vctHomeomorph`, `contDiff_vctMap`, `contDiff_vctInvMap`.
-* `\label{eq:jacobi}` (`main.tex`, lines 312–330): `vctJacobianMatrix`, `vctInvJacobianMatrix`,
+* Eq. (2) (`main.tex`, lines 312–330): `vctJacobianMatrix`, `vctInvJacobianMatrix`,
   `hasFDerivAt_vctMap`, `fderiv_vctMap_apply`, `coordinateDeriv_vctMap_coord`.
-* `\label{eq:det_jacobi}` (`main.tex`, lines 332–336): `det_vctJacobianMatrix`,
+* Eq. (4) (`main.tex`, lines 332–336): `det_vctJacobianMatrix`,
   `volume_image_vctMap`, `volume_real_image_vctMap_const`.
 
 ## Formalization Notes

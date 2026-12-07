@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Qiaosheng Zhang, Lin Zhou, Xuelong Li,
    "Exact Second-Order Asymptotics for Covert Communication over DMCs with Variational Distance
-   Constraints", arXiv:2609.24675 (v1), https://arxiv.org/abs/2609.24675v1. Public domain
+   Constraints", arXiv:2609.24675 (v2), https://arxiv.org/abs/2609.24675v2. Public domain
    dedication under CC0 1.0 (https://creativecommons.org/publicdomain/zero/1.0/), provided
    without warranties (see https://creativecommons.org/publicdomain/zero/1.0/legalcode).
    Modifications: formalized in Lean 4; no endorsement by the original authors is implied. See
@@ -27,7 +27,7 @@ import TauCeti.Probability.ProbabilityMassFunction.Finite
 # PPM Warden LLR Concentration and Information-Spectrum Threshold Decoding
 
 This module establishes the Hoeffding concentration bound for the warden log-likelihood ratio
-under random pulse-position modulation (PPM) codewords (`arXiv:2609.24675v1`, Section IV.A and
+under random pulse-position modulation (PPM) codewords (`arXiv:2609.24675v2`, Section IV.A and
 Appendix F; Tahmasbi & Bloch 2019, Lemma 7) together with the information-spectrum threshold
 decoder and its per-pair error and random-coding pairwise confusion bounds, proved in Lean under
 standard Lean axioms.
@@ -46,7 +46,7 @@ standard Lean axioms.
 ## Source correspondence
 
 * Section IV.A and Appendix F (`\label{appendix:proposition6}`, Steps 2–3)
-  of `latex_0920.tex` (`arXiv:2609.24675v1`).
+  of `latex_0920.tex` (`arXiv:2609.24675v2`).
 
 ## Formalization Notes
 

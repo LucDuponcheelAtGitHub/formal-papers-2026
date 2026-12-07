@@ -8,27 +8,29 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Jan Moser, "Jacob's ladders and wander from
    Hardy-Littlewood integral (1918) to the $\zeta$-Platonic cube form of equivalent of the
-   Fermat-Wiles theorem", arXiv:2610.37723, https://arxiv.org/abs/2610.37723. Original paper
-   copyright (c) 2026 the author(s), licensed under CC BY 4.0
+   Fermat-Wiles theorem", arXiv:2610.37723v1, https://arxiv.org/abs/2610.37723v1. Original paper
+   copyright (c) 2026 Jan Moser, licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
    statements and proofs translated and formalized in Lean 4; no endorsement by the original
    authors is implied. See README.md.
 -/
 
+public import PaperLib.NumberTheory.CriticalLineMoments.Defs
+public import PaperLib.NumberTheory.CriticalLineMoments.ReverseIteration
 public import PaperLib.NumberTheory.LFunctions.GramSpacing
-public import Papers.arxiv_2610_37723.JacobsLadder
 
 import Mathlib.Analysis.Asymptotics.SpecificAsymptotics
 import Mathlib.Analysis.Calculus.MeanValue
 import Mathlib.Analysis.Real.Pi.Bounds
 import Mathlib.Analysis.SpecialFunctions.Log.Deriv
+import Papers.arxiv_2610_37723.JacobsLadder
 
 /-!
 # Local Gram Grid, Spacing, and Interval Count Asymptotics
 
 This module formalizes the canonical local Gram grid and Section 4.1 count and spacing formulas
-(eqs. (4.1)–(4.6), (4.11), and (4.15)) of Jan Moser's preprint `arXiv:2610.37723` (`JL83.tex`)
+(eqs. (4.1)–(4.6), (4.11), and (4.15)) of Jan Moser's preprint `arXiv:2610.37723v1` (`JL83.tex`)
 without extra paper-level assumptions on canonical `PaperLib` carriers
 (`RiemannSiegel.theta`, `RiemannSiegel.gramPoint`, and `RiemannZeta.jacobsLadderRevStep`).
 

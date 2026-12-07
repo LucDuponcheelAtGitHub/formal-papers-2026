@@ -34,11 +34,11 @@ swarmalators"* (`arXiv:2605.11713v1`), proved under standard Lean axioms:
    `phaseWaveLinOp` and `phaseWaveLinCLM` define the discrete linearized operator around
    `phaseWaveState N`, and `hasFDerivAt_sineDelayZeroFreqRHS_phaseWaveState` proves it equals
    the total Fréchet derivative of `sineDelayZeroFreqRHS` at `(phaseWaveState N, phaseWaveState N)`.
-3. **Discrete Fourier sums & modal decoupling (`\label{eq:Skc}`–`\label{eq:modale_phi}`)**:
+3. **Discrete Fourier sums & modal decoupling (Eqs. (46)–(51))**:
    Closed-form evaluation of $S_k^c$ (`phaseWaveFourierCosSq_eq`) and $S_k^s$
    (`phaseWaveFourierSinSq_eq`) for $N \ge 5$, average identity `sum_cos_sq_phaseWave_diff`, and
    modal action on `discreteFourierMode`.
-4. **Mode stability & Hopf boundary (`\label{eq:mu}`–`\label{phase_wave_boundary}`)**:
+4. **Mode stability & Hopf boundary (Eqs. (61)–(78))**:
    Non-exceptional modes ($k \neq 0, 2, N-2$, `phaseWaveNonExceptional_stable_iff`), mode $k = 0$
    Lambert $W$ branch characterization, and modes $k = 2, N-2$ ($\tau = 0$ stability, zero crossing
    $JK = 0$, Hopf frequency $\omega_c$, and principal critical delay $\tau_c(J, K)$).
@@ -48,7 +48,7 @@ swarmalators"* (`arXiv:2605.11713v1`), proved under standard Lean axioms:
 None.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2605_11713
 
@@ -154,8 +154,8 @@ end SteadyState
 
 section Linearization
 
-/-- Linearized discrete operator around `phaseWaveState N`
-(`\eqref{eq:lin_xi}`–`\eqref{eq:lin_phi}`). -/
+/-- Linearized discrete operator around `phaseWaveState N` (Eqs. (43)–(44)). -/
+@[expose]
 noncomputable def phaseWaveLinOp (N : ℕ) (J K : ℝ) (dcur ddel : SwarmState N) : SwarmState N :=
   (fun i ↦ (J / (N : ℝ)) * ∑ j : Fin N,
      (Real.cos (2 * Real.pi * ((j : ℝ) - (i : ℝ)) / (N : ℝ)) ^ 2 * (ddel.1 j - dcur.1 i) -
@@ -192,6 +192,7 @@ theorem phaseWaveLinOp_def (N : ℕ) (J K : ℝ) (dcur ddel : SwarmState N) :
   ext i <;> simp
 
 /-- Continuous linear map packaging `phaseWaveLinOp N J K` on `SwarmState N × SwarmState N`. -/
+@[expose]
 noncomputable def phaseWaveLinCLM (N : ℕ) (J K : ℝ) :
     SwarmState N × SwarmState N →L[ℝ] SwarmState N :=
   LinearMap.toContinuousLinearMap
@@ -252,8 +253,7 @@ private lemma hasFDerivAt_phaseWaveComp {N : ℕ} (c : ℝ)
       ContinuousLinearMap.proj_apply, smul_eq_mul, hD]
 
 /-- The total Fréchet derivative of `sineDelayZeroFreqRHS N J K` at
-`(phaseWaveState N, phaseWaveState N)` is `phaseWaveLinCLM N J K`
-(`\eqref{eq:lin_xi}`–`\eqref{eq:lin_phi}`). -/
+`(phaseWaveState N, phaseWaveState N)` is `phaseWaveLinCLM N J K` (Eqs. (43)–(44)). -/
 theorem hasFDerivAt_sineDelayZeroFreqRHS_phaseWaveState (N : ℕ) (J K : ℝ) :
     HasFDerivAt (fun p : SwarmState N × SwarmState N ↦ sineDelayZeroFreqRHS N J K p.1 p.2)
       (phaseWaveLinCLM N J K) (phaseWaveState N, phaseWaveState N) := by
@@ -280,11 +280,12 @@ theorem hasFDerivAt_sineDelayZeroFreqRHS_phaseWaveState (N : ℕ) (J K : ℝ) :
 
 end Linearization
 
-/-! ### 3. Discrete Fourier Sums and Modal Decoupling (`\label{eq:Skc}`–`\label{eq:modale_phi}`) -/
+/-! ### 3. Discrete Fourier Sums and Modal Decoupling (Eqs. (46)–(51)) -/
 
 section FourierDecomposition
 
 /-- Discrete Fourier mode $e_k(i) = e^{2\pi \iota k i / N}$. -/
+@[expose]
 noncomputable def discreteFourierMode (N : ℕ) (k : ℤ) (i : Fin N) : ℂ :=
   Complex.exp (Complex.I * ((2 * Real.pi * (k : ℝ) * (i : ℝ) / (N : ℝ) : ℝ) : ℂ))
 
@@ -298,6 +299,7 @@ theorem discreteFourierMode_def (N : ℕ) (k : ℤ) (i : Fin N) :
     discreteFourierMode N 0 i = 1 := by simp [discreteFourierMode]
 
 /-- Discrete cosine-squared Fourier sum $S_k^c$. -/
+@[expose]
 noncomputable def phaseWaveFourierCosSq (N : ℕ) (k : ℤ) : ℂ :=
   ((1 : ℂ) / (N : ℂ)) * ∑ m : Fin N, ((Real.cos (2 * Real.pi * (m : ℝ) / (N : ℝ)) ^ 2 : ℝ) : ℂ) *
     Complex.exp (Complex.I * ((2 * Real.pi * (k : ℝ) * (m : ℝ) / (N : ℝ) : ℝ) : ℂ))
@@ -309,6 +311,7 @@ theorem phaseWaveFourierCosSq_def (N : ℕ) (k : ℤ) :
         Complex.exp (Complex.I * ((2 * Real.pi * (k : ℝ) * (m : ℝ) / (N : ℝ) : ℝ) : ℂ)) := rfl
 
 /-- Discrete sine-squared Fourier sum $S_k^s$. -/
+@[expose]
 noncomputable def phaseWaveFourierSinSq (N : ℕ) (k : ℤ) : ℂ :=
   ((1 : ℂ) / (N : ℂ)) * ∑ m : Fin N, ((Real.sin (2 * Real.pi * (m : ℝ) / (N : ℝ)) ^ 2 : ℝ) : ℂ) *
     Complex.exp (Complex.I * ((2 * Real.pi * (k : ℝ) * (m : ℝ) / (N : ℝ) : ℝ) : ℂ))
@@ -495,6 +498,7 @@ theorem sum_sin_sq_phaseWave_diff {N : ℕ} (hN : 3 ≤ N) (i : Fin N) :
   rw [Finset.sum_add_distrib, mul_add] at hsum1; linarith [sum_cos_sq_phaseWave_diff hN i]
 
 /-- Complexified linearized operator acting on complex Fourier perturbations. -/
+@[expose]
 noncomputable def phaseWaveLinOpC (N : ℕ) (J K : ℝ)
     (dcur ddel : (Fin N → ℂ) × (Fin N → ℂ)) : (Fin N → ℂ) × (Fin N → ℂ) :=
   (fun i ↦ ((J : ℂ) / (N : ℂ)) * ∑ j : Fin N,
@@ -507,6 +511,30 @@ noncomputable def phaseWaveLinOpC (N : ℕ) (J K : ℝ)
         (ddel.2 j - dcur.2 i) -
       ((Real.sin (2 * Real.pi * ((j : ℝ) - (i : ℝ)) / (N : ℝ)) ^ 2 : ℝ) : ℂ) *
         (dcur.1 j - dcur.1 i)))
+
+/-- Definitional unfolding of `phaseWaveLinOpC`. -/
+theorem phaseWaveLinOpC_def (N : ℕ) (J K : ℝ)
+    (dcur ddel : (Fin N → ℂ) × (Fin N → ℂ)) :
+    phaseWaveLinOpC N J K dcur ddel =
+      (fun i : Fin N ↦ ((J : ℂ) / (N : ℂ)) * ∑ j : Fin N,
+         (((Real.cos (2 * Real.pi * ((j : ℝ) - (i : ℝ)) / (N : ℝ)) ^ 2 : ℝ) : ℂ) *
+            (ddel.1 j - dcur.1 i) -
+          ((Real.sin (2 * Real.pi * ((j : ℝ) - (i : ℝ)) / (N : ℝ)) ^ 2 : ℝ) : ℂ) *
+            (dcur.2 j - dcur.2 i)),
+       fun i : Fin N ↦ ((K : ℂ) / (N : ℂ)) * ∑ j : Fin N,
+         (((Real.cos (2 * Real.pi * ((j : ℝ) - (i : ℝ)) / (N : ℝ)) ^ 2 : ℝ) : ℂ) *
+            (ddel.2 j - dcur.2 i) -
+          ((Real.sin (2 * Real.pi * ((j : ℝ) - (i : ℝ)) / (N : ℝ)) ^ 2 : ℝ) : ℂ) *
+            (dcur.1 j - dcur.1 i))) := rfl
+
+/-- On real perturbations, `phaseWaveLinOpC` coincides with `phaseWaveLinOp`. -/
+theorem phaseWaveLinOpC_ofReal (N : ℕ) (J K : ℝ) (dcur ddel : SwarmState N) :
+    phaseWaveLinOpC N J K
+      (fun i ↦ (dcur.1 i : ℂ), fun i ↦ (dcur.2 i : ℂ))
+      (fun i ↦ (ddel.1 i : ℂ), fun i ↦ (ddel.2 i : ℂ)) =
+      (fun i ↦ ((phaseWaveLinOp N J K dcur ddel).1 i : ℂ),
+       fun i ↦ ((phaseWaveLinOp N J K dcur ddel).2 i : ℂ)) := by
+  ext i <;> simp [phaseWaveLinOpC, phaseWaveLinOp_fst, phaseWaveLinOp_snd]
 
 private lemma sum_periodic_mul_fourierMode {N : ℕ} (hN : 3 ≤ N) (g : ℝ → ℝ)
     (hg : ∀ (x : ℝ) (q : ℤ), g (x + (q : ℝ) * (2 * Real.pi)) = g x) (k : ℤ) (i : Fin N) :
@@ -591,7 +619,7 @@ theorem phaseWaveLinOpC_fourierMode_snd {N : ℕ} (hN : 3 ≤ N) (J K τ : ℝ) 
        (K : ℂ) * (phaseWaveFourierSinSq N k - 1 / 2) * ξ_hat) * discreteFourierMode N k i :=
   phaseWaveLinOpC_fourierMode_fst hN K J τ k lam φ_hat ξ_hat i
 
-/-- Nontrivial modal eigenvector existence for `\eqref{eq:modale_xi}`–`\eqref{eq:modale_phi}`
+/-- Nontrivial modal eigenvector existence for Eqs. (50)–(51)
 is equivalent to the vanishing of the $2 \times 2$ characteristic determinant. -/
 theorem exists_nonzero_phaseWaveMode_eigenvector_iff (N : ℕ) (J K τ : ℝ) (k : ℤ) (lam : ℂ) :
     (∃ ξ_hat φ_hat : ℂ, (ξ_hat ≠ 0 ∨ φ_hat ≠ 0) ∧
@@ -636,8 +664,13 @@ end FourierDecomposition
 section NonExceptionalAndZeroModes
 
 /-- Characteristic polynomial $\lambda(\lambda + (J+K)/2)$ for modes $k \neq 0, 2, N-2$. -/
+@[expose]
 noncomputable def phaseWaveNonExceptionalCharPoly (J K : ℝ) (z : ℂ) : ℂ :=
   z * (z + (((J + K : ℝ) / 2 : ℝ) : ℂ))
+
+/-- Definitional unfolding of `phaseWaveNonExceptionalCharPoly`. -/
+theorem phaseWaveNonExceptionalCharPoly_def (J K : ℝ) (z : ℂ) :
+    phaseWaveNonExceptionalCharPoly J K z = z * (z + (((J + K : ℝ) / 2 : ℝ) : ℂ)) := rfl
 
 /-- For $N \ge 5$ and $k \notin \{0, 2, N-2\}$, the modal characteristic determinant reduces to
 `phaseWaveNonExceptionalCharPoly J K z`. -/
@@ -711,6 +744,7 @@ end NonExceptionalAndZeroModes
 section ModeTwoAndHopf
 
 /-- Auxiliary function $\mu(\lambda) = \frac{1}{4} e^{-\lambda\tau} - \frac{1}{2}$. -/
+@[expose]
 noncomputable def phaseWaveMu (τ : ℝ) (z : ℂ) : ℂ :=
   Complex.exp (-z * (τ : ℂ)) / 4 - 1 / 2
 
@@ -719,6 +753,7 @@ theorem phaseWaveMu_def (τ : ℝ) (z : ℂ) :
     phaseWaveMu τ z = Complex.exp (-z * (τ : ℂ)) / 4 - 1 / 2 := rfl
 
 /-- Characteristic quasipolynomial $\Delta_2(\lambda)$ for modes $k = 2$ and $k = N-2$. -/
+@[expose]
 noncomputable def phaseWaveMode2CharPoly (J K τ : ℝ) (z : ℂ) : ℂ :=
   z ^ 2 - ((J + K : ℝ) : ℂ) * phaseWaveMu τ z * z +
     ((J * K : ℝ) : ℂ) * (phaseWaveMu τ z ^ 2 - 9 / 16)
@@ -750,7 +785,7 @@ theorem phaseWaveMode2_charPoly_eq {N : ℕ} (hN : 5 ≤ N) (J K τ : ℝ)
     · rw [hN2]; simp [hN0, h2N.symm]; norm_num
   rw [hcos, hsin, phaseWaveMode2CharPoly_def, phaseWaveMu_def]; ring
 
-/-- Non-delayed ($\tau = 0$) polynomial reduction `\eqref{eq:poly_tau0}`. -/
+/-- Non-delayed ($\tau = 0$) polynomial reduction (Eq. (64)). -/
 theorem phaseWaveMode2CharPoly_zero_delay (J K : ℝ) (z : ℂ) :
     phaseWaveMode2CharPoly J K 0 z =
       z ^ 2 + (((J + K : ℝ) / 4 : ℝ) : ℂ) * z - (((J * K : ℝ) / 2 : ℝ) : ℂ) := by
@@ -826,7 +861,7 @@ theorem phaseWaveMode2CharPoly_zero_eq_zero_iff (J K τ : ℝ) :
   rw [heq, Complex.ofReal_eq_zero]; constructor <;> intro h <;> linarith
 
 /-- Separation of $\Delta_2(\iota\omega) = 0$ into real and imaginary parts
-(`\eqref{eq:R}`–`\eqref{eq:I}`). -/
+(Eqs. (68)–(69)). -/
 theorem phaseWaveMode2CharPoly_I_mul_eq_zero_iff (J K τ ω : ℝ) :
     phaseWaveMode2CharPoly J K τ (Complex.I * (ω : ℂ)) = 0 ↔
       -ω ^ 2 - (J + K) * ω * (Real.sin (ω * τ) / 4) +
@@ -846,7 +881,7 @@ theorem phaseWaveMode2CharPoly_I_mul_eq_zero_iff (J K τ ω : ℝ) :
     Complex.add_im, Complex.sub_im, Complex.mul_im, Complex.zero_re, Complex.zero_im]
   norm_num; constructor <;> rintro ⟨hre, him⟩ <;> exact ⟨by linarith, by linarith⟩
 
-/-- Imaginary-part relation `\eqref{eq:sin_wt}`: $\sin(\omega\tau) = -\frac{2(J+K)}{JK}\omega$. -/
+/-- Imaginary-part relation (Eq. (70)): $\sin(\omega\tau) = -\frac{2(J+K)}{JK}\omega$. -/
 theorem sin_mul_delay_eq_of_phaseWaveMode2_hopf {J K τ ω : ℝ} (hJK : J * K ≠ 0)
     (hzero : phaseWaveMode2CharPoly J K τ (Complex.I * (ω : ℂ)) = 0) :
     Real.sin (ω * τ) = -(2 * (J + K) / (J * K)) * ω := by
@@ -859,7 +894,7 @@ theorem sin_mul_delay_eq_of_phaseWaveMode2_hopf {J K τ ω : ℝ} (hJK : J * K �
     (mul_eq_zero.mp hfac).resolve_left hμR_ne
   field_simp [hJ, hK]; linarith
 
-/-- Quadratic relation Eq. (49) in $c = \cos(\omega\tau)$. -/
+/-- Quadratic relation Eq. (71) in $c = \cos(\omega\tau)$. -/
 theorem cos_mul_delay_quad_of_phaseWaveMode2_hopf {J K τ ω : ℝ} (hJK : J * K ≠ 0)
     (hzero : phaseWaveMode2CharPoly J K τ (Complex.I * (ω : ℂ)) = 0) :
     Real.cos (ω * τ) ^ 2 - 2 * Real.cos (ω * τ) - 3 +
@@ -873,7 +908,7 @@ theorem cos_mul_delay_quad_of_phaseWaveMode2_hopf {J K τ ω : ℝ} (hJK : J * K
       J * K * ((Real.cos (ω * τ) - 2) ^ 2 - Real.sin (ω * τ) ^ 2 - 9) = 0 := by linarith
   rw [hpyth, hsin] at hre_exp; field_simp [hJ, hK] at hre_exp ⊢; linarith
 
-/-- Linearized cosine relation `\eqref{eq:cos_wt}`:
+/-- Linearized cosine relation (Eq. (72)):
 $\cos(\omega\tau) = -1 - \frac{4\omega^2}{JK}$. -/
 theorem cos_mul_delay_eq_of_phaseWaveMode2_hopf {J K τ ω : ℝ} (hJK : J * K ≠ 0)
     (hzero : phaseWaveMode2CharPoly J K τ (Complex.I * (ω : ℂ)) = 0) :
@@ -892,15 +927,32 @@ theorem cos_mul_delay_eq_of_phaseWaveMode2_hopf {J K τ ω : ℝ} (hJK : J * K �
   linarith [(mul_eq_zero.mp hgoal).resolve_right (by positivity)]
 
 /-- Hopf discriminant $\tilde{A} = -(J^2 + 4JK + K^2) = -((J+K)^2 + 2JK)$. -/
+@[expose]
 def phaseWaveHopfDisc (J K : ℝ) : ℝ := -(J ^ 2 + 4 * J * K + K ^ 2)
 
+/-- Definitional unfolding of `phaseWaveHopfDisc`. -/
+theorem phaseWaveHopfDisc_def (J K : ℝ) :
+    phaseWaveHopfDisc J K = -(J ^ 2 + 4 * J * K + K ^ 2) := rfl
+
 /-- Principal Hopf frequency $\omega_c = \frac{\sqrt{\tilde{A}}}{2}$. -/
+@[expose]
 noncomputable def phaseWaveHopfFreq (J K : ℝ) : ℝ := Real.sqrt (phaseWaveHopfDisc J K) / 2
 
+/-- Definitional unfolding of `phaseWaveHopfFreq`. -/
+theorem phaseWaveHopfFreq_def (J K : ℝ) :
+    phaseWaveHopfFreq J K = Real.sqrt (phaseWaveHopfDisc J K) / 2 := rfl
+
 /-- Principal ($n = 0$) critical delay $\tau_c(J, K)$. -/
+@[expose]
 noncomputable def phaseWaveCritDelay (J K : ℝ) : ℝ :=
   (4 / Real.sqrt (phaseWaveHopfDisc J K)) *
     Real.arctan ((J + K) / Real.sqrt (phaseWaveHopfDisc J K))
+
+/-- Definitional unfolding of `phaseWaveCritDelay`. -/
+theorem phaseWaveCritDelay_def (J K : ℝ) :
+    phaseWaveCritDelay J K =
+      (4 / Real.sqrt (phaseWaveHopfDisc J K)) *
+        Real.arctan ((J + K) / Real.sqrt (phaseWaveHopfDisc J K)) := rfl
 
 /-- Any purely imaginary root $\lambda = \iota\omega$ with $\omega > 0$ and $JK \neq 0$ requires
 $\tilde{A} > 0$ and $\omega = \omega_c = \sqrt{\tilde{A}}/2$. -/
@@ -953,7 +1005,7 @@ private lemma arg_unit_complex_eq_two_arctan {c s : ℝ} (hunit : c ^ 2 + s ^ 2 
   conv_rhs => rw [harg, mul_comm Complex.I, Complex.exp_mul_I]
   exact hcs_eq
 
-/-- Principal Hopf branch theorem (`\label{eq:omega_c}`–`\label{phase_wave_boundary}`):
+/-- Principal Hopf branch theorem (Eqs. (74)–(78)):
 for $J + K > 0$, $JK < 0$, and $\tilde{A} > 0$, the critical unit phasor $c_c + \iota s_c$ has
 principal argument $2\arctan((J+K)/\sqrt{\tilde{A}})$, every branch delay
 $\tau_c^{(n)} = (\mathrm{Arg}(c_c + \iota s_c) + 2\pi n)/\omega_c$ ($n \in \mathbb{Z}$) is a

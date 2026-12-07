@@ -1,7 +1,7 @@
 module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Joseph K. Miller, "A Formalization of the
-   Mean-Field Derivation of the Vlasov Equation", arXiv:2607.08986 (v1),
+   Mean-Field Derivation of the Vlasov Equation", arXiv:2607.08986 (v2),
    https://arxiv.org/abs/2607.08986. Original paper copyright (c) 2026 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -17,7 +17,7 @@ public import TauCeti.MeasureTheory.OptimalTransport.Wasserstein.Basic
 
 This module formalizes the foundational optimal transport definitions and elementary metric and
 Lipschitz properties of the dual and primal Wasserstein-1 distances from Joseph K. Miller,
-*"A Formalization of the Mean-Field Derivation of the Vlasov Equation"* (`arXiv:2607.08986v1`), in
+*"A Formalization of the Mean-Field Derivation of the Vlasov Equation"* (`arXiv:2607.08986v2`), in
 Lean under standard Lean axioms.
 
 In accordance with the dependency isolation of the optimal transport layer in the source paper,

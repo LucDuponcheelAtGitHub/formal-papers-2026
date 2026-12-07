@@ -1,5 +1,7 @@
 # Vieta Jumping and Small Norms in Quadratic Number Fields
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of Franz Lemmermeyer's paper *"Vieta jumping and small norms in quadratic number fields"* (`arXiv:2601.15229v1`, dated 2026-01-21, compiled TeX lines 44–980 of `vieta-buq.tex`).
 
 ## Source & Attribution

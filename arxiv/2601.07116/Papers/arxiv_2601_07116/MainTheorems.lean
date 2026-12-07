@@ -12,32 +12,32 @@ module
 -/
 
 public import Papers.arxiv_2601_07116.AbacdcSemiring
-public import Papers.arxiv_2601_07116.SubvarietyLattice
-public import Papers.arxiv_2601_07116.WWordCombinatorics
-public import Papers.arxiv_2601_07116.ZiminWordsB21
+import Papers.arxiv_2601_07116.SubvarietyLattice
+import Papers.arxiv_2601_07116.WWordCombinatorics
+import Papers.arxiv_2601_07116.ZiminWordsB21
 
 /-!
-# Main Theorems on $[\mathsf{V}(S_7), \mathsf{V}(B_2^1)]$ and $[\mathsf{V}_s(S_7)]$
+# Main Theorems on Semiring and Semigroup Variety Intervals
 
 Formalizes the main theorems and corollaries from Section 3 of Zidong Gao, Miaomiao Ren, and
 Mengya Yue, *The Interval $[\mathsf{V}(S_7),\mathsf{V}(B_2^1)]$ of Semiring Varieties Has the
 Cardinality of the Continuum* (`arXiv:2601.07116`, compiled source `GRY.tex`), under standard Lean
 axioms:
 
-- **Lemma `\label{wfree}` (`flatWordSemiring_wWord_satisfiesAiZero_iff`)**: for $m, n \in
+- **Lemma 3.1 (`flatWordSemiring_wWord_satisfiesAiZero_iff`)**: for $m, n \in
   \mathbb{N}_+$, $S(\mathbf{w}_n) \models \mathbf{w}_m \approx 0$ if and only if $n \neq m$;
-- **Lemma `\label{wmwm'}` (`flatWordSemiring_wWord_satisfies_eq_wWord'_iff`,
+- **Lemma 3.2 (`flatWordSemiring_wWord_satisfies_eq_wWord'_iff`,
   `flatWordSemiring_wWord_satisfies_semigroup_eq_wWord'_iff`)**: for $m, n \in \mathbb{N}_+$,
   $S(\mathbf{w}_n)$ satisfies $\mathbf{w}_m \approx \mathbf{w}_m'$ (as an ai-semiring identity
   and as a semigroup identity) if and only if $n \neq m$;
-- **Theorem `\label{thm1}` (`card_varietyInterval_S7_eq_continuum`)**: if $S$ is an ai-semiring
+- **Theorem 3.3 (`card_varietyInterval_S7_eq_continuum`)**: if $S$ is an ai-semiring
   with $S_7 \in \mathsf{V}(S)$ and every $\mathbf{w}_n$ ($n \in \mathbb{N}_+$) is an isoterm for
   $S$, then $|[\mathsf{V}(S_7), \mathsf{V}(S)]| = 2^{\aleph_0}$;
-- **Corollary (`card_varietyInterval_S7_abacdc_eq_continuum`)**:
+- **Corollary 3.4 (`card_varietyInterval_S7_abacdc_eq_continuum`)**:
   $|[\mathsf{V}(S_7), \mathsf{V}(M(abacdc))]| = 2^{\aleph_0}$;
-- **Theorem `\label{maintheorem}` (`card_varietyInterval_S7_B21_eq_continuum`)**:
+- **Theorem 1.1 (`card_varietyInterval_S7_B21_eq_continuum`)**:
   $|[\mathsf{V}(S_7), \mathsf{V}(B_2^1)]| = 2^{\aleph_0}$;
-- **Theorem `\label{thm26010401}` (`card_semigroupVarietyInterval_S7_B21_eq_continuum`)**:
+- **Theorem 1.2 (`card_semigroupVarietyInterval_S7_B21_eq_continuum`)**:
   $|[\mathsf{V}_s(S_7), \mathsf{V}_s(B_2^1)]| = 2^{\aleph_0}$.
 
 ## Main declarations
@@ -50,8 +50,8 @@ axioms:
 
 ## Source correspondence
 
-- `GRY.tex` (`arXiv:2601.07116`): Section 1 and Section 3 (`\label{wfree}`, Corollary on
-  $M(abacdc)$, and the proofs of Theorems `\ref{maintheorem}` and `\ref{thm26010401}`).
+- `GRY.tex` (`arXiv:2601.07116`): Section 1 and Section 3 (Lemma 3.1, Corollary 3.4 on
+  $M(abacdc)$, and the proofs of Theorem 1.1 and Theorem 1.2).
 -/
 
 public section
@@ -330,18 +330,18 @@ private lemma satisfiesEquation_wSemigroupFinEquation_iff (R : Type*) [AddIdempS
 
 end Helpers
 
-/-! ### Lemmas `\label{wfree}` and `\label{wmwm'}`: Separation in `S(\mathbf{w}_n)` -/
+/-! ### Lemmas 3.1 and 3.2: Separation in `S(\mathbf{w}_n)` -/
 
 section WWordSeparation
 
-/-- **Lemma `\label{wfree}`**: for `m, n : ℕ+`, the flat word semiring `S(w_n)` satisfies
+/-- **Lemma 3.1**: for `m, n : ℕ+`, the flat word semiring `S(w_n)` satisfies
 `w_m ≈ 0` (`SatisfiesAiZero`) if and only if `n ≠ m`. -/
 theorem flatWordSemiring_wWord_satisfiesAiZero_iff (m n : ℕ+) :
     SatisfiesAiZero (FlatWordSemiring ({wWord n} : Set (FreeSemigroup ℕ))) (wWord m) ↔
       n ≠ m :=
   pairwiseWordFree_satisfiesAiZero_iff pairwiseWordFree_wWord n m
 
-/-- **Lemma `\label{wmwm'}` (ai-semiring identity)**: for `m, n : ℕ+`, the flat word semiring
+/-- **Lemma 3.2 (ai-semiring identity)**: for `m, n : ℕ+`, the flat word semiring
 `S(w_n)` satisfies `w_m ≈ w_m'` if and only if `n ≠ m`. -/
 theorem flatWordSemiring_wWord_satisfies_eq_wWord'_iff (m n : ℕ+) :
     SatisfiesEquation (FlatWordSemiring ({wWord n} : Set (FreeSemigroup ℕ)))
@@ -355,7 +355,7 @@ theorem flatWordSemiring_wWord_satisfies_eq_wWord'_iff (m n : ℕ+) :
       (isWordFree_iff_satisfiesAiZero (wWord' m) (wWord n)).mp (wWord'_isWordFree hnm.symm)
     exact satisfiesEquation_of_satisfiesAiZero hwm hwm'
 
-/-- **Lemma `\label{wmwm'}` (semigroup identity)**: for `m, n : ℕ+`, the flat word semiring
+/-- **Lemma 3.2 (semigroup identity)**: for `m, n : ℕ+`, the flat word semiring
 `S(w_n)` satisfies the semigroup identity `w_m ≈ w_m'` if and only if `n ≠ m`. -/
 theorem flatWordSemiring_wWord_satisfies_semigroup_eq_wWord'_iff (m n : ℕ+) :
     SatisfiesEquation (FlatWordSemiring ({wWord n} : Set (FreeSemigroup ℕ)))
@@ -365,11 +365,11 @@ theorem flatWordSemiring_wWord_satisfies_semigroup_eq_wWord'_iff (m n : ℕ+) :
 
 end WWordSeparation
 
-/-! ### Theorem `\label{thm1}` and Corollary on `M(abacdc)` -/
+/-! ### Theorem 3.3 and Corollary 3.4 on `M(abacdc)` -/
 
 section VarietyIntervalTheorems
 
-/-- **Theorem `\label{thm1}`**: if `S` is an ai-semiring such that `S_7 ∈ V(S)` and every word
+/-- **Theorem 3.3**: if `S` is an ai-semiring such that `S_7 ∈ V(S)` and every word
 `w_n` (`n : ℕ+`) is an isoterm for `S`, then the variety interval `[V(S_7), V(S)]` has the
 cardinality of the continuum `𝔠`. -/
 theorem card_varietyInterval_S7_eq_continuum (S : Type) [AddIdempSemiring S]
@@ -532,9 +532,9 @@ theorem card_varietyInterval_S7_abacdc_eq_continuum :
     (isIsoterm_wWord_of_xyxztz (bundled_M2_mem_variety_of_emb m2EmbAbacdc)
       xyxztz_isIsoterm_abacdc)
 
-/-! ### Main Theorems `\label{maintheorem}` and `\label{thm26010401}` -/
+/-! ### Main Theorems 1.1 and 1.2 -/
 
-/-- **Theorem `\label{maintheorem}`**: the interval `[V(S_7), V(B_2^1)]` of ai-semiring varieties
+/-- **Theorem 1.1**: the interval `[V(S_7), V(B_2^1)]` of ai-semiring varieties
 has the cardinality of the continuum `𝔠`. -/
 theorem card_varietyInterval_S7_B21_eq_continuum :
     #(VarietyInterval addIdempSemiring
@@ -628,7 +628,7 @@ private def s7SemigroupEmbProd (n : ℕ+) :
       exact Prod.ext rfl (zero_mul 0).symm)
     (fun {_} r _ ↦ r.elim)
 
-/-- **Theorem `\label{thm26010401}`**: the interval `[V_s(S_7), V_s(B_2^1)]` of semigroup
+/-- **Theorem 1.2**: the interval `[V_s(S_7), V_s(B_2^1)]` of semigroup
 varieties has the cardinality of the continuum `𝔠`. -/
 theorem card_semigroupVarietyInterval_S7_B21_eq_continuum :
     #(VarietyInterval semigroupLang (semigroupVariety S7) (semigroupVariety B21)) = 𝔠 := by

@@ -19,9 +19,8 @@ import TauCeti.Analysis.Matrix.Eigenvalues.Basic
 
 This module formalizes the population regressor standardization, population second-moment matrix,
 empirical sample Gram matrix, empirical population-standardized regression isotropy certificate,
-and deterministic Weyl spectral perturbation bound from Section 5.2 (`\label{sec:theory}`,
-lines 319–347) of `main.tex` (`arXiv:2605.09545`), under standard
-Lean axioms.
+and deterministic Weyl spectral perturbation bound from Section 5.2 (lines 319–347) of
+`main.tex` (`arXiv:2605.09545`), under standard Lean axioms.
 
 ## Main declarations
 
@@ -55,7 +54,7 @@ Lean axioms.
 
 ## Source correspondence
 
-* `main.tex`, Section 5.2 (`\label{sec:theory}`, lines 319–347):
+* `main.tex`, Section 5.2 (lines 319–347):
   - Lines 323–327: `popMean`, `popStdDev`, `popStdRegressor`, `popMean_popStdRegressor_eq_zero`.
   - Lines 331–334: `popSecondMoment`, `popSecondMoment_isSymm`, `popSecondMoment_posSemidef`,
     `popSecondMoment_popStdRegressor_diag_eq_one`.

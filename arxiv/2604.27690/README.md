@@ -1,5 +1,7 @@
 # Online Coloring for Graphs of Large Odd Girth (`arXiv:2604.27690`)
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 (`v4.36.0`) formalization of Hirotaka Yoneda and Masataka Yoneda,
 *Online Coloring for Graphs of Large Odd Girth* (`arXiv:2604.27690v1`), proving that for every
 $\varepsilon > 0$ there is an odd integer $g' \ge 3$ such that graphs with odd girth at least

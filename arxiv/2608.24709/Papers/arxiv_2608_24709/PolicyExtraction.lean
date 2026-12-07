@@ -29,7 +29,7 @@ systems of Section V of Martinelli et al. (`arXiv:2608.24709v1`):
    lines 459–488): functions $q(x, u) = \begin{bmatrix} p(x) \\ u \end{bmatrix}^\top Q
    \begin{bmatrix} p(x) \\ u \end{bmatrix}$ with symmetric block matrix
    $Q = \begin{bmatrix} Q_{xx} & Q_{xu} \\ Q_{xu}^\top & Q_{uu} \end{bmatrix}$.
-2. **Closed-form greedy policy extraction** (`\eqref{closedformpolicy}`, lines 468–488): when
+2. **Closed-form greedy policy extraction** (Eq. (12), lines 468–488): when
    $Q_{uu} \succ 0$, completing the square proves that $\pi(x) = -Q_{uu}^{-1} Q_{xu}^\top p(x)$
    is the unique global minimizer of $u \mapsto q(x, u)$ over $\mathbb{R}^m$, specializing to linear
    policies $\pi(x) = -Q_{uu}^{-1} Q_{xu}^\top x$ for quadratic basis functions.
@@ -48,7 +48,7 @@ systems of Section V of Martinelli et al. (`arXiv:2608.24709v1`):
 ## Source correspondence
 
 In `L-CSS_Final_Version.tex`:
-- Section IV.B (`\eqref{closedformpolicy}`, lines 459–488): `quadInUQ`, `quadInUQ_expand`,
+- Section IV.B (Eq. (12), lines 459–488): `quadInUQ`, `quadInUQ_expand`,
   `greedyPolicy`, `quadInUQ_sub_greedyPolicy_eq`, `quadInUQ_unique_greedyPolicy` (unlabelled
   Proposition on line 468), `quadInUQ_gradU_eq_zero_iff`, and `quad_greedyPolicy_linear`.
 - Section V.A (line 529): `ltiStageCost`, `ltiStageCost_nonneg`.
@@ -60,7 +60,7 @@ In `L-CSS_Final_Version.tex`:
 None.
 -/
 
-@[expose] public section
+public section
 
 open Matrix
 open scoped Matrix
@@ -73,7 +73,7 @@ variable {n m ρ : ℕ}
 
 /-- Quadratic-in-input $Q$-function `q(x, u) = [p(x); u]ᵀ Q [p(x); u]` in `𝒮^{poly}_{u^2}`
 (Section IV.B, line 459), parameterized by symmetric block matrix `Q = [Q_xx Q_xu; Q_xuᵀ Q_uu]`. -/
-def quadInUQ (Q_xx : Matrix (Fin ρ) (Fin ρ) ℝ) (Q_xu : Matrix (Fin ρ) (Fin m) ℝ)
+@[expose] def quadInUQ (Q_xx : Matrix (Fin ρ) (Fin ρ) ℝ) (Q_xu : Matrix (Fin ρ) (Fin m) ℝ)
     (Q_uu : Matrix (Fin m) (Fin m) ℝ) (p : (Fin n → ℝ) → (Fin ρ → ℝ))
     (x : Fin n → ℝ) (u : Fin m → ℝ) : ℝ :=
   Sum.elim (p x) u ⬝ᵥ (Matrix.fromBlocks Q_xx Q_xu Q_xuᵀ Q_uu *ᵥ Sum.elim (p x) u)
@@ -103,8 +103,8 @@ theorem quadInUQ_expand (Q_xx : Matrix (Fin ρ) (Fin ρ) ℝ) (Q_xu : Matrix (Fi
   rw [hcross]
   ring
 
-/-- Closed-form greedy policy `π(x) = -Q_uu⁻¹ Q_xuᵀ p(x)` (`\eqref{closedformpolicy}`, line 471). -/
-noncomputable def greedyPolicy (Q_xu : Matrix (Fin ρ) (Fin m) ℝ)
+/-- Closed-form greedy policy `π(x) = -Q_uu⁻¹ Q_xuᵀ p(x)` (Eq. (12), line 471). -/
+@[expose] noncomputable def greedyPolicy (Q_xu : Matrix (Fin ρ) (Fin m) ℝ)
     (Q_uu : Matrix (Fin m) (Fin m) ℝ) (p : (Fin n → ℝ) → (Fin ρ → ℝ))
     (x : Fin n → ℝ) : Fin m → ℝ :=
   -(Q_uu⁻¹ *ᵥ (Q_xuᵀ *ᵥ p x))
@@ -143,7 +143,7 @@ theorem quadInUQ_sub_greedyPolicy_eq (Q_xx : Matrix (Fin ρ) (Fin ρ) ℝ)
 
 /-- **Proposition 4 (unlabelled proposition, Section IV.B, lines 468–473)**:
 for `q ∈ 𝒮^{poly}_{u^2}` with `Q_uu ≻ 0`, the closed-form greedy policy
-`π(x) = -Q_uu⁻¹ Q_xuᵀ p(x)` (`\eqref{closedformpolicy}`) is the unique global minimizer of
+`π(x) = -Q_uu⁻¹ Q_xuᵀ p(x)` (Eq. (12)) is the unique global minimizer of
 `u ↦ q(x, u)` over `ℝ^m`. -/
 theorem quadInUQ_unique_greedyPolicy (Q_xx : Matrix (Fin ρ) (Fin ρ) ℝ)
     {Q_xu : Matrix (Fin ρ) (Fin m) ℝ} {Q_uu : Matrix (Fin m) (Fin m) ℝ}
@@ -207,7 +207,7 @@ section NumericalBenchmarks
 variable {n m k : ℕ}
 
 /-- LTI quadratic stage cost `ℓ(x, u) = ‖x‖^2 + 0.1 ‖u‖^2` (Section V.A, line 529). -/
-noncomputable def ltiStageCost (x : Fin n → ℝ) (u : Fin m → ℝ) : ℝ :=
+@[expose] noncomputable def ltiStageCost (x : Fin n → ℝ) (u : Fin m → ℝ) : ℝ :=
   (∑ i : Fin n, x i ^ 2) + (1 / 10 : ℝ) * ∑ j : Fin m, u j ^ 2
 
 /-- Nonnegativity of the LTI stage cost `ltiStageCost`. -/
@@ -217,7 +217,7 @@ theorem ltiStageCost_nonneg (x : Fin n → ℝ) (u : Fin m → ℝ) : 0 ≤ ltiS
 
 /-- Continuous-time nonlinear point-mass vector field `(p, v, u) ↦ (v, m⁻¹ (-K p + G tanh(p) -
 (β ‖v‖^2 + ξ) v + B u))` (Section V.B, lines 576–580). -/
-noncomputable def pointMassDynamics (mass β ξ : ℝ) (K G : Matrix (Fin k) (Fin k) ℝ)
+@[expose] noncomputable def pointMassDynamics (mass β ξ : ℝ) (K G : Matrix (Fin k) (Fin k) ℝ)
     (B : Matrix (Fin k) (Fin m) ℝ)
     (pvu : (Fin k → ℝ) × (Fin k → ℝ) × (Fin m → ℝ)) :
     (Fin k → ℝ) × (Fin k → ℝ) :=
@@ -230,7 +230,8 @@ noncomputable def pointMassDynamics (mass β ξ : ℝ) (K G : Matrix (Fin k) (Fi
 
 /-- Quartic-augmented nonlinear point-mass stage cost `ℓ((p, v), u) = ‖p‖^2 + ‖v‖^2 + 0.01 ‖u‖^2 +
 ∑_i p_i^4` (Section V.B, line 583). -/
-noncomputable def pointMassStageCost (pv : (Fin k → ℝ) × (Fin k → ℝ)) (u : Fin m → ℝ) : ℝ :=
+@[expose] noncomputable def pointMassStageCost (pv : (Fin k → ℝ) × (Fin k → ℝ))
+    (u : Fin m → ℝ) : ℝ :=
   (∑ i : Fin k, pv.1 i ^ 2) + (∑ i : Fin k, pv.2 i ^ 2) +
     (1 / 100 : ℝ) * (∑ j : Fin m, u j ^ 2) + ∑ i : Fin k, pv.1 i ^ 4
 

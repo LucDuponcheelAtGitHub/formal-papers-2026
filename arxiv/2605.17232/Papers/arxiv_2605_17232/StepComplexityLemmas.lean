@@ -42,7 +42,7 @@ lemmas for `arXiv:2605.17232v5` under standard Lean axioms.
 ## References
 
 * `main.tex` (`arXiv:2605.17232v5`):
-  `\label{lemma:score_conditional}`, `\label{eq:expected_step_uniform}`.
+  `Lemma I.1` (`main.tex:2056-2061`), `Eq. (111)` (`main.tex:2263-2272`).
 -/
 
 public section
@@ -219,7 +219,7 @@ theorem forwardMarginal_uniform_eq_prodKernelMarginal [DecidableEq S] [Nonempty 
 
 end FactorizedPosterior
 
-/-! ### 2. Masked score representation and upper bound (Lemmas 13.2 & 13.3) -/
+/-! ### 2. Masked score representation and upper bound (`Lemma I.2` & `Lemma I.3`) -/
 
 section MaskedScoreBounds
 
@@ -371,7 +371,7 @@ private lemma exp_neg_div_one_sub_exp_neg_le_inv {a : ℝ} (ha : 0 < a) :
     mul_le_mul_of_nonneg_left (Real.add_one_le_exp a) (Real.exp_nonneg _)
   rw [← Real.exp_add, neg_add_cancel, Real.exp_zero] at h1; linarith
 
-/-- Corollary of Lemma 13.3:
+/-- Corollary of `Lemma I.3`:
 `∑_{y ≠ x} s_t(x)_y Q_t(y, x) ≤ d * β t / ∫_0^t β`. -/
 theorem sum_discreteScore_mul_maskedRateMatrix_le_div_integral (m : S) (d : ℕ) {β : ℝ → ℝ}
     {T t : ℝ} (ht0 : 0 ≤ t) (htT : t ≤ T) (hnn : ∀ u ∈ Icc 0 T, 0 ≤ β u)
@@ -389,7 +389,7 @@ theorem sum_discreteScore_mul_maskedRateMatrix_le_div_integral (m : S) (d : ℕ)
 
 end MaskedScoreBounds
 
-/-! ### 3. Logarithmic ratio inequalities (Lemmas 13.4 & 13.5) -/
+/-! ### 3. Logarithmic ratio inequalities (`Lemma I.4` & `Lemma I.5`) -/
 
 section LogRatioBounds
 
@@ -418,7 +418,7 @@ theorem time_ratio_sub_div_le {t_k t_next R : ℝ} (htk : 0 < t_k) (hmono : t_k 
   rw [sub_div, div_self htk.ne']
   exact sub_one_le_div_log_mul_log hR ((one_le_div htk).mpr hmono) hratio
 
-/-- Indexed time-grid version of Lemma 13.5. -/
+/-- Indexed time-grid version of `Lemma I.5`. -/
 theorem timeGrid_ratio_sub_div_le {N_B : ℕ} {t : Fin (N_B + 1) → ℝ} {R : ℝ}
     (ht0 : 0 < t 0) (hmono : StrictMono t) (hR : 1 < R)
     (hratio : ∀ k : Fin N_B, t k.succ / t k.castSucc ≤ R) (k : Fin N_B) :

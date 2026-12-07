@@ -25,7 +25,7 @@ import Papers.arxiv_2609_09570.MollificationDensity
 # Main Density Theorem for Confined Linearly Elastic Elliptic Membrane Shells
 
 Combines Parts `(i)`–`(vi)` of Paolo Piersanti's *On the feasible set of a membrane shell under
-confinement. Smooth inactive admissible displacements are dense* (`arXiv:2609.09570v1`) to prove
+confinement. Smooth inactive admissible displacements are dense* (`arXiv:2609.09570v2`) to prove
 the main density theorem: on any bounded Lipschitz domain $\omega \subseteq \mathbb{R}^2$ and for
 any $\bm{\theta} \in \mathcal{C}^3(\overline{\omega}; \mathbb{E}^3)$ immersion satisfying
 $\min_{y \in \overline{\omega}} (\bm{\theta}(y) \cdot \bm{q}) > 0$, the set of smooth inactive
@@ -56,7 +56,7 @@ inhabitation, Problem $\mathcal{P}_M$ solvability, and density assertions simult
 ## Source correspondence
 
 Corresponds to Theorem 1.1 (lines 52--59) and its concluding combination of Parts `(i)`--`(vi)`
-(line 385) of `paper.tex` (`arXiv:2609.09570v1`).
+(line 385) of `paper.tex` (`arXiv:2609.09570v2`).
 -/
 
 @[expose] public section

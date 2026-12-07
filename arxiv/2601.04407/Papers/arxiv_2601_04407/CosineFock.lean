@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Mustafa Bakr, Robin Wopalenski, "Exact
    Multimode Quantization of Superconducting Circuits via Boundary Admittance and Continued
-   Fractions", arXiv:2601.04407 (v1), https://arxiv.org/abs/2601.04407. Original paper copyright
+   Fractions", arXiv:2601.04407 (v3), https://arxiv.org/abs/2601.04407. Original paper copyright
    (c) 2026 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -31,7 +31,7 @@ import TauCeti.Analysis.SpecialFunctions.Hermite.Function.Orthonormal
 # Normal Modes, Fock-Basis Cosine Matrix Elements, Squeezed Variational Bounds, and Two-Mode
 Transmon Structure
 
-Formalizes Sections 6.1–6.4 and 11.5 of `arXiv:2601.04407v1`:
+Formalizes Sections 6.1–6.4 and 11.5 of `arXiv:2601.04407v3`:
 - Classical circuit Legendre transform and
   simultaneous diagonalization of positive-definite `(C, L⁻¹)`.
 - Fock-basis displacement and cosine matrix elements directly on `TauCeti.hermiteFunction`,
@@ -43,7 +43,7 @@ Formalizes Sections 6.1–6.4 and 11.5 of `arXiv:2601.04407v1`:
 
 ## Formalization Notes
 
-In `arXiv:2601.04407v1`, `\label{eq:H_twomode_mode}` uses sum/difference phases `φ₁ ± φ₂` with
+In `arXiv:2601.04407v3`, `\label{eq:H_twomode_mode}` uses sum/difference phases `φ₁ ± φ₂` with
 charging energies `E_C ± E_p/2` without stating charge normalization: coefficient `4(E_C ± E_p/2)`
 holds for orthonormal charges `(n₁ ± n₂)/√2` (`twoModeTransmon_charging_ortho`), whereas canonical
 conjugates `(n₁ ± n₂)/2` give `8(E_C ± E_p/2)` (`twoModeTransmon_charging_canonical`).

@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Zhidan Li, Kuan Yang, "Rapid Mixing for
    Sampling Colorings of Random Graphs up to Tree Uniqueness Threshold", arXiv:2610.25391,
-   https://arxiv.org/abs/2610.25391v1. Original paper copyright (c) 2026 the author(s), licensed
+   https://arxiv.org/abs/2610.25391v2. Original paper copyright (c) 2026 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
    statements and proofs translated and formalized in Lean 4; no endorsement by the original
@@ -22,7 +22,7 @@ import TauCeti.Probability.Independence.InfinitePi
 Formalizes the power-series majorant operators (`psMulE`, `psPowE`, `psExpE`, `psEvalE`,
 `psTail1`), coefficient-wise one-step moment recursions for the truncated block-tree messages
 `X_h` and `Y_h`, and finiteness of frontier-weighted cumulative-cost exponential moments
-supporting `prop:block-message-bound` (part 3) for `arXiv:2610.25391v1`.
+supporting `prop:block-message-bound` (part 3) for `arXiv:2610.25391v2`.
 
 All declarations reside in `namespace Papers.arxiv_2610_25391`.
 
@@ -41,7 +41,7 @@ All declarations reside in `namespace Papers.arxiv_2610_25391`.
 
 ## Source correspondence
 
-`appendix/Poisson-estimation.tex` (`arXiv:2610.25391v1`, lines
+`appendix/Poisson-estimation.tex` (`arXiv:2610.25391v2`, lines
 278–688).
 -/
 

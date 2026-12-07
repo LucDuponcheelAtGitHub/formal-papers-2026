@@ -27,7 +27,7 @@ import TauCeti.Combinatorics.SimpleGraph.CycleGraph
 # Sufficient Conditions for $\mathrm{ex}_{\mathcal{P}}(n, F^{\mathrm{ind}}) = 3n - 6$
 
 Formalizes the triangle case $\mathrm{ex}_{\mathcal{P}}(n, K_3^{\mathrm{ind}}) = 2n - 4$
-(`main.tex:231`) and Propositions `\ref{3n-6}` and `\ref{suffconditions}` from Section 1 of
+(`main.tex:231`) and Propositions 1.1 and 1.2 from Section 1 of
 `arXiv:2604.25829`, together with the complete-bipartite (`main.tex:261`) and higher-theta
 (`main.tex:272`) corollaries, building on the three planar triangulation families formalized in
 `Triangulations.lean` ($K_2 + P_{n-2}$), `BarK2Cycle.lean` ($\overline{K}_2 + C_{n-2}$), and
@@ -37,14 +37,14 @@ Formalizes the triangle case $\mathrm{ex}_{\mathcal{P}}(n, K_3^{\mathrm{ind}}) =
 
 * `inducedPlanarExtremalNumber_completeThree` (`main.tex:231`): exact value `2 * n - 4` for
   $K_3^{\mathrm{ind}}$ (`3 ≤ n`).
-* `inducedPlanarExtremalNumber_eq_three_mul_sub_six` (`Prop \ref{3n-6}`): exact $3n - 6$ value for
+* `inducedPlanarExtremalNumber_eq_three_mul_sub_six` (Proposition 1.1): exact $3n - 6$ value for
   $C_k$ ($k \ge 4$), $S_3$, $K_4$, and $2K_3$ whenever `6 ≤ n`.
-* `inducedPlanarExtremalNumber_eq_three_mul_sub_six_of_sufficient` (`Prop \ref{suffconditions}`):
+* `inducedPlanarExtremalNumber_eq_three_mul_sub_six_of_sufficient` (Proposition 1.2):
   repaired general sufficient conditions (`(n = 3 ∨ 6 ≤ n)` in part (i); `3 ≤ n` in parts
   (ii)–(iv)).
 * `not_suffconditions_four_complete_four`, `not_suffconditions_five_complete_four`,
   `not_suffconditions_five_complete_five_sub_edge`: compiling counterexamples at `n = 4, 5` for the
-  unrestricted `3 ≤ n` claim in part (i) of `Prop \ref{suffconditions}`.
+  unrestricted `3 ≤ n` claim in part (i) of Proposition 1.2.
 * `inducedPlanarExtremalNumber_completeBipartiteGraph` (`main.tex:261`) and
   `inducedPlanarExtremalNumber_thetaGraph_ge_five` (`main.tex:272`).
 
@@ -53,8 +53,8 @@ Formalizes the triangle case $\mathrm{ex}_{\mathcal{P}}(n, K_3^{\mathrm{ind}}) =
 Corresponds to `main.tex` (arXiv:2604.25829, Section 1):
 * Lines 231–235: `inducedPlanarExtremalNumber_completeThree`, `joinK2Path`, `joinBarK2Cycle`,
   `thirdPowerPathGraph` (imported).
-* Lines 239–243 (`\label{3n-6}`): `inducedPlanarExtremalNumber_eq_three_mul_sub_six`.
-* Lines 247–255 (`\label{suffconditions}`):
+* Lines 239–243 (Proposition 1.1): `inducedPlanarExtremalNumber_eq_three_mul_sub_six`.
+* Lines 247–255 (Proposition 1.2):
   `inducedPlanarExtremalNumber_eq_three_mul_sub_six_of_sufficient`.
 * Line 261 (complete bipartite graphs):
   `inducedPlanarExtremalNumber_completeBipartiteGraph`.
@@ -63,7 +63,7 @@ Corresponds to `main.tex` (arXiv:2604.25829, Section 1):
 
 ## Formalization notes
 
-* `Prop \ref{suffconditions}` (`main.tex:247-255`) asserts `every n ≥ 3` uniformly across (i)–(iv),
+* Proposition 1.2 (`main.tex:247-255`) asserts `every n ≥ 3` uniformly across (i)–(iv),
   but part (i) (`K_4 ⊑ F`) fails at `n = 4` (for `F = K_4`, max edges `5 < 6`) and at `n = 5` (for
   `F = K_4` and `F = K_5 - e`, max edges `8 < 9`). Formalized faithfully with `(n = 3 ∨ 6 ≤ n)`
   for part (i) and `3 ≤ n` for (ii)–(iv), accompanied by compiling counterexamples.
@@ -161,7 +161,7 @@ theorem inducedPlanarExtremalNumber_completeThree {n : ℕ} (hn : 3 ≤ n) :
         _ = inducedPlanarExtremalNumber n (⊤ : SimpleGraph (Fin 3)) :=
             inducedPlanarExtremalNumber_congr rfl hiso
 
-/-- **Proposition 1.1 (`\label{3n-6}`)** of `arXiv:2604.25829`:
+/-- **Proposition 1.1** of `arXiv:2604.25829`:
 For every `6 ≤ n`, $\mathrm{ex}_{\mathcal{P}}(n, F^{\mathrm{ind}}) = 3n - 6$ when $F$ is
 $C_k$ (`4 ≤ k`), $S_3$, $K_4$, or $2K_3$. -/
 theorem inducedPlanarExtremalNumber_eq_three_mul_sub_six {n : ℕ} (hn : 6 ≤ n) :
@@ -208,7 +208,7 @@ theorem inducedPlanarExtremalNumber_eq_three_mul_sub_six {n : ℕ} (hn : 6 ≤ n
     rw [hn2] at h
     exact h.ge
 
-/-- **Proposition 1.2 (`\label{suffconditions}`)** of `arXiv:2604.25829` (with exact sharp domain
+/-- **Proposition 1.2** of `arXiv:2604.25829` (with exact sharp domain
 `(n = 3 ∨ 6 ≤ n)` in part (i) and `3 ≤ n` in parts (ii)–(iv)):
 1. If $K_4 \sqsubseteq F$ and `n = 3 ∨ 6 ≤ n`, then
    $\mathrm{ex}_{\mathcal{P}}(n, F^{\mathrm{ind}}) = 3n - 6$.
@@ -484,7 +484,7 @@ theorem not_suffconditions_five_complete_five_sub_edge :
     omega
 
 /-- Refutation of the unrestricted `3 ≤ n` quantifier in **Proposition 1.2(i)**
-(`\label{suffconditions}`, `main.tex:248-250`): it is false that every graph `F` containing $K_4$
+(`main.tex:248-250`): it is false that every graph `F` containing $K_4$
 satisfies `inducedPlanarExtremalNumber n F = 3 * n - 6` for all `3 ≤ n`. -/
 theorem not_proposition_suffconditions_part_i_unrestricted :
     ¬ (∀ (W : Type) (F : SimpleGraph W) (n : ℕ),
@@ -495,7 +495,7 @@ theorem not_proposition_suffconditions_part_i_unrestricted :
     (hall (Fin 4) (⊤ : SimpleGraph (Fin 4)) 4 (by decide)
       ⟨(Iso.refl : (⊤ : SimpleGraph (Fin 4)) ≃g ⊤).toCopy⟩)
 
-/-- Non-vacuity witness for **Proposition 1.2(i)** (`\label{suffconditions}`, `main.tex:248-250`):
+/-- Non-vacuity witness for **Proposition 1.2(i)** (`main.tex:248-250`):
 the standing hypotheses (`3 ≤ n` and $K_4 \sqsubseteq F$) are jointly inhabited on `F = K_4`,
 refuting `n = 4` while satisfying the repaired bound at `n = 6`. -/
 theorem exists_nonvacuous_suffconditions_part_i :

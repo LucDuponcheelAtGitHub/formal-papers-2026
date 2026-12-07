@@ -51,7 +51,7 @@ the standard Lean axioms.
 None.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2607_03856
 
@@ -62,7 +62,7 @@ open SimpleGraph Finset
 section TriplePartition
 
 /-- The common neighborhood $M = \bigcap_{u \in A} N_G(u)$ of a vertex subset $A$. -/
-def tripleCommonNeighbors {V : Type*} [Fintype V] [DecidableEq V]
+@[expose] def tripleCommonNeighbors {V : Type*} [Fintype V] [DecidableEq V]
     (G : SimpleGraph V) [DecidableRel G.Adj] (A : Finset V) : Finset V :=
   A.inf fun u ↦ G.neighborFinset u
 
@@ -80,7 +80,7 @@ theorem mem_tripleCommonNeighbors {V : Type*} [Fintype V] [DecidableEq V]
 
 /-- The set of defect vertices $Q = V \setminus (A \cup M)$ outside $A$ and its common
 neighborhood $M$. -/
-def defectVertices {V : Type*} [Fintype V] [DecidableEq V]
+@[expose] def defectVertices {V : Type*} [Fintype V] [DecidableEq V]
     (G : SimpleGraph V) [DecidableRel G.Adj] (A : Finset V) : Finset V :=
   Finset.univ \ (A ∪ tripleCommonNeighbors G A)
 

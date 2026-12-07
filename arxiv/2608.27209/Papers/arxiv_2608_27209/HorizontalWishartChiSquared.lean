@@ -15,6 +15,7 @@ module
    authors is implied. See README.md.
 -/
 
+public import Papers.arxiv_2608_27209.JennrichIdentity
 public import Papers.arxiv_2608_27209.GaussianSampleCorrelation
 public import TauCeti.Probability.Distributions.Gaussian.ChiSquared
 
@@ -47,7 +48,7 @@ Statistical Inference for Correlation Matrices"*, `arXiv:2608.27209v1`
   when `C ∈ Cor_+(p)` and `Z ~ multivariateGaussian 0 (wishartCovMatrix C)`.
 -/
 
-@[expose] public section
+public section
 
 noncomputable section
 

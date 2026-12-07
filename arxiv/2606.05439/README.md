@@ -1,5 +1,7 @@
 # In How Many Ways can a Rectangle be Rectangled?
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of *In How Many Ways can a Rectangle be Rectangled?* (`arXiv:2606.05439`) by
 Pablo Blanco, Robert Dougherty-Bliss, Natalya Ter-Saakov, and Doron Zeilberger.
 
@@ -89,7 +91,7 @@ and the corresponding amended statements proved in `Papers.arxiv_2606_05439`.
 - **Title**: *In How Many Ways can a Rectangle be Rectangled?*
 - **Author(s)**: Pablo Blanco, Robert Dougherty-Bliss, Natalya Ter-Saakov, Doron Zeilberger
 - **Copyright**: Copyright © 2026 Pablo Blanco, Robert Dougherty-Bliss, Natalya Ter-Saakov, Doron Zeilberger (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2606.05439 (`arXiv:2606.05439`); arXiv math.CO (2026)
+- **Source**: https://arxiv.org/abs/2606.05439 (`arXiv:2606.05439v1`); arXiv math.CO (2026)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` is an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.

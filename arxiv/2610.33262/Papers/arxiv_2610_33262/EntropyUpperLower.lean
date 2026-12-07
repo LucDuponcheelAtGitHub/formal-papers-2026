@@ -17,7 +17,7 @@ public import Papers.arxiv_2610_33262.EntropyObservations
 # Anytime-Valid Lower Confidence Sequence and Two-Sided Entropy Guarantee
 
 This module formalizes the feasible composition polytope, lower-end e-process, anytime-valid lower
-confidence sequence, and two-sided confidence sequence guarantee from `arXiv:2610.33262v1`:
+confidence sequence, and two-sided confidence sequence guarantee from `arXiv:2610.33262v2`:
 
 - **Lower confidence bound (`ent:app:lower`)**: `lowerEntropyBound`, `lowerEntropyBound_mem_Icc`,
   `lowerEntropyBound_monotone`, `feasibleCompSet`, `correctedProp_mem_feasibleCompSet`, and

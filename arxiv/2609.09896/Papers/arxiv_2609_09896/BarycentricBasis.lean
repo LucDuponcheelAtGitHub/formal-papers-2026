@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Vidya S, Prasanna Poojary, Bilal Ahmad
    Rather, Vadiraja Bhatta G R, "Metric Bases of Barycentric and Matching Subdivisions of
-   Zero-Divisor Graphs", arXiv:2609.09896 (v3), https://arxiv.org/abs/2609.09896v3. Original
+   Zero-Divisor Graphs", arXiv:2609.09896 (v1), https://arxiv.org/abs/2609.09896v1. Original
    paper copyright (c) 2026 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -21,7 +21,7 @@ import Mathlib.Tactic.FinCases
 
 Formalizes the main metric-basis characterization, structural corollaries, fiber projection, and
 `ℤ/55ℤ` witness of Section 2 (`sec-2`) of *Metric Bases of Barycentric and Matching Subdivisions
-of Zero-Divisor Graphs* (`arXiv:2609.09896v3`) on canonical
+of Zero-Divisor Graphs* (`arXiv:2609.09896v1`) on canonical
 `SimpleGraph.zeroDivisorGraph (ZMod (p * q))` and `SimpleGraph.barycentricSubdivision` carriers
 under standard Lean axioms (re-exporting the preparatory Section 2 lemmas `lemma1`–
 `lemma_sp_empty_row` from `Papers.arxiv_2609_09896.BarycentricLemmas`):
@@ -44,7 +44,7 @@ under standard Lean axioms (re-exporting the preparatory Section 2 lemmas `lemma
 ## Source correspondence
 
 * `zero_divisor_subdivision_metric_dimension_v3.tex`
-  (`arXiv:2609.09896v3`, Section 2, L273–328):
+  (`arXiv:2609.09896v1`, Section 2, L273–328):
   * `\label{thm-barycentric-basis}`: `thm_barycentric_basis`.
   * `\label{cor-basis-independent}`: `cor_basis_independent`.
   * `\label{prop-projection-basis}`: `prop_projection_basis` (with `barycentricPiP`).

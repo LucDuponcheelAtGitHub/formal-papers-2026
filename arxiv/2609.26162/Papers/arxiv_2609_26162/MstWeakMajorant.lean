@@ -8,8 +8,9 @@ provided without warranties (see https://creativecommons.org/licenses/by/4.0/leg
 Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
 endorsement by the original author is implied. See README.md. -/
 
-public import Papers.arxiv_2609_26162.MstLightSubgraph
+public import Papers.arxiv_2609_26162.RandomMarkedGraph
 
+import Papers.arxiv_2609_26162.MstLightSubgraph
 import TauCeti.MeasureTheory.Integral.Pi
 
 /-!
@@ -33,8 +34,7 @@ bad-event truncation.
 ## Source correspondence
 
 - `mst_cmb_pap16.tex` (`arXiv:2609.26162v1`):
-  - Section 8 (`\label{sec_pf_min_weak}`, lines 1650–1705): fourth-moment Efron–Stein majorant on
-    bad configurations.
+  - Section 8 (lines 1650–1705): fourth-moment Efron–Stein majorant on bad configurations.
 -/
 
 public section

@@ -2,8 +2,8 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Ji Ho Bae, "A resolution of Erdős Problem
-   #190 via Erdős-Lovász, BCT, and Baker-Harman-Pintz", arXiv:2604.20588,
-   https://arxiv.org/abs/2604.20588. Original paper copyright (c) 2026 Ji Ho Bae, licensed
+   #190 via Erdős-Lovász, BCT, and Baker-Harman-Pintz", arXiv:2604.20588v1,
+   https://arxiv.org/abs/2604.20588v1. Original paper copyright (c) 2026 Ji Ho Bae, licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
    statements and proofs translated and formalized in Lean 4; no endorsement by the original
@@ -23,7 +23,7 @@ import Mathlib.Tactic.Positivity
 This module formalizes the restricted Blankenship–Cummings–Taranchuk (BCT) blow-up recurrence,
 color-count monotonicity of van der Waerden numbers, and the short-interval prime existence
 consequences of the Baker–Harman–Pintz theorem from Section 2.2 and Section 3.2 of
-`arXiv:2604.20588`.
+`arXiv:2604.20588v1`.
 
 ## Main declarations
 
@@ -46,13 +46,13 @@ consequences of the Baker–Harman–Pintz theorem from Section 2.2 and Section 
 
 ## Source correspondence
 
-- `erdos_190_proof.tex` (`arXiv:2604.20588`):
-  - `\label{thm:BCT}`, `\label{eq:BCT}`, `\label{eq:decomp}`, `\label{eq:chi}`:
+- `erdos_190_proof.tex` (`arXiv:2604.20588v1`):
+  - Theorem 2.7, Equations (2.5)–(2.7):
     `bctBlowupColoring`, `bct_vanDerWaerden_recurrence`, `bct_vanDerWaerden_sub_one_ge`.
-  - `\label{thm:bhp}`: `xBHP`, `two_le_xBHP`, `bhp_prime_gap_exists`.
-  - `\label{cor:bhp}`: `kBHP`, `three_le_kBHP`, `exists_prime_sub_one_rpow_of_kBHP_le`.
-  - `\label{thm:monotone}`: `vanDerWaerden_mono_of_two_le`.
-  - `\label{subsec:chain}` (`\label{eq:chain1}`): `bct_chain_iter`.
+  - Theorem 2.9: `xBHP`, `two_le_xBHP`, `bhp_prime_gap_exists`.
+  - Corollary 2.10: `kBHP`, `three_le_kBHP`, `exists_prime_sub_one_rpow_of_kBHP_le`.
+  - Theorem 2.11: `vanDerWaerden_mono_of_two_le`.
+  - Section 3.2, Equation (3.1): `bct_chain_iter`.
 -/
 
 public section

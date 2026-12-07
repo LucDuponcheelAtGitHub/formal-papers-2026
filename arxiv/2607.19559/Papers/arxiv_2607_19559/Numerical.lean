@@ -2,8 +2,8 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Hassan Tavakoli, Thinh Nguyen, Bella Bose,
-   "Combinatorial Capacity Bounds for the $q$-ary Deletion Channel", arXiv:2607.19559 (v1),
-   https://arxiv.org/abs/2607.19559v1. Original paper copyright (c) 2026 the author(s), licensed
+   "Combinatorial Capacity Bounds for the $q$-ary Deletion Channel", arXiv:2607.19559 (v2),
+   https://arxiv.org/abs/2607.19559v2. Original paper copyright (c) 2026 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
    statements and proofs translated and formalized in Lean 4; no endorsement by the original
@@ -16,12 +16,12 @@ import Mathlib.Analysis.Complex.ExponentialBounds
 import Mathlib.Analysis.SpecialFunctions.Log.Base
 
 /-!
-# Numerical Verification and Benchmark Ordering (`arXiv:2607.19559v1`)
+# Numerical Verification and Benchmark Ordering (`arXiv:2607.19559v2`)
 
 This module formalizes Section 5 (`\label{sec:numerical}`, *Numerical Verification*, Table
 `tab:compare`) and the benchmark lower-bound comparisons of Hassan Tavakoli, Thinh Nguyen, and
 Bella Bose, *"Combinatorial Capacity Bounds for the $q$-ary Deletion Channel"*
-(`arXiv:2607.19559v1`), under standard Lean axioms on top of
+(`arXiv:2607.19559v2`), under standard Lean axioms on top of
 `Papers.arxiv_2607_19559.TighterBound`:
 
 1. **Constant-factor binary lower bounds and crossover threshold**: defines the Drinea–Mitzenmacher
@@ -64,7 +64,7 @@ Bella Bose, *"Combinatorial Capacity Bounds for the $q$-ary Deletion Channel"*
 ## Source correspondence
 
 Corresponds to Section 5 (`\label{sec:numerical}`, Table `tab:compare`) and Section 3 benchmark
-remarks of `CameraReadyDC.tex` (`arXiv:2607.19559v1`):
+remarks of `CameraReadyDC.tex` (`arXiv:2607.19559v2`):
 
 * Section 3 Remark (`0.1185(1-d)`, `0.1221(1-d)`, `d ≈ 0.193258`): `drineaMitzenmacherLB`,
   `rubinsteinConLB`, `drineaMitzenmacherLB_le_rubinsteinConLB`,

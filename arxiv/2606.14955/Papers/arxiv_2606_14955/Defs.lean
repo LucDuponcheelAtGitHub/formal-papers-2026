@@ -26,22 +26,22 @@ import Mathlib.Topology.Order.IntermediateValue
 This module formalizes the benthic coral--macroalgae--turf model with density-dependent coral
 crowding from Blackwood, Nik, and Nik (`arXiv:2606.14955`, Sections 2--4):
 
-- The 3-species cover ODE system (`\eqref{cover}`, `\eqref{CMT}`) and crowding mortality
-  `m(C) = m₀ + d C^δ` (`\eqref{mortality}`).
-- Standing parameter assumptions `(GA)` (`\eqref{GA}`), with a concrete witness verifying joint
+- The 3-species cover ODE system (Eq. (2.1), Eq. (2.2)) and crowding mortality
+  `m(C) = m₀ + d C^δ` (Eq. (2.3)).
+- Standing parameter assumptions `(GA)` (Section 2, (GA)), with a concrete witness verifying joint
   satisfiability.
-- The reduced planar system `(dx/dt, dy/dt) = (x F(x, y), y G(x, y))` (`\eqref{dxdy}`) on the
-  open biologically relevant simplex `Ω` (`\eqref{Omega}`).
-- Nullcline graphs `y = M(x)` (`\eqref{f}`) and `x = K(y)` (`\eqref{K}`), boundary intercepts
-  `y_A, x_B, y_C, x_D` (`\eqref{yA}`--`\eqref{xD}`), and boundary equilibria `O, B, C`.
-- Grazing thresholds `g₁` (`\eqref{g1}`), `g₀` (`\eqref{g0}`), the reduced scalar function
-  `L(y)` (`\eqref{Ldef}`) and its derivatives (`\eqref{Lderivs}`), the grazing profile `g̃(y)`
-  (`\eqref{tildeg}`), and `g⋆` (`\eqref{gstar}`).
-- Linearization Jacobian `J(x, y)` (`\eqref{Jac}`) and local equilibrium classification
+- The reduced planar system `(dx/dt, dy/dt) = (x F(x, y), y G(x, y))` (Eq. (2.5)) on the
+  open biologically relevant simplex `Ω` (Eq. (2.6)).
+- Nullcline graphs `y = M(x)` (Eq. (3.1)) and `x = K(y)` (Eq. (3.5)), boundary intercepts
+  `y_A, x_B, y_C, x_D` (Eqs. (3.2)--(3.7)), and boundary equilibria `O, B, C`.
+- Grazing thresholds `g₁` (Eq. (3.11)), `g₀` (Eq. (3.12)), the reduced scalar function
+  `L(y)` (Eq. (4.1)) and its derivatives (Eq. (4.3)), the grazing profile `g̃(y)`
+  (Eq. (4.9)), and `g⋆` (Eq. (4.10)).
+- Linearization Jacobian `J(x, y)` (Eq. (3.10)) and local equilibrium classification
   predicates.
 -/
 
-@[expose] public section
+public section
 
 open Filter Set Topology
 
@@ -71,7 +71,7 @@ structure ModelParams where
   /-- Crowding exponent (`δ`). -/
   δ : ℝ
 
-/-- Standing parameter assumptions `(GA)` (`\eqref{GA}` in Section 2). -/
+/-- Standing parameter assumptions `(GA)` (Section 2, (GA)). -/
 structure GeneralAssumptions (p : ModelParams) : Prop where
   /-- Positivity of `a`. -/
   a_pos : 0 < p.a
@@ -145,6 +145,7 @@ theorem m₀_add_d_pos {p : ModelParams} (h : GeneralAssumptions p) : 0 < p.m₀
 end GeneralAssumptions
 
 /-- Replace the grazing rate `g` in a parameter tuple while keeping all other parameters fixed. -/
+@[expose]
 def ModelParams.withGrazing (p : ModelParams) (g' : ℝ) : ModelParams :=
   { p with g := g' }
 
@@ -183,16 +184,15 @@ theorem GeneralAssumptions.withGrazing {p : ModelParams} (h : GeneralAssumptions
 
 /-! ### 2. Coral Crowding Mortality, 3-Species System, and Planar Reduction -/
 
-/-- Density-dependent coral mortality `m(C) = m₀ + d C^δ` (`\eqref{mortality}`). -/
-def coralMortality (p : ModelParams) (C : ℝ) : ℝ :=
+/-- Density-dependent coral mortality `m(C) = m₀ + d C^δ` (Eq. (2.3)). -/
+@[expose] def coralMortality (p : ModelParams) (C : ℝ) : ℝ :=
   p.m₀ + p.d * C ^ p.δ
 
-@[simp]
 theorem coralMortality_apply (p : ModelParams) (C : ℝ) :
     coralMortality p C = p.m₀ + p.d * C ^ p.δ :=
   rfl
 
-/-- Calibration range equivalence (`\eqref{mortality}`, lines 187--194): for `d > 0` and `δ > 0`,
+/-- Calibration range equivalence (Eq. (2.3), lines 187--194): for `d > 0` and `δ > 0`,
 `m(C) ∈ [0.02, 0.30]` for all `C ∈ [0, 1]` iff `0.02 ≤ m₀` and `m₀ + d ≤ 0.30`. -/
 theorem coralMortality_mem_Icc_iff {p : ModelParams} (hd : 0 < p.d) (hδ : 0 < p.δ) :
     (∀ C ∈ Icc (0 : ℝ) 1, coralMortality p C ∈ Icc (0.02 : ℝ) 0.30) ↔
@@ -212,8 +212,8 @@ theorem coralMortality_mem_Icc_iff {p : ModelParams} (hd : 0 < p.d) (hδ : 0 < p
     · nlinarith
     · nlinarith
 
-/-- Full 3-species benthic ODE vector field `(dM/dt, dC/dt, dT/dt)` (`\eqref{CMT}`). -/
-def cmtField (p : ModelParams) (q : ℝ × ℝ × ℝ) : ℝ × ℝ × ℝ :=
+/-- Full 3-species benthic ODE vector field `(dM/dt, dC/dt, dT/dt)` (Eq. (2.2)). -/
+@[expose] def cmtField (p : ModelParams) (q : ℝ × ℝ × ℝ) : ℝ × ℝ × ℝ :=
   let M := q.1
   let C := q.2.1
   let T := q.2.2
@@ -229,46 +229,43 @@ theorem cmtField_def (p : ModelParams) (q : ℝ × ℝ × ℝ) :
          p.b * q.2.1 * q.2.2 - p.γ * q.1 * q.2.2) :=
   rfl
 
-/-- Total seabed cover is conserved by the 3-species vector field (`\eqref{cover}`,
-`\eqref{CMT}`). -/
+/-- Total seabed cover is conserved by the 3-species vector field (Eq. (2.1),
+Eq. (2.2)). -/
 theorem cmtField_sum_zero (p : ModelParams) (q : ℝ × ℝ × ℝ) :
     (cmtField p q).1 + (cmtField p q).2.1 + (cmtField p q).2.2 = 0 := by
   simp only [cmtField_def]
   ring
 
-/-- Macroalgal per-capita growth factor `F(x, y)` (`\eqref{dxdy1}`). -/
-def macroFactor (p : ModelParams) (x y : ℝ) : ℝ :=
+/-- Macroalgal per-capita growth factor `F(x, y)` (Eq. (2.5a)). -/
+@[expose] def macroFactor (p : ModelParams) (x y : ℝ) : ℝ :=
   p.γ * (1 - x) - p.n + (p.a - p.γ) * y - p.g / (1 - y)
 
-@[simp]
 theorem macroFactor_apply (p : ModelParams) (x y : ℝ) :
     macroFactor p x y = p.γ * (1 - x) - p.n + (p.a - p.γ) * y - p.g / (1 - y) :=
   rfl
 
-/-- Coral per-capita growth factor `G(x, y)` (`\eqref{dxdy2}`). -/
-def coralFactor (p : ModelParams) (x y : ℝ) : ℝ :=
+/-- Coral per-capita growth factor `G(x, y)` (Eq. (2.5b)). -/
+@[expose] def coralFactor (p : ModelParams) (x y : ℝ) : ℝ :=
   p.b - p.m₀ - (p.a + p.b) * x - p.b * y - p.d * y ^ p.δ
 
-@[simp]
 theorem coralFactor_apply (p : ModelParams) (x y : ℝ) :
     coralFactor p x y = p.b - p.m₀ - (p.a + p.b) * x - p.b * y - p.d * y ^ p.δ :=
   rfl
 
-/-- Reduced planar ODE vector field `V(x, y) = (x F(x, y), y G(x, y))` (`\eqref{dxdy}`). -/
-def planarField (p : ModelParams) (q : ℝ × ℝ) : ℝ × ℝ :=
+/-- Reduced planar ODE vector field `V(x, y) = (x F(x, y), y G(x, y))` (Eq. (2.5)). -/
+@[expose] def planarField (p : ModelParams) (q : ℝ × ℝ) : ℝ × ℝ :=
   (q.1 * macroFactor p q.1 q.2, q.2 * coralFactor p q.1 q.2)
 
 theorem planarField_def (p : ModelParams) (q : ℝ × ℝ) :
     planarField p q = (q.1 * macroFactor p q.1 q.2, q.2 * coralFactor p q.1 q.2) :=
   rfl
 
-@[simp]
 theorem planarField_apply (p : ModelParams) (x y : ℝ) :
     planarField p (x, y) = (x * macroFactor p x y, y * coralFactor p x y) :=
   rfl
 
 /-- Exact algebraic equivalence between the 3-species system on `C + M + T = 1` and the planar
-system `(x, y) = (M, C)` (`\eqref{dCdM}`--`\eqref{dxdy}`). -/
+system `(x, y) = (M, C)` (Eqs. (2.4)--(2.5)). -/
 theorem cmtField_eq_planarField_of_cover (p : ModelParams) {M C T : ℝ} (hcover : C + M + T = 1) :
     (cmtField p (M, C, T)).1 = (planarField p (M, C)).1 ∧
     (cmtField p (M, C, T)).2.1 = (planarField p (M, C)).2 := by
@@ -278,11 +275,10 @@ theorem cmtField_eq_planarField_of_cover (p : ModelParams) {M C T : ℝ} (hcover
   constructor <;> ring
 
 /-- Biologically relevant open domain `Ω = {(x, y) ∈ ℝ² : x > 0, y > 0, x + y < 1}`
-(`\eqref{Omega}`). -/
-def bioRegion : Set (ℝ × ℝ) :=
+(Eq. (2.6)). -/
+@[expose] def bioRegion : Set (ℝ × ℝ) :=
   {q : ℝ × ℝ | 0 < q.1 ∧ 0 < q.2 ∧ q.1 + q.2 < 1}
 
-@[simp]
 theorem mem_bioRegion_iff {q : ℝ × ℝ} :
     q ∈ bioRegion ↔ 0 < q.1 ∧ 0 < q.2 ∧ q.1 + q.2 < 1 :=
   Iff.rfl
@@ -318,10 +314,9 @@ theorem bioRegion_subset_Ioo : bioRegion ⊆ Ioo (0 : ℝ) 1 ×ˢ Ioo (0 : ℝ) 
   exact ⟨⟨hx, by linarith⟩, ⟨hy, by linarith⟩⟩
 
 /-- Closure of `Ω`: `{(x, y) ∈ ℝ² : 0 ≤ x, 0 ≤ y, x + y ≤ 1}`. -/
-def closedBioRegion : Set (ℝ × ℝ) :=
+@[expose] def closedBioRegion : Set (ℝ × ℝ) :=
   {q : ℝ × ℝ | 0 ≤ q.1 ∧ 0 ≤ q.2 ∧ q.1 + q.2 ≤ 1}
 
-@[simp]
 theorem mem_closedBioRegion_iff {q : ℝ × ℝ} :
     q ∈ closedBioRegion ↔ 0 ≤ q.1 ∧ 0 ≤ q.2 ∧ q.1 + q.2 ≤ 1 :=
   Iff.rfl
@@ -367,13 +362,12 @@ theorem frontier_bioRegion_eq : frontier bioRegion = closedBioRegion \ bioRegion
 
 /-! ### 3. Nullclines, Intercepts, Boundary Equilibria, and Thresholds -/
 
-/-- Macroalgal nullcline branch `y = M(x)` (`\eqref{f}`). -/
-def macroNullcline (p : ModelParams) (x : ℝ) : ℝ :=
+/-- Macroalgal nullcline branch `y = M(x)` (Eq. (3.1)). -/
+@[expose] def macroNullcline (p : ModelParams) (x : ℝ) : ℝ :=
   (2 * p.γ - p.a - p.n - p.γ * x -
     Real.sqrt ((p.γ * x + p.n - p.a) ^ 2 + 4 * p.g * (p.γ - p.a))) /
     (2 * (p.γ - p.a))
 
-@[simp]
 theorem macroNullcline_apply (p : ModelParams) (x : ℝ) :
     macroNullcline p x =
       (2 * p.γ - p.a - p.n - p.γ * x -
@@ -381,23 +375,22 @@ theorem macroNullcline_apply (p : ModelParams) (x : ℝ) :
         (2 * (p.γ - p.a)) :=
   rfl
 
-/-- `y`-intercept `y_A = M(0)` of the macroalgal nullcline (`\eqref{yA}`). -/
-def yA (p : ModelParams) : ℝ :=
+/-- `y`-intercept `y_A = M(0)` of the macroalgal nullcline (Eq. (3.2)). -/
+@[expose] def yA (p : ModelParams) : ℝ :=
   macroNullcline p 0
 
 theorem yA_def (p : ModelParams) : yA p = macroNullcline p 0 := rfl
 
-/-- `x`-intercept `x_B = 1 - (g + n)/γ` of the macroalgal nullcline (`\eqref{xB}`). -/
-def xB (p : ModelParams) : ℝ :=
+/-- `x`-intercept `x_B = 1 - (g + n)/γ` of the macroalgal nullcline (Eq. (3.3)). -/
+@[expose] def xB (p : ModelParams) : ℝ :=
   1 - (p.g + p.n) / p.γ
 
 theorem xB_def (p : ModelParams) : xB p = 1 - (p.g + p.n) / p.γ := rfl
 
-/-- Auxiliary monotone function `H(y) = b y + d y^δ` defining `y_C` (`\eqref{yC}`). -/
-def coralSlopeAux (p : ModelParams) (y : ℝ) : ℝ :=
+/-- Auxiliary monotone function `H(y) = b y + d y^δ` defining `y_C` (Eq. (3.6)). -/
+@[expose] def coralSlopeAux (p : ModelParams) (y : ℝ) : ℝ :=
   p.b * y + p.d * y ^ p.δ
 
-@[simp]
 theorem coralSlopeAux_apply (p : ModelParams) (y : ℝ) :
     coralSlopeAux p y = p.b * y + p.d * y ^ p.δ :=
   rfl
@@ -434,7 +427,7 @@ theorem existsUnique_yC {p : ModelParams} (h : GeneralAssumptions p) :
   · rfl
   · linarith [hmono hy_ioo.1.le hy'_ioo.1.le hgt]
 
-/-- Unique root `y_C ∈ (0, 1)` of `b y_C + d y_C^δ = b - m₀` (`\eqref{yC}`). -/
+/-- Unique root `y_C ∈ (0, 1)` of `b y_C + d y_C^δ = b - m₀` (Eq. (3.6)). -/
 def yC (p : ModelParams) : ℝ := by
   classical
   exact if h : GeneralAssumptions p then Classical.choose (existsUnique_yC h) else 0
@@ -475,41 +468,39 @@ theorem yC_withGrazing {p : ModelParams} (h : GeneralAssumptions p) {g' : ℝ}
   have hspec : coralSlopeAux p (yC p) = p.b - p.m₀ := yC_spec h
   exact (yC_eq_of_spec (h.withGrazing hg'₀ hg'₁) hy0 hy1 hspec).symm
 
-/-- Coral nullcline graph `x = K(y) = (b - m₀ - b y - d y^δ) / (a + b)` (`\eqref{K}`). -/
-def coralNullcline (p : ModelParams) (y : ℝ) : ℝ :=
+/-- Coral nullcline graph `x = K(y) = (b - m₀ - b y - d y^δ) / (a + b)` (Eq. (3.5)). -/
+@[expose] def coralNullcline (p : ModelParams) (y : ℝ) : ℝ :=
   (p.b - p.m₀ - p.b * y - p.d * y ^ p.δ) / (p.a + p.b)
 
-@[simp]
 theorem coralNullcline_apply (p : ModelParams) (y : ℝ) :
     coralNullcline p y = (p.b - p.m₀ - p.b * y - p.d * y ^ p.δ) / (p.a + p.b) :=
   rfl
 
-/-- `x`-intercept `x_D = K(0) = (b - m₀)/(a + b)` of the coral nullcline (`\eqref{xD}`). -/
-def xD (p : ModelParams) : ℝ :=
+/-- `x`-intercept `x_D = K(0) = (b - m₀)/(a + b)` of the coral nullcline (Eq. (3.7)). -/
+@[expose] def xD (p : ModelParams) : ℝ :=
   coralNullcline p 0
 
 theorem xD_def (p : ModelParams) : xD p = coralNullcline p 0 := rfl
 
 /-- Trivial boundary equilibrium `O = (0, 0)`. -/
-def eqO : ℝ × ℝ := (0, 0)
+@[expose] def eqO : ℝ × ℝ := (0, 0)
 
 theorem eqO_def : eqO = ((0 : ℝ), (0 : ℝ)) := rfl
 
 /-- Macroalgae-only boundary equilibrium `B = (x_B, 0)`. -/
-def eqB (p : ModelParams) : ℝ × ℝ := (xB p, 0)
+@[expose] def eqB (p : ModelParams) : ℝ × ℝ := (xB p, 0)
 
 theorem eqB_def (p : ModelParams) : eqB p = (xB p, 0) := rfl
 
 /-- Coral-only boundary equilibrium `C = (0, y_C)`. -/
-def eqC (p : ModelParams) : ℝ × ℝ := (0, yC p)
+@[expose] def eqC (p : ModelParams) : ℝ × ℝ := (0, yC p)
 
 theorem eqC_def (p : ModelParams) : eqC p = (0, yC p) := rfl
 
-/-- Upper grazing threshold `g₁ = γ(a + m₀)/(a + b) - n` (`\eqref{g1}`). -/
-def g1 (p : ModelParams) : ℝ :=
+/-- Upper grazing threshold `g₁ = γ(a + m₀)/(a + b) - n` (Eq. (3.11)). -/
+@[expose] def g1 (p : ModelParams) : ℝ :=
   p.γ * (p.a + p.m₀) / (p.a + p.b) - p.n
 
-@[simp]
 theorem g1_apply (p : ModelParams) :
     g1 p = p.γ * (p.a + p.m₀) / (p.a + p.b) - p.n :=
   rfl
@@ -519,11 +510,10 @@ theorem g1_withGrazing (p : ModelParams) (g' : ℝ) :
     g1 (p.withGrazing g') = g1 p :=
   rfl
 
-/-- Lower grazing threshold `g₀ = (1 - y_C)(γ - n + (a - γ)y_C)` (`\eqref{g0}`). -/
-def g0 (p : ModelParams) : ℝ :=
+/-- Lower grazing threshold `g₀ = (1 - y_C)(γ - n + (a - γ)y_C)` (Eq. (3.12)). -/
+@[expose] def g0 (p : ModelParams) : ℝ :=
   (1 - yC p) * (p.γ - p.n + (p.a - p.γ) * yC p)
 
-@[simp]
 theorem g0_apply (p : ModelParams) :
     g0 p = (1 - yC p) * (p.γ - p.n + (p.a - p.γ) * yC p) :=
   rfl
@@ -533,20 +523,19 @@ theorem g0_withGrazing {p : ModelParams} (h : GeneralAssumptions p) {g' : ℝ}
     g0 (p.withGrazing g') = g0 p := by
   simp [g0_apply, yC_withGrazing h hg'₀ hg'₁]
 
-/-- Reduced scalar function `L(y) = F(K(y), y)` (`\eqref{Ldef}`). -/
-def reducedL (p : ModelParams) (y : ℝ) : ℝ :=
+/-- Reduced scalar function `L(y) = F(K(y), y)` (Eq. (4.1)). -/
+@[expose] def reducedL (p : ModelParams) (y : ℝ) : ℝ :=
   p.γ * (p.a + p.m₀ + p.b * y + p.d * y ^ p.δ) / (p.a + p.b) -
     p.n + (p.a - p.γ) * y - p.g / (1 - y)
 
-@[simp]
 theorem reducedL_apply (p : ModelParams) (y : ℝ) :
     reducedL p y =
       p.γ * (p.a + p.m₀ + p.b * y + p.d * y ^ p.δ) / (p.a + p.b) -
         p.n + (p.a - p.γ) * y - p.g / (1 - y) :=
   rfl
 
-/-- First derivative `L'(y)` of the reduced scalar function (`\eqref{Lderivs}`). -/
-def reducedLDeriv (p : ModelParams) (y : ℝ) : ℝ :=
+/-- First derivative `L'(y)` of the reduced scalar function (Eq. (4.3)). -/
+@[expose] def reducedLDeriv (p : ModelParams) (y : ℝ) : ℝ :=
   p.γ * (p.b + p.δ * p.d * y ^ (p.δ - 1)) / (p.a + p.b) + (p.a - p.γ) - p.g / (1 - y) ^ 2
 
 theorem reducedLDeriv_def (p : ModelParams) (y : ℝ) :
@@ -555,15 +544,14 @@ theorem reducedLDeriv_def (p : ModelParams) (y : ℝ) :
         p.g / (1 - y) ^ 2 :=
   rfl
 
-@[simp]
 theorem reducedLDeriv_apply (p : ModelParams) (y : ℝ) :
     reducedLDeriv p y =
       p.γ * (p.b + p.δ * p.d * y ^ (p.δ - 1)) / (p.a + p.b) + (p.a - p.γ) -
         p.g / (1 - y) ^ 2 :=
   rfl
 
-/-- Second derivative `L''(y)` of the reduced scalar function (`\eqref{Lderivs}`). -/
-def reducedLSecondDeriv (p : ModelParams) (y : ℝ) : ℝ :=
+/-- Second derivative `L''(y)` of the reduced scalar function (Eq. (4.3)). -/
+@[expose] def reducedLSecondDeriv (p : ModelParams) (y : ℝ) : ℝ :=
   p.γ * p.δ * (p.δ - 1) * p.d * y ^ (p.δ - 2) / (p.a + p.b) - 2 * p.g / (1 - y) ^ 3
 
 theorem reducedLSecondDeriv_def (p : ModelParams) (y : ℝ) :
@@ -571,14 +559,13 @@ theorem reducedLSecondDeriv_def (p : ModelParams) (y : ℝ) :
       p.γ * p.δ * (p.δ - 1) * p.d * y ^ (p.δ - 2) / (p.a + p.b) - 2 * p.g / (1 - y) ^ 3 :=
   rfl
 
-@[simp]
 theorem reducedLSecondDeriv_apply (p : ModelParams) (y : ℝ) :
     reducedLSecondDeriv p y =
       p.γ * p.δ * (p.δ - 1) * p.d * y ^ (p.δ - 2) / (p.a + p.b) - 2 * p.g / (1 - y) ^ 3 :=
   rfl
 
 /-- Third derivative `L'''(y)` of the reduced scalar function. -/
-def reducedLThirdDeriv (p : ModelParams) (y : ℝ) : ℝ :=
+@[expose] def reducedLThirdDeriv (p : ModelParams) (y : ℝ) : ℝ :=
   p.γ * p.δ * (p.δ - 1) * (p.δ - 2) * p.d * y ^ (p.δ - 3) / (p.a + p.b) -
     6 * p.g / (1 - y) ^ 4
 
@@ -588,20 +575,18 @@ theorem reducedLThirdDeriv_def (p : ModelParams) (y : ℝ) :
         6 * p.g / (1 - y) ^ 4 :=
   rfl
 
-@[simp]
 theorem reducedLThirdDeriv_apply (p : ModelParams) (y : ℝ) :
     reducedLThirdDeriv p y =
       p.γ * p.δ * (p.δ - 1) * (p.δ - 2) * p.d * y ^ (p.δ - 3) / (p.a + p.b) -
         6 * p.g / (1 - y) ^ 4 :=
   rfl
 
-/-- Grazing-independent profile `g̃(y)` (`\eqref{tildeg}`), satisfying
+/-- Grazing-independent profile `g̃(y)` (Eq. (4.9)), satisfying
 `L(y) = (g̃(y) - g)/(1 - y)`. -/
-def tildeG (p : ModelParams) (y : ℝ) : ℝ :=
+@[expose] def tildeG (p : ModelParams) (y : ℝ) : ℝ :=
   (1 - y) * (p.γ / (p.a + p.b) * (p.a + p.m₀ + p.b * y + p.d * y ^ p.δ) -
     p.n + (p.a - p.γ) * y)
 
-@[simp]
 theorem tildeG_apply (p : ModelParams) (y : ℝ) :
     tildeG p y =
       (1 - y) * (p.γ / (p.a + p.b) * (p.a + p.m₀ + p.b * y + p.d * y ^ p.δ) -
@@ -613,8 +598,8 @@ theorem tildeG_withGrazing (p : ModelParams) (g' y : ℝ) :
     tildeG (p.withGrazing g') y = tildeG p y :=
   rfl
 
-/-- Critical saddle-node grazing threshold `g⋆ = max_{y ∈ [0, y_C]} g̃(y)` (`\eqref{gstar}`). -/
-def gStar (p : ModelParams) : ℝ :=
+/-- Critical saddle-node grazing threshold `g⋆ = max_{y ∈ [0, y_C]} g̃(y)` (Eq. (4.10)). -/
+@[expose] def gStar (p : ModelParams) : ℝ :=
   sSup (tildeG p '' Icc 0 (yC p))
 
 theorem gStar_def (p : ModelParams) :
@@ -630,8 +615,8 @@ theorem gStar_withGrazing {p : ModelParams} (h : GeneralAssumptions p) {g' : ℝ
 
 /-! ### 4. Linearization Jacobian and Local Equilibrium Stability -/
 
-/-- Jacobian matrix `J(x, y)` of the planar vector field (`\eqref{Jac}`). -/
-def planarJacobian (p : ModelParams) (x y : ℝ) : Matrix (Fin 2) (Fin 2) ℝ :=
+/-- Jacobian matrix `J(x, y)` of the planar vector field (Eq. (3.10)). -/
+@[expose] def planarJacobian (p : ModelParams) (x y : ℝ) : Matrix (Fin 2) (Fin 2) ℝ :=
   !![macroFactor p x y - p.γ * x, x * (p.a - p.γ - p.g / (1 - y) ^ 2);
      -(p.a + p.b) * y, coralFactor p x y - y * (p.b + p.δ * p.d * y ^ (p.δ - 1))]
 
@@ -641,8 +626,8 @@ theorem planarJacobian_def (p : ModelParams) (x y : ℝ) :
          -(p.a + p.b) * y, coralFactor p x y - y * (p.b + p.δ * p.d * y ^ (p.δ - 1))] :=
   rfl
 
-/-- Equilibrium of the planar system `\eqref{dxdy}`. -/
-def IsEquilibrium (p : ModelParams) (q : ℝ × ℝ) : Prop :=
+/-- Equilibrium of the planar system Eq. (2.5). -/
+@[expose] def IsEquilibrium (p : ModelParams) (q : ℝ × ℝ) : Prop :=
   planarField p q = 0
 
 theorem isEquilibrium_def (p : ModelParams) (q : ℝ × ℝ) :
@@ -654,22 +639,21 @@ theorem isEquilibrium_iff {p : ModelParams} {q : ℝ × ℝ} :
     IsEquilibrium p q ↔ planarField p q = 0 :=
   Iff.rfl
 
-/-- Interior equilibrium of `\eqref{dxdy}` lying in `Ω`. -/
-def IsInteriorEquilibrium (p : ModelParams) (q : ℝ × ℝ) : Prop :=
+/-- Interior equilibrium of Eq. (2.5) lying in `Ω`. -/
+@[expose] def IsInteriorEquilibrium (p : ModelParams) (q : ℝ × ℝ) : Prop :=
   q ∈ bioRegion ∧ IsEquilibrium p q
 
 theorem isInteriorEquilibrium_def (p : ModelParams) (q : ℝ × ℝ) :
     IsInteriorEquilibrium p q = (q ∈ bioRegion ∧ IsEquilibrium p q) :=
   rfl
 
-@[simp]
 theorem isInteriorEquilibrium_iff {p : ModelParams} {q : ℝ × ℝ} :
     IsInteriorEquilibrium p q ↔ q ∈ bioRegion ∧ IsEquilibrium p q :=
   Iff.rfl
 
 /-- Hyperbolic stable node equilibrium (`planarField p q = 0`, `tr J < 0`, `det J > 0`, and
 nonnegative real-eigenvalue discriminant `(tr J)^2 - 4 det J ≥ 0`). -/
-def IsStableNode (p : ModelParams) (q : ℝ × ℝ) : Prop :=
+@[expose] def IsStableNode (p : ModelParams) (q : ℝ × ℝ) : Prop :=
   let J := planarJacobian p q.1 q.2
   IsEquilibrium p q ∧ J.trace < 0 ∧ 0 < J.det ∧ 0 ≤ J.trace ^ 2 - 4 * J.det
 
@@ -680,7 +664,6 @@ theorem isStableNode_def (p : ModelParams) (q : ℝ × ℝ) :
         0 ≤ (planarJacobian p q.1 q.2).trace ^ 2 - 4 * (planarJacobian p q.1 q.2).det) :=
   rfl
 
-@[simp]
 theorem isStableNode_iff {p : ModelParams} {q : ℝ × ℝ} :
     IsStableNode p q ↔
       IsEquilibrium p q ∧
@@ -690,21 +673,20 @@ theorem isStableNode_iff {p : ModelParams} {q : ℝ × ℝ} :
 
 /-- Hyperbolic saddle equilibrium (`planarField p q = 0` and `det J < 0`, i.e. one positive and
 one negative real eigenvalue). -/
-def IsSaddle (p : ModelParams) (q : ℝ × ℝ) : Prop :=
+@[expose] def IsSaddle (p : ModelParams) (q : ℝ × ℝ) : Prop :=
   IsEquilibrium p q ∧ (planarJacobian p q.1 q.2).det < 0
 
 theorem isSaddle_def (p : ModelParams) (q : ℝ × ℝ) :
     IsSaddle p q = (IsEquilibrium p q ∧ (planarJacobian p q.1 q.2).det < 0) :=
   rfl
 
-@[simp]
 theorem isSaddle_iff {p : ModelParams} {q : ℝ × ℝ} :
     IsSaddle p q ↔ IsEquilibrium p q ∧ (planarJacobian p q.1 q.2).det < 0 :=
   Iff.rfl
 
 /-- Hyperbolic unstable node equilibrium (`planarField p q = 0`, `tr J > 0`, `det J > 0`, and
 nonnegative real-eigenvalue discriminant `(tr J)^2 - 4 det J ≥ 0`). -/
-def IsUnstableNode (p : ModelParams) (q : ℝ × ℝ) : Prop :=
+@[expose] def IsUnstableNode (p : ModelParams) (q : ℝ × ℝ) : Prop :=
   let J := planarJacobian p q.1 q.2
   IsEquilibrium p q ∧ 0 < J.trace ∧ 0 < J.det ∧ 0 ≤ J.trace ^ 2 - 4 * J.det
 
@@ -715,7 +697,6 @@ theorem isUnstableNode_def (p : ModelParams) (q : ℝ × ℝ) :
         0 ≤ (planarJacobian p q.1 q.2).trace ^ 2 - 4 * (planarJacobian p q.1 q.2).det) :=
   rfl
 
-@[simp]
 theorem isUnstableNode_iff {p : ModelParams} {q : ℝ × ℝ} :
     IsUnstableNode p q ↔
       IsEquilibrium p q ∧
@@ -726,14 +707,13 @@ theorem isUnstableNode_iff {p : ModelParams} {q : ℝ × ℝ} :
 /-- Nonhyperbolic equilibrium with zero eigenvalue (`planarField p q = 0` and `det J(q) = 0`; see
 `Boundary.not_isHyperbolicSingularity_of_isNonhyperbolic` for the spectral bridge to
 `Dynamics.IsHyperbolicSingularity`). -/
-def IsNonhyperbolic (p : ModelParams) (q : ℝ × ℝ) : Prop :=
+@[expose] def IsNonhyperbolic (p : ModelParams) (q : ℝ × ℝ) : Prop :=
   IsEquilibrium p q ∧ (planarJacobian p q.1 q.2).det = 0
 
 theorem isNonhyperbolic_def (p : ModelParams) (q : ℝ × ℝ) :
     IsNonhyperbolic p q = (IsEquilibrium p q ∧ (planarJacobian p q.1 q.2).det = 0) :=
   rfl
 
-@[simp]
 theorem isNonhyperbolic_iff {p : ModelParams} {q : ℝ × ℝ} :
     IsNonhyperbolic p q ↔ IsEquilibrium p q ∧ (planarJacobian p q.1 q.2).det = 0 :=
   Iff.rfl
@@ -742,6 +722,7 @@ theorem isNonhyperbolic_iff {p : ModelParams} {q : ℝ × ℝ} :
 
 /-- Concrete parameter set from Section 6.1 / Figure 5 (`a = 0.035`, `b = 1`, `γ = 0.82`,
 `g = 0.0212`, `n = 0.03`, `m₀ = 0.03`, `d = 0.075`, `δ = 1.8`). -/
+@[expose]
 def exampleParamsThreeInterior : ModelParams where
   a := 7 / 200
   b := 1

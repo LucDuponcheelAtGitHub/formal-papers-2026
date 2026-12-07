@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Ronald Katende, "What Must Survive? Exact
-   Task-Information--State Frontiers Under Partial Task Revelation", arXiv:2609.21523 (v1),
+   Task-Information--State Frontiers Under Partial Task Revelation", arXiv:2609.21523 (v2),
    https://arxiv.org/abs/2609.21523. Original paper copyright (c) 2026 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -39,7 +39,7 @@ minimum-load selection (`minLoadListAux`, `minLoadBitsAux`), all under standard 
 
 ## Source correspondence
 
-- `main.tex` (arXiv:2609.21523v1): supporting polynomial-time
+- `main.tex` (arXiv:2609.21523v2): supporting polynomial-time
   primitives for Proposition 2.6 (`prop:ptas`, L239–257).
 
 ## Formalization Notes

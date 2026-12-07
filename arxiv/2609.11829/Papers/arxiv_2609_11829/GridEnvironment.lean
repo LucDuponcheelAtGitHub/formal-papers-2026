@@ -2,7 +2,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Romain Puech, Joseph Ye, Danique de Moor,
    Ana Trišović, and Dimitris Bertsimas, "WFDroneBench: A Benchmark for Sensor Placement and
-   Drone Routing for Wildfire Detection", arXiv:2609.11829 (v1),
+   Drone Routing for Wildfire Detection", arXiv:2609.11829 (v3),
    https://arxiv.org/abs/2609.11829v1. Original paper copyright (c) 2026 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -21,7 +21,7 @@ its metric bridge to the Euclidean plane `EuclideanSpace ℝ (Fin 2)`, spatial e
 nearest-charger $\ell_\infty$ distances and discrete $\ell_\infty$ geodesics, operational layout
 and decision structures for ground sensors, charging stations, and drones, wildfire spread
 scenarios and detection delay, empirical frequentist burn-risk maps, runtime surveillance risk
-decay, and the experimental parameters and resolution conversions from `arXiv:2609.11829v1`.
+decay, and the experimental parameters and resolution conversions from `arXiv:2609.11829v3`.
 
 ## Main declarations
 

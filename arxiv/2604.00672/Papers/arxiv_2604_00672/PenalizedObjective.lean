@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Zeyad Ahmed, Paul Sheridan, Michael
    McIsaac, Aitazaz A. Farooque, "Common TF-IDF variants arise as key components in the test
-   statistic of a penalized likelihood-ratio test for word burstiness", arXiv:2604.00672 (v1),
+   statistic of a penalized likelihood-ratio test for word burstiness", arXiv:2604.00672 (v2),
    https://arxiv.org/abs/2604.00672. Original paper copyright (c) 2026 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -26,7 +26,7 @@ This module formalizes the gamma precision penalty distribution $\mathcal{G}(\mu
 (including its measure-theoretic mean and variance), the exact and approximate penalized
 beta-binomial collection likelihoods and log-likelihoods, and the precision non-identifiability
 (ridge property) of the unpenalized objective from Sections 4.2–4.5 of Ahmed, Sheridan, McIsaac,
-and Farooque (`arXiv:2604.00672v1`).
+and Farooque (`arXiv:2604.00672v2`).
 
 ## Main declarations
 

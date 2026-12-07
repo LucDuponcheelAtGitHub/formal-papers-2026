@@ -2,8 +2,8 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Max Wenqiang Xu, "Escaping Chaos in Random
-   Multiplicative Functions", arXiv:2605.21737, https://arxiv.org/abs/2605.21737. Original paper
-   copyright (c) 2026 the author(s), licensed under CC BY 4.0
+   Multiplicative Functions", arXiv:2605.21737v2, https://arxiv.org/abs/2605.21737v2. Original
+   paper copyright (c) 2026 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
    statements and proofs translated and formalized in Lean 4; no endorsement by the original
@@ -21,7 +21,7 @@ import Mathlib.Data.List.Permutation
 
 This module formalizes the smooth-number counting, diagonal prime-shell decay, multiplicative
 energy quadruple structure, and divisor-bound cardinality estimates used in Section 2 of
-Max Wenqiang Xu, "Escaping Chaos in Random Multiplicative Functions" (arXiv:2605.21737):
+Max Wenqiang Xu, "Escaping Chaos in Random Multiplicative Functions" (arXiv:2605.21737v2):
 
 1. **Smooth factorization bijection and diagonal Rankin decay**:
    For a prime $p$, the shell `maxPrimeFacShell N p` of integers $n \in [2, N]$ with greatest prime
@@ -58,7 +58,7 @@ Max Wenqiang Xu, "Escaping Chaos in Random Multiplicative Functions" (arXiv:2605
 ## Source correspondence
 
 Corresponds to Section 2 (Proof of Theorem 2: multiplicative-energy sums, diagonal prime-shell
-estimates, collision-type dichotomy, and divisor-bound counts) of arXiv:2605.21737.
+estimates, collision-type dichotomy, and divisor-bound counts) of arXiv:2605.21737v2.
 
 ## Formalization Notes
 

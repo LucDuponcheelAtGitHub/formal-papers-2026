@@ -49,17 +49,16 @@ games under asymmetric information from `arXiv:2603.17058v1`, proved under stand
 
 Anchored to `root.tex` (`arXiv:2603.17058v1`, Section III):
 
-- `\label{eq:BR1_def_exist}` (`root.tex:358–366`): `nonempty_player1BestResponse`,
+- Eq. (3) (`root.tex:358–366`): `nonempty_player1BestResponse`,
   `isCompact_player1BestResponse`, `convex_player1BestResponse`,
   `hasClosedGraphOn_player1BestResponse`, `upperHemicontinuousOn_of_hasClosedGraphOn`,
   `upperHemicontinuousOn_player1BestResponse`, `isRegularBestResponseOn_player1BestResponse`.
-- `\label{eq:F_def}`, `\label{thm:existence}` (`root.tex:352–379`):
+- Theorem 1 (`root.tex:352–379`):
   `hasClosedGraphOn_of_upperHemicontinuousOn`, `jointBestResponse_subset_prod`,
   `nonempty_jointBestResponse`, `convex_jointBestResponse`, `isCompact_jointBestResponse`,
   `upperHemicontinuousOn_jointBestResponse`, `hasClosedGraphOn_jointBestResponse`,
   `exists_isNashEquilibrium`.
-- `\label{thm:uniqueness}`,
-  `\label{eq:cross_term}` (`root.tex:415–472`): `IsStronglyConvexDiffCostOn.isContConvexCostOn`,
+- Theorem 2 and Eq. (7) (`root.tex:415–472`): `IsStronglyConvexDiffCostOn.isContConvexCostOn`,
   `IsLipschitzBestResponseMapOn.isRegularBestResponseOn`,
   `isRegularBestResponseOn_of_singleValued_lipschitz`, `inner_partialGrad₁_nash_sub_nonpos`,
   `inner_partialGrad₁_cross_ge`, `monotonicityMargin_mul_norm_nash_sub_sq_nonpos`,

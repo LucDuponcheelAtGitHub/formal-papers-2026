@@ -2,8 +2,8 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Rupert L. Frank and Paata Ivanisvili,
-   "The sharp constant in the Chang--Marshall inequality", arXiv:2610.15378 (v1),
-   https://arxiv.org/abs/2610.15378v1. Original paper copyright (c) 2026 Rupert L. Frank and
+   "The sharp constant in the Chang--Marshall inequality", arXiv:2610.15378 (v2),
+   https://arxiv.org/abs/2610.15378v2. Original paper copyright (c) 2026 Rupert L. Frank and
    Paata Ivanisvili, licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/),
    provided without warranties (see Section 5 of
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -23,7 +23,7 @@ $r \in (0, 1)$, deduces the uniform bound $J(g_r) \le \exp(1 / m)$ in terms of t
 $m \ge 1$ of $f$ at the origin, and proves the rigidity characterization showing that equality
 $J(g_{r_0}) = \exp(1 / m)$ at some $r_0 \in (0, 1)$ forces $f(z) = c z^m$ on the unit disk,
 formalizing Rupert L. Frank and Paata Ivanisvili, *The sharp constant in the Chang--Marshall
-inequality* (`arXiv:2610.15378v1`).
+inequality* (`arXiv:2610.15378v2`).
 
 ## Main declarations
 
@@ -49,7 +49,7 @@ inequality* (`arXiv:2610.15378v1`).
 
 ## Source correspondence
 
-* `main__CM_.tex` (`arXiv:2610.15378v1`), Section 3
+* `main__CM_.tex` (`arXiv:2610.15378v2`), Section 3
   (`\label{sec:radial}`, lines 215--359):
   - `\eqref{eq:monotonicitycs}` (lines 264--269):
     `Complex.sq_integral_exp_half_mul_deriv_mul_norm_normalizedRadialDilation_le`,

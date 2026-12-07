@@ -24,7 +24,7 @@ import Mathlib.Tactic.Ring
 
 This module formalizes the GEMM sample-separation ratio, data-perturbation safeguard, and forward
 input-perturbation conditioning bounds of Xinye Chen, *Automated Numerical Stability Analysis of
-Deep Learning Operators* (`arXiv:2607.25494v1`, Section 3.4):
+Deep Learning Operators* (`arXiv:2607.25494v4`, Section 3.4):
 
 1. **Sample separation and GEMM data-perturbation safeguard**: `gemmScaleDenom`,
    `gemmSampleSeparation`, `gemmPerturbEntry`, `gemmPerturbTensor`,
@@ -64,7 +64,7 @@ Deep Learning Operators* (`arXiv:2607.25494v1`, Section 3.4):
 
 ## Source correspondence
 
-- `main.tex` (`arXiv:2607.25494v1`, Section 3.4):
+- `main.tex` (`arXiv:2607.25494v4`, Section 3.4):
   - `\label{eq:gemm_sample_separation}`–`\label{eq:gemm_lifted_perturbed}`:
     `gemmScaleDenom`, `gemmSampleSeparation`, `gemmPerturbEntry`, `gemmPerturbTensor`,
     `StochasticTensor.sampleMatrix`, `gemmLiftedPerturbed`,

@@ -27,7 +27,7 @@ Smarandache, and Mitchell, *Quantum LDPC Codes from Polynomial Minors* (`arXiv:2
    `rank H_X = 118`, `rank H_Z = 57`, code dimension `K = 80`, row weights `w_X = 22`,
    `w_Z = 61`, the explicit weight-`12` X-type logical operator establishing `d_X ≤ 12`, the
    all-ones vector in `row(H_Z)` forcing even weights in `ker(H_Z)`, and pairwise distinctness
-   of all `255` cyclic columns of `H_Z` ruling out weight-`2` Z-type codewords.
+   of all `255` cyclic columns of `H_Z` ruling out weight-`2` codewords in `ker(H_Z)`.
 2. **Section IV-B — Example 12 (`[[189, 58, 10]]`, `N = 63`, `t = 0`)**: defining polynomials
    `a(x), b(x), c(x)`, entry gcd `g(x)` of degree `18`, minor gcd
    `g₁(x) = g(x) f(x)` of degree `20` with `f(x) = 1 + x + x^2`, residue congruences
@@ -38,22 +38,22 @@ Smarandache, and Mitchell, *Quantum LDPC Codes from Polynomial Minors* (`arXiv:2
 
 ## Main declarations
 
-* `Papers.arxiv_2610_19459.ex13_a`, `Papers.arxiv_2610_19459.ex13_b`,
-  `Papers.arxiv_2610_19459.ex13_c`, `Papers.arxiv_2610_19459.ex13_g`,
-  `Papers.arxiv_2610_19459.ex13_f`, `Papers.arxiv_2610_19459.ex13_HX`,
-  `Papers.arxiv_2610_19459.ex13_HZ`, `Papers.arxiv_2610_19459.ex13_l1`,
-  `Papers.arxiv_2610_19459.ex13_l3`, & `Papers.arxiv_2610_19459.ex13_logicalVecX`:
+* `Papers.arxiv_2610_19459.ex13A`, `Papers.arxiv_2610_19459.ex13B`,
+  `Papers.arxiv_2610_19459.ex13C`, `Papers.arxiv_2610_19459.ex13G`,
+  `Papers.arxiv_2610_19459.ex13F`, `Papers.arxiv_2610_19459.ex13HX`,
+  `Papers.arxiv_2610_19459.ex13HZ`, `Papers.arxiv_2610_19459.ex13L1`,
+  `Papers.arxiv_2610_19459.ex13L3`, & `Papers.arxiv_2610_19459.ex13LogicalVecX`:
   polynomials, parity-check matrices, and logical operator of Example 13.
 * `Papers.arxiv_2610_19459.ex13_gcds`, `Papers.arxiv_2610_19459.ex13_residues`,
   `Papers.arxiv_2610_19459.ex13_ranks_dimension_weights`,
   `Papers.arxiv_2610_19459.ex13_logicalX_spec`, &
   `Papers.arxiv_2610_19459.ex13_allOnes_and_no_weight_two`: verified algebraic and coding
   properties of Example 13 (`[[255, 80, 12]]`).
-* `Papers.arxiv_2610_19459.ex12_a`, `Papers.arxiv_2610_19459.ex12_b`,
-  `Papers.arxiv_2610_19459.ex12_c`, `Papers.arxiv_2610_19459.ex12_g`,
-  `Papers.arxiv_2610_19459.ex12_f`, `Papers.arxiv_2610_19459.ex12_HX`,
-  `Papers.arxiv_2610_19459.ex12_HZ`, `Papers.arxiv_2610_19459.ex12_logicalVecX`, &
-  `Papers.arxiv_2610_19459.ex12_logicalVecZ`: polynomials, parity-check matrices, and logical
+* `Papers.arxiv_2610_19459.ex12A`, `Papers.arxiv_2610_19459.ex12B`,
+  `Papers.arxiv_2610_19459.ex12C`, `Papers.arxiv_2610_19459.ex12G`,
+  `Papers.arxiv_2610_19459.ex12F`, `Papers.arxiv_2610_19459.ex12HX`,
+  `Papers.arxiv_2610_19459.ex12HZ`, `Papers.arxiv_2610_19459.ex12LogicalVecX`, &
+  `Papers.arxiv_2610_19459.ex12LogicalVecZ`: polynomials, parity-check matrices, and logical
   operators of Example 12.
 * `Papers.arxiv_2610_19459.ex12_gcds`, `Papers.arxiv_2610_19459.ex12_residues`,
   `Papers.arxiv_2610_19459.ex12_ranks_dimension_weights`, &
@@ -70,7 +70,7 @@ Smarandache, and Mitchell, *Quantum LDPC Codes from Polynomial Minors* (`arXiv:2
 None.
 -/
 
-@[expose] public section
+public section
 
 open Polynomial Matrix Finset
 open scoped BigOperators
@@ -80,38 +80,38 @@ namespace Papers.arxiv_2610_19459
 /-! ### 1. Section IV-A: Example 13 (`[[255, 80, 12]]`) -/
 
 /-- Polynomial `a(x)` of Example 13 (`[[255, 80, 12]]`). -/
-noncomputable def ex13_a : (ZMod 2)[X] := bpoly 53893266538497
+noncomputable def ex13A : (ZMod 2)[X] := bpoly 53893266538497
 
 /-- Polynomial `b(x)` of Example 13 (`[[255, 80, 12]]`). -/
-noncomputable def ex13_b : (ZMod 2)[X] := bpoly 1724584529231904
+noncomputable def ex13B : (ZMod 2)[X] := bpoly 1724584529231904
 
 /-- Polynomial `c(x)` of Example 13 (`[[255, 80, 12]]`). -/
-noncomputable def ex13_c : (ZMod 2)[X] := bpoly 19361739509355332459560962
+noncomputable def ex13C : (ZMod 2)[X] := bpoly 19361739509355332459560962
 
 /-- Common entry divisor `g(x)` of degree `24` in Example 13 (lines 404–405). -/
-noncomputable def ex13_g : (ZMod 2)[X] := bpoly 23315577
+noncomputable def ex13G : (ZMod 2)[X] := bpoly 23315577
 
 /-- Additional minor factor `f(x) = 1 + X + X^2 + X^3 + X^4` in Example 13 (line 408). -/
-noncomputable def ex13_f : (ZMod 2)[X] := bpoly 31
+noncomputable def ex13F : (ZMod 2)[X] := bpoly 31
 
 /-- Parity-check matrix `H_X` of Example 13 (`N = 85`, `t = 0`). -/
-noncomputable def ex13_HX : Matrix (Fin 2) (Fin 3) (PolyQuotRing 85) :=
-  shiftedTwoByThreeHX 85 0 ex13_a ex13_b ex13_c
+noncomputable def ex13HX : Matrix (Fin 2) (Fin 3) (PolyQuotRing 85) :=
+  shiftedTwoByThreeHX 85 0 ex13A ex13B ex13C
 
 /-- Parity-check matrix `H_Z` of Example 13 (`N = 85`, `t = 0`, `q = 1`). -/
-noncomputable def ex13_HZ : Matrix (Fin 1) (Fin 3) (PolyQuotRing 85) :=
-  shiftedTwoByThreeHZ 85 0 1 ex13_a ex13_b ex13_c
+noncomputable def ex13HZ : Matrix (Fin 1) (Fin 3) (PolyQuotRing 85) :=
+  shiftedTwoByThreeHZ 85 0 1 ex13A ex13B ex13C
 
 /-- First block `ℓ₁(x)` of the explicit weight-`12` X-type logical operator in Example 13
 (line 431). -/
-noncomputable def ex13_l1 : (ZMod 2)[X] := bpoly 4631989050390102017
+noncomputable def ex13L1 : (ZMod 2)[X] := bpoly 4631989050390102017
 
 /-- Third block `ℓ₃(x)` of the explicit weight-`12` X-type logical operator in Example 13
 (line 432). -/
-noncomputable def ex13_l3 : (ZMod 2)[X] := bpoly 1152921505177337856
+noncomputable def ex13L3 : (ZMod 2)[X] := bpoly 1152921505177337856
 
 /-- Explicit weight-`12` X-type logical operator `ℓ_X = (ℓ₁, 0, ℓ₃)` in Example 13 (line 427). -/
-noncomputable def ex13_logicalVecX : Fin 3 × Fin 85 → ZMod 2 :=
+noncomputable def ex13LogicalVecX : Fin 3 × Fin 85 → ZMod 2 :=
   bword3 85 4631989050390102017 0 1152921505177337856
 
 /-- Bitmask certificate data for Section IV-A Example 13 (`[[255, 80, 12]]`). -/
@@ -150,84 +150,84 @@ private lemma ex13Spec_check : ex13Spec.Check :=
 /-- Example 13 entry gcd `g = gcd(a, b, c, X^85 + 1)` of degree `24`, minor gcd
 `g₁ = gcd(Δ₁, Δ₂, Δ₃, X^85 + 1) = g * f` of degree `28`, and `deg f = 4`. -/
 theorem ex13_gcds :
-    EuclideanDomain.gcd ex13_a
-      (EuclideanDomain.gcd ex13_b (EuclideanDomain.gcd ex13_c (polyModulus 85))) = ex13_g ∧
-    ex13_g.natDegree = 24 ∧
-    EuclideanDomain.gcd (shiftMinor1 ex13_a ex13_b ex13_c)
-      (EuclideanDomain.gcd (shiftMinor2 0 ex13_a ex13_b ex13_c)
-        (EuclideanDomain.gcd (shiftMinor3 0 ex13_a ex13_b ex13_c) (polyModulus 85))) =
-      ex13_g * ex13_f ∧
-    ex13_f.natDegree = 4 ∧
-    (ex13_g * ex13_f).natDegree = 28 := by
+    EuclideanDomain.gcd ex13A
+      (EuclideanDomain.gcd ex13B (EuclideanDomain.gcd ex13C (polyModulus 85))) = ex13G ∧
+    ex13G.natDegree = 24 ∧
+    EuclideanDomain.gcd (shiftMinor1 ex13A ex13B ex13C)
+      (EuclideanDomain.gcd (shiftMinor2 0 ex13A ex13B ex13C)
+        (EuclideanDomain.gcd (shiftMinor3 0 ex13A ex13B ex13C) (polyModulus 85))) =
+      ex13G * ex13F ∧
+    ex13F.natDegree = 4 ∧
+    (ex13G * ex13F).natDegree = 28 := by
   obtain ⟨hg, hdeg_g, hg1, hdeg_g1, _, _, _, _, _, _, _⟩ := ex13Spec.holds ex13Spec_check
-  have hgf : ex13_g * ex13_f = bpoly 453589303 := by
-    rw [ex13_g, ex13_f, ← bpoly_mul, ← bmulAcc8_eq_bmul (k := 4) (by decide)]
+  have hgf : ex13G * ex13F = bpoly 453589303 := by
+    rw [ex13G, ex13F, ← bpoly_mul, ← bmulAcc8_eq_bmul (k := 4) (by decide)]
     congr 1
   refine ⟨hg, ?_, ?_, ?_, ?_⟩
-  · rw [ex13_g]; exact hdeg_g
+  · rw [ex13G]; exact hdeg_g
   · rw [hgf]; exact hg1
-  · rw [ex13_f, natDegree_bpoly (by decide)]; decide +kernel
+  · rw [ex13F, natDegree_bpoly (by decide)]; decide +kernel
   · rw [hgf, natDegree_bpoly (by decide)]; decide +kernel
 
 /-- Example 13 residue relations: `b = X^5 a` in `R_85` and
 `a ≡ b ≡ c ≡ X + X^3 (mod f)`. -/
 theorem ex13_residues :
-    polyQuotMk 85 ex13_b = polyQuotMk 85 (X ^ 5 * ex13_a) ∧
-      ex13_f ∣ ex13_a - (X + X ^ 3) ∧
-      ex13_f ∣ ex13_b - (X + X ^ 3) ∧
-      ex13_f ∣ ex13_c - (X + X ^ 3) := by
+    polyQuotMk 85 ex13B = polyQuotMk 85 (X ^ 5 * ex13A) ∧
+      ex13F ∣ ex13A - (X + X ^ 3) ∧
+      ex13F ∣ ex13B - (X + X ^ 3) ∧
+      ex13F ∣ ex13C - (X + X ^ 3) := by
   have hres : X + X ^ 3 = bpoly 10 := by
     rw [show (10 : ℕ) = (1 <<< 1) ^^^ (1 <<< 3) by decide,
       bpoly_xor, bpoly_one_shiftLeft, bpoly_one_shiftLeft, pow_one]
   refine ⟨?_, ?_, ?_, ?_⟩
-  · rw [ex13_a, ex13_b, ← bpoly_shiftLeft, ← polyQuotMk_bremModN8 85 (53893266538497 <<< 5)]
+  · rw [ex13A, ex13B, ← bpoly_shiftLeft, ← polyQuotMk_bremModN8 85 (53893266538497 <<< 5)]
     exact congrArg (fun m ↦ polyQuotMk 85 (bpoly m)) (by decide +kernel)
-  · rw [hres, ex13_a, ex13_f, CharTwo.sub_eq_add, ← bpoly_xor]
+  · rw [hres, ex13A, ex13F, CharTwo.sub_eq_add, ← bpoly_xor]
     refine ⟨bpoly 2800320313277, ?_⟩
     rw [← bpoly_mul, ← bmulAcc8_eq_bmul (k := 1) (by decide)]; congr 1
-  · rw [hres, ex13_b, ex13_f, CharTwo.sub_eq_add, ← bpoly_xor]
+  · rw [hres, ex13B, ex13F, CharTwo.sub_eq_add, ← bpoly_xor]
     refine ⟨bpoly 89610250024894, ?_⟩
     rw [← bpoly_mul, ← bmulAcc8_eq_bmul (k := 1) (by decide)]; congr 1
-  · rw [hres, ex13_c, ex13_f, CharTwo.sub_eq_add, ← bpoly_xor]
+  · rw [hres, ex13C, ex13F, CharTwo.sub_eq_add, ← bpoly_xor]
     refine ⟨bpoly 1870060694073908052910872, ?_⟩
     rw [← bpoly_mul, ← bmulAcc8_eq_bmul (k := 1) (by decide)]; congr 1
 
 /-- Example 13 exact ranks `rank H_X = 118`, `rank H_Z = 57`, code dimension `K = 80` (length
 `3 * 85 = 255`), and row weights `w_X = 22` and `w_Z = 61`. -/
 theorem ex13_ranks_dimension_weights :
-    (blockCirculant 85 ex13_HX).rank = 118 ∧
-      (blockCirculant 85 ex13_HZ).rank = 57 ∧
-      cssDimension 85 ex13_HX ex13_HZ = 80 ∧
-      (∀ r, hammingNorm ((blockCirculant 85 ex13_HX).row r) = 22) ∧
-      (∀ r, hammingNorm ((blockCirculant 85 ex13_HZ).row r) = 61) := by
+    (blockCirculant 85 ex13HX).rank = 118 ∧
+      (blockCirculant 85 ex13HZ).rank = 57 ∧
+      cssDimension 85 ex13HX ex13HZ = 80 ∧
+      (∀ r, hammingNorm ((blockCirculant 85 ex13HX).row r) = 22) ∧
+      (∀ r, hammingNorm ((blockCirculant 85 ex13HZ).row r) = 61) := by
   obtain ⟨_, _, _, _, hrkX, hrkZ, hdim, hwtX, hwtZ, _, _⟩ := ex13Spec.holds ex13Spec_check
   simp only [ex13Spec, bpoly_one] at hrkX hrkZ hdim hwtX hwtZ
   refine ⟨?_, ?_, ?_, ?_, ?_⟩
-  · rw [ex13_HX, ex13_a, ex13_b, ex13_c]; exact hrkX.trans (by decide)
-  · rw [ex13_HZ, ex13_a, ex13_b, ex13_c]; exact hrkZ.trans (by decide)
-  · rw [ex13_HX, ex13_HZ, ex13_a, ex13_b, ex13_c]; exact hdim.trans (by decide)
+  · rw [ex13HX, ex13A, ex13B, ex13C]; exact hrkX.trans (by decide)
+  · rw [ex13HZ, ex13A, ex13B, ex13C]; exact hrkZ.trans (by decide)
+  · rw [ex13HX, ex13HZ, ex13A, ex13B, ex13C]; exact hdim.trans (by decide)
   · intro r
-    rw [ex13_HX, ex13_a, ex13_b, ex13_c]
+    rw [ex13HX, ex13A, ex13B, ex13C]
     exact (hwtX r).trans (by
       rw [← bpopCountAcc8_eq_bpopCount (k := 11) (by decide),
         ← bpopCountAcc8_eq_bpopCount (k := 11) (by decide),
         ← bpopCountAcc8_eq_bpopCount (k := 11) (by decide)]
       decide +kernel)
   · intro r
-    rw [ex13_HZ, ex13_a, ex13_b, ex13_c]
+    rw [ex13HZ, ex13A, ex13B, ex13C]
     exact (hwtZ r).trans (by
       rw [← bpopCountAcc8_eq_bpopCount (k := 11) (by decide),
         ← bpopCountAcc8_eq_bpopCount (k := 11) (by decide),
         ← bpopCountAcc8_eq_bpopCount (k := 11) (by decide)]
       decide +kernel)
 
-private lemma ex13_HZ_entry (j : Fin 3) :
-    ex13_HZ 0 j = polyQuotMk 85 (bpoly (match j with
+private lemma ex13HZ_entry (j : Fin 3) :
+    ex13HZ 0 j = polyQuotMk 85 (bpoly (match j with
       | 0 => 33303322863920367933915139
       | 1 => 14592121664482173981296037
       | 2 => 29656618311462886462227538)) := by
   fin_cases j <;>
-    · simp only [ex13_HZ, shiftedTwoByThreeHZ_apply, ex13_a, ex13_b, ex13_c,
+    · simp only [ex13HZ, shiftedTwoByThreeHZ_apply, ex13A, ex13B, ex13C,
         one_mul, shiftMinor1_def, shiftMinor2_def, shiftMinor3_def, pow_zero,
         ← bpoly_mul, ← bpoly_xor, sq, map_one]
       rw [← bmulAcc8_eq_bmul (k := 11) (by decide), ← bmulAcc8_eq_bmul (k := 11) (by decide),
@@ -235,29 +235,29 @@ private lemma ex13_HZ_entry (j : Fin 3) :
       exact congrArg (fun m ↦ polyQuotMk 85 (bpoly m)) (by decide +kernel)
 
 /-- Example 13 explicit X-type logical operator `ℓ_X` has weight `12` and lies in
-`ker H_Z \ row H_X`, establishing `cssDistX 85 ex13_HX ex13_HZ ≤ 12`. -/
+`ker H_Z \ row H_X`, establishing `cssDistX 85 ex13HX ex13HZ ≤ 12`. -/
 theorem ex13_logicalX_spec :
-    hammingNorm ex13_logicalVecX = 12 ∧
-      ex13_logicalVecX ∈ (blockCirculant 85 ex13_HZ).checkedBy ∧
-      ex13_logicalVecX ∉ (blockCirculant 85 ex13_HX).generatedBy ∧
-      cssDistX 85 ex13_HX ex13_HZ ≤ 12 := by
+    hammingNorm ex13LogicalVecX = 12 ∧
+      ex13LogicalVecX ∈ (blockCirculant 85 ex13HZ).checkedBy ∧
+      ex13LogicalVecX ∉ (blockCirculant 85 ex13HX).generatedBy ∧
+      cssDistX 85 ex13HX ex13HZ ≤ 12 := by
   have hb0 : bpopCount 0 = 0 := by
     rw [← bpopCountAcc8_eq_bpopCount (k := 1) (by decide)]; decide
-  have hwt : hammingNorm ex13_logicalVecX = 12 := by
-    rw [ex13_logicalVecX, hammingNorm_bword3 (by decide) (by decide) (by decide), hb0,
+  have hwt : hammingNorm ex13LogicalVecX = 12 := by
+    rw [ex13LogicalVecX, hammingNorm_bword3 (by decide) (by decide) (by decide), hb0,
       ← bpopCountAcc8_eq_bpopCount (k := 11) (by decide),
       ← bpopCountAcc8_eq_bpopCount (k := 11) (by decide)]
     decide +kernel
-  have hmat : ex13_HZ = Matrix.of fun (_ : Fin 1) (j : Fin 3) ↦
+  have hmat : ex13HZ = Matrix.of fun (_ : Fin 1) (j : Fin 3) ↦
       match j with
       | 0 => polyQuotMk 85 (bpoly 33303322863920367933915139)
       | 1 => polyQuotMk 85 (bpoly 14592121664482173981296037)
       | 2 => polyQuotMk 85 (bpoly 29656618311462886462227538) := by
-    ext i j; fin_cases i; fin_cases j <;> exact ex13_HZ_entry _
-  have hinZ : ex13_logicalVecX ∈ (blockCirculant 85 ex13_HZ).checkedBy := by
+    ext i j; fin_cases i; fin_cases j <;> exact ex13HZ_entry _
+  have hinZ : ex13LogicalVecX ∈ (blockCirculant 85 ex13HZ).checkedBy := by
     rw [hmat]
     refine (mem_checkedBy_oneRow_iff 85 _ _ _ _).mpr ?_
-    simp only [ex13_logicalVecX, bword3_poly,
+    simp only [ex13LogicalVecX, bword3_poly,
       polyTranspose_mk_bpoly (by decide : 33303322863920367933915139 < 2 ^ 85),
       polyTranspose_mk_bpoly (by decide : 14592121664482173981296037 < 2 ^ 85),
       polyTranspose_mk_bpoly (by decide : 29656618311462886462227538 < 2 ^ 85),
@@ -266,33 +266,33 @@ theorem ex13_logicalX_spec :
       ← bmulAcc8_eq_bmul (k := 11) (by decide),
       ← polyQuotMk_bremModN8 85, ← map_zero (polyQuotMk 85), ← bpoly_zero]
     exact congrArg (fun m ↦ polyQuotMk 85 (bpoly m)) (by decide +kernel)
-  have h00 : polyTranspose 85 (ex13_HX 0 0) = polyQuotMk 85 ex13_a := by
-    rw [ex13_HX, shiftedTwoByThreeHX_apply]; exact polyTranspose_involutive 85 _
-  have h01 : polyTranspose 85 (ex13_HX 0 1) = polyQuotMk 85 ex13_b := by
-    rw [ex13_HX, shiftedTwoByThreeHX_apply]; exact polyTranspose_involutive 85 _
-  have h02 : polyTranspose 85 (ex13_HX 0 2) = polyQuotMk 85 ex13_c := by
-    rw [ex13_HX, shiftedTwoByThreeHX_apply]; exact polyTranspose_involutive 85 _
-  have h10 : polyTranspose 85 (ex13_HX 1 0) = polyQuotMk 85 (X ^ 0 * ex13_c) := by
-    rw [ex13_HX, shiftedTwoByThreeHX_apply]; exact polyTranspose_involutive 85 _
-  have h11 : polyTranspose 85 (ex13_HX 1 1) = polyQuotMk 85 ex13_a := by
-    rw [ex13_HX, shiftedTwoByThreeHX_apply]; exact polyTranspose_involutive 85 _
-  have h12 : polyTranspose 85 (ex13_HX 1 2) = polyQuotMk 85 ex13_b := by
-    rw [ex13_HX, shiftedTwoByThreeHX_apply]; exact polyTranspose_involutive 85 _
+  have h00 : polyTranspose 85 (ex13HX 0 0) = polyQuotMk 85 ex13A := by
+    rw [ex13HX, shiftedTwoByThreeHX_apply]; exact polyTranspose_involutive 85 _
+  have h01 : polyTranspose 85 (ex13HX 0 1) = polyQuotMk 85 ex13B := by
+    rw [ex13HX, shiftedTwoByThreeHX_apply]; exact polyTranspose_involutive 85 _
+  have h02 : polyTranspose 85 (ex13HX 0 2) = polyQuotMk 85 ex13C := by
+    rw [ex13HX, shiftedTwoByThreeHX_apply]; exact polyTranspose_involutive 85 _
+  have h10 : polyTranspose 85 (ex13HX 1 0) = polyQuotMk 85 (X ^ 0 * ex13C) := by
+    rw [ex13HX, shiftedTwoByThreeHX_apply]; exact polyTranspose_involutive 85 _
+  have h11 : polyTranspose 85 (ex13HX 1 1) = polyQuotMk 85 ex13A := by
+    rw [ex13HX, shiftedTwoByThreeHX_apply]; exact polyTranspose_involutive 85 _
+  have h12 : polyTranspose 85 (ex13HX 1 2) = polyQuotMk 85 ex13B := by
+    rw [ex13HX, shiftedTwoByThreeHX_apply]; exact polyTranspose_involutive 85 _
   let wDual := bword3 85 1662273001970115115220994
     16426986319167947972542464 34052281867518213078646784
-  have hwDual_ker : wDual ∈ (blockCirculant 85 ex13_HX).checkedBy := by
+  have hwDual_ker : wDual ∈ (blockCirculant 85 ex13HX).checkedBy := by
     rw [mem_checkedBy_twoRow_iff]
     simp only [wDual, bword3_poly, h00, h01, h02, h10, h11, h12,
-      ex13_a, ex13_b, ex13_c, pow_zero, one_mul,
+      ex13A, ex13B, ex13C, pow_zero, one_mul,
       ← map_mul, ← map_add, ← bpoly_mul, ← bpoly_xor]
     constructor <;>
       · rw [← bmulAcc8_eq_bmul (k := 11) (by decide), ← bmulAcc8_eq_bmul (k := 11) (by decide),
           ← bmulAcc8_eq_bmul (k := 11) (by decide),
           ← polyQuotMk_bremModN8 85, ← map_zero (polyQuotMk 85), ← bpoly_zero]
         exact congrArg (fun m ↦ polyQuotMk 85 (bpoly m)) (by decide +kernel)
-  have hnotX : ex13_logicalVecX ∉ (blockCirculant 85 ex13_HX).generatedBy :=
+  have hnotX : ex13LogicalVecX ∉ (blockCirculant 85 ex13HX).generatedBy :=
     notMem_generatedBy_of_dual _ hwDual_ker (by
-      rw [ex13_logicalVecX, dotProduct_bword3 (by decide) (by decide) (by decide)
+      rw [ex13LogicalVecX, dotProduct_bword3 (by decide) (by decide) (by decide)
         (by decide) (by decide) (by decide),
         ← bpopCountAcc8_eq_bpopCount (k := 11) (by decide),
         ← bpopCountAcc8_eq_bpopCount (k := 11) (by decide),
@@ -304,17 +304,17 @@ theorem ex13_logicalX_spec :
 Hamming weight, and no codeword in `ker(H_Z)` has Hamming weight `2` (all `255` columns of `H_Z`
 are nonzero and pairwise distinct). -/
 theorem ex13_allOnes_and_no_weight_two :
-    (fun _ : Fin 3 × Fin 85 ↦ (1 : ZMod 2)) ∈ (blockCirculant 85 ex13_HZ).generatedBy ∧
-      (∀ u ∈ (blockCirculant 85 ex13_HZ).checkedBy, Even (hammingNorm u)) ∧
-      (∀ u ∈ (blockCirculant 85 ex13_HZ).checkedBy, hammingNorm u ≠ 2) := by
-  have hmat : ex13_HZ = Matrix.of fun (_ : Fin 1) (j : Fin 3) ↦
+    (fun _ : Fin 3 × Fin 85 ↦ (1 : ZMod 2)) ∈ (blockCirculant 85 ex13HZ).generatedBy ∧
+      (∀ u ∈ (blockCirculant 85 ex13HZ).checkedBy, Even (hammingNorm u)) ∧
+      (∀ u ∈ (blockCirculant 85 ex13HZ).checkedBy, hammingNorm u ≠ 2) := by
+  have hmat : ex13HZ = Matrix.of fun (_ : Fin 1) (j : Fin 3) ↦
       match j with
       | 0 => polyQuotMk 85 (bpoly 33303322863920367933915139)
       | 1 => polyQuotMk 85 (bpoly 14592121664482173981296037)
       | 2 => polyQuotMk 85 (bpoly 29656618311462886462227538) := by
-    ext i j; fin_cases i; fin_cases j <;> exact ex13_HZ_entry _
+    ext i j; fin_cases i; fin_cases j <;> exact ex13HZ_entry _
   have hall :
-      (fun _ : Fin 3 × Fin 85 ↦ (1 : ZMod 2)) ∈ (blockCirculant 85 ex13_HZ).generatedBy := by
+      (fun _ : Fin 3 × Fin 85 ↦ (1 : ZMod 2)) ∈ (blockCirculant 85 ex13HZ).generatedBy := by
     rw [hmat, bword3_allOnes 85 (by decide : 38685626227668133590597631 = 2 ^ 85 - 1)]
     refine mem_generatedBy_oneRow_of_mul 85 _ _ _ _
       (polyQuotMk 85 (bpoly 38685626227668133590597631)) ?_ ?_ ?_ <;>
@@ -327,43 +327,43 @@ theorem ex13_allOnes_and_no_weight_two :
     | 0 => 33303322863920367933915139
     | 1 => 14592121664482173981296037
     | 2 => 29656618311462886462227538
-  refine notMem_checkedBy_weight_two_of_cyclic_distinct 85 ex13_HZ d
-    (fun j ↦ by fin_cases j <;> decide) ex13_HZ_entry ?_
+  refine notMem_checkedBy_weight_two_of_cyclic_distinct 85 ex13HZ d
+    (fun j ↦ by fin_cases j <;> decide) ex13HZ_entry ?_
   intro j₁ j₂; fin_cases j₁ <;> fin_cases j₂ <;> decide +kernel
 
 /-! ### 2. Section IV-B: Example 12 (`[[189, 58, 10]]`) -/
 
 /-- Polynomial `a(x)` of Example 12 (`[[189, 58, 10]]`). -/
-noncomputable def ex12_a : (ZMod 2)[X] := bpoly 4450659991584
+noncomputable def ex12A : (ZMod 2)[X] := bpoly 4450659991584
 
 /-- Polynomial `b(x)` of Example 12 (`[[189, 58, 10]]`). -/
-noncomputable def ex12_b : (ZMod 2)[X] := bpoly 144255925572763648
+noncomputable def ex12B : (ZMod 2)[X] := bpoly 144255925572763648
 
 /-- Polynomial `c(x)` of Example 12 (`[[189, 58, 10]]`). -/
-noncomputable def ex12_c : (ZMod 2)[X] := bpoly 42784196460020240
+noncomputable def ex12C : (ZMod 2)[X] := bpoly 42784196460020240
 
 /-- Common entry divisor `g(x)` of degree `18` in Example 12 (lines 515–516). -/
-noncomputable def ex12_g : (ZMod 2)[X] := bpoly 386505
+noncomputable def ex12G : (ZMod 2)[X] := bpoly 386505
 
 /-- Additional minor factor `f(x) = 1 + X + X^2` in Example 12 (line 517). -/
-noncomputable def ex12_f : (ZMod 2)[X] := bpoly 7
+noncomputable def ex12F : (ZMod 2)[X] := bpoly 7
 
 /-- Parity-check matrix `H_X` of Example 12 (`N = 63`, `t = 0`). -/
-noncomputable def ex12_HX : Matrix (Fin 2) (Fin 3) (PolyQuotRing 63) :=
-  shiftedTwoByThreeHX 63 0 ex12_a ex12_b ex12_c
+noncomputable def ex12HX : Matrix (Fin 2) (Fin 3) (PolyQuotRing 63) :=
+  shiftedTwoByThreeHX 63 0 ex12A ex12B ex12C
 
 /-- Parity-check matrix `H_Z` of Example 12 (`N = 63`, `t = 0`, `q = 1`). -/
-noncomputable def ex12_HZ : Matrix (Fin 1) (Fin 3) (PolyQuotRing 63) :=
-  shiftedTwoByThreeHZ 63 0 1 ex12_a ex12_b ex12_c
+noncomputable def ex12HZ : Matrix (Fin 1) (Fin 3) (PolyQuotRing 63) :=
+  shiftedTwoByThreeHZ 63 0 1 ex12A ex12B ex12C
 
 /-- Explicit weight-`10` X-type logical operator with support
 `{16, 78, 93, 97, 110, 115, 131, 136, 166, 185}` in Example 12 (line 531). -/
-noncomputable def ex12_logicalVecX : Fin 3 × Fin 63 → ZMod 2 :=
+noncomputable def ex12LogicalVecX : Fin 3 × Fin 63 → ZMod 2 :=
   bword3 63 65536 4644355369369600 576461851815052320
 
 /-- Explicit weight-`12` Z-type logical operator with support
 `{126, 132, 135, 138, 147, 153, 156, 159, 168, 174, 177, 180}` in Example 12 (line 533). -/
-noncomputable def ex12_logicalVecZ : Fin 3 × Fin 63 → ZMod 2 :=
+noncomputable def ex12LogicalVecZ : Fin 3 × Fin 63 → ZMod 2 :=
   bword3 63 0 0 20552081146384961
 
 /-- Bitmask certificate data for Section IV-B Example 12 (`[[189, 58, 10]]`). -/
@@ -401,36 +401,36 @@ private lemma ex12Spec_check : ex12Spec.Check :=
 /-- Example 12 entry gcd `g = gcd(a, b, c, X^63 + 1)` of degree `18`, minor gcd
 `g₁ = gcd(Δ₁, Δ₂, Δ₃, X^63 + 1) = g * f` of degree `20`, and `deg f = 2`. -/
 theorem ex12_gcds :
-    EuclideanDomain.gcd ex12_a
-      (EuclideanDomain.gcd ex12_b (EuclideanDomain.gcd ex12_c (polyModulus 63))) = ex12_g ∧
-    ex12_g.natDegree = 18 ∧
-    EuclideanDomain.gcd (shiftMinor1 ex12_a ex12_b ex12_c)
-      (EuclideanDomain.gcd (shiftMinor2 0 ex12_a ex12_b ex12_c)
-        (EuclideanDomain.gcd (shiftMinor3 0 ex12_a ex12_b ex12_c) (polyModulus 63))) =
-      ex12_g * ex12_f ∧
-    ex12_f.natDegree = 2 ∧
-    (ex12_g * ex12_f).natDegree = 20 := by
+    EuclideanDomain.gcd ex12A
+      (EuclideanDomain.gcd ex12B (EuclideanDomain.gcd ex12C (polyModulus 63))) = ex12G ∧
+    ex12G.natDegree = 18 ∧
+    EuclideanDomain.gcd (shiftMinor1 ex12A ex12B ex12C)
+      (EuclideanDomain.gcd (shiftMinor2 0 ex12A ex12B ex12C)
+        (EuclideanDomain.gcd (shiftMinor3 0 ex12A ex12B ex12C) (polyModulus 63))) =
+      ex12G * ex12F ∧
+    ex12F.natDegree = 2 ∧
+    (ex12G * ex12F).natDegree = 20 := by
   obtain ⟨hg, hdeg_g, hg1, hdeg_g1, _, _, _, _, _, _, _⟩ := ex12Spec.holds ex12Spec_check
-  have hgf : ex12_g * ex12_f = bpoly 1685887 := by
-    rw [ex12_g, ex12_f, ← bpoly_mul, ← bmulAcc8_eq_bmul (k := 3) (by decide)]
+  have hgf : ex12G * ex12F = bpoly 1685887 := by
+    rw [ex12G, ex12F, ← bpoly_mul, ← bmulAcc8_eq_bmul (k := 3) (by decide)]
     congr 1
   refine ⟨hg, ?_, ?_, ?_, ?_⟩
-  · rw [ex12_g]; exact hdeg_g
+  · rw [ex12G]; exact hdeg_g
   · rw [hgf]; exact hg1
-  · rw [ex12_f, natDegree_bpoly (by decide)]; decide +kernel
+  · rw [ex12F, natDegree_bpoly (by decide)]; decide +kernel
   · rw [hgf, natDegree_bpoly (by decide)]; decide +kernel
 
 /-- Example 12 residue congruences (line 521): `a ≡ 1`, `b ≡ X^2`, `c ≡ X (mod f)`. -/
 theorem ex12_residues :
-    ex12_f ∣ ex12_a - 1 ∧ ex12_f ∣ ex12_b - X ^ 2 ∧ ex12_f ∣ ex12_c - X := by
+    ex12F ∣ ex12A - 1 ∧ ex12F ∣ ex12B - X ^ 2 ∧ ex12F ∣ ex12C - X := by
   refine ⟨?_, ?_, ?_⟩
-  · rw [ex12_a, ex12_f, ← bpoly_one, CharTwo.sub_eq_add, ← bpoly_xor]
+  · rw [ex12A, ex12F, ← bpoly_one, CharTwo.sub_eq_add, ← bpoly_xor]
     refine ⟨bpoly 1873065897403, ?_⟩
     rw [← bpoly_mul, ← bmulAcc8_eq_bmul (k := 1) (by decide)]; congr 1
-  · rw [ex12_b, ex12_f, ← bpoly_one_shiftLeft 2, CharTwo.sub_eq_add, ← bpoly_xor]
+  · rw [ex12B, ex12F, ← bpoly_one_shiftLeft 2, CharTwo.sub_eq_add, ← bpoly_xor]
     refine ⟨bpoly 61743546678205292, ?_⟩
     rw [← bpoly_mul, ← bmulAcc8_eq_bmul (k := 1) (by decide)]; congr 1
-  · rw [ex12_c, ex12_f, ← pow_one (X : (ZMod 2)[X]), ← bpoly_one_shiftLeft 1,
+  · rw [ex12C, ex12F, ← pow_one (X : (ZMod 2)[X]), ← bpoly_one_shiftLeft 1,
       CharTwo.sub_eq_add, ← bpoly_xor]
     refine ⟨bpoly 14475855945119238, ?_⟩
     rw [← bpoly_mul, ← bmulAcc8_eq_bmul (k := 1) (by decide)]; congr 1
@@ -438,39 +438,39 @@ theorem ex12_residues :
 /-- Example 12 exact ranks `rank H_X = 88`, `rank H_Z = 43`, code dimension `K = 58` (length
 `3 * 63 = 189`), and row weights `w_X = 16` and `w_Z = 63`. -/
 theorem ex12_ranks_dimension_weights :
-    (blockCirculant 63 ex12_HX).rank = 88 ∧
-      (blockCirculant 63 ex12_HZ).rank = 43 ∧
-      cssDimension 63 ex12_HX ex12_HZ = 58 ∧
-      (∀ r, hammingNorm ((blockCirculant 63 ex12_HX).row r) = 16) ∧
-      (∀ r, hammingNorm ((blockCirculant 63 ex12_HZ).row r) = 63) := by
+    (blockCirculant 63 ex12HX).rank = 88 ∧
+      (blockCirculant 63 ex12HZ).rank = 43 ∧
+      cssDimension 63 ex12HX ex12HZ = 58 ∧
+      (∀ r, hammingNorm ((blockCirculant 63 ex12HX).row r) = 16) ∧
+      (∀ r, hammingNorm ((blockCirculant 63 ex12HZ).row r) = 63) := by
   obtain ⟨_, _, _, _, hrkX, hrkZ, hdim, hwtX, hwtZ, _, _⟩ := ex12Spec.holds ex12Spec_check
   simp only [ex12Spec, bpoly_one] at hrkX hrkZ hdim hwtX hwtZ
   refine ⟨?_, ?_, ?_, ?_, ?_⟩
-  · rw [ex12_HX, ex12_a, ex12_b, ex12_c]; exact hrkX.trans (by decide)
-  · rw [ex12_HZ, ex12_a, ex12_b, ex12_c]; exact hrkZ.trans (by decide)
-  · rw [ex12_HX, ex12_HZ, ex12_a, ex12_b, ex12_c]; exact hdim.trans (by decide)
+  · rw [ex12HX, ex12A, ex12B, ex12C]; exact hrkX.trans (by decide)
+  · rw [ex12HZ, ex12A, ex12B, ex12C]; exact hrkZ.trans (by decide)
+  · rw [ex12HX, ex12HZ, ex12A, ex12B, ex12C]; exact hdim.trans (by decide)
   · intro r
-    rw [ex12_HX, ex12_a, ex12_b, ex12_c]
+    rw [ex12HX, ex12A, ex12B, ex12C]
     exact (hwtX r).trans (by
       rw [← bpopCountAcc8_eq_bpopCount (k := 8) (by decide),
         ← bpopCountAcc8_eq_bpopCount (k := 8) (by decide),
         ← bpopCountAcc8_eq_bpopCount (k := 8) (by decide)]
       decide +kernel)
   · intro r
-    rw [ex12_HZ, ex12_a, ex12_b, ex12_c]
+    rw [ex12HZ, ex12A, ex12B, ex12C]
     exact (hwtZ r).trans (by
       rw [← bpopCountAcc8_eq_bpopCount (k := 8) (by decide),
         ← bpopCountAcc8_eq_bpopCount (k := 8) (by decide),
         ← bpopCountAcc8_eq_bpopCount (k := 8) (by decide)]
       decide +kernel)
 
-private lemma ex12_HZ_entry (j : Fin 3) :
-    ex12_HZ 0 j = polyQuotMk 63 (bpoly (match j with
+private lemma ex12HZ_entry (j : Fin 3) :
+    ex12HZ 0 j = polyQuotMk 63 (bpoly (match j with
       | 0 => 1369120967211368544
       | 1 => 5489364119294855430
       | 2 => 3533743085270376016)) := by
   fin_cases j <;>
-    · simp only [ex12_HZ, shiftedTwoByThreeHZ_apply, ex12_a, ex12_b, ex12_c,
+    · simp only [ex12HZ, shiftedTwoByThreeHZ_apply, ex12A, ex12B, ex12C,
         one_mul, shiftMinor1_def, shiftMinor2_def, shiftMinor3_def, pow_zero,
         ← bpoly_mul, ← bpoly_xor, sq, map_one]
       rw [← bmulAcc8_eq_bmul (k := 8) (by decide), ← bmulAcc8_eq_bmul (k := 8) (by decide),
@@ -480,37 +480,37 @@ private lemma ex12_HZ_entry (j : Fin 3) :
 /-- Example 12 explicit X-type logical operator (`cssDistX ≤ 10`), all-ones vector in `row(H_Z)`,
 and explicit Z-type logical operator (`cssDistZ ≤ 12`). -/
 theorem ex12_logical_operators_and_allOnes :
-    hammingNorm ex12_logicalVecX = 10 ∧
-      ex12_logicalVecX ∈ (blockCirculant 63 ex12_HZ).checkedBy ∧
-      ex12_logicalVecX ∉ (blockCirculant 63 ex12_HX).generatedBy ∧
-      cssDistX 63 ex12_HX ex12_HZ ≤ 10 ∧
-      (fun _ : Fin 3 × Fin 63 ↦ (1 : ZMod 2)) ∈ (blockCirculant 63 ex12_HZ).generatedBy ∧
-      hammingNorm ex12_logicalVecZ = 12 ∧
-      ex12_logicalVecZ ∈ (blockCirculant 63 ex12_HX).checkedBy ∧
-      ex12_logicalVecZ ∉ (blockCirculant 63 ex12_HZ).generatedBy ∧
-      cssDistZ 63 ex12_HX ex12_HZ ≤ 12 := by
+    hammingNorm ex12LogicalVecX = 10 ∧
+      ex12LogicalVecX ∈ (blockCirculant 63 ex12HZ).checkedBy ∧
+      ex12LogicalVecX ∉ (blockCirculant 63 ex12HX).generatedBy ∧
+      cssDistX 63 ex12HX ex12HZ ≤ 10 ∧
+      (fun _ : Fin 3 × Fin 63 ↦ (1 : ZMod 2)) ∈ (blockCirculant 63 ex12HZ).generatedBy ∧
+      hammingNorm ex12LogicalVecZ = 12 ∧
+      ex12LogicalVecZ ∈ (blockCirculant 63 ex12HX).checkedBy ∧
+      ex12LogicalVecZ ∉ (blockCirculant 63 ex12HZ).generatedBy ∧
+      cssDistZ 63 ex12HX ex12HZ ≤ 12 := by
   have hb0 : bpopCount 0 = 0 := by
     rw [← bpopCountAcc8_eq_bpopCount (k := 1) (by decide)]; decide
-  have hwtX : hammingNorm ex12_logicalVecX = 10 := by
-    rw [ex12_logicalVecX, hammingNorm_bword3 (by decide) (by decide) (by decide),
+  have hwtX : hammingNorm ex12LogicalVecX = 10 := by
+    rw [ex12LogicalVecX, hammingNorm_bword3 (by decide) (by decide) (by decide),
       ← bpopCountAcc8_eq_bpopCount (k := 8) (by decide),
       ← bpopCountAcc8_eq_bpopCount (k := 8) (by decide),
       ← bpopCountAcc8_eq_bpopCount (k := 8) (by decide)]
     decide +kernel
-  have hwtZ : hammingNorm ex12_logicalVecZ = 12 := by
-    rw [ex12_logicalVecZ, hammingNorm_bword3 (by decide) (by decide) (by decide), hb0, zero_add,
+  have hwtZ : hammingNorm ex12LogicalVecZ = 12 := by
+    rw [ex12LogicalVecZ, hammingNorm_bword3 (by decide) (by decide) (by decide), hb0, zero_add,
       ← bpopCountAcc8_eq_bpopCount (k := 8) (by decide)]
     decide +kernel
-  have hmatZ : ex12_HZ = Matrix.of fun (_ : Fin 1) (j : Fin 3) ↦
+  have hmatZ : ex12HZ = Matrix.of fun (_ : Fin 1) (j : Fin 3) ↦
       match j with
       | 0 => polyQuotMk 63 (bpoly 1369120967211368544)
       | 1 => polyQuotMk 63 (bpoly 5489364119294855430)
       | 2 => polyQuotMk 63 (bpoly 3533743085270376016) := by
-    ext i j; fin_cases i; fin_cases j <;> exact ex12_HZ_entry _
-  have hinZ_X : ex12_logicalVecX ∈ (blockCirculant 63 ex12_HZ).checkedBy := by
+    ext i j; fin_cases i; fin_cases j <;> exact ex12HZ_entry _
+  have hinZ_X : ex12LogicalVecX ∈ (blockCirculant 63 ex12HZ).checkedBy := by
     rw [hmatZ]
     refine (mem_checkedBy_oneRow_iff 63 _ _ _ _).mpr ?_
-    simp only [ex12_logicalVecX, bword3_poly,
+    simp only [ex12LogicalVecX, bword3_poly,
       polyTranspose_mk_bpoly (by decide : 1369120967211368544 < 2 ^ 63),
       polyTranspose_mk_bpoly (by decide : 5489364119294855430 < 2 ^ 63),
       polyTranspose_mk_bpoly (by decide : 3533743085270376016 < 2 ^ 63),
@@ -519,39 +519,39 @@ theorem ex12_logical_operators_and_allOnes :
       ← bmulAcc8_eq_bmul (k := 8) (by decide),
       ← polyQuotMk_bremModN8 63, ← map_zero (polyQuotMk 63), ← bpoly_zero]
     exact congrArg (fun m ↦ polyQuotMk 63 (bpoly m)) (by decide +kernel)
-  have h00 : polyTranspose 63 (ex12_HX 0 0) = polyQuotMk 63 ex12_a := by
-    rw [ex12_HX, shiftedTwoByThreeHX_apply]; exact polyTranspose_involutive 63 _
-  have h01 : polyTranspose 63 (ex12_HX 0 1) = polyQuotMk 63 ex12_b := by
-    rw [ex12_HX, shiftedTwoByThreeHX_apply]; exact polyTranspose_involutive 63 _
-  have h02 : polyTranspose 63 (ex12_HX 0 2) = polyQuotMk 63 ex12_c := by
-    rw [ex12_HX, shiftedTwoByThreeHX_apply]; exact polyTranspose_involutive 63 _
-  have h10 : polyTranspose 63 (ex12_HX 1 0) = polyQuotMk 63 (X ^ 0 * ex12_c) := by
-    rw [ex12_HX, shiftedTwoByThreeHX_apply]; exact polyTranspose_involutive 63 _
-  have h11 : polyTranspose 63 (ex12_HX 1 1) = polyQuotMk 63 ex12_a := by
-    rw [ex12_HX, shiftedTwoByThreeHX_apply]; exact polyTranspose_involutive 63 _
-  have h12 : polyTranspose 63 (ex12_HX 1 2) = polyQuotMk 63 ex12_b := by
-    rw [ex12_HX, shiftedTwoByThreeHX_apply]; exact polyTranspose_involutive 63 _
+  have h00 : polyTranspose 63 (ex12HX 0 0) = polyQuotMk 63 ex12A := by
+    rw [ex12HX, shiftedTwoByThreeHX_apply]; exact polyTranspose_involutive 63 _
+  have h01 : polyTranspose 63 (ex12HX 0 1) = polyQuotMk 63 ex12B := by
+    rw [ex12HX, shiftedTwoByThreeHX_apply]; exact polyTranspose_involutive 63 _
+  have h02 : polyTranspose 63 (ex12HX 0 2) = polyQuotMk 63 ex12C := by
+    rw [ex12HX, shiftedTwoByThreeHX_apply]; exact polyTranspose_involutive 63 _
+  have h10 : polyTranspose 63 (ex12HX 1 0) = polyQuotMk 63 (X ^ 0 * ex12C) := by
+    rw [ex12HX, shiftedTwoByThreeHX_apply]; exact polyTranspose_involutive 63 _
+  have h11 : polyTranspose 63 (ex12HX 1 1) = polyQuotMk 63 ex12A := by
+    rw [ex12HX, shiftedTwoByThreeHX_apply]; exact polyTranspose_involutive 63 _
+  have h12 : polyTranspose 63 (ex12HX 1 2) = polyQuotMk 63 ex12B := by
+    rw [ex12HX, shiftedTwoByThreeHX_apply]; exact polyTranspose_involutive 63 _
   let wDualX := bword3 63 6917529027641081858 2787636856134565888 6324561578786029568
-  have hwDualX_ker : wDualX ∈ (blockCirculant 63 ex12_HX).checkedBy := by
+  have hwDualX_ker : wDualX ∈ (blockCirculant 63 ex12HX).checkedBy := by
     rw [mem_checkedBy_twoRow_iff]
     simp only [wDualX, bword3_poly, h00, h01, h02, h10, h11, h12,
-      ex12_a, ex12_b, ex12_c, pow_zero, one_mul,
+      ex12A, ex12B, ex12C, pow_zero, one_mul,
       ← map_mul, ← map_add, ← bpoly_mul, ← bpoly_xor]
     constructor <;>
       · rw [← bmulAcc8_eq_bmul (k := 8) (by decide), ← bmulAcc8_eq_bmul (k := 8) (by decide),
           ← bmulAcc8_eq_bmul (k := 8) (by decide),
           ← polyQuotMk_bremModN8 63, ← map_zero (polyQuotMk 63), ← bpoly_zero]
         exact congrArg (fun m ↦ polyQuotMk 63 (bpoly m)) (by decide +kernel)
-  have hnotX : ex12_logicalVecX ∉ (blockCirculant 63 ex12_HX).generatedBy :=
+  have hnotX : ex12LogicalVecX ∉ (blockCirculant 63 ex12HX).generatedBy :=
     notMem_generatedBy_of_dual _ hwDualX_ker (by
-      rw [ex12_logicalVecX, dotProduct_bword3 (by decide) (by decide) (by decide)
+      rw [ex12LogicalVecX, dotProduct_bword3 (by decide) (by decide) (by decide)
         (by decide) (by decide) (by decide),
         ← bpopCountAcc8_eq_bpopCount (k := 8) (by decide),
         ← bpopCountAcc8_eq_bpopCount (k := 8) (by decide),
         ← bpopCountAcc8_eq_bpopCount (k := 8) (by decide)]
       decide +kernel)
   have hall :
-      (fun _ : Fin 3 × Fin 63 ↦ (1 : ZMod 2)) ∈ (blockCirculant 63 ex12_HZ).generatedBy := by
+      (fun _ : Fin 3 × Fin 63 ↦ (1 : ZMod 2)) ∈ (blockCirculant 63 ex12HZ).generatedBy := by
     rw [hmatZ, bword3_allOnes 63 (by decide : 9223372036854775807 = 2 ^ 63 - 1)]
     refine mem_generatedBy_oneRow_of_mul 63 _ _ _ _
       (polyQuotMk 63 (bpoly 9223372036854775807)) ?_ ?_ ?_ <;>
@@ -559,10 +559,10 @@ theorem ex12_logical_operators_and_allOnes :
         rw [← bmulAcc8_eq_bmul (k := 8) (by decide), ← polyQuotMk_bremModN8 63]
         conv_rhs => rw [← polyQuotMk_bremModN8 63]
         exact congrArg (fun m ↦ polyQuotMk 63 (bpoly m)) (by decide +kernel)
-  have hinX_Z : ex12_logicalVecZ ∈ (blockCirculant 63 ex12_HX).checkedBy := by
+  have hinX_Z : ex12LogicalVecZ ∈ (blockCirculant 63 ex12HX).checkedBy := by
     rw [mem_checkedBy_twoRow_iff]
-    simp only [ex12_logicalVecZ, bword3_poly, h00, h01, h02, h10, h11, h12,
-      ex12_a, ex12_b, ex12_c, pow_zero, one_mul,
+    simp only [ex12LogicalVecZ, bword3_poly, h00, h01, h02, h10, h11, h12,
+      ex12A, ex12B, ex12C, pow_zero, one_mul,
       ← map_mul, ← map_add, ← bpoly_mul, ← bpoly_xor]
     constructor <;>
       · rw [← bmulAcc8_eq_bmul (k := 8) (by decide), ← bmulAcc8_eq_bmul (k := 8) (by decide),
@@ -570,7 +570,7 @@ theorem ex12_logical_operators_and_allOnes :
           ← polyQuotMk_bremModN8 63, ← map_zero (polyQuotMk 63), ← bpoly_zero]
         exact congrArg (fun m ↦ polyQuotMk 63 (bpoly m)) (by decide +kernel)
   let wDualZ := bword3 63 1 0 2473293960031764480
-  have hwDualZ_ker : wDualZ ∈ (blockCirculant 63 ex12_HZ).checkedBy := by
+  have hwDualZ_ker : wDualZ ∈ (blockCirculant 63 ex12HZ).checkedBy := by
     rw [hmatZ]
     refine (mem_checkedBy_oneRow_iff 63 _ _ _ _).mpr ?_
     simp only [wDualZ, bword3_poly,
@@ -582,9 +582,9 @@ theorem ex12_logical_operators_and_allOnes :
       ← bmulAcc8_eq_bmul (k := 8) (by decide),
       ← polyQuotMk_bremModN8 63, ← map_zero (polyQuotMk 63), ← bpoly_zero]
     exact congrArg (fun m ↦ polyQuotMk 63 (bpoly m)) (by decide +kernel)
-  have hnotZ : ex12_logicalVecZ ∉ (blockCirculant 63 ex12_HZ).generatedBy :=
+  have hnotZ : ex12LogicalVecZ ∉ (blockCirculant 63 ex12HZ).generatedBy :=
     notMem_generatedBy_of_dual _ hwDualZ_ker (by
-      rw [ex12_logicalVecZ, dotProduct_bword3 (by decide) (by decide) (by decide)
+      rw [ex12LogicalVecZ, dotProduct_bword3 (by decide) (by decide) (by decide)
         (by decide) (by decide) (by decide),
         ← bpopCountAcc8_eq_bpopCount (k := 8) (by decide),
         ← bpopCountAcc8_eq_bpopCount (k := 8) (by decide),

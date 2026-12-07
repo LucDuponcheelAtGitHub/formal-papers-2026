@@ -26,8 +26,8 @@ irredundancy* (`arXiv:2603.18568v1`), under standard Lean axioms.
 ## Main declarations
 
 * `exampleE1_isIrredundantMOA`, `exampleE1_satisfies_extreme_cases`: verification that `exampleE1`
-  is an irredundant MOA of strength `2` and satisfies all hypotheses of Theorem
-  `\ref{cor:extreme_cases}` (`isIrMOAMDS_iff_minIndex_eq_one_of_half_strength`).
+  is an irredundant MOA of strength `2` and satisfies all hypotheses of Theorem 6.6
+  (`isIrMOAMDS_iff_minIndex_eq_one_of_half_strength`).
 * `exampleSec6BlockSizes`, `exampleSec6CoordEquiv`, `exampleSec6GFin`, `exampleSec6HFin`,
   `exampleSec6G`, `exampleSec6H`, `exampleSec6Code`, `exampleSec6H_mul_transpose_G_eq_zero`,
   `exampleSec6Code_eq_checkedBy_H`, `finrank_exampleSec6Code`, `piMinDist_exampleSec6Code`,
@@ -38,9 +38,9 @@ irredundancy* (`arXiv:2603.18568v1`), under standard Lean axioms.
 
 ## Source correspondence
 
-* Section 6 example referencing Example `\ref{e1}`: `exampleE1_isIrredundantMOA`,
+* Example 6.3 (referencing Example 3.2): `exampleE1_isIrredundantMOA`,
   `exampleE1_satisfies_extreme_cases`.
-* Section 6 worked example: `exampleSec6BlockSizes`, `exampleSec6CoordEquiv`, `exampleSec6GFin`,
+* Example 6.10: `exampleSec6BlockSizes`, `exampleSec6CoordEquiv`, `exampleSec6GFin`,
   `exampleSec6HFin`, `exampleSec6G`, `exampleSec6H`, `exampleSec6Code`,
   `exampleSec6H_mul_transpose_G_eq_zero`, `exampleSec6Code_eq_checkedBy_H`,
   `finrank_exampleSec6Code`, `piMinDist_exampleSec6Code`,
@@ -53,10 +53,11 @@ public section
 namespace Papers.arxiv_2603_18568
 
 open Finset Matrix Submodule TauCeti
+open scoped Papers.arxiv_2603_18568
 
-/-! ### Section 6 Example Referencing Example `\ref{e1}` -/
+/-! ### Section 6 Example Referencing Example 3.2 -/
 
-/-- **Section 6 Example (referencing Example `e1`)**: the `MOA(8, 5, (2^2, 2, 2, 2, 2), 2)` array
+/-- **Example 6.3 (referencing Example 3.2)**: the `MOA(8, 5, (2^2, 2, 2, 2, 2), 2)` array
 `exampleE1` is an irredundant MOA of strength `2`. -/
 theorem exampleE1_isIrredundantMOA : IsIrredundantMOA exampleE1 2 := by
   have hinj : Function.Injective exampleE1 := by
@@ -71,7 +72,7 @@ theorem exampleE1_isIrredundantMOA : IsIrredundantMOA exampleE1 2 := by
   rw [isIrredundantMOA_iff_succ_le_minHammingDist hinj (by decide) exampleE1_isMOA (by decide),
     exampleE1_minHammingDist]
 
-/-- Non-vacuity witness for Theorem `\ref{cor:extreme_cases}`
+/-- Non-vacuity witness for Theorem 6.6
 (`isIrMOAMDS_iff_minIndex_eq_one_of_half_strength`): `exampleE1` satisfies all hypotheses with
 `s = 5`, `t = 2`, `q = 2`, and `n = ![2, 1, 1, 1, 1]`, yielding the MDS equivalence
 `IsMOAMDS exampleE1 ↔ minIndex exampleE1 2 = 1`. -/

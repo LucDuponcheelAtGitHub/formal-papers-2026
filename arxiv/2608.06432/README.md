@@ -1,8 +1,10 @@
 # Formalization of `arXiv:2608.06432` — *Solution Space Partitioning for Extremal Set Theory*
 
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 - **Paper**: Jesse Looney, Jonah McDonald, Allison Klingler, Gloria Wu, Jonad Pulaj, and Haoze Wu,
   *Solution Space Partitioning for Extremal Set Theory*
-  ([`arXiv:2608.06432`](https://arxiv.org/abs/2608.06432),
+  ([`arXiv:2608.06432v2`](https://arxiv.org/abs/2608.06432),
   DOI [`10.34727/2026/isbn.978-3-85448-093-8_75`](https://doi.org/10.34727/2026/isbn.978-3-85448-093-8_75))
 - **Root module**: `Papers/arxiv_2608_06432.lean` (`Papers.arxiv_2608_06432`)
 - **Supporting set-family module**: `PaperLib/Combinatorics/SetFamily/DownsetMatching.lean`

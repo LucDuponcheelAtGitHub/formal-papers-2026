@@ -43,7 +43,7 @@ All results are formalized unconditionally under standard Lean axioms.
 
 ## Source correspondence
 
-- `GRY.tex` (`arXiv:2601.07116`): Section 3 (`\label{wfree}`, `S_7 \models \mathbf{w}_m \approx
+- `GRY.tex` (`arXiv:2601.07116`): Section 3 (Lemma 3.1, `S_7 \models \mathbf{w}_m \approx
   \mathbf{w}_m'`, and non-satisfaction in
   `S(\mathbf{w}_m)`).
 -/
@@ -776,7 +776,7 @@ private lemma isWordFree_wWord_aux {m n : ℕ+} (hmn : m ≠ n) (u : FreeSemigro
   have hval := hs_eq (m.1 + 1) le_rfl
   exact hmn (Subtype.ext (by omega))
 
-/-- For distinct `m ≠ n`, `wWord n` is `wWord m`-free (`Lemma \ref{wfree}`). -/
+/-- For distinct `m ≠ n`, `wWord n` is `wWord m`-free (Lemma 3.1). -/
 theorem wWord_isWordFree {m n : ℕ+} (hmn : m ≠ n) : IsWordFree (wWord m) (wWord n) :=
   isWordFree_wWord_aux hmn (wWord m) (by rw [toList_wWord, length_wWordList])
     (fun k hk ↦ by
@@ -786,7 +786,7 @@ theorem wWord_isWordFree {m n : ℕ+} (hmn : m ≠ n) : IsWordFree (wWord m) (wW
       simp only [toList_wWord, getElem_wWordList m (ySecondPos m k) (ySecondPos_lt_length m k)]
       exact wLetter_ySecondPos m hk)
 
-/-- For distinct `m ≠ n`, `wWord n` is `wWord' m`-free (`Lemma \ref{wmwm'}`). -/
+/-- For distinct `m ≠ n`, `wWord n` is `wWord' m`-free (Lemma 3.2). -/
 theorem wWord'_isWordFree {m n : ℕ+} (hmn : m ≠ n) : IsWordFree (wWord' m) (wWord n) :=
   isWordFree_wWord_aux hmn (wWord' m) (by rw [toList_wWord', length_wWordList'])
     (fun k hk ↦ by
@@ -910,7 +910,7 @@ private lemma lift_wWord_eq_wWord'_ne (m : ℕ+) :
   simp only [hm_mem, hm'_notMem, ↓reduceDIte] at heq
   exact FlatWordSemiring.word_ne_zero (wWord m) hm_mem heq
 
-/-- `FlatWordSemiring {wWord m}` does not satisfy `wWord m ≈ wWord' m` (`Lemma \ref{wmwm'}`). -/
+/-- `FlatWordSemiring {wWord m}` does not satisfy `wWord m ≈ wWord' m` (Lemma 3.2). -/
 theorem flatWordSemiring_not_satisfies_wWord_eq_wWord' (m : ℕ+) :
     ¬ SatisfiesEquation (FlatWordSemiring ({wWord m} : Set (FreeSemigroup ℕ)))
       (wWord m).toTerm (wWord' m).toTerm := fun hsat ↦

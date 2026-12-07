@@ -1,5 +1,7 @@
 # A Note on a Local Entropy Condition in the Wasserstein Space
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 * **Umbrella module:** `Papers.arxiv_2609_08403`
 
 ## Formalization Notes
@@ -13,7 +15,7 @@ None.
 - **Title**: *A note on a local entropy condition in the Wasserstein space*
 - **Author(s)**: Chang Jun Im, Jeong Min Jeon, Byeong U. Park
 - **Copyright**: Copyright © 2026 Chang Jun Im, Jeong Min Jeon, Byeong U. Park (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2609.08403 (`arXiv:2609.08403`); arXiv math.ST (2026)
+- **Source**: https://arxiv.org/abs/2609.08403 (`arXiv:2609.08403v1`); arXiv math.ST (2026)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` are an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.

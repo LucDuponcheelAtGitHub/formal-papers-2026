@@ -21,7 +21,7 @@ import Mathlib.Tactic.Ring
 Partition of the $(2, 2)$ height-function family (`twoMinTwoMaxSet`) into nine boundary-pair
 families (`BoundaryPairKind`: $CC$, $CE$, $EE$ for minima and maxima), negation duality,
 cone-pair sum representations, and the exact counts for the five $CC$-involving families in
-`\label{thm:deg4count}` ($CC|CC = 0$, $CC|CE = 0$, $CE|CC = 0$, $CC|EE = 4$, $EE|CC = 4$).
+Theorem 3.9 ($CC|CC = 0$, $CC|CE = 0$, $CE|CC = 0$, $CC|EE = 4$, $EE|CC = 4$).
 
 ## Main declarations
 
@@ -34,7 +34,7 @@ cone-pair sum representations, and the exact counts for the five $CC$-involving 
   `Papers.«arxiv-2606.22614».card_twoMinTwoMaxFamily_swap`,
   `Papers.«arxiv-2606.22614».admissibleConePairKindCount`,
   `Papers.«arxiv-2606.22614».card_twoMinTwoMaxFamily_eq_sum`.
-- **$CC$-family counts (`\label{thm:deg4count}`)**:
+- **$CC$-family counts (Theorem 3.9)**:
   `Papers.«arxiv-2606.22614».card_twoMinTwoMaxFamily_cc_cc`,
   `Papers.«arxiv-2606.22614».card_twoMinTwoMaxFamily_cc_ce`,
   `Papers.«arxiv-2606.22614».card_twoMinTwoMaxFamily_cc_ee`,
@@ -43,8 +43,8 @@ cone-pair sum representations, and the exact counts for the five $CC$-involving 
 
 ## Source correspondence
 
-- `main.tex` (`arXiv:2606.22614v1`, Section `\label{sec:degrees}`,
-  Theorem `\label{thm:deg4count}`).
+- `main.tex` (`arXiv:2606.22614v2`, Section 3,
+  Theorem 3.9).
 -/
 
 public section

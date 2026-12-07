@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Pratik Shastri,
-   "A Quadratic Lower Bound for Noncommutative Circuits", arXiv:2604.20575v1,
+   "A Quadratic Lower Bound for Noncommutative Circuits", arXiv:2604.20575v2,
    https://arxiv.org/abs/2604.20575. Original paper copyright (c) 2026 Pratik Shastri,
    licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without
    warranties (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications:
@@ -24,7 +24,7 @@ import Mathlib.Tactic.Positivity
 /-!
 # Main Quadratic Lower Bound for Noncommutative Circuits
 
-This module formalizes Section 5 and the Introduction theorems of `arXiv:2604.20575v1`:
+This module formalizes Section 5 and the Introduction theorems of `arXiv:2604.20575v2`:
 * the master inequality (equation (5.1)): $n^n \le (s + n + 1)\sum_{r=0}^n s^r / r!$;
 * the explicit lower bound $s > n^2 / (2e)$ for every $n \ge 1$ (and $s \ge n^2 / (2e)$ for all
   $n \in \mathbb{N}$);

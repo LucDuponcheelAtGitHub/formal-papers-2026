@@ -1,5 +1,7 @@
 # Formalization of `arXiv:2610.05621v1`: Exact Finite-Sample Bias, Variance, and MSE of NSIIs under Gamma Mixture Models
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of the analytical theory in Roberto Vila and Felipe Quintino, *"Exact finite-sample bias, variance, and MSE of normalized scale-invariant inequality indices under Gamma mixture models"* (`arXiv:2610.05621v1`). All definitions, theorems, lemmas, propositions, corollaries, remarks, and Tables 1–2 are proved in `namespace Papers.arxiv_2610_05621` under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`).
 
 ## Source & Attribution

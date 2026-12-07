@@ -46,10 +46,10 @@ $\kappa_p(n) \ge \Omega(\alpha_{p, 2^k}^n)$ for all $n$.
 
 ## Source correspondence
 
-- `\label{lem:closestvectorcount}`: `distToLattice_and_ncard_cvpSet_hadamardCheckerboard`,
+- Lemma 5.3: `distToLattice_and_ncard_cvpSet_hadamardCheckerboard`,
   `distToLattice_and_ncard_cvpSet_directSum_hadamard`
-- `\label{thm: general G and A}`: `goodCount_div_annoyingCount_directSum_hadamard`
-- `\label{cor: alpha to kissing number}`: `exists_isExactLocallyDense_directSum_hadamard`,
+- Theorem 5.4: `goodCount_div_annoyingCount_directSum_hadamard`
+- Corollary 5.5: `exists_isExactLocallyDense_directSum_hadamard`,
   `exists_lattice_eventually_ge_alphaDirectSum_pow`,
   `maxKissingNumber_eventually_ge_alphaDirectSum_pow`
 
@@ -58,7 +58,7 @@ $\kappa_p(n) \ge \Omega(\alpha_{p, 2^k}^n)$ for all $n$.
 None.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2610_14380
 
@@ -87,10 +87,10 @@ def checkerboardLattice (m : ℕ) : Submodule ℤ (Fin m → ℝ) where
     simp only [Pi.smul_apply, smul_eq_mul, ← Finset.mul_sum]
     exact he.mul_left c
 
-@[simp]
 theorem mem_checkerboardLattice_iff {m : ℕ} {v : Fin m → ℝ} :
     v ∈ checkerboardLattice m ↔
-      ∃ z : Fin m → ℤ, (∀ i, v i = (z i : ℝ)) ∧ Even (∑ i : Fin m, z i) := Iff.rfl
+      ∃ z : Fin m → ℤ, (∀ i, v i = (z i : ℝ)) ∧ Even (∑ i : Fin m, z i) := by
+  unfold checkerboardLattice; rfl
 
 /-- `checkerboardLattice m` is a rank-$m$ sublattice of $\mathbb{Z}^m$ for all $m$. -/
 theorem isRankLattice_checkerboardLattice (m : ℕ) :
@@ -100,7 +100,8 @@ theorem isRankLattice_checkerboardLattice (m : ℕ) :
     obtain ⟨z, hz, _⟩ := mem_checkerboardLattice_iff.mp hv
     exact mem_stdIntLattice_iff.mpr fun i ↦ ⟨z i, (hz i).symm⟩
   have hZ : IsRankLattice m (stdIntLattice m) := isRankLattice_stdIntLattice m
-  have hdiscZ : DiscreteTopology (stdIntLattice m) := hZ.isLattice
+  have hdiscZ : DiscreteTopology (stdIntLattice m) :=
+    (isLattice_def _).mp (IsRankLattice.isLattice hZ)
   have hdisc : DiscreteTopology (checkerboardLattice m) :=
     DiscreteTopology.of_continuous_injective
       (continuous_subtype_val.subtype_mk fun v ↦ hle v.2)
@@ -130,7 +131,7 @@ theorem isRankLattice_checkerboardLattice (m : ℕ) :
   have hge_rank : m ≤ Module.finrank ℤ (checkerboardLattice m) := by
     have h1 := LinearMap.finrank_le_finrank_of_injective (f := f) h2_inj
     rwa [hZ.finrank_eq] at h1
-  exact ⟨hdisc, le_antisymm hle_rank hge_rank⟩
+  exact (isRankLattice_def _ _).mpr ⟨hdisc, le_antisymm hle_rank hge_rank⟩
 
 /-- Every nonzero vector in $D_m$ has Euclidean squared norm at least $2$. -/
 theorem two_le_sum_sq_of_mem_checkerboard {m : ℕ} {v : Fin m → ℝ}
@@ -180,24 +181,24 @@ def hadamardCheckerboardLattice (k : ℕ) : Submodule ℤ (Fin (2 ^ k) → ℝ) 
 def hadamardTarget (k : ℕ) : Fin (2 ^ k) → ℝ :=
   sylvesterHadamard k *ᵥ Pi.single 0 (1 : ℝ)
 
-theorem hadamardTarget_eq_one (k : ℕ) : hadamardTarget k = fun _ ↦ (1 : ℝ) :=
-  sylvesterHadamard_mulVec_single_zero k
+theorem hadamardTarget_eq_one (k : ℕ) : hadamardTarget k = fun _ ↦ (1 : ℝ) := by
+  unfold hadamardTarget; exact sylvesterHadamard_mulVec_single_zero k
 
-@[simp]
-theorem hadamardTarget_apply (k : ℕ) (i : Fin (2 ^ k)) : hadamardTarget k i = 1 :=
-  congr_fun (hadamardTarget_eq_one k) i
+theorem hadamardTarget_apply (k : ℕ) (i : Fin (2 ^ k)) : hadamardTarget k i = 1 := by
+  exact congr_fun (hadamardTarget_eq_one k) i
 
-@[simp]
 theorem mem_hadamardCheckerboardLattice_iff {k : ℕ} {w : Fin (2 ^ k) → ℝ} :
     w ∈ hadamardCheckerboardLattice k ↔
-      ∃ v ∈ checkerboardLattice (2 ^ k), sylvesterHadamard k *ᵥ v = w := Iff.rfl
+      ∃ v ∈ checkerboardLattice (2 ^ k), sylvesterHadamard k *ᵥ v = w := by
+  unfold hadamardCheckerboardLattice; rfl
 
 /-- `(checkerboardLattice (2 ^ k))` maps `ℤ`-linearly isomorphically onto
 `hadamardCheckerboardLattice k`, so `hadamardCheckerboardLattice k` is a rank-$2^k$ lattice. -/
 theorem isRankLattice_hadamardCheckerboardLattice (k : ℕ) :
     IsRankLattice (2 ^ k) (hadamardCheckerboardLattice k) := by
   have hD := isRankLattice_checkerboardLattice (2 ^ k)
-  have hDdisc : DiscreteTopology (checkerboardLattice (2 ^ k)) := hD.isLattice
+  have hDdisc : DiscreteTopology (checkerboardLattice (2 ^ k)) :=
+    (isLattice_def _).mp (IsRankLattice.isLattice hD)
   let e : checkerboardLattice (2 ^ k) ≃ₗ[ℤ] hadamardCheckerboardLattice k :=
     Submodule.equivMapOfInjective
       ((Matrix.mulVecLin (sylvesterHadamard k)).restrictScalars ℤ)
@@ -241,7 +242,7 @@ theorem isRankLattice_hadamardCheckerboardLattice (k : ℕ) :
   have hfinD : Module.Finite ℤ (checkerboardLattice (2 ^ k)) := inferInstance
   have hrank : Module.finrank ℤ (hadamardCheckerboardLattice k) = 2 ^ k := by
     rw [← e.finrank_eq, hD.finrank_eq]
-  exact ⟨hdisc, hrank⟩
+  exact (isRankLattice_def _ _).mpr ⟨hdisc, hrank⟩
 
 /-- Every element of `hadamardCheckerboardLattice k` is an integer vector. -/
 lemma mem_stdIntLattice_of_mem_hadamardCheckerboard {k : ℕ} {w : Fin (2 ^ k) → ℝ}
@@ -532,7 +533,7 @@ theorem distToLattice_and_ncard_cvpSet_directSum_hadamard {p : ℝ} (hp : 2 < p)
 /-- The exponential kissing-number growth base
 $\alpha_{p, 2^k} =
 \bigl(2 \cdot 2^k / \inf_{\tau > 0} e^{\tau 2^k} \Theta_p(\mathcal{M}_{2^k}, \tau)\bigr)^{1/2^k}$
-from `\label{cor: alpha to kissing number}`. -/
+from Corollary 5.5. -/
 noncomputable def alphaDirectSum (p : ℝ) (k : ℕ) : ℝ :=
   (((2 * (2 ^ k : ℕ) : ℕ) : ℝ) /
     sInf (Set.range fun τ : {t : ℝ // 0 < t} ↦
@@ -545,7 +546,8 @@ theorem alphaDirectSum_def (p : ℝ) (k : ℕ) :
       (((2 * (2 ^ k : ℕ) : ℕ) : ℝ) /
         sInf (Set.range fun τ : {t : ℝ // 0 < t} ↦
           Real.exp (τ.1 * (2 ^ k : ℝ)) * latticeTheta p (hadamardCheckerboardLattice k) τ.1)) ^
-        (1 / (2 ^ k : ℝ)) := rfl
+        (1 / (2 ^ k : ℝ)) := by
+  unfold alphaDirectSum; rfl
 
 /-- Attainment of the denominator $\min_{\tau > 0} e^{\tau 2^k} \Theta_p(\mathcal{M}_{2^k}, \tau)$
 for any $1 \le p$ and $k \in \mathbb{N}$. -/
@@ -605,7 +607,7 @@ theorem goodCount_div_annoyingCount_directSum_hadamard {p : ℝ} (hp : 2 < p) (k
     have hpos : 0 < 2 ^ k * ℓ := mul_pos (pow_pos two_pos k) hℓ
     positivity
   obtain ⟨hdist, hcvp_card⟩ := distToLattice_and_ncard_cvpSet_directSum_hadamard hp k ℓ
-  have h2t : (2 : ℤ) • t ∈ L := fun j ↦ by
+  have h2t : (2 : ℤ) • t ∈ L := mem_directSumLattice_iff.mpr fun j ↦ by
     simp only [t, unBlockVec_smul, unBlockVec_repeatTarget]
     exact (hadamardTarget_not_mem_and_two_smul_mem k).2
   obtain ⟨hAfin, hA_eq⟩ := annoyingCount_eq_openBallCount_of_two_smul_mem hp1 hL.isLattice h2t
@@ -646,8 +648,7 @@ theorem goodCount_div_annoyingCount_directSum_hadamard {p : ℝ} (hp : 2 < p) (k
   have hA_pos : (0 : ℝ) < (annoyingCount p L t r : ℝ) := by
     exact_mod_cast one_le_annoyingCount hp0 hr hAfin
   have hG_eq : goodCount p L t r = (2 * 2 ^ k) ^ ℓ := by
-    rw [goodCount_def, ← hcvp_card, cvpSet_def, hdist]
-    rfl
+    rw [goodCount_def, goodSet_def, ← hcvp_card, cvpSet_def, hdist]
   have hden_pos : 0 < Real.exp (τ₀ * (2 ^ k : ℝ)) *
       latticeTheta p (hadamardCheckerboardLattice k) τ₀ :=
     mul_pos (Real.exp_pos _)
@@ -711,6 +712,7 @@ theorem exists_isExactLocallyDense_directSum_hadamard {p : ℝ} (hp : 2 < p) (k 
       refine Submodule.sum_mem _ fun j _ ↦ ?_
       have h2mem : (2 : ℤ) • blockVec (fun j' : Fin ℓ ↦
           if j' = j then hadamardTarget k else 0) ∈ L := by
+        rw [mem_directSumLattice_iff]
         intro j'
         simp only [unBlockVec_smul, unBlockVec_blockVec]
         by_cases hj : j' = j
@@ -724,7 +726,7 @@ theorem exists_isExactLocallyDense_directSum_hadamard {p : ℝ} (hp : 2 < p) (k 
       exact Submodule.smul_mem _ _ (Submodule.subset_span h2mem)
     have ht_not : t ∉ L := by
       intro hmem
-      have h0 := hmem ⟨0, hℓ⟩
+      have h0 := (mem_directSumLattice_iff.mp hmem) ⟨0, hℓ⟩
       simp only [t, unBlockVec_repeatTarget] at h0
       exact (hadamardTarget_not_mem_and_two_smul_mem k).1 h0
     let r0 : ℝ := ((n : ℝ)) ^ (1 / p)
@@ -732,7 +734,7 @@ theorem exists_isExactLocallyDense_directSum_hadamard {p : ℝ} (hp : 2 < p) (k 
       have hn_pos : 0 < n := mul_pos (pow_pos two_pos k) hℓ
       positivity
     obtain ⟨hdist, _⟩ := distToLattice_and_ncard_cvpSet_directSum_hadamard hp k ℓ
-    have h2t : (2 : ℤ) • t ∈ L := fun j ↦ by
+    have h2t : (2 : ℤ) • t ∈ L := mem_directSumLattice_iff.mpr fun j ↦ by
       simp only [t, unBlockVec_smul, unBlockVec_repeatTarget]
       exact (hadamardTarget_not_mem_and_two_smul_mem k).2
     obtain ⟨hAfin, _⟩ :=
@@ -844,12 +846,14 @@ theorem exists_lattice_eventually_ge_alphaDirectSum_pow {p : ℝ} (hp : 2 < p) (
     obtain ⟨hlo, _⟩ := finrank_sup_zspan_bounds hLD
     have hle_amb : Module.finrank ℤ K ≤ n₀ := by
       have hsp : Submodule.span ℤ (K : Set (Fin n₀ → ℝ)) = K := Submodule.span_eq K
-      have hdisc : DiscreteTopology (Submodule.span ℤ (K : Set (Fin n₀ → ℝ))) := by rwa [hsp]
+      have hdisc : DiscreteTopology (Submodule.span ℤ (K : Set (Fin n₀ → ℝ))) := by
+        rw [hsp]; exact (isLattice_def _).mp hKlat
       have hfr := Real.finrank_eq_int_finrank_of_discrete (s := (K : Set (Fin n₀ → ℝ))) hdisc
       rw [Set.finrank, Set.finrank, (LinearEquiv.ofEq _ _ hsp).finrank_eq] at hfr
       rw [← hfr]
       simpa using Submodule.finrank_le (Submodule.span ℝ (K : Set (Fin n₀ → ℝ)))
-    have hKrank : IsRankLattice n₀ K := ⟨hKlat, le_antisymm hle_amb hlo⟩
+    have hKrank : IsRankLattice n₀ K :=
+      (isRankLattice_def _ _).mpr ⟨(isLattice_def _).mp hKlat, le_antisymm hle_amb hlo⟩
     obtain ⟨L', hL'rank, hL'kn⟩ := exists_rank_lattice_padding hp1 hn₀_pos hn₀_le hKrank
     obtain ⟨L, hLrank, hLkn⟩ := exists_isRankLattice_cast (Nat.add_sub_of_le hn₀_le) hL'rank
     refine ⟨L, hLrank, ?_⟩

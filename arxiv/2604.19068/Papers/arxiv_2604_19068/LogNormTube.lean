@@ -25,23 +25,22 @@ import TauCeti.MeasureTheory.Integral.IntervalIntegral.AbsolutelyContinuousFun
 /-!
 # Logarithmic Norms, Fundamental IVP Inequality, and Taylor Tube Step-Size Bound
 
-Formalization of Section 2 and Appendix A (`\label{lem:taylorStep}`) of *Taylor Tube Method for
-Validated IVP*:
+Formalization of Section 2 and Appendix A (Lemma 2) of *Taylor Tube Method for Validated IVP*:
 
 1. **Logarithmic norms and Jacobian bounds** (`matrixLpLogNorm`, `matrixLogNorm`, `fderivLogNorm`,
    `IsLogNormBound`): induced matrix $p$-logarithmic norms, Euclidean $2$-logarithmic norms, and
    upper logarithmic-norm bounds $\bar{\mu} \ge \mu(J_{\mathbf{f}}(B))$ on a region $B$.
 2. **Fundamental IVP Inequality** (`norm_sub_le_mul_exp_of_isIVPSolution`,
-   `norm_sub_le_r_mul_exp_of_mem_closedBall`, `\label{lem:FundIneq}`, `\label{eq:trajSep}`):
+   `norm_sub_le_r_mul_exp_of_mem_closedBall`, Lemma 1, Section 2):
    trajectory separation bound
    $\|\mathbf{x}_1(t) - \mathbf{x}_2(t)\|_2 \le \|\mathbf{x}_1(0) - \mathbf{x}_2(0)\|_2
    e^{\bar{\mu} t}$ for autonomous IVP solutions in a convex region $F$ with
    $\bar{\mu} \ge \mu_2(J_{\mathbf{f}}(F))$.
 3. **Tubular regions, Taylor polynomials, sequences, and piecewise Taylor curves**
    (`tubeRegion`, `InTubeRegion`, `normalizedTaylorCoeff`, `taylorPoly`, `taylorSeq`,
-   `taylorCurve`, `\label{eq:taylorpoly}`, `\label{eq:taylorcurve}`).
-4. **Taylor Tube step-size bound and error-tube theorem** (`hTaylor`, `\label{eq:h1}`,
-   `taylorErrorRec`, `taylorCurve_inTubeRegion`, `\label{lem:taylorStep}`): complete three-case
+   `taylorCurve`, Section 2).
+4. **Taylor Tube step-size bound and error-tube theorem** (`hTaylor`, Section 2,
+   `taylorErrorRec`, `taylorCurve_inTubeRegion`, Lemma 2): complete three-case
    ($\bar{\mu} > 0$, $\bar{\mu} = 0$, $\bar{\mu} < 0$) proof that the piecewise Taylor curve
    $T^p_{\mathbf{q}_0, \bar{h}}(t)$ remains inside $\mathrm{Tube}_\delta(\mathbf{x})$ for all
    $t \in [0, h]$ (including non-integer ratios $h / \bar{h}$).
@@ -63,16 +62,16 @@ Validated IVP*:
 * `inc/2-tools.tex` (`Section 2: Taylor Tube`):
   * Logarithmic $p$-norm $\mu_p(A)$ and $\bar{\mu}$-bound -> `matrixLpLogNorm`,
     `matrixLogNorm`, `fderivLogNorm`, `IsLogNormBound`
-  * `\label{lem:FundIneq}`, `\label{eq:trajSep}` -> `norm_sub_le_mul_exp_of_isIVPSolution`
-  * $\mathrm{Tube}_\delta(\mathbf{x})$, `\label{eq:taylorpoly}`, `\label{eq:taylorcurve}` ->
+  * Lemma 1 (trajectory separation) -> `norm_sub_le_mul_exp_of_isIVPSolution`
+  * $\mathrm{Tube}_\delta(\mathbf{x})$, Taylor polynomial and curve ->
     `tubeRegion`, `InTubeRegion`, `normalizedTaylorCoeff`, `taylorPoly`, `taylorSeq`,
     `taylorCurve`
-  * `\label{lem:taylorStep}`, `\label{eq:h1}` -> `hTaylor`, `taylorCurve_inTubeRegion`
+  * Lemma 2 and step-size bound $h^{\mathrm{taylor}}$ -> `hTaylor`, `taylorCurve_inTubeRegion`
 * `inc/6-appendix.tex` (`Appendix A: Proofs`,
   `Proof of Lemma 2`): `taylorErrorRec` and `taylorCurve_inTubeRegion`.
 -/
 
-@[expose] public section
+public section
 
 open Filter MeasureTheory Metric Set Topology
 open scoped ContDiff ENNReal InnerProductSpace NNReal Pointwise
@@ -86,11 +85,12 @@ noncomputable section
 section LogNorm
 
 /-- The induced matrix $p$-logarithmic norm $\mu_p(A)$ on `Matrix (Fin n) (Fin n) ℝ`. -/
+@[expose]
 def matrixLpLogNorm {n : ℕ} (p : ℝ≥0∞) [Fact (1 ≤ p)] (A : Matrix (Fin n) (Fin n) ℝ) : ℝ :=
   Matrix.lpLogNorm p A
 
 /-- The Euclidean ($p = 2$) matrix logarithmic norm $\mu(A) = \mu_2(A)$. -/
-def matrixLogNorm {n : ℕ} (A : Matrix (Fin n) (Fin n) ℝ) : ℝ :=
+@[expose] def matrixLogNorm {n : ℕ} (A : Matrix (Fin n) (Fin n) ℝ) : ℝ :=
   Matrix.lpLogNorm 2 A
 
 /-- Defining formula for `matrixLpLogNorm`. -/
@@ -102,7 +102,7 @@ theorem matrixLogNorm_def {n : ℕ} (A : Matrix (Fin n) (Fin n) ℝ) :
     matrixLogNorm A = Matrix.lpLogNorm 2 A := rfl
 
 /-- The operator logarithmic norm of the Fréchet derivative `fderiv ℝ f x`. -/
-def fderivLogNorm {E : Type*} [SeminormedAddCommGroup E] [NormedSpace ℝ E]
+@[expose] def fderivLogNorm {E : Type*} [SeminormedAddCommGroup E] [NormedSpace ℝ E]
     (f : E → E) (x : E) : ℝ :=
   (fderiv ℝ f x).logNorm
 
@@ -112,7 +112,7 @@ theorem fderivLogNorm_def {E : Type*} [SeminormedAddCommGroup E] [NormedSpace �
 
 /-- `μ` is a logarithmic-norm bound for `f` on `B` (`μ ≥ μ(J_f(B))`) if
 `(fderiv ℝ f x).logNorm ≤ μ` for every `x ∈ B`. -/
-def IsLogNormBound {E : Type*} [SeminormedAddCommGroup E] [NormedSpace ℝ E]
+@[expose] def IsLogNormBound {E : Type*} [SeminormedAddCommGroup E] [NormedSpace ℝ E]
     (f : E → E) (B : Set E) (μ : ℝ) : Prop :=
   ∀ x ∈ B, (fderiv ℝ f x).logNorm ≤ μ
 
@@ -149,7 +149,7 @@ theorem fderivLogNorm_eq_matrixLogNorm {n : ℕ}
 
 end LogNorm
 
-/-! ### 2. Fundamental IVP Inequality (`\label{lem:FundIneq}`) -/
+/-! ### 2. Fundamental IVP Inequality (Lemma 1) -/
 
 section FundamentalInequality
 
@@ -228,7 +228,7 @@ private lemma integral_fderiv_logNorm_le {H : Type*} [NormedAddCommGroup H]
     _ ≤ ∫ _ in (0 : ℝ)..1, μ := hmono
     _ = μ := by simp
 
-/-- **Fundamental IVP Inequality** (`\label{lem:FundIneq}`, `\label{eq:trajSep}`):
+/-- **Fundamental IVP Inequality** (Lemma 1, Section 2):
 if `x₁, x₂` are solutions of `x' = f(x)` on `[0, h]` whose trajectories remain in a convex set
 `F` on which `μ` is a logarithmic-norm bound for `f` (`μ ≥ μ₂(J_f(F))`), and `f` is `C^1`, then
 for all `t ∈ [0, h]`, `‖x₁ t - x₂ t‖ ≤ ‖x₁ 0 - x₂ 0‖ * Real.exp (μ * t)`. -/
@@ -330,6 +330,148 @@ theorem norm_sub_le_r_mul_exp_of_mem_closedBall {H : Type*} [NormedAddCommGroup 
   exact (norm_sub_le_mul_exp_of_isIVPSolution hf hFc hx₁ hx₂ hx₁F hx₂F hμ ht).trans
     (mul_le_mul_of_nonneg_right h0 (Real.exp_nonneg _))
 
+/-- Counterexample showing that `Convex ℝ F` cannot be omitted from
+`norm_sub_le_mul_exp_of_isIVPSolution` (Lemma 1, `inc/2-tools.tex:63-69`): on the non-convex set
+`F = {x : ℝ | 1 ≤ |x|}`, the smooth `C^1` field `f(x) = -1` (`x ≤ -1`), `1` (`1 ≤ x`),
+`(3/2) x - (1/2) x^3` (`|x| ≤ 1`) has `f' = 0` on `F` (`μ = 0`), while solutions `x₁(t) = 1 + t`
+and `x₂(t) = -1 - t` remain in `F` on `[0, 1]` and satisfy
+`‖x₁ 1 - x₂ 1‖ = 4 > 2 = ‖x₁ 0 - x₂ 0‖ * exp (0 * 1)`. -/
+theorem norm_sub_le_mul_exp_not_of_nonconvex :
+    ∃ (f : ℝ → ℝ) (F : Set ℝ) (x₁ x₂ : ℝ → ℝ),
+      ContDiff ℝ 1 f ∧
+      IsIVPSolution f {1} 1 x₁ ∧
+      IsIVPSolution f {-1} 1 x₂ ∧
+      (∀ t ∈ Set.Icc (0 : ℝ) 1, x₁ t ∈ F) ∧
+      (∀ t ∈ Set.Icc (0 : ℝ) 1, x₂ t ∈ F) ∧
+      IsLogNormBound f F 0 ∧
+      ¬ (‖x₁ 1 - x₂ 1‖ ≤ ‖x₁ 0 - x₂ 0‖ * Real.exp (0 * 1)) := by
+  let f' : ℝ → ℝ := fun x ↦ (3 / 2 : ℝ) * max 0 (1 - x ^ 2)
+  let f : ℝ → ℝ := fun x ↦ ∫ t in (0 : ℝ)..x, f' t
+  let F : Set ℝ := {x : ℝ | 1 ≤ |x|}
+  let x₁ : ℝ → ℝ := fun t ↦ 1 + t
+  let x₂ : ℝ → ℝ := fun t ↦ -1 - t
+  have hf'_cont : Continuous f' :=
+    continuous_const.mul (continuous_const.max (continuous_const.sub (continuous_pow 2)))
+  have hf_deriv : ∀ x : ℝ, HasDerivAt f (f' x) x := fun x ↦
+    intervalIntegral.integral_hasDerivAt_right
+      (hf'_cont.intervalIntegrable 0 x)
+      (hf'_cont.stronglyMeasurableAtFilter _ _)
+      hf'_cont.continuousAt
+  have hf_c1 : ContDiff ℝ 1 f := by
+    rw [contDiff_one_iff_fderiv]
+    refine ⟨fun x ↦ (hf_deriv x).differentiableAt, ?_⟩
+    have hfd : fderiv ℝ f = fun x ↦ ContinuousLinearMap.smulRight (1 : ℝ →L[ℝ] ℝ) (f' x) := by
+      ext x
+      simp [(hf_deriv x).hasFDerivAt.fderiv]
+    rw [hfd]
+    exact (ContinuousLinearMap.smulRightL ℝ ℝ ℝ 1).continuous.comp hf'_cont
+  have hf_ge_one : ∀ x : ℝ, 1 ≤ x → f x = 1 := fun x hx ↦ by
+    have hsplit : ∫ t in (0 : ℝ)..x, f' t =
+        (∫ t in (0 : ℝ)..1, f' t) + (∫ t in (1 : ℝ)..x, f' t) :=
+      (intervalIntegral.integral_add_adjacent_intervals
+        (hf'_cont.intervalIntegrable 0 1) (hf'_cont.intervalIntegrable 1 x)).symm
+    have h01 : ∫ t in (0 : ℝ)..1, f' t = 1 := by
+      have hcongr : ∫ t in (0 : ℝ)..1, f' t =
+          ∫ t in (0 : ℝ)..1, ((3 / 2 : ℝ) * (1 - t ^ 2)) := by
+        refine intervalIntegral.integral_congr fun t ht ↦ ?_
+        rw [Set.uIcc_of_le zero_le_one] at ht
+        have ht2 : t ^ 2 ≤ 1 := by nlinarith [ht.1, ht.2]
+        simp [f', max_eq_right (sub_nonneg.mpr ht2)]
+      rw [hcongr]
+      let P : ℝ → ℝ := fun t ↦ (3 / 2 : ℝ) * t - (1 / 2 : ℝ) * t ^ 3
+      have hP : ∀ t : ℝ, HasDerivAt P ((3 / 2 : ℝ) * (1 - t ^ 2)) t := fun t ↦ by
+        have hd : HasDerivAt (fun y : ℝ ↦ (3 / 2 : ℝ) * y - (1 / 2 : ℝ) * y ^ 3)
+            ((3 / 2 : ℝ) * 1 - (1 / 2 : ℝ) * ((3 : ℕ) * t ^ (3 - 1))) t :=
+          ((hasDerivAt_id t).const_mul (3 / 2 : ℝ)).sub
+            ((hasDerivAt_pow 3 t).const_mul (1 / 2 : ℝ))
+        convert hd using 1
+        ring
+      have hftc := intervalIntegral.integral_eq_sub_of_hasDerivAt (a := 0) (b := 1)
+        (fun t _ ↦ hP t)
+        ((continuous_const.mul (continuous_const.sub (continuous_pow 2))).intervalIntegrable 0 1)
+      rw [hftc]
+      norm_num [P]
+    have h1x : ∫ t in (1 : ℝ)..x, f' t = 0 := by
+      have hcongr : ∫ t in (1 : ℝ)..x, f' t = ∫ _ in (1 : ℝ)..x, (0 : ℝ) := by
+        refine intervalIntegral.integral_congr fun t ht ↦ ?_
+        rw [Set.uIcc_of_le hx] at ht
+        have ht2 : 1 ≤ t ^ 2 := by nlinarith [ht.1]
+        simp [f', max_eq_left (sub_nonpos.mpr ht2)]
+      rw [hcongr, intervalIntegral.integral_zero]
+    dsimp [f]
+    linarith
+  have hf_le_neg_one : ∀ x : ℝ, x ≤ -1 → f x = -1 := fun x hx ↦ by
+    have hsplit : ∫ t in (0 : ℝ)..x, f' t =
+        (∫ t in (0 : ℝ)..(-1), f' t) + (∫ t in (-1 : ℝ)..x, f' t) :=
+      (intervalIntegral.integral_add_adjacent_intervals
+        (hf'_cont.intervalIntegrable 0 (-1)) (hf'_cont.intervalIntegrable (-1) x)).symm
+    have h0n1 : ∫ t in (0 : ℝ)..(-1), f' t = -1 := by
+      rw [intervalIntegral.integral_symm]
+      have hcongr : ∫ t in (-1 : ℝ)..0, f' t =
+          ∫ t in (-1 : ℝ)..0, ((3 / 2 : ℝ) * (1 - t ^ 2)) := by
+        refine intervalIntegral.integral_congr fun t ht ↦ ?_
+        rw [Set.uIcc_of_le (by norm_num)] at ht
+        have ht2 : t ^ 2 ≤ 1 := by nlinarith [ht.1, ht.2]
+        simp [f', max_eq_right (sub_nonneg.mpr ht2)]
+      rw [hcongr]
+      let P : ℝ → ℝ := fun t ↦ (3 / 2 : ℝ) * t - (1 / 2 : ℝ) * t ^ 3
+      have hP : ∀ t : ℝ, HasDerivAt P ((3 / 2 : ℝ) * (1 - t ^ 2)) t := fun t ↦ by
+        have hd : HasDerivAt (fun y : ℝ ↦ (3 / 2 : ℝ) * y - (1 / 2 : ℝ) * y ^ 3)
+            ((3 / 2 : ℝ) * 1 - (1 / 2 : ℝ) * ((3 : ℕ) * t ^ (3 - 1))) t :=
+          ((hasDerivAt_id t).const_mul (3 / 2 : ℝ)).sub
+            ((hasDerivAt_pow 3 t).const_mul (1 / 2 : ℝ))
+        convert hd using 1
+        ring
+      have hftc := intervalIntegral.integral_eq_sub_of_hasDerivAt (a := -1) (b := 0)
+        (fun t _ ↦ hP t)
+        ((continuous_const.mul (continuous_const.sub (continuous_pow 2))).intervalIntegrable
+          (-1) 0)
+      rw [hftc]
+      norm_num [P]
+    have hn1x : ∫ t in (-1 : ℝ)..x, f' t = 0 := by
+      have hcongr : ∫ t in (-1 : ℝ)..x, f' t = ∫ _ in (-1 : ℝ)..x, (0 : ℝ) := by
+        refine intervalIntegral.integral_congr fun t ht ↦ ?_
+        rw [Set.uIcc_of_ge hx] at ht
+        have ht2 : 1 ≤ t ^ 2 := by nlinarith [ht.2]
+        simp [f', max_eq_left (sub_nonpos.mpr ht2)]
+      rw [hcongr, intervalIntegral.integral_zero]
+    dsimp [f]
+    linarith
+  refine ⟨f, F, x₁, x₂, hf_c1, ?_, ?_, ?_, ?_, ?_, ?_⟩
+  · refine ⟨by simp [x₁], fun t ht ↦ ?_⟩
+    have hx1 : 1 ≤ x₁ t := by dsimp [x₁]; linarith [ht.1]
+    rw [hf_ge_one (x₁ t) hx1]
+    have hd : HasDerivAt x₁ 1 t := by
+      simpa using (hasDerivAt_id t).const_add 1
+    exact hd.hasDerivWithinAt
+  · refine ⟨by simp [x₂], fun t ht ↦ ?_⟩
+    have hx2 : x₂ t ≤ -1 := by dsimp [x₂]; linarith [ht.1]
+    rw [hf_le_neg_one (x₂ t) hx2]
+    have hd : HasDerivAt x₂ (-1) t := by
+      have h1 : HasDerivAt (fun s : ℝ ↦ (-1 : ℝ) - s) (0 - 1) t :=
+        (hasDerivAt_const t (-1 : ℝ)).sub (hasDerivAt_id t)
+      convert h1 using 1
+      norm_num
+    exact hd.hasDerivWithinAt
+  · intro t ht
+    change 1 ≤ |1 + t|
+    rw [abs_of_nonneg (by linarith [ht.1])]
+    linarith [ht.1]
+  · intro t ht
+    change 1 ≤ |-1 - t|
+    rw [abs_of_nonpos (by linarith [ht.1])]
+    linarith [ht.1]
+  · intro x hx
+    have hx2 : 1 ≤ x ^ 2 := by
+      have : 1 ≤ |x| := hx
+      nlinarith [sq_abs x]
+    have hf'0 : f' x = 0 := by simp [f', max_eq_left (sub_nonpos.mpr hx2)]
+    have hfd0 : fderiv ℝ f x = 0 := by
+      ext
+      simp [(hf_deriv x).hasFDerivAt.fderiv, hf'0]
+    rw [hfd0, ContinuousLinearMap.logNorm_zero]
+  · norm_num [x₁, x₂]
+
 end FundamentalInequality
 
 /-! ### 3. Tubular Regions, Taylor Polynomials, and Piecewise Taylor Curves -/
@@ -340,7 +482,7 @@ variable {E : Type*} [SeminormedAddCommGroup E]
 
 /-- The `δ`-tube around a trajectory `x` on `[0, h]`:
 `{(t, p) | 0 ≤ t ≤ h ∧ ‖p - x t‖ ≤ δ}`. -/
-def tubeRegion (x : ℝ → E) (h δ : ℝ) : Set (ℝ × E) :=
+@[expose] def tubeRegion (x : ℝ → E) (h δ : ℝ) : Set (ℝ × E) :=
   {p | 0 ≤ p.1 ∧ p.1 ≤ h ∧ ‖p.2 - x p.1‖ ≤ δ}
 
 /-- Defining formula for `tubeRegion`. -/
@@ -353,7 +495,7 @@ theorem mem_tubeRegion_iff (x : ℝ → E) (h δ : ℝ) (p : ℝ × E) :
 
 /-- A curve `C : ℝ → E` lies in the `δ`-tube of `x` on `[0, h]` if `(t, C t) ∈ tubeRegion x h δ`
 for all `t ∈ [0, h]`. -/
-def InTubeRegion (x : ℝ → E) (h δ : ℝ) (C : ℝ → E) : Prop :=
+@[expose] def InTubeRegion (x : ℝ → E) (h δ : ℝ) (C : ℝ → E) : Prop :=
   ∀ t ∈ Set.Icc 0 h, (t, C t) ∈ tubeRegion x h δ
 
 /-- Defining formula for `InTubeRegion`. -/
@@ -372,7 +514,7 @@ section TaylorCurve
 variable {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
 
 /-- Normalized `i`-th Taylor differential coefficient `f^{[i]}(x) = (1 / i!) J_i(f)(x)`. -/
-def normalizedTaylorCoeff (f : E → E) (i : ℕ) (x : E) : E :=
+@[expose] def normalizedTaylorCoeff (f : E → E) (i : ℕ) (x : E) : E :=
   ((i.factorial : ℝ))⁻¹ • ODE.autonomousJet f i x
 
 /-- Defining formula for `normalizedTaylorCoeff`. -/
@@ -390,7 +532,7 @@ theorem normalizedTaylorCoeff_one (f : E → E) (x : E) :
   simp [normalizedTaylorCoeff_def]
 
 /-- Recursive differential formula `f^{[i+1]}(x) = (1 / (i + 1)) D(f^{[i]})(x)(f(x))` matching
-`\label{eq:taylorpoly}`. -/
+Section 2. -/
 theorem normalizedTaylorCoeff_succ {f : E → E} {i : ℕ}
     (hf : ContDiff ℝ (i : ℕ∞ω) f) (x : E) :
     normalizedTaylorCoeff f (i + 1) x =
@@ -414,14 +556,14 @@ theorem norm_normalizedTaylorCoeff_eq (f : E → E) (i : ℕ) (x : E) :
     inv_mul_eq_div]
 
 /-- Taylor polynomial `T^p_q(t) = ∑_{i=0}^p t^i f^{[i]}(q)` of degree `p` at `q`. -/
-def taylorPoly (f : E → E) (p : ℕ) (q : E) (t : ℝ) : E :=
+@[expose] def taylorPoly (f : E → E) (p : ℕ) (q : E) (t : ℝ) : E :=
   ODE.autonomousTaylorStep f p q t
 
 /-- Defining formula for `taylorPoly`. -/
 theorem taylorPoly_def (f : E → E) (p : ℕ) (q : E) (t : ℝ) :
     taylorPoly f p q t = ODE.autonomousTaylorStep f p q t := rfl
 
-/-- Expansion of `taylorPoly` in terms of `normalizedTaylorCoeff` (`\label{eq:taylorpoly}`). -/
+/-- Expansion of `taylorPoly` in terms of `normalizedTaylorCoeff` (Section 2). -/
 theorem taylorPoly_eq_sum_normalizedTaylorCoeff (f : E → E) (p : ℕ) (q : E) (t : ℝ) :
     taylorPoly f p q t = ∑ i ∈ Finset.range (p + 1), t ^ i • normalizedTaylorCoeff f i q := by
   rw [taylorPoly_def, ODE.autonomousTaylorStep_def]
@@ -430,7 +572,7 @@ theorem taylorPoly_eq_sum_normalizedTaylorCoeff (f : E → E) (p : ℕ) (q : E) 
 
 /-- The Taylor sequence `q_0, q_1, q_2, ...` with step size `hbar`, defined by `q_0 = q₀` and
 `q_{i+1} = T^p_{q_i}(hbar)`. -/
-def taylorSeq (f : E → E) (p : ℕ) (q₀ : E) (hbar : ℝ) : ℕ → E
+@[expose] def taylorSeq (f : E → E) (p : ℕ) (q₀ : E) (hbar : ℝ) : ℕ → E
   | 0 => q₀
   | i + 1 => taylorPoly f p (taylorSeq f p q₀ hbar i) hbar
 
@@ -443,8 +585,8 @@ theorem taylorSeq_succ (f : E → E) (p : ℕ) (q₀ : E) (hbar : ℝ) (i : ℕ)
     taylorSeq f p q₀ hbar (i + 1) = taylorPoly f p (taylorSeq f p q₀ hbar i) hbar := rfl
 
 /-- Piecewise continuous Taylor curve `T^p_{q₀, hbar}(t) = T^p_{q_i}(t - i * hbar)` where
-`i = ⌊t / hbar⌋` (`\label{eq:taylorcurve}`). -/
-def taylorCurve (f : E → E) (p : ℕ) (q₀ : E) (hbar t : ℝ) : E :=
+`i = ⌊t / hbar⌋` (Section 2). -/
+@[expose] def taylorCurve (f : E → E) (p : ℕ) (q₀ : E) (hbar t : ℝ) : E :=
   let i := Nat.floor (t / hbar)
   taylorPoly f p (taylorSeq f p q₀ hbar i) (t - (i : ℝ) * hbar)
 
@@ -476,12 +618,12 @@ theorem taylorCurve_nat_mul {f : E → E} {p : ℕ} {q₀ : E} {hbar : ℝ}
 
 end TaylorCurve
 
-/-! ### 4. Taylor Tube Step-Size Bound and Error-Tube Theorem (`\label{lem:taylorStep}`) -/
+/-! ### 4. Taylor Tube Step-Size Bound and Error-Tube Theorem (Lemma 2) -/
 
 section TaylorStepBound
 
-/-- Taylor Tube step-size bound `h^{taylor}_p(h, M, μ, δ)` from `\label{eq:h1}`. -/
-def hTaylor (p : ℕ) (h M μ δ : ℝ) : ℝ :=
+/-- Taylor Tube step-size bound `h^{taylor}_p(h, M, μ, δ)` from Lemma 2 (Section 2). -/
+@[expose] def hTaylor (p : ℕ) (h M μ δ : ℝ) : ℝ :=
   if 0 < μ then
     (μ * δ / (M * (Real.exp (μ * h) - 1))) ^ ((p : ℝ)⁻¹)
   else if μ = 0 then
@@ -516,8 +658,8 @@ theorem hTaylor_of_neg {p : ℕ} {h M μ δ : ℝ} (hμ : μ < 0) :
   simp [hTaylor_def, not_lt.mpr hμ.le, hμ.ne]
 
 /-- Error recurrence `G_0 = 0`, `G_{i+1} = M * hbar^(p+1) + G_i * exp(μ * hbar)` from Appendix A
-(`\label{eq:Gi}`). -/
-def taylorErrorRec (M hbar μ : ℝ) (p : ℕ) : ℕ → ℝ
+(Proof of Lemma 2). -/
+@[expose] def taylorErrorRec (M hbar μ : ℝ) (p : ℕ) : ℕ → ℝ
   | 0 => 0
   | i + 1 => M * hbar ^ (p + 1) + taylorErrorRec M hbar μ p i * Real.exp (μ * hbar)
 
@@ -549,8 +691,16 @@ theorem taylorErrorRec_eq_of_eq_zero (M hbar : ℝ) (p i : ℕ) :
     push_cast
     ring
 
+/-- Counterexample showing that Appendix A (`inc/6-appendix.tex:78-83`) omits the factor `i` in the
+`μ = 0` branch `G_i = M * hbar ^ (p + 1)`: for `M = 1`, `hbar = 1`, `p = 1`, and `i = 2`,
+`taylorErrorRec 1 1 0 1 2 = 2 ≠ 1 * 1 ^ (1 + 1)`. -/
+theorem taylorErrorRec_eq_of_eq_zero_counterexample :
+    taylorErrorRec 1 1 0 1 2 ≠ (1 : ℝ) * 1 ^ (1 + 1 : ℕ) := by
+  rw [taylorErrorRec_eq_of_eq_zero]
+  norm_num
+
 /-- Closed-form geometric-series expression for `taylorErrorRec` when `μ ≠ 0` and `hbar ≠ 0`
-(`\label{eq:Gi2}`). -/
+(Appendix A, Proof of Lemma 2). -/
 theorem taylorErrorRec_eq_of_ne_zero {M hbar μ : ℝ} (hμ : μ ≠ 0) (hhbar : hbar ≠ 0) (p i : ℕ) :
     taylorErrorRec M hbar μ p i =
       M * hbar ^ (p + 1) * ((Real.exp ((i : ℝ) * μ * hbar) - 1) / (Real.exp (μ * hbar) - 1)) := by
@@ -880,7 +1030,7 @@ private lemma convex_taylor_step_bound {M g μ s hbar : ℝ} {p : ℕ}
     _ = (1 - θ) * g + θ * (M * hbar ^ (p + 1) + g * Real.exp (μ * hbar)) := by ring
     _ ≤ max g (M * hbar ^ (p + 1) + g * Real.exp (μ * hbar)) := hlin
 
-/-- **Taylor Tube Step Size Bound** (`\label{lem:taylorStep}`, `\label{eq:h1}`):
+/-- **Taylor Tube Step Size Bound** (Lemma 2, Section 2):
 let `x` be an IVP solution starting at `q₀` on `[0, h]`, and let `B₁` be a convex full-enclosure
 of `({q₀}, h)` on which `μ` is a logarithmic-norm bound for `f` and `‖f^{[p+1]}(y)‖ ≤ M` for
 all `y ∈ B₁`. For any `p ≥ 1`, `δ > 0`, and `0 < hbar ≤ hTaylor p h M μ δ`, if

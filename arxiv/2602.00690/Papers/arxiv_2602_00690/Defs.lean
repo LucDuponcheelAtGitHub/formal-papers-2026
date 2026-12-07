@@ -3,11 +3,12 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Christian Rosenke, Mark Scheibner,
    "Fanciful Figurines flip Free Flood-It -- Polynomial-Time Miniature Painting on Co-gem-free
-   Graphs", arXiv:2602.00690, https://arxiv.org/abs/2602.00690. Original paper copyright (c)
-   2026 the author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/),
-   provided without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
-   Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
-   endorsement by the original authors is implied. See README.md.
+   Graphs", arXiv:2602.00690 (v1), https://arxiv.org/abs/2602.00690. Original paper copyright
+   (c) 2026 the author(s), licensed under CC BY 4.0
+   (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
+   https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
+   statements and proofs translated and formalized in Lean 4; no endorsement by the original
+   authors is implied. See README.md.
 -/
 
 public import CslibFrontier.Computability.Complexity.Problems.Graph
@@ -24,11 +25,11 @@ import Mathlib.Data.List.GetD
 import Mathlib.Data.List.Sort
 
 /-!
-# Core Definitions for Miniature Painting and Free Flood-It (`arXiv:2602.00690`)
+# Core Definitions for Miniature Painting and Free Flood-It (`arXiv:2602.00690v1`)
 
 This module defines the graph-theoretic, combinatorial, and algorithmic notions from Sections 2–5
 of Rosenke and Scheibner, *"Fanciful Figurines flip Free Flood-It -- Polynomial-Time Miniature
-Painting on Co-gem-free Graphs"* (`arXiv:2602.00690`), built on Mathlib's `SimpleGraph`,
+Painting on Co-gem-free Graphs"* (`arXiv:2602.00690v1`), built on Mathlib's `SimpleGraph`,
 PaperLib's `SimpleGraph.IsCograph`, and CslibFrontier's `SimpleGraph.IsDominatingSet`,
 `Cslib.Complexity.Graph`, and multi-tape Turing-machine complexity encodings.
 
@@ -948,8 +949,7 @@ theorem applyFloodSeq_nil (G : SimpleGraph V) (p : V → C) :
 @[simp]
 theorem applyFloodSeq_cons (G : SimpleGraph V) (p : V → C) (m : FloodMove V C)
     (S : List (FloodMove V C)) :
-    applyFloodSeq G p (m :: S) = applyFloodSeq G (applyFlood G p m) S := by
-  rfl
+    applyFloodSeq G p (m :: S) = applyFloodSeq G (applyFlood G p m) S := by rfl
 
 /-- A total painting is constant (monochromatic on all of `V`). -/
 def IsConstantPainting (p : V → C) : Prop :=

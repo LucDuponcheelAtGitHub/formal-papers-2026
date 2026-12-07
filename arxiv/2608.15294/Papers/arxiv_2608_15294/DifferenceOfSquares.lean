@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Guglielmo Vesco, "Why Is Nicomachus'
-   Identity Special?", arXiv:2608.15294 (v1), https://arxiv.org/abs/2608.15294. Original paper
+   Identity Special?", arXiv:2608.15294 (v2), https://arxiv.org/abs/2608.15294. Original paper
    copyright (c) 2026 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -19,7 +19,7 @@ import Mathlib.Tactic.Ring
 # Difference-of-Squares Route and the Special Role of Cubes
 
 This module formalizes Section 3 of Guglielmo Vesco, *"Why Is Nicomachus' Identity Special?"*
-(`arXiv:2608.15294v1`), analyzing representations of a power $n^p$ as a difference of two squares
+(`arXiv:2608.15294v2`), analyzing representations of a power $n^p$ as a difference of two squares
 $b^2 - a^2$ and hence as a sum of $b - a$ consecutive positive odd integers. Requiring $b - a = n$
 shows that every power $n^p$ ($p \ge 2$) is a sum of $n$ consecutive odd integers, while cubes
 ($p = 3$) are uniquely characterized among $n > 1$ by the emergence of consecutive triangular

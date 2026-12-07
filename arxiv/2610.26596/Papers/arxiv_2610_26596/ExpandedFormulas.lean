@@ -2,7 +2,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Brecht Verbeken, Arne Vanhoyweghen, Vincent
    Ginis, "Rational Dyck Excursion Counts as Sums of Generalized Fuss-Catalan Products",
-   arXiv:2610.26596, https://arxiv.org/abs/2610.26596v3. Original paper copyright (c) 2026 the
+   arXiv:2610.26596, https://arxiv.org/abs/2610.26596v1. Original paper copyright (c) 2026 the
    author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided
    without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
    Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
@@ -22,7 +22,7 @@ Explicit ordinary-binomial formulas for weak (`n ≥ 0`) and strict (`n ≥ 1`) 
 counts across all jump pairs `+6` and `-q` (`1 ≤ q < 6`) and `+7` and `-q` (`1 ≤ q < 7`), together
 with greatest-common-divisor walk-cardinality normalizations for `(6, 2)`, `(6, 3)`, and `(6, 4)`,
 proved under standard Lean axioms from the shifted binomial convolution identities of
-`arXiv:2610.26596v3`.
+`arXiv:2610.26596v1`.
 
 ## Main declarations
 

@@ -49,7 +49,7 @@ Formalizes the isoterm invariance and word-projection machinery from `arXiv:2601
 ## Source correspondence
 
 - `GRY.tex` (`arXiv:2601.07116`): Section 2 (subword and
-  renaming closure of isoterms) and Section 3 (`\label{wns}`, and the
+  renaming closure of isoterms) and Section 3 (Proposition 3.5, and the
   cited minimality of Zimin words in `B_2^1`).
 
 ## Formalization Notes

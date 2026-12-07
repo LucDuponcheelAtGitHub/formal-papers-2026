@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Debojjal Bagchi, Stephen D. Boyles,
    "Spectral analysis of the logit mapping and implications for stochastic user equilibrium
-   algorithms", arXiv:2605.21843 (v1), https://arxiv.org/abs/2605.21843v1. Original paper
+   algorithms", arXiv:2605.21843 (v2), https://arxiv.org/abs/2605.21843v2. Original paper
    copyright (c) 2026 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -52,7 +52,7 @@ standard Lean axioms.
 
 ## Source correspondence
 
-- `assignment_paper.tex` (`arXiv:2605.21843v1`):
+- `assignment_paper.tex` (`arXiv:2605.21843v2`):
   - `\label{sec:background}`: `LogitNetwork`, `incidenceMatrix`, `linkFlow`, `pathCost`,
     `odExpSum`, `logitProb`, `odPathFlowSum`, `targetFlow`, `logitMap`, `residualMap`,
     `IsFeasible`, `feasibleSet`, `demandZeroSubspace`, `IsLogitSUE`, `fiskObjective`, `klDrift`,

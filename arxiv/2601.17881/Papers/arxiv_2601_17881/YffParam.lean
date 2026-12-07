@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Stanley Rabinowitz, Francisco Javier García
-   Capitán, "Some Geometric Properties of the Yff Points of a Triangle", arXiv:2601.17881 (v1),
+   Capitán, "Some Geometric Properties of the Yff Points of a Triangle", arXiv:2601.17881 (v2),
    https://arxiv.org/abs/2601.17881. Original paper copyright (c) 2026 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -30,7 +30,7 @@ Cardano's radical representation of $u$ (Section 1 of `GeometricYff.tex`).
   Equation `\label{eq:u}` and its explicit Cardano radical formula.
 
 ## Source correspondence
-* `GeometricYff.tex` (`arXiv:2601.17881v1`):
+* `GeometricYff.tex` (`arXiv:2601.17881v2`):
   - Section 1, `\label{eq:u}` and radical formula: `yffPoly`, `yffParam`, `yffParam_cubed`,
     `yffParam_eq_radical`.
 

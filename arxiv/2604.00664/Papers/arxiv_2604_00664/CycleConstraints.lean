@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Gabor Riccardi, Ambrogio Maria Bernardelli,
    Stefano Gualandi, "Theoretical Perspectives on Jabr-Type Convex Relaxations for AC Optimal
-   Power Flow", arXiv:2604.00664 (v1), https://arxiv.org/abs/2604.00664. Original paper copyright
+   Power Flow", arXiv:2604.00664 (v2), https://arxiv.org/abs/2604.00664. Original paper copyright
    (c) 2026 the author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/),
    provided without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
    Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
@@ -20,7 +20,7 @@ import Mathlib.Analysis.SpecialFunctions.Trigonometric.Inverse
 
 Formalization of Section 3.1 (Cycle-based constraints) of Gabor Riccardi, Ambrogio Maria
 Bernardelli, and Stefano Gualandi, *Theoretical Perspectives on Jabr-Type Convex Relaxations for
-AC Optimal Power Flow*, `arXiv:2604.00664v1`.
+AC Optimal Power Flow*, `arXiv:2604.00664v2`.
 
 ## Main declarations
 
@@ -60,7 +60,7 @@ AC Optimal Power Flow*, `arXiv:2604.00664v1`.
 
 ## Formalization Notes
 
-In `arXiv:2604.00664v1`, equation `\eqref{eq: cycle constraint}` inside Observation 3
+In `arXiv:2604.00664v2`, equation `\eqref{eq: cycle constraint}` inside Observation 3
 (`\label{obs: cycle constraint}`, `main.tex` line 473) writes the outer summation lower bound as
 `k = 1` instead of `k = 0`, omitting the `A = ∅` product term `\prod_{h=1}^n c_{k_h k_{h+1}}` (note
 that the explicit 3- and 4-cycle specializations `\eqref{eq: 3 cycle constraint}` and

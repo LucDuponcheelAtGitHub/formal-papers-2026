@@ -51,7 +51,7 @@ open Filter MeasureTheory ProbabilityTheory Set
 
 namespace Papers.arxiv_2609_36709
 
-@[expose] public section
+public section
 
 /-! ### 1. Closed Bernstein Ellipse Characterization -/
 
@@ -106,7 +106,7 @@ theorem vectorChebyshevCoeff_def {E : Type*} [NormedAddCommGroup E] [NormedSpace
     (f : ℂ → E) (k : ℕ) :
     vectorChebyshevCoeff f k =
       if k = 0 then TauCeti.circleLaurentCoeff (f ∘ Complex.joukowsky) 0 1 0
-      else (2 : ℂ) • TauCeti.circleLaurentCoeff (f ∘ Complex.joukowsky) 0 1 (k : ℤ) := rfl
+      else (2 : ℂ) • TauCeti.circleLaurentCoeff (f ∘ Complex.joukowsky) 0 1 (k : ℤ) := by rfl
 
 private lemma norm_vectorChebyshevCoeff_le_of_laurent {E : Type*} [NormedAddCommGroup E]
     [NormedSpace ℂ E] {f : ℂ → E} {ρ M : ℝ} {k : ℕ} (hk : 1 ≤ k)

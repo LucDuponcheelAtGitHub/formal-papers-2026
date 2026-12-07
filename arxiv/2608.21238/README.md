@@ -1,5 +1,7 @@
 # $G_2$-Manifolds from 4d $\mathcal{N}=1$ Quivers
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of *$G_2$-Manifolds from 4d $\mathcal{N}=1$ Quivers* (`arXiv:2608.21238v1`) by
 Andreas P. Braun, Oscar Lewis, Matteo Sacchi, and Sakura Schäfer-Nameki.
 

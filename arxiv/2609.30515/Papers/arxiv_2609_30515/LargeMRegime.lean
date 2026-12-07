@@ -58,8 +58,8 @@ convergence outer Gaussian integral limits.
 
 ## Source correspondence
 
-Corresponds to `arxiv-submission-01.tex` (§2.4 and Appendix A, `eq:large-m-results`,
-`eq:r_asy_pos_asy`, lines 434–443 and 693–731, `arXiv:2609.30515v1`).
+Corresponds to `arxiv-submission-01.tex` (§2.4 and Appendix A, Eq. (25) and Eq. (32),
+lines 434–443 and 693–731, `arXiv:2609.30515v1`).
 -/
 
 namespace Papers.arxiv_2609_30515

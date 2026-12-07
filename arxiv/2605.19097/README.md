@@ -1,6 +1,8 @@
-# Some Topological Properties and bi-Lipschitz Equivalence of Graph-Directed Attractors (`arXiv:2605.19097v1`)
+# Some Topological Properties and bi-Lipschitz Equivalence of Graph-Directed Attractors (`arXiv:2605.19097v2`)
 
-This directory contains a Lean 4 formalization of every mathematical definition, remark, lemma, proposition, and theorem in `main.tex` (`arXiv:2605.19097v1`), verified under **standard Lean axioms** (`propext`, `Classical.choice`, `Quot.sound`) with zero custom or external axioms.
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
+This directory contains a Lean 4 formalization of every mathematical definition, remark, lemma, proposition, and theorem in `main.tex` (`arXiv:2605.19097v2`), verified under **standard Lean axioms** (`propext`, `Classical.choice`, `Quot.sound`) with zero custom or external axioms.
 
 ## Formalization Notes
 
@@ -52,14 +54,14 @@ Theorem 2.4 considers two GDIFSs $\mathcal{S} = (G(V, E), (S_e)_{e \in E})$ and 
 - **`Papers.arxiv_2605_19097.theorem24SourceGDIFS`**, **`Papers.arxiv_2605_19097.theorem24TargetGDIFS`**, and **`Papers.arxiv_2605_19097.theorem_2_4_counterexample`** (`Papers/arxiv_2605_19097/Counterexamples.lean`): on the strongly connected one-vertex, two-edge graph, let $\mathcal{S}$ be the middle-thirds Cantor system $S_0(x) = x/3$, $S_1(x) = x/3 + 2/3$ on $\mathbb{R}^1$ ($l_e = r_e = 1/3$) and let $\mathcal{T}$ have constant maps $f_0(x) = 0$, $f_1(x) = 1$ ($l'_e = 1/3 \le l_e$). Both systems satisfy SSC, yet $A_0$ is the uncountable Cantor set while $B_0 = \{0, 1\}$ has cardinality $2$, so `IsEmpty (A_0 ≃ B_0)`.
 
 #### Formalization
-`Papers.arxiv_2605_19097.theorem_2_4` (`Papers/arxiv_2605_19097/BiLipschitz.lean`) adds the injectivity hypothesis `∀ e : Gamma, Function.Injective (𝒢'.S e)` required for bijectivity of symbolic coding on $\mathcal{T}$.
+`Papers.arxiv_2605_19097.theorem_2_4` (`Papers/arxiv_2605_19097/BiLipschitz.lean`) adds the minimal injectivity hypothesis `∀ e : Gamma, Set.InjOn (𝒢'.S e) (𝒢'.attractor (𝒢'.T e))` required for bijectivity of symbolic coding on $\mathcal{T}$.
 
 ## Source & Attribution
 
 - **Title**: *Some topological properties and bi-Lipschitz equivalence of graph-directed attractors*
 - **Author(s)**: Subhash Chandra
 - **Copyright**: Copyright © 2026 Subhash Chandra (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2605.19097 (`arXiv:2605.19097`, initial submission `arXiv:2605.19097v1` dated `2026-05-31`); arXiv math.DS (2026)
+- **Source**: https://arxiv.org/abs/2605.19097 (`arXiv:2605.19097`, initial submission `arXiv:2605.19097v2` dated `2026-05-31`); arXiv math.DS (2026)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` are an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
@@ -69,7 +71,7 @@ Theorem 2.4 considers two GDIFSs $\mathcal{S} = (G(V, E), (S_e)_{e \in E})$ and 
 ## Mathematical Scope
 
 - **Canonical Carriers**: Graph-directed attractors are formalized on `EuclideanSpace ℝ (Fin d)` via `Dynamics.IsMetricGraphDirected` (`PaperLib.Dynamics.IteratedFunctionSystem.MetricGraphDirected`), Hausdorff dimension via Mathlib's `dimH`, upper and lower Minkowski/box dimensions via `Metric.upperBoxDim` and `Metric.lowerBoxDim` (`PaperLib.Topology.MetricSpace.{BoxDimension,LowerBoxDimension}`), upper and lower Lipschitz constants via `Metric.lipschitzSeminorm` and `Metric.lowerLipschitzConst` (`PaperLib.Topology.MetricSpace.{LipschitzSeminorm,LipschitzDistortion}`), and planar Jordan curves and Jordan domains via `TauCeti.IsJordanCurve`, `TauCeti.JordanSeparates`, and `TauCeti.jordanInside`.
-- **Statement Discrepancies**: Three statement discrepancies in `arXiv:2605.19097v1` (in Lemma 1.3, Theorem 2.1(i)–(ii), and Theorem 2.4) are repaired with the minimal hypotheses/conclusions matching the author's proofs, accompanied by concrete counterexamples on genuine carriers in `Papers/arxiv_2605_19097/Counterexamples.lean`; see `## Formalization Notes` for details.
+- **Statement Discrepancies**: Three statement discrepancies in `arXiv:2605.19097v2` (in Lemma 1.3, Theorem 2.1(i)–(ii), and Theorem 2.4) are repaired with the minimal hypotheses/conclusions matching the author's proofs, accompanied by concrete counterexamples on genuine carriers in `Papers/arxiv_2605_19097/Counterexamples.lean`; see `## Formalization Notes` for details.
 
 ---
 
@@ -77,7 +79,6 @@ Theorem 2.4 considers two GDIFSs $\mathcal{S} = (G(V, E), (S_e)_{e \in E})$ and 
 
 | File | Description |
 |:--- |:--- |
-| `Papers/arxiv_2605_19097.lean` | Umbrella module importing all components of `Papers.arxiv_2605_19097` |
 | `Papers/arxiv_2605_19097/Basic.lean` | `GraphDirectedIFS`, attractor Eq. (1.1), strong connectivity, symbolic coding (`InfiniteGDPath`, `codingLimit`), SSC, OSC, `SSC → OSC`, BDP, planar holes (`HasHole`, `HasInteriorHole`), Remark 1.1, Lemma 1.2 (`lemma_1_1_a`, `lemma_1_1_b`), and amended Lemma 1.3 (`lemma_1_2`) |
 | `Papers/arxiv_2605_19097/Separation.lean` | Lemma 1.4 (Whyburn's Planar Separation Theorem, `lemma_1_3`), Proposition 2.1, Theorem 2.1(i) & amended Theorem 2.1(ii), and concrete planar unit-square witness |
 | `Papers/arxiv_2605_19097/Dimension.lean` | Trivial-component locus $\Theta(A_i)$, Theorem 2.2 (density and upper/lower box dimension of $A_i \setminus \Theta(A_i)$), Theorem 2.3 ($\dim_{\mathrm{H}}(A_i \cap U_i) = \dim_{\mathrm{H}}(A_i)$), and concrete two-vertex interval witness |

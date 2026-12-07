@@ -1,5 +1,7 @@
 # Approximate Sparse State Preparation with the Grover--Rudolph Algorithm (`arXiv:2604.24973`)
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of the mathematical definitions, exact and approximate gate-merging results,
 overlap estimator exactness, and rigorous multi-layer overlap lower bound from *Approximate Sparse
 State Preparation with the Grover--Rudolph Algorithm* (`arXiv:2604.24973v1`). All formalized

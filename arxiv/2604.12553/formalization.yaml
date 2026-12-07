@@ -4,7 +4,7 @@ version: "v0.4"
 
 project:
   name: "arxiv-2604.12553"
-  description: "Lean 4 formalization of \"A note on the horizontal class transposition group\" (arXiv:2604.12553)."
+  description: "Lean 4 formalization of \"A note on the horizontal class transposition group\" (arXiv:2604.12553v1)."
   authors:
     - "Google DeepMind"
   license: "Apache-2.0"
@@ -13,14 +13,14 @@ sources:
   - title: "A note on the horizontal class transposition group"
     authors:
       - "Junyao Pan"
-    id: "https://arxiv.org/abs/2604.12553"
+    id: "https://arxiv.org/abs/2604.12553v1"
     type: "article"
     relationship: "formalizes"
     license: "CC-BY-4.0"
     license_url: "https://creativecommons.org/licenses/by/4.0/"
     author_endorsement: "not-contacted"
     year: 2026
-    url: "https://arxiv.org/abs/2604.12553"
+    url: "https://arxiv.org/abs/2604.12553v1"
     source_category: "arxiv"
     arxiv: "2604.12553"
     arxiv_version: "v1"

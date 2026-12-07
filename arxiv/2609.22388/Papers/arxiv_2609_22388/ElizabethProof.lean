@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Daniel Parrochia, "Descartes' Circle
-   Theorem, Princess Elizabeth, and Spinors", arXiv:2609.22388 (v1),
+   Theorem, Princess Elizabeth, and Spinors", arXiv:2609.22388 (v2),
    https://arxiv.org/abs/2609.22388. Original paper copyright (c) 2026 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -19,7 +19,7 @@ import Mathlib.Tactic
 # Princess Elizabeth's Method and Parrochia's Euclidean Proof via Euclid II.13
 
 This module formalizes Section 3 of Daniel Parrochia's *"Descartes' Circle Theorem, Princess
-Elizabeth, and Spinors"* (`arXiv:2609.22388v1`) under standard Lean axioms:
+Elizabeth, and Spinors"* (`arXiv:2609.22388v2`) under standard Lean axioms:
 
 1. **Descartes' Second-Letter Projections via Euclid Book II Proposition 13**:
    - `Papers.«arxiv-2609.22388».descartesProjectionAK` and
@@ -52,7 +52,7 @@ Elizabeth, and Spinors"* (`arXiv:2609.22388v1`) under standard Lean axioms:
 
 ## Source correspondence
 
-- `Appolonius.tex` (`arXiv:2609.22388v1`), Section 3 (lines
+- `Appolonius.tex` (`arXiv:2609.22388v2`), Section 3 (lines
   145--369).
 -/
 

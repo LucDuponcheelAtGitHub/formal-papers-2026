@@ -1,5 +1,7 @@
 # Formalization of *A Note on the Converse Sendov Problem* (`arXiv:2608.30284`)
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 ## Formalization Notes
 
 All main results of the preprint—Theorem 1 (sharp even and odd converse Sendov bounds, monotonicity and comparison properties, the converse Sendov radius formula $R_n(r)$, and complete equality characterizations on $(0, 1)$, at $r = 0$, and at $r = 1$) and Proposition 2 (the geometric-median upper bound, exact equality characterization into equidistant centered or two-cluster configurations, and containment of degenerate two-cluster cases)—are formalized directly in `namespace Papers.arxiv_2608_30284` without material divergences from the source paper.
@@ -15,7 +17,7 @@ A few routine Lean 4 formalization conventions are used throughout:
 - **Title**: *A Note on the Converse Sendov Problem*
 - **Authors**: Dragomir Grozev, Nikolai Nikolov
 - **Copyright**: Copyright © 2026 Dragomir Grozev and Nikolai Nikolov (retained by the authors under CC BY 4.0)
-- **Source**: [https://arxiv.org/abs/2608.30284](https://arxiv.org/abs/2608.30284) (`arXiv:2608.30284` v1, `math.CV`, dated 2026-08-31; LaTeX source in `Sendov_converse_problem.tex`)
+- **Source**: [https://arxiv.org/abs/2608.30284](https://arxiv.org/abs/2608.30284) (`arXiv:2608.30284v1` v1, `math.CV`, dated 2026-08-31; LaTeX source in `Sendov_converse_problem.tex`)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0), [https://creativecommons.org/licenses/by/4.0/](https://creativecommons.org/licenses/by/4.0/) (legal code: [https://creativecommons.org/licenses/by/4.0/legalcode](https://creativecommons.org/licenses/by/4.0/legalcode))
 - **Disclaimer of Warranties**: The source work and this formalization are provided as-is, without warranties of any kind (see Section 5 of CC BY 4.0, [https://creativecommons.org/licenses/by/4.0/legalcode#s5](https://creativecommons.org/licenses/by/4.0/legalcode#s5)).
 - **Modifications / Adaptation Notice**: This Lean 4 formalization (`Papers/arxiv_2608_30284.lean` and `Papers/arxiv_2608_30284/*.lean`) together with `README.md` is an AI-generated formalization adapted from the source preprint, translating and formalizing its mathematical definitions, theorems, and proofs in Lean 4.

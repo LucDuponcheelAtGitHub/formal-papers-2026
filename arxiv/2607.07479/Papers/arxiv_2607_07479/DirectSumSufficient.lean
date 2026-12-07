@@ -52,87 +52,79 @@ Alessandro Neri, and Beatrice Toesca, *Combinatorial constructions of Schubert s
 
 ## Main declarations
 
-- `SubspaceCode.directSumCode`, `SubspaceCode.directSumCode_def`,
-  `SubspaceCode.mem_directSumCode_iff`, `SubspaceCode.sup_inf_left_eq_of_isCompl`,
-  `SubspaceCode.sup_inf_right_eq_of_isCompl`, `SubspaceCode.ncard_directSumCode`,
-  `SubspaceCode.finrank_mem_directSumCode`, `SubspaceCode.directSumCode_subset_omegaSubspace`,
-  `SubspaceCode.sup_inf_sup_eq_of_isCompl`, `SubspaceCode.finrank_sup_inf_sup_eq_of_isCompl`,
-  `SubspaceCode.isLTIntersectingSet_directSumCode_iff`: direct-sum subspace codes and intersection
-  dimensions.
-- `SubspaceCode.exists_isPartialSpread_beutelspacher_card_eq`,
-  `SubspaceCode.isSpread_of_isPartialSpread_beutelspacher_of_dvd`,
-  `SubspaceCode.exists_isSpread_beutelspacher_card_eq_of_dvd`: Beutelspacher's partial spread
-  theorem and complete-spread divisibility reduction.
-- `SubspaceCode.maxLTIntersectingCardWith_eq_maxCodeCard_of_induce_chromaticNumber_le`,
-  `SubspaceCode.maxLTIntersectingCardWith_eq_maxCodeCard_of_isPartialSpread`,
-  `SubspaceCode.maxLTIntersectingCard_eq_maxCodeCard_of_isPartialSpread`,
-  `SubspaceCode.maxLTIntersectingCardWith_eq_maxCodeCard_of_chromaticNumber_le`,
-  `SubspaceCode.maxLTIntersectingCard_eq_maxCodeCard_of_chromaticNumber_le`,
-  `SubspaceCode.maxLTIntersectingCard_eq_maxCodeCard_of_chromaticNumber_le_beutelspacher`,
-  `SubspaceCode.maxLTIntersectingCard_eq_qBinom_of_ell_eq_sub_one`,
-  `SubspaceCode.exists_maxLTIntersectingCard_eq_maxCodeCard_of_lt`: sufficient conditions for
+- `directSumCode`, `directSumCode_def`, `mem_directSumCode_iff`, `sup_inf_left_eq_of_isCompl`,
+  `sup_inf_right_eq_of_isCompl`, `ncard_directSumCode`, `finrank_mem_directSumCode`,
+  `directSumCode_subset_omegaSubspace`, `sup_inf_sup_eq_of_isCompl`,
+  `finrank_sup_inf_sup_eq_of_isCompl`, `isLTIntersectingSet_directSumCode_iff`: direct-sum subspace
+  codes and intersection dimensions.
+- `exists_isPartialSpread_beutelspacher_card_eq`,
+  `isSpread_of_isPartialSpread_beutelspacher_of_dvd`,
+  `exists_isSpread_beutelspacher_card_eq_of_dvd`: Beutelspacher's partial spread theorem and
+  complete-spread divisibility reduction.
+- `maxLTIntersectingCardWith_eq_maxCodeCard_of_induce_chromaticNumber_le`,
+  `maxLTIntersectingCardWith_eq_maxCodeCard_of_isPartialSpread`,
+  `maxLTIntersectingCard_eq_maxCodeCard_of_isPartialSpread`,
+  `maxLTIntersectingCardWith_eq_maxCodeCard_of_chromaticNumber_le`,
+  `maxLTIntersectingCard_eq_maxCodeCard_of_chromaticNumber_le`,
+  `maxLTIntersectingCard_eq_maxCodeCard_of_chromaticNumber_le_beutelspacher`,
+  `maxLTIntersectingCard_eq_qBinom_of_ell_eq_sub_one`,
+  `exists_maxLTIntersectingCard_eq_maxCodeCard_of_lt`: sufficient conditions for
   $m_q(n, k, u, \ell, t) = A_q(u, \ell, 2(\ell - t))$.
-- `SubspaceCode.chromaticNumber_grassmannGraph_graphPower_of_le`,
-  `SubspaceCode.chromaticNumber_grassmannGraph_graphPower_eq_maxCodeCard_of_le_of_eq_sub_one`,
-  `SubspaceCode.chromaticNumber_induce_grassmannGraph_graphPower_of_le`,
-  `SubspaceCode.chromaticNumber_induce_grassmannGraph_graphPower_eq_maxCodeCard_of_le`:
+- `chromaticNumber_grassmannGraph_graphPower_of_le`,
+  `chromaticNumber_grassmannGraph_graphPower_eq_maxCodeCard_of_le_of_eq_sub_one`,
+  `chromaticNumber_induce_grassmannGraph_graphPower_of_le`,
+  `chromaticNumber_induce_grassmannGraph_graphPower_eq_maxCodeCard_of_le`:
   complete-power chromatic reductions.
-- `SubspaceCode.lt_sub_sub_iff_lt_add_div`,
-  `SubspaceCode.lt_sub_sub_iff_lt_sub_sub_mul`,
-  `SubspaceCode.complete_exponent_lt_iff_mul_lt`,
-  `SubspaceCode.complete_exponent_lt_iff_lt_add_div`: algebraic parameter equivalences.
-- `SubspaceCode.maxLTIntersectingCard_zmod_two_fin_six_three_three_two_one`,
-  `SubspaceCode.exists_isPartialSpread_beutelspacher_zmod_two_fin_five_two`,
-  `SubspaceCode.directSumCode_zmod_two_fin_five_three_two_two_one_witness`,
-  `SubspaceCode.directSumCode_zmod_two_fin_five_two_two_one_zero_witness`: concrete witnesses over
-  `ZMod 2`.
+- `lt_sub_sub_iff_lt_add_div`, `lt_sub_sub_iff_lt_sub_sub_mul`,
+  `complete_exponent_lt_iff_mul_lt`, `complete_exponent_lt_iff_lt_add_div`: algebraic parameter
+  equivalences.
+- `maxLTIntersectingCard_zmod_two_fin_six_three_three_two_one`,
+  `exists_isPartialSpread_beutelspacher_zmod_two_fin_five_two`,
+  `directSumCode_zmod_two_fin_five_three_two_two_one_witness`,
+  `directSumCode_zmod_two_fin_five_two_two_one_zero_witness`: concrete witnesses over `ZMod 2`.
 
 ## Source correspondence
 
 - `combinatorial_constructions_Schubert.tex`
   (Section 3, and Subsection 3.1):
-  - Section 3.0 (Direct-sum construction): `SubspaceCode.directSumCode`,
-    `SubspaceCode.sup_inf_left_eq_of_isCompl`, `SubspaceCode.ncard_directSumCode`,
-    `SubspaceCode.finrank_mem_directSumCode`, `SubspaceCode.directSumCode_subset_omegaSubspace`,
-    `SubspaceCode.isLTIntersectingSet_directSumCode_iff`.
-  - `\label{lem:dim(S1capS2)}`: `SubspaceCode.sup_inf_sup_eq_of_isCompl`,
-    `SubspaceCode.finrank_sup_inf_sup_eq_of_isCompl`.
-  - `\label{thm:beutelspacher_partial_spread}` and Remark ($m \mid n$):
-    `SubspaceCode.exists_isPartialSpread_beutelspacher_card_eq`,
-    `SubspaceCode.isSpread_of_isPartialSpread_beutelspacher_of_dvd`,
-    `SubspaceCode.exists_isSpread_beutelspacher_card_eq_of_dvd`.
-  - `\label{prop:partial_spread_simple}`:
-    `SubspaceCode.maxLTIntersectingCardWith_eq_maxCodeCard_of_isPartialSpread`,
-    `SubspaceCode.maxLTIntersectingCard_eq_maxCodeCard_of_isPartialSpread`.
-  - `\label{prop:chi_small_is_sufficient}`:
-    `SubspaceCode.maxLTIntersectingCardWith_eq_maxCodeCard_of_chromaticNumber_le`,
-    `SubspaceCode.maxLTIntersectingCard_eq_maxCodeCard_of_chromaticNumber_le`.
-  - `\label{rem:strengthening_chi_subgraph}`:
-    `SubspaceCode.maxLTIntersectingCardWith_eq_maxCodeCard_of_induce_chromaticNumber_le`.
-  - `\label{cor:partial_spread_condition}`:
-    `SubspaceCode.maxLTIntersectingCard_eq_maxCodeCard_of_chromaticNumber_le_beutelspacher`.
-  - `\label{cor:ell=k-1_}`:
-    `SubspaceCode.maxLTIntersectingCard_eq_qBinom_of_ell_eq_sub_one`.
-  - `\label{cor:asymptotic_general_ell}`:
-    `SubspaceCode.exists_maxLTIntersectingCard_eq_maxCodeCard_of_lt`.
-  - Remarks on complete powers and parameter inequalities:
-    `SubspaceCode.chromaticNumber_grassmannGraph_graphPower_of_le`,
-    `SubspaceCode.chromaticNumber_grassmannGraph_graphPower_eq_maxCodeCard_of_le_of_eq_sub_one`,
-    `SubspaceCode.chromaticNumber_induce_grassmannGraph_graphPower_of_le`,
-    `SubspaceCode.chromaticNumber_induce_grassmannGraph_graphPower_eq_maxCodeCard_of_le`,
-    `SubspaceCode.lt_sub_sub_iff_lt_add_div`,
-    `SubspaceCode.lt_sub_sub_iff_lt_sub_sub_mul`,
-    `SubspaceCode.complete_exponent_lt_iff_mul_lt`,
-    `SubspaceCode.complete_exponent_lt_iff_lt_add_div`.
+  - Section 3.0 (Direct-sum construction, lines 514–552): `directSumCode`,
+    `sup_inf_left_eq_of_isCompl`, `ncard_directSumCode`, `finrank_mem_directSumCode`,
+    `directSumCode_subset_omegaSubspace`, `isLTIntersectingSet_directSumCode_iff`.
+  - Lemma 3.1 (lines 556–561): `sup_inf_sup_eq_of_isCompl`, `finrank_sup_inf_sup_eq_of_isCompl`.
+  - Theorem 3.2 (lines 611–617) and Remark 3.3 (lines 619–629, $m \mid n$):
+    `exists_isPartialSpread_beutelspacher_card_eq`,
+    `isSpread_of_isPartialSpread_beutelspacher_of_dvd`,
+    `exists_isSpread_beutelspacher_card_eq_of_dvd`.
+  - Proposition 3.4 (lines 634–640):
+    `maxLTIntersectingCardWith_eq_maxCodeCard_of_isPartialSpread`,
+    `maxLTIntersectingCard_eq_maxCodeCard_of_isPartialSpread`.
+  - Theorem 3.5 (lines 690–696):
+    `maxLTIntersectingCardWith_eq_maxCodeCard_of_chromaticNumber_le`,
+    `maxLTIntersectingCard_eq_maxCodeCard_of_chromaticNumber_le`.
+  - Remark 3.6 (lines 744–747):
+    `maxLTIntersectingCardWith_eq_maxCodeCard_of_induce_chromaticNumber_le`.
+  - Corollary 3.7 (lines 751–762):
+    `maxLTIntersectingCard_eq_maxCodeCard_of_chromaticNumber_le_beutelspacher`.
+  - Corollary 3.8 (lines 778–783): `maxLTIntersectingCard_eq_qBinom_of_ell_eq_sub_one`.
+  - Theorem 3.9 (lines 798–808): `exists_maxLTIntersectingCard_eq_maxCodeCard_of_lt`.
+  - Remarks 3.10–3.11 (lines 844–898, complete powers and parameter inequalities):
+    `chromaticNumber_grassmannGraph_graphPower_of_le`,
+    `chromaticNumber_grassmannGraph_graphPower_eq_maxCodeCard_of_le_of_eq_sub_one`,
+    `chromaticNumber_induce_grassmannGraph_graphPower_of_le`,
+    `chromaticNumber_induce_grassmannGraph_graphPower_eq_maxCodeCard_of_le`,
+    `lt_sub_sub_iff_lt_add_div`, `lt_sub_sub_iff_lt_sub_sub_mul`,
+    `complete_exponent_lt_iff_mul_lt`, `complete_exponent_lt_iff_lt_add_div`.
 
 ## Formalization Notes
 
 None.
 -/
 
-@[expose] public section
+public section
 
-namespace SubspaceCode
+namespace Papers.arxiv_2607_07479
+
+open SubspaceCode
 
 /-! ### 1. Direct-Sum Construction and Intersection Formula -/
 
@@ -142,16 +134,16 @@ variable {F V : Type*} [DivisionRing F] [AddCommGroup V] [Module F V]
 
 /-- The **direct-sum code** $\mathcal{S}_\varphi = \{A \sqcup \varphi(A) \mid A \in \mathcal{A}\}$
 associated with a family of subspaces `𝒜` and a map `φ : Submodule F V → Submodule F V`. -/
-def directSumCode (𝒜 : Set (Submodule F V)) (φ : Submodule F V → Submodule F V) :
+@[expose] def directSumCode (𝒜 : Set (Submodule F V)) (φ : Submodule F V → Submodule F V) :
     Set (Submodule F V) :=
   (fun A ↦ A ⊔ φ A) '' 𝒜
 
-/-- Definitional expansion of `SubspaceCode.directSumCode`. -/
+/-- Definitional expansion of `directSumCode`. -/
 theorem directSumCode_def (𝒜 : Set (Submodule F V)) (φ : Submodule F V → Submodule F V) :
     directSumCode 𝒜 φ = (fun A ↦ A ⊔ φ A) '' 𝒜 :=
   rfl
 
-/-- Membership characterization for `SubspaceCode.directSumCode`. -/
+/-- Membership characterization for `directSumCode`. -/
 @[simp, grind =]
 theorem mem_directSumCode_iff {𝒜 : Set (Submodule F V)} {φ : Submodule F V → Submodule F V}
     {S : Submodule F V} :
@@ -1337,4 +1329,4 @@ theorem directSumCode_zmod_two_fin_five_two_two_one_zero_witness :
 
 end ConcreteWitnesses
 
-end SubspaceCode
+end Papers.arxiv_2607_07479

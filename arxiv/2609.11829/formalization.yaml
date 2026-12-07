@@ -4,7 +4,7 @@ version: "v0.4"
 
 project:
   name: "arxiv-2609.11829"
-  description: "Lean 4 formalization of \"WFDroneBench: A Benchmark for Sensor Placement and Drone Routing for Wildfire Detection\" (arXiv:2609.11829v1)."
+  description: "Lean 4 formalization of \"WFDroneBench: A Benchmark for Sensor Placement and Drone Routing for Wildfire Detection\" (arXiv:2609.11829v3)."
   authors:
     - "Google DeepMind"
   license: "Apache-2.0"
@@ -17,16 +17,17 @@ sources:
       - "Danique de Moor"
       - "Ana Trišović"
       - "Dimitris Bertsimas"
-    id: "https://arxiv.org/abs/2609.11829v1"
+    id: "https://arxiv.org/abs/2609.11829v3"
     type: "article"
     relationship: "formalizes"
     license: "CC-BY-4.0"
     license_url: "https://creativecommons.org/licenses/by/4.0/"
     author_endorsement: "not-contacted"
     year: 2026
-    url: "https://arxiv.org/abs/2609.11829v1"
+    url: "https://arxiv.org/abs/2609.11829v3"
     source_category: "arxiv"
-    arxiv: "2609.11829v1"
+    arxiv: "2609.11829"
+    arxiv_version: "v3"
     submitted_date: "2026-09-17"
     updated_date: "2026-09-18"
 

@@ -1,5 +1,7 @@
 # Improved Bohr Inequalities Involving Fréchet Derivatives in Banach Spaces (`arXiv:2607.25269`)
 
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of the paper *"Improved Bohr inequalities involving Fréchet derivatives associated with Holomorphic mappings in Banach spaces"* by Nabadwip Sarkar and Pradip Das.
 
 ## Formalization Notes
@@ -41,7 +43,7 @@ Notes on mathematical discrepancies observed while formalizing `Banach_4_S_file_
 * **Title**: Improved Bohr inequalities involving Fréchet derivatives associated with Holomorphic mappings in Banach spaces
 * **Authors**: Nabadwip Sarkar, Pradip Das
 * **Copyright**: Copyright © 2026 Nabadwip Sarkar and Pradip Das (retained by the authors under the Creative Commons Attribution 4.0 International License).
-* **Source**: <https://arxiv.org/abs/2607.25269> (`arXiv:2607.25269`, v2, staged LaTeX source `Banach_4_S_file_.tex`, dated 2026-09-04).
+* **Source**: <https://arxiv.org/abs/2607.25269> (`arXiv:2607.25269v2`, v2, staged LaTeX source `Banach_4_S_file_.tex`, dated 2026-09-04).
 * **Source Paper License**: Creative Commons Attribution 4.0 International (`CC BY 4.0`) — <https://creativecommons.org/licenses/by/4.0/> (full legal code: <https://creativecommons.org/licenses/by/4.0/legalcode>).
 * **Disclaimer of Warranties**: The source work is provided as-is without warranties of any kind, as set forth in Section 5 of CC BY 4.0 (<https://creativecommons.org/licenses/by/4.0/legalcode>).
 * **Modifications / Adaptation Notice**: These Lean 4 modules, together with `README.md`, are an AI-generated formalization adapted from the source preprint, translating its definitions, mathematical statements, and proofs into Lean 4. No endorsement by or affiliation with the original authors or copyright holders is implied.

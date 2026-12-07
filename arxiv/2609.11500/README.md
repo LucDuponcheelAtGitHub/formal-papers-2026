@@ -1,14 +1,17 @@
-# A Counterexample to an Eternal Domination Conjecture (`arXiv:2609.11500`)
+# A Counterexample to an Eternal Domination Conjecture (`arXiv:2609.11500v1`)
+
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
 
 Lean 4 formalization of Tom Adamczewski and William F. Klostermeyer, *"A Counterexample to an
-Eternal Domination Conjecture"* (`arXiv:2609.11500`, 2026-09-10), proved under standard Lean
-axioms (`propext`, `Classical.choice`, `Quot.sound`).
+Eternal Domination Conjecture"* (`arXiv:2609.11500v1`, submitted 2026-09-10, updated 2026-09-11),
+proved under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`).
 
 ## Formalization Notes
 
 The notes below record four localized statement discrepancies in Section 3 of Tom Adamczewski and
 William F. Klostermeyer, *"A Counterexample to an Eternal Domination Conjecture"*,
-`arXiv:2609.11500` (2026-09-10, https://arxiv.org/abs/2609.11500; compiled source
+`arXiv:2609.11500v1` (submitted 2026-09-10, updated 2026-09-11,
+https://arxiv.org/abs/2609.11500v1; compiled source
 `counterexample.tex`). None of these discrepancies affect the
 validity of the paper's main result: the complement $G = \overline{H}$ of the $243$-vertex
 Berlekamp–van Lint–Seidel graph satisfies $\gamma(G) = \gamma^\infty(G) = 3 < 6 \le \theta(G)$,
@@ -21,7 +24,7 @@ All counterexamples and amended statements below are proved under standard Lean 
 
 ### 1. Domination Number Written for $H$ Instead of $G = \overline{H}$
 
-- **Source location**: `arXiv:2609.11500`, Section 3, `counterexample.tex`, line 170:
+- **Source location**: `arXiv:2609.11500v1`, Section 3, `counterexample.tex`, line 170:
   > *"Let $H$ be the Berlekamp-van Lint-Seidel graph: a strongly regular graph with 243 vertices
   > with each vertex having degree 22. ... Let $G=(V, E)$ be the complement of this graph. It is
   > easy to write a short computer program to verify that $\gamma(H) = 3$."*
@@ -44,7 +47,7 @@ All counterexamples and amended statements below are proved under standard Lean 
 
 ### 2. Complement Strongly Regular Valency Written as $198$ Instead of $220$
 
-- **Source location**: `arXiv:2609.11500`, Section 3, `counterexample.tex`, lines
+- **Source location**: `arXiv:2609.11500v1`, Section 3, `counterexample.tex`, lines
   170–171:
   > *"In fact, since $H$ is strongly regular with parameters $(243, 22, 1, 2)$, $G$ is strongly
   > regular with parameters $(243, 198, 199, 200)$."*
@@ -69,7 +72,7 @@ All counterexamples and amended statements below are proved under standard Lean 
 
 ### 3. Delsarte–Hoffman Clique Inequality Stated for Arbitrary Regular Graphs
 
-- **Source location**: `arXiv:2609.11500`, Section 3, `counterexample.tex`, lines
+- **Source location**: `arXiv:2609.11500v1`, Section 3, `counterexample.tex`, lines
   181–185:
   > *"$G$ is $220$-regular and its smallest eigenvalue is $s=-5$. Applying the Delsarte-Hoffman's
   > bound [2] for the clique number of a regular graph: $\omega(G) \le 1 - \frac{k}{s}$, where $k$
@@ -110,7 +113,7 @@ All counterexamples and amended statements below are proved under standard Lean 
 
 ### 4. Clique Bound Written as $\omega(H) \le 45$ in the Deduction of $\theta(G) \ge 5$
 
-- **Source location**: `arXiv:2609.11500`, Section 3, `counterexample.tex`, lines
+- **Source location**: `arXiv:2609.11500v1`, Section 3, `counterexample.tex`, lines
   194–199:
   > *"Substituting gives $\omega(G) \le 1 - \frac{220}{-5} = 1 + 44 = 45$. Therefore
   > $\omega(H) \le 45$, which implies $\theta(G) \ge 5$."*
@@ -143,7 +146,7 @@ All counterexamples and amended statements below are proved under standard Lean 
 - **Title**: *A Counterexample to an Eternal Domination Conjecture*
 - **Author(s)**: Tom Adamczewski, William F. Klostermeyer
 - **Copyright**: Copyright © 2026 Tom Adamczewski, William F. Klostermeyer (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2609.11500 (`arXiv:2609.11500`, 2026-09-10); arXiv math.CO (2026)
+- **Source**: https://arxiv.org/abs/2609.11500v1 (`arXiv:2609.11500v1`, submitted 2026-09-10, updated 2026-09-11); arXiv math.CO (2026)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: The Lean 4 modules under `Papers/arxiv_2609_11500/` and companion `README.md` are an AI-generated mathematical formalization adapted from the source preprint (including conceptual algebraic proofs replacing the preprint's external Python computer search and formal repairs of minor Section 3 statement discrepancies documented in `## Formalization Notes`). No endorsement by or affiliation with the original authors or copyright holders is implied.
@@ -152,12 +155,12 @@ All counterexamples and amended statements below are proved under standard Lean 
 
 Every definition, general bound, concrete small-graph example, spectral calculation, clique-covering
 estimate, dominating-triple enumeration, eternal domination argument, and main theorem proved in
-`arXiv:2609.11500` is formalized on canonical `SimpleGraph` carriers under standard Lean axioms
+`arXiv:2609.11500v1` is formalized on canonical `SimpleGraph` carriers under standard Lean axioms
 (`propext`, `Classical.choice`, `Quot.sound` — zero custom axioms and zero unproved
 conjecture assumptions on the main theorems):
 
 - **Algebraic proof in place of computer search**: Where Section 3 and the Appendix of
-  `arXiv:2609.11500` invoke an external Python script to enumerate the $1{,}987{,}821$ dominating
+  `arXiv:2609.11500v1` invoke an external Python script to enumerate the $1{,}987{,}821$ dominating
   triples of $G = \overline{H}$ and check that every unoccupied vertex attack can be defended,
   `Papers/arxiv_2609_11500/EternalCounterexample.lean` proves both claims conceptually for all
   twelve coordinate punctures $i \in \mathrm{Fin}\ 12$ of the extended ternary Golay code using the
@@ -168,9 +171,9 @@ conjecture assumptions on the main theorems):
   of $10$- and $11$-vertex graphs with $\gamma^\infty < \theta$, and the special cases of the
   $\gamma$–$\theta$ Conjecture for triangle-free graphs, graphs of maximum degree at most $3$, and
   planar graphs established in cited papers) are external background survey remarks rather than
-  proved results of `arXiv:2609.11500`.
+  proved results of `arXiv:2609.11500v1`.
 - **Statement discrepancies**: Four localized typographical/statement discrepancies in Section 3 of
-  `arXiv:2609.11500` are documented with compiling counterexamples and sharp amended theorems in
+  `arXiv:2609.11500v1` are documented with compiling counterexamples and sharp amended theorems in
   `## Formalization Notes` and `Papers/arxiv_2609_11500/Errata.lean`. None affect the paper's main disproof of
   the $\gamma$–$\theta$ Conjecture.
 

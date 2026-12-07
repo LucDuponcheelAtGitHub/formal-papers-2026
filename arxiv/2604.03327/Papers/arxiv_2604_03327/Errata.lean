@@ -18,7 +18,7 @@ public import Papers.arxiv_2604_03327.TableOne
 Formalizes rigorous disproofs, quantitative rational enclosures, and repaired hypergeometric
 identities for the three discrepant series entries in Section 5 (the unnumbered display following
 Eq. (5.1), and Table 1) of Roman Le Lan, *Series for $1/\pi$ arising from Cauchy product*
-(`arXiv:2604.03327v1`):
+(`arXiv:2604.03327v2`):
 
 1. **Section 5, p. 4 (unnumbered display following Eq. (5.1)) & Table 1, Col 2, Row 2
    (`a = 16854, b = 985, q = -1/250000`)**:
@@ -64,7 +64,7 @@ Eq. (5.1), and Table 1) of Roman Le Lan, *Series for $1/\pi$ arising from Cauchy
 
 ## Source correspondence
 
-* `arXiv:2604.03327v1`, Section 5 (Eq. (5.1) and the unnumbered display following Eq. (5.1))
+* `arXiv:2604.03327v2`, Section 5 (Eq. (5.1) and the unnumbered display following Eq. (5.1))
   and Table 1 (Col 1 Row 3, Col 2 Row 2, Col 2 Row 4). See also `README.md#formalization-notes`.
 -/
 

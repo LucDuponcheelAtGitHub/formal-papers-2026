@@ -3,8 +3,8 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Richard De la cruz, Rakib Mondal, Wladimir
    Neves, "Wave interactions and stability of Riemann solutions for a nonautonomous
-   Chromatography-type system of Langmuir isotherm", arXiv:2607.29029,
-   https://arxiv.org/abs/2607.29029. Original paper copyright (c) 2026 the author(s), licensed
+   Chromatography-type system of Langmuir isotherm", arXiv:2607.29029v1,
+   https://arxiv.org/abs/2607.29029v1. Original paper copyright (c) 2026 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
    statements and proofs translated and formalized in Lean 4; no endorsement by the original
@@ -35,8 +35,9 @@ bounds, and locally finite signed Radon measures (`case7SolVMeasure`, `case7SolW
 * `Papers.arxiv_2607_29029.case7_alpha_at_tau1`,
   `Papers.arxiv_2607_29029.case7_alpha_at_tau2`: delta-shock weights at `t₁` and `t₂`.
 * `Papers.arxiv_2607_29029.hasDerivAt_case7_penetration_speed`,
-  `Papers.arxiv_2607_29029.case7_penetration_accel_pos`: closed-form acceleration and positivity
-  `d²x_{δ₁}/dt² > 0` during rarefaction penetration.
+  `Papers.arxiv_2607_29029.case7_penetration_accel_pos`,
+  `Papers.arxiv_2607_29029.not_case7_penetration_accel_pos_of_neg_sigma`: closed-form
+  acceleration, positivity `d²x_{δ₁}/dt² > 0` under `0 ≤ σ t`, and negative-`σ` counterexample.
 * `Papers.arxiv_2607_29029.case7_splitDelta_rh_pairing_eq`,
   `Papers.arxiv_2607_29029.case7_splitCurveDelta_flux_eq`,
   `Papers.arxiv_2607_29029.case7_splitDelta_rh_solve`: split-delta Rankine–Hugoniot equations
@@ -44,18 +45,21 @@ bounds, and locally finite signed Radon measures (`case7SolVMeasure`, `case7SolW
 * `Papers.arxiv_2607_29029.case7SolV`, `Papers.arxiv_2607_29029.case7SolWReg`,
   `Papers.arxiv_2607_29029.case7DeltaCurve`, `Papers.arxiv_2607_29029.case7DeltaWeight`,
   `Papers.arxiv_2607_29029.case7SolVMeasure`, `Papers.arxiv_2607_29029.case7SolWMeasure`:
-  unified solution fields and post-exit wave structure `\label{sol_case7}`.
+  unified solution fields and post-exit wave structure (Section 3, Eq. (51)).
 
 ## Source correspondence
 
-* Case 7 delta-shock penetration kinematics, positive acceleration (`\label{spd_upsilon1}`,
-  `main.tex` line 1030), split-delta Rankine–Hugoniot equations, and post-exit
-  solution `\label{sol_case7}`: Section 3, `\label{case7}`–`\label{sol_case7}` (`main.tex`,
-  lines 988–1103).
+* Case 7 delta-shock penetration kinematics, positive acceleration (Section 3, Eqs. (42), (44) and
+  unnumbered acceleration display at `main.tex` line 1030), split-delta Rankine–Hugoniot
+  equations, and post-exit solution (Section 3, Case 7, Eqs. (41)–(51), `main.tex` lines 988–1103).
 
 ## Formalization Notes
 
-None.
+* Section 3, Case 7 (`main.tex` line 1030): asserts `d²x/dt² > 0` along the penetrating delta
+  shock without explicitly stating `0 ≤ σ(t)`. `case7_penetration_accel_pos` makes `0 ≤ σ t`
+  explicit, and `not_case7_penetration_accel_pos_of_neg_sigma` constructs a concrete negative-`σ`
+  counterexample (`σ(t) ≡ -(1 / 100)`) strictly inside the Case 7 penetration region where
+  `d²x/dt² < 0`.
 -/
 
 public section
@@ -629,6 +633,117 @@ theorem case7Curve2_postExit {vMid vPlus ε τ : ℝ} (hvPlus : 0 < vPlus) (hv :
   · rw [charCurve1_contactExitTau hvPlus ε, contactAfterExitX_def, sub_self, zero_div, add_zero,
       max_self]
   · exact max_eq_left (charCurve1_lt_contactAfterExitX hvPlus hgt).le
+
+/-- Counterexample showing that `0 ≤ σ t` is genuinely needed in `case7_penetration_accel_pos`
+(`main.tex` line 1030): for the smooth constant negative rate `σ(t) ≡ -(1 / 100)`, `vMid = 1`,
+`vPlus = 1 / 4`, `ε = 1 / 2`, and `t = 100 * Real.log (5 / 4)`, the trajectory lies strictly
+inside the physical Case 7 penetration region (`contactEntryTau vMid ε = 4 < rescaledTime σ t = 20
+< 25 = contactExitTau vMid vPlus ε`, `case7Curve0 = contactPenetrationX`, and
+`vPlus < V_r < vMid`), yet the penetrating delta shock decelerates (`d²x_{δ₁}/dt² < 0`). -/
+theorem not_case7_penetration_accel_pos_of_neg_sigma :
+    let σ : ℝ → ℝ := fun _ ↦ -(1 / 100 : ℝ)
+    let vMid : ℝ := 1
+    let vPlus : ℝ := 1 / 4
+    let ε : ℝ := 1 / 2
+    let t : ℝ := 100 * Real.log (5 / 4)
+    Continuous σ ∧ 0 < vPlus ∧ vPlus < vMid ∧ 0 < ε ∧ 0 < t ∧
+      contactEntryTau vMid ε < rescaledTime σ t ∧
+      rescaledTime σ t < contactExitTau vMid vPlus ε ∧
+      case7Curve0 vMid vPlus ε (rescaledTime σ t) =
+        contactPenetrationX vMid ε (rescaledTime σ t) ∧
+      vPlus < rarefactionStateV ε (contactPenetrationX vMid ε (rescaledTime σ t))
+        (rescaledTime σ t) ∧
+      rarefactionStateV ε (contactPenetrationX vMid ε (rescaledTime σ t))
+        (rescaledTime σ t) < vMid ∧
+      deriv (fun s ↦ 1 / ((1 + rarefactionStateV ε (contactPenetrationX vMid ε
+        (rescaledTime σ s)) (rescaledTime σ s)) * dampingFactor σ s)) t < 0 := by
+  intro σ vMid vPlus ε t
+  have hσ : Continuous σ := continuous_const
+  have hvPlus : (0 : ℝ) < vPlus := by norm_num [vPlus]
+  have hv : vPlus < vMid := by norm_num [vPlus, vMid]
+  have hvMid : (0 : ℝ) < vMid := hvPlus.trans hv
+  have hε : (0 : ℝ) < ε := by norm_num [ε]
+  have ht : 0 < t := mul_pos (by norm_num) (Real.log_pos (by norm_num))
+  have hh_val : ∀ s : ℝ, dampingFactor σ s = Real.exp (s / 100) := fun s ↦ by
+    rw [dampingFactor_def, intervalIntegral.integral_const, smul_eq_mul]
+    congr 1; ring
+  have hht : dampingFactor σ t = 5 / 4 := by
+    rw [hh_val t]
+    dsimp only [t]
+    rw [show 100 * Real.log (5 / 4) / 100 = Real.log (5 / 4) by ring,
+      Real.exp_log (by norm_num)]
+  have hτ_val : rescaledTime σ t = 20 := by
+    rw [rescaledTime_def]
+    have hd : ∀ s ∈ Set.uIcc (0 : ℝ) t,
+        HasDerivAt (fun u : ℝ ↦ -100 * Real.exp (-u / 100)) (dampingFactor σ s)⁻¹ s := by
+      intro s _
+      rw [hh_val s, ← Real.exp_neg]
+      have h1 : HasDerivAt (fun u : ℝ ↦ -u / 100) (-(1 / 100 : ℝ)) s :=
+        ((hasDerivAt_id s).neg.div_const (100 : ℝ)).congr_deriv (by ring)
+      have h2 := (Real.hasDerivAt_exp _).comp s h1
+      exact (h2.const_mul (-100 : ℝ)).congr_deriv (by
+        rw [show -(s / 100) = -s / 100 by ring]; ring)
+    rw [intervalIntegral.integral_eq_sub_of_hasDerivAt hd
+      (((continuous_dampingFactor hσ).inv₀
+        (fun s ↦ dampingFactor_ne_zero σ s)).intervalIntegrable 0 t)]
+    dsimp only [t]
+    rw [show -(100 * Real.log (5 / 4)) / 100 = -Real.log (5 / 4) by ring,
+      Real.exp_neg, Real.exp_log (by norm_num)]
+    simp only [neg_zero, zero_div, Real.exp_zero]
+    norm_num
+  have hentry : contactEntryTau vMid ε = 4 := by
+    rw [contactEntryTau_def]; norm_num [vMid, ε]
+  have hexit : contactExitTau vMid vPlus ε = 25 := by
+    rw [contactExitTau_def]; norm_num [vMid, vPlus, ε]
+  have hτ_entry : contactEntryTau vMid ε < rescaledTime σ t := by
+    rw [hentry, hτ_val]; norm_num
+  have hτ_exit : rescaledTime σ t < contactExitTau vMid vPlus ε := by
+    rw [hexit, hτ_val]; norm_num
+  have hτ : 2 * ε * vMid < rescaledTime σ t := by
+    rw [hτ_val]; norm_num [ε, vMid]
+  have hcurve : case7Curve0 vMid vPlus ε (rescaledTime σ t) =
+      contactPenetrationX vMid ε (rescaledTime σ t) :=
+    case7Curve0_penetration hv hτ_entry.le (fun h ↦ not_le_of_gt hτ_exit h.2)
+  have h2ev : 2 * ε * vMid = 1 := by norm_num [ε, vMid]
+  have hsq2ev : Real.sqrt (2 * ε * vMid) = 1 := by rw [h2ev, Real.sqrt_one]
+  have hsq20_gt4 : (4 : ℝ) < Real.sqrt 20 := by
+    rw [← Real.sqrt_sq (by norm_num : (0 : ℝ) ≤ 4)]
+    exact Real.sqrt_lt_sqrt (by norm_num) (by norm_num)
+  have hsq20_lt5 : Real.sqrt 20 < 5 := by
+    rw [← Real.sqrt_sq (by norm_num : (0 : ℝ) ≤ 5)]
+    exact Real.sqrt_lt_sqrt (by norm_num) (by norm_num)
+  have hVr_eq :
+      rarefactionStateV ε (contactPenetrationX vMid ε (rescaledTime σ t)) (rescaledTime σ t) =
+        1 / (Real.sqrt 20 - 1) := by
+    rw [rarefactionStateV_contactPenetrationX hvMid hε hτ, hsq2ev, hτ_val]
+  have hVr_gt :
+      vPlus <
+        rarefactionStateV ε (contactPenetrationX vMid ε (rescaledTime σ t)) (rescaledTime σ t) := by
+    rw [hVr_eq, show vPlus = 1 / 4 by rfl, lt_div_iff₀ (by linarith)]
+    linarith
+  have hVr_lt :
+      rarefactionStateV ε (contactPenetrationX vMid ε (rescaledTime σ t)) (rescaledTime σ t) <
+        vMid := by
+    rw [hVr_eq, show vMid = 1 by rfl, div_lt_one (by linarith)]
+    linarith
+  refine ⟨hσ, hvPlus, hv, hε, ht, hτ_entry, hτ_exit, hcurve, hVr_gt, hVr_lt, ?_⟩
+  rw [(hasDerivAt_case7_penetration_speed hσ hvMid hε hτ).deriv]
+  have hsqrt_eq := (case7_penetration_speed_eq σ hvMid hε hτ).2
+  rw [hsqrt_eq, hsq2ev, hτ_val, hht]
+  have hsq20_pos : 0 < Real.sqrt 20 := by linarith
+  have hrpow : (20 : ℝ) ^ ((3 : ℝ) / 2) = 20 * Real.sqrt 20 := by
+    rw [Real.sqrt_eq_rpow, show ((3 : ℝ) / 2) = 1 + (1 / 2 : ℝ) by norm_num,
+      Real.rpow_add (by norm_num), Real.rpow_one]
+  rw [hrpow]
+  have hσt : σ t = -(1 / 100 : ℝ) := rfl
+  rw [hσt]
+  have hsimp :
+      -(1 / 100 : ℝ) / (5 / 4) * (1 - 1 / Real.sqrt 20) +
+          1 / (2 * (5 / 4) ^ 2) * (1 / (20 * Real.sqrt 20)) =
+        (3 - Real.sqrt 20) / (125 * Real.sqrt 20) := by
+    field_simp [hsq20_pos.ne']; ring
+  rw [hsimp]
+  exact div_neg_of_neg_of_pos (by linarith) (by positivity)
 
 /-- First-component global solution `v(x, t)` in Regime D2 (`vMinus = 0`, `0 ≤ vPlus < vMid`),
 taking the right-hand limit along the delta-shock trajectory `case7Curve0`. -/

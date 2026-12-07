@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Xuan Gong, Dekui Peng, "Cofinal types of
-   topological groups", arXiv:2605.25445, https://arxiv.org/abs/2605.25445. Original paper
+   topological groups", arXiv:2605.25445v2, https://arxiv.org/abs/2605.25445v2. Original paper
    copyright (c) 2026 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -23,11 +23,10 @@ import Mathlib.Topology.UniformSpace.Basic
 /-!
 # Uniform Covering Trees and Local Bases in Free Uniform Topological Groups
 
-This module formalizes Definition `def` (`\label{def}`) and Nickolas–Tkachenko's local-base
-theorem (`\cite[Theorem 3.6]{NT}`, `CofTypeTopG_revised.tex` lines 892–918) for the free uniform
-topological group $F(X, \mathcal{U})$:
+This module formalizes Definition 3.5 and Theorem 3.6 (Nickolas–Tkachenko, Theorem 3.6,
+`CofTypeTopG_revised.tex` lines 892–918) for the free uniform topological group $F(X, \mathcal{U})$:
 
-1. **Uniform covers and uniform covering trees (`\label{def}`)**: `IsUniformCover`,
+1. **Uniform covers and uniform covering trees (Definition 3.5)**: `IsUniformCover`,
    `UniformCoveringTree` ($\mathrm{UT}(X, \mathcal{U})$), and the branching cover
    `UniformCoveringTree.children` ($C_T(t)$).
 2. **Symmetric alternating word neighborhoods**: `signedWordSet`, `wordNeighborhood` ($W_s$),
@@ -47,12 +46,12 @@ topological group $F(X, \mathcal{U})$:
 
 ## Source correspondence
 
-In `CofTypeTopG_revised.tex` (`arXiv:2605.25445` v2):
+In `CofTypeTopG_revised.tex` (`arXiv:2605.25445v2`):
 
-- `\label{def}` (lines 892–901): `UniformCoveringTree`, `UniformCoveringTree.children`
+- Definition 3.5 (lines 892–901): `UniformCoveringTree`, `UniformCoveringTree.children`
 - Equations (lines 903–914): `wordNeighborhood`, `UniformCoveringTree.wordSet`,
   `seqProductNeighborhood`
-- Theorem (`\cite[Theorem 3.6]{NT}`, lines 916–918):
+- Theorem 3.6 (Nickolas–Tkachenko, Theorem 3.6, lines 916–918):
   `isLocalBase_one_freeUniformTopologicalGroup`
 
 ## Formalization notes
@@ -60,7 +59,7 @@ In `CofTypeTopG_revised.tex` (`arXiv:2605.25445` v2):
 None for the definitions and theorems formalized in this module.
 -/
 
-@[expose] public section
+public section
 
 open Filter Order PaperLib PaperLib.Order PaperLib.UniformSpace Set Topology UniformSpace Uniformity
 open scoped Uniformity
@@ -69,13 +68,14 @@ namespace Papers.arxiv_2605_25445
 
 universe u
 
-/-! ### Uniform covers and uniform covering trees (`\label{def}`) -/
+/-! ### Uniform covers and uniform covering trees (Definition 3.5) -/
 
 section UniformCoveringTrees
 
 /-- A family `𝒞` of subsets of a uniform space `(X, 𝒰)` is a *uniform cover* if there exists an
 entourage `U ∈ uniformity X` such that every `U`-ball `{y | (x, y) ∈ U}` is contained in some
 member of `𝒞`. -/
+@[expose]
 def IsUniformCover (X : Type u) [UniformSpace X] (𝒞 : Set (Set X)) : Prop :=
   ∃ U ∈ uniformity X, ∀ x : X, ∃ A ∈ 𝒞, {y : X | (x, y) ∈ U} ⊆ A
 
@@ -103,6 +103,7 @@ structure UniformCoveringTree (X : Type u) [UniformSpace X] where
 
 /-- The set of children $C_T(t) = \{A \in \mathcal{T} : t^\frown A \in T\}$ of a node `t` in a
 uniform covering tree `T`. -/
+@[expose]
 def UniformCoveringTree.children {X : Type u} [UniformSpace X]
     (T : UniformCoveringTree X) (t : List (Set X)) : Set (Set X) :=
   {A : Set X | (IsOpen A ∧ A.Nonempty) ∧ t ++ [A] ∈ T.carrier}
@@ -121,6 +122,7 @@ lemma UniformCoveringTree.isUniformCover_children {X : Type u} [UniformSpace X]
 
 /-- Signed generator `of x` (for `true`) or `(of x)⁻¹` (for `false`) in
 `FreeUniformTopologicalGroup X`. -/
+@[expose]
 def signedGen {X : Type u} [UniformSpace X] (e : Bool) (x : X) :
     FreeUniformTopologicalGroup X :=
   if e then FreeUniformTopologicalGroup.of x else (FreeUniformTopologicalGroup.of x)⁻¹
@@ -136,6 +138,7 @@ lemma signedGen_false {X : Type u} [UniformSpace X] (x : X) :
 /-- Symmetric alternating product set
 $s(0)^{-\varepsilon(0)} \cdots s(n-1)^{-\varepsilon(n-1)} s(n-1)^{\varepsilon(n-1)} \cdots
 s(0)^{\varepsilon(0)}$ for a fixed sign vector `ε : List Bool`. -/
+@[expose]
 def signedWordSet {X : Type u} [UniformSpace X] :
     List (Set X) → List Bool → Set (FreeUniformTopologicalGroup X)
   | [], _ => {1}
@@ -148,17 +151,20 @@ def signedWordSet {X : Type u} [UniformSpace X] :
 /-- The symmetric alternating word set $W_s = \bigcup_{\varepsilon \in \{-1,1\}^n}
 s(0)^{-\varepsilon(0)} \cdots s(n-1)^{-\varepsilon(n-1)} s(n-1)^{\varepsilon(n-1)} \cdots
 s(0)^{\varepsilon(0)}$. -/
+@[expose]
 def wordNeighborhood {X : Type u} [UniformSpace X] (s : List (Set X)) :
     Set (FreeUniformTopologicalGroup X) :=
   ⋃ (ε : List Bool) (_ : ε.length = s.length), signedWordSet s ε
 
 /-- The tree neighborhood $W_T = \bigcup_{s \in T} W_s$ associated to a uniform covering tree `T`.
 -/
+@[expose]
 def UniformCoveringTree.wordSet {X : Type u} [UniformSpace X]
     (T : UniformCoveringTree X) : Set (FreeUniformTopologicalGroup X) :=
   ⋃ s ∈ T.carrier, wordNeighborhood s
 
 /-- Pointwise set product of a finite list of subsets of a group `G`. -/
+@[expose]
 def setListProd {G : Type*} [Group G] : List (Set G) → Set G
   | [] => {1}
   | U :: L => {g : G | ∃ u ∈ U, ∃ v ∈ setListProd L, g = u * v}
@@ -166,6 +172,7 @@ def setListProd {G : Type*} [Group G] : List (Set G) → Set G
 /-- The sequence product neighborhood
 $O_P = \bigcup_{n \in \omega \setminus \{0\}} \bigcup_{\pi \in \mathrm{Sym}(n)}
 W_{P_{\pi(0)}} \cdots W_{P_{\pi(n-1)}}$ associated to a sequence of uniform covering trees. -/
+@[expose]
 def seqProductNeighborhood {X : Type u} [UniformSpace X]
     (P : ℕ → UniformCoveringTree X) : Set (FreeUniformTopologicalGroup X) :=
   ⋃ (n : ℕ) (_ : 0 < n) (π : Equiv.Perm (Fin n)),

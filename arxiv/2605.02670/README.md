@@ -1,5 +1,7 @@
 # Efficient generation of Gaussian random fields on metric graphs via domain decomposition and mass matrix lumping (`arXiv:2605.02670v1`)
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of the mathematical framework, finite element discretization, mass lumping, Neumann–Neumann domain decomposition, tridiagonal Thomas solver, preconditioned conjugate gradient (PCG) algorithm, and Balakrishnan quadrature pipeline from Kovács, Molnár, and Száraz (`arXiv:2605.02670v1`, submitted `2026-05-04`). All results are proved under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`).
 
 ## Formalization Notes

@@ -34,7 +34,7 @@ import Mathlib.MeasureTheory.Integral.IntervalIntegral.FundThmCalculus
 /-!
 # Local Invariant-Graph Reduction, Quintic Normal Form, and Post-Threshold Moving Branches
 
-Formalizes Sections 4.2, 4.3, and the reduced-equation diagnostics of Appendix B.1 of Stephen
+Formalizes Sections 4.2, 4.3, and the reduced-equation diagnostics of Appendix A.1 and B.1 of
 Wiggins, *Lobe Dynamics, Phase-Space Transport, and Non-Adiabatic Leakage Thresholds in the
 Nonautonomous Kerr-Cat Qubit* (`arXiv:2604.24042v1`) under standard Lean axioms:
 

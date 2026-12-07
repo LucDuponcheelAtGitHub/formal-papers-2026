@@ -2,7 +2,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Abdessatar Souissi, Amenallah Andolsi,
    "AKLT State is Indeed the Observation Process of a causal Hidden quantum Markov Model",
-   arXiv:2605.24431 (v1), https://arxiv.org/abs/2605.24431. Original paper copyright (c) 2026
+   arXiv:2605.24431 (v2), https://arxiv.org/abs/2605.24431. Original paper copyright (c) 2026
    the author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/),
    provided without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
    Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
@@ -15,10 +15,9 @@ public import Papers.arxiv_2605_24431.AKLTState
 # Causal HQMM Realization of the Infinite-Volume AKLT State
 
 This module formalizes Section 3 and the infinite-volume quasi-local
-C*-algebraic state extensions of Definition `\label{CHQMMs}`, Theorem
-`\label{thm:causal-state-kraus}`, and Theorem `\label{thm:AKLT_is_observation_rigorous}` of
+C*-algebraic state extensions of Definition B.1, Theorem 3.1, and Theorem 3.2 of
 Abdessatar Souissi and Amenallah Andolsi, *"AKLT State is Indeed the Observation Process of a
-causal Hidden quantum Markov Model"* (`arXiv:2605.24431v1`), verified under standard Lean axioms.
+causal Hidden quantum Markov Model"* (`arXiv:2605.24431v2`), verified under standard Lean axioms.
 
 ## Main definitions
 
@@ -27,9 +26,9 @@ causal Hidden quantum Markov Model"* (`arXiv:2605.24431v1`), verified under stan
   `Papers.arxiv_2605_24431.CausalHQMM.hiddenWeakState`: local C*-algebra states in
   `TauCeti.stateSpace` induced by a causal HQMM.
 - `Papers.arxiv_2605_24431.akltEmissionExpectation`: AKLT Kraus emission expectation
-  `E_{O,H}(X ⊗ Y) = ∑_{k, l} ⟨k|Y|l⟩ A_k X A_lᴴ` (`\eqref{eq:EOH_def_HQMM}`).
+  `E_{O,H}(X ⊗ Y) = ∑_{k, l} ⟨k|Y|l⟩ A_k X A_lᴴ` (Eq. (14)).
 - `Papers.arxiv_2605_24431.akltHiddenExpectation`: rank-one maximally-mixing hidden transition
-  expectation `E_H(X ⊗ Z) = (1/2) Tr(X) Z` (`\eqref{eq:E_H_def}`).
+  expectation `E_H(X ⊗ Z) = (1/2) Tr(X) Z` (Eq. (16)).
 - `Papers.arxiv_2605_24431.akltInitState` and `Papers.arxiv_2605_24431.akltCausalHQMM`:
   normalized trace state `φ_{H,1} = (1/2) Tr` and the stationary AKLT causal HQMM on
   `B(H_{1/2}) ⊗ B(H_1)`.
@@ -41,17 +40,17 @@ causal Hidden quantum Markov Model"* (`arXiv:2605.24431v1`), verified under stan
   `Papers.arxiv_2605_24431.existsUnique_hiddenInfiniteEmbed`, and
   `Papers.arxiv_2605_24431.CausalHQMM.pullback_jointInfiniteState_observable`: unique extension
   of `ψ_{H,O}` to the bipartite quasi-local C*-algebra `(B_H ⊗ B_O)^{⊗ ℕ}` and identification of
-  its observable marginal `ψ_O = ψ_{H,O}|_{B_O^{⊗ ℕ}}` (`Definition \ref{CHQMMs}`).
-- `Papers.arxiv_2605_24431.causal_state_kraus_infinite_aklt`: Theorem
-  `\label{thm:causal-state-kraus}` (`\eqref{eq:psi-explicit-compact2}`) for the infinite-volume
+  its observable marginal `ψ_O = ψ_{H,O}|_{B_O^{⊗ ℕ}}` (Definition B.1).
+- `Papers.arxiv_2605_24431.causal_state_kraus_infinite_aklt`: Theorem 3.1
+  (Eq. (15)) for the infinite-volume
   joint state `Ψ_{H,O}` on `(B(H_{1/2}) ⊗ B(H_1))^{⊗ ℕ}` with AKLT emission expectations.
 - `Papers.arxiv_2605_24431.akltCausalHQMM_jointLocalFunctional_kron`,
   `Papers.arxiv_2605_24431.akltCausalHQMM_observableLocalFunctional_kron`,
   `Papers.arxiv_2605_24431.akltCausalHQMM_observableLocalFunctional_kron_transposed`,
   `Papers.arxiv_2605_24431.akltCausalHQMM_observableLocalFunctional_eq_akltLocalState`,
   `Papers.arxiv_2605_24431.akltInfiniteState_eq_causalHQMM_observationProcess`, and
-  `Papers.arxiv_2605_24431.exists_aklt_causalHQMM_infinite_realization`: Theorem
-  `\label{thm:AKLT_is_observation_rigorous}` (`\eqref{eq:omega_AKLT_MPS_factorized}`), proving that
+  `Papers.arxiv_2605_24431.exists_aklt_causalHQMM_infinite_realization`: Theorem 3.2
+  (Eq. (19)), proving that
   the infinite-volume AKLT state is the exact observation process of `akltCausalHQMM` both locally
   and on the full quasi-local C*-algebra `B(H_1)^{⊗ ℕ}`.
 -/
@@ -281,7 +280,7 @@ theorem hiddenWeakState_mem_stateSpace (Ξ : CausalHQMM dH dO) (n : ℕ) :
   exact matrixToWeakDual_mem_stateSpace (Ξ.hiddenLocalFunctional_pos n)
     (Ξ.hiddenLocalFunctional_one n)
 
-/-- **Definition `\ref{CHQMMs}` (`\eqref{eq:caus-state-no-sup}`):** unique extension of the
+/-- **Definition B.1 (Eq. (27)):** unique extension of the
 finite-time causal HQMM expectations `Ξ.jointWeakState n` to a state `Ψ_{H,O}` on any
 C*-algebra inductive limit `(A_HO_inf, j_HO)` of `(B_H ⊗ B_O)^{⊗ ℕ}`. -/
 theorem existsUnique_jointInfiniteState (Ξ : CausalHQMM dH dO)
@@ -402,7 +401,7 @@ theorem existsUnique_hiddenInfiniteEmbed {dH dO : ℕ} (hdO : 0 < dO)
   exact ⟨ι_H, ⟨hinj, hι_H⟩, fun β ⟨_, hβ⟩ ↦ huniq β hβ⟩
 
 /-- Restriction `ψ_{H,O}|_{B_O^{⊗ ℕ}} = TauCeti.pullbackFunctional A_O_inf ι_O Ψ_HO` evaluates on
-every local observable `j_O n Y` as `Ξ.observableWeakState n Y` (`Definition \ref{CHQMMs}`). -/
+every local observable `j_O n Y` as `Ξ.observableWeakState n Y` (Definition B.1). -/
 theorem CausalHQMM.pullback_jointInfiniteState_observable {dH dO : ℕ} (Ξ : CausalHQMM dH dO)
     {A_O_inf A_HO_inf : Type*}
     [CStarAlgebra A_O_inf] [PartialOrder A_O_inf] [StarOrderedRing A_O_inf]
@@ -423,7 +422,7 @@ theorem CausalHQMM.pullback_jointInfiniteState_observable {dH dO : ℕ} (Ξ : Ca
 /-! ### 2. AKLT Emission & Hidden Expectations and Theorem 3.1 -/
 
 /-- AKLT emission transition expectation `\mathcal{E}_{O,H} : B_H ⊗ B_O → B_H` defined on
-`X ⊗ Y` by `∑_{k, l} ⟨k|Y|l⟩ A_k X A_lᴴ` (`\eqref{eq:EOH_def_HQMM}`). -/
+`X ⊗ Y` by `∑_{k, l} ⟨k|Y|l⟩ A_k X A_lᴴ` (Eq. (14)). -/
 def akltEmissionExpectation :
     Matrix (Fin 2 × Fin 3) (Fin 2 × Fin 3) ℂ →ₗ[ℂ] Matrix (Fin 2) (Fin 2) ℂ :=
   krausEmissionMap akltA
@@ -432,7 +431,7 @@ def akltEmissionExpectation :
 theorem akltEmissionExpectation_def :
     akltEmissionExpectation = krausEmissionMap akltA := by rfl
 
-/-- Evaluation of `akltEmissionExpectation` on `X ⊗ₖ Y` (`\eqref{eq:EOH_def_HQMM}`). -/
+/-- Evaluation of `akltEmissionExpectation` on `X ⊗ₖ Y` (Eq. (14)). -/
 @[simp]
 theorem akltEmissionExpectation_kron (X : Matrix (Fin 2) (Fin 2) ℂ)
     (Y : Matrix (Fin 3) (Fin 3) ℂ) :
@@ -446,7 +445,7 @@ theorem isTransitionExpectation_akltEmissionExpectation :
     IsTransitionExpectation akltEmissionExpectation := by
   exact isTransitionExpectation_krausEmissionMap sum_akltA_mul_conjTranspose
 
-/-- **Theorem 3.1 (`\label{thm:causal-state-kraus}`, `\eqref{eq:psi-explicit-compact2}`):** for any
+/-- **Theorem 3.1 (Eq. (15)):** for any
 causal HQMM `Ξ : CausalHQMM 2 3` on `(B(H_{1/2}) ⊗ B(H_1))^{⊗ ℕ}` whose emission expectations are
 given by `akltEmissionExpectation`, the infinite-volume joint state `Ψ_{H,O}` evaluates on every
 factorized `n`-site tensor `⨂_{m=0}^{n-1} (a_m ⊗ b_m)` via the nested AKLT Kraus formula. -/
@@ -474,7 +473,7 @@ private def akltHiddenKraus (i : Fin 2) : Matrix (Fin 2) (Fin 2 × Fin 2) ℂ :=
   Matrix.of fun a p ↦ if p.1 = i ∧ p.2 = a then ((Real.sqrt 2 : ℂ))⁻¹ else 0
 
 /-- Maximally-mixing hidden transition expectation `\mathcal{E}_H : B_H ⊗ B_H → B_H` realizing
-`\mathcal{E}_H(X ⊗ Z) = (1/2) Tr(X) Z` (`\eqref{eq:E_H_def}`). -/
+`\mathcal{E}_H(X ⊗ Z) = (1/2) Tr(X) Z` (Eq. (16)). -/
 def akltHiddenExpectation :
     Matrix (Fin 2 × Fin 2) (Fin 2 × Fin 2) ℂ →ₗ[ℂ] Matrix (Fin 2) (Fin 2) ℂ :=
   Matrix.krausChannel akltHiddenKraus
@@ -522,7 +521,7 @@ theorem akltHiddenExpectation_apply (M : Matrix (Fin 2 × Fin 2) (Fin 2 × Fin 2
   · simp
 
 /-- Evaluation of `akltHiddenExpectation` on `X ⊗ₖ Z`:
-`\mathcal{E}_H(X ⊗ Z) = ((1/2) * Tr(X)) • Z` (`\eqref{eq:E_H_def}`). -/
+`\mathcal{E}_H(X ⊗ Z) = ((1/2) * Tr(X)) • Z` (Eq. (16)). -/
 @[simp]
 theorem akltHiddenExpectation_kron (X Z : Matrix (Fin 2) (Fin 2) ℂ) :
     akltHiddenExpectation (X ⊗ₖ Z) = ((1 / 2 : ℂ) * X.trace) • Z := by
@@ -595,8 +594,8 @@ theorem akltInitState_one : akltInitState 1 = 1 := by
   rw [akltInitState]
   exact densityFunctional_one Matrix.isDensityMatrix_inv_card_smul_one
 
-/-- Stationary AKLT causal HQMM on `B(H_{1/2}) ⊗ B(H_1)` (`Theorem
-\ref{thm:AKLT_is_observation_rigorous}`, `AKLT_as_observation_of_HQMM.tex:695-705`). -/
+/-- Stationary AKLT causal HQMM on `B(H_{1/2}) ⊗ B(H_1)` (Theorem 3.2,
+`AKLT_as_observation_of_HQMM.tex:695-705`). -/
 def akltCausalHQMM : CausalHQMM 2 3 :=
   CausalHQMM.stationary
     akltInitState
@@ -622,7 +621,7 @@ theorem akltCausalHQMM_emissionTransition (t : ℕ) :
   rw [akltCausalHQMM, CausalHQMM.stationary_emissionTransition]
 
 /-- Explicit Kraus formula for the single-step Heisenberg block map `\mathcal{G}_{X_t, Y_t}(Z)` of
-`akltCausalHQMM` (`\eqref{eq:G_block_def-prep}`). -/
+`akltCausalHQMM` (Eq. (17)). -/
 theorem akltCausalHQMM_causalBlockMap_apply (t : ℕ)
     (X_t Z : Matrix (Fin 2) (Fin 2) ℂ) (Y_t : Matrix (Fin 3) (Fin 3) ℂ) :
     akltCausalHQMM.causalBlockMap t X_t Y_t Z =
@@ -654,7 +653,7 @@ private lemma aklt_nested_foldr_eq :
         rfl
 
 /-- Evaluation of the nested hidden expectation in the proof of Theorem 3.2
-(`\eqref{eq:phiH1-iteration-AKLT-clean}`, `AKLT_as_observation_of_HQMM.tex:736-777`). -/
+(Eq. (21), `AKLT_as_observation_of_HQMM.tex:736-777`). -/
 theorem akltInitState_nested_foldr_eq (n : ℕ)
     (a : Fin n → Matrix (Fin 2) (Fin 2) ℂ) (k l : Fin n → Fin 3) :
     akltInitState
@@ -667,7 +666,7 @@ theorem akltInitState_nested_foldr_eq (n : ℕ)
   ring
 
 /-- Closed Kraus expansion of the `n`-site joint expectation of `akltCausalHQMM`
-(`\eqref{eq:psi-HO-closed-iteration-clean}`, `AKLT_as_observation_of_HQMM.tex:780-790`). -/
+(Eq. (22), `AKLT_as_observation_of_HQMM.tex:780-790`). -/
 theorem akltCausalHQMM_jointLocalFunctional_kron (n : ℕ)
     (a : Fin n → Matrix (Fin 2) (Fin 2) ℂ)
     (b : Fin n → Matrix (Fin 3) (Fin 3) ℂ) :
@@ -687,7 +686,7 @@ theorem akltCausalHQMM_jointLocalFunctional_kron (n : ℕ)
   ring
 
 /-- Factorized `n`-site observation process formula of `akltCausalHQMM`
-(`\eqref{eq:psi_O_closed_AKLT_final-clean}`, `AKLT_as_observation_of_HQMM.tex:809-815`). -/
+(Eq. (23), `AKLT_as_observation_of_HQMM.tex:809-815`). -/
 theorem akltCausalHQMM_observableLocalFunctional_kron (n : ℕ)
     (b : Fin n → Matrix (Fin 3) (Fin 3) ℂ) :
     akltCausalHQMM.observableLocalFunctional n (Matrix.piKronecker b) =
@@ -710,7 +709,7 @@ theorem akltCausalHQMM_observableLocalFunctional_kron (n : ℕ)
   rw [hpow]
 
 /-- Factorized `n`-site observation process formula with transposed matrix elements `⟨l_m|b_m|k_m⟩`
-(`\eqref{eq:omega_AKLT_MPS_factorized}`, `AKLT_as_observation_of_HQMM.tex:684-691`), holding
+(Eq. (19), `AKLT_as_observation_of_HQMM.tex:684-691`), holding
 identically by reality of `akltA`. -/
 theorem akltCausalHQMM_observableLocalFunctional_kron_transposed (n : ℕ)
     (b : Fin n → Matrix (Fin 3) (Fin 3) ℂ) :
@@ -791,8 +790,7 @@ theorem akltInfiniteState_eq_causalHQMM_observationProcess
     hω n Y, akltLocalWeakState_apply]
 
 /-- **Unconditional existence of the infinite-volume C*-algebra realization** of Theorems
-`\ref{thm:AKLT_infinite_volume}`, `\ref{thm:causal-state-kraus}`, and
-`\ref{thm:AKLT_is_observation_rigorous}`: constructs concrete unital C*-algebra inductive limits
+2.3, 3.1, and 3.2: constructs concrete unital C*-algebra inductive limits
 `A_O_inf` of `B(H_1)^{⊗ ℕ}` and `A_HO_inf` of `(B(H_{1/2}) ⊗ B(H_1))^{⊗ ℕ}`, the injective
 embedding `ι_O : A_O_inf →⋆ₐ[ℂ] A_HO_inf`, the shift endomorphism `τ_O : A_O_inf →⋆ₐ[ℂ] A_O_inf`,
 the translation-invariant infinite-volume AKLT state `ω_AKLT ∈ TauCeti.stateSpace A_O_inf`, and

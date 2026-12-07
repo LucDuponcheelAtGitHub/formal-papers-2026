@@ -15,10 +15,10 @@ public import Papers.arxiv_2606_03281.L1General
 import Mathlib.Analysis.RCLike.Lemmas
 
 /-!
-# Parallel Pair Preservers in $\mathcal{L}(\ell_1^2, \ell_\infty^m)$ (`arXiv:2606.03281v4`)
+# Parallel Pair Preservers in $\mathcal{L}(\ell_1^2, \ell_\infty^m)$ (`arXiv:2606.03281v1`)
 
 Formalizes the second part of Section 3 of Arpita Mal, *Linear maps in
-$\mathcal{L}(\ell_p, \mathcal{Y})$ preserving parallel and TEA pairs* (`arXiv:2606.03281v4`):
+$\mathcal{L}(\ell_p, \mathcal{Y})$ preserving parallel and TEA pairs* (`arXiv:2606.03281v1`):
 row-scaling normalization (`rowScalePiLpTop`), coordinate sets and trigonometric/quadratic
 coefficients, sufficient and necessary conditions, and the full complex and real characterizations.
 

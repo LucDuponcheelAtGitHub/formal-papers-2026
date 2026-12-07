@@ -1,7 +1,7 @@
 module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Rafael Pass, "Matrix Multiplication from
-   Polynomial Packings: A Constructive and Elementary Proof of $ω\le9/4$", arXiv:2610.28627 (v1),
+   Polynomial Packings: A Constructive and Elementary Proof of $ω\le9/4$", arXiv:2610.28627 (v2),
    https://arxiv.org/abs/2610.28627. Original paper copyright (c) 2026 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -26,7 +26,7 @@ import Mathlib.Tactic.Ring
 Constructs, purely computably (zero `Classical.choice` or `noncomputable` data dependencies),
 an explicit `(v, r)` with `v ≥ 2`, `r ≥ 1`, `r < v^τ`, and an exact `ℚ`-bilinear algorithm
 `MatMulBilinearScheme v r` for `v × v` matrix multiplication using `r` scalar multiplications for
-every rational exponent `τ > 9 / 4` (Pass, `arXiv:2610.28627v1`, Corollary 4.4 / `thm:identity`).
+every rational exponent `τ > 9 / 4` (Pass, `arXiv:2610.28627v2`, Corollary 4.4 / `thm:identity`).
 
 ## Main definitions
 

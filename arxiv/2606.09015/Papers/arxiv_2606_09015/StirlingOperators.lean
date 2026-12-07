@@ -53,15 +53,17 @@ bidirectional orthogonality relations, and classical Heisenberg specializations.
 
 ## Source correspondence
 
-Compiled source `TK_Kim_151.tex` (Section 2, eq. (15), and
-Section 3, Theorems 3.2--3.3, eqs. (18)--(25), plus eq. (1) specialization):
+Compiled source `TK_Kim_151.tex` (Section 2, compiled Eq. (16), line 207, and
+Section 3, Theorems 3.2--3.3, compiled Eqs. (19)--(27), lines 242--315, plus Eq. (2)
+specialization at line 127):
 
-- Normal-ordering expansions eqs. (15) and (18): `degFallingFactorial_numberOp_eq_sum`,
+- Normal-ordering expansions compiled Eqs. (16) and (19): `degFallingFactorial_numberOp_eq_sum`,
   `normalOrder_eq_sum_degGenStirlingFirst`.
-- Shift and commutation identities eqs. (19)--(19-1): `a_pow_mul_degGenStirlingFirst`,
+- Shift and commutation identities compiled Eqs. (20)--(21): `a_pow_mul_degGenStirlingFirst`,
   `degGenStirlingFirst_mul_aDag_pow`, `commute_degGenStirlingFirst_numberOp`.
-- Triangular recurrence Theorem 3.2: `theorem_3_2`, `theorem_3_2_zero`.
-- Orthogonality relations Theorem 3.3 / eqs. (24)--(25): `theorem_3_3_left`, `theorem_3_3_right`.
+- Triangular recurrence Theorem 3.2 (lines 292--297): `theorem_3_2`, `theorem_3_2_zero`.
+- Orthogonality relations Theorem 3.3 / compiled Eqs. (26)--(27) (lines 299--315):
+  `theorem_3_3_left`, `theorem_3_3_right`.
 
 ## Formalization Notes
 

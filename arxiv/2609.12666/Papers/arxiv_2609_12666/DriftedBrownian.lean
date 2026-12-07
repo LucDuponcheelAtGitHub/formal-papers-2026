@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Frédéric Vrins, Damiano Brigo, "Exact
-   calibration of structural models via time-change", arXiv:2609.12666 (v1),
+   calibration of structural models via time-change", arXiv:2609.12666 (v2),
    https://arxiv.org/abs/2609.12666. Original paper copyright (c) 2026 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -22,7 +22,7 @@ import TauCeti.MeasureTheory.Integral.IntervalIntegral.AbsolutelyContinuousFun
 # Drifted Brownian Motion Latent Models and Time-Change Calibration
 
 This module formalizes Section 4.1 (`\label{sec:BMdrift}`) of Frédéric Vrins and Damiano Brigo,
-*Exact calibration of structural models via time-change* (`arXiv:2609.12666v1`), in Lean with
+*Exact calibration of structural models via time-change* (`arXiv:2609.12666v2`), in Lean with
 standard axioms:
 
 1. **Drifted Brownian running-infimum survival function**: `driftedBmSurvival μ k t` (Eq. (12)),
@@ -58,7 +58,7 @@ standard axioms:
 ## Source correspondence
 
 * Frédéric Vrins and Damiano Brigo, *Exact calibration of structural models via time-change*,
-  `arXiv:2609.12666v1`, Section 4.1:
+  `arXiv:2609.12666v2`, Section 4.1:
   * Drifted Brownian running-infimum survival curve (Eq. (12)): `driftedBmSurvival`,
     `fptSurvival_driftedBrownian_eq`, `isRegularSurvival_driftedBmSurvival`.
   * Drift-sign regularity dichotomy (Footnote 6): `tendsto_driftedBmSurvival_atTop_of_pos`,

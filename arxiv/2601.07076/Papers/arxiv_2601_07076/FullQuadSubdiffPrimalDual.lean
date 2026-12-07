@@ -16,7 +16,7 @@ public import Papers.arxiv_2601_07076.ProximalOperator
 # Fully `\Phi_{lsc}^\mathbb{R}`-Subdifferential Primal-Dual Algorithm
 
 Formalization of Section 4.2 of Bednarczuk and Tran, *Primal-Dual algorithms for Abstract convex
-functions with respect to quadratic functions* (`arXiv:2601.07076v2`, lines 806–817 and
+functions with respect to quadratic functions* (`arXiv:2601.07076v1`, lines 806–817 and
 1047–1145), studying Algorithm 3 using `\Phi_{lsc}^\mathbb{R}`-subdifferentials on both the
 primal objective `f` and the quadratic conjugate `g^*_\Phi`.
 

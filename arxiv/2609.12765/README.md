@@ -1,30 +1,32 @@
-# High-Probability Convergence of SGD via Batched Updates (`arXiv:2609.12765v4`)
+# High-Probability Convergence of SGD via Batched Updates (`arXiv:2609.12765v1`)
+
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
 
 Formalization under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`) of:
 
-> Feng Zhu, Robert W. Heath Jr., and Aritra Mitra, *High-Probability Convergence of SGD via Batched Updates*, `arXiv:2609.12765v4` (`main_v4.tex`, dated `2026-09-11`).
+> Feng Zhu, Robert W. Heath Jr., and Aritra Mitra, *High-Probability Convergence of SGD via Batched Updates*, `arXiv:2609.12765v1` (`main_v4.tex`, dated `2026-09-11`).
 
 ## Formalization Notes
 
-Paper: Feng Zhu, Robert W. Heath Jr., and Aritra Mitra, *High-Probability Convergence of SGD via Batched Updates* (`arXiv:2609.12765v4`, `main_v4.tex`, dated `2026-09-11`).
+Paper: Feng Zhu, Robert W. Heath Jr., and Aritra Mitra, *High-Probability Convergence of SGD via Batched Updates* (`arXiv:2609.12765v1`, `main_v4.tex`, dated `2026-09-11`).
 
 ### 1. Non-convex `Batched SGD` step-size condition (Theorem 2)
 
-* **Source location (`arXiv:2609.12765v4`)**: Section 4, Theorem 2 (lines 552–568 of `main_v4.tex`).
+* **Source location (`arXiv:2609.12765v1`)**: Section 4, Theorem 2 (lines 552–568 of `main_v4.tex`).
 * **Note**: The statement of Theorem 2 asserts the high-probability convergence bound for $K = \sqrt{T}$ under the inequality hypothesis $\alpha \le 1/(2L)$, whereas line 563 of its proof explicitly selects $\alpha = 1/(2L)$ to rewrite the optimization error term $\frac{4(r^{(0)} - r^{(K)})}{\alpha K}$ as $\frac{8 L r^{(0)}}{K}$. Whenever $0 < \alpha < 1/(2L)$ is chosen small enough relative to $L$, the true descent rate scales like $1 / (\alpha K)$ and exceeds $\frac{8 L r^{(0)}}{\sqrt{T}} + \frac{8 c^2 \sigma^2}{\sqrt{T}} \log\frac{2 d T}{\delta}$ even in the noiseless setting.
 * **Lean counterexample**: `Papers.arxiv_2609_12765.Optimization.batchedSgd_nonconvex_small_stepsize_counterexample` and `Papers.arxiv_2609_12765.Optimization.not_batchedSgd_nonconvex_le_stepsize` in [Errata.lean](Papers/arxiv_2609_12765/Errata.lean) verify this discrepancy on $d = 1$ with $f(x) = \frac{1}{2}\lVert x\rVert_2^2$, $\nabla f = \mathrm{id}$, exact gradient oracle $g(x, \xi) = x$ on the countable product Rademacher probability space (`rademacherStreamMeasure`), $L = \sigma = 1$, $T = 100$, $K = H = 10$, $\delta = 1/2$, $\alpha = 1/1000$, and $x^{(0)} = 10(\lvert c\rvert + 1)$: every standing and local assumption holds, yet for every real constant $c$ the stated bound fails with probability $1$ (event probability $0 < 1 - \delta$).
 * **Formalized statement**: `Papers.arxiv_2609_12765.Optimization.batchedSgd_nonconvex_convergence` in [BatchedSgd.lean](Papers/arxiv_2609_12765/BatchedSgd.lean) proves Theorem 2 under the proof's equality hypothesis $\alpha = 1/(2L)$.
 
 ### 2. Finite-horizon online SGD noise bound (Lemma 2)
 
-* **Source location (`arXiv:2609.12765v4`)**: Section 2, Eq. (2) (lines 283–285 of `main_v4.tex`) and Lemma 2 / Eq. (9) (lines 352–357, 374 of `main_v4.tex`).
+* **Source location (`arXiv:2609.12765v1`)**: Section 2, Eq. (2) (lines 283–285 of `main_v4.tex`) and Lemma 2 / Eq. (9) (lines 352–357, 374 of `main_v4.tex`).
 * **Note**: Eq. (9) in Lemma 2 prints $\lVert e_t \rVert_2^2 \le \sigma^2 \log(T \exp(1) / \delta)$ for $\forall t \ge 0$, whereas Eq. (2) defines the finite SGD horizon $t = 0, \ldots, T - 1$ ($1 \le T$) and line 374 of Lemma 2's proof explicitly union-bounds over all $T$ iterations. For unbounded norm-sub-Gaussian noise, the literal infinite quantifier $\forall t \ge 0$ fails almost surely (with probability $1$).
 * **Lean counterexample**: `Papers.arxiv_2609_12765.Optimization.sgd_noise_sq_norm_forall_nat_counterexample` and `Papers.arxiv_2609_12765.Optimization.not_sgd_noise_sq_norm_forall_nat` in [Errata.lean](Papers/arxiv_2609_12765/Errata.lean) instantiate $d = 1$, $f(x) = \frac{1}{2}\lVert x\rVert_2^2$, `unboundedGradOracle` on `geoSignStreamMeasure` (unbiased, i.i.d., $4$-norm-sub-Gaussian), $L = \mu = 1$, $\sigma = 4$, $\alpha = 1/2$, $T = 1$, $\delta = 1/2$, and $x_0 = 0$: every hypothesis holds, yet the infinite-horizon event $\forall t \ge 0,\; \lVert e_t \rVert_2^2 \le \sigma^2 \log(T \exp(1) / \delta)$ has probability $0 < 1 - \delta$.
 * **Formalized statement**: `Papers.arxiv_2609_12765.Optimization.sgd_noise_sq_norm_high_prob` (along with `sgd_noise_sq_norm_high_prob_of_measurable` and `sgd_noise_sq_norm_high_prob_euclidean`) in [SgdNoise.lean](Papers/arxiv_2609_12765/SgdNoise.lean) proves Lemma 2 over the finite horizon $\forall t < T$ for $1 \le T$.
 
 ### 3. Mutual vs. pairwise independence across agents (Assumption 7 & Theorem 3)
 
-* **Source location (`arXiv:2609.12765v4`)**: Section 5.1, Assumption 7 (lines 606–608 of `main_v4.tex`), Section 5.3, Theorem 3 (lines 655–660, 678–680 of `main_v4.tex`), and Theorem 4 (lines 713–718 of `main_v4.tex`).
+* **Source location (`arXiv:2609.12765v1`)**: Section 5.1, Assumption 7 (lines 606–608 of `main_v4.tex`), Section 5.3, Theorem 3 (lines 655–660, 678–680 of `main_v4.tex`), and Theorem 4 (lines 713–718 of `main_v4.tex`).
 * **Note**: Assumption 7 writes that $\{\xi_{i,t}\}$ and $\{\xi_{j,t}\}$ are independent for all $i \neq j$, which read literally expresses pairwise independence across agents, whereas line 678–680 of Theorem 3's proof invokes joint mutual independence of $\{n_{i,k,\ell}\}_{i,\ell}$ conditioned on $\mathcal{F}_{kH-1}$ in order to apply Lemma 4. Pairwise independence across agent processes together with per-agent i.i.d. streams is strictly weaker and insufficient for Theorem 3's bound.
 * **Lean counterexample**: `Papers.arxiv_2609_12765.Optimization.batchedFl_stronglyConvex_pairwise_indep_counterexample` and `Papers.arxiv_2609_12765.Optimization.not_batchedFl_stronglyConvex_pairwise_indep` in [FederatedErrata.lean](Papers/arxiv_2609_12765/FederatedErrata.lean) construct odd-subset Walsh–Rademacher noise streams `pairwiseFlCoord r` over $M = 2^{r+1}$ agents on `rademacherMatMeasure r`: distinct agents have pairwise independent processes and each agent has an i.i.d. Rademacher sequence, yet for every real constant $c$ there exists $r$ for which every Theorem 3 assumption under pairwise independence holds while the convergence bound holds with probability strictly less than $1 - \delta$.
 * **Formalized statement**: `Papers.arxiv_2609_12765.Optimization.batchedFl_stronglyConvex_convergence` and `Papers.arxiv_2609_12765.Optimization.batchedFl_nonconvex_convergence` (together with `batchedFl_noise_sq_norm_high_prob`) in [Federated.lean](Papers/arxiv_2609_12765/Federated.lean) formalize Theorems 3 and 4 under mutual independence across agent processes (`iIndepFun (fun i ω t ↦ ξ i t ω) P`) and per-agent i.i.d. sample sequences (`∀ i, iIndepFun (ξ i) P` and `∀ i t, IdentDistrib (ξ i t) (ξ i 0) P P`).
@@ -41,7 +43,7 @@ Paper: Feng Zhu, Robert W. Heath Jr., and Aritra Mitra, *High-Probability Conver
 
 ## Scope
 
-All formalizable definitions, assumptions, lemmas, and main convergence theorems from `arXiv:2609.12765v4` are formalized under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`), using Euclidean Hilbert spaces `EuclideanSpace ℝ (Fin d)`, coordinate-free smoothness (`TauCeti.HasLipschitzGrad`), strong convexity (`StrongConvexOn`), Bochner expectations, and `ProbabilityTheory.HasNormSubgaussian` (reusable norm-sub-Gaussian vector concentration in `PaperLib.Probability.NormSubgaussianVector`).
+All formalizable definitions, assumptions, lemmas, and main convergence theorems from `arXiv:2609.12765v1` are formalized under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`), using Euclidean Hilbert spaces `EuclideanSpace ℝ (Fin d)`, coordinate-free smoothness (`TauCeti.HasLipschitzGrad`), strong convexity (`StrongConvexOn`), Bochner expectations, and `ProbabilityTheory.HasNormSubgaussian` (reusable norm-sub-Gaussian vector concentration in `PaperLib.Probability.NormSubgaussianVector`).
 
 ## Section-to-Module Map
 

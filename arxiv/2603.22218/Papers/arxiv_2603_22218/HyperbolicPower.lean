@@ -24,7 +24,7 @@ import Mathlib.Tactic.Ring
 # Power Theorem for Hyperbolas, Radical Axis, and Radical Center
 
 This module formalizes Section 6 of Masanori Nakazato, *Affine Angles via Area Cross Ratio and
-Isoptic Hyperbolas* (`arXiv:2603.22218v1`), establishing the hyperbolic power theorem, the three
+Isoptic Hyperbolas* (`arXiv:2603.22218v2`), establishing the hyperbolic power theorem, the three
 power conventions, the radical axis and radical center theorems for hyperbolas with parallel
 asymptotes, an explicit counterexample for unequal scaling constants `|κ₁| ≠ |κ₂|`, and
 unconditional non-vacuity witnesses under standard Lean axioms.
@@ -66,7 +66,7 @@ unconditional non-vacuity witnesses under standard Lean axioms.
 
 ## Source correspondence
 
-Citing `affine-angles-acr.tex` (`arXiv:2603.22218v1`):
+Citing `affine-angles-acr.tex` (`arXiv:2603.22218v2`):
 
 * Convention (`affine-angles-acr.tex:1555-1568`): `hyperbolicPower_convention_secant_exists`,
   `hyperbolicPower_convention_line_independent`, `hyperbolicPower_convention_sign_classification`.

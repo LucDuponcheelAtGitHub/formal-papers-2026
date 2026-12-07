@@ -32,9 +32,10 @@ proved under standard Lean axioms:
   bound (`norm_pgBrIter₁_approx_sub_le`), Player 2 error (`norm_pgBrIter₂_approx_sub_le`),
   explicit `Filter.IsBoundedUnder` and `Filter.IsCoboundedUnder` guards, and asymptotic `limsup`
   bounds (`limsup_norm_pgBrIter₁_approx_sub_le`, `limsup_norm_pgBrIter₂_approx_sub_le`).
-- Main robustness theorems (`robust_inexact_of_margin_le`, `robust_inexact`), ambient
-  cross-Lipschitz corollaries (`robust_inexact_univ`, `robust_inexact_add_const`), and linear
-  convergence to the perturbed Nash equilibrium (`norm_perturbed_nash_fst_sub_le`,
+- Main robustness theorems (`robust_inexact_of_margin_le`, `robust_inexact`), arbitrary superset
+  codomain generalizations (`robust_inexact_superset_of_margin_le`, `robust_inexact_superset`),
+  ambient cross-Lipschitz corollaries (`robust_inexact_univ`, `robust_inexact_add_const`), and
+  linear convergence to the perturbed Nash equilibrium (`norm_perturbed_nash_fst_sub_le`,
   `norm_perturbed_nash_fst_sub_le_inexactRadius₁`, `perturbed_game_linear_convergence`).
 
 ## Main declarations
@@ -48,6 +49,8 @@ proved under standard Lean axioms:
   `Papers.arxiv_2603_17058.limsup_norm_pgBrIter₂_approx_sub_le`.
 - `Papers.arxiv_2603_17058.robust_inexact_of_margin_le`,
   `Papers.arxiv_2603_17058.robust_inexact`,
+  `Papers.arxiv_2603_17058.robust_inexact_superset_of_margin_le`,
+  `Papers.arxiv_2603_17058.robust_inexact_superset`,
   `Papers.arxiv_2603_17058.robust_inexact_univ`,
   `Papers.arxiv_2603_17058.perturbed_game_linear_convergence`.
 
@@ -55,23 +58,23 @@ proved under standard Lean axioms:
 
 Anchored to `root.tex` (`arXiv:2603.17058v1`, Section V):
 
-- `\label{eq:approximate best response}`,
-  `\label{eq:T_hat_minus_T}` (`root.tex:889–903, 1002–1009`):
+- Eq. (15) and Eq. (21) (`root.tex:889–903, 1002–1009`):
   `nonneg_of_isUniformApproxBestResponseOn`, `norm_effectiveGradOp_approx_sub_le`,
   `norm_pgBrStep_sub_pgBrStep_le`, `norm_pgBrStep_approx_sub_le`.
-- `\label{eq:robust_recursion}`, `\label{eq:robust_finite_bound}` (`root.tex:957–959, 1011–1043`):
+- Eq. (17) and finite-horizon recursion (`root.tex:957–959, 1011–1043`):
   `norm_pgBrIter₁_approx_succ_sub_le`, `norm_pgBrIter₁_approx_sub_le`.
-- `\label{eq:limsup_x1}`, `\label{eq:limsup_x2}`
-  (`root.tex:965–985, 1044–1062, 1449–1451`): `inexactRadius₁`, `inexactRadius₁_def`,
-  `inexactRadius₂`, `inexactRadius₂_def`, `inexactRadius₂_eq`, `norm_pgBrIter₂_approx_sub_le`,
-  `isBoundedUnder_norm_pgBrIter₁_approx_sub`, `isCoboundedUnder_norm_pgBrIter₁_approx_sub`,
-  `isCoboundedUnder_le_norm_pgBrIter₁_approx_sub`, `limsup_norm_pgBrIter₁_approx_sub_le`,
-  `isBoundedUnder_norm_pgBrIter₂_approx_sub`, `isCoboundedUnder_norm_pgBrIter₂_approx_sub`,
-  `isCoboundedUnder_le_norm_pgBrIter₂_approx_sub`, `limsup_norm_pgBrIter₂_approx_sub_le`.
-- `\label{thm:robust_inexact}` and perturbed-game remark (`root.tex:947–985, 1064, 1443`):
-  `robust_inexact_of_margin_le`, `robust_inexact`, `robust_inexact_univ`,
-  `robust_inexact_add_const`, `norm_perturbed_nash_fst_sub_le`,
-  `norm_perturbed_nash_fst_sub_le_inexactRadius₁`, `perturbed_game_linear_convergence`.
+- Eq. (18) and Eq. (20) (`root.tex:965–985, 1044–1062, 1449–1451`): `inexactRadius₁`,
+  `inexactRadius₁_def`, `inexactRadius₂`, `inexactRadius₂_def`, `inexactRadius₂_eq`,
+  `norm_pgBrIter₂_approx_sub_le`, `isBoundedUnder_norm_pgBrIter₁_approx_sub`,
+  `isCoboundedUnder_norm_pgBrIter₁_approx_sub`, `isCoboundedUnder_le_norm_pgBrIter₁_approx_sub`,
+  `limsup_norm_pgBrIter₁_approx_sub_le`, `isBoundedUnder_norm_pgBrIter₂_approx_sub`,
+  `isCoboundedUnder_norm_pgBrIter₂_approx_sub`, `isCoboundedUnder_le_norm_pgBrIter₂_approx_sub`,
+  `limsup_norm_pgBrIter₂_approx_sub_le`.
+- Theorem 4 and perturbed-game remark (`root.tex:947–985, 1064, 1443`):
+  `robust_inexact_of_margin_le`, `robust_inexact`, `robust_inexact_superset_of_margin_le`,
+  `robust_inexact_superset`, `robust_inexact_univ`, `robust_inexact_add_const`,
+  `norm_perturbed_nash_fst_sub_le`, `norm_perturbed_nash_fst_sub_le_inexactRadius₁`,
+  `perturbed_game_linear_convergence`.
 
 ## Formalization Notes
 
@@ -584,6 +587,162 @@ theorem robust_inexact [SMul ℝ E₂]
   exact robust_inexact_of_margin_le hX₁ hJ₁ hJ₁_cross hbr₂ hJ₁_own hdom hmLG hα happrox hx₁₀
     hpStar
 
+private theorem robust_inexact_superset_aux
+    (hne : X₁.Nonempty) (hcomp : IsComplete X₁) (hconv : Convex ℝ X₁) {X₂' : Set E₂}
+    (hX₂_sub : X₂ ⊆ X₂') (hJ₁ : IsStronglyConvexDiffCostOn X₁ X₂ μ J₁)
+    (hJ₁_cross : IsCrossGradLipschitzOn X₁ X₂' L₁₂ J₁)
+    (hbr₂ : IsLipschitzBestResponseMapOn X₁ X₂ L₂ br₂)
+    (hJ₁_own : IsOwnGradLipschitzOn X₁ X₂ L₁ J₁) (hdom : L₁₂ * L₂ < μ)
+    (hmLG : monotonicityMargin μ L₁₂ L₂ ≤ effectiveLipschitzConst L₁ L₁₂ L₂)
+    (hα : α ∈ Set.Ioo 0 (maxStepsize μ L₁ L₁₂ L₂))
+    (happrox : IsUniformApproxBestResponseOn X₁ X₂' ε br₂ approxBR₂)
+    (hx₁₀ : x₁₀ ∈ X₁) (hpStar : IsNashEquilibrium X₁ X₂ J₁ (singletonCorrespondence br₂) pStar) :
+    let uSeq := pgBrIter₁ X₁ hne hcomp hconv J₁ approxBR₂ α x₁₀
+    contractionFactor μ L₁ L₁₂ L₂ α ∈ Set.Ico 0 1 ∧
+      (∀ k, ‖uSeq (k + 1) - pStar.1‖ ≤
+        contractionFactor μ L₁ L₁₂ L₂ α * ‖uSeq k - pStar.1‖ + α * L₁₂ * ε) ∧
+      IsBoundedUnder (· ≤ ·) atTop (fun k ↦ ‖uSeq k - pStar.1‖) ∧
+      IsCoboundedUnder (· ≤ ·) atTop (fun k ↦ ‖uSeq k - pStar.1‖) ∧
+      IsCoboundedUnder (· ≥ ·) atTop (fun k ↦ ‖uSeq k - pStar.1‖) ∧
+      limsup (fun k ↦ ‖uSeq k - pStar.1‖) atTop ≤ inexactRadius₁ μ L₁ L₁₂ L₂ α ε ∧
+      (∀ k, ‖pgBrIter₂ approxBR₂ uSeq k - pStar.2‖ ≤ L₂ * ‖uSeq k - pStar.1‖ + ε) ∧
+      IsBoundedUnder (· ≤ ·) atTop (fun k ↦ ‖pgBrIter₂ approxBR₂ uSeq k - pStar.2‖) ∧
+      IsCoboundedUnder (· ≤ ·) atTop (fun k ↦ ‖pgBrIter₂ approxBR₂ uSeq k - pStar.2‖) ∧
+      IsCoboundedUnder (· ≥ ·) atTop (fun k ↦ ‖pgBrIter₂ approxBR₂ uSeq k - pStar.2‖) ∧
+      limsup (fun k ↦ ‖pgBrIter₂ approxBR₂ uSeq k - pStar.2‖) atTop ≤
+        inexactRadius₂ μ L₁ L₁₂ L₂ α ε := by
+  let uSeq := pgBrIter₁ X₁ hne hcomp hconv J₁ approxBR₂ α x₁₀
+  obtain ⟨hmaps, hL₂_nn, hbr₂_lip⟩ := isLipschitzBestResponseMapOn_iff.mp hbr₂
+  have hJ₁_cross_X₂ := hJ₁_cross.mono_right hX₂_sub
+  have hρ := contractionFactor_mem_Ico hdom hmLG hα
+  have hq := contractionSq_nonneg (monotonicityMargin_pos hdom) hmLG α
+  have hp₁_mem : pStar.1 ∈ X₁ := (isNashEquilibrium_iff.mp hpStar).1
+  have hfix := pgBrStep_fst_eq_of_isNashEquilibrium hne hcomp hconv hα.1 hJ₁ hmaps hpStar
+  have hmaps' : Set.MapsTo br₂ X₁ X₂' := hmaps.mono_right hX₂_sub
+  have hrec : ∀ k, ‖uSeq (k + 1) - pStar.1‖ ≤
+      contractionFactor μ L₁ L₁₂ L₂ α * ‖uSeq k - pStar.1‖ + α * L₁₂ * ε := fun k ↦ by
+    have hxk_mem : uSeq k ∈ X₁ := pgBrIter₁_mem hne hcomp hconv J₁ approxBR₂ α hx₁₀ k
+    calc ‖uSeq (k + 1) - pStar.1‖
+        = ‖pgBrStep X₁ hne hcomp hconv J₁ approxBR₂ α (uSeq k) -
+            pgBrStep X₁ hne hcomp hconv J₁ br₂ α pStar.1‖ := by
+          change ‖pgBrIter₁ X₁ hne hcomp hconv J₁ approxBR₂ α x₁₀ (k + 1) - pStar.1‖ = _
+          rw [pgBrIter₁_succ, hfix]
+      _ ≤ ‖pgBrStep X₁ hne hcomp hconv J₁ approxBR₂ α (uSeq k) -
+            pgBrStep X₁ hne hcomp hconv J₁ br₂ α (uSeq k)‖ +
+          ‖pgBrStep X₁ hne hcomp hconv J₁ br₂ α (uSeq k) -
+            pgBrStep X₁ hne hcomp hconv J₁ br₂ α pStar.1‖ :=
+          norm_sub_le_norm_sub_add_norm_sub _ _ _
+      _ ≤ α * L₁₂ * ε + contractionFactor μ L₁ L₁₂ L₂ α * ‖uSeq k - pStar.1‖ :=
+          add_le_add
+            (norm_pgBrStep_approx_sub_le hne hcomp hconv hJ₁_cross hmaps' happrox hα.1.le hxk_mem)
+            (norm_pgBrStep_sub_le hne hcomp hconv hJ₁ hJ₁_cross_X₂ hbr₂ hJ₁_own hα.1.le hq hxk_mem
+              hp₁_mem)
+      _ = contractionFactor μ L₁ L₁₂ L₂ α * ‖uSeq k - pStar.1‖ + α * L₁₂ * ε := add_comm _ _
+  have hclosed : ∀ k, ‖uSeq k - pStar.1‖ ≤
+      contractionFactor μ L₁ L₁₂ L₂ α ^ k * ‖x₁₀ - pStar.1‖ +
+        (1 - contractionFactor μ L₁ L₁₂ L₂ α ^ k) /
+          (1 - contractionFactor μ L₁ L₁₂ L₂ α) * (α * L₁₂ * ε) := fun k ↦ by
+    simpa only [uSeq, pgBrIter₁_zero] using
+      affine_geom_rec_closed_le (u := fun n ↦ ‖uSeq n - pStar.1‖) hρ hrec k
+  have htend_env := tendsto_affine_geom_envelope
+    (u₀ := ‖x₁₀ - pStar.1‖) (α := α) (L₁₂ := L₁₂) (ε := ε) hρ
+  have hu₁_bdd := isBoundedUnder_of_le_tendsto hclosed htend_env
+  have hlim₁ : limsup (fun k ↦ ‖uSeq k - pStar.1‖) atTop ≤ inexactRadius₁ μ L₁ L₁₂ L₂ α ε := by
+    rw [inexactRadius₁_def]
+    exact limsup_le_of_le_tendsto (fun _ ↦ norm_nonneg _) hclosed htend_env
+  have hbr₂' : IsLipschitzBestResponseMapOn X₁ X₂' L₂ br₂ :=
+    isLipschitzBestResponseMapOn_iff.mpr ⟨hmaps', hL₂_nn, hbr₂_lip⟩
+  obtain ⟨_, hp₂_eq, hmin⟩ := (isNashEquilibrium_singletonCorrespondence_iff hmaps).mp hpStar
+  have hpStar' : IsNashEquilibrium X₁ X₂' J₁ (singletonCorrespondence br₂) pStar :=
+    (isNashEquilibrium_singletonCorrespondence_iff hmaps').mpr ⟨hp₁_mem, hp₂_eq, hmin⟩
+  have hx₂_bound := norm_pgBrIter₂_approx_sub_le hne hcomp hconv α hbr₂' happrox hx₁₀ hpStar'
+  have hg_mono : Monotone (fun t : ℝ ↦ L₂ * t + ε) :=
+    fun _ _ hab ↦ add_le_add_left (mul_le_mul_of_nonneg_left hab hL₂_nn) ε
+  have hu₂_bdd :=
+    (hg_mono.isBoundedUnder_le_comp hu₁_bdd).mono_le (Eventually.of_forall hx₂_bound)
+  have hlim₂ : limsup (fun k ↦ ‖pgBrIter₂ approxBR₂ uSeq k - pStar.2‖) atTop ≤
+      inexactRadius₂ μ L₁ L₁₂ L₂ α ε := by
+    rw [inexactRadius₂_eq]
+    exact limsup_linear_le_of_pointwise hL₂_nn (fun _ ↦ norm_nonneg _) (fun _ ↦ norm_nonneg _)
+      hu₁_bdd hx₂_bound hlim₁
+  exact ⟨hρ, hrec, hu₁_bdd,
+    isCoboundedUnder_le_norm_pgBrIter₁_approx_sub hne hcomp hconv J₁ approxBR₂ α x₁₀ pStar,
+    hu₁_bdd.isCoboundedUnder_flip, hlim₁, hx₂_bound, hu₂_bdd,
+    isCoboundedUnder_le_norm_pgBrIter₂_approx_sub hne hcomp hconv J₁ approxBR₂ α x₁₀ pStar,
+    hu₂_bdd.isCoboundedUnder_flip, hlim₂⟩
+
+/-- Robustness to inexact best responses with an arbitrary codomain superset $\widetilde{X}_2
+\supseteq X_2$ under the explicit margin inequality $m \le L_G$, generalizing `robust_inexact` to
+$\widehat{\mathrm{br}}_2 : X_1 \to \widetilde{X}_2$ whenever cross-gradient $L_{12}$-Lipschitzness
+holds on $\widetilde{X}_2$. -/
+theorem robust_inexact_superset_of_margin_le {X₂' : Set E₂}
+    (hX₁ : IsCompactConvexFeasible X₁) (hX₂_sub : X₂ ⊆ X₂')
+    (hJ₁ : IsStronglyConvexDiffCostOn X₁ X₂ μ J₁)
+    (hJ₁_cross : IsCrossGradLipschitzOn X₁ X₂' L₁₂ J₁)
+    (hbr₂ : IsLipschitzBestResponseMapOn X₁ X₂ L₂ br₂)
+    (hJ₁_own : IsOwnGradLipschitzOn X₁ X₂ L₁ J₁) (hdom : L₁₂ * L₂ < μ)
+    (hmLG : monotonicityMargin μ L₁₂ L₂ ≤ effectiveLipschitzConst L₁ L₁₂ L₂)
+    (hα : α ∈ Set.Ioo 0 (maxStepsize μ L₁ L₁₂ L₂))
+    (happrox : IsUniformApproxBestResponseOn X₁ X₂' ε br₂ approxBR₂)
+    (hx₁₀ : x₁₀ ∈ X₁) (hpStar : IsNashEquilibrium X₁ X₂ J₁ (singletonCorrespondence br₂) pStar) :
+    let seq₁ := pgBrIter₁ X₁ (isCompactConvexFeasible_iff.mp hX₁).1
+      (isCompactConvexFeasible_iff.mp hX₁).2.2.isComplete
+      (isCompactConvexFeasible_iff.mp hX₁).2.1 J₁ approxBR₂ α x₁₀
+    contractionFactor μ L₁ L₁₂ L₂ α ∈ Set.Ico 0 1 ∧
+      (∀ k, ‖seq₁ (k + 1) - pStar.1‖ ≤
+        contractionFactor μ L₁ L₁₂ L₂ α * ‖seq₁ k - pStar.1‖ + α * L₁₂ * ε) ∧
+      IsBoundedUnder (· ≤ ·) atTop (fun k ↦ ‖seq₁ k - pStar.1‖) ∧
+      IsCoboundedUnder (· ≤ ·) atTop (fun k ↦ ‖seq₁ k - pStar.1‖) ∧
+      IsCoboundedUnder (· ≥ ·) atTop (fun k ↦ ‖seq₁ k - pStar.1‖) ∧
+      limsup (fun k ↦ ‖seq₁ k - pStar.1‖) atTop ≤ inexactRadius₁ μ L₁ L₁₂ L₂ α ε ∧
+      (∀ k, ‖pgBrIter₂ approxBR₂ seq₁ k - pStar.2‖ ≤ L₂ * ‖seq₁ k - pStar.1‖ + ε) ∧
+      IsBoundedUnder (· ≤ ·) atTop (fun k ↦ ‖pgBrIter₂ approxBR₂ seq₁ k - pStar.2‖) ∧
+      IsCoboundedUnder (· ≤ ·) atTop (fun k ↦ ‖pgBrIter₂ approxBR₂ seq₁ k - pStar.2‖) ∧
+      IsCoboundedUnder (· ≥ ·) atTop (fun k ↦ ‖pgBrIter₂ approxBR₂ seq₁ k - pStar.2‖) ∧
+      limsup (fun k ↦ ‖pgBrIter₂ approxBR₂ seq₁ k - pStar.2‖) atTop ≤
+        inexactRadius₂ μ L₁ L₁₂ L₂ α ε :=
+  robust_inexact_superset_aux (isCompactConvexFeasible_iff.mp hX₁).1
+    (isCompactConvexFeasible_iff.mp hX₁).2.2.isComplete
+    (isCompactConvexFeasible_iff.mp hX₁).2.1 hX₂_sub hJ₁ hJ₁_cross hbr₂ hJ₁_own hdom hmLG hα
+    happrox hx₁₀ hpStar
+
+/-- **Robustness to inexact best response** with an arbitrary codomain superset
+$\widetilde{X}_2 \supseteq X_2$ on a nontrivial compact convex feasible set $X_1$: extends
+`robust_inexact` to $\widehat{\mathrm{br}}_2 : X_1 \to \widetilde{X}_2$ when
+$\nabla_{x_1} J_1(x_1, \cdot)$ is $L_{12}$-Lipschitz on $\widetilde{X}_2$. -/
+theorem robust_inexact_superset [SMul ℝ E₂] {X₂' : Set E₂}
+    (hX₁ : IsCompactConvexFeasible X₁) (hX₁_nt : X₁.Nontrivial) (hX₂ : IsCompactConvexFeasible X₂)
+    (hX₂_sub : X₂ ⊆ X₂') (hJ₁ : IsStronglyConvexDiffCostOn X₁ X₂ μ J₁)
+    (hJ₁_cross : IsCrossGradLipschitzOn X₁ X₂' L₁₂ J₁)
+    (hbr₂ : IsLipschitzBestResponseMapOn X₁ X₂ L₂ br₂)
+    (hJ₁_own : IsOwnGradLipschitzOn X₁ X₂ L₁ J₁) (hdom : L₁₂ * L₂ < μ)
+    (hα : α ∈ Set.Ioo 0 (maxStepsize μ L₁ L₁₂ L₂))
+    (happrox : IsUniformApproxBestResponseOn X₁ X₂' ε br₂ approxBR₂)
+    (hx₁₀ : x₁₀ ∈ X₁) (hpStar : IsNashEquilibrium X₁ X₂ J₁ (singletonCorrespondence br₂) pStar) :
+    let seq₁ := pgBrIter₁ X₁ (isCompactConvexFeasible_iff.mp hX₁).1
+      (isCompactConvexFeasible_iff.mp hX₁).2.2.isComplete
+      (isCompactConvexFeasible_iff.mp hX₁).2.1 J₁ approxBR₂ α x₁₀
+    contractionFactor μ L₁ L₁₂ L₂ α ∈ Set.Ico 0 1 ∧
+      (∀ k, ‖seq₁ (k + 1) - pStar.1‖ ≤
+        contractionFactor μ L₁ L₁₂ L₂ α * ‖seq₁ k - pStar.1‖ + α * L₁₂ * ε) ∧
+      IsBoundedUnder (· ≤ ·) atTop (fun k ↦ ‖seq₁ k - pStar.1‖) ∧
+      IsCoboundedUnder (· ≤ ·) atTop (fun k ↦ ‖seq₁ k - pStar.1‖) ∧
+      IsCoboundedUnder (· ≥ ·) atTop (fun k ↦ ‖seq₁ k - pStar.1‖) ∧
+      limsup (fun k ↦ ‖seq₁ k - pStar.1‖) atTop ≤ inexactRadius₁ μ L₁ L₁₂ L₂ α ε ∧
+      (∀ k, ‖pgBrIter₂ approxBR₂ seq₁ k - pStar.2‖ ≤ L₂ * ‖seq₁ k - pStar.1‖ + ε) ∧
+      IsBoundedUnder (· ≤ ·) atTop (fun k ↦ ‖pgBrIter₂ approxBR₂ seq₁ k - pStar.2‖) ∧
+      IsCoboundedUnder (· ≤ ·) atTop (fun k ↦ ‖pgBrIter₂ approxBR₂ seq₁ k - pStar.2‖) ∧
+      IsCoboundedUnder (· ≥ ·) atTop (fun k ↦ ‖pgBrIter₂ approxBR₂ seq₁ k - pStar.2‖) ∧
+      limsup (fun k ↦ ‖pgBrIter₂ approxBR₂ seq₁ k - pStar.2‖) atTop ≤
+        inexactRadius₂ μ L₁ L₁₂ L₂ α ε := by
+  have hμL₁ :=
+    le_ownGradLipschitz_of_nontrivial hX₁_nt (isCompactConvexFeasible_iff.mp hX₂).1 hJ₁ hJ₁_own
+  have hmLG := monotonicityMargin_le_effectiveLipschitzConst hμL₁
+    (isCrossGradLipschitzOn_iff.mp (hJ₁_cross.mono_right hX₂_sub)).1
+    (isLipschitzBestResponseMapOn_iff.mp hbr₂).2.1
+  exact robust_inexact_superset_of_margin_le hX₁ hX₂_sub hJ₁ hJ₁_cross hbr₂ hJ₁_own hdom hmLG hα
+    happrox hx₁₀ hpStar
+
 /-- Ambient cross-Lipschitz robustness on a nontrivial complete convex feasible set $X_1$ and
 nonempty $X_2$, removing $\widehat{\mathrm{br}}_2(X_1) \subseteq X_2$ when $\nabla_{x_1} J_1$ is
 $L_{12}$-Lipschitz in $x_2$ across all of $E_2$, with asymptotic error bounds expressed via
@@ -612,72 +771,14 @@ theorem robust_inexact_univ
       IsCoboundedUnder (· ≥ ·) atTop (fun k ↦ ‖pgBrIter₂ approxBR₂ uSeq k - pStar.2‖) ∧
       limsup (fun k ↦ ‖pgBrIter₂ approxBR₂ uSeq k - pStar.2‖) atTop ≤
         inexactRadius₂ μ L₁ L₁₂ L₂ α ε := by
-  let uSeq := pgBrIter₁ X₁ hne hcomp hconv J₁ approxBR₂ α x₁₀
-  obtain ⟨hmaps, hL₂_nn, hbr₂_lip⟩ := isLipschitzBestResponseMapOn_iff.mp hbr₂
-  have hJ₁_cross := hJ₁_cross_univ.mono_right (Set.subset_univ X₂)
   have hmLG := monotonicityMargin_le_effectiveLipschitzConst
     (le_ownGradLipschitz_of_nontrivial hX₁_nt hX₂_ne hJ₁ hJ₁_own)
-    (isCrossGradLipschitzOn_iff.mp hJ₁_cross).1 hL₂_nn
+    (isCrossGradLipschitzOn_iff.mp (hJ₁_cross_univ.mono_right (Set.subset_univ X₂))).1
+    (isLipschitzBestResponseMapOn_iff.mp hbr₂).2.1
   have happrox_univ : IsUniformApproxBestResponseOn X₁ Set.univ ε br₂ approxBR₂ :=
     isUniformApproxBestResponseOn_iff.mpr ⟨Set.mapsTo_univ approxBR₂ X₁, herr⟩
-  have hρ := contractionFactor_mem_Ico hdom hmLG hα
-  have hq := contractionSq_nonneg (monotonicityMargin_pos hdom) hmLG α
-  have hp₁_mem : pStar.1 ∈ X₁ := (isNashEquilibrium_iff.mp hpStar).1
-  have hfix := pgBrStep_fst_eq_of_isNashEquilibrium hne hcomp hconv hα.1 hJ₁ hmaps hpStar
-  have hrec : ∀ k, ‖uSeq (k + 1) - pStar.1‖ ≤
-      contractionFactor μ L₁ L₁₂ L₂ α * ‖uSeq k - pStar.1‖ + α * L₁₂ * ε := fun k ↦ by
-    have hxk_mem : uSeq k ∈ X₁ := pgBrIter₁_mem hne hcomp hconv J₁ approxBR₂ α hx₁₀ k
-    calc ‖uSeq (k + 1) - pStar.1‖
-        = ‖pgBrStep X₁ hne hcomp hconv J₁ approxBR₂ α (uSeq k) -
-            pgBrStep X₁ hne hcomp hconv J₁ br₂ α pStar.1‖ := by
-          change ‖pgBrIter₁ X₁ hne hcomp hconv J₁ approxBR₂ α x₁₀ (k + 1) - pStar.1‖ = _
-          rw [pgBrIter₁_succ, hfix]
-      _ ≤ ‖pgBrStep X₁ hne hcomp hconv J₁ approxBR₂ α (uSeq k) -
-            pgBrStep X₁ hne hcomp hconv J₁ br₂ α (uSeq k)‖ +
-          ‖pgBrStep X₁ hne hcomp hconv J₁ br₂ α (uSeq k) -
-            pgBrStep X₁ hne hcomp hconv J₁ br₂ α pStar.1‖ :=
-          norm_sub_le_norm_sub_add_norm_sub _ _ _
-      _ ≤ α * L₁₂ * ε + contractionFactor μ L₁ L₁₂ L₂ α * ‖uSeq k - pStar.1‖ :=
-          add_le_add
-            (norm_pgBrStep_approx_sub_le hne hcomp hconv hJ₁_cross_univ (Set.mapsTo_univ br₂ X₁)
-              happrox_univ hα.1.le hxk_mem)
-            (norm_pgBrStep_sub_le hne hcomp hconv hJ₁ hJ₁_cross hbr₂ hJ₁_own hα.1.le hq hxk_mem
-              hp₁_mem)
-      _ = contractionFactor μ L₁ L₁₂ L₂ α * ‖uSeq k - pStar.1‖ + α * L₁₂ * ε := add_comm _ _
-  have hclosed : ∀ k, ‖uSeq k - pStar.1‖ ≤
-      contractionFactor μ L₁ L₁₂ L₂ α ^ k * ‖x₁₀ - pStar.1‖ +
-        (1 - contractionFactor μ L₁ L₁₂ L₂ α ^ k) /
-          (1 - contractionFactor μ L₁ L₁₂ L₂ α) * (α * L₁₂ * ε) := fun k ↦ by
-    simpa only [uSeq, pgBrIter₁_zero] using
-      affine_geom_rec_closed_le (u := fun n ↦ ‖uSeq n - pStar.1‖) hρ hrec k
-  have htend_env := tendsto_affine_geom_envelope
-    (u₀ := ‖x₁₀ - pStar.1‖) (α := α) (L₁₂ := L₁₂) (ε := ε) hρ
-  have hu₁_bdd := isBoundedUnder_of_le_tendsto hclosed htend_env
-  have hlim₁ : limsup (fun k ↦ ‖uSeq k - pStar.1‖) atTop ≤ inexactRadius₁ μ L₁ L₁₂ L₂ α ε := by
-    rw [inexactRadius₁_def]
-    exact limsup_le_of_le_tendsto (fun _ ↦ norm_nonneg _) hclosed htend_env
-  have hbr₂_univ : IsLipschitzBestResponseMapOn X₁ Set.univ L₂ br₂ :=
-    isLipschitzBestResponseMapOn_iff.mpr ⟨Set.mapsTo_univ br₂ X₁, hL₂_nn, hbr₂_lip⟩
-  obtain ⟨_, hp₂_eq, hmin⟩ := (isNashEquilibrium_singletonCorrespondence_iff hmaps).mp hpStar
-  have hpStar_univ : IsNashEquilibrium X₁ Set.univ J₁ (singletonCorrespondence br₂) pStar :=
-    (isNashEquilibrium_singletonCorrespondence_iff (Set.mapsTo_univ br₂ X₁)).mpr
-      ⟨hp₁_mem, hp₂_eq, hmin⟩
-  have hx₂_bound := norm_pgBrIter₂_approx_sub_le hne hcomp hconv α hbr₂_univ happrox_univ hx₁₀
-    hpStar_univ
-  have hg_mono : Monotone (fun t : ℝ ↦ L₂ * t + ε) :=
-    fun _ _ hab ↦ add_le_add_left (mul_le_mul_of_nonneg_left hab hL₂_nn) ε
-  have hu₂_bdd :=
-    (hg_mono.isBoundedUnder_le_comp hu₁_bdd).mono_le (Eventually.of_forall hx₂_bound)
-  have hlim₂ : limsup (fun k ↦ ‖pgBrIter₂ approxBR₂ uSeq k - pStar.2‖) atTop ≤
-      inexactRadius₂ μ L₁ L₁₂ L₂ α ε := by
-    rw [inexactRadius₂_eq]
-    exact limsup_linear_le_of_pointwise hL₂_nn (fun _ ↦ norm_nonneg _) (fun _ ↦ norm_nonneg _)
-      hu₁_bdd hx₂_bound hlim₁
-  exact ⟨hρ, hrec, hu₁_bdd,
-    isCoboundedUnder_le_norm_pgBrIter₁_approx_sub hne hcomp hconv J₁ approxBR₂ α x₁₀ pStar,
-    hu₁_bdd.isCoboundedUnder_flip, hlim₁, hx₂_bound, hu₂_bdd,
-    isCoboundedUnder_le_norm_pgBrIter₂_approx_sub hne hcomp hconv J₁ approxBR₂ α x₁₀ pStar,
-    hu₂_bdd.isCoboundedUnder_flip, hlim₂⟩
+  exact robust_inexact_superset_aux hne hcomp hconv (Set.subset_univ X₂) hJ₁ hJ₁_cross_univ hbr₂
+    hJ₁_own hdom hmLG hα happrox_univ hx₁₀ hpStar
 
 /-- Additive-perturbation corollary for an oracle perturbed by a constant bias $d \in E_2$ with
 $\|d\| \le \varepsilon$ ($\widehat{\mathrm{br}}_2(x_1) = \mathrm{br}_2(x_1) + d$), establishing

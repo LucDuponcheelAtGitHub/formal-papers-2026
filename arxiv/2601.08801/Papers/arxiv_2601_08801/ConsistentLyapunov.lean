@@ -18,7 +18,7 @@ import Mathlib.Data.List.TFAE
 /-!
 # Stiemke's Theorem and Linear Lyapunov Functions for Inconsistent Networks
 
-Formalization of Section 3.2 (`\label{sec:non_wr_lyapunov}`, Theorem 3.11, Theorem 3.12, and
+Formalization of Section 3.2 (Theorem 3.11, Theorem 3.12, and
 Remark 3.13) of Agarwal, Craciun, Deshpande, and Jin (`arXiv:2601.08801`, 2026):
 
 - **Stiemke's theorem** (Theorem 3.11):
@@ -272,25 +272,25 @@ end ConsistentLyapunov
 
 section Witness
 
-/-- Non-degenerate consistency and linear Lyapunov witness on `example2_4Network`:
+/-- Non-degenerate consistency and linear Lyapunov witness on `example24Network`:
 the network is not consistent, `V(x) = -x₀ + (1/2)(x₁ + x₂)` is a Lyapunov function on both
-`ℝ_{>0}³` and `ℝ_{≥0}³` with `V̇(x) < 0` on `ℝ_{>0}³` for unit rates, and `(example2_4Network, k')`
+`ℝ_{>0}³` and `ℝ_{≥0}³` with `V̇(x) < 0` on `ℝ_{>0}³` for unit rates, and `(example24Network, k')`
 admits no positive equilibrium for any positive rate vector `k'`. -/
 theorem ReactionNetwork.example2_4Network_consistent_lyapunov_witness :
-    let k : ReactionNetwork.example2_4Network.E → ℝ := fun _ ↦ 1
+    let k : ReactionNetwork.example24Network.E → ℝ := fun _ ↦ 1
     let V : (Fin 3 → ℝ) → ℝ := fun x ↦ -x 0 + (1 / 2 : ℝ) * (x 1 + x 2)
-    ¬ ReactionNetwork.example2_4Network.IsConsistent ∧
-      IsLyapunovFunctionOn (ReactionNetwork.example2_4Network.massActionDrift k) posOrthant V ∧
-      IsLyapunovFunctionOn (ReactionNetwork.example2_4Network.massActionDrift k) nonnegOrthant V ∧
+    ¬ ReactionNetwork.example24Network.IsConsistent ∧
+      IsLyapunovFunctionOn (ReactionNetwork.example24Network.massActionDrift k) posOrthant V ∧
+      IsLyapunovFunctionOn (ReactionNetwork.example24Network.massActionDrift k) nonnegOrthant V ∧
       (∀ x ∈ posOrthant,
-        lieDeriv (ReactionNetwork.example2_4Network.massActionDrift k) V x < 0) ∧
-      (∀ k' : ReactionNetwork.example2_4Network.E → ℝ,
-        ReactionNetwork.example2_4Network.HasPosRates k' →
-          ¬ ∃ x : Fin 3 → ℝ, ReactionNetwork.example2_4Network.IsPosEquilibrium k' x) := by
+        lieDeriv (ReactionNetwork.example24Network.massActionDrift k) V x < 0) ∧
+      (∀ k' : ReactionNetwork.example24Network.E → ℝ,
+        ReactionNetwork.example24Network.HasPosRates k' →
+          ¬ ∃ x : Fin 3 → ℝ, ReactionNetwork.example24Network.IsPosEquilibrium k' x) := by
   let w : Fin 3 → ℝ := ![-1, 1 / 2, 1 / 2]
-  let e₀ : ReactionNetwork.example2_4Network.E :=
+  let e₀ : ReactionNetwork.example24Network.E :=
     ⟨(![1, 1, 0], ![2, 0, 0]), by simp [ReactionNetwork.example2_4Network_E]⟩
-  have hw_le : ∀ e : ReactionNetwork.example2_4Network.E,
+  have hw_le : ∀ e : ReactionNetwork.example24Network.E,
       dotProduct w (ReactionNetwork.reactionVec e.1) ≤ 0 := by
     rintro ⟨e, he⟩
     rw [ReactionNetwork.example2_4Network_E, Finset.mem_insert, Finset.mem_insert,
@@ -299,14 +299,14 @@ theorem ReactionNetwork.example2_4Network_consistent_lyapunov_witness :
       norm_num [dotProduct, Fin.sum_univ_three, w, ReactionNetwork.reactionVec_apply]
   have hw_lt : dotProduct w (ReactionNetwork.reactionVec e₀.1) < 0 := by
     norm_num [dotProduct, Fin.sum_univ_three, w, e₀, ReactionNetwork.reactionVec_apply]
-  have hncons : ¬ ReactionNetwork.example2_4Network.IsConsistent :=
-    ReactionNetwork.example2_4Network.not_isConsistent_iff_exists_dotProduct_nonpos_lt.mpr
+  have hncons : ¬ ReactionNetwork.example24Network.IsConsistent :=
+    ReactionNetwork.example24Network.not_isConsistent_iff_exists_dotProduct_nonpos_lt.mpr
       ⟨w, hw_le, e₀, hw_lt⟩
-  have hno_eq := (ReactionNetwork.example2_4Network.tfae_not_isConsistent.out 1 4).mp hncons
-  let k : ReactionNetwork.example2_4Network.E → ℝ := fun _ ↦ 1
+  have hno_eq := (ReactionNetwork.example24Network.tfae_not_isConsistent.out 1 4).mp hncons
+  let k : ReactionNetwork.example24Network.E → ℝ := fun _ ↦ 1
   have hlin :=
-    ReactionNetwork.example2_4Network.exists_linear_lyapunov_of_exists_dotProduct_nonpos_lt
-      hw_le hw_lt (fun _ ↦ zero_lt_one : ReactionNetwork.example2_4Network.HasPosRates k)
+    ReactionNetwork.example24Network.exists_linear_lyapunov_of_exists_dotProduct_nonpos_lt
+      hw_le hw_lt (fun _ ↦ zero_lt_one : ReactionNetwork.example24Network.HasPosRates k)
   have hV_eq : (fun x : Fin 3 → ℝ ↦ ∑ i : Fin 3, w i * x i) =
       fun x : Fin 3 → ℝ ↦ -x 0 + (1 / 2 : ℝ) * (x 1 + x 2) := by
     ext x; norm_num [Fin.sum_univ_three, w]; ring

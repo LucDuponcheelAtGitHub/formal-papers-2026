@@ -1,6 +1,8 @@
 # A Note on Boosting Uncloneable Encryption in Microcrypt
 
-Lean 4 formalization of James Bartusek and Eli Goldin, *"A Note on Boosting Uncloneable Encryption in Microcrypt"* (`arXiv:2605.27647`).
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
+Lean 4 formalization of James Bartusek and Eli Goldin, *"A Note on Boosting Uncloneable Encryption in Microcrypt"* (`arXiv:2605.27647v1`).
 
 All declarations live in `namespace Papers.arxiv_2605_27647`, are exported by [`Papers/arxiv_2605_27647.lean`](Papers/arxiv_2605_27647/), and compile with zero `sorry`s under standard Lean axioms. The three cited external literature theorems used as black-box ingredients in Sections 3–4 (`thm:dcre` from Ananth–Qian–Yuen 2022 §7.3, `thm:dqre` from Brakerski–Yuen 2022, and `thm:purechannel` from Tang–Wright 2026 / Girardi et al. 2026) are passed explicitly as `Prop` hypotheses to the theorems that invoke them, while the PRU-to-normal-form-pseudorandom-SKE construction (Ananth–Qian–Yuen 2022) and the exact `t = 1` case of the random purification channel are proved unconditionally.
 

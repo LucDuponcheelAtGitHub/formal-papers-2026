@@ -7,7 +7,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Emiliano Dall'Anese,
    "Local Safety Filters for Networked Systems via Two-Time-Scale Design",
-   arXiv:2603.03632 (v1), https://arxiv.org/abs/2603.03632. Original paper
+   arXiv:2603.03632 (v3), https://arxiv.org/abs/2603.03632. Original paper
    copyright (c) 2026 Emiliano Dall'Anese, licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications:
@@ -29,7 +29,7 @@ import Mathlib.Analysis.Normed.Group.Uniform
 # Networked System Model, Contractive Nominal Dynamics, and Control Barrier Functions
 
 Core definitions and foundational properties for Section 2 of
-*Local Safety Filters for Networked Systems via Two-Time-Scale Design* (`arXiv:2603.03632v1`,
+*Local Safety Filters for Networked Systems via Two-Time-Scale Design* (`arXiv:2603.03632v3`,
 lines 221–298):
 
 1. **Extended class-$\mathcal{K}_\infty$ comparison functions**:
@@ -68,7 +68,7 @@ lines 221–298):
 
 ## Source correspondence
 
-* `main_final_long.tex` (`arXiv:2603.03632v1`), Section 2
+* `main_final_long.tex` (`arXiv:2603.03632v3`), Section 2
   (lines 225–298): `eq:network_dynamics`, `eq:network_dynamics_stacked`,
   `eq:network_nominal_cl`, `as:F`, `eq:local_safe_set`, and `defi:cbfnetwork`.
 

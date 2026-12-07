@@ -49,11 +49,11 @@ universal metric space $\mathbb{U}$ (`Metric.CompleteUrysohn`), under standard L
 
 `main.tex` (`arXiv:2604.05813v1`):
 - Definition 1.1 (lines 435–438): `IsUniversalRetraction`.
-- Definition 1.2 (`\label{auto}`, lines 441–458): `IsUltrahomogeneousRetraction`.
+- Definition 1.2 (lines 441–458): `IsUltrahomogeneousRetraction`.
 - Prose definitions (lines 460–462): `IsRetractionTriple`, `IsUnconstrainedRetractionTriple`,
   `IsRationalTriple`, `retractDist`.
 - Condition `(UR)` (lines 465–469, 1128–1129): `HasOnePointRetractionExt`.
-- Condition `(UR*)` (`\label{UR2}`, lines 471–479, 793–799, 1130–1132):
+- Condition `(UR*)` (lines 471–479, 793–799, 1130–1132):
   `HasApproxRatRetractionExt`.
 - Section 1 & Section 4 spaces and topologies (lines 521–537, 1359–1394, 1560):
   `LipschitzRetraction`, `UniversalRetractionSet`, `FixedRetractSet`, `UniversalFixedRetractSet`,
@@ -73,7 +73,7 @@ three-condition prose formulation for the counterexample in
 `Papers/arxiv_2604_05813/Equivalences.lean`.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2604_05813
 
@@ -83,7 +83,7 @@ open Set Filter Topology Metric
 
 /-- A self-map `R : X → X` on a pseudometric space is a **$1$-Lipschitz retraction** if `R` is
 $1$-Lipschitz and idempotent (`R (R x) = R x` for all `x`). -/
-def IsLipschitzRetraction {X : Type*} [PseudoMetricSpace X] (R : X → X) : Prop :=
+@[expose] def IsLipschitzRetraction {X : Type*} [PseudoMetricSpace X] (R : X → X) : Prop :=
   LipschitzWith 1 R ∧ ∀ x, R (R x) = R x
 
 lemma isLipschitzRetraction_def {X : Type*} [PseudoMetricSpace X] (R : X → X) :
@@ -125,7 +125,8 @@ lemma isLipschitzRetraction_const {X : Type*} [PseudoMetricSpace X] (c : X) :
   ⟨(LipschitzWith.const c).weaken zero_le_one, fun _ ↦ rfl⟩
 
 /-- Distance $D_R(x) = \mathrm{dist}(x, R[X])$ from `x : X` to the range of `R : X → X`. -/
-noncomputable def retractDist {X : Type*} [PseudoMetricSpace X] (R : X → X) (x : X) : ℝ :=
+@[expose] noncomputable def retractDist {X : Type*} [PseudoMetricSpace X] (R : X → X) (x : X) :
+    ℝ :=
   Metric.infDist x (Set.range R)
 
 lemma retractDist_def {X : Type*} [PseudoMetricSpace X] (R : X → X) (x : X) :
@@ -275,7 +276,7 @@ lemma isRetractionTriple_iff_isUnconstrainedRetractionTriple {A : Type*} [Metric
 
 /-- A retraction triple `(r, p)` on a metric space `A` is **rational** if both the metric on `A`
 and the function `p` take values in `ℚ`. -/
-def IsRationalTriple {A : Type*} [MetricSpace A] (r : A → A) (p : A → ℝ) : Prop :=
+@[expose] def IsRationalTriple {A : Type*} [MetricSpace A] (r : A → A) (p : A → ℝ) : Prop :=
   IsRetractionTriple r p ∧ Metric.IsRationalMetric A ∧ ∀ x : A, ∃ q : ℚ, p x = (q : ℝ)
 
 lemma isRationalTriple_def {A : Type*} [MetricSpace A] (r : A → A) (p : A → ℝ) :
@@ -324,7 +325,7 @@ lemma dist_pos_of_ne (M : MetricFun α) {x y : α} (h : x ≠ y) : 0 < M.d x y :
   lt_of_le_of_ne (M.dist_nonneg x y) fun h0 ↦ h (M.eq_of_dist_eq_zero h0.symm)
 
 /-- Convert a `MetricFun α` into a `MetricSpace α` instance. -/
-@[instance_reducible]
+@[expose, instance_reducible]
 noncomputable def toMetricSpace (M : MetricFun α) : MetricSpace α where
   dist := M.d
   dist_self := M.dist_self
@@ -336,7 +337,7 @@ lemma toMetricSpace_dist (M : MetricFun α) (x y : α) :
     @dist α M.toMetricSpace.toDist x y = M.d x y := rfl
 
 /-- Package an existing `MetricSpace α` as a `MetricFun α`. -/
-def ofMetricSpace (α : Type*) [MetricSpace α] : MetricFun α where
+@[expose] def ofMetricSpace (α : Type*) [MetricSpace α] : MetricFun α where
   d := dist
   dist_self := _root_.dist_self
   eq_of_dist_eq_zero := _root_.eq_of_dist_eq_zero
@@ -348,7 +349,7 @@ lemma ofMetricSpace_d (α : Type*) [MetricSpace α] (x y : α) :
     (ofMetricSpace α).d x y = dist x y := rfl
 
 /-- A `MetricFun α` is rational if all pairwise distances belong to the image of `ℚ` in `ℝ`. -/
-def IsRational (M : MetricFun α) : Prop := ∀ x y : α, ∃ q : ℚ, M.d x y = (q : ℝ)
+@[expose] def IsRational (M : MetricFun α) : Prop := ∀ x y : α, ∃ q : ℚ, M.d x y = (q : ℝ)
 
 lemma isRational_def (M : MetricFun α) : M.IsRational = ∀ x y : α, ∃ q : ℚ, M.d x y = (q : ℝ) :=
   rfl
@@ -361,7 +362,7 @@ lemma isRational_ofMetricSpace_iff [MetricSpace α] :
     (ofMetricSpace α).IsRational ↔ Metric.IsRationalMetric α := Iff.rfl
 
 lemma isRational_toMetricSpace_iff (M : MetricFun α) :
-    @Metric.IsRationalMetric α M.toMetricSpace.toPseudoMetricSpace ↔ M.IsRational := Iff.rfl
+    @Metric.IsRationalMetric α M.toMetricSpace.toPseudoMetricSpace ↔ M.IsRational := by rfl
 
 /-- `(r, p)` is a retraction triple with respect to the explicit metric `M : MetricFun α`. -/
 structure IsTriple (M : MetricFun α) (r : α → α) (p : α → ℝ) : Prop where
@@ -410,7 +411,7 @@ separable metric space `X` and every $1$-Lipschitz retraction `R : X → X`, the
 `i : X → CompleteUrysohn` intertwining `R` with `U` and `retractDist R` with `retractDist U`.
 Quantifying `X` over `Type` avoids an extra universe parameter; see
 `IsUniversalRetraction.exists_isometry` for arbitrary universes. -/
-def IsUniversalRetraction (U : CompleteUrysohn → CompleteUrysohn) : Prop :=
+@[expose] def IsUniversalRetraction (U : CompleteUrysohn → CompleteUrysohn) : Prop :=
   IsLipschitzRetraction U ∧
     ∀ (X : Type) [MetricSpace X] [TopologicalSpace.SeparableSpace X] (R : X → X),
       IsLipschitzRetraction R → ∃ i : X → CompleteUrysohn, Isometry i ∧
@@ -462,7 +463,7 @@ every isometry `i : A₁ ≃ᵢ A₂` between finite subsets `A₁, A₂ ⊆ Com
 invariant under `U`) that intertwines `U` and preserves `retractDist U` extends to a surjective
 autoisometry `I : CompleteUrysohn ≃ᵢ CompleteUrysohn` commuting with `U` and preserving
 `retractDist U`. -/
-def IsUltrahomogeneousRetraction (U : CompleteUrysohn → CompleteUrysohn) : Prop :=
+@[expose] def IsUltrahomogeneousRetraction (U : CompleteUrysohn → CompleteUrysohn) : Prop :=
   IsLipschitzRetraction U ∧
     ∀ (A₁ A₂ : Set CompleteUrysohn), A₁.Finite → A₂.Finite →
       ∀ (hA₁ : ∀ x ∈ A₁, U x ∈ A₁) (i : A₁ ≃ᵢ A₂),
@@ -560,7 +561,7 @@ private lemma isRetractionTriple_pullback_isometryEquiv {B₀ B : Type*} [Metric
 `r`-invariant subset `A` of a one-point finite retraction triple extension `B = A ∪ {b}` (`b ∉ A`)
 intertwining `(r, p)` with `(U, retractDist U)` extends to an isometric embedding
 `i' : B → CompleteUrysohn` intertwining `(r, p)` with `(U, retractDist U)`. -/
-def HasOnePointRetractionExt (U : CompleteUrysohn → CompleteUrysohn) : Prop :=
+@[expose] def HasOnePointRetractionExt (U : CompleteUrysohn → CompleteUrysohn) : Prop :=
   ∀ (B : Type) [MetricSpace B] [Finite B] (A : Set B) (b : B),
     b ∉ A → A ∪ {b} = Set.univ →
     ∀ (r : B → B) (p : B → ℝ), IsRetractionTriple r p →
@@ -639,7 +640,7 @@ theorem HasOnePointRetractionExt.exists_extension {U : CompleteUrysohn → Compl
 `B = A ∪ {b}` (`b ∉ A`) can be perturbed within $2\varepsilon$ on `A` and extended to an isometric
 embedding `i' : B → RationalUrysohn` intertwining `U` within $5\varepsilon$ and `retractDist U`
 within $3\varepsilon$. -/
-def HasApproxRatRetractionExt (U : CompleteUrysohn → CompleteUrysohn) : Prop :=
+@[expose] def HasApproxRatRetractionExt (U : CompleteUrysohn → CompleteUrysohn) : Prop :=
   ∀ {ε : ℝ}, 0 < ε →
     ∀ (B : Type) [MetricSpace B] [Finite B] (A : Set B) (b : B),
       b ∉ A → A ∪ {b} = Set.univ →
@@ -788,13 +789,13 @@ lemma isRetractionTriple (R : LipschitzRetraction) : IsRetractionTriple R (retra
   isRetractionTriple_retractDist R.lipschitz R.idem
 
 /-- Identity $1$-Lipschitz retraction on `CompleteUrysohn`. -/
-def id : LipschitzRetraction := ⟨_root_.id, LipschitzWith.id, fun _ ↦ rfl⟩
+@[expose] def id : LipschitzRetraction := ⟨_root_.id, LipschitzWith.id, fun _ ↦ rfl⟩
 
 @[simp, grind =]
 lemma id_apply (x : CompleteUrysohn) : LipschitzRetraction.id x = x := rfl
 
 /-- Constant $1$-Lipschitz retraction onto a point `c : CompleteUrysohn`. -/
-def const (c : CompleteUrysohn) : LipschitzRetraction :=
+@[expose] def const (c : CompleteUrysohn) : LipschitzRetraction :=
   ⟨fun _ ↦ c, (LipschitzWith.const c).weaken zero_le_one, fun _ ↦ rfl⟩
 
 @[simp, grind =]
@@ -806,7 +807,7 @@ end LipschitzRetraction
 
 /-- The set $\mathcal{U}(\mathbb{U})$ of universal and ultrahomogeneous $1$-Lipschitz retractions
 on `CompleteUrysohn`. -/
-def UniversalRetractionSet : Set LipschitzRetraction :=
+@[expose] def UniversalRetractionSet : Set LipschitzRetraction :=
   {U | IsUniversalRetraction U ∧ IsUltrahomogeneousRetraction U}
 
 lemma universalRetractionSet_def :
@@ -820,7 +821,8 @@ lemma mem_universalRetractionSet {U : LipschitzRetraction} :
 
 /-- The slice $\mathcal{R}(\mathbb{U}, F)$ of $1$-Lipschitz retractions with prescribed retract
 `Set.range R = F`. -/
-def FixedRetractSet (F : Set CompleteUrysohn) : Set LipschitzRetraction := {R | Set.range R = F}
+@[expose] def FixedRetractSet (F : Set CompleteUrysohn) : Set LipschitzRetraction :=
+  {R | Set.range R = F}
 
 lemma fixedRetractSet_def (F : Set CompleteUrysohn) :
     FixedRetractSet F = {R : LipschitzRetraction | Set.range R = F} := rfl
@@ -831,7 +833,7 @@ lemma mem_fixedRetractSet {F : Set CompleteUrysohn} {R : LipschitzRetraction} :
 
 /-- The set $\mathcal{U}(\mathbb{U}, F) = \mathcal{U}(\mathbb{U}) \cap \mathcal{R}(\mathbb{U}, F)$
 of universal, ultrahomogeneous $1$-Lipschitz retractions with retract `F`. -/
-def UniversalFixedRetractSet (F : Set CompleteUrysohn) : Set LipschitzRetraction :=
+@[expose] def UniversalFixedRetractSet (F : Set CompleteUrysohn) : Set LipschitzRetraction :=
   UniversalRetractionSet ∩ FixedRetractSet F
 
 lemma universalFixedRetractSet_def (F : Set CompleteUrysohn) :
@@ -844,7 +846,8 @@ lemma mem_universalFixedRetractSet {F : Set CompleteUrysohn} {R : LipschitzRetra
 
 /-- Subtype subset $\mathcal{U}(\mathbb{U}, F) \subseteq \mathcal{R}(\mathbb{U}, F)$ inside the
 subspace `FixedRetractSet F`. -/
-def UniversalFixedRetractSubtypeSet (F : Set CompleteUrysohn) : Set (FixedRetractSet F) :=
+@[expose] def UniversalFixedRetractSubtypeSet (F : Set CompleteUrysohn) :
+    Set (FixedRetractSet F) :=
   {R | R.1 ∈ UniversalRetractionSet}
 
 lemma universalFixedRetractSubtypeSet_def (F : Set CompleteUrysohn) :
@@ -857,7 +860,7 @@ lemma mem_universalFixedRetractSubtypeSet {F : Set CompleteUrysohn} {R : FixedRe
 
 /-- The family $T = \{U[\mathbb{U}] : U \in \mathcal{U}(\mathbb{U})\}$ of retracts of universal,
 ultrahomogeneous $1$-Lipschitz retractions on `CompleteUrysohn`. -/
-def UniversalRetractFamily : Set (Set CompleteUrysohn) :=
+@[expose] def UniversalRetractFamily : Set (Set CompleteUrysohn) :=
   {F | ∃ U ∈ UniversalRetractionSet, Set.range U = F}
 
 lemma universalRetractFamily_def :
@@ -870,7 +873,7 @@ lemma mem_universalRetractFamily {F : Set CompleteUrysohn} :
 
 /-- Pointwise convergence topology $\tau_p$ on `LipschitzRetraction`, induced from the product
 topology on `CompleteUrysohn → CompleteUrysohn`. -/
-@[instance_reducible]
+@[expose, instance_reducible]
 noncomputable def pointwiseTopology : TopologicalSpace LipschitzRetraction :=
   TopologicalSpace.induced (fun R : LipschitzRetraction ↦ (R : CompleteUrysohn → CompleteUrysohn))
     inferInstance
@@ -884,7 +887,7 @@ lemma pointwiseTopology_def :
 /-- Pointwise retract convergence topology $\tau_{pr}$ on `LipschitzRetraction`, induced by the
 embedding `R ↦ (R, retractDist R)` into `(CompleteUrysohn → CompleteUrysohn) × (CompleteUrysohn →
   ℝ)`. -/
-@[instance_reducible]
+@[expose, instance_reducible]
 noncomputable def pointwiseRetractTopology : TopologicalSpace LipschitzRetraction :=
   TopologicalSpace.induced
     (fun R : LipschitzRetraction ↦ ((R : CompleteUrysohn → CompleteUrysohn), retractDist R))
@@ -898,7 +901,7 @@ lemma pointwiseRetractTopology_def :
 
 /-- Uniform convergence topology $\tau_u$ on `LipschitzRetraction`, induced from
 `UniformFun CompleteUrysohn CompleteUrysohn`. -/
-@[instance_reducible]
+@[expose, instance_reducible]
 noncomputable def uniformTopology : TopologicalSpace LipschitzRetraction :=
   TopologicalSpace.induced
     (fun R : LipschitzRetraction ↦ UniformFun.ofFun (R : CompleteUrysohn → CompleteUrysohn))
@@ -912,7 +915,7 @@ lemma uniformTopology_def :
 
 /-- Subspace topology on `S : Set LipschitzRetraction` induced by a topology `τ` on
 `LipschitzRetraction`. -/
-@[instance_reducible]
+@[expose, instance_reducible]
 def subspaceTopology (τ : TopologicalSpace LipschitzRetraction) (S : Set LipschitzRetraction) :
     TopologicalSpace S := τ.induced Subtype.val
 
@@ -921,8 +924,9 @@ lemma subspaceTopology_def (τ : TopologicalSpace LipschitzRetraction)
 
 /-- Basic open neighborhood $\mathcal{O}(U)_{X,\varepsilon}$ of `U` in the pointwise convergence
 topology $\tau_p$. -/
-def basicPointwiseNhds (U : LipschitzRetraction) (X : Finset CompleteUrysohn) (ε : ℝ) :
-    Set LipschitzRetraction := {R | ∀ x ∈ X, dist (R x) (U x) < ε}
+@[expose] def basicPointwiseNhds (U : LipschitzRetraction) (X : Finset CompleteUrysohn)
+    (ε : ℝ) : Set LipschitzRetraction :=
+  {R | ∀ x ∈ X, dist (R x) (U x) < ε}
 
 lemma basicPointwiseNhds_def (U : LipschitzRetraction) (X : Finset CompleteUrysohn) (ε : ℝ) :
     basicPointwiseNhds U X ε = {R : LipschitzRetraction | ∀ x ∈ X, dist (R x) (U x) < ε} := rfl
@@ -933,7 +937,7 @@ lemma mem_basicPointwiseNhds {U R : LipschitzRetraction} {X : Finset CompleteUry
 
 /-- Basic open neighborhood $W(U)_{X,\varepsilon}$ of `U` in the pointwise retract convergence
 topology $\tau_{pr}$. -/
-def basicRetractNhds (U : LipschitzRetraction) (X : Finset CompleteUrysohn) (ε : ℝ) :
+@[expose] def basicRetractNhds (U : LipschitzRetraction) (X : Finset CompleteUrysohn) (ε : ℝ) :
     Set LipschitzRetraction :=
   {R | ∀ x ∈ X, dist (R x) (U x) < ε ∧ |retractDist R x - retractDist U x| < ε}
 
@@ -947,7 +951,7 @@ lemma mem_basicRetractNhds {U R : LipschitzRetraction} {X : Finset CompleteUryso
       ∀ x ∈ X, dist (R x) (U x) < ε ∧ |retractDist R x - retractDist U x| < ε := Iff.rfl
 
 /-- Basic neighborhood $V(U)_\varepsilon$ of `U` in the uniform convergence topology $\tau_u$. -/
-def basicUniformNhds (U : LipschitzRetraction) (ε : ℝ) : Set LipschitzRetraction :=
+@[expose] def basicUniformNhds (U : LipschitzRetraction) (ε : ℝ) : Set LipschitzRetraction :=
   {R | ∀ x : CompleteUrysohn, dist (R x) (U x) < ε}
 
 lemma basicUniformNhds_def (U : LipschitzRetraction) (ε : ℝ) :

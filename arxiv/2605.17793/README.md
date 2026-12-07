@@ -1,5 +1,7 @@
 # Convergence Analysis of Two Alternating Iterative Schemes for Tucker Decomposition
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of Ren-Cang Li, Li Wang, and Mei Yang, *Convergence Analysis of Two Alternating Iterative Schemes for Tucker Decomposition* (`arXiv:2605.17793`, Section 1–5), proved entirely under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`).
 
 ## Formalization Notes

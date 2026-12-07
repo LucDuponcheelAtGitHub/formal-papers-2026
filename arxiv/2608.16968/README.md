@@ -1,14 +1,16 @@
-# Diagonal Multi-omics Integration of Heterogeneous Datasets (`arXiv:2608.16968v1`)
+# Diagonal Multi-omics Integration of Heterogeneous Datasets (`arXiv:2608.16968v2`)
 
-Lean 4 formalization of Maksim V. Kukushkin, Mikhail S. Arbatskiy, Dmitriy E. Balandin, and Alexey V. Churov, *Diagonal Multi-omics Integration of Heterogeneous Datasets* (`arXiv:2608.16968v1`), verified under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`).
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
+Lean 4 formalization of Maksim V. Kukushkin, Mikhail S. Arbatskiy, Dmitriy E. Balandin, and Alexey V. Churov, *Diagonal Multi-omics Integration of Heterogeneous Datasets* (`arXiv:2608.16968v2`), verified under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`).
 
 ## Formalization Notes
 
-The notes below document three statement discrepancies observed while formalizing `Kukushkin.tex` (`arXiv:2608.16968v1`). Every counterexample below is machine-checked in `Papers/arxiv_2608_16968/Witnesses.lean` on genuine coupled weight matrices satisfying all standing assumptions of the preprint ($W \in \mathbb{C}^{n \times n}$ symmetric, $\mathrm{Re}\, W_{sj} > 0$, $\mathrm{Im}\, W_{sj} > 0$, $D_{jj} = \sum_k W_{kj} \neq 0$, $\zeta_j \in (0, \pi / 2)$, $T_\zeta \succ 0$, and $1 \le m < n$).
+The notes below document three statement discrepancies observed while formalizing `Kukushkin.tex` (`arXiv:2608.16968v2`). Every counterexample below is machine-checked in `Papers/arxiv_2608_16968/Witnesses.lean` on genuine coupled weight matrices satisfying all standing assumptions of the preprint ($W \in \mathbb{C}^{n \times n}$ symmetric, $\mathrm{Re}\, W_{sj} > 0$, $\mathrm{Im}\, W_{sj} > 0$, $D_{jj} = \sum_k W_{kj} \neq 0$, $\zeta_j \in (0, \pi / 2)$, $T_\zeta \succ 0$, and $1 \le m < n$). Note also that positivity $T_\zeta \succ 0$ (`(connectionMatrix W ζ).PosDef`) is passed explicitly as a theorem hypothesis in Lean—rather than inferred from $\zeta_j \in (0, \pi / 2)$ alone, which can fail when $\zeta_j + \arg D_{jj} \ge \pi / 2$—with `posDef_connectionMatrix_of_arg_add_lt` establishing the sufficient angle condition referenced via Remark 1 of `[KABaChu26]` (`Kukushkin.tex:267`).
 
 ### 1. Theorem 1 (Eq. (5), `Kukushkin.tex:401–405`)
 
-**Source statement (`arXiv:2608.16968v1`)**: Any solution $X \in \mathfrak{M}_m^n$ of PI or PII satisfies $\exists \Lambda = \mathrm{diag}(\lambda_1, \dots, \lambda_m)$ ($\lambda_j \in \mathbb{R}$) such that $H(X) X - T_\zeta X \Lambda = 0$.
+**Source statement (`arXiv:2608.16968v2`)**: Any solution $X \in \mathfrak{M}_m^n$ of PI or PII satisfies $\exists \Lambda = \mathrm{diag}(\lambda_1, \dots, \lambda_m)$ ($\lambda_j \in \mathbb{R}$) such that $H(X) X - T_\zeta X \Lambda = 0$.
 
 **Discrepancy**:
 1. *Subspace projection for non-scalar $T_\zeta$*: Because $\mathfrak{M}_m^n = \{ X \in \mathrm{R}^m(L) : X^* T_\zeta X = I_m \}$ restricts every column of $X$ to $\mathrm{R}(L) = \mathbf{1}^\perp$, first-order stationarity yields the projected equation $P_{\mathrm{R}(L)}(H(X) X - T_\zeta X (X^* H(X) X)) = 0$ (where $P_{\mathrm{R}(L)} = V V^*$ is the orthogonal projection onto $\mathrm{R}(L)$). Since $\mathbf{1}^* H(X) X = 0$, the unprojected equation $H(X) X = T_\zeta X \Lambda$ forces $\mathbf{1}^* T_\zeta X \Lambda = 0$, which fails whenever $T_\zeta$ is not a scalar multiple of $I_n$.
@@ -25,7 +27,7 @@ The notes below document three statement discrepancies observed while formalizin
 
 ### 2. Lemma 2 (Eq. (9), `Kukushkin.tex:467–511`)
 
-**Source statement (`arXiv:2608.16968v1`)**: The increasingly ordered eigenvector matrices $E_p(\theta)$ of the generalized eigenvalue problem Eq. (7) are analytic on $\mathbb{R}$, lie in $\mathfrak{M}_m^n$ (line 487), and satisfy a unique solution $\theta \in \mathbb{J}$ of $\arg \psi(E_p(\theta)) = \theta$.
+**Source statement (`arXiv:2608.16968v2`)**: The increasingly ordered eigenvector matrices $E_p(\theta)$ of the generalized eigenvalue problem Eq. (7) are analytic on $\mathbb{R}$, lie in $\mathfrak{M}_m^n$ (line 487), and satisfy a unique solution $\theta \in \mathbb{J}$ of $\arg \psi(E_p(\theta)) = \theta$.
 
 **Discrepancy**:
 1. *Feasibility for non-scalar $T_\zeta$*: Any eigenvector $\mathbf{e}$ of $\Psi(\theta)\mathbf{e} = \mu T_\zeta \mathbf{e}$ with $\mu > 0$ satisfies $\mathbf{1}^* T_\zeta \mathbf{e} = 0$, i.e., $T_\zeta \mathbf{e} \in \mathrm{R}(L)$, rather than $\mathbf{e} \in \mathrm{R}(L)$. For non-scalar $T_\zeta$, ambient eigenvectors need not belong to $\mathfrak{M}_m^n$.
@@ -42,7 +44,7 @@ The notes below document three statement discrepancies observed while formalizin
 
 ### 3. Theorem 2 (`Kukushkin.tex:624–642`)
 
-**Source statement (`arXiv:2608.16968v1`)**: Problems PI and PII have solutions represented by $E_1(\theta_1)$ and $E_2(\theta_2)$ from Eq. (7), and both the minimum point and the maximum point are unique.
+**Source statement (`arXiv:2608.16968v2`)**: Problems PI and PII have solutions represented by $E_1(\theta_1)$ and $E_2(\theta_2)$ from Eq. (7), and both the minimum point and the maximum point are unique.
 
 **Discrepancy**:
 1. *Subspace compression for non-scalar $T_\zeta$*: As noted above, ambient eigenvectors from Eq. (7) need not lie in $\mathfrak{M}_m^n$ when $T_\zeta$ is non-scalar; the variational characterization holds for the $\mathrm{R}(L)$-compressed pencil $(V^* \Psi(\theta) V, V^* T_\zeta V)$ (reducing to the ambient pencil when $T_\zeta = c I_n$).
@@ -63,16 +65,16 @@ The notes below document three statement discrepancies observed while formalizin
 - **Title**: *Diagonal Multi-omics Integration of Heterogeneous Datasets*
 - **Author(s)**: Maksim V. Kukushkin, Mikhail S. Arbatskiy, Dmitriy E. Balandin, Alexey V. Churov
 - **Copyright**: Copyright © 2026 Maksim V. Kukushkin, Mikhail S. Arbatskiy, Dmitriy E. Balandin, Alexey V. Churov (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2608.16968 (`arXiv:2608.16968v1`); arXiv stat.ML (2026)
+- **Source**: https://arxiv.org/abs/2608.16968 (`arXiv:2608.16968v2`); arXiv stat.ML (2026)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
-- **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` is an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
+- **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` are an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
 
 ## Scope and Statement Notes
 
-All five formalizable results of `Kukushkin.tex` (`arXiv:2608.16968v1`)—Lemmas 1–3, Theorem 1, and Theorem 2—together with the metric gap stability bound and all Section 2–3 matrix-analytic foundations are formalized under standard Lean axioms without external axiomatic assumptions.
+All five formalizable results of `Kukushkin.tex` (`arXiv:2608.16968v2`)—Lemmas 1–3, Theorem 1, and Theorem 2—together with the metric gap stability bound and all Section 2–3 matrix-analytic foundations are formalized under standard Lean axioms without external axiomatic assumptions.
 
-Three statements in `arXiv:2608.16968v1` (Theorem 1, Lemma 2, and Theorem 2) require sharpened hypotheses as stated—specifically projection onto $\mathrm{R}(L)$ for non-scalar $T_\zeta$ and right unitary diagonalization for $m \ge 2$ in Theorem 1; unordered global real-analytic eigenvalue branches or simple-eigenvalue local continuation in Lemma 2; and the $\mathrm{R}(L)$-compressed pencil together with a spectral gap (and fixed optimal angle for PII) for uniqueness modulo $U(m)$ in Theorem 2. Each discrepancy is accompanied by a compiling Lean counterexample on genuine coupled weight matrices in `Papers/arxiv_2608_16968/Witnesses.lean` and a proved amended theorem; see `## Formalization Notes` for details.
+Three statements in `arXiv:2608.16968v2` (Theorem 1, Lemma 2, and Theorem 2) require sharpened hypotheses as stated—specifically projection onto $\mathrm{R}(L)$ for non-scalar $T_\zeta$ and right unitary diagonalization for $m \ge 2$ in Theorem 1; unordered global real-analytic eigenvalue branches or simple-eigenvalue local continuation in Lemma 2; and the $\mathrm{R}(L)$-compressed pencil together with a spectral gap (and fixed optimal angle for PII) for uniqueness modulo $U(m)$ in Theorem 2. Each discrepancy is accompanied by a compiling Lean counterexample on genuine coupled weight matrices in `Papers/arxiv_2608_16968/Witnesses.lean` and a proved amended theorem; see `## Formalization Notes` for details.
 
 ## Section-to-Module Mapping
 
@@ -83,4 +85,3 @@ Three statements in `arXiv:2608.16968v1` (Theorem 1, Lemma 2, and Theorem 2) req
 | Section 3.1, Lemma 3 (Eq. (10)–(11)) | `Papers/arxiv_2608_16968/MainTheorem.lean` | `lemma_three_ambient_kyFan`, `lemma_three_ambient_kyFan_sum_inner`, `scaledSectorialPencil_last_eigenvalue_eq_zero`, `subspace_kyFan_max_eq`, `subspace_kyFan_min_eq`, `subspaceTopEnvelope_eq_complexSupport` |
 | Section 3.1, Theorem 2 | `Papers/arxiv_2608_16968/MainTheorem.lean` | `theorem_two_repaired`, `theorem_two_pi_unique_of_gap`, `theorem_two_pii_unique_of_gap`, `theorem_two_scalar_connection` |
 | Intended-domain witnesses & `## Formalization Notes` counterexamples | `Papers/arxiv_2608_16968/Witnesses.lean` | `witness_intended_domain_strict_gap`, `counterexample_theorem_one_unprojected`, `counterexample_ambient_eigenvector_notMem_range`, `counterexample_theorem_one_nondiagonal_m_two`, `counterexample_theorem_two_pii_nonunique_with_gap`, `counterexample_theorem_two_pi_nonunique_without_gap`, `counterexample_lemma_two_ordered_discontinuous_and_two_fixed_points` |
-| Top-level export | `Papers/arxiv_2608_16968.lean` | Re-exports all four modules above |

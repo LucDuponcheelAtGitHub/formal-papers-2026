@@ -23,8 +23,7 @@ import Mathlib.Tactic.FinCases
 
 This module formalizes the missing-data block framework, bipartite design graph representation,
 and greedy maximum-edge biclique peeling decomposition from Appendix A,
-Figure 4, Definition 1, Remark 3, and Appendix A.1 (`\label{sec:fob}`, Algorithm 2
-`\label{alg:biclique}`,
+Figure 4, Definition 1, Remark 3, and Appendix A.1 (Algorithm 2,
 Remark 5) of Guo, Toulis, and Wang (2026), *Finite-sample Valid Permutation Inference under
 Multi-way Clustering* (`arXiv:2601.08610v2`).
 
@@ -45,7 +44,7 @@ Multi-way Clustering* (`arXiv:2601.08610v2`).
 
 ## Source correspondence
 
-* Remark 3 (`\label{rmk:missing}`, line 320), Appendix A, Figure 4, Definition 1.
+* Remark 3 (line 320), Appendix A, Figure 4, Definition 1.
 * Appendix A.1, Algorithm 2,
   Remark 5 (line 900).
 
@@ -291,7 +290,7 @@ section BipartiteDesignGraphAndPeeling
 
 /-- The bipartite design graph $G = (U, V, M)$ on vertex set `Fin m ⊕ Fin n` where row vertex
 `Sum.inl i` and column vertex `Sum.inr j` are adjacent if and only if `M i j = true`, with no
-edges within `U` or within `V` (Appendix A.1 `\label{sec:fob}`). -/
+edges within `U` or within `V` (Appendix A.1). -/
 def bipartiteDesignGraph {m n : ℕ} (M : Fin m → Fin n → Bool) :
     SimpleGraph (Fin m ⊕ Fin n) where
   Adj u v :=
@@ -324,7 +323,7 @@ theorem not_bipartiteDesignGraph_adj_inr_inr {m n : ℕ} (M : Fin m → Fin n �
 
 /-- $(I, J)$ is a fully observed block under mask `M` if and only if $(I, J)$ forms a biclique
 (complete bipartite subgraph between `Sum.inl '' I` and `Sum.inr '' J`) in
-`bipartiteDesignGraph M` (Appendix A.1 `\label{sec:fob}`). -/
+`bipartiteDesignGraph M` (Appendix A.1). -/
 theorem isFullyObservedBlock_iff_bipartiteDesignGraph_adj {m n : ℕ} (M : Fin m → Fin n → Bool)
     (I : Finset (Fin m)) (J : Finset (Fin n)) :
     IsFullyObservedBlock M I J ↔

@@ -23,7 +23,8 @@ sources:
     year: 2026
     url: "https://arxiv.org/abs/2606.13159v1"
     source_category: "arxiv"
-    arxiv: "2606.13159v1"
+    arxiv: "2606.13159"
+    arxiv_version: "v1"
     submitted_date: "2026-06-11"
     updated_date: "2026-06-12"
     doi: "10.4204/EPTCS.445.12"

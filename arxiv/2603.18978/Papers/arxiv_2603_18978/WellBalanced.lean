@@ -3,24 +3,12 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Marco Artiano, Hendrik Ranocha, "On
    Affordable High-Order Entropy-Conservative/Stable and Well-Balanced Methods for
-   Nonconservative Hyperbolic Systems", arXiv:2603.18978, https://arxiv.org/abs/2603.18978v1.
-   Original paper copyright (c) 2026 the author(s), licensed under CC BY 4.0
-   (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
-   https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
-   statements and proofs translated and formalized in Lean 4; no endorsement by the original
-   authors is implied. See README.md.
--/
-
-/-
-Source paper attribution (adapted work):
-Adapted (AI-generated Lean 4 formalization) from: Marco Artiano, Hendrik Ranocha,
-"On Affordable High-Order Entropy-Conservative/Stable and Well-Balanced Methods for
-Nonconservative Hyperbolic Systems", arXiv:2603.18978 (v1), https://arxiv.org/abs/2603.18978v1.
-Original paper copyright (c) 2026 Marco Artiano, Hendrik Ranocha, licensed under CC BY 4.0
-(https://creativecommons.org/licenses/by/4.0/), provided without warranties (see Section 5 of
-https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical statements
-and proofs translated and formalized in Lean 4; no endorsement by the original authors is
-implied. See README.md.
+   Nonconservative Hyperbolic Systems", arXiv:2603.18978 (v3), https://arxiv.org/abs/2603.18978v3.
+   Original paper copyright (c) 2026 Marco Artiano, Hendrik Ranocha, licensed under CC BY 4.0
+   (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see Section 5 of
+   https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical statements
+   and proofs translated and formalized in Lean 4; no endorsement by the original authors is
+   implied. See README.md.
 -/
 
 public import Papers.arxiv_2603_18978.ShallowWaterAndMHD
@@ -37,10 +25,10 @@ import Mathlib.Tactic.Ring
 # Steady States and Well-Balanced Finite-Volume Schemes
 
 Formalization of the continuous steady-state definition, finite-volume well-balancedness,
-algebraic two-point characterization, and Table `\ref{table_wb}` equivalences in Section 6.1 of
-Artiano–Ranocha (`arXiv:2603.18978` v1) under standard Lean axioms. The curvilinear SBP
-well-balancedness theorems (Theorem `\ref{th:wb_curvilinear}`) and curved 2D GLL witnesses reside
-in `Papers.arxiv-2603.18978.WellBalancedCurvilinear`.
+algebraic two-point characterization, and Table 3 equivalences in Section 6.1 of
+Artiano–Ranocha (`arXiv:2603.18978v3`) under standard Lean axioms. The curvilinear SBP
+well-balancedness theorems (Theorem 6.6) and curved 2D GLL witnesses reside in
+`Papers.arxiv_2603_18978.WellBalancedCurvilinear`.
 
 ## Main declarations
 
@@ -51,7 +39,7 @@ in `Papers.arxiv-2603.18978.WellBalancedCurvilinear`.
   `IsNCConvexWellBalancedRight`, `IsNCConvexWellBalancedLeft`, `IsNCConvexWellBalanced`,
   `IsNCConvexWellBalancedRight.isNCConvexWellBalancedLeft_of_symm`, `algebraic_wb`,
   `well_balanced_fluxes`.
-* **Table `\ref{table_wb}` characterizations and Form 2 erratum analysis**:
+* **Table 3 characterizations and Form 2 analysis**:
   `fvNCForm1_isFVWellBalanced_iff`, `fvNCForm1_isFVWellBalanced_iff_right_of_symm`,
   `fvNCForm2_isFVWellBalanced_iff`, `fvNCForm2_isFVWellBalanced_iff_right_of_symm`,
   `not_table_wb_form2_printed_of_mulVec_ne_zero`, `table_wb_form2_printed_condition_false_sw`,
@@ -62,16 +50,16 @@ in `Papers.arxiv-2603.18978.WellBalancedCurvilinear`.
 ## Source correspondence
 
 * `6_sbp_curvilinear.tex`:
-  - Definition `\ref{steady_state_definition}` (lines 149–154):
+  - Definition 6.2 (`steady_state_definition`, lines 149–154):
     `IsSteadyStateNC`, `IsSteadyStateNC1D`, `isSteadyStateNC1D_const`,
     `isSteadyStateNC1D_sw_lakeAtRest`.
-  - Definition `\ref{finite_volume_wb}` (lines 162–165):
+  - Definition 6.3 (`finite_volume_wb`, lines 162–165):
     `IsFVWellBalanced`, `isFVWellBalanced_neg_inv_smul_iff`.
-  - Lemma `\ref{algebraic_wb}` and `\eqref{algebraic_condition_wb}` (lines 168–212):
+  - Lemma 6.4 and Eq. (240) (lines 168–212):
     `IsNCConvexWellBalancedRight`, `IsNCConvexWellBalancedLeft`, `IsNCConvexWellBalanced`,
     `algebraic_wb`.
-  - Theorem `\ref{well_balanced_fluxes}` (lines 214–229): `well_balanced_fluxes`.
-  - Table `\ref{table_wb}` (lines 263–293):
+  - Theorem 6.5 (lines 214–229): `well_balanced_fluxes`.
+  - Table 3 (lines 263–293):
     `fvNCForm1_isFVWellBalanced_iff`, `fvNCForm2_isFVWellBalanced_iff`,
     `not_table_wb_form2_printed_of_mulVec_ne_zero`, `table_wb_form2_printed_condition_false_sw`,
     `fvNCForm3_isFVWellBalanced_iff`, `fvNCForm4_isFVWellBalanced_iff`,
@@ -79,17 +67,25 @@ in `Papers.arxiv-2603.18978.WellBalancedCurvilinear`.
 
 ## Formalization Notes
 
-In `arXiv:2603.18978` v1 (`6_sbp_curvilinear.tex`, Table `\ref{table_wb}`, line 283), the right-
-interface well-balanced condition for Form 2 is printed as
-`f^{num}(u_i, u_{i+1}) + H(u_i) g^{num}(u_i, u_{i+1}) = f(u_i)`, omitting `-H(u_i) g(u_i)`.
-Theorem `not_table_wb_form2_printed_of_mulVec_ne_zero` shows that no consistent flux pair
-`(f^{num}, g^{num})` can satisfy the printed condition whenever `H(u) g(u) ≠ 0`, and
-`table_wb_form2_printed_condition_false_sw` gives a lake-at-rest shallow-water counterexample.
-Theorem `fvNCForm2_isFVWellBalanced_iff` proves the sharp repaired equivalence with right-interface
-condition `f^{num}(u_-, u_+) + H(u_-) (g^{num}(u_-, u_+) - g(u_-)) = f(u_-)`.
+1. **Table 3, Row 2 (Form 2 condition, `6_sbp_curvilinear.tex:282-283`)**: In `arXiv:2603.18978v3`,
+   the right-interface well-balanced condition for Form 2 is printed as
+   `f^{num}(u_i, u_{i+1}) + H(u_i) g^{num}(u_i, u_{i+1}) = f(u_i)`, omitting `-H(u_i) g(u_i)`.
+   Theorem `not_table_wb_form2_printed_of_mulVec_ne_zero` shows that no consistent flux pair
+   `(f^{num}, g^{num})` can satisfy the printed condition whenever `H(u) g(u) ≠ 0`, and
+   `table_wb_form2_printed_condition_false_sw` gives a lake-at-rest shallow-water counterexample.
+   Theorem `fvNCForm2_isFVWellBalanced_iff` proves the sharp repaired equivalence with
+   right-interface condition `f^{num}(u_-, u_+) + H(u_-) (g^{num}(u_-, u_+) - g(u_-)) = f(u_-)`.
+
+2. **Table 3, Row 5 (fluctuation superscript convention, `6_sbp_curvilinear.tex:290` vs
+   `1_introduction.tex:43-48`)**: Eq. (4) and Section 3 write the fluctuation form as
+   `(D^+(u_{i-1}, u_i) + D^-(u_i, u_{i+1})) / Δx_i`, placing `D^-` on the right interface, whereas
+   Table 3 Row 5 swaps the superscripts to `(D^-(u_{i-1}, u_i) + D^+(u_i, u_{i+1})) / Δx_i` with
+   right-interface condition `D^+(u_i, u_{i+1}) = 0`. Theorems `fvFluctuation_isFVWellBalanced_iff`
+   and `fvFluctuation_isFVWellBalanced_iff_right_of_antisymm` follow Eq. (4) (`DPlus` left,
+   `DMinus` right), so the right-interface condition is `DMinus uMinus uPlus = 0`.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2603_18978
 
@@ -106,7 +102,7 @@ variable {d n m : ℕ}
 `ℝ^d × (0, ∞)` taking values in `Y`: `u(x, ·)` is differentiable in `t` with `∂_t u = 0`, each
 `y ↦ f_j(u(y, t))` and `y ↦ g_j(u(y, t))` is Fréchet differentiable at `x`, and
 `∑ j, (∂_{x_j} f_j(u) + H_j(u) ∂_{x_j} g_j(u)) = 0`. -/
-def IsSteadyStateNC (Y : Set (Fin n → ℝ))
+@[expose] def IsSteadyStateNC (Y : Set (Fin n → ℝ))
     (f : Fin d → (Fin n → ℝ) → (Fin n → ℝ))
     (H : Fin d → (Fin n → ℝ) → Matrix (Fin n) (Fin m) ℝ)
     (g : Fin d → (Fin n → ℝ) → (Fin m → ℝ))
@@ -164,7 +160,7 @@ theorem isSteadyStateNC_const {Y : Set (Fin n → ℝ)}
 
 /-- One-dimensional continuous steady state of `∂_t u + ∂_x f(u) + H(u) ∂_x g(u) = 0` on
 `ℝ × (0, ∞)` taking values in `Y`, with explicit temporal and spatial differentiability. -/
-def IsSteadyStateNC1D (Y : Set (Fin n → ℝ)) (f : (Fin n → ℝ) → (Fin n → ℝ))
+@[expose] def IsSteadyStateNC1D (Y : Set (Fin n → ℝ)) (f : (Fin n → ℝ) → (Fin n → ℝ))
     (H : (Fin n → ℝ) → Matrix (Fin n) (Fin m) ℝ) (g : (Fin n → ℝ) → (Fin m → ℝ))
     (u : ℝ → ℝ → Fin n → ℝ) : Prop :=
   ∀ (x t : ℝ), 0 < t →
@@ -244,7 +240,7 @@ theorem isSteadyStateNC1D_sw_lakeAtRest (g_grav H₀ : ℝ) {b : ℝ → ℝ}
 /-- A three-point finite-volume semi-discretization `cellRHS` is well-balanced on a set of steady-
 state values `S` if `cellRHS Δx uMinus u0 uPlus = 0` for every `Δx > 0` and all
 `uMinus, u0, uPlus ∈ S`. -/
-def IsFVWellBalanced (S : Set (Fin n → ℝ))
+@[expose] def IsFVWellBalanced (S : Set (Fin n → ℝ))
     (cellRHS : ℝ → (Fin n → ℝ) → (Fin n → ℝ) → (Fin n → ℝ) → Fin n → ℝ) : Prop :=
   ∀ Δx > 0, ∀ uMinus ∈ S, ∀ u0 ∈ S, ∀ uPlus ∈ S, cellRHS Δx uMinus u0 uPlus = 0
 
@@ -281,7 +277,7 @@ variable {n m : ℕ}
 
 /-- Right-interface two-point well-balanced condition for the `α`-linear-combination scheme on `S`:
 `fNum(u_-, u_+) + (α / 2) HNum(u_-, u_+) ⟦g⟧ + ((1 - α) / 2) H(u_-) ⟦g⟧ = f(u_-)`. -/
-def IsNCConvexWellBalancedRight (S : Set (Fin n → ℝ)) (α : ℝ)
+@[expose] def IsNCConvexWellBalancedRight (S : Set (Fin n → ℝ)) (α : ℝ)
     (f : (Fin n → ℝ) → (Fin n → ℝ)) (H : (Fin n → ℝ) → Matrix (Fin n) (Fin m) ℝ)
     (g : (Fin n → ℝ) → (Fin m → ℝ))
     (fNum : (Fin n → ℝ) → (Fin n → ℝ) → (Fin n → ℝ))
@@ -319,7 +315,7 @@ theorem isNCConvexWellBalancedRight_iff (S : Set (Fin n → ℝ)) (α : ℝ)
 
 /-- Left-interface two-point well-balanced condition for the `α`-linear-combination scheme on `S`:
 `-fNum(u_-, u_+) + (α / 2) HNum(u_-, u_+) ⟦g⟧ + ((1 - α) / 2) H(u_+) ⟦g⟧ = -f(u_+)`. -/
-def IsNCConvexWellBalancedLeft (S : Set (Fin n → ℝ)) (α : ℝ)
+@[expose] def IsNCConvexWellBalancedLeft (S : Set (Fin n → ℝ)) (α : ℝ)
     (f : (Fin n → ℝ) → (Fin n → ℝ)) (H : (Fin n → ℝ) → Matrix (Fin n) (Fin m) ℝ)
     (g : (Fin n → ℝ) → (Fin m → ℝ))
     (fNum : (Fin n → ℝ) → (Fin n → ℝ) → (Fin n → ℝ))
@@ -357,7 +353,7 @@ theorem isNCConvexWellBalancedLeft_iff (S : Set (Fin n → ℝ)) (α : ℝ)
 
 /-- Combined right- and left-interface two-point well-balanced condition for the `α`-linear-
 combination scheme on `S`. -/
-def IsNCConvexWellBalanced (S : Set (Fin n → ℝ)) (α : ℝ)
+@[expose] def IsNCConvexWellBalanced (S : Set (Fin n → ℝ)) (α : ℝ)
     (f : (Fin n → ℝ) → (Fin n → ℝ)) (H : (Fin n → ℝ) → Matrix (Fin n) (Fin m) ℝ)
     (g : (Fin n → ℝ) → (Fin m → ℝ))
     (fNum : (Fin n → ℝ) → (Fin n → ℝ) → (Fin n → ℝ))

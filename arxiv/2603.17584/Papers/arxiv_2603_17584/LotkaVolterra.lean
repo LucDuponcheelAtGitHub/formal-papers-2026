@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: M. N. Mooij, M. Baudena, A. S. von der
    Heydt, L. Miele, I. Kryven, "A dynamic mechanism for prevalence of triangles in competitive
-   networks", arXiv:2603.17584 (v1), https://arxiv.org/abs/2603.17584. Original paper copyright
+   networks", arXiv:2603.17584 (v2), https://arxiv.org/abs/2603.17584. Original paper copyright
    (c) 2026 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -75,7 +75,7 @@ connected-component decomposition of the critical coupling threshold.
 
 Formalizes Section 2 (Equations (1)–(5)) and the setup of Section 2.1 of M. N. Mooij, M. Baudena,
 A. S. von der Heydt, L. Miele, and I. Kryven, "A dynamic mechanism for prevalence of triangles in
-competitive networks", `arXiv:2603.17584v1`.
+competitive networks", `arXiv:2603.17584v2`.
 -/
 
 @[expose] public section

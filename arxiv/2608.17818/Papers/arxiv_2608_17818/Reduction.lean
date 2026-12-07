@@ -29,12 +29,12 @@ W[1]-Hard Parameterized by the Number of Variables* (`arXiv:2608.17818v1`,
    `tangentFun_sq_le`, `tangentFun_sq_eq_iff`, `tangentFun_sq_le_sub_one_iff`).
 2. **Independent Set Constraints (3) and (4)** (`SatisfiesIdentityConstraints`,
    `SatisfiesEdgeConstraints`):
-   - Constraint (3) (`\label{con:identity}`):
+   - Constraint (3):
      $\phi_v(x_i, y_i) + \phi_v(x_j, y_j) \le 2v^2 - 1$ for all $i \ne j \in [k]$ and
      $v \in [1, n]$; when $y_i = x_i^2$ and $1 \le x_i \le n$, this holds if and only if
      $x : \mathrm{Fin}\,k \to \mathbb{Z}$ is injective
      (`satisfiesIdentityConstraints_sq_iff_injective`).
-   - Constraint (4) (`\label{con:edge}`):
+   - Constraint (4):
      $\phi_u(x_i, y_i) + \phi_v(x_j, y_j) \le v^2 + u^2 - 1$ for all $i \ne j \in [k]$ and
      $\{u, v\} \in E(G)$; when $y_i = x_i^2$, this holds if and only if no two distinct indices
      $i \ne j$ select adjacent vertices of $G$ (`satisfiesEdgeConstraints_sq_iff_not_adj`).
@@ -56,12 +56,12 @@ W[1]-Hard Parameterized by the Number of Variables* (`arXiv:2608.17818v1`,
 ## Source correspondence
 
 - `main.tex`, tangent function $\phi_v$ (lines 279--288),
-  Constraint (3) `\label{con:identity}` (lines 289--294), Constraint (4) `\label{con:edge}`
-  (lines 295--300), separable-concave remark (lines 168--170), and main reduction soundness and
+  Constraint (3) (lines 289--294), Constraint (4) (lines 295--300),
+  separable-concave remark (lines 168--170), and main reduction soundness and
   completeness (lines 304--325).
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2608_17818
 
@@ -71,7 +71,7 @@ open Computability Matrix
 
 /-- The tangent linear function $\phi_v(x, y) := 2vx - y$ associated with vertex value
 $v \in \mathbb{Z}$ (`main.tex` line 281). -/
-def tangentFun (v x y : ℤ) : ℤ :=
+@[expose] def tangentFun (v x y : ℤ) : ℤ :=
   2 * v * x - y
 
 lemma tangentFun_def (v x y : ℤ) :
@@ -127,7 +127,7 @@ theorem tangentFun_sq_le_sub_one_iff {v t : ℤ} :
 
 /-- The 1-indexed integer coordinate $u \mapsto (u : \mathbb{Z}) + 1 \in \{1, \dots, n\}$ of a
 vertex $u \in \mathrm{Fin}\,n$ (`main.tex` line 156). -/
-def vertexInt {n : ℕ} (u : Fin n) : ℤ :=
+@[expose] def vertexInt {n : ℕ} (u : Fin n) : ℤ :=
   (u.1 : ℤ) + 1
 
 lemma vertexInt_def {n : ℕ} (u : Fin n) :
@@ -155,7 +155,7 @@ theorem vertexInt_injective {n : ℕ} : Function.Injective (@vertexInt n) := by
 
 /-- Inverse of `vertexInt`, mapping an integer $t \in [1, n]$ to the corresponding vertex in
 `Fin n`. -/
-def intToVertex {n : ℕ} (t : ℤ) (ht : 1 ≤ t ∧ t ≤ (n : ℤ)) : Fin n :=
+@[expose] def intToVertex {n : ℕ} (t : ℤ) (ht : 1 ≤ t ∧ t ≤ (n : ℤ)) : Fin n :=
   ⟨(t - 1).toNat, by omega⟩
 
 @[simp, grind =]
@@ -168,10 +168,10 @@ theorem intToVertex_vertexInt {n : ℕ} (u : Fin n) :
     intToVertex (vertexInt u) ⟨one_le_vertexInt u, vertexInt_le u⟩ = u := by
   ext; dsimp [vertexInt, intToVertex]; omega
 
-/-- **Constraint (3)** (`\label{con:identity}`, `main.tex` line 291):
+/-- **Constraint (3)** (`main.tex` line 291):
 for every pair of distinct indices $i \ne j \in [k]$ and every vertex $v \in [1, n]$,
 $$\phi_v(x_i, y_i) + \phi_v(x_j, y_j) \le 2v^2 - 1.$$ -/
-def SatisfiesIdentityConstraints {k : ℕ} (n : ℕ) (x y : Fin k → ℤ) : Prop :=
+@[expose] def SatisfiesIdentityConstraints {k : ℕ} (n : ℕ) (x y : Fin k → ℤ) : Prop :=
   ∀ i j : Fin k, i ≠ j → ∀ v ∈ Finset.Icc (1 : ℤ) (n : ℤ),
     tangentFun v (x i) (y i) + tangentFun v (x j) (y j) ≤ 2 * v ^ 2 - 1
 
@@ -186,7 +186,7 @@ lemma satisfiesIdentityConstraints_iff {k n : ℕ} {x y : Fin k → ℤ} :
       ∀ i j : Fin k, i ≠ j → ∀ v ∈ Finset.Icc (1 : ℤ) (n : ℤ),
         tangentFun v (x i) (y i) + tangentFun v (x j) (y j) ≤ 2 * v ^ 2 - 1 := Iff.rfl
 
-/-- Single-constraint characterization for Constraint (\ref{con:identity}) when $y_i = x_i^2$ and
+/-- Single-constraint characterization for Constraint (3) when $y_i = x_i^2$ and
 $y_j = x_j^2$ (`main.tex` line 293):
 $\phi_v(t_1, t_1^2) + \phi_v(t_2, t_2^2) \le 2v^2 - 1$ if and only if $t_1 \ne v$ or $t_2 \ne v$. -/
 theorem tangentFun_add_sq_le_iff {v t₁ t₂ : ℤ} :
@@ -208,7 +208,7 @@ theorem tangentFun_add_sq_le_iff {v t₁ t₂ : ℤ} :
       have hle₂ := tangentFun_sq_le_sub_one_iff.mpr h₂
       linarith
 
-/-- Global characterization of Constraint (\ref{con:identity}) on the parabola (`main.tex`
+/-- Global characterization of Constraint (3) on the parabola (`main.tex`
 lines 293, 317--324): when $1 \le x_i \le n$ and $y_i = x_i^2$ for all $i \in [k]$,
 `SatisfiesIdentityConstraints n x y` holds if and only if $x$ is injective ($x_i \ne x_j$ for all
 $i \ne j$). -/
@@ -232,11 +232,12 @@ theorem satisfiesIdentityConstraints_sq_iff_injective {k n : ℕ} {x y : Fin k �
       exact hij (hinj (hxi.trans hxj.symm))
     · exact Or.inl hxi
 
-/-- **Constraint (4)** (`\label{con:edge}`, `main.tex` line 297):
+/-- **Constraint (4)** (`main.tex` line 297):
 for every pair of distinct indices $i \ne j \in [k]$ and every pair of adjacent vertices
 $(u, v) \in V(G)^2$ with $\{u, v\} \in E(G)$,
 $$\phi_u(x_i, y_i) + \phi_v(x_j, y_j) \le v^2 + u^2 - 1.$$ -/
-def SatisfiesEdgeConstraints {k n : ℕ} (G : SimpleGraph (Fin n)) (x y : Fin k → ℤ) : Prop :=
+@[expose] def SatisfiesEdgeConstraints {k n : ℕ} (G : SimpleGraph (Fin n)) (x y : Fin k → ℤ) :
+    Prop :=
   ∀ i j : Fin k, i ≠ j → ∀ u v : Fin n, G.Adj u v →
     tangentFun (vertexInt u) (x i) (y i) + tangentFun (vertexInt v) (x j) (y j) ≤
       (vertexInt v) ^ 2 + (vertexInt u) ^ 2 - 1
@@ -254,7 +255,7 @@ lemma satisfiesEdgeConstraints_iff {k n : ℕ} {G : SimpleGraph (Fin n)} {x y : 
         tangentFun (vertexInt u) (x i) (y i) + tangentFun (vertexInt v) (x j) (y j) ≤
           (vertexInt v) ^ 2 + (vertexInt u) ^ 2 - 1 := Iff.rfl
 
-/-- Single-constraint characterization for Constraint (\ref{con:edge}) when $y_i = x_i^2$ and
+/-- Single-constraint characterization for Constraint (4) when $y_i = x_i^2$ and
 $y_j = x_j^2$ (`main.tex` line 299):
 $\phi_u(t_1, t_1^2) + \phi_v(t_2, t_2^2) \le v^2 + u^2 - 1$ if and only if
 $(t_1, t_2) \ne (u, v)$. -/
@@ -278,7 +279,7 @@ theorem tangentFun_edge_sq_le_iff {u v t₁ t₂ : ℤ} :
       have hle₂ := tangentFun_sq_le_sub_one_iff.mpr h₂
       linarith
 
-/-- Global characterization of Constraint (\ref{con:edge}) on the parabola (`main.tex`
+/-- Global characterization of Constraint (4) on the parabola (`main.tex`
 lines 299, 317--324): when $y_i = x_i^2$ for all $i \in [k]$, `SatisfiesEdgeConstraints G x y`
 holds if and only if no two distinct indices $i \ne j$ select adjacent vertices of $G$. -/
 theorem satisfiesEdgeConstraints_sq_iff_not_adj {k n : ℕ} {G : SimpleGraph (Fin n)}
@@ -301,12 +302,12 @@ theorem satisfiesEdgeConstraints_sq_iff_not_adj {k n : ℕ} {G : SimpleGraph (Fi
 
 /-- Index of the variable $x_i$ ($i \in [k]$) among the $2k$ variables
 $(x_1, \dots, x_k, y_1, \dots, y_k) \in \mathbb{Z}^{2k}$. -/
-def xVarIdx {k : ℕ} (i : Fin k) : Fin (2 * k) :=
+@[expose] def xVarIdx {k : ℕ} (i : Fin k) : Fin (2 * k) :=
   ⟨i.1, by omega⟩
 
 /-- Index of the variable $y_i$ ($i \in [k]$) among the $2k$ variables
 $(x_1, \dots, x_k, y_1, \dots, y_k) \in \mathbb{Z}^{2k}$. -/
-def yVarIdx {k : ℕ} (i : Fin k) : Fin (2 * k) :=
+@[expose] def yVarIdx {k : ℕ} (i : Fin k) : Fin (2 * k) :=
   ⟨k + i.1, by omega⟩
 
 @[simp, grind =]
@@ -339,16 +340,16 @@ lemma yVarIdx_inj {k : ℕ} {i j : Fin k} : yVarIdx i = yVarIdx j ↔ i = j := b
   exact Fin.ext (by omega)
 
 /-- Extracts the first $k$ variables $(x_1, \dots, x_k)$ from $z \in \mathbb{Z}^{2k}$. -/
-def extractX {k : ℕ} (z : Fin (2 * k) → ℤ) : Fin k → ℤ :=
+@[expose] def extractX {k : ℕ} (z : Fin (2 * k) → ℤ) : Fin k → ℤ :=
   fun i ↦ z (xVarIdx i)
 
 /-- Extracts the last $k$ variables $(y_1, \dots, y_k)$ from $z \in \mathbb{Z}^{2k}$. -/
-def extractY {k : ℕ} (z : Fin (2 * k) → ℤ) : Fin k → ℤ :=
+@[expose] def extractY {k : ℕ} (z : Fin (2 * k) → ℤ) : Fin k → ℤ :=
   fun i ↦ z (yVarIdx i)
 
 /-- Combines $x, y : \mathrm{Fin}\,k \to \mathbb{Z}$ into a single vector
 $z \in \mathbb{Z}^{2k}$. -/
-def combineXY {k : ℕ} (x y : Fin k → ℤ) : Fin (2 * k) → ℤ :=
+@[expose] def combineXY {k : ℕ} (x y : Fin k → ℤ) : Fin (2 * k) → ℤ :=
   fun idx ↦ if h : idx.1 < k then x ⟨idx.1, h⟩ else y ⟨idx.1 - k, by omega⟩
 
 @[simp, grind =]
@@ -416,7 +417,7 @@ private lemma sum_fin_two_mul {k : ℕ} (f : Fin (2 * k) → ℤ) :
 
 /-- Single-column row vector in $\mathbb{Z}^N$ with coefficient `coeff` in column `col` and `0`
 elsewhere. -/
-def singleCol {N : ℕ} (col : Fin N) (coeff : ℤ) : Fin N → ℤ :=
+@[expose] def singleCol {N : ℕ} (col : Fin N) (coeff : ℤ) : Fin N → ℤ :=
   fun j ↦ if j = col then coeff else 0
 
 lemma singleCol_def {N : ℕ} (col : Fin N) (coeff : ℤ) (j : Fin N) :
@@ -429,10 +430,10 @@ lemma sum_singleCol_mul {N : ℕ} (col : Fin N) (coeff : ℤ) (z : Fin N → ℤ
 
 /-- Total number of linear constraints in `indepSetToIQP G k`:
 $$2k + kn + k^2 n + k^2 n^2,$$
-comprising $2k$ variable-bound constraints (\ref{con:x_bounds}), $kn$ secant lower-bound
-constraints (\ref{con:y_lower}), $k^2 n$ vertex-distinctness slots (\ref{con:identity}), and
-$k^2 n^2$ edge-non-adjacency slots (\ref{con:edge}). -/
-def indepSetIQPNumConstraints (n k : ℕ) : ℕ :=
+comprising $2k$ variable-bound constraints (1), $kn$ secant lower-bound
+constraints (2), $k^2 n$ vertex-distinctness slots (3), and
+$k^2 n^2$ edge-non-adjacency slots (4). -/
+@[expose] def indepSetIQPNumConstraints (n k : ℕ) : ℕ :=
   2 * k + k * n + k * k * n + k * k * n * n
 
 lemma indepSetIQPNumConstraints_def (n k : ℕ) :
@@ -458,7 +459,7 @@ theorem indepSetIQPNumConstraints_le {n k : ℕ} (hn : 1 ≤ n) (hk : 1 ≤ k) :
   nlinarith
 
 /-- Row `r` of the constraint matrix $A$ of `indepSetToIQP G k`. -/
-noncomputable def indepSetIQPMatrixA {n : ℕ} (G : SimpleGraph (Fin n)) (k : ℕ)
+@[expose] noncomputable def indepSetIQPMatrixA {n : ℕ} (G : SimpleGraph (Fin n)) (k : ℕ)
     (r : Fin (indepSetIQPNumConstraints n k)) : Fin (2 * k) → ℤ :=
   if h1 : r.1 < k then
     singleCol (xVarIdx ⟨r.1, h1⟩) (-1)
@@ -569,7 +570,7 @@ lemma indepSetIQPMatrixA_def {n : ℕ} (G : SimpleGraph (Fin n)) (k : ℕ)
           0) col := rfl
 
 /-- Entry `r` of the right-hand side constraint vector $b$ of `indepSetToIQP G k`. -/
-noncomputable def indepSetIQPVecB {n : ℕ} (G : SimpleGraph (Fin n)) (k : ℕ)
+@[expose] noncomputable def indepSetIQPVecB {n : ℕ} (G : SimpleGraph (Fin n)) (k : ℕ)
     (r : Fin (indepSetIQPNumConstraints n k)) : ℤ :=
   if _ : r.1 < k then
     -1
@@ -913,8 +914,8 @@ private lemma mulVec_singleCol_four {N : ℕ} (col₁ col₂ col₃ col₄ : Fin
 
 /-- Exact feasibility equivalence for `indepSetToIQP G k`: a vector $z \in \mathbb{Z}^{2k}$ with
 $x = \mathrm{extractX}\,z$ and $y = \mathrm{extractY}\,z$ satisfies $Az \le b$ if and only if
-$(x, y)$ satisfies the choice constraints (\ref{con:x_bounds})--(\ref{con:y_lower}), the identity
-constraints (\ref{con:identity}), and the edge constraints (\ref{con:edge}). -/
+$(x, y)$ satisfies the choice constraints (1)--(2), the identity
+constraints (3), and the edge constraints (4). -/
 theorem indepSetToIQP_isFeasible_iff {n : ℕ} (G : SimpleGraph (Fin n)) (k : ℕ)
     (z : Fin (2 * k) → ℤ) :
     (indepSetToIQP G k).IsFeasible z ↔

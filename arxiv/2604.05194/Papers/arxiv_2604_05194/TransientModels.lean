@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Daniel Koch, Akhilesh P. Nandan,
    "Generalized saddle-node ghosts and their composite structures in dynamical systems",
-   arXiv:2604.05194 (v1), https://arxiv.org/abs/2604.05194v1. Original paper copyright (c) 2026
+   arXiv:2604.05194 (v3), https://arxiv.org/abs/2604.05194v3. Original paper copyright (c) 2026
    the author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/),
    provided without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
    Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
@@ -32,7 +32,7 @@ import Mathlib.LinearAlgebra.Matrix.Trace
 
 Formalization of the seven validation dynamical-system models from Supplementary Section 1.4 of
 D. Koch and A. P. Nandan (*Generalized saddle-node ghosts and their composite structures in
-dynamical systems*, `arXiv:2604.05194v1`), contrasting long transients caused by saddle-node ghosts
+dynamical systems*, `arXiv:2604.05194v3`), contrasting long transients caused by saddle-node ghosts
 against non-ghost transients from heteroclinic saddles and slow-fast manifolds:
 
 1. **Stanoev et al. (2018, 2020) EGF-receptor signaling (`egfReceptorField`)**: real-analyticity
@@ -66,7 +66,7 @@ against non-ghost transients from heteroclinic saddles and slow-fast manifolds:
 
 ## Source correspondence
 
-* D. Koch and A. P. Nandan, `arXiv:2604.05194v1` (2026), Supplementary Section 1.4.
+* D. Koch and A. P. Nandan, `arXiv:2604.05194v3` (2026), Supplementary Section 1.4.
 
 ## Formalization Notes
 

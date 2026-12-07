@@ -24,7 +24,7 @@ import Mathlib.FieldTheory.Finite.Basic
 # Compositional Inverse Predicate and Polynomial Families for `arxiv-2601.02919`
 
 This module defines the compositional-inverse predicate and the polynomial families studied by
-Singh, Kumar, and Prakash (`arXiv:2601.02919v1`) under standard Lean axioms:
+Singh, Kumar, and Prakash (`arXiv:2601.02919v2`) under standard Lean axioms:
 
 1. **Compositional inverse API**: `IsCompositionalInverse` and
    `existsUnique_compositionalInverse_degree_lt`, connecting two-sided pointwise inverse evaluation
@@ -51,7 +51,7 @@ Singh, Kumar, and Prakash (`arXiv:2601.02919v1`) under standard Lean axioms:
 
 ## Source correspondence
 
-* `inverse.tex` (`arXiv:2601.02919v1`):
+* `inverse.tex` (`arXiv:2601.02919v2`):
   * Section 1 (`inverse.tex:66-127`): compositional inverse definition and `permF1`..`permF6`.
   * Section 2 (`inverse.tex:155-156`): linearized polynomial `tMap` and inverse `tInvMap`.
   * Section 3 (`inverse.tex:234-820`): inverse polynomials `invG1`..`invG6`.

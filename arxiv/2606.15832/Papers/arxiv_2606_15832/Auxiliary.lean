@@ -2,7 +2,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Igor Sokolov, Laurent Condat, Peter
    Richtárik, "SILAGE: Memory-Efficient, Full-Gradient-Free Nonconvex Optimization for Nested
-   Finite Sums", arXiv:2606.15832 (v1), https://arxiv.org/abs/2606.15832v1. Original paper
+   Finite Sums", arXiv:2606.15832 (v2), https://arxiv.org/abs/2606.15832v2. Original paper
    copyright (c) 2026 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -24,7 +24,7 @@ import Mathlib.MeasureTheory.Function.Holder
 Formalizes Appendix B Lemmas 1–6 (`lem:inexact_descent`, `lem:conditional_second_moment`,
 `lem:prop1`, `lem:anchored_subset_uniform`, `lem:young_bounds`, `lem:quadratic_step_bound`),
 Appendix C Lemma 7 (`lemma:good_recursion_pl`), and finite-product independent sample-draw
-marginal and variance helpers for `arXiv:2606.15832v1` under standard Lean axioms.
+marginal and variance helpers for `arXiv:2606.15832v2` under standard Lean axioms.
 
 ## Main declarations
 
@@ -48,7 +48,7 @@ marginal and variance helpers for `arXiv:2606.15832v1` under standard Lean axiom
 
 ## Source correspondence
 
-From `arXiv_SILAGE.tex` (`arXiv:2606.15832v1`):
+From `arXiv_SILAGE.tex` (`arXiv:2606.15832v2`):
 * `\label{lem:inexact_descent}`: `inexact_descent`.
 * `\label{lem:conditional_second_moment}`,
   `\label{eq:conditional_zero_mean_sum}`: `condExp_norm_sq_eq_add_variance`,

@@ -2,8 +2,8 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Nikita Lvov, "A dynamic point of view on
-   universality for random matrices over finite local rings", arXiv:2609.10894,
-   https://arxiv.org/abs/2609.10894. Original paper copyright (c) 2026 the author(s), licensed
+   universality for random matrices over finite local rings", arXiv:2609.10894v1,
+   https://arxiv.org/abs/2609.10894v1. Original paper copyright (c) 2026 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
    statements and proofs translated and formalized in Lean 4; no endorsement by the original
@@ -58,9 +58,9 @@ cokernel subtype `RealizableCoker`.
 ## Source correspondence
 
 In Nikita Lvov, *A dynamic point of view on universality for random matrices over finite local
-rings* (`arXiv:2609.10894`), Section 1:
+rings* (`arXiv:2609.10894v1`, `ErgodicUniversalityFinal.tex`), Section 1:
 
-* `\label{eqn:sawinwood}` (and Sawin–Wood Lemmas 6.6–6.7): asymptotic limit
+* Equation (1.3) (lines 149–158, and Sawin–Wood Lemmas 6.6–6.7): asymptotic limit
   `tendsto_uniform_coker_apply_singleton`, probability-measure normalization
   `isProbabilityMeasure_cohenLenstraLocalMeasure`, and total-variation convergence
   `tendsto_probTvDist_uniform_coker`, proved under standard Lean axioms for all $u \ge 0$
@@ -71,7 +71,7 @@ rings* (`arXiv:2609.10894`), Section 1:
 None.
 -/
 
-@[expose] public section
+public section
 
 open MeasureTheory ProbabilityTheory Filter Finset
 open scoped BigOperators ENNReal NNReal Matrix TensorProduct Topology
@@ -374,7 +374,7 @@ theorem cohenLenstraLocalWeight_pos_iff (R : Type*) [CommRing R] [IsLocalRing R]
     exact ⟨fun _ ↦ by omega, fun _ ↦ mul_pos (inv_pos.mpr (mul_pos (pow_pos hA u) hAut)) hprod⟩
   · exact ⟨fun h0 ↦ absurd h0 (lt_irrefl 0), fun hdu ↦ absurd (by omega) h⟩
 
-/-- **Sawin–Wood asymptotic formula (`eqn:sawinwood`)** on `modClass R A`, valid for all
+/-- **Sawin–Wood asymptotic formula (Equation (1.3))** on `modClass R A`, valid for all
 `u : ℕ` (including `u = 0`). -/
 theorem tendsto_uniform_coker_apply_modClass (R : Type*) [CommRing R] [IsLocalRing R] [Fintype R]
     [MeasurableSpace R] [MeasurableSingletonClass R] (u : ℕ) (A : Type*) [AddCommGroup A]
@@ -416,7 +416,7 @@ theorem tendsto_uniform_coker_apply_modClass (R : Type*) [CommRing R] [IsLocalRi
   · rw [cohenLenstraLocalWeight_def, ite_eq_right (by omega)]
     exact tendsto_const_nhds.congr fun n ↦ (ite_eq_right (fun h ↦ hdu h.2)).symm
 
-/-- **Sawin–Wood asymptotic formula (`eqn:sawinwood`)** on any singleton `{c}` of
+/-- **Sawin–Wood asymptotic formula (Equation (1.3))** on any singleton `{c}` of
 `FinModIsoClass R`, valid for all `u : ℕ` (including `u = 0`). -/
 theorem tendsto_uniform_coker_apply_singleton (R : Type*) [CommRing R] [IsLocalRing R]
     [Fintype R] [MeasurableSpace R] [MeasurableSingletonClass R] (u : ℕ)
@@ -830,6 +830,7 @@ abbrev RealizableCoker (R : Type*) [CommRing R] [IsLocalRing R] (u : ℕ) : Type
   {c : FinModIsoClass R // 0 ≤ cokerDimDiffClass R c + (u : ℤ)}
 
 /-- The trivial cokernel class `modClass R (Fin 0 → R)` in `RealizableCoker R u`. -/
+@[expose]
 noncomputable def cokerZero (R : Type*) [CommRing R] [IsLocalRing R] (u : ℕ) :
     RealizableCoker R u := ⟨modClass R (Fin 0 → R), by simp⟩
 
@@ -904,6 +905,7 @@ theorem exists_matrixCoker_eq_of_realizableCoker (R : Type*) [CommRing R] [IsLoc
   · exact hmod.symm
 
 /-- The local Cohen–Lenstra measure restricted/pulled back to `RealizableCoker R u`. -/
+@[expose]
 noncomputable def cohenLenstraRealizableMeasure (R : Type*) [CommRing R] [IsLocalRing R]
     [Finite R] (u : ℕ) : Measure (RealizableCoker R u) :=
   (cohenLenstraLocalMeasure R u).comap Subtype.val

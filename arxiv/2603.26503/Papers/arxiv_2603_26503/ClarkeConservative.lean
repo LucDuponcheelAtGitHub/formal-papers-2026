@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Jérôme Bolte, Edouard Pauwels, Cheik
    Traoré, "The adjoint state method for parametric definable optimization without smoothness
-   or uniqueness", arXiv:2603.26503v1, https://arxiv.org/abs/2603.26503v1. Original paper copyright
+   or uniqueness", arXiv:2603.26503, https://arxiv.org/abs/2603.26503. Original paper copyright
    (c) 2026 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -29,9 +29,9 @@ import Mathlib.MeasureTheory.Integral.IntervalIntegral.FundThmCalculus
 
 Establishes `C¹` singleton gradient conservativity, the inclusion of the Clarke generalized
 gradient inside the convex hull of any conservative field (`[Bolte–Pauwels 2021, Corollary 1]`),
-Dini directional derivative bounds (`rmk:consequenceasm`(iv)), and the partial-to-joint Clarke
-subdifferential projection (`[Clarke 1983, Proposition 2.3.16]`) for `arXiv:2603.26503` (2026-04-22
-snapshot) under standard Lean axioms.
+Dini directional derivative bounds (Remark 2.5(iv), `paper.tex:496–500`), and the partial-to-joint
+Clarke subdifferential projection (`[Clarke 1983, Proposition 2.3.16]`) for `arXiv:2603.26503`
+(2026-04-22 snapshot) under standard Lean axioms.
 
 ## Main declarations
 
@@ -44,7 +44,8 @@ snapshot) under standard Lean axioms.
 ## Source correspondence
 
 - `paper.tex` (`arXiv:2603.26503`, 2026-04-22 snapshot):
-  - `\label{def:clarkesubdiff}`, `\label{rmk:consequenceasm}`(iv), `\label{ex:clarkecase}`.
+  - Definition 3.1 (`paper.tex:592–599`), Remark 2.5(iv) (`paper.tex:496–500`), Example 4.10
+    (`paper.tex:847–850`).
 -/
 
 public section
@@ -304,8 +305,8 @@ theorem clarkeGradSubdiff_subset_convexHull_of_conservative {E : Type*} [NormedA
   rw [hφ_eq g] at hu_lt
   linarith
 
-/-- Dini directional derivative bounds for a conservative field `D` of `f`
-(`rmk:consequenceasm`(iv)): `D x` is nonempty and compact, `sInf` and `sSup` of `g ↦ ⟪g, v⟫_ℝ` on
+/-- Dini directional derivative bounds for a conservative field `D` of `f` (Remark 2.5(iv),
+`paper.tex:496–500`): `D x` is nonempty and compact, `sInf` and `sSup` of `g ↦ ⟪g, v⟫_ℝ` on
 `D x` are attained as minimum and maximum, and sandwich the lower and upper right Dini directional
 derivatives at `x` in direction `v`. -/
 theorem dini_deriv_bounds_of_conservative {E : Type*} [NormedAddCommGroup E]
@@ -363,9 +364,10 @@ theorem dini_deriv_bounds_of_conservative {E : Type*} [NormedAddCommGroup E]
     filter_upwards [Ioo_mem_nhdsGT hδ₂] with t ht
     exact (hb x (mem_ball_self hδ₁) t ht).2
 
-/-- Clarke partial subdifferential inclusion (`[Clarke 1983, Proposition 2.3.16]`, `ex:clarkecase`):
-for a locally Lipschitz function `F : JointSpace n q → ℝ`, the partial Clarke subdifferential with
-respect to `x` is contained in the `x`-projection of the joint Clarke subdifferential. -/
+/-- Clarke partial subdifferential inclusion (`[Clarke 1983, Proposition 2.3.16]`,
+Example 4.10, `paper.tex:847–850`): for a locally Lipschitz function `F : JointSpace n q → ℝ`,
+the partial Clarke subdifferential with respect to `x` is contained in the `x`-projection of the
+joint Clarke subdifferential. -/
 theorem partialClarkeSubdiff_subset_partialField_clarkeGradSubdiff {n q : ℕ}
     {F : JointSpace n q → ℝ} (hF : LocallyLipschitz F)
     (x : EuclideanSpace ℝ (Fin n)) (θ : EuclideanSpace ℝ (Fin q)) :

@@ -1,5 +1,7 @@
 # Consensus and Flocking with Transmission and Reaction Delays
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of **Elisa Continelli, Jan Haskovec, and Cristina Pignotti**, *Consensus and flocking with transmission and reaction delays*, [`arXiv:2604.18848v1`](https://arxiv.org/abs/2604.18848) (submitted `2026-04-20`; DOI [`10.1016/j.nonrwa.2026.104776`](https://doi.org/10.1016/j.nonrwa.2026.104776); compiled LaTeX source `TransReactDelay_April_20_2026.tex`).
 
 ## Source & Attribution

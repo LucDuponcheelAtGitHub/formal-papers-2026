@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Rupert L. Frank and Paata Ivanisvili,
-   "A counterexample to the Kato conjecture for positive commutators", arXiv:2608.07805 (v4),
+   "A counterexample to the Kato conjecture for positive commutators", arXiv:2608.07805 (v1),
    https://arxiv.org/abs/2608.07805. Original paper copyright (c) 2026 the authors, licensed under
    CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical statements
@@ -26,7 +26,7 @@ import TauCeti.MeasureTheory.Integral.Exp.Decay
 This module formalizes the integral-kernel representation of the commutator
 $C_s = i[\arctan(P/s), \arctan(Q/s)]$ and the quadratic Hilbert-space representation of the
 kernel exponent $D_s(x, y)$ from Section 2 of Rupert L. Frank and Paata Ivanisvili,
-*A counterexample to the Kato conjecture for positive commutators* (`arXiv:2608.07805v4`).
+*A counterexample to the Kato conjecture for positive commutators* (`arXiv:2608.07805v1`).
 
 1. For $s > 0$, the kernel $B_s(x, y) = \vartheta_s'(x)\,\vartheta_s'(y)\,
    F''(\vartheta_s(x) - \vartheta_s(y))$ defines a bounded self-adjoint Hilbert--Schmidt operator
@@ -68,7 +68,7 @@ kernel exponent $D_s(x, y)$ from Section 2 of Rupert L. Frank and Paata Ivanisvi
 
 ## Source correspondence
 
-Corresponds to `main_v4.tex` (`arXiv:2608.07805v4`), Section 2:
+Corresponds to `main_v4.tex` (`arXiv:2608.07805v1`), Section 2:
 * `\label{lem:intkernel}`, `\label{eq:Ds-def}`, `\label{eq:Cs-kernel}`: `katoDs`, `csKernel`,
   `csKernel_eq_divided_diff`, `memLp_csKernel`, `csKernelL2`,
   `commutatorCs_eq_hilbertSchmidtIntegralCLM`.

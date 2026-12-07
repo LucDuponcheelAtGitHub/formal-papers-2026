@@ -1,5 +1,7 @@
 # Parametrically Adaptive Transition Polynomial (`arXiv:2605.14610v5`)
 
+> This formalization is of v5 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 ## Formalization Notes
 
 1. **Second-order L'Hôpital limit of $g_2(\alpha)$ as $\alpha \to 1/2$ (`sec4_efficiency.tex`, §4.3, lines 274 and 348, `arXiv:2605.14610v5`)**:

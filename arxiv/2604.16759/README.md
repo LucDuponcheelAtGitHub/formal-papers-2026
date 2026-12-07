@@ -1,5 +1,7 @@
 # Formalization of *A Weak Solution of Inverse Treblecross* (`arXiv:2604.16759v2`)
 
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of the weak solution of Inverse Treblecross, reduction lemmas, parity classification, open conjectures, and circular-board extension from Kai Liang and Muxi Li, *A Weak Solution of Inverse Treblecross* (`arXiv:2604.16759v2`). All definitions, theorems, refinements, and proofs in this directory sit inside `namespace Papers.arxiv_2604_16759` and compile with zero `sorry`s under **standard Lean axioms** (`propext`, `Classical.choice`, `Quot.sound`), with zero imported external megatheorems and zero conjecture axioms.
 
 ## Source & Attribution

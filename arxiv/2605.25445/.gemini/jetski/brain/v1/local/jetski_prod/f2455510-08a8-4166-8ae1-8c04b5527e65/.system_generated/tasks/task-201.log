@@ -1,9 +1,0 @@
-✔ [5396/5402] Built Papers.arxiv_2605_25445.FreeUniformAbelian (4.6s)
-✔ [5398/5402] Built Papers.arxiv_2605_25445.FreeUniformGroupTukey (4.5s)
-✔ [5400/5402] Built Papers.arxiv_2605_25445.CompactAndSetTheoreticBounds (3.7s)
-Build completed successfully (5402 jobs).
-duplicate-declarations: checked 7 local modules and 5109 dependency modules; no duplicate declarations.
-axioms: audited 553 declaration(s) in [Papers]; all within foundational axioms [propext, Classical.choice, Quot.sound] + 1 valid PaperLib megatheorem(s).
-axioms-used: ["propext","Classical.choice","Quot.sound","Cardinal.shelah_cof_countableSubsetPoset_le_succ_of_ssh"]
-[«arxiv-2605-25445»/Papers_arxiv_2605_25445:default] Axiom audit: 3404 declarations checked; axioms used: [Quot.sound, Classical.choice, _private.PaperLib.SetTheory.Cardinal.PcfCovering.0.Cardinal.shelah_cof_countableSubsetPoset_le_succ_of_ssh.megatheoremAx, propext]
--- Linting passed for «arxiv-2605-25445»/Papers_arxiv_2605_25445:default.

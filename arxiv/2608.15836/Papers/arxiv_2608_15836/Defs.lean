@@ -48,7 +48,7 @@ and `ℚ`).
 * `IsIncrementalVal`, `IsAdversarialVal`, `IsRRRSVal`, `IsOptimalRRRS`: exact min/max/min
   specifications for RR-RS and its unbounded counterpart.
 * `advPolyhedron`, `unboundedAdvPolyhedron`: `TauCeti.polyhedron` representations of the
-  adversarial LPs (`\label{mipa0}`--`\label{mipa10}` and `\label{mipau0}`--`\label{mipau1}`).
+  adversarial LPs (Eqs. (15)–(20) and Eqs. (50)–(55)).
 
 ## Main results
 
@@ -603,7 +603,7 @@ def mipObj (inst : RRRSInstance K) (x y α : ItemIdx inst → K) (β : K) : K :=
   itemDot inst (devVec inst) α +
   β * inst.gamma
 
-/-- Feasibility predicate for MIP (`\label{mipf0}`--`\label{mipf1}`). -/
+/-- Feasibility predicate for MIP (Eqs. (8)–(14)). -/
 def MipFeasible (inst : RRRSInstance K) (x y α : ItemIdx inst → K) (β : K) : Prop :=
   x ∈ firstStageSet inst ∧
   (∀ i : Fin inst.n, ∑ j : Fin (inst.m i), y ⟨i, j⟩ = 1) ∧
@@ -612,7 +612,7 @@ def MipFeasible (inst : RRRSInstance K) (x y α : ItemIdx inst → K) (β : K) :
   (∀ p, 0 ≤ α p) ∧
   0 ≤ β
 
-/-- Variable index type for the adversarial LP (`\label{mipa0}`--`\label{mipa10}`):
+/-- Variable index type for the adversarial LP (Eqs. (15)–(20)):
 `y` variables (`inl`), `α` variables (`inr (inl)`), and `β` (`inr (inr ())`). -/
 abbrev AdvVar (inst : RRRSInstance K) : Type :=
   ItemIdx inst ⊕ ItemIdx inst ⊕ Unit
@@ -654,7 +654,7 @@ theorem advPack_eta {inst : RRRSInstance K} (z : AdvVar inst → K) :
   funext v
   rcases v with p | (p | ⟨⟩) <;> rfl
 
-/-- Constraint index type for the adversarial LP (`\label{mipa01}`--`\label{mipa10}`)
+/-- Constraint index type for the adversarial LP (Eqs. (16)–(20))
 written in `TauCeti.polyhedron` half-space form `c j ≤ f j z`. -/
 inductive AdvCon (inst : RRRSInstance K) : Type
   /-- Lower half-space `1 ≤ ∑_j y_{ij}` of equality constraint. -/
@@ -717,7 +717,7 @@ instance instFiniteAdvCon (inst : RRRSInstance K) : Finite (AdvCon inst) := by
   · exact ⟨Sum.inr (Sum.inr (Sum.inr (Sum.inr (Sum.inr (Sum.inl p))))), rfl⟩
   · exact ⟨Sum.inr (Sum.inr (Sum.inr (Sum.inr (Sum.inr (Sum.inr ()))))), rfl⟩
 
-/-- Linear functionals defining the adversarial LP polyhedron (`\label{mipa01}`--`\label{mipa10}`).
+/-- Linear functionals defining the adversarial LP polyhedron (Eqs. (16)–(20)).
 -/
 def advDual (inst : RRRSInstance K) (x : ItemIdx inst → K) :
     AdvCon inst → Module.Dual K (AdvVar inst → K)
@@ -812,7 +812,7 @@ def advRhs (inst : RRRSInstance K) : AdvCon inst → K
 @[simp] theorem advRhs_betaNonneg (inst : RRRSInstance K) :
     advRhs inst AdvCon.betaNonneg = 0 := by rfl
 
-/-- Feasible polyhedron of the adversarial LP (`\label{mipa0}`--`\label{mipa10}`) as a
+/-- Feasible polyhedron of the adversarial LP (Eqs. (15)–(20)) as a
 `TauCeti.polyhedron`. -/
 def advPolyhedron (inst : RRRSInstance K) (x : ItemIdx inst → K) : Set (AdvVar inst → K) :=
   TauCeti.polyhedron (advDual inst x) (advRhs inst)
@@ -839,7 +839,7 @@ def unboundedMipObj (inst : RRRSInstance K) (x y : ItemIdx inst → K) (β : K) 
   itemDot inst (nomCostVec inst) y +
   β * inst.gamma
 
-/-- Feasibility predicate for the unbounded MIP (`\label{mipfu0}`--`\label{mipfu1}`). -/
+/-- Feasibility predicate for the unbounded MIP (Eqs. (43)–(49)). -/
 def UnboundedMipFeasible (inst : RRRSInstance K) (x y : ItemIdx inst → K) (β : K) : Prop :=
   x ∈ firstStageSet inst ∧
   (∀ i : Fin inst.n, ∑ j : Fin (inst.m i), y ⟨i, j⟩ = 1) ∧
@@ -847,7 +847,7 @@ def UnboundedMipFeasible (inst : RRRSInstance K) (x y : ItemIdx inst → K) (β 
   (∀ p, 0 ≤ y p ∧ y p ≤ β) ∧
   0 ≤ β
 
-/-- Variable index type for the unbounded adversarial LP (`\label{mipau0}`--`\label{mipau1}`):
+/-- Variable index type for the unbounded adversarial LP (Eqs. (50)–(55)):
 `y` variables (`inl`) and `β` (`inr ()`). -/
 abbrev UnboundedAdvVar (inst : RRRSInstance K) : Type :=
   ItemIdx inst ⊕ Unit
@@ -880,7 +880,7 @@ theorem uadvPack_eta {inst : RRRSInstance K} (z : UnboundedAdvVar inst → K) :
   funext v
   rcases v with p | ⟨⟩ <;> rfl
 
-/-- Constraint index type for the unbounded adversarial LP (`\label{mipau001}`--`\label{mipau1}`).
+/-- Constraint index type for the unbounded adversarial LP (Eqs. (51)–(55)).
 -/
 inductive UnboundedAdvCon (inst : RRRSInstance K) : Type
   /-- Lower half-space `1 ≤ ∑_j y_{ij}`. -/
@@ -1026,7 +1026,7 @@ def unboundedAdvRhs (inst : RRRSInstance K) : UnboundedAdvCon inst → K
 @[simp] theorem unboundedAdvRhs_betaNonneg (inst : RRRSInstance K) :
     unboundedAdvRhs inst UnboundedAdvCon.betaNonneg = 0 := by rfl
 
-/-- Feasible polyhedron of the unbounded adversarial LP (`\label{mipau0}`--`\label{mipau1}`). -/
+/-- Feasible polyhedron of the unbounded adversarial LP (Eqs. (50)–(55)). -/
 def unboundedAdvPolyhedron (inst : RRRSInstance K) (x : ItemIdx inst → K) :
     Set (UnboundedAdvVar inst → K) :=
   TauCeti.polyhedron (unboundedAdvDual inst x) (unboundedAdvRhs inst)

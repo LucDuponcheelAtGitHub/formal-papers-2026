@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Kai Bergermann, Francesco Gravili, Valeria
    Simoncini, Martin Stoll, "Edge-based Katz centralities for spatio-temporal multiplex
-   networks", arXiv:2609.24638 (v1), https://arxiv.org/abs/2609.24638. Original paper copyright
+   networks", arXiv:2609.24638 (v2), https://arxiv.org/abs/2609.24638. Original paper copyright
    (c) 2026 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -24,7 +24,7 @@ import Mathlib.LinearAlgebra.Matrix.Determinant.Basic
 This module constructs explicit finite-dimensional counterexamples on genuine matrices and
 connected graphs—together with an arithmetic prefactor check for Appendix B—documenting statement
 discrepancies and proof-assembly gaps in Bergermann, Gravili, Simoncini, and Stoll (*Edge-based
-Katz centralities for spatio-temporal multiplex networks*, `arXiv:2609.24638v1`), recorded in
+Katz centralities for spatio-temporal multiplex networks*, `arXiv:2609.24638v2`), recorded in
 `Papers/arxiv_2609_24638/README.md` (`#formalization-notes`).
 
 ## Main declarations

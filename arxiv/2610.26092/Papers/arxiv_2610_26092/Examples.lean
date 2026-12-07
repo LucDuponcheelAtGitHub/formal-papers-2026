@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Ben Gripaios, "Millicharged particles and
-   the degree-3 Prouhet-Tarry-Escott problem", arXiv:2610.26092 (v1),
+   the degree-3 Prouhet-Tarry-Escott problem", arXiv:2610.26092 (v2),
    https://arxiv.org/abs/2610.26092. Original paper copyright (c) 2026 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -21,7 +21,7 @@ import Mathlib.Tactic.Ring
 # Worked Examples and Verified Errata
 
 This module formalizes all concrete examples and compiled-source discrepancies from Ben Gripaios,
-*Millicharged particles and the degree-3 Prouhet-Tarry-Escott problem* (`arXiv:2610.26092v1`),
+*Millicharged particles and the degree-3 Prouhet-Tarry-Escott problem* (`arXiv:2610.26092v2`),
 under standard Lean axioms:
 
 1. **Prouhet's $m = 8, n = 3$ solution (`prouhetX`, `prouhetY`)**: verification of the degree-3
@@ -49,7 +49,7 @@ under standard Lean axioms:
 
 ## Source correspondence
 
-* `millicharge.tex` (`arXiv:2610.26092v1`):
+* `millicharge.tex` (`arXiv:2610.26092v2`):
   * Footnote 3 (line 238): `prouhetX`, `prouhetY`, `isDegreeThreePTE_prouhet`,
     `prouhetOrbitPoint`.
   * Section 3, smooth-fiber $m = 5$ example (lines 331–340): `exSmoothV`, `exSmoothT`,

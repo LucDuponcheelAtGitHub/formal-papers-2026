@@ -2,7 +2,7 @@ module
 /- Source paper attribution (adapted work):
 Adapted (AI-generated Lean 4 formalization) from: Jiaqi Liao, "EKR Results for Cuspidal
 Representations of GL_2(q)" ("EKR Results for Some Cuspidal Representations"),
-arXiv:2610.38472 (v1), https://arxiv.org/abs/2610.38472. Original paper copyright (c) 2026
+arXiv:2610.38472 (v3), https://arxiv.org/abs/2610.38472. Original paper copyright (c) 2026
 Jiaqi Liao, licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided
 without warranties (see Section 5 of https://creativecommons.org/licenses/by/4.0/legalcode).
 Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
@@ -27,7 +27,7 @@ import TauCeti.GroupTheory.SpecificGroups.Cyclic.PowMonoidHom
 # Quadratic Finite-Field Norms, Unit-Circle Subgroup, and Coset Orders
 
 This module develops the quadratic finite-field, norm/trace, and relative coset-order foundations
-for `arXiv:2610.38472v1`:
+for `arXiv:2610.38472v3`:
 
 1. **Proposition indicator `propInd`**: realizes the paper's `1[P]` indicator in any type with
    `0` and `1` without requiring `Decidable P` binders.
@@ -48,7 +48,7 @@ for `arXiv:2610.38472v1`:
 
 ## Source correspondence
 
-Corresponds to `EKR06.tex` (`arXiv:2610.38472v1`):
+Corresponds to `EKR06.tex` (`arXiv:2610.38472v3`):
 * Section 2.1 (lines 189–190) and Section 3 (line 250): `propInd`, `unitCircleSubgroup`,
   `cosetOrder`, `exists_compatible_gens`, `cosetOrder_pow_gen`.
 

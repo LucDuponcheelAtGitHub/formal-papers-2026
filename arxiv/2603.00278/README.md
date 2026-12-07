@@ -1,5 +1,7 @@
 # Formalization of `arxiv-2603.00278`: *Zolotarev's Magical Proof of Quadratic Reciprocity*
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 - **Author**: Matthew Baker
 - **Source**: `Zolotarev_Short_Story_Director_s_Cut.tex` (`arXiv:2603.00278v1`)
 - **Umbrella module**: `Papers.arxiv_2603_00278` (`Papers/arxiv_2603_00278.lean`)

@@ -16,7 +16,6 @@ import Mathlib.Analysis.Complex.ExponentialBounds
 import Mathlib.Data.Nat.Choose.Sum
 import Mathlib.Data.Nat.Factorial.Basic
 import Mathlib.RingTheory.Polynomial.UniqueFactorization
-import Papers.arxiv_2609_18452.NearCentralDefs
 
 /-!
 # Verbatim Lemma 3.2 (General Interval Parameter $u > 1$)
@@ -267,7 +266,7 @@ theorem galIntervalResonatorSet_monic_squarefree (N : ℕ) {u : ℝ} (hu : 1 ≤
   rw [hprod_eq]; exact ⟨hm, hsq⟩
 
 /-- Exact cardinality factorization `|R| = ∏_{k=1}^K |R_k|` for the general interval resonator
-when `1 ≤ u` (matching equation `(\ref{|R|})` of `New_version.tex`). -/
+when `1 ≤ u` (matching Eq. (3.6) of `New_version.tex`). -/
 theorem card_galIntervalResonatorSet_eq_prod (N : ℕ) {u : ℝ} (hu : 1 ≤ u) (c γ : ℝ) :
     (galIntervalResonatorSet F N u c γ).card =
       ∏ k ∈ Finset.Icc 1 (galKMax N γ), (galIntervalBlockSet F N u c k).card := by
@@ -347,6 +346,8 @@ private lemma card_galIntervalPrimes_le {N k : ℕ} {u : ℝ} (hu : 1 < u)
     _ ≤ (2 * Real.log q / L₂) * (q / (q - 1) * (u ^ (k + 1) * L₁ * L₂)) := by gcongr
     _ = (2 * q * Real.log q / (q - 1) * u) * u ^ k * L₁ := by
         rw [pow_succ]; field_simp [(by linarith : L₂ ≠ 0), (by linarith : q - 1 ≠ 0)]
+
+end VerbatimLemma32
 
 /-- **Verbatim Lemma 3.2 (`arXiv:2609.18452v3`, `New_version.tex`, Section 3.1, lines 710–713)**:
 for every finite field `F` and parameters `u > 1` (in particular `u ∈ (1, e]`), `c > 0`,
@@ -490,7 +491,5 @@ theorem lemma_3_2 (F : Type*) [Field F] [Finite F]
     exact hsplit.trans
       ((mul_le_mul_of_nonneg_left (by linarith) (by linarith)).trans_eq (mul_one L₁))
   exact (Nat.cast_le (α := ℝ)).mp ((hcard_exp.trans (Real.exp_le_exp.mpr hsum_le)).trans_eq hexpL₁)
-
-end VerbatimLemma32
 
 end Papers.arxiv_2609_18452

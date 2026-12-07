@@ -2,7 +2,7 @@ module
 /- Source paper attribution (adapted work):
 Adapted (AI-generated Lean 4 formalization) from: Adarsh Ganeshram, Valentin Duruisseaux, and
 Anima Anandkumar, "Self-Similar Singularity of the Euler Equations on R^3",
-arXiv:2609.10867 (v1), https://arxiv.org/abs/2609.10867v1. Original paper copyright (c) 2026 the
+arXiv:2609.10867 (v2), https://arxiv.org/abs/2609.10867v2. Original paper copyright (c) 2026 the
 authors, licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided
 without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications:
 mathematical statements and proofs translated and formalized in Lean 4; no endorsement by the
@@ -16,7 +16,7 @@ public import Papers.arxiv_2609_10867.LowOrderDamping
 Iterated bivariate Leibniz differentiation on $\mathbb{R}^2$, the top-order transport and
 first-commutator decomposition, meridional fixed-point diagonal retention, and the exact top-order
 linearized operator split into transport, retained local couplings, and explicit lower-order or
-non-matrix remainders for `arXiv:2609.10867v1`.
+non-matrix remainders for `arXiv:2609.10867v2`.
 
 ## Main declarations
 
@@ -34,7 +34,7 @@ non-matrix remainders for `arXiv:2609.10867v1`.
 
 ## Source correspondence
 
-* Source preprint: `arXiv:2609.10867v1` (`main_short_version.tex` Section 3.8;
+* Source preprint: `arXiv:2609.10867v2` (`main_short_version.tex` Section 3.8;
   `main_supplemental.tex` Sections 4.5–4.7 and Section 12.2).
 * `\label{eq:high-linear-top-derivative-array-add}`,
   `\label{eq:numerical-high-order-fixed-point-diagonal}` — `topOrderDerivVec`, `bivDeriv_mul`,

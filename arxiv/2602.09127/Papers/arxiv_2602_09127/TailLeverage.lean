@@ -1,8 +1,8 @@
 module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Lei You, "Epistemic Throughput: Fundamental
-   Limits of Attention-Constrained Inference", arXiv:2602.09127 (v1),
-   https://arxiv.org/abs/2602.09127v1. Original paper copyright (c) 2026 the author(s), licensed
+   Limits of Attention-Constrained Inference", arXiv:2602.09127 (v2),
+   https://arxiv.org/abs/2602.09127v2. Original paper copyright (c) 2026 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
    statements and proofs translated and formalized in Lean 4; no endorsement by the original
@@ -24,7 +24,7 @@ import TauCeti.Probability.Quantile.Map
 
 Logarithmic and polynomial upper-tail leverage asymptotics for standardized screening scores in the
 haystack regime ($\alpha = B / K \to 0^+$), together with standard normal and standardized Pareto
-regularity checks (`arXiv:2602.09127v1`).
+regularity checks (`arXiv:2602.09127v2`).
 
 ## Main declarations
 

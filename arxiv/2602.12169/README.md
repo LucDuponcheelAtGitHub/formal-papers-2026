@@ -1,13 +1,15 @@
-# Independence Polynomials of Graphs and Degree of $h$-Polynomials of Edge Ideals (`arXiv:2602.12169v1`)
+# Independence Polynomials of Graphs and Degree of $h$-Polynomials of Edge Ideals (`arXiv:2602.12169v2`)
 
-Formalization in Lean 4 of Ton That Quoc Tan, *Independence Polynomials of graphs and degree of $h$-polynomials of edge ideals* (`arXiv:2602.12169v1`, compiled source `h-polynomialV5.tex` lines `1–1791`, stopping at `\end{document}` and excluding post-`\end{document}` draft notes).
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
+Formalization in Lean 4 of Ton That Quoc Tan, *Independence Polynomials of graphs and degree of $h$-polynomials of edge ideals* (`arXiv:2602.12169v2`, compiled source `h-polynomialV5.tex` lines `1–1791`, stopping at `\end{document}` and excluding post-`\end{document}` draft notes).
 
 ## Source & Attribution
 
 - **Title**: *Independence Polynomials of graphs and degree of $h$-polynomials of edge ideals*
 - **Author(s)**: Ton That Quoc Tan
 - **Copyright**: Copyright © 2026 Ton That Quoc Tan (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2602.12169 (`arXiv:2602.12169v1`); arXiv math.AC (2026)
+- **Source**: https://arxiv.org/abs/2602.12169 (`arXiv:2602.12169v2`); arXiv math.AC (2026)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` are an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.

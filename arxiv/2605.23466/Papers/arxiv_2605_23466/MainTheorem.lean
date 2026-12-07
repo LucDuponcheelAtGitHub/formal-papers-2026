@@ -10,10 +10,10 @@ module
    endorsement by the original authors is implied. See README.md.
 -/
 
-public import Papers.arxiv_2605_23466.Defect
-public import Papers.arxiv_2605_23466.NonDivisible
 public import Papers.arxiv_2605_23466.ResidueField
 
+import Papers.arxiv_2605_23466.Defect
+import Papers.arxiv_2605_23466.NonDivisible
 import Mathlib.FieldTheory.Finite.Basic
 
 /-!
@@ -480,7 +480,7 @@ theorem isZeroDefinable_tilt_iff (p : ℕ) [Fact p.Prime] (K : Type u)
     (valuationSubring (Tilt p K)).IsZeroDefinable ↔ (valuationSubring K).IsZeroDefinable :=
   ((tilt_definable_tfae p K).out 4 2)
 
-/-! ### 4. Producing and Avoiding Uniformity (`\label{uniform}`, §4) -/
+/-! ### 4. Producing and Avoiding Uniformity (§4) -/
 
 /-- Closed numeral term `1 + ... + 1` (`m` times) in $\mathcal{L}_{\mathrm{ring}}$. -/
 private def charTermNat {α : Type*} : ℕ → Language.ring.Term α

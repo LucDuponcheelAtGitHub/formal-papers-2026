@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Hong Liu, "Ramp, Plateau, and Wormholes
-   without Averaging, and Hyper-non-perturbative Structures in Gravity", arXiv:2608.02743 (v1),
+   without Averaging, and Hyper-non-perturbative Structures in Gravity", arXiv:2608.02743 (v2),
    https://arxiv.org/abs/2608.02743. Original paper copyright (c) 2026 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -29,7 +29,7 @@ import TauCeti.NumberTheory.ArithmeticFunction.DivisorBounds
 # Baby-Universe Propagator in Pure AdS₃ Gravity
 
 Formalization of Section 5.4 (`Baby-universe propagator in pure AdS_3 gravity`) of
-`arXiv:2608.02743v1` (`erratic_draft_revised.tex`):
+`arXiv:2608.02743v2` (`erratic_draft_revised.tex`):
 
 * Cotler–Jensen pure AdS₃ two-torus wormhole amplitude `Z(τ₁, τ₂)`, descendant-free primary
   amplitude `Z_prim(τ₁, τ₂)`, and exact stripping of the Dedekind eta factors.
@@ -45,7 +45,7 @@ Formalization of Section 5.4 (`Baby-universe propagator in pure AdS_3 gravity`) 
 ## Source correspondence
 
 * `erratic_draft_revised.tex`: Section 5.4, `\label{geg1}`.
-* Reference version: `arXiv:2608.02743v1`.
+* Reference version: `arXiv:2608.02743v2`.
 
 ## Formalization Notes
 

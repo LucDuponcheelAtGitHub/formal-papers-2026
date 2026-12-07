@@ -43,6 +43,7 @@ This module formalizes Section III.B (`quantization.tex`, lines 274–434) of Ao
 
 ## Main declarations
 
+* `Papers.arxiv_2606_10458.contiguousPartition_monotone_condMean_of_pos`
 * `Papers.arxiv_2606_10458.contiguousPartition_monotone_condMean`
 * `Papers.arxiv_2606_10458.contiguousPartition_prefixSum_le`
 * `Papers.arxiv_2606_10458.contiguousPartition_totalSum_eq`
@@ -52,8 +53,9 @@ This module formalizes Section III.B (`quantization.tex`, lines 274–434) of Ao
 
 ## Source correspondence
 
-* Lemma 2 (`quantization.tex`, lines 306–377): `contiguousPartition_monotone_condMean`,
-  `contiguousPartition_prefixSum_le`, `contiguousPartition_totalSum_eq`.
+* Lemma 2 (`quantization.tex`, lines 306–377): `contiguousPartition_monotone_condMean_of_pos`,
+  `contiguousPartition_monotone_condMean`, `contiguousPartition_prefixSum_le`,
+  `contiguousPartition_totalSum_eq`.
 * Lemma 3 (`quantization.tex`, lines 381–430): `weighted_karamata`,
   `unweighted_karamata`.
 * Lemma 4 (`quantization.tex`, lines 432–434):
@@ -61,7 +63,11 @@ This module formalizes Section III.B (`quantization.tex`, lines 274–434) of Ao
 
 ## Formalization Notes
 
-None.
+`contiguousPartition_monotone_condMean` requires `∀ i, 0 < (p i).toReal` because
+`partitionCondMean` defaults to `0` on zero-mass cells;
+`contiguousPartition_monotone_condMean_of_pos`, `contiguousPartition_prefixSum_le`,
+`contiguousPartition_totalSum_eq`, and `contiguousPartition_isMax_in_category` hold for
+arbitrary `p : PMF (Fin k)`.
 -/
 
 public section
@@ -87,14 +93,22 @@ private theorem volume_ne_top_of_subset_Ioo {s : Set ℝ} (hs : s ⊆ Set.Ioo (0
   ne_top_of_le_ne_top (by simp) (measure_mono hs)
 
 private theorem sum_mul_partitionCondMean_eq_setIntegral {μ : Measure ℝ} [IsProbabilityMeasure μ]
-    (hμ : Integrable id μ) {k : ℕ} (p : PMF (Fin k)) (hp : ∀ i, 0 < (p i).toReal)
+    (hμ : Integrable id μ) {k : ℕ} (p : PMF (Fin k))
     (σ : Equiv.Perm (Fin k)) {S : Fin k → Set ℝ} (hS : IsAdmissiblePartition p S)
     (J : Finset (Fin k)) :
     ∑ r ∈ J, (p (σ r)).toReal * partitionCondMean μ p S (σ r) =
       ∫ u in ⋃ r ∈ J, S (σ r), μ.quantile u := by
   have hterm : ∀ r ∈ J,
-      (p (σ r)).toReal * partitionCondMean μ p S (σ r) = ∫ u in S (σ r), μ.quantile u :=
-    fun r _ ↦ mul_partitionCondMean μ p S (hp (σ r)).ne'
+      (p (σ r)).toReal * partitionCondMean μ p S (σ r) = ∫ u in S (σ r), μ.quantile u := by
+    intro r _
+    by_cases hpr : (p (σ r)).toReal = 0
+    · have hvol_real : volume.real (S (σ r)) = 0 := by
+        rw [← uniformUnitMeasure_real_eq_volume_real (hS.subset_Ioo (σ r)),
+          hS.measureReal_eq (σ r), hpr]
+      have hvol : volume (S (σ r)) = 0 :=
+        (measureReal_eq_zero_iff (volume_ne_top_of_subset_Ioo (hS.subset_Ioo (σ r)))).mp hvol_real
+      simp [hpr, Measure.restrict_eq_zero.mpr hvol]
+    · exact mul_partitionCondMean μ p S hpr
   rw [Finset.sum_congr rfl hterm]
   have hdisj : (J : Set (Fin k)).PairwiseDisjoint (fun r ↦ S (σ r)) := by
     intro r _ s _ hrs
@@ -130,18 +144,17 @@ private theorem biUnion_contiguousPartition_Iic {k : ℕ} (p : PMF (Fin k))
       rw [contiguousPartition_perm_apply] at hi'
       exact hi'
 
-/-- For any permutation `σ`, the conditional quantile means of `contiguousPartition p σ` are
-monotone in `r : Fin k` (`quantization.tex`, Lemma 2 proof, line 330). -/
-theorem contiguousPartition_monotone_condMean (μ : Measure ℝ) [IsProbabilityMeasure μ]
-    (hμ : Integrable id μ) {k : ℕ} (p : PMF (Fin k)) (hp : ∀ i, 0 < (p i).toReal)
-    (σ : Equiv.Perm (Fin k)) :
-    Monotone (fun r : Fin k ↦ partitionCondMean μ p (contiguousPartition p σ) (σ r)) := by
-  intro r s hrs
+/-- For any permutation `σ` and any two positive-mass indices `r ≤ s`, the conditional quantile
+means of `contiguousPartition p σ` satisfy `m*_{σ r} ≤ m*_{σ s}` without requiring all other
+symbols to have positive mass. -/
+theorem contiguousPartition_monotone_condMean_of_pos (μ : Measure ℝ) [IsProbabilityMeasure μ]
+    (hμ : Integrable id μ) {k : ℕ} (p : PMF (Fin k)) (σ : Equiv.Perm (Fin k))
+    {r s : Fin k} (hrs : r ≤ s) (hpr : 0 < (p (σ r)).toReal) (hps : 0 < (p (σ s)).toReal) :
+    partitionCondMean μ p (contiguousPartition p σ) (σ r) ≤
+      partitionCondMean μ p (contiguousPartition p σ) (σ s) := by
   rcases eq_or_lt_of_le hrs with rfl | hlt
   · exact le_rfl
-  · have hpr : 0 < (p (σ r)).toReal := hp (σ r)
-    have hps : 0 < (p (σ s)).toReal := hp (σ s)
-    set q := cumProb p σ (r.val + 1)
+  · set q := cumProb p σ (r.val + 1)
     have hq_pos : 0 < q := by
       have h0 : 0 ≤ cumProb p σ r.val := cumProb_nonneg p σ r.val
       have hsucc : q = cumProb p σ r.val + (p (σ r)).toReal := by
@@ -188,7 +201,6 @@ theorem contiguousPartition_monotone_condMean (μ : Measure ℝ) [IsProbabilityM
         (isAdmissiblePartition_contiguousPartition p σ).measureReal_eq (σ s)]
     rw [setIntegral_const, smul_eq_mul, hvol_r] at h_int_r
     rw [setIntegral_const, smul_eq_mul, hvol_s] at h_int_s
-    dsimp only
     rw [partitionCondMean_def, partitionCondMean_def]
     calc ((p (σ r)).toReal)⁻¹ * ∫ u in contiguousPartition p σ (σ r), μ.quantile u
         ≤ ((p (σ r)).toReal)⁻¹ * ((p (σ r)).toReal * c) :=
@@ -198,10 +210,19 @@ theorem contiguousPartition_monotone_condMean (μ : Measure ℝ) [IsProbabilityM
       _ ≤ ((p (σ s)).toReal)⁻¹ * ∫ u in contiguousPartition p σ (σ s), μ.quantile u :=
           mul_le_mul_of_nonneg_left h_int_s (inv_nonneg.mpr hps.le)
 
+/-- For any permutation `σ`, the conditional quantile means of `contiguousPartition p σ` are
+monotone in `r : Fin k` (`quantization.tex`, Lemma 2 proof, line 330) when all target masses
+are strictly positive. -/
+theorem contiguousPartition_monotone_condMean (μ : Measure ℝ) [IsProbabilityMeasure μ]
+    (hμ : Integrable id μ) {k : ℕ} (p : PMF (Fin k)) (hp : ∀ i, 0 < (p i).toReal)
+    (σ : Equiv.Perm (Fin k)) :
+    Monotone (fun r : Fin k ↦ partitionCondMean μ p (contiguousPartition p σ) (σ r)) :=
+  fun r s hrs ↦ contiguousPartition_monotone_condMean_of_pos μ hμ p σ hrs (hp (σ r)) (hp (σ s))
+
 /-- Full-sum equality (`quantization.tex`, Lemma 2): the probability-weighted
 sum of conditional quantile means equals $\int_0^1 Q_W(u)\,du$ for every admissible partition. -/
 theorem contiguousPartition_totalSum_eq (μ : Measure ℝ) [IsProbabilityMeasure μ]
-    (hμ : Integrable id μ) {k : ℕ} (p : PMF (Fin k)) (hp : ∀ i, 0 < (p i).toReal)
+    (hμ : Integrable id μ) {k : ℕ} (p : PMF (Fin k))
     (σ : Equiv.Perm (Fin k)) {S : Fin k → Set ℝ} (hS : IsAdmissiblePartition p S) :
     ∑ r : Fin k, (p (σ r)).toReal * partitionCondMean μ p (contiguousPartition p σ) (σ r) =
       ∑ r : Fin k, (p (σ r)).toReal * partitionCondMean μ p S (σ r) := by
@@ -213,16 +234,16 @@ theorem contiguousPartition_totalSum_eq (μ : Measure ℝ) [IsProbabilityMeasure
       simp only [Finset.mem_univ, Set.mem_iUnion, exists_true_left]
       exact ⟨fun ⟨r, hr⟩ ↦ ⟨σ r, hr⟩, fun ⟨i, hi⟩ ↦ ⟨σ.symm i, by simpa using hi⟩⟩
     rw [huniv, hT.iUnion_eq]
-  rw [sum_mul_partitionCondMean_eq_setIntegral hμ p hp σ
+  rw [sum_mul_partitionCondMean_eq_setIntegral hμ p σ
       (isAdmissiblePartition_contiguousPartition p σ) Finset.univ,
-    sum_mul_partitionCondMean_eq_setIntegral hμ p hp σ hS Finset.univ,
+    sum_mul_partitionCondMean_eq_setIntegral hμ p σ hS Finset.univ,
     h_union (isAdmissiblePartition_contiguousPartition p σ), h_union hS]
 
 /-- Prefix-sum majorization (`quantization.tex`, Lemma 2): among all
 admissible partitions in the same `σ`-ordering category, `contiguousPartition p σ` has the
 smallest prefix sums of probability-weighted conditional quantile means. -/
 theorem contiguousPartition_prefixSum_le (μ : Measure ℝ) [IsProbabilityMeasure μ]
-    (hμ : Integrable id μ) {k : ℕ} (p : PMF (Fin k)) (hp : ∀ i, 0 < (p i).toReal)
+    (hμ : Integrable id μ) {k : ℕ} (p : PMF (Fin k))
     (σ : Equiv.Perm (Fin k)) {S : Fin k → Set ℝ} (hS : IsAdmissiblePartition p S)
     (hS_mono : Monotone (fun r : Fin k ↦ partitionCondMean μ p S (σ r))) (j : Fin k) :
     ∑ r ∈ Finset.univ.filter (fun r : Fin k ↦ r ≤ j),
@@ -232,107 +253,123 @@ theorem contiguousPartition_prefixSum_le (μ : Measure ℝ) [IsProbabilityMeasur
   have _ := hS_mono
   set J := Finset.univ.filter (fun r : Fin k ↦ r ≤ j)
   set q := cumProb p σ (j.val + 1)
-  have hq_pos : 0 < q := by
-    have h0 : 0 ≤ cumProb p σ j.val := cumProb_nonneg p σ j.val
-    have hsucc : q = cumProb p σ j.val + (p (σ j)).toReal := by
-      simpa [q] using cumProb_succ p σ j.isLt
-    linarith [hp (σ j)]
-  rcases eq_or_lt_of_le (cumProb_le_one p σ (j.val + 1)) with hq1 | hq_lt_one
-  · have hJ_univ : J = Finset.univ := by
-      ext r
-      simp only [J, Finset.mem_filter, Finset.mem_univ, true_and, iff_true]
-      by_contra hgt
-      push Not at hgt
-      have hle : q ≤ cumProb p σ r.val :=
-        cumProb_mono p σ (Nat.succ_le_of_lt (Fin.lt_def.mp hgt))
+  rcases eq_or_lt_of_le (cumProb_nonneg p σ (j.val + 1)) with hq0 | hq_pos
+  · have hzero : ∀ r ∈ J, (p (σ r)).toReal = 0 := by
+      intro r hr
+      have hrj : r ≤ j := (Finset.mem_filter.mp hr).2
+      have hle_q : cumProb p σ (r.val + 1) ≤ q :=
+        cumProb_mono p σ (Nat.succ_le_succ (Fin.le_def.mp hrj))
       have hsucc : cumProb p σ (r.val + 1) = cumProb p σ r.val + (p (σ r)).toReal := by
         simpa using cumProb_succ p σ r.isLt
-      have h1 : cumProb p σ (r.val + 1) ≤ 1 := cumProb_le_one p σ _
-      linarith [hp (σ r)]
-    rw [hJ_univ]
-    exact (contiguousPartition_totalSum_eq μ hμ p hp σ hS).le
-  · have hq_mem : q ∈ Set.Ioo (0 : ℝ) 1 := ⟨hq_pos, hq_lt_one⟩
-    set A := ⋃ r ∈ J, contiguousPartition p σ (σ r)
-    set B := ⋃ r ∈ J, S (σ r)
-    have hA_eq : A = Set.Ioo (0 : ℝ) q := biUnion_contiguousPartition_Iic p σ j
-    have hA_meas : MeasurableSet A := by
-      rw [hA_eq]; exact measurableSet_Ioo
-    have hB_meas : MeasurableSet B :=
-      Finset.measurableSet_biUnion J fun r _ ↦ hS.measurableSet (σ r)
-    have hA_sub : A ⊆ Set.Ioo (0 : ℝ) 1 := by
-      rw [hA_eq]; exact Set.Ioo_subset_Ioo_right hq_lt_one.le
-    have hB_sub : B ⊆ Set.Ioo (0 : ℝ) 1 :=
-      Set.iUnion₂_subset fun r _ ↦ hS.subset_Ioo (σ r)
-    have hvolA : volume.real A = q := by
-      rw [hA_eq, Measure.real, Real.volume_Ioo, sub_zero, ENNReal.toReal_ofReal hq_pos.le]
-    have hvolB : volume.real B = q := by
-      have hdisj : (J : Set (Fin k)).PairwiseDisjoint (fun r ↦ S (σ r)) :=
-        fun r _ s _ hrs ↦ hS.pairwise_disjoint (σ.injective.ne hrs)
-      have hfin : ∀ r ∈ J, volume (S (σ r)) ≠ ⊤ :=
-        fun r _ ↦ volume_ne_top_of_subset_Ioo (hS.subset_Ioo (σ r))
-      rw [measureReal_biUnion_finset hdisj (fun r _ ↦ hS.measurableSet (σ r)) hfin]
-      have hfilt : J = Finset.univ.filter (fun r : Fin k ↦ r.val < j.val + 1) := by
-        ext r; simp only [J, Finset.mem_filter, Finset.mem_univ, true_and, Fin.le_def]; omega
-      dsimp only [q]
-      rw [cumProb_def]
-      have hterm : ∀ r ∈ J, volume.real (S (σ r)) = (p (σ r)).toReal := fun r _ ↦ by
-        rw [← uniformUnitMeasure_real_eq_volume_real (hS.subset_Ioo (σ r)), hS.measureReal_eq (σ r)]
-      rw [Finset.sum_congr rfl hterm, hfilt]
-    have hdiff_vol : volume.real (A \ B) = volume.real (B \ A) := by
-      have hA_split : volume.real (A \ B) + volume.real (A ∩ B) = volume.real A :=
-        measureReal_sdiff_add_inter hB_meas (volume_ne_top_of_subset_Ioo hA_sub)
-      have hB_split : volume.real (B \ A) + volume.real (B ∩ A) = volume.real B :=
-        measureReal_sdiff_add_inter hA_meas (volume_ne_top_of_subset_Ioo hB_sub)
-      rw [Set.inter_comm B A] at hB_split
+      have h0 : 0 ≤ cumProb p σ r.val := cumProb_nonneg p σ r.val
+      have hp0 : 0 ≤ (p (σ r)).toReal := ENNReal.toReal_nonneg
       linarith
-    rw [sum_mul_partitionCondMean_eq_setIntegral hμ p hp σ
-        (isAdmissiblePartition_contiguousPartition p σ) J,
-      sum_mul_partitionCondMean_eq_setIntegral hμ p hp σ hS J]
-    have hAB_sub : A \ B ⊆ Set.Ioo (0 : ℝ) 1 := Set.sdiff_subset.trans hA_sub
-    have hBA_sub : B \ A ⊆ Set.Ioo (0 : ℝ) 1 := Set.sdiff_subset.trans hB_sub
-    have hA_int_split :
-        (∫ u in A \ B, μ.quantile u) + (∫ u in A ∩ B, μ.quantile u) = ∫ u in A, μ.quantile u := by
-      rw [← setIntegral_union disjoint_sdiff_inter (hA_meas.inter hB_meas)
-        (integrableOn_quantile_of_subset hμ hAB_sub)
-        (integrableOn_quantile_of_subset hμ (Set.inter_subset_left.trans hA_sub)),
-        Set.sdiff_union_inter]
-    have hB_int_split :
-        (∫ u in B \ A, μ.quantile u) + (∫ u in A ∩ B, μ.quantile u) = ∫ u in B, μ.quantile u := by
-      rw [Set.inter_comm A B, ← setIntegral_union disjoint_sdiff_inter (hB_meas.inter hA_meas)
-        (integrableOn_quantile_of_subset hμ hBA_sub)
-        (integrableOn_quantile_of_subset hμ (Set.inter_subset_left.trans hB_sub)),
-        Set.sdiff_union_inter]
-    set c := μ.quantile q
-    have h_int_AB : ∫ u in A \ B, μ.quantile u ≤ ∫ _ in A \ B, c := by
-      refine setIntegral_mono_on (integrableOn_quantile_of_subset hμ hAB_sub)
-        (integrableOn_const (hs := volume_ne_top_of_subset_Ioo hAB_sub))
-        (hA_meas.diff hB_meas) ?_
-      intro u hu
-      have huA : u ∈ Set.Ioo (0 : ℝ) q := hA_eq ▸ hu.1
-      exact μ.monotoneOn_quantile (hAB_sub hu) hq_mem huA.2.le
-    have h_int_BA : ∫ _ in B \ A, c ≤ ∫ u in B \ A, μ.quantile u := by
-      refine setIntegral_mono_on
-        (integrableOn_const (hs := volume_ne_top_of_subset_Ioo hBA_sub))
-        (integrableOn_quantile_of_subset hμ hBA_sub)
-        (hB_meas.diff hA_meas) ?_
-      intro u hu
-      have hu1 : u ∈ Set.Ioo (0 : ℝ) 1 := hBA_sub hu
-      have hnotA : ¬(0 < u ∧ u < q) := by
-        have hmem := hu.2
-        rw [hA_eq, Set.mem_Ioo] at hmem
-        exact hmem
-      have hqu : q ≤ u := by
-        by_contra hlt
-        push Not at hlt
-        exact hnotA ⟨hu1.1, hlt⟩
-      exact μ.monotoneOn_quantile hq_mem hu1 hqu
-    rw [setIntegral_const, smul_eq_mul] at h_int_AB h_int_BA
-    have h_AB_le_BA : ∫ u in A \ B, μ.quantile u ≤ ∫ u in B \ A, μ.quantile u := by
-      calc ∫ u in A \ B, μ.quantile u
-          ≤ volume.real (A \ B) * c := h_int_AB
-        _ = volume.real (B \ A) * c := by rw [hdiff_vol]
-        _ ≤ ∫ u in B \ A, μ.quantile u := h_int_BA
-    linarith
+    have hsum0 : ∀ f : Fin k → ℝ,
+        ∑ r ∈ J, (p (σ r)).toReal * f r = 0 := fun f ↦
+      Finset.sum_eq_zero fun r hr ↦ by simp [hzero r hr]
+    rw [hsum0 _, hsum0 _]
+  · rcases eq_or_lt_of_le (cumProb_le_one p σ (j.val + 1)) with hq1 | hq_lt_one
+    · have hzero_out : ∀ r : Fin k, r ∉ J → (p (σ r)).toReal = 0 := by
+        intro r hr
+        simp only [J, Finset.mem_filter, Finset.mem_univ, true_and, not_le] at hr
+        have hle_r : q ≤ cumProb p σ r.val :=
+          cumProb_mono p σ (Nat.succ_le_of_lt (Fin.lt_def.mp hr))
+        have hsucc : cumProb p σ (r.val + 1) = cumProb p σ r.val + (p (σ r)).toReal := by
+          simpa using cumProb_succ p σ r.isLt
+        have h1 : cumProb p σ (r.val + 1) ≤ 1 := cumProb_le_one p σ _
+        have hp0 : 0 ≤ (p (σ r)).toReal := ENNReal.toReal_nonneg
+        linarith
+      have hsum_eq : ∀ f : Fin k → ℝ,
+          ∑ r ∈ J, (p (σ r)).toReal * f r = ∑ r : Fin k, (p (σ r)).toReal * f r := by
+        intro f
+        exact Finset.sum_subset (Finset.subset_univ J) fun r _ hr ↦ by simp [hzero_out r hr]
+      rw [hsum_eq _, hsum_eq _]
+      exact (contiguousPartition_totalSum_eq μ hμ p σ hS).le
+    · have hq_mem : q ∈ Set.Ioo (0 : ℝ) 1 := ⟨hq_pos, hq_lt_one⟩
+      set A := ⋃ r ∈ J, contiguousPartition p σ (σ r)
+      set B := ⋃ r ∈ J, S (σ r)
+      have hA_eq : A = Set.Ioo (0 : ℝ) q := biUnion_contiguousPartition_Iic p σ j
+      have hA_meas : MeasurableSet A := by
+        rw [hA_eq]; exact measurableSet_Ioo
+      have hB_meas : MeasurableSet B :=
+        Finset.measurableSet_biUnion J fun r _ ↦ hS.measurableSet (σ r)
+      have hA_sub : A ⊆ Set.Ioo (0 : ℝ) 1 := by
+        rw [hA_eq]; exact Set.Ioo_subset_Ioo_right hq_lt_one.le
+      have hB_sub : B ⊆ Set.Ioo (0 : ℝ) 1 :=
+        Set.iUnion₂_subset fun r _ ↦ hS.subset_Ioo (σ r)
+      have hvolA : volume.real A = q := by
+        rw [hA_eq, Measure.real, Real.volume_Ioo, sub_zero, ENNReal.toReal_ofReal hq_pos.le]
+      have hvolB : volume.real B = q := by
+        have hdisj : (J : Set (Fin k)).PairwiseDisjoint (fun r ↦ S (σ r)) :=
+          fun r _ s _ hrs ↦ hS.pairwise_disjoint (σ.injective.ne hrs)
+        have hfin : ∀ r ∈ J, volume (S (σ r)) ≠ ⊤ :=
+          fun r _ ↦ volume_ne_top_of_subset_Ioo (hS.subset_Ioo (σ r))
+        rw [measureReal_biUnion_finset hdisj (fun r _ ↦ hS.measurableSet (σ r)) hfin]
+        have hfilt : J = Finset.univ.filter (fun r : Fin k ↦ r.val < j.val + 1) := by
+          ext r; simp only [J, Finset.mem_filter, Finset.mem_univ, true_and, Fin.le_def]; omega
+        dsimp only [q]
+        rw [cumProb_def]
+        have hterm : ∀ r ∈ J, volume.real (S (σ r)) = (p (σ r)).toReal := fun r _ ↦ by
+          rw [← uniformUnitMeasure_real_eq_volume_real (hS.subset_Ioo (σ r)),
+            hS.measureReal_eq (σ r)]
+        rw [Finset.sum_congr rfl hterm, hfilt]
+      have hdiff_vol : volume.real (A \ B) = volume.real (B \ A) := by
+        have hA_split : volume.real (A \ B) + volume.real (A ∩ B) = volume.real A :=
+          measureReal_sdiff_add_inter hB_meas (volume_ne_top_of_subset_Ioo hA_sub)
+        have hB_split : volume.real (B \ A) + volume.real (B ∩ A) = volume.real B :=
+          measureReal_sdiff_add_inter hA_meas (volume_ne_top_of_subset_Ioo hB_sub)
+        rw [Set.inter_comm B A] at hB_split
+        linarith
+      rw [sum_mul_partitionCondMean_eq_setIntegral hμ p σ
+          (isAdmissiblePartition_contiguousPartition p σ) J,
+        sum_mul_partitionCondMean_eq_setIntegral hμ p σ hS J]
+      have hAB_sub : A \ B ⊆ Set.Ioo (0 : ℝ) 1 := Set.sdiff_subset.trans hA_sub
+      have hBA_sub : B \ A ⊆ Set.Ioo (0 : ℝ) 1 := Set.sdiff_subset.trans hB_sub
+      have hA_int_split :
+          (∫ u in A \ B, μ.quantile u) + (∫ u in A ∩ B, μ.quantile u) = ∫ u in A, μ.quantile u :=
+        by
+        rw [← setIntegral_union disjoint_sdiff_inter (hA_meas.inter hB_meas)
+          (integrableOn_quantile_of_subset hμ hAB_sub)
+          (integrableOn_quantile_of_subset hμ (Set.inter_subset_left.trans hA_sub)),
+          Set.sdiff_union_inter]
+      have hB_int_split :
+          (∫ u in B \ A, μ.quantile u) + (∫ u in A ∩ B, μ.quantile u) = ∫ u in B, μ.quantile u :=
+        by
+        rw [Set.inter_comm A B, ← setIntegral_union disjoint_sdiff_inter (hB_meas.inter hA_meas)
+          (integrableOn_quantile_of_subset hμ hBA_sub)
+          (integrableOn_quantile_of_subset hμ (Set.inter_subset_left.trans hB_sub)),
+          Set.sdiff_union_inter]
+      set c := μ.quantile q
+      have h_int_AB : ∫ u in A \ B, μ.quantile u ≤ ∫ _ in A \ B, c := by
+        refine setIntegral_mono_on (integrableOn_quantile_of_subset hμ hAB_sub)
+          (integrableOn_const (hs := volume_ne_top_of_subset_Ioo hAB_sub))
+          (hA_meas.diff hB_meas) ?_
+        intro u hu
+        have huA : u ∈ Set.Ioo (0 : ℝ) q := hA_eq ▸ hu.1
+        exact μ.monotoneOn_quantile (hAB_sub hu) hq_mem huA.2.le
+      have h_int_BA : ∫ _ in B \ A, c ≤ ∫ u in B \ A, μ.quantile u := by
+        refine setIntegral_mono_on
+          (integrableOn_const (hs := volume_ne_top_of_subset_Ioo hBA_sub))
+          (integrableOn_quantile_of_subset hμ hBA_sub)
+          (hB_meas.diff hA_meas) ?_
+        intro u hu
+        have hu1 : u ∈ Set.Ioo (0 : ℝ) 1 := hBA_sub hu
+        have hnotA : ¬(0 < u ∧ u < q) := by
+          have hmem := hu.2
+          rw [hA_eq, Set.mem_Ioo] at hmem
+          exact hmem
+        have hqu : q ≤ u := by
+          by_contra hlt
+          push Not at hlt
+          exact hnotA ⟨hu1.1, hlt⟩
+        exact μ.monotoneOn_quantile hq_mem hu1 hqu
+      rw [setIntegral_const, smul_eq_mul] at h_int_AB h_int_BA
+      have h_AB_le_BA : ∫ u in A \ B, μ.quantile u ≤ ∫ u in B \ A, μ.quantile u := by
+        calc ∫ u in A \ B, μ.quantile u
+            ≤ volume.real (A \ B) * c := h_int_AB
+          _ = volume.real (B \ A) * c := by rw [hdiff_vol]
+          _ ≤ ∫ u in B \ A, μ.quantile u := h_int_BA
+      linarith
 
 end ContiguousMajorization
 
@@ -562,7 +599,7 @@ among all admissible partitions `S` whose induced conditional quantile
 means satisfy $m_{\sigma(0)} \le \dots \le m_{\sigma(k-1)}$, `contiguousPartition p σ` maximizes
 `partitionObjective μ p S`. -/
 theorem contiguousPartition_isMax_in_category (μ : Measure ℝ) [IsProbabilityMeasure μ]
-    (hμ : Integrable id μ) {k : ℕ} (p : PMF (Fin k)) (hp : ∀ i, 0 < (p i).toReal)
+    (hμ : Integrable id μ) {k : ℕ} (p : PMF (Fin k))
     (σ : Equiv.Perm (Fin k)) {S : Fin k → Set ℝ} (hS : IsAdmissiblePartition p S)
     (hS_mono : Monotone (fun r : Fin k ↦ partitionCondMean μ p S (σ r))) :
     partitionObjective μ p S ≤ partitionObjective μ p (contiguousPartition p σ) := by
@@ -570,12 +607,93 @@ theorem contiguousPartition_isMax_in_category (μ : Measure ℝ) [IsProbabilityM
     ← Equiv.sum_comp σ (fun i ↦ (p i).toReal * partitionCondMean μ p S i ^ 2),
     ← Equiv.sum_comp σ
       (fun i ↦ (p i).toReal * partitionCondMean μ p (contiguousPartition p σ) i ^ 2)]
-  exact weighted_karamata
-    (contiguousPartition_monotone_condMean μ hμ p hp σ)
-    hS_mono
-    (contiguousPartition_prefixSum_le μ hμ p hp σ hS hS_mono)
-    (contiguousPartition_totalSum_eq μ hμ p hp σ hS)
-    (Even.convexOn_pow (by decide : Even 2))
+  set posSet : Finset (Fin k) := Finset.univ.filter (fun r : Fin k ↦ 0 < (p (σ r)).toReal)
+  have hpos_ne : posSet.Nonempty := by
+    by_contra hemp
+    rw [Finset.not_nonempty_iff_eq_empty] at hemp
+    have hzero : ∀ r : Fin k, (p (σ r)).toReal = 0 := by
+      intro r
+      have hr : r ∉ posSet := hemp ▸ Finset.notMem_empty r
+      simp only [posSet, Finset.mem_filter, Finset.mem_univ, true_and, not_lt] at hr
+      exact le_antisymm hr ENNReal.toReal_nonneg
+    have hsum0 : ∑ r : Fin k, (p (σ r)).toReal = 0 :=
+      Finset.sum_eq_zero fun r _ ↦ hzero r
+    have hsum1 : ∑ r : Fin k, (p (σ r)).toReal = 1 := by
+      have htsum : ∑' i : Fin k, p i = ∑ i : Fin k, p i := tsum_fintype _
+      have hsum_enn : ∑ r : Fin k, p (σ r) = 1 := by
+        rw [Equiv.sum_comp σ (fun i ↦ p i), ← htsum, p.tsum_coe]
+      rw [← ENNReal.toReal_sum (fun r _ ↦ p.apply_ne_top (σ r)), hsum_enn, ENNReal.toReal_one]
+    linarith
+  let m_raw : Fin k → ℝ := fun r ↦ partitionCondMean μ p (contiguousPartition p σ) (σ r)
+  let m_star : Fin k → ℝ := fun r ↦
+    if h : (posSet.filter (fun s : Fin k ↦ s ≤ r)).Nonempty then
+      m_raw ((posSet.filter (fun s : Fin k ↦ s ≤ r)).max' h)
+    else
+      m_raw (posSet.min' hpos_ne)
+  have hm_star_mono : Monotone m_star := by
+    intro r₁ r₂ hr
+    dsimp only [m_star]
+    split_ifs with h₁ h₂ h₂
+    · have hsub : posSet.filter (fun s : Fin k ↦ s ≤ r₁) ⊆
+          posSet.filter (fun s : Fin k ↦ s ≤ r₂) := by
+        intro s hs
+        simp only [Finset.mem_filter] at hs ⊢
+        exact ⟨hs.1, hs.2.trans hr⟩
+      have hs1 := Finset.mem_filter.mp ((posSet.filter (fun s : Fin k ↦ s ≤ r₁)).max'_mem h₁)
+      have hs2 := Finset.mem_filter.mp ((posSet.filter (fun s : Fin k ↦ s ≤ r₂)).max'_mem h₂)
+      have hle :
+          (posSet.filter (fun s : Fin k ↦ s ≤ r₁)).max' h₁ ≤
+            (posSet.filter (fun s : Fin k ↦ s ≤ r₂)).max' h₂ :=
+        Finset.max'_le _ _ _ fun s hs ↦ Finset.le_max' _ _ (hsub hs)
+      exact contiguousPartition_monotone_condMean_of_pos μ hμ p σ hle
+        (Finset.mem_filter.mp hs1.1).2 (Finset.mem_filter.mp hs2.1).2
+    · exact absurd ⟨_, by
+        have hm1 := Finset.mem_filter.mp ((posSet.filter (fun s : Fin k ↦ s ≤ r₁)).max'_mem h₁)
+        exact Finset.mem_filter.mpr ⟨hm1.1, hm1.2.trans hr⟩⟩ h₂
+    · have hs1 := Finset.mem_filter.mp (posSet.min'_mem hpos_ne)
+      have hs2 := Finset.mem_filter.mp ((posSet.filter (fun s : Fin k ↦ s ≤ r₂)).max'_mem h₂)
+      have hle : posSet.min' hpos_ne ≤ (posSet.filter (fun s : Fin k ↦ s ≤ r₂)).max' h₂ :=
+        Finset.min'_le _ _ hs2.1
+      exact contiguousPartition_monotone_condMean_of_pos μ hμ p σ hle
+        hs1.2 (Finset.mem_filter.mp hs2.1).2
+    · exact le_rfl
+  have hm_star_eq : ∀ r : Fin k, 0 < (p (σ r)).toReal → m_star r = m_raw r := by
+    intro r hpr
+    have hr_mem : r ∈ posSet.filter (fun s : Fin k ↦ s ≤ r) :=
+      Finset.mem_filter.mpr ⟨Finset.mem_filter.mpr ⟨Finset.mem_univ _, hpr⟩, le_rfl⟩
+    have hne : (posSet.filter (fun s : Fin k ↦ s ≤ r)).Nonempty := ⟨r, hr_mem⟩
+    have hmax_eq : (posSet.filter (fun s : Fin k ↦ s ≤ r)).max' hne = r :=
+      le_antisymm (Finset.max'_le _ _ _ fun s hs ↦ (Finset.mem_filter.mp hs).2)
+        (Finset.le_max' _ _ hr_mem)
+    simp [m_star, hne, hmax_eq]
+  have hmul_eq : ∀ r : Fin k, (p (σ r)).toReal * m_star r = (p (σ r)).toReal * m_raw r := by
+    intro r
+    by_cases hpr : (p (σ r)).toReal = 0
+    · simp [hpr]
+    · have hpos : 0 < (p (σ r)).toReal := lt_of_le_of_ne ENNReal.toReal_nonneg (Ne.symm hpr)
+      rw [hm_star_eq r hpos]
+  have hsq_eq :
+      ∑ r : Fin k, (p (σ r)).toReal * m_star r ^ 2 =
+        ∑ r : Fin k, (p (σ r)).toReal * m_raw r ^ 2 := by
+    refine Finset.sum_congr rfl fun r _ ↦ ?_
+    by_cases hpr : (p (σ r)).toReal = 0
+    · simp [hpr]
+    · have hpos : 0 < (p (σ r)).toReal := lt_of_le_of_ne ENNReal.toReal_nonneg (Ne.symm hpr)
+      rw [hm_star_eq r hpos]
+  rw [← hsq_eq]
+  refine weighted_karamata hm_star_mono hS_mono ?_ ?_ (Even.convexOn_pow (by decide : Even 2))
+  · intro j
+    have hpre :
+        ∑ r ∈ Finset.univ.filter (fun r : Fin k ↦ r ≤ j), (p (σ r)).toReal * m_star r =
+          ∑ r ∈ Finset.univ.filter (fun r : Fin k ↦ r ≤ j), (p (σ r)).toReal * m_raw r :=
+      Finset.sum_congr rfl fun r _ ↦ hmul_eq r
+    rw [hpre]
+    exact contiguousPartition_prefixSum_le μ hμ p σ hS hS_mono j
+  · have htot :
+        ∑ r : Fin k, (p (σ r)).toReal * m_star r = ∑ r : Fin k, (p (σ r)).toReal * m_raw r :=
+      Finset.sum_congr rfl fun r _ ↦ hmul_eq r
+    rw [htot]
+    exact contiguousPartition_totalSum_eq μ hμ p σ hS
 
 end WeightedKaramata
 

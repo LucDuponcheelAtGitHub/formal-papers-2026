@@ -1,8 +1,10 @@
 # Formalization of *An Erdős–Ko–Rado Result for Some Principal Series Representations*
 
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 ## Formalization Notes
 
-All notes below refer to the compiled source `EPS260402.tex` of `arXiv:2604.01953v1`.
+All notes below refer to the compiled source `EPS260402.tex` of `arXiv:2604.01953v2`.
 
 ### 1. Left-Coset Extremal Families in the Uniqueness Conjecture (`Conjecture`, Section 1.2, lines 178–182)
 
@@ -24,14 +26,14 @@ All notes below refer to the compiled source `EPS260402.tex` of `arXiv:2604.0195
 - **Title**: *An Erdős–Ko–Rado result for some principal series representations*
 - **Author(s)**: Jiaqi Liao, Guiying Yan
 - **Copyright**: Copyright © 2026 Jiaqi Liao, Guiying Yan (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2604.01953 (`arXiv:2604.01953v1`); arXiv math.CO (2026)
+- **Source**: https://arxiv.org/abs/2604.01953 (`arXiv:2604.01953v2`); arXiv math.CO (2026)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` is an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
 
 ## Mathematical Scope
 
-This repository formalizes `arXiv:2604.01953v1` (`EPS260402.tex`) in Lean 4 under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`), with zero additional axioms or placeholders:
+This repository formalizes `arXiv:2604.01953v2` (`EPS260402.tex`) in Lean 4 under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`), with zero additional axioms or placeholders:
 
 - **Main Theorem (Theorem 1.1)**: Given a finite field $\mathbb{F}_q$ of odd cardinality $q$ with $q - 1 = \ell \cdot m$, where $\ell$ is an odd prime and $\ell \nmid m$, let $V_{m, 0}$ be the irreducible principal series representation of $\mathrm{GL}_2(q)$ induced from the Borel character $\mathrm{diag}(a, d) \mapsto \mu_m(a)$. For any two cross-$1$-intersecting subsets $S_1, S_2 \subseteq \mathrm{GL}_2(q)$ (meaning $\dim_{\mathbb{C}} \{v \in V_{m, 0} \mid g_1 v = g_2 v\} \ge 1$ for all $g_1 \in S_1, g_2 \in S_2$), we prove that
   $$\max_{(S_1, S_2)} \sqrt{|S_1| \cdot |S_2|} = \frac{|\mathrm{GL}_2(q)|}{\ell},$$
@@ -51,4 +53,4 @@ This repository formalizes `arXiv:2604.01953v1` (`EPS260402.tex`) in Lean 4 unde
 - [`EigenvalueBounds.lean`](Papers/arxiv_2604_01953/EigenvalueBounds.lean): Eigenvalues of the scaled Cayley graphs $\Gamma_i = m^{-1} \cdot \mathrm{Cay}(\mathrm{GL}_2(q), \mathfrak{C}_i)$ (Lemma 4.11) and odd/even row proportionality (`Remark`).
 - [`HoffmanBound.lean`](Papers/arxiv_2604_01953/HoffmanBound.lean): Linear programming matrix $\mathcal{L}$, weight vector $w$, verification of $\mathcal{L} \cdot w$, eigenvalue gap $\theta_1 = \ell - 1$ (multiplicity $1$) vs. $|\theta_2| = 1$, and Hoffman ratio upper bound.
 - [`Main.lean`](Papers/arxiv_2604_01953/Main.lean): Main theorem (Theorem 1.1), left-coset extremal families and disproof of the literal uniqueness conjecture, and concrete $\mathbb{F}_7$ witness.
-- `## Formalization Notes`: Statement discrepancies and formalization notes relative to `arXiv:2604.01953v1`.
+- `## Formalization Notes`: Statement discrepancies and formalization notes relative to `arXiv:2604.01953v2`.

@@ -22,7 +22,7 @@ Mathematical formalization of raw spatial coordinate augmentation for non-period
 operator (Sections 3.2–3.3), and the positivity-preserving primitive-variable 2D compressible Euler
 rollout on quadrant shock benchmarks `S1`–`S4` (Section 4.7, Appendix A, and Appendix B.3.6) of Hao
 Wang, Chi-Wang Shu, and Qi Tang, *LGNO: A Local--Global Neural Operator for Hyperbolic Conservation
-Laws* (`arXiv:2606.18221v1`), verified under standard Lean axioms:
+Laws* (`arXiv:2606.18221v2`), verified under standard Lean axioms:
 
 1. **Cell-centered raw spatial coordinates**: `gridCellCenter2D` with strict `(0, 1)` bounds and
    `appendRawCoords2D` appending raw `(x, y)` coordinates on `Fin (2 * H) × Fin (2 * W)`.

@@ -24,38 +24,37 @@ import TauCeti.Algebra.Category.ModuleCat.RestrictScalars
 /-!
 # Gradings, Left Zhang Twists, and Ordinary Self-Extensions
 
-This module formalizes Section 3 (`sec:transport`, L258–452) of Weiheng Xia, *"The
+This module formalizes Section 3 of Weiheng Xia, *"The
 Auslander--Reiten conjecture for quantum complete intersections"*, `arXiv:2609.24007v1`:
 
-* `thm:AO` (`exists_compatible_grading_of_isRigid`): gradability of rigid finite-dimensional left
+* Theorem 3.1 (`exists_compatible_grading_of_isRigid`): gradability of rigid finite-dimensional left
   modules over finite-dimensional `ℤ`-graded algebras over algebraically closed fields.
-* `prop:diagonal` (`rigid_qciDiagAut_twist_iso`): invariance of rigid modules over a quantum
+* Proposition 3.2 (`rigid_qciDiagAut_twist_iso`): invariance of rigid modules over a quantum
   complete intersection under all diagonal automorphisms `δ_λ`.
 * Left Zhang twist `B^σ` (`LeftZhangTwist`) and graded module twist functor `F_σ`
   (`leftZhangTwistFunctor`), together with the exact graded category equivalence and projectivity
-  invariance (`lem:twist-equivalence`, `leftZhangTwistEquivalence`,
+  invariance (Lemma 3.3, `leftZhangTwistEquivalence`,
   `projective_toModuleCat_leftZhangTwist_iff`).
-* Exact shift-twist identity `F_σ(^{σ^d} M(d)) = F_σ(M)(d)` (`lem:shift-twist`,
+* Exact shift-twist identity `F_σ(^{σ^d} M(d)) = F_σ(M)(d)` (Lemma 3.4,
   `leftZhangTwistFunctor_obj_gradedAutTwistObj_shift`).
-* Graded decomposition of twisted ordinary self-extensions (`prop:twisted-Ext`,
+* Graded decomposition of twisted ordinary self-extensions (Proposition 3.5, Equation (3.1),
   `extLeftZhangTwistSelfEquiv`) and transport of self-extension vanishing across left Zhang twists
-  (`prop:transport`, `transport_leftZhangTwist_ext_and_projective`).
+  (Proposition 3.6, `transport_leftZhangTwist_ext_and_projective`).
 
 All proofs rely strictly on standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`).
 
 ## Source correspondence
 
-* `\label{thm:AO}` (L266--270): `IsRigidModule`, `exists_compatible_grading_of_isRigid`.
-* `\label{prop:diagonal}` (L284--311): `algAutTwistFunctor`, `rigid_qciDiagAut_single_iso`,
+* Section 3, Theorem 3.1: `IsRigidModule`, `exists_compatible_grading_of_isRigid`.
+* Section 3, Proposition 3.2: `algAutTwistFunctor`, `rigid_qciDiagAut_single_iso`,
   `rigid_qciDiagAut_twist_iso`.
-* `\label{lem:twist-equivalence}` (L313--364): `LeftZhangTwist`, `instRingLeftZhangTwist`,
+* Section 3, Lemma 3.3: `LeftZhangTwist`, `instRingLeftZhangTwist`,
   `instGradedAlgebraLeftZhangTwistPiece`, `leftZhangTwistFunctor`, `leftZhangTwistInvFunctor`,
   `leftZhangTwistEquivalence`, `projective_toModuleCat_leftZhangTwist_iff`.
-* `\label{lem:shift-twist}` (L369--386): `gradedAutTwistObj`, `leftTwistPaperShift`,
+* Section 3, Lemma 3.4: `gradedAutTwistObj`, `leftTwistPaperShift`,
   `leftZhangTwistFunctor_obj_gradedAutTwistObj_shift`, `leftZhangTwistShiftIso`.
-* `\label{prop:twisted-Ext}` & `\label{eq:twisted-Ext}` (L388--415):
-  `extLeftZhangTwistSelfEquiv`.
-* `\label{prop:transport}` (L417--443): `subsingleton_ext_leftZhangTwist_of_twist_iso`,
+* Section 3, Proposition 3.5 and Equation (3.1): `extLeftZhangTwistSelfEquiv`.
+* Section 3, Proposition 3.6: `subsingleton_ext_leftZhangTwist_of_twist_iso`,
   `transport_leftZhangTwist_ext_and_projective`.
 
 ## Formalization notes
@@ -78,7 +77,7 @@ local instance instHasExtGradedModuleCatLeftTwist {k : Type u} [Field k] {B : Ty
     CategoryTheory.HasExt.{u} (TauCeti.GradedModuleCat.{u} 𝒜) :=
   CategoryTheory.hasExt_of_enoughProjectives.{u} (TauCeti.GradedModuleCat.{u} 𝒜)
 
-/-! ### 1. Rigid Modules, Automorphism Twists, and Diagonal Twists (`thm:AO`, `prop:diagonal`) -/
+/-! ### 1. Rigid Modules, Automorphism Twists, and Diagonal Twists (Theorem 3.1, Proposition 3.2) -/
 
 section RigidAndDiagonal
 
@@ -448,7 +447,7 @@ private lemma leftZhangTwist_mul_assoc (a b c : LeftZhangTwist 𝒜 σ hσ) :
         leftZhangTwistMulAux_of_mem 𝒜 σ a.val hbc, map_mul, ← algEquiv_zpow_add_apply,
         show t + s = s + t from add_comm t s, mul_assoc]
 
-/-- Associative unital ring structure on the left Zhang twist `B^σ` (`lem:twist-equivalence`). -/
+/-- Associative unital ring structure on the left Zhang twist `B^σ` (Lemma 3.3). -/
 noncomputable instance instRingLeftZhangTwist : Ring (LeftZhangTwist 𝒜 σ hσ) where
   __ := instAddCommGroupLeftZhangTwist 𝒜 σ hσ
   __ := instMulLeftZhangTwist 𝒜 σ hσ
@@ -636,7 +635,7 @@ end RingAndGrading
 
 end LeftZhangTwistAlgebra
 
-/-! ### 3. Twisted Graded Modules and the Exact Equivalence `F_σ` (`lem:twist-equivalence`) -/
+/-! ### 3. Twisted Graded Modules and the Exact Equivalence `F_σ` (Lemma 3.3) -/
 
 section LeftZhangTwistModules
 
@@ -1213,8 +1212,8 @@ theorem finrank_leftZhangTwist_eq (M : TauCeti.GradedModuleCat.{u} 𝒜) :
 
 end LeftZhangTwistModules
 
-/-! ### 4. Shift-Twist Identity, Twisted Self-Extensions, and Transport (`lem:shift-twist`,
-`prop:twisted-Ext`, `prop:transport`) -/
+/-! ### 4. Shift-Twist Identity, Twisted Self-Extensions, and Transport (Lemma 3.4,
+Proposition 3.5, Proposition 3.6) -/
 
 section ShiftTwistAndExt
 

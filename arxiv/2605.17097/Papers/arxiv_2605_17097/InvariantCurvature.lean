@@ -21,17 +21,17 @@ of Section 3 of Belli–López (`arXiv:2605.17097`):
 
 * **Proposition 2.2** (`prop_f1_gaussCurvature`) and **Corollary 2.3**
   (`cor_f1_arclength_gaussCurvature`): first and second fundamental forms, unit normal
-  `\eqref{n1}`, and extrinsic/intrinsic Gauss curvatures for `F₁`-invariant surfaces.
+  Eq. (7), and extrinsic/intrinsic Gauss curvatures for `F₁`-invariant surfaces.
 * **Proposition 2.4** (`prop_f3_gaussCurvature`) and **Corollary 2.5**
   (`cor_f3_arclength_gaussCurvature`): first and second fundamental forms, unit normal
-  `\eqref{n3}`, and extrinsic/intrinsic Gauss curvatures for `F₃`-invariant surfaces.
+  Eq. (9), and extrinsic/intrinsic Gauss curvatures for `F₃`-invariant surfaces.
 * **Remark 2.6** (`remark_f1_curve_curvature`, `remark_f3_curve_curvature`): geometric
   interpretation of the arc-length angle `θ` via curve curvature in `Sol`.
 * **Definition 1.1 / 3.1** and **Proposition 3.2** (`prop_gcf_soliton_implies_solitonEq`,
   `prop_solitonEq_implies_gcf_soliton`): equivalence of Gauss curvature flow solitons with the
-  stationary soliton equation `K = -⟨N, X⟩` (`\eqref{eqsol2}` / `\eqref{eq2}`).
+  stationary soliton equation `K = -⟨N, X⟩` (Eqs. (2) / (13)).
 * **Lemma 3.3** (`lemma_inner_normal_f1_inv`, `lemma_inner_normal_f3_inv`): inner products
-  `⟨N, F_k⟩` (`\eqref{eq17}`, `\eqref{eq18}`).
+  `⟨N, F_k⟩` (Eqs. (14), (15)).
 * **Theorem 3.4** (`thm_f1_inv_f1_soliton_iff_flat`, `thm_f2_inv_f2_soliton_iff_flat`,
   `thm_f3_inv_f3_soliton_iff_flat`): an `F_k`-invariant surface is an `F_k`-soliton iff it is
   flat (`K = 0`).
@@ -69,7 +69,7 @@ private theorem deriv_prodMk_triple {f g h : ℝ → ℝ} {a b c x : ℝ}
 
 /-! ### Section 2: `F₁`-invariant surfaces (Proposition 2.2 & Corollary 2.3) -/
 
-/-- Tangent vector `Ψ_t = ∂ₓ` of an `F₁`-invariant surface `\eqref{para1}`. -/
+/-- Tangent vector `Ψ_t = ∂ₓ` of an `F₁`-invariant surface Eq. (5). -/
 theorem partialT_psiF1 (y z : ℝ → ℝ) (s t : ℝ) :
     tangentSpaceCastModel J (psiF1 y z (s, t)) (partialT (psiF1 y z) s t) = (1, 0, 0) := by
   rw [tangentSpaceCastModel_partialT]
@@ -79,7 +79,7 @@ theorem partialT_psiF1 (y z : ℝ → ℝ) (s t : ℝ) :
   exact deriv_prodMk_triple (hasDerivAt_id' t) (hasDerivAt_const t (y s))
     (hasDerivAt_const t (z s))
 
-/-- Tangent vector `Ψ_s = y'(s) ∂ᵧ + z'(s) ∂_z` of an `F₁`-invariant surface `\eqref{para1}`. -/
+/-- Tangent vector `Ψ_s = y'(s) ∂ᵧ + z'(s) ∂_z` of an `F₁`-invariant surface Eq. (5). -/
 theorem partialS_psiF1 {y z : ℝ → ℝ} {s : ℝ}
     (hy : DifferentiableAt ℝ y s) (hz : DifferentiableAt ℝ z s) (t : ℝ) :
     tangentSpaceCastModel J (psiF1 y z (s, t)) (partialS (psiF1 y z) s t) =
@@ -112,7 +112,7 @@ theorem areaElement_psiF1 {y z : ℝ → ℝ} {s : ℝ}
   congr 1
   linear_combination deriv y s ^ 2 * hc
 
-/-- Unit normal `\eqref{n1}`: `N = W⁻¹ (z' e^z E₂ - y' E₃)` for `psiF1 y z`. -/
+/-- Unit normal Eq. (7): `N = W⁻¹ (z' e^z E₂ - y' E₃)` for `psiF1 y z`. -/
 theorem unitNormal_psiF1 {y z : ℝ → ℝ} {s : ℝ}
     (hy : DifferentiableAt ℝ y s) (hz : DifferentiableAt ℝ z s) (t : ℝ) :
     unitNormal (psiF1 y z) s t =
@@ -268,7 +268,7 @@ theorem prop_f1_gaussCurvature {y z : ℝ → ℝ} {s : ℝ}
     linear_combination (deriv y s ^ 2 - deriv z s ^ 2 * exp (2 * z s)) * hinv -
       W⁻¹ ^ 2 * W ^ 2 * deriv z s ^ 2 * h2z
 
-/-- Arc-length parametrization `\eqref{1pp}` on an open interval `I` for the generating curve
+/-- Arc-length parametrization Eq. (8) on an open interval `I` for the generating curve
 `γ(s) = (0, y(s), z(s))` of an `F₁`-invariant surface: `y' = e^z cos θ`, `z' = sin θ`. -/
 def IsF1ArcLengthOn (I : Set ℝ) (y z θ : ℝ → ℝ) : Prop :=
   IsOpen I ∧
@@ -283,7 +283,7 @@ theorem isF1ArcLengthOn_iff (I : Set ℝ) (y z θ : ℝ → ℝ) :
         (∀ s ∈ I, HasDerivAt z (sin (θ s)) s) ∧
         (∀ s ∈ I, DifferentiableAt ℝ θ s) := by rfl
 
-/-- Unit normal of an `F₁`-invariant surface under arc-length parametrization `\eqref{1pp}`:
+/-- Unit normal of an `F₁`-invariant surface under arc-length parametrization Eq. (8):
 `N = sin θ E₂ - cos θ E₃`. -/
 theorem unitNormal_psiF1_arclength {I : Set ℝ} {y z θ : ℝ → ℝ}
     (h : IsF1ArcLengthOn I y z θ) {s : ℝ} (hs : s ∈ I) (t : ℝ) :
@@ -304,7 +304,7 @@ theorem unitNormal_psiF1_arclength {I : Set ℝ} {y z θ : ℝ → ℝ}
   · congr 1; field_simp [hne]
 
 /-- **Corollary 2.3**: Extrinsic and intrinsic Gauss curvatures of an
-`F₁`-invariant surface under arc-length parametrization `\eqref{1pp}`:
+`F₁`-invariant surface under arc-length parametrization Eq. (8):
 `K_ext = -θ' cos θ - cos² θ` and `K_int = -θ' cos θ - sin² θ`. -/
 theorem cor_f1_arclength_gaussCurvature {I : Set ℝ} {y z θ : ℝ → ℝ}
     (h : IsF1ArcLengthOn I y z θ) {s : ℝ} (hs : s ∈ I) (t : ℝ) :
@@ -363,7 +363,7 @@ theorem cor_f1_arclength_gaussCurvature {I : Set ℝ} {y z θ : ℝ → ℝ}
 
 /-! ### Section 2: `F₃`-invariant surfaces (Proposition 2.4 & Corollary 2.5) -/
 
-/-- Tangent vector `Ψ_t = -x E₁ + y E₂ + E₃` of an `F₃`-invariant surface `\eqref{para3}`. -/
+/-- Tangent vector `Ψ_t = -x E₁ + y E₂ + E₃` of an `F₃`-invariant surface Eq. (6). -/
 theorem partialT_psiF3 (x y : ℝ → ℝ) (s t : ℝ) :
     tangentSpaceCastModel J (psiF3 x y (s, t)) (partialT (psiF3 x y) s t) =
       (-x s * exp (-t), y s * exp t, 1) := by
@@ -378,7 +378,7 @@ theorem partialT_psiF3 (x y : ℝ → ℝ) (s t : ℝ) :
     (hasDerivAt_exp t).const_mul (y s)
   exact deriv_prodMk_triple hx hy (hasDerivAt_id' t)
 
-/-- Tangent vector `Ψ_s = x' E₁ + y' E₂` of an `F₃`-invariant surface `\eqref{para3}`. -/
+/-- Tangent vector `Ψ_s = x' E₁ + y' E₂` of an `F₃`-invariant surface Eq. (6). -/
 theorem partialS_psiF3 {x y : ℝ → ℝ} {s : ℝ}
     (hx : DifferentiableAt ℝ x s) (hy : DifferentiableAt ℝ y s) (t : ℝ) :
     tangentSpaceCastModel J (psiF3 x y (s, t)) (partialS (psiF3 x y) s t) =
@@ -420,7 +420,7 @@ theorem areaElement_psiF3 {x y : ℝ → ℝ} {s : ℝ}
   congr 1
   ring
 
-/-- Unit normal `\eqref{n3}`: `N = W⁻¹ (y' E₁ - x' E₂ + (x y' + y x') E₃)` for `psiF3 x y`. -/
+/-- Unit normal Eq. (9): `N = W⁻¹ (y' E₁ - x' E₂ + (x y' + y x') E₃)` for `psiF3 x y`. -/
 theorem unitNormal_psiF3 {x y : ℝ → ℝ} {s : ℝ}
     (hx : DifferentiableAt ℝ x s) (hy : DifferentiableAt ℝ y s) (t : ℝ) :
     unitNormal (psiF3 x y) s t =
@@ -586,7 +586,7 @@ theorem prop_f3_gaussCurvature {x y : ℝ → ℝ} {s : ℝ}
     field_simp [hWne]
     ring
 
-/-- Arc-length parametrization `\eqref{3pp}` on an open interval `I` for the generating curve
+/-- Arc-length parametrization Eq. (10) on an open interval `I` for the generating curve
 `γ(s) = (x(s), y(s), 0)` of an `F₃`-invariant surface: `x' = cos θ`, `y' = sin θ`. -/
 def IsF3ArcLengthOn (I : Set ℝ) (x y θ : ℝ → ℝ) : Prop :=
   IsOpen I ∧
@@ -602,7 +602,7 @@ theorem isF3ArcLengthOn_iff (I : Set ℝ) (x y θ : ℝ → ℝ) :
         (∀ s ∈ I, DifferentiableAt ℝ θ s) := by rfl
 
 /-- **Corollary 2.5**: Second fundamental form and Gauss curvatures of an
-`F₃`-invariant surface under arc-length parametrization `\eqref{3pp}`, with
+`F₃`-invariant surface under arc-length parametrization Eq. (10), with
 `u(s) = x(s) sin θ(s) + y(s) cos θ(s)`. -/
 theorem cor_f3_arclength_gaussCurvature {I : Set ℝ} {x y θ : ℝ → ℝ}
     (h : IsF3ArcLengthOn I x y θ) {s : ℝ} (hs : s ∈ I) (t : ℝ) :
@@ -659,7 +659,7 @@ theorem cor_f3_arclength_gaussCurvature {I : Set ℝ} {x y θ : ℝ → ℝ}
 /-! ### Remark 2.6: Curvature of the arc-length generating curves -/
 
 /-- **Remark 2.6** (first part): For an arc-length generating curve `γ(s) = (0, y(s), z(s))`
-satisfying `\eqref{1pp}`, its ambient curvature in `Sol` is `‖∇_{γ'} γ'‖ = |θ'(s) + cos θ(s)|`. -/
+satisfying Eq. (8), its ambient curvature in `Sol` is `‖∇_{γ'} γ'‖ = |θ'(s) + cos θ(s)|`. -/
 theorem remark_f1_curve_curvature {I : Set ℝ} {y z θ : ℝ → ℝ}
     (h : IsF1ArcLengthOn I y z θ) {s : ℝ} (hs : s ∈ I) :
     let γ : ℝ → Sol := fun σ ↦ Sol.mk 0 (y σ) (z σ)
@@ -715,7 +715,7 @@ theorem remark_f1_curve_curvature {I : Set ℝ} {y z θ : ℝ → ℝ}
   rw [norm_eq_sqrt_real_inner, hnorm_sq, Real.sqrt_sq_eq_abs]
 
 /-- **Remark 2.6** (second part): For an arc-length generating curve `γ(s) = (x(s), y(s), 0)`
-satisfying `\eqref{3pp}`, its ambient curvature in `Sol` is
+satisfying Eq. (10), its ambient curvature in `Sol` is
 `‖∇_{γ'} γ'‖ = √(θ'(s)² + cos(2 θ(s))²)`. -/
 theorem remark_f3_curve_curvature {I : Set ℝ} {x y θ : ℝ → ℝ}
     (h : IsF3ArcLengthOn I x y θ) {s : ℝ} (hs : s ∈ I) :
@@ -752,7 +752,7 @@ theorem remark_f3_curve_curvature {I : Set ℝ} {x y θ : ℝ → ℝ}
 
 /-! ### Section 3: Solitons of the Gauss curvature flow (Definitions 1.1 & 3.1, Prop. 3.2) -/
 
-/-- Stationary soliton equation `\eqref{eqsol2}` / `\eqref{eq2}`: `K = -⟨N, X⟩` on `U`. -/
+/-- Stationary soliton equation Eqs. (2) / (13): `K = -⟨N, X⟩` on `U`. -/
 def IsSolitonFor (K : ℝ × ℝ → ℝ) (Ψ : ℝ × ℝ → Sol) (X : (p : Sol) → TangentSpace J p)
     (U : Set (ℝ × ℝ)) : Prop :=
   ∀ p ∈ U, K p = -inner ℝ (unitNormal Ψ p.1 p.2) (X (Ψ p))
@@ -990,8 +990,8 @@ theorem prop_solitonEq_implies_gcf_soliton
 
 /-! ### Lemma 3.3 & Theorem 3.4 -/
 
-/-- **Lemma 3.3 (1)** (`\eqref{eq17}`): Inner products `⟨N, F_k⟩` on an `F₁`-invariant surface
-under arc-length parametrization `\eqref{1pp}`. -/
+/-- **Lemma 3.3 (1)** (Eq. (14)): Inner products `⟨N, F_k⟩` on an `F₁`-invariant surface
+under arc-length parametrization Eq. (8). -/
 theorem lemma_inner_normal_f1_inv {I : Set ℝ} {y z θ : ℝ → ℝ}
     (h : IsF1ArcLengthOn I y z θ) {s : ℝ} (hs : s ∈ I) (t : ℝ) :
     inner ℝ (unitNormal (psiF1 y z) s t) (F₁ (psiF1 y z (s, t))) = 0 ∧
@@ -1017,8 +1017,8 @@ theorem lemma_inner_normal_f1_inv {I : Set ℝ} {y z θ : ℝ → ℝ}
     simp only [psiF1_apply, Sol.x_mk, Sol.y_mk, Sol.z_mk, zero_mul, zero_add, mul_one]
     ring
 
-/-- **Lemma 3.3 (2)** (`\eqref{eq18}`): Inner products `⟨N, F_k⟩` on an `F₃`-invariant surface
-under arc-length parametrization `\eqref{3pp}`, where `u = x sin θ + y cos θ`. -/
+/-- **Lemma 3.3 (2)** (Eq. (15)): Inner products `⟨N, F_k⟩` on an `F₃`-invariant surface
+under arc-length parametrization Eq. (10), where `u = x sin θ + y cos θ`. -/
 theorem lemma_inner_normal_f3_inv {I : Set ℝ} {x y θ : ℝ → ℝ}
     (h : IsF3ArcLengthOn I x y θ) {s : ℝ} (hs : s ∈ I) (t : ℝ) :
     let u := x s * sin (θ s) + y s * cos (θ s)
@@ -1056,7 +1056,7 @@ theorem lemma_inner_normal_f3_inv {I : Set ℝ} {x y θ : ℝ → ℝ}
       -(Real.sqrt (1 + u ^ 2))⁻¹ * sin (θ s) * x s * hc1 -
       (Real.sqrt (1 + u ^ 2))⁻¹ * cos (θ s) * y s * hc2
 
-/-- **Theorem 3.4** (`\label{t34}`, `k = 1`): An `F₁`-invariant surface is an `F₁`-soliton
+/-- **Theorem 3.4** (`k = 1`): An `F₁`-invariant surface is an `F₁`-soliton
 (for any Gauss curvature `K`, extrinsic or intrinsic) iff it is flat (`K = 0`). -/
 theorem thm_f1_inv_f1_soliton_iff_flat {y z : ℝ → ℝ} {U : Set (ℝ × ℝ)} {K : ℝ × ℝ → ℝ} :
     IsSolitonFor K (psiF1 y z) F₁ U ↔ ∀ p ∈ U, K p = 0 := by
@@ -1067,7 +1067,7 @@ theorem thm_f1_inv_f1_soliton_iff_flat {y z : ℝ → ℝ} {U : Set (ℝ × ℝ)
     rw [tangentSpaceCastModel_F₁, partialT_psiF1]
   rw [hF1, unitNormal_orth_partialT, neg_zero]
 
-/-- **Theorem 3.4** (`\label{t34}`, `k = 2`): An `F₂`-invariant surface is an `F₂`-soliton
+/-- **Theorem 3.4** (`k = 2`): An `F₂`-invariant surface is an `F₂`-soliton
 (for any Gauss curvature `K`, extrinsic or intrinsic) iff it is flat (`K = 0`). -/
 theorem thm_f2_inv_f2_soliton_iff_flat {x z : ℝ → ℝ} {U : Set (ℝ × ℝ)} {K : ℝ × ℝ → ℝ} :
     IsSolitonFor K (psiF2 x z) F₂ U ↔ ∀ p ∈ U, K p = 0 := by
@@ -1083,7 +1083,7 @@ theorem thm_f2_inv_f2_soliton_iff_flat {x z : ℝ → ℝ} {U : Set (ℝ × ℝ)
       (hasDerivAt_const p.2 (z p.1))).symm
   rw [hF2, unitNormal_orth_partialT, neg_zero]
 
-/-- **Theorem 3.4** (`\label{t34}`, `k = 3`): An `F₃`-invariant surface is an `F₃`-soliton
+/-- **Theorem 3.4** (`k = 3`): An `F₃`-invariant surface is an `F₃`-soliton
 (for any Gauss curvature `K`, extrinsic or intrinsic) iff it is flat (`K = 0`). -/
 theorem thm_f3_inv_f3_soliton_iff_flat {x y : ℝ → ℝ} {U : Set (ℝ × ℝ)} {K : ℝ × ℝ → ℝ} :
     IsSolitonFor K (psiF3 x y) F₃ U ↔ ∀ p ∈ U, K p = 0 := by

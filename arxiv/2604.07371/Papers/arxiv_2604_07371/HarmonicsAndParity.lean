@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Abdullah Guvendi, Omar Mustafa Semra Gurtas
    Dogan, Hassan Hassanabadi, "Electromagnetic wave propagation in static black hole spacetimes:
-   an effective refractive index description in Schwarzschild geometry", arXiv:2604.07371 (v1),
+   an effective refractive index description in Schwarzschild geometry", arXiv:2604.07371 (v2),
    https://arxiv.org/abs/2604.07371, DOI: https://doi.org/10.1088/1402-4896/ae8726. Original
    paper copyright (c) 2026 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
@@ -32,7 +32,7 @@ import Mathlib.Analysis.SpecialFunctions.Trigonometric.Deriv
 
 Formalizes the angular harmonics, parity transformation, and axial/polar electromagnetic
 four-potential ansätze of Section 2 (`\label{sec:EM-settings}`, Eqs. (2.6)--(2.7)) of Guvendi,
-Mustafa, Gurtas Dogan, and Hassanabadi (`arXiv:2604.07371v1`):
+Mustafa, Gurtas Dogan, and Hassanabadi (`arXiv:2604.07371v2`):
 
 * `sphericalHarmonicPhys ℓ m θ φ`: re-indexing of `SphericalHarmonic.sphericalHarmonic` to the
   physics convention with colatitude `θ ∈ (0, π)` first and azimuth `φ ∈ ℝ` second.

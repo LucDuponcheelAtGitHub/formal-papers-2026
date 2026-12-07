@@ -1,5 +1,7 @@
 # Beyond Wald's Equation and the Optional Sampling Theorem (`arXiv:2601.17175v2`)
 
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 ## Source & Attribution
 
 - **Title**: *Beyond Wald's Equation and the Optional Sampling Theorem*
@@ -140,8 +142,15 @@ level $r \ge 0$ (for example, when upward steps are uniformly bounded).
 
 ---
 
-### 3. Minor TeX Indexing & Cross-Reference Notes (`arXiv.tex:152, 208, 260`)
+### 3. Minor TeX Indexing & Cross-Reference Notes (`arXiv.tex:152, 166, 208, 260`)
 
+- In `arXiv.tex:166`, the Section 3.3 stopped-expectation formulas for $F_1$, $F(2, p)$, and
+  $F(3, a)$ hold automatically for origin-started martingales ($M_0 = 0 \le h$, e.g., partial sums
+  from Section 1, line 60). For general mean-zero martingales without $M_0 = 0$, the Lean theorems
+  (`integral_stoppedValue_firstExceedTime_of_memF1` / `..._real_of_memF1`,
+  `integral_stoppedValue_firstExceedTime_of_memF2` / `..._real_of_memF2`, and
+  `integral_stoppedValue_firstExceedTime_of_memF3`) make $M_0 \le h$ a.s. explicit so that
+  $M_0 > h$ cannot trigger immediate stopping at $T_h = 1$ with unbounded overshoot.
 - In `arXiv.tex:208`, the two-sided exit time $T_{r, z}$ is printed with `n > 1`, whereas line 194
   and line 237 ($M_{T_{r, z} \wedge n} I(T_{r, z} > n) \le r$) require `n ≥ 1`, which
   `twoSidedExitTimeAt` uses.

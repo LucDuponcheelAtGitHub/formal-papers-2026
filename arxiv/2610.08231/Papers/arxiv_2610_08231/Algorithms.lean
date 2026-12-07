@@ -21,10 +21,10 @@ public import PaperLib.Optimization.FirstOrder.Adam
 public import Papers.arxiv_2610_08231.Defs
 
 /-!
-# OSFP4 Scale Optimization, E4M3 Selection, and SIC Algorithms (`arXiv:2610.08231v1`)
+# OSFP4 Scale Optimization, E4M3 Selection, and SIC Algorithms (`arXiv:2610.08231v2`)
 
 Formalization of the OSFP4 optimization and quantization pipeline from Section 2.2, Section 3,
-Appendix B, Appendix C, and Appendix I of `arXiv:2610.08231v1`.
+Appendix B, Appendix C, and Appendix I of `arXiv:2610.08231v2`.
 
 ## Main declarations
 

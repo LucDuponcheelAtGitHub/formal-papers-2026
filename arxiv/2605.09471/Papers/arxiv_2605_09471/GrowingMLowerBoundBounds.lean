@@ -29,8 +29,8 @@ import Papers.arxiv_2605_09471.OrderedBias
 /-!
 # General Growing-m Adaptation Lower Bounds, Regime Implications, and Witnesses
 
-Formalizes the main theorems, corollaries, minor source discrepancy counterexamples, and
-Gaussian non-vacuity witness of Section 3.2.1
+Formalizes the main theorems, corollaries, omitted-`m` counterexample, standing-assumption
+necessity witnesses, and Gaussian non-vacuity witness of Section 3.2.1
 (`JMLR-sections/adapt-temp.tex`, lines 553–746, 792–807) and
 Appendix C.2 (`JMLR-supp/supp-sec-3.tex`, lines 346–660) under
 standard Lean axioms:
@@ -39,12 +39,15 @@ standard Lean axioms:
    `growingM_balanced_two_point_lower_bound`, `growingM_fano_first_term_lower_bound`, and
    `intrinsicCost_unitCubeBiasClass_ge`.
 2. **Transfer-regime, equal-sample, and scaling implications**:
-   `intrinsicCost_unitCubeBiasClass_transferRegime_ge` and
+   `intrinsicCost_unitCubeBiasClass_transferRegime_ge`,
    `intrinsicCost_unitCubeBiasClass_equalSample_ge`,
-   together with `growingM_implications_regime_bounds`.
-3. **Minor source discrepancy counterexamples and Gaussian non-vacuity witness**:
-   `growingM_m_eq_one_counterexample`, `growingM_large_tau_counterexample`,
-   `growingM_fixed_tau_high_dim_counterexample`, `growingM_implications_boundary_counterexample`,
+   `growingM_implications_regime_bounds`, and `standing_qual_implies_growingM_small_signal`.
+3. **Omitted-`m` counterexample, standing-assumption necessity witnesses, and Gaussian witness**:
+   `growingM_m_eq_one_counterexample` (omitted `2 ≤ m` hypothesis in Theorem 8),
+   `growingM_large_tau_counterexample` and `growingM_fixed_tau_high_dim_counterexample` (necessity
+   of the global standing assumption `d * τ ^ 2 / n₀ ≤ 1` from `setup_v3.tex:69`),
+   `growingM_implications_boundary_counterexample` (necessity of carrying the standing
+   transfer-relevant regime `n₀ ≪ m n` from `adapt-temp.tex:720` into Case (1) of Corollary 13),
    and `growingM_gaussian_witness` at `d = 6, m = 12, n₀ = 4, n_src = 8, τ = 1, Cτ = 1`.
 -/
 
@@ -172,7 +175,7 @@ private lemma two_point_cost_branch {d m n₀ n_src : ℕ} (hd : 1 ≤ d)
     transferSqRisk est (targetMean Q.1) Q.1) ⟨P, hP⟩)
   exact (hratio.trans (ENNReal.div_le_div_right hsup _)).trans (le_adaptationCost hh)
 
-/-- **Step 2 of `\label{thm:cost-lower-bound-general-m}` (`supp-sec-3.tex:573-641`)**:
+/-- **Step 2 of Theorem 8 (`supp-sec-3.tex:573-641`)**:
 balanced two-cluster two-point lower bound giving
 `(1 / 128) * ((n₀ + m * n_src) / (d * n₀)) ≤ intrinsicCost ...` whenever `2 ≤ m` and
 `τ ≤ 2 * √n₀`. -/
@@ -474,7 +477,7 @@ private lemma fano_first_term_fano_regime {d m n₀ n_src : ℕ} (hd16 : 16 ≤ 
   exact (ENNReal.mul_le_mul_iff_left (ENNReal.ofReal_pos.mpr (by dsimp only [b]; positivity)).ne'
     ENNReal.ofReal_ne_top).mp hprod
 
-/-- **Step 1 of `\label{thm:cost-lower-bound-general-m}` (`supp-sec-3.tex:346-571`)**:
+/-- **Step 1 of Theorem 8 (`supp-sec-3.tex:346-571`)**:
 Rademacher two-cluster mixture Fano lower bound on the first term of `intrinsicCost` over
 `unitCubeBiasClass m`. -/
 theorem growingM_fano_first_term_lower_bound {d m n₀ n_src : ℕ} (hd : 1 ≤ d) (hm : 2 ≤ m)
@@ -846,9 +849,29 @@ theorem growingM_implications_regime_bounds :
     rw [← min_eq_right hsqrt_le] at hm_le
     exact growingM_upper_regime_aux hd hm hn₀ hn_src hτ hCτ hm_le
 
+/-- The global standing target-noise assumption `(d : ℝ) * τ ^ 2 / (n₀ : ℝ) ≤ 1`
+(`JMLR-sections/setup_v3.tex:69`) strictly implies both small-signal hypotheses
+`τ ^ 2 ≤ (n₀ : ℝ)` and
+`τ ^ 2 * min ((d : ℝ) / (n₀ : ℝ)) ((1 / (n_src : ℝ)) * Real.sqrt ((d : ℝ) / (m : ℝ))) ≤ 1`. -/
+theorem standing_qual_implies_growingM_small_signal {d m n₀ n_src : ℕ}
+    (hd : 1 ≤ d) (hn₀ : 1 ≤ n₀) {τ : ℝ} (_hτ : 0 < τ)
+    (hqual : (d : ℝ) * τ ^ 2 / (n₀ : ℝ) ≤ 1) :
+    τ ^ 2 ≤ (n₀ : ℝ) ∧
+      τ ^ 2 * min ((d : ℝ) / (n₀ : ℝ))
+        ((1 / (n_src : ℝ)) * Real.sqrt ((d : ℝ) / (m : ℝ))) ≤ 1 := by
+  have hd1 : (1 : ℝ) ≤ d := by exact_mod_cast hd
+  have hn₀_pos : (0 : ℝ) < n₀ := Nat.cast_pos.mpr hn₀
+  have hdτ : (d : ℝ) * τ ^ 2 ≤ (n₀ : ℝ) := (div_le_one hn₀_pos).mp hqual
+  have hτ2 : τ ^ 2 ≤ (n₀ : ℝ) := (le_mul_of_one_le_left (sq_nonneg τ) hd1).trans hdτ
+  have hmin_le : min ((d : ℝ) / (n₀ : ℝ))
+      ((1 / (n_src : ℝ)) * Real.sqrt ((d : ℝ) / (m : ℝ))) ≤ (d : ℝ) / (n₀ : ℝ) := min_le_left _ _
+  have hprod : τ ^ 2 * ((d : ℝ) / (n₀ : ℝ)) ≤ 1 := by
+    rw [mul_div_assoc', mul_comm (τ ^ 2) (d : ℝ)]; exact hqual
+  exact ⟨hτ2, (mul_le_mul_of_nonneg_left hmin_le (sq_nonneg τ)).trans hprod⟩
+
 end MainLowerBounds
 
-/-! ### 4. Minor Source Discrepancy Counterexamples and Non-Vacuity Witness -/
+/-! ### 4. Omitted-`m` Counterexample, Standing-Assumption Witnesses, and Non-Vacuity Witness -/
 
 section CounterexamplesAndWitness
 
@@ -857,9 +880,10 @@ private lemma sqrt_gt_of_sq_lt {a b : ℝ} (_ha : 0 ≤ a) (hb : 0 ≤ b) (h : a
   by_contra! hle
   linarith [(Real.sq_sqrt hb).symm.trans_le (pow_le_pow_left₀ (Real.sqrt_nonneg b) hle 2)]
 
-/-- **Necessity of `2 ≤ m` for Term 2 in `\label{thm:cost-lower-bound-general-m}`**:
-at `d = 1, m = 1, n₀ = 1, τ = 1, Cτ = 1`, `OrderedBias.intrinsicCost_fin_one_le` shows that
-`intrinsicCost 1 1 (unitCubeBiasClass 1) (Fin.cases 1 (fun _ ↦ n_src)) 1 1` grows at most
+/-- **Necessity of `2 ≤ m` for Term 2 in Theorem 8**:
+at `d = 1, m = 1, n₀ = 1, τ = 1, Cτ = 1` (satisfying the standing assumption
+`d * τ ^ 2 / n₀ = 1 ≤ 1` from `setup_v3.tex:69`), `OrderedBias.intrinsicCost_fin_one_le` shows
+that `intrinsicCost 1 1 (unitCubeBiasClass 1) (Fin.cases 1 (fun _ ↦ n_src)) 1 1` grows at most
 logarithmically in `n_src`, so for every `c_L > 0` there exists `n_src ≥ 1` where it is strictly
 less than `c_L * (1 + n_src)`. -/
 theorem growingM_m_eq_one_counterexample :
@@ -901,10 +925,13 @@ theorem growingM_m_eq_one_counterexample :
   exact ⟨n_src, hn_src, hfin1.trans_lt
     ((ENNReal.ofReal_lt_ofReal_iff (mul_pos hc_L hx_pos)).mpr hlog_lt)⟩
 
-/-- **Large-$\tau$ counterexample**:
-without bounding `τ / √n₀`, at `d = 1, m = 2, n₀ = 1, Cτ = 1, τ = √(1 + 2 * n_src)` we have
-`intrinsicCost ≤ ENNReal.ofReal 8` uniformly in `n_src ≥ 1`, refuting any universal constant
-`c_L > 0` in `\label{thm:cost-lower-bound-general-m}` without `τ ^ 2 ≤ n₀`. -/
+/-- **Necessity of the standing target-noise assumption `d * τ ^ 2 / n₀ ≤ 1` in Theorem 8**:
+`.source/JMLR-sections/setup_v3.tex:69` assumes globally that `τ` is fixed and
+`d * τ ^ 2 / n₀ ≤ 1`, which strictly implies `τ ^ 2 ≤ n₀` (via
+`standing_qual_implies_growingM_small_signal`). If this standing condition is dropped locally
+at `d = 1, m = 2, n₀ = 1, Cτ = 1, τ = √(1 + 2 * n_src)` (violating `d * τ ^ 2 / n₀ ≤ 1`),
+`intrinsicCost ≤ ENNReal.ofReal 8` holds uniformly in `n_src ≥ 1`, confirming that Theorem 8
+cannot hold without carrying `d * τ ^ 2 / n₀ ≤ 1` (or `τ ^ 2 ≤ n₀`). -/
 theorem growingM_large_tau_counterexample :
     (∀ n_src : ℕ, 1 ≤ n_src →
       intrinsicCost 1 2 (unitCubeBiasClass 2) (Fin.cases 1 (fun _ : Fin 2 ↦ n_src))
@@ -976,10 +1003,12 @@ private lemma high_dim_counterexample_point {k : ℕ} (hk : 2 ≤ k) :
     linarith
   exact ⟨hτ_sq, hterm1_ge, hpool⟩
 
-/-- **High-dimensional small-signal counterexample**:
-for every `k ≥ 2`, at `d = k, m = k^2, n₀ = k, n_src = 1, τ = √k, Cτ = 1`, the target-noise
-condition `τ ^ 2 = n₀` holds and Term 1 is at least `√k`, yet `intrinsicCost ≤ ENNReal.ofReal 12`
-via `allPooled_adaptationCost_unitCube_le`, refuting any universal Term-1 lower bound without
+/-- **Necessity of the full standing condition `d * τ ^ 2 / n₀ ≤ 1` (not merely `τ ^ 2 ≤ n₀`)**:
+for every `k ≥ 2`, taking `d = k, m = k^2, n₀ = k, n_src = 1, τ = √k, Cτ = 1` satisfies
+`τ ^ 2 = n₀` (yet violates the global standing assumption `d * τ ^ 2 / n₀ ≤ 1` from
+`setup_v3.tex:69`, since `d * τ ^ 2 / n₀ = k ≥ 2 > 1` and `τ = √k` scales with `k`). Here Term 1
+is at least `√k`, yet `intrinsicCost ≤ ENNReal.ofReal 12`, showing `τ ^ 2 ≤ n₀` alone is strictly
+weaker than `setup_v3.tex:69` and insufficient without
 `τ ^ 2 * min (d / n₀) ((1 / n_src) * √(d / m)) ≤ 1`. -/
 theorem growingM_fixed_tau_high_dim_counterexample :
     (∀ k : ℕ, 2 ≤ k →
@@ -1051,12 +1080,15 @@ private lemma targetOnly_adaptationCost_unitCube_le {d m n₀ n_src : ℕ} (hd :
     (by positivity : 0 ≤ 1 + (m : ℝ) * (n_src : ℝ) / (n₀ : ℝ))
   exact hmse.trans ((mul_le_mul_of_nonneg_left hcomb (by positivity)).trans_eq (by ring))
 
-/-- **Boundary counterexample for Case (1) of
-`\label{cor:adaptation-cost-lb-general-m-implications}`**:
-at `d = 2, n₀ = 100, n_src = 1, τ = 1, Cτ = 1, m = 20` (so `d ≤ n₀ / n_src` and `m = 10 * d`,
-yet `m * n_src ≤ n₀`), the target-only estimator gives `intrinsicCost ≤ ENNReal.ofReal 10` (and
-scaling `n₀ = 100 * k, m = 20 * k` keeps `intrinsicCost ≤ ENNReal.ofReal 10` for all `k ≥ 1`),
-showing that both `C₀ * d ≤ m` and `C₀ * n₀ ≤ m * n_src` are required in Case (1). -/
+/-- **Necessity of carrying the standing transfer-relevant regime `n₀ ≪ m n` into Case (1) of
+Corollary 13**:
+`JMLR-sections/adapt-temp.tex:720` restricts the entire regime-implications subsection (and
+Corollaries 11–12, from which Corollary 13 is deduced) to `n₀ ≪ m n`. At
+`d = 2, n₀ = 100, n_src = 1, τ = 1, Cτ = 1, m = 20` (and scaled family `n₀ = 100 * k, m = 20 * k`),
+`d * τ ^ 2 / n₀ ≤ 1`, `d ≤ n₀ / n_src`, and `m = 10 * d` all hold, yet `m * n_src ≤ n₀` (violating
+`adapt-temp.tex:720`) and the target-only estimator gives `intrinsicCost ≤ ENNReal.ofReal 10`.
+This proves that Case (1) of Corollary 13 (`growingM_implications_regime_bounds`) must carry the
+standing assumption `n₀ ≪ m n` explicitly as `C₀ * n₀ ≤ m * n_src` alongside `C₀ * d ≤ m`. -/
 theorem growingM_implications_boundary_counterexample :
     (let d : ℕ := 2; let m : ℕ := 20; let n₀ : ℕ := 100; let n_src : ℕ := 1
       let τ : ℝ := 1; let Cτ : ℝ := 1

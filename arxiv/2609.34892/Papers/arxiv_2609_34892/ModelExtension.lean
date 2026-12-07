@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Ádám Kurucz, Péter Bereczky, Dániel
-   Horpácsi, "Dependently Typed Model Composition for Matching Logic", arXiv:2609.34892,
+   Horpácsi, "Dependently Typed Model Composition for Matching Logic", arXiv:2609.34892v1,
    https://arxiv.org/abs/2609.34892, DOI: https://doi.org/10.4204/EPTCS.452.13 (EPTCS 452, 2026,
    pp. 191-216). Original paper copyright (c) 2026 Á. Kurucz, P. Bereczky & D. Horpácsi, licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
@@ -32,7 +32,7 @@ sort carriers, and polyadic symbol interpretations.
   `sigLeExtendLeft`: canonical embedding of every `Combinable` witness into `Extendable` recovering
   `combine`, and the left constituent signature-order embedding `SigLe sig₁ (extendSig G)`.
 * `Papers.arxiv_2609_34892.CompatibleExtendable`, `sigLeExtendRight`,
-  `compatibleExtendableComm`, `extendSig_comm`: overlap-compatible signature extension witnesses,
+  `compatibleExtendableComm`, `extendSigComm`: overlap-compatible signature extension witnesses,
   right constituent signature-order embedding, and commutativity of `extendSig` up to `SigEquiv`.
 * `Papers.arxiv_2609_34892.extendCarrier`, `ExtendableModel`, `extendM`, `extendT`,
   `extendM_satisfies_extendT`: specification-based model and theory extension over compatible
@@ -45,17 +45,21 @@ sort carriers, and polyadic symbol interpretations.
 
 ## Source correspondence
 
-* `\label{app:modex}` — Specification-based signature, model, and theory extension (`Extendable`,
-  `extendSig`, `extendSig_params_of_sub₁`, `extendSig_params_of_none_of_sub₂`,
-  `extendSig_params_of_none_of_none`, `CompatibleExtendable`, `extendSig_comm`, `ExtendableModel`,
+* Appendix G (`main.tex:1370–1421`) — Specification-based signature, model, and theory extension
+  (`Extendable`, `extendSig`, `extendSig_params_of_sub₁`, `extendSig_params_of_none_of_sub₂`,
+  `extendSig_params_of_none_of_none`, `CompatibleExtendable`, `extendSigComm`, `ExtendableModel`,
   `extendM`, `extendT`, `extendM_satisfies_extendT`).
 
 ## Formalization Notes
 
-None.
+* `Extendable` reproduces the literal fields of the Appendix G snippet (`main.tex` lines
+  1382–1393), while `CompatibleExtendable` supplies the overlap-agreement fields (`evAgree`,
+  `svAgree`, `argsAgree`, `retAgree` from Definition 8) omitted in that snippet and needed for
+  `sigLeExtendRight`, `extendSigComm`, `ExtendableModel`, and `extendM_satisfies_extendT` (see
+  `README.md#formalization-notes`).
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2609_34892
 
@@ -93,7 +97,7 @@ structure Extendable (sig₁ sig₂ : Signature.{u}) : Type (u + 1) where
 /-- Construct the extended signature specified by `G : Extendable sig₁ sig₂` via a three-way case
 split preferring `sig₁`, then `sig₂`, and finally dispatching to `G.evExt`, `G.svExt`, `G.argsExt`,
 and `G.retExt` when both partial inverses return `none`. -/
-def extendSig {sig₁ sig₂ : Signature.{u}} (G : Extendable sig₁ sig₂) : Signature.{u} where
+@[expose] def extendSig {sig₁ sig₂ : Signature.{u}} (G : Extendable sig₁ sig₂) : Signature.{u} where
   Sorts := G.UnitedSorts
   EV s :=
     match h₁ : G.subSorts₁.invFun s with
@@ -128,8 +132,8 @@ def extendSig {sig₁ sig₂ : Signature.{u}} (G : Extendable sig₁ sig₂) : S
 section ExtendSigAPI
 variable {sig₁ sig₂ : Signature.{u}} (G : Extendable sig₁ sig₂)
 
-@[simp] theorem extendSig_sorts : (extendSig G).Sorts = G.UnitedSorts := rfl
-@[simp] theorem extendSig_symb : (extendSig G).Symb = G.UnitedSymb := rfl
+@[simp] theorem extendSig_sorts : (extendSig G).Sorts = G.UnitedSorts := by rfl
+@[simp] theorem extendSig_symb : (extendSig G).Symb = G.UnitedSymb := by rfl
 
 /-- When `G.subSorts₁.invFun s = some s₁`, `(extendSig G).EV s` equals `sig₁.EV s₁`. -/
 theorem extendSig_ev_of_sub₁ {s : G.UnitedSorts} {s₁ : sig₁.Sorts}
@@ -187,19 +191,19 @@ theorem extendSig_sv_of_none_of_none {s : G.UnitedSorts}
   extendSig_sv_of_sub₁ G (G.subSorts₁.left_inv s₁)
 
 /-- Equivalence `sig₁.EV s₁ ≃ (extendSig G).EV s` whenever `G.subSorts₁.invFun s = some s₁`. -/
-def extendEVEquivOfSub₁ {s : G.UnitedSorts} {s₁ : sig₁.Sorts}
+@[expose] def extendEVEquivOfSub₁ {s : G.UnitedSorts} {s₁ : sig₁.Sorts}
     (h₁ : G.subSorts₁.invFun s = some s₁) : sig₁.EV s₁ ≃ (extendSig G).EV s :=
   Equiv.cast (extendSig_ev_of_sub₁ G h₁).symm
 /-- Equivalence `sig₁.SV s₁ ≃ (extendSig G).SV s` whenever `G.subSorts₁.invFun s = some s₁`. -/
-def extendSVEquivOfSub₁ {s : G.UnitedSorts} {s₁ : sig₁.Sorts}
+@[expose] def extendSVEquivOfSub₁ {s : G.UnitedSorts} {s₁ : sig₁.Sorts}
     (h₁ : G.subSorts₁.invFun s = some s₁) : sig₁.SV s₁ ≃ (extendSig G).SV s :=
   Equiv.cast (extendSig_sv_of_sub₁ G h₁).symm
 /-- Equivalence `sig₁.EV s₁ ≃ (extendSig G).EV (G.subSorts₁.toFun s₁)`. -/
-def extendEVEquivToFun₁ (s₁ : sig₁.Sorts) :
+@[expose] def extendEVEquivToFun₁ (s₁ : sig₁.Sorts) :
     sig₁.EV s₁ ≃ (extendSig G).EV (G.subSorts₁.toFun s₁) :=
   extendEVEquivOfSub₁ G (G.subSorts₁.left_inv s₁)
 /-- Equivalence `sig₁.SV s₁ ≃ (extendSig G).SV (G.subSorts₁.toFun s₁)`. -/
-def extendSVEquivToFun₁ (s₁ : sig₁.Sorts) :
+@[expose] def extendSVEquivToFun₁ (s₁ : sig₁.Sorts) :
     sig₁.SV s₁ ≃ (extendSig G).SV (G.subSorts₁.toFun s₁) :=
   extendSVEquivOfSub₁ G (G.subSorts₁.left_inv s₁)
 
@@ -268,7 +272,7 @@ theorem extendSig_ret_of_none_of_none {σ : G.UnitedSymb}
 /-- Left constituent signature-order embedding `SigLe sig₁ (extendSig G)`, satisfying
 `(sigLeExtendLeft G).sortPartial = G.subSorts₁` and `(sigLeExtendLeft G).symbPartial = G.subSymb₁`
 without requiring overlap-agreement axioms on `G`. -/
-def sigLeExtendLeft : SigLe sig₁ (extendSig G) :=
+@[expose] def sigLeExtendLeft : SigLe sig₁ (extendSig G) :=
   SigLe.ofEmbedding G.subSorts₁ G.subSymb₁ (extendEVEquivToFun₁ G) (extendSVEquivToFun₁ G)
     (fun σ₁ ↦ (extendSig_params_toFun₁ G σ₁).symm) (fun σ₁ ↦ (extendSig_ret_toFun₁ G σ₁).symm)
 
@@ -287,7 +291,7 @@ end ExtendSigAPI
 
 /-- Every `Combinable sig₁ sig₂` witness canonically induces an `Extendable sig₁ sig₂` witness
 whose external fallback branches are refuted by `noJunkSorts` and `noJunkSymb`. -/
-def Combinable.toExtendable {sig₁ sig₂ : Signature.{u}} (G : Combinable sig₁ sig₂) :
+@[expose] def Combinable.toExtendable {sig₁ sig₂ : Signature.{u}} (G : Combinable sig₁ sig₂) :
     Extendable sig₁ sig₂ where
   UnitedSorts := G.UnitedSorts
   subSorts₁ := G.subSorts₁
@@ -371,6 +375,7 @@ structure CompatibleExtendable (sig₁ sig₂ : Signature.{u}) : Type (u + 1) ex
 
 /-- Every `Combinable sig₁ sig₂` witness canonically induces a `CompatibleExtendable sig₁ sig₂`
 witness. -/
+@[expose]
 def Combinable.toCompatibleExtendable {sig₁ sig₂ : Signature.{u}} (G : Combinable sig₁ sig₂) :
     CompatibleExtendable sig₁ sig₂ where
   toExtendable := G.toExtendable
@@ -384,7 +389,7 @@ variable {sig₁ sig₂ : Signature.{u}} (G : CompatibleExtendable sig₁ sig₂
 
 /-- Equivalence `sig₂.EV s₂ ≃ (extendSig G.toExtendable).EV s` whenever
 `G.subSorts₂.invFun s = some s₂`. -/
-def extendEVEquivOfSub₂ {s : G.UnitedSorts} {s₂ : sig₂.Sorts}
+@[expose] def extendEVEquivOfSub₂ {s : G.UnitedSorts} {s₂ : sig₂.Sorts}
     (h₂ : G.subSorts₂.invFun s = some s₂) : sig₂.EV s₂ ≃ (extendSig G.toExtendable).EV s :=
   match h₁ : G.subSorts₁.invFun s with
   | some s₁ => (G.evAgree s s₁ s₂ h₁ h₂).symm.trans (extendEVEquivOfSub₁ G.toExtendable h₁)
@@ -392,19 +397,19 @@ def extendEVEquivOfSub₂ {s : G.UnitedSorts} {s₂ : sig₂.Sorts}
 
 /-- Equivalence `sig₂.SV s₂ ≃ (extendSig G.toExtendable).SV s` whenever
 `G.subSorts₂.invFun s = some s₂`. -/
-def extendSVEquivOfSub₂ {s : G.UnitedSorts} {s₂ : sig₂.Sorts}
+@[expose] def extendSVEquivOfSub₂ {s : G.UnitedSorts} {s₂ : sig₂.Sorts}
     (h₂ : G.subSorts₂.invFun s = some s₂) : sig₂.SV s₂ ≃ (extendSig G.toExtendable).SV s :=
   match h₁ : G.subSorts₁.invFun s with
   | some s₁ => (G.svAgree s s₁ s₂ h₁ h₂).symm.trans (extendSVEquivOfSub₁ G.toExtendable h₁)
   | none => Equiv.cast (extendSig_sv_of_none_of_sub₂ G.toExtendable h₁ h₂).symm
 
 /-- Equivalence `sig₂.EV s₂ ≃ (extendSig G.toExtendable).EV (G.subSorts₂.toFun s₂)`. -/
-def extendEVEquivToFun₂ (s₂ : sig₂.Sorts) :
+@[expose] def extendEVEquivToFun₂ (s₂ : sig₂.Sorts) :
     sig₂.EV s₂ ≃ (extendSig G.toExtendable).EV (G.subSorts₂.toFun s₂) :=
   extendEVEquivOfSub₂ G (G.subSorts₂.left_inv s₂)
 
 /-- Equivalence `sig₂.SV s₂ ≃ (extendSig G.toExtendable).SV (G.subSorts₂.toFun s₂)`. -/
-def extendSVEquivToFun₂ (s₂ : sig₂.Sorts) :
+@[expose] def extendSVEquivToFun₂ (s₂ : sig₂.Sorts) :
     sig₂.SV s₂ ≃ (extendSig G.toExtendable).SV (G.subSorts₂.toFun s₂) :=
   extendSVEquivOfSub₂ G (G.subSorts₂.left_inv s₂)
 
@@ -434,7 +439,7 @@ theorem extendSig_ret_of_sub₂ {σ : G.UnitedSymb} {σ₂ : sig₂.Symb}
   extendSig_ret_of_sub₂ G (G.subSymb₂.left_inv σ₂)
 
 /-- Right constituent signature-order embedding `SigLe sig₂ (extendSig G.toExtendable)`. -/
-def sigLeExtendRight : SigLe sig₂ (extendSig G.toExtendable) :=
+@[expose] def sigLeExtendRight : SigLe sig₂ (extendSig G.toExtendable) :=
   SigLe.ofEmbedding G.subSorts₂ G.subSymb₂ (extendEVEquivToFun₂ G) (extendSVEquivToFun₂ G)
     (fun σ₂ ↦ (extendSig_params_toFun₂ G σ₂).symm) (fun σ₂ ↦ (extendSig_ret_toFun₂ G σ₂).symm)
 
@@ -472,7 +477,7 @@ def compatibleExtendableComm {sig₁ sig₂ : Signature.{u}} (G : CompatibleExte
 
 /-- Specification-based signature extension is commutative up to `SigEquiv` over any
 `CompatibleExtendable` witness. -/
-def extendSig_comm {sig₁ sig₂ : Signature.{u}} (G : CompatibleExtendable sig₁ sig₂) :
+def extendSigComm {sig₁ sig₂ : Signature.{u}} (G : CompatibleExtendable sig₁ sig₂) :
     (G' : CompatibleExtendable sig₂ sig₁) ×
       SigEquiv (extendSig G.toExtendable) (extendSig G'.toExtendable) :=
   let G' := compatibleExtendableComm G
@@ -709,7 +714,7 @@ private theorem evalListAux_lift_over (H : SigLe sig₁ sig) {M₁ : Model sig�
       evalListAux M ρ benvE benvS (liftList H args) =
         (HList.mapMoveEquiv (fun s' ↦ Set (M.carrier s')) H.sortPartial.toFun xs).symm
           ((evalListAux M₁ (devalOver H e ρ) benvE₁ benvS₁ args).map fun s₁ S ↦ e s₁ '' S)
-  | _, _, _, _, _, _, _, _, _, .nil => rfl
+  | _, _, _, _, _, _, _, _, _, .nil => by rfl
   | _, _, _, benvE₁, benvS₁, benvE, benvS, hbE, hbS, .cons φ φs => by
       simp only [liftList_cons, evalListAux_cons, HList.map_hcons,
         HList.mapMoveEquiv_symm_apply_hcons,
@@ -757,7 +762,7 @@ end SigLeSemantics
 /-- Three-way sort carrier dispatch for specification-based model extension, preferring `M₁.carrier`
 on sorts from `sig₁`, then `M₂.carrier` on sorts exclusive to `sig₂`, and finally `carrierExt` on
 genuinely new sorts absent from both constituent signatures. -/
-def extendCarrier {sig₁ sig₂ : Signature.{u}} (G : Extendable sig₁ sig₂)
+@[expose] def extendCarrier {sig₁ sig₂ : Signature.{u}} (G : Extendable sig₁ sig₂)
     (M₁ : Model sig₁) (M₂ : Model sig₂)
     (carrierExt : ∀ s : G.UnitedSorts,
       G.subSorts₁.invFun s = none → G.subSorts₂.invFun s = none → Type u)
@@ -805,7 +810,7 @@ end ExtendCarrierAPI
 /-- Transport equivalence between argument tuples `HList M₁.carrier l₁` and `HList M₂.carrier l₂`
 along aligned parameter sort lists `l₁.map G.subSorts₁.toFun = l₂.map G.subSorts₂.toFun` induced by
 `carrierAgree` on shared sorts. -/
-def sharedArgsEquiv {sig₁ sig₂ : Signature.{u}} (G : CompatibleExtendable sig₁ sig₂)
+@[expose] def sharedArgsEquiv {sig₁ sig₂ : Signature.{u}} (G : CompatibleExtendable sig₁ sig₂)
     {M₁ : Model sig₁} {M₂ : Model sig₂}
     (carrierAgree : ∀ (s : G.UnitedSorts) (s₁ : sig₁.Sorts) (s₂ : sig₂.Sorts),
       G.subSorts₁.invFun s = some s₁ → G.subSorts₂.invFun s = some s₂ →
@@ -816,7 +821,7 @@ def sharedArgsEquiv {sig₁ sig₂ : Signature.{u}} (G : CompatibleExtendable si
   | [], [], _ =>
     { toFun := fun | .hnil => .hnil
       invFun := fun | .hnil => .hnil
-      left_inv := fun | .hnil => rfl
+      left_inv := fun | .hnil => by rfl
       right_inv := fun | .hnil => rfl }
   | s₁ :: ts₁, s₂ :: ts₂, hl =>
     let hs : G.subSorts₁.toFun s₁ = G.subSorts₂.toFun s₂ := (List.cons.inj hl).1
@@ -832,7 +837,7 @@ def sharedArgsEquiv {sig₁ sig₂ : Signature.{u}} (G : CompatibleExtendable si
 
 /-- Return-carrier equivalence `M₁.carrier (sig₁.ret σ₁) ≃ M₂.carrier (sig₂.ret σ₂)` on a symbol
 shared between `sig₁` and `sig₂`, induced by `carrierAgree` and `G.retAgree`. -/
-def sharedRetEquiv {sig₁ sig₂ : Signature.{u}} (G : CompatibleExtendable sig₁ sig₂)
+@[expose] def sharedRetEquiv {sig₁ sig₂ : Signature.{u}} (G : CompatibleExtendable sig₁ sig₂)
     {M₁ : Model sig₁} {M₂ : Model sig₂}
     (carrierAgree : ∀ (s : G.UnitedSorts) (s₁ : sig₁.Sorts) (s₂ : sig₂.Sorts),
       G.subSorts₁.invFun s = some s₁ → G.subSorts₂.invFun s = some s₂ →
@@ -911,20 +916,20 @@ private theorem eqRec_trans_set {A : Type u} (C : A → Type u) {a b c : A}
 
 /-- Carrier equivalence `M₁.carrier s₁ ≃ extendCarrier ... s` whenever
 `EM.subSorts₁.invFun s = some s₁`. -/
-def extendCarrierEquivOfSub₁ {s : EM.UnitedSorts} {s₁ : sig₁.Sorts}
+@[expose] def extendCarrierEquivOfSub₁ {s : EM.UnitedSorts} {s₁ : sig₁.Sorts}
     (h₁ : EM.subSorts₁.invFun s = some s₁) :
     M₁.carrier s₁ ≃ extendCarrier EM.toExtendable M₁ M₂ EM.carrierExt s :=
   Equiv.cast (extendCarrier_of_sub₁ EM.toExtendable M₁ M₂ EM.carrierExt h₁).symm
 
 /-- Carrier equivalence `M₁.carrier s₁ ≃ extendCarrier ... (EM.subSorts₁.toFun s₁)`. -/
-def extendCarrierEquivToFun₁ (s₁ : sig₁.Sorts) :
+@[expose] def extendCarrierEquivToFun₁ (s₁ : sig₁.Sorts) :
     M₁.carrier s₁ ≃
       extendCarrier EM.toExtendable M₁ M₂ EM.carrierExt (EM.subSorts₁.toFun s₁) :=
   extendCarrierEquivOfSub₁ EM (EM.subSorts₁.left_inv s₁)
 
 /-- Carrier equivalence `M₂.carrier s₂ ≃ extendCarrier ... s` whenever
 `EM.subSorts₂.invFun s = some s₂`. -/
-def extendCarrierEquivOfSub₂ {s : EM.UnitedSorts} {s₂ : sig₂.Sorts}
+@[expose] def extendCarrierEquivOfSub₂ {s : EM.UnitedSorts} {s₂ : sig₂.Sorts}
     (h₂ : EM.subSorts₂.invFun s = some s₂) :
     M₂.carrier s₂ ≃ extendCarrier EM.toExtendable M₁ M₂ EM.carrierExt s :=
   match h₁ : EM.subSorts₁.invFun s with
@@ -933,7 +938,7 @@ def extendCarrierEquivOfSub₂ {s : EM.UnitedSorts} {s₂ : sig₂.Sorts}
     Equiv.cast (extendCarrier_of_none_of_sub₂ EM.toExtendable M₁ M₂ EM.carrierExt h₁ h₂).symm
 
 /-- Carrier equivalence `M₂.carrier s₂ ≃ extendCarrier ... (EM.subSorts₂.toFun s₂)`. -/
-def extendCarrierEquivToFun₂ (s₂ : sig₂.Sorts) :
+@[expose] def extendCarrierEquivToFun₂ (s₂ : sig₂.Sorts) :
     M₂.carrier s₂ ≃
       extendCarrier EM.toExtendable M₁ M₂ EM.carrierExt (EM.subSorts₂.toFun s₂) :=
   extendCarrierEquivOfSub₂ EM (EM.subSorts₂.left_inv s₂)
@@ -941,7 +946,7 @@ def extendCarrierEquivToFun₂ (s₂ : sig₂.Sorts) :
 /-- Construct the extended matching logic model over `extendSig EM.toExtendable` by three-way
 dispatch across `M₁`, `M₂`, and the externally supplied extension fields `EM.carrierExt`,
 `EM.inhExt`, and `EM.appExtNew`. -/
-def extendM : Model (extendSig EM.toExtendable) where
+@[expose] def extendM : Model (extendSig EM.toExtendable) where
   carrier := extendCarrier EM.toExtendable M₁ M₂ EM.carrierExt
   inh s :=
     match h₁ : EM.subSorts₁.invFun s with
@@ -977,7 +982,7 @@ def extendM : Model (extendSig EM.toExtendable) where
             (HList.castIdx (extendSig_params_of_none_of_none EM.toExtendable h₁ h₂) xs)
 
 @[simp] theorem extendM_carrier :
-    (extendM EM).carrier = extendCarrier EM.toExtendable M₁ M₂ EM.carrierExt := rfl
+    (extendM EM).carrier = extendCarrier EM.toExtendable M₁ M₂ EM.carrierExt := by rfl
 
 private theorem extendM_app_of_sub₁ {σ : EM.UnitedSymb} {σ₁ : sig₁.Symb}
     (h₁ : EM.subSymb₁.invFun σ = some σ₁)
@@ -1091,7 +1096,7 @@ private theorem extendCarrier_args_symm :
             (as₂.map fun s₂ ↦ extendCarrierEquivToFun₂ EM s₂)))).map
         (fun s₁ ↦ (extendCarrierEquivToFun₁ EM s₁).symm) =
         (sharedArgsEquiv EM.toCompatibleExtendable EM.carrierAgree hl).symm as₂
-  | [], [], _, .hnil => rfl
+  | [], [], _, .hnil => by rfl
   | s₁ :: ts₁, s₂ :: ts₂, hl, .hcons a₂ as₂ => by
       have hs : EM.subSorts₁.toFun s₁ = EM.subSorts₂.toFun s₂ := (List.cons.inj hl).1
       have hts : ts₁.map EM.subSorts₁.toFun = ts₂.map EM.subSorts₂.toFun := (List.cons.inj hl).2
@@ -1255,7 +1260,7 @@ end ExtendModelAPI
 /-- Extend two constituent theories `Γ₁ : Theory sig₁` and `Γ₂ : Theory sig₂` with a set of
 additional axioms `Γ_ext : Theory (extendSig G.toExtendable)` stated directly in the extended
 signature, lifting `Γ₁` along `sigLeExtendLeft` and `Γ₂` along `sigLeExtendRight`. -/
-def extendT {sig₁ sig₂ : Signature.{u}} (G : CompatibleExtendable sig₁ sig₂)
+@[expose] def extendT {sig₁ sig₂ : Signature.{u}} (G : CompatibleExtendable sig₁ sig₂)
     (Γ₁ : Theory sig₁) (Γ₂ : Theory sig₂) (Γ_ext : Theory (extendSig G.toExtendable)) :
     Theory (extendSig G.toExtendable) :=
   liftClosedPattern (sigLeExtendLeft G.toExtendable) '' Γ₁ ∪
@@ -1266,7 +1271,7 @@ theorem extendT_def {sig₁ sig₂ : Signature.{u}} (G : CompatibleExtendable si
     (Γ₁ : Theory sig₁) (Γ₂ : Theory sig₂) (Γ_ext : Theory (extendSig G.toExtendable)) :
     extendT G Γ₁ Γ₂ Γ_ext =
       liftClosedPattern (sigLeExtendLeft G.toExtendable) '' Γ₁ ∪
-        liftClosedPattern (sigLeExtendRight G) '' Γ₂ ∪ Γ_ext := rfl
+        liftClosedPattern (sigLeExtendRight G) '' Γ₂ ∪ Γ_ext := by rfl
 
 /-- Membership characterization for the extended theory `extendT G Γ₁ Γ₂ Γ_ext`. -/
 @[simp, grind =]
@@ -1305,7 +1310,7 @@ inductive LnSuccSymb : Type
 
 /-- Second constituent signature over `LnExampleSort` (`nat`, `bool`) sharing `isZero` with
 `lnExampleSignature` and adding `zero : [] → nat` and `succ : [nat] → nat`. -/
-def lnSuccSignature : Signature.{0} where
+@[expose] def lnSuccSignature : Signature.{0} where
   Sorts := LnExampleSort
   EV _ := String
   SV _ := String
@@ -1314,7 +1319,7 @@ def lnSuccSignature : Signature.{0} where
   ret | .zero => .nat | .succ => .nat | .isZero => .bool
 
 /-- Standard arithmetic model for `lnSuccSignature` over `ℕ` and `Bool`. -/
-def lnSuccModel : Model lnSuccSignature where
+@[expose] def lnSuccModel : Model lnSuccSignature where
   carrier | .nat => ℕ | .bool => Bool
   inh | .nat => (0 : ℕ) | .bool => true
   app
@@ -1324,7 +1329,7 @@ def lnSuccModel : Model lnSuccSignature where
 
 /-- Closed pattern `zero ∨ (∃_{nat}. succ(\bevar 0))` expressing exhaustion of `ℕ` by `0` and
 successors. -/
-def lnNatExhaustivePattern : Pattern lnSuccSignature [] [] LnExampleSort.nat :=
+@[expose] def lnNatExhaustivePattern : Pattern lnSuccSignature [] [] LnExampleSort.nat :=
   Pattern.or (Pattern.mkApp (sig := lnSuccSignature) LnSuccSymb.zero .hnil)
     (Pattern.exists_ LnExampleSort.nat
       (Pattern.mkApp (sig := lnSuccSignature) LnSuccSymb.succ (.hcons (.bevar .inEq) .hnil)))
@@ -1350,21 +1355,21 @@ inductive LnArithExtSymb : Type
   deriving DecidableEq
 
 /-- Partial isomorphism embedding `LnExampleSort` (`nat`, `bool`) into `LnArithExtSort`. -/
-def lnSortSubPartial : PartialIso LnExampleSort LnArithExtSort where
+@[expose] def lnSortSubPartial : PartialIso LnExampleSort LnArithExtSort where
   toFun | .nat => .nat | .bool => .bool
   invFun | .nat => some .nat | .bool => some .bool | .int => none
   left_inv := by rintro (_ | _) <;> rfl
   right_inv := by rintro (_ | _ | _) (_ | _) h <;> cases h <;> rfl
 
 /-- Partial isomorphism embedding `LnExampleSymb` (`isZero`, `plus`) into `LnArithExtSymb`. -/
-def lnSymbSubPartial₁ : PartialIso LnExampleSymb LnArithExtSymb where
+@[expose] def lnSymbSubPartial₁ : PartialIso LnExampleSymb LnArithExtSymb where
   toFun | .isZero => .isZero | .plus => .plus
   invFun | .isZero => some .isZero | .plus => some .plus | _ => none
   left_inv := by rintro (_ | _) <;> rfl
   right_inv := by rintro (_ | _ | _ | _ | _) (_ | _) h <;> cases h <;> rfl
 
 /-- Partial isomorphism embedding `LnSuccSymb` (`zero`, `succ`, `isZero`) into `LnArithExtSymb`. -/
-def lnSymbSubPartial₂ : PartialIso LnSuccSymb LnArithExtSymb where
+@[expose] def lnSymbSubPartial₂ : PartialIso LnSuccSymb LnArithExtSymb where
   toFun | .zero => .zero | .succ => .succ | .isZero => .isZero
   invFun | .zero => some .zero | .succ => some .succ | .isZero => some .isZero | _ => none
   left_inv := by rintro (_ | _ | _) <;> rfl
@@ -1372,7 +1377,7 @@ def lnSymbSubPartial₂ : PartialIso LnSuccSymb LnArithExtSymb where
 
 /-- Concrete `Extendable` witness extending `lnExampleSignature` and `lnSuccSignature` with sort
 `int` and unary symbol `neg : [int] → int`. -/
-def lnArithExtendable : Extendable lnExampleSignature lnSuccSignature where
+@[expose] def lnArithExtendable : Extendable lnExampleSignature lnSuccSignature where
   UnitedSorts := LnArithExtSort
   subSorts₁ := lnSortSubPartial
   subSorts₂ := lnSortSubPartial
@@ -1386,6 +1391,7 @@ def lnArithExtendable : Extendable lnExampleSignature lnSuccSignature where
 
 /-- Concrete `CompatibleExtendable` witness over `lnArithExtendable` agreeing on shared `nat`,
 `bool`, and `isZero`. -/
+@[expose]
 def lnArithCompatibleExtendable : CompatibleExtendable lnExampleSignature lnSuccSignature where
   toExtendable := lnArithExtendable
   evAgree _ _ _ _ _ := Equiv.refl String
@@ -1405,7 +1411,7 @@ def lnArithCompatibleExtendable : CompatibleExtendable lnExampleSignature lnSucc
 
 /-- Concrete `ExtendableModel` interpreting the new sort `int` as `ℤ` and the new symbol `neg` as
 singleton integer negation `{-z}`. -/
-def lnArithExtendableModel : ExtendableModel lnExampleModel lnSuccModel where
+@[expose] def lnArithExtendableModel : ExtendableModel lnExampleModel lnSuccModel where
   toCompatibleExtendable := lnArithCompatibleExtendable
   carrierExt _ _ _ := ℤ
   inhExt _ _ _ := (0 : ℤ)
@@ -1435,14 +1441,14 @@ def lnArithExtendableModel : ExtendableModel lnExampleModel lnSuccModel where
     | .succ, _, h₂, _ => by cases h₂
 
 /-- Closed extended axiom `∃_{int}. neg(\bevar 0)` asserting surjectivity of negation on `ℤ`. -/
-def lnIntNegSurjPattern :
+@[expose] def lnIntNegSurjPattern :
     Pattern (extendSig lnArithExtendableModel.toExtendable) [] [] LnArithExtSort.int :=
   Pattern.exists_ LnArithExtSort.int
     (Pattern.mkApp (sig := extendSig lnArithExtendableModel.toExtendable) LnArithExtSymb.neg
       (.hcons (Pattern.bevar .inEq) .hnil))
 
 /-- Closed extended axiom `x → neg(neg(x))` asserting involutivity `-(-x) = x` on `ℤ`. -/
-def lnIntNegInvolPattern :
+@[expose] def lnIntNegInvolPattern :
     Pattern (extendSig lnArithExtendableModel.toExtendable) [] [] LnArithExtSort.int :=
   let xPat : Pattern (extendSig lnArithExtendableModel.toExtendable) [] [] LnArithExtSort.int :=
     .fevar "x"
@@ -1453,7 +1459,7 @@ def lnIntNegInvolPattern :
 
 /-- Extended theory on `extendSig lnArithExtendableModel.toExtendable` combining surjectivity and
 involutivity of integer negation. -/
-def lnArithExtTheory : Theory (extendSig lnArithExtendableModel.toExtendable) :=
+@[expose] def lnArithExtTheory : Theory (extendSig lnArithExtendableModel.toExtendable) :=
   {⟨.int, lnIntNegSurjPattern⟩, ⟨.int, lnIntNegInvolPattern⟩}
 
 /-- The extended multi-sorted model `extendM lnArithExtendableModel` satisfies both newly added

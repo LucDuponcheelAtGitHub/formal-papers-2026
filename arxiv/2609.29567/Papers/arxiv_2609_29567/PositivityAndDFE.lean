@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Manh Tuan Hoang, "A Mathematical Study of
    an SIS Epidemic Model: Global Asymptotic Stability Analysis and Construction of Nonstandard
-   Numerical Schemes", arXiv:2609.29567, https://arxiv.org/abs/2609.29567. Original paper
+   Numerical Schemes", arXiv:2609.29567v1, https://arxiv.org/abs/2609.29567v1. Original paper
    copyright (c) 2026 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -18,9 +18,9 @@ import Mathlib.Analysis.Calculus.LocalExtr.Basic
 /-!
 # Strict Positivity and Global Asymptotic Stability of the Disease-Free Equilibrium
 
-This module formalizes Theorem 2.1 and both global asymptotic stability proofs of Theorem 2.3 from
+This module formalizes Theorems 2.1, 2.3, and 2.4 from
 Section 2 of Manh Tuan Hoang, *A Mathematical Study of an SIS Epidemic Model: Global Asymptotic
-Stability Analysis and Construction of Nonstandard Numerical Schemes* (`arXiv:2609.29567`),
+Stability Analysis and Construction of Nonstandard Numerical Schemes* (`arXiv:2609.29567v1`),
 under standard Lean axioms:
 
 1. **Strict positivity (`strictPos_of_isGlobalForwardODESol`)**: If $S(0) \ge 0$ and $I(0) > 0$,
@@ -60,13 +60,13 @@ under standard Lean axioms:
 ## Source correspondence
 
 - Compiled source: `Hoang_BookChapter_August2026.tex`
-  (`arXiv:2609.29567`):
-  - Section 2, Theorem 2.1 (`\label{Theorem1}`, lines 259–286):
+  (`arXiv:2609.29567v1`):
+  - Section 2, Theorem 2.1 (lines 259–286):
     `strictPos_of_isGlobalForwardODESol`.
-  - Section 2, Theorem 2.3, Proof 1 (`\label{Theorem3}`, lines 326–371):
+  - Section 2, Theorem 2.3 (lines 326–371):
     `dfeLyapunov`, `dfeLyapunovExt`, `dfeLyapunov_lieDeriv_eq`, `hasDerivWithinAt_dfeLyapunov`,
     `isGloballyAsymptoticallyStableIn_dfe_lyapunov`, `isGloballyAsymptoticallyStable_dfe_lyapunov`.
-  - Section 2, Theorem 2.3, Proof 2 (`\label{Theorem3}`, lines 377–427):
+  - Section 2, Theorem 2.4 (lines 377–427):
     `castilloChavez_H1_globalStability`, `castilloChavezA`, `castilloChavezGHat`,
     `castilloChavez_H2_decomposition`, `isGloballyAsymptoticallyStable_dfe_castilloChavez`.
 
@@ -364,7 +364,7 @@ private lemma isLyapunovStable_dfe {p : SISParams} (hR0 : basicReproNumber p < 1
   rw [heq, siToIN_dfe] at hconj
   exact hconj (isLyapunovStable_dfeIN hR0)
 
-/-! ### 3. Theorem 2.3, Proof 1: Global Asymptotic Stability via Lyapunov Function -/
+/-! ### 3. Theorem 2.3: Global Asymptotic Stability via Lyapunov Function -/
 
 /-- Lyapunov function candidate `V(I, N) = l₁ * I + (1 / 2) * l₂ * (N - Λ / μ)^2` in `(I, N)`
 coordinates. -/
@@ -666,7 +666,7 @@ theorem isGloballyAsymptoticallyStable_nonnegQuadrant_dfe_lyapunov {p : SISParam
   ⟨⟨div_nonneg p.Λ_pos.le p.μ_pos.le, le_rfl⟩, isLyapunovStable_dfe hR0,
     fun _ hx hx0 ↦ tendsto_dfe_of_nonnegQuadrant_lyapunov hR0 hx hx0⟩
 
-/-! ### 4. Theorem 2.3, Proof 2: Global Asymptotic Stability via Castillo–Chavez `(H1)`/`(H2)` -/
+/-! ### 4. Theorem 2.4: Global Asymptotic Stability via Castillo–Chavez `(H1)`/`(H2)` -/
 
 private lemma tendsto_dfe_of_nonnegQuadrant_castilloChavez {p : SISParams}
     (hR0 : basicReproNumber p < 1) {x : ℝ → ℝ × ℝ}

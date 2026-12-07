@@ -1,5 +1,7 @@
 # Online TT-ALS for Streaming Tensor Decomposition with Incremental Orthogonalization
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of the mathematical theory, incremental orthogonalization algorithm, monotonicity and temporal smoothness guarantees, and computational complexity bounds from Hiroki Takeda, Yuto Miyatake, and Daisuke Furihata, *"Online TT-ALS for Streaming Tensor Decomposition with Incremental Orthogonalization"* (`arXiv:2606.31061v1`).
 
 ## Formalization Notes

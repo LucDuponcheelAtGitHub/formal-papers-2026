@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Sho Kawano, Paul A. Parker, and
    Zehang Richard Li, "On Data Thinning for Model Validation in Small Area Estimation",
-   arXiv:2604.04141 (v1), https://arxiv.org/abs/2604.04141. Original paper copyright (c) 2026 the
+   arXiv:2604.04141 (v3), https://arxiv.org/abs/2604.04141. Original paper copyright (c) 2026 the
    authors, licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided
    without warranties (see Section 5 of https://creativecommons.org/licenses/by/4.0/legalcode).
    Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
@@ -21,7 +21,7 @@ import Mathlib.Probability.Independence.Basic
 Formalization of Section 5 and Appendix J (likelihood-based validation, expected log pointwise
 predictive density, and equivalence between plug-in predictive log-likelihood and precision-weighted
 MSE) of Sho Kawano, Paul A. Parker, and Zehang Richard Li, *On Data Thinning for Model Validation
-in Small Area Estimation* (`arXiv:2604.04141v1`).
+in Small Area Estimation* (`arXiv:2604.04141v3`).
 
 ## Main declarations
 

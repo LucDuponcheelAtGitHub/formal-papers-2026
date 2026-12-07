@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Liam P. McGuinness, "Genuine certifiable
-   randomness from a black-box", arXiv:2603.00401 (v1), https://arxiv.org/abs/2603.00401.
+   randomness from a black-box", arXiv:2603.00401 (v3), https://arxiv.org/abs/2603.00401.
    Original paper copyright (c) 2026 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -17,7 +17,7 @@ public import Papers.arxiv_2603_00401.QuantumMeasurementRisk
 
 This module formalizes Theorem 2 Parts (2) and (3) (`\label{th:CRLB}`--(2), (3)), its $N = 2$
 second-harmonic sharpness, its experimental 6-phase set $\Theta_6$, its odd-$N$ remark, and its
-deterministic $n$-round sequential selection corollary from `arXiv:2603.00401v1` under standard Lean
+deterministic $n$-round sequential selection corollary from `arXiv:2603.00401v3` under standard Lean
 axioms:
 
 1. **Theorem 2 Part (2) (`\label{th:CRLB}`--(2))**:
@@ -91,16 +91,16 @@ axioms:
 ## Source correspondence
 
 - Theorem 2 Part (2), canonical `measureEMSE` uniform bound, and NV readout radix-2 uniqueness
-  (`\label{th:CRLB}`--(2), lines 416, 593, 623–632 of `arXiv:2603.00401v1`).
+  (`\label{th:CRLB}`--(2), lines 416, 593, 623–632 of `arXiv:2603.00401v3`).
 - Theorem 2 Part (3), experimental grid $\Theta_6$, odd-$N$ remark, NV readout radix-2 uniqueness,
   and sequential ECR (`\label{th:CRLB}`--(3), lines 398, 406, 417–421, 424, 594–595, 634–645 of
-  `arXiv:2603.00401v1`).
+  `arXiv:2603.00401v3`).
 
 ## Formalization notes
 
 See `Papers/arxiv_2603_00401/README.md` (`## Formalization Notes`) for the odd-$N$ post-proof
 remark counterexample (`odd_three_phase_const_emse_lt_quarter`, Appendix line 645 of
-`arXiv:2603.00401v1`) and the first-harmonic balanced regular-grid repair
+`arXiv:2603.00401v3`) and the first-harmonic balanced regular-grid repair
 (`quarter_le_gridQuantumEMSE_regularPhaseGrid_of_three_le`).
 -/
 
@@ -855,7 +855,7 @@ theorem gridQuantumEMSE_optPhaseEstimator_of_secondHarmonic {N : ℕ} (hN : 0 < 
       rw [sum_genMeasProb_mul_antipodalDist_sq, phaseLossIntegrand_optPhaseEstimator_eq]
   rw [hcongr, discrete_phaseLoss_average_half_opt_of_secondHarmonic hN h2 φ]
 
-/-- Counterexample to the odd-`N` post-proof remark (Appendix line 645 of `arXiv:2603.00401v1`):
+/-- Counterexample to the odd-`N` post-proof remark (Appendix line 645 of `arXiv:2603.00401v3`):
 the 3-phase set `θ = ![0, 1 / 3, 2 / 3] ⊂ [0, 2)` is injective and satisfies vanishing second
 harmonic `IsSecondHarmonicBalanced θ` (so `optPhaseEstimator φ` achieves `1 / 4`), yet the
 constant (no-measurement) estimator `g ≡ 1 / 3` achieves expected mean squared error `1 / 6 < 1 / 4`
@@ -1091,7 +1091,7 @@ theorem isNonEigenstateMeasurement_phiMeasurement_phaseState {φ θ : ℝ}
 
 /-- Under the continuous uniform prior on `[0, 2)`, `phiMeasurement φ` satisfies the non-eigenstate
 randomness condition `(M2)` on `phaseState θ` for Lebesgue almost every `θ ∈ [0, 2)` (line 332 of
-`arXiv:2603.00401v1`), failing only on the measure-zero pair `{modTwoPhase φ, modTwoPhase (φ + 1)}`.
+`arXiv:2603.00401v3`), failing only on the measure-zero pair `{modTwoPhase φ, modTwoPhase (φ + 1)}`.
 -/
 theorem ae_isNonEigenstateMeasurement_phiMeasurement_phaseState (φ : ℝ) :
     ∀ᵐ θ ∂(MeasureTheory.volume.restrict (Set.Ico (0 : ℝ) 2)),

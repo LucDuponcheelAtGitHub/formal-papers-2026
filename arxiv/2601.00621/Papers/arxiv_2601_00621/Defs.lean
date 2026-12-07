@@ -1,7 +1,7 @@
 module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Wenqian Zhang, "Some lemmas on spectral
-   radius of graphs: including an application", arXiv:2601.00621 (v1),
+   radius of graphs: including an application", arXiv:2601.00621 (v3),
    https://arxiv.org/abs/2601.00621. Original paper copyright (c) 2026 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -24,7 +24,7 @@ public import Mathlib.Combinatorics.SimpleGraph.Walk.Counting
 # Walk Counts, Multipartite Joins, and Extremal Planar Cycle-Free Graph Families
 
 This module introduces the shared definitions and basic structural API for Wenqian Zhang's
-*Some lemmas on spectral radius of graphs: including an application* (`arXiv:2601.00621v1`)
+*Some lemmas on spectral radius of graphs: including an application* (`arXiv:2601.00621v3`)
 on canonical `SimpleGraph` carriers:
 
 - Starting-vertex walk counts $w^\ell_G(u)$, total walk counts $W^\ell(G)$ (bridged to
@@ -52,7 +52,7 @@ on canonical `SimpleGraph` carriers:
 ## Source correspondence
 
 Corresponds to Sections 1–3 of `Lemmas_on_spectral_radius.tex`
-(`arXiv:2601.00621v1`):
+(`arXiv:2601.00621v3`):
 - Lines 109–114: graph operations $P_n$, $C_n$, $t G$, $\bigcup_i G_i$, $G_1 \vee G_2$, and
   spectral radius $\rho(G)$ (`SimpleGraph.adjSpectralRadius`).
 - Lines 136–144 (`\label{cycle-planar}`): $\mathcal{G}_{n,\ell}$, $\mathrm{SPEX}(\mathcal{G})$,

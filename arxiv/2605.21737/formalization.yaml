@@ -4,7 +4,7 @@ version: "v0.4"
 
 project:
   name: "arxiv-2605.21737"
-  description: "Lean 4 formalization of \"Escaping Chaos in Random Multiplicative Functions\" (arXiv:2605.21737)."
+  description: "Lean 4 formalization of \"Escaping Chaos in Random Multiplicative Functions\" (arXiv:2605.21737v2)."
   authors:
     - "Google DeepMind"
   license: "Apache-2.0"
@@ -13,18 +13,19 @@ sources:
   - title: "Escaping Chaos in Random Multiplicative Functions"
     authors:
       - "Max Wenqiang Xu"
-    id: "https://arxiv.org/abs/2605.21737"
+    id: "https://arxiv.org/abs/2605.21737v2"
     type: "article"
     relationship: "formalizes"
     license: "CC-BY-4.0"
     license_url: "https://creativecommons.org/licenses/by/4.0/"
     author_endorsement: "not-contacted"
     year: 2026
-    url: "https://arxiv.org/abs/2605.21737"
+    url: "https://arxiv.org/abs/2605.21737v2"
     source_category: "arxiv"
     arxiv: "2605.21737"
-    submitted_date: "2026-05-22"
-    updated_date: "2026-05-26"
+    arxiv_version: "v2"
+    submitted_date: "2026-05-20"
+    updated_date: "2026-05-22"
 
 classification:
   arxiv:

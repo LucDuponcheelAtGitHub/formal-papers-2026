@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work): Adapted (AI-generated Lean 4 formalization) from:
 V. S. Atabekyan, "Regular automorphisms of periodic p'-groups need not be splitting",
-arXiv:2610.15360v1 (2026-10-31), https://arxiv.org/abs/2610.15360v1. Original paper copyright (c)
+arXiv:2610.15360v2 (2026-10-31), https://arxiv.org/abs/2610.15360v2. Original paper copyright (c)
 2026 the author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/),
 provided without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
 Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
@@ -12,10 +12,10 @@ public import Papers.arxiv_2610_15360.Centralizers
 import Mathlib.Data.Nat.Prime.Infinite
 
 /-!
-# Main Theorem and Negative Answer to Mazurov's Question (`arXiv:2610.15360v1`, §§1, 6)
+# Main Theorem and Negative Answer to Mazurov's Question (`arXiv:2610.15360v2`, §§1, 6)
 
 This module proves the main theorem and corollary of V. S. Atabekyan, *Regular automorphisms of
-periodic $p'$-groups need not be splitting* (`arXiv:2610.15360v1`, 2026-10-31), combining the
+periodic $p'$-groups need not be splitting* (`arXiv:2610.15360v2`, 2026-10-31), combining the
 structural properties of $\langle a \rangle_p \bigcirc^q \langle b \rangle_q$ from
 `Papers.arxiv_2610_15360.Properties` with the centralizer and inner-automorphism results from
 `Papers.arxiv_2610_15360.Centralizers` (which apply the Ivanov–Ol'shanskii centralizer theorem
@@ -27,7 +27,7 @@ structural properties of $\langle a \rangle_p \bigcirc^q \langle b \rangle_q$ fr
   and $q > 10^{10}$, there exists a two-generated periodic group $G$ of exponent $pq$ whose
   generator $a$ has order $p$ and whose normal closure $\langle b \rangle^G$ is periodic of
   exponent $q$ on which $i_a$ acts as a fixed-point-free automorphism of order $p$ that is not a
-  splitting automorphism of period $p$ (`\label{th}`).
+  splitting automorphism of period $p$ (Theorem 1.1).
 - `Papers.arxiv_2610_15360.normalClosureB_counterexample_mazurov`: concrete formulation on
   `normalClosureB p q` and `innerARestrict p q`, showing `normalClosureB p q` is a periodic
   $p'$-group of exponent $q$ carrying a regular non-splitting automorphism of order $p$.
@@ -43,9 +43,9 @@ structural properties of $\langle a \rangle_p \bigcirc^q \langle b \rangle_q$ fr
 
 ## Source correspondence
 
-- `arXiv:2610.15360v1` (2026-10-31):
-  - Theorem `\ref{th}` and Section 6 (`\label{p6}`): `regular_automorphism_not_splitting`.
-  - Section 6 (`\label{p6}`, lines 199–200) and Abstract (Mazurov's Problem 17.71(b)):
+- `arXiv:2610.15360v2` (2026-10-31):
+  - Theorem 1.1 and Section 6: `regular_automorphism_not_splitting`.
+  - Section 6 (closing corollary) and Abstract (Mazurov's Problem 17.71(b)):
     `normalClosureB_counterexample_mazurov`, `mazurov_problem_negative_answer`.
   - Section 1 (infinite periodic contrast): `infinite_normalClosureB`,
     `infinite_strictlyBurnsidePair`.
@@ -55,7 +55,7 @@ structural properties of $\langle a \rangle_p \bigcirc^q \langle b \rangle_q$ fr
 None.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2610_15360
 

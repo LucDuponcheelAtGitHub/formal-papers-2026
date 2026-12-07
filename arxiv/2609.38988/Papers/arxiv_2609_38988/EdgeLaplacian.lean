@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Pratibha Bhandari, Soumyendu Raha,
    "Community Detection using the Edge Laplacian Dynamics vis-a-vis Ricci Flow",
-   arXiv:2609.38988, https://arxiv.org/abs/2609.38988. Original paper copyright (c) 2026 the
+   arXiv:2609.38988v1, https://arxiv.org/abs/2609.38988v1. Original paper copyright (c) 2026 the
    author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided
    without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
    Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
@@ -25,7 +25,7 @@ import TauCeti.Analysis.Matrix.EuclideanLin
 This module formalizes the oriented edge--vertex incidence matrix, the symmetrically normalized
 weighted edge Laplacian, and its algebraic and spectral-kernel foundations from Sections 4.2 and 4.3
 of *Community Detection using the Edge Laplacian Dynamics vis-a-vis Ricci Flow*
-(`arXiv:2609.38988`).
+(`arXiv:2609.38988v1`).
 
 Given a finite simple graph `G : SimpleGraph V` and an orientation
 `o : (Graph.ofSimpleGraph G).Orientation` of its underlying multigraph, we define:
@@ -72,7 +72,7 @@ Given a finite simple graph `G : SimpleGraph V` and an orientation
 ## Source correspondence
 
 Formalizes Sections 4.2 and 4.3 (`main.tex`, lines 345--467, and the lower Hodge 1-Laplacian
-comparison at lines 329--342 and 495) of `arXiv:2609.38988`.
+comparison at lines 329--342 and 495) of `arXiv:2609.38988v1`.
 
 ## Formalization Notes
 
@@ -662,6 +662,43 @@ def kerEdgeLaplacianEquivKerTranspose {wV : V → ℝ} (hwV : ∀ v, 0 < wV v)
     (Submodule.equivMapOfInjective Dpos.toLinearMap hinj
       (LinearMap.ker (Matrix.toEuclideanLin (edgeIncidenceMatrix G o)ᵀ))).symm
 
+/-- Evaluation of `kerEdgeLaplacianEquivKerTranspose`: multiplying by `diag(W_e)^{-1/2}`. -/
+theorem kerEdgeLaplacianEquivKerTranspose_apply {wV : V → ℝ} (hwV : ∀ v, 0 < wV v)
+    {wE : G.edgeSet → ℝ} (hwE : ∀ e, 0 < wE e)
+    (u : LinearMap.ker (edgeLaplacianCLM G o wV wE).toLinearMap) (e : G.edgeSet) :
+    ((kerEdgeLaplacianEquivKerTranspose G o hwV hwE u : EuclideanSpace ℝ G.edgeSet) e) =
+      (Real.sqrt (wE e))⁻¹ * (u : EuclideanSpace ℝ G.edgeSet) e := by
+  set Dpos := Matrix.toEuclideanCLM (𝕜 := ℝ) (diagonal (fun e ↦ Real.sqrt (wE e)))
+  set Dinv := Matrix.toEuclideanCLM (𝕜 := ℝ) (diagonal (fun e ↦ (Real.sqrt (wE e))⁻¹))
+  let z := kerEdgeLaplacianEquivKerTranspose G o hwV hwE u
+  have hz : Dpos (z : EuclideanSpace ℝ G.edgeSet) = (u : EuclideanSpace ℝ G.edgeSet) := by
+    have hinj : Function.Injective Dpos.toLinearMap := fun x y hxy ↦ by
+      have h1 : (Dinv (Dpos x)).ofLp = (Dinv (Dpos y)).ofLp :=
+        congrArg (fun w ↦ (Dinv w).ofLp) hxy
+      simp only [Dpos, Dinv, Matrix.ofLp_toEuclideanCLM, Matrix.mulVec_mulVec,
+        diag_inv_mul_sqrt_eq_one G hwE, Matrix.one_mulVec] at h1
+      exact (WithLp.ofLp_injective 2) h1
+    let eEq := LinearEquiv.ofEq
+      (LinearMap.ker (edgeLaplacianCLM G o wV wE).toLinearMap)
+      (Submodule.map Dpos.toLinearMap
+        (LinearMap.ker (Matrix.toEuclideanLin (edgeIncidenceMatrix G o)ᵀ)))
+      (ker_edgeLaplacianCLM_eq G o hwV hwE)
+    let eMap := Submodule.equivMapOfInjective Dpos.toLinearMap hinj
+      (LinearMap.ker (Matrix.toEuclideanLin (edgeIncidenceMatrix G o)ᵀ))
+    have hz_eq : z = eMap.symm (eEq u) := by
+      dsimp only [z]; rw [kerEdgeLaplacianEquivKerTranspose]; rfl
+    rw [hz_eq]
+    exact congrArg Subtype.val (eMap.apply_symm_apply (eEq u))
+  have h1 : (Dinv (Dpos (z : EuclideanSpace ℝ G.edgeSet))).ofLp e = (Dinv u.1).ofLp e :=
+    congrArg (fun w ↦ (Dinv w).ofLp e) hz
+  have hL :
+      (Dinv (Dpos (z : EuclideanSpace ℝ G.edgeSet))).ofLp e =
+        (z : EuclideanSpace ℝ G.edgeSet) e := by
+    simp [Dpos, Dinv, Matrix.mulVec_mulVec, diag_inv_mul_sqrt_eq_one G hwE]
+  have hR : (Dinv u.1).ofLp e = (Real.sqrt (wE e))⁻¹ * u.1 e := by
+    simp [Dinv, Matrix.mulVec_diagonal]
+  rw [← hL, h1, hR]
+
 /-- `dim ker(L) = dim ker(Mᵀ)` for strictly positive vertex and edge weights. -/
 theorem finrank_ker_edgeLaplacianCLM_eq {wV : V → ℝ} (hwV : ∀ v, 0 < wV v)
     {wE : G.edgeSet → ℝ} (hwE : ∀ e, 0 < wE e) :
@@ -759,12 +796,32 @@ def pathThreeOrientation : (Graph.ofSimpleGraph (SimpleGraph.pathGraph 3)).Orien
       · exact (h1 h01).elim
       · exact ⟨h12, e.2⟩
 
+/-- Tail endpoint of `pathThreeOrientation`. -/
+theorem pathThreeOrientation_tail (e : (SimpleGraph.pathGraph 3).edgeSet) :
+    pathThreeOrientation.tail e =
+      if e.1 = s(0, 1) then ⟨0, Set.mem_univ _⟩ else ⟨1, Set.mem_univ _⟩ := by
+  rw [pathThreeOrientation]
+
+/-- Head endpoint of `pathThreeOrientation`. -/
+theorem pathThreeOrientation_head (e : (SimpleGraph.pathGraph 3).edgeSet) :
+    pathThreeOrientation.head e =
+      if e.1 = s(0, 1) then ⟨1, Set.mem_univ _⟩ else ⟨2, Set.mem_univ _⟩ := by
+  rw [pathThreeOrientation]
+
 /-- Positive non-uniform vertex weights on `P₃`. -/
 def pathThreeVertexWeights (v : Fin 3) : ℝ := (v : ℝ) + 1
+
+/-- Definitional equation for `pathThreeVertexWeights`. -/
+theorem pathThreeVertexWeights_def (v : Fin 3) :
+    pathThreeVertexWeights v = (v : ℝ) + 1 := by rw [pathThreeVertexWeights]
 
 /-- Positive non-uniform edge weights on `P₃`. -/
 def pathThreeEdgeWeights (e : (SimpleGraph.pathGraph 3).edgeSet) : ℝ :=
   if e.1 = s(0, 1) then 2 else 3
+
+/-- Definitional equation for `pathThreeEdgeWeights`. -/
+theorem pathThreeEdgeWeights_def (e : (SimpleGraph.pathGraph 3).edgeSet) :
+    pathThreeEdgeWeights e = if e.1 = s(0, 1) then 2 else 3 := by rw [pathThreeEdgeWeights]
 
 private lemma pathThreeVertexWeights_pos (v : Fin 3) : 0 < pathThreeVertexWeights v := by
   dsimp [pathThreeVertexWeights]; positivity
@@ -833,12 +890,35 @@ def triangleOrientation :
       · exact (h2 h12).elim
       · exact ⟨h20, e.2⟩
 
+/-- Tail endpoint of `triangleOrientation`. -/
+theorem triangleOrientation_tail (e : (⊤ : SimpleGraph (Fin 3)).edgeSet) :
+    triangleOrientation.tail e =
+      if e.1 = s(0, 1) then ⟨0, Set.mem_univ _⟩
+      else if e.1 = s(1, 2) then ⟨1, Set.mem_univ _⟩
+      else ⟨2, Set.mem_univ _⟩ := by rw [triangleOrientation]
+
+/-- Head endpoint of `triangleOrientation`. -/
+theorem triangleOrientation_head (e : (⊤ : SimpleGraph (Fin 3)).edgeSet) :
+    triangleOrientation.head e =
+      if e.1 = s(0, 1) then ⟨1, Set.mem_univ _⟩
+      else if e.1 = s(1, 2) then ⟨2, Set.mem_univ _⟩
+      else ⟨0, Set.mem_univ _⟩ := by rw [triangleOrientation]
+
 /-- Positive non-uniform vertex weights on `K₃`. -/
 def triangleVertexWeights (v : Fin 3) : ℝ := (v : ℝ) + 1
+
+/-- Definitional equation for `triangleVertexWeights`. -/
+theorem triangleVertexWeights_def (v : Fin 3) :
+    triangleVertexWeights v = (v : ℝ) + 1 := by rw [triangleVertexWeights]
 
 /-- Positive non-uniform edge weights `1, 4, 9` on the three edges of `K₃`. -/
 def triangleEdgeWeights (e : (⊤ : SimpleGraph (Fin 3)).edgeSet) : ℝ :=
   if e.1 = s(0, 1) then 1 else if e.1 = s(1, 2) then 4 else 9
+
+/-- Definitional equation for `triangleEdgeWeights`. -/
+theorem triangleEdgeWeights_def (e : (⊤ : SimpleGraph (Fin 3)).edgeSet) :
+    triangleEdgeWeights e = if e.1 = s(0, 1) then 1 else if e.1 = s(1, 2) then 4 else 9 := by
+  rw [triangleEdgeWeights]
 
 private lemma triangleVertexWeights_pos (v : Fin 3) : 0 < triangleVertexWeights v := by
   dsimp [triangleVertexWeights]; positivity
@@ -851,6 +931,11 @@ private lemma triangleEdgeWeights_pos (e : (⊤ : SimpleGraph (Fin 3)).edgeSet) 
 /-- Explicit harmonic cycle flow `e ↦ √(wE e)` in the kernel of the edge Laplacian on `K₃`. -/
 def triangleHarmonicFlow : EuclideanSpace ℝ (⊤ : SimpleGraph (Fin 3)).edgeSet :=
   WithLp.toLp 2 (fun e ↦ Real.sqrt (triangleEdgeWeights e))
+
+/-- Definitional equation for `triangleHarmonicFlow`. -/
+theorem triangleHarmonicFlow_def :
+    triangleHarmonicFlow = WithLp.toLp 2 (fun e ↦ Real.sqrt (triangleEdgeWeights e)) := by
+  rw [triangleHarmonicFlow]
 
 /-- The cycle flow `triangleHarmonicFlow` is nonzero. -/
 theorem triangleHarmonicFlow_ne_zero : triangleHarmonicFlow ≠ 0 := by

@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
 Adapted (AI-generated Lean 4 formalization) from: Zak Sattar, "Geometric desingularisation of
-the sharp-to-smooth travelling wave transition", arXiv:2608.23489 (v1),
+the sharp-to-smooth travelling wave transition", arXiv:2608.23489 (v2),
 https://arxiv.org/abs/2608.23489. Original paper copyright (c) 2026 Zak Sattar, licensed under
 CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
 Section 5 of https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -23,7 +23,7 @@ Weighted geometric desingularisation $(\bar{r}, (\bar{u}, \bar{w}, \bar{\varepsi
 rescaling charts $K_1, K_2, K_3$, transition homeomorphisms $\kappa_{12}, \kappa_{23}$,
 chart vector fields, equilibria, and integral-curve pushforward conjugacies from Zak Sattar,
 *Geometric desingularisation of the sharp-to-smooth travelling wave transition*
-(`arXiv:2608.23489v1`, Sections 2.1–2.4).
+(`arXiv:2608.23489v2`, Sections 2.1–2.4).
 
 ## Main declarations
 

@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work): Adapted (AI-generated Lean 4 formalization) from:
 Gaoxiang Tang, Huanran Chen, and Ziming Liu, "Beyond Quadratic Loss: The Stability Phase
-Diagram of Adam", arXiv:2609.18314 (v1), https://arxiv.org/abs/2609.18314v1. Original paper
+Diagram of Adam", arXiv:2609.18314 (v2), https://arxiv.org/abs/2609.18314v2. Original paper
 copyright (c) 2026 the author(s), licensed under CC BY 4.0
 (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
 https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical statements
@@ -28,7 +28,7 @@ for `1 < n` and second derivative `iteratedDeriv 2 (powerLawLoss k n) x = powerL
 for `2 < n` (including at the origin `x = 0`), and the exact bridge between
 `powerLawStabilityRatio` and the one-dimensional effective-to-critical learning-rate ratio
 `etaEff / etaCrit` from `OneDimStability` in *Beyond Quadratic Loss: The Stability Phase Diagram
-of Adam* (`arXiv:2609.18314v1`), proved under standard Lean axioms.
+of Adam* (`arXiv:2609.18314v2`), proved under standard Lean axioms.
 
 ## Main declarations
 
@@ -44,7 +44,7 @@ of Adam* (`arXiv:2609.18314v1`), proved under standard Lean axioms.
 
 ## Source correspondence
 
-Anchored to `main.tex` (`arXiv:2609.18314v1`):
+Anchored to `main.tex` (`arXiv:2609.18314v2`):
 - `\label{cor:adam-stability-1d}`, and
   `\label{proof:right-boundary}`: calculus of `L(x) = k |x|^n` (`g(x) = L'(x)`, `λ(x) = L''(x)`)
   and equivalence between `S_t = η_{eff, t} / η_{crit, t} < 1` and `etaEff < etaCrit`.

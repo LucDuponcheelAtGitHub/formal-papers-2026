@@ -23,7 +23,7 @@ import TauCeti.Probability.Distributions.Gaussian.Projection
 
 Exact joint finite-sample distributions of `(θ̂, α̂²)`, almost-sure existence and uniqueness of the
 MLE for `2 ≤ N`, pivotal invariance of `α̂² / α²`, exact moments/MSE formulas, monotonicity and
-asymptotics of `b_N`, and the MSE comparison across `{c α̂² : c > 0}` (`arXiv:2609.16976`).
+asymptotics of `b_N`, and the MSE comparison across `{c α̂² : c > 0}` (`arXiv:2609.16976v1`).
 
 ## Main declarations
 
@@ -46,14 +46,14 @@ asymptotics of `b_N`, and the MSE comparison across `{c α̂² : c > 0}` (`arXiv
 
 ## Source correspondence
 
-* `Theorem \ref{th:mle}` (`manuscript.tex:394`): `ae_pos_alphaSqHat`,
+* Theorem 3.1 (`manuscript.tex:394`): `ae_pos_alphaSqHat`,
   `ae_unique_global_maximizer_logLik` (`2 ≤ N`; see `README.md` `## Formalization Notes`
   for `N = 1`).
-* `Theorem \ref{th:exactlaw}` (`manuscript.tex:548`): `hasLaw_thetaHat`, `hasLaw_alphaSqHat_scaled`,
+* Theorem 3.6 (`manuscript.tex:548`): `hasLaw_thetaHat`, `hasLaw_alphaSqHat_scaled`,
   `indepFun_thetaHat_alphaSqHat`.
-* `Remark \ref{re:pivot}` (`manuscript.tex:579`): `map_alphaSqHat_div_alphaSq_invariance`.
-* `Corollary \ref{co:moments}` (`manuscript.tex:590`): exact moments and `b_N` bounds/limit.
-* `Remark \ref{re:msecomp}` (`manuscript.tex:710`): `mse_comparison_chain_modelLaw`.
+* Remark 3.7 (`manuscript.tex:579`): `map_alphaSqHat_div_alphaSq_invariance`.
+* Corollary 3.8 (`manuscript.tex:590`): exact moments and `b_N` bounds/limit.
+* Remark 3.11 (`manuscript.tex:710`): `mse_comparison_chain_modelLaw`.
 -/
 
 public section
@@ -141,7 +141,7 @@ private lemma orthProj_canon_alphaSqHat_eq {h : ℝ} (hh : 0 < h) {m : ℕ} (hm 
   rw [hV, h1, h2]
   field_simp [hα]
 
-/-- **Theorem `th:exactlaw` (part i, canonical law)**: under `modelLaw h H N θ α` (`N ≥ 1`,
+/-- **Theorem 3.6 (part i, canonical law)**: under `modelLaw h H N θ α` (`N ≥ 1`,
 `α > 0`), `θ̂ ~ N(θ, α² / d_N)`. -/
 theorem hasLaw_thetaHat_modelLaw {h : ℝ} (hh : 0 < h) {m : ℕ} (hm : 0 < m)
     {H : Fin m → ℝ} (hH : IsValidHurstVector H) {N : ℕ} (hN : 1 ≤ N) (θ : ℝ)
@@ -200,7 +200,7 @@ theorem hasLaw_thetaHat_std_modelLaw {h : ℝ} (hh : 0 < h) {m : ℕ} (hm : 0 < 
           simp [Real.sq_sqrt hd.le, thetaVariance_def]
           field_simp [hd.ne', hα.ne'] }
 
-/-- **Theorem `th:exactlaw` (part ii, canonical law)**: under `modelLaw h H N θ α` (`N ≥ 1`,
+/-- **Theorem 3.6 (part ii, canonical law)**: under `modelLaw h H N θ α` (`N ≥ 1`,
 `α > 0`), `N α̂² / α² ~ χ²_{N-1}`. -/
 theorem hasLaw_alphaSqHat_scaled_modelLaw {h : ℝ} (hh : 0 < h) {m : ℕ} (hm : 0 < m)
     {H : Fin m → ℝ} (hH : IsValidHurstVector H) {N : ℕ} (hN : 1 ≤ N) (θ : ℝ)
@@ -241,7 +241,7 @@ theorem hasLaw_alphaSqHat_modelLaw {h : ℝ} (hh : 0 < h) {m : ℕ} (hm : 0 < m)
     (measurable_const.mul (measurable_alphaSqHat h H N)).div_const _
   rw [← hcomp, ← Measure.map_map hm1 hm2, hscaled.map_eq]
 
-/-- **Theorem `th:exactlaw` (part iii, canonical law)**: under `modelLaw h H N θ α` (`N ≥ 1`,
+/-- **Theorem 3.6 (part iii, canonical law)**: under `modelLaw h H N θ α` (`N ≥ 1`,
 `α > 0`), `θ̂` and `α̂²` are independent. -/
 theorem indepFun_thetaHat_alphaSqHat_modelLaw {h : ℝ} (hh : 0 < h) {m : ℕ} (hm : 0 < m)
     {H : Fin m → ℝ} (hH : IsValidHurstVector H) {N : ℕ} (hN : 1 ≤ N) (θ : ℝ)
@@ -296,7 +296,7 @@ theorem indepFun_thetaHat_alphaSqHat_modelLaw {h : ℝ} (hh : 0 < h) {m : ℕ} (
       fun z : EuclideanSpace ℝ (Fin N) ↦ alphaSqHat h H N z.ofLp := h2
   rwa [heq1, heq2] at hind'
 
-/-- **Theorem `th:exactlaw` (part i, process form)**: for the observed process `Z = θ t + α U(t)`,
+/-- **Theorem 3.6 (part i, process form)**: for the observed process `Z = θ t + α U(t)`,
 `θ̂ ~ N(θ, α² / d_N)`. -/
 theorem hasLaw_thetaHat {Ω : Type*} [MeasurableSpace Ω] {m : ℕ} (hm : 0 < m)
     {H : Fin m → ℝ} (hH : IsValidHurstVector H) {B : Fin m → ℝ≥0 → Ω → ℝ} {P : Measure Ω}
@@ -331,7 +331,7 @@ theorem hasLaw_thetaHat_std {Ω : Type*} [MeasurableSpace Ω] {m : ℕ} (hm : 0 
     ext ω; rw [Function.comp_apply, gridSampleLp_def]
   rwa [hfn] at hmod
 
-/-- **Theorem `th:exactlaw` (part ii, process form)**: `N α̂² / α² ~ χ²_{N-1}` on `(Ω, P)`. -/
+/-- **Theorem 3.6 (part ii, process form)**: `N α̂² / α² ~ χ²_{N-1}` on `(Ω, P)`. -/
 theorem hasLaw_alphaSqHat_scaled {Ω : Type*} [MeasurableSpace Ω] {m : ℕ} (hm : 0 < m)
     {H : Fin m → ℝ} (hH : IsValidHurstVector H) {B : Fin m → ℝ≥0 → Ω → ℝ} {P : Measure Ω}
     (hB : IsMultiMixedFbmFamily H B P) {h : ℝ} (hh : 0 < h) {N : ℕ} (hN : 1 ≤ N)
@@ -349,7 +349,7 @@ theorem hasLaw_alphaSqHat_scaled {Ω : Type*} [MeasurableSpace Ω] {m : ℕ} (hm
     ext ω; rw [Function.comp_apply, gridSampleLp_def]
   rwa [hfn] at hmod
 
-/-- **Theorem `th:exactlaw` (part iii, process form)**: `θ̂` and `α̂²` are independent on
+/-- **Theorem 3.6 (part iii, process form)**: `θ̂` and `α̂²` are independent on
 `(Ω, P)`. -/
 theorem indepFun_thetaHat_alphaSqHat {Ω : Type*} [MeasurableSpace Ω] {m : ℕ} (hm : 0 < m)
     {H : Fin m → ℝ} (hH : IsValidHurstVector H) {B : Fin m → ℝ≥0 → Ω → ℝ} {P : Measure Ω}
@@ -389,7 +389,7 @@ end ExactDistributions
 section AlmostSureMLEAndPivot
 
 /-- For `2 ≤ N` and `α > 0`, `0 < α̂²(z)` holds `modelLaw`-almost surely
-(`Theorem \ref{th:mle}`). -/
+(`Theorem 3.1`). -/
 theorem ae_pos_alphaSqHat_modelLaw {h : ℝ} (hh : 0 < h) {m : ℕ} (hm : 0 < m)
     {H : Fin m → ℝ} (hH : IsValidHurstVector H) {N : ℕ} (hN : 2 ≤ N) (θ : ℝ)
     {α : ℝ} (hα : 0 < α) :
@@ -411,7 +411,7 @@ theorem ae_pos_alphaSqHat_modelLaw {h : ℝ} (hh : 0 < h) {m : ℕ} (hm : 0 < m)
     rwa [div_mul_cancel₀ _ (sq_pos_of_pos hα).ne'] at h1
   exact pos_of_mul_pos_right hmul hN0.le
 
-/-- **Theorem `th:mle` (`N ≥ 2`, process form)**: `0 < α̂²(Z)` holds `P`-almost surely. -/
+/-- **Theorem 3.1 (`N ≥ 2`, process form)**: `0 < α̂²(Z)` holds `P`-almost surely. -/
 theorem ae_pos_alphaSqHat {Ω : Type*} [MeasurableSpace Ω] {m : ℕ} (hm : 0 < m)
     {H : Fin m → ℝ} (hH : IsValidHurstVector H) {B : Fin m → ℝ≥0 → Ω → ℝ} {P : Measure Ω}
     (hB : IsMultiMixedFbmFamily H B P) {h : ℝ} (hh : 0 < h) {N : ℕ} (hN : 2 ≤ N)
@@ -426,7 +426,7 @@ theorem ae_pos_alphaSqHat {Ω : Type*} [MeasurableSpace Ω] {m : ℕ} (hm : 0 < 
   filter_upwards [hae] with ω hω
   simpa only [gridSampleLp_def] using hω
 
-/-- **Theorem `th:mle` (`N ≥ 2`, canonical law)**: `modelLaw`-almost surely,
+/-- **Theorem 3.1 (`N ≥ 2`, canonical law)**: `modelLaw`-almost surely,
 `(θ̂, α̂²) ∈ ℝ × (0, ∞)` is the unique global maximizer of `(θ', s') ↦ logLik h H N z θ' s'`. -/
 theorem ae_unique_global_maximizer_logLik_modelLaw {h : ℝ} (hh : 0 < h) {m : ℕ} (hm : 0 < m)
     {H : Fin m → ℝ} (hH : IsValidHurstVector H) {N : ℕ} (hN : 2 ≤ N) (θ : ℝ)
@@ -444,7 +444,7 @@ theorem ae_unique_global_maximizer_logLik_modelLaw {h : ℝ} (hh : 0 < h) {m : �
   · exact logLik_le_of_pos_alphaSqHat hh hm hH (by omega) hz θ' hs'
   · exact logLik_eq_iff_of_pos_alphaSqHat hh hm hH (by omega) hz θ' hs'
 
-/-- **Theorem `th:mle` (`N ≥ 2`, process form)**: `P`-almost surely,
+/-- **Theorem 3.1 (`N ≥ 2`, process form)**: `P`-almost surely,
 `(θ̂(Z), α̂²(Z)) ∈ ℝ × (0, ∞)` is the unique global maximizer of `logLik`. -/
 theorem ae_unique_global_maximizer_logLik {Ω : Type*} [MeasurableSpace Ω] {m : ℕ} (hm : 0 < m)
     {H : Fin m → ℝ} (hH : IsValidHurstVector H) {B : Fin m → ℝ≥0 → Ω → ℝ} {P : Measure Ω}
@@ -475,7 +475,7 @@ theorem ae_unique_global_maximizer_logLik {Ω : Type*} [MeasurableSpace Ω] {m :
   filter_upwards [hae] with ω hω
   simpa only [gridSampleLp_def] using hω
 
-/-- **Remark `re:pivot`**: the pushforward law of `N α̂² / α²` is `χ²_{N-1}`, independent of
+/-- **Remark 3.7**: the pushforward law of `N α̂² / α²` is `χ²_{N-1}`, independent of
 `(θ, h, m, H, α)`. -/
 theorem map_scaled_alphaSqHat_modelLaw_eq {h : ℝ} (hh : 0 < h) {m : ℕ} (hm : 0 < m)
     {H : Fin m → ℝ} (hH : IsValidHurstVector H) {N : ℕ} (hN : 1 ≤ N) (θ : ℝ)
@@ -485,7 +485,7 @@ theorem map_scaled_alphaSqHat_modelLaw_eq {h : ℝ} (hh : 0 < h) {m : ℕ} (hm :
       chiSquaredMeasure ((N : ℝ) - 1) :=
   (hasLaw_alphaSqHat_scaled_modelLaw hh hm hH hN θ hα).map_eq
 
-/-- **Remark `re:pivot` (parameter invariance)**: the law of `α̂² / α²` depends on `N` alone and
+/-- **Remark 3.7 (parameter invariance)**: the law of `α̂² / α²` depends on `N` alone and
 is invariant across arbitrary parameter configurations `(h₁, m₁, H₁, θ₁, α₁)` and
 `(h₂, m₂, H₂, θ₂, α₂)`. -/
 theorem map_alphaSqHat_div_alphaSq_invariance
@@ -536,7 +536,7 @@ private lemma integral_sq_chiSquared {k : ℝ} (hk : 0 < k) :
   rw [variance_id_chiSquaredMeasure hk.le, integral_id_chiSquaredMeasure hk.le] at hvar
   linarith
 
-/-- Mean of `θ̂` under `modelLaw`: `E[θ̂] = θ` (`Theorem \ref{th:exactlaw}(i)`). -/
+/-- Mean of `θ̂` under `modelLaw`: `E[θ̂] = θ` (Theorem 3.6(i)). -/
 theorem integral_thetaHat_modelLaw {h : ℝ} (hh : 0 < h) {m : ℕ} (hm : 0 < m)
     {H : Fin m → ℝ} (hH : IsValidHurstVector H) {N : ℕ} (hN : 1 ≤ N) (θ : ℝ)
     {α : ℝ} (hα : 0 < α) :
@@ -544,7 +544,7 @@ theorem integral_thetaHat_modelLaw {h : ℝ} (hh : 0 < h) {m : ℕ} (hm : 0 < m)
   have hlaw := hasLaw_thetaHat_modelLaw hh hm hH hN θ hα
   erw [hlaw.integral_eq, integral_id_gaussianReal]
 
-/-- Exact variance of `θ̂` under `modelLaw`: `Var(θ̂) = α² / d_N` (`th:exactlaw(i)`). -/
+/-- Exact variance of `θ̂` under `modelLaw`: `Var(θ̂) = α² / d_N` (Theorem 3.6(i)). -/
 theorem variance_thetaHat_modelLaw {h : ℝ} (hh : 0 < h) {m : ℕ} (hm : 0 < m)
     {H : Fin m → ℝ} (hH : IsValidHurstVector H) {N : ℕ} (hN : 1 ≤ N) (θ : ℝ)
     {α : ℝ} (hα : 0 < α) :
@@ -554,7 +554,7 @@ theorem variance_thetaHat_modelLaw {h : ℝ} (hh : 0 < h) {m : ℕ} (hm : 0 < m)
   erw [hlaw.variance_eq, variance_id_gaussianReal]
   rfl
 
-/-- Mean of `θ̂` on `(Ω, P)` (`Theorem \ref{th:exactlaw}(i)`). -/
+/-- Mean of `θ̂` on `(Ω, P)` (Theorem 3.6(i)). -/
 theorem integral_thetaHat {Ω : Type*} [MeasurableSpace Ω] {m : ℕ} (hm : 0 < m)
     {H : Fin m → ℝ} (hH : IsValidHurstVector H) {B : Fin m → ℝ≥0 → Ω → ℝ} {P : Measure Ω}
     (hB : IsMultiMixedFbmFamily H B P) {h : ℝ} (hh : 0 < h) {N : ℕ} (hN : 1 ≤ N)
@@ -562,7 +562,7 @@ theorem integral_thetaHat {Ω : Type*} [MeasurableSpace Ω] {m : ℕ} (hm : 0 < 
     ∫ ω, thetaHat h H N (gridSample h N (driftedMmfbmProcess θ α B) ω) ∂P = θ := by
   erw [(hasLaw_thetaHat hm hH hB hh hN θ hα).integral_eq, integral_id_gaussianReal]
 
-/-- Exact variance of `θ̂` on `(Ω, P)`: `Var(θ̂) = α² / d_N` (`th:exactlaw(i)`). -/
+/-- Exact variance of `θ̂` on `(Ω, P)`: `Var(θ̂) = α² / d_N` (Theorem 3.6(i)). -/
 theorem variance_thetaHat {Ω : Type*} [MeasurableSpace Ω] {m : ℕ} (hm : 0 < m)
     {H : Fin m → ℝ} (hH : IsValidHurstVector H) {B : Fin m → ℝ≥0 → Ω → ℝ} {P : Measure Ω}
     (hB : IsMultiMixedFbmFamily H B P) {h : ℝ} (hh : 0 < h) {N : ℕ} (hN : 1 ≤ N)
@@ -572,7 +572,7 @@ theorem variance_thetaHat {Ω : Type*} [MeasurableSpace Ω] {m : ℕ} (hm : 0 < 
   erw [(hasLaw_thetaHat hm hH hB hh hN θ hα).variance_eq, variance_id_gaussianReal]
   rfl
 
-/-- **Corollary `co:moments` (`eq:moments`)**: `E[α̂²] = ((N - 1) / N) α²` under `modelLaw`. -/
+/-- **Corollary 3.8**: `E[α̂²] = ((N - 1) / N) α²` under `modelLaw`. -/
 theorem integral_alphaSqHat_modelLaw {h : ℝ} (hh : 0 < h) {m : ℕ} (hm : 0 < m)
     {H : Fin m → ℝ} (hH : IsValidHurstVector H) {N : ℕ} (hN : 2 ≤ N) (θ : ℝ)
     {α : ℝ} (hα : 0 < α) :
@@ -589,7 +589,7 @@ theorem integral_alphaSqHat_modelLaw {h : ℝ} (hh : 0 < h) {m : ℕ} (hm : 0 < 
     integral_id_chiSquaredMeasure (by have : (2 : ℝ) ≤ N := Nat.ofNat_le_cast.mpr hN; linarith)]
   ring
 
-/-- **Corollary `co:moments` (`eq:moments`)**: `Bias(α̂²) = -α² / N` under `modelLaw`. -/
+/-- **Corollary 3.8**: `Bias(α̂²) = -α² / N` under `modelLaw`. -/
 theorem bias_alphaSqHat_modelLaw {h : ℝ} (hh : 0 < h) {m : ℕ} (hm : 0 < m)
     {H : Fin m → ℝ} (hH : IsValidHurstVector H) {N : ℕ} (hN : 2 ≤ N) (θ : ℝ)
     {α : ℝ} (hα : 0 < α) :
@@ -600,7 +600,7 @@ theorem bias_alphaSqHat_modelLaw {h : ℝ} (hh : 0 < h) {m : ℕ} (hm : 0 < m)
   field_simp [hN0]
   ring
 
-/-- **Corollary `co:moments` (`eq:moments`)**: `Var(α̂²) = 2 (N - 1) α⁴ / N²` under `modelLaw`. -/
+/-- **Corollary 3.8**: `Var(α̂²) = 2 (N - 1) α⁴ / N²` under `modelLaw`. -/
 theorem variance_alphaSqHat_modelLaw {h : ℝ} (hh : 0 < h) {m : ℕ} (hm : 0 < m)
     {H : Fin m → ℝ} (hH : IsValidHurstVector H) {N : ℕ} (hN : 2 ≤ N) (θ : ℝ)
     {α : ℝ} (hα : 0 < α) :
@@ -618,8 +618,8 @@ theorem variance_alphaSqHat_modelLaw {h : ℝ} (hh : 0 < h) {m : ℕ} (hm : 0 < 
   rw [hlaw.variance_eq, variance_id_chiSquaredMeasure hN1.le]
   ring
 
-/-- **Corollary `co:moments` (`eq:mse`)**: `MSE(c * α̂²)` as a quadratic polynomial in `k = c / N`
-(`Remark \ref{re:msecomp}`). -/
+/-- **Corollary 3.8**: `MSE(c * α̂²)` as a quadratic polynomial in `k = c / N`
+(`Remark 3.11`). -/
 theorem mse_const_mul_alphaSqHat_modelLaw {h : ℝ} (hh : 0 < h) {m : ℕ} (hm : 0 < m)
     {H : Fin m → ℝ} (hH : IsValidHurstVector H) {N : ℕ} (hN : 2 ≤ N) (θ : ℝ)
     {α : ℝ} (hα : 0 < α) (c : ℝ) :
@@ -669,7 +669,7 @@ theorem mse_const_mul_alphaSqHat_modelLaw {h : ℝ} (hh : 0 < h) {m : ℕ} (hm :
     ring
   rw [hf_exp, integral_const_mul, hint_add]
 
-/-- **Corollary `co:moments` (`eq:mse`)**: `MSE(α̂²) = (2N - 1) α⁴ / N²` under `modelLaw`. -/
+/-- **Corollary 3.8**: `MSE(α̂²) = (2N - 1) α⁴ / N²` under `modelLaw`. -/
 theorem mse_alphaSqHat_modelLaw {h : ℝ} (hh : 0 < h) {m : ℕ} (hm : 0 < m)
     {H : Fin m → ℝ} (hH : IsValidHurstVector H) {N : ℕ} (hN : 2 ≤ N) (θ : ℝ)
     {α : ℝ} (hα : 0 < α) :
@@ -683,7 +683,7 @@ theorem mse_alphaSqHat_modelLaw {h : ℝ} (hh : 0 < h) {m : ℕ} (hm : 0 < m)
   field_simp [hN0]
   ring
 
-/-- **Corollary `co:moments`**: unbiasedness of `α̃² = (N / (N - 1)) α̂²` under `modelLaw`. -/
+/-- **Corollary 3.8**: unbiasedness of `α̃² = (N / (N - 1)) α̂²` under `modelLaw`. -/
 theorem integral_alphaSqTilde_modelLaw {h : ℝ} (hh : 0 < h) {m : ℕ} (hm : 0 < m)
     {H : Fin m → ℝ} (hH : IsValidHurstVector H) {N : ℕ} (hN : 2 ≤ N) (θ : ℝ)
     {α : ℝ} (hα : 0 < α) :
@@ -695,7 +695,7 @@ theorem integral_alphaSqTilde_modelLaw {h : ℝ} (hh : 0 < h) {m : ℕ} (hm : 0 
   rw [integral_const_mul, integral_alphaSqHat_modelLaw hh hm hH hN θ hα]
   field_simp [hN0, hN1]
 
-/-- **Corollary `co:moments`**: `Var(α̃²) = 2 α⁴ / (N - 1)` under `modelLaw`. -/
+/-- **Corollary 3.8**: `Var(α̃²) = 2 α⁴ / (N - 1)` under `modelLaw`. -/
 theorem variance_alphaSqTilde_modelLaw {h : ℝ} (hh : 0 < h) {m : ℕ} (hm : 0 < m)
     {H : Fin m → ℝ} (hH : IsValidHurstVector H) {N : ℕ} (hN : 2 ≤ N) (θ : ℝ)
     {α : ℝ} (hα : 0 < α) :
@@ -728,7 +728,7 @@ private lemma biasFactor_eq_gammaRatio {N : ℕ} :
   rw [biasFactor_def, show ((N : ℝ) - 1) / 2 + 1 / 2 = (N : ℝ) / 2 by ring,
     h2, Real.sqrt_inv, mul_comm, ← div_eq_mul_inv]
 
-/-- Upper bound `b_N < 1` for `2 ≤ N` (`Corollary \ref{co:moments}`, `eq:bN`). -/
+/-- Upper bound `b_N < 1` for `2 ≤ N` (Corollary 3.8). -/
 theorem biasFactor_lt_one {N : ℕ} (hN : 2 ≤ N) : biasFactor N < 1 := by
   have hx : 0 < ((N : ℝ) - 1) / 2 := by
     have : (2 : ℝ) ≤ N := Nat.ofNat_le_cast.mpr hN; linarith
@@ -741,11 +741,11 @@ theorem biasFactor_lt_one {N : ℕ} (hN : 2 ≤ N) : biasFactor N < 1 := by
   rw [biasFactor_eq_gammaRatio, div_lt_one (Real.sqrt_pos.mpr hN0)]
   exact hup.trans_lt hlt
 
-/-- Membership `b_N ∈ (0, 1)` for `2 ≤ N` (`eq:bN`). -/
+/-- Membership `b_N ∈ (0, 1)` for `2 ≤ N` (Corollary 3.8). -/
 theorem biasFactor_mem_Ioo {N : ℕ} (hN : 2 ≤ N) : biasFactor N ∈ Set.Ioo 0 1 :=
   ⟨biasFactor_pos hN, biasFactor_lt_one hN⟩
 
-/-- Strict monotonicity of `b_N` on `[2, ∞)` (`eq:bN`: `b_N ↑ 1`). -/
+/-- Strict monotonicity of `b_N` on `[2, ∞)` (Corollary 3.8: `b_N ↑ 1`). -/
 theorem strictMonoOn_biasFactor : StrictMonoOn biasFactor (Set.Ici 2) := by
   let g : ℝ → ℝ := fun x ↦
     Real.log (Real.Gamma (x + 1 / 2)) - Real.log (Real.Gamma x) -
@@ -827,7 +827,7 @@ theorem strictMonoOn_biasFactor : StrictMonoOn biasFactor (Set.Ici 2) := by
   rw [hexp_g M (Set.mem_Ici.mp hM), hexp_g N (Set.mem_Ici.mp hN), Real.exp_lt_exp]
   exact hg_mono hxM hxN hlt
 
-/-- Asymptotic convergence `b_N → 1` as `N → ∞` (`Corollary \ref{co:moments}`, `eq:bN`). -/
+/-- Asymptotic convergence `b_N → 1` as `N → ∞` (Corollary 3.8). -/
 theorem tendsto_biasFactor : Tendsto biasFactor atTop (𝓝 1) := by
   have hlim : Tendsto (fun N : ℕ ↦ 1 - 1 / (N : ℝ)) atTop (𝓝 1) := by
     have hinv : Tendsto (fun N : ℕ ↦ (1 : ℝ) / (N : ℝ)) atTop (𝓝 0) :=
@@ -859,7 +859,7 @@ theorem tendsto_biasFactor : Tendsto biasFactor atTop (𝓝 1) := by
     exact (biasFactor_lt_one hN).le
   exact tendsto_of_tendsto_of_tendsto_of_le_of_le' hlim tendsto_const_nhds hlow_ev hup_ev
 
-/-- **Corollary `co:moments`**: `E[α̂] = b_N α` under `modelLaw` (`α̂ := √(α̂²)`). -/
+/-- **Corollary 3.8**: `E[α̂] = b_N α` under `modelLaw` (`α̂ := √(α̂²)`). -/
 theorem integral_alphaHat_modelLaw {h : ℝ} (hh : 0 < h) {m : ℕ} (hm : 0 < m)
     {H : Fin m → ℝ} (hH : IsValidHurstVector H) {N : ℕ} (hN : 2 ≤ N) (θ : ℝ)
     {α : ℝ} (hα : 0 < α) :
@@ -894,7 +894,7 @@ theorem integral_alphaHat_modelLaw {h : ℝ} (hh : 0 < h) {m : ℕ} (hm : 0 < m)
           (Real.Gamma ((N : ℝ) / 2) / Real.Gamma (((N : ℝ) - 1) / 2)) * α := by
           rw [hsqrt_div]
 
-/-- Exact unbiased estimator `α̂ / b_N` for `α` (`Theorem \ref{th:umvu}`). -/
+/-- Exact unbiased estimator `α̂ / b_N` for `α` (Theorem 3.9). -/
 theorem integral_alphaHat_div_biasFactor_modelLaw {h : ℝ} (hh : 0 < h) {m : ℕ} (hm : 0 < m)
     {H : Fin m → ℝ} (hH : IsValidHurstVector H) {N : ℕ} (hN : 2 ≤ N) (θ : ℝ)
     {α : ℝ} (hα : 0 < α) :
@@ -904,7 +904,7 @@ theorem integral_alphaHat_div_biasFactor_modelLaw {h : ℝ} (hh : 0 < h) {m : �
   rw [integral_const_mul, integral_alphaHat_modelLaw hh hm hH hN θ hα,
     inv_mul_cancel_left₀ (biasFactor_pos hN).ne']
 
-/-- **Remark `re:msecomp`**: within `{c α̂² : c ∈ ℝ}`, `MSE(c α̂²)` achieves its unique global
+/-- **Remark 3.11**: within `{c α̂² : c ∈ ℝ}`, `MSE(c α̂²)` achieves its unique global
 minimum at `c = N / (N + 1)` with exact MSE `2 α⁴ / (N + 1)`. -/
 theorem mse_smul_opt_le_mse_const_mul_alphaSqHat_modelLaw {h : ℝ} (hh : 0 < h) {m : ℕ} (hm : 0 < m)
     {H : Fin m → ℝ} (hH : IsValidHurstVector H) {N : ℕ} (hN : 2 ≤ N) (θ : ℝ)
@@ -930,7 +930,7 @@ theorem mse_smul_opt_le_mse_const_mul_alphaSqHat_modelLaw {h : ℝ} (hh : 0 < h)
     positivity
   exact mul_le_mul_of_nonneg_left (by linarith [hdiff]) (pow_nonneg hα.le 4)
 
-/-- **Remark `re:msecomp` (`eq:msecomp`)**: exact strict MSE ordering
+/-- **Remark 3.11**: exact strict MSE ordering
 `MSE((N/(N+1)) α̂²) = 2α⁴/(N+1) < MSE(α̂²) = (2N-1)α⁴/N² < Var(α̃²) = 2α⁴/(N-1)`. -/
 theorem mse_comparison_chain_modelLaw {h : ℝ} (hh : 0 < h) {m : ℕ} (hm : 0 < m)
     {H : Fin m → ℝ} (hH : IsValidHurstVector H) {N : ℕ} (hN : 2 ≤ N) (θ : ℝ)
@@ -986,7 +986,7 @@ theorem mse_comparison_chain_modelLaw {h : ℝ} (hh : 0 < h) {m : ℕ} (hm : 0 <
   · dsimp only; rw [hOpt, hMle]; exact hlt1
   · dsimp only; rw [hMle, hUmvu]; exact hlt2
 
-/-- Process-level moments of `α̂²`, `α̂`, and `α̃²` on `(Ω, P)` (`Corollary \ref{co:moments}`). -/
+/-- Process-level moments of `α̂²`, `α̂`, and `α̃²` on `(Ω, P)` (Corollary 3.8). -/
 theorem process_moments_alphaSqHat {Ω : Type*} [MeasurableSpace Ω] {m : ℕ} (hm : 0 < m)
     {H : Fin m → ℝ} (hH : IsValidHurstVector H) {B : Fin m → ℝ≥0 → Ω → ℝ} {P : Measure Ω}
     (hB : IsMultiMixedFbmFamily H B P) {h : ℝ} (hh : 0 < h) {N : ℕ} (hN : 2 ≤ N)

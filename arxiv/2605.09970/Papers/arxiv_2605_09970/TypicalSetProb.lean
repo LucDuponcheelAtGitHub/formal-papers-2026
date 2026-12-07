@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Huy Pham, Hoang Ta, "A Fast Hierarchical
-   Splitting Approach for Non-Adaptive Learning of Random Hypergraphs", arXiv:2605.09970 (v1),
+   Splitting Approach for Non-Adaptive Learning of Random Hypergraphs", arXiv:2605.09970 (v2),
    https://arxiv.org/abs/2605.09970. Original paper copyright (c) 2026 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -22,7 +22,7 @@ import Mathlib.Analysis.Complex.ExponentialBounds
 
 This module proves finite-sample probabilistic concentration inequalities on
 `TauCeti.UniformHypergraph.binomialRandomMeasure 3 (Fin (3 ^ L)) q` for every structural parameter
-in Definition 1 (`\label{eq:definition-typical-set}`) of Pham and Ta (arXiv:2605.09970v1),
+in Definition 1 (`\label{eq:definition-typical-set}`) of Pham and Ta (arXiv:2605.09970v2),
 following Appendix B (`\label{sec:appendix_lemm_typical}`):
 
 1. **Expectation and Chernoff bounds for hyperedge counts and defective blocks/pairs**:

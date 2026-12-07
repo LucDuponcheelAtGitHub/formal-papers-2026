@@ -45,9 +45,9 @@ standard Lean axioms (`[propext, Classical.choice, Quot.sound]`):
 
 ## Formalization notes
 
-Both conjectures discussed in prose in Section 5 (`main.tex:257, 1245`) —
-`SimpleGraph.InducedPlanarTuranThreeMulSubSixConjecture` and
-`SimpleGraph.TriangulatedPentagonPlanarTuranConjecture` — are false. Their disproofs and
+Both prose conjectures in Section 1 (`main.tex:257`) and Section 5 (`main.tex:1245`) —
+`Papers.arxiv_2604_25829.InducedPlanarTuranThreeMulSubSixConjecture` and
+`Papers.arxiv_2604_25829.TriangulatedPentagonPlanarTuranConjecture` — are false. Their disproofs and
 explicit counterexamples (`not_inducedPlanarTuranThreeMulSubSixConjecture`,
 `not_triangulatedPentagonPlanarTuranConjecture`, and related results) live in
 `ConjecturesDisproofs.lean`, while this module keeps the sound $\Theta_k$ remark and the

@@ -1,5 +1,7 @@
 # Global Convergence of Detailed Balanced Mass Action Systems (`arXiv:2610.30808v1`)
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 (`v4.36.0`, `module` system) formalization of Haoran Lv, Chengjin Ni, Manqin Wang, and Shenli He, *Global Convergence of Detailed Balanced Mass Action Systems* (`arXiv:2610.30808v1`), strictly inside `namespace Papers.arxiv_2610_30808` under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`).
 
 ## Formalization Notes

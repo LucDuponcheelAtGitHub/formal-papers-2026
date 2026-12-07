@@ -1,10 +1,12 @@
 # SILAGE: Memory-Efficient, Full-Gradient-Free Nonconvex Optimization for Nested Finite Sums
 
-Complete Lean 4 formalization of `arXiv:2606.15832v1` (*SILAGE: Memory-Efficient, Full-Gradient-Free Nonconvex Optimization for Nested Finite Sums* by Igor Sokolov, Laurent Condat, and Peter Richtárik), proved **under standard Lean axioms** (`propext`, `Classical.choice`, `Quot.sound`) with zero `sorry`s and zero external axioms.
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
+Complete Lean 4 formalization of `arXiv:2606.15832v2` (*SILAGE: Memory-Efficient, Full-Gradient-Free Nonconvex Optimization for Nested Finite Sums* by Igor Sokolov, Laurent Condat, and Peter Richtárik), proved **under standard Lean axioms** (`propext`, `Classical.choice`, `Quot.sound`) with zero `sorry`s and zero external axioms.
 
 ## Formalization Notes
 
-1. **Continuous derivative formula for $\Phi(b_{\mathrm{grp}})$ at the right endpoint $b_{\mathrm{grp}} = n$** (`arXiv_SILAGE.tex`, Appendix D.4, lines 3992–3999 of `arXiv:2606.15832v1`):
+1. **Continuous derivative formula for $\Phi(b_{\mathrm{grp}})$ at the right endpoint $b_{\mathrm{grp}} = n$** (`arXiv_SILAGE.tex`, Appendix D.4, lines 3992–3999 of `arXiv:2606.15832v2`):
    - **Source statement**: The text states that for all $b_{\mathrm{grp}} \in [1, n]$,
      $$\Phi'(b_{\mathrm{grp}}) = L + \delta_1 \frac{2n - m - 3b_{\mathrm{grp}}}{2\sqrt{n - b_{\mathrm{grp}}}} + \delta_2 \frac{\sqrt{n}\,(b_{\mathrm{grp}} - m)}{2 b_{\mathrm{grp}}^{3/2}}.$$
    - **Note**: Including the closed right endpoint $b_{\mathrm{grp}} = n$ is invalid whenever $\delta_1 > 0$ (with $m, n \ge 1$): as $b_{\mathrm{grp}} \to n^-$, the left difference quotient of $(m + b_{\mathrm{grp}})\delta_1\sqrt{n - b_{\mathrm{grp}}}$ diverges to $-\infty$, so $\Phi$ is neither differentiable within $[1, n]$ at $b_{\mathrm{grp}} = n$ nor differentiable at $b_{\mathrm{grp}} = n$ (and the stated formula also divides by $2\sqrt{n - b_{\mathrm{grp}}} = 0$).
@@ -15,14 +17,14 @@ Complete Lean 4 formalization of `arXiv:2606.15832v1` (*SILAGE: Memory-Efficient
 - **Title**: *SILAGE: Memory-Efficient, Full-Gradient-Free Nonconvex Optimization for Nested Finite Sums*
 - **Author(s)**: Igor Sokolov, Laurent Condat, Peter Richtárik
 - **Copyright**: Copyright © 2026 Igor Sokolov, Laurent Condat, Peter Richtárik (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2606.15832 (`arXiv:2606.15832v1`); arXiv cs.LG (2026)
+- **Source**: https://arxiv.org/abs/2606.15832 (`arXiv:2606.15832v2`); arXiv cs.LG (2026)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` is an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
 
 ## Scope
 
-- **Coverage**: Formalizes all mathematical definitions, assumptions, algorithms, boundary reductions, equivalence lemmas, auxiliary lemmas, general nonconvex and Polyak–Łojasiewicz convergence theorems, oracle-complexity corollaries, batch-size optimization analysis, and Hessian characterizations / logistic-regression derivations in `arXiv_SILAGE.tex` (`arXiv:2606.15832v1`).
+- **Coverage**: Formalizes all mathematical definitions, assumptions, algorithms, boundary reductions, equivalence lemmas, auxiliary lemmas, general nonconvex and Polyak–Łojasiewicz convergence theorems, oracle-complexity corollaries, batch-size optimization analysis, and Hessian characterizations / logistic-regression derivations in `arXiv_SILAGE.tex` (`arXiv:2606.15832v2`).
 - **Empirical exclusions**: Empirical training runs, Python/PyTorch/CUDA timings, hardware specs, and plot trajectories (Figures 1–2, Tables 1–6 empirical measurements) are experimental observations outside mathematical formalization scope.
 - **Formalization notes**: One minor domain-endpoint discrepancy (`b_grp ∈ [1, n)` vs `[1, n]` for `Φ'` in Appendix D.4) is documented with a compiling counterexample in `## Formalization Notes` and [`BatchSizeOpt.lean`](Papers/arxiv_2606_15832/BatchSizeOpt.lean).
 

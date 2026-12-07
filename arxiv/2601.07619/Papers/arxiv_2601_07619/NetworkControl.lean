@@ -28,29 +28,30 @@ Andrew Nugent, *Speaking of Opinions: Comparing Approaches to Modelling Opinion 
   `gaps_cannot_be_closed_unordered_counterexample`, `prop_gaps_cannot_close_witness`,
   `prop_xd_mem_opinion_interval_witness`.
 ## Source correspondence
-- **2.3** (, ll. 240–285):  (`lfFollowerDrift`, `lfLeaderDrift`, `IsLeadersFollowersSol`,
-  `lf_Icc_invariant_of_zero_control`, `existsUnique_isLeadersFollowersSol`);
-   (`lfCost`);  & l. 278
+- **2.3** (Section 2.3, ll. 240–285): Eq. (15a)–(15b) (`lfFollowerDrift`, `lfLeaderDrift`,
+  `IsLeadersFollowersSol`, `lf_Icc_invariant_of_zero_control`,
+  `existsUnique_isLeadersFollowersSol`);
+  Eq. (16) (`lfCost`); Eq. (17) & l. 278
   (`lfMeanOpinion`, `lfInteractionDrift`, `lfControlDrift`, `lfBoltzmannOp`,
   `lf_meanOpinion_follower_hasDerivWithinAt`, `lf_meanOpinion_leader_hasDerivWithinAt`,
   `lf_feedback_tendsto_target`).
-- **2.4** (, ll. 286–333): l. 290 (`lyingDrift`, `IsLyingSol`);
-   (`lyingCost`);
-  (`lyingInteractionDrift`, `lyingControlDrift`);  (`lyingInstHamiltonian`,
+- **2.4** (Section 2.4, ll. 286–333): l. 290 (`lyingDrift`, `IsLyingSol`);
+  Eq. (19) (`lyingCost`);
+  Eq. (21) (`lyingInteractionDrift`, `lyingControlDrift`); Eq. (22) (`lyingInstHamiltonian`,
   `lying_inst_control_eq_of_critical`,
   `lying_inst_control_eq_of_isLocalMin`, `lying_quasiInvariant_hamiltonian_limit`).
-- **2.5** (, ll. 334–397):
+- **2.5** (Section 2.5, ll. 334–397): Eq. (23a)–(23b)
   (`netControlSpeed`, `netControlDir`, `netOpinionDrift`, `netWeightDrift`, `IsNetworkControlSol`,
-  `netWeight_mem_Icc`);  (`netControlCost`);
+  `netWeight_mem_Icc`); Eq. (24) (`netControlCost`);
   ll. 382–387 (`minOpinion`, `maxOpinion`, `interactionRootSet`, `interactionRadius`,
   `monotoneOn_minOpinion`, `antitoneOn_maxOpinion`, `opinion_mem_Icc_of_init`);
-   (`prop_xd_mem_opinion_interval_iff`,
+  Proposition 2 (`prop_xd_mem_opinion_interval_iff`,
   `prop_xd_mem_opinion_interval_witness`);
-  (`prop_gaps_cannot_close`, `gaps_cannot_be_closed_unordered_counterexample`,
+  Proposition 3 (`prop_gaps_cannot_close`, `gaps_cannot_be_closed_unordered_counterexample`,
   `prop_gaps_cannot_close_witness`).
 
 ## Formalization Notes
-1.  (l. 393) omits initial ordering
+1. Proposition 3 (l. 393) omits initial ordering
    `Monotone x₀`; without it, `x₀ = ![-1, 1, 0]` with `φ r = max 0 (1 - r / (3 / 2))`
    (`r^* = 3 / 2 < 2 = |x₀ 1 - x₀ 0|`), `w ≡ 1`, `d ≡ 3` converges exponentially to `0`
    (`gaps_cannot_be_closed_unordered_counterexample`).
@@ -58,7 +59,7 @@ Andrew Nugent, *Speaking of Opinions: Comparing Approaches to Modelling Opinion 
    monotonicity when `x₀ i ∈ [-1, 1]`.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2601_07619
 
@@ -159,7 +160,7 @@ section LeadersFollowers
 /-- Mean opinion `N⁻¹ ∑ i, x i` of a finite population of `N` agents. -/
 noncomputable def lfMeanOpinion {N : ℕ} (x : Fin N → ℝ) : ℝ := (N : ℝ)⁻¹ * ∑ i : Fin N, x i
 theorem lfMeanOpinion_def {N : ℕ} (x : Fin N → ℝ) :
-    lfMeanOpinion x = (N : ℝ)⁻¹ * ∑ i : Fin N, x i := rfl
+    lfMeanOpinion x = (N : ℝ)⁻¹ * ∑ i : Fin N, x i := by rfl
 @[simp] theorem lfMeanOpinion_const {N : ℕ} [NeZero N] (c : ℝ) :
     lfMeanOpinion (fun _ : Fin N ↦ c) = c := by
   have hN : (N : ℝ) ≠ 0 := Nat.cast_ne_zero.mpr (NeZero.ne N); simp [lfMeanOpinion, hN]
@@ -184,7 +185,7 @@ noncomputable def lfFollowerDrift (NF NL : ℕ) (φ : ℝ → ℝ) (x : Fin NF �
 theorem lfFollowerDrift_def (NF NL : ℕ) (φ : ℝ → ℝ) (x : Fin NF → ℝ) (xL : Fin NL → ℝ)
     (i : Fin NF) : lfFollowerDrift NF NL φ x xL i =
       (NF : ℝ)⁻¹ * ∑ j : Fin NF, φ (x j - x i) * (x j - x i) +
-        (NL : ℝ)⁻¹ * ∑ k : Fin NL, φ (xL k - x i) * (xL k - x i) := rfl
+        (NL : ℝ)⁻¹ * ∑ k : Fin NL, φ (xL k - x i) * (xL k - x i) := by rfl
 
 /-- Microscopic leader drift in the leaders–followers ODE system:
 `NL⁻¹ ∑ j, φ (xL j - xL k) * (xL j - xL k) + u`. -/
@@ -192,7 +193,7 @@ noncomputable def lfLeaderDrift (NL : ℕ) (φ : ℝ → ℝ) (u : ℝ) (xL : Fi
   (NL : ℝ)⁻¹ * ∑ j : Fin NL, φ (xL j - xL k) * (xL j - xL k) + u
 theorem lfLeaderDrift_def (NL : ℕ) (φ : ℝ → ℝ) (u : ℝ) (xL : Fin NL → ℝ) (k : Fin NL) :
     lfLeaderDrift NL φ u xL k =
-      (NL : ℝ)⁻¹ * ∑ j : Fin NL, φ (xL j - xL k) * (xL j - xL k) + u := rfl
+      (NL : ℝ)⁻¹ * ∑ j : Fin NL, φ (xL j - xL k) * (xL j - xL k) + u := by rfl
 
 /-- Global solution predicate on `[0, ∞)` for the coupled leaders–followers ODE system. -/
 def IsLeadersFollowersSol (NF NL : ℕ) (φ : ℝ → ℝ) (u : ℝ → ℝ)
@@ -209,7 +210,7 @@ theorem isLeadersFollowersSol_def (NF NL : ℕ) (φ : ℝ → ℝ) (u : ℝ → 
         HasDerivWithinAt (fun s ↦ x s i) (lfFollowerDrift NF NL φ (x t) (xL t) i) (Set.Ici 0) t) ∧
       (∀ t ∈ Set.Ici (0 : ℝ), ∀ k : Fin NL,
         HasDerivWithinAt (fun s ↦ xL s k) (lfLeaderDrift NL φ (u t) (xL t) k) (Set.Ici 0) t)) :=
-  rfl
+  by rfl
 @[grind =] theorem isLeadersFollowersSol_iff {NF NL : ℕ} {φ : ℝ → ℝ} {u : ℝ → ℝ}
     {x₀ : Fin NF → ℝ} {xL₀ : Fin NL → ℝ} {x : ℝ → Fin NF → ℝ} {xL : ℝ → Fin NL → ℝ} :
     IsLeadersFollowersSol NF NL φ u x₀ xL₀ x xL ↔ ContinuousOn x (Set.Ici 0) ∧
@@ -246,14 +247,14 @@ theorem lfCost_def {NF NL : ℕ} (ψ γ ν T x_d : ℝ) (u : ℝ → ℝ) (x : �
     (xL : ℝ → Fin NL → ℝ) : lfCost ψ γ ν T x_d u x xL = (1 / 2 : ℝ) * ∫ s in (0 : ℝ)..T,
       (ψ / (NL : ℝ) * ∑ k : Fin NL, (xL s k - x_d) ^ 2 +
         γ / (NL : ℝ) * ∑ k : Fin NL, (xL s k - lfMeanOpinion (x s)) ^ 2) +
-      ∫ s in (0 : ℝ)..T, (ν / 2) * (u s) ^ 2 := rfl
+      ∫ s in (0 : ℝ)..T, (ν / 2) * (u s) ^ 2 := by rfl
 
 /-- Macroscopic Fokker–Planck interaction drift operator
 `P[μ](x) = ∫_{-1}^1 φ(x_* - x) (x_* - x) μ(x_*) dx_*`. -/
 noncomputable def lfInteractionDrift (φ μ : ℝ → ℝ) (x : ℝ) : ℝ :=
   ∫ x_star in (-1 : ℝ)..1, φ (x_star - x) * (x_star - x) * μ x_star
 theorem lfInteractionDrift_def (φ μ : ℝ → ℝ) (x : ℝ) : lfInteractionDrift φ μ x =
-    ∫ x_star in (-1 : ℝ)..1, φ (x_star - x) * (x_star - x) * μ x_star := rfl
+    ∫ x_star in (-1 : ℝ)..1, φ (x_star - x) * (x_star - x) * μ x_star := by rfl
 
 /-- When `φ ≡ 1`, `lfInteractionDrift` evaluates to `M₁[μ] - M₀[μ] * x`. -/
 theorem lfInteractionDrift_const_one {μ : ℝ → ℝ} (h0 : IntervalIntegrable μ volume (-1) 1)
@@ -270,7 +271,7 @@ theorem lfInteractionDrift_const_one {μ : ℝ → ℝ} (h0 : IntervalIntegrable
 noncomputable def lfControlDrift (ψ γ κ x_d mF mL xL : ℝ) : ℝ :=
   (2 * ψ / κ) * (xL + mL - 2 * x_d) + (2 * γ / κ) * (xL + mL - 2 * mF)
 theorem lfControlDrift_def (ψ γ κ x_d mF mL xL : ℝ) : lfControlDrift ψ γ κ x_d mF mL xL =
-    (2 * ψ / κ) * (xL + mL - 2 * x_d) + (2 * γ / κ) * (xL + mL - 2 * mF) := rfl
+    (2 * ψ / κ) * (xL + mL - 2 * x_d) + (2 * γ / κ) * (xL + mL - 2 * mF) := by rfl
 
 /-- Weak Boltzmann collision pairing `(Q(μ₁, μ₂), test)` with interaction rate `η` and
 binary post-interaction rule `step : ℝ → ℝ → ℝ`. -/
@@ -279,7 +280,7 @@ noncomputable def lfBoltzmannOp (η : ℝ) (step : ℝ → ℝ → ℝ) (μ₁ �
     ∫ x_star in (-1 : ℝ)..1, (test (step x x_star) - test x) * μ₁ x * μ₂ x_star
 theorem lfBoltzmannOp_def (η : ℝ) (step : ℝ → ℝ → ℝ) (μ₁ μ₂ test : ℝ → ℝ) :
     lfBoltzmannOp η step μ₁ μ₂ test = η * ∫ x in (-1 : ℝ)..1,
-      ∫ x_star in (-1 : ℝ)..1, (test (step x x_star) - test x) * μ₁ x * μ₂ x_star := rfl
+      ∫ x_star in (-1 : ℝ)..1, (test (step x x_star) - test x) * μ₁ x * μ₂ x_star := by rfl
 
 /-- Testing `lfBoltzmannOp` against `id` for the deterministic binary interaction
 `x' = x + α φ(x_* - x)(x_* - x)` yields the macroscopic `lfInteractionDrift` moment. -/
@@ -706,7 +707,7 @@ noncomputable def lyingDrift (N : ℕ) [NeZero N] (φ : ℝ → ℝ) (u x : Fin 
 
 theorem lyingDrift_def (N : ℕ) [NeZero N] (φ : ℝ → ℝ) (u x : Fin N → ℝ) (i : Fin N) :
     lyingDrift N φ u x i = if i = 0 then 0 else (N : ℝ)⁻¹ * (φ (u i - x i) * (u i - x i) +
-      ∑ j ∈ Finset.univ.erase 0, φ (x j - x i) * (x j - x i)) := rfl
+      ∑ j ∈ Finset.univ.erase 0, φ (x j - x i) * (x j - x i)) := by rfl
 @[simp, grind =] theorem lyingDrift_zero (N : ℕ) [NeZero N] (φ : ℝ → ℝ) (u x : Fin N → ℝ) :
     lyingDrift N φ u x 0 = 0 := ite_eq_left rfl
 @[simp, grind =] theorem lyingDrift_of_ne_zero (N : ℕ) [NeZero N] (φ : ℝ → ℝ) (u x : Fin N → ℝ)
@@ -723,7 +724,7 @@ theorem isLyingSol_def (N : ℕ) [NeZero N] (φ : ℝ → ℝ) (u : ℝ → Fin 
     (x₀ : Fin N → ℝ) (x_d : ℝ) (x : ℝ → Fin N → ℝ) :
     IsLyingSol N φ u x₀ x_d x = (ContinuousOn x (Set.Ici 0) ∧ x 0 = x₀ ∧ x₀ 0 = x_d ∧
       ∀ t ∈ Set.Ici (0 : ℝ), ∀ i : Fin N,
-        HasDerivWithinAt (fun s ↦ x s i) (lyingDrift N φ (u t) (x t) i) (Set.Ici 0) t) := rfl
+        HasDerivWithinAt (fun s ↦ x s i) (lyingDrift N φ (u t) (x t) i) (Set.Ici 0) t) := by rfl
 @[grind =] theorem isLyingSol_iff {N : ℕ} [NeZero N] {φ : ℝ → ℝ} {u : ℝ → Fin N → ℝ}
     {x₀ : Fin N → ℝ} {x_d : ℝ} {x : ℝ → Fin N → ℝ} :
     IsLyingSol N φ u x₀ x_d x ↔ ContinuousOn x (Set.Ici 0) ∧ x 0 = x₀ ∧ x₀ 0 = x_d ∧
@@ -754,24 +755,24 @@ noncomputable def lyingCost {N : ℕ} [NeZero N] (ν T x_d : ℝ) (x u : ℝ →
     (ν / 2) * ∑ i ∈ Finset.univ.erase (0 : Fin N), (u s i - x_d) ^ 2)
 theorem lyingCost_def {N : ℕ} [NeZero N] (ν T x_d : ℝ) (x u : ℝ → Fin N → ℝ) :
     lyingCost ν T x_d x u = ∫ s in (0 : ℝ)..T, (∑ i : Fin N, (1 / 2 : ℝ) * (x s i - x_d) ^ 2 +
-      (ν / 2) * ∑ i ∈ Finset.univ.erase (0 : Fin N), (u s i - x_d) ^ 2) := rfl
+      (ν / 2) * ∑ i ∈ Finset.univ.erase (0 : Fin N), (u s i - x_d) ^ 2) := by rfl
 /-- Macroscopic truth-teller interaction drift in the lying Fokker–Planck equation:
 `P[μ_T](x) = ∫_{-1}^1 φ(x_* - x) (x_* - x) μ_T(x_*) dx_*`. -/
 noncomputable def lyingInteractionDrift (φ μ : ℝ → ℝ) (x : ℝ) : ℝ :=
   ∫ x_star in (-1 : ℝ)..1, φ (x_star - x) * (x_star - x) * μ x_star
 theorem lyingInteractionDrift_def (φ μ : ℝ → ℝ) (x : ℝ) : lyingInteractionDrift φ μ x =
-    ∫ x_star in (-1 : ℝ)..1, φ (x_star - x) * (x_star - x) * μ x_star := rfl
+    ∫ x_star in (-1 : ℝ)..1, φ (x_star - x) * (x_star - x) * μ x_star := by rfl
 /-- Macroscopic liar control drift in the lying Fokker–Planck equation:
 `H[μ_T](x) = φ(u(x) - x) * (u(x) - x)`. -/
 noncomputable def lyingControlDrift (φ : ℝ → ℝ) (u : ℝ → ℝ) (x : ℝ) : ℝ := φ (u x - x) * (u x - x)
 theorem lyingControlDrift_def (φ : ℝ → ℝ) (u : ℝ → ℝ) (x : ℝ) :
-    lyingControlDrift φ u x = φ (u x - x) * (u x - x) := rfl
+    lyingControlDrift φ u x = φ (u x - x) * (u x - x) := by rfl
 /-- Reduced instantaneous binary Hamiltonian in the quasi-invariant lying control limit:
 `(x - x_d) * φ(u - x) * (u - x) + (κ / 2) * (u - x_d)^2`. -/
 noncomputable def lyingInstHamiltonian (φ : ℝ → ℝ) (κ x x_d u : ℝ) : ℝ :=
   (x - x_d) * (φ (u - x) * (u - x)) + (κ / 2) * (u - x_d) ^ 2
 theorem lyingInstHamiltonian_def (φ : ℝ → ℝ) (κ x x_d u : ℝ) : lyingInstHamiltonian φ κ x x_d u =
-    (x - x_d) * (φ (u - x) * (u - x)) + (κ / 2) * (u - x_d) ^ 2 := rfl
+    (x - x_d) * (φ (u - x) * (u - x)) + (κ / 2) * (u - x_d) ^ 2 := by rfl
 
 /-- **Quasi-invariant first-order optimality for control through lying**: if `0 < κ` and
 `uStar` is a critical point of `lyingInstHamiltonian φ κ x x_d` where
@@ -828,12 +829,12 @@ section NetworkControl
 
 /-- Network edge-weight control speed `s(u) = S * u^2`. -/
 def netControlSpeed (S u : ℝ) : ℝ := S * u ^ 2
-theorem netControlSpeed_def (S u : ℝ) : netControlSpeed S u = S * u ^ 2 := rfl
+theorem netControlSpeed_def (S u : ℝ) : netControlSpeed S u = S * u ^ 2 := by rfl
 @[simp] theorem netControlSpeed_nonneg {S : ℝ} (hS : 0 ≤ S) (u : ℝ) :
     0 ≤ netControlSpeed S u := mul_nonneg hS (sq_nonneg u)
 /-- Network edge-weight control direction `ℓ(u) = (1 / 2) * (u + 1)`. -/
 noncomputable def netControlDir (u : ℝ) : ℝ := (1 / 2 : ℝ) * (u + 1)
-theorem netControlDir_def (u : ℝ) : netControlDir u = (1 / 2 : ℝ) * (u + 1) := rfl
+theorem netControlDir_def (u : ℝ) : netControlDir u = (1 / 2 : ℝ) * (u + 1) := by rfl
 @[simp] theorem netControlDir_nonneg {u : ℝ} (hu : -1 ≤ u) : 0 ≤ netControlDir u := by
   rw [netControlDir_def]; linarith
 @[simp] theorem netControlDir_le_one {u : ℝ} (hu : u ≤ 1) : netControlDir u ≤ 1 := by
@@ -846,12 +847,12 @@ noncomputable def netOpinionDrift (N : ℕ) (d : Fin N → ℝ) (φ : ℝ → �
   (d i)⁻¹ * ∑ j : Fin N, w i j * φ |x j - x i| * (x j - x i)
 theorem netOpinionDrift_def (N : ℕ) (d : Fin N → ℝ) (φ : ℝ → ℝ) (w : Fin N → Fin N → ℝ)
     (x : Fin N → ℝ) (i : Fin N) : netOpinionDrift N d φ w x i =
-      (d i)⁻¹ * ∑ j : Fin N, w i j * φ |x j - x i| * (x j - x i) := rfl
+      (d i)⁻¹ * ∑ j : Fin N, w i j * φ |x j - x i| * (x j - x i) := by rfl
 /-- Edge-weight drift `s(u i j) * (ℓ(u i j) - w i j)`. -/
 noncomputable def netWeightDrift {N : ℕ} (S : ℝ) (u w : Fin N → Fin N → ℝ) (i j : Fin N) : ℝ :=
   netControlSpeed S (u i j) * (netControlDir (u i j) - w i j)
 theorem netWeightDrift_def {N : ℕ} (S : ℝ) (u w : Fin N → Fin N → ℝ) (i j : Fin N) :
-    netWeightDrift S u w i j = netControlSpeed S (u i j) * (netControlDir (u i j) - w i j) := rfl
+    netWeightDrift S u w i j = netControlSpeed S (u i j) * (netControlDir (u i j) - w i j) := by rfl
 
 /-- Predicate stating that `(x, w)` is a global solution on `[0, ∞)` to the coupled network
 control ODE system with speed bound `S`, normalization weights `d`, kernel `φ`, control `u`,
@@ -874,7 +875,7 @@ theorem isNetworkControlSol_def (N : ℕ) (S : ℝ) (d : ℝ → Fin N → ℝ) 
           (Set.Ici 0) t) ∧
         (∀ t ∈ Set.Ici (0 : ℝ), ∀ i j : Fin N, i ≠ j → HasDerivWithinAt (fun s ↦ w s i j)
           (netControlSpeed S (u t i j) * (netControlDir (u t i j) - w t i j))
-          (Set.Ici 0) t)) := rfl
+          (Set.Ici 0) t)) := by rfl
 @[grind =] theorem isNetworkControlSol_iff {N : ℕ} {S : ℝ} {d : ℝ → Fin N → ℝ} {φ : ℝ → ℝ}
     {u : ℝ → Fin N → Fin N → ℝ} {x₀ : Fin N → ℝ} {w₀ : Fin N → Fin N → ℝ}
     {x : ℝ → Fin N → ℝ} {w : ℝ → Fin N → Fin N → ℝ} :
@@ -927,12 +928,12 @@ noncomputable def netControlCost {N : ℕ} (α β T x_d : ℝ)
     (α * ∑ i : Fin N, ∑ j : Fin N, (u s i j) ^ 2 + β * ∑ i : Fin N, (x s i - x_d) ^ 2)
 theorem netControlCost_def {N : ℕ} (α β T x_d : ℝ) (x : ℝ → Fin N → ℝ)
     (u : ℝ → Fin N → Fin N → ℝ) : netControlCost α β T x_d x u = ∫ s in (0 : ℝ)..T,
-      (α * ∑ i : Fin N, ∑ j : Fin N, (u s i j) ^ 2 + β * ∑ i : Fin N, (x s i - x_d) ^ 2) := rfl
+      (α * ∑ i : Fin N, ∑ j : Fin N, (u s i j) ^ 2 + β * ∑ i : Fin N, (x s i - x_d) ^ 2) := by rfl
 
 /-- Root set `R_φ = {r ∈ [0, 2] | φ r = 0}` of an interaction function `φ`. -/
 def interactionRootSet (φ : ℝ → ℝ) : Set ℝ := {r ∈ Set.Icc (0 : ℝ) 2 | φ r = 0}
 theorem interactionRootSet_def (φ : ℝ → ℝ) :
-    interactionRootSet φ = {r ∈ Set.Icc (0 : ℝ) 2 | φ r = 0} := rfl
+    interactionRootSet φ = {r ∈ Set.Icc (0 : ℝ) 2 | φ r = 0} := by rfl
 @[simp, grind =] theorem mem_interactionRootSet {φ : ℝ → ℝ} {r : ℝ} :
     r ∈ interactionRootSet φ ↔ r ∈ Set.Icc (0 : ℝ) 2 ∧ φ r = 0 := Iff.rfl
 theorem interactionRootSet_bddBelow (φ : ℝ → ℝ) : BddBelow (interactionRootSet φ) :=
@@ -944,7 +945,7 @@ noncomputable def interactionRadius (φ : ℝ → ℝ) : ℝ := by
   exact if (interactionRootSet φ).Nonempty then sInf (interactionRootSet φ) else 2
 theorem interactionRadius_def (φ : ℝ → ℝ) : interactionRadius φ = by
     classical
-    exact if (interactionRootSet φ).Nonempty then sInf (interactionRootSet φ) else 2 := rfl
+    exact if (interactionRootSet φ).Nonempty then sInf (interactionRootSet φ) else 2 := by rfl
 theorem interactionRadius_nonneg (φ : ℝ → ℝ) : 0 ≤ interactionRadius φ := by
   classical
   rw [interactionRadius_def]; split_ifs with hne <;>
@@ -975,9 +976,9 @@ noncomputable def minOpinion {N : ℕ} [NeZero N] (x : ℝ → Fin N → ℝ) (t
 noncomputable def maxOpinion {N : ℕ} [NeZero N] (x : ℝ → Fin N → ℝ) (t : ℝ) : ℝ :=
   Finset.univ.sup' Finset.univ_nonempty (fun i ↦ x t i)
 theorem minOpinion_def {N : ℕ} [NeZero N] (x : ℝ → Fin N → ℝ) (t : ℝ) :
-    minOpinion x t = Finset.univ.inf' Finset.univ_nonempty (fun i ↦ x t i) := rfl
+    minOpinion x t = Finset.univ.inf' Finset.univ_nonempty (fun i ↦ x t i) := by rfl
 theorem maxOpinion_def {N : ℕ} [NeZero N] (x : ℝ → Fin N → ℝ) (t : ℝ) :
-    maxOpinion x t = Finset.univ.sup' Finset.univ_nonempty (fun i ↦ x t i) := rfl
+    maxOpinion x t = Finset.univ.sup' Finset.univ_nonempty (fun i ↦ x t i) := by rfl
 theorem minOpinion_le {N : ℕ} [NeZero N] (x : ℝ → Fin N → ℝ) (t : ℝ) (i : Fin N) :
     minOpinion x t ≤ x t i := Finset.inf'_le (f := fun j ↦ x t j) (Finset.mem_univ i)
 theorem le_maxOpinion {N : ℕ} [NeZero N] (x : ℝ → Fin N → ℝ) (t : ℝ) (i : Fin N) :

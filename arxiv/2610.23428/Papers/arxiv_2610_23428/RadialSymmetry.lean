@@ -70,7 +70,7 @@ subspaces of degree $\ell \in \mathbb{N}_0$ in $d = 3$ have dimension $2\ell + 1
 
 ## Source correspondence
 
-* `main.tex` (, lines 161–166):
+* `main.tex` (Section 2.1, lines 161–166):
   - Rotational invariance of the radial Helmholtz operator and eigenspaces in $d = 2, 3$:
     `measurePreserving_linearIsometryEquiv_ball`, `ballLinearIsometryEquiv`,
     `helmholtzFundSol2D_linearIsometryEquiv`, `helmholtzFundSol3D_linearIsometryEquiv`,

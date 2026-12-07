@@ -1,7 +1,7 @@
 module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Jasem Hamoud, Duaa Abdullah, "Analysis of
-   the Density of Words under Morphism $\{a,b\}$", arXiv:2601.06150 (v1),
+   the Density of Words under Morphism $\{a,b\}$", arXiv:2601.06150 (v2),
    https://arxiv.org/abs/2601.06150. Original paper copyright (c) 2026 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -68,7 +68,7 @@ $a$-densities, Section 4.6).
 ## Source correspondence
 
 Corresponds to Section 4.5 (before Theorem 4.2) of `Main.tex`
-(`arXiv:2601.06150v1`, lines 552–699):
+(`arXiv:2601.06150v2`, lines 552–699):
 * Definition 4, Equation (4), Proposition 4.3: `fibLikeWordY`,
   `fibLikeWordY_def`, `fibLikeWordY_eq_map_fibonacciWordIter`, `length_fibLikeWordY`,
   `count_a_fibLikeWordY`, `count_b_fibLikeWordY`.
@@ -92,7 +92,7 @@ Corresponds to Section 4.5 (before Theorem 4.2) of `Main.tex`
 ## Formalization notes
 
 Two compiled-source discrepancies in Section 4.5 of `Main.tex`
-(`arXiv:2601.06150v1`) are recorded with explicit counterexamples and exact values:
+(`arXiv:2601.06150v2`) are recorded with explicit counterexamples and exact values:
 1. Following Definition 5 (`Main.tex:602`), $q_2 = a y_2 b$ is printed as `aababa`,
    whereas $y_2 = aba$ gives $q_2 = \mathrm{aabab}$ (`framedWordQ_two`,
    `framedWordQ_two_ne_aababa`).

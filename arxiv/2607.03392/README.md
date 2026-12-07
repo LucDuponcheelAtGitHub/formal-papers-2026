@@ -1,5 +1,7 @@
 # Scalable Differentially Private Data Compression via Diffusion and Stochastic Codes (`arXiv:2607.03392`)
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 (`v4.36.0`) formalization of all mathematical definitions, theorems, and appendix derivations in *Scalable Differentially Private Data Compression via Diffusion and Stochastic Codes* by Gergely Flamich, Öykü Sıla Güner, Yanxiao Liu, and Deniz Gündüz (`arXiv:2607.03392v1`).
 
 All declarations live under `namespace Papers.arxiv_2607_03392` and are proved unconditionally under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`) with zero `sorry`s and zero custom axioms, building directly on `Mathlib`, `TauCeti`, and `CslibFrontier`.

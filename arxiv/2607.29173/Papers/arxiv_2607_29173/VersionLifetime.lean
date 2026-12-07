@@ -32,7 +32,7 @@ import Mathlib.Tactic.Ring
 /-!
 # Probabilistic Lifetime Bound for MERIT's Version Counter
 
-This module formalizes Section 5.2 (`main.tex:688-700`, Eq. `(3)` `\label{eq:wrap-bound}`) of
+This module formalizes Section 5.2 (`main.tex:688-700`, Eq. `(3)`) of
 Zekai Wu et al., *"MERIT: Efficient In-Place Deletion for Dynamic Graph-Based Approximate Nearest
 Neighbor Indexes"* (`arXiv:2607.29173`).
 
@@ -395,6 +395,19 @@ theorem prob_maxSlotCount_ge_le {U n Vmax : ℕ} [NeZero n] (hU : 0 < U)
       Finset.sum_le_sum fun i _ ↦ prob_slotCount_ge_le hU hμ i
     _ = (n : ℝ) * Real.exp (-wrapRateFn (Vmax : ℝ) ((U : ℝ) / (n : ℝ))) := by
       simp
+
+/-- At `U = 0` increments and `V_max ≥ 1`, no slot can wrap around, so `Pr[max_i X_i ≥ V_max] = 0`
+(complementing the `0 < U` domain guard of `prob_maxSlotCount_ge_le`). -/
+theorem prob_maxSlotCount_ge_zero {n Vmax : ℕ} [NeZero n] (hV : 1 ≤ Vmax) :
+    ((uniformReusePMF 0 n).toOuterMeasure {ω | Vmax ≤ maxSlotCount ω}).toReal = 0 := by
+  have hempty : {ω : Fin 0 → Fin n | Vmax ≤ maxSlotCount ω} = ∅ := by
+    ext ω
+    simp only [Set.mem_ofPred_eq, Set.mem_empty_iff_false, iff_false, not_le]
+    have hzero : maxSlotCount ω = 0 := by
+      simp [maxSlotCount, slotCount]
+    omega
+  rw [hempty]
+  simp
 
 /-! ### Analytic properties and unique safe budget `μ_δ` (`main.tex:699`) -/
 

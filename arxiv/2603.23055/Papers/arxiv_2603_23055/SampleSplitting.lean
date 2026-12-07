@@ -20,9 +20,8 @@ import Mathlib.Probability.Distributions.Bernoulli
 /-!
 # Sample-Splitting Distributional Model Evaluation (SS-DME)
 
-Formalizes Section 3.1, Lemma 1 (`\label{theorem:validity_split}` / Appendix C
-`\label{app:proof_lemma_1}`), and Section 5.1.2 guaranteed KPI properties
-(`\label{eq:best_guaranteed_k}`) of Farzaneh and Simeone, *Post-Selection Distributional Model
+Formalizes Section 3.1, Lemma 1 (Appendix C), and Section 5.1.2 guaranteed KPI properties
+(Eq. (18)) of Farzaneh and Simeone, *Post-Selection Distributional Model
 Evaluation* (`arXiv:2603.23055v4`):
 
 * Evaluation-split Dvoretzky--Kiefer--Wolfowitz--Massart bound (`ss_dkw_bound`) and exact SS-DME
@@ -317,7 +316,7 @@ private lemma sum_measureReal_eq_finset_eq_one {ι Ω : Type*} [Fintype ι] [Mea
     _ = ∫ _ : Ω, (1 : ℝ) ∂μ := by rw [← hfun]
     _ = 1 := by simp
 
-/-- **Lemma 1** (`\label{theorem:validity_split}`, Appendix C `\label{app:proof_lemma_1}`):
+/-- **Lemma 1** (Section 3.1, Appendix C):
 For any measurable selection rule `Ksel : Ω → Finset ι` that is independent of each model's
 evaluation sample `(xEval k i)_{i ∈ κ k}`, the SS-DME confidence bands with width
 `ssWidth (Fintype.card (κ k)) δ` control the false coverage rate at level `δ`:
@@ -447,7 +446,7 @@ theorem ss_dme_fcr_le {ι Ω : Type*} [Finite ι]
     _ = δ * 1 := by rw [sum_measureReal_eq_finset_eq_one hKsel]
     _ = δ := mul_one δ
 
-/-- **Split-dataset specialization of Lemma 1** (`\label{theorem:validity_split}`): when
+/-- **Split-dataset specialization of Lemma 1** (Section 3.1): when
 pre-selection `Ksel = S ∘ DSel` depends only on a selection statistic/dataset `DSel : Ω → α`
 independent of each model's evaluation data `(xEval k i)_{i ∈ κ k}`, the SS-DME confidence bands
 satisfy `FCR ≤ δ`. -/
@@ -468,8 +467,8 @@ theorem ss_dme_fcr_le_of_split {ι Ω α : Type*} [Finite ι]
   ss_dme_fcr_le xEval hxEval hmap hindepEval (S ∘ DSel) (hS.comp hDSel)
     (fun k ↦ (hIndep k).comp hS measurable_id) hδ₀ hδ₁
 
-/-- **Partitioned selection/evaluation specialization of Lemma 1**
-(`\label{theorem:validity_split}`): when each model `k`'s dataset is partitioned into a selection
+/-- **Partitioned selection/evaluation specialization of Lemma 1** (Section 3.1):
+when each model `k`'s dataset is partitioned into a selection
 sample `xSel k : κSel k → Ω → ℝ` and an evaluation sample `xEval k : κEval k → Ω → ℝ` such that
 the combined selection dataset `fun ω j i ↦ xSel j i ω` is independent of each model's evaluation
 sample `fun ω i ↦ xEval k i ω`, any measurable selection rule `S` satisfies `FCR ≤ δ`. -/

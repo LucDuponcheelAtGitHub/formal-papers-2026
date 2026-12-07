@@ -26,7 +26,7 @@ import Mathlib.Topology.Algebra.InfiniteSum.Ring
 /-!
 # Critical-Strip Long Resonator, Euler Products, and Exact `S₁(σ)` / `S₂(σ)` Bounds
 
-Section 5 (Section 6 in v2) long-resonator construction, exact Euler-product identities, and
+Section 5 long-resonator construction, exact Euler-product identities, and
 non-asymptotic main-term plus Weil error bounds for `S₁(σ)` and `S₂(σ)` of Hossain
 (`arXiv:2609.18452v3`, `New_version.tex`), parametrized by $Y$-smooth exponent tuples.
 -/
@@ -48,7 +48,7 @@ namespace Papers.arxiv_2609_18452
 @[expose] noncomputable def betaQSigma (F : Type*) (σ b : ℝ) : ℝ :=
   b * Polynomial.polyZeta F (2 - σ) * (betaQ F b) ^ (σ - 1)
 
-/-- The diagonal resonator logarithm $\lambda(b) = \ln\frac{1 + b^2}{(1 - b^2)^2}$ (Section 6). -/
+/-- The diagonal resonator logarithm $\lambda(b) = \ln\frac{1 + b^2}{(1 - b^2)^2}$ (Section 5). -/
 @[expose] noncomputable def lambdaB (b : ℝ) : ℝ := Real.log ((1 + b ^ 2) / (1 - b ^ 2) ^ 2)
 
 /-- Definitional unfolding of `alphaQ`. -/
@@ -113,7 +113,7 @@ theorem lambdaB_add_two_mul_log_one_sub {b : ℝ} (hb0 : 0 ≤ b) (hb1 : b < 1) 
     (σ : ℝ) (Y₀ : ℕ) (P : F[X]) : ℝ :=
   ∑ Q ∈ monicIrreduciblesLeFinset F Y₀, (quadChar P Q : ℝ) / (polyNorm Q : ℝ) ^ σ
 
-/-- Long resonator `R_P = ∏_{deg Q ≤ Y} (1 - b χ_P(Q))⁻¹` from Section 6. -/
+/-- Long resonator `R_P = ∏_{deg Q ≤ Y} (1 - b χ_P(Q))⁻¹` from Section 5. -/
 @[expose] noncomputable def critResonator (F : Type*) [Field F] [Finite F]
     (Y : ℕ) (b : ℝ) (P : F[X]) : ℝ :=
   ∏ Q ∈ monicIrreduciblesLeFinset F Y, (1 - b * (quadChar P Q : ℝ))⁻¹
@@ -167,7 +167,7 @@ theorem critResonator_le {Y : ℕ} {b : ℝ} (hb0 : 0 ≤ b) (hb1 : b < 1) (P : 
     (fun Q _ ↦ inv_anti₀ h1mb (by nlinarith [hchi Q]))).trans_eq
     (by rw [Finset.prod_const, monicIrreducibleCountLe_def])
 
-/-- Pointwise square upper bound `R_P ^ 2 ≤ (1 - b)⁻¹ ^ (2 * Π_q(Y))` (Eq. (6.15)). -/
+/-- Pointwise square upper bound `R_P ^ 2 ≤ (1 - b)⁻¹ ^ (2 * Π_q(Y))` (Eq. (5.16)). -/
 theorem critResonator_sq_le {Y : ℕ} {b : ℝ} (hb0 : 0 ≤ b) (hb1 : b < 1) (P : F[X]) :
     critResonator F Y b P ^ 2 ≤ (1 - b)⁻¹ ^ (2 * monicIrreducibleCountLe F Y) :=
   (pow_le_pow_left₀ (critResonator_pos hb0 hb1 P).le (critResonator_le hb0 hb1 P) 2).trans_eq
@@ -179,7 +179,7 @@ theorem critS1_pos {N Y : ℕ} {b : ℝ} (hb0 : 0 ≤ b) (hb1 : b < 1)
   Finset.sum_pos (fun P _ ↦ sq_pos_of_pos (critResonator_pos hb0 hb1 P))
     (Finset.card_pos.mp (by rwa [card_monicIrreduciblesFinset]))
 
-/-- Averaging inequality (Eq. (6.3)): there exists `P ∈ P_N` with `S_P(σ, Y₀) ≥ S₂ / S₁`. -/
+/-- Averaging inequality (Eq. (5.3)): there exists `P ∈ P_N` with `S_P(σ, Y₀) ≥ S₂ / S₁`. -/
 theorem exists_primeLogApprox_ge_div {N : ℕ} {σ : ℝ} {Y₀ Y : ℕ} {b : ℝ}
     (hb0 : 0 ≤ b) (hb1 : b < 1) (hN : 0 < monicIrreducibleCount F N) :
     ∃ P ∈ monicIrreduciblesFinset F N,
@@ -405,7 +405,7 @@ private lemma hasSum_even_add_pow {b : ℝ} (hb0 : 0 ≤ b) (hb1 : b < 1) :
       Nat.not_odd_iff_even.mpr hn]
   · simp [hm, hn, hm.add_odd hn, Nat.not_even_iff_odd.mpr hm, pow_add]
 
-/-- **Resonator Euler-Product Identity (Eq. (6.3))**: `∑_e r(M_e) χ_P(M_e) = R_P`. -/
+/-- **Resonator Euler-Product Identity (Section 5)**: `∑_e r(M_e) χ_P(M_e) = R_P`. -/
 theorem hasSum_critResonator (h2 : (2 : F) ≠ 0) {P : F[X]} (hP : P.Monic)
     (Y : ℕ) {b : ℝ} (hb0 : 0 ≤ b) (hb1 : b < 1) :
     HasSum (fun e : ↑(monicIrreduciblesLeFinset F Y) → ℕ ↦
@@ -490,7 +490,7 @@ theorem hasSum_natDegree_mul_critWeightExp (Y : ℕ) {b : ℝ} (hb0 : 0 ≤ b) (
   rw [smoothPoly_natDegree e, Nat.cast_sum, Finset.sum_mul]
   exact Finset.sum_congr rfl fun Q _ ↦ by rw [Nat.cast_mul]; ring
 
-/-- **Diagonal Square Sum (Eq. (6.9))**:
+/-- **Diagonal Square Sum (Eq. (5.9))**:
 `∑_{M, N : M N = □} r(M) r(N) = ((1 + b ^ 2) / (1 - b ^ 2) ^ 2) ^ Π_q(Y)`. -/
 theorem hasSum_critWeightExp_sq_diag [DecidablePred (IsSquare : F[X] → Prop)]
     (Y : ℕ) {b : ℝ} (hb0 : 0 ≤ b) (hb1 : b < 1) :
@@ -699,7 +699,7 @@ private lemma abs_sum_quadChar_mul_critResonator_sq_sub_diag_le (h2 : (2 : F) �
   exact ((norm_tsum_le_tsum_norm hDiff_norm).trans
     (hDiff_norm.tsum_le_tsum hpt hMaj.summable)).trans_eq (by rw [hMaj.tsum_eq]; ring)
 
-/-- **Exact Non-Asymptotic Estimate for `S₁(σ)` (Eq. (6.8))**: explicit diagonal main term plus
+/-- **Exact Non-Asymptotic Estimate for `S₁(σ)` (Eq. (5.8))**: explicit diagonal main term plus
 Weil error bound with sharp constant `4`, valid for `(2 : F) ≠ 0`, `0 ≤ b < 1`, and `Y < N`. -/
 theorem critS1_sub_main_abs_le (h2 : (2 : F) ≠ 0) {N Y : ℕ} {b : ℝ}
     (hb0 : 0 ≤ b) (hb1 : b < 1) (hYN : Y < N) :
@@ -726,7 +726,7 @@ theorem critS1_sub_main_abs_le (h2 : (2 : F) ≠ 0) {N Y : ℕ} {b : ℝ}
     natDegree_one, Nat.cast_zero, add_zero] at hbound
   exact hbound.trans_eq (by ring)
 
-/-- **Exact Non-Asymptotic Lower Bound for `S₂(σ)` (Eq. (6.7))**: explicit diagonal main term minus
+/-- **Exact Non-Asymptotic Lower Bound for `S₂(σ)` (Eq. (5.7))**: explicit diagonal main term minus
 Weil error bound, valid for `(2 : F) ≠ 0`, `0 ≤ b < 1`, any `σ : ℝ`, and `Y ≤ Y₀ < N`. -/
 theorem critS2_ge_main_sub_err (h2 : (2 : F) ≠ 0) {N : ℕ} {σ : ℝ} {Y₀ Y : ℕ} {b : ℝ}
     (hb0 : 0 ≤ b) (hb1 : b < 1) (hYY₀ : Y ≤ Y₀) (hY₀N : Y₀ < N) :

@@ -1,7 +1,7 @@
 module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Damian Siejwa, "Closure operators on
-   semilattice-ordered semigroups and spectrality of induced operations", arXiv:2607.25674 (v1),
+   semilattice-ordered semigroups and spectrality of induced operations", arXiv:2607.25674 (v2),
    https://arxiv.org/abs/2607.25674. Original paper copyright (c) 2026 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -21,7 +21,7 @@ import Mathlib.Order.Interval.Finset.Nat
 
 This module formalizes Section 4.2 (Subsection *The identity closure operator*,
 `main.tex:427-491`) of Damian Siejwa, *Closure operators on semilattice-ordered semigroups and
-spectrality of induced operations* (`arXiv:2607.25674v1`):
+spectrality of induced operations* (`arXiv:2607.25674v2`):
 
 1. Finite decomposition property and spectrality (`decompSet`, `HasFiniteDecomposition`,
    `spectrality_is_equivalent_to_finite_decomposition_property`): for `X = P(S)` (`cl = id`),
@@ -61,7 +61,7 @@ spectrality of induced operations* (`arXiv:2607.25674v1`):
 
 ## Source correspondence
 
-- `main.tex` (`arXiv:2607.25674v1`), Section 4.2
+- `main.tex` (`arXiv:2607.25674v2`), Section 4.2
   (`main.tex:427-491`):
   - Definition 4.16 (`main.tex:429-431`): `decompSet`, `HasFiniteDecomposition`.
   - Theorem 4.17 (`\label{spectrality_is_equivalent_to_finite_decomposition_property}`,

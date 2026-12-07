@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Yoshiki Fukusumi, Shuma Nakashiba,
    "Difference between pair creation and anomaly matching: Nontrivial aspects of invertible
-   symmetries and defects in $SU(N)$ models", arXiv:2610.21478 (v1),
+   symmetries and defects in $SU(N)$ models", arXiv:2610.21478 (v2),
    https://arxiv.org/abs/2610.21478. Original paper copyright (c) 2026 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -26,7 +26,7 @@ import Mathlib.Tactic.Ring
 Formalizes all explicit $SU(N)_K$ reduction tables, the Section 4 charge quotient structure,
 the $SU(5)_2 \to SU(5)_1$ anomaly-versus-pairing separation, Appendix A lower-$N$ cases
 ($SU(N)_N$ and $N = 2, 3, 4$), and counterexamples/sharp formulations for minor source
-discrepancies in Fukusumi--Nakashiba (`arXiv:2610.21478v1`).
+discrepancies in Fukusumi--Nakashiba (`arXiv:2610.21478v2`).
 
 ## Main declarations
 
@@ -51,7 +51,7 @@ discrepancies in Fukusumi--Nakashiba (`arXiv:2610.21478v1`).
 
 ## Source correspondence
 
-- `anomaly_pairing_v5.tex` (`arXiv:2610.21478v1`):
+- `anomaly_pairing_v5.tex` (`arXiv:2610.21478v2`):
   - Sec. 3.1 (lines 318--350, Eqs. (30)--(36)): `su7_to_su7_one_pairing`,
     `hasPairing_seven_iff_isAnomalyMatched`, `isAntiChiralPairing_seven_three_two`.
   - Sec. 4 (`\label{anomaly_matching_equation}`, lines 361--394, Eqs. (38), (41), (42)):

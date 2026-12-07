@@ -18,7 +18,7 @@ import PaperLib.Analysis.Variational.InfimalConvolution
 # Proximal Point Algorithms on the Quadratic Elementary Class
 
 Formalization of Appendix A of Bednarczuk and Tran, *Primal-Dual algorithms for Abstract convex
-functions with respect to quadratic functions* (`arXiv:2601.07076v2`, lines 1323–1474), studying
+functions with respect to quadratic functions* (`arXiv:2601.07076v1`, lines 1323–1474), studying
 proximal algorithms on `WithLp 2 (ℝ × X)` for `h : WithLp 2 (ℝ × X) → EReal` via
 `primalSubdifferential`.
 

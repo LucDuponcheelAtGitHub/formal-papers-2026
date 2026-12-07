@@ -1,8 +1,8 @@
 module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Muskan Khaneja, Prasant Singh, "Minimum
-   Schubert Codewords and Second-Minimum Grassmann Codewords", arXiv:2609.04916 (v1),
-   https://arxiv.org/abs/2609.04916v1. Public domain dedication under CC0 1.0
+   Schubert Codewords and Second-Minimum Grassmann Codewords", arXiv:2609.04916 (v2),
+   https://arxiv.org/abs/2609.04916v2. Public domain dedication under CC0 1.0
    (https://creativecommons.org/publicdomain/zero/1.0/), provided without warranties (see
    https://creativecommons.org/publicdomain/zero/1.0/legalcode). Modifications: formalized in
    Lean 4; no endorsement by the original authors is implied. See
@@ -18,13 +18,13 @@ import TauCeti.LinearAlgebra.ExteriorAlgebra.Contraction
 import TauCeti.LinearAlgebra.LinearIndependent.Fin
 
 /-!
-# Kernel of $\mathrm{Ev}_\theta$, Theorem 4.1 (`2a`), and Errata Counterexamples for Theorem 4.3
+# Kernel of $\mathrm{Ev}_\theta$, Theorem 4.1 (`2a`), and Counterexamples for Theorem 4.3
 
 This module formalizes the kernel characterization of $\mathrm{Ev}_\theta$, the projection-wedge
-and bivector-rank invariance lemmas, Theorem 4.1 (`2a`, sharp form), and the erratum
-counterexamples to the unguarded form of Theorem 4.3 (`2b`) from Section 4 of Muskan Khaneja and
-Prasant Singh, *Minimum Schubert Codewords and Second-Minimum Grassmann Codewords*
-(`arXiv:2609.04916v1`), under standard Lean axioms.
+and bivector-rank invariance lemmas, Theorem 4.1 (`2a`, sharp form), and the counterexamples
+to the unguarded form of Theorem 4.3 (`2b`) from Section 4 of Muskan Khaneja and Prasant
+Singh, *Minimum Schubert Codewords and Second-Minimum Grassmann Codewords*
+(`arXiv:2609.04916v2`), under standard Lean axioms.
 
 ## Main declarations
 
@@ -648,11 +648,11 @@ theorem exists_wedge_bivectorRank_four_of_second_min
 
 end TheoremTwoA
 
-section ErrataTheoremFourThree
+section CounterexamplesTheoremFourThree
 
 universe u v
 
-/-- **Erratum counterexample 1 for unguarded Theorem 4.3 (`2b`)**: over any finite field
+/-- **Counterexample 1 for unguarded Theorem 4.3 (`2b`)**: over any finite field
 $\mathbb{F}_q$ with $\ell = 2, m = 5$, taking $v_1 = b_0$ and
 $\xi = b_0 \wedge b_1 + b_2 \wedge b_3$ (rank $4$) yields a completely decomposable nonzero form
 $f = v_1 \wedge \xi = b_0 \wedge b_2 \wedge b_3 \in \bigwedge^3 V$ whose codeword has minimum weight
@@ -711,7 +711,7 @@ theorem counterexample_theorem43_unguarded_decomposable
     omega
   exact ⟨v, ξ, hv, hξ, hf_dec, hwt_f, hne⟩
 
-/-- **Erratum counterexample 2 for unguarded Theorem 4.3 (`2b`)**: over any finite field
+/-- **Counterexample 2 for unguarded Theorem 4.3 (`2b`)**: over any finite field
 $\mathbb{F}_q$ with $\ell = 2, m = 6$, taking $v_1 = b_0, v_2 = b_2$ and
 $\xi = b_0 \wedge b_1 + b_2 \wedge b_3$ (rank $4$) yields $f = v_1 \wedge v_2 \wedge \xi = 0$,
 whose codeword has weight $0 \ne q^6(q^2 + 1)$. -/
@@ -775,6 +775,6 @@ theorem counterexample_theorem43_unguarded_zero
     exact hpos.ne
   exact ⟨v, ξ, hv, hξ, hf_zero, hwt_f, hne⟩
 
-end ErrataTheoremFourThree
+end CounterexamplesTheoremFourThree
 
 end Papers.arxiv_2609_04916

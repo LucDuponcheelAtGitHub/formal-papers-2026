@@ -2,7 +2,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Swati Gupta, Tianjiao Li, "When is a better
    LLM worth paying for? Stochastic Optimization with Switching Mixed-Fidelity Oracles",
-   arXiv:2610.21139, https://arxiv.org/abs/2610.21139. Original paper copyright (c) 2026 the
+   arXiv:2610.21139v1, https://arxiv.org/abs/2610.21139. Original paper copyright (c) 2026 the
    author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided
    without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
    Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
@@ -27,7 +27,7 @@ import Mathlib.Analysis.Calculus.Deriv.Pow
 Unconditional, genuinely non-degenerate witness theorems on `EuclideanSpace ℝ (Fin 2)` and
 two-oracle pools `Fin 2` (`x₀ ≠ xStar`, distinct positive costs, biases, and variances) for all
 main theorems and subroutines in Swati Gupta and Tianjiao Li, *When is a better LLM worth paying
-for? Stochastic Optimization with Switching Mixed-Fidelity Oracles*, `arXiv:2610.21139`
+for? Stochastic Optimization with Switching Mixed-Fidelity Oracles*, `arXiv:2610.21139v1`
 (`main_arXiv.tex`), proved under standard Lean axioms.
 
 ## Main declarations
@@ -779,9 +779,10 @@ theorem biasedSge_nonvacuity_witness :
 
 /-- Unconditional non-vacuity witness for Proposition 1, Remark 1, and Section 4
 (`knownBias_nonvacuity_witness`): on `EuclideanSpace ℝ (Fin 2)` with a concrete 2-oracle pool
-`Fin 2` (distinct positive costs `1 ≠ 10` and biases `1/8000 ≠ 1/6000`), `y₀ = single 0 1 ≠ 0`,
-`R₀ = 1`, and `ε = 1/4`, stagewise convergence, `ε`-convergence, strict domination of oracle `1` by
-oracle `0`, and break-even price competitiveness all hold. -/
+`Fin 2` (distinct positive costs `1 ≠ 10` and biases `1/8000 ≠ 1/6000`), non-constant initial
+random state `y₀ : Fin 2 → EuclideanSpace ℝ (Fin 2)` (`y₀ 0 = single 0 1 ≠ 0`), `R₀ = 1`, and
+`ε = 1/4`, stagewise convergence, `ε`-convergence, strict domination of oracle `1` by oracle `0`,
+and break-even price competitiveness all hold. -/
 theorem knownBias_nonvacuity_witness :
     let ν : Measure (Fin 2) := (1 / 2 : ℝ≥0∞) • Measure.dirac 0 + (1 / 2 : ℝ≥0∞) • Measure.dirac 1
     let νs := Measure.infinitePi fun _ : ℕ ↦ ν
@@ -795,22 +796,23 @@ theorem knownBias_nonvacuity_witness :
     let T : ℝ → Fin 2 → ℝ := fun R lam ↦ (sgeIterCount 1 1 (cL lam) (sigmaSq lam) R : ℝ)
     let Treal : ℝ → Fin 2 → ℝ := fun R lam ↦ sgeComplexity 1 1 (cL lam) (sigmaSq lam) R
     let contract := sgeContractSubroutine X Set.univ_nonempty isClosed_univ convex_univ 1 1 soPool
-    let y₀ : Unit → EuclideanSpace ℝ (Fin 2) := fun _ ↦ EuclideanSpace.single 0 1
+    let y₀ : Fin 2 → EuclideanSpace ℝ (Fin 2) :=
+      fun i ↦ if i = 0 then EuclideanSpace.single 0 1 else -(EuclideanSpace.single 0 1)
     let R₀ : ℝ := 1
     let ε : ℝ := 1 / 4
-    IsProbabilityMeasure ν ∧ y₀ () ≠ 0 ∧
+    IsProbabilityMeasure ν ∧ y₀ 0 ≠ 0 ∧
       0 < cost 0 ∧ 0 < cost 1 ∧ cost 0 ≠ cost 1 ∧
       0 < bias 0 ∧ 0 < bias 1 ∧ bias 0 ≠ bias 1 ∧
       (∀ (s : ℕ) (hne : ∀ j < s,
         (admissibleOracles pool bias (sgeBiasAdm 1) (stageRadius R₀ j)).Nonempty),
         s ≤ Nat.ceil (Real.logb 2 (R₀ ^ 2 / ε)) →
         ∫ ω, ‖knownBiasIter pool bias (sgeBiasAdm 1) cost T contract R₀ y₀ s hne ω - 0‖ ^ 2
-          ∂(stageProdMeasure (Measure.dirac ()) νs s) ≤ R₀ ^ 2 / (2 : ℝ) ^ s) ∧
+          ∂(stageProdMeasure ν νs s) ≤ R₀ ^ 2 / (2 : ℝ) ^ s) ∧
       (∀ hne : ∀ j < Nat.ceil (Real.logb 2 (R₀ ^ 2 / ε)),
           (admissibleOracles pool bias (sgeBiasAdm 1) (stageRadius R₀ j)).Nonempty,
         ∫ ω, ‖knownBiasIter pool bias (sgeBiasAdm 1) cost T contract R₀ y₀
             (Nat.ceil (Real.logb 2 (R₀ ^ 2 / ε))) hne ω - 0‖ ^ 2
-          ∂(stageProdMeasure (Measure.dirac ()) νs (Nat.ceil (Real.logb 2 (R₀ ^ 2 / ε)))) ≤ ε) ∧
+          ∂(stageProdMeasure ν νs (Nat.ceil (Real.logb 2 (R₀ ^ 2 / ε)))) ≤ ε) ∧
       (∀ hne : (admissibleOracles pool bias (sgeBiasAdm 1) (stageRadius R₀ 0)).Nonempty,
         selectKnownBiasOracle pool bias (sgeBiasAdm 1) cost Treal (stageRadius R₀ 0) hne ≠ 1) ∧
       (∀ hcomp : ((admissibleOracles pool bias (sgeBiasAdm 1) (stageRadius R₀ 0)).erase 0).Nonempty,
@@ -825,9 +827,10 @@ theorem knownBias_nonvacuity_witness :
   change ∀ lam, IsMixedFidelityOracle ν Set.univ quadObj (quadObj 0) (soPool lam) at hso
   have hsub := sgeContract_isDistanceContractionSubroutine Set.univ_nonempty isClosed_univ
     convex_univ quadObj_ssc (Set.mem_univ 0) quadObj_isMinOn quadObj_grad_zero soPool hso
-  have hy₀_sq : ∫ ω, ‖y₀ ω - 0‖ ^ 2 ∂(Measure.dirac ()) ≤ R₀ ^ 2 := by
-    rw [integral_dirac]
+  have hy₀_sq : ∫ ω, ‖y₀ ω - 0‖ ^ 2 ∂ν ≤ R₀ ^ 2 := by
+    rw [integral_unif2 ν rfl]
     simp [y₀, R₀, PiLp.norm_single]
+    norm_num
   have hdom : sgeStageCost (cost 0) 1 1 (cL 0) (sigmaSq 0) (stageRadius R₀ 0) <
       sgeStageCost (cost 1) 1 1 (cL 1) (sigmaSq 1) (stageRadius R₀ 0) := by
     refine sgeStageCost_lt_of_strict_domination (by dsimp only [cost, soPool]; rw [hc0]; norm_num)
@@ -852,11 +855,11 @@ theorem knownBias_nonvacuity_witness :
     by dsimp only [bias, soPool]; rw [hb1]; norm_num,
     by dsimp only [bias, soPool]; rw [hb0, hb1]; norm_num, ?_, ?_, ?_, ?_⟩
   · intro s hne _
-    exact (knownBias_stagewise_convergence hsub zero_lt_one measurable_const
-      (fun _ ↦ Set.mem_univ _) (integrable_dirac (by simp)) hy₀_sq s hne).2.2.2
+    exact (knownBias_stagewise_convergence hsub zero_lt_one (measurable_of_finite y₀)
+      (fun _ ↦ Set.mem_univ _) (integrable_unif2 ν _) hy₀_sq s hne).2.2.2
   · intro hne
-    exact knownBias_eps_convergence hsub zero_lt_one (by norm_num) measurable_const
-      (fun _ ↦ Set.mem_univ _) (integrable_dirac (by simp)) hy₀_sq hne
+    exact knownBias_eps_convergence hsub zero_lt_one (by norm_num) (measurable_of_finite y₀)
+      (fun _ ↦ Set.mem_univ _) (integrable_unif2 ν _) hy₀_sq hne
   · intro hne
     exact sge_strict_domination (Finset.mem_univ 0)
       (by dsimp only [bias, soPool]; rw [hb0, hb1]; norm_num) hdom hne
@@ -879,22 +882,24 @@ theorem knownBias_nonvacuity_witness :
 /-- Unconditional non-vacuity witness for Proposition 3 and Theorem 2
 (`rr_and_rrSge_nonvacuity_witness`): on `EuclideanSpace ℝ (Fin 2)` with `μ = 1, L = 2`
 (`rrLevelCount 1 2 = 2`), `f(x) = ‖x‖² / 2` (`IsSmoothStronglyConvex 1 2 f` via `.mono`),
-`X = Set.univ`, `xStar = 0`, `y₀ = single 0 1 ≠ 0`, and `R = 1`, `rr_pg_reduction`,
-`rrSge_pg_reduction`, and `rrSge_isPGReductionSubroutine` all hold. -/
+`X = Set.univ`, `xStar = 0`, non-constant `Y : Fin 2 → EuclideanSpace ℝ (Fin 2)`
+(`Y 0 = single 0 1 ≠ 0`), and `R = 1`, `rr_pg_reduction`, `rrSge_pg_reduction`, and
+`rrSge_isPGReductionSubroutine` all hold. -/
 theorem rr_and_rrSge_nonvacuity_witness :
     let ν : Measure (Fin 2) := (1 / 2 : ℝ≥0∞) • Measure.dirac 0 + (1 / 2 : ℝ≥0∞) • Measure.dirac 1
     let P_rr := Measure.infinitePi fun _ : ℕ ↦ Measure.infinitePi fun _ : ℕ ↦ ν
-    let P := (Measure.dirac ()).prod P_rr
+    let P := ν.prod P_rr
     let X : Set (EuclideanSpace ℝ (Fin 2)) := Set.univ
     let f : EuclideanSpace ℝ (Fin 2) → ℝ := fun x ↦ ‖x‖ ^ 2 / 2
     let soPool := twoOraclePool
     let so := soPool 0
-    let Y : Unit → EuclideanSpace ℝ (Fin 2) := fun _ ↦ EuclideanSpace.single 0 1
+    let Y : Fin 2 → EuclideanSpace ℝ (Fin 2) :=
+      fun i ↦ if i = 0 then EuclideanSpace.single 0 1 else -(EuclideanSpace.single 0 1)
     let R : ℝ := 1
-    let xHat : ℕ → Unit × (ℕ → (ℕ → Fin 2)) → EuclideanSpace ℝ (Fin 2) :=
+    let xHat : ℕ → Fin 2 × (ℕ → (ℕ → Fin 2)) → EuclideanSpace ℝ (Fin 2) :=
       fun j p ↦ rrSgeIterate X Set.univ_nonempty isClosed_univ convex_univ 1 2 so R (Y p.1) p.2 j
     let yHat := xHat (rrLevelCount 1 2)
-    IsProbabilityMeasure ν ∧ Y () ≠ 0 ∧ rrLevelCount 1 2 = 2 ∧
+    IsProbabilityMeasure ν ∧ Y 0 ≠ 0 ∧ rrLevelCount 1 2 = 2 ∧
       IsSmoothStronglyConvex 1 2 f ∧
       (∫ p, ‖projGradMapCanonical X Set.univ_nonempty isClosed_univ convex_univ 2 f (yHat p)‖ ∂P ≤
         (2 + Real.sqrt 2) * ∑ j ∈ Finset.Icc 1 (rrLevelCount 1 2 - 1),
@@ -923,23 +928,24 @@ theorem rr_and_rrSge_nonvacuity_witness :
   have hadm : rrSgeBiasAdm 1 2 R so.bias := by
     rw [rrSgeBiasAdm_iff, hS, rrBiasConst_def, show so.bias = 1 / 8000 from hb0]
     norm_num [R]
-  have hy_sq : ∫ ω₀, ‖Y ω₀ - 0‖ ^ 2 ∂(Measure.dirac ()) ≤ R ^ 2 := by
-    rw [integral_dirac]
+  have hy_sq : ∫ ω₀, ‖Y ω₀ - 0‖ ^ 2 ∂ν ≤ R ^ 2 := by
+    rw [integral_unif2 ν rfl]
     simp [Y, R, PiLp.norm_single]
+    norm_num
   have hacc : ∀ j ∈ Finset.Icc 1 (rrLevelCount 1 2), _ := fun j hj ↦
     rrSge_level_accuracy Set.univ_nonempty isClosed_univ convex_univ hf12 (Set.mem_univ 0)
       quadObj_isMinOn quadObj_grad_zero (hso 0) zero_lt_one hadm
-      measurable_const (fun _ ↦ Set.mem_univ _) (memLp_const _) hy_sq hj
+      (measurable_of_finite Y) (fun _ ↦ Set.mem_univ _) (memLp_unif2 ν Y 2) hy_sq hj
   have hx_meas : ∀ j, Measurable (xHat j) := fun j ↦
     (measurable_rrSgeIterate_uncurry X Set.univ_nonempty isClosed_univ convex_univ 1 2
       (hso 0).measurable_uncurry_query R j).comp
-      ((measurable_const (a := Y ())).prodMk measurable_snd)
+      (((measurable_of_finite Y).comp measurable_fst).prodMk measurable_snd)
   have hrr := rr_pg_reduction Set.univ_nonempty isClosed_univ convex_univ hf12 (xHat := xHat)
     (δ := rrTargetGap 1 2 R) (fun _ _ _ ↦ Set.mem_univ _) (fun i _ ↦ hx_meas i)
     (fun i hi ↦ (hacc i hi).2.1) (fun i hi ↦ (hacc i hi).2.2)
   have hrrSge := rrSge_pg_reduction Set.univ_nonempty isClosed_univ convex_univ hf12
     (Set.mem_univ 0) quadObj_isMinOn quadObj_grad_zero (hso 0) zero_lt_one
-    hadm measurable_const (fun _ ↦ Set.mem_univ _) (memLp_const _) hy_sq
+    hadm (measurable_of_finite Y) (fun _ ↦ Set.mem_univ _) (memLp_unif2 ν Y 2) hy_sq
   have hsubPG := rrSge_isPGReductionSubroutine Set.univ_nonempty isClosed_univ convex_univ hf12
     (Set.mem_univ 0) quadObj_isMinOn quadObj_grad_zero soPool hso
   exact ⟨this, glmXStar_ne_zero, hS, hf12, hrr, hrrSge, hsubPG⟩

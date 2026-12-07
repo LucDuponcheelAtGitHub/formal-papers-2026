@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
 Adapted (AI-generated Lean 4 formalization) from: Harrison Lemley and David Chew,
 "The sum-product conjecture holds for fixed-field lattice product constructions",
-arXiv:2610.26737 (v1), https://arxiv.org/abs/2610.26737. Original paper copyright (c) 2026
+arXiv:2610.26737 (v2), https://arxiv.org/abs/2610.26737. Original paper copyright (c) 2026
 the author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/),
 provided without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
 Modifications: mathematical statements and proofs translated and formalized in Lean 4;
@@ -69,20 +69,20 @@ all $t \in M$.
 
 ## Source correspondence
 
-Anchored to `arXiv:2610.26737v1` (`main.tex`):
-* Section 3.1, Definition 3.2 (`\label{def:unrep}`): `Papers.arxiv_2610_26737.addSum`,
+Anchored to `arXiv:2610.26737v2` (`main.tex`):
+* Section 3.1, Definition 3.2: `Papers.arxiv_2610_26737.addSum`,
   `Papers.arxiv_2610_26737.unorderedPairs`, `Papers.arxiv_2610_26737.unorderedRepSet`,
   `Papers.arxiv_2610_26737.unorderedRepCount`, `Papers.arxiv_2610_26737.unorderedCollisionExcess`,
   `Papers.arxiv_2610_26737.cast_int_unorderedCollisionExcess_eq_finsum_max`,
   `Papers.arxiv_2610_26737.cast_real_unorderedCollisionExcess_eq_finsum_max`.
-* Section 3.1, Lemma 3.3 (`\label{lem:collision-identity}`):
+* Section 3.1, Lemma 3.3:
   `Papers.arxiv_2610_26737.two_mul_ncard_add_self_add_unorderedCollisionExcess`,
   `Papers.arxiv_2610_26737.ncard_add_self_eq_sub_unorderedCollisionExcess`,
   `Papers.arxiv_2610_26737.ncard_add_self_div_sq_eq`.
-* Section 3.1, Lemma 3.4 (`\label{lem:adjoin-zero}`):
+* Section 3.1, Lemma 3.4:
   `Papers.arxiv_2610_26737.unorderedCollisionExcess_insert_zero_le`,
   `Papers.arxiv_2610_26737.unorderedCollisionExcess_le_sdiff_zero`.
-* Section 3.4, Proposition 3.8 (`\label{prop:collision-bound}`, good/bad pair decomposition):
+* Section 3.4, Proposition 3.8 (good/bad pair decomposition):
   `Papers.arxiv_2610_26737.unorderedCollisionExcess_le_ncard_filter_of_injOn_compl`.
 
 ## Formalization notes

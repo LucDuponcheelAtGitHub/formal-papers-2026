@@ -1,16 +1,18 @@
-# Formalization of `arXiv:2609.29567`
+# Formalization of `arXiv:2609.29567v1`
 
-Lean 4 formalization of Manh Tuan Hoang, *"A Mathematical Study of an SIS Epidemic Model: Global Asymptotic Stability Analysis and Construction of Nonstandard Numerical Schemes"* (`arXiv:2609.29567`).
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
+Lean 4 formalization of Manh Tuan Hoang, *"A Mathematical Study of an SIS Epidemic Model: Global Asymptotic Stability Analysis and Construction of Nonstandard Numerical Schemes"* (`arXiv:2609.29567v1`).
 
 ## Formalization Notes
 
-Source: Manh Tuan Hoang, *"A Mathematical Study of an SIS Epidemic Model: Global Asymptotic Stability Analysis and Construction of Nonstandard Numerical Schemes"*, `arXiv:2609.29567` (`Hoang_BookChapter_August2026.tex`).
+Source: Manh Tuan Hoang, *"A Mathematical Study of an SIS Epidemic Model: Global Asymptotic Stability Analysis and Construction of Nonstandard Numerical Schemes"*, `arXiv:2609.29567v1` (`Hoang_BookChapter_August2026.tex`).
 
 ### 1. Exponential Denominator Threshold Condition (Section 3.1, Line 510)
 
 - **Source statement**: Following Eq. (3.7) ($\phi(\Delta t) < \phi_{DC} := \min\{\phi_P, \phi_{LAS}\}$ for all $\Delta t > 0$), line 510 states:
   $$\phi(h) = \dfrac{1 - e^{-ch}}{c}, \quad c > \dfrac{1}{\phi_{DC}^{-1}}.$$
-- **Mathematical issue**: Since $1 / \phi_{DC}^{-1} = \phi_{DC}$, the stated inequality $c > 1 / \phi_{DC}^{-1}$ simplifies to $c > \phi_{DC}$, which is insufficient whenever $0 < \phi_{DC} < 1$. Because $\lim_{h \to \infty} (1 - e^{-ch})/c = 1/c$, the condition $(1 - e^{-ch})/c < \phi_{DC}$ holds for all $h > 0$ if and only if $c > \phi_{DC}^{-1}$ (i.e., $c > 1 / \phi_{DC}$).
+- **Mathematical issue**: Since $1 / \phi_{DC}^{-1} = \phi_{DC}$, the stated inequality $c > 1 / \phi_{DC}^{-1}$ simplifies to $c > \phi_{DC}$, which is insufficient whenever $0 < \phi_{DC} < 1$. Because $(1 - e^{-ch})/c$ strictly increases to $1/c$ as $h \to \infty$, the condition $(1 - e^{-ch})/c < \phi_{DC}$ holds for all $h > 0$ if and only if $c \ge \phi_{DC}^{-1}$ (i.e., $c \ge 1 / \phi_{DC}$), with $c > \phi_{DC}^{-1}$ being a sufficient condition matching the intended strict-inequality repair.
 - **Counterexample (`Papers.arxiv_2609_29567.not_expPhi1_lt_of_gt_threshold`)**: In `Papers/arxiv_2609_29567/NSFDFirstOrder.lean`, for every $0 < \phi_{DC} < 1$, taking $c = 1 > \phi_{DC} = 1 / \phi_{DC}^{-1}$ and $h = \ln(2 / (1 - \phi_{DC})) > 0$ gives
   $$\phi(h) = 1 - \dfrac{1 - \phi_{DC}}{2} = \dfrac{1 + \phi_{DC}}{2} > \phi_{DC}.$$
 - **Repair (`Papers.arxiv_2609_29567.expPhi1_lt_of_inv_lt`)**: Replacing $c > 1 / \phi_{DC}^{-1}$ with $c > \phi_{DC}^{-1}$ ensures $(1 - e^{-ch})/c < c^{-1} < \phi_{DC}$ for every $h > 0$.
@@ -25,7 +27,7 @@ Source: Manh Tuan Hoang, *"A Mathematical Study of an SIS Epidemic Model: Global
 - **Title**: *A Mathematical Study of an SIS Epidemic Model: Global Asymptotic Stability Analysis and Construction of Nonstandard Numerical Schemes*
 - **Author(s)**: Manh Tuan Hoang
 - **Copyright**: Copyright © 2026 Manh Tuan Hoang (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2609.29567 (`arXiv:2609.29567`); arXiv math.NA (2026)
+- **Source**: https://arxiv.org/abs/2609.29567v1 (`arXiv:2609.29567v1`); arXiv math.NA (2026)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` are an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
@@ -43,6 +45,6 @@ Source: Manh Tuan Hoang, *"A Mathematical Study of an SIS Epidemic Model: Global
 
 ## Formalization Scope
 
-- All theorem statements and proofs in Sections 1–3 and all analytical parameter sets and equilibrium computations in Section 4 (Examples 1–3) of `Hoang_BookChapter_August2026.tex` (`arXiv:2609.29567`) are formalized inside `namespace Papers.arxiv_2609_29567`. Numerical trajectory plots in Section 4 are empirical simulations without theorem statements and are out of scope.
+- All theorem statements and proofs in Sections 1–3 and all analytical parameter sets and equilibrium computations in Section 4 (Examples 4.1–4.3) of `Hoang_BookChapter_August2026.tex` (`arXiv:2609.29567v1`) are formalized inside `namespace Papers.arxiv_2609_29567`. Numerical trajectory plots in Section 4 are empirical simulations without theorem statements and are out of scope.
 - All six modules (`Model`, `PositivityAndDFE`, `EndemicLocalAndDulac`, `EndemicStability`, `NSFDFirstOrder`, and `NSFDSecondOrder`) depend only on standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`). In addition to formalizing the paper's Dulac multiplier and Bendixson–Dulac periodic-orbit exclusion (`EndemicLocalAndDulac`), `EndemicStability` establishes global convergence to the endemic equilibrium when $\mathcal{R}_0 > 1$ (Theorem 2.2) directly under standard Lean axioms via a Volterra-type Lyapunov function $V(I, N) = \delta(I - I_* - I_*\ln(I/I_*)) + \beta\int_{N_*}^N (\psi(v) - \psi(N_*))\,dv$ (with $\psi(N) = (N - I_*)/h(N)$ strictly increasing) and Barbalat's lemma.
 - See `## Formalization Notes` for details on the threshold condition typo in Section 3.1 of the source preprint.

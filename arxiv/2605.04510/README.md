@@ -1,11 +1,13 @@
-# Predictive and Prescriptive AI toward Optimizing Wildfire Suppression (`arXiv:2605.04510v1`)
+# Predictive and Prescriptive AI toward Optimizing Wildfire Suppression (`arXiv:2605.04510v2`)
+
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
 
 ## Source & Attribution
 
 - **Title**: *Predictive and Prescriptive AI toward Optimizing Wildfire Suppression*
 - **Author(s)**: Leonard Boussioux, Alexandre Jacquillat, Ryne Reger, Jacob Wachspress
 - **Copyright**: Copyright © 2026 Leonard Boussioux, Alexandre Jacquillat, Ryne Reger, Jacob Wachspress (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2605.04510 (`arXiv:2605.04510v1`); arXiv math.OC (2026)
+- **Source**: https://arxiv.org/abs/2605.04510 (`arXiv:2605.04510v2`); arXiv math.OC (2026)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` are an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
@@ -52,15 +54,15 @@ All formalized definitions and theorems are proved under standard Lean axioms (`
 
 ## Formalization Notes
 
-The Lean 4 formalization of `arXiv:2605.04510v1` (`main.tex`) identified two statement/proof discrepancies in Section 5.1 and Electronic Companion Section B.2 (`Papers/arxiv_2605_04510/DeferralStabilization.lean`), each counterexemplified and sharply repaired under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`), and harmonized several minor indexing, coefficient-normalization, and algorithmic instantiation conventions in Appendices A.2–A.3, B.3, Theorem 1, and Algorithms 1, 2, and 7:
+The Lean 4 formalization of `arXiv:2605.04510v2` (`main.tex`) identified two statement/proof discrepancies in Section 5.1 and Electronic Companion Section B.2 (`Papers/arxiv_2605_04510/DeferralStabilization.lean`), each counterexemplified and sharply repaired under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`), and harmonized several minor indexing, coefficient-normalization, and algorithmic instantiation conventions in Appendices A.2–A.3, B.3, Theorem 1, and Algorithms 1, 2, and 7:
 
-1. **Proposition 1 (`main.tex:637–642`, `arXiv:2605.04510v1`): Earlier-shift realizability hypothesis on $\mathcal{Q}_g$**
+1. **Proposition 1 (`main.tex:637–642`, `arXiv:2605.04510v2`): Earlier-shift realizability hypothesis on $\mathcal{Q}_g$**
    - **Compiled statement**: Proposition 1 states that if $\mathcal{Q}_g$ is deferral-proof (`Definition 1`, `main.tex:631–633`) for all $g \in \mathcal{G}$, then the two-sided set partitioning integer program (`Problem (1)`, `(1a)–(1f)`) is equivalent to minimizing the same objective subject to the $\delta$-relaxed linking constraints (`Equation (5)`, `main.tex:639–641`).
    - **Observation**: `Definition 1` (`IsDeferralProof`) is a universally quantified cost inequality over pairs of plans $q_1, q_2$ already belonging to $\mathcal{Q}_g$. Because the time-state fire network eliminates dominated transitions by storing only the minimum crew requirement $x_a = \min \{x \mid \lceil f_{g,t}(s_1, x) \rceil_{\mathcal{S}_g} = s_2\}$ on each arc (`Section 4.2`, `main.tex:538`, and `Appendix C.4`, `main.tex:1758`), shifting suppression demand to an earlier period $t_1 < t_2$ need not correspond to any plan $q' \in \mathcal{Q}_g$ (as implicitly assumed in `Appendix B.2`, `main.tex:1362, 1417`). Consequently, $\mathcal{Q}_g$ can satisfy `IsDeferralProof` while the $\delta$-relaxed integer program achieves a strictly smaller optimal objective than Problem `(1)`.
    - **Counterexample**: `Papers.arxiv_2605_04510.exists_deferralProof_not_equiv_relaxed` (`DeferralStabilization.lean`) constructs a single-crew, single-fire instance over horizon $T = 3$ satisfying `Assumption 1` ($T = 3 < 2 + 2 = \varphi + \gamma$) in which `IsDeferralProof` holds, every LP- and IP-feasible solution of Problem `(1)` has objective at least $40$, and a $\delta$-relaxed integer-feasible solution achieves objective $30$.
    - **Sharp repair**: Adding unit earlier-shift closure `IsEarlierShiftClosed` on each fire specification—explicitly guarded by the capacity condition `fireDemand q t₁ < J` so the shifted demand `fireDemand q t₁ + 1` stays within $\{0, \dots, J\}$ (`isEarlierShiftClosed_of_fullDemand`)—restores exact integer feasibility and optimal-value equivalence (`Papers.arxiv_2605_04510.deferral_relaxed_equiv_of_earlierShift`, `Papers.arxiv_2605_04510.deferral_relaxed_equiv_iff`, and `Papers.arxiv_2605_04510.relaxedDeferralIPVal_eq_setPartitionIPVal`), witnessed non-vacuously at $T = 2, J = 1$ by `Papers.arxiv_2605_04510.exists_deferralProof_and_earlierShiftClosed_witness`.
 
-2. **Appendix B.2 (`main.tex:1356–1362`, `arXiv:2605.04510v1`): Sign of the forward-difference demand reconstruction $x_t$**
+2. **Appendix B.2 (`main.tex:1356–1362`, `arXiv:2605.04510v2`): Sign of the forward-difference demand reconstruction $x_t$**
    - **Compiled step**: Given an integer-feasible $\delta$-relaxed solution $(y, z, \delta)$ and active plan $q^* \in \mathcal{Q}_g$ ($y_{q^*} = 1$), Appendix B.2 defines $x_t = B_{q^* t} + \lfloor \delta_{gt} \rfloor - \lfloor \delta_{g, t-1} \rfloor$ for $t \in \{1, \dots, T - 1\}$ and $x_T = B_{q^* T} - \lfloor \delta_{g, T-1} \rfloor$, claiming $x_t \in \{0, \dots, J\}$ for all $t \in \mathcal{T}$.
    - **Observation**: Because `Equation (5)` is an inequality $\sum_{j, p} A_{pgt} z_p - B_{q^* t} + \delta_{g, t-1} - \delta_{gt} \ge 0$ rather than an equality, saved crew capacity $\lfloor \delta_{g, t-1} \rfloor > 0$ can be absorbed into unused slack when $B_{q^* t} = 0$ and $\delta_{gt} = 0$, making $x_t < 0$ both for interior periods $t < T$ and at the terminal period $t = T$.
    - **Counterexample**: `Papers.arxiv_2605_04510.appendixB2_formula_neg_exists` (`DeferralStabilization.lean`) exhibits genuine integer-feasible $\delta$-relaxed solutions on `CrewSpec 3 (Fin 1)` and `FireSpec 3 1` (satisfying $T = 3 < \varphi + \gamma$) for which $B_{q^*, 2} + \lfloor \delta_{0, 2} \rfloor - \lfloor \delta_{0, 1} \rfloor = -1 < 0$ and $B_{q^*, 3} - \lfloor \delta_{0, 2} \rfloor = -1 < 0$.

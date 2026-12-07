@@ -2,8 +2,8 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Max Wenqiang Xu, "Escaping Chaos in Random
-   Multiplicative Functions", arXiv:2605.21737, https://arxiv.org/abs/2605.21737. Original paper
-   copyright (c) 2026 the author(s), licensed under CC BY 4.0
+   Multiplicative Functions", arXiv:2605.21737v2, https://arxiv.org/abs/2605.21737v2. Original
+   paper copyright (c) 2026 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
    statements and proofs translated and formalized in Lean 4; no endorsement by the original
@@ -21,10 +21,10 @@ import Papers.arxiv_2605_21737.Theorem2
 import Papers.arxiv_2605_21737.WeightedMartingaleCLT
 
 /-!
-# Non-Vacuity Witnesses for Theorems 1–2 and Remarks 1–2
+# Non-Vacuity Witnesses for Theorems 1–2 and Remark 3(1)–(2)
 
 This module provides non-vacuity and sharpness witnesses for our formalization of Max Wenqiang
-Xu's *Escaping Chaos in Random Multiplicative Functions* (`arXiv:2605.21737`):
+Xu's *Escaping Chaos in Random Multiplicative Functions* (`arXiv:2605.21737v2`):
 
 1. `primeSubset` and `theorem_one_prime_witness`: the prime subset $\{p \le N : p\text{ prime}\}$
    (`main.tex:165`) satisfies the four Soundararajan–Xu martingale CLT hypotheses, converges in
@@ -53,8 +53,8 @@ Xu's *Escaping Chaos in Random Multiplicative Functions* (`arXiv:2605.21737`):
 ## Source correspondence
 
 Corresponds to the prime-subset example (`main.tex:165`) and density-threshold regimes in
-Theorem 2 (`main.tex:174-179, 275`), Remark 1 (`main.tex:183`), and Remark 2 (`main.tex:184`)
-of `arXiv:2605.21737`.
+Theorem 2 (`main.tex:174-179, 275`), Remark 3(1) (`main.tex:183`), and Remark 3(2) (`main.tex:184`)
+of `arXiv:2605.21737v2`.
 
 ## Formalization Notes
 
@@ -376,10 +376,10 @@ theorem theorem_two_critical_density_witness
       linarith [inv_pos.mpr (zero_lt_one.trans (hdenom_gt1 N))],
     hρ_one, theorem_two_exists hf hρ_lt hρN hρ_gap⟩
 
-/-- **Non-vacuity witness for Remark 1 (`main.tex:183`, vanishing density $\rho_N N \to \infty$)**:
-taking $\rho_N = (\max(2, \sqrt{N}))^{-1}$ gives $\rho_N \to 0$ and $\rho_N N \to \infty$, producing
-subsets $A_N \subseteq \{1, \dots, N\}$ with $|A_N| / \sqrt{N} \to 1$ satisfying the
-standard-normalized CLT. -/
+/-- **Non-vacuity witness for Remark 3(1) (`main.tex:183`, vanishing density
+$\rho_N N \to \infty$)**: taking $\rho_N = (\max(2, \sqrt{N}))^{-1}$ gives $\rho_N \to 0$ and
+$\rho_N N \to \infty$, producing subsets $A_N \subseteq \{1, \dots, N\}$ with
+$|A_N| / \sqrt{N} \to 1$ satisfying the standard-normalized CLT. -/
 theorem remark_one_vanishing_density_witness
     {Ω : Type*} [MeasurableSpace Ω] {P : Measure Ω} [IsProbabilityMeasure P]
     {f : ℕ → Ω → ℂ} (hf : IsSteinhausRMF f P) :
@@ -424,7 +424,7 @@ theorem remark_one_vanishing_density_witness
     rw [h_eq]
   exact ⟨A, hA, hcard_sqrt, hdens, hconv⟩
 
-/-- **Non-vacuity witness for Remark 2 (`main.tex:184`, sharpness above the threshold)**: taking
+/-- **Non-vacuity witness for Remark 3(2) (`main.tex:184`, sharpness above the threshold)**: taking
 $1 - \rho_N = (\max(2, \log\log N))^{-3/4}$ and $A_N = \{1, \dots, N\}$ satisfies
 $(1 - \rho_N)(\log\log N)^{1/2} \to 0$, causes $L^1(P)$ blow-up of Theorem 2's normalization
 $((1 - \rho_N)|A_N|)^{-1/2} \sum_{n=1}^N f(n)$, and fails the $\mathcal{CN}(0, 1)$ CLT at

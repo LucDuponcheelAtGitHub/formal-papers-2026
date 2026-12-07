@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
 Adapted (AI-generated Lean 4 formalization) from: Benedek Kovács,
-"A superlinear improvement on line-free sets in $\mathbb{F}_p^3$", arXiv:2605.23437 (v1),
+"A superlinear improvement on line-free sets in $\mathbb{F}_p^3$", arXiv:2605.23437 (v2),
 https://arxiv.org/abs/2605.23437. Original paper copyright (c) 2026 Benedek Kovács, licensed under
 CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
 Section 5 of https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -13,11 +13,11 @@ public import PaperLib.Combinatorics.Design.AffineBlocking.LineFree
 public import Mathlib.Analysis.Real.Sqrt
 
 /-!
-# Planar Blocking Sets in $\mathbb{F}_p^2$ (`arXiv:2605.23437v1`, Section 2)
+# Planar Blocking Sets in $\mathbb{F}_p^2$ (`arXiv:2605.23437v2`, Section 2)
 
 This module formalizes the planar geometry and blocking-set constructions from Section 2 of
 Benedek Kovács, *"A superlinear improvement on line-free sets in $\mathbb{F}_p^3$"*
-(`arXiv:2605.23437v1`):
+(`arXiv:2605.23437v2`):
 
 1. **Residue intervals, arithmetic step sets, planar boxes, and the standard square**:
    integer intervals `[a, b]` mapped into `ZMod p` (`zmodInterval`), multiples
@@ -60,7 +60,7 @@ Benedek Kovács, *"A superlinear improvement on line-free sets in $\mathbb{F}_p^
 
 ## Source correspondence
 
-- `main.tex` (`arXiv:2605.23437v1`):
+- `main.tex` (`arXiv:2605.23437v2`):
   - Section 2 setup (lines 98, 109): `zmodInterval`, `zmodStepSet`, `planarProd`,
     `standardSquare`, `mem_standardSquare_iff_zmodInterval`, `isLineFree_standardSquare`,
     `card_standardSquare`, `isBlockingSet_compl_standardSquare`, `card_compl_standardSquare`.

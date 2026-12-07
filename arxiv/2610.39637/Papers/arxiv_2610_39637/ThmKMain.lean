@@ -29,7 +29,7 @@ problems on infinite sumset configurations* (`arXiv:2610.39637v1`), under standa
 * Unconditional ergodic Furstenberg correspondence (`thm_corr`).
 * The main `k`-fold infinite sumset theorem in countably infinite abelian groups
   (`thm_k_main`, `thm_k_main_pairwiseDisjoint`, `thm_k_main_finSumset`, `thm_k_two_sumset`,
-  `\label{K:thm:main}` and `sections/intro.tex` Main Theorem).
+  Theorem 2.1 and `sections/intro.tex` Main Theorem).
 * Specialization to `A ⊆ ℕ_{≥ 1}` (`thm_k_nat`), finite-group sharpness
   (`eventually_folnerSeq_eq_univ_of_finite`, `upperBanachDensity_pos_of_nonempty_finite`,
   `rem_finite_sharpness`, `rem_finite_zmod2_counterexample`), and an
@@ -60,16 +60,16 @@ problems on infinite sumset configurations* (`arXiv:2610.39637v1`), under standa
 
 * `sections/intro.tex` (lines 16–20): Main Theorem (`thm_k_main`).
 * `sections/thmK.tex`:
-  * Main Theorem `\label{K:thm:main}` (lines 41–48): `thm_k_main`,
+  * Main Theorem 2.1 (lines 41–48): `thm_k_main`,
     `thm_k_main_pairwiseDisjoint`, `thm_k_main_finSumset`, `thm_k_two_sumset`.
-  * Remark `\label{K:rem:finite}` (lines 50–57): `eventually_folnerSeq_eq_univ_of_finite`,
+  * Remark 2.2 (lines 50–57): `eventually_folnerSeq_eq_univ_of_finite`,
     `upperBanachDensity_pos_of_nonempty_finite`, `rem_finite_sharpness`,
     `rem_finite_zmod2_counterexample`.
-  * Remark `\label{K:rem:N}` (lines 86–97): `thm_k_nat`.
-  * Theorem `\label{K:thm:corr}` (lines 440–446): `thm_corr`.
-  * Proposition `\label{K:prop:step}` (lines 1089–1189): `isAbelianKroneckerMap_graph`,
+  * Remark 2.4 (lines 86–97): `thm_k_nat`.
+  * Theorem 2.9 (lines 440–446): `thm_corr`.
+  * Proposition 2.23 (lines 1089–1189): `isAbelianKroneckerMap_graph`,
     `exists_rebased_pairs`, `face_support`, `prop_step`, `exists_isCubeDatum`.
-  * Proof of `\label{K:thm:main}` (lines 1192–1208): `thm_k_main_pairwiseDisjoint`, `thm_k_main`.
+  * Proof of Theorem 2.1 (lines 1192–1208): `thm_k_main_pairwiseDisjoint`, `thm_k_main`.
 
 ## Formalization Notes
 
@@ -82,6 +82,10 @@ open Filter Finset Function MeasureTheory ProbabilityTheory Set
 open scoped ComplexConjugate ENNReal Pointwise Topology
 
 namespace Papers.arxiv_2610_39637
+
+private lemma vadd_abelianKroneckerGroup {Γ : Type*} [AddCommGroup Γ] {α : Γ →+ CountableTorus}
+    (γ : Γ) (k : AbelianKroneckerGroup α) :
+    γ +ᵥ k = abelianKroneckerHom α γ + k := rfl
 
 /-! ### 1. Iterated `k`-fold sumset `finSumset` and bridges to pointwise addition -/
 
@@ -196,7 +200,7 @@ theorem ae_graphMeasure {Γ Y : Type*} [AddCommGroup Γ] [MeasurableSpace Y]
   rw [graphMeasure_def, ae_map_iff (measurable_id'.prodMk hκ).aemeasurable hm]
   exact .of_forall fun _ ↦ rfl
 
-/-- Step 1 of `\label{K:prop:step}`: if `κ : Y → AbelianKroneckerGroup α` is an abelian Kronecker
+/-- Step 1 of Proposition 2.23: if `κ : Y → AbelianKroneckerGroup α` is an abelian Kronecker
 map for `(Y, μ)`, then `Prod.snd` is a continuous everywhere-equivariant abelian Kronecker map for
 `graphMeasure μ κ`. -/
 theorem isAbelianKroneckerMap_graph {Γ Y : Type*} [AddCommGroup Γ] [MeasurableSpace Y]
@@ -247,7 +251,7 @@ theorem isAbelianKroneckerMap_graph {Γ Y : Type*} [AddCommGroup Γ] [Measurable
       exact (ae_map_iff hemb.aemeasurable hm_eq).mpr hg_eq
     exact ⟨g, hgm, hh₁eq.trans hh₁_g⟩
 
-/-- Steps 1 and 2 of Proposition `\label{K:prop:step}`: re-basing `(w, lam, Ψ)` along `κ` and
+/-- Steps 1 and 2 of Proposition 2.23: re-basing `(w, lam, Ψ)` along `κ` and
 applying the generic-pairs theorem (`lem_pairs_ae`) on `graphMeasure lam κ` produces `d ∈ K`, a
 Følner sequence `Ψ'` with `(w, d) ∈ gen(graphMeasure lam κ, Ψ')`, and a subsequence `Ψ' ∘ φ` along
 which `(w, x)` is generic for `relativeProduct lam κ (κ x - d)` for `lam`-almost every `x`. -/
@@ -297,7 +301,7 @@ theorem exists_rebased_pairs {Γ Y : Type*} [AddCommGroup Γ] [Countable Γ]
   have hgen_pr := isFolnerGeneric_map_continuous hx hcont_pr fun _ ↦ rfl
   rwa [hmap_rel (κ x - d)] at hgen_pr
 
-/-- Step 3 (`(D3)`, `i ≤ m`) and Step 4 (`(D4)`, `i ≤ m`) of Proposition `\label{K:prop:step}`: for
+/-- Step 3 (`(D3)`, `i ≤ m`) and Step 4 (`(D4)`, `i ≤ m`) of Proposition 2.23: for
 continuous equivariant maps `L U : Y → Z` with `lam.map L = lam.map U` and
 `U w ∈ (lam.map U).support`, `(L × L)_* J^lam_s = (U × U)_* J^lam_s` for all `s` and
 `(U w, U x) ∈ ((U × U)_* J^lam_{κ x - d}).support` for `lam`-almost every `x`. -/
@@ -383,7 +387,7 @@ end GraphAndStepHelpers
 
 section CubeDatumInduction
 
-/-- Proposition `\label{K:prop:step}` (Induction step): if an `m`-dimensional cube datum exists for
+/-- Proposition 2.23 (Induction step): if an `m`-dimensional cube datum exists for
 `(X, μ)` and `a ∈ X`, then an `(m + 1)`-dimensional cube datum exists for `(X, μ)` and `a`. -/
 theorem prop_step {Γ X : Type*} [AddCommGroup Γ] [Countable Γ]
     [MetricSpace X] [CompactSpace X] [MeasurableSpace X] [BorelSpace X]
@@ -541,7 +545,7 @@ end CubeDatumInduction
 
 section CorrespondenceAndMain
 
-/-- Theorem `\label{K:thm:corr}` (Unconditional ergodic Furstenberg correspondence principle): for
+/-- Theorem 2.9 (Unconditional ergodic Furstenberg correspondence principle): for
 any countable abelian group `Γ`, subset `A ⊆ Γ`, and Følner sequence `Φ` along which the relative
 density `folnerRelDensity (Φ N) A` converges to `c > 0`, there exist a compact metric Borel
 `Γ`-system `(X, μ)`, an ergodic `Γ`-invariant Borel probability measure `μ`, a clopen set `E ⊆ X`
@@ -561,7 +565,7 @@ theorem thm_corr.{u} {Γ : Type u} [AddCommGroup Γ] [Countable Γ] (A : Set Γ)
   exact ⟨X, mX, cX, msX, bX, aX, cvX, μ, E, Ψ, a, hprob, herg, hE, hμE,
     (ENNReal.ofReal_pos.mpr hc).trans_le hμE, hΨ, hgen, hA⟩
 
-/-- Pairwise-disjoint form of Theorem `\label{K:thm:main}`: in every countably infinite abelian
+/-- Pairwise-disjoint form of Theorem 2.1: in every countably infinite abelian
 group `Γ`, for every `k ≥ 1` and every `A ⊆ Γ` with `0 < AddCommGroup.upperBanachDensity A`, there
 exist `k` pairwise-disjoint infinite subsets `B : Fin k → Set Γ` such that
 `finSumset B = B₀ + ⋯ + B_{k-1} ⊆ A`. -/
@@ -582,7 +586,7 @@ theorem thm_k_main_pairwiseDisjoint {Γ : Type*} [AddCommGroup Γ] [Countable Γ
   rw [hA_eq, Set.mem_ofPred_eq, ← hy0]
   exact hB_sum b hb
 
-/-- Main Theorem (`\label{K:thm:main}` and `sections/intro.tex` Main Theorem): in every countably
+/-- Main Theorem (Theorem 2.1 and `sections/intro.tex` Main Theorem): in every countably
 infinite abelian group `Γ`, for every `k ≥ 1` and every subset `A ⊆ Γ` of strictly positive upper
 Banach density, there exist infinite subsets `B₀, ..., B_{k-1} ⊆ Γ` such that
 `{∑ i, b i | ∀ i, b i ∈ B i} ⊆ A`. -/
@@ -594,14 +598,14 @@ theorem thm_k_main {Γ : Type*} [AddCommGroup Γ] [Countable Γ] [Infinite Γ]
   refine ⟨B, hB_inf, ?_⟩
   rwa [← finSumset_eq_subtype_sum]
 
-/-- `finSumset` form of Theorem `\label{K:thm:main}` (`finSumset B ⊆ A`). -/
+/-- `finSumset` form of Theorem 2.1 (`finSumset B ⊆ A`). -/
 theorem thm_k_main_finSumset {Γ : Type*} [AddCommGroup Γ] [Countable Γ] [Infinite Γ]
     {k : ℕ} (hk : 1 ≤ k) {A : Set Γ} (hA : 0 < AddCommGroup.upperBanachDensity A) :
     ∃ B : Fin k → Set Γ, (∀ i, (B i).Infinite) ∧ finSumset B ⊆ A := by
   obtain ⟨B, hB_inf, -, hB_sum⟩ := thm_k_main_pairwiseDisjoint hk hA
   exact ⟨B, hB_inf, hB_sum⟩
 
-/-- Two-summand (`k = 2`) specialization of Theorem `\label{K:thm:main}`: every subset `A` of
+/-- Two-summand (`k = 2`) specialization of Theorem 2.1: every subset `A` of
 positive upper Banach density in a countably infinite abelian group contains `sumset B C = B + C`
 for disjoint infinite sets `B, C ⊆ Γ`. -/
 theorem thm_k_two_sumset {Γ : Type*} [AddCommGroup Γ] [Countable Γ] [Infinite Γ]
@@ -690,7 +694,7 @@ private lemma upperBanachDensityNat_le_upperBanachDensity_int (A : Set ℕ) :
     _ ≤ AddCommGroup.upperBanachDensity Aℤ :=
         AddCommGroup.folnerUpperDensity_le_upperBanachDensity hΦ Aℤ
 
-/-- Remark `\label{K:rem:N}` (Specialization to `ℕ_{≥ 1}` without pronilfactors): if `k ≥ 1` and
+/-- Remark 2.4 (Specialization to `ℕ_{≥ 1}` without pronilfactors): if `k ≥ 1` and
 `A ⊆ posNatSet` satisfies `0 < Dynamics.upperBanachDensityNat A`, there exist `k` pairwise-disjoint
 infinite subsets `B₀, ..., B_{k-1} ⊆ posNatSet` such that `finSumset B ⊆ A`. -/
 theorem thm_k_nat {k : ℕ} (hk : 1 ≤ k) {A : Set ℕ} (hA_posNat : A ⊆ posNatSet)
@@ -743,7 +747,7 @@ theorem thm_k_nat {k : ℕ} (hk : 1 ≤ k) {A : Set ℕ} (hA_posNat : A ⊆ posN
     obtain ⟨m, hmA, hm_eq⟩ := hmem
     exact (Nat.cast_injective hm_eq) ▸ hmA
 
-/-- Remark `\label{K:rem:finite}` (part 1): in any finite additive commutative group `Γ`, every
+/-- Remark 2.2 (part 1): in any finite additive commutative group `Γ`, every
 Følner sequence `Φ` eventually equals `Finset.univ`. -/
 theorem eventually_folnerSeq_eq_univ_of_finite {Γ : Type*} [AddCommGroup Γ] [Fintype Γ]
     {Φ : ℕ → Finset Γ} (hΦ : AddCommGroup.IsFolnerSeq Φ) :
@@ -791,7 +795,7 @@ theorem eventually_folnerSeq_eq_univ_of_finite {Γ : Type*} [AddCommGroup Γ] [F
           linarith
   exact not_lt_of_ge hbound (hN g)
 
-/-- Remark `\label{K:rem:finite}` (part 2): in any finite additive commutative group `Γ`, every
+/-- Remark 2.2 (part 2): in any finite additive commutative group `Γ`, every
 nonempty subset `A ⊆ Γ` satisfies `0 < AddCommGroup.upperBanachDensity A`. -/
 theorem upperBanachDensity_pos_of_nonempty_finite {Γ : Type*} [AddCommGroup Γ] [Finite Γ]
     {A : Set Γ} (hA : A.Nonempty) :
@@ -827,7 +831,7 @@ theorem upperBanachDensity_pos_of_nonempty_finite {Γ : Type*} [AddCommGroup Γ]
   exact hpos.trans_le ((AddCommGroup.folnerUpperDensity_eq_of_tendsto hlim).symm.trans_le
     (AddCommGroup.folnerUpperDensity_le_upperBanachDensity hΦ A))
 
-/-- Remark `\label{K:rem:finite}` (Sharpness of `[Infinite Γ]`): in any finite additive commutative
+/-- Remark 2.2 (Sharpness of `[Infinite Γ]`): in any finite additive commutative
 group `Γ`, every nonempty subset `A ⊆ Γ` has `0 < AddCommGroup.upperBanachDensity A`, yet for every
 `k ≥ 1` no `k`-tuple of infinite subsets `B : Fin k → Set Γ` exists. -/
 theorem rem_finite_sharpness {Γ : Type*} [AddCommGroup Γ] [Finite Γ] {k : ℕ} (hk : 1 ≤ k)

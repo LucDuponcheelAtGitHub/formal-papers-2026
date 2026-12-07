@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: SeungJu Lee, "The Hardy-Littlewood
    asymptotic for prime pairs of fixed even difference from a uniform zeta-ratios conjecture",
-   arXiv:2610.32672, https://arxiv.org/abs/2610.32672. Original paper copyright (c) 2026 the
+   arXiv:2610.32672v2, https://arxiv.org/abs/2610.32672v2. Original paper copyright (c) 2026 the
    author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided
    without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
    Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
@@ -19,51 +19,51 @@ import Mathlib.NumberTheory.ArithmeticFunction.Moebius
 /-!
 # Von Mangoldt Coefficients in Nyman--Beurling Approximants (§8)
 
-This module formalizes Section 8 (`\label{sec:NB}`) of SeungJu Lee, *The Hardy--Littlewood
+This module formalizes Section 8 of SeungJu Lee, *The Hardy--Littlewood
 asymptotic for prime pairs of fixed even difference from a uniform zeta-ratios conjecture*
-(`arXiv:2610.32672`):
+(`arXiv:2610.32672v2`):
 
-1. **Nyman--Beurling approximant identities (`Proposition \ref{prop:NB}`)**: expresses the
+1. **Nyman--Beurling approximant identities (`Proposition 8.1`)**: expresses the
    logarithmically weighted Bettin--Conrey--Farmer residual `q_N(u) = r_N(1/u)` on `(0, N]` in
    terms of the Chebyshev function `ψ(u) = ∑_{n ≤ u} Λ(n)` (`q_N(u) = (β_N u - ψ(u)) / log N`),
    and recovers `Λ(n) = β_N - log N · (q_N(n + 1/2) - q_N(n - 1/2))` for `1 ≤ n ≤ N - 1/2`.
-2. **Second finite differences of Chebyshev increment energies (`Proposition \ref{prop:energy}`)**:
+2. **Second finite differences of Chebyshev increment energies (`Proposition 8.2`)**:
    proves the exact second-difference identity
    `F_x(j + 1) - 2 F_x(j) + F_x(j - 1) = 2 ∑_{n + j ≤ x} Λ(n) Λ(n + j)` for every positive
    integer `j`, together with the conditional asymptotic `2 𝔖(h) x + o(x)` and eventual linear
    lower bound `c x` (`0 < c < 2 𝔖(h)`).
-3. **Integral relation with `B_h(x)` (`Proposition \ref{prop:energy-series}`)**: proves
+3. **Integral relation with `B_h(x)` (`Proposition 8.3`)**: proves
    unconditionally that
    `0 ≤ (1/2) ∫_2^x (F_t(h + 1) - 2 F_t(h) + F_t(h - 1)) / t^2 dt - B_h(x) ≤ C_h` for all `x ≥ 2`.
 
 ## Main declarations
 
-- `Papers.«arxiv-2610.32672».bcfCoeff`, `bcfPoly`, `bcfBeta`, `nymanBeurlingResidual`,
+- `Papers.arxiv_2610_32672.bcfCoeff`, `bcfPoly`, `bcfBeta`, `nymanBeurlingResidual`,
   `nymanBeurlingInvResidual`: Bettin--Conrey--Farmer Nyman--Beurling approximant (`(8.1)`--`(8.2)`).
-- `Papers.«arxiv-2610.32672».chebyshevPsi`, `truncatedChebyshev`, `chebyshevIncrementEnergy`:
+- `Papers.arxiv_2610_32672.chebyshevPsi`, `truncatedChebyshev`, `chebyshevIncrementEnergy`:
   Chebyshev function `ψ(u)`, truncated sum `Ψ_x(u)`, and increment energy `F_x(H)` (`(8.6)`).
-- `Papers.«arxiv-2610.32672».nymanBeurlingInvResidual_eq_sub_chebyshev`,
-  `Papers.«arxiv-2610.32672».vonMangoldt_eq_bcfBeta_sub_jump`: `Proposition \ref{prop:NB}`
+- `Papers.arxiv_2610_32672.nymanBeurlingInvResidual_eq_sub_chebyshev`,
+  `Papers.arxiv_2610_32672.vonMangoldt_eq_bcfBeta_sub_jump`: `Proposition 8.1`
   (`(8.4)`--`(8.5)`).
-- `Papers.«arxiv-2610.32672».chebyshevIncrementEnergy_second_diff`,
-  `Papers.«arxiv-2610.32672».chebyshevIncrementEnergy_second_diff_asymptotic`,
-  `Papers.«arxiv-2610.32672».chebyshevIncrementEnergy_second_diff_eventually_ge`:
-  `Proposition \ref{prop:energy}` (`(8.7)`--`(8.8)`).
-- `Papers.«arxiv-2610.32672».chebyshevIncrementEnergy_integral_sub_primePairWeightedSeries_bounds`:
-  `Proposition \ref{prop:energy-series}` (`(8.9)`).
+- `Papers.arxiv_2610_32672.chebyshevIncrementEnergy_second_diff`,
+  `Papers.arxiv_2610_32672.chebyshevIncrementEnergy_second_diff_asymptotic`,
+  `Papers.arxiv_2610_32672.chebyshevIncrementEnergy_second_diff_eventually_ge`:
+  `Proposition 8.2` (`(8.7)`--`(8.8)`).
+- `Papers.arxiv_2610_32672.chebyshevIncrementEnergy_integral_sub_primePairWeightedSeries_bounds`:
+  `Proposition 8.3` (`(8.9)`).
 
 ## Source correspondence
 
 - `prime_pairs_fixed_even_difference.tex`, Section 8
-  (`\label{sec:NB}`, `Proposition \ref{prop:NB}`, `Proposition \ref{prop:energy}`,
-  `Proposition \ref{prop:energy-series}`).
+  (`Proposition 8.1`, `Proposition 8.2`,
+  `Proposition 8.3`).
 
 ## Formalization notes
 
 None.
 -/
 
-@[expose] public section
+public section
 
 open Complex Real Filter Set MeasureTheory Topology
 open scoped ArithmeticFunction.vonMangoldt ArithmeticFunction.Moebius BigOperators Interval
@@ -73,7 +73,7 @@ namespace Papers.arxiv_2610_32672
 /-! ### Nyman--Beurling Approximant Definitions (`(8.1)`--`(8.2)`) -/
 
 /-- Bettin--Conrey--Farmer Dirichlet polynomial coefficient `a_N(d) = μ(d) (1 - log d / log N)`. -/
-noncomputable def bcfCoeff (N d : ℕ) : ℝ :=
+@[expose] noncomputable def bcfCoeff (N d : ℕ) : ℝ :=
   (μ d : ℝ) * (1 - Real.log d / Real.log N)
 
 /-- Definitional unfolding of `bcfCoeff`. -/
@@ -81,7 +81,7 @@ theorem bcfCoeff_def (N d : ℕ) :
     bcfCoeff N d = (μ d : ℝ) * (1 - Real.log d / Real.log N) := rfl
 
 /-- Bettin--Conrey--Farmer Dirichlet polynomial `V_N(s) = ∑_{1 ≤ d ≤ N} a_N(d) d^{-s}`. -/
-noncomputable def bcfPoly (N : ℕ) (s : ℂ) : ℂ :=
+@[expose] noncomputable def bcfPoly (N : ℕ) (s : ℂ) : ℂ :=
   ∑ d ∈ Finset.Icc 1 N, (bcfCoeff N d : ℂ) * (d : ℂ) ^ (-s)
 
 /-- Definitional unfolding of `bcfPoly`. -/
@@ -89,7 +89,7 @@ theorem bcfPoly_def (N : ℕ) (s : ℂ) :
     bcfPoly N s = ∑ d ∈ Finset.Icc 1 N, (bcfCoeff N d : ℂ) * (d : ℂ) ^ (-s) := rfl
 
 /-- The normalization constant `β_N = log N · V_N(1) = log N · ∑_{1 ≤ d ≤ N} a_N(d) / d`. -/
-noncomputable def bcfBeta (N : ℕ) : ℝ :=
+@[expose] noncomputable def bcfBeta (N : ℕ) : ℝ :=
   Real.log N * ∑ d ∈ Finset.Icc 1 N, bcfCoeff N d / (d : ℝ)
 
 /-- Definitional unfolding of `bcfBeta`. -/
@@ -108,7 +108,7 @@ theorem bcfBeta_eq_log_mul_bcfPoly_one (N : ℕ) :
     ← Complex.ofReal_div, Complex.ofReal_re]
 
 /-- The Nyman--Beurling residual `r_N(t) = 1_{(0, 1]}(t) + ∑_{1 ≤ d ≤ N} a_N(d) {1 / (d t)}`. -/
-noncomputable def nymanBeurlingResidual (N : ℕ) (t : ℝ) : ℝ :=
+@[expose] noncomputable def nymanBeurlingResidual (N : ℕ) (t : ℝ) : ℝ :=
   Set.indicator (Set.Ioc 0 1) (fun _ ↦ (1 : ℝ)) t +
     ∑ d ∈ Finset.Icc 1 N, bcfCoeff N d * Int.fract (1 / ((d : ℝ) * t))
 
@@ -119,7 +119,7 @@ theorem nymanBeurlingResidual_def (N : ℕ) (t : ℝ) :
         ∑ d ∈ Finset.Icc 1 N, bcfCoeff N d * Int.fract (1 / ((d : ℝ) * t)) := rfl
 
 /-- The inverted Nyman--Beurling residual `q_N(u) = r_N(1 / u)` for `u > 0`. -/
-noncomputable def nymanBeurlingInvResidual (N : ℕ) (u : ℝ) : ℝ :=
+@[expose] noncomputable def nymanBeurlingInvResidual (N : ℕ) (u : ℝ) : ℝ :=
   nymanBeurlingResidual N (1 / u)
 
 /-- Definitional unfolding of `nymanBeurlingInvResidual`. -/
@@ -127,14 +127,14 @@ theorem nymanBeurlingInvResidual_def (N : ℕ) (u : ℝ) :
     nymanBeurlingInvResidual N u = nymanBeurlingResidual N (1 / u) := rfl
 
 /-- Chebyshev's summatory von Mangoldt function `ψ(u) = ∑_{1 ≤ n ≤ u} Λ(n)`. -/
-noncomputable def chebyshevPsi (u : ℝ) : ℝ :=
+@[expose] noncomputable def chebyshevPsi (u : ℝ) : ℝ :=
   ∑ n ∈ Finset.Icc 1 (Nat.floor u), Λ n
 
 /-- Definitional unfolding of `chebyshevPsi`. -/
 theorem chebyshevPsi_def (u : ℝ) :
     chebyshevPsi u = ∑ n ∈ Finset.Icc 1 (Nat.floor u), Λ n := rfl
 
-/-! ### Divisor Identities and `Proposition \ref{prop:NB}` (`(8.4)`--`(8.5)`) -/
+/-! ### Divisor Identities and `Proposition 8.1` (`(8.4)`--`(8.5)`) -/
 
 private lemma sum_divisors_moebius_mul_log {m : ℕ} (hm : 1 ≤ m) :
     ∑ d ∈ m.divisors, (μ d : ℝ) * Real.log d = -Λ m := by
@@ -399,7 +399,7 @@ theorem vonMangoldt_eq_bcfBeta_sub_jump {N n : ℕ} (hN : 2 ≤ N) (hn : 1 ≤ n
 /-! ### Truncated Chebyshev Function and Increment Energy (`(8.6)`) -/
 
 /-- The truncated Chebyshev function `Ψ_x(u) = ∑_{1 ≤ n ≤ x} Λ(n) 1_{[n, ∞)}(u)`. -/
-noncomputable def truncatedChebyshev (x u : ℝ) : ℝ :=
+@[expose] noncomputable def truncatedChebyshev (x u : ℝ) : ℝ :=
   ∑ n ∈ Finset.Icc 1 (Nat.floor x),
     Λ n * Set.indicator (Set.Ici (n : ℝ)) (fun _ ↦ (1 : ℝ)) u
 
@@ -410,7 +410,7 @@ theorem truncatedChebyshev_def (x u : ℝ) :
         Λ n * Set.indicator (Set.Ici (n : ℝ)) (fun _ ↦ (1 : ℝ)) u := rfl
 
 /-- The integral of squared increments `F_x(H) = ∫_ℝ (Ψ_x(u + H) - Ψ_x(u))^2 du`. -/
-noncomputable def chebyshevIncrementEnergy (x H : ℝ) : ℝ :=
+@[expose] noncomputable def chebyshevIncrementEnergy (x H : ℝ) : ℝ :=
   ∫ u : ℝ, (truncatedChebyshev x (u + H) - truncatedChebyshev x u) ^ 2
 
 /-- Definitional unfolding of `chebyshevIncrementEnergy`. -/
@@ -706,7 +706,7 @@ theorem chebyshevIncrementEnergy_second_diff_eventually_ge {h : ℕ} (hh : 1 ≤
   have h1 := (lt_div_iff₀ hx0).mp hx.1
   linarith
 
-/-! ### Integral Relation with `B_h(x)` (`Proposition \ref{prop:energy-series}`, `(8.9)`) -/
+/-! ### Integral Relation with `B_h(x)` (`Proposition 8.3`, `(8.9)`) -/
 
 private lemma proper_prime_power_sum_le {h : ℕ} (hh : 1 ≤ h) {t : ℝ} (ht : 2 ≤ t) :
     0 ≤ primePairVonMangoldtSum h (t - (h : ℝ)) - primePairLogSum h (t - (h : ℝ)) ∧

@@ -26,7 +26,7 @@ import Mathlib.Analysis.InnerProductSpace.Calculus
 
 High-probability noise concentration and convergence guarantees for `Batched FL` under strongly
 convex and non-convex global objectives from Feng Zhu, Robert W. Heath Jr., and Aritra Mitra,
-*High-Probability Convergence of SGD via Batched Updates* (`arXiv:2609.12765v4`,
+*High-Probability Convergence of SGD via Batched Updates* (`arXiv:2609.12765v1`,
 `main_v4.tex`).
 
 ## Main declarations
@@ -44,7 +44,7 @@ convex and non-convex global objectives from Feng Zhu, Robert W. Heath Jr., and 
 
 ## Source correspondence
 
-From `main_v4.tex` (`arXiv:2609.12765v4`):
+From `main_v4.tex` (`arXiv:2609.12765v1`):
 
 * Eq. (41) (`main_v4.tex:687`): `Optimization.batchedFlAvgNoise`,
   `Optimization.batchedFlAvgNoise_eq_avg`, `Optimization.batchedFl_noise_sq_norm_high_prob`.
@@ -55,7 +55,7 @@ From `main_v4.tex` (`arXiv:2609.12765v4`):
 
 ## Formalization notes
 
-* Assumption 7 (`arXiv:2609.12765v4`, `main_v4.tex:606–608, 678–680`): Assumption 7 writes that
+* Assumption 7 (`arXiv:2609.12765v1`, `main_v4.tex:606–608, 678–680`): Assumption 7 writes that
   `{ξ_{i,t}}` and `{ξ_{j,t}}` are independent for all `i ≠ j`, which read literally describes
   pairwise independence, whereas the proof of Theorem 3 (`main_v4.tex:678–680`) invokes joint
   independence of `{n_{i,k,ℓ}}_{i,ℓ}` conditioned on `F_{kH-1}` to apply Lemma 4. Mere pairwise

@@ -101,6 +101,11 @@ the linear order on `W`. -/
 @[expose] def freqLt {V W : Type*} [Fintype V] [LinearOrder W] (wt : V → W) (a b : W) : Prop :=
   weightFreq wt a < weightFreq wt b ∨ (weightFreq wt a = weightFreq wt b ∧ a < b)
 
+theorem freqLt_iff {V W : Type*} [Fintype V] [LinearOrder W] (wt : V → W) (a b : W) :
+    freqLt wt a b ↔
+      weightFreq wt a < weightFreq wt b ∨ (weightFreq wt a = weightFreq wt b ∧ a < b) :=
+  Iff.rfl
+
 private theorem freqLt_irrefl {V W : Type*} [Fintype V] [LinearOrder W]
     (wt : V → W) (a : W) : ¬freqLt wt a a := by
   rintro (h | ⟨_, h⟩) <;> exact lt_irrefl _ h
@@ -205,9 +210,10 @@ and pairwise distinct weights `wt y ≠ wt z ∧ wt z ≠ w`. -/
 @[expose] def filterType1 {V W : Type*} [Fintype V] [AddCommGroup W] [DecidableEq W]
     (G : SimpleGraph V) (wt : V → W) (w : W) (P : Finset W) :
     TripartiteGraph (partX wt w) (partY wt P) (partZ wt w P 0) where
-  adjXY x y := G.Adj x.1 y.1
-  adjYZ y z := G.Adj y.1 z.1 ∧ w + wt y.1 + wt z.1 = 0 ∧ wt y.1 ≠ wt z.1 ∧ wt z.1 ≠ w
-  adjXZ x z := G.Adj x.1 z.1
+  edgesXY := { p | G.Adj p.1.1 p.2.1 }
+  edgesYZ := { p | G.Adj p.1.1 p.2.1 ∧ w + wt p.1.1 + wt p.2.1 = 0 ∧
+    wt p.1.1 ≠ wt p.2.1 ∧ wt p.2.1 ≠ w }
+  edgesXZ := { p | G.Adj p.1.1 p.2.1 }
 
 /-- Algorithmic Type-1 ordered triangle count summed over `w ∈ W` and `P ∈ strictGreedyWeightParts`
 (`main.tex:510`). -/
@@ -223,10 +229,22 @@ and pairwise distinct weights `wt y ≠ wt z ∧ wt z ≠ w`. -/
   ∑ w ∈ (weightSet wt).erase 0,
     (inducedTripartite G (partX wt w) (partX wt w) (partX wt (-(w + w)))).triangleCount
 
+theorem countType2Alg_eq {V W : Type*} [Fintype V]
+    [AddCommGroup W] [DecidableEq W] (G : SimpleGraph V) (wt : V → W) :
+    countType2Alg G wt = ∑ w ∈ (weightSet wt).erase 0,
+      (inducedTripartite G (partX wt w) (partX wt w) (partX wt (-(w + w)))).triangleCount :=
+  rfl
+
 /-- Algorithmic Type-3 ordered triangle count on `{v : wt v = 0}` (`main.tex:510-511`). -/
 @[expose] noncomputable def countType3Alg {V W : Type*} [Fintype V]
     [AddCommMonoid W] [DecidableEq W] (G : SimpleGraph V) (wt : V → W) : ℕ :=
   (inducedTripartite G (partX wt 0) (partX wt 0) (partX wt 0)).triangleCount
+
+theorem countType3Alg_eq {V W : Type*} [Fintype V]
+    [AddCommMonoid W] [DecidableEq W] (G : SimpleGraph V) (wt : V → W) :
+    countType3Alg G wt =
+      (inducedTripartite G (partX wt 0) (partX wt 0) (partX wt 0)).triangleCount :=
+  rfl
 
 private theorem isThreeClique_iff {V : Type*} [DecidableEq V]
     {G : SimpleGraph V} {s : Finset V} :

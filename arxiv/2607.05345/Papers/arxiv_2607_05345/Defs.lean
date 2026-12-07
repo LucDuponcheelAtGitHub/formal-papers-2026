@@ -15,12 +15,12 @@ public import PaperLib.Probability.MarkovProcess.WeightedErgodicity
 public import PaperLib.Probability.StatisticalMechanics.LocalSpecification
 
 /-!
-# Definitions and Generator-Algebra Foundations (`arXiv:2607.05345v1`)
+# Definitions and Generator-Algebra Foundations (`arXiv:2607.05345v2`)
 
 Core operators, generator-algebra regularity, generalized and local Poincaré constants,
 total-variation mixing times and windows, cutoff and product conditions, semigroup
 sub-commutation profiles, and Bakry–Émery curvature for Francesco Pedrotti and Justin Salez, *The
-local product condition implies cutoff* (`arXiv:2607.05345v1`).
+local product condition implies cutoff* (`arXiv:2607.05345v2`).
 
 ## Main declarations
 
@@ -49,17 +49,17 @@ local product condition implies cutoff* (`arXiv:2607.05345v1`).
 
 ## Source correspondence
 
-In `main.tex` (`arXiv:2607.05345v1`):
+In `main.tex` (`arXiv:2607.05345v2`):
 * Section 1 standing assumptions (lines 90–95): `IsGeneratorAlgebra` and its semigroup,
   contraction, continuity, commutation, Dirichlet, and carré-du-champ positivity API.
-* Section 1 mixing time and `\label{def:cutoff}` (lines 96, 102): `mixingTime`,
+* Section 1 mixing time and cutoff definition (Eq. (1), lines 96, 102): `mixingTime`,
   `HasMixingTimeCutoff`.
-* `\label{def:PC}`, `\label{eq:Gamma-def}` (lines 172, 179, 184):
-  `HasProductCondition`, `poincareConst`, `carreDuChamp`.
-* `\label{def:PIgeneral}`, mixing window, `\label{def:LPC}`
-  (lines 199, 208, 213, 217, 228, 273): `poincareConst`, `poincareConst_dirac`,
+* Conjecture 1 (Eq. (2)), Poincaré inequality (Eq. (3)), and carré du champ definition
+  (lines 172, 179, 184): `HasProductCondition`, `poincareConst`, `carreDuChamp`.
+* Generalized Poincaré constant (Eq. (4)), mixing window, and local product condition (Eq. (7),
+  lines 199, 208, 213, 217, 228, 273): `poincareConst`, `poincareConst_dirac`,
   `localPoincareConst`, `localPoincareConst_eq_sSup`, `mixingWindow`, `HasLocalProductCondition`.
-* `\label{def:psi}`, submultiplicativity, iterated carré du champ
+* Sub-commutation profile (Eq. (8)), submultiplicativity, iterated carré du champ
   (lines 253, 275, 283–285): `subCommConst`, `subCommConst_zero_eq_one`,
   `subCommConst_add_le_mul`, `iterCarreDuChamp`, `HasCurvatureBound`, `bakryEmeryCurvature`.
 * Remark 2 and Remark 3 (lines 314, 323–330): `restrictedPoincareConst`,
@@ -67,17 +67,16 @@ In `main.tex` (`arXiv:2607.05345v1`):
 
 ## Formalization Notes
 
-* Section 1 (`arXiv:2607.05345v1`, `main.tex` lines 93–94) and Section 2 (`main.tex` line 215):
-  deducing $\gamma_\star \le \gamma(\pi)$ by sending $t \to \infty$ from total-variation convergence
-  $\mathrm{d}_{\mathrm{TV}}(\mu_t, \pi) \to 0$ uses $\int \Gamma f\,\mathrm{d}\mu_t \to \int
-  \Gamma f\,\mathrm{d}\pi$ for $f \in \mathcal{A}$. While automatic on finite state spaces or for
-  bounded generators, on general infinite measurable spaces $\Gamma f \in L^2(\pi)$ alone need not
-  force $\int \Gamma f\,\mathrm{d}\mu_t \to \int \Gamma f\,\mathrm{d}\pi$ under total-variation
-  convergence; `IsGeneratorAlgebra` therefore includes the standing boundedness condition
-  $\Gamma f \in L^\infty(\pi)$ for all $f \in \mathcal{A}$.
+* Section 1 (`arXiv:2607.05345v2`, `main.tex` lines 93–94, 181): `IsGeneratorAlgebra` encodes the
+  exact standing hypotheses ($\mathcal{A} \subset L^\infty(\pi)$ containing constants, in
+  $\mathrm{Dom}(L)$ with $L : \mathcal{A} \to L^2(\pi)$, stable under $(P_t)_{t \ge 0}$, and
+  dense in $L^2(\pi)$), from which $\Gamma : \mathcal{A} \to L^2(\pi)$ follows automatically
+  without any $\Gamma f \in L^\infty(\pi)$ assumption
+  (`localPoincareConst_le_poincareConst_invariant` and all window/cutoff theorems in
+  `MainTheorem.lean` hold directly under `IsGeneratorAlgebra`).
 -/
 
-@[expose] public section
+public section
 
 open Filter MeasureTheory ProbabilityTheory Set
 open scoped ENNReal Topology ProbabilityTheory
@@ -94,9 +93,9 @@ associated with an operator $L : (X \to \mathbb{R}) \to X \to \mathbb{R}$. -/
 noncomputable def carreDuChamp (L : (X → ℝ) → X → ℝ) (f : X → ℝ) (x : X) : ℝ :=
   (1 / 2 : ℝ) * L (f ^ 2) x - f x * L f x
 lemma carreDuChamp_def (L : (X → ℝ) → X → ℝ) (f : X → ℝ) :
-    carreDuChamp L f = fun x ↦ (1 / 2 : ℝ) * L (f ^ 2) x - f x * L f x := rfl
+    carreDuChamp L f = fun x ↦ (1 / 2 : ℝ) * L (f ^ 2) x - f x * L f x := by rfl
 @[simp, grind =] lemma carreDuChamp_apply (L : (X → ℝ) → X → ℝ) (f : X → ℝ) (x : X) :
-    carreDuChamp L f x = (1 / 2 : ℝ) * L (f ^ 2) x - f x * L f x := rfl
+    carreDuChamp L f x = (1 / 2 : ℝ) * L (f ^ 2) x - f x * L f x := by rfl
 
 /-- `carreDuChamp` agrees with the diagonal of `bilinearCarreDuChamp`. -/
 lemma carreDuChamp_eq_bilinearCarreDuChamp (L : (X → ℝ) → X → ℝ) (f : X → ℝ) :
@@ -109,10 +108,10 @@ noncomputable def iterCarreDuChamp (L : (X → ℝ) → X → ℝ) (f : X → �
   (1 / 2 : ℝ) * L (carreDuChamp L f) x - bilinearCarreDuChamp L f (L f) x
 lemma iterCarreDuChamp_def (L : (X → ℝ) → X → ℝ) (f : X → ℝ) :
     iterCarreDuChamp L f =
-      fun x ↦ (1 / 2 : ℝ) * L (carreDuChamp L f) x - bilinearCarreDuChamp L f (L f) x := rfl
+      fun x ↦ (1 / 2 : ℝ) * L (carreDuChamp L f) x - bilinearCarreDuChamp L f (L f) x := by rfl
 @[simp, grind =] lemma iterCarreDuChamp_apply (L : (X → ℝ) → X → ℝ) (f : X → ℝ) (x : X) :
     iterCarreDuChamp L f x =
-      (1 / 2 : ℝ) * L (carreDuChamp L f) x - bilinearCarreDuChamp L f (L f) x := rfl
+      (1 / 2 : ℝ) * L (carreDuChamp L f) x - bilinearCarreDuChamp L f (L f) x := by rfl
 
 end CarreDuChamp
 
@@ -157,8 +156,7 @@ def IsGeneratorAlgebra (P : ℝ → Kernel X X) (L : (X → ℝ) → X → ℝ) 
       Tendsto (fun t ↦ eLpNorm (fun x ↦ t⁻¹ * (markovStepOp (P t) f x - f x) - L f x) 2 π)
         (𝓝[>] 0) (𝓝 0)) ∧
     (∀ t ≥ 0, ∀ f ∈ A, markovStepOp (P t) f ∈ A) ∧
-    (∀ g : X → ℝ, MemLp g 2 π → ∀ ε > 0, ∃ f ∈ A, eLpNorm (g - f) 2 π < ENNReal.ofReal ε) ∧
-    (∀ f ∈ A, MemLp (carreDuChamp L f) ⊤ π)
+    (∀ g : X → ℝ, MemLp g 2 π → ∀ ε > 0, ∃ f ∈ A, eLpNorm (g - f) 2 π < ENNReal.ofReal ε)
 
 lemma isGeneratorAlgebra_def (P : ℝ → Kernel X X) (L : (X → ℝ) → X → ℝ) (π : Measure X)
     (A : Subalgebra ℝ (X → ℝ)) :
@@ -170,10 +168,9 @@ lemma isGeneratorAlgebra_def (P : ℝ → Kernel X X) (L : (X → ℝ) → X →
             (𝓝[>] 0) (𝓝 0)) ∧
         (∀ t ≥ 0, ∀ f ∈ A, markovStepOp (P t) f ∈ A) ∧
         (∀ g : X → ℝ, MemLp g 2 π → ∀ ε > 0,
-          ∃ f ∈ A, eLpNorm (g - f) 2 π < ENNReal.ofReal ε) ∧
-        (∀ f ∈ A, MemLp (carreDuChamp L f) ⊤ π)) := rfl
+          ∃ f ∈ A, eLpNorm (g - f) 2 π < ENNReal.ofReal ε)) := by rfl
 
-@[simp, grind =] lemma isGeneratorAlgebra_iff {P : ℝ → Kernel X X} {L : (X → ℝ) → X → ℝ}
+@[grind =] lemma isGeneratorAlgebra_iff {P : ℝ → Kernel X X} {L : (X → ℝ) → X → ℝ}
     {π : Measure X} {A : Subalgebra ℝ (X → ℝ)} :
     IsGeneratorAlgebra P L π A ↔
       IsMarkovSemigroup P ∧ IsProbabilityMeasure π ∧ (∀ t ≥ 0, (P t).Invariant π) ∧
@@ -183,11 +180,55 @@ lemma isGeneratorAlgebra_def (P : ℝ → Kernel X X) (L : (X → ℝ) → X →
             (𝓝[>] 0) (𝓝 0)) ∧
         (∀ t ≥ 0, ∀ f ∈ A, markovStepOp (P t) f ∈ A) ∧
         (∀ g : X → ℝ, MemLp g 2 π → ∀ ε > 0,
-          ∃ f ∈ A, eLpNorm (g - f) 2 π < ENNReal.ofReal ε) ∧
-        (∀ f ∈ A, MemLp (carreDuChamp L f) ⊤ π) := Iff.rfl
+          ∃ f ∈ A, eLpNorm (g - f) 2 π < ENNReal.ofReal ε) := by exact Iff.rfl
+
+/-- $L^2(\pi)$-generator domain predicate for a $(P_t)_{t \ge 0}$-invariant linear subspace
+$D \subset L^2(\pi)$ on which $L : D \to L^2(\pi)$ is the $L^2(\pi)$-derivative of $(P_t)$,
+without requiring $L^\infty(\pi)$-boundedness or algebra multiplication closure. -/
+def IsGeneratorDomain (P : ℝ → Kernel X X) (L : (X → ℝ) → X → ℝ) (π : Measure X)
+    (D : Submodule ℝ (X → ℝ)) : Prop :=
+  (∀ w ∈ D, Measurable w ∧ MemLp w 2 π) ∧
+    (∀ w ∈ D, Measurable (L w) ∧ MemLp (L w) 2 π ∧
+      Tendsto (fun t ↦ eLpNorm (fun x ↦ t⁻¹ * (markovStepOp (P t) w x - w x) - L w x) 2 π)
+        (𝓝[>] 0) (𝓝 0)) ∧
+    (∀ t ≥ 0, ∀ w ∈ D, markovStepOp (P t) w ∈ D)
+
+lemma isGeneratorDomain_def (P : ℝ → Kernel X X) (L : (X → ℝ) → X → ℝ) (π : Measure X)
+    (D : Submodule ℝ (X → ℝ)) :
+    IsGeneratorDomain P L π D =
+      ((∀ w ∈ D, Measurable w ∧ MemLp w 2 π) ∧
+        (∀ w ∈ D, Measurable (L w) ∧ MemLp (L w) 2 π ∧
+          Tendsto (fun t ↦ eLpNorm (fun x ↦ t⁻¹ * (markovStepOp (P t) w x - w x) - L w x) 2 π)
+            (𝓝[>] 0) (𝓝 0)) ∧
+        (∀ t ≥ 0, ∀ w ∈ D, markovStepOp (P t) w ∈ D)) := by rfl
+
+@[grind =] lemma isGeneratorDomain_iff {P : ℝ → Kernel X X} {L : (X → ℝ) → X → ℝ}
+    {π : Measure X} {D : Submodule ℝ (X → ℝ)} :
+    IsGeneratorDomain P L π D ↔
+      (∀ w ∈ D, Measurable w ∧ MemLp w 2 π) ∧
+        (∀ w ∈ D, Measurable (L w) ∧ MemLp (L w) 2 π ∧
+          Tendsto (fun t ↦ eLpNorm (fun x ↦ t⁻¹ * (markovStepOp (P t) w x - w x) - L w x) 2 π)
+            (𝓝[>] 0) (𝓝 0)) ∧
+        (∀ t ≥ 0, ∀ w ∈ D, markovStepOp (P t) w ∈ D) := by exact Iff.rfl
 
 section ProjectionsAndConsequences
 variable {P : ℝ → Kernel X X} {L : (X → ℝ) → X → ℝ} {π : Measure X} {A : Subalgebra ℝ (X → ℝ)}
+
+lemma IsGeneratorDomain.measurable_of_mem {D : Submodule ℝ (X → ℝ)}
+    (hD : IsGeneratorDomain P L π D) {w : X → ℝ} (hw : w ∈ D) : Measurable w := (hD.1 w hw).1
+lemma IsGeneratorDomain.memLp_two {D : Submodule ℝ (X → ℝ)}
+    (hD : IsGeneratorDomain P L π D) {w : X → ℝ} (hw : w ∈ D) : MemLp w 2 π := (hD.1 w hw).2
+lemma IsGeneratorDomain.measurable_gen {D : Submodule ℝ (X → ℝ)}
+    (hD : IsGeneratorDomain P L π D) {w : X → ℝ} (hw : w ∈ D) : Measurable (L w) := (hD.2.1 w hw).1
+lemma IsGeneratorDomain.memLp_gen {D : Submodule ℝ (X → ℝ)}
+    (hD : IsGeneratorDomain P L π D) {w : X → ℝ} (hw : w ∈ D) : MemLp (L w) 2 π := (hD.2.1 w hw).2.1
+lemma IsGeneratorDomain.tendsto_gen {D : Submodule ℝ (X → ℝ)}
+    (hD : IsGeneratorDomain P L π D) {w : X → ℝ} (hw : w ∈ D) :
+    Tendsto (fun t ↦ eLpNorm (fun x ↦ t⁻¹ * (markovStepOp (P t) w x - w x) - L w x) 2 π)
+      (𝓝[>] 0) (𝓝 0) := (hD.2.1 w hw).2.2
+lemma IsGeneratorDomain.step_mem {D : Submodule ℝ (X → ℝ)}
+    (hD : IsGeneratorDomain P L π D) {t : ℝ} (ht : 0 ≤ t) {w : X → ℝ} (hw : w ∈ D) :
+    markovStepOp (P t) w ∈ D := hD.2.2 t ht w hw
 
 lemma IsGeneratorAlgebra.isMarkovSemigroup (h : IsGeneratorAlgebra P L π A) :
     IsMarkovSemigroup P := h.1
@@ -222,11 +263,14 @@ lemma IsGeneratorAlgebra.step_mem (h : IsGeneratorAlgebra P L π A) {t : ℝ} (h
     {f : X → ℝ} (hf : f ∈ A) : markovStepOp (P t) f ∈ A := h.2.2.2.2.2.1 t ht f hf
 lemma IsGeneratorAlgebra.dense_memLp_two (h : IsGeneratorAlgebra P L π A) {g : X → ℝ}
     (hg : MemLp g 2 π) {ε : ℝ} (hε : 0 < ε) :
-    ∃ f ∈ A, eLpNorm (g - f) 2 π < ENNReal.ofReal ε := h.2.2.2.2.2.2.1 g hg ε hε
+    ∃ f ∈ A, eLpNorm (g - f) 2 π < ENNReal.ofReal ε := h.2.2.2.2.2.2 g hg ε hε
 
-/-- $L^\infty(\pi)$ membership of `carreDuChamp L f` for $f \in \mathcal{A}$. -/
-lemma IsGeneratorAlgebra.memLp_top_carreDuChamp (h : IsGeneratorAlgebra P L π A) {f : X → ℝ}
-    (hf : f ∈ A) : MemLp (carreDuChamp L f) ⊤ π := h.2.2.2.2.2.2.2 f hf
+/-- Every `IsGeneratorAlgebra` induces an `IsGeneratorDomain` on `A.toSubmodule`. -/
+lemma IsGeneratorAlgebra.isGeneratorDomain (h : IsGeneratorAlgebra P L π A) :
+    IsGeneratorDomain P L π A.toSubmodule :=
+  ⟨fun _ hf ↦ ⟨h.measurable_of_mem hf, h.memLp_two hf⟩,
+    fun _ hf ↦ ⟨h.measurable_gen hf, h.memLp_gen hf, h.tendsto_gen hf⟩,
+    fun _ ht _ hf ↦ h.step_mem ht hf⟩
 /-- Measurability of `carreDuChamp L f` for $f \in \mathcal{A}$. -/
 lemma IsGeneratorAlgebra.measurable_carreDuChamp (h : IsGeneratorAlgebra P L π A) {f : X → ℝ}
     (hf : f ∈ A) : Measurable (carreDuChamp L f) := by
@@ -761,6 +805,214 @@ theorem IsGeneratorAlgebra.carreDuChamp_ae_nonneg (h : IsGeneratorAlgebra P L π
   dsimp only [E, mem_ofPred_eq] at hxE
   linarith
 
+/-- Generator $L$ is $\pi$-almost-everywhere additive on $\mathcal{A}$. -/
+lemma IsGeneratorAlgebra.gen_add_ae (h : IsGeneratorAlgebra P L π A) {f g : X → ℝ}
+    (hf : f ∈ A) (hg : g ∈ A) : L (f + g) =ᵐ[π] L f + L g := by
+  have : IsProbabilityMeasure π := h.isProbabilityMeasure
+  have hle : ∀ᶠ t in 𝓝[>] (0 : ℝ),
+      eLpNorm (L (f + g) - (L f + L g)) 2 π ≤
+        (eLpNorm (genDiffRem P L f t) 2 π + eLpNorm (genDiffRem P L g t) 2 π) +
+          eLpNorm (genDiffRem P L (f + g) t) 2 π := by
+    filter_upwards [self_mem_nhdsWithin] with t (ht : 0 < t)
+    have hf_int : Integrable f ((P t) ∘ₘ π) := by
+      rw [(h.invariant ht.le).def]; exact h.integrable hf
+    have hg_int : Integrable g ((P t) ∘ₘ π) := by
+      rw [(h.invariant ht.le).def]; exact h.integrable hg
+    have hae_f := ((Measure.integrable_comp_iff
+      (h.measurable_of_mem hf).aestronglyMeasurable).mp hf_int).1
+    have hae_g := ((Measure.integrable_comp_iff
+      (h.measurable_of_mem hg).aestronglyMeasurable).mp hg_int).1
+    have hae_diff : L (f + g) - (L f + L g) =ᵐ[π]
+        (genDiffRem P L f t + genDiffRem P L g t) - genDiffRem P L (f + g) t := by
+      filter_upwards [hae_f, hae_g] with x hxf hxg
+      simp only [Pi.sub_apply, Pi.add_apply, genDiffRem]
+      rw [markovStepOp_add (P t) hxf hxg]
+      ring
+    rw [eLpNorm_congr_ae hae_diff]
+    exact (eLpNorm_sub_le one_le_two).trans (add_le_add (eLpNorm_add_le one_le_two) le_rfl)
+  have htend : Tendsto (fun t ↦ (eLpNorm (genDiffRem P L f t) 2 π +
+      eLpNorm (genDiffRem P L g t) 2 π) + eLpNorm (genDiffRem P L (f + g) t) 2 π)
+      (𝓝[>] 0) (𝓝 0) := by
+    have hadd := ((h.tendsto_gen hf).add (h.tendsto_gen hg)).add (h.tendsto_gen (A.add_mem hf hg))
+    rwa [add_zero, add_zero] at hadd
+  have hzero : eLpNorm (L (f + g) - (L f + L g)) 2 π = 0 :=
+    le_antisymm (ge_of_tendsto htend hle) zero_le
+  filter_upwards [(eLpNorm_eq_zero_iff two_ne_zero).mp hzero] with _ hx using sub_eq_zero.mp hx
+
+/-- Generator $L$ is $\pi$-almost-everywhere homogeneous on $\mathcal{A}$. -/
+lemma IsGeneratorAlgebra.gen_smul_ae (h : IsGeneratorAlgebra P L π A) (c : ℝ) {f : X → ℝ}
+    (hf : f ∈ A) : L (c • f) =ᵐ[π] c • L f := by
+  have hle : ∀ᶠ t in 𝓝[>] (0 : ℝ),
+      eLpNorm (L (c • f) - c • L f) 2 π ≤
+        ENNReal.ofReal |c| * eLpNorm (genDiffRem P L f t) 2 π +
+          eLpNorm (genDiffRem P L (c • f) t) 2 π := by
+    filter_upwards [self_mem_nhdsWithin] with t (_ : 0 < t)
+    have hae_diff : L (c • f) - c • L f =
+        c • genDiffRem P L f t - genDiffRem P L (c • f) t := by
+      ext x
+      have hmul : markovStepOp (P t) (c • f) x = c * markovStepOp (P t) f x :=
+        markovStepOp_const_mul (P t) c f x
+      simp only [Pi.sub_apply, Pi.smul_apply, smul_eq_mul, genDiffRem, hmul]
+      ring
+    rw [hae_diff]
+    refine (eLpNorm_sub_le one_le_two).trans (add_le_add ?_ le_rfl)
+    rw [eLpNorm_const_smul, Real.eNorm_eq_ofReal_abs]
+  have htend : Tendsto (fun t ↦ ENNReal.ofReal |c| * eLpNorm (genDiffRem P L f t) 2 π +
+      eLpNorm (genDiffRem P L (c • f) t) 2 π) (𝓝[>] 0) (𝓝 0) := by
+    have h1 := ENNReal.Tendsto.const_mul (h.tendsto_gen hf)
+      (Or.inr (ENNReal.ofReal_ne_top (r := |c|)))
+    rw [mul_zero] at h1
+    have hadd := h1.add (h.tendsto_gen (A.smul_mem hf c))
+    rwa [add_zero] at hadd
+  have hzero : eLpNorm (L (c • f) - c • L f) 2 π = 0 :=
+    le_antisymm (ge_of_tendsto htend hle) zero_le
+  filter_upwards [(eLpNorm_eq_zero_iff two_ne_zero).mp hzero] with _ hx using sub_eq_zero.mp hx
+
+/-- Generator $L$ is $\pi$-almost-everywhere subtractive on $\mathcal{A}$. -/
+lemma IsGeneratorAlgebra.gen_sub_ae (h : IsGeneratorAlgebra P L π A) {f g : X → ℝ}
+    (hf : f ∈ A) (hg : g ∈ A) : L (f - g) =ᵐ[π] L f - L g := by
+  have h1 := h.gen_add_ae hf (A.neg_mem hg)
+  have h2 := h.gen_smul_ae (-1 : ℝ) hg
+  rw [show (-1 : ℝ) • g = -g from neg_one_smul ℝ g,
+    show (-1 : ℝ) • L g = -L g from neg_one_smul ℝ (L g)] at h2
+  filter_upwards [h1, h2] with x hx1 hx2
+  rw [show f - g = f + (-g) from sub_eq_add_neg f g]
+  change L (f + -g) x = L f x - L g x
+  rw [hx1]; simp only [Pi.add_apply, hx2, Pi.neg_apply, sub_eq_add_neg]
+
+/-- Measurability of `bilinearCarreDuChamp L f g` for $f, g \in \mathcal{A}$. -/
+lemma IsGeneratorAlgebra.measurable_bilinearCarreDuChamp (h : IsGeneratorAlgebra P L π A)
+    {f g : X → ℝ} (hf : f ∈ A) (hg : g ∈ A) : Measurable (bilinearCarreDuChamp L f g) := by
+  rw [bilinearCarreDuChamp_def]
+  exact measurable_const.mul
+    (((h.measurable_gen (A.mul_mem hf hg)).sub ((h.measurable_of_mem hf).mul
+      (h.measurable_gen hg))).sub ((h.measurable_of_mem hg).mul (h.measurable_gen hf)))
+
+/-- $L^2(\pi)$ membership of `bilinearCarreDuChamp L f g` for $f, g \in \mathcal{A}$. -/
+lemma IsGeneratorAlgebra.memLp_two_bilinearCarreDuChamp (h : IsGeneratorAlgebra P L π A)
+    {f g : X → ℝ} (hf : f ∈ A) (hg : g ∈ A) : MemLp (bilinearCarreDuChamp L f g) 2 π :=
+  (((h.memLp_gen (A.mul_mem hf hg)).sub ((h.memLp_top hf).fun_mul (h.memLp_gen hg))).sub
+    ((h.memLp_top hg).fun_mul (h.memLp_gen hf))).const_mul (1 / 2 : ℝ)
+
+/-- Polarization $\Gamma(a) - \Gamma(b) =^{\mathrm{ae}}_\pi \Gamma(a - b, a + b)$ on
+$\mathcal{A}$. -/
+lemma IsGeneratorAlgebra.bilinearCarreDuChamp_sub_add_ae (h : IsGeneratorAlgebra P L π A)
+    {a b : X → ℝ} (ha : a ∈ A) (hb : b ∈ A) :
+    carreDuChamp L a - carreDuChamp L b =ᵐ[π] bilinearCarreDuChamp L (a - b) (a + b) := by
+  have hmul : (a - b) * (a + b) = a ^ 2 - b ^ 2 := by ring
+  have hLm := h.gen_sub_ae (A.pow_mem ha 2) (A.pow_mem hb 2)
+  rw [← hmul] at hLm
+  filter_upwards [hLm, h.gen_sub_ae ha hb, h.gen_add_ae ha hb] with x hx1 hx2 hx3
+  change carreDuChamp L a x - carreDuChamp L b x = bilinearCarreDuChamp L (a - b) (a + b) x
+  rw [carreDuChamp_apply, carreDuChamp_apply, bilinearCarreDuChamp_apply, hx1, hx2, hx3]
+  simp only [Pi.sub_apply, Pi.add_apply]; ring
+
+/-- Right additivity of `bilinearCarreDuChamp L` up to $\pi$-null sets on $\mathcal{A}$. -/
+lemma IsGeneratorAlgebra.bilinearCarreDuChamp_add_right_ae (h : IsGeneratorAlgebra P L π A)
+    {a b c : X → ℝ} (ha : a ∈ A) (hb : b ∈ A) (hc : c ∈ A) :
+    bilinearCarreDuChamp L a (b + c) =ᵐ[π]
+      bilinearCarreDuChamp L a b + bilinearCarreDuChamp L a c := by
+  have hmul : a * (b + c) = a * b + a * c := mul_add a b c
+  have hLm := h.gen_add_ae (A.mul_mem ha hb) (A.mul_mem ha hc)
+  rw [← hmul] at hLm
+  filter_upwards [hLm, h.gen_add_ae hb hc] with x hx1 hx2
+  simp only [Pi.add_apply, bilinearCarreDuChamp_apply] at hx1 hx2 ⊢
+  rw [hx1, hx2]; ring
+
+/-- Right homogeneity of `bilinearCarreDuChamp L` up to $\pi$-null sets on $\mathcal{A}$. -/
+lemma IsGeneratorAlgebra.bilinearCarreDuChamp_smul_right_ae (h : IsGeneratorAlgebra P L π A)
+    (r : ℝ) {a b : X → ℝ} (ha : a ∈ A) (hb : b ∈ A) :
+    bilinearCarreDuChamp L a (r • b) =ᵐ[π] r • bilinearCarreDuChamp L a b := by
+  have hmul : a * (r • b) = r • (a * b) := mul_smul_comm r a b
+  have hLm := h.gen_smul_ae r (A.mul_mem ha hb)
+  rw [← hmul] at hLm
+  filter_upwards [hLm, h.gen_smul_ae r hb] with x hx1 hx2
+  simp only [Pi.smul_apply, smul_eq_mul, bilinearCarreDuChamp_apply] at hx1 hx2 ⊢
+  rw [hx1, hx2]; ring
+
+/-- Right subtractivity of `bilinearCarreDuChamp L` up to $\pi$-null sets on $\mathcal{A}$. -/
+lemma IsGeneratorAlgebra.bilinearCarreDuChamp_sub_right_ae (h : IsGeneratorAlgebra P L π A)
+    {a b c : X → ℝ} (ha : a ∈ A) (hb : b ∈ A) (hc : c ∈ A) :
+    bilinearCarreDuChamp L a (b - c) =ᵐ[π]
+      bilinearCarreDuChamp L a b - bilinearCarreDuChamp L a c := by
+  have h1 := h.bilinearCarreDuChamp_add_right_ae ha hb (A.neg_mem hc)
+  have h2 := h.bilinearCarreDuChamp_smul_right_ae (-1 : ℝ) ha hc
+  rw [show (-1 : ℝ) • c = -c from neg_one_smul ℝ c] at h2
+  filter_upwards [h1, h2] with x hx1 hx2
+  rw [show b - c = b + (-c) from sub_eq_add_neg b c]
+  simp only [Pi.sub_apply, Pi.add_apply, Pi.smul_apply, smul_eq_mul] at hx1 hx2 ⊢
+  linarith
+
+/-- Left subtractivity of `bilinearCarreDuChamp L` up to $\pi$-null sets on $\mathcal{A}$. -/
+lemma IsGeneratorAlgebra.bilinearCarreDuChamp_sub_left_ae (h : IsGeneratorAlgebra P L π A)
+    {a b c : X → ℝ} (ha : a ∈ A) (hb : b ∈ A) (hc : c ∈ A) :
+    bilinearCarreDuChamp L (a - b) c =ᵐ[π]
+      bilinearCarreDuChamp L a c - bilinearCarreDuChamp L b c := by
+  filter_upwards [h.bilinearCarreDuChamp_sub_right_ae hc ha hb] with x hx
+  simp only [Pi.sub_apply, bilinearCarreDuChamp_symm L c] at hx ⊢
+  exact hx
+
+/-- Pointwise Cauchy–Schwarz inequality $\Gamma(a, b)^2 \le \Gamma(a)\,\Gamma(b)$
+$\pi$-almost everywhere for $a, b \in \mathcal{A}$. -/
+theorem IsGeneratorAlgebra.sq_bilinearCarreDuChamp_le_mul_ae (h : IsGeneratorAlgebra P L π A)
+    {a b : X → ℝ} (ha : a ∈ A) (hb : b ∈ A) :
+    ∀ᵐ x ∂π, (bilinearCarreDuChamp L a b x) ^ 2 ≤ carreDuChamp L a x * carreDuChamp L b x := by
+  have hq : ∀ q : ℚ, ∀ᵐ x ∂π,
+      0 ≤ carreDuChamp L a x + 2 * (q : ℝ) * bilinearCarreDuChamp L a b x +
+        (q : ℝ) ^ 2 * carreDuChamp L b x := fun q ↦ by
+    have hsq : (a + (q : ℝ) • b) ^ 2 =
+        a ^ 2 + (2 * (q : ℝ)) • (a * b) + ((q : ℝ) ^ 2) • (b ^ 2) := by
+      ext x; simp only [Pi.pow_apply, Pi.add_apply, Pi.smul_apply, Pi.mul_apply, smul_eq_mul]
+      ring
+    have hL2 := (h.gen_add_ae (A.add_mem (A.pow_mem ha 2)
+        (A.smul_mem (A.mul_mem ha hb) (2 * (q : ℝ))))
+        (A.smul_mem (A.pow_mem hb 2) ((q : ℝ) ^ 2))).trans
+      (Filter.EventuallyEq.add
+        ((h.gen_add_ae (A.pow_mem ha 2)
+          (A.smul_mem (A.mul_mem ha hb) (2 * (q : ℝ)))).trans
+          (Filter.EventuallyEq.add (EventuallyEq.rfl)
+            (h.gen_smul_ae (2 * (q : ℝ)) (A.mul_mem ha hb))))
+        (h.gen_smul_ae ((q : ℝ) ^ 2) (A.pow_mem hb 2)))
+    rw [← hsq] at hL2
+    have hL1 := (h.gen_add_ae ha (A.smul_mem hb (q : ℝ))).trans
+      (Filter.EventuallyEq.add EventuallyEq.rfl (h.gen_smul_ae (q : ℝ) hb))
+    filter_upwards [h.carreDuChamp_ae_nonneg (A.add_mem ha (A.smul_mem hb (q : ℝ))),
+      hL2, hL1] with x hx0 hx2 hx1
+    change 0 ≤ carreDuChamp L (a + (q : ℝ) • b) x at hx0
+    rw [carreDuChamp_apply, hx2, hx1] at hx0
+    simp only [Pi.add_apply, Pi.smul_apply, smul_eq_mul] at hx0
+    rw [carreDuChamp_apply, carreDuChamp_apply, bilinearCarreDuChamp_apply]
+    linarith
+  filter_upwards [h.carreDuChamp_ae_nonneg ha, h.carreDuChamp_ae_nonneg hb,
+    ae_all_iff.mpr hq] with x hA hC hquad
+  change 0 ≤ carreDuChamp L a x at hA
+  change 0 ≤ carreDuChamp L b x at hC
+  set A₀ : ℝ := carreDuChamp L a x
+  set B₀ : ℝ := bilinearCarreDuChamp L a b x
+  set C₀ : ℝ := carreDuChamp L b x
+  have hr : ∀ r : ℝ, 0 ≤ A₀ + 2 * r * B₀ + r ^ 2 * C₀ := fun r ↦ by
+    by_contra hlt
+    rw [not_le] at hlt
+    have hopen : IsOpen {t : ℝ | A₀ + 2 * t * B₀ + t ^ 2 * C₀ < 0} :=
+      isOpen_lt (by fun_prop) continuous_const
+    obtain ⟨q₀, hq_mem⟩ := Rat.denseRange_cast.exists_mem_open hopen ⟨r, hlt⟩
+    exact (not_le_of_gt hq_mem) (hquad q₀)
+  rcases eq_or_lt_of_le hC with hC0 | hCpos
+  · have hB0 : B₀ = 0 := by
+      by_contra hne
+      have h1 := hr (-(A₀ + 1) / (2 * B₀))
+      have hne2 : 2 * B₀ ≠ 0 := mul_ne_zero two_ne_zero hne
+      rw [← hC0, mul_zero, add_zero] at h1
+      have hsimp : A₀ + 2 * (-(A₀ + 1) / (2 * B₀)) * B₀ = -1 := by
+        field_simp [hne2]; ring
+      linarith
+    rw [hB0, ← hC0]; norm_num
+  · have h1 := hr (-B₀ / C₀)
+    have hsimp : A₀ + 2 * (-B₀ / C₀) * B₀ + (-B₀ / C₀) ^ 2 * C₀ = A₀ - B₀ ^ 2 / C₀ := by
+      field_simp [hCpos.ne']; ring
+    rw [hsimp, sub_nonneg, div_le_iff₀ hCpos] at h1
+    linarith
+
 end ProjectionsAndConsequences
 end GeneratorAlgebra
 
@@ -777,7 +1029,7 @@ noncomputable def poincareConst (L : (X → ℝ) → X → ℝ) (A : Subalgebra 
 lemma poincareConst_def (L : (X → ℝ) → X → ℝ) (A : Subalgebra ℝ (X → ℝ)) (μ : Measure X) :
     poincareConst L A μ =
       sSup {c : ℝ≥0∞ | ∀ f ∈ A,
-        c * evariance f μ ≤ ∫⁻ x, ENNReal.ofReal (carreDuChamp L f x) ∂μ} := rfl
+        c * evariance f μ ≤ ∫⁻ x, ENNReal.ofReal (carreDuChamp L f x) ∂μ} := by rfl
 
 /-- Attainment of the generalized Poincaré inequality in `ℝ≥0∞`. -/
 theorem poincareConst_mul_evariance_le (L : (X → ℝ) → X → ℝ) (A : Subalgebra ℝ (X → ℝ))
@@ -830,7 +1082,7 @@ noncomputable def localPoincareConst (P : ℝ → Kernel X X) (L : (X → ℝ) �
 lemma localPoincareConst_def (P : ℝ → Kernel X X) (L : (X → ℝ) → X → ℝ)
     (A : Subalgebra ℝ (X → ℝ)) (μ₀ : Measure X) :
     localPoincareConst P L A μ₀ =
-      sInf ((fun t : ℝ ↦ poincareConst L A ((P t) ∘ₘ μ₀)) '' Ioi 0) := rfl
+      sInf ((fun t : ℝ ↦ poincareConst L A ((P t) ∘ₘ μ₀)) '' Ioi 0) := by rfl
 
 /-- At every strictly positive time $t > 0$, $\gamma_\star \le \gamma(\mu_t)$. -/
 theorem localPoincareConst_le_poincareConst (P : ℝ → Kernel X X) (L : (X → ℝ) → X → ℝ)
@@ -872,7 +1124,7 @@ variable {X : Type*} [MeasurableSpace X]
 noncomputable def mixingTime (P : ℝ → Kernel X X) (π μ₀ : Measure X) (ε : ℝ) : ℝ :=
   sInf {t : ℝ | 0 ≤ t ∧ probTvDist ((P t) ∘ₘ μ₀) π ≤ ε}
 lemma mixingTime_def (P : ℝ → Kernel X X) (π μ₀ : Measure X) (ε : ℝ) :
-    mixingTime P π μ₀ ε = sInf {t : ℝ | 0 ≤ t ∧ probTvDist ((P t) ∘ₘ μ₀) π ≤ ε} := rfl
+    mixingTime P π μ₀ ε = sInf {t : ℝ | 0 ≤ t ∧ probTvDist ((P t) ∘ₘ μ₀) π ≤ ε} := by rfl
 /-- `ProbabilityTheory.mixingTime` is always nonnegative. -/
 theorem mixingTime_nonneg (P : ℝ → Kernel X X) (π μ₀ : Measure X) (ε : ℝ) :
     0 ≤ mixingTime P π μ₀ ε := Real.sInf_nonneg fun _ ht ↦ ht.1
@@ -897,7 +1149,7 @@ theorem mixingTime_antitone_on {P : ℝ → Kernel X X} {π μ₀ : Measure X}
 noncomputable def mixingWindow (P : ℝ → Kernel X X) (π μ₀ : Measure X) (ε : ℝ) : ℝ :=
   mixingTime P π μ₀ ε - mixingTime P π μ₀ (1 - ε)
 lemma mixingWindow_def (P : ℝ → Kernel X X) (π μ₀ : Measure X) (ε : ℝ) :
-    mixingWindow P π μ₀ ε = mixingTime P π μ₀ ε - mixingTime P π μ₀ (1 - ε) := rfl
+    mixingWindow P π μ₀ ε = mixingTime P π μ₀ ε - mixingTime P π μ₀ (1 - ε) := by rfl
 @[simp, grind =] lemma mixingWindow_half (P : ℝ → Kernel X X) (π μ₀ : Measure X) :
     mixingWindow P π μ₀ 2⁻¹ = 0 := by rw [mixingWindow_def]; norm_num
 /-- Window-restricted local Poincaré constant $\gamma_\varepsilon$. -/
@@ -911,7 +1163,7 @@ lemma restrictedPoincareConst_def (P : ℝ → Kernel X X) (L : (X → ℝ) → 
     restrictedPoincareConst P L π A μ₀ ε =
       min (poincareConst L A π)
         (sInf ((fun t : ℝ ↦ poincareConst L A ((P t) ∘ₘ μ₀)) ''
-          Icc (mixingTime P π μ₀ (1 - ε)) (mixingTime P π μ₀ ε))) := rfl
+          Icc (mixingTime P π μ₀ (1 - ε)) (mixingTime P π μ₀ ε))) := by rfl
 /-- Worst-case mixing time $\mathrm{t}_{\mathrm{mix}}^{(\star)}(\varepsilon)$ on finite $X$. -/
 noncomputable def worstCaseMixingTime [Fintype X] [Nonempty X] (P : ℝ → Kernel X X)
     (π : Measure X) (ε : ℝ) : ℝ :=
@@ -919,7 +1171,7 @@ noncomputable def worstCaseMixingTime [Fintype X] [Nonempty X] (P : ℝ → Kern
 lemma worstCaseMixingTime_def [Fintype X] [Nonempty X] (P : ℝ → Kernel X X) (π : Measure X)
     (ε : ℝ) :
     worstCaseMixingTime P π ε =
-      Finset.univ.sup' Finset.univ_nonempty (fun x ↦ mixingTime P π (Measure.dirac x) ε) := rfl
+      Finset.univ.sup' Finset.univ_nonempty (fun x ↦ mixingTime P π (Measure.dirac x) ε) := by rfl
 lemma mixingTime_dirac_le_worstCaseMixingTime [Fintype X] [Nonempty X] (P : ℝ → Kernel X X)
     (π : Measure X) (ε : ℝ) (x : X) :
     mixingTime P π (Measure.dirac x) ε ≤ worstCaseMixingTime P π ε :=
@@ -939,7 +1191,8 @@ noncomputable def worstCaseMixingWindow [Fintype X] [Nonempty X] (P : ℝ → Ke
   worstCaseMixingTime P π ε - worstCaseMixingTime P π (1 - ε)
 lemma worstCaseMixingWindow_def [Fintype X] [Nonempty X] (P : ℝ → Kernel X X) (π : Measure X)
     (ε : ℝ) :
-    worstCaseMixingWindow P π ε = worstCaseMixingTime P π ε - worstCaseMixingTime P π (1 - ε) :=
+    worstCaseMixingWindow P π ε =
+      worstCaseMixingTime P π ε - worstCaseMixingTime P π (1 - ε) := by
   rfl
 @[simp, grind =] lemma worstCaseMixingWindow_half [Fintype X] [Nonempty X] (P : ℝ → Kernel X X)
     (π : Measure X) : worstCaseMixingWindow P π 2⁻¹ = 0 := by
@@ -966,13 +1219,13 @@ lemma hasMixingTimeCutoff_def (P : ∀ n, ℝ → Kernel (X n) (X n)) (π μ₀ 
     HasMixingTimeCutoff P π μ₀ =
       (∀ ε ∈ Ioo (0 : ℝ) 1,
         Tendsto (fun n ↦ mixingTime (P n) (π n) (μ₀ n) (1 - ε) /
-          mixingTime (P n) (π n) (μ₀ n) ε) atTop (𝓝 1)) := rfl
-@[simp, grind =] lemma hasMixingTimeCutoff_iff {P : ∀ n, ℝ → Kernel (X n) (X n)}
+          mixingTime (P n) (π n) (μ₀ n) ε) atTop (𝓝 1)) := by rfl
+@[grind =] lemma hasMixingTimeCutoff_iff {P : ∀ n, ℝ → Kernel (X n) (X n)}
     {π μ₀ : ∀ n, Measure (X n)} :
     HasMixingTimeCutoff P π μ₀ ↔
       ∀ ε ∈ Ioo (0 : ℝ) 1,
         Tendsto (fun n ↦ mixingTime (P n) (π n) (μ₀ n) (1 - ε) /
-          mixingTime (P n) (π n) (μ₀ n) ε) atTop (𝓝 1) := Iff.rfl
+          mixingTime (P n) (π n) (μ₀ n) ε) atTop (𝓝 1) := by exact Iff.rfl
 /-- Peres' product condition: $\gamma_n \times \mathrm{t}_{\mathrm{mix}, n}(\varepsilon) \to
 +\infty$ for some $\varepsilon \in (0, 1)$. -/
 def HasProductCondition (P : ∀ n, ℝ → Kernel (X n) (X n))
@@ -987,14 +1240,14 @@ lemma hasProductCondition_def (P : ∀ n, ℝ → Kernel (X n) (X n))
     HasProductCondition P L π A μ₀ =
       (∃ ε ∈ Ioo (0 : ℝ) 1,
         Tendsto (fun n ↦ poincareConst (L n) (A n) (π n) *
-          ENNReal.ofReal (mixingTime (P n) (π n) (μ₀ n) ε)) atTop (𝓝 ⊤)) := rfl
-@[simp, grind =] lemma hasProductCondition_iff {P : ∀ n, ℝ → Kernel (X n) (X n)}
+          ENNReal.ofReal (mixingTime (P n) (π n) (μ₀ n) ε)) atTop (𝓝 ⊤)) := by rfl
+@[grind =] lemma hasProductCondition_iff {P : ∀ n, ℝ → Kernel (X n) (X n)}
     {L : ∀ n, (X n → ℝ) → X n → ℝ} {π : ∀ n, Measure (X n)}
     {A : ∀ n, Subalgebra ℝ (X n → ℝ)} {μ₀ : ∀ n, Measure (X n)} :
     HasProductCondition P L π A μ₀ ↔
       ∃ ε ∈ Ioo (0 : ℝ) 1,
         Tendsto (fun n ↦ poincareConst (L n) (A n) (π n) *
-          ENNReal.ofReal (mixingTime (P n) (π n) (μ₀ n) ε)) atTop (𝓝 ⊤) := Iff.rfl
+          ENNReal.ofReal (mixingTime (P n) (π n) (μ₀ n) ε)) atTop (𝓝 ⊤) := by exact Iff.rfl
 /-- The local product condition: $\gamma_{\star, n} \times \mathrm{t}_{\mathrm{mix}, n}(\varepsilon)
 \to +\infty$ for some $\varepsilon \in (0, 1)$. -/
 def HasLocalProductCondition (P : ∀ n, ℝ → Kernel (X n) (X n))
@@ -1009,14 +1262,14 @@ lemma hasLocalProductCondition_def (P : ∀ n, ℝ → Kernel (X n) (X n))
     HasLocalProductCondition P L π A μ₀ =
       (∃ ε ∈ Ioo (0 : ℝ) 1,
         Tendsto (fun n ↦ localPoincareConst (P n) (L n) (A n) (μ₀ n) *
-          ENNReal.ofReal (mixingTime (P n) (π n) (μ₀ n) ε)) atTop (𝓝 ⊤)) := rfl
-@[simp, grind =] lemma hasLocalProductCondition_iff {P : ∀ n, ℝ → Kernel (X n) (X n)}
+          ENNReal.ofReal (mixingTime (P n) (π n) (μ₀ n) ε)) atTop (𝓝 ⊤)) := by rfl
+@[grind =] lemma hasLocalProductCondition_iff {P : ∀ n, ℝ → Kernel (X n) (X n)}
     {L : ∀ n, (X n → ℝ) → X n → ℝ} {π : ∀ n, Measure (X n)}
     {A : ∀ n, Subalgebra ℝ (X n → ℝ)} {μ₀ : ∀ n, Measure (X n)} :
     HasLocalProductCondition P L π A μ₀ ↔
       ∃ ε ∈ Ioo (0 : ℝ) 1,
         Tendsto (fun n ↦ localPoincareConst (P n) (L n) (A n) (μ₀ n) *
-          ENNReal.ofReal (mixingTime (P n) (π n) (μ₀ n) ε)) atTop (𝓝 ⊤) := Iff.rfl
+          ENNReal.ofReal (mixingTime (P n) (π n) (μ₀ n) ε)) atTop (𝓝 ⊤) := by exact Iff.rfl
 end SequenceConditions
 end MixingAndProductConditions
 
@@ -1035,7 +1288,7 @@ lemma subCommConst_def (P : ℝ → Kernel X X) (L : (X → ℝ) → X → ℝ) 
     subCommConst P L π A t =
       sInf {c : ℝ≥0∞ | ∀ f ∈ A, ∀ᵐ x ∂π,
         ENNReal.ofReal (carreDuChamp L (markovStepOp (P t) f) x) ≤
-          c * ∫⁻ y, ENNReal.ofReal (carreDuChamp L f y) ∂(P t x)} := rfl
+          c * ∫⁻ y, ENNReal.ofReal (carreDuChamp L f y) ∂(P t x)} := by rfl
 /-- Greatest-lower-bound characterization of `ProbabilityTheory.subCommConst`. -/
 theorem le_subCommConst_iff {P : ℝ → Kernel X X} {L : (X → ℝ) → X → ℝ} {π : Measure X}
     {A : Subalgebra ℝ (X → ℝ)} {t : ℝ} {c : ℝ≥0∞} :
@@ -1184,11 +1437,11 @@ def HasCurvatureBound (L : (X → ℝ) → X → ℝ) (π : Measure X) (A : Suba
 lemma hasCurvatureBound_def (L : (X → ℝ) → X → ℝ) (π : Measure X) (A : Subalgebra ℝ (X → ℝ))
     (κ : ℝ) :
     HasCurvatureBound L π A κ =
-      (∀ f ∈ A, ∀ᵐ x ∂π, κ * carreDuChamp L f x ≤ iterCarreDuChamp L f x) := rfl
-@[simp, grind =] lemma hasCurvatureBound_iff {L : (X → ℝ) → X → ℝ} {π : Measure X}
+      (∀ f ∈ A, ∀ᵐ x ∂π, κ * carreDuChamp L f x ≤ iterCarreDuChamp L f x) := by rfl
+@[grind =] lemma hasCurvatureBound_iff {L : (X → ℝ) → X → ℝ} {π : Measure X}
     {A : Subalgebra ℝ (X → ℝ)} {κ : ℝ} :
     HasCurvatureBound L π A κ ↔
-      ∀ f ∈ A, ∀ᵐ x ∂π, κ * carreDuChamp L f x ≤ iterCarreDuChamp L f x := Iff.rfl
+      ∀ f ∈ A, ∀ᵐ x ∂π, κ * carreDuChamp L f x ≤ iterCarreDuChamp L f x := by exact Iff.rfl
 /-- Downward monotonicity of `HasCurvatureBound` under `IsGeneratorAlgebra`. -/
 lemma HasCurvatureBound.mono {P : ℝ → Kernel X X} {L : (X → ℝ) → X → ℝ} {π : Measure X}
     {A : Subalgebra ℝ (X → ℝ)} (h : IsGeneratorAlgebra P L π A) {κ₁ κ₂ : ℝ} (hle : κ₁ ≤ κ₂)
@@ -1202,7 +1455,7 @@ noncomputable def bakryEmeryCurvature (L : (X → ℝ) → X → ℝ) (π : Meas
 lemma bakryEmeryCurvature_def (L : (X → ℝ) → X → ℝ) (π : Measure X)
     (A : Subalgebra ℝ (X → ℝ)) :
     bakryEmeryCurvature L π A =
-      sSup ((fun κ : ℝ ↦ (κ : EReal)) '' {κ : ℝ | HasCurvatureBound L π A κ}) := rfl
+      sSup ((fun κ : ℝ ↦ (κ : EReal)) '' {κ : ℝ | HasCurvatureBound L π A κ}) := by rfl
 lemma coe_le_bakryEmeryCurvature {L : (X → ℝ) → X → ℝ} {π : Measure X}
     {A : Subalgebra ℝ (X → ℝ)} {κ : ℝ} (hκ : HasCurvatureBound L π A κ) :
     (κ : EReal) ≤ bakryEmeryCurvature L π A := le_sSup ⟨κ, hκ, rfl⟩

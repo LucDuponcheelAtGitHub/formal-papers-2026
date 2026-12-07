@@ -27,11 +27,11 @@ Completes Section 3.1.1 (`JMLR-sections/adapt-temp.tex`, lines
 under standard Lean axioms:
 
 1. **Difference-of-squared-distances statistic `T` and concentration
-   (`\label{lem:diff-sq-concentration}`, `restricted-config-prev.tex:277-288`)**:
+   (Lemma 28, `restricted-config-prev.tex:277-288`)**:
    `twoSourceDiffStat`, `measurable_twoSourceDiffStat`, `diffStatConcConst`,
    `twoSourceDiffStat_concentration_log_two_div` (all `δ ∈ (0, 1)`), and
    `twoSourceDiffStat_concentration` (`0 < δ ≤ 1 / 2` with verbatim `Real.log (1 / δ)`).
-2. **Bias bounds on the concentration event (`\label{lemma:bias-bounds}`,
+2. **Bias bounds on the concentration event (Lemma 29,
    `restricted-config-prev.tex:476-502`)**:
    `bias_bounds_uncalibrated_threshold_counterexample` and `bias_bounds_uncalibrated_refutes_case1`
    (witnessing the uncalibrated `1 * (τ² / n₀) * log(1 / δ)` threshold discrepancy in Case 1 for
@@ -54,21 +54,21 @@ under standard Lean axioms:
 ## Source correspondence
 
 - `JMLR-sections/adapt-temp.tex` (`arXiv:2605.09471v1`):
-  - `\label{eq:estimator-m2}` threshold cutoff: `twoSourceDiffStat`, `twoSourceThreshold`
-    (with the adaptive estimator and `\label{lemma:upper-bound-cost-m2-restricted}` in
+  - Eq. (3.4) threshold cutoff: `twoSourceDiffStat`, `twoSourceThreshold`
+    (with the adaptive estimator and Lemma 7 in
     `Papers.arxiv_2605_09471.RestrictedTwoSourceCost`).
 - `JMLR-supp/restricted-config-prev.tex` (`arXiv:2605.09471v1`):
-  - `\label{lem:diff-sq-concentration}` (lines 277–311): `diffStatConcConst`,
+  - Lemma 28 (lines 277–311): `diffStatConcConst`,
     `twoSourceDiffStat_concentration_log_two_div`, `twoSourceDiffStat_concentration`.
-  - `\label{lemma:bias-bounds}` (lines 476–652):
+  - Lemma 29 (lines 476–652):
     `bias_bounds_uncalibrated_threshold_counterexample`,
     `bias_bounds_uncalibrated_refutes_case1`, `bias_bounds_calibrated`.
 
 ## Formalization notes
 
-1. In `\label{lemma:bias-bounds}` (`restricted-config-prev.tex:484-492`, `arXiv:2605.09471v1`),
+1. In Lemma 29 (`restricted-config-prev.tex:484-492`, `arXiv:2605.09471v1`),
    Case 1 tests the uncalibrated threshold `T > (\tau^2 / n_0) \log(1/\delta)` while the linear
-   concentration error in `\label{lem:diff-sq-concentration}` has prefactor `C`. On line 556, the
+   concentration error in Lemma 28 has prefactor `C`. On line 556, the
    quadratic `- \nu_2^2 + 4 C \tau \nu_2 \sqrt{\log(1/\delta)/n_0} + (\nu_1^2 -
    \tau^2\log(1/\delta)/(2 n_0))` attains maximum `(4 C^2 - 1/2) \tau^2 \log(1/\delta)/n_0 +
    \nu_1^2 > 0` even at `\nu_1 = 0`. `bias_bounds_uncalibrated_threshold_counterexample` constructs
@@ -78,7 +78,7 @@ under standard Lean axioms:
    Scaling the threshold to `10 C^2 (\tau^2 / n_0) \log(1/\delta)` (`twoSourceThreshold`) repairs
    both Case 1 and Case 2 (`bias_bounds_calibrated`).
 2. As witnessed in `Papers.arxiv_2605_09471.RestrictedTwoSourceDefs`,
-   `\label{lemma:upper-bound-cost-m2-restricted}` holds on `repairedStructuredTwoSourceClass`
+   Lemma 7 holds on `repairedStructuredTwoSourceClass`
    (requiring `\tau / \sqrt{n_0} < g_1 \le g_2 \le 1` in Piece 3) rather than un-repaired
    `paperStructuredTwoSourceClass`.
 -/
@@ -122,7 +122,7 @@ private def diffStatLinFactor (Cτ : ℝ) : ℝ :=
 private def diffStatNormFactor (Cτ : ℝ) : ℝ :=
   2 * (Real.log (6 * (1 + |Cτ|)) + 1)
 
-/-- Explicit `Cτ`-dependent concentration constant `C > 0` in `\label{lem:diff-sq-concentration}`
+/-- Explicit `Cτ`-dependent concentration constant `C > 0` in Lemma 28
 (satisfying `2 ≤ diffStatConcConst Cτ` for all `Cτ : ℝ`). -/
 def diffStatConcConst (Cτ : ℝ) : ℝ :=
   64 * (Real.log (6 * (1 + |Cτ|)) + 1)
@@ -566,7 +566,7 @@ theorem twoSourceDiffStat_concentration_log_two_div {d n₀ n_src : ℕ} (hd : 1
         linarith only [measureReal_union_le (μ := P) E₁ E₂]
     _ ≤ δ := by linarith only [hp1, hp2, hp3, hp4, hp5, hp6]
 
-/-- **Concentration of `twoSourceDiffStat` (`\label{lem:diff-sq-concentration}`,
+/-- **Concentration of `twoSourceDiffStat` (Lemma 28,
 `restricted-config-prev.tex:277-288`)**: for `1 ≤ d`, `1 ≤ n₀`, `1 ≤ n_src`, `0 < δ ≤ 1 / 2`, and
 `P ∈ transferClass d 2 h ![n₀, n_src, n_src] τ Cτ`, with probability at least `1 - δ`,
 `|twoSourceDiffStat ω - (‖μ₁‖² - ‖μ₂‖²)| ≤ C * τ * √(log(1/δ)) * (‖μ₁‖ + ‖μ₂‖) *
@@ -679,8 +679,8 @@ end DiffStatConcentration
 section BiasBounds
 
 /-- Calibrated selection threshold `10 * C² * (τ² / n₀) * log(1 / δ)` for `twoSourceDiffStat`
-(repairing the uncalibrated `1 * (τ² / n₀) * log(1 / δ)` cutoff in `\label{eq:estimator-m2}` and
-`\label{lemma:bias-bounds}`). -/
+(repairing the uncalibrated `1 * (τ² / n₀) * log(1 / δ)` cutoff in Eq. (3.4) and
+Lemma 29). -/
 def twoSourceThreshold (n₀ : ℕ) (τ C δ : ℝ) : ℝ :=
   10 * C ^ 2 * τ ^ 2 * Real.log (1 / δ) / (n₀ : ℝ)
 
@@ -691,12 +691,12 @@ lemma twoSourceThreshold_def (n₀ : ℕ) (τ C δ : ℝ) :
 theorem twoSourceThreshold_apply (n₀ : ℕ) (τ C δ : ℝ) :
     twoSourceThreshold n₀ τ C δ = 10 * C ^ 2 * τ ^ 2 * Real.log (1 / δ) / (n₀ : ℝ) := by rfl
 
-/-- **Counterexample to Case 1 of `\label{lemma:bias-bounds}` with uncalibrated threshold**
+/-- **Counterexample to Case 1 of Lemma 29 with uncalibrated threshold**
 (`restricted-config-prev.tex:484-492`, `arXiv:2605.09471v1`): for every `C ≥ 2` (in particular
 `C = diffStatConcConst Cτ`), `0 < τ`, `0 < δ < 1`, and `1 ≤ n₀`, there exist `n_src ≥ 1` and
 vectors `θ, ω : Fin 3 → EuclideanSpace ℝ (Fin 1)` satisfying `16 * C² * (1 + log(1/δ)) / n_src ≤
 log(1/δ) / n₀`, `ν₁ < ν₂`, `(τ² / n₀) * log(1/δ) < twoSourceDiffStat ω`, and the concentration
-bound of `\label{lem:diff-sq-concentration}`, yet `ν₁² = 0 < τ² * log(1/δ) / (2 * n₀)`. -/
+bound of Lemma 28, yet `ν₁² = 0 < τ² * log(1/δ) / (2 * n₀)`. -/
 theorem bias_bounds_uncalibrated_threshold_counterexample {n₀ : ℕ} (hn₀ : 1 ≤ n₀)
     {C τ δ : ℝ} (hC : 2 ≤ C) (hτ : 0 < τ) (hδ0 : 0 < δ) (hδ1 : δ < 1) :
     let L := Real.log (1 / δ)
@@ -788,7 +788,7 @@ theorem bias_bounds_uncalibrated_threshold_counterexample {n₀ : ℕ} (hn₀ : 
     linarith only [h1, hlin_ge, hQ_pos]
   · rw [hν₁]; norm_num; positivity
 
-/-- Explicit refutation of the uncalibrated Case 1 implication in `\label{lemma:bias-bounds}` at
+/-- Explicit refutation of the uncalibrated Case 1 implication in Lemma 29 at
 `C = diffStatConcConst Cτ`, `d = 1`, `n₀ = 1`, `τ = 1`, and `δ = 1 / 4`. -/
 theorem bias_bounds_uncalibrated_refutes_case1 (Cτ : ℝ) :
     let C := diffStatConcConst Cτ
@@ -815,7 +815,7 @@ theorem bias_bounds_uncalibrated_refutes_case1 (Cτ : ℝ) :
     exact div_le_div_of_nonneg_right (by nlinarith only [hL_nn, sq_nonneg C]) (Nat.cast_nonneg _)
   exact hviol.not_ge (hall n_src θ ω hns (h1_le_16.trans h16) hlt hT hconc)
 
-/-- **Calibrated bias bounds on the concentration event (repaired `\label{lemma:bias-bounds}`,
+/-- **Calibrated bias bounds on the concentration event (repaired Lemma 29,
 `restricted-config-prev.tex:476-502`)**: with calibrated cutoff `twoSourceThreshold n₀ τ C δ` and
 `1 ≤ C`:
 1. (**Case 1**) If `ν₁ < ν₂`, `16 * C² * (d + log(1/δ)) / n_src ≤ log(1/δ) / n₀`, and

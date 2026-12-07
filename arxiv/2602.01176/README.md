@@ -1,20 +1,22 @@
 # When Does Cheap Physics Help? Gated Multi-Fidelity Physics-Informed Networks with Provable Sample Savings and Conformal Guarantees
 
-Lean 4 formalization of Olaf Yunus Laitinen Imanov, Rana Irem Turhan, and Isgandar Jafarli, *When Does Cheap Physics Help? Gated Multi-Fidelity Physics-Informed Networks with Provable Sample Savings and Conformal Guarantees* (`arXiv:2602.01176v1`).
+> This formalization is of v4 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
+Lean 4 formalization of Olaf Yunus Laitinen Imanov, Rana Irem Turhan, and Isgandar Jafarli, *When Does Cheap Physics Help? Gated Multi-Fidelity Physics-Informed Networks with Provable Sample Savings and Conformal Guarantees* (`arXiv:2602.01176v4`).
 
 ## Source & Attribution
 
 - **Title**: *When Does Cheap Physics Help? Gated Multi-Fidelity Physics-Informed Networks with Provable Sample Savings and Conformal Guarantees*
 - **Author(s)**: Olaf Yunus Laitinen Imanov, Rana Irem Turhan, Isgandar Jafarli
 - **Copyright**: Copyright © 2026 Olaf Yunus Laitinen Imanov, Rana Irem Turhan, Isgandar Jafarli (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2602.01176 (`arXiv:2602.01176v1`); arXiv cs.LG (2026)
+- **Source**: https://arxiv.org/abs/2602.01176 (`arXiv:2602.01176v4`); arXiv cs.LG (2026)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` (`## Formalization Notes`) are an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
 
 ## Scope
 
-All mathematical definitions, propositions, theorems, and corollaries in `main.tex` (`arXiv:2602.01176v1`) are formalized in namespace `Papers.arxiv_2602_01176` on canonical `Mathlib`, `TauCeti`, and `PaperLib` carriers and proven under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`):
+All mathematical definitions, propositions, theorems, and corollaries in `main.tex` (`arXiv:2602.01176v4`) are formalized in namespace `Papers.arxiv_2602_01176` on canonical `Mathlib`, `TauCeti`, and `PaperLib` carriers and proven under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`):
 
 - **Gated multi-fidelity surrogate architecture (Section 5, Eqs. (5)–(6))**: logistic gate `Real.sigmoid` $\in (0, 1)$, gated field $u(z) = a(z)\rho(z)\hat u_{\mathrm{LF}}(z) + \delta(h(z))$, parameterized GaMF-PINN surrogate `gamfModel`, multi-fidelity PINN training loss `gamfLoss`, and special-case reductions to high-fidelity-only ($a \equiv 0$, as well as the $a = \mathrm{sigmoid}(t) \to 0$ limit as $t \to -\infty$), additive residual ($a \equiv \rho \equiv 1$), and linear-plus-nonlinear ($a\rho = c$) models.
 - **Fixed-design RKHS kernel ridge regression risk (Theorem 4.1, Eq. (2))**: representer theorem (`krrEstimator_eq_sum_kerFun`, `krrEstimator_isLeast`, `krrEstimator_unique` on `RKHS.krrEstimator`), exact bias-variance decomposition $R_N(f, \lambda) = \frac{\lambda^2}{N}\|(K + \lambda I)^{-1}F\|^2 + \frac{\sigma^2}{N}\mathrm{df}(\lambda)$, spectral bias upper bound $R_N(f, \lambda) \le \frac{\lambda}{4}\|f\|_{\mathcal{H}}^2 + \frac{\sigma^2}{N}\mathrm{df}(\lambda)$, and specialization to direct ($f = u_{\mathrm{HF}}$) and residual ($f = u_{\mathrm{HF}} - u_{\mathrm{LF}}$) learners.
@@ -23,7 +25,7 @@ All mathematical definitions, propositions, theorems, and corollaries in `main.t
 - **Function-level split-conformal coverage (Section 5.1, Theorem 5.1, Eq. (7))**: finite-sample lower bound $\ge 1 - \alpha$ for exchangeable parameter draws (both conditional on fixed $(m, s)$ and unconditional over independent random training data $D$, as well as i.i.d. specializations) and upper bound $\le 1 - \alpha + 1/(n+1)$ when scores are almost surely distinct, holding simultaneously over all evaluation grid points $x \in \mathcal{G}$.
 - **Joint-hypothesis non-vacuity witnesses**: unconditional, non-degenerate witnesses (`nonvacuity_thm_krr`, `nonvacuity_cor_savings`, `nonvacuity_prop_select`, `nonvacuity_thm_conformal`) verifying all joint hypotheses of every headline theorem on canonical `Mathlib` and `PaperLib` carriers.
 
-Sections 6–7 and Appendices B–C of `arXiv:2602.01176v1` present empirical PDE solver benchmarks (`MFPDE-Bench`) and neural-network training evaluations.
+Sections 6–7 and Appendices B–C of `arXiv:2602.01176v4` present empirical PDE solver benchmarks (`MFPDE-Bench`) and neural-network training evaluations.
 
 ## Module Map
 

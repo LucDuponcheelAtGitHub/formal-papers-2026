@@ -1,7 +1,7 @@
 module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Nicolas Robles, Alexandru Zaharescu, Dirk
-   Zeindler, "On the exponential sum over squarefree integers", arXiv:2609.03961,
+   Zeindler, "On the exponential sum over squarefree integers", arXiv:2609.03961v1,
    https://arxiv.org/abs/2609.03961. Original paper copyright (c) 2026 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -32,8 +32,8 @@ and the dyadic change-of-variables Bessel bound with phase $\frac{1}{2} \log(1 +
 
 ## Source correspondence
 
-Section 6 (`sec:three`, harmonic-analytic Plancherel step for `\eqref{eq:BP-lemma4}`) of
-`arXiv:2609.03961`.
+Section 6 (harmonic-analytic Plancherel step for Equation (6.8)) of
+`arXiv:2609.03961v1`.
 
 ## Formalization Notes
 

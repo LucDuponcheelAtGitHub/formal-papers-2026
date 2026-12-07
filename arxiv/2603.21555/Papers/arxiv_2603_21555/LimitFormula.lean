@@ -32,7 +32,7 @@ Kawalec, *On the series expansion of the secondary zeta function about $s=1$ and
   explicit $n = 0, 1, 2$ specializations (Eqs. 28, 33, 36).
 -/
 
-@[expose] public section
+public section
 
 open Asymptotics Complex Filter MeasureTheory Real Set Topology
 open scoped BigOperators Interval
@@ -447,7 +447,7 @@ theorem truncZeroLogSum_eq_abel (m : ℕ) {T : ℝ} (hT : 1 ≤ T) :
 
 /-- Auxiliary polynomial $P_k(u)$ satisfying $\frac{d}{dt}(-P_k(\log t)/t) = \frac{\log^k(t)}{t^2}$
 for $t > 0$. -/
-def logPowPoly : ℕ → ℝ → ℝ
+@[expose] def logPowPoly : ℕ → ℝ → ℝ
   | 0, _ => 1
   | k + 1, u => ((k + 1 : ℕ) : ℝ) * logPowPoly k u + u ^ (k + 1)
 
@@ -659,7 +659,7 @@ theorem integrableOn_stieltjesKernel (m : ℕ) {a : ℝ} (ha : 1 ≤ a) :
 /-- Regular-part Laurent coefficients $C_m$ of the secondary zeta function about $s = 1$, defined
 by the convergent integral representation in Equation (15) / Equation (26)
 (`secondary_zeta_stieljes_paper_22mar26_final_update2.tex:L135-L137,L207-L210`). -/
-noncomputable def secondaryStieltjesCoeff (m : ℕ) : ℝ :=
+@[expose] noncomputable def secondaryStieltjesCoeff (m : ℕ) : ℝ :=
   (-1 : ℝ) ^ m *
     (lowerConstB m +
       ∫ t in Set.Ici (1 : ℝ),

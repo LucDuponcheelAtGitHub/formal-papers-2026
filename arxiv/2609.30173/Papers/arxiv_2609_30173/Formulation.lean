@@ -18,7 +18,7 @@ public import Papers.arxiv_2609_30173.Defs
 /-!
 # Unlifted AC-OPF, Lifted AC-OPF, Elastic Relaxation, Projection, and Assumption 1
 
-Optimization programs and LICQ setup for `arXiv:2609.30173v1`:
+Optimization programs and LICQ setup for `arXiv:2609.30173v2`:
 
 1. **Unlifted and lifted AC-OPF**: `unliftedProgram`, `tildeG`, `tildeH`, `liftedProgram`,
    `feasibleSet`, and exact feasibility/cost equivalence via `liftState` and `dropFlows`.
@@ -42,7 +42,7 @@ Optimization programs and LICQ setup for `arXiv:2609.30173v1`:
 
 ## Source correspondence
 
-Anchored to `main.tex` (`arXiv:2609.30173v1`):
+Anchored to `main.tex` (`arXiv:2609.30173v2`):
 
 - `\label{eq:AC-OPF}`, `\label{eq:AC-OPF-lifted}`:
   `unliftedProgram`, `tildeG`, `tildeH`, `liftedProgram`, `feasibleSet`,

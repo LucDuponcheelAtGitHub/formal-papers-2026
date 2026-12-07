@@ -37,8 +37,7 @@ Gaussian wells, and the `tanh`-squashed masked postprocessing pipeline.
 
 ## Source correspondence
 
-From `arXiv:2608.13105v1` (`Tomography.tex:2057–2297`): `\label{app:field-rbf}`, and
-`\label{app:field-processing}`.
+From `arXiv:2608.13105v1` (`Tomography.tex:2057–2297`): Appendix B.1–B.8.
 
 ## Formalization Notes
 

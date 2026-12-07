@@ -26,7 +26,7 @@ import Mathlib.Tactic.Ring
 
 Self-contained, genuine-carrier counterexamples under standard Lean axioms demonstrating exact
 discrepancies in Theorem 1 and Proposition 1 of Pan, Lei, Zuo, Bian, and Li (*Distributed Online
-Convex Optimization with Nonseparable Costs and Constraints*, `arXiv:2602.10452v1`) while
+Convex Optimization with Nonseparable Costs and Constraints*, `arXiv:2602.10452v2`) while
 satisfying every standing regularity, network connectivity, and Slater feasibility assumption of
 the paper.
 
@@ -38,7 +38,7 @@ the paper.
 
 ## Source correspondence
 
-Corresponds to `main.tex` (`arXiv:2602.10452v1`):
+Corresponds to `main.tex` (`arXiv:2602.10452v2`):
 
 - Theorem 1 (`\label{thm:violation}`, lines 284–299; Appendix C, lines 547–630):
   `errata_thm1_dual_clipping_linear_ccv`, `errata_thm1_unclipped_oscillation_linear_ccv`.
@@ -49,7 +49,7 @@ Corresponds to `main.tex` (`arXiv:2602.10452v1`):
 
 All three counterexamples are formalized on canonical carriers (`IsNetworkConsensusMatrix`,
 `IsRegularOnlineInstance`, `dopbcPrimalSeq`, `dopbcDualSeq`, `dopbcActionSeq`) satisfying every
-standing assumption of `arXiv:2602.10452v1` and compiled without axioms beyond standard Lean
+standing assumption of `arXiv:2602.10452v2` and compiled without axioms beyond standard Lean
 foundations.
 -/
 

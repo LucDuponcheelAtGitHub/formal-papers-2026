@@ -35,7 +35,7 @@ import Mathlib.LinearAlgebra.Matrix.Charpoly.Basic
 /-!
 # Main Theorem, Resolution of Gasull Problem 19, and Higher-Dimensional Extension
 
-This module assembles the headline results of Castañeda and Rebollo-Perdomo (`arXiv:2610.09176v2`):
+This module assembles the headline results of Castañeda and Rebollo-Perdomo (`arXiv:2610.09176v1`):
 
 1. **Main Theorem (`Theorem \ref{main-theorem}`, `main_theorem`)**: there exists a nonempty open
    region `U ⊆ (0, 1/500) × (0, 1/6)` containing `(1/1000, 1/10)` such that for every `(μ, e) ∈ U`,
@@ -88,7 +88,7 @@ This module assembles the headline results of Castañeda and Rebollo-Perdomo (`a
 
 ## Source correspondence
 
-- Source file: `version-final-v2.tex` (`arXiv:2610.09176v2`).
+- Source file: `version-final-v2.tex` (`arXiv:2610.09176v1`).
 - Theorem 1 (, lines 232–243) and proof (lines 360–560): `main_theorem`.
 - Problem 1 (, lines 191–201): `meistersPolynomialPeriodicProblem3D_holds`,
   `gasullProblem19_holds`.
@@ -1185,7 +1185,7 @@ end HigherDimensionalSuspension
 
 section BenchmarksAndNullclines
 
-/-- **Characteristic polynomial of `DF_{μ,e}(0)`** (`arXiv:2610.09176v2`, Section 3, line 625):
+/-- **Characteristic polynomial of `DF_{μ,e}(0)`** (`arXiv:2610.09176v1`, Section 3, line 625):
 `(λ + 1) ((λ + 100 μ / 21)² + 1)`, whose eigenvalues are `-1` and `-100 μ / 21 ± i`
 (`-1` and `-1/210 ± i` at `μ₀ = 1/1000`). -/
 theorem charpoly_fderiv_hurwitzFamilyField_zero (μ e : ℝ) :
@@ -1213,7 +1213,7 @@ theorem charpoly_fderiv_hurwitzFamilyField_zero (μ e : ℝ) :
   simp only [C_add, C_mul, C_pow, map_one, map_ofNat]
   ring
 
-/-- **Nullcline intersections of `X_μ(r, z)`** (`arXiv:2610.09176v2`, Section 4, Figure 2):
+/-- **Nullcline intersections of `X_μ(r, z)`** (`arXiv:2610.09176v1`, Section 4, Figure 2):
 for `0 < μ` and `0 < r`, the nullclines `{-z - r² / 10 = 0}` and
 `{21 r⁴ - 125 r² + 400 z² + 100 = 0}` intersect exclusively at `q₁ = (1, -1/10)` and
 `q₂ = (2, -2/5)`. -/

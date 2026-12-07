@@ -21,19 +21,18 @@ public import Papers.arxiv_2608_27106.Defs
 /-!
 # Section 7.2: Hyperspectral Abundance Map Recovery (Spectral Unmixing)
 
-Formalization of Section 7.2 (Hyperspectral abundance map recovery) of Mirciu–Benning–Resmerita
-(2026), `arXiv:2608.27106`, under standard Lean axioms (`propext`, `Classical.choice`,
-`Quot.sound`):
-- Pixelwise probability simplex `pixelSimplex` (`\eqref{eq:pavia_simplex}`), mixing operator
+Formalization of Section 7.2 (Hyperspectral abundance map recovery, lines 2295–2405) of
+Mirciu–Benning–Resmerita (2026), `arXiv:2608.27106v1`, under standard Lean axioms (`propext`,
+`Classical.choice`, `Quot.sound`):
+- Pixelwise probability simplex `pixelSimplex` (Eq. (81)), mixing operator
   `mixingOp` with `‖K‖_{ℓ¹ → ℓ²}^2 ≤ max_c ∑_b E_{b, c}^2`, and step-size admissibility
-  `pavia_step_size_lt_one` (`\eqref{eq:pavia_step_size}`);
+  `pavia_step_size_lt_one` (Eq. (84));
 - 2D Neumann finite-difference gradient `spatialGrad` (`‖∇ u‖₂² ≤ 8 ‖u‖₁²`) and `(2, 8α)`-smooth
   spatial Dirichlet energy `spatialDirichletEnergy`;
-- Bregman simplification `\eqref{eq:pavia_bregman_simplification}` on `pixelSimplex`;
-- Multiplicative softmax primal mirror update `\eqref{eq:pavia_primal_update}`
-  (`pixelSoftmaxUpdate`) with simplex invariance and discrete KL variational optimality, together
-  with Algorithms `\ref{alg:entropic_unmixing_equality}` and `\ref{alg:entropic_unmixing_morozov}`
-  linked to the Hilbert dual proximal operators.
+- Bregman simplification Eq. (83) on `pixelSimplex`;
+- Multiplicative softmax primal mirror update Eq. (82) (`pixelSoftmaxUpdate`) with simplex
+  invariance and discrete KL variational optimality, together with Algorithms 6 (L2321) and 7
+  (L2340) linked to the Hilbert dual proximal operators.
 -/
 
 public section
@@ -48,7 +47,7 @@ section SpectralUnmixing
 local notation "Grid1(" Nc ", " Nh ", " Nw ")" => PiLp 1 (fun _ : Fin Nc × Fin Nh × Fin Nw ↦ ℝ)
 local notation "Grid2(" Nb ", " Nh ", " Nw ")" => EuclideanSpace ℝ (Fin Nb × Fin Nh × Fin Nw)
 
-/-- Pixelwise probability simplex `\eqref{eq:pavia_simplex}` on `ℓ¹(Fin Nc × Fin Nh × Fin Nw)`. -/
+/-- Pixelwise probability simplex (Eq. (81)) on `ℓ¹(Fin Nc × Fin Nh × Fin Nw)`. -/
 @[expose] def pixelSimplex (Nc Nh Nw : ℕ) : Set Grid1(Nc, Nh, Nw) :=
   {u | (∀ c i j, 0 ≤ u (c, i, j)) ∧ ∀ i j, ∑ c : Fin Nc, u (c, i, j) = 1}
 
@@ -159,7 +158,7 @@ theorem opNorm_sq_mixingOp_le {Nc Nb Nh Nw : ℕ} (E : Fin Nb → Fin Nc → ℝ
   (pow_le_pow_left₀ (norm_nonneg _) (ContinuousLinearMap.opNorm_le_bound _ (Real.sqrt_nonneg _)
     (norm_mixingOpLM_le E)) 2).trans_eq (Real.sq_sqrt (maxColumnNormSq_nonneg E))
 
-/-- Step-size condition `\eqref{eq:pavia_step_size}`:
+/-- Step-size condition (Eq. (84)):
 `τ * (σ * max_c ∑_b E_{b, c}^2 + α * L) < 1 → τ * (σ * ‖K‖^2 + α * L) < 1`. -/
 theorem pavia_step_size_lt_one {Nc Nb Nh Nw : ℕ} (E : Fin Nb → Fin Nc → ℝ) {τ σ α L : ℝ}
     (hτ : 0 ≤ τ) (hσ : 0 ≤ σ) (hstep : τ * (σ * maxColumnNormSq E + α * L) < 1) :
@@ -168,7 +167,7 @@ theorem pavia_step_size_lt_one {Nc Nb Nh Nw : ℕ} (E : Fin Nb → Fin Nc → �
     τ * (σ * ‖mixingOp (Nh := Nh) (Nw := Nw) E‖ ^ 2 + α * L) ≤
       τ * (σ * maxColumnNormSq E + α * L)).trans_lt hstep
 
-/-- Pavia choice `\eqref{eq:pavia_step_size}`: `τ = 0.99 / (σ * max_c ∑_b E_{b,c}^2 + α * L)`
+/-- Pavia choice (Eq. (84)): `τ = 0.99 / (σ * max_c ∑_b E_{b,c}^2 + α * L)`
 satisfies `0 < τ` and `τ * (σ * ‖K‖^2 + α * L) < 1`. -/
 theorem pavia_step_size_099_lt_one {Nc Nb Nh Nw : ℕ} (E : Fin Nb → Fin Nc → ℝ) {σ α L : ℝ}
     (hσ : 0 ≤ σ) (hden : 0 < σ * maxColumnNormSq E + α * L) :
@@ -241,6 +240,14 @@ noncomputable def spatialGrad {Nc Nh Nw : ℕ} :
     (sq_le_sq₀ (norm_nonneg _) (by positivity)).1 <| by
       rw [mul_pow, Real.sq_sqrt (by norm_num)]; exact norm_sq_spatialGradLM_le u
 
+/-- Coordinate evaluation of `spatialGrad`. -/
+@[simp, grind =] theorem spatialGrad_apply {Nc Nh Nw : ℕ} (u : Grid1(Nc, Nh, Nw))
+    (d : Fin 2) (c : Fin Nc) (i : Fin Nh) (j : Fin Nw) :
+    spatialGrad u (d, c, i, j) = if d = 0 then
+      if h : i.1 + 1 < Nh then u (c, ⟨i.1 + 1, h⟩, j) - u (c, i, j) else 0
+    else if h : j.1 + 1 < Nw then u (c, i, ⟨j.1 + 1, h⟩) - u (c, i, j) else 0 := by
+  simp [spatialGrad, spatialGradLM]
+
 /-- `ℓ¹ → ℓ²` squared norm bound `‖∇ u‖₂² ≤ 8 ‖u‖₁²`. -/
 theorem norm_sq_spatialGrad_le {Nc Nh Nw : ℕ} (u : Grid1(Nc, Nh, Nw)) :
     ‖spatialGrad u‖ ^ 2 ≤ 8 * ‖u‖ ^ 2 := norm_sq_spatialGradLM_le u
@@ -298,7 +305,7 @@ theorem apply_eq_sum_pixelDualRep {Nc Nh Nw : ℕ} (ℓ : StrongDual ℝ Grid1(N
   conv_lhs => rw [hu, map_sum]
   exact Finset.sum_congr rfl fun p _ ↦ by rw [map_smul, smul_eq_mul, pixelDualRep_apply, mul_comm]
 
-/-- Pixelwise multiplicative softmax primal mirror update `\eqref{eq:pavia_primal_update}` on
+/-- Pixelwise multiplicative softmax primal mirror update (Eq. (82)) on
 `Grid1(Nc, Nh, Nw)` for step size `τ` and gradient/adjoint vector `g`. -/
 @[expose] noncomputable def pixelSoftmaxUpdate {Nc Nh Nw : ℕ} (τ : ℝ) (u g : Grid1(Nc, Nh, Nw)) :
     Grid1(Nc, Nh, Nw) :=
@@ -329,7 +336,7 @@ private lemma pixelSoftmaxUpdate_denom_pos {Nc Nh Nw : ℕ} (τ : ℝ) {u : Grid
     (Finset.single_le_sum (f := fun c' ↦ u (c', i, j) * Real.exp (-τ * g (c', i, j)))
       (fun c' _ ↦ mul_nonneg (hu.1 c' i j) (Real.exp_nonneg _)) (Finset.mem_univ c₀))
 
-/-- Simplex feasibility of `pixelSoftmaxUpdate` (`\eqref{eq:pavia_primal_update}`). -/
+/-- Simplex feasibility of `pixelSoftmaxUpdate` (Eq. (82)). -/
 theorem pixelSoftmaxUpdate_mem_pixelSimplex {Nc Nh Nw : ℕ} (τ : ℝ) {u : Grid1(Nc, Nh, Nw)}
     (hu : u ∈ pixelSimplex Nc Nh Nw) (g : Grid1(Nc, Nh, Nw)) :
     pixelSoftmaxUpdate τ u g ∈ pixelSimplex Nc Nh Nw := by
@@ -355,7 +362,7 @@ private lemma mul_log_div_sub_add_nonneg {a b : ℝ} (ha : 0 ≤ a) (hb : 0 < b)
     rw [mul_sub_one, mul_div_cancel₀ _ ha_pos.ne'] at hlog
     rw [show a / b = (b / a)⁻¹ by rw [inv_div], Real.log_inv]; linarith
 
-/-- Variational characterization of `\eqref{eq:pavia_primal_update}`: on strictly positive
+/-- Variational characterization of Eq. (82): on strictly positive
 simplex iterates `u`, `uNext := pixelSoftmaxUpdate τ u g` minimizes the discrete KL-regularized
 primal mirror subproblem over `pixelSimplex Nc Nh Nw`. -/
 theorem pixelSoftmaxUpdate_isMinOn_kl {Nc Nh Nw : ℕ} {τ : ℝ} (hτ : 0 < τ) {u : Grid1(Nc, Nh, Nw)}
@@ -446,7 +453,7 @@ theorem pixelSoftmaxUpdate_isMinOn_kl {Nc Nh Nw : ℕ} {τ : ℝ} (hτ : 0 < τ)
   rw [hzero, mul_zero, zero_sub]
   linarith [mul_nonneg (inv_pos.2 hτ).le hnonneg]
 
-/-- One step of Algorithm `\ref{alg:entropic_unmixing_equality}` (entropic mirror descent for
+/-- One step of Algorithm 6 (L2321, entropic mirror descent for
 equality-constrained spectral unmixing with diagonal dual preconditioner `sigmaDiag`). -/
 @[expose] noncomputable def unmixingEqualityStep {Nc Nb Nh Nw : ℕ} (E : Fin Nb → Fin Nc → ℝ)
     (α : ℝ) (fd : Grid2(Nb, Nh, Nw)) (τ : ℝ) (sigmaDiag : Fin Nb × Fin Nh × Fin Nw → ℝ)
@@ -473,9 +480,8 @@ theorem unmixingEqualityStep_def {Nc Nb Nh Nw : ℕ} (E : Fin Nb → Fin Nc → 
             ((InnerProductSpace.toDual ℝ Grid2(Nb, Nh, Nw) w.2).comp (mixingOp E) +
               α • (innerSL ℝ (spatialGrad w.1)).comp spatialGrad)) - w.1) - fd) bij) := rfl
 
-/-- When `Σ = σ I` is scalar (`0 < σ`), the dual update of Algorithm
-`\ref{alg:entropic_unmixing_equality}` coincides with the dual proximal step of
-`exactDataFidelity fd`. -/
+/-- When `Σ = σ I` is scalar (`0 < σ`), the dual update of Algorithm 6 coincides with the dual
+proximal step of `exactDataFidelity fd`. -/
 theorem unmixingEqualityStep_dual_eq_prox {Nc Nb Nh Nw : ℕ} (E : Fin Nb → Fin Nc → ℝ) (α : ℝ)
     (fd : Grid2(Nb, Nh, Nw)) (τ : ℝ) {σ : ℝ≥0} (hσ : 0 < σ)
     (w : Grid1(Nc, Nh, Nw) × Grid2(Nb, Nh, Nw)) :
@@ -489,7 +495,7 @@ theorem unmixingEqualityStep_dual_eq_prox {Nc Nb Nh Nw : ℕ} (E : Fin Nb → Fi
   ext ⟨b, i, j⟩
   simp [PiLp.add_apply, PiLp.sub_apply, PiLp.smul_apply, smul_eq_mul]; ring
 
-/-- One step of Algorithm `\ref{alg:entropic_unmixing_morozov}` (entropic mirror descent for
+/-- One step of Algorithm 7 (L2340, entropic mirror descent for
 Morozov-constrained spectral unmixing with scalar step size `σ` and soft-thresholding). -/
 @[expose] noncomputable def unmixingMorozovStep {Nc Nb Nh Nw : ℕ} (E : Fin Nb → Fin Nc → ℝ)
     (α : ℝ) (fd : Grid2(Nb, Nh, Nw)) (δ τ σ : ℝ) (w : Grid1(Nc, Nh, Nw) × Grid2(Nb, Nh, Nw)) :
@@ -512,7 +518,7 @@ theorem unmixingMorozovStep_def {Nc Nb Nh Nw : ℕ} (E : Fin Nb → Fin Nc → �
       let z := w.2 + σ • (mixingOp E ((2 : ℝ) • uNext - w.1) - fd)
       (uNext, if ‖z‖ ≤ σ * δ then 0 else (1 - σ * δ / ‖z‖) • z) := rfl
 
-/-- The dual soft-thresholding step of Algorithm `\ref{alg:entropic_unmixing_morozov}` coincides
+/-- The dual soft-thresholding step of Algorithm 7 coincides
 with the dual proximal operator of `morozovDataFidelity fd δ`. -/
 theorem unmixingMorozovStep_dual_eq_prox {Nc Nb Nh Nw : ℕ} (E : Fin Nb → Fin Nc → ℝ) (α : ℝ)
     (fd : Grid2(Nb, Nh, Nw)) {δ : ℝ} (hδ : 0 ≤ δ) (τ : ℝ) {σ : ℝ≥0} (hσ : 0 < σ)
@@ -536,7 +542,7 @@ theorem unmixingMorozovStep_dual_eq_prox {Nc Nb Nh Nw : ℕ} (E : Fin Nb → Fin
     rw [smul_sub, add_sub_assoc]
   rw [hz]
 
-/-- Eq. `\eqref{eq:pavia_bregman_simplification}`:
+/-- Eq. (83):
 `D_{R+G_α}^{-K^*v†}(ū^n, u†) = G_α(ū^n) - G_α(u†) + ⟨v†, K(ū^n-u†)⟩` on `pixelSimplex`. -/
 theorem bregmanDiv_pixelSimplex_add_eq {Nc Nb Nh Nw : ℕ} (E : Fin Nb → Fin Nc → ℝ) (α : ℝ)
     {uBar uDag : Grid1(Nc, Nh, Nw)} (huBar : uBar ∈ pixelSimplex Nc Nh Nw)

@@ -19,7 +19,7 @@ public import Papers.arxiv_2602_02285.MetricEntropy
 
 Formalization of sub-Gaussian increment processes, Pisier's finite maximum bound, dyadic net
 hierarchies with recursive projections, and the three-stage chaining proof of Dudley's metric
-entropy integral bound from `arXiv:2602.02285v1` under standard Lean axioms.
+entropy integral bound from `arXiv:2602.02285v2` under standard Lean axioms.
 
 ## Main declarations
 
@@ -48,7 +48,7 @@ Corresponds to `main/pathway.tex`, `app/techniques.tex`, and `app/docs.tex`:
 
 ## Formalization Notes
 
-- `app/techniques.tex:26, 40` (`arXiv:2602.02285v1`): Stage 1
+- `app/techniques.tex:26, 40` (`arXiv:2602.02285v2`): Stage 1
   states the finite-net chaining bound with $R_{K+1}(s, D)$ (line 26) and the re-indexing step
   $\sum_{k=0}^{K-1} \varepsilon_k \sqrt{2 \log N(\varepsilon_{k+2}, s, d)} \le
   4\sqrt{2}\, R_{K+1}(s, D)$ (line 40). Because the increment sum evaluates metric entropy at

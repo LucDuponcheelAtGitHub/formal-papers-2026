@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: James Hazelden, Laura Driscoll, Eli
    Shlizerman, Eric Shea-Brown, "The Global Empirical NTK: Self-Referential Bias and
-   Dimensionality of Gradient Descent Learning", arXiv:2605.08746 (v1),
+   Dimensionality of Gradient Descent Learning", arXiv:2605.08746 (v2),
    https://arxiv.org/abs/2605.08746. Original paper copyright (c) 2026 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -31,7 +31,7 @@ This module formalizes the exact multi-block Global Empirical NTK decomposition 
 Transformer (`Self-Attention + L-Layer MLP`), both with fixed readout weights and with jointly
 trained readout weights $W_L$, Loewner domination by the concatenated weight-site Kronecker core,
 reduced temporal-view and space-time rank bottlenecks, and deterministic Fourier-feature rank-relief
-witnesses of `arXiv:2605.08746v1` under standard Lean axioms:
+witnesses of `arXiv:2605.08746v2` under standard Lean axioms:
 
 1. **Exact multi-block Global Empirical NTK & concatenated Kronecker-core Loewner bounds**:
    `TransformerParams`, `transformerForward`, `transformerConstraint`, per-site propagators
@@ -71,7 +71,7 @@ witnesses of `arXiv:2605.08746v1` under standard Lean axioms:
 
 ## Source correspondence
 
-Corresponds to `main_arxiv.tex` (`arXiv:2605.08746v1`),
+Corresponds to `main_arxiv.tex` (`arXiv:2605.08746v2`),
 Section 5.4 (`\label{subsec:transformer}`, `main_arxiv.tex:698-749`), Appendix A.2.3
 (`\label{subsec:transexap}`, `main_arxiv.tex:910-933`), and Appendix A.5.3
 (`\label{subsec:aptrans}`, `main_arxiv.tex:1325-1394`).

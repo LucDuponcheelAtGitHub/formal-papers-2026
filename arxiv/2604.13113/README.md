@@ -1,5 +1,7 @@
 # Degree Variance and the Fuzzy Sigma Index in Fuzzy Graphs (`arXiv:2604.13113v1`)
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of Duaa Abdullah, *"Degree Variance and the Fuzzy Sigma Index in Fuzzy
 Graphs"*, `arXiv:2604.13113v1` (`Abdullah.tex`).
 
@@ -22,42 +24,6 @@ repairs under `## Formalization Notes` below.
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` (`## Formalization Notes`) files are an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
-
-## Refuted Key Results
-
-Two compiled results in `Abdullah.tex` (`arXiv:2604.13113v1`) fail under all standing and local
-paper hypotheses and are formally disproved under standard Lean axioms (see also
-`## Formalization Notes` below):
-
-- **Theorem 2.3 (`Abdullah.tex:434`, `arXiv:2604.13113v1`) and Eq. (26) (`Abdullah.tex:443`)**:
-  formally refuted under standard Lean axioms by `Papers.arxiv_2604_13113.theoremfuzzzy001_disproof`
-  and `Papers.arxiv_2604_13113.theoremfuzzzy001_not_forall` on the connected crisp 6-vertex graph
-  $K_5$ with one pendant vertex ($\nu \equiv 1$, degree sequence `(5, 4, 4, 4, 4, 1)`), giving
-  $\sigma^*(\Gamma) = 14/9 > 10/9 = \frac{(n-1)(d_1 - \lambda)}{n}$; intermediate Eq. (26) is
-  refuted by `Papers.arxiv_2604_13113.eqq2theoremfuzzzy001_disproof`, joint non-vacuity is
-  witnessed by `Papers.arxiv_2604_13113.standingHypotheses_nonempty`, and true companions/repairs
-  are given by `Papers.arxiv_2604_13113.fuzzySigmaIndex_le_bhatia_davis`,
-  `Papers.arxiv_2604_13113.fuzzySigmaIndex_le_average_mul_max_sub_average` (Eq. (27)), and
-  `Papers.arxiv_2604_13113.theoremfuzzzy001_of_average_le` ($\lambda(\Gamma) \le (n - 1)/n$).
-  Omitted strictly dependent downstream results (depend on refuted Theorem 2.3): none (no
-  subsequent claim in `Abdullah.tex` depends on it).
-
-- **Corollary 2.5 (`Abdullah.tex:514`, `arXiv:2604.13113v1`)**: formally refuted under standard
-  Lean axioms by `Papers.arxiv_2604_13113.fuzzyCorollary01_disproof` and
-  `Papers.arxiv_2604_13113.fuzzyCorollary01_not_iff` on $\Gamma = \mathcal{S}_2$ with edge weight
-  $1/2$ and $\nu \equiv 1$, where both $\Gamma$ and $\overline{\Gamma}$ have connected supports and
-  equal $\mathcal{S}_2$ with $\mathrm{ew}(\Gamma) = 1/2 > 0$, yet
-  $\sigma^*(\Gamma) + \sigma^*(\overline{\Gamma}) = 0 \neq 1/2 =
-  \frac{8\,\mathrm{ew}(\Gamma)^2(n-1)}{n^2}$. In addition,
-  `Papers.arxiv_2604_13113.fuzzyCorollary01_strict_of_vertexMem_eq_one_of_pos` proves strict
-  inequality whenever $\nu \equiv 1$, $n \ge 2$, and $\mathrm{ew}(\Gamma) > 0$; without $\nu \equiv 1$
-  even the inequality fails
-  (`Papers.arxiv_2604_13113.fuzzyCorollary01_ineq_disproof_without_unit_vertexMem`); non-vacuity
-  is witnessed by `Papers.arxiv_2604_13113.fuzzyCorollary01_standingHypotheses_nonempty`; and the
-  repaired upper bound is `Papers.arxiv_2604_13113.fuzzyCorollary01_upper_of_vertexMem_eq_one`.
-  Omitted strictly dependent downstream results (depend on refuted Corollary 2.5): none
-  (Corollary 2.6 depends directly on Theorem 2.4, and Theorem 3.2 establishes its bound
-  independently via Eq. (37)).
 
 ## Formalization Notes
 
@@ -86,7 +52,8 @@ paper hypotheses and are formally disproved under standard Lean axioms (see also
      `Papers.arxiv_2604_13113.fuzzySigmaIndex_le_bhatia_davis`), and
      `Papers.arxiv_2604_13113.theoremfuzzzy001_of_average_le` proves Eq. (25) whenever
      $\lambda(\Gamma) \le (n - 1)/n$.
-   - **Omitted strictly dependent downstream results (depend on refuted Theorem 2.3)**: none.
+   - **Omitted strictly dependent downstream results (depend on Theorem 2.3)**: none (no
+     subsequent claim in `Abdullah.tex` depends on it).
 
 2. **Corollary 2.5 (Eq. (33), `Abdullah.tex:514-520`, `arXiv:2604.13113v1`)**:
    - **Observation**: Corollary 2.5 states
@@ -103,8 +70,10 @@ paper hypotheses and are formally disproved under standard Lean axioms (see also
        and $\mathrm{ew}(\Gamma) > 0$.
      - `Papers.arxiv_2604_13113.fuzzyCorollary01_disproof` and
        `Papers.arxiv_2604_13113.fuzzyCorollary01_not_iff` refute the equality characterization on
-       `fuzzyStar 2 0 (1 / 2)`, where $\Gamma = \overline{\Gamma} = \mathcal{S}_2$ yet
-       $\sigma^*(\Gamma) + \sigma^*(\overline{\Gamma}) = 0 \neq 1/2$.
+       `fuzzyStar 2 0 (1 / 2)`, where both $\Gamma$ and $\overline{\Gamma}$ have connected supports
+       and equal $\mathcal{S}_2$ with $\mathrm{ew}(\Gamma) = 1/2 > 0$, yet
+       $\sigma^*(\Gamma) + \sigma^*(\overline{\Gamma}) = 0 \neq 1/2 =
+       \frac{8\,\mathrm{ew}(\Gamma)^2(n-1)}{n^2}$.
      - `Papers.arxiv_2604_13113.fuzzyCorollary01_strict_of_vertexMem_eq_one_of_pos` proves strict
        inequality for every unit-vertex-membership graph with $n \ge 2$ and $\mathrm{ew}(\Gamma) > 0$.
      - `Papers.arxiv_2604_13113.fuzzyCorollary01_ineq_disproof_without_unit_vertexMem` refutes
@@ -114,7 +83,9 @@ paper hypotheses and are formally disproved under standard Lean axioms (see also
        sharp bound $\sigma^*(\Gamma) + \sigma^*(\overline{\Gamma}) \le
        \frac{4(n-2)\mathrm{ew}(\Gamma)^2}{n^2} \le \frac{8\,\mathrm{ew}(\Gamma)^2(n-1)}{n^2}$
        under $\nu \equiv 1$ and $n \ge 2$.
-   - **Omitted strictly dependent downstream results (depend on refuted Corollary 2.5)**: none.
+   - **Omitted strictly dependent downstream results (depend on Corollary 2.5)**: none
+     (Corollary 2.6 depends directly on Theorem 2.4, and Theorem 3.2 establishes its bound
+     independently via Eq. (37)).
 
 ### Statement Repairs & Clarifications
 

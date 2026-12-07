@@ -2,7 +2,7 @@ module
 /- Source paper attribution (adapted work):
 Adapted (AI-generated Lean 4 formalization) from: Pablo Herrera, Jamie M. Taylor, Carlos Uriarte,
 Ignacio Muga, David Pardo, and Kristoffer G. van der Zee, "RUNNs: Ritz-Uzawa Neural Networks for
-Solving Variational Problems", arXiv:2603.12982 (v1), https://arxiv.org/abs/2603.12982.
+Solving Variational Problems", arXiv:2603.12982 (v2), https://arxiv.org/abs/2603.12982.
 Original paper copyright (c) 2026 the author(s), licensed under CC BY 4.0
 (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see Section 5 of
 https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical statements
@@ -25,7 +25,7 @@ import Mathlib.MeasureTheory.Measure.Lebesgue.Basic
 # Sinusoidal Fourier Feature RUNN Architecture and NCPSD Spectral Initialization
 
 Formalization of Sections 3.1–3.2 (and activation/cutoff regularity properties used in Section 5)
-of *RUNNs: Ritz-Uzawa Neural Networks for Solving Variational Problems* (`arXiv:2603.12982v1`):
+of *RUNNs: Ritz-Uzawa Neural Networks for Solving Variational Problems* (`arXiv:2603.12982v2`):
 
 1. **Sinusoidal Fourier Feature RUNN Architecture & Activations (Section 3.1 & Section 5)**:
    frequency-scaled Layer 1 (`fourierFeatureLayer`, `fourierFeatureMap`,
@@ -60,7 +60,7 @@ of *RUNNs: Ritz-Uzawa Neural Networks for Solving Variational Problems* (`arXiv:
 
 ## Source correspondence
 
-From `main.tex` (`arXiv:2603.12982v1`):
+From `main.tex` (`arXiv:2603.12982v2`):
 
 * Section 3.1 and Section 5:
   `fourierFeatureLayer`, `fourierFeatureMap`, `fourierFeatureMap_eq_multidimAct_eval`,

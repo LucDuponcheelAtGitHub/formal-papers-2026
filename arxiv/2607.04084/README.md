@@ -1,10 +1,12 @@
 # Extreme Values of Derivatives of Dirichlet $L$-Functions (`arXiv:2607.04084`)
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Complete, `sorry`-free Lean 4 formalization of Xinghua Cui, Zhifeng Peng, Yutong Song, and Shengbo Zhao, *Extreme values of derivatives of Dirichlet $L$-functions*, proved unconditionally under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`) only.
 
 ## Formalization Notes
 
-The notes below record statements in `main.tex` (`arXiv:2607.04084v2`, 2026-07-07) where a formula as printed requires a sign or range correction, together with the compiling Lean 4 counterexamples (on genuine mathematical carriers satisfying all standing and local assumptions) and amended theorems in `Papers/arxiv_2607_04084/ExtremeValues.lean`.
+The notes below record statements in `main.tex` (`arXiv:2607.04084v1`, 2026-07-07) where a formula as printed requires a sign or range correction, together with the compiling Lean 4 counterexamples (on genuine mathematical carriers satisfying all standing and local assumptions) and amended theorems in `Papers/arxiv_2607_04084/ExtremeValues.lean`.
 
 ### 1. Sign of the Tail Integral in Partial Summation (`main.tex`, line 257, Eq. (2.3))
 
@@ -47,7 +49,7 @@ The notes below record statements in `main.tex` (`arXiv:2607.04084v2`, 2026-07-0
 - **Title**: *Extreme values of derivatives of Dirichlet $L$-functions*
 - **Authors**: Xinghua Cui, Zhifeng Peng, Yutong Song, and Shengbo Zhao
 - **Copyright**: Copyright © 2026 the authors (Xinghua Cui, Zhifeng Peng, Yutong Song, and Shengbo Zhao), retained under the Creative Commons Attribution 4.0 International license.
-- **Source**: [arXiv:2607.04084](https://arxiv.org/abs/2607.04084) (`arXiv:2607.04084v2`, 2026-07-07; staged source in `main.tex`, `arXiv math.NT`)
+- **Source**: [arXiv:2607.04084](https://arxiv.org/abs/2607.04084) (`arXiv:2607.04084v1`, 2026-07-07; staged source in `main.tex`, `arXiv math.NT`)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (`CC BY 4.0`) — canonical URL: https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode
 - **Disclaimer of Warranties**: The source preprint and adapted formalization are provided as-is without warranties of any kind, as set forth in Section 5 of the Creative Commons Attribution 4.0 International Public License (https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications & Adaptation Notice**: These Lean 4 modules (`Papers/arxiv_2607_04084.lean`, `Papers/arxiv_2607_04084/*.lean`, together with the reusable non-principal Pólya–Vinogradov and ordered Dirichlet-series infrastructure in `PaperLib/NumberTheory/LSeries/DirichletOrdered.lean`) and documentation (`Papers/arxiv_2607_04084/README.md`) are an AI-generated formalization adapted and translated from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.

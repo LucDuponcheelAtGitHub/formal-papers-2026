@@ -19,7 +19,7 @@ import Mathlib.Tactic.Ring
 # Boundary and Linear Cone-Pair Families for Degree-5 Vertices
 
 Formalization of the four linear and boundary $k = 3$ cone-pair sums (`N_CC`, `N_CI`, `N_EI`,
-and `N_CE`) used in the proof of the degree-$5$ count theorem (`\label{thm:deg5count}`) on the
+and `N_CE`) used in the proof of the degree-$5$ count theorem (Theorem 3.12) on the
 $m \times n$ Miura-ori flip graph for $m, n \ge 4$:
 
 - `N_CC = 4`: `Papers.«arxiv-2606.22614».sum_conePair3_cc`.
@@ -39,8 +39,8 @@ $m \times n$ Miura-ori flip graph for $m, n \ge 4$:
 
 ## Source correspondence
 
-- `main.tex` (`arXiv:2606.22614v1`, Section `\label{sec:degrees}`,
-  Theorem `\label{thm:deg5count}`).
+- `main.tex` (`arXiv:2606.22614v2`, Section 3,
+  Theorem 3.12).
 -/
 
 public section

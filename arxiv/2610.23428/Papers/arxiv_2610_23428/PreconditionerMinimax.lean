@@ -64,13 +64,13 @@ residual and stopping index, and the convex minimax / five-variable real second-
 
 ## Source correspondence
 
-* Section 1 (`\ref{sec:intro}`, lines 82--110, 146): overrelaxed Lippmann--Schwinger equation
-  `\eqref{intEq}`, modified Born series `\eqref{eqn:MBS}`, classical Born series (`lines 103--106`),
+* Section 1 (Section 1, lines 82--110, 146): overrelaxed Lippmann--Schwinger equation
+  Eq. (4), modified Born series Eq. (3), classical Born series (`lines 103--106`),
   compact Fredholm solvability (`line 103`), and strong-scattering convergence (`line 107`).
-* Section 3 (`\ref{sec:estimating}`, lines 376--431): omitted-tail bound (`line 380`), minimax
-  preconditioner problem `\eqref{eq:gamma_opt_definition}`, eigenvalue approximation error bound
+* Section 3 (Section 3, lines 376--431): omitted-tail bound (`line 380`), minimax
+  preconditioner problem Eq. (16), eigenvalue approximation error bound
   (`line 390`), first-quadrant box (`line 394`), five-variable real SOCP (`lines 396--415`), and
-  relative residual / stopping index analysis `\eqref{eqn:rr}` (`lines 418--431`).
+  relative residual / stopping index analysis Eq. (17) (`lines 418--431`).
 -/
 
 public section
@@ -205,10 +205,10 @@ section CompleteBanach
 
 variable {E : Type*} [NormedAddCommGroup E] [NormedSpace ℂ E] [CompleteSpace E]
 
-/-- Spectral mapping theorem for the overrelaxed operator `M_γ(T)`: on a nontrivial complex Banach
+/-- Spectral mapping theorem for the overrelaxed operator `M_γ(T)`: on a complex Banach
 space `E`, the spectrum of `mbsOperator γ T` is the affine image `(λ ↦ 1 - γ + γ λ)` of
 `spectrum ℂ T`. -/
-theorem spectrum_mbsOperator [Nontrivial E] (γ : ℂ) (T : E →L[ℂ] E) :
+theorem spectrum_mbsOperator (γ : ℂ) (T : E →L[ℂ] E) :
     spectrum ℂ (mbsOperator γ T) = (fun lam : ℂ ↦ 1 - γ + γ * lam) '' spectrum ℂ T := by
   let p : Polynomial ℂ := Polynomial.C (1 - γ) + Polynomial.C γ * Polynomial.X
   rw [← aeval_mbs_poly γ T, spectrum.map_polynomial_aeval T p]

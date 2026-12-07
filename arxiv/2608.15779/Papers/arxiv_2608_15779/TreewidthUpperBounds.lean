@@ -10,13 +10,14 @@ module
    authors is implied. See README.md.
 -/
 
+public import PaperLib.Combinatorics.GraphMinor.Treewidth
 public import PaperLib.Geometry.Metric.AspectRatio
 public import Papers.arxiv_2608_15779.Defs
-public import Papers.arxiv_2608_15779.KTree
 public import Mathlib.LinearAlgebra.Dimension.StrongRankCondition
 
 import Mathlib.Analysis.Normed.Module.FiniteDimension
 import Mathlib.Topology.Order.IntermediateValue
+import Papers.arxiv_2608_15779.KTree
 
 /-!
 # Normed-Plane Sphere Intersections and Local Isometric Embeddings for Bounded Treewidth
@@ -83,13 +84,13 @@ standard Lean axioms:
 ## Source correspondence
 
 Anchored to `main.tex` (`arXiv:2608.15779v1`):
-- Lemma 2.8 (`\label[lemma]{lem:sphere-intersection-normed-plane}`, lines 404–462):
+- Lemma 2.9 (lines 404–462):
   `sphere_inter_nonempty_iff_of_two_le_rank`, `sphere_inter_nonempty_iff_of_two_le_finrank`,
   `sphere_inter_nonempty_iff_of_finrank_eq_two`.
-- Theorem 2.3 (`\label{thm:twk-euclid}`, lines 269–278 and 351–400):
+- Theorem 2.3 (lines 269–278 and 351–400):
   `exists_localIsometry_euclidean_of_treewidth_le`,
   `exists_localIsometry_euclidean_of_innerProductSpace`.
-- Theorem 2.4 (`\label{thm:tw2}`, lines 282–290 and 466–511):
+- Theorem 2.4 (lines 282–290 and 466–511):
   `exists_localIsometry_of_treewidth_le_two_of_two_le_rank`,
   `exists_localIsometry_of_treewidth_le_two_of_two_le_finrank`,
   `exists_localIsometry_normedPlane_of_treewidth_le_two`.
@@ -97,7 +98,7 @@ Anchored to `main.tex` (`arXiv:2608.15779v1`):
   `treewidth_top_starFour`, `two_div_sqrt_three_le_of_isLocalEmbedding_starFour`,
   `two_div_sqrt_three_le_localDistortion_starFour`,
   `two_div_sqrt_three_le_localEDistortion_starFour`, `not_isLocalIsometry_top_starFour`.
-- Proposition 3.4 (`\label[proposition]{prop:ub-deg2}`, lines 765–779):
+- Proposition 3.4 (lines 765–779):
   `exists_localIsometry_of_ncard_neighborSet_le_two_of_two_le_rank`,
   `exists_localIsometry_normedPlane_of_ncard_neighborSet_le_two`,
   `exists_localIsometry_euclideanPlane_of_ncard_neighborSet_le_two`,
@@ -110,7 +111,7 @@ Anchored to `main.tex` (`arXiv:2608.15779v1`):
 
 See `README.md#formalization-notes`: Theorems 2.3 and 2.4 and Proposition 3.4 hold
 unconditionally for all finite metric spaces `X` (handling `|X| ≤ k` / `|X| ≤ 2` directly and
-`|X| ≥ k + 1` via `treewidth_le_iff_isPartialKTree`).
+`|X| ≥ k + 1` via `treewidth_le_iff_isPartialKTree` from Theorem 2.8).
 -/
 
 public section
@@ -119,7 +120,7 @@ open scoped ENNReal RealInnerProductSpace
 
 namespace Papers.arxiv_2608_15779
 
-/-! ### 1. Sphere Intersections in Normed Spaces of Dimension at Least 2 (Lemma 2.8) -/
+/-! ### 1. Sphere Intersections in Normed Spaces of Dimension at Least 2 (Lemma 2.9) -/
 
 private lemma two_le_rank_of_two_le_finrank {V : Type*} [AddCommGroup V] [Module ℝ V]
     (hdim : 2 ≤ Module.finrank ℝ V) : 2 ≤ Module.rank ℝ V := by

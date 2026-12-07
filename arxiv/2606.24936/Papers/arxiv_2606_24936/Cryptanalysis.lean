@@ -12,9 +12,14 @@ module
 -/
 
 public import Papers.arxiv_2606_24936.Sequences
+public import PaperLib.InformationTheory.Divergence.Unified.HellingerChiSq
+public import PaperLib.InformationTheory.Entropy.Finite.RealShannon
 public import Mathlib.Analysis.SpecialFunctions.Log.Base
 public import Mathlib.InformationTheory.Hamming
 
+import PaperLib.NumberTheory.ExplicitPrimeAbundancy.RosserSchoenfeldBounds
+import Mathlib.Analysis.Complex.ExponentialBounds
+import Mathlib.NumberTheory.Bertrand
 import Mathlib.Tactic.Linarith
 import Mathlib.Tactic.NormNum
 import Mathlib.Tactic.Ring
@@ -26,15 +31,18 @@ This module formalizes the mathematical definitions and bounds of Section 3 of K
 Özgür (`arXiv:2606.24936v1`) under standard Lean axioms:
 1. Friedman's Index of Coincidence (`indexOfCoincidence`), its bounds $0 \le \mathrm{I.C.} \le 1$,
    its uniform value $(q - 1)/(c q - 1)$, and the equal-split frequency-flattening identity.
-2. Pearson's chi-square goodness-of-fit statistic (`pearsonChiSq`), its nonnegativity, and its
+2. Pearson's chi-square goodness-of-fit statistic (`pearsonChiSq`, reusing `PaperLib`'s
+   `InformationTheory.UnifiedDiv.chiSqDivFinite`), its nonnegativity, and its
    zero-characterization $O = E$.
-3. Base-2 Shannon entropy (`shannonEntropy`), its nonnegativity, its maximum-entropy upper bound
+3. Base-2 Shannon entropy (`shannonEntropy`, reusing `PaperLib`'s
+   `InformationTheory.finShannonEntropyBits`), its nonnegativity, its maximum-entropy upper bound
    $H \le \log_2 c$, and its uniform value $H = \log_2 c$.
 4. Fixed-length 14-bit binary encoding (`bits14`, `ciphertextBits`), exact binary reconstruction,
    row-wise additive Hamming distance decomposition, upper bound $d_H(C, C') \le 14 M$, and the
    worked XOR weight evaluation $d_H(\mathrm{bits}_{14}(7735), \mathrm{bits}_{14}(3189)) = 4$.
-5. Modular evaluation of Leonardo numbers via $Q^n \bmod P$ and the effective key-space upper
-   bound $\log_2 |\mathcal{K}_{\mathrm{eff}}| \le 2 b_p - \log_2 b_p$.
+5. Modular evaluation of Leonardo numbers via $Q^n \bmod P$ and the unconditional effective
+   key-space upper bound $\log_2 |\mathcal{K}_{\mathrm{eff}}| \le 2 b_p - \log_2 b_p$ for all
+   $b_p \ge 2$.
 
 ## Main declarations
 
@@ -61,30 +69,40 @@ This module formalizes the mathematical definitions and bounds of Section 3 of K
 - `Papers.arxiv_2606_24936.leonardo_mod_eq_two_mul_Q_pow_add_one`,
   `Papers.arxiv_2606_24936.primeInterval`,
   `Papers.arxiv_2606_24936.effectiveKeySpace`,
+  `Papers.arxiv_2606_24936.effectiveKeySpace_nonempty`,
+  `Papers.arxiv_2606_24936.card_primeInterval_le`,
   `Papers.arxiv_2606_24936.card_effectiveKeySpace_le`,
   `Papers.arxiv_2606_24936.logb_card_effectiveKeySpace_le`: effective key space and its
-  Prime Number Theorem upper bound $\log_2 |\mathcal{K}_{\mathrm{eff}}| \le 2 b_p - \log_2 b_p$.
+  unconditional Prime Number Theorem upper bound
+  $\log_2 |\mathcal{K}_{\mathrm{eff}}| \le 2 b_p - \log_2 b_p$.
 
 ## Source correspondence
 
 `Karagoz-Ozgur.tex`:
-- `\label{subsec:4a}`, `\label{rem:alphabet-size}`: `indexOfCoincidence`,
+- Section 3.1 (Remark 1, Eqs. (3.1)--(3.2)): `indexOfCoincidence`,
   `indexOfCoincidence_nonneg`, `indexOfCoincidence_le_one`, `indexOfCoincidence_uniform`,
   `equal_split_friedman_reduction`, `friedman_example_E_three_vs_two`
-- `\label{subsec:4b}`, `\label{eq:chi2}`: `pearsonChiSq`, `pearsonChiSq_nonneg`,
+- Section 3.2 (Eq. (3.3)): `pearsonChiSq`, `pearsonChiSq_nonneg`,
   `pearsonChiSq_eq_zero_iff`
-- `\label{subsec:4c}`, `\label{eq:entropy}`: `shannonEntropy`, `shannonEntropy_nonneg`,
+- Section 3.3 (Eq. (3.4)): `shannonEntropy`, `shannonEntropy_nonneg`,
   `shannonEntropy_le_logb`, `shannonEntropy_uniform`
-- `\label{subsec:avalanche}`: `bits14`, `sum_bits14_mul_two_pow`, `ciphertextBits`,
+- Section 3.5: `bits14`, `sum_bits14_mul_two_pow`, `ciphertextBits`,
   `hammingDist_ciphertextBits_eq_sum`, `hammingDist_ciphertextBits_le`,
   `hammingDist_bits14_7735_3189`
-- `\label{subsec:keyspace}`, `\label{estimate}`: `two_mul_leonardoQMod_pow_entry_add_one`,
+- Section 3.6 (Eq. (3.5)): `two_mul_leonardoQMod_pow_entry_add_one`,
   `leonardo_mod_eq_two_mul_Q_pow_add_one`, `primeInterval`, `effectiveKeySpace`,
-  `card_effectiveKeySpace_le`, `logb_card_effectiveKeySpace_le`, `keyspace_example_128`
+  `effectiveKeySpace_nonempty`, `card_primeInterval_le`, `card_effectiveKeySpace_le`,
+  `logb_card_effectiveKeySpace_le`, `keyspace_example_128`
 
 ## Formalization Notes
 
-None.
+- In Section 3.6 (Eq. (3.5)), the manuscript appeals asymptotically to the Prime
+  Number Theorem for the bit-length prime-counting bound $\pi_{b_p} \le 2^{b_p} / b_p$. Here
+  `card_primeInterval_le` proves this non-asymptotic inequality unconditionally for every
+  $b_p \ge 2$ (via direct prime sieving for $2 \le b_p \le 15$ and explicit Rosser–Schoenfeld
+  prime-counting and $n$-th prime bounds for $b_p \ge 16$), and
+  `logb_card_effectiveKeySpace_le` holds unconditionally for all $b_s \in \mathbb{N}$ and
+  $b_p \ge 2$.
 -/
 
 public section
@@ -196,114 +214,58 @@ theorem friedman_example_E_three_vs_two :
 /-! ### Pearson's Chi-Square Goodness-of-Fit Statistic -/
 
 /-- Pearson's chi-square goodness-of-fit statistic $\chi^2 = \sum_{i=1}^c \frac{(O_i - E_i)^2}{E_i}$
-comparing observed frequencies $O_i$ against expected frequencies $E_i$. -/
-@[expose] noncomputable def pearsonChiSq {c : ℕ} (O E : Fin c → ℝ) : ℝ :=
-  ∑ i : Fin c, (O i - E i) ^ 2 / E i
+comparing observed frequencies $O_i$ against expected frequencies $E_i$, reusing
+`InformationTheory.UnifiedDiv.chiSqDivFinite` from `PaperLib`. -/
+noncomputable abbrev pearsonChiSq {c : ℕ} (O E : Fin c → ℝ) : ℝ :=
+  InformationTheory.UnifiedDiv.chiSqDivFinite O E
 
 /-- Definitional equation for `pearsonChiSq`. -/
 theorem pearsonChiSq_def {c : ℕ} (O E : Fin c → ℝ) :
     pearsonChiSq O E = ∑ i : Fin c, (O i - E i) ^ 2 / E i :=
-  rfl
+  InformationTheory.UnifiedDiv.chiSqDivFinite_def O E
 
 /-- Nonnegativity $\chi^2 \ge 0$ whenever all expected frequencies $E_i$ are positive. -/
 theorem pearsonChiSq_nonneg {c : ℕ} {O E : Fin c → ℝ} (hE : ∀ i, 0 < E i) :
     0 ≤ pearsonChiSq O E :=
-  Finset.sum_nonneg fun i _ ↦ div_nonneg (sq_nonneg _) (hE i).le
+  InformationTheory.UnifiedDiv.chiSqDivFinite_nonneg fun i ↦ (hE i).le
 
 /-- When $E_i > 0$ for every $i$, $\chi^2 = 0$ if and only if $O = E$. -/
 theorem pearsonChiSq_eq_zero_iff {c : ℕ} {O E : Fin c → ℝ} (hE : ∀ i, 0 < E i) :
-    pearsonChiSq O E = 0 ↔ O = E := by
-  rw [pearsonChiSq_def,
-    Finset.sum_eq_zero_iff_of_nonneg (fun i _ ↦ div_nonneg (sq_nonneg _) (hE i).le)]
-  simp only [Finset.mem_univ, forall_true_left, div_eq_zero_iff, sq_eq_zero_iff, sub_eq_zero]
-  constructor
-  · intro h
-    ext i
-    rcases h i with hi | hi
-    · exact hi
-    · exact absurd hi (hE i).ne'
-  · intro h i
-    exact Or.inl (congrFun h i)
+    pearsonChiSq O E = 0 ↔ O = E :=
+  InformationTheory.UnifiedDiv.chiSqDivFinite_eq_zero_iff
+    (fun i ↦ (hE i).le) fun i hi ↦ absurd hi (hE i).ne'
 
 /-! ### Shannon Entropy -/
 
 /-- Base-2 Shannon entropy $H = -\sum_{i=1}^c p_i \log_2 p_i$ (in bits) of a finite probability
-vector $(p_1, \dots, p_c)$, using the standard convention $0 \log_2 0 = 0$. -/
-@[expose] noncomputable def shannonEntropy {c : ℕ} (p : Fin c → ℝ) : ℝ :=
-  - ∑ i : Fin c, p i * Real.logb 2 (p i)
+vector $(p_1, \dots, p_c)$, using the standard convention $0 \log_2 0 = 0$, reusing
+`InformationTheory.finShannonEntropyBits` from `PaperLib`. -/
+noncomputable abbrev shannonEntropy {c : ℕ} (p : Fin c → ℝ) : ℝ :=
+  InformationTheory.finShannonEntropyBits p
 
 /-- Definitional equation for `shannonEntropy`. -/
 theorem shannonEntropy_def {c : ℕ} (p : Fin c → ℝ) :
     shannonEntropy p = - ∑ i : Fin c, p i * Real.logb 2 (p i) :=
-  rfl
+  InformationTheory.finShannonEntropyBits_eq_neg_sum_mul_logb p
 
 /-- Nonnegativity $H \ge 0$ for every vector with $0 \le p_i \le 1$. -/
-theorem shannonEntropy_nonneg {c : ℕ} {p : Fin c → ℝ} (hp0 : ∀ i, 0 ≤ p i) (hp1 : ∀ i, p i ≤ 1) :
-    0 ≤ shannonEntropy p := by
-  rw [shannonEntropy_def, ← Finset.sum_neg_distrib]
-  refine Finset.sum_nonneg fun i _ ↦ ?_
-  have hlog : Real.logb 2 (p i) ≤ 0 :=
-    Real.logb_nonpos (by norm_num) (hp0 i) (hp1 i)
-  have hmul : p i * Real.logb 2 (p i) ≤ 0 := mul_nonpos_of_nonneg_of_nonpos (hp0 i) hlog
-  linarith
+theorem shannonEntropy_nonneg {c : ℕ} {p : Fin c → ℝ} (hp0 : ∀ i, 0 ≤ p i)
+    (hp1 : ∀ i, p i ≤ 1) : 0 ≤ shannonEntropy p := by
+  rw [shannonEntropy, InformationTheory.finShannonEntropyBits_def]
+  exact div_nonneg (InformationTheory.finShannonEntropy_nonneg_of_Icc hp0 hp1)
+    (Real.log_pos (by norm_num)).le
 
 /-- Gibbs / maximum-entropy upper bound $H \le \log_2 c$ for any probability distribution
 $(p_1, \dots, p_c)$ on $c > 0$ symbols. -/
-theorem shannonEntropy_le_logb {c : ℕ} (hc : 0 < c) {p : Fin c → ℝ} (hp0 : ∀ i, 0 ≤ p i)
+theorem shannonEntropy_le_logb {c : ℕ} (_hc : 0 < c) {p : Fin c → ℝ} (hp0 : ∀ i, 0 ≤ p i)
     (hsum : ∑ i, p i = 1) : shannonEntropy p ≤ Real.logb 2 c := by
-  have hcR : (0 : ℝ) < c := Nat.cast_pos.mpr hc
-  have hlog2 : 0 < Real.log 2 := Real.log_pos (by norm_num)
-  have hlogc : Real.logb 2 c = ∑ i : Fin c, p i * Real.logb 2 c := by
-    rw [← Finset.sum_mul, hsum, one_mul]
-  have hrew : shannonEntropy p - Real.logb 2 c =
-      ∑ i : Fin c, (- p i * Real.logb 2 (p i) - p i * Real.logb 2 c) := by
-    rw [shannonEntropy_def]
-    nth_rw 1 [hlogc]
-    rw [← Finset.sum_neg_distrib, ← Finset.sum_sub_distrib]
-    refine Finset.sum_congr rfl fun i _ ↦ by ring
-  have hterm : ∀ i : Fin c,
-      - p i * Real.logb 2 (p i) - p i * Real.logb 2 c ≤ (1 / (c : ℝ) - p i) / Real.log 2 := by
-    intro i
-    rcases eq_or_lt_of_le (hp0 i) with hi0 | hipos
-    · rw [← hi0]
-      simp only [neg_zero, zero_mul, sub_zero, sub_self]
-      exact div_nonneg (by positivity) hlog2.le
-    · have hinv : Real.log (1 / ((c : ℝ) * p i)) ≤ 1 / ((c : ℝ) * p i) - 1 :=
-        Real.log_le_sub_one_of_pos (by positivity)
-      rw [one_div, Real.log_inv, Real.log_mul hcR.ne' hipos.ne'] at hinv
-      have hmul := mul_le_mul_of_nonneg_left hinv (div_nonneg hipos.le hlog2.le)
-      have hlhs : (p i / Real.log 2) * -(Real.log c + Real.log (p i)) =
-          - p i * Real.logb 2 (p i) - p i * Real.logb 2 c := by
-        rw [Real.logb, Real.logb]
-        ring
-      have hrhs : (p i / Real.log 2) * (((c : ℝ) * p i)⁻¹ - 1) =
-          (1 / (c : ℝ) - p i) / Real.log 2 := by
-        have hpi : p i ≠ 0 := hipos.ne'
-        have hcne : (c : ℝ) ≠ 0 := hcR.ne'
-        field_simp
-      linarith
-  have hsum_le : shannonEntropy p - Real.logb 2 c ≤
-      ∑ i : Fin c, (1 / (c : ℝ) - p i) / Real.log 2 := by
-    rw [hrew]
-    exact Finset.sum_le_sum fun i _ ↦ hterm i
-  have hzero : ∑ i : Fin c, (1 / (c : ℝ) - p i) / Real.log 2 = 0 := by
-    simp only [div_eq_mul_inv]
-    rw [← Finset.sum_mul, Finset.sum_sub_distrib, Finset.sum_const, Finset.card_univ,
-      Fintype.card_fin, nsmul_eq_mul]
-    simp [mul_inv_cancel₀ hcR.ne', hsum]
-  linarith
+  simpa using InformationTheory.finShannonEntropyBits_le_logb_card hp0 hsum
 
 /-- For the uniform distribution $p_i = 1 / c$ on $c > 0$ symbols, $H = \log_2 c$. -/
 theorem shannonEntropy_uniform {c : ℕ} (hc : 0 < c) :
     shannonEntropy (fun _ : Fin c ↦ (1 : ℝ) / c) = Real.logb 2 c := by
-  have hcR : (c : ℝ) ≠ 0 := Nat.cast_ne_zero.mpr hc.ne'
-  rw [shannonEntropy_def]
-  simp only [Finset.sum_const, Finset.card_univ, Fintype.card_fin, nsmul_eq_mul, one_div,
-    Real.logb_inv]
-  calc
-    -((c : ℝ) * ((c : ℝ)⁻¹ * -Real.logb 2 c))
-      = ((c : ℝ) * (c : ℝ)⁻¹) * Real.logb 2 c := by ring
-    _ = Real.logb 2 c := by rw [mul_inv_cancel₀ hcR, one_mul]
+  have : Nonempty (Fin c) := ⟨⟨0, hc⟩⟩
+  simpa [one_div] using InformationTheory.finShannonEntropyBits_uniform (α := Fin c)
 
 /-! ### 14-Bit Binary Encoding, Hamming Distance, and Avalanche Ratio -/
 
@@ -479,34 +441,535 @@ theorem card_effectiveKeySpace_le (b_s b_p : ℕ) :
       ≤ (Finset.range (2 ^ b_p) ×ˢ primeInterval b_p).card := Finset.card_le_card hsub
     _ = 2 ^ b_p * (primeInterval b_p).card := by rw [Finset.card_product, Finset.card_range]
 
-/-- Logarithmic effective key-space upper bound
-$\log_2 |\mathcal{K}_{\mathrm{eff}}| \le 2 b_p - \log_2 b_p$ under the Prime Number Theorem
-density bound $\pi_{b_p} \le 2^{b_p} / b_p$ for $b_p \ge 2$. -/
-theorem logb_card_effectiveKeySpace_le {b_s b_p : ℕ} (hb : 2 ≤ b_p)
-    (hne : (effectiveKeySpace b_s b_p).Nonempty)
-    (hpnt : ((primeInterval b_p).card : ℝ) ≤ (2 : ℝ) ^ b_p / (b_p : ℝ)) :
+private def noSmallPrimeDiv (n : ℕ) : Bool :=
+  n % 3 != 0 && n % 5 != 0 && n % 7 != 0 && n % 11 != 0 && n % 13 != 0 &&
+    n % 17 != 0 && n % 19 != 0 && n % 23 != 0 && n % 29 != 0 && n % 31 != 0 &&
+    n % 37 != 0 && n % 41 != 0 && n % 43 != 0 && n % 47 != 0 && n % 53 != 0 &&
+    n % 59 != 0
+
+private lemma prime_mod_ne_zero {p q : ℕ} (hp : p.Prime) (hqp : q < p) (hq : 1 < q) :
+    (p % q != 0) = true := by
+  simp only [bne_iff_ne, ne_eq]
+  intro h
+  rcases hp.eq_one_or_self_of_dvd q (Nat.dvd_of_mod_eq_zero h) with rfl | rfl <;> omega
+
+private def cntOddPow2 (a : ℕ) : ℕ → ℕ
+  | 0 => if noSmallPrimeDiv (2 * a + 1) then 1 else 0
+  | k + 1 => cntOddPow2 a k + cntOddPow2 (a + 2 ^ k) k
+
+private lemma card_filter_Ico_add_pow_two (a k : ℕ) :
+    ((Finset.Ico a (a + 2 ^ k)).filter (fun j ↦ noSmallPrimeDiv (2 * j + 1) = true)).card =
+      cntOddPow2 a k := by
+  induction k generalizing a with
+  | zero =>
+    simp only [pow_zero, cntOddPow2]
+    have hico : Finset.Ico a (a + 1) = {a} := by
+      ext x
+      simp only [Finset.mem_Ico, Finset.mem_singleton]
+      omega
+    rw [hico, Finset.filter_singleton]
+    split_ifs with h <;> simp
+  | succ k ih =>
+    rw [cntOddPow2, ← ih a, ← ih (a + 2 ^ k)]
+    have hpow : a + 2 ^ (k + 1) = a + 2 ^ k + 2 ^ k := by
+      rw [pow_succ']
+      omega
+    rw [hpow, ← Finset.Ico_union_Ico_eq_Ico (Nat.le_add_right a (2 ^ k))
+      (Nat.le_add_right (a + 2 ^ k) (2 ^ k)), Finset.filter_union,
+      Finset.card_union_of_disjoint]
+    · simp only [Finset.disjoint_left, Finset.mem_filter, Finset.mem_Ico]
+      omega
+
+private lemma card_primeInterval_le_cntOddPow2 {b_p : ℕ} (hb : 7 ≤ b_p) :
+    (primeInterval b_p).card ≤ cntOddPow2 (2 ^ (b_p - 2)) (b_p - 2) := by
+  rw [← card_filter_Ico_add_pow_two (2 ^ (b_p - 2)) (b_p - 2)]
+  have hpow2 : 2 ^ (b_p - 1) = 2 * 2 ^ (b_p - 2) := by
+    rw [← pow_succ', show b_p - 2 + 1 = b_p - 1 by omega]
+  have hpow3 : 2 ^ b_p = 2 * 2 ^ (b_p - 1) := by
+    rw [← pow_succ', show b_p - 1 + 1 = b_p by omega]
+  have h64 : 64 ≤ 2 ^ (b_p - 1) := by
+    calc (64 : ℕ) = 2 ^ 6 := by decide
+      _ ≤ 2 ^ (b_p - 1) := Nat.pow_le_pow_right (by omega) (by omega)
+  have hsub : primeInterval b_p ⊆
+      ((Finset.Ico (2 ^ (b_p - 2)) (2 ^ (b_p - 2) + 2 ^ (b_p - 2))).filter
+        (fun j ↦ noSmallPrimeDiv (2 * j + 1) = true)).image (fun j ↦ 2 * j + 1) := by
+    intro p hp
+    rw [mem_primeInterval] at hp
+    have hp_ge64 : 64 ≤ p := h64.trans hp.1
+    have hp_odd : p % 2 = 1 := by
+      rcases hp.2.2.eq_two_or_odd with rfl | hodd
+      · omega
+      · exact hodd
+    have hj_eq : 2 * (p / 2) + 1 = p := by omega
+    have hnodiv : noSmallPrimeDiv (2 * (p / 2) + 1) = true := by
+      rw [hj_eq, noSmallPrimeDiv]
+      simp only [Bool.and_eq_true]
+      refine ⟨⟨⟨⟨⟨⟨⟨⟨⟨⟨⟨⟨⟨⟨⟨?_, ?_⟩, ?_⟩, ?_⟩, ?_⟩, ?_⟩, ?_⟩, ?_⟩,
+        ?_⟩, ?_⟩, ?_⟩, ?_⟩, ?_⟩, ?_⟩, ?_⟩, ?_⟩ <;>
+        exact prime_mod_ne_zero hp.2.2 (by omega) (by omega)
+    refine Finset.mem_image.mpr ⟨p / 2, Finset.mem_filter.mpr ⟨Finset.mem_Ico.mpr ?_, hnodiv⟩,
+      hj_eq⟩
+    have hlo : 2 * 2 ^ (b_p - 2) ≤ p := hpow2 ▸ hp.1
+    have hhi : p < 2 * (2 * 2 ^ (b_p - 2)) := hpow2 ▸ (hpow3 ▸ hp.2.1)
+    omega
+  exact (Finset.card_le_card hsub).trans Finset.card_image_le
+
+private lemma card_primeInterval_add_primeCounting' {b_p : ℕ} (hb : 1 ≤ b_p) :
+    (2 ^ (b_p - 1)).primeCounting' + (primeInterval b_p).card = (2 ^ b_p).primeCounting' := by
+  have hle : 2 ^ (b_p - 1) ≤ 2 ^ b_p := Nat.pow_le_pow_right (by omega) (by omega)
+  have hsdiff : primeInterval b_p =
+      Nat.primesBelow (2 ^ b_p) \ Nat.primesBelow (2 ^ (b_p - 1)) := by
+    ext p
+    simp only [mem_primeInterval, Finset.mem_sdiff, Nat.mem_primesBelow]
+    exact ⟨fun ⟨h1, h2, h3⟩ ↦ ⟨⟨h2, h3⟩, fun ⟨hlt, _⟩ ↦ by omega⟩,
+      fun ⟨⟨h2, h3⟩, hnot⟩ ↦ ⟨by_contra fun hlt ↦ hnot ⟨by omega, h3⟩, h2, h3⟩⟩
+  have hsub : Nat.primesBelow (2 ^ (b_p - 1)) ⊆ Nat.primesBelow (2 ^ b_p) :=
+    Nat.primesBelow_mono hle
+  rw [hsdiff, ← Nat.primesBelow_card_eq_primeCounting', ← Nat.primesBelow_card_eq_primeCounting',
+    Finset.card_sdiff_of_subset hsub, add_comm]
+  exact Nat.sub_add_cancel (Finset.card_le_card hsub)
+
+private lemma le_log_of_exp_bound6 {x c : ℝ} (hx0 : 0 ≤ x) (hx1 : x ≤ 1) (hc : 0 < c)
+    (h : (∑ m ∈ Finset.range 6, x ^ m / (m.factorial : ℝ)) +
+      x ^ 6 * ((6 : ℕ) + 1) / ((Nat.factorial 6 : ℝ) * 6) ≤ c) :
+    x ≤ Real.log c := by
+  refine (Real.le_log_iff_exp_le hc).mpr ?_
+  have hexp := Real.exp_bound' hx0 hx1 (n := 6) (by decide)
+  norm_num at hexp h ⊢
+  linarith
+
+private lemma primeCounting'_prev_ge {b_p : ℕ} (hb : 16 ≤ b_p) :
+    (32767 : ℝ) / 32768 * ((2 : ℝ) ^ (b_p - 1) / (((b_p - 1 : ℕ) : ℝ) * 0.6931471808)) *
+        (1 + 1 / (2 * (((b_p - 1 : ℕ) : ℝ) * 0.6931471808))) ≤
+      ((2 ^ (b_p - 1)).primeCounting' : ℝ) := by
+  set a : ℕ := 2 ^ (b_p - 1)
+  set m : ℕ := a - 1
+  have ha_ge : 32768 ≤ a := by
+    calc (32768 : ℕ) = 2 ^ 15 := by decide
+      _ ≤ 2 ^ (b_p - 1) := Nat.pow_le_pow_right (by omega) (by omega)
+  have hm59 : 59 ≤ m := by omega
+  have hm_pos : (0 : ℝ) < (m : ℝ) := Nat.cast_pos.mpr (by omega)
+  have ha_pos : (0 : ℝ) < (a : ℝ) := Nat.cast_pos.mpr (by omega)
+  have hm_le_a : (m : ℝ) ≤ (a : ℝ) := Nat.cast_le.mpr (by omega)
+  have hL_pos : 0 < ((b_p - 1 : ℕ) : ℝ) * 0.6931471808 := by
+    have hb1 : (0 : ℝ) < ((b_p - 1 : ℕ) : ℝ) := Nat.cast_pos.mpr (by omega)
+    positivity
+  have hm_ge1 : (1 : ℝ) < (m : ℝ) := Nat.one_lt_cast.mpr (by omega)
+  have hlogm_pos : 0 < Real.log (m : ℝ) := Real.log_pos hm_ge1
+  have hlogm_le : Real.log (m : ℝ) ≤ ((b_p - 1 : ℕ) : ℝ) * 0.6931471808 := by
+    have h1 : Real.log (m : ℝ) ≤ Real.log (a : ℝ) := Real.log_le_log hm_pos hm_le_a
+    have h2 : Real.log (a : ℝ) = ((b_p - 1 : ℕ) : ℝ) * Real.log 2 := by
+      have ha_eq : (a : ℝ) = (2 : ℝ) ^ (b_p - 1) := by push_cast [a]; rfl
+      rw [ha_eq, Real.log_pow]
+    have hlog2 := Real.log_two_lt_d9
+    have hb1_nn : (0 : ℝ) ≤ ((b_p - 1 : ℕ) : ℝ) := Nat.cast_nonneg _
+    nlinarith
+  have hm_ge_frac : (32767 : ℝ) / 32768 * (2 : ℝ) ^ (b_p - 1) ≤ (m : ℝ) := by
+    have hm_eq : (m : ℝ) = (2 : ℝ) ^ (b_p - 1) - 1 := by
+      have : (a : ℝ) = (2 : ℝ) ^ (b_p - 1) := by push_cast [a]; rfl
+      rw [← this]
+      have hsub : m + 1 = a := Nat.sub_add_cancel (by omega)
+      have hsubR : (m : ℝ) + 1 = (a : ℝ) := by exact_mod_cast hsub
+      linarith
+    have haR : (32768 : ℝ) ≤ (2 : ℝ) ^ (b_p - 1) := by exact_mod_cast ha_ge
+    linarith
+  have hRS := Nat.div_log_mul_le_primeCounting hm59
+  rw [Nat.primeCounting_sub_one] at hRS
+  change _ ≤ (a.primeCounting' : ℝ) at hRS
+  have hinv1 : (((b_p - 1 : ℕ) : ℝ) * 0.6931471808)⁻¹ ≤ (Real.log (m : ℝ))⁻¹ :=
+    inv_anti₀ hlogm_pos hlogm_le
+  have hmono1 : (m : ℝ) / (((b_p - 1 : ℕ) : ℝ) * 0.6931471808) ≤ (m : ℝ) / Real.log (m : ℝ) := by
+    simpa [div_eq_mul_inv] using mul_le_mul_of_nonneg_left hinv1 hm_pos.le
+  have hmono2 : 1 + 1 / (2 * (((b_p - 1 : ℕ) : ℝ) * 0.6931471808)) ≤
+      1 + 1 / (2 * Real.log (m : ℝ)) := by
+    gcongr
+  have hstep1 :
+      (m : ℝ) / (((b_p - 1 : ℕ) : ℝ) * 0.6931471808) *
+          (1 + 1 / (2 * (((b_p - 1 : ℕ) : ℝ) * 0.6931471808))) ≤
+        (m : ℝ) / Real.log (m : ℝ) * (1 + 1 / (2 * Real.log (m : ℝ))) :=
+    mul_le_mul hmono1 hmono2 (by positivity) (by positivity)
+  have hstep2 :
+      (32767 : ℝ) / 32768 * ((2 : ℝ) ^ (b_p - 1) / (((b_p - 1 : ℕ) : ℝ) * 0.6931471808)) *
+          (1 + 1 / (2 * (((b_p - 1 : ℕ) : ℝ) * 0.6931471808))) ≤
+        (m : ℝ) / (((b_p - 1 : ℕ) : ℝ) * 0.6931471808) *
+          (1 + 1 / (2 * (((b_p - 1 : ℕ) : ℝ) * 0.6931471808))) := by
+    have hnum :
+        (32767 : ℝ) / 32768 * ((2 : ℝ) ^ (b_p - 1) / (((b_p - 1 : ℕ) : ℝ) * 0.6931471808)) ≤
+          (m : ℝ) / (((b_p - 1 : ℕ) : ℝ) * 0.6931471808) := by
+      rw [show (32767 : ℝ) / 32768 * ((2 : ℝ) ^ (b_p - 1) /
+          (((b_p - 1 : ℕ) : ℝ) * 0.6931471808)) =
+          ((32767 : ℝ) / 32768 * (2 : ℝ) ^ (b_p - 1)) /
+          (((b_p - 1 : ℕ) : ℝ) * 0.6931471808) by ring]
+      exact div_le_div_of_nonneg_right hm_ge_frac hL_pos.le
+    exact mul_le_mul_of_nonneg_right hnum (by positivity)
+  exact (hstep2.trans hstep1).trans hRS
+
+private lemma bound_of_log_tangent {b_p : ℕ} {k b_lo c lc lk_up : ℝ}
+    (hb_lo : b_lo ≤ b_p) (hb_pos : 0 < b_lo) (hk_pos : 0 < k)
+    (hc_pos : 0 < c) (hlc : lc ≤ Real.log c) (hlk : Real.log k ≤ lk_up)
+    (hneg : lc - lk_up + 1 ≤ 0)
+    (hgt : 1 < c * (0.6931471803 - 1 / k + (lc - lk_up + 1) / b_lo)) :
+    (2 : ℝ) ^ b_p < c * ((2 : ℝ) ^ b_p / (b_p : ℝ)) *
+      ((b_p : ℝ) * Real.log 2 + Real.log c - Real.log (b_p : ℝ)) := by
+  have hb_p_pos : (0 : ℝ) < (b_p : ℝ) := hb_pos.trans_le hb_lo
+  have hlog_div : Real.log ((b_p : ℝ) / k) ≤ (b_p : ℝ) / k - 1 :=
+    Real.log_le_sub_one_of_pos (div_pos hb_p_pos hk_pos)
+  rw [Real.log_div hb_p_pos.ne' hk_pos.ne'] at hlog_div
+  have hlog_bp_le : Real.log (b_p : ℝ) ≤ lk_up + (b_p : ℝ) / k - 1 := by linarith
+  have hlog2_ge : (0.6931471803 : ℝ) < Real.log 2 := Real.log_two_gt_d9
+  have hinner_ge :
+      (b_p : ℝ) * (0.6931471803 - 1 / k) + (lc - lk_up + 1) ≤
+        (b_p : ℝ) * Real.log 2 + Real.log c - Real.log (b_p : ℝ) := by
+    have hmul : (b_p : ℝ) * 0.6931471803 ≤ (b_p : ℝ) * Real.log 2 :=
+      mul_le_mul_of_nonneg_left hlog2_ge.le hb_p_pos.le
+    linarith [show (b_p : ℝ) * (0.6931471803 - 1 / k) =
+      (b_p : ℝ) * 0.6931471803 - (b_p : ℝ) / k by ring]
+  have hdiv_ge :
+      0.6931471803 - 1 / k + (lc - lk_up + 1) / (b_p : ℝ) ≤
+        ((b_p : ℝ) * Real.log 2 + Real.log c - Real.log (b_p : ℝ)) / (b_p : ℝ) := by
+    have h := div_le_div_of_nonneg_right hinner_ge hb_p_pos.le
+    have hlhs : ((b_p : ℝ) * (0.6931471803 - 1 / k) + (lc - lk_up + 1)) / (b_p : ℝ) =
+        0.6931471803 - 1 / k + (lc - lk_up + 1) / (b_p : ℝ) := by
+      field_simp
+    linarith
+  have hneg_ge : (lc - lk_up + 1) / b_lo ≤ (lc - lk_up + 1) / (b_p : ℝ) := by
+    have h1 : (b_p : ℝ)⁻¹ ≤ b_lo⁻¹ := inv_anti₀ hb_pos hb_lo
+    have h2 : (lc - lk_up + 1) * b_lo⁻¹ ≤ (lc - lk_up + 1) * (b_p : ℝ)⁻¹ :=
+      mul_le_mul_of_nonpos_left h1 hneg
+    simpa [div_eq_mul_inv] using h2
+  have hprod_gt :
+      1 < c * (((b_p : ℝ) * Real.log 2 + Real.log c - Real.log (b_p : ℝ)) / (b_p : ℝ)) := by
+    refine hgt.trans_le ?_
+    exact mul_le_mul_of_nonneg_left (by linarith) hc_pos.le
+  have h2pow_pos : (0 : ℝ) < (2 : ℝ) ^ b_p := by positivity
+  have hfin := mul_lt_mul_of_pos_left hprod_gt h2pow_pos
+  linarith [show (2 : ℝ) ^ b_p * (c * (((b_p : ℝ) * Real.log 2 + Real.log c -
+      Real.log (b_p : ℝ)) / (b_p : ℝ))) =
+      c * ((2 : ℝ) ^ b_p / (b_p : ℝ)) *
+        ((b_p : ℝ) * Real.log 2 + Real.log c - Real.log (b_p : ℝ)) by ring]
+
+private lemma primeInterval_card_le_of_analytic {b_p : ℕ} (hb : 16 ≤ b_p)
+    {c : ℝ} (hc_gt : 1 < c)
+    (hpi : (c - 1) * ((2 : ℝ) ^ b_p / (b_p : ℝ)) ≤
+      ((2 ^ (b_p - 1)).primeCounting' : ℝ))
+    (hbound : (2 : ℝ) ^ b_p <
+      c * ((2 : ℝ) ^ b_p / (b_p : ℝ)) *
+        ((b_p : ℝ) * Real.log 2 + Real.log c - Real.log (b_p : ℝ))) :
+    ((primeInterval b_p).card : ℝ) ≤ (2 : ℝ) ^ b_p / (b_p : ℝ) := by
+  by_contra! hlt
+  set n : ℕ := (2 ^ b_p).primeCounting'
+  have hsum_nat : (2 ^ (b_p - 1)).primeCounting' + (primeInterval b_p).card = n :=
+    card_primeInterval_add_primeCounting' (by omega)
+  have hsum : ((2 ^ (b_p - 1)).primeCounting' : ℝ) + ((primeInterval b_p).card : ℝ) = (n : ℝ) := by
+    exact_mod_cast hsum_nat
+  have hbp_pos : (0 : ℝ) < (b_p : ℝ) := Nat.cast_pos.mpr (by omega)
+  have hbp_lt_two_pow : b_p < 2 ^ b_p := Nat.lt_two_pow_self
+  have hratio_gt1 : 1 < (2 : ℝ) ^ b_p / (b_p : ℝ) :=
+    (one_lt_div hbp_pos).mpr (by exact_mod_cast hbp_lt_two_pow)
+  set X : ℝ := c * ((2 : ℝ) ^ b_p / (b_p : ℝ))
+  have hX_gt1 : 1 < X := one_lt_mul hc_gt.le hratio_gt1
+  have hX_lt_n : X < (n : ℝ) := by linarith
+  have hn_pos : 1 ≤ n := by
+    have : (1 : ℝ) < (n : ℝ) := hX_gt1.trans hX_lt_n
+    exact_mod_cast this.le
+  have hlogX_pos : 0 < Real.log X := Real.log_pos hX_gt1
+  have hlog_lt : Real.log X < Real.log (n : ℝ) := Real.log_lt_log (by linarith) hX_lt_n
+  have hXlog_lt : X * Real.log X < (n : ℝ) * Real.log (n : ℝ) :=
+    mul_lt_mul'' hX_lt_n hlog_lt (by linarith) hlogX_pos.le
+  have hlogX_eq : Real.log X = (b_p : ℝ) * Real.log 2 + Real.log c - Real.log (b_p : ℝ) := by
+    rw [show X = c * (2 : ℝ) ^ b_p / (b_p : ℝ) by ring,
+      Real.log_div (by positivity) hbp_pos.ne', Real.log_mul (by positivity) (by positivity),
+      Real.log_pow]
+    ring
+  have hRosser : (n : ℝ) * Real.log (n : ℝ) ≤ (Nat.nth Nat.Prime (n - 1) : ℝ) :=
+    Nat.mul_log_le_nth_prime_sub_one hn_pos
+  have hnth_lt : Nat.nth Nat.Prime (n - 1) < 2 ^ b_p := by
+    by_contra! hge
+    have hmono := Nat.monotone_primeCounting' hge
+    rw [Nat.primeCounting'_nth_eq] at hmono
+    change n ≤ n - 1 at hmono
+    omega
+  have hnth_ltR : (Nat.nth Nat.Prime (n - 1) : ℝ) < (2 : ℝ) ^ b_p := by
+    exact_mod_cast hnth_lt
+  rw [hlogX_eq] at hXlog_lt
+  linarith
+
+/-- Nonemptiness of the effective key space $\mathcal{K}_{\mathrm{eff}}(b_s, b_p)$ for every
+$b_s \ge 1$ and $b_p \ge 2$ via Bertrand's postulate. -/
+theorem effectiveKeySpace_nonempty {b_s b_p : ℕ} (hs : 1 ≤ b_s) (hp : 2 ≤ b_p) :
+    (effectiveKeySpace b_s b_p).Nonempty := by
+  have h1 : 1 ≤ 2 ^ (b_p - 1) := Nat.one_le_pow _ _ (by omega)
+  obtain ⟨p, hprime, hlt, hle⟩ := Nat.exists_prime_lt_and_le_two_mul (2 ^ (b_p - 1)) (by omega)
+  have hpow : 2 * 2 ^ (b_p - 1) = 2 ^ b_p := by
+    rw [mul_comm, ← pow_succ, Nat.sub_add_cancel (by omega)]
+  have h2le : 2 ≤ 2 ^ (b_p - 1) := by
+    calc (2 : ℕ) = 2 ^ 1 := by decide
+      _ ≤ 2 ^ (b_p - 1) := Nat.pow_le_pow_right (by omega) (by omega)
+  have hp_ne : p ≠ 2 ^ b_p := by
+    intro heq
+    rw [← hpow] at heq
+    have hdvd : 2 ∣ p := ⟨2 ^ (b_p - 1), heq⟩
+    rcases hprime.eq_two_or_odd with hp2 | hodd
+    · omega
+    · omega
+  have hp_lt : p < 2 ^ b_p := lt_of_le_of_ne (hpow ▸ hle) hp_ne
+  have hp_mem : p ∈ primeInterval b_p := mem_primeInterval.mpr ⟨hlt.le, hp_lt, hprime⟩
+  have h1_lt : 1 < 2 ^ b_s := by
+    calc (1 : ℕ) < 2 ^ 1 := by decide
+      _ ≤ 2 ^ b_s := Nat.pow_le_pow_right (by omega) hs
+  exact ⟨(leonardo 1 % p, p), Finset.mem_image.mpr
+    ⟨(1, p), Finset.mem_product.mpr ⟨Finset.mem_Ico.mpr ⟨le_rfl, h1_lt⟩, hp_mem⟩, rfl⟩⟩
+
+/-- Unconditional Prime Number Theorem bit-length density bound $\pi_{b_p} \le 2^{b_p} / b_p$
+for all $b_p \ge 2$. -/
+theorem card_primeInterval_le {b_p : ℕ} (hb : 2 ≤ b_p) :
+    ((primeInterval b_p).card : ℝ) ≤ (2 : ℝ) ^ b_p / (b_p : ℝ) := by
+  by_cases h6 : b_p ≤ 6
+  · interval_cases b_p
+    · rw [show (primeInterval 2).card = 2 by decide]; norm_num
+    · rw [show (primeInterval 3).card = 2 by decide]; norm_num
+    · rw [show (primeInterval 4).card = 2 by decide]; norm_num
+    · rw [show (primeInterval 5).card = 5 by decide]; norm_num
+    · rw [show (primeInterval 6).card = 7 by decide]; norm_num
+  · by_cases h15 : b_p ≤ 15
+    · interval_cases b_p
+      · refine le_trans (Nat.cast_le.mpr (card_primeInterval_le_cntOddPow2 (by omega))) ?_
+        rw [show cntOddPow2 (2 ^ (7 - 2)) (7 - 2) = 13 by decide]
+        norm_num
+      · refine le_trans (Nat.cast_le.mpr (card_primeInterval_le_cntOddPow2 (by omega))) ?_
+        rw [show cntOddPow2 (2 ^ (8 - 2)) (8 - 2) = 23 by decide]
+        norm_num
+      · refine le_trans (Nat.cast_le.mpr (card_primeInterval_le_cntOddPow2 (by omega))) ?_
+        rw [show cntOddPow2 (2 ^ (9 - 2)) (9 - 2) = 43 by decide]
+        norm_num
+      · refine le_trans (Nat.cast_le.mpr (card_primeInterval_le_cntOddPow2 (by omega))) ?_
+        rw [show cntOddPow2 (2 ^ (10 - 2)) (10 - 2) = 75 by decide]
+        norm_num
+      · refine le_trans (Nat.cast_le.mpr (card_primeInterval_le_cntOddPow2 (by omega))) ?_
+        rw [show cntOddPow2 (2 ^ (11 - 2)) (11 - 2) = 137 by decide]
+        norm_num
+      · refine le_trans (Nat.cast_le.mpr (card_primeInterval_le_cntOddPow2 (by omega))) ?_
+        rw [show cntOddPow2 (2 ^ (12 - 2)) (12 - 2) = 257 by decide]
+        norm_num
+      · refine le_trans (Nat.cast_le.mpr (card_primeInterval_le_cntOddPow2 (by omega))) ?_
+        rw [show cntOddPow2 (2 ^ (13 - 2)) (13 - 2) = 519 by decide]
+        norm_num
+      · refine le_trans (Nat.cast_le.mpr (card_primeInterval_le_cntOddPow2 (by omega))) ?_
+        rw [show cntOddPow2 (2 ^ (14 - 2)) (14 - 2) = 1075 by decide]
+        norm_num
+      · refine le_trans (Nat.cast_le.mpr (card_primeInterval_le_cntOddPow2 (by omega))) ?_
+        rw [show cntOddPow2 (2 ^ (15 - 2)) (15 - 2) = 2176 by decide]
+        norm_num
+    · have h16 : 16 ≤ b_p := by omega
+      have hRS := primeCounting'_prev_ge h16
+      have hpow_rel : (2 : ℝ) ^ b_p = 2 * (2 : ℝ) ^ (b_p - 1) := by
+        rw [mul_comm, ← pow_succ, Nat.sub_add_cancel (by omega)]
+      by_cases h17 : b_p ≤ 17
+      · refine primeInterval_card_le_of_analytic h16 (c := 180096 / 100000) (by norm_num) ?_ ?_
+        · have hb1_ge : (15 : ℝ) ≤ ((b_p - 1 : ℕ) : ℝ) := by
+            exact_mod_cast (by omega : 15 ≤ b_p - 1)
+          have hb1_le : ((b_p - 1 : ℕ) : ℝ) ≤ 16 := by
+            exact_mod_cast (by omega : b_p - 1 ≤ 16)
+          have hb1_pos : (0 : ℝ) < ((b_p - 1 : ℕ) : ℝ) := by linarith
+          have hinv_b : (17 : ℝ) / 16 / (b_p : ℝ) ≤ 1 / ((b_p - 1 : ℕ) : ℝ) := by
+            have hbp_ge16 : (16 : ℝ) ≤ (b_p : ℝ) := by exact_mod_cast h16
+            have hbp_le : (b_p : ℝ) ≤ 17 := by exact_mod_cast h17
+            have hbp_pos : (0 : ℝ) < (b_p : ℝ) := by linarith
+            have hb_sub_pos : (0 : ℝ) < (b_p : ℝ) - 1 := by linarith
+            have hb_sub : ((b_p - 1 : ℕ) : ℝ) = (b_p : ℝ) - 1 := by
+              rw [Nat.cast_sub (by omega), Nat.cast_one]
+            rw [hb_sub, div_le_div_iff₀ hbp_pos hb_sub_pos]
+            nlinarith
+          have hsec : (1 : ℝ) + 1 / (2 * (16 * 0.6931471808)) ≤
+              1 + 1 / (2 * (((b_p - 1 : ℕ) : ℝ) * 0.6931471808)) := by
+            gcongr
+          have hnum_le :
+              (80096 : ℝ) / 100000 ≤
+                (32767 : ℝ) / 32768 * (17 / 16) / (2 * 0.6931471808) *
+                  (1 + 1 / (2 * (16 * 0.6931471808))) := by
+            norm_num
+          have hprod :
+              ((80096 : ℝ) / 100000) * ((2 : ℝ) ^ b_p / (b_p : ℝ)) ≤
+                (32767 : ℝ) / 32768 * ((2 : ℝ) ^ (b_p - 1) / (((b_p - 1 : ℕ) : ℝ) * 0.6931471808)) *
+                  (1 + 1 / (2 * (((b_p - 1 : ℕ) : ℝ) * 0.6931471808))) := by
+            have hpart :
+                (32767 : ℝ) / 32768 * (17 / 16) / (2 * 0.6931471808) *
+                    (1 + 1 / (2 * (16 * 0.6931471808))) * ((2 : ℝ) ^ b_p / (b_p : ℝ)) ≤
+                  (32767 : ℝ) / 32768 *
+                      ((2 : ℝ) ^ (b_p - 1) / (((b_p - 1 : ℕ) : ℝ) * 0.6931471808)) *
+                      (1 + 1 / (2 * (((b_p - 1 : ℕ) : ℝ) * 0.6931471808))) := by
+              rw [show (32767 : ℝ) / 32768 * (17 / 16) / (2 * 0.6931471808) *
+                    (1 + 1 / (2 * (16 * 0.6931471808))) * ((2 : ℝ) ^ b_p / (b_p : ℝ)) =
+                    (32767 : ℝ) / 32768 * ((2 : ℝ) ^ (b_p - 1) / 0.6931471808) *
+                      (17 / 16 / (b_p : ℝ)) * (1 + 1 / (2 * (16 * 0.6931471808))) by
+                    rw [hpow_rel]; ring]
+              rw [show (32767 : ℝ) / 32768 *
+                    ((2 : ℝ) ^ (b_p - 1) / (((b_p - 1 : ℕ) : ℝ) * 0.6931471808)) *
+                    (1 + 1 / (2 * (((b_p - 1 : ℕ) : ℝ) * 0.6931471808))) =
+                    (32767 : ℝ) / 32768 * ((2 : ℝ) ^ (b_p - 1) / 0.6931471808) *
+                      (1 / ((b_p - 1 : ℕ) : ℝ)) *
+                      (1 + 1 / (2 * (((b_p - 1 : ℕ) : ℝ) * 0.6931471808))) by ring]
+              exact mul_le_mul (mul_le_mul_of_nonneg_left hinv_b (by positivity)) hsec
+                (by positivity) (by positivity)
+            exact (mul_le_mul_of_nonneg_right hnum_le (by positivity)).trans hpart
+          linarith [hprod.trans hRS]
+        · have hlc : (0.5882 : ℝ) ≤ Real.log (180096 / 100000) :=
+            le_log_of_exp_bound6 (by norm_num) (by norm_num) (by norm_num) (by
+              norm_num [Finset.sum_range_succ, Nat.factorial])
+          have hl16 : Real.log (16 : ℝ) ≤ 4 * 0.6931471808 := by
+            rw [show (16 : ℝ) = (2 : ℝ) ^ 4 by norm_num, Real.log_pow]
+            linarith [Real.log_two_lt_d9]
+          exact bound_of_log_tangent (k := 16) (b_lo := 16) (by exact_mod_cast h16)
+            (by norm_num) (by norm_num) (by norm_num) hlc hl16 (by norm_num) (by norm_num)
+      · by_cases h23 : b_p ≤ 23
+        · refine primeInterval_card_le_of_analytic h16 (c := 177883 / 100000) (by norm_num) ?_ ?_
+          · have h18 : 18 ≤ b_p := by omega
+            have hb1_le : ((b_p - 1 : ℕ) : ℝ) ≤ 22 := by
+              exact_mod_cast (by omega : b_p - 1 ≤ 22)
+            have hb1_pos : (0 : ℝ) < ((b_p - 1 : ℕ) : ℝ) := by
+              exact_mod_cast (by omega : 0 < b_p - 1)
+            have hinv_b : (23 : ℝ) / 22 / (b_p : ℝ) ≤ 1 / ((b_p - 1 : ℕ) : ℝ) := by
+              have hbp_ge18 : (18 : ℝ) ≤ (b_p : ℝ) := by exact_mod_cast h18
+              have hbp_le : (b_p : ℝ) ≤ 23 := by exact_mod_cast h23
+              have hbp_pos : (0 : ℝ) < (b_p : ℝ) := by linarith
+              have hb_sub_pos : (0 : ℝ) < (b_p : ℝ) - 1 := by linarith
+              have hb_sub : ((b_p - 1 : ℕ) : ℝ) = (b_p : ℝ) - 1 := by
+                rw [Nat.cast_sub (by omega), Nat.cast_one]
+              rw [hb_sub, div_le_div_iff₀ hbp_pos hb_sub_pos]
+              nlinarith
+            have hsec : (1 : ℝ) + 1 / (2 * (22 * 0.6931471808)) ≤
+                1 + 1 / (2 * (((b_p - 1 : ℕ) : ℝ) * 0.6931471808)) := by
+              gcongr
+            have hnum_le :
+                (77883 : ℝ) / 100000 ≤
+                  (32767 : ℝ) / 32768 * (23 / 22) / (2 * 0.6931471808) *
+                    (1 + 1 / (2 * (22 * 0.6931471808))) := by
+              norm_num
+            have hprod :
+                ((77883 : ℝ) / 100000) * ((2 : ℝ) ^ b_p / (b_p : ℝ)) ≤
+                  (32767 : ℝ) / 32768 *
+                      ((2 : ℝ) ^ (b_p - 1) / (((b_p - 1 : ℕ) : ℝ) * 0.6931471808)) *
+                      (1 + 1 / (2 * (((b_p - 1 : ℕ) : ℝ) * 0.6931471808))) := by
+              have hpart :
+                  (32767 : ℝ) / 32768 * (23 / 22) / (2 * 0.6931471808) *
+                      (1 + 1 / (2 * (22 * 0.6931471808))) * ((2 : ℝ) ^ b_p / (b_p : ℝ)) ≤
+                    (32767 : ℝ) / 32768 *
+                        ((2 : ℝ) ^ (b_p - 1) / (((b_p - 1 : ℕ) : ℝ) * 0.6931471808)) *
+                        (1 + 1 / (2 * (((b_p - 1 : ℕ) : ℝ) * 0.6931471808))) := by
+                rw [show (32767 : ℝ) / 32768 * (23 / 22) / (2 * 0.6931471808) *
+                      (1 + 1 / (2 * (22 * 0.6931471808))) * ((2 : ℝ) ^ b_p / (b_p : ℝ)) =
+                      (32767 : ℝ) / 32768 * ((2 : ℝ) ^ (b_p - 1) / 0.6931471808) *
+                        (23 / 22 / (b_p : ℝ)) * (1 + 1 / (2 * (22 * 0.6931471808))) by
+                      rw [hpow_rel]; ring]
+                rw [show (32767 : ℝ) / 32768 *
+                      ((2 : ℝ) ^ (b_p - 1) / (((b_p - 1 : ℕ) : ℝ) * 0.6931471808)) *
+                      (1 + 1 / (2 * (((b_p - 1 : ℕ) : ℝ) * 0.6931471808))) =
+                      (32767 : ℝ) / 32768 * ((2 : ℝ) ^ (b_p - 1) / 0.6931471808) *
+                        (1 / ((b_p - 1 : ℕ) : ℝ)) *
+                        (1 + 1 / (2 * (((b_p - 1 : ℕ) : ℝ) * 0.6931471808))) by ring]
+                exact mul_le_mul (mul_le_mul_of_nonneg_left hinv_b (by positivity)) hsec
+                  (by positivity) (by positivity)
+              exact (mul_le_mul_of_nonneg_right hnum_le (by positivity)).trans hpart
+            linarith [hprod.trans hRS]
+          · have hlc : (0.5758 : ℝ) ≤ Real.log (177883 / 100000) :=
+              le_log_of_exp_bound6 (by norm_num) (by norm_num) (by norm_num) (by
+                norm_num [Finset.sum_range_succ, Nat.factorial])
+            have hl20 : Real.log (20 : ℝ) ≤ 2.9959 := by
+              rw [show (20 : ℝ) = (2 : ℝ) ^ 2 * 5 by norm_num,
+                Real.log_mul (by norm_num) (by norm_num), Real.log_pow]
+              linarith [Real.log_two_lt_d9, Real.log_five_lt_d9]
+            exact bound_of_log_tangent (k := 20) (b_lo := 18)
+              (by exact_mod_cast (by omega : 18 ≤ b_p))
+              (by norm_num) (by norm_num) (by norm_num) hlc hl20 (by norm_num) (by norm_num)
+        · have h24 : 24 ≤ b_p := by omega
+          refine primeInterval_card_le_of_analytic h16 (c := 172132 / 100000) (by norm_num) ?_ ?_
+          · have hbp_pos : (0 : ℝ) < (b_p : ℝ) := Nat.cast_pos.mpr (by omega)
+            have hb1_le : ((b_p - 1 : ℕ) : ℝ) ≤ (b_p : ℝ) := by
+              exact_mod_cast Nat.sub_le b_p 1
+            have hb1_pos : (0 : ℝ) < ((b_p - 1 : ℕ) : ℝ) := Nat.cast_pos.mpr (by omega)
+            have hinv_b : 1 / (b_p : ℝ) ≤ 1 / ((b_p - 1 : ℕ) : ℝ) :=
+              one_div_le_one_div_of_le hb1_pos hb1_le
+            have hsec : (1 : ℝ) ≤ 1 + 1 / (2 * (((b_p - 1 : ℕ) : ℝ) * 0.6931471808)) := by
+              have : 0 ≤ 1 / (2 * (((b_p - 1 : ℕ) : ℝ) * 0.6931471808)) := by positivity
+              linarith
+            have hnum_le :
+                (72132 : ℝ) / 100000 ≤ (32767 : ℝ) / 32768 / (2 * 0.6931471808) := by
+              norm_num
+            have hprod :
+                ((72132 : ℝ) / 100000) * ((2 : ℝ) ^ b_p / (b_p : ℝ)) ≤
+                  (32767 : ℝ) / 32768 *
+                      ((2 : ℝ) ^ (b_p - 1) / (((b_p - 1 : ℕ) : ℝ) * 0.6931471808)) *
+                      (1 + 1 / (2 * (((b_p - 1 : ℕ) : ℝ) * 0.6931471808))) := by
+              have hpart :
+                  (32767 : ℝ) / 32768 / (2 * 0.6931471808) * ((2 : ℝ) ^ b_p / (b_p : ℝ)) ≤
+                    (32767 : ℝ) / 32768 *
+                        ((2 : ℝ) ^ (b_p - 1) / (((b_p - 1 : ℕ) : ℝ) * 0.6931471808)) *
+                        (1 + 1 / (2 * (((b_p - 1 : ℕ) : ℝ) * 0.6931471808))) := by
+                rw [show (32767 : ℝ) / 32768 / (2 * 0.6931471808) * ((2 : ℝ) ^ b_p / (b_p : ℝ)) =
+                      (32767 : ℝ) / 32768 * ((2 : ℝ) ^ (b_p - 1) / 0.6931471808) *
+                        (1 / (b_p : ℝ)) * 1 by rw [hpow_rel]; ring]
+                rw [show (32767 : ℝ) / 32768 *
+                      ((2 : ℝ) ^ (b_p - 1) / (((b_p - 1 : ℕ) : ℝ) * 0.6931471808)) *
+                      (1 + 1 / (2 * (((b_p - 1 : ℕ) : ℝ) * 0.6931471808))) =
+                      (32767 : ℝ) / 32768 * ((2 : ℝ) ^ (b_p - 1) / 0.6931471808) *
+                        (1 / ((b_p - 1 : ℕ) : ℝ)) *
+                        (1 + 1 / (2 * (((b_p - 1 : ℕ) : ℝ) * 0.6931471808))) by ring]
+                exact mul_le_mul (mul_le_mul_of_nonneg_left hinv_b (by positivity)) hsec
+                  (by positivity) (by positivity)
+              exact (mul_le_mul_of_nonneg_right hnum_le (by positivity)).trans hpart
+            linarith [hprod.trans hRS]
+          · have hlc : (0.543 : ℝ) ≤ Real.log (172132 / 100000) :=
+              le_log_of_exp_bound6 (by norm_num) (by norm_num) (by norm_num) (by
+                norm_num [Finset.sum_range_succ, Nat.factorial])
+            have hl24 : Real.log (24 : ℝ) ≤ 3.1782 := by
+              rw [show (24 : ℝ) = (2 : ℝ) ^ 3 * 3 by norm_num,
+                Real.log_mul (by norm_num) (by norm_num), Real.log_pow]
+              linarith [Real.log_two_lt_d9, Real.log_three_lt_d9]
+            exact bound_of_log_tangent (k := 24) (b_lo := 24) (by exact_mod_cast h24)
+              (by norm_num) (by norm_num) (by norm_num) hlc hl24 (by norm_num) (by norm_num)
+
+/-- Unconditional logarithmic effective key-space upper bound
+$\log_2 |\mathcal{K}_{\mathrm{eff}}| \le 2 b_p - \log_2 b_p$ for all $b_s \in \mathbb{N}$
+and $b_p \ge 2$ (Section 3.6, Eq. (3.5)). -/
+theorem logb_card_effectiveKeySpace_le {b_s b_p : ℕ} (hb : 2 ≤ b_p) :
     Real.logb 2 ((effectiveKeySpace b_s b_p).card : ℝ) ≤
       2 * (b_p : ℝ) - Real.logb 2 (b_p : ℝ) := by
-  have hcard_pos : (0 : ℝ) < ((effectiveKeySpace b_s b_p).card : ℝ) :=
-    Nat.cast_pos.mpr (Finset.card_pos.mpr hne)
-  have hbp_pos : (0 : ℝ) < (b_p : ℝ) := Nat.cast_pos.mpr (by omega)
-  have hcard_le : ((effectiveKeySpace b_s b_p).card : ℝ) ≤
-      ((2 : ℝ) ^ b_p * (2 : ℝ) ^ b_p) / (b_p : ℝ) := by
-    have h1 : ((effectiveKeySpace b_s b_p).card : ℝ) ≤
-        (2 : ℝ) ^ b_p * ((primeInterval b_p).card : ℝ) := by
-      exact_mod_cast card_effectiveKeySpace_le b_s b_p
-    have h2 : (2 : ℝ) ^ b_p * ((primeInterval b_p).card : ℝ) ≤
-        (2 : ℝ) ^ b_p * ((2 : ℝ) ^ b_p / (b_p : ℝ)) :=
-      mul_le_mul_of_nonneg_left hpnt (by positivity)
-    linarith [show (2 : ℝ) ^ b_p * ((2 : ℝ) ^ b_p / (b_p : ℝ)) =
-      ((2 : ℝ) ^ b_p * (2 : ℝ) ^ b_p) / (b_p : ℝ) by ring]
-  have hlog_le : Real.logb 2 ((effectiveKeySpace b_s b_p).card : ℝ) ≤
-      Real.logb 2 (((2 : ℝ) ^ b_p * (2 : ℝ) ^ b_p) / (b_p : ℝ)) :=
-    Real.logb_le_logb_of_le (by norm_num) hcard_pos hcard_le
-  rw [Real.logb_div (by positivity) hbp_pos.ne',
-    Real.logb_mul (by positivity) (by positivity), Real.logb_pow,
-    Real.logb_self_eq_one (by norm_num)] at hlog_le
-  linarith
+  by_cases hs : b_s = 0
+  · subst hs
+    have hempty : effectiveKeySpace 0 b_p = ∅ := by
+      simp [effectiveKeySpace_def]
+    rw [hempty, Finset.card_empty, Nat.cast_zero, Real.logb_zero]
+    have hlt : (b_p : ℝ) ≤ (2 : ℝ) ^ b_p := by exact_mod_cast Nat.lt_two_pow_self.le
+    have hbp_pos : (0 : ℝ) < (b_p : ℝ) := Nat.cast_pos.mpr (by omega)
+    have hlog_le : Real.logb 2 (b_p : ℝ) ≤ (b_p : ℝ) := by
+      calc Real.logb 2 (b_p : ℝ)
+          ≤ Real.logb 2 ((2 : ℝ) ^ b_p) := Real.logb_le_logb_of_le (by norm_num) hbp_pos hlt
+        _ = (b_p : ℝ) := by rw [Real.logb_pow, Real.logb_self_eq_one (by norm_num), mul_one]
+    linarith
+  · have hne : (effectiveKeySpace b_s b_p).Nonempty :=
+      effectiveKeySpace_nonempty (Nat.pos_of_ne_zero hs) hb
+    have hpnt : ((primeInterval b_p).card : ℝ) ≤ (2 : ℝ) ^ b_p / (b_p : ℝ) :=
+      card_primeInterval_le hb
+    have hcard_pos : (0 : ℝ) < ((effectiveKeySpace b_s b_p).card : ℝ) :=
+      Nat.cast_pos.mpr (Finset.card_pos.mpr hne)
+    have hbp_pos : (0 : ℝ) < (b_p : ℝ) := Nat.cast_pos.mpr (by omega)
+    have hcard_le : ((effectiveKeySpace b_s b_p).card : ℝ) ≤
+        ((2 : ℝ) ^ b_p * (2 : ℝ) ^ b_p) / (b_p : ℝ) := by
+      have h1 : ((effectiveKeySpace b_s b_p).card : ℝ) ≤
+          (2 : ℝ) ^ b_p * ((primeInterval b_p).card : ℝ) := by
+        exact_mod_cast card_effectiveKeySpace_le b_s b_p
+      have h2 : (2 : ℝ) ^ b_p * ((primeInterval b_p).card : ℝ) ≤
+          (2 : ℝ) ^ b_p * ((2 : ℝ) ^ b_p / (b_p : ℝ)) :=
+        mul_le_mul_of_nonneg_left hpnt (by positivity)
+      linarith [show (2 : ℝ) ^ b_p * ((2 : ℝ) ^ b_p / (b_p : ℝ)) =
+        ((2 : ℝ) ^ b_p * (2 : ℝ) ^ b_p) / (b_p : ℝ) by ring]
+    have hlog_le : Real.logb 2 ((effectiveKeySpace b_s b_p).card : ℝ) ≤
+        Real.logb 2 (((2 : ℝ) ^ b_p * (2 : ℝ) ^ b_p) / (b_p : ℝ)) :=
+      Real.logb_le_logb_of_le (by norm_num) hcard_pos hcard_le
+    rw [Real.logb_div (by positivity) hbp_pos.ne',
+      Real.logb_mul (by positivity) (by positivity), Real.logb_pow,
+      Real.logb_self_eq_one (by norm_num)] at hlog_le
+    linarith
 
 /-- Concrete security-parameter evaluation from Section 3.6: for $b_p = 128$,
 $2 b_p - \log_2 b_p = 256 - 7 = 249$. -/

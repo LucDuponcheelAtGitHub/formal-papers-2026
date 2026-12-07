@@ -45,18 +45,19 @@ axioms.
 ## Source correspondence
 
 * `InclusionGraph-Annihilators.tex` (`arXiv:2606.15498v1`):
-  `\label{diam}` (lines 156–180), `\label{starccAGgg}` (lines 186–195), lines 198–201, and
-  `\label{starccAGd}` (lines 202–214).
+  Theorem 2.1 (lines 156–180), Theorem 2.2 (lines 186–195), Example 2.1 (lines 198–201), and
+  Theorem 2.3 (lines 202–214).
 
 ## Formalization Notes
 
-* In `\label{starccAGgg}` (lines 186–195), the literal statement asserts
+* In Theorem 2.2 (lines 186–195), the literal statement asserts
   $Z(\mathrm{ann}_R(x)) = Z(R)$ for some $x \in Z(R)$ (satisfied by $x = 0$), whereas the proof
   seeks $x \in Z(R)^*$ by terminating an ascending chain of annihilators; we prove both the
   literal statement and the $Z(R)^*$ variants under ACC on `annihilatorIdealSet R` /
   `IsNoetherianRing R` (and unconditionally when `¬ IsReduced R`).
-* On lines 198–201, the source states $\mathrm{diam}(\Gamma'(\mathbb{Z}_4 \times \mathbb{Z}_4))
-  = 4$; the actual diameter is $3$, which still exceeds $2$ and refutes the converse.
+* In Example 2.1 (lines 198–201), the source states
+  $\mathrm{diam}(\Gamma'(\mathbb{Z}_4 \times \mathbb{Z}_4)) = 4$; the actual diameter is $3$,
+  which still exceeds $2$ and refutes the converse.
 -/
 
 public section
@@ -307,7 +308,7 @@ private lemma edist_inclusionAnnGraph_le_four_of_not
 preconnected if and only if $R$ is reduced and has exactly two minimal prime ideals.
 
 Source correspondence: `InclusionGraph-Annihilators.tex`
-(`arXiv:2606.15498v1`), `\label{diam}` (lines 156–180). -/
+(`arXiv:2606.15498v1`), Theorem 2.1 (lines 156–180). -/
 theorem not_preconnected_inclusionAnnGraph_iff :
     ¬ (inclusionAnnGraph R).Preconnected ↔ IsReduced R ∧ ENat.card (minimalPrimes R) = 2 := by
   refine ⟨fun hnot_pre ↦ ?_, fun ⟨hred, hcard⟩ ↦
@@ -320,7 +321,7 @@ theorem not_preconnected_inclusionAnnGraph_iff :
 exactly two minimal prime ideals.
 
 Source correspondence: `InclusionGraph-Annihilators.tex`
-(`arXiv:2606.15498v1`), `\label{diam}` (lines 156–180). -/
+(`arXiv:2606.15498v1`), Theorem 2.1 (lines 156–180). -/
 theorem not_connected_inclusionAnnGraph_iff (hnd : (Ring.nonZeroZeroDivisors R).Nonempty) :
     ¬ (inclusionAnnGraph R).Connected ↔ IsReduced R ∧ ENat.card (minimalPrimes R) = 2 := by
   have : Nonempty (Ring.nonZeroZeroDivisors R) := hnd.to_subtype
@@ -330,7 +331,7 @@ theorem not_connected_inclusionAnnGraph_iff (hnd : (Ring.nonZeroZeroDivisors R).
 /-- If $\Gamma'(R)$ is connected, then its extended diameter is at most $4$.
 
 Source correspondence: `InclusionGraph-Annihilators.tex`
-(`arXiv:2606.15498v1`), `\label{diam}` (lines 156–180). -/
+(`arXiv:2606.15498v1`), Theorem 2.1 (lines 156–180). -/
 theorem ediam_inclusionAnnGraph_le_four (hconn : (inclusionAnnGraph R).Connected) :
     (inclusionAnnGraph R).ediam ≤ 4 :=
   SimpleGraph.ediam_le_of_edist_le <| edist_inclusionAnnGraph_le_four_of_not <|
@@ -339,7 +340,7 @@ theorem ediam_inclusionAnnGraph_le_four (hconn : (inclusionAnnGraph R).Connected
 /-- If $\Gamma'(R)$ is connected, then its natural-number diameter is at most $4$.
 
 Source correspondence: `InclusionGraph-Annihilators.tex`
-(`arXiv:2606.15498v1`), `\label{diam}` (lines 156–180). -/
+(`arXiv:2606.15498v1`), Theorem 2.1 (lines 156–180). -/
 theorem diam_inclusionAnnGraph_le_four (hconn : (inclusionAnnGraph R).Connected) :
     (inclusionAnnGraph R).diam ≤ 4 := by
   have hle := ediam_inclusionAnnGraph_le_four hconn
@@ -358,7 +359,7 @@ variable {R : Type*} [CommRing R]
 \le 2$), there exists $x \in Z(R)$ such that $Z(\mathrm{ann}_R(x)) = Z(R)$, witnessed at $x = 0$.
 
 Source correspondence: `InclusionGraph-Annihilators.tex`
-(`arXiv:2606.15498v1`), `\label{starccAGgg}` (lines 186–189). -/
+(`arXiv:2606.15498v1`), Theorem 2.2 (lines 186–189). -/
 theorem exists_zeroDivisor_moduleZeroDivisors_elemAnn_eq [Nontrivial R] :
     ∃ x ∈ Ring.zeroDivisors R, moduleZeroDivisors R (elemAnn R x) = Ring.zeroDivisors R :=
   ⟨0, Ring.zero_mem_zeroDivisors, by rw [elemAnn_zero, moduleZeroDivisors_top]⟩
@@ -367,7 +368,7 @@ theorem exists_zeroDivisor_moduleZeroDivisors_elemAnn_eq [Nontrivial R] :
 $x \in Z(R)^*$ with $Z(\mathrm{ann}_R(x)) = Z(R)$.
 
 Source correspondence: `InclusionGraph-Annihilators.tex`
-(`arXiv:2606.15498v1`), `\label{starccAGgg}` (lines 186–195). -/
+(`arXiv:2606.15498v1`), Theorem 2.2 (lines 186–195). -/
 theorem exists_nonZeroZeroDivisor_moduleZeroDivisors_elemAnn_eq_of_not_isReduced
     (hnr : ¬ IsReduced R) :
     ∃ x ∈ Ring.nonZeroZeroDivisors R,
@@ -392,7 +393,7 @@ $Z(R)^*$ is nonempty, and $\mathrm{ediam}(\Gamma'(R)) \le 2$, then there exists 
 with $Z(\mathrm{ann}_R(x)) = Z(R)$.
 
 Source correspondence: `InclusionGraph-Annihilators.tex`
-(`arXiv:2606.15498v1`), `\label{starccAGgg}` (lines 186–195). -/
+(`arXiv:2606.15498v1`), Theorem 2.2 (lines 186–195). -/
 theorem exists_nonZeroZeroDivisor_moduleZeroDivisors_elemAnn_eq
     [WellFoundedGT (annihilatorIdealSet R)] (hnd : (Ring.nonZeroZeroDivisors R).Nonempty)
     (hdiam : (inclusionAnnGraph R).ediam ≤ 2) :
@@ -438,7 +439,7 @@ $\mathrm{ediam}(\Gamma'(R)) \le 2$, then there exists $x \in Z(R)^*$ with
 $Z(\mathrm{ann}_R(x)) = Z(R)$.
 
 Source correspondence: `InclusionGraph-Annihilators.tex`
-(`arXiv:2606.15498v1`), `\label{starccAGgg}` (lines 186–195). -/
+(`arXiv:2606.15498v1`), Theorem 2.2 (lines 186–195). -/
 theorem exists_nonZeroZeroDivisor_moduleZeroDivisors_elemAnn_eq_of_isNoetherianRing
     [IsNoetherianRing R] (hnd : (Ring.nonZeroZeroDivisors R).Nonempty)
     (hdiam : (inclusionAnnGraph R).ediam ≤ 2) :
@@ -699,7 +700,7 @@ $x, y \in Z(R)^*$, either $\mathrm{ann}_R(z) \subseteq \mathrm{ann}_R(x) \cap \m
 for some $z \in Z(R)$, or $\mathrm{ann}_R(\mathrm{ann}_R(x) + \mathrm{ann}_R(y)) \neq 0$.
 
 Source correspondence: `InclusionGraph-Annihilators.tex`
-(`arXiv:2606.15498v1`), `\label{starccAGd}` (lines 202–214). -/
+(`arXiv:2606.15498v1`), Theorem 2.3 (lines 202–214). -/
 theorem ediam_inclusionAnnGraph_le_two_iff :
     (inclusionAnnGraph R).ediam ≤ 2 ↔
       ∀ ⦃x y : Ring.nonZeroZeroDivisors R⦄, x ≠ y →
@@ -757,7 +758,7 @@ $\mathrm{ann}_R(z) \subseteq \mathrm{ann}_R(x) \cap \mathrm{ann}_R(y)$ for some 
 $\mathrm{ann}_R(\mathrm{ann}_R(x) + \mathrm{ann}_R(y)) \neq 0$.
 
 Source correspondence: `InclusionGraph-Annihilators.tex`
-(`arXiv:2606.15498v1`), `\label{starccAGd}` (lines 202–214). -/
+(`arXiv:2606.15498v1`), Theorem 2.3 (lines 202–214). -/
 theorem diam_inclusionAnnGraph_le_two_iff (hconn : (inclusionAnnGraph R).Connected) :
     (inclusionAnnGraph R).diam ≤ 2 ↔
       ∀ ⦃x y : Ring.nonZeroZeroDivisors R⦄, x ≠ y →

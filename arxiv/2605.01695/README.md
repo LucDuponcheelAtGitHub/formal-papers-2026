@@ -1,10 +1,12 @@
-# Relaxation Dynamics of the Inertial Winfree Model (`arXiv:2605.01695v2`)
+# Relaxation Dynamics of the Inertial Winfree Model (`arXiv:2605.01695v1`)
 
-Lean 4 formalization of Caiman Moreno-Earle, Seung-Yeon Ryoo, and Grace To, *Relaxation dynamics of the Inertial Winfree model* (`arXiv:2605.01695v2`), proved under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`).
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
+Lean 4 formalization of Caiman Moreno-Earle, Seung-Yeon Ryoo, and Grace To, *Relaxation dynamics of the Inertial Winfree model* (`arXiv:2605.01695v1`), proved under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`).
 
 ## Scope & Overview
 
-This formalization covers all compiled mathematical definitions, lemmas, propositions, theorems, and open conjectures in `main_v2.tex` (`arXiv:2605.01695v2`):
+This formalization covers all compiled mathematical definitions, lemmas, propositions, theorems, and open conjectures in `main_v2.tex` (`arXiv:2605.01695v1`):
 
 - **Model formulation & global well-posedness** (`Defs.lean`): the second-order (inertial) Winfree oscillator system $m\ddot{\theta}_i + \dot{\theta}_i = \nu_i - \kappa R(\Theta) \sin \theta_i$ (Eq. (6)), the first-order Winfree system (Eqs. (2)–(3)), global Cauchy existence and uniqueness (`firstOrderWinfreeSol`, `inertialWinfreeSol`), real-analyticity of trajectories, and asymptotic oscillator death (`HasOscillatorDeath`).
 - **Duhamel representations, speed limits, and initial-layer estimates** (`Duhamel.lean`): velocity and phase Duhamel integral formulas (Eqs. (16)–(17)), uniform velocity and order-parameter speed limits (Lemma 2.5), order-parameter lowering (Lemma 2.6), and the initial-layer order-parameter bound (Lemma 2.7).
@@ -15,11 +17,11 @@ This formalization covers all compiled mathematical definitions, lemmas, proposi
 - **First-order Winfree synchronization** (`QualitativeFirstOrder.lean`): unimodality of $s \mapsto \sin s (1 + \cos s)$ and the first-order Winfree synchronization theorem of Ha, Park, and Ryoo (Theorem 5.1).
 - **Qualitative zero-inertia synchronization** (`Qualitative.lean`): Theorem 1.3 (proved in Section 5), establishing oscillator death and $\lim_{t \to \infty} R(t) > 2 - \varepsilon$ for initial phases in $(-\pi, \pi)^N$ in the small-frequency, low-inertia, small-initial-velocity regime.
 - **Invariant phase cylinder, volume-form obstruction & open conjectures** (`VolumeAndConjectures.lean`): invariance of $\mathcal{M} = \mathbb{T}^N \times \overline{B_\lambda}$, divergence calculations for first-order and inertial flows, the $R$-only volume-form obstruction (Lemma 6.1), and formal statements of Question 6.2 and Conjectures 7.1 and 7.2.
-- **Formalization note & adjusted formulation** (`Errata.lean`, `## Formalization Notes`): compiling counterexample and adjusted formulation for the spurious $\frac{1}{2}$ factor in Proposition 3.5 (`arXiv:2605.01695v2`).
+- **Formalization note & adjusted formulation** (`Errata.lean`, `## Formalization Notes`): compiling counterexample and adjusted formulation for the spurious $\frac{1}{2}$ factor in Proposition 3.5 (`arXiv:2605.01695v1`).
 
 ## Section-to-Module Map
 
-| Source Section (`main_v2.tex`, `arXiv:2605.01695v2`) | Lean Module | Key Declarations |
+| Source Section (`main_v2.tex`, `arXiv:2605.01695v1`) | Lean Module | Key Declarations |
 |:--- |:--- |:--- |
 | Section 1–2 (Eqs. (2)–(6)) | `Papers/arxiv_2605_01695/Defs.lean` | `partialOrderParam`, `orderParam`, `winfreeField`, `IsFirstOrderWinfreeSol`, `IsInertialWinfreeSol`, `firstOrderWinfreeSol`, `inertialWinfreeSol`, `HasOscillatorDeath` |
 | Section 2.2 (Eqs. (16)–(17), Lemmas 2.5–2.7) | `Papers/arxiv_2605_01695/Duhamel.lean` | `inertial_vel_eq_duhamel`, `inertial_pos_eq_duhamel`, `speed_limit_vel`, `speed_limit_orderParam_sin`, `order_lowering_partial`, `order_lowering_full`, `initial_layer_orderParam_gt` |
@@ -36,11 +38,11 @@ This formalization covers all compiled mathematical definitions, lemmas, proposi
 
 ## Formalization Notes
 
-The following minor typographical constant discrepancy occurs in the compiled source `main_v2.tex` (`arXiv:2605.01695v2`). It leaves all main results of the paper intact and is formalized with a compiling counterexample in `Papers/arxiv_2605_01695/Errata.lean` alongside the sharp amended statements in `Tikhonov.lean`.
+The following minor typographical constant discrepancy occurs in the compiled source `main_v2.tex` (`arXiv:2605.01695v1`). It leaves all main results of the paper intact and is formalized with a compiling counterexample in `Papers/arxiv_2605_01695/Errata.lean` alongside the sharp amended statements in `Tikhonov.lean`.
 
 ### 1. Leading Factor $\frac{1}{2}$ in Quantitative Tikhonov Bounds (Proposition 3.5)
 
-- **Source location**: `main_v2.tex` (`arXiv:2605.01695v2`), Section 3, Proposition 3.5 (Eqs. (21)–(22), lines 644–649).
+- **Source location**: `main_v2.tex` (`arXiv:2605.01695v1`), Section 3, Proposition 3.5 (Eqs. (21)–(22), lines 644–649).
 - **Note**: Proposition 3.5 states the phase and velocity error bounds between the inertial solution $\Theta(m, t)$ and the first-order solution $\Theta(0, t)$ with a leading factor $\frac{1}{2}$ on the initial-mismatch terms:
   $$\|\Theta(m, t) - \Theta(0, t)\|_\infty < \frac{1}{2} m \bigl(\|\Omega^0 - \mathcal{V}\|_\infty + 2\kappa\bigr) e^{4\kappa t},$$
   $$\|\dot{\Theta}(m, t) - \dot{\Theta}(0, t)\|_\infty < \frac{1}{2}\bigl(\|\Omega^0 - \mathcal{V}\|_\infty + 2\kappa\bigr) e^{-t/m} + 2m\kappa(\|\mathcal{V}\|_\infty + 2\kappa) + 2m\kappa\bigl(\|\Omega^0 - \mathcal{V}\|_\infty + 2\kappa\bigr) e^{4\kappa t}.$$
@@ -54,7 +56,7 @@ The following minor typographical constant discrepancy occurs in the compiled so
 
 - **Title**: *Relaxation dynamics of the Inertial Winfree model*
 - **Authors**: Caiman Moreno-Earle, Seung-Yeon Ryoo, Grace To
-- **Source**: `arXiv:2605.01695v2` (<https://arxiv.org/abs/2605.01695>)
+- **Source**: `arXiv:2605.01695v1` (<https://arxiv.org/abs/2605.01695>)
 - **Copyright**: Copyright © 2026 Caiman Moreno-Earle, Seung-Yeon Ryoo, Grace To
 - **License**: Creative Commons Attribution 4.0 International (CC BY 4.0, <https://creativecommons.org/licenses/by/4.0/>; legal code: <https://creativecommons.org/licenses/by/4.0/legalcode>)
 - **Warranty disclaimer**: The original work and this adaptation are provided "as-is" without warranties of any kind (CC BY 4.0 Section 5).

@@ -65,9 +65,9 @@ $H^2(\mathbb{R} \times \mathbb{R}^2)$ inner product.
 ## Source correspondence
 
 * `main.tex` (`arXiv:2606.16926v1`):
-  * Section 4.2 (`\label{sec:exp2}`, line 484): ambient Hilbert Sobolev space
+  * Section 4.2 (`main.tex:484`): ambient Hilbert Sobolev space
     $\mathcal{H} = H^2(\mathbb{R}^3)$ (`WavePlane`, `WaveSpacetime`, `SobolevH2Spacetime`).
-  * Appendix A.1.3 (lines 865–869): Fourier representation of the $H^2(\mathbb{R}^3)$ inner
+  * Appendix A.1.3 (`main.tex:865–869`): Fourier representation of the $H^2(\mathbb{R}^3)$ inner
     product with weight $1 + \|\xi\|^2 + \|\xi\|^4$ (`integral_weight_mul_inner_fourierH2`,
     `inner_eq_integral_fourierH2`).
 

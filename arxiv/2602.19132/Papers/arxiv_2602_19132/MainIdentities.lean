@@ -25,7 +25,7 @@ import Mathlib.Analysis.SpecialFunctions.Trigonometric.Chebyshev.Basic
 
 This module formalizes Section 3 ("Main Results") of Dmitrishin, Gray, and Stokolos,
 *Reciprocal Polynomials with Zeros on the Unit Circle and Derivatives of Chebyshev Polynomials of
-the Second Kind* (`arXiv:2602.19132v1`), in Lean with standard axioms:
+the Second Kind* (`arXiv:2602.19132v2`), in Lean with standard axioms:
 
 1. **Binomial formula for the Joukowsky lift**: `chebyshevDerivJoukowsky_eq_sum_choose` and
    `eval_sq_chebyshevDerivJoukowsky_eq_sum_choose`.
@@ -59,19 +59,19 @@ the Second Kind* (`arXiv:2602.19132v1`), in Lean with standard axioms:
 
 ## Source correspondence
 
-* `main.tex` (`arXiv:2602.19132v1`), Section 3 (lines 203–415) and
+* `main.tex` (`arXiv:2602.19132v2`), Section 3 (lines 203–415) and
   Abstract (lines 38–46): `\label{thm2}` & Eq. `\label{cheby-der-eqn3}` (lines 204–243);
   Chebyshev-$T$/$U$ expansions (lines 245–282); $F_{N, s}(z)$ and examples 1–6 (lines 285–357);
   `\label{thm3}`, Eqs. `\label{eqn6}`–`\label{eq7}`, Remark, and `\label{cor:1}` (lines 361–415).
 
 ## Formalization Notes
 
-* **Section 3, item 5 (`main.tex` line 354, `arXiv:2602.19132v1`)**: writes
+* **Section 3, item 5 (`main.tex` line 354, `arXiv:2602.19132v2`)**: writes
   $F_{N, N - 2}(z) = (1 + z)^2$, whereas for $2 \le N$,
   $F_{N, N - 2}(z) = 1 + \frac{2(N - 1)}{N} z + z^2 \ne (1 + z)^2$ (e.g.,
   $F_{2, 0}(z) = 1 + z + z^2$). Formalized in `normalizedJoukowskyPoly_sub_two`,
   `normalizedJoukowskyPoly_sub_two_ne_one_add_X_sq`, and `normalizedJoukowskyPoly_two_zero`.
-* **Abstract (`main.tex` lines 38, 40–41, `arXiv:2602.19132v1`)**: writes
+* **Abstract (`main.tex` lines 38, 40–41, `arXiv:2602.19132v2`)**: writes
   $\binom{s}{j}\binom{N + s + 1}{j}^{-1}$ in place of the body's
   $\binom{s}{j}\binom{N + s + 1}{j}\binom{N}{j}^{-1}$. At
   $N = 1, s = 1$, this gives $1 - z^3 - \frac{1}{3}(z - z^2) \ne (1 - z)^3$; formalized in

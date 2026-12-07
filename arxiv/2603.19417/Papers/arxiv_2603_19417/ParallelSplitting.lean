@@ -9,9 +9,11 @@ module
    authors is implied. See README.md.
 -/
 
+public import Mathlib.Analysis.Calculus.Gradient.Basic
+public import Mathlib.Topology.EMetricSpace.Lipschitz
 public import PaperLib.Optimization.FirstOrder.ProximalGradient
 public import Papers.arxiv_2603_19417.AdmmBridge
-public import Papers.arxiv_2603_19417.MilpNormBounds
+import Papers.arxiv_2603_19417.MilpNormBounds
 import Mathlib.Analysis.Calculus.FDeriv.Add
 import Mathlib.Analysis.Calculus.FDeriv.Comp
 import Mathlib.Analysis.Calculus.FDeriv.Linear

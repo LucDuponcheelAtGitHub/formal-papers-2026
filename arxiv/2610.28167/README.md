@@ -1,5 +1,7 @@
 # From Market Signals to Maintenance Decisions: Grid-Informed Maintenance Optimization in Offshore Wind Farms
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of the mathematical theory, mixed-integer linear programming formulation, and
 rolling-horizon scheduling algorithm from Section 2 and Appendix A of Wang, Mieth, and Ezzat
 (`arXiv:2610.28167v1`).

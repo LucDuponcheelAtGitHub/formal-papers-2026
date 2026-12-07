@@ -2,8 +2,8 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Adam Piaseczny, Md Kamran Chowdhury
    Shisher, Shiqiang Wang, Christopher G. Brinton, "Distributed Learning with Selective State
-   Space Models: Architecture-Aware Convergence Analysis", arXiv:2610.02659 (v1),
-   https://arxiv.org/abs/2610.02659v1. Original paper copyright (c) 2026 the author(s), licensed
+   Space Models: Architecture-Aware Convergence Analysis", arXiv:2610.02659 (v2),
+   https://arxiv.org/abs/2610.02659v2. Original paper copyright (c) 2026 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
    statements and proofs translated and formalized in Lean 4; no endorsement by the original
@@ -19,7 +19,7 @@ import TauCeti.MeasureTheory.Constructions.Pi
 import TauCeti.Probability.Moments.SampleMean
 /-! # Polymorphic Hilbert-Space FedProx and FedAvg Stationarity Engine
 Full-participation nonconvex FedProx (`μ ≥ 0`) and FedAvg (`μ = 0`) stationarity bounds on any real
-separable Borel Hilbert space, plus `E = 1` trajectory coincidence (`arXiv:2610.02659v1`,
+separable Borel Hilbert space, plus `E = 1` trajectory coincidence (`arXiv:2610.02659v2`,
 `appendix.tex` lines 934–976, 1120–1289, 2868–2872). Errata: None. -/
 @[expose] public section
 noncomputable section

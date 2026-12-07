@@ -33,7 +33,7 @@ import TauCeti.Topology.MetricSpace.ProperSpace
 
 Constructs the global smooth complete boundaryless Riemannian manifold
 `WarpedPoleManifold n = (ℝ^{n+1}, dr² + ψ(r)² g_{S^n})` with `ψ(r) = r / (1 + r²)` from
-Remark 1.9 (`\label{rem4}`) of `arXiv:2610.24745v1` via `TauCeti.WithMetric`, proves exact
+Remark 1.9 (`\label{rem4}`) of `arXiv:2610.24745v2` via `TauCeti.WithMetric`, proves exact
 distance formulas `dist (poleOrigin n) x = ‖warpedPoleVal n x‖` and `ProperSpace`/`CompleteSpace`,
 and establishes that every unit radial ray `t ↦ t • u` (`t ≥ 0`) is a minimizing geodesic from the
 pole so `cutLocus 𝓘(ℝ, EuclideanSpace ℝ (Fin (n + 1))) (WarpedPoleManifold n) (poleOrigin n) = ∅`.

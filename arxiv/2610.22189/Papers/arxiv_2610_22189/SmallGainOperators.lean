@@ -159,10 +159,8 @@ private theorem continuousOn_norm_toLp_fin8 {w : ℝ → Fin 8 → ℝ}
 
 /-- Nonnegativity of `riemannSubsysNorm`. -/
 theorem riemannSubsysNorm_nonneg (w : ℝ → Fin 8 → ℝ) (i : Fin 4) :
-    0 ≤ riemannSubsysNorm w i := by
-  by_cases hbdd : BddAbove ((fun z ↦ ‖riemannPair (w z) i‖) '' Icc (0 : ℝ) 1)
-  · exact (norm_nonneg _).trans (le_csSup hbdd ⟨0, ⟨le_rfl, zero_le_one⟩, rfl⟩)
-  · rw [riemannSubsysNorm, Real.sSup_of_not_bddAbove hbdd]
+    0 ≤ riemannSubsysNorm w i :=
+  Real.sSup_nonneg fun _ ⟨_, _, he⟩ ↦ he ▸ norm_nonneg _
 
 /-- Pointwise domination of `‖riemannPair (w z) i‖` by `riemannSubsysNorm w i` on `[0, 1]`. -/
 theorem norm_riemannPair_le_riemannSubsysNorm {w : ℝ → Fin 8 → ℝ}

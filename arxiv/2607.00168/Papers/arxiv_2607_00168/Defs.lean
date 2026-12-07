@@ -54,9 +54,9 @@ equilibrium selectors, and demand specifications for Tong and Manea (`arXiv:2607
    - Total industry revenue `totalIndustryRevenue`, general reduced value `generalVal2NoExp`,
      pooling gain `generalExogCapPoolingDiff`, local demand
      elasticity `localDemandElasticity`, representative inverse demands (`isoelasticInvDemand`,
-     `logitInvDemand`, `convexInvDemand`), multi-firm Cournot expressions
-     (`cournotPeriod2SymEqMulti`, `sharingThresholdSlopeMulti`), and the saturating learning curve
-     `saturatingLearningCurve`.
+     `logitInvDemand`, `saturatingLogitInvDemand`, `convexInvDemand`), multi-firm Cournot
+     expressions (`cournotPeriod2SymEqMulti`, `sharingThresholdSlopeMulti`), and the saturating
+     learning curve `saturatingLearningCurve`.
 
 ## Main declarations
 
@@ -79,25 +79,29 @@ equilibrium selectors, and demand specifications for Tong and Manea (`arXiv:2607
   `Papers.arxiv_2607_00168.generalExogCapPoolingDiff`,
   `Papers.arxiv_2607_00168.localDemandElasticity`,
   `Papers.arxiv_2607_00168.isoelasticInvDemand`, `Papers.arxiv_2607_00168.logitInvDemand`,
-  `Papers.arxiv_2607_00168.convexInvDemand`, `Papers.arxiv_2607_00168.saturatingLearningCurve`.
+  `Papers.arxiv_2607_00168.saturatingLogitInvDemand`, `Papers.arxiv_2607_00168.convexInvDemand`,
+  `Papers.arxiv_2607_00168.saturatingLearningCurve`.
 
 ## Source correspondence
 
-- `\label{sec:simple}`, `\label{ssec:regularity}`
-  (`main.tex`, lines 88–223): exogenous-price model definitions.
-- `\label{sec:endo-sharing}`,
-  `\label{ssec:wedge}` (`main.tex`, lines 293–458): endogenous
-  data-sharing and Cournot competition definitions.
-- `\label{app:general-demand}`, `\label{sec:numerical-general}`
-  (`main.tex`, lines 462–526): general inverse demand, elasticity,
-  and representative demand specifications.
+- Section 3 (Simple Exogenous-Price Model, `main.tex`, lines 88–223): exogenous-price model
+  definitions and Assumption 1.
+- Section 4.1 (Linear Inverse Demand, `main.tex`, lines 293–458): endogenous data-sharing and
+  Cournot competition definitions.
+- Sections 4.2 and 5 (General Inverse Demand and Numerical Exploration, `main.tex`, lines 462–526,
+  and Figures 1–2): general inverse demand, elasticity, and representative demand specifications.
 
 ## Formalization Notes
 
-None.
+- In Section 5 (`main.tex`, line 493), the paper describes the "Logit (maturing market)" case
+  qualitatively as an S-shaped, saturating market whose marginal price drop steepens near a
+  ceiling, whereas Figures 1 and 2 (`fig_sim_paths.png` and `fig_sim_competition.png`, `main.tex`,
+  lines 500–523) label the rational curve $P(Q) = a/(1 + kQ)$ as "Logit". We retain
+  `logitInvDemand` for the explicit Figure 1–2 formula and provide `saturatingLogitInvDemand` for
+  the ceiling-saturating S-shaped binary logit inverse demand matching the Section 5 prose.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2607_00168
 
@@ -106,6 +110,7 @@ section ExogenousPriceDefs
 /-- Full two-period discounted profit of firm $i$ under exogenous per-unit revenue $r$,
 period-1 capacity $K_1$, period-2 capacity $K_2$, and period-2 learning state $N_2$, with
 baseline productivity $\eta_{\min} = \eta(0)$. -/
+@[expose]
 noncomputable def twoPeriodExogenousProfit (r c₁ c₂ δ : ℝ) (η : ℝ → ℝ) (K₁ K₂ N₂ : ℝ) : ℝ :=
   r * K₁ * η 0 - (c₁ / 2) * K₁ ^ 2 + δ * (r * K₂ * η N₂ - (c₂ / 2) * (K₂ - K₁) ^ 2)
 
@@ -125,6 +130,7 @@ theorem twoPeriodExogenousProfit_apply (r c₁ c₂ δ : ℝ) (η : ℝ → ℝ)
 
 /-- Period-2 subproblem objective $r K_{i,2} \eta(N) - \frac{c_2}{2}(K_{i,2} - K_{i,1})^2$
 for fixed period-1 capacity $K_1$ and period-2 learning state $N$. -/
+@[expose]
 noncomputable def period2ExogenousProfit (r c₂ : ℝ) (η : ℝ → ℝ) (K₁ N K₂ : ℝ) : ℝ :=
   r * K₂ * η N - (c₂ / 2) * (K₂ - K₁) ^ 2
 
@@ -141,6 +147,7 @@ theorem period2ExogenousProfit_apply (r c₂ : ℝ) (η : ℝ → ℝ) (K₁ N K
 
 /-- Optimal period-2 capacity rule $K_{i,2}^*(K_{i,1}, N) = K_{i,1} + \frac{r \eta(N)}{c_2}$
 from Lemma 1. -/
+@[expose]
 noncomputable def period2OptCap (r c₂ : ℝ) (η : ℝ → ℝ) (K₁ N : ℝ) : ℝ :=
   K₁ + r * η N / c₂
 
@@ -157,6 +164,7 @@ theorem period2OptCap_apply (r c₂ : ℝ) (η : ℝ → ℝ) (K₁ N : ℝ) :
 
 /-- Optimized per-firm period-2 continuation value
 $\phi(K, N) = r K \eta(N) + \frac{r^2}{2 c_2} \eta(N)^2$. -/
+@[expose]
 noncomputable def contValue (r c₂ : ℝ) (η : ℝ → ℝ) (K N : ℝ) : ℝ :=
   r * K * η N + r ^ 2 / (2 * c₂) * (η N) ^ 2
 
@@ -173,6 +181,7 @@ theorem contValue_apply (r c₂ : ℝ) (η : ℝ → ℝ) (K N : ℝ) :
 
 /-- Reduced-form first-period objective under Fragmented Nash:
 $V_{\mathrm{NF}}(x) = r \eta_{\min} x - \frac{c_1}{2} x^2 + \delta \phi(x, x)$. -/
+@[expose]
 noncomputable def valNF (r c₁ c₂ δ : ℝ) (η : ℝ → ℝ) (x : ℝ) : ℝ :=
   r * η 0 * x - (c₁ / 2) * x ^ 2 + δ * contValue r c₂ η x x
 
@@ -189,6 +198,7 @@ theorem valNF_apply (r c₁ c₂ δ : ℝ) (η : ℝ → ℝ) (x : ℝ) :
 
 /-- Reduced-form first-period objective under the Pooled Social Planner:
 $V_{\mathrm{SP}}(x) = r \eta_{\min} x - \frac{c_1}{2} x^2 + \delta \phi(x, 2x)$. -/
+@[expose]
 noncomputable def valSP (r c₁ c₂ δ : ℝ) (η : ℝ → ℝ) (x : ℝ) : ℝ :=
   r * η 0 * x - (c₁ / 2) * x ^ 2 + δ * contValue r c₂ η x (2 * x)
 
@@ -207,6 +217,7 @@ theorem valSP_apply (r c₁ c₂ δ : ℝ) (η : ℝ → ℝ) (x : ℝ) :
 /-- Asymmetric per-firm first-period objective under Pooled Nash:
 $V_i^{\mathrm{NP}}(x_i, x_j) = r \eta_{\min} x_i - \frac{c_1}{2} x_i^2
 + \delta \phi(x_i, x_i + x_j)$. -/
+@[expose]
 noncomputable def valNP (r c₁ c₂ δ : ℝ) (η : ℝ → ℝ) (x_i x_j : ℝ) : ℝ :=
   r * η 0 * x_i - (c₁ / 2) * x_i ^ 2 + δ * contValue r c₂ η x_i (x_i + x_j)
 
@@ -224,6 +235,7 @@ theorem valNP_apply (r c₁ c₂ δ : ℝ) (η : ℝ → ℝ) (x_i x_j : ℝ) :
   rfl
 
 /-- Fragmented Nash first-order condition $F_{\mathrm{NF}}(x)$. -/
+@[expose]
 noncomputable def focNF (r c₁ c₂ δ : ℝ) (η : ℝ → ℝ) (x : ℝ) : ℝ :=
   r * η 0 - c₁ * x + δ * (r * (η x + x * deriv η x) + r ^ 2 / c₂ * η x * deriv η x)
 
@@ -242,6 +254,7 @@ theorem focNF_apply (r c₁ c₂ δ : ℝ) (η : ℝ → ℝ) (x : ℝ) :
   rfl
 
 /-- Pooled Nash symmetric first-order condition $F_{\mathrm{NP}}(x)$. -/
+@[expose]
 noncomputable def focNP (r c₁ c₂ δ : ℝ) (η : ℝ → ℝ) (x : ℝ) : ℝ :=
   r * η 0 - c₁ * x +
     δ * (r * (η (2 * x) + x * deriv η (2 * x)) + r ^ 2 / c₂ * η (2 * x) * deriv η (2 * x))
@@ -263,6 +276,7 @@ theorem focNP_apply (r c₁ c₂ δ : ℝ) (η : ℝ → ℝ) (x : ℝ) :
   rfl
 
 /-- Pooled Social Planner first-order condition $F_{\mathrm{SP}}(x)$. -/
+@[expose]
 noncomputable def focSP (r c₁ c₂ δ : ℝ) (η : ℝ → ℝ) (x : ℝ) : ℝ :=
   r * η 0 - c₁ * x +
     δ * (r * (η (2 * x) + 2 * x * deriv η (2 * x)) +
@@ -290,6 +304,7 @@ theorem focSP_apply (r c₁ c₂ δ : ℝ) (η : ℝ → ℝ) (x : ℝ) :
 $\eta(N) > 0$ on $[0, \infty)$, strict concavity of $V_{\mathrm{NF}}$, $V_{\mathrm{SP}}$, and
 $V_i^{\mathrm{NP}}(\cdot, x_j)$ on $[0, \infty)$, and strict anti-monotonicity with unique
 interior roots in $(0, \infty)$ for $F_{\mathrm{NF}}$, $F_{\mathrm{NP}}$, and $F_{\mathrm{SP}}$. -/
+@[expose]
 def IsRegularExogenous (r c₁ c₂ δ : ℝ) (η : ℝ → ℝ) : Prop :=
   (∀ N ∈ Set.Ici (0 : ℝ), 0 < η N) ∧
   StrictConcaveOn ℝ (Set.Ici (0 : ℝ)) (valNF r c₁ c₂ δ η) ∧
@@ -403,6 +418,7 @@ theorem eqCapSP1_eq_of_foc_eq_zero (r c₁ c₂ δ : ℝ) (η : ℝ → ℝ)
 
 /-- Symmetric Fragmented Nash period-2 capacity
 $K^*_{\mathrm{NF},2} = x_{\mathrm{NF}} + \frac{r \eta(x_{\mathrm{NF}})}{c_2}$. -/
+@[expose]
 noncomputable def eqCapNF2 (r c₁ c₂ δ : ℝ) (η : ℝ → ℝ)
     (hReg : IsRegularExogenous r c₁ c₂ δ η) : ℝ :=
   period2OptCap r c₂ η (eqCapNF1 r c₁ c₂ δ η hReg) (eqCapNF1 r c₁ c₂ δ η hReg)
@@ -415,6 +431,7 @@ theorem eqCapNF2_def (r c₁ c₂ δ : ℝ) (η : ℝ → ℝ) (hReg : IsRegular
 
 /-- Symmetric Pooled Nash period-2 capacity
 $K^*_{\mathrm{NP},2} = x_{\mathrm{NP}} + \frac{r \eta(2 x_{\mathrm{NP}})}{c_2}$. -/
+@[expose]
 noncomputable def eqCapNP2 (r c₁ c₂ δ : ℝ) (η : ℝ → ℝ)
     (hReg : IsRegularExogenous r c₁ c₂ δ η) : ℝ :=
   period2OptCap r c₂ η (eqCapNP1 r c₁ c₂ δ η hReg) (2 * eqCapNP1 r c₁ c₂ δ η hReg)
@@ -427,6 +444,7 @@ theorem eqCapNP2_def (r c₁ c₂ δ : ℝ) (η : ℝ → ℝ) (hReg : IsRegular
 
 /-- Symmetric Pooled Social Planner period-2 capacity
 $K^*_{\mathrm{SP},2} = x_{\mathrm{SP}} + \frac{r \eta(2 x_{\mathrm{SP}})}{c_2}$. -/
+@[expose]
 noncomputable def eqCapSP2 (r c₁ c₂ δ : ℝ) (η : ℝ → ℝ)
     (hReg : IsRegularExogenous r c₁ c₂ δ η) : ℝ :=
   period2OptCap r c₂ η (eqCapSP1 r c₁ c₂ δ η hReg) (2 * eqCapSP1 r c₁ c₂ δ η hReg)
@@ -439,6 +457,7 @@ theorem eqCapSP2_def (r c₁ c₂ δ : ℝ) (η : ℝ → ℝ) (hReg : IsRegular
 
 /-- Total industry welfare $W^*_{\mathrm{NF}} = 2 V_{\mathrm{NF}}(x_{\mathrm{NF}})$ under
 Fragmented Nash. -/
+@[expose]
 noncomputable def welfareNF (r c₁ c₂ δ : ℝ) (η : ℝ → ℝ)
     (hReg : IsRegularExogenous r c₁ c₂ δ η) : ℝ :=
   2 * valNF r c₁ c₂ δ η (eqCapNF1 r c₁ c₂ δ η hReg)
@@ -450,6 +469,7 @@ theorem welfareNF_def (r c₁ c₂ δ : ℝ) (η : ℝ → ℝ) (hReg : IsRegula
 
 /-- Total industry welfare $W^*_{\mathrm{NP}} = 2 V_{\mathrm{SP}}(x_{\mathrm{NP}})$ under
 Pooled Nash. -/
+@[expose]
 noncomputable def welfareNP (r c₁ c₂ δ : ℝ) (η : ℝ → ℝ)
     (hReg : IsRegularExogenous r c₁ c₂ δ η) : ℝ :=
   2 * valSP r c₁ c₂ δ η (eqCapNP1 r c₁ c₂ δ η hReg)
@@ -461,6 +481,7 @@ theorem welfareNP_def (r c₁ c₂ δ : ℝ) (η : ℝ → ℝ) (hReg : IsRegula
 
 /-- Total industry welfare $W^*_{\mathrm{SP}} = 2 V_{\mathrm{SP}}(x_{\mathrm{SP}})$ under
 the Pooled Social Planner. -/
+@[expose]
 noncomputable def welfareSP (r c₁ c₂ δ : ℝ) (η : ℝ → ℝ)
     (hReg : IsRegularExogenous r c₁ c₂ δ η) : ℝ :=
   2 * valSP r c₁ c₂ δ η (eqCapSP1 r c₁ c₂ δ η hReg)
@@ -473,6 +494,7 @@ theorem welfareSP_def (r c₁ c₂ δ : ℝ) (η : ℝ → ℝ) (hReg : IsRegula
 /-- Capacity reversal sign test $D(x)$ from Proposition 3:
 $D(x) = r[\eta(2x) - \eta(x) + x(\eta'(2x) - \eta'(x))]
 + \frac{r^2}{c_2}[\eta(2x)\eta'(2x) - \eta(x)\eta'(x)]$. -/
+@[expose]
 noncomputable def reversalSignTest (r c₂ : ℝ) (η : ℝ → ℝ) (x : ℝ) : ℝ :=
   r * (η (2 * x) - η x + x * (deriv η (2 * x) - deriv η x)) +
     r ^ 2 / c₂ * (η (2 * x) * deriv η (2 * x) - η x * deriv η x)
@@ -495,6 +517,7 @@ theorem reversalSignTest_apply (r c₂ : ℝ) (η : ℝ → ℝ) (x : ℝ) :
 
 /-- Pooling welfare wedge $\Delta_{\mathrm{pool}} = W^*_{\mathrm{NP}} - W^*_{\mathrm{NF}}$
 from Proposition 4. -/
+@[expose]
 noncomputable def welfareWedgePool (r c₁ c₂ δ : ℝ) (η : ℝ → ℝ)
     (hReg : IsRegularExogenous r c₁ c₂ δ η) : ℝ :=
   welfareNP r c₁ c₂ δ η hReg - welfareNF r c₁ c₂ δ η hReg
@@ -508,6 +531,7 @@ theorem welfareWedgePool_def (r c₁ c₂ δ : ℝ) (η : ℝ → ℝ)
 
 /-- Coordination welfare wedge $\Delta_{\mathrm{coord}} = W^*_{\mathrm{SP}} - W^*_{\mathrm{NP}}$
 from Proposition 4. -/
+@[expose]
 noncomputable def welfareWedgeCoord (r c₁ c₂ δ : ℝ) (η : ℝ → ℝ)
     (hReg : IsRegularExogenous r c₁ c₂ δ η) : ℝ :=
   welfareSP r c₁ c₂ δ η hReg - welfareNP r c₁ c₂ δ η hReg
@@ -530,7 +554,7 @@ inductive SharingAction : Type
   deriving DecidableEq, Inhabited
 
 /-- Finite enumeration of `SharingAction`. -/
-instance instFintypeSharingAction : Fintype SharingAction where
+scoped instance instFintypeSharingAction : Fintype SharingAction where
   elems := {.share, .noShare}
   complete s := by cases s <;> simp
 
@@ -541,12 +565,13 @@ inductive Regime : Type
   deriving DecidableEq, Inhabited
 
 /-- Finite enumeration of `Regime`. -/
-instance instFintypeRegime : Fintype Regime where
+scoped instance instFintypeRegime : Fintype Regime where
   elems := {.pooled, .fragmented}
   complete r := by cases r <;> simp
 
 /-- Period-0 pool-formation rule: the pool forms if and only if
 both firms announce `SharingAction.share`. -/
+@[expose]
 def period0Regime (s₁ s₂ : SharingAction) : Regime :=
   match s₁, s₂ with
   | .share, .share => .pooled
@@ -585,6 +610,7 @@ theorem period0Regime_eq_pooled_iff (s₁ s₂ : SharingAction) :
   cases s₁ <;> cases s₂ <;> simp
 
 /-- Linear inverse demand $P(Q) = a - b Q$. -/
+@[expose]
 def linearInvDemand (a b Q : ℝ) : ℝ :=
   a - b * Q
 
@@ -602,6 +628,7 @@ theorem linearInvDemand_apply (a b Q : ℝ) :
 /-- Firm $i$'s period-2 productivity $\eta_{i,2}$ as a function of period-0 announcements
 $(s_1, s_2)$, period-1 capacities $(K_{1,1}, K_{2,1})$, and firm $i$'s own period-1 capacity
 $K_{i,1}$. -/
+@[expose]
 def endoPeriod2Productivity (η : ℝ → ℝ) (s₁ s₂ : SharingAction)
     (K₁₁ K₂₁ K_i1 : ℝ) : ℝ :=
   match period0Regime s₁ s₂ with
@@ -624,7 +651,8 @@ theorem endoPeriod2Productivity_share_share (η : ℝ → ℝ) (K₁₁ K₂₁ 
 
 /-- Full two-period discounted profit $\pi_i$ under linear inverse demand $P_t(Q_t) = a - b Q_t$
 and endogenous data-sharing announcements $(s_1, s_2)$
-(equation (10) in `\label{ssec:endo-setup}`). -/
+(equation (11) in Section 4.1.1, `main.tex`, lines 329–332). -/
+@[expose]
 noncomputable def endoTwoPeriodProfit (a b c₁ c₂ δ : ℝ) (η : ℝ → ℝ)
     (s₁ s₂ : SharingAction) (K₁₁ K₂₁ K₁₂ K₂₂ : ℝ) : ℝ :=
   let η₁₂ := endoPeriod2Productivity η s₁ s₂ K₁₁ K₂₁ K₁₁
@@ -643,6 +671,7 @@ theorem endoTwoPeriodProfit_def (a b c₁ c₂ δ : ℝ) (η : ℝ → ℝ) :
 
 /-- Period-2 Cournot subproblem payoff for firm $i$ given rival capacity $K_{j,2}$,
 productivities $(\eta_i, \eta_j)$, and own period-1 capacity $K_{i,1}$. -/
+@[expose]
 noncomputable def cournotPeriod2Profit (a b c₂ η_i η_j K_i1 K_j2 K_i2 : ℝ) : ℝ :=
   (a - b * (η_i * K_i2 + η_j * K_j2)) * (η_i * K_i2) - (c₂ / 2) * (K_i2 - K_i1) ^ 2
 
@@ -661,6 +690,7 @@ theorem cournotPeriod2Profit_apply (a b c₂ η_i η_j K_i1 K_j2 K_i2 : ℝ) :
 
 /-- Period-2 Cournot best response $K_{i,2}^{\mathrm{br}}(K_{j,2}; \eta_i, \eta_j, K_{i,1})$
 from Lemma 3. -/
+@[expose]
 noncomputable def cournotPeriod2BR (a b c₂ η_i η_j K_i1 K_j2 : ℝ) : ℝ :=
   max K_i1 ((η_i * (a - b * η_j * K_j2) + c₂ * K_i1) / (2 * b * η_i ^ 2 + c₂))
 
@@ -680,6 +710,7 @@ theorem cournotPeriod2BR_apply (a b c₂ η_i η_j K_i1 K_j2 : ℝ) :
 /-- Symmetric period-2 Cournot equilibrium capacity
 $K_2^*(\eta, K_1) = \frac{a\eta + c_2 K_1}{3b\eta^2 + c_2}$
 from Lemma 3. -/
+@[expose]
 noncomputable def cournotPeriod2SymEq (a b c₂ η K₁ : ℝ) : ℝ :=
   (a * η + c₂ * K₁) / (3 * b * η ^ 2 + c₂)
 
@@ -695,6 +726,7 @@ theorem cournotPeriod2SymEq_apply (a b c₂ η K₁ : ℝ) :
   rfl
 
 /-- Symmetric reduced period-2 value $v_2(\eta, K_1)$. -/
+@[expose]
 noncomputable def cournotVal2 (a b c₂ η K₁ : ℝ) : ℝ :=
   let k2 := cournotPeriod2SymEq a b c₂ η K₁
   k2 * η * (a - 2 * b * η * k2) - (c₂ / 2) * (k2 - K₁) ^ 2
@@ -716,6 +748,7 @@ theorem cournotVal2_apply (a b c₂ η K₁ : ℝ) :
 
 /-- Regime-dependent symmetric period-2 productivity $\eta^R(K)$:
 $\eta^P(K) = \eta(2K)$ and $\eta^F(K) = \eta(K)$. -/
+@[expose]
 def regimeProductivity (η : ℝ → ℝ) (r : Regime) (K : ℝ) : ℝ :=
   match r with
   | .pooled => η (2 * K)
@@ -742,6 +775,7 @@ theorem regimeProductivity_fragmented (η : ℝ → ℝ) (K : ℝ) :
   rfl
 
 /-- Symmetric reduced two-period Cournot payoff $V^R(K)$ under regime $R \in \{P, F\}$. -/
+@[expose]
 noncomputable def cournotSymVal (a b c₁ c₂ δ : ℝ) (η : ℝ → ℝ) (r : Regime) (K : ℝ) : ℝ :=
   (a - 2 * b * η 0 * K) * K * η 0 - (c₁ / 2) * K ^ 2 +
     δ * cournotVal2 a b c₂ (regimeProductivity η r K) K
@@ -763,6 +797,7 @@ theorem cournotSymVal_apply (a b c₁ c₂ δ : ℝ) (η : ℝ → ℝ) (r : Reg
 
 /-- Sustainability of data pooling in period 0: $U^P > U^F$, so
 `(share, share)` is a strictly Pareto-dominant Nash equilibrium. -/
+@[expose]
 def IsSustainablePooling (uP uF : ℝ) : Prop :=
   uF < uP
 
@@ -779,6 +814,7 @@ theorem isSustainablePooling_iff (uP uF : ℝ) :
 
 /-- Two-player normal-form period-0 data-sharing game payoff:
 both firms receive `uP` at `(share, share)` and `uF` at the other three action profiles. -/
+@[expose]
 def period0GamePayoff (uP uF : ℝ) (_ : Fin 2) (s : Fin 2 → SharingAction) : ℝ :=
   match period0Regime (s 0) (s 1) with
   | .pooled => uP
@@ -803,6 +839,7 @@ theorem period0GamePayoff_apply (uP uF : ℝ) (i : Fin 2) (s : Fin 2 → Sharing
 
 /-- Period-0 pooling payoff gain $U^P(b) - U^F(b) = \delta [v_2(\eta(2K), K) - v_2(\eta(K), K)]$
 in the exogenous period-1 capacity benchmark. -/
+@[expose]
 noncomputable def exogCapPoolingDiff (a b c₂ δ : ℝ) (η : ℝ → ℝ) (K : ℝ) : ℝ :=
   δ * (cournotVal2 a b c₂ (η (2 * K)) K - cournotVal2 a b c₂ (η K) K)
 
@@ -821,6 +858,7 @@ theorem exogCapPoolingDiff_apply (a b c₂ δ : ℝ) (η : ℝ → ℝ) (K : ℝ
 
 /-- Interior period-2 Cournot condition $b < \frac{a}{3 K \eta(2K)}$
 (Assumption 2). -/
+@[expose]
 def IsInteriorCournot (a b : ℝ) (η : ℝ → ℝ) (K : ℝ) : Prop :=
   b < a / (3 * K * η (2 * K))
 
@@ -837,6 +875,7 @@ theorem isInteriorCournot_iff (a b : ℝ) (η : ℝ → ℝ) (K : ℝ) :
 
 /-- Sharing-sustainability demand-slope threshold $b^\star(K) = \frac{a}{2 K (\eta(2K) + \eta(K))}$
 from Proposition 5(a). -/
+@[expose]
 noncomputable def sharingThresholdSlope (a : ℝ) (η : ℝ → ℝ) (K : ℝ) : ℝ :=
   a / (2 * K * (η (2 * K) + η K))
 
@@ -853,6 +892,7 @@ theorem sharingThresholdSlope_apply (a : ℝ) (η : ℝ → ℝ) (K : ℝ) :
 
 /-- Reduced period-2 value $K \eta (a - 2 b K \eta)$ in the no-expansion limit $c_2 \to \infty$
 (`K_2 = K`). -/
+@[expose]
 def cournotVal2NoExp (a b η K : ℝ) : ℝ :=
   K * η * (a - 2 * b * K * η)
 
@@ -868,6 +908,7 @@ theorem cournotVal2NoExp_apply (a b η K : ℝ) :
   rfl
 
 /-- Period-0 pooling payoff gain $U^P - U^F$ in the no-expansion limit $c_2 \to \infty$. -/
+@[expose]
 def exogCapPoolingDiffNoExp (a b δ : ℝ) (η : ℝ → ℝ) (K : ℝ) : ℝ :=
   δ * (cournotVal2NoExp a b (η (2 * K)) K - cournotVal2NoExp a b (η K) K)
 
@@ -886,6 +927,7 @@ theorem exogCapPoolingDiffNoExp_apply (a b δ : ℝ) (η : ℝ → ℝ) (K : ℝ
 
 /-- Partial derivative $\frac{\partial K_2^*}{\partial \eta}(\eta, K)$ of the symmetric
 period-2 Cournot capacity with respect to productivity $\eta$. -/
+@[expose]
 noncomputable def cournotPeriod2SymEqDerivEta (a b c₂ K η_val : ℝ) : ℝ :=
   (a * (3 * b * η_val ^ 2 + c₂) - (a * η_val + c₂ * K) * (6 * b * η_val)) /
     (3 * b * η_val ^ 2 + c₂) ^ 2
@@ -906,7 +948,8 @@ theorem cournotPeriod2SymEqDerivEta_apply (a b c₂ K η_val : ℝ) :
   rfl
 
 /-- Two-period profit $\pi_i^F(K_i, K_j)$ under fragmentation in the no-expansion limit
-$c_2 \to \infty$ (`K_{i,2} = K_i`, equation (15) in `\label{ssec:wedge}`). -/
+$c_2 \to \infty$ (`K_{i,2} = K_i`, equation (22) in Section 4.1.4, `main.tex`, lines 418–421). -/
+@[expose]
 noncomputable def noExpTwoPeriodProfitF (a b c₁ δ : ℝ) (η : ℝ → ℝ) (K_i K_j : ℝ) : ℝ :=
   (a - b * η 0 * (K_i + K_j)) * K_i * η 0 - (c₁ / 2) * K_i ^ 2 +
     δ * (a - b * (K_i * η K_i + K_j * η K_j)) * K_i * η K_i
@@ -927,7 +970,8 @@ theorem noExpTwoPeriodProfitF_apply (a b c₁ δ : ℝ) (η : ℝ → ℝ) (K_i 
   rfl
 
 /-- Two-period profit $\pi_i^P(K_i, K_j)$ under pooling in the no-expansion limit
-$c_2 \to \infty$ (`K_{i,2} = K_i`, equation (15) in `\label{ssec:wedge}`). -/
+$c_2 \to \infty$ (`K_{i,2} = K_i`, equation (22) in Section 4.1.4, `main.tex`, lines 418–421). -/
+@[expose]
 noncomputable def noExpTwoPeriodProfitP (a b c₁ δ : ℝ) (η : ℝ → ℝ) (K_i K_j : ℝ) : ℝ :=
   (a - b * η 0 * (K_i + K_j)) * K_i * η 0 - (c₁ / 2) * K_i ^ 2 +
     δ * (a - b * (K_i + K_j) * η (K_i + K_j)) * K_i * η (K_i + K_j)
@@ -949,6 +993,7 @@ theorem noExpTwoPeriodProfitP_apply (a b c₁ δ : ℝ) (η : ℝ → ℝ) (K_i 
 
 /-- Symmetric evaluation $g^F(K) = (\eta(K) + K \eta'(K))(a - 3 b K \eta(K))$ of the period-2
 marginal return under fragmentation. -/
+@[expose]
 noncomputable def noExpGrad2F (a b : ℝ) (η : ℝ → ℝ) (K : ℝ) : ℝ :=
   (η K + K * deriv η K) * (a - 3 * b * K * η K)
 
@@ -966,6 +1011,7 @@ theorem noExpGrad2F_apply (a b : ℝ) (η : ℝ → ℝ) (K : ℝ) :
 /-- Symmetric evaluation
 $g^P(K) = \eta(2K)(a - 3 b K \eta(2K)) + K \eta'(2K)(a - 4 b K \eta(2K))$ of the period-2
 marginal return under pooling. -/
+@[expose]
 noncomputable def noExpGrad2P (a b : ℝ) (η : ℝ → ℝ) (K : ℝ) : ℝ :=
   η (2 * K) * (a - 3 * b * K * η (2 * K)) + K * deriv η (2 * K) * (a - 4 * b * K * η (2 * K))
 
@@ -986,6 +1032,7 @@ theorem noExpGrad2P_apply (a b : ℝ) (η : ℝ → ℝ) (K : ℝ) :
 
 /-- Symmetric period-1 Cournot--Nash first-order condition $F^F(K)$ under fragmentation
 in the $c_2 \to \infty$ benchmark. -/
+@[expose]
 noncomputable def noExpFocF (a b c₁ δ : ℝ) (η : ℝ → ℝ) (K : ℝ) : ℝ :=
   a * η 0 - (3 * b * η 0 ^ 2 + c₁) * K + δ * noExpGrad2F a b η K
 
@@ -1003,6 +1050,7 @@ theorem noExpFocF_apply (a b c₁ δ : ℝ) (η : ℝ → ℝ) (K : ℝ) :
 
 /-- Symmetric period-1 Cournot--Nash first-order condition $F^P(K)$ under pooling
 in the $c_2 \to \infty$ benchmark. -/
+@[expose]
 noncomputable def noExpFocP (a b c₁ δ : ℝ) (η : ℝ → ℝ) (K : ℝ) : ℝ :=
   a * η 0 - (3 * b * η 0 ^ 2 + c₁) * K + δ * noExpGrad2P a b η K
 
@@ -1021,6 +1069,7 @@ theorem noExpFocP_apply (a b c₁ δ : ℝ) (η : ℝ → ℝ) (K : ℝ) :
 /-- Period-1 regularity condition in the $c_2 \to \infty$ benchmark
 (Assumption 3): $c_1 > 0$, and $F^P, F^F$ are strictly decreasing on
 $(0, \infty)$ with unique interior roots $K^P_\star, K^F_\star \in (0, \infty)$. -/
+@[expose]
 def IsStage1Regular (a b c₁ δ : ℝ) (η : ℝ → ℝ) : Prop :=
   0 < c₁ ∧
   StrictAntiOn (noExpFocP a b c₁ δ η) (Set.Ioi (0 : ℝ)) ∧
@@ -1094,6 +1143,7 @@ theorem stage1CapF_eq_of_foc_eq_zero (a b c₁ δ : ℝ) (η : ℝ → ℝ)
 
 /-- Baseline component $\Delta_0(K) = a[(\eta(2K) - \eta(K)) + K(\eta'(2K) - \eta'(K))]$
 of the capacity-wedge sign test in Proposition 6. -/
+@[expose]
 noncomputable def wedgeBase (a : ℝ) (η : ℝ → ℝ) (K : ℝ) : ℝ :=
   a * ((η (2 * K) - η K) + K * (deriv η (2 * K) - deriv η K))
 
@@ -1110,6 +1160,7 @@ theorem wedgeBase_apply (a : ℝ) (η : ℝ → ℝ) (K : ℝ) :
 
 /-- Competitive correction $\Delta_{\mathrm{comp}}(K)$ in Proposition 6:
 $-3 b K (\eta(2K)^2 - \eta(K)^2) - b K^2 (4 \eta(2K)\eta'(2K) - 3 \eta(K)\eta'(K))$. -/
+@[expose]
 noncomputable def wedgeComp (b : ℝ) (η : ℝ → ℝ) (K : ℝ) : ℝ :=
   -3 * b * K * (η (2 * K) ^ 2 - η K ^ 2) -
     b * K ^ 2 * (4 * η (2 * K) * deriv η (2 * K) - 3 * η K * deriv η K)
@@ -1131,6 +1182,7 @@ theorem wedgeComp_apply (b : ℝ) (η : ℝ → ℝ) (K : ℝ) :
 
 /-- Total capacity-wedge sign test $\Delta(K) = \Delta_0(K) + \Delta_{\mathrm{comp}}(K)$
 from Proposition 6. -/
+@[expose]
 noncomputable def wedgeTotal (a b : ℝ) (η : ℝ → ℝ) (K : ℝ) : ℝ :=
   wedgeBase a η K + wedgeComp b η K
 
@@ -1150,6 +1202,7 @@ end EndogenousSharingDefs
 section GeneralDemandDefs
 
 /-- Total industry revenue $T(Q) = Q \cdot P(Q)$. -/
+@[expose]
 def totalIndustryRevenue (P : ℝ → ℝ) (Q : ℝ) : ℝ :=
   Q * P Q
 
@@ -1166,6 +1219,7 @@ theorem totalIndustryRevenue_apply (P : ℝ → ℝ) (Q : ℝ) :
 
 /-- Per-firm reduced period-2 value $v_2(\eta, K) = P(2 K \eta) \cdot K \eta$ under general
 inverse demand $P$ with exogenous period-1 capacity $K$ and no period-2 expansion. -/
+@[expose]
 def generalVal2NoExp (P : ℝ → ℝ) (η_val K : ℝ) : ℝ :=
   P (2 * K * η_val) * (K * η_val)
 
@@ -1182,6 +1236,7 @@ theorem generalVal2NoExp_apply (P : ℝ → ℝ) (η_val K : ℝ) :
 
 /-- Period-0 pooling payoff gain $U^P - U^F = \delta [v_2(\eta(2K), K) - v_2(\eta(K), K)]$
 under general inverse demand $P$. -/
+@[expose]
 def generalExogCapPoolingDiff (P : ℝ → ℝ) (δ : ℝ) (η : ℝ → ℝ) (K : ℝ) : ℝ :=
   δ * (generalVal2NoExp P (η (2 * K)) K - generalVal2NoExp P (η K) K)
 
@@ -1199,6 +1254,7 @@ theorem generalExogCapPoolingDiff_apply (P : ℝ → ℝ) (δ : ℝ) (η : ℝ �
   rfl
 
 /-- Local price elasticity of industry demand $\varepsilon_D(Q) = -\frac{P(Q)}{Q P'(Q)}$. -/
+@[expose]
 noncomputable def localDemandElasticity (P : ℝ → ℝ) (Q : ℝ) : ℝ :=
   -P Q / (Q * deriv P Q)
 
@@ -1214,6 +1270,7 @@ theorem localDemandElasticity_apply (P : ℝ → ℝ) (Q : ℝ) :
   rfl
 
 /-- Isoelastic (constant-elasticity) inverse demand $P(Q) = A Q^{-1/\varepsilon}$. -/
+@[expose]
 noncomputable def isoelasticInvDemand (A ε Q : ℝ) : ℝ :=
   A * Q ^ (-(1 / ε))
 
@@ -1228,7 +1285,12 @@ theorem isoelasticInvDemand_apply (A ε Q : ℝ) :
     isoelasticInvDemand A ε Q = A * Q ^ (-(1 / ε)) :=
   rfl
 
-/-- Logit (saturating S-shaped) inverse demand $P(Q) = \frac{a}{1 + k Q}$. -/
+/-- Rational inverse demand $P(Q) = \frac{a}{1 + k Q}$ labeled "Logit" in Figures 1 and 2
+(`fig_sim_paths.png` and `fig_sim_competition.png`, `main.tex`, lines 500–523). This rational
+curve is strictly convex and elastic everywhere on $(0, \infty)$; see `saturatingLogitInvDemand`
+for the ceiling-saturating S-shaped binary logit inverse demand matching the qualitative prose
+in Section 5 (`main.tex`, line 493). -/
+@[expose]
 noncomputable def logitInvDemand (a k Q : ℝ) : ℝ :=
   a / (1 + k * Q)
 
@@ -1243,7 +1305,28 @@ theorem logitInvDemand_apply (a k Q : ℝ) :
     logitInvDemand a k Q = a / (1 + k * Q) :=
   rfl
 
+/-- Ceiling-saturating binary logit inverse demand
+$P(Q) = p_0 + \frac{1}{\beta} \ln\!\left(\frac{M - Q}{Q}\right)$ on $Q \in (0, M)$,
+inverting the S-shaped direct logit demand $Q(P) = \frac{M}{1 + e^{\beta(P - p_0)}}$ with market
+ceiling $M > 0$, midpoint price $p_0$, and price sensitivity $\beta > 0$ (formalizing the
+qualitative S-shaped maturing-market description in Section 5, `main.tex`, line 493). -/
+@[expose]
+noncomputable def saturatingLogitInvDemand (M p₀ β Q : ℝ) : ℝ :=
+  p₀ + (1 / β) * Real.log ((M - Q) / Q)
+
+/-- Definitional equality for `saturatingLogitInvDemand`. -/
+theorem saturatingLogitInvDemand_def (M p₀ β : ℝ) :
+    saturatingLogitInvDemand M p₀ β = fun Q ↦ p₀ + (1 / β) * Real.log ((M - Q) / Q) :=
+  rfl
+
+/-- Pointwise evaluation of `saturatingLogitInvDemand`. -/
+@[simp]
+theorem saturatingLogitInvDemand_apply (M p₀ β Q : ℝ) :
+    saturatingLogitInvDemand M p₀ β Q = p₀ + (1 / β) * Real.log ((M - Q) / Q) :=
+  rfl
+
 /-- Convex (exponential capacity-limited) inverse demand $P(Q) = a e^{-\beta Q}$. -/
+@[expose]
 noncomputable def convexInvDemand (a β Q : ℝ) : ℝ :=
   a * Real.exp (-β * Q)
 
@@ -1260,6 +1343,7 @@ theorem convexInvDemand_apply (a β Q : ℝ) :
 
 /-- Symmetric $n$-firm period-2 Cournot equilibrium capacity
 $K_2^*(n, \eta, K_1) = \frac{a\eta + c_2 K_1}{(n + 1) b \eta^2 + c_2}$. -/
+@[expose]
 noncomputable def cournotPeriod2SymEqMulti (n : ℕ) (a b c₂ η K₁ : ℝ) : ℝ :=
   (a * η + c₂ * K₁) / (((n : ℝ) + 1) * b * η ^ 2 + c₂)
 
@@ -1279,6 +1363,7 @@ theorem cournotPeriod2SymEqMulti_apply (n : ℕ) (a b c₂ η K₁ : ℝ) :
 /-- Sharing-sustainability demand-slope threshold
 $b^\star(n, K) = \frac{a}{n K (\eta(n K) + \eta(K))}$ for $n$-firm Cournot competition in the
 exogenous period-1 capacity, no-expansion benchmark. -/
+@[expose]
 noncomputable def sharingThresholdSlopeMulti (n : ℕ) (a : ℝ) (η : ℝ → ℝ) (K : ℝ) : ℝ :=
   a / ((n : ℝ) * K * (η ((n : ℝ) * K) + η K))
 
@@ -1295,6 +1380,7 @@ theorem sharingThresholdSlopeMulti_apply (n : ℕ) (a : ℝ) (η : ℝ → ℝ) 
 
 /-- Canonical saturating learning curve $\eta_{\mathrm{sat}}(N) = 1 + \frac{N}{1 + N}$ on
 $[0, \infty)$ ($C^\infty$, strictly increasing, strictly concave, bounded in $[1, 2)$). -/
+@[expose]
 noncomputable def saturatingLearningCurve (N : ℝ) : ℝ :=
   1 + N / (1 + N)
 

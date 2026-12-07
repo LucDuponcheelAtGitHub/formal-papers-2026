@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Abdullah Guvendi, Omar Mustafa Semra Gurtas
    Dogan, Hassan Hassanabadi, "Electromagnetic wave propagation in static black hole spacetimes:
-   an effective refractive index description in Schwarzschild geometry", arXiv:2604.07371 (v1),
+   an effective refractive index description in Schwarzschild geometry", arXiv:2604.07371 (v2),
    https://arxiv.org/abs/2604.07371, DOI: https://doi.org/10.1088/1402-4896/ae8726. Original
    paper copyright (c) 2026 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
@@ -35,7 +35,7 @@ import Mathlib.Analysis.SpecialFunctions.Trigonometric.Deriv
 # Axial Electromagnetic Perturbation Sector and Master Wave Equation
 
 Formalizes Subsection 2.1 (Eqs. (2.8)--(2.10)) of Guvendi, Mustafa, Gurtas Dogan, and
-Hassanabadi (`arXiv:2604.07371v1`), together with the coordinate partial-derivative calculus
+Hassanabadi (`arXiv:2604.07371v2`), together with the coordinate partial-derivative calculus
 shared with the polar sector:
 
 * **Coordinate partial-derivative calculus**: separation of `(r, t)` and `(θ, φ)` derivatives for
@@ -69,7 +69,7 @@ shared with the polar sector:
 ## Source correspondence
 
 Corresponds to `main.tex` Subsection 2.1: Eqs. (2.8)--(2.10)
-(L198--254) of `arXiv:2604.07371v1`.
+(L198--254) of `arXiv:2604.07371v2`.
 
 ## Formalization Notes
 

@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work): Adapted (AI-generated Lean 4
 formalization) from: Harbir Antil, Alonso J. Bustos, Sean P. Carney,
 Benjamín Venegas, "Risk-averse optimization under distributional
-uncertainty with Rockafellian relaxation", arXiv:2604.00226 (v1),
+uncertainty with Rockafellian relaxation", arXiv:2604.00226 (v2),
 https://arxiv.org/abs/2604.00226. Original paper copyright (c) 2026
 the author(s), licensed under CC BY 4.0
 (https://creativecommons.org/licenses/by/4.0/), provided without
@@ -15,10 +15,8 @@ See README.md. -/
 public import PaperLib.Analysis.Variational.DirectMethod
 public import Mathlib.MeasureTheory.Function.LpSpace.Basic
 public import Mathlib.MeasureTheory.Measure.Lebesgue.Basic
-public import Papers.arxiv_2604_00226.ConstrainedRockafellians
 public import Papers.arxiv_2604_00226.CorruptedCalculus
 public import Papers.arxiv_2604_00226.CorruptedFormulation
-public import Papers.arxiv_2604_00226.CorruptedOptimality
 public import Papers.arxiv_2604_00226.PerturbationSpaces
 public import Papers.arxiv_2604_00226.Preliminaries
 public import Papers.arxiv_2604_00226.Smoothing
@@ -33,17 +31,19 @@ import Mathlib.MeasureTheory.Constructions.BorelSpace.Order
 import Mathlib.MeasureTheory.Function.L2Space
 import Mathlib.MeasureTheory.Function.LpSeminorm.CompareExp
 import Mathlib.Topology.Instances.EReal.Lemmas
+import Papers.arxiv_2604_00226.ConstrainedRockafellians
+import Papers.arxiv_2604_00226.CorruptedOptimality
 import Papers.arxiv_2604_00226.CorruptedPullback
 
 /-!
 # Section 5.2: Corruption to Continuous Probability Distribution
 
 This module formalizes the formulation, existence theorem (Theorem 5.1), and first-order
-optimality conditions (Assumption 5.2 and Theorem 5.2) for distribution-only corruptions in Section
-5.2 of Antil, Bustos, Carney, and Venegas (`arXiv:2604.00226v1`, `Preprint.tex`,
-`\label{subsec:corruption to distribution}`). Weak-strong `Γ`-convergence (Theorem 5.3) is
-formalized in `DistributionCorruptionGamma`, and the bounded-`Z_ad` unbounded-`g` counterexample for
-Theorem 5.1 is in `DistributionCorruptionCounterexample`.
+optimality conditions (Assumption 5.2 and Theorem 5.2) for distribution-only corruptions in
+Section 5.2 of Antil, Bustos, Carney, and Venegas (`arXiv:2604.00226v2`, `Preprint.tex`).
+Weak-strong `Γ`-convergence (Theorem 5.3) is formalized in `DistributionCorruptionGamma`, and
+the bounded-`Z_ad` unbounded-`g` counterexample for Theorem 5.1 is in
+`DistributionCorruptionCounterexample`.
 
 ## Main declarations
 
@@ -72,16 +72,13 @@ Theorem 5.1 is in `DistributionCorruptionCounterexample`.
 
 ## Source correspondence
 
-* `Preprint.tex` (`arXiv:2604.00226v1`),
-  `\label{subsec:corruption to distribution}`: eq. (5.4)
-  (`\label{eq:rockafellian-corruption-to-distributions}`), Assumption 5.1
-  (`\label{as:on-s-but-weaker}`, matching `WeakSolutionMapAssump`), Theorem 5.1
-  (`\label{thm:existence-of-minimizers-corruption-to-distribution}`), Assumption 5.2
-  (`\label{as:on-differentiability-corruption-to-distribution}`), and Theorem 5.2.
+* `Preprint.tex` (`arXiv:2604.00226v2`),
+  Section 5.2: eq. (5.3), Assumption 5.1 (matching `WeakSolutionMapAssump`),
+  Theorem 5.1, Assumption 5.2, and Theorem 5.2.
 
 ## Source notes
 
-* In `arXiv:2604.00226v1`, Section 5.2 Theorem 5.1 (`Preprint.tex`, lines 1766, 1783–1788) inherits
+* In `arXiv:2604.00226v2`, Section 5.2 Theorem 5.1 (`Preprint.tex`, lines 1766, 1783–1788) inherits
   three omissions from Section 4: (i) `P` (`probDensitySet`) is neither norm-closed in `L^q` nor
   supported on `S_set`, so existence uses `probDensityLpSubSet`; (ii) weak lsc and norm coercivity
   of `H_T` are required on the pulled-back direct-sum space rather than only in `L^q`; and
@@ -127,7 +124,7 @@ theorem smoothedDistCorruptedObj_def (μ : Measure Ξ) (q : ℝ≥0∞) (S_set :
   rfl
 
 /-- The smoothed distribution-corrupted Rockafellian `Φ_ε^δ : (Z × ℝ) × L^q(Ξ) → EReal`
-(eq. (5.4)). -/
+(eq. (5.3)). -/
 noncomputable def smoothedDistCorruptedRockafellian (μ : Measure Ξ) (q : ℝ≥0∞) (S_set : Set Ξ)
     (ζ : ℝ → ℝ) (δ κ θ : ℝ) (f₀ : Z → EReal) (g : U → ℝ) (s : Ξ → Z → U)
     (ρ_ε : Lp ℝ q μ) (H_T : Lp ℝ q μ → ℝ) (D_t : Set (Lp ℝ q μ))
@@ -756,7 +753,7 @@ noncomputable def fderivDistStateZ (μ : Measure Ξ) (p : ℝ≥0∞) [Fact (1 �
     (s : Ξ → Z → U) (z : Z) : Z →L[ℝ] Lp U p μ :=
   fderiv ℝ (fun z' ↦ stateLp μ p (fun ξ ↦ s ξ z')) z
 
-/-- Assumption 5.2 (`\label{as:on-differentiability-corruption-to-distribution}`): Fréchet
+/-- Assumption 5.2 (Section 5.2): Fréchet
 differentiability assumptions on `H_T`, `f₀`, `z ↦ s(·, z)`, and `g` in the distribution-only
 corruption setting. -/
 structure DistDiffAssump (μ : Measure Ξ) (q q' p : ℝ≥0∞)
@@ -1095,7 +1092,7 @@ theorem optimality_conditions_smoothedDistCorruptedRockafellian_paperDomains
     {Z_ad V : Set Z} (hZ_conv : Convex ℝ Z_ad) (T_ε : Submodule ℝ (Lp ℝ q μ))
     {H_T : Lp ℝ q μ → ℝ} {f₀ : Z → ℝ} {f₀_ereal : Z → EReal}
     {g : U → ℝ} {s : Ξ → Z → U} {ρ_ε : Lp ℝ q μ}
-    (hdiff : DistDiffAssump μ q q' p H_T f₀ g s Z_ad V) :
+    (hdiff : DistDiffAssump μ q q' p H_T f₀ g s Z_ad V) : (
     let D_t := (T_ε : Set (Lp ℝ q μ)) ∩ {t | ρ_ε + t ∈ probDensityLpSubSet μ q S_set}
     ∀ {zStar : Z} {γStar : ℝ} {tStar : Lp ℝ q μ},
       zStar ∈ Z_ad → tStar ∈ D_t →
@@ -1114,7 +1111,7 @@ theorem optimality_conditions_smoothedDistCorruptedRockafellian_paperDomains
       (∀ t ∈ D_t,
         0 ≤ θ * fderiv ℝ H_T tStar (t - tStar) +
           κ * ∫ ξ in S_set,
-            smoothPosPart ζ δ (g (s ξ zStar) - γStar) * (t - tStar) ξ ∂μ) := by
+            smoothPosPart ζ δ (g (s ξ zStar) - γStar) * (t - tStar) ξ ∂μ)) := by
   intro D_t zStar γStar tStar hzStar htStar hf₀ hmin
   exact optimality_conditions_smoothedDistCorruptedRockafellian hq hSfin hζ hδ hκ hZ_conv
     (convex_inter_preimage_add_left T_ε (convex_probDensityLpSubSet hSfin) ρ_ε)
@@ -1132,7 +1129,7 @@ theorem optimality_conditions_smoothedDistCorruptedRockafellian_paperP
     {Z_ad V : Set Z} (hZ_conv : Convex ℝ Z_ad) (T_ε : Submodule ℝ (Lp ℝ q μ))
     {H_T : Lp ℝ q μ → ℝ} {f₀ : Z → ℝ} {f₀_ereal : Z → EReal}
     {g : U → ℝ} {s : Ξ → Z → U} {ρ_ε : Lp ℝ q μ}
-    (hdiff : DistDiffAssump μ q q' p H_T f₀ g s Z_ad V) :
+    (hdiff : DistDiffAssump μ q q' p H_T f₀ g s Z_ad V) : (
     let D_t := (T_ε : Set (Lp ℝ q μ)) ∩ {t | ρ_ε + t ∈ probDensitySet μ q}
     ∀ {zStar : Z} {γStar : ℝ} {tStar : Lp ℝ q μ},
       zStar ∈ Z_ad → tStar ∈ D_t →
@@ -1151,7 +1148,7 @@ theorem optimality_conditions_smoothedDistCorruptedRockafellian_paperP
       (∀ t ∈ D_t,
         0 ≤ θ * fderiv ℝ H_T tStar (t - tStar) +
           κ * ∫ ξ in S_set,
-            smoothPosPart ζ δ (g (s ξ zStar) - γStar) * (t - tStar) ξ ∂μ) := by
+            smoothPosPart ζ δ (g (s ξ zStar) - γStar) * (t - tStar) ξ ∂μ)) := by
   intro D_t zStar γStar tStar hzStar htStar hf₀ hmin
   exact optimality_conditions_smoothedDistCorruptedRockafellian hq hSfin hζ hδ hκ hZ_conv
     (convex_inter_preimage_add_left T_ε convex_probDensitySet ρ_ε)
@@ -1230,7 +1227,7 @@ Theorem 5.1 (`exists_minimizer_smoothedDistCorruptedRockafellian_of_isBounded`) 
 `ιW : ℝ →L[ℝ] Lp ℝ 2 (μ.restrict univ)` orthogonal to `S_ρ`
 (`e₁ = 1_{[0, 1/2]} - 1_{[1/2, 1]}`), `Z_ad = Icc (-1 : ℝ) 1`, `V = Ioo (-2 : ℝ) 2`,
 `f₀ z = z ^ 2`, `g u = u ^ 2`, `s ξ z = ξ + z`, `H_T t = ‖t‖ ^ 2`, `q = q' = 2`, and `p = 4`. -/
-theorem witness_distributionCorruption :
+theorem witness_distributionCorruption : (
     let μ : Measure ℝ := volume.restrict (Icc (0 : ℝ) 1)
     ∃ (ρ_ε : Lp ℝ 2 μ) (ιW : ℝ →L[ℝ] Lp ℝ 2 (μ.restrict (univ : Set ℝ))),
       let S_ρ : Submodule ℝ (Lp ℝ 2 (μ.restrict (univ : Set ℝ))) :=
@@ -1287,7 +1284,7 @@ theorem witness_distributionCorruption :
         (∀ t ∈ D_t_P,
           0 ≤ 1 * fderiv ℝ H_T tStar (t - tStar) + 2 * ∫ ξ in (univ : Set ℝ),
             smoothPosPart chenMangasarianKernel 1 (g (s ξ zStar) - γStar) *
-              (t - tStar) ξ ∂μ)) := by
+              (t - tStar) ξ ∂μ))) := by
   let μ : Measure ℝ := volume.restrict (Icc (0 : ℝ) 1)
   have hμ_univ : μ univ = 1 := by rw [Measure.restrict_apply_univ, Real.volume_Icc]; norm_num
   have : IsFiniteMeasure μ := ⟨hμ_univ ▸ ENNReal.one_lt_top⟩

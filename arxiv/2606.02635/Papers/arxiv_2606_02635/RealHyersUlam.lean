@@ -8,7 +8,7 @@ module
    statements and proofs translated and formalized in Lean 4; no endorsement by the original
    authors is implied. See README.md.
 -/
-public import Papers.arxiv_2606_02635.TimeScale
+import Papers.arxiv_2606_02635.TimeScale
 public import Papers.arxiv_2606_02635.NablaCalculus
 public import Papers.arxiv_2606_02635.NablaExp
 public import Papers.arxiv_2606_02635.Defs
@@ -52,8 +52,7 @@ This module formalizes Theorems 4.4 and 4.2 of Anderson
 
 ## Source correspondence
 
-Corresponds to `Equilibrium-DashGap.tex`, Section 4 (Theorem 4.4 and
-Theorem 4.2 `\label{realnablaHUS}`).
+Corresponds to `Equilibrium-DashGap.tex`, Section 4 (Theorem 4.4 and Theorem 4.2).
 
 ## Formalization Notes
 
@@ -246,7 +245,7 @@ private lemma inv_abs_le_of_hasNablaHUSConstant {α β lam K' : ℝ}
       field_simp [Complex.ofReal_ne_zero.mpr hlam0]; ring
     rw [halg, norm_one]
   obtain ⟨x, hx_sol, hx_est⟩ := hK' 1 zero_lt_one φ hφ_diff
-    (continuousOn_const.congr fun t ht ↦ hφ_nd t ht) hres
+    (ContinuousOn.isLdContinuous (continuousOn_const.congr fun t ht ↦ hφ_nd t ht)) hres
   have hx_eq := (isNablaSolution_iff_eq_mul_nablaExp hα hβ hlamC x).mp hx_sol
   set ρ := ‖nablaBase α β (lam : ℂ)‖
   have hρ0 : 0 < ρ := norm_pos_iff.mpr (nablaBase_ne_zero hβ hlamC)
@@ -427,7 +426,8 @@ private lemma abs_realNablaHUSConst_le_of_hasNablaHUSConstant {α β lam K' : �
   have hres : ∀ t ∈ timeScale α β, ‖nablaDeriv α β φ t - (lam : ℂ) * φ t‖ ≤ 1 := by
     intro t ht; rw [hφ_nd t ht, add_sub_cancel_left]
     dsimp [q]; rw [Complex.norm_real, Real.norm_eq_abs]; exact hq_abs_le t
-  obtain ⟨x, hx_sol, hx_est⟩ := hK' 1 zero_lt_one φ hφ_diff hφ_deriv_cont hres
+  obtain ⟨x, hx_sol, hx_est⟩ :=
+    hK' 1 zero_lt_one φ hφ_diff (ContinuousOn.isLdContinuous hφ_deriv_cont) hres
   have hx_eq := (isNablaSolution_iff_eq_mul_nablaExp hα hβ hlamC x).mp hx_sol
   let J_dash : ℕ → ℝ := fun m ↦ (-1 / r) ^ m * ((1 - Real.exp (-α * lam)) / lam)
   let J_jump : ℕ → ℝ := fun m ↦ (-1 / r) ^ m * (β * Real.exp (-α * lam))

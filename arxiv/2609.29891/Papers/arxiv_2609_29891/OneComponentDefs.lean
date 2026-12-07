@@ -2,7 +2,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Jens Scholten,
    "Long Time Behaviour of the Two-Component Becker--Döring System",
-   arXiv:2609.29891 (v1), https://arxiv.org/abs/2609.29891v1.
+   arXiv:2609.29891 (v2), https://arxiv.org/abs/2609.29891v2.
    Original paper copyright (c) 2026 Jens Scholten, licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see Section 5 of https://creativecommons.org/licenses/by/4.0/legalcode).
@@ -25,10 +25,10 @@ import Mathlib.Topology.Order.IntermediateValue
 Formalizes the one-component Becker--Döring system (`Introduction.tex` lines 5–37), the binomial
 coloring reduction (`Introduction.tex` lines 164–170, `MainTheorem.tex` lines 81–82), and the
 comparison with Slemrod's monotonicity bound (`MainTheorem.tex` lines 71–83) in
-`arXiv:2609.29891v1`, under standard Lean axioms. Source discrepancies: None.
+`arXiv:2609.29891v2`, under standard Lean axioms. Source discrepancies: None.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2609_29891
 open scoped ENNReal Interval
@@ -36,16 +36,19 @@ open Filter Topology Set MeasureTheory Real
 
 /-! ### One-Component Phase Space, Fluxes, Detailed Balance, and Mild Solutions -/
 /-- One-component cluster index space $\{n \in \mathbb{N} \mid 1 \le n\}$. -/
+@[expose]
 def OcOmega : Set ℕ := {n | 1 ≤ n}
 lemma OcOmega_def : OcOmega = {n : ℕ | 1 ≤ n} := rfl
 @[simp, grind =] lemma mem_OcOmega_iff {n : ℕ} : n ∈ OcOmega ↔ 1 ≤ n := Iff.rfl
 /-- One-component positive finite-mass cone $X^+$; `c 0` is unconstrained. -/
+@[expose]
 def OcInXPlus (c : ℕ → ℝ) : Prop := (∀ n ≥ 1, 0 ≤ c n) ∧ Summable fun n : OcOmega ↦ n.1 * c n.1
 lemma ocInXPlus_def {c} : OcInXPlus c ↔ (∀ n ≥ 1, 0 ≤ c n) ∧ Summable fun n : OcOmega ↦ n.1 * c n.1
   := Iff.rfl
 lemma OcInXPlus.nonneg {c : ℕ → ℝ} (hc : OcInXPlus c) {n : ℕ} (hn : 1 ≤ n) : 0 ≤ c n := hc.1 n hn
 lemma OcInXPlus.summable {c} (hc : OcInXPlus c) : Summable fun n : OcOmega ↦ n.1 * c n.1 := hc.2
 /-- Total monomer mass $\sum_{n=1}^\infty n c_n$. -/
+@[expose]
 noncomputable def ocMass (c : ℕ → ℝ) : ℝ := ∑' n : OcOmega, (n.1 : ℝ) * c n.1
 lemma ocMass_def (c : ℕ → ℝ) : ocMass c = ∑' n : OcOmega, (n.1 : ℝ) * c n.1 := rfl
 lemma ocMass_nonneg {c} (hc : OcInXPlus c) : 0 ≤ ocMass c := tsum_nonneg fun n ↦ mul_nonneg
@@ -54,14 +57,17 @@ lemma monomer_le_ocMass {c : ℕ → ℝ} (hc : OcInXPlus c) : c 1 ≤ ocMass c 
   have h := hc.summable.le_tsum (⟨1, mem_OcOmega_iff.mpr le_rfl⟩ : OcOmega) fun m _ ↦ mul_nonneg
     (Nat.cast_nonneg _) (hc.nonneg m.2); change ((1 : ℕ) : ℝ) * c 1 ≤ ocMass c at h; simpa using h
 /-- Prescribed-mass fiber $X^+_\rho$. -/
+@[expose]
 def OcInXPlusMass (ρ : ℝ) (c : ℕ → ℝ) : Prop := OcInXPlus c ∧ ocMass c = ρ
 lemma ocInXPlusMass_def {ρ c} : OcInXPlusMass ρ c ↔ OcInXPlus c ∧ ocMass c = ρ := Iff.rfl
 /-- One-component reaction flux $J_n(c) = a_n c_1 c_n - b_{n+1} c_{n+1}$. -/
+@[expose]
 def ocFlux (a b c : ℕ → ℝ) (n : ℕ) : ℝ := a n * c 1 * c n - b (n + 1) * c (n + 1)
 lemma ocFlux_def (a b c) (n) : ocFlux a b c n = a n * c 1 * c n - b (n + 1) * c (n + 1) := rfl
 @[simp, grind =] lemma ocFlux_apply (a b c n) : ocFlux a b c n = a n * c 1 * c n - b (n + 1) * c (n
   + 1) := rfl
 /-- One-component detailed balance with $Q_1 = 1$ and $Q_n > 0$ for $n \ge 1$. -/
+@[expose]
 def OcSatisfiesDetailedBalance (a b Q : ℕ → ℝ) : Prop := (∀ n ≥ 1, 0 < Q n) ∧ Q 1 = 1 ∧ ∀ n ≥ 1, b
   (n + 1) = a n * Q n / Q (n + 1)
 lemma ocSatisfiesDetailedBalance_def {a b Q} : OcSatisfiesDetailedBalance a b Q ↔ (∀ n ≥ 1, 0 < Q n)
@@ -82,6 +88,7 @@ theorem ocSatisfiesDetailedBalance_iff_prod {a b Q : ℕ → ℝ} (ha : ∀ n �
       hprod (n + 1) (by omega), Finset.prod_Ico_succ_top hn, ← hprod n hn]; field_simp [(hb n
       hn).ne', (ha n hn).ne', (hQp n hn).ne']
 /-- Mild solution on $[0, T)$ to the one-component Becker--Döring equations. -/
+@[expose]
 def OcIsMildSolution (a b : ℕ → ℝ) (T : ℝ≥0∞) (c0 : ℕ → ℝ) (c : ℝ → ℕ → ℝ) : Prop := 0 < T ∧ (∀ t ∈
   timeDom T, OcInXPlus (c t)) ∧ BddAbove (ocMass '' (c '' timeDom T)) ∧ (∀ n ≥ 1, c 0 n = c0 n) ∧ (∀
   n ≥ 1, ContinuousOn (fun t ↦ c t n) (timeDom T)) ∧ (∀ t ∈ timeDom T, (∀ᵐ τ ∂(volume.restrict (Icc
@@ -99,6 +106,7 @@ lemma ocIsMildSolution_def {a b T c0 c} : OcIsMildSolution a b T c0 c ↔ 0 < T 
   τ) n.1) ∧ ∀ n ≥ 2, c t n = c0 n - ∫ τ in (0 : ℝ)..t, (ocFlux a b (c τ) n - ocFlux a b (c τ) (n -
   1))) := Iff.rfl
 /-- Global mild solution on $[0, \infty)$ to the one-component Becker--Döring equations. -/
+@[expose]
 def OcIsGlobalMildSolution (a b c0 : ℕ → ℝ) (c : ℝ → ℕ → ℝ) : Prop := OcIsMildSolution a b ⊤ c0 c
 lemma ocIsGlobalMildSolution_def {a b c0 c} : OcIsGlobalMildSolution a b c0 c ↔ OcIsMildSolution a b
   ⊤ c0 c := Iff.rfl
@@ -108,31 +116,38 @@ lemma OcIsMildSolution.ocInXPlus_init {a b T c0 c} (hSol : OcIsMildSolution a b 
 
 /-! ### One-Component Equilibria, Entropy Functionals, and Fugacity Bijection -/
 /-- One-component equilibrium $\bar{c}^z_n = z^n Q_n$. -/
+@[expose]
 def ocEquil (Q : ℕ → ℝ) (z : ℝ) (n : ℕ) : ℝ := z ^ n * Q n
 lemma ocEquil_def (Q : ℕ → ℝ) (z : ℝ) (n : ℕ) : ocEquil Q z n = z ^ n * Q n := rfl
 @[simp, grind =] lemma ocEquil_apply (Q) (z) (n) : ocEquil Q z n = z ^ n * Q n := rfl
 /-- One-component free energy $V(c)$. -/
+@[expose]
 noncomputable def ocFreeEnergy (Q c : ℕ → ℝ) := ∑' n : OcOmega, c n.1 * (log (c n.1 / Q n.1) - 1)
 lemma ocFreeEnergy_def (Q c) : ocFreeEnergy Q c = ∑' n : OcOmega, c n.1 * (log (c n.1 / Q n.1) - 1)
   := rfl
 /-- One-component extended-real entropy dissipation $D(c) \in [0, \infty]$. -/
+@[expose]
 noncomputable def ocDissipation (a b c : ℕ → ℝ) : ℝ≥0∞ := ∑' n : OcOmega, logDissKernel (a n.1 * c 1
   * c n.1) (b (n.1 + 1) * c (n.1 + 1))
 lemma ocDissipation_def (a b c) : ocDissipation a b c = ∑' n : OcOmega, logDissKernel (a n.1 * c 1 *
   c n.1) (b (n.1 + 1) * c (n.1 + 1)) := rfl
 /-- One-component relative entropy $H[c \mid d]$. -/
+@[expose]
 noncomputable def ocRelEntropy (c d : ℕ → ℝ) : ℝ := ∑' n : OcOmega, d n.1 * psi (c n.1 / d n.1)
 lemma ocRelEntropy_def (c d) : ocRelEntropy c d = ∑' n : OcOmega, d n.1 * psi (c n.1 / d n.1) := rfl
 /-- Critical equilibrium mass $\rho_s = \sum_{n=1}^\infty n z_s^n Q_n \in [0, \infty]$. -/
+@[expose]
 noncomputable def ocRhoS (Q : ℕ → ℝ) (zs : ℝ) : ℝ≥0∞ := ∑' n : OcOmega, .ofReal (n.1 * (zs ^ n.1 * Q
   n.1))
 lemma ocRhoS_def (Q zs) : ocRhoS Q zs = ∑' n : OcOmega, .ofReal (n.1 * (zs ^ n.1 * Q n.1)) := rfl
 /-- Subcritical fugacity $z_\rho \in [0, z_s]$ inverting $z \mapsto \sum_{n=1}^\infty n z^n Q_n$. -/
+@[expose]
 noncomputable def ocFugacityOfMass (Q : ℕ → ℝ) (zs ρ : ℝ) : ℝ := sSup {z : ℝ | z ∈ Icc 0 zs ∧
   OcInXPlus (ocEquil Q z) ∧ ocMass (ocEquil Q z) ≤ ρ}
 lemma ocFugacityOfMass_def (Q zs ρ) : ocFugacityOfMass Q zs ρ = sSup {z : ℝ | z ∈ Icc 0 zs ∧
   OcInXPlus (ocEquil Q z) ∧ ocMass (ocEquil Q z) ≤ ρ} := rfl
 /-- Asymptotic fugacity equal to $z_\rho$ for $\rho \le \rho_s$ and $z_s$ for $\rho > \rho_s$. -/
+@[expose]
 noncomputable def ocLimitFugacity (Q : ℕ → ℝ) (zs ρ : ℝ) : ℝ := if ENNReal.ofReal ρ ≤ ocRhoS Q zs
   then ocFugacityOfMass Q zs ρ else zs
 lemma ocLimitFugacity_def (Q zs ρ) : ocLimitFugacity Q zs ρ = if ENNReal.ofReal ρ ≤ ocRhoS Q zs then
@@ -241,29 +256,35 @@ theorem ocFugacityOfMass_spec {Q : ℕ → ℝ} {zs ρ : ℝ} (hQp : ∀ n ≥ 1
 
 /-! ### Binomial Coloring Reduction Between One- and Two-Component Models -/
 /-- Two-component coagulation kernel $a_{r,s} = A_{r+s}$. -/
+@[expose]
 def twoCompA (A : ℕ → ℝ) (p : ℕ × ℕ) : ℝ := A (p.1 + p.2)
 lemma twoCompA_def (A : ℕ → ℝ) (p : ℕ × ℕ) : twoCompA A p = A (p.1 + p.2) := rfl
 @[simp, grind =] lemma twoCompA_apply (A : ℕ → ℝ) (p : ℕ × ℕ) : twoCompA A p = A (p.1 + p.2) := rfl
 /-- Two-component Type I fragmentation kernel $b_{r,s} = \frac{r}{r+s} B_{r+s}$. -/
+@[expose]
 noncomputable def twoCompB (B : ℕ → ℝ) (p : ℕ × ℕ) : ℝ := if p.1 + p.2 = 0 then 0 else (p.1 : ℝ) /
   ((p.1 + p.2 : ℕ) : ℝ) * B (p.1 + p.2)
 lemma twoCompB_def (B p) : twoCompB B p = if p.1 + p.2 = 0 then 0 else (p.1 : ℝ) / ((p.1 + p.2 : ℕ)
   : ℝ) * B (p.1 + p.2) := rfl
 /-- Two-component Type II fragmentation kernel $\dot{b}_{r,s} = \frac{s}{r+s} B_{r+s}$. -/
+@[expose]
 noncomputable def twoCompBDot (B : ℕ → ℝ) (p : ℕ × ℕ) : ℝ := if p.1 + p.2 = 0 then 0 else (p.2 : ℝ)
   / ((p.1 + p.2 : ℕ) : ℝ) * B (p.1 + p.2)
 lemma twoCompBDot_def (B p) : twoCompBDot B p = if p.1 + p.2 = 0 then 0 else (p.2 : ℝ) / ((p.1 + p.2
   : ℕ) : ℝ) * B (p.1 + p.2) := rfl
 /-- Binomial two-component partition function $Q_{r,s} = \binom{r+s}{r} Q_{r+s}$. -/
+@[expose]
 def twoCompQ (Q1 : ℕ → ℝ) (p : ℕ × ℕ) : ℝ := (Nat.choose (p.1 + p.2) p.1 : ℝ) * Q1 (p.1 + p.2)
 lemma twoCompQ_def (Q1 p) : twoCompQ Q1 p = (Nat.choose (p.1 + p.2) p.1 : ℝ) * Q1 (p.1 + p.2) := rfl
 @[simp, grind =] lemma twoCompQ_apply (Q1 p) : twoCompQ Q1 p = (Nat.choose (p.1 + p.2) p.1 : ℝ) * Q1
   (p.1 + p.2) := rfl
 /-- Total-size projection $x_m = \sum_{r+s=m} c_{r,s}$. -/
+@[expose]
 def binomialProj (c : ℕ × ℕ → ℝ) (m : ℕ) : ℝ := ∑ p ∈ omegaEq m, c p
 lemma binomialProj_def (c : ℕ × ℕ → ℝ) (m : ℕ) : binomialProj c m = ∑ p ∈ omegaEq m, c p := rfl
 @[simp, grind =] lemma binomialProj_apply (c m) : binomialProj c m = ∑ p ∈ omegaEq m, c p := rfl
 /-- Binomial coloring lift $c_{r,s} = q^r (1 - q)^s \binom{r+s}{r} x_{r+s}$. -/
+@[expose]
 def binomialLift (q : ℝ) (x : ℕ → ℝ) (p : ℕ × ℕ) : ℝ := q ^ p.1 * (1 - q) ^ p.2 * (Nat.choose (p.1 +
   p.2) p.1 : ℝ) * x (p.1 + p.2)
 lemma binomialLift_def (q x p) : binomialLift q x p = q ^ p.1 * (1 - q) ^ p.2 * (Nat.choose (p.1 +
@@ -769,11 +790,13 @@ theorem relEntropy_binomialLift_eq (x Q1 : ℕ → ℝ) {q z : ℝ} (hq : q ∈ 
 
 /-! ### Comparison of the Decoupled One-Component Condition vs. Slemrod's Condition -/
 /-- Slemrod's monotonicity condition: for every $0 \le z < z_s$, $a_r z \le b_r$ eventually. -/
+@[expose]
 def HasSlemrodMonoBound (a b : ℕ → ℝ) (zs : ℝ) : Prop := ∀ z : ℝ, 0 ≤ z → z < zs → ∃ R : ℕ, ∀ r ≥ R,
   a r * z ≤ b r
 lemma hasSlemrodMonoBound_def {a b zs} : HasSlemrodMonoBound a b zs ↔ ∀ z : ℝ, 0 ≤ z → z < zs → ∃ R
   : ℕ, ∀ r ≥ R, a r * z ≤ b r := Iff.rfl
 /-- Decoupled one-component ratio and dyadic-block condition on $(a, Q)$. -/
+@[expose]
 def HasImprovedOcCond (a Q : ℕ → ℝ) (zs : ℝ) : Prop := Tendsto (fun r : ℕ ↦ Q r / Q (r + 1)) atTop
   (nhds zs) ∧ ∃ c > 0, ∀ k : ℕ, 1 ≤ k → ∀ r r' : ℕ, 1 ≤ r → r < 3 * k → 1 ≤ r' → k ≤ r' + 1 → c * (a
   r' / (r' : ℝ)) ≤ a r / ((r + 1 : ℕ) : ℝ)
@@ -781,14 +804,17 @@ lemma hasImprovedOcCond_def {a Q zs} : HasImprovedOcCond a Q zs ↔ Tendsto (fun
   1)) atTop (nhds zs) ∧ ∃ c > 0, ∀ k : ℕ, 1 ≤ k → ∀ r r' : ℕ, 1 ≤ r → r < 3 * k → 1 ≤ r' → k ≤ r' +
   1 → c * (a r' / (r' : ℝ)) ≤ a r / ((r + 1 : ℕ) : ℝ) := Iff.rfl
 /-- Parity-oscillating coagulation rate $a_r = (1 + \mathbf{1}_{r \in 2\mathbb{N}}) r^\alpha$. -/
+@[expose]
 noncomputable def oscA (α : ℝ) (r : ℕ) : ℝ := (1 + if Even r then (1 : ℝ) else 0) * (r : ℝ) ^ α
 lemma oscA_def (α : ℝ) (r : ℕ) : oscA α r = (1 + if Even r then (1 : ℝ) else 0) * (r : ℝ) ^ α := rfl
 /-- Normalized Kelvin-type partition function $Q_r = z_s^{1-r} \exp(1 - r^{2/3})$. -/
+@[expose]
 noncomputable def normKelvinQ (zs : ℝ) (r : ℕ) : ℝ := zs ^ (1 - (r : ℤ)) * exp (1 - (r : ℝ) ^ ((2 :
   ℝ) / 3))
 lemma normKelvinQ_def (zs r) : normKelvinQ zs r = zs ^ (1 - (r : ℤ)) * exp (1 - (r : ℝ) ^ ((2 : ℝ) /
   3)) := rfl
 /-- Fragmentation rate $b_r$ paired with `oscA α` and `normKelvinQ zs` via detailed balance. -/
+@[expose]
 noncomputable def oscB (α zs : ℝ) (r : ℕ) : ℝ := if r ≤ 1 then oscA α 1 else oscA α (r - 1) *
   normKelvinQ zs (r - 1) / normKelvinQ zs r
 lemma oscB_def (α zs r) : oscB α zs r = if r ≤ 1 then oscA α 1 else oscA α (r - 1) * normKelvinQ zs

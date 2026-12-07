@@ -1,5 +1,7 @@
 # Variational Inference and Density Estimation with Non-Negative Hierarchical Tucker Format
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of the mathematical definitions, identities, structural properties, and algorithmic guarantees in Xun Tang, Haoxuan Chen, and Lexing Ying, *Variational inference and density estimation with non-negative tensor of hierarchical tucker format* (`arXiv:2606.23949v1`, `main.tex`). All declarations are proved under **standard Lean axioms** (`propext`, `Classical.choice`, `Quot.sound`) with zero `sorry`s and all declarations placed inside `namespace Papers.arxiv_2606_23949`.
 
 ## Formalization Notes

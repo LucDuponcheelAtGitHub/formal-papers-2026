@@ -2,7 +2,7 @@ module
 /- Source paper attribution (adapted work):
 Adapted (AI-generated Lean 4 formalization) from: Jiaqi Liao, "EKR Results for Cuspidal
 Representations of GL_2(q)" ("EKR Results for Some Cuspidal Representations"),
-arXiv:2610.38472 (v1), https://arxiv.org/abs/2610.38472. Original paper copyright (c) 2026
+arXiv:2610.38472 (v3), https://arxiv.org/abs/2610.38472. Original paper copyright (c) 2026
 Jiaqi Liao, licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided
 without warranties (see Section 5 of https://creativecommons.org/licenses/by/4.0/legalcode).
 Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
@@ -29,7 +29,7 @@ import TauCeti.RepresentationTheory.FDRep.Basic
 
 This module formalizes agreement subspaces, fixed-point dimensions `η`, `t`-intersecting families,
 derangement Cayley graphs, the character-average formula for `η`, and the conjugacy-class
-evaluation of `η` from `arXiv:2610.38472v1`:
+evaluation of `η` from `arXiv:2610.38472v3`:
 
 1. **Agreement, fixed spaces, `η`, and derangement Cayley graphs**:
    `agreeSubspace`, `fixedSubspace`, `eta`, `IsIntersectingFamily`, and `derangementCayley`,
@@ -57,7 +57,7 @@ evaluation of `η` from `arXiv:2610.38472v1`:
 
 ## Source correspondence
 
-Corresponds to `EKR06.tex` (`arXiv:2610.38472v1`):
+Corresponds to `EKR06.tex` (`arXiv:2610.38472v3`):
 * Section 1 (line 161): `agreeSubspace`, `fixedSubspace`, `agreeSubspace_eq_fixedSubspace`.
 * Section 3 (line 250) and Section 4 (line 398): `eta`, `IsIntersectingFamily`,
   `derangementCayley`, `isIntersectingFamily_iff_isIndepSet`.

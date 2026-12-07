@@ -1,5 +1,7 @@
 # Strong Legendre regularity and short-time analysis of abnormal curves
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Formalization of **arXiv:2610.10813** (*Strong Legendre regularity and short-time analysis of abnormal curves*, submitted 2026-10-07) by **Francesco Boarotto** (`https://arxiv.org/abs/2610.10813`).
 
 ## Source & Attribution
@@ -7,7 +9,7 @@ Formalization of **arXiv:2610.10813** (*Strong Legendre regularity and short-tim
 - **Title**: *Strong Legendre regularity and short-time analysis of abnormal curves*
 - **Author(s)**: Francesco Boarotto
 - **Copyright**: Copyright © 2026 Francesco Boarotto (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2610.10813 (`arXiv:2610.10813`)
+- **Source**: https://arxiv.org/abs/2610.10813 (`arXiv:2610.10813v1`)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` are an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.

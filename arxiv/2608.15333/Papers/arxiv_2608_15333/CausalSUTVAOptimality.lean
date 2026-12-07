@@ -1,8 +1,8 @@
 module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Jinglong Zhao, "Optimal Control Variates
-   for Survey Sampling and Causal Inference", arXiv:2608.15333 (v1),
-   https://arxiv.org/abs/2608.15333v1. Original paper copyright (c) 2026 the author(s), licensed
+   for Survey Sampling and Causal Inference", arXiv:2608.15333 (v2),
+   https://arxiv.org/abs/2608.15333v2. Original paper copyright (c) 2026 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
    statements and proofs translated and formalized in Lean 4; no endorsement by the original
@@ -23,18 +23,18 @@ under i.i.d. potential-outcome pairs (Theorem EC.2), exact nesting of SUTVA opti
 variates inside the network-interference framework (Example EC.2), and column-space regularity of
 scaled orthonormal eigenvector bases (Lemma EC.9 and Proposition EC.1) from Sections EC.1.4 of
 Jinglong Zhao, *"Optimal Control Variates for Survey Sampling and Causal Inference"*
-(`arXiv:2608.15333v1`), under standard Lean axioms.
+(`arXiv:2608.15333v2`), under standard Lean axioms.
 
 ## Formalization notes
 
-- Proposition `\label{prop:OrthonormalOptA}` (line 2010) requires $\lambda_2(M) > 0$ (invoked via
-  `\label{lem:ColumnSpaceCI}` at lines 4828–4843) or $\Sigma \succ 0$: under paired randomization
+- Proposition EC.1 (`main.tex:2010`) requires $\lambda_2(M) > 0$ (invoked via
+  Lemma EC.9 at `main.tex:4828–4843`) or $\Sigma \succ 0$: under paired randomization
   on `Fin 2`, $\lambda_2(M) = 0$ and $a(0)^\top \Sigma a(0) = 0 \ne 2$
   (`exists_sutvaOrthonormalBasis_quad_ne_natCast_of_eigenvalue_zero`); see
   `Papers/arxiv_2608_15333/README.md` (`## Formalization Notes`).
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2608_15333
 
@@ -251,10 +251,12 @@ noncomputable def sutvaSurrogateM (P : Measure Ω) (W : Fin n → Ω → Bool)
 theorem sutvaSurrogateM_def (P : Measure Ω) (W : Fin n → Ω → Bool) (μ₁ μ₀ σ₁_sq σ₀_sq : ℝ) :
     sutvaSurrogateM P W μ₁ μ₀ σ₁_sq σ₀_sq = sutvaM P W μ₁ μ₀ σ₁_sq σ₀_sq 0 := by rfl
 theorem isSymm_sutvaSurrogateM (P : Measure Ω) (W : Fin n → Ω → Bool) (μ₁ μ₀ σ₁_sq σ₀_sq : ℝ) :
-    (sutvaSurrogateM P W μ₁ μ₀ σ₁_sq σ₀_sq).IsSymm := isSymm_sutvaM P W μ₁ μ₀ σ₁_sq σ₀_sq 0
+    (sutvaSurrogateM P W μ₁ μ₀ σ₁_sq σ₀_sq).IsSymm := by
+  exact isSymm_sutvaM P W μ₁ μ₀ σ₁_sq σ₀_sq 0
 theorem posSemidef_sutvaSurrogateM (P : Measure Ω) (W : Fin n → Ω → Bool)
     {μ₁ μ₀ σ₁_sq σ₀_sq : ℝ} (h₁ : 0 ≤ σ₁_sq) (h₀ : 0 ≤ σ₀_sq) :
-    (sutvaSurrogateM P W μ₁ μ₀ σ₁_sq σ₀_sq).PosSemidef := posSemidef_sutvaM P W h₁ h₀ (by nlinarith)
+    (sutvaSurrogateM P W μ₁ μ₀ σ₁_sq σ₀_sq).PosSemidef := by
+  exact posSemidef_sutvaM P W h₁ h₀ (by nlinarith)
 
 /-- Optimal two-column basis matrix $A^* = \Sigma^{-1/2} [u_1(M), u_2(M)] C$ (`2 ≤ n`). -/
 noncomputable def sutvaOptBasisMatrix (P : Measure Ω) (W : Fin n → Ω → Bool)
@@ -441,6 +443,15 @@ noncomputable def sutvaOutcomeMoments (PY : Measure ΩY) (hn : 0 < n)
     variance (fun ωY ↦ (Y ⟨0, hn⟩ ωY).1) PY, variance (fun ωY ↦ (Y ⟨0, hn⟩ ωY).2) PY,
     covariance (fun ωY ↦ (Y ⟨0, hn⟩ ωY).1) (fun ωY ↦ (Y ⟨0, hn⟩ ωY).2) PY)
 
+/-- Semantic defining equation for `sutvaOutcomeMoments`. -/
+theorem sutvaOutcomeMoments_def (PY : Measure ΩY) (hn : 0 < n)
+    (Y : Fin n → ΩY → ℝ × ℝ) :
+    sutvaOutcomeMoments PY hn Y =
+      (∫ ωY, (Y ⟨0, hn⟩ ωY).1 ∂PY, ∫ ωY, (Y ⟨0, hn⟩ ωY).2 ∂PY,
+        variance (fun ωY ↦ (Y ⟨0, hn⟩ ωY).1) PY, variance (fun ωY ↦ (Y ⟨0, hn⟩ ωY).2) PY,
+        covariance (fun ωY ↦ (Y ⟨0, hn⟩ ωY).1) (fun ωY ↦ (Y ⟨0, hn⟩ ωY).2) PY) := by
+  rfl
+
 private noncomputable def sutvaOutcomeM (P : Measure Ω) (W : Fin n → Ω → Bool)
     (PY : Measure ΩY) (hn : 0 < n) (Y : Fin n → ΩY → ℝ × ℝ) : Matrix (Fin n) (Fin n) ℝ :=
   let mom := sutvaOutcomeMoments PY hn Y
@@ -450,8 +461,8 @@ private lemma posSemidef_sutvaOutcomeM (P : Measure Ω) (W : Fin n → Ω → Bo
     {PY : Measure ΩY} [IsProbabilityMeasure PY] (hn : 0 < n) {Y : Fin n → ΩY → ℝ × ℝ}
     (hmem1 : MemLp (fun ωY ↦ (Y ⟨0, hn⟩ ωY).1) 2 PY)
     (hmem2 : MemLp (fun ωY ↦ (Y ⟨0, hn⟩ ωY).2) 2 PY) :
-    (sutvaOutcomeM P W PY hn Y).PosSemidef :=
-  posSemidef_sutvaM P W (variance_nonneg _ PY) (variance_nonneg _ PY)
+    (sutvaOutcomeM P W PY hn Y).PosSemidef := by
+  exact posSemidef_sutvaM P W (variance_nonneg _ PY) (variance_nonneg _ PY)
     (sq_covariance_le_variance_mul_variance hmem1 hmem2)
 
 /-- Exact trace representation of expected design variance reduction under i.i.d. outcomes. -/
@@ -720,7 +731,8 @@ private def sutvaLift : Matrix (Fin (2 * n)) (Fin n) ℝ :=
 
 private lemma sutvaLift_first (i j : Fin n) :
     sutvaLift (netFirstIdx i) j = if i = j then 1 else 0 := by
-  rw [sutvaLift, Matrix.of_apply, dite_eq_left (netFirstIdx_lt i)]; rfl
+  rw [sutvaLift, Matrix.of_apply, dite_eq_left (netFirstIdx_lt i)]
+  simp [val_netFirstIdx]
 
 private lemma sutvaLift_second (i j : Fin n) :
     sutvaLift (netSecondIdx i) j = if i = j then -1 else 0 := by
@@ -744,7 +756,9 @@ private lemma sutvaLift_transpose_mul_netBlockBasis (a₁ a₀ : Fin n → ℝ) 
     simp [Matrix.transpose_apply, sutvaLift_first, sutvaLift_second, sutvaBasisMatrix_apply]
 
 private lemma netProb₁_sutvaExposure (P : Measure Ω) (W : Fin n → Ω → Bool) (i : Fin n) :
-    netProb₁ P W sutvaExposure (fun _ ↦ true) i = sutvaPi P W i := rfl
+    netProb₁ P W sutvaExposure (fun _ ↦ true) i = sutvaPi P W i := by
+  rw [netProb₁_def, sutvaPi_apply]
+  simp [sutvaExposure_apply]
 
 section ProbNesting
 variable {P : Measure Ω} [IsProbabilityMeasure P] {W : Fin n → Ω → Bool}
@@ -759,7 +773,9 @@ private lemma netProb₀_sutvaExposure (hW : ∀ j, Measurable (W j)) (i : Fin n
   rw [hneg, integral_boolIndicator_eq_measureReal hm i] at h1
   have hset : {ω : Ω | (!W i ω) = true} = {ω : Ω | W i ω = false} := by
     ext ω; cases W i ω <;> simp
-  rw [hset] at h1; exact h1.trans (by rw [sutvaPi_apply])
+  rw [hset] at h1
+  rw [netProb₀_def, sutvaPi_apply]
+  simpa [sutvaExposure_apply] using h1
 
 private lemma netOmega_sutvaExposure_eq_sutvaLift (hW : ∀ i, Measurable (W i)) :
     netOmega P W sutvaExposure (fun _ ↦ true) (fun _ ↦ false) =
@@ -870,7 +886,9 @@ theorem netCV_sutvaExposure_eq_sutvaCV (hW : ∀ i, Measurable (W i))
       sutvaHT P W Y₁ Y₀ ω := by
     rw [netHT_apply, sutvaHT_apply, sutvaHT₁_eq, sutvaHT₀_eq, ← mul_sub, ← Finset.sum_sub_distrib]
     congr 1; refine Finset.sum_congr rfl fun i _ ↦ ?_
-    rw [netObs_mul_boolIndicator_netExpBool hout.1, netObs_mul_boolIndicator_netExpBool hout.2,
+    have hout' := (hasExposureOutcomes_iff sutvaExposure Yfull (fun _ ↦ true) (fun _ ↦ false)
+      Y₁ Y₀).mp hout
+    rw [netObs_mul_boolIndicator_netExpBool hout'.1, netObs_mul_boolIndicator_netExpBool hout'.2,
       hb1 i, boolIndicator_netExpBool_sutvaExposure_false,
       netProb₁_sutvaExposure, netProb₀_sutvaExposure hW i]
   rw [netCV_apply, sutvaCV_apply, hht, netBasisCV₁_apply, netBasisCV₀_apply, sutvaBasisCV₁_apply,
@@ -889,6 +907,7 @@ private lemma psdSqrt_netOmega_sutvaExposure_eq (hW : ∀ i, Measurable (W i)) :
     simpa only [S, Matrix.conjTranspose_eq_transpose_of_trivial] using
       ((posSemidef_psdSqrt (sutvaCovMatrix P W)).mul_mul_conjTranspose_same sutvaLift).smul
         (inv_nonneg.mpr (Real.sqrt_nonneg 2))
+  rw [psdSqrt_def]
   refine (((posSemidef_netOmega (P := P) hW sutvaExposure _ _).eq_covSqrt_iff hS).mpr ?_).symm
   dsimp only [S]; rw [Matrix.smul_mul, Matrix.mul_smul, smul_smul, inv_sqrt_two_mul_self]
   calc (1 / 2 : ℝ) •
@@ -1055,8 +1074,8 @@ theorem sortedEigenvector_sutvaM_mem_range_of_pos (P : Measure Ω) [IsProbabilit
     (W : Fin n → Ω → Bool) (hW : ∀ i, Measurable (W i)) (μ₁ μ₀ σ₁_sq σ₀_sq σ₁₀ : ℝ)
     (l : Fin n) (hl : 0 < sortedEigenvalue (sutvaM P W μ₁ μ₀ σ₁_sq σ₀_sq σ₁₀) l) :
     sortedEigenvector (sutvaM P W μ₁ μ₀ σ₁_sq σ₀_sq σ₁₀) l ∈
-      Set.range (sutvaCovMatrix P W).mulVec :=
-  sortedEigenvector_mem_range_sutvaCovMatrix_of_pos hW
+      Set.range (sutvaCovMatrix P W).mulVec := by
+  exact sortedEigenvector_mem_range_sutvaCovMatrix_of_pos hW
     (isSymm_sutvaBaselineSecondMoment P W μ₁ μ₀ σ₁_sq σ₀_sq σ₁₀)
     (sutvaM_eq_sandwich P W μ₁ μ₀ σ₁_sq σ₀_sq σ₁₀) l hl
 
@@ -1240,14 +1259,17 @@ theorem exists_sutvaOrthonormalBasis_quad_ne_natCast_of_eigenvalue_zero :
     (boolIndicator bernoulliCoord ⟨2 * i.1, by omega⟩ ωY,
       boolIndicator bernoulliCoord ⟨2 * i.1 + 1, by omega⟩ ωY)
   have hW : ∀ i : Fin 2, Measurable (W i) := fun i ↦ by fin_cases i <;> exact Measurable.of_discrete
-  have hb0 : boolIndicator W 0 = boolIndicator bernoulliCoord 0 := rfl
+  have hb0 : boolIndicator W 0 = boolIndicator bernoulliCoord 0 := by
+    ext ω; simp [W]
   have hb1 : boolIndicator W 1 = boolNegIndicator bernoulliCoord 0 := by
-    ext ω; simp only [W, boolIndicator_apply, boolNegIndicator_apply]
-    change (if (if (1 : Fin 2) = 0 then ω 0 else !ω 0) then (1 : ℝ) else 0) = if ω 0 then 0 else 1
+    ext ω; simp only [W, boolIndicator_apply, boolNegIndicator_apply, bernoulliCoord_apply]
     cases ω 0 <;> simp
   have hpi : ∀ i : Fin 2, sutvaPi P W i = 1 / 2 := by
     intro i; fin_cases i
-    · exact sutvaPi_bernoulliDesignMeasure (fun _ : Fin 1 ↦ phalf) 0
+    · change sutvaPi P W 0 = 1 / 2
+      rw [sutvaPi_apply, show {ω : Fin 1 → Bool | W 0 ω = true} = {ω | ω 0 = true} by
+          ext ω; simp [W],
+        bernoulliDesignMeasure_real_coord_true]
     · change sutvaPi P W 1 = 1 / 2
       rw [sutvaPi_apply, show {ω : Fin 1 → Bool | W 1 ω = true} = {ω | ω 0 = false} by
           ext ω; simp only [W, Set.mem_ofPred_eq]; change (!ω 0 = true) ↔ _; cases ω 0 <;> simp,
@@ -1269,13 +1291,19 @@ theorem exists_sutvaOrthonormalBasis_quad_ne_natCast_of_eigenvalue_zero :
     ⟨by norm_num, le_rfl, zero_lt_one, fun i ↦ by simp [hpi i], fun i ↦ by simp [hpi i]; norm_num,
       by norm_num, le_rfl, zero_lt_one, hdep, fun i ↦ by simp [N]⟩
   have hindY : iIndepFun Y PY := by
-    have hind01 : IndepFun (Y 0) (Y 1) PY :=
-      ((iIndepFun_bernoulliCoord (fun _ : Fin 4 ↦ phalf)).indepFun_finset {0, 1} {2, 3}
+    have hind01 : IndepFun (Y 0) (Y 1) PY := by
+      have h0 : Y 0 = (fun v : ∀ _ : ({0, 1} : Finset (Fin 4)), Bool ↦
+          (if v ⟨0, by decide⟩ then (1 : ℝ) else 0, if v ⟨1, by decide⟩ then (1 : ℝ) else 0)) ∘
+          fun a (i : ({0, 1} : Finset (Fin 4))) ↦ bernoulliCoord i.1 a := by
+        ext ωY <;> simp [Y, boolIndicator_apply, bernoulliCoord_apply]
+      have h1 : Y 1 = (fun v : ∀ _ : ({2, 3} : Finset (Fin 4)), Bool ↦
+          (if v ⟨2, by decide⟩ then (1 : ℝ) else 0, if v ⟨3, by decide⟩ then (1 : ℝ) else 0)) ∘
+          fun a (i : ({2, 3} : Finset (Fin 4))) ↦ bernoulliCoord i.1 a := by
+        ext ωY <;> simp [Y, boolIndicator_apply, bernoulliCoord_apply]
+      rw [h0, h1]
+      exact ((iIndepFun_bernoulliCoord (fun _ : Fin 4 ↦ phalf)).indepFun_finset {0, 1} {2, 3}
         (by decide) measurable_bernoulliCoord).comp
-        (Measurable.of_discrete (f := fun v : ∀ _ : ({0, 1} : Finset (Fin 4)), Bool ↦
-          (if v ⟨0, by decide⟩ then (1 : ℝ) else 0, if v ⟨1, by decide⟩ then (1 : ℝ) else 0)))
-        (Measurable.of_discrete (f := fun v : ∀ _ : ({2, 3} : Finset (Fin 4)), Bool ↦
-          (if v ⟨2, by decide⟩ then (1 : ℝ) else 0, if v ⟨3, by decide⟩ then (1 : ℝ) else 0)))
+        Measurable.of_discrete Measurable.of_discrete
     rw [iIndepFun_iff_measure_inter_preimage_eq_mul]; intro s sets hmeas; fin_cases s
     · simp
     · change PY (⋂ i ∈ ({0} : Finset (Fin 2)), Y i ⁻¹' sets i) =
@@ -1328,7 +1356,9 @@ theorem exists_sutvaOrthonormalBasis_quad_ne_natCast_of_eigenvalue_zero :
       covariance_self (measurable_boolIndicator measurable_bernoulliCoord 0).aemeasurable, hv0]
     norm_num
   have hS10 : Smat 1 0 = -1 / 4 := by
-    dsimp only [Smat] at hS01 ⊢; rw [sutvaCovMatrix_apply, covariance_comm]; exact hS01
+    dsimp only [Smat] at hS01 ⊢
+    rw [sutvaCovMatrix_apply, covariance_comm, ← sutvaCovMatrix_apply]
+    exact hS01
   let v₁ : Fin 2 → ℝ := ![1, 1]; let vm : Fin 2 → ℝ := ![1, -1]
   have hv1_ker : Smat.mulVec v₁ = 0 := by
     ext i; fin_cases i <;>

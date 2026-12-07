@@ -42,12 +42,12 @@ $0 < p < 1/2$.
 
 ## Source correspondence
 
-* `rCr_lt_rCrit`: Section I, repair of `\eqref{mainres3a}` (`arXiv:2605.19991v1`).
-* `deltaOfRate_le_rZero`, `rZero_le_half`: Section II, repair of `\eqref{newed4a1}`.
+* `rCr_lt_rCrit`: Section I, repair of Eq. (6) (`RandomCod5e.tex:116`, `arXiv:2605.19991v1`).
+* `deltaOfRate_le_rZero`, `rZero_le_half`: Section II, repair of Eq. (33) (`RandomCod5e.tex:479`).
 * `fOne_self_eq_zero`, `fOne_strictMonoOn`, `fOne_strictAntiOn`, `fOne_lt_zero_of_ne`,
-  `fOne_deltaOfRate_eq_neg_spherePackingExponent`: Section II, `\eqref{newed1}`–`\eqref{newed2}`.
+  `fOne_deltaOfRate_eq_neg_spherePackingExponent`: Section II, Eqs. (24)–(25).
 * `binEntropy_bZero_eq`, `fOne_bZero_eq`, `fTwo_rZero_eq`, `fTwo_bZero_eq`,
-  `fTwo_le_neg_randomCodingExponent`: Section II, `\eqref{newed4}`–`\eqref{newed41a}`.
+  `fTwo_le_neg_randomCodingExponent`: Section II, Eqs. (27)–(38).
 -/
 
 public section
@@ -304,7 +304,8 @@ private lemma hasDerivAt_fOne {p b : ℝ} (hb0 : 0 < b) (hb1 : b < 1) :
     ((hasDerivAt_binEntropy hb0.ne' hb1.ne).const_add (Real.log (1 - p))).add
       ((hasDerivAt_id b).mul_const (Real.log (p / (1 - p))))
   rw [one_mul] at h1
-  exact h1
+  rwa [show fOne p = fun x ↦ Real.log (1 - p) + binEntropy x + x * Real.log (p / (1 - p)) from
+    funext (fOne_def p)]
 
 /-- On $[0, p]$, $b \mapsto f_1(p, b)$ is strictly increasing for $0 < p < 1$. -/
 theorem fOne_strictMonoOn {p : ℝ} (hp0 : 0 < p) (hp1 : p < 1) :

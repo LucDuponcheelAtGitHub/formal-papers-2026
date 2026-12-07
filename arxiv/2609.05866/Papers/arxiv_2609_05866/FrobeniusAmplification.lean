@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Trung Hoa Dinh, "Demailly's Conjecture in
-   Quantum Language and Its Solution", arXiv:2609.05866 (v1), https://arxiv.org/abs/2609.05866.
+   Quantum Language and Its Solution", arXiv:2609.05866 (v2), https://arxiv.org/abs/2609.05866.
    Original paper copyright (c) 2026 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -32,7 +32,7 @@ import TauCeti.RingTheory.MvPolynomial.Finrank
 
 This module formalizes the commutative-algebraic and positive-characteristic engine underlying
 Section 3 (`\label{thm:amplification}`) of Trung Hoa Dinh, *Fock-Space Geometry and Demailly's
-Conjecture* (`arXiv:2609.05866v1`), under standard Lean axioms:
+Conjecture* (`arXiv:2609.05866v2`), under standard Lean axioms:
 
 1. **Homogeneous multiplication map (`Φ_d`)**: `homogeneousMulMap` mapping
    `Π i, S_{d - r i}` to `S_d` via `(h_i) ↦ ∑ i, L_i ^ r_i * h_i`, together with

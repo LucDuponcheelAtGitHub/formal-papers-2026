@@ -1,5 +1,7 @@
 # Broximal Alignment for Global Non-Convex Optimization (`arXiv:2604.13483`)
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of Kaja Gruntkowska, Hanmin Li, Xun Qian, and Peter Richtárik,
 *"Broximal Alignment for Global Non-Convex Optimization"* (`arXiv:2604.13483`, math.OC).
 
@@ -9,22 +11,17 @@ under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`), togeth
 disproof of Proposition 1 (`\label{prop:aiming_connected}` and the `Aiming` / Disconnected $\mathcal{X}_f$
 entry of Table 1; no downstream theorems depend on it) and formal
 counterexamples and sharp repairs for two additional statement discrepancies, all logged under
-`## Refuted Key Results` and `## Formalization Notes` below.
+`## Formalization Notes` below.
 
 ## Source & Attribution
 
 - **Title**: *Broximal Alignment for Global Non-Convex Optimization*
 - **Author(s)**: Kaja Gruntkowska, Hanmin Li, Xun Qian, Peter Richtárik
 - **Copyright**: Dedicated to the public domain under CC0 1.0 Universal (CC0 1.0) Public Domain Dedication.
-- **Source**: https://arxiv.org/abs/2604.13483 (`arXiv:2604.13483`); arXiv math.OC
+- **Source**: https://arxiv.org/abs/2604.13483 (`arXiv:2604.13483v1`); arXiv math.OC
 - **Source Paper License**: CC0 1.0 Universal (CC0 1.0) Public Domain Dedication (https://creativecommons.org/publicdomain/zero/1.0/, legal code: https://creativecommons.org/publicdomain/zero/1.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 4(b) of CC0 1.0; see https://creativecommons.org/publicdomain/zero/1.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` file are an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
-
-## Refuted Key Results
-
-- **Refuted result**: Proposition 1 (`\label{prop:aiming_connected}`, `example_paper.tex:1189`, `arXiv:2604.13483`) and Table 1 (`\label{tab:summary}`, `example_paper.tex:348`, `Aiming` / Disconnected $\mathcal{X}_f$ cell) — claimed that every differentiable aiming objective $f : \mathbb{R}^d \to \mathbb{R}$ has a connected global minimizer set $\mathcal{X}_f$; disproved unconditionally in dimension $d = 2$ (unbounded $\mathcal{X}_f$) in `Papers.arxiv_2604_13483.prop_aiming_connected_false` and `Papers.arxiv_2604_13483.aiming_not_isConnected_counterexample` under standard Lean axioms (standing-hypothesis non-vacuity witnessed in `Papers.arxiv_2604_13483.aiming_standing_nonvacuous`; bounded/compact and $d = 1$ repairs appear in `Aiming.lean`; see `## Formalization Notes` §2).
-  - **Downstream results not formalized (depend on refuted `prop:aiming_connected`)**: None — `\label{thm:aiming}` (`example_paper.tex:514`, formalized as `Papers.arxiv_2604_13483.inBroximalAligned_of_isAiming_unique`) independently assumes a unique global minimizer, and all remaining results in the paper are formalized in full (including the clarified hypotheses documented under `## Formalization Notes` below).
 
 ## Formalization Notes
 
@@ -43,14 +40,14 @@ axioms (`propext`, `Classical.choice`, `Quot.sound`).
 
 ### 2. Proposition 1 (`\label{prop:aiming_connected}`, `example_paper.tex:1189`) and Table 1 (`\label{tab:summary}`, `example_paper.tex:348`, `arXiv:2604.13483`)
 
-- **Statement in source**: Proposition 1 states that if $f : \mathbb{R}^d \to \mathbb{R}$ is differentiable and satisfies the aiming condition, then its global minimizer set $\mathcal{X}_f$ is connected (and Table 1, marks the `Aiming` / Disconnected $\mathcal{X}_f$ cell accordingly).
+- **Statement in source**: Proposition 1 states that if $f : \mathbb{R}^d \to \mathbb{R}$ is differentiable and satisfies the aiming condition, then its global minimizer set $\mathcal{X}_f$ is connected (and Table 1 marks the `Aiming` / Disconnected $\mathcal{X}_f$ cell accordingly).
 - **Statement discrepancy**: In dimension $d \ge 2$, the proof in `example_paper.tex:1194` selects two disjoint closed components $C_1, C_2 \subseteq \mathcal{X}_f$ and assumes the infimum $\inf_{x \in C_1,\, y \in C_2} \|x - y\|$ is attained. That fails when $\mathcal{X}_f$ is unbounded, and two unbounded closed components at asymptotic distance $0$ can still satisfy the aiming condition.
 - **Disproof and non-vacuity (`AimingCounterexample.lean`, `Aiming.lean`)**:
-  - `Papers.arxiv_2604_13483.prop_aiming_connected_false` and `Papers.arxiv_2604_13483.aiming_not_isConnected_counterexample` refute Proposition 1 under all standing and local hypotheses (`IsProperPotential`, `LowerSemicontinuous`, nonempty global minimizers, `Differentiable ℝ f`, `IsAiming f`), witnessed on $\mathbb{R}^2$ by `Papers.arxiv_2604_13483.aimingCounterexampleFun`:
+  - `Papers.arxiv_2604_13483.prop_aiming_connected_false` and `Papers.arxiv_2604_13483.aiming_not_isConnected_counterexample` negate Proposition 1 in dimension $d = 2$ (unbounded $\mathcal{X}_f$) under all standing and local hypotheses (`IsProperPotential`, `LowerSemicontinuous`, nonempty global minimizers, `Differentiable ℝ f`, `IsAiming f`), witnessed on $\mathbb{R}^2$ by `Papers.arxiv_2604_13483.aimingCounterexampleFun`:
     $$f(x, y) = \begin{cases} \exp\!\bigl(-1000 e^{2x} + 1000 e^{2e^{-x}}\bigr)\, y^6 (e^{-x} - y)^2 & 0 < y < e^{-x}, \\ 0 & \text{otherwise}, \end{cases}$$
     which is everywhere differentiable, satisfies `IsAimingWith 1 f`, and has disconnected global minimizer set $\mathcal{X}_f = \{(x, y) : y \le 0 \text{ or } y \ge e^{-x}\}$.
   - `Papers.arxiv_2604_13483.aiming_standing_nonvacuous` exhibits $x \mapsto \|x\|^2$ as a joint witness to all standing and local hypotheses together with a connected minimizer set.
-- **Downstream impact and repairs**: No downstream theorem in the paper depends on `\label{prop:aiming_connected}` (Theorem 5.4, formalized as `Papers.arxiv_2604_13483.inBroximalAligned_of_isAiming_unique`, independently assumes a unique global minimizer). Connectedness holds under boundedness/compactness of $\mathcal{X}_f$ in any dimension (`Papers.arxiv_2604_13483.isConnected_globalMinimizers_of_isAiming_of_isBounded`, `Papers.arxiv_2604_13483.isConnected_globalMinimizers_of_isAiming_of_isCompact`) and unconditionally in dimension $d = 1$ (`Papers.arxiv_2604_13483.isConnected_globalMinimizers_of_isAiming_fin1`).
+- **Downstream impact and repairs**: No downstream theorem in the paper depends on `\label{prop:aiming_connected}` (Theorem 5.4, `\label{thm:aiming}`, `example_paper.tex:514`, formalized as `Papers.arxiv_2604_13483.inBroximalAligned_of_isAiming_unique`, independently assumes a unique global minimizer, and all remaining results in the paper are formalized in full). Connectedness holds under boundedness/compactness of $\mathcal{X}_f$ in any dimension (`Papers.arxiv_2604_13483.isConnected_globalMinimizers_of_isAiming_of_isBounded`, `Papers.arxiv_2604_13483.isConnected_globalMinimizers_of_isAiming_of_isCompact`) and unconditionally in dimension $d = 1$ (`Papers.arxiv_2604_13483.isConnected_globalMinimizers_of_isAiming_fin1`).
 
 ### 3. Lemma 5.1 (`\label{lemma:transformation-11}` / `MONOTRANS`, `example_paper.tex:527`, `878`, `arXiv:2604.13483`)
 

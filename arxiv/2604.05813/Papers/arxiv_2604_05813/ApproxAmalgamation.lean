@@ -34,7 +34,7 @@ under standard Lean axioms.
   pasting of an `n`-copy space with a close copy at exact bridge distance `ε`.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2604_05813
 

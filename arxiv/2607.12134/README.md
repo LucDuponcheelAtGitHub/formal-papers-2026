@@ -1,10 +1,12 @@
 # The Certification Limits of KS-Type Layer Relaxations: A Square-Root Ceiling and Its Breakdown
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of Guillaume Lecomte's paper *The Certification Limits of KS-Type Layer Relaxations: A Square-Root Ceiling and Its Breakdown* (`arXiv:2607.12134`), proved completely under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`).
 
 ## Formalization Notes
 
-**Source**: Guillaume Lecomte, *The Certification Limits of KS-Type Layer Relaxations: A Square-Root Ceiling and Its Breakdown*, `arXiv:2607.12134` (`ceiling_arxiv.tex`).
+**Source**: Guillaume Lecomte, *The Certification Limits of KS-Type Layer Relaxations: A Square-Root Ceiling and Its Breakdown*, `arXiv:2607.12134v1` (`ceiling_arxiv.tex`).
 
 None.
 

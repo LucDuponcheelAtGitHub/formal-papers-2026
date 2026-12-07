@@ -46,7 +46,7 @@ Concrete testbeds realizing `Assumptions 4.1–4.5` for `Witness` and `ErrataCou
 None in this module; see `README.md#formalization-notes`.
 -/
 
-@[expose] public section
+public section
 
 open Filter MeasureTheory ProbabilityTheory
 open scoped Matrix NNReal RealInnerProductSpace Topology
@@ -59,6 +59,7 @@ section ConcreteRoutingAndGraphs
 
 /-- Direct 1-edge `DirectedRouting` whenever every off-diagonal entry of `A` is strictly positive.
 -/
+@[expose]
 def completeDirectedRouting {m : ℕ} {A : Matrix (Fin m) (Fin m) ℝ}
     (hpos : ∀ i j : Fin m, i ≠ j → 0 < A i j) : Matrix.DirectedRouting A where
   path u v :=
@@ -131,6 +132,7 @@ lemma completeDirectedRouting_maxEdgeUtility {m : ℕ} (hm : 2 ≤ m) {A : Matri
 
 /-- Concrete asymmetric 2-client `MixingGraph` with `A = ![![2/3, 1/3], ![1/2, 1/2]]` and
 `B = ![![1/2, 1/3], ![1/2, 2/3]]` so left and right Perron vectors differ (`φ̂ ≠ π̂`). -/
+@[expose]
 def finTwoAsymmMixingGraph : MixingGraph 2 where
   hm := le_rfl
   A := Matrix.finTwoAsymmRowStochastic
@@ -150,6 +152,7 @@ def finTwoAsymmMixingGraph : MixingGraph 2 where
     ⟨1, le_rfl, by fin_cases i <;> fin_cases j <;> norm_num⟩
 
 /-- Concrete symmetric uniform 2-client `MixingGraph` (`A = B = ![![1/2, 1/2], ![1/2, 1/2]]`). -/
+@[expose]
 def finTwoSymmMixingGraph : MixingGraph 2 where
   hm := le_rfl
   A := Matrix.of ![![(1 / 2 : ℝ), 1 / 2], ![1 / 2, 1 / 2]]
@@ -317,6 +320,7 @@ lemma finTwoSymmMixingGraph_statVecs {n : ℕ} {P : DecentralizedLoss 2 n}
 
 /-- Construct a `DecentralizedLoss` of shifted scaled quadratics `F_i(x) = (w_i / 2) ‖x - c_i‖²`
 with `L_i = w_i > 0` and exact gradient `∇F_i(x) = w_i • (x - c_i)`. -/
+@[expose]
 def mkQuadLoss {m n : ℕ} (w : Fin m → ℝ) (hw : ∀ i, 0 < w i)
     (c : Fin m → EuclideanSpace ℝ (Fin n)) : DecentralizedLoss m n where
   F i x := (w i / 2) * ‖x - c i‖ ^ 2
@@ -354,6 +358,7 @@ lemma mkQuadLoss_L {m n : ℕ} (w : Fin m → ℝ) (hw : ∀ i, 0 < w i)
     (mkQuadLoss w hw c).L i = w i := rfl
 
 /-- Standard unit basis vector `e₀ ∈ ℝ^1`. -/
+@[expose]
 def e0Vec : EuclideanSpace ℝ (Fin 1) := EuclideanSpace.single 0 (1 : ℝ)
 
 lemma norm_e0Vec : ‖e0Vec‖ = 1 := by
@@ -367,6 +372,7 @@ lemma e0Vec_apply_zero : e0Vec 0 = 1 := by
 
 /-- Concrete heterogeneous 2-client 1D loss `F₀(x) = ‖x - e₀‖² / 2`, `F₁(x) = ‖x + e₀‖² / 2`,
 satisfying `globalF x = (‖x‖² + 1) / 2`, `globalGrad x = x`, `globalLip = 1`, `F^* = 1 / 2`. -/
+@[expose]
 def quadPairLoss : DecentralizedLoss 2 1 :=
   mkQuadLoss (m := 2) (n := 1) ![1, 1] (fun i ↦ by fin_cases i <;> norm_num) ![e0Vec, -e0Vec]
 
@@ -422,6 +428,7 @@ lemma quadPairLoss_FStar : FStar quadPairLoss = 1 / 2 := by
     linarith [sq_nonneg ‖x‖]
 
 /-- Explicit `GradDiversity` witness `δ₀ = δ₁ = ![2, 2]` for `quadPairLoss`. -/
+@[expose]
 def quadPairDiv : GradDiversity quadPairLoss where
   δ₀ := ![2, 2]
   δ₁ := ![2, 2]

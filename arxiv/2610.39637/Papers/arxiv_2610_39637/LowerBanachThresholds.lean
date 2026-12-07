@@ -62,10 +62,10 @@ exact lower Banach density suprema `1 / 2` (both for `t ≥ 0` and for `t ≥ 1`
 
 ## Source correspondence
 
-* `sections/kr.tex` (`\label{KR:sec:main}`, lines 27–68, 128–166):
-  * `\label{KR:thm:main}` (`\label{KR:it:E}`, lines 36–50, 128–161):
+* `sections/kr.tex` (Section 7, lines 27–68, 128–166):
+  * Theorem 7.1 ((b), lines 36–50, 128–161):
     `thm_kr_main_b`, `not_int_sumset_shift_subset_krSetE`, `thm_kr_main_c`, `thm_kr_main`.
-  * `\label{KR:cor:main}` (lines 52–68): `lowerBanachDensityNat_le_lowerNaturalDensity`,
+  * Corollary 7.2 (lines 52–68): `lowerBanachDensityNat_le_lowerNaturalDensity`,
     `exists_sumset_shift_le_one_of_one_half_lt_lowerBanachDensityNat`,
     `exists_sumset_pos_shift_of_one_half_lt_lowerBanachDensityNat`,
     `exists_sumset_of_three_quarters_lt_lowerBanachDensityNat`, `question_5_2_negative`,
@@ -78,7 +78,7 @@ exact lower Banach density suprema `1 / 2` (both for `t ≥ 0` and for `t ≥ 1`
 None.
 -/
 
-@[expose] public section
+public section
 
 open Filter
 open scoped Pointwise Topology

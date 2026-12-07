@@ -2,8 +2,8 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Sergey Ivanov, "Graphs with Long
-   Pseudosimilarity Chains under Consecutive Vertex Deletions", arXiv:2609.00394 (v2),
-   https://arxiv.org/abs/2609.00394v2. Original paper copyright (c) 2026 the author(s), licensed
+   Pseudosimilarity Chains under Consecutive Vertex Deletions", arXiv:2609.00394 (v1),
+   https://arxiv.org/abs/2609.00394v1. Original paper copyright (c) 2026 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
    statements and proofs translated and formalized in Lean 4; no endorsement by the original
@@ -19,7 +19,7 @@ import PaperLib.Combinatorics.SimpleGraph.Pseudosimilarity.SmallGraphs
 # Active Pseudosimilarity Deletion Chains and Pseudosimilarity Depth
 
 Formalization of Section 2 (Definition 2.1 and Equation (1)) of Sergey Ivanov's paper *Graphs with
-Long Pseudosimilarity Chains under Consecutive Vertex Deletions* (`arXiv:2609.00394v2`), proved
+Long Pseudosimilarity Chains under Consecutive Vertex Deletions* (`arXiv:2609.00394v1`), proved
 under standard Lean axioms:
 
 1. **Active pseudosimilarity chains and depth (`IsActivePseudosimilarChain`,
@@ -60,7 +60,7 @@ under standard Lean axioms:
 ## Source correspondence
 
 - `Long_Pseudosimilarity_Chains_Ivanov_v2.tex`
-  (`arXiv:2609.00394v2`):
+  (`arXiv:2609.00394v1`):
   - Definition 2.1 (lines 74–87): `deletedPrefix`, `deletedFirst`, `IsActivePseudosimilarChain`,
     `pseudosimilarityDepth`, `maxPseudosimilarityDepth`.
   - Equation (1) (`\label{eq:trivial-upper}`, lines 91–95) and Appendix A.1

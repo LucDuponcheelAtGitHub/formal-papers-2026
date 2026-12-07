@@ -2,7 +2,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Jens Scholten,
    "Long Time Behaviour of the Two-Component Becker--Döring System",
-   arXiv:2609.29891 (v1), https://arxiv.org/abs/2609.29891v1.
+   arXiv:2609.29891 (v2), https://arxiv.org/abs/2609.29891v2.
    Original paper copyright (c) 2026 Jens Scholten, licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see Section 5 of https://creativecommons.org/licenses/by/4.0/legalcode).
@@ -24,7 +24,7 @@ import Mathlib.Analysis.SpecialFunctions.Sqrt
 This module formalizes the uniform dissipation lower bound for small monomer densities (§2.1) and
 the analytical properties of the logarithmic entropy weight $l(x) = x \ln^2(x) / (4 \Psi(x))$
 (§2.2.1) from Jens Scholten, *Long Time Behaviour of the Two-Component Becker--Döring System*,
-`arXiv:2609.29891v1`.
+`arXiv:2609.29891v2`.
 
 ## Main declarations
 
@@ -44,7 +44,7 @@ the analytical properties of the logarithmic entropy weight $l(x) = x \ln^2(x) /
   `LogSobolevInequality.tex` §2.2.1, `lemmas/derivativeSqrtPsi.tex`, `lemmas/growthL.tex`.
 -/
 
-@[expose] public section
+public section
 
 open scoped ENNReal
 
@@ -412,6 +412,7 @@ theorem exists_dnlin_ge_of_small_monomer {Q : ℕ × ℕ → ℝ} {lam mu ρ σ 
 
 /-- Logarithmic entropy weight $l(x) = \frac{x \ln^2 x}{4 \Psi(x)}$ for $x > 0, x \ne 1$,
 continuously extended by $l(1) = 1 / 2$ and $l(x) = 0$ for $x \le 0$. -/
+@[expose]
 noncomputable def psiLogWeight (x : ℝ) : ℝ :=
   if x ≤ 0 then 0 else if x = 1 then 1 / 2 else x * Real.log x ^ 2 / (4 * psi x)
 

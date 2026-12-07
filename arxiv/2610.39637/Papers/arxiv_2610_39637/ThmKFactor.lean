@@ -20,7 +20,7 @@ import Mathlib.Topology.UniformSpace.UniformEmbedding
 /-!
 # Kronecker Factors and Relative Products under Factor Maps
 
-This module formalizes Lemma `\label{K:lem:factor}`
+This module formalizes Lemma 2.14
 (`sections/thmK.tex`, lines 628–675) of Shisheng Li and Yong Su,
 *Solutions to several problems on infinite sumset configurations* (`arXiv:2610.39637v1`), proved
 unconditionally under standard Lean axioms:
@@ -55,12 +55,12 @@ unconditionally under standard Lean axioms:
 ## Source correspondence
 
 * `sections/thmK.tex`:
-  * Lemma `\label{K:lem:factor}` (a) (line 634, 643–647): `IsFactorMap.tilde_comp_ae_eq`,
+  * Lemma 2.14 (a) (line 634, 643–647): `IsFactorMap.tilde_comp_ae_eq`,
     `IsFactorMap.tilde_comp_ae_eq_of_memLp`, `lem_factor_a`.
-  * Lemma `\label{K:lem:factor}` (b) (lines 635–637, 649–661): `IsFactorHom`,
+  * Lemma 2.14 (b) (lines 635–637, 649–661): `IsFactorHom`,
     `IsFactorHom.surjective`, `IsFactorMap.exists_isFactorHom`, `IsFactorMap.exists_affine`,
     `lem_factor_b`.
-  * Lemma `\label{K:lem:factor}` (c) (lines 638, 663–675): `IsFactorMap.map_relativeProduct`,
+  * Lemma 2.14 (c) (lines 638, 663–675): `IsFactorMap.map_relativeProduct`,
     `lem_factor_c`.
 
 ## Formalization Notes
@@ -167,7 +167,7 @@ private lemma exists_isFactorHom_of_tendsto
 
 end FactorHom
 
-/-! ### 2. Factor maps and Lemma `\label{K:lem:factor}` (b) -/
+/-! ### 2. Factor maps and Lemma 2.14 (b) -/
 
 section FactorMap
 
@@ -285,7 +285,7 @@ theorem IsFactorMap.exists_affine {α α' : Γ →+ CountableTorus}
     have hy' : ι (P y) - χ (κ y) = c := hy
     rw [← hy']; abel⟩
 
-/-- Full statement of Lemma `\label{K:lem:factor}` (b): there is a unique continuous additive
+/-- Full statement of Lemma 2.14 (b): there is a unique continuous additive
 homomorphism `χ : AbelianKroneckerGroup α →+ AbelianKroneckerGroup α'` with
 `χ ∘ abelianKroneckerHom α = abelianKroneckerHom α'`; moreover `χ` is surjective and satisfies
 `ι ∘ P =ᵐ[μ] χ ∘ κ + c` for some `c : AbelianKroneckerGroup α'`. -/
@@ -385,7 +385,7 @@ theorem IsFactorMap.map_affine_abelianKroneckerHaar {Γ Y Z : Type*} [AddCommGro
     Measure.map_map hι.measurable hP.measurable]
   exact Measure.map_congr (hc.mono fun _ hy ↦ hy.symm)
 
-/-- Bounded-observable form of Lemma `\label{K:lem:factor}` (a):
+/-- Bounded-observable form of Lemma 2.14 (a):
 `tilde μ κ (F ∘ P) =ᵐ[abelianKroneckerHaar α] fun z ↦ tilde ν ι F (χ z + c)`. -/
 theorem IsFactorMap.tilde_comp_ae_eq {Γ Y Z : Type*} [AddCommGroup Γ] [Countable Γ]
     [MeasurableSpace Y] [StandardBorelSpace Y] [MeasurableSpace Z] [StandardBorelSpace Z]
@@ -423,7 +423,7 @@ theorem IsFactorMap.tilde_comp_ae_eq {Γ Y Z : Type*} [AddCommGroup Γ] [Countab
     congr 1; funext y; exact hsplit y
   rw [hadd, hz0, zero_add, hz2, hz3]
 
-/-- General `L²(ν)` form of Lemma `\label{K:lem:factor}` (a): for any `f ∈ L²(ν)`,
+/-- General `L²(ν)` form of Lemma 2.14 (a): for any `f ∈ L²(ν)`,
 `tilde μ κ (f ∘ P) =ᵐ[abelianKroneckerHaar α] fun z ↦ tilde ν ι f (χ z + c)`. -/
 theorem IsFactorMap.tilde_comp_ae_eq_of_memLp {Γ Y Z : Type*} [AddCommGroup Γ] [Countable Γ]
     [MeasurableSpace Y] [StandardBorelSpace Y] [MeasurableSpace Z] [StandardBorelSpace Z]
@@ -507,7 +507,7 @@ theorem IsFactorMap.tilde_comp_ae_eq_of_memLp {Γ Y Z : Type*} [AddCommGroup Γ]
     exact ae_of_ae_map haff_m.aemeasurable hf_ν
   exact (hf_μ.trans hg_ae).trans hf_ν_pull
 
-/-- Pullback form of Lemma `\label{K:lem:factor}` (a) on `(Y, μ)`: for every `f ∈ L²(ν)`,
+/-- Pullback form of Lemma 2.14 (a) on `(Y, μ)`: for every `f ∈ L²(ν)`,
 `𝔼_μ(f ∘ P | κ) =ᵐ[μ] 𝔼_ν(f | ι) ∘ P`. -/
 theorem lem_factor_a {Γ Y Z : Type*} [AddCommGroup Γ] [Countable Γ]
     [MeasurableSpace Y] [StandardBorelSpace Y] [MeasurableSpace Z] [StandardBorelSpace Z]
@@ -531,7 +531,7 @@ theorem lem_factor_a {Γ Y Z : Type*} [AddCommGroup Γ] [Countable Γ]
   filter_upwards [haeY, hc] with y hy hcy
   rw [hy, ← hcy]
 
-/-- Lemma `\label{K:lem:factor}` (c): for every `s : AbelianKroneckerGroup α`,
+/-- Lemma 2.14 (c): for every `s : AbelianKroneckerGroup α`,
 `(relativeProduct μ κ s).map (Prod.map P P) = relativeProduct ν ι (χ s)`. -/
 theorem IsFactorMap.map_relativeProduct {Γ Y Z : Type*} [AddCommGroup Γ] [Countable Γ]
     [MeasurableSpace Y] [StandardBorelSpace Y] [MeasurableSpace Z] [StandardBorelSpace Z]

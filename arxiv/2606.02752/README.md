@@ -1,5 +1,7 @@
 # Online K-d Tree for Approximate Neighborhood Search in Data Streams
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of the data structures, invariants, distance metrics, split criteria, dynamic streaming operations, and approximate neighborhood search algorithm from Barboza, Sabourin, and Cruz (*Online K-d tree for approximate neighborhood search in data streams*, `arXiv:2606.02752v1`, 2026). All Lean declarations live in `namespace Papers.arxiv_2606_02752` and are proved unconditionally under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`).
 
 ## Source & Attribution

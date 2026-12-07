@@ -34,19 +34,19 @@ Section 2.2 ("Graph-based Transformation") of Kaizhao Sun, Baihao Wu, Kun Yuan, 
   Proposition 1 characterizing two-block decoupling partitions by graph bipartiteness.
 - `Papers.«arxiv-2603.19417».example3MBP`, `Papers.«arxiv-2603.19417».example3_not_isBipartite`,
   `Papers.«arxiv-2603.19417».example3_not_exists_isFullBipartition`:
-  Example 3 (`\label{eq: example}`, Fig. 3) with 4 vertices, 5 edges, and an odd 3-cycle.
+  Example 3 (Example 3, Fig. 3) with 4 vertices, 5 edges, and an odd 3-cycle.
 
 ## Source correspondence
 
-- `main.tex` Algorithm 1 `\label{alg:graph-construction}` (lines 395--416):
+- `main.tex` Algorithm 1 (lines 395--416):
   `StarNode`, `MultiblockProblem.constructedGraph`, `starNodeEquivOfCardEqTwo`,
   `MultiblockProblem.constructedGraph_isBipartiteWith_of_two_lt_card`.
-- `main.tex` `\label{eq: substitution}`, `\label{eq: graph_problem_formulation}` (lines 476--496):
+- `main.tex` Eq. (8), Eq. (9) (lines 476--496):
   `StarVar`, `StarEdgeSpace`, `MultiblockProblem.toGraphProblem`, `MultiblockProblem.starLift`,
   `MultiblockProblem.starLift_isFeasible_iff`, `MultiblockProblem.starLift_isOptimal_iff`.
-- `main.tex` Proposition 1 `\label{prop: coupled_subproblem}` (lines 498--511):
+- `main.tex` Proposition 1 (lines 498--511):
   `prop_coupled_subproblem`, `isFullBipartition_iff_card_inter_eq_one`.
-- `main.tex` Example 3 `\label{eq: example}` and Fig. 3 `\label{fig: graph}` (lines 426--484):
+- `main.tex` Example 3 and Fig. 3 (lines 426--484):
   `example3MBP`, `card_starNode_example3MBP`, `card_edgeFinset_example3MBP`,
   `example3OddCycle_isCycle`, `example3_not_isBipartite`.
 -/
@@ -67,10 +67,10 @@ variable {ι κ : Type*} {X : ι → Type*} {Y : κ → Type*}
   (mbp : MultiblockProblem ι κ X Y)
 
 /-- Vertex type $V = \iota \oplus \{k \in \kappa \mid |S_k| > 2\}$ of Algorithm 1
-(`\label{alg:graph-construction}`, `main.tex` lines 395--416). -/
+(Algorithm 1, `main.tex` lines 395--416). -/
 abbrev StarNode : Type _ := ι ⊕ { k : κ // 2 < (mbp.S k).card }
 
-/-- Coupling graph $G = (V, E)$ constructed by Algorithm 1 (`\label{alg:graph-construction}`):
+/-- Coupling graph $G = (V, E)$ constructed by Algorithm 1 (Algorithm 1):
 pairwise constraints $S_k = \{i, j\}$ add edges `{inl i, inl j}`, while constraints $|S_k| > 2$
 add star edges `{inl i, inr ⟨k, hk⟩}` for $i \in S_k$. -/
 def MultiblockProblem.constructedGraph : SimpleGraph (StarNode mbp) where
@@ -87,7 +87,6 @@ def MultiblockProblem.constructedGraph : SimpleGraph (StarNode mbp) where
     · exact huv⟩
   loopless := ⟨fun u hu ↦ by cases u with | inl _ => exact hu.1 rfl | inr _ => exact hu⟩
 
-@[simp]
 theorem MultiblockProblem.constructedGraph_adj_inl_inl (i j : ι) :
     mbp.constructedGraph.Adj (Sum.inl i) (Sum.inl j) ↔
       i ≠ j ∧ ∃ k : κ, (mbp.S k : Set ι) = {i, j} := by rfl
@@ -209,7 +208,7 @@ variable {ι : Type u} {κ : Type v}
   (mbp : MultiblockProblem ι κ X Y)
 
 /-- Nodal variable family on `StarNode mbp`: `X i` at `Sum.inl i` and `mbp.S c.1 → Y c.1` at
-`Sum.inr c` (`\label{eq: substitution}`, `main.tex` lines 476--481). -/
+`Sum.inr c` (Eq. (8), `main.tex` lines 476--481). -/
 abbrev StarVar : StarNode mbp → Type (max u v w)
   | Sum.inl i => X i
   | Sum.inr c => mbp.S c.1 → Y c.1
@@ -235,7 +234,7 @@ theorem MultiblockProblem.mem_starSumSet_iff (c : { k : κ // 2 < (mbp.S k).card
     (y : mbp.S c.1 → Y c.1) : y ∈ mbp.starSumSet c ↔ ∑ u : mbp.S c.1, y u = mbp.b c.1 := by rfl
 
 /-- Orientation-free edge codomain family `StarEdgeSpace mbp` for
-`\eqref{eq: graph_problem_formulation}`: reduces to `∀ k : { k // S_k = {i, j} }, Y_k` on pairwise
+Eq. (9): reduces to `∀ k : { k // S_k = {i, j} }, Y_k` on pairwise
 edges and `Y_k` on star edges. -/
 abbrev StarEdgeSpace (e : mbp.constructedGraph.edgeSet) : Type (max u v w) :=
   (∀ k : { k : κ // (mbp.S k : Set ι) = { x | Sum.inl x ∈ (e : Sym2 (StarNode mbp)) } },
@@ -272,8 +271,8 @@ private theorem starInrSumProj_apply_refl (c : { k : κ // 2 < (mbp.S k).card })
     simp [hnot]
   · exact fun hnot ↦ False.elim (hnot (Finset.mem_univ _))
 
-/-- Graph-based pairwise reformulation `\eqref{eq: graph_problem_formulation}` (`main.tex` lines
-487--493) obtained from `mbp` by Algorithm 1 and star substitution `\eqref{eq: substitution}`. -/
+/-- Graph-based pairwise reformulation Eq. (9) (`main.tex` lines
+487--493) obtained from `mbp` by Algorithm 1 and star substitution Eq. (8). -/
 noncomputable def MultiblockProblem.toGraphProblem :
     GraphProblem (StarNode mbp) mbp.constructedGraph (StarVar mbp) (StarEdgeSpace mbp) where
   f | Sum.inl i => mbp.f i | Sum.inr _ => 0
@@ -552,7 +551,7 @@ end StarReformulation
 
 section BipartitenessCriterion
 
-/-- **Proposition 1** (`\label{prop: coupled_subproblem}`, `main.tex` lines 498--511): a disjoint
+/-- **Proposition 1** (Proposition 1, `main.tex` lines 498--511): a disjoint
 exhaustive partition $V = \mathrm{L} \sqcup \mathrm{R}$ decoupling every edge exists if and only if
 $G$ is bipartite. -/
 theorem prop_coupled_subproblem {V : Type*} (G : SimpleGraph V) :
@@ -625,13 +624,13 @@ variable {X Y : Fin 3 → Type*}
   (C₂ : X 1 →ₗ[ℝ] Y 2) (C₃ : X 2 →ₗ[ℝ] Y 2)
   (a : Y 0) (b : Y 1) (c : Y 2)
 
-/-- Constraint support family of Example 3 (`\label{eq: example}`, `main.tex` lines 426--453). -/
+/-- Constraint support family of Example 3 (Example 3, `main.tex` lines 426--453). -/
 def example3Support : Fin 3 → Finset (Fin 3)
   | 0 => {0, 1, 2}
   | 1 => {0, 1}
   | 2 => {1, 2}
 
-/-- Concrete `MultiblockProblem` for Example 3 (`\label{eq: example}`, `main.tex` lines 426--453)
+/-- Concrete `MultiblockProblem` for Example 3 (Example 3, `main.tex` lines 426--453)
 with equations $A_1 x_1 + A_2 x_2 + A_3 x_3 = a$, $B_1 x_1 + B_2 x_2 = b$,
 $C_2 x_2 + C_3 x_3 = c$. -/
 noncomputable def example3MBP : MultiblockProblem (Fin 3) (Fin 3) X Y where
@@ -760,7 +759,7 @@ theorem example3_isConstraintFeasible_iff (x : ∀ i, X i) :
     fun P ↦ ⟨fun h ↦ ⟨h 0, h 1, h 2⟩, fun ⟨h0, h1, h2⟩ k ↦ by fin_cases k <;> assumption⟩
   rw [hfin3]; simp [example3MBP, example3Support, add_assoc]
 
-/-- Explicit 3-block substitution equivalence `\eqref{eq: substitution}`
+/-- Explicit 3-block substitution equivalence Eq. (8)
 (`main.tex` lines 478--481). -/
 theorem example3_substitution_iff (x : ∀ i, X i) :
     (∃ y : Fin 3 → Y 0, (A₁ (x 0) - y 0 = 0 ∧ A₂ (x 1) - y 1 = 0 ∧ A₃ (x 2) - y 2 = 0) ∧

@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Mustafa Bakr, Robin Wopalenski, "Exact
    Multimode Quantization of Superconducting Circuits via Boundary Admittance and Continued
-   Fractions", arXiv:2601.04407 (v1), https://arxiv.org/abs/2601.04407. Original paper copyright
+   Fractions", arXiv:2601.04407 (v3), https://arxiv.org/abs/2601.04407. Original paper copyright
    (c) 2026 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -41,7 +41,7 @@ parameterized by the leading port inductance.
 
 ## Source correspondence
 
-Corresponds to `arXiv:2601.04407v1`:
+Corresponds to `arXiv:2601.04407v3`:
 - `\label{thm:network_spectral}`(i)–(ii): `posDef_cauerJacobiMatrix`,
   `cauerJacobiMatrix_eigenvaluesInc_pos`, `cauerTypeI_eq_jacobiResolvent_on_openRHP`,
   `cauerTypeI_imagAxis_eq_jacobiResolvent`, `jacobiToCauer_of_cauer`,
@@ -54,7 +54,7 @@ Corresponds to `arXiv:2601.04407v1`:
 
 ## Formalization Notes
 
-In `arXiv:2601.04407v1`:
+In `arXiv:2601.04407v3`:
 1. Because `cauerTypeI L cap s ~ (L 0 * s)⁻¹` whereas `jacobiResolvent a b N z 0 0 ~ z⁻¹` as
    `z → ∞` (with normalized eigenvector weights summing to `1`), the exact identity in
    `\label{thm:network_spectral}`(ii) and `\label{eq:G_def_app}` includes the leading port

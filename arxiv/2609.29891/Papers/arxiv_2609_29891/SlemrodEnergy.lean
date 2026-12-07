@@ -2,7 +2,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Jens Scholten,
    "Long Time Behaviour of the Two-Component Becker--Döring System",
-   arXiv:2609.29891 (v1), https://arxiv.org/abs/2609.29891v1.
+   arXiv:2609.29891 (v2), https://arxiv.org/abs/2609.29891v2.
    Original paper copyright (c) 2026 Jens Scholten, licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see Section 5 of https://creativecommons.org/licenses/by/4.0/legalcode).
@@ -29,7 +29,7 @@ This module establishes the relative-entropy dissipation inequality, uniform coo
 continuity, $\omega$-limit equilibrium characterization, weak* asymptotic energy continuity, and
 full-trajectory equilibrium convergence $c_r(t) \to z_*^r Q_r$ for unique global mild solutions of
 the one-component Becker--Döring system (`MainTheorem.tex` §3.3, `theorems/longtimeSlemrod.tex` in
-`arXiv:2609.29891v1`), all under standard Lean axioms:
+`arXiv:2609.29891v2`), all under standard Lean axioms:
 
 1. **Dissipation contraction under `binomialProj` (`logDissKernel_add_le`,
    `ocDissipation_binomialProj_le`)**: proves joint subadditivity of `logDissKernel` on
@@ -55,14 +55,14 @@ the one-component Becker--Döring system (`MainTheorem.tex` §3.3, `theorems/lon
 
 * One-component dynamics, free energy, and equilibria: `Introduction.tex` lines 5–37.
 * Binomial reduction and Theorem 3.10 (`longtimeSlemrod`): `MainTheorem.tex` lines 71–83,
-  `theorems/longtimeSlemrod.tex` (`arXiv:2609.29891v1`).
+  `theorems/longtimeSlemrod.tex` (`arXiv:2609.29891v2`).
 
 ## Formalization Notes
 
 None.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2609_29891
 

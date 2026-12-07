@@ -7,7 +7,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Emiliano Dall'Anese,
    "Local Safety Filters for Networked Systems via Two-Time-Scale Design",
-   arXiv:2603.03632 (v1), https://arxiv.org/abs/2603.03632. Original paper
+   arXiv:2603.03632 (v3), https://arxiv.org/abs/2603.03632. Original paper
    copyright (c) 2026 Emiliano Dall'Anese, licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications:
@@ -27,7 +27,7 @@ import TauCeti.MeasureTheory.Function.AbsolutelyContinuous.Comp
 
 Formalizes Proposition 1 (`lem:z_tracks_s_bound`) and the actuation mismatch bound
 (`\eqref{eq:G_diff_bound}`) of Sections 3.2 and 4.1 of
-*Local Safety Filters for Networked Systems via Two-Time-Scale Design* (`arXiv:2603.03632v1`,
+*Local Safety Filters for Networked Systems via Two-Time-Scale Design* (`arXiv:2603.03632v3`,
 lines 484–514 and 561–649):
 
 1. **Actuation sensitivity and pointwise filter mismatch (`eq:G_diff_bound`)**:
@@ -60,7 +60,7 @@ lines 484–514 and 561–649):
 
 ## Source correspondence
 
-* `main_final_long.tex` (`arXiv:2603.03632v1`), Section 3.2
+* `main_final_long.tex` (`arXiv:2603.03632v3`), Section 3.2
   (lines 489–514) and Section 4.1 (lines 561–649): `lem:z_tracks_s_bound`, `eq:z_bound`, and
   `eq:pairing_contraction`–`eq:Dini_ey_final_pairing`.
 

@@ -30,7 +30,7 @@ import Mathlib.Tactic.Ring
 # Cooperative Lattice Brownian Bees: Core Model Definitions and Scaling Laws
 
 This module defines the microscopic lattice particle model, the one-dimensional hydrodynamic
-free-boundary problem (`arXiv:2605.29958v1`, Sec. 2), the rescaled fixed-domain PDE (Appendix A),
+free-boundary problem (`arXiv:2605.29958v2`, Sec. 2), the rescaled fixed-domain PDE (Appendix A),
 the dimensional rescaling transformations, and the steady-state boundary value problem (Sec. 3.1).
 
 ## Main declarations
@@ -50,7 +50,7 @@ the dimensional rescaling transformations, and the steady-state boundary value p
 ## Source correspondence
 
 * Sec. 2 (`eq:rxn`, `eq:pde`, `eq:bc`, `eq:mass`, `eq:scales`), Sec. 3.1 (`eq:ss_ode`),
-  Appendix A (`eq:pde_rescaled`), Appendix B (`eq:propensity`) of `arXiv:2605.29958v1`.
+  Appendix A (`eq:pde_rescaled`), Appendix B (`eq:propensity`) of `arXiv:2605.29958v2`.
 
 ## Formalization Notes
 

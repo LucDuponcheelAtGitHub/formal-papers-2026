@@ -21,12 +21,12 @@ import TauCeti.Analysis.ODE.ScalarLinear
 /-!
 # Positive Invariance of Ω and Non-Existence of Periodic Orbits
 
-This module formalizes Section 2.2 (`\label{subsec:invariance}`, Lemma `\ref{lem:dulac}`) of
+This module formalizes Section 2.2 (Lemma 2.1) of
 Blackwood, Nik, and Nik (`arXiv:2606.14955`):
 
 1. **Exponential representation and coordinate positivity**: integral representations for `x(t)`
-   and `y(t)` along trajectories of `\eqref{dxdy}`, ensuring `x(t) > 0` and `y(t) > 0`.
-2. **Diagonal boundary exit flux inequality (`\eqref{zdot}`)**: along `x + y = 1` with `y ≠ 1`,
+   and `y(t)` along trajectories of Eq. (2.5), ensuring `x(t) > 0` and `y(t) > 0`.
+2. **Diagonal boundary exit flux inequality (Eq. (2.7))**: along `x + y = 1` with `y ≠ 1`,
    `dx/dt + dy/dt = -g - n x - m₀ y - d y^(δ + 1) < 0`.
 3. **Positive invariance of `Ω`**: `ODE.IsPositivelyInvariant (planarField p) bioRegion` under
    standing assumptions `(GA)`.
@@ -76,7 +76,7 @@ theorem continuousOn_planarField {p : ModelParams} (hδ : 0 ≤ p.δ) :
     (continuous_snd.continuousOn.mul ((continuousOn_coralFactor hδ).mono (subset_univ _)))
 
 /-- Exponential representation for the macroalgal coordinate `x(t)` along a solution on `[0, T]`
-avoiding `y = 1` (`\ref{lem:dulac}` part (i)). -/
+avoiding `y = 1` (Lemma 2.1(i)). -/
 theorem eq_mul_exp_integral_macro_of_hasDerivWithinAt {p : ModelParams} {T : ℝ} (hT : 0 ≤ T)
     {γ : ℝ → ℝ × ℝ} (hγ_cont : ContinuousOn γ (Icc 0 T))
     (hy1 : ∀ t ∈ Icc 0 T, (γ t).2 ≠ 1)
@@ -109,7 +109,7 @@ theorem eq_mul_exp_integral_macro {p : ModelParams} {T : ℝ} (hT : 0 ≤ T)
     (fun t ht ↦ (hγ_deriv t ht).hasDerivWithinAt)
 
 /-- Exponential representation for the coral coordinate `y(t)` along a solution on `[0, T]` when
-`δ ≥ 0` (`\ref{lem:dulac}` part (i)). -/
+`δ ≥ 0` (Lemma 2.1(i)). -/
 theorem eq_mul_exp_integral_coral_of_hasDerivWithinAt {p : ModelParams} (hδ : 0 ≤ p.δ)
     {T : ℝ} (hT : 0 ≤ T) {γ : ℝ → ℝ × ℝ} (hγ_cont : ContinuousOn γ (Icc 0 T))
     (hγ_deriv : ∀ t ∈ Icc 0 T, HasDerivWithinAt γ (planarField p (γ t)) (Icc 0 T) t) :
@@ -152,10 +152,10 @@ theorem pos_of_planarField_sol_on_Icc {p : ModelParams} (hδ : 0 ≤ p.δ) {T : 
   have hy := eq_mul_exp_integral_coral_of_hasDerivWithinAt hδ hT hγ_cont hγ_deriv t ht
   exact ⟨hx ▸ mul_pos hx0 (Real.exp_pos _), hy ▸ mul_pos hy0 (Real.exp_pos _)⟩
 
-/-! ### 2. Boundary Exit Flux Inequality (`\eqref{zdot}`) -/
+/-! ### 2. Boundary Exit Flux Inequality (Eq. (2.7)) -/
 
 /-- Exact formula for `dx/dt + dy/dt` along the diagonal boundary `x + y = 1` with `y ≠ 1`
-(`\eqref{zdot}`). -/
+(Eq. (2.7)). -/
 theorem planarField_sum_eq_on_diag {p : ModelParams} {x y : ℝ}
     (hy0 : 0 ≤ y) (hy1 : y ≠ 1) (hxy : x + y = 1) (hδ : 0 ≤ p.δ) :
     (planarField p (x, y)).1 + (planarField p (x, y)).2 =
@@ -179,7 +179,7 @@ theorem planarField_sum_eq_on_diag {p : ModelParams} {x y : ℝ}
     _ = -p.g - p.n * x - p.m₀ * y - p.d * y ^ (p.δ + 1) := by ring
 
 /-- Strict inward flux inequality `dx/dt + dy/dt < 0` on the diagonal segment `x + y = 1` with
-`x ≥ 0`, `y ≥ 0`, and `y ≠ 1` under `(GA)` (`\eqref{zdot}`). -/
+`x ≥ 0`, `y ≥ 0`, and `y ≠ 1` under `(GA)` (Eq. (2.7)). -/
 theorem planarField_sum_neg_on_diag {p : ModelParams} (h : GeneralAssumptions p) {x y : ℝ}
     (hx0 : 0 ≤ x) (hy0 : 0 ≤ y) (hy1 : y ≠ 1) (hxy : x + y = 1) :
     (planarField p (x, y)).1 + (planarField p (x, y)).2 < 0 := by
@@ -189,10 +189,10 @@ theorem planarField_sum_neg_on_diag {p : ModelParams} (h : GeneralAssumptions p)
   have h3 : 0 ≤ p.d * y ^ (p.δ + 1) := mul_nonneg h.d_pos.le (Real.rpow_nonneg hy0 _)
   linarith [h.g_pos]
 
-/-! ### 3. Positive Invariance of `Ω` (`\ref{lem:dulac}` part (i)) -/
+/-! ### 3. Positive Invariance of `Ω` (Lemma 2.1(i)) -/
 
-/-- Any solution of `\eqref{dxdy}` on `[0, T]` starting in `Ω` remains in `Ω` for all
-`t ∈ [0, T]` under `(GA)` (`\ref{lem:dulac}` part (i)). -/
+/-- Any solution of Eq. (2.5) on `[0, T]` starting in `Ω` remains in `Ω` for all
+`t ∈ [0, T]` under `(GA)` (Lemma 2.1(i)). -/
 theorem mem_bioRegion_of_hasDerivWithinAt_Icc {p : ModelParams} (h : GeneralAssumptions p)
     {T : ℝ} {γ : ℝ → ℝ × ℝ} (hγ0 : γ 0 ∈ bioRegion)
     (hγ_cont : ContinuousOn γ (Icc 0 T))
@@ -337,7 +337,7 @@ theorem mem_bioRegion_of_hasDerivAt_Icc {p : ModelParams} (h : GeneralAssumption
     (fun t ht ↦ (hγ_deriv t ht).continuousAt.continuousWithinAt)
     (fun t ht ↦ (hγ_deriv t ht).hasDerivWithinAt)
 
-/-- Positive invariance of `Ω` (`bioRegion`) under `(GA)` (`\ref{lem:dulac}` part (i)). -/
+/-- Positive invariance of `Ω` (`bioRegion`) under `(GA)` (Lemma 2.1(i)). -/
 theorem isPositivelyInvariant_bioRegion {p : ModelParams} (h : GeneralAssumptions p) :
     ODE.IsPositivelyInvariant (planarField p) bioRegion := by
   intro x hx hx0 t ht
@@ -345,10 +345,10 @@ theorem isPositivelyInvariant_bioRegion {p : ModelParams} (h : GeneralAssumption
   exact mem_bioRegion_of_hasDerivWithinAt_Icc h hx0 hloc.continuousOn
     (fun s hs ↦ hloc.hasDerivWithinAt hs) t ⟨ht, le_rfl⟩
 
-/-! ### 4. Dulac Divergence and Non-Existence of Periodic Orbits (`\ref{lem:dulac}` part (ii)) -/
+/-! ### 4. Dulac Divergence and Non-Existence of Periodic Orbits (Lemma 2.1(ii)) -/
 
 /-- Exact divergence of the Dulac-rescaled field `(1/(x y)) V(x, y)` on `Ω`
-(`\ref{lem:dulac}` part (ii)). -/
+(Lemma 2.1(ii)). -/
 theorem dulac_divergence_eq (p : ModelParams) {x y : ℝ} (hq : (x, y) ∈ bioRegion) :
     deriv (fun s ↦ (1 / (s * y)) * (planarField p (s, y)).1) x +
       deriv (fun t ↦ (1 / (x * t)) * (planarField p (x, t)).2) y =
@@ -391,7 +391,7 @@ theorem dulac_divergence_eq (p : ModelParams) {x y : ℝ} (hq : (x, y) ∈ bioRe
   rw [hd1.deriv, hd2.deriv]
   ring
 
-/-- Strict negativity of the Dulac divergence on `Ω` under `(GA)` (`\ref{lem:dulac}` part (ii)). -/
+/-- Strict negativity of the Dulac divergence on `Ω` under `(GA)` (Lemma 2.1(ii)). -/
 theorem dulac_divergence_neg {p : ModelParams} (h : GeneralAssumptions p) {x y : ℝ}
     (hq : (x, y) ∈ bioRegion) :
     deriv (fun s ↦ (1 / (s * y)) * (planarField p (s, y)).1) x +
@@ -406,7 +406,7 @@ theorem dulac_divergence_neg {p : ModelParams} (h : GeneralAssumptions p) {x y :
     linarith [h.b_pos]
   linarith
 
-/-- The planar vector field `planarField p` is `C¹` on `Ω` (`\ref{lem:dulac}` part (ii)). -/
+/-- The planar vector field `planarField p` is `C¹` on `Ω` (Lemma 2.1(ii)). -/
 theorem contDiffOn_planarField_bioRegion (p : ModelParams) :
     ContDiffOn ℝ 1 (planarField p) bioRegion := by
   have h1 : ContDiffOn ℝ 1 (fun q : ℝ × ℝ ↦ (planarField p q).1) bioRegion := by
@@ -434,7 +434,7 @@ theorem contDiffOn_planarField_bioRegion (p : ModelParams) :
     exact hpoly.sub hrpow
   exact h1.prodMk h2
 
-/-- The Dulac weight `ψ(x, y) = 1 / (x y)` is `C¹` on `Ω` (`\ref{lem:dulac}` part (ii)). -/
+/-- The Dulac weight `ψ(x, y) = 1 / (x y)` is `C¹` on `Ω` (Lemma 2.1(ii)). -/
 theorem contDiffOn_dulacWeight_bioRegion :
     ContDiffOn ℝ 1 (fun q : ℝ × ℝ ↦ 1 / (q.1 * q.2)) bioRegion :=
   contDiffOn_const.div (contDiff_fst.mul contDiff_snd).contDiffOn fun _ hq ↦
@@ -538,8 +538,8 @@ private lemma fderiv_I_eq_deriv (f : ℂ → ℝ) (z : ℂ) (hf : Differentiable
     apply Complex.ext <;> simp
   exact hcomp.deriv.symm
 
-/-- Non-existence of periodic orbits of `\eqref{dxdy}` inside `Ω` under `(GA)`
-(`\ref{lem:dulac}` part (ii)). -/
+/-- Non-existence of periodic orbits of Eq. (2.5) inside `Ω` under `(GA)`
+(Lemma 2.1(ii)). -/
 theorem no_periodic_orbit_in_bioRegion {p : ModelParams} (h : GeneralAssumptions p)
     {γ : ℝ → ℝ × ℝ} {T : ℝ} (hT : 0 < T) (hper : Function.Periodic γ T)
     (hinj : InjOn γ (Ico 0 T)) (hsol : ∀ t, HasDerivAt γ (planarField p (γ t)) t) :
@@ -610,7 +610,7 @@ theorem no_periodic_orbit_in_bioRegion {p : ModelParams} (h : GeneralAssumptions
   ring
 
 /-- **Lemma 2.1**: Under `(GA)`, the biologically relevant region `Ω` is
-positively invariant for `\eqref{dxdy}` and contains no periodic orbit of the system. -/
+positively invariant for Eq. (2.5) and contains no periodic orbit of the system. -/
 theorem lem_dulac {p : ModelParams} (h : GeneralAssumptions p) :
     ODE.IsPositivelyInvariant (planarField p) bioRegion ∧
       ∀ (γ : ℝ → ℝ × ℝ) (T : ℝ), 0 < T → Function.Periodic γ T → InjOn γ (Ico 0 T) →

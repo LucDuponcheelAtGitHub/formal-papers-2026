@@ -33,7 +33,7 @@ constant rounding in `secondary_zeta_stieljes_paper_22mar26_final_update2.tex`
    `bptBoundRHS_two_testHeight_bounds`.
 -/
 
-@[expose] public section
+public section
 
 open Asymptotics Filter Real Set Topology
 open scoped BigOperators

@@ -1,8 +1,8 @@
 module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Muskan Khaneja, Prasant Singh, "Minimum
-   Schubert Codewords and Second-Minimum Grassmann Codewords", arXiv:2609.04916 (v1),
-   https://arxiv.org/abs/2609.04916v1. Public domain dedication under CC0 1.0
+   Schubert Codewords and Second-Minimum Grassmann Codewords", arXiv:2609.04916 (v2),
+   https://arxiv.org/abs/2609.04916v2. Public domain dedication under CC0 1.0
    (https://creativecommons.org/publicdomain/zero/1.0/), provided without warranties (see
    https://creativecommons.org/publicdomain/zero/1.0/legalcode). Modifications: formalized in
    Lean 4; no endorsement by the original authors is implied. See
@@ -25,7 +25,7 @@ import TauCeti.LinearAlgebra.LinearIndependent.Fin
 
 This module formalizes the remaining Section 4 helper results for the classification and
 enumeration of second-minimum weight codewords of $C(\ell, m)$ in Muskan Khaneja and Prasant
-Singh, *Minimum Schubert Codewords and Second-Minimum Grassmann Codewords* (`arXiv:2609.04916v1`):
+Singh, *Minimum Schubert Codewords and Second-Minimum Grassmann Codewords* (`arXiv:2609.04916v2`):
 
 1. **Flag extension and $\ker(\mathrm{Ev}_\theta)$ characterization**:
    `exists_partialFlag_secondMinSeq_zero_eq` and

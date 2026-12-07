@@ -2,8 +2,8 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Mingen Pan, "Strict Optimality of Frequency
-   and Distribution Estimation Under Local Differential Privacy", arXiv:2603.11523 (v1),
-   https://arxiv.org/abs/2603.11523v1. Original paper copyright (c) 2026 the author(s), licensed
+   and Distribution Estimation Under Local Differential Privacy", arXiv:2603.11523 (v2),
+   https://arxiv.org/abs/2603.11523v2. Original paper copyright (c) 2026 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
    statements and proofs translated and formalized in Lean 4; no endorsement by the original
@@ -20,13 +20,13 @@ import Mathlib.Tactic.Positivity
 import Mathlib.Tactic.Ring
 
 /-!
-# Perturbation Injectivity and Spectral Trace Bounds (`arXiv:2603.11523v1`)
+# Perturbation Injectivity and Spectral Trace Bounds (`arXiv:2603.11523v2`)
 
 Formalizes the perturbation-matrix injectivity criteria for unbiased and locally regular estimators
 and the spectral Cauchy–Schwarz lower bounds on $\mathrm{Tr}(V^{-1})$ and
 $\sum_x \sqrt{(\mathscr{I}_C^+)_{x,x}}$ from Section 3.3 and Appendix B.3 of Mingen Pan,
 *"Strict Optimality of Frequency and Distribution Estimation Under Local Differential Privacy"*
-(`arXiv:2603.11523v1`):
+(`arXiv:2603.11523v2`):
 
 - `injective_perturbMatrix_mulVec_of_isUnbiasedDistEst`,
   `injective_perturbMatrix_mulVec_of_isUnbiasedFreqEst`,
@@ -38,7 +38,7 @@ $\sum_x \sqrt{(\mathscr{I}_C^+)_{x,x}}$ from Section 3.3 and Appendix B.3 of Min
   $\sqrt{d \frac{(d-1)^2}{\mathrm{Tr}(A)-d}} \le \sum_x \sqrt{(\mathscr{I}_C^+)_{x,x}}$.
 
 ## Source correspondence
-- `usenix.tex` lines 558–572 and 1021–1036 (`arXiv:2603.11523v1`).
+- `usenix.tex` lines 558–572 and 1021–1036 (`arXiv:2603.11523v2`).
 
 ## Formalization Notes
 None.

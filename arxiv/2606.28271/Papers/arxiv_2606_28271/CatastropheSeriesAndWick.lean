@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Inês Aniceto, Job Feldbrugge, Christopher
    J. Howls, "Which Saddles Contribute? The South-East Rule for Multidimensional Integrals",
-   arXiv:2606.28271 (v1), https://arxiv.org/abs/2606.28271. Original paper copyright (c) 2026
+   arXiv:2606.28271 (v2), https://arxiv.org/abs/2606.28271. Original paper copyright (c) 2026
    the author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/),
    provided without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
    Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
@@ -16,6 +16,7 @@ public import PaperLib.Data.Nat.DoubleFactorial
 public import TauCeti.Geometry.Manifold.Morse.Cell.Examples.DoubleWell
 public import TauCeti.Geometry.Symplectic.Hamiltonian.LagrangianAction
 
+import Mathlib.Analysis.Analytic.IsolatedZeros
 import Mathlib.Analysis.Calculus.Deriv.Add
 import Mathlib.Analysis.Calculus.Deriv.Comp
 import Mathlib.Analysis.Calculus.Deriv.Mul
@@ -25,11 +26,16 @@ import Mathlib.Analysis.Calculus.FDeriv.Comp
 import Mathlib.Analysis.Calculus.FDeriv.Linear
 import Mathlib.Analysis.Calculus.FDeriv.Mul
 import Mathlib.Analysis.Calculus.FDeriv.Pow
+import Mathlib.Analysis.Calculus.ParametricIntegral
+import Mathlib.Analysis.Complex.CauchyIntegral
 import Mathlib.Analysis.SpecialFunctions.Gaussian.FourierTransform
 import Mathlib.Analysis.SpecialFunctions.Gaussian.GaussianIntegral
+import Mathlib.Analysis.SpecialFunctions.Pow.Continuity
+import Mathlib.Analysis.SpecialFunctions.Pow.Deriv
 import Mathlib.Analysis.SpecialFunctions.Trigonometric.Deriv
 import Mathlib.MeasureTheory.Integral.IntegralEqImproper
 import Mathlib.MeasureTheory.Integral.IntervalIntegral.Basic
+import Mathlib.Topology.Connected.PathConnected
 import TauCeti.Analysis.Calculus.ParametricFDeriv
 
 /-!
@@ -38,7 +44,7 @@ import TauCeti.Analysis.Calculus.ParametricFDeriv
 This module formalizes the one-dimensional diffraction catastrophe asymptotic expansions of Appendix
 A.1 ($A_2$--$A_5$; 2D umbilic catastrophes $D_4^-, D_4^+, D_5$ live in `UmbilicCatastrophes.lean`)
 and the classical action, Euler--Lagrange variation, and smooth Cherman--Dorigoni--Ünsal Wick
-rotation of Section VII in `arXiv:2606.28271v1` under standard Lean axioms.
+rotation of Section VII in `arXiv:2606.28271v2` under standard Lean axioms.
 
 ## Main declarations
 
@@ -76,9 +82,9 @@ rotation of Section VII in `arXiv:2606.28271v1` under standard Lean axioms.
 
 ## Source correspondence
 
-- `\label{ap:asymptotic}`, `\label{eq:gauss}` (`main.tex` lines 1606--1698): $A_2$--$A_5$ phases,
+- Appendix A, Eq. (89) (`main.tex` lines 1606--1698): $A_2$--$A_5$ phases,
   critical-point Taylor expansions, Fresnel moments, and fold transseries $T_{A_2, m}^{(j)}$.
-- `\label{sec:Discussion}`, `\label{eq:Wick}`, `\label{sec:unbounded}` (`main.tex` lines 755--760,
+- Section VII, Eq. (74), and Section V.B (`main.tex` lines 755--760,
   1517--1566): particle action, repaired Euler--Lagrange equation and harmonic-oscillator
   counterexample to line 1532, smooth Wick rotation $i S_\vartheta$, double-well action positivity
   on `TauCeti.doubleWell`, and cubic divergence.
@@ -1246,6 +1252,233 @@ theorem not_integrable_rotated_cubic_phase {k θ : ℝ} (hk : 0 < k)
       _ = ∫⁻ _ in Set.Iic R, (1 : ℝ≥0∞) := (setLIntegral_one (Set.Iic R)).symm
       _ ≤ _ := setLIntegral_mono' measurableSet_Iic hge
   exact lt_irrefl ⊤ (htop.trans_lt hint.integrableOn.2)
+
+private lemma integrable_exp_neg_mul_pow_four {r : ℝ} (hr : 0 < r) :
+    Integrable fun u : ℝ ↦ Real.exp (-r * u ^ 4) := by
+  refine ((integrable_exp_neg_mul_sq (half_pos hr)).const_mul (Real.exp (r / 2))).mono'
+    (by fun_prop) (Filter.Eventually.of_forall fun u ↦ ?_)
+  rw [Real.norm_of_nonneg (Real.exp_nonneg _), ← Real.exp_add]
+  refine Real.exp_le_exp.mpr ?_
+  have h1 : (1 / 2 : ℝ) * u ^ 2 ≤ u ^ 4 + 1 / 2 := by nlinarith [sq_nonneg (u ^ 2 - 1 / 2)]
+  nlinarith
+
+private lemma integrable_pow_four_mul_exp_neg_mul_pow_four {r : ℝ} (hr : 0 < r) :
+    Integrable fun u : ℝ ↦ u ^ 4 * Real.exp (-r * u ^ 4) := by
+  refine ((integrable_exp_neg_mul_pow_four (half_pos hr)).const_mul (2 / r)).mono'
+    (by fun_prop) (Filter.Eventually.of_forall fun u ↦ ?_)
+  rw [Real.norm_of_nonneg (by positivity)]
+  have hexp : (r / 2) * u ^ 4 ≤ Real.exp ((r / 2) * u ^ 4) :=
+    le_trans (by linarith) (Real.add_one_le_exp ((r / 2) * u ^ 4))
+  have hmul : (r / 2) * u ^ 4 * Real.exp (-r * u ^ 4) ≤
+      Real.exp ((r / 2) * u ^ 4) * Real.exp (-r * u ^ 4) :=
+    mul_le_mul_of_nonneg_right hexp (Real.exp_nonneg _)
+  rw [← Real.exp_add, show (r / 2) * u ^ 4 + -r * u ^ 4 = -(r / 2) * u ^ 4 by ring] at hmul
+  have hr2 : 0 < r / 2 := half_pos hr
+  calc u ^ 4 * Real.exp (-r * u ^ 4)
+      = (2 / r) * ((r / 2) * u ^ 4 * Real.exp (-r * u ^ 4)) := by
+        field_simp [hr.ne']
+    _ ≤ (2 / r) * Real.exp (-(r / 2) * u ^ 4) := mul_le_mul_of_nonneg_left hmul (by positivity)
+
+/-- Positivity of the canonical real quartic exponential integral $\int_{\mathbb{R}} e^{-u^4}\,
+\mathrm{d}u$. -/
+theorem integral_exp_neg_pow_four_pos : 0 < ∫ u : ℝ, Real.exp (-(u ^ 4)) := by
+  have hint : Integrable fun u : ℝ ↦ Real.exp (-(u ^ 4)) := by
+    simpa using integrable_exp_neg_mul_pow_four one_pos
+  have hlt : 0 < ∫ u in Set.Icc (0 : ℝ) 1, Real.exp (-(u ^ 4)) := by
+    have hlo : ∀ u ∈ Set.Icc (0 : ℝ) 1, Real.exp (-1) ≤ Real.exp (-(u ^ 4)) := fun u hu ↦ by
+      refine Real.exp_le_exp.mpr ?_
+      have hu4 : u ^ 4 ≤ 1 := pow_le_one₀ hu.1 hu.2
+      linarith
+    have hint_on : IntegrableOn (fun u : ℝ ↦ Real.exp (-(u ^ 4))) (Set.Icc 0 1) :=
+      hint.integrableOn
+    have hconst : IntegrableOn (fun _ : ℝ ↦ Real.exp (-1)) (Set.Icc (0 : ℝ) 1) :=
+      integrableOn_const (hs := by simp)
+    have hle := MeasureTheory.setIntegral_mono_on hconst hint_on measurableSet_Icc hlo
+    simp only [setIntegral_const, Measure.real, Real.volume_Icc, sub_zero, ENNReal.toReal_ofReal
+      zero_le_one, smul_eq_mul, one_mul] at hle
+    exact (Real.exp_pos (-1)).trans_le hle
+  have hge := MeasureTheory.setIntegral_le_integral (s := Set.Icc 0 1) hint
+    (Filter.Eventually.of_forall fun _ ↦ (Real.exp_pos _).le)
+  exact hlt.trans_le hge
+
+/-- Exact analytic quartic exponential integral: for every $a \in \mathbb{C}$ with
+$\mathrm{Re}(a) > 0$,
+$\int_{\mathbb{R}} \exp(-a u^4)\,\mathrm{d}u = \left(\int_{\mathbb{R}} e^{-u^4}\,\mathrm{d}u
+\right) a^{-1/4}$. -/
+theorem integral_cexp_neg_mul_pow_four {a : ℂ} (ha : 0 < a.re) :
+    (∫ u : ℝ, Complex.exp (-a * (u : ℂ) ^ 4)) =
+      ((∫ u : ℝ, Real.exp (-(u ^ 4)) : ℝ) : ℂ) * a ^ (-(1 / 4 : ℂ)) := by
+  let U : Set ℂ := {z : ℂ | 0 < z.re}
+  let C₀ : ℝ := ∫ u : ℝ, Real.exp (-(u ^ 4))
+  let F : ℂ → ℂ := fun z ↦ ∫ u : ℝ, Complex.exp (-z * (u : ℂ) ^ 4)
+  let G : ℂ → ℂ := fun z ↦ (C₀ : ℂ) * z ^ (-(1 / 4 : ℂ))
+  have hU_open : IsOpen U := isOpen_lt continuous_const Complex.continuous_re
+  have hU_pre : IsPreconnected U := by
+    have hpc : IsPathConnected U := ⟨1, by simp [U], fun z hz ↦ by
+      refine ⟨⟨⟨fun t ↦ ((1 - t : ℝ) : ℂ) • (1 : ℂ) + (t : ℂ) • z, by fun_prop⟩,
+        by simp, by simp⟩, fun t ↦ ?_⟩
+      change 0 < ((((1 - (t : ℝ) : ℝ) : ℂ) • (1 : ℂ) + ((t : ℝ) : ℂ) • z).re)
+      have ht0 : 0 ≤ (t : ℝ) := t.2.1
+      have ht1 : (t : ℝ) ≤ 1 := t.2.2
+      simp only [Complex.add_re, smul_eq_mul, Complex.mul_re, Complex.ofReal_re, Complex.ofReal_im,
+        mul_one, sub_zero, zero_mul]
+      rcases eq_or_lt_of_le ht0 with ht0' | ht0'
+      · rw [← ht0']; linarith
+      · have : 0 < (t : ℝ) * z.re := mul_pos ht0' hz
+        linarith⟩
+    exact hpc.isConnected.isPreconnected
+  have hF_diff : DifferentiableOn ℂ F U := fun z₀ hz₀ ↦ by
+    have hz₀_pos : 0 < z₀.re := hz₀
+    let r : ℝ := z₀.re / 2
+    have hr : 0 < r := half_pos hz₀_pos
+    let s : Set ℂ := Metric.ball z₀ r
+    have hs : s ∈ nhds z₀ := Metric.ball_mem_nhds z₀ hr
+    let Fp : ℂ → ℝ → ℂ := fun z u ↦ Complex.exp (-z * (u : ℂ) ^ 4)
+    let Fp' : ℂ → ℝ → ℂ := fun z u ↦ -((u : ℂ) ^ 4) * Complex.exp (-z * (u : ℂ) ^ 4)
+    let bnd : ℝ → ℝ := fun u ↦ u ^ 4 * Real.exp (-r * u ^ 4)
+    have hre_ball : ∀ z ∈ s, r < z.re := fun z hz ↦ by
+      have hd : dist z z₀ < r := hz
+      have hre_le : z₀.re - z.re ≤ ‖z - z₀‖ := by
+        calc z₀.re - z.re = (z₀ - z).re := rfl
+          _ ≤ ‖z₀ - z‖ := Complex.re_le_norm _
+          _ = ‖z - z₀‖ := norm_sub_rev _ _
+      rw [Complex.dist_eq] at hd
+      dsimp [r] at *; linarith
+    have hFp_int : ∀ z ∈ s, Integrable (Fp z) volume := fun z hz ↦ by
+      have hz_re : 0 < z.re := lt_trans hr (hre_ball z hz)
+      refine (integrable_exp_neg_mul_pow_four hz_re).mono'
+        (by dsimp [Fp]; fun_prop) (Filter.Eventually.of_forall fun u ↦ ?_)
+      dsimp [Fp]
+      rw [Complex.norm_exp, Complex.mul_re, Complex.neg_re, Complex.neg_im, ← Complex.ofReal_pow,
+        Complex.ofReal_re, Complex.ofReal_im, mul_zero, sub_zero]
+    have hderiv : ∀ z ∈ s, ∀ u : ℝ, HasDerivAt (fun w ↦ Fp w u) (Fp' z u) z := fun z _ u ↦ by
+      dsimp [Fp, Fp']
+      exact (((hasDerivAt_id z).neg.mul_const ((u : ℂ) ^ 4)).cexp).congr_deriv (by simp; ring)
+    have hhas := hasDerivAt_integral_of_dominated_loc_of_deriv_le (𝕜 := ℂ)
+      (F := Fp) (F' := Fp') (bound := bnd) hs
+      (Filter.eventually_of_mem hs fun z hz ↦ (hFp_int z hz).aestronglyMeasurable)
+      (hFp_int z₀ (Metric.mem_ball_self hr))
+      (by dsimp [Fp']; fun_prop)
+      (Filter.Eventually.of_forall fun u z hz ↦ by
+        dsimp [Fp', bnd]
+        have hpow4 : |(u : ℝ)| ^ 4 = u ^ 4 := by
+          rw [show (4 : ℕ) = 2 * 2 by rfl, pow_mul, sq_abs, ← pow_mul]
+        rw [norm_mul, norm_neg, Complex.norm_pow, Complex.norm_real, Real.norm_eq_abs, hpow4,
+          Complex.norm_exp, Complex.mul_re, Complex.neg_re, Complex.neg_im, ← Complex.ofReal_pow,
+          Complex.ofReal_re, Complex.ofReal_im, mul_zero, sub_zero]
+        refine mul_le_mul_of_nonneg_left (Real.exp_le_exp.mpr ?_) (by positivity)
+        have hzr : r < z.re := hre_ball z hz
+        have hu4 : 0 ≤ u ^ 4 := by positivity
+        nlinarith)
+      (integrable_pow_four_mul_exp_neg_mul_pow_four hr)
+      (Filter.Eventually.of_forall fun u z hz ↦ hderiv z hz u)
+    exact hhas.2.differentiableAt.differentiableWithinAt
+  have hG_diff : DifferentiableOn ℂ G U := fun z₀ hz₀ ↦
+    ((hasDerivAt_id z₀).cpow_const (Or.inl hz₀) |>.const_mul
+      (C₀ : ℂ)).differentiableAt.differentiableWithinAt
+  have hF_ana : AnalyticOnNhd ℂ F U := hF_diff.analyticOnNhd hU_open
+  have hG_ana : AnalyticOnNhd ℂ G U := hG_diff.analyticOnNhd hU_open
+  have hreal_eq : ∀ x : ℝ, 0 < x → F (x : ℂ) = G (x : ℂ) := fun x hx ↦ by
+    have hcomp : F (x : ℂ) = ↑(∫ u : ℝ, Real.exp (-x * u ^ 4)) := by
+      dsimp only [F]
+      rw [← integral_complex_ofReal]
+      refine integral_congr_ae (Filter.Eventually.of_forall fun u ↦ ?_)
+      dsimp only
+      rw [Complex.ofReal_exp]
+      congr 1
+      push_cast
+      ring
+    have hx4 : (x ^ (1 / 4 : ℝ)) ^ 4 = x := by
+      rw [← Real.rpow_natCast, ← Real.rpow_mul hx.le]
+      norm_num
+    have hsubst : (∫ u : ℝ, Real.exp (-x * u ^ 4)) = x ^ (-(1 / 4 : ℝ)) * C₀ := by
+      have hfn : (fun u : ℝ ↦ Real.exp (-x * u ^ 4)) =
+          fun u : ℝ ↦ Real.exp (-((x ^ (1 / 4 : ℝ) * u) ^ 4)) := by
+        ext u
+        congr 1
+        rw [mul_pow, hx4]
+        ring
+      rw [hfn, MeasureTheory.Measure.integral_comp_mul_left
+        (fun v : ℝ ↦ Real.exp (-(v ^ 4))) (x ^ (1 / 4 : ℝ))]
+      have hpos4 : 0 < x ^ (1 / 4 : ℝ) := Real.rpow_pos_of_pos hx _
+      rw [smul_eq_mul, abs_of_pos (inv_pos.mpr hpos4), ← Real.rpow_neg hx.le]
+    dsimp only [G]
+    rw [hcomp, hsubst, Complex.ofReal_mul, mul_comm, Complex.ofReal_cpow hx.le]
+    push_cast
+    ring
+  have hfreq : ∃ᶠ z in nhdsWithin (1 : ℂ) {(1 : ℂ)}ᶜ, F z = G z := by
+    rw [Filter.frequently_iff]
+    intro V hV
+    rcases mem_nhdsWithin.mp hV with ⟨W, hW_open, hW1, hWV⟩
+    rcases Metric.isOpen_iff.mp hW_open 1 hW1 with ⟨ε, hε, hball⟩
+    let δ : ℝ := min (ε / 2) (1 / 2)
+    have hδ_pos : 0 < δ := lt_min (half_pos hε) (by norm_num)
+    let x : ℝ := 1 + δ
+    have hx_pos : 0 < x := by dsimp [x]; linarith
+    have hx_ne : (x : ℂ) ≠ 1 := by
+      intro heq
+      have hre := congrArg Complex.re heq
+      simp only [x, Complex.ofReal_re, Complex.one_re] at hre
+      linarith
+    have hx_ball : (x : ℂ) ∈ Metric.ball (1 : ℂ) ε := by
+      rw [Metric.mem_ball, Complex.dist_eq, show (x : ℂ) - 1 = (δ : ℂ) by
+        dsimp [x]; push_cast; ring, Complex.norm_real, Real.norm_of_nonneg hδ_pos.le]
+      exact (min_le_left _ _).trans_lt (half_lt_self hε)
+    exact ⟨(x : ℂ), hWV ⟨hball hx_ball, hx_ne⟩, hreal_eq x hx_pos⟩
+  exact hF_ana.eqOn_of_preconnected_of_frequently_eq hG_ana hU_pre (by simp [U]) hfreq ha
+
+/-- Boundary limit $\theta \to 0^+$ of the rotated quartic oscillatory integral
+$\int_{\mathbb{R}} \exp(i k e^{i\theta} u^4)\,\mathrm{d}u$ for $k > 0$. -/
+theorem tendsto_integral_cexp_I_mul_exp_I_mul_pow_four {k : ℝ} (hk : 0 < k) :
+    Filter.Tendsto (fun θ : ℝ ↦ ∫ u : ℝ,
+        Complex.exp (Complex.I * (k : ℂ) * Complex.exp (Complex.I * (θ : ℂ)) * (u : ℂ) ^ 4))
+      (nhdsWithin (0 : ℝ) (Set.Ioi 0))
+      (nhds (((∫ u : ℝ, Real.exp (-(u ^ 4)) : ℝ) : ℂ) *
+        (-Complex.I * (k : ℂ)) ^ (-(1 / 4 : ℂ)))) := by
+  let a : ℝ → ℂ := fun θ ↦ -Complex.I * (k : ℂ) * Complex.exp (Complex.I * (θ : ℂ))
+  let C₀ : ℝ := ∫ u : ℝ, Real.exp (-(u ^ 4))
+  let g : ℝ → ℂ := fun θ ↦ (C₀ : ℂ) * (a θ) ^ (-(1 / 4 : ℂ))
+  have heq : ∀ θ ∈ Set.Ioo (0 : ℝ) Real.pi,
+      (∫ u : ℝ, Complex.exp
+        (Complex.I * (k : ℂ) * Complex.exp (Complex.I * (θ : ℂ)) * (u : ℂ) ^ 4)) = g θ := by
+    intro θ hθ
+    have ha_re : 0 < (a θ).re := by
+      have hre : (a θ).re = k * Real.sin θ := by
+        dsimp [a]
+        rw [show Complex.I * (θ : ℂ) = (θ : ℂ) * Complex.I by ring, Complex.exp_mul_I,
+          ← Complex.ofReal_cos, ← Complex.ofReal_sin]
+        simp only [Complex.mul_re, Complex.mul_im, Complex.add_re, Complex.add_im,
+          Complex.neg_re, Complex.neg_im, Complex.I_re, Complex.I_im,
+          Complex.ofReal_re, Complex.ofReal_im]
+        ring
+      rw [hre]
+      exact mul_pos hk (Real.sin_pos_of_pos_of_lt_pi hθ.1 hθ.2)
+    simpa [a, C₀, g] using integral_cexp_neg_mul_pow_four ha_re
+  have ha0 : a 0 = -Complex.I * (k : ℂ) := by simp [a]
+  have hslit : a 0 ∈ Complex.slitPlane :=
+    Complex.mem_slitPlane_iff.mpr (Or.inr (by rw [ha0]; simp [hk.ne']))
+  have ha_cont : Continuous a := by unfold a; fun_prop
+  have hlim_g : Filter.Tendsto g (nhdsWithin (0 : ℝ) (Set.Ioi 0)) (nhds (g 0)) :=
+    tendsto_nhdsWithin_of_tendsto_nhds
+      (tendsto_const_nhds.mul ((continuousAt_cpow_const hslit).tendsto.comp ha_cont.continuousAt))
+  rw [show g 0 = (C₀ : ℂ) * (-Complex.I * (k : ℂ)) ^ (-(1 / 4 : ℂ)) by simp [g, ha0]] at hlim_g
+  exact hlim_g.congr' (Filter.eventually_of_mem (Ioo_mem_nhdsGT Real.pi_pos) fun _ hθ ↦
+    (heq _ hθ).symm)
+
+/-- Nonzero boundary limit $\theta \to 0^+$ of the prefactor-normalized quartic oscillatory
+integral for $k > 0$. -/
+theorem exists_ne_zero_tendsto_oscillatoryPrefactor_quartic {k : ℝ} (hk : 0 < k) :
+    ∃ L : ℂ, L ≠ 0 ∧
+      Filter.Tendsto (fun θ : ℝ ↦ oscillatoryPrefactor 1 k * ∫ u : ℝ,
+        Complex.exp (Complex.I * (k : ℂ) * Complex.exp (Complex.I * (θ : ℂ)) * (u : ℂ) ^ 4))
+        (nhdsWithin (0 : ℝ) (Set.Ioi 0)) (nhds L) := by
+  refine ⟨oscillatoryPrefactor 1 k * (((∫ u : ℝ, Real.exp (-(u ^ 4)) : ℝ) : ℂ) *
+      (-Complex.I * (k : ℂ)) ^ (-(1 / 4 : ℂ))), ?_,
+    tendsto_const_nhds.mul (tendsto_integral_cexp_I_mul_exp_I_mul_pow_four hk)⟩
+  have hp : oscillatoryPrefactor 1 k ≠ 0 := Complex.cpow_ne_zero_iff.mpr (Or.inl (div_ne_zero
+    (Complex.ofReal_ne_zero.mpr hk.ne') (by simp [Real.pi_ne_zero, Complex.I_ne_zero])))
+  exact mul_ne_zero hp (mul_ne_zero (Complex.ofReal_ne_zero.mpr integral_exp_neg_pow_four_pos.ne')
+    (Complex.cpow_ne_zero_iff.mpr (Or.inl (by simp [Complex.I_ne_zero, hk.ne']))))
 
 end
 

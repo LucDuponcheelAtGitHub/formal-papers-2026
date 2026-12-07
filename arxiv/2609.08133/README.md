@@ -1,14 +1,16 @@
-# Sparse Data Augmentation for Optimization with Provable Guarantees (`arXiv:2609.08133v1`)
+# Sparse Data Augmentation for Optimization with Provable Guarantees (`arXiv:2609.08133v2`)
 
-Lean 4 formalization of *Sparse Data Augmentation for Optimization with Provable Guarantees* by Behrooz Tahmasebi and Melanie Weber (`arXiv:2609.08133v1`, IEEE Conference on Decision and Control, 2026).
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
+Lean 4 formalization of *Sparse Data Augmentation for Optimization with Provable Guarantees* by Behrooz Tahmasebi and Melanie Weber (`arXiv:2609.08133v2`, IEEE Conference on Decision and Control, 2026).
 
 ## Formalization Notes
 
-This document records one mathematical statement discrepancy encountered when formalizing `arXiv:2609.08133v1` (*Sparse Data Augmentation for Optimization with Provable Guarantees*, Behrooz Tahmasebi and Melanie Weber).
+This document records one mathematical statement discrepancy encountered when formalizing `arXiv:2609.08133v2` (*Sparse Data Augmentation for Optimization with Provable Guarantees*, Behrooz Tahmasebi and Melanie Weber).
 
 ### 1. Constrained Optimality Gap vs. Unprojected Iterates in Theorem 3.5 / Theorem B.12 / Corollary B.13
 
-- **Source location**: `main.tex` (`arXiv:2609.08133v1`), Assumption 3.4 (`\label{ass:initial-gap}`, lines `863–875`), Theorem 3.5 (`\label{thm:main}`, lines `877–922`), Theorem B.12 (`\label{thm:app-main}`, lines `2203–2271`), and Corollary B.13 (`\label{cor:app-main-complexity}`, lines `2273–2301`).
+- **Source location**: `main.tex` (`arXiv:2609.08133v2`), Assumption 3.4 (`\label{ass:initial-gap}`, lines `863–875`), Theorem 3.5 (`\label{thm:main}`, lines `877–922`), Theorem B.12 (`\label{thm:app-main}`, lines `2203–2271`), and Corollary B.13 (`\label{cor:app-main-complexity}`, lines `2273–2301`).
 - **Note**:
   In Section 2 (line `491`) and Section 3 (`\label{ass:gradient-rkhs}`, lines `687–720`; `\label{ass:initial-gap}`, lines `863–875`), the optimization domain is written as a subset $\Theta \subseteq \mathbb{R}^p$, and Assumption 3.4 bounds the domain-restricted initial optimality gap
   \[
@@ -31,7 +33,7 @@ This document records one mathematical statement discrepancy encountered when fo
 - **Title**: *Sparse Data Augmentation for Optimization with Provable Guarantees*
 - **Author(s)**: Behrooz Tahmasebi, Melanie Weber
 - **Copyright**: Copyright © 2026 Behrooz Tahmasebi, Melanie Weber (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2609.08133 (`arXiv:2609.08133v1`); IEEE Conference on Decision and Control (CDC) 2026
+- **Source**: https://arxiv.org/abs/2609.08133 (`arXiv:2609.08133v2`); IEEE Conference on Decision and Control (CDC) 2026
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` are an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.

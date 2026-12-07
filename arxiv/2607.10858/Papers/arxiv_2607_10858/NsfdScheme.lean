@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Achraf Zinihi, Matthias Ehrhardt, Moulay
    Rchid Sidi Ammi, "Structure-Preserving Neural ODEs via Nonstandard Finite Difference
-   Discretization", arXiv:2607.10858, https://arxiv.org/abs/2607.10858. Original paper copyright
+   Discretization", arXiv:2607.10858v1, https://arxiv.org/abs/2607.10858. Original paper copyright
    (c) 2026 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -30,16 +30,16 @@ import Mathlib.Analysis.Calculus.MeanValue
 /-!
 # NSFD Discretization for Gain-Loss Neural ODEs: Consistency, Positivity, and Differentiability
 
-This module formalizes Section 3 (`\label{S3}`) of Zinihi, Ehrhardt, and Sidi Ammi
+This module formalizes Section 3 of Zinihi, Ehrhardt, and Sidi Ammi
 (`arXiv:2607.10858`, July 2026):
-- the semi-implicit NSFD update `\eqref{E2}` and its closed-form rational realization `\eqref{E3}`
+- the semi-implicit NSFD update (Eq. (2)) and its closed-form rational realization (Eq. (3))
   for gain-loss Neural ODEs;
-- Proposition 1 (`\label{P1}`): first-order temporal consistency ($O(\Delta t^2)$ one-step
-  truncation error and $O(\Delta t)$ semi-implicit residual) for smooth solutions of `\eqref{E1}`;
-- Theorem 2 (`\label{T1}`): unconditional positivity preservation $x^n \in \mathbb{R}_+^d$ for all
+- Proposition 1: first-order temporal consistency ($O(\Delta t^2)$ one-step
+  truncation error and $O(\Delta t)$ semi-implicit residual) for smooth solutions of Eq. (1);
+- Theorem 2: unconditional positivity preservation $x^n \in \mathbb{R}_+^d$ for all
   $n \ge 0$ and arbitrary step sizes $\Delta t > 0$, together with boundedness on positively
   invariant subsets $\Omega \subset \mathbb{R}_+^d$;
-- Proposition 3 (`\label{P2}`): differentiability of the unrolled NSFD trajectory $x^n(\theta)$
+- Proposition 3: differentiability of the unrolled NSFD trajectory $x^n(\theta)$
   with respect to the network parameters $\theta$ for every $n \ge 0$.
 
 ## Main declarations
@@ -49,48 +49,50 @@ This module formalizes Section 3 (`\label{S3}`) of Zinihi, Ehrhardt, and Sidi Am
   `Papers.arxiv_2607_10858.softplusNsfdStep_denom_pos`,
   `Papers.arxiv_2607_10858.softplusNsfdIter`, `Papers.arxiv_2607_10858.softplusNsfdIter_zero`,
   `Papers.arxiv_2607_10858.softplusNsfdIter_succ`:
-  explicit rational NSFD layer `\eqref{E3}` for softplus gain-loss networks.
+  explicit rational NSFD layer (Eq. (3)) for softplus gain-loss networks.
 - `Papers.arxiv_2607_10858.proposition1_consistency`,
   `Papers.arxiv_2607_10858.proposition1_consistency_of_c1_rhs`,
   `Papers.arxiv_2607_10858.proposition1_residual_isBigO`:
-  Proposition 1 (`\label{P1}`), first-order consistency in time.
+  Proposition 1, first-order consistency in time.
 - `Papers.arxiv_2607_10858.theorem1_unconditional_positivity`,
   `Papers.arxiv_2607_10858.theorem1_softplus_unconditional_positivity`,
-  `Papers.arxiv_2607_10858.theorem1_invariant_boundedness`:
-  Theorem 2 (`\label{T1}`), unconditional positivity and boundedness.
+  `Papers.arxiv_2607_10858.theorem1_invariant_boundedness`,
+  `Papers.arxiv_2607_10858.theorem1_unbounded_invariant_counterexample`:
+  Theorem 2, unconditional positivity and boundedness.
 - `Papers.arxiv_2607_10858.proposition2_differentiability_oneStep`,
   `Papers.arxiv_2607_10858.proposition2_differentiability_iter`,
   `Papers.arxiv_2607_10858.proposition2_differentiability_iter_component`:
-  Proposition 3 (`\label{P2}`), parameter differentiability across unrolled NSFD steps.
+  Proposition 3, parameter differentiability across unrolled NSFD steps.
 
 ## Source correspondence
 
-- `\label{S3}` (`paper.tex`, lines 206–315): Section 3 overview.
-- `\label{E2}`, `\label{E3}` (`paper.tex`, lines 208–222): `softplusNsfdStep`,
+- Section 3 (`paper.tex`, lines 206–315): Section 3 overview.
+- Eq. (2), Eq. (3) (`paper.tex`, lines 208–222): `softplusNsfdStep`,
   `softplusNsfdStep_eq_iff`, `softplusNsfdIter`.
-- `\label{P1}` (`paper.tex`, lines 229–263): `proposition1_consistency`,
+- Proposition 1 (`paper.tex`, lines 229–263): `proposition1_consistency`,
   `proposition1_consistency_of_c1_rhs`, `proposition1_residual_isBigO`.
-- `\label{T1}` (`paper.tex`, lines 268–285): `theorem1_unconditional_positivity`,
+- Theorem 2 (`paper.tex`, lines 268–285): `theorem1_unconditional_positivity`,
   `theorem1_softplus_unconditional_positivity`, `theorem1_invariant_boundedness`.
-- `\label{P2}` and Remark 1 (`paper.tex`, lines 297–311): `proposition2_differentiability_oneStep`,
+- Proposition 3 and Remark 1 (`paper.tex`, lines 297–311): `proposition2_differentiability_oneStep`,
   `proposition2_differentiability_iter`, `proposition2_differentiability_iter_component`.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2607_10858
 
 open Filter Asymptotics NumericalAnalysis
 open scoped Topology
 
-/-! ### Softplus NSFD Layer (`\eqref{E2}` and `\eqref{E3}`) -/
+/-! ### Softplus NSFD Layer (Eq. (2) and Eq. (3)) -/
 
-/-- Closed-form explicit NSFD update `\eqref{E3}` for softplus-parameterized gain-loss
+/-- Closed-form explicit NSFD update (Eq. (3)) for softplus-parameterized gain-loss
 Neural ODEs:
 $$x_i^{\mathrm{new}} = \frac{x_i + \phi(\Delta t)\, G_{\theta, i}(x, t)}
 {1 + \phi(\Delta t)\, L_{\theta, i}(x, t)}.$$ -/
-noncomputable def softplusNsfdStep {Θ ι : Type*} (g l : Θ → (ι → ℝ) → ℝ → ι → ℝ)
-    (φ : ℝ → ℝ) (dt t : ℝ) (θ : Θ) (x : ι → ℝ) (i : ι) : ℝ :=
+@[expose] noncomputable def softplusNsfdStep {Θ ι : Type*}
+    (g l : Θ → (ι → ℝ) → ℝ → ι → ℝ) (φ : ℝ → ℝ) (dt t : ℝ) (θ : Θ) (x : ι → ℝ)
+    (i : ι) : ℝ :=
   nsfdGainLossStep (softplusGain g θ) (softplusLoss l θ) φ dt t x i
 
 /-- Function-level unfolding of `softplusNsfdStep`. -/
@@ -101,7 +103,6 @@ theorem softplusNsfdStep_def {Θ ι : Type*} (g l : Θ → (ι → ℝ) → ℝ 
   rfl
 
 /-- Pointwise evaluation of `softplusNsfdStep`. -/
-@[simp, grind =]
 theorem softplusNsfdStep_apply {Θ ι : Type*} (g l : Θ → (ι → ℝ) → ℝ → ι → ℝ)
     (φ : ℝ → ℝ) (dt t : ℝ) (θ : Θ) (x : ι → ℝ) (i : ι) :
     softplusNsfdStep g l φ dt t θ x i =
@@ -115,8 +116,8 @@ theorem softplusNsfdStep_denom_pos {Θ ι : Type*} (l : Θ → (ι → ℝ) → 
     0 < 1 + φ dt * softplusLoss l θ x t i := by
   linarith [mul_nonneg hφ (softplusLoss_nonneg l θ x t i)]
 
-/-- Equivalence between the explicit rational layer `softplusNsfdStep` (`\eqref{E3}`) and the
-semi-implicit finite difference relation (`\eqref{E2}`) whenever $\phi(\Delta t) > 0$. -/
+/-- Equivalence between the explicit rational layer `softplusNsfdStep` (Eq. (3)) and the
+semi-implicit finite difference relation (Eq. (2)) whenever $\phi(\Delta t) > 0$. -/
 theorem softplusNsfdStep_eq_iff {Θ ι : Type*} (g l : Θ → (ι → ℝ) → ℝ → ι → ℝ)
     {φ : ℝ → ℝ} {dt : ℝ} (hφ : 0 < φ dt) (t : ℝ) (θ : Θ) (x : ι → ℝ) (i : ι) (y : ℝ) :
     y = softplusNsfdStep g l φ dt t θ x i ↔
@@ -126,8 +127,9 @@ theorem softplusNsfdStep_eq_iff {Θ ι : Type*} (g l : Θ → (ι → ℝ) → �
 
 /-- Unrolled NSFD trajectory $x^n$ generated by the softplus gain-loss network from $x^0 = x_0$
 on the uniform grid $t_n = n \Delta t$. -/
-noncomputable def softplusNsfdIter {Θ ι : Type*} (g l : Θ → (ι → ℝ) → ℝ → ι → ℝ)
-    (φ : ℝ → ℝ) (dt : ℝ) (θ : Θ) (x₀ : ι → ℝ) : ℕ → ι → ℝ :=
+@[expose] noncomputable def softplusNsfdIter {Θ ι : Type*}
+    (g l : Θ → (ι → ℝ) → ℝ → ι → ℝ) (φ : ℝ → ℝ) (dt : ℝ) (θ : Θ) (x₀ : ι → ℝ) :
+    ℕ → ι → ℝ :=
   nsfdGainLossIter (softplusGain g θ) (softplusLoss l θ) φ dt x₀
 
 /-- Initial state $x^0 = x_0$ for `softplusNsfdIter`. -/
@@ -145,10 +147,10 @@ theorem softplusNsfdIter_succ {Θ ι : Type*} (g l : Θ → (ι → ℝ) → ℝ
       softplusNsfdStep g l φ dt ((n : ℝ) * dt) θ (softplusNsfdIter g l φ dt θ x₀ n) :=
   rfl
 
-/-! ### Proposition 1: First-Order Temporal Consistency (`\label{P1}`) -/
+/-! ### Proposition 1: First-Order Temporal Consistency -/
 
-/-- **Proposition 1 (`\label{P1}`, One-step truncation error)**:
-Let $\phi$ be an admissible NSFD denominator function and let $x$ be a solution of `\eqref{E1}`
+/-- **Proposition 1 (One-step truncation error)**:
+Let $\phi$ be an admissible NSFD denominator function and let $x$ be a solution of Eq. (1)
 on $[0, T]$ with $0 \le L_i(x(t), t)$. Whenever $s \mapsto x(s)_i$ is twice continuously
 differentiable at $t \in [0, T)$, the one-step local truncation error satisfies
 $$\tau_i(t, \Delta t) := x_i(t + \Delta t) -
@@ -166,10 +168,10 @@ theorem proposition1_consistency {ι : Type*}
   nsfdGainLossStep_oneStepError_isBigO_of_contDiffAt hφ hc2
     (hsol t ⟨ht.1, ht.2.le⟩ i) hL
 
-/-- **Proposition 1 (`\label{P1}`, Smooth right-hand side form)**:
-If $x$ solves `\eqref{E1}` on a neighborhood of $t \in [0, T)$ and the right-hand side
+/-- **Proposition 1 (Smooth right-hand side form)**:
+If $x$ solves Eq. (1) on a neighborhood of $t \in [0, T)$ and the right-hand side
 $s \mapsto G_i(x(s), s) - L_i(x(s), s) x_i(s)$ is continuously differentiable at $t$ (as holds when
-$G_i, L_i$ are $C^1$ and $x$ is $C^1$), then the NSFD scheme `\eqref{E3}` has $O(\Delta t^2)$
+$G_i, L_i$ are $C^1$ and $x$ is $C^1$), then the NSFD scheme (Eq. (3)) has $O(\Delta t^2)$
 one-step truncation error as $\Delta t \to 0^+$. -/
 theorem proposition1_consistency_of_c1_rhs {ι : Type*}
     {G L : (ι → ℝ) → ℝ → ι → ℝ} {φ : ℝ → ℝ} (hφ : IsNsfdDenominator φ)
@@ -225,9 +227,9 @@ theorem proposition1_consistency_of_c1_rhs {ι : Type*}
       rw [add_sub_cancel_left, Real.norm_eq_abs, abs_of_pos hdt.1]
       ring
 
-/-- **Proposition 1 (`\label{P1}`, Semi-implicit residual form)**:
+/-- **Proposition 1 (Semi-implicit residual form)**:
 Under the hypotheses of `proposition1_consistency`, substituting the exact solution $x(t)$ into
-the semi-implicit difference quotient `\eqref{E2}` yields an $O(\Delta t)$ consistency residual
+the semi-implicit difference quotient (Eq. (2)) yields an $O(\Delta t)$ consistency residual
 as $\Delta t \to 0^+$. -/
 theorem proposition1_residual_isBigO {ι : Type*}
     {G L : (ι → ℝ) → ℝ → ι → ℝ} {φ : ℝ → ℝ} (hφ : IsNsfdDenominator φ)
@@ -295,12 +297,12 @@ theorem proposition1_residual_isBigO {ι : Type*}
   field_simp [hφne, hden_ne]
   ring
 
-/-! ### Theorem 2: Unconditional Positivity and Boundedness (`\label{T1}`) -/
+/-! ### Theorem 2: Unconditional Positivity and Boundedness -/
 
-/-- **Theorem 2 (`\label{T1}`, Unconditional Positivity)**:
+/-- **Theorem 2 (Unconditional Positivity)**:
 Let $x^0 \in \mathbb{R}_+^\iota$. For any admissible NSFD denominator $\phi$, any nonnegative gain
 and loss rates $G, L \ge 0$ on $\mathbb{R}_+^\iota$, and **arbitrary** step size $\Delta t > 0$,
-the sequence generated by `\eqref{E3}` satisfies $x^n \in \mathbb{R}_+^\iota$ for all $n \ge 0$. -/
+the sequence generated by Eq. (3) satisfies $x^n \in \mathbb{R}_+^\iota$ for all $n \ge 0$. -/
 theorem theorem1_unconditional_positivity {ι : Type*}
     {G L : (ι → ℝ) → ℝ → ι → ℝ} {φ : ℝ → ℝ} (hφ : IsNsfdDenominator φ)
     (hGL : ∀ x : ι → ℝ, IsNonnegState x → ∀ t : ℝ, ∀ i : ι, 0 ≤ G x t i ∧ 0 ≤ L x t i)
@@ -308,7 +310,7 @@ theorem theorem1_unconditional_positivity {ι : Type*}
     IsNonnegState (nsfdGainLossIter G L φ dt x₀ n) :=
   nsfdGainLossIter_nonneg (hφ.nonneg hdt) hGL hx₀ n
 
-/-- **Theorem 2 (`\label{T1}`, Unconditional Positivity for Softplus Neural ODEs)**:
+/-- **Theorem 2 (Unconditional Positivity for Softplus Neural ODEs)**:
 For any unconstrained parameter vector $\theta \in \Theta$, any $x^0 \in \mathbb{R}_+^\iota$, any
 admissible NSFD denominator $\phi$, and any step size $\Delta t > 0$, the unrolled softplus NSFD
 sequence satisfies $x^n \in \mathbb{R}_+^\iota$ for all $n \ge 0$. -/
@@ -320,10 +322,12 @@ theorem theorem1_softplus_unconditional_positivity {Θ ι : Type*}
     (fun x _ t i ↦ ⟨softplusGain_nonneg g θ x t i, softplusLoss_nonneg l θ x t i⟩)
     hdt hx₀ n
 
-/-- **Theorem 2 (`\label{T1}`, Invariant-Set Preservation and Boundedness)**:
-If the NSFD scheme `\eqref{E3}` preserves a bounded subset $\Omega \subseteq \mathbb{R}_+^\iota$
+/-- **Theorem 2 (Invariant-Set Preservation and Boundedness)**:
+If the NSFD scheme (Eq. (3)) preserves a bounded subset $\Omega \subseteq \mathbb{R}_+^\iota$
 containing $x^0$, then $x^n \in \Omega$ for all $n \ge 0$ and the numerical trajectory
-$\{x^n : n \in \mathbb{N}\}$ is bounded. -/
+$\{x^n : n \in \mathbb{N}\}$ is bounded. Note that boundedness of $\Omega$ (assumed in the
+paper's proof at `paper.tex` line 280, though omitted from the statement at line 271) and
+$x^0 \in \Omega$ are both explicit necessary hypotheses. -/
 theorem theorem1_invariant_boundedness {ι : Type*}
     {G L : (ι → ℝ) → ℝ → ι → ℝ} {φ : ℝ → ℝ}
     {dt : ℝ} {Ω : Set (ι → ℝ)}
@@ -338,9 +342,69 @@ theorem theorem1_invariant_boundedness {ι : Type*}
   have hmem := nsfdGainLossIter_mem_of_mapsTo hinv hx₀ n
   exact ⟨hmem, hΩ_nonneg _ hmem⟩
 
-/-! ### Proposition 3: Differentiability with Respect to Parameters (`\label{P2}`) -/
+/-- Witness showing that neither boundedness of $\Omega$ nor $x^0 \in \Omega$ can be omitted
+from `theorem1_invariant_boundedness`: (1) $\Omega = \mathbb{R}_+^1$ is positively invariant and
+contains $x^0 = 0$ under $G = 1, L = 0$, yet the iterates $x^n = n$ are unbounded;
+(2) $\Omega = \{0\}$ is bounded and positively invariant under $G = 0, L = 0$, yet starting from
+$x^0 = 1 \in \mathbb{R}_+^1 \setminus \Omega$ leaves $\Omega$. -/
+theorem theorem1_unbounded_invariant_counterexample :
+    (let G : (Fin 1 → ℝ) → ℝ → Fin 1 → ℝ := fun _ _ _ ↦ 1
+     let L : (Fin 1 → ℝ) → ℝ → Fin 1 → ℝ := fun _ _ _ ↦ 0
+     let Ω : Set (Fin 1 → ℝ) := {x | IsNonnegState x}
+     let x₀ : Fin 1 → ℝ := fun _ ↦ 0
+     (∀ x ∈ Ω, IsNonnegState x) ∧ x₀ ∈ Ω ∧
+       (∀ n : ℕ, Set.MapsTo (nsfdGainLossStep G L id 1 ((n : ℝ) * 1)) Ω Ω) ∧
+       ¬ Bornology.IsBounded (Set.range (nsfdGainLossIter G L id 1 x₀))) ∧
+    (let G : (Fin 1 → ℝ) → ℝ → Fin 1 → ℝ := fun _ _ _ ↦ 0
+     let L : (Fin 1 → ℝ) → ℝ → Fin 1 → ℝ := fun _ _ _ ↦ 0
+     let Ω : Set (Fin 1 → ℝ) := {fun _ ↦ 0}
+     let x₀ : Fin 1 → ℝ := fun _ ↦ 1
+     (∀ x ∈ Ω, IsNonnegState x) ∧ Bornology.IsBounded Ω ∧ IsNonnegState x₀ ∧
+       (∀ n : ℕ, Set.MapsTo (nsfdGainLossStep G L id 1 ((n : ℝ) * 1)) Ω Ω) ∧
+       nsfdGainLossIter G L id 1 x₀ 0 ∉ Ω) := by
+  refine ⟨?_, ?_⟩
+  · dsimp only
+    refine ⟨fun _ hx ↦ hx, fun _ ↦ le_rfl, fun n x hx i ↦ ?_, ?_⟩
+    · simp only [nsfdGainLossStep_apply, id_eq]
+      have hxi : 0 ≤ x i := hx i
+      positivity
+    · intro hbdd
+      obtain ⟨C, hC⟩ := isBounded_iff_forall_norm_le.mp hbdd
+      have hiter : ∀ n : ℕ, nsfdGainLossIter (fun (_ : Fin 1 → ℝ) _ _ ↦ (1 : ℝ))
+          (fun _ _ _ ↦ 0) id 1 (fun _ ↦ 0) n = fun _ ↦ (n : ℝ) := by
+        intro n
+        induction n with
+        | zero => simp [nsfdGainLossIter_zero]
+        | succ n ih =>
+          ext i
+          simp [nsfdGainLossIter_succ, ih, nsfdGainLossStep_apply]
+      obtain ⟨N, hN⟩ := exists_nat_gt C
+      have hmem : (fun _ : Fin 1 ↦ (N : ℝ)) ∈
+          Set.range (nsfdGainLossIter (fun (_ : Fin 1 → ℝ) _ _ ↦ (1 : ℝ))
+            (fun _ _ _ ↦ 0) id 1 (fun _ ↦ 0)) := ⟨N, hiter N⟩
+      have hle := hC _ hmem
+      have hnorm : (N : ℝ) ≤ ‖fun _ : Fin 1 ↦ (N : ℝ)‖ := by
+        have h0 : ‖(N : ℝ)‖ ≤ ‖fun _ : Fin 1 ↦ (N : ℝ)‖ := norm_le_pi_norm (fun _ ↦ (N : ℝ)) 0
+        rw [Real.norm_eq_abs, abs_of_nonneg (Nat.cast_nonneg N)] at h0
+        exact h0
+      linarith
+  · dsimp only
+    refine ⟨fun x hx ↦ ?_, Bornology.isBounded_singleton, fun _ ↦ zero_le_one, fun n x hx ↦ ?_, ?_⟩
+    · rw [Set.mem_singleton_iff] at hx
+      subst hx
+      exact fun _ ↦ le_rfl
+    · rw [Set.mem_singleton_iff] at hx ⊢
+      subst hx
+      ext i
+      simp [nsfdGainLossStep_apply]
+    · simp only [nsfdGainLossIter_zero, Set.mem_singleton_iff]
+      intro h0
+      have := congrFun h0 0
+      norm_num at this
 
-/-- **Proposition 3 (`\label{P2}`, One-step parameter differentiability)**:
+/-! ### Proposition 3: Differentiability with Respect to Parameters -/
+
+/-- **Proposition 3 (One-step parameter differentiability)**:
 For fixed state $x$ and time $t$, if $\theta \mapsto g_{\theta, i}(x, t)$ and
 $\theta \mapsto \ell_{\theta, i}(x, t)$ are differentiable on $\Theta$ and $\phi(\Delta t) \ge 0$,
 then the updated state component $\theta \mapsto x_i^{\mathrm{new}}(\theta)$ is differentiable
@@ -361,7 +425,7 @@ theorem proposition2_differentiability_oneStep {Θ ι : Type*}
   simpa only [softplusNsfdStep_apply, div_eq_mul_inv] using
     hnum.fun_mul (hden.fun_inv fun θ ↦ (softplusNsfdStep_denom_pos l hφ θ x t i).ne')
 
-/-- **Proposition 3 (`\label{P2}`, Unrolled trajectory differentiability)**:
+/-- **Proposition 3 (Unrolled trajectory differentiability)**:
 If $g_{\theta, i}$ and $\ell_{\theta, i}$ are jointly differentiable in $(\theta, x)$ at each
 grid time $t_n = n \Delta t$ and $\phi(\Delta t) \ge 0$, then for every $n \ge 0$ the unrolled
 NSFD trajectory $\theta \mapsto x^n(\theta)$ is differentiable with respect to $\theta$ (allowing
@@ -404,7 +468,7 @@ theorem proposition2_differentiability_iter {Θ ι : Type*} [Finite ι]
     simpa only [softplusNsfdIter_succ, softplusNsfdStep_apply, div_eq_mul_inv] using
       hnum.fun_mul (hden.fun_inv fun θ ↦ (softplusNsfdStep_denom_pos l hφ θ _ _ i).ne')
 
-/-- Componentwise corollary of Proposition 3 (`\label{P2}`): for every $n \ge 0$ and every
+/-- Componentwise corollary of Proposition 3: for every $n \ge 0$ and every
 compartment $i \in \iota$, $\theta \mapsto x_i^n(\theta)$ is differentiable on $\Theta$. -/
 theorem proposition2_differentiability_iter_component {Θ ι : Type*} [Finite ι]
     [NormedAddCommGroup Θ] [NormedSpace ℝ Θ]

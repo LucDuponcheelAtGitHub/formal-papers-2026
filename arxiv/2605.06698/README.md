@@ -1,6 +1,8 @@
 # A fixed point iteration method for the arctangent with any odd order of convergence based on sine and cosine
 
-Lean 4 formalization of Alois Schiessl, *"A fixed point iteration method for the arctangent with any odd order of convergence based on sine and cosine"* (`arXiv:2605.06698v1`; bilingual English pp. 1–16 and German pp. 17–32, mapping theorem labels 1:1 across both versions).
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
+Lean 4 formalization of Alois Schiessl, *"A fixed point iteration method for the arctangent with any odd order of convergence based on sine and cosine"* (`arXiv:2605.06698v2`; bilingual English pp. 1–16 and German pp. 17–32, mapping theorem labels 1:1 across both versions).
 
 ## Formalization Notes
 
@@ -17,7 +19,7 @@ Lean 4 formalization of Alois Schiessl, *"A fixed point iteration method for the
 - **Title**: *A fixed point iteration method for the arctangent with any odd order of convergence based on sine and cosine*
 - **Author(s)**: Alois Schiessl
 - **Copyright**: Copyright © 2026 Alois Schiessl (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2605.06698 (`arXiv:2605.06698v1`); arXiv math.GM (2026)
+- **Source**: https://arxiv.org/abs/2605.06698 (`arXiv:2605.06698v2`); arXiv math.GM (2026)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` is an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.

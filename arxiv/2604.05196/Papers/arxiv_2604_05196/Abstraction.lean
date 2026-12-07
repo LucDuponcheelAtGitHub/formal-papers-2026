@@ -55,10 +55,12 @@ standard Lean axioms.
   $|\mathcal{V}(\check{x}_{1:n}, \sqrt{2\delta})| \le \delta n / 2$.
 * `Papers.arxiv_2604_05196.thm_apprx_simul`,
   `Papers.arxiv_2604_05196.thm_apprx_simul_of_absDiscretization`,
-  `Papers.arxiv_2604_05196.approxSimulates_abs_to_concrete`: the $\delta$-approximate simulation
-  theorem $\mathcal{T}(\check{x}_{\mathrm{init}}, \theta) \preceq_\delta
-  \mathcal{T}^{\mathrm{ab}}(\check{x}^{\mathrm{ab}}_{\mathrm{init}}, \theta^{\mathrm{ab}})$ and its
-  symmetric counterpart when the abstract trajectory satisfies the threshold margin condition.
+  `Papers.arxiv_2604_05196.approxSimulates_abs_to_concrete`,
+  `Papers.arxiv_2604_05196.not_thm_apprx_simul_without_stochastic_W_ab`: the $\delta$-approximate
+  simulation theorem $\mathcal{T}(\check{x}_{\mathrm{init}}, \theta) \preceq_\delta
+  \mathcal{T}^{\mathrm{ab}}(\check{x}^{\mathrm{ab}}_{\mathrm{init}}, \theta^{\mathrm{ab}})$, its
+  symmetric counterpart when the abstract trajectory satisfies the threshold margin condition, and
+  a counterexample showing necessity of $W^{\mathrm{ab}} \in \mathcal{S}_n$ (Assumption 1, item 3).
 
 ## Source correspondence
 
@@ -72,10 +74,11 @@ standard Lean axioms.
 * Section III, Near-Threshold Index Set, Assumption 2, and Theorem 1 (`root.tex`, lines 390–435,
   Equations (9)–(11)): `nearThresholdFinset`, `ThresholdMargin`,
   `normHammingDist_quantize_le_of_norm_sub_le`, `norm_fstHalf_fjStatePath_sub_le_delta_sqrt`,
-  `thm_apprx_simul`, `thm_apprx_simul_of_absDiscretization`, `approxSimulates_abs_to_concrete`.
+  `thm_apprx_simul`, `thm_apprx_simul_of_absDiscretization`, `approxSimulates_abs_to_concrete`,
+  `not_thm_apprx_simul_without_stochastic_W_ab`.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2604_05196
 
@@ -87,7 +90,7 @@ open scoped Matrix Matrix.Norms.L2Operator
 /-- The scalar midpoint discretization grid
 $\{\frac{1}{2 d_x}, \frac{3}{2 d_x}, \dots, \frac{2 d_x - 1}{2 d_x}\} \subseteq [0, 1]$ for initial
 opinions with resolution parameter $d_x \in \mathbb{N}$. -/
-def initGridCoord (dx : ℕ) : Set ℝ :=
+@[expose] def initGridCoord (dx : ℕ) : Set ℝ :=
   {r : ℝ | ∃ k < dx, r = (2 * (k : ℝ) + 1) / (2 * (dx : ℝ))}
 
 theorem initGridCoord_def (dx : ℕ) :
@@ -99,7 +102,7 @@ theorem mem_initGridCoord_iff {dx : ℕ} {r : ℝ} :
 
 /-- The $n$-dimensional initial-opinion grid
 $\{\frac{1}{2 d_x}, \frac{3}{2 d_x}, \dots, \frac{2 d_x - 1}{2 d_x}\}^n \subseteq \mathbb{R}^n$. -/
-def initGridVec (n dx : ℕ) : Set (EuclideanSpace ℝ (Fin n)) :=
+@[expose] def initGridVec (n dx : ℕ) : Set (EuclideanSpace ℝ (Fin n)) :=
   {x | ∀ i : Fin n, x i ∈ initGridCoord dx}
 
 theorem initGridVec_def (n dx : ℕ) :
@@ -112,7 +115,7 @@ theorem mem_initGridVec_iff {n dx : ℕ} {x : EuclideanSpace ℝ (Fin n)} :
 /-- The abstract initial state grid
 $\mathcal{X}^{\mathrm{ab}}_0(d_x) = \mathrm{dup}(\{\frac{1}{2 d_x}, \frac{3}{2 d_x}, \dots,
 \frac{2 d_x - 1}{2 d_x}\}^n) \subseteq \mathbb{R}^{2n}$. -/
-def absInitStates (n dx : ℕ) : Set (EuclideanSpace ℝ (Fin n ⊕ Fin n)) :=
+@[expose] def absInitStates (n dx : ℕ) : Set (EuclideanSpace ℝ (Fin n ⊕ Fin n)) :=
   dupSet (initGridVec n dx)
 
 theorem absInitStates_def (n dx : ℕ) :
@@ -125,7 +128,7 @@ theorem mem_absInitStates_iff {n dx : ℕ} {xchk : EuclideanSpace ℝ (Fin n ⊕
 /-- The scalar stubbornness discretization grid
 $\mathcal{L}(d_\lambda) = \{0, \frac{1}{d_\lambda}, \dots, \frac{d_\lambda - 1}{d_\lambda}, 1\}
 \subseteq [0, 1]$ with resolution parameter $d_\lambda \in \mathbb{N}$. -/
-def stubbornGridCoord (dlambda : ℕ) : Set ℝ :=
+@[expose] def stubbornGridCoord (dlambda : ℕ) : Set ℝ :=
   {r : ℝ | ∃ k ≤ dlambda, r = (k : ℝ) / (dlambda : ℝ)}
 
 theorem stubbornGridCoord_def (dlambda : ℕ) :
@@ -137,7 +140,7 @@ theorem mem_stubbornGridCoord_iff {dlambda : ℕ} {r : ℝ} :
 
 /-- The $n$-agent discretized stubbornness parameter set
 $\Theta^{\mathrm{ab}}_\lambda = \mathcal{L}(d_\lambda)^n$. -/
-def absStubbornSet (n dlambda : ℕ) : Set (Fin n → ℝ) :=
+@[expose] def absStubbornSet (n dlambda : ℕ) : Set (Fin n → ℝ) :=
   {lam | ∀ i : Fin n, lam i ∈ stubbornGridCoord dlambda}
 
 theorem absStubbornSet_def (n dlambda : ℕ) :
@@ -151,7 +154,7 @@ theorem mem_absStubbornSet_iff {n dlambda : ℕ} {lam : Fin n → ℝ} :
 /-- The abstract parameter set
 $\Theta^{\mathrm{ab}} = \Theta^{\mathrm{ab}}_\lambda \times \{W^{\mathrm{ab}}\}$ with stubbornness
 resolution $d_\lambda$ and fixed abstract weight matrix $W^{\mathrm{ab}}$. -/
-def absParamSet (n dlambda : ℕ) (W_ab : Matrix (Fin n) (Fin n) ℝ) : Set (FJParams n) :=
+@[expose] def absParamSet (n dlambda : ℕ) (W_ab : Matrix (Fin n) (Fin n) ℝ) : Set (FJParams n) :=
   {θ | θ.1 ∈ absStubbornSet n dlambda ∧ θ.2 = W_ab}
 
 theorem absParamSet_def (n dlambda : ℕ) (W_ab : Matrix (Fin n) (Fin n) ℝ) :
@@ -398,7 +401,7 @@ $\mathcal{T}^{\mathrm{ab}}$: positive resolution integers $d_x, d_\lambda \ge 1$
 matrix perturbation bound $\varepsilon_w \ge 0$, $X^{\mathrm{ab}}_0 \subseteq
 \mathcal{X}^{\mathrm{ab}}_0(d_x)$, and $W^{\mathrm{ab}} \in \mathcal{S}_n$ satisfying
 $\|W^{\mathrm{ab}} - W\| \le \varepsilon_w$. -/
-def AbsDiscretization {n : ℕ} (dx dlambda : ℕ) (eps_w : ℝ)
+@[expose] def AbsDiscretization {n : ℕ} (dx dlambda : ℕ) (eps_w : ℝ)
     (W W_ab : Matrix (Fin n) (Fin n) ℝ)
     (X0_ab : Set (EuclideanSpace ℝ (Fin n ⊕ Fin n))) : Prop :=
   1 ≤ dx ∧ 1 ≤ dlambda ∧ 0 ≤ eps_w ∧
@@ -429,7 +432,7 @@ theorem absDiscretization_iff {n : ℕ} {dx dlambda : ℕ} {eps_w : ℝ}
 
 /-- The per-step state approximation error quantity
 $\varepsilon_x = \frac{\|W\| + 1}{2 d_\lambda} + \frac{1}{2 d_x} + \varepsilon_w$. -/
-noncomputable def epsX {n : ℕ} (W : Matrix (Fin n) (Fin n) ℝ) (dx dlambda : ℕ)
+@[expose] noncomputable def epsX {n : ℕ} (W : Matrix (Fin n) (Fin n) ℝ) (dx dlambda : ℕ)
     (eps_w : ℝ) : ℝ :=
   (‖W‖ + 1) / (2 * (dlambda : ℝ)) + 1 / (2 * (dx : ℝ)) + eps_w
 
@@ -796,7 +799,7 @@ theorem lem_apprx_sSup_of_absDiscretization {n dx dlambda : ℕ}
 /-- The finite set $\mathcal{V}(x, \eta) = \{i \in \mathcal{V} : |x_i - \gamma| \le \eta\}$ of
 agents whose opinion entries in $x \in \mathbb{R}^n$ lie within $\eta$ of the quantization
 threshold $\gamma$. -/
-noncomputable def nearThresholdFinset {n : ℕ} (γ : ℝ) (x : EuclideanSpace ℝ (Fin n))
+@[expose] noncomputable def nearThresholdFinset {n : ℕ} (γ : ℝ) (x : EuclideanSpace ℝ (Fin n))
     (η : ℝ) : Finset (Fin n) := by
   classical
   exact Finset.univ.filter (fun i : Fin n ↦ |x i - γ| ≤ η)
@@ -812,7 +815,7 @@ theorem mem_nearThresholdFinset_iff {n : ℕ} {γ : ℝ} {x : EuclideanSpace ℝ
 $\check{x} \in \mathcal{X}_{\mathrm{res}}(\check{x}_{\mathrm{init}}, \theta)$, at most
 $\delta n / 2$ agents have opinions within $\sqrt{2\delta}$ of the quantization threshold $\gamma$,
 i.e., $|\mathcal{V}(\check{x}_{1:n}, \sqrt{2\delta})| \le \delta n / 2$. -/
-def ThresholdMargin {n : ℕ} (γ : ℝ) (xchk_init : EuclideanSpace ℝ (Fin n ⊕ Fin n))
+@[expose] def ThresholdMargin {n : ℕ} (γ : ℝ) (xchk_init : EuclideanSpace ℝ (Fin n ⊕ Fin n))
     (θ : FJParams n) (δ : ℝ) : Prop :=
   0 < δ ∧
   ∀ xchk ∈ fjVisitedStates xchk_init θ,
@@ -1115,5 +1118,170 @@ theorem approxSimulates_abs_to_concrete {n dx dlambda : ℕ} (γ : ℝ)
     rw [fjTransition_rel, fjRel_iff] at hrel
     subst hrel
     refine ⟨fjStatePath θ.1 θ.2 xchk_init (t + 1), rfl, ⟨t + 1, rfl⟩⟩
+
+private theorem exists_pow_lt_of_lt_one {a ε : ℝ} (ha0 : 0 < a) (ha1 : a < 1) (hε : 0 < ε) :
+    ∃ t : ℕ, a ^ t < ε := by
+  have hr : 0 < (1 - a) / a := by positivity
+  obtain ⟨t, ht⟩ := exists_nat_gt ((1 / ε) / ((1 - a) / a))
+  refine ⟨t, ?_⟩
+  have h1 : 1 / ε < (t : ℝ) * ((1 - a) / a) := (div_lt_iff₀ hr).mp ht
+  have hbern : 1 + (t : ℝ) * ((1 - a) / a) ≤ (1 + (1 - a) / a) ^ t :=
+    one_add_mul_le_pow (by linarith) t
+  have hinv : 1 + (1 - a) / a = a⁻¹ := by field_simp [ne_of_gt ha0]; ring
+  rw [hinv, inv_pow] at hbern
+  have hlt : 1 / ε < (a ^ t)⁻¹ := by linarith
+  have hpow_pos : 0 < a ^ t := pow_pos ha0 t
+  rw [one_div, inv_lt_inv₀ hε hpow_pos] at hlt
+  exact hlt
+
+/-- Counterexample showing that $W^{\mathrm{ab}} \in \mathcal{S}_n$ (Assumption 1, item 3) is
+mathematically necessary for Theorem 1 (`thm_apprx_simul`), even at the standard threshold
+$\gamma = 1/2$ with $n = 2$, $W = I_2 \in \mathcal{S}_2$, and all remaining hypotheses of
+Assumptions 1–2 and Equations (5)–(11) satisfied: without stochasticity of $W^{\mathrm{ab}}$, the
+abstract trajectory leaves $\mathcal{I}^2$ and exceeds the state proximity bound
+$\delta \sqrt{n}$. -/
+theorem not_thm_apprx_simul_without_stochastic_W_ab :
+    ∃ (n dx dlambda : ℕ) (γ δ eps_w : ℝ)
+      (xchk_init xchk_ab_init : EuclideanSpace ℝ (Fin n ⊕ Fin n))
+      (θ θ_ab : FJParams n) (W_ab : Matrix (Fin n) (Fin n) ℝ),
+      0 < n ∧ γ = 1 / 2 ∧
+      xchk_init ∈ dupSet (UnitCube n) ∧
+      θ ∈ FJParamSet n ∧
+      1 ≤ dx ∧ 1 ≤ dlambda ∧ 0 ≤ eps_w ∧
+      xchk_ab_init ∈ absInitStates n dx ∧
+      θ_ab ∈ absParamSet n dlambda W_ab ∧
+      ‖W_ab - θ.2‖ ≤ eps_w ∧
+      ‖fstHalf xchk_init - fstHalf xchk_ab_init‖ ≤ Real.sqrt (n : ℝ) / (2 * (dx : ℝ)) ∧
+      ‖(Matrix.diagonal θ.1 : Matrix (Fin n) (Fin n) ℝ) - Matrix.diagonal θ_ab.1‖ ≤
+        1 / (2 * (dlambda : ℝ)) ∧
+      ThresholdMargin γ xchk_init θ δ ∧
+      1 / (2 * δ) ≤ (dx : ℝ) ∧
+      ‖(1 - Matrix.diagonal θ.1) * θ.2‖ < 1 ∧
+      epsX θ.2 dx dlambda eps_w ≤ (1 - ‖(1 - Matrix.diagonal θ.1) * θ.2‖) * δ ∧
+      ¬ ApproxSimulates (fjTransition γ xchk_init θ) (fjTransition γ xchk_ab_init θ_ab) δ := by
+  let x0 : EuclideanSpace ℝ (Fin 2) := WithLp.toLp 2 ![1, 1]
+  let c0 : ℝ := 1 - 1 / (2 * (65536 : ℝ))
+  let x0_ab : EuclideanSpace ℝ (Fin 2) := WithLp.toLp 2 ![c0, c0]
+  let lam : Fin 2 → ℝ := fun _ ↦ 1 / 64
+  let W : Matrix (Fin 2) (Fin 2) ℝ := 1
+  let W_ab : Matrix (Fin 2) (Fin 2) ℝ := (1 + 31 / 32768 : ℝ) • (1 : Matrix (Fin 2) (Fin 2) ℝ)
+  refine ⟨2, 65536, 65536, 1 / 2, 1 / 16, 31 / 32768, dupVec x0, dupVec x0_ab, (lam, W),
+    (lam, W_ab), W_ab, by omega, rfl, ?_, ?_, by omega, by omega, by norm_num, ?_, ?_, ?_, ?_,
+    ?_, ?_, by norm_num, ?_, ?_, ?_⟩
+  · refine ⟨x0, fun i ↦ ?_, rfl⟩
+    fin_cases i <;> simp [x0]
+  · refine ⟨fun _ ↦ by simp [lam]; norm_num, ?_⟩
+    rw [mem_stochasticMatrices_iff]
+    exact ⟨fun i j ↦ by fin_cases i <;> fin_cases j <;> simp [W],
+      fun i ↦ by fin_cases i <;> simp [W, Fin.sum_univ_two]⟩
+  · refine ⟨x0_ab, fun i ↦ ?_, rfl⟩
+    refine ⟨65535, by omega, ?_⟩
+    fin_cases i <;> simp [x0_ab, c0] <;> norm_num
+  · refine ⟨fun _ ↦ ⟨1024, by omega, by simp [lam]; norm_num⟩, rfl⟩
+  · have hsub : W_ab - W = Matrix.diagonal (fun _ : Fin 2 ↦ (31 / 32768 : ℝ)) := by
+      ext i j; fin_cases i <;> fin_cases j <;> simp [W_ab, W]
+    rw [hsub, Matrix.l2_opNorm_diagonal, pi_norm_le_iff_of_nonneg (by norm_num)]
+    intro _; simp
+  · rw [fstHalf_dupVec, fstHalf_dupVec]
+    have hsq : ‖x0 - x0_ab‖ ^ 2 = (Real.sqrt (2 : ℝ) / (2 * (65536 : ℝ))) ^ 2 := by
+      rw [EuclideanSpace.norm_sq_eq, Fin.sum_univ_two, div_pow, Real.sq_sqrt (by norm_num)]
+      simp only [PiLp.sub_apply, x0, x0_ab, c0, Matrix.cons_val_zero, Matrix.cons_val_one,
+        Real.norm_eq_abs]
+      norm_num
+    nlinarith [norm_nonneg (x0 - x0_ab),
+      show (0 : ℝ) ≤ Real.sqrt (2 : ℝ) / (2 * (65536 : ℝ)) by positivity]
+  · simp
+  · rw [thresholdMargin_iff_forall_time]
+    refine ⟨by norm_num, fun t ↦ ?_⟩
+    have hstat : fjTrajectory lam W x0 t = x0 := by
+      induction t with
+      | zero => rfl
+      | succ k ih =>
+        ext i; rw [fjTrajectory_succ, ih, fjStep_apply]; simp [W]; ring
+    rw [fstHalf_fjStatePath_dupVec, hstat]
+    have hempty : nearThresholdFinset (1 / 2) x0 (Real.sqrt (2 * (1 / 16 : ℝ))) = ∅ := by
+      rw [Finset.eq_empty_iff_forall_notMem]
+      intro i hi
+      rw [mem_nearThresholdFinset_iff] at hi
+      have hsq : (Real.sqrt (2 * (1 / 16 : ℝ))) ^ 2 = 1 / 8 := by
+        rw [Real.sq_sqrt (by norm_num)]; norm_num
+      have hlt : Real.sqrt (2 * (1 / 16 : ℝ)) < 1 / 2 := by
+        nlinarith [Real.sqrt_nonneg (2 * (1 / 16 : ℝ))]
+      have hx : |x0 i - 1 / 2| = 1 / 2 := by fin_cases i <;> simp [x0] <;> norm_num
+      linarith
+    rw [hempty]; simp
+  · have hM : (1 - Matrix.diagonal lam) * W = Matrix.diagonal (fun _ : Fin 2 ↦ (63 / 64 : ℝ)) := by
+      ext i j; fin_cases i <;> fin_cases j <;> simp [lam, W] <;> norm_num
+    rw [hM, Matrix.l2_opNorm_diagonal]
+    have hle : ‖(fun _ : Fin 2 ↦ (63 / 64 : ℝ))‖ ≤ 63 / 64 := by
+      rw [pi_norm_le_iff_of_nonneg (by norm_num)]; intro _; simp
+    linarith
+  · have hW_norm : ‖W‖ ≤ 1 := by
+      have hW_d : W = Matrix.diagonal (fun _ : Fin 2 ↦ (1 : ℝ)) := by
+        ext i j; fin_cases i <;> fin_cases j <;> simp [W]
+      rw [hW_d, Matrix.l2_opNorm_diagonal, pi_norm_le_iff_of_nonneg zero_le_one]; intro _; simp
+    have hM_norm : ‖(1 - Matrix.diagonal lam) * W‖ ≤ 63 / 64 := by
+      have hM : (1 - Matrix.diagonal lam) * W =
+          Matrix.diagonal (fun _ : Fin 2 ↦ (63 / 64 : ℝ)) := by
+        ext i j; fin_cases i <;> fin_cases j <;> simp [lam, W] <;> norm_num
+      rw [hM, Matrix.l2_opNorm_diagonal, pi_norm_le_iff_of_nonneg (by norm_num)]; intro _; simp
+    rw [epsX_def]
+    nlinarith
+  · intro hsim
+    let a : ℝ := (63 / 64 : ℝ) * (1 + 31 / 32768)
+    let b : ℝ := (1 / 64 : ℝ) * c0
+    let xstar : ℝ := b / (1 - a)
+    have ha0 : 0 < a := by norm_num [a]
+    have ha1 : a < 1 := by norm_num [a]
+    have hxstar_gt : 1 + 1 / 16 < xstar := by norm_num [xstar, a, b, c0]
+    have hgap_pos : 0 < xstar - c0 := by norm_num [xstar, a, b, c0]
+    have htraj_ab : ∀ (t : ℕ) (i : Fin 2),
+        fjTrajectory lam W_ab x0_ab t i = xstar - a ^ t * (xstar - c0) := by
+      intro t
+      induction t with
+      | zero =>
+        intro i; fin_cases i <;> simp [x0_ab, c0]
+      | succ k ih =>
+        intro i
+        rw [fjTrajectory_succ, fjStep_apply]
+        have hmul : (W_ab *ᵥ (fjTrajectory lam W_ab x0_ab k).ofLp) i =
+            (1 + 31 / 32768 : ℝ) * fjTrajectory lam W_ab x0_ab k i := by
+          fin_cases i <;> simp [W_ab, Matrix.mulVec, dotProduct, Fin.sum_univ_two]
+        have hx0_i : x0_ab i = c0 := by fin_cases i <;> rfl
+        rw [hmul, ih i, hx0_i]
+        have hfix : a * xstar + b = xstar := by
+          dsimp only [xstar]; field_simp [ne_of_gt (sub_pos.mpr ha1)]; ring
+        have hstep : (1 - lam i) * ((1 + 31 / 32768 : ℝ) * (xstar - a ^ k * (xstar - c0))) +
+            lam i * c0 = a * (xstar - a ^ k * (xstar - c0)) + b := by
+          simp only [lam, a, b]; ring
+        rw [hstep]
+        calc a * (xstar - a ^ k * (xstar - c0)) + b
+            = (a * xstar + b) - (a * a ^ k) * (xstar - c0) := by ring
+          _ = xstar - a ^ (k + 1) * (xstar - c0) := by rw [hfix, ← pow_succ']
+    have htraj_c : ∀ t : ℕ, fjTrajectory lam W x0 t = x0 := by
+      intro t; induction t with
+      | zero => rfl
+      | succ k ih => ext i; rw [fjTrajectory_succ, ih, fjStep_apply]; simp [W]; ring
+    obtain ⟨t, ht⟩ := exists_pow_lt_of_lt_one ha0 ha1
+      (show 0 < (xstar - (1 + 1 / 16)) / (xstar - c0) by positivity)
+    have hpow_lt : a ^ t * (xstar - c0) < xstar - (1 + 1 / 16) :=
+      (lt_div_iff₀ hgap_pos).mp ht
+    have hgt : ∀ i : Fin 2, 1 + 1 / 16 < fjTrajectory lam W_ab x0_ab t i := fun i ↦ by
+      rw [htraj_ab t i]; linarith
+    have hbd := (approxSimulates_fjTransition_bound (1 / 2) (dupVec x0) (dupVec x0_ab)
+      (lam, W) (lam, W_ab) (1 / 16) hsim t).1
+    rw [fstHalf_fjStatePath_dupVec, fstHalf_fjStatePath_dupVec, htraj_c t] at hbd
+    have hsq_le : ‖x0 - fjTrajectory lam W_ab x0_ab t‖ ^ 2 ≤ ((1 / 16 : ℝ) * Real.sqrt 2) ^ 2 := by
+      nlinarith [norm_nonneg (x0 - fjTrajectory lam W_ab x0_ab t),
+        show (0 : ℝ) ≤ (1 / 16 : ℝ) * Real.sqrt 2 by positivity]
+    rw [EuclideanSpace.norm_sq_eq, Fin.sum_univ_two, mul_pow, Real.sq_sqrt (by norm_num)] at hsq_le
+    have h0 : 1 / 16 < ‖(x0 - fjTrajectory lam W_ab x0_ab t) 0‖ := by
+      rw [PiLp.sub_apply, Real.norm_eq_abs]; have := hgt 0
+      rw [show x0 0 = 1 from rfl, abs_of_neg (by linarith)]; linarith
+    have h1 : 1 / 16 < ‖(x0 - fjTrajectory lam W_ab x0_ab t) 1‖ := by
+      rw [PiLp.sub_apply, Real.norm_eq_abs]; have := hgt 1
+      rw [show x0 1 = 1 from rfl, abs_of_neg (by linarith)]; linarith
+    nlinarith [sq_nonneg (‖(x0 - fjTrajectory lam W_ab x0_ab t) 0‖ - 1 / 16),
+      sq_nonneg (‖(x0 - fjTrajectory lam W_ab x0_ab t) 1‖ - 1 / 16)]
 
 end Papers.arxiv_2604_05196

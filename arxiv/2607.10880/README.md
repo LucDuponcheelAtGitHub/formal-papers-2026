@@ -1,10 +1,12 @@
-# First-Order Modal Logic in HOL: Deep and Shallow Embeddings with Automated Faithfulness (`arXiv:2607.10880v1`)
+# First-Order Modal Logic in HOL: Deep and Shallow Embeddings with Automated Faithfulness (`arXiv:2607.10880v2`)
+
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
 
 Lean 4 formalization of the preprint:
 
 - **Authors**: Christoph Benzmüller, Daniel Kirchner
 - **Title**: *First-Order Modal Logic in HOL: Deep and Shallow Embeddings with Automated Faithfulness (Extended Preprint)*
-- **Source**: [arXiv:2607.10880v1](https://arxiv.org/abs/2607.10880) (cs.AI, math.LO; companion Isabelle/HOL theories `MinFMLinHOL_*.thy` in `anc/`)
+- **Source**: [arXiv:2607.10880v2](https://arxiv.org/abs/2607.10880) (cs.AI, math.LO; companion Isabelle/HOL theories `MinFMLinHOL_*.thy` in `anc/`)
 - **Verification scope**: Complete formalization of all definitions, intermediate lemmas, theorems, countermodel refutations, and frame correspondences in the paper and ancillary Isabelle/HOL theories, proved under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`) with zero `sorry`s and zero external megatheorems.
 
 ## Overview & Module Map
@@ -49,7 +51,7 @@ The Lean 4 module tree lives under `Papers.arxiv_2607_10880` and uses canonical 
 - **Title**: *First-Order Modal Logic in HOL: Deep and Shallow Embeddings with Automated Faithfulness (Extended Preprint)*
 - **Author(s)**: Christoph Benzmüller, Daniel Kirchner
 - **Copyright**: Copyright © 2026 by the authors (`\copyrightyear{2026}`)
-- **Source**: https://arxiv.org/abs/2607.10880 (`arXiv:2607.10880v1`); arXiv cs.AI (2026)
+- **Source**: https://arxiv.org/abs/2607.10880 (`arXiv:2607.10880v2`); arXiv cs.AI (2026)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` are an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.

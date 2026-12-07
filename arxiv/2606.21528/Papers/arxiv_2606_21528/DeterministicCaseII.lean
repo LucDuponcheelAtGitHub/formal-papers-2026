@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Motahareh Sohrabi, Jianxin You, Simon
    Lacoste-Julien, Eduard Gorbunov, Gauthier Gidel, "Accelerated and Stable Convergence with
-   Anchored Generalized Optimistic Method", arXiv:2606.21528v1, https://arxiv.org/abs/2606.21528.
+   Anchored Generalized Optimistic Method", arXiv:2606.21528v2, https://arxiv.org/abs/2606.21528.
    Original paper copyright (c) 2026 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -18,7 +18,7 @@ public import Papers.arxiv_2606_21528.Deterministic
 
 Formalization of Case II ($\eta_k = (1 - \beta_k)\gamma_\ast$, larger exploration step schedule)
 of the Generalized Optimistic Method with Anchoring (GOMA) from Sohrabi, You, Lacoste-Julien,
-Gorbunov, and Gidel (`arXiv:2606.21528v1`).
+Gorbunov, and Gidel (`arXiv:2606.21528v2`).
 
 ## Main declarations
 
@@ -36,7 +36,7 @@ Gorbunov, and Gidel (`arXiv:2606.21528v1`).
 
 ## Source correspondence
 
-Anchored to the compiled LaTeX source of `arXiv:2606.21528v1`:
+Anchored to the compiled LaTeX source of `arXiv:2606.21528v2`:
 
 - Lemma 2 (`\label{lemma:potential_gamma}`, Appendix A.3 `\label{appx:potential_gamma}`).
 - Theorem 2 (`\label{thm:main_gamma}`,

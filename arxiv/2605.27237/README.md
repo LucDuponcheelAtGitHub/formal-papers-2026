@@ -1,5 +1,7 @@
 # Formalization of `arXiv:2605.27237v2` — *Feasibility Determination for Subjective Probability Constraints*
 
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 `sorry`-free Lean 4 (`v4.36.0`, `module` system) formalization of the mathematical definitions,
 procedures, statistical validity theorems, expected stopping-time analysis, and normal-approximation
 tolerance conversions in Taehoon Kim, Sigrún Andradóttir, Seong-Hee Kim, and Yuwei Zhou,
@@ -105,8 +107,8 @@ Andradóttir, Seong-Hee Kim, and Yuwei Zhou, `arXiv:2605.27237v2`).
 - **Modifications / Adaptation Notice**: These Lean 4 modules, and `README.md` are an
   AI-generated formalization adapted from the source preprint, translating and mechanically verifying
   the definitions, stochastic-process constructions, and statistical validity theorems in Lean 4
-  (with Section 5.1 errata documented in `## Formalization Notes`). No endorsement by or affiliation
-  with the original authors or copyright holders is implied.
+  (with Section 5.1 discrepancies documented in `## Formalization Notes`). No endorsement by or
+  affiliation with the original authors or copyright holders is implied.
 
 ## Scope
 
@@ -123,23 +125,31 @@ Andradóttir, Seong-Hee Kim, and Yuwei Zhou, `arXiv:2605.27237v2`).
   `erratum_table1_row7_stopping_witness`, `erratum_table1_row6_worst_case_witness`).
 - **Procedural modeling notes**: In `Procedures.lean`, `berfInitialHeuristicCheck` formalizes the
   four-way initial feasibility check of Algorithms 2–4 (returning `none` on the open uncrossed
-  continuation interval `v^{LB} < target < v^{UB}` when neither bound has crossed `target`). For
-  `\mathcal{BRF}_B^{(w)}`, both the running-envelope continuation rule (`berfPassBStoppingTime`,
-  matching the prose in Section 3.2) and the instantaneous sample-mean continuation display of
-  Algorithm 2 (`berfPassBAlgStoppingTime`) are formalized, together with
-  `berfPassBStoppingTime_le_passBAlg`.
+  continuation interval `v^{LB} < target < v^{UB}` when neither bound has crossed `target`), and
+  both the running-envelope continuation rule (`berfPassBStoppingTime`, matching Section 3.2 prose)
+  and the instantaneous sample-mean continuation display of Algorithm 2 (`berfPassBAlgStoppingTime`)
+  are formalized together with `berfPassBStoppingTime_le_passBAlg`. In `MultiPass.lean`, we define
+  the mode-indexed stage-`r` continuation decision functions (`berfPassStepDecision` across
+  `MPBHeuristicMode`) and later-pass decision events (`berfPassDeclaredFeasible` /
+  `berfPassDeclaredInfeasible`), prove stopped-stage characterizations (both at `r = r₀` and
+  `r > r₀`), disjointness, finite-exit partitions, and measurability, and formalize the sequential
+  pass-by-pass execution state (`mpbPassSystemStoppingTime`, `mpbPassDeclaredFeasible`,
+  `mpbPassDeclaredInfeasible`, where pass `0` executes `\mathcal{BRF}^{(1)}` and pass `k + 1`
+  starts from the previous pass's system observation count). In `Validity.lean`, `mpbCumulativePCD`
+  (`\widehat{PCD}`) is parameterized by `MPBHeuristicMode` and evaluates the intersection of the
+  sequential pass correct-decision events `mpbPassSystemCDEvent`.
 
 ## Module Architecture
 
 | Module | Scope & Highlights |
 |:--- |:--- |
-| [`Defs.lean`](Papers/arxiv_2605_27237/Defs.lean) | Odds-ratio selection threshold (`oddsRatioSelectionThreshold`), `D_ℓ` / `U_ℓ` / `A_ℓ` regimes and `Finset` partitions, acceptable endpoints `LB` / `UB`, slippage boundaries `f_ℓ^L` / `f_ℓ^U` with Remark 3 asymmetry, per-system `β` (`berfSystemBetaIndep`, `berfSystemBetaCRN`), per-constraint `β_ℓ`, minimal barrier height `H_ℓ` (`berfBarrierHeight`, Table 1 values `17` and `8`), and `LastBoundUpdate` |
+| [`Defs.lean`](Papers/arxiv_2605_27237/Defs.lean) | Odds-ratio selection threshold (`oddsRatioSelectionThreshold`), `D_ℓ` / `U_ℓ` / `A_ℓ` regimes and `Finset` partitions, acceptable endpoints `LB` / `UB`, slippage boundaries `f_ℓ^L` / `f_ℓ^U` with Remark 3 asymmetry, per-system `β` (`berfSystemBetaIndep`, `berfSystemBetaCRN`), per-constraint `β_ℓ`, minimal barrier height `H_ℓ` (`berfBarrierHeight`, Table 1 values `17` and `8`), `LastBoundUpdate`, and `MPBHeuristicMode` |
 | [`GamblerRuin.lean`](Papers/arxiv_2605_27237/GamblerRuin.lean) | Shared uniform dummy Bernoulli indicator (`dummyBernoulli`), lazy trinomial walk kernel on `ℤ` (`trinomialWalkKernel`), bounded harmonic Dirichlet & signed Poisson uniqueness derivations of absorption probability `berfLowerAbsorptionFormula` and expected stopping time `berfExpectedStoppingFormula` (including boundary `p ∈ {0, 1}`), and path-law bridge (`hasLaw_partialSums_sub_dummyBernoulli`) |
-| [`Procedures.lean`](Papers/arxiv_2605_27237/Procedures.lean) | Sequential walk `berfWalk`, Equations (4)–(5) sample-mean equivalence, disjoint decision events `berfDeclaredFeasible` / `berfDeclaredInfeasible`, pathwise threshold coupling (`berfDeclaredFeasible_mono_threshold`), running envelopes `(v^{LB}, v^{UB})` with `LastBoundUpdate` (`LAST`) crossing dichotomy, and later-pass heuristics `BRF_B`, `BRF_N`, `BRF_{BN}` with exact stopping-time dominance (`berfPassBNStoppingTime_eq_min`, `mpbSystemPassBNStoppingTime_le_min`) |
-| [`Validity.lean`](Papers/arxiv_2605_27237/Validity.lean) | Correct-decision events `CD_{i,ℓ}(h)`, `PCD`, `\widehat{PCD}`, complete proofs of single-system single-threshold, multiple-threshold (`1 - β` vs `1 - 2 β`), multi-constraint (both split and effective rules under cross-correlated replications), and multi-system (`1 - α ≤ PCD`) statistical validity under both independent systems and CRN, plus explicit `Measure.infinitePi` realizations verifying cross-constraint and CRN correlation |
+| [`Procedures.lean`](Papers/arxiv_2605_27237/Procedures.lean) | Sequential walk `berfWalk`, Equations (4)–(5) sample-mean equivalence, disjoint decision events `berfDeclaredFeasible` / `berfDeclaredInfeasible`, pathwise threshold coupling (`berfDeclaredFeasible_mono_threshold`), running envelopes `(v^{LB}, v^{UB})` with `LastBoundUpdate` (`LAST`) crossing dichotomy, and later-pass heuristics `BRF_B`, `BRF_N`, `BRF_{BN}` stopping times with exact stopping-time dominance (`berfPassBNStoppingTime_eq_min`, `mpbSystemPassBNStoppingTime_le_min`) |
+| [`MultiPass.lean`](Papers/arxiv_2605_27237/MultiPass.lean) | Stagewise continuation decision functions (`berfPassStepDecision` across `MPBHeuristicMode`), later-pass decision events (`berfPassDeclaredFeasible` / `berfPassDeclaredInfeasible`) with stopped-stage characterizations (`r = r₀` and `r > r₀`), disjointness, finite-exit partitions, measurability, and sequential multi-pass execution state (`mpbPassSystemStoppingTime`, `mpbPassDeclaredFeasible`, `mpbPassDeclaredInfeasible`) |
+| [`Validity.lean`](Papers/arxiv_2605_27237/Validity.lean) | Correct-decision events `CD_{i,ℓ}(h)`, `PCD`, heuristic-parameterized multi-pass events `mpbPassSystemCDEvent` and `\widehat{PCD}` (`mpbCumulativePCD`), complete proofs of single-system single-threshold, multiple-threshold (`1 - β` vs `1 - 2 β`), multi-constraint (both split and effective rules under cross-correlated replications), and multi-system (`1 - α ≤ PCD`) statistical validity under both independent systems and CRN, plus explicit `Measure.infinitePi` realizations verifying cross-constraint and CRN correlation |
 | [`StoppingAnalysis.lean`](Papers/arxiv_2605_27237/StoppingAnalysis.lean) | Sequential process expected stopping time (`berf_expected_stopping_time`), positivity, `H = 1` formula, continuity at `p = h`, repaired piecewise slippage stopping-time formulas, Table 1 exact rational benchmarks, and probability-space counterexample witnesses and repairs for the Section 5.1 intermediate slippage display and zero-drift maximality claim |
 | [`ToleranceRF.lean`](Papers/arxiv_2605_27237/ToleranceRF.lean) | Normal-approximation `RF` conservative (`ε`) and midpoint (`\tilde{ε}`, `\tilde{h}`) tolerance conversions, rational identities, symmetry/comparison/global-maximum properties, strict monotonicity in `θ`, infeasibility preservation, batch means, sample variance, continuation-region half-width `R`, calibration functions `g(η)`, closed-form `c = 1` inverse, and sequential `RF` stage predicates |
-| [`../arxiv_2605_27237.lean`](Papers/arxiv_2605_27237/) | Root umbrella module re-exporting all six submodules |
 
 ## Source-to-Lean Correspondence
 
@@ -147,11 +157,11 @@ Andradóttir, Seong-Hee Kim, and Yuwei Zhou, `arXiv:2605.27237v2`).
 |:--- |:--- |:--- |
 | Sec. 2.1–2.2, Assumption 1, `D_ℓ`, `U_ℓ`, `A_ℓ`, `CD`, `PCD` | `Defs.lean`, `Validity.lean` | `IsOddsRatioDesirable`, `IsOddsRatioUnacceptable`, `IsOddsRatioAcceptable`, `desirableSystems`, `unacceptableSystems`, `acceptableSystems`, `berfCorrectDecisionEvent`, `berfPCD` |
 | Sec. 3.1, Eqs. (1)–(5), Algorithm 1 | `Defs.lean`, `GamblerRuin.lean`, `Procedures.lean` | `berfSystemBetaIndep`, `berfSystemBetaCRN`, `berfConstraintBetaSplit`, `berfConstraintBetaEffective`, `berfBarrierHeight`, `dummyBernoulli`, `berfWalk`, `berfWalk_le_neg_iff_sampleMean`, `berfStoppingTime`, `berfRunningLB`, `berfRunningUB`, `berfLastUpdate` |
-| Sec. 3.2, Algorithms 2–4 | `Defs.lean`, `Procedures.lean` | `LastBoundUpdate`, `berfInitialHeuristicCheck`, `berfPassBStoppingTime`, `berfPassNStoppingTime`, `berfPassBNStoppingTime`, `berfPassBNStoppingTime_eq_min`, `mpbSystemPassBNStoppingTime_le_min` |
+| Sec. 3.2, Algorithms 2–4 | `Defs.lean`, `Procedures.lean`, `MultiPass.lean` | `LastBoundUpdate`, `MPBHeuristicMode`, `berfInitialHeuristicCheck`, `berfPassStepDecision`, `berfPassDeclaredFeasible`, `berfPassDeclaredInfeasible`, `berfPassBStoppingTime`, `berfPassNStoppingTime`, `berfPassBNStoppingTime`, `berfPassBNStoppingTime_eq_min`, `mpbSystemPassBNStoppingTime_le_min`, `mpbPassSystemStoppingTime`, `mpbPassDeclaredFeasible`, `mpbPassDeclaredInfeasible` |
 | Sec. 4.1, Lemma 1, Eq. (6) | `GamblerRuin.lean`, `Validity.lean` | `berfLowerAbsorptionFormula`, `hitBeforeProb_trinomialWalkKernel_lower`, `berf_single_system_single_threshold_ge_ratio`, `berf_single_system_single_threshold` |
 | Sec. 4.1, Lemma 2, Remark 3, Eqs. (7)–(9) | `Defs.lean`, `Procedures.lean`, `Validity.lean` | `berfDeclaredFeasible_mono_threshold`, `slippageLowerThreshold`, `slippageUpperThreshold`, `berf_single_system_multiple_thresholds` |
 | Sec. 4.1, Theorem 1 & Corollary 1 | `Validity.lean` | `berf_single_system_multiple_constraints_split`, `berf_single_system_multiple_constraints_effective`, `berf_single_pass_single_system_split`, `berf_single_pass_single_system_effective` |
 | Sec. 4.2, Theorem 2 & Corollary 2 | `Validity.lean` | `berf_multi_system_valid_indep_split`, `berf_multi_system_valid_indep_effective`, `berf_multi_system_valid_crn_split`, `berf_multi_system_valid_crn_effective`, `berfJointModel_indep_valid`, `berfJointModel_crn_valid` |
 | Sec. 5.1, Expected stopping time & Table 1, Eq. (10) | `GamblerRuin.lean`, `StoppingAnalysis.lean` | `berfExpectedStoppingFormula`, `berf_expected_stopping_time`, `berfExpectedStoppingFormula_slippage_piecewise`, `erratum_slippage_intermediate_neg_of_gt`, `erratum_table1_row7_stopping_witness`, `erratum_worst_case_stopping_time_not_maximized_at_self`, `erratum_table1_row6_worst_case_witness`, `berfExpectedStoppingFormula_half_le_self`, `table1_stopping_*` |
 | Sec. 5.2.1 & App. B, `LB`/`UB`, `ε`/`\tilde{ε}`, `\tilde{h}`, Eqs. (11)–(18) | `Defs.lean`, `ToleranceRF.lean` | `acceptableLowerBound`, `acceptableUpperBound`, `rfToleranceConservative`, `rfAdjustedThreshold`, `rfToleranceAdjusted`, `rfConstraintTolerance`, `rfConstraintToleranceAdjusted`, `abs_rfAdjustedThreshold_sub_strictMono_theta` |
-| Sec. 5.3.1 & App. C, `\widehat{PCD}`, Algorithm 5 (`RF`) | `Procedures.lean`, `Validity.lean`, `ToleranceRF.lean` | `mpbCumulativePCD`, `mpbCumulativePCD_one`, `rfBatchMean`, `rfCumBatchMean`, `rfSampleVariance`, `rfContinuationRadius`, `rfCalibrationFinite`, `rfCalibrationInf`, `rfCalibrationParamOne`, `rfStageFeasible`, `rfStageInfeasible` |
+| Sec. 5.3.1 & App. C, `\widehat{PCD}`, Algorithm 5 (`RF`) | `Procedures.lean`, `MultiPass.lean`, `Validity.lean`, `ToleranceRF.lean` | `mpbPassSystemCDEvent`, `mpbCumulativePCD`, `mpbCumulativePCD_one`, `mpbCumulativePCD_le_berfPCD`, `rfBatchMean`, `rfCumBatchMean`, `rfSampleVariance`, `rfContinuationRadius`, `rfCalibrationFinite`, `rfCalibrationInf`, `rfCalibrationParamOne`, `rfStageFeasible`, `rfStageInfeasible` |

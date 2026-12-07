@@ -2,8 +2,8 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Mingen Pan, "Strict Optimality of Frequency
-   and Distribution Estimation Under Local Differential Privacy", arXiv:2603.11523 (v1),
-   https://arxiv.org/abs/2603.11523v1. Original paper copyright (c) 2026 the author(s), licensed
+   and Distribution Estimation Under Local Differential Privacy", arXiv:2603.11523 (v2),
+   https://arxiv.org/abs/2603.11523v2. Original paper copyright (c) 2026 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
    statements and proofs translated and formalized in Lean 4; no endorsement by the original
@@ -24,11 +24,11 @@ import Mathlib.Tactic.Ring
 import TauCeti.Probability.Distributions.Gaussian.Moments
 
 /-!
-# Asymptotic $L_1$ Risk and URP $L_1$-to-$L_2$ Limit (`arXiv:2603.11523v1`)
+# Asymptotic $L_1$ Risk and URP $L_1$-to-$L_2$ Limit (`arXiv:2603.11523v2`)
 
 This module formalizes Theorem `thm:l1_approx` (Section 2.2 / Appendix A.3) and Corollary
 `cor:l1_to_l2` (Section 2.6 / Appendix A.3) of Mingen Pan, *"Strict Optimality of Frequency and
-Distribution Estimation Under Local Differential Privacy"* (`arXiv:2603.11523v1`):
+Distribution Estimation Under Local Differential Privacy"* (`arXiv:2603.11523v2`):
 
 - `tendsto_sqrt_mul_distL1Loss_linearEstimator` and `tendsto_sqrt_mul_freqL1Loss_linearEstimator`:
   asymptotic $L_1$ risk $\lim_{n \to \infty} \sqrt{n}\,L_1 = \sum_x \sqrt{\frac{2}{\pi}
@@ -44,7 +44,7 @@ Distribution Estimation Under Local Differential Privacy"* (`arXiv:2603.11523v1`
 
 ## Source correspondence
 - `usenix.tex` lines 201–207, 422–428, and 889–910
-  (`arXiv:2603.11523v1`).
+  (`arXiv:2603.11523v2`).
 
 ## Formalization Notes
 None.

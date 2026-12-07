@@ -1,9 +1,11 @@
 # Formalization of *Learning piecewise-smooth dynamical systems* (`arXiv:2608.19785`)
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 (`v4.36.0`, `module` system) formalization of the mathematical definitions, theorems,
 propositions, lemmas, remarks, benchmark dynamical system models, and constructive neural-network
 approximation proofs from Davide Murari, Erik Jansson, Chris Budd OBE, and Carola-Bibiane Schönlieb,
-*Learning piecewise-smooth dynamical systems* (`arXiv:2608.19785`, dated `2026-08-20`), proved under
+*Learning piecewise-smooth dynamical systems* (`arXiv:2608.19785v1`, dated `2026-08-20`), proved under
 standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`).
 
 ## Formalization Notes

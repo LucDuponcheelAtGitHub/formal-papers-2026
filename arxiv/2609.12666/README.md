@@ -1,20 +1,22 @@
 # Exact Calibration of Structural Models via Time-Change
 
-Lean 4 formalization (`sorry`-free, proved under standard Lean axioms) of Frédéric Vrins and Damiano Brigo, *Exact calibration of structural models via time-change* (`arXiv:2609.12666v1`).
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
+Lean 4 formalization (`sorry`-free, proved under standard Lean axioms) of Frédéric Vrins and Damiano Brigo, *Exact calibration of structural models via time-change* (`arXiv:2609.12666v2`).
 
 ## Source & Attribution
 
 - **Title**: *Exact calibration of structural models via time-change*
 - **Author(s)**: Frédéric Vrins, Damiano Brigo
 - **Copyright**: Copyright © 2026 Frédéric Vrins, Damiano Brigo (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2609.12666 (`arXiv:2609.12666v1`); arXiv q-fin.MF (2026)
+- **Source**: https://arxiv.org/abs/2609.12666 (`arXiv:2609.12666v2`); arXiv q-fin.MF (2026)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` is an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
 
 ## Scope & Overview
 
-This formalization covers every mathematical definition, assumption, lemma, theorem, corollary, remark, and appendix proof in Sections 1–4 and Appendices A.1–A.3 of `arXiv:2609.12666v1` (compiled source `Note_arxiv_v2.tex`), proved unconditionally under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`):
+This formalization covers every mathematical definition, assumption, lemma, theorem, corollary, remark, and appendix proof in Sections 1–4 and Appendices A.1–A.3 of `arXiv:2609.12666v2` (compiled source `Note_arxiv_v2.tex`), proved unconditionally under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`):
 
 1. **General Time-Change Calibration (`Papers/arxiv-2609.12666/Clock.lean`)**:
    - First-passage times below constant levels and deterministic time-dependent barriers (`firstPassageBelow`, `barrierFirstPassage`), running infima (`runningInf`), and survival curves (`fptSurvival`, `barrierSurvival`) linked to `ProbabilityTheory.processRunningMax` and `ProbabilityTheory.levelPassageTime`.

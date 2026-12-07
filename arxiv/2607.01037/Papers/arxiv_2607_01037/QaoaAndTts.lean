@@ -5,7 +5,7 @@ module
    Zichang He, Jiayu Shen, Yue Sun, Rudy Raymond, Shauna Sahay, Kishore Perla, Ruben S. Andrist,
    Grant Salton, Helmut G. Katzgraber, Roger Bongiovanni, Niraj Kumar, Rob Otter,
    "Quantum-Informed Portfolio Selection: An End-to-End Pipeline Validated on Trapped-Ion
-   Hardware with Real Market Data", arXiv:2607.01037 (v1), https://arxiv.org/abs/2607.01037.
+   Hardware with Real Market Data", arXiv:2607.01037 (v2), https://arxiv.org/abs/2607.01037.
    Original paper copyright (c) 2026 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical

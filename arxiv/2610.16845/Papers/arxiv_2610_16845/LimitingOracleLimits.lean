@@ -234,7 +234,8 @@ theorem deterministicStableOracleRisk_standardized_upper (s r ν T₁ : ℝ)
     by linarith only [(abs_le.mp (hU hq0 hq2 ⟨hα.1, hα.2.trans (by norm_num)⟩ hMT)).2]
   rw [limitingTrajectoryStd_eq_limitingObjective_of_mem_Icc s r ν _ hα, heq] at hhi
   exact (deterministicStableOracleRisk_le .standardized hq0 (by linarith only [hq2]) hν hs hr
-    hα le_rfl).trans hhi
+    (Icc_zero_one_subset_Ico_commonBlockStabRate_one .standardized hq0 (by linarith only [hq2]) hα)
+    le_rfl).trans hhi
 
 /-- Uniform `O(b log(1 / b))` lower bound for `deterministicOracleRisk .unscaled` over all rates
 `α ≥ 0` and stops `k ≤ M` (`main.tex:1323-1340`). -/
@@ -403,7 +404,8 @@ theorem deterministicStableOracleRisk_unscaled_upper (s r ν T₀ T₁ : ℝ)
       _ = rareVar q := by
           rw [Real.exp_neg, Real.exp_log (one_div_pos.mpr hb_pos), one_div, inv_inv]
   have hstable := deterministicStableOracleRisk_le .unscaled hq0.le hq1.le hν hs hr
-    ⟨hαq0, hαq1⟩ (le_rfl : M ≤ M)
+    (Icc_zero_one_subset_Ico_commonBlockStabRate_one .unscaled hq0.le hq1.le ⟨hαq0, hαq1⟩)
+    (le_rfl : M ≤ M)
   have hhi := (abs_le.mp (hU hq0.le hq2 (hqb.trans (min_le_left _ _)) hαq0
     (hαq1.trans hcut1) hMT₁)).2
   have htrans := (abs_le.mp (abs_unscaled_common_transient_le r ((M : ℝ) * rareVar q)
@@ -825,7 +827,8 @@ theorem tendsto_deterministicStableOracleRisk_unscaled_zero_budget_atTop
     exact ⟨le_deterministicStableOracleRisk .unscaled (q i) 1 4 0 (M i) fun α' _ k _ ↦
         deterministicRareRisk_nonneg' hqi0 hqi1 α' k,
       deterministicStableOracleRisk_le .unscaled hqi0 hqi1 zero_le_one
-        (by norm_num : (0 : ℝ) ≤ 4) le_rfl hα_mem le_rfl⟩
+        (by norm_num : (0 : ℝ) ≤ 4) le_rfl
+        (Icc_zero_one_subset_Ico_commonBlockStabRate_one .unscaled hqi0 hqi1 hα_mem) le_rfl⟩
   exact tendsto_of_tendsto_of_tendsto_of_le_of_le' tendsto_const_nhds hrisk_lim
     (hle.mono fun _ h ↦ h.1) (hle.mono fun _ h ↦ h.2)
 

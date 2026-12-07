@@ -20,7 +20,7 @@ import TauCeti.Analysis.Convex.FenchelMoreau
 
 Lagrangian saddle points, KKT equivalences, literal and operator-form
 `\Phi_{lsc}^\mathbb{R}`-Chambolle-Pock algorithms, convergence analysis (Theorem 3.3), literal
-counterexample, and moving witness for Bednarczuk–Tran (`arXiv:2601.07076v2`, Section 3,
+counterexample, and moving witness for Bednarczuk–Tran (`arXiv:2601.07076v1`, Section 3,
 lines 422–752; ergodic rates are formalized in `Papers.arxiv_2601_07076.ErgodicRate`).
 
 ## Main declarations

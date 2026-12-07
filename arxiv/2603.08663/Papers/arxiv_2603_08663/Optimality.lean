@@ -21,34 +21,28 @@ import Mathlib.Analysis.Calculus.Deriv.MeanValue
 Formalizes Propositions 2.1–2.2 and Theorem 2.1(2) of `arXiv:2603.08663v1`.
 
 ## Main declarations
-
-* `SavingsModel.UnclampedEulerCondition`,
+* Prop 2.1: `SavingsModel.UnclampedEulerCondition`,
   `SavingsModel.EulerCondition.toUnclampedEulerCondition_of_marginalAtZero_eq_top`,
   `SavingsModel.overtakes_of_unclampedEuler_of_transversality`,
-  `SavingsModel.isOptimalPolicy_of_unclampedEuler_of_transversality` (Prop 2.1).
-* `SavingsModel.CandidatePolicy.transversalityCondition`,
+  `SavingsModel.isOptimalPolicy_of_unclampedEuler_of_transversality`,
+  `SavingsModel.isOptimalPolicy_of_euler_of_transversality_of_marginalAtZero_eq_top`.
+* Prop 2.2 (`+ _of_expected`): `SavingsModel.CandidatePolicy.transversalityCondition`,
   `SavingsModel.isOptimalPolicy_of_candidate_unclampedEuler`,
-  `SavingsModel.isOptimalPolicy_of_candidate_euler_of_marginalAtZero_eq_top` (Prop 2.2).
-* `SavingsModel.optimalPolicy_isOptimalPolicy_of_unclampedEuler`,
+  `SavingsModel.isOptimalPolicy_of_candidate_euler_of_marginalAtZero_eq_top`.
+* Thm 2.1(2) (`+ _of_expected`): `SavingsModel.optimalPolicy_isOptimalPolicy_of_unclampedEuler`,
   `SavingsModel.optimalPolicy_isOptimalPolicy`, `SavingsModel.unique_isOptimalPolicy`,
-  `SavingsModel.unique_optimal_candidatePolicy` (Theorem 2.1(2)).
-* `calibratedBayesianModel_optimalPolicy_isOptimalPolicy`,
+  `SavingsModel.unique_optimal_candidatePolicy_of_unclampedEuler`,
+  `SavingsModel.unique_optimal_candidatePolicy`.
+* Calibrated non-vacuity: `calibratedBayesianModel_optimalPolicy_isOptimalPolicy`,
   `calibratedBayesianModel_optimalPolicy_pos`,
-  `calibratedBayesianModel_unique_optimal_candidatePolicy` (calibrated non-vacuity checks).
+  `calibratedBayesianModel_unique_optimal_candidatePolicy`,
+  and `calibratedContinuousBayesianModel_*` counterparts.
 
-## Source correspondence (`arXiv:2603.08663v1`, `ifp_bayes.tex`)
-
-* Section 2.3 (`\label{pr:suff_euler_tvc}`, L469–473): Prop 2.1.
-* Section 2.4 (`\label{pr:suff_foc}`, L564–567, App. B L1294–1341): Prop 2.2.
-* Section 2.4 (`\label{t:opt}`(2), L572–583, App. B L1685–1711): Theorem 2.1(2).
-
-## Formalization Notes
-
-In `ifp_bayes.tex`, `EulerCondition` (`\eqref{eq:foc}`, L437) clamps `max(g_c, u'(w))` above by
-`u'(0)`, allowing `g_c > u'(0)` at `c(s) = 0` when `u'(0) < ∞`. The overtaking sufficiency proof
-requires `u'(c_t) ≥ E_t[β_{t+1} R_{t+1} u'(c_{t+1})]` a.s. with equality for `c_t < w_t`
-(`UnclampedEulerCondition`). When `u'(0) = ∞`, `EulerCondition` implies `UnclampedEulerCondition`
-unconditionally (`EulerCondition.toUnclampedEulerCondition_of_marginalAtZero_eq_top`).
+## Source correspondence & Formalization Notes (`arXiv:2603.08663v1`, `ifp_bayes.tex`)
+* Prop 2.1 (Sec 2.3, L469–473); Prop 2.2 (Sec 2.4, L564–567); Thm 2.1(2) (Sec 2.4, L572–583).
+* Eq. (5) (L437) clamps `max(g_c, u'(w))` by `u'(0)`, allowing `g_c > u'(0)` at `c = 0` when
+  `u'(0) < ∞`; overtaking uses `UnclampedEulerCondition` (implied by `EulerCondition` when
+  `u'(0) = ∞`).
 -/
 
 public section
@@ -71,8 +65,8 @@ private lemma utility_atZero_le_linear_at_one (u : UtilityFn) :
   have hrhs : Tendsto (fun x : ℝ ↦ ((u 1 + deriv u 1 * (x - 1) : ℝ) : EReal))
       (𝓝[>] 0) (𝓝 ((u 1 - deriv u 1 : ℝ) : EReal)) := by
     rw [show u 1 - deriv u 1 = u 1 + deriv u 1 * (0 - 1) by ring]
-    exact continuous_coe_real_ereal.continuousAt.tendsto.comp (tendsto_const_nhds.add
-      (tendsto_const_nhds.mul ((tendsto_id.mono_left nhdsWithin_le_nhds).sub tendsto_const_nhds)))
+    exact continuous_coe_real_ereal.continuousAt.tendsto.comp <| tendsto_const_nhds.add
+      (tendsto_const_nhds.mul ((tendsto_id.mono_left nhdsWithin_le_nhds).sub tendsto_const_nhds))
   refine le_of_tendsto_of_tendsto u.continuousWithinAt_zero hrhs ?_
   filter_upwards [Ioo_mem_nhdsGT zero_lt_one] with _ hx
   exact EReal.coe_le_coe_iff.mpr (u.le_linear_at_one_of_pos hx.1)
@@ -162,33 +156,29 @@ private lemma erealPosPart_mono : Monotone erealPosPart := fun x y hxy ↦ by
 
 private lemma ereal_coe_mul_add_coe {a : ℝ} (ha : 0 ≤ a) {x : EReal} (hx : x ≠ ⊤) (r : ℝ) :
     ((a : ℝ) : EReal) * (x + (r : EReal)) = ((a : ℝ) : EReal) * x + ((a * r : ℝ) : EReal) := by
-  cases x using EReal.rec with
-  | bot => rcases ha.eq_or_lt with rfl | hp <;>
+  cases x using EReal.rec
+  · rcases ha.eq_or_lt with rfl | hp <;>
       [simp; rw [EReal.bot_add, EReal.coe_mul_bot_of_pos hp, EReal.bot_add]]
-  | coe _ => simp [← EReal.coe_mul, ← EReal.coe_add, mul_add]
-  | top => exact absurd rfl hx
+  · simp [← EReal.coe_mul, ← EReal.coe_add, mul_add]
+  · exact absurd rfl hx
 
 private lemma ereal_coe_mul_ne_top {a : ℝ} (ha : 0 ≤ a) {x : EReal} (hx : x ≠ ⊤) :
     ((a : ℝ) : EReal) * x ≠ ⊤ := by
-  cases x using EReal.rec with
-  | bot => rcases ha.eq_or_lt with rfl | hp <;>
+  cases x using EReal.rec
+  · rcases ha.eq_or_lt with rfl | hp <;>
       [simp; (rw [EReal.coe_mul_bot_of_pos hp]; exact (bot_lt_top : (⊥ : EReal) < ⊤).ne)]
-  | coe _ => rw [← EReal.coe_mul]; exact EReal.coe_ne_top _
-  | top => exact absurd rfl hx
+  · rw [← EReal.coe_mul]; exact EReal.coe_ne_top _
+  · exact absurd rfl hx
 
 private def extendPrefix {Z : Type*} {N : ℕ} {E : Type*} (t : ℕ)
     (p : Fin (t + 1) → ExogStep Z N E) : TrajectorySpace Z N E :=
   fun k ↦ if h : k < t + 1 then p ⟨k, h⟩ else p ⟨0, Nat.succ_pos t⟩
-
-private lemma measurable_extendPrefix {Z : Type*} {N : ℕ} {E : Type*}
-    [MeasurableSpace Z] [MeasurableSpace E] (t : ℕ) :
-    Measurable (extendPrefix (Z := Z) (N := N) (E := E) t) :=
+private lemma measurable_extendPrefix {Z : Type*} {N : ℕ} {E : Type*} [MeasurableSpace Z]
+    [MeasurableSpace E] (t : ℕ) : Measurable (extendPrefix (Z := Z) (N := N) (E := E) t) :=
   measurable_pi_iff.mpr fun _ ↦ by dsimp [extendPrefix]; split_ifs <;> exact measurable_pi_apply _
-
 private lemma extendPrefix_apply_le {Z : Type*} {N : ℕ} {E : Type*} {t k : ℕ} (hk : k ≤ t)
     (ω : TrajectorySpace Z N E) : extendPrefix t (fun i ↦ ω i.1) k = ω k := by
   simp only [extendPrefix, dite_eq_left (Nat.lt_succ_of_le hk)]
-
 private lemma measurable_on_step_exog {Z : Type*} {N : ℕ} {E α : Type*} [Finite Z]
     [MeasurableSpace Z] [MeasurableSingletonClass Z] [MeasurableSpace E] [MeasurableSpace α]
     [AddCommMonoid α] [MeasurableAdd₂ α] {f : Z → E → α} (hf : ∀ z, Measurable (f z)) :
@@ -201,7 +191,6 @@ private lemma measurable_on_step_exog {Z : Type*} {N : ℕ} {E α : Type*} [Fini
   exact (hfun ▸ Finset.measurable_sum _ fun z₀ _ ↦ ((hf z₀).comp measurable_snd).indicator
     ((measurableSet_singleton z₀).preimage measurable_fst)).comp
     (measurable_fst.prodMk (measurable_snd.comp measurable_snd))
-
 end Helpers
 
 variable {Z : Type*} {N : ℕ} {E : Type*}
@@ -218,10 +207,9 @@ def UnclampedEulerCondition (c : M.StateSpace → ℝ) : Prop :=
     M.expectedNextMarginal c (c s) s.1 s.2.1 s.2.2 ≤ M.u.marginal (c s) ∧
       (c s < s.1.1 → M.u.marginal (c s) = M.expectedNextMarginal c (c s) s.1 s.2.1 s.2.2)
 
-lemma unclampedEulerCondition_def (c : M.StateSpace → ℝ) :
-    M.UnclampedEulerCondition c ↔ ∀ s : M.StateSpace,
-      M.expectedNextMarginal c (c s) s.1 s.2.1 s.2.2 ≤ M.u.marginal (c s) ∧
-        (c s < s.1.1 → M.u.marginal (c s) = M.expectedNextMarginal c (c s) s.1 s.2.1 s.2.2) :=
+lemma unclampedEulerCondition_def (c : M.StateSpace → ℝ) : M.UnclampedEulerCondition c ↔
+    ∀ s : M.StateSpace, M.expectedNextMarginal c (c s) s.1 s.2.1 s.2.2 ≤ M.u.marginal (c s) ∧
+      (c s < s.1.1 → M.u.marginal (c s) = M.expectedNextMarginal c (c s) s.1 s.2.1 s.2.2) :=
   Iff.rfl
 
 lemma UnclampedEulerCondition.expectedNextMarginal_le {M : SavingsModel Z N E}
@@ -253,8 +241,7 @@ theorem EulerCondition.toUnclampedEulerCondition_of_marginalAtZero_eq_top
 theorem UnclampedEulerCondition.toEulerCondition {M : SavingsModel Z N E}
     {c : M.StateSpace → ℝ} (heul : M.UnclampedEulerCondition c)
     (hnonneg : ∀ s, 0 ≤ c s) (hle : ∀ s, c s ≤ s.1.1) : M.EulerCondition c := fun s ↦ by
-  rw [eulerRHS_def]
-  have hle0 := (M.u.marginal_antitone (hnonneg s)).trans_eq M.u.marginal_zero
+  rw [eulerRHS_def]; have hle0 := (M.u.marginal_antitone (hnonneg s)).trans_eq M.u.marginal_zero
   rcases eq_or_lt_of_le (hle s) with heq | hlt
   · rw [max_eq_right (heq ▸ (heul s).1), min_eq_left (heq ▸ hle0), heq]
   · rw [← (heul s).2 hlt, max_eq_left (M.u.marginal_antitone (hle s)), min_eq_left hle0]
@@ -262,16 +249,11 @@ theorem UnclampedEulerCondition.toEulerCondition {M : SavingsModel Z N E}
 /-! ## 2. Utility Bounds, Trajectory Measurability, and Markov Conditioning -/
 
 private noncomputable abbrev margC (c : M.FeasiblePolicy) (s₀ : M.StateSpace) (t : ℕ)
-    (ω : TrajectorySpace Z N E) : ℝ :=
-  (M.u.marginal (M.inducedConsumption c s₀ t ω)).toReal
-
+    (ω : TrajectorySpace Z N E) : ℝ := (M.u.marginal (M.inducedConsumption c s₀ t ω)).toReal
 private noncomputable abbrev discMargC (c : M.FeasiblePolicy) (s₀ : M.StateSpace) (t : ℕ)
-    (ω : TrajectorySpace Z N E) : ℝ :=
-  M.cumDiscount t ω * M.margC c s₀ t ω
-
+    (ω : TrajectorySpace Z N E) : ℝ := M.cumDiscount t ω * M.margC c s₀ t ω
 private noncomputable abbrev savingProc (c : M.FeasiblePolicy) (s₀ : M.StateSpace) (t : ℕ)
-    (ω : TrajectorySpace Z N E) : ℝ :=
-  M.inducedWealth c s₀ t ω - M.inducedConsumption c s₀ t ω
+    (ω : TrajectorySpace Z N E) : ℝ := M.inducedWealth c s₀ t ω - M.inducedConsumption c s₀ t ω
 
 private lemma ae_pos_imp_of_hpos (c : M.FeasiblePolicy) (s₀ : M.StateSpace)
     (hpos : M.u.marginalAtZero = ⊤ →
@@ -286,10 +268,9 @@ private lemma ae_inducedWealth_mem_of_hpos (c : M.FeasiblePolicy) (s₀ : M.Stat
       ∀ k, ∀ᵐ ω ∂(M.pathLaw s₀.2.1 s₀.2.2), 0 < M.inducedConsumption c s₀ k ω) (t : ℕ) :
     ∀ᵐ ω ∂(M.pathLaw s₀.2.1 s₀.2.2), M.inducedWealth c s₀ t ω ∈ M.wealthDomain := by
   rcases eq_or_lt_of_le (le_top : M.u.marginalAtZero ≤ ⊤) with htop | hlt
-  · exact (hpos htop t).mono fun ω hω ↦
-      M.mem_wealthDomain_of_pos (lt_of_lt_of_le hω (M.inducedConsumption_le_inducedWealth c s₀ t ω))
-  · exact ae_of_all _ fun ω ↦
-      M.mem_wealthDomain_of_nonneg_of_lt_top (M.inducedWealth_nonneg c s₀ t ω) hlt
+  exacts [(hpos htop t).mono fun ω hω ↦ M.mem_wealthDomain_of_pos
+    (lt_of_lt_of_le hω (M.inducedConsumption_le_inducedWealth c s₀ t ω)), ae_of_all _ fun ω ↦
+    M.mem_wealthDomain_of_nonneg_of_lt_top (M.inducedWealth_nonneg c s₀ t ω) hlt]
 
 private lemma ae_marginal_lt_top_of_hpos (c : M.FeasiblePolicy) (s₀ : M.StateSpace)
     (hpos : M.u.marginalAtZero = ⊤ →
@@ -319,17 +300,15 @@ private lemma measurable_evalPolicyAt (c : M.FeasiblePolicy) :
 private lemma cumDiscount_extendPrefix (t : ℕ) (ω : TrajectorySpace Z N E) :
     M.cumDiscount t (extendPrefix t fun i ↦ ω i.1) = M.cumDiscount t ω :=
   Finset.prod_congr rfl fun _ hi ↦ by
-    simp only [discountProc_apply, stateProc_apply, innovProc_apply,
+    simp [discountProc_apply, stateProc_apply, innovProc_apply,
       extendPrefix_apply_le (Finset.mem_Icc.mp hi).2 ω]
 
 private lemma maxWealthPath_extendPrefix (w₀ : ℝ) (t : ℕ) (ω : TrajectorySpace Z N E) :
     M.maxWealthPath w₀ t (extendPrefix t fun i ↦ ω i.1) = M.maxWealthPath w₀ t ω := by
   suffices ∀ k ≤ t, M.maxWealthPath w₀ k (extendPrefix t fun i ↦ ω i.1) =
       M.maxWealthPath w₀ k ω from this t le_rfl
-  intro k hk; induction k with
-  | zero => rfl
-  | succ k ih =>
-    simp only [maxWealthPath_succ, returnProc_apply, incomeProc_apply, stateProc_apply,
+  intro k hk; induction k with | zero => rfl | succ k ih =>
+    simp [maxWealthPath_succ, returnProc_apply, incomeProc_apply, stateProc_apply,
       innovProc_apply, ih (Nat.le_of_succ_le hk), extendPrefix_apply_le hk ω]
 
 private lemma measurable_inducedWealth_and_consumption (c : M.FeasiblePolicy) (s₀ : M.StateSpace)
@@ -341,33 +320,27 @@ private lemma measurable_inducedWealth_and_consumption (c : M.FeasiblePolicy) (s
       k)).prodMk ((measurable_fst.comp measurable_snd).comp (measurable_pi_apply k))))
   induction t with
   | zero =>
-    have hw : Measurable (M.inducedWealth c s₀ 0) :=
-      (funext (M.inducedWealth_zero c s₀) : M.inducedWealth c s₀ 0 = fun _ ↦ s₀.1.1) ▸
-        measurable_const
+    have hw : Measurable (M.inducedWealth c s₀ 0) := (funext (M.inducedWealth_zero c s₀) :
+      M.inducedWealth c s₀ 0 = fun _ ↦ s₀.1.1) ▸ measurable_const
     exact ⟨hw, (funext (M.inducedConsumption_def c s₀ 0)).symm ▸ hmc hw 0⟩
   | succ t ih =>
-    have hw : Measurable (M.inducedWealth c s₀ (t + 1)) :=
-      (funext (M.inducedWealth_succ c s₀ t)).symm ▸ ((M.measurable_returnProc (t + 1)).mul
-        (ih.1.sub ih.2)).add (M.measurable_incomeProc (t + 1))
+    have hw : Measurable (M.inducedWealth c s₀ (t + 1)) := (funext (M.inducedWealth_succ c
+      s₀ t)).symm ▸ ((M.measurable_returnProc (t + 1)).mul (ih.1.sub ih.2)).add
+      (M.measurable_incomeProc (t + 1))
     exact ⟨hw, (funext (M.inducedConsumption_def c s₀ (t + 1))).symm ▸ hmc hw (t + 1)⟩
 
 /-- Measurability of `M.inducedWealth c s₀ t` on `TrajectorySpace Z N E`. -/
 theorem measurable_inducedWealth (c : M.FeasiblePolicy) (s₀ : M.StateSpace) (t : ℕ) :
-    Measurable (M.inducedWealth c s₀ t) :=
-  (M.measurable_inducedWealth_and_consumption c s₀ t).1
-
+    Measurable (M.inducedWealth c s₀ t) := (M.measurable_inducedWealth_and_consumption c s₀ t).1
 /-- Measurability of `M.inducedConsumption c s₀ t` on `TrajectorySpace Z N E`. -/
 theorem measurable_inducedConsumption (c : M.FeasiblePolicy) (s₀ : M.StateSpace) (t : ℕ) :
     Measurable (M.inducedConsumption c s₀ t) :=
   (M.measurable_inducedWealth_and_consumption c s₀ t).2
-
 private lemma measurable_margC (c : M.FeasiblePolicy) (s₀ : M.StateSpace) (t : ℕ) :
     Measurable (M.margC c s₀ t) := ENNReal.measurable_toReal.comp
   (M.u.marginal_antitone.measurable.comp (M.measurable_inducedConsumption c s₀ t))
-
 private lemma measurable_discMargC (c : M.FeasiblePolicy) (s₀ : M.StateSpace) (t : ℕ) :
     Measurable (M.discMargC c s₀ t) := (M.measurable_cumDiscount t).mul (M.measurable_margC c s₀ t)
-
 private lemma measurable_savingProc (c : M.FeasiblePolicy) (s₀ : M.StateSpace) (t : ℕ) :
     Measurable (M.savingProc c s₀ t) :=
   (M.measurable_inducedWealth c s₀ t).sub (M.measurable_inducedConsumption c s₀ t)
@@ -530,10 +503,9 @@ private lemma integrable_inducedWealth_of_maxWealthPath {c c' : M.FeasiblePolicy
       (M.pathLaw s₀.2.1 s₀.2.2) :=
   (hint_max t).mono' ((M.measurable_discMargC c s₀ t).mul
     (M.measurable_inducedWealth c' s₀ t)).aestronglyMeasurable (ae_of_all _ fun ω ↦ by
-    have hdm : 0 ≤ M.discMargC c s₀ t ω :=
-      mul_nonneg (M.cumDiscount_nonneg t ω) ENNReal.toReal_nonneg
-    rw [Real.norm_of_nonneg (mul_nonneg hdm (M.inducedWealth_nonneg c' s₀ t ω))]
-    exact mul_le_mul_of_nonneg_left (M.inducedWealth_le_maxWealthPath c' s₀ t ω) hdm)
+    have h : 0 ≤ M.discMargC c s₀ t ω := mul_nonneg (M.cumDiscount_nonneg t ω) ENNReal.toReal_nonneg
+    rw [Real.norm_of_nonneg (mul_nonneg h (M.inducedWealth_nonneg c' s₀ t ω))]
+    exact mul_le_mul_of_nonneg_left (M.inducedWealth_le_maxWealthPath c' s₀ t ω) h)
 
 private lemma integrable_saving_terms {c c' : M.FeasiblePolicy} {s₀ : M.StateSpace}
     (hint : ∀ k, Integrable (fun ω ↦ M.cumDiscount k ω *
@@ -550,18 +522,17 @@ private lemma integrable_saving_terms {c c' : M.FeasiblePolicy} {s₀ : M.StateS
     (hint (k + 1)).mono' ((((M.measurable_cumDiscount (k + 1)).mul (M.measurable_returnProc
       (k + 1))).mul (M.measurable_margC c s₀ (k + 1))).mul
       (M.measurable_savingProc c' s₀ k)).aestronglyMeasurable (ae_of_all _ fun ω ↦ ?_)⟩
-  · have hnn : 0 ≤ M.discMargC c s₀ k ω :=
-      mul_nonneg (M.cumDiscount_nonneg k ω) ENNReal.toReal_nonneg
-    rw [Real.norm_of_nonneg (mul_nonneg hnn (hs k ω))]
-    exact mul_le_mul_of_nonneg_left (sub_le_self _ (M.inducedConsumption_nonneg c' s₀ k ω)) hnn
+  · have h : 0 ≤ M.discMargC c s₀ k ω := mul_nonneg (M.cumDiscount_nonneg k ω) ENNReal.toReal_nonneg
+    rw [Real.norm_of_nonneg (mul_nonneg h (hs k ω))]
+    exact mul_le_mul_of_nonneg_left (sub_le_self _ (M.inducedConsumption_nonneg c' s₀ k ω)) h
   · have hnn : 0 ≤ M.discMargC c s₀ (k + 1) ω :=
       mul_nonneg (M.cumDiscount_nonneg (k + 1) ω) ENNReal.toReal_nonneg
-    have hp : 0 ≤ M.cumDiscount (k + 1) ω * M.returnProc (k + 1) ω * M.margC c s₀ (k + 1) ω *
-        M.savingProc c' s₀ k ω := mul_nonneg (mul_nonneg (mul_nonneg
-      (M.cumDiscount_nonneg (k + 1) ω) (M.nonneg_R _ _)) ENNReal.toReal_nonneg) (hs k ω)
-    rw [Real.norm_of_nonneg hp, show M.cumDiscount (k + 1) ω * M.returnProc (k + 1) ω *
-        M.margC c s₀ (k + 1) ω * M.savingProc c' s₀ k ω = M.discMargC c s₀ (k + 1) ω *
-        (M.returnProc (k + 1) ω * M.savingProc c' s₀ k ω) by ring]
+    have hmul : M.cumDiscount (k + 1) ω * M.returnProc (k + 1) ω * M.margC c s₀ (k + 1) ω *
+        M.savingProc c' s₀ k ω = M.discMargC c s₀ (k + 1) ω *
+        (M.returnProc (k + 1) ω * M.savingProc c' s₀ k ω) := by ring
+    have hp : 0 ≤ M.discMargC c s₀ (k + 1) ω * (M.returnProc (k + 1) ω * M.savingProc c' s₀ k ω) :=
+      mul_nonneg hnn (mul_nonneg (M.nonneg_R _ _) (hs k ω))
+    rw [hmul, Real.norm_of_nonneg hp]
     exact mul_le_mul_of_nonneg_left
       (by rw [M.inducedWealth_succ]; exact le_add_of_nonneg_right (M.nonneg_Y _ _)) hnn
 
@@ -627,31 +598,28 @@ private lemma integral_euler_step_nonpos {c cBar : M.FeasiblePolicy} {s₀ : M.S
           (M.inducedConsumption c s₀ t ω) ⟨M.inducedWealth c s₀ t ω, hw⟩ (stateProc t ω)
           (beliefProc t ω)) (fun _ ↦ 0)) ∂μ :=
     fun c' ↦ M.lintegral_cumDiscount_return_marginal_succ c s₀ t (M.measurable_savingProc c' s₀ t)
-      (fun ω ↦ by have h := M.inducedWealth_and_consumption_extendPrefix c' s₀ t ω
-                  dsimp only [savingProc]; rw [h.1, h.2]) (ha_nn c') hpos
+      (fun ω ↦ by obtain ⟨h1, h2⟩ := M.inducedWealth_and_consumption_extendPrefix c' s₀ t ω
+                  dsimp only [savingProc]; rw [h1, h2]) (ha_nn c') hpos
   have hT34 : ∀ c' : M.FeasiblePolicy, ∫⁻ ω, ENNReal.ofReal (G c' ω) ∂μ = ∫⁻ ω, ENNReal.ofReal
-      (M.cumDiscount t ω * M.savingProc c' s₀ t ω) *
-        M.u.marginal (M.inducedConsumption c s₀ t ω) ∂μ := fun c' ↦
-    lintegral_congr_ae ((M.ae_marginal_lt_top_of_hpos c s₀ hpos t).mono fun ω hω_lt ↦ by
-      dsimp only [G, discMargC]; conv_rhs => rw [← ENNReal.ofReal_toReal hω_lt.ne,
-        ← ENNReal.ofReal_mul (mul_nonneg (M.cumDiscount_nonneg _ _) (ha_nn c' ω))]
-      congr 1; ring)
+      (M.cumDiscount t ω * M.savingProc c' s₀ t ω) * M.u.marginal (M.inducedConsumption c s₀ t ω)
+      ∂μ := fun c' ↦ lintegral_congr_ae ((M.ae_marginal_lt_top_of_hpos c s₀ hpos t).mono
+    fun ω hω_lt ↦ by dsimp only [G, discMargC]; (conv_rhs => rw [← ENNReal.ofReal_toReal hω_lt.ne,
+      ← ENNReal.ofReal_mul (mul_nonneg (M.cumDiscount_nonneg _ _) (ha_nn c' ω))]); congr 1; ring)
   have hm_T : ∀ c' : M.FeasiblePolicy, Measurable (fun ω ↦ ENNReal.ofReal (M.cumDiscount t ω *
       M.savingProc c' s₀ t ω) * M.u.marginal (M.inducedConsumption c s₀ t ω)) := fun c' ↦
     (ENNReal.continuous_ofReal.measurable.comp ((M.measurable_cumDiscount t).mul
       (M.measurable_savingProc c' s₀ t))).mul
       (M.u.marginal_antitone.measurable.comp (M.measurable_inducedConsumption c s₀ t))
   change ∫ ω, F cBar ω + G c ω ∂μ ≤ ∫ ω, F c ω + G cBar ω ∂μ
-  rw [integral_add hFcBar hGc, integral_add hFc hGcBar, ← ENNReal.ofReal_le_ofReal_iff
-      (add_nonneg (integral_nonneg (h1_nn c)) (integral_nonneg (h3_nn cBar))),
+  rw [integral_add hFcBar hGc, integral_add hFc hGcBar, ← ENNReal.ofReal_le_ofReal_iff (add_nonneg
+      (integral_nonneg (h1_nn c)) (integral_nonneg (h3_nn cBar))),
     ENNReal.ofReal_add (integral_nonneg (h1_nn cBar)) (integral_nonneg (h3_nn c)),
     ENNReal.ofReal_add (integral_nonneg (h1_nn c)) (integral_nonneg (h3_nn cBar)),
     ofReal_integral_eq_lintegral_ofReal hFcBar (ae_of_all _ (h1_nn cBar)),
     ofReal_integral_eq_lintegral_ofReal hFc (ae_of_all _ (h1_nn c)),
     ofReal_integral_eq_lintegral_ofReal hGcBar (ae_of_all _ (h3_nn cBar)),
-    ofReal_integral_eq_lintegral_ofReal hGc (ae_of_all _ (h3_nn c)),
-    hL cBar, hL c, hT34 cBar, hT34 c, ← lintegral_add_right _ (hm_T c),
-    ← lintegral_add_right _ (hm_T cBar)]
+    ofReal_integral_eq_lintegral_ofReal hGc (ae_of_all _ (h3_nn c)), hL cBar, hL c, hT34 cBar,
+    hT34 c, ← lintegral_add_right _ (hm_T c), ← lintegral_add_right _ (hm_T cBar)]
   refine lintegral_mono_ae ((M.ae_inducedWealth_mem_of_hpos c s₀ hpos t).mono fun ω hw ↦ ?_)
   rw [dite_eq_left hw]
   let st : M.StateSpace := (⟨M.inducedWealth c s₀ t ω, hw⟩, stateProc t ω, beliefProc t ω)
@@ -690,8 +658,7 @@ private lemma finiteHorizonUtility_le_or_bot {c : M.FeasiblePolicy} {s₀ : M.St
     {h : TrajectorySpace Z N E → ℝ} (hh : Integrable h (M.pathLaw s₀.2.1 s₀.2.2))
     (hle : (fun ω ↦ ∑ t ∈ Finset.range (L + 1), ((M.cumDiscount t ω : ℝ) : EReal) *
         M.u.eval (M.inducedConsumption c s₀ t ω)) ≤ᵐ[M.pathLaw s₀.2.1 s₀.2.2]
-      fun ω ↦ (h ω : EReal)) :
-    M.finiteHorizonUtility c s₀ L = ⊥ ∨
+      fun ω ↦ (h ω : EReal)) : M.finiteHorizonUtility c s₀ L = ⊥ ∨
       ∃ gReal : TrajectorySpace Z N E → ℝ, Integrable gReal (M.pathLaw s₀.2.1 s₀.2.2) ∧
         M.finiteHorizonUtility c s₀ L = ((∫ ω, gReal ω ∂(M.pathLaw s₀.2.1 s₀.2.2) : ℝ) : EReal) ∧
         ∫ ω, gReal ω ∂(M.pathLaw s₀.2.1 s₀.2.2) ≤ ∫ ω, h ω ∂(M.pathLaw s₀.2.1 s₀.2.2) := by
@@ -719,16 +686,16 @@ private lemma finiteHorizonUtility_le_or_bot {c : M.FeasiblePolicy} {s₀ : M.St
       hS_ne_bot.mono fun ω hbot ↦ (EReal.coe_toReal (hS_ne_top ω) hbot).symm
     have hgReal_int : Integrable gReal μ :=
       ⟨(measurable_ereal_toReal.comp hS_meas).aestronglyMeasurable, by
-        have hnorm : (fun ω ↦ ‖gReal ω‖ₑ) =ᵐ[μ] fun ω ↦ erealPosPart (S ω) + erealNegPart (S ω) :=
-          hgReal_ae.mono fun ω hω ↦ by
-            dsimp only; rw [Real.eNorm_eq_ofReal_abs, hω, erealPosPart_coe, erealNegPart_coe]
-            rcases le_total 0 (gReal ω) with hg | hg
-            · rw [abs_of_nonneg hg, ENNReal.ofReal_of_nonpos (neg_nonpos.mpr hg), add_zero]
-            · rw [abs_of_nonpos hg, ENNReal.ofReal_of_nonpos hg, zero_add]
-        change ∫⁻ ω, ‖gReal ω‖ₑ ∂μ < ⊤
-        rw [lintegral_congr_ae hnorm, lintegral_add_left (f := fun ω ↦ erealPosPart (S ω))
-          (measurable_erealPosPart.comp hS_meas)]
-        exact ENNReal.add_lt_top.mpr ⟨hpos_lt, lt_top_iff_ne_top.mpr hneg⟩⟩
+      have hnorm : (fun ω ↦ ‖gReal ω‖ₑ) =ᵐ[μ] fun ω ↦ erealPosPart (S ω) + erealNegPart (S ω) :=
+        hgReal_ae.mono fun ω hω ↦ by
+          dsimp only; rw [Real.eNorm_eq_ofReal_abs, hω, erealPosPart_coe, erealNegPart_coe]
+          rcases le_total 0 (gReal ω) with hg | hg
+          · rw [abs_of_nonneg hg, ENNReal.ofReal_of_nonpos (neg_nonpos.mpr hg), add_zero]
+          · rw [abs_of_nonpos hg, ENNReal.ofReal_of_nonpos hg, zero_add]
+      change ∫⁻ ω, ‖gReal ω‖ₑ ∂μ < ⊤
+      rw [lintegral_congr_ae hnorm, lintegral_add_left (f := fun ω ↦ erealPosPart (S ω))
+        (measurable_erealPosPart.comp hS_meas)]
+      exact ENNReal.add_lt_top.mpr ⟨hpos_lt, lt_top_iff_ne_top.mpr hneg⟩⟩
     exact ⟨gReal, hgReal_int, M.finiteHorizonUtility_eq_integral_of_ae hgReal_int hgReal_ae,
       integral_mono_ae hgReal_int hh ((hle.and hS_ne_bot).mono fun ω ⟨hω, hbot⟩ ↦ by
         rwa [← EReal.coe_le_coe_iff, EReal.coe_toReal (hS_ne_top ω) hbot])⟩
@@ -736,18 +703,16 @@ private lemma finiteHorizonUtility_le_or_bot {c : M.FeasiblePolicy} {s₀ : M.St
 private lemma ae_eval_finite_of_hpos (c : M.FeasiblePolicy) (s₀ : M.StateSpace)
     (hpos : M.u.marginalAtZero = ⊤ →
       ∀ k, ∀ᵐ ω ∂(M.pathLaw s₀.2.1 s₀.2.2), 0 < M.inducedConsumption c s₀ k ω) (k : ℕ) :
-    ∀ᵐ ω ∂(M.pathLaw s₀.2.1 s₀.2.2),
-      M.u.eval (M.inducedConsumption c s₀ k ω) ≠ ⊥ ∧
+    ∀ᵐ ω ∂(M.pathLaw s₀.2.1 s₀.2.2), M.u.eval (M.inducedConsumption c s₀ k ω) ≠ ⊥ ∧
         M.u.eval (M.inducedConsumption c s₀ k ω) ≠ ⊤ := by
   have htop_ne : ∀ ω, M.u.eval (M.inducedConsumption c s₀ k ω) ≠ ⊤ :=
     fun ω ↦ utility_eval_ne_top M.u (M.inducedConsumption_nonneg c s₀ k ω)
   rcases eq_or_lt_of_le (le_top : M.u.marginalAtZero ≤ ⊤) with htop | hlt
-  · exact (hpos htop k).mono fun ω hω ↦
-      ⟨by rw [M.u.eval_of_pos hω]; exact EReal.coe_ne_bot _, htop_ne ω⟩
+  · exact (hpos htop k).mono fun ω hω ↦ ⟨M.u.eval_of_pos hω ▸ EReal.coe_ne_bot _, htop_ne ω⟩
   · exact ae_of_all _ fun ω ↦ ⟨by
       rcases eq_or_lt_of_le (M.inducedConsumption_nonneg c s₀ k ω) with hc0 | hcpos
       · rw [← hc0, M.u.eval_zero]; exact M.u.atZero_ne_bot_of_marginalAtZero_lt_top hlt
-      · rw [M.u.eval_of_pos hcpos]; exact EReal.coe_ne_bot _, htop_ne ω⟩
+      · exact M.u.eval_of_pos hcpos ▸ EReal.coe_ne_bot _, htop_ne ω⟩
 
 private lemma finiteHorizonUtility_sub_le_boundary {c cBar : M.FeasiblePolicy} {s₀ : M.StateSpace}
     (heul : M.UnclampedEulerCondition c)
@@ -768,13 +733,12 @@ private lemma finiteHorizonUtility_sub_le_boundary {c cBar : M.FeasiblePolicy} {
     M.finiteHorizonUtility cBar s₀ L - M.finiteHorizonUtility c s₀ L ≤
       ((∫ ω, M.cumDiscount L ω * (M.u.marginal (M.inducedConsumption c s₀ L ω)).toReal *
         M.inducedWealth c s₀ L ω ∂(M.pathLaw s₀.2.1 s₀.2.2) - δ : ℝ) : EReal) := by
-  let μ := M.pathLaw s₀.2.1 s₀.2.2
-  let _ := M.instIsProbabilityMeasurePathLaw s₀.2.1 s₀.2.2
+  let μ := M.pathLaw s₀.2.1 s₀.2.2; let _ := M.instIsProbabilityMeasurePathLaw s₀.2.1 s₀.2.2
   let Sc := fun ω ↦ ∑ t ∈ Finset.range (L + 1),
     M.cumDiscount t ω * (M.u.eval (M.inducedConsumption c s₀ t ω)).toReal
   have hSc_int : Integrable Sc μ := integrable_finsetSum _ fun t _ ↦ hint_u t
-  have h1 := (ae_ball_iff (Finset.range (L + 1)).countable_toSet).mpr
-    fun t _ ↦ M.ae_eval_finite_of_hpos c s₀ hpos t
+  have h1 := (ae_ball_iff (Finset.range (L + 1)).countable_toSet).mpr fun t _ ↦
+    M.ae_eval_finite_of_hpos c s₀ hpos t
   have hVc : M.finiteHorizonUtility c s₀ L = ((∫ ω, Sc ω ∂μ : ℝ) : EReal) :=
     M.finiteHorizonUtility_eq_integral_of_ae hSc_int (h1.mono fun ω hω ↦ by
       simp only [Sc, ereal_coe_finset_sum]; exact Finset.sum_congr rfl fun t ht ↦ by
@@ -796,8 +760,8 @@ private lemma finiteHorizonUtility_sub_le_boundary {c cBar : M.FeasiblePolicy} {
       exact (mul_le_mul_of_nonneg_left hab hdm).trans_eq (by dsimp only [discMargC]; ring))
   let diffSum := fun ω ↦ ∑ t ∈ Finset.range (L + 1), diffTerm t ω
   have hdiffSum_int : Integrable diffSum μ := integrable_finsetSum _ fun t _ ↦ hdiff_int t
-  have hpos_ae := (ae_ball_iff (Finset.range (L + 1)).countable_toSet).mpr
-    fun t _ ↦ M.ae_pos_imp_of_hpos c s₀ hpos t
+  have hpos_ae := (ae_ball_iff (Finset.range (L + 1)).countable_toSet).mpr fun t _ ↦
+    M.ae_pos_imp_of_hpos c s₀ hpos t
   have hcon_ae : (fun ω ↦ ∑ t ∈ Finset.range (L + 1),
         ((M.cumDiscount t ω : ℝ) : EReal) * M.u.eval (M.inducedConsumption cBar s₀ t ω)) ≤ᵐ[μ]
       fun ω ↦ ((Sc ω + diffSum ω - δ : ℝ) : EReal) := by
@@ -806,18 +770,16 @@ private lemma finiteHorizonUtility_sub_le_boundary {c cBar : M.FeasiblePolicy} {
         (M.inducedConsumption c s₀ t ω)).toReal + diffTerm t ω -
           if t = 0 then δ else 0 : ℝ) : EReal)) fun t ht ↦ ?_).trans_eq ?_
     · have hpt : M.u.eval (M.inducedConsumption cBar s₀ t ω) ≤
-          M.u.eval (M.inducedConsumption c s₀ t ω) +
-            ((M.margC c s₀ t ω * (M.inducedConsumption cBar s₀ t ω -
-              M.inducedConsumption c s₀ t ω) - if t = 0 then δ else 0 : ℝ) : EReal) := by
+          M.u.eval (M.inducedConsumption c s₀ t ω) + ((M.margC c s₀ t ω *
+            (M.inducedConsumption cBar s₀ t ω - M.inducedConsumption c s₀ t ω) -
+              if t = 0 then δ else 0 : ℝ) : EReal) := by
         by_cases ht0 : t = 0
         · subst ht0; simpa using hδ_ω
-        · simpa [ht0] using M.u.eval_le_eval_add_marginal_mul
-            (M.inducedConsumption_nonneg c s₀ t ω) (M.inducedConsumption_nonneg cBar s₀ t ω)
-            (fun htop ↦ hpos_ω t ht htop)
+        · simpa [ht0] using M.u.eval_le_eval_add_marginal_mul (M.inducedConsumption_nonneg c s₀ t ω)
+            (M.inducedConsumption_nonneg cBar s₀ t ω) (fun htop ↦ hpos_ω t ht htop)
       have hm := mul_le_mul_of_nonneg_left hpt (EReal.coe_nonneg.mpr (M.cumDiscount_nonneg t ω))
       rw [ereal_coe_mul_add_coe (M.cumDiscount_nonneg t ω) (hfin_ω t ht).2,
-        ← EReal.coe_toReal (hfin_ω t ht).2 (hfin_ω t ht).1, ← EReal.coe_mul,
-        ← EReal.coe_add] at hm
+        ← EReal.coe_toReal (hfin_ω t ht).2 (hfin_ω t ht).1, ← EReal.coe_mul, ← EReal.coe_add] at hm
       exact hm.trans_eq (congrArg (fun r : ℝ ↦ (r : EReal)) (by
         by_cases ht0 : t = 0 <;> simp [diffTerm, discMargC, margC, ht0] <;> ring))
     · rw [← ereal_coe_finset_sum]; congr 1
@@ -831,8 +793,7 @@ private lemma finiteHorizonUtility_sub_le_boundary {c cBar : M.FeasiblePolicy} {
     let stepTerm := fun t ω ↦ M.cumDiscount t ω * (M.discountProc (t + 1) ω *
       M.returnProc (t + 1) ω * M.margC c s₀ (t + 1) ω - M.margC c s₀ t ω) *
       (M.savingProc cBar s₀ t ω - M.savingProc c s₀ t ω)
-    let bdTerm := fun ω ↦ M.discMargC c s₀ L ω *
-      (M.savingProc cBar s₀ L ω - M.savingProc c s₀ L ω)
+    let bdTerm := fun ω ↦ M.discMargC c s₀ L ω * (M.savingProc cBar s₀ L ω - M.savingProc c s₀ L ω)
     have hstep_int : ∀ t ∈ Finset.range L, Integrable (stepTerm t) μ := fun t _ ↦
       (((M.integrable_saving_terms hint_wBar t).2.sub (M.integrable_saving_terms hint_w t).2).sub
         ((M.integrable_saving_terms hint_wBar t).1.sub
@@ -849,9 +810,11 @@ private lemma finiteHorizonUtility_sub_le_boundary {c cBar : M.FeasiblePolicy} {
       dsimp only [bdTerm]; nlinarith [M.inducedConsumption_nonneg c s₀ L ω]
     have htele : ∫ ω, diffSum ω ∂μ ≤ ∫ ω, M.discMargC c s₀ L ω * M.inducedWealth c s₀ L ω ∂μ := by
       rw [show diffSum = fun ω ↦ (∑ t ∈ Finset.range L, stepTerm t ω) - bdTerm ω from
-        funext fun ω ↦ M.path_telescoping_identity c cBar s₀ L ω]
-      change ∫ ω, (fun ω ↦ ∑ t ∈ Finset.range L, stepTerm t ω) ω - bdTerm ω ∂μ ≤ _
-      rw [integral_sub (integrable_finsetSum _ hstep_int) hbd_int, integral_finsetSum _ hstep_int]
+          funext fun ω ↦ M.path_telescoping_identity c cBar s₀ L ω,
+        show (∫ ω, (∑ t ∈ Finset.range L, stepTerm t ω) - bdTerm ω ∂μ) =
+          ∫ ω, (∑ t ∈ Finset.range L, stepTerm t ω) ∂μ - ∫ ω, bdTerm ω ∂μ from
+          integral_sub (integrable_finsetSum _ hstep_int) hbd_int,
+        integral_finsetSum _ hstep_int]
       linarith [Finset.sum_nonpos (s := Finset.range L) (f := fun t ↦ ∫ ω, stepTerm t ω ∂μ)
         fun t _ ↦ M.integral_euler_step_nonpos heul hpos hint_w hint_wBar t]
     have hg_le' : ∫ ω, gReal ω ∂μ ≤ ∫ ω, Sc ω ∂μ + ∫ ω, diffSum ω ∂μ - δ := hg_le.trans_eq (by
@@ -889,10 +852,10 @@ private lemma tendsto_real_boundary_zero_of_tvc {c : M.FeasiblePolicy}
   exact ht.congr fun L ↦ ENNReal.toReal_ofReal (integral_nonneg fun ω ↦ mul_nonneg
     (mul_nonneg (M.cumDiscount_nonneg L ω) ENNReal.toReal_nonneg) (M.inducedWealth_nonneg c s₀ L ω))
 
-/-- **Proposition 2.1 (`\label{pr:suff_euler_tvc}`, pairwise overtaking)**: if a feasible policy `c`
-satisfies `UnclampedEulerCondition`, `TransversalityCondition`, positivity of consumption when
-`u'_+(0) = ∞`, and finite expected discounted utility and marginal wealth bounds along the
-trajectory, then `c` overtakes `cBar`. -/
+/-- **Proposition 2.1 (pairwise overtaking)**: if a feasible policy `c` satisfies
+`UnclampedEulerCondition`, `TransversalityCondition`, positivity of consumption when `u'_+(0) = ∞`,
+and finite expected discounted utility and marginal wealth bounds along the trajectory, then `c`
+overtakes `cBar`. -/
 theorem overtakes_of_unclampedEuler_of_transversality {c cBar : M.FeasiblePolicy}
     (heul : M.UnclampedEulerCondition c) (htvc : M.TransversalityCondition c)
     (hpos : M.u.marginalAtZero = ⊤ →
@@ -904,8 +867,7 @@ theorem overtakes_of_unclampedEuler_of_transversality {c cBar : M.FeasiblePolicy
       (M.pathLaw s₀.2.1 s₀.2.2))
     (hint_wBar : ∀ s₀ t, Integrable (fun ω ↦ M.cumDiscount t ω *
       (M.u.marginal (M.inducedConsumption c s₀ t ω)).toReal * M.inducedWealth cBar s₀ t ω)
-      (M.pathLaw s₀.2.1 s₀.2.2)) :
-    M.Overtakes c cBar := fun s₀ ↦ by
+      (M.pathLaw s₀.2.1 s₀.2.2)) : M.Overtakes c cBar := fun s₀ ↦ by
   have hle : ∀ L : ℕ, M.finiteHorizonUtility cBar s₀ L - M.finiteHorizonUtility c s₀ L ≤
       ((∫ ω, M.cumDiscount L ω * (M.u.marginal (M.inducedConsumption c s₀ L ω)).toReal *
         M.inducedWealth c s₀ L ω ∂(M.pathLaw s₀.2.1 s₀.2.2) : ℝ) : EReal) := fun L ↦ by
@@ -917,14 +879,12 @@ theorem overtakes_of_unclampedEuler_of_transversality {c cBar : M.FeasiblePolicy
         (M.inducedConsumption_nonneg cBar s₀ 0 ω) hω
     simpa using M.finiteHorizonUtility_sub_le_boundary heul (hpos · s₀) (hint_u s₀) (hint_w s₀)
       (hint_wBar s₀) L hδ0
-  have htend := EReal.tendsto_coe.mpr (M.tendsto_real_boundary_zero_of_tvc htvc s₀ (hpos · s₀)
-    (hint_w s₀))
-  exact (limsup_le_limsup (Eventually.of_forall hle)).trans_eq htend.limsup_eq
+  exact (limsup_le_limsup (Eventually.of_forall hle)).trans_eq (EReal.tendsto_coe.mpr
+    (M.tendsto_real_boundary_zero_of_tvc htvc s₀ (hpos · s₀) (hint_w s₀))).limsup_eq
 
-/-- **Proposition 2.1 (`\label{pr:suff_euler_tvc}`, full optimality)**: if a feasible policy `c`
-satisfies `UnclampedEulerCondition`, `TransversalityCondition`, positivity when `u'_+(0) = ∞`,
-and finite expected discounted utility and marginal-maximal-wealth integrals, then `c` is an
-optimal policy. -/
+/-- **Proposition 2.1 (full optimality)**: if a feasible policy `c` satisfies
+`UnclampedEulerCondition`, `TransversalityCondition`, positivity when `u'_+(0) = ∞`, and finite
+expected discounted utility and marginal-maximal-wealth integrals, then `c` is optimal. -/
 theorem isOptimalPolicy_of_unclampedEuler_of_transversality {c : M.FeasiblePolicy}
     (heul : M.UnclampedEulerCondition c) (htvc : M.TransversalityCondition c)
     (hpos : M.u.marginalAtZero = ⊤ →
@@ -933,11 +893,26 @@ theorem isOptimalPolicy_of_unclampedEuler_of_transversality {c : M.FeasiblePolic
       (M.u.eval (M.inducedConsumption c s₀ t ω)).toReal) (M.pathLaw s₀.2.1 s₀.2.2))
     (hint_max : ∀ s₀ t, Integrable (fun ω ↦ M.cumDiscount t ω *
       (M.u.marginal (M.inducedConsumption c s₀ t ω)).toReal * M.maxWealthPath s₀.1.1 t ω)
-      (M.pathLaw s₀.2.1 s₀.2.2)) :
-    M.IsOptimalPolicy c := fun _ ↦
+      (M.pathLaw s₀.2.1 s₀.2.2)) : M.IsOptimalPolicy c := fun _ ↦
   M.overtakes_of_unclampedEuler_of_transversality heul htvc hpos hint_u
     (fun s₀ t ↦ M.integrable_inducedWealth_of_maxWealthPath (hint_max s₀) t)
     (fun s₀ t ↦ M.integrable_inducedWealth_of_maxWealthPath (hint_max s₀) t)
+
+/-- **Proposition 2.1 (clamped Euler with `u'_+(0) = ∞`)**: when `u'_+(0) = ∞`, the clamped
+`EulerCondition` together with `TransversalityCondition` and trajectory regularity implies
+optimality. -/
+theorem isOptimalPolicy_of_euler_of_transversality_of_marginalAtZero_eq_top
+    {c : M.FeasiblePolicy} (htop : M.u.marginalAtZero = ⊤)
+    (heul : M.EulerCondition c) (htvc : M.TransversalityCondition c)
+    (hpos : ∀ s₀ t, ∀ᵐ ω ∂(M.pathLaw s₀.2.1 s₀.2.2), 0 < M.inducedConsumption c s₀ t ω)
+    (hint_u : ∀ s₀ t, Integrable (fun ω ↦ M.cumDiscount t ω *
+      (M.u.eval (M.inducedConsumption c s₀ t ω)).toReal) (M.pathLaw s₀.2.1 s₀.2.2))
+    (hint_max : ∀ s₀ t, Integrable (fun ω ↦ M.cumDiscount t ω *
+      (M.u.marginal (M.inducedConsumption c s₀ t ω)).toReal * M.maxWealthPath s₀.1.1 t ω)
+      (M.pathLaw s₀.2.1 s₀.2.2)) : M.IsOptimalPolicy c :=
+  M.isOptimalPolicy_of_unclampedEuler_of_transversality
+    (heul.toUnclampedEulerCondition_of_marginalAtZero_eq_top htop) htvc (fun _ ↦ hpos) hint_u
+    hint_max
 
 /-! ## 4. Proposition 2.2: Sufficiency of First-Order Condition in `𝒞` -/
 
@@ -951,8 +926,8 @@ private lemma incomeProc_le_inducedWealth (c : M.FeasiblePolicy) (s₀ : M.State
 private lemma lintegral_prefix_mul_step_exog_le (z : Z) (θ : StdSimplex ℝ (Fin N)) (j : ℕ)
     {f : TrajectorySpace Z N E → ℝ≥0∞} (hf : Measurable f)
     (hf_ext : ∀ ω, f (extendPrefix j fun i ↦ ω i.1) = f ω)
-    {g : Z → E → ℝ≥0∞} (hg : ∀ z', Measurable (g z'))
-    {C : ℝ≥0∞} (hC : ∀ z', ∫⁻ ε', g z' ε' ∂M.π ≤ C) :
+    {g : Z → E → ℝ≥0∞} (hg : ∀ z', Measurable (g z')) {C : ℝ≥0∞}
+    (hC : ∀ z', ∫⁻ ε', g z' ε' ∂M.π ≤ C) :
     ∫⁻ ω, f ω * g (stateProc (j + 1) ω) (innovProc (j + 1) ω) ∂(M.pathLaw z θ) ≤
       C * ∫⁻ ω, f ω ∂(M.pathLaw z θ) := by
   let H : (Fin (j + 1) → ExogStep Z N E) → ExogStep Z N E → ℝ≥0∞ :=
@@ -976,7 +951,7 @@ private lemma lintegral_prefix_mul_step_exog_le (z : Z) (θ : StdSimplex ℝ (Fi
     ENNReal.ofReal_one, one_mul, mul_comm]
 
 private lemma lintegral_cumDiscount_mul_maxWealthPath_mul_marginal_income_lt_top
-    (hfin : M.FiniteExpectationAssump) (hunif : M.UniformSpectralAssump)
+    (hfin : M.ExpectedMonotoneAssump) (hunif : M.UniformSpectralAssump)
     {w₀ : ℝ} (hw₀ : 0 ≤ w₀) (z : Z) (θ : StdSimplex ℝ (Fin N)) {t : ℕ} (ht : 1 ≤ t) :
     (∫⁻ ω, ENNReal.ofReal (M.cumDiscount t ω * M.maxWealthPath w₀ t ω) *
       M.u.marginal (M.incomeProc t ω) ∂(M.pathLaw z θ)) < ⊤ := by
@@ -988,11 +963,11 @@ private lemma lintegral_cumDiscount_mul_maxWealthPath_mul_marginal_income_lt_top
     fun z' ε' ↦ ENNReal.ofReal (M.β z' ε' * M.R z' ε') * M.u.marginal (M.Y z' ε')
   let g2 : Z → E → ℝ≥0∞ :=
     fun z' ε' ↦ ENNReal.ofReal (M.β z' ε' * M.Y z' ε') * M.u.marginal (M.Y z' ε')
-  have hg1 : ∀ z', Measurable (g1 z') := fun z' ↦
-    (ENNReal.continuous_ofReal.measurable.comp ((M.measurable_β z').mul (M.measurable_R z'))).mul
+  have hg1 : ∀ z', Measurable (g1 z') := fun z' ↦ (ENNReal.continuous_ofReal.measurable.comp
+    ((M.measurable_β z').mul (M.measurable_R z'))).mul
       (M.u.marginal_antitone.measurable.comp (M.measurable_Y z'))
-  have hg2 : ∀ z', Measurable (g2 z') := fun z' ↦
-    (ENNReal.continuous_ofReal.measurable.comp ((M.measurable_β z').mul (M.measurable_Y z'))).mul
+  have hg2 : ∀ z', Measurable (g2 z') := fun z' ↦ (ENNReal.continuous_ofReal.measurable.comp
+    ((M.measurable_β z').mul (M.measurable_Y z'))).mul
       (M.u.marginal_antitone.measurable.comp (M.measurable_Y z'))
   have hC1 : (Finset.univ.sup' Finset.univ_nonempty fun z' ↦ ∫⁻ ε', g1 z' ε' ∂M.π) < ⊤ :=
     (Finset.sup'_lt_iff Finset.univ_nonempty).mpr fun z' _ ↦ hfin.lintegral_βR_marginalY_lt_top z'
@@ -1017,18 +992,17 @@ private lemma lintegral_cumDiscount_mul_maxWealthPath_mul_marginal_income_lt_top
     (M.lintegral_prefix_mul_step_exog_le z θ j hf1_m
       (fun ω ↦ by dsimp [f1]; rw [M.cumDiscount_extendPrefix, M.maxWealthPath_extendPrefix])
       hg1 (fun z' ↦ Finset.le_sup' (fun w ↦ ∫⁻ ε', g1 w ε' ∂M.π) (Finset.mem_univ z'))).trans_lt
-      (ENNReal.mul_lt_top hC1 (M.integrable_cumDiscount_mul_maxWealthPath
+      (ENNReal.mul_lt_top hC1 (M.integrable_cumDiscount_mul_maxWealthPath_of_expected
         hfin hunif hw₀ z θ j).lintegral_lt_top)
   have hI2 : ∫⁻ ω, f2 ω * g2 (stateProc (j + 1) ω) (innovProc (j + 1) ω) ∂μ < ⊤ :=
     (M.lintegral_prefix_mul_step_exog_le z θ j (ENNReal.continuous_ofReal.measurable.comp
         (M.measurable_cumDiscount j)) (fun ω ↦ by dsimp [f2]; rw [M.cumDiscount_extendPrefix])
       hg2 (fun z' ↦ Finset.le_sup' (fun w ↦ ∫⁻ ε', g2 w ε' ∂M.π) (Finset.mem_univ z'))).trans_lt
       (ENNReal.mul_lt_top hC2 (by simpa [Function.comp_def, discountReturnProd_def] using
-        (M.integrable_discountReturnProd hfin 0 j z θ).lintegral_lt_top))
+        (M.integrable_discountReturnProd_of_expected hfin 0 j z θ).lintegral_lt_top))
   have hbound : ∀ ω, ENNReal.ofReal (M.cumDiscount (j + 1) ω * M.maxWealthPath w₀ (j + 1) ω) *
-        M.u.marginal (M.incomeProc (j + 1) ω) ≤
-      f1 ω * g1 (stateProc (j + 1) ω) (innovProc (j + 1) ω) +
-        f2 ω * g2 (stateProc (j + 1) ω) (innovProc (j + 1) ω) := fun ω ↦ by
+        M.u.marginal (M.incomeProc (j + 1) ω) ≤ f1 ω * g1 (stateProc (j + 1) ω) (innovProc
+        (j + 1) ω) + f2 ω * g2 (stateProc (j + 1) ω) (innovProc (j + 1) ω) := fun ω ↦ by
     have hdj := M.cumDiscount_nonneg j ω; have hmj := M.maxWealthPath_nonneg hw₀ j ω
     have hβ := M.nonneg_β (stateProc (j + 1) ω) (innovProc (j + 1) ω)
     have hR := M.nonneg_R (stateProc (j + 1) ω) (innovProc (j + 1) ω)
@@ -1036,25 +1010,26 @@ private lemma lintegral_cumDiscount_mul_maxWealthPath_mul_marginal_income_lt_top
     dsimp only [f1, f2, g1, g2, incomeProc_apply]
     rw [← mul_assoc (ENNReal.ofReal (M.cumDiscount j ω * _)),
       ← ENNReal.ofReal_mul (mul_nonneg hdj hmj), ← mul_assoc (ENNReal.ofReal (M.cumDiscount j ω)),
-      ← ENNReal.ofReal_mul hdj, ← add_mul, ← ENNReal.ofReal_add
-        (mul_nonneg (mul_nonneg hdj hmj) (mul_nonneg hβ hR)) (mul_nonneg hdj (mul_nonneg hβ hY))]
+      ← ENNReal.ofReal_mul hdj, ← add_mul, ← ENNReal.ofReal_add (mul_nonneg (mul_nonneg hdj hmj)
+        (mul_nonneg hβ hR)) (mul_nonneg hdj (mul_nonneg hβ hY))]
     refine mul_le_mul_of_nonneg_right (le_of_eq (congrArg ENNReal.ofReal ?_)) bot_le
     rw [M.cumDiscount_succ j ω, M.maxWealthPath_succ, discountProc_apply, returnProc_apply,
       incomeProc_apply]; ring
-  exact ((lintegral_mono hbound).trans_eq (lintegral_add_left
-    (hf1_m.mul ((measurable_on_step_exog hg1).comp (measurable_pi_apply (j + 1)))) _)).trans_lt
+  exact ((lintegral_mono hbound).trans_eq (lintegral_add_left (hf1_m.mul
+    ((measurable_on_step_exog hg1).comp (measurable_pi_apply (j + 1)))) _)).trans_lt
     (ENNReal.add_lt_top.mpr ⟨hI1, hI2⟩)
 
 private lemma CandidatePolicy.ae_consumption_pos_of_marginalAtZero_eq_top {M : SavingsModel Z N E}
-    (hfin : M.FiniteExpectationAssump) (c : M.CandidatePolicy) (htop : M.u.marginalAtZero = ⊤)
+    (hfin : M.ExpectedMonotoneAssump) (c : M.CandidatePolicy) (htop : M.u.marginalAtZero = ⊤)
     (s₀ : M.StateSpace) (t : ℕ) :
     ∀ᵐ ω ∂(M.pathLaw s₀.2.1 s₀.2.2), 0 < M.inducedConsumption c.toFeasiblePolicy s₀ t ω := by
-  filter_upwards [M.ae_inducedWealth_mem_wealthDomain hfin c.toFeasiblePolicy s₀ t] with ω hw
+  filter_upwards [M.ae_inducedWealth_mem_wealthDomain_of_expected hfin c.toFeasiblePolicy s₀ t]
+    with ω hw
   rw [inducedConsumption_def, M.evalPolicyAt_of_mem c.toFeasiblePolicy hw]
   exact c.pos_of_marginalAtZero_eq_top htop _
 
 private lemma CandidatePolicy.ae_marginal_le_bound {M : SavingsModel Z N E}
-    (hfin : M.FiniteExpectationAssump) (c : M.CandidatePolicy) (s₀ : M.StateSpace) :
+    (hfin : M.ExpectedMonotoneAssump) (c : M.CandidatePolicy) (s₀ : M.StateSpace) :
     ∃ B₀ : ℝ, 0 ≤ B₀ ∧
       (∀ t : ℕ, ∀ᵐ ω ∂(M.pathLaw s₀.2.1 s₀.2.2),
         M.u.marginal (M.inducedConsumption c.toFeasiblePolicy s₀ t ω) ≤
@@ -1067,34 +1042,32 @@ private lemma CandidatePolicy.ae_marginal_le_bound {M : SavingsModel Z N E}
       M.u.marginal (M.inducedConsumption c.toFeasiblePolicy s₀ t ω) ≤
         M.u.marginal (M.inducedWealth c.toFeasiblePolicy s₀ t ω) + ENNReal.ofReal (max B 0) :=
     fun t ω hw ↦ by
-      let s : M.StateSpace :=
-        (⟨M.inducedWealth c.toFeasiblePolicy s₀ t ω, hw⟩, stateProc t ω, beliefProc t ω)
-      rw [show M.inducedConsumption c.toFeasiblePolicy s₀ t ω = c s by
-          rw [inducedConsumption_def, M.evalPolicyAt_of_mem c.toFeasiblePolicy hw]; rfl,
-        ← ENNReal.ofReal_toReal (hB s).2.ne,
-        ← ENNReal.ofReal_toReal (c.marginal_wealth_lt_top s).ne,
-        ← ENNReal.ofReal_add ENNReal.toReal_nonneg (le_max_right B 0)]
-      exact ENNReal.ofReal_le_ofReal (by linarith [(hB s).1, le_max_left B 0])
+    let s : M.StateSpace :=
+      (⟨M.inducedWealth c.toFeasiblePolicy s₀ t ω, hw⟩, stateProc t ω, beliefProc t ω)
+    rw [show M.inducedConsumption c.toFeasiblePolicy s₀ t ω = c s by
+        rw [inducedConsumption_def, M.evalPolicyAt_of_mem c.toFeasiblePolicy hw]; rfl,
+      ← ENNReal.ofReal_toReal (hB s).2.ne, ← ENNReal.ofReal_toReal (c.marginal_wealth_lt_top s).ne,
+      ← ENNReal.ofReal_add ENNReal.toReal_nonneg (le_max_right B 0)]
+    exact ENNReal.ofReal_le_ofReal (by linarith [(hB s).1, le_max_left B 0])
   exact ⟨max B 0, le_max_right B 0,
-    fun t ↦ (M.ae_inducedWealth_mem_wealthDomain hfin c.toFeasiblePolicy s₀ t).mono (hbase t),
-    fun t ht ↦ (M.ae_inducedWealth_mem_wealthDomain hfin c.toFeasiblePolicy s₀ t).mono fun ω hw ↦
-      (hbase t ω hw).trans (add_le_add_left
+    fun t ↦ (M.ae_inducedWealth_mem_wealthDomain_of_expected hfin c.toFeasiblePolicy s₀ t).mono
+      (hbase t), fun t ht ↦ (M.ae_inducedWealth_mem_wealthDomain_of_expected hfin
+        c.toFeasiblePolicy s₀ t).mono fun ω hw ↦ (hbase t ω hw).trans (add_le_add_left
         (M.u.marginal_antitone (M.incomeProc_le_inducedWealth c.toFeasiblePolicy s₀ ht ω)) _)⟩
 
-/-- Every candidate policy `c ∈ 𝒞` satisfies the transversality condition `\eqref{eq:tvc}` under
-Assumptions 2 and 3. -/
-theorem CandidatePolicy.transversalityCondition {M : SavingsModel Z N E}
-    (hfin : M.FiniteExpectationAssump) (hunif : M.UniformSpectralAssump)
+/-- Every candidate policy `c ∈ 𝒞` satisfies the transversality condition under
+`ExpectedMonotoneAssump` and Assumption 3. -/
+theorem CandidatePolicy.transversalityCondition_of_expected {M : SavingsModel Z N E}
+    (hfin : M.ExpectedMonotoneAssump) (hunif : M.UniformSpectralAssump)
     (c : M.CandidatePolicy) : M.TransversalityCondition c.toFeasiblePolicy := fun s₀ ↦ by
   obtain ⟨B₀, _, hbd_w, _⟩ := c.ae_marginal_le_bound hfin s₀
   let μ := M.pathLaw s₀.2.1 s₀.2.2
-  have hle : ∀ t : ℕ, 1 ≤ t →
-      ∫⁻ ω, ENNReal.ofReal (M.cumDiscount t ω) *
-          M.u.marginal (M.inducedConsumption c.toFeasiblePolicy s₀ t ω) *
-          ENNReal.ofReal (M.inducedWealth c.toFeasiblePolicy s₀ t ω) ∂μ ≤
-        ∫⁻ ω, ENNReal.ofReal (M.cumDiscount t ω) * M.u.marginal (M.incomeProc t ω) ∂μ +
-          (M.u.marginal 1 + ENNReal.ofReal B₀) * ∫⁻ ω, ENNReal.ofReal (M.cumDiscount t ω *
-            M.maxWealthPath s₀.1.1 t ω) ∂μ := fun t ht ↦ by
+  have hle : ∀ t : ℕ, 1 ≤ t → ∫⁻ ω, ENNReal.ofReal (M.cumDiscount t ω) *
+        M.u.marginal (M.inducedConsumption c.toFeasiblePolicy s₀ t ω) *
+        ENNReal.ofReal (M.inducedWealth c.toFeasiblePolicy s₀ t ω) ∂μ ≤
+      ∫⁻ ω, ENNReal.ofReal (M.cumDiscount t ω) * M.u.marginal (M.incomeProc t ω) ∂μ +
+        (M.u.marginal 1 + ENNReal.ofReal B₀) * ∫⁻ ω, ENNReal.ofReal (M.cumDiscount t ω *
+          M.maxWealthPath s₀.1.1 t ω) ∂μ := fun t ht ↦ by
     have hpt : ∀ᵐ ω ∂μ, ENNReal.ofReal (M.cumDiscount t ω) *
           M.u.marginal (M.inducedConsumption c.toFeasiblePolicy s₀ t ω) *
           ENNReal.ofReal (M.inducedWealth c.toFeasiblePolicy s₀ t ω) ≤
@@ -1115,44 +1088,49 @@ theorem CandidatePolicy.transversalityCondition {M : SavingsModel Z N E}
               (mul_le_mul' (M.u.marginal_antitone hw1.le) (ENNReal.ofReal_le_ofReal hw_max))
         have hmul1 : M.u.marginal (M.inducedConsumption c.toFeasiblePolicy s₀ t ω) *
               ENNReal.ofReal (M.inducedWealth c.toFeasiblePolicy s₀ t ω) ≤
-            M.u.marginal (M.incomeProc t ω) + (M.u.marginal 1 + ENNReal.ofReal B₀) *
-              ENNReal.ofReal (M.maxWealthPath s₀.1.1 t ω) :=
+            M.u.marginal (M.incomeProc t ω) +
+              (M.u.marginal 1 + ENNReal.ofReal B₀) * ENNReal.ofReal (M.maxWealthPath s₀.1.1 t ω) :=
           ((mul_le_mul_of_nonneg_right hω bot_le).trans_eq (add_mul _ _ _)).trans
-            ((add_le_add hm_w (mul_le_mul_of_nonneg_left (ENNReal.ofReal_le_ofReal hw_max)
-              bot_le)).trans_eq (by ring))
+            ((add_le_add hm_w (mul_le_mul_of_nonneg_left
+              (ENNReal.ofReal_le_ofReal hw_max) bot_le)).trans_eq (by ring))
         rw [mul_assoc (ENNReal.ofReal (M.cumDiscount t ω))]
         exact (mul_le_mul_of_nonneg_left hmul1 bot_le).trans_eq
           (by rw [mul_add, ENNReal.ofReal_mul (M.cumDiscount_nonneg t ω)]; ring)
     refine (lintegral_mono_ae hpt).trans_eq ?_
-    rw [lintegral_add_left (f := fun ω ↦ ENNReal.ofReal (M.cumDiscount t ω) *
-          M.u.marginal (M.incomeProc t ω))
+    rw [lintegral_add_left
+        (f := fun ω ↦ ENNReal.ofReal (M.cumDiscount t ω) * M.u.marginal (M.incomeProc t ω))
         ((ENNReal.continuous_ofReal.measurable.comp (M.measurable_cumDiscount t)).mul
           (M.u.marginal_antitone.measurable.comp (M.measurable_incomeProc t))),
       lintegral_const_mul (f := fun ω ↦ ENNReal.ofReal (M.cumDiscount t ω *
           M.maxWealthPath s₀.1.1 t ω)) _ (ENNReal.continuous_ofReal.measurable.comp
         ((M.measurable_cumDiscount t).mul (M.measurable_maxWealthPath s₀.1.1 t)))]
-  have ht_sum := (M.tendsto_lintegral_cumDiscount_mul_marginal_income hfin hunif s₀.2.1 s₀.2.2).add
-    (ENNReal.Tendsto.const_mul (a := M.u.marginal 1 + ENNReal.ofReal B₀)
-      (M.tendsto_lintegral_cumDiscount_mul_maxWealthPath hfin hunif
-        (M.nonneg_of_mem_wealthDomain s₀.1.2) s₀.2.1 s₀.2.2) (Or.inr <| ENNReal.add_ne_top.mpr
-        ⟨(M.u.marginal_lt_top_of_pos zero_lt_one).ne, ENNReal.ofReal_ne_top⟩))
+  have ht_sum :=
+    (M.tendsto_lintegral_cumDiscount_mul_marginal_income_of_expected hfin hunif s₀.2.1 s₀.2.2).add
+      (ENNReal.Tendsto.const_mul (a := M.u.marginal 1 + ENNReal.ofReal B₀)
+        (M.tendsto_lintegral_cumDiscount_mul_maxWealthPath_of_expected hfin hunif
+          (M.nonneg_of_mem_wealthDomain s₀.1.2) s₀.2.1 s₀.2.2) (Or.inr <| ENNReal.add_ne_top.mpr
+          ⟨(M.u.marginal_lt_top_of_pos zero_lt_one).ne, ENNReal.ofReal_ne_top⟩))
   rw [mul_zero, add_zero] at ht_sum
   exact tendsto_of_tendsto_of_tendsto_of_le_of_le' tendsto_const_nhds ht_sum
     (Eventually.of_forall fun _ ↦ bot_le) (eventually_atTop.mpr ⟨1, hle⟩)
 
+/-- Every candidate policy `c ∈ 𝒞` satisfies the transversality condition under Assumptions 2–3. -/
+theorem CandidatePolicy.transversalityCondition {M : SavingsModel Z N E}
+    (hfin : M.FiniteExpectationAssump) (hunif : M.UniformSpectralAssump) (c : M.CandidatePolicy) :
+    M.TransversalityCondition c.toFeasiblePolicy :=
+  c.transversalityCondition_of_expected hfin.toExpectedMonotoneAssump hunif
+
 private lemma CandidatePolicy.lintegral_cumDiscount_marginal_mul_lt_top {M : SavingsModel Z N E}
-    (hfin : M.FiniteExpectationAssump) (c : M.CandidatePolicy) (s₀ : M.StateSpace) (t : ℕ)
-    {a : TrajectorySpace Z N E → ℝ} (ha_m : Measurable a) (ha_nn : ∀ ω, 0 ≤ a ω)
-    (a₀ : ℝ) (h0_const : t = 0 → ∀ ω, a ω ≤ a₀)
+    (hfin : M.ExpectedMonotoneAssump) (c : M.CandidatePolicy) (s₀ : M.StateSpace) (t : ℕ)
+    {a : TrajectorySpace Z N E → ℝ} (ha_m : Measurable a) (ha_nn : ∀ ω, 0 ≤ a ω) (a₀ : ℝ)
+    (h0_const : t = 0 → ∀ ω, a ω ≤ a₀)
     (ha_int : Integrable (fun ω ↦ M.cumDiscount t ω * a ω) (M.pathLaw s₀.2.1 s₀.2.2))
-    (ha_inc : 1 ≤ t →
-      (∫⁻ ω, ENNReal.ofReal (M.cumDiscount t ω * a ω) * M.u.marginal (M.incomeProc t ω)
-        ∂(M.pathLaw s₀.2.1 s₀.2.2)) < ⊤) :
+    (ha_inc : 1 ≤ t → (∫⁻ ω, ENNReal.ofReal (M.cumDiscount t ω * a ω) *
+      M.u.marginal (M.incomeProc t ω) ∂(M.pathLaw s₀.2.1 s₀.2.2)) < ⊤) :
     (∫⁻ ω, ENNReal.ofReal (M.cumDiscount t ω *
       (M.u.marginal (M.inducedConsumption c.toFeasiblePolicy s₀ t ω)).toReal * a ω)
       ∂(M.pathLaw s₀.2.1 s₀.2.2)) < ⊤ := by
-  let μ := M.pathLaw s₀.2.1 s₀.2.2
-  let _ := M.instIsProbabilityMeasurePathLaw s₀.2.1 s₀.2.2
+  let μ := M.pathLaw s₀.2.1 s₀.2.2; let _ := M.instIsProbabilityMeasurePathLaw s₀.2.1 s₀.2.2
   obtain ⟨B₀, _, hbd_w, hbd_Y⟩ := c.ae_marginal_le_bound hfin s₀
   rcases Nat.eq_zero_or_pos t with rfl | ht_pos
   · refine (lintegral_mono_ae (g := fun _ ↦ (M.u.marginal s₀.1.1 + ENNReal.ofReal B₀) *
@@ -1160,8 +1138,8 @@ private lemma CandidatePolicy.lintegral_cumDiscount_marginal_mul_lt_top {M : Sav
       rw [lintegral_const, measure_univ, mul_one]
       exact ENNReal.mul_lt_top (ENNReal.add_lt_top.mpr ⟨M.marginal_lt_top_of_mem_wealthDomain
         s₀.1.2, ENNReal.ofReal_lt_top⟩) ENNReal.ofReal_lt_top)
-    rw [M.inducedWealth_zero] at hω; rw [M.cumDiscount_zero, one_mul,
-      ENNReal.ofReal_mul ENNReal.toReal_nonneg]
+    rw [M.inducedWealth_zero] at hω
+    rw [M.cumDiscount_zero, one_mul, ENNReal.ofReal_mul ENNReal.toReal_nonneg]
     exact mul_le_mul (ENNReal.ofReal_toReal_le.trans hω) (ENNReal.ofReal_le_ofReal (h0_const rfl ω))
       bot_le bot_le
   · have hm2 : Measurable (fun ω ↦ ENNReal.ofReal (M.cumDiscount t ω * a ω)) :=
@@ -1174,15 +1152,15 @@ private lemma CandidatePolicy.lintegral_cumDiscount_marginal_mul_lt_top {M : Sav
         rw [mul_right_comm, ENNReal.ofReal_mul (mul_nonneg (M.cumDiscount_nonneg t ω) (ha_nn ω))]
         refine (mul_le_mul_of_nonneg_left (ENNReal.ofReal_toReal_le.trans hω) bot_le).trans_eq ?_
         rw [mul_add, mul_comm (ENNReal.ofReal _) (ENNReal.ofReal B₀)]
-    refine ((lintegral_mono_ae hpt).trans_eq (lintegral_add_left
-      (f := fun ω ↦ ENNReal.ofReal (M.cumDiscount t ω * a ω) * M.u.marginal (M.incomeProc t ω))
-      (hm2.mul (M.u.marginal_antitone.measurable.comp (M.measurable_incomeProc t))) _)).trans_lt ?_
+    refine ((lintegral_mono_ae hpt).trans_eq (lintegral_add_left (f := fun ω ↦ ENNReal.ofReal
+      (M.cumDiscount t ω * a ω) * M.u.marginal (M.incomeProc t ω)) (hm2.mul
+        (M.u.marginal_antitone.measurable.comp (M.measurable_incomeProc t))) _)).trans_lt ?_
     rw [lintegral_const_mul _ hm2]
     exact ENNReal.add_lt_top.mpr
       ⟨ha_inc ht_pos, ENNReal.mul_lt_top ENNReal.ofReal_lt_top ha_int.lintegral_lt_top⟩
 
 private lemma CandidatePolicy.integrable_cumDiscount_mul_marginal_mul_maxWealthPath
-    {M : SavingsModel Z N E} (hfin : M.FiniteExpectationAssump) (hunif : M.UniformSpectralAssump)
+    {M : SavingsModel Z N E} (hfin : M.ExpectedMonotoneAssump) (hunif : M.UniformSpectralAssump)
     (c : M.CandidatePolicy) (s₀ : M.StateSpace) (t : ℕ) :
     Integrable (fun ω ↦ M.cumDiscount t ω *
       (M.u.marginal (M.inducedConsumption c.toFeasiblePolicy s₀ t ω)).toReal *
@@ -1195,19 +1173,19 @@ private lemma CandidatePolicy.integrable_cumDiscount_mul_marginal_mul_maxWealthP
   exact c.lintegral_cumDiscount_marginal_mul_lt_top hfin s₀ t
     (M.measurable_maxWealthPath s₀.1.1 t) (M.maxWealthPath_nonneg hw₀ t) s₀.1.1
     (fun ht0 ω ↦ by subst ht0; simp)
-    (M.integrable_cumDiscount_mul_maxWealthPath hfin hunif hw₀ s₀.2.1 s₀.2.2 t)
+    (M.integrable_cumDiscount_mul_maxWealthPath_of_expected hfin hunif hw₀ s₀.2.1 s₀.2.2 t)
     (fun ht ↦ M.lintegral_cumDiscount_mul_maxWealthPath_mul_marginal_income_lt_top
       hfin hunif hw₀ s₀.2.1 s₀.2.2 ht)
 
 private lemma CandidatePolicy.integrable_cumDiscount_mul_eval {M : SavingsModel Z N E}
-    (hfin : M.FiniteExpectationAssump) (hunif : M.UniformSpectralAssump)
+    (hfin : M.ExpectedMonotoneAssump) (hunif : M.UniformSpectralAssump)
     (c : M.CandidatePolicy) (s₀ : M.StateSpace) (t : ℕ) :
     Integrable (fun ω ↦ M.cumDiscount t ω *
       (M.u.eval (M.inducedConsumption c.toFeasiblePolicy s₀ t ω)).toReal)
       (M.pathLaw s₀.2.1 s₀.2.2) := by
   let μ := M.pathLaw s₀.2.1 s₀.2.2
   have hm_d_int : Integrable (M.cumDiscount t) μ :=
-    (M.integrable_discountReturnProd hfin 0 t s₀.2.1 s₀.2.2).congr
+    (M.integrable_discountReturnProd_of_expected hfin 0 t s₀.2.1 s₀.2.2).congr
       (ae_of_all _ fun ω ↦ by simp [discountReturnProd_def])
   have hm_dm_int : Integrable (M.discMargC c.toFeasiblePolicy s₀ t) μ :=
     ⟨(M.measurable_discMargC c.toFeasiblePolicy s₀ t).aestronglyMeasurable,
@@ -1216,10 +1194,11 @@ private lemma CandidatePolicy.integrable_cumDiscount_mul_eval {M : SavingsModel 
         simpa only [mul_one] using c.lintegral_cumDiscount_marginal_mul_lt_top hfin s₀ t
           measurable_const (fun _ ↦ zero_le_one) 1 (fun _ _ ↦ le_rfl)
           (hm_d_int.congr (ae_of_all _ fun ω ↦ (mul_one _).symm)) (fun ht ↦ by
-            obtain ⟨C₀, hC₀_lt, hC₀⟩ := M.lintegral_cumDiscount_mul_marginal_income_le hfin
+            obtain ⟨C₀, hC₀_lt, hC₀⟩ :=
+              M.lintegral_cumDiscount_mul_marginal_income_le_of_expected hfin
             simpa only [mul_one] using (hC₀ s₀.2.1 s₀.2.2 t ht).trans_lt
               (ENNReal.mul_lt_top hC₀_lt ENNReal.ofReal_lt_top)))⟩
-  refine (((hm_d_int.const_mul |M.u 1|).add ((M.integrable_cumDiscount_mul_maxWealthPath
+  refine (((hm_d_int.const_mul |M.u 1|).add ((M.integrable_cumDiscount_mul_maxWealthPath_of_expected
     hfin hunif (M.nonneg_of_mem_wealthDomain s₀.1.2) s₀.2.1 s₀.2.2 t).const_mul
     (deriv M.u 1))).add hm_dm_int).mono' ((M.measurable_cumDiscount t).mul
       (measurable_ereal_toReal.comp (M.measurable_eval_utility.comp
@@ -1236,46 +1215,73 @@ private lemma CandidatePolicy.integrable_cumDiscount_mul_eval {M : SavingsModel 
         (M.inducedWealth_le_maxWealthPath c.toFeasiblePolicy s₀ t ω), M.u.deriv_pos zero_lt_one]
   exact (mul_le_mul_of_nonneg_left hbound hd).trans_eq (by dsimp only [discMargC]; ring)
 
-/-- **Proposition 2.2 (`\label{pr:suff_foc}`, general utility)**: every candidate policy `c ∈ 𝒞`
-satisfying `M.UnclampedEulerCondition c` is an optimal policy under Assumptions 2 and 3. -/
-theorem isOptimalPolicy_of_candidate_unclampedEuler (hfin : M.FiniteExpectationAssump)
-    (hunif : M.UniformSpectralAssump) {c : M.CandidatePolicy}
-    (heul : M.UnclampedEulerCondition c) : M.IsOptimalPolicy c.toFeasiblePolicy :=
+/-- **Proposition 2.2 (general utility)** under `ExpectedMonotoneAssump`: every `c ∈ 𝒞`
+satisfying `M.UnclampedEulerCondition c` is optimal. -/
+theorem isOptimalPolicy_of_candidate_unclampedEuler_of_expected (hfin : M.ExpectedMonotoneAssump)
+    (hunif : M.UniformSpectralAssump) {c : M.CandidatePolicy} (heul : M.UnclampedEulerCondition c) :
+    M.IsOptimalPolicy c.toFeasiblePolicy :=
   M.isOptimalPolicy_of_unclampedEuler_of_transversality (c := c.toFeasiblePolicy) heul
-    (c.transversalityCondition hfin hunif) (c.ae_consumption_pos_of_marginalAtZero_eq_top hfin)
+    (c.transversalityCondition_of_expected hfin hunif)
+    (c.ae_consumption_pos_of_marginalAtZero_eq_top hfin)
     (c.integrable_cumDiscount_mul_eval hfin hunif)
     (c.integrable_cumDiscount_mul_marginal_mul_maxWealthPath hfin hunif)
 
-/-- **Proposition 2.2 (`\label{pr:suff_foc}`, unbounded marginal utility at zero)**: when
-`u'_+(0) = ∞`, every candidate policy `c ∈ 𝒞` satisfying `M.EulerCondition c` is an optimal
-policy under Assumptions 2 and 3. -/
+/-- **Proposition 2.2 (general utility)**: every `c ∈ 𝒞` satisfying `M.UnclampedEulerCondition c`
+is an optimal policy under Assumptions 2 and 3. -/
+theorem isOptimalPolicy_of_candidate_unclampedEuler (hfin : M.FiniteExpectationAssump)
+    (hunif : M.UniformSpectralAssump) {c : M.CandidatePolicy} (heul : M.UnclampedEulerCondition c) :
+    M.IsOptimalPolicy c.toFeasiblePolicy :=
+  M.isOptimalPolicy_of_candidate_unclampedEuler_of_expected hfin.toExpectedMonotoneAssump hunif heul
+
+/-- **Proposition 2.2 (unbounded marginal utility at zero)** under `ExpectedMonotoneAssump`. -/
+theorem isOptimalPolicy_of_candidate_euler_of_marginalAtZero_eq_top_of_expected
+    (hfin : M.ExpectedMonotoneAssump) (hunif : M.UniformSpectralAssump)
+    (htop : M.u.marginalAtZero = ⊤) {c : M.CandidatePolicy} (heul : M.EulerCondition c) :
+    M.IsOptimalPolicy c.toFeasiblePolicy :=
+  M.isOptimalPolicy_of_candidate_unclampedEuler_of_expected hfin hunif
+    (heul.toUnclampedEulerCondition_of_marginalAtZero_eq_top htop)
+
+/-- **Proposition 2.2 (unbounded marginal utility at zero)** under Assumptions 2 and 3. -/
 theorem isOptimalPolicy_of_candidate_euler_of_marginalAtZero_eq_top
     (hfin : M.FiniteExpectationAssump) (hunif : M.UniformSpectralAssump)
     (htop : M.u.marginalAtZero = ⊤) {c : M.CandidatePolicy} (heul : M.EulerCondition c) :
     M.IsOptimalPolicy c.toFeasiblePolicy :=
-  M.isOptimalPolicy_of_candidate_unclampedEuler hfin hunif
-    (heul.toUnclampedEulerCondition_of_marginalAtZero_eq_top htop)
+  M.isOptimalPolicy_of_candidate_euler_of_marginalAtZero_eq_top_of_expected
+    hfin.toExpectedMonotoneAssump hunif htop heul
 
 /-! ## 5. Theorem 2.1(2): Optimality and Uniqueness of `c*` -/
 
-/-- **Theorem 2.1(2)**: the unique time-iteration fixed point `c*` is an optimal
-policy whenever it satisfies `UnclampedEulerCondition`. -/
+/-- **Theorem 2.1(2)** (`ExpectedMonotoneAssump`): `c*` is optimal under
+`UnclampedEulerCondition`. -/
+theorem optimalPolicy_isOptimalPolicy_of_unclampedEuler_of_expected
+    (hfin : M.ExpectedMonotoneAssump) (hunif : M.UniformSpectralAssump)
+    (heul : M.UnclampedEulerCondition (M.optimalPolicyOfExpected hfin hunif)) :
+    M.IsOptimalPolicy (M.optimalPolicyOfExpected hfin hunif).toFeasiblePolicy :=
+  M.isOptimalPolicy_of_candidate_unclampedEuler_of_expected hfin hunif heul
+
+/-- **Theorem 2.1(2)**: `c*` is optimal whenever it satisfies `UnclampedEulerCondition`. -/
 theorem optimalPolicy_isOptimalPolicy_of_unclampedEuler (hfin : M.FiniteExpectationAssump)
     (hunif : M.UniformSpectralAssump)
     (heul : M.UnclampedEulerCondition (M.optimalPolicy hfin hunif)) :
     M.IsOptimalPolicy (M.optimalPolicy hfin hunif).toFeasiblePolicy :=
-  M.isOptimalPolicy_of_candidate_unclampedEuler hfin hunif heul
+  M.optimalPolicy_isOptimalPolicy_of_unclampedEuler_of_expected hfin.toExpectedMonotoneAssump
+    hunif heul
 
-/-- **Theorem 2.1(2) (`\label{t:opt}`, unbounded marginal utility at zero)**: when `u'_+(0) = ∞`,
-the time-iteration fixed point `c*` is an optimal policy under Assumptions 1–3. -/
+/-- **Theorem 2.1(2) (unbounded marginal utility at zero)** under `ExpectedMonotoneAssump`. -/
+theorem optimalPolicy_isOptimalPolicy_of_expected (hfin : M.ExpectedMonotoneAssump)
+    (hunif : M.UniformSpectralAssump) (htop : M.u.marginalAtZero = ⊤) :
+    M.IsOptimalPolicy (M.optimalPolicyOfExpected hfin hunif).toFeasiblePolicy :=
+  M.isOptimalPolicy_of_candidate_euler_of_marginalAtZero_eq_top_of_expected hfin hunif htop
+    (M.optimalPolicy_euler_of_expected hfin hunif)
+
+/-- **Theorem 2.1(2) (`u'_+(0) = ∞`)**: `c*` is an optimal policy under Assumptions 1–3. -/
 theorem optimalPolicy_isOptimalPolicy (hfin : M.FiniteExpectationAssump)
     (hunif : M.UniformSpectralAssump) (htop : M.u.marginalAtZero = ⊤) :
     M.IsOptimalPolicy (M.optimalPolicy hfin hunif).toFeasiblePolicy :=
-  M.isOptimalPolicy_of_candidate_euler_of_marginalAtZero_eq_top hfin hunif htop
-    (M.optimalPolicy_euler hfin hunif)
+  M.optimalPolicy_isOptimalPolicy_of_expected hfin.toExpectedMonotoneAssump hunif htop
 
 private lemma CandidatePolicy.exists_finiteHorizonUtility_coe {M : SavingsModel Z N E}
-    (hfin : M.FiniteExpectationAssump) (hunif : M.UniformSpectralAssump)
+    (hfin : M.ExpectedMonotoneAssump) (hunif : M.UniformSpectralAssump)
     (c : M.CandidatePolicy) (s₀ : M.StateSpace) (L : ℕ) :
     ∃ r : ℝ, M.finiteHorizonUtility c.toFeasiblePolicy s₀ L = (r : EReal) := by
   let Sc := fun ω ↦ ∑ t ∈ Finset.range (L + 1),
@@ -1286,22 +1292,20 @@ private lemma CandidatePolicy.exists_finiteHorizonUtility_coe {M : SavingsModel 
   refine ⟨∫ ω, Sc ω ∂(M.pathLaw s₀.2.1 s₀.2.2), M.finiteHorizonUtility_eq_integral_of_ae
     (integrable_finsetSum _ fun t _ ↦ c.integrable_cumDiscount_mul_eval hfin hunif s₀ t)
     (hall.mono fun ω hω ↦ ?_)⟩
-  simp only [Sc, ereal_coe_finset_sum]; exact Finset.sum_congr rfl fun t ht ↦ by
+  simp only [Sc, ereal_coe_finset_sum]
+  exact Finset.sum_congr rfl fun t ht ↦ by
     conv_lhs => rw [← EReal.coe_toReal (hω t ht).2 (hω t ht).1, ← EReal.coe_mul]
 
-/-- **Theorem 2.1(2) (`\label{t:opt}`, uniqueness in `FeasiblePolicy`)**: whenever `c*` satisfies
-`UnclampedEulerCondition`, it is the unique optimal feasible policy on `S`. -/
-theorem unique_isOptimalPolicy_of_unclampedEuler (hfin : M.FiniteExpectationAssump)
+/-- **Theorem 2.1(2) (uniqueness in `FeasiblePolicy`)** under `ExpectedMonotoneAssump`. -/
+theorem unique_isOptimalPolicy_of_unclampedEuler_of_expected (hfin : M.ExpectedMonotoneAssump)
     (hunif : M.UniformSpectralAssump)
-    (heul : M.UnclampedEulerCondition (M.optimalPolicy hfin hunif))
+    (heul : M.UnclampedEulerCondition (M.optimalPolicyOfExpected hfin hunif))
     {c : M.FeasiblePolicy} (hopt : M.IsOptimalPolicy c) :
-    c = (M.optimalPolicy hfin hunif).toFeasiblePolicy := by
-  let cStar := M.optimalPolicy hfin hunif
-  by_contra hne
+    c = (M.optimalPolicyOfExpected hfin hunif).toFeasiblePolicy := by
+  let cStar := M.optimalPolicyOfExpected hfin hunif; by_contra hne
   obtain ⟨s₀, hs₀⟩ : ∃ s₀ : M.StateSpace, c s₀ ≠ cStar s₀ :=
     not_forall.mp fun hall ↦ hne (FeasiblePolicy.ext (M := M) hall)
-  let μ := M.pathLaw s₀.2.1 s₀.2.2
-  let _ := M.instIsProbabilityMeasurePathLaw s₀.2.1 s₀.2.2
+  let μ := M.pathLaw s₀.2.1 s₀.2.2; let _ := M.instIsProbabilityMeasurePathLaw s₀.2.1 s₀.2.2
   have hov := hopt cStar.toFeasiblePolicy s₀
   have h0 : ∀ᵐ ω ∂μ, M.inducedConsumption c s₀ 0 ω = c s₀ ∧
       M.inducedConsumption cStar.toFeasiblePolicy s₀ 0 ω = cStar s₀ :=
@@ -1314,10 +1318,11 @@ theorem unique_isOptimalPolicy_of_unclampedEuler (hfin : M.FiniteExpectationAssu
         M.finiteHorizonUtility c s₀ L) = fun _ ↦ ⊤ := funext fun L ↦ by
       obtain ⟨r, hr⟩ := hVcStar_fin L
       have hneg : (∫⁻ ω, erealNegPart (∑ t ∈ Finset.range (L + 1),
-          ((M.cumDiscount t ω : ℝ) : EReal) * M.u.eval (M.inducedConsumption c s₀ t ω)) ∂μ) =
-          ⊤ := (lintegral_congr_ae (g := fun _ ↦ (⊤ : ℝ≥0∞)) (h0.mono fun ω ⟨hω, _⟩ ↦ by
-        dsimp only; rw [Finset.sum_range_succ', M.cumDiscount_zero, EReal.coe_one, one_mul,
-          hω, hbot, EReal.add_bot, erealNegPart_bot])).trans (by simp)
+          ((M.cumDiscount t ω : ℝ) : EReal) *
+            M.u.eval (M.inducedConsumption c s₀ t ω)) ∂μ) = ⊤ :=
+        (lintegral_congr_ae (g := fun _ ↦ (⊤ : ℝ≥0∞)) (h0.mono fun ω ⟨hω, _⟩ ↦ by
+          dsimp only; rw [Finset.sum_range_succ', M.cumDiscount_zero, EReal.coe_one, one_mul,
+            hω, hbot, EReal.add_bot, erealNegPart_bot])).trans (by simp)
       have hVc_bot : M.finiteHorizonUtility c s₀ L = ⊥ := by
         rw [finiteHorizonUtility_def]; dsimp only; rw [hneg]; simp
       rw [hr, hVc_bot]; simp
@@ -1328,8 +1333,8 @@ theorem unique_isOptimalPolicy_of_unclampedEuler (hfin : M.FiniteExpectationAssu
       rcases eq_or_lt_of_le (le_top : M.u.marginalAtZero ≤ ⊤) with htop | hlt
       · simp [M.u.eval_of_pos (cStar.pos_of_marginalAtZero_eq_top htop s₀)]
       · rcases eq_or_lt_of_le (cStar.nonneg s₀) with h0s | hpos
-        · exact h0s ▸ M.u.eval_zero.symm ▸ M.u.atZero_ne_bot_of_marginalAtZero_lt_top hlt
-        · simp [M.u.eval_of_pos hpos]
+        exacts [h0s ▸ M.u.eval_zero.symm ▸ M.u.atZero_ne_bot_of_marginalAtZero_lt_top hlt,
+          by simp [M.u.eval_of_pos hpos]]
     have htop_star := utility_eval_ne_top M.u (cStar.nonneg s₀)
     let δ := (M.u.eval (cStar s₀)).toReal + (M.u.marginal (cStar s₀)).toReal * (c s₀ - cStar s₀) -
       (M.u.eval (c s₀)).toReal
@@ -1352,7 +1357,7 @@ theorem unique_isOptimalPolicy_of_unclampedEuler (hfin : M.FiniteExpectationAssu
     have hev : ∀ᶠ L in atTop, ((δ / 2 : ℝ) : EReal) ≤
         M.finiteHorizonUtility cStar.toFeasiblePolicy s₀ L - M.finiteHorizonUtility c s₀ L :=
       Eventually.mono ((M.tendsto_real_boundary_zero_of_tvc
-        (cStar.transversalityCondition hfin hunif) s₀
+        (cStar.transversalityCondition_of_expected hfin hunif) s₀
         (cStar.ae_consumption_pos_of_marginalAtZero_eq_top hfin · s₀)
         (hint_dom cStar.toFeasiblePolicy)) (gt_mem_nhds (half_pos hδ_pos))) fun L hL ↦ by
         have hsub := M.finiteHorizonUtility_sub_le_boundary (c := cStar.toFeasiblePolicy) heul
@@ -1363,57 +1368,89 @@ theorem unique_isOptimalPolicy_of_unclampedEuler (hfin : M.FiniteExpectationAssu
         cases hV : M.finiteHorizonUtility c s₀ L using EReal.rec with
         | bot => rw [hrStar]; simp
         | top =>
-          rw [hV, hrStar, EReal.top_sub_coe] at hsub
-          exact absurd hsub (EReal.coe_lt_top _).not_ge
-        | coe r =>
-          rw [hV] at hsub; rw [hrStar, ← EReal.coe_sub, EReal.coe_le_coe_iff] at hsub ⊢
-          simp only [Set.mem_ofPred_eq] at hL; linarith
+          rw [hV, hrStar, EReal.top_sub_coe] at hsub; exact absurd hsub (EReal.coe_lt_top _).not_ge
+        | coe r => rw [hV] at hsub; rw [hrStar, ← EReal.coe_sub, EReal.coe_le_coe_iff] at hsub ⊢
+                   simp only [Set.mem_ofPred_eq] at hL; linarith
     exact (EReal.coe_pos.mpr (half_pos hδ_pos)).not_ge
       ((le_limsup_of_frequently_le hev.frequently).trans hov)
 
-/-- **Theorem 2.1(2) (`\label{t:opt}`, uniqueness in `FeasiblePolicy`)**: when `u'_+(0) = ∞`,
-`c*` is the unique optimal feasible policy on `S`. -/
+/-- **Theorem 2.1(2) (uniqueness in `FeasiblePolicy`)** under `UnclampedEulerCondition`. -/
+theorem unique_isOptimalPolicy_of_unclampedEuler (hfin : M.FiniteExpectationAssump)
+    (hunif : M.UniformSpectralAssump)
+    (heul : M.UnclampedEulerCondition (M.optimalPolicy hfin hunif))
+    {c : M.FeasiblePolicy} (hopt : M.IsOptimalPolicy c) :
+    c = (M.optimalPolicy hfin hunif).toFeasiblePolicy :=
+  M.unique_isOptimalPolicy_of_unclampedEuler_of_expected hfin.toExpectedMonotoneAssump
+    hunif heul hopt
+
+/-- **Theorem 2.1(2) (uniqueness in `FeasiblePolicy`)** under `ExpectedMonotoneAssump`. -/
+theorem unique_isOptimalPolicy_of_expected (hfin : M.ExpectedMonotoneAssump)
+    (hunif : M.UniformSpectralAssump) (htop : M.u.marginalAtZero = ⊤)
+    {c : M.FeasiblePolicy} (hopt : M.IsOptimalPolicy c) :
+    c = (M.optimalPolicyOfExpected hfin hunif).toFeasiblePolicy :=
+  M.unique_isOptimalPolicy_of_unclampedEuler_of_expected hfin hunif
+    ((M.optimalPolicy_euler_of_expected hfin
+      hunif).toUnclampedEulerCondition_of_marginalAtZero_eq_top htop) hopt
+
+/-- **Theorem 2.1(2) (uniqueness in `FeasiblePolicy`)** when `u'_+(0) = ∞`. -/
 theorem unique_isOptimalPolicy (hfin : M.FiniteExpectationAssump)
     (hunif : M.UniformSpectralAssump) (htop : M.u.marginalAtZero = ⊤)
     {c : M.FeasiblePolicy} (hopt : M.IsOptimalPolicy c) :
     c = (M.optimalPolicy hfin hunif).toFeasiblePolicy :=
-  M.unique_isOptimalPolicy_of_unclampedEuler hfin hunif
-    ((M.optimalPolicy_euler hfin hunif).toUnclampedEulerCondition_of_marginalAtZero_eq_top htop)
-    hopt
+  M.unique_isOptimalPolicy_of_expected hfin.toExpectedMonotoneAssump hunif htop hopt
 
-/-- **Theorem 2.1(2) (`\label{t:opt}`, uniqueness in `𝒞`)**: when `u'_+(0) = ∞`, `c*` is the
-unique optimal policy in `𝒞`. -/
+/-- **Theorem 2.1(2) (uniqueness in `𝒞`)** (`UnclampedEulerCondition`, `ExpectedMonotoneAssump`). -/
+theorem unique_optimal_candidatePolicy_of_unclampedEuler_of_expected
+    (hfin : M.ExpectedMonotoneAssump) (hunif : M.UniformSpectralAssump)
+    (heul : M.UnclampedEulerCondition (M.optimalPolicyOfExpected hfin hunif))
+    {c : M.CandidatePolicy} (hopt : M.IsOptimalPolicy c.toFeasiblePolicy) :
+    c = M.optimalPolicyOfExpected hfin hunif := by
+  ext s; exact congrArg (fun f : M.FeasiblePolicy ↦ f s)
+    (M.unique_isOptimalPolicy_of_unclampedEuler_of_expected hfin hunif heul hopt)
+
+/-- **Theorem 2.1(2) (uniqueness in `𝒞`)** under `UnclampedEulerCondition`. -/
+theorem unique_optimal_candidatePolicy_of_unclampedEuler (hfin : M.FiniteExpectationAssump)
+    (hunif : M.UniformSpectralAssump)
+    (heul : M.UnclampedEulerCondition (M.optimalPolicy hfin hunif))
+    {c : M.CandidatePolicy} (hopt : M.IsOptimalPolicy c.toFeasiblePolicy) :
+    c = M.optimalPolicy hfin hunif :=
+  M.unique_optimal_candidatePolicy_of_unclampedEuler_of_expected
+    hfin.toExpectedMonotoneAssump hunif heul hopt
+
+/-- **Theorem 2.1(2) (uniqueness in `𝒞`)** under `ExpectedMonotoneAssump`. -/
+theorem unique_optimal_candidatePolicy_of_expected (hfin : M.ExpectedMonotoneAssump)
+    (hunif : M.UniformSpectralAssump) (htop : M.u.marginalAtZero = ⊤)
+    {c : M.CandidatePolicy} (hopt : M.IsOptimalPolicy c.toFeasiblePolicy) :
+    c = M.optimalPolicyOfExpected hfin hunif := by
+  ext s; exact congrArg (fun f : M.FeasiblePolicy ↦ f s)
+    (M.unique_isOptimalPolicy_of_expected hfin hunif htop hopt)
+
+/-- **Theorem 2.1(2) (uniqueness in `𝒞`)** when `u'_+(0) = ∞`. -/
 theorem unique_optimal_candidatePolicy (hfin : M.FiniteExpectationAssump)
     (hunif : M.UniformSpectralAssump) (htop : M.u.marginalAtZero = ⊤)
     {c : M.CandidatePolicy} (hopt : M.IsOptimalPolicy c.toFeasiblePolicy) :
-    c = M.optimalPolicy hfin hunif := by
-  ext s
-  exact congrArg (fun f : M.FeasiblePolicy ↦ f s) (M.unique_isOptimalPolicy hfin hunif htop hopt)
+    c = M.optimalPolicy hfin hunif :=
+  M.unique_optimal_candidatePolicy_of_expected hfin.toExpectedMonotoneAssump hunif htop hopt
 
 end SavingsModel
 
-/-! ## 6. Concrete Non-Vacuity Check on the Calibrated Bayesian Economy -/
+/-! ## 6. Concrete Non-Vacuity Checks on the Calibrated Economy -/
 
-private lemma calibratedBayesianModel_marginalAtZero :
-    calibratedBayesianModel.u.marginalAtZero = ⊤ :=
-  calibratedBayesianModel_u ▸ crraUtility_marginalAtZero zero_lt_two
-
-/-- Joint non-vacuity check: `calibratedBayesianModel` admits an optimal policy `c* ∈ 𝒞`
-satisfying `IsOptimalPolicy`. -/
+/-- Joint non-vacuity check: `calibratedBayesianModel` admits an optimal policy `c* ∈ 𝒞`. -/
 theorem calibratedBayesianModel_optimalPolicy_isOptimalPolicy :
     calibratedBayesianModel.IsOptimalPolicy (calibratedBayesianModel.optimalPolicy
       calibratedBayesianModel_finiteExpectationAssump
       calibratedBayesianModel_uniformSpectralAssump).toFeasiblePolicy :=
   calibratedBayesianModel.optimalPolicy_isOptimalPolicy
     calibratedBayesianModel_finiteExpectationAssump calibratedBayesianModel_uniformSpectralAssump
-    calibratedBayesianModel_marginalAtZero
+    (calibratedBayesianModel_u ▸ crraUtility_marginalAtZero zero_lt_two)
 
 /-- Strict positivity `0 < c*(s)` on the calibrated Bayesian economy. -/
 theorem calibratedBayesianModel_optimalPolicy_pos (s : calibratedBayesianModel.StateSpace) :
     0 < calibratedBayesianModel.optimalPolicy calibratedBayesianModel_finiteExpectationAssump
       calibratedBayesianModel_uniformSpectralAssump s :=
   SavingsModel.CandidatePolicy.pos_of_marginalAtZero_eq_top _
-    calibratedBayesianModel_marginalAtZero s
+    (calibratedBayesianModel_u ▸ crraUtility_marginalAtZero zero_lt_two) s
 
 /-- Uniqueness of the optimal policy in `𝒞` on `calibratedBayesianModel`. -/
 theorem calibratedBayesianModel_unique_optimal_candidatePolicy
@@ -1423,8 +1460,39 @@ theorem calibratedBayesianModel_unique_optimal_candidatePolicy
       calibratedBayesianModel_uniformSpectralAssump :=
   calibratedBayesianModel.unique_optimal_candidatePolicy
     calibratedBayesianModel_finiteExpectationAssump calibratedBayesianModel_uniformSpectralAssump
-    calibratedBayesianModel_marginalAtZero hopt
+    (calibratedBayesianModel_u ▸ crraUtility_marginalAtZero zero_lt_two) hopt
+
+/-- Non-vacuity check: continuous `calibratedContinuousBayesianModel` admits `c* ∈ 𝒞`. -/
+theorem calibratedContinuousBayesianModel_optimalPolicy_isOptimalPolicy :
+    calibratedContinuousBayesianModel.IsOptimalPolicy
+      (calibratedContinuousBayesianModel.optimalPolicyOfExpected
+        calibratedContinuousBayesianModel_expectedMonotoneAssump
+        calibratedContinuousBayesianModel_uniformSpectralAssump).toFeasiblePolicy :=
+  calibratedContinuousBayesianModel.optimalPolicy_isOptimalPolicy_of_expected
+    calibratedContinuousBayesianModel_expectedMonotoneAssump
+    calibratedContinuousBayesianModel_uniformSpectralAssump
+    (calibratedContinuousBayesianModel_u ▸ crraUtility_marginalAtZero zero_lt_two)
+
+/-- Strict positivity `0 < c*(s)` on `calibratedContinuousBayesianModel`. -/
+theorem calibratedContinuousBayesianModel_optimalPolicy_pos
+    (s : calibratedContinuousBayesianModel.StateSpace) :
+    0 < calibratedContinuousBayesianModel.optimalPolicyOfExpected
+      calibratedContinuousBayesianModel_expectedMonotoneAssump
+      calibratedContinuousBayesianModel_uniformSpectralAssump s :=
+  SavingsModel.CandidatePolicy.pos_of_marginalAtZero_eq_top _
+    (calibratedContinuousBayesianModel_u ▸ crraUtility_marginalAtZero zero_lt_two) s
+
+/-- Uniqueness of the optimal policy in `𝒞` on `calibratedContinuousBayesianModel`. -/
+theorem calibratedContinuousBayesianModel_unique_optimal_candidatePolicy
+    {c : calibratedContinuousBayesianModel.CandidatePolicy}
+    (hopt : calibratedContinuousBayesianModel.IsOptimalPolicy c.toFeasiblePolicy) :
+    c = calibratedContinuousBayesianModel.optimalPolicyOfExpected
+      calibratedContinuousBayesianModel_expectedMonotoneAssump
+      calibratedContinuousBayesianModel_uniformSpectralAssump :=
+  calibratedContinuousBayesianModel.unique_optimal_candidatePolicy_of_expected
+    calibratedContinuousBayesianModel_expectedMonotoneAssump
+    calibratedContinuousBayesianModel_uniformSpectralAssump
+    (calibratedContinuousBayesianModel_u ▸ crraUtility_marginalAtZero zero_lt_two) hopt
 
 end Papers.arxiv_2603_08663
-
 end

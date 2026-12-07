@@ -1,5 +1,7 @@
 # Lean-Certified Infinite Counterexamples to Written on the Wall II Conjecture 194
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 ## Formalization Notes
 
 Source inspected: `wowii194-counterexamples-v1.2.tex` (`arXiv:2609.19195`, manuscript version 1.2, 15 September 2026), Cameron Beeley, *Lean-Certified Infinite Counterexamples to Written on the Wall II Conjecture 194*.
@@ -11,7 +13,7 @@ None.
 - **Title**: *Lean-Certified Infinite Counterexamples to Written on the Wall II Conjecture 194*
 - **Author(s)**: Cameron Beeley
 - **Copyright**: Copyright © 2026 Cameron Beeley (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2609.19195 (`arXiv:2609.19195`, manuscript version 1.2, 15 September 2026); arXiv math.CO (2026)
+- **Source**: https://arxiv.org/abs/2609.19195 (`arXiv:2609.19195v1`, manuscript version 1.2, 15 September 2026); arXiv math.CO (2026)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` is an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.

@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Maciej Tadej, Ricardo Martinez-Garcia,
    Michael Hecht, "Extinction and persistence criteria in non-local Klausmeier model of
-   vegetation dynamics on flat landscapes", arXiv:2601.06681 (v1),
+   vegetation dynamics on flat landscapes", arXiv:2601.06681 (v2),
    https://arxiv.org/abs/2601.06681. Original paper copyright (c) 2026 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -28,10 +28,10 @@ import Mathlib.Topology.ContinuousMap.Bounded.Normed
 import Mathlib.Topology.MetricSpace.Contracting
 
 /-!
-# Perturbative Stationary Vegetation Profiles (`arXiv:2601.06681v1`)
+# Perturbative Stationary Vegetation Profiles (`arXiv:2601.06681v2`)
 
 This module formalizes the stationary vegetation existence theorem from Section 3.2 of Tadej,
-Martinez-Garcia, and Hecht (`arXiv:2601.06681v1`), proved under standard Lean axioms:
+Martinez-Garcia, and Hecht (`arXiv:2601.06681v2`), proved under standard Lean axioms:
 
 - **Perturbative existence of nontrivial stationary solutions**: a Banach contraction proof around
   a constant nonzero profile $v_* \mathbf{1}_\Omega$ for sufficiently small $d_v > 0$

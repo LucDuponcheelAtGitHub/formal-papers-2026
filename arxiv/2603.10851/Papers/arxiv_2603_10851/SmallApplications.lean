@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Luis Boza, "New Upper Bounds for the
    Classical Ramsey Numbers $R(4,4,4)$, $R(3,4,5)$ and $R(3,3,6)$", arXiv:2603.10851,
-   https://arxiv.org/abs/2603.10851v1. Original paper copyright (c) 2026 the author(s), licensed
+   https://arxiv.org/abs/2603.10851v2. Original paper copyright (c) 2026 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
    statements and proofs translated and formalized in Lean 4; no endorsement by the original
@@ -20,7 +20,7 @@ import Mathlib.Tactic.FinCases
 # Three-Color Ramsey Upper Bounds for $R(4,4,4)$, $R(3,4,5)$, and $R(3,3,6)$
 
 This module formalizes the three-color Ramsey upper bounds $R_3(4) \le 229$, $R(3,4,5) \le 157$,
-and $R(3,3,6) \le 91$ from Luis Boza's paper (`arXiv:2603.10851v1`), together with the
+and $R(3,3,6) \le 91$ from Luis Boza's paper (`arXiv:2603.10851v2`), together with the
 supporting intermediate bounds $R(3,4,4) \le 77$ and $R(3,3,5) \le 57$. All deductions and the
 two-color upper bound $R(3,6) \le 18$ (`SimpleGraph.cliqueRamsey_three_six_le`) run under
 standard Lean axioms, while using the published computer-assisted bounds
@@ -61,17 +61,17 @@ Codish–Frank–Itzhakov–Miller 2016) from `PaperLib.Combinatorics.Ramsey.Exa
 ## Source correspondence
 
 Corresponds to the three-color intermediate and main results in Sections 1 and 2 of
-`UpperBoundsClassicalRamsey.tex` (`arXiv:2603.10851v1`):
+`UpperBoundsClassicalRamsey.tex` (`arXiv:2603.10851v2`):
 - Introductory upper bounds (lines 98–100):
   `multicolorCliqueRamsey_three_four_four_le`,
   `multicolorCliqueRamsey_three_three_five_le`,
   `ramseySumBound_four_four_four_le`.
-- `\label{t1}` (Theorem 2.2, lines 196–205):
+- Theorem 2.2 (lines 196–205):
   `multicolorCliqueRamsey_four_four_four_le`,
   `multicolorCliqueRamsey_vec_four_four_four_le`.
-- `\label{t2}` (Theorem 2.3, lines 207–219):
+- Theorem 2.3 (lines 207–219):
   `multicolorCliqueRamsey_three_four_five_le`.
-- `\label{t3}` (Theorem 2.4, lines 221–233):
+- Theorem 2.4 (lines 221–233):
   `multicolorCliqueRamsey_three_three_six_le`.
 
 ## Formalization Notes

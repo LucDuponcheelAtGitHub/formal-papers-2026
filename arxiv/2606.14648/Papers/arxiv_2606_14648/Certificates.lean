@@ -17,7 +17,7 @@ public import Papers.arxiv_2606_14648.Formulation
 # Deterministic Error Bounds and Probe-Set Bridges (`arXiv:2606.14648v1`)
 
 Lean 4 formalization under standard Lean axioms of Section 3.1 (*Deterministic Error Bounds*),
-Appendix C.3, Appendix E (*Average-to-Worst Bridge on the Finite Probe Set*), and Appendix F.2
+Appendix D.3, Appendix E (*Average-to-Worst Bridge on the Finite Probe Set*), and Appendix H.3
 (*Operationalizing the $\varepsilon$ term*) of Pedro Chumpitaz-Flores, My Duong, Juan S. Borrero,
 and Kaixun Hua, *Which Directions Matter? Sparse Design for Affine Robust Optimization*
 (`arXiv:2606.14648v1`, <https://arxiv.org/abs/2606.14648v1>).
@@ -59,12 +59,9 @@ and Kaixun Hua, *Which Directions Matter? Sparse Design for Affine Robust Optimi
 
 ## Source correspondence
 
-`arXiv:2606.14648v1`: Section 3.1 (`content/1_Method.tex`,
-`\eqref{eq:dD}`, Theorem `\ref{thm:enet-bridge}`, Remark `\ref{rmk:enet-const}`), Appendix C.3
-(`content/0_appendix_theo_1.tex`), Appendix E
-(`content/0_appendix_theo_1.tex`, Proposition
-`\ref{prop:avg_to_worst_bridge}`, Corollary `\ref{cor:surrogate_to_value_gap}`), and Appendix F.2
-(`content/0_appendix_exp.tex`).
+`arXiv:2606.14648v1`: Section 3.1 (`content/1_Method.tex`, Equation (7), Theorem 3.1, Remark 3.2),
+Appendix D.3 (`content/0_appendix_theo_1.tex`), Appendix E (`content/0_appendix_theo_1.tex`,
+Proposition E.1, Corollary E.2), and Appendix H.3 (`content/0_appendix_exp.tex`).
 
 ## Formalization Notes
 

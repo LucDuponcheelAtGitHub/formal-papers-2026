@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Brian Chung and Mike Krebs, "Dimensions
-   of Mycielskians of cycles", arXiv:2605.27778v2 (2026-05-26), https://arxiv.org/abs/2605.27778v2.
+   of Mycielskians of cycles", arXiv:2605.27778v1 (2026-05-26), https://arxiv.org/abs/2605.27778v1.
    Original paper copyright (c) 2026 the authors, licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical statements

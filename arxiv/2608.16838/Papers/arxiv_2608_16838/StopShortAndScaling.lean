@@ -44,23 +44,23 @@ and Waggoner, "Sample Complexity of Peer Prediction" (`arXiv:2608.16838v1`).
   `stopShortProofSwapped_expectedSamples_diagUniformTwo`,
   `stopShortProofSwapped_not_exAnteBounded`, `stopShortMixed_repaired`,
   `stopShortRepaired_theorem`: counterexamples to the literal `(1/4, 3/4)` weights and
-  proof-swapped `(3/4, 1/4)` weights in `\label{thm:stop-short-estimator}`, sharp threshold
+  proof-swapped `(3/4, 1/4)` weights in `Theorem 30` (`arxiv-main.tex:684-709`), sharp threshold
   `p ∈ [7/9, 1)`, and repaired variance-reduction theorem.
 * `scaledEstimatorLiteral`, `scaledEstimatorLiteral_not_unbiased`, `scaledEstimator`,
   `randExAnteExpectation_scaledEstimator`, `randExAnteExpectedSamples_scaledEstimator`,
   `randExAnteVariance_scaledEstimator`: counterexample to the swapped probabilities in
-  `\label{def:scaled-estimator}`, repaired `(α, k)`-scaled estimator, and exact variance
-  formula.
+  `Definition 43` (`arxiv-main.tex:845-847`), repaired `(α, k)`-scaled estimator, and exact
+  variance formula.
 
 ## Formalization Notes
 
-* `\label{thm:stop-short-estimator}` (`arxiv-main.tex:684-709`): the literal weights
+* `Theorem 30` (`arxiv-main.tex:684-709`): the literal weights
   `(1/4, 3/4)` yield `147/32 > 4` expected samples at `diagUniformTwo`, and the proof's
   swapped weights `(3/4, 1/4)` yield `129/32 > 4` because the 5-sample stop-short estimator
   uses `39/8` (`4.875`), not `4.75`, expected samples at `diagUniformTwo`. Mixing with
   probability `p ∈ [7/9, 1)` on the 4-sample stop-short estimator repairs the theorem.
-* `\label{def:scaled-estimator}` (`arxiv-main.tex:845-847`): the probabilities `α` and `1 - α`
-  are swapped relative to lines 849–851 and `\label{prop:scaling-increases-variance}`.
+* `Definition 43` (`arxiv-main.tex:845-847`): the probabilities `α` and `1 - α`
+  are swapped relative to lines 849–851 and `Proposition 44` (`arxiv-main.tex:856-864`).
 -/
 
 noncomputable section
@@ -100,7 +100,7 @@ lemma seqToTally_snoc {k n m : ℕ} (seq : Fin (k + 1) → Fin n × Fin m) :
   congr 1
   simp [eq_comm]
 
-/-- Integer numerator of `convexMinimalDMI_tally` on `2 × 2` tally counts `(a, b, c, d)`. -/
+/-- Integer numerator of `convexMinimalDMITally` on `2 × 2` tally counts `(a, b, c, d)`. -/
 def dmiNum4 (a b c d : ℤ) : ℤ :=
   a * d * ((a - 1) * (d - 1) - b * c) + b * c * ((b - 1) * (c - 1) - a * d)
 
@@ -109,12 +109,12 @@ lemma dmiNum4_def (a b c d : ℤ) :
       a * d * ((a - 1) * (d - 1) - b * c) + b * c * ((b - 1) * (c - 1) - a * d) :=
   (rfl)
 
-/-- Integer numerator of `convexMinimalDMI_tally k q` for `q : TallyMatrix k 2 2`. -/
+/-- Integer numerator of `convexMinimalDMITally k q` for `q : TallyMatrix k 2 2`. -/
 def convexMinimalDMINum {k : ℕ} (q : TallyMatrix k 2 2) : ℤ :=
   dmiNum4 (q.toFun 0 0) (q.toFun 0 1) (q.toFun 1 0) (q.toFun 1 1)
 
 lemma convexMinimalDMI_tally_eq_num {k : ℕ} (q : TallyMatrix k 2 2) :
-    convexMinimalDMI_tally k q =
+    convexMinimalDMITally k q =
       (16 * ((k - 4).factorial : ℝ) / (k.factorial : ℝ)) * (convexMinimalDMINum q : ℝ) := by
   rw [convexMinimalDMI_tally_def, convexMinimalDMINum, dmiNum4_def]
   push_cast
@@ -149,8 +149,8 @@ lemma canStopShort_eq_true_iff {k : ℕ} (q : TallyMatrix k 2 2) :
 
 lemma convexMinimalDMI_tally_extend_eq_of_canStopShort {k : ℕ} {q : TallyMatrix k 2 2}
     (hq : canStopShort q = true) (p : Fin 2 × Fin 2) :
-    convexMinimalDMI_tally (k + 1) (extendTally q p) =
-      convexMinimalDMI_tally (k + 1) (extendTally q (0, 0)) := by
+    convexMinimalDMITally (k + 1) (extendTally q p) =
+      convexMinimalDMITally (k + 1) (extendTally q (0, 0)) := by
   rw [convexMinimalDMI_tally_eq_num, convexMinimalDMI_tally_eq_num,
     (canStopShort_eq_true_iff q).mp hq p]
 
@@ -491,7 +491,7 @@ private lemma tallyTwoSum_four (g : ℕ → ℕ → ℕ → ℕ → ℝ) :
   ring
 
 /-- General `(k + 1)`-sample stop-short estimator (`3 ≤ k`): stops at `k` whenever all 4
-single-sample extensions of the `k`-sample prefix tally agree on `convexMinimalDMI_tally (k + 1)`,
+single-sample extensions of the `k`-sample prefix tally agree on `convexMinimalDMITally (k + 1)`,
 and otherwise draws sample `k + 1` and evaluates `convexMinimalDMI (k + 1)`. -/
 def makeStopShortEstimator (k : ℕ) (hk : 3 ≤ k) : ExAnteEstimator 2 2 where
   stoppingTime := fun ω ↦
@@ -518,7 +518,7 @@ def makeStopShortEstimator (k : ℕ) (hk : 3 ≤ k) : ExAnteEstimator 2 2 where
         simp [hl, hr]
   payoff := fun t seq ↦
     if h : t = k then
-      convexMinimalDMI_tally (k + 1)
+      convexMinimalDMITally (k + 1)
         (extendTally (seqToTally (seq ∘ Fin.cast h.symm)) (0, 0))
     else if h1 : t = k + 1 then
       convexMinimalDMI (k + 1) (seq ∘ Fin.cast h1.symm)
@@ -550,7 +550,7 @@ theorem makeStopShortEstimator_eval_eq (k : ℕ) (hk : 3 ≤ k) (ω : ℕ → Fi
   dsimp only [makeStopShortEstimator]
   by_cases hstop : canStopShort (seqToTally seq₀) = true
   · simp only [seq₀, hstop, ↓reduceIte, ↓reduceDIte]
-    change convexMinimalDMI_tally (k + 1) (extendTally (seqToTally seq₀) (0, 0)) =
+    change convexMinimalDMITally (k + 1) (extendTally (seqToTally seq₀) (0, 0)) =
       convexMinimalDMI (k + 1) seq₁
     rw [← convexMinimalDMI_tally_extend_eq_of_canStopShort hstop (ω k), ← hsnoc]
     exact (convexMinimalDMI_apply (k + 1) seq₁).symm
@@ -610,13 +610,13 @@ private lemma exAnteExpectedSamples_makeStopShortEstimator_eq_tallyTwoSum
     (fun a b c d ↦ if canStopShortTuple a b c d then (0 : ℝ) else 1) (fun _ ↦ rfl)
 
 /-- Exact 4-sample stop-short DMI estimator: stops at `3`
-whenever the 3-sample prefix tally determines `convexMinimalDMI_tally 4` across all 4 extensions,
+whenever the 3-sample prefix tally determines `convexMinimalDMITally 4` across all 4 extensions,
 and otherwise draws a fourth sample. -/
 def stopShort4Estimator : ExAnteEstimator 2 2 :=
   makeStopShortEstimator 3 (by decide)
 
 /-- Exact 5-sample stop-short DMI estimator: stops at `4`
-whenever the 4-sample prefix tally determines `convexMinimalDMI_tally 5` across all 4 extensions,
+whenever the 4-sample prefix tally determines `convexMinimalDMITally 5` across all 4 extensions,
 and otherwise draws a fifth sample. -/
 def stopShort5Estimator : ExAnteEstimator 2 2 :=
   makeStopShortEstimator 4 (by decide)
@@ -646,8 +646,8 @@ private lemma canStopShort_three_iff_not_mem (q : TallyMatrix 3 2 2) :
 theorem stopShort4Estimator_stoppingTime_iff_const_ext (ω : ℕ → Fin 2 × Fin 2) :
     stopShort4Estimator.stoppingTime ω = 3 ↔
       ∀ p₁ p₂ : Fin 2 × Fin 2,
-        convexMinimalDMI_tally 4 (extendTally (seqToTally (fun i : Fin 3 ↦ ω i.1)) p₁) =
-          convexMinimalDMI_tally 4 (extendTally (seqToTally (fun i : Fin 3 ↦ ω i.1)) p₂) := by
+        convexMinimalDMITally 4 (extendTally (seqToTally (fun i : Fin 3 ↦ ω i.1)) p₁) =
+          convexMinimalDMITally 4 (extendTally (seqToTally (fun i : Fin 3 ↦ ω i.1)) p₂) := by
   rw [stopShort4Estimator, makeStopShortEstimator_stoppingTime]
   have hne : ¬ (4 = 3) := by decide
   have hiff :
@@ -743,8 +743,8 @@ theorem exAnteExpectedSamples_stopShort4Estimator_le (F : PMF (Fin 2 × Fin 2)) 
 theorem stopShort5Estimator_stoppingTime_iff_const_ext (ω : ℕ → Fin 2 × Fin 2) :
     stopShort5Estimator.stoppingTime ω = 4 ↔
       ∀ p₁ p₂ : Fin 2 × Fin 2,
-        convexMinimalDMI_tally 5 (extendTally (seqToTally (fun i : Fin 4 ↦ ω i.1)) p₁) =
-          convexMinimalDMI_tally 5 (extendTally (seqToTally (fun i : Fin 4 ↦ ω i.1)) p₂) := by
+        convexMinimalDMITally 5 (extendTally (seqToTally (fun i : Fin 4 ↦ ω i.1)) p₁) =
+          convexMinimalDMITally 5 (extendTally (seqToTally (fun i : Fin 4 ↦ ω i.1)) p₂) := by
   rw [stopShort5Estimator, makeStopShortEstimator_stoppingTime]
   have hne : ¬ (5 = 4) := by decide
   have hiff :
@@ -958,6 +958,21 @@ theorem stopShortMixed_expectedSamples_diagUniformTwo_le_four_iff {p : ℝ} (hp0
   rw [randExAnteExpectedSamples_stopShortMixed_diagUniformTwo]
   constructor <;> intro h <;> linarith
 
+theorem stopShortMixed_expectedSamples_forall_le_four_iff {p : ℝ} (hp0 : 0 ≤ p) (hp1 : p ≤ 1) :
+    (∀ F : PMF (Fin 2 × Fin 2), randExAnteExpectedSamples (stopShortMixed p hp0 hp1) F ≤ 4) ↔
+      7 / 9 ≤ p := by
+  refine ⟨fun h ↦ (stopShortMixed_expectedSamples_diagUniformTwo_le_four_iff hp0 hp1).mp
+    (h diagUniformTwo), fun hp F ↦ ?_⟩
+  rw [randExAnteExpectedSamples_stopShortMixed]
+  linarith only [mul_le_mul_of_nonneg_left (exAnteExpectedSamples_stopShort4Estimator_le F) hp0,
+    mul_le_mul_of_nonneg_left (exAnteExpectedSamples_stopShort5Estimator_le F)
+      (sub_nonneg.mpr hp1), hp]
+
+theorem randExAnteExpectedSamples_stopShortMixed_seven_ninths_diagUniformTwo :
+    randExAnteExpectedSamples (stopShortMixed (7 / 9) (by norm_num) (by norm_num))
+      diagUniformTwo = 4 := by
+  rw [randExAnteExpectedSamples_stopShortMixed_diagUniformTwo]; norm_num
+
 theorem sampleVariance_convexMinimalDMI_four_eq (F : PMF (Fin 2 × Fin 2)) :
     sampleVariance F (convexMinimalDMI 4) =
       (128 / 3) * ((jointMatrix F 0 0 * jointMatrix F 1 1) ^ 2 +
@@ -973,7 +988,7 @@ theorem sampleVariance_convexMinimalDMI_four_eq (F : PMF (Fin 2 × Fin 2)) :
         (128 / 3) * ((jointMatrix F 0 0 * jointMatrix F 1 1) ^ 2 +
           (jointMatrix F 0 0 * jointMatrix F 1 1) * (jointMatrix F 0 1 * jointMatrix F 1 0) +
           (jointMatrix F 0 1 * jointMatrix F 1 0) ^ 2) := by
-    let h : TallyMatrix 4 2 2 → ℝ := fun q ↦ (convexMinimalDMI_tally 4 q) ^ 2
+    let h : TallyMatrix 4 2 2 → ℝ := fun q ↦ (convexMinimalDMITally 4 q) ^ 2
     have hcomp : (fun seq : Fin 4 → Fin 2 × Fin 2 ↦ (convexMinimalDMI 4 seq) ^ 2) =
         h ∘ seqToTally := by
       ext seq
@@ -1084,7 +1099,7 @@ private lemma secondMoment_convexMinimalDMI_five (F : PMF (Fin 2 × Fin 2)) :
           (1 + 2 * (jointMatrix F 0 1 + jointMatrix F 1 0)) +
         2 * (jointMatrix F 0 0 * jointMatrix F 1 1) *
           (jointMatrix F 0 1 * jointMatrix F 1 0)) := by
-  let h : TallyMatrix 5 2 2 → ℝ := fun q ↦ (convexMinimalDMI_tally 5 q) ^ 2
+  let h : TallyMatrix 5 2 2 → ℝ := fun q ↦ (convexMinimalDMITally 5 q) ^ 2
   have hcomp : (fun seq : Fin 5 → Fin 2 × Fin 2 ↦ (convexMinimalDMI 5 seq) ^ 2) =
       h ∘ seqToTally := by
     ext seq
@@ -1211,7 +1226,7 @@ theorem stopShortMixed_repaired (p : ℝ) (hp0 : 0 ≤ p) (hp1 : p ≤ 1)
   · rw [sampleVariance_convexMinimalDMI_four_diagUniformTwo]
     linarith only [h1p_pos]
 
-/-- Sharp endpoint corollary (`p = 7 / 9`) of `\label{thm:stop-short-estimator}`. -/
+/-- Sharp endpoint corollary (`p = 7 / 9`) of `Theorem 30` (`arxiv-main.tex:684-709`). -/
 theorem stopShortRepaired_theorem :
     IsRandExAnteBoundedUnbiased
         (stopShortMixed (7 / 9) (by norm_num) (by norm_num)) 4 dmiNormalized ∧
@@ -1311,8 +1326,8 @@ its expectation is `((1 - α) / α) * E[E]`, which fails to equal `G F` whenever
 example, at `α = 1 / 4`, `E = ExAnteEstimator.ofFixedSample 4 (convexMinimalDMI 4)`, and
 `F = diagUniformTwo`, where the expectation is `3 ≠ 1`). -/
 theorem scaledEstimatorLiteral_not_unbiased :
-    ¬ ∀ (α : ℝ) (hα0 : 0 < α) (hα1 : α ≤ 1) (E : ExAnteEstimator 2 2)
-        (G : PMF (Fin 2 × Fin 2) → ℝ),
+    ¬ ∀ (α : ℝ) (hα0 : 0 < α) (hα1 : α ≤ 1), ∀ E : ExAnteEstimator 2 2,
+        ∀ G : PMF (Fin 2 × Fin 2) → ℝ,
       IsExAnteBoundedUnbiased E 4 G →
         ∀ F : PMF (Fin 2 × Fin 2),
           randExAnteExpectation (scaledEstimatorLiteral α hα0 hα1 E) F = G F := by
@@ -1339,9 +1354,9 @@ theorem scaledEstimatorLiteral_not_exAnteBounded :
   exact scaledEstimatorLiteral_not_unbiased fun α hα0 hα1 E G hE F ↦
     ((isRandExAnteBoundedUnbiased_iff _ _ _).mp (hall α hα0 hα1 E G hE) F).2.2.1
 
-/-- Repaired `(α, k)`-scaled estimator (`\label{def:scaled-estimator}`, matching
-`arxiv-main.tex:849-851` and `\label{prop:scaling-increases-variance}`): runs `E` scaled by
-`1 / α` with probability `α`, and takes `1` sample with output `0` with probability `1 - α`. -/
+/-- Repaired `(α, k)`-scaled estimator (`Definition 43`, matching `arxiv-main.tex:849-851` and
+`Proposition 44`): runs `E` scaled by `1 / α` with probability `α`, and takes `1` sample with
+output `0` with probability `1 - α`. -/
 def scaledEstimator {n m : ℕ} (α : ℝ) (hα0 : 0 < α) (hα1 : α ≤ 1)
     (E : ExAnteEstimator n m) : RandExAnteEstimator n m Bool :=
   RandExAnteEstimator.mixBool α hα0.le hα1

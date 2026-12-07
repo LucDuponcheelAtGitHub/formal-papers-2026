@@ -1,5 +1,7 @@
 # Gap Safe Screening Rules for Fast Training of Robust Support Vector Machines under Feature Noise
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of Tan-Hau Nguyen, Thu-Le Tran, and Kien Trung Nguyen, *Gap Safe Screening Rules for Fast Training of Robust Support Vector Machines under Feature Noise* (`arXiv:2603.25221v1`).
 
 ## Source & Attribution

@@ -22,7 +22,7 @@ public import TauCeti.InformationTheory.Coding.Basic
 # Weyl–Heisenberg Qudit Operators, Quantum Fourier Transform, and Codeword States
 
 This module formalizes Section 2.1 and the canonical codeword state family from Section 3 of
-arXiv:2606.07852v1 over `ZMod q` and `I → ZMod q`:
+arXiv:2606.07852v2 over `ZMod q` and `I → ZMod q`:
 
 1. Bridge between `WeylHeisenberg.rootOfUnity` and `ZMod.stdAddChar`, plus single-qudit operators
    `quditX a = Matrix.weylHeisenberg a 0`, `quditZ a = Matrix.weylHeisenberg 0 a`, and `quditQFT`.

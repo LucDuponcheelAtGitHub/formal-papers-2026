@@ -1,5 +1,7 @@
 # Locality for Codes over the Integers (`arXiv:2604.26756v1`)
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 This directory contains a Lean 4 formalization (under standard Lean axioms `propext`, `Classical.choice`, and `Quot.sound`) of the definitions, examples, lemmas, propositions, and theorems of **Giulia Cavicchioni, Eleonora Guerrini, and Julien Lavauzelle**, *"Locality for codes over integers"* (`arXiv:2604.26756v1`). Where literal inequalities or modular congruences in `arXiv:2604.26756v1` fail as written, the formalization proves both the sharp repaired statements (together with the exact parameter regimes where the literal statements hold) and explicit `0`-`sorry` counterexample theorems on non-degenerate integer codes under standard Lean axioms (`Downstream results not formalized: None`).
 
 ## Source & Attribution

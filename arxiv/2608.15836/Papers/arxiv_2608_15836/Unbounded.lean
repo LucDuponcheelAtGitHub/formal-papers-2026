@@ -12,6 +12,7 @@ module
 
 public import Cslib.Algorithms.Lean.TimeM
 public import Mathlib.Algebra.Order.Floor.Semiring
+public import Mathlib.Data.Rat.Floor
 public import Papers.arxiv_2608_15836.Algorithm
 public import Papers.arxiv_2608_15836.Defs
 public import Papers.arxiv_2608_15836.UnboundedGraph
@@ -25,7 +26,7 @@ import Mathlib.Tactic.Ring
 import Papers.arxiv_2608_15836.Reformulation
 
 /-!
-# Unbounded `O(n^5 m_min)` Layered-Graph DP Algorithm (Section 5, Part 3)
+# Unbounded `O(n^5 m_min)` DP and End-to-End `O(n^5 m_min + n^3 m^2 m_min)` Algorithm (Section 5)
 
 Implements the backward dynamic-programming algorithm on the reduced unbounded layered digraph
 `G_u^\beta` (`main.tex:564--570`) in `Cslib.Algorithms.Lean.TimeM ℕ`:
@@ -34,7 +35,12 @@ Implements the backward dynamic-programming algorithm on the reduced unbounded l
 * `solveUnboundedDPTime_time_le`: exact `O(n^5 m_min)` shortest-path DP complexity across all
   `O(n^2 m_min)` candidate values `β ∈ unboundedBetaCandidates` (`main.tex:568--569`).
 * `solveUnboundedRRRSTime_optimal` & `solveUnboundedRRRSTime_time_le`: end-to-end exact
-  optimality for `IsOptimalUnboundedRRRS` and strongly polynomial arithmetic complexity.
+  optimality for `IsOptimalUnboundedRRRS` and `O(n^5 m_min + n^3 m^2 m_min)` arithmetic complexity.
+* `unbounded_totalItems_gt_dp_bound`: formal separation witness showing why `O(n^5 m_min)` bounds
+  only the DP sweep and cannot bound end-to-end work for arbitrary `m`.
+* `theorem_strongly_poly_unbounded_rrrs` & `unbounded_nonvacuity_witness`: neighborhood optimality
+  across `inclusionNeighborhood`, `exclusionNeighborhood`, and `symmDiffNeighborhood`, and a
+  non-degenerate joint witness on `ℚ`.
 -/
 
 public section
@@ -858,6 +864,289 @@ theorem solveUnboundedRRRSTime_time_le (inst : RRRSInstance K) :
     Nat.mul_pos (Nat.pow_pos (Nat.succ_pos _)) (Nat.succ_pos _)
   nlinarith
 
+omit [IsStrictOrderedRing K] in
+private theorem computeAllUGroupTablesLoopTime_time_ge (inst : RRRSInstance K) (β : K)
+    (k : ℕ) (hk : k ≤ inst.n) (j : Fin inst.n) (hj : j.1 < k) :
+    inst.m j ≤ (computeAllUGroupTablesLoopTime inst β k hk).time := by
+  induction k with
+  | zero => omega
+  | succ k ih =>
+    simp only [computeAllUGroupTablesLoopTime, TimeM.time_bind]
+    rcases Nat.lt_succ_iff_lt_or_eq.mp hj with hj' | hjeq
+    · have h := ih (Nat.le_of_succ_le hk) hj'
+      omega
+    · have hfin : (⟨k, hk⟩ : Fin inst.n) = j := Fin.ext hjeq.symm
+      have h := computeUGroupArcCostsTime_time_ge inst ⟨k, hk⟩ β
+      have hm_eq : inst.m j = inst.m ⟨k, hk⟩ := congrArg inst.m hfin.symm
+      omega
+
+/-- Formal separation witness for Section 5 (`main.tex:564--570`): while the layered-graph DP
+sweep takes `O(n^5 m_min)` time given precomputed arc tables (`solveUnboundedDPTime_time_le`), no
+multiple of `(n + 1)^5 * (m_min + 1)` can bound either the input item count `inst.totalItems` or
+the end-to-end running time `(solveUnboundedRRRSTime inst).time` when the maximum group size `m`
+grows independently of `n` and `m_min` (here `n = 2`, `m_1 = 1`, `m_2 = M`). -/
+theorem unbounded_totalItems_gt_dp_bound (C : ℕ) :
+    ∃ inst : RRRSInstance ℚ,
+      inst.n = 2 ∧
+      inst.minGroupSize = 1 ∧
+      C * (inst.n + 1) ^ 5 * (inst.minGroupSize + 1) < inst.totalItems ∧
+      C * (inst.n + 1) ^ 5 * (inst.minGroupSize + 1) < (solveUnboundedRRRSTime inst).time := by
+  let M : ℕ := C * 3 ^ 5 * 2 + 1
+  let inst : RRRSInstance ℚ :=
+    { n := 2
+      hn := Nat.zero_lt_two
+      m := fun i ↦ if i.1 = 0 then 1 else M
+      hm := fun i ↦ by fin_cases i <;> dsimp <;> omega
+      r := 1
+      hr := by decide
+      C := fun _ _ ↦ 1
+      hC := fun _ _ ↦ by norm_num
+      cNom := fun _ _ ↦ 1
+      hcNom := fun _ _ ↦ by norm_num
+      delta := fun _ _ ↦ 1
+      hdelta := fun _ _ ↦ by norm_num
+      gamma := 1
+      hgamma := by norm_num }
+  have hmin : inst.minGroupSize = 1 := by
+    apply le_antisymm
+    · exact inst.minGroupSize_le (0 : Fin 2)
+    · obtain ⟨i, hi⟩ := inst.exists_eq_minGroupSize
+      rw [← hi]
+      exact inst.hm i
+  have htot : C * (inst.n + 1) ^ 5 * (inst.minGroupSize + 1) < inst.totalItems := by
+    have hsum : inst.totalItems = 1 + M := by
+      rw [← card_itemIdx inst]
+      change Fintype.card (Σ i : Fin 2, Fin (inst.m i)) = 1 + M
+      rw [Fintype.card_sigma]
+      simp only [Fintype.card_fin]
+      rw [Fin.sum_univ_two]
+      simp [inst]
+    rw [hsum, hmin]
+    dsimp [inst, M]
+    omega
+  have htime : C * (inst.n + 1) ^ 5 * (inst.minGroupSize + 1) <
+      (solveUnboundedRRRSTime inst).time := by
+    have hm1 : M ≤ (solveUnboundedRRRSTime inst).time := by
+      simp only [solveUnboundedRRRSTime, TimeM.time_bind]
+      have hne : unboundedBetaCandidates (K := ℚ) inst.n inst.minGroupSize inst.r ≠ [] := by
+        intro hnil
+        have h1mem :
+            (1 : ℚ) ∈ unboundedBetaCandidates (K := ℚ) inst.n inst.minGroupSize inst.r :=
+          mem_unboundedBetaCandidates_iff.mpr (Or.inl ⟨0, hmin ▸ Nat.zero_lt_one, by norm_num⟩)
+        rw [hnil] at h1mem
+        exact List.not_mem_nil h1mem
+      cases hbc : unboundedBetaCandidates (K := ℚ) inst.n inst.minGroupSize inst.r with
+      | nil => exact absurd hbc hne
+      | cons β rest =>
+        simp only [usweepBetaListTime, udpSolveForBetaTime, TimeM.time_bind]
+        have hge := computeAllUGroupTablesLoopTime_time_ge inst β inst.n le_rfl
+          ⟨1, by dsimp [inst]; omega⟩ (by dsimp [inst]; omega)
+        have hm1_eq : inst.m ⟨1, by dsimp [inst]; omega⟩ = M := by simp [inst]
+        rw [hm1_eq] at hge
+        omega
+    rw [hmin]
+    dsimp [inst, M] at hm1 ⊢
+    omega
+  exact ⟨inst, rfl, hmin, htot, htime⟩
+
 end UnboundedAlgorithm
+
+section UnboundedNeighborhoods
+
+variable {K : Type*} [Field K] [LinearOrder K]
+
+/-- General three-level unbounded RR-RS optimality specification (`Δ = ∞`, Section 5)
+parameterized by an arbitrary recovery neighborhood family
+`N : (ItemIdx inst → K) → Set (ItemIdx inst → K)`. -/
+def IsOptimalUnboundedRRRSWithNeighborhood (inst : RRRSInstance K)
+    (N : (ItemIdx inst → K) → Set (ItemIdx inst → K))
+    (x : ItemIdx inst → K) (v : K) : Prop :=
+  let isAdv (x' : ItemIdx inst → K) (adv : K) : Prop :=
+    IsGreatest {w | ∃ c ∈ unboundedUncertaintySet inst,
+      IsLeast ((fun y ↦ itemDot inst c y) '' N x') w} adv
+  x ∈ firstStageSet inst ∧
+  ∃ adv, isAdv x adv ∧
+    v = itemDot inst (firstStageCostVec inst) x + adv ∧
+    IsLeast {w | ∃ x' ∈ firstStageSet inst, ∃ adv',
+      isAdv x' adv' ∧ w = itemDot inst (firstStageCostVec inst) x' + adv'} v
+
+/-- Unfolding `IsOptimalUnboundedRRRSWithNeighborhood`. -/
+theorem isOptimalUnboundedRRRSWithNeighborhood_iff {inst : RRRSInstance K}
+    {N : (ItemIdx inst → K) → Set (ItemIdx inst → K)} {x : ItemIdx inst → K} {v : K} :
+    IsOptimalUnboundedRRRSWithNeighborhood inst N x v ↔
+      x ∈ firstStageSet inst ∧
+      ∃ adv,
+        IsGreatest {w | ∃ c ∈ unboundedUncertaintySet inst,
+          IsLeast ((fun y ↦ itemDot inst c y) '' N x) w} adv ∧
+        v = itemDot inst (firstStageCostVec inst) x + adv ∧
+        IsLeast {w | ∃ x' ∈ firstStageSet inst, ∃ adv',
+          IsGreatest {u | ∃ c ∈ unboundedUncertaintySet inst,
+            IsLeast ((fun y ↦ itemDot inst c y) '' N x') u} adv' ∧
+          w = itemDot inst (firstStageCostVec inst) x' + adv'} v :=
+  Iff.rfl
+
+/-- Equivalence between `IsOptimalUnboundedRRRSWithNeighborhood` and `IsOptimalUnboundedRRRS`
+whenever `N x` coincides with `neighborhood inst x r'` on `firstStageSet inst`. -/
+theorem isOptimalUnboundedRRRSWithNeighborhood_of_eq {inst : RRRSInstance K} {r' : ℕ}
+    (hr' : r' ≤ inst.n) {N : (ItemIdx inst → K) → Set (ItemIdx inst → K)}
+    (hN : ∀ x ∈ firstStageSet inst, N x = neighborhood inst x r')
+    {x : ItemIdx inst → K} {v : K}
+    (hopt : IsOptimalUnboundedRRRS { inst with r := r', hr := hr' } x v) :
+    IsOptimalUnboundedRRRSWithNeighborhood inst N x v := by
+  let inst' : RRRSInstance K := { inst with r := r', hr := hr' }
+  have hadv_iff : ∀ x' ∈ firstStageSet inst, ∀ adv',
+      IsUnboundedAdversarialVal inst' x' adv' ↔
+        IsGreatest {w | ∃ c ∈ unboundedUncertaintySet inst,
+          IsLeast ((fun y ↦ itemDot inst c y) '' N x') w} adv' := by
+    intro x' hx' adv'
+    rw [isUnboundedAdversarialVal_iff]
+    have hset : {w | ∃ c ∈ unboundedUncertaintySet inst', IsIncrementalVal inst' x' c w} =
+        {w | ∃ c ∈ unboundedUncertaintySet inst,
+          IsLeast ((fun y ↦ itemDot inst c y) '' N x') w} := by
+      ext w
+      simp only [Set.mem_ofPred_eq, isIncrementalVal_iff, inst',
+        unboundedUncertaintySet_with_r, itemDot_with_r, neighborhood_with_r, hN x' hx']
+    rw [hset]
+  obtain ⟨hx, adv, hadv, hv, hleast⟩ := isOptimalUnboundedRRRS_iff.mp hopt
+  simp only [firstStageSet_with_r, firstStageCostVec_with_r, itemDot_with_r] at hx hv
+  refine ⟨hx, adv, (hadv_iff x hx adv).mp hadv, hv, ?_⟩
+  have hleast' := isUnboundedRRRSVal_iff.mp hleast
+  have hvals : {w | ∃ x' ∈ firstStageSet inst', ∃ adv',
+      IsUnboundedAdversarialVal inst' x' adv' ∧
+      w = itemDot inst' (firstStageCostVec inst') x' + adv'} =
+      {w | ∃ x' ∈ firstStageSet inst, ∃ adv',
+        IsGreatest {u | ∃ c ∈ unboundedUncertaintySet inst,
+          IsLeast ((fun y ↦ itemDot inst c y) '' N x') u} adv' ∧
+        w = itemDot inst (firstStageCostVec inst) x' + adv'} := by
+    ext w
+    simp only [Set.mem_ofPred_eq, inst', firstStageSet_with_r, firstStageCostVec_with_r,
+      itemDot_with_r]
+    constructor <;> rintro ⟨x', hx', adv', ha', rfl⟩ <;> refine ⟨x', hx', adv', ?_, rfl⟩
+    · exact (hadv_iff x' hx' adv').mp ha'
+    · exact (hadv_iff x' hx' adv').mpr ha'
+  rwa [← hvals]
+
+variable [IsStrictOrderedRing K] [FloorSemiring K]
+
+/-- Strongly polynomial-time (`O(n^5 m_min + n^3 m^2 m_min)` arithmetic operations) exact
+algorithm for the unbounded RR-RS problem (Section 5) across all three recovery neighborhoods:
+1. Element-inclusion neighborhood `inclusionNeighborhood inst · k` (`r = n - k`),
+2. Element-exclusion neighborhood `exclusionNeighborhood inst · k` (`r = n - k`),
+3. Element-symmetric-difference neighborhood `symmDiffNeighborhood inst · k` (`r = n - ⌊k/2⌋`). -/
+theorem theorem_strongly_poly_unbounded_rrrs (inst : RRRSInstance K) (k : ℕ) :
+    (let instInc : RRRSInstance K := { inst with r := inst.n - k, hr := Nat.sub_le inst.n k }
+     let res := solveUnboundedRRRSTime instInc
+     IsOptimalUnboundedRRRSWithNeighborhood inst (fun x ↦ inclusionNeighborhood inst x k)
+       res.ret.1 res.ret.2 ∧
+     res.time ≤
+       30 * (inst.n + 1) ^ 5 * (inst.minGroupSize + 1) +
+       40 * (inst.n + 1) ^ 3 * (inst.maxGroupSize + 1) ^ 2 * (inst.minGroupSize + 1)) ∧
+    (let instExc : RRRSInstance K := { inst with r := inst.n - k, hr := Nat.sub_le inst.n k }
+     let res := solveUnboundedRRRSTime instExc
+     IsOptimalUnboundedRRRSWithNeighborhood inst (fun x ↦ exclusionNeighborhood inst x k)
+       res.ret.1 res.ret.2 ∧
+     res.time ≤
+       30 * (inst.n + 1) ^ 5 * (inst.minGroupSize + 1) +
+       40 * (inst.n + 1) ^ 3 * (inst.maxGroupSize + 1) ^ 2 * (inst.minGroupSize + 1)) ∧
+    (let instSym : RRRSInstance K :=
+       { inst with r := inst.n - k / 2, hr := Nat.sub_le inst.n (k / 2) }
+     let res := solveUnboundedRRRSTime instSym
+     IsOptimalUnboundedRRRSWithNeighborhood inst (fun x ↦ symmDiffNeighborhood inst x k)
+       res.ret.1 res.ret.2 ∧
+     res.time ≤
+       30 * (inst.n + 1) ^ 5 * (inst.minGroupSize + 1) +
+       40 * (inst.n + 1) ^ 3 * (inst.maxGroupSize + 1) ^ 2 * (inst.minGroupSize + 1)) := by
+  refine ⟨⟨?_, ?_⟩, ⟨?_, ?_⟩, ⟨?_, ?_⟩⟩
+  · exact isOptimalUnboundedRRRSWithNeighborhood_of_eq (Nat.sub_le inst.n k)
+      (fun x hx ↦ inclusionNeighborhood_eq hx k)
+      (solveUnboundedRRRSTime_optimal { inst with r := inst.n - k, hr := Nat.sub_le inst.n k })
+  · simpa [RRRSInstance.minGroupSize_with_r, RRRSInstance.maxGroupSize_with_r] using
+      solveUnboundedRRRSTime_time_le { inst with r := inst.n - k, hr := Nat.sub_le inst.n k }
+  · exact isOptimalUnboundedRRRSWithNeighborhood_of_eq (Nat.sub_le inst.n k)
+      (fun x hx ↦ exclusionNeighborhood_eq hx k)
+      (solveUnboundedRRRSTime_optimal { inst with r := inst.n - k, hr := Nat.sub_le inst.n k })
+  · simpa [RRRSInstance.minGroupSize_with_r, RRRSInstance.maxGroupSize_with_r] using
+      solveUnboundedRRRSTime_time_le { inst with r := inst.n - k, hr := Nat.sub_le inst.n k }
+  · exact isOptimalUnboundedRRRSWithNeighborhood_of_eq (Nat.sub_le inst.n (k / 2))
+      (fun x hx ↦ symmDiffNeighborhood_eq hx k)
+      (solveUnboundedRRRSTime_optimal
+        { inst with r := inst.n - k / 2, hr := Nat.sub_le inst.n (k / 2) })
+  · simpa [RRRSInstance.minGroupSize_with_r, RRRSInstance.maxGroupSize_with_r] using
+      solveUnboundedRRRSTime_time_le
+        { inst with r := inst.n - k / 2, hr := Nat.sub_le inst.n (k / 2) }
+
+/-- Unconditional non-degenerate joint non-vacuity witness for Section 5 on an explicit
+`RRRSInstance ℚ` with `n = 2`, distinct group sizes `m = (2, 3)`, `r = 1`, `Γ = 3/2`, and
+strictly positive first-stage and nominal costs, verifying `solveUnboundedRRRSTime_optimal` and
+`solveUnboundedRRRSTime_time_le`. -/
+theorem unbounded_nonvacuity_witness :
+    ∃ inst : RRRSInstance ℚ,
+      inst.n = 2 ∧ inst.minGroupSize = 2 ∧ inst.maxGroupSize = 3 ∧
+      inst.r = 1 ∧ inst.gamma = 3 / 2 ∧
+      IsOptimalUnboundedRRRS inst (solveUnboundedRRRSTime inst).ret.1
+        (solveUnboundedRRRSTime inst).ret.2 ∧
+      0 < (solveUnboundedRRRSTime inst).ret.2 ∧
+      (solveUnboundedRRRSTime inst).time ≤
+        30 * (inst.n + 1) ^ 5 * (inst.minGroupSize + 1) +
+        40 * (inst.n + 1) ^ 3 * (inst.maxGroupSize + 1) ^ 2 * (inst.minGroupSize + 1) := by
+  let inst : RRRSInstance ℚ :=
+    { n := 2
+      hn := by decide
+      m := fun i ↦ if i.1 = 0 then 2 else 3
+      hm := fun i ↦ by fin_cases i <;> decide
+      r := 1
+      hr := by decide
+      C := fun i j ↦ (i.1 + j.1 + 1 : ℚ)
+      hC := fun i j ↦ by positivity
+      cNom := fun i j ↦ (2 * i.1 + j.1 + 1 : ℚ)
+      hcNom := fun i j ↦ by positivity
+      delta := fun i j ↦ (i.1 + 2 * j.1 + 1 : ℚ)
+      hdelta := fun i j ↦ by positivity
+      gamma := 3 / 2
+      hgamma := by norm_num }
+  have hmin : inst.minGroupSize = 2 := by
+    apply le_antisymm
+    · exact inst.minGroupSize_le (0 : Fin 2)
+    · obtain ⟨i, hi⟩ := inst.exists_eq_minGroupSize
+      rw [← hi]; fin_cases i <;> decide
+  have hmax : inst.maxGroupSize = 3 := by
+    apply le_antisymm
+    · obtain ⟨i, hi⟩ := inst.exists_eq_maxGroupSize
+      rw [← hi]; fin_cases i <;> decide
+    · exact inst.le_maxGroupSize (1 : Fin 2)
+  have hopt := solveUnboundedRRRSTime_optimal inst
+  have hpos : 0 < (solveUnboundedRRRSTime inst).ret.2 := by
+    obtain ⟨hx, adv, hadv, hv, _⟩ := isOptimalUnboundedRRRS_iff.mp hopt
+    obtain ⟨σ, hσ, _⟩ := existsUnique_choice_of_mem_firstStageSet hx
+    have hCpos : 0 < itemDot inst (firstStageCostVec inst) (solveUnboundedRRRSTime inst).ret.1 := by
+      rw [itemDot_eq_sum, Fintype.sum_sigma, hσ]
+      have hterm : ∀ i : Fin inst.n,
+          0 < ∑ j : Fin (inst.m i),
+            firstStageCostVec inst ⟨i, j⟩ * choiceToVec inst σ ⟨i, j⟩ := by
+        intro i
+        rw [Finset.sum_eq_single (σ i)]
+        · simp only [firstStageCostVec_apply, choiceToVec_apply, ↓reduceIte, mul_one, inst]
+          positivity
+        · intro j _ hne; simp [choiceToVec_apply, hne]
+        · intro h; exact absurd (Finset.mem_univ _) h
+      exact Finset.sum_pos (fun i _ ↦ hterm i) ⟨⟨0, inst.hn⟩, Finset.mem_univ _⟩
+    have hadv_nonneg : 0 ≤ adv := by
+      obtain ⟨w, hw_inc, _⟩ := incremental_relaxation_eq hx (nomCostVec inst)
+      have hw_le : w ≤ adv :=
+        (isUnboundedAdversarialVal_iff.mp hadv).2
+          ⟨nomCostVec inst, nomCostVec_mem_unboundedUncertaintySet inst, hw_inc⟩
+      obtain ⟨y, hy_mem, hy_eq⟩ := (isIncrementalVal_iff.mp hw_inc).1
+      have hw0 : 0 ≤ w := by
+        dsimp only at hy_eq
+        rw [mem_neighborhood_iff, mem_firstStageSet_iff] at hy_mem
+        rw [← hy_eq, itemDot_eq_sum]
+        refine Finset.sum_nonneg fun p _ ↦
+          mul_nonneg (by rw [nomCostVec_apply]; exact inst.hcNom p.1 p.2) ?_
+        rcases hy_mem.1.1 p with h0 | h1 <;> linarith
+      linarith
+    linarith
+  exact ⟨inst, rfl, hmin, hmax, rfl, rfl, hopt, hpos, solveUnboundedRRRSTime_time_le inst⟩
+
+end UnboundedNeighborhoods
 
 end Papers.arxiv_2608_15836

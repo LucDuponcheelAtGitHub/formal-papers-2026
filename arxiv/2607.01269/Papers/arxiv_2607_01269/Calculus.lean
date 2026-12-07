@@ -18,13 +18,14 @@ import Mathlib.Tactic.FieldSimp
 import Mathlib.Tactic.Ring
 
 /-!
-# Mersenne-Derivative, Mersenne-Integral, Convolution Identities, and Recurrences
+# Mersenne-Derivative, Mersenne-Integral, and Convolution Identities
 
 This module formalizes the $M$-derivative operator $\mathcal{D}^t$, the $M$-integral
-$\int_a^b F(x)\,d_M(x)$, integration by parts, convolution identities for $B_{n,M}$ and $E_{n,M}$,
-moment integrals of $x^n B_{m,M}(x)$ and $x^n E_{m,M}(x)$, and the closed-form $M$-binomial
-recurrences from Section 2 (lines 321–555) of Artatrana Suna and Prasanta Kumar Ray,
-*On Mersenne-Bernoulli and Mersenne-Euler polynomials* (`arXiv:2607.01269v1`).
+$\int_a^b F(x)\,d_M(x)$, integration by parts, and quadratic convolution identities for
+$B_{n,M}$ and $E_{n,M}$ from Section 2 (lines 321–465) of Artatrana Suna and Prasanta Kumar Ray,
+*On Mersenne-Bernoulli and Mersenne-Euler polynomials* (`arXiv:2607.01269v1`). (Moment integrals
+and closed-form $M$-binomial recurrences from lines 467–555 are formalized in
+`Papers.arxiv_2607_01269.Moments`.)
 
 ## Main declarations
 
@@ -34,44 +35,40 @@ recurrences from Section 2 (lines 321–555) of Artatrana Suna and Prasanta Kuma
 - `pointwiseMersenneDeriv`, `pointwiseMersenneDeriv_eq_qDeriv`: the pointwise function
   operator $\mathcal{D}^t(f)(t) = 0$ if $t = 0$ else $\frac{f(2t) - f(t)}{t}$ and its bridge to
   Jackson's $2$-derivative `QCalculus.qDeriv 2`
+- `mersenneDerivSeries`, `X_mul_mersenneDerivSeries`, `mersenneDerivSeries_mersenneExp`:
+  the formal power-series $M$-derivative $\mathcal{D}^t : R\llbracket X \rrbracket \to_R
+  R\llbracket X \rrbracket$, including property `iii.` ($\mathcal{D}^t(e_M^{xt}) = x e_M^{xt}$)
 - `mersenneDeriv_mersenneBernoulliPolyOver`, `mersenneDeriv_mersenneEulerPolyOver`:
-  Proposition 2.9 (`\label{prop:2_9}`), $\mathcal{D}_M B_{n,M} = M_n B_{n-1,M}$ and
+  Proposition 2.9 (lines 341–350), $\mathcal{D}_M B_{n,M} = M_n B_{n-1,M}$ and
   $\mathcal{D}_M E_{n,M} = M_n E_{n-1,M}$
 - `sum_mersenneBinom_two_pow_mersenneBernoulli`, `sum_mersenneBinom_two_pow_mersenneEuler`:
   Theorems 2.10 and 2.11, quadratic $2^k$-weighted convolution identities
 - `mersenneAntideriv`, `mersenneIntegral`, `mersenneIntegral_mersenneDeriv`,
   `mersenneIntegral_by_parts`, `mersenneIntegral_X_pow_zero_one`: polynomial $M$-integral and
-  integration by parts `(17)`–`(18)` (`\label{eq:Int}`)
+  integration by parts `(19)`–`(20)` (lines 442–446)
 - `mersenneIntegral_mersenneBernoulliPoly_zero_one`,
   `mersenneIntegral_mersenneEulerPoly_zero_one`: Proposition 2.12
-- `mersenneMomentWeight`, `mersenneIntegral_X_pow_mul_mersenneBernoulliPoly`,
-  `mersenneIntegral_X_pow_mul_mersenneEulerPoly`: Theorems 2.13 and 2.14 (repaired formulas from
-  the proofs, together with counterexamples to the printed statements)
-- `mersenneRecSeqC`, `mersenneRecSeqC_eq`, `mersenneRecSeqD`, `mersenneRecSeqD_eq`:
-  Theorems 2.15 and 2.16, closed forms $C_n = D_n = (-1)^n 2^{\frac{n(n-1)}{2}}$
 
 ## Source correspondence
 
-- `Bernoulli_Mersenne.tex`, Section 2 (lines 321–555):
+- `Bernoulli_Mersenne.tex`, Section 2 (lines 321–465):
   - Mersenne-derivative Eq. `(16)` and properties `i.`–`iii.`: `mersenneDeriv`,
     `pointwiseMersenneDeriv`, `pointwiseMersenneDeriv_linear`, `pointwiseMersenneDeriv_mul`,
     `pointwiseMersenneDeriv_inv`, `pointwiseMersenneDeriv_const`,
-    `pointwiseMersenneDeriv_pow_of_ne_zero`
-  - Proposition `\label{prop:2_9}` (lines 341–350): `mersenneDeriv_mersenneBernoulliPolyOver`,
+    `pointwiseMersenneDeriv_pow_of_ne_zero`, `mersenneDerivSeries`,
+    `mersenneDerivSeries_C`, `mersenneDerivSeries_X_pow`, `mersenneDerivSeries_mersenneExp`
+  - Proposition 2.9 (lines 341–350): `mersenneDeriv_mersenneBernoulliPolyOver`,
     `mersenneDeriv_mersenneEulerPolyOver`
   - Theorems at lines 363–409: `sum_mersenneBinom_two_pow_mersenneBernoulli`,
     `sum_mersenneBinom_two_pow_mersenneEuler`
-  - Mersenne-integral and Eqs. `(17)`–`(18)` (`\label{eq:Int}`): `mersenneIntegral`,
+  - Mersenne-integral and Eqs. `(19)`–`(20)` (lines 442–446): `mersenneIntegral`,
     `mersenneIntegral_mersenneDeriv`, `mersenneIntegral_by_parts`,
     `mersenneIntegral_comp_two_mul_mersenneDeriv`, `mersenneIntegral_X_pow_zero_one`
   - Proposition at lines 453–462: `mersenneIntegral_mersenneBernoulliPoly_zero_one`,
     `mersenneIntegral_mersenneEulerPoly_zero_one`
-  - Theorems at lines 467–501: `mersenneIntegral_X_pow_mul_mersenneBernoulliPoly`,
-    `mersenneIntegral_X_pow_mul_mersenneEulerPoly`
-  - Theorems at lines 521–555: `mersenneRecSeqC_eq`, `mersenneRecSeqD_eq`
 -/
 
-@[expose] public section
+public section
 
 open Finset
 open scoped PowerSeries
@@ -208,6 +205,24 @@ noncomputable def pointwiseMersenneDeriv {K : Type*} [Field K] (f : K → K) (t 
   classical
   exact if t = 0 then 0 else (f (2 * t) - f t) / t
 
+/-- Definitional unfolding of `pointwiseMersenneDeriv`. -/
+theorem pointwiseMersenneDeriv_def {K : Type*} [Field K] (f : K → K) (t : K) :
+    pointwiseMersenneDeriv f t =
+      (by classical exact if t = 0 then 0 else (f (2 * t) - f t) / t) := by
+  rw [pointwiseMersenneDeriv]
+
+/-- Evaluation of `pointwiseMersenneDeriv` at $t = 0$. -/
+@[simp, grind =]
+theorem pointwiseMersenneDeriv_zero {K : Type*} [Field K] (f : K → K) :
+    pointwiseMersenneDeriv f 0 = 0 := by
+  simp [pointwiseMersenneDeriv]
+
+/-- Evaluation of `pointwiseMersenneDeriv` away from $t = 0$. -/
+theorem pointwiseMersenneDeriv_of_ne_zero {K : Type*} [Field K] (f : K → K) {t : K}
+    (ht : t ≠ 0) :
+    pointwiseMersenneDeriv f t = (f (2 * t) - f t) / t := by
+  simp [pointwiseMersenneDeriv, ht]
+
 /-- Away from $t = 0$, `pointwiseMersenneDeriv` agrees with Jackson's $2$-derivative
 `QCalculus.qDeriv 2`. -/
 theorem pointwiseMersenneDeriv_eq_qDeriv {𝕜 : Type*} [NontriviallyNormedField 𝕜]
@@ -277,9 +292,110 @@ theorem pointwiseMersenneDeriv_id_zero_ne :
 
 end PointwiseDeriv
 
+section PowerSeriesDeriv
+
+variable {R : Type*} [CommRing R]
+
+/-- The formal power-series Mersenne-derivative linear operator
+$\mathcal{D}^t : R\llbracket X \rrbracket \to_R R\llbracket X \rrbracket$, sending
+$\sum_{n=0}^{\infty} a_n t^n \mapsto \sum_{n=0}^{\infty} M_{n+1} a_{n+1} t^n$. -/
+noncomputable def mersenneDerivSeries : R⟦X⟧ →ₗ[R] R⟦X⟧ where
+  toFun f := PowerSeries.mk fun n ↦ (mersenne (n + 1) : R) * PowerSeries.coeff (n + 1) f
+  map_add' f g := by
+    ext n
+    simp [mul_add]
+  map_smul' a f := by
+    ext n
+    simp only [PowerSeries.coeff_mk, smul_eq_mul, RingHom.id_apply, PowerSeries.coeff_smul]
+    ring
+
+@[simp, grind =]
+theorem coeff_mersenneDerivSeries (f : R⟦X⟧) (n : ℕ) :
+    PowerSeries.coeff n (mersenneDerivSeries f) =
+      (mersenne (n + 1) : R) * PowerSeries.coeff (n + 1) f := by
+  simp [mersenneDerivSeries]
+
+/-- Difference identity $t \cdot \mathcal{D}^t(f)(t) = f(2t) - f(t)$ in
+$R\llbracket X \rrbracket$. -/
+theorem X_mul_mersenneDerivSeries (f : R⟦X⟧) :
+    (PowerSeries.X : R⟦X⟧) * mersenneDerivSeries f = PowerSeries.rescale (2 : R) f - f := by
+  ext n
+  rw [map_sub, PowerSeries.coeff_rescale]
+  cases n with
+  | zero => simp
+  | succ n =>
+    rw [PowerSeries.coeff_succ_X_mul, coeff_mersenneDerivSeries]
+    have hM : (mersenne (n + 1) : R) + 1 = (2 : R) ^ (n + 1) := by
+      have hcast : ((mersenne (n + 1) + 1 : ℕ) : R) = ((2 ^ (n + 1) : ℕ) : R) :=
+        congrArg Nat.cast (mersenne_add_one (n + 1))
+      push_cast at hcast
+      exact hcast
+    rw [← hM]
+    ring
+
+/-- Constant rule $\mathcal{D}^t(c) = 0$ on formal power series (line 336, property `i.`). -/
+@[simp, grind =]
+theorem mersenneDerivSeries_C (c : R) : mersenneDerivSeries (PowerSeries.C c) = 0 := by
+  ext n
+  simp
+
+/-- Monomial rule $\mathcal{D}^t(t^n) = M_n t^{n-1}$ on formal power series
+(line 337, property `ii.`). -/
+@[simp, grind =]
+theorem mersenneDerivSeries_X_pow (n : ℕ) :
+    mersenneDerivSeries (PowerSeries.X ^ n : R⟦X⟧) =
+      (mersenne n : R) • (PowerSeries.X ^ (n - 1) : R⟦X⟧) := by
+  ext m
+  rw [coeff_mersenneDerivSeries, PowerSeries.coeff_smul, smul_eq_mul, PowerSeries.coeff_X_pow,
+    PowerSeries.coeff_X_pow]
+  cases n with
+  | zero => simp
+  | succ k =>
+    simp only [Nat.succ_sub_one]
+    by_cases hmk : m = k
+    · subst hmk
+      simp
+    · simp [hmk]
+
+/-- Exponential rule $\mathcal{D}^t(e_M^{xt}) = x e_M^{xt}$ (line 338, property `iii.`). -/
+theorem mersenneDerivSeries_mersenneExp [Algebra ℚ R] (x : R) :
+    mersenneDerivSeries (mersenneExp x) = PowerSeries.C x * mersenneExp x := by
+  ext n
+  rw [coeff_mersenneDerivSeries, coeff_mersenneExp, PowerSeries.coeff_C_mul, coeff_mersenneExp]
+  have hfac : (mersenneFactorial (n + 1) : ℚ) =
+      (mersenneFactorial n : ℚ) * (mersenne (n + 1) : ℚ) := by
+    exact_mod_cast mersenneFactorial_succ n
+  have hM : (mersenne (n + 1) : ℚ) ≠ 0 := by
+    rw [mersenne]
+    exact_mod_cast Nat.sub_ne_zero_iff_lt.mpr (Nat.one_lt_two_pow (Nat.succ_ne_zero n))
+  have hF : (mersenneFactorial n : ℚ) ≠ 0 := by
+    exact_mod_cast mersenneFactorial_ne_zero n
+  have hq : (mersenne (n + 1) : ℚ) * (1 / (mersenneFactorial (n + 1) : ℚ)) =
+      1 / (mersenneFactorial n : ℚ) := by
+    rw [hfac]
+    field_simp
+  have hR := congrArg (algebraMap ℚ R) hq
+  rw [map_mul, map_natCast] at hR
+  calc
+    (mersenne (n + 1) : R) * (x ^ (n + 1) * algebraMap ℚ R (1 / (mersenneFactorial (n + 1) : ℚ)))
+        = x * (x ^ n * ((mersenne (n + 1) : R) *
+            algebraMap ℚ R (1 / (mersenneFactorial (n + 1) : ℚ)))) := by
+          rw [pow_succ']
+          ring
+    _ = x * (x ^ n * algebraMap ℚ R (1 / (mersenneFactorial n : ℚ))) := by rw [hR]
+
+/-- Scalar-action form of property `iii.` (line 338):
+$\mathcal{D}^t(e_M^{xt}) = x \cdot e_M^{xt}$. -/
+theorem mersenneDerivSeries_mersenneExp_smul [Algebra ℚ R] (x : R) :
+    mersenneDerivSeries (mersenneExp x) = x • mersenneExp x := by
+  rw [mersenneDerivSeries_mersenneExp, Algebra.smul_def]
+  rfl
+
+end PowerSeriesDeriv
+
 /-! ### Proposition 2.9: $M$-derivatives of $B_{n,M}$ and $E_{n,M}$ -/
 
-/-- Proposition 2.9 (`\label{prop:2_9}`, first identity): for $n \ge 1$,
+/-- Proposition 2.9 (lines 341–350, first identity): for $n \ge 1$,
 $\mathcal{D}_M(B_{n,M}) = M_n B_{n-1,M}$ in $R[X]$. -/
 theorem mersenneDeriv_mersenneBernoulliPolyOver {R : Type*} [CommRing R] [Algebra ℚ R]
     {n : ℕ} (hn : 1 ≤ n) :
@@ -314,7 +430,7 @@ theorem mersenneDeriv_mersenneBernoulliPolyOver {R : Type*} [CommRing R] [Algebr
     _ = (mersenne (m + 1) : R) • ((mersenneBinom m k : R) *
           algebraMap ℚ R (mersenneBernoulli k)) := by rw [smul_eq_mul]; ring
 
-/-- Proposition 2.9 (`\label{prop:2_9}`, second identity): for $n \ge 1$,
+/-- Proposition 2.9 (lines 341–350, second identity): for $n \ge 1$,
 $\mathcal{D}_M(E_{n,M}) = M_n E_{n-1,M}$ in $R[X]$. -/
 theorem mersenneDeriv_mersenneEulerPolyOver {R : Type*} [CommRing R] [Algebra ℚ R]
     {n : ℕ} (hn : 1 ≤ n) :
@@ -667,7 +783,8 @@ noncomputable def mersenneIntegral (P : Polynomial R) (a b : R) : R :=
 
 /-- Definitional unfolding of `mersenneIntegral`. -/
 theorem mersenneIntegral_def (P : Polynomial R) (a b : R) :
-    mersenneIntegral P a b = (mersenneAntideriv P).eval b - (mersenneAntideriv P).eval a :=
+    mersenneIntegral P a b = (mersenneAntideriv P).eval b - (mersenneAntideriv P).eval a := by
+  unfold mersenneIntegral
   rfl
 
 /-- Fundamental theorem of $M$-calculus (line 430):
@@ -730,7 +847,7 @@ theorem mersenneIntegral_linear (α β : R) (P Q : Polynomial R) (a b : R) :
     smul_eq_mul]
   ring
 
-/-- Integration by parts for `mersenneIntegral` (Eq. `(17)`, line 442):
+/-- Integration by parts for `mersenneIntegral` (Eq. `(19)`, line 442):
 $\int_a^b f(x) \mathcal{D}_M(g)(x)\,d_M(x) = f(b)g(b) - f(a)g(a) -
 \int_a^b \mathcal{D}_M(f)(x) g(2x)\,d_M(x)$. -/
 theorem mersenneIntegral_by_parts (f g : Polynomial R) (a b : R) :
@@ -745,7 +862,7 @@ theorem mersenneIntegral_by_parts (f g : Polynomial R) (a b : R) :
   rw [hlin] at h
   linear_combination h
 
-/-- Swapped integration by parts (Eq. `(18)`, `\label{eq:Int}`, line 446):
+/-- Swapped integration by parts (Eq. `(20)`, line 446):
 $\int_a^b g(2x) \mathcal{D}_M(f)(x)\,d_M(x) = f(b)g(b) - f(a)g(a) -
 \int_a^b f(x) \mathcal{D}_M(g)(x)\,d_M(x)$. -/
 theorem mersenneIntegral_comp_two_mul_mersenneDeriv (f g : Polynomial R) (a b : R) :

@@ -28,7 +28,7 @@ norm sub-Gaussian concentration lemma supporting Section 4.3 of
    `minimizer_iff_bias_counterexample`, and the repaired inclusion-greatest minimizer equivalence
    `isGreatestMinimizer_tradeoffObj_iff`.
 2. **Configuration sets and separated transfer class**:
-   `configSetH_T`, `configSetH`, `mem_configSetH_implies_oracleOptimal`,
+   `configSetHT`, `configSetH`, `mem_configSetH_implies_oracleOptimal`,
    `oracleRate_mem_configSetH_le_two_mul_targetVar`, `separatedTransferClass`, and moment API.
 3. **Directional-to-norm sub-Gaussian concentration**:
    `norm_subgaussian_tail_of_directional` (exact `c = 2 * √(2 * log 5)` for all `1 ≤ d`) and
@@ -37,17 +37,17 @@ norm sub-Gaussian concentration lemma supporting Section 4.3 of
 ## Source correspondence
 
 - `JMLR-sections/adaptable-config.tex`:
-  - `\label{lemma:minimizer-iff-bias-1}`: `tradeoffObj`, `minimizer_iff_bias_counterexample`,
+  - Lemma 20: `tradeoffObj`, `minimizer_iff_bias_counterexample`,
     `isGreatestMinimizer_tradeoffObj_iff`, `tradeoffObj_minimizer_of_threshold`.
-  - `\label{eq:separation-pairwise-testing}` and Definition of `\mathcal{P}'`:
-    `configSetH_T`, `configSetH`, `separatedTransferClass`.
+  - Eq. (4.7) and Definition of `\mathcal{P}'`:
+    `configSetHT`, `configSetH`, `separatedTransferClass`.
 - `JMLR-supp/supp-sec-4.tex`:
-  - `\label{proof:lemma:minimizer-iff-bias}`: `isGreatestMinimizer_tradeoffObj_iff`.
-  - `\label{lemma:tech-1-t2c}`: `norm_subgaussian_tail_of_directional`.
+  - Appendix C.4 (proof of Lemma 20): `isGreatestMinimizer_tradeoffObj_iff`.
+  - Lemma 37: `norm_subgaussian_tail_of_directional`.
 
 ## Formalization notes
 
-1. `\label{lemma:minimizer-iff-bias-1}` (`adaptable-config.tex:587-593`) omits the
+1. Lemma 20 (`adaptable-config.tex:587-593`) omits the
    inclusion-greatest minimizer requirement when ties occur: at `d = 1, m = 1, τ = 1,
    n = ![1, 1], h = ![1]`, `{0}` minimizes `tradeoffObj` (`tradeoffObj {0} = 1 =
    tradeoffObj {0, 1}`), yet `1 ∉ {0}` fails `max 0 (1 * √1) < 1`
@@ -108,7 +108,7 @@ theorem tradeoffObj_le_oracleRateTerm (d m : ℕ) (h : Fin m → ℝ)
   exact max_le (le_add_of_nonneg_left (div_nonneg (by positivity)
     (Finset.sum_nonneg fun _ _ ↦ Nat.cast_nonneg _))) (le_add_of_nonneg_right (sq_nonneg _))
 
-/-- **Note witness for `\label{lemma:minimizer-iff-bias-1}` (`adaptable-config.tex:587-593`)**:
+/-- **Note witness for Lemma 20 (`adaptable-config.tex:587-593`)**:
 at `d = 1, m = 1, τ = 1, n = ![1, 1], h = ![1]`, `{0} ∈ sourceSubsets 1` is a minimizer of
 `tradeoffObj` (tying with `{0, 1}` at value `1`), yet `1 ∉ {0}` fails the strict separation
 `1 > max 0 (1 * √(1 / 1))`. -/
@@ -156,7 +156,7 @@ private lemma sup'_padBias_nonneg {m : ℕ} (h : Fin m → ℝ) (S : Finset (Fin
     0 ≤ (insert 0 S).sup' (Finset.insert_nonempty 0 S) (padBias h) := by
   have h0 := Finset.le_sup' (padBias h) (Finset.mem_insert_self 0 S); rwa [padBias_zero] at h0
 
-/-- Sufficiency direction of the repaired `\label{lemma:minimizer-iff-bias-1}`: if `S_star`
+/-- Sufficiency direction of the repaired Lemma 20: if `S_star`
 satisfies the level-set, crossover, and outer-separation conditions, then `S_star` is the
 inclusion-greatest minimizer of `tradeoffObj` over `sourceSubsets m`. -/
 theorem tradeoffObj_minimizer_of_threshold {d m : ℕ} {h : Fin m → ℝ}
@@ -216,7 +216,7 @@ theorem tradeoffObj_minimizer_of_threshold {d m : ℕ} {h : Fin m → ℝ}
     · exact (hstrict_out S hS hsub).le
   exact ⟨hmin, fun S' hS' heq ↦ by by_contra hnot; linarith [hstrict_out S' hS' hnot]⟩
 
-/-- **Repaired `\label{lemma:minimizer-iff-bias-1}` (`adaptable-config.tex:587-593`)**:
+/-- **Repaired Lemma 20 (`adaptable-config.tex:587-593`)**:
 `S_star ∈ sourceSubsets m` is the inclusion-greatest minimizer of `tradeoffObj d m h n τ` on
 `sourceSubsets m` if and only if `S_star = {k | padBias h k ≤ h_star}`, either `h_star = 0` or
 `h_star ^ 2 ≤ d * τ ^ 2 / ∑_{k : h_k < h_star} n_k`, and every `k ∉ S_star` satisfies
@@ -322,35 +322,35 @@ theorem isGreatestMinimizer_tradeoffObj_iff {d m : ℕ} (hd : 1 ≤ d) {h : Fin 
 
 end TradeoffObjective
 
-/-! ### 2. Configuration Sets `configSetH_T`, `configSetH`, and `separatedTransferClass` -/
+/-! ### 2. Configuration Sets `configSetHT`, `configSetH`, and `separatedTransferClass` -/
 
 section ConfigSetsAndClass
 
 /-- Parametric bias configuration set `\mathcal{H}(S, T, h)` (`adaptable-config.tex:594-600`).
 Requires `0 ∈ T`, `T ⊂ S`, `0 ≤ h_thr ≤ τ √(d / N_T)`, `h_k < h_thr` for `k.succ ∈ T`,
 `h_k = h_thr` for `k.succ ∈ S \ T`, and `h_k > max h_thr (τ √(d / N_S))` for `k.succ ∉ S`. -/
-def configSetH_T (d m : ℕ) (S T : Finset (Fin (m + 1))) (h_thr : ℝ)
+def configSetHT (d m : ℕ) (S T : Finset (Fin (m + 1))) (h_thr : ℝ)
     (n : Fin (m + 1) → ℕ) (τ : ℝ) : Set (Fin m → ℝ) :=
   {h | (0 : Fin (m + 1)) ∈ T ∧ T ⊂ S ∧
     0 ≤ h_thr ∧ h_thr ≤ τ * Real.sqrt ((d : ℝ) / ∑ k ∈ T, (n k : ℝ)) ∧
     ∀ k : Fin m, 0 ≤ h k ∧ (k.succ ∈ T → h k < h_thr) ∧ (k.succ ∈ S \ T → h k = h_thr) ∧
       (k.succ ∉ S → max h_thr (τ * Real.sqrt ((d : ℝ) / ∑ j ∈ S, (n j : ℝ))) < h k)}
 
-/-- Definitional expansion of `configSetH_T`. -/
-lemma configSetH_T_def (d m : ℕ) (S T : Finset (Fin (m + 1))) (h_thr : ℝ)
+/-- Definitional expansion of `configSetHT`. -/
+lemma configSetHT_def (d m : ℕ) (S T : Finset (Fin (m + 1))) (h_thr : ℝ)
     (n : Fin (m + 1) → ℕ) (τ : ℝ) :
-    configSetH_T d m S T h_thr n τ =
+    configSetHT d m S T h_thr n τ =
       {h | (0 : Fin (m + 1)) ∈ T ∧ T ⊂ S ∧
         0 ≤ h_thr ∧ h_thr ≤ τ * Real.sqrt ((d : ℝ) / ∑ k ∈ T, (n k : ℝ)) ∧
         ∀ k : Fin m, 0 ≤ h k ∧ (k.succ ∈ T → h k < h_thr) ∧ (k.succ ∈ S \ T → h k = h_thr) ∧
           (k.succ ∉ S → max h_thr (τ * Real.sqrt ((d : ℝ) / ∑ j ∈ S, (n j : ℝ))) < h k)} := by
   rfl
 
-/-- Membership characterization for `configSetH_T`. -/
+/-- Membership characterization for `configSetHT`. -/
 @[simp, grind =]
 theorem mem_configSetH_T_iff (d m : ℕ) (S T : Finset (Fin (m + 1))) (h_thr : ℝ)
     (n : Fin (m + 1) → ℕ) (τ : ℝ) (h : Fin m → ℝ) :
-    h ∈ configSetH_T d m S T h_thr n τ ↔
+    h ∈ configSetHT d m S T h_thr n τ ↔
       (0 : Fin (m + 1)) ∈ T ∧ T ⊂ S ∧
         0 ≤ h_thr ∧ h_thr ≤ τ * Real.sqrt ((d : ℝ) / ∑ k ∈ T, (n k : ℝ)) ∧
         ∀ k : Fin m, 0 ≤ h k ∧ (k.succ ∈ T → h k < h_thr) ∧ (k.succ ∈ S \ T → h k = h_thr) ∧
@@ -362,13 +362,13 @@ base case `S = {0}` defined as `{h | ∀ k, τ √(d / n₀) < h k}`. -/
 def configSetH (d m : ℕ) (S : Finset (Fin (m + 1))) (n : Fin (m + 1) → ℕ) (τ : ℝ) :
     Set (Fin m → ℝ) :=
   if S = {0} then {h | ∀ k : Fin m, τ * Real.sqrt ((d : ℝ) / (n 0 : ℝ)) < h k}
-  else ⋃ T : Finset (Fin (m + 1)), ⋃ h_thr : ℝ, configSetH_T d m S T h_thr n τ
+  else ⋃ T : Finset (Fin (m + 1)), ⋃ h_thr : ℝ, configSetHT d m S T h_thr n τ
 
 /-- Definitional expansion of `configSetH`. -/
 lemma configSetH_def (d m : ℕ) (S : Finset (Fin (m + 1))) (n : Fin (m + 1) → ℕ) (τ : ℝ) :
     configSetH d m S n τ =
       if S = {0} then {h | ∀ k : Fin m, τ * Real.sqrt ((d : ℝ) / (n 0 : ℝ)) < h k}
-      else ⋃ T : Finset (Fin (m + 1)), ⋃ h_thr : ℝ, configSetH_T d m S T h_thr n τ := by rfl
+      else ⋃ T : Finset (Fin (m + 1)), ⋃ h_thr : ℝ, configSetHT d m S T h_thr n τ := by rfl
 
 /-- Membership characterization for `configSetH`. -/
 @[simp, grind =]
@@ -376,7 +376,7 @@ theorem mem_configSetH_iff (d m : ℕ) (S : Finset (Fin (m + 1))) (n : Fin (m + 
     (h : Fin m → ℝ) :
     h ∈ configSetH d m S n τ ↔
       (if S = {0} then ∀ k : Fin m, τ * Real.sqrt ((d : ℝ) / (n 0 : ℝ)) < h k
-       else ∃ T h_thr, h ∈ configSetH_T d m S T h_thr n τ) := by
+       else ∃ T h_thr, h ∈ configSetHT d m S T h_thr n τ) := by
   rw [configSetH_def]; split_ifs <;> simp
 
 /-- Every `h ∈ configSetH d m S n τ` makes `S` belong to `sourceSubsets m`, gives `0 ≤ h k`,
@@ -651,7 +651,7 @@ theorem norm_subgaussian_tail_of_directional_with_prefactor {Ω : Type*} [Measur
     show -(1 - 1 / 8 : ℝ) ^ 2 * t ^ 2 / β ^ 2 = -(49 / 64 : ℝ) * (t ^ 2 / β ^ 2) by ring,
     show -t ^ 2 / (2 * β ^ 2) = -(1 / 2 : ℝ) * (t ^ 2 / β ^ 2) by ring])
 
-/-- **Norm sub-Gaussian concentration (`\label{lemma:tech-1-t2c}`, `supp-sec-4.tex:1246-1252`)**:
+/-- **Norm sub-Gaussian concentration (Lemma 37, `supp-sec-4.tex:1246-1252`)**:
 for every `1 ≤ d`, `0 < β`, if `∀ a, ‖a‖ = 1 → ∀ t > 0, P{⟨a, X⟩ > t} ≤ exp(-t² / β²)`, then
 for all `t > 2 * √(2 * log 5) * β * √d`, `P{‖X‖ > t} ≤ exp(-t² / (2 * β²))`. -/
 theorem norm_subgaussian_tail_of_directional {Ω : Type*} [MeasurableSpace Ω] {P : Measure Ω}

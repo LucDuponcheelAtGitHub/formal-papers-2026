@@ -23,53 +23,64 @@ import TauCeti.Probability.Distributions.Gaussian.Transforms
 
 Provides genuine-carrier counterexamples and calibration/exponent checks for `arXiv:2603.08663v1`:
 
-1. **Bounded `u'(0) < ∞` vs. clamped Euler sufficiency (`\label{pr:suff_euler_tvc}`,
-`\label{t:opt}`(2))**: `boundedMarginalCounterexampleModel` uses CARA
-   utility (`u(c) = 1 - exp(-c)`, `u'(0) = 1 < ∞`), satisfies `FiniteExpectationAssump` and
-   `UniformSpectralAssump`, and its fixed point `c*` satisfies `EulerCondition` and
-   `TransversalityCondition`, yet `boundedMarginalAltPolicy` strictly overtakes `c*` from `s₀`.
-2. **Missing `u.marginalInf = 0` in `\label{pr:binding}`**: `positiveInfMarginalUtility`
+1. **Bounded `u'(0) < ∞` vs. clamped Euler sufficiency (Proposition 2.1, Theorem 2.1(2))**:
+   `boundedMarginalCounterexampleModel` uses CARA utility (`u(c) = 1 - exp(-c)`,
+   `u'(0) = 1 < ∞`), satisfies `FiniteExpectationAssump` and `UniformSpectralAssump`
+   (`UniformSpectralAssumpInFamily` on `N = 1`), and its fixed point `c*` satisfies
+   `EulerCondition` and `TransversalityCondition`, yet `boundedMarginalAltPolicy` strictly
+   overtakes `c*` from `s₀`.
+2. **Missing `u.marginalInf = 0` in Proposition 3.3**: `positiveInfMarginalUtility`
    (`u(c) = c/2 - exp(-c)`) satisfies `UtilityFn` (`u.marginalInf = 1/2 > 0`), and
-   `neverBindingModel` satisfies `FiniteExpectationAssump` and `UniformSpectralAssump`, yet
-   `(T c)(w, (), θ₀) = w` for all `c ∈ 𝒞` and `w ≥ 0`, so no finite binding threshold exists.
-3. **Unclamped Euler failure, Section 4.2 discrepancies, and CRRA exponent check**:
-   - At `(1/100, true, θ₀)` in `boundedMarginalCounterexampleModel`, `c* = 0` satisfies
-     `\eqref{eq:foc}` while `u'(c_t) < 𝔼_t[β̂ R̂ u'(c_{t+1})]`.
-   - In Section 4.2, `calibratedBayesianModel` violates
+   `neverBindingModel` satisfies `FiniteExpectationAssump` and `UniformSpectralAssump`
+   (`UniformSpectralAssumpInFamily`), yet `(T c)(w, (), θ₀) = w` for all `c ∈ 𝒞` and `w ≥ 0`,
+   so no finite binding threshold exists.
+3. **Unclamped Euler failure, Section 4.2 discrepancies, `continuousWithinAt_zero`, and CRRA
+   exponent check**:
+   - At `(1/100, true, θ₀)` in `boundedMarginalCounterexampleModel`, `c* = 0` satisfies Eq. (5)
+     while `u'(c_t) < 𝔼_t[β̂ R̂ u'(c_{t+1})]`.
+   - In Section 4.2, `calibratedBayesianModel` and `calibratedContinuousBayesianModel` violate
      `UniformSpectralAssumpInFamily` (`P* ∉ 𝒫`) while satisfying `diagEntry_mono`, and under
      `ε^R ~ N(0, 1)` expected return obeys `𝔼_recession[R] < 𝔼_expansion[R]` while pointwise
      `mono_R` fails at `ε^R = 1` (`calibratedPortfolioReturn_not_monotone`).
-   - In `\label{pr:concavity}`, `(u')⁻¹(x) = x^(-1/γ)` inverts `u'(ξ) = ξ^(-γ)` to `ξ`, whereas
-     `ξ^(-1/γ)` inverts to `ξ^(1/γ^2) ≠ ξ` for `γ ≠ 1, ξ ≠ 1`.
+   - `discontAtZeroUtility` shows why `continuousWithinAt_zero` in `UtilityFn` is necessary:
+     smoothness on `(0, ∞)` without right-continuity at `0` violates global concavity.
+   - In Proposition 3.5 (Appendix B), `(u')⁻¹(x) = x^(-1/γ)` inverts `u'(ξ) = ξ^(-γ)` to `ξ`,
+     whereas `ξ^(-1/γ)` inverts to `ξ^(1/γ^2) ≠ ξ` for `γ ≠ 1, ξ ≠ 1`.
 
 ## Main declarations
 
 * `boundedMarginalUtility`, `boundedMarginalP`, `boundedMarginalCounterexampleModel`,
+  `boundedMarginalCounterexampleModel_uniformSpectralAssumpInFamily`,
   `boundedMarginalOptimalPolicy`, `boundedMarginalAltPolicy`,
   `boundedMarginalOptimalPolicy_not_overtakes_alt`,
   `boundedMarginalOptimalPolicy_not_isOptimalPolicy`.
-* `positiveInfMarginalUtility`, `neverBindingModel`, `neverBindingModel_timeIter_eq_wealth`,
-  `neverBindingModel_not_exists_binding_threshold`,
+* `positiveInfMarginalUtility`, `neverBindingModel`,
+  `neverBindingModel_uniformSpectralAssumpInFamily`,
+  `neverBindingModel_timeIter_eq_wealth`, `neverBindingModel_not_exists_binding_threshold`,
   `neverBindingModel_optimalPolicy_not_exists_binding_threshold`,
   `neverBindingModel_threshold_rhs_lt_marginalInf`.
 * `boundedMarginalLowTrueState`, `boundedMarginalOptimalPolicy_at_low_true`,
   `boundedMarginalOptimalPolicy_euler_and_strict_unclamped_at_low_true`,
+  `discontAtZeroUtility`, `discontAtZeroUtility_fails_continuousWithinAt_zero`,
+  `discontAtZeroUtility_not_concave`,
   `calibratedBayesianModel_not_uniformSpectralAssumpInFamily`,
-  `calibratedBayesianModel_diagEntry_mono`, `calibratedPortfolioReturn_not_monotone`,
-  `calibratedGaussianReturn`, `integral_calibratedGaussianReturn_gaussianReal`,
+  `calibratedContinuousBayesianModel_not_uniformSpectralAssumpInFamily`,
+  `calibratedBayesianModel_diagEntry_mono`,
+  `calibratedPortfolioReturn_not_monotone`, `calibratedGaussianReturn`,
+  `integral_calibratedGaussianReturn_gaussianReal`,
   `calibratedGaussianReturn_expected_recession_lt_expansion`,
   `calibratedGaussianReturn_not_monotone`, `crra_invMarginal_marginal_eq`,
   `crra_reciprocal_exponent_ne`.
 
-## Source correspondence & errata
+## Source correspondence & statement discrepancies
 
-`arXiv:2603.08663v1` (`ifp_bayes.tex`): `\label{eq:foc}` (L436–444), `\label{pr:suff_euler_tvc}`
-(L469–473), `\label{pr:suff_foc}` (L564–567), `\label{t:opt}`(2) (L579), `\label{pr:binding}`
-(L612–626), `\label{ss:app}` (L755–804), `\label{pr:concavity}` (L657–665, Appendix B L1948–2008).
-Documents four discrepancies: (1) bounded `u'(0) < ∞` invalidates clamped-FOC optimality;
-(2) `\label{pr:binding}` omits `u.marginalInf = 0`; (3) Section 4.2 violates
-`UniformSpectralAssumpInFamily` (`P* ∉ 𝒫`) and pointwise `mono_R` at `1` while
-`𝔼_recession[R] < 𝔼_expansion[R]`; (4) Appendix B (L1985) writes `ξ^{-1/γ}` instead of `ξ^{-γ}`.
+`arXiv:2603.08663v1` (`ifp_bayes.tex`): Eq. (5) (L436–444), Proposition 2.1 (L469–473),
+Proposition 2.2 (L564–567), Theorem 2.1(2) (L579), Proposition 3.3 (L612–626), Section 4.2
+(L755–804), Proposition 3.5 (L657–665, Appendix B L1948–2008). Documents four discrepancies:
+(1) bounded `u'(0) < ∞` invalidates clamped-FOC optimality; (2) Proposition 3.3 omits
+`u.marginalInf = 0`; (3) Section 4.2 violates `UniformSpectralAssumpInFamily` (`P* ∉ 𝒫`) and
+pointwise `mono_R` at `1` while `𝔼_recession[R] < 𝔼_expansion[R]`; (4) Appendix B (L1985) writes
+`ξ^{-1/γ}` instead of `ξ^{-γ}`.
 -/
 
 public section
@@ -413,11 +424,12 @@ theorem boundedMarginalCounterexampleModel_finiteExpectationAssump :
       mkExpShiftUtility_marginalAtZero]
     exact ENNReal.mul_lt_top ENNReal.ofReal_lt_top ENNReal.ofReal_lt_top
 
-/-- `boundedMarginalCounterexampleModel` satisfies `UniformSpectralAssump`. -/
-theorem boundedMarginalCounterexampleModel_uniformSpectralAssump :
-    boundedMarginalCounterexampleModel.UniformSpectralAssump := by
-  refine ⟨boundedMarginalP, isStochasticMatrix_boundedMarginalP, isIrreducible_boundedMarginalP,
-    isMonotoneMatrix_boundedMarginalP, fun _ ↦ fosd_refl _, fun α ↦ ?_⟩
+/-- `boundedMarginalCounterexampleModel` satisfies the strict in-family assumption
+`UniformSpectralAssumpInFamily` (`P* = P_0 ∈ 𝒫`). -/
+theorem boundedMarginalCounterexampleModel_uniformSpectralAssumpInFamily :
+    boundedMarginalCounterexampleModel.UniformSpectralAssumpInFamily := by
+  refine ⟨0, isIrreducible_boundedMarginalP, isMonotoneMatrix_boundedMarginalP,
+    fun i ↦ by fin_cases i; exact fosd_refl _, fun α ↦ ?_⟩
   set M := boundedMarginalCounterexampleModel
   have hdiag_pos := boundedMarginalCounterexampleModel_finiteExpectationAssump.diagEntry_pos α
   have hA_irr : (boundedMarginalP * M.diagMat α).IsIrreducible := by
@@ -443,12 +455,32 @@ theorem boundedMarginalCounterexampleModel_uniformSpectralAssump :
   exact spectralRadius_lt_one_of_isIrreducible_mulVec hA_irr (w := fun b ↦ if b then 3 else 1)
     (fun b ↦ by cases b <;> norm_num) fun z ↦ by
       rw [← Matrix.mulVec_mulVec]
-      simp only [Matrix.mulVec, dotProduct, Fintype.sum_bool, boundedMarginalP, Matrix.of_apply]
-      have hd0 : M.diagEntry 0 false = 3 / 4 ∧ M.diagEntry 0 true = 3 / 4 := by
-        simp [M, boundedMarginalCounterexampleModel, SavingsModel.diagEntry_zero]
-      have hd1 : M.diagEntry 1 false = 3 / 4 ∧ M.diagEntry 1 true = 15 / 2 := by
-        simp [M, boundedMarginalCounterexampleModel, SavingsModel.diagEntry_one]; norm_num
-      fin_cases α <;> cases z <;> simp [hd0.1, hd0.2, hd1.1, hd1.2] <;> norm_num
+      dsimp only [M]
+      have hd00 : boundedMarginalCounterexampleModel.diagEntry 0 false = 3 / 4 := by
+        simp [boundedMarginalCounterexampleModel, SavingsModel.diagEntry_zero]
+      have hd01 : boundedMarginalCounterexampleModel.diagEntry 0 true = 3 / 4 := by
+        simp [boundedMarginalCounterexampleModel, SavingsModel.diagEntry_zero]
+      have hd10 : boundedMarginalCounterexampleModel.diagEntry 1 false = 3 / 4 := by
+        simp [boundedMarginalCounterexampleModel, SavingsModel.diagEntry_one]
+      have hd11 : boundedMarginalCounterexampleModel.diagEntry 1 true = 15 / 2 := by
+        simp [boundedMarginalCounterexampleModel, SavingsModel.diagEntry_one]; norm_num
+      have hP0 : boundedMarginalCounterexampleModel.P 0 = boundedMarginalP := rfl
+      simp only [Matrix.mulVec, dotProduct, Fintype.sum_bool]
+      rw [SavingsModel.diagMat_apply_self, SavingsModel.diagMat_apply_ne _ _ (by decide),
+        SavingsModel.diagMat_apply_ne _ _ (by decide), SavingsModel.diagMat_apply_self, hP0]
+      simp only [boundedMarginalP, Matrix.of_apply]
+      rcases eq_or_ne α 0 with rfl | hα
+      · rw [hd01, hd00]
+        cases z <;> norm_num
+      · have h1 : α = 1 := Fin.ext (by omega)
+        subst h1
+        rw [hd11, hd10]
+        cases z <;> norm_num
+
+/-- `boundedMarginalCounterexampleModel` satisfies `UniformSpectralAssump`. -/
+theorem boundedMarginalCounterexampleModel_uniformSpectralAssump :
+    boundedMarginalCounterexampleModel.UniformSpectralAssump :=
+  boundedMarginalCounterexampleModel_uniformSpectralAssumpInFamily.toUniformSpectralAssump
 
 /-- The unique time-iteration fixed point `c* ∈ 𝒞` of `boundedMarginalCounterexampleModel`. -/
 noncomputable def boundedMarginalOptimalPolicy :
@@ -457,14 +489,14 @@ noncomputable def boundedMarginalOptimalPolicy :
     boundedMarginalCounterexampleModel_finiteExpectationAssump
     boundedMarginalCounterexampleModel_uniformSpectralAssump
 
-/-- `boundedMarginalOptimalPolicy` satisfies the clamped first-order condition `\eqref{eq:foc}`. -/
+/-- `boundedMarginalOptimalPolicy` satisfies the clamped first-order condition (Eq. (5)). -/
 theorem boundedMarginalOptimalPolicy_euler :
     boundedMarginalCounterexampleModel.EulerCondition boundedMarginalOptimalPolicy :=
   boundedMarginalCounterexampleModel.optimalPolicy_euler
     boundedMarginalCounterexampleModel_finiteExpectationAssump
     boundedMarginalCounterexampleModel_uniformSpectralAssump
 
-/-- `boundedMarginalOptimalPolicy` satisfies the transversality condition `\eqref{eq:tvc}`. -/
+/-- `boundedMarginalOptimalPolicy` satisfies the transversality condition (Eq. (7)). -/
 theorem boundedMarginalOptimalPolicy_tvc :
     boundedMarginalCounterexampleModel.TransversalityCondition
       boundedMarginalOptimalPolicy.toFeasiblePolicy :=
@@ -805,8 +837,8 @@ theorem finiteHorizonUtility_boundedMarginalOptimalPolicy_lt_alt {L : ℕ} (hL :
     exact mul_le_mul h89 h1_sub h1_nn (by norm_num)
   linarith
 
-/-- `c*` fails to overtake `boundedMarginalAltPolicy`, refuting `\label{pr:suff_euler_tvc}`, and
-`\label{t:opt}`(2) when `u'(0) < ∞`. -/
+/-- `c*` fails to overtake `boundedMarginalAltPolicy`, refuting clamped Proposition 2.1 and
+Theorem 2.1(2) when `u'(0) < ∞`. -/
 theorem boundedMarginalOptimalPolicy_not_overtakes_alt :
     ¬ boundedMarginalCounterexampleModel.Overtakes
         boundedMarginalOptimalPolicy.toFeasiblePolicy boundedMarginalAltPolicy := by
@@ -845,7 +877,7 @@ theorem boundedMarginalOptimalPolicy_not_isOptimalPolicy :
 
 end Counterexample1
 
-/-! ## Counterexample 2: Missing `u.marginalInf = 0` Hypothesis in `\label{pr:binding}` -/
+/-! ## Counterexample 2: Missing `u.marginalInf = 0` Hypothesis in Proposition 3.3 -/
 
 section Counterexample2
 
@@ -884,11 +916,10 @@ theorem neverBindingModel_finiteExpectationAssump :
     rw [lintegral_dirac' _ measurable_const, positiveInfMarginalUtility.marginal_of_pos one_pos]
     exact ENNReal.mul_lt_top ENNReal.ofReal_lt_top ENNReal.ofReal_lt_top
 
-/-- `neverBindingModel` satisfies `UniformSpectralAssump`. -/
-theorem neverBindingModel_uniformSpectralAssump :
-    neverBindingModel.UniformSpectralAssump := by
-  refine ⟨neverBindingModel.P 0, neverBindingModel.stochastic_P 0, ?_, ?_,
-    fun i ↦ by fin_cases i; exact fosd_refl _, fun α ↦ ?_⟩
+/-- `neverBindingModel` satisfies `UniformSpectralAssumpInFamily` (`P* = P_0 ∈ 𝒫`). -/
+theorem neverBindingModel_uniformSpectralAssumpInFamily :
+    neverBindingModel.UniformSpectralAssumpInFamily := by
+  refine ⟨0, ?_, ?_, fun i ↦ by fin_cases i; exact fosd_refl _, fun α ↦ ?_⟩
   · rw [Matrix.isIrreducible_iff_exists_pow_pos (neverBindingModel.stochastic_P 0).nonneg]
     exact fun _ _ ↦ ⟨1, one_pos, by simp [neverBindingModel]⟩
   · intro _ _ _ _ _; simp [Matrix.mulVec, dotProduct, neverBindingModel]
@@ -910,6 +941,11 @@ theorem neverBindingModel_uniformSpectralAssump :
     fin_cases α <;>
       simp [neverBindingModel, SavingsModel.diagEntry_zero, SavingsModel.diagEntry_one] <;>
       norm_num
+
+/-- `neverBindingModel` satisfies `UniformSpectralAssump`. -/
+theorem neverBindingModel_uniformSpectralAssump :
+    neverBindingModel.UniformSpectralAssump :=
+  neverBindingModel_uniformSpectralAssumpInFamily.toUniformSpectralAssump
 
 /-- For every candidate policy `c` in `neverBindingModel`, `g_c ≤ 3/20`. -/
 theorem neverBindingModel_expectedNextMarginal_le (c : neverBindingModel.CandidatePolicy)
@@ -1005,7 +1041,7 @@ end Counterexample2
 section Counterexample3
 
 /-- Low-wealth state `(1/100, true, single 0)` in `boundedMarginalCounterexampleModel` where
-`c* = 0` and `\eqref{eq:foc}` holds while `u'(c_t) < 𝔼_t[β̂ R̂ u'(c_{t+1})]`. -/
+`c* = 0` and Eq. (5) holds while `u'(c_t) < 𝔼_t[β̂ R̂ u'(c_{t+1})]`. -/
 noncomputable def boundedMarginalLowTrueState : boundedMarginalCounterexampleModel.StateSpace :=
   (⟨1 / 100, boundedMarginalCounterexampleModel.mem_wealthDomain_of_pos (by norm_num)⟩,
     true, StdSimplex.single 0)
@@ -1115,26 +1151,20 @@ private lemma sum_macroRegime (f : MacroRegime → ℝ) :
     (fun x ↦ by cases x <;> rfl), Fintype.sum_bool]
   rfl
 
-/-- In Section 4.2, `UniformSpectralAssumpInFamily` fails (`P₁, P₂` are
-FOSD-incomparable), whereas `calibratedBayesianModel_uniformSpectralAssump` holds with
-`P* ∉ {P₁, P₂}` (`calibratedPStar_not_mem_candidates`). -/
-theorem calibratedBayesianModel_not_uniformSpectralAssumpInFamily :
-    ¬ calibratedBayesianModel.UniformSpectralAssumpInFamily ∧
-      (∀ i : Fin 2, calibratedP i ≠ calibratedPStar) ∧
-      calibratedBayesianModel.UniformSpectralAssump := by
-  refine ⟨?_, calibratedPStar_not_mem_candidates, calibratedBayesianModel_uniformSpectralAssump⟩
+private lemma not_uniformSpectralAssumpInFamily_of_P {E : Type*} [MeasurableSpace E]
+    (M : SavingsModel MacroRegime 2 E) (hP : M.P = calibratedP) :
+    ¬ M.UniformSpectralAssumpInFamily := by
   rintro ⟨i₀, _, _, hfosd, _⟩
   let h : MacroRegime → ℝ := fun z ↦ match z with | .recession => 0 | .expansion => 1
   have hmono : Monotone h := fun a b hab ↦ by
     cases a <;> cases b <;> simp only [h] <;> try exact le_rfl
     · norm_num
     · exact absurd hab (by decide : ¬ MacroRegime.expansion ≤ .recession)
-  have hp0 : calibratedBayesianModel.P 0 = calibratedP1 := by rw [calibratedBayesianModel_P]; rfl
-  have hp1 : calibratedBayesianModel.P 1 = calibratedP2 := by rw [calibratedBayesianModel_P]; rfl
+  have hp0 : M.P 0 = calibratedP1 := by rw [hP]; rfl
+  have hp1 : M.P 1 = calibratedP2 := by rw [hP]; rfl
   fin_cases i₀
   · have h1 := hfosd 1 hmono .expansion
-    change (calibratedBayesianModel.P 1 *ᵥ h) .expansion ≤
-      (calibratedBayesianModel.P 0 *ᵥ h) .expansion at h1
+    change (M.P 1 *ᵥ h) .expansion ≤ (M.P 0 *ᵥ h) .expansion at h1
     rw [hp1, hp0, Matrix.mulVec, dotProduct, Matrix.mulVec, dotProduct,
       sum_macroRegime, sum_macroRegime] at h1
     have h11 : calibratedP1 .expansion .expansion = 8 / 10 := rfl
@@ -1146,8 +1176,7 @@ theorem calibratedBayesianModel_not_uniformSpectralAssumpInFamily :
     rw [h11, h12, h21, h22, he, hr] at h1
     norm_num at h1
   · have h0 := hfosd 0 hmono .recession
-    change (calibratedBayesianModel.P 0 *ᵥ h) .recession ≤
-      (calibratedBayesianModel.P 1 *ᵥ h) .recession at h0
+    change (M.P 0 *ᵥ h) .recession ≤ (M.P 1 *ᵥ h) .recession at h0
     rw [hp0, hp1, Matrix.mulVec, dotProduct, Matrix.mulVec, dotProduct,
       sum_macroRegime, sum_macroRegime] at h0
     have h11 : calibratedP1 .recession .expansion = 3 / 10 := rfl
@@ -1159,12 +1188,76 @@ theorem calibratedBayesianModel_not_uniformSpectralAssumpInFamily :
     rw [h11, h12, h21, h22, he, hr] at h0
     norm_num at h0
 
+/-- In Section 4.2, `UniformSpectralAssumpInFamily` fails (`P₁, P₂` are
+FOSD-incomparable), whereas `calibratedBayesianModel_uniformSpectralAssump` holds with
+`P* ∉ {P₁, P₂}` (`calibratedPStar_not_mem_candidates`). -/
+theorem calibratedBayesianModel_not_uniformSpectralAssumpInFamily :
+    ¬ calibratedBayesianModel.UniformSpectralAssumpInFamily ∧
+      (∀ i : Fin 2, calibratedP i ≠ calibratedPStar) ∧
+      calibratedBayesianModel.UniformSpectralAssump :=
+  ⟨not_uniformSpectralAssumpInFamily_of_P calibratedBayesianModel calibratedBayesianModel_P,
+    calibratedPStar_not_mem_candidates, calibratedBayesianModel_uniformSpectralAssump⟩
+
+/-- In Section 4.2, continuous `calibratedContinuousBayesianModel` also violates
+`UniformSpectralAssumpInFamily` while satisfying `UniformSpectralAssump`. -/
+theorem calibratedContinuousBayesianModel_not_uniformSpectralAssumpInFamily :
+    ¬ calibratedContinuousBayesianModel.UniformSpectralAssumpInFamily ∧
+      (∀ i : Fin 2, calibratedP i ≠ calibratedPStar) ∧
+      calibratedContinuousBayesianModel.UniformSpectralAssump :=
+  ⟨not_uniformSpectralAssumpInFamily_of_P calibratedContinuousBayesianModel
+      calibratedContinuousBayesianModel_P,
+    calibratedPStar_not_mem_candidates, calibratedContinuousBayesianModel_uniformSpectralAssump⟩
+
 /-- Expected discounted returns `D_α(z) = 𝔼_z[β R^α]` on `calibratedBayesianModel` are monotone
 in `z` for both `α ∈ {0, 1}` even though the underlying Section 4.2 return formula violates
-pointwise `mono_R` at `ε^R = 1`. -/
+pointwise `mono_R` at `ε^R = 1` (for continuous `calibratedContinuousBayesianModel`, see
+`calibratedContinuousBayesianModel_diagEntry_mono` in `EndogenousGrid.lean`). -/
 theorem calibratedBayesianModel_diagEntry_mono (α : Fin 2) :
     Monotone (calibratedBayesianModel.diagEntry α) :=
   calibratedBayesianModel_finiteExpectationAssump.diagEntry_mono α
+
+/-- Utility `u(c) = 1 - exp(-c)` on `(0, ∞)` with a discontinuous spike `u(0) = 2`,
+satisfying all `(0, ∞)` smoothness properties of `UtilityFn` while failing
+`continuousWithinAt_zero`. -/
+noncomputable def discontAtZeroUtility (c : ℝ) : ℝ :=
+  if 0 < c then 1 - Real.exp (-c) else 2
+
+/-- Necessity witness for `UtilityFn.continuousWithinAt_zero`: dropping right-continuity at `0`
+causes the limit as `c → 0⁺` to disagree with `atZero`. -/
+theorem discontAtZeroUtility_fails_continuousWithinAt_zero :
+    ¬ Tendsto (fun c : ℝ ↦ ((discontAtZeroUtility c : ℝ) : EReal))
+      (𝓝[>] 0) (𝓝 ((discontAtZeroUtility 0 : ℝ) : EReal)) := by
+  intro ht
+  have ht0 : Tendsto (fun c : ℝ ↦ ((1 - Real.exp (-c) : ℝ) : EReal))
+      (𝓝[>] 0) (𝓝 ((0 : ℝ) : EReal)) := by
+    have hcont : Continuous (fun c : ℝ ↦ 1 - Real.exp (-c)) :=
+      continuous_const.sub (Real.continuous_exp.comp continuous_neg)
+    have hreal : Tendsto (fun c : ℝ ↦ 1 - Real.exp (-c)) (𝓝[>] 0) (𝓝 (1 - Real.exp (-0))) :=
+      hcont.continuousAt.tendsto.mono_left nhdsWithin_le_nhds
+    simpa using EReal.tendsto_coe.mpr hreal
+  have ht' : Tendsto (fun c : ℝ ↦ ((1 - Real.exp (-c) : ℝ) : EReal))
+      (𝓝[>] 0) (𝓝 ((discontAtZeroUtility 0 : ℝ) : EReal)) :=
+    ht.congr' (eventually_mem_nhdsWithin.mono fun _ hc ↦ by
+      rw [Set.mem_Ioi] at hc
+      simp [discontAtZeroUtility, hc])
+  have heq := tendsto_nhds_unique ht' ht0
+  have hval : discontAtZeroUtility 0 = 2 := by simp [discontAtZeroUtility]
+  rw [hval, EReal.coe_eq_coe_iff] at heq
+  norm_num at heq
+
+/-- Without `continuousWithinAt_zero`, a smooth strictly increasing strictly concave function on
+`(0, ∞)` with a spike at `0` fails concavity on `[0, ∞)` (and breaks utility maximization). -/
+theorem discontAtZeroUtility_not_concave :
+    discontAtZeroUtility ((1 / 2 : ℝ) * 0 + (1 / 2 : ℝ) * 2) <
+      (1 / 2 : ℝ) * discontAtZeroUtility 0 + (1 / 2 : ℝ) * discontAtZeroUtility 2 := by
+  simp only [mul_zero, zero_add, discontAtZeroUtility]
+  have h0 : ¬ (0 : ℝ) < 0 := lt_irrefl 0
+  have h1 : (0 : ℝ) < 1 / 2 * 2 := by norm_num
+  have h2 : (0 : ℝ) < 2 := by norm_num
+  simp only [h0, h1, h2, ↓reduceIte]
+  have hexp2 : Real.exp (-2 : ℝ) < 1 := Real.exp_lt_one_iff.mpr (by norm_num)
+  have hexp1 : 0 < Real.exp (-(1 / 2 * 2 : ℝ)) := Real.exp_pos _
+  linarith
 
 /-- Pointwise monotonicity `mono_R` fails on `calibratedPortfolioReturn` (witnessed at `ε^R = 1`).
 -/
@@ -1248,7 +1341,7 @@ theorem crra_invMarginal_marginal_eq {γ : ℝ} (hγ : 0 < γ) {ξ : ℝ} (hξ :
   exact ⟨h1, by rwa [← crraUtility_invMarginal_ofReal hγ (Real.rpow_pos_of_pos hξ (-γ))]⟩
 
 /-- Replacing `ξ^(-γ)` with `ξ^(-1/γ)` inside `(u')⁻¹(·)` yields `ξ^(1/γ^2) ≠ ξ` when `γ ≠ 1`
-and `ξ ≠ 1` (explaining the exponent typo in `\label{pr:concavity}`). -/
+and `ξ ≠ 1` (explaining the exponent typo in Proposition 3.5). -/
 theorem crra_reciprocal_exponent_ne {γ : ℝ} (hγ : 0 < γ) (hγ1 : γ ≠ 1)
     {ξ : ℝ} (hξ : 0 < ξ) (hξ1 : ξ ≠ 1) :
     (crraUtility γ hγ).invMarginal (ENNReal.ofReal (ξ ^ (-1 / γ))) ≠ ξ := by

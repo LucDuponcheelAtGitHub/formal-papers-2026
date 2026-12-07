@@ -2,7 +2,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Takara Sakai, Riki Kawase, "Coarse
    Preference Reporting in the Bottleneck Model: Approximate Strategyproofness and Efficiency",
-   arXiv:2606.17400, https://arxiv.org/abs/2606.17400v1. Original paper copyright (c) 2026 the
+   arXiv:2606.17400v1, https://arxiv.org/abs/2606.17400v1. Original paper copyright (c) 2026 the
    author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided
    without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
    Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
@@ -19,7 +19,7 @@ import Mathlib.MeasureTheory.Integral.IntervalIntegral.FundThmCalculus
 /-!
 # Slot-Based DSO Mechanism, KKT Duality, and Sorting Property
 
-This module formalizes Section 3.1--3.3 of `arXiv:2606.17400`:
+This module formalizes Section 3.1--3.3 of `arXiv:2606.17400v1`:
 - $\Delta$-coarsening (`SlotGrid`) partitioning $[0, T]$ into $M \ge 1$ equal slots of width
   $\Delta = T / M$, with midpoints $s_i = (i + 1/2)\Delta$ and nearest-slot rounding map
   `SlotGrid.roundIdx` / `SlotGrid.roundSlot` satisfying $|\theta - r_\Delta(\theta)| \le \Delta/2$.
@@ -49,7 +49,7 @@ This module formalizes Section 3.1--3.3 of `arXiv:2606.17400`:
 
 ## Source correspondence
 
-- `arXiv:2606.17400`, Section 3.1--3.3 (`dfn:coarsening`, `eq:rounding`, `eq:demand`,
+- `arXiv:2606.17400v1`, Section 3.1--3.3 (`dfn:coarsening`, `eq:rounding`, `eq:demand`,
   `eq:DSO_obj`--`eq:DSO_nonneg`, `eq:KKT_flow`--`eq:toll_expression`, `lem:FIFW`,
   `eq:flow_analytical`, `eq:lambda_init`, `eq:lambda_recursion`) and Appendix B.1
   (`app:proof_FIFW`).
@@ -70,7 +70,7 @@ namespace Papers.arxiv_2606_17400
 open Set MeasureTheory Filter
 open scoped BigOperators
 
-@[expose] public section
+public section
 
 /-- Uniform $\Delta$-coarsening of the assignment window $[0, T]$ into $M \ge 1$ equally spaced
 slots of width $\Delta = T / M$. -/
@@ -85,7 +85,7 @@ structure SlotGrid (T : ℝ) where
 namespace SlotGrid
 
 /-- Slot width (coarsening parameter) $\Delta = T / M$. -/
-noncomputable def delta {T : ℝ} (g : SlotGrid T) : ℝ := T / g.M
+@[expose] noncomputable def delta {T : ℝ} (g : SlotGrid T) : ℝ := T / g.M
 
 theorem delta_def {T : ℝ} (g : SlotGrid T) : g.delta = T / g.M := rfl
 
@@ -104,13 +104,14 @@ theorem delta_mul_M {T : ℝ} (g : SlotGrid T) : g.delta * (g.M : ℝ) = T := by
   rw [mul_comm, g.M_mul_delta]
 
 /-- Left boundary $i \Delta$ of the $i$-th slot interval. -/
-noncomputable def slotLeft {T : ℝ} (g : SlotGrid T) (i : ℕ) : ℝ := (i : ℝ) * g.delta
+@[expose] noncomputable def slotLeft {T : ℝ} (g : SlotGrid T) (i : ℕ) : ℝ := (i : ℝ) * g.delta
 
 /-- Right boundary $(i + 1) \Delta$ of the $i$-th slot interval. -/
+@[expose]
 noncomputable def slotRight {T : ℝ} (g : SlotGrid T) (i : ℕ) : ℝ := ((i + 1 : ℕ) : ℝ) * g.delta
 
 /-- Representative midpoint $s_i = (i + 1/2)\Delta$ of slot $i$. -/
-noncomputable def slotCenter {T : ℝ} (g : SlotGrid T) (i : ℕ) : ℝ :=
+@[expose] noncomputable def slotCenter {T : ℝ} (g : SlotGrid T) (i : ℕ) : ℝ :=
   ((i : ℝ) + 1 / 2) * g.delta
 
 theorem slotLeft_def {T : ℝ} (g : SlotGrid T) (i : ℕ) : g.slotLeft i = (i : ℝ) * g.delta := rfl
@@ -122,7 +123,8 @@ theorem slotCenter_def {T : ℝ} (g : SlotGrid T) (i : ℕ) :
     g.slotCenter i = ((i : ℝ) + 1 / 2) * g.delta := rfl
 
 @[simp]
-theorem slotLeft_zero {T : ℝ} (g : SlotGrid T) : g.slotLeft 0 = 0 := by simp [slotLeft]
+theorem slotLeft_zero {T : ℝ} (g : SlotGrid T) : g.slotLeft 0 = 0 := by
+  rw [g.slotLeft_def]; simp
 
 @[simp]
 theorem slotLeft_M {T : ℝ} (g : SlotGrid T) : g.slotLeft g.M = T := g.M_mul_delta
@@ -133,19 +135,19 @@ theorem slotRight_eq_slotLeft_succ {T : ℝ} (g : SlotGrid T) (i : ℕ) :
 
 theorem slotLeft_eq_slotCenter_sub {T : ℝ} (g : SlotGrid T) (i : ℕ) :
     g.slotLeft i = g.slotCenter i - g.delta / 2 := by
-  simp only [slotLeft, slotCenter]; ring
+  rw [g.slotLeft_def, g.slotCenter_def]; ring
 
 theorem slotRight_eq_slotCenter_add {T : ℝ} (g : SlotGrid T) (i : ℕ) :
     g.slotRight i = g.slotCenter i + g.delta / 2 := by
-  simp only [slotRight, slotCenter]; push_cast; ring
+  rw [g.slotRight_def, g.slotCenter_def]; push_cast; ring
 
 theorem slotCenter_succ {T : ℝ} (g : SlotGrid T) (i : ℕ) :
     g.slotCenter (i + 1) = g.slotCenter i + g.delta := by
-  simp only [slotCenter]; push_cast; ring
+  rw [g.slotCenter_def, g.slotCenter_def]; push_cast; ring
 
 theorem slotCenter_sub_slotCenter {T : ℝ} (g : SlotGrid T) (i j : ℕ) :
     g.slotCenter i - g.slotCenter j = ((i : ℝ) - (j : ℝ)) * g.delta := by
-  simp only [slotCenter]; ring
+  rw [g.slotCenter_def, g.slotCenter_def]; ring
 
 theorem strictMono_slotCenter {T : ℝ} (g : SlotGrid T) : StrictMono g.slotCenter := by
   intro i j hij
@@ -173,7 +175,7 @@ noncomputable def roundIdx {T : ℝ} (g : SlotGrid T) (θ : ℝ) : Fin g.M :=
     Nat.lt_of_le_of_lt (Nat.min_le_left _ _) (Nat.sub_lt g.M_pos zero_lt_one)⟩
 
 /-- Nearest-slot rounding map $r_\Delta(\theta) \in \mathcal{S}_\Delta$. -/
-noncomputable def roundSlot {T : ℝ} (g : SlotGrid T) (θ : ℝ) : ℝ :=
+@[expose] noncomputable def roundSlot {T : ℝ} (g : SlotGrid T) (θ : ℝ) : ℝ :=
   g.slotCenter (g.roundIdx θ).1
 
 theorem roundSlot_def {T : ℝ} (g : SlotGrid T) (θ : ℝ) :
@@ -293,11 +295,11 @@ theorem abs_sub_roundSlot_le_slotCenter {T : ℝ} (g : SlotGrid T) {θ : ℝ} (h
 
 /-- Truthful deterministic slot demand
 $d(s_i) = \int_{i\Delta}^{(i+1)\Delta} \nu(\theta)\,d\theta$. -/
-noncomputable def slotDemand {T : ℝ} (g : SlotGrid T) (d : DemandDensity T) (i : ℕ) : ℝ :=
+@[expose] noncomputable def slotDemand {T : ℝ} (g : SlotGrid T) (d : DemandDensity T) (i : ℕ) : ℝ :=
   ∫ θ in g.slotLeft i..g.slotRight i, d.nu θ
 
 /-- Assignment interval width $W_\Delta(s_i) = d(s_i) / \mu$. -/
-noncomputable def slotWidth {T : ℝ} (g : SlotGrid T) (d : DemandDensity T) (i : ℕ) : ℝ :=
+@[expose] noncomputable def slotWidth {T : ℝ} (g : SlotGrid T) (d : DemandDensity T) (i : ℕ) : ℝ :=
   g.slotDemand d i / d.mu
 
 /-- Cumulative assignment width $\sum_{k < i} W_\Delta(s_k) = F(i\Delta)$ before slot $i$. -/
@@ -306,19 +308,26 @@ noncomputable def cumSlotWidth {T : ℝ} (g : SlotGrid T) (d : DemandDensity T) 
 
 /-- Start time $t^-_\Delta(s_i) = t_0 + \sum_{k < i} W_\Delta(s_k)$ of slot $i$'s assignment
 interval for active-period start time $t_0$. -/
+@[expose]
 noncomputable def slotStart {T : ℝ} (g : SlotGrid T) (d : DemandDensity T) (t₀ : ℝ) (i : ℕ) : ℝ :=
   t₀ + g.cumSlotWidth d i
 
 /-- End time $t^+_\Delta(s_i) = t^-_\Delta(s_i) + W_\Delta(s_i)$ of slot $i$'s assignment
 interval. -/
+@[expose]
 noncomputable def slotEnd {T : ℝ} (g : SlotGrid T) (d : DemandDensity T) (t₀ : ℝ) (i : ℕ) : ℝ :=
   g.slotStart d t₀ (i + 1)
 
 /-- Centroid $\bar{\tau}_i = (t^-_\Delta(s_i) + t^+_\Delta(s_i)) / 2$ of slot $i$'s assignment
 interval. -/
+@[expose]
 noncomputable def slotCentroid {T : ℝ} (g : SlotGrid T) (d : DemandDensity T) (t₀ : ℝ)
     (i : ℕ) : ℝ :=
   (g.slotStart d t₀ i + g.slotEnd d t₀ i) / 2
+
+theorem slotCentroid_def {T : ℝ} (g : SlotGrid T) (d : DemandDensity T) (t₀ : ℝ)
+    (i : ℕ) :
+    g.slotCentroid d t₀ i = (g.slotStart d t₀ i + g.slotEnd d t₀ i) / 2 := rfl
 
 theorem slotDemand_def {T : ℝ} (g : SlotGrid T) (d : DemandDensity T) (i : ℕ) :
     g.slotDemand d i = ∫ θ in g.slotLeft i..g.slotRight i, d.nu θ := rfl
@@ -375,7 +384,7 @@ theorem cumSlotWidth_eq_cumArrivalOffset {T : ℝ} (g : SlotGrid T) (d : DemandD
   | zero => simp [cumSlotWidth]
   | succ i ih =>
     rw [cumSlotWidth, Finset.sum_range_succ, ← cumSlotWidth, ih,
-      g.slotWidth_eq_cumArrivalOffset_sub]
+      g.slotWidth_eq_cumArrivalOffset_sub d]
     ring
 
 theorem cumSlotWidth_M {T : ℝ} (g : SlotGrid T) (d : DemandDensity T) :
@@ -391,15 +400,19 @@ theorem sum_slotDemand {T : ℝ} (g : SlotGrid T) (d : DemandDensity T) :
 
 @[simp]
 theorem slotStart_zero {T : ℝ} (g : SlotGrid T) (d : DemandDensity T) (t₀ : ℝ) :
-    g.slotStart d t₀ 0 = t₀ := by simp [slotStart, cumSlotWidth]
+    g.slotStart d t₀ 0 = t₀ := by
+  rw [g.slotStart_def d, cumSlotWidth, Finset.sum_range_zero, add_zero]
 
 @[simp]
 theorem slotStart_M {T : ℝ} (g : SlotGrid T) (d : DemandDensity T) (t₀ : ℝ) :
-    g.slotStart d t₀ g.M = t₀ + T := by simp [slotStart]
+    g.slotStart d t₀ g.M = t₀ + T := by
+  rw [g.slotStart_def d, g.cumSlotWidth_M d]
 
 theorem slotEnd_sub_slotStart {T : ℝ} (g : SlotGrid T) (d : DemandDensity T) (t₀ : ℝ) (i : ℕ) :
     g.slotEnd d t₀ i - g.slotStart d t₀ i = g.slotWidth d i := by
-  simp [slotEnd, slotStart, cumSlotWidth, Finset.sum_range_succ]
+  rw [g.slotEnd_def d, g.slotStart_def d, g.slotStart_def d, cumSlotWidth, Finset.sum_range_succ,
+    ← cumSlotWidth]
+  ring
 
 theorem slotEnd_eq_slotStart_add {T : ℝ} (g : SlotGrid T) (d : DemandDensity T) (t₀ : ℝ) (i : ℕ) :
     g.slotEnd d t₀ i = g.slotStart d t₀ i + g.slotWidth d i := by
@@ -422,6 +435,7 @@ theorem monotone_slotStart {T : ℝ} (g : SlotGrid T) (d : DemandDensity T) (t�
 $\lambda^*_\Delta(s_0) = c(s_0, t^-_\Delta(s_0))$ and
 $\lambda^*_\Delta(s_{i+1}) = \lambda^*_\Delta(s_i) - c(s_i, t^+_\Delta(s_i)) +
 c(s_{i+1}, t^-_\Delta(s_{i+1}))$. -/
+@[expose]
 noncomputable def eqCost {T : ℝ} (g : SlotGrid T) (d : DemandDensity T) (c : ScheduleCostBase)
     (t₀ : ℝ) : ℕ → ℝ
   | 0 => c.cost (g.slotCenter 0) (g.slotStart d t₀ 0)
@@ -433,7 +447,8 @@ noncomputable def eqCost {T : ℝ} (g : SlotGrid T) (d : DemandDensity T) (c : S
 theorem eqCost_zero {T : ℝ} (g : SlotGrid T) (d : DemandDensity T) (c : ScheduleCostBase)
     (t₀ : ℝ) :
     g.eqCost d c t₀ 0 = c.cost (g.slotCenter 0) t₀ := by
-  simp [eqCost]
+  change c.cost (g.slotCenter 0) (g.slotStart d t₀ 0) = _
+  rw [g.slotStart_zero d t₀]
 
 theorem eqCost_succ {T : ℝ} (g : SlotGrid T) (d : DemandDensity T) (c : ScheduleCostBase)
     (t₀ : ℝ) (i : ℕ) :
@@ -446,7 +461,7 @@ theorem eqCost_sub_succ {T : ℝ} (g : SlotGrid T) (d : DemandDensity T) (c : Sc
     g.eqCost d c t₀ (i + 1) - g.eqCost d c t₀ i =
       c.cost (g.slotCenter (i + 1)) (g.slotEnd d t₀ i) -
         c.cost (g.slotCenter i) (g.slotEnd d t₀ i) := by
-  rw [g.eqCost_succ, g.slotEnd_def]; ring
+  rw [g.eqCost_succ d c, g.slotEnd_def]; ring
 
 /-- Slot assignment map $\sigma(t) \in \{0, \dots, M-1\}$ selecting a slot whose assignment
 interval contains $t \in [t_0, t_0 + T]$. -/
@@ -488,6 +503,7 @@ theorem activeSlotIdx_spec {T : ℝ} (g : SlotGrid T) (d : DemandDensity T) {t�
 /-- Time-dependent managed lane toll $p^*_\Delta(t)$ (`eq:toll_expression`): equal to
 $\lambda^*_\Delta(s_{\sigma(t)}) - c(s_{\sigma(t)}, t)$ on the active window $[t_0, t_0 + T]$,
 and extended continuously outside (vanishing at $t = t_0$). -/
+@[expose]
 noncomputable def toll {T : ℝ} (g : SlotGrid T) (d : DemandDensity T) (c : ScheduleCostBase)
     (t₀ t : ℝ) : ℝ :=
   if t < t₀ then 0
@@ -731,6 +747,68 @@ theorem kkt_flow_gt_of_strictConvex {T : ℝ} (g : SlotGrid T) (d : DemandDensit
     have hsm := c.cost_strictSubmodular_of_strictConvex hstrict hs hgt
     linarith
 
+/-- Strict KKT inequality outside slot $i$'s closed assignment interval on $[0, T]$ (`t₀ = 0`)
+under strict convexity of `c.profile` on `[-T, T]`. -/
+theorem kkt_flow_gt_of_strictConvex_window {T : ℝ} (g : SlotGrid T) (d : DemandDensity T)
+    (c : ScheduleCostBase) (hstrict : StrictConvexOn ℝ (Icc (-T) T) c.profile)
+    {i : ℕ} (hi : i < g.M) {t : ℝ} (ht : t ∈ Icc 0 T)
+    (hnot : t ∉ Icc (g.slotStart d 0 i) (g.slotEnd d 0 i)) :
+    g.eqCost d c 0 i < c.cost (g.slotCenter i) t + g.toll d c 0 t := by
+  have hmem_Icc_sub : ∀ {x y : ℝ}, x ∈ Icc 0 T → y ∈ Icc 0 T → x - y ∈ Icc (-T) T :=
+    fun hx hy ↦ ⟨by linarith [hx.1, hy.2], by linarith [hx.2, hy.1]⟩
+  have hout : t < g.slotStart d 0 i ∨ g.slotEnd d 0 i < t := by
+    by_contra h
+    push Not at h
+    exact hnot ⟨h.1, h.2⟩
+  rcases hout with hlt | hgt
+  · have hi_pos : 0 < i := by
+      by_contra h0
+      have hi0 : i = 0 := Nat.eq_zero_of_not_pos h0
+      subst hi0
+      rw [g.slotStart_zero] at hlt
+      exact not_lt_of_ge ht.1 hlt
+    have hk_ge := g.kkt_flow_ge d c 0 (i := i - 1) (by simpa using ht)
+    have hsucc : i - 1 + 1 = i := Nat.sub_add_cancel hi_pos
+    have hsub := g.eqCost_sub_succ d c 0 (i - 1)
+    rw [hsucc] at hsub
+    have htb : t < g.slotEnd d 0 (i - 1) := by rwa [g.slotEnd_def, hsucc]
+    have hs : g.slotCenter (i - 1) < g.slotCenter i :=
+      g.strictMono_slotCenter (Nat.sub_lt hi_pos zero_lt_one)
+    have hsc1 : g.slotCenter (i - 1) ∈ Icc 0 T :=
+      g.slotCenter_mem_Icc (Nat.lt_trans (Nat.sub_lt hi_pos zero_lt_one) hi)
+    have hsc2 : g.slotCenter i ∈ Icc 0 T := g.slotCenter_mem_Icc hi
+    have hend_mem : g.slotEnd d 0 (i - 1) ∈ Icc 0 T := by
+      refine ⟨?_, ?_⟩
+      · rw [g.slotEnd_def, hsucc]
+        simpa using g.monotone_slotStart d 0 (Nat.zero_le i)
+      · rw [g.slotEnd_def, hsucc]
+        simpa [g.slotStart_M d 0] using g.monotone_slotStart d 0 (le_of_lt hi)
+    have hsm := c.cost_strictSubmodular_of_strictConvexOn hstrict
+      (hmem_Icc_sub hsc1 hend_mem) (hmem_Icc_sub hsc2 ht) hs htb
+    linarith
+  · have hi1 : i + 1 < g.M := by
+      by_contra hge
+      have hieq : i + 1 = g.M := Nat.le_antisymm hi (not_lt.mp hge)
+      have hendT : g.slotEnd d 0 i = T := by
+        rw [g.slotEnd_def, hieq, g.slotStart_M]
+        ring
+      linarith [ht.2]
+    have hk_ge := g.kkt_flow_ge d c 0 (i := i + 1) (by simpa using ht)
+    have hsub := g.eqCost_sub_succ d c 0 i
+    have hs : g.slotCenter i < g.slotCenter (i + 1) :=
+      g.strictMono_slotCenter (Nat.lt_succ_self i)
+    have hsc1 : g.slotCenter i ∈ Icc 0 T := g.slotCenter_mem_Icc hi
+    have hsc2 : g.slotCenter (i + 1) ∈ Icc 0 T := g.slotCenter_mem_Icc hi1
+    have hend_mem : g.slotEnd d 0 i ∈ Icc 0 T := by
+      refine ⟨?_, ?_⟩
+      · rw [g.slotEnd_def]
+        simpa using g.monotone_slotStart d 0 (Nat.zero_le (i + 1))
+      · rw [g.slotEnd_def]
+        simpa [g.slotStart_M d 0] using g.monotone_slotStart d 0 (le_of_lt hi1)
+    have hsm := c.cost_strictSubmodular_of_strictConvexOn hstrict
+      (hmem_Icc_sub hsc1 ht) (hmem_Icc_sub hsc2 hend_mem) hs hgt
+    linarith
+
 /-- Pointwise submodular swap inequality (`app:proof_FIFW`, `paper.tex:2419-2424`): reassigning
 $\delta = \min\{q_1, q_2\} > 0$ units of flow from out-of-order pairs $(s_i, t)$ and $(s_j, t')$
 with $s_i < s_j$ and $t' < t$ to $(s_i, t')$ and $(s_j, t)$ weakly lowers total schedule cost, and
@@ -754,6 +832,23 @@ theorem pointwise_swap_strict_improves {T : ℝ} (g : SlotGrid T) (c : ScheduleC
   have hδ : 0 < min q₁ q₂ := lt_min hq₁ hq₂
   nlinarith
 
+theorem pointwise_swap_strict_improves_window {T : ℝ} (g : SlotGrid T) (c : ScheduleCostBase)
+    (hstrict : StrictConvexOn ℝ (Icc (-T) T) c.profile)
+    {i j : ℕ} (hi : i < g.M) (hj : j < g.M) (hij : i < j) {t t' q₁ q₂ : ℝ}
+    (ht : t ∈ Icc 0 T) (ht' : t' ∈ Icc 0 T) (htt' : t' < t) (hq₁ : 0 < q₁) (hq₂ : 0 < q₂) :
+    min q₁ q₂ * (c.cost (g.slotCenter i) t' + c.cost (g.slotCenter j) t -
+        c.cost (g.slotCenter i) t - c.cost (g.slotCenter j) t') < 0 := by
+  have hs : g.slotCenter i < g.slotCenter j := g.strictMono_slotCenter hij
+  have hsc1 := g.slotCenter_mem_Icc hi
+  have hsc2 := g.slotCenter_mem_Icc hj
+  have h1 : g.slotCenter i - t ∈ Icc (-T) T :=
+    ⟨by linarith [hsc1.1, ht.2], by linarith [hsc1.2, ht.1]⟩
+  have h2 : g.slotCenter j - t' ∈ Icc (-T) T :=
+    ⟨by linarith [hsc2.1, ht'.2], by linarith [hsc2.2, ht'.1]⟩
+  have hsm := c.cost_strictSubmodular_of_strictConvexOn hstrict h1 h2 hs htt'
+  have hδ : 0 < min q₁ q₂ := lt_min hq₁ hq₂
+  nlinarith
+
 /-- Feasibility of a slot-based inflow pattern $q : \mathrm{Fin}\,M \to \mathbb{R} \to \mathbb{R}$
 for the $[\Delta\text{-DSO}]$ problem on active window $[t_0, t_0 + T]$ (`eq:DSO_cap`--
 `eq:DSO_nonneg`). -/
@@ -769,14 +864,20 @@ structure IsFeasibleFlow {T : ℝ} (g : SlotGrid T) (d : DemandDensity T) (t₀ 
   demand_eq : ∀ i : Fin g.M, (∫ t in t₀..(t₀ + T), q i t) = g.slotDemand d i.1
 
 /-- Total reported-slot schedule delay cost objective (`eq:DSO_obj`) on $[t_0, t_0 + T]$. -/
+@[expose]
 noncomputable def dsoObjective {T : ℝ} (g : SlotGrid T) (c : ScheduleCostBase) (t₀ : ℝ)
     (q : Fin g.M → ℝ → ℝ) : ℝ :=
   ∑ i : Fin g.M, ∫ t in t₀..(t₀ + T), c.cost (g.slotCenter i.1) t * q i t
 
+theorem dsoObjective_def {T : ℝ} (g : SlotGrid T) (c : ScheduleCostBase) (t₀ : ℝ)
+    (q : Fin g.M → ℝ → ℝ) :
+    g.dsoObjective c t₀ q =
+      ∑ i : Fin g.M, ∫ t in t₀..(t₀ + T), c.cost (g.slotCenter i.1) t * q i t := rfl
+
 /-- Analytical sorted $\Delta$-DSO inflow pattern $q^*_\Delta(s_i, t) = \mu\,\mathbf{1}_{t \in
 [t^-_\Delta(s_i), t^+_\Delta(s_i))}$ (`eq:flow_analytical`). Using half-open `[a, b)` intervals
 makes slot inflows pointwise disjoint while having identical Lebesgue integrals to `[a, b]`. -/
-noncomputable def sortedFlow {T : ℝ} (g : SlotGrid T) (d : DemandDensity T) (t₀ : ℝ)
+@[expose] noncomputable def sortedFlow {T : ℝ} (g : SlotGrid T) (d : DemandDensity T) (t₀ : ℝ)
     (i : Fin g.M) (t : ℝ) : ℝ :=
   (Ico (g.slotStart d t₀ i.1) (g.slotEnd d t₀ i.1)).indicator (fun _ ↦ d.mu) t
 
@@ -1075,12 +1176,13 @@ theorem sortedFlow_isOptimal {T : ℝ} (g : SlotGrid T) (d : DemandDensity T)
       _ = c.cost (g.slotCenter i.1) t * q i t + g.toll d c t₀ t * q i t := add_mul _ _ _
   linarith [g.sortedFlow_dsoObjective_add_toll d c t₀]
 
-/-- Concentration of optimal $\Delta$-DSO flows on their contiguous sorted intervals under strict
-convexity. -/
-theorem optimal_flow_vanishes_outside_slot_ae {T : ℝ} (g : SlotGrid T) (d : DemandDensity T)
-    (c : ScheduleCostBase) (hstrict : StrictConvexOn ℝ Set.univ c.profile) (t₀ : ℝ)
+private lemma optimal_flow_vanishes_outside_slot_ae_of_kkt {T : ℝ} (g : SlotGrid T)
+    (d : DemandDensity T) (c : ScheduleCostBase) (t₀ : ℝ)
     {q : Fin g.M → ℝ → ℝ} (hq : g.IsFeasibleFlow d t₀ q)
-    (hopt : g.dsoObjective c t₀ q ≤ g.dsoObjective c t₀ (g.sortedFlow d t₀)) (i : Fin g.M) :
+    (hopt : g.dsoObjective c t₀ q ≤ g.dsoObjective c t₀ (g.sortedFlow d t₀)) (i : Fin g.M)
+    (hkkt_strict : ∀ t ∈ Icc t₀ (t₀ + T),
+      t ∉ Icc (g.slotStart d t₀ i.1) (g.slotEnd d t₀ i.1) →
+      g.eqCost d c t₀ i.1 < c.cost (g.slotCenter i.1) t + g.toll d c t₀ t) :
     ∀ᵐ t ∂(volume.restrict (Ioc t₀ (t₀ + T))),
       t ∉ Icc (g.slotStart d t₀ i.1) (g.slotEnd d t₀ i.1) → q i t = 0 := by
   have h0 : t₀ ≤ t₀ + T := by linarith [g.T_pos]
@@ -1133,25 +1235,21 @@ theorem optimal_flow_vanishes_outside_slot_ae {T : ℝ} (g : SlotGrid T) (d : De
   simp only [gap, Pi.zero_apply, mul_eq_zero] at ht0
   rcases ht0 with hgap0 | hq0
   · exfalso
-    have hgt := g.kkt_flow_gt_of_strictConvex d c hstrict t₀ (i := i.1)
-      ⟨le_of_lt ht_mem.1, ht_mem.2⟩ hnot
+    have hgt := hkkt_strict t ⟨le_of_lt ht_mem.1, ht_mem.2⟩ hnot
     linarith
   · exact hq0
 
-/-- Almost-everywhere sorting theorem (`lem:FIFW`): for any optimal feasible flow $q$ under strict
-convexity, outside a measure-zero set of arrival times in $(t_0, t_0 + T]$, whenever $i < j$,
-$q(s_i, t) > 0$, and $q(s_j, t') > 0$, we have $t \le t'$. -/
-theorem optimal_flow_sorted_ae {T : ℝ} (g : SlotGrid T) (d : DemandDensity T)
-    (c : ScheduleCostBase) (hstrict : StrictConvexOn ℝ Set.univ c.profile) (t₀ : ℝ)
-    {q : Fin g.M → ℝ → ℝ} (hq : g.IsFeasibleFlow d t₀ q)
-    (hopt : g.dsoObjective c t₀ q ≤ g.dsoObjective c t₀ (g.sortedFlow d t₀)) :
+private lemma optimal_flow_sorted_ae_of_vanishes {T : ℝ} (g : SlotGrid T) (d : DemandDensity T)
+    (t₀ : ℝ) {q : Fin g.M → ℝ → ℝ}
+    (hvan : ∀ i : Fin g.M, ∀ᵐ t ∂(volume.restrict (Ioc t₀ (t₀ + T))),
+      t ∉ Icc (g.slotStart d t₀ i.1) (g.slotEnd d t₀ i.1) → q i t = 0) :
     ∃ N ⊆ Ioc t₀ (t₀ + T), volume N = 0 ∧
       ∀ ⦃i j : Fin g.M⦄, i.1 < j.1 →
         ∀ ⦃t⦄, t ∈ Ioc t₀ (t₀ + T) \ N → 0 < q i t →
         ∀ ⦃t'⦄, t' ∈ Ioc t₀ (t₀ + T) \ N → 0 < q j t' → t ≤ t' := by
   have hall : ∀ᵐ t ∂(volume.restrict (Ioc t₀ (t₀ + T))),
       ∀ i : Fin g.M, t ∉ Icc (g.slotStart d t₀ i.1) (g.slotEnd d t₀ i.1) → q i t = 0 :=
-    ae_all_iff.mpr fun i ↦ g.optimal_flow_vanishes_outside_slot_ae d c hstrict t₀ hq hopt i
+    ae_all_iff.mpr hvan
   rw [ae_restrict_iff' measurableSet_Ioc] at hall
   set Bad := {t ∈ Ioc t₀ (t₀ + T) |
     ¬ ∀ i : Fin g.M, t ∉ Icc (g.slotStart d t₀ i.1) (g.slotEnd d t₀ i.1) → q i t = 0}
@@ -1176,6 +1274,59 @@ theorem optimal_flow_sorted_ae {T : ℝ} (g : SlotGrid T) (d : DemandDensity T)
       exact ht'.2 ⟨ht'.1, hn⟩
     exact ne_of_gt hqjt' (hall_t' j hnot)
   exact le_trans hti.2 (le_trans (g.monotone_slotStart d t₀ hij) htj.1)
+
+/-- Concentration of optimal $\Delta$-DSO flows on their contiguous sorted intervals under strict
+convexity. -/
+theorem optimal_flow_vanishes_outside_slot_ae {T : ℝ} (g : SlotGrid T) (d : DemandDensity T)
+    (c : ScheduleCostBase) (hstrict : StrictConvexOn ℝ Set.univ c.profile) (t₀ : ℝ)
+    {q : Fin g.M → ℝ → ℝ} (hq : g.IsFeasibleFlow d t₀ q)
+    (hopt : g.dsoObjective c t₀ q ≤ g.dsoObjective c t₀ (g.sortedFlow d t₀)) (i : Fin g.M) :
+    ∀ᵐ t ∂(volume.restrict (Ioc t₀ (t₀ + T))),
+      t ∉ Icc (g.slotStart d t₀ i.1) (g.slotEnd d t₀ i.1) → q i t = 0 :=
+  g.optimal_flow_vanishes_outside_slot_ae_of_kkt d c t₀ hq hopt i fun _ ht hnot ↦
+    g.kkt_flow_gt_of_strictConvex d c hstrict t₀ ht hnot
+
+/-- Concentration of optimal $\Delta$-DSO flows on $[0, T]$ (`t₀ = 0`) under strict convexity
+of `c.profile` on `[-T, T]`. -/
+theorem optimal_flow_vanishes_outside_slot_ae_window {T : ℝ} (g : SlotGrid T)
+    (d : DemandDensity T) (c : ScheduleCostBase)
+    (hstrict : StrictConvexOn ℝ (Icc (-T) T) c.profile)
+    {q : Fin g.M → ℝ → ℝ} (hq : g.IsFeasibleFlow d 0 q)
+    (hopt : g.dsoObjective c 0 q ≤ g.dsoObjective c 0 (g.sortedFlow d 0)) (i : Fin g.M) :
+    ∀ᵐ t ∂(volume.restrict (Ioc 0 T)),
+      t ∉ Icc (g.slotStart d 0 i.1) (g.slotEnd d 0 i.1) → q i t = 0 := by
+  have hvan := g.optimal_flow_vanishes_outside_slot_ae_of_kkt d c 0 hq hopt i fun _ ht hnot ↦
+    g.kkt_flow_gt_of_strictConvex_window d c hstrict i.2 (by simpa using ht) hnot
+  simpa using hvan
+
+/-- Almost-everywhere sorting theorem (`lem:FIFW`): for any optimal feasible flow $q$ under strict
+convexity, outside a measure-zero set of arrival times in $(t_0, t_0 + T]$, whenever $i < j$,
+$q(s_i, t) > 0$, and $q(s_j, t') > 0$, we have $t \le t'$. -/
+theorem optimal_flow_sorted_ae {T : ℝ} (g : SlotGrid T) (d : DemandDensity T)
+    (c : ScheduleCostBase) (hstrict : StrictConvexOn ℝ Set.univ c.profile) (t₀ : ℝ)
+    {q : Fin g.M → ℝ → ℝ} (hq : g.IsFeasibleFlow d t₀ q)
+    (hopt : g.dsoObjective c t₀ q ≤ g.dsoObjective c t₀ (g.sortedFlow d t₀)) :
+    ∃ N ⊆ Ioc t₀ (t₀ + T), volume N = 0 ∧
+      ∀ ⦃i j : Fin g.M⦄, i.1 < j.1 →
+        ∀ ⦃t⦄, t ∈ Ioc t₀ (t₀ + T) \ N → 0 < q i t →
+        ∀ ⦃t'⦄, t' ∈ Ioc t₀ (t₀ + T) \ N → 0 < q j t' → t ≤ t' :=
+  g.optimal_flow_sorted_ae_of_vanishes d t₀ fun i ↦
+    g.optimal_flow_vanishes_outside_slot_ae d c hstrict t₀ hq hopt i
+
+/-- Almost-everywhere sorting theorem on $[0, T]$ (`t₀ = 0`, `lem:FIFW`) under strict convexity of
+`c.profile` on `[-T, T]`, directly satisfied by `ScheduleDelayCost.strictConvexOn_profile`. -/
+theorem optimal_flow_sorted_ae_window {T : ℝ} (g : SlotGrid T) (d : DemandDensity T)
+    (c : ScheduleCostBase) (hstrict : StrictConvexOn ℝ (Icc (-T) T) c.profile)
+    {q : Fin g.M → ℝ → ℝ} (hq : g.IsFeasibleFlow d 0 q)
+    (hopt : g.dsoObjective c 0 q ≤ g.dsoObjective c 0 (g.sortedFlow d 0)) :
+    ∃ N ⊆ Ioc 0 T, volume N = 0 ∧
+      ∀ ⦃i j : Fin g.M⦄, i.1 < j.1 →
+        ∀ ⦃t⦄, t ∈ Ioc 0 T \ N → 0 < q i t →
+        ∀ ⦃t'⦄, t' ∈ Ioc 0 T \ N → 0 < q j t' → t ≤ t' := by
+  have hres := g.optimal_flow_sorted_ae_of_vanishes d 0 fun i ↦ by
+    have hvan := g.optimal_flow_vanishes_outside_slot_ae_window d c hstrict hq hopt i
+    simpa using hvan
+  simpa using hres
 
 end SlotGrid
 

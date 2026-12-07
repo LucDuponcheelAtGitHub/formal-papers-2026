@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Yoshiki Fukusumi, Shuma Nakashiba,
    "Difference between pair creation and anomaly matching: Nontrivial aspects of invertible
-   symmetries and defects in $SU(N)$ models", arXiv:2610.21478 (v1),
+   symmetries and defects in $SU(N)$ models", arXiv:2610.21478 (v2),
    https://arxiv.org/abs/2610.21478. Original paper copyright (c) 2026 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -54,7 +54,7 @@ simple currents in $SU(N)_K$ Wess--Zumino--Witten models.
 
 ## Source correspondence
 
-- `anomaly_pairing_v5.tex` (`arXiv:2610.21478v1`):
+- `anomaly_pairing_v5.tex` (`arXiv:2610.21478v2`):
   - Sec. 3 (`\label{section_pairing}`, `\label{eq:conformal_dim_ZNcurrent}`,
     `\label{general_pairing}`, `\label{general_structure_preservation}`, `\label{eq:halfint}`):
     modular characterizations of half-integer spin simple currents and pairing conditions.
@@ -65,7 +65,7 @@ simple currents in $SU(N)_K$ Wess--Zumino--Witten models.
 
 ## Formalization notes
 
-- In `anomaly_pairing_v5.tex` (`arXiv:2610.21478v1`), Eq. (42) (line 388) displays
+- In `anomaly_pairing_v5.tex` (`arXiv:2610.21478v2`), Eq. (42) (line 388) displays
   `Q_J(J^l) = \pm Q_{J'^q}(J'^{lR}) \pmod 1` with superscript `q` in place of `R`; the
   intended and valid identity `ModOneEq (suNCharge N K 1 l) (± suNCharge N K' R (l * R))` is
   formalized in `forall_suNCharge_modOneEq_iff_isChiralPairing` and

@@ -2,8 +2,8 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Ghislain Fourier, "Makhlin polytopes are
-   Demazure string polytopes", arXiv:2608.23431, https://arxiv.org/abs/2608.23431. Original
-   paper copyright (c) 2026 the author(s), licensed under CC BY 4.0
+   Demazure string polytopes", arXiv:2608.23431v1 (2026-08-24), https://arxiv.org/abs/2608.23431v1.
+   Original paper copyright (c) 2026 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
    statements and proofs translated and formalized in Lean 4; no endorsement by the original
@@ -21,19 +21,18 @@ import Mathlib.Tactic.Ring
 /-!
 # Integrality of `U_n` and `c_λ`, Commutative Diagram, and Main Theorem
 
-Formalizes Section 4 (`\label{sec:proof}`), Figure 1 (`\label{fig:three-maps}`), and Theorem 1.1
-(`\label{thm:main}`) of Ghislain Fourier, *"Makhlin polytopes are Demazure string polytopes"*
-(`arXiv:2608.23431`):
+Formalizes Section 4, Figure 1, and Theorem 1.1 of Ghislain Fourier,
+*"Makhlin polytopes are Demazure string polytopes"* (`arXiv:2608.23431v1`):
 
-1. **Integrality and unimodularity of `U_n` (`\label{prop:U}`)**:
+1. **Integrality and unimodularity of `U_n` (Proposition 4.1)**:
    `compositeIntMatrix_mulVec_single_shortDiag`, `compositeIntMatrix_eq_diag_conj_cflLinearMatrix`,
    `det_compositeIntMatrix_eq_det_cflLinearMatrix`, `compositeIntMatrix_mem_GL`.
-2. **Integrality and additivity of `c_λ` (`\label{prop:c}`)**:
+2. **Integrality and additivity of `c_λ` (Proposition 4.2)**:
    `compositeTranslation_eq_halfDiag`, `exists_int_eq_halfDiag_cflTranslation`,
    `compositeTranslation_add`, `compositeTranslation_zero`.
-3. **Commutative diagram (`\label{fig:three-maps}`)**: `three_maps_square_comm_fflv`,
+3. **Commutative diagram (Figure 1)**: `three_maps_square_comm_fflv`,
    `three_maps_square_comm`.
-4. **Main unimodular affine equivalence (`\label{thm:main}`)**: `phiStringEquiv_intCast`,
+4. **Main unimodular affine equivalence (Theorem 1.1)**: `phiStringEquiv_intCast`,
    `isUnimodularAffineEquiv_phiStringEquiv`, `phiStringEquiv_add_apply`,
    `phiFFLVEquiv_image_makhlinPolytope`, `phiStringEquiv_image_makhlinPolytope`,
    `makhlinPolytope_equiv_demazureStringPolytope`, and `main_theorem_hypotheses_nonvacuous`.
@@ -129,7 +128,7 @@ theorem det_compositeIntMatrix_eq_det_cflLinearMatrix (n : ℕ) :
     (compositeIntMatrix n).det = (cflLinearMatrix n).det := by
   rw [det_compositeIntMatrix, det_cflLinearMatrix]
 
-/-- `U_n` belongs to `GL_N(ℤ)` (`\label{prop:U}`, standard Lean axioms). -/
+/-- `U_n` belongs to `GL_N(ℤ)` (Proposition 4.1, standard Lean axioms). -/
 theorem compositeIntMatrix_mem_GL (n : ℕ) :
     ∃ U : Matrix.GeneralLinearGroup (FFLVIdx n) ℤ,
       (U : Matrix (FFLVIdx n) (FFLVIdx n) ℤ) = compositeIntMatrix n :=
@@ -145,7 +144,7 @@ theorem compositeTranslation_eq_halfDiag (n : ℕ) (lam : Fin n → ℤ) :
       makhlinHalfDiagEquiv n (intCast (cflTranslation n (cWeightOfBWeight n lam))) :=
   (makhlinHalfDiagEquiv_cflTranslation n lam).symm
 
-/-- Explicit integrality of `(1 / 2) D_n t_{n, μ}` (`\label{prop:c}`, standard Lean axioms):
+/-- Explicit integrality of `(1 / 2) D_n t_{n, μ}` (Proposition 4.2, standard Lean axioms):
 there exists an integer vector `c ∈ ℤ^N` whose real embedding is `(1/2) D_n t_{n, μ}`. -/
 theorem exists_int_eq_halfDiag_cflTranslation (n : ℕ) (lam : Fin n → ℤ) :
     ∃ cvec : FFLVIdx n → ℤ,
@@ -153,7 +152,7 @@ theorem exists_int_eq_halfDiag_cflTranslation (n : ℕ) (lam : Fin n → ℤ) :
         makhlinHalfDiagEquiv n (intCast (cflTranslation n (cWeightOfBWeight n lam))) :=
   ⟨compositeTranslation n lam, compositeTranslation_eq_halfDiag n lam⟩
 
-/-- Additivity `c_{λ + ν} = c_λ + c_ν` (`\label{prop:c}`, standard Lean axioms). -/
+/-- Additivity `c_{λ + ν} = c_λ + c_ν` (Proposition 4.2, standard Lean axioms). -/
 theorem compositeTranslation_add (n : ℕ) (lam₁ lam₂ : Fin n → ℤ) :
     compositeTranslation n (lam₁ + lam₂) =
       compositeTranslation n lam₁ + compositeTranslation n lam₂ :=
@@ -168,7 +167,7 @@ end PropositionC
 
 section DiagramAndMainTheorem
 
-/-- Commutative square (`\label{fig:three-maps}`) in FFLV coordinates `FFLVIdx n → ℝ`:
+/-- Commutative square (Figure 1) in FFLV coordinates `FFLVIdx n → ℝ`:
 `Γ_n⁻¹ ∘ T_{n, μ} ∘ (2 D_n⁻¹) = Φ_{n, λ}` (standard Lean axioms). -/
 theorem three_maps_square_comm_fflv (n : ℕ) (lam : Fin n → ℤ) (q : FFLVIdx n → ℝ) :
     (gammaFFLVEquiv n).symm
@@ -176,7 +175,7 @@ theorem three_maps_square_comm_fflv (n : ℕ) (lam : Fin n → ℤ) (q : FFLVIdx
       phiFFLVEquiv n lam q :=
   gammaFFLVEquiv_symm_cflAffineEquiv_makhlinHalfDiagEquiv_symm n lam q
 
-/-- Commutative square (`\label{fig:three-maps}`) on string coordinates:
+/-- Commutative square (Figure 1) on string coordinates:
 `(Γ_{w_n}^{B,C})⁻¹ (T_{n, μ}(2 D_n⁻¹ q)) = Φ_{n, λ}(q)` in
 `Fin (typeBWord (2 * n - 1) (cflDemazureWord n)).length → ℝ` (standard Lean axioms). -/
 theorem three_maps_square_comm (n : ℕ) (lam : Fin n → ℤ) (q : FFLVIdx n → ℝ) :
@@ -324,7 +323,7 @@ theorem phiFFLVEquiv_image_makhlinPolytope
           rw [Set.image_image]
           simp
 
-/-- Main polytope equality (`\label{thm:main}`): for `n ≥ 2` and any dominant integral weight
+/-- Main polytope equality (Theorem 1.1): for `n ≥ 2` and any dominant integral weight
 `λ = ∑ a_i ω_i` of type `B_n`, `phiStringEquiv n lam` is a unimodular affine equivalence mapping
 Makhlin's polytope `P_Mak^{B_n}(λ)` onto the type-`B_{2n-1}` Demazure string polytope
 `Q_{w_n}^{B_{2n-1}}(\widetilde{λ})` (assumes `FflvDemazureStringEquivHypothesis`; standard Lean
@@ -358,7 +357,7 @@ theorem phiStringEquiv_image_makhlinPolytope
     Set.image_image, Set.image_image, Set.image_image]
   simp
 
-/-- Existential formulation of the main equivalence (`\label{thm:main}`): for every `n ≥ 2`,
+/-- Existential formulation of the main equivalence (Theorem 1.1): for every `n ≥ 2`,
 choosing a reduced longest-element extension of `w_n` in `B_{2n-1}`, there exists a family of
 unimodular affine equivalences `Φ_{n, λ}` indexed by `λ : Fin n → ℤ` carrying
 `P_Mak^{B_n}(λ)` onto `Q_{w_n}^{B_{2n-1}}(\widetilde{λ})` compatibly with addition of dominant

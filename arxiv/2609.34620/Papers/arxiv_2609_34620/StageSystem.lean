@@ -52,34 +52,30 @@ block-diagonal reduction under standard Lean axioms.
 
 ## Source correspondence
 
-* `\label{sec_IntroBckgrnd}`,
-  `\label{eqn_secIntro_PDE_DiscrtzdInSpc_SysOfFrstOrdrODEs}`: `waveMassMatrix`,
+* Section 1, Eq. (3): `waveMassMatrix`,
   `waveSpatialMatrix`, `waveStateVec`, `waveSourceVec`, `waveMassMatrix_mulVec_deriv_eq_iff`.
-* `\label{eqn_secIntro_IRK_StageEqn}`,
-  `\label{eqn_secSolv_PreconditionerReformulated}`: `irkStageMatrix`, `irkPreconditioner`,
+* Eq. (4), Eq. (6): `irkStageMatrix`, `irkPreconditioner`,
   `irkButcherReformulatedMatrix`, `irkStageMatrix_eq_mul_irkButcherReformulatedMatrix_mul`,
   `irkStageMatrix_mulVec_eq_iff_reformulated`.
-* `\label{eqn_secAnal_Z_eq_bM_p_cE}`: `kroneckerWaveBlock`, `kroneckerWaveBlock_eq_mass_mul`,
+* Eq. (10): `kroneckerWaveBlock`, `kroneckerWaveBlock_eq_mass_mul`,
   `exists_spd_mass_left_inv_factorization_ne`.
-* `\label{sec_SpctrlAnal}`,
-  `\label{eqn_secSpctrAnal_BlckDiagonalizationOfmtrxNNsZ_to2s}`: `IsPencilDiagonalization`,
+* Section 2, Eq. (12): `IsPencilDiagonalization`,
   `exists_isPencilDiagonalization_of_posDef_isSymm`, `genEigenvalue`, `modePermMatrix`,
   `modeAntidiagTwo`, `tildeZBlock`, `modePerm_transpose_mul_kroneckerWaveBlock_mul`,
   `exists_spd_modePerm_inv_exponent_ne`.
-* `\label{eqn_secSpctrAnalKroneckr_2by2SclrBlck_ExplDiagonaliztn}`,
-  `\label{eqn_secAnal_ParamEigPrblmFor_Xtheta}`: `modeTransformTwo`, `modeTransformTwoInv`,
+* Eq. (13), Eq. (16): `modeTransformTwo`, `modeTransformTwoInv`,
   `waveTheta`, `paramStageMatrix`, `paramPrecondMatrix`, `paramSystemMatrix`.
 
 ## Formalization Notes
 
-* In `\label{eqn_secAnal_Z_eq_bM_p_cE}` (`arXiv:2609.34620v1`, Section 2, line 214), the left
+* In Eq. (10) (`arXiv:2609.34620v1`, Section 2, line 214), the left
   factor is printed with $\mathsf{M}^{-1}$ blocks instead of $\mathsf{M}$ blocks; the repaired
   left factor is $I_s \otimes \mathsf{M}$ (`kroneckerWaveBlock_eq_mass_mul`, disproof witness
   `exists_spd_mass_left_inv_factorization_ne`).
-* In `\label{eqn_secSpctrAnal_BlckDiagonalizationOfmtrxNNsZ_to2s}` (`arXiv:2609.34620v1`,
-  Section 2, lines 241 and 258), the same extraneous inverse exponent appears on
-  $\mathrm{diag}(\Lambda_1^{(\mathsf{M})}, \dots, \Lambda_N^{(\mathsf{M})})^{-1}$; the repaired
-  left factor is $\mathrm{diag}(\lambda_1^{(M)} I_{2s}, \dots, \lambda_N^{(M)} I_{2s})$
+* In Eq. (12) (`arXiv:2609.34620v1`, Section 2, lines 241 and 258), the same extraneous inverse
+  exponent appears on
+  $\mathrm{diag}(\Lambda_1^{(\mathsf{M})}, \dots, \Lambda_N^{(\mathsf{M})})^{-1}$;
+  the repaired left factor is $\mathrm{diag}(\lambda_1^{(M)} I_{2s}, \dots, \lambda_N^{(M)} I_{2s})$
   (`modePerm_transpose_mul_kroneckerWaveBlock_mul`, disproof witness
   `exists_spd_modePerm_inv_exponent_ne`).
 -/

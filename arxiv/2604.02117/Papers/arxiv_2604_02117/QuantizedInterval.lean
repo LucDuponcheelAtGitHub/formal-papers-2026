@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work): Adapted (AI-generated Lean 4 formalization) from:
 Konrad Aguilar, Karina Behera, Katrine von Bornemann Hjelmborg, Tron Omland, Gregory Wickham,
 Nicole Wu, Adam M. Yassine, "The Bures metric and the quantum metric on the density space of a
-C*-algebra: the non-unital case", arXiv:2604.02117 (v1), https://arxiv.org/abs/2604.02117.
+C*-algebra: the non-unital case", arXiv:2604.02117 (v2), https://arxiv.org/abs/2604.02117.
 Original paper copyright (c) 2026 the author(s), licensed under CC BY 4.0
 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
 (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -23,7 +23,7 @@ import TauCeti.Analysis.CStarAlgebra.CStarMatrix
 # Matrix-Valued Functions on the Quantized Interval: Algebra and Dyadic Trace
 
 This file formalizes the setup of Section 4.1 ("Matrix-valued functions on the quantized interval")
-of `arXiv:2604.02117v1`: non-unitality of $C_0(\mathbb{N}, A)$, matrix-entry extraction maps on
+of `arXiv:2604.02117v2`: non-unitality of $C_0(\mathbb{N}, A)$, matrix-entry extraction maps on
 $C(\overline{\mathbb{N}}, M_N(\mathbb{C}))$ and $C_0(\mathbb{N}, M_N(\mathbb{C}))$, the
 normalized matrix trace $\frac{1}{N}\mathrm{Tr}$, and the dyadic faithful tracial state
 $\omega^N$ on $C(\overline{\mathbb{N}}, M_N(\mathbb{C}))$ and $C_0(\mathbb{N}, M_N(\mathbb{C}))$
@@ -54,7 +54,7 @@ dyadic weight `2⁻¹ ^ (m + 1)`.
 ## Source correspondence
 
 Formalizes the algebraic and trace setup of Section 4.1 of
-`arXiv:2604.02117v1` (`main2.tex`, lines 1106–1162):
+`arXiv:2604.02117v2` (`main2.tex`, lines 1106–1162):
 * `isNonUnital_zeroAtInftyNat`, `quantizedMatrixEntry`, `zeroAtInftyMatrixEntry`
 * `normMatrixTrace`, `quantizedUnitizedTrace`, `quantizedTrace`,
   `quantizedScalarUnitizedTrace`, `quantizedScalarTrace`

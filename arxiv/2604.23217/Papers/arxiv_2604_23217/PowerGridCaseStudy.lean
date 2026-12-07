@@ -16,7 +16,7 @@ public import Papers.arxiv_2604_23217.StabilityProof
 # Power Distribution Network Case Study (Section 5)
 
 This module formalizes the low-voltage radial distribution network model and simulation parameters
-of Section 5 (`\label{sec:power-distirbution-network}`) of Gootzen and Chong (2026), *"Secure
+of Section 5 (`main-v1.tex:428-575`) of Gootzen and Chong (2026), *"Secure
 estimator design for Lur'e-type systems with nonuniformly and synchronously sampled measurements
 under attacks [extended version]"* (`arXiv:2604.23217v1`):
 
@@ -25,8 +25,8 @@ under attacks [extended version]"* (`arXiv:2604.23217v1`):
   `Papers.«arxiv-2604.23217».droopNonlinearity_sector_one_iff` of when the incremental sector
   condition holds with `ζ = 1`, together with the steepness counterexample
   `Papers.«arxiv-2604.23217».not_droopSatDeadzone_sector_one_of_steep`.
-- **Linearized DistFlow system and coordinate transformation** (`eq:A-B-matrices`–
-  `eq:voltage-estimate`): `Papers.«arxiv-2604.23217».distFlowAMatrix`,
+- **Linearized DistFlow system and coordinate transformation** (`Eqs. (15)–(18)`):
+  `Papers.«arxiv-2604.23217».distFlowAMatrix`,
   `Papers.«arxiv-2604.23217».distFlowBMatrix`, `Papers.«arxiv-2604.23217».distFlowCMatrix`,
   downstream disturbance functions `betaPrime`, `downstreamDisturbanceOBar`,
   `downstreamDisturbanceO`, `droopAuxiliaryInput`, squared voltage `distFlowVoltageSq`,
@@ -37,7 +37,7 @@ under attacks [extended version]"* (`arXiv:2604.23217v1`):
   `Papers.«arxiv-2604.23217».isBoundedSamplingSchedule_periodic8`.
 - **Section 5 discrepancy witnesses**:
   `Papers.«arxiv-2604.23217».not_eq_lureMeasuredInput_of_eq17_posSign` (printed `+(C x)_i` sign
-  in `\eqref{eq:voltage-calculation}` vs `m_i = vBar^2 - v_i^2`) and
+  in Eq. `(17)` vs `m_i = vBar^2 - v_i^2`) and
   `Papers.«arxiv-2604.23217».lvTableQBar_five_ne_1900` (`√(3600^2 - 3000^2) = 600√11 ≠ 1900`).
 
 ## Main declarations
@@ -56,20 +56,19 @@ under attacks [extended version]"* (`arXiv:2604.23217v1`):
 
 ## Source correspondence
 
-- `main-v1.tex`, Section 5 (`\label{sec:power-distirbution-network}`,
-  `\label{eq:qg-state}`–`\label{eq:voltage-estimate}`, Table `\label{tab:simulation-parameters}`).
-- Equation `\eqref{eq:voltage-calculation}` (`\eqref{eq:voltage-estimate}`) prints
+- `main-v1.tex`, Section 5 (`main-v1.tex:428-575`, Eqs. `(14)`–`(18)`, Table 1).
+- Eq. `(17)` (`main-v1.tex:510`) and Eq. `(18)` (`main-v1.tex:517`) print
   `v_i^2(t) = C_i x(t) - o_i + v_0'^2(t)` instead of `-C_i x(t) - o_i + v_0'^2(t)`
   (`not_eq_lureMeasuredInput_of_eq17_posSign`).
 - Customer 5 saturation limit `\bar{q}_5 = √(3600^2 - 3000^2)` equals `600√11 ≈ 1989.97` rather
   than the printed `1900.0` (`lvTableQBar_five_ne_1900`).
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2604_23217
 
-open Filter Matrix Set WithLp
+open Filter Matrix Set WithLp PaperLib
 open scoped Matrix.Norms.L2Operator
 
 /-! ### 1. Saturated Dead-Zone Droop Nonlinearity -/
@@ -77,7 +76,7 @@ open scoped Matrix.Norms.L2Operator
 section DroopNonlinearity
 
 /-- Five-branch piecewise-affine saturated dead-zone droop function `φ_i(w)` of Section 5.1. -/
-noncomputable def droopSatDeadzone (qBar wMin wm wn wMax w : ℝ) : ℝ :=
+@[expose] noncomputable def droopSatDeadzone (qBar wMin wm wn wMax w : ℝ) : ℝ :=
   if w ≤ wMin then -qBar
   else if w ≤ wm then -(1 - (w - wMin) / (wm - wMin)) * qBar
   else if w ≤ wn then 0
@@ -259,7 +258,7 @@ lemma droopSatDeadzone_slope_bounds {qBar wMin wm wn wMax : ℝ}
     exact ⟨div_nonneg h.1 hpos.le, (div_le_one hpos).mpr h.2⟩
 
 /-- Componentwise saturated dead-zone nonlinearity on `EuclideanSpace ℝ (Fin Nc)`. -/
-noncomputable def droopNonlinearity {Nc : ℕ} (qBar wMin wm wn wMax : Fin Nc → ℝ)
+@[expose] noncomputable def droopNonlinearity {Nc : ℕ} (qBar wMin wm wn wMax : Fin Nc → ℝ)
     (m : EuclideanSpace ℝ (Fin Nc)) : EuclideanSpace ℝ (Fin Nc) :=
   toLp 2 fun i ↦ droopSatDeadzone (qBar i) (wMin i) (wm i) (wn i) (wMax i) (m i)
 
@@ -327,15 +326,15 @@ end DroopNonlinearity
 
 section DistFlowModel
 
-/-- State matrix `A = diag(-a_{g,1}, ..., -a_{g,Nc})` of `\eqref{eq:A-B-matrices}`. -/
-def distFlowAMatrix {Nc : ℕ} (ag : Fin Nc → ℝ) : Matrix (Fin Nc) (Fin Nc) ℝ :=
+/-- State matrix `A = diag(-a_{g,1}, ..., -a_{g,Nc})` of Eq. (15) (`main-v1.tex:490`). -/
+@[expose] def distFlowAMatrix {Nc : ℕ} (ag : Fin Nc → ℝ) : Matrix (Fin Nc) (Fin Nc) ℝ :=
   Matrix.diagonal (-ag)
 
 lemma distFlowAMatrix_def {Nc : ℕ} (ag : Fin Nc → ℝ) :
     distFlowAMatrix ag = Matrix.diagonal (-ag) := rfl
 
-/-- Input matrix `B = -A = diag(a_{g,1}, ..., a_{g,Nc})` of `\eqref{eq:A-B-matrices}`. -/
-def distFlowBMatrix {Nc : ℕ} (ag : Fin Nc → ℝ) : Matrix (Fin Nc) (Fin Nc) ℝ :=
+/-- Input matrix `B = -A = diag(a_{g,1}, ..., a_{g,Nc})` of Eq. (15) (`main-v1.tex:490`). -/
+@[expose] def distFlowBMatrix {Nc : ℕ} (ag : Fin Nc → ℝ) : Matrix (Fin Nc) (Fin Nc) ℝ :=
   Matrix.diagonal ag
 
 lemma distFlowBMatrix_def {Nc : ℕ} (ag : Fin Nc → ℝ) :
@@ -346,8 +345,8 @@ lemma distFlowBMatrix_eq_neg_distFlowAMatrix {Nc : ℕ} (ag : Fin Nc → ℝ) :
   ext i j
   by_cases h : i = j <;> simp [distFlowBMatrix_def, distFlowAMatrix_def, Matrix.diagonal, h]
 
-/-- Output matrix `C` of `\eqref{eq:C-matrix}` for radial reactances `X, X'`. -/
-def distFlowCMatrix {Nc : ℕ} (X Xp : Fin Nc → ℝ) : Matrix (Fin Nc) (Fin Nc) ℝ :=
+/-- Output matrix `C` of Eq. (16) (`main-v1.tex:495`) for radial reactances `X, X'`. -/
+@[expose] def distFlowCMatrix {Nc : ℕ} (X Xp : Fin Nc → ℝ) : Matrix (Fin Nc) (Fin Nc) ℝ :=
   Matrix.of fun i j ↦
     -2 * ((Finset.univ.filter fun k : Fin Nc ↦ k.1 ≤ min i.1 j.1).sum X +
       if i = j then Xp i else 0)
@@ -366,20 +365,20 @@ lemma distFlowCMatrix_isHermitian {Nc : ℕ} (X Xp : Fin Nc → ℝ) :
   · simp [h, Ne.symm h]
 
 /-- Branch-connection voltage drop function `β'_j(ρ, q_c)` in Section 5.1. -/
-def betaPrime {Nc : ℕ} (Rp Xp : Fin Nc → ℝ) (j : ℤ) (rho qc : ℝ) : ℝ :=
+@[expose] def betaPrime {Nc : ℕ} (Rp Xp : Fin Nc → ℝ) (j : ℤ) (rho qc : ℝ) : ℝ :=
   if _h0 : 0 ≤ j then
     if hj : j.toNat < Nc then Rp ⟨j.toNat, hj⟩ * rho + Xp ⟨j.toNat, hj⟩ * qc else 0
   else 0
 
 /-- Downstream active/reactive load term `\bar{o}_j(ρ, q_c)` in Section 5.1. -/
-def downstreamDisturbanceOBar {Nc : ℕ} (R X Rp Xp : Fin Nc → ℝ)
+@[expose] def downstreamDisturbanceOBar {Nc : ℕ} (R X Rp Xp : Fin Nc → ℝ)
     (j : Fin Nc) (rho qc : Fin Nc → ℝ) : ℝ :=
   2 * ((Finset.univ.filter fun k : Fin Nc ↦ j.1 < k.1).sum fun k ↦ X j * qc k - R j * rho k) -
     2 * (if h : j.1 + 1 < Nc then
       betaPrime Rp Xp (j.1 + 1 : ℕ) (rho ⟨j.1 + 1, h⟩) (qc ⟨j.1 + 1, h⟩) else 0)
 
 /-- Cumulative line-load disturbance injection `o_i(ρ, q_c)` in Section 5.1. -/
-def downstreamDisturbanceO {Nc : ℕ} (R X Rp Xp : Fin Nc → ℝ)
+@[expose] def downstreamDisturbanceO {Nc : ℕ} (R X Rp Xp : Fin Nc → ℝ)
     (rho qc : Fin Nc → ℝ) (i : Fin Nc) : ℝ :=
   (Finset.univ.filter fun j : Fin Nc ↦ j.1 ≤ i.1).sum
       (fun j ↦ downstreamDisturbanceOBar R X Rp Xp j rho qc) +
@@ -387,7 +386,7 @@ def downstreamDisturbanceO {Nc : ℕ} (R X Rp Xp : Fin Nc → ℝ)
       fun j ↦ betaPrime Rp Xp j.1 (rho j) (qc j)
 
 /-- Measured auxiliary input `u_i(t) = \bar{v}^2 - v_0'^2(t) + o_i(t)` of Section 5.1. -/
-def droopAuxiliaryInput {Nc : ℕ} (vBar : ℝ) (v0Sq : ℝ → ℝ)
+@[expose] def droopAuxiliaryInput {Nc : ℕ} (vBar : ℝ) (v0Sq : ℝ → ℝ)
     (o : ℝ → EuclideanSpace ℝ (Fin Nc)) (r : ℝ) : EuclideanSpace ℝ (Fin Nc) :=
   toLp 2 fun i ↦ vBar ^ 2 - v0Sq r + o r i
 
@@ -397,8 +396,8 @@ lemma droopAuxiliaryInput_apply {Nc : ℕ} (vBar : ℝ) (v0Sq : ℝ → ℝ)
 
 /-- Repaired squared customer voltage `v_i^2(t) = -C_i x(t) - o_i(t) + v_0'^2(t)` matching
 `m_i = C_i x + u_i = \bar{v}^2 - v_i^2` (fixing the sign on `C_i x` in
-`\eqref{eq:voltage-calculation}`). -/
-noncomputable def distFlowVoltageSq {Nc : ℕ} (C : Matrix (Fin Nc) (Fin Nc) ℝ)
+Eq. (17), `main-v1.tex:509`). -/
+@[expose] noncomputable def distFlowVoltageSq {Nc : ℕ} (C : Matrix (Fin Nc) (Fin Nc) ℝ)
     (v0Sq : ℝ → ℝ) (o x : ℝ → EuclideanSpace ℝ (Fin Nc)) (r : ℝ) : EuclideanSpace ℝ (Fin Nc) :=
   toLp 2 fun i ↦ -(Matrix.toEuclideanLin C (x r) i) - o r i + v0Sq r
 
@@ -406,9 +405,9 @@ lemma distFlowVoltageSq_apply {Nc : ℕ} (C : Matrix (Fin Nc) (Fin Nc) ℝ)
     (v0Sq : ℝ → ℝ) (o x : ℝ → EuclideanSpace ℝ (Fin Nc)) (r : ℝ) (i : Fin Nc) :
     distFlowVoltageSq C v0Sq o x r i = -(Matrix.toEuclideanLin C (x r) i) - o r i + v0Sq r := rfl
 
-/-- Literally printed `\eqref{eq:voltage-calculation}` (`+ C_i x(t)` sign), retained as an erratum
-witness against `m_i = \bar{v}^2 - v_i^2`. -/
-noncomputable def distFlowVoltageSqRaw {Nc : ℕ} (C : Matrix (Fin Nc) (Fin Nc) ℝ)
+/-- Literally printed Eq. (17) (`main-v1.tex:509`, `+ C_i x(t)` sign), retained as a witness
+against `m_i = \bar{v}^2 - v_i^2`. -/
+@[expose] noncomputable def distFlowVoltageSqRaw {Nc : ℕ} (C : Matrix (Fin Nc) (Fin Nc) ℝ)
     (v0Sq : ℝ → ℝ) (o x : ℝ → EuclideanSpace ℝ (Fin Nc)) (r : ℝ) : EuclideanSpace ℝ (Fin Nc) :=
   toLp 2 fun i ↦ Matrix.toEuclideanLin C (x r) i - o r i + v0Sq r
 
@@ -447,7 +446,7 @@ theorem distFlow_droop_isLurePlantTrajectory {Nc : ℕ} (ag : Fin Nc → ℝ)
   simp only [PiLp.add_apply, Matrix.toLpLin_apply, distFlowAMatrix_def,
     distFlowBMatrix_def, Matrix.mulVec_diagonal, Pi.neg_apply, neg_mul]
 
-/-- Erratum witness for `\eqref{eq:voltage-calculation}`: the literally printed sign `+ C_i x(t)`
+/-- Counterexample witness for Eq. (17) (`main-v1.tex:509`): the literally printed sign `+ C_i x(t)`
 contradicts the Section 5.1 coordinate-change identity `m_i = \bar{v}^2 - v_i^2 = C_i x + u_i`
 whenever `(C x(r))_i ≠ 0`. -/
 theorem not_eq_lureMeasuredInput_of_eq17_posSign {Nc : ℕ}
@@ -539,39 +538,39 @@ end DistFlowModel
 
 section SimulationScenario
 
-/-- Line resistances `R_i (Ω)` from Table 1 (`\label{tab:simulation-parameters}`). -/
-def lvTableR : Fin 5 → ℝ := ![0.00343, 0.00172, 0.00343, 0.00515, 0.00172]
+/-- Line resistances `R_i (Ω)` from Table 1 (`main-v1.tex:547`). -/
+@[expose] def lvTableR : Fin 5 → ℝ := ![0.00343, 0.00172, 0.00343, 0.00515, 0.00172]
 
-/-- Line reactances `X_i (Ω)` from Table 1 (`\label{tab:simulation-parameters}`). -/
-def lvTableX : Fin 5 → ℝ := ![0.04711, 0.02356, 0.04711, 0.07067, 0.02356]
+/-- Line reactances `X_i (Ω)` from Table 1 (`main-v1.tex:547`). -/
+@[expose] def lvTableX : Fin 5 → ℝ := ![0.04711, 0.02356, 0.04711, 0.07067, 0.02356]
 
-/-- Drop resistances `R'_i (Ω)` from Table 1 (`\label{tab:simulation-parameters}`). -/
-def lvTableRp : Fin 5 → ℝ := ![0.00147, 0.00662, 0.00147, 0.00147, 0.00147]
+/-- Drop resistances `R'_i (Ω)` from Table 1 (`main-v1.tex:547`). -/
+@[expose] def lvTableRp : Fin 5 → ℝ := ![0.00147, 0.00662, 0.00147, 0.00147, 0.00147]
 
-/-- Drop reactances `X'_i (Ω)` from Table 1 (`\label{tab:simulation-parameters}`). -/
-def lvTableXp : Fin 5 → ℝ := ![0.02157, 0.09707, 0.02157, 0.02157, 0.02157]
+/-- Drop reactances `X'_i (Ω)` from Table 1 (`main-v1.tex:547`). -/
+@[expose] def lvTableXp : Fin 5 → ℝ := ![0.02157, 0.09707, 0.02157, 0.02157, 0.02157]
 
 /-- Inverter active power generation `ρ_{g,i} (W)` from Table 1. -/
-def lvTablePg : Fin 5 → ℝ := ![3500, 5500, 4000, 4500, 3000]
+@[expose] def lvTablePg : Fin 5 → ℝ := ![3500, 5500, 4000, 4500, 3000]
 
 /-- Customer active power consumption `ρ_{c,i} (W)` from Table 1. -/
-def lvTablePc : Fin 5 → ℝ := ![2295, 5440, 5440, 2295, 2720]
+@[expose] def lvTablePc : Fin 5 → ℝ := ![2295, 5440, 5440, 2295, 2720]
 
 /-- Customer reactive power consumption `q_{c,i} (VAr)` from Table 1. -/
-def lvTableQc : Fin 5 → ℝ := ![300, 960, 480, 600, 400]
+@[expose] def lvTableQc : Fin 5 → ℝ := ![300, 960, 480, 600, 400]
 
 /-- Maximum inverter apparent power `\bar{s}_i (VA)` from Table 1. -/
-def lvTableSBar : Fin 5 → ℝ := ![4200, 6500, 4700, 5300, 3600]
+@[expose] def lvTableSBar : Fin 5 → ℝ := ![4200, 6500, 4700, 5300, 3600]
 
 /-- Exact reactive-power saturation limits `\bar{q}_i = √(\bar{s}_i^2 - ρ_{g,i}^2)`. -/
-noncomputable def lvTableQBar (i : Fin 5) : ℝ :=
+@[expose] noncomputable def lvTableQBar (i : Fin 5) : ℝ :=
   Real.sqrt (lvTableSBar i ^ 2 - lvTablePg i ^ 2)
 
 /-- Lower droop saturation threshold `w_{min,i} = -14899.4 (V^2)`. -/
-def lvDroopWMin : Fin 5 → ℝ := fun _ ↦ -14899.4
+@[expose] def lvDroopWMin : Fin 5 → ℝ := fun _ ↦ -14899.4
 
 /-- Upper droop saturation threshold `w_{max,i} = 14899.4 (V^2)`. -/
-def lvDroopWMax : Fin 5 → ℝ := fun _ ↦ 14899.4
+@[expose] def lvDroopWMax : Fin 5 → ℝ := fun _ ↦ 14899.4
 
 /-- All five customers in Table 1 satisfy `IsIncrementalSectorBounded` with `ζ = 1`. -/
 theorem lvTable_droop_sector_one :
@@ -591,8 +590,9 @@ theorem lvTable_droop_sector_one :
   · intro _; exact le_rfl
   · intro _; norm_num [lvDroopWMax]
 
-/-- Arithmetic erratum witness for Table 1 / line 552: for customer 5 (`i = 4`, `\bar{s}_5 = 3600`,
-`ρ_{g,5} = 3000`), `\bar{q}_5 = √3960000 = 600√11 ∈ (1989, 1990)`, not `1900.0`. -/
+/-- Arithmetic counterexample witness for Table 1 (`main-v1.tex:552`): for customer 5
+(`i = 4`, `\bar{s}_5 = 3600`, `ρ_{g,5} = 3000`), `\bar{q}_5 = √3960000 = 600√11 ∈ (1989, 1990)`,
+not `1900.0`. -/
 theorem lvTableQBar_five_ne_1900 :
     lvTableQBar 4 = Real.sqrt 3960000 ∧
       1989 < lvTableQBar 4 ∧ lvTableQBar 4 < 1990 ∧ lvTableQBar 4 ≠ 1900 := by
@@ -608,12 +608,12 @@ theorem lvTableQBar_five_ne_1900 :
 
 /-- Periodic 8-step inter-sample interval sequence
 `{T̄, 0.7T̄, 0.2T̄, 0.6T̄, 0.4T̄, T̄, 0.9T̄, 0.5T̄}` from Section 5.2 (`line 567`). -/
-noncomputable def periodic8Step (Tmax : ℝ) (k : ℕ) : ℝ :=
+@[expose] noncomputable def periodic8Step (Tmax : ℝ) (k : ℕ) : ℝ :=
   Tmax * (![1, 7 / 10, 1 / 5, 3 / 5, 2 / 5, 1, 9 / 10, 1 / 2]
     ⟨k % 8, Nat.mod_lt k (by decide)⟩)
 
 /-- Sampling instants `t_k = ∑_{i=0}^{k-1} periodic8Step Tmax i` from Section 5.2. -/
-noncomputable def periodic8Schedule (Tmax : ℝ) (k : ℕ) : ℝ :=
+@[expose] noncomputable def periodic8Schedule (Tmax : ℝ) (k : ℕ) : ℝ :=
   (Finset.range k).sum (periodic8Step Tmax)
 
 lemma periodic8Schedule_zero (Tmax : ℝ) : periodic8Schedule Tmax 0 = 0 := by

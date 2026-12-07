@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Daniel Schadt, Christoph Coijanovic,
-   Thorsten Strufe, "FoSAM: Forward Secret Messaging in Ad-Hoc Networks", arXiv:2603.12871,
+   Thorsten Strufe, "FoSAM: Forward Secret Messaging in Ad-Hoc Networks", arXiv:2603.12871v1,
    https://arxiv.org/abs/2603.12871. Original paper copyright (c) 2026 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -12,7 +12,7 @@ module
 
 public import Cslib.Probability.PMF
 public import Mathlib.Basic.Real.Basic
-public import Mathlib.Data.Finset.Card
+import Mathlib.Data.Finset.Card
 import Mathlib.Basic.ENNReal.BigOperators
 import Mathlib.Tactic.FieldSimp
 import Mathlib.Tactic.Linarith
@@ -22,7 +22,7 @@ import Mathlib.Tactic.Ring
 # Three-Majority-Vote Time Synchronization (Section 5.1, Algorithm 1)
 
 This module formalizes Algorithm 1 (`alg:three-majority-vote`, `main.tex:435–452`) from
-*FoSAM: Forward Secret Messaging in Ad-Hoc Networks* (`arXiv:2603.12871`), adapted from
+*FoSAM: Forward Secret Messaging in Ad-Hoc Networks* (`arXiv:2603.12871v1`), adapted from
 Byrenheid et al. (2020) for decentralized clock synchronization in MANETs.
 
 Each device `u` holds a nonempty finite set `N_u` of known direct neighbors with clock values

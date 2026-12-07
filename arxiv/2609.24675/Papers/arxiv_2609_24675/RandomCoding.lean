@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Qiaosheng Zhang, Lin Zhou, Xuelong Li,
    "Exact Second-Order Asymptotics for Covert Communication over DMCs with Variational Distance
-   Constraints", arXiv:2609.24675 (v1), https://arxiv.org/abs/2609.24675v1. Public domain
+   Constraints", arXiv:2609.24675 (v2), https://arxiv.org/abs/2609.24675v2. Public domain
    dedication under CC0 1.0 (https://creativecommons.org/publicdomain/zero/1.0/), provided
    without warranties (see https://creativecommons.org/publicdomain/zero/1.0/legalcode).
    Modifications: formalized in Lean 4; no endorsement by the original authors is implied. See
@@ -25,7 +25,7 @@ import TauCeti.Probability.ProbabilityMassFunction.Finite
 
 This module formalizes the main-channel pulse-position modulation (PPM) output distribution,
 information density, Berry–Esseen reliability lower-tail bound, and block-factored second-moment
-upper bound (`arXiv:2609.24675v1`, Section IV.A and Appendix F, proving Lemmas 5 and 6 of
+upper bound (`arXiv:2609.24675v2`, Section IV.A and Appendix F, proving Lemmas 5 and 6 of
 Tahmasbi & Bloch 2019 directly under standard Lean axioms).
 
 ## Main declarations
@@ -41,7 +41,7 @@ Tahmasbi & Bloch 2019 directly under standard Lean axioms).
 ## Source correspondence
 
 * Section IV.A and Appendix F of
-  `latex_0920.tex` (`arXiv:2609.24675v1`), including self-contained
+  `latex_0920.tex` (`arXiv:2609.24675v2`), including self-contained
   proofs of the cited reliability and second-moment bounds.
 
 ## Formalization Notes

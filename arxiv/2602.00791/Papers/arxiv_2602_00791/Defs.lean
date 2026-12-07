@@ -41,16 +41,15 @@ telescoping identity for `Spod-GT` (`arXiv:2602.00791v1`).
 
 ## Source correspondence
 
-Corresponds to `example_paper.tex` (`\label{eqn:local_global_loss}`,
-`\label{assump:lipschitz}`-`\label{assump:graph}`,
-`\label{eqn:expected_mat}`-`\label{def:error_vec}`).
+Corresponds to `example_paper.tex` (`Eq. (1)`, `Assumptions 4.1–4.5`,
+`Eqs. (7)–(12)`, and `Definitions 4.6–4.7`).
 
 ## Formalization Notes
 
 None in this module; see `README.md#formalization-notes`.
 -/
 
-@[expose] public section
+public section
 
 open Filter MeasureTheory ProbabilityTheory
 open scoped Matrix NNReal RealInnerProductSpace Topology
@@ -76,6 +75,7 @@ structure DecentralizedLoss (m n : ℕ) where
   smooth : ∀ i, TauCeti.HasLipschitzGrad (L i) (F i) (gradF i)
 
 /-- Uniform average of a scalar client vector `v : Fin m → ℝ`. -/
+@[expose]
 def avgFin {m : ℕ} (v : Fin m → ℝ) : ℝ := (m : ℝ)⁻¹ * ∑ i, v i
 
 lemma avgFin_def {m : ℕ} (v : Fin m → ℝ) : avgFin v = (m : ℝ)⁻¹ * ∑ i, v i := rfl
@@ -89,6 +89,7 @@ lemma avgFin_le_of_le {m : ℕ} {u v : Fin m → ℝ} (h : ∀ i, u i ≤ v i) :
     (inv_nonneg.mpr (Nat.cast_nonneg m))
 
 /-- Global decentralized objective `F(x) = (1/m) ∑_i F_i(x)` (`Eq. (1)`). -/
+@[expose]
 def globalF {m n : ℕ} (P : DecentralizedLoss m n) (x : EuclideanSpace ℝ (Fin n)) : ℝ :=
   (m : ℝ)⁻¹ * ∑ i, P.F i x
 
@@ -96,6 +97,7 @@ lemma globalF_def {m n : ℕ} (P : DecentralizedLoss m n) (x : EuclideanSpace �
     globalF P x = (m : ℝ)⁻¹ * ∑ i, P.F i x := rfl
 
 /-- Global gradient `∇F(x) = (1/m) ∑_i ∇F_i(x)`. -/
+@[expose]
 def globalGrad {m n : ℕ} (P : DecentralizedLoss m n) (x : EuclideanSpace ℝ (Fin n)) :
     EuclideanSpace ℝ (Fin n) :=
   (m : ℝ)⁻¹ • ∑ i, P.gradF i x
@@ -104,6 +106,7 @@ lemma globalGrad_def {m n : ℕ} (P : DecentralizedLoss m n) (x : EuclideanSpace
     globalGrad P x = (m : ℝ)⁻¹ • ∑ i, P.gradF i x := rfl
 
 /-- Global gradient Lipschitz constant `L̄ = (1/m) ∑_i L_i`. -/
+@[expose]
 def globalLip {m n : ℕ} (P : DecentralizedLoss m n) : ℝ := avgFin P.L
 
 lemma globalLip_def {m n : ℕ} (P : DecentralizedLoss m n) :
@@ -135,6 +138,7 @@ theorem global_smooth {m n : ℕ} (P : DecentralizedLoss m n) :
       _ = (∑ i, P.L i) * ‖x - y‖ := (Finset.sum_mul _ _ _).symm
 
 /-- Global infimum `F^* = inf_x F(x)` for a global objective bounded below on `ℝ^n`. -/
+@[expose]
 def FStar {m n : ℕ} (P : DecentralizedLoss m n) : ℝ := sInf (Set.range (globalF P))
 
 lemma FStar_def {m n : ℕ} (P : DecentralizedLoss m n) :
@@ -186,6 +190,7 @@ section MixingMatrices
 
 /-- Row-stochastic sporadic mixing matrix `Â^(k)` formed from `A` and binary indicators `v̂`
 (`Eqs. (5)-(6)`). -/
+@[expose]
 def sporadicRowMatrix {m : ℕ} (M : MixingGraph m) (vHat : Fin m → Fin m → ℝ) :
     Matrix (Fin m) (Fin m) ℝ :=
   Matrix.of fun i j ↦
@@ -195,15 +200,24 @@ def sporadicRowMatrix {m : ℕ} (M : MixingGraph m) (vHat : Fin m → Fin m → 
 lemma sporadicRowMatrix_apply_ne {m : ℕ} (M : MixingGraph m) (vHat : Fin m → Fin m → ℝ)
     {i j : Fin m} (hij : i ≠ j) :
     sporadicRowMatrix M vHat i j = M.A i j * vHat i j := by
-  simp [sporadicRowMatrix, hij]
+  change (if i = j then 1 - ∑ l ∈ Finset.univ.filter (· ≠ i), M.A i l * vHat i l
+    else M.A i j * vHat i j) = M.A i j * vHat i j
+  split_ifs with h
+  · exact absurd h hij
+  · rfl
 
 lemma sporadicRowMatrix_apply_self {m : ℕ} (M : MixingGraph m) (vHat : Fin m → Fin m → ℝ)
     (i : Fin m) :
     sporadicRowMatrix M vHat i i = 1 - ∑ l ∈ Finset.univ.filter (· ≠ i), M.A i l * vHat i l := by
-  simp [sporadicRowMatrix]
+  change (if i = i then 1 - ∑ l ∈ Finset.univ.filter (· ≠ i), M.A i l * vHat i l
+    else M.A i i * vHat i i) = _
+  split_ifs with h
+  · rfl
+  · exact absurd rfl h
 
 /-- Column-stochastic sporadic mixing matrix `B̂^(k)` formed from `B` and binary indicators `v̂`
 (`Eqs. (5)-(6)`). -/
+@[expose]
 def sporadicColMatrix {m : ℕ} (M : MixingGraph m) (vHat : Fin m → Fin m → ℝ) :
     Matrix (Fin m) (Fin m) ℝ :=
   Matrix.of fun i j ↦
@@ -213,19 +227,29 @@ def sporadicColMatrix {m : ℕ} (M : MixingGraph m) (vHat : Fin m → Fin m → 
 lemma sporadicColMatrix_apply_ne {m : ℕ} (M : MixingGraph m) (vHat : Fin m → Fin m → ℝ)
     {i j : Fin m} (hij : i ≠ j) :
     sporadicColMatrix M vHat i j = M.B i j * vHat i j := by
-  simp [sporadicColMatrix, hij]
+  change (if i = j then 1 - ∑ l ∈ Finset.univ.filter (· ≠ i), M.B l i * vHat l i
+    else M.B i j * vHat i j) = M.B i j * vHat i j
+  split_ifs with h
+  · exact absurd h hij
+  · rfl
 
 lemma sporadicColMatrix_apply_self {m : ℕ} (M : MixingGraph m) (vHat : Fin m → Fin m → ℝ)
     (i : Fin m) :
     sporadicColMatrix M vHat i i = 1 - ∑ l ∈ Finset.univ.filter (· ≠ i), M.B l i * vHat l i := by
-  simp [sporadicColMatrix]
+  change (if i = i then 1 - ∑ l ∈ Finset.univ.filter (· ≠ i), M.B l i * vHat l i
+    else M.B i i * vHat i i) = _
+  split_ifs with h
+  · rfl
+  · exact absurd rfl h
 
 /-- Expected row-stochastic mixing matrix `Â = E[Â^(k)]` (`Eq. (7)`). -/
+@[expose]
 def expectedRowMatrix {m : ℕ} (M : MixingGraph m) (pHat : Fin m → Fin m → ℝ) :
     Matrix (Fin m) (Fin m) ℝ :=
   sporadicRowMatrix M pHat
 
 /-- Expected column-stochastic mixing matrix `B̂ = E[B̂^(k)]` (`Eq. (7)`). -/
+@[expose]
 def expectedColMatrix {m : ℕ} (M : MixingGraph m) (pHat : Fin m → Fin m → ℝ) :
     Matrix (Fin m) (Fin m) ℝ :=
   sporadicColMatrix M pHat
@@ -401,6 +425,7 @@ lemma expectedColMatrix_isIrreducible {m : ℕ} (M : MixingGraph m) {pHat : Fin 
   | tail _ hstep ih => exact ih.tail (hsup _ _ hstep)
 
 /-- Unique strictly positive left stationary probability vector `φ̂` of `Â` (`Eq. (9)`). -/
+@[expose]
 def statLeftVec {m : ℕ} (M : MixingGraph m) {pHat : Fin m → Fin m → ℝ}
     (hp0 : ∀ i j, 0 < pHat i j) (hp1 : ∀ i j, pHat i j ≤ 1) : Fin m → ℝ :=
   have _ : Nonempty (Fin m) := ⟨⟨0, by have hm := M.hm; omega⟩⟩
@@ -409,6 +434,7 @@ def statLeftVec {m : ℕ} (M : MixingGraph m) {pHat : Fin m → Fin m → ℝ}
     (expectedRowMatrix_isIrreducible M hp0 hp1)
 
 /-- Unique strictly positive right stationary probability vector `π̂` of `B̂` (`Eq. (9)`). -/
+@[expose]
 def statRightVec {m : ℕ} (M : MixingGraph m) {pHat : Fin m → Fin m → ℝ}
     (hp0 : ∀ i j, 0 < pHat i j) (hp1 : ∀ i j, pHat i j ≤ 1) : Fin m → ℝ :=
   have _ : Nonempty (Fin m) := ⟨⟨0, by have hm := M.hm; omega⟩⟩
@@ -439,23 +465,28 @@ end MixingMatrices
 section ProcessDefinition
 
 /-- Weighted row-vector average `∑_i w_i z_i` (`Definition 4.6`). -/
+@[expose]
 def weightedAvg {m n : ℕ} (w : Fin m → ℝ) (Z : Fin m → EuclideanSpace ℝ (Fin n)) :
     EuclideanSpace ℝ (Fin n) :=
   ∑ i, w i • Z i
 
 /-- Unweighted client average `(1/m) ∑_i z_i` (`Definition 4.6`). -/
+@[expose]
 def meanVec {m n : ℕ} (Z : Fin m → EuclideanSpace ℝ (Fin n)) : EuclideanSpace ℝ (Fin n) :=
   (m : ℝ)⁻¹ • ∑ i, Z i
 
 /-- Weighted squared Frobenius norm `‖Z‖_w^2 = ∑_i w_i ‖z_i‖^2`. -/
+@[expose]
 def weightedRowNormSq {m n : ℕ} (w : Fin m → ℝ) (Z : Fin m → EuclideanSpace ℝ (Fin n)) : ℝ :=
   ∑ i, w i * ‖Z i‖ ^ 2
 
 /-- Unweighted squared Frobenius norm `‖Z‖^2 = ∑_i ‖z_i‖^2`. -/
+@[expose]
 def rowNormSq {m n : ℕ} (Z : Fin m → EuclideanSpace ℝ (Fin n)) : ℝ :=
   ∑ i, ‖Z i‖ ^ 2
 
 /-- Weighted gradient tracking average `ḡ_v = (1/m) ∑_i v_i g_i` (`Definition 4.6`). -/
+@[expose]
 def weightedGradAvg {m n : ℕ} (v : Fin m → ℝ) (G : Fin m → EuclideanSpace ℝ (Fin n)) :
     EuclideanSpace ℝ (Fin n) :=
   (m : ℝ)⁻¹ • ∑ i, v i • G i
@@ -593,9 +624,11 @@ lemma process_v_bdd {k : ℕ} {ω : Ω} {i : Fin m} : 0 ≤ S.v k ω i ∧ S.v k
   rcases S.v_zero_or_one k ω i with h | h <;> simp [h]
 
 /-- Stationary vector `φ̂` for `S`. -/
+@[expose]
 def phiHat : Fin m → ℝ := statLeftVec M S.pHat_pos S.pHat_le_one
 
 /-- Stationary vector `π̂` for `S`. -/
+@[expose]
 def piHat : Fin m → ℝ := statRightVec M S.pHat_pos S.pHat_le_one
 
 lemma phiHat_pos (i : Fin m) : 0 < phiHat S i := (statLeftVec_spec M S.pHat_pos S.pHat_le_one).1 i
@@ -609,14 +642,17 @@ lemma piHat_mulVec : expectedColMatrix M S.pHat *ᵥ piHat S = piHat S :=
   (statRightVec_spec M S.pHat_pos S.pHat_le_one).2.2
 
 /-- Weighted average model iterate `x̄_{φ̂}^(k)` (`Definition 4.6`). -/
+@[expose]
 def xBar (k : ℕ) (ω : Ω) : EuclideanSpace ℝ (Fin n) :=
   weightedAvg (phiHat S) (S.X k ω)
 
 /-- Average gradient tracking vector `ȳ^(k)` (`Definition 4.6`). -/
+@[expose]
 def yBar (k : ℕ) (ω : Ω) : EuclideanSpace ℝ (Fin n) :=
   meanVec (S.Y k ω)
 
 /-- Average stochastic gradient `ḡ_v^(k)` (`Definition 4.6`). -/
+@[expose]
 def gBarV (k : ℕ) (ω : Ω) : EuclideanSpace ℝ (Fin n) :=
   weightedGradAvg (S.v k ω) (S.g k ω)
 
@@ -649,6 +685,7 @@ theorem yBar_eq_gBarV (k : ℕ) (ω : Ω) : yBar S k ω = gBarV S k ω := by
 
 /-- Consensus error vector `ς^(k)` (`Definition 4.7`):
 `[E[‖X^(k) - 1 x̄^(k)‖_{φ̂}^2], E[‖Λ_{π̂}⁻¹ Y^(k) - m 1 ȳ^(k)‖_{π̂}^2]]`. -/
+@[expose]
 def consensusErrVec (k : ℕ) : Fin 2 → ℝ :=
   ![∫ ω, weightedRowNormSq (phiHat S) (fun i ↦ S.X k ω i - xBar S k ω) ∂μ,
     ∫ ω, weightedRowNormSq (piHat S)

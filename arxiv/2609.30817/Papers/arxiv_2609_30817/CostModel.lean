@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Rahul Chandelkar, Samrath Singh Chadha,
-   "Quadratic bounds for uncompletable words and matrix mortality", arXiv:2609.30817 (v1),
+   "Quadratic bounds for uncompletable words and matrix mortality", arXiv:2609.30817 (v2),
    https://arxiv.org/abs/2609.30817. Original paper copyright (c) 2026 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -16,7 +16,7 @@ import Mathlib.Tactic.Linarith
 import Mathlib.Tactic.Ring
 
 /-!
-# Binary-Arithmetic Register Cost Model (`arXiv:2609.30817v1`)
+# Binary-Arithmetic Register Cost Model (`arXiv:2609.30817v2`)
 
 An explicit binary-arithmetic register model recording both a computation's return value and its
 charged work in `Work`. Metadata used to track work is instrumentation rather than part of the

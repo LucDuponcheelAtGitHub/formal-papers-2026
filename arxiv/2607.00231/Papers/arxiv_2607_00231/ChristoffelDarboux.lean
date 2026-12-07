@@ -34,12 +34,12 @@ and 5). All results in this module are proved under standard Lean axioms.
 
 * `det_shiftedVandermonde_pow`, `det_shiftedVandermonde`, `det_shiftedVandermonde_polyP`,
   `det_shiftedVandermonde_polyQ`: Section 5 shifted Vandermonde determinant identity
-  (`\eqref{det identity}`) and its specializations to `polyP` and `polyQ`.
-* `polyP_shift_two_gap_pair`: Lemma `\ref{PP_shift_by_2}`
-  (`\eqref{a 2by2 determinant of P's with a gap}`) for $1 \le n$.
-* `reproducingKernel_mixed_identity`: Proposition `\ref{prop CD mixed}` (`\eqref{CD1}`), proved
+  (Eq. (168)) and its specializations to `polyP` and `polyQ`.
+* `polyP_shift_two_gap_pair`: Lemma 12
+  (Eq. (175)) for $1 \le n$.
+* `reproducingKernel_mixed_identity`: Proposition 1 (Eq. (51)), proved
   algebraically over any field for all $n \in \mathbb{N}$.
-* `reproducingKernel_det_polyP`: Theorem `\eqref{CD}` expressing `reproducingKernel` as a
+* `reproducingKernel_det_polyP`: Theorem 7 (Eq. (49)) expressing `reproducingKernel` as a
   $3\times 3$ determinant of `polyP` evaluations.
 
 ## Source correspondence
@@ -189,7 +189,7 @@ theorem det_shiftedVandermonde_pow {R : Type*} [CommRing R] {n : ℕ} (hn : 1 �
   rw [hL, hR] at hcoeff
   linear_combination -hcoeff
 
-/-- Section 5 Shifted Vandermonde Lemma (`\eqref{det identity}`, `GW2.tex:1983--2036`) over any
+/-- Section 5 Shifted Vandermonde Lemma (Eq. (168), `GW2.tex:1983--2036`) over any
 commutative ring for `1 ≤ n`. -/
 theorem det_shiftedVandermonde {R : Type*} [CommRing R] {n : ℕ} (hn : 1 ≤ n)
     {P : ℕ → Polynomial R}
@@ -310,7 +310,7 @@ theorem det_shiftedVandermonde_polyQ {K : Type*} [Field K] (w : ℤ → K) (r : 
 
 end ShiftedVandermonde
 
-/-! ### Lemma `\ref{PP_shift_by_2}` (`GW2.tex:2074--2146`) -/
+/-! ### Lemma 12 (`GW2.tex:2074--2146`) -/
 
 section GapDeterminant
 
@@ -504,7 +504,7 @@ private lemma integral_symmetrize_first_rows {n : ℕ} (W : ℝ → ℂ) (q : Fi
   have hfac : (n.factorial : ℂ) ≠ 0 := Nat.cast_ne_zero.mpr (Nat.factorial_ne_zero n)
   exact eq_inv_mul_iff_mul_eq₀ hfac |>.mpr hsum
 
-/-- **Lemma `\ref{PP_shift_by_2}`** (`\eqref{a 2by2 determinant of P's with a gap}`,
+/-- **Lemma 12** (Eq. (175),
 `GW2.tex:2074--2146`) for `1 ≤ n`. -/
 theorem polyP_shift_two_gap_pair {w : ℂ → ℂ} (hw : CircleIntegrable w 0 1) (r : ℤ)
     {n : ℕ} (hn : 1 ≤ n)
@@ -956,7 +956,7 @@ theorem polyP_shift_two_gap_pair {w : ℂ → ℂ} (hw : CircleIntegrable w 0 1)
 
 end GapDeterminant
 
-/-! ### Proposition `\ref{prop CD mixed}` and Theorem `\eqref{CD}` -/
+/-! ### Proposition 1 and Theorem 7 (Eq. (49)) -/
 
 section ChristoffelDarbouxIdentities
 
@@ -1026,7 +1026,7 @@ private lemma slantedPairingPQ_X_mul_right' {R : Type*} [CommRing R] (w : ℤ �
         slantedPairingPQ_smul_left, ← pow_succ', slantedPairingPQ_X_pow]
       congr 2; push_cast; ring
 
-/-- **Proposition `\ref{prop CD mixed}`** (`\eqref{CD1}`, `GW2.tex:1101--1108`): direct algebraic
+/-- **Proposition 1** (Eq. (51), `GW2.tex:1101--1108`): direct algebraic
 mixed $P$--$Q$ Christoffel--Darboux identity over any field for all `n : ℕ`. -/
 theorem reproducingKernel_mixed_identity {K : Type*} [Field K] (w : ℤ → K) (r : ℤ) (n : ℕ)
     (hDr : ∀ j ≤ n + 2, detD w r j ≠ 0)
@@ -1262,7 +1262,7 @@ theorem reproducingKernel_mixed_identity {K : Type*} [Field K] (w : ℤ → K) (
     ring
   rw [← hLe, ← hRe, heval]
 
-/-- **Theorem `\eqref{CD}`** (`GW2.tex:1083--1096`, `2044--2054`): $3\times 3$ determinantal
+/-- **Theorem 7 (Eq. (49))** (`GW2.tex:1083--1096`, `2044--2054`): $3\times 3$ determinantal
 Christoffel--Darboux formula for `reproducingKernel` (valid for all `n : ℕ`), deduced from
 `reproducingKernel_mixed_identity`, `polyQ_sq_eq_polyP_pair`, and `polyP_shift_two_gap_pair`. -/
 theorem reproducingKernel_det_polyP {w : ℂ → ℂ} (hw : CircleIntegrable w 0 1) (r : ℤ) (n : ℕ)

@@ -11,6 +11,8 @@ module
 -/
 
 public import Cslib.Algorithms.Lean.TimeM
+public import Papers.arxiv_2603_26538.ClosedCheck
+public import Papers.arxiv_2603_26538.Superpaths
 public import Papers.arxiv_2603_26538.Syncpoints
 public import Papers.arxiv_2603_26538.VertexPaths
 
@@ -19,30 +21,29 @@ import Mathlib.Tactic.Linarith
 import Mathlib.Tactic.Ring
 
 /-!
-# Minimal Cluster Finding Algorithms (Algorithms 2–4) and Theorem 1 (`thm:complexity`)
+# Minimal Cluster Finding Algorithms (Algorithms 2–3) and Theorem 1 (`thm:complexity`)
 
-This module formalizes Section 4 (`sec:clustfind`, Algorithms 2–4 `alg:findallminclust`,
-`alg:clustercheck`, `alg:closedcheck`, and Theorem 1 `thm:complexity`, `main.tex:398-718`) of
-Ulrich Vogl and Markus Siegle, *Finding Minimal Clusters in st-DAGs* (`arXiv:2603.26538`).
+This module formalizes Algorithms 2–3 (`alg:findallminclust`, `alg:clustercheck`) and Theorem 1
+(`thm:complexity`, `main.tex:398-718`) of Ulrich Vogl and Markus Siegle, *Finding Minimal Clusters
+in st-DAGs* (`arXiv:2603.26538`), building on reachability precomputation and Algorithm 4
+(`ClosedCheck`) in `Papers.arxiv_2603_26538.ClosedCheck` and Section 4.3 pointer/separator
+deletion in `Papers.arxiv_2603_26538.Superpaths`.
 
 All algorithms are implemented in `Cslib.Algorithms.Lean.TimeM ℕ`, charging explicit elementary
 operations matching the proof of Theorem 1:
-* Precomputation (`precomputeReachTimed`): `O(n²)` under the paper's topological-sweep
-  set-operation model (`main.tex:672-680`).
-* `ClosedCheck` (`closedCheckTimed`, Algorithm 4): `O(n²)` elementary vertex-membership ops
-  (`main.tex:500-521, 703-706`).
+* Precomputation (`precomputeReachTimed`): `O(n²)` (`Papers.arxiv_2603_26538.ClosedCheck`).
+* `ClosedCheck` (`closedCheckTimed`, Algorithm 4): `O(n²)` (`Papers.arxiv_2603_26538.ClosedCheck`).
 * `ClusterCheck` (`clusterCheckTimed`, Algorithm 3): `O(k · n²)` elementary ops across at most
   `2k` forward-backward reachability steps and `k` calls to `ClosedCheck`
   (`main.tex:459-498, 692-707`).
-* `FindAllMinClusters` (`findAllMinClustersTimed`, Algorithm 2): calls Algorithm 5
-  (`computeAllVertexPathsTimed`) on `G^M`, processes relevant MSP-paths in order of increasing
-  length with amortized superpath deletion (`≤ 2^N` total deletions), yielding overall runtime
-  `O(k · n² · 2^N)` (`main.tex:417-446, 655-718`).
+* `FindAllMinClusters` (`findAllMinClustersTimed`, Algorithm 2): calls Algorithm 5 with Section 4.3
+  pointers and separators (`computeSuperpathIndexTimed`) on `G^M`, processes relevant MSP-paths in
+  bucket-sorted order (`sortByLengthUpToTimed`) with pointer/separator superpath deletion
+  (`deleteSuperpathsTimed`), yielding overall runtime `O(k · n² · 2^N)`
+  (`main.tex:417-446, 655-718`).
 
 ## Main results
 
-* `Papers.arxiv_2603_26538.StDAG.closedCheckTimed_sound` and `closedCheckTimed_complete`:
-  soundness and completeness of Algorithm 4 (`ClosedCheck`), plus `closedCheckTimed_time_le`.
 * `Papers.arxiv_2603_26538.StDAG.clusterCheckTimed_sound` and `clusterCheckTimed_time_le`:
   soundness and `O(k · n²)` time bound of Algorithm 3 (`ClusterCheck`).
 * `Papers.arxiv_2603_26538.StDAG.findAllMinClustersTimed_sound`: every subgraph emitted by
@@ -61,325 +62,6 @@ open Cslib.Algorithms.Lean
 namespace StDAG
 
 variable {V : Type*} [Fintype V]
-
-/-! ### Forward and backward reachability sets (`FwReach`, `BwReach`) -/
-
-/-- Forward reachability set `FwReach(u)` of a single vertex `u`. -/
-noncomputable def fwReach (G : StDAG V) (u : V) : Finset V := by
-  classical
-  exact Finset.univ.filter (fun v : V ↦ G.Reaches u v)
-
-/-- Membership in `fwReach`. -/
-@[simp]
-theorem mem_fwReach (G : StDAG V) (u v : V) : v ∈ G.fwReach u ↔ G.Reaches u v := by
-  classical
-  simp [fwReach]
-
-/-- Backward reachability set `BwReach(v)` of a single vertex `v`. -/
-noncomputable def bwReach (G : StDAG V) (v : V) : Finset V := by
-  classical
-  exact Finset.univ.filter (fun u : V ↦ G.Reaches u v)
-
-/-- Membership in `bwReach`. -/
-@[simp]
-theorem mem_bwReach (G : StDAG V) (u v : V) : u ∈ G.bwReach v ↔ G.Reaches u v := by
-  classical
-  simp [bwReach]
-
-/-- Forward reachability set `FwReach(S) = ⋃_{u ∈ S} FwReach(u)` of a vertex set `S`. -/
-noncomputable def fwReachSet (G : StDAG V) (S : Finset V) : Finset V := by
-  classical
-  exact S.biUnion G.fwReach
-
-/-- Membership in `fwReachSet`. -/
-@[simp]
-theorem mem_fwReachSet (G : StDAG V) (S : Finset V) (v : V) :
-    v ∈ G.fwReachSet S ↔ ∃ u ∈ S, G.Reaches u v := by
-  classical
-  simp [fwReachSet]
-
-/-- Backward reachability set `BwReach(S) = ⋃_{v ∈ S} BwReach(v)` of a vertex set `S`. -/
-noncomputable def bwReachSet (G : StDAG V) (S : Finset V) : Finset V := by
-  classical
-  exact S.biUnion G.bwReach
-
-/-- Membership in `bwReachSet`. -/
-@[simp]
-theorem mem_bwReachSet (G : StDAG V) (S : Finset V) (u : V) :
-    u ∈ G.bwReachSet S ↔ ∃ v ∈ S, G.Reaches u v := by
-  classical
-  simp [bwReachSet]
-
-/-- Precomputed reachability/neighborhood tables for `G` (`main.tex:672-679`), charged at
-`n + m` for topological sort, `n²` for `Pred`/`Succ`, and `2 * (n + m)` for reverse/forward
-topological sweeps of `FwReach`/`BwReach` (under the paper's `O(1)` symbolic set-union cost
-model, `main.tex:675-680`). -/
-noncomputable def precomputeReachTimed (G : StDAG V) : TimeM ℕ PUnit :=
-  let n := Fintype.card V
-  let m := G.edgeFinset.card
-  TimeM.tick ((n + m) + n * n + 2 * (n + m))
-
-/-- Precomputation cost is bounded by `7 * n²` for every st-DAG (`O(n²)`). -/
-theorem precomputeReachTimed_time_le (G : StDAG V) :
-    (G.precomputeReachTimed).time ≤ 7 * (Fintype.card V) ^ 2 := by
-  have hm : G.edgeFinset.card ≤ (Fintype.card V) ^ 2 := by
-    calc G.edgeFinset.card ≤ Fintype.card (V × V) := Finset.card_le_univ _
-      _ = Fintype.card V * Fintype.card V := Fintype.card_prod V V
-      _ = (Fintype.card V) ^ 2 := (sq _).symm
-  have hn1 : 1 ≤ Fintype.card V := Fintype.card_pos_iff.2 G.nonempty_verts
-  have hn_sq : Fintype.card V ≤ (Fintype.card V) ^ 2 := by
-    rw [sq]
-    exact Nat.le_mul_of_pos_left _ (by omega)
-  simp only [precomputeReachTimed, TimeM.time_tick]
-  have hsq : Fintype.card V * Fintype.card V = (Fintype.card V) ^ 2 := (sq _).symm
-  omega
-
-/-! ### Algorithm 4 (`ClosedCheck`, `alg:closedcheck`, `main.tex:500-521`) -/
-
-/-- The candidate vertex set `FwReach(Xset) ∩ BwReach(Yset)` inspected by `ClosedCheck`
-(line 2 of Algorithm 4). -/
-noncomputable def betweenVerts (G : StDAG V) (Xset Yset : Finset V) : Finset V := by
-  classical
-  exact G.fwReachSet Xset ∩ G.bwReachSet Yset
-
-/-- Membership in `betweenVerts`. -/
-@[simp]
-theorem mem_betweenVerts (G : StDAG V) (Xset Yset : Finset V) (v : V) :
-    v ∈ G.betweenVerts Xset Yset ↔
-      (∃ x ∈ Xset, G.Reaches x v) ∧ (∃ y ∈ Yset, G.Reaches v y) := by
-  classical
-  simp [betweenVerts]
-
-/-- **Algorithm 4 (`ClosedCheck`, `alg:closedcheck`, `main.tex:500-521`)** in `TimeM ℕ`:
-computes `VertexSet := FwReach(Xset) ∩ BwReach(Yset)` and verifies it is nonempty,
-no vertex in `VertexSet \ Xset` has a predecessor outside `VertexSet`, and no vertex in
-`VertexSet \ Yset` has a successor outside `VertexSet`. -/
-noncomputable def closedCheckTimed (G : StDAG V) (Xset Yset : Finset V) : TimeM ℕ Bool := by
-  classical
-  exact
-    let vertexSet := G.betweenVerts Xset Yset
-    let n := Fintype.card V
-    let buildOps := (Xset.card + Yset.card) * n + n
-    if vertexSet = ∅ then
-      ⟨false, buildOps + 1⟩
-    else
-      let nonEntries := vertexSet \ Xset
-      let predOps := nonEntries.card + ∑ v ∈ nonEntries, (G.predSet v).card
-      if ∀ v ∈ nonEntries, G.predSet v ⊆ vertexSet then
-        let nonExits := vertexSet \ Yset
-        let succOps := nonExits.card + ∑ v ∈ nonExits, (G.succSet v).card
-        ⟨decide (∀ v ∈ nonExits, G.succSet v ⊆ vertexSet), buildOps + 1 + predOps + succOps⟩
-      else
-        ⟨false, buildOps + 1 + predOps⟩
-
-/-- Exact Boolean specification of `closedCheckTimed`. -/
-theorem closedCheckTimed_ret_eq_true_iff (G : StDAG V) (Xset Yset : Finset V) :
-    (G.closedCheckTimed Xset Yset).ret = true ↔
-      (G.betweenVerts Xset Yset).Nonempty ∧
-      (∀ v ∈ G.betweenVerts Xset Yset, v ∉ Xset → G.predSet v ⊆ G.betweenVerts Xset Yset) ∧
-      (∀ v ∈ G.betweenVerts Xset Yset, v ∉ Yset → G.succSet v ⊆ G.betweenVerts Xset Yset) := by
-  classical
-  unfold closedCheckTimed
-  dsimp only
-  split_ifs with hemp hE
-  · simp [hemp]
-  · simp only [decide_eq_true_eq, Finset.mem_sdiff, and_imp]
-    have hne : (G.betweenVerts Xset Yset).Nonempty := Finset.nonempty_iff_ne_empty.2 hemp
-    constructor
-    · intro hX
-      exact ⟨hne, fun v hv hnx ↦ hE v (Finset.mem_sdiff.2 ⟨hv, hnx⟩), hX⟩
-    · rintro ⟨_, _, hX⟩
-      exact hX
-  · simp only [false_iff, not_and]
-    intro _ hE' _
-    exact hE fun v hv ↦ hE' v (Finset.mem_sdiff.1 hv).1 (Finset.mem_sdiff.1 hv).2
-
-/-- **Runtime bound of Algorithm 4 (`ClosedCheck`, `main.tex:701-706`)**:
-Every call to `closedCheckTimed` performs at most `8 * n²` elementary operations (`O(n²)`). -/
-theorem closedCheckTimed_time_le (G : StDAG V) (Xset Yset : Finset V) :
-    (G.closedCheckTimed Xset Yset).time ≤ 8 * (Fintype.card V) ^ 2 := by
-  classical
-  have hn1 : 1 ≤ Fintype.card V := Fintype.card_pos_iff.2 G.nonempty_verts
-  have hn_sq : Fintype.card V ≤ (Fintype.card V) ^ 2 := by
-    rw [sq]; exact Nat.le_mul_of_pos_left _ (by omega)
-  have hXle : Xset.card ≤ Fintype.card V := Finset.card_le_univ Xset
-  have hYle : Yset.card ≤ Fintype.card V := Finset.card_le_univ Yset
-  have hbuild : (Xset.card + Yset.card) * Fintype.card V + Fintype.card V ≤
-      3 * (Fintype.card V) ^ 2 := by
-    have h1 : (Xset.card + Yset.card) * Fintype.card V ≤
-        (Fintype.card V + Fintype.card V) * Fintype.card V :=
-      Nat.mul_le_mul_right _ (by omega)
-    have h2 : (Fintype.card V + Fintype.card V) * Fintype.card V = 2 * (Fintype.card V) ^ 2 := by
-      ring
-    omega
-  have hsum_pred : ∀ S : Finset V,
-      S.card + ∑ v ∈ S, (G.predSet v).card ≤ 2 * (Fintype.card V) ^ 2 := by
-    intro S
-    have hS : S.card ≤ Fintype.card V := Finset.card_le_univ S
-    have hsum : ∑ v ∈ S, (G.predSet v).card ≤ S.card * Fintype.card V := by
-      calc ∑ v ∈ S, (G.predSet v).card ≤ ∑ _v ∈ S, Fintype.card V :=
-            Finset.sum_le_sum fun v _ ↦ Finset.card_le_univ _
-        _ = S.card * Fintype.card V := by simp
-    have hmul : S.card * Fintype.card V ≤ Fintype.card V * Fintype.card V :=
-      Nat.mul_le_mul_right _ hS
-    have hsq : Fintype.card V * Fintype.card V = (Fintype.card V) ^ 2 := (sq _).symm
-    omega
-  have hsum_succ : ∀ S : Finset V,
-      S.card + ∑ v ∈ S, (G.succSet v).card ≤ 2 * (Fintype.card V) ^ 2 := by
-    intro S
-    have hS : S.card ≤ Fintype.card V := Finset.card_le_univ S
-    have hsum : ∑ v ∈ S, (G.succSet v).card ≤ S.card * Fintype.card V := by
-      calc ∑ v ∈ S, (G.succSet v).card ≤ ∑ _v ∈ S, Fintype.card V :=
-            Finset.sum_le_sum fun v _ ↦ Finset.card_le_univ _
-        _ = S.card * Fintype.card V := by simp
-    have hmul : S.card * Fintype.card V ≤ Fintype.card V * Fintype.card V :=
-      Nat.mul_le_mul_right _ hS
-    have hsq : Fintype.card V * Fintype.card V = (Fintype.card V) ^ 2 := (sq _).symm
-    omega
-  unfold closedCheckTimed
-  dsimp only
-  split_ifs
-  · dsimp only
-    omega
-  · dsimp only
-    have hp := hsum_pred (G.betweenVerts Xset Yset \ Xset)
-    have hs := hsum_succ (G.betweenVerts Xset Yset \ Yset)
-    omega
-  · dsimp only
-    have hp := hsum_pred (G.betweenVerts Xset Yset \ Xset)
-    omega
-
-/-- **Soundness of Algorithm 4 (`ClosedCheck`)**:
-If `Xset` is a set of in-twins, `Yset` is a set of out-twins, `Disjoint Xset Yset`, every
-vertex of `Xset` reaches `Yset` and every vertex of `Yset` is reached from `Xset`, and
-`closedCheckTimed G Xset Yset` returns `true`, then `betweenVerts Xset Yset` is a cluster
-with exact entry set `Xset` and exact exit set `Yset`. -/
-theorem closedCheckTimed_sound (G : StDAG V) {Xset Yset : Finset V}
-    (hXin : G.IsInTwins Xset) (hYout : G.IsOutTwins Yset) (hdisj : Disjoint Xset Yset)
-    (hXY : ∀ x ∈ Xset, ∃ y ∈ Yset, G.Reaches x y)
-    (hYX : ∀ y ∈ Yset, ∃ x ∈ Xset, G.Reaches x y)
-    (hok : (G.closedCheckTimed Xset Yset).ret = true) :
-    G.entrySet (G.betweenVerts Xset Yset) = Xset ∧
-    G.exitSet (G.betweenVerts Xset Yset) = Yset ∧
-    G.IsCluster (G.betweenVerts Xset Yset) := by
-  set V' := G.betweenVerts Xset Yset
-  rcases (G.closedCheckTimed_ret_eq_true_iff Xset Yset).1 hok with ⟨_, hpred, hsucc⟩
-  have hXsub : Xset ⊆ V' := fun x hx ↦
-    (G.mem_betweenVerts Xset Yset x).2 ⟨⟨x, hx, .refl⟩, hXY x hx⟩
-  have hYsub : Yset ⊆ V' := fun y hy ↦
-    (G.mem_betweenVerts Xset Yset y).2 ⟨hYX y hy, ⟨y, hy, .refl⟩⟩
-  have hs_not_X : G.s ∉ Xset := by
-    intro hs
-    rcases Finset.exists_mem_ne (by have := hXin.two_le_card; omega : 1 < Xset.card) G.s with
-      ⟨a, ha, hne⟩
-    have hp := hXin.predSet_eq a ha G.s hs
-    rw [G.predSet_source, G.predSet_eq_empty_iff] at hp
-    exact hne hp
-  have ht_not_Y : G.t ∉ Yset := by
-    intro ht
-    rcases Finset.exists_mem_ne (by have := hYout.two_le_card; omega : 1 < Yset.card) G.t with
-      ⟨b, hb, hne⟩
-    have hs := hYout.succSet_eq b hb G.t ht
-    rw [G.succSet_target, G.succSet_eq_empty_iff] at hs
-    exact hne hs
-  have hAeq : G.entrySet V' = Xset := by
-    ext v
-    rw [G.mem_entrySet]
-    constructor
-    · rintro ⟨hvV, ⟨u, huV, huv⟩ | rfl⟩
-      · by_contra hvX
-        exact huV (hpred v hvV hvX ((G.mem_predSet u v).2 huv))
-      · rcases ((G.mem_betweenVerts Xset Yset G.s).1 hvV).1 with ⟨x, hxX, hxs⟩
-        rcases Relation.ReflTransGen.cases_tail hxs with rfl | ⟨w, _, hws⟩
-        · exact absurd hxX hs_not_X
-        · exact absurd hws (G.not_adj_source w)
-    · intro hvX
-      refine ⟨hXsub hvX, Or.inl ?_⟩
-      have hvs : v ≠ G.s := fun heq ↦ hs_not_X (heq ▸ hvX)
-      rcases G.exists_pred_of_ne_source hvs with ⟨u, huv⟩
-      refine ⟨u, ?_, huv⟩
-      intro huV
-      rcases ((G.mem_betweenVerts Xset Yset u).1 huV).1 with ⟨x, hxX, hxu⟩
-      have hux : G.Adj u x := by
-        rw [← G.mem_predSet, hXin.predSet_eq x hxX v hvX, G.mem_predSet]
-        exact huv
-      exact G.acyclic.irrefl x (Relation.TransGen.tail' hxu hux)
-  have hBeq : G.exitSet V' = Yset := by
-    ext v
-    rw [G.mem_exitSet]
-    constructor
-    · rintro ⟨hvV, ⟨w, hwV, hvw⟩ | rfl⟩
-      · by_contra hvY
-        exact hwV (hsucc v hvV hvY ((G.mem_succSet v w).2 hvw))
-      · rcases ((G.mem_betweenVerts Xset Yset G.t).1 hvV).2 with ⟨y, hyY, hty⟩
-        rcases Relation.ReflTransGen.cases_head hty with rfl | ⟨w, htw, _⟩
-        · exact absurd hyY ht_not_Y
-        · exact absurd htw (G.not_adj_target w)
-    · intro hvY
-      refine ⟨hYsub hvY, Or.inl ?_⟩
-      have hvt : v ≠ G.t := fun heq ↦ ht_not_Y (heq ▸ hvY)
-      rcases G.exists_succ_of_ne_target hvt with ⟨w, hvw⟩
-      refine ⟨w, ?_, hvw⟩
-      intro hwV
-      rcases ((G.mem_betweenVerts Xset Yset w).1 hwV).2 with ⟨y, hyY, hwy⟩
-      have hyw : G.Adj y w := by
-        rw [← G.mem_succSet, hYout.succSet_eq y hyY v hvY, G.mem_succSet]
-        exact hvw
-      exact G.acyclic.irrefl y (Relation.TransGen.head' hyw hwy)
-  refine ⟨hAeq, hBeq, ⟨?_, ?_, ?_⟩⟩
-  · rw [hAeq, hBeq]; exact hdisj
-  · rw [hAeq]; exact hXin
-  · rw [hBeq]; exact hYout
-
-/-- **Completeness of Algorithm 4 (`ClosedCheck`)**:
-In any non-redundant st-DAG, every cluster `V'` with entry set `A` and exit set `B` satisfies
-`V' = FwReach(A) ∩ BwReach(B)` and passes `closedCheckTimed G A B`. -/
-theorem closedCheckTimed_complete (G : StDAG V) (hnr : G.IsNonRedundant) {V' : Finset V}
-    (hC : G.IsCluster V') :
-    V' = G.betweenVerts (G.entrySet V') (G.exitSet V') ∧
-    (G.closedCheckTimed (G.entrySet V') (G.exitSet V')).ret = true := by
-  set A := G.entrySet V'
-  set B := G.exitSet V'
-  have hVeq : V' = G.betweenVerts A B := by
-    ext w
-    rw [G.mem_betweenVerts]
-    constructor
-    · intro hw
-      exact ⟨G.exists_entry_reaches V' hw, G.exists_exit_reaches V' hw⟩
-    · rintro ⟨⟨a, ha, haw⟩, ⟨b, hb, hwb⟩⟩
-      by_contra hwV
-      have hex_enter : ∀ x : V, x ∉ V' → G.Reaches x b → ∃ a' ∈ A, G.StrictReaches x a' := by
-        intro x hxV hxb
-        refine G.wellFounded_strictReaches_rev.induction
-          (C := fun z ↦ z ∉ V' → G.Reaches z b → ∃ a' ∈ A, G.StrictReaches z a')
-          x (fun z ih hzV hzb ↦ ?_) hxV hxb
-        rcases Relation.ReflTransGen.cases_head hzb with rfl | ⟨y, hzy, hyb⟩
-        · exact absurd (G.exitSet_subset V' hb) hzV
-        · by_cases hyV : y ∈ V'
-          · exact ⟨y, (G.mem_entrySet V' y).2 ⟨hyV, Or.inl ⟨z, hzV, hzy⟩⟩, .single hzy⟩
-          · rcases ih y (.single hzy) hyV hyb with ⟨a', ha', hya'⟩
-            exact ⟨a', ha', Relation.TransGen.head hzy hya'⟩
-      rcases hex_enter w hwV hwb with ⟨a', ha', hwa'⟩
-      have haa' : G.StrictReaches a a' := Relation.TransGen.trans_right haw hwa'
-      have ha's : a' ≠ G.s := fun heq ↦ hC.source_notMem (heq ▸ G.entrySet_subset V' ha')
-      rcases G.exists_pred_of_ne_source ha's with ⟨p, hpa'⟩
-      have hpa : G.Adj p a := by
-        rw [← G.mem_predSet, hC.entry_inTwins.predSet_eq a ha a' ha', G.mem_predSet]
-        exact hpa'
-      exact (G.isNonRedundant_iff.1 hnr) (p, a')
-        ((G.isRedundantEdge_iff_exists_mid p a').2 ⟨hpa', a, hpa, haa'⟩)
-  refine ⟨hVeq, (G.closedCheckTimed_ret_eq_true_iff A B).2 ⟨?_, ?_, ?_⟩⟩
-  · rw [← hVeq]
-    have h4 := hC.four_le_card
-    exact Finset.card_pos.1 (by omega)
-  · intro v hv hvA u hu
-    rw [← hVeq] at hv ⊢
-    by_contra huV
-    exact hvA ((G.mem_entrySet V' v).2 ⟨hv, Or.inl ⟨u, huV, (G.mem_predSet u v).1 hu⟩⟩)
-  · intro v hv hvB w hw
-    rw [← hVeq] at hv ⊢
-    by_contra hwV
-    exact hvB ((G.mem_exitSet V' v).2 ⟨hv, Or.inl ⟨w, hwV, (G.mem_succSet v w).1 hw⟩⟩)
 
 /-! ### Algorithm 3 (`ClusterCheck`, `alg:clustercheck`, `main.tex:459-498`) -/
 
@@ -408,34 +90,33 @@ theorem mem_bwdStep (G : StDAG V) (SX Yset : Finset V) (x : V) :
   simp [bwdStep]
 
 /-- Inner forward-backward reachability fixed-point loop of Algorithm 3 (`alg:clustercheck`,
-lines 10–23) in `TimeM ℕ`. -/
-noncomputable def fbReachLoop (G : StDAG V) (SX PY : Finset V) :
+lines 10–23) in `TimeM ℕ`, using precomputed `tables : ReachTables V`. -/
+noncomputable def fbReachLoop (G : StDAG V) (tables : ReachTables V) (SX PY : Finset V) :
     ℕ → Finset V → Finset V → TimeM ℕ (Finset V × Finset V)
   | 0, Xset, Yset => pure (Xset, Yset)
   | fuel + 1, Xset, Yset => by
     classical
     exact
-      let Ynew := G.fwdStep PY Xset
+      let Ynew := PY.filter (fun y ↦ ∃ x ∈ Xset, y ∈ tables.fwReach x)
       let fwdOps := Xset.card * PY.card + PY.card
-      let Xnew := if Ynew = ∅ then Xset else G.bwdStep SX Ynew
+      let Xnew :=
+        if Ynew = ∅ then Xset else SX.filter (fun x ↦ ∃ y ∈ Ynew, x ∈ tables.bwReach y)
       let bwdOps := if Ynew = ∅ then 0 else Ynew.card * SX.card + SX.card
       let stepOps := fwdOps + bwdOps + 1
       if Xnew = Xset ∧ Ynew = Yset then
         ⟨(Xnew, Ynew), stepOps⟩
       else do
         TimeM.tick stepOps
-        G.fbReachLoop SX PY fuel Xnew Ynew
+        G.fbReachLoop tables SX PY fuel Xnew Ynew
 
 /-- Bipartite reachability closure predicate on a subset `C ⊆ SX`. -/
 private def IsBipClosed (G : StDAG V) (SX PY C : Finset V) : Prop :=
   ∀ u ∈ C, ∀ y ∈ PY, G.Reaches u y → ∀ v ∈ SX, G.Reaches v y → v ∈ C
 
-/-- Exact invariant and step-count bound for `fbReachLoop`:
-starting from `(Xset, Yset)` (either singleton `Xset` with `Yset = ∅`, or a mid-iteration state
-with `Yset ⊆ fwdStep PY Xset` and `Xset = bwdStep SX Yset`), `fbReachLoop` converges to a closed
-bipartite component disjoint from `Covered`, taking at most `(Xfin.card - Xset.card + bonus)`
-steps where `bonus = 1` if `Yset = fwdStep PY Xset` and `bonus = 2` otherwise. -/
-private theorem fbReachLoop_spec (G : StDAG V) {SX PY Covered : Finset V} {k : ℕ}
+/-- Exact invariant and step-count bound for `fbReachLoop`. -/
+private theorem fbReachLoop_spec (G : StDAG V) (tables : ReachTables V)
+    (hfw : tables.fwReach = G.fwReach) (hbw : tables.bwReach = G.bwReach)
+    {SX PY Covered : Finset V} {k : ℕ}
     (hSXk : SX.card ≤ k) (hPYk : PY.card ≤ k)
     (hCov : G.IsBipClosed SX PY Covered) :
     ∀ (fuel : ℕ) (Xset Yset : Finset V) (bonus : ℕ),
@@ -446,7 +127,7 @@ private theorem fbReachLoop_spec (G : StDAG V) {SX PY Covered : Finset V} {k : �
       ((Yset = ∅ ∧ Xset.card = 1) ∨
         (Yset ⊆ G.fwdStep PY Xset ∧ Xset = G.bwdStep SX Yset)) →
       SX.card - Xset.card + bonus ≤ fuel →
-      let r := G.fbReachLoop SX PY fuel Xset Yset
+      let r := G.fbReachLoop tables SX PY fuel Xset Yset
       Xset ⊆ r.ret.1 ∧
       r.ret.1 ⊆ SX ∧
       Disjoint r.ret.1 Covered ∧
@@ -458,6 +139,12 @@ private theorem fbReachLoop_spec (G : StDAG V) {SX PY Covered : Finset V} {k : �
       r.time ≤ (r.ret.1.card - Xset.card + bonus) * (2 * k ^ 2 + 2 * k + 1) := by
   classical
   intro fuel
+  have hfwd_eq : ∀ A : Finset V,
+      PY.filter (fun y ↦ ∃ x ∈ A, y ∈ tables.fwReach x) = G.fwdStep PY A := by
+    intro A; ext y; simp [hfw, fwdStep]
+  have hbwd_eq : ∀ B : Finset V,
+      SX.filter (fun x ↦ ∃ y ∈ B, x ∈ tables.bwReach y) = G.bwdStep SX B := by
+    intro B; ext x; simp [hbw, bwdStep]
   induction fuel with
   | zero =>
     intro _ _ _ hb _ _ _ _ hfuel
@@ -486,10 +173,11 @@ private theorem fbReachLoop_spec (G : StDAG V) {SX PY Covered : Finset V} {k : �
         have : y ∈ Ynew := (G.mem_fwdStep PY Xset y).2 ⟨hy, u, hu, huy⟩
         rw [hYemp] at this
         exact Finset.notMem_empty y this
-      have hloop_eq : G.fbReachLoop SX PY (fuel + 1) Xset Yset =
+      have hloop_eq : G.fbReachLoop tables SX PY (fuel + 1) Xset Yset =
           ⟨(Xset, ∅), (Xset.card * PY.card + PY.card) + 0 + 1⟩ := by
         unfold fbReachLoop
         dsimp only
+        rw [hfwd_eq]
         have hY' : G.fwdStep PY Xset = ∅ := hYemp
         simp [hY', hYset_emp]
       rw [hloop_eq]
@@ -525,11 +213,13 @@ private theorem fbReachLoop_spec (G : StDAG V) {SX PY Covered : Finset V} {k : �
         have huCov : u ∈ Covered := hCov v hvCov y hyPY hvy u (hXsub huX) huy
         exact Finset.disjoint_left.1 hXdisj huX huCov
       by_cases hstab : Xnew = Xset ∧ Ynew = Yset
-      · have hloop_eq : G.fbReachLoop SX PY (fuel + 1) Xset Yset =
+      · have hloop_eq : G.fbReachLoop tables SX PY (fuel + 1) Xset Yset =
             ⟨(Xnew, Ynew),
               (Xset.card * PY.card + PY.card) + (Ynew.card * SX.card + SX.card) + 1⟩ := by
           conv_lhs => unfold fbReachLoop
           dsimp only
+          rw [hfwd_eq]
+          simp only [hbwd_eq]
           change (if Xnew = Xset ∧ Ynew = Yset then
             (⟨(Xnew, Ynew), (Xset.card * PY.card + PY.card) +
               (if Ynew = ∅ then 0 else Ynew.card * SX.card + SX.card) + 1⟩ :
@@ -568,24 +258,25 @@ private theorem fbReachLoop_spec (G : StDAG V) {SX PY Covered : Finset V} {k : �
           intro y hy
           rcases (G.mem_fwdStep PY Xset y).1 hy with ⟨hyPY, x, hx, hxy⟩
           exact (G.mem_fwdStep PY Xnew y).2 ⟨hyPY, x, hX_sub_Xnew hx, hxy⟩
-        have hloop_eq : G.fbReachLoop SX PY (fuel + 1) Xset Yset =
+        have hloop_eq : G.fbReachLoop tables SX PY (fuel + 1) Xset Yset =
             (do
               TimeM.tick ((Xset.card * PY.card + PY.card) + (Ynew.card * SX.card + SX.card) + 1)
-              G.fbReachLoop SX PY fuel Xnew Ynew) := by
+              G.fbReachLoop tables SX PY fuel Xnew Ynew) := by
           conv_lhs => unfold fbReachLoop
           dsimp only
+          rw [hfwd_eq]
+          simp only [hbwd_eq]
           change (if Xnew = Xset ∧ Ynew = Yset then _
             else do
               TimeM.tick ((Xset.card * PY.card + PY.card) +
                 (if Ynew = ∅ then 0 else Ynew.card * SX.card + SX.card) + 1)
-              G.fbReachLoop SX PY fuel Xnew Ynew) = _
+              G.fbReachLoop tables SX PY fuel Xnew Ynew) = _
           simp [hstab, hYemp]
         have hstep' :
             (Xset.card * PY.card + PY.card) + (Ynew.card * SX.card + SX.card) + 1 ≤ C := by
           simpa [hYemp] using hstep_cost
         by_cases hXeq : Xnew = Xset
-        · -- `Xnew = Xset`, so `Ynew = fwdStep PY Xnew`, hence `bonus' = 1` suffices!
-          have hYeq_new : Ynew = G.fwdStep PY Xnew := by rw [hXeq]
+        · have hYeq_new : Ynew = G.fwdStep PY Xnew := by rw [hXeq]
           have hrec := ih Xnew Ynew 1 le_rfl (fun h ↦ absurd hYeq_new h) hXnew_sub hXnew_disj
             (Or.inr ⟨hYnew_sub_fwd, hXnew_def⟩) (by rw [hXeq]; omega)
           rw [hloop_eq]
@@ -593,21 +284,25 @@ private theorem fbReachLoop_spec (G : StDAG V) {SX PY Covered : Finset V} {k : �
           refine ⟨Finset.Subset.trans hX_sub_Xnew hrec.1, hrec.2.1, hrec.2.2.1, hrec.2.2.2.1,
             hrec.2.2.2.2.1, ?_⟩
           have hrt := hrec.2.2.2.2.2
-          have hcard_eq : (G.fbReachLoop SX PY fuel Xnew Ynew).ret.1.card - Xnew.card =
-              (G.fbReachLoop SX PY fuel Xnew Ynew).ret.1.card - Xset.card := by rw [hXeq]
+          have hcard_eq : (G.fbReachLoop tables SX PY fuel Xnew Ynew).ret.1.card - Xnew.card =
+              (G.fbReachLoop tables SX PY fuel Xnew Ynew).ret.1.card - Xset.card := by rw [hXeq]
           rw [hcard_eq] at hrt
-          have hsteps : 1 + ((G.fbReachLoop SX PY fuel Xnew Ynew).ret.1.card - Xset.card + 1) ≤
-              (G.fbReachLoop SX PY fuel Xnew Ynew).ret.1.card - Xset.card + bonus := by omega
+          have hsteps : 1 + ((G.fbReachLoop tables SX PY fuel Xnew Ynew).ret.1.card -
+              Xset.card + 1) ≤
+              (G.fbReachLoop tables SX PY fuel Xnew Ynew).ret.1.card - Xset.card + bonus := by
+            omega
           calc ((Xset.card * PY.card + PY.card) + (Ynew.card * SX.card + SX.card) + 1) +
-                (G.fbReachLoop SX PY fuel Xnew Ynew).time
-              ≤ 1 * C + ((G.fbReachLoop SX PY fuel Xnew Ynew).ret.1.card - Xset.card + 1) * C := by
+                (G.fbReachLoop tables SX PY fuel Xnew Ynew).time
+              ≤ 1 * C + ((G.fbReachLoop tables SX PY fuel Xnew Ynew).ret.1.card -
+                  Xset.card + 1) * C := by
                 rw [one_mul]; exact Nat.add_le_add hstep' hrt
-            _ = (1 + ((G.fbReachLoop SX PY fuel Xnew Ynew).ret.1.card - Xset.card + 1)) * C :=
+            _ = (1 + ((G.fbReachLoop tables SX PY fuel Xnew Ynew).ret.1.card -
+                  Xset.card + 1)) * C :=
                 (Nat.add_mul _ _ _).symm
-            _ ≤ ((G.fbReachLoop SX PY fuel Xnew Ynew).ret.1.card - Xset.card + bonus) * C :=
+            _ ≤ ((G.fbReachLoop tables SX PY fuel Xnew Ynew).ret.1.card -
+                  Xset.card + bonus) * C :=
                 Nat.mul_le_mul_right C hsteps
-        · -- `Xset ⊂ Xnew`, so `Xnew.card ≥ Xset.card + 1`, hence `bonus' = 2` fits!
-          have hlt : Xset.card < Xnew.card :=
+        · have hlt : Xset.card < Xnew.card :=
             Finset.card_lt_card (Finset.ssubset_iff_subset_ne.2 ⟨hX_sub_Xnew, Ne.symm hXeq⟩)
           have hXnew_le_SX : Xnew.card ≤ SX.card := Finset.card_le_card hXnew_sub
           have hrec := ih Xnew Ynew 2 (by omega) (fun _ ↦ le_rfl) hXnew_sub hXnew_disj
@@ -617,56 +312,72 @@ private theorem fbReachLoop_spec (G : StDAG V) {SX PY Covered : Finset V} {k : �
           refine ⟨Finset.Subset.trans hX_sub_Xnew hrec.1, hrec.2.1, hrec.2.2.1, hrec.2.2.2.1,
             hrec.2.2.2.2.1, ?_⟩
           have hrt := hrec.2.2.2.2.2
-          have hcard2 : Xnew.card ≤ (G.fbReachLoop SX PY fuel Xnew Ynew).ret.1.card :=
+          have hcard2 : Xnew.card ≤ (G.fbReachLoop tables SX PY fuel Xnew Ynew).ret.1.card :=
             Finset.card_le_card hrec.1
-          have hsteps : 1 + ((G.fbReachLoop SX PY fuel Xnew Ynew).ret.1.card - Xnew.card + 2) ≤
-              (G.fbReachLoop SX PY fuel Xnew Ynew).ret.1.card - Xset.card + bonus := by omega
+          have hsteps : 1 + ((G.fbReachLoop tables SX PY fuel Xnew Ynew).ret.1.card -
+              Xnew.card + 2) ≤
+              (G.fbReachLoop tables SX PY fuel Xnew Ynew).ret.1.card - Xset.card + bonus := by
+            omega
           calc ((Xset.card * PY.card + PY.card) + (Ynew.card * SX.card + SX.card) + 1) +
-                (G.fbReachLoop SX PY fuel Xnew Ynew).time
-              ≤ 1 * C + ((G.fbReachLoop SX PY fuel Xnew Ynew).ret.1.card - Xnew.card + 2) * C := by
+                (G.fbReachLoop tables SX PY fuel Xnew Ynew).time
+              ≤ 1 * C + ((G.fbReachLoop tables SX PY fuel Xnew Ynew).ret.1.card -
+                  Xnew.card + 2) * C := by
                 rw [one_mul]; exact Nat.add_le_add hstep' hrt
-            _ = (1 + ((G.fbReachLoop SX PY fuel Xnew Ynew).ret.1.card - Xnew.card + 2)) * C :=
+            _ = (1 + ((G.fbReachLoop tables SX PY fuel Xnew Ynew).ret.1.card -
+                  Xnew.card + 2)) * C :=
                 (Nat.add_mul _ _ _).symm
-            _ ≤ ((G.fbReachLoop SX PY fuel Xnew Ynew).ret.1.card - Xset.card + bonus) * C :=
+            _ ≤ ((G.fbReachLoop tables SX PY fuel Xnew Ynew).ret.1.card -
+                  Xset.card + bonus) * C :=
                 Nat.mul_le_mul_right C hsteps
 
 /-- Single closed-check step for a candidate component `(Xset, Yset)`. -/
-noncomputable def checkComponentTimed (G : StDAG V) (Xset Yset : Finset V) :
-    TimeM ℕ (List (Finset V)) :=
-  if 2 ≤ Xset.card ∧ 2 ≤ Yset.card then
-    let res := G.closedCheckTimed Xset Yset
-    ⟨if res.ret = true then [G.betweenVerts Xset Yset] else [], res.time⟩
-  else pure []
+noncomputable def checkComponentTimed (G : StDAG V) (tables : ReachTables V)
+    (Xset Yset : Finset V) : TimeM ℕ (List (Finset V)) := by
+  classical
+  exact
+    if 2 ≤ Xset.card ∧ 2 ≤ Yset.card then
+      let res := G.closedCheckTimedWith tables Xset Yset
+      ⟨if res.ret = true then [Xset.biUnion tables.fwReach ∩ Yset.biUnion tables.bwReach] else [],
+        res.time⟩
+    else pure []
 
 /-- Time bound for `checkComponentTimed`. -/
 private theorem checkComponentTimed_time_le (G : StDAG V) (Xset Yset : Finset V) :
-    (G.checkComponentTimed Xset Yset).time ≤ 8 * (Fintype.card V) ^ 2 := by
+    (G.checkComponentTimed (G.precomputeReachTimed).ret Xset Yset).time ≤
+      8 * (Fintype.card V) ^ 2 := by
   unfold checkComponentTimed
   split_ifs with h2
-  · exact G.closedCheckTimed_time_le Xset Yset
+  · rw [← G.closedCheckTimed_eq Xset Yset]
+    exact G.closedCheckTimed_time_le Xset Yset
   · simp
 
 /-- Outer while-loop of Algorithm 3 (`ClusterCheck`, `alg:clustercheck`, lines 5–30) in
 `TimeM ℕ`, returning the list of discovered cluster vertex sets. -/
-noncomputable def clusterCheckLoop (G : StDAG V) (SX PY : Finset V) :
+noncomputable def clusterCheckLoop (G : StDAG V) (tables : ReachTables V) (SX PY : Finset V) :
     ℕ → Finset V → TimeM ℕ (List (Finset V))
   | 0, _ => pure []
   | fuel + 1, covered => by
     classical
     exact
       if h : (SX \ covered).Nonempty then do
-        let xy ← G.fbReachLoop SX PY (SX.card + 2) {h.choose} ∅
-        let foundHere ← G.checkComponentTimed xy.1 xy.2
-        let rest ← G.clusterCheckLoop SX PY fuel (covered ∪ xy.1)
+        let xy ← G.fbReachLoop tables SX PY (SX.card + 2) {h.choose} ∅
+        let foundHere ← G.checkComponentTimed tables xy.1 xy.2
+        let rest ← G.clusterCheckLoop tables SX PY fuel (covered ∪ xy.1)
         pure (foundHere ++ rest)
       else pure []
+
+/-- **Algorithm 3 (`ClusterCheck`, `alg:clustercheck`, `main.tex:459-498`)** in `TimeM ℕ`
+parameterized by precomputed `ReachTables`. -/
+noncomputable def clusterCheckTimedWith (G : StDAG V) (tables : ReachTables V)
+    (X Y : Finset (V × V)) : TimeM ℕ (List (Finset V)) :=
+  G.clusterCheckLoop tables (endVerts X) (startVerts Y) (endVerts X).card ∅
 
 /-- **Algorithm 3 (`ClusterCheck`, `alg:clustercheck`, `main.tex:459-498`)** in `TimeM ℕ`:
 partitions `S_X` and `P_Y` into mutually reachable components and returns all closed clusters
 between MSPs `X` and `Y`. -/
 noncomputable def clusterCheckTimed (G : StDAG V) (X Y : Finset (V × V)) :
     TimeM ℕ (List (Finset V)) :=
-  G.clusterCheckLoop (endVerts X) (startVerts Y) (endVerts X).card ∅
+  G.clusterCheckTimedWith (G.precomputeReachTimed).ret X Y
 
 /-- Combined soundness and runtime invariant for `clusterCheckLoop`. -/
 private theorem clusterCheckLoop_time_and_sound (G : StDAG V) {SX PY : Finset V} {k : ℕ}
@@ -675,7 +386,7 @@ private theorem clusterCheckLoop_time_and_sound (G : StDAG V) {SX PY : Finset V}
       covered ⊆ SX →
       G.IsBipClosed SX PY covered →
       SX.card - covered.card ≤ fuel →
-      let r := G.clusterCheckLoop SX PY fuel covered
+      let r := G.clusterCheckLoop (G.precomputeReachTimed).ret SX PY fuel covered
       ((∀ u ∈ SX, ∀ v ∈ SX, G.predSet u = G.predSet v) →
        (∀ u ∈ PY, ∀ v ∈ PY, G.succSet u = G.succSet v) →
        Disjoint SX PY →
@@ -683,6 +394,9 @@ private theorem clusterCheckLoop_time_and_sound (G : StDAG V) {SX PY : Finset V}
       r.time ≤ (SX.card - covered.card) *
         (2 * (2 * k ^ 2 + 2 * k + 1) + 8 * (Fintype.card V) ^ 2) := by
   classical
+  have htab := G.precomputeReachTimed_spec
+  have hfw : (G.precomputeReachTimed).ret.fwReach = G.fwReach := by rw [htab]
+  have hbw : (G.precomputeReachTimed).ret.bwReach = G.bwReach := by rw [htab]
   intro fuel
   induction fuel with
   | zero =>
@@ -698,11 +412,12 @@ private theorem clusterCheckLoop_time_and_sound (G : StDAG V) {SX PY : Finset V}
       have hx_mem : x ∈ SX \ covered := hne.choose_spec
       have hxSX : x ∈ SX := (Finset.mem_sdiff.1 hx_mem).1
       have hxNotCov : x ∉ covered := (Finset.mem_sdiff.1 hx_mem).2
-      have hfb := fbReachLoop_spec G hSXk hPYk hclosed (SX.card + 2) {x} ∅ 2 (by omega)
+      have hfb := fbReachLoop_spec G (G.precomputeReachTimed).ret hfw hbw hSXk hPYk hclosed
+        (SX.card + 2) {x} ∅ 2 (by omega)
         (fun _ ↦ le_rfl) (Finset.singleton_subset_iff.2 hxSX)
         (Finset.disjoint_singleton_left.2 hxNotCov)
         (Or.inl ⟨rfl, Finset.card_singleton x⟩) (by omega)
-      set xy := (G.fbReachLoop SX PY (SX.card + 2) {x} ∅).ret
+      set xy := (G.fbReachLoop (G.precomputeReachTimed).ret SX PY (SX.card + 2) {x} ∅).ret
       set Xset := xy.1
       set Yset := xy.2
       have hx_in_X : x ∈ Xset := hfb.1 (Finset.mem_singleton_self x)
@@ -718,11 +433,13 @@ private theorem clusterCheckLoop_time_and_sound (G : StDAG V) {SX PY : Finset V}
       have hrec := ih (covered ∪ Xset) hcov'_sub hcov'_closed (by omega)
       set C := 2 * k ^ 2 + 2 * k + 1
       set n := Fintype.card V
-      have hfb_time : (G.fbReachLoop SX PY (SX.card + 2) {x} ∅).time ≤ (Xset.card + 1) * C := by
+      have hfb_time :
+          (G.fbReachLoop (G.precomputeReachTimed).ret SX PY (SX.card + 2) {x} ∅).time ≤
+            (Xset.card + 1) * C := by
         have h := hfb.2.2.2.2.2
         rw [Finset.card_singleton] at h
-        have hcard : (G.fbReachLoop SX PY (SX.card + 2) {x} ∅).ret.1.card - 1 + 2 =
-            Xset.card + 1 := by
+        have hcard : (G.fbReachLoop (G.precomputeReachTimed).ret SX PY
+            (SX.card + 2) {x} ∅).ret.1.card - 1 + 2 = Xset.card + 1 := by
           change Xset.card - 1 + 2 = Xset.card + 1
           omega
         rw [hcard] at h
@@ -738,6 +455,7 @@ private theorem clusterCheckLoop_time_and_sound (G : StDAG V) {SX PY : Finset V}
           · dsimp only at hhere
             split_ifs at hhere with hok
             · simp only [List.mem_singleton] at hhere
+              rw [hfw, hbw] at hhere
               rcases hfb.2.2.2.2.1 with hY0 | ⟨hYsub, hXY, hYX⟩
               · rw [hY0] at h2; simp at h2
               · have hXin : G.IsInTwins Xset :=
@@ -745,13 +463,18 @@ private theorem clusterCheckLoop_time_and_sound (G : StDAG V) {SX PY : Finset V}
                 have hYout : G.IsOutTwins Yset :=
                   ⟨h2.2, fun a ha b hb ↦ hPYout a (hYsub ha) b (hYsub hb)⟩
                 have hXYdisj : Disjoint Xset Yset := Disjoint.mono hfb.2.1 hYsub hdisj
+                rw [← G.closedCheckTimed_eq Xset Yset] at hok
+                have hbv : Xset.biUnion G.fwReach ∩ Yset.biUnion G.bwReach =
+                    G.betweenVerts Xset Yset := by
+                  ext w; simp [G.mem_betweenVerts]
+                rw [hbv] at hhere
                 exact hhere ▸ (G.closedCheckTimed_sound hXin hYout hXYdisj hXY hYX hok).2.2
             · simp at hhere
           · simp at hhere
         · exact hrec.1 hSXin hPYout hdisj V' hrest
       · simp only [TimeM.time_bind, TimeM.time_pure, add_zero]
-        have hcc_time : (G.checkComponentTimed Xset Yset).time ≤ 8 * n ^ 2 :=
-          G.checkComponentTimed_time_le Xset Yset
+        have hcc_time : (G.checkComponentTimed (G.precomputeReachTimed).ret Xset Yset).time ≤
+            8 * n ^ 2 := G.checkComponentTimed_time_le Xset Yset
         have hlocal : (Xset.card + 1) * C + 8 * n ^ 2 ≤ Xset.card * (2 * C + 8 * n ^ 2) := by
           have h1 : Xset.card + 1 ≤ 2 * Xset.card := by omega
           have h2 : (Xset.card + 1) * C ≤ (2 * Xset.card) * C := Nat.mul_le_mul_right C h1
@@ -763,9 +486,10 @@ private theorem clusterCheckLoop_time_and_sound (G : StDAG V) {SX PY : Finset V}
             Xset.card + (SX.card - (covered ∪ Xset).card) = SX.card - covered.card := by
           omega
         have hrt := hrec.2
-        calc (G.fbReachLoop SX PY (SX.card + 2) {x} ∅).time +
-              ((G.checkComponentTimed Xset Yset).time +
-                (G.clusterCheckLoop SX PY fuel (covered ∪ Xset)).time)
+        calc (G.fbReachLoop (G.precomputeReachTimed).ret SX PY (SX.card + 2) {x} ∅).time +
+              ((G.checkComponentTimed (G.precomputeReachTimed).ret Xset Yset).time +
+                (G.clusterCheckLoop (G.precomputeReachTimed).ret SX PY fuel
+                  (covered ∪ Xset)).time)
             ≤ ((Xset.card + 1) * C + 8 * n ^ 2) +
               (SX.card - (covered ∪ Xset).card) * (2 * C + 8 * n ^ 2) := by omega
           _ ≤ Xset.card * (2 * C + 8 * n ^ 2) +
@@ -799,15 +523,13 @@ For any MSPs `X, Y ∈ V^M`, `(G.clusterCheckTimed X Y).time ≤ 18 * k * n²` (
 theorem clusterCheckTimed_time_le (G : StDAG V) {X Y : Finset (V × V)}
     (hX : G.IsMSP X) (hY : G.IsMSP Y) :
     (G.clusterCheckTimed X Y).time ≤ 18 * G.maxSyncpointWidth * (Fintype.card V) ^ 2 := by
-  set k := G.maxSyncpointWidth
-  set n := Fintype.card V
+  set k := G.maxSyncpointWidth; set n := Fintype.card V
   have hSXk : (endVerts X).card ≤ k := G.card_endVerts_le_maxSyncpointWidth hX
   have hPYk : (startVerts Y).card ≤ k := G.card_startVerts_le_maxSyncpointWidth hY
   have hk_le_n : k ≤ n := G.maxSyncpointWidth_le_card
   have hn1 : 1 ≤ n := Fintype.card_pos_iff.2 G.nonempty_verts
-  have hspec := clusterCheckLoop_time_and_sound G hSXk hPYk
-    (endVerts X).card ∅ (Finset.empty_subset _) (fun _ h ↦ by simp at h) (by simp)
-  have h1 := hspec.2
+  have h1 := (clusterCheckLoop_time_and_sound G hSXk hPYk
+    (endVerts X).card ∅ (Finset.empty_subset _) (fun _ h ↦ by simp at h) (by simp)).2
   simp only [Finset.card_empty, Nat.sub_zero] at h1
   have hk2 : k ^ 2 ≤ n ^ 2 := Nat.pow_le_pow_left hk_le_n 2
   have hk_sq : k ≤ n ^ 2 := le_trans hk_le_n (by rw [sq]; exact Nat.le_mul_of_pos_left _ (by omega))
@@ -817,6 +539,23 @@ theorem clusterCheckTimed_time_le (G : StDAG V) {X Y : Finset (V × V)}
       ≤ (endVerts X).card * (2 * (2 * k ^ 2 + 2 * k + 1) + 8 * n ^ 2) := h1
     _ ≤ k * (18 * n ^ 2) := Nat.mul_le_mul hSXk hinner
     _ = 18 * k * n ^ 2 := by ring
+
+/-- Refined `15 * k * n²` bound for Algorithm 3 when `2 ≤ n`. -/
+private theorem clusterCheckTimed_time_le_fifteen (G : StDAG V) {X Y : Finset (V × V)}
+    (hn2 : 2 ≤ Fintype.card V) (hX : G.IsMSP X) (hY : G.IsMSP Y) :
+    (G.clusterCheckTimed X Y).time ≤ 15 * G.maxSyncpointWidth * (Fintype.card V) ^ 2 := by
+  set k := G.maxSyncpointWidth; set n := Fintype.card V
+  have hSXk : (endVerts X).card ≤ k := G.card_endVerts_le_maxSyncpointWidth hX
+  have hPYk : (startVerts Y).card ≤ k := G.card_startVerts_le_maxSyncpointWidth hY
+  have hk_le_n : k ≤ n := G.maxSyncpointWidth_le_card
+  have h1 := (clusterCheckLoop_time_and_sound G hSXk hPYk
+    (endVerts X).card ∅ (Finset.empty_subset _) (fun _ h ↦ by simp at h) (by simp)).2
+  simp only [Finset.card_empty, Nat.sub_zero] at h1
+  have hinner : 2 * (2 * k ^ 2 + 2 * k + 1) + 8 * n ^ 2 ≤ 15 * n ^ 2 := by nlinarith
+  calc (G.clusterCheckTimed X Y).time
+      ≤ (endVerts X).card * (2 * (2 * k ^ 2 + 2 * k + 1) + 8 * n ^ 2) := h1
+    _ ≤ k * (15 * n ^ 2) := Nat.mul_le_mul hSXk hinner
+    _ = 15 * k * n ^ 2 := by ring
 
 /-! ### Algorithm 2 (`FindAllMinClusters`, `alg:findallminclust`) & Theorem 1 (`thm:complexity`) -/
 
@@ -831,69 +570,25 @@ def IsRelevantMSPPath (G : StDAG V) (p : List G.MSP) : Prop :=
 /-- Bucket-sort a list of paths in increasing order of length across `0 .. maxLen`
 (matching `main.tex:425-427, 1099`). -/
 def sortByLengthUpTo {α : Type*} (maxLen : ℕ) (ps : List (List α)) : List (List α) :=
-  (List.range (maxLen + 1)).flatMap (fun len ↦ ps.filter (fun p ↦ p.length == len))
-
-/-- `sortByLengthUpTo` preserves membership (for paths of length `≤ maxLen`) and exact length. -/
-private theorem sortByLengthUpTo_spec {α : Type*} (maxLen : ℕ) (ps : List (List α))
-    (hbound : ∀ p ∈ ps, p.length ≤ maxLen) :
-    (∀ p, p ∈ sortByLengthUpTo maxLen ps ↔ p ∈ ps) ∧
-    (sortByLengthUpTo maxLen ps).length = ps.length := by
-  constructor
-  · intro p
-    simp only [sortByLengthUpTo, List.mem_flatMap, List.mem_range, List.mem_filter, beq_iff_eq]
-    constructor
-    · rintro ⟨_, _, hp, _⟩; exact hp
-    · intro hp
-      exact ⟨p.length, Nat.lt_succ_of_le (hbound p hp), hp, rfl⟩
-  · induction ps with
-    | nil => simp [sortByLengthUpTo]
-    | cons a rest ih =>
-      have hba : a.length ≤ maxLen := hbound a List.mem_cons_self
-      have hbr : ∀ p ∈ rest, p.length ≤ maxLen := fun p hp ↦ hbound p (List.mem_cons_of_mem a hp)
-      have hih := ih hbr
-      simp only [sortByLengthUpTo, List.length_flatMap, List.length_cons] at hih ⊢
-      have hmap : ((List.range (maxLen + 1)).map
-          (fun len ↦ ((a :: rest).filter (fun p ↦ p.length == len)).length)).sum =
-          ((List.range (maxLen + 1)).map
-            (fun len ↦ (if a.length = len then 1 else 0) +
-              (rest.filter (fun p ↦ p.length == len)).length)).sum := by
-        congr 1
-        refine List.map_congr_left fun len _ ↦ ?_
-        simp only [List.filter_cons, beq_iff_eq]
-        split_ifs <;> simp [Nat.add_comm]
-      rw [hmap]
-      have hsplit : ∀ (ls : List ℕ),
-          (ls.map (fun len ↦ (if a.length = len then 1 else 0) +
-            (rest.filter (fun p ↦ p.length == len)).length)).sum =
-          (ls.map (fun len ↦ if a.length = len then 1 else 0)).sum +
-          (ls.map (fun len ↦ (rest.filter (fun p ↦ p.length == len)).length)).sum := by
-        intro ls
-        induction ls with
-        | nil => simp
-        | cons x xs ihx => simp [ihx]; omega
-      rw [hsplit, hih]
-      have hone : ((List.range (maxLen + 1)).map (fun len ↦ if a.length = len then 1 else 0)).sum =
-          1 := by
-        rw [← List.sum_toFinset _ List.nodup_range]
-        have hmem : a.length ∈ (List.range (maxLen + 1)).toFinset := by
-          simp [Nat.lt_succ_of_le hba]
-        rw [Finset.sum_ite_eq _ a.length (fun _ ↦ 1)]
-        simp [hmem]
-      omega
+  (sortByLengthUpToTimed maxLen ps).ret
 
 /-- Guarded single-pair cluster check used inside Algorithm 2 (line 13 of `alg:findallminclust`). -/
-noncomputable def checkMSPPairTimed (G : StDAG V) (X Y : G.MSP) : TimeM ℕ (List (Finset V)) := by
+noncomputable def checkMSPPairTimed (G : StDAG V) (tables : ReachTables V) (X Y : G.MSP) :
+    TimeM ℕ (List (Finset V)) := by
   classical
   exact
     if 2 ≤ (endVerts X.1).card ∧ 2 ≤ (startVerts Y.1).card ∧
         Disjoint (endVerts X.1) (startVerts Y.1) then
-      G.clusterCheckTimed X.1 Y.1
+      G.clusterCheckTimedWith tables X.1 Y.1
     else pure []
 
 /-- Main loop of Algorithm 2 (`FindAllMinClusters`, `alg:findallminclust`, lines 7–19) in
-`TimeM ℕ`, processing relevant MSP-paths in order of increasing length with amortized
-superpath deletion (`List.IsInfix`, `main.tex:526`). -/
-noncomputable def findAllMinClustersLoop (G : StDAG V) (allRel : Finset (List G.MSP)) :
+`TimeM ℕ`, processing relevant MSP-paths in order of increasing length with Section 4.3
+pointer-and-separator superpath deletion (`deleteSuperpathsTimed`, `main.tex:523-537`). -/
+noncomputable def findAllMinClustersLoop (G : StDAG V) [Fintype G.MSP] [DecidableEq G.MSP]
+    (tables : ReachTables V) (idx : SuperpathIndex G.MSP)
+    (hptrs_len : ∀ q, (idx.downPtrs q).length ≤ Fintype.card G.MSP)
+    (allPaths : Finset (List G.MSP)) :
     List (List G.MSP) → Finset (List G.MSP) → TimeM ℕ (List (Finset V))
   | [], _ => pure []
   | p :: ps, deleted => by
@@ -901,123 +596,200 @@ noncomputable def findAllMinClustersLoop (G : StDAG V) (allRel : Finset (List G.
     exact
       if p ∈ deleted then do
         TimeM.tick 1
-        G.findAllMinClustersLoop allRel ps deleted
+        G.findAllMinClustersLoop tables idx hptrs_len allPaths ps deleted
       else if hne : p ≠ [] then do
         TimeM.tick 1
-        let foundClusters ← G.checkMSPPairTimed (p.head hne) (p.getLast hne)
-        let newDeleted :=
-          if foundClusters.isEmpty then ∅
-          else (allRel \ deleted).filter (fun q ↦ p.IsInfix q)
-        TimeM.tick newDeleted.card
-        let rest ← G.findAllMinClustersLoop allRel ps (deleted ∪ newDeleted)
+        let foundClusters ← G.checkMSPPairTimed tables (p.head hne) (p.getLast hne)
+        let deleted' ←
+          if foundClusters.isEmpty then pure deleted
+          else deleteSuperpathsTimed idx hptrs_len allPaths p deleted
+        let rest ← G.findAllMinClustersLoop tables idx hptrs_len allPaths ps deleted'
         pure (foundClusters ++ rest)
       else
-        G.findAllMinClustersLoop allRel ps deleted
+        G.findAllMinClustersLoop tables idx hptrs_len allPaths ps deleted
 
 /-- **Algorithm 2 (`FindAllMinClusters`, `alg:findallminclust`, `main.tex:417-446`)** in
 `TimeM ℕ`:
 1. Precomputes topological order and reachability tables (`O(n²)`).
-2. Runs Algorithm 5 (`computeAllVertexPathsTimed`) on the MSP-DAG `G^M` (`O(N · 2^N)`).
+2. Runs Algorithm 5 augmented with Section 4.3 pointers/separators
+   (`computeSuperpathIndexTimed G.mspDigraph`, `O(N · 2^N)`).
 3. Filters relevant MSP-paths (FSP/FHSP start to FSP/BHSP end, edge-length `≥ 1`),
-   bucket-sorted by increasing length.
+   bucket-sorted by increasing length (`sortByLengthUpToTimed`).
 4. Sweeps all relevant MSP-paths calling `ClusterCheck` (`Algorithm 3`) and deleting
-   superpaths of successful paths. -/
+   superpaths of successful paths via `deleteSuperpathsTimed`. -/
 noncomputable def findAllMinClustersTimed (G : StDAG V) : TimeM ℕ (List (Finset V)) := by
   classical
   let _ : Fintype G.MSP := Fintype.ofFinite G.MSP
   exact do
-    G.precomputeReachTimed
-    let _ ← computeAllVertexPathsTimed G.mspDigraph
-    let nontrivial := allNontrivialVertexPaths G.mspDigraph
-    let relevant := nontrivial.filter (fun p ↦ decide (G.IsRelevantMSPPath p))
-    TimeM.tick (nontrivial.length + relevant.length)
-    let ordered := sortByLengthUpTo (Fintype.card G.MSP) relevant
-    G.findAllMinClustersLoop relevant.toFinset ordered ∅
+    let tables ← G.precomputeReachTimed
+    let idx ← computeSuperpathIndexTimed G.mspDigraph
+    if hptrs_len : ∀ q, (idx.downPtrs q).length ≤ Fintype.card G.MSP then
+      let allList := Finset.univ.toList.flatMap idx.pathsTo
+      let nontrivial := allList.filter (fun p ↦ 2 ≤ p.length)
+      let relevant := nontrivial.filter (fun p ↦ decide (G.IsRelevantMSPPath p))
+      TimeM.tick (nontrivial.length + relevant.length)
+      let ordered ← sortByLengthUpToTimed (Fintype.card G.MSP) relevant
+      G.findAllMinClustersLoop tables idx hptrs_len allList.toFinset ordered ∅
+    else pure []
 
-/-- Soundness and amortized time bound for `findAllMinClustersLoop`. -/
-private theorem findAllMinClustersLoop_spec (G : StDAG V) (allRel : Finset (List G.MSP)) :
-    ∀ (ps : List (List G.MSP)) (deleted : Finset (List G.MSP)),
-      deleted ⊆ allRel →
-      (∀ p ∈ ps, G.IsRelevantMSPPath p) →
-      let r := G.findAllMinClustersLoop allRel ps deleted
-      (∀ V' ∈ r.ret, G.IsCluster V') ∧
-      r.time ≤ ps.length * (1 + 18 * G.maxSyncpointWidth * (Fintype.card V) ^ 2) +
-        (allRel.card - deleted.card) := by
+/-- Soundness and amortized pointer/separator time bound for `findAllMinClustersLoop`. -/
+private theorem findAllMinClustersLoop_spec (G : StDAG V) [Fintype G.MSP] [DecidableEq G.MSP]
+    [DecidableRel G.mspDigraph.Adj]
+    (allPaths : Finset (List G.MSP))
+    (hall_iff : ∀ q, q ∈ allPaths ↔ StDAG.IsVertexPath G.mspDigraph q)
+    (C_cc : ℕ)
+    (hcc : ∀ X Y : G.MSP,
+      (G.checkMSPPairTimed (G.precomputeReachTimed).ret X Y).time ≤ C_cc)
+    (ps : List (List G.MSP)) (deleted : Finset (List G.MSP))
+    (hdel_sub : deleted ⊆ allPaths)
+    (hdel_closed : ∀ d ∈ deleted,
+      ∀ q' ∈ (computeSuperpathIndexTimed G.mspDigraph).ret.downPtrs d, q' ∈ deleted)
+    (hps_rel : ∀ p ∈ ps, G.IsRelevantMSPPath p)
+    (hps_vp : ∀ p ∈ ps, StDAG.IsVertexPath G.mspDigraph p) :
+    let idx := (computeSuperpathIndexTimed G.mspDigraph).ret
+    let hptrs_len := (computeSuperpathIndexTimed_spec G.mspDigraph G.mspDigraph_acyclic).2.2.2.2.2
+    let r := G.findAllMinClustersLoop (G.precomputeReachTimed).ret idx hptrs_len
+      allPaths ps deleted
+    (∀ V' ∈ r.ret, G.IsCluster V') ∧
+    r.time ≤ ps.length * (1 + C_cc) +
+      (ps.length + 3 * (ps.map (fun p ↦ (scanBlock p.length (idx.suffixMap p)).length)).sum) +
+      (2 * Fintype.card G.MSP + 2) * (allPaths.card - deleted.card) := by
   classical
-  intro ps
-  induction ps with
-  | nil =>
-    intro deleted _ _
-    simp [findAllMinClustersLoop]
+  induction ps generalizing deleted with
+  | nil => simp [findAllMinClustersLoop]
   | cons p ps ih =>
-    intro deleted hdel_sub hps_rel
     have hp_rel : G.IsRelevantMSPPath p := hps_rel p List.mem_cons_self
-    have hps_tail : ∀ q ∈ ps, G.IsRelevantMSPPath q := fun q hq ↦
-      hps_rel q (List.mem_cons_of_mem p hq)
-    unfold findAllMinClustersLoop
+    have hp_vp : StDAG.IsVertexPath G.mspDigraph p := hps_vp p List.mem_cons_self
+    have hps_tail_rel : ∀ q ∈ ps, G.IsRelevantMSPPath q :=
+      fun q hq ↦ hps_rel q (List.mem_cons_of_mem p hq)
+    have hps_tail_vp : ∀ q ∈ ps, StDAG.IsVertexPath G.mspDigraph q :=
+      fun q hq ↦ hps_vp q (List.mem_cons_of_mem p hq)
+    dsimp only
+    rw [findAllMinClustersLoop.eq_def]
     dsimp only
     split_ifs with hpd hne
-    · have hrec := ih deleted hdel_sub hps_tail
-      simp only [TimeM.ret_bind, TimeM.time_bind, TimeM.time_tick, List.length_cons]
+    · have hrec := ih deleted hdel_sub hdel_closed hps_tail_rel hps_tail_vp
+      simp only [TimeM.ret_bind, TimeM.time_bind, TimeM.time_tick, List.length_cons,
+        List.map_cons, List.sum_cons]
       refine ⟨hrec.1, ?_⟩
       have hrt := hrec.2
-      have hmul : (ps.length + 1) * (1 + 18 * G.maxSyncpointWidth * (Fintype.card V) ^ 2) =
-          (1 + 18 * G.maxSyncpointWidth * (Fintype.card V) ^ 2) +
-          ps.length * (1 + 18 * G.maxSyncpointWidth * (Fintype.card V) ^ 2) := by ring
+      have hmul : (ps.length + 1) * (1 + C_cc) = (1 + C_cc) + ps.length * (1 + C_cc) := by ring
       omega
-    · rcases hp_rel with ⟨hne', _, hXA, hYB⟩
+    · rcases hp_rel with ⟨_, _, hXA, hYB⟩
       set X := p.head hne
       set Y := p.getLast hne
-      set fc := (G.checkMSPPairTimed X Y).ret
-      set nd : Finset (List G.MSP) :=
-        if fc.isEmpty then ∅ else (allRel \ deleted).filter (fun q ↦ p.IsInfix q)
-      have hnd_sub : nd ⊆ allRel \ deleted := by
-        intro q hq
-        dsimp [nd] at hq
-        split_ifs at hq
-        · exact absurd hq (Finset.notMem_empty q)
-        · exact (Finset.mem_filter.1 hq).1
-      have hnd_disj : Disjoint deleted nd := by
-        rw [Finset.disjoint_left]
-        intro q hqd hqn
-        exact (Finset.mem_sdiff.1 (hnd_sub hqn)).2 hqd
-      have hdel'_sub : deleted ∪ nd ⊆ allRel :=
-        Finset.union_subset hdel_sub (Finset.Subset.trans hnd_sub Finset.sdiff_subset)
-      have hdel'_card : (deleted ∪ nd).card = deleted.card + nd.card :=
-        Finset.card_union_of_disjoint hnd_disj
-      have hdel'_le : deleted.card + nd.card ≤ allRel.card :=
-        hdel'_card ▸ Finset.card_le_card hdel'_sub
-      have hrec := ih (deleted ∪ nd) hdel'_sub hps_tail
-      have hfc_sound : ∀ V' ∈ fc, G.IsCluster V' := by
+      have hfc_sound : ∀ V' ∈ (G.checkMSPPairTimed (G.precomputeReachTimed).ret X Y).ret,
+          G.IsCluster V' := by
         intro V' hV'
-        dsimp [fc] at hV'
         unfold checkMSPPairTimed at hV'
         split_ifs at hV' with hcond
         · exact G.clusterCheckTimed_sound hXA hYB hcond.2.2 V' hV'
         · simp at hV'
-      have hfc_time :
-          (G.checkMSPPairTimed X Y).time ≤ 18 * G.maxSyncpointWidth * (Fintype.card V) ^ 2 := by
-        unfold checkMSPPairTimed
-        split_ifs
-        · exact G.clusterCheckTimed_time_le X.2 Y.2
-        · simp
-      constructor
-      · intro V' hV'
-        simp only [TimeM.ret_bind, TimeM.ret_pure, List.mem_append] at hV'
-        rcases hV' with h1 | h2
-        · exact hfc_sound V' h1
-        · exact hrec.1 V' h2
-      · simp only [TimeM.time_bind, TimeM.time_tick, TimeM.time_pure, add_zero, List.length_cons]
-        change 1 + ((G.checkMSPPairTimed X Y).time +
-          (nd.card + (G.findAllMinClustersLoop allRel ps (deleted ∪ nd)).time)) ≤ _
-        have hrt := hrec.2
-        rw [hdel'_card] at hrt
-        have hmul : (ps.length + 1) * (1 + 18 * G.maxSyncpointWidth * (Fintype.card V) ^ 2) =
-            (1 + 18 * G.maxSyncpointWidth * (Fintype.card V) ^ 2) +
-            ps.length * (1 + 18 * G.maxSyncpointWidth * (Fintype.card V) ^ 2) := by ring
-        omega
+      have hfc_time := hcc X Y
+      by_cases hemp : (G.checkMSPPairTimed (G.precomputeReachTimed).ret X Y).ret.isEmpty = true
+      · have hrec := ih deleted hdel_sub hdel_closed hps_tail_rel hps_tail_vp
+        simp only [TimeM.ret_bind, TimeM.time_bind, TimeM.time_tick, hemp, ↓reduceIte,
+          TimeM.ret_pure, TimeM.time_pure, zero_add, List.length_cons, List.map_cons,
+          List.sum_cons]
+        refine ⟨fun V' hV' ↦ ?_, ?_⟩
+        · rcases List.mem_append.1 hV' with h1 | h2
+          · exact hfc_sound V' h1
+          · exact hrec.1 V' h2
+        · have hrt := hrec.2
+          have hmul : (ps.length + 1) * (1 + C_cc) = (1 + C_cc) + ps.length * (1 + C_cc) := by
+            ring
+          omega
+      · have hd := deleteSuperpathsTimed_spec G.mspDigraph G.mspDigraph_acyclic allPaths
+          hall_iff hp_vp hdel_sub hdel_closed
+        set hptrs := (computeSuperpathIndexTimed_spec G.mspDigraph G.mspDigraph_acyclic).2.2.2.2.2
+        set del := deleteSuperpathsTimed (computeSuperpathIndexTimed G.mspDigraph).ret
+          hptrs allPaths p deleted
+        have hrec := ih del.ret hd.2.1 hd.2.2.1 hps_tail_rel hps_tail_vp
+        have hdel_le_del' : deleted.card ≤ del.ret.card := by
+          refine Finset.card_le_card ?_
+          rw [hd.1]
+          exact Finset.subset_union_left
+        have hdel'_le_all : del.ret.card ≤ allPaths.card := Finset.card_le_card hd.2.1
+        have htelescope :
+            (2 * Fintype.card G.MSP + 2) * (del.ret.card - deleted.card) +
+            (2 * Fintype.card G.MSP + 2) * (allPaths.card - del.ret.card) =
+            (2 * Fintype.card G.MSP + 2) * (allPaths.card - deleted.card) := by
+          rw [← Nat.mul_add, show (del.ret.card - deleted.card) + (allPaths.card - del.ret.card) =
+            allPaths.card - deleted.card by omega]
+        simp only [TimeM.ret_bind, TimeM.time_bind, TimeM.time_tick, TimeM.time_pure, add_zero,
+          hemp, Bool.false_eq_true, ↓reduceIte, List.length_cons, List.map_cons, List.sum_cons]
+        refine ⟨fun V' hV' ↦ ?_, ?_⟩
+        · rcases List.mem_append.1 hV' with h1 | h2
+          · exact hfc_sound V' h1
+          · exact hrec.1 V' h2
+        · have hrt := hrec.2
+          have hdt := hd.2.2.2
+          dsimp only [del] at *
+          have hmul : (ps.length + 1) * (1 + C_cc) = (1 + C_cc) + ps.length * (1 + C_cc) := by
+            ring
+          omega
     · rcases hp_rel with ⟨hne', _, _, _⟩
       exact absurd hne' hne
+
+private theorem allList_props (G : StDAG V) [Fintype G.MSP] [DecidableEq G.MSP]
+    [DecidableRel G.mspDigraph.Adj] [DecidablePred G.IsRelevantMSPPath] :
+    let idx := (computeSuperpathIndexTimed G.mspDigraph).ret
+    let allList := Finset.univ.toList.flatMap idx.pathsTo
+    let nontrivial := allList.filter (fun p ↦ 2 ≤ p.length)
+    let relevant := nontrivial.filter (fun p ↦ decide (G.IsRelevantMSPPath p))
+    allList.Nodup ∧
+    (∀ q, q ∈ allList.toFinset ↔ StDAG.IsVertexPath G.mspDigraph q) ∧
+    nontrivial.length ≤ 2 ^ Fintype.card G.MSP ∧
+    allList.toFinset.card ≤ 2 ^ Fintype.card G.MSP ∧
+    (∀ p ∈ relevant, p.length ≤ Fintype.card G.MSP) ∧
+    (∀ p ∈ relevant, G.IsRelevantMSPPath p) ∧
+    (∀ p ∈ relevant, StDAG.IsVertexPath G.mspDigraph p) := by
+  classical
+  have hspec := computeSuperpathIndexTimed_spec G.mspDigraph G.mspDigraph_acyclic
+  have htopo := isTopologicalOrder_dagTopoOrder G.mspDigraph G.mspDigraph_acyclic
+  set idx := (computeSuperpathIndexTimed G.mspDigraph).ret
+  set allList := Finset.univ.toList.flatMap idx.pathsTo
+  set nontrivial := allList.filter (fun p ↦ 2 ≤ p.length)
+  set relevant := nontrivial.filter (fun p ↦ decide (G.IsRelevantMSPPath p))
+  have hall_nd : allList.Nodup := by
+    rw [List.nodup_flatMap]
+    refine ⟨fun v _ ↦ (hspec.1 v).1, ?_⟩
+    refine (Finset.nodup_toList Finset.univ).pairwise_of_forall_ne fun u _ v _ huv p hpu hpv ↦ ?_
+    have hu := ((hspec.1 u).2 p).1 hpu
+    have hv := ((hspec.1 v).2 p).1 hpv
+    exact huv (Option.some.inj (hu.2.symm.trans hv.2))
+  have hall_iff : ∀ q, q ∈ allList.toFinset ↔ StDAG.IsVertexPath G.mspDigraph q := by
+    intro q
+    simp only [allList, List.mem_toFinset, List.mem_flatMap, Finset.mem_toList, Finset.mem_univ,
+      true_and]
+    constructor
+    · rintro ⟨v, hv⟩
+      exact (((hspec.1 v).2 q).1 hv).1
+    · intro hq
+      refine ⟨q.getLast hq.ne_nil, ((hspec.1 _).2 q).2 ⟨hq, List.getLast?_eq_some_getLast _⟩⟩
+  have hvp_le : (allVertexPaths G.mspDigraph).length ≤ 2 ^ Fintype.card G.MSP :=
+    le_trans (length_allVertexPaths_le G.mspDigraph G.mspDigraph_acyclic) (Nat.sub_le _ _)
+  have hall_card : allList.toFinset.card ≤ 2 ^ Fintype.card G.MSP := by
+    have heq : allList.toFinset = (allVertexPaths G.mspDigraph).toFinset := by
+      ext q
+      rw [hall_iff q, List.mem_toFinset,
+        (allVertexPaths_nodup_and_mem G.mspDigraph G.mspDigraph_acyclic).2 q]
+    rw [heq]
+    exact le_trans (List.toFinset_card_le _) hvp_le
+  have hnt_le : nontrivial.length ≤ 2 ^ Fintype.card G.MSP := by
+    have hnd : nontrivial.Nodup := hall_nd.filter _
+    rw [← List.toFinset_card_of_nodup hnd]
+    refine le_trans (Finset.card_le_card ?_) hall_card
+    intro p hp
+    exact List.mem_toFinset.2 (List.mem_filter.1 (List.mem_toFinset.1 hp)).1
+  refine ⟨hall_nd, hall_iff, hnt_le, hall_card, fun p hp ↦ ?_, fun p hp ↦ ?_, fun p hp ↦ ?_⟩
+  · have hp_nt : p ∈ nontrivial := (List.mem_filter.1 hp).1
+    have hp_vp : StDAG.IsVertexPath G.mspDigraph p :=
+      (hall_iff p).1 (List.mem_toFinset.2 (List.mem_filter.1 hp_nt).1)
+    rw [← List.toFinset_card_of_nodup (nodup_of_isVertexPath htopo hp_vp)]
+    exact Finset.card_le_univ _
+  · exact of_decide_eq_true (List.mem_filter.1 hp).2
+  · exact (hall_iff p).1 (List.mem_toFinset.2 (List.mem_filter.1 (List.mem_filter.1 hp).1).1)
 
 /-- **Soundness of Algorithm 2 (`FindAllMinClusters`)**:
 Every vertex set emitted by `findAllMinClustersTimed G` induces a genuine cluster of `G`. -/
@@ -1025,28 +797,41 @@ theorem findAllMinClustersTimed_sound (G : StDAG V) :
     ∀ V' ∈ (G.findAllMinClustersTimed).ret, G.IsCluster V' := by
   classical
   let _ : Fintype G.MSP := Fintype.ofFinite G.MSP
-  set nontrivial := allNontrivialVertexPaths G.mspDigraph
+  have hprops := G.allList_props
+  set idx := (computeSuperpathIndexTimed G.mspDigraph).ret
+  have hptrs_len := (computeSuperpathIndexTimed_spec G.mspDigraph G.mspDigraph_acyclic).2.2.2.2.2
+  set allList := Finset.univ.toList.flatMap idx.pathsTo
+  set nontrivial := allList.filter (fun p ↦ 2 ≤ p.length)
   set relevant := nontrivial.filter (fun p ↦ decide (G.IsRelevantMSPPath p))
-  have hbound : ∀ p ∈ relevant, p.length ≤ Fintype.card G.MSP := by
-    intro p hp
-    have hp_nt : p ∈ nontrivial := (List.mem_filter.1 hp).1
-    have hp_vp : StDAG.IsVertexPath G.mspDigraph p :=
-      ((mem_allNontrivialVertexPaths_iff G.mspDigraph G.mspDigraph_acyclic p).1 hp_nt).1
-    have htopo := isTopologicalOrder_dagTopoOrder G.mspDigraph G.mspDigraph_acyclic
-    have hnd := nodup_of_isVertexPath htopo hp_vp
-    rw [← List.toFinset_card_of_nodup hnd]
-    exact Finset.card_le_univ _
-  have hord := sortByLengthUpTo_spec (Fintype.card G.MSP) relevant hbound
-  have hrel_ord : ∀ p ∈ sortByLengthUpTo (Fintype.card G.MSP) relevant, G.IsRelevantMSPPath p := by
-    intro p hp
-    have hpr : p ∈ relevant := (hord.1 p).1 hp
-    exact of_decide_eq_true (List.mem_filter.1 hpr).2
-  have hloop := G.findAllMinClustersLoop_spec relevant.toFinset
-    (sortByLengthUpTo (Fintype.card G.MSP) relevant) ∅ (Finset.empty_subset _) hrel_ord
+  have hord := sortByLengthUpToTimed_spec (Fintype.card G.MSP) relevant hprops.2.2.2.2.1
+  have hcc : ∀ X Y : G.MSP,
+      (G.checkMSPPairTimed (G.precomputeReachTimed).ret X Y).time ≤
+        18 * G.maxSyncpointWidth * (Fintype.card V) ^ 2 := by
+    intro X Y; unfold checkMSPPairTimed
+    split_ifs
+    · exact G.clusterCheckTimed_time_le X.2 Y.2
+    · simp
+  have hloop := G.findAllMinClustersLoop_spec allList.toFinset hprops.2.1 _ hcc
+    (sortByLengthUpToTimed (Fintype.card G.MSP) relevant).ret ∅
+    (Finset.empty_subset _) (fun _ h ↦ by simp at h)
+    (fun p hp ↦ hprops.2.2.2.2.2.1 p ((hord.1 p).1 hp))
+    (fun p hp ↦ hprops.2.2.2.2.2.2 p ((hord.1 p).1 hp))
   intro V' hV'
   unfold findAllMinClustersTimed at hV'
   simp only [TimeM.ret_bind] at hV'
-  exact hloop.1 V' hV'
+  split_ifs at hV' with hlen
+  · simp only [TimeM.ret_bind] at hV'
+    exact hloop.1 V' hV'
+  · exact absurd hptrs_len hlen
+
+/-- Every call to `findAllMinClustersTimed` takes strictly positive time. -/
+theorem findAllMinClustersTimed_time_pos (G : StDAG V) :
+    0 < (G.findAllMinClustersTimed).time := by
+  classical
+  have hpre : 0 < G.precomputeReachTimed.time := G.precomputeReachTimed_time_pos
+  unfold findAllMinClustersTimed
+  simp only [TimeM.time_bind]
+  omega
 
 /-- **Theorem 1 (`thm:complexity`, `main.tex:655-665`)**:
 Given a nontrivial non-redundant st-DAG `G = (V, E)` and its associated MSP-DAG `G^M`,
@@ -1064,104 +849,106 @@ theorem theorem_complexity (G : StDAG V) (hnr : G.IsNonRedundant) (hst : G.s ≠
   set k := G.maxSyncpointWidth
   have hcardMSP : Fintype.card G.MSP = N := G.card_msp_eq_mspCount
   have hNk : 1 ≤ k ∧ N < k * n ^ 2 := G.mspCount_lt_width_mul_sq hnr hst
-  have hn1 : 1 ≤ n := Fintype.card_pos_iff.2 G.nonempty_verts
+  have hn2 : 2 ≤ n := by
+    have : ({G.s, G.t} : Finset V).card ≤ n := Finset.card_le_univ _
+    rwa [Finset.card_pair hst] at this
+  have h4 : 4 ≤ n ^ 2 := by nlinarith
+  have hkn2_ge4 : 4 ≤ k * n ^ 2 := by nlinarith
+  have hN1_le_kn2 : N + 1 ≤ k * n ^ 2 := by omega
   have hpow : 1 ≤ 2 ^ N := Nat.one_le_pow N 2 (by omega)
-  have hkn2_pos : 1 ≤ k * n ^ 2 := by
-    have : 1 ≤ n ^ 2 := by rw [sq]; exact Nat.mul_pos (by omega) (by omega)
-    exact Nat.mul_pos hNk.1 this
-  set nontrivial := allNontrivialVertexPaths G.mspDigraph
+  have hNp1_pow : N + 1 ≤ 2 ^ N := by
+    clear h4 hkn2_ge4 hN1_le_kn2 hNk hpow hcardMSP
+    induction N with
+    | zero => simp
+    | succ m ih => rw [pow_succ]; omega
+  have hprops := G.allList_props
+  set idx := (computeSuperpathIndexTimed G.mspDigraph).ret
+  have hptrs_len := (computeSuperpathIndexTimed_spec G.mspDigraph G.mspDigraph_acyclic).2.2.2.2.2
+  set allList := Finset.univ.toList.flatMap idx.pathsTo
+  set nontrivial := allList.filter (fun p ↦ 2 ≤ p.length)
   set relevant := nontrivial.filter (fun p ↦ decide (G.IsRelevantMSPPath p))
-  have hnt_le : nontrivial.length ≤ 2 ^ N := by
-    have h := length_allNontrivialVertexPaths_le G.mspDigraph G.mspDigraph_acyclic
-    rw [hcardMSP] at h
-    exact le_trans h (Nat.sub_le _ _)
-  have hrel_le_nt : relevant.length ≤ nontrivial.length := List.length_filter_le _ _
-  have hrel_le : relevant.length ≤ 2 ^ N := le_trans hrel_le_nt hnt_le
-  have hrel_card_le : relevant.toFinset.card ≤ 2 ^ N :=
-    le_trans (List.toFinset_card_le relevant) hrel_le
-  have hbound : ∀ p ∈ relevant, p.length ≤ Fintype.card G.MSP := by
-    intro p hp
-    have hp_nt : p ∈ nontrivial := (List.mem_filter.1 hp).1
-    have hp_vp : StDAG.IsVertexPath G.mspDigraph p :=
-      ((mem_allNontrivialVertexPaths_iff G.mspDigraph G.mspDigraph_acyclic p).1 hp_nt).1
-    have htopo := isTopologicalOrder_dagTopoOrder G.mspDigraph G.mspDigraph_acyclic
-    have hnd := nodup_of_isVertexPath htopo hp_vp
-    rw [← List.toFinset_card_of_nodup hnd]
-    exact Finset.card_le_univ _
-  have hord := sortByLengthUpTo_spec (Fintype.card G.MSP) relevant hbound
-  have hrel_ord : ∀ p ∈ sortByLengthUpTo (Fintype.card G.MSP) relevant, G.IsRelevantMSPPath p := by
-    intro p hp
-    exact of_decide_eq_true (List.mem_filter.1 ((hord.1 p).1 hp)).2
-  have hloop := G.findAllMinClustersLoop_spec relevant.toFinset
-    (sortByLengthUpTo (Fintype.card G.MSP) relevant) ∅ (Finset.empty_subset _) hrel_ord
-  have hpre : G.precomputeReachTimed.time ≤ 7 * n ^ 2 := G.precomputeReachTimed_time_le
-  have hvpaths : (computeAllVertexPathsTimed G.mspDigraph).time ≤ 2 * N * 2 ^ N := by
-    have h := computeAllVertexPathsTimed_time_le_two_mul G.mspDigraph G.mspDigraph_acyclic
-    rw [hcardMSP] at h
-    exact h
+  have hord := sortByLengthUpToTimed_spec (Fintype.card G.MSP) relevant hprops.2.2.2.2.1
+  set ordered := (sortByLengthUpToTimed (Fintype.card G.MSP) relevant).ret
+  have hord_nd : ordered.Nodup := hord.2.2.1 ((hprops.1.filter _).filter _)
+  have hcc : ∀ X Y : G.MSP,
+      (G.checkMSPPairTimed (G.precomputeReachTimed).ret X Y).time ≤ 15 * k * n ^ 2 := by
+    intro X Y; unfold checkMSPPairTimed
+    split_ifs
+    · exact G.clusterCheckTimed_time_le_fifteen hn2 X.2 Y.2
+    · simp
+  have hloop := G.findAllMinClustersLoop_spec allList.toFinset hprops.2.1 (15 * k * n ^ 2) hcc
+    ordered ∅ (Finset.empty_subset _) (fun _ h ↦ by simp at h)
+    (fun p hp ↦ hprops.2.2.2.2.2.1 p ((hord.1 p).1 hp))
+    (fun p hp ↦ hprops.2.2.2.2.2.2 p ((hord.1 p).1 hp))
+  have hpre : G.precomputeReachTimed.time ≤ 4 * n ^ 2 := G.precomputeReachTimed_time_le_four
+  have hidx : (computeSuperpathIndexTimed G.mspDigraph).time ≤ (2 * N + 4) * 2 ^ N := by
+    simpa [hcardMSP] using computeSuperpathIndexTimed_time_le G.mspDigraph G.mspDigraph_acyclic
+  have hnt_le : nontrivial.length ≤ 2 ^ N := hcardMSP ▸ hprops.2.2.1
+  have hrel_le : relevant.length ≤ 2 ^ N := le_trans (List.length_filter_le _ _) hnt_le
+  have hall_card : allList.toFinset.card ≤ 2 ^ N := hcardMSP ▸ hprops.2.2.2.1
+  have hscan_sum :
+      (ordered.map (fun p ↦ (scanBlock p.length (idx.suffixMap p)).length)).sum ≤ N * 2 ^ N := by
+    have hsb := sum_scanBlock_length_le G.mspDigraph G.mspDigraph_acyclic allList.toFinset
+      hprops.2.1 ordered hord_nd (fun p hp ↦ hprops.2.2.2.2.2.2 p ((hord.1 p).1 hp))
+    rw [hcardMSP] at hsb
+    exact le_trans hsb (Nat.mul_le_mul_left N hall_card)
   have htime_eq : (G.findAllMinClustersTimed).time =
       G.precomputeReachTimed.time +
-      (computeAllVertexPathsTimed G.mspDigraph).time +
-      (nontrivial.length + relevant.length) +
-      (G.findAllMinClustersLoop relevant.toFinset
-        (sortByLengthUpTo (Fintype.card G.MSP) relevant) ∅).time := by
+      (computeSuperpathIndexTimed G.mspDigraph).time +
+      (nontrivial.length + relevant.length +
+        (sortByLengthUpToTimed (Fintype.card G.MSP) relevant).time) +
+      (G.findAllMinClustersLoop (G.precomputeReachTimed).ret idx hptrs_len
+        allList.toFinset ordered ∅).time := by
     unfold findAllMinClustersTimed
-    simp only [TimeM.time_bind, TimeM.time_tick, nontrivial, relevant]
-    omega
+    dsimp only
+    simp only [TimeM.time_bind]
+    split_ifs with hlen
+    · simp only [TimeM.time_bind, TimeM.time_tick]
+      dsimp only [idx, allList, nontrivial, relevant, ordered]
+      omega
+    · exact absurd hptrs_len hlen
   rw [htime_eq]
-  have ht1 : G.precomputeReachTimed.time ≤ 7 * k * n ^ 2 * 2 ^ N := by
-    have ha : 7 * n ^ 2 ≤ 7 * k * n ^ 2 := by
-      have : n ^ 2 ≤ k * n ^ 2 := Nat.le_mul_of_pos_left _ hNk.1
-      linarith
-    have hb : 7 * k * n ^ 2 ≤ 7 * k * n ^ 2 * 2 ^ N := Nat.le_mul_of_pos_right _ (by omega)
-    exact le_trans hpre (le_trans ha hb)
-  have ht2 : (computeAllVertexPathsTimed G.mspDigraph).time ≤ 2 * k * n ^ 2 * 2 ^ N := by
-    have ha : 2 * N ≤ 2 * (k * n ^ 2) := by omega
-    have hb : (2 * N) * 2 ^ N ≤ (2 * (k * n ^ 2)) * 2 ^ N := Nat.mul_le_mul_right _ ha
-    calc (computeAllVertexPathsTimed G.mspDigraph).time
-        ≤ 2 * N * 2 ^ N := hvpaths
-      _ ≤ 2 * (k * n ^ 2) * 2 ^ N := hb
-      _ = 2 * k * n ^ 2 * 2 ^ N := by ring
-  have ht3 : nontrivial.length + relevant.length ≤ 2 * k * n ^ 2 * 2 ^ N := by
-    have ha : nontrivial.length + relevant.length ≤ 2 * 2 ^ N := by omega
-    have hb : 2 * 2 ^ N ≤ 2 * (k * n ^ 2) * 2 ^ N := by
-      have : 2 ≤ 2 * (k * n ^ 2) := by omega
-      exact Nat.mul_le_mul_right _ this
-    calc nontrivial.length + relevant.length
-        ≤ 2 * 2 ^ N := ha
-      _ ≤ 2 * (k * n ^ 2) * 2 ^ N := hb
-      _ = 2 * k * n ^ 2 * 2 ^ N := by ring
-  have ht4 : (G.findAllMinClustersLoop relevant.toFinset
-      (sortByLengthUpTo (Fintype.card G.MSP) relevant) ∅).time ≤
-      19 * k * n ^ 2 * 2 ^ N := by
+  have ht1 : G.precomputeReachTimed.time ≤ 4 * k * n ^ 2 * 2 ^ N := by
+    have : 4 * n ^ 2 ≤ 4 * k * n ^ 2 := by nlinarith
+    exact le_trans hpre (le_trans this (Nat.le_mul_of_pos_right _ hpow))
+  have ht2 : (computeSuperpathIndexTimed G.mspDigraph).time ≤ 3 * k * n ^ 2 * 2 ^ N := by
+    have h1 : 2 * N + 4 ≤ 3 * (k * n ^ 2) := by omega
+    exact le_trans hidx (Nat.mul_le_mul_right _ h1 |>.trans_eq (by ring))
+  have ht3 : nontrivial.length + relevant.length +
+      (sortByLengthUpToTimed (Fintype.card G.MSP) relevant).time ≤ 2 * k * n ^ 2 * 2 ^ N := by
+    rw [hord.2.2.2, hcardMSP]
+    have h5 : nontrivial.length + relevant.length + (2 * relevant.length + N + 1) ≤
+        5 * 2 ^ N := by omega
+    have hkn : 5 ≤ 2 * (k * n ^ 2) := by omega
+    exact le_trans h5 (Nat.mul_le_mul_right _ hkn |>.trans_eq (by ring))
+  have ht4 : (G.findAllMinClustersLoop (G.precomputeReachTimed).ret idx hptrs_len
+      allList.toFinset ordered ∅).time ≤ 20 * k * n ^ 2 * 2 ^ N := by
     have hlt := hloop.2
-    rw [hord.2, Finset.card_empty, Nat.sub_zero] at hlt
-    have hmul : relevant.length * (1 + 18 * k * n ^ 2) ≤ 2 ^ N * (1 + 18 * k * n ^ 2) :=
+    rw [hord.2.1, Finset.card_empty, Nat.sub_zero,
+      show 2 * Fintype.card G.MSP + 2 = 2 * N + 2 by rw [hcardMSP]] at hlt
+    have hmul1 : relevant.length * (1 + 15 * k * n ^ 2) ≤ 2 ^ N * (1 + 15 * k * n ^ 2) :=
       Nat.mul_le_mul_right _ hrel_le
-    have hcomb : 2 ^ N * (1 + 18 * k * n ^ 2) + 2 ^ N = (2 + 18 * k * n ^ 2) * 2 ^ N := by ring
-    have hle19 : 2 + 18 * k * n ^ 2 ≤ 19 * k * n ^ 2 := by
-      have hn2 : 2 ≤ n := by
-        have : ({G.s, G.t} : Finset V).card ≤ n := Finset.card_le_univ _
-        rw [Finset.card_pair hst] at this
-        exact this
-      have h4 : 4 ≤ n ^ 2 := by nlinarith
-      have hmul' : n ^ 2 ≤ k * n ^ 2 := Nat.le_mul_of_pos_left _ hNk.1
-      nlinarith
-    calc (G.findAllMinClustersLoop relevant.toFinset
-            (sortByLengthUpTo (Fintype.card G.MSP) relevant) ∅).time
-        ≤ relevant.length * (1 + 18 * k * n ^ 2) + relevant.toFinset.card := hlt
-      _ ≤ 2 ^ N * (1 + 18 * k * n ^ 2) + 2 ^ N := Nat.add_le_add hmul hrel_card_le
-      _ = (2 + 18 * k * n ^ 2) * 2 ^ N := hcomb
-      _ ≤ (19 * k * n ^ 2) * 2 ^ N := Nat.mul_le_mul_right _ hle19
-      _ = 19 * k * n ^ 2 * 2 ^ N := by ring
-  calc G.precomputeReachTimed.time +
-        (computeAllVertexPathsTimed G.mspDigraph).time +
-        (nontrivial.length + relevant.length) +
-        (G.findAllMinClustersLoop relevant.toFinset
-          (sortByLengthUpTo (Fintype.card G.MSP) relevant) ∅).time
-      ≤ 7 * k * n ^ 2 * 2 ^ N + 2 * k * n ^ 2 * 2 ^ N +
-        2 * k * n ^ 2 * 2 ^ N + 19 * k * n ^ 2 * 2 ^ N := by omega
-    _ = 30 * k * n ^ 2 * 2 ^ N := by ring
+    have hmul2 : (2 * N + 2) * allList.toFinset.card ≤ (2 * N + 2) * 2 ^ N :=
+      Nat.mul_le_mul_left _ hall_card
+    have hsum20 : (1 + 15 * k * n ^ 2) + 1 + 3 * N + (2 * N + 2) ≤ 20 * k * n ^ 2 := by
+      rw [mul_assoc 15 k (n ^ 2), mul_assoc 20 k (n ^ 2)]
+      omega
+    calc _ ≤ relevant.length * (1 + 15 * k * n ^ 2) +
+            (relevant.length + 3 * (ordered.map (fun p ↦
+              (scanBlock p.length (idx.suffixMap p)).length)).sum) +
+            (2 * N + 2) * allList.toFinset.card := hlt
+      _ ≤ 2 ^ N * (1 + 15 * k * n ^ 2) + (2 ^ N + 3 * (N * 2 ^ N)) + (2 * N + 2) * 2 ^ N :=
+          Nat.add_le_add
+            (Nat.add_le_add hmul1 (Nat.add_le_add hrel_le (Nat.mul_le_mul_left 3 hscan_sum)))
+            hmul2
+      _ = ((1 + 15 * k * n ^ 2) + 1 + 3 * N + (2 * N + 2)) * 2 ^ N := by ring
+      _ ≤ (20 * k * n ^ 2) * 2 ^ N := Nat.mul_le_mul_right _ hsum20
+      _ = 20 * k * n ^ 2 * 2 ^ N := by ring
+  calc _ ≤ 4 * k * n ^ 2 * 2 ^ N + 3 * k * n ^ 2 * 2 ^ N +
+        2 * k * n ^ 2 * 2 ^ N + 20 * k * n ^ 2 * 2 ^ N := by omega
+    _ = 29 * k * n ^ 2 * 2 ^ N := by ring
+    _ ≤ 30 * k * n ^ 2 * 2 ^ N := by
+        exact Nat.mul_le_mul_right _ (Nat.mul_le_mul_right _ (Nat.mul_le_mul_right _ (by omega)))
 
 /-- **Theorem 1 (Big-O form, `thm:complexity`, `main.tex:655-665`)**:
 There exists a universal constant `C` such that for every finite nontrivial non-redundant

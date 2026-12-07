@@ -1,8 +1,10 @@
 # A Variational Framework for Bond-Based Peridynamics with Spatially Varying Horizons
 
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of Prateek Prateek, Giuseppe Capobianco, Kai Partmann, Kerstin Weinberg,
 Michael Ortiz, and Sigrid Leyendecker, *A variational framework for bond-based peridynamics with
-spatially varying horizons and its asynchronous time integration* (`arXiv:2608.23121v1`), checked
+spatially varying horizons and its asynchronous time integration* (`arXiv:2608.23121v2`), checked
 under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`).
 
 ## Formalization Notes
@@ -89,7 +91,7 @@ under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`).
 - **Title**: *A variational framework for bond-based peridynamics with spatially varying horizons and its asynchronous time integration*
 - **Author(s)**: Prateek Prateek, Giuseppe Capobianco, Kai Partmann, Kerstin Weinberg, Michael Ortiz, Sigrid Leyendecker
 - **Copyright**: Copyright © 2026 Prateek Prateek, Giuseppe Capobianco, Kai Partmann, Kerstin Weinberg, Michael Ortiz, Sigrid Leyendecker (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2608.23121 (`arXiv:2608.23121v1`); arXiv cs.CE (2026)
+- **Source**: https://arxiv.org/abs/2608.23121 (`arXiv:2608.23121v2`); arXiv cs.CE (2026)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` is an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
@@ -148,7 +150,7 @@ module `Papers/arxiv-2608.23121.lean`:
 ## Scope
 
 All formal definitions, lemmas, propositions, theorems, and structural witnesses in Sections 2–4
-of `arXiv:2608.23121v1` are formalized and proved under standard Lean axioms (`propext`,
+of `arXiv:2608.23121v2` are formalized and proved under standard Lean axioms (`propext`,
 `Classical.choice`, `Quot.sound`). Numerical simulation benchmarks and empirical plots in Section 5
 are outside the mathematical scope of the formalization. Minor typographical discrepancies in
 the compiled preprint are documented with formal counterexamples and verified repairs in

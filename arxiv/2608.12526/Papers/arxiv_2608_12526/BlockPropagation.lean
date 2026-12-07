@@ -2,8 +2,8 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Benjamin Marsh, "Cyclic Shuffle Groups:
-   Universal Two-Transitivity and Complete Classification", arXiv:2608.12526,
-   https://arxiv.org/abs/2608.12526. Original paper copyright (c) 2026 the author(s), licensed
+   Universal Two-Transitivity and Complete Classification", arXiv:2608.12526v1,
+   https://arxiv.org/abs/2608.12526v1. Original paper copyright (c) 2026 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
    statements and proofs translated and formalized in Lean 4; no endorsement by the original
@@ -22,9 +22,9 @@ import Mathlib.Tactic.Ring
 /-!
 # Block Propagation and Residual-Cycle Two-Transitivity
 
-This module formalizes Section 4 (`\label{sec:digit-digraph}`, Lemma 4.3 and Proposition 4.4)
-and Section 5 (`\label{sec:residual-cycle}`, Theorem 1.3) of Benjamin Marsh, *Cyclic Shuffle
-Groups: Universal Two-Transitivity and Complete Classification* (`arXiv:2608.12526`):
+This module formalizes Section 4 (Lemma 4.3 and Proposition 4.4)
+and Section 5 (Theorem 1.3) of Benjamin Marsh, *Cyclic Shuffle
+Groups: Universal Two-Transitivity and Complete Classification* (`arXiv:2608.12526v1`):
 
 1. **Residual unit gates and orbit completion**:
    - `HasResidualUnitGate`: existence of a `0`-fixing subgroup element acting by $\pm 1 \bmod t$
@@ -65,13 +65,13 @@ Groups: Universal Two-Transitivity and Complete Classification* (`arXiv:2608.125
 
 ## Source correspondence
 
-- `main.tex` (`arXiv:2608.12526`):
+- `main.tex` (`arXiv:2608.12526v1`):
   - Section 4:
-    - `\label{lem:backward-block}`, `\label{eq:backward-block-move}`:
+    - Lemma 4.3, Eq. (23):
       `digitDigraph_exists_backward_step`, `backward_block_step`, `orbit_block_of_adj`.
-    - `\label{prop:full-gate}`: `two_pretransitive_of_hasResidualUnitGate`.
+    - Proposition 4.4: `two_pretransitive_of_hasResidualUnitGate`.
   - Section 5:
-    - `\label{thm:residual-cycle}`: `hasResidualUnitGate_of_three_le_residualCycleLength`,
+    - Theorem 1.3: `hasResidualUnitGate_of_three_le_residualCycleLength`,
       `two_pretransitive_of_three_le_residualCycleLength`.
 
 ## Formalization Notes

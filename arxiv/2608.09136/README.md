@@ -1,10 +1,12 @@
-# Formalization of *Permutation Polynomials over $\mathbb{Z}_n$ and T-quaternion Rings* (`arXiv:2608.09136v1`)
+# Formalization of *Permutation Polynomials over $\mathbb{Z}_n$ and T-quaternion Rings* (`arXiv:2608.09136v2`)
+
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
 
 ## Formalization Notes
 
 The notes below record five mathematical statement and proof discrepancies identified while
 formalizing A. Telveenus, *Permutation Polynomials over $\mathbb{Z}_n$ and T-quaternion Rings*
-(`arXiv:2608.09136v1`, `T-quaternions.tex`). Each item cites the
+(`arXiv:2608.09136v2`, `T-quaternions.tex`). Each item cites the
 exact compiled LaTeX location, explains the discrepancy, and points to the compiling Lean 4
 counterexample and sharp amended statement in `Papers/arxiv_2608_09136/`.
 
@@ -12,7 +14,7 @@ counterexample and sharp amended statement in `Papers/arxiv_2608_09136/`.
 
 ### 1. Scalar Parameter $a$ vs. $w$ in the $2 \times 2$ Pure-Unit Power Matrix
 
-- **Compiled source location (`arXiv:2608.09136v1`)**: `T-quaternions.tex`, Section 2, Theorem 3,
+- **Compiled source location (`arXiv:2608.09136v2`)**: `T-quaternions.tex`, Section 2, Theorem 3,
   lines 77–81:
   $$\begin{pmatrix} q_n \\ q_n' \end{pmatrix} = \begin{pmatrix} a & -1 \\ 1 & a \end{pmatrix}^{n-1} \begin{pmatrix} a \\ 1 \end{pmatrix}.$$
 - **Note**: Theorem 3 writes $q = w + x i + y j + z k = w + u \in \mathcal{H}_{\mathbf{R}}$
@@ -32,7 +34,7 @@ counterexample and sharp amended statement in `Papers/arxiv_2608_09136/`.
 
 ### 2. Integral Domains of Characteristic $2$ in the Quaternion Commutativity Criterion
 
-- **Compiled source location (`arXiv:2608.09136v1`)**: `T-quaternions.tex`, Section 2,
+- **Compiled source location (`arXiv:2608.09136v2`)**: `T-quaternions.tex`, Section 2,
   Proposition 6, lines 128–130.
 - **Note**: Proposition 6 asserts that if $\mathbf{R}$ is an integral domain or
   $2 \in U(\mathbf{R})$, then two quaternions $P, Q \in \mathcal{H}_{\mathbf{R}}$ commute if
@@ -54,7 +56,7 @@ counterexample and sharp amended statement in `Papers/arxiv_2608_09136/`.
 
 ### 3. Split-Prime Unit Count at $n = 2, 3$ in Theorem 8
 
-- **Compiled source location (`arXiv:2608.09136v1`)**: `T-quaternions.tex`, Section 2,
+- **Compiled source location (`arXiv:2608.09136v2`)**: `T-quaternions.tex`, Section 2,
   Theorem 8, lines 136–142.
 - **Note**: The field characterization in Theorem 8 explicitly assumes $n > 3$,
   whereas the second branch of the unit-count formula writes
@@ -76,7 +78,7 @@ counterexample and sharp amended statement in `Papers/arxiv_2608_09136/`.
 
 ### 4. Constant-Term Factor in Linear Complete Permutation Polynomial Counts over $\mathcal{S}_{\mathbb{Z}_{3^t}}$ and $\mathcal{S}_{\mathbb{Z}_{p^e}}$
 
-- **Compiled source location (`arXiv:2608.09136v1`)**: `T-quaternions.tex`, Section 4,
+- **Compiled source location (`arXiv:2608.09136v2`)**: `T-quaternions.tex`, Section 4,
   Proposition 18 (lines 219–224), Conjecture 19 (lines 227–229), and Remark 2 (lines 230–248).
 - **Note**: For a linear polynomial $f(X) = AX + B \in \mathcal{S}_{\mathbb{Z}_n}[X]$, both
   $f$ and $f + X = (A + 1)X + B$ are permutation polynomials if and only if $A$ is a twin unit
@@ -111,7 +113,7 @@ counterexample and sharp amended statement in `Papers/arxiv_2608_09136/`.
 
 ### 5. Quadratic Permutation Polynomials over $\mathcal{S}_{\mathbb{Z}_2}$ and $\mathcal{S}_{\mathbb{Z}_n}$ ($n > 2$)
 
-- **Compiled source location (`arXiv:2608.09136v1`)**: `T-quaternions.tex`, Section 4,
+- **Compiled source location (`arXiv:2608.09136v2`)**: `T-quaternions.tex`, Section 4,
   Proposition 20 (lines 251–258) and Proposition 21 (lines 259–265).
 - **Note**:
   1. **Coordinate expansion and $\mathcal{S}_{\mathbb{Z}_2}$ counts (Proposition 20)**:
@@ -162,7 +164,7 @@ counterexample and sharp amended statement in `Papers/arxiv_2608_09136/`.
 
 - **Title**: *Permutation Polynomials over $\mathbb{Z}_n$ and T-quaternion Rings*
 - **Author**: A. Telveenus
-- **Source**: https://arxiv.org/abs/2608.09136 (`arXiv:2608.09136v1`, submitted 2026-08-11)
+- **Source**: https://arxiv.org/abs/2608.09136 (`arXiv:2608.09136v2`, submitted 2026-08-11)
 - **Copyright**: Copyright © 2026 A. Telveenus, retained under the license below.
 - **Source Paper License**: Creative Commons Attribution 4.0 International (`CC BY 4.0`) —
   https://creativecommons.org/licenses/by/4.0/ (full legal code:
@@ -172,7 +174,7 @@ counterexample and sharp amended statement in `Papers/arxiv_2608_09136/`.
   warranties or conditions of any kind.
 - **Modifications & Adaptation**: These Lean 4 modules (`Papers/arxiv_2608_09136.lean` and
   `Papers/arxiv_2608_09136/*.lean`) together with `README.md` constitute an
-  AI-generated mathematical formalization adapted from the `arXiv:2608.09136v1` LaTeX manuscript
+  AI-generated mathematical formalization adapted from the `arXiv:2608.09136v2` LaTeX manuscript
   (`T-quaternions.tex`).
 - **Non-Endorsement**: Nothing in this formalization or documentation implies endorsement, approval,
   or sponsorship by the original author or licensors.
@@ -228,7 +230,7 @@ conditional factorization Theorem 10 are proved unconditionally.
 
 ## Section-to-Module Mapping
 
-| Manuscript Section (`arXiv:2608.09136v1`) | Lean 4 Module | Key Contents |
+| Manuscript Section (`arXiv:2608.09136v2`) | Lean 4 Module | Key Contents |
 |:--- |:--- |:--- |
 | Section 2 & 4 carrier infrastructure (lines 67–135, 250) | `Papers.«arxiv_2608_09136».Defs` | `TQuaternion.diagImag`, `TQuaternion`, coordinate API, norm/unit characterization, `QuadraticAlgebra` & CRT equivalences |
 | Sections 3–4 polynomial infrastructure (lines 159–167, 194–203, 250–258, 324) | `Papers.«arxiv_2608_09136».CompletePermutation` | `TQuaternion.IsCompletePermutation`, degree-1/2/3 coefficient equivalences, affine & homogeneous linear counts, constant-term $|R|$-divisibility |

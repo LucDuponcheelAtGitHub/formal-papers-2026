@@ -1,7 +1,7 @@
 module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Yibo Gao, Yulin Peng, Hanlin Xu, "Bounded
-   joins of biclosed sets", arXiv:2609.27253, https://arxiv.org/abs/2609.27253v1. Public domain
+   joins of biclosed sets", arXiv:2609.27253, https://arxiv.org/abs/2609.27253v2. Public domain
    dedication under CC0 1.0 (https://creativecommons.org/publicdomain/zero/1.0/), provided
    without warranties (see https://creativecommons.org/publicdomain/zero/1.0/legalcode).
    Modifications: formalized in Lean 4; no endorsement by the original authors is implied. See
@@ -22,7 +22,7 @@ indexed by `B`, acting on `B →₀ ℝ` via `cs.geometricRepresentation` with p
 inversions `cs.rightRootInversions w` (`I_R(w)`). Working in full generality under standard Lean
 axioms without any finiteness hypothesis on `B` or `W`, this module develops the foundational
 definitions, order-theoretic dualities, carrier formulas, and parabolic reduction lemmas for
-`arXiv:2609.27253v1`:
+`arXiv:2609.27253v2`:
 
 1. **Extended weak order, boundedness, reachability, Bruhat preclosure, and Dyer's conjecture**:
    `BiclosedSets`, `IsBounded`, `ReachableStep`, `reachableSet` (`ℛ(C)`), `bruhatPreclosure`
@@ -64,7 +64,7 @@ definitions, order-theoretic dualities, carrier formulas, and parabolic reductio
 
 ## Source correspondence
 
-`main.tex` (`arXiv:2609.27253v1`):
+`main.tex` (`arXiv:2609.27253v2`):
 
 * Section 1 & Subsection 2.3: `BiclosedSets`, `IsBounded`, `ReachableStep`,
   `reachableSet`, `bruhatPreclosure`, `DyerBruhatPreclosureJoinConjecture`.

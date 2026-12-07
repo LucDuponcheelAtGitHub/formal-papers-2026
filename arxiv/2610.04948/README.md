@@ -1,5 +1,7 @@
 # Social Optimality Does Not Imply Coalitional Stability in Unweighted Max-$k$-Cut Games
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of Hritiz Gogoi, *Social Optimality Does Not Imply Coalitional Stability in Unweighted Max-$k$-Cut Games* (`arXiv:2610.04948v1`).
 
 ## Formalization Notes

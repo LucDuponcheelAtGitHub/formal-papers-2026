@@ -1,5 +1,7 @@
 # Online Frank--Wolfe Cannot Beat $T^{3/4}$: Lower Bounds for Linear-Oracle Online Learning
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of Mohit Sinha, *Online Frank--Wolfe Cannot Beat $T^{3/4}$: Lower Bounds for Linear-Oracle Online Learning* (`arXiv:2609.38375v1`; recorded in arXiv metadata as *Lower Bounds for Linear-Oracle Online Learning*). All formalized mathematical results are exported from `Papers.arxiv_2609_38375` and proved under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`), with no `sorry` placeholders or external axioms.
 
 ## Source & Attribution

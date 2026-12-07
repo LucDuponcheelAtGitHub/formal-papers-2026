@@ -1,5 +1,7 @@
 # Construction and Box-counting Dimension of the Edelstein Hidden Variable Fractal Interpolation Function
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 - **Authors**: Aiswarya T and Srijanani Anurag Prasad
 - **Source**: `arXiv:2601.15658v1` (`math.DS`, January 2026) — [https://arxiv.org/abs/2601.15658v1](https://arxiv.org/abs/2601.15658v1)
 - **Umbrella module**: `Papers.arxiv_2601_15658` (`Papers/arxiv_2601_15658.lean`)

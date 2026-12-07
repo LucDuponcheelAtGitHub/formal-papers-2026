@@ -1,14 +1,16 @@
 # Monadic Second-Order Logic in HOL: Deep and Shallow with Automated Faithfulness (Extended Preprint)
 
+> This formalization is of v3 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 - **Authors**: Christoph Benzmüller, Daniel Kirchner
-- **Source**: `arXiv:2609.07345v1` (https://arxiv.org/abs/2609.07345)
+- **Source**: `arXiv:2609.07345v3` (https://arxiv.org/abs/2609.07345)
 
 ## Source & Attribution
 
 - **Title**: *Monadic Second-Order Logic in HOL: Deep and Shallow with Automated Faithfulness (Extended Preprint)*
 - **Author(s)**: Christoph Benzmueller, Daniel Kirchner
 - **Copyright**: Copyright © 2026 Christoph Benzmueller, Daniel Kirchner (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2609.07345 (`arXiv:2609.07345v1`); arXiv cs.LO (2026)
+- **Source**: https://arxiv.org/abs/2609.07345 (`arXiv:2609.07345v3`); arXiv cs.LO (2026)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` is an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
@@ -16,7 +18,7 @@
 ## Mathematical Scope
 
 This directory contains a complete formalization under standard Lean axioms (`propext`,
-`Classical.choice`, `Quot.sound`) of `arXiv:2609.07345v1`. It covers the three embeddings of
+`Classical.choice`, `Quot.sound`) of `arXiv:2609.07345v3`. It covers the three embeddings of
 equality-free binary-relational monadic second-order logic (MSO) in classical higher-order logic
 (deep, maximal-shallow, and locale-based minimal-shallow), the two-sorted capture-avoiding
 substitution apparatus, the mutual faithfulness theorems, the two-sorted downward
@@ -28,7 +30,7 @@ translation identities).
 
 ## Section-to-Module Mapping
 
-| Paper section / Appendix (`arXiv:2609.07345v1`) | Lean module | Content |
+| Paper section / Appendix (`arXiv:2609.07345v3`) | Lean module | Content |
 |:--- |:--- |:--- |
 | §3, §4.1 (`sec:mso`, `sec:prelim`, `MSOinHOL_preliminaries.thy`) | `Papers/arxiv_2609_07345/Preliminaries.lean` | Variable and relation namespaces (`RelSym`, `FoVar`, `SoVar`), interpretations, assignments, domain predicates, assignment update operators `foUpdate` (`L1`–`L4`) and `soUpdate` (`M1`–`M4`), and polymorphic set-as-predicate operations (`BAll`, `BEx`, `Bimp`, `Subpred`, `UnionPred`, `RangePred`, `UnivPred`, `IntoPred`, `OntoPred`, `onto_univPred`). |
 | §3, §4.2–§4.4 (`sec:deep`, `sec:maxshallow`, `sec:minshallow`) | `Papers/arxiv_2609_07345/Embeddings.lean` | Deep syntax datatype `Formula`, `RelativeTruthD`, `RelativeTruthD'`, `ValD`, `ValD'`, `valD_imp_valD'`; maximal-shallow type `ShallowForm`, primitives, derived connectives, `ValS`, `ValS'`; minimal-shallow locale `MinS`, native HOL binders `exM`, `exM2`, `allM`, `allM2`, and `ValM`. |

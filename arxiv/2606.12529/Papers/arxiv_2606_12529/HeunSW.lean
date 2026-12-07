@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Inês Aniceto, Paolo Arnaudo, Alex
    Ratcliffe, Michał Spaliński, "Analytic approaches to perturbations of strongly coupled
-   Yang-Mills plasma", arXiv:2606.12529 (v1), https://arxiv.org/abs/2606.12529. Original paper
+   Yang-Mills plasma", arXiv:2606.12529 (v2), https://arxiv.org/abs/2606.12529. Original paper
    copyright (c) 2026 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -22,7 +22,7 @@ import Mathlib.Analysis.SpecialFunctions.Pow.Deriv
 /-!
 # Normal-Form Heun Equivalence, BILT Quantisation, and Quantum Seiberg-Witten Curve
 
-Formalization of Sections 2, 3.1–3.2, and Appendix A of `arXiv:2606.12529v1` under standard
+Formalization of Sections 2, 3.1–3.2, and Appendix A of `arXiv:2606.12529v2` under standard
 Lean axioms (`propext`, `Classical.choice`, `Quot.sound`):
 - **Section 2**: Heun/scalar QNM equivalence (`y = (1 - z) / 2`), `z ↦ -z, q ↦ i q` symmetry,
   indicial roots `1 / 2 ± a`, and 8-sign parameter invariance.

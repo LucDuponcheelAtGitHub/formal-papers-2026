@@ -22,7 +22,7 @@ import Mathlib.LinearAlgebra.Basis.VectorSpace
 # Cauchy Functional Equations on Cones, Bounded Intervals, and Hamel Counterexamples
 
 This module formalizes the functional-equation preliminaries and Hamel-basis tools for
-*Characterizations of fractional operators via integral transforms* (`arXiv:2604.00714v1`) by
+*Characterizations of fractional operators via integral transforms* (`arXiv:2604.00714v2`) by
 Daniel Cao Labora and Marc Jornet, proved in Lean with standard axioms.
 
 ## Main declarations

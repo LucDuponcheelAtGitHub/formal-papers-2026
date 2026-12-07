@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: R. Nikandish,
-   "Annihilating-Ideal Graphs and Orthogonality Graphs over F_2", arXiv:2609.22769 (v1),
+   "Annihilating-Ideal Graphs and Orthogonality Graphs over F_2", arXiv:2609.22769 (v2),
    https://arxiv.org/abs/2609.22769. Original paper copyright (c) 2026 R. Nikandish,
    licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without
    warranties (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications:
@@ -22,7 +22,7 @@ import Papers.arxiv_2609_22769.CounterexampleFour
 
 This module formalizes the small-dimension computations and structural constructions from
 Section 4 (`lines 800–886`) of R. Nikandish, *Annihilating-Ideal Graphs and Orthogonality Graphs
-over $\mathbb{F}_2$* (`arXiv:2609.22769v1`, proved in `namespace Papers.arxiv_2609_22769` under
+over $\mathbb{F}_2$* (`arXiv:2609.22769v2`, proved in `namespace Papers.arxiv_2609_22769` under
 standard Lean axioms), covering ring orders, Gaussian $2$-binomial vertex counts for
 $n \in \{1, 2, 3, 5, 6, 7\}$, exact clique and chromatic numbers and weak perfection for
 $n \in \{1, 2, 3\}$, and the totally isotropic / dual-augmented clique constructions determining
@@ -71,7 +71,7 @@ $\omega(\mathcal{O}_6^*) = 15$ and $\omega(\mathcal{O}_7^*) = 16$.
 
 ## Source correspondence
 
-- `counter_example.tex` (`arXiv:2609.22769v1`, Section 4):
+- `counter_example.tex` (`arXiv:2609.22769v2`, Section 4):
   - Tables  and  (`lines 804–848`): ring orders, vertex
     counts, and exact invariants for $n \in \{1, 2, 3\}$ (`n = 5` invariants are formalized in
     `DimensionFive.lean`).

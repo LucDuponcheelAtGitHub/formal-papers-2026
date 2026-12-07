@@ -47,7 +47,7 @@ exponent functions for the binary symmetric channel $\mathrm{BSC}(p)$.
 * `fOne`, `fTwo`, `randomWeightSum`: Section II, Eqs. (11)–(13), Eq. (24), Eq. (28).
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2605_19991
 
@@ -62,25 +62,27 @@ noncomputable def bscChannel (p : ℝ) (hp0 : 0 ≤ p) (hp1 : p ≤ 1) : Discret
 
 /-- Definitional unfolding of `bscChannel`. -/
 lemma bscChannel_def (p : ℝ) (hp0 : 0 ≤ p) (hp1 : p ≤ 1) :
-    bscChannel p hp0 hp1 = binarySymmetricChannel p hp0 hp1 := rfl
+    bscChannel p hp0 hp1 = binarySymmetricChannel p hp0 hp1 := by
+  unfold bscChannel; rfl
 
 /-- Pointwise transition probability of `bscChannel`. -/
 @[simp, grind =]
 theorem bscChannel_apply (p : ℝ) (hp0 : 0 ≤ p) (hp1 : p ≤ 1) (x y : Bool) :
-    bscChannel p hp0 hp1 x y = ENNReal.ofReal (if y = x then 1 - p else p) :=
-  binarySymmetricChannel_apply p hp0 hp1 x y
+    bscChannel p hp0 hp1 x y = ENNReal.ofReal (if y = x then 1 - p else p) := by
+  rw [bscChannel_def, binarySymmetricChannel_apply]
 
 /-- Real-valued pointwise transition probability of `bscChannel`. -/
 theorem toReal_bscChannel_apply (p : ℝ) (hp0 : 0 ≤ p) (hp1 : p ≤ 1) (x y : Bool) :
-    (bscChannel p hp0 hp1 x y).toReal = if y = x then 1 - p else p :=
-  toReal_binarySymmetricChannel_apply p hp0 hp1 x y
+    (bscChannel p hp0 hp1 x y).toReal = if y = x then 1 - p else p := by
+  rw [bscChannel_def, toReal_binarySymmetricChannel_apply]
 
 /-- Shannon capacity $C(p) = \ln 2 - h(p)$ (in nats) of $\mathrm{BSC}(p)$. -/
 noncomputable def bscCapacity (p : ℝ) : ℝ :=
   Real.log 2 - binEntropy p
 
 /-- Definitional unfolding of `bscCapacity`. -/
-lemma bscCapacity_def (p : ℝ) : bscCapacity p = Real.log 2 - binEntropy p := rfl
+lemma bscCapacity_def (p : ℝ) : bscCapacity p = Real.log 2 - binEntropy p := by
+  unfold bscCapacity; rfl
 
 /-- `bscCapacity p` equals `Real.log 2 * infoCapacity (bscChannel p hp0 hp1)` for $p \in [0, 1]$. -/
 theorem bscCapacity_eq_log_two_mul_infoCapacity (p : ℝ) (hp0 : 0 ≤ p) (hp1 : p ≤ 1) :
@@ -91,12 +93,12 @@ theorem bscCapacity_eq_log_two_mul_infoCapacity (p : ℝ) (hp0 : 0 ≤ p) (hp1 :
     mul_div_cancel₀ _ hlog2]
 
 /-- `bscCapacity p` is nonnegative for all $p \in [0, 1]$. -/
-theorem bscCapacity_nonneg (p : ℝ) : 0 ≤ bscCapacity p :=
-  sub_nonneg.mpr binEntropy_le_log_two
+theorem bscCapacity_nonneg (p : ℝ) : 0 ≤ bscCapacity p := by
+  rw [bscCapacity_def]; exact sub_nonneg.mpr binEntropy_le_log_two
 
 /-- `bscCapacity p` is strictly positive for $0 \leq p < 1/2$. -/
-theorem bscCapacity_pos {p : ℝ} (hp1 : p < 2⁻¹) : 0 < bscCapacity p :=
-  sub_pos.mpr (binEntropy_lt_log_two.mpr hp1.ne)
+theorem bscCapacity_pos {p : ℝ} (hp1 : p < 2⁻¹) : 0 < bscCapacity p := by
+  rw [bscCapacity_def]; exact sub_pos.mpr (binEntropy_lt_log_two.mpr hp1.ne)
 
 /-- At $p = 1/2$, `bscCapacity (1 / 2) = 0`. -/
 theorem bscCapacity_half : bscCapacity (1 / 2) = 0 := by
@@ -109,14 +111,16 @@ noncomputable def bZero (p : ℝ) : ℝ :=
   Real.sqrt p / (Real.sqrt (1 - p) + Real.sqrt p)
 
 /-- Definitional unfolding of `bZero`. -/
-lemma bZero_def (p : ℝ) : bZero p = Real.sqrt p / (Real.sqrt (1 - p) + Real.sqrt p) := rfl
+lemma bZero_def (p : ℝ) : bZero p = Real.sqrt p / (Real.sqrt (1 - p) + Real.sqrt p) := by
+  unfold bZero; rfl
 
 /-- Traditional critical rate $R_{\mathrm{cr}}(p) = \ln 2 - h(b_0(p))$. -/
 noncomputable def rCr (p : ℝ) : ℝ :=
   Real.log 2 - binEntropy (bZero p)
 
 /-- Definitional unfolding of `rCr`. -/
-lemma rCr_def (p : ℝ) : rCr p = Real.log 2 - binEntropy (bZero p) := rfl
+lemma rCr_def (p : ℝ) : rCr p = Real.log 2 - binEntropy (bZero p) := by
+  unfold rCr; rfl
 
 /-- Auxiliary critical rate $R_{\mathrm{crit}}(p) =
 \frac{\sqrt{1 - p} - \sqrt{p}}{2(\sqrt{1 - p} + \sqrt{p})} \ln\frac{1 - p}{p}$. -/
@@ -127,7 +131,8 @@ noncomputable def rCrit (p : ℝ) : ℝ :=
 /-- Definitional unfolding of `rCrit`. -/
 lemma rCrit_def (p : ℝ) :
     rCrit p = (Real.sqrt (1 - p) - Real.sqrt p) / (2 * (Real.sqrt (1 - p) + Real.sqrt p)) *
-      Real.log ((1 - p) / p) := rfl
+      Real.log ((1 - p) / p) := by
+  unfold rCrit; rfl
 
 /-- The inverse entropy parameter $\delta_R \in [p, 1/2]$ solving $\ln 2 - h(\delta_R) = R$
 for $0 \leq p \leq 1/2$ and $0 \leq R \leq C(p)$, defined as the supremum of
@@ -137,7 +142,8 @@ noncomputable def deltaOfRate (p R : ℝ) : ℝ :=
 
 /-- Definitional unfolding of `deltaOfRate`. -/
 lemma deltaOfRate_def (p R : ℝ) :
-    deltaOfRate p R = sSup {δ : ℝ | δ ∈ Set.Icc p (1 / 2) ∧ binEntropy δ ≤ Real.log 2 - R} := rfl
+    deltaOfRate p R = sSup {δ : ℝ | δ ∈ Set.Icc p (1 / 2) ∧ binEntropy δ ≤ Real.log 2 - R} := by
+  unfold deltaOfRate; rfl
 
 /-- Existence and uniqueness of $\delta_R \in [p, 1/2]$ with $\ln 2 - h(\delta_R) = R$
 for $0 \leq p \leq 1/2$ and $0 \leq R \leq C(p)$. -/
@@ -213,7 +219,8 @@ noncomputable def rZero (p R : ℝ) : ℝ :=
   1 / 2 + R / Real.log (p / (1 - p))
 
 /-- Definitional unfolding of `rZero`. -/
-lemma rZero_def (p R : ℝ) : rZero p R = 1 / 2 + R / Real.log (p / (1 - p)) := rfl
+lemma rZero_def (p R : ℝ) : rZero p R = 1 / 2 + R / Real.log (p / (1 - p)) := by
+  unfold rZero; rfl
 
 /-- Sphere-packing exponent $E_{\mathrm{sp}}(p, R) =
 \delta_R \ln(\delta_R / p) + (1 - \delta_R) \ln((1 - \delta_R)/(1 - p))$. -/
@@ -225,7 +232,8 @@ noncomputable def spherePackingExponent (p R : ℝ) : ℝ :=
 lemma spherePackingExponent_def (p R : ℝ) :
     spherePackingExponent p R =
       deltaOfRate p R * Real.log (deltaOfRate p R / p) +
-        (1 - deltaOfRate p R) * Real.log ((1 - deltaOfRate p R) / (1 - p)) := rfl
+        (1 - deltaOfRate p R) * Real.log ((1 - deltaOfRate p R) / (1 - p)) := by
+  unfold spherePackingExponent; rfl
 
 /-- Channel noise exponent function $f_1(p, b) = \ln(1 - p) + h(b) + b \ln(p / (1 - p))$. -/
 noncomputable def fOne (p b : ℝ) : ℝ :=
@@ -233,7 +241,8 @@ noncomputable def fOne (p b : ℝ) : ℝ :=
 
 /-- Definitional unfolding of `fOne`. -/
 lemma fOne_def (p b : ℝ) :
-    fOne p b = Real.log (1 - p) + binEntropy b + b * Real.log (p / (1 - p)) := rfl
+    fOne p b = Real.log (1 - p) + binEntropy b + b * Real.log (p / (1 - p)) := by
+  unfold fOne; rfl
 
 /-- Joint rate-noise variational objective
 $f_2(p, R, b) = -\max(0, h(\delta_R) - h(b)) + f_1(p, b)$. -/
@@ -242,7 +251,8 @@ noncomputable def fTwo (p R b : ℝ) : ℝ :=
 
 /-- Definitional unfolding of `fTwo`. -/
 lemma fTwo_def (p R b : ℝ) :
-    fTwo p R b = -max 0 (binEntropy (deltaOfRate p R) - binEntropy b) + fOne p b := rfl
+    fTwo p R b = -max 0 (binEntropy (deltaOfRate p R) - binEntropy b) + fOne p b := by
+  unfold fTwo; rfl
 
 /-- Straight-line Gallager random coding exponent branch
 $\ln 2 - 2\ln(\sqrt{1 - p} + \sqrt{p}) - R$. -/
@@ -252,7 +262,8 @@ noncomputable def randomCodingExponentBranch2 (p R : ℝ) : ℝ :=
 /-- Definitional unfolding of `randomCodingExponentBranch2`. -/
 lemma randomCodingExponentBranch2_def (p R : ℝ) :
     randomCodingExponentBranch2 p R =
-      Real.log 2 - 2 * Real.log (Real.sqrt (1 - p) + Real.sqrt p) - R := rfl
+      Real.log 2 - 2 * Real.log (Real.sqrt (1 - p) + Real.sqrt p) - R := by
+  unfold randomCodingExponentBranch2; rfl
 
 /-- Exact random coding error probability exponent $E_r(p, R)$ of $\mathrm{BSC}(p)$ for
 $0 \leq R \leq C(p)$: $\ln 2 - 2\ln(\sqrt{1 - p} + \sqrt{p}) - R$ for $R \leq R_{\mathrm{cr}}(p)$
@@ -263,7 +274,8 @@ noncomputable def randomCodingExponent (p R : ℝ) : ℝ :=
 /-- Definitional unfolding of `randomCodingExponent`. -/
 lemma randomCodingExponent_def (p R : ℝ) :
     randomCodingExponent p R =
-      if R ≤ rCr p then randomCodingExponentBranch2 p R else spherePackingExponent p R := rfl
+      if R ≤ rCr p then randomCodingExponentBranch2 p R else spherePackingExponent p R := by
+  unfold randomCodingExponent; rfl
 
 /-- The literal three-branch piecewise exponent expression printed in the source paper,
 retained for explicit comparison with `randomCodingExponent`. -/
@@ -283,7 +295,8 @@ lemma paperRawExponentFormula_def (p R : ℝ) :
       else if R ≤ rCr p then
         randomCodingExponentBranch2 p R
       else
-        spherePackingExponent p R := rfl
+        spherePackingExponent p R := by
+  unfold paperRawExponentFormula; rfl
 
 /-! ### Random Codebook Ensemble and ML Decoding Error Probabilities -/
 
@@ -294,7 +307,8 @@ def boolWeight {n : ℕ} (x : Fin n → Bool) : ℕ :=
 
 /-- Definitional unfolding of `boolWeight`. -/
 lemma boolWeight_def {n : ℕ} (x : Fin n → Bool) :
-    boolWeight x = hammingDist x (fun _ ↦ false) := rfl
+    boolWeight x = hammingDist x (fun _ ↦ false) := by
+  unfold boolWeight; rfl
 
 /-- Random statistical weight sum $S(z, M, n)(c) = \sum_{j=1}^M z^{w(c_j)}$ for a binary
 codebook $c : \mathrm{Fin}\, M \to \mathrm{Fin}\, n \to \mathrm{Bool}$. -/
@@ -303,7 +317,8 @@ noncomputable def randomWeightSum (z : ℝ) {M n : ℕ} (c : Fin M → Fin n →
 
 /-- Definitional unfolding of `randomWeightSum`. -/
 lemma randomWeightSum_def (z : ℝ) {M n : ℕ} (c : Fin M → Fin n → Bool) :
-    randomWeightSum z c = ∑ j : Fin M, z ^ boolWeight (c j) := rfl
+    randomWeightSum z c = ∑ j : Fin M, z ^ boolWeight (c j) := by
+  unfold randomWeightSum; rfl
 
 /-- Uniform probability mass function over all binary codebooks
 $c : \mathrm{Fin}\, M \to \mathrm{Fin}\, n \to \mathrm{Bool}$. -/
@@ -312,7 +327,8 @@ noncomputable def uniformCodebookPMF (M n : ℕ) : PMF (Fin M → Fin n → Bool
 
 /-- Definitional unfolding of `uniformCodebookPMF`. -/
 lemma uniformCodebookPMF_def (M n : ℕ) :
-    uniformCodebookPMF M n = PMF.uniformFintype (Fin M → Fin n → Bool) := rfl
+    uniformCodebookPMF M n = PMF.uniformFintype (Fin M → Fin n → Bool) := by
+  unfold uniformCodebookPMF; rfl
 
 /-- Pointwise mass of `uniformCodebookPMF M n`. -/
 @[simp]
@@ -331,7 +347,8 @@ noncomputable def maxCodeMlErrProb (n M : ℕ) (p : ℝ) (hp0 : 0 ≤ p) (hp1 : 
 lemma maxCodeMlErrProb_def (n M : ℕ) (p : ℝ) (hp0 : 0 ≤ p) (hp1 : p ≤ 1)
     (c : Fin M → Fin n → Bool) :
     maxCodeMlErrProb n M p hp0 hp1 c =
-      sSup (Set.range fun m : Fin M ↦ mlErrProb (dmcExtend n (bscChannel p hp0 hp1)) c m) := rfl
+      sSup (Set.range fun m : Fin M ↦ mlErrProb (dmcExtend n (bscChannel p hp0 hp1)) c m) := by
+  unfold maxCodeMlErrProb; rfl
 
 /-- Ensemble-averaged average ML decoding error probability
 $P_r(n, M, p) = \mathbf{E}_{\mathcal{C}_n}[\mathrm{avgMlErrProb}(\mathrm{BSC}(p)^{\otimes n},
@@ -344,7 +361,8 @@ noncomputable def expectedAvgMlErrProb (n M : ℕ) (p : ℝ) (hp0 : 0 ≤ p) (hp
 lemma expectedAvgMlErrProb_def (n M : ℕ) (p : ℝ) (hp0 : 0 ≤ p) (hp1 : p ≤ 1) :
     expectedAvgMlErrProb n M p hp0 hp1 =
       ((2 : ℝ) ^ (n * M))⁻¹ *
-        ∑ c : Fin M → Fin n → Bool, avgMlErrProb (dmcExtend n (bscChannel p hp0 hp1)) c := rfl
+        ∑ c : Fin M → Fin n → Bool, avgMlErrProb (dmcExtend n (bscChannel p hp0 hp1)) c := by
+  unfold expectedAvgMlErrProb; rfl
 
 /-- Ensemble-averaged maximal ML decoding error probability
 $\mathbf{E}_{\mathcal{C}_n}[P_{\mathrm{e}}(\mathcal{C}_n, p)]$. -/
@@ -356,7 +374,8 @@ noncomputable def expectedMaxMlErrProb (n M : ℕ) (p : ℝ) (hp0 : 0 ≤ p) (hp
 lemma expectedMaxMlErrProb_def (n M : ℕ) (p : ℝ) (hp0 : 0 ≤ p) (hp1 : p ≤ 1) :
     expectedMaxMlErrProb n M p hp0 hp1 =
       ((2 : ℝ) ^ (n * M))⁻¹ *
-        ∑ c : Fin M → Fin n → Bool, maxCodeMlErrProb n M p hp0 hp1 c := rfl
+        ∑ c : Fin M → Fin n → Bool, maxCodeMlErrProb n M p hp0 hp1 c := by
+  unfold expectedMaxMlErrProb; rfl
 
 /-- Canonical codebook size $M_n(R) = \max(2, \lceil e^{Rn} \rceil)$ for block length $n$
 and rate $R \geq 0$. -/
@@ -365,11 +384,12 @@ noncomputable def codebookSizeOfRate (R : ℝ) (n : ℕ) : ℕ :=
 
 /-- Definitional unfolding of `codebookSizeOfRate`. -/
 lemma codebookSizeOfRate_def (R : ℝ) (n : ℕ) :
-    codebookSizeOfRate R n = max 2 ⌈Real.exp (R * (n : ℝ))⌉₊ := rfl
+    codebookSizeOfRate R n = max 2 ⌈Real.exp (R * (n : ℝ))⌉₊ := by
+  unfold codebookSizeOfRate; rfl
 
 /-- `codebookSizeOfRate R n` is always at least `2`. -/
-theorem two_le_codebookSizeOfRate (R : ℝ) (n : ℕ) : 2 ≤ codebookSizeOfRate R n :=
-  le_max_left 2 _
+theorem two_le_codebookSizeOfRate (R : ℝ) (n : ℕ) : 2 ≤ codebookSizeOfRate R n := by
+  rw [codebookSizeOfRate_def]; exact le_max_left 2 _
 
 /-- Normalized log-cardinality $\frac{\ln M_n(R)}{n}$ converges to $R$ for every $R \geq 0$. -/
 theorem tendsto_log_codebookSizeOfRate_div_nat {R : ℝ} (hR : 0 ≤ R) :

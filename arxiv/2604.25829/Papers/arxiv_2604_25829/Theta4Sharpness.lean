@@ -20,13 +20,13 @@ import Mathlib.Tactic.NormNum
 /-!
 # Planarity and Sharpness of $G_k$ for $\mathrm{ex}_{\mathcal{P}}(n, \Theta_4^{\mathrm{ind}})$
 
-Completes **Theorem 1.1 (`\label{theta4}`)** (`main.tex:268-270, 411-538, 567-569`) by proving
+Completes **Theorem 1.1** (`main.tex:268-270, 411-538, 567-569`) by proving
 topological planarity of the recursive family `thetaFourExtremalGraph k` (`G_k`, `36 * k + 20`
 vertices, `96 * k + 48` edges) via an explicit straight-line planar drawing inside `[-100, 100]^2`,
 yielding sharpness of the $\frac{8}{3}(n - 2)$ bound for every `n ≥ 20` with `n % 36 = 20`.
 
 * `shell40Pos`: explicit integer grid coordinates in `[-100, 100]^2` for `shell40Graph`
-  (matching Figure `\ref{figrTheta4}`), with outer 4-cycle `{A, B, C, D}` at `(±100, ±100)` and
+  (matching Figure 1), with outer 4-cycle `{A, B, C, D}` at `(±100, ±100)` and
   inner 4-cycle `{xx, yy, zz, ww}` at `(0, ±20), (±20, 0)`.
 * `thetaFourPlanarVert`: recursive straight-line complex vertex placement for `G_k`, shrinking
   `G_{k-1}` via `z ↦ ((1 - I) / 10) * z` into `{z | |z.re| + |z.im| ≤ 20}` inside the inner
@@ -48,7 +48,7 @@ yielding sharpness of the $\frac{8}{3}(n - 2)$ bound for every `n ≥ 20` with `
 ## Source correspondence
 
 Corresponds to `main.tex` (arXiv:2604.25829):
-* Lines 268–270, 411–538 (`Figure \ref{figrTheta4}`), 567–569 (`Theorem \ref{theta4}` sharpness):
+* Lines 268–270, 411–538 (Figure 1), 567–569 (Theorem 1.1 sharpness):
   `shell40Pos`, `thetaFourPlanarVert`, `isPlanarDrawing_thetaFourExtremalGraph`,
   `isTopologicallyPlanar_thetaFourExtremalGraph`, `inducedPlanarExtremalNumber_thetaFour_sharp`,
   `inducedPlanarExtremalNumber_thetaFour_mod_36`.
@@ -709,7 +709,7 @@ end PlanarDrawing
 
 section Sharpness
 
-/-- Lower bound for **Theorem 1.1 (`\label{theta4}`)** sharpness (`main.tex:269, 567-569`):
+/-- Lower bound for **Theorem 1.1** sharpness (`main.tex:269, 567-569`):
 `96 * k + 48 ≤ inducedPlanarExtremalNumber (36 * k + 20) thetaFourGraph`. -/
 theorem le_inducedPlanarExtremalNumber_thetaFour_sharp (k : ℕ) :
     96 * k + 48 ≤ inducedPlanarExtremalNumber (36 * k + 20) thetaFourGraph :=
@@ -718,7 +718,7 @@ theorem le_inducedPlanarExtremalNumber_thetaFour_sharp (k : ℕ) :
     (isInducedSubgraphFree_thetaFour_thetaFourExtremalGraph k)
     (thetaFourExtremalGraph_ncard_edgeSet k).ge
 
-/-- Exact integer equality for **Theorem 1.1 (`\label{theta4}`)** sharpness:
+/-- Exact integer equality for **Theorem 1.1** sharpness:
 `3 * inducedPlanarExtremalNumber (36 * k + 20) thetaFourGraph = 8 * ((36 * k + 20) - 2)`. -/
 theorem inducedPlanarExtremalNumber_thetaFour_sharp (k : ℕ) :
     3 * inducedPlanarExtremalNumber (36 * k + 20) thetaFourGraph = 8 * ((36 * k + 20) - 2) := by
@@ -726,7 +726,7 @@ theorem inducedPlanarExtremalNumber_thetaFour_sharp (k : ℕ) :
   have hhi := inducedPlanarExtremalNumber_thetaFour_le (by omega : 5 ≤ 36 * k + 20)
   omega
 
-/-- Real-division equality for **Theorem 1.1 (`\label{theta4}`)** sharpness:
+/-- Real-division equality for **Theorem 1.1** sharpness:
 `(inducedPlanarExtremalNumber (36 * k + 20) thetaFourGraph : ℝ) =
 (8 : ℝ) / 3 * (((36 * k + 20 : ℕ) : ℝ) - 2)`. -/
 theorem inducedPlanarExtremalNumber_thetaFour_sharp_real (k : ℕ) :
@@ -740,7 +740,7 @@ theorem inducedPlanarExtremalNumber_thetaFour_sharp_real (k : ℕ) :
   rw [hcast] at hr
   linarith
 
-/-- Residue-class formulation of **Theorem 1.1 (`\label{theta4}`)** sharpness matching
+/-- Residue-class formulation of **Theorem 1.1** sharpness matching
 `main.tex:268-270`: for every `n` with `n % 36 = 20` (hence `20 ≤ n`),
 `ex_P(n, Theta_4^ind) = (8 / 3) * (n - 2)`. -/
 theorem inducedPlanarExtremalNumber_thetaFour_mod_36 {n : ℕ} (hmod : n % 36 = 20) :

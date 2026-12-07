@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Maksim V. Kukushkin, Mikhail S. Arbatskiy,
    Dmitriy E. Balandin, Alexey V. Churov, "Diagonal Multi-omics Integration of Heterogeneous
-   Datasets", arXiv:2608.16968 (v1), https://arxiv.org/abs/2608.16968. Original paper copyright
+   Datasets", arXiv:2608.16968 (v2), https://arxiv.org/abs/2608.16968. Original paper copyright
    (c) 2026 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -22,7 +22,7 @@ import TauCeti.Analysis.Matrix.EuclideanLin
 # Intended-Domain Witnesses and Statement-Discrepancy Counterexamples
 
 Concrete finite-dimensional coupled weight matrices satisfying every standing assumption of
-`arXiv:2608.16968v1` (`IsCoupledWeight W`, `ζ j ∈ (0, π / 2)`, `(connectionMatrix W ζ).PosDef`,
+`arXiv:2608.16968v2` (`IsCoupledWeight W`, `ζ j ∈ (0, π / 2)`, `(connectionMatrix W ζ).PosDef`,
 and `1 ≤ m < n`), establishing both joint non-vacuity of the repaired main theorems and compiling
 counterexamples to the unprojected stationarity, ordered-branch analyticity/uniqueness, and
 unconditional uniqueness statements in `README.md#formalization-notes`, under standard Lean axioms.
@@ -54,7 +54,7 @@ unconditional uniqueness statements in `README.md#formalization-notes`, under st
 
 ## Source correspondence
 
-`Kukushkin.tex` (`arXiv:2608.16968v1`) and
+`Kukushkin.tex` (`arXiv:2608.16968v2`) and
 `README.md#formalization-notes`.
 
 ## Formalization Notes
@@ -62,7 +62,7 @@ unconditional uniqueness statements in `README.md#formalization-notes`, under st
 See `README.md#formalization-notes`.
 -/
 
-@[expose] public section
+public section
 
 noncomputable section
 
@@ -80,6 +80,7 @@ private def W₁ : Matrix (Fin 2) (Fin 2) ℂ := Matrix.of fun _ _ ↦ 2 + Compl
 private def ζ₁ : Fin 2 → ℝ := ![Real.pi / 6, Real.pi / 3]
 
 private lemma isCoupledWeight_W₁ : IsCoupledWeight W₁ := by
+  rw [isCoupledWeight_iff]
   refine ⟨?_, fun s j ↦ ?_⟩
   · ext s j; simp [W₁]
   · simp [W₁]
@@ -149,10 +150,10 @@ private lemma sum_mulVec_conjTranspose_coupledLaplacian_eq_zero {n : ℕ}
       coupledLaplacian_mulVec_const_ones hW, star_zero, zero_dotProduct]
   simpa [dotProduct] using h1
 
-/-- Counterexample to unprojected stationarity `H X - T_ζ X Λ = 0` (Theorem `\ref{T1}`, eq.
-`\eqref{5}`) for a genuine `2 × 2` coupled weight matrix with non-scalar positive-definite `T_ζ`:
-problems PI and PII both admit solutions, yet NO solution satisfies `H X - T_ζ X Λ = 0` for any
-real diagonal `Λ`. -/
+/-- Counterexample to unprojected stationarity `H X - T_ζ X Λ = 0` (Theorem 1, Eq. (5),
+`Kukushkin.tex:401–405`) for a genuine `2 × 2` coupled weight matrix with non-scalar
+positive-definite `T_ζ`: problems PI and PII both admit solutions, yet NO solution satisfies
+`H X - T_ζ X Λ = 0` for any real diagonal `Λ`. -/
 theorem counterexample_theorem_one_unprojected :
     ∃ (W : Matrix (Fin 2) (Fin 2) ℂ) (ζ : Fin 2 → ℝ),
       IsCoupledWeight W ∧
@@ -390,6 +391,7 @@ private def W₂ : Matrix (Fin 3) (Fin 3) ℂ :=
 private def ζ₂ : Fin 3 → ℝ := fun _ ↦ Real.pi / 6
 
 private lemma isCoupledWeight_W₂ : IsCoupledWeight W₂ := by
+  rw [isCoupledWeight_iff]
   refine ⟨?_, fun s j ↦ ?_⟩
   · ext s j; fin_cases s <;> fin_cases j <;> simp [W₂]
   · fin_cases s <;> fin_cases j <;> simp [W₂]
@@ -559,9 +561,9 @@ theorem counterexample_theorem_one_nondiagonal_m_two :
       Matrix.mul_assoc, hUU', Matrix.mul_smul, Matrix.mul_one, Matrix.trace_smul, smul_eq_mul]
     congr 1; simp [Matrix.trace, Fin.sum_univ_two]; ring
   have hX₀_PI : X₀ ∈ problemPISet W₂ ζ₂ 2 :=
-    ⟨hX₀_st, fun X hX ↦ by rw [hconst_tr X₀ hX₀_st, hconst_tr X hX]⟩
+    mem_problemPISet_iff.mpr ⟨hX₀_st, fun X hX ↦ by rw [hconst_tr X₀ hX₀_st, hconst_tr X hX]⟩
   have hX₀_PII : X₀ ∈ problemPIISet W₂ ζ₂ 2 :=
-    ⟨hX₀_st, fun X hX ↦ by rw [hconst_tr X₀ hX₀_st, hconst_tr X hX]⟩
+    mem_problemPIISet_iff.mpr ⟨hX₀_st, fun X hX ↦ by rw [hconst_tr X₀ hX₀_st, hconst_tr X hX]⟩
   refine ⟨X₀, ⟨hX₀_PI, hX₀_PII⟩, fun lam heq ↦ ?_⟩
   have hHX : eulerHermitian W₂ X₀ * X₀ =
       connectionMatrix W₂ ζ₂ * X₀ * Matrix.diagonal (fun j ↦ (lam j : ℂ)) :=
@@ -812,6 +814,7 @@ private def c₃ : ℝ := 3 * Real.sqrt 3 - 3
 private lemma c₃_pos : 0 < c₃ := by dsimp [c₃]; linarith [sqrt_three_bounds.1]
 
 private lemma isCoupledWeight_W₃ : IsCoupledWeight W₃ := by
+  rw [isCoupledWeight_iff]
   refine ⟨?_, fun s j ↦ ?_⟩
   · ext s j; fin_cases s <;> fin_cases j <;> simp [W₃]
   · fin_cases s <;> fin_cases j <;> simp [W₃]
@@ -1222,9 +1225,11 @@ theorem counterexample_theorem_two_pii_nonunique_with_gap :
     rw [htr₂, show ((c₃⁻¹ : ℝ) : ℂ) * lamMinus =
         ((0 : ℝ) : ℂ) * lamPlus + ((c₃⁻¹ : ℝ) : ℂ) * lamMinus by simp, norm_sq_comb_lam]; ring
   have hX₁_PII : X₁ ∈ problemPIISet W₃ ζ₃ 1 :=
-    ⟨hX₁_st, fun X hX ↦ (sq_le_sq₀ (norm_nonneg _) (norm_nonneg _)).mp (hsq₁ ▸ hmax_sq X hX)⟩
+    mem_problemPIISet_iff.mpr
+      ⟨hX₁_st, fun X hX ↦ (sq_le_sq₀ (norm_nonneg _) (norm_nonneg _)).mp (hsq₁ ▸ hmax_sq X hX)⟩
   have hX₂_PII : X₂ ∈ problemPIISet W₃ ζ₃ 1 :=
-    ⟨hX₂_st, fun X hX ↦ (sq_le_sq₀ (norm_nonneg _) (norm_nonneg _)).mp (hsq₂ ▸ hmax_sq X hX)⟩
+    mem_problemPIISet_iff.mpr
+      ⟨hX₂_st, fun X hX ↦ (sq_le_sq₀ (norm_nonneg _) (norm_nonneg _)).mp (hsq₂ ▸ hmax_sq X hX)⟩
   have harg₁ : Complex.arg (coupledTrace W₃ X₁) = Complex.arg lamPlus := by
     rw [htr₁, Complex.arg_real_mul _ (inv_pos.mpr c₃_pos)]
   have harg₂ : Complex.arg (coupledTrace W₃ X₂) = Complex.arg lamMinus := by
@@ -1318,10 +1323,10 @@ theorem counterexample_theorem_two_pi_nonunique_without_gap :
       Complex.normSq_apply]
     simp; ring
   have hX₁_PI : X₁ ∈ problemPISet W₃ ζ₃ 1 :=
-    ⟨hX₁_st, fun X hX ↦ (sq_le_sq₀ (norm_nonneg _) (norm_nonneg _)).mp
+    mem_problemPISet_iff.mpr ⟨hX₁_st, fun X hX ↦ (sq_le_sq₀ (norm_nonneg _) (norm_nonneg _)).mp
       (by rw [htr₁, hsq_val]; exact hmin_sq X hX)⟩
   have hX₂_PI : X₂ ∈ problemPISet W₃ ζ₃ 1 :=
-    ⟨hX₂_st, fun X hX ↦ (sq_le_sq₀ (norm_nonneg _) (norm_nonneg _)).mp
+    mem_problemPISet_iff.mpr ⟨hX₂_st, fun X hX ↦ (sq_le_sq₀ (norm_nonneg _) (norm_nonneg _)).mp
       (by rw [htr₂, hsq_val]; exact hmin_sq X hX)⟩
   refine ⟨X₁, hX₁_PI, X₂, hX₂_PI, ?_, ?_, ?_, ?_, ?_⟩
   · ext a b; fin_cases a; fin_cases b
@@ -1407,12 +1412,12 @@ private lemma top_eigenvector_W₃_trace {θ : ℝ} (hθ : θ ∈ Ioo 0 (Real.pi
     rw [hα0, norm_zero, zero_pow two_ne_zero, zero_add] at hab
     rw [htr, hα0, norm_zero, zero_pow two_ne_zero, Complex.ofReal_zero, zero_mul, zero_add, hab]
 
-/-- Counterexample to Lemma `\ref{L2}` (analyticity of the ordered eigenvector branch `E₂` and
-uniqueness of the fixed-point equation `\eqref{9}`): on `(W₃, ζ₃)` with scalar positive-definite
-`T_ζ`, EVERY matrix-valued selection `E₂ : ℝ → Matrix (Fin 3) (Fin 1) ℂ` of a `T_ζ`-unit top
-generalized eigenvector of `(Ψ(θ), T_ζ)` is discontinuous at `π / 4` (hence not real-analytic on
-`ℝ`) and admits two distinct fixed points of `arg(ψ(E₂(θ))) = θ` in the argument interval
-`Complex.arg '' coupledNumericalRange W₃ ζ₃ 1`. -/
+/-- Counterexample to Lemma 2 (`Kukushkin.tex:467–511`; analyticity of the ordered eigenvector
+branch `E₂` and uniqueness of the fixed-point Eq. (9)): on `(W₃, ζ₃)` with scalar
+positive-definite `T_ζ`, EVERY matrix-valued selection `E₂ : ℝ → Matrix (Fin 3) (Fin 1) ℂ` of a
+`T_ζ`-unit top generalized eigenvector of `(Ψ(θ), T_ζ)` is discontinuous at `π / 4` (hence not
+real-analytic on `ℝ`) and admits two distinct fixed points of `arg(ψ(E₂(θ))) = θ` in the argument
+interval `Complex.arg '' coupledNumericalRange W₃ ζ₃ 1`. -/
 theorem counterexample_lemma_two_ordered_discontinuous_and_two_fixed_points :
     ∃ (W : Matrix (Fin 3) (Fin 3) ℂ) (ζ : Fin 3 → ℝ) (c : ℝ),
       0 < c ∧
@@ -1445,8 +1450,9 @@ theorem counterexample_lemma_two_ordered_discontinuous_and_two_fixed_points :
   constructor
   · intro hcont
     have htr_cont : ContinuousAt (fun θ ↦ coupledTrace W₃ (E₂ θ)) (Real.pi / 4) := by
-      have hc : Continuous (fun X : Matrix (Fin 3) (Fin 1) ℂ ↦ coupledTrace W₃ X) :=
-        (((continuous_id.matrix_conjTranspose.matrix_mul continuous_const).matrix_mul
+      have hc : Continuous (fun X : Matrix (Fin 3) (Fin 1) ℂ ↦ coupledTrace W₃ X) := by
+        simp_rw [coupledTrace_def]
+        exact (((continuous_id.matrix_conjTranspose.matrix_mul continuous_const).matrix_mul
           continuous_id).matrix_trace)
       exact hc.continuousAt.comp hcont
     have hL : Tendsto (fun θ ↦ coupledTrace W₃ (E₂ θ)) (𝓝[<] (Real.pi / 4))
@@ -1475,10 +1481,10 @@ theorem counterexample_lemma_two_ordered_discontinuous_and_two_fixed_points :
       rw [htr_lt θ₁ arg_lamPlus_mem_Ioo, Complex.arg_real_mul _ (inv_pos.mpr c₃_pos)]
     have harg₂ : Complex.arg (coupledTrace W₃ (E₂ θ₂)) = θ₂ := by
       rw [htr_gt θ₂ arg_lamMinus_mem_Ioo, Complex.arg_real_mul _ (inv_pos.mpr c₃_pos)]
-    refine ⟨θ₁, ⟨coupledTrace W₃ (E₂ θ₁),
+    refine ⟨θ₁, ⟨coupledTrace W₃ (E₂ θ₁), mem_coupledNumericalRange_iff.mpr
         ⟨E₂ θ₁, (hE₂ θ₁ ⟨arg_lamPlus_mem_Ioo.1,
           by linarith [arg_lamPlus_mem_Ioo.2, Real.pi_pos]⟩).1, rfl⟩, harg₁⟩,
-      θ₂, ⟨coupledTrace W₃ (E₂ θ₂),
+      θ₂, ⟨coupledTrace W₃ (E₂ θ₂), mem_coupledNumericalRange_iff.mpr
         ⟨E₂ θ₂, (hE₂ θ₂ ⟨by linarith [arg_lamMinus_mem_Ioo.1, Real.pi_pos],
           arg_lamMinus_mem_Ioo.2⟩).1, rfl⟩, harg₂⟩,
       by linarith [arg_lamPlus_mem_Ioo.2, arg_lamMinus_mem_Ioo.1], harg₁, harg₂⟩

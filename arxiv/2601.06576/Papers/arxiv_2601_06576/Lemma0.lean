@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Gurninder Singh Sandhu, Geetika Gudwani,
    Mohammadi El Hamdoui, "Commutativity criteria for prime rings with involution via pairs of
-   endomorphisms", arXiv:2601.06576v1 (arXiv:2601.06576), https://arxiv.org/abs/2601.06576.
+   endomorphisms", arXiv:2601.06576v2 (arXiv:2601.06576), https://arxiv.org/abs/2601.06576.
    Original paper copyright (c) 2026 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -46,7 +46,7 @@ the four central `⋆`-identities `(A₁)`–`(A₄)`. All results hold under st
 
 ## Source correspondence
 
-* `arXiv:2601.06576v1` (`Sandhu,_Gudwani_and_Hamdoui.tex`):
+* `arXiv:2601.06576v2` (`Sandhu,_Gudwani_and_Hamdoui.tex`):
   `\label{LEM-0}` and equations `\label{A-1}`–`\label{A-10}` (including `\label{A-4}`).
 
 ## Formalization Notes

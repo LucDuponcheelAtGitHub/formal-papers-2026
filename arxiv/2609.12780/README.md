@@ -1,5 +1,7 @@
 # A 4AP-Free Permutation of the Positive Integers
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Complete, unconditional Lean 4 formalization of **Boon Suan Ho**, *"A 4AP-free permutation of the positive integers"* (`arXiv:2609.12780v1`). Every definition, algorithm, lemma, theorem, and explicit prefix computation in the compiled source (`4ap.tex`) is formalized and verified under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`), without custom axioms, external pillar assumptions, or conditional hypotheses.
 
 ## Source & Attribution

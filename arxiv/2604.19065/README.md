@@ -1,5 +1,7 @@
 # Last-Iterate Guarantees for Learning in Co-coercive Games
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of the main mathematical results from Siddharth Chandak, Ramanan Tamizholi,
 and Nicholas Bambos, *Last-Iterate Guarantees for Learning in Co-coercive Games*
 (`arXiv:2604.19065v1`).

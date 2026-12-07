@@ -1,5 +1,7 @@
 # Non-Isomorphic Graphs Have Distinct Vertex-Ramsey Classes (`arXiv:2610.03704v1`)
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Complete Lean 4 formalization of Maria Axenovich and Patrick Schmitteckert, *"Non-isomorphic graphs have distinct vertex-Ramsey classes"* (`Vertex-Ramsey-ArXiv-v1.tex`, `arXiv:2610.03704v1`), proved unconditionally under **standard Lean axioms** (`propext`, `Classical.choice`, `Quot.sound`).
 
 ## Source & Attribution

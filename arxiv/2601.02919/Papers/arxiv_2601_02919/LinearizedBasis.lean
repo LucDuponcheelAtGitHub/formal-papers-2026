@@ -29,7 +29,7 @@ import Mathlib.Tactic.LinearCombination
 # Linearized Trace-Basis Permutations and Cubic Monomial Inverses for `arxiv-2601.02919`
 
 This module formalizes Section 2 ("Auxiliary results") of Singh, Kumar, and Prakash
-(`arXiv:2601.02919v1`) under standard Lean axioms, together with the $2 \times 2$ Frobenius matrix
+(`arXiv:2601.02919v2`) under standard Lean axioms, together with the $2 \times 2$ Frobenius matrix
 row-elimination and coordinate reconstruction API used throughout Section 3:
 
 1. **Scaled relative trace linearity** (`inverse.tex:133`): `isQLinearized_tracePoly_comp_mul`,
@@ -65,7 +65,7 @@ row-elimination and coordinate reconstruction API used throughout Section 3:
 
 ## Source correspondence
 
-* `inverse.tex` (`arXiv:2601.02919v1`):
+* `inverse.tex` (`arXiv:2601.02919v2`):
   * Section 2 opening (`inverse.tex:133`): `isQLinearized_tracePoly_comp_mul`,
     `surjective_eval_tracePoly_mul`, `eval_tracePoly_pow_two_pow_self`.
   * Section 2 first lemma (`inverse.tex:136-141`): `isCompositionalInverse_X_cube`,

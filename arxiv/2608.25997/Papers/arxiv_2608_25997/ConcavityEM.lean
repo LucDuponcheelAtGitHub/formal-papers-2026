@@ -33,28 +33,28 @@ import TauCeti.MeasureTheory.OptimalTransport.Wasserstein.OneDimensional
 /-!
 # Strict Concavity, Uniqueness, Continuity, and EM Algorithm for the Laplace NPMLE
 
-Formalizes Section 3.2 (`\label{cor:strict-concavity}`, `\label{alg:em}`) and Appendix A
-(`\label{lem:laplace-full-rank}`, proof of `\label{cor:strict-concavity}`) of Yifei Xiong,
+Formalizes Section 3.2 (Corollary 3.5, Algorithm 1) and Appendix A
+(Lemma A.1, proof of Corollary 3.5) of Yifei Xiong,
 Nianqiao Phyllis Ju, and Vinayak Rao, "Statistical Properties of Nonparametric MLE under Laplace
 Noise" (`arXiv:2608.25997`, `CC BY 4.0`), together with continuity/measurability of the canonical
 NPMLE estimator and global convergence of the EM algorithm:
 
-1. **Laplace likelihood matrix (`\label{lem:laplace-full-rank}`)**: `projFinset`, `projNu`,
+1. **Laplace likelihood matrix (Appendix A, Lemma A.1)**: `projFinset`, `projNu`,
    `distinctProjVal`, `distinctProj`, `laplaceLikMatrix`, `linearIndependent_laplaceLikMatrix_cols`.
-2. **Strict concavity and uniqueness (`\label{cor:strict-concavity}`)**: `simplexSet`,
+2. **Strict concavity and uniqueness (Corollary 3.5)**: `simplexSet`,
    `reducedLogLik`, `strictConcaveOn_reducedLogLik`, `second_deriv_reducedLogLik_line`,
    `existsUnique_reducedLogLik_isMaxOn`, and `existsUnique_isNPMLE`.
 3. **Canonical `npmle` estimator**: `npmle`, `continuous_npmle`, `measurable_dist_npmle`,
    `continuous_l1_mixtureDensity_npmle`, and `continuous_hellingerSq_npmle`.
-4. **EM algorithm (`\label{alg:em}`)**: `emResponsibility`, `emStep`, `emIter`, `laplaceEMStep`,
+4. **EM algorithm (Algorithm 1)**: `emResponsibility`, `emStep`, `emIter`, `laplaceEMStep`,
    `laplaceEMIter`, `emHaltIndex`, `laplaceEMOutput`, monotone likelihood ascent, finite
    termination, interior fixed-point optimality, and global convergence to `npmle`.
 
 ## Source correspondence
 
 * `main.tex` (`arXiv:2608.25997`, `CC BY 4.0`):
-  `\label{lem:laplace-full-rank}` (L856–937), `\label{cor:strict-concavity}` (L294–300,
-  proof L940–965), and `\label{alg:em}` (L302–340).
+  Appendix A, Lemma A.1 (L856–937), Corollary 3.5 (L294–300,
+  proof L940–965), and Algorithm 1 (L302–340).
 -/
 
 public section
@@ -262,7 +262,7 @@ private lemma elim_coeff_of_hit {n : ℕ} {a b : ℝ} (hb : 0 < b) (X : Fin n �
   exact (mul_eq_zero.mp hcomb).resolve_right (mul_ne_zero (by norm_num)
     (Real.sinh_pos_iff.mpr (div_pos (sub_pos.mpr hk0_lt) hb)).ne')
 
-/-- Full column rank of the `n × ν` Laplace likelihood matrix (`\label{lem:laplace-full-rank}`). -/
+/-- Full column rank of the `n × ν` Laplace likelihood matrix (Appendix A, Lemma A.1). -/
 theorem linearIndependent_laplaceLikMatrix_cols {n : ℕ} (hn : 0 < n) (a : ℝ) {b : ℝ}
     (hb : 0 < b) (X : Fin n → ℝ) :
     LinearIndependent ℝ
@@ -449,7 +449,7 @@ theorem continuousOn_reducedLogLik {n : ℕ} (a : ℝ) {b : ℝ} (hb : 0 < b) (X
     ((continuous_finsetSum Finset.univ fun j _ ↦ (continuous_apply j).mul continuous_const)
       |>.continuousOn) fun w hw ↦ (sum_mul_laplaceLikMatrix_pos hb X hw i).ne'
 
-/-- Strict concavity of `reducedLogLik` on `simplexSet` (`\label{cor:strict-concavity}`). -/
+/-- Strict concavity of `reducedLogLik` on `simplexSet` (Corollary 3.5). -/
 theorem strictConcaveOn_reducedLogLik {n : ℕ} (hn : 0 < n) (a : ℝ) {b : ℝ} (hb : 0 < b)
     (X : Fin n → ℝ) : StrictConcaveOn ℝ (simplexSet (projNu a X)) (reducedLogLik a b X) := by
   refine ⟨convex_simplexSet _, fun w₀ hw₀ w₁ hw₁ hne t₀ t₁ ht₀ ht₁ ht01 ↦ ?_⟩
@@ -482,7 +482,7 @@ theorem strictConcaveOn_reducedLogLik {n : ℕ} (hn : 0 < n) (a : ℝ) {b : ℝ}
   simpa only [reducedLogLik_def] using hsum_lt
 
 /-- Explicit second directional derivative of `reducedLogLik` along any line `w + t • v`
-(`\label{cor:strict-concavity}` Hessian quadratic form). -/
+(Corollary 3.5 Hessian quadratic form). -/
 theorem second_deriv_reducedLogLik_line {n : ℕ} (a b : ℝ) (X : Fin n → ℝ)
     {w : Fin (projNu a X) → ℝ} (hw : ∀ i : Fin n, 0 < ∑ j, w j * laplaceLikMatrix a b X i j)
     (v : Fin (projNu a X) → ℝ) :
@@ -942,7 +942,7 @@ end CanonicalNPMLE
 
 section EMAlgorithm
 
-/-- Posterior responsibility `r_{ij} = w_j K_{ij} / ∑_k w_k K_{ik}` (`\label{alg:em}`). -/
+/-- Posterior responsibility `r_{ij} = w_j K_{ij} / ∑_k w_k K_{ik}` (Algorithm 1). -/
 def emResponsibility {n ν : ℕ} (K : Fin n → Fin ν → ℝ) (w : Fin ν → ℝ) (i : Fin n) (j : Fin ν) :
     ℝ := w j * K i j / ∑ k : Fin ν, w k * K i k
 
@@ -950,7 +950,7 @@ def emResponsibility {n ν : ℕ} (K : Fin n → Fin ν → ℝ) (w : Fin ν →
 theorem emResponsibility_def {n ν : ℕ} (K : Fin n → Fin ν → ℝ) (w : Fin ν → ℝ) (i : Fin n)
     (j : Fin ν) : emResponsibility K w i j = w j * K i j / ∑ k : Fin ν, w k * K i k := by rfl
 
-/-- Single EM weight update `w'_j = n⁻¹ ∑_i r_{ij}` (`\label{alg:em}`). -/
+/-- Single EM weight update `w'_j = n⁻¹ ∑_i r_{ij}` (Algorithm 1). -/
 def emStep {n ν : ℕ} (K : Fin n → Fin ν → ℝ) (w : Fin ν → ℝ) : Fin ν → ℝ :=
   fun j ↦ (n : ℝ)⁻¹ * ∑ i : Fin n, emResponsibility K w i j
 
@@ -1159,7 +1159,7 @@ theorem exists_laplaceEMIter_halt {n : ℕ} (hn : 0 < n) (a : ℝ) {b : ℝ} (hb
     reducedLogLik_le_mul_log a hb X (laplaceEMIter_mem_simplexSet hn a hb X hw0 hw1 T)]
 
 /-- First positive iteration index `T ≥ 1` where `|ℓ_n(w^{(T)}) - ℓ_n(w^{(T - 1)})| < Δ`
-(`\label{alg:em}`). -/
+(Algorithm 1). -/
 def emHaltIndex {n : ℕ} (hn : 0 < n) (a : ℝ) {b : ℝ} (hb : 0 < b) (X : Fin n → ℝ)
     (w₀ : Fin (projNu a X) → ℝ) (hw0 : ∀ j, 0 < w₀ j) (hw1 : ∑ j, w₀ j = 1) {Δ : ℝ}
     (hΔ : 0 < Δ) : ℕ :=
@@ -1189,7 +1189,7 @@ theorem emHaltIndex_minimal {n : ℕ} (hn : 0 < n) (a : ℝ) {b : ℝ} (hb : 0 <
     (exists_laplaceEMIter_halt hn a hb X w₀ hw0 hw1 hΔ) (k - 1)
     (by dsimp only [emHaltIndex] at hkT; omega))
 
-/-- Discrete mixture distribution returned upon termination of Algorithm `alg:em`. -/
+/-- Discrete mixture distribution returned upon termination of Algorithm 1. -/
 def laplaceEMOutput {n : ℕ} (hn : 0 < n) {a b : ℝ} (ha : 0 ≤ a) (hb : 0 < b) (X : Fin n → ℝ)
     (w₀ : Fin (projNu a X) → ℝ) (hw0 : ∀ j, 0 < w₀ j) (hw1 : ∑ j, w₀ j = 1) {Δ : ℝ}
     (hΔ : 0 < Δ) : MeasureTheory.WassersteinIcc 1 (-a) a :=
@@ -1419,7 +1419,7 @@ theorem reducedLogLik_max_sub_laplaceEMIter_le {n : ℕ} (hn : 0 < n) (a : ℝ) 
     ((mul_le_mul_of_nonneg_left hgap_t (inv_nonneg.mpr hn_pos.le)).trans htele) hn_pos.le
   rwa [← mul_assoc, mul_inv_cancel₀ hn_pos.ne', one_mul] at h
 
-/-- Global convergence of `laplaceEMIter a b X w₀ t` to `npmle` (`\label{alg:em}`). -/
+/-- Global convergence of `laplaceEMIter a b X w₀ t` to `npmle` (Algorithm 1). -/
 theorem tendsto_laplaceEMIter_npmle {n : ℕ} (hn : 0 < n) {a b : ℝ} (ha : 0 ≤ a) (hb : 0 < b)
     (X : Fin n → ℝ) (w₀ : Fin (projNu a X) → ℝ) (hw0 : ∀ j, 0 < w₀ j) (hw1 : ∑ j, w₀ j = 1) :
     Filter.Tendsto (fun t : ℕ ↦ finsetMixture (distinctProj ha X) (laplaceEMIter a b X w₀ t)

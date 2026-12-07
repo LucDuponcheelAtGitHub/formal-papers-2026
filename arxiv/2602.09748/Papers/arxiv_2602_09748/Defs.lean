@@ -23,7 +23,7 @@ import Mathlib.Analysis.InnerProductSpace.Calculus
 
 Foundational definitions, standing properties, and convex-analytic reformulations from Section 2
 (Preliminaries) of Daan Otto, Jannis Kurtz, Dick den Hertog, and Ilker Birbil, *Linear Model
-Extraction via Factual and Counterfactual Queries* (`arXiv:2602.09748v1`), verified under
+Extraction via Factual and Counterfactual Queries* (`arXiv:2602.09748v2`), verified under
 standard Lean axioms:
 
 1. **Linear classifiers**: `linearClassifier a b x` in `{-1, 1}`, positive-scaling invariance,
@@ -59,7 +59,7 @@ standard Lean axioms:
 
 ## Source correspondence
 
-Anchored to `preprint_version.tex` (`arXiv:2602.09748v1`):
+Anchored to `preprint_version.tex` (`arXiv:2602.09748v2`):
 Section 2 (`preprint_version.tex:94-157`), Definition 1 (`preprint_version.tex:115-118`),
 Definition 2 (`preprint_version.tex:122-125`), Definition 3 (`\label{eq:CF_problem}`,
 `preprint_version.tex:129-141`), Definition 4 (`\label{eq:robust_CF_problem}`,

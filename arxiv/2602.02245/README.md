@@ -1,5 +1,7 @@
 # Sampling Two-Dimensional Isometric Tensor Network States (`arXiv:2602.02245`)
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 (`v4.36.0`) formalization of Alec Dektor, Eugene Dumitrescu, and Chao Yang,
 *"Sampling two-dimensional isometric tensor network states"* (`arXiv:2602.02245v1`,
 DOI `10.1016/j.jocs.2026.102939`). All definitions, algorithmic correctness theorems, truncation

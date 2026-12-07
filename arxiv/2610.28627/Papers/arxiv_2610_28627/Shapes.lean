@@ -1,7 +1,7 @@
 module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Rafael Pass, "Matrix Multiplication from
-   Polynomial Packings: A Constructive and Elementary Proof of $ω\le9/4$", arXiv:2610.28627 (v1),
+   Polynomial Packings: A Constructive and Elementary Proof of $ω\le9/4$", arXiv:2610.28627 (v2),
    https://arxiv.org/abs/2610.28627. Original paper copyright (c) 2026 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -24,7 +24,7 @@ Monomial supports, shapes `P = (I, J, K)`, role exchanges `P^σ` (`σ ∈ S_3`),
 univariate full and middle product shapes `Full_{a,b}` and `Mid_{a,b}`, tensor products and tensor
 powers, variable-renaming isomorphism, selected matrix-polynomial products `Prod_{I,J,K}[p,q,r]`,
 effort, and compression rate for Rafael Pass, *"Matrix Multiplication from Polynomial Packings:
-A Constructive and Elementary Proof of $\omega \le 9/4$"* (`arXiv:2610.28627v1`), Section 2.1
+A Constructive and Elementary Proof of $\omega \le 9/4$"* (`arXiv:2610.28627v2`), Section 2.1
 (`sec:selected-products`, Definitions 2.1 and 2.6, equations (1), (2), (4), and (9)), formalized
 under standard Lean axioms.
 

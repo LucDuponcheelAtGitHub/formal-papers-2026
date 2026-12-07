@@ -1,5 +1,7 @@
 # Formalization of `arxiv-2603.06736` — *Three Fixed-Dimension Satisfiability Semantics for Quantum Logic: Implications and an Explicit Separator*
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 ## Formalization Notes
 
 Reviewed source: *Three Fixed-Dimension Satisfiability Semantics for Quantum Logic: Implications and an Explicit Separator*, by Joaquim Reizi Higuchi (`arXiv:2603.06736v1`, submitted March 6, 2026, updated March 10, 2026; compiled content of `P2.tex` strictly preceding `\end{document}`).

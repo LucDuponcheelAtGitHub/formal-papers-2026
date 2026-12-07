@@ -92,7 +92,7 @@ series at even positive integers.
 
 ## Source correspondence
 
-Source file: `dArcaisSmall.tex` (`arXiv:2601.18599v1`):
+Source file: `dArcaisSmall.tex` (`arXiv:2601.18599v4`):
 
 * Abstract (lines 87–91) and Section 1 (lines 159–176, 214–238): abundance-index series, infinite
   $q$-Pochhammer product $(z; z)_\infty = \prod_{n=1}^\infty (1 - z^n)$, and two-variable
@@ -103,7 +103,7 @@ Source file: `dArcaisSmall.tex` (`arXiv:2601.18599v1`):
 
 ## Formalization Notes
 
-* Section 3, p. 5, line 438 of `arXiv:2601.18599v1` displays the modular relation for
+* Section 3, p. 5, line 438 of `arXiv:2601.18599v4` displays the modular relation for
   $F(t) = -\ln((e^{-t}; e^{-t})_\infty)$ ($t > 0$) with reversed signs on the logarithmic terms as
   $F(t) = \frac{\zeta(2)}{t} - \frac{\ln(t)}{2} + \frac{\ln(2\pi)}{2} - \frac{t}{24} +
   F(\frac{4\pi^2}{t})$ (preceded on line 436 by $\eta(\tau) = e^{\pi i\tau/2} \exp(-F(-2\pi i\tau))$

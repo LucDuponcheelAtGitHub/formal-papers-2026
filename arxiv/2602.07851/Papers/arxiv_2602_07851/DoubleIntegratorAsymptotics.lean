@@ -2,8 +2,8 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Regina S. Burachik, Bethany I. Caldwell, C.
    Yalçın Kaya, Walaa M. Moursi, "Best Approximation Optimal Control for Infeasible Double
-   Integrator and Douglas--Rachford Algorithm", arXiv:2602.07851,
-   https://arxiv.org/abs/2602.07851. Original paper copyright (c) 2026 the author(s), licensed
+   Integrator and Douglas--Rachford Algorithm", arXiv:2602.07851v2,
+   https://arxiv.org/abs/2602.07851v2. Original paper copyright (c) 2026 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
    statements and proofs translated and formalized in Lean 4; no endorsement by the original
@@ -15,20 +15,20 @@ public import Papers.arxiv_2602_07851.DoubleIntegratorOptimal
 /-!
 # Asymptotic Switching Limit ($a \to 0^+$) and Section 3.1 Case Study for `(PDI)`
 
-Formalization of Corollary 3 (`\label{cor:a=0}`, eq. (41) / `\eqref{eq:t_s}`, lines 631–639) and
+Formalization of Corollary 3 (eq. (41), lines 594–602) and
 the analytical benchmark case study `(s₀, sf, v₀, vf) = (0, 0, 1, 0)` from Section 3.1 (lines
-642–667, Table 1) of Burachik--Caldwell--Kaya--Moursi (*Best Approximation Optimal Control for
-Infeasible Double Integrator and Douglas--Rachford Algorithm*, `arXiv:2602.07851`), together with
+605–629, Table 1) of Burachik--Caldwell--Kaya--Moursi (*Best Approximation Optimal Control for
+Infeasible Double Integrator and Douglas--Rachford Algorithm*, `arXiv:2602.07851v2`), together with
 a boundary-saturation counterexample showing that Corollary 3's interior switching limit requires
 `diAsymptoticSwitch ∈ (0, 1)`:
 
 1. `diAsymptoticSwitch`: the limiting switching instant
    `t_s^* = (2 v₀ + vf - 3(sf - s₀)) / (3(v₀ + vf) - 6(sf - s₀))`.
-2. `diAsymptoticSwitch_mem_Ioo_iff`, `existsUnique_diSwitchingSol_of_asymp`, and
-   `tendsto_diSwitchingTime_nhdsGT_zero` (Corollary 3): whenever `sf - s₀ ≠ (v₀ + vf) / 2` and
-   `t_s^* ∈ (0, 1)`, for every `a ∈ (0, a_c)` there is a unique interior switching solution
-   `(t_s(a), c₁(a))`, and as `a → 0^+`, `t_s(a) → t_s^*`, `c₁(a) → 6(v₀ + vf - 2(sf - s₀))`, and
-   `-c₁(a) t_s(a) → L₀`.
+2. `diAsymptoticSwitch_mem_Ioo_iff`, `diAsymptoticSwitch_mem_Icc_iff`,
+   `existsUnique_diSwitchingSol_of_asymp`, and `tendsto_diSwitchingTime_nhdsGT_zero` (Corollary 3):
+   whenever `sf - s₀ ≠ (v₀ + vf) / 2` and `t_s^* ∈ [0, 1]`, for every `a ∈ (0, a_c)` there is a
+   unique interior switching solution `(t_s(a), c₁(a))`, and as `a → 0^+`, `t_s(a) → t_s^*`,
+   `c₁(a) → 6(v₀ + vf - 2(sf - s₀))`, and `-c₁(a) t_s(a) → L₀`.
 3. `counterexample_di_cor3_no_switch`: on `(0, 4, 0, 10)`, `t_s^* = -1/3 ∉ [0, 1]` and no
    switching time exists for any `a ∈ (0, 4]`.
 4. Section 3.1 case study `(0, 0, 1, 0)`: `diCaseStudy_critBound` (`a_c = 1 + √2`),
@@ -38,24 +38,25 @@ a boundary-saturation counterexample showing that Corollary 3's interior switchi
 
 ## Main declarations
 
-* `Papers.«arxiv-2602.07851».diAsymptoticSwitch`,
-  `Papers.«arxiv-2602.07851».diAsymptoticSwitch_mem_Ioo_iff`,
-  `Papers.«arxiv-2602.07851».existsUnique_diSwitchingSol_of_asymp`,
-  `Papers.«arxiv-2602.07851».tendsto_diSwitchingTime_nhdsGT_zero`
-* `Papers.«arxiv-2602.07851».counterexample_di_cor3_no_switch`
-* `Papers.«arxiv-2602.07851».diCaseStudy_critBound`,
-  `Papers.«arxiv-2602.07851».diCaseStudy_critTime`,
-  `Papers.«arxiv-2602.07851».diCaseStudy_asymp`,
-  `Papers.«arxiv-2602.07851».diCaseStudy_switching_and_limit`
+* `Papers.arxiv_2602_07851.diAsymptoticSwitch`,
+  `Papers.arxiv_2602_07851.diAsymptoticSwitch_mem_Ioo_iff`,
+  `Papers.arxiv_2602_07851.diAsymptoticSwitch_mem_Icc_iff`,
+  `Papers.arxiv_2602_07851.existsUnique_diSwitchingSol_of_asymp`,
+  `Papers.arxiv_2602_07851.tendsto_diSwitchingTime_nhdsGT_zero`
+* `Papers.arxiv_2602_07851.counterexample_di_cor3_no_switch`
+* `Papers.arxiv_2602_07851.diCaseStudy_critBound`,
+  `Papers.arxiv_2602_07851.diCaseStudy_critTime`,
+  `Papers.arxiv_2602_07851.diCaseStudy_asymp`,
+  `Papers.arxiv_2602_07851.diCaseStudy_switching_and_limit`
 
 ## Source correspondence
 
 * `infeasible_DI.tex`:
-  * Section 3 (`\label{sec:DI}`, lines 631–639): Corollary 3 (`\label{cor:a=0}`, `\eqref{eq:t_s}`).
-  * Section 3.1 (lines 642–667, Table 1): case study `(s₀, sf, v₀, vf) = (0, 0, 1, 0)`.
+  * Section 3 (lines 594–602): Corollary 3 (eq. (41)).
+  * Section 3.1 (lines 605–629, Table 1): case study `(s₀, sf, v₀, vf) = (0, 0, 1, 0)`.
 -/
 
-@[expose] public section
+public section
 
 open Filter MeasureTheory Set
 open scoped InnerProductSpace Topology
@@ -72,7 +73,8 @@ noncomputable def diAsymptoticSwitch (s₀ sf v₀ vf : ℝ) : ℝ :=
 /-- Definitional unfolding of `diAsymptoticSwitch`. -/
 lemma diAsymptoticSwitch_def (s₀ sf v₀ vf : ℝ) :
     diAsymptoticSwitch s₀ sf v₀ vf =
-      (2 * v₀ + vf - 3 * (sf - s₀)) / (3 * (v₀ + vf) - 6 * (sf - s₀)) := rfl
+      (2 * v₀ + vf - 3 * (sf - s₀)) / (3 * (v₀ + vf) - 6 * (sf - s₀)) := by
+  unfold diAsymptoticSwitch; rfl
 
 private lemma diAsymptoticSwitch_eq_div {s₀ sf v₀ vf : ℝ} (_hd : sf - s₀ ≠ (v₀ + vf) / 2) :
     diAsymptoticSwitch s₀ sf v₀ vf =
@@ -110,31 +112,60 @@ theorem diAsymptoticSwitch_mem_Ioo_iff {s₀ sf v₀ vf : ℝ} (hd : sf - s₀ �
     · exact absurd hpos (not_lt.mpr (mul_nonpos_of_nonpos_of_nonneg hle0 (by linarith)))
     · exact absurd hpos (not_lt.mpr (mul_nonpos_of_nonneg_of_nonpos (by linarith) (by linarith)))
 
+/-- Equivalence between `diAsymptoticSwitch ∈ [0, 1]` and `L₀ * L₁ ≤ 0` when
+`sf - s₀ ≠ (v₀ + vf) / 2`. -/
+theorem diAsymptoticSwitch_mem_Icc_iff {s₀ sf v₀ vf : ℝ} (hd : sf - s₀ ≠ (v₀ + vf) / 2) :
+    diAsymptoticSwitch s₀ sf v₀ vf ∈ Icc (0 : ℝ) 1 ↔
+      diUncLeft s₀ sf v₀ vf * diUncRight s₀ sf v₀ vf ≤ 0 := by
+  rw [diAsymptoticSwitch_eq_div hd]
+  let L₀ := diUncLeft s₀ sf v₀ vf
+  let L₁ := diUncRight s₀ sf v₀ vf
+  have hne : L₀ - L₁ ≠ 0 := fun h ↦ by
+    dsimp only [L₀, L₁] at h; rw [diUncLeft_def, diUncRight_def] at h; exact hd (by linarith)
+  have hprod : (L₀ / (L₀ - L₁)) * (1 - L₀ / (L₀ - L₁)) = -(L₀ * L₁) / (L₀ - L₁) ^ 2 := by
+    field_simp [hne]; ring
+  constructor
+  · intro hx
+    have hnonneg : 0 ≤ -(L₀ * L₁) / (L₀ - L₁) ^ 2 :=
+      hprod ▸ mul_nonneg hx.1 (sub_nonneg.mpr hx.2)
+    have hnum : 0 ≤ -(L₀ * L₁) := by
+      have hmul := mul_nonneg hnonneg (sq_nonneg (L₀ - L₁))
+      rwa [div_mul_cancel₀ _ (pow_ne_zero 2 hne)] at hmul
+    linarith
+  · intro hnonpos
+    have hnonneg : 0 ≤ (L₀ / (L₀ - L₁)) * (1 - L₀ / (L₀ - L₁)) := by
+      rw [hprod]; exact div_nonneg (neg_nonneg.mpr hnonpos) (sq_nonneg _)
+    by_contra hnot
+    rw [mem_Icc, not_and_or, not_le, not_le] at hnot
+    rcases hnot with hlt0 | hgt1
+    · exact absurd hnonneg (not_le.mpr (mul_neg_of_neg_of_pos hlt0 (by linarith)))
+    · exact absurd hnonneg (not_le.mpr (mul_neg_of_pos_of_neg (by linarith) (by linarith)))
+
 /-- Unique interior switching solution whenever `sf - s₀ ≠ (v₀ + vf) / 2`,
-`diAsymptoticSwitch ∈ (0, 1)`, and `a ∈ (0, a_c)`. -/
+`diAsymptoticSwitch ∈ [0, 1]`, and `a ∈ (0, a_c)`. -/
 theorem existsUnique_diSwitchingSol_of_asymp {s₀ sf v₀ vf a : ℝ}
-    (hd : sf - s₀ ≠ (v₀ + vf) / 2) (hasymp : diAsymptoticSwitch s₀ sf v₀ vf ∈ Ioo (0 : ℝ) 1)
+    (hd : sf - s₀ ≠ (v₀ + vf) / 2) (hasymp : diAsymptoticSwitch s₀ sf v₀ vf ∈ Icc (0 : ℝ) 1)
     (ha : a ∈ Ioo (0 : ℝ) (diCritBound s₀ sf v₀ vf)) :
     ∃! q : ℝ × ℝ, q.1 ∈ Ioo (0 : ℝ) 1 ∧ IsDISwitchingSol s₀ sf v₀ vf a q.1 q.2 := by
-  have hmul : diUncLeft s₀ sf v₀ vf * diUncRight s₀ sf v₀ vf < 0 :=
-    (diAsymptoticSwitch_mem_Ioo_iff hd).mp hasymp
+  have hmul : diUncLeft s₀ sf v₀ vf * diUncRight s₀ sf v₀ vf ≤ 0 :=
+    (diAsymptoticSwitch_mem_Icc_iff hd).mp hasymp
   by_cases hv : v₀ = vf
   · have hcase := diBestApprox_case_aii hd hv ha.1 ha.2
     obtain ⟨hsol, huniq_p, hbest⟩ := hcase
     refine ⟨(1 / 2, 12 * (vf + s₀ - sf) + 3 * (if 4 * (vf + s₀ - sf) < -a then a else -a)),
       ⟨by norm_num, hsol⟩, fun ⟨ts', c₁'⟩ ⟨hts', hsol'⟩ ↦ ?_⟩
     obtain ⟨p, hp, _⟩ := huniq_p
-    obtain ⟨hc, hts_eq⟩ := eq_of_affine_ae_eq hsol.1
+    obtain ⟨hc, hts_eq⟩ := eq_of_affine_ae_eq (isDISwitchingSol_iff.mp hsol).1
       ((hbest p hp).2.symm.trans ((diBestApproxPair_of_switchingSol ha.1 hts' hsol').2 p hp).2)
     exact Prod.ext hts_eq hc
-  · obtain ⟨hn1, hn2⟩ := not_le_min_and_not_max_le_of_mul_nonpos ha.1 hmul.le
+  · obtain ⟨hn1, hn2⟩ := not_le_min_and_not_max_le_of_mul_nonpos ha.1 hmul
     exact existsUnique_diSwitchingSol_of_case_ai hd hv ha.1 ha.2 hn1 hn2
 
-/-- **Corollary 3 (`\label{cor:a=0}`, `\eqref{eq:t_s}`)**: when `sf - s₀ ≠ (v₀ + vf) / 2` and
-`diAsymptoticSwitch ∈ (0, 1)`, as `a → 0⁺` the unique switching time `ts(a)` converges to
+/-- **Corollary 3 (eq. (41))**: when `sf - s₀ ≠ (v₀ + vf) / 2` and
+`diAsymptoticSwitch ∈ [0, 1]`, as `a → 0⁺` the unique switching time `ts(a)` converges to
 `diAsymptoticSwitch`, `c₁(a) → 6 (v₀ + vf - 2 (sf - s₀))`, and `-c₁(a) * ts(a) → L₀`. -/
 theorem tendsto_diSwitchingTime_nhdsGT_zero {s₀ sf v₀ vf : ℝ}
-    (hd : sf - s₀ ≠ (v₀ + vf) / 2) (hasymp : diAsymptoticSwitch s₀ sf v₀ vf ∈ Ioo (0 : ℝ) 1) :
+    (hd : sf - s₀ ≠ (v₀ + vf) / 2) (hasymp : diAsymptoticSwitch s₀ sf v₀ vf ∈ Icc (0 : ℝ) 1) :
     (∀ a ∈ Ioo (0 : ℝ) (diCritBound s₀ sf v₀ vf),
       ∃! q : ℝ × ℝ, q.1 ∈ Ioo (0 : ℝ) 1 ∧ IsDISwitchingSol s₀ sf v₀ vf a q.1 q.2) ∧
     ∀ ts c₁ : ℝ → ℝ,
@@ -320,8 +351,8 @@ theorem diCaseStudy_switching_and_limit :
       Tendsto ts (𝓝[>] 0) (𝓝 (2 / 3)) ∧
       Tendsto c₁ (𝓝[>] 0) (𝓝 6) ∧
       Tendsto (fun a ↦ -c₁ a * ts a) (𝓝[>] 0) (𝓝 (-4)) := by
-  have hasymp : diAsymptoticSwitch 0 0 1 0 ∈ Ioo (0 : ℝ) 1 := by
-    rw [diCaseStudy_asymp]; norm_num
+  have hasymp : diAsymptoticSwitch 0 0 1 0 ∈ Icc (0 : ℝ) 1 := by
+    rw [diCaseStudy_asymp]; constructor <;> norm_num
   have hmain := tendsto_diSwitchingTime_nhdsGT_zero (s₀ := 0) (sf := 0) (v₀ := 1) (vf := 0)
     (by norm_num) hasymp
   rw [diCaseStudy_critBound, diCaseStudy_asymp] at hmain

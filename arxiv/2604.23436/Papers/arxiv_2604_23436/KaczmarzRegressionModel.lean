@@ -2,7 +2,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Haoxuan Wang, Xinchen Du, Sen Na,
    "Inference of Online Newton Methods with Nesterov's Accelerated Sketching", arXiv:2604.23436
-   (v1), https://arxiv.org/abs/2604.23436. Original paper copyright (c) 2026 the author(s),
+   (v2), https://arxiv.org/abs/2604.23436. Original paper copyright (c) 2026 the author(s),
    licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without
    warranties (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications:
    mathematical statements and proofs translated and formalized in Lean 4; no endorsement by the
@@ -21,7 +21,7 @@ import TauCeti.Analysis.Matrix.L2OpNorm
 /-!
 # Streaming Linear Regression with Randomized Kaczmarz Sketching: Joint Verification
 
-Verifies all standing and specialized model assumptions of `arXiv:2604.23436v1` jointly on the
+Verifies all standing and specialized model assumptions of `arXiv:2604.23436v2` jointly on the
 `d = 2, s = 1` Kaczmarz regression model from `KaczmarzSketching.lean` (`main.tex:552`,
 `appendix.tex:1986–2002`) under standard Lean axioms: `IsSampleRealizationModel`,
 `GradNoiseMomentBound` ($q_g \ge 1$), `HessNoiseMomentBound` ($q_H \ge 1$), `SketchAssumption`

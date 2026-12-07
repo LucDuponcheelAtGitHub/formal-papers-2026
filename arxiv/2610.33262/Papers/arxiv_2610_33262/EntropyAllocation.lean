@@ -19,7 +19,7 @@ public import Papers.arxiv_2610_33262.PriorityAllocation
 
 This module formalizes the three-component priority-aware entropy allocation (`ent:eq:alloc`),
 its floor control of the lower-end stake cap (`ent:app:alloc`), and step-level validity and
-supermartingale preservation for Algorithm 2 (`alg:entropy`) from `arXiv:2610.33262v1`.
+supermartingale preservation for Algorithm 2 (`alg:entropy`) from `arXiv:2610.33262v2`.
 
 ## Main declarations
 

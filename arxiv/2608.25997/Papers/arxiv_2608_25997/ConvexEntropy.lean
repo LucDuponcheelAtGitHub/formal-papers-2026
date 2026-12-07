@@ -24,16 +24,14 @@ import TauCeti.Analysis.Convex.Caratheodory
 # Empirical Metric Entropy and Rational Approximation of the Normalized Laplace Kernel Class
 
 Formalizes the empirical $L^2(\hat{P}_X)$ entropy, Hellinger-transform contraction, and uniform
-rational convex-combination approximation results of Appendix C (`\label{app:rate}`) and
-Theorem `\label{thm:direct-rate}` in Yifei Xiong, Nianqiao Phyllis Ju, and Vinayak Rao,
-"Statistical Properties of Nonparametric MLE under Laplace Noise" (`arXiv:2608.25997`), building
-on `Papers.«arxiv-2608.25997».KernelEntropyBase`:
+rational convex-combination approximation results of Appendix C and Theorem 5.1 in Yifei Xiong,
+Nianqiao Phyllis Ju, and Vinayak Rao, "Statistical Properties of Nonparametric MLE under Laplace
+Noise" (`arXiv:2608.25997`), building on `Papers.arxiv_2608_25997.KernelEntropyBase`:
 
-1. **Empirical $L^2(\hat{P}_X)$ entropy (`\label{prop:entropy-bound}`,
-   `\label{eq:entropy-bound}`)**:
+1. **Empirical $L^2(\hat{P}_X)$ entropy (Appendix C, Proposition C.3, Eq. (34))**:
    `empiricalEvalLinear`, `dist_empiricalEvalLinear`, `prop_entropy_bound_empirical`,
    `empiricalEvalLinear_mixtureRatio_mem_convexHull`, `memLp_mixtureRatio`.
-2. **Hellinger-transform class and rational net (`\label{thm:direct-rate}`)**:
+2. **Hellinger-transform class and rational net (Theorem 5.1)**:
    `mixtureHellingerTransform`, `abs_mixtureHellingerTransform_le_one`,
    `abs_mixtureHellingerTransform_sub_le`, `hellingerTransformClass`,
    `prop_entropy_bound_hellingerTransform_empirical`, `exists_rational_approx_mixtureRatio`,
@@ -42,19 +40,19 @@ on `Papers.«arxiv-2608.25997».KernelEntropyBase`:
 ## Source correspondence
 
 * `main.tex` (`arXiv:2608.25997`, `CC BY 4.0`):
-  - `\label{prop:entropy-bound}`, `\label{eq:entropy-bound}` (L1349–1395):
+  - Appendix C, Proposition C.3, Eq. (34) (L1349–1395):
     `prop_entropy_bound_empirical` (transferred from `KernelEntropyBase`).
   - Hellinger-transform class, entropy transfer, and countable approximation in
-    `\label{thm:direct-rate}` (L1407–1435): `empiricalEvalLinear_mixtureRatio_mem_convexHull`,
+    Theorem 5.1 (L1407–1435): `empiricalEvalLinear_mixtureRatio_mem_convexHull`,
     `mixtureHellingerTransform`, `abs_mixtureHellingerTransform_sub_le`,
     `hellingerTransformClass`, `prop_entropy_bound_hellingerTransform_empirical`,
     `exists_rational_approx_mixtureRatio`, `exists_rational_approx_hellingerTransform`.
 
 ## Formalization notes
 
-The repaired convex-hull metric entropy theorem (`\label{lem:convex-hull-entropy}`), its
+The repaired convex-hull metric entropy theorem (Appendix C, Lemma C.2), its
 counterexample witnesses, and the general $L^2(Q)$ kernel-class entropy bound are proved in
-`Papers.«arxiv-2608.25997».KernelEntropyBase`; this module establishes the empirical
+`Papers.arxiv_2608_25997.KernelEntropyBase`; this module establishes the empirical
 $L^2(\hat{P}_X)$ transfer, Hellinger-transform entropy bound, and countable rational
 approximation needed downstream.
 -/
@@ -166,7 +164,7 @@ private lemma coveringNumber_image_lipschitz_le {X Y : Type*} [PseudoMetricSpace
     exact (hT x hx c (hCsub hcC)).trans (mul_le_mul_of_nonneg_left hxc' hL.le)
   exact (hcov'.coveringNumber_le_encard hsub').trans (Set.encard_image_le T C)
 
-/-- Empirical `L²(\hat{P}_X)` version of `\label{prop:entropy-bound}`: uniform in
+/-- Empirical `L²(\hat{P}_X)` version of Appendix C, Proposition C.3: uniform in
 `(a, b, g₀, n, X)` for every `γ > 0`. -/
 theorem prop_entropy_bound_empirical :
     ∃ C : ℝ, 0 < C ∧ ∀ {a b : ℝ}, 0 < b →
@@ -352,7 +350,7 @@ theorem memLp_mixtureRatio {a b : ℝ} (ha : 0 ≤ a) (hb : 0 < b)
       exact mixtureDensity_ratio_le ha hb g g₀ x)
 
 /-- Hellinger-transform function `ψ_g(x) = (m_g(x) - m_{g₀}(x)) / (m_g(x) + m_{g₀}(x))` used in
-`\label{thm:direct-rate}` (L1409). -/
+Theorem 5.1 (L1409). -/
 def mixtureHellingerTransform {a : ℝ} (b : ℝ)
     (g g₀ : MeasureTheory.WassersteinIcc 1 (-a) a) (x : ℝ) : ℝ :=
   (mixtureDensity b g x - mixtureDensity b g₀ x) /

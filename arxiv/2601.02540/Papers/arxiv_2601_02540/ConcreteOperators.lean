@@ -29,36 +29,36 @@ periodic non-stationary mass- and energy-conserving trajectory witness.
 
 ## Main declarations
 
-- `Papers.«arxiv-2601.02540».uniformGrid`, `Papers.«arxiv-2601.02540».strictMono_uniformGrid`,
-  `Papers.«arxiv-2601.02540».isClosedGrid_uniformGrid`
-- `Papers.«arxiv-2601.02540».fornbergPeriodicDiff`,
-  `Papers.«arxiv-2601.02540».fornbergPeriodicMass`,
-  `Papers.«arxiv-2601.02540».fornbergPeriodic_sbp_eq`,
-  `Papers.«arxiv-2601.02540».isPeriodicFirstDerivSBPOperator_fornberg`,
-  `Papers.«arxiv-2601.02540».fornbergPeriodicDiff_interior_quadratic_exact`,
-  `Papers.«arxiv-2601.02540».isPeriodic2DSBPOperator_fornberg2D`
-- `Papers.«arxiv-2601.02540».mattssonNordstromDiff`,
-  `Papers.«arxiv-2601.02540».mattssonNordstromWeights`,
-  `Papers.«arxiv-2601.02540».mattssonNordstromMass`,
-  `Papers.«arxiv-2601.02540».isAccurateDerivMatrix_mattssonNordstrom`,
-  `Papers.«arxiv-2601.02540».mattssonNordstromDiff_interior_quadratic_exact`,
-  `Papers.«arxiv-2601.02540».mattssonNordstrom_sbp_eq`,
-  `Papers.«arxiv-2601.02540».isFirstDerivSBPOperator_mattssonNordstrom`,
-  `Papers.«arxiv-2601.02540».mattssonNordstrom2D_reflectingSAT_x_apply`,
-  `Papers.«arxiv-2601.02540».mattssonNordstrom2D_reflectingSAT_y_apply`
-- `Papers.«arxiv-2601.02540».initializedAuxiliaryW`,
-  `Papers.«arxiv-2601.02540».nonHydrostaticMomSplit_self`,
-  `Papers.«arxiv-2601.02540».exists_fornberg2D_periodic_sgn_trajectory`,
-  `Papers.«arxiv-2601.02540».exists_concrete_4x4_periodic_sgn_solution`
+- `Papers.arxiv_2601_02540.uniformGrid`, `Papers.arxiv_2601_02540.strictMono_uniformGrid`,
+  `Papers.arxiv_2601_02540.isClosedGrid_uniformGrid`
+- `Papers.arxiv_2601_02540.fornbergPeriodicDiff`,
+  `Papers.arxiv_2601_02540.fornbergPeriodicMass`,
+  `Papers.arxiv_2601_02540.fornbergPeriodic_sbp_eq`,
+  `Papers.arxiv_2601_02540.isPeriodicFirstDerivSBPOperator_fornberg`,
+  `Papers.arxiv_2601_02540.fornbergPeriodicDiff_interior_quadratic_exact`,
+  `Papers.arxiv_2601_02540.isPeriodic2DSBPOperator_fornberg2D`
+- `Papers.arxiv_2601_02540.mattssonNordstromDiff`,
+  `Papers.arxiv_2601_02540.mattssonNordstromWeights`,
+  `Papers.arxiv_2601_02540.mattssonNordstromMass`,
+  `Papers.arxiv_2601_02540.isAccurateDerivMatrix_mattssonNordstrom`,
+  `Papers.arxiv_2601_02540.mattssonNordstromDiff_interior_quadratic_exact`,
+  `Papers.arxiv_2601_02540.mattssonNordstrom_sbp_eq`,
+  `Papers.arxiv_2601_02540.isFirstDerivSBPOperator_mattssonNordstrom`,
+  `Papers.arxiv_2601_02540.mattssonNordstrom2D_reflectingSAT_x_apply`,
+  `Papers.arxiv_2601_02540.mattssonNordstrom2D_reflectingSAT_y_apply`
+- `Papers.arxiv_2601_02540.initializedAuxiliaryW`,
+  `Papers.arxiv_2601_02540.nonHydrostaticMomSplit_self`,
+  `Papers.arxiv_2601_02540.exists_fornberg2D_periodic_sgn_trajectory`,
+  `Papers.arxiv_2601_02540.exists_concrete_4x4_periodic_sgn_solution`
 
 ## Source correspondence
 
-- `Hyp_SGN_2D__arXiv.tex:855-906` (`\label{rem:concrete_sbp}`): `uniformGrid`,
+- `Hyp_SGN_2D__arXiv.tex:881-932` (Remark 4.4): `uniformGrid`,
   `fornbergPeriodicDiff`, `fornbergPeriodicMass`, `isPeriodicFirstDerivSBPOperator_fornberg`,
   `isPeriodic2DSBPOperator_fornberg2D`, `mattssonNordstromDiff`, `mattssonNordstromWeights`,
   `mattssonNordstromMass`, `isFirstDerivSBPOperator_mattssonNordstrom`,
   `mattssonNordstrom2D_reflectingSAT_x_apply`, `mattssonNordstrom2D_reflectingSAT_y_apply`.
-- `Hyp_SGN_2D__arXiv.tex:936-940` (`\label{eq:initialization}`): `initializedAuxiliaryW`,
+- `Hyp_SGN_2D__arXiv.tex:1063-1065` (Eq. (6.1)): `initializedAuxiliaryW`,
   `sgnPressure_self`, `dEdeta_self`, `nonHydrostaticMomSplit_self`,
   `exists_fornberg2D_periodic_sgn_trajectory`, `exists_concrete_4x4_periodic_sgn_solution`.
 -/

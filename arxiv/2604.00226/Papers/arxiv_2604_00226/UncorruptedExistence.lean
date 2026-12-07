@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work): Adapted (AI-generated Lean 4
 formalization) from: Harbir Antil, Alonso J. Bustos, Sean P. Carney,
 Benjamín Venegas, "Risk-averse optimization under distributional
-uncertainty with Rockafellian relaxation", arXiv:2604.00226 (v1),
+uncertainty with Rockafellian relaxation", arXiv:2604.00226 (v2),
 https://arxiv.org/abs/2604.00226. Original paper copyright (c) 2026
 the author(s), licensed under CC BY 4.0
 (https://creativecommons.org/licenses/by/4.0/), provided without
@@ -17,7 +17,6 @@ public import Mathlib.MeasureTheory.Function.LpSpace.Basic
 public import Papers.arxiv_2604_00226.Preliminaries
 public import Papers.arxiv_2604_00226.Smoothing
 public import Papers.arxiv_2604_00226.SmoothingStability
-public import Papers.arxiv_2604_00226.UncorruptedCoercivity
 public import Papers.arxiv_2604_00226.UncorruptedObjectives
 
 import Mathlib.Analysis.InnerProductSpace.Basic
@@ -25,6 +24,7 @@ import Mathlib.MeasureTheory.Constructions.BorelSpace.Order
 import Mathlib.MeasureTheory.Measure.Typeclasses.Probability
 import Mathlib.Topology.Instances.EReal.Lemmas
 import Mathlib.Topology.Order.LiminfLimsup
+import Papers.arxiv_2604_00226.UncorruptedCoercivity
 import TauCeti.Analysis.Normed.Module.DoubleDual
 import TauCeti.Analysis.Normed.Module.WeakSpace.SeqCompact
 
@@ -35,7 +35,7 @@ This module establishes existence of minimizers for the uncorrupted augmented CV
 the uncorrupted Rockafellian `Φ`, their extended-real-state counterparts `uncorruptedObjEReal` and
 `uncorruptedRockafellianEReal` (`g : U → EReal`), the `δ`-smoothed objective `φ^δ`, and the
 `δ`-smoothed Rockafellian `Φ^δ` from Section 3 of Antil, Bustos, Carney, and Venegas
-(`arXiv:2604.00226v1`), together with genuine-carrier counterexamples showing why boundedness below
+(`arXiv:2604.00226v2`), together with genuine-carrier counterexamples showing why boundedness below
 is needed when `Z_ad` is unbounded and why `g u ≠ ⊥` is needed for extended-real objectives, plus an
 unconditional joint-hypothesis non-vacuity witness on `(ℝ, volume.restrict [0, 1])`.
 
@@ -59,41 +59,39 @@ unconditional joint-hypothesis non-vacuity witness on `(ℝ, volume.restrict [0,
 
 ## Source correspondence
 
-* `Preprint.tex` (`arXiv:2604.00226v1`),
-  `\label{prop:existence-of-minimizer-original-problem}`:
+* `Preprint.tex` (`arXiv:2604.00226v2`),
+  Proposition 3.1:
   `Papers.«arxiv-2604.00226».exists_minimizer_uncorruptedObj_of_isBounded`,
   `Papers.«arxiv-2604.00226».exists_minimizer_uncorruptedObj_of_coercive`,
   `Papers.«arxiv-2604.00226».exists_minimizer_uncorruptedObjEReal_of_isBounded`,
   `Papers.«arxiv-2604.00226».exists_minimizer_uncorruptedObjEReal_of_coercive`.
-* `Preprint.tex` (`arXiv:2604.00226v1`),
-  `\label{prop:existence-of-minimizer-Rockafellian-original-problem}`:
+* `Preprint.tex` (`arXiv:2604.00226v2`),
+  Proposition 3.2:
   `Papers.«arxiv-2604.00226».exists_minimizer_uncorruptedRockafellian_of_isBounded`,
   `Papers.«arxiv-2604.00226».exists_minimizer_uncorruptedRockafellian_of_coercive`,
   `Papers.«arxiv-2604.00226».exists_minimizer_uncorruptedRockafellianEReal_of_isBounded`,
   `Papers.«arxiv-2604.00226».exists_minimizer_uncorruptedRockafellianEReal_of_coercive`.
-* `Preprint.tex` (`arXiv:2604.00226v1`), Section 3.2
+* `Preprint.tex` (`arXiv:2604.00226v2`), Section 3.2
   (existence remark for `φ^δ` and `Φ^δ`):
   `Papers.«arxiv-2604.00226».exists_minimizer_smoothedObj_of_isBounded`,
   `Papers.«arxiv-2604.00226».exists_minimizer_smoothedObj_of_coercive`,
   `Papers.«arxiv-2604.00226».exists_minimizer_smoothedRockafellian_of_isBounded`,
   `Papers.«arxiv-2604.00226».exists_minimizer_smoothedRockafellian_of_coercive`,
   `Papers.«arxiv-2604.00226».witness_exists_minimizer_uncorrupted`.
-* `Preprint.tex` (`arXiv:2604.00226v1`),
-  `\label{prop:existence-of-minimizer-original-problem}` and
-  `\label{prop:existence-of-minimizer-Rockafellian-original-problem}` (hypothesis sharpness):
+* `Preprint.tex` (`arXiv:2604.00226v2`),
+  Proposition 3.1 and Proposition 3.2 (hypothesis sharpness):
   `Papers.«arxiv-2604.00226».not_exists_minimizer_uncorrupted_of_unbounded_g`,
   `Papers.«arxiv-2604.00226».not_exists_minimizer_uncorruptedEReal_of_eq_bot`.
 
 ## Source notes
 
-* In `arXiv:2604.00226v1`, `\label{prop:existence-of-minimizer-original-problem}`,
-  `\label{prop:existence-of-minimizer-Rockafellian-original-problem}`, and the Section 3.2
+* In `arXiv:2604.00226v2`, Proposition 3.1, Proposition 3.2, and the Section 3.2
   existence remark omit a uniform lower bound on `g` when `Z_ad` is unbounded and `f₀` is coercive.
   `Papers.«arxiv-2604.00226».not_exists_minimizer_uncorrupted_of_unbounded_g` constructs a Dirac
   probability space satisfying every stated assumption where `f₀ z = |z|` is norm-coercive on
   `Z_ad = univ`, `g u = -2 u`, and `s ξ z = z`, yet `uncorruptedObj`, `uncorruptedRockafellian`,
   `smoothedObj`, and `smoothedRockafellian` are all non-coercive and admit no minimizer.
-* In `arXiv:2604.00226v1`, `\label{as:on f0 and g}` permits `g : U → EReal` without ruling out
+* In `arXiv:2604.00226v2`, Assumption 2.2 permits `g : U → EReal` without ruling out
   `g ≡ ⊥`, whereas `uncorruptedObjEReal` and `uncorruptedRockafellianEReal` fail to be coercive or
   admit minimizers even on bounded `Z_ad = {0}` when `g ≡ ⊥` (since `erealPosPart (⊥ - γ) = 0`).
   `Papers.«arxiv-2604.00226».not_exists_minimizer_uncorruptedEReal_of_eq_bot` constructs this
@@ -744,7 +742,7 @@ probability space `(ℝ, volume.restrict (Icc 0 1))` (`q = q' = 2`, `κ = 2`, `�
 standing assumptions and existence conclusions for `uncorruptedObj`, `uncorruptedRockafellian`,
 `smoothedObj`, `smoothedRockafellian`, `uncorruptedObjEReal`, and `uncorruptedRockafellianEReal`
 for both bounded `Z_ad = Icc (-1) 1` and unbounded `Z_ad = univ`. -/
-theorem witness_exists_minimizer_uncorrupted :
+theorem witness_exists_minimizer_uncorrupted : (
     let ℙ : Measure ℝ := volume.restrict (Icc (0 : ℝ) 1)
     let Z_bdd : Set ℝ := Icc (-1 : ℝ) 1
     let Z_unbdd : Set ℝ := univ
@@ -791,7 +789,7 @@ theorem witness_exists_minimizer_uncorrupted :
         IsMinOn (uncorruptedObjEReal ℙ 2 f₀ gEReal s) (Z_unbdd ×ˢ univ) pStar) ∧
       (∃ pStar ∈ (Z_unbdd ×ˢ univ) ×ˢ (univ : Set (Lp ℝ 2 ℙ × Lp ℝ 2 ℙ)),
         IsMinOn (uncorruptedRockafellianEReal ℙ ℙ 2 2 2 f₀ gEReal s)
-          ((Z_unbdd ×ˢ univ) ×ˢ (univ : Set (Lp ℝ 2 ℙ × Lp ℝ 2 ℙ))) pStar) := by
+          ((Z_unbdd ×ˢ univ) ×ˢ (univ : Set (Lp ℝ 2 ℙ × Lp ℝ 2 ℙ))) pStar)) := by
   let ℙ : Measure ℝ := volume.restrict (Icc (0 : ℝ) 1)
   have hProb : IsProbabilityMeasure ℙ :=
     ⟨by rw [Measure.restrict_apply_univ, Real.volume_Icc]; norm_num⟩
@@ -893,7 +891,7 @@ with `Z_ad = univ`, `f₀ z = |z|` (proper, weakly lsc, and norm-coercive on `un
 stated in Proposition 3.1, Proposition 3.2, and the Section 3.2 existence remark holds, yet
 `uncorruptedObj`, `uncorruptedRockafellian`, `smoothedObj`, and `smoothedRockafellian` are all
 non-coercive on `Z_ad ×ˢ univ` and admit no minimizer. -/
-theorem not_exists_minimizer_uncorrupted_of_unbounded_g :
+theorem not_exists_minimizer_uncorrupted_of_unbounded_g : (
     ∃ (ℙ : Measure ℝ) (_ : IsProbabilityMeasure ℙ),
       MeasureChangeAssump ℙ ℙ ∧
       let Z_ad : Set ℝ := univ
@@ -914,7 +912,7 @@ theorem not_exists_minimizer_uncorrupted_of_unbounded_g :
         IsMinOn (smoothedObj ℙ ℙ chenMangasarianKernel 1 2 f₀ g s) (Z_ad ×ˢ univ) pStar) ∧
       (¬ ∃ pStar ∈ (Z_ad ×ˢ univ) ×ˢ (univ : Set (Lp ℝ 2 ℙ × Lp ℝ 2 ℙ)),
         IsMinOn (smoothedRockafellian ℙ ℙ 2 2 chenMangasarianKernel 1 2 f₀ g s)
-          ((Z_ad ×ˢ univ) ×ˢ (univ : Set (Lp ℝ 2 ℙ × Lp ℝ 2 ℙ))) pStar) := by
+          ((Z_ad ×ˢ univ) ×ˢ (univ : Set (Lp ℝ 2 ℙ × Lp ℝ 2 ℙ))) pStar)) := by
   let ℙ : Measure ℝ := Measure.dirac 0
   have hProb : IsProbabilityMeasure ℙ := inferInstance
   have hμ : MeasureChangeAssump ℙ ℙ := ⟨inferInstance, Measure.AbsolutelyContinuous.rfl⟩
@@ -1113,7 +1111,7 @@ standing assumption of Propositions 3.1 and 3.2 holds except `∀ u, g u ≠ ⊥
 Hence `hg_ne_bot : ∀ u : U, g u ≠ ⊥` cannot be dropped from
 `exists_minimizer_uncorruptedObjEReal_of_isBounded` or
 `exists_minimizer_uncorruptedRockafellianEReal_of_isBounded`. -/
-theorem not_exists_minimizer_uncorruptedEReal_of_eq_bot :
+theorem not_exists_minimizer_uncorruptedEReal_of_eq_bot : (
     ∃ (ℙ : Measure ℝ) (_ : IsProbabilityMeasure ℙ),
       MeasureChangeAssump ℙ ℙ ∧
       let Z_ad : Set ℝ := {0}
@@ -1127,7 +1125,7 @@ theorem not_exists_minimizer_uncorruptedEReal_of_eq_bot :
         IsMinOn (uncorruptedObjEReal ℙ 2 f₀ g s) (Z_ad ×ˢ univ) pStar) ∧
       (¬ ∃ pStar ∈ (Z_ad ×ˢ univ) ×ˢ (univ : Set (Lp ℝ 2 ℙ × Lp ℝ 2 ℙ)),
         IsMinOn (uncorruptedRockafellianEReal ℙ ℙ 2 2 2 f₀ g s)
-          ((Z_ad ×ˢ univ) ×ˢ (univ : Set (Lp ℝ 2 ℙ × Lp ℝ 2 ℙ))) pStar) := by
+          ((Z_ad ×ˢ univ) ×ˢ (univ : Set (Lp ℝ 2 ℙ × Lp ℝ 2 ℙ))) pStar)) := by
   let ℙ : Measure ℝ := Measure.dirac 0
   have hProb : IsProbabilityMeasure ℙ := inferInstance
   have hμ : MeasureChangeAssump ℙ ℙ := ⟨inferInstance, Measure.AbsolutelyContinuous.rfl⟩

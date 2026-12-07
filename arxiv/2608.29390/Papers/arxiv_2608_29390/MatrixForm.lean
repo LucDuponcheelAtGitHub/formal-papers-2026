@@ -56,8 +56,8 @@ procedure.
 
 ## Source correspondence
 
-Formalizes Section 2 (`\label{sec: GTF}`, lines 216–230) of `arXiv:2608.29390v1`: matrix notation,
-Equation `\eqref{eq: matrix form}`, Algorithm 2, and its equivalence with Algorithm 1 and Theorem 1.
+Formalizes Section 2 (lines 216–230) of `arXiv:2608.29390v1`: matrix notation,
+Eq. (10), Algorithm 2, and its equivalence with Algorithm 1 and Theorem 1.
 
 ## Formalization Notes
 

@@ -1,8 +1,10 @@
 # On the Diameter and Distribution of Sidon Sets
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 - **Authors**: Daniel Carter, Kevin O'Bryant, and Terence Tao
 - **Title**: *On the diameter and distribution of Sidon sets*
-- **Source**: https://arxiv.org/abs/2610.36207 (`arXiv:2610.36207`, 2026-10-26, `main.tex`)
+- **Source**: https://arxiv.org/abs/2610.36207 (`arXiv:2610.36207v1`, 2026-10-26, `main.tex`)
 - **Lean Namespace**: `Papers.arxiv_2610_36207` (`Papers/arxiv_2610_36207/*.lean`)
 
 ## Formalization Notes

@@ -1,5 +1,7 @@
 # Coprime Pairs with Equal Sum of Divisors, Assuming Smooth Shifted Primes
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 * **Authors**: Shisheng Li, Zhong Zhuang
 * **Source**: `arXiv:2610.15674v1` (`erdos824.tex`, dated 11 October 2026)
 * **Umbrella module**: `Papers.arxiv_2610_15674` (`Papers/arxiv_2610_15674.lean`)

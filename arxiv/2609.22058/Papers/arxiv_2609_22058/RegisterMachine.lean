@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Milan Korda, "Lyapunov stability of
-   polynomial vector fields is undecidable", arXiv:2609.22058 (v1),
+   polynomial vector fields is undecidable", arXiv:2609.22058 (v2),
    https://arxiv.org/abs/2609.22058. Original paper copyright (c) 2026 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -28,7 +28,7 @@ import Mathlib.Computability.Halting
 
 Formalization of the discrete computability skeleton and its piecewise-affine real extension
 from the register-machine section of Milan Korda, *Lyapunov stability of polynomial vector fields
-is undecidable* (`arXiv:2609.22058v1`).
+is undecidable* (`arXiv:2609.22058v2`).
 
 ## Main declarations
 

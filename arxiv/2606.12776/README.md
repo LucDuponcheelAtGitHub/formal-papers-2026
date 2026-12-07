@@ -1,4 +1,6 @@
-# 18-Variable Diophantine Undecidability over $\mathbb{Z}[i]$ (`arXiv:2606.12776`)
+# 18-Variable Diophantine Undecidability over $\mathbb{Z}[i]$ (`arXiv:2606.12776v1`)
+
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
 
 Lean 4 formalization of *An AI Proof of 18-Variable Undecidability for Diophantine Equations over $\mathbb Z[i]$* by Yuchen Ding and Junfeng Li.
 
@@ -6,7 +8,7 @@ Lean 4 formalization of *An AI Proof of 18-Variable Undecidability for Diophanti
 
 - **Title**: *An AI Proof of 18-Variable Undecidability for Diophantine Equations over $\mathbb Z[i]$*
 - **Author(s)**: Yuchen Ding and Junfeng Li
-- **Source**: [https://arxiv.org/abs/2606.12776](https://arxiv.org/abs/2606.12776) (`arXiv:2606.12776`, dated 2026-06-11)
+- **Source**: [https://arxiv.org/abs/2606.12776v1](https://arxiv.org/abs/2606.12776v1) (`arXiv:2606.12776v1`, submitted 2026-06-11)
 - **Copyright**: Copyright © 2026 Yuchen Ding and Junfeng Li (retained under the license).
 - **Source Paper License**: CC BY 4.0 ([https://creativecommons.org/licenses/by/4.0/](https://creativecommons.org/licenses/by/4.0/), legalcode at [https://creativecommons.org/licenses/by/4.0/legalcode](https://creativecommons.org/licenses/by/4.0/legalcode)).
 - **Disclaimer of Warranties**: Pursuant to Section 5 of CC BY 4.0, the licensed material is offered as-is and as-available, without representations or warranties of any kind.
@@ -23,13 +25,13 @@ All declarations in this formalization depend solely on the standard Lean axioms
 
 ## Section-to-Module Mapping
 
-| Source Section / Label | Lean Module | Key Declarations |
+| Source Section / Result | Lean Module | Key Declarations |
 |:--- |:--- |:--- |
-| Section 1 (`\label{thm:main}`) | [`MainTheorem.lean`](Papers/arxiv_2606_12776/MainTheorem.lean) | `Papers.arxiv_2606_12776.gaussianInt_eighteen_var_undecidable`, `gaussianInt_eighteen_var_coeff_undecidable` |
-| Section 2 (`\label{lem:conjunction}`) | [`AuxiliaryFacts.lean`](Papers/arxiv_2606_12776/AuxiliaryFacts.lean) | `conjunction_eq_zero_iff`, `combineEqListGaussianInt`, `exists_combineEq_gaussianInt_system`, `aeval_combineEqList_int_system_iff` |
-| Section 2 (`\label{lem:combining}`) | [`AuxiliaryFacts.lean`](Papers/arxiv_2606_12776/AuxiliaryFacts.lean) | `combining_squares_dvd_iff` |
-| Section 2 (`\label{lem:integer-test}`, `\label{eq:int-test-one}`, `\label{eq:int-test-two}`) | [`AuxiliaryFacts.lean`](Papers/arxiv_2606_12776/AuxiliaryFacts.lean) | `integer_test_iff`, `exists_int_witness_of_isInt` |
-| Section 2 (`\label{lem:rationality}`) | [`AuxiliaryFacts.lean`](Papers/arxiv_2606_12776/AuxiliaryFacts.lean) | `rationality_criterion` |
-| Section 2 (`\label{eq:sun}`) | [`AuxiliaryFacts.lean`](Papers/arxiv_2606_12776/AuxiliaryFacts.lean) | `sun_fixed_variable_input` |
-| Section 2 (`\label{lem:gadget}`) | [`AuxiliaryFacts.lean`](Papers/arxiv_2606_12776/AuxiliaryFacts.lean) | `nonzeroDivGadget_ne_zero`, `exists_dvd_nonzeroDivGadget_int_and_gaussianInt` |
-| Section 3 (`\label{eq:Y-def}`–`\label{eq:system-f}`) | [`MainTheorem.lean`](Papers/arxiv_2606_12776/MainTheorem.lean) | `polyCalY`, `polyT`, `polyW`, `polyU`, `polyE`, `polyB`, `polyC0`, `polyC1`, `polyN`, `polyQ`, `polyFCombine`, `combinedPolyFor`, `aeval_polyW_div_polyCalY_pow_ten`, `aeval_polyC0_ne_polyC1`, `isSquare_aeval_polyC0_iff`, `aeval_polyFCombine_eq_zero_imp_ne_zero`, `exists_aeval_combinedPolyFor_iff`, `computable_combinedPolyFor` |
+| Section 1, Theorem 1 | [`MainTheorem.lean`](Papers/arxiv_2606_12776/MainTheorem.lean) | `Papers.arxiv_2606_12776.gaussianInt_eighteen_var_undecidable`, `gaussianInt_eighteen_var_coeff_undecidable` |
+| Section 2, Lemma 1 | [`AuxiliaryFacts.lean`](Papers/arxiv_2606_12776/AuxiliaryFacts.lean) | `conjunction_eq_zero_iff`, `combineEqListGaussianInt`, `exists_combineEq_gaussianInt_system`, `aeval_combineEqList_int_system_iff` |
+| Section 2, Lemma 2 | [`AuxiliaryFacts.lean`](Papers/arxiv_2606_12776/AuxiliaryFacts.lean) | `combining_squares_dvd_iff` |
+| Section 2, Lemma 3 & Eqs. (1)–(2) | [`AuxiliaryFacts.lean`](Papers/arxiv_2606_12776/AuxiliaryFacts.lean) | `integer_test_iff`, `exists_int_witness_of_isInt` |
+| Section 2, Lemma 4 | [`AuxiliaryFacts.lean`](Papers/arxiv_2606_12776/AuxiliaryFacts.lean) | `rationality_criterion` |
+| Section 2, Eq. (3) | [`AuxiliaryFacts.lean`](Papers/arxiv_2606_12776/AuxiliaryFacts.lean) | `sun_fixed_variable_input` |
+| Section 2, Lemma 5 | [`AuxiliaryFacts.lean`](Papers/arxiv_2606_12776/AuxiliaryFacts.lean) | `nonzeroDivGadget_ne_zero`, `exists_dvd_nonzeroDivGadget_int_and_gaussianInt` |
+| Section 3, Eqs. (4)–(15) | [`MainTheorem.lean`](Papers/arxiv_2606_12776/MainTheorem.lean) | `polyCalY`, `polyT`, `polyW`, `polyU`, `polyE`, `polyB`, `polyC0`, `polyC1`, `polyN`, `polyQ`, `polyFCombine`, `combinedPolyFor`, `aeval_polyW_div_polyCalY_pow_ten`, `aeval_polyC0_ne_polyC1`, `isSquare_aeval_polyC0_iff`, `aeval_polyFCombine_eq_zero_imp_ne_zero`, `exists_aeval_combinedPolyFor_iff`, `computable_combinedPolyFor` |

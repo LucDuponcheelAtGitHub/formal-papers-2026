@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Ben Gripaios, "Millicharged particles and
-   the degree-3 Prouhet-Tarry-Escott problem", arXiv:2610.26092 (v1),
+   the degree-3 Prouhet-Tarry-Escott problem", arXiv:2610.26092 (v2),
    https://arxiv.org/abs/2610.26092. Original paper copyright (c) 2026 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -24,7 +24,7 @@ This module proves that the $\mathbb{Q}$-points of the projective affine-orbit v
 dense in $X_m(\mathbb{R})$ in both the Euclidean topology and
 `Projectivization.projZariskiTopology` for all $m \ge 4$ (Footnote 5 and lines 275–277, 298–302,
 318–323 of Ben Gripaios, *Millicharged particles and the degree-3 Prouhet-Tarry-Escott problem*,
-`arXiv:2610.26092v1`), under standard Lean axioms.
+`arXiv:2610.26092v2`), under standard Lean axioms.
 
 ## Main declarations
 
@@ -37,7 +37,7 @@ dense in $X_m(\mathbb{R})$ in both the Euclidean topology and
 
 ## Source correspondence
 
-* `millicharge.tex` (`arXiv:2610.26092v1`), Footnote 5
+* `millicharge.tex` (`arXiv:2610.26092v2`), Footnote 5
   (line 246) and lines 275–277, 298–302, 318–323.
 -/
 

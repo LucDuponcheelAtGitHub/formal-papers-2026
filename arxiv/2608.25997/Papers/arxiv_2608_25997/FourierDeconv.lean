@@ -27,9 +27,9 @@ import TauCeti.Analysis.Fourier.LpSpace
 /-!
 # Fourier Deconvolution Framework and Admissible Deconvolution Kernel
 
-Formalizes the Fourier-analytic deconvolution setup of Section 4 (`\label{sec:deconv}`) and
-Appendix B (`\label{app:deconv}`) of Yifei Xiong, Nianqiao Phyllis Ju, and Vinayak Rao,
-"Statistical Properties of Nonparametric MLE under Laplace Noise" (`arXiv:2608.25997`):
+Formalizes the Fourier-analytic deconvolution setup of Section 4 and Appendix B of Yifei Xiong,
+Nianqiao Phyllis Ju, and Vinayak Rao, "Statistical Properties of Nonparametric MLE under Laplace
+Noise" (`arXiv:2608.25997`):
 
 1. **Paper Fourier normalization bridge**: `paperFourier`, `paperFourierInv`, `paperFourierInvL2`,
    `norm_exp_neg_I_mul`, bridges to `𝓕`/`𝓕⁻`, Fourier inversion,
@@ -45,13 +45,12 @@ Appendix B (`\label{app:deconv}`) of Yifei Xiong, Nianqiao Phyllis Ju, and Vinay
 ## Source correspondence
 
 * `main.tex` (`arXiv:2608.25997`, `CC BY 4.0`):
-  - Section 4 (`\label{sec:deconv}`, L422–466) and Appendix B (`\label{app:deconv}`,
-    `\label{lem:fourier-L1}`, L1029–1058, L1113–1155).
+  - Section 4 (L422–466) and Appendix B (Lemma B.1, L1029–1058, L1113–1155).
 
 ## Formalization notes
 
-None. Lemma `\label{lem:fourier-L1}` (`main.tex` L1029–1058) is
-formalized directly in `namespace Papers.«arxiv-2608.25997»` without an extra `Integrable`
+None. Appendix B, Lemma B.1 (`main.tex` L1029–1058) is
+formalized directly in `namespace Papers.arxiv_2608_25997` without an extra `Integrable`
 hypothesis via `fourier_L1_estimate_of_hasWeakLineDerivOn`, `fourier_L1_estimate_of_w1p`, and the
 paper-normalized $L^2$ inverse Fourier estimate `integral_norm_paperFourierInvL2_le` (for
 `paperFourierInvL2`, which agrees a.e. with `paperFourierInv` on `L¹ ∩ L²` by
@@ -326,7 +325,7 @@ theorem integral_norm_paperFourierInv_le_of_testFunction {φ : ℝ → ℂ}
     (hφc.continuous.memLp_of_hasCompactSupport hφs) hφc
     ((continuous_deriv hφc).memLp_of_hasCompactSupport hφs.deriv)
 
-/-- **Fourier $L^1$ estimate (`\label{lem:fourier-L1}`):** for `f ∈ L²(ℝ; ℂ)` weakly
+/-- **Fourier $L^1$ estimate (Appendix B, Lemma B.1):** for `f ∈ L²(ℝ; ℂ)` weakly
 differentiable with `f' ∈ L²(ℝ; ℂ)`, the `L²` inverse Fourier transform
 `v := (Lp.fourierTransformₗᵢ ℝ ℂ).symm (hf.toLp f)` is integrable on `ℝ` and satisfies
 `‖v‖₁ ≤ π⁻¹/² (‖f‖₂ + ‖f'‖₂)` without an extra `Integrable` hypothesis on `f`. -/
@@ -339,7 +338,7 @@ theorem fourier_L1_estimate_of_hasWeakLineDerivOn {f f' : ℝ → ℂ}
         (Real.sqrt Real.pi)⁻¹ * ((eLpNorm f 2 volume).toReal + (eLpNorm f' 2 volume).toReal) :=
   MeasureTheory.integral_norm_fourierInv_le_of_hasWeakLineDerivOn hf hf' hw
 
-/-- **Fourier $L^1$ estimate (`\label{lem:fourier-L1}`, `TauCeti.W1p` form):** for
+/-- **Fourier $L^1$ estimate (Appendix B, Lemma B.1, `TauCeti.W1p` form):** for
 `u ∈ W^{1,2}(ℝ)` with complexification `uC`, the `L²` inverse Fourier transform
 `v := (Lp.fourierTransformₗᵢ ℝ ℂ).symm uC` is integrable on `ℝ` and satisfies
 `‖v‖₁ ≤ π⁻¹/² (‖u‖₂ + ‖u'‖₂)`. -/
@@ -354,7 +353,7 @@ theorem fourier_L1_estimate_of_w1p
         (Real.sqrt Real.pi)⁻¹ * (‖TauCeti.W1p.value u‖ + ‖TauCeti.W1p.gradient u‖) :=
   MeasureTheory.integral_norm_fourierInv_le_of_w1p u
 
-/-- Paper-normalized **Fourier $L^1$ estimate (`\label{lem:fourier-L1}`):** for
+/-- Paper-normalized **Fourier $L^1$ estimate (Appendix B, Lemma B.1):** for
 `φ ∈ L²(ℝ; ℂ)` weakly differentiable with `φ' ∈ L²(ℝ; ℂ)`, the paper-normalized `L²` inverse
 Fourier transform `paperFourierInvL2 φ hφ2` is integrable on `ℝ` and satisfies
 `∫ x, ‖paperFourierInvL2 φ hφ2 x‖ ≤ π⁻¹/² * (‖φ‖₂ + ‖φ'‖₂)` without an `Integrable φ`
@@ -634,8 +633,10 @@ theorem contDiff_paperFourier_k (d : AdmissibleDeconvKernel) :
 /-- Uniform bound `‖𝔉 k(t)‖ ≤ ∫ |k(x)| dx`. -/
 theorem norm_paperFourier_k_le (d : AdmissibleDeconvKernel) (t : ℝ) :
     ‖paperFourier (fun x ↦ (d.k x : ℂ)) t‖ ≤ ∫ x : ℝ, |d.k x| :=
-  (norm_integral_le_integral_norm _).trans_eq <| integral_congr_ae (ae_of_all _ fun x ↦ by
-    dsimp only; rw [norm_mul, norm_exp_I_mul, one_mul, Complex.norm_real, Real.norm_eq_abs])
+  (norm_integral_le_integral_norm
+    (fun x : ℝ ↦ Complex.exp (Complex.I * t * x) * (d.k x : ℂ))).trans_eq <|
+    integral_congr_ae (ae_of_all _ fun x ↦ by
+      dsimp only; rw [norm_mul, norm_exp_I_mul, one_mul, Complex.norm_real, Real.norm_eq_abs])
 
 /-- Uniform derivative bound `‖(𝔉 k)'(t)‖ ≤ ∫ |x| |k(x)| dx`. -/
 theorem norm_deriv_paperFourier_k_le (d : AdmissibleDeconvKernel) (t : ℝ) :
@@ -785,7 +786,8 @@ theorem biasFunc_eq_probBiasFunc {a : ℝ} (d : AdmissibleDeconvKernel) (h : ℝ
 theorem biasFunc_def {a : ℝ} (d : AdmissibleDeconvKernel) (h : ℝ)
     (g : MeasureTheory.WassersteinIcc 1 (-a) a) (x : ℝ) :
     biasFunc d h g x = g.cdf x - ∫ y : ℝ, g.cdf (x - y) * scaledKernel d h y := by
-  simp only [biasFunc, probBiasFunc_def, MeasureTheory.WassersteinIcc.cdf_apply]
+  simp only [biasFunc_eq_probBiasFunc d h g x, probBiasFunc_def d h g.toMeasure x,
+    MeasureTheory.WassersteinIcc.cdf_apply]
 
 private lemma conj_paperFourier_k_neg (d : AdmissibleDeconvKernel) (t : ℝ) :
     starRingEnd ℂ (paperFourier (fun x ↦ (d.k x : ℂ)) (-t)) =

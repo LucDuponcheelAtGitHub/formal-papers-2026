@@ -1,5 +1,7 @@
 # On smooth elements in arithmetic semigroups (`arXiv:2609.29748`)
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of Giovanna De Lauri, Dan Fretwell, and Jack Ye, *"On smooth elements in arithmetic semigroups"* (`arXiv:2609.29748`), verified under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`) with zero `sorry`s and zero custom axioms.
 
 ## Source & Attribution
@@ -7,7 +9,7 @@ Lean 4 formalization of Giovanna De Lauri, Dan Fretwell, and Jack Ye, *"On smoot
 - **Title**: *On smooth elements in arithmetic semigroups*
 - **Author(s)**: Giovanna De Lauri, Dan Fretwell, Jack Ye
 - **Copyright**: Copyright © 2026 Giovanna De Lauri, Dan Fretwell, Jack Ye (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2609.29748 (`arXiv:2609.29748`); arXiv math.NT (2026-09-24)
+- **Source**: https://arxiv.org/abs/2609.29748 (`arXiv:2609.29748v1`); arXiv math.NT (2026-09-24)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` is an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.

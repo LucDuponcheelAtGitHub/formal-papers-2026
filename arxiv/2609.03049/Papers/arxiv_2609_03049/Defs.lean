@@ -2,7 +2,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Pavel Grinfeld, "Power sums of critical
    points of gap polynomials for symmetric and pseudo-symmetric numerical semigroups",
-   arXiv:2609.03049, https://arxiv.org/abs/2609.03049v1. Public domain dedication under CC0 1.0
+   arXiv:2609.03049, https://arxiv.org/abs/2609.03049v2. Public domain dedication under CC0 1.0
    (https://creativecommons.org/publicdomain/zero/1.0/), provided without warranties (see
    https://creativecommons.org/publicdomain/zero/1.0/legalcode). Modifications: formalized in
    Lean 4; no endorsement by the original authors is implied. See
@@ -17,7 +17,7 @@ public import PaperLib.AlgebraicGeometry.Singularity.WeierstrassSemigroup
 This module formalizes the foundational semigroup definitions, characterizations, parity and shift
 properties, and gap and pseudo-gap polynomial APIs for Pavel Grinfeld, *"Power sums of critical
 points of gap polynomials for symmetric and pseudo-symmetric numerical semigroups"*
-(`arXiv:2609.03049v1`, `arXiv:2609.03049`), building on
+(`arXiv:2609.03049v2`, `arXiv:2609.03049`), building on
 `TauCeti.NumberTheory.NumericalSemigroup.Basic` and
 `PaperLib.AlgebraicGeometry.Singularity.WeierstrassSemigroup` under standard Lean axioms.
 
@@ -45,7 +45,7 @@ points of gap polynomials for symmetric and pseudo-symmetric numerical semigroup
 
 ## Source correspondence
 
-Source file: `PowerSumsOfCriticalPoints.tex` (`arXiv:2609.03049v1`,
+Source file: `PowerSumsOfCriticalPoints.tex` (`arXiv:2609.03049v2`,
 `arXiv:2609.03049`).
 
 - Abstract & Section 1 (lines 21–85): numerical semigroups, gaps, Frobenius number as largest gap
@@ -61,7 +61,7 @@ Source file: `PowerSumsOfCriticalPoints.tex` (`arXiv:2609.03049v1`,
 
 ## Formalization Notes
 
-- Section 3, unnumbered Lemma (`PowerSumsOfCriticalPoints.tex`, line 154 of `arXiv:2609.03049v1`):
+- Section 3, unnumbered Lemma (`PowerSumsOfCriticalPoints.tex`, line 154 of `arXiv:2609.03049v2`):
   the statement *"For a pseudo-symmetric semigroup `S`, if `i ∈ S` then `F / 2 + i ∈ S`"* omits
   the hypothesis `i ≠ 0`. Because `0 ∈ S` for every numerical semigroup while `F / 2` is a gap
   whenever `F` is even, taking `i = 0` gives `F / 2 + 0 = F / 2 ∉ S` (established for every

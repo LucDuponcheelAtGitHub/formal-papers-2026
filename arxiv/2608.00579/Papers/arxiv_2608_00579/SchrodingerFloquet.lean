@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Artem Alexandrov, "Duck hunting with
-   quantum mechanics", arXiv:2608.00579 (v1), https://arxiv.org/abs/2608.00579v1. Original paper
+   quantum mechanics", arXiv:2608.00579 (v3), https://arxiv.org/abs/2608.00579v3. Original paper
    copyright (c) 2026 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -30,7 +30,7 @@ import TauCeti.LinearAlgebra.Matrix.Trace.FinTwo
 # Schrödinger Gauge Equivalence, Floquet Monodromy, and Circle Poincaré Dynamics
 
 Formalization of the dynamical-systems-to-quantum-mechanics equivalence chain for the RSJ model
-in `main.tex` (`arXiv:2608.00579v1`, Sections 1.2, 2, 3, 4.5, 5,
+in `main.tex` (`arXiv:2608.00579v3`, Sections 1.2, 2, 3, 4.5, 5,
 Appendix A, and Appendix E):
 
 1. **Gauge equivalence**: regular planar linear system ↔ Riccati equation ↔ semiclassical

@@ -1,5 +1,7 @@
 # Morse Momentum Wavefunctions and Rational Functions
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Formalization in Lean 4 (`v4.36.0`, module system) of `arXiv:2606.24401v1` (*"Morse momentum wavefunctions and rational functions"*; compiled TeX title: *"The Morse potential as a physical realization of finite biorthogonal rational functions"*, `Morse_F.tex`), by Luc Vinet and Alexei Zhedanov (`math-ph`).
 
 ## Formalization Notes

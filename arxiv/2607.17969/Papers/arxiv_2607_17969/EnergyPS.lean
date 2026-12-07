@@ -589,7 +589,7 @@ theorem isWeakSolution_iff_fderiv_energyPhi_eq_zero
     smul_eq_mul, sub_eq_zero,
     real_inner_eq_norm_add_mul_self_sub_norm_mul_self_sub_norm_mul_self_div_two,
     DirichletH10.norm_def, DirichletH10.toW1p0_add, Submodule.coe_add,
-    TauCeti.W1p.gradient_add, DirichletH10.inner_def]
+    TauCeti.W1p.gradient_add]
 
 /-! ### Sequential weak lower semicontinuity and Palais--Smale criterion -/
 

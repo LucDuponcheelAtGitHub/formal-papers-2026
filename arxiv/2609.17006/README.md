@@ -1,12 +1,14 @@
 # Unipotence of a Double Commutator with Transvections
 
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 - **Author:** Ihechukwu Chinyere
-- **Source:** `arXiv:2609.17006v1` (*Unipotence of a double commutator with transvections*, 2026-09-17)
+- **Source:** `arXiv:2609.17006v2` (*Unipotence of a double commutator with transvections*, 2026-09-17)
 - **Umbrella module:** `Papers/arxiv-2609.17006.lean` (`Papers.arxiv_2609_17006`)
 
 ## Formalization Notes
 
-No mathematical divergences or source discrepancies were encountered; every statement and proof from `arXiv:2609.17006v1` is formalized directly under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`).
+No mathematical divergences or source discrepancies were encountered; every statement and proof from `arXiv:2609.17006v2` is formalized directly under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`).
 
 ## Source & Attribution
 
@@ -20,7 +22,7 @@ No mathematical divergences or source discrepancies were encountered; every stat
 
 ## Scope and Foundations
 
-Every definition, lemma, remark, and theorem in the compiled LaTeX source `TrivTrans.tex` of `arXiv:2609.17006v1` is formalized unconditionally under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`). No external pillar axioms or open-conjecture hypotheses are used, and no sections or cases of the paper are omitted.
+Every definition, lemma, remark, and theorem in the compiled LaTeX source `TrivTrans.tex` of `arXiv:2609.17006v2` is formalized unconditionally under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`). No external pillar axioms or open-conjecture hypotheses are used, and no sections or cases of the paper are omitted.
 
 ## Mathematical Overview
 
@@ -44,7 +46,7 @@ To illustrate the theorem on a ring with zero divisors, the formalization also c
 |:--- |:--- |:--- |
 | `Papers/arxiv_2609_17006/RankOneTransvection.lean` | Section 1 (commutator and rank-one conventions), Section 2 (Definition 2.1, Lemma 2.2, Definition 2.3, Remark 2.4, Lemma 2.5, Definition 2.6) | Rank-one endomorphism and matrix identities, `IsRankOneTransvection` and equivalence with nonidentity `LinearEquiv.transvections`, unimodular direction vectors, standard-basis nonvanishing, `Matrix.GeneralLinearGroup.IsUnipotent`, and $\mathrm{GL}_3(\mathbb{Z})$ benchmarks |
 | `Papers/arxiv_2609_17006/DoubleCommutator.lean` | Abstract, Section 1 (Problem 10.46 unipotence consequence and rings with zero divisors), Section 2 (Lemma 2.7, Remark 2.8, Theorem 2.9) | Annihilating functional existence for $n \ge 3$ and failure at $n = 2$, coordinate-free and matrix trivial double commutator theorems, unimodular-direction and `LinearEquiv.transvections` refinements, unipotence corollary, and $\mathrm{GL}_3(\mathbb{Z}/6\mathbb{Z})$ witnesses |
-| `Papers/arxiv-2609.17006.lean` | Full paper (`arXiv:2609.17006v1`) | Public umbrella module re-exporting both modules |
+| `Papers/arxiv-2609.17006.lean` | Full paper (`arXiv:2609.17006v2`) | Public umbrella module re-exporting both modules |
 
 ## Key Declarations
 

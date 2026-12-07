@@ -16,7 +16,8 @@ public import Papers.arxiv_2603_14933.TermTransformer
 # De Bruijn Renaming and Substitution for Term Transformers
 
 This module establishes commutation of `termTransformer` with de Bruijn variable renamings
-(`termTransformer_ren`) and simultaneous/single substitutions (`termTransformer_subst`,
+(`termTransformer_ren`, yielding `proofTermTransformer` as a full `TermTransformer` with
+renaming naturality) and simultaneous/single substitutions (`termTransformer_subst`,
 `termTransformer_subst0`), supporting the soundness proof in Section 5 of Sebastian Enqvist-Pyk,
 *From Herbrand schemes to functional interpretation* (`arXiv:2603.14933`).
 -/
@@ -359,6 +360,26 @@ theorem termTransformer_ren (c : L.Constants) {Γ : List (Formula L [])}
         (congrArg Term.lam ((Term.ren_liftRen_weaken ρ qL).trans (congrArg Term.weaken hq))))
   | exch σ hσ p0 ih =>
     simp only [termTransformer_exch, Term.castTy_ren, ih ρ]
+
+/-- Every closed proof (`p.freeVars = ∅`) yields a Definition 1 `TermTransformer` for each formula
+occurrence `i` in its end sequent (`main.tex:972`), satisfying renaming naturality via
+`termTransformer_ren`. -/
+@[expose]
+def proofTermTransformer (c : L.Constants) {Γ : List (Formula L [])}
+    (p : OneSidedProof L Γ) (hfv : p.freeVars = ∅) (i : Fin Γ.length) :
+    TermTransformer L (fun j : Fin Γ.length ↦ counterEvidenceTy Γ[j]) (evidenceTy Γ[i]) where
+  toFun := fun u ↦ termTransformer c p u i
+  freeIndVars_subset := fun u ↦ by
+    simpa [hfv] using termTransformer_freeIndVars_subset c p u i
+  conv_congr := fun huv ↦ termTransformer_conv c p huv i
+  ren_nat := fun ρ u ↦ termTransformer_ren c p ρ u i
+
+/-- Evaluation equation for `proofTermTransformer`. -/
+@[simp]
+theorem proofTermTransformer_toFun (c : L.Constants) {Γ : List (Formula L [])}
+    (p : OneSidedProof L Γ) (hfv : p.freeVars = ∅) (i : Fin Γ.length)
+    {Δ : List Ty} (u : ∀ j : Fin Γ.length, Term L Δ (counterEvidenceTy Γ[j])) :
+    (proofTermTransformer c p hfv i).toFun u = termTransformer c p u i := rfl
 
 /-- `termTransformer` commutes with simultaneous de Bruijn substitution `σ`, provided `σ` does not
 introduce any eigenvariable of `p`. -/

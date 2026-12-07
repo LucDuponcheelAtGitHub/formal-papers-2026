@@ -18,7 +18,7 @@ import Mathlib.Basic.Real.Basic
 # Two-Cluster Bias Configuration and Oracle Minimax Rate Characterization
 
 Formalizes the two-cluster source bias configuration `twoClusterBiasVec` and the oracle minimax
-rate equivalence (`\label{eq:oracle-rate-cluster}`, `adaptable-config.tex:396-420`) from Section
+rate equivalence (Eq. (4.5), `adaptable-config.tex:396-420`) from Section
 4.2 of `arXiv:2605.09471v1` under standard Lean axioms.
 
 ## Main declarations
@@ -39,7 +39,7 @@ rate equivalence (`\label{eq:oracle-rate-cluster}`, `adaptable-config.tex:396-42
     `twoClusterBiasVec`, `mem_biasBall_twoClusterBiasVec`,
     `oracleRate_twoClusterBiasVec_eq_min_four`, `oracleRate_twoClusterBiasVec_eq`,
     `oracleRate_twoClusterBiasVec_fourTerm_bounds`.
-  - `\label{eq:oracle-rate-cluster}` (lines 416–420): `twoClusterOracleBenchmark`,
+  - Eq. (4.5) (lines 416–420): `twoClusterOracleBenchmark`,
     `twoClusterOracleRateMin`, `oracleRate_twoClusterBiasVec_le_benchmark`,
     `not_exists_const_mul_twoClusterOracleBenchmark_le_oracleRate`,
     `oracleRate_twoClusterBiasVec_equiv`.
@@ -511,7 +511,7 @@ theorem oracleRate_twoClusterBiasVec_fourTerm_bounds (d m : ℕ) (G₁ : Finset 
   · exact min_le_min le_rfl (min_le_min hu1 (min_le_min hu2 hu3))
 
 /-- Verbatim benchmark `M_{\mathrm{cl}} := \min(d\tau^2 / n, d\tau^2 / (m n) + \max(b_1^2, b_2^2))`
-defined in `\label{eq:oracle-rate-cluster}` (`adaptable-config.tex:418`). -/
+defined in Eq. (4.5) (`adaptable-config.tex:418`). -/
 def twoClusterOracleBenchmark (d m n : ℕ) (τ b₁ b₂ : ℝ) : ℝ :=
   min ((d : ℝ) * τ ^ 2 / (n : ℝ))
     ((d : ℝ) * τ ^ 2 / ((m : ℝ) * (n : ℝ)) + max (b₁ ^ 2) (b₂ ^ 2))
@@ -564,7 +564,7 @@ theorem oracleRate_twoClusterBiasVec_le_benchmark (d m : ℕ) (hm : 1 ≤ m)
   exact add_le_add (div_le_div_of_nonneg_left (by positivity) (by positivity) (by nlinarith))
     le_rfl
 
-/-- **Counterexample to the lower-bound direction of `\label{eq:oracle-rate-cluster}` with
+/-- **Counterexample to the lower-bound direction of Eq. (4.5) with
 `b₁² ∨ b₂²`**: for every constant `c₀ > 0`, there exist a balanced two-cluster configuration
 (`2 ≤ m`, `twoClusterMinSize m G₁ = m / 2`), equal sample sizes `n_dom = 1`, `d = 1`, `τ = 1`,
 and a genuine two-cluster parameter tuple `θ ∈ biasBall 1 m (twoClusterBiasVec G₁ b₁ b₂)` with

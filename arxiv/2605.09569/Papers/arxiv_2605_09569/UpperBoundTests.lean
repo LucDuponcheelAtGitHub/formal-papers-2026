@@ -19,7 +19,7 @@ import Mathlib.Probability.Moments.Basic
 /-!
 # Upper-Bound Test Procedures and Risk Bounds for Submatrix Detection
 
-Constituent and aggregated tests of Section 3 (`arXiv:2605.09569v1`), reusable Type I / Type II
+Constituent and aggregated tests of Section 3 (`arXiv:2605.09569v2`), reusable Type I / Type II
 error bounds (including superset alternatives), and Appendix B risk lemmas with transpose duals
 (`\ref{lem:linear-test}`, `\ref{lem_maxlinear_test}`, `\ref{lem:linear-trunc-test}`,
 `\ref{lem:max-trunc-test}`).

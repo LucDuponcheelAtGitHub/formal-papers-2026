@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
 Adapted (AI-generated Lean 4 formalization) from: Liubomir Chiriac and Andrei Jorza,
 "Lacunary recurrences and 2-adic properties of Eisenstein series", arXiv:2605.09738
-(2026-06-02), https://arxiv.org/abs/2605.09738v1. Original paper copyright (c) 2026 Liubomir
+(2026-06-02), https://arxiv.org/abs/2605.09738v2. Original paper copyright (c) 2026 Liubomir
 Chiriac and Andrei Jorza, licensed under CC BY 4.0
 (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see Section 5 of
 https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical statements

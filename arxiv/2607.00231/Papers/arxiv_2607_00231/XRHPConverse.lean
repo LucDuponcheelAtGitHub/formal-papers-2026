@@ -39,12 +39,12 @@ All results are proved under standard Lean axioms.
   without assuming $E_n^{(s)} \neq 0$.
 * `xConverse_detE_ne_zero`, `xConverse_genericWeightDet_ne_zero`,
   `xConverse_isUnit_matrixB_det`, `xConverse_matrixB_mul_eq_matrixPhi`, `xConverse_eq_matrixX`,
-  `x_converse`: Theorem `\ref{thm:X converse}`.
+  `x_converse`: Theorem 6.
 
 ## Source correspondence
 
-* Section 1 `\ref{thm:X converse}` and Section 7.2 `\ref{lemma:X row reconstruction}`--
-  `Proof of Theorem \ref{thm:X converse}`.
+* Section 1 Theorem 6 and Section 7.2 Lemma 14--
+  the proof of Theorem 6.
 
 ## Formalization notes
 
@@ -706,7 +706,7 @@ theorem phiGen_isXRHPSolutionCore {w : ℂ → ℂ} {α H : ℝ} (hα : 0 < α) 
 
 end GeneralizedMatrices
 
-/-! ### Theorem `\ref{thm:X converse}`: Kernel Perturbations and Main Converse Theorem -/
+/-! ### Theorem 6: Kernel Perturbations and Main Converse Theorem -/
 
 section XConverse
 
@@ -1070,7 +1070,7 @@ private lemma detE_ne_zero_by_perturb {w : ℂ → ℂ} {α H : ℝ} (hα : 0 < 
       (mul_left_cancel₀ (pow_ne_zero 2 Polynomial.X_ne_zero) hpoly)
     exact hh0 ((smul_eq_zero.mp (add_eq_left.mp hS_eq)).resolve_left hε0)
 
-/-- Full statement of Theorem `\ref{thm:X converse}`: solvability of `IsXRHPSolution w m s X`
+/-- Full statement of Theorem 6: solvability of `IsXRHPSolution w m s X`
 for an `α`-Hölder weight `w` (`0 < α < 1`) implies nonvanishing of `detE` at `2 * m`,
 `2 * m - 1`, and `2 * m - 2`, nonvanishing of `genericWeightDet`, invertibility of
 `matrixB (circleMoment w) s m`, and the identifications `matrixB * X = matrixPhi` and
@@ -1388,7 +1388,7 @@ theorem x_converse {w : ℂ → ℂ} {s : ℤ} {m : ℕ} {X : ℂ → Matrix (Fi
       Matrix.one_mul]
   exact ⟨hE0, hE1, hE2, hgen, hB_unit, hBX, hX_eq⟩
 
-/-- Theorem `\ref{thm:X converse}` (nonvanishing of `detE`): `detE (circleMoment w) s (2 * m) ≠ 0`,
+/-- Theorem 6 (nonvanishing of `detE`): `detE (circleMoment w) s (2 * m) ≠ 0`,
 `detE (circleMoment w) s (2 * m - 1) ≠ 0`, and `detE (circleMoment w) s (2 * m - 2) ≠ 0`. -/
 theorem xConverse_detE_ne_zero {w : ℂ → ℂ} {s : ℤ} {m : ℕ} {X : ℂ → Matrix (Fin 3) (Fin 3) ℂ}
     (hX : IsXRHPSolution w m s X) {α H : ℝ} (hα : 0 < α) (hα1 : α < 1)
@@ -1399,7 +1399,7 @@ theorem xConverse_detE_ne_zero {w : ℂ → ℂ} {s : ℤ} {m : ℕ} {X : ℂ �
   let h := x_converse hX hα hα1 hwH
   ⟨h.1, h.2.1, h.2.2.1⟩
 
-/-- Theorem `\ref{thm:X converse}` (generic condition): `genericWeightDet (circleMoment w) s m ≠ 0`.
+/-- Theorem 6 (generic condition): `genericWeightDet (circleMoment w) s m ≠ 0`.
 -/
 theorem xConverse_genericWeightDet_ne_zero {w : ℂ → ℂ} {s : ℤ} {m : ℕ}
     {X : ℂ → Matrix (Fin 3) (Fin 3) ℂ} (hX : IsXRHPSolution w m s X) {α H : ℝ} (hα : 0 < α)
@@ -1408,7 +1408,7 @@ theorem xConverse_genericWeightDet_ne_zero {w : ℂ → ℂ} {s : ℤ} {m : ℕ}
     genericWeightDet (circleMoment w) s m ≠ 0 :=
   (x_converse hX hα hα1 hwH).2.2.2.1
 
-/-- Theorem `\ref{thm:X converse}` (invertibility of `matrixB`):
+/-- Theorem 6 (invertibility of `matrixB`):
 `IsUnit (matrixB (circleMoment w) s m).det`. -/
 theorem xConverse_isUnit_matrixB_det {w : ℂ → ℂ} {s : ℤ} {m : ℕ}
     {X : ℂ → Matrix (Fin 3) (Fin 3) ℂ} (hX : IsXRHPSolution w m s X) {α H : ℝ} (hα : 0 < α)
@@ -1417,7 +1417,7 @@ theorem xConverse_isUnit_matrixB_det {w : ℂ → ℂ} {s : ℤ} {m : ℕ}
     IsUnit (matrixB (circleMoment w) s m).det :=
   (x_converse hX hα hα1 hwH).2.2.2.2.1
 
-/-- Theorem `\ref{thm:X converse}` (matrix reconstruction):
+/-- Theorem 6 (matrix reconstruction):
 `matrixB (circleMoment w) s m * X z = matrixPhi w s m z` off `Metric.sphere 0 1`. -/
 theorem xConverse_matrixB_mul_eq_matrixPhi {w : ℂ → ℂ} {s : ℤ} {m : ℕ}
     {X : ℂ → Matrix (Fin 3) (Fin 3) ℂ} (hX : IsXRHPSolution w m s X) {α H : ℝ} (hα : 0 < α)
@@ -1426,7 +1426,7 @@ theorem xConverse_matrixB_mul_eq_matrixPhi {w : ℂ → ℂ} {s : ℤ} {m : ℕ}
     ∀ z ∉ sphere (0 : ℂ) 1, matrixB (circleMoment w) s m * X z = matrixPhi w s m z :=
   (x_converse hX hα hα1 hwH).2.2.2.2.2.1
 
-/-- Theorem `\ref{thm:X converse}` (identification with `matrixX`):
+/-- Theorem 6 (identification with `matrixX`):
 `X z = matrixX w s m z` off `Metric.sphere 0 1`. -/
 theorem xConverse_eq_matrixX {w : ℂ → ℂ} {s : ℤ} {m : ℕ}
     {X : ℂ → Matrix (Fin 3) (Fin 3) ℂ} (hX : IsXRHPSolution w m s X) {α H : ℝ} (hα : 0 < α)

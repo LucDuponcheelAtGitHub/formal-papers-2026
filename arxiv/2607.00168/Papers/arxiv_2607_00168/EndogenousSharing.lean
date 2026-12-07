@@ -97,23 +97,23 @@ linear inverse demand $P_t(Q_t) = a - b Q_t$:
 
 ## Source correspondence
 
-- `\label{ssec:endo-setup}` (`main.tex`, lines 301–376):
+- Section 4.1.1 (Setup, `main.tex`, lines 301–376):
   period-0 sharing game and period-2 Cournot subgame setup.
-- `\label{lem:p2-cournot}` (`main.tex`, lines 338–349, 600–608):
+- Lemma 3 (`main.tex`, lines 338–349 and 600–608):
   period-2 Cournot best response and symmetric equilibrium.
-- `\label{ssec:threshold}`, `\label{prop:threshold}`
-  (`main.tex`, lines 377–412, 653–680):
+- Section 4.1.3 and Proposition 5 (`main.tex`, lines 377–412 and 653–680):
   exogenous period-1 capacity benchmark and sharing-sustainability threshold.
-- `\label{ssec:wedge}`, `\label{prop:wedge}`
-  (`main.tex`, lines 413–457, 682–691):
+- Section 4.1.4 and Proposition 6 (`main.tex`, lines 413–457 and 682–691):
   endogenous period-1 capacity benchmark and capacity-wedge sign test.
 
 ## Formalization Notes
 
-None.
+- `exists_strictMono_strictConcave_wedgeBase_pos_and_neg` explicitly includes boundedness and
+  $C^2$ differentiability on $(0, \infty)$ alongside strict monotonicity and strict concavity so
+  the derivatives in `wedgeBase` are non-vacuously realized.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2607_00168
 
@@ -216,7 +216,7 @@ theorem eq_cournotPeriod2BR_of_isMaxOn {b c₂ x : ℝ} (hb : 0 ≤ b) (hc₂ : 
     · linarith
 
 /-- Two-player period-2 Cournot subgame payoff profile on `Fin 2`. -/
-noncomputable def cournotPeriod2GamePayoff (a b c₂ : ℝ) (η_vec K₁ : Fin 2 → ℝ)
+@[expose] noncomputable def cournotPeriod2GamePayoff (a b c₂ : ℝ) (η_vec K₁ : Fin 2 → ℝ)
     (i : Fin 2) (K₂ : Fin 2 → ℝ) : ℝ :=
   cournotPeriod2Profit a b c₂ (η_vec i) (η_vec (1 - i)) (K₁ i) (K₂ (1 - i)) (K₂ i)
 
@@ -1107,14 +1107,39 @@ theorem wedgeBase_saturatingLearningCurve_neg {a : ℝ} (ha : 0 < a) :
   norm_num
   linarith
 
-/-- Monotonicity and strict concavity of $\eta$ on $[0, \infty)$ do not determine the sign of
-`wedgeBase`: both positive and negative values occur on `saturatingLearningCurve`. -/
+/-- Monotonicity, strict concavity, boundedness, and $C^2$ regularity of $\eta$ on $[0, \infty)$
+do not determine the sign of `wedgeBase`: both positive and negative values occur on
+`saturatingLearningCurve`. -/
 theorem exists_strictMono_strictConcave_wedgeBase_pos_and_neg {a : ℝ} (ha : 0 < a) :
     ∃ η : ℝ → ℝ, StrictMonoOn η (Set.Ici (0 : ℝ)) ∧
       StrictConcaveOn ℝ (Set.Ici (0 : ℝ)) η ∧
-      (∃ K > 0, 0 < wedgeBase a η K) ∧ (∃ K > 0, wedgeBase a η K < 0) :=
-  ⟨saturatingLearningCurve, strictMonoOn_saturatingLearningCurve,
-    strictConcaveOn_saturatingLearningCurve,
+      BddAbove (η '' Set.Ici (0 : ℝ)) ∧
+      DifferentiableOn ℝ η (Set.Ioi (0 : ℝ)) ∧
+      DifferentiableOn ℝ (deriv η) (Set.Ioi (0 : ℝ)) ∧
+      (∃ K > 0, 0 < wedgeBase a η K) ∧ (∃ K > 0, wedgeBase a η K < 0) := by
+  have hbdd : BddAbove (saturatingLearningCurve '' Set.Ici (0 : ℝ)) := by
+    refine ⟨2, ?_⟩
+    rintro y ⟨x, hx, rfl⟩
+    change 0 ≤ x at hx
+    rw [saturatingLearningCurve_apply]
+    have hx1 : 0 < 1 + x := by linarith
+    have : x / (1 + x) ≤ 1 := (div_le_one hx1).mpr (by linarith)
+    linarith
+  have hdiff1 : DifferentiableOn ℝ saturatingLearningCurve (Set.Ioi (0 : ℝ)) := fun x hx ↦
+    (hasDerivAt_saturatingLearningCurve
+      (by linarith [Set.mem_Ioi.mp hx])).differentiableAt.differentiableWithinAt
+  have hdiff2 : DifferentiableOn ℝ (deriv saturatingLearningCurve) (Set.Ioi (0 : ℝ)) := by
+    have heq : Set.EqOn (deriv saturatingLearningCurve) (fun x : ℝ ↦ 1 / (1 + x) ^ 2)
+        (Set.Ioi (0 : ℝ)) :=
+      fun x hx ↦ deriv_saturatingLearningCurve (by linarith [Set.mem_Ioi.mp hx])
+    refine DifferentiableOn.congr ?_ heq
+    intro x hx
+    have hx1 : 1 + x ≠ 0 := by linarith [Set.mem_Ioi.mp hx]
+    have hpow : DifferentiableAt ℝ (fun t : ℝ ↦ (1 + t) ^ 2) x :=
+      ((differentiableAt_const 1).add differentiableAt_id).pow 2
+    exact ((differentiableAt_const 1).div hpow (pow_ne_zero 2 hx1)).differentiableWithinAt
+  exact ⟨saturatingLearningCurve, strictMonoOn_saturatingLearningCurve,
+    strictConcaveOn_saturatingLearningCurve, hbdd, hdiff1, hdiff2,
     wedgeBase_saturatingLearningCurve_pos ha, wedgeBase_saturatingLearningCurve_neg ha⟩
 
 /-- The first component $-3 b K (\eta(2K)^2 - \eta(K)^2)$ of the competitive correction

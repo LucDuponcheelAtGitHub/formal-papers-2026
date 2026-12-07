@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Milan Pasteka, "One one type of
-   ud-preserving mapping", arXiv:2603.18121 (v1), https://arxiv.org/abs/2603.18121. Original
+   ud-preserving mapping", arXiv:2603.18121 (v3), https://arxiv.org/abs/2603.18121. Original
    paper copyright (c) 2026 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -29,7 +29,7 @@ import TauCeti.Data.Fin.Basic
 # Monotonicity and Differentiability of Cantor Digit-Permutation Mappings
 
 This module formalizes Section 3 of Milan Paštéka, *On one type of ud-preserving mapping*
-(`arXiv:2603.18121v1`), analyzing the monotonicity and differentiability of the Cantor
+(`arXiv:2603.18121v3`), analyzing the monotonicity and differentiability of the Cantor
 digit-permutation mapping $T_{\boldsymbol{\pi}} : [0, 1] \to [0, 1]$ (`udPermMap`) under
 standard Lean axioms:
 
@@ -64,33 +64,33 @@ standard Lean axioms:
 
 ## Source correspondence
 
-Corresponds to Section 3 of `buckudtiterations.tex`
-(`arXiv:2603.18121v1`):
-- Section 3, Eqs. `\label{nerov1}`–`\label{nerov2}` (L268–276):
+Corresponds to Section 3 of `Buckudtiterationsnew.tex`
+(`arXiv:2603.18121v3`):
+- Section 3, Eqs. (9)–(10) (L333–341):
   `exists_asc_and_desc_pairs_of_cycleType_eq_singleton`.
-- Section 3, Theorem 2 `\label{monot}` (L261–285):
+- Section 3, Theorem 3 (L326–350):
   `udPermMap_not_monotoneOn_and_not_antitoneOn`.
-- Section 3, Eq. (8) `\label{podiel}` (L288–304): `udPermMap_secant_perturbCantorDigit`.
-- Section 3, Point 9 `\label{integer}` repaired (L306–309):
+- Section 3, Eq. (11) (L353–369): `udPermMap_secant_perturbCantorDigit`.
+- Section 3, Point 11 repaired (L371–374):
   `hasDerivWithinAt_udPermMap_int_formula`, `hasDerivAt_udPermMap_int_formula`.
-- Section 3, Theorem 3 (L310–318): `exists_not_differentiable_udPermMap_on_subinterval`.
-- Section 3, Point 10 `\label{jedna}` (L320–325):
+- Section 3, Theorem 4 (L375–383): `exists_not_differentiable_udPermMap_on_subinterval`.
+- Section 3, Point 12 (L384–390):
   `not_differentiable_udPermMap_of_secant_tendsto_one`.
-- Section 3, Point 11 repaired (L326–328):
+- Section 3, Point 13 repaired (L391–393):
   `finRotate_secant_tendsto_one_of_lt_pred`,
   `not_differentiable_udPermMap_of_frequently_finRotate`.
 
 ## Formalization Notes
 
-Two statement discrepancies in Section 3 of `buckudtiterations.tex` (`arXiv:2603.18121v1`) are
+Two statement discrepancies in Section 3 of `Buckudtiterationsnew.tex` (`arXiv:2603.18121v3`) are
 repaired here (with genuine-carrier counterexamples formalized in
 `Papers/arxiv_2603_18121/ErrataCounterexamples.lean` and documented in
 `README.md#formalization-notes`):
-- In Point 9 `\label{integer}` (L306–309), the text writes $T_{\boldsymbol{\pi}}(\alpha)$ for
+- In Point 11 (L371–374), the text writes $T_{\boldsymbol{\pi}}(\alpha)$ for
   $T'_{\boldsymbol{\pi}}(\alpha)$ and records the $a_s = 0$ difference as
-  $\pi_s(0) - \pi_s(1)$; substituting $a_s = 0$ and $\ell_s = 1$ into Eq. (8) gives
+  $\pi_s(0) - \pi_s(1)$; substituting $a_s = 0$ and $\ell_s = 1$ into Eq. (11) gives
   $(\pi_s(0) - \pi_s(1)) / (0 - 1) = \pi_s(1) - \pi_s(0)$ on $\alpha \in [0, 1]$.
-- In Point 11 (L326–328), the literal secant-limit-$1$ condition of Point 10 fails for the
+- In Point 13 (L391–393), the literal secant-limit-$1$ condition of Point 12 fails for the
   maximal digit sequence $a_s = m_s - 1$ under $\pi_s = (0\,1\,\dots\,m_s - 1)$ because every
   secant quotient $(\pi_s(m_s - 1) - \pi_s(\ell_s)) / (m_s - 1 - \ell_s) =
   -(\ell_s + 1) / (m_s - 1 - \ell_s)$ is strictly negative. The secant-limit-$1$ condition holds

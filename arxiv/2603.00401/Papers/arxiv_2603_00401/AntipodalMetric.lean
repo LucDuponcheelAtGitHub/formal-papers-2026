@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Liam P. McGuinness, "Genuine certifiable
-   randomness from a black-box", arXiv:2603.00401 (v1), https://arxiv.org/abs/2603.00401.
+   randomness from a black-box", arXiv:2603.00401 (v3), https://arxiv.org/abs/2603.00401.
    Original paper copyright (c) 2026 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -22,7 +22,7 @@ circle `Metric.AntipodalCircle` from `PaperLib.Geometry.Metric.AntipodalSpace` u
 namespace `Papers.arxiv_2603_00401`, establishes the canonical equivalence
 `phaseCircleEquivAddCircle : PhaseCircle ≃ AddCircle (2 : ℝ)` with Mathlib's additive circle of
 period $2$, and proves the circular arc-length counterexample `not_isAntipodalSpace_phaseCircleArc`
-for `arXiv:2603.00401v1` under standard Lean axioms.
+for `arXiv:2603.00401v3` under standard Lean axioms.
 
 ## Main declarations
 
@@ -50,14 +50,14 @@ for `arXiv:2603.00401v1` under standard Lean axioms.
 ## Source correspondence
 
 - Glossary Definition 9 (Distance metric and metric space, `\label{item:D1}`–`\label{item:D4}`,
-  lines 699–711 of `arXiv:2603.00401v1`), Definition 10 (Metric diameter, lines 713–717),
+  lines 699–711 of `arXiv:2603.00401v3`), Definition 10 (Metric diameter, lines 713–717),
   Definition 11 (Antipodal metric space and antipode points, lines
   720–724), and Remark 2 (Antipodal metric spaces, lines 726–728):
   `IsAntipodalPair`, `IsAntipodePoint`, `IsAntipodalSpace`,
   `IsAntipodalPair.dist_eq_of_isAntipodalPair`, `IsAntipodalPair.unique`,
   `IsAntipodalSpace.antipode`, `IsAntipodalSpace.isometry_antipode`,
   `IsAntipodalPair.ediam_univ_eq`, `IsAntipodalPair.diam_univ_eq`.
-- Definition 3 and phase-circle geometry (`Fig. 1c`, lines 308, 353–365 of `arXiv:2603.00401v1`):
+- Definition 3 and phase-circle geometry (`Fig. 1c`, lines 308, 353–365 of `arXiv:2603.00401v3`):
   `antipodalDist`, `phaseAntipode`, `PhaseCircle`, `phaseCircleEquivAddCircle`,
   `isAntipodalSpace_phaseCircle`, `ediam_phaseCircle`, `diam_phaseCircle`. See
   `Papers/arxiv_2603_00401/README.md` (`## Formalization Notes`) for the comparison between the
@@ -463,7 +463,7 @@ theorem phaseCircleEquivAddCircle_antipode (x : PhaseCircle) :
 /-- For every positive scale `r > 0`, the shortest circular arc-length metric `PhaseCircleArc r`
 (`circleArcDist r`) is not an antipodal metric space in the sense of Definition 11
 (`IsAntipodalSpace`), witnessing the divergence between the arc-length description in Fig. 1c /
-line 353 and the chordal metric `antipodalDist` in line 365 / Definition 11 of `arXiv:2603.00401v1`.
+line 353 and the chordal metric `antipodalDist` in line 365 / Definition 11 of `arXiv:2603.00401v3`.
 -/
 theorem not_isAntipodalSpace_phaseCircleArc {r : ℝ} (hr : 0 < r) :
     ¬ IsAntipodalSpace (PhaseCircleArc r) := by

@@ -23,7 +23,7 @@ import Mathlib.Tactic.Ring
 
 This module establishes the foundational definitions and basic algebraic identities for
 Masanori Nakazato, *Affine Angles via Area Cross Ratio and Isoptic Hyperbolas*
-(`arXiv:2603.22218v1`, Section 2 and Section 3).
+(`arXiv:2603.22218v2`, Section 2 and Section 3).
 
 ## Main declarations
 
@@ -48,7 +48,7 @@ Masanori Nakazato, *Affine Angles via Area Cross Ratio and Isoptic Hyperbolas*
 
 ## Source correspondence
 
-Citing `affine-angles-acr.tex` (`arXiv:2603.22218v1`):
+Citing `affine-angles-acr.tex` (`arXiv:2603.22218v2`):
 
 * Signed area `[XYZ]` (`affine-angles-acr.tex:242-246`): `signedArea`, `signedArea_def`.
 * Definition 1 (`Λ`-Area Ratio, `affine-angles-acr.tex:249-259`): `TransversalLine`,

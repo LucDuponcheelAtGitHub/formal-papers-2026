@@ -1,7 +1,7 @@
 module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Alexander Demin and Fabrice Rouillier,
-   "Fast Rational Univariate Representation via Gaussian Elimination", arXiv:2607.06397 (v1),
+   "Fast Rational Univariate Representation via Gaussian Elimination", arXiv:2607.06397 (v2),
    https://arxiv.org/abs/2607.06397. Original paper copyright (c) 2026 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -19,7 +19,7 @@ import Mathlib.Tactic.Ring
 
 This module formalizes Section 4.3 (lines 319–329) of Demin and
 Rouillier, *Fast Rational Univariate Representation via Gaussian Elimination*
-(`arXiv:2607.06397v1`), together with concrete instantiations of Algorithm 2, echelon reuse, and
+(`arXiv:2607.06397v2`), together with concrete instantiations of Algorithm 2, echelon reuse, and
 bivariate Gröbner reduction on `shapeExampleIdeal` and `nilpotentIdeal1`, proved under standard
 Lean axioms. All declarations live in `Papers.arxiv_2607_06397`.
 

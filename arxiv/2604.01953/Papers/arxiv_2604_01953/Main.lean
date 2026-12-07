@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work): Adapted (AI-generated Lean 4 formalization) from:
 Jiaqi Liao, Guiying Yan, "An Erdős-Ko-Rado result for some principal series representations",
-arXiv:2604.01953 (v1), https://arxiv.org/abs/2604.01953. Original paper copyright (c) 2026 the
+arXiv:2604.01953 (v2), https://arxiv.org/abs/2604.01953. Original paper copyright (c) 2026 the
 authors, licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without
 warranties (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
 statements and proofs translated and formalized in Lean 4; no endorsement by the original authors
@@ -46,7 +46,7 @@ $\mathbb{F}_7$:
 
 ## Source correspondence
 
-- `EPS260402.tex` (`arXiv:2604.01953v1`):
+- `EPS260402.tex` (`arXiv:2604.01953v2`):
   - Section 1.2, Theorem `\label{main_thm}` (lines 170–174) and Section 4.4 (lines 768–770).
   - Section 1.2, Conjecture (lines 178–182).
   - See `README.md#formalization-notes` for the formalization note on left-coset extremal

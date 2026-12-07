@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Run Zheng, Yaoran Yang, Yutong Zhang, Haode
    Yan, Maosheng Xiong, "Counterexamples to Charpin's Conjecture on BCH codes", arXiv:2607.28741
-   (v1), https://arxiv.org/abs/2607.28741v1. Original paper copyright (c) 2026 the author(s),
+   (v3), https://arxiv.org/abs/2607.28741v3. Original paper copyright (c) 2026 the author(s),
    licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without
    warranties (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications:
    mathematical statements and proofs translated and formalized in Lean 4; no endorsement by the
@@ -17,7 +17,7 @@ public import Papers.arxiv_2607_28741.BCHCode
 
 This module formalizes Section IV Step 1 (Equations (10)–(13)) and the coset-leader digit analysis
 of Section IV Step 2 of Run Zheng, Yaoran Yang, Yutong Zhang, Haode Yan, and Maosheng Xiong,
-*Counterexamples to Charpin's Conjecture on BCH codes* (`arXiv:2607.28741v1`):
+*Counterexamples to Charpin's Conjecture on BCH codes* (`arXiv:2607.28741v3`):
 
 1. **Parameters and $q$-adic expansion of $\delta$ (Section IV, Step 1)**:
    * `mainDelta q m s`: $\delta = q^m - q^{m-1} - q^{m-1-u} - q^s - 1$ ($u = \lfloor m/4 \rfloor$).
@@ -47,7 +47,7 @@ of Section IV Step 2 of Run Zheng, Yaoran Yang, Yutong Zhang, Haode Yan, and Mao
 
 * Section I (Equation (1) `\label{1:gapb}`, Bose distance part) and Section IV Steps 1–2
   (Equations (10) `\label{suf}`, (11) `\label{deltaq}`, (12) `\label{hao}`, (13) `\label{bgequ}`)
-  of `arXiv:2607.28741v1`.
+  of `arXiv:2607.28741v3`.
 
 ## Formalization Notes
 

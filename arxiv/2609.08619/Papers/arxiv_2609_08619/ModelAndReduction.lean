@@ -138,7 +138,7 @@ Corresponds to `ChaosPaperPhaseDelays.tex`:
 None.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2609_08619
 
@@ -164,7 +164,7 @@ theorem fullNetworkRHS_def (f : E → E) (σ : ℝ) {ι : Type*} [Fintype ι]
     (xNow : ι → E) (xDelayed : ι → ι → E) (i : ι) :
     fullNetworkRHS f σ W G xNow xDelayed i =
       f (xNow i) + σ • ∑ j : ι, W i j • G (xNow i) (xDelayed i j) :=
-  rfl
+  by rfl
 
 /-- At zero overall coupling ($\sigma = 0$), the full network vector field reduces to the local
 node dynamics $f(x_i)$. -/
@@ -189,7 +189,7 @@ theorem isFullNetworkDDESolution_def (f : E → E) (σ : ℝ) {ι : Type*} [Fint
       (∀ (t : ℝ) (i : ι),
         HasDerivAt (fun r ↦ x r i)
           (fullNetworkRHS f σ W G (x t) (fun i' j' ↦ x (t - τ i' j') j') i) t) :=
-  rfl
+  by rfl
 
 @[simp]
 theorem isFullNetworkDDESolution_iff (f : E → E) (σ : ℝ) {ι : Type*} [Fintype ι]
@@ -208,7 +208,7 @@ def IsPeriodicOrbit (f : E → E) (T : ℝ) (s : ℝ → E) : Prop :=
 theorem isPeriodicOrbit_def (f : E → E) (T : ℝ) (s : ℝ → E) :
     IsPeriodicOrbit f T s =
       (0 < T ∧ Function.Periodic s T ∧ ∀ t : ℝ, HasDerivAt s (f (s t)) t) :=
-  rfl
+  by rfl
 
 @[simp]
 theorem isPeriodicOrbit_iff (f : E → E) (T : ℝ) (s : ℝ → E) :
@@ -262,7 +262,7 @@ noncomputable def phaseInteraction (Q s : ℝ → E) (ω : ℝ) (G : E → E →
 theorem phaseInteraction_def (Q s : ℝ → E) (ω : ℝ) (G : E → E → E) (θ : ℝ) :
     phaseInteraction Q s ω G θ =
       Dynamics.pairwisePhaseCoupling Q (fun u ↦ s (u / ω)) G θ :=
-  rfl
+  by rfl
 
 /-- Explicit integral formula for `Papers.arxiv_2609_08619.phaseInteraction`:
 $H(\theta) = (2\pi)^{-1} \int_0^{2\pi}
@@ -300,7 +300,7 @@ theorem unaveragedPhaseRHS_def (ω σ : ℝ) {ι : Type*} [Fintype ι]
     unaveragedPhaseRHS ω σ W Q s G θNow θDelayed i =
       ω + σ * ∑ j : ι,
         W i j * inner ℝ (Q (θNow i)) (G (s (θNow i / ω)) (s (θDelayed i j / ω))) :=
-  rfl
+  by rfl
 
 @[simp]
 theorem unaveragedPhaseRHS_zero_coupling (ω : ℝ) {ι : Type*} [Fintype ι]
@@ -548,7 +548,7 @@ theorem phaseNetworkRHS_def (ω σ : ℝ) {ι : Type*} [Fintype ι]
     (W : ι → ι → ℝ) (H : ℝ → ℝ) (θNow : ι → ℝ) (θDelayed : ι → ι → ℝ) (i : ι) :
     phaseNetworkRHS ω σ W H θNow θDelayed i =
       ω + σ * ∑ j : ι, W i j * H (θDelayed i j - θNow i) :=
-  rfl
+  by rfl
 
 @[simp]
 theorem phaseNetworkRHS_zero_coupling (ω : ℝ) {ι : Type*} [Fintype ι]
@@ -578,7 +578,7 @@ theorem isPhaseNetworkDDESolution_def (ω σ : ℝ) {ι : Type*} [Fintype ι]
       (∀ (t : ℝ) (i : ι),
         HasDerivAt (fun r ↦ θ r i)
           (phaseNetworkRHS ω σ W H (θ t) (fun i' j' ↦ θ (t - τ i' j') j') i) t) :=
-  rfl
+  by rfl
 
 @[simp]
 theorem isPhaseNetworkDDESolution_iff (ω σ : ℝ) {ι : Type*} [Fintype ι]
@@ -628,7 +628,7 @@ noncomputable def biharmonic (a r θ : ℝ) : ℝ :=
 
 theorem biharmonic_def (a r θ : ℝ) :
     biharmonic a r θ = -Real.sin (θ - a) + r * Real.sin (2 * θ) :=
-  rfl
+  by rfl
 
 /-- At $(a, r) = (\pi, 0)$, the bi-harmonic interaction reduces to the Kuramoto coupling
 $\sin \theta$. -/
@@ -726,7 +726,7 @@ theorem phaseShiftODERHS_def (ω σ : ℝ) {ι : Type*} [Fintype ι]
     (W τ : ι → ι → ℝ) (H : ℝ → ℝ) (θNow : ι → ℝ) (i : ι) :
     phaseShiftODERHS ω σ W τ H θNow i =
       ω + σ * ∑ j : ι, W i j * H (θNow j - θNow i - ω * τ i j) :=
-  rfl
+  by rfl
 
 @[simp]
 theorem phaseShiftODERHS_zero_coupling (ω : ℝ) {ι : Type*} [Fintype ι]
@@ -753,7 +753,7 @@ theorem isPhaseShiftODESolution_def (ω σ : ℝ) {ι : Type*} [Fintype ι]
     IsPhaseShiftODESolution ω σ W τ H θ =
       (∀ (t : ℝ) (i : ι),
         HasDerivAt (fun r ↦ θ r i) (phaseShiftODERHS ω σ W τ H (θ t) i) t) :=
-  rfl
+  by rfl
 
 @[simp]
 theorem isPhaseShiftODESolution_iff (ω σ : ℝ) {ι : Type*} [Fintype ι]
@@ -780,12 +780,12 @@ def phaseLockedTrajectory (Ω : ℝ) {ι : Type*} (ϕ : ι → ℝ) (t : ℝ) (i
 
 theorem phaseLockedTrajectory_def (Ω : ℝ) {ι : Type*} (ϕ : ι → ℝ) (t : ℝ) (i : ι) :
     phaseLockedTrajectory Ω ϕ t i = Ω * t + ϕ i :=
-  rfl
+  by rfl
 
 @[simp]
 theorem phaseLockedTrajectory_apply (Ω : ℝ) {ι : Type*} (ϕ : ι → ℝ) (t : ℝ) (i : ι) :
     phaseLockedTrajectory Ω ϕ t i = Ω * t + ϕ i :=
-  rfl
+  by rfl
 
 /-- Time derivative of `Papers.arxiv_2609_08619.phaseLockedTrajectory` :
 $\dot{\theta}_i(t) = \Omega$ . -/
@@ -843,6 +843,7 @@ section PhaseLocked
 /-- Phase-locked state predicate for the phase-reduced delay differential equation:
 $\Omega = \omega + \sigma \sum_j W_{ij} H(\phi_j - \phi_i - \Omega \tau_{ij})$
 for every node $i$. -/
+@[expose]
 def IsPhaseLockedState (ω σ : ℝ) {ι : Type*} [Fintype ι]
     (W τ : ι → ι → ℝ) (H : ℝ → ℝ) (Ω : ℝ) (ϕ : ι → ℝ) : Prop :=
   ∀ i : ι, Ω = ω + σ * ∑ j : ι, W i j * H (ϕ j - ϕ i - Ω * τ i j)
@@ -851,7 +852,7 @@ theorem isPhaseLockedState_def (ω σ : ℝ) {ι : Type*} [Fintype ι]
     (W τ : ι → ι → ℝ) (H : ℝ → ℝ) (Ω : ℝ) (ϕ : ι → ℝ) :
     IsPhaseLockedState ω σ W τ H Ω ϕ =
       (∀ i : ι, Ω = ω + σ * ∑ j : ι, W i j * H (ϕ j - ϕ i - Ω * τ i j)) :=
-  rfl
+  by rfl
 
 @[simp]
 theorem isPhaseLockedState_iff (ω σ : ℝ) {ι : Type*} [Fintype ι]

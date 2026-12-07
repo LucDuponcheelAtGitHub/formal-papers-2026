@@ -1,5 +1,7 @@
 # A Conjugate Gradient Formulation of the EnKF Algorithm (`arXiv:2606.19224`)
 
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of the Ensemble Kalman Filter (EnKF), Serial EnKF (sEnKF), Conjugate
 Gradient EnKF (CGD-EnKF), EnKF-Reduced, and CGD-EnKF-Reduced algorithms, their matrix
 equivalences, conjugate-gradient convergence theory, and covariance models.
@@ -72,7 +74,7 @@ amended theorems proved in Lean.
 - **Authors**: Sanghyun Lee, Zhengqi Liu, Jonathan Valyou, Ludmil Zikatanov
 - **Copyright**: Copyright © 2026 the authors (retained under the source license; no separate
   copyright line appears in the staged LaTeX source)
-- **Source**: [https://arxiv.org/abs/2606.19224](https://arxiv.org/abs/2606.19224) (`arXiv:2606.19224`,
+- **Source**: [https://arxiv.org/abs/2606.19224](https://arxiv.org/abs/2606.19224) (`arXiv:2606.19224v2`,
   `math.NA`, 2026-09-22)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) —
   [https://creativecommons.org/licenses/by/4.0/](https://creativecommons.org/licenses/by/4.0/)

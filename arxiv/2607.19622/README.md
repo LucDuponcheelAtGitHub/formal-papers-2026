@@ -1,5 +1,7 @@
 # Formalization of *Negative-index $u$-deformed homogeneous functions and Ramanujan partial theta functions* (`arXiv:2607.19622v1`)
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 ## Formalization Notes
 
 The notes below record two mathematical statement discrepancies encountered while formalizing Ronald Orozco López, *Negative-index $u$-deformed homogeneous functions and Ramanujan partial theta functions* (`arXiv:2607.19622v1`, `main.tex`). All other definitions, propositions, theorems, corollaries, and examples in the preprint hold as stated under the paper's standing assumptions ($0 < q < 1$, $x \ne 0$).

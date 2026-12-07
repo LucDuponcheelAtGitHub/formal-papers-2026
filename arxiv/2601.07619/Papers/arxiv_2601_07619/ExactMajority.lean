@@ -64,15 +64,15 @@ satisfies `exactMajorityPred2` / `exactMajorityPred3` iff $\mu_C(A_{\mathbf{N}})
 ## Source correspondence
 
 `Manuscript.tex`:
--  (lines 603--636) and
-  (lines 617--630).
+- Section 3.4 (lines 603--636) and
+  Table 1 (lines 617--630).
 
 ## Formalization Notes
 
 None.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2601_07619
 
@@ -107,7 +107,8 @@ instance instFintypeMajorityState3 : Fintype MajorityState3 where
   complete x := by cases x <;> simp
 
 /-- Exact Majority predicate on 4-state configurations (`true` iff `C.count .an < C.count .ay`). -/
-def exactMajorityPred2 (C : Multiset MajorityState2) : Bool := decide (C.count .an < C.count .ay)
+@[expose] def exactMajorityPred2 (C : Multiset MajorityState2) : Bool :=
+  decide (C.count .an < C.count .ay)
 
 /-- Definitional unfolding of `Papers.arxiv_2601_07619.exactMajorityPred2`. -/
 theorem exactMajorityPred2_def :
@@ -120,7 +121,8 @@ theorem exactMajorityPred2_apply (C : Multiset MajorityState2) :
     exactMajorityPred2 C = decide (C.count .an < C.count .ay) := rfl
 
 /-- Exact Majority predicate on 6-state configurations (`true` iff `C.count .an < C.count .ay`). -/
-def exactMajorityPred3 (C : Multiset MajorityState3) : Bool := decide (C.count .an < C.count .ay)
+@[expose] def exactMajorityPred3 (C : Multiset MajorityState3) : Bool :=
+  decide (C.count .an < C.count .ay)
 
 /-- Definitional unfolding of `Papers.arxiv_2601_07619.exactMajorityPred3`. -/
 theorem exactMajorityPred3_def :
@@ -291,7 +293,7 @@ section Protocol1
 /-- Four-state Exact Majority Protocol 1 over `MajorityState2` with initial states `{.ay, .an}`,
 cancellation rule `(.ay, .an) ↦ (.pn, .pn)`, active-over-passive rules `(a, p) ↦ (a, P_a)`, and
 output `true` on `{.ay, .py}`, `false` on `{.an, .pn}`. -/
-def exactMajorityProtocol1 : PopulationProtocol MajorityState2 where
+@[expose] def exactMajorityProtocol1 : PopulationProtocol MajorityState2 where
   initStates := {.ay, .an}
   trans :=
     {r | r = ((.ay, .an), (.pn, .pn)) ∨
@@ -615,7 +617,7 @@ section Protocol2
 
 /-- Four-state Exact Majority Protocol 2 extending `exactMajorityProtocol1` with the passive
 tie-breaking rule `(.pn, .py) ↦ (.pn, .pn)`. -/
-def exactMajorityProtocol2 : PopulationProtocol MajorityState2 where
+@[expose] def exactMajorityProtocol2 : PopulationProtocol MajorityState2 where
   initStates := {.ay, .an}
   trans := exactMajorityProtocol1.trans ∪ {((.pn, .py), (.pn, .pn))}
   out := fun q ↦ decide (q = .ay ∨ q = .py)
@@ -821,7 +823,7 @@ section Protocol3
 /-- Six-state Exact Majority Protocol 3 over `MajorityState3` with initial states `{.ay, .an}`,
 active-active cancellation/tie rules, active-over-passive rules, and binary output `true` on
 `{.ay, .py}`, `false` on `{.an, .pn, .at, .pt}`. -/
-def exactMajorityProtocol3 : PopulationProtocol MajorityState3 where
+@[expose] def exactMajorityProtocol3 : PopulationProtocol MajorityState3 where
   initStates := {.ay, .an}
   trans :=
     {r | r = ((.ay, .at), (.ay, .py)) ∨ r = ((.ay, .an), (.at, .pt)) ∨

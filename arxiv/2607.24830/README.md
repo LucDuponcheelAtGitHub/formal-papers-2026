@@ -1,5 +1,7 @@
 # Formalization of `arXiv:2607.24830v3`
 
+> This formalization is of v3 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of the mathematical definitions, analytical derivations, operator-theoretic
 identities, finite-element discretizations, and explicit-formula criteria in *A Numerical
 Realization of Suzuki's Weil-Quadratic-Form Operator: The Archimedean Spectral Law, its

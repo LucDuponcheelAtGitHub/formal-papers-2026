@@ -9,9 +9,12 @@ https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathemati
 proofs translated and formalized in Lean 4; no endorsement by the original authors is implied.
 See README.md. -/
 
-public import Papers.arxiv_2607_06082.BoundaryCounterexamples
+public import Papers.arxiv_2607_06082.Colorings
 public import Papers.arxiv_2607_06082.SharpnessWitnesses
 public import Papers.arxiv_2607_06082.UpperBound
+
+import Papers.arxiv_2607_06082.BoundaryCounterexamples
+import Papers.arxiv_2607_06082.ExtremalBounds
 
 /-!
 # Hypothesis Counterexamples: $d = 0$ Boundary, Missing $r$-Uniformity, and Exponent Substitution
@@ -47,15 +50,14 @@ conditions and algebraic substitutions in Özkahya and Sarıyerli, *"Star Colori
 
 ## Source correspondence
 
-- `\label{thm:general_uppbnd}` (`submission_arxiv2026.tex`, Sec. 1)
-  and `\label{sec:appstar}`, `\label{thm:upperbnd_acyclic}` (Sec. 2).
+- Theorem 1 (`submission_arxiv2026.tex:103-108`, Sec. 1), Section 2
+  (`submission_arxiv2026.tex:127`), and Corollary 4 (`submission_arxiv2026.tex:146-148`, Sec. 2).
 
 ## Formalization Notes
 
-Documents necessity of `1 ≤ d` in `\label{thm:general_uppbnd}`, Section 2 line 127, and
-`\label{thm:upperbnd_acyclic}`, the `9 * r - 11` vs `3 * r - 8`
-exponent in Section 2 line 127, and necessity of `∀ F ∈ ℱ, F.IsUniform r` in
-`\label{thm:general_uppbnd}`.
+Documents necessity of `1 ≤ d` in Theorem 1, Section 2 (`submission_arxiv2026.tex:127`), and
+Corollary 4, the `9 * r - 11` vs `3 * r - 8` exponent in Section 2 (`submission_arxiv2026.tex:127`),
+and necessity of `∀ F ∈ ℱ, F.IsUniform r` in Theorem 1.
 -/
 
 public section

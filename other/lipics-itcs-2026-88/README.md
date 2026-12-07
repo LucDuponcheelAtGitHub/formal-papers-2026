@@ -1,5 +1,7 @@
 # Lower Bounds and Separations for Torus Polynomials
 
+> This formalization is of the published version of the paper (DOI `10.4230/LIPIcs.ITCS.2026.88`) — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then, e.g. in a subsequent revision or extended publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of **Vaibhav Krishan** and **Sundar Vishwanathan**, *"Lower Bounds and Separations for Torus Polynomials"*, LIPIcs ITCS 2026 (doi:10.4230/LIPIcs.ITCS.2026.88).
 
 ## Source & Attribution

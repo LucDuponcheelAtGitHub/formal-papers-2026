@@ -3,11 +3,12 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Christian Rosenke, Mark Scheibner,
    "Fanciful Figurines flip Free Flood-It -- Polynomial-Time Miniature Painting on Co-gem-free
-   Graphs", arXiv:2602.00690, https://arxiv.org/abs/2602.00690. Original paper copyright (c)
-   2026 the author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/),
-   provided without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
-   Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
-   endorsement by the original authors is implied. See README.md.
+   Graphs", arXiv:2602.00690 (v1), https://arxiv.org/abs/2602.00690. Original paper copyright
+   (c) 2026 the author(s), licensed under CC BY 4.0
+   (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
+   https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
+   statements and proofs translated and formalized in Lean 4; no endorsement by the original
+   authors is implied. See README.md.
 -/
 
 public import Papers.arxiv_2602_00690.Defs
@@ -15,10 +16,10 @@ public import Papers.arxiv_2602_00690.Defs
 import Mathlib.Data.Nat.Find
 
 /-!
-# Structural Graph Observations for Cographs and Co-gem-free Graphs (`arXiv:2602.00690`)
+# Structural Graph Observations for Cographs and Co-gem-free Graphs (`arXiv:2602.00690v1`)
 
 This module proves Observations 1–4 of Section 2 (`sec:preliminaries`) of Rosenke and Scheibner
-(`arXiv:2602.00690`), together with the dominating-edge corollary of Seinsche's theorem for
+(`arXiv:2602.00690v1`), together with the dominating-edge corollary of Seinsche's theorem for
 connected cographs used in Section 4 (`cor:painting_cographs`).
 
 ## Main results

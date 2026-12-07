@@ -1,5 +1,7 @@
 # Minimal and Canonical Quotients for Simulation Equivalences (`arXiv:2606.21450`)
 
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 This package formalizes *Minimal and Canonical Quotients for Simulation Equivalences* by Eduardo Costa Martins and Tim A. C. Willemse (`arXiv:2606.21450`) in Lean 4 (`v4.36.0`) inside `namespace Papers.arxiv_2606_21450`, built on `Cslib`, `CslibFrontier`, and `Mathlib`.
 
 All results — covering the `∀`-quotient, covered transitions, `τ`-desaturation and canonicity (Algorithm 1), `τ`-saturation and transition-minimal quotients (Algorithm 2), deterministic canonical minimal quotients, NP-hardness of simulation minimisation via Set Cover, and NP-completeness of the minimisation decision problem for both weak simulation equivalence and coupled simulation equivalence — are proved unconditionally under standard Lean axioms with zero `sorry`s. Two lemmas whose source statements omitted a quotient hypothesis (`lem:covered_persist` and `prop:cover_max`) are accompanied by public counterexample theorems and sharp repaired theorems (see [Formalization Notes](#formalization-notes)).

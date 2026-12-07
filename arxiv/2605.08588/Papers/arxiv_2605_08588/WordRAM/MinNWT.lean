@@ -11,6 +11,7 @@ module
 -/
 
 public import CslibFrontier.Computability.WordRAM.Compile
+public import CslibFrontier.Computability.WordRAM.ListOutput
 public import CslibFrontier.Computability.WordRAM.Signed.Encoding
 public import Papers.arxiv_2605_08588.WordRAM.ExactNWT
 
@@ -22,29 +23,31 @@ import Mathlib.Tactic.Linarith
 import Mathlib.Tactic.Ring
 
 /-!
-# Word-RAM Corollary (`Min-NWT`, `main.tex:350-353`): Minimum Node-Weighted Triangles
+# Word-RAM Corollary (`Min-NWT`, `main.tex:318,350-353`): Minimum Node-Weighted Triangles
 
 Formalizes the executable standard Word-RAM algorithm for the **Corollary** of **Theorem 1**
-(`main.tex:348-353`, [VW2013, Theorem 3.3]): given any square Boolean matrix-multiplication
-subroutine `mm : SquareMMCallee r` satisfying Assumption 2 (`IsMMMonotone mm.time`), computes
-the exact minimum weight of a triangle in an `n`-vertex graph (`1 ≤ n`) with integer vertex
-weights `|wt v| ≤ W` (or reports `none` if `G` is triangle-free) in
-`≤ 3000 * mm.time n * (Nat.log 2 (2 * W) + 2)` charged Word-RAM instructions (`O(MM(n) · log W)`).
+(`main.tex:318,348-353`, [VW2013, Theorem 3.3]): given any square Boolean matrix-multiplication
+subroutine `mm : SquareMMCallee r` satisfying Assumption 2 (`IsMMMonotone mm.time`), finds a
+minimum-weight triangle `(x, y, z)` in an `n`-vertex graph (`1 ≤ n`) with integer vertex weights
+`|wt v| ≤ W` (returning length-prefixed `[x.val, y.val, z.val]`, or `[]` if `G` is triangle-free,
+under `ExecutesList`) in `≤ 3000 * mm.time n * (Nat.log 2 (2 * W) + 2)` charged Word-RAM
+instructions (`O(MM(n) · log W)`).
 
 ## Main definitions
 
-* `decodeMinNWT`: lossless `Option ℤ` decoder for halting output words (`0 ↦ none`,
-  `v + 1 ↦ some (Signed.decode v)`).
+* `decodeMinNWT`: lossless `Option ℤ` decoder (`0 ↦ none`, `v + 1 ↦ some (Signed.decode v)`).
 * `MinNWT.code`, `MinNWT.program`: full compiled deterministic standard Word-RAM program
-  implementing the bit-by-bit floor-scaling reduction to `UnsignedNWT.code mm`.
+  implementing the bit-by-bit floor-scaling reduction to `UnsignedNWT.code mm` followed by
+  single-call witness recovery (`UnsignedNWT` + `O(n)` middle-vertex search).
 
 ## Main results
 
-* `corollary_minNWT_wordRAM`: full end-to-end Word-RAM correctness and `O(MM(n) · log W)` runtime
-  bound.
+* `corollary_minNWT_wordRAM`: full end-to-end Word-RAM correctness (`IsMinNodeWeightedTriangle`)
+  and `O(MM(n) · log W)` runtime bound via `ExecutesList`.
 * `corollary_minNWT_naive_witness`: concrete non-vacuity witness instantiating
   `corollary_minNWT_wordRAM` with `naiveSquareMMCallee` on both a weighted triangle-containing
-  graph (recovering the exact minimum triangle weight) and a triangle-free graph (returning `none`).
+  graph (recovering a minimum-weight triangle `[x, y, z]`) and a triangle-free graph (returning
+  `[]`).
 -/
 
 public section
@@ -53,9 +56,8 @@ namespace Papers.arxiv_2605_08588
 
 open Cslib.WordRAM
 
-/-- Lossless `Option ℤ` decoder for the halting output word of `MinNWT.program`:
-`0 ↦ none` (graph is triangle-free) and `v + 1 ↦ some (Signed.decode v)` (exact minimum triangle
-weight). -/
+/-- Lossless `Option ℤ` decoder (`0 ↦ none` and `v + 1 ↦ some (Signed.decode v)`),
+preserved for backward-compatible signed `Option ℤ` encoding/decoding of `Min-NWT` values. -/
 @[expose] def decodeMinNWT (v : ℕ) : Option ℤ :=
   if v = 0 then none else some (Signed.decode (v - 1))
 
@@ -68,7 +70,7 @@ theorem decodeMinNWT_encode_succ (z : ℤ) :
 namespace MinNWT
 
 /-- Number of caller registers for the top-level `Min-NWT` program. -/
-abbrev callerRegs : ℕ := 18
+abbrev callerRegs : ℕ := 24
 /-- Total register count `callerRegs + UnsignedNWT.totalRegs (r + 16)`. -/
 abbrev totalRegs (r : ℕ) : ℕ := callerRegs + UnsignedNWT.totalRegs (r + 16)
 
@@ -85,12 +87,18 @@ private abbrev rOne {r : ℕ} : Fin (totalRegs r) := ⟨9, by unfold totalRegs c
 private abbrev rTwo {r : ℕ} : Fin (totalRegs r) := ⟨10, by unfold totalRegs callerRegs; omega⟩
 private abbrev rK {r : ℕ} : Fin (totalRegs r) := ⟨11, by unfold totalRegs callerRegs; omega⟩
 private abbrev rM {r : ℕ} : Fin (totalRegs r) := ⟨12, by unfold totalRegs callerRegs; omega⟩
-/-- Output register `13`: `0` for `none`, or `Signed.encode z + 1` for minimum weight `some z`. -/
+/-- Output register `13`: base address of length-prefixed output list (`[]` or `[x, y, z]`). -/
 abbrev rOut {r : ℕ} : Fin (totalRegs r) := ⟨13, by unfold totalRegs callerRegs; omega⟩
 private abbrev rI {r : ℕ} : Fin (totalRegs r) := ⟨14, by unfold totalRegs callerRegs; omega⟩
 private abbrev rAddr {r : ℕ} : Fin (totalRegs r) := ⟨15, by unfold totalRegs callerRegs; omega⟩
 private abbrev rVal {r : ℕ} : Fin (totalRegs r) := ⟨16, by unfold totalRegs callerRegs; omega⟩
 private abbrev rFlag {r : ℕ} : Fin (totalRegs r) := ⟨17, by unfold totalRegs callerRegs; omega⟩
+private abbrev rWitX {r : ℕ} : Fin (totalRegs r) := ⟨18, by unfold totalRegs callerRegs; omega⟩
+private abbrev rWitY {r : ℕ} : Fin (totalRegs r) := ⟨19, by unfold totalRegs callerRegs; omega⟩
+private abbrev rWitZ {r : ℕ} : Fin (totalRegs r) := ⟨20, by unfold totalRegs callerRegs; omega⟩
+private abbrev rTargetY {r : ℕ} : Fin (totalRegs r) := ⟨21, by unfold totalRegs callerRegs; omega⟩
+private abbrev rRowX {r : ℕ} : Fin (totalRegs r) := ⟨22, by unfold totalRegs callerRegs; omega⟩
+private abbrev rRowZ {r : ℕ} : Fin (totalRegs r) := ⟨23, by unfold totalRegs callerRegs; omega⟩
 
 /-- Disjoint register bank for `ShiftWeights.code`. -/
 abbrev swBank {r : ℕ} (k : Fin 10) : Fin (totalRegs r) :=
@@ -203,16 +211,65 @@ private def scaleBody {r : ℕ} (mm : SquareMMCallee r) : Code .standard (totalR
   rM ← rM + rM;
   ⟪testThree mm⟫ ]
 
-private def encodeOut {r : ℕ} : Code .standard (totalRegs r) := ram[
-  if rM < rThreeB then [
-    rVal ← rThreeB - rM;
-    rOut ← rVal + rVal;
-    rOut ← rOut + rTwo
-  ] else [
-    rVal ← rM - rThreeB;
-    rOut ← rVal + rVal;
-    rOut ← rOut + rOne
-  ] ]
+private def prepUNWTBase {r : ℕ} : Code .standard (totalRegs r) := ram[
+  ⟪.op (.copy (unwtBank UnsignedNWT.rN) rN)⟫;
+  ⟪.op (.copy (unwtBank UnsignedNWT.rAdj) rAdj)⟫;
+  ⟪.op (.copy (unwtBank UnsignedNWT.rWt) rBaseWt)⟫;
+  ⟪.op (.copy (unwtBank UnsignedNWT.rTarget) rM)⟫;
+  ⟪.op (.copy (unwtBank UnsignedNWT.rWork) rWork)⟫ ]
+
+private def callUNWTBase {r : ℕ} (mm : SquareMMCallee r) : Code .standard (totalRegs r) := ram[
+  ⟪prepUNWTBase⟫;
+  ⟪(UnsignedNWT.code mm).rename unwtBank⟫;
+  ⟪.op (.copy rWitX (unwtBank UnsignedNWT.rWitX))⟫;
+  ⟪.op (.copy rWitZ (unwtBank UnsignedNWT.rWitZ))⟫ ]
+
+private def findYSetup {r : ℕ} : Code .standard (totalRegs r) := ram[
+  rAddr ← rBaseWt + rWitX;
+  rVal ← *rAddr;
+  rTargetY ← rM - rVal;
+  rAddr ← rBaseWt + rWitZ;
+  rVal ← *rAddr;
+  rTargetY ← rTargetY - rVal;
+  rRowX ← rWitX * rN;
+  rRowX ← rAdj + rRowX;
+  rRowZ ← rWitZ * rN;
+  rRowZ ← rAdj + rRowZ;
+  rWitY ← #0;
+  rI ← #0 ]
+
+private def findYBody {r : ℕ} : Code .standard (totalRegs r) := ram[
+  rAddr ← rRowX + rI;
+  rVal ← *rAddr;
+  if rZero < rVal then [
+    rAddr ← rRowZ + rI;
+    rVal ← *rAddr;
+    if rZero < rVal then [
+      rAddr ← rBaseWt + rI;
+      rVal ← *rAddr;
+      if rVal = rTargetY then [
+        rWitY ← rI
+      ] else [ rAddr ← rAddr ]
+    ] else [ rAddr ← rAddr ]
+  ] else [ rAddr ← rAddr ];
+  rI ← rI + rOne ]
+
+private def writeOutTriple {r : ℕ} : Code .standard (totalRegs r) := ram[
+  rVal ← #3;
+  *rWork ← rVal;
+  rAddr ← rWork + rOne;
+  *rAddr ← rWitX;
+  rAddr ← rAddr + rOne;
+  *rAddr ← rWitY;
+  rAddr ← rAddr + rOne;
+  *rAddr ← rWitZ;
+  rOut ← rWork ]
+
+private def findWitness {r : ℕ} (mm : SquareMMCallee r) : Code .standard (totalRegs r) := ram[
+  ⟪callUNWTBase mm⟫;
+  ⟪findYSetup⟫;
+  while rI < rN do [ ⟪findYBody⟫ ];
+  ⟪writeOutTriple⟫ ]
 
 private def preBranch {r : ℕ} (mm : SquareMMCallee r) : Code .standard (totalRegs r) := ram[
   ⟪parseAndPrepSW⟫;
@@ -227,13 +284,15 @@ private def triBranch {r : ℕ} (mm : SquareMMCallee r) : Code .standard (totalR
   while rZero < rVal do [ ⟪computeKBody⟫ ];
   rM ← #0;
   while rZero < rK do [ ⟪scaleBody mm⟫ ];
-  ⟪encodeOut⟫ ]
+  ⟪findWitness mm⟫ ]
 
-/-- Structured standard Word-RAM algorithm for the **Corollary** (`Min-NWT`, `main.tex:350-353`). -/
+/-- Structured standard Word-RAM algorithm for the **Corollary** (`Min-NWT`,
+`main.tex:318,350-353`), returning a length-prefixed witness `[x, y, z]` or `[]`. -/
 def code {r : ℕ} (mm : SquareMMCallee r) : Code .standard (totalRegs r) := ram[
   ⟪preBranch mm⟫;
   if rFlag = rZero then [
-    rOut ← #0
+    *rWork ← rZero;
+    rOut ← rWork
   ] else [
     ⟪triBranch mm⟫
   ] ]
@@ -256,17 +315,12 @@ private structure FixedRegs {r : ℕ} (n B : ℕ) (u : Data (totalRegs r)) : Pro
 
 private theorem FixedRegs.of_agree {r n B : ℕ} {u v : Data (totalRegs r)}
     (h : FixedRegs n B u) (hag : ∀ k : Fin (totalRegs r), k.val ≤ 10 → v.regs k = u.regs k) :
-    FixedRegs n B v where
-  hrN := by rw [hag _ (by simp)]; exact h.hrN
-  hrAdj := by rw [hag _ (by simp)]; exact h.hrAdj
-  hrBWt := by rw [hag _ (by simp)]; exact h.hrBWt
-  hrTWt := by rw [hag _ (by simp)]; exact h.hrTWt
-  hrWork := by rw [hag _ (by simp)]; exact h.hrWork
-  hrB := by rw [hag _ (by simp)]; exact h.hrB
-  hr3B := by rw [hag _ (by simp)]; exact h.hr3B
-  hr0 := by rw [hag _ (by simp)]; exact h.hr0
-  hr1 := by rw [hag _ (by simp)]; exact h.hr1
-  hr2 := by rw [hag _ (by simp)]; exact h.hr2
+    FixedRegs n B v :=
+  { hrN := (hag _ (by simp)).trans h.hrN, hrAdj := (hag _ (by simp)).trans h.hrAdj,
+    hrBWt := (hag _ (by simp)).trans h.hrBWt, hrTWt := (hag _ (by simp)).trans h.hrTWt,
+    hrWork := (hag _ (by simp)).trans h.hrWork, hrB := (hag _ (by simp)).trans h.hrB,
+    hr3B := (hag _ (by simp)).trans h.hr3B, hr0 := (hag _ (by simp)).trans h.hr0,
+    hr1 := (hag _ (by simp)).trans h.hr1, hr2 := (hag _ (by simp)).trans h.hr2 }
 
 private theorem FixedRegs.set_scratch_iff {r n B : ℕ} {u : Data (totalRegs r)}
     {k : Fin (totalRegs r)} (hk : 11 ≤ k.val) (val : ℕ) :
@@ -317,19 +371,7 @@ private theorem exec_parseAndPrepSW {r w n : ℕ} (G : SimpleGraph (Fin n)) (wt 
     hfit.of_le (by omega : 2 + n + n * n ≤ _),
     hfit.of_le (by omega : 2 + n + n * n + n ≤ _),
     hfit.of_le (by omega : 2 + n + n * n + n + n ≤ _)]
-  refine ⟨?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, rfl⟩
-  · simp [callerRegs]
-  · simp [callerRegs]
-  · simp [callerRegs]
-  · simp [callerRegs]
-  · simp [callerRegs]
-  · simp [callerRegs]
-  · simp [callerRegs]
-  · simp [callerRegs]; omega
-  · simp [callerRegs]; omega
-  · simp [callerRegs]
-  · simp [callerRegs]
-  · simp
+  refine ⟨?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, rfl⟩ <;> simp [callerRegs] <;> omega
 
 private theorem exec_afterSW {r w n B : ℕ} (u : Data (totalRegs r))
     (hrN : u.regs rN = n) (hrAdj : u.regs rAdj = 2 + n)
@@ -445,7 +487,7 @@ private theorem exec_callUNWT {r w n B W target : ℕ}
       ∀ a < 2 + 3 * n + n * n, y.mem a = u.mem a := by
   obtain ⟨p, ep, hpFrame, hpN, hpAdj, hpWt, hpT, hpW, hpMem⟩ := exec_prepUNWT u hReg huVal
   have hn0 : n ≠ 0 := by omega
-  obtain ⟨q, eq, ⟨_, _, _, _, _, hqOutLe, hqOutIff, hqMem⟩, hqFrame⟩ :=
+  obtain ⟨q, eq, ⟨_, _, _, _, _, hqOutLe, hqOutIff, _, hqMem⟩, hqFrame⟩ :=
     ExecWithin.rename_post unwtBank_injective
       (UnsignedNWT.exec mm hMM (p.comap unwtBank) G wtCur
         (by omega) (by omega) hwt_le hfit_mem
@@ -832,13 +874,14 @@ private theorem exec_scaleLoop {r w n B W : ℕ}
         ExecWithin w (.loop (.lt rZero rK) (scaleBody mm)) u y
           (k * (2610 * mm.time n + 2) + 2) ∧
         FixedRegs n B y ∧ y.regs rK = 0 ∧
-        IsMinTriangleWeight G wt' (y.regs rM) := by
+        IsMinTriangleWeight G wt' (y.regs rM) ∧
+        ∀ a < 2 + 2 * n + n * n, y.mem a = u.mem a := by
   intro k
   induction k with
   | zero =>
     intro m u hReg huK huM _ hmMin _ _
     have hcond : ¬(Cond.lt rZero rK).Holds u := by simp [Cond.holds_lt, hReg.hr0, huK]
-    refine ⟨u, (ExecWithin.loop_exit hcond).mono (by omega), hReg, huK, ?_⟩
+    refine ⟨u, (ExecWithin.loop_exit hcond).mono (by omega), hReg, huK, ?_, fun _ _ => rfl⟩
     rw [huM]
     simpa only [truncWeight_zero] using hmMin
   | succ k' ih =>
@@ -847,7 +890,7 @@ private theorem exec_scaleLoop {r w n B W : ℕ}
     obtain ⟨u1, eu1, h1Reg, h1K, h1Min, h1Mem⟩ :=
       exec_scaleBody mm hMM u G wt' hn hReg huK huM hwt_le hmMin hfitK hfit_mem hfit_wt hw_mm
         hmAdj hmBWt
-    obtain ⟨y, ey, hyReg, hyK, hyMin⟩ :=
+    obtain ⟨y, ey, hyReg, hyK, hyMin, hyMem⟩ :=
       ih (u1.regs rM) u1 h1Reg h1K rfl (hfitK.of_le (by omega)) h1Min
         (fun a b => by
           have h1' : (a.val + 1) * n ≤ n * n := Nat.mul_le_mul_right n a.isLt
@@ -859,53 +902,294 @@ private theorem exec_scaleLoop {r w n B W : ℕ}
       have h1 : (k' + 1) * (2610 * mm.time n + 2) =
           k' * (2610 * mm.time n + 2) + (2610 * mm.time n + 2) := by ring
       omega
-    exact ⟨y, (ExecWithin.loop_iter hcond eu1 ey).mono htime, hyReg, hyK, hyMin⟩
+    exact ⟨y, (ExecWithin.loop_iter hcond eu1 ey).mono htime, hyReg, hyK, hyMin,
+      fun a ha => (hyMem a ha).trans (h1Mem a ha)⟩
 
-private theorem exec_encodeOut {r w n B m : ℕ} (u : Data (totalRegs r))
-    (hReg : FixedRegs n B u) (huM : u.regs rM = m) (hm_le : m ≤ 6 * B)
-    (hfit : Fits w (6 * B + 2)) :
+private theorem exec_prepUNWTBase {r w n B m : ℕ} (u : Data (totalRegs r))
+    (hReg : FixedRegs n B u) (huM : u.regs rM = m) :
+    ∃ p : Data (totalRegs r),
+      ExecWithin w prepUNWTBase u p 5 ∧
+      (∀ k : Fin (totalRegs r), k.val < callerRegs → p.regs k = u.regs k) ∧
+      p.regs (unwtBank UnsignedNWT.rN) = n ∧
+      p.regs (unwtBank UnsignedNWT.rAdj) = 2 + n ∧
+      p.regs (unwtBank UnsignedNWT.rWt) = 2 + n + n * n ∧
+      p.regs (unwtBank UnsignedNWT.rTarget) = m ∧
+      p.regs (unwtBank UnsignedNWT.rWork) = 2 + 3 * n + n * n ∧
+      p.mem = u.mem := by
+  have hne : ∀ (a : Fin (totalRegs r)), a.val < callerRegs →
+      ∀ k : Fin (UnsignedNWT.totalRegs (r + 16)), a ≠ unwtBank k :=
+    fun a ha k h => caller_ne_unwtBank a ha k h.symm
+  have hne1 : ∀ (a : Fin (totalRegs r)), a.val < callerRegs →
+      ∀ (v : ℕ) (f : Fin (totalRegs r) → ℕ), Function.update f (unwtBank 1) v a = f a :=
+    fun a ha v f => Function.update_of_ne (hne a ha 1) v f
+  have h1_ne : ∀ k : Fin (UnsignedNWT.totalRegs (r + 16)), 2 ≤ k.val →
+      ∀ (v : ℕ) (f : Fin (totalRegs r) → ℕ),
+        Function.update f (unwtBank k) v (unwtBank 1) = f (unwtBank 1) := fun k hk v f =>
+    Function.update_of_ne (fun h => by
+      have hv := congrArg Fin.val (unwtBank_injective h)
+      have hlt : 1 < UnsignedNWT.totalRegs (r + 16) := by
+        rw [UnsignedNWT.totalRegs_eq, UnsignedNWT.callerRegs_eq]; omega
+      simp only [Fin.val_one', Nat.mod_eq_of_lt hlt] at hv; omega) v f
+  have h01 : unwtBank (r := r) 0 ≠ unwtBank 1 := fun h => by
+    have hv := congrArg Fin.val (unwtBank_injective h)
+    have hlt : 1 < UnsignedNWT.totalRegs (r + 16) := by
+      rw [UnsignedNWT.totalRegs_eq, UnsignedNWT.callerRegs_eq]; omega
+    simp only [Fin.val_zero, Fin.val_one', Nat.mod_eq_of_lt hlt] at hv; omega
+  have hr0 : u.regs 0 = n := hReg.hrN
+  refine WP.exists_execWithin ?_
+  unfold prepUNWTBase
+  wram_exec []
+  refine ⟨fun k hk => by simp only [Data.set_regs, Function.update_of_ne (hne k hk _)],
+    ?_, ?_, ?_, ?_, ?_, rfl⟩
+  all_goals
+    simp [callerRegs, hne1, h1_ne, h01, hr0, hReg.hrAdj, hReg.hrBWt, huM, hReg.hrWork]
+
+private theorem exec_callUNWTBase {r w n B W m : ℕ}
+    (mm : SquareMMCallee r) (hMM : IsMMMonotone mm.time)
+    (u : Data (totalRegs r)) (G : SimpleGraph (Fin n)) (wt' : Fin n → ℕ)
+    (hn : 1 ≤ n) (hReg : FixedRegs n B u) (huM : u.regs rM = m)
+    (hwt_le : ∀ v, wt' v ≤ 2 * W)
+    (hmMin : IsMinTriangleWeight G wt' m)
+    (hfit_mem : Fits w (2 + 3 * n + n * n + 7 * n + 3 * (n * n) + n + 2))
+    (hfit_wt : Fits w (6 * W + 1))
+    (hw_mm : mm.widthCoeff * Nat.clog 2 (2 + 3 * n + n * n + 7 * n + 3 * (n * n) + n + 2) ≤ w)
+    (hmAdj : ∀ a b : Fin n, u.mem (2 + n + a.val * n + b.val) =
+      let _ := Classical.decRel G.Adj; if G.Adj a b then 1 else 0)
+    (hmBWt : ∀ v : Fin n, u.mem (2 + n + n * n + v.val) = wt' v) :
     ∃ y : Data (totalRegs r),
-      ExecWithin w encodeOut u y 5 ∧
-      y.regs rOut = Signed.encode ((m : ℤ) - 3 * B) + 1 := by
-  by_cases hlt : m < 3 * B
-  · have hcond : (Cond.lt rM rThreeB).Holds u := by simp [Cond.holds_lt, huM, hReg.hr3B, hlt]
-    have henc : 2 * (3 * B - m) + 2 = Signed.encode ((m : ℤ) - 3 * B) + 1 := by
-      unfold Signed.encode
-      have hneg : (m : ℤ) - 3 * B < 0 := by omega
-      have habs : ((m : ℤ) - 3 * B).natAbs = 3 * B - m := by omega
-      simp [hneg, habs]
-    have hbr : ∃ y, ExecWithin w
-        (ram[ rVal ← rThreeB - rM; rOut ← rVal + rVal; rOut ← rOut + rTwo ] :
-          Code .standard (totalRegs r)) u y 3 ∧
-        y.regs rOut = Signed.encode ((m : ℤ) - 3 * B) + 1 := by
+      ExecWithin w (callUNWTBase mm) u y (854 * mm.time n + 8) ∧
+      FixedRegs n B y ∧ y.regs rM = m ∧
+      IsValidTargetXZ G wt' m (y.regs rWitX) (y.regs rWitZ) ∧
+      ∀ a < 2 + 3 * n + n * n, y.mem a = u.mem a := by
+  obtain ⟨p, ep, hpFrame, hpN, hpAdj, hpWt, hpT, hpW, hpMem⟩ := exec_prepUNWTBase u hReg huM
+  have hn0 : n ≠ 0 := by omega
+  obtain ⟨q, eq, ⟨_, _, _, _, _, _, hqOutIff, hqWit, hqMem⟩, hqFrame⟩ :=
+    ExecWithin.rename_post unwtBank_injective
+      (UnsignedNWT.exec mm hMM (p.comap unwtBank) G wt'
+        (by omega) (by omega) hwt_le hfit_mem
+        (by simpa only [show 3 * (2 * W) = 6 * W by omega] using hfit_wt) hw_mm
+        hpN hpAdj hpWt hpT hpW
+        (fun a b => by change p.mem _ = _; rw [hpMem]; exact hmAdj a b)
+        (fun v => by change p.mem _ = _; rw [hpMem]; exact hmBWt v))
+  have hqOut1 : q.regs (unwtBank UnsignedNWT.rOut) = 1 := hqOutIff.mpr hmMin.1
+  have hxz : IsValidTargetXZ G wt' m
+      (q.regs (unwtBank UnsignedNWT.rWitX)) (q.regs (unwtBank UnsignedNWT.rWitZ)) := hqWit hqOut1
+  have hcopy : ∃ y, ExecWithin w
+      (ram[ ⟪.op (.copy rWitX (unwtBank UnsignedNWT.rWitX))⟫;
+            ⟪.op (.copy rWitZ (unwtBank UnsignedNWT.rWitZ))⟫ ] : Code .standard (totalRegs r))
+      q y 2 ∧
+      y.regs rWitX = q.regs (unwtBank UnsignedNWT.rWitX) ∧
+      y.regs rWitZ = q.regs (unwtBank UnsignedNWT.rWitZ) ∧
+      (∀ k : Fin (totalRegs r), k ≠ rWitX → k ≠ rWitZ → y.regs k = q.regs k) ∧
+      y.mem = q.mem := by
+    refine WP.exists_execWithin ?_
+    wram_exec []
+    have hneXZ : rWitX (r := r) ≠ rWitZ (r := r) := by simp [Fin.ext_iff]
+    have hneXU : (unwtBank (r := r) UnsignedNWT.rWitZ) ≠ rWitX (r := r) :=
+      caller_ne_unwtBank (rWitX (r := r)) (by simp [callerRegs]) _
+    refine ⟨?_, by wram_simp, fun k hkx hkz => by simp [Data.set_regs, hkx, hkz], rfl⟩
+    simp only [Data.set_regs, Function.update_of_ne hneXZ, Function.update_of_ne hneXU,
+      Function.update_self]
+  obtain ⟨y, ey, hyX, hyZ, hyReg, hyMem⟩ := hcopy
+  have hyFixed : FixedRegs n B y := hReg.of_agree fun k hk => by
+    have hkX : k ≠ rWitX := by intro h; subst h; simp at hk
+    have hkZ : k ≠ rWitZ := by intro h; subst h; simp at hk
+    rw [hyReg k hkX hkZ, hqFrame k (caller_ne_unwtBank k (by unfold callerRegs; omega)),
+      hpFrame k (by unfold callerRegs; omega)]
+  have hyM : y.regs rM = m := by
+    have hmX : rM (r := r) ≠ rWitX (r := r) := by simp [Fin.ext_iff]
+    have hmZ : rM (r := r) ≠ rWitZ (r := r) := by simp [Fin.ext_iff]
+    rw [hyReg (rM (r := r)) hmX hmZ,
+      hqFrame (rM (r := r)) (caller_ne_unwtBank _ (by simp [callerRegs])),
+      hpFrame (rM (r := r)) (by simp [callerRegs]), huM]
+  have htime : 5 + ((if n = 0 then 8 else 854 * mm.time n) + 2) ≤ 854 * mm.time n + 8 := by
+    simp only [hn0, ↓reduceIte]; omega
+  unfold callUNWTBase
+  refine ⟨y, (ep.seq (eq.seq ey)).mono htime, hyFixed, hyM, ?_, fun a ha => ?_⟩
+  · rw [hyX, hyZ]; exact hxz
+  · have hqM : q.mem a = p.mem a := hqMem a ha
+    rw [hyMem, hqM, hpMem]
+
+private theorem exec_findWitness {r w n B W m : ℕ}
+    (mm : SquareMMCallee r) (hMM : IsMMMonotone mm.time)
+    (u : Data (totalRegs r)) (G : SimpleGraph (Fin n)) (wt : Fin n → ℤ)
+    (hn : 1 ≤ n) (hReg : FixedRegs n B u) (hBW : B ≤ W) (hBall : ∀ v, |wt v| ≤ B)
+    (huM : u.regs rM = m)
+    (hmMin : IsMinTriangleWeight G (shiftedWeight wt B) m)
+    (hfit_mem : Fits w (2 + 3 * n + n * n + 7 * n + 3 * (n * n) + n + 2))
+    (hfit_6W : Fits w (6 * W + 6))
+    (hw_mm : mm.widthCoeff * Nat.clog 2 (2 + 3 * n + n * n + 7 * n + 3 * (n * n) + n + 2) ≤ w)
+    (hmAdj : ∀ a b : Fin n, u.mem (2 + n + a.val * n + b.val) =
+      let _ := Classical.decRel G.Adj; if G.Adj a b then 1 else 0)
+    (hmBWt : ∀ v : Fin n, u.mem (2 + n + n * n + v.val) = shiftedWeight wt B v) :
+    ∃ y : Data (totalRegs r),
+      ExecWithin w (findWitness mm) u y (854 * mm.time n + n * 18 + 32) ∧
+      Fits w (y.regs rOut + (outputList y.mem (y.regs rOut)).length) ∧
+      ∃ a b c : Fin n,
+        outputList y.mem (y.regs rOut) = [a.val, b.val, c.val] ∧
+        IsMinNodeWeightedTriangle G wt a b c := by
+  classical
+  let wt' := shiftedWeight wt B
+  have hwt_le : ∀ v, wt' v ≤ 2 * W := fun v =>
+    (shiftedWeight_le hBall v).trans (Nat.mul_le_mul_left 2 hBW)
+  obtain ⟨u1, eu1, h1Reg, hu1M, hxz, h1Mem⟩ :=
+    exec_callUNWTBase mm hMM u G wt' hn hReg huM hwt_le hmMin hfit_mem
+      (hfit_6W.of_le (by omega)) hw_mm hmAdj hmBWt
+  rcases hxz with ⟨x, z, hxVal, hzVal, hAdjXZ, ⟨y0, hxy0, hy0z, hsum0⟩⟩
+  have hwt_x_le : wt' x ≤ m := by omega
+  have hwt_xz_le : wt' x + wt' z ≤ m := by omega
+  have hm_le : m ≤ 6 * W := by
+    have := hwt_le x; have := hwt_le y0; have := hwt_le z; omega
+  have hfBWX : Fits w (2 + n + n * n + x.val) := hfit_mem.of_le (by omega)
+  have hfBWZ : Fits w (2 + n + n * n + z.val) := hfit_mem.of_le (by omega)
+  have hfM_x : Fits w (m - wt' x) := hfit_6W.of_le (by omega)
+  have hfM_xz : Fits w (m - wt' x - wt' z) := hfit_6W.of_le (by omega)
+  have hxn : x.val * n + n ≤ n * n := by
+    have h1 : (x.val + 1) * n ≤ n * n := Nat.mul_le_mul_right n x.isLt
+    rw [Nat.add_mul, Nat.one_mul] at h1; exact h1
+  have hzn : z.val * n + n ≤ n * n := by
+    have h1 : (z.val + 1) * n ≤ n * n := Nat.mul_le_mul_right n z.isLt
+    rw [Nat.add_mul, Nat.one_mul] at h1; exact h1
+  have hfXn : Fits w (x.val * n) := hfit_mem.of_le (by omega)
+  have hfZn : Fits w (z.val * n) := hfit_mem.of_le (by omega)
+  have hfRowX : Fits w (2 + n + x.val * n) := hfit_mem.of_le (by omega)
+  have hfRowZ : Fits w (2 + n + z.val * n) := hfit_mem.of_le (by omega)
+  have hrBWX : u1.mem (2 + n + n * n + x.val) = wt' x := by
+    rw [h1Mem _ (by omega)]; exact hmBWt x
+  have hrBWZ : u1.mem (2 + n + n * n + z.val) = wt' z := by
+    rw [h1Mem _ (by omega)]; exact hmBWt z
+  have hu2 : ∃ u2, ExecWithin w findYSetup u1 u2 12 ∧
+      FixedRegs n B u2 ∧ u2.regs rWitX = x.val ∧ u2.regs rWitZ = z.val ∧
+      u2.regs rTargetY = m - wt' x - wt' z ∧
+      u2.regs rRowX = 2 + n + x.val * n ∧ u2.regs rRowZ = 2 + n + z.val * n ∧
+      u2.regs rWitY = 0 ∧ u2.regs rI = 0 ∧ u2.mem = u1.mem := by
+    refine WP.exists_execWithin ?_
+    unfold findYSetup
+    wram_exec [h1Reg.hrBWt, h1Reg.hrAdj, h1Reg.hrN, hxVal, hzVal, hu1M,
+      hrBWX, hrBWZ, hfBWX, hfBWZ, hfM_x, hfM_xz, hfXn, hfZn, hfRowX, hfRowZ]
+    refine ⟨by simpa [FixedRegs.set_scratch_iff] using h1Reg,
+      by wram_simp [hxVal], by wram_simp [hzVal], by wram_simp [hu1M],
+      by wram_simp [hxVal], by wram_simp [hzVal], by wram_simp, by wram_simp, rfl⟩
+  obtain ⟨u2, eu2, h2Reg, h2WX, h2WZ, h2TY, h2RX, h2RZ, _, h2I, h2Mem⟩ := hu2
+  let ValidY (y : Fin n) : Prop := G.Adj x y ∧ G.Adj y z ∧ wt' x + wt' y + wt' z = m
+  let YInv (i : ℕ) (p : Data (totalRegs r)) : Prop :=
+    FixedRegs n B p ∧ p.regs rWitX = x.val ∧ p.regs rWitZ = z.val ∧
+    p.regs rTargetY = m - wt' x - wt' z ∧
+    p.regs rRowX = 2 + n + x.val * n ∧ p.regs rRowZ = 2 + n + z.val * n ∧
+    p.mem = u1.mem ∧
+    ((∃ y : Fin n, y.val < i ∧ ValidY y) → ∃ y : Fin n, p.regs rWitY = y.val ∧ ValidY y)
+  have hY_step : ∀ p, YInv (p.regs rI) p → p.regs rI < n →
+      ∃ p', ExecWithin w findYBody p p' 16 ∧ YInv (p.regs rI + 1) p' ∧
+        p'.regs rI = p.regs rI + 1 := by
+    intro p ⟨hpReg, hpWX, hpWZ, hpTY, hpRX, hpRZ, hpMem, hpWit⟩ hi_lt
+    set iVal := p.regs rI
+    have hpI : p.regs rI = iVal := rfl
+    let yi : Fin n := ⟨iVal, hi_lt⟩
+    have hfAX : Fits w (2 + n + x.val * n + iVal) := hfit_mem.of_le (by omega)
+    have hfAZ : Fits w (2 + n + z.val * n + iVal) := hfit_mem.of_le (by omega)
+    have hfWtI : Fits w (2 + n + n * n + iVal) := hfit_mem.of_le (by omega)
+    have hfI1 : Fits w (iVal + 1) := hfit_mem.of_le (by omega)
+    have hrAX : p.mem (2 + n + x.val * n + iVal) = if G.Adj x yi then 1 else 0 := by
+      rw [hpMem, h1Mem _ (by omega)]; exact hmAdj x yi
+    have hrAZ : p.mem (2 + n + z.val * n + iVal) = if G.Adj z yi then 1 else 0 := by
+      rw [hpMem, h1Mem _ (by omega)]; exact hmAdj z yi
+    have hrWtI : p.mem (2 + n + n * n + iVal) = wt' yi := by
+      rw [hpMem, h1Mem _ (by omega)]; exact hmBWt yi
+    by_cases hAdjXY : G.Adj x yi
+    · have hrAX1 : p.mem (2 + n + x.val * n + iVal) = 1 := by simp [hrAX, hAdjXY]
+      by_cases hAdjYZ : G.Adj yi z
+      · have hrAZ1 : p.mem (2 + n + z.val * n + iVal) = 1 := by
+          simp [hrAZ, (G.adj_comm _ _).mp hAdjYZ]
+        by_cases hWtEq : wt' yi = m - wt' x - wt' z
+        · have hValid : ValidY yi := ⟨hAdjXY, hAdjYZ, by omega⟩
+          refine WP.exists_execWithin ?_
+          unfold findYBody
+          wram_exec [hpRX, hpRZ, hpReg.hrBWt, hpReg.hr0, hpReg.hr1, hpI, hpTY,
+            hrAX1, hrAZ1, hrWtI, hWtEq, hfAX, hfAZ, hfWtI, hfI1]
+          exact ⟨⟨by simpa [FixedRegs.set_scratch_iff] using hpReg,
+            by wram_simp [hpWX], by wram_simp [hpWZ], by wram_simp [hpTY],
+            by wram_simp [hpRX], by wram_simp [hpRZ], hpMem,
+            fun _ => ⟨yi, by wram_simp [yi], hValid⟩⟩, by wram_simp⟩
+        · have hNot : ¬ValidY yi := fun h => hWtEq (by omega)
+          refine WP.exists_execWithin ?_
+          unfold findYBody
+          wram_exec [hpRX, hpRZ, hpReg.hrBWt, hpReg.hr0, hpReg.hr1, hpI, hpTY,
+            hrAX1, hrAZ1, hrWtI, hWtEq, hfAX, hfAZ, hfWtI, hfI1]
+          refine ⟨⟨by simpa [FixedRegs.set_scratch_iff] using hpReg,
+            by wram_simp [hpWX], by wram_simp [hpWZ], by wram_simp [hpTY],
+            by wram_simp [hpRX], by wram_simp [hpRZ], hpMem, fun ⟨y, hyLt, hyV⟩ => ?_⟩,
+            by wram_simp⟩
+          have hyne : y.val ≠ iVal := fun heq => hNot ((Fin.ext heq : y = yi) ▸ hyV)
+          obtain ⟨y', hy'R, hy'V⟩ := hpWit ⟨y, by omega, hyV⟩
+          exact ⟨y', by wram_simp [hy'R], hy'V⟩
+      · have hrAZ0 : p.mem (2 + n + z.val * n + iVal) = 0 := by
+          simp [hrAZ, show ¬G.Adj z yi from fun h => hAdjYZ ((G.adj_comm _ _).mp h)]
+        have hNot : ¬ValidY yi := fun h => hAdjYZ h.2.1
+        refine WP.exists_execWithin ?_
+        unfold findYBody
+        wram_exec [hpRX, hpRZ, hpReg.hr0, hpReg.hr1, hpI, hrAX1, hrAZ0, hfAX, hfAZ, hfI1]
+        refine ⟨⟨by simpa [FixedRegs.set_scratch_iff] using hpReg,
+          by wram_simp [hpWX], by wram_simp [hpWZ], by wram_simp [hpTY],
+          by wram_simp [hpRX], by wram_simp [hpRZ], hpMem, fun ⟨y, hyLt, hyV⟩ => ?_⟩,
+          by wram_simp⟩
+        have hyne : y.val ≠ iVal := fun heq => hNot ((Fin.ext heq : y = yi) ▸ hyV)
+        obtain ⟨y', hy'R, hy'V⟩ := hpWit ⟨y, by omega, hyV⟩
+        exact ⟨y', by wram_simp [hy'R], hy'V⟩
+    · have hrAX0 : p.mem (2 + n + x.val * n + iVal) = 0 := by simp [hrAX, hAdjXY]
+      have hNot : ¬ValidY yi := fun h => hAdjXY h.1
       refine WP.exists_execWithin ?_
-      wram_exec [huM, hReg.hr3B, hReg.hr2,
-        hfit.of_le (by omega : 3 * B - m ≤ _),
-        hfit.of_le (by omega : (3 * B - m) + (3 * B - m) ≤ _),
-        hfit.of_le (by omega : (3 * B - m) + (3 * B - m) + 2 ≤ _)]
-      wram_simp; omega
-    obtain ⟨y, ey, hyOut⟩ := hbr
-    unfold encodeOut
-    exact ⟨y, (ExecWithin.branch_pos hcond ey).mono (by omega), hyOut⟩
-  · have hcond : ¬(Cond.lt rM rThreeB).Holds u := by simp [Cond.holds_lt, huM, hReg.hr3B, hlt]
-    have henc : 2 * (m - 3 * B) + 1 = Signed.encode ((m : ℤ) - 3 * B) + 1 := by
-      unfold Signed.encode
-      have hnn : ¬((m : ℤ) - 3 * B < 0) := by omega
-      have habs : ((m : ℤ) - 3 * B).natAbs = m - 3 * B := by omega
-      simp [hnn, habs]
-    have hbr : ∃ y, ExecWithin w
-        (ram[ rVal ← rM - rThreeB; rOut ← rVal + rVal; rOut ← rOut + rOne ] :
-          Code .standard (totalRegs r)) u y 3 ∧
-        y.regs rOut = Signed.encode ((m : ℤ) - 3 * B) + 1 := by
-      refine WP.exists_execWithin ?_
-      wram_exec [huM, hReg.hr3B, hReg.hr1,
-        hfit.of_le (by omega : m - 3 * B ≤ _),
-        hfit.of_le (by omega : (m - 3 * B) + (m - 3 * B) ≤ _),
-        hfit.of_le (by omega : (m - 3 * B) + (m - 3 * B) + 1 ≤ _)]
-      wram_simp; omega
-    obtain ⟨y, ey, hyOut⟩ := hbr
-    unfold encodeOut
-    exact ⟨y, (ExecWithin.branch_neg hcond ey).mono (by omega), hyOut⟩
+      unfold findYBody
+      wram_exec [hpRX, hpReg.hr0, hpReg.hr1, hpI, hrAX0, hfAX, hfI1]
+      refine ⟨⟨by simpa [FixedRegs.set_scratch_iff] using hpReg,
+        by wram_simp [hpWX], by wram_simp [hpWZ], by wram_simp [hpTY],
+        by wram_simp [hpRX], by wram_simp [hpRZ], hpMem, fun ⟨y, hyLt, hyV⟩ => ?_⟩,
+        by wram_simp⟩
+      have hyne : y.val ≠ iVal := fun heq => hNot ((Fin.ext heq : y = yi) ▸ hyV)
+      obtain ⟨y', hy'R, hy'V⟩ := hpWit ⟨y, by omega, hyV⟩
+      exact ⟨y', by wram_simp [hy'R], hy'V⟩
+  have hY0 : YInv (u2.regs rI) u2 := by
+    rw [h2I]
+    exact ⟨h2Reg, h2WX, h2WZ, h2TY, h2RX, h2RZ, h2Mem,
+      fun h => False.elim (Nat.not_lt_zero _ h.choose_spec.1)⟩
+  obtain ⟨u3, eu3, hu3⟩ := ExecWithin.loop_count YInv (fun _ h => h.1.hrN) hY_step (by omega) hY0
+  rcases hu3.1 with ⟨h3Reg, h3WX, h3WZ, _, _, _, _, h3Wit⟩
+  obtain ⟨y, hyVal, hxy, hyz, hsum⟩ := h3Wit ⟨y0, y0.isLt, hxy0, hy0z, hsum0⟩
+  let baseOut := 2 + 3 * n + n * n
+  have hfOut0 : Fits w baseOut := hfit_mem.of_le (by omega)
+  have hfOut3 : Fits w (baseOut + 3) := hfit_mem.of_le (by omega)
+  have hwrite : ∃ out, ExecWithin w writeOutTriple u3 out 9 ∧ out.regs rOut = baseOut ∧
+      out.mem baseOut = 3 ∧ out.mem (baseOut + 1) = x.val ∧
+      out.mem (baseOut + 2) = y.val ∧ out.mem (baseOut + 3) = z.val := by
+    refine WP.exists_execWithin ?_
+    unfold writeOutTriple
+    wram_exec [h3Reg.hrWork, h3Reg.hr1, h3WX, hyVal, h3WZ, hfOut0,
+      (hfit_mem.of_le (by omega) : Fits w (baseOut + 1)),
+      (hfit_mem.of_le (by omega) : Fits w (baseOut + 2)), hfOut3]
+    refine ⟨by wram_simp [baseOut], ?_, ?_, ?_, ?_⟩ <;>
+    · simp only [baseOut, Data.set_mem, Data.write_mem, Function.update_apply]
+      (repeat split_ifs) <;> first | rfl | omega
+  obtain ⟨out, eout, hoOut, ho0, ho1, ho2, ho3⟩ := hwrite
+  have houtList : outputList out.mem (out.regs rOut) = [x.val, y.val, z.val] := by
+    rw [hoOut]
+    simp only [outputList, ho0, List.range_succ, List.range_zero, List.nil_append,
+      List.map_append, List.map_cons, List.map_nil]
+    simp only [Nat.add_zero, show baseOut + 1 + 1 = baseOut + 2 by omega,
+      show baseOut + 1 + 2 = baseOut + 3 by omega, ho1, ho2, ho3]
+    rfl
+  have hminTri : IsMinNodeWeightedTriangle G wt x y z := by
+    refine ⟨hxy, hyz, hAdjXZ, fun a b c hab hbc hac => ?_⟩
+    have hx := shiftedWeight_eq_cast hBall x; have hy := shiftedWeight_eq_cast hBall y
+    have hz := shiftedWeight_eq_cast hBall z
+    have hmZ : (m : ℤ) = (shiftedWeight wt B x : ℤ) + shiftedWeight wt B y +
+        shiftedWeight wt B z := by exact_mod_cast hsum.symm
+    have hle := ((isMinTriangleWeight_shifted_iff G wt B hBall m).mp hmMin).2 a b c hab hbc hac
+    omega
+  have htime : 854 * mm.time n + 8 + (12 + ((n - u2.regs rI) * (16 + 2) + 2 + 9)) ≤
+      854 * mm.time n + n * 18 + 32 := by rw [h2I, Nat.sub_zero]; omega
+  unfold findWitness
+  refine ⟨out, (eu1.seq (eu2.seq (eu3.seq eout))).mono htime, ?_, x, y, z, houtList, hminTri⟩
+  rw [houtList, List.length_cons, List.length_cons, List.length_cons, List.length_nil, hoOut]
+  exact hfOut3
 
 private theorem exec_preBranch {r w n W : ℕ} (mm : SquareMMCallee r) (hMM : IsMMMonotone mm.time)
     (hn : 1 ≤ n) (G : SimpleGraph (Fin n)) (wt : Fin n → ℤ)
@@ -1014,8 +1298,12 @@ private theorem exec_triBranch {r w n B W : ℕ} (mm : SquareMMCallee r) (hMM : 
       let _ := Classical.decRel G.Adj; if G.Adj a b then 1 else 0)
     (h6BWt : ∀ v : Fin n, x6.mem (2 + n + n * n + v.val) = shiftedWeight wt B v) :
     ∃ y : Data (totalRegs r),
-      ExecWithin w (triBranch mm) x6 y (2620 * mm.time n * (Nat.log 2 (2 * W) + 1) + 20) ∧
-      ∃ z : ℤ, decodeMinNWT (y.regs rOut) = some z ∧ IsMinTriangleWeight G wt z := by
+      ExecWithin w (triBranch mm) x6 y
+        (2620 * mm.time n * (Nat.log 2 (2 * W) + 1) + 890 * mm.time n + 40) ∧
+      Fits w (y.regs rOut + (outputList y.mem (y.regs rOut)).length) ∧
+      ∃ a b c : Fin n,
+        outputList y.mem (y.regs rOut) = [a.val, b.val, c.val] ∧
+        IsMinNodeWeightedTriangle G wt a b c := by
   have hkInit : ∃ u0, ExecWithin w computeKInit x6 u0 2 ∧
       FixedRegs n B u0 ∧ u0.regs rK = 0 ∧ u0.regs rVal = 2 * B ∧ u0.mem = x6.mem := by
     refine WP.exists_execWithin ?_
@@ -1059,54 +1347,58 @@ private theorem exec_triBranch {r w n B W : ℕ} (mm : SquareMMCallee r) (hMM : 
       truncWeight_eq_zero_of_lt_pow fun v => (shiftedWeight_le hBall v).trans_lt h2B_lt
     rw [hzero]
     exact ⟨(hasZeroTriangle_zero_weight_iff G).mpr hTri, fun _ _ _ _ _ _ => Nat.zero_le _⟩
-  obtain ⟨u3, eu3, hu3Reg, _, hu3Min⟩ :=
+  obtain ⟨u3, eu3, hu3Reg, _, hu3Min, hu3Mem⟩ :=
     exec_scaleLoop mm hMM G (shiftedWeight wt B) hn
       (fun v => (shiftedWeight_le hBall v).trans (Nat.mul_le_mul_left 2 hBW))
       hfit_mem hfit_6W hw_mm K 0 u2 hu2Reg hu2K hu2M hK_fits htop_min
       (fun a b => by rw [hu2Mem, hu1Mem, hu0Mem]; exact h6Adj a b)
       (fun v => by rw [hu2Mem, hu1Mem, hu0Mem]; exact h6BWt v)
-  have hm_le : u3.regs rM ≤ 6 * B := by
-    obtain ⟨⟨a, b, c, _, _, _, hsum⟩, _⟩ := hu3Min
-    have ha := shiftedWeight_le hBall a
-    have hb := shiftedWeight_le hBall b
-    have hc := shiftedWeight_le hBall c
-    linarith
-  obtain ⟨y, ey, hyOut⟩ :=
-    exec_encodeOut u3 hu3Reg rfl hm_le (hfit_6W.of_le (by linarith))
+  obtain ⟨y, ey, hyFit, a, b, c, hyList, hmin⟩ :=
+    exec_findWitness mm hMM u3 G wt hn hu3Reg hBW hBall rfl hu3Min hfit_mem hfit_6W hw_mm
+      (fun a b => by
+        have h1' : (a.val + 1) * n ≤ n * n := Nat.mul_le_mul_right n a.isLt
+        rw [Nat.add_mul, Nat.one_mul] at h1'
+        rw [hu3Mem _ (by have := b.isLt; omega), hu2Mem, hu1Mem, hu0Mem]; exact h6Adj a b)
+      (fun v => by
+        rw [hu3Mem _ (by have := v.isLt; omega), hu2Mem, hu1Mem, hu0Mem]; exact h6BWt v)
   have h1le : 1 ≤ mm.time n := mm.one_le_time hn
+  have hsq : n * n ≤ mm.time n := by simpa only [sq] using mm.sq_le_time hMM hn
+  have hn_le : n ≤ mm.time n := (Nat.le_mul_self n).trans hsq
   have hK_mul : K * (2610 * mm.time n + 6) ≤
       (Nat.log 2 (2 * W) + 1) * (2620 * mm.time n) :=
     Nat.mul_le_mul hK_le (by linarith)
-  have htime : 2 + (K * 4 + 2 + (1 + (K * (2610 * mm.time n + 2) + 2 + 5))) ≤
-      2620 * mm.time n * (Nat.log 2 (2 * W) + 1) + 20 := by
+  have htime : 2 + (K * 4 + 2 + (1 + (K * (2610 * mm.time n + 2) + 2 +
+      (854 * mm.time n + n * 18 + 32)))) ≤
+      2620 * mm.time n * (Nat.log 2 (2 * W) + 1) + 890 * mm.time n + 40 := by
     have h1 : K * 4 + K * (2610 * mm.time n + 2) = K * (2610 * mm.time n + 6) := by ring
     have h2 : (Nat.log 2 (2 * W) + 1) * (2620 * mm.time n) =
         2620 * mm.time n * (Nat.log 2 (2 * W) + 1) := by ring
     linarith
-  refine ⟨y, by unfold triBranch; exact (eu0.seq (eu1.seq (eu2.seq (eu3.seq ey)))).mono htime,
-    (u3.regs rM : ℤ) - 3 * B, ?_, (isMinTriangleWeight_shifted_iff G wt B hBall _).mp hu3Min⟩
-  rw [hyOut, decodeMinNWT_encode_succ]
+  exact ⟨y, by unfold triBranch; exact (eu0.seq (eu1.seq (eu2.seq (eu3.seq ey)))).mono htime,
+    hyFit, a, b, c, hyList, hmin⟩
 
 end MinNWT
 
-/-- **Word-RAM Corollary (`Min-NWT`, `main.tex:350-353`, [VW2013, Theorem 3.3])**:
+/-- **Word-RAM Corollary (`Min-NWT`, `main.tex:318,350-353`, [VW2013, Theorem 3.3])**:
 Given any square Boolean matrix-multiplication Word-RAM subroutine `mm : SquareMMCallee r`
 satisfying Assumption 2 (`IsMMMonotone mm.time`), the compiled deterministic Word-RAM program
 `MinNWT.program mm` solves **Minimum Node-Weighted Triangle** on every `n`-vertex graph (`1 ≤ n`)
 with integer vertex weights `|wt v| ≤ W` at logarithmic word width
 `w ≥ max 2 mm.widthCoeff * ⌈log₂ (4 n² + 12 n + 6 W + 12)⌉` in at most
 `3000 * mm.time n * (Nat.log 2 (2 * W) + 2)` charged Word-RAM instructions (`O(MM(n) · log W)`),
-halting with an output word `v` such that:
-- if `G` has no triangle, `decodeMinNWT v = none`;
-- if `G` has a triangle, `∃ z : ℤ, decodeMinNWT v = some z ∧ IsMinTriangleWeight G wt z`. -/
+halting with output list `l` (under `ExecutesList`) such that:
+- if `G` has no triangle, `l = []`;
+- if `G` has a triangle, `∃ x y z : Fin n, l = [x.val, y.val, z.val] ∧
+  IsMinNodeWeightedTriangle G wt x y z`. -/
 theorem corollary_minNWT_wordRAM {r : ℕ} (mm : SquareMMCallee r) (hMM : IsMMMonotone mm.time)
     {n W w : ℕ} (hn : 1 ≤ n) (G : SimpleGraph (Fin n)) (wt : Fin n → ℤ)
     (hW : ∀ v, |wt v| ≤ W)
     (hw : max 2 mm.widthCoeff * Nat.clog 2 (4 * (n * n) + 12 * n + 6 * W + 12) ≤ w) :
-    ∃ (v t : ℕ), t ≤ 3000 * mm.time n * (Nat.log 2 (2 * W) + 2) ∧
-      Executes w (MinNWT.program mm) (State.init (encodeNWT n G wt)) v t ∧
-      (¬HasTriangle G → decodeMinNWT v = none) ∧
-      (HasTriangle G → ∃ z : ℤ, decodeMinNWT v = some z ∧ IsMinTriangleWeight G wt z) := by
+    ∃ (l : List ℕ) (t : ℕ), t ≤ 3000 * mm.time n * (Nat.log 2 (2 * W) + 2) ∧
+      ExecutesList w (MinNWT.program mm) (State.init (encodeNWT n G wt)) l t ∧
+      (¬HasTriangle G → l = []) ∧
+      (HasTriangle G → ∃ x y z : Fin n,
+        l = [x.val, y.val, z.val] ∧ IsMinNodeWeightedTriangle G wt x y z) := by
   classical
   obtain ⟨x6, B, exPre, h6Reg, hBW, hBall, h6FL, htri_iff, hfit_mem, hfit_6W, hw_mm,
     h6Adj, h6BWt⟩ := MinNWT.exec_preBranch mm hMM hn G wt hW hw
@@ -1115,94 +1407,87 @@ theorem corollary_minNWT_wordRAM {r : ℕ} (mm : SquareMMCallee r) (hMM : IsMMMo
   · have hfl1 : x6.regs MinNWT.rFlag = 1 := htri_iff.mpr hTri
     have hcond : ¬(Cond.eq MinNWT.rFlag MinNWT.rZero).Holds x6 := by
       simp [Cond.holds_eq, hfl1, h6Reg.hr0]
-    obtain ⟨y, ey, hz⟩ := MinNWT.exec_triBranch mm hMM x6 G wt hn h6Reg hBW hBall hTri
-      hfit_mem hfit_6W hw_mm h6Adj h6BWt
+    obtain ⟨y, ey, hyFit, a, b, c, hyList, hmin⟩ :=
+      MinNWT.exec_triBranch mm hMM x6 G wt hn h6Reg hBW hBall hTri
+        hfit_mem hfit_6W hw_mm h6Adj h6BWt
     have hbody : ExecWithin w (MinNWT.code mm) (Data.init (encodeNWT n G wt)) y
-        (920 * mm.time n + (2620 * mm.time n * (Nat.log 2 (2 * W) + 1) + 20 + 2)) := by
-      unfold MinNWT.code
-      exact exPre.seq (ExecWithin.branch_neg hcond ey)
+        (920 * mm.time n +
+          (2620 * mm.time n * (Nat.log 2 (2 * W) + 1) + 890 * mm.time n + 40 + 2)) :=
+      exPre.seq (ExecWithin.branch_neg hcond ey)
     obtain ⟨t, ht_le, hEx⟩ := hbody
-    have hexec := hEx.executes MinNWT.rOut
-    have htotal :
-        920 * mm.time n + (2620 * mm.time n * (Nat.log 2 (2 * W) + 1) + 20 + 2) + 1 ≤
-        3000 * mm.time n * (Nat.log 2 (2 * W) + 2) := by
-      have hmul : 2620 * mm.time n * (Nat.log 2 (2 * W) + 1) ≤
-          3000 * mm.time n * (Nat.log 2 (2 * W) + 1) :=
-        Nat.mul_le_mul_right _ (by linarith)
-      have h3 : 3000 * mm.time n * (Nat.log 2 (2 * W) + 2) =
-          3000 * mm.time n * (Nat.log 2 (2 * W) + 1) + 3000 * mm.time n := by ring
-      linarith
-    unfold MinNWT.program
-    exact ⟨y.regs MinNWT.rOut, t + 1, by linarith, hexec, fun h => absurd hTri h, fun _ => hz⟩
+    have hexec := hEx.executesList MinNWT.rOut hyFit
+    have hmul : 2620 * mm.time n * (Nat.log 2 (2 * W) + 1) ≤
+        3000 * mm.time n * (Nat.log 2 (2 * W) + 1) := Nat.mul_le_mul_right _ (by linarith)
+    have h3 : 3000 * mm.time n * (Nat.log 2 (2 * W) + 2) =
+        3000 * mm.time n * (Nat.log 2 (2 * W) + 1) + 3000 * mm.time n := by ring
+    exact ⟨outputList y.mem (y.regs MinNWT.rOut), t + 1, by linarith, hexec,
+      fun h => absurd hTri h, fun _ => ⟨a, b, c, hyList, hmin⟩⟩
   · have hfl0 : x6.regs MinNWT.rFlag = 0 := by
       have hne : x6.regs MinNWT.rFlag ≠ 1 := fun h => hTri (htri_iff.mp h)
       omega
     have hcond : (Cond.eq MinNWT.rFlag MinNWT.rZero).Holds x6 := by
       simp [Cond.holds_eq, hfl0, h6Reg.hr0]
-    have hout0 : ∃ y, ExecWithin w (ram[ MinNWT.rOut ← #0 ] : Code .standard (MinNWT.totalRegs r))
-        x6 y 1 ∧ y.regs MinNWT.rOut = 0 := by
-      refine WP.exists_execWithin ?_
-      wram_exec []
-      wram_simp
-    obtain ⟨y, ey, hyOut⟩ := hout0
-    have hbody : ExecWithin w (MinNWT.code mm) (Data.init (encodeNWT n G wt)) y
-        (920 * mm.time n + (1 + 1)) := by
-      unfold MinNWT.code
-      exact exPre.seq (ExecWithin.branch_pos hcond ey)
-    obtain ⟨t, ht_le, hEx⟩ := hbody
-    have hexec := hEx.executes MinNWT.rOut
-    have htotal : 920 * mm.time n + (1 + 1) + 1 ≤
-        3000 * mm.time n * (Nat.log 2 (2 * W) + 2) := by
-      have h1 : 3000 * mm.time n * 2 ≤ 3000 * mm.time n * (Nat.log 2 (2 * W) + 2) :=
-        Nat.mul_le_mul_left _ (by omega)
-      linarith
-    unfold MinNWT.program
-    exact ⟨y.regs MinNWT.rOut, t + 1, by linarith, hexec, fun _ => by rw [hyOut]; rfl,
-      fun h => absurd h hTri⟩
+    have hfWork : Fits w (2 + 3 * n + n * n) := hfit_mem.of_le (by omega)
+    have hout0 : ∃ y, ExecWithin w
+        (ram[ *MinNWT.rWork ← MinNWT.rZero; MinNWT.rOut ← MinNWT.rWork ] :
+          Code .standard (MinNWT.totalRegs r)) x6 y 2 ∧
+        y.regs MinNWT.rOut = 2 + 3 * n + n * n ∧ y.mem (2 + 3 * n + n * n) = 0 := by
+      refine WP.exists_execWithin ?_; wram_exec [h6Reg.hrWork, h6Reg.hr0, hfWork]
+      exact ⟨by wram_simp, by wram_simp⟩
+    obtain ⟨y, ey, hyOut, hyMem0⟩ := hout0
+    have hyList : outputList y.mem (y.regs MinNWT.rOut) = [] := by
+      rw [hyOut]; simp [outputList, hyMem0]
+    have hyFit : Fits w (y.regs MinNWT.rOut + (outputList y.mem (y.regs MinNWT.rOut)).length) := by
+      rw [hyList, List.length_nil, Nat.add_zero, hyOut]; exact hfWork
+    obtain ⟨t, ht_le, hEx⟩ := exPre.seq (ExecWithin.branch_pos hcond ey)
+    have hexec := hEx.executesList MinNWT.rOut hyFit
+    have h1 : 3000 * mm.time n * 2 ≤ 3000 * mm.time n * (Nat.log 2 (2 * W) + 2) :=
+      Nat.mul_le_mul_left _ (by omega)
+    exact ⟨[], t + 1, by linarith, hyList ▸ hexec, fun _ => rfl, fun h => absurd h hTri⟩
 
 /-- **Concrete Non-Vacuity Witness for `corollary_minNWT_wordRAM`**:
 Instantiates `MinNWT.program naiveSquareMMCallee` unconditionally on:
 1. the complete graph `K₄` with weights `![10, -3, -2, 1]` (triangles have sums `5, 8, 9, -4`),
-   proving execution halts with decoded minimum triangle weight `some (-4)`; and
-2. the empty graph `⊥` on `Fin 3` with weights `![1, -2, 1]`, proving execution halts with
-   decoded output `none`. -/
+   proving execution halts returning witness `[x.val, y.val, z.val]` of a minimum-weight triangle
+   of total weight `-4`; and
+2. the empty graph `⊥` on `Fin 3` with weights `![1, -2, 1]`, proving execution halts returning
+   `[]`. -/
 theorem corollary_minNWT_naive_witness :
-    (∃ v t, t ≤ 3000 * naiveSquareMMCallee.time 4 * (Nat.log 2 20 + 2) ∧
-      Executes 32 (MinNWT.program naiveSquareMMCallee)
-        (State.init (encodeNWT 4 (⊤ : SimpleGraph (Fin 4)) ![10, -3, -2, 1])) v t ∧
-      decodeMinNWT v = some (-4)) ∧
-    (∃ v t, t ≤ 3000 * naiveSquareMMCallee.time 3 * (Nat.log 2 4 + 2) ∧
-      Executes 32 (MinNWT.program naiveSquareMMCallee)
-        (State.init (encodeNWT 3 (⊥ : SimpleGraph (Fin 3)) ![1, -2, 1])) v t ∧
-      decodeMinNWT v = none) := by
+    (∃ l t, t ≤ 3000 * naiveSquareMMCallee.time 4 * (Nat.log 2 20 + 2) ∧
+      ExecutesList 32 (MinNWT.program naiveSquareMMCallee)
+        (State.init (encodeNWT 4 (⊤ : SimpleGraph (Fin 4)) ![10, -3, -2, 1])) l t ∧
+      ∃ x y z : Fin 4, l = [x.val, y.val, z.val] ∧
+        IsMinNodeWeightedTriangle (⊤ : SimpleGraph (Fin 4)) ![10, -3, -2, 1] x y z ∧
+        (![10, -3, -2, 1] : Fin 4 → ℤ) x + (![10, -3, -2, 1] : Fin 4 → ℤ) y +
+          (![10, -3, -2, 1] : Fin 4 → ℤ) z = -4) ∧
+    (∃ t, t ≤ 3000 * naiveSquareMMCallee.time 3 * (Nat.log 2 4 + 2) ∧
+      ExecutesList 32 (MinNWT.program naiveSquareMMCallee)
+        (State.init (encodeNWT 3 (⊥ : SimpleGraph (Fin 3)) ![1, -2, 1])) [] t) := by
   constructor
   · let wt : Fin 4 → ℤ := ![10, -3, -2, 1]
     have hW : ∀ v : Fin 4, |wt v| ≤ (10 : ℕ) := by decide
     have hw : max 2 naiveSquareMMCallee.widthCoeff *
         Nat.clog 2 (4 * (4 * 4) + 12 * 4 + 6 * 10 + 12) ≤ 32 := by
       rw [naiveSquareMMCallee_widthCoeff]; decide
-    obtain ⟨v, t, ht, hexec, _, hsome⟩ :=
+    obtain ⟨l, t, ht, hexec, _, hsome⟩ :=
       corollary_minNWT_wordRAM naiveSquareMMCallee naiveSquareMMCallee_isMMMonotone
         (show 1 ≤ 4 by decide) (⊤ : SimpleGraph (Fin 4)) wt hW hw
     have htri : HasTriangle (⊤ : SimpleGraph (Fin 4)) :=
       ⟨1, 2, 3, by decide, by decide, by decide⟩
-    obtain ⟨z, hdec, hzMin⟩ := hsome htri
-    have hmin4 : IsMinTriangleWeight (⊤ : SimpleGraph (Fin 4)) wt (-4) := by
-      refine ⟨⟨1, 2, 3, by decide, by decide, by decide, by decide⟩, ?_⟩
-      intro a b c hab hbc hac
-      fin_cases a <;> fin_cases b <;> fin_cases c <;> simp_all [wt]
-    have hzeq : z = -4 := isMinTriangleWeight_unique hzMin hmin4
-    exact ⟨v, t, ht, hexec, hzeq ▸ hdec⟩
+    obtain ⟨x, y, z, hl, hmin⟩ := hsome htri
+    have hsum : wt x + wt y + wt z = -4 := by
+      have h1 := hmin.2.2.2 1 2 3 (by decide) (by decide) (by decide)
+      have h2 := hmin.1; have h3 := hmin.2.1; have h4 := hmin.2.2.1
+      fin_cases x <;> fin_cases y <;> fin_cases z <;> simp_all [wt]
+    exact ⟨l, t, ht, hexec, x, y, z, hl, hmin, hsum⟩
   · let wt : Fin 3 → ℤ := ![1, -2, 1]
     have hW : ∀ v : Fin 3, |wt v| ≤ (2 : ℕ) := by decide
     have hw : max 2 naiveSquareMMCallee.widthCoeff *
         Nat.clog 2 (4 * (3 * 3) + 12 * 3 + 6 * 2 + 12) ≤ 32 := by
       rw [naiveSquareMMCallee_widthCoeff]; decide
-    obtain ⟨v, t, ht, hexec, hnone, _⟩ :=
+    obtain ⟨l, t, ht, hexec, hnone, _⟩ :=
       corollary_minNWT_wordRAM naiveSquareMMCallee naiveSquareMMCallee_isMMMonotone
         (show 1 ≤ 3 by decide) (⊥ : SimpleGraph (Fin 3)) wt hW hw
-    have hnotri : ¬HasTriangle (⊥ : SimpleGraph (Fin 3)) := by
-      rintro ⟨a, b, _, hab, _, _⟩; exact hab
-    exact ⟨v, t, ht, hexec, hnone hnotri⟩
+    exact ⟨t, ht, hnone (by rintro ⟨a, b, _, hab, _, _⟩; exact hab) ▸ hexec⟩
 
 end Papers.arxiv_2605_08588

@@ -1,5 +1,7 @@
 # Characterizing Steiner Systems via Betti Numbers of Monomial Ideals (`arXiv:2609.31783`)
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 This directory contains a complete, `sorry`-free Lean 4 formalization (under standard Lean axioms
 `propext`, `Classical.choice`, and `Quot.sound`) of Guillermo Alesandroni, Christopher Chin, and
 Noah Ripke, *Characterizing Steiner systems via Betti numbers of monomial ideals*
@@ -71,7 +73,7 @@ statements.
 - **Title**: Characterizing Steiner systems via Betti numbers of monomial ideals
 - **Authors**: Guillermo Alesandroni, Christopher Chin, Noah Ripke
 - **Copyright**: Copyright © 2026 the authors (original preprint)
-- **Source**: [`https://arxiv.org/abs/2609.31783v2`](https://arxiv.org/abs/2609.31783v2) (`arXiv:2609.31783v2`)
+- **Source**: [`https://arxiv.org/abs/2609.31783v1`](https://arxiv.org/abs/2609.31783v1) (`arXiv:2609.31783v1`)
 - **Source Paper License**: CC BY 4.0 —
   [`https://creativecommons.org/licenses/by/4.0/`](https://creativecommons.org/licenses/by/4.0/)
   (legal code:

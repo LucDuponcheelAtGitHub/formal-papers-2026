@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Qijun Gu, Minh Quang Nguyên, "An explicit
    power-saving bound for Sárközy's Theorem on shifted primes, assuming GRH",
-   arXiv:2609.14471v4, https://arxiv.org/abs/2609.14471. Original paper copyright (c) 2026 the
+   arXiv:2609.14471v2, https://arxiv.org/abs/2609.14471. Original paper copyright (c) 2026 the
    author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided
    without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
    Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
@@ -20,7 +20,7 @@ import Mathlib.Analysis.Normed.Ring.InfiniteSum
 import Mathlib.Analysis.SpecificLimits.Basic
 
 /-!
-# Fejér Kernel, Triple Geometric Tails, and Divisor Moments for `arXiv:2609.14471v4`
+# Fejér Kernel, Triple Geometric Tails, and Divisor Moments for `arXiv:2609.14471v2`
 
 This module formalizes Appendix A `Lemmas A.3, A.4, and A.5` together with the explicit lower-cutoff
 counterexample for the proof of Lemma 5.1 (line 718 of `conditional_paper_v4.tex`).
@@ -52,7 +52,7 @@ counterexample for the proof of Lemma 5.1 (line 718 of `conditional_paper_v4.tex
   (`fejer_avg_cutoff_counterexample`).
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2609_14471
 

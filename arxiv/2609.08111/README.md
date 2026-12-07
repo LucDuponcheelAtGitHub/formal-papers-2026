@@ -1,20 +1,22 @@
-# Bogomol'nyi Equations for Kruglov Strings (`arXiv:2609.08111v1`)
+# Bogomol'nyi Equations for Kruglov Strings (`arXiv:2609.08111v5`)
 
-This directory contains a Lean 4 formalization of the analytical constructions and mathematical derivations in I. Prasetyo, U. Ubaydillah, and H. S. Ramadhan, *Bogomol'nyi Equations for Kruglov Strings* (`arXiv:2609.08111v1`, October 15, 2026; updated October 19, 2026), proved under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`).
+> This formalization is of v5 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
+This directory contains a Lean 4 formalization of the analytical constructions and mathematical derivations in I. Prasetyo, U. Ubaydillah, and H. S. Ramadhan, *Bogomol'nyi Equations for Kruglov Strings* (`arXiv:2609.08111v5`, October 15, 2026; updated October 19, 2026), proved under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`).
 
 ## Source & Attribution
 
 - **Title**: *Bogomol'nyi equations for Kruglov strings*
 - **Author(s)**: I. Prasetyo, U. Ubaydillah, H. S. Ramadhan
 - **Copyright**: Copyright © 2026 I. Prasetyo, U. Ubaydillah, H. S. Ramadhan (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2609.08111 (`arXiv:2609.08111v1`); arXiv hep-th (2026)
+- **Source**: https://arxiv.org/abs/2609.08111 (`arXiv:2609.08111v5`); arXiv hep-th (2026)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` (`## Formalization Notes`) are an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
 
 ## Scope
 
-The formalization covers all analytical sections of `arXiv:2609.08111v1` (Sections 2–5.5, parameter admissibility for Section 5.6, and the Kruglov Lagrangian limits discussed in Sections 2 and 6) under standard Lean axioms. Four minor algebraic and boundary-condition discrepancies encountered under the paper's standing assumptions are documented with compiling counterexamples and repaired theorems under [`## Formalization Notes`](#formalization-notes) below.
+The formalization covers all analytical sections of `arXiv:2609.08111v5` (Sections 2–5.5, parameter admissibility for Section 5.6, and the Kruglov Lagrangian limits discussed in Sections 2 and 6) under standard Lean axioms. Four minor algebraic and boundary-condition discrepancies encountered under the paper's standing assumptions are documented with compiling counterexamples and repaired theorems under [`## Formalization Notes`](#formalization-notes) below.
 
 Out of scope by design:
 - The numerical ODE boundary-value integrations and profile plots in Section 5.6 (`Vsigma1p2.pdf`, `Vsigma3p4.pdf`, `potensial_sigma_5_4.pdf`, `Vsigma3p2.pdf`, `profil_vortex.pdf`) are numerical computations rather than proved theorems; the formalization proves the analytical potential-shape, smoothness, monotonicity, and Maxwell--Higgs comparison properties illustrated in Figs. 1–4 and verifies that the simulation parameters (`β = 0.9`, `e = 1`, and all five curves `σ ∈ {1/2, 3/4, 1, 5/4, 3/2}` plotted in `profil_vortex.pdf`) satisfy the analytical branch-existence conditions (`sec5_6_numerical_params_admissible`).
@@ -41,20 +43,20 @@ Every declaration resides inside `namespace Papers.arxiv_2609_08111` and is re-e
 
 ## Formalization Notes
 
-During formalization of `main.tex` (`arXiv:2609.08111v1`), four minor algebraic and boundary-condition discrepancies were encountered under the paper's standing assumptions. Each is documented with a compiling counterexample and a repaired theorem under standard Lean axioms inside `namespace Papers.arxiv_2609_08111`:
+During formalization of `main.tex` (`arXiv:2609.08111v5`), four minor algebraic and boundary-condition discrepancies were encountered under the paper's standing assumptions. Each is documented with a compiling counterexample and a repaired theorem under standard Lean axioms inside `namespace Papers.arxiv_2609_08111`:
 
-1. **Sign factor in the BPS string-tension integral (`main.tex:230-234`, `main.tex:370-388`, Sections 3.1–3.2, `arXiv:2609.08111v1`)**:
+1. **Sign factor in the BPS string-tension integral (`main.tex:230-234`, `main.tex:370-388`, Sections 3.1–3.2, `arXiv:2609.08111v5`)**:
    In Section 3.1 (`main.tex:218-234`), the convention $T_{\mu\nu} = g_{\mu\nu}\mathcal{L} - \cdots$ yields $T^t{}_t = +\mathcal{L}_{\mathrm{eff}} = T^z{}_z$. In Section 3.2 (`main.tex:371-388`), the integral $\mu_{\mathrm{BPS}} = \int r T^t{}_t|_{\mathrm{BPS}}\,dr\,d\theta = -2\pi \int_0^\infty r \mathcal{L}_{\mathrm{eff}}|_{\mathrm{BPS}}\,dr = 2\pi n$ inserts an extra factor of $-1$ when substituting $T^t{}_t$ in terms of $\mathcal{L}_{\mathrm{eff}}$ (matching the Hilbert energy-density sign $-T^t{}_t = -\mathcal{L}_{\mathrm{eff}}$).
    In `StringTension.lean`, `Papers.arxiv_2609_08111.mixedStressTensor_t_t_sign_discrepancy`, `Papers.arxiv_2609_08111.bps_tension_t_t_sign_discrepancy`, and the explicit $n = 1$ finite-energy Maxwell--Higgs test-profile witness `Papers.arxiv_2609_08111.bps_tension_t_t_sign_discrepancy_witness` ($\beta = 1$, $\gamma = 1/2$, $\sigma = 1$, $e = 1$, $V(y) = \frac{1}{2}(y^2 - 1)^2$, $f(r) = r^2 / (r^2 + 1)$, $a(r) = 1 / (r^2 + 1)$) show $2\pi \int_0^\infty r T^t{}_t\,dr = -\frac{8}{3}\pi \neq \frac{8}{3}\pi = -2\pi \int_0^\infty r \mathcal{L}_{\mathrm{eff}}\,dr$ (and $-2\pi n \neq 2\pi n$ on stressless BPS solutions for $n \neq 0$). The repaired statements `Papers.arxiv_2609_08111.bps_string_tension_eq` (using $-2\pi \int_0^\infty r \mathcal{L}_{\mathrm{eff}}\,dr$) and `Papers.arxiv_2609_08111.hilbert_bps_string_tension_eq` (using `Papers.arxiv_2609_08111.hilbertMixedStressTensor` with $T_{\mu\nu}^{\mathrm{Hilbert}} = -T_{\mu\nu}$) both yield $\mu_{\mathrm{BPS}} = 2\pi n$.
 
-2. **Magnetic-field bound and lower boundedness for $\sigma < 0$ (`main.tex:410-421`, Section 4.1, `arXiv:2609.08111v1`)**:
+2. **Magnetic-field bound and lower boundedness for $\sigma < 0$ (`main.tex:410-421`, Section 4.1, `arXiv:2609.08111v5`)**:
    For $\beta > 0$ and $\sigma < 0$, the positivity condition $1 - \frac{\beta}{2|\sigma|} B^2 > 0$ (`main.tex:411`) is rewritten at `main.tex:415` as $B^2 < \frac{|\sigma|}{2\beta}$ rather than $B^2 < \frac{2|\sigma|}{\beta}$ (factor of $4$), and `main.tex:417-421` attributes $0 < Y < 1$ to boundedness of $\mathcal{L}_{\mathrm{Kruglov}}$ from below.
    In `ConstitutiveMap.lean`, `Papers.arxiv_2609_08111.neg_sigma_magneticField_bound_erratum` gives the explicit witness $\beta = 1$, $\sigma = -1$, $e = 1$, $r = 1$, $a' = -1$ (where $B = 1$ and $Y = 1/2 > 0$ yet $\neg(B^2 < |\sigma|/(2\beta))$), and `Papers.arxiv_2609_08111.kruglovLagrangian_unbounded_below_neg_sigma` shows that $\mathcal{L}_{\mathrm{Kruglov}} = \frac{1}{\beta}(1 - Y^\sigma) \to -\infty$ as $Y \to 0^+$ for $\beta > 0$ and $\sigma < 0$. The sharp characterization is proved in `Papers.arxiv_2609_08111.auxY_pos_iff_magneticField_sq_lt` ($0 < Y \iff B^2 < 2|\sigma|/\beta$) together with `Papers.arxiv_2609_08111.auxY_le_one_of_neg_sigma` and `Papers.arxiv_2609_08111.auxY_lt_one_of_neg_sigma`.
 
-3. **Strict vs. non-strict threshold inequalities (`main.tex:505, 511, 535`, Section 4.3, `arXiv:2609.08111v1`)**:
+3. **Strict vs. non-strict threshold inequalities (`main.tex:505, 511, 535`, Section 4.3, `arXiv:2609.08111v5`)**:
    Section 4.3 states the admissibility bound as $\frac{\beta e^2}{2\sigma} \le \sup_{Y>1} \Phi(Y;\sigma)$ (`main.tex:505`) and $\beta \le \frac{1}{e^2}$ for $\sigma = 1/2$ (`main.tex:535`), concluding that the branch avoids $Y_c$, $\Phi'(Y) \neq 0$ everywhere, and $Y(f)$ is smooth on $[0, 1]$ (`main.tex:511`; note that `main.tex:528` already writes the strict inequality $\beta < \frac{2\sigma}{e^2}\Phi_{\max}$ for $0 < \sigma < 1/2$).
    In `BranchExistence.lean`, `Papers.arxiv_2609_08111.no_branch_sigma_eq_half_boundary` shows that at $\sigma = 1/2$, $\beta = 1/e^2$, $\Phi(Y; 1/2) = 1 - 1/Y < 1 = G(0)$ admits no real solution $Y > 0$ at $f = 0$, and `Papers.arxiv_2609_08111.critical_point_reached_sigma_lt_half_boundary` shows that for $0 < \sigma < 1/2$ and $\beta = \frac{2\sigma}{e^2}\Phi_{\max}(\sigma)$, any branch $Y(f) \in [1, Y_c]$ solving $\Phi(Y(f);\sigma) = G(f)$ hits $Y(0) = Y_c$ and fails to be differentiable at $f = 0$. The sharp strict inequalities $\beta < 1/e^2$ and $\beta < (2\sigma/e^2)\Phi_{\max}(\sigma)$ yield smooth $C^\infty$ branches on $[0, 1]$ in `Papers.arxiv_2609_08111.exists_smooth_branch_eq_half` and `Papers.arxiv_2609_08111.exists_smooth_branch_lt_half`.
 
-4. **Vacuum discriminant and real-root uniqueness at $\sigma = 2$ (`main.tex:769`, Section 5.5, `arXiv:2609.08111v1`)**:
+4. **Vacuum discriminant and real-root uniqueness at $\sigma = 2$ (`main.tex:769`, Section 5.5, `arXiv:2609.08111v5`)**:
    At `main.tex:769`, the text states that the cubic discriminant $\Delta = -C(27C + 4)$ of $Y^3 - Y^2 - C = 0$ remains strictly negative for all physical configurations $C \ge 0$, giving a unique real root across the entire domain.
    In `CubicTwoCase.lean`, `Papers.arxiv_2609_08111.cubicTwoDiscriminant_at_vacuum_erratum` shows that at the Higgs vacuum $f = 1$, $C(1) = 0 \ge 0$ gives $\Delta = 0$ and two distinct real roots $Y = 0$ and $Y = 1$. Global uniqueness over $\mathbb{R}$ holds for all $C > 0$ (`Papers.arxiv_2609_08111.existsUnique_cubicTwo_real_of_pos`), while restricting to the physical domain $Y > 0$ or $Y \ge 1$ restores uniqueness for all $C \ge 0$ (`Papers.arxiv_2609_08111.existsUnique_cubicTwo_pos`, `Papers.arxiv_2609_08111.existsUnique_cubicTwo_ge_one`).

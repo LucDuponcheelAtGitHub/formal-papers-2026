@@ -74,7 +74,7 @@ Smoothness, and Intrinsic Dimension* (`arXiv:2609.19079`):
 ## Source correspondence
 
 - `part1.tex` (`arXiv:2609.19079`):
-  - Section 3.5 (`\label{cor:tangent_behavior}` and normal-space discussion):
+  - Section 3.5 (Corollary 3.6, `part1.tex:521-539`, and normal-space discussion):
     `linStateMat`, `linInputMat`, `linearizedBehavior`,
     `submanifoldTangentSubspace_augmentedBehavior_eq_range_fderiv_rolloutMap`,
     `submanifoldTangentSubspace_augmentedBehavior_eq_linearizedBehavior`,
@@ -86,7 +86,7 @@ Smoothness, and Intrinsic Dimension* (`arXiv:2609.19079`):
 None.
 -/
 
-@[expose] public section
+public section
 
 open Filter Function Manifold Module Set Topology
 open scoped ContDiff InnerProductSpace Manifold
@@ -114,7 +114,8 @@ theorem linStateMat_def
     linStateMat f w k =
       (fderiv ℝ f (trajectoryStepPair k w)).comp
         ((stateInputEquiv n m).symm.toContinuousLinearMap.comp
-          (ContinuousLinearMap.inl ℝ (EuclideanSpace ℝ (Fin n)) (EuclideanSpace ℝ (Fin m)))) := rfl
+          (ContinuousLinearMap.inl ℝ (EuclideanSpace ℝ (Fin n)) (EuclideanSpace ℝ (Fin m)))) := by
+  rfl
 
 @[simp]
 theorem linStateMat_apply
@@ -122,7 +123,7 @@ theorem linStateMat_apply
     (w : EuclideanSpace ℝ (Fin (N * m + (N + 1) * n))) (k : Fin N)
     (δx : EuclideanSpace ℝ (Fin n)) :
     linStateMat f w k δx =
-      fderiv ℝ f (trajectoryStepPair k w) ((stateInputEquiv n m).symm (δx, 0)) := rfl
+      fderiv ℝ f (trajectoryStepPair k w) ((stateInputEquiv n m).symm (δx, 0)) := by rfl
 
 /-- Input Jacobian `B_k := D_u f(x_k, u_k) : ℝ^m →L[ℝ] ℝ^n` at step `k : Fin N` along a
 trajectory `w ∈ ℝ^(N * m + (N + 1) * n)`. -/
@@ -141,7 +142,8 @@ theorem linInputMat_def
     linInputMat f w k =
       (fderiv ℝ f (trajectoryStepPair k w)).comp
         ((stateInputEquiv n m).symm.toContinuousLinearMap.comp
-          (ContinuousLinearMap.inr ℝ (EuclideanSpace ℝ (Fin n)) (EuclideanSpace ℝ (Fin m)))) := rfl
+          (ContinuousLinearMap.inr ℝ (EuclideanSpace ℝ (Fin n)) (EuclideanSpace ℝ (Fin m)))) := by
+  rfl
 
 @[simp]
 theorem linInputMat_apply
@@ -149,7 +151,7 @@ theorem linInputMat_apply
     (w : EuclideanSpace ℝ (Fin (N * m + (N + 1) * n))) (k : Fin N)
     (δu : EuclideanSpace ℝ (Fin m)) :
     linInputMat f w k δu =
-      fderiv ℝ f (trajectoryStepPair k w) ((stateInputEquiv n m).symm (0, δu)) := rfl
+      fderiv ℝ f (trajectoryStepPair k w) ((stateInputEquiv n m).symm (0, δu)) := by rfl
 
 /-- Splitting the derivative `Df(x_k, u_k)(δx, δu)` into `A_k δx + B_k δu`. -/
 theorem fderiv_stateInputEquiv_symm
@@ -190,7 +192,7 @@ theorem linearizedBehavior_def
     (linearizedBehavior f N w : Set (EuclideanSpace ℝ (Fin (N * m + (N + 1) * n)))) =
       {v | ∀ k : Fin N, trajectoryStateAt k.succ v =
         linStateMat f w k (trajectoryStateAt k.castSucc v) +
-          linInputMat f w k (trajectoryInputAt k v)} := rfl
+          linInputMat f w k (trajectoryInputAt k v)} := by rfl
 
 @[simp, grind =]
 theorem mem_linearizedBehavior_iff
@@ -255,7 +257,8 @@ theorem submanifoldTangentSubspace_augmentedBehavior_eq_range_fderiv_rolloutMap
       LinearMap.range (fderiv ℝ (rolloutMap f N) (freeCoordProj n m N w)).toLinearMap := by
   obtain ⟨hq_dom, hΦq⟩ := rolloutMap_freeCoordProj_of_mem hw
   let q := freeCoordProj n m N w
-  have hw_eq : (behaviorSplitEquiv n m N).symm (q, futureRollout f N q) = w := hΦq
+  have hw_eq : (behaviorSplitEquiv n m N).symm (q, futureRollout f N q) = w := by
+    simpa only [rolloutMap_def] using hΦq
   have htan := Manifold.submanifoldTangentSubspace_image_continuousLinearEquiv
     (behaviorSplitEquiv n m N).symm
     (Manifold.graphOn (futureRollout f N) (rolloutDomain f 𝒪 N))
@@ -269,8 +272,9 @@ theorem submanifoldTangentSubspace_augmentedBehavior_eq_range_fderiv_rolloutMap
   have hfd : HasFDerivAt (rolloutMap f N)
       ((behaviorSplitEquiv n m N).symm.toContinuousLinearMap.comp
         ((ContinuousLinearMap.id ℝ (EuclideanSpace ℝ (Fin (n + N * m)))).prod
-          (fderiv ℝ (futureRollout f N) q))) q :=
-    (behaviorSplitEquiv n m N).symm.toContinuousLinearMap.hasFDerivAt.comp q
+          (fderiv ℝ (futureRollout f N) q))) q := by
+    rw [rolloutMap_def]
+    exact (behaviorSplitEquiv n m N).symm.toContinuousLinearMap.hasFDerivAt.comp q
       ((hasFDerivAt_id q).prodMk hG_diff.hasFDerivAt)
   rw [hfd.fderiv]
   rfl
@@ -289,7 +293,8 @@ theorem submanifoldTangentSubspace_augmentedBehavior_eq_linearizedBehavior
   rw [submanifoldTangentSubspace_augmentedBehavior_eq_range_fderiv_rolloutMap h𝒪 hf hw]
   obtain ⟨hq_dom, hΦq⟩ := rolloutMap_freeCoordProj_of_mem hw
   let q := freeCoordProj n m N w
-  have hw_dom : w ∈ constraintDomain 𝒪 N := fun k ↦ (hw k).1
+  have hw_dom : w ∈ constraintDomain 𝒪 N :=
+    mem_constraintDomain_iff.mpr fun k ↦ (mem_augmentedBehavior_iff.mp hw k).1
   have hzero : (constraintMap f N ∘ rolloutMap f N) =ᶠ[𝓝 q] 0 := by
     filter_upwards [(isOpen_rolloutDomain h𝒪 hf.continuousOn N).mem_nhds hq_dom] with q' hq'
     have hmem : rolloutMap f N q' ∈ augmentedBehavior f 𝒪 N :=
@@ -387,7 +392,8 @@ theorem submanifoldTangentSubspace_augmentedBehavior_eq_ker_fderiv_constraintMap
         (augmentedBehavior f 𝒪 N) w =
       LinearMap.ker (fderiv ℝ (constraintMap f N) w).toLinearMap := by
   rw [submanifoldTangentSubspace_augmentedBehavior_eq_linearizedBehavior h𝒪 hf hw]
-  exact linearizedBehavior_eq_ker_fderiv_constraintMap h𝒪 hf fun k ↦ (hw k).1
+  exact linearizedBehavior_eq_ker_fderiv_constraintMap h𝒪 hf
+    (mem_constraintDomain_iff.mpr fun k ↦ (mem_augmentedBehavior_iff.mp hw k).1)
 
 /-- Orthogonal complement of the linearized behavior:
 `(linearizedBehavior f N w)ᗮ = im DΓ_N(w)^⊤`. -/
@@ -440,7 +446,8 @@ theorem orthogonal_submanifoldTangentSubspace_augmentedBehavior_eq_range_adjoint
       LinearMap.range
         (ContinuousLinearMap.adjoint (fderiv ℝ (constraintMap f N) w)).toLinearMap := by
   rw [map_fromTangentSpace_submanifoldTangentSubspace_eq h𝒪 hf hw]
-  exact orthogonal_linearizedBehavior_eq_range_adjoint h𝒪 hf fun k ↦ (hw k).1
+  exact orthogonal_linearizedBehavior_eq_range_adjoint h𝒪 hf
+    (mem_constraintDomain_iff.mpr fun k ↦ (mem_augmentedBehavior_iff.mp hw k).1)
 
 /-- Dimension of the normal space `N_w 𝔅_N^+ = (T_w 𝔅_N^+)ᗮ` is `N * n`. -/
 theorem finrank_orthogonal_submanifoldTangentSubspace_augmentedBehavior
@@ -455,7 +462,9 @@ theorem finrank_orthogonal_submanifoldTangentSubspace_augmentedBehavior
       N * n := by
   rw [map_fromTangentSpace_submanifoldTangentSubspace_eq h𝒪 hf hw]
   have hsum := (linearizedBehavior f N w).finrank_add_finrank_orthogonal
-  rw [finrank_linearizedBehavior h𝒪 hf fun k ↦ (hw k).1, finrank_euclideanSpace_fin] at hsum
+  rw [finrank_linearizedBehavior h𝒪 hf
+    (mem_constraintDomain_iff.mpr fun k ↦ (mem_augmentedBehavior_iff.mp hw k).1),
+    finrank_euclideanSpace_fin] at hsum
   have hmul : (N + 1) * n = N * n + n := Nat.succ_mul N n
   omega
 

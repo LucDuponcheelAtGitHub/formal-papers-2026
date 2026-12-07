@@ -22,7 +22,7 @@ import Mathlib.Analysis.SpecificLimits.Normed
 # Sum-of-Squares Certificates and Sobolev Density for Reduced Group C*-Algebras
 
 Upper-bound certificate infrastructure for the main computability theorem in Goldbring (`RD.tex`,
-`arXiv:2610.05990v1`, lines 236–282, `\eqref{eq:cert}`):
+`arXiv:2610.05990v1`, lines 236–282, Equation (2.2)):
 
 1. **Formal certificate residual and inverse lookup**: `certResidual` representing
    $r = t^2 - x^* x - w^* w \in \mathbb{Q}(i)[S^*]$, its evaluation `evalFormalComb_certResidual`,
@@ -44,7 +44,7 @@ Upper-bound certificate infrastructure for the main computability theorem in Gol
 
 ## Source correspondence
 
-- `RD.tex` (`arXiv:2610.05990v1`, lines 236–282, `\eqref{eq:cert}`).
+- `RD.tex` (`arXiv:2610.05990v1`, lines 236–282, Equation (2.2)).
 
 ## Formalization Notes
 

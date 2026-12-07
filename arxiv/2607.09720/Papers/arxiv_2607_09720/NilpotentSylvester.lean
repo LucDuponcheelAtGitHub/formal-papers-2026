@@ -11,7 +11,10 @@ module
 -/
 
 public import Mathlib.Analysis.Complex.Basic
-public import Papers.arxiv_2607_09720.Preliminaries
+public import PaperLib.LinearAlgebra.Matrix.GeneralizedInverse
+public import PaperLib.LinearAlgebra.Matrix.Kronecker
+public import TauCeti.LinearAlgebra.Matrix.SuperdiagonalShift
+import Papers.arxiv_2607_09720.Preliminaries
 
 /-!
 # The Nilpotent Sylvester Equation and Block-Zero-Extension Analysis
@@ -28,13 +31,13 @@ when `A₁` has index-two nilpotency.
   `A₁ = I ⊗ₖ J₂(0)`.
 * `Papers.arxiv_2607_09720.prvaSyl`, `Papers.arxiv_2607_09720.prvaSyl_particular`,
   `Papers.arxiv_2607_09720.prvaSyl_fin`:
-  Theorem `\label{prvaSyl}` characterizing solvability of `A₁ * X₁ - X₁ * A₁ = Y₁` for
+  Theorem 3.1 characterizing solvability of `A₁ * X₁ - X₁ * A₁ = Y₁` for
   `A₁ = I ⊗ₖ J₂(0)` by `A₁ * Y₁ + Y₁ * A₁ = 0` with particular solution `A₁.pinv * Y₁`.
 * `Papers.arxiv_2607_09720.pinv_fromBlocks_zero`:
   Moore–Penrose pseudoinverse of `fromBlocks A₁₁ 0 0 0`.
 * `Papers.arxiv_2607_09720.th3_2_iff`, `Papers.arxiv_2607_09720.th3_2_particular`,
   `Papers.arxiv_2607_09720.th3_2_fin`:
-  Theorem `\label{Th3.2.}` for `A₁ = fromBlocks (I ⊗ₖ J₂(0)) 0 0 0` with particular solution
+  Theorem 3.2 for `A₁ = fromBlocks (I ⊗ₖ J₂(0)) 0 0 0` with particular solution
   `X₀ = A₁.pinv * Y₁ - J * Y₁ * A₁.pinv`.
 * `Papers.arxiv_2607_09720.acca2_iff_mapsTo_ker_range`,
   `Papers.arxiv_2607_09720.one_sub_mul_pinv_mul_eq_zero_iff_mapsTo_ker_range`,
@@ -42,9 +45,9 @@ when `A₁` has index-two nilpotency.
   `Papers.arxiv_2607_09720.acca2_iff_toBlocks₂₂_eq_zero_of_acca1`,
   `Papers.arxiv_2607_09720.range_pinv_orthogonal_eq_ker`,
   `Papers.arxiv_2607_09720.range_pinv_orthogonal_eq_ker_general`:
-  the valid equivalences and `(range A₁.pinv)ᗮ = ker A₁` from the Remark following Theorem
-  `\label{Th3.2.}`. (Note that the remark's additional claim `(range A₁.pinv)ᗮ ⊆ ker Y₁` fails
-  in general, even in Example `\label{Ex1}` when `Y₁ 0 0 ≠ 0` or `Y₁ 0 2 ≠ 0`.)
+  the valid equivalences and `(range A₁.pinv)ᗮ = ker A₁` from the Remark following Theorem 3.2.
+  (Note that the remark's additional claim `(range A₁.pinv)ᗮ ⊆ ker Y₁` fails in general,
+  even in Example 3.1 when `Y₁ 0 0 ≠ 0` or `Y₁ 0 2 ≠ 0`.)
 * `Papers.arxiv_2607_09720.ex1A₁`, `Papers.arxiv_2607_09720.ex1A₁_def`,
   `Papers.arxiv_2607_09720.ex1J`, `Papers.arxiv_2607_09720.ex1J_def`,
   `Papers.arxiv_2607_09720.ex1A₁_submatrix_finSumFinEquiv`,
@@ -53,30 +56,30 @@ when `A₁` has index-two nilpotency.
   `Papers.arxiv_2607_09720.ex1_acca`, `Papers.arxiv_2607_09720.ex1_particular_eq`,
   `Papers.arxiv_2607_09720.ex1_particular_sol`,
   `Papers.arxiv_2607_09720.ex1_source_particular_ne_of_ne_zero`:
-  Example `\label{Ex1}` for `A₁ = J₂(0) ⊕ 0` on `Fin 3`, with the repaired explicit formula for
+  Example 3.1 for `A₁ = J₂(0) ⊕ 0` on `Fin 3`, with the repaired explicit formula for
   `X₀ = A₁.pinv * Y₁ - J * Y₁ * A₁.pinv`.
 
 ## Source correspondence
 
 * `Djordjevic_Dincic_Djuric-Manuscript.tex`:
-  - Theorem `\label{prvaSyl}` (`\eqref{ACCA}`, L447–494):
+  - Theorem 3.1 (Eq. (32), L447–494):
     `prvaSyl`, `prvaSyl_particular`, `prvaSyl_fin`.
-  - Theorem `\label{Th3.2.}` (`\eqref{ACCA1}`, `\eqref{ACCA2}`, `\eqref{X0sol}`, L498–626):
+  - Theorem 3.2 (Eq. (34), Eq. (35), Eq. (36), L498–626):
     `th3_2_iff`, `th3_2_particular`, `th3_2_fin`.
   - Remark (L629–631): `acca2_iff_mapsTo_ker_range`, `toBlocks₂₂_eq_zero_of_acca2`,
     `acca2_iff_toBlocks₂₂_eq_zero_of_acca1`, `range_pinv_orthogonal_eq_ker`.
-  - Example `\label{Ex1}` (L634–672): `ex1A₁`, `ex1J`, `ex1_sylvester_iff`, `ex1_acca`,
+  - Example 3.1 (L634–672): `ex1A₁`, `ex1J`, `ex1_sylvester_iff`, `ex1_acca`,
     `ex1_particular_eq`, `ex1_particular_sol`.
 
 ## Formalization notes
 
-* In Example `\label{Ex1}` (L665–670), the manuscript omits the `(1, 0)` entry `Y₁ 0 0` and
+* In Example 3.1 (L665–670), the manuscript omits the `(1, 0)` entry `Y₁ 0 0` and
   `(1, 2)` entry `Y₁ 0 2` (in 1-based indexing, `y₁₁` and `y₁₃`) from
   `X₀ = A₁.pinv * Y₁ - J * Y₁ * A₁.pinv`.
   `ex1_particular_eq` and `ex1_particular_sol` record and verify the repaired matrix.
 * In the Remark (L629–631), the claimed inclusion `(R(A₁^\dag))^\bot \subset N(Y₁)` fails in
-  general (e.g. in Example `\label{Ex1}` when `y₁₁ ≠ 0` or `y₁₃ ≠ 0`); only the valid claims
-  `Y₁(N(A₁)) ⊆ R(A₁)`, `Y₂₂ = 0` (under `\eqref{ACCA1}`), and `(R(A₁^\dag))^\bot = N(A₁)`
+  general (e.g. in Example 3.1 when `y₁₁ ≠ 0` or `y₁₃ ≠ 0`); only the valid claims
+  `Y₁(N(A₁)) ⊆ R(A₁)`, `Y₂₂ = 0` (under Eq. (34)), and `(R(A₁^\dag))^\bot = N(A₁)`
   are stated as theorems.
 -/
 
@@ -124,7 +127,7 @@ theorem kronecker_one_superdiagonalShift_two_proj_sum {ι R : Type*}
   rw [hL, hR, ← kronecker_add, superdiagonalShift_two_mul_transpose_add_transpose_mul_self,
     one_kronecker_one]
 
-/-- Particular solution for Theorem `\label{prvaSyl}`: if `A₁ = I ⊗ₖ J₂(0)` satisfies
+/-- Particular solution for Theorem 3.1: if `A₁ = I ⊗ₖ J₂(0)` satisfies
 `A₁ * Y₁ + Y₁ * A₁ = 0`, then `X₀ = A₁.pinv * Y₁` satisfies `A₁ * X₀ - X₀ * A₁ = Y₁`. -/
 theorem prvaSyl_particular {ι R : Type*} [Field R] [PartialOrder R] [StarRing R]
     [StarOrderedRing R] [Fintype ι] [DecidableEq ι]
@@ -145,7 +148,7 @@ theorem prvaSyl_particular {ι R : Type*} [Field R] [PartialOrder R] [StarRing R
     _ = 1 * Y₁ := by rw [kronecker_one_superdiagonalShift_two_proj_sum]
     _ = Y₁ := Matrix.one_mul Y₁
 
-/-- **Theorem `\label{prvaSyl}`** (`\eqref{ACCA}`): for `A₁ = I ⊗ₖ J₂(0)`, the singular Sylvester
+/-- **Theorem 3.1** (Eq. (32)): for `A₁ = I ⊗ₖ J₂(0)`, the singular Sylvester
 equation `A₁ * X₁ - X₁ * A₁ = Y₁` is consistent if and only if `A₁ * Y₁ + Y₁ * A₁ = 0`. -/
 theorem prvaSyl {ι R : Type*} [Field R] [PartialOrder R] [StarRing R] [StarOrderedRing R]
     [Fintype ι] [DecidableEq ι] (Y₁ : Matrix (ι × Fin 2) (ι × Fin 2) R) :
@@ -168,7 +171,7 @@ theorem prvaSyl {ι R : Type*} [Field R] [PartialOrder R] [StarRing R] [StarOrde
   · intro hY
     exact ⟨A₁.pinv * Y₁, prvaSyl_particular hY⟩
 
-/-- Specialization of Theorem `\label{prvaSyl}` to `I_{k + 1} ⊗ J₂(0)` (`k + 1 ≥ 1`). -/
+/-- Specialization of Theorem 3.1 to `I_{k + 1} ⊗ J₂(0)` (`k + 1 ≥ 1`). -/
 theorem prvaSyl_fin {k : ℕ} {R : Type*} [Field R] [PartialOrder R] [StarRing R]
     [StarOrderedRing R] (Y₁ : Matrix (Fin (k + 1) × Fin 2) (Fin (k + 1) × Fin 2) R) :
     let A₁ : Matrix (Fin (k + 1) × Fin 2) (Fin (k + 1) × Fin 2) R :=
@@ -223,7 +226,7 @@ private theorem block_one_sub_pinv_mul {m n α β R : Type*}
   rw [sub_eq_add_neg, fromBlocks_neg, fromBlocks_add]
   simp only [neg_zero, add_zero, ← sub_eq_add_neg]
 
-/-- Particular solution `\eqref{X0sol}` in Theorem `\label{Th3.2.}`: for
+/-- Particular solution Eq. (36) in Theorem 3.2: for
 `A₁ = fromBlocks (I ⊗ₖ J₂(0)) 0 0 0` and `J = fromBlocks 0 0 0 1`, if
 `A₁ * Y₁ + Y₁ * A₁ = 0` and `(1 - A₁ * A₁.pinv) * Y₁ * (1 - A₁.pinv * A₁) = 0`, then
 `X₀ = A₁.pinv * Y₁ - J * Y₁ * A₁.pinv` satisfies `A₁ * X₀ - X₀ * A₁ = Y₁`. -/
@@ -298,7 +301,7 @@ theorem th3_2_particular {ι α R : Type*}
   simp only [Matrix.mul_zero, Matrix.zero_mul, add_zero, zero_add, Matrix.neg_mul, neg_neg,
     neg_zero, ← sub_eq_add_neg, hY₁₁, hY₁₂, hY₂₁, h2_22]
 
-/-- **Theorem `\label{Th3.2.}`** (`\eqref{ACCA1}`, `\eqref{ACCA2}`): for
+/-- **Theorem 3.2** (Eq. (34), Eq. (35)): for
 `A₁ = fromBlocks (I ⊗ₖ J₂(0)) 0 0 0`, the singular Sylvester equation `A₁ * X₁ - X₁ * A₁ = Y₁` is
 consistent if and only if both `A₁ * Y₁ + Y₁ * A₁ = 0` and
 `(1 - A₁ * A₁.pinv) * Y₁ * (1 - A₁.pinv * A₁) = 0`. -/
@@ -344,7 +347,7 @@ section ComplexSpecialization
 
 open scoped ComplexOrder
 
-/-- Specialization of Theorem `\label{Th3.2.}` to `Fin (k + 1) × Fin 2` and `Fin m` blocks over
+/-- Specialization of Theorem 3.2 to `Fin (k + 1) × Fin 2` and `Fin m` blocks over
 `ℂ`. -/
 theorem th3_2_fin {k m : ℕ}
     (Y₁ : Matrix ((Fin (k + 1) × Fin 2) ⊕ Fin m) ((Fin (k + 1) × Fin 2) ⊕ Fin m) ℂ) :
@@ -401,7 +404,7 @@ theorem one_sub_mul_pinv_mul_eq_zero_iff_mapsTo_ker_range {m n R : Type*}
       zero_mulVec]
 
 /-- Remark (L629–631, valid part): for `A₁ = fromBlocks (I ⊗ₖ J₂(0)) 0 0 0`, the consistency
-condition `\eqref{ACCA2}` holds if and only if `Y₁` maps `ker A₁.mulVecLin` into
+condition Eq. (35) holds if and only if `Y₁` maps `ker A₁.mulVecLin` into
 `range A₁.mulVecLin`. -/
 theorem acca2_iff_mapsTo_ker_range {ι α R : Type*}
     [Field R] [PartialOrder R] [StarRing R] [StarOrderedRing R]
@@ -413,7 +416,7 @@ theorem acca2_iff_mapsTo_ker_range {ι α R : Type*}
       ∀ v ∈ LinearMap.ker A₁.mulVecLin, Y₁ *ᵥ v ∈ LinearMap.range A₁.mulVecLin :=
   one_sub_mul_pinv_mul_eq_zero_iff_mapsTo_ker_range _ Y₁
 
-/-- Remark (L629–631, valid part): the condition `\eqref{ACCA2}` implies that the bottom-right
+/-- Remark (L629–631, valid part): the condition Eq. (35) implies that the bottom-right
 block `Y₁.toBlocks₂₂` vanishes. -/
 theorem toBlocks₂₂_eq_zero_of_acca2 {ι α R : Type*}
     [Field R] [PartialOrder R] [StarRing R] [StarOrderedRing R]
@@ -441,8 +444,8 @@ theorem toBlocks₂₂_eq_zero_of_acca2 {ι α R : Type*}
       Matrix.one_mul, Matrix.mul_one] using h2
   exact congrArg Matrix.toBlocks₂₂ h2'
 
-/-- Remark (L629–631, valid part): under `\eqref{ACCA1}` (`A₁ * Y₁ + Y₁ * A₁ = 0`), condition
-`\eqref{ACCA2}` is equivalent to `Y₁.toBlocks₂₂ = 0`. -/
+/-- Remark (L629–631, valid part): under Eq. (34) (`A₁ * Y₁ + Y₁ * A₁ = 0`), condition
+Eq. (35) is equivalent to `Y₁.toBlocks₂₂ = 0`. -/
 theorem acca2_iff_toBlocks₂₂_eq_zero_of_acca1 {ι α R : Type*}
     [Field R] [PartialOrder R] [StarRing R] [StarOrderedRing R]
     [Fintype ι] [DecidableEq ι] [Fintype α] [DecidableEq α]
@@ -583,7 +586,7 @@ section WorkedExampleEx1
 
 open scoped ComplexOrder
 
-/-- The `3 × 3` nilpotent matrix `A₁ = J₂(0) ⊕ 0` from Example `\label{Ex1}`. -/
+/-- The `3 × 3` nilpotent matrix `A₁ = J₂(0) ⊕ 0` from Example 3.1. -/
 @[expose]
 def ex1A₁ : Matrix (Fin 3) (Fin 3) ℂ := !![0, 1, 0; 0, 0, 0; 0, 0, 0]
 
@@ -596,7 +599,7 @@ theorem ex1A₁_apply (i j : Fin 3) :
     ex1A₁ i j = if i = 0 ∧ j = 1 then (1 : ℂ) else 0 := by
   fin_cases i <;> fin_cases j <;> simp [ex1A₁]
 
-/-- The block projection matrix `J = diag(0, 0, 1)` from Theorem `\label{Th3.2.}` for `Fin 3`. -/
+/-- The block projection matrix `J = diag(0, 0, 1)` from Theorem 3.2 for `Fin 3`. -/
 @[expose]
 def ex1J : Matrix (Fin 3) (Fin 3) ℂ := !![0, 0, 0; 0, 0, 0; 0, 0, 1]
 
@@ -661,7 +664,7 @@ theorem ex1A₁_pinv : ex1A₁.pinv = !![0, 0, 0; 1, 0, 0; 0, 0, 0] := by
         Matrix.of_apply, Fin.isValue] <;>
       norm_num
 
-/-- **Example `\label{Ex1}`** (L640–663): explicit entrywise equivalence for the singular
+/-- **Example 3.1** (L640–663): explicit entrywise equivalence for the singular
 Sylvester equation `ex1A₁ * X₁ - X₁ * ex1A₁ = Y₁`. -/
 theorem ex1_sylvester_iff (X₁ Y₁ : Matrix (Fin 3) (Fin 3) ℂ) :
     ex1A₁ * X₁ - X₁ * ex1A₁ = Y₁ ↔
@@ -692,8 +695,8 @@ theorem ex1_sylvester_iff (X₁ Y₁ : Matrix (Fin 3) (Fin 3) ℂ) :
         Fin.isValue] <;>
       norm_num [hy10, hy11, hy12, hy20, hy22, hx10, hx11, hx12, hx20]
 
-/-- **Example `\label{Ex1}`** (L664): verification of the two consistency conditions
-`\eqref{ACCA1}` and `\eqref{ACCA2}` in terms of the entries of `Y₁`. -/
+/-- **Example 3.1** (L664): verification of the two consistency conditions
+Eq. (34) and Eq. (35) in terms of the entries of `Y₁`. -/
 theorem ex1_acca (Y₁ : Matrix (Fin 3) (Fin 3) ℂ) :
     (ex1A₁ * Y₁ + Y₁ * ex1A₁ = 0 ∧
         (1 - ex1A₁ * ex1A₁.pinv) * Y₁ * (1 - ex1A₁.pinv * ex1A₁) = 0) ↔
@@ -719,7 +722,7 @@ theorem ex1_acca (Y₁ : Matrix (Fin 3) (Fin 3) ℂ) :
         Matrix.cons_val_zero, Matrix.cons_val_one, Matrix.cons_val_two] <;>
       norm_num [hy10, hy11, hy12, hy20, hy22]
 
-/-- **Example `\label{Ex1}`** (L665–670, repaired): exact evaluation of
+/-- **Example 3.1** (L665–670, repaired): exact evaluation of
 `X₀ = ex1A₁.pinv * Y₁ - ex1J * Y₁ * ex1A₁.pinv`, restoring the entries `Y₁ 0 0` and `Y₁ 0 2`
 omitted in the manuscript. -/
 theorem ex1_particular_eq (Y₁ : Matrix (Fin 3) (Fin 3) ℂ) :
@@ -733,7 +736,7 @@ theorem ex1_particular_eq (Y₁ : Matrix (Fin 3) (Fin 3) ℂ) :
       Matrix.cons_val_two] <;>
     norm_num
 
-/-- **Example `\label{Ex1}`** (L671, repaired): under the consistency conditions on `Y₁`, the
+/-- **Example 3.1** (L671, repaired): under the consistency conditions on `Y₁`, the
 repaired matrix `X₀ = ex1A₁.pinv * Y₁ - ex1J * Y₁ * ex1A₁.pinv` solves
 `ex1A₁ * X₀ - X₀ * ex1A₁ = Y₁`. -/
 theorem ex1_particular_sol {Y₁ : Matrix (Fin 3) (Fin 3) ℂ}
@@ -746,7 +749,7 @@ theorem ex1_particular_sol {Y₁ : Matrix (Fin 3) (Fin 3) ℂ}
   exact ⟨hY, by simp⟩
 
 /-- Counterexample showing the manuscript's formula `!![0, 0, 0; 0, y₁₂, 0; -y₃₂, 0, 0]` in
-Example `\label{Ex1}` (L665–670) fails to satisfy `ex1A₁ * X - X * ex1A₁ = Y₁` when `Y₁ 0 0 ≠ 0`
+Example 3.1 (L665–670) fails to satisfy `ex1A₁ * X - X * ex1A₁ = Y₁` when `Y₁ 0 0 ≠ 0`
 or `Y₁ 0 2 ≠ 0`. -/
 theorem ex1_source_particular_ne_of_ne_zero {Y₁ : Matrix (Fin 3) (Fin 3) ℂ}
     (hne : Y₁ 0 0 ≠ 0 ∨ Y₁ 0 2 ≠ 0) :

@@ -1,5 +1,7 @@
 # Formalization of `arXiv:2607.01614`
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 ## Formalization Notes
 
 During formalization of C. L. Hu, Y. Q. Ji, and D. H. Liang, *On the Power Set of Quasinilpotent Operators in Banach Spaces* (`arXiv:2607.01614`, compiled file `PowerSet_BanachSpace.tex`), three local statement discrepancies were identified, formally refuted under standard Lean axioms, and repaired so that every downstream theorem and both main theorems (`Theorem A` and `Theorem B`) hold unconditionally.

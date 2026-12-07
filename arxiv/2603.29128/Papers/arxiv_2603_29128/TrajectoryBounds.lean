@@ -34,7 +34,7 @@ footnote 2, and Theorem 4.4).
 
 Read against `main.tex` (`arXiv:2603.29128v1`):
 
-- `main.tex:824-833` (footnote 2) and `\label{theorem:bound-gap}` (`main.tex:1084-1091`):
+- `main.tex:824-833` (footnote 2) and Theorem 4.4 (`main.tex:1084-1091`):
   `aduca_iterates_mem_compact_ball`.
 
 ## Formalization Notes

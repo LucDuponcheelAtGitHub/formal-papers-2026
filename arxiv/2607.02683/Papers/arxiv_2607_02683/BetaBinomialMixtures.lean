@@ -2,7 +2,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Antonino Favano, Mohammadamin Baniasadi,
    Ian Zieder, Luca Barletta, Alex Dytso, "The Binomial Channel: On Capacity, Optimal Inputs,
-   and Beta-Binomial Approximation", arXiv:2607.02683 (v1), https://arxiv.org/abs/2607.02683v1.
+   and Beta-Binomial Approximation", arXiv:2607.02683 (v2), https://arxiv.org/abs/2607.02683v2.
    Original paper copyright (c) 2026 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -36,7 +36,7 @@ import TauCeti.Probability.Distributions.Beta.Basic
 Beta/Beta-Binomial identities, Jeffreys-prior Fisher information, reference output ratio and tail
 bounds (Proposition 2), shifted and discrete Chebyshev orthogonality (Section III-D), Parseval
 $\chi^2$ identity (Proposition 4), mixture lower bounds (Theorem 1, Proposition 5), and support
-inversion (Proposition 13) for `arXiv:2607.02683v1`, formalized under standard Lean axioms.
+inversion (Proposition 13) for `arXiv:2607.02683v2`, formalized under standard Lean axioms.
 -/
 public section
 namespace Papers.arxiv_2607_02683

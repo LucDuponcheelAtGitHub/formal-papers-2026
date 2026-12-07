@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Benedikt Klein, Mario Ohlberger, Thomas
    Schuster, "Adaptive Reduced-Basis Trust-Region Methods for Defect Identification in Elastic
-   Materials", arXiv:2605.19896 (v1), https://arxiv.org/abs/2605.19896. Original paper copyright
+   Materials", arXiv:2605.19896 (v2), https://arxiv.org/abs/2605.19896. Original paper copyright
    (c) 2026 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -29,13 +29,13 @@ import Mathlib.Analysis.Calculus.FDeriv.WithLp
 import Mathlib.Analysis.InnerProductSpace.Calculus
 
 /-!
-# Finite-Element Sensitivity, Backward Adjoint, Gradients, and FOM-IRGNM (`arXiv:2605.19896v1`)
+# Finite-Element Sensitivity, Backward Adjoint, Gradients, and FOM-IRGNM (`arXiv:2605.19896v2`)
 
 Formalization of the Fréchet derivative of the discrete primal $\zeta$-scheme, the discrete
 misfit objective $J_h$, the backward adjoint $\zeta$-scheme, discrete integration by parts,
 exact $M_Q$-gradients $\nabla J_h$ and $\nabla \tilde{J}_h$, and FOM-IRGNM optimality
 characterizations from Section 3.1 of *Adaptive Reduced-Basis Trust-Region Methods for Defect
-Identification in Elastic Materials* (`arXiv:2605.19896v1`) under standard Lean axioms.
+Identification in Elastic Materials* (`arXiv:2605.19896v2`) under standard Lean axioms.
 
 ## Main declarations
 
@@ -65,7 +65,7 @@ Identification in Elastic Materials* (`arXiv:2605.19896v1`) under standard Lean 
 
 ## Source correspondence
 
-Corresponds to `main.tex` (`arXiv:2605.19896v1`), Section 3.1: `\eqref{eq:J_h}`,
+Corresponds to `main.tex` (`arXiv:2605.19896v2`), Section 3.1: `\eqref{eq:J_h}`,
 `\eqref{eq:FOM_adjoint_PDE_system}`,
 `\eqref{eq:FOM_lin_primal_PDE_system}`--`\eqref{eq:FOM_lin_adjoint_PDE_system}`,
 `\eqref{eq:minJ_FOM}`, `\eqref{prob:lin_prob_FOM}`, and `\eqref{eq:choice_of_alpha_FOM}`.

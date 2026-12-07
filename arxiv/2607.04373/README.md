@@ -1,5 +1,7 @@
 # A Sharp Lower Bound for Some Reciprocal Rado Numbers (`arXiv:2607.04373v1`)
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of the reciprocal Rado lower bounds and exact 2-color families from Collier
 Gaiser and Mojtaba Ramezanpour, *"A sharp lower bound for some reciprocal Rado numbers"*
 (`arXiv:2607.04373v1`), proved under standard Lean axioms (`propext`, `Classical.choice`,

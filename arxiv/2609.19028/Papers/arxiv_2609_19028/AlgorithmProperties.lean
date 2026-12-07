@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Ilya Archakov, Peter Reinhard Hansen, "Fast
    inversion of the generalized Fisher transformation of correlation matrices", arXiv:2609.19028
-   (v1), https://arxiv.org/abs/2609.19028v1. Original paper copyright (c) 2026 the author(s),
+   (v2), https://arxiv.org/abs/2609.19028v2. Original paper copyright (c) 2026 the author(s),
    licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without
    warranties (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications:
    mathematical statements and proofs translated and formalized in Lean 4; no endorsement by the
@@ -16,8 +16,9 @@ public import Papers.arxiv_2609_19028.SpectralBounds
 public import Papers.arxiv_2609_19028.Variational
 
 import Mathlib.Analysis.Normed.Module.FiniteDimension
+import Mathlib.Analysis.SpecialFunctions.Log.Deriv
 import TauCeti.Analysis.Normed.Algebra.MatrixExponential
-public import PaperLib.Analysis.Matrix.GoldenThompsonExt
+import PaperLib.Analysis.Matrix.GoldenThompsonExt
 
 /-!
 # Algorithmic Identities, Scale Normalization, and Fixed-Point Descent
@@ -33,7 +34,8 @@ transformation algorithm:
    matrix $L_{kl} = L(\lambda_k, \lambda_l)$.
 2. **Shift equivariance and exactness along $\mathbf{1}$**:
    $e^{A[x + c\mathbf{1}; z]} = e^c e^{A[x; z]}$, $\ell(x + c\mathbf{1}) = \ell(x) + c\mathbf{1}$,
-   $H(x + c\mathbf{1}) = e^c H(x)$, shift invariance of the log-residual Jacobian
+   $H(x + c\mathbf{1}) = e^c H(x)$, Fréchet derivative $\mathrm{D}\ell(x) = D(x)^{-1} H(x)$,
+   fixed-point Jacobian $I - D(x)^{-1} H(x)$, shift invariance of the log-residual Jacobian
    $D(x)^{-1} H(x)$, the eigenvector identity $D(x)^{-1} H(x)\mathbf{1} = \mathbf{1}$, and exact
    one-step recovery of $x^*(z)$ from $x^*(z) + c\mathbf{1}$ by the log-residual Newton step
    $\delta = -c\mathbf{1}$ versus $\delta_g = -(1 - e^{-c})\mathbf{1}$ for the gradient system.
@@ -54,8 +56,10 @@ transformation algorithm:
   `hasDerivAt_matExp_diag_daleckiiKrein`: Daleckii--Krein formulas for $H(x)v$ and the
   directional derivative of $\mathrm{diag}(e^A)$.
 - `matExp_symmWithDiag_add_const`, `logDiagResidual_add_const`, `hessianMat_add_const`,
-  `logResidualJacobian`, `logResidualJacobian_add_const`, `logResidualJacobian_mulVec_one`,
-  `linearModel_logDiagResidual_exact_along_ones`: shift equivariance along $\mathbf{1}$.
+  `logResidualJacobian`, `hasFDerivAt_logDiagResidual`, `hasFDerivAt_fixedPointMap`,
+  `logResidualJacobian_uniqueMinimizer`, `logResidualJacobian_add_const`,
+  `logResidualJacobian_mulVec_one`, `linearModel_logDiagResidual_exact_along_ones`:
+  shift equivariance and Jacobian identities along $\mathbf{1}$.
 - `normShift`, `normalizedPoint`, `varObj_add_const`, `trace_matExp_normalizedPoint`,
   `varObj_sub_normalizedPoint`, `symmMaxEig_normalizedPoint_le_log`, `varObj_normalizedPoint_eq`:
   trace normalization identities and spectral overflow bound.
@@ -64,19 +68,21 @@ transformation algorithm:
 
 ## Source correspondence
 
-- `arXiv:2609.19028v1`, Section 4 (`\label{sec:algorithm}`, lines 259–323 & 371–386):
-  - Equation `\eqref{eq:hv}`: `dividedDiffMatrix`, `hessianMat_mulVec_eq_daleckiiKrein`.
-  - Equation `\eqref{eq:shift}` and Newton exactness along $\mathbf{1}$:
+- `arXiv:2609.19028v2`, Section 3 (lines 220–226):
+  `hasFDerivAt_fixedPointMap`, `logResidualJacobian_uniqueMinimizer`.
+- `arXiv:2609.19028v2`, Section 4 (lines 259–323 & 371–386):
+  - Equation (6): `dividedDiffMatrix`, `hessianMat_mulVec_eq_daleckiiKrein`.
+  - Equation (7) and Newton exactness along $\mathbf{1}$:
     `matExp_symmWithDiag_add_const`, `logDiagResidual_add_const`, `hessianMat_add_const`,
-    `logResidualJacobian`, `logResidualJacobian_add_const`, `logResidualJacobian_mulVec_one`,
-    `linearModel_logDiagResidual_exact_along_ones`.
-  - Equation `\eqref{eq:norm}`: `normShift`, `normalizedPoint`, `varObj_add_const`,
+    `logResidualJacobian`, `hasFDerivAt_logDiagResidual`, `logResidualJacobian_add_const`,
+    `logResidualJacobian_mulVec_one`, `linearModel_logDiagResidual_exact_along_ones`.
+  - Equation (8): `normShift`, `normalizedPoint`, `varObj_add_const`,
     `trace_matExp_normalizedPoint`, `varObj_sub_normalizedPoint`,
     `symmMaxEig_normalizedPoint_le_log`, `varObj_normalizedPoint_eq`.
   - Proposition 1: `varObj_fixedPoint_descent`,
     `descentLyapunov_pos_of_ne_uniqueMinimizer`, `varObj_fixedPoint_strict_descent`.
-- `arXiv:2609.19028v1`, Section 5 (`\label{sec:numerics}`, lines 605–608):
-  - Equation `\eqref{eq:pred}`: `frechetDiagExp_eq_daleckiiKrein`,
+- `arXiv:2609.19028v2`, Section 5 (lines 605–608):
+  - Equation (11): `frechetDiagExp_eq_daleckiiKrein`,
     `hasDerivAt_matExp_diag_daleckiiKrein`.
 
 ## Formalization Notes
@@ -408,6 +414,79 @@ theorem logResidualJacobian_def {n : ℕ} (z : Fin (strictLowerDim n) → ℝ) (
     logResidualJacobian z x i j =
       (Real.exp (logDiagResidual z x i))⁻¹ * hessianMat z x i j := by
   simp [logResidualJacobian, Matrix.mul_apply, Matrix.diagonal_apply]
+
+/-- The log-residual Jacobian $D(x)^{-1} H(x)$ is the Fréchet derivative of
+$\ell(x) = \log \mathrm{diag}(e^{A[x; z]})$. -/
+theorem hasFDerivAt_logDiagResidual {n : ℕ} (z : Fin (strictLowerDim n) → ℝ) (x : Fin n → ℝ) :
+    HasFDerivAt (logDiagResidual z)
+      (Matrix.toLin' (logResidualJacobian z x)).toContinuousLinearMap x := by
+  have hdiag :
+      HasFDerivAt (fun y i ↦ (matExp (symmWithDiag z y)) i i)
+        (Matrix.toLin' (hessianMat z x)).toContinuousLinearMap x := by
+    have hsub := (hasFDerivAt_gradVarObj z x).add_const (fun _ : Fin n ↦ (1 : ℝ))
+    convert hsub using 1
+    ext y i
+    simp
+  have hpi :
+      HasFDerivAt (logDiagResidual z)
+        (ContinuousLinearMap.pi fun i ↦
+          ((matExp (symmWithDiag z x)) i i)⁻¹ •
+            ((ContinuousLinearMap.proj (R := ℝ) (φ := fun _ : Fin n ↦ ℝ) i).comp
+              (Matrix.toLin' (hessianMat z x)).toContinuousLinearMap)) x := by
+    rw [hasFDerivAt_pi]
+    intro i
+    have hi :
+        HasFDerivAt (fun y ↦ (matExp (symmWithDiag z y)) i i)
+          ((ContinuousLinearMap.proj (R := ℝ) (φ := fun _ : Fin n ↦ ℝ) i).comp
+            (Matrix.toLin' (hessianMat z x)).toContinuousLinearMap) x := by
+      have h1 :
+          HasFDerivAt
+            (fun y ↦ (ContinuousLinearMap.proj (R := ℝ) (φ := fun _ : Fin n ↦ ℝ) i)
+              (fun j ↦ (matExp (symmWithDiag z y)) j j))
+            ((ContinuousLinearMap.proj (R := ℝ) (φ := fun _ : Fin n ↦ ℝ) i).comp
+              (Matrix.toLin' (hessianMat z x)).toContinuousLinearMap) x :=
+        (ContinuousLinearMap.proj (R := ℝ) (φ := fun _ : Fin n ↦ ℝ) i).hasFDerivAt.comp x hdiag
+      exact h1
+    have hpos : (matExp (symmWithDiag z x)) i i ≠ 0 :=
+      (matExp_diag_pos (isSymm_symmWithDiag z x) i).ne'
+    exact (Real.hasDerivAt_log hpos).comp_hasFDerivAt x hi
+  convert hpi using 1
+  ext u i
+  simp only [LinearMap.coe_toContinuousLinearMap', Matrix.toLin'_apply,
+    ContinuousLinearMap.pi_apply, FunLike.coe_smul, Pi.smul_apply,
+    ContinuousLinearMap.comp_apply, ContinuousLinearMap.proj_apply, smul_eq_mul]
+  change (logResidualJacobian z x *ᵥ u) i =
+    ((matExp (symmWithDiag z x)) i i)⁻¹ * (hessianMat z x *ᵥ u) i
+  rw [Matrix.mulVec, dotProduct]
+  simp_rw [logResidualJacobian_apply, exp_logDiagResidual_apply, mul_assoc, ← Finset.mul_sum]
+  rfl
+
+/-- The Fréchet derivative of the fixed-point map $T(x) = x - \ell(x)$ is
+$I - D(x)^{-1} H(x)$. -/
+theorem hasFDerivAt_fixedPointMap {n : ℕ} (z : Fin (strictLowerDim n) → ℝ) (x : Fin n → ℝ) :
+    HasFDerivAt (fun y ↦ y - logDiagResidual z y)
+      (Matrix.toLin' (1 - logResidualJacobian z x)).toContinuousLinearMap x := by
+  have hsub :
+      HasFDerivAt (fun y ↦ y - logDiagResidual z y)
+        (ContinuousLinearMap.id ℝ (Fin n → ℝ) -
+          (Matrix.toLin' (logResidualJacobian z x)).toContinuousLinearMap) x :=
+    (hasFDerivAt_id x).sub (hasFDerivAt_logDiagResidual z x)
+  have hderiv_eq :
+      ContinuousLinearMap.id ℝ (Fin n → ℝ) -
+          (Matrix.toLin' (logResidualJacobian z x)).toContinuousLinearMap =
+        (Matrix.toLin' (1 - logResidualJacobian z x)).toContinuousLinearMap := by
+    ext u i
+    simp
+  rw [← hderiv_eq]
+  exact hsub
+
+/-- At the unique minimizer $x^*(z)$, $D(x^*(z)) = I$ so the log-residual Jacobian reduces to
+$H^*(z) = H(x^*(z))$. -/
+theorem logResidualJacobian_uniqueMinimizer {n : ℕ} (z : Fin (strictLowerDim n) → ℝ) :
+    logResidualJacobian z (uniqueMinimizer z) = hessianMat z (uniqueMinimizer z) := by
+  ext i j
+  rw [logResidualJacobian_apply, exp_logDiagResidual_apply, uniqueMinimizer_spec z i, inv_one,
+    one_mul]
 
 /-- Shift invariance of the log-residual Jacobian:
 $D(x + c\mathbf{1})^{-1} H(x + c\mathbf{1}) = D(x)^{-1} H(x)$. -/

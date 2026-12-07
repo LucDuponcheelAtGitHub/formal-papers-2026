@@ -72,22 +72,22 @@ configurations* (`arXiv:2610.39637v1`), proved completely under standard Lean ax
 
 ## Source correspondence
 
-* `sections/integers_A2.tex` (`\label{IA:sec:u33a}`, lines 17–150):
+* `sections/integers_A2.tex` (Subsection 8.1, lines 17–150):
   * Ordered polynomial sumsets and class `\mathcal{P}` (lines 18–39, 70–71):
     `IsNatValuedRatPoly`, `orderedPolySumset`, `revOrderedPolySumset`, `restrictedPolySumset`.
-  * `\label{IA:lem:P}` (lines 100–119): `IsNatValuedRatPoly.isIntValuedRatPoly`,
+  * Lemma 8.4 (lines 100–119): `IsNatValuedRatPoly.isIntValuedRatPoly`,
     `exists_pos_nat_smul_intPoly`, `intEval_modEq_of_smul_intPoly`,
     `IsNatValuedRatPoly.leadingCoeff_pos`, `IsNatValuedRatPoly.degree_add`,
     `IsNatValuedRatPoly.eq_linear`, `lem_P`.
-  * `\label{IA:lem:Rk}` (lines 121–136): `polyResidueImage`, `lem_Rk`, `lem_Rk_sInf`.
-  * `\label{IA:lem:subadd}` (lines 138–149): `HasNaturalDensity`, `lem_subadd`.
+  * Lemma 8.5 (lines 121–136): `polyResidueImage`, `lem_Rk`, `lem_Rk_sInf`.
+  * Lemma 8.6 (lines 138–149): `HasNaturalDensity`, `lem_subadd`.
 
 ## Formalization Notes
 
 None.
 -/
 
-@[expose] public section
+public section
 
 open Finset Filter Polynomial Set
 open scoped Pointwise Topology
@@ -100,6 +100,7 @@ section Carriers
 
 /-- Predicate expressing that `f ∈ ℚ[X]` maps every positive integer `n ≥ 1` into `ℕ`
 (`\mathcal{P} = {f ∈ ℚ[x] : f(ℕ_{≥ 1}) ⊆ ℕ_0}`). -/
+@[expose]
 def IsNatValuedRatPoly (f : Polynomial ℚ) : Prop :=
   ∀ n : ℕ, 1 ≤ n → ∃ m : ℕ, f.eval (n : ℚ) = (m : ℚ)
 
@@ -111,6 +112,7 @@ lemma isNatValuedRatPoly_iff {f : Polynomial ℚ} :
     IsNatValuedRatPoly f ↔ ∀ n : ℕ, 1 ≤ n → ∃ m : ℕ, f.eval (n : ℚ) = (m : ℚ) := Iff.rfl
 
 /-- Predicate expressing that `f ∈ ℚ[X]` takes integer values at all integers (`f(ℤ) ⊆ ℤ`). -/
+@[expose]
 def IsIntValuedRatPoly (f : Polynomial ℚ) : Prop :=
   ∀ z : ℤ, ∃ m : ℤ, f.eval (z : ℚ) = (m : ℚ)
 
@@ -123,6 +125,7 @@ lemma isIntValuedRatPoly_iff {f : Polynomial ℚ} :
 
 /-- Integer evaluation `(f.eval (z : ℚ)).num` of a rational polynomial `f` at `z ∈ ℤ`; equals the
 exact value `f(z)` whenever `f(z) ∈ ℤ`. -/
+@[expose]
 def intEval (f : Polynomial ℚ) (z : ℤ) : ℤ := (f.eval (z : ℚ)).num
 
 theorem intEval_def (f : Polynomial ℚ) : intEval f = fun z : ℤ ↦ (f.eval (z : ℚ)).num := rfl
@@ -147,6 +150,7 @@ theorem intEval_add {f g : Polynomial ℚ} (hf : IsIntValuedRatPoly f) (hg : IsI
 
 /-- Natural-number evaluation `(f.eval (n : ℚ)).num.toNat` of a rational polynomial `f` at
 `n ∈ ℕ`; equals the exact value `f(n)` whenever `f(n) ∈ ℕ`. -/
+@[expose]
 def natEval (f : Polynomial ℚ) (n : ℕ) : ℕ := (f.eval (n : ℚ)).num.toNat
 
 theorem natEval_def (f : Polynomial ℚ) : natEval f = fun n : ℕ ↦ (f.eval (n : ℚ)).num.toNat := rfl
@@ -232,6 +236,7 @@ theorem isIntValuedRatPoly_X : IsIntValuedRatPoly X := fun z ↦ ⟨z, by simp�
 
 /-- Ordered polynomial sumset
 `f(B) ⊕_< g(B) = {f(b₁) + g(b₂) : b₁, b₂ ∈ B, b₁ < b₂} ⊆ ℚ`. -/
+@[expose]
 def orderedPolySumset (f g : Polynomial ℚ) (B : Set ℕ) : Set ℚ :=
   {x : ℚ | ∃ b₁ ∈ B, ∃ b₂ ∈ B, b₁ < b₂ ∧ f.eval (b₁ : ℚ) + g.eval (b₂ : ℚ) = x}
 
@@ -251,6 +256,7 @@ theorem orderedPolySumset_mono {f g : Polynomial ℚ} {B₁ B₂ : Set ℕ} (h :
 
 /-- Integer-valued ordered polynomial sumset
 `{intEval f b₁ + intEval g b₂ : b₁, b₂ ∈ B, b₁ < b₂} ⊆ ℤ`. -/
+@[expose]
 def orderedIntPolySumset (f g : Polynomial ℚ) (B : Set ℕ) : Set ℤ :=
   {x : ℤ | ∃ b₁ ∈ B, ∃ b₂ ∈ B, b₁ < b₂ ∧ intEval f b₁ + intEval g b₂ = x}
 
@@ -278,6 +284,7 @@ theorem intCast_image_orderedIntPolySumset {f g : Polynomial ℚ} (hf : IsIntVal
 
 /-- Natural-valued ordered polynomial sumset
 `{natEval f b₁ + natEval g b₂ : b₁, b₂ ∈ B, b₁ < b₂} ⊆ ℕ`. -/
+@[expose]
 def orderedNatPolySumset (f g : Polynomial ℚ) (B : Set ℕ) : Set ℕ :=
   {x : ℕ | ∃ b₁ ∈ B, ∃ b₂ ∈ B, b₁ < b₂ ∧ natEval f b₁ + natEval g b₂ = x}
 
@@ -304,6 +311,7 @@ theorem natCast_image_orderedNatPolySumset {f g : Polynomial ℚ} (hf : IsNatVal
       rw [Nat.cast_add, natEval_coe_eq_eval hf (hB hb₁), natEval_coe_eq_eval hg (hB hb₂)]⟩
 
 /-- Reverse-ordered polynomial sumset `{f(b₁) + g(b₂) : b₁, b₂ ∈ B, b₁ > b₂} ⊆ ℚ`. -/
+@[expose]
 def revOrderedPolySumset (f g : Polynomial ℚ) (B : Set ℕ) : Set ℚ :=
   {x : ℚ | ∃ b₁ ∈ B, ∃ b₂ ∈ B, b₂ < b₁ ∧ f.eval (b₁ : ℚ) + g.eval (b₂ : ℚ) = x}
 
@@ -324,6 +332,7 @@ theorem revOrderedPolySumset_eq_swap (f g : Polynomial ℚ) (B : Set ℕ) :
     fun ⟨b₂, hb₂, b₁, hb₁, hlt, hx⟩ ↦ ⟨b₁, hb₁, b₂, hb₂, hlt, by linarith⟩⟩
 
 /-- Restricted (off-diagonal) polynomial sumset `{f(b₁) + g(b₂) : b₁, b₂ ∈ B, b₁ ≠ b₂} ⊆ ℚ`. -/
+@[expose]
 def restrictedPolySumset (f g : Polynomial ℚ) (B : Set ℕ) : Set ℚ :=
   {x : ℚ | ∃ b₁ ∈ B, ∃ b₂ ∈ B, b₁ ≠ b₂ ∧ f.eval (b₁ : ℚ) + g.eval (b₂ : ℚ) = x}
 
@@ -588,6 +597,7 @@ section ResidueLemmas
 
 /-- Modular residue image `R_k(h) = {h(z) mod k : z ∈ ℤ, h(z) ∈ ℤ} ⊆ ZMod k` of a rational
 polynomial `h ∈ ℚ[X]`. -/
+@[expose]
 def polyResidueImage (h : Polynomial ℚ) (k : ℕ) : Set (ZMod k) :=
   {r : ZMod k | ∃ z : ℤ, ∃ m : ℤ, h.eval (z : ℚ) = (m : ℚ) ∧ (m : ZMod k) = r}
 
@@ -1038,6 +1048,7 @@ section Subadditivity
 
 /-- Predicate expressing that `E ⊆ ℕ` has natural density `δ`, i.e.,
 `|E ∩ [1, N]| / N → δ` as `N → ∞`. -/
+@[expose]
 def HasNaturalDensity (E : Set ℕ) (δ : ℝ) : Prop :=
   Filter.Tendsto (fun N : ℕ ↦ (Dynamics.prefixCardIcc E N : ℝ) / (N : ℝ)) Filter.atTop (nhds δ)
 

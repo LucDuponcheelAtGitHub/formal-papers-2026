@@ -2,7 +2,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Jens Scholten,
    "Long Time Behaviour of the Two-Component Becker--Döring System",
-   arXiv:2609.29891 (v1), https://arxiv.org/abs/2609.29891v1.
+   arXiv:2609.29891 (v2), https://arxiv.org/abs/2609.29891v2.
    Original paper copyright (c) 2026 Jens Scholten, licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see Section 5 of https://creativecommons.org/licenses/by/4.0/legalcode).
@@ -36,14 +36,14 @@ standard Lean axioms.
 ## Source correspondence
 
 * De la Vallée Poussin superlinear moment method underlying Theorem 1.2 (`mcBDCauchy`):
-  `Introduction.tex` lines 76–78 (`arXiv:2609.29891v1`).
+  `Introduction.tex` lines 76–78 (`arXiv:2609.29891v2`).
 
 ## Formalization Notes
 
 None.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2609_29891
 

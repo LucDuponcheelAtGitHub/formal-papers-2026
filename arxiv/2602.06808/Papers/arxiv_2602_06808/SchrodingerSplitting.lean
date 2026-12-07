@@ -2,7 +2,7 @@ module
 /- Source paper attribution (adapted work):
 Adapted (AI-generated Lean 4 formalization) from: Liu Liu, Limin Xu, and Zhenyi Zhu,
 "Dynamical low-rank approximation for the semiclassical Schrödinger equation with uncertainties",
-arXiv:2602.06808 (v1), https://arxiv.org/abs/2602.06808.
+arXiv:2602.06808 (v2), https://arxiv.org/abs/2602.06808.
 Original paper copyright (c) 2026 Liu Liu, Limin Xu, and Zhenyi Zhu, licensed under
 CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
 (see Section 5 of https://creativecommons.org/licenses/by/4.0/legalcode).
@@ -17,7 +17,7 @@ import Mathlib.Analysis.ODE.Gronwall
 
 This module formalizes the forward and converse Lie–Trotter splitting lemma (`DLR.tex`, lines
 239–310) and the precomputed coefficient matrices/tensors together with their separable-potential
-factorizations (`DLR.tex`, lines 378–399 and 466–470) for `arXiv:2602.06808v1`. All statements are
+factorizations (`DLR.tex`, lines 378–399 and 466–470) for `arXiv:2602.06808v2`. All statements are
 proved in Lean under standard Lean axioms.
 
 ## Main declarations

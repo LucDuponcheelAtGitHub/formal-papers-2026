@@ -44,7 +44,7 @@ Corresponds to `example_paper.tex` (`Eq. (13)`) and
   sizes).
 -/
 
-@[expose] public section
+public section
 
 open Filter MeasureTheory ProbabilityTheory
 open scoped Matrix NNReal RealInnerProductSpace Topology
@@ -56,6 +56,7 @@ noncomputable section
 section MatrixProducts
 
 /-- Left-ordered matrix product `A (hi - 1) * ⋯ * A lo`, equal to `1` when `hi ≤ lo`. -/
+@[expose]
 def matProdLeft {ι : Type*} [Fintype ι] [DecidableEq ι]
     (A : ℕ → Matrix ι ι ℝ) (lo : ℕ) : ℕ → Matrix ι ι ℝ
   | 0 => 1

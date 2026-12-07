@@ -1,5 +1,7 @@
 # Formalization of *A Hard-Core Subshift Whose Sofic Mean Dimension Depends on the Sofic Approximation* (`arXiv:2607.21398v1`)
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 This directory contains a complete Lean 4 formalization of every compiled definition, lemma, proposition, corollary, and theorem in Xianqiang Li and Zhuowei Liu, *"A Hard-Core Subshift Whose Sofic Mean Dimension Depends on the Sofic Approximation"* (`arXiv:2607.21398v1`, `math.DS`), built on `Mathlib`, `TauCeti`, and shared `PaperLib` foundations and proved strictly under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`).
 
 ## Formalization Notes

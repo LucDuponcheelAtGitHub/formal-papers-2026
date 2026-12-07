@@ -1,12 +1,14 @@
 # Formalization of *A Kinetic Energy Preserving and Entropy Conserving Two-Point Flux for Multi-species Compressible Flow*
 
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 - **Authors**: Sai Shruthi Srinivasan, Siva Nadarajah
-- **Preprint**: `arXiv:2609.13503v1` (https://arxiv.org/abs/2609.13503)
+- **Preprint**: `arXiv:2609.13503v2` (https://arxiv.org/abs/2609.13503)
 - **Lean umbrella**: `Papers.arxiv_2609_13503` (`Papers/arxiv_2609_13503.lean`)
 
 ## Scope
 
-This formalization proves all analytical definitions, algebraic derivations, conservation and preservation properties, uniqueness results, and remarks in `arXiv:2609.13503v1` (`main.tex` and its `\input`ed sections) under **standard Lean axioms** (`propext`, `Classical.choice`, `Quot.sound`), with no additional axioms or external megatheorems.
+This formalization proves all analytical definitions, algebraic derivations, conservation and preservation properties, uniqueness results, and remarks in `arXiv:2609.13503v2` (`main.tex` and its `\input`ed sections) under **standard Lean axioms** (`propext`, `Classical.choice`, `Quot.sound`), with no additional axioms or external megatheorems.
 
 - **Formalized**:
   - Section 1 (`introduction.tex`): multi-species compressible Euler conservative state and physical flux, ideal/calorically perfect gas thermodynamics, entropy variables and Tadmor entropy potential, the Chandrashekar ($\mathbf{f}^{\text{MS}_{\text{CH}}}$), Ismail–Roe ($\mathbf{f}^{\text{MS}_{\text{EC}}}$), and Kennedy–Gruber ($\mathbf{f}^{\text{MS}_{\text{KG}}}$) multi-species two-point fluxes, and Remarks 1 and 2 (EC vs. Jameson KEP analysis).
@@ -33,14 +35,14 @@ This formalization proves all analytical definitions, algebraic derivations, con
 - **Title**: *A Kinetic Energy Preserving and Entropy Conserving Two-Point Flux for Multi-species Compressible Flow*
 - **Author(s)**: Sai Shruthi Srinivasan, Siva Nadarajah
 - **Copyright**: Copyright © 2026 Sai Shruthi Srinivasan, Siva Nadarajah (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2609.13503 (`arXiv:2609.13503v1`); arXiv physics.flu-dyn (2026)
+- **Source**: https://arxiv.org/abs/2609.13503 (`arXiv:2609.13503v2`); arXiv physics.flu-dyn (2026)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` are an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
 
 ## Formalization Notes
 
-This document records two localized typographical discrepancies found in the compiled LaTeX source of Sai Shruthi Srinivasan and Siva Nadarajah, *A Kinetic Energy Preserving and Entropy Conserving Two-Point Flux for Multi-species Compressible Flow* (`arXiv:2609.13503v1`), together with the formally verified counterexamples and repairs proved under standard Lean axioms.
+This document records two localized typographical discrepancies found in the compiled LaTeX source of Sai Shruthi Srinivasan and Siva Nadarajah, *A Kinetic Energy Preserving and Entropy Conserving Two-Point Flux for Multi-species Compressible Flow* (`arXiv:2609.13503v2`), together with the formally verified counterexamples and repairs proved under standard Lean axioms.
 
 ### 1. Omitted $+(\bar{v})^2$ Term in Thermally Perfect Gas Energy Flux (Subsection 2.1, Eq. 19)
 

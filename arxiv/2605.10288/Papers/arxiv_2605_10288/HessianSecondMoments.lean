@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work): Adapted (AI-generated Lean 4 formalization) from:
    Hengrui Zhang, Boao Kong, Engao Zhang, and Kun Yuan, "BROS: Bias-Corrected Randomized
-   Subspaces for Memory-Efficient Single-Loop Bilevel Optimization", arXiv:2605.10288 (v1),
+   Subspaces for Memory-Efficient Single-Loop Bilevel Optimization", arXiv:2605.10288 (v2),
    https://arxiv.org/abs/2605.10288. Original paper copyright (c) 2026 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -20,7 +20,7 @@ This module completes the conditional second-moment analysis of Lemma 4(ii) for 
 Rademacher bi-probe corrected
 Hessian-vector product estimator $\widehat{\mathcal H[\boldsymbol Z]}^{k+1}$ (`HCorrHat`) of
 `BrosExecution` from *BROS: Bias-Corrected Randomized Subspaces for Memory-Efficient Single-Loop
-Bilevel Optimization* (`arXiv:2605.10288v1`), proving `condVar_HCorrHat_given_F`.
+Bilevel Optimization* (`arXiv:2605.10288v2`), proving `condVar_HCorrHat_given_F`.
 
 ## Formalization Notes
 

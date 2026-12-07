@@ -1,5 +1,7 @@
 # A Variational Equation and Lower Bound for the Linear Least-Squares Backward Error (`arXiv:2605.09211v1`)
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 ## Formalization Notes
 
 All items below concern the compiled text of Eric Hallman, *A Variational Equation and Lower Bound for the Linear Least-Squares Backward Error*, `arXiv:2605.09211v1` (`main.tex`).
@@ -59,14 +61,13 @@ Complete, `sorry`-free Lean 4 (`v4.36.0`, `module` system) formalization of Eric
 
 ### Paper Formalization (`Papers.arxiv_2605_09211`)
 
-- [`Papers/arxiv-2605.09211.lean`](Papers/arxiv_2605_09211/): package root re-exporting all five paper modules.
-- [`Papers/arxiv-2605.09211/Preliminaries.lean`](Papers/arxiv_2605_09211/Preliminaries.lean) — **Sections 1 and 2**:
+- [`Papers/arxiv_2605_09211/Preliminaries.lean`](Papers/arxiv_2605_09211/Preliminaries.lean) — **Sections 1 and 2**:
   - Backward-error definitions (Eq. (1)), range condition (Condition 1), binary backward error (Eq. (2)), right-orthonormal invariance (Remark 1), full-column-rank reduction, spectral formula (Eq. (4)), Section 2 upper bounds, continuity (Lemma 1), Karlson–Waldén and sketched Karlson–Waldén estimators including symmetry and right-orthonormal invariance (Eqs. (5) and (6)), and indefinite linear algebra tools (Lemmas 2, 3, and 4).
-- [`Papers/arxiv-2605.09211/IndefiniteVariational.lean`](Papers/arxiv_2605_09211/IndefiniteVariational.lean) — **Section 3**:
-  - Indefinite variational supremum (Lemma 5, Eq. (7)), unattained supremum counterexample (Example 1, following Lemma 5), generalized eigenvalue problem and block eigenvector relations (Remark 2), Waldén–Karlson–Sun singular-value formula, generalized eigenvalue characterization (Theorem 2), secular determinant, and fixed-point characterization (Corollary 1) together with its evaluation at zero (`karlsonWaldenVec`) and monotonicity and convexity in $\mu^2$.
-- [`Papers/arxiv-2605.09211/MainDecomposition.lean`](Papers/arxiv_2605_09211/MainDecomposition.lean) — **Section 4**:
+- [`Papers/arxiv_2605_09211/IndefiniteVariational.lean`](Papers/arxiv_2605_09211/IndefiniteVariational.lean) — **Section 3**:
+  - Indefinite variational supremum (Lemma 5, Eq. (7)), unattained supremum counterexample (Example 1, following Lemma 5), block indefinite generalized eigenvalue problem over $\mathbb{R}$ and $\mathbb{C}$ showing $\xi^2 = \lambda$ so eigenvalues $\xi$ are real or purely imaginary (Remark 2), Waldén–Karlson–Sun singular-value formula, generalized eigenvalue characterization (Theorem 2), secular determinant, and fixed-point characterization (Corollary 1) together with its evaluation at zero (`karlsonWaldenVec`) and monotonicity and convexity in $\mu^2$.
+- [`Papers/arxiv_2605_09211/MainDecomposition.lean`](Papers/arxiv_2605_09211/MainDecomposition.lean) — **Section 4**:
   - Main Stiefel decomposition theorem (Theorem 1, Eq. (3)) proved via hyperbolic CS decomposition and compactness of the Stiefel manifold (`isGreatest_mainDecomposition`, `lsBinaryBackwardError_eq_sSup_mainDecomposition`), rank-two closed-form formula (Theorem 3), and single-right-hand-side maximization (Theorem 4, Eq. (11)).
-- [`Papers/arxiv-2605.09211/ErrorBounds.lean`](Papers/arxiv_2605_09211/ErrorBounds.lean) — **Section 5 and Appendix A**:
+- [`Papers/arxiv_2605_09211/ErrorBounds.lean`](Papers/arxiv_2605_09211/ErrorBounds.lean) — **Section 5 and Appendix A**:
   - Sketched approximate direction $\widetilde{p}$ (Eq. (12), `sketchedTestVec`, `sketchedTestVecPinv`), subspace-embedding accuracy bound (Theorem 5, `lowerBoundAccuracy`) proved unconditionally via the Kantorovich inequality on the whitened Gram operator $N = G_A^{-1/2} G_S G_A^{-1/2}$, iterative refinement (Eq. (13), `sketchedTestVecRefine`), estimate recycling (Section 5.1.2, `recycled_lower_bound_le`), rank-one residual upper bound (`lsBinaryBackwardError_le_rankOne_residual`), orthogonal subspace upper bound (Eq. (14), `lsBinaryBackwardError_le_orth_proj`, `exists_orth_basis_span_two_vectors`), and a concrete `Fin 2` joint non-vacuity witness (`exists_joint_nonvacuity_witness`).
-- [`Papers/arxiv-2605.09211/ErrataCounterexamples.lean`](Papers/arxiv_2605_09211/ErrataCounterexamples.lean) — **Formalization Notes Witnesses**:
+- [`Papers/arxiv_2605_09211/ErrataCounterexamples.lean`](Papers/arxiv_2605_09211/ErrataCounterexamples.lean) — **Formalization Notes Witnesses**:
   - Concrete `Fin 2` rank-deficient counterexamples and Moore–Penrose pseudoinverse repairs for Corollary 1 and Theorem 4. See `## Formalization Notes`.

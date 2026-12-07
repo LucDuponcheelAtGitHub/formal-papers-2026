@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work): Adapted (AI-generated Lean 4 formalization) from:
 Pedro Fernando Fernández Espinosa, Maritza Liliana Arciniegas Torres, and Camilo Andrés Acevedo
 Cadena, "On Some Properties of Matrices with Entries Defined by Products of k-Fibonacci and
-k-Lucas Numbers", arXiv:2601.12644 (v1), https://arxiv.org/abs/2601.12644. Original paper
+k-Lucas Numbers", arXiv:2601.12644 (v2), https://arxiv.org/abs/2601.12644. Original paper
 copyright (c) 2026 the author(s), licensed under CC BY 4.0
 (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
 https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical statements
@@ -64,7 +64,7 @@ directed-multigraph spectral radius.
 ## Source correspondence
 
 Formalizes the general rank-one-plus-scalar matrix and directed-multigraph spectral machinery
-underlying `main.tex` (`arXiv:2601.12644v1`):
+underlying `main.tex` (`arXiv:2601.12644v2`):
 * Preliminaries on spectral radius and graph energy (lines 388–400):
   `realSpectralRadius_eq_max_norm_roots`, `dirMultigraphAdjMatrix`, `dirMultigraphOfNatMatrix`,
   `dirMultigraphEnergy`, `dirMultigraphSpectralRadius`,

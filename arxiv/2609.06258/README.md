@@ -1,10 +1,12 @@
 # An interpolation problem for extended Gevrey regularity
 
-Lean 4 formalization of *An interpolation problem for extended Gevrey regularity* by Jelena Dimitrić, Đorđe Vučković, and Milica Žigić (`arXiv:2609.06258v2`), verified completely without `sorry`s under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`).
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
+Lean 4 formalization of *An interpolation problem for extended Gevrey regularity* by Jelena Dimitrić, Đorđe Vučković, and Milica Žigić (`arXiv:2609.06258v1`), verified completely without `sorry`s under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`).
 
 ## Formalization Notes
 
-Reference: Jelena Dimitrić, Đorđe Vučković, Milica Žigić, *An interpolation problem for extended Gevrey regularity*, `arXiv:2609.06258v2` (`novo.tex`).
+Reference: Jelena Dimitrić, Đorđe Vučković, Milica Žigić, *An interpolation problem for extended Gevrey regularity*, `arXiv:2609.06258v1` (`novo.tex`).
 
 ### 1. Initial Index $d_0 = 0$ in the Subsequence Associated-Function Bound (Lemma 4.5)
 
@@ -40,7 +42,7 @@ Reference: Jelena Dimitrić, Đorđe Vučković, Milica Žigić, *An interpolati
 - **Title**: *An interpolation problem for extended Gevrey regularity*
 - **Author(s)**: Jelena Dimitrić, Đorđe Vučković, Milica Žigić
 - **Copyright**: Copyright © 2026 Jelena Dimitrić, Đorđe Vučković, Milica Žigić (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2609.06258 (`arXiv:2609.06258v2`); arXiv math.FA (2026)
+- **Source**: https://arxiv.org/abs/2609.06258 (`arXiv:2609.06258v1`); arXiv math.FA (2026)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` are an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.

@@ -1,5 +1,7 @@
 # Adaptive Runge–Kutta Step Control Buys Training Loss, Not Generalization (`arXiv:2607.14516v1`)
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of the mathematical definitions, Bogacki–Shampine 3(2) embedded Runge–Kutta
 Butcher tableau analysis, step-size controller saturation theorem (Proposition 1), repaired
 accept/reject controllers (`PureRK3(2)` and `FixedRK3Adam`), and preconditioned SGLD update from

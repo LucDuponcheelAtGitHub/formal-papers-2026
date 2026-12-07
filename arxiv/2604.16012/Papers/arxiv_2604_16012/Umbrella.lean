@@ -1,7 +1,7 @@
 module
 
 /- Source paper attribution (adapted work): Adapted (AI-generated Lean 4 formalization) from:
-Yaping Mao, "The Erdős-Faudree Problems and the Isolate-Free Core", arXiv:2604.16012v2
+Yaping Mao, "The Erdős-Faudree Problems and the Isolate-Free Core", arXiv:2604.16012v1
 (2026-04-20; submitted 2026-04-17), https://arxiv.org/abs/2604.16012. Original paper copyright
 (c) 2026 Yaping Mao, licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/),
 provided without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
@@ -16,7 +16,7 @@ public import Papers.arxiv_2604_16012.Defs
 # The Erdős–Faudree Problems and the Isolate-Free Core (`arXiv:2604.16012`)
 
 Umbrella formalization of Yaping Mao, *The Erdős–Faudree Problems and the Isolate-Free Core*
-(`arXiv:2604.16012v2`, dated `2026-04-20`; submitted `2026-04-17`).
+(`arXiv:2604.16012v1`, dated `2026-04-20`; submitted `2026-04-17`).
 
 ## Axiom and Scope Summary
 

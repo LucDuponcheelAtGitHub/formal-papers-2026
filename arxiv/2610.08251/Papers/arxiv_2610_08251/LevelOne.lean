@@ -19,7 +19,7 @@ Formalizes the main level-one theorems of Section 5 and Section 6 of
 `Character_recurrences_and_level_one_formulas_for_B2.tex`
 (`arXiv:2610.08251v1`):
 
-1. **Level-one specialization of the recurrence system (`\label{E:lvl1 r1}`–`\label{E:lvl1 r3}`)**:
+1. **Level-one specialization of the recurrence system (Equations (5.1)–(5.3))**:
    `charSeries_lvl1_r1`, `charSeries_lvl1_r2`, and `charSeries_lvl1_r3`.
 2. **Uniqueness witness at level $1$**: `levelOneCand` and `levelOneCand_isCharacterSystem`,
    showing that the candidate triple built from `seriesF` satisfies `IsCharacterSystem 1`.
@@ -51,23 +51,23 @@ Formalizes the main level-one theorems of Section 5 and Section 6 of
 
 - `Character_recurrences_and_level_one_formulas_for_B2.tex`
   (`arXiv:2610.08251v1`, Sections 5 and 6):
-  - `\label{E:lvl1 r1}`: `charSeries_lvl1_r1`.
-  - `\label{E:lvl1 r2}`: `charSeries_lvl1_r2`.
-  - `\label{E:lvl1 r3}`: `charSeries_lvl1_r3`.
-  - `\label{T:level-one-character-formulas}`, `\label{E:level-one-chi}`:
+  - Equation (5.1): `charSeries_lvl1_r1`.
+  - Equation (5.2): `charSeries_lvl1_r2`.
+  - Equation (5.3): `charSeries_lvl1_r3`.
+  - Theorem 5.1, Equation (5.4):
     `charSeries_one_zero_zero`, `charSeries_zero_one_zero`, `charSeries_zero_zero_one`.
-  - `\label{C:level-one-MP}`: `mpCharSeries_one_zero`, `mpCharSeries_zero_one`.
+  - Corollary 6.3: `mpCharSeries_one_zero`, `mpCharSeries_zero_one`.
 
 ## Formalization Notes
 
 None.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2610_08251
 
-/-! ### Specialized level-one recurrences (`\label{E:lvl1 r1}`–`\label{E:lvl1 r3}`) -/
+/-! ### Specialized level-one recurrences (Equations (5.1)–(5.3)) -/
 
 private lemma coeffPolyP_100_zero :
     coeffPolyP (1, 0, 0) 0 = PowerSeries.C (zVar 1 + zVar 0) * PowerSeries.X := by
@@ -142,7 +142,8 @@ theorem charSeries_lvl1_r3 :
 
 /-- The level-one candidate family assigning `levelOneCand100`, `levelOneCand010`, and
 `levelOneCand001` to the three level-$1$ weights `(1, 0, 0)`, `(0, 1, 0)`, and `(0, 0, 1)`. -/
-noncomputable def levelOneCand (K : ℕ × ℕ × ℕ) : PowerSeries (MvPolynomial (Fin 3) ℤ) :=
+@[expose] noncomputable def levelOneCand (K : ℕ × ℕ × ℕ) :
+    PowerSeries (MvPolynomial (Fin 3) ℤ) :=
   if K = (1, 0, 0) then levelOneCand100
   else if K = (0, 1, 0) then levelOneCand010
   else levelOneCand001

@@ -1,7 +1,7 @@
 module
 /- Source paper attribution (adapted work):
-   Adapted (AI-generated Lean 4 formalization) from: Timothy S. Trudgian, Sebastian Zuniga
-   Alterman, "Low Lying Zeros of Dedekind Zeta Functions", arXiv:2610.16010,
+   Adapted (AI-generated Lean 4 formalization) from: Timothy S. Trudgian, Sebastian
+   Zuniga-Alterman, "Low Lying Zeros of Dedekind Zeta Functions", arXiv:2610.16010,
    https://arxiv.org/abs/2610.16010. Original paper copyright (c) 2026 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -24,29 +24,29 @@ standard Lean axioms.
 
 ## Main declarations
 
-* `Papers.«arxiv-2610.16010».hoffsteinSigma`, `hoffsteinSigma_def`, `hoffstein_thetaParam`:
+* `Papers.arxiv_2610_16010.hoffsteinSigma`, `hoffsteinSigma_def`, `hoffstein_thetaParam`:
   Hoffstein's triple $\boldsymbol{\sigma} = (1.01, 1.2, 1.071)$ and $\theta(\boldsymbol{\sigma}) =
   61 / 190$.
-* `Papers.«arxiv-2610.16010».hoffstein_wTheta_pos`, `hoffstein_xTheta_lt`,
+* `Papers.arxiv_2610_16010.hoffstein_wTheta_pos`, `hoffstein_xTheta_lt`,
   `hoffstein_primeTruncIdx`: certified positivity $W_\theta(0.4514) > 0$, upper bound
   $x_\theta < 0.4514$, and truncation index $v = 4$.
-* `Papers.«arxiv-2610.16010».hoffstein_tail_le_J4`, `hoffstein_deltaR_pos`,
+* `Papers.arxiv_2610_16010.hoffstein_tail_le_J4`, `hoffstein_deltaR_pos`,
   `hoffstein_deltaC_pos`, `hoffstein_partialPrimeSum_nonneg`: certified tail condition at
   $T_0 = 16$, positivity of $\Delta_{\mathbb{R}}$ and $\Delta_{\mathbb{C}}$, and compact
   non-negativity of $S_{16}(t)$ on $[\log 2, 0.4514 / 0.19]$.
-* `Papers.«arxiv-2610.16010».hoffstein_omega_nonpos_improved`, `hoffstein_omega_nonpos`:
+* `Papers.arxiv_2610_16010.hoffstein_omega_nonpos_improved`, `hoffstein_omega_nonpos`:
   certified 2D non-positivity of $\Omega_{\boldsymbol{\sigma}}(\beta, \gamma; 0, 0)$ on
   $[1/2, 1] \times [0.825, 16]$ and $[1/2, 1] \times [0.87, 16]$.
-* `Papers.«arxiv-2610.16010».hoffstein_problemD_improved`, `hoffstein_problemD`,
+* `Papers.arxiv_2610_16010.hoffstein_problemD_improved`, `hoffstein_problemD`,
   `hoffstein_problemA_improved`, `hoffstein_problemA`, `hoffstein_improved_bound`,
   `hoffstein_bound`: admissibility for Problems D and A and uniform low-lying zero height and
   positive-proportion bounds for $T = 0.825$ and $T = 0.87$.
 
 ## Source correspondence
 
-Source: `arXiv:2610.16010v2` (`Trudgian_Zuniga-Alterman_v2.tex`).
+Source: `arXiv:2610.16010v2` (`Trudgian_Zuniga-Alterman_v5.tex`).
 
-* §6.1 (`\label{Hoffstein:parameters}`): `hoffsteinSigma`, `hoffstein_thetaParam`,
+* §6.1 (eq. (52)): `hoffsteinSigma`, `hoffstein_thetaParam`,
   `hoffstein_wTheta_pos`, `hoffstein_xTheta_lt`, `hoffstein_tail_le_J4`,
   `hoffstein_primeTruncIdx`, `hoffstein_partialPrimeSum_nonneg`, `hoffstein_omega_nonpos`,
   `hoffstein_deltaR_pos`, `hoffstein_deltaC_pos`, `hoffstein_problemD`, `hoffstein_problemA`,
@@ -66,7 +66,7 @@ namespace Papers.arxiv_2610_16010
 /-! ### 1. Hoffstein's parameter triple and algebraic invariants (§6.1) -/
 
 /-- Hoffstein's parameter triple $\boldsymbol{\sigma} = (1.01, 1.2, 1.071)$
-(`\label{Hoffstein:parameters}`). -/
+(eq. (52)). -/
 noncomputable def hoffsteinSigma : ℝ × ℝ × ℝ :=
   (101 / 100, 12 / 10, 1071 / 1000)
 

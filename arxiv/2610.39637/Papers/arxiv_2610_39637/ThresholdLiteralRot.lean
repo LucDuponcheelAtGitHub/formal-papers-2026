@@ -57,14 +57,14 @@ threshold `3 / 4`:
 ## Source correspondence
 
 * `sections/integers_A.tex`:
-  * Question `\label{IA:q:u32a}` and `\label{IA:it:u32a-io}` (lines 20–34, 66–94):
+  * Question §3.2(a) and (a) (lines 20–34, 66–94):
     `literalBlockSet`, `literalThresholdSet`, `literalThresholdSet_count_exact`, `thm_u32a_a`,
     `not_question_3_2a_literal`.
-  * Lemma `\label{IA:lem:parity}` (lines 100–111): `parityThresholdSet`, `lem_parity`.
-  * Equation `\label{IA:eq:lambda}` and Definition `\label{IA:def:rot}` (lines 113–127):
+  * Lemma 6.3 (lines 100–111): `parityThresholdSet`, `lem_parity`.
+  * Equation equation (18) and Definition 6.4 (lines 113–127):
     `natLog_two_mul_add`, `rotHalfCircle`, `rotBohrSet`, `rotGapSet`, `rotBlockSet`.
-  * Proposition `\label{IA:prop:rot}` (lines 134–163): `prop_rot`.
-  * Lemma `\label{IA:lem:excess}` (lines 165–180): `lem_excess`, `lem_excess_le_Icc`.
+  * Proposition 6.5 (lines 134–163): `prop_rot`.
+  * Lemma 6.6 (lines 165–180): `lem_excess`, `lem_excess_le_Icc`.
 
 ## Formalization Notes
 

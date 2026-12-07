@@ -23,18 +23,18 @@ import Mathlib.Tactic.NormNum
 This module formalizes both lower bounds from the appendices of `arXiv:2602.05356` together with
 concrete non-degenerate joint-hypothesis witnesses for the main specifications:
 
-* **Appendix A (`\label{DRmempool}`, `main.tex:1172-1190`)**: `thm_dissemination_lower_bound`
+* **Appendix A (Theorem 7, `main.tex:1172-1190`)**: `thm_dissemination_lower_bound`
   shows that in the omission-fault model (including authenticated protocols with `M = AuthMsg P`)
   with `f < n - 1`, any deterministic protocol ensuring every correct processor receives at least
   one message in every execution has worst-case message complexity `Ω(n + f²)` (explicitly
   `n + f² ≤ 5 * M`).
-* **Appendix B (`\label{fbound}`, `main.tex:1193-1211`)**: `thm_univalency_active_lower_bound`
+* **Appendix B (`main.tex:1193-1211`)**: `thm_univalency_active_lower_bound`
   and `thm_univalency_lower_bound` show that in the crash-fault model with `0 < f < n`, any
   two-phase protocol `(P₁, P₂)` where `P₁` achieves univalency for BA must have a fault-free
   execution (all-0 or all-1 inputs) in which at least `f / 2` correct processors send or receive a
   message, yielding message complexity `Ω(f)` (explicitly `f ≤ 4 * M`).
 * **Joint Non-Vacuity Witnesses**: concrete, non-degenerate (`Fin 4` / `Fin 5`, `f ≥ 1`)
-  inhabitants of `SolvesEpsilonBA`, `SolvesExtractableBA`, the `DRmempool` dissemination
+  inhabitants of `SolvesEpsilonBA`, `SolvesExtractableBA`, the Theorem 7 dissemination
   hypothesis, and `AchievesCrashUnivalency`.
 -/
 
@@ -44,20 +44,26 @@ namespace Papers.arxiv_2602_05356
 
 open Cslib.Distributed.Byzantine Finset
 
-/-! ### Appendix A: The Dissemination Lower Bound (`\label{DRmempool}`, `main.tex:1172-1190`) -/
+/-! ### Appendix A: The Dissemination Lower Bound (`main.tex:1172-1190`) -/
 
 /-- Linear lower bound (`Ω(n)`) in Appendix A: in the fault-free execution, if every processor
-receives at least one message within `R` rounds then at least `n` messages are sent. -/
+eventually receives at least one message then at least `n` messages are sent within some finite
+round horizon `R`. -/
 theorem dissemination_lower_bound_linear {P S M : Type*} [Fintype P] [DecidableEq P]
-    (π : Protocol P S (Option M)) {f R : ℕ}
+    (π : Protocol P S (Option M)) {f : ℕ}
     (hrecv : ∀ (sched : OmissionSchedule P), sched.faulty.card ≤ f →
       ∀ (x : P → Bool) (i : P), i ∉ sched.faulty →
-        ∃ r < R, ∃ j : P, omissionRecv π sched x r j i ≠ none)
+        ∃ r : ℕ, ∃ j : P, omissionRecv π sched x r j i ≠ none)
     (x : P → Bool) :
     let sched₀ : OmissionSchedule P := ⟨∅, fun _ _ _ => true, fun _ _ _ => true⟩
-    Fintype.card P ≤ omissionCorrectMessagesSent π sched₀ x R := by
+    ∃ R : ℕ, Fintype.card P ≤ omissionCorrectMessagesSent π sched₀ x R := by
+  classical
   intro sched₀
   have hF0 : sched₀.faulty.card ≤ f := by simp [sched₀]
+  have hr_ex : ∀ i : P, ∃ r : ℕ, ∃ j : P, omissionRecv π sched₀ x r j i ≠ none :=
+    fun i => hrecv sched₀ hF0 x i (by simp [sched₀])
+  let R : ℕ := Finset.univ.sup (fun i : P => Classical.choose (hr_ex i) + 1)
+  refine ⟨R, ?_⟩
   have hsum_comm : omissionCorrectMessagesSent π sched₀ x R =
       ∑ i : P, ∑ r ∈ Finset.range R, ∑ j : P, msgCount (omissionSent π sched₀ x r j i) := by
     rw [omissionCorrectMessagesSent_eq_sum]
@@ -73,9 +79,15 @@ theorem dissemination_lower_bound_linear {P S M : Type*} [Fintype P] [DecidableE
   calc Fintype.card P = ∑ _i : P, (1 : ℕ) := by simp
     _ ≤ ∑ i : P, ∑ r ∈ Finset.range R, ∑ j : P, msgCount (omissionSent π sched₀ x r j i) := by
         refine Finset.sum_le_sum fun i _ => ?_
-        obtain ⟨r, hr, j, hmsg⟩ := hrecv sched₀ hF0 x i (by simp [sched₀])
+        let r : ℕ := Classical.choose (hr_ex i)
+        have hspec := Classical.choose_spec (hr_ex i)
+        obtain ⟨j, hmsg⟩ := hspec
+        have hr : r < R := by
+          have hle : r + 1 ≤ R := Finset.le_sup (f := fun i' : P =>
+            Classical.choose (hr_ex i') + 1) (mem_univ i)
+          omega
         have hsent : omissionSent π sched₀ x r j i ≠ none := by
-          simpa [omissionRecv_eq_ite, sched₀] using hmsg
+          simpa [r, omissionRecv_eq_ite, sched₀] using hmsg
         have hmc : 1 ≤ msgCount (omissionSent π sched₀ x r j i) := by
           cases h : omissionSent π sched₀ x r j i with
           | none => exact (hsent h).elim
@@ -92,19 +104,19 @@ theorem dissemination_lower_bound_linear {P S M : Type*} [Fintype P] [DecidableE
         omega
 
 /-- Quadratic lower bound (`Ω(f²)`) in Appendix A (`main.tex:1178-1190`): via the Dolev-Reischuk
-omission-isolation argument, there exists an execution with `|F| ≤ f` sending at least `f² / 4`
-correct messages. -/
+omission-isolation argument, there exists an execution with `|F| ≤ f` and a finite round horizon `R`
+sending at least `f² / 4` correct messages. -/
 theorem dissemination_lower_bound_quadratic {P S M : Type*} [Fintype P] [DecidableEq P]
-    (π : Protocol P S (Option M)) {f R : ℕ} (hf : f + 1 < Fintype.card P)
+    (π : Protocol P S (Option M)) {f : ℕ} (hf : f + 1 < Fintype.card P)
     (hrecv : ∀ (sched : OmissionSchedule P), sched.faulty.card ≤ f →
       ∀ (x : P → Bool) (i : P), i ∉ sched.faulty →
-        ∃ r < R, ∃ j : P, omissionRecv π sched x r j i ≠ none)
+        ∃ r : ℕ, ∃ j : P, omissionRecv π sched x r j i ≠ none)
     (x : P → Bool) :
-    ∃ sched : OmissionSchedule P, sched.faulty.card ≤ f ∧
+    ∃ (sched : OmissionSchedule P) (R : ℕ), sched.faulty.card ≤ f ∧
       f ^ 2 ≤ 4 * omissionCorrectMessagesSent π sched x R := by
   classical
   rcases Nat.eq_zero_or_pos f with rfl | hf_pos
-  · exact ⟨⟨∅, fun _ _ _ => true, fun _ _ _ => true⟩, by simp, by simp⟩
+  · exact ⟨⟨∅, fun _ _ _ => true, fun _ _ _ => true⟩, 0, by simp, by simp⟩
   let a : ℕ := (f + 1) / 2
   let b : ℕ := f / 2
   have ha_le_n : a ≤ (univ : Finset P).card := by
@@ -116,11 +128,14 @@ theorem dissemination_lower_bound_quadratic {P S M : Type*} [Fintype P] [Decidab
     ⟨P₁, fun _ _ _ => false, fun _ _ i => decide (i ∉ P₁)⟩
   have hF₁ : sched₁.faulty.card ≤ f := by simp only [sched₁, hP₁_card]; omega
   -- For each `p ∈ P₁`, let `senders p` be the distinct processors in `P₂ = univ \ P₁` that send
-  -- at least one message to `p` during rounds `< R` in `E₁`.
+  -- at least one message to `p` in `E₁`.
   let senders (p : P) : Finset P :=
-    univ.filter (fun j : P => j ∉ P₁ ∧ ∃ r ∈ Finset.range R, omissionSent π sched₁ x r j p ≠ none)
+    univ.filter (fun j : P => j ∉ P₁ ∧ ∃ r : ℕ, omissionSent π sched₁ x r j p ≠ none)
   by_cases hall : ∀ p ∈ P₁, b + 1 ≤ (senders p).card
-  · refine ⟨sched₁, hF₁, ?_⟩
+  · let roundOf (p j : P) : ℕ :=
+      if h : ∃ r : ℕ, omissionSent π sched₁ x r j p ≠ none then Nat.find h + 1 else 0
+    let R : ℕ := Finset.univ.sup (fun p : P => Finset.univ.sup (fun j : P => roundOf p j))
+    refine ⟨sched₁, R, hF₁, ?_⟩
     have hsum_comm : omissionCorrectMessagesSent π sched₁ x R =
         ∑ i : P, ∑ j ∈ univ.filter (· ∉ P₁), ∑ r ∈ Finset.range R,
           msgCount (omissionSent π sched₁ x r j i) := by
@@ -148,14 +163,25 @@ theorem dissemination_lower_bound_quadratic {P S M : Type*} [Fintype P] [Decidab
               _ ≤ ∑ j ∈ senders p, ∑ r ∈ Finset.range R,
                     msgCount (omissionSent π sched₁ x r j p) := by
                   refine Finset.sum_le_sum fun j hj => ?_
-                  obtain ⟨_, r, hr, hne⟩ := (mem_filter.mp hj).2
+                  have hex : ∃ r : ℕ, omissionSent π sched₁ x r j p ≠ none :=
+                    (mem_filter.mp hj).2.2
+                  let r : ℕ := Nat.find hex
+                  have hne : omissionSent π sched₁ x r j p ≠ none := Nat.find_spec hex
+                  have hr : r < R := by
+                    have h1 : r + 1 ≤ roundOf p j := by simp [roundOf, hex, r]
+                    have h2 : roundOf p j ≤ Finset.univ.sup (fun j' : P => roundOf p j') :=
+                      Finset.le_sup (f := fun j' : P => roundOf p j') (mem_univ j)
+                    have h3 : Finset.univ.sup (fun j' : P => roundOf p j') ≤ R :=
+                      Finset.le_sup (f := fun p' : P =>
+                        Finset.univ.sup (fun j' : P => roundOf p' j')) (mem_univ p)
+                    omega
                   have hmc : 1 ≤ msgCount (omissionSent π sched₁ x r j p) := by
                     cases h : omissionSent π sched₁ x r j p with
                     | none => exact (hne h).elim
                     | some _ => simp
                   exact hmc.trans (Finset.single_le_sum
                     (f := fun r' => msgCount (omissionSent π sched₁ x r' j p))
-                    (fun _ _ => Nat.zero_le _) hr)
+                    (fun _ _ => Nat.zero_le _) (Finset.mem_range.mpr hr))
               _ ≤ ∑ j ∈ univ.filter (· ∉ P₁), ∑ r ∈ Finset.range R,
                     msgCount (omissionSent π sched₁ x r j p) :=
                   Finset.sum_le_sum_of_subset hsub
@@ -185,6 +211,8 @@ theorem dissemination_lower_bound_quadratic {P S M : Type*} [Fintype P] [Decidab
       ⟨F₂,
         fun _ _ i => decide (i ∉ P₁),
         fun _ j i => if j ∈ P₁ then decide (i ∉ P₁) else decide (i ≠ p)⟩
+    obtain ⟨rStar, jStar, hmsg⟩ := hrecv sched₂ hF₂_card x p hp_not_F₂
+    let R : ℕ := rStar + 1
     -- Prove by induction on `r ≤ R` that `E₂` has the exact same local states as `E₁`, AND that
     -- `p` receives NO messages during rounds `< R` in `E₂`.
     have hind : ∀ r ≤ R,
@@ -213,7 +241,7 @@ theorem dissemination_lower_bound_quadratic {P S M : Type*} [Fintype P] [Decidab
                   by_contra hne
                   apply hjS
                   simp only [senders, mem_filter, mem_univ, true_and]
-                  exact ⟨hjP₁, r, Finset.mem_range.mpr hrlt, hne⟩
+                  exact ⟨hjP₁, r, hne⟩
                 have hsend1 : π.send r j (omissionState π sched₁ x r j) p = none := by
                   simpa [omissionSent_eq_ite, sched₁, hjp, hjP₁] using hsent1
                 simp only [omissionRecv_eq_ite, omissionSent_eq_ite, hst_prev j, hsend1]
@@ -249,35 +277,47 @@ theorem dissemination_lower_bound_quadratic {P S M : Type*} [Fintype P] [Decidab
         · rcases Nat.lt_succ_iff_lt_or_eq.mp hr' with hlt | rfl
           · exact hrecv_prev r' hlt j
           · exact hrecv_p j
-    obtain ⟨r, hr, j, hmsg⟩ := hrecv sched₂ hF₂_card x p hp_not_F₂
-    exact hmsg ((hind R le_rfl).2 r hr j)
+    exact hmsg ((hind R le_rfl).2 rStar (Nat.lt_succ_self rStar) jStar)
 
-/-- **Theorem (`\label{DRmempool}`, `main.tex:1172-1190`)**: in the omission-fault setting
+private theorem omissionCorrectMessagesSent_mono {P S M : Type*} [Fintype P] [DecidableEq P]
+    (π : Protocol P S (Option M)) (sched : OmissionSchedule P) (x : P → Bool) {R₁ R₂ : ℕ}
+    (hR : R₁ ≤ R₂) :
+    omissionCorrectMessagesSent π sched x R₁ ≤ omissionCorrectMessagesSent π sched x R₂ := by
+  rw [omissionCorrectMessagesSent_eq_sum, omissionCorrectMessagesSent_eq_sum]
+  exact Finset.sum_le_sum_of_subset (Finset.range_mono hR)
+
+/-- **Theorem 7 (`main.tex:1172-1190`)**: in the omission-fault setting
 (including authenticated protocols with `M = AuthMsg P`) with `f < n - 1`, any deterministic
-protocol ensuring every correct processor receives at least one message in every execution has
-worst-case message complexity `Ω(n + f²)` (explicitly `n + f² ≤ 5 * M`). -/
+protocol ensuring every correct processor eventually receives at least one message in every
+execution has worst-case message complexity `Ω(n + f²)` (explicitly, there exist an execution
+and finite round horizon `R` with `n + f² ≤ 5 * M`). -/
 theorem thm_dissemination_lower_bound {P S M : Type*} [Fintype P] [DecidableEq P]
-    (π : Protocol P S (Option M)) {f R : ℕ} (hf : f + 1 < Fintype.card P)
+    (π : Protocol P S (Option M)) {f : ℕ} (hf : f + 1 < Fintype.card P)
     (hrecv : ∀ (sched : OmissionSchedule P), sched.faulty.card ≤ f →
       ∀ (x : P → Bool) (i : P), i ∉ sched.faulty →
-        ∃ r < R, ∃ j : P, omissionRecv π sched x r j i ≠ none)
+        ∃ r : ℕ, ∃ j : P, omissionRecv π sched x r j i ≠ none)
     (x : P → Bool) :
-    ∃ sched : OmissionSchedule P, sched.faulty.card ≤ f ∧
+    ∃ (sched : OmissionSchedule P) (R : ℕ), sched.faulty.card ≤ f ∧
       Fintype.card P + f ^ 2 ≤ 5 * omissionCorrectMessagesSent π sched x R := by
   let sched₀ : OmissionSchedule P := ⟨∅, fun _ _ _ => true, fun _ _ _ => true⟩
+  obtain ⟨R₀, hlin₀⟩ := dissemination_lower_bound_linear π hrecv x
+  obtain ⟨sched₁, R₁, hF₁, hquad₁⟩ := dissemination_lower_bound_quadratic π hf hrecv x
+  let R : ℕ := max R₀ R₁
   have hlin : Fintype.card P ≤ omissionCorrectMessagesSent π sched₀ x R :=
-    dissemination_lower_bound_linear π hrecv x
-  obtain ⟨sched₁, hF₁, hquad⟩ := dissemination_lower_bound_quadratic π hf hrecv x
+    hlin₀.trans (omissionCorrectMessagesSent_mono π sched₀ x (le_max_left R₀ R₁))
+  have hquad : f ^ 2 ≤ 4 * omissionCorrectMessagesSent π sched₁ x R :=
+    hquad₁.trans (Nat.mul_le_mul_left 4
+      (omissionCorrectMessagesSent_mono π sched₁ x (le_max_right R₀ R₁)))
   by_cases hcmp :
       omissionCorrectMessagesSent π sched₁ x R ≤ omissionCorrectMessagesSent π sched₀ x R
-  · exact ⟨sched₀, by simp [sched₀], by omega⟩
-  · exact ⟨sched₁, hF₁, by omega⟩
+  · exact ⟨sched₀, R, by simp [sched₀], by omega⟩
+  · exact ⟨sched₁, R, hF₁, by omega⟩
 
-/-! ### Appendix B: Reaching Univalency Requires `Ω(f)` Messages (`\label{fbound}`,
-`main.tex:1193-1211`) -/
+/-! ### Appendix B: Reaching Univalency Requires `Ω(f)` Messages (`main.tex:1193-1211`) -/
 
 /-- Second-phase protocol `P₂` starting from intermediate output states `S₁` produced by `P₁`
-(`main.tex:1198`). -/
+(`main.tex:163, 1198`). `output` returns `none` for non-output states and `some b` for output
+states deciding `b`. -/
 @[ext]
 structure CrashPhase2 (P S₁ S₂ M₂ : Type*) where
   /-- Maps each processor's intermediate output state from `P₁` to its initial `P₂` state. -/
@@ -286,8 +326,8 @@ structure CrashPhase2 (P S₁ S₂ M₂ : Type*) where
   send : ℕ → P → S₂ → P → Option M₂
   /-- Deterministic state transition of `P₂` at round `r`. -/
   update : ℕ → P → S₂ → (P → Option M₂) → S₂
-  /-- Boolean BA decision extracted from `i`'s state at termination of `P₂`. -/
-  output : P → S₂ → Bool
+  /-- Output-state classifier (`none` = not yet an output state, `some b` = outputs `b`). -/
+  output : P → S₂ → Option Bool
 
 /-- Local states during the second phase `P₂` (running at global rounds `tStar + r`) after `P₁`
 executes for `tStar` rounds under crash schedule `sched` (`main.tex:1198`). -/
@@ -304,12 +344,13 @@ executes for `tStar` rounds under crash schedule `sched` (`main.tex:1198`). -/
             P₂.send r j (phase2State P₁ P₂ tStar sched x r j) i
           else none)
 
-/-- Final Boolean output of processor `i` after executing `P₁` for `tStar` rounds followed by `P₂`
-for `R₂` rounds under crash schedule `sched`. -/
-@[expose] def phase2Decision {P S₁ S₂ M₁ M₂ : Type*} [DecidableEq P]
-    (P₁ : Protocol P S₁ (Option M₁)) (P₂ : CrashPhase2 P S₁ S₂ M₂) (tStar R₂ : ℕ)
-    (sched : CrashSchedule P) (x : P → Bool) (i : P) : Bool :=
-  P₂.output i (phase2State P₁ P₂ tStar sched x R₂ i)
+/-- Processor `i` first reaches an output state of `P₂` at round `r` with output `b`
+(`main.tex:163`). -/
+@[expose] def phase2OutputsAt {P S₁ S₂ M₁ M₂ : Type*} [DecidableEq P]
+    (P₁ : Protocol P S₁ (Option M₁)) (P₂ : CrashPhase2 P S₁ S₂ M₂) (tStar : ℕ)
+    (sched : CrashSchedule P) (x : P → Bool) (i : P) (r : ℕ) (b : Bool) : Prop :=
+  P₂.output i (phase2State P₁ P₂ tStar sched x r i) = some b ∧
+    ∀ r' < r, P₂.output i (phase2State P₁ P₂ tStar sched x r' i) = none
 
 /-- Two crash schedules agree throughout the first `tStar` rounds (`P₁`), so they produce identical
 `P₁` executions while potentially differing in crashes occurring during `P₂`. -/
@@ -321,21 +362,26 @@ for `R₂` rounds under crash schedule `sched`. -/
     (i ∈ sched₂.faulty ∧ sched₂.crashTime i ≤ r))
 
 /-- Two-phase crash-fault univalency specification (`main.tex:1198`): executing `P₁` for `tStar`
-rounds fixes a single value `v : Bool` that every valid continuation of `P₂` (for `R₂` rounds)
-outputs at all correct processors, and the combined execution satisfies BA Validity. -/
+rounds fixes a single value `v : Bool` that every valid continuation of `P₂` causes all correct
+processors to output (upon first reaching an output state), and the combined execution satisfies BA
+Termination and Validity. -/
 structure AchievesCrashUnivalency {P S₁ S₂ M₁ M₂ : Type*} [DecidableEq P]
     (P₁ : Protocol P S₁ (Option M₁)) (P₂ : CrashPhase2 P S₁ S₂ M₂)
-    (f tStar R₂ : ℕ) : Prop where
+    (f tStar : ℕ) : Prop where
+  /-- Termination: every correct processor eventually reaches an output state of `P₂`. -/
+  termination : ∀ (sched : CrashSchedule P), sched.faulty.card ≤ f →
+    ∀ (x : P → Bool) (i : P), i ∉ sched.faulty →
+      ∃ r : ℕ, P₂.output i (phase2State P₁ P₂ tStar sched x r i) ≠ none
   /-- Univalency: every `P₁` execution determines a unique value `v` output by all correct
   processors in every valid continuation of `P₂`. -/
   univalency : ∀ (sched₁ : CrashSchedule P), sched₁.faulty.card ≤ f → ∀ (x : P → Bool),
     ∃ v : Bool, ∀ (sched : CrashSchedule P), sched.faulty.card ≤ f →
       CrashSchedulesAgreeBefore tStar sched₁ sched →
-      ∀ i ∉ sched.faulty, phase2Decision P₁ P₂ tStar R₂ sched x i = v
+      ∀ i ∉ sched.faulty, ∀ r b, phase2OutputsAt P₁ P₂ tStar sched x i r b → b = v
   /-- BA Validity of the combined `(P₁, P₂)` execution. -/
   validity : ∀ (sched : CrashSchedule P), sched.faulty.card ≤ f →
-    ∀ (x : P → Bool) (b : Bool), (∀ i ∉ sched.faulty, x i = b) →
-      ∀ i ∉ sched.faulty, phase2Decision P₁ P₂ tStar R₂ sched x i = b
+    ∀ (x : P → Bool) (b₀ : Bool), (∀ i ∉ sched.faulty, x i = b₀) →
+      ∀ i ∉ sched.faulty, ∀ r b, phase2OutputsAt P₁ P₂ tStar sched x i r b → b = b₀
 
 /-- Set of correct processors that send or receive at least one message during the `tStar` rounds
 of `P₁` under crash schedule `sched` (`main.tex:1201-1203`). -/
@@ -384,14 +430,29 @@ private theorem exists_transition_bool {k : ℕ} (g : ℕ → Bool)
     · obtain ⟨m, hm, hm0, hm1⟩ := ih hgk
       exact ⟨m, Nat.lt_succ_of_lt hm, hm0, hm1⟩
 
-/-- **Active-processor lower bound in Appendix B (`\label{fbound}`, `main.tex:1201-1210`)**: for
+private theorem exists_phase2OutputsAt {P S₁ S₂ M₁ M₂ : Type*} [DecidableEq P]
+    {P₁ : Protocol P S₁ (Option M₁)} {P₂ : CrashPhase2 P S₁ S₂ M₂} {f tStar : ℕ}
+    (huniv : AchievesCrashUnivalency P₁ P₂ f tStar)
+    {sched : CrashSchedule P} (hF : sched.faulty.card ≤ f)
+    (x : P → Bool) {i : P} (hi : i ∉ sched.faulty) :
+    ∃ r b, phase2OutputsAt P₁ P₂ tStar sched x i r b := by
+  classical
+  have hex := huniv.termination sched hF x i hi
+  let r₀ : ℕ := Nat.find hex
+  have hne : P₂.output i (phase2State P₁ P₂ tStar sched x r₀ i) ≠ none := Nat.find_spec hex
+  obtain ⟨b, hb⟩ := Option.ne_none_iff_exists'.mp hne
+  have hmin : ∀ r' < r₀, P₂.output i (phase2State P₁ P₂ tStar sched x r' i) = none :=
+    fun r' hr' => not_not.mp (Nat.find_min hex hr')
+  exact ⟨r₀, b, hb, hmin⟩
+
+/-- **Active-processor lower bound in Appendix B (`main.tex:1201-1210`)**: for
 `0 < f < n`, if `P₁` achieves crash-fault univalency for BA with `P₂`, then in at least one of the
 two fault-free executions (`all-0` or `all-1`), at least `f / 2` correct processors send or receive
 a message during `P₁`. -/
 theorem thm_univalency_active_lower_bound {P S₁ S₂ M₁ M₂ : Type*} [Fintype P] [DecidableEq P]
-    (P₁ : Protocol P S₁ (Option M₁)) (P₂ : CrashPhase2 P S₁ S₂ M₂) {f tStar R₂ : ℕ}
+    (P₁ : Protocol P S₁ (Option M₁)) (P₂ : CrashPhase2 P S₁ S₂ M₂) {f tStar : ℕ}
     (hf_lt : f < Fintype.card P)
-    (huniv : AchievesCrashUnivalency P₁ P₂ f tStar R₂) :
+    (huniv : AchievesCrashUnivalency P₁ P₂ f tStar) :
     let sched₀ : CrashSchedule P := ⟨∅, fun _ => 0, fun _ _ => false⟩
     f ≤ 2 * (crashActiveProcessors P₁ sched₀ (fun _ => false) tStar).card ∨
     f ≤ 2 * (crashActiveProcessors P₁ sched₀ (fun _ => true) tStar).card := by
@@ -485,27 +546,31 @@ theorem thm_univalency_active_lower_bound {P S₁ S₂ M₁ M₂ : Type*} [Finty
   -- Choose the unique univalent value `val m` for each `(schedA, xHyb m)`.
   have hval_ex : ∀ m : ℕ, ∃ v : Bool, ∀ (sched : CrashSchedule P), sched.faulty.card ≤ f →
       CrashSchedulesAgreeBefore tStar schedA sched →
-      ∀ i ∉ sched.faulty, phase2Decision P₁ P₂ tStar R₂ sched (xHyb m) i = v :=
+      ∀ i ∉ sched.faulty, ∀ r b, phase2OutputsAt P₁ P₂ tStar sched (xHyb m) i r b → b = v :=
     fun m => huniv.univalency schedA hA_le_f (xHyb m)
   let val (m : ℕ) : Bool := Classical.choose (hval_ex m)
   have hval_spec : ∀ m (sched : CrashSchedule P), sched.faulty.card ≤ f →
       CrashSchedulesAgreeBefore tStar schedA sched →
-      ∀ i ∉ sched.faulty, phase2Decision P₁ P₂ tStar R₂ sched (xHyb m) i = val m :=
+      ∀ i ∉ sched.faulty, ∀ r b,
+        phase2OutputsAt P₁ P₂ tStar sched (xHyb m) i r b → b = val m :=
     fun m => Classical.choose_spec (hval_ex m)
   have hAgreeRefl : CrashSchedulesAgreeBefore tStar schedA schedA :=
     ⟨fun _ _ _ _ => Iff.rfl, fun _ _ _ => Iff.rfl⟩
   obtain ⟨qB, hqB⟩ := Finset.card_pos.mp hB_pos
   have hqB_notA : qB ∉ A := (mem_sdiff.mp hqB).2
   have hval0 : val 0 = false := by
-    have h1 := hval_spec 0 schedA hA_le_f hAgreeRefl qB hqB_notA
-    have h2 := huniv.validity schedA hA_le_f (xHyb 0) false (fun _ _ => by simp [xHyb]) qB hqB_notA
+    obtain ⟨r, b, hout⟩ := exists_phase2OutputsAt huniv hA_le_f (xHyb 0) hqB_notA
+    have h1 := hval_spec 0 schedA hA_le_f hAgreeRefl qB hqB_notA r b hout
+    have h2 := huniv.validity schedA hA_le_f (xHyb 0) false (fun _ _ => by simp [xHyb])
+      qB hqB_notA r b hout
     exact h1.symm.trans h2
   have hvalK : val L.length = true := by
-    have h1 := hval_spec L.length schedA hA_le_f hAgreeRefl qB hqB_notA
+    obtain ⟨r, b, hout⟩ := exists_phase2OutputsAt huniv hA_le_f (xHyb L.length) hqB_notA
+    have h1 := hval_spec L.length schedA hA_le_f hAgreeRefl qB hqB_notA r b hout
     have h2 := huniv.validity schedA hA_le_f (xHyb L.length) true (fun i hi => by
       have hiB : i ∈ B := mem_sdiff.mpr ⟨mem_univ i, hi⟩
       have hiL : i ∈ L := (Finset.mem_toList).mpr hiB
-      simp [xHyb, hiL]) qB hqB_notA
+      simp [xHyb, hiL]) qB hqB_notA r b hout
     exact h1.symm.trans h2
   obtain ⟨m, hm_lt, hval_m, hval_m1⟩ := exists_transition_bool val hval0 hvalK
   -- Let `pStar = L[m]` be the unique processor whose input changes at step `m`.
@@ -583,24 +648,26 @@ theorem thm_univalency_active_lower_bound {P S₁ S₂ M₁ M₂ : Type*} [Finty
   have hFext_lt : Fext.card < (univ : Finset P).card := by
     rw [card_univ]; exact lt_of_le_of_lt hFext_card hf_lt
   obtain ⟨q₀, _, hq₀⟩ := Finset.exists_mem_notMem_of_card_lt_card hFext_lt
-  have hd_m : phase2Decision P₁ P₂ tStar R₂ schedExt (xHyb m) q₀ = false :=
-    (hval_spec m schedExt hFext_card hAgreeExt q₀ hq₀).trans hval_m
-  have hd_m1 : phase2Decision P₁ P₂ tStar R₂ schedExt (xHyb (m + 1)) q₀ = true :=
-    (hval_spec (m + 1) schedExt hFext_card hAgreeExt q₀ hq₀).trans hval_m1
-  have hd_eq : phase2Decision P₁ P₂ tStar R₂ schedExt (xHyb m) q₀ =
-      phase2Decision P₁ P₂ tStar R₂ schedExt (xHyb (m + 1)) q₀ := by
-    simp only [phase2Decision, hp2_eq R₂ q₀ hq₀]
-  rw [hd_m, hd_m1] at hd_eq
-  cases hd_eq
+  obtain ⟨r₀, b₀, hout₀⟩ := exists_phase2OutputsAt huniv hFext_card (xHyb m) hq₀
+  have hb₀_false : b₀ = false :=
+    (hval_spec m schedExt hFext_card hAgreeExt q₀ hq₀ r₀ b₀ hout₀).trans hval_m
+  have hout₁ : phase2OutputsAt P₁ P₂ tStar schedExt (xHyb (m + 1)) q₀ r₀ b₀ := by
+    refine ⟨?_, fun r' hr' => ?_⟩
+    · rw [← hp2_eq r₀ q₀ hq₀]; exact hout₀.1
+    · rw [← hp2_eq r' q₀ hq₀]; exact hout₀.2 r' hr'
+  have hb₀_true : b₀ = true :=
+    (hval_spec (m + 1) schedExt hFext_card hAgreeExt q₀ hq₀ r₀ b₀ hout₁).trans hval_m1
+  rw [hb₀_false] at hb₀_true
+  cases hb₀_true
 
-/-- **Theorem (`\label{fbound}`, `main.tex:1193-1211`)**: in the crash-fault setting with
+/-- **Appendix B Lower Bound (`main.tex:1193-1211`)**: in the crash-fault setting with
 `0 < f < n`, any protocol `P₁` achieving univalency for BA with a dissemination phase `P₂` has
 message complexity `Ω(f)` (explicitly, there exists a fault-free execution sending at least `f / 4`
 messages). -/
 theorem thm_univalency_lower_bound {P S₁ S₂ M₁ M₂ : Type*} [Fintype P] [DecidableEq P]
-    (P₁ : Protocol P S₁ (Option M₁)) (P₂ : CrashPhase2 P S₁ S₂ M₂) {f tStar R₂ : ℕ}
+    (P₁ : Protocol P S₁ (Option M₁)) (P₂ : CrashPhase2 P S₁ S₂ M₂) {f tStar : ℕ}
     (hf_lt : f < Fintype.card P)
-    (huniv : AchievesCrashUnivalency P₁ P₂ f tStar R₂) :
+    (huniv : AchievesCrashUnivalency P₁ P₂ f tStar) :
     ∃ (sched : CrashSchedule P) (x : P → Bool), sched.faulty.card ≤ f ∧
       f ≤ 4 * crashCorrectMessagesSent P₁ sched x tStar := by
   classical
@@ -699,7 +766,7 @@ theorem nonvacuity_solvesEpsilonBA :
     solvesEpsilonBA_of_solvesByzantineAgreement (by norm_num) (by simp; norm_num) (by simp)
       (basicPhaseKing_solvesByzantineAgreement (by simp) leaders)⟩
 
-/-- Non-degenerate joint-hypothesis witness for `SolvesExtractableBA` and Proposition 2:
+/-- Non-degenerate joint-hypothesis witness for `SolvesExtractableBA` and Proposition 4:
 instantiating Theorem 2 (`thm_extractable_ba_all_f`) on `Fin 5` with `f = 1` and `ε = 1/12` yields
 a finitely terminating authenticated Extractable BA protocol tolerating `f = 1` fault. -/
 theorem nonvacuity_solvesExtractableBA :
@@ -713,12 +780,12 @@ theorem nonvacuity_solvesExtractableBA :
 /-- Non-degenerate joint-hypothesis witness for Appendix A (`thm_dissemination_lower_bound`):
 on `Fin 4` with `f = 2` (`f + 1 < 4`), the 1-round all-to-all protocol satisfies `hrecv`. -/
 theorem nonvacuity_dissemination_lower_bound :
-    let π : Protocol (Fin 4) Unit (Option Unit) :=
-      ⟨fun _ _ => (), fun _ _ _ _ => some (), fun _ _ _ _ => (), fun _ _ => false⟩
+    let π : Protocol (Fin 4) Bool (Option Bool) :=
+      ⟨fun _ b => b, fun _ _ st _ => some st, fun _ _ st _ => st, fun _ st => st⟩
     2 + 1 < Fintype.card (Fin 4) ∧
     ∀ (sched : OmissionSchedule (Fin 4)), sched.faulty.card ≤ 2 →
       ∀ (x : Fin 4 → Bool) (i : Fin 4), i ∉ sched.faulty →
-        ∃ r < 1, ∃ j : Fin 4, omissionRecv π sched x r j i ≠ none := by
+        ∃ r : ℕ, ∃ j : Fin 4, omissionRecv π sched x r j i ≠ none := by
   intro π
   refine ⟨by simp, fun sched hF x i hi => ?_⟩
   have hlt : (insert i sched.faulty).card < (univ : Finset (Fin 4)).card := by
@@ -726,31 +793,33 @@ theorem nonvacuity_dissemination_lower_bound :
   obtain ⟨j, _, hj⟩ := Finset.exists_mem_notMem_of_card_lt_card hlt
   have hji : j ≠ i := fun h => hj (by rw [h]; exact mem_insert_self i _)
   have hjF : j ∉ sched.faulty := fun h => hj (mem_insert_of_mem h)
-  exact ⟨0, Nat.zero_lt_one, j, by simp [omissionRecv_eq_ite, omissionSent_eq_ite, hi, hji, hjF, π]⟩
+  exact ⟨0, j, by simp [omissionRecv_eq_ite, omissionSent_eq_ite, hi, hji, hjF, π]⟩
 
 /-- Non-degenerate joint-hypothesis witness for Appendix B (`AchievesCrashUnivalency` and
-`thm_univalency_lower_bound`): 2-round FloodSet on `Fin 4` with `f = 1` (`0 < 1 < 4`), `tStar = 2`,
-`R₂ = 0`. -/
+`thm_univalency_lower_bound`): 2-round FloodSet on `Fin 4` with `f = 1` (`0 < 1 < 4`),
+`tStar = 2`. -/
 theorem nonvacuity_achievesCrashUnivalency :
     0 < (1 : ℕ) ∧ (1 : ℕ) < Fintype.card (Fin 4) ∧
     ∃ (S₁ S₂ M₁ M₂ : Type) (P₁ : Protocol (Fin 4) S₁ (Option M₁))
       (P₂ : CrashPhase2 (Fin 4) S₁ S₂ M₂),
-      AchievesCrashUnivalency P₁ P₂ 1 2 0 := by
+      AchievesCrashUnivalency P₁ P₂ 1 2 := by
   classical
   refine ⟨by omega, by simp, Finset (Fin 4 × Bool), Finset (Fin 4 × Bool),
-    Finset (Fin 4 × Bool), Unit, ?_⟩
+    Finset (Fin 4 × Bool), Bool, ?_⟩
   let P₁ : Protocol (Fin 4) (Finset (Fin 4 × Bool)) (Option (Finset (Fin 4 × Bool))) :=
     { init := fun i b => {(i, b)}
       send := fun _ _ st _ => some st
       update := fun _ _ st m => st ∪ univ.biUnion (fun j => (m j).getD ∅)
       output := fun _ _ => false }
-  let P₂ : CrashPhase2 (Fin 4) (Finset (Fin 4 × Bool)) (Finset (Fin 4 × Bool)) Unit :=
+  let P₂ : CrashPhase2 (Fin 4) (Finset (Fin 4 × Bool)) (Finset (Fin 4 × Bool)) Bool :=
     { init := fun _ s => s
       send := fun _ _ _ _ => none
       update := fun _ _ s _ => s
-      output := fun _ s =>
-        decide ((s.filter (fun p => p.2 = false)).card < (s.filter (fun p => p.2 = true)).card) }
-  refine ⟨P₁, P₂, ?_, ?_⟩
+      output := fun _ s => some
+        (decide ((s.filter (fun p => p.2 = false)).card < (s.filter (fun p => p.2 = true)).card)) }
+  refine ⟨P₁, P₂, ?_, ?_, ?_⟩
+  · intro sched hF x i hi
+    exact ⟨0, by simp [P₂]⟩
   · -- Univalency: after `tStar = 2` rounds of FloodSet with `|F| ≤ 1`, all correct processors
     -- hold the EXACT same state set `S*` (which depends only on `P₁`'s prefix).
     intro sched₁ hF₁ x
@@ -851,9 +920,18 @@ theorem nonvacuity_achievesCrashUnivalency :
     have hlt1 : sched₁.faulty.card < (univ : Finset (Fin 4)).card := by
       rw [card_univ, Fintype.card_fin]; omega
     obtain ⟨i₀, _, hi₀⟩ := Finset.exists_mem_notMem_of_card_lt_card hlt1
-    refine ⟨P₂.output i₀ (crashState P₁ sched₁ x 2 i₀), fun sched hF hagree i hi => ?_⟩
-    -- Notice `phase2Decision` with `R₂ = 0` is `P₂.output i (crashState P₁ sched x 2 i)`.
-    change P₂.output i (crashState P₁ sched x 2 i) = P₂.output i₀ (crashState P₁ sched₁ x 2 i₀)
+    let dec : Finset (Fin 4 × Bool) → Bool := fun s =>
+      decide ((s.filter (fun p => p.2 = false)).card < (s.filter (fun p => p.2 = true)).card)
+    refine ⟨dec (crashState P₁ sched₁ x 2 i₀), fun sched hF hagree i hi r b hout => ?_⟩
+    have hr0 : r = 0 := by
+      by_contra hne
+      have h0 := hout.2 0 (Nat.pos_of_ne_zero hne)
+      simp [P₂] at h0
+    subst hr0
+    have hb_eq : b = dec (crashState P₁ sched x 2 i) := by
+      have hout1 := hout.1
+      simp only [phase2State, P₂, Option.some.injEq] at hout1
+      exact hout1.symm
     -- `crashState` at round `2` agrees between `sched` and `sched₁`!
     -- Pick a common processor `k` correct in BOTH `sched₁` and `sched` (`|F₁ ∪ F| ≤ 2 < 4`).
     have hlt2 : (sched₁.faulty ∪ sched.faulty).card < (univ : Finset (Fin 4)).card := by
@@ -867,13 +945,22 @@ theorem nonvacuity_achievesCrashUnivalency :
       (crashState_eq_of_agreeBefore P₁ hagree x 2 le_rfl k).symm
     have h3 : crashState P₁ sched₁ x 2 k = crashState P₁ sched₁ x 2 i₀ :=
       hcore sched₁ hF₁ k hk1 i₀ hi₀
-    rw [h1, h2, h3]
-  · -- Validity: every correct `i` holds `(u, b)` for all `≥ 3` correct `u` and at most `1` faulty
-    -- pair `(c, x c)`, so the strict majority bit in `crashState P₁ sched x 2 i` is `b`.
-    intro sched hF x b hb i hi
+    rw [hb_eq, h1, h2, h3]
+  · -- Validity: every correct `i` holds `(u, b₀)` for all `≥ 3` correct `u` and at most `1` faulty
+    -- pair `(c, x c)`, so the strict majority bit in `crashState P₁ sched x 2 i` is `b₀`.
+    intro sched hF x b₀ hb₀ i hi r b hout
+    have hr0 : r = 0 := by
+      by_contra hne
+      have h0 := hout.2 0 (Nat.pos_of_ne_zero hne)
+      simp [P₂] at h0
+    subst hr0
     let S := crashState P₁ sched x 2 i
-    change P₂.output i S = b
-    have hcorr_in : ∀ u ∉ sched.faulty, (u, b) ∈ S := by
+    have hb_eq : b = decide
+        ((S.filter (fun p => p.2 = false)).card < (S.filter (fun p => p.2 = true)).card) := by
+      have hout1 := hout.1
+      simp only [phase2State, P₂, Option.some.injEq] at hout1
+      exact hout1.symm
+    have hcorr_in : ∀ u ∉ sched.faulty, (u, b₀) ∈ S := by
       intro u hu
       have hi2 : S = crashState P₁ sched x 1 i ∪
           univ.biUnion (fun k => (if crashCanSend sched 1 k i then
@@ -887,11 +974,11 @@ theorem nonvacuity_achievesCrashUnivalency :
         simp [crashState_succ, crashSent_eq_ite, P₁, hi]
       rw [hi1, mem_union]
       by_cases hui : u = i
-      · subst hui; left; simp [hb u hu]
+      · subst hui; left; simp [hb₀ u hu]
       · right
         refine mem_biUnion.mpr ⟨u, mem_univ u, ?_⟩
         have hcs : crashCanSend sched 0 u i := ⟨hui, Or.inl hu⟩
-        simp [hcs, hb u hu]
+        simp [hcs, hb₀ u hu]
     have hvalid_pair : ∀ e ∈ S, e.2 = x e.1 := by
       have hinv : ∀ r : ℕ, ∀ p : Fin 4, ∀ e ∈ crashState P₁ sched x r p, e.2 = x e.1 := by
         intro r
@@ -912,9 +999,9 @@ theorem nonvacuity_achievesCrashUnivalency :
               · exact ih k e hk
               · simp at hk
       exact hinv 2 i
-    have hge3 : 3 ≤ (S.filter (fun p => p.2 = b)).card := by
+    have hge3 : 3 ≤ (S.filter (fun p => p.2 = b₀)).card := by
       have hsub : (univ.filter (fun u : Fin 4 => u ∉ sched.faulty)).map
-          ⟨fun u => (u, b), fun _ _ h => (Prod.mk.inj h).1⟩ ⊆ S.filter (fun p => p.2 = b) := by
+          ⟨fun u => (u, b₀), fun _ _ h => (Prod.mk.inj h).1⟩ ⊆ S.filter (fun p => p.2 = b₀) := by
         intro e he
         simp only [mem_map, mem_filter, mem_univ, true_and] at he ⊢
         rcases he with ⟨u, hu, rfl⟩
@@ -928,22 +1015,22 @@ theorem nonvacuity_achievesCrashUnivalency :
       have h1 := card_le_card hsub
       rw [card_map] at h1
       omega
-    have hle1 : (S.filter (fun p => p.2 = !b)).card ≤ 1 := by
-      have hsub : S.filter (fun p => p.2 = !b) ⊆
-          sched.faulty.map ⟨fun u => (u, !b), fun _ _ h => (Prod.mk.inj h).1⟩ := by
+    have hle1 : (S.filter (fun p => p.2 = !b₀)).card ≤ 1 := by
+      have hsub : S.filter (fun p => p.2 = !b₀) ⊆
+          sched.faulty.map ⟨fun u => (u, !b₀), fun _ _ h => (Prod.mk.inj h).1⟩ := by
         intro e he
         simp only [mem_filter, mem_map] at he ⊢
         refine ⟨e.1, ?_, Prod.ext rfl he.2.symm⟩
         by_contra hnot
         have h1 := hvalid_pair e he.1
-        rw [hb e.1 hnot] at h1
+        rw [hb₀ e.1 hnot] at h1
         rw [he.2] at h1
-        cases b <;> simp at h1
+        cases b₀ <;> simp at h1
       have h1 := card_le_card hsub
       rw [card_map] at h1
       omega
-    dsimp only [P₂]
-    cases b
+    rw [hb_eq]
+    cases b₀
     · simp only [Bool.not_false] at hle1
       simp only [decide_eq_false_iff_not, not_lt]
       omega

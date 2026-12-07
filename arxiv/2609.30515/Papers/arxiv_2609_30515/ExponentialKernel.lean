@@ -67,8 +67,8 @@ Formalizes the three analytical simplifications obtained for the exponential cro
 
 ## Source correspondence
 
-Corresponds to `arxiv-submission-01.tex` (§2.5, `eq:G1-G2-pdes` lines 460–480, and Appendix C,
-`eq:nonlin_sys_2` and `eq:Q-series`, lines 825–870, `arXiv:2609.30515v1`).
+Corresponds to `arxiv-submission-01.tex` (§2.5, Eqs. (29a)–(29c) lines 460–480, and
+Appendix C, Eq. (38) and Eqs. (39a)–(39b), lines 825–870, `arXiv:2609.30515v1`).
 -/
 
 namespace Papers.arxiv_2609_30515

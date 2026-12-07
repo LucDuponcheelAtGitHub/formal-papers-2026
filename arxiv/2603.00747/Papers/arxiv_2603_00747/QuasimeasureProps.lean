@@ -166,7 +166,8 @@ instance instModuleComplexQuasimeasure (d : ℕ) : Module ℂ (Quasimeasure d) w
     (m : ∀ l : Fin d, Fin (2 ^ (k l))) : (a • τ).toBox k m = a * τ.toBox k m := rfl
 
 @[simp] theorem Quasimeasure.onCube_zero {d : ℕ} (k : ℕ) (m : Fin d → Fin (2 ^ k)) :
-    (0 : Quasimeasure d).onCube k m = 0 := by simp [Quasimeasure.onCube_def]
+    (0 : Quasimeasure d).onCube k m = 0 := by
+  rw [Quasimeasure.onCube_def, Quasimeasure.zero_toBox]
 
 @[simp] theorem Quasimeasure.onCube_add {d : ℕ} (τ₁ τ₂ : Quasimeasure d) (k : ℕ)
     (m : Fin d → Fin (2 ^ k)) :

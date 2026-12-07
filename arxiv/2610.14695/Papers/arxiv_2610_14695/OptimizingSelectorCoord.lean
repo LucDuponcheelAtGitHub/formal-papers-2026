@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Michael Bücker, "The price of a weak shadow
    variable: inference under nonignorable missingness as relevance vanishes", arXiv:2610.14695
-   (v1), https://arxiv.org/abs/2610.14695. Original paper copyright (c) 2026 the author(s),
+   (v3), https://arxiv.org/abs/2610.14695. Original paper copyright (c) 2026 the author(s),
    licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without
    warranties (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications:
    mathematical statements and proofs translated and formalized in Lean 4; no endorsement by the
@@ -20,9 +20,9 @@ import Mathlib.Probability.Independence.Integration
 /-!
 # Coordinate-Drop Specialization and Witness for Optimizing Selectors
 
-This module complements `Papers.«arxiv-2610.14695».OptimizingSelector` for Section 9
-(`\label{sec-selection}`) of Michael Bücker's "The price of a weak shadow variable: inference
-under nonignorable missingness as relevance vanishes" (`arXiv:2610.14695v1`):
+This module complements `Papers.arxiv_2610_14695.OptimizingSelector` for Section 9
+(Section 9) of Michael Bücker's "The price of a weak shadow variable: inference
+under nonignorable missingness as relevance vanishes" (`arXiv:2610.14695v3`):
 
 - **Threshold & non-deterministic outcome bridges**: strict monotonicity of expected threshold
   response `strictMono_selectorResponseProb_threshold`, Lebesgue domination criteria
@@ -31,7 +31,7 @@ under nonignorable missingness as relevance vanishes" (`arXiv:2610.14695v1`):
   and additive independent noise (`nonDeterministicOutcome_of_add_indep_noise`).
 - **Coordinate-drop specialization on `Fin p → ℝ`**: `coordDrop`, `coordSplitEquiv`,
   `CoordClassClosedAE`, `coordDroppedSubfamily`, `coordDrop_exclusion_implies_invariant`
-  (`\label{prp-selection}`), and `coordDrop_exclusion_iff_invisibility` (`\label{prp-converse}`).
+  (Proposition 9.1), and `coordDrop_exclusion_iff_invisibility` (Proposition 9.2).
 - **Joint intended-domain non-vacuity witness**: `binaryThresholdGaussian_witness` constructs a
   concrete standard-Gaussian binary-threshold model satisfying all assumptions jointly.
 
@@ -39,11 +39,11 @@ All results are proved under standard Lean axioms.
 
 ## Source correspondence
 
-- `\label{prp-selection}`: `coordDrop_exclusion_implies_invariant`.
-- `\label{prp-converse}`: `coordDrop_exclusion_iff_invisibility`.
+- Proposition 9.1: `coordDrop_exclusion_implies_invariant`.
+- Proposition 9.2: `coordDrop_exclusion_iff_invisibility`.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2610_14695
 
@@ -186,7 +186,8 @@ end ThresholdGaussianBridges
 section FinCoordSpecialization
 
 /-- Projection dropping coordinate `j : Fin p` from a covariate vector `v : Fin p → ℝ`. -/
-def coordDrop {p : ℕ} (j : Fin p) (v : Fin p → ℝ) : {i : Fin p // i ≠ j} → ℝ := fun i ↦ v i.1
+@[expose] def coordDrop {p : ℕ} (j : Fin p) (v : Fin p → ℝ) : {i : Fin p // i ≠ j} → ℝ :=
+  fun i ↦ v i.1
 
 /-- Definitional expansion of `coordDrop`. -/
 theorem coordDrop_def {p : ℕ} (j : Fin p) : coordDrop j = fun v i ↦ v i.1 := rfl
@@ -201,7 +202,7 @@ theorem measurable_coordDrop {p : ℕ} (j : Fin p) : Measurable (coordDrop j) :=
   measurable_pi_iff.mpr fun i ↦ measurable_pi_apply i.1
 
 /-- Measurable equivalence splitting `Fin p → ℝ` at coordinate `j`. -/
-noncomputable def coordSplitEquiv {p : ℕ} (j : Fin p) :
+@[expose] noncomputable def coordSplitEquiv {p : ℕ} (j : Fin p) :
     (Fin p → ℝ) ≃ᵐ ℝ × ({i : Fin p // i ≠ j} → ℝ) where
   toFun v := (v j, coordDrop j v)
   invFun q i := if h : i = j then q.1 else q.2 ⟨i, h⟩
@@ -217,7 +218,7 @@ noncomputable def coordSplitEquiv {p : ℕ} (j : Fin p) :
       exact (measurable_pi_apply (⟨i, h⟩ : {k : Fin p // k ≠ j})).comp measurable_snd
 
 /-- Almost-sure closure of `ℱ : Set ((Fin p → ℝ) → ℝ)` under dropping coordinate `j`. -/
-def CoordClassClosedAE {Ω : Type*} [MeasurableSpace Ω] {p : ℕ}
+@[expose] def CoordClassClosedAE {Ω : Type*} [MeasurableSpace Ω] {p : ℕ}
     (P : Measure Ω) (V : Ω → Fin p → ℝ) (j : Fin p) (ℱ : Set ((Fin p → ℝ) → ℝ)) : Prop :=
   ∀ f ∈ ℱ, ∀ g : ({i : Fin p // i ≠ j} → ℝ) → ℝ, Measurable g →
     (∀ᵐ ω ∂P, f (V ω) = g (coordDrop j (V ω))) → (fun v ↦ g (coordDrop j v)) ∈ ℱ
@@ -232,7 +233,7 @@ theorem coordClassClosedAE_def {Ω : Type*} [MeasurableSpace Ω] {p : ℕ}
 
 /-- Subfamily $\mathcal{F}_{-j} \subset \mathcal{F}$ of functions on `Fin p → ℝ` not depending
 on coordinate `j`. -/
-def coordDroppedSubfamily {p : ℕ} (j : Fin p) (ℱ : Set ((Fin p → ℝ) → ℝ)) :
+@[expose] def coordDroppedSubfamily {p : ℕ} (j : Fin p) (ℱ : Set ((Fin p → ℝ) → ℝ)) :
     Set ((Fin p → ℝ) → ℝ) :=
   {f ∈ ℱ | ∃ g : ({i : Fin p // i ≠ j} → ℝ) → ℝ, Measurable g ∧ f = fun v ↦ g (coordDrop j v)}
 
@@ -250,7 +251,7 @@ theorem coordDroppedSubfamily_subset {p : ℕ} (j : Fin p) (ℱ : Set ((Fin p �
     coordDroppedSubfamily j ℱ ⊆ ℱ :=
   fun _ hf ↦ hf.1
 
-/-- Selection by an optimizing scorer (`\label{prp-selection}`) specialized to `V : Ω → Fin p → ℝ`
+/-- Selection by an optimizing scorer (Proposition 9.1) specialized to `V : Ω → Fin p → ℝ`
 and coordinate `j : Fin p`. -/
 theorem coordDrop_exclusion_implies_invariant
     {Ω 𝓨 𝓤 : Type*} [MeasurableSpace Ω] [StandardBorelSpace Ω]
@@ -344,7 +345,7 @@ theorem coordDrop_exclusion_implies_invariant
   rw [h_sub_img_eq, hrisk_eq] at hmin_eq
   exact ⟨⟨g₀, hg₀_meas, hg₀_sub, hg₀_ae'⟩, hsInf_eq, hmin_eq⟩
 
-/-- **Exclusion and invisibility equivalence** (`\label{prp-converse}`) specialized to
+/-- **Exclusion and invisibility equivalence** (Proposition 9.2) specialized to
 `V : Ω → Fin p → ℝ` and coordinate `j : Fin p`. -/
 theorem coordDrop_exclusion_iff_invisibility
     {Ω 𝓨 𝓤 : Type*} [MeasurableSpace Ω] [StandardBorelSpace Ω]

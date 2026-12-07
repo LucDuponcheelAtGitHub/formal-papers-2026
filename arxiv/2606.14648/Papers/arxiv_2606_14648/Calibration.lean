@@ -20,13 +20,13 @@ import Mathlib.MeasureTheory.Constructions.Pi
 /-!
 # Finite-Sample Directional Calibration and Post-Selection Integration (`arXiv:2606.14648v1`)
 
-Lean 4 formalization of Sections 3.2–3.4 (`content/1_Method.tex`,
-`\eqref{eq:rhat-dkw-union}`, Theorem `\ref{thm:oos-feas}`) and Appendix C.4
-(`content/0_appendix_theo_1.tex`) of Chumpitaz-Flores, Duong, Borrero, and Hua
-(`arXiv:2606.14648v1`).
-Uniform DKW calibration uses `ProbabilityTheory.massart_birnbaumTingeyExact_le_exp`; combinatorial
-identities, empirical quantile bounds, and distribution-free split-conformal coverage use
-standard Lean axioms alone.
+Lean 4 formalization under standard Lean axioms of Sections 3.2–3.4 (`content/1_Method.tex`,
+Equation (8), Theorem 3.3) and Appendix D.4 (`content/0_appendix_theo_1.tex`) of Chumpitaz-Flores,
+Duong, Borrero, and Hua (`arXiv:2606.14648v1`). Uniform DKW calibration uses
+`ProbabilityTheory.massart_birnbaumTingeyExact_le_exp` from
+`PaperLib.Probability.Concentration.DvoretzkyKieferWolfowitz`, which—together with the combinatorial
+identities, empirical quantile bounds, and distribution-free split-conformal coverage—is proved
+under standard Lean axioms.
 
 ## Main declarations
 
@@ -243,7 +243,7 @@ theorem le_empiricalCdf_empiricalDirQuantile {p N m : ℕ} [Nonempty (Fin m)]
   · rw [quantile_one_empiricalMeasureOfFintype_eq_sup', ← empiricalCdfOfFintype_def,
       empiricalCdfOfFintype_sup'_eq_one]
 
-/-- Uniformly DKW-calibrated radius `r̂(S) = Q̂_{1 - α + η}(Z_S)` (`\eqref{eq:rhat-dkw-union}`). -/
+/-- Uniformly DKW-calibrated radius `r̂(S) = Q̂_{1 - α + η}(Z_S)` (Equation (8)). -/
 def calibratedRadius {p N m : ℕ} (d : Fin N → EuclideanSpace ℝ (Fin p)) (B : ℕ) (δ α : ℝ)
     (u : Fin m → EuclideanSpace ℝ (Fin p)) (S : Finset (Fin N)) : ℝ :=
   empiricalDirQuantile d S u (1 - α + budgetDkwDeviation N B m δ)
@@ -270,7 +270,7 @@ lemma fixedCardCalibratedRadius_nonneg {p N m : ℕ} (d : Fin N → EuclideanSpa
 
 end CalibratedRadius
 
-/-! ### Uniform Finite-Sample Directional Calibration (Theorem 3.3 & Appendix C.4) -/
+/-! ### Uniform Finite-Sample Directional Calibration (Theorem 3.3 & Appendix D.4) -/
 
 section UniformCalibration
 
@@ -369,7 +369,7 @@ theorem finite_family_directional_calibration_iid
           (probReal_compl_eq_one_sub (Finset.measurableSet_biUnion ℱ fun S _ ↦ hbad_meas S)).symm
         _ ≤ P.real target := measureReal_mono hgood_sub
 
-/-- **Theorem 3.3 (`\label{thm:oos-feas}`, general probability-space i.i.d. form)**. -/
+/-- **Theorem 3.3 (general probability-space i.i.d. form)**. -/
 theorem finite_sample_directional_calibration_iid
     {Ω : Type*} [MeasurableSpace Ω] {P : Measure Ω} [IsProbabilityMeasure P] {p N : ℕ}
     {μU : Measure (EuclideanSpace ℝ (Fin p))} [IsProbabilityMeasure μU]
@@ -386,7 +386,7 @@ theorem finite_sample_directional_calibration_iid
   ext ω; simp only [Set.mem_ofPred_eq, mem_budgetFamily_iff, calibratedRadius_def,
     budgetDkwDeviation_def]
 
-/-- **Theorem 3.3 (`\label{thm:oos-feas}`, product-measure form)** on `Measure.pi`. -/
+/-- **Theorem 3.3 (product-measure form)** on `Measure.pi`. -/
 theorem finite_sample_directional_calibration
     {p N : ℕ} (μU : Measure (EuclideanSpace ℝ (Fin p))) [IsProbabilityMeasure μU]
     (d : Fin N → EuclideanSpace ℝ (Fin p)) (B : ℕ) {m : ℕ} (hm : 1 ≤ m)
@@ -434,7 +434,7 @@ theorem finite_sample_directional_calibration_exact_card
     (iIndepFun_pi fun _ ↦ aemeasurable_id) hδ hη
 
 /-- **Post-selection calibration and deterministic certificate (`1_Method.tex`, Section 3.3 &
-Appendix C.4)**: for *any* data-dependent selector `select : Ω → Finset (Fin N)` obeying
+Appendix D.4)**: for *any* data-dependent selector `select : Ω → Finset (Fin N)` obeying
 `(select ω).card ≤ B`, with probability `≥ 1 - δ`, `r = calibratedRadius d B δ α (U · ω) (select ω)`
 simultaneously gives `0 ≤ r`, OOS feasibility `≤ α`, the Theorem 3.1 gap bound, and a minimizer. -/
 theorem post_selection_calibration_and_certificate

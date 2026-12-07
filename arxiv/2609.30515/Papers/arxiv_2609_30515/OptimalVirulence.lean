@@ -53,7 +53,7 @@ joint non-vacuity witnesses across all three virulence regimes.
 
 ## Source correspondence
 
-Corresponds to `arxiv-submission-01.tex` (§3.3, `eq:large-m-w_max`, lines 558–634, and
+Corresponds to `arxiv-submission-01.tex` (§3.3, Eq. (31), lines 558–634, and
 Figure 7 `figures/w_max_large_m.png`, `arXiv:2609.30515v1`).
 -/
 

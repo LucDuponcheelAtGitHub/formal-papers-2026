@@ -422,7 +422,8 @@ theorem bregmanDivExt_pos_and_bound_of_hasPosDefHessianLimitAt
       have hnonneg1 : 0 ≤ ∫ v in (0 : ℝ)..t₀, H v := by
         refine intervalIntegral.integral_nonneg ht₀_nn fun v hv ↦ ?_
         have hy := hmem_seg v ⟨hv.1, hv.2.trans ht₀_lt.le⟩
-        have hpos_y := (posDef_hessianMatrix_iff hU hFd hy).mp (hPos _ hy)
+        have hpos_y := (posDef_hessianMatrix_iff hU hFd hy
+          (differentiableAt_gradient_of_contDiffOn hU hF hy)).mp (hPos _ hy)
         refine mul_nonneg hv.1 (if h0 : γ s - ξ = 0 then by simp [h0] else (hpos_y _ h0).le)
       have hmono2 : lb ≤ ∫ v in t₀..1, H v := by
         have hval : (∫ v in t₀..1, v * (c₀ * (v₀ ^ 2 * ‖xbar - ξ‖ ^ 2))) = lb := by
@@ -494,7 +495,9 @@ theorem bregmanDiv_lt_iSup_of_pos_dim (hd : 1 ≤ d)
         simp only [neg_apply, ContinuousLinearMap.comp_apply, innerSL_apply_apply, v]
         rw [← inner_neg_left, neg_sub, real_inner_comm]
       have hg_pos : 0 < ⟪hessianOp F y₀ v, v⟫_ℝ :=
-        (posDef_hessianMatrix_iff hU hFd hy₀).mp (hPos y₀ hy₀) v (sub_ne_zero.mpr hyξ)
+        (posDef_hessianMatrix_iff hU hFd hy₀
+          (differentiableAt_gradient_of_contDiffOn hU hF hy₀)).mp
+          (hPos y₀ hy₀) v (sub_ne_zero.mpr hyξ)
       have hlt_at_0 : ∀ᶠ t in 𝓝[>] (0 : ℝ), bregmanDiv F ξ y₀ < bregmanDiv F ξ (y₀ + t • v) := by
         have hslope : Tendsto (fun t : ℝ ↦ (bregmanDiv F ξ (y₀ + t • v) - bregmanDiv F ξ y₀) / t)
             (𝓝[>] (0 : ℝ)) (𝓝 ⟪hessianOp F y₀ v, v⟫_ℝ) := by

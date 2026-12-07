@@ -23,9 +23,9 @@ import TauCeti.MeasureTheory.Function.AbsolutelyContinuous.Comp
 # Genuine-Carrier Counterexamples for Table 2 Normalization Notes
 
 Genuine-carrier counterexamples on product sequence spaces `Fin d → S` documenting the factor-of-2
-TV normalization discrepancy in `arXiv:2605.17232v5` (`main.tex`, `\label{table:IPM}` Rows 1–3,
+TV normalization discrepancy in `arXiv:2605.17232v5` (`main.tex`, `Table 2` Rows 1–3,
 lines 315–317) recorded in
-`Papers/arxiv_2605_17232/README.md` (`## Formalization Notes`), proved under standard Lean axioms:
+`README.md` (`## Formalization Notes`), proved under standard Lean axioms:
 
 * **Factor-of-2 TV constant (Table 2 Rows 1–3)**: Pairing `Ψ = {ψ | ‖ψ‖_∞ ≤ 1}` (as well as
   per-position TV `perPosTestClass` / `perPosUnionTestClass` and `k`-gram TV `kGramTestClass`)

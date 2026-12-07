@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Daeyeoul Kim, Zekiye Pinar Cihan, Zeynep
    Demirkol Ozkaya, Ilker Inam, "On a Diophantine Equation with Jacobsthal and Fibonacci
-   Numbers", arXiv:2607.20763, https://arxiv.org/abs/2607.20763, DOI:
+   Numbers", arXiv:2607.20763v1, https://arxiv.org/abs/2607.20763, DOI:
    https://doi.org/10.15672/hujms.1823402. Original paper copyright (c) 2026 the author(s),
    licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without
    warranties (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications:
@@ -20,7 +20,7 @@ import Mathlib.Analysis.Complex.ExponentialBounds
 
 This module establishes certified fixed-point integer approximations and rigorous error bounds for
 the real logarithms, continued-fraction convergent denominators, and Fibonacci logarithms used in
-the Dujella–Pethő reduction step of `arXiv:2607.20763`:
+the Dujella–Pethő reduction step of `arXiv:2607.20763v1`:
 
 - High-precision (`10^{-100}` at scale `10^{105}`) constants `log2Hi`, `log3Hi`, `log5Hi`, and
   `logPhiHi` for $\log 2$, $\log 3$, $\log 5$, and $\log \varphi$

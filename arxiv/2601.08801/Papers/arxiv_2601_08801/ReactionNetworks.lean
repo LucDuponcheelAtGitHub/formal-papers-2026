@@ -215,7 +215,7 @@ section Example24
 
 /-- The reaction network `X₁ + X₂ → 2X₁`, `X₂ + X₃ → X₁ + X₃`, `X₁ + X₃ → 2X₁` in `ℝ³`
 from Example 2.4. -/
-@[expose] noncomputable def example2_4Network : ReactionNetwork (Fin 3) where
+@[expose] noncomputable def example24Network : ReactionNetwork (Fin 3) where
   V := ({(![1, 1, 0] : Fin 3 → ℝ), ![2, 0, 0], ![0, 1, 1], ![1, 0, 1]} : Finset (Fin 3 → ℝ))
   E := ({((![1, 1, 0] : Fin 3 → ℝ), ![2, 0, 0]), (![0, 1, 1], ![1, 0, 1]),
     (![1, 0, 1], ![2, 0, 0])} : Finset ((Fin 3 → ℝ) × (Fin 3 → ℝ)))
@@ -236,15 +236,15 @@ from Example 2.4. -/
     · exact ⟨(![0, 1, 1], ![1, 0, 1]), by simp, Or.inl rfl⟩
     · exact ⟨(![0, 1, 1], ![1, 0, 1]), by simp, Or.inr rfl⟩
 
-theorem example2_4Network_V : example2_4Network.V =
+theorem example2_4Network_V : example24Network.V =
     ({(![1, 1, 0] : Fin 3 → ℝ), ![2, 0, 0], ![0, 1, 1], ![1, 0, 1]} : Finset (Fin 3 → ℝ)) := rfl
-theorem example2_4Network_E : example2_4Network.E =
+theorem example2_4Network_E : example24Network.E =
     ({((![1, 1, 0] : Fin 3 → ℝ), ![2, 0, 0]), (![0, 1, 1], ![1, 0, 1]),
       (![1, 0, 1], ![2, 0, 0])} : Finset ((Fin 3 → ℝ) × (Fin 3 → ℝ))) := rfl
 
-/-- The stoichiometric subspace of `example2_4Network` is `span {(1, -1, 0), (1, 0, -1)}`. -/
+/-- The stoichiometric subspace of `example24Network` is `span {(1, -1, 0), (1, 0, -1)}`. -/
 theorem stoichiometricSubspace_example2_4Network :
-    example2_4Network.stoichiometricSubspace =
+    example24Network.stoichiometricSubspace =
       Submodule.span ℝ ({(![1, -1, 0] : Fin 3 → ℝ), ![1, 0, -1]} : Set (Fin 3 → ℝ)) := by
   have h12 : reactionVec ((![1, 1, 0] : Fin 3 → ℝ), ![2, 0, 0]) = ![1, -1, 0] := by
     ext i; fin_cases i <;> norm_num [reactionVec_apply]
@@ -258,15 +258,15 @@ theorem stoichiometricSubspace_example2_4Network :
     rcases he with rfl | rfl | rfl <;> [rw [h12]; rw [h23]; rw [h13]] <;>
       exact Submodule.subset_span (by simp)
   · rw [Submodule.span_le]; rintro v (rfl | rfl)
-    · rw [← h12]; exact example2_4Network.reactionVec_mem_stoichiometricSubspace
+    · rw [← h12]; exact example24Network.reactionVec_mem_stoichiometricSubspace
         ⟨(![1, 1, 0], ![2, 0, 0]), by simp [example2_4Network_E]⟩
-    · rw [← h13]; exact example2_4Network.reactionVec_mem_stoichiometricSubspace
+    · rw [← h13]; exact example24Network.reactionVec_mem_stoichiometricSubspace
         ⟨(![1, 0, 1], ![2, 0, 0]), by simp [example2_4Network_E]⟩
 
-/-- The stoichiometric compatibility class of `x₀` in `example2_4Network` is
+/-- The stoichiometric compatibility class of `x₀` in `example24Network` is
 `{x ∈ ℝ_{>0}³ | x 0 + x 1 + x 2 = x₀ 0 + x₀ 1 + x₀ 2}`. -/
 theorem stoichiometricCompatibilityClass_example2_4Network (x₀ x : Fin 3 → ℝ) :
-    x ∈ example2_4Network.stoichiometricCompatibilityClass x₀ ↔
+    x ∈ example24Network.stoichiometricCompatibilityClass x₀ ↔
       (∀ i, 0 < x i) ∧ x 0 + x 1 + x 2 = x₀ 0 + x₀ 1 + x₀ 2 := by
   rw [mem_stoichiometricCompatibilityClass_iff, stoichiometricSubspace_example2_4Network, and_comm]
   refine and_congr_right fun _ ↦ ⟨fun hsub ↦ ?_, fun hsum ↦ ?_⟩
@@ -283,29 +283,29 @@ theorem stoichiometricCompatibilityClass_example2_4Network (x₀ x : Fin 3 → �
     exact Submodule.add_mem _ (Submodule.smul_mem _ _ (Submodule.subset_span (by simp)))
       (Submodule.smul_mem _ _ (Submodule.subset_span (by simp)))
 
-/-- All complex coordinates in `example2_4Network` are natural numbers. -/
-theorem example2_4Network_hasNatComplexes : example2_4Network.HasNatComplexes := by
+/-- All complex coordinates in `example24Network` are natural numbers. -/
+theorem example2_4Network_hasNatComplexes : example24Network.HasNatComplexes := by
   intro y hy i; simp only [example2_4Network_V, Finset.mem_insert, Finset.mem_singleton] at hy
   rcases hy with rfl | rfl | rfl | rfl <;> fin_cases i <;> dsimp <;> first
     | exact ⟨0, Nat.cast_zero.symm⟩ | exact ⟨1, Nat.cast_one.symm⟩
     | exact ⟨2, (Nat.cast_ofNat (n := 2)).symm⟩
 
-/-- `example2_4Network` is not weakly reversible (no reaction leaves complex `(2, 0, 0)`). -/
-theorem example2_4Network_not_weaklyReversible : ¬ example2_4Network.IsWeaklyReversible := by
+/-- `example24Network` is not weakly reversible (no reaction leaves complex `(2, 0, 0)`). -/
+theorem example2_4Network_not_weaklyReversible : ¬ example24Network.IsWeaklyReversible := by
   intro hwr
-  let u : example2_4Network.V := ⟨![1, 1, 0], by simp [example2_4Network_V]⟩
-  let v : example2_4Network.V := ⟨![2, 0, 0], by simp [example2_4Network_V]⟩
-  have hadj : example2_4Network.toDigraph.Adj u v := by simp [example2_4Network_E, u, v]
-  have hret := (isWeaklyReversible_iff_forall_adj example2_4Network).mp hwr u v hadj
+  let u : example24Network.V := ⟨![1, 1, 0], by simp [example2_4Network_V]⟩
+  let v : example24Network.V := ⟨![2, 0, 0], by simp [example2_4Network_V]⟩
+  have hadj : example24Network.toDigraph.Adj u v := by simp [example2_4Network_E, u, v]
+  have hret := (isWeaklyReversible_iff_forall_adj example24Network).mp hwr u v hadj
   rcases ReflTransGen.cases_head hret with hvu | ⟨w, hvw, _⟩
   · exact absurd (congrFun (congrArg Subtype.val hvu) 0) (by norm_num [u, v])
   · simp only [toDigraph_adj_iff, example2_4Network_E, Finset.mem_insert, Finset.mem_singleton,
       v] at hvw
     rcases hvw with h | h | h <;> exact absurd (congrFun (congrArg Prod.fst h) 0) (by norm_num)
 
-/-- Every stoichiometric compatibility class of `example2_4Network` is bounded. -/
+/-- Every stoichiometric compatibility class of `example24Network` is bounded. -/
 theorem example2_4Network_stoichiometricCompatibilityClass_isBounded (xhat : Fin 3 → ℝ) :
-    Bornology.IsBounded (example2_4Network.stoichiometricCompatibilityClass xhat) := by
+    Bornology.IsBounded (example24Network.stoichiometricCompatibilityClass xhat) := by
   refine isBounded_iff_forall_norm_le.mpr ⟨|xhat 0 + xhat 1 + xhat 2|, fun x hx ↦ ?_⟩
   obtain ⟨hx_pos, hx_sum⟩ := (stoichiometricCompatibilityClass_example2_4Network xhat x).mp hx
   rw [pi_norm_le_iff_of_nonneg (abs_nonneg _)]

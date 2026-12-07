@@ -20,16 +20,16 @@ import Mathlib.Tactic.Ring
 /-!
 # Unbiased Exit Calibration, `prop:evamonm`, and `theo3lemm1`
 
-This module formalizes Remark `\ref{theo2rem1}` and the first half of Section `\ref{subsec:T3}`
-in Penafiel and Laxa (`arXiv:2607.19651`) for the unbiased social network process:
-- `theo2rem1` (`Remark \ref{theo2rem1}`): fast hitting of `\mathcal{L}^o` prior to
+This module formalizes Remark 6 and the first half of Section 5.3
+in Penafiel and Laxa (`arXiv:2607.19651v1`) for the unbiased social network process:
+- `theo2rem1` (Remark 6): fast hitting of `\mathcal{L}^o` prior to
   `\mathcal{C}^{-o}` uniformly from `u ∈ \mathcal{C}^o`.
 - `unbiased_ae_explosionTime_eq_top` and `unbiased_hittingTime_tail_tendsto_zero`: almost-sure
   non-explosivity and finite hitting time of `\mathcal{C}^{-o}`.
 - `cBeta`, `cBeta_pos`, `cBeta_spec_all`: the calibrated time scale `c_\beta > 0`.
-- `prop_evamonm` (`Proposition \ref{prop:evamonm}`): basin-sandwich exponential exit
+- `prop_evamonm` (Proposition 12): basin-sandwich exponential exit
   approximation.
-- `theo3lemm1` (`Lemma \ref{theo3lemm1}`): uniform `2 * \beta` ladder hitting bound.
+- `theo3lemm1` (Lemma 13): uniform `2 * \beta` ladder hitting bound.
 -/
 
 public section
@@ -55,7 +55,7 @@ private theorem unbiased_stateAtStep_succ_ueb {N M : ℕ} [NeZero N] [NeZero M] 
   rw [MarkJumpProcess.stateAtStep_succ, ← MarkJumpProcess.markAtStep_apply,
     unbiasedProcess_step, val_unbiasedStep]
 
-/-! ### Remark \ref{theo2rem1} -/
+/-! ### Remark 6 -/
 
 private theorem unbiased_consensus_greedy_step_ueb {N M : ℕ} [NeZero N] [NeZero M] (hN : 2 ≤ N)
     (hM : 2 ≤ M) {v : Matrix (Fin N) (Fin M) ℝ} {o : Fin M} (hv : v ∈ consensusSet N M o)
@@ -173,7 +173,7 @@ private theorem unbiased_consensus_stay_and_ladder {N M : ℕ} [NeZero N] [NeZer
     rw [show (e.symm b).1 + 1 + (N - 1 - (e.symm b).1) = N by omega] at hb_o hb_p
     change S N b p = -S N b o / ((M : ℝ) - 1); rw [hb_p p hpo, hb_o]
 
-/-- `Remark \ref{theo2rem1}`: for any fixed opinion `o : Fin M` and `δ > 0`, starting from any
+/-- Remark 6: for any fixed opinion `o : Fin M` and `δ > 0`, starting from any
 state `u ∈ \mathcal{C}^o`, the process hits `\mathcal{L}^o` before both
 `e^{-\beta/(M-1)(1-\delta)}` and `\mathcal{C}^{-o}` with probability tending to `1` uniformly in
 `u ∈ \mathcal{C}^o` as `\beta \to +\infty`. -/
@@ -312,17 +312,18 @@ theorem unbiased_ae_explosionTime_eq_top {N M : ℕ} [NeZero N] [NeZero M] (hM :
   rw [abs_mul]; exact mul_le_mul_of_nonneg_left ((abs_le_rowNorm _ _ _).trans hrow.le)
     (abs_nonneg β)
 
-/-- Uniform tail decay to `0` and almost-sure finiteness of hitting times of `\mathcal{C}^{-o}`
-for the unbiased process at `β ≥ 0`. -/
-theorem unbiased_hittingTime_tail_tendsto_zero {N M : ℕ} [NeZero N] [NeZero M] (hN : 2 ≤ N)
-    (hM : 2 ≤ M) {β : ℝ} (hβ : 0 ≤ β) (o : Fin M) (u : UnbiasedState N M) :
-    Filter.Tendsto (fun t : ℝ ↦ (markJumpClockMeasure (Fin N × Fin M)).real
-        {ω | ENNReal.ofReal t < (unbiasedProcess N M hM β).hittingTime u
-          (unbiasedSet (otherConsensusSet N M o)) ω})
-      Filter.atTop (nhds 0) ∧
-    markJumpClockMeasure (Fin N × Fin M)
-        {ω | (unbiasedProcess N M hM β).hittingTime u
-          (unbiasedSet (otherConsensusSet N M o)) ω = ⊤} = 0 := by
+private theorem unbiased_hittingTime_unif_of_le {N M : ℕ} [NeZero N] [NeZero M] (hN : 2 ≤ N)
+    (hM : 2 ≤ M) {β β_max : ℝ} (hβ : 0 ≤ β) (hβ_max : β ≤ β_max) (o : Fin M) :
+    let q₀ : ℝ := (1 / (1 + (M : ℝ) * (N : ℝ))) ^ N
+    let q₁ : ℝ := Real.exp (-2 * β_max * (((M : ℝ) + 1) * (N : ℝ))) / ((M : ℝ) * (N : ℝ))
+    let q_G : ℝ := min 1 (q₀ * q₁ ^ N)
+    let K_tot : ℕ := N + N
+    let L_t : ℝ := (K_tot : ℝ) / (M : ℝ) * Real.log (2 * (K_tot : ℝ) / q_G)
+    0 < L_t ∧ 0 < q_G / 2 ∧ q_G / 2 ≤ 1 / 2 ∧
+      ∀ v : UnbiasedState N M, ENNReal.ofReal (q_G / 2) ≤
+        markJumpClockMeasure (Fin N × Fin M)
+          {ω | (unbiasedProcess N M hM β).hittingTime v
+            (unbiasedSet (otherConsensusSet N M o)) ω ≤ ENNReal.ofReal L_t} := by
   let P := unbiasedProcess N M hM β
   obtain ⟨p, hp⟩ := exists_ne_fin hM o
   let ms : List (Fin N × Fin M) := List.ofFn (fun k : Fin N ↦ (k, p))
@@ -333,13 +334,23 @@ theorem unbiased_hittingTime_tail_tendsto_zero {N M : ℕ} [NeZero N] [NeZero M]
         ∀ q : Fin M, q ≠ p → v.val a q = -((r : ℝ) - 1 - (a.1 : ℝ)) / ((M : ℝ) - 1)}
   let F : UnbiasedState N M → Set (JumpClockSpace (Fin N × Fin M)) := fun v ↦
     ⋂ j ∈ Finset.range N, greedyEvent hM β v j
-  let q₁ : ℝ := Real.exp (-2 * β * (((M : ℝ) + 1) * (N : ℝ))) / ((M : ℝ) * (N : ℝ))
+  let q₀ : ℝ := (1 / (1 + (M : ℝ) * (N : ℝ))) ^ N
+  let q₁ : ℝ := Real.exp (-2 * β_max * (((M : ℝ) + 1) * (N : ℝ))) / ((M : ℝ) * (N : ℝ))
   have hMN_pos : (0 : ℝ) < (M : ℝ) * (N : ℝ) := by positivity
   have hM_pos : (0 : ℝ) < (M : ℝ) := by exact_mod_cast (by omega : 0 < M)
+  have hq₀_pos : 0 < q₀ := by positivity
+  have hq₁_pos : 0 < q₁ := by positivity
   have hF_pre : ∀ v, IsPrefixMeasurableSet N (F v) := fun v ↦
     isPrefixMeasurableSet_biInter _ fun j hj ↦ by
       rw [greedyEvent_def]; exact (P.isPrefixMeasurableSet_step_mark_pred v j
         (fun s i ↦ IsGreedyPair s.val i)).mono_le (Finset.mem_range.mp hj)
+  have hF_prob : ∀ v, ENNReal.ofReal q₀ ≤ markJumpClockMeasure (Fin N × Fin M) (F v) := fun v ↦ by
+    refine (ENNReal.ofReal_le_ofReal (pow_le_pow_left₀ (by positivity) ?_ N)).trans
+      (prop4 hM hβ v N)
+    rw [zetaBeta_def, div_le_div_iff₀ (by positivity) (by positivity)]
+    have hexp_ge1 : 1 ≤ Real.exp (β / ((M : ℝ) - 1)) :=
+      Real.one_le_exp (div_nonneg hβ (m_sub_one_pos_ueb hM).le)
+    nlinarith [hMN_pos]
   have hF_mem : ∀ v ω, ω ∈ F v → P.stateAtStep v ω N ∈ B 0 := fun v ω hω ↦ by
     refine ⟨fun a q ↦ ?_, fun a ha ↦ by omega⟩
     have h2 := prop2 hM β v (fun j hj ↦ Set.mem_iInter₂.mp hω j (Finset.mem_range.mpr hj)) a q
@@ -387,12 +398,18 @@ theorem unbiased_hittingTime_tail_tendsto_zero {N M : ℕ} [NeZero N] [NeZero M]
             nlinarith [show s.val b q - s.val ⟨k, hkN⟩ p ≤
               2 * (((M : ℝ) + 1) * (N : ℝ)) by linarith]).trans_eq ?_
         simp [Finset.sum_const, nsmul_eq_mul]; ring
-      rw [le_div_iff₀ (P.totalRate_pos s)]
-      calc q₁ * P.totalRate s
-          ≤ q₁ * ((M : ℝ) * (N : ℝ) * Real.exp (2 * β * (((M : ℝ) + 1) * (N : ℝ))) *
-              P.rate s (⟨k, hkN⟩, p)) := mul_le_mul_of_nonneg_left htot_le (by positivity)
+      have hq₁_le : q₁ ≤ Real.exp (-2 * β * (((M : ℝ) + 1) * (N : ℝ))) / ((M : ℝ) * (N : ℝ)) := by
+        dsimp only [q₁]
+        refine div_le_div_of_nonneg_right (Real.exp_le_exp.mpr ?_) hMN_pos.le
+        nlinarith [hβ_max, hMN_pos]
+      refine hq₁_le.trans ((le_div_iff₀ (P.totalRate_pos s)).mpr ?_)
+      calc (Real.exp (-2 * β * (((M : ℝ) + 1) * (N : ℝ))) / ((M : ℝ) * (N : ℝ))) *
+            P.totalRate s
+          ≤ (Real.exp (-2 * β * (((M : ℝ) + 1) * (N : ℝ))) / ((M : ℝ) * (N : ℝ))) *
+              ((M : ℝ) * (N : ℝ) * Real.exp (2 * β * (((M : ℝ) + 1) * (N : ℝ))) *
+                P.rate s (⟨k, hkN⟩, p)) := mul_le_mul_of_nonneg_left htot_le (by positivity)
         _ = P.rate s (⟨k, hkN⟩, p) := by
-            dsimp only [q₁]; rw [show -2 * β * (((M : ℝ) + 1) * (N : ℝ)) =
+            rw [show -2 * β * (((M : ℝ) + 1) * (N : ℝ)) =
                 -(2 * β * (((M : ℝ) + 1) * (N : ℝ))) by ring, Real.exp_neg]
             field_simp [hMN_pos.ne', (Real.exp_pos _).ne']
   have hB_hit : B ms.length ⊆ unbiasedSet (otherConsensusSet N M o) := fun s ⟨_, hrow⟩ ↦ by
@@ -411,10 +428,27 @@ theorem unbiased_hittingTime_tail_tendsto_zero {N M : ℕ} [NeZero N] [NeZero M]
     exact (by simp [ha₀] : (M : ℝ) = ∑ q : Fin M, Real.exp (β * s.val a₀ q)).trans_le <|
       Finset.sum_le_sum fun q _ ↦ Finset.single_le_sum (f := fun a ↦ Real.exp (β * s.val a q))
         (fun _ _ ↦ (Real.exp_pos _).le) (mem_univ a₀)
-  exact markJump_hittingTime_tail_tendsto_zero_of_prefix_marks P
-    (unbiasedSet (otherConsensusSet N M o)) (by omega) B F ms (pow_pos (zetaBeta_pos N M β) N)
-    (div_pos (Real.exp_pos _) hMN_pos) hM_pos hF_pre (fun v ↦ prop4 hM hβ v N) hF_mem
-    hms_step hB_hit htot (unbiased_ae_explosionTime_eq_top hM β) u
+  obtain ⟨hLt, hq_pos, _, hunif⟩ := markJump_hittingTime_unif_of_prefix_marks P
+    (unbiasedSet (otherConsensusSet N M o)) (by omega) B F ms hq₀_pos hq₁_pos hM_pos
+    hF_pre hF_prob hF_mem hms_step hB_hit htot
+  rw [hms_len] at hLt hq_pos hunif
+  exact ⟨hLt, hq_pos, div_le_div_of_nonneg_right (min_le_left _ _) (by norm_num), hunif⟩
+
+/-- Uniform tail decay to `0` and almost-sure finiteness of hitting times of `\mathcal{C}^{-o}`
+for the unbiased process at `β ≥ 0`. -/
+theorem unbiased_hittingTime_tail_tendsto_zero {N M : ℕ} [NeZero N] [NeZero M] (hN : 2 ≤ N)
+    (hM : 2 ≤ M) {β : ℝ} (hβ : 0 ≤ β) (o : Fin M) (u : UnbiasedState N M) :
+    Filter.Tendsto (fun t : ℝ ↦ (markJumpClockMeasure (Fin N × Fin M)).real
+        {ω | ENNReal.ofReal t < (unbiasedProcess N M hM β).hittingTime u
+          (unbiasedSet (otherConsensusSet N M o)) ω})
+      Filter.atTop (nhds 0) ∧
+    markJumpClockMeasure (Fin N × Fin M)
+        {ω | (unbiasedProcess N M hM β).hittingTime u
+          (unbiasedSet (otherConsensusSet N M o)) ω = ⊤} = 0 := by
+  obtain ⟨hLt, hq_pos, hq_le, hunif⟩ := unbiased_hittingTime_unif_of_le hN hM hβ le_rfl o
+  exact markJump_hittingTime_tail_tendsto_zero (unbiasedProcess N M hM β)
+    (unbiasedSet (otherConsensusSet N M o)) hLt hq_pos (hq_le.trans (by norm_num))
+    (unbiased_ae_explosionTime_eq_top hM β) hunif u
 
 private theorem canonLadder_calibrated_exists {N M : ℕ} [NeZero N] [NeZero M]
     (hN : 2 ≤ N) (hM : 2 ≤ M) {β : ℝ} (hβ : 0 ≤ β) :
@@ -457,69 +491,286 @@ theorem cBeta_spec_all {N M : ℕ} [NeZero N] [NeZero M] (hN : 2 ≤ N) (hM : 2 
   rwa [Measure.real, unbiasedProcess_ladder_hittingTime_gt_eq hM β hl
     (mem_unbiasedSet_iff.mp (canonLadder_mem_ladderSet hM 0))]
 
-/-- Proposition `\ref{prop:evamonm}`: abstract metastability transfer for the unbiased model from
-the four basin exit assumptions at `β ≥ β₀`. -/
+private theorem unbiased_consensus_stay_mem {N M : ℕ} [NeZero N] [NeZero M] (hN : 2 ≤ N)
+    (hM : 2 ≤ M) {v : Matrix (Fin N) (Fin M) ℝ} {o : Fin M} (hv : v ∈ consensusSet N M o)
+    (a : Fin N) : piOp a o v ∈ consensusSet N M o := by
+  rcases mem_consensusSet_iff.mp hv with ⟨hvS, _, hpos, hneg⟩
+  obtain ⟨b, hb⟩ := exists_ne_fin hN a
+  have hne0 : piOp a o v ≠ 0 := fun h0 ↦ by
+    have he := congrArg (fun m ↦ m b o) h0
+    simp only [piOp_apply, ite_eq_right_iff.mpr fun h ↦ absurd h hb, ite_true,
+      Matrix.zero_apply] at he
+    linarith [hpos b]
+  have hMpos := one_div_sub_pos_ueb hM
+  refine mem_consensusSet_iff.mpr ⟨piOp_mem_unbiasedStateSpace hM hvS a o, hne0, fun c ↦ ?_,
+    fun c p hpo ↦ ?_⟩
+  · simp only [piOp_apply]; split_ifs <;> linarith [hpos c]
+  · simp only [piOp_apply, ite_eq_right_iff.mpr fun h ↦ absurd h hpo]
+    split_ifs <;> linarith [hneg c p hpo]
+
+private theorem unbiased_consensus_hittingTime_mean_bounds {N M : ℕ} [NeZero N] [NeZero M]
+    (hN : 2 ≤ N) (hM : 2 ≤ M) {β β_max : ℝ} (hβ : 0 ≤ β) (hβ_max : β ≤ β_max) (o : Fin M)
+    (u : UnbiasedState N M) (hu : u.val ∈ consensusSet N M o) :
+    let q₀ : ℝ := (1 / (1 + (M : ℝ) * (N : ℝ))) ^ N
+    let q₁ : ℝ := Real.exp (-2 * β_max * (((M : ℝ) + 1) * (N : ℝ))) / ((M : ℝ) * (N : ℝ))
+    let q_G : ℝ := min 1 (q₀ * q₁ ^ N)
+    let K_tot : ℕ := N + N
+    let L_t : ℝ := (K_tot : ℝ) / (M : ℝ) * Real.log (2 * (K_tot : ℝ) / q_G)
+    Integrable (fun ω ↦ ((unbiasedProcess N M hM β).hittingTime u
+      (unbiasedSet (otherConsensusSet N M o)) ω).toReal)
+      (markJumpClockMeasure (Fin N × Fin M)) ∧
+    Real.exp (-((M : ℝ) * (N : ℝ))) ≤
+      ∫ ω, ((unbiasedProcess N M hM β).hittingTime u
+        (unbiasedSet (otherConsensusSet N M o)) ω).toReal
+        ∂markJumpClockMeasure (Fin N × Fin M) ∧
+    ∫ ω, ((unbiasedProcess N M hM β).hittingTime u
+      (unbiasedSet (otherConsensusSet N M o)) ω).toReal
+      ∂markJumpClockMeasure (Fin N × Fin M) ≤ L_t / (q_G / 2) := by
+  classical
+  obtain ⟨hLt, hq_pos, hq_le, hunif⟩ := unbiased_hittingTime_unif_of_le hN hM hβ hβ_max o
+  let P := unbiasedProcess N M hM β
+  let μ := markJumpClockMeasure (Fin N × Fin M)
+  let θ := unbiasedSet (otherConsensusSet N M o)
+  let q₀ : ℝ := (1 / (1 + (M : ℝ) * (N : ℝ))) ^ N
+  let q₁ : ℝ := Real.exp (-2 * β_max * (((M : ℝ) + 1) * (N : ℝ))) / ((M : ℝ) * (N : ℝ))
+  let q_G : ℝ := min 1 (q₀ * q₁ ^ N)
+  let K_tot : ℕ := N + N
+  let L_t : ℝ := (K_tot : ℝ) / (M : ℝ) * Real.log (2 * (K_tot : ℝ) / q_G)
+  have hq1_nn : 0 ≤ 1 - q_G / 2 := by linarith
+  have hq1_lt : 1 - q_G / 2 < 1 := by linarith
+  have hsurv_lower : ∀ v : UnbiasedState N M, v.val ∈ consensusSet N M o → ∀ t : ℝ, 0 ≤ t →
+      Real.exp (-((M : ℝ) * (N : ℝ)) * t) ≤ μ.real {ω | ENNReal.ofReal t < P.hittingTime v θ ω} :=
+    fun v hv t ht ↦ by
+      have h_enn := P.markJumpClockMeasure_hittingTime_gt_of_excursion_avoid
+        (unbiasedSet (consensusSet N M o)) (unbiasedSet (consensusSet N M o)) θ
+        Set.Subset.rfl
+        (Set.disjoint_left.mpr fun _ hx hy ↦
+          (consensusSet_disjoint_otherConsensusSet N M o).notMem_of_mem_left
+            (mem_unbiasedSet_iff.mp hx) (mem_unbiasedSet_iff.mp hy))
+        (fun _ i ↦ i.2 = o) (fun _ i ↦ i.2 ≠ o)
+        (fun s hs i hi ↦ by
+          rw [mem_unbiasedSet_iff, unbiasedProcess_step, val_unbiasedStep, hi]
+          exact unbiased_consensus_stay_mem hN hM (mem_unbiasedSet_iff.mp hs) i.1)
+        (by positivity : 0 ≤ (M : ℝ) * (N : ℝ)) le_rfl
+        (fun s hs ↦ by
+          refine (Finset.sum_le_sum (g := fun _ : Fin N × Fin M ↦ (1 : ℝ)) fun i _ ↦ ?_).trans_eq
+            (by simp [Fintype.card_prod, Fintype.card_fin, mul_comm])
+          split_ifs with hne
+          · simp only [P, unbiasedProcess_rate]
+            exact Real.exp_le_one_iff.mpr (mul_nonpos_of_nonneg_of_nonpos hβ
+              ((mem_consensusSet_iff.mp (mem_unbiasedSet_iff.mp hs)).2.2.2 i.1 i.2 hne))
+          · exact zero_le_one)
+        (fun s _ ↦ (Finset.sum_eq_zero fun i _ ↦ ite_eq_right fun h ↦ h.2 h.1).le)
+        (K := 0) le_rfl zero_le_one (fun _ ↦ Set.univ)
+        (fun _ _ _ h1 h2 ↦ absurd h1 h2) (fun _ _ _ h1 h2 ↦ absurd h1 h2)
+        (fun _ _ _ h1 h2 ↦ absurd h1 h2) (fun _ _ _ h1 h2 ↦ absurd h1 h2)
+        (fun s _ ↦ unbiased_ae_explosionTime_eq_top hM β s) (mem_unbiasedSet_iff.mpr hv) ht
+      have hreal := ENNReal.toReal_mono (measure_ne_top μ _) h_enn
+      simpa [μ, Measure.real, ENNReal.toReal_ofReal (Real.exp_nonneg _), add_zero, zero_mul]
+        using hreal
+  let G : ℝ → ℝ := fun t ↦ μ.real {ω | ENNReal.ofReal t < P.hittingTime u θ ω}
+  have hG_nn : ∀ t ≥ 0, 0 ≤ G t := fun _ _ ↦ measureReal_nonneg
+  have hG_anti : AntitoneOn G (Set.Ici 0) :=
+    ProbabilityTheory.antitoneOn_meas_real_ofReal_lt μ (P.hittingTime u θ)
+  have hG_geom : ∀ m : ℕ, G ((m : ℝ) * L_t) ≤ (1 - q_G / 2) ^ m := fun m ↦ by
+    have h_enn := markJump_hittingTime_geom_of_unif P θ hLt.le hq_pos.le (by linarith)
+      (unbiased_ae_explosionTime_eq_top hM β) hunif m u
+    have hreal := ENNReal.toReal_mono ENNReal.ofReal_ne_top h_enn
+    rwa [ENNReal.toReal_ofReal (pow_nonneg (by linarith) m)] at hreal
+  have hTail : IntegrableOn G (Set.Ici 0) :=
+    ProbabilityTheory.integrableOn_of_geometric_step_decay hLt hq1_nn hq1_lt
+      hG_nn hG_anti hG_geom
+  have htop : μ {ω | P.hittingTime u θ ω = ⊤} = 0 :=
+    (unbiased_hittingTime_tail_tendsto_zero hN hM hβ o u).2
+  have hInt : Integrable (fun ω ↦ (P.hittingTime u θ ω).toReal) μ :=
+    ProbabilityTheory.integrable_toReal_of_integrableOn_tail
+      (P.measurable_hittingTime u θ).aemeasurable htop hTail
+  have hEq : ∫ ω, (P.hittingTime u θ ω).toReal ∂μ = ProbabilityTheory.meanSurvival G :=
+    ProbabilityTheory.integral_toReal_eq_meanSurvival_tail htop hInt
+  have hMean_le :=
+    ProbabilityTheory.meanSurvival_le_of_geometric_step_decay hLt hq1_nn hq1_lt
+      hG_nn hG_anti hG_geom
+  have hIco_le : ∫ t in Set.Ico (0 : ℝ) 1, G t ≤ ∫ t in Set.Ici (0 : ℝ), G t :=
+    setIntegral_mono_set hTail (ae_of_all _ fun _ ↦ measureReal_nonneg)
+      (Eventually.of_forall Set.Ico_subset_Ici_self)
+  have hConst_le : Real.exp (-((M : ℝ) * (N : ℝ))) ≤ ∫ t in Set.Ico (0 : ℝ) 1, G t := by
+    have hpt : ∀ t ∈ Set.Ico (0 : ℝ) 1, Real.exp (-((M : ℝ) * (N : ℝ))) ≤ G t := fun t ht ↦ by
+      refine (Real.exp_le_exp.mpr ?_).trans (hsurv_lower u hu t ht.1)
+      nlinarith [ht.2, show (0 : ℝ) ≤ (M : ℝ) * (N : ℝ) by positivity]
+    have h1 := setIntegral_mono_on (integrableOn_const (hs := measure_Ico_lt_top.ne))
+      (hTail.mono_set Set.Ico_subset_Ici_self) measurableSet_Ico hpt
+    simpa [setIntegral_const, Measure.real, Real.volume_Ico, smul_eq_mul] using h1
+  refine ⟨hInt, ?_, hEq ▸ hMean_le.trans_eq (by rw [sub_sub_cancel])⟩
+  rw [hEq, ProbabilityTheory.meanSurvival_apply]
+  exact hConst_le.trans hIco_le
+
+/-- Proposition 12: abstract metastability transfer for the unbiased model from
+the four basin exit assumptions at `β ≥ β₀`, with threshold `β₀` independent of `(K, θ_rate)`. -/
 theorem prop_evamonm {N M : ℕ} [NeZero N] [NeZero M] (hN : 2 ≤ N) (hM : 2 ≤ M)
-    {C δ K θ_rate : ℝ} (hC : 0 < C) (hδ : 0 < δ) (hK : 0 < K) (hθ : 0 < θ_rate) :
-    ∃ β₀ : ℝ, 1 ≤ β₀ ∧ ∃ K' : ℝ, 0 < K' ∧
-      ∀ {β : ℝ}, β₀ ≤ β → ∀ (o : Fin M) {ε₁ ε₂ s₁ s₂ : ℝ},
-        0 < s₁ → 0 < s₂ → 0 ≤ ε₁ → 0 ≤ ε₂ → ε₁ + ε₂ ≤ 1 / 2 →
-        (∀ l : UnbiasedState N M, l.val ∈ ladderSet N M o →
-          (markJumpClockMeasure (Fin N × Fin M)).real
-            {ω | (unbiasedProcess N M hM β).hittingTime l
-              (unbiasedSet (otherConsensusSet N M o)) ω ≤ ENNReal.ofReal s₁} ≤ ε₁) →
-        (∀ u : UnbiasedState N M,
-          (markJumpClockMeasure (Fin N × Fin M)).real
-            {ω | ENNReal.ofReal s₂ < (unbiasedProcess N M hM β).hittingTime u
-              (unbiasedSet (ladderSet N M o) ∪ unbiasedSet (otherConsensusSet N M o)) ω} ≤
-            ε₂) →
-        max (s₂ / cBeta N M hN hM β) ε₂ ≤ C * Real.exp (-δ * β) →
-        (∀ u : UnbiasedState N M, u.val ∈ consensusSet N M o →
-          (markJumpClockMeasure (Fin N × Fin M)).real
-            {ω | (unbiasedProcess N M hM β).hittingTime u
-              (unbiasedSet (otherConsensusSet N M o)) ω ≤ ENNReal.ofReal s₂} ≤
-            K * Real.exp (-θ_rate * β)) →
-        ∀ u : UnbiasedState N M, u.val ∈ consensusSet N M o →
-          Integrable (fun ω ↦ ((unbiasedProcess N M hM β).hittingTime u
-            (unbiasedSet (otherConsensusSet N M o)) ω).toReal)
-            (markJumpClockMeasure (Fin N × Fin M)) ∧
-          0 < (∫ ω, ((unbiasedProcess N M hM β).hittingTime u
-            (unbiasedSet (otherConsensusSet N M o)) ω).toReal
-            ∂markJumpClockMeasure (Fin N × Fin M)) ∧
-          (⨆ t : {t : ℝ // 0 ≤ t}, |(markJumpClockMeasure (Fin N × Fin M)).real
-            {ω | t.1 < ((unbiasedProcess N M hM β).hittingTime u
-              (unbiasedSet (otherConsensusSet N M o)) ω).toReal /
-              (∫ ω', ((unbiasedProcess N M hM β).hittingTime u
-                (unbiasedSet (otherConsensusSet N M o)) ω').toReal
-                ∂markJumpClockMeasure (Fin N × Fin M))} - Real.exp (-t.1)| ≤
-            K' * β ^ 3 * Real.exp (-min (min (δ / 3) (1 / 2)) θ_rate * β)) ∧
-          (∀ v : UnbiasedState N M, v.val ∈ consensusSet N M o →
-            |(∫ ω, ((unbiasedProcess N M hM β).hittingTime u
+    {C δ : ℝ} (hC : 0 < C) (hδ : 0 < δ) :
+    ∃ β₀ : ℝ, 1 ≤ β₀ ∧
+      ∀ {K θ_rate : ℝ}, 0 < K → 0 < θ_rate → ∃ K' : ℝ, 0 < K' ∧
+        ∀ {β : ℝ}, β₀ ≤ β → ∀ (o : Fin M) {ε₁ ε₂ s₁ s₂ : ℝ},
+          0 < s₁ → 0 < s₂ → 0 ≤ ε₁ → 0 ≤ ε₂ → ε₁ + ε₂ ≤ 1 / 2 →
+          (∀ l : UnbiasedState N M, l.val ∈ ladderSet N M o →
+            (markJumpClockMeasure (Fin N × Fin M)).real
+              {ω | (unbiasedProcess N M hM β).hittingTime l
+                (unbiasedSet (otherConsensusSet N M o)) ω ≤ ENNReal.ofReal s₁} ≤ ε₁) →
+          (∀ u : UnbiasedState N M,
+            (markJumpClockMeasure (Fin N × Fin M)).real
+              {ω | ENNReal.ofReal s₂ < (unbiasedProcess N M hM β).hittingTime u
+                (unbiasedSet (ladderSet N M o) ∪ unbiasedSet (otherConsensusSet N M o)) ω} ≤
+              ε₂) →
+          max (s₂ / cBeta N M hN hM β) ε₂ ≤ C * Real.exp (-δ * β) →
+          (∀ u : UnbiasedState N M, u.val ∈ consensusSet N M o →
+            (markJumpClockMeasure (Fin N × Fin M)).real
+              {ω | (unbiasedProcess N M hM β).hittingTime u
+                (unbiasedSet (otherConsensusSet N M o)) ω ≤ ENNReal.ofReal s₂} ≤
+              K * Real.exp (-θ_rate * β)) →
+          ∀ u : UnbiasedState N M, u.val ∈ consensusSet N M o →
+            Integrable (fun ω ↦ ((unbiasedProcess N M hM β).hittingTime u
+              (unbiasedSet (otherConsensusSet N M o)) ω).toReal)
+              (markJumpClockMeasure (Fin N × Fin M)) ∧
+            0 < (∫ ω, ((unbiasedProcess N M hM β).hittingTime u
               (unbiasedSet (otherConsensusSet N M o)) ω).toReal
-              ∂markJumpClockMeasure (Fin N × Fin M)) /
-              (∫ ω, ((unbiasedProcess N M hM β).hittingTime v
+              ∂markJumpClockMeasure (Fin N × Fin M)) ∧
+            (⨆ t : {t : ℝ // 0 ≤ t}, |(markJumpClockMeasure (Fin N × Fin M)).real
+              {ω | t.1 < ((unbiasedProcess N M hM β).hittingTime u
+                (unbiasedSet (otherConsensusSet N M o)) ω).toReal /
+                (∫ ω', ((unbiasedProcess N M hM β).hittingTime u
+                  (unbiasedSet (otherConsensusSet N M o)) ω').toReal
+                  ∂markJumpClockMeasure (Fin N × Fin M))} - Real.exp (-t.1)| ≤
+              K' * β ^ 3 * Real.exp (-min (min (δ / 3) (1 / 2)) θ_rate * β)) ∧
+            (∀ v : UnbiasedState N M, v.val ∈ consensusSet N M o →
+              |(∫ ω, ((unbiasedProcess N M hM β).hittingTime u
                 (unbiasedSet (otherConsensusSet N M o)) ω).toReal
-                ∂markJumpClockMeasure (Fin N × Fin M)) - 1| ≤
-              K' * β ^ 3 * Real.exp (-min (min (δ / 3) (1 / 2)) θ_rate * β)) := by
-  obtain ⟨β₀, hβ₀, K', hK', hsand⟩ :=
+                ∂markJumpClockMeasure (Fin N × Fin M)) /
+                (∫ ω, ((unbiasedProcess N M hM β).hittingTime v
+                  (unbiasedSet (otherConsensusSet N M o)) ω).toReal
+                  ∂markJumpClockMeasure (Fin N × Fin M)) - 1| ≤
+                K' * β ^ 3 * Real.exp (-min (min (δ / 3) (1 / 2)) θ_rate * β)) := by
+  refine ⟨1, le_rfl, fun {K θ_rate} hK hθ ↦ ?_⟩
+  obtain ⟨β₁, hβ₁, K'₁, hK'₁, hsand⟩ :=
     markJump_basin_sandwich_evamonm (S := UnbiasedState N M) (ι := Fin N × Fin M) hC hδ hK hθ
-  refine ⟨β₀, hβ₀, K', hK', fun {β} hβ o {ε₁ ε₂ s₁ s₂} hs₁ hs₂ hε₁ hε₂ hε_sum h1 h2 h3 h4 u hu ↦
-    ?_⟩
+  let ρ : ℝ := min (min (δ / 3) (1 / 2)) θ_rate
+  have hρ : 0 < ρ := lt_min (lt_min (by positivity) (by norm_num)) hθ
+  let q₀ : ℝ := (1 / (1 + (M : ℝ) * (N : ℝ))) ^ N
+  let q₁ : ℝ := Real.exp (-2 * β₁ * (((M : ℝ) + 1) * (N : ℝ))) / ((M : ℝ) * (N : ℝ))
+  let q_G : ℝ := min 1 (q₀ * q₁ ^ N)
+  let K_tot : ℕ := N + N
+  let L_t : ℝ := (K_tot : ℝ) / (M : ℝ) * Real.log (2 * (K_tot : ℝ) / q_G)
+  have hq₀_pos : 0 < q₀ := by positivity
+  have hq₁_pos : 0 < q₁ := by positivity
+  have hqG_pos : 0 < q_G := lt_min zero_lt_one (mul_pos hq₀_pos (pow_pos hq₁_pos N))
+  have hqG_le1 : q_G ≤ 1 := min_le_left _ _
+  have hKtot_pos : (0 : ℝ) < K_tot := by
+    have : 1 ≤ K_tot := by dsimp [K_tot]; omega
+    exact Nat.cast_pos.mpr this
+  have hLt_pos : 0 < L_t := mul_pos (div_pos hKtot_pos (by positivity)) <| Real.log_pos <|
+    (one_lt_div hqG_pos).mpr (by
+      have : (1 : ℝ) ≤ K_tot := by exact_mod_cast (by dsimp [K_tot]; omega : 1 ≤ K_tot)
+      linarith)
+  let R_max : ℝ := (L_t / (q_G / 2)) / Real.exp (-((M : ℝ) * (N : ℝ)))
+  have hR_pos : 0 < R_max := div_pos (div_pos hLt_pos (half_pos hqG_pos)) (Real.exp_pos _)
+  let K' : ℝ := max K'₁ (max 1 R_max * Real.exp (ρ * β₁))
+  have hK' : 0 < K' := lt_of_lt_of_le hK'₁ (le_max_left _ _)
+  refine ⟨K', hK', fun {β} hβ o {ε₁ ε₂ s₁ s₂} hs₁ hs₂ hε₁ hε₂ hε_sum h1 h2 h3 h4 u hu ↦ ?_⟩
   have hβ0 : 0 ≤ β := by linarith
-  have hl₀_mem : (canonLadder hM o).val ∈ ladderSet N M o :=
-    mem_unbiasedSet_iff.mp (canonLadder_mem_ladderSet hM o)
-  obtain ⟨hInt, hEpos, _, hsup, hratio⟩ := hsand hβ (unbiasedProcess N M hM β)
-    (unbiasedSet (ladderSet N M o)) (unbiasedSet (consensusSet N M o))
-    (unbiasedSet (otherConsensusSet N M o)) (canonLadder hM o)
-    (fun l hl t _ ↦ by
-      simp only [Measure.real]; congr 1
-      exact unbiasedProcess_ladder_hittingTime_gt_eq hM β (mem_unbiasedSet_iff.mp hl) hl₀_mem t)
-    (unbiased_ae_explosionTime_eq_top hM β)
-    (fun v ↦ (unbiased_hittingTime_tail_tendsto_zero hN hM hβ0 o v).2)
-    hs₁ hs₂ (cBeta_pos hN hM β).le hε₁ hε₂ hε_sum (h1 (canonLadder hM o) hl₀_mem) h2
-    (cBeta_spec_all hN hM hβ0 o hl₀_mem) h3 (fun v hv ↦ h4 v (mem_unbiasedSet_iff.mp hv))
-    u (mem_unbiasedSet_iff.mpr hu)
-  exact ⟨hInt, hEpos, hsup, fun v hv ↦ hratio v (mem_unbiasedSet_iff.mpr hv)⟩
+  by_cases hβ_ge : β₁ ≤ β
+  · have hl₀_mem : (canonLadder hM o).val ∈ ladderSet N M o :=
+      mem_unbiasedSet_iff.mp (canonLadder_mem_ladderSet hM o)
+    obtain ⟨hInt, hEpos, _, hsup, hratio⟩ := hsand hβ_ge (unbiasedProcess N M hM β)
+      (unbiasedSet (ladderSet N M o)) (unbiasedSet (consensusSet N M o))
+      (unbiasedSet (otherConsensusSet N M o)) (canonLadder hM o)
+      (fun l hl t _ ↦ by
+        simp only [Measure.real]; congr 1
+        exact unbiasedProcess_ladder_hittingTime_gt_eq hM β (mem_unbiasedSet_iff.mp hl) hl₀_mem t)
+      (unbiased_ae_explosionTime_eq_top hM β)
+      (fun v ↦ (unbiased_hittingTime_tail_tendsto_zero hN hM hβ0 o v).2)
+      hs₁ hs₂ (cBeta_pos hN hM β).le hε₁ hε₂ hε_sum (h1 (canonLadder hM o) hl₀_mem) h2
+      (cBeta_spec_all hN hM hβ0 o hl₀_mem) h3 (fun v hv ↦ h4 v (mem_unbiasedSet_iff.mp hv))
+      u (mem_unbiasedSet_iff.mpr hu)
+    have hK₁_le : K'₁ ≤ K' := le_max_left _ _
+    have hfac_nn : 0 ≤ β ^ 3 * Real.exp (-ρ * β) := by positivity
+    refine ⟨hInt, hEpos, hsup.trans ?_, fun v hv ↦ (hratio v (mem_unbiasedSet_iff.mpr hv)).trans ?_⟩
+    · calc K'₁ * β ^ 3 * Real.exp (-ρ * β)
+          = K'₁ * (β ^ 3 * Real.exp (-ρ * β)) := by ring
+        _ ≤ K' * (β ^ 3 * Real.exp (-ρ * β)) := mul_le_mul_of_nonneg_right hK₁_le hfac_nn
+        _ = K' * β ^ 3 * Real.exp (-ρ * β) := by ring
+    · calc K'₁ * β ^ 3 * Real.exp (-ρ * β)
+          = K'₁ * (β ^ 3 * Real.exp (-ρ * β)) := by ring
+        _ ≤ K' * (β ^ 3 * Real.exp (-ρ * β)) := mul_le_mul_of_nonneg_right hK₁_le hfac_nn
+        _ = K' * β ^ 3 * Real.exp (-ρ * β) := by ring
+  · have hβ_le : β ≤ β₁ := le_of_not_ge hβ_ge
+    obtain ⟨hInt_u, hlow_u, hup_u⟩ :=
+      unbiased_consensus_hittingTime_mean_bounds hN hM hβ0 hβ_le o u hu
+    have hEu_pos : 0 < ∫ ω, ((unbiasedProcess N M hM β).hittingTime u
+        (unbiasedSet (otherConsensusSet N M o)) ω).toReal
+        ∂markJumpClockMeasure (Fin N × Fin M) :=
+      lt_of_lt_of_le (Real.exp_pos _) hlow_u
+    have hpoly : 1 ≤ β ^ 3 := one_le_pow₀ hβ
+    have hexp_cmp : 1 ≤ Real.exp (ρ * β₁) * Real.exp (-ρ * β) := by
+      rw [← Real.exp_add, Real.one_le_exp_iff]
+      nlinarith [hρ, hβ_le]
+    have hscale : ∀ A : ℝ, 0 ≤ A → A ≤ max 1 R_max →
+        A ≤ K' * β ^ 3 * Real.exp (-ρ * β) := fun A hA0 hA ↦ by
+      have hK'_ge : max 1 R_max * Real.exp (ρ * β₁) ≤ K' := le_max_right _ _
+      calc A
+          ≤ max 1 R_max := hA
+        _ ≤ max 1 R_max * (β ^ 3 * (Real.exp (ρ * β₁) * Real.exp (-ρ * β))) :=
+            le_mul_of_one_le_right (by positivity)
+              (one_le_mul_of_one_le_of_one_le hpoly hexp_cmp)
+        _ = (max 1 R_max * Real.exp (ρ * β₁)) * β ^ 3 * Real.exp (-ρ * β) := by ring
+        _ ≤ K' * β ^ 3 * Real.exp (-ρ * β) := by
+            have hfac_nn : 0 ≤ β ^ 3 * Real.exp (-ρ * β) := by positivity
+            calc (max 1 R_max * Real.exp (ρ * β₁)) * β ^ 3 * Real.exp (-ρ * β)
+                = (max 1 R_max * Real.exp (ρ * β₁)) * (β ^ 3 * Real.exp (-ρ * β)) := by ring
+              _ ≤ K' * (β ^ 3 * Real.exp (-ρ * β)) :=
+                  mul_le_mul_of_nonneg_right hK'_ge hfac_nn
+              _ = K' * β ^ 3 * Real.exp (-ρ * β) := by ring
+    refine ⟨hInt_u, hEu_pos, ciSup_le fun ⟨t, ht⟩ ↦ ?_, fun v hv ↦ ?_⟩
+    · let p : ℝ := (markJumpClockMeasure (Fin N × Fin M)).real
+          {ω | t < ((unbiasedProcess N M hM β).hittingTime u
+            (unbiasedSet (otherConsensusSet N M o)) ω).toReal /
+            (∫ ω', ((unbiasedProcess N M hM β).hittingTime u
+              (unbiasedSet (otherConsensusSet N M o)) ω').toReal
+              ∂markJumpClockMeasure (Fin N × Fin M))}
+      have h1_diff : |p - Real.exp (-t)| ≤ 1 := by
+        have hm0 : 0 ≤ p := measureReal_nonneg
+        have hm1 : p ≤ 1 := measureReal_le_one
+        have he0 : 0 ≤ Real.exp (-t) := Real.exp_nonneg _
+        have he1 : Real.exp (-t) ≤ 1 := Real.exp_le_one_iff.mpr (neg_nonpos.mpr ht)
+        exact abs_sub_le_iff.mpr ⟨by linarith, by linarith⟩
+      exact hscale _ (abs_nonneg _) (h1_diff.trans (le_max_left _ _))
+    · obtain ⟨_, hlow_v, _⟩ :=
+        unbiased_consensus_hittingTime_mean_bounds hN hM hβ0 hβ_le o v hv
+      have hEv_pos : 0 < ∫ ω, ((unbiasedProcess N M hM β).hittingTime v
+          (unbiasedSet (otherConsensusSet N M o)) ω).toReal
+          ∂markJumpClockMeasure (Fin N × Fin M) :=
+        lt_of_lt_of_le (Real.exp_pos _) hlow_v
+      have hdiv_nn : 0 ≤ (∫ ω, ((unbiasedProcess N M hM β).hittingTime u
+            (unbiasedSet (otherConsensusSet N M o)) ω).toReal
+            ∂markJumpClockMeasure (Fin N × Fin M)) /
+          (∫ ω, ((unbiasedProcess N M hM β).hittingTime v
+            (unbiasedSet (otherConsensusSet N M o)) ω).toReal
+            ∂markJumpClockMeasure (Fin N × Fin M)) :=
+        div_nonneg hEu_pos.le hEv_pos.le
+      have hdiv_le : (∫ ω, ((unbiasedProcess N M hM β).hittingTime u
+            (unbiasedSet (otherConsensusSet N M o)) ω).toReal
+            ∂markJumpClockMeasure (Fin N × Fin M)) /
+          (∫ ω, ((unbiasedProcess N M hM β).hittingTime v
+            (unbiasedSet (otherConsensusSet N M o)) ω).toReal
+            ∂markJumpClockMeasure (Fin N × Fin M)) ≤ R_max :=
+        div_le_div₀ (by positivity) hup_u (Real.exp_pos _) hlow_v
+      have hdiff : |(∫ ω, ((unbiasedProcess N M hM β).hittingTime u
+            (unbiasedSet (otherConsensusSet N M o)) ω).toReal
+            ∂markJumpClockMeasure (Fin N × Fin M)) /
+          (∫ ω, ((unbiasedProcess N M hM β).hittingTime v
+            (unbiasedSet (otherConsensusSet N M o)) ω).toReal
+            ∂markJumpClockMeasure (Fin N × Fin M)) - 1| ≤ max 1 R_max :=
+        abs_sub_le_iff.mpr ⟨by linarith [le_max_right (1 : ℝ) R_max],
+          by linarith [le_max_left (1 : ℝ) R_max]⟩
+      exact hscale _ (abs_nonneg _) hdiff
 
 private theorem unbiased_nonzero_greedy_next_nonzero {N M : ℕ} [NeZero N] [NeZero M] (hM : 2 ≤ M)
     {s : Matrix (Fin N) (Fin M) ℝ} (hs : s ∈ unbiasedStateSpace N M) (hs0 : s ≠ 0)
@@ -537,7 +788,7 @@ private theorem unbiased_nonzero_greedy_next_nonzero {N M : ℕ} [NeZero N] [NeZ
       ha₀ p, Matrix.zero_apply] at he; norm_num at he
   exact ⟨hpi_ne, unbiased_one_div_le_maxEntry_of_ne_zero hM hs hs0⟩
 
-/-- Lemma `\ref{theo3lemm1}`: uniform `2 * β` hitting-time tail bound for the total ladder set
+/-- Lemma 13 (`theo3lemm1`): uniform `2 * β` hitting-time tail bound for the total ladder set
 `\mathcal{L}` in the unbiased process. -/
 theorem theo3lemm1 {N M : ℕ} [NeZero N] [NeZero M] (hN : 2 ≤ N) (hM : 2 ≤ M)
     {β : ℝ} (hβ : 0 ≤ β) (u : UnbiasedState N M) :

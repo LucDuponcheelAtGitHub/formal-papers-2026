@@ -106,10 +106,10 @@ private lemma eq_top_firstPositiveTimePos_of_forall_nonpos {Ω : Type*} {M : ℕ
     (WithTop.le_untopA_iff hne).2 h1
   exact not_lt.2 (h _ h1') hmem
 
-/-! ### 2. Counter-example 1 (Section 5, lines 322–335) -/
+/-! ### 2. Counter-example 1 (Section 5, lines 269–280) -/
 
 /-- Step active probability $((k + 1)^2)^{-1}$ in `ℝ≥0∞` for the $(k + 1)$-th increment $X_{k+1}$
-of Counter-example 1 (line 323). -/
+of Counter-example 1 (line 270). -/
 noncomputable def counterexample1Prob (k : ℕ) : ℝ≥0∞ :=
   (((k + 1 : ℕ) : ℝ≥0∞) ^ 2)⁻¹
 
@@ -157,7 +157,7 @@ instance (k : ℕ) : IsProbabilityMeasure (counterexample1CoordLaw k) := by
   exact tsub_add_cancel_of_le (counterexample1Prob_le_one k)
 
 /-- Infinite product probability measure on `ℕ → Fin 3` for Counter-example 1 (Section 5,
-lines 322–323). -/
+lines 269–270). -/
 noncomputable def counterexample1Measure : Measure (ℕ → Fin 3) :=
   Measure.infinitePi counterexample1CoordLaw
 
@@ -210,7 +210,7 @@ private lemma exists_intCast_counterexample1Val (x : Fin 3) :
   · exact ⟨-1, by simp⟩
 
 /-- The $(k + 1)$-th increment random variable $X_{k+1}$ on `ℕ → Fin 3` of Counter-example 1
-(line 322). -/
+(line 270). -/
 def counterexample1Step (k : ℕ) (ω : ℕ → Fin 3) : ℝ :=
   counterexample1Val (ω k)
 
@@ -233,7 +233,7 @@ theorem counterexample1Filtration_def :
   rfl
 
 /-- Partial-sum process $M_n = \sum_{j=1}^n X_j = \sum_{k < n} \text{counterexample1Step } k$
-of Counter-example 1 (lines 325–327). -/
+of Counter-example 1 (lines 271–276). -/
 def counterexample1Walk (n : ℕ) (ω : ℕ → Fin 3) : ℝ :=
   ∑ k ∈ Finset.range n, counterexample1Step k ω
 
@@ -274,7 +274,7 @@ private lemma counterexample1CoordLaw_singleton_two (k : ℕ) :
   have h12 : (1 : Fin 3) ∉ ({2} : Set (Fin 3)) := by decide
   simp [counterexample1CoordLaw_def, h02, h12]
 
-/-- Exact law $P(X_{k+1} = 0) = 1 - (k + 1)^{-2}$ in Counter-example 1 (line 323). -/
+/-- Exact law $P(X_{k+1} = 0) = 1 - (k + 1)^{-2}$ in Counter-example 1 (line 270). -/
 theorem counterexample1Measure_real_step_eq_zero (k : ℕ) :
     counterexample1Measure.real {ω | counterexample1Step k ω = 0} =
       1 - (((k + 1 : ℕ) : ℝ) ^ 2)⁻¹ := by
@@ -289,14 +289,14 @@ theorem counterexample1Measure_real_step_eq_zero (k : ℕ) :
     ENNReal.toReal_sub_of_le (counterexample1Prob_le_one k) ENNReal.one_ne_top,
     ENNReal.toReal_one, toReal_counterexample1Prob]
 
-/-- 1-indexed form of $P(X_j = 0) = 1 - j^{-2}$ for $j \ge 1$ in Counter-example 1 (line 323). -/
+/-- 1-indexed form of $P(X_j = 0) = 1 - j^{-2}$ for $j \ge 1$ in Counter-example 1 (line 270). -/
 theorem counterexample1Measure_real_step_eq_zero_of_one_le {j : ℕ} (hj : 1 ≤ j) :
     counterexample1Measure.real {ω | counterexample1Step (j - 1) ω = 0} =
       1 - ((j : ℝ) ^ 2)⁻¹ := by
   have h := counterexample1Measure_real_step_eq_zero (j - 1)
   rwa [Nat.sub_add_cancel hj] at h
 
-/-- Exact law $P(|X_{k+1}| = 1) = (k + 1)^{-2}$ in Counter-example 1 (line 323). -/
+/-- Exact law $P(|X_{k+1}| = 1) = (k + 1)^{-2}$ in Counter-example 1 (line 270). -/
 theorem counterexample1Measure_real_abs_step_eq_one (k : ℕ) :
     counterexample1Measure.real {ω | |counterexample1Step k ω| = 1} =
       (((k + 1 : ℕ) : ℝ) ^ 2)⁻¹ := by
@@ -318,7 +318,7 @@ theorem counterexample1Measure_real_abs_step_eq_one (k : ℕ) :
     hmp.measure_preimage MeasurableSet.of_discrete.nullMeasurableSet, h12,
     toReal_counterexample1Prob]
 
-/-- 1-indexed form of $P(|X_j| = 1) = j^{-2}$ for $j \ge 1$ in Counter-example 1 (line 323). -/
+/-- 1-indexed form of $P(|X_j| = 1) = j^{-2}$ for $j \ge 1$ in Counter-example 1 (line 270). -/
 theorem counterexample1Measure_real_abs_step_eq_one_of_one_le {j : ℕ} (hj : 1 ≤ j) :
     counterexample1Measure.real {ω | |counterexample1Step (j - 1) ω| = 1} =
       ((j : ℝ) ^ 2)⁻¹ := by
@@ -343,7 +343,7 @@ private lemma integrable_counterexample1Walk (n : ℕ) :
     rw [hfun]
     exact ih.add (integrable_counterexample1Step m)
 
-/-- Each increment `counterexample1Step k` has mean zero (line 322). -/
+/-- Each increment `counterexample1Step k` has mean zero (line 270). -/
 theorem integral_counterexample1Step (k : ℕ) :
     ∫ ω, counterexample1Step k ω ∂counterexample1Measure = 0 := by
   have hmp := measurePreserving_eval_infinitePi counterexample1CoordLaw k
@@ -391,7 +391,7 @@ theorem counterexample1Walk_le_one_of_mem_crossingEvent {n : ℕ} (hn : 1 ≤ n)
     conv_lhs => rw [← Nat.sub_add_cancel hn, counterexample1Walk_succ]
   linarith [counterexample1Step_le_one (n - 1) ω]
 
-/-- **Counter-example 1, Condition (ii) holds** (Section 5, line 329): `counterexample1Walk`
+/-- **Counter-example 1, Condition (ii) holds** (Section 5, line 277): `counterexample1Walk`
 satisfies `HasBoundedOvershoot` with bound $B = 1$. -/
 theorem hasBoundedOvershoot_counterexample1Walk :
     HasBoundedOvershoot counterexample1Measure counterexample1Walk 1 := by
@@ -567,7 +567,7 @@ theorem tendsto_counterexample1_wobble_zero {ε : ℝ} (hε : 0 < ε) :
   filter_upwards [eventually_ge_atTop 1] with k hk
   exact counterexample1Measure_real_wobble_le hk hε
 
-/-- **Counter-example 1, Condition (i) fails** (Section 5, line 329):
+/-- **Counter-example 1, Condition (i) fails** (Section 5, line 277):
 `¬ HasAsymptoticWobble counterexample1Measure counterexample1Walk`. -/
 theorem not_hasAsymptoticWobble_counterexample1Walk :
     ¬ HasAsymptoticWobble counterexample1Measure counterexample1Walk := by
@@ -583,7 +583,7 @@ theorem not_hasAsymptoticWobble_counterexample1Walk :
   have h01 : (0 : ℝ) = 1 := tendsto_nhds_unique h_zero h
   norm_num at h01
 
-/-- Quantitative survival bound $P(T = \infty) \ge 1 / 4$ in Counter-example 1 (line 329). -/
+/-- Quantitative survival bound $P(T = \infty) \ge 1 / 4$ in Counter-example 1 (line 277). -/
 theorem one_fourth_le_counterexample1Measure_real_firstPositiveTimePos_eq_top :
     1 / 4 ≤ counterexample1Measure.real
       {ω | firstPositiveTimePos counterexample1Walk ω = ⊤} := by
@@ -658,7 +658,7 @@ theorem one_fourth_le_counterexample1Measure_real_firstPositiveTimePos_eq_top :
     (le_trans hf₁_meas (measure_mono hf₁_sub))
   rwa [ENNReal.toReal_ofReal (by norm_num), ← measureReal_def] at hle
 
-/-- **Counter-example 1, $P(T = \infty) > 0$** (Section 5, line 329):
+/-- **Counter-example 1, $P(T = \infty) > 0$** (Section 5, line 277):
 `0 < counterexample1Measure.real {ω | firstPositiveTimePos counterexample1Walk ω = ⊤}`. -/
 theorem counterexample1Measure_real_firstPositiveTimePos_eq_top_pos :
     0 < counterexample1Measure.real
@@ -666,7 +666,7 @@ theorem counterexample1Measure_real_firstPositiveTimePos_eq_top_pos :
   lt_of_lt_of_le (by norm_num)
     one_fourth_le_counterexample1Measure_real_firstPositiveTimePos_eq_top
 
-/-- **Counter-example 1 Summary Theorem** (Section 5, lines 322–330): the independent mean-zero
+/-- **Counter-example 1 Summary Theorem** (Section 5, lines 269–277): the independent mean-zero
 increments `counterexample1Step` with $P(X_j = 0) = 1 - j^{-2}$ and $P(|X_j| = 1) = j^{-2}$
 generate a martingale `counterexample1Walk` for which Condition (i) fails, Condition (ii) holds
 with $B = 1$, and $P(T = \infty) > 0$. -/
@@ -693,10 +693,10 @@ theorem counterexample1_summary :
     hasBoundedOvershoot_counterexample1Walk,
     counterexample1Measure_real_firstPositiveTimePos_eq_top_pos⟩
 
-/-! ### 3. Counter-example 2 (Section 5, lines 336–339) -/
+/-! ### 3. Counter-example 2 (Section 5, lines 281–283) -/
 
 /-- Step positive-jump probability $2^{-(k+1)}$ in `ℝ≥0∞` for the $(k + 1)$-th increment $X_{k+1}$
-of Counter-example 2 (line 337). -/
+of Counter-example 2 (line 282). -/
 noncomputable def counterexample2Prob (k : ℕ) : ℝ≥0∞ :=
   ((2 : ℝ≥0∞) ^ (k + 1))⁻¹
 
@@ -738,7 +738,7 @@ instance (k : ℕ) : IsProbabilityMeasure (counterexample2CoordLaw k) := by
   exact add_tsub_cancel_of_le (counterexample2Prob_le_one k)
 
 /-- Infinite product probability measure on `ℕ → Bool` for Counter-example 2 (Section 5,
-lines 336–337). -/
+lines 281–282). -/
 noncomputable def counterexample2Measure : Measure (ℕ → Bool) :=
   Measure.infinitePi counterexample2CoordLaw
 
@@ -751,7 +751,7 @@ instance : IsProbabilityMeasure counterexample2Measure := by
   infer_instance
 
 /-- Increment value map `Bool → ℝ` at step `k : ℕ` ($j = k + 1$) sending `true` to
-$(2^{k+1} - 1)/(k + 1)$ and `false` to $-1/(k + 1)$ (line 337). -/
+$(2^{k+1} - 1)/(k + 1)$ and `false` to $-1/(k + 1)$ (line 282). -/
 noncomputable def counterexample2Val (k : ℕ) (b : Bool) : ℝ :=
   if b then ((2 : ℝ) ^ (k + 1) - 1) / ((k + 1 : ℕ) : ℝ)
   else -1 / ((k + 1 : ℕ) : ℝ)
@@ -773,7 +773,7 @@ theorem counterexample2Val_false (k : ℕ) :
   rfl
 
 /-- The $(k + 1)$-th increment random variable $X_{k+1}$ on `ℕ → Bool` of Counter-example 2
-(lines 336–337). -/
+(lines 281–282). -/
 noncomputable def counterexample2Step (k : ℕ) (ω : ℕ → Bool) : ℝ :=
   counterexample2Val k (ω k)
 
@@ -796,7 +796,7 @@ theorem counterexample2Filtration_def :
   rfl
 
 /-- Partial-sum process $M_n = \sum_{j=1}^n X_j = \sum_{k < n} \text{counterexample2Step } k$
-of Counter-example 2 (line 337). -/
+of Counter-example 2 (line 282). -/
 noncomputable def counterexample2Walk (n : ℕ) (ω : ℕ → Bool) : ℝ :=
   ∑ k ∈ Finset.range n, counterexample2Step k ω
 
@@ -842,7 +842,7 @@ private lemma counterexample2Val_false_neg (k : ℕ) :
   have hpos : (0 : ℝ) < ((k + 1 : ℕ) : ℝ) := by positivity
   exact div_neg_of_neg_of_pos (by norm_num) hpos
 
-/-- Exact law $P(X_{k+1} = (2^{k+1} - 1)/(k + 1)) = 2^{-(k+1)}$ in Counter-example 2 (line 337). -/
+/-- Exact law $P(X_{k+1} = (2^{k+1} - 1)/(k + 1)) = 2^{-(k+1)}$ in Counter-example 2 (line 282). -/
 theorem counterexample2Measure_real_step_eq_pos (k : ℕ) :
     counterexample2Measure.real
         {ω | counterexample2Step k ω = ((2 : ℝ) ^ (k + 1) - 1) / ((k + 1 : ℕ) : ℝ)} =
@@ -865,7 +865,7 @@ theorem counterexample2Measure_real_step_eq_pos (k : ℕ) :
     counterexample2CoordLaw_singleton_true, toReal_counterexample2Prob]
 
 /-- 1-indexed form of $P(X_j = (2^j - 1)/j) = 2^{-j}$ for $j \ge 1$ in Counter-example 2
-(line 337). -/
+(line 282). -/
 theorem counterexample2Measure_real_step_eq_pos_of_one_le {j : ℕ} (hj : 1 ≤ j) :
     counterexample2Measure.real
         {ω | counterexample2Step (j - 1) ω = ((2 : ℝ) ^ j - 1) / (j : ℝ)} =
@@ -873,7 +873,7 @@ theorem counterexample2Measure_real_step_eq_pos_of_one_le {j : ℕ} (hj : 1 ≤ 
   have h := counterexample2Measure_real_step_eq_pos (j - 1)
   rwa [Nat.sub_add_cancel hj] at h
 
-/-- Exact law $P(X_{k+1} = -1/(k + 1)) = 1 - 2^{-(k+1)}$ in Counter-example 2 (line 337). -/
+/-- Exact law $P(X_{k+1} = -1/(k + 1)) = 1 - 2^{-(k+1)}$ in Counter-example 2 (line 282). -/
 theorem counterexample2Measure_real_step_eq_neg (k : ℕ) :
     counterexample2Measure.real
         {ω | counterexample2Step k ω = -1 / ((k + 1 : ℕ) : ℝ)} =
@@ -897,7 +897,7 @@ theorem counterexample2Measure_real_step_eq_neg (k : ℕ) :
     ENNReal.toReal_one, toReal_counterexample2Prob]
 
 /-- 1-indexed form of $P(X_j = -1/j) = 1 - 2^{-j}$ for $j \ge 1$ in Counter-example 2
-(line 337). -/
+(line 282). -/
 theorem counterexample2Measure_real_step_eq_neg_of_one_le {j : ℕ} (hj : 1 ≤ j) :
     counterexample2Measure.real
         {ω | counterexample2Step (j - 1) ω = -1 / (j : ℝ)} =
@@ -925,7 +925,7 @@ private lemma integrable_counterexample2Walk (n : ℕ) :
     rw [hfun]
     exact ih.add (integrable_counterexample2Step k)
 
-/-- Each increment `counterexample2Step k` has mean zero (line 336). -/
+/-- Each increment `counterexample2Step k` has mean zero (line 282). -/
 theorem integral_counterexample2Step (k : ℕ) :
     ∫ ω, counterexample2Step k ω ∂counterexample2Measure = 0 := by
   have hmp := measurePreserving_eval_infinitePi counterexample2CoordLaw k
@@ -1009,7 +1009,7 @@ theorem setOf_exists_ge_lt_abs_counterexample2Walk_sub_eq_univ (k : ℕ) {ε : �
     rw [hdiff, abs_neg, abs_of_nonneg (by linarith)]
     linarith
 
-/-- **Counter-example 2, Condition (i) holds** (Section 5, line 338):
+/-- **Counter-example 2, Condition (i) holds** (Section 5, line 282):
 `HasAsymptoticWobble counterexample2Measure counterexample2Walk`. -/
 theorem hasAsymptoticWobble_counterexample2Walk :
     HasAsymptoticWobble counterexample2Measure counterexample2Walk := by
@@ -1195,7 +1195,7 @@ private lemma counterexample2Measure_real_crossingEvent_pos {n : ℕ} (hn : 1 �
       exact_mod_cast this
     exact ENNReal.inv_lt_one.2 hgt
 
-/-- **Counter-example 2, Condition (ii) fails** (Section 5, line 338): there does not exist any
+/-- **Counter-example 2, Condition (ii) fails** (Section 5, line 282): there does not exist any
 $B \in \mathbb{R}$ satisfying `HasBoundedOvershoot counterexample2Measure counterexample2Walk B`. -/
 theorem not_exists_hasBoundedOvershoot_counterexample2Walk :
     ¬ ∃ B : ℝ, HasBoundedOvershoot counterexample2Measure counterexample2Walk B := by
@@ -1296,7 +1296,7 @@ private lemma prod_one_sub_two_pow_inv_ge (N : ℕ) :
         nlinarith
       nlinarith
 
-/-- Quantitative survival bound $P(T = \infty) \ge 1 / 4$ in Counter-example 2 (line 338). -/
+/-- Quantitative survival bound $P(T = \infty) \ge 1 / 4$ in Counter-example 2 (line 282). -/
 theorem one_fourth_le_counterexample2Measure_real_firstPositiveTimePos_eq_top :
     1 / 4 ≤ counterexample2Measure.real
       {ω | firstPositiveTimePos counterexample2Walk ω = ⊤} := by
@@ -1335,7 +1335,7 @@ theorem one_fourth_le_counterexample2Measure_real_firstPositiveTimePos_eq_top :
     (le_trans hf₂_meas (measure_mono hf₂_sub))
   rwa [ENNReal.toReal_ofReal (by norm_num), ← measureReal_def] at hle
 
-/-- **Counter-example 2, $P(T = \infty) > 0$** (Section 5, line 338):
+/-- **Counter-example 2, $P(T = \infty) > 0$** (Section 5, line 282):
 `0 < counterexample2Measure.real {ω | firstPositiveTimePos counterexample2Walk ω = ⊤}`. -/
 theorem counterexample2Measure_real_firstPositiveTimePos_eq_top_pos :
     0 < counterexample2Measure.real
@@ -1343,7 +1343,7 @@ theorem counterexample2Measure_real_firstPositiveTimePos_eq_top_pos :
   lt_of_lt_of_le (by norm_num)
     one_fourth_le_counterexample2Measure_real_firstPositiveTimePos_eq_top
 
-/-- **Counter-example 2 Summary Theorem** (Section 5, lines 336–339): the independent mean-zero
+/-- **Counter-example 2 Summary Theorem** (Section 5, lines 281–283): the independent mean-zero
 increments `counterexample2Step` with $P(X_j = (2^j - 1)/j) = 2^{-j}$ and
 $P(X_j = -1/j) = 1 - 2^{-j}$ generate a martingale `counterexample2Walk` for which Condition (ii)
 fails, Condition (i) holds, and $P(T = \infty) > 0$. -/

@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Benedikt Klein, Mario Ohlberger, Thomas
    Schuster, "Adaptive Reduced-Basis Trust-Region Methods for Defect Identification in Elastic
-   Materials", arXiv:2605.19896 (v1), https://arxiv.org/abs/2605.19896. Original paper copyright
+   Materials", arXiv:2605.19896 (v2), https://arxiv.org/abs/2605.19896. Original paper copyright
    (c) 2026 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -24,10 +24,10 @@ import TauCeti.Analysis.Sobolev.W1p.Zero
 import TauCeti.Analysis.Sobolev.WeakDeriv.Basic
 
 /-!
-# Concrete Counterexamples for Source Discrepancies (`arXiv:2605.19896v1`)
+# Concrete Counterexamples for Source Discrepancies (`arXiv:2605.19896v2`)
 
 Constructive, genuine-carrier counterexamples witnessing the four verified mathematical errata in
-`main.tex` (`arXiv:2605.19896v1`), under standard Lean axioms:
+`main.tex` (`arXiv:2605.19896v2`), under standard Lean axioms:
 
 1. `erratum_garding_and_poincare_shear_counterexample`: pure shear displacement
    `shearStateV ∈ StateV unitBox3Config` (`v(x) = (0, x_0, 0)`) with isotropic elasticity

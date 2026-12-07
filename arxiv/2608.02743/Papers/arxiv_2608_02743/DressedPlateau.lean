@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Hong Liu, "Ramp, Plateau, and Wormholes
-   without Averaging, and Hyper-non-perturbative Structures in Gravity", arXiv:2608.02743 (v1),
+   without Averaging, and Hyper-non-perturbative Structures in Gravity", arXiv:2608.02743 (v2),
    https://arxiv.org/abs/2608.02743. Original paper copyright (c) 2026 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -24,7 +24,7 @@ import Mathlib.Analysis.SpecialFunctions.Complex.Log
 # Dressed Two-Point Correlation, Spectral Plateau without Averaging, and Gravitational Overlap
 
 Formalization of Section 2.4 and Section 4.4.2 of
-`arXiv:2608.02743v1` (`erratic_draft_revised.tex`):
+`arXiv:2608.02743v2` (`erratic_draft_revised.tex`):
 - Two-point dressed resolvent four-sector decomposition
   (`\label{proD}`, `\label{ij1}`--`\label{ij3}`).
 - Cis-cis ramp sector: exact Gaussian Wick expectation and `ε₁, ε₂ → 0⁺` limit

@@ -22,7 +22,7 @@ import Mathlib.MeasureTheory.Measure.Prod
 /-!
 # Sufficient Separation for Consistent Two-Cluster Recovery
 
-Formalizes Proposition `\label{prop:sample-split-recovery}` (`supp-sec-4.tex:669-832`) from
+Formalizes Proposition 36 (`supp-sec-4.tex:669-832`) from
 Supplement Section S.4 of `arXiv:2605.09471v1` under standard Lean axioms, building on
 `Papers.arxiv_2605_09471.TwoClusterOracle` and `Papers.arxiv_2605_09471.TwoClusterClustering`:
 
@@ -36,7 +36,7 @@ Supplement Section S.4 of `arXiv:2605.09471v1` under standard Lean axioms, build
 ## Source correspondence
 
 - `JMLR-supp/supp-sec-4.tex`:
-  - `\label{prop:sample-split-recovery}` (lines 669–832): `twoClusterSeparationRate`,
+  - Proposition 36 (lines 669–832): `twoClusterSeparationRate`,
     `twoClusterRecoveryConst`, `sampleSplitCluster_exact_recovery_of_scale`,
     `sampleSplitCluster_exact_recovery`.
 
@@ -58,7 +58,7 @@ namespace Papers.arxiv_2605_09471
 section ExactRecovery
 
 /-- Separation rate functional `\Gamma_{m, m_{\min}, d}(\delta)` from
-`\label{prop:sample-split-recovery}` (`supp-sec-4.tex:680-686`). -/
+Proposition 36 (`supp-sec-4.tex:680-686`). -/
 def twoClusterSeparationRate (m m_min d : ℕ) (δ : ℝ) : ℝ :=
   ((d : ℝ) + Real.log (1 / δ)) / (m_min : ℝ) +
     Real.sqrt ((m : ℝ) * ((d : ℝ) + Real.log (1 / δ))) / (m_min : ℝ) +
@@ -633,7 +633,7 @@ private lemma sep_implies_split2_bound {m d : ℕ} (hm2 : 2 ≤ m)
       _ ≤ Δ ^ 2 := hsep
   exact (sq_le_sq₀ (by positivity) (by positivity)).mp hsq
 
-/-- **Proposition (`\label{prop:sample-split-recovery}`, general scale `σ` form)**:
+/-- **Proposition 36 (general scale `σ` form)**:
 if the two-cluster source estimators `θtilde₁, θtilde₂` are independent splits centered at
 `θ k = μ₁` (`k ∈ G₁`) and `θ k = μ₂` (`k ∉ G₁`), with balanced clusters
 `c_bal * m ≤ twoClusterMinSize m G₁`, mutually independent split-1 errors, directional centered
@@ -838,7 +838,7 @@ theorem sampleSplitCluster_exact_recovery_of_scale {Ω : Type*} [MeasurableSpace
     exact sampleSplitCluster_exact_on_good_event hd G₁ hm_min hμ_ne h1 hsplit1_ω hsplit2_ω
   exact hgood_prob.trans (measureReal_mono hsub (measure_ne_top μ _))
 
-/-- **Proposition (`\label{prop:sample-split-recovery}`, `supp-sec-4.tex:669-832`)**:
+/-- **Proposition 36 (`supp-sec-4.tex:669-832`)**:
 exact-recovery guarantee for Algorithm 2 at scale `σ = τ / √n_split` (`0 < τ`, `1 ≤ n_split`). -/
 theorem sampleSplitCluster_exact_recovery {Ω : Type*} [MeasurableSpace Ω]
     {μ : Measure Ω} [IsProbabilityMeasure μ] {d m : ℕ} (hd : 1 ≤ d)

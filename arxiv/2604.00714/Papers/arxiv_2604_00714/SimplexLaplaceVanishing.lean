@@ -37,7 +37,7 @@ import TauCeti.MeasureTheory.Integral.Exp.Decay
 
 Formalization of iterated causal box convolutions `boxConvPow0` and convolution-power root
 uniqueness `ae_eq_of_boxConv_pow_eq_rlKernel_two_pow` on bounded hyper-rectangles `openBox 0 T` for
-*Characterizations of fractional operators via integral transforms* (`arXiv:2604.00714v1`) by Daniel
+*Characterizations of fractional operators via integral transforms* (`arXiv:2604.00714v2`) by Daniel
 Cao Labora and Marc Jornet, proved in Lean with standard axioms.
 -/
 public section

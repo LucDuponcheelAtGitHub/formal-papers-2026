@@ -1,5 +1,7 @@
 # Symfrog-512: High-Capacity Sponge-Based AEAD Cipher (1024-bit State)
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of Victor Duarte Melo, *"Symfrog-512: High-Capacity Sponge-Based AEAD Cipher (1024-bit State)"* (`arXiv:2602.17900`, DOI `10.5281/zenodo.18705686`).
 
 Every formalizable specification, algebraic property, and ideal-permutation security theorem in `main.tex` is proved unconditionally under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`) with zero `sorry`, zero `admit`, zero `native_decide`, and zero megatheorem axioms.
@@ -9,7 +11,7 @@ Every formalizable specification, algebraic property, and ideal-permutation secu
 - **Title**: *Symfrog-512: High-Capacity Sponge-Based AEAD Cipher (1024-bit State)*
 - **Author(s)**: Victor Duarte Melo
 - **Copyright**: Copyright © 2026 Victor Duarte Melo (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2602.17900 (`arXiv:2602.17900`); DOI: https://doi.org/10.5281/zenodo.18705686
+- **Source**: https://arxiv.org/abs/2602.17900 (`arXiv:2602.17900v1`); DOI: https://doi.org/10.5281/zenodo.18705686
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` are an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.

@@ -21,7 +21,7 @@ import Mathlib.Analysis.SpecialFunctions.ImproperIntegrals
 Moment, variance, survival-shift, and observed residual cross-moment inequalities for
 one-dimensional truncated Gaussian distributions $\mathcal{N}(\mu, 1, S)$
 (`TauCeti.Probability.truncatedNormalMeasure μ 1 S`) from Appendix D of *Linear Regression with
-Unknown Truncation Beyond Gaussian Features* (`arXiv:2602.12534v1`):
+Unknown Truncation Beyond Gaussian Features* (`arXiv:2602.12534v2`):
 
 1. **Mean shift (`lem:gaussianMeanDistanceBound`)**:
    - `abs_mean_sub_truncatedNormalMeasure_le`: $|\mu - \mu_S| \le \sqrt{2 \log(1 / a)} + 1$ for

@@ -1,5 +1,7 @@
 # Formalization of arXiv:2608.15190v2: Nilpotency and Engel-Type Theorems for Lie Affgebras
 
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 ## Formalization Notes
 
 The notes below record compiled statements in Tarik Anowar, Ripan Saha, and Sayan Thokdar, *Nilpotency and Engel-Type Theorems for Lie Affgebras* (`arXiv:2608.15190v2`, `Affine_version_of_Engel_theorem_14-08-26.tex`), that require hypothesis refinements, sign corrections, or counterexamples under the paper's standing assumptions, together with the corresponding Lean 4 counterexamples and sharp amended theorems proved under standard Lean axioms.

@@ -19,7 +19,7 @@ public import Papers.arxiv_2603_07575.Decomposition
 # Cantorval Topology, Lebesgue Measure, and Boundary Hausdorff Dimension
 
 This module formalizes Section 3 of Dmytro Karvatskyi, *Topological, metric and fractal properties
-of one family of self-similar sets* (`arXiv:2603.07575v1`):
+of one family of self-similar sets* (`arXiv:2603.07575v2`):
 
 1. **Achievement-set bridge and M-Cantorval topology**: identifies
    `Papers.arxiv_2603_07575.cantorvalSet l` with `Real.achievementSet (cantorvalSeries l)`,
@@ -41,10 +41,10 @@ of one family of self-similar sets* (`arXiv:2603.07575v1`):
 
 ## Source correspondence
 
-- `arXiv:2603.07575v1`, Section 3, Cantorval corollary (lines 275--284):
+- `arXiv:2603.07575v2`, Section 3, Cantorval corollary (lines 275--284):
   `cantorvalSet_eq_achievementSet`, `not_satisfiesKakeyaCondition_cantorvalSeries`,
   `isMCantorval_cantorvalSet` (all in `Papers.arxiv_2603_07575`).
-- `arXiv:2603.07575v1`, Section 3, `\label{MT}` (lines 344--362): `volume_cantorvalSet`,
+- `arXiv:2603.07575v2`, Section 3, `\label{MT}` (lines 344--362): `volume_cantorvalSet`,
   `volume_interior_cantorvalSet`, `volume_frontier_cantorvalSet`,
   `add_tsum_cantorvalInteriorLayerLength`, `interior_cantorvalSet_eq_iUnion_openIntervals`,
   `isConformalIFS_cantorvalOuter`, `hasSum_outerSimilarityEquation`,
@@ -54,7 +54,7 @@ of one family of self-similar sets* (`arXiv:2603.07575v1`):
 
 ## Formalization Notes
 
-In the proof of `\label{MT}` (`arXiv:2603.07575v1`, line 355), $\mathrm{fr}(K_l)$ is described as
+In the proof of `\label{MT}` (`arXiv:2603.07575v2`, line 355), $\mathrm{fr}(K_l)$ is described as
 $\bigcup_p \phi_p(\mathrm{fr}(K_l))$. Because $I_l = [2l / (2l + 1), 1]$ is closed while
 $\mathrm{int}(K_l) \cap I_l = (2l / (2l + 1), 1)$, the endpoints $\{2l / (2l + 1), 1\}$ lie in
 $\mathrm{fr}(K_l) \setminus \bigcup_p \phi_p(\mathrm{fr}(K_l))$

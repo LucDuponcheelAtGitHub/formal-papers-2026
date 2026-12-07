@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work): Adapted (AI-generated Lean 4 formalization) from:
 Konrad Aguilar, Karina Behera, Katrine von Bornemann Hjelmborg, Tron Omland, Gregory Wickham,
 Nicole Wu, Adam M. Yassine, "The Bures metric and the quantum metric on the density space of a
-C*-algebra: the non-unital case", arXiv:2604.02117 (v1), https://arxiv.org/abs/2604.02117.
+C*-algebra: the non-unital case", arXiv:2604.02117 (v2), https://arxiv.org/abs/2604.02117.
 Original paper copyright (c) 2026 the author(s), licensed under CC BY 4.0
 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
 (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -51,7 +51,7 @@ quantized interval with an $M_2(\mathbb{C})$ non-vacuity witness.
 
 ## Source correspondence
 
-Cites `main2.tex` (`arXiv:2604.02117v1`):
+Cites `main2.tex` (`arXiv:2604.02117v2`):
 * `\label{p:comm-ex}`: `isQuantumLipschitzTriple_continuousAF`.
 * Half-open interval example (`main2.tex` line 1009): `onePointIocHomeomorphIcc`,
   `onePointIocHomeomorphIcc_dist_coe`, `onePointIocHomeomorphIcc_dist_infty`,
@@ -67,7 +67,7 @@ Cites `main2.tex` (`arXiv:2604.02117v1`):
 
 ## Formalization Notes
 
-In `arXiv:2604.02117v1`, the proof of Proposition `\label{p:comm-ex}` (`main2.tex` lines 993–1000)
+In `arXiv:2604.02117v2`, the proof of Proposition `\label{p:comm-ex}` (`main2.tex` lines 993–1000)
 and the opening of Section `\label{s:quantized}` (`main2.tex` lines 1139–1152) state that
 $(f, \alpha) \mapsto f_\infty + \alpha 1_{C(\overline{X}, A)}$ is a $*$-isomorphism onto all of
 $C(\overline{X}, A)$ (and

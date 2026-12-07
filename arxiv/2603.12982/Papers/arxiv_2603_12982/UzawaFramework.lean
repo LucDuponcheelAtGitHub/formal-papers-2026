@@ -2,7 +2,7 @@ module
 /- Source paper attribution (adapted work):
 Adapted (AI-generated Lean 4 formalization) from: Pablo Herrera, Jamie M. Taylor, Carlos Uriarte,
 Ignacio Muga, David Pardo, and Kristoffer G. van der Zee, "RUNNs: Ritz-Uzawa Neural Networks for
-Solving Variational Problems", arXiv:2603.12982 (v1), https://arxiv.org/abs/2603.12982.
+Solving Variational Problems", arXiv:2603.12982 (v2), https://arxiv.org/abs/2603.12982.
 Original paper copyright (c) 2026 the author(s), licensed under CC BY 4.0
 (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see Section 5 of
 https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical statements
@@ -15,7 +15,7 @@ public import Mathlib.Analysis.InnerProductSpace.Rayleigh
 /-!
 # Abstract Ritz–Uzawa Framework: Well-Posedness and Contraction Analysis
 
-Continuous Hilbert-space framework for Ritz–Uzawa Neural Networks (`arXiv:2603.12982v1`,
+Continuous Hilbert-space framework for Ritz–Uzawa Neural Networks (`arXiv:2603.12982v2`,
 Sections 2.1–2.3): Babuška–Nečas trial/test operators $B$ and $B'$ and equality of optimal
 inf–sup constants, residual and correction Riesz representatives and three-way convergence
 equivalence, and contraction and optimal step size of $I - \rho B' B$ (including single-step
@@ -41,7 +41,7 @@ convergence under the graph inner product).
 
 ## Source correspondence
 
-- `main.tex` (`arXiv:2603.12982v1`, Sections 2.1–2.3, lines 81–222):
+- `main.tex` (`arXiv:2603.12982v2`, Sections 2.1–2.3, lines 81–222):
   - Section 2.1 (`\eqref{eq:variational_form_problem}`–`\eqref{eq:dual_inf-sup}`):
     `trialToTestOp`, `testToTrialOp`, `trialToTestEquiv`, `variationalSol`,
     `existsUnique_variationalSol`, `infSupConstant_eq_inv_norm_symm`,

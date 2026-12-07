@@ -48,15 +48,15 @@ Explicit normal and abnormal Pontryagin extremals and Lorentzian geodesics on `T
 ## Source correspondence
 
 * `main.tex` (`arXiv:2607.11592v1`), Sections 4.1--4.2:
-  - `\label{vert_norm}`, `\label{norm_comb}`: `normalVerticalCoords`, `normalVertical`,
+  - Eqs. (6)--(7) (`main.tex:240--252`): `normalVerticalCoords`, `normalVertical`,
     `isVerticalExtremal_normalVerticalCoords_iff`.
-  - Theorem 2 (`\label{norm_traj_form}`, `\label{norm_traj}`): `normalExtremalSU2`,
+  - Theorem 2 and Eq. (8) (`main.tex:288--305`): `normalExtremalSU2`,
     `normalExtremalRealCoords`, `normalExtremalSU2_realCoords`, `curveVelocity_normalExtremalSU2`,
     `normalExtremal_eq_of_hasDerivAt`, `eq_normalExtremalRealCoords_of_hasDerivAt`,
     `isPseudoGeodesicCurveFrom_normalExtremalSU2`, `isFutureTimelikeCurve_normalExtremalSU2`.
-  - `\label{vert_anorm}`, `\label{anorm_comb}`: `abnormalVerticalCoords`, `abnormalVertical`,
+  - Eqs. (9)--(10) (`main.tex:548--560`): `abnormalVerticalCoords`, `abnormalVertical`,
     `isVerticalExtremal_abnormalVerticalCoords_iff`.
-  - Theorem 3 (`\label{anorm_traj_form}`, `\label{anorm_traj}`): `abnormalExtremalSU2`,
+  - Theorem 3 and Eq. (11) (`main.tex:606--625`): `abnormalExtremalSU2`,
     `abnormalExtremalRealCoords`, `abnormalExtremalSU2_realCoords`,
     `curveVelocity_abnormalExtremalSU2`, `abnormalExtremal_eq_of_hasDerivAt`,
     `eq_abnormalExtremalRealCoords_of_hasDerivAt`, `isFutureLightlikeGeodesic_abnormalExtremalSU2`.

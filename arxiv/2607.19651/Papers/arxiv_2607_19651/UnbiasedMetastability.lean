@@ -19,13 +19,13 @@ import Mathlib.Tactic.Ring
 /-!
 # Metastability Without Communication Bias (`theo3lemm2`, `theo3coro2`, `Theorem 3`)
 
-This module completes Section `\ref{subsec:T3}` and Appendix `\ref{appendixB}` of Penafiel and
-Laxa (`arXiv:2607.19651`) for the unbiased social network process:
-- `theo3lemm2` (`Lemma \ref{theo3lemm2}`): excursion-based exponential survival lower bound on
+This module completes Section 5.3 and Appendix B of Penafiel and
+Laxa (`arXiv:2607.19651v1`) for the unbiased social network process:
+- `theo3lemm2` (Lemma 14): excursion-based exponential survival lower bound on
   `\mathcal{L}^o` and short-time exit-probability upper bound on `\mathcal{C}^o`.
-- `theo3coro2` (`Corollary \ref{theo3coro2}`): exponential lower bound on the calibrated scale
+- `theo3coro2` (Corollary 15): exponential lower bound on the calibrated scale
   `c_\beta`.
-- `theorem_3` (`Theorem \ref{Theorem 3}`): metastability and uniform exponential exit-time
+- `theorem_3` (Theorem 3): metastability and uniform exponential exit-time
   convergence on `\mathcal{C}^o` as `\beta \to +\infty`.
 -/
 
@@ -299,7 +299,7 @@ private theorem unbiased_basin_to_ladder_greedy {N M : ℕ} [NeZero N] [NeZero M
     rw [show (e.symm b).1 + 1 + (N - 1 - (e.symm b).1) = N by omega] at hb_o hb_p
     change S N b p = -S N b o / ((M : ℝ) - 1); rw [hb_p p hpo, hb_o]
 
-/-- Lemma `\ref{theo3lemm2}`: exponential lower bound on survival out of `\mathcal{L}^o` and
+/-- Lemma 14: exponential lower bound on survival out of `\mathcal{L}^o` and
 short-time exit probability upper bound from `\mathcal{C}^o` for the unbiased process. -/
 theorem theo3lemm2 {N M : ℕ} [NeZero N] [NeZero M] (hN : 3 ≤ N) (hM : 2 ≤ M)
     {β t : ℝ} (hβ : 0 ≤ β) (ht : 0 ≤ t) (o : Fin M) :
@@ -472,7 +472,7 @@ theorem theo3lemm2 {N M : ℕ} [NeZero N] [NeZero M] (hN : 3 ≤ N) (hM : 2 ≤ 
     rw [ENNReal.toReal_ofReal (by positivity)] at hreal
     exact hreal.trans_eq (by dsimp [δ, C]; ring)
 
-/-- Corollary `\ref{theo3coro2}`: exponential lower bound on the calibrated scale `c_β`. -/
+/-- Corollary 15: exponential lower bound on the calibrated scale `c_β`. -/
 theorem theo3coro2 {N M : ℕ} [NeZero N] [NeZero M] (hN : 3 ≤ N) (hM : 2 ≤ M)
     {β : ℝ} (hβ : 0 ≤ β) :
     (1 / 2 : ℝ) * (N : ℝ) ^ (-3 : ℤ) * ((M : ℝ) + 1) ^ (-3 : ℤ) *
@@ -492,7 +492,7 @@ theorem theo3coro2 {N M : ℕ} [NeZero N] [NeZero M] (hN : 3 ≤ N) (hM : 2 ≤ 
   field_simp [Nat.cast_ne_zero.mpr (by omega : N ≠ 0),
     show (M : ℝ) + 1 ≠ 0 by positivity, (Real.exp_pos _).ne']
 
-/-- `Theorem \ref{Theorem 3}`: metastability and uniform exponential exit-time convergence on
+/-- Theorem 3: metastability and uniform exponential exit-time convergence on
 `\mathcal{C}^o` for the unbiased social-pressure model as `β → +∞`. -/
 theorem theorem_3 {N M : ℕ} [NeZero N] [NeZero M] (hN : 3 ≤ N) (hM : 2 ≤ M) :
     ∃ β₀ C₁ C₂ : ℝ, 0 < β₀ ∧ 0 < C₁ ∧ 0 < C₂ ∧ C₂ < 1 / 2 ∧
@@ -526,8 +526,8 @@ theorem theorem_3 {N M : ℕ} [NeZero N] [NeZero M] (hN : 3 ≤ N) (hM : 2 ≤ M
   let K : ℝ := 8 * Real.exp (-1) * (N : ℝ) ^ 3 * ((M : ℝ) + 1) ^ 4
   let θ_rate : ℝ := 1 / (2 * ((M : ℝ) - 1))
   have hMsub := m_sub_one_pos_um hM
-  obtain ⟨β₁, hβ₁, K', hK', heva⟩ := prop_evamonm hN2 hM (C := C) (δ := δ) (K := K)
-    (θ_rate := θ_rate) (by positivity) (by positivity) (by positivity) (by positivity)
+  obtain ⟨β₁, hβ₁, hK_ev⟩ := prop_evamonm hN2 hM (C := C) (δ := δ) (by positivity) (by positivity)
+  obtain ⟨K', hK', heva⟩ := hK_ev (K := K) (θ_rate := θ_rate) (by positivity) (by positivity)
   let A₁ : ℝ := 2 * (N : ℝ) ^ 3 * ((M : ℝ) + 1) ^ 3
   let A₂ : ℝ := ((M : ℝ) + 1) ^ 2 * (N : ℝ) ^ 2
   let β₀ : ℝ := max β₁ (max (Real.log (4 * A₁) * ((M : ℝ) - 1))

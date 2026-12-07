@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Jérôme Bolte, Edouard Pauwels, Cheik
    Traoré, "The adjoint state method for parametric definable optimization without smoothness
-   or uniqueness", arXiv:2603.26503v1, https://arxiv.org/abs/2603.26503v1. Original paper copyright
+   or uniqueness", arXiv:2603.26503, https://arxiv.org/abs/2603.26503. Original paper copyright
    (c) 2026 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -42,7 +42,8 @@ snapshot) under standard Lean axioms.
 ## Source correspondence
 
 - `paper.tex` (`arXiv:2603.26503`, 2026-04-22 snapshot):
-  - `\label{def:conservative}`, `\label{theo:mainsmooth}` (locally Lipschitz chain rule).
+  - Definition 3.2 (`paper.tex:603–608`), Theorem 2.4 (`paper.tex:471–480`, locally Lipschitz
+    chain rule).
 -/
 
 public section
@@ -306,7 +307,7 @@ private lemma exists_lipschitzOnWith_of_locallyLipschitz {E F : Type*} [MetricSp
 
 /-- Equivalence between `IsPaperConservativeField` and `ODE.IsConservativeField` combined with
 local Lipschitz continuity and set-valued regularity on finite-dimensional real inner product
-spaces (`def:conservative`). -/
+spaces (Definition 3.2, `paper.tex:603–608`). -/
 theorem isPaperConservativeField_iff_ode {E : Type*} [NormedAddCommGroup E]
     [InnerProductSpace ℝ E] [FiniteDimensional ℝ E] {f : E → ℝ} {D : E → Set E} :
     IsPaperConservativeField f D ↔
@@ -564,7 +565,7 @@ theorem isPaperConservativeField_iff_ode {E : Type*} [NormedAddCommGroup E]
     rwa [hval] at hdfu
 
 /-- Chain rule for `IsPaperConservativeField` along any locally Lipschitz curve `γ : ℝ → E` in a
-finite-dimensional real inner product space (`theo:mainsmooth`). -/
+finite-dimensional real inner product space (Theorem 2.4, `paper.tex:471–480`). -/
 theorem IsPaperConservativeField.ae_hasDerivAt_comp_locallyLipschitz {E : Type*}
     [NormedAddCommGroup E] [InnerProductSpace ℝ E] [FiniteDimensional ℝ E]
     {f : E → ℝ} {D : E → Set E} (hfD : IsPaperConservativeField f D)

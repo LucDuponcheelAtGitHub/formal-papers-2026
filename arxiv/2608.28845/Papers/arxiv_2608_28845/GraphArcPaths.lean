@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Jonathan Meddaugh, Elyssa Stephens,
-   "Shadowing and inverse shadowing in spaces retractable onto graphs", arXiv:2608.28845 (v1),
+   "Shadowing and inverse shadowing in spaces retractable onto graphs", arXiv:2608.28845 (v2),
    https://arxiv.org/abs/2608.28845. Original paper copyright (c) 2026 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -16,7 +16,7 @@ public import PaperLib.Topology.Connected.TautCover
 /-!
 # Connected Graph Pieces and Free-Arc Transition Paths
 
-Graph-level construction lemmas for `arXiv:2608.28845v1` (*Shadowing and inverse shadowing in
+Graph-level construction lemmas for `arXiv:2608.28845v2` (*Shadowing and inverse shadowing in
 spaces retractable onto graphs* by Jonathan Meddaugh and Elyssa Stephens): building open connected
 graph neighborhoods `G_i` separated from non-adjacent cover closures, partitioning free arcs into
 subintervals `[u_j, v_j]`, and realizing transition paths across free arcs.
@@ -36,7 +36,7 @@ subintervals `[u_j, v_j]`, and realizing transition paths across free arcs.
 ## Source correspondence
 
 - Compiled source: `Genericity_of_Shadowing_2-UpdatedforArxive.tex`
-  (`arXiv:2608.28845v1`, Section 3, lines 210–279).
+  (`arXiv:2608.28845v2`, Section 3, lines 210–279).
 
 ## Formalization Notes
 

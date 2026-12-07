@@ -12,6 +12,8 @@ endorsement by the original author is implied. See README.md. -/
 public import Papers.arxiv_2610_05804.Characteristics
 
 import Mathlib.Analysis.Calculus.Deriv.Prod
+import Mathlib.Analysis.SpecialFunctions.ExpDeriv
+import Mathlib.MeasureTheory.Integral.IntervalIntegral.FundThmCalculus
 
 /-!
 # Critical Changeover Time and Quantitative Two-Phase Characteristic Flow Estimates
@@ -52,7 +54,7 @@ Lean axioms.
 ## Source correspondence
 
 `Multitype_branching_paper_ArXiv.tex`:
-* Section 3 (`\label{tcDef}`, line 283) and Appendix A (`\label{sec:leadingOrderProof}`, lines
+* Section 3 (Eq. (13), line 283) and Appendix A (lines
   672–716): all declarations above.
 
 ## Formalization Notes
@@ -64,11 +66,11 @@ $\frac{1}{2} t_{\rm c} e^{-\alpha t_{\rm c}\tau}\phi_j^2 -
 $-(2\alpha)^{-1}\log\theta \{\theta^\tau \phi_j^2 - \theta \sum_i Q_{ji}\phi_i\}$ with a minus sign
 before $\theta \sum_i Q_{ji}\phi_i$ rather than a plus sign
 (`criticalTime_smul_charVectorField`, witness
-`criticalTime_smul_charVectorField_ne_plus`). Equation
+`criticalTime_smul_charVectorField_ne_plus`). Equation (27)
 immediately below returns to unrescaled time $t$ and is unaffected.
 -/
 
-@[expose] public section
+public section
 
 open Asymptotics Filter MeasureTheory Set
 open scoped ENNReal Matrix NNReal Topology
@@ -83,12 +85,12 @@ section CriticalTime
 
 /-- Critical changeover time $t_{\rm c} = -\alpha^{-1}\log\theta$ separating the genetic-drift
 phase ($t < t_{\rm c}$) and mutation phase ($t > t_{\rm c}$) in the supercritical branching
-diffusion (`\label{tcDef}`, line 283). -/
+diffusion (Eq. (13), line 283). -/
 noncomputable def criticalTime (α θ : ℝ) : ℝ :=
   -α⁻¹ * Real.log θ
 
 /-- Definitional expansion of `criticalTime`. -/
-theorem criticalTime_def (α θ : ℝ) : criticalTime α θ = -α⁻¹ * Real.log θ := rfl
+theorem criticalTime_def (α θ : ℝ) : criticalTime α θ = -α⁻¹ * Real.log θ := by rfl
 
 @[simp, grind =] theorem criticalTime_one (α : ℝ) : criticalTime α 1 = 0 := by
   simp [criticalTime_def]
@@ -174,7 +176,7 @@ theorem criticalTime_smul_charVectorField_ne_plus :
   intro h
   linarith [Real.exp_pos (-2)]
 
-/-- Two-phase approximate characteristic vector field (`\label{charEqnsApprox}`, lines 680–684):
+/-- Two-phase approximate characteristic vector field (Eq. (27), lines 680–684):
 pure genetic-drift Riccati field `(1 / 2) * exp (-α * s) * (ψ j) ^ 2` for `s < tc`, and pure
 mutation linear field `-∑ i, γ j i * ψ i` for `tc ≤ s`. -/
 noncomputable def approxCharVectorField {d : ℕ} (α : ℝ) (γ : Matrix (Fin d) (Fin d) ℝ)
@@ -187,7 +189,7 @@ theorem approxCharVectorField_def {d : ℕ} (α : ℝ) (γ : Matrix (Fin d) (Fin
     (tc s : ℝ) (ψ : EuclideanSpace ℝ (Fin d)) :
     approxCharVectorField α γ tc s ψ =
       if s < tc then WithLp.toLp 2 fun j ↦ (1 / 2 : ℝ) * Real.exp (-α * s) * (ψ j) ^ 2
-      else WithLp.toLp 2 fun j ↦ -∑ i, γ j i * ψ i := rfl
+      else WithLp.toLp 2 fun j ↦ -∑ i, γ j i * ψ i := by rfl
 
 @[simp, grind =] theorem approxCharVectorField_of_lt {d : ℕ} (α : ℝ)
     (γ : Matrix (Fin d) (Fin d) ℝ) {tc s : ℝ} (hs : s < tc) (ψ : EuclideanSpace ℝ (Fin d))
@@ -201,7 +203,7 @@ theorem approxCharVectorField_def {d : ℕ} (α : ℝ) (γ : Matrix (Fin d) (Fin
     approxCharVectorField α γ tc s ψ j = -∑ i, γ j i * ψ i := by
   simp [approxCharVectorField_def, not_lt.mpr hs]
 
-/-- Exact Phase-2 solution of the approximate characteristic ODE (`\label{charEqnsApprox}`,
+/-- Exact Phase-2 solution of the approximate characteristic ODE (Eq. (27),
 lines 711–715): `s ↦ WithLp.toLp 2 (exp ((t - s) • γ) *ᵥ φ)` solves
 `dψ/ds = approxCharVectorField α γ tc s (ψ s)` for all `s ≥ tc`, takes terminal value `φ` at
 `s = t`, and matches `c = exp ((t - tc) • γ) *ᵥ φ` at `s = tc`. -/
@@ -246,7 +248,7 @@ theorem hasDerivAt_approxCharPhaseTwo {d : ℕ} (α : ℝ) (γ : Matrix (Fin d) 
     change (NormedSpace.exp ((t - t) • γ) *ᵥ φ) j = φ j
     simp
 
-/-- Quantitative boundary-matching bound at `tc = criticalTime α θ` (`\label{xiInTermsOfC}`,
+/-- Quantitative boundary-matching bound at `tc = criticalTime α θ` (Eq. (28),
 line 708): replacing `fellerMu α (criticalTime α θ) = 2 * α / (1 - θ)` by `2 * α` incurs error at
 most `(c ^ 2 / (2 * α)) * θ` for all `θ ∈ (0, 1)` and `0 ≤ c`. -/
 theorem abs_boundaryMatch_fellerMu_criticalTime_le {α c θ : ℝ} (hα : 0 < α) (hc : 0 ≤ c)
@@ -275,7 +277,7 @@ theorem abs_boundaryMatch_fellerMu_criticalTime_le {α c θ : ℝ} (hα : 0 < α
   exact (div_le_self (by positivity) hprod_ge).trans_eq (by ring)
 
 /-- Asymptotic $\mathcal{O}(\theta)$ form of the boundary-matching approximation
-(`\label{xiInTermsOfC}`, line 708) for `0 < α` and `0 ≤ c`. -/
+(Eq. (28), line 708) for `0 < α` and `0 ≤ c`. -/
 theorem isBigO_boundaryMatch_fellerMu_criticalTime {α c : ℝ} (hα : 0 < α) (hc : 0 ≤ c) :
     (fun θ ↦ c / (1 + c / fellerMu α (criticalTime α θ)) - c / (1 + c / (2 * α))) =O[𝓝[>] 0]
       id := by
@@ -298,7 +300,7 @@ theorem maxCoord_le_of_forall_le {d : ℕ} {ψ : EuclideanSpace ℝ (Fin d)} {M 
     induction s using Finset.induction_on with
     | empty => exact hM
     | insert a s ha ih => rw [Finset.fold_insert ha]; exact max_le (hψ a) ih
-  exact hfold Finset.univ
+  rw [maxCoord_def]; exact hfold Finset.univ
 
 private lemma hasDerivAt_euclid_coord {d : ℕ} {ψ : ℝ → EuclideanSpace ℝ (Fin d)}
     {v : EuclideanSpace ℝ (Fin d)} {r : ℝ} (h : HasDerivAt ψ v r) (k : Fin d) :
@@ -329,7 +331,7 @@ theorem backwardCharCurve_postCritical_bound {d : ℕ} {α : ℝ} (hα : 0 < α)
       (NormedSpace.exp ((T - tc) • γ) *ᵥ φ) i - backwardCharCurve α γ T φ tc i ≤
         ((maxCoord φ) ^ 2 / (2 * α)) * Real.exp (-α * tc) := by
   have hT : 0 ≤ T := htc.trans ht
-  have hspec := backwardCharCurve_spec α hγ hT hφ
+  have hspec := isBackwardCharCurve_iff.mp (backwardCharCurve_spec α hγ hT hφ)
   set ψ := backwardCharCurve α γ T φ
   set M : ℝ := maxCoord φ
   have hM : 0 ≤ M := maxCoord_nonneg φ
@@ -409,7 +411,7 @@ theorem backwardCharCurve_postCritical_bound {d : ℕ} {α : ℝ} (hα : 0 < α)
     have hg'_bounds : ∀ r ∈ Set.Icc tc T,
         0 ≤ g' r ∧ g' r ≤ ((1 / 2 : ℝ) * M ^ 2) * Real.exp (-α * r) := fun r hr ↦ by
       have hstoch := Matrix.isStochasticMatrix_exp_smul hγ (sub_nonneg.mpr hr.1)
-      have hbox := hspec.2.2.1 r (hsub_Icc hr)
+      have hbox := mem_nonnegBox.mp (hspec.2.2.1 r (hsub_Icc hr))
       have hnn : 0 ≤ ∑ k : Fin d, NormedSpace.exp ((r - tc) • γ) i k * (ψ r k) ^ 2 :=
         Finset.sum_nonneg fun k _ ↦ mul_nonneg (hstoch.nonneg i k) (sq_nonneg _)
       have hle : (∑ k : Fin d, NormedSpace.exp ((r - tc) • γ) i k * (ψ r k) ^ 2) ≤ M ^ 2 := by
@@ -461,8 +463,9 @@ theorem backwardCharCurve_integratingFactor_rep {d : ℕ} (α : ℝ) {θ : ℝ} 
             (θ / 2) * ∫ u in r..T, (W u / W r) *
               ∑ j : Fin d, Q i j * backwardCharCurve α (mutationRateMatrix θ Q) T c₁ u j := by
   have hγ : (mutationRateMatrix θ Q).IsMarkovGenerator := isMarkovGenerator_mutationRateMatrix hθ hQ
-  have hspec₁ := backwardCharCurve_spec α hγ hT hc₁
-  have hspec₀ := backwardCharCurve_spec α Matrix.isMarkovGenerator_zero hT hc₀
+  have hspec₁ := isBackwardCharCurve_iff.mp (backwardCharCurve_spec α hγ hT hc₁)
+  have hspec₀ :=
+    isBackwardCharCurve_iff.mp (backwardCharCurve_spec α Matrix.isMarkovGenerator_zero hT hc₀)
   set ψ₁ := backwardCharCurve α (mutationRateMatrix θ Q) T c₁
   set ψ₀ := backwardCharCurve α 0 T c₀
   let clampT : ℝ → ℝ := fun r ↦ min (max r 0) T
@@ -483,8 +486,8 @@ theorem backwardCharCurve_integratingFactor_rep {d : ℕ} (α : ℝ) {θ : ℝ} 
     exact (continuous_const.mul (Real.continuous_exp.comp
       (continuous_const.mul hclamp_cont))).mul (h1.add h0)
   have hA_nonneg : ∀ r : ℝ, 0 ≤ A r := fun r ↦ by
-    have hb1 := hspec₁.2.2.1 (clampT r) (hclamp_mem r) i
-    have hb0 := hspec₀.2.2.1 (clampT r) (hclamp_mem r) i
+    have hb1 := mem_nonnegBox.mp (hspec₁.2.2.1 (clampT r) (hclamp_mem r)) i
+    have hb0 := mem_nonnegBox.mp (hspec₀.2.2.1 (clampT r) (hclamp_mem r)) i
     exact mul_nonneg (by positivity) (add_nonneg hb1.1 hb0.1)
   let F : ℝ → ℝ := fun r ↦ ∫ u in (0 : ℝ)..r, A u
   have hF_deriv : ∀ r : ℝ, HasDerivAt F (A r) r := fun r ↦
@@ -515,9 +518,11 @@ theorem backwardCharCurve_integratingFactor_rep {d : ℕ} (α : ℝ) {θ : ℝ} 
       have hA_le : ∀ v ∈ Set.Icc 0 u, A v ≤ M * Real.exp (-α * v) := fun v hv ↦ by
         have hvT : v ∈ Set.Icc 0 T := ⟨hv.1, hv.2.trans hu.2⟩
         have hb1 : ψ₁ v i ≤ M :=
-          (hspec₁.2.2.1 v hvT i).2.trans (le_max_left (maxCoord c₁) (maxCoord c₀))
+          (mem_nonnegBox.mp (hspec₁.2.2.1 v hvT) i).2.trans
+            (le_max_left (maxCoord c₁) (maxCoord c₀))
         have hb0 : ψ₀ v i ≤ M :=
-          (hspec₀.2.2.1 v hvT i).2.trans (le_max_right (maxCoord c₁) (maxCoord c₀))
+          (mem_nonnegBox.mp (hspec₀.2.2.1 v hvT) i).2.trans
+            (le_max_right (maxCoord c₁) (maxCoord c₀))
         have hAv : A v = (1 / 2 : ℝ) * Real.exp (-α * v) * (ψ₁ v i + ψ₀ v i) := by
           dsimp only [A]; rw [hclamp_eq v hvT]
         rw [hAv]
@@ -617,7 +622,7 @@ theorem backwardCharCurve_integratingFactor_bound {d : ℕ} (α : ℝ) {θ : ℝ
       rw [Set.uIoc_of_le hr.2] at hu
       have hu_Icc : u ∈ Set.Icc 0 T := ⟨hr.1.trans hu.1.le, hu.2⟩
       have hWu := hW_ratio r u hr.1 hu.1.le hu.2
-      have hbox := backwardCharCurve_mem_box α hγ hT hc₁ hu_Icc
+      have hbox := mem_nonnegBox.mp (backwardCharCurve_mem_box α hγ hT hc₁ hu_Icc)
       rw [Real.norm_eq_abs, abs_mul, abs_of_pos hWu.1]
       refine (mul_le_of_le_one_left (abs_nonneg _) hWu.2).trans ?_
       refine (Finset.abs_sum_le_sum_abs _ _).trans ?_
@@ -664,8 +669,8 @@ theorem backwardCharInit_postCritical_approx_bound {d : ℕ} {α : ℝ} (hα : 0
   have hT_nn : 0 ≤ T := htc_pos.le.trans hT_ge
   set c_exact : EuclideanSpace ℝ (Fin d) := backwardCharCurve α γ T φ tc
   set c_approx : EuclideanSpace ℝ (Fin d) := WithLp.toLp 2 (NormedSpace.exp ((T - tc) • γ) *ᵥ φ)
-  have hc_exact_box : c_exact ∈ nonnegBox d M :=
-    backwardCharCurve_mem_box α hγ hT_nn hφ ⟨htc_pos.le, hT_ge⟩
+  have hc_exact_box : ∀ k, 0 ≤ c_exact k ∧ c_exact k ≤ M :=
+    mem_nonnegBox.mp (backwardCharCurve_mem_box α hγ hT_nn hφ ⟨htc_pos.le, hT_ge⟩)
   have hstoch : IsStochasticMatrix (NormedSpace.exp ((T - tc) • γ)) :=
     Matrix.isStochasticMatrix_exp_smul hγ (sub_nonneg.mpr hT_ge)
   have hc_approx_nn : ∀ k : Fin d, 0 ≤ c_approx k := fun k ↦ by

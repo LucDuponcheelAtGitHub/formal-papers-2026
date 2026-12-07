@@ -15,52 +15,57 @@ public import Mathlib.Analysis.Asymptotics.Defs
 public import Mathlib.Analysis.InnerProductSpace.PiL2
 public import Mathlib.Analysis.SpecialFunctions.Log.Basic
 public import Mathlib.Analysis.SpecialFunctions.Trigonometric.DerivHyp
+public import Mathlib.MeasureTheory.Integral.Bochner.Basic
 public import Mathlib.MeasureTheory.Integral.IntervalIntegral.Basic
+public import Mathlib.MeasureTheory.Measure.Lebesgue.VolumeOfBalls
 public import Papers.arxiv_2606_29387.Medium
 public import TauCeti.Analysis.InnerProductSpace.Laplacian.Basic
+import Mathlib.Analysis.Calculus.ContDiff.Deriv
 import Mathlib.Analysis.Calculus.Deriv.Mul
+import Mathlib.Analysis.Calculus.FDeriv.Symmetric
 import Mathlib.Analysis.Calculus.Gradient.Basic
 import Mathlib.Analysis.SpecialFunctions.ExpDeriv
 import Mathlib.Analysis.SpecialFunctions.Pow.Deriv
 import Mathlib.MeasureTheory.Integral.IntervalIntegral.FundThmCalculus
+import TauCeti.Analysis.Calculus.SecondDerivative
 
 /-!
 # Optical Distance, WKB Eikonal/Transport Expansion, and Born Inverse Sensitivity
 
-Formalizes Section 3.1 (`\label{sec:optical}`, lines 557–640) and Section 8 (`\label{sec:inverse}`,
-lines 1010–1075) of Alpay and Basaran (`arXiv:2606.29387v1`).
+Formalizes Section 3.1 (lines 557–640) and Section 8
+(lines 1010–1075) of Alpay and Basaran (`arXiv:2606.29387v1`).
 
 ## Main declarations
 
 - `slabSurvivalWeight` and `ScatteringMedium.slabSurvival`: boundary-value survival weight
   $u(z) = \cosh(\kappa z) / \cosh(\kappa T)$ solving $u'' - c\,u = 0$ with $u'(0) = 0$ and
   $u(T) = 1$, together with the front-face identity $u(0) = \mathrm{sech}\tau$
-  (`\eqref{eq:sech}`) and single-crossing / round-trip exponential decay rates $e^{-\tau}$ and
+  (Eq. (11)) and single-crossing / round-trip exponential decay rates $e^{-\tau}$ and
   $e^{-2\tau}$.
 - `slabAgmonDistance`: 1D Agmon optical distance $\tau_\star(z) = \int_z^T \sqrt{c(s)}\,ds$
-  (`\eqref{eq:agmon}`), reducing to $\kappa (T - z)$ for homogeneous $c \equiv \kappa^2$ and
+  (Eq. (12)), reducing to $\kappa (T - z)$ for homogeneous $c \equiv \kappa^2$ and
   solving the 1D eikonal equation $(S'(z))^2 = c(z)$ with $S(T) = 0$.
 - `laplacian_sub_mul_wkb` and `laplacian_sub_mul_wkb_of_eikonal_transport`: exact 3D WKB expansion
   of $(\Delta - c(x))(A(x) e^{-S(x)})$ and residual collapse to $e^{-S(x)} \Delta A(x)$ under
-  the eikonal equation $\|\nabla S(x)\|^2 = c(x)$ (`\eqref{eq:eikonal}`) and transport equation
+  the eikonal equation $\|\nabla S(x)\|^2 = c(x)$ (Eq. (13)) and transport equation
   $2\langle \nabla S(x), \nabla A(x)\rangle + A(x)\Delta S(x) = 0$.
 - `bornKernelIntegrand`, `bornKernelIntegrand_bound`, `bornKernelIntegrand_singlePass_bound`,
   `maxRecoverableDepth`, and `signal_gt_noise_iff_depth_lt`: Frechet/Born sensitivity integrand
-  $-G(x)\,\phi(x)\,\delta c(x)$ (`\eqref{eq:born}`), exponential attenuation bounds, and maximum
+  $-G(x)\,\phi(x)\,\delta c(x)$ (Eq. (16)), exponential attenuation bounds, and maximum
   recoverable inclusion depth $\delta_{\max} = \kappa^{-1} \ln(S_0 / \eta)$.
 
 ## Source correspondence
 
-- `main.tex`, Section 3.1 (`\label{sec:optical}`, lines 557–640,
-  Equations `\eqref{eq:sech}`, `\eqref{eq:agmon}`, `\eqref{eq:eikonal}`) and Section 8
-  (`\label{sec:inverse}`, lines 1010–1075, Equation `\eqref{eq:born}`).
+- `main.tex`, Section 3.1 (lines 557–640,
+  Equations (11), (12), (13)) and Section 8
+  (lines 1010–1075, Eq. (16)).
 
 ## Formalization Notes
 
 None.
 -/
 
-@[expose] public section
+public section
 
 noncomputable section
 
@@ -68,12 +73,12 @@ namespace Papers.arxiv_2606_29387
 
 open Asymptotics Filter Gradient InnerProductSpace Laplacian MeasureTheory Set Topology
 
-/-! ### Homogeneous slab survival boundary-value problem (`\eqref{eq:sech}`) -/
+/-! ### Homogeneous slab survival boundary-value problem (Eq. (11)) -/
 
 /-- Survival probability weight $u(z) = \cosh(\kappa z) / \cosh(\kappa T)$ of a killed Brownian
 path started at depth $z$ in a homogeneous slab $[0, T]$ with reflecting front face $z = 0$ and
 absorbing far face $z = T$. -/
-def slabSurvivalWeight (κ T z : ℝ) : ℝ :=
+@[expose] def slabSurvivalWeight (κ T z : ℝ) : ℝ :=
   Real.cosh (κ * z) / Real.cosh (κ * T)
 
 theorem slabSurvivalWeight_def (κ T z : ℝ) :
@@ -83,7 +88,7 @@ namespace ScatteringMedium
 
 /-- Survival probability weight $u(z) = \cosh(\kappa z) / \cosh(\kappa T)$ for a homogeneous
 scattering medium with transport coefficient $\kappa = m.\mathrm{transportCoeff}$. -/
-def slabSurvival (m : ScatteringMedium) (T z : ℝ) : ℝ :=
+@[expose] def slabSurvival (m : ScatteringMedium) (T z : ℝ) : ℝ :=
   slabSurvivalWeight m.transportCoeff T z
 
 theorem slabSurvival_def (m : ScatteringMedium) (T z : ℝ) :
@@ -174,7 +179,7 @@ theorem slabSurvival_self (m : ScatteringMedium) (T : ℝ) :
 end ScatteringMedium
 
 /-- Front-surface survival probability $u(0) = \mathrm{sech}(\kappa T) = 1 / \cosh(\kappa T)$
-(`\eqref{eq:sech}`). -/
+(Eq. (11)). -/
 @[simp]
 theorem slabSurvivalWeight_zero (κ T : ℝ) :
     slabSurvivalWeight κ T 0 = 1 / Real.cosh (κ * T) := by
@@ -191,7 +196,7 @@ theorem slabSurvivalWeight_zero_le_one (κ T : ℝ) :
   exact div_le_one_of_le₀ (Real.one_le_cosh (κ * T)) (Real.cosh_pos (κ * T)).le
 
 /-- Front-surface survival probability in terms of optical thickness $\tau = T / \ell_d$
-(`\eqref{eq:sech}`). -/
+(Eq. (11)). -/
 theorem ScatteringMedium.slabSurvival_zero (m : ScatteringMedium) (T : ℝ) :
     m.slabSurvival T 0 = 1 / Real.cosh (T / m.diffusionLength) := by
   rw [ScatteringMedium.slabSurvival_def, slabSurvivalWeight_zero,
@@ -327,17 +332,17 @@ theorem ScatteringMedium.slabSurvival_zero_sq_sub_isBigO (m : ScatteringMedium) 
       fun T ↦ Real.exp (-4 * (m.transportCoeff * T)) :=
   slabSurvivalWeight_zero_sq_sub_isBigO m.transportCoeff
 
-/-! ### 1D Agmon optical distance (`\eqref{eq:agmon}`) -/
+/-! ### 1D Agmon optical distance (Eq. (12)) -/
 
 /-- 1D Agmon optical distance $\tau_\star(z) = \int_z^T \sqrt{c(s)}\,ds$ from depth $z$ to the
-far boundary $T$ in a depth-varying medium with screening profile $c$ (`\eqref{eq:agmon}`). -/
-def slabAgmonDistance (c : ℝ → ℝ) (z T : ℝ) : ℝ :=
+far boundary $T$ in a depth-varying medium with screening profile $c$ (Eq. (12)). -/
+@[expose] def slabAgmonDistance (c : ℝ → ℝ) (z T : ℝ) : ℝ :=
   ∫ s in z..T, Real.sqrt (c s)
 
 theorem slabAgmonDistance_def (c : ℝ → ℝ) (z T : ℝ) :
     slabAgmonDistance c z T = ∫ s in z..T, Real.sqrt (c s) := rfl
 
-/-- Zero optical distance at the far boundary $z = T$: $S(T) = 0$ (`\eqref{eq:eikonal}`). -/
+/-- Zero optical distance at the far boundary $z = T$: $S(T) = 0$ (Eq. (13)). -/
 @[simp]
 theorem slabAgmonDistance_self (c : ℝ → ℝ) (T : ℝ) :
     slabAgmonDistance c T T = 0 := by
@@ -375,7 +380,7 @@ theorem deriv_slabAgmonDistance {c : ℝ → ℝ} (hc : Continuous c) (z T : ℝ
   (hasDerivAt_slabAgmonDistance hc z T).deriv
 
 /-- 1D eikonal equation $(S'(z))^2 = c(z)$ satisfied by the Agmon optical distance
-$S(z) = \tau_\star(z)$ (`\eqref{eq:eikonal}`). -/
+$S(z) = \tau_\star(z)$ (Eq. (13)). -/
 theorem deriv_slabAgmonDistance_sq {c : ℝ → ℝ} (hc : Continuous c) {z : ℝ} (hcz : 0 ≤ c z)
     (T : ℝ) :
     (deriv (fun x ↦ slabAgmonDistance c x T) z) ^ 2 = c z := by
@@ -419,7 +424,279 @@ theorem slabAgmonDistance_strictMono_right {c : ℝ → ℝ} (hc : Continuous c)
         (hcont.intervalIntegrable z T₁) (hcont.intervalIntegrable T₁ T₂)]
   linarith [slabAgmonDistance_pos hc hc_pos hT]
 
-/-! ### 3D WKB eikonal and transport expansion (`\eqref{eq:eikonal}`) -/
+/-! ### 3D curve-infimum Agmon optical distance (Eq. (12)) -/
+
+/-- Agmon path length $\int_0^1 \sqrt{c(\gamma(t))}\,\|\gamma'(t)\|\,dt$ along a curve
+$\gamma : \mathbb{R} \to \mathbb{R}^3$ (Eq. (12), `main.tex:600-604`). -/
+@[expose] def agmonPathLength (c : EuclideanSpace ℝ (Fin 3) → ℝ)
+    (γ : ℝ → EuclideanSpace ℝ (Fin 3)) : ℝ :=
+  ∫ t in (0 : ℝ)..1, Real.sqrt (c (γ t)) * ‖deriv γ t‖
+
+theorem agmonPathLength_def (c : EuclideanSpace ℝ (Fin 3) → ℝ)
+    (γ : ℝ → EuclideanSpace ℝ (Fin 3)) :
+    agmonPathLength c γ = ∫ t in (0 : ℝ)..1, Real.sqrt (c (γ t)) * ‖deriv γ t‖ := rfl
+
+theorem agmonPathLength_nonneg (c : EuclideanSpace ℝ (Fin 3) → ℝ)
+    (γ : ℝ → EuclideanSpace ℝ (Fin 3)) :
+    0 ≤ agmonPathLength c γ := by
+  rw [agmonPathLength_def]
+  exact intervalIntegral.integral_nonneg (by norm_num) fun t _ ↦
+    mul_nonneg (Real.sqrt_nonneg _) (norm_nonneg _)
+
+/-- General 3D Agmon optical distance
+$$\tau_\star(\mathbf{x}) = \inf_{\gamma : \mathbf{x} \to \Gamma_{\mathrm{far}}}
+  \int_\gamma \sqrt{c(\mathbf{s})}\,ds$$
+over $C^1$ curves $\gamma$ staying inside $\Omega$ from $\mathbf{x}$ to $\Gamma_{\mathrm{far}}$
+(Eq. (12), `main.tex:600-604`). -/
+@[expose] def agmonDistance (c : EuclideanSpace ℝ (Fin 3) → ℝ)
+    (Ω Γfar : Set (EuclideanSpace ℝ (Fin 3)))
+    (x : EuclideanSpace ℝ (Fin 3)) : ℝ :=
+  sInf {L : ℝ | ∃ γ : ℝ → EuclideanSpace ℝ (Fin 3),
+    ContDiff ℝ 1 γ ∧ γ 0 = x ∧ γ 1 ∈ Γfar ∧
+      (∀ t ∈ Icc (0 : ℝ) 1, γ t ∈ Ω) ∧ L = agmonPathLength c γ}
+
+theorem agmonDistance_def (c : EuclideanSpace ℝ (Fin 3) → ℝ)
+    (Ω Γfar : Set (EuclideanSpace ℝ (Fin 3))) (x : EuclideanSpace ℝ (Fin 3)) :
+    agmonDistance c Ω Γfar x =
+      sInf {L : ℝ | ∃ γ : ℝ → EuclideanSpace ℝ (Fin 3),
+        ContDiff ℝ 1 γ ∧ γ 0 = x ∧ γ 1 ∈ Γfar ∧
+          (∀ t ∈ Icc (0 : ℝ) 1, γ t ∈ Ω) ∧ L = agmonPathLength c γ} := rfl
+
+/-- Nonnegativity of the 3D Agmon optical distance $\tau_\star(x) \ge 0$. -/
+theorem agmonDistance_nonneg (c : EuclideanSpace ℝ (Fin 3) → ℝ)
+    (Ω Γfar : Set (EuclideanSpace ℝ (Fin 3))) (x : EuclideanSpace ℝ (Fin 3)) :
+    0 ≤ agmonDistance c Ω Γfar x := by
+  rw [agmonDistance_def]
+  refine Real.sInf_nonneg ?_
+  rintro L ⟨γ, _, _, _, _, rfl⟩
+  exact agmonPathLength_nonneg c γ
+
+/-- Upper bound on the 3D Agmon optical distance from any admissible $C^1$ curve
+$\gamma : x \to \Gamma_{\mathrm{far}}$ inside $\Omega$. -/
+theorem agmonDistance_le_of_path {c : EuclideanSpace ℝ (Fin 3) → ℝ}
+    {Ω Γfar : Set (EuclideanSpace ℝ (Fin 3))} {x : EuclideanSpace ℝ (Fin 3)}
+    {γ : ℝ → EuclideanSpace ℝ (Fin 3)} (hγ : ContDiff ℝ 1 γ) (h0 : γ 0 = x)
+    (h1 : γ 1 ∈ Γfar) (hΩ : ∀ t ∈ Icc (0 : ℝ) 1, γ t ∈ Ω) :
+    agmonDistance c Ω Γfar x ≤ agmonPathLength c γ := by
+  rw [agmonDistance_def]
+  refine csInf_le ⟨0, ?_⟩ ⟨γ, hγ, h0, h1, hΩ, rfl⟩
+  rintro L ⟨γ', _, _, _, _, rfl⟩
+  exact agmonPathLength_nonneg c γ'
+
+/-- On the far boundary itself ($x \in \Omega \cap \Gamma_{\mathrm{far}}$), the 3D Agmon optical
+distance vanishes: $\tau_\star(x) = 0$. -/
+theorem agmonDistance_eq_zero_of_mem {c : EuclideanSpace ℝ (Fin 3) → ℝ}
+    {Ω Γfar : Set (EuclideanSpace ℝ (Fin 3))} {x : EuclideanSpace ℝ (Fin 3)}
+    (hxΩ : x ∈ Ω) (hxΓ : x ∈ Γfar) :
+    agmonDistance c Ω Γfar x = 0 := by
+  refine le_antisymm ?_ (agmonDistance_nonneg c Ω Γfar x)
+  have hle := agmonDistance_le_of_path (c := c) (Ω := Ω) (Γfar := Γfar) (x := x)
+    (γ := fun _ ↦ x) contDiff_const rfl hxΓ (fun _ _ ↦ hxΩ)
+  have hlen : agmonPathLength c (fun _ ↦ x) = 0 := by
+    rw [agmonPathLength_def]
+    simp
+  linarith
+
+/-- **Eikonal lower bound for 3D Agmon distance**: if $S : \mathbb{R}^3 \to \mathbb{R}$ is $C^1$
+along $\Omega$, vanishes (or is $\le 0$) on $\Gamma_{\mathrm{far}}$, and satisfies the eikonal
+subsolution bound $\|\nabla S(y)\|^2 \le c(y)$ on $\Omega$, then $S(x) \le \tau_\star(x)$ whenever
+at least one admissible curve connects $x$ to $\Gamma_{\mathrm{far}}$ inside $\Omega$. -/
+theorem le_agmonDistance_of_eikonal_subsolution {c : EuclideanSpace ℝ (Fin 3) → ℝ}
+    (hc : Continuous c)
+    {Ω Γfar : Set (EuclideanSpace ℝ (Fin 3))} {x : EuclideanSpace ℝ (Fin 3)}
+    {S : EuclideanSpace ℝ (Fin 3) → ℝ} (hS : ContDiff ℝ 1 S)
+    (hS_far : ∀ y ∈ Γfar, S y ≤ 0) (hS_eik : ∀ y ∈ Ω, ‖∇ S y‖ ^ 2 ≤ c y)
+    (hne : ∃ γ : ℝ → EuclideanSpace ℝ (Fin 3),
+      ContDiff ℝ 1 γ ∧ γ 0 = x ∧ γ 1 ∈ Γfar ∧ ∀ t ∈ Icc (0 : ℝ) 1, γ t ∈ Ω) :
+    S x ≤ agmonDistance c Ω Γfar x := by
+  rw [agmonDistance_def]
+  obtain ⟨γ₀, hγ₀, h0₀, h1₀, hΩ₀⟩ := hne
+  refine le_csInf ⟨agmonPathLength c γ₀, γ₀, hγ₀, h0₀, h1₀, hΩ₀, rfl⟩ ?_
+  rintro L ⟨γ, hγ, h0, h1, hΩ, rfl⟩
+  have hS_diff : ∀ t, DifferentiableAt ℝ S (γ t) := fun t ↦ hS.differentiable one_ne_zero (γ t)
+  have hγ_diff : ∀ t, DifferentiableAt ℝ γ t := fun t ↦ hγ.differentiable one_ne_zero t
+  have hcomp_deriv : ∀ t ∈ uIcc (0 : ℝ) 1,
+      HasDerivAt (fun s ↦ S (γ s)) (⟪∇ S (γ t), deriv γ t⟫_ℝ) t := by
+    intro t _
+    have hgrad := (hS_diff t).hasGradientAt
+    have hf := hasGradientAt_iff_hasFDerivAt.mp hgrad
+    have hγ' : HasDerivAt γ (deriv γ t) t := (hγ_diff t).hasDerivAt
+    simpa [Function.comp_def, toDual_apply_apply] using hf.comp_hasDerivAt t hγ'
+  have hcont_deriv : Continuous (fun t ↦ ⟪∇ S (γ t), deriv γ t⟫_ℝ) := by
+    have hgrad_cont : Continuous (fun t ↦ ∇ S (γ t)) := by
+      have hfd_cont : Continuous (fderiv ℝ S) := hS.continuous_fderiv one_ne_zero
+      have hdual_cont : Continuous (fun y ↦ (InnerProductSpace.toDual ℝ
+          (EuclideanSpace ℝ (Fin 3))).symm (fderiv ℝ S y)) :=
+        (InnerProductSpace.toDual ℝ (EuclideanSpace ℝ (Fin 3))).symm.continuous.comp hfd_cont
+      exact hdual_cont.comp hγ.continuous
+    have hγ'_cont : Continuous (deriv γ) := by
+      have h1 : (fun t ↦ fderiv ℝ γ t 1) = deriv γ := by
+        funext t; exact fderiv_apply_one_eq_deriv.symm
+      rw [← h1]
+      exact (hγ.continuous_fderiv one_ne_zero).clm_apply continuous_const
+    exact hgrad_cont.inner hγ'_cont
+  have hftc := intervalIntegral.integral_eq_sub_of_hasDerivAt hcomp_deriv
+    (hcont_deriv.intervalIntegrable 0 1)
+  have hpt : ∀ t ∈ Icc (0 : ℝ) 1,
+      -(⟪∇ S (γ t), deriv γ t⟫_ℝ) ≤ Real.sqrt (c (γ t)) * ‖deriv γ t‖ := by
+    intro t ht
+    have hcs : -(⟪∇ S (γ t), deriv γ t⟫_ℝ) ≤ ‖∇ S (γ t)‖ * ‖deriv γ t‖ :=
+      (neg_le_abs _).trans (abs_real_inner_le_norm _ _)
+    have hnorm_le : ‖∇ S (γ t)‖ ≤ Real.sqrt (c (γ t)) := by
+      rw [← Real.sqrt_sq (norm_nonneg _)]
+      exact Real.sqrt_le_sqrt (hS_eik (γ t) (hΩ t ht))
+    exact hcs.trans (mul_le_mul_of_nonneg_right hnorm_le (norm_nonneg _))
+  have hint_S : IntervalIntegrable (fun t ↦ -(⟪∇ S (γ t), deriv γ t⟫_ℝ)) volume 0 1 :=
+    hcont_deriv.neg.intervalIntegrable 0 1
+  have hint_len : IntervalIntegrable (fun t ↦ Real.sqrt (c (γ t)) * ‖deriv γ t‖) volume 0 1 := by
+    have hγ'_cont : Continuous (deriv γ) := by
+      have h1 : (fun t ↦ fderiv ℝ γ t 1) = deriv γ := by
+        funext t; exact fderiv_apply_one_eq_deriv.symm
+      rw [← h1]
+      exact (hγ.continuous_fderiv one_ne_zero).clm_apply continuous_const
+    exact ((hc.comp hγ.continuous).sqrt.mul hγ'_cont.norm).intervalIntegrable 0 1
+  have hmono : ∫ t in (0 : ℝ)..1, -(⟪∇ S (γ t), deriv γ t⟫_ℝ) ≤ agmonPathLength c γ := by
+    rw [agmonPathLength_def]
+    exact intervalIntegral.integral_mono_on (by norm_num) hint_S hint_len hpt
+  rw [intervalIntegral.integral_neg, hftc, h0] at hmono
+  linarith [hS_far (γ 1) h1]
+
+/-- 3D slab domain $\Omega_T = \{y \in \mathbb{R}^3 \mid 0 \le y_2 \le T\}$ of thickness $T$. -/
+@[expose] def slabDomain (T : ℝ) : Set (EuclideanSpace ℝ (Fin 3)) :=
+  {y | 0 ≤ y 2 ∧ y 2 ≤ T}
+
+/-- Far face $\Gamma_{\mathrm{far}} = \{y \in \mathbb{R}^3 \mid y_2 = T\}$ of the 3D slab of
+thickness $T$. -/
+@[expose] def slabFarFace (T : ℝ) : Set (EuclideanSpace ℝ (Fin 3)) :=
+  {y | y 2 = T}
+
+private def e2Unit : EuclideanSpace ℝ (Fin 3) :=
+  WithLp.toLp 2 (fun i : Fin 3 ↦ if i = 2 then (1 : ℝ) else 0)
+
+private lemma e2Unit_apply (i : Fin 3) :
+    e2Unit i = if i = 2 then (1 : ℝ) else 0 := rfl
+
+private lemma norm_e2Unit : ‖e2Unit‖ = 1 := by
+  have hsq : ‖e2Unit‖ ^ 2 = 1 := by
+    rw [EuclideanSpace.norm_sq_eq]
+    simp [e2Unit_apply]
+  nlinarith [norm_nonneg e2Unit]
+
+/-- **3D-to-1D Agmon reduction for depth-varying slabs** (Eq. (12), Fig. 3b): when the
+screening profile $c(y) = c_{\mathrm{depth}}(y_2)$ varies continuously with depth $y_2$ alone, the
+3D curve-infimum Agmon distance from $x \in \Omega_T$ to the far face $\{y_2 = T\}$ equals the
+1D depth integral $\tau_\star(x_2) = \int_{x_2}^T \sqrt{c_{\mathrm{depth}}(s)}\,ds$. -/
+theorem agmonDistance_slab_eq_slabAgmonDistance {cdepth : ℝ → ℝ} (hc : Continuous cdepth)
+    (hc_nonneg : ∀ s, 0 ≤ cdepth s) {T : ℝ} {x : EuclideanSpace ℝ (Fin 3)}
+    (hx : x ∈ slabDomain T) :
+    agmonDistance (fun y ↦ cdepth (y 2)) (slabDomain T) (slabFarFace T) x =
+      slabAgmonDistance cdepth (x 2) T := by
+  have hzT : x 2 ≤ T := hx.2
+  have hx0 : 0 ≤ x 2 := hx.1
+  let γ : ℝ → EuclideanSpace ℝ (Fin 3) := fun t ↦ x + (t * (T - x 2)) • e2Unit
+  have hγ_cd : ContDiff ℝ 1 γ :=
+    contDiff_const.add ((contDiff_id.mul contDiff_const).smul contDiff_const)
+  have hγ0 : γ 0 = x := by simp [γ]
+  have hγ1 : γ 1 ∈ slabFarFace T := by
+    change (γ 1) 2 = T
+    simp [γ, e2Unit_apply]
+  have hγΩ : ∀ t ∈ Icc (0 : ℝ) 1, γ t ∈ slabDomain T := by
+    intro t ht
+    have hcoord : (γ t) 2 = x 2 + t * (T - x 2) := by
+      simp [γ, e2Unit_apply]
+    refine ⟨?_, ?_⟩
+    · change 0 ≤ (γ t) 2
+      rw [hcoord]
+      nlinarith [ht.1, sub_nonneg.mpr hzT]
+    · change (γ t) 2 ≤ T
+      rw [hcoord]
+      nlinarith [ht.2, sub_nonneg.mpr hzT]
+  have h_upper : agmonDistance (fun y ↦ cdepth (y 2)) (slabDomain T) (slabFarFace T) x ≤
+      slabAgmonDistance cdepth (x 2) T := by
+    refine (agmonDistance_le_of_path hγ_cd hγ0 hγ1 hγΩ).trans_eq ?_
+    have hderiv : ∀ t, deriv γ t = (T - x 2) • e2Unit := by
+      intro t
+      have hd : HasDerivAt γ ((T - x 2) • e2Unit) t := by
+        have h1 : HasDerivAt (fun s : ℝ ↦ s * (T - x 2)) (1 * (T - x 2)) t :=
+          (hasDerivAt_id t).mul_const (T - x 2)
+        simpa [γ] using (h1.smul_const e2Unit).const_add x
+      exact hd.deriv
+    have hlen : agmonPathLength (fun y ↦ cdepth (y 2)) γ =
+        ∫ t in (0 : ℝ)..1, Real.sqrt (cdepth (x 2 + t * (T - x 2))) * (T - x 2) := by
+      rw [agmonPathLength_def]
+      refine intervalIntegral.integral_congr fun t _ ↦ ?_
+      have hcoord : (γ t) 2 = x 2 + t * (T - x 2) := by simp [γ, e2Unit_apply]
+      rw [hcoord, hderiv t, norm_smul, Real.norm_of_nonneg (sub_nonneg.mpr hzT), norm_e2Unit,
+        mul_one]
+    rw [hlen, slabAgmonDistance_def]
+    by_cases hEq : T = x 2
+    · subst hEq
+      simp
+    · have hne : T - x 2 ≠ 0 := sub_ne_zero.mpr hEq
+      have hcomp := intervalIntegral.integral_comp_mul_add
+        (fun s ↦ Real.sqrt (cdepth s)) hne (x 2) (a := 0) (b := 1)
+      have hsmul : ∫ t in (0 : ℝ)..1, (T - x 2) * Real.sqrt (cdepth ((T - x 2) * t + x 2)) =
+          (T - x 2) * ∫ t in (0 : ℝ)..1, Real.sqrt (cdepth ((T - x 2) * t + x 2)) :=
+        intervalIntegral.integral_const_mul (T - x 2) _
+      have heq_int : (∫ t in (0 : ℝ)..1, Real.sqrt (cdepth (x 2 + t * (T - x 2))) * (T - x 2)) =
+          ∫ t in (0 : ℝ)..1, (T - x 2) * Real.sqrt (cdepth ((T - x 2) * t + x 2)) := by
+        refine intervalIntegral.integral_congr fun t _ ↦ ?_
+        ring_nf
+      rw [heq_int, hsmul]
+      simp only [smul_eq_mul, mul_zero, zero_add, mul_one, sub_add_cancel] at hcomp
+      rw [hcomp]
+      field_simp
+  have h_lower : slabAgmonDistance cdepth (x 2) T ≤
+      agmonDistance (fun y ↦ cdepth (y 2)) (slabDomain T) (slabFarFace T) x := by
+    let proj2 : EuclideanSpace ℝ (Fin 3) →L[ℝ] ℝ := EuclideanSpace.proj 2
+    let f1 : ℝ → ℝ := fun z ↦ slabAgmonDistance cdepth z T
+    let S : EuclideanSpace ℝ (Fin 3) → ℝ := f1 ∘ proj2
+    have hf1_deriv : ∀ z, HasDerivAt f1 (-Real.sqrt (cdepth z)) z :=
+      fun z ↦ hasDerivAt_slabAgmonDistance hc z T
+    have hf1_cd : ContDiff ℝ 1 f1 := by
+      rw [contDiff_one_iff_fderiv]
+      refine ⟨fun z ↦ (hf1_deriv z).differentiableAt, ?_⟩
+      have hfd_eq : fderiv ℝ f1 =
+          fun z ↦ (-Real.sqrt (cdepth z)) • ContinuousLinearMap.id ℝ ℝ := by
+        ext z
+        rw [(hf1_deriv z).hasFDerivAt.fderiv]
+        simp
+      rw [hfd_eq]
+      exact (hc.sqrt.neg).smul continuous_const
+    have hS_cd : ContDiff ℝ 1 S := hf1_cd.comp proj2.contDiff
+    have hc_comp : Continuous (fun y : EuclideanSpace ℝ (Fin 3) ↦ cdepth (y 2)) :=
+      hc.comp proj2.continuous
+    refine le_agmonDistance_of_eikonal_subsolution hc_comp
+      hS_cd ?_ ?_ ⟨γ, hγ_cd, hγ0, hγ1, hγΩ⟩
+    · intro y hy
+      change slabAgmonDistance cdepth (y 2) T ≤ 0
+      have hyT : y 2 = T := hy
+      rw [hyT, slabAgmonDistance_self]
+    · intro y _
+      have hfd : HasFDerivAt S
+          ((-Real.sqrt (cdepth (y 2))) • (proj2 : EuclideanSpace ℝ (Fin 3) →L[ℝ] ℝ)) y := by
+        simpa [S, Function.comp_def, proj2] using
+          (hf1_deriv (y 2)).comp_hasFDerivAt y proj2.hasFDerivAt
+      have hgrad : ∇ S y = (-Real.sqrt (cdepth (y 2))) • e2Unit := by
+        have hdual : (InnerProductSpace.toDual ℝ (EuclideanSpace ℝ (Fin 3))) e2Unit = proj2 := by
+          ext v
+          rw [InnerProductSpace.toDual_apply_apply]
+          simp [EuclideanSpace.inner_eq_star_dotProduct, dotProduct, e2Unit_apply, proj2]
+        rw [gradient, hfd.fderiv, ← hdual, ← map_smul]
+        exact (InnerProductSpace.toDual ℝ (EuclideanSpace ℝ (Fin 3))).symm_apply_apply _
+      rw [hgrad, norm_smul, norm_e2Unit, mul_one, Real.norm_eq_abs, sq_abs, neg_sq,
+        Real.sq_sqrt (hc_nonneg (y 2))]
+  exact le_antisymm h_upper h_lower
+
+/-- For a homogeneous medium $c \equiv \kappa^2$ ($\kappa \ge 0$), the 3D Agmon optical distance
+in the slab $\Omega_T$ equals $\kappa (T - x_2)$. -/
+theorem agmonDistance_slab_const {κ : ℝ} (hκ : 0 ≤ κ) {T : ℝ}
+    {x : EuclideanSpace ℝ (Fin 3)} (hx : x ∈ slabDomain T) :
+    agmonDistance (fun _ ↦ κ ^ 2) (slabDomain T) (slabFarFace T) x = κ * (T - x 2) := by
+  rw [agmonDistance_slab_eq_slabAgmonDistance continuous_const (fun _ ↦ sq_nonneg κ) hx,
+    slabAgmonDistance_const hκ]
+
+/-! ### 3D WKB eikonal and transport expansion (Eq. (13)) -/
 
 private lemma contDiffAt_exp_neg_comp {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
     {S : E → ℝ} {x : E} (hS : ContDiffAt ℝ 2 S x) :
@@ -479,7 +756,7 @@ theorem laplacian_sub_mul_wkb (c A S : EuclideanSpace ℝ (Fin 3) → ℝ)
     inner_smul_right, real_inner_comm (∇ A x) (∇ S x)]
   ring
 
-/-- When the phase $S$ solves the eikonal equation $\|\nabla S(x)\|^2 = c(x)$ (`\eqref{eq:eikonal}`)
+/-- When the phase $S$ solves the eikonal equation $\|\nabla S(x)\|^2 = c(x)$ (Eq. (13))
 and the amplitude $A$ solves the transport equation
 $2 \langle \nabla S(x), \nabla A(x) \rangle + A(x) \Delta S(x) = 0$, the screened-Poisson WKB
 residual collapses strictly to $(\Delta - c(x))(A(x) e^{-S(x)}) = e^{-S(x)} \Delta A(x)$. -/
@@ -492,11 +769,12 @@ theorem laplacian_sub_mul_wkb_of_eikonal_transport (c A S : EuclideanSpace ℝ (
   rw [laplacian_sub_mul_wkb c A S x hA hS, heikonal, htransport]
   ring
 
-/-! ### Inverse problem Born sensitivity and resolution depth (`\eqref{eq:born}`) -/
+/-! ### Inverse problem Born sensitivity and resolution depth (Eq. (16)) -/
 
 /-- Frechet/Born sensitivity integrand $-G(x_d, x)\,\phi(x)\,\delta c(x)$ linearizing the
 screened-Poisson measurement map with respect to a contrast perturbation $\delta c$
-(`\eqref{eq:born}`). -/
+(Eq. (16)). -/
+@[expose]
 def bornKernelIntegrand (G phi dc : EuclideanSpace ℝ (Fin 3) → ℝ)
     (x : EuclideanSpace ℝ (Fin 3)) : ℝ :=
   -(G x * phi x * dc x)
@@ -555,6 +833,7 @@ theorem bornKernelIntegrand_singlePass_bound {G phi dc : EuclideanSpace ℝ (Fin
 /-- Maximum recoverable inclusion depth $\delta_{\max} = \kappa^{-1} \ln(S_0 / \eta)$ at which
 the exponentially decaying Born signal $S_0 e^{-\kappa \delta}$ meets the measurement noise floor
 $\eta$ (line 1050). -/
+@[expose]
 def maxRecoverableDepth (κ S₀ noiseFloor : ℝ) : ℝ :=
   (1 / κ) * Real.log (S₀ / noiseFloor)
 
@@ -582,6 +861,238 @@ theorem signal_gt_noise_iff_depth_lt {κ S₀ noiseFloor δ : ℝ}
     ← Real.log_lt_iff_lt_exp (div_pos hη hS₀), Real.log_div hη.ne' hS₀.ne',
     Real.log_div hS₀.ne' hη.ne', one_div, inv_mul_eq_div, lt_div_iff₀' hκ]
   constructor <;> intro h <;> linarith
+
+/-- Integrated Born sensitivity / Frechet derivative functional
+$$\delta m(\mathbf{x}_d) = -\int_\Omega G(\mathbf{x}_d, \mathbf{x})\,\phi(\mathbf{x})\,
+  \delta c(\mathbf{x})\,d\mathbf{x}$$
+(`main.tex:1036-1040`, Eq. (16)). -/
+@[expose]
+def bornSensitivity (G : EuclideanSpace ℝ (Fin 3) → EuclideanSpace ℝ (Fin 3) → ℝ)
+    (phi dc : EuclideanSpace ℝ (Fin 3) → ℝ)
+    (Ω : Set (EuclideanSpace ℝ (Fin 3))) (xd : EuclideanSpace ℝ (Fin 3)) : ℝ :=
+  ∫ x in Ω, bornKernelIntegrand (G xd) phi dc x
+
+theorem bornSensitivity_def (G : EuclideanSpace ℝ (Fin 3) → EuclideanSpace ℝ (Fin 3) → ℝ)
+    (phi dc : EuclideanSpace ℝ (Fin 3) → ℝ)
+    (Ω : Set (EuclideanSpace ℝ (Fin 3))) (xd : EuclideanSpace ℝ (Fin 3)) :
+    bornSensitivity G phi dc Ω xd = ∫ x in Ω, bornKernelIntegrand (G xd) phi dc x := rfl
+
+theorem bornSensitivity_eq (G : EuclideanSpace ℝ (Fin 3) → EuclideanSpace ℝ (Fin 3) → ℝ)
+    (phi dc : EuclideanSpace ℝ (Fin 3) → ℝ)
+    (Ω : Set (EuclideanSpace ℝ (Fin 3))) (xd : EuclideanSpace ℝ (Fin 3)) :
+    bornSensitivity G phi dc Ω xd = -∫ x in Ω, G xd x * phi x * dc x := by
+  rw [bornSensitivity_def]
+  simp only [bornKernelIntegrand_def]
+  exact integral_neg _
+
+/-- Commutation of parameter differentiation at $\varepsilon = 0$ with the spatial Laplacian
+$\Delta$ for a jointly $C^3$ family $\Phi(\varepsilon, y)$, together with $C^2$ regularity of the
+variation $\delta \phi(y) = \partial_\varepsilon|_{\varepsilon=0} \Phi(\varepsilon, y)$. -/
+theorem hasDerivAt_laplacian_of_family {Φ : ℝ → EuclideanSpace ℝ (Fin 3) → ℝ}
+    {x : EuclideanSpace ℝ (Fin 3)}
+    (hΦ : ContDiffAt ℝ 3 (Function.uncurry Φ) (0, x)) :
+    ContDiffAt ℝ 2 (fun y ↦ deriv (fun ε ↦ Φ ε y) 0) x ∧
+      HasDerivAt (fun ε ↦ Δ (Φ ε) x) (Δ (fun y ↦ deriv (fun ε ↦ Φ ε y) 0) x) 0 := by
+  let Ψ : ℝ × EuclideanSpace ℝ (Fin 3) → ℝ := Function.uncurry Φ
+  let δφ : EuclideanSpace ℝ (Fin 3) → ℝ := fun y ↦ deriv (fun ε ↦ Φ ε y) 0
+  have h_δφ_eq : ∀ᶠ y in 𝓝 x, δφ y = fderiv ℝ Ψ (0, y) (1, 0) := by
+    have hev : ∀ᶠ p in 𝓝 (0, x), ContDiffAt ℝ 3 Ψ p := hΦ.eventually (by simp)
+    have hny : ∀ᶠ y in 𝓝 x, ContDiffAt ℝ 3 Ψ (0, y) :=
+      ((continuousAt_const.prodMk continuousAt_id).eventually hev)
+    filter_upwards [hny] with y hy
+    have hdiff : DifferentiableAt ℝ Ψ (0, y) := hy.differentiableAt (by norm_num)
+    have hcur : HasDerivAt (fun ε ↦ Φ ε y) (fderiv ℝ Ψ (0, y) (1, 0)) 0 := by
+      have hpath : HasDerivAt (fun ε : ℝ ↦ (ε, y)) (1, 0) 0 :=
+        (hasDerivAt_id (0 : ℝ)).prodMk (hasDerivAt_const (0 : ℝ) y)
+      simpa [Ψ, Function.comp_def] using hdiff.hasFDerivAt.comp_hasDerivAt (0 : ℝ) hpath
+    exact hcur.deriv
+  have hΨ_cd_1 : ContDiffAt ℝ 2 (fun y ↦ fderiv ℝ Ψ (0, y) (1, 0)) x := by
+    have hD : ContDiffAt ℝ 2 (fderiv ℝ Ψ) (0, x) := hΦ.fderiv_right (m := 2) (by norm_num)
+    have hDapp : ContDiffAt ℝ 2 (fun p ↦ fderiv ℝ Ψ p (1, 0)) (0, x) :=
+      hD.clm_apply contDiffAt_const
+    exact hDapp.comp x (contDiffAt_const.prodMk contDiffAt_id)
+  have hδφ_cd : ContDiffAt ℝ 2 δφ x := hΨ_cd_1.congr_of_eventuallyEq h_δφ_eq
+  refine ⟨hδφ_cd, ?_⟩
+  let b := stdOrthonormalBasis ℝ (EuclideanSpace ℝ (Fin 3))
+  have hΔ_eq : ∀ ε, Δ (Φ ε) x =
+      ∑ i, fderiv ℝ (fderiv ℝ (Φ ε)) x (b i) (b i) := by
+    intro ε
+    rw [TauCeti.laplacian_eq_traceL, TauCeti.traceL_apply]
+  have hΔ_δφ : Δ δφ x = ∑ i, fderiv ℝ (fderiv ℝ δφ) x (b i) (b i) := by
+    rw [TauCeti.laplacian_eq_traceL, TauCeti.traceL_apply]
+  simp_rw [hΔ_eq]
+  rw [hΔ_δφ]
+  refine HasDerivAt.fun_sum fun i _ ↦ ?_
+  let v : EuclideanSpace ℝ (Fin 3) := b i
+  let u : ℝ × EuclideanSpace ℝ (Fin 3) := (0, v)
+  let w : ℝ × EuclideanSpace ℝ (Fin 3) := (1, 0)
+  have h_slice_eq : (fun ε ↦ fderiv ℝ (fderiv ℝ (Φ ε)) x v v) =ᶠ[𝓝 0]
+      fun ε ↦ fderiv ℝ (fderiv ℝ Ψ) (ε, x) u u := by
+    have hev : ∀ᶠ p in 𝓝 (0, x), ContDiffAt ℝ 2 Ψ p :=
+      (hΦ.of_le (by norm_num)).eventually (by simp)
+    have hneps : ∀ᶠ ε in 𝓝 (0 : ℝ), ContDiffAt ℝ 2 Ψ (ε, x) :=
+      (continuousAt_id.prodMk continuousAt_const).eventually hev
+    filter_upwards [hneps] with ε hε
+    exact TauCeti.fderiv_fderiv_slice_right_apply hε v v
+  have h_lhs_deriv : HasDerivAt (fun ε ↦ fderiv ℝ (fderiv ℝ Ψ) (ε, x) u u)
+      (fderiv ℝ (fderiv ℝ (fderiv ℝ Ψ)) (0, x) w u u) 0 := by
+    have hD2 : ContDiffAt ℝ 1 (fderiv ℝ (fderiv ℝ Ψ)) (0, x) :=
+      (hΦ.fderiv_right (m := 2) (by norm_num)).fderiv_right (m := 1) (by norm_num)
+    have hD2_diff : DifferentiableAt ℝ (fderiv ℝ (fderiv ℝ Ψ)) (0, x) :=
+      hD2.differentiableAt one_ne_zero
+    let ev1 : ((ℝ × EuclideanSpace ℝ (Fin 3)) →L[ℝ]
+        (ℝ × EuclideanSpace ℝ (Fin 3)) →L[ℝ] ℝ) →L[ℝ]
+        ((ℝ × EuclideanSpace ℝ (Fin 3)) →L[ℝ] ℝ) :=
+      ContinuousLinearMap.apply ℝ ((ℝ × EuclideanSpace ℝ (Fin 3)) →L[ℝ] ℝ) u
+    let ev2 : ((ℝ × EuclideanSpace ℝ (Fin 3)) →L[ℝ] ℝ) →L[ℝ] ℝ :=
+      ContinuousLinearMap.apply ℝ ℝ u
+    have hD2uu : HasFDerivAt (fun p ↦ fderiv ℝ (fderiv ℝ Ψ) p u u)
+        (ev2.comp (ev1.comp (fderiv ℝ (fderiv ℝ (fderiv ℝ Ψ)) (0, x)))) (0, x) :=
+      ev2.hasFDerivAt.comp (0, x) (ev1.hasFDerivAt.comp (0, x) hD2_diff.hasFDerivAt)
+    have hpath : HasDerivAt (fun ε : ℝ ↦ (ε, x)) w 0 :=
+      (hasDerivAt_id (0 : ℝ)).prodMk (hasDerivAt_const (0 : ℝ) x)
+    simpa [Function.comp_def, ev1, ev2] using hD2uu.comp_hasDerivAt (0 : ℝ) hpath
+  have h_rhs_eq : fderiv ℝ (fderiv ℝ δφ) x v v =
+      fderiv ℝ (fderiv ℝ (fderiv ℝ Ψ)) (0, x) u u w := by
+    have h_eq1 : fderiv ℝ (fderiv ℝ δφ) x v v =
+        fderiv ℝ (fderiv ℝ (fun y ↦ fderiv ℝ Ψ (0, y) w)) x v v := by
+      have h_ev : fderiv ℝ δφ =ᶠ[𝓝 x] fderiv ℝ (fun y ↦ fderiv ℝ Ψ (0, y) w) :=
+        Filter.EventuallyEq.fderiv h_δφ_eq
+      rw [h_ev.fderiv_eq]
+    rw [h_eq1]
+    have hDΨ : ContDiffAt ℝ 2 (fun p ↦ fderiv ℝ Ψ p w) (0, x) :=
+      (hΦ.fderiv_right (m := 2) (by norm_num)).clm_apply contDiffAt_const
+    have h_sl := TauCeti.fderiv_fderiv_slice_right_apply (a := (0 : ℝ)) (b := x) hDΨ v v
+    have h_eq2 : (fun y ↦ fderiv ℝ Ψ (0, y) w) = fun y ↦ (fun p ↦ fderiv ℝ Ψ p w) (0, y) := rfl
+    rw [h_eq2, h_sl]
+    exact TauCeti.fderiv_fderiv_fderiv_apply hΦ w u u
+  have h_symm1 : fderiv ℝ (fderiv ℝ (fderiv ℝ Ψ)) (0, x) w u u =
+      fderiv ℝ (fderiv ℝ (fderiv ℝ Ψ)) (0, x) u w u := by
+    have hD1 : ContDiffAt ℝ 2 (fderiv ℝ Ψ) (0, x) := hΦ.fderiv_right (m := 2) (by norm_num)
+    have hsym := (hD1.isSymmSndFDerivAt (by norm_num)).eq w u
+    exact congrArg (fun L : (ℝ × EuclideanSpace ℝ (Fin 3)) →L[ℝ] ℝ ↦ L u) hsym
+  have h_symm2 : fderiv ℝ (fderiv ℝ (fderiv ℝ Ψ)) (0, x) u w u =
+      fderiv ℝ (fderiv ℝ (fderiv ℝ Ψ)) (0, x) u u w :=
+    TauCeti.fderiv_fderiv_fderiv_apply_comm hΦ (by norm_num) u w u
+  rw [h_rhs_eq, ← h_symm2, ← h_symm1]
+  exact h_lhs_deriv.congr_of_eventuallyEq h_slice_eq
+
+/-- **Linearized screened-Poisson PDE (Born equation)** (`main.tex:1033-1039`): differentiating
+$(\Delta - (c_0 + \varepsilon \delta c))\Phi_\varepsilon = -f$ with respect to $\varepsilon$ at
+$\varepsilon = 0$ yields the linearized PDE
+$$(\Delta - c_0(x))\,\delta\phi(x) = \delta c(x)\,\Phi_0(x) = -(-\Phi_0(x)\,\delta c(x))$$
+for $\delta\phi(y) = \partial_\varepsilon|_{\varepsilon=0} \Phi_\varepsilon(y)$. -/
+theorem linearizedScreenedPoisson_of_family
+    {Φ : ℝ → EuclideanSpace ℝ (Fin 3) → ℝ} {c₀ dc f : EuclideanSpace ℝ (Fin 3) → ℝ}
+    {x : EuclideanSpace ℝ (Fin 3)}
+    (hΦ : ContDiffAt ℝ 3 (Function.uncurry Φ) (0, x))
+    (hpde : ∀ᶠ ε in 𝓝 (0 : ℝ), Δ (Φ ε) x - (c₀ x + ε * dc x) * Φ ε x = -f x) :
+    Δ (fun y ↦ deriv (fun ε ↦ Φ ε y) 0) x - c₀ x * deriv (fun ε ↦ Φ ε x) 0 =
+      dc x * Φ 0 x := by
+  have hΔ_deriv := (hasDerivAt_laplacian_of_family hΦ).2
+  have hΦ_deriv : HasDerivAt (fun ε ↦ Φ ε x) (deriv (fun ε ↦ Φ ε x) 0) 0 := by
+    have hdiff : DifferentiableAt ℝ (Function.uncurry Φ) (0, x) := hΦ.differentiableAt (by norm_num)
+    have hpath : HasDerivAt (fun ε : ℝ ↦ (ε, x)) (1, 0) 0 :=
+      (hasDerivAt_id (0 : ℝ)).prodMk (hasDerivAt_const (0 : ℝ) x)
+    exact (hdiff.hasFDerivAt.comp_hasDerivAt (0 : ℝ) hpath).differentiableAt.hasDerivAt
+  have hcoeff_deriv : HasDerivAt (fun ε ↦ c₀ x + ε * dc x) (dc x) 0 := by
+    simpa using ((hasDerivAt_id (0 : ℝ)).mul_const (dc x)).const_add (c₀ x)
+  have hmul_deriv := hcoeff_deriv.mul hΦ_deriv
+  have hlhs_deriv := hΔ_deriv.sub hmul_deriv
+  have hconst_deriv : HasDerivAt (fun _ : ℝ ↦ -f x) 0 0 := hasDerivAt_const (0 : ℝ) (-f x)
+  have hzero : Δ (fun y ↦ deriv (fun ε ↦ Φ ε y) 0) x -
+      (dc x * Φ 0 x + (c₀ x + 0 * dc x) * deriv (fun ε ↦ Φ ε x) 0) = 0 := by
+    have hcongr := hlhs_deriv.congr_of_eventuallyEq (hpde.mono fun _ h ↦ h.symm)
+    exact hcongr.unique hconst_deriv
+  linarith
+
+/-- **Frechet derivative Born representation** (Eq. (16), `main.tex:1036-1040`): if a
+jointly $C^3$ family $\Phi_\varepsilon$ solves
+$(\Delta - (c_0 + \varepsilon\delta c))\Phi_\varepsilon = -f$ on $\Omega$, and the Green's kernel
+$G$ reproduces the variation
+$\delta\phi(\mathbf{x}_d) = \int_\Omega G(\mathbf{x}_d, \mathbf{x})
+(-(\Delta - c_0)\delta\phi(\mathbf{x}))\,d\mathbf{x}$, then the measurement derivative at
+$\varepsilon = 0$ equals the Born integral $-\int_\Omega G(\mathbf{x}_d, \mathbf{x})
+\Phi_0(\mathbf{x})\,\delta c(\mathbf{x})\,d\mathbf{x}$. -/
+theorem hasDerivAt_measurement_eq_bornSensitivity
+    {Φ : ℝ → EuclideanSpace ℝ (Fin 3) → ℝ}
+    {G : EuclideanSpace ℝ (Fin 3) → EuclideanSpace ℝ (Fin 3) → ℝ}
+    {c₀ dc f : EuclideanSpace ℝ (Fin 3) → ℝ}
+    {Ω : Set (EuclideanSpace ℝ (Fin 3))} {xd : EuclideanSpace ℝ (Fin 3)}
+    (hΩ : MeasurableSet Ω)
+    (hΦ : ∀ x ∈ Ω, ContDiffAt ℝ 3 (Function.uncurry Φ) (0, x))
+    (hΦ_xd : ContDiffAt ℝ 3 (Function.uncurry Φ) (0, xd))
+    (hpde : ∀ x ∈ Ω, ∀ᶠ ε in 𝓝 (0 : ℝ), Δ (Φ ε) x - (c₀ x + ε * dc x) * Φ ε x = -f x)
+    (hGreen : deriv (fun ε ↦ Φ ε xd) 0 =
+      ∫ x in Ω, G xd x * (-(Δ (fun y ↦ deriv (fun ε ↦ Φ ε y) 0) x -
+        c₀ x * deriv (fun ε ↦ Φ ε x) 0))) :
+    HasDerivAt (fun ε ↦ Φ ε xd) (bornSensitivity G (Φ 0) dc Ω xd) 0 := by
+  have hΦ_deriv : HasDerivAt (fun ε ↦ Φ ε xd) (deriv (fun ε ↦ Φ ε xd) 0) 0 := by
+    have hdiff : DifferentiableAt ℝ (Function.uncurry Φ) (0, xd) :=
+      hΦ_xd.differentiableAt (by norm_num)
+    have hpath : HasDerivAt (fun ε : ℝ ↦ (ε, xd)) (1, 0) 0 :=
+      (hasDerivAt_id (0 : ℝ)).prodMk (hasDerivAt_const (0 : ℝ) xd)
+    exact (hdiff.hasFDerivAt.comp_hasDerivAt (0 : ℝ) hpath).differentiableAt.hasDerivAt
+  have heq : deriv (fun ε ↦ Φ ε xd) 0 = bornSensitivity G (Φ 0) dc Ω xd := by
+    rw [hGreen, bornSensitivity_def]
+    refine setIntegral_congr_fun hΩ fun x hx ↦ ?_
+    have hlin := linearizedScreenedPoisson_of_family (hΦ x hx) (hpde x hx)
+    rw [hlin, bornKernelIntegrand_def]
+    ring
+  rwa [← heq]
+
+/-- Integrated two-way Born sensitivity bound over a finite-volume inclusion region $\Omega$:
+when $|G(\mathbf{x}_d, \mathbf{x})| \le C_G e^{-\kappa \delta}$,
+$|\phi(\mathbf{x})| \le C_\phi e^{-\kappa \delta}$, and $|\delta c(\mathbf{x})| \le M_{\delta c}$
+on $\Omega$, the integrated Born signal satisfies
+$|\delta m(\mathbf{x}_d)| \le \mathrm{vol}(\Omega)\, C_G C_\phi M_{\delta c}\,
+e^{-2\kappa\delta}$. -/
+theorem bornSensitivity_abs_le_twoWay
+    {G : EuclideanSpace ℝ (Fin 3) → EuclideanSpace ℝ (Fin 3) → ℝ}
+    {phi dc : EuclideanSpace ℝ (Fin 3) → ℝ}
+    {Ω : Set (EuclideanSpace ℝ (Fin 3))} {xd : EuclideanSpace ℝ (Fin 3)}
+    {CG Cphi normDc κ δ : ℝ}
+    (hvol : volume Ω ≠ ⊤)
+    (hG : ∀ x ∈ Ω, |G xd x| ≤ CG * Real.exp (-κ * δ))
+    (hphi : ∀ x ∈ Ω, |phi x| ≤ Cphi * Real.exp (-κ * δ))
+    (hdc : ∀ x ∈ Ω, |dc x| ≤ normDc) :
+    |bornSensitivity G phi dc Ω xd| ≤
+      volume.real Ω * (CG * Cphi * normDc * Real.exp (-2 * κ * δ)) := by
+  rw [bornSensitivity_def]
+  by_cases hne : Ω.Nonempty
+  · have hbound : ∀ x ∈ Ω, ‖bornKernelIntegrand (G xd) phi dc x‖ ≤
+        CG * Cphi * normDc * Real.exp (-2 * κ * δ) := fun x hx ↦ by
+      rw [Real.norm_eq_abs]
+      exact bornKernelIntegrand_bound (hG x hx) (hphi x hx) (hdc x hx)
+    simpa only [Real.norm_eq_abs, mul_comm (volume.real Ω)] using
+      MeasureTheory.norm_setIntegral_le_of_norm_le_const hvol.lt_top hbound
+  · simp [Set.not_nonempty_iff_eq_empty.mp hne]
+
+/-- Integrated single-pass Born sensitivity bound over a finite-volume inclusion region $\Omega$:
+when $|G(\mathbf{x}_d, \mathbf{x})| \le C_G e^{-\kappa \delta}$, $|\phi(\mathbf{x})| \le C_\phi$,
+and $|\delta c(\mathbf{x})| \le M_{\delta c}$ on $\Omega$, the integrated Born signal satisfies
+$|\delta m(\mathbf{x}_d)| \le \mathrm{vol}(\Omega)\, C_G C_\phi M_{\delta c}\,
+e^{-\kappa\delta}$. -/
+theorem bornSensitivity_abs_le_singlePass
+    {G : EuclideanSpace ℝ (Fin 3) → EuclideanSpace ℝ (Fin 3) → ℝ}
+    {phi dc : EuclideanSpace ℝ (Fin 3) → ℝ}
+    {Ω : Set (EuclideanSpace ℝ (Fin 3))} {xd : EuclideanSpace ℝ (Fin 3)}
+    {CG Cphi normDc κ δ : ℝ}
+    (hvol : volume Ω ≠ ⊤)
+    (hG : ∀ x ∈ Ω, |G xd x| ≤ CG * Real.exp (-κ * δ))
+    (hphi : ∀ x ∈ Ω, |phi x| ≤ Cphi)
+    (hdc : ∀ x ∈ Ω, |dc x| ≤ normDc) :
+    |bornSensitivity G phi dc Ω xd| ≤
+      volume.real Ω * (CG * Cphi * normDc * Real.exp (-κ * δ)) := by
+  rw [bornSensitivity_def]
+  by_cases hne : Ω.Nonempty
+  · have hbound : ∀ x ∈ Ω, ‖bornKernelIntegrand (G xd) phi dc x‖ ≤
+        CG * Cphi * normDc * Real.exp (-κ * δ) := fun x hx ↦ by
+      rw [Real.norm_eq_abs]
+      exact bornKernelIntegrand_singlePass_bound (hG x hx) (hphi x hx) (hdc x hx)
+    simpa only [Real.norm_eq_abs, mul_comm (volume.real Ω)] using
+      MeasureTheory.norm_setIntegral_le_of_norm_le_const hvol.lt_top hbound
+  · simp [Set.not_nonempty_iff_eq_empty.mp hne]
 
 end Papers.arxiv_2606_29387
 

@@ -1,5 +1,7 @@
 # Residual-Information Generalization Bounds Under Selective Privacy: Extended Version
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Formalization of Amirreza Zamani, Parastoo Sadeghi, and Mikael Skoglund,
 *"Residual-Information Generalization Bounds Under Selective Privacy: Extended Version"*
 (`arXiv:2610.15847v1`), under standard Lean axioms.

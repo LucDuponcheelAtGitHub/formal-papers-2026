@@ -1,7 +1,7 @@
 module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Bohan Lu, Kenneth R. Brown, "Building codes
-   with transversal CCZ using projective geometry and SAT solvers", arXiv:2610.09341 (v1),
+   with transversal CCZ using projective geometry and SAT solvers", arXiv:2610.09341 (v2),
    https://arxiv.org/abs/2610.09341. Original paper copyright (c) 2026 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -18,7 +18,7 @@ public import Papers.arxiv_2610_09341.CodeOperations
 
 Formalizes Appendix D.1 (`\label{app:exp-projred}`, `\label{lem:exp-projred}`) and logical
 `GL(3, 2)` row invariance with the `16 ≤ d_X` minimum logical `X`-weight theorem for Lu and Brown
-(`arXiv:2610.09341v1`), using standard Lean axioms:
+(`arXiv:2610.09341v2`), using standard Lean axioms:
 
 1. **Reduction to projective `C₂`** (`\label{lem:exp-projred}`, `\label{eq:exp-proj-defect}`,
    `\label{eq:exp-proj-rank}`, `\label{eq:exp-proj-decomp}`): single-step deletion of a zero
@@ -51,7 +51,7 @@ Formalizes Appendix D.1 (`\label{app:exp-projred}`, `\label{lem:exp-projred}`) a
 
 ## Source correspondence
 
-* `arXiv:2610.09341v1`:
+* `arXiv:2610.09341v2`:
   * Appendix D.1 (`sections/expedited_appendix_artifacts.tex`): Lemma D.1
     (`\label{lem:exp-projred}`, `\label{eq:exp-proj-defect}`, `\label{eq:exp-proj-rank}`,
     `\label{eq:exp-proj-decomp}`).

@@ -44,7 +44,7 @@ closed-form and orthogonal-expansion formulas for the dual basis of the Lagrange
 
 ## Source correspondence
 
-* Compiled source `GL-dual-basis.tex` (`arXiv:2606.11355v1`):
+* Compiled source `GL-dual-basis.tex` (`arXiv:2606.11355v2`):
   - Section 2: `dualBasis_repr`, `dualBasis_leastSquares`.
   - Theorem 2.1: `dualPolyBasis_of_ortho`.
   - Theorem 2.2:

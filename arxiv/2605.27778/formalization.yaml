@@ -21,9 +21,10 @@ sources:
     license_url: "https://creativecommons.org/licenses/by/4.0/"
     author_endorsement: "not-contacted"
     year: 2026
-    url: "https://arxiv.org/abs/2605.27778v2"
+    url: "https://arxiv.org/abs/2605.27778v1"
     source_category: "arxiv"
-    arxiv: "2605.27778v2"
+    arxiv: "2605.27778"
+    arxiv_version: "v1"
     submitted_date: "2026-05-26"
     updated_date: "2026-05-28"
 

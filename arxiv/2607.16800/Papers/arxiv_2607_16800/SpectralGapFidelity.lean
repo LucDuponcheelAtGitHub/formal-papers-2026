@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Athanasios Hadjidimoulas, Tirthak Patel,
    Anastasios Kyrillidis, "Identity-Paired Progressive Depth Training: When Trainability
-   Persists Beyond Expressibility", arXiv:2607.16800 (v1), https://arxiv.org/abs/2607.16800.
+   Persists Beyond Expressibility", arXiv:2607.16800 (v2), https://arxiv.org/abs/2607.16800.
    Original paper copyright (c) 2026 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -16,7 +16,7 @@ public import Papers.arxiv_2607_16800.ReachableSaturation
 /-!
 # Spectral-Gap Fidelity Sandwich, SE Circuit Convergence, and Expressibility Ceiling
 
-Section 4.4 and Appendix B.7 of Hadjidimoulas, Patel, and Kyrillidis (`arXiv:2607.16800v1`):
+Section 4.4 and Appendix B.7 of Hadjidimoulas, Patel, and Kyrillidis (`arXiv:2607.16800v2`):
 pure-state overlap fidelity, Hermitian eigenbasis Parseval and spectral decompositions, the
 two-sided spectral-gap sandwich, the energy-to-fidelity certificate, the $T$-step single-entangler
 (SE) circuit fidelity convergence bound, the strictly positive representability floor and uniform
@@ -48,7 +48,7 @@ Hamiltonian witnesses.
   `Papers.arxiv_2607_16800.exists_bellGapHamiltonian_expressibility_ceiling_witness`:
   two-qubit Pauli-$Z$ and Bell-state Hamiltonian witnesses with $\Delta = 2 > 0$.
 
-## Source correspondence (`IP-PDT_new.tex`, `arXiv:2607.16800v1`)
+## Source correspondence (`IP-PDT_new.tex`, `arXiv:2607.16800v2`)
 
 * Section 4.4 Theorem 4.16 & Appendix B.7:
   `stateFidelity`, `stateFidelity_eq_one_iff_exists_phase`,

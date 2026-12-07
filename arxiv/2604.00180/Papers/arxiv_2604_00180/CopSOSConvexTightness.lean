@@ -26,50 +26,49 @@ Formalizes Sections 4 and 5 (Example 5.2 and tensor copositivity) of Zhong–Zho
 *Sparse Copositive Polynomial Optimization* (`arXiv:2604.00180v1`) under standard Lean axioms:
 
 1. **Convex sparse copositive KKT & polynomial decomposition (Theorem 4.1)**:
-   `SparseCopositiveProblem.IsKKTPoint`, `exists_kkt_of_isMinimizer`, and
+   `SparseCopositiveProblem.IsKKTPoint`, `exists_kkt_of_isMinimizer`,
    `exists_kkt_and_poly_decomp_of_convexOn_of_isMinimizer`.
 2. **Cop-SOS-concave polynomials & moment Jensen inequality (Definition 4.2, Lemma 4.3)**:
-   `IsCopSOSConcave` and `isCopSOSConvex_eval_projVec_le_subRiesz`.
+   `IsCopSOSConcave`, `isCopSOSConvex_eval_projVec_le_subRiesz`.
 3. **Exactness under cop-SOS convexity (Theorem 4.4)**:
    `isMomentTight_and_isMinimizer_of_copSOSConvex`,
-   `sosOptVal_eq_momentOptVal_of_isStrictlyFeasible`, and
+   `sosOptVal_eq_momentOptVal_of_isStrictlyFeasible`,
    `isSOSTight_and_mem_sparseQMod_initOrder_of_copSOSConvex`.
 4. **Example 5.2 & copositive tensors**: `example52Problem`, `example52_isCopSOSConvex`,
-   `IsCopositiveForm`, `tensorPoly`, `IsCopositiveTensor`, `simplexProblem`, and
+   `IsCopositiveForm`, `tensorPoly`, `IsCopositiveTensor`, `simplexProblem`,
    `isCopositiveForm_iff_simplexProblem_optVal_nonneg`.
 
 ## Main declarations
 
-- `Papers.«arxiv-2604.00180».SparseCopositiveProblem.IsKKTPoint`,
-  `Papers.«arxiv-2604.00180».exists_kkt_of_isMinimizer`,
-  `Papers.«arxiv-2604.00180».exists_kkt_and_poly_decomp_of_convexOn_of_isMinimizer`,
-  `Papers.«arxiv-2604.00180».IsCopSOSConcave`,
-  `Papers.«arxiv-2604.00180».isCopSOSConvex_eval_projVec_le_subRiesz`,
-  `Papers.«arxiv-2604.00180».isMomentTight_and_isMinimizer_of_copSOSConvex`,
-  `Papers.«arxiv-2604.00180».sosOptVal_eq_momentOptVal_of_isStrictlyFeasible`,
-  `Papers.«arxiv-2604.00180».isSOSTight_and_mem_sparseQMod_initOrder_of_copSOSConvex`,
-  `Papers.«arxiv-2604.00180».example52Problem`,
-  `Papers.«arxiv-2604.00180».example52_isCopSOSConvex`,
-  `Papers.«arxiv-2604.00180».IsCopositiveForm`, `Papers.«arxiv-2604.00180».tensorPoly`,
-  `Papers.«arxiv-2604.00180».IsCopositiveTensor`, `Papers.«arxiv-2604.00180».simplexProblem`,
-  `Papers.«arxiv-2604.00180».isCopositiveForm_iff_simplexProblem_optVal_nonneg`.
+- `Papers.arxiv_2604_00180.SparseCopositiveProblem.IsKKTPoint`,
+  `Papers.arxiv_2604_00180.exists_kkt_of_isMinimizer`,
+  `Papers.arxiv_2604_00180.exists_kkt_and_poly_decomp_of_convexOn_of_isMinimizer`,
+  `Papers.arxiv_2604_00180.IsCopSOSConcave`,
+  `Papers.arxiv_2604_00180.isCopSOSConvex_eval_projVec_le_subRiesz`,
+  `Papers.arxiv_2604_00180.isMomentTight_and_isMinimizer_of_copSOSConvex`,
+  `Papers.arxiv_2604_00180.sosOptVal_eq_momentOptVal_of_isStrictlyFeasible`,
+  `Papers.arxiv_2604_00180.isSOSTight_and_mem_sparseQMod_initOrder_of_copSOSConvex`,
+  `Papers.arxiv_2604_00180.example52Problem`, `Papers.arxiv_2604_00180.example52_isCopSOSConvex`,
+  `Papers.arxiv_2604_00180.IsCopositiveForm`, `Papers.arxiv_2604_00180.tensorPoly`,
+  `Papers.arxiv_2604_00180.IsCopositiveTensor`, `Papers.arxiv_2604_00180.simplexProblem`,
+  `Papers.arxiv_2604_00180.isCopositiveForm_iff_simplexProblem_optVal_nonneg`.
 
 ## Source correspondence
 
-- Sec. 4 (`\eqref{eq:KKTcondi}`, `\label{thm:gen-cvx}`, `\eqref{eq:tightness_assump}`):
+- Sec. 4 (Theorem 4.1, Eqs. (4.1)–(4.2)):
   `SparseCopositiveProblem.IsKKTPoint`, `exists_kkt_of_isMinimizer`,
   `exists_kkt_and_poly_decomp_of_convexOn_of_isMinimizer`.
-- Sec. 4 (`\label{def:cop-SOS}`, `\label{lm:jensen_copositive}`): `IsCopSOSConcave`,
+- Sec. 4 (Definition 4.2, Lemma 4.3): `IsCopSOSConcave`,
   `isCopSOSConvex_eval_projVec_le_subRiesz`.
-- Sec. 4 (`\label{thm:cop-sos-cvx}`): `isMomentTight_and_isMinimizer_of_copSOSConvex`,
+- Sec. 4 (Theorem 4.4): `isMomentTight_and_isMinimizer_of_copSOSConvex`,
   `sosOptVal_eq_momentOptVal_of_isStrictlyFeasible`,
   `isSOSTight_and_mem_sparseQMod_initOrder_of_copSOSConvex`.
-- Sec. 5 (`\label{ex:odd_degree_8}`, `\eqref{eq:Apoly}`–`\eqref{eq:tensorcop}`):
-  `example52Problem`, `example52_isCopSOSConvex`, `IsCopositiveForm`, `tensorPoly`,
-  `IsCopositiveTensor`, `simplexProblem`, `isCopositiveForm_iff_simplexProblem_optVal_nonneg`.
+- Sec. 5 (Example 5.2, Eqs. (5.2)–(5.4)): `example52Problem`,
+  `example52_isCopSOSConvex`, `IsCopositiveForm`, `tensorPoly`, `IsCopositiveTensor`,
+  `simplexProblem`, `isCopositiveForm_iff_simplexProblem_optVal_nonneg`.
 -/
 
-@[expose] public section
+public section
 
 open MvPolynomial Optimization.SumOfSquares
 open scoped Matrix
@@ -80,7 +79,7 @@ namespace Papers.arxiv_2604_00180
 
 namespace SparseCopositiveProblem
 
-/-- Karush–Kuhn–Tucker optimality conditions `(eq:KKTcondi)` at `u : Fin n → ℝ` with Lagrange
+/-- Karush–Kuhn–Tucker optimality conditions (Eq. (4.1)) at `u : Fin n → ℝ` with Lagrange
 multipliers `(λ, μ, η) ∈ ℝ^{m₁} × ℝ_+^{m₂} × ℝ_+^n`. -/
 def IsKKTPoint {n m m₁ m₂ : ℕ} (P : SparseCopositiveProblem n m m₁ m₂)
     (u : Fin n → ℝ) (lam : Fin m₁ → ℝ) (mu : Fin m₂ → ℝ) (eta : Fin n → ℝ) : Prop :=
@@ -94,9 +93,9 @@ theorem isKKTPoint_def {n m m₁ m₂ : ℕ} (P : SparseCopositiveProblem n m m�
     P.IsKKTPoint u lam mu eta =
       ((∀ j : Fin n, eval u (pderiv j P.objective) = (P.Aᵀ *ᵥ lam + P.Cᵀ *ᵥ mu + eta) j) ∧
         ((∀ r, 0 ≤ mu r) ∧ (∀ r, mu r * ((P.C *ᵥ u) r - P.d r) = 0)) ∧
-        ((∀ j, 0 ≤ eta j) ∧ (∀ j, eta j * u j = 0))) := rfl
+        ((∀ j, 0 ≤ eta j) ∧ (∀ j, eta j * u j = 0))) := by rfl
 
-@[simp, grind =] theorem isKKTPoint_iff {n m m₁ m₂ : ℕ} {P : SparseCopositiveProblem n m m₁ m₂}
+@[grind =] theorem isKKTPoint_iff {n m m₁ m₂ : ℕ} {P : SparseCopositiveProblem n m m₁ m₂}
     {u : Fin n → ℝ} {lam : Fin m₁ → ℝ} {mu : Fin m₂ → ℝ} {eta : Fin n → ℝ} :
     P.IsKKTPoint u lam mu eta ↔
       (∀ j : Fin n, eval u (pderiv j P.objective) = (P.Aᵀ *ᵥ lam + P.Cᵀ *ᵥ mu + eta) j) ∧
@@ -262,19 +261,19 @@ theorem exists_kkt_of_isMinimizer {n m m₁ m₂ : ℕ}
       · simp only [↓reduceIte, neg_one_mul, neg_nonpos] at h1; exact h1
       · intro k _ hkj; simp [Ne.symm hkj]
       · intro hj'; exact absurd (Finset.mem_univ j) hj'
-    obtain ⟨t, ht, hray⟩ := exists_feasible_ray_of_tangent hu.1 hwA hwC hwu
+    have hu_m := SparseCopositiveProblem.isMinimizer_iff.mp hu
+    obtain ⟨t, ht, hray⟩ := exists_feasible_ray_of_tangent hu_m.1 hwA hwC hwu
     have hneg_le : ∑ j : Fin n, eval u (pderiv j (-P.objective)) * w j ≤ 0 :=
       directional_deriv_le_of_ray_le ht fun s hs ↦ by
         simp only [map_neg, mul_zero, add_zero, neg_le_neg_iff]
-        exact hu.2 (u + s • w) (hray s ⟨hs.1.le, hs.2.le⟩)
+        exact hu_m.2 (u + s • w) (hray s ⟨hs.1.le, hs.2.le⟩)
     simpa only [dotProduct, Pi.neg_apply, map_neg, neg_mul, Finset.sum_neg_distrib, neg_nonpos, g]
       using hneg_le
   obtain ⟨α, hα, hMα⟩ := (M.farkas_homogeneous (-g)).mpr hhom
   let lam : Fin m₁ → ℝ := fun r ↦ α (Sum.inr (Sum.inl r)) - α (Sum.inl r)
-  let mu : Fin m₂ → ℝ := fun r ↦
-    if h : (P.C *ᵥ u) r = P.d r then α (Sum.inr (Sum.inr (Sum.inl ⟨r, h⟩))) else 0
-  let eta : Fin n → ℝ := fun j ↦
-    if h : u j = 0 then α (Sum.inr (Sum.inr (Sum.inr ⟨j, h⟩))) else 0
+  let mu : Fin m₂ → ℝ :=
+    fun r ↦ if h : (P.C *ᵥ u) r = P.d r then α (Sum.inr (Sum.inr (Sum.inl ⟨r, h⟩))) else 0
+  let eta : Fin n → ℝ := fun j ↦ if h : u j = 0 then α (Sum.inr (Sum.inr (Sum.inr ⟨j, h⟩))) else 0
   refine ⟨lam, mu, eta, ?_, ⟨?_, ?_⟩, ⟨?_, ?_⟩⟩
   · intro j
     have hj := congrFun hMα j
@@ -288,22 +287,21 @@ theorem exists_kkt_of_isMinimizer {n m m₁ m₂ : ℕ}
           ∑ r ∈ Finset.univ.filter (fun r : Fin m₂ ↦ (P.C *ᵥ u) r = P.d r), P.C r j * mu r := by
         rw [Finset.sum_filter]; refine Finset.sum_congr rfl fun r _ ↦ ?_
         dsimp only [mu]; split_ifs <;> ring
-      rw [hfilt, ← Finset.sum_neg_distrib]
       let s := Finset.univ.filter (fun r : Fin m₂ ↦ (P.C *ᵥ u) r = P.d r)
-      let e : {r : Fin m₂ // (P.C *ᵥ u) r = P.d r} ≃ s :=
-        { toFun r := ⟨r.1, Finset.mem_filter.mpr ⟨Finset.mem_univ _, r.2⟩⟩
-          invFun r := ⟨r.1, (Finset.mem_filter.mp r.2).2⟩
-          left_inv _ := rfl, right_inv _ := rfl }
-      rw [← Finset.sum_coe_sort s, ← Equiv.sum_comp e]
+      rw [hfilt, ← Finset.sum_neg_distrib, ← Finset.sum_coe_sort s, ← Equiv.sum_comp
+        ({ toFun r := ⟨r.1, Finset.mem_filter.mpr ⟨Finset.mem_univ _, r.2⟩⟩
+           invFun r := ⟨r.1, (Finset.mem_filter.mp r.2).2⟩
+           left_inv _ := rfl, right_inv _ := rfl } :
+          {r : Fin m₂ // (P.C *ᵥ u) r = P.d r} ≃ s)]
       exact Finset.sum_congr rfl fun r _ ↦ by
-        simp only [mu, e, Equiv.coe_fn_mk, r.2, ↓reduceDIte]; ring
+        simp only [mu, Equiv.coe_fn_mk, r.2, ↓reduceDIte]; ring
     have hetaSum : (∑ k : {k : Fin n // u k = 0},
         (if k.1 = j then (-1 : ℝ) else 0) * α (Sum.inr (Sum.inr (Sum.inr k)))) = -eta j := by
       by_cases huj : u j = 0
-      · rw [Finset.sum_eq_single ⟨j, huj⟩]
-        · simp [eta, huj]
-        · intro k _ hk; simp [show k.1 ≠ j from fun h ↦ hk (Subtype.ext h)]
-        · intro h; exact absurd (Finset.mem_univ _) h
+      · rw [Finset.sum_eq_single ⟨j, huj⟩
+          (fun k _ hk ↦ by simp [show k.1 ≠ j from fun h ↦ hk (Subtype.ext h)])
+          (fun h ↦ absurd (Finset.mem_univ _) h)]
+        simp [eta, huj]
       · rw [Finset.sum_eq_zero fun k _ ↦ by simp [show k.1 ≠ j from fun h ↦ huj (h ▸ k.2)]]
         simp [eta, huj]
     rw [hCsum, hetaSum] at hj
@@ -312,17 +310,12 @@ theorem exists_kkt_of_isMinimizer {n m m₁ m₂ : ℕ}
         -∑ r : Fin m₁, P.A r j * lam r := by
       rw [← Finset.sum_neg_distrib, ← Finset.sum_add_distrib]
       exact Finset.sum_congr rfl fun r _ ↦ by dsimp only [lam]; ring
-    have hrhs : (P.Aᵀ *ᵥ lam + P.Cᵀ *ᵥ mu + eta) j =
-        (∑ r : Fin m₁, P.A r j * lam r) + (∑ r : Fin m₂, P.C r j * mu r) + eta j := by
-      simp [Matrix.mulVec, dotProduct]
+    have hrhs : (P.Aᵀ *ᵥ lam + P.Cᵀ *ᵥ mu + eta) j = (∑ r : Fin m₁, P.A r j * lam r) +
+        (∑ r : Fin m₂, P.C r j * mu r) + eta j := by simp [Matrix.mulVec, dotProduct]
     rw [hrhs]; dsimp only [g] at hj; linarith
-  · intro r; dsimp only [mu]; split_ifs with h
-    · exact hα _
-    · exact le_rfl
+  · intro r; dsimp only [mu]; split_ifs <;> [exact hα _; exact le_rfl]
   · intro r; by_cases h : (P.C *ᵥ u) r = P.d r <;> simp [mu, h]
-  · intro j; dsimp only [eta]; split_ifs with h
-    · exact hα _
-    · exact le_rfl
+  · intro j; dsimp only [eta]; split_ifs <;> [exact hα _; exact le_rfl]
   · intro j; by_cases h : u j = 0 <;> simp [eta, h]
 
 private lemma pderiv_liftPoly_of_mem {n : ℕ} (Δ : Finset (Fin n)) (q : MvPolynomial Δ ℝ)
@@ -339,7 +332,7 @@ private lemma pderiv_liftPoly_of_mem {n : ℕ} (Δ : Finset (Fin n)) (q : MvPoly
     · simp [show s = ⟨j, hj⟩ from Subtype.ext hs]
     · simp [hs, show s ≠ ⟨j, hj⟩ from fun h ↦ hs (congrArg Subtype.val h)]
 
-/-- **Theorem 4.1 (`\label{thm:gen-cvx}`)**: if `P.Δ` is a clique cover, every clique polynomial
+/-- **Theorem 4.1**: if `P.Δ` is a clique cover, every clique polynomial
 `P.f i` is convex on `ℝ_+^{Δ_i}`, and `u` is a global minimizer of `P`, then there exist a KKT
 multiplier triple `(λ, μ, η)` and clique polynomials `p_i ∈ ℝ[x_{Δ_i}]` satisfying
 `∑ i, p_i + g(x; λ, μ) + f(u) = 0` and `f_i + p_i ≥ 0` on `ℝ_+^{Δ_i}`. -/
@@ -354,8 +347,8 @@ theorem exists_kkt_and_poly_decomp_of_convexOn_of_isMinimizer {n m m₁ m₂ : �
         ∀ (i : Fin m) (y : P.Δ i → ℝ), (∀ s, 0 ≤ y s) → 0 ≤ eval y (P.f i + p i) := by
   classical
   obtain ⟨lam, mu, eta, hkkt⟩ := exists_kkt_of_isMinimizer hu
-  let i₀ : Fin n → Fin m := fun j ↦ Classical.choose (hΔ j)
-  have hi₀ : ∀ j : Fin n, j ∈ P.Δ (i₀ j) := fun j ↦ Classical.choose_spec (hΔ j)
+  let i₀ : Fin n → Fin m := fun j ↦ Classical.choose (hΔ.exists_mem j)
+  have hi₀ : ∀ j : Fin n, j ∈ P.Δ (i₀ j) := fun j ↦ Classical.choose_spec (hΔ.exists_mem j)
   let etaClique : (i : Fin m) → P.Δ i → ℝ := fun i s ↦ if i = i₀ s.1 then eta s.1 else 0
   let p : (i : Fin m) → MvPolynomial (P.Δ i) ℝ := fun i ↦
     -C (eval (restrictVec (P.Δ i) u) (P.f i)) -
@@ -373,8 +366,7 @@ theorem exists_kkt_and_poly_decomp_of_convexOn_of_isMinimizer {n m m₁ m₂ : �
     have hgrad_clique : ∀ i : Fin m,
         (∑ s : P.Δ i, eval (restrictVec (P.Δ i) u) (pderiv s (P.f i)) * (x s.1 - u s.1)) =
         ∑ j ∈ P.Δ i, eval u (pderiv j (liftPoly (P.Δ i) (P.f i))) * (x j - u j) := fun i ↦ by
-      rw [← Finset.sum_coe_sort (P.Δ i)
-        (fun j ↦ eval u (pderiv j (liftPoly (P.Δ i) (P.f i))) * (x j - u j))]
+      rw [← Finset.sum_coe_sort (P.Δ i)]
       exact Finset.sum_congr rfl fun s _ ↦ by
         rw [pderiv_liftPoly_of_mem (P.Δ i) (P.f i) s.2, eval_liftPoly]
     have hgrad_sum :
@@ -406,20 +398,19 @@ theorem exists_kkt_and_poly_decomp_of_convexOn_of_isMinimizer {n m m₁ m₂ : �
         ∑ j : Fin n, eta j * (x j - u j) := by
       have hterm : ∀ i : Fin m, (∑ s : P.Δ i, etaClique i s * (x s.1 - u s.1)) =
           ∑ j : Fin n, if i = i₀ j then eta j * (x j - u j) else 0 := fun i ↦ by
-        rw [show (∑ s : P.Δ i, etaClique i s * (x s.1 - u s.1)) =
-            ∑ j ∈ P.Δ i, if i = i₀ j then eta j * (x j - u j) else 0 by
-          rw [← Finset.sum_coe_sort (P.Δ i)
+        rw [← Finset.sum_subset (f := fun j ↦ if i = i₀ j then eta j * (x j - u j) else 0)
+            (Finset.subset_univ (P.Δ i)) (fun j _ hj ↦ ite_eq_right_iff.mpr fun heq ↦
+              absurd (heq ▸ hi₀ j) hj), ← Finset.sum_coe_sort (P.Δ i)
             (fun j ↦ if i = i₀ j then eta j * (x j - u j) else 0)]
-          exact Finset.sum_congr rfl fun s _ ↦ by dsimp only [etaClique]; split_ifs <;> ring,
-          ← Finset.sum_subset (Finset.subset_univ (P.Δ i))]
-        exact fun j _ hj ↦ ite_eq_right_iff.mpr fun heq ↦ absurd (heq ▸ hi₀ j) hj
+        exact Finset.sum_congr rfl fun s _ ↦ by dsimp only [etaClique]; split_ifs <;> ring
       simp_rw [hterm]; rw [Finset.sum_comm]; exact Finset.sum_congr rfl fun j _ ↦ by simp
     have hlin_pair :
         (∑ j : Fin n, (P.Aᵀ *ᵥ lam + P.Cᵀ *ᵥ mu) j * (x j - u j)) =
         eval x (P.lagrangePoly lam mu) := by
       rw [eval_lagrangePoly]
-      have hu_feas := (SparseCopositiveProblem.isFeasible_iff.mp
-        ((SparseCopositiveProblem.mem_feasibleSet_iff).mp hu.1))
+      have hu_feas := SparseCopositiveProblem.isFeasible_iff.mp
+        (SparseCopositiveProblem.mem_feasibleSet_iff.mp
+          (SparseCopositiveProblem.isMinimizer_iff.mp hu).1)
       have hmat_pair : ∀ {m' : ℕ} (M' : Matrix (Fin m') (Fin n) ℝ) (v' : Fin m' → ℝ),
           (∑ j : Fin n, (M'ᵀ *ᵥ v') j * (x j - u j)) =
           ∑ r : Fin m', v' r * ((M' *ᵥ x) r - (M' *ᵥ u) r) := fun M' v' ↦ by
@@ -443,9 +434,11 @@ theorem exists_kkt_and_poly_decomp_of_convexOn_of_isMinimizer {n m m₁ m₂ : �
     linarith
   · intro i y hy
     let ui : P.Δ i → ℝ := restrictVec (P.Δ i) u
-    have hui_nn : ∀ s : P.Δ i, 0 ≤ ui s := fun s ↦
-      (SparseCopositiveProblem.isFeasible_iff.mp
-        ((SparseCopositiveProblem.mem_feasibleSet_iff).mp hu.1)).2.2 s.1
+    have hui_nn : ∀ s : P.Δ i, 0 ≤ ui s := fun s ↦ by
+      dsimp only [ui]; rw [restrictVec_apply]
+      exact (SparseCopositiveProblem.isFeasible_iff.mp
+        (SparseCopositiveProblem.mem_feasibleSet_iff.mp
+          (SparseCopositiveProblem.isMinimizer_iff.mp hu).1)).2.2 s.1
     have hsupp : eval ui (P.f i) +
         ∑ s : P.Δ i, eval ui (pderiv s (P.f i)) * (y s - u s.1) ≤ eval y (P.f i) := by
       have hray : ∀ t ∈ Set.Ioo (0 : ℝ) 1,
@@ -457,9 +450,8 @@ theorem exists_kkt_and_poly_decomp_of_convexOn_of_isMinimizer {n m m₁ m₂ : �
         have hcvx := (hconv i).2 hui_nn hy (sub_nonneg.mpr ht.2.le) ht.1.le (sub_add_cancel 1 t)
         dsimp only at hcvx; rw [smul_eq_mul, smul_eq_mul] at hcvx; linarith
       have hslope := directional_deriv_le_of_ray_le zero_lt_one hray
-      change ∑ s : P.Δ i, eval ui (pderiv s (P.f i)) * (y s - u s.1) ≤ _ at hslope; linarith
-    have heta_nn : 0 ≤ ∑ s : P.Δ i, etaClique i s * (y s - u s.1) := by
-      refine Finset.sum_nonneg fun s _ ↦ ?_
+      simp only [Pi.sub_apply, ui, restrictVec_apply] at hslope; linarith
+    have heta_nn : 0 ≤ ∑ s : P.Δ i, etaClique i s * (y s - u s.1) := Finset.sum_nonneg fun s _ ↦ by
       dsimp only [etaClique]; split_ifs with hi
       · have hprod : eta s.1 * (y s - u s.1) = eta s.1 * y s := by
           linarith [hkkt.2.2.2 s.1, mul_sub (eta s.1) (y s) (u s.1)]
@@ -476,18 +468,16 @@ end ConvexKKT
 section CopSOSConcaveAndJensen
 
 /-- A multivariate real polynomial `p` is *cop-SOS-concave* if `-p` is cop-SOS-convex
-(`\label{def:cop-SOS}`). -/
+(Definition 4.2). -/
 def IsCopSOSConcave {σ : Type*} [Fintype σ] (p : MvPolynomial σ ℝ) : Prop :=
   IsCopSOSConvex (-p)
-
-/-- Definitional formula for `Papers.«arxiv-2604.00180».IsCopSOSConcave`. -/
+/-- Definitional formula for `Papers.arxiv_2604_00180.IsCopSOSConcave`. -/
 theorem isCopSOSConcave_def {σ : Type*} [Fintype σ] (p : MvPolynomial σ ℝ) :
-    IsCopSOSConcave p = IsCopSOSConvex (-p) := rfl
-
+    IsCopSOSConcave p = IsCopSOSConvex (-p) := by rfl
 @[simp, grind =] theorem isCopSOSConcave_iff {σ : Type*} [Fintype σ] {p : MvPolynomial σ ℝ} :
     IsCopSOSConcave p ↔ IsCopSOSConvex (-p) := Iff.rfl
 
-/-- **Lemma 4.3 (`\label{lm:jensen_copositive}`)**: for `1 ≤ k`, `y` normalized (`y_0 = 1`) with
+/-- **Lemma 4.3**: for `1 ≤ k`, `y` normalized (`y_0 = 1`) with
 PSD clique moment and coordinate localizing matrices, and any cop-SOS-convex `P.f i` of degree
 `≤ 2 * k`, `eval (restrictVec (P.Δ i) (projVec P.Δ y)) (P.f i) ≤ subRiesz y i (P.f i)`. -/
 theorem isCopSOSConvex_eval_projVec_le_subRiesz {n m m₁ m₂ k : ℕ}
@@ -497,14 +487,14 @@ theorem isCopSOSConvex_eval_projVec_le_subRiesz {n m m₁ m₂ k : ℕ}
     (hloc : ∀ j : P.Δ i, (localizingCoordMat y i j).PosSemidef)
     (hcop : IsCopSOSConvex (P.f i)) (hdeg : (P.f i).totalDegree ≤ 2 * k) :
     eval (restrictVec (P.Δ i) (projVec P.Δ y)) (P.f i) ≤ subRiesz y i (P.f i) := by
-  have hy0' : subTms y i ⟨0, by simp⟩ = 1 := by
-    rw [subTms_apply, embedIndex_zero]; exact hy0
-  have hjen := hcop.eval_firstMoment_le_truncatedRieszMap hdeg hy0' hM (fun _ j ↦ hloc j)
+  have hy0' : subTms y i ⟨0, by simp⟩ = 1 := by rw [subTms_apply, embedIndex_zero]; exact hy0
+  have hjen := hcop.eval_firstMoment_le_truncatedRieszMap hdeg hy0'
+    (by rw [← subRiesz_def, ← momentMat_def]; exact hM)
+    fun _ j ↦ by rw [← subRiesz_def, ← localizingCoordMat_def]; exact hloc j
   have hvec : (fun s : P.Δ i ↦ truncatedRieszMap k (subTms y i) (X s)) =
       restrictVec (P.Δ i) (projVec P.Δ y) := by
     ext s; rw [restrictVec_apply, projVec_eq_subRiesz_X hk y s.2, subRiesz_def]
   rwa [hvec, ← subRiesz_def] at hjen
-
 end CopSOSConcaveAndJensen
 
 /-! ### 3. Tightness of Sparse Moment–SOS Relaxations under Cop-SOS Convexity (Theorem 4.4) -/
@@ -515,15 +505,15 @@ private lemma clique_totalDegree_le_two_mul_of_copSOSConvex {n m m₁ m₂ k : �
     {P : SparseCopositiveProblem n m m₁ m₂} (hcop : ∀ i, IsCopSOSConvex (P.f i))
     (hk : 1 ≤ k) (hk₀ : P.initOrder ≤ k) (i : Fin m) :
     (P.f i).totalDegree ≤ 2 * k := by
-  have hlift : ∀ j : Fin m, IsCopSOSConvex (liftPoly (P.Δ j) (P.f j)) := fun j ↦
-    (isCopSOSConvex_rename_iff Subtype.val_injective).mpr (hcop j)
+  have hlift : ∀ j : Fin m, IsCopSOSConvex (liftPoly (P.Δ j) (P.f j)) := fun j ↦ by
+    rw [liftPoly_def]; exact (isCopSOSConvex_rename_iff Subtype.val_injective).mpr (hcop j)
   have hsum_deg := totalDegree_le_of_sum_isCopSOSConvex hlift i
   rw [liftPoly_totalDegree, ← SparseCopositiveProblem.objective_def] at hsum_deg
   have hobj_deg : P.objective.totalDegree ≤ 2 * k :=
     P.objective_totalDegree_le_two_mul_initOrder.trans (Nat.mul_le_mul_left 2 hk₀)
   omega
 
-/-- **Theorem 4.4 (Part 1, `\label{thm:cop-sos-cvx}`)**: if `P.Δ` is a clique cover and every
+/-- **Theorem 4.4 (Part 1)**: if `P.Δ` is a clique cover and every
 `P.f i` is cop-SOS-convex, then at any order `k ≥ max P.initOrder 1` and any moment minimizer
 `yStar`, the sparse moment relaxation is tight (`P.IsMomentTight k`) and `projVec P.Δ yStar` is a
 global minimizer of `P`. -/
@@ -532,24 +522,27 @@ theorem isMomentTight_and_isMinimizer_of_copSOSConvex {n m m₁ m₂ k : ℕ}
     (hcop : ∀ i, IsCopSOSConvex (P.f i)) (hk : 1 ≤ k) (hk₀ : P.initOrder ≤ k)
     {yStar : SparseTms P.Δ k} (hyStar : P.IsMomentMinimizer k yStar) :
     P.IsMomentTight k ∧ P.IsMinimizer (projVec P.Δ yStar) := by
+  have hy_f := SparseCopositiveProblem.isMomentFeasible_iff.mp
+    (SparseCopositiveProblem.isMomentMinimizer_iff.mp hyStar).1
   let xStar := projVec P.Δ yStar
   have hxStar_feas : xStar ∈ P.feasibleSet := by
     rw [SparseCopositiveProblem.mem_feasibleSet_iff, SparseCopositiveProblem.isFeasible_iff]
-    exact ⟨hyStar.1.1, hyStar.1.2.1, projVec_nonneg_of_posSemidef hk hΔ hyStar.1.2.2.2.1⟩
+    exact ⟨hy_f.1, hy_f.2.1, projVec_nonneg_of_posSemidef hk hΔ hy_f.2.2.2.1⟩
   have hobj_le : eval xStar P.objective ≤ P.evalTms yStar := by
     rw [SparseCopositiveProblem.eval_objective, SparseCopositiveProblem.evalTms_def]
     exact Finset.sum_le_sum fun i _ ↦ isCopSOSConvex_eval_projVec_le_subRiesz hk
-      hyStar.1.2.2.2.2 i (hyStar.1.2.2.1 i) (hyStar.1.2.2.2.1 i) (hcop i)
+      hy_f.2.2.2.2 i (hy_f.2.2.1 i) (hy_f.2.2.2.1 i) (hcop i)
       (clique_totalDegree_le_two_mul_of_copSOSConvex hcop hk hk₀ i)
   have hchain : P.optVal ≤ ((eval xStar P.objective : ℝ) : EReal) ∧
-      ((eval xStar P.objective : ℝ) : EReal) ≤ P.momentOptVal k ∧
-      P.momentOptVal k ≤ P.optVal :=
+      ((eval xStar P.objective : ℝ) : EReal) ≤ P.momentOptVal k ∧ P.momentOptVal k ≤ P.optVal :=
     ⟨optVal_le_of_mem hxStar_feas, hyStar.momentOptVal_eq ▸ EReal.coe_le_coe_iff.mpr hobj_le,
       momentOptVal_le_optVal hk hΔ hk₀⟩
   have heval_eq : ((eval xStar P.objective : ℝ) : EReal) = P.optVal :=
     le_antisymm (hchain.2.1.trans hchain.2.2) hchain.1
-  exact ⟨le_antisymm hchain.2.2 (hchain.1.trans hchain.2.1), hxStar_feas,
-    fun z hz ↦ EReal.coe_le_coe_iff.mp (heval_eq.trans_le (optVal_le_of_mem hz))⟩
+  exact ⟨SparseCopositiveProblem.isMomentTight_iff.mpr
+    (le_antisymm hchain.2.2 (hchain.1.trans hchain.2.1)),
+    SparseCopositiveProblem.isMinimizer_iff.mpr ⟨hxStar_feas,
+      fun z hz ↦ EReal.coe_le_coe_iff.mp (heval_eq.trans_le (optVal_le_of_mem hz))⟩⟩
 
 section SlaterStrongDuality
 
@@ -584,13 +577,14 @@ private lemma mem_interior_piProperCone_iff {ι : Type*} [Finite ι] {H : ι →
 
 private noncomputable def momentMatSymm {n m : ℕ} {Δ : Fin m → Finset (Fin n)} {k : ℕ}
     (y : SparseTms Δ k) (i : Fin m) : Matrix.SymmFrobenius (BoundedDegreeIndex (Δ i) k) :=
-  Matrix.SymmFrobenius.ofIsSymm (momentMat y i) (momentMatrix_isSymm k (subRiesz y i))
+  Matrix.SymmFrobenius.ofIsSymm (momentMat y i)
+    (by rw [momentMat_def]; exact momentMatrix_isSymm k (subRiesz y i))
 
 private noncomputable def localizingCoordMatSymm {n m : ℕ} {Δ : Fin m → Finset (Fin n)} {k : ℕ}
     (y : SparseTms Δ k) (i : Fin m) (j : Δ i) :
     Matrix.SymmFrobenius (BoundedDegreeIndex (Δ i) (k - 1)) :=
   Matrix.SymmFrobenius.ofIsSymm (localizingCoordMat y i j)
-    (localizingMatrix_isSymm (k - 1) (X j) (subRiesz y i))
+    (by rw [localizingCoordMat_def]; exact localizingMatrix_isSymm (k - 1) (X j) (subRiesz y i))
 
 private lemma exists_strict_moment_slater_witness {n m m₁ m₂ : ℕ}
     {P : SparseCopositiveProblem n m m₁ m₂} {k : ℕ} (hk : 1 ≤ k)
@@ -601,17 +595,18 @@ private lemma exists_strict_moment_slater_witness {n m m₁ m₂ : ℕ}
       (∀ i : Fin m, (momentMat y₀ i).PosDef) ∧
       ∀ (i : Fin m) (s : P.Δ i), (localizingCoordMat y₀ i s).PosDef := by
   classical
+  have hx₀_f := SparseCopositiveProblem.isStrictlyFeasible_iff.mp hx₀
   let r : ℝ := if hn : 0 < n then
     (Finset.univ.inf' (Finset.univ_nonempty_iff.mpr (Fin.pos_iff_nonempty.mp hn)) x₀) / 2 else 1
   have hr_pos : 0 < r := by
     dsimp only [r]; split_ifs with hn
     · have huniv : (Finset.univ : Finset (Fin n)).Nonempty :=
         Finset.univ_nonempty_iff.mpr (Fin.pos_iff_nonempty.mp hn)
-      linarith [(Finset.lt_inf'_iff huniv).mpr fun j _ ↦ hx₀.2.2 j]
+      linarith [(Finset.lt_inf'_iff huniv).mpr fun j _ ↦ hx₀_f.2.2 j]
     · exact zero_lt_one
   have hr_lt : ∀ j : Fin n, r < x₀ j := fun j ↦ by
     dsimp only [r]; split_ifs with hn
-    · linarith [Finset.inf'_le x₀ (Finset.mem_univ j), hx₀.2.2 j]
+    · linarith [Finset.inf'_le x₀ (Finset.mem_univ j), hx₀_f.2.2 j]
     · exact absurd (Fin.pos j) hn
   let G : Fin n → Fin (2 * k + 1) → ℝ := fun j a ↦
     x₀ j + (((a : ℝ) - (k : ℝ)) / ((k : ℝ) + 1)) * r
@@ -656,10 +651,10 @@ private lemma exists_strict_moment_slater_witness {n m m₁ m₂ : ℕ}
     ext α
     have hc := congrArg (fun q : MvPolynomial (P.Δ i) ℝ ↦ q.coeff α.1) hpv_zero
     simp only [pv, coeff_sum, coeff_C_mul, coeff_monomial, AddMonoidAlgebra.coeff_zero] at hc
-    rw [Finset.sum_eq_single α] at hc
-    · simpa using hc
-    · intro β _ hβα; simp [show β.1 ≠ α.1 from fun h ↦ hβα (Subtype.ext h)]
-    · intro hα'; exact absurd (Finset.mem_univ α) hα'
+    rw [Finset.sum_eq_single α
+      (fun β _ hβα ↦ by simp [show β.1 ≠ α.1 from fun h ↦ hβα (Subtype.ext h)])
+      (fun hα' ↦ absurd (Finset.mem_univ α) hα')] at hc
+    simpa using hc
   have hquad_sum : ∀ {ι : Type} [Fintype ι] (M : SparseTms P.Δ k → Matrix ι ι ℝ),
       (M y₀ = (1 / N) • ∑ g : Fin n → Fin (2 * k + 1),
         M (pointEvalSparseTms P.Δ k (fun j ↦ G j (g j)))) →
@@ -673,7 +668,7 @@ private lemma exists_strict_moment_slater_witness {n m m₁ m₂ : ℕ}
       Fintype.card_pi, Fintype.card_fin, Finset.prod_const, nsmul_eq_mul, mul_one]
     rw [show (((2 * k + 1) ^ n : ℕ) : ℝ) = N by simp [N]]
     exact one_div_mul_cancel hN_pos.ne'
-  · ext j; obtain ⟨i, hj⟩ := hΔ j
+  · ext j; obtain ⟨i, hj⟩ := hΔ.exists_mem j
     rw [projVec_eq_subRiesz_X hk y₀ hj]
     have hsum_X : subRiesz y₀ i (X ⟨j, hj⟩) =
         (1 / N) * ∑ g : Fin n → Fin (2 * k + 1), G j (g j) := by
@@ -716,8 +711,8 @@ private lemma exists_strict_moment_slater_witness {n m m₁ m₂ : ℕ}
     have hsum_eq : ∑ g : Fin n → Fin (2 * k + 1), G j (g j) = N * x₀ j := by linarith
     rw [hsum_eq, ← mul_assoc, one_div_mul_cancel hN_pos.ne', one_mul]
   · intro i
-    refine Matrix.PosDef.of_dotProduct_mulVec_pos (momentMatrix_isHermitian k (subRiesz y₀ i))
-      fun v hv ↦ ?_
+    refine Matrix.PosDef.of_dotProduct_mulVec_pos
+      (by rw [momentMat_def]; exact momentMatrix_isHermitian k (subRiesz y₀ i)) fun v hv ↦ ?_
     let pv : MvPolynomial (P.Δ i) ℝ := ∑ α : BoundedDegreeIndex (P.Δ i) k, C (v α) * monomial α.1 1
     have hquad : star v ⬝ᵥ ((momentMat y₀ i) *ᵥ v) =
         (1 / N) * ∑ g : Fin n → Fin (2 * k + 1), (eval (fun s : P.Δ i ↦ G s.1 (g s.1)) pv) ^ 2 := by
@@ -725,18 +720,15 @@ private lemma exists_strict_moment_slater_witness {n m m₁ m₂ : ℕ}
         ext α β
         simp only [momentMat_apply, subRiesz_apply, subTms_apply, y₀, Pi.smul_apply,
           Finset.sum_apply, smul_eq_mul, Matrix.smul_apply, Matrix.sum_apply, Finset.mul_sum]
-        rw [Finset.sum_comm]
-        exact Finset.sum_congr rfl fun g _ ↦ Finset.sum_congr rfl fun γ _ ↦ by ring)]
+        rw [Finset.sum_comm]; exact Finset.sum_congr rfl fun g _ ↦ Finset.sum_congr rfl fun γ _ ↦
+          by ring)]
       refine congrArg ((1 / N) * ·) (Finset.sum_congr rfl fun g _ ↦ ?_)
       have hpt : momentMat (pointEvalSparseTms P.Δ k (fun j ↦ G j (g j))) i =
           momentMatrix k (aeval (fun s : P.Δ i ↦ G s.1 (g s.1))).toLinearMap := by
         ext α β; rw [momentMat_apply, momentMatrix_apply, AlgHom.toLinearMap_apply, aeval_eq_eval]
-        refine subRiesz_pointEvalSparseTms _ i
-          ((totalDegree_monomial_le (α.1 + β.1) (1 : ℝ)).trans ?_)
-        change (α.1 + β.1).sum (fun _ e ↦ e) ≤ 2 * k
-        rw [Finsupp.sum_add_index' (fun _ ↦ rfl) (fun _ _ _ ↦ rfl)]
-        have hα : (α.1).sum (fun _ e ↦ e) ≤ k := α.2
-        have hβ : (β.1).sum (fun _ e ↦ e) ≤ k := β.2; omega
+        have hdeg : (α.1 + β.1).degree ≤ 2 * k := by rw [map_add]; have := α.2; have := β.2; omega
+        simpa only [restrictVec_def] using subRiesz_pointEvalSparseTms (fun j ↦ G j (g j)) i
+          ((totalDegree_monomial_le (α.1 + β.1) 1).trans hdeg)
       simp only [hpt, dotProduct_momentMatrix_mulVec, star_trivial, AlgHom.toLinearMap_apply,
         aeval_eq_eval, pv, sq, map_mul]
     rw [hquad]; refine mul_pos (one_div_pos.mpr hN_pos) ?_
@@ -748,7 +740,8 @@ private lemma exists_strict_moment_slater_witness {n m m₁ m₂ : ℕ}
     exact hv (hv_eq_zero i le_rfl v fun g ↦ sq_eq_zero_iff.mp (hzero g))
   · intro i s
     refine Matrix.PosDef.of_dotProduct_mulVec_pos
-      (localizingMatrix_isHermitian (k - 1) (X s) (subRiesz y₀ i)) fun v hv ↦ ?_
+      (by rw [localizingCoordMat_def]; exact localizingMatrix_isHermitian _ (X s) (subRiesz y₀ i))
+      fun v hv ↦ ?_
     let qv : MvPolynomial (P.Δ i) ℝ :=
       ∑ α : BoundedDegreeIndex (P.Δ i) (k - 1), C (v α) * monomial α.1 1
     have hquad : star v ⬝ᵥ ((localizingCoordMat y₀ i s) *ᵥ v) =
@@ -758,23 +751,20 @@ private lemma exists_strict_moment_slater_witness {n m m₁ m₂ : ℕ}
         ext α β
         simp only [localizingCoordMat_apply, subRiesz_apply, subTms_apply, y₀, Pi.smul_apply,
           Finset.sum_apply, smul_eq_mul, Matrix.smul_apply, Matrix.sum_apply, Finset.mul_sum]
-        rw [Finset.sum_comm]
-        exact Finset.sum_congr rfl fun g _ ↦ Finset.sum_congr rfl fun γ _ ↦ by ring)]
+        rw [Finset.sum_comm]; exact Finset.sum_congr rfl fun g _ ↦ Finset.sum_congr rfl fun γ _ ↦
+          by ring)]
       refine congrArg ((1 / N) * ·) (Finset.sum_congr rfl fun g _ ↦ ?_)
       have hpt : localizingCoordMat (pointEvalSparseTms P.Δ k (fun j ↦ G j (g j))) i s =
           localizingMatrix (k - 1) (X s)
             (aeval (fun t : P.Δ i ↦ G t.1 (g t.1))).toLinearMap := by
         ext α β; rw [localizingCoordMat_apply, localizingMatrix_apply,
           AlgHom.toLinearMap_apply, aeval_eq_eval]
-        refine subRiesz_pointEvalSparseTms _ i ((totalDegree_mul _ _).trans ?_)
-        rw [totalDegree_X]
-        have hdeg : (monomial (α.1 + β.1) (1 : ℝ)).totalDegree ≤ 2 * (k - 1) := by
-          refine (totalDegree_monomial_le (α.1 + β.1) (1 : ℝ)).trans ?_
-          change (α.1 + β.1).sum (fun _ e ↦ e) ≤ 2 * (k - 1)
-          rw [Finsupp.sum_add_index' (fun _ ↦ rfl) (fun _ _ _ ↦ rfl)]
-          have hα : (α.1).sum (fun _ e ↦ e) ≤ k - 1 := α.2
-          have hβ : (β.1).sum (fun _ e ↦ e) ≤ k - 1 := β.2; omega
-        omega
+        have hdeg : (α.1 + β.1).degree ≤ 2 * k - 2 := by
+          rw [map_add]; have := α.2; have := β.2; omega
+        simpa only [restrictVec_def] using subRiesz_pointEvalSparseTms (fun j ↦ G j (g j)) i
+          (p := X s * monomial (α.1 + β.1) 1) ((totalDegree_mul _ _).trans (by
+            rw [totalDegree_X]
+            have h1 := (totalDegree_monomial_le (α.1 + β.1) (1 : ℝ)).trans hdeg; omega))
       simp only [hpt, dotProduct_localizingMatrix_mulVec, star_trivial, AlgHom.toLinearMap_apply,
         aeval_eq_eval, qv, sq, map_mul, eval_X]
     rw [hquad]; refine mul_pos (one_div_pos.mpr hN_pos) ?_
@@ -790,41 +780,36 @@ private lemma exists_strict_moment_slater_witness {n m m₁ m₂ : ℕ}
 
 private lemma projVec_add {n m k : ℕ} (Δ : Fin m → Finset (Fin n)) (y₁ y₂ : SparseTms Δ k) :
     projVec Δ (y₁ + y₂) = projVec Δ y₁ + projVec Δ y₂ := by
-  classical
-  ext j; simp only [projVec_def, Pi.add_apply]; split_ifs <;> simp
+  classical ext j; simp only [projVec_def, Pi.add_apply]; split_ifs <;> simp
 private lemma projVec_smul {n m k : ℕ} (Δ : Fin m → Finset (Fin n)) (c : ℝ)
     (y : SparseTms Δ k) : projVec Δ (c • y) = c • projVec Δ y := by
-  classical
-  ext j; simp only [projVec_def, Pi.smul_apply, smul_eq_mul]; split_ifs <;> simp
+  classical ext j; simp only [projVec_def, Pi.smul_apply, smul_eq_mul]; split_ifs <;> simp
 private lemma momentMatSymm_add {n m k : ℕ} {Δ : Fin m → Finset (Fin n)}
     (y₁ y₂ : SparseTms Δ k) (i : Fin m) :
     momentMatSymm (y₁ + y₂) i = momentMatSymm y₁ i + momentMatSymm y₂ i :=
-  Matrix.SymmFrobenius.ext fun α β ↦ by
-    change momentMat (y₁ + y₂) i α β = momentMat y₁ i α β + momentMat y₂ i α β
-    simp only [momentMat_apply, subRiesz_apply, subTms_apply, Pi.add_apply, mul_add,
-      Finset.sum_add_distrib]
+  Matrix.SymmFrobenius.ext fun _ _ ↦ by
+    change momentMat (y₁ + y₂) i _ _ = momentMat y₁ i _ _ + momentMat y₂ i _ _
+    simp [momentMat_apply, subRiesz_apply, subTms_apply, mul_add, Finset.sum_add_distrib]
 private lemma momentMatSymm_smul {n m k : ℕ} {Δ : Fin m → Finset (Fin n)} (c : ℝ)
     (y : SparseTms Δ k) (i : Fin m) : momentMatSymm (c • y) i = c • momentMatSymm y i :=
-  Matrix.SymmFrobenius.ext fun α β ↦ by
-    change momentMat (c • y) i α β = c * momentMat y i α β
-    simp only [momentMat_apply, subRiesz_apply, subTms_apply, Pi.smul_apply, smul_eq_mul,
-      Finset.mul_sum]; exact Finset.sum_congr rfl fun _ _ ↦ by ring
+  Matrix.SymmFrobenius.ext fun _ _ ↦ by
+    change momentMat (c • y) i _ _ = c * momentMat y i _ _
+    simp only [momentMat_apply, subRiesz_apply, subTms_apply, Pi.smul_apply, smul_eq_mul]
+    rw [Finset.mul_sum]; exact Finset.sum_congr rfl fun _ _ ↦ by ring
 private lemma localizingCoordMatSymm_add {n m k : ℕ} {Δ : Fin m → Finset (Fin n)}
-    (y₁ y₂ : SparseTms Δ k) (i : Fin m) (j : Δ i) :
-    localizingCoordMatSymm (y₁ + y₂) i j =
+    (y₁ y₂ : SparseTms Δ k) (i : Fin m) (j : Δ i) : localizingCoordMatSymm (y₁ + y₂) i j =
       localizingCoordMatSymm y₁ i j + localizingCoordMatSymm y₂ i j :=
-  Matrix.SymmFrobenius.ext fun α β ↦ by
-    change localizingCoordMat (y₁ + y₂) i j α β =
-      localizingCoordMat y₁ i j α β + localizingCoordMat y₂ i j α β
-    simp only [localizingCoordMat_apply, subRiesz_apply, subTms_apply, Pi.add_apply, mul_add,
-      Finset.sum_add_distrib]
+  Matrix.SymmFrobenius.ext fun _ _ ↦ by
+    change localizingCoordMat (y₁ + y₂) i j _ _ =
+      localizingCoordMat y₁ i j _ _ + localizingCoordMat y₂ i j _ _
+    simp [localizingCoordMat_apply, subRiesz_apply, subTms_apply, mul_add, Finset.sum_add_distrib]
 private lemma localizingCoordMatSymm_smul {n m k : ℕ} {Δ : Fin m → Finset (Fin n)} (c : ℝ)
     (y : SparseTms Δ k) (i : Fin m) (j : Δ i) :
     localizingCoordMatSymm (c • y) i j = c • localizingCoordMatSymm y i j :=
-  Matrix.SymmFrobenius.ext fun α β ↦ by
-    change localizingCoordMat (c • y) i j α β = c * localizingCoordMat y i j α β
-    simp only [localizingCoordMat_apply, subRiesz_apply, subTms_apply, Pi.smul_apply, smul_eq_mul,
-      Finset.mul_sum]; exact Finset.sum_congr rfl fun _ _ ↦ by ring
+  Matrix.SymmFrobenius.ext fun _ _ ↦ by
+    change localizingCoordMat (c • y) i j _ _ = c * localizingCoordMat y i j _ _
+    simp only [localizingCoordMat_apply, subRiesz_apply, subTms_apply, Pi.smul_apply, smul_eq_mul]
+    rw [Finset.mul_sum]; exact Finset.sum_congr rfl fun _ _ ↦ by ring
 
 /-- **Slater Strong Duality for Sparse Moment–SOS Relaxations** (used in Theorem 4.4):
 if `1 ≤ k`, `P.initOrder ≤ k`, `P.Δ` is a clique cover, and `P` admits a strictly feasible point
@@ -873,55 +858,43 @@ theorem sosOptVal_eq_momentOptVal_of_isStrictlyFeasible {n m m₁ m₂ k : ℕ}
                 WithLp.toLp 2 (fun p ↦ localizingCoordMatSymm y p.1 p.2 - xl p)))))
       map_add' x₁ x₂ := hF rfl
         (fun r ↦ by
-          change (P.A *ᵥ projVec P.Δ (x₁.fst.ofLp + x₂.fst.ofLp)) r = _
-          rw [projVec_add, Matrix.mulVec_add]; rfl)
+          change (P.A *ᵥ projVec P.Δ (x₁.fst.ofLp + x₂.fst.ofLp)) r =
+            (P.A *ᵥ projVec P.Δ x₁.fst.ofLp + P.A *ᵥ projVec P.Δ x₂.fst.ofLp) r
+          rw [projVec_add, Matrix.mulVec_add])
         (fun r ↦ by
-          change (P.C *ᵥ projVec P.Δ (x₁.fst.ofLp + x₂.fst.ofLp)) r -
-            (x₁.snd.fst.ofLp r + x₂.snd.fst.ofLp r) =
-            ((WithLp.toLp 2 (P.C *ᵥ projVec P.Δ x₁.fst.ofLp - x₁.snd.fst.ofLp) +
-              WithLp.toLp 2 (P.C *ᵥ projVec P.Δ x₂.fst.ofLp - x₂.snd.fst.ofLp)).ofLp) r
+          change (P.C *ᵥ projVec P.Δ (x₁.fst.ofLp + x₂.fst.ofLp)) r - (x₁.snd.fst.ofLp r +
+            x₂.snd.fst.ofLp r) = ((P.C *ᵥ projVec P.Δ x₁.fst.ofLp - x₁.snd.fst.ofLp) +
+              (P.C *ᵥ projVec P.Δ x₂.fst.ofLp - x₂.snd.fst.ofLp)) r
           rw [projVec_add, Matrix.mulVec_add]; simp; ring)
         (fun i a b ↦ by
-          change (momentMatSymm (x₁.fst.ofLp + x₂.fst.ofLp) i -
-            (x₁.snd.snd.fst.ofLp + x₂.snd.snd.fst.ofLp) i).toMatrix a b =
-            (((WithLp.toLp 2 fun j ↦ momentMatSymm x₁.fst.ofLp j - x₁.snd.snd.fst.ofLp j) +
-              WithLp.toLp 2 fun j ↦
-                momentMatSymm x₂.fst.ofLp j - x₂.snd.snd.fst.ofLp j).ofLp i).toMatrix a b
+          change (momentMatSymm (x₁.fst.ofLp + x₂.fst.ofLp) i - (x₁.snd.snd.fst.ofLp +
+            x₂.snd.snd.fst.ofLp) i).toMatrix a b = ((momentMatSymm x₁.fst.ofLp i -
+              x₁.snd.snd.fst.ofLp i) + (momentMatSymm x₂.fst.ofLp i -
+                x₂.snd.snd.fst.ofLp i)).toMatrix a b
           rw [momentMatSymm_add]; simp; ring)
         (fun p a b ↦ by
           change (localizingCoordMatSymm (x₁.fst.ofLp + x₂.fst.ofLp) p.1 p.2 -
             (x₁.snd.snd.snd.ofLp + x₂.snd.snd.snd.ofLp) p).toMatrix a b =
-            (((WithLp.toLp 2 fun q ↦
-                localizingCoordMatSymm x₁.fst.ofLp q.1 q.2 - x₁.snd.snd.snd.ofLp q) +
-              WithLp.toLp 2 fun q ↦
-                localizingCoordMatSymm x₂.fst.ofLp q.1 q.2 - x₂.snd.snd.snd.ofLp q).ofLp p).toMatrix
-              a b
+            ((localizingCoordMatSymm x₁.fst.ofLp p.1 p.2 - x₁.snd.snd.snd.ofLp p) +
+              (localizingCoordMatSymm x₂.fst.ofLp p.1 p.2 - x₂.snd.snd.snd.ofLp p)).toMatrix a b
           rw [localizingCoordMatSymm_add]; simp; ring)
       map_smul' c x := hF
-        (by
-          change (c • x.fst.ofLp) (zeroSparseIndex P.Δ k) = ((RingHom.id ℝ c •
-            WithLp.toLp 2 (fun _ : Unit ↦ x.fst.ofLp (zeroSparseIndex P.Δ k))).ofLp) ()
-          simp [smul_eq_mul])
-        (fun r ↦ by
-          change (P.A *ᵥ projVec P.Δ (c • x.fst.ofLp)) r =
-            ((RingHom.id ℝ c • WithLp.toLp 2 (P.A *ᵥ projVec P.Δ x.fst.ofLp)).ofLp) r
-          rw [projVec_smul, Matrix.mulVec_smul]; simp [smul_eq_mul])
-        (fun r ↦ by
-          change (P.C *ᵥ projVec P.Δ (c • x.fst.ofLp)) r - (c • x.snd.fst.ofLp) r =
-            ((RingHom.id ℝ c •
-              WithLp.toLp 2 (P.C *ᵥ projVec P.Δ x.fst.ofLp - x.snd.fst.ofLp)).ofLp) r
-          rw [projVec_smul, Matrix.mulVec_smul]; simp [smul_eq_mul]; ring)
+        (by change (c • x.fst.ofLp) (zeroSparseIndex P.Δ k) =
+              c * x.fst.ofLp (zeroSparseIndex P.Δ k); simp [smul_eq_mul])
+        (fun r ↦ by change (P.A *ᵥ projVec P.Δ (c • x.fst.ofLp)) r =
+                      c * (P.A *ᵥ projVec P.Δ x.fst.ofLp) r
+                    rw [projVec_smul, Matrix.mulVec_smul]; simp [smul_eq_mul])
+        (fun r ↦ by change (P.C *ᵥ projVec P.Δ (c • x.fst.ofLp)) r - (c • x.snd.fst.ofLp) r =
+                      c * ((P.C *ᵥ projVec P.Δ x.fst.ofLp) r - x.snd.fst.ofLp r)
+                    rw [projVec_smul, Matrix.mulVec_smul]; simp [smul_eq_mul]; ring)
         (fun i a b ↦ by
           change (momentMatSymm (c • x.fst.ofLp) i - (c • x.snd.snd.fst.ofLp) i).toMatrix a b =
-            (((RingHom.id ℝ c • WithLp.toLp 2 fun j ↦
-              momentMatSymm x.fst.ofLp j - x.snd.snd.fst.ofLp j).ofLp) i).toMatrix a b
+            (c • (momentMatSymm x.fst.ofLp i - x.snd.snd.fst.ofLp i)).toMatrix a b
           rw [momentMatSymm_smul]; simp [smul_eq_mul]; ring)
         (fun p a b ↦ by
           change (localizingCoordMatSymm (c • x.fst.ofLp) p.1 p.2 -
-            (c • x.snd.snd.snd.ofLp) p).toMatrix a b =
-            (((RingHom.id ℝ c • WithLp.toLp 2 fun q ↦
-              localizingCoordMatSymm x.fst.ofLp q.1 q.2 - x.snd.snd.snd.ofLp q).ofLp) p).toMatrix
-              a b
+            (c • x.snd.snd.snd.ofLp) p).toMatrix a b = (c • (localizingCoordMatSymm
+              x.fst.ofLp p.1 p.2 - x.snd.snd.snd.ofLp p)).toMatrix a b
           rw [localizingCoordMatSymm_smul]; simp [smul_eq_mul]; ring) }
   let L : E →L[ℝ] F := Llin.toContinuousLinearMap
   have hL_apply : ∀ x : E, L x = Llin x := fun _ ↦ rfl
@@ -935,28 +908,29 @@ theorem sosOptVal_eq_momentOptVal_of_isStrictlyFeasible {n m m₁ m₂ k : ℕ}
     rw [WithLp.prod_inner_apply, WithLp.prod_inner_apply, WithLp.prod_inner_apply]
     simp only [c, inner_zero_left, add_zero, evalTms_eq_globalRiesz_objective, globalRiesz_apply]
     rw [WithLp.toLp_fst, PiLp.inner_apply]; refine Finset.sum_congr rfl fun α _ ↦ ?_
-    simp only [RCLike.inner_apply, conj_trivial]; rw [Finset.sum_eq_single α]
-    · simp [mul_comm]
-    · intro β _ hβα; simp [Pi.single_eq_of_ne hβα]
-    · intro hα'; exact absurd (Finset.mem_univ α) hα'
+    simp only [RCLike.inner_apply, conj_trivial]; rw [Finset.sum_eq_single α
+      (fun β _ hβα ↦ by simp [Pi.single_eq_of_ne hβα]) (fun hα' ↦ absurd (Finset.mem_univ α) hα')]
+    simp [mul_comm]
   have hprimal_eq : K.primalOptVal L b c = P.momentOptVal k := by
     refine le_antisymm (SparseCopositiveProblem.le_momentOptVal_iff.mpr fun y hy ↦ ?_)
       (ProperCone.le_primalOptVal_iff.mpr fun x hx ↦ ?_)
-    · let x : E := WithLp.toLp 2 (WithLp.toLp 2 y,
+    · have hy_f := SparseCopositiveProblem.isMomentFeasible_iff.mp hy
+      let x : E := WithLp.toLp 2 (WithLp.toLp 2 y,
         WithLp.toLp 2 (WithLp.toLp 2 (P.C *ᵥ projVec P.Δ y - P.d),
           WithLp.toLp 2 (WithLp.toLp 2 (fun i ↦ momentMatSymm y i),
             WithLp.toLp 2 (fun p ↦ localizingCoordMatSymm y p.1 p.2))))
       have hx_mem : x ∈ K.primalFeasible L b := by
-        refine ⟨⟨trivial, fun r ↦ by simp [x, sub_nonneg, hy.2.1 r],
-          fun i ↦ ProperCone.mem_psdCone_iff.mpr (hy.2.2.1 i),
-          fun p ↦ ProperCone.mem_psdCone_iff.mpr (hy.2.2.2.1 p.1 p.2)⟩, ?_⟩
-        rw [hL_apply]; exact hF (by simp [Llin, x, b, hy.2.2.2.2])
-          (fun r ↦ by simp [Llin, x, b, hy.1]) (fun r ↦ by simp [Llin, x, b])
+        refine ⟨⟨trivial, fun r ↦ by simp [x, sub_nonneg, hy_f.2.1 r],
+          fun i ↦ ProperCone.mem_psdCone_iff.mpr (hy_f.2.2.1 i),
+          fun p ↦ ProperCone.mem_psdCone_iff.mpr (hy_f.2.2.2.1 p.1 p.2)⟩, ?_⟩
+        rw [hL_apply]; exact hF (by simp [Llin, x, b, hy_f.2.2.2.2])
+          (fun r ↦ by simp [Llin, x, b, hy_f.1]) (fun r ↦ by simp [Llin, x, b])
           (fun i a' b' ↦ by simp [Llin, x, b]) (fun p a' b' ↦ by simp [Llin, x, b])
       have hle := ProperCone.primalOptVal_le_of_mem (c := c) hx_mem
       rwa [hc_inner x] at hle
     · have hy : P.IsMomentFeasible k x.fst.ofLp := by
         have hLx := hx.2; rw [hL_apply] at hLx
+        rw [SparseCopositiveProblem.isMomentFeasible_iff]
         refine ⟨congrArg (fun z : F ↦ z.snd.fst.ofLp) hLx, fun r ↦ ?_, fun i ↦ ?_, fun i j ↦ ?_,
           congrArg (fun z : F ↦ z.fst.ofLp ()) hLx⟩
         · have hr1 := congrFun (congrArg (fun z : F ↦ z.snd.snd.fst.ofLp) hLx) r
@@ -970,6 +944,7 @@ theorem sosOptVal_eq_momentOptVal_of_isStrictlyFeasible {n m m₁ m₂ k : ℕ}
       have hle := SparseCopositiveProblem.momentOptVal_le_of_isMomentFeasible hy
       rwa [← hc_inner x] at hle
   obtain ⟨x₀, hx₀⟩ := hstrict
+  have hx₀_f := SparseCopositiveProblem.isStrictlyFeasible_iff.mp hx₀
   obtain ⟨y₀, hy₀_one, hy₀_proj, hy₀_M, hy₀_L⟩ :=
     exists_strict_moment_slater_witness (P := P) (k := k) hk hΔ hx₀
   have hslater : K.HasPrimalSlater L b := by
@@ -981,12 +956,12 @@ theorem sosOptVal_eq_momentOptVal_of_isStrictlyFeasible {n m m₁ m₂ k : ℕ}
     · rw [ProperCone.mem_interior_prodLp_iff, ProperCone.mem_interior_prodLp_iff,
         ProperCone.mem_interior_prodLp_iff]
       refine ⟨by rw [ClosedSubmodule.coe_top, interior_univ]; trivial,
-        ProperCone.mem_interior_nonnegOrthant_iff.mpr fun r ↦ by simp [xSlater, hx₀.2.1 r],
+        ProperCone.mem_interior_nonnegOrthant_iff.mpr fun r ↦ by simp [xSlater, hx₀_f.2.1 r],
         mem_interior_piProperCone_iff.mpr fun i ↦ ProperCone.mem_interior_psdCone_iff.mpr (hy₀_M i),
         mem_interior_piProperCone_iff.mpr fun p ↦
           ProperCone.mem_interior_psdCone_iff.mpr (hy₀_L p.1 p.2)⟩
     · rw [hL_apply]; exact hF (by simp [Llin, xSlater, b, hy₀_one])
-        (fun r ↦ by simp [Llin, xSlater, b, hy₀_proj, hx₀.1])
+        (fun r ↦ by simp [Llin, xSlater, b, hy₀_proj, hx₀_f.1])
         (fun r ↦ by simp [Llin, xSlater, b, hy₀_proj])
         (fun i a' b' ↦ by simp [Llin, xSlater, b]) (fun p a' b' ↦ by simp [Llin, xSlater, b])
   rw [← hprimal_eq, ← hslater.dualOptVal_eq_primalOptVal]
@@ -1003,27 +978,26 @@ theorem sosOptVal_eq_momentOptVal_of_isStrictlyFeasible {n m m₁ m₂ k : ℕ}
         (∑ r : Fin m₁, lam r * (P.A *ᵥ projVec P.Δ y) r) +
         (∑ r : Fin m₂, mu r * ((P.C *ᵥ projVec P.Δ y) r - s.ofLp r)) +
         (∑ i : Fin m, inner ℝ (QM i) (momentMatSymm y i - xm.ofLp i)) +
-        ∑ p : Σ i : Fin m, P.Δ i,
-          inner ℝ (QL p) (localizingCoordMatSymm y p.1 p.2 - xl.ofLp p) := fun y s xm xl ↦ by
-    rw [hL_apply]; dsimp only [Llin, LinearMap.coe_mk, AddHom.coe_mk]
-    rw [WithLp.prod_inner_apply, WithLp.prod_inner_apply, WithLp.prod_inner_apply,
-      WithLp.prod_inner_apply, PiLp.inner_apply, PiLp.inner_apply, PiLp.inner_apply,
-      PiLp.inner_apply, PiLp.inner_apply]
-    simp only [WithLp.toLp_fst, WithLp.toLp_snd, WithLp.ofLp_toLp, WithLp.ofLp_fst,
-      WithLp.ofLp_snd, RCLike.inner_apply, conj_trivial, Finset.univ_unique,
-      PUnit.default_eq_unit, Finset.sum_singleton, lam, mu, QM, QL]
-    simp_rw [real_inner_comm (momentMatSymm y _ - _),
-      real_inner_comm (localizingCoordMatSymm y _ _ - _), Pi.sub_apply, mul_sub]
-    rw [Finset.sum_sub_distrib]; ring
+        ∑ p : Σ i : Fin m, P.Δ i, inner ℝ (QL p) (localizingCoordMatSymm y p.1 p.2 - xl.ofLp p) :=
+    fun y s xm xl ↦ by
+      rw [hL_apply]; dsimp only [Llin, LinearMap.coe_mk, AddHom.coe_mk]
+      rw [WithLp.prod_inner_apply, WithLp.prod_inner_apply, WithLp.prod_inner_apply,
+        WithLp.prod_inner_apply, PiLp.inner_apply, PiLp.inner_apply, PiLp.inner_apply,
+        PiLp.inner_apply, PiLp.inner_apply]
+      simp only [WithLp.toLp_fst, WithLp.toLp_snd, WithLp.ofLp_toLp, WithLp.ofLp_fst,
+        WithLp.ofLp_snd, RCLike.inner_apply, conj_trivial, Finset.univ_unique,
+        PUnit.default_eq_unit, Finset.sum_singleton, lam, mu, QM, QL]
+      simp_rw [real_inner_comm (momentMatSymm y _ - _),
+        real_inner_comm (localizingCoordMatSymm y _ _ - _), Pi.sub_apply, mul_sub]
+      rw [Finset.sum_sub_distrib]; ring
   have hzero_elim : P.evalTms (0 : SparseTms P.Δ k) = 0 ∧ projVec P.Δ (0 : SparseTms P.Δ k) = 0 ∧
       (∀ i, momentMatSymm (0 : SparseTms P.Δ k) i = 0) ∧
       (∀ i j, localizingCoordMatSymm (0 : SparseTms P.Δ k) i j = 0) :=
     ⟨by simp [SparseCopositiveProblem.evalTms_def, subRiesz_apply], by ext j; simp [projVec_def],
-     fun i ↦ by apply Matrix.SymmFrobenius.ext; intro α β
-                change momentMat 0 i α β = 0; simp [momentMat_apply, subRiesz_apply],
-     fun i j ↦ by apply Matrix.SymmFrobenius.ext; intro α β
-                  change localizingCoordMat 0 i j α β = 0
-                  simp [localizingCoordMat_apply, subRiesz_apply]⟩
+     fun i ↦ Matrix.SymmFrobenius.ext fun α β ↦ by
+       change momentMat 0 i α β = 0; simp [momentMat_apply, subRiesz_apply],
+     fun i j ↦ Matrix.SymmFrobenius.ext fun α β ↦ by
+       change localizingCoordMat 0 i j α β = 0; simp [localizingCoordMat_apply, subRiesz_apply]⟩
   have hzero_inner : ∀ (s : E₂) (xm : E₃) (xl : E₄),
       WithLp.toLp 2 ((0 : E₁), WithLp.toLp 2 (s, WithLp.toLp 2 (xm, xl))) ∈ K →
       0 ≤ (∑ r : Fin m₂, mu r * s.ofLp r) + (∑ i : Fin m, inner ℝ (QM i) (xm.ofLp i)) +
@@ -1035,11 +1009,10 @@ theorem sosOptVal_eq_momentOptVal_of_isStrictlyFeasible {n m m₁ m₂ k : ℕ}
       zero_add, hzero_elim.2.2.1, hzero_elim.2.2.2, mul_neg, inner_neg_right,
       Finset.sum_neg_distrib] at hle; linarith
   have hmu_nn : ∀ r : Fin m₂, 0 ≤ mu r := fun r ↦ by
-    have h := hzero_inner (WithLp.toLp 2 (Pi.single r 1)) 0 0
-      ⟨trivial, fun r' ↦ by
-        simp only [WithLp.toLp_snd, WithLp.toLp_fst, WithLp.ofLp_toLp, Pi.single_apply]
-        by_cases hr' : r' = r <;> simp [hr'],
-       fun _ ↦ (ProperCone.psdCone _).zero_mem, fun _ ↦ (ProperCone.psdCone _).zero_mem⟩
+    have h := hzero_inner (WithLp.toLp 2 (Pi.single r 1)) 0 0 ⟨trivial, fun r' ↦ by
+      simp only [WithLp.toLp_snd, WithLp.toLp_fst, WithLp.ofLp_toLp, Pi.single_apply]
+      by_cases hr' : r' = r <;> simp [hr'],
+      fun _ ↦ (ProperCone.psdCone _).zero_mem, fun _ ↦ (ProperCone.psdCone _).zero_mem⟩
     simpa [Pi.single_apply] using h
   have hpsd_of_inner : ∀ {ι : Type} [Fintype ι] [DecidableEq ι]
       {idx : ι → Type} [∀ j, Fintype (idx j)] [∀ j, DecidableEq (idx j)]
@@ -1049,23 +1022,18 @@ theorem sosOptVal_eq_momentOptVal_of_isStrictlyFeasible {n m m₁ m₂ k : ℕ}
       ∀ j, (M j).toMatrix.PosSemidef := fun M hM j ↦
     ProperCone.mem_psdCone_iff.mp (ProperCone.mem_psdCone_iff_forall_inner_nonneg.mpr (hM j))
   have hQM_psd : ∀ i : Fin m, (QM i).toMatrix.PosSemidef := hpsd_of_inner QM fun i Q hQ ↦ by
-    have h := hzero_inner 0 (WithLp.toLp 2 (Pi.single i Q)) 0
-      ⟨trivial, fun _ ↦ le_rfl, fun i' ↦ by
-        simp only [WithLp.toLp_snd]; by_cases hi' : i' = i
-        · subst hi'; simp [hQ]
-        · simp [Pi.single_eq_of_ne hi'],
-       fun _ ↦ (ProperCone.psdCone _).zero_mem⟩
+    have h := hzero_inner 0 (WithLp.toLp 2 (Pi.single i Q)) 0 ⟨trivial, fun _ ↦ le_rfl,
+      fun i' ↦ if hi' : i' = i then by subst hi'; simpa else by simp [Pi.single_eq_of_ne hi'],
+      fun _ ↦ (ProperCone.psdCone _).zero_mem⟩
     simp only [WithLp.ofLp_zero, Pi.zero_apply, mul_zero, Finset.sum_const_zero, zero_add,
       inner_zero_right, add_zero] at h
     rwa [Finset.sum_eq_single i (fun i' _ hi' ↦ by simp [Pi.single_eq_of_ne hi'])
       (fun hi' ↦ absurd (Finset.mem_univ i) hi'), Pi.single_eq_same] at h
   have hQL_psd : ∀ p : Σ i : Fin m, P.Δ i, (QL p).toMatrix.PosSemidef :=
     hpsd_of_inner QL fun p R hR ↦ by
-      have h := hzero_inner 0 0 (WithLp.toLp 2 (Pi.single p R))
-        ⟨trivial, fun _ ↦ le_rfl, fun _ ↦ (ProperCone.psdCone _).zero_mem, fun p' ↦ by
-          simp only [WithLp.toLp_snd]; by_cases hp' : p' = p
-          · subst hp'; simp [hR]
-          · simp [Pi.single_eq_of_ne hp']⟩
+      have h := hzero_inner 0 0 (WithLp.toLp 2 (Pi.single p R)) ⟨trivial, fun _ ↦ le_rfl,
+        fun _ ↦ (ProperCone.psdCone _).zero_mem,
+        fun p' ↦ if hp' : p' = p then by subst hp'; simpa else by simp [Pi.single_eq_of_ne hp']⟩
       simp only [WithLp.ofLp_zero, Pi.zero_apply, mul_zero, Finset.sum_const_zero, zero_add,
         inner_zero_right] at h
       rwa [Finset.sum_eq_single p (fun p' _ hp' ↦ by simp [Pi.single_eq_of_ne hp'])
@@ -1077,20 +1045,17 @@ theorem sosOptVal_eq_momentOptVal_of_isStrictlyFeasible {n m m₁ m₂ k : ℕ}
     fun y ↦ by
       let xPos : E := WithLp.toLp 2 (WithLp.toLp 2 y, WithLp.toLp 2 (0, WithLp.toLp 2 (0, 0)))
       let xNeg : E := WithLp.toLp 2 (WithLp.toLp 2 (-y), WithLp.toLp 2 (0, WithLp.toLp 2 (0, 0)))
-      have h1 := hw_nonneg xPos ⟨trivial, fun _ ↦ le_rfl, fun _ ↦ (ProperCone.psdCone _).zero_mem,
-        fun _ ↦ (ProperCone.psdCone _).zero_mem⟩
-      have h2 := hw_nonneg xNeg ⟨trivial, fun _ ↦ le_rfl, fun _ ↦ (ProperCone.psdCone _).zero_mem,
-        fun _ ↦ (ProperCone.psdCone _).zero_mem⟩
+      have hK0 : ∀ z : SparseTms P.Δ k,
+          WithLp.toLp 2 (WithLp.toLp 2 z, WithLp.toLp 2 (0, WithLp.toLp 2 (0, 0))) ∈ K :=
+        fun _ ↦ ⟨trivial, fun _ ↦ le_rfl, fun _ ↦ (ProperCone.psdCone _).zero_mem,
+          fun _ ↦ (ProperCone.psdCone _).zero_mem⟩
+      have h1 := hw_nonneg xPos (hK0 y); have h2 := hw_nonneg xNeg (hK0 (-y))
       rw [hc_inner xPos] at h1; rw [hc_inner xNeg] at h2
       change inner ℝ (L xPos) w ≤ P.evalTms y at h1
-      have hxPosNeg : xPos + xNeg = 0 := by
-        apply (WithLp.equiv 2 _).injective; apply Prod.ext
-        · change WithLp.toLp 2 y + WithLp.toLp 2 (-y) = (0 : E₁)
-          apply (WithLp.equiv 2 _).injective; ext α; simp
-        · change WithLp.toLp 2 ((0 : E₂), WithLp.toLp 2 ((0 : E₃), (0 : E₄))) +
-            WithLp.toLp 2 ((0 : E₂), WithLp.toLp 2 ((0 : E₃), (0 : E₄))) = 0
-          rw [← WithLp.toLp_add]
-          exact congrArg (WithLp.toLp 2) (Prod.ext (add_zero _) (add_zero _))
+      have hxPosNeg : xPos + xNeg = 0 := (WithLp.equiv 2 _).injective <| Prod.ext
+        ((WithLp.equiv 2 _).injective <| funext fun α ↦ by
+          change (WithLp.toLp 2 y + WithLp.toLp 2 (-y)).ofLp α = 0; simp)
+        ((WithLp.equiv 2 _).injective <| Prod.ext (add_zero _) (add_zero _))
       have hxNeg_eq : L xNeg = -L xPos :=
         eq_neg_of_add_eq_zero_right (by rw [← map_add, hxPosNeg, map_zero])
       have hcNeg_eq : P.evalTms xNeg.fst.ofLp = -P.evalTms y := by
@@ -1099,8 +1064,8 @@ theorem sosOptVal_eq_momentOptVal_of_isStrictlyFeasible {n m m₁ m₂ k : ℕ}
       have hLy : inner ℝ (L xPos) w = P.evalTms y := by linarith
       rw [← evalTms_eq_globalRiesz_objective y, ← hLy, show xPos =
         WithLp.toLp 2 (WithLp.toLp 2 y, WithLp.toLp 2 (0, WithLp.toLp 2 (0, 0))) from rfl, hLw]
-      have hγ_eq : γ =
-          w.fst.ofLp () + ∑ r : Fin m₁, lam r * P.b r + ∑ r : Fin m₂, mu r * P.d r := by
+      have hγ_eq :
+          γ = w.fst.ofLp () + ∑ r : Fin m₁, lam r * P.b r + ∑ r : Fin m₂, mu r * P.d r := by
         dsimp only [γ, b, lam, mu]
         rw [WithLp.prod_inner_apply, WithLp.prod_inner_apply, WithLp.prod_inner_apply,
           WithLp.prod_inner_apply, PiLp.inner_apply, PiLp.inner_apply, PiLp.inner_apply]
@@ -1129,9 +1094,10 @@ theorem sosOptVal_eq_momentOptVal_of_isStrictlyFeasible {n m m₁ m₂ k : ℕ}
       have hM_part : (∑ i : Fin m, inner ℝ (QM i) (momentMatSymm y i)) =
           ∑ i : Fin m, globalRiesz y (liftPoly (P.Δ i) (gramPoly (QM i).toMatrix)) := by
         refine Finset.sum_congr rfl fun i _ ↦ ?_
-        change inner ℝ (QM i) (Matrix.SymmFrobenius.ofIsSymm (momentMatrix k (subRiesz y i))
-          (momentMatrix_isSymm k (subRiesz y i))) = _
-        rw [← rieszLinearMap_gramPoly_eq_inner_momentMatrix (subRiesz y i) (QM i),
+        have hm : momentMatSymm y i = Matrix.SymmFrobenius.ofIsSymm
+            (momentMatrix k (subRiesz y i)) (momentMatrix_isSymm k (subRiesz y i)) :=
+          Matrix.SymmFrobenius.ext fun _ _ ↦ by simp [momentMatSymm, momentMat_def]
+        rw [hm, ← rieszLinearMap_gramPoly_eq_inner_momentMatrix (subRiesz y i) (QM i),
           subRiesz_eq_globalRiesz_liftPoly]
       have hL_part : (∑ p : Σ i : Fin m, P.Δ i, inner ℝ (QL p) (localizingCoordMatSymm y p.1 p.2)) =
           ∑ i : Fin m, ∑ j : P.Δ i,
@@ -1152,12 +1118,11 @@ theorem sosOptVal_eq_momentOptVal_of_isStrictlyFeasible {n m m₁ m₂ k : ℕ}
   have hpoly_eq : P.objective = rhsPoly := by
     ext α; by_cases hα : α ∈ sparseIndexSet P.Δ k
     · have hev := hriesz_eq (Pi.single ⟨α, hα⟩ 1); simp only [globalRiesz_apply] at hev
-      rw [Finset.sum_eq_single ⟨α, hα⟩, Finset.sum_eq_single ⟨α, hα⟩] at hev
-      · simpa using hev
-      · intro β _ hβα; simp [Pi.single_eq_of_ne hβα]
-      · intro h; exact absurd (Finset.mem_univ _) h
-      · intro β _ hβα; simp [Pi.single_eq_of_ne hβα]
-      · intro h; exact absurd (Finset.mem_univ _) h
+      rw [Finset.sum_eq_single ⟨α, hα⟩ (fun _ _ h ↦ by simp [Pi.single_eq_of_ne h])
+          (fun h ↦ absurd (Finset.mem_univ _) h),
+        Finset.sum_eq_single ⟨α, hα⟩ (fun _ _ h ↦ by simp [Pi.single_eq_of_ne h])
+          (fun h ↦ absurd (Finset.mem_univ _) h)] at hev
+      simpa using hev
     · have hsupp_lift : ∀ (i : Fin m) (q : MvPolynomial (P.Δ i) ℝ),
           α ∈ (liftPoly (P.Δ i) q).support → α.support ⊆ P.Δ i := fun i q hq ↦ by
         rw [q.as_sum, map_sum] at hq
@@ -1174,33 +1139,34 @@ theorem sosOptVal_eq_momentOptVal_of_isStrictlyFeasible {n m m₁ m₂ k : ℕ}
           exact Or.inr ⟨i, hsupp_lift i (P.f i) hi⟩⟩
       have hrhs0 : rhsPoly.coeff α = 0 := by
         have hC0 : (C γ : MvPolynomial (Fin n) ℝ).coeff α = 0 := by
-          rw [coeff_C]
-          exact ite_eq_right_iff.mpr fun h0 ↦ absurd (h0 ▸ (zeroSparseIndex P.Δ k).2) hα
+          rw [coeff_C]; exact ite_eq_right_iff.mpr fun h0 ↦
+            absurd (h0 ▸ zeroSparseIndex_coe P.Δ k ▸ (zeroSparseIndex P.Δ k).2) hα
         have hlag0 : (P.lagrangePoly lam mu).coeff α = 0 := notMem_support_iff.mp fun hmem ↦ by
-          have hdeg1 : α.degree ≤ 1 :=
-            (le_totalDegree hmem).trans (lagrangePoly_totalDegree_le P lam mu)
+          have hdeg1 := (le_totalDegree hmem).trans (lagrangePoly_totalDegree_le P lam mu)
+          change α.degree ≤ 1 at hdeg1
           rcases Nat.eq_zero_or_pos α.degree with hd0 | hd1
           · have hα0 : α = 0 := Finsupp.ext fun j ↦ by
-              by_contra hj
-              have hle : α j ≤ α.degree := Finset.single_le_sum (fun _ _ ↦ Nat.zero_le _)
-                (Finsupp.mem_support_iff.mpr (show α j ≠ 0 from hj))
-              rw [hd0] at hle; exact hj (Nat.eq_zero_of_le_zero hle)
-            exact hα (hα0 ▸ (zeroSparseIndex P.Δ k).2)
-          · have hd_eq : α.degree = 1 := by omega
-            obtain ⟨j, hj⟩ : α.support.Nonempty := by
+              rw [Finsupp.zero_apply]; by_contra hj
+              have hle : α j ≤ α.degree := Finset.single_le_sum (f := fun x ↦ α x)
+                (fun _ _ ↦ Nat.zero_le _) (Finsupp.mem_support_iff.mpr hj)
+              omega
+            exact hα (hα0 ▸ zeroSparseIndex_coe P.Δ k ▸ (zeroSparseIndex P.Δ k).2)
+          · obtain ⟨j, hj⟩ : α.support.Nonempty := by
               by_contra he; rw [Finset.not_nonempty_iff_eq_empty, Finsupp.support_eq_empty] at he
-              simp [he] at hd_eq
-            have hj_pos : 1 ≤ α j := Nat.one_le_iff_ne_zero.mpr (Finsupp.mem_support_iff.mp hj)
-            have hj_le : α j ≤ α.degree := Finset.single_le_sum (fun _ _ ↦ Nat.zero_le _) hj
-            have hj1 : α j = 1 := by omega
+              simp [he] at hd1
+            have hj1 : α j = 1 := by
+              have := Nat.one_le_iff_ne_zero.mpr (Finsupp.mem_support_iff.mp hj)
+              have hle : α j ≤ α.degree :=
+                Finset.single_le_sum (f := fun x ↦ α x) (fun _ _ ↦ Nat.zero_le _) hj
+              omega
             have hα_single : α = Finsupp.single j 1 := Finsupp.ext fun s ↦ by
               by_cases hsj : s = j
               · subst hsj; simp [hj1]
               · simp only [Finsupp.single_eq_of_ne hsj]; by_contra hs0
-                have hsum2 : α j + α s ≤ α.degree := Finset.add_le_sum
+                have hle : α j + α s ≤ α.degree := Finset.add_le_sum (f := fun x ↦ α x)
                   (fun _ _ ↦ Nat.zero_le _) hj (Finsupp.mem_support_iff.mpr hs0) (Ne.symm hsj)
                 omega
-            obtain ⟨i, hij⟩ := hΔ j
+            obtain ⟨i, hij⟩ := hΔ.exists_mem j
             refine hα (hα_single ▸ mem_sparseIndexSet_iff.mpr
               ⟨by simp [Finsupp.degree_single]; omega, Or.inr ⟨i, fun s hs ↦ ?_⟩⟩)
             rw [Finset.mem_singleton.mp (Finsupp.support_single_subset hs)]; exact hij
@@ -1218,27 +1184,24 @@ theorem sosOptVal_eq_momentOptVal_of_isStrictlyFeasible {n m m₁ m₂ k : ℕ}
           ⟨(le_totalDegree hmem).trans (by rw [liftPoly_totalDegree]; exact hq_deg),
             Or.inr ⟨i, hsupp_lift i _ hmem⟩⟩
       rw [hobj0, hrhs0]
-  have hsos : P.IsSOSFeasible k γ lam mu := by
-    refine ⟨hmu_nn, ?_⟩
-    rw [show P.objective - P.lagrangePoly lam mu - C γ =
-        ∑ i : Fin m, liftPoly (P.Δ i)
-          (gramPoly (QM i).toMatrix + ∑ j : P.Δ i, X j * gramPoly (QL ⟨i, j⟩).toMatrix) by
-      rw [hpoly_eq]; dsimp only [rhsPoly]; abel]
-    exact ⟨fun i ↦ gramPoly (QM i).toMatrix + ∑ j : P.Δ i, X j * gramPoly (QL ⟨i, j⟩).toMatrix,
-      fun i ↦ (isNonnegOrthantQMod_of_isBoundedDegreeSOS
-        (isBoundedDegreeSOS_gramPoly_of_posSemidef (hQM_psd i))).add
-        (IsNonnegOrthantQMod.sum fun j _ ↦ isNonnegOrthantQMod_X_mul_of_isBoundedDegreeSOS hk j
-          (isBoundedDegreeSOS_gramPoly_of_posSemidef (hQL_psd ⟨i, j⟩))), rfl⟩
+  have hsos : P.IsSOSFeasible k γ lam mu := SparseCopositiveProblem.isSOSFeasible_iff.mpr
+    ⟨hmu_nn, isSparseQMod_iff.mpr <| by
+      rw [show P.objective - P.lagrangePoly lam mu - C γ =
+          ∑ i : Fin m, liftPoly (P.Δ i)
+            (gramPoly (QM i).toMatrix + ∑ j : P.Δ i, X j * gramPoly (QL ⟨i, j⟩).toMatrix) by
+        rw [hpoly_eq]; dsimp only [rhsPoly]; abel]
+      exact ⟨fun i ↦ gramPoly (QM i).toMatrix + ∑ j : P.Δ i, X j * gramPoly (QL ⟨i, j⟩).toMatrix,
+        fun i ↦ (isNonnegOrthantQMod_of_isBoundedDegreeSOS
+          (isBoundedDegreeSOS_gramPoly_of_posSemidef (hQM_psd i))).add
+          (IsNonnegOrthantQMod.sum fun j _ ↦ isNonnegOrthantQMod_X_mul_of_isBoundedDegreeSOS hk j
+            (isBoundedDegreeSOS_gramPoly_of_posSemidef (hQL_psd ⟨i, j⟩))), rfl⟩⟩
   exact SparseCopositiveProblem.le_sosOptVal_of_isSOSFeasible hsos
-
 end SlaterStrongDuality
-
-/-- **Theorem 4.4 (Part 2, `\label{thm:cop-sos-cvx}`)**: under the assumptions of Part 1, if in
+/-- **Theorem 4.4 (Part 2)**: under the assumptions of Part 1, if in
 addition `P` admits a strictly feasible point and `(γStar, lamStar, muStar)` is an SOS maximizer
 at order `k`, then `P.optVal = (γStar : EReal)`, `P.IsSOSTight k`, and
 `P.objective - P.lagrangePoly lamStar muStar - C γStar` belongs to
-`IsSparseQMod P.Δ (max P.initOrder 1)` (hence to `IsSparseQMod P.Δ P.initOrder` when
-`1 ≤ P.initOrder`). -/
+`IsSparseQMod P.Δ P.initOrder`. -/
 theorem isSOSTight_and_mem_sparseQMod_initOrder_of_copSOSConvex {n m m₁ m₂ k : ℕ}
     {P : SparseCopositiveProblem n m m₁ m₂} (hΔ : IsCliqueCover P.Δ)
     (hcop : ∀ i, IsCopSOSConvex (P.f i)) (hk : 1 ≤ k) (hk₀ : P.initOrder ≤ k)
@@ -1247,22 +1210,83 @@ theorem isSOSTight_and_mem_sparseQMod_initOrder_of_copSOSConvex {n m m₁ m₂ k
     {γStar : ℝ} {lamStar : Fin m₁ → ℝ} {muStar : Fin m₂ → ℝ}
     (hsosMax : P.IsSOSMaximizer k γStar lamStar muStar) :
     P.optVal = (γStar : EReal) ∧ P.IsSOSTight k ∧
-      IsSparseQMod P.Δ (max P.initOrder 1)
+      IsSparseQMod P.Δ P.initOrder
         (P.objective - P.lagrangePoly lamStar muStar - C γStar) := by
-  have hsosTight : P.IsSOSTight k :=
-    (sosOptVal_eq_momentOptVal_of_isStrictlyFeasible hk hk₀ hΔ hstrict).trans
-      (isMomentTight_and_isMinimizer_of_copSOSConvex hΔ hcop hk hk₀ hyStar).1
-  have hdeg_le : (P.objective - P.lagrangePoly lamStar muStar - C γStar).totalDegree ≤
-      2 * max P.initOrder 1 := by
-    rw [sub_eq_add_neg, sub_eq_add_neg]
-    refine (totalDegree_add _ _).trans (max_le ((totalDegree_add _ _).trans (max_le
-      (P.objective_totalDegree_le_two_mul_initOrder.trans (Nat.mul_le_mul_left 2 (le_max_left _ _)))
-      ?_)) ?_)
-    · rw [MvPolynomial.totalDegree_neg]
-      exact (lagrangePoly_totalDegree_le P lamStar muStar).trans (by omega)
-    · rw [MvPolynomial.totalDegree_neg, totalDegree_C]; exact Nat.zero_le _
-  exact ⟨hsosTight.symm.trans hsosMax.sosOptVal_eq, hsosTight,
-    isSparseQMod_of_totalDegree_le hsosMax.1.2 hdeg_le⟩
+  have hsosTight : P.IsSOSTight k := SparseCopositiveProblem.isSOSTight_iff.mpr
+    ((sosOptVal_eq_momentOptVal_of_isStrictlyFeasible hk hk₀ hΔ hstrict).trans
+      (SparseCopositiveProblem.isMomentTight_iff.mp
+        (isMomentTight_and_isMinimizer_of_copSOSConvex hΔ hcop hk hk₀ hyStar).1))
+  have hopt_eq : P.optVal = (γStar : EReal) :=
+    (SparseCopositiveProblem.isSOSTight_iff.mp hsosTight).symm.trans hsosMax.sosOptVal_eq
+  have hsos_f := SparseCopositiveProblem.isSOSFeasible_iff.mp
+    (SparseCopositiveProblem.isSOSMaximizer_iff.mp hsosMax).1
+  refine ⟨hopt_eq, hsosTight, ?_⟩
+  rcases Nat.eq_zero_or_pos P.initOrder with h0 | hpos
+  · obtain ⟨x₀, hx₀⟩ := hstrict
+    have hx₀_f := SparseCopositiveProblem.isStrictlyFeasible_iff.mp hx₀
+    let c₀ : ℝ := P.objective.coeff 0
+    have hobj_C : P.objective = C c₀ := totalDegree_eq_zero_iff_eq_C.mp
+      (by have := P.objective_totalDegree_le_two_mul_initOrder; omega)
+    have hopt_c : P.optVal = (c₀ : EReal) := le_antisymm
+      (by have h := optVal_le_of_mem
+            (SparseCopositiveProblem.mem_feasibleSet_iff.mpr hx₀.isFeasible)
+          rwa [hobj_C, eval_C] at h)
+      (coe_le_optVal_iff.mpr fun z _ ↦ by rw [hobj_C, eval_C])
+    have hγc : γStar = c₀ := EReal.coe_eq_coe_iff.mp (hopt_eq.symm.trans hopt_c)
+    let q : MvPolynomial (Fin n) ℝ := -P.lagrangePoly lamStar muStar
+    have hq_eq : P.objective - P.lagrangePoly lamStar muStar - C γStar = q := by
+      rw [hobj_C, hγc]; dsimp only [q]; abel
+    have hq_nn : ∀ x : Fin n → ℝ, (∀ j, 0 ≤ x j) → 0 ≤ eval x q := fun x hx ↦
+      hq_eq ▸ hsos_f.2.eval_nonneg hx
+    let a₀ : ℝ := ∑ r, lamStar r * P.b r + ∑ r, muStar r * P.d r
+    let a : Fin n → ℝ := fun j ↦ -(∑ r, lamStar r * P.A r j + ∑ r, muStar r * P.C r j)
+    have hq_aff : ∀ x : Fin n → ℝ, eval x q = a₀ + ∑ j : Fin n, a j * x j := fun x ↦ by
+      simp only [q, map_neg, eval_lagrangePoly, Matrix.mulVec, dotProduct, mul_sub,
+        Finset.sum_sub_distrib, Finset.mul_sum, a₀, a]
+      have hswap : ∀ {k' : ℕ} (c : Fin k' → ℝ) (M : Matrix (Fin k') (Fin n) ℝ),
+          ∑ r, ∑ j, c r * (M r j * x j) = ∑ j, (∑ r, c r * M r j) * x j := fun c M ↦ by
+        rw [Finset.sum_comm]; simp_rw [Finset.sum_mul, mul_assoc]
+      rw [hswap lamStar P.A, hswap muStar P.C]
+      simp only [add_mul, neg_mul, Finset.sum_add_distrib, Finset.sum_neg_distrib]; ring
+    have ha₀_nn : 0 ≤ a₀ := by
+      have h := hq_nn 0 fun _ ↦ le_rfl
+      rwa [hq_aff 0, Finset.sum_eq_zero (fun _ _ ↦ mul_zero _), add_zero] at h
+    have ha_nn : ∀ j : Fin n, 0 ≤ a j := fun j ↦ by_contra fun hlt ↦ by
+      push Not at hlt
+      let x : Fin n → ℝ := fun s ↦ if s = j then (a₀ + 1) / (-a j) else 0
+      have hval := hq_nn x fun s ↦ by
+        dsimp only [x]; split_ifs
+        · exact (div_pos (by linarith) (neg_pos.mpr hlt)).le
+        · exact le_rfl
+      rw [hq_aff x, Finset.sum_eq_single j (fun s _ hs ↦ by simp [x, hs])
+        (fun hj ↦ absurd (Finset.mem_univ j) hj)] at hval
+      have hneg : a j * x j = -(a₀ + 1) := by simp only [x, ↓reduceIte]; field_simp [hlt.ne]
+      linarith
+    have hqx₀_le : a₀ + ∑ j, a j * x₀ j ≤ 0 := by
+      rw [← hq_aff x₀]; simp only [q, map_neg, eval_lagrangePoly]
+      have hA : ∑ r, lamStar r * ((P.A *ᵥ x₀) r - P.b r) = 0 :=
+        Finset.sum_eq_zero fun r _ ↦ by rw [congrFun hx₀_f.1 r, sub_self, mul_zero]
+      have hC : 0 ≤ ∑ r, muStar r * ((P.C *ᵥ x₀) r - P.d r) :=
+        Finset.sum_nonneg fun r _ ↦ mul_nonneg (hsos_f.1 r) (sub_nonneg.mpr (hx₀_f.2.1 r).le)
+      linarith
+    have hterm_nn : ∀ j, 0 ≤ a j * x₀ j := fun j ↦ mul_nonneg (ha_nn j) (hx₀_f.2.2 j).le
+    have hsum_nn : 0 ≤ ∑ j, a j * x₀ j := Finset.sum_nonneg fun j _ ↦ hterm_nn j
+    have ha₀_0 : a₀ = 0 := by linarith
+    have ha_0 : ∀ j, a j = 0 := fun j ↦
+      (mul_eq_zero.mp ((Finset.sum_eq_zero_iff_of_nonneg fun l _ ↦ hterm_nn l).mp
+        (by linarith) j (Finset.mem_univ j))).resolve_right (hx₀_f.2.2 j).ne'
+    have hq_0 : q = 0 := MvPolynomial.funext fun x ↦ by
+      rw [hq_aff x, ha₀_0, zero_add, map_zero]
+      exact Finset.sum_eq_zero fun j _ ↦ by rw [ha_0 j, zero_mul]
+    rw [hq_eq, hq_0, h0]; exact isSparseQMod_zero P.Δ 0
+  · have hdeg_le : (P.objective - P.lagrangePoly lamStar muStar - C γStar).totalDegree ≤
+        2 * P.initOrder := by
+      rw [sub_eq_add_neg, sub_eq_add_neg, ← neg_one_smul ℝ (P.lagrangePoly _ _), ← map_neg]
+      refine (totalDegree_add _ _).trans (max_le ((totalDegree_add _ _).trans (max_le
+        P.objective_totalDegree_le_two_mul_initOrder ((totalDegree_smul_le _ _).trans
+          ((lagrangePoly_totalDegree_le P lamStar muStar).trans (by omega))))) ?_)
+      rw [totalDegree_C]; exact Nat.zero_le _
+    exact isSparseQMod_of_totalDegree_le hsos_f.2 hdeg_le
 
 end CopSOSConvexTightness
 
@@ -1284,15 +1308,13 @@ private lemma isCopSOSConvex_X_add_X_cube {σ : Type*} [Fintype σ] {a b : σ} (
     fun l ↦ by dsimp only; split_ifs with hl <;> [exact hM; exact isSOSMatrix_zero], ?_⟩
   have hp1 : ∀ u : σ, pderiv u ((X a + X b : MvPolynomial σ ℝ) ^ 3) =
       C 3 * (X a + X b) ^ 2 * ((if a = u then 1 else 0) + (if b = u then 1 else 0)) := fun u ↦ by
-    rw [pderiv_pow, map_add, pderiv_X_ite, pderiv_X_ite]
-    change C (3 : ℝ) * (X a + X b) ^ 2 * ((if a = u then 1 else 0) + (if b = u then 1 else 0)) = _
-    ring
-  have h1 : ∀ z : σ, z = a ∨ z = b →
-      (if a = z then (1 : MvPolynomial σ ℝ) else 0) + (if b = z then 1 else 0) = 1 := by
-    rintro z (rfl | rfl) <;> simp [hab, Ne.symm hab]
-  have h0 : ∀ z : σ, ¬(z = a ∨ z = b) →
-      (if a = z then (1 : MvPolynomial σ ℝ) else 0) + (if b = z then 1 else 0) = 0 := by
-    intro z hz; simp only [not_or] at hz; simp [Ne.symm hz.1, Ne.symm hz.2]
+    rw [pderiv_pow, map_add, pderiv_X_ite, pderiv_X_ite, ← map_natCast C, Nat.cast_ofNat,
+      show (3 - 1 : ℕ) = 2 from rfl]
+  have h1 : ∀ z : σ, z = a ∨ z = b → (if a = z then (1 : MvPolynomial σ ℝ) else 0) +
+      (if b = z then 1 else 0) = 1 := by rintro z (rfl | rfl) <;> simp [hab, Ne.symm hab]
+  have h0 : ∀ z : σ, ¬(z = a ∨ z = b) → (if a = z then (1 : MvPolynomial σ ℝ) else 0) +
+      (if b = z then 1 else 0) = 0 := fun z hz ↦
+    by simp only [not_or] at hz; simp [Ne.symm hz.1, Ne.symm hz.2]
   refine Matrix.ext fun w u ↦ ?_
   simp only [hessianMatrix_apply, hp1, pderiv_mul, pderiv_C, zero_mul, zero_add, pderiv_pow,
     map_add, pderiv_X_ite, pderiv_ite_one_zero, Nat.cast_ofNat, Matrix.add_apply,
@@ -1310,9 +1332,7 @@ private lemma isCopSOSConvex_X_add_X_cube {σ : Type*} [Fintype σ] {a b : σ} (
     have h32 : (C 3 : MvPolynomial σ ℝ) * 2 = C 6 := by
       rw [show (2 : MvPolynomial σ ℝ) = C 2 from rfl, ← map_mul]; norm_num
     linear_combination (X a + X b) * h32
-  · simp [hu, h0 _ hu]
-  · simp [hw, h0 _ hw]
-  · simp [hw, h0 _ hw]
+  all_goals first | simp [hu, h0 _ hu] | simp [hw, h0 _ hw]
 
 private lemma isCopSOSConvex_X_sub_X_pow_four {σ : Type*} [Fintype σ] {b c : σ} :
     IsCopSOSConvex ((X b - X c : MvPolynomial σ ℝ) ^ 4) := by
@@ -1322,44 +1342,38 @@ private lemma isCopSOSConvex_X_sub_X_pow_four {σ : Type*} [Fintype σ] {b c : �
   refine IsSOSConvex.isCopSOSConvex ⟨1, V, Matrix.ext fun w u ↦ ?_⟩
   have hp1 : ∀ s : σ, pderiv s ((X b - X c : MvPolynomial σ ℝ) ^ 4) =
       C 4 * (X b - X c) ^ 3 * ((if b = s then 1 else 0) - (if c = s then 1 else 0)) := fun s ↦ by
-    rw [pderiv_pow, map_sub, pderiv_X_ite, pderiv_X_ite]
-    change C (4 : ℝ) * (X b - X c) ^ 3 * ((if b = s then 1 else 0) - (if c = s then 1 else 0)) = _
-    ring
+    rw [pderiv_pow, map_sub, pderiv_X_ite, pderiv_X_ite, ← map_natCast C, Nat.cast_ofNat,
+      show (4 - 1 : ℕ) = 3 from rfl]
   simp only [hessianMatrix_apply, hp1, pderiv_mul, pderiv_C, zero_mul, zero_add, pderiv_pow,
     map_sub, pderiv_X_ite, pderiv_ite_one_zero, Nat.cast_ofNat, Matrix.mul_apply,
     Fin.sum_univ_one, Matrix.transpose_apply, V, Matrix.of_apply]
   rw [show (3 - 1 : ℕ) = 2 from rfl]
-  have hc : (C (Real.sqrt 12) : MvPolynomial σ ℝ) * C (Real.sqrt 12) = C 12 := by
-    rw [← map_mul, Real.mul_self_sqrt (by norm_num)]
-  have h43 : (C 4 : MvPolynomial σ ℝ) * (3 : MvPolynomial σ ℝ) = C 12 := by
-    rw [show (3 : MvPolynomial σ ℝ) = C 3 from rfl, ← map_mul]; norm_num
-  let dw : MvPolynomial σ ℝ := (if b = w then 1 else 0) - (if c = w then 1 else 0)
-  let du : MvPolynomial σ ℝ := (if b = u then 1 else 0) - (if c = u then 1 else 0)
-  change C 4 * (3 * (X b - X c) ^ 2 * dw) * du + C 4 * (X b - X c) ^ 3 * (0 - 0) =
-    C (Real.sqrt 12) * (X b - X c) * dw * (C (Real.sqrt 12) * (X b - X c) * du)
-  calc C 4 * (3 * (X b - X c) ^ 2 * dw) * du + C 4 * (X b - X c) ^ 3 * (0 - 0)
-      = (C 4 * 3) * (X b - X c) ^ 2 * dw * du := by ring
-    _ = (C (Real.sqrt 12) * C (Real.sqrt 12)) * (X b - X c) ^ 2 * dw * du := by rw [h43, ← hc]
-    _ = _ := by ring
+  have h12 : (C (Real.sqrt 12) : MvPolynomial σ ℝ) * C (Real.sqrt 12) = C 4 * 3 := by
+    rw [← map_mul, Real.mul_self_sqrt (by norm_num),
+      show (3 : MvPolynomial σ ℝ) = C 3 from rfl, ← map_mul]; norm_num
+  trans (C 4 * 3) * (X b - X c) ^ 2 * ((if b = w then 1 else 0) - if c = w then 1 else 0) *
+      ((if b = u then 1 else 0) - if c = u then 1 else 0)
+  · ring
+  · rw [← h12]; ring
 
-private lemma totalDegree_example52_prefix_le {σ : Type*} (a b : σ) :
-    ((X a + X b : MvPolynomial σ ℝ) ^ 3 + X a ^ 5 + X b ^ 2).totalDegree ≤ 5 := by
-  have hab : (X a + X b : MvPolynomial σ ℝ).totalDegree ≤ 1 :=
-    (totalDegree_add _ _).trans (max_le (totalDegree_X _).le (totalDegree_X _).le)
-  refine (totalDegree_add _ _).trans (max_le ((totalDegree_add _ _).trans (max_le ?_ ?_)) ?_)
-  · exact (totalDegree_pow _ 3).trans ((Nat.mul_le_mul_left 3 hab).trans (by decide))
-  · exact (totalDegree_pow _ 5).trans
-      ((Nat.mul_le_mul_left 5 (totalDegree_X a).le).trans (by decide))
-  · exact (totalDegree_pow _ 2).trans
-      ((Nat.mul_le_mul_left 2 (totalDegree_X b).le).trans (by decide))
+private lemma example52_block_deg {σ : Type*} (a b : σ) {r : MvPolynomial σ ℝ}
+    (hr : r.totalDegree ≤ 5) :
+    ((X a + X b : MvPolynomial σ ℝ) ^ 3 + X a ^ 5 + X b ^ 2 + r).totalDegree ≤ 6 := by
+  have hX : ∀ z : σ, (X z : MvPolynomial σ ℝ).totalDegree ≤ 1 := fun z ↦ (totalDegree_X z).le
+  have h1 := (totalDegree_pow _ 3).trans (Nat.mul_le_mul_left 3 ((totalDegree_add _ _).trans
+    (max_le (hX a) (hX b))))
+  exact (totalDegree_add _ _).trans (max_le ((totalDegree_add _ _).trans (max_le ((totalDegree_add
+    _ _).trans (max_le (h1.trans (by omega)) (((totalDegree_pow _ 5).trans
+      (Nat.mul_le_mul_left 5 (hX a))).trans (by omega))))
+    (((totalDegree_pow _ 2).trans (Nat.mul_le_mul_left 2 (hX b))).trans (by omega))))
+    (hr.trans (by omega)))
 
 /-- Clique family `Δ₁ = {0,1,2}`, `Δ₂ = {2,3,4}`, `Δ₃ = {4,5,6}`, `Δ₄ = {6,7}` of Example 5.2. -/
-def example52Clique : Fin 4 → Finset (Fin 8)
+@[expose] def example52Clique : Fin 4 → Finset (Fin 8)
   | 0 => {0, 1, 2} | 1 => {2, 3, 4} | 2 => {4, 5, 6} | 3 => {6, 7}
 
-/-- The 8-variable degree-5 sparse copositive polynomial optimization problem of Example 5.2
-(`\label{ex:odd_degree_8}`). -/
-noncomputable def example52Problem : SparseCopositiveProblem 8 4 1 1 where
+/-- The 8-variable degree-5 sparse copositive polynomial optimization problem of Example 5.2. -/
+@[expose] noncomputable def example52Problem : SparseCopositiveProblem 8 4 1 1 where
   Δ := example52Clique
   f
     | 0 => (X ⟨0, by decide⟩ + X ⟨1, by decide⟩) ^ 3 + X ⟨0, by decide⟩ ^ 5 +
@@ -1373,7 +1387,7 @@ noncomputable def example52Problem : SparseCopositiveProblem 8 4 1 1 where
   A := Matrix.of fun _ j ↦ (j.1 + 1 : ℝ); b := ![1]
   C := Matrix.of fun _ j ↦ if Even j.1 then 1 else -1; d := ![0]
 
-/-- **Example 5.2 (`\label{ex:odd_degree_8}`)**: `example52Clique` is a clique cover, every
+/-- **Example 5.2**: `example52Clique` is a clique cover, every
 objective block `example52Problem.f i` is cop-SOS-convex, `example52Problem.initOrder ≤ 3`, and
 `example52Problem` is strictly feasible. -/
 theorem example52_isCopSOSConvex :
@@ -1385,7 +1399,7 @@ theorem example52_isCopSOSConvex :
       IsCopSOSConvex ((X a + X b : MvPolynomial (example52Clique i) ℝ) ^ 3 + X a ^ 5 + X b ^ 2) :=
     fun hab ↦ ((isCopSOSConvex_X_add_X_cube hab).add (isCopSOSConvex_X_pow _ 5)).add
       (isCopSOSConvex_X_pow _ 2)
-  refine ⟨fun j ↦ ?_, fun i ↦ ?_, ?_, ?_⟩
+  refine ⟨isCliqueCover_iff.mpr fun j ↦ ?_, fun i ↦ ?_, ?_, ?_⟩
   · fin_cases j <;> first
       | exact ⟨0, by decide⟩ | exact ⟨1, by decide⟩ | exact ⟨2, by decide⟩ | exact ⟨3, by decide⟩
   · dsimp only [example52Problem]; fin_cases i
@@ -1397,99 +1411,83 @@ theorem example52_isCopSOSConvex :
     rw [SparseCopositiveProblem.objective_def]; refine totalDegree_finsetSum_le fun i _ ↦ ?_
     have hsub : ∀ {i : Fin 4} (a b : example52Clique i),
         ((X a - X b : MvPolynomial (example52Clique i) ℝ) ^ 4).totalDegree ≤ 5 := fun a b ↦
-      (totalDegree_pow _ 4).trans ((Nat.mul_le_mul_left 4
-        ((totalDegree_sub _ _).trans (max_le (totalDegree_X _).le (totalDegree_X _).le))).trans
-        (by decide))
-    have hstep : ∀ {i : Fin 4} {a b : example52Clique i} {r : MvPolynomial (example52Clique i) ℝ},
-        r.totalDegree ≤ 5 →
-        (((X a + X b : MvPolynomial (example52Clique i) ℝ) ^ 3 + X a ^ 5 + X b ^ 2) +
-          r).totalDegree ≤ 2 * 3 := fun {i a b r} hr ↦
-      (totalDegree_add _ _).trans
-        (max_le ((totalDegree_example52_prefix_le a b).trans (by decide)) (hr.trans (by decide)))
+      (totalDegree_pow _ 4).trans ((Nat.mul_le_mul_left 4 ((totalDegree_sub _ _).trans
+        (max_le (totalDegree_X _).le (totalDegree_X _).le))).trans (by decide))
     rw [liftPoly_totalDegree]; dsimp only [example52Problem]; fin_cases i
-    · exact hstep (hsub (⟨1, by decide⟩ : example52Clique 0) ⟨2, by decide⟩)
-    · exact hstep (hsub (⟨3, by decide⟩ : example52Clique 1) ⟨4, by decide⟩)
-    · exact hstep (hsub (⟨5, by decide⟩ : example52Clique 2) ⟨6, by decide⟩)
-    · exact hstep ((totalDegree_pow (X (⟨7, by decide⟩ : example52Clique 3)) 3).trans
+    · exact example52_block_deg _ _ (hsub (⟨1, by decide⟩ : example52Clique 0) ⟨2, by decide⟩)
+    · exact example52_block_deg _ _ (hsub (⟨3, by decide⟩ : example52Clique 1) ⟨4, by decide⟩)
+    · exact example52_block_deg _ _ (hsub (⟨5, by decide⟩ : example52Clique 2) ⟨6, by decide⟩)
+    · exact example52_block_deg _ _ ((totalDegree_pow _ 3).trans
         ((Nat.mul_le_mul_left 3 (totalDegree_X _).le).trans (by decide)))
   · refine ⟨![7 / 96, 1 / 24, 1 / 24, 1 / 32, 1 / 32, 1 / 48, 1 / 48, 1 / 48],
-      by ext r; fin_cases r; simp [example52Problem, Matrix.mulVec, dotProduct,
-        Fin.sum_univ_eight]; norm_num,
-      fun r ↦ by fin_cases r; simp [example52Problem, Matrix.mulVec, dotProduct,
-        Fin.sum_univ_eight, Nat.even_iff]; norm_num,
-      fun j ↦ by fin_cases j <;> norm_num⟩
+      SparseCopositiveProblem.isStrictlyFeasible_iff.mpr
+        ⟨by ext r; fin_cases r; simp [example52Problem, Matrix.mulVec, dotProduct,
+            Fin.sum_univ_eight]; norm_num,
+          fun r ↦ by fin_cases r; simp [example52Problem, Matrix.mulVec, dotProduct,
+            Fin.sum_univ_eight, Nat.even_iff]; norm_num,
+          fun j ↦ by fin_cases j <;> norm_num⟩⟩
 
 /-- A polynomial `p ∈ ℝ[x_1, ..., x_n]` is *copositive* if `0 ≤ eval x p` on `ℝ_+^n`. -/
-def IsCopositiveForm {n : ℕ} (p : MvPolynomial (Fin n) ℝ) : Prop :=
+@[expose] def IsCopositiveForm {n : ℕ} (p : MvPolynomial (Fin n) ℝ) : Prop :=
   ∀ x : Fin n → ℝ, (∀ j, 0 ≤ x j) → 0 ≤ eval x p
-/-- Definitional formula for `Papers.«arxiv-2604.00180».IsCopositiveForm`. -/
+/-- Definitional formula for `Papers.arxiv_2604_00180.IsCopositiveForm`. -/
 theorem isCopositiveForm_def {n : ℕ} (p : MvPolynomial (Fin n) ℝ) :
     IsCopositiveForm p = (∀ x : Fin n → ℝ, (∀ j, 0 ≤ x j) → 0 ≤ eval x p) := rfl
-@[simp, grind =] theorem isCopositiveForm_iff {n : ℕ} {p : MvPolynomial (Fin n) ℝ} :
+@[grind =] theorem isCopositiveForm_iff {n : ℕ} {p : MvPolynomial (Fin n) ℝ} :
     IsCopositiveForm p ↔ ∀ x : Fin n → ℝ, (∀ j, 0 ≤ x j) → 0 ≤ eval x p := Iff.rfl
 /-- Homogeneous polynomial `𝒜(x) = ∑_{i_1, ..., i_d} 𝒜_{i_1 ... i_d} x_{i_1} ⋯ x_{i_d}`
-associated to a `d`th-order `n`-dimensional tensor `𝒜` (`\eqref{eq:ten2poly}`). -/
-noncomputable def tensorPoly {d n : ℕ} (A : (Fin d → Fin n) → ℝ) : MvPolynomial (Fin n) ℝ :=
+associated to a `d`th-order `n`-dimensional tensor `𝒜` (Eq. (5.3)). -/
+@[expose] noncomputable def tensorPoly {d n : ℕ} (A : (Fin d → Fin n) → ℝ) :
+    MvPolynomial (Fin n) ℝ :=
   ∑ idx : Fin d → Fin n, C (A idx) * ∏ k : Fin d, X (idx k)
-/-- Definitional formula for `Papers.«arxiv-2604.00180».tensorPoly`. -/
+/-- Definitional formula for `Papers.arxiv_2604_00180.tensorPoly`. -/
 theorem tensorPoly_def {d n : ℕ} (A : (Fin d → Fin n) → ℝ) :
     tensorPoly A = ∑ idx : Fin d → Fin n, C (A idx) * ∏ k : Fin d, X (idx k) := rfl
-/-- A tensor `𝒜` is *copositive* if `tensorPoly A` is copositive (`\eqref{eq:tensorcop}`). -/
-def IsCopositiveTensor {d n : ℕ} (A : (Fin d → Fin n) → ℝ) : Prop :=
+/-- A tensor `𝒜` is *copositive* if `tensorPoly A` is copositive (Eq. (5.4)). -/
+@[expose] def IsCopositiveTensor {d n : ℕ} (A : (Fin d → Fin n) → ℝ) : Prop :=
   IsCopositiveForm (tensorPoly A)
-/-- Definitional formula for `Papers.«arxiv-2604.00180».IsCopositiveTensor`. -/
+/-- Definitional formula for `Papers.arxiv_2604_00180.IsCopositiveTensor`. -/
 theorem isCopositiveTensor_def {d n : ℕ} (A : (Fin d → Fin n) → ℝ) :
     IsCopositiveTensor A = IsCopositiveForm (tensorPoly A) := rfl
 @[simp, grind =] theorem isCopositiveTensor_iff {d n : ℕ} {A : (Fin d → Fin n) → ℝ} :
     IsCopositiveTensor A ↔ IsCopositiveForm (tensorPoly A) := Iff.rfl
-/-- Standard-simplex problem `min { p(x) | ∑ j, x j = 1, x ≥ 0 }` (`\eqref{eq:tensorcop}`). -/
-noncomputable def simplexProblem {n : ℕ} (p : MvPolynomial (Fin n) ℝ) :
+/-- Standard-simplex problem `min { p(x) | ∑ j, x j = 1, x ≥ 0 }` (Eq. (5.4)). -/
+@[expose] noncomputable def simplexProblem {n : ℕ} (p : MvPolynomial (Fin n) ℝ) :
     SparseCopositiveProblem n 1 1 0 where
   Δ := fun _ ↦ Finset.univ
-  f := fun _ ↦ MvPolynomial.rename (fun j : Fin n ↦ (⟨j, Finset.mem_univ j⟩ :
-    (Finset.univ : Finset (Fin n)))) p
+  f := fun _ ↦ MvPolynomial.rename (fun j ↦ ⟨j, Finset.mem_univ j⟩) p
   A := Matrix.of fun _ _ ↦ 1; b := ![1]; C := 0; d := 0
 /-- The objective of `simplexProblem p` equals `p`. -/
 @[simp] theorem simplexProblem_objective {n : ℕ} (p : MvPolynomial (Fin n) ℝ) :
     (simplexProblem p).objective = p := by
   rw [SparseCopositiveProblem.objective_def, Fin.sum_univ_one]
-  refine MvPolynomial.funext fun x ↦ ?_
-  change eval x (liftPoly (Finset.univ : Finset (Fin n)) (MvPolynomial.rename _ p)) = eval x p
-  rw [eval_liftPoly, MvPolynomial.eval_rename]; rfl
-
-/-- **Simplex Equivalence for Copositive Forms and Tensors (`\eqref{eq:tensorcop}`)**: a homogeneous
+  exact MvPolynomial.funext fun x ↦ by
+    change eval x (liftPoly (Finset.univ : Finset (Fin n)) (MvPolynomial.rename _ p)) = eval x p
+    rw [eval_liftPoly, MvPolynomial.eval_rename]; simp [Function.comp_def]
+/-- **Simplex Equivalence for Copositive Forms and Tensors (Eq. (5.4))**: a homogeneous
 polynomial `p` of degree `d ≥ 1` is copositive iff `0 ≤ (simplexProblem p).optVal`. -/
 theorem isCopositiveForm_iff_simplexProblem_optVal_nonneg {n d : ℕ} (hd : 1 ≤ d)
     {p : MvPolynomial (Fin n) ℝ} (hp : p.IsHomogeneous d) :
     IsCopositiveForm p ↔ 0 ≤ (simplexProblem p).optVal := by
   rw [show (0 : EReal) = ((0 : ℝ) : EReal) from rfl, coe_le_optVal_iff]
   simp only [simplexProblem_objective, isCopositiveForm_iff]
-  refine ⟨fun hcop x hx ↦ hcop x hx.2.2, fun hsimp x hx ↦ ?_⟩
+  refine ⟨fun hcop x hx ↦ hcop x (SparseCopositiveProblem.isFeasible_iff.mp
+    (SparseCopositiveProblem.mem_feasibleSet_iff.mp hx)).2.2, fun hsimp x hx ↦ ?_⟩
   let s : ℝ := ∑ j : Fin n, x j
   rcases eq_or_lt_of_le (Finset.sum_nonneg fun j _ ↦ hx j) with hs0 | hs_pos
   · have hx0 : x = 0 := funext fun j ↦
       (Finset.sum_eq_zero_iff_of_nonneg fun j' _ ↦ hx j').mp hs0.symm j (Finset.mem_univ j)
-    subst hx0
-    have hd0 : d ≠ 0 := by omega
-    have hev0 : eval (0 : Fin n → ℝ) p = 0 := by
-      simpa only [zero_smul, smul_eq_mul, zero_pow hd0, zero_mul, mul_zero] using
-        MvPolynomial.IsHomogeneous.eval_smul hp (0 : ℝ) (0 : Fin n → ℝ)
-    exact hev0.ge
+    subst hx0; simpa only [zero_smul, smul_eq_mul, zero_pow (by omega : d ≠ 0), zero_mul,
+      mul_zero] using (MvPolynomial.IsHomogeneous.eval_smul hp (0 : ℝ) (0 : Fin n → ℝ)).ge
   · have hval := hsimp (s⁻¹ • x) <| by
       rw [SparseCopositiveProblem.mem_feasibleSet_iff, SparseCopositiveProblem.isFeasible_iff]
       refine ⟨by ext r; fin_cases r; simp [simplexProblem, Matrix.mulVec, dotProduct,
         ← Finset.mul_sum, s, inv_mul_cancel₀ hs_pos.ne'],
         fun r ↦ r.elim0, fun j ↦ mul_nonneg (inv_nonneg.mpr hs_pos.le) (hx j)⟩
     have hev : eval (s⁻¹ • x) p = s⁻¹ ^ d * eval x p := by
-      simpa only [smul_eq_mul, mul_comm (eval x p)] using
-        MvPolynomial.IsHomogeneous.eval_smul hp s⁻¹ x
-    rw [hev] at hval
-    have hmul := mul_nonneg (pow_pos hs_pos d).le hval
-    rw [← mul_assoc, ← mul_pow, mul_inv_cancel₀ hs_pos.ne', one_pow, one_mul] at hmul
-    exact hmul
-
+      simpa only [smul_eq_mul, mul_comm (eval x p)] using hp.eval_smul s⁻¹ x
+    rw [hev] at hval; have hmul := mul_nonneg (pow_pos hs_pos d).le hval
+    rwa [← mul_assoc, ← mul_pow, mul_inv_cancel₀ hs_pos.ne', one_pow, one_mul] at hmul
 end ExamplesAndTensors
-
 end Papers.arxiv_2604_00180
-
 end

@@ -47,7 +47,7 @@ Minimal Sufficient Statistics* (`arXiv:2603.10288`).
 
 ## Source correspondence
 
-Source file: `Cavalcante-Patriota.tex` (`arXiv:2603.10288v1`).
+Source file: `Cavalcante-Patriota.tex` (`arXiv:2603.10288v2`).
 
 - Definition (`\label{def:statistical_model}`): `IsStatisticalModel`, `iidSampleLaw`,
   `isProbabilityMeasure_iidSampleLaw`.

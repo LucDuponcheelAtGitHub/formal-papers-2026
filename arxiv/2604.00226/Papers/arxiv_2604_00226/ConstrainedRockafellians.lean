@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work): Adapted (AI-generated Lean 4
 formalization) from: Harbir Antil, Alonso J. Bustos, Sean P. Carney,
 Benjamín Venegas, "Risk-averse optimization under distributional
-uncertainty with Rockafellian relaxation", arXiv:2604.00226 (v1),
+uncertainty with Rockafellian relaxation", arXiv:2604.00226 (v2),
 https://arxiv.org/abs/2604.00226. Original paper copyright (c) 2026
 the author(s), licensed under CC BY 4.0
 (https://creativecommons.org/licenses/by/4.0/), provided without
@@ -15,20 +15,20 @@ See README.md. -/
 public import Mathlib.MeasureTheory.Function.LpSpace.Basic
 public import Mathlib.MeasureTheory.Integral.Lebesgue.Basic
 public import Papers.arxiv_2604_00226.CorruptedFormulation
-public import Papers.arxiv_2604_00226.Preliminaries
 public import Papers.arxiv_2604_00226.Smoothing
 public import Papers.arxiv_2604_00226.UncorruptedObjectives
 
 import Mathlib.MeasureTheory.Function.ConvergenceInMeasure
 import Mathlib.MeasureTheory.Integral.Lebesgue.DominatedConvergence
 import Mathlib.Topology.Instances.EReal.Lemmas
+import Papers.arxiv_2604_00226.Preliminaries
 
 /-!
 # Constrained Rockafellians and Convergence Helper Lemmas
 
 This module defines the `Z_ad`-constrained Rockafellian wrappers and shared analytical helper
 lemmas used across the weak-strong `Γ`-convergence, Mosco convergence, and Section 5 specialization
-proofs for Antil, Bustos, Carney, and Venegas (`arXiv:2604.00226v1`):
+proofs for Antil, Bustos, Carney, and Venegas (`arXiv:2604.00226v2`):
 
 1. Shared `EReal`, `ℝ≥0∞`, `liminf`, penalty-positivity, Borel measurability, dominated-convergence
    indicator, and `a.e.` subsequence extraction lemmas.
@@ -73,10 +73,8 @@ proofs for Antil, Bustos, Carney, and Venegas (`arXiv:2604.00226v1`):
 
 ## Source correspondence
 
-* `Preprint.tex` (`arXiv:2604.00226v1`),
-  `\label{eq:Rockafellian}`, `\label{eq:smoothed Rockafellian}`, and
-  `\label{eq:smoothed corrupted Rockafellian}` restricted to `Z_ad` for Section 4.4
-  (`\label{sec:weak-strong-Gamma-convergence}`) and Section 5 (`\label{sec:particular cases}`):
+* `Preprint.tex` (`arXiv:2604.00226v2`),
+  eq. (3.3), eq. (3.10), and eq. (4.10) restricted to `Z_ad` for Section 4.4 and Section 5:
   `Papers.«arxiv-2604.00226».uncorruptedRockafellianOn`,
   `Papers.«arxiv-2604.00226».smoothedRockafellianOn`,
   `Papers.«arxiv-2604.00226».smoothedCorruptedRockafellianOn`.

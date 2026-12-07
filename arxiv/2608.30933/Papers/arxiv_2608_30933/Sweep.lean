@@ -12,6 +12,7 @@ module
 -/
 
 public import Papers.arxiv_2608_30933.Termination
+public import Papers.arxiv_2608_30933.Updates
 
 import Mathlib.Algebra.Order.Star.Real
 
@@ -51,7 +52,7 @@ Anchored to Section 8 (`sections/s9_sweep.tex`):
   `sweepRepair_resume_eq_cold_optimal`, `sweepRepair_resume_infeasible_iff`.
 -/
 
-@[expose] public section
+public section
 
 open Matrix Set
 open scoped BigOperators
@@ -82,7 +83,7 @@ variable {n k : ℕ}
 noncomputable def sweepUnconstrainedMin (J : Matrix (Fin n) (Fin n) ℝ) (a : Fin n → ℝ) :
     Fin n → ℝ := J *ᵥ (Jᵀ *ᵥ a)
 lemma sweepUnconstrainedMin_def (J : Matrix (Fin n) (Fin n) ℝ) (a : Fin n → ℝ) :
-    sweepUnconstrainedMin J a = J *ᵥ (Jᵀ *ᵥ a) := rfl
+    sweepUnconstrainedMin J a = J *ᵥ (Jᵀ *ᵥ a) := by rfl
 @[simp, grind =] lemma sweepUnconstrainedMin_zero (J : Matrix (Fin n) (Fin n) ℝ) :
     sweepUnconstrainedMin J 0 = 0 := by simp [sweepUnconstrainedMin_def]
 
@@ -90,13 +91,13 @@ lemma sweepUnconstrainedMin_def (J : Matrix (Fin n) (Fin n) ℝ) (a : Fin n → 
 def sweepRho (A : Matrix (Fin n) (Fin k) ℝ) (bAct : Fin k → ℝ) (xu : Fin n → ℝ) : Fin k → ℝ :=
   bAct - Aᵀ *ᵥ xu
 lemma sweepRho_def (A : Matrix (Fin n) (Fin k) ℝ) (bAct : Fin k → ℝ) (xu : Fin n → ℝ) :
-    sweepRho A bAct xu = bAct - Aᵀ *ᵥ xu := rfl
+    sweepRho A bAct xu = bAct - Aᵀ *ᵥ xu := by rfl
 
 /-- Intermediate triangular solve $y = R^{-\top} \rho$ (`Rᵀ *ᵥ y = ρ`) in `eq:recover`. -/
 noncomputable def sweepY (R : Matrix (Fin k) (Fin k) ℝ) (rho : Fin k → ℝ) : Fin k → ℝ :=
   Rᵀ⁻¹ *ᵥ rho
 lemma sweepY_def (R : Matrix (Fin k) (Fin k) ℝ) (rho : Fin k → ℝ) :
-    sweepY R rho = Rᵀ⁻¹ *ᵥ rho := rfl
+    sweepY R rho = Rᵀ⁻¹ *ᵥ rho := by rfl
 @[simp, grind =] lemma sweepY_zero (R : Matrix (Fin k) (Fin k) ℝ) : sweepY R 0 = 0 := by
   simp [sweepY_def]
 
@@ -104,13 +105,13 @@ lemma sweepY_def (R : Matrix (Fin k) (Fin k) ℝ) (rho : Fin k → ℝ) :
 noncomputable def sweepX (hkn : k ≤ n) (J : Matrix (Fin n) (Fin n) ℝ) (xu : Fin n → ℝ)
     (y : Fin k → ℝ) : Fin n → ℝ := xu + splitJ1 hkn J *ᵥ y
 lemma sweepX_def (hkn : k ≤ n) (J : Matrix (Fin n) (Fin n) ℝ) (xu : Fin n → ℝ)
-    (y : Fin k → ℝ) : sweepX hkn J xu y = xu + splitJ1 hkn J *ᵥ y := rfl
+    (y : Fin k → ℝ) : sweepX hkn J xu y = xu + splitJ1 hkn J *ᵥ y := by rfl
 @[simp, grind =] lemma sweepX_zero_y (hkn : k ≤ n) (J : Matrix (Fin n) (Fin n) ℝ)
     (xu : Fin n → ℝ) : sweepX hkn J xu 0 = xu := by simp [sweepX_def]
 
 /-- Recovered working-set multipliers $u = R^{-1} y$ (`R *ᵥ u = y`) in `eq:recover`. -/
 noncomputable def sweepU (R : Matrix (Fin k) (Fin k) ℝ) (y : Fin k → ℝ) : Fin k → ℝ := R⁻¹ *ᵥ y
-lemma sweepU_def (R : Matrix (Fin k) (Fin k) ℝ) (y : Fin k → ℝ) : sweepU R y = R⁻¹ *ᵥ y := rfl
+lemma sweepU_def (R : Matrix (Fin k) (Fin k) ℝ) (y : Fin k → ℝ) : sweepU R y = R⁻¹ *ᵥ y := by rfl
 @[simp, grind =] lemma sweepU_zero (R : Matrix (Fin k) (Fin k) ℝ) : sweepU R 0 = 0 := by
   simp [sweepU_def]
 
@@ -244,7 +245,7 @@ theorem sweepHit_isKKTGI {hkn : k ≤ n} {G : Matrix (Fin n) (Fin n) ℝ} {mEq :
   let u := sweepU R y
   have hsol : IsSubproblemSol G a (C.submatrix id act) (b ∘ act) x u :=
     sweepRecover_isSubproblemSol h hR a (b ∘ act)
-  have hstate : IsDualActiveState mEq G a C b act x u := ⟨hsol, hu⟩
+  have hstate : IsDualActiveState mEq G a C b act x u := (isDualActiveState_iff).mpr ⟨hsol, hu⟩
   have hfeas : IsFeasibleGI mEq C b x := by
     rw [isFeasibleGI_iff_forall_constraintViolation_le_zero]
     intro i
@@ -296,7 +297,7 @@ noncomputable def sweepBad {m k : ℕ} (mEq : ℕ) (act : Fin k → Fin m) (u : 
 
 lemma sweepBad_def {m k : ℕ} (mEq : ℕ) (act : Fin k → Fin m) (u : Fin k → ℝ) :
     sweepBad mEq act u =
-      Finset.univ.filter (fun p : Fin k ↦ mEq ≤ (act p : ℕ) ∧ u p < 0) := rfl
+      Finset.univ.filter (fun p : Fin k ↦ mEq ≤ (act p : ℕ) ∧ u p < 0) := by rfl
 
 @[simp, grind =] lemma mem_sweepBad {m k : ℕ} {mEq : ℕ} {act : Fin k → Fin m} {u : Fin k → ℝ}
     {p : Fin k} : p ∈ sweepBad mEq act u ↔ mEq ≤ (act p : ℕ) ∧ u p < 0 :=
@@ -341,7 +342,7 @@ noncomputable def sweepRepair (mEq : ℕ) (C : Matrix (Fin n) (Fin m) ℝ) (b : 
       (sweepX hkn J (sweepUnconstrainedMin J a)
         (sweepY R (sweepRho (C.submatrix id act) (b ∘ act) (sweepUnconstrainedMin J a))))
       (sweepU R (sweepY R (sweepRho (C.submatrix id act) (b ∘ act)
-        (sweepUnconstrainedMin J a)))) 0 := rfl
+        (sweepUnconstrainedMin J a)))) 0 := by rfl
 
 /-- When every recovered working-set inequality multiplier is nonnegative, `sweepRepair` stops
 immediately in `0` passes. -/
@@ -397,7 +398,8 @@ private lemma sweepRepair_spec {mEq : ℕ} {G : Matrix (Fin n) (Fin n) ℝ}
   | 0, hkn, act, J, R, hinv, hR => by
     rw [sweepRepair_zero]
     exact ⟨Nat.add_zero 0, le_rfl, hinv, hR, hinv.isUnit_R_iff_injective.mp hR,
-      ⟨sweepRecover_isSubproblemSol hinv hR a (b ∘ act), fun p _ ↦ Fin.elim0 p⟩,
+      (isDualActiveState_iff).mpr
+        ⟨sweepRecover_isSubproblemSol hinv hR a (b ∘ act), fun p _ ↦ Fin.elim0 p⟩,
       Set.Subset.rfl⟩
   | k₀ + 1, hkn, act, J, R, hinv, hR => by
     let xu := sweepUnconstrainedMin J a
@@ -410,6 +412,7 @@ private lemma sweepRepair_spec {mEq : ℕ} {G : Matrix (Fin n) (Fin n) ℝ}
       dsimp only
       let pDrop : Fin (k₀ + 1) := (sweepBad mEq act u).min' hbad
       have hinv' := isGIInvariant_delete hkn hinv pDrop
+      rw [deleteCol_def] at hinv'
       have hR' := isUnit_deleteChaseR hkn hinv hR pDrop
       have ih := sweepRepair_spec (mEq := mEq) (b := b) (a := a) k₀ (Nat.le_of_succ_le hkn)
         (act ∘ pDrop.succAbove) (deleteChaseJ hkn J R pDrop) (deleteChaseR R pDrop) hinv' hR'
@@ -426,7 +429,8 @@ private lemma sweepRepair_spec {mEq : ℕ} {G : Matrix (Fin n) (Fin n) ℝ}
       rw [sweepRepair_eq_ready mEq C b a hkn act J R hu_nn]
       exact ⟨Nat.add_zero (k₀ + 1), Nat.zero_le _, hinv, hR,
         hinv.isUnit_R_iff_injective.mp hR,
-        ⟨sweepRecover_isSubproblemSol hinv hR a (b ∘ act), hu_nn⟩, Set.Subset.rfl⟩
+        (isDualActiveState_iff).mpr ⟨sweepRecover_isSubproblemSol hinv hR a (b ∘ act), hu_nn⟩,
+        Set.Subset.rfl⟩
 
 /-- **Proposition `prop:repair` (pass-count bound)**: `sweepRepair` stops after at most `k`
 downdate passes (with exact count `k' + passes = k`). -/
@@ -506,7 +510,8 @@ theorem sweepRepair_resume_eq_cold_optimal {mEq : ℕ} {G : Matrix (Fin n) (Fin 
     | step => rw [hrun] at hres_term; exact False.elim hres_term
     | infeasible =>
       rw [hrun] at hres_term
-      have hmem : xCold ∈ feasibleSetGI mEq C b := hcold_term.2.2.feasible
+      have hmem : xCold ∈ feasibleSetGI mEq C b :=
+        (mem_feasibleSetGI_iff).mpr hcold_term.2.2.feasible
       rw [hres_term] at hmem; exact False.elim hmem
     | optimal kWarm actWarm xWarm uWarm =>
       rw [hrun] at hres_term
@@ -537,7 +542,8 @@ theorem sweepRepair_resume_infeasible_iff {mEq : ℕ} {G : Matrix (Fin n) (Fin n
       rw [hrun] at hcold_term
       simp only [reduceCtorEq, false_iff]
       intro hemp
-      have hmem : xC ∈ feasibleSetGI mEq C b := hcold_term.2.2.feasible
+      have hmem : xC ∈ feasibleSetGI mEq C b :=
+        (mem_feasibleSetGI_iff).mpr hcold_term.2.2.feasible
       rw [hemp] at hmem; exact hmem
   cases hrep : sweepRepair mEq C b a k hkn act J R with
   | ready k' hk' act' J' R' x' u' passes =>
@@ -551,7 +557,8 @@ theorem sweepRepair_resume_infeasible_iff {mEq : ℕ} {G : Matrix (Fin n) (Fin n
         rw [hrun] at hres_term
         simp only [reduceCtorEq, false_iff]
         intro hemp
-        have hmem : xW ∈ feasibleSetGI mEq C b := hres_term.2.2.feasible
+        have hmem : xW ∈ feasibleSetGI mEq C b :=
+          (mem_feasibleSetGI_iff).mpr hres_term.2.2.feasible
         rw [hemp] at hmem; exact hmem
     exact ⟨hwarm_iff, hwarm_iff.trans hcold_iff.symm⟩
 
@@ -675,6 +682,7 @@ theorem sweep_repair_resume_witness :
     let pDrop := bad.min' hbad
     have hstep := sweepRepair_succ_of_nonempty 0 C b a₂ (Nat.le_succ 1) act J R hbad
     have hdel_inv := isGIInvariant_delete (Nat.le_succ 1) hinv pDrop
+    rw [deleteCol_def] at hdel_inv
     have hsub := hx_fin (act ∘ pDrop.succAbove) (deleteChaseJ (Nat.le_succ 1) J R pDrop)
       (deleteChaseR R pDrop) hdel_inv
     have h0 := sweepRepair_zero 0 C b a₂ (Nat.zero_le 2) (act ∘ pDrop.succAbove)
@@ -707,7 +715,8 @@ theorem sweep_repair_resume_witness :
   | step => rw [hrun] at hres_term; exact False.elim hres_term
   | infeasible =>
     rw [hrun] at hres_term
-    have hmem : (![(2 : ℝ), 1]) ∈ feasibleSetGI 0 C b := hopt_target.feasible
+    have hmem : (![(2 : ℝ), 1]) ∈ feasibleSetGI 0 C b :=
+      (mem_feasibleSetGI_iff).mpr hopt_target.feasible
     rw [hres_term] at hmem; exact False.elim hmem
   | optimal kW actW xW uW =>
     rw [hrun] at hres_term

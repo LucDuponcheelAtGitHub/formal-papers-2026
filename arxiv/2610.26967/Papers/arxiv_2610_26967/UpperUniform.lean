@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work): Adapted (AI-generated Lean 4
 formalization) from: Qixin Zhang, Shi Fu, Shengminjie Chen, Chao Qian, and
 Dacheng Tao, "When Weak Submodularity Meets Matroids: How Does Standard Greedy
-Behave?", arXiv:2610.26967 (v1), https://arxiv.org/abs/2610.26967v1. Original
+Behave?", arXiv:2610.26967 (v2), https://arxiv.org/abs/2610.26967v2. Original
 paper copyright (c) 2026 the author(s), licensed under CC BY 4.0
 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
 (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications:
@@ -22,7 +22,7 @@ import Mathlib.Analysis.Convex.Deriv
 # Uniform Upper Bound on Matroid-Constrained Weakly Submodular Greedy
 
 Formalization of Section 3.3 and Appendix A.7 of
-`Zhang_Greedy_Weak_Submodularity_arXiv.tex` (`arXiv:2610.26967v1`),
+`Zhang_Greedy_Weak_Submodularity_arXiv.tex` (`arXiv:2610.26967v2`),
 combining the power-mean upper bound (`UpperPower`), the harmonic-core upper bound
 (`UpperHarmonic`), and the universal `1 / 2` submodular bound into a single uniform upper bound on
 `greedyApproxRatio γ r` across all `0 < γ ≤ 1` and `r ≥ 2`:
@@ -43,7 +43,7 @@ combining the power-mean upper bound (`UpperPower`), the harmonic-core upper bou
 ## Source correspondence
 
 From `Zhang_Greedy_Weak_Submodularity_arXiv.tex`
-(`arXiv:2610.26967v1`):
+(`arXiv:2610.26967v2`):
 
 * Section 3.3, `\label{eq:uniform-upper}`:
   `greedyApproxRatio_le_uniform`.

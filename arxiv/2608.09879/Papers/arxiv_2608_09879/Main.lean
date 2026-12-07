@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Sebastian M. Cioabă, Abhay Jayarajan, M.
    Rajesh Kannan, Rahul Roy, "Maximizing the algebraic connectivity of graphs of given order and
-   size: a proof of a conjecture of Kolokolnikov", arXiv:2608.09879 (v1),
+   size: a proof of a conjecture of Kolokolnikov", arXiv:2608.09879 (v2),
    https://arxiv.org/abs/2608.09879. Original paper copyright (c) 2026 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -17,7 +17,7 @@ public import Papers.arxiv_2608_09879.StructuralCases
 public import Papers.arxiv_2608_09879.SchurFinal
 
 /-!
-# Main Theorem: Proof of Kolokolnikov's Conjecture for $n \ge 12$ (`arXiv:2608.09879v1`)
+# Main Theorem: Proof of Kolokolnikov's Conjecture for $n \ge 12$ (`arXiv:2608.09879v2`)
 
 This module states Kolokolnikov's conjecture (`Conjecture 1.1`, ) and assembles
 the structural, variational, and Schur-complement case analysis from `Preliminaries`,

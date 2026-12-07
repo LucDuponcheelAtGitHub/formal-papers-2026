@@ -40,7 +40,7 @@ import TauCeti.Probability.Distributions.MatrixNormal.Basic
 
 Provides reusable matrix-normal concentration, projection, $\chi^2$-divergence, and shift
 inequalities inside `Papers.arxiv_2605_09569` supporting the genuine-carrier refutation of
-literal Proposition 2 (`\label{prop_ada_ub}`, lines 450–455 of `arXiv:2605.09569v1`) in
+literal Proposition 2 (`\label{prop_ada_ub}`, lines 450–455 of `arXiv:2605.09569v2`) in
 `AdaptiveProp2Counterexample.lean`.
 
 ## Main declarations
@@ -56,7 +56,7 @@ literal Proposition 2 (`\label{prop_ada_ub}`, lines 450–455 of `arXiv:2605.095
 
 ## Source correspondence
 
-* Supports Section 3.1, Proposition 2 (`\label{prop_ada_ub}`, `arXiv:2605.09569v1` lines 450–455).
+* Supports Section 3.1, Proposition 2 (`\label{prop_ada_ub}`, `arXiv:2605.09569v2` lines 450–455).
 -/
 
 public section

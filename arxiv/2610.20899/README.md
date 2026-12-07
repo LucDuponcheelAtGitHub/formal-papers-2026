@@ -1,10 +1,12 @@
 # Enumerating Integral Points on Triangles in $\mathbb{R}^3$ (`arXiv:2610.20899`)
 
-Lean 4 formalization of *Enumerating Integral Points on Triangles in $\mathbb{R}^3$* by Max Aldrich, Daniel Gulbrandsen, and Clara Keddy (`arXiv:2610.20899v1`, submitted `2026-10-16`, updated `2026-10-19`).
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
+Lean 4 formalization of *Enumerating Integral Points on Triangles in $\mathbb{R}^3$* by Max Aldrich, Daniel Gulbrandsen, and Clara Keddy (`arXiv:2610.20899v2`, submitted `2026-10-16`, updated `2026-10-19`).
 
 ## Formalization Notes
 
-The notes below record six mathematical statement discrepancies encountered in the compiled LaTeX source `main.tex` (`arXiv:2610.20899v1`, submitted `2026-10-16`, updated `2026-10-19`), together with the corresponding compiling Lean counterexamples and sharp amended formulations.
+The notes below record six mathematical statement discrepancies encountered in the compiled LaTeX source `main.tex` (`arXiv:2610.20899v2`, submitted `2026-10-16`, updated `2026-10-19`), together with the corresponding compiling Lean counterexamples and sharp amended formulations.
 
 ---
 
@@ -85,7 +87,7 @@ The notes below record six mathematical statement discrepancies encountered in t
 - **Title**: *Enumerating Integral Points on Triangles in $\mathbb{R}^3$*
 - **Author(s)**: Max Aldrich, Daniel Gulbrandsen, Clara Keddy
 - **Copyright**: Copyright © 2026 Max Aldrich, Daniel Gulbrandsen, Clara Keddy (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2610.20899 (`arXiv:2610.20899v1`, submitted `2026-10-16`, updated `2026-10-19`); arXiv math.NT (2026)
+- **Source**: https://arxiv.org/abs/2610.20899 (`arXiv:2610.20899v2`, submitted `2026-10-16`, updated `2026-10-19`); arXiv math.NT (2026)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` are an AI-generated mathematical formalization adapted from the source preprint; six statement formulations from the compiled source are adjusted where mathematically required (documented in `## Formalization Notes`). No endorsement by or affiliation with the original authors or copyright holders is implied.

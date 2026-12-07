@@ -13,7 +13,6 @@ module
 public import Mathlib.Analysis.Calculus.ContDiff.Defs
 public import Mathlib.Analysis.Convex.Basic
 public import Papers.arxiv_2610_30382.Defs
-import all Papers.arxiv_2610_30382.Defs
 import PaperLib.Probability.IncreasingSubsequence.Asymptotics
 import Mathlib.Analysis.SpecialFunctions.Log.Deriv
 import Mathlib.Analysis.SpecialFunctions.Pow.Real
@@ -647,6 +646,7 @@ private lemma isProb_canonicalLuce {f : ℝ → ℝ} (hf_pos : ∀ t ∈ Ico (0 
   isProbabilityMeasure_luceMeasure fun i ↦ by
     have hn_pos : (0 : ℝ) < (n : ℝ) := Nat.cast_pos.mpr (Nat.pos_of_ne_zero (by
       rintro rfl; exact Fin.elim0 i))
+    rw [canonicalWeights_apply]
     exact hf_pos _ ⟨div_nonneg (Nat.cast_nonneg _) hn_pos.le,
       (div_lt_one hn_pos).mpr (by exact_mod_cast i.isLt)⟩
 
@@ -797,8 +797,10 @@ private lemma lln_variational_const_finite {f : ℝ → ℝ}
         (prod_mem_prod (Ioo_mem_nhdsLT zero_lt_one) (Ioo_mem_nhdsLT zero_lt_one))
         fun p hp ↦ ENNReal.ofReal_le_ofReal (hK_ab_le p.1 hp.1 p.2 hp.2)
     exact ne_top_of_le_ne_top ENNReal.ofReal_ne_top (le_of_tendsto hK_enn_tend h_ev)
-  have hKstar_eq : variationalConst f = (variationalConstENN (luceDensity f) 1 1).toReal :=
-    variationalConst_eq_toReal_of_continuousOn (continuousOn_luceDensity_Ioo_prod hρ_reg) hK_ne_top
+  have hKstar_eq : variationalConst f = (variationalConstENN (luceDensity f) 1 1).toReal := by
+    rw [variationalConst_def]
+    exact variationalConst_eq_toReal_of_continuousOn (continuousOn_luceDensity_Ioo_prod hρ_reg)
+      hK_ne_top
   exact ⟨hK_ne_top, hKstar_eq, by simpa only [← hKstar_eq] using hK_real_tend hK_ne_top⟩
 
 private lemma lln_continuous_model {f : ℝ → ℝ}
@@ -1340,9 +1342,12 @@ private lemma lln_luce_normalized {f : ℝ → ℝ}
       have hmem : ∀ i : Fin n, (i : ℝ) / (n : ℝ) ∈ Ico (0 : ℝ) 1 := fun i ↦
         ⟨div_nonneg (Nat.cast_nonneg _) hn_pos.le,
           (div_lt_one hn_pos).mpr (by exact_mod_cast i.isLt)⟩
-      have hanti : Antitone (canonicalWeights f n) := fun a b hab ↦
-        hf_anti (hmem a) (hmem b) (div_le_div_of_nonneg_right (Nat.cast_le.mpr hab) hn_pos.le)
-      have hpos : ∀ i : Fin n, 0 < canonicalWeights f n i := fun i ↦ hf_pos _ (hmem i)
+      have hanti : Antitone (canonicalWeights f n) := fun a b hab ↦ by
+        rw [canonicalWeights_apply, canonicalWeights_apply]
+        exact hf_anti (hmem a) (hmem b) (div_le_div_of_nonneg_right (Nat.cast_le.mpr hab) hn_pos.le)
+      have hpos : ∀ i : Fin n, 0 < canonicalWeights f n i := fun i ↦ by
+        rw [canonicalWeights_apply]
+        exact hf_pos _ (hmem i)
       exact div_le_div_of_nonneg_right (luceExpectedLIS_ge_uniformExpectedLis hanti hpos)
         (by positivity)
   have hσ_prob_K : @TendstoInProbConst (fun n ↦ Equiv.Perm (Fin n)) (fun _ ↦ ⊤)

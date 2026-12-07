@@ -74,7 +74,7 @@ proved under standard Lean axioms:
 ## Source correspondence
 
 - `Cullen_and_Woodall_numbers_in_Padovan_and_Perrin_sequences.tex`
-  (§2.3 `\label{def}`, §3.1 `\label{E5}`--`\label{E2}`, §4.1 `\label{E8}`--`\label{E4}`):
+  (§2.3 Definition 2.17, §3.1 Equations (3.3)–(3.5), §4.1 Equations (4.3)–(4.5)):
   Definition 2.17 Weil height formula, Galois conjugation nonvanishing arguments, logarithmic
   proximity inequalities, Matveev parameter bounds, and threshold elimination at
   $5.6 \times 10^{14}$ and $5.4 \times 10^{14}$.

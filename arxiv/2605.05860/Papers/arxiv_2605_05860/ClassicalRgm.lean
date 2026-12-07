@@ -50,8 +50,8 @@ and Sekitani (`arXiv:2605.05860v1`):
 
 ## Source correspondence
 
-- Section 3 (`\label{sec:model}`, `\label{P0}`–`\label{P8}`, `\label{minRM}`): classical RGM
-  definitions, frontier reductions, zero-output non-attainment, and `(SM)` failure.
+- Section 3 (Russell Graph Measure DEA Model, program `(minRM)`): classical RGM definitions,
+  frontier reductions, zero-output non-attainment, and `(SM)` failure.
 -/
 
 public section

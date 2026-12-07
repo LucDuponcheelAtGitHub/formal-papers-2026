@@ -7,7 +7,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Mahesh Godavarti, "Convergence of
-   Differential Entropies -- II", arXiv:2602.13493 (v1), https://arxiv.org/abs/2602.13493v1.
+   Differential Entropies -- II", arXiv:2602.13493 (v2), https://arxiv.org/abs/2602.13493v2.
    Original paper copyright (c) 2026 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -24,7 +24,7 @@ import Mathlib.Analysis.SpecialFunctions.Pow.Real
 # Separation Example: Barely-Superlinear Orlicz Criterion Strictly Weaker Than Any Fixed Exponent
 
 Formalizes Example 9 in Section 3 of
-Mahesh Godavarti, *Convergence of Differential Entropies -- II* (`arXiv:2602.13493v1`):
+Mahesh Godavarti, *Convergence of Differential Entropies -- II* (`arXiv:2602.13493v2`):
 
 * `orliczExampleLimit`, `orliczExampleDelta`, `orliczExampleDensity`: the `[0, 1]` spike-density
   sequence with spike height `e^n` on `[0, δ_n]`, where `δ_n = 1 / (n e^n log(1 + n))`, and

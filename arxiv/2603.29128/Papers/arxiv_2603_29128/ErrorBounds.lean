@@ -33,10 +33,10 @@ of `ADUCA` iterates, Lemma 4.1 (operator-extrapolation telescoping identity), an
 
 Read against `main.tex` (`arXiv:2603.29128v1`):
 
-- `\label{eq:merit-decomposition}` (`main.tex:893-898`): `meritPart1`, `meritPart2`,
+- `Eq. (4.1)` (`main.tex:893-898`): `meritPart1`, `meritPart2`,
   `meritFunc_eq_add_parts`, `aducaU_eq_proxLinearStep_concatDiag`, `aducaU_ne_top`.
-- `\label{lemma:op-correction}` (`main.tex:904-915`): `lemma_op_correction`.
-- `\label{lemma:update-merit-error}` (`main.tex:920-982`): `lemma_update_merit_error`.
+- Lemma 4.1 (`main.tex:904-915`): `lemma_op_correction`.
+- Lemma 4.2 (`main.tex:920-982`): `lemma_update_merit_error`.
 
 ## Formalization Notes
 
@@ -78,7 +78,7 @@ theorem meritPart2_def {E : Type*} [NormedAddCommGroup E] [InnerProductSpace ℝ
     meritPart2 g a fBar uIter u =
       a * (⟪fBar, uIter - u⟫_ℝ + (g uIter).toReal - (g u).toReal) := by rfl
 
-/-- Merit decomposition (`\label{eq:merit-decomposition}`, `main.tex:894`):
+/-- Merit decomposition (`Eq. (4.1)`, `main.tex:894`):
 $h_k(\mathbf{u}) = h_k^{(1)}(\mathbf{u}) + h_k^{(2)}(\mathbf{u})$. -/
 theorem meritFunc_eq_add_parts {E : Type*} [NormedAddCommGroup E] [InnerProductSpace ℝ E]
     (F : E → E) (g : E → EReal) (a : ℝ) (fBar uIter u : E) :
@@ -86,7 +86,7 @@ theorem meritFunc_eq_add_parts {E : Type*} [NormedAddCommGroup E] [InnerProductS
   rw [meritFunc_def, meritPart1_def, meritPart2_def, inner_sub_left]
   ring
 
-/-- Unified full-space proximal characterization of the `ADUCA` iterates (`\label{eq:uk}`,
+/-- Unified full-space proximal characterization of the `ADUCA` iterates (`Eq. (3.3)`,
 `main.tex:780, 805`): for all $k \ge 0$, $\mathbf{u}_{k+1}$ coincides with the full-space
 `proxLinearStep` with metric $\boldsymbol{\Lambda}$, step size $a_k$, linearized vector
 $\overline{\mathbf{F}}_k$, and prox-center $\mathbf{v}_k$. -/
@@ -116,7 +116,7 @@ theorem aducaU_ne_top {m : ℕ} {d : Fin m → ℕ}
 
 /-! ### Lemma 4.1 (Operator-Extrapolation Telescoping Identity) -/
 
-/-- **Lemma 4.1** (`\label{lemma:op-correction}`, `main.tex:904-915`):
+/-- **Lemma 4.1** (`main.tex:904-915`):
 decomposition of $h_k^{(1)}(\mathbf{u})$ into two telescoping inner products and a one-step
 increment inner product. -/
 theorem lemma_op_correction {m : ℕ} {d : Fin m → ℕ}
@@ -152,7 +152,7 @@ theorem lemma_op_correction {m : ℕ} {d : Fin m → ℕ}
 
 /-! ### Lemma 4.2 (Proximal Update Merit Bound) -/
 
-/-- **Lemma 4.2** (`\label{lemma:update-merit-error}`, `main.tex:920-982`):
+/-- **Lemma 4.2** (`main.tex:920-982`):
 upper bound on $h_k^{(2)}(\mathbf{u})$ combining the proximal three-point inequalities at
 steps $k$ and $k - 1$, affine-combination Mahalanobis norm identities, the strong-convexity
 step-size cap, and reverse Young's inequality. -/

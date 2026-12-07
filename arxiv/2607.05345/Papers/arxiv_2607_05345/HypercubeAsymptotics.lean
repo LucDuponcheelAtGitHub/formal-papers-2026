@@ -11,17 +11,19 @@ module
 -/
 
 public import Papers.arxiv_2607_05345.HypercubeSemigroup
+public import PaperLib.InformationTheory.KullbackLeibler.DivergenceBounds
 
+import Papers.arxiv_2607_05345.DivergenceAndInterpolation
 import TauCeti.Probability.Moments.Variance
 
 /-!
-# Hypercube Random Walk Total-Variation Bounds and Mixing-Time Asymptotics (`arXiv:2607.05345v1`)
+# Hypercube Random Walk Total-Variation Bounds and Mixing-Time Asymptotics (`arXiv:2607.05345v2`)
 
 Non-asymptotic Chebyshev Hamming-weight total-variation lower bounds, exact Pearson
 $\chi^2$-divergence, product $\chi^2$ total-variation upper bounds, and sharp
 $\frac{1}{4} \log n$ mixing-time asymptotics for the continuous-time random walk on
 `Fin n → Bool` (Example 1 in Francesco Pedrotti and Justin Salez, *The local product condition
-implies cutoff*, `arXiv:2607.05345v1`), under standard Lean axioms.
+implies cutoff*, `arXiv:2607.05345v2`), under standard Lean axioms.
 
 ## Main declarations
 
@@ -38,8 +40,8 @@ implies cutoff*, `arXiv:2607.05345v1`), under standard Lean axioms.
 
 ## Source correspondence
 
-In `main.tex` (`arXiv:2607.05345v1`):
-* Section 2, Example 1 (`\label{ex:cube}`, lines 231–248): quantitative mixing-time bounds and
+In `main.tex` (`arXiv:2607.05345v2`):
+* Section 2, Example 1 (lines 231–248): quantitative mixing-time bounds and
   divergence $\mathrm{t}_{\mathrm{mix}}(\varepsilon) \sim \frac{1}{4} \log n \to \infty$ feeding
   into the local product condition on `{0, 1}^n`.
 
@@ -48,7 +50,7 @@ In `main.tex` (`arXiv:2607.05345v1`):
 None.
 -/
 
-@[expose] public section
+public section
 
 open Filter MeasureTheory ProbabilityTheory Set
 open scoped ENNReal Topology ProbabilityTheory

@@ -2,7 +2,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Takara Sakai, Riki Kawase, "Coarse
    Preference Reporting in the Bottleneck Model: Approximate Strategyproofness and Efficiency",
-   arXiv:2606.17400, https://arxiv.org/abs/2606.17400v1. Original paper copyright (c) 2026 the
+   arXiv:2606.17400v1, https://arxiv.org/abs/2606.17400v1. Original paper copyright (c) 2026 the
    author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided
    without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
    Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
@@ -44,8 +44,7 @@ documenting four statement discrepancies in `arXiv:2606.17400v1` under standard 
 
 - `arXiv:2606.17400v1`, source statements `lem:FIFW`, `prop:continuous_SP`,
   `lem:width_smoothness`, and `lem:g_concavity`.
-- All four statement discrepancies are documented in `Papers/arxiv_2606_17400/README.md`
-  (`## Formalization Notes`).
+- All four statement discrepancies are documented in `README.md` (`## Formalization Notes`).
 -/
 
 namespace Papers.arxiv_2606_17400
@@ -53,7 +52,7 @@ namespace Papers.arxiv_2606_17400
 open Set MeasureTheory Filter
 open scoped BigOperators
 
-@[expose] public section
+public section
 
 /-! ### Private Calculus and Integration Helpers -/
 

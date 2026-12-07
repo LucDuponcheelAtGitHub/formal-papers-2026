@@ -21,22 +21,22 @@ import Mathlib.MeasureTheory.Integral.DominatedConvergence
 /-!
 # Normalization System and Explicit Laplace Transform Formula
 
-This module formalizes Equation `eq:normalization` and Theorem `thm:laplace` of Jules Flin,
+This module formalizes Equation (16) and Theorem 3.6 of Jules Flin,
 *Stationary Distribution of Brownian Motion in the Half-Plane with Two-sided Reflections*
-(`arXiv:2604.27951`), determining the unique proportionality constant in Proposition `prop:bvp_sol`
+(`arXiv:2604.27951v2`), determining the unique proportionality constant in Proposition 3.5
 from the stationary lateral mass linear system at the origin and deriving the explicit
 Cauchy-integral formulas for $\phi_\pm(x)$ both off and on the imaginary axis $i\mathbb{R}$.
 
 ## Main declarations
 
-* `lateral_mass_system`: Equation `eq:normalization` deriving the unique positive total masses
+* `lateral_mass_system`: Equation (16) deriving the unique positive total masses
   $\phi_\pm(0) = \pm\frac{\mu_1 - \mu_2 r_\mp}{r_- - r_+}$ from the Basic Adjoint Relationship.
 * `bvp_solution_constant_exists_unique`: existence and uniqueness of the proportionality constant
   relating $(\psi_+, \psi_-)$ to `canonicalBvpSolution`.
-* `explicit_laplace_off_imag`, `explicit_laplace_on_imag`: Theorem `thm:laplace` (a) and (b).
+* `explicit_laplace_off_imag`, `explicit_laplace_on_imag`: Theorem 3.6 (a) and (b).
 -/
 
-@[expose] public section
+public section
 
 noncomputable section
 
@@ -49,7 +49,7 @@ namespace Papers.arxiv_2604_27951
 
 section ExplicitLaplaceFormula
 
-/-- Normalization system at the origin (`\label{eq:normalization}`, `main.tex` lines 441--448):
+/-- Normalization system at the origin (Equation (16), `main.tex` lines 429--448):
 evaluating the kernel functional equation at $x = 0$, dividing by $y \neq 0$ and letting
 $y \to 0^-$, and evaluating at $y = 0$, dividing by $x = it \neq 0$ and letting $t \to 0$,
 yields the linear system
@@ -271,7 +271,7 @@ private lemma nhdsWithin_im_neg_neBot (t : ℝ) :
 
 /-- Existence and uniqueness of the proportionality constant $c \in \mathbb{C}$ relating the
 continuous BVP solution $(\psi_+, \psi_-)$ of a stationary measure triple to
-`canonicalBvpSolution` (Theorem `thm:laplace` setup). -/
+`canonicalBvpSolution` (Theorem 3.6 setup). -/
 theorem bvp_solution_constant_exists_unique {rPos rNeg mu1 mu2 : ℝ}
     (hrec : IsRecurrent rPos rNeg mu1 mu2)
     {πMeasure : Measure (ℝ × ℝ)} [IsProbabilityMeasure πMeasure]
@@ -391,11 +391,12 @@ theorem bvp_solution_constant_exists_unique {rPos rNeg mu1 mu2 : ℝ}
   have h0 : c' * canonicalBvpSolutionPos rPos rNeg mu1 mu2 0 =
       c * canonicalBvpSolutionPos rPos rNeg mu1 mu2 0 := by
     rw [← hc'_pos0 0, hc_pos_bdry 0]
+  rw [canonicalBvpSolutionPos_def] at h0
   exact mul_right_cancel₀ (Complex.exp_ne_zero _) h0
 
-/-! ### 2. Explicit Laplace Transform Formulas (Theorem `thm:laplace`) -/
+/-! ### 2. Explicit Laplace Transform Formulas (Theorem 3.6) -/
 
-/-- Theorem `thm:laplace` (a): explicit Cauchy-integral formulas for $\phi_+(x)$
+/-- Theorem 3.6 (a): explicit Cauchy-integral formulas for $\phi_+(x)$
 ($\mathrm{Re}(x) < 0$) and $\phi_-(x)$ ($\mathrm{Re}(x) > 0$) off the imaginary axis,
 with normalization $\phi_+(0) = \frac{\mu_1 - \mu_2 r_-}{r_- - r_+}$. -/
 theorem explicit_laplace_off_imag {rPos rNeg mu1 mu2 : ℝ}
@@ -436,7 +437,9 @@ theorem explicit_laplace_off_imag {rPos rNeg mu1 mu2 : ℝ}
     rw [psiPos_def, varphiPos_def] at h0
     simp only [Complex.ofReal_zero, zero_add, mul_zero] at h0
     rw [hphi0_eq] at h0
-    exact (eq_div_iff (Complex.exp_ne_zero _)).mpr h0.symm
+    have hne : canonicalBvpSolutionPos rPos rNeg mu1 mu2 0 ≠ 0 := by
+      rw [canonicalBvpSolutionPos_def]; exact Complex.exp_ne_zero _
+    exact (eq_div_iff hne).mpr h0.symm
   refine ⟨c, ⟨hc_val, ?_, ?_⟩, fun c' ⟨hc'_val, _, _⟩ ↦ hc'_val.trans hc_val.symm⟩
   · intro x hx
     set z : ℂ := -Complex.I * x
@@ -495,7 +498,7 @@ theorem explicit_laplace_off_imag {rPos rNeg mu1 mu2 : ℝ}
             canonicalBvpSolution rPos rNeg mu1 mu2 (-Complex.I * x) := by
           dsimp [z]; ring
 
-/-- Theorem `thm:laplace` (b): explicit Cauchy principal-value boundary formulas for
+/-- Theorem 3.6 (b): explicit Cauchy principal-value boundary formulas for
 $\phi_\pm(it)$ ($t \in \mathbb{R}$) along the imaginary axis $i\mathbb{R}$, featuring the
 half-index boundary factor $\exp\bigl(\pm\frac{1}{2}\log\widetilde{G}(t)\bigr)$ (whose square is
 $\widetilde{G}(t)^{\pm 1}$). -/
@@ -541,7 +544,9 @@ theorem explicit_laplace_on_imag {rPos rNeg mu1 mu2 : ℝ}
     rw [psiPos_def, varphiPos_def] at h0
     simp only [Complex.ofReal_zero, zero_add, mul_zero] at h0
     rw [hphi0_eq] at h0
-    exact (eq_div_iff (Complex.exp_ne_zero _)).mpr h0.symm
+    have hne : canonicalBvpSolutionPos rPos rNeg mu1 mu2 0 ≠ 0 := by
+      rw [canonicalBvpSolutionPos_def]; exact Complex.exp_ne_zero _
+    exact (eq_div_iff hne).mpr h0.symm
   refine ⟨c, ⟨hc_val, ?_, ?_⟩, fun c' ⟨hc'_val, _, _⟩ ↦ hc'_val.trans hc_val.symm⟩
   · intro t
     have hne_pow : ((t : ℂ) + Complex.I) ^ ((1 - vwAlpha rPos rNeg : ℝ) : ℂ) ≠ 0 :=

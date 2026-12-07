@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Leonard Boussioux, Alexandre Jacquillat,
    Ryne Reger, Jacob Wachspress, "Predictive and Prescriptive AI toward Optimizing Wildfire
-   Suppression", arXiv:2605.04510 (v1), https://arxiv.org/abs/2605.04510v1. Original paper copyright
+   Suppression", arXiv:2605.04510 (v2), https://arxiv.org/abs/2605.04510v2. Original paper copyright
    (c) 2026 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -27,7 +27,7 @@ robust-cut arc weights and Farkas dual-ray pricing (`priceCrewNegReducedCost`,
 `priceFireNegReducedCost`, `priceCrewRayViol`, `priceFireRayViol`), literal two-sided column
 generation (`twoSidedCG`, `twoSidedCG_none_iff`, Algorithm 1), and the alternating Step-1
 column-and-cut loop (`step1CGAndCuts`, `step1CGAndCuts_none_iff`, Algorithm 2 Steps 1.a–1.b) for
-`arXiv:2605.04510v1` under standard Lean axioms.
+`arXiv:2605.04510v2` under standard Lean axioms.
 
 ## Main definitions
 
@@ -50,7 +50,7 @@ column-and-cut loop (`step1CGAndCuts`, `step1CGAndCuts_none_iff`, Algorithm 2 St
 ## Source correspondence
 
 Corresponds to Section 5.1 (Algorithm 1), Section 5.2, Section 5.5 (Algorithm 2 Steps 1.a and
-1.b), and Appendix B.1 (Algorithms 3–5) of `main.tex` (`arXiv:2605.04510v1`).
+1.b), and Appendix B.1 (Algorithms 3–5) of `main.tex` (`arXiv:2605.04510v2`).
 
 ## Formalization notes
 

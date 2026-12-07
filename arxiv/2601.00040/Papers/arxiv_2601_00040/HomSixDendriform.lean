@@ -17,11 +17,11 @@ import Mathlib.Tactic.Abel
 import Mathlib.Tactic.FinCases
 
 /-!
-# Hom-Dendriform Actions and Hom-Six-Dendriform Algebras (`arXiv:2601.00040v1`, Section 3)
+# Hom-Dendriform Actions and Hom-Six-Dendriform Algebras (`arXiv:2601.00040v2`, Section 3)
 
 First half of Section 3 of Abdelkader Hamdouni, Imed Basdouri, Mariem Jendoubi, and Ahmed Zahari
 Abdou Damdji, *Splitting of operations for Hom-diassociative and Hom-triassociative Algebras*
-(`arXiv:2601.00040v1`, `Homquadri_six_dendriformVersion2.tex`):
+(`arXiv:2601.00040v2`, `Homquadri_six_dendriformVersion2.tex`):
 Hom-dendriform actions, semidirect products, homomorphic relative averaging operators, and
 Hom-six-dendriform algebras, morphisms, equivalences, subalgebras, and ideals. Hom-triassociative
 splitting, induced Hom-six-dendriform structures, and the quotient action theorem are in

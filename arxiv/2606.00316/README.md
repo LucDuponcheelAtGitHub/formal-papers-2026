@@ -1,5 +1,7 @@
 # High-level convexity for products of squared Euclidean distance functions (`arXiv:2606.00316`)
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 ## Formalization Notes
 
 Source formalized: `high_level_convexity_squared_distances__1_.tex` (`arXiv:2606.00316`, submitted `2026-05-29`).
@@ -17,7 +19,7 @@ No formalization notes or statement discrepancies were found in the compiled sta
 - **Title**: *High-level convexity for products of squared Euclidean distance functions*
 - **Author(s)**: Tudor Micu, Cornel Pintea, George C. Țurcaș
 - **Copyright**: Copyright © 2026 Tudor Micu, Cornel Pintea, George C. Țurcaș (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2606.00316 (`arXiv:2606.00316`, submitted 2026-05-29; staged source `high_level_convexity_squared_distances__1_.tex`; no separate versioned metadata file is present in the staged source); arXiv math.CA (2026)
+- **Source**: https://arxiv.org/abs/2606.00316 (`arXiv:2606.00316v1`, submitted 2026-05-29; staged source `high_level_convexity_squared_distances__1_.tex`; no separate versioned metadata file is present in the staged source); arXiv math.CA (2026)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` is an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.

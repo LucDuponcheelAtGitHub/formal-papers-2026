@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Jonathan Ponniah, "The Capacity of the
-   Relay Channel", arXiv:2609.15709 (v1), https://arxiv.org/abs/2609.15709. Original paper
+   Relay Channel", arXiv:2609.15709 (v2), https://arxiv.org/abs/2609.15709. Original paper
    copyright (c) 2026 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -22,7 +22,7 @@ import TauCeti.Probability.ProbabilityMassFunction.Finite
 Combines the lower bound `7 ≤ relayCapacity (coherentSwitchChannel 64)` and the single-letter
 rate upper bounds from `Papers/arxiv_2609_15709/SwitchChannelUpperBounds.lean` to prove the
 Case-2 formal disproof of Theorem 4 (`\label{theoremone}`, `mainresult.tex:133-136`) of
-`arXiv:2609.15709v1`, together with a standing-hypothesis non-vacuity witness, the literal
+`arXiv:2609.15709v2`, together with a standing-hypothesis non-vacuity witness, the literal
 eqs. (107)/(109) variant, and counterexamples to the Section 5 steps in
 `themainargumenttake2.tex:199,210,228-251`.
 
@@ -42,7 +42,7 @@ eqs. (107)/(109) variant, and counterexamples to the Section 5 steps in
 ## Source correspondence
 
 Refutes Theorem 4 (`\label{theoremone}`, `mainresult.tex:133-136`) and the Section 5 outer-bound
-steps (`themainargumenttake2.tex:199,210,228-251`) of `arXiv:2609.15709v1`.
+steps (`themainargumenttake2.tex:199,210,228-251`) of `arXiv:2609.15709v2`.
 -/
 
 public section

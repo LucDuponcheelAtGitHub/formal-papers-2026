@@ -1,7 +1,9 @@
 # On Sharp Estimates of Derivatives of Even Order in Sobolev Spaces (`arXiv:2606.22646`)
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Formalization in Lean 4 of T. A. Garmanova and I. A. Sheipak, *On Sharp Estimates of Derivatives
-of Even Order in Sobolev Spaces* (`arXiv:2606.22646`, source file
+of Even Order in Sobolev Spaces* (`arXiv:2606.22646v1`, source file
 `glob_max_1-ENG.tex`).
 
 ## Source & Attribution

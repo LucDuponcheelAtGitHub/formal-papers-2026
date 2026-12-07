@@ -10,7 +10,7 @@ public import Papers.arxiv_2601_07619.BinaryModelsAndInfluence
 # Network Inference via Cascades, Active Learning, and the Windmill Algorithm
 Formalization of Section 3.5 and Table 2 of Estrada, Glendinning, and Nugent (`arXiv:2601.07619`,
 `Manuscript.tex`, lines 637–674):
-1. Cascade network inference optimization (`\eqref{eq: network inference optimisation}`):
+1. Cascade network inference optimization (Eq. (34)):
    `IsPropagationTree`, `treeLogLikelihood`, `cascadeTreeScore`, `cascadeLogLikelihood`,
    `exists_max_cascadeLogLikelihood`, and `cascadeLogLikelihood_finThree_witness`.
 2. Active learning of general loopless digraphs (Table 2, Row 1): `ActiveQueryTree`,
@@ -62,8 +62,8 @@ Formalization of Section 3.5 and Table 2 of Estrada, Glendinning, and Nugent (`a
   `Papers.arxiv_2601_07619.complCycle6_passes_windmill`,
   `Papers.arxiv_2601_07619.windmillProtocol_complCycle6_eq_true`
 ## Source correspondence
-- `Manuscript.tex` (Section 3.5 ,
-  lines 637–674): `\eqref{eq: network inference optimisation}` (`cascadeLogLikelihood`,
+- `Manuscript.tex` (Section 3.5,
+  lines 637–674): Eq. (34) (`cascadeLogLikelihood`,
   `exists_max_cascadeLogLikelihood`), Table 2 Row 1 (`learnGeneralDigraph_eq`,
   `learnGeneralObsCount_le`, `learnGeneralIntCount_le`), Table 2 Row 2
   (`oddClique_balanced_split`, `oddCliqueProtocol`, `oddCliqueProtocol_eq_true_iff`,
@@ -72,7 +72,8 @@ Formalization of Section 3.5 and Table 2 of Estrada, Glendinning, and Nugent (`a
   `windmillProtocol_intCount_le`, `windmill_detects_missing_edge`).
 ## Formalization Notes
 In `Manuscript.tex` line 664: "Only cliques can complete a full
-rotation without running into any inconsistencies \cite{AAMAS24}." On `N = 6` (`k = 3`), the
+rotation without running into any inconsistencies [Chistikov–Estrada–Paterson–Turrini 2024]."
+On `N = 6` (`k = 3`), the
 triangular prism `complCycle6` (`K_6 \setminus C_6`) is not a clique (`complCycle6_ne_top`), yet
 every vertex flips under `majorityUpdate` for all 6 rotations of `windmillLabel 3`
 (`complCycle6_passes_windmill`, `windmillProtocol_complCycle6_eq_true`). The positive guarantee
@@ -83,7 +84,7 @@ public section
 namespace Papers.arxiv_2601_07619
 open Finset Function Relation
 /-- Decidability of adjacency in `G.toDigraph` inherited from `G : SimpleGraph V`. -/
-instance instDecidableRelToDigraph {V : Type*} (G : SimpleGraph V) [DecidableRel G.Adj] :
+scoped instance instDecidableRelToDigraph {V : Type*} (G : SimpleGraph V) [DecidableRel G.Adj] :
     DecidableRel G.toDigraph.Adj :=
   fun u v ↦ decidable_of_iff (G.Adj u v) (SimpleGraph.toDigraph_adj G u v).symm
 /-! ### 1. Cascade Network Inference Optimization (lines 644–650) -/

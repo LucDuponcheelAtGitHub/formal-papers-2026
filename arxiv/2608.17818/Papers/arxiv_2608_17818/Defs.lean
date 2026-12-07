@@ -10,18 +10,26 @@ and proofs translated and formalized in Lean 4; no endorsement by the original a
 implied. See README.md. -/
 
 public import PaperLib.Computability.Complexity.IndependentSet
-public import PaperLib.Computability.Complexity.PolynomialTime.Composition
+public import PaperLib.Computability.ParameterizedComplexity.Basic
+public import CslibFrontier.Computability.Complexity.Parameterized.WHierarchy.Clique
+public import CslibFrontier.Computability.Machines.Turing.MultiTape.Encodings.IntBinary
 public import Mathlib.Computability.PartrecCode
 public import Mathlib.Data.Matrix.Diagonal
 
+import CslibFrontier.Computability.Machines.Turing.MultiTape.Complexity.PolyTime.Basic
+import CslibFrontier.Computability.Machines.Turing.MultiTape.Complexity.PolyTime.DPi
+import CslibFrontier.Computability.Machines.Turing.MultiTape.Complexity.PolyTime.Finite
+import CslibFrontier.Computability.Machines.Turing.MultiTape.Complexity.PolyTime.List
+import CslibFrontier.Computability.Machines.Turing.MultiTape.Complexity.PolyTime.Nat
+import CslibFrontier.Computability.Machines.Turing.MultiTape.Complexity.PolyTime.Nat.Binary
+import CslibFrontier.Computability.Machines.Turing.MultiTape.Complexity.PolyTime.Option
+import CslibFrontier.Computability.Machines.Turing.MultiTape.Complexity.PolyTime.Plain
+import CslibFrontier.Computability.Machines.Turing.MultiTape.Internal.PolyTimeTermination
+import CslibFrontier.Computability.Machines.Turing.TM2.PolyTime
+import CslibFrontier.Computability.Machines.Turing.TM2.Simulation
 import Mathlib.Algebra.BigOperators.Fin
 import Mathlib.Tactic.Linarith
 import Mathlib.Tactic.Ring
-
-import all PaperLib.Computability.Complexity.KarpReduction.Basic
-import all PaperLib.Computability.Complexity.PolynomialTime.Basic
-import all PaperLib.Computability.Complexity.PolynomialTime.Composition
-import all PaperLib.Computability.Complexity.PolynomialTime.Defs
 
 /-!
 # Integer Linear and Quadratic Programming and Parameterized Complexity Preliminaries
@@ -39,12 +47,14 @@ by the Number of Variables* (`arXiv:2608.17818v1`, `main.tex`):
    version asking whether there exists $x \in \mathbb{Z}^n$ satisfying $x^T Q x + c^T x \le d$ and
    $Ax \le b$; the embedding of ILP into IQP (`ILPInstance.toIQP`); the maximum coefficient
    magnitude $\alpha$ (`maxCoeffAbs`); the separable concave condition (`IsSeparableConcave`); and
-   an injective finite-alphabet list encoding (`encodeIQPDecision`, `encodeIQPDecision_injective`).
+   an injective self-delimiting base-2 binary list encoding (`encodeIntToken`,
+   `encodeIQPDecision`, `encIQPDecision`, `encodeIQPDecision_injective`).
 3. **Parameterized Complexity (`ComputableInFPTTime`, `IsFPT`, `ParameterizedReduction`,
-   `IsW1Hard`)**: fixed-parameter tractable runtime $f(k) \cdot |x|^{O(1)}$ on multi-stack Turing
-   machines (`Turing.FinTM2`), parameterized reductions with computable parameter bounds
-   $k' \le g(k)$ and FPT running time, downward closure of `IsFPT` under `ParameterizedReduction`,
-   and upward transfer of `IsW1Hard` along `ParameterizedReduction`.
+   `IsW1Hard`)**: fixed-parameter tractable runtime $f(k) \cdot |x|^{O(1)}$ and parameterized
+   reductions reusing `PaperLib.Computability.ParameterizedComplexity.Basic`, together with
+   $\mathrm{W}[1]$-hardness defined via weft-1 bounded-depth circuits
+   (`Cslib.Complexity.WHard 1` / `Cslib.Complexity.W 1`) and `Cslib.Complexity.IndependentSet_wHard`
+   from `CslibFrontier`.
 
 ## Main declarations
 
@@ -55,10 +65,14 @@ by the Number of Variables* (`arXiv:2608.17818v1`, `main.tex`):
   `Papers.arxiv_2608_17818.ILPInstance.toIQP`,
   `Papers.arxiv_2608_17818.IQPInstance.maxCoeffAbs`,
   `Papers.arxiv_2608_17818.IQPInstance.IsSeparableConcave`.
-- **Canonical encoding**: `Papers.arxiv_2608_17818.encodeIntToken`,
+- **Canonical base-2 binary encoding**: `Papers.arxiv_2608_17818.encodeIntToken`,
+  `Papers.arxiv_2608_17818.length_encodeIntToken`,
   `Papers.arxiv_2608_17818.encodeIntToken_injective`,
   `Papers.arxiv_2608_17818.encodeIQPDecision`,
-  `Papers.arxiv_2608_17818.encodeIQPDecision_injective`.
+  `Papers.arxiv_2608_17818.encodeIQPDecision_injective`,
+  `Papers.arxiv_2608_17818.encIQPDecision`,
+  `Papers.arxiv_2608_17818.encFinGraph`,
+  `Papers.arxiv_2608_17818.encIndependentSet`.
 - **Parameterized complexity**: `Papers.arxiv_2608_17818.ComputableInFPTTime`,
   `Papers.arxiv_2608_17818.IsFPT`,
   `Papers.arxiv_2608_17818.ParameterizedReduction`,
@@ -67,7 +81,14 @@ by the Number of Variables* (`arXiv:2608.17818v1`, `main.tex`):
   `Papers.arxiv_2608_17818.ParameterizedReduction.trans`,
   `Papers.arxiv_2608_17818.IsFPT.of_parameterizedReduction`,
   `Papers.arxiv_2608_17818.IsW1Hard`,
-  `Papers.arxiv_2608_17818.IsW1Hard.of_parameterizedReduction`.
+  `Papers.arxiv_2608_17818.independentSet_isW1Hard`,
+  `Papers.arxiv_2608_17818.independentSetLanguage_isW1Hard`,
+  `Papers.arxiv_2608_17818.IsW1Hard.of_cslibFPTReducible`,
+  `Papers.arxiv_2608_17818.IsW1Hard.of_parameterizedReduction`,
+  `Papers.arxiv_2608_17818.IsW1Hard.of_polyTimeReduction`,
+  `Papers.arxiv_2608_17818.IsW1Hard.not_fpt_of_w1_ne_fpt`,
+  `Papers.arxiv_2608_17818.IsW1Hard.not_fpt_of_not_fpt_independentSet`,
+  `Papers.arxiv_2608_17818.IsW1Hard.not_isFPT`.
 
 ## Source correspondence
 
@@ -75,7 +96,7 @@ by the Number of Variables* (`arXiv:2608.17818v1`, `main.tex`):
   separable concave objectives (lines 168--170).
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2608_17818
 
@@ -103,7 +124,7 @@ structure ILPInstance where
 namespace ILPInstance
 
 /-- The linear objective function $c^T x = \sum_{j=1}^n c_j x_j$ of an ILP instance `P`. -/
-def objective (P : ILPInstance) (x : Fin P.numVars → ℤ) : ℤ :=
+@[expose] def objective (P : ILPInstance) (x : Fin P.numVars → ℤ) : ℤ :=
   dotProduct P.c x
 
 lemma objective_def (P : ILPInstance) (x : Fin P.numVars → ℤ) :
@@ -115,7 +136,7 @@ lemma objective_apply (P : ILPInstance) (x : Fin P.numVars → ℤ) :
 
 /-- Feasibility predicate $Ax \le b$ for an integer vector $x \in \mathbb{Z}^n$ in an ILP
 instance `P`. -/
-def IsFeasible (P : ILPInstance) (x : Fin P.numVars → ℤ) : Prop :=
+@[expose] def IsFeasible (P : ILPInstance) (x : Fin P.numVars → ℤ) : Prop :=
   ∀ i : Fin P.numConstraints, (P.A.mulVec x) i ≤ P.b i
 
 lemma isFeasible_def (P : ILPInstance) (x : Fin P.numVars → ℤ) :
@@ -129,7 +150,7 @@ instance instDecidablePredIsFeasible (P : ILPInstance) : DecidablePred P.IsFeasi
   fun x ↦ inferInstanceAs (Decidable (∀ i : Fin P.numConstraints, (P.A.mulVec x i) ≤ P.b i))
 
 /-- The feasible set $\{x \in \mathbb{Z}^n \mid Ax \le b\}$ of an ILP instance `P`. -/
-def feasibleSet (P : ILPInstance) : Set (Fin P.numVars → ℤ) :=
+@[expose] def feasibleSet (P : ILPInstance) : Set (Fin P.numVars → ℤ) :=
   {x | P.IsFeasible x}
 
 lemma feasibleSet_def (P : ILPInstance) :
@@ -141,7 +162,7 @@ lemma mem_feasibleSet_iff {P : ILPInstance} {x : Fin P.numVars → ℤ} :
 
 /-- An integer point $x \in \mathbb{Z}^n$ is an optimal solution to an ILP instance `P` if $x$ is
 feasible and minimizes $c^T x$ over all feasible integer vectors. -/
-def IsOptimal (P : ILPInstance) (x : Fin P.numVars → ℤ) : Prop :=
+@[expose] def IsOptimal (P : ILPInstance) (x : Fin P.numVars → ℤ) : Prop :=
   P.IsFeasible x ∧ ∀ x' : Fin P.numVars → ℤ, P.IsFeasible x' → P.objective x ≤ P.objective x'
 
 lemma isOptimal_def (P : ILPInstance) (x : Fin P.numVars → ℤ) :
@@ -184,7 +205,7 @@ structure IQPInstance where
 namespace IQPInstance
 
 /-- The quadratic objective function $x^T Q x + c^T x$ of an IQP instance `P`. -/
-def objective (P : IQPInstance) (x : Fin P.numVars → ℤ) : ℤ :=
+@[expose] def objective (P : IQPInstance) (x : Fin P.numVars → ℤ) : ℤ :=
   dotProduct x (P.Q.mulVec x) + dotProduct P.c x
 
 lemma objective_def (P : IQPInstance) (x : Fin P.numVars → ℤ) :
@@ -192,7 +213,7 @@ lemma objective_def (P : IQPInstance) (x : Fin P.numVars → ℤ) :
 
 /-- Feasibility predicate $Ax \le b$ for an integer vector $x \in \mathbb{Z}^n$ in an IQP
 instance `P`. -/
-def IsFeasible (P : IQPInstance) (x : Fin P.numVars → ℤ) : Prop :=
+@[expose] def IsFeasible (P : IQPInstance) (x : Fin P.numVars → ℤ) : Prop :=
   ∀ i : Fin P.numConstraints, (P.A.mulVec x) i ≤ P.b i
 
 lemma isFeasible_def (P : IQPInstance) (x : Fin P.numVars → ℤ) :
@@ -206,7 +227,7 @@ instance instDecidablePredIsFeasible (P : IQPInstance) : DecidablePred P.IsFeasi
   fun x ↦ inferInstanceAs (Decidable (∀ i : Fin P.numConstraints, (P.A.mulVec x i) ≤ P.b i))
 
 /-- The feasible set $\{x \in \mathbb{Z}^n \mid Ax \le b\}$ of an IQP instance `P`. -/
-def feasibleSet (P : IQPInstance) : Set (Fin P.numVars → ℤ) :=
+@[expose] def feasibleSet (P : IQPInstance) : Set (Fin P.numVars → ℤ) :=
   {x | P.IsFeasible x}
 
 lemma feasibleSet_def (P : IQPInstance) :
@@ -218,7 +239,7 @@ lemma mem_feasibleSet_iff {P : IQPInstance} {x : Fin P.numVars → ℤ} :
 
 /-- An integer point $x \in \mathbb{Z}^n$ is an optimal solution to an IQP instance `P` if $x$ is
 feasible and minimizes $x^T Q x + c^T x$ over all feasible integer vectors. -/
-def IsOptimal (P : IQPInstance) (x : Fin P.numVars → ℤ) : Prop :=
+@[expose] def IsOptimal (P : IQPInstance) (x : Fin P.numVars → ℤ) : Prop :=
   P.IsFeasible x ∧ ∀ x' : Fin P.numVars → ℤ, P.IsFeasible x' → P.objective x ≤ P.objective x'
 
 lemma isOptimal_def (P : IQPInstance) (x : Fin P.numVars → ℤ) :
@@ -234,7 +255,7 @@ lemma isOptimal_iff {P : IQPInstance} {x : Fin P.numVars → ℤ} :
 
 /-- `P.AttainsMinLe d` holds when `P` admits a feasible integer solution $x \in \mathbb{Z}^n$ with
 objective value $x^T Q x + c^T x \le d$. -/
-def AttainsMinLe (P : IQPInstance) (d : ℤ) : Prop :=
+@[expose] def AttainsMinLe (P : IQPInstance) (d : ℤ) : Prop :=
   ∃ x : Fin P.numVars → ℤ, P.IsFeasible x ∧ P.objective x ≤ d
 
 lemma attainsMinLe_def (P : IQPInstance) (d : ℤ) :
@@ -246,7 +267,7 @@ lemma attainsMinLe_iff {P : IQPInstance} {d : ℤ} :
 
 /-- The largest absolute value $\alpha = \max(\max_{i,j} |Q_{i,j}|, \max_{r,j} |A_{r,j}|)$ of the
 entries in the matrices $Q$ and $A$ of an IQP instance `P`. -/
-def maxCoeffAbs (P : IQPInstance) : ℕ :=
+@[expose] def maxCoeffAbs (P : IQPInstance) : ℕ :=
   max (Finset.univ.sup fun ij : Fin P.numVars × Fin P.numVars ↦ (P.Q ij.1 ij.2).natAbs)
     (Finset.univ.sup fun ij : Fin P.numConstraints × Fin P.numVars ↦ (P.A ij.1 ij.2).natAbs)
 
@@ -275,7 +296,7 @@ theorem natAbs_A_le_maxCoeffAbs (P : IQPInstance) (r : Fin P.numConstraints)
 with nonpositive diagonal entries ($Q_{i,i} \le 0$ for all $i$), so that
 $x^T Q x + c^T x = \sum_{i=1}^n (Q_{i,i} x_i^2 + c_i x_i)$ is a sum of univariate concave
 quadratic functions. -/
-def IsSeparableConcave (P : IQPInstance) : Prop :=
+@[expose] def IsSeparableConcave (P : IQPInstance) : Prop :=
   (∀ i j : Fin P.numVars, i ≠ j → P.Q i j = 0) ∧ ∀ i : Fin P.numVars, P.Q i i ≤ 0
 
 lemma isSeparableConcave_def (P : IQPInstance) :
@@ -322,7 +343,7 @@ end IQPInstance
 
 /-- Canonical embedding of an `ILPInstance` into an `IQPInstance` by setting $Q = 0$, witnessing
 that Integer Quadratic Programming generalizes Integer Linear Programming. -/
-def ILPInstance.toIQP (P : ILPInstance) : IQPInstance where
+@[expose] def ILPInstance.toIQP (P : ILPInstance) : IQPInstance where
   numVars := P.numVars
   numConstraints := P.numConstraints
   Q := 0
@@ -330,6 +351,9 @@ def ILPInstance.toIQP (P : ILPInstance) : IQPInstance where
   A := P.A
   c := P.c
   b := P.b
+
+lemma ILPInstance.toIQP_eq (P : ILPInstance) :
+    P.toIQP = ⟨P.numVars, P.numConstraints, 0, Matrix.isSymm_zero, P.A, P.c, P.b⟩ := rfl
 
 @[simp, grind =]
 lemma ILPInstance.toIQP_numVars (P : ILPInstance) : P.toIQP.numVars = P.numVars := rfl
@@ -347,7 +371,7 @@ lemma ILPInstance.toIQP_objective (P : ILPInstance) (x : Fin P.numVars → ℤ) 
 
 @[simp, grind =]
 lemma ILPInstance.toIQP_isFeasible_iff (P : ILPInstance) (x : Fin P.numVars → ℤ) :
-    P.toIQP.IsFeasible x ↔ P.IsFeasible x := Iff.rfl
+    P.toIQP.IsFeasible x ↔ P.IsFeasible x := by rfl
 
 /-- Every embedded ILP instance has a separable concave objective ($Q = 0$). -/
 theorem ILPInstance.toIQP_isSeparableConcave (P : ILPInstance) :
@@ -367,7 +391,7 @@ namespace IQPDecisionInstance
 
 /-- An integer vector $x \in \mathbb{Z}^n$ satisfies the IQP decision instance `I` if
 $x^T Q x + c^T x \le d$ and $Ax \le b$. -/
-def IsSatisfied (I : IQPDecisionInstance) (x : Fin I.numVars → ℤ) : Prop :=
+@[expose] def IsSatisfied (I : IQPDecisionInstance) (x : Fin I.numVars → ℤ) : Prop :=
   I.objective x ≤ I.d ∧ I.IsFeasible x
 
 lemma isSatisfied_def (I : IQPDecisionInstance) (x : Fin I.numVars → ℤ) :
@@ -383,7 +407,7 @@ instance instDecidablePredIsSatisfied (I : IQPDecisionInstance) :
 
 /-- `I.IsYes` holds if there exists an integer vector $x \in \mathbb{Z}^n$ satisfying
 $x^T Q x + c^T x \le d$ and $Ax \le b$. -/
-def IsYes (I : IQPDecisionInstance) : Prop :=
+@[expose] def IsYes (I : IQPDecisionInstance) : Prop :=
   ∃ x : Fin I.numVars → ℤ, I.IsSatisfied x
 
 lemma isYes_def (I : IQPDecisionInstance) :
@@ -394,7 +418,7 @@ lemma isYes_iff {I : IQPDecisionInstance} :
     I.IsYes ↔ ∃ x : Fin I.numVars → ℤ, I.objective x ≤ I.d ∧ I.IsFeasible x := Iff.rfl
 
 /-- Parameter of an IQP decision instance as studied in Theorem 1: the number of variables $n$. -/
-def numVarsParam (I : IQPDecisionInstance) : ℕ :=
+@[expose] def numVarsParam (I : IQPDecisionInstance) : ℕ :=
   I.numVars
 
 lemma numVarsParam_def (I : IQPDecisionInstance) : I.numVarsParam = I.numVars := rfl
@@ -407,7 +431,7 @@ end IQPDecisionInstance
 /-- The canonical **Integer Quadratic Programming decision language** (`iqpDecisionLanguage`):
 the set of IQP decision instances $(Q, A, c, b, d)$ for which there exists $x \in \mathbb{Z}^n$
 with $x^T Q x + c^T x \le d$ and $Ax \le b$. -/
-def iqpDecisionLanguage : Set IQPDecisionInstance :=
+@[expose] def iqpDecisionLanguage : Set IQPDecisionInstance :=
   {I | I.IsYes}
 
 lemma iqpDecisionLanguage_def :
@@ -424,44 +448,22 @@ theorem mem_iqpDecisionLanguage_iff_attainsMinLe (I : IQPDecisionInstance) :
     I ∈ iqpDecisionLanguage ↔ I.toIQPInstance.AttainsMinLe I.d := by
   simp only [mem_iqpDecisionLanguage_iff, IQPInstance.attainsMinLe_iff, and_comm]
 
-/-! ### Section 3: Injective Finite-Alphabet Encoding of `IQPDecisionInstance` -/
+/-! ### Section 3: Injective Base-2 Binary Finite-Alphabet Encoding of `IQPDecisionInstance` -/
 
-/-- Self-delimiting prefix-free Boolean encoding of an integer $z \in \mathbb{Z}$, consisting of
-the sign bit `decide (0 ≤ z)`, followed by `z.natAbs` copies of `true`, terminated by `false`. -/
-def encodeIntToken (z : ℤ) : List Bool :=
-  (decide (0 ≤ z) :: List.replicate z.natAbs true) ++ [false]
+/-- Self-delimiting prefix-free **base-2 binary** Boolean encoding of an integer $z \in \mathbb{Z}$:
+`Turing.MultiTapeTM.frame (Turing.MultiTapeTM.encIntBin z)`, framing the sign bit
+`decide (z < 0)` and the little-endian binary digits of `z.natAbs` in
+$2 \cdot \mathrm{size}(|z|) + 3$ bits ($O(\log(|z| + 2))$). -/
+@[expose] def encodeIntToken (z : ℤ) : List Bool :=
+  Turing.MultiTapeTM.frame (Turing.MultiTapeTM.encIntBin z)
 
 lemma encodeIntToken_def (z : ℤ) :
-    encodeIntToken z = (decide (0 ≤ z) :: List.replicate z.natAbs true) ++ [false] := rfl
+    encodeIntToken z = Turing.MultiTapeTM.frame (Turing.MultiTapeTM.encIntBin z) := rfl
 
 @[simp, grind =]
-lemma length_encodeIntToken (z : ℤ) : (encodeIntToken z).length = z.natAbs + 2 := by
-  simp [encodeIntToken]
-
-private lemma replicate_true_append_false_inj :
-    ∀ {n₁ n₂ : ℕ} {l₁ l₂ : List Bool},
-      List.replicate n₁ true ++ (false :: l₁) = List.replicate n₂ true ++ (false :: l₂) →
-        n₁ = n₂ ∧ l₁ = l₂
-  | 0, 0, _, _, h => ⟨rfl, List.cons.inj h |>.2⟩
-  | 0, _ + 1, _, _, h => by simp [List.replicate_succ] at h
-  | _ + 1, 0, _, _, h => by simp [List.replicate_succ] at h
-  | n₁ + 1, n₂ + 1, l₁, l₂, h => by
-    simp only [List.replicate_succ, List.cons_append, List.cons.injEq, true_and] at h
-    rcases replicate_true_append_false_inj h with ⟨hn, hl⟩
-    exact ⟨by omega, hl⟩
-
-private lemma int_eq_of_sign_and_natAbs {z₁ z₂ : ℤ}
-    (hsign : decide (0 ≤ z₁) = decide (0 ≤ z₂)) (habs : z₁.natAbs = z₂.natAbs) :
-    z₁ = z₂ := by
-  by_cases h₁ : 0 ≤ z₁
-  · have h₂ : 0 ≤ z₂ := by simpa [h₁] using hsign.symm
-    have e₁ := Int.natAbs_of_nonneg h₁
-    have e₂ := Int.natAbs_of_nonneg h₂
-    omega
-  · have h₂ : ¬ 0 ≤ z₂ := by simpa [h₁] using hsign.symm
-    have e₁ := Int.ofNat_natAbs_of_nonpos (le_of_lt (not_le.mp h₁))
-    have e₂ := Int.ofNat_natAbs_of_nonpos (le_of_lt (not_le.mp h₂))
-    omega
+lemma length_encodeIntToken (z : ℤ) : (encodeIntToken z).length = 2 * z.natAbs.size + 3 := by
+  rw [encodeIntToken, Turing.MultiTapeTM.length_frame, Turing.MultiTapeTM.length_encIntBin]
+  ring
 
 /-- Prefix-code property of `encodeIntToken`: `encodeIntToken z₁ ++ l₁ = encodeIntToken z₂ ++ l₂`
 if and only if `z₁ = z₂` and `l₁ = l₂`. -/
@@ -469,9 +471,8 @@ theorem encodeIntToken_append_inj {z₁ z₂ : ℤ} {l₁ l₂ : List Bool} :
     encodeIntToken z₁ ++ l₁ = encodeIntToken z₂ ++ l₂ ↔ z₁ = z₂ ∧ l₁ = l₂ := by
   constructor
   · intro h
-    simp only [encodeIntToken, List.cons_append, List.append_assoc, List.cons.injEq] at h
-    rcases replicate_true_append_false_inj h.2 with ⟨habs, hl⟩
-    exact ⟨int_eq_of_sign_and_natAbs h.1 habs, hl⟩
+    rcases Turing.MultiTapeTM.frame_append_inj h with ⟨henc, hl⟩
+    exact ⟨Turing.MultiTapeTM.encIntBin.injective henc, hl⟩
   · rintro ⟨rfl, rfl⟩; rfl
 
 /-- `encodeIntToken` is injective on `ℤ`. -/
@@ -534,10 +535,10 @@ private lemma matrix_flatMap_encodeIntToken_append_inj {R C : ℕ}
   rcases rows_flatMap_encodeIntToken_append_inj (List.finRange R) M₁ M₂ h with ⟨hM, hl⟩
   exact ⟨Matrix.ext fun i j ↦ congrFun (hM i (List.mem_finRange i)) j, hl⟩
 
-/-- Canonical finite-alphabet encoding of an `IQPDecisionInstance` as a self-delimiting Boolean
-bitstring (`List Bool`), serializing `numVars`, `numConstraints`, `d`, `Q`, `c`, `A`, and `b`
-in row-major order via `encodeIntToken`. -/
-def encodeIQPDecision (I : IQPDecisionInstance) : List Bool :=
+/-- Canonical base-2 binary finite-alphabet encoding of an `IQPDecisionInstance` as a
+self-delimiting Boolean bitstring (`List Bool`), serializing `numVars`, `numConstraints`, `d`,
+`Q`, `c`, `A`, and `b` in row-major order via `encodeIntToken`. -/
+@[expose] def encodeIQPDecision (I : IQPDecisionInstance) : List Bool :=
   encodeIntToken (I.numVars : ℤ) ++
     encodeIntToken (I.numConstraints : ℤ) ++
     encodeIntToken I.d ++
@@ -584,180 +585,42 @@ theorem encodeIQPDecision_injective : Function.Injective encodeIQPDecision := by
   subst hb
   rfl
 
-/-! ### Section 4: Parameterized Complexity and Parameterized Reductions -/
+/-- Bundled binary embedding `IQPDecisionInstance ↪ List Bool` for `Cslib.Complexity`
+parameterized complexity predicates. -/
+@[expose] def encIQPDecision : IQPDecisionInstance ↪ List Bool :=
+  ⟨encodeIQPDecision, encodeIQPDecision_injective⟩
 
-/-- Sequential composition of two underlying `Turing.TM2ComputableAux` multi-stack Turing
-machines over a finite intermediate alphabet `βΓ`. -/
-private noncomputable def compTM2Aux {αΓ βΓ γΓ : Type}
-    (M₁ : TM2ComputableAux αΓ βΓ) (M₂ : TM2ComputableAux βΓ γΓ) :
-    TM2ComputableAux αΓ γΓ :=
-  let dummy₁ : TM2ComputableInPolyTime
-      (fun _ : Empty ↦ ([] : List αΓ)) (fun _ : Empty ↦ ([] : List βΓ)) id :=
-    { toTM2ComputableAux := M₁, time := 0, outputsFun := fun x ↦ Empty.elim x }
-  let dummy₂ : TM2ComputableInPolyTime
-      (fun _ : Empty ↦ ([] : List βΓ)) (fun _ : Empty ↦ ([] : List γΓ)) id :=
-    { toTM2ComputableAux := M₂, time := 0, outputsFun := fun x ↦ Empty.elim x }
-  (dummy₁.comp dummy₂).toTM2ComputableAux
+@[simp, grind =]
+lemma encIQPDecision_apply (I : IQPDecisionInstance) :
+    encIQPDecision I = encodeIQPDecision I := rfl
 
-private theorem compTM2Aux_outputsInTime {α β γ αΓ βΓ γΓ : Type}
-    (ea : α → List αΓ) (eb : β → List βΓ) (ec : γ → List γΓ)
-    (f : α → β) (g : β → γ)
-    (M₁ : TM2ComputableAux αΓ βΓ) (M₂ : TM2ComputableAux βΓ γΓ)
-    (x : α) (t₁ t₂ : ℕ)
-    (h₁ : TM2OutputsInTime M₁.tm ((ea x).map M₁.inputAlphabet.invFun)
-      (some ((eb (f x)).map M₁.outputAlphabet.invFun)) t₁)
-    (h₂ : TM2OutputsInTime M₂.tm ((eb (f x)).map M₂.inputAlphabet.invFun)
-      (some ((ec (g (f x))).map M₂.outputAlphabet.invFun)) t₂) :
-    Nonempty
-      (TM2OutputsInTime (compTM2Aux M₁ M₂).tm
-        ((ea x).map (compTM2Aux M₁ M₂).inputAlphabet.invFun)
-        (some ((ec (g (f x))).map (compTM2Aux M₁ M₂).outputAlphabet.invFun))
-        (t₁ + 2 * ((ea x).length + M₁.tm.stepPushBound * t₁) + 2 + t₂)) := by
-  let SubX := {a : α // a = x}
-  let SubY := {b : β // b = f x}
-  let P₁ : TM2ComputableInPolyTime (fun a : SubX ↦ ea a.1) (fun b : SubY ↦ eb b.1)
-      (fun a : SubX ↦ ⟨f a.1, congrArg f a.2⟩) :=
-    { toTM2ComputableAux := M₁
-      time := Polynomial.C t₁
-      outputsFun := fun ⟨a, ha⟩ ↦ by subst ha; simpa using h₁ }
-  let P₂ : TM2ComputableInPolyTime (fun b : SubY ↦ eb b.1) ec (fun b : SubY ↦ g b.1) :=
-    { toTM2ComputableAux := M₂
-      time := Polynomial.C t₂
-      outputsFun := fun ⟨b, hb⟩ ↦ by subst hb; simpa using h₂ }
-  have hout := (P₁.comp P₂).outputsFun ⟨x, rfl⟩
-  have haux : (P₁.comp P₂).toTM2ComputableAux = compTM2Aux M₁ M₂ := by
-    refine congrArg (fun m ↦
-      ({ tm := { (compTM2Aux M₁ M₂).tm with m := m }
-         inputAlphabet := M₁.inputAlphabet
-         outputAlphabet := M₂.outputAlphabet } : TM2ComputableAux αΓ γΓ)) ?_
-    funext l
-    rcases l with ((l | l) | (_ | _)) <;> rfl
-  have htime : (P₁.comp P₂).time.eval (ea x).length =
-      t₁ + 2 * ((ea x).length + M₁.tm.stepPushBound * t₁) + 2 + t₂ := by
-    change (Polynomial.C t₁ +
-      Polynomial.C 2 * (Polynomial.X + Polynomial.C M₁.tm.stepPushBound * Polynomial.C t₁) +
-      Polynomial.C 2 +
-      (Polynomial.C t₂).comp
-        (Polynomial.X + Polynomial.C M₁.tm.stepPushBound * Polynomial.C t₁)).eval
-      (ea x).length = _
-    simp
-  change TM2OutputsInTime (P₁.comp P₂).toTM2ComputableAux.tm
-    ((ea x).map (P₁.comp P₂).toTM2ComputableAux.inputAlphabet.invFun)
-    (some ((ec (g (f x))).map (P₁.comp P₂).toTM2ComputableAux.outputAlphabet.invFun))
-    ((P₁.comp P₂).time.eval (ea x).length) at hout
-  rw [haux, htime] at hout
-  exact ⟨hout⟩
+/-! ### Section 4: Parameterized Complexity and Weft-1 Circuit $\mathrm{W}[1]$-Hardness -/
 
-/-- Cumulative sum bound `cumSumBound f k = ∑ i ∈ Finset.range (k + 1), f i + 1`, providing a
-monotone positive computable upper bound on `f : ℕ → ℕ`. -/
-def cumSumBound (f : ℕ → ℕ) : ℕ → ℕ
-  | 0 => f 0 + 1
-  | k + 1 => cumSumBound f k + f (k + 1)
-
-lemma le_cumSumBound (f : ℕ → ℕ) {j k : ℕ} (hjk : j ≤ k) : f j ≤ cumSumBound f k := by
-  induction k with
-  | zero =>
-    obtain rfl : j = 0 := by omega
-    simp [cumSumBound]
-  | succ k ih =>
-    by_cases h : j ≤ k
-    · exact (ih h).trans (by simp [cumSumBound])
-    · obtain rfl : j = k + 1 := by omega
-      simp [cumSumBound]
-
-lemma one_le_cumSumBound (f : ℕ → ℕ) (k : ℕ) : 1 ≤ cumSumBound f k := by
-  induction k with
-  | zero => simp [cumSumBound]
-  | succ k ih => simp [cumSumBound]; omega
-
-private lemma computable_add {α : Type*} [Primcodable α] {f g : α → ℕ}
-    (hf : Computable f) (hg : Computable g) :
-    Computable (fun x ↦ f x + g x) :=
-  Primrec.nat_add.to_comp.comp hf hg
-
-private lemma computable_mul {α : Type*} [Primcodable α] {f g : α → ℕ}
-    (hf : Computable f) (hg : Computable g) :
-    Computable (fun x ↦ f x * g x) :=
-  Primrec.nat_mul.to_comp.comp hf hg
-
-lemma computable_cumSumBound {f : ℕ → ℕ} (hf : Computable f) :
-    Computable (cumSumBound f) := by
-  have hh : Computable₂ (fun (_ : ℕ) (p : ℕ × ℕ) ↦ p.2 + f (p.1 + 1)) :=
-    computable_add (Computable.snd.comp Computable.snd)
-      (hf.comp (computable_add (Computable.fst.comp Computable.snd) (Computable.const 1)))
-  have hcomp : Computable (fun k : ℕ ↦
-      Nat.rec (motive := fun _ ↦ ℕ) (f 0 + 1) (fun i acc ↦ acc + f (i + 1)) k) :=
-    Computable.nat_rec Computable.id (Computable.const (f 0 + 1)) hh
-  have heq : (fun k : ℕ ↦
-      Nat.rec (motive := fun _ ↦ ℕ) (f 0 + 1) (fun i acc ↦ acc + f (i + 1)) k) =
-      cumSumBound f := by
-    funext k
-    induction k with
-    | zero => rfl
-    | succ k ih => simp [cumSumBound, ← ih]
-  rwa [heq] at hcomp
-
-/-- **Fixed-Parameter Tractable (FPT) time computability**: a map `R : α → β` is computable in
-time $f(k) \cdot |x|^{O(1)}$ relative to encodings `(ea, eb)` and parameter `param : α → ℕ` if
-there exist a computable function `f : ℕ → ℕ`, a polynomial `p : Polynomial ℕ`, and a multi-stack
-Turing machine `M : TM2ComputableAux αΓ βΓ` that halts and outputs `eb (R x)` on every input
-`x : α` in at most `f (param x) * p.eval (ea x).length` steps. -/
-def ComputableInFPTTime {α β αΓ βΓ : Type} (ea : α → List αΓ) (param : α → ℕ)
+/-- **Fixed-Parameter Tractable (FPT) time computability** (`PaperLib`'s
+`Computability.ComputableInFPTTime`): a map `R : α → β` is computable in time
+$f(k) \cdot |x|^{O(1)}$ relative to encodings `(ea, eb)` and parameter `param : α → ℕ` for a
+computable function $f : \mathbb{N} \to \mathbb{N}$. -/
+abbrev ComputableInFPTTime {α β αΓ βΓ : Type} (ea : α → List αΓ) (param : α → ℕ)
     (eb : β → List βΓ) (R : α → β) : Prop :=
-  ∃ (f : ℕ → ℕ) (p : Polynomial ℕ) (M : TM2ComputableAux αΓ βΓ),
-    Computable f ∧
-      ∀ x : α,
-        Nonempty
-          (TM2OutputsInTime M.tm
-            ((ea x).map M.inputAlphabet.invFun)
-            (some ((eb (R x)).map M.outputAlphabet.invFun))
-            (f (param x) * p.eval (ea x).length))
+  _root_.Computability.ComputableInFPTTime ea eb param R
 
 lemma computableInFPTTime_def {α β αΓ βΓ : Type} (ea : α → List αΓ) (param : α → ℕ)
     (eb : β → List βΓ) (R : α → β) :
     ComputableInFPTTime ea param eb R =
-      (∃ (f : ℕ → ℕ) (p : Polynomial ℕ) (M : TM2ComputableAux αΓ βΓ),
-        Computable f ∧
-          ∀ x : α,
-            Nonempty
-              (TM2OutputsInTime M.tm
-                ((ea x).map M.inputAlphabet.invFun)
-                (some ((eb (R x)).map M.outputAlphabet.invFun))
-                (f (param x) * p.eval (ea x).length))) := rfl
+      _root_.Computability.ComputableInFPTTime ea eb param R := rfl
 
-@[simp, grind =]
 lemma computableInFPTTime_iff {α β αΓ βΓ : Type} {ea : α → List αΓ} {param : α → ℕ}
     {eb : β → List βΓ} {R : α → β} :
     ComputableInFPTTime ea param eb R ↔
-      ∃ (f : ℕ → ℕ) (p : Polynomial ℕ) (M : TM2ComputableAux αΓ βΓ),
-        Computable f ∧
-          ∀ x : α,
-            Nonempty
-              (TM2OutputsInTime M.tm
-                ((ea x).map M.inputAlphabet.invFun)
-                (some ((eb (R x)).map M.outputAlphabet.invFun))
-                (f (param x) * p.eval (ea x).length)) := Iff.rfl
+      _root_.Computability.ComputableInFPTTime ea eb param R := Iff.rfl
 
 /-- Every polynomial-time computable function (`ComputableInPolyTime ea eb R`) runs in FPT time
-$f(k) \cdot |x|^{O(1)}$ (with constant factor $f(k) = 1$) with respect to any parameter
-`param : α → ℕ`. -/
+$f(k) \cdot |x|^{O(1)}$ with respect to any parameter `param : α → ℕ`. -/
 theorem ComputableInPolyTime.computableInFPTTime {α β αΓ βΓ : Type}
     {ea : α → List αΓ} {eb : β → List βΓ} {R : α → β}
     (hR : ComputableInPolyTime ea eb R) (param : α → ℕ) :
-    ComputableInFPTTime ea param eb R := by
-  rcases computableInPolyTime_iff.mp hR with ⟨M⟩
-  refine ⟨fun _ ↦ 1, M.time, M.toTM2ComputableAux,
-    (Computable.const 1 : Computable (fun _ : ℕ ↦ (1 : ℕ))), fun x ↦ ⟨?_⟩⟩
-  simpa using M.outputsFun x
-
-private lemma add4_mul_le_mul_add4 (a₁ a₂ a₃ a₄ b₁ b₂ b₃ b₄ : ℕ) :
-    a₁ * b₁ + a₂ * b₂ + a₃ * b₃ + a₄ * b₄ ≤
-      (a₁ + a₂ + a₃ + a₄) * (b₁ + b₂ + b₃ + b₄) := by
-  calc a₁ * b₁ + a₂ * b₂ + a₃ * b₃ + a₄ * b₄
-      ≤ a₁ * (b₁ + b₂ + b₃ + b₄) + a₂ * (b₁ + b₂ + b₃ + b₄) +
-          a₃ * (b₁ + b₂ + b₃ + b₄) + a₄ * (b₁ + b₂ + b₃ + b₄) := by
-        gcongr <;> omega
-    _ = (a₁ + a₂ + a₃ + a₄) * (b₁ + b₂ + b₃ + b₄) := by ring
+    ComputableInFPTTime ea param eb R :=
+  _root_.Computability.ComputableInPolyTime.computableInFPTTime hR
 
 /-- Composition of FPT-time computable functions under a computable parameter bound
 `paramB (R x) ≤ g (paramA x)`. -/
@@ -767,160 +630,51 @@ theorem ComputableInFPTTime.comp {α β γ αΓ βΓ γΓ : Type}
     (hR : ComputableInFPTTime ea paramA eb R)
     (hS : ComputableInFPTTime eb paramB ec S)
     {g : ℕ → ℕ} (hg : Computable g) (hparam : ∀ x : α, paramB (R x) ≤ g (paramA x)) :
-    ComputableInFPTTime ea paramA ec (S ∘ R) := by
-  rcases hR with ⟨f₁, p₁, M₁, hf₁, hout₁⟩
-  rcases hS with ⟨f₂, p₂, M₂, hf₂, hout₂⟩
-  let F₁ : ℕ → ℕ := cumSumBound f₁
-  let F₂ : ℕ → ℕ := fun k ↦ cumSumBound f₂ (g k)
-  let B : ℕ := M₁.tm.stepPushBound + 1
-  let F : ℕ → ℕ := fun k ↦ F₁ k + 2 * B * F₁ k + 2 + F₂ k * (B * F₁ k) ^ (p₂.natDegree + 1)
-  let qOut : Polynomial ℕ := Polynomial.X + p₁
-  let p : Polynomial ℕ := p₁ + Polynomial.C 2 * qOut + Polynomial.C 2 + p₂.comp qOut
-  have hF₁_comp : Computable F₁ := computable_cumSumBound hf₁
-  have hF₂_comp : Computable F₂ := (computable_cumSumBound hf₂).comp hg
-  have hpow_comp : ∀ d : ℕ, Computable (fun k : ℕ ↦ (B * F₁ k) ^ d) := fun d ↦ by
-    induction d with
-    | zero => exact (Computable.const 1 : Computable (fun _ : ℕ ↦ (1 : ℕ)))
-    | succ d ih =>
-      simpa [pow_succ] using computable_mul ih (computable_mul (Computable.const B) hF₁_comp)
-  have hF_comp : Computable F :=
-    computable_add
-      (computable_add
-        (computable_add hF₁_comp (computable_mul (Computable.const (2 * B)) hF₁_comp))
-        (Computable.const 2))
-      (computable_mul hF₂_comp (hpow_comp (p₂.natDegree + 1)))
-  refine ⟨F, p, compTM2Aux M₁ M₂, hF_comp, fun x ↦ ?_⟩
-  rcases hout₁ x with ⟨h₁x⟩
-  rcases hout₂ (R x) with ⟨h₂x⟩
-  let k := paramA x
-  let n := (ea x).length
-  let t₁ := f₁ k * p₁.eval n
-  let t₂ := f₂ (paramB (R x)) * p₂.eval (eb (R x)).length
-  rcases compTM2Aux_outputsInTime ea eb ec R S M₁ M₂ x t₁ t₂ h₁x h₂x with ⟨hcomp⟩
-  refine ⟨hcomp.mono ?_⟩
-  have hf₁_le : f₁ k ≤ F₁ k := le_cumSumBound f₁ le_rfl
-  have hf₂_le : f₂ (paramB (R x)) ≤ F₂ k := le_cumSumBound f₂ (hparam x)
-  have hF₁_pos : 1 ≤ F₁ k := one_le_cumSumBound f₁ k
-  have hB_pos : 1 ≤ B := by simp [B]
-  have hBF₁_pos : 1 ≤ B * F₁ k := Nat.le_mul_of_pos_left _ (by omega) |>.trans' hF₁_pos
-  have hlen_out : (eb (R x)).length ≤ (B * F₁ k) * qOut.eval n := by
-    have h1 := h₁x.length_le
-    simp only [List.length_map] at h1
-    change (eb (R x)).length ≤ n + t₁ * M₁.tm.stepPushBound at h1
-    have ht₁_le : t₁ * M₁.tm.stepPushBound ≤ (B * F₁ k) * p₁.eval n := by
-      have : f₁ k * M₁.tm.stepPushBound ≤ B * F₁ k := by
-        rw [mul_comm (f₁ k)]
-        exact Nat.mul_le_mul (by simp [B]) hf₁_le
-      calc (f₁ k * p₁.eval n) * M₁.tm.stepPushBound
-          = (f₁ k * M₁.tm.stepPushBound) * p₁.eval n := by ring
-        _ ≤ (B * F₁ k) * p₁.eval n := Nat.mul_le_mul_right _ this
-    have hn_le : n ≤ (B * F₁ k) * n := le_mul_of_one_le_left (Nat.zero_le n) hBF₁_pos
-    simp only [qOut, Polynomial.eval_add, Polynomial.eval_X]
-    linarith
-  have hp₂_scale : ∀ (C m : ℕ), 1 ≤ C → p₂.eval (C * m) ≤ C ^ (p₂.natDegree + 1) * p₂.eval m := by
-    intro C m hC
-    rw [Polynomial.eval_eq_sum_range, Polynomial.eval_eq_sum_range, Finset.mul_sum]
-    refine Finset.sum_le_sum fun i hi ↦ ?_
-    have hi_le : i ≤ p₂.natDegree + 1 := le_of_lt (Finset.mem_range.mp hi)
-    have hpow : C ^ i ≤ C ^ (p₂.natDegree + 1) := Nat.pow_le_pow_right hC hi_le
-    calc p₂.coeff i * (C * m) ^ i
-        = C ^ i * (p₂.coeff i * m ^ i) := by rw [mul_pow]; ring
-      _ ≤ C ^ (p₂.natDegree + 1) * (p₂.coeff i * m ^ i) := Nat.mul_le_mul_right _ hpow
-  have hp₂_le : p₂.eval (eb (R x)).length ≤
-      (B * F₁ k) ^ (p₂.natDegree + 1) * (p₂.comp qOut).eval n := by
-    calc p₂.eval (eb (R x)).length
-        ≤ p₂.eval ((B * F₁ k) * qOut.eval n) := p₂.monotone_eval_nat hlen_out
-      _ ≤ (B * F₁ k) ^ (p₂.natDegree + 1) * p₂.eval (qOut.eval n) :=
-          hp₂_scale (B * F₁ k) (qOut.eval n) hBF₁_pos
-      _ = (B * F₁ k) ^ (p₂.natDegree + 1) * (p₂.comp qOut).eval n := by rw [Polynomial.eval_comp]
-  have ht₁_bound : t₁ ≤ F₁ k * p₁.eval n := Nat.mul_le_mul_right _ hf₁_le
-  have hmid_bound : 2 * (n + M₁.tm.stepPushBound * t₁) ≤ (2 * B * F₁ k) * (2 * qOut.eval n) := by
-    have h1 : M₁.tm.stepPushBound * t₁ ≤ (B * F₁ k) * p₁.eval n := by
-      have : M₁.tm.stepPushBound * f₁ k ≤ B * F₁ k :=
-        Nat.mul_le_mul (by simp [B]) hf₁_le
-      calc M₁.tm.stepPushBound * (f₁ k * p₁.eval n)
-          = (M₁.tm.stepPushBound * f₁ k) * p₁.eval n := by ring
-        _ ≤ (B * F₁ k) * p₁.eval n := Nat.mul_le_mul_right _ this
-    have hn_le : n ≤ (B * F₁ k) * n := le_mul_of_one_le_left (Nat.zero_le n) hBF₁_pos
-    have h2 : 2 * (n + M₁.tm.stepPushBound * t₁) ≤ (2 * B * F₁ k) * qOut.eval n := by
-      simp only [qOut, Polynomial.eval_add, Polynomial.eval_X]
-      linarith
-    calc 2 * (n + M₁.tm.stepPushBound * t₁)
-        ≤ (2 * B * F₁ k) * qOut.eval n := h2
-      _ ≤ (2 * B * F₁ k) * (2 * qOut.eval n) :=
-          Nat.mul_le_mul_left _ (Nat.le_mul_of_pos_left _ (by omega))
-  have ht₂_bound : t₂ ≤ (F₂ k * (B * F₁ k) ^ (p₂.natDegree + 1)) * (p₂.comp qOut).eval n := by
-    calc f₂ (paramB (R x)) * p₂.eval (eb (R x)).length
-        ≤ F₂ k * ((B * F₁ k) ^ (p₂.natDegree + 1) * (p₂.comp qOut).eval n) :=
-          Nat.mul_le_mul hf₂_le hp₂_le
-      _ = (F₂ k * (B * F₁ k) ^ (p₂.natDegree + 1)) * (p₂.comp qOut).eval n := by ring
-  change t₁ + 2 * (n + M₁.tm.stepPushBound * t₁) + 2 + t₂ ≤ F k * p.eval n
-  calc t₁ + 2 * (n + M₁.tm.stepPushBound * t₁) + 2 + t₂
-      ≤ F₁ k * p₁.eval n + (2 * B * F₁ k) * (2 * qOut.eval n) + 2 * 2 +
-          (F₂ k * (B * F₁ k) ^ (p₂.natDegree + 1)) * (p₂.comp qOut).eval n := by
-        omega
-    _ ≤ F k * p.eval n := by
-        simp only [F, p, Polynomial.eval_add, Polynomial.eval_mul, Polynomial.eval_C]
-        exact add4_mul_le_mul_add4 _ _ _ _ _ _ _ _
+    ComputableInFPTTime ea paramA ec (S ∘ R) :=
+  _root_.Computability.ComputableInFPTTime.comp hR hS ⟨g, hg, hparam⟩
 
-/-- **Fixed-Parameter Tractability (`IsFPT`)**: a parameterized problem $(L, \text{param})$ over
-encoding `ea : α → List αΓ` is fixed-parameter tractable if it admits a Boolean decision indicator
-`d : α → Bool` computable in FPT time $f(k) \cdot |x|^{O(1)}$ for some computable function $f$. -/
-def IsFPT {α αΓ : Type} (ea : α → List αΓ) (param : α → ℕ) (L : Set α) : Prop :=
-  ∃ d : α → Bool, (∀ x : α, x ∈ L ↔ d x = true) ∧ ComputableInFPTTime ea param encodeBool d
+/-- **Fixed-Parameter Tractability (`IsFPT`)** (`PaperLib`'s `Computability.InFPT`): a
+parameterized problem `(L, param)` over encoding `ea : α → List αΓ` is fixed-parameter tractable
+if it admits a Boolean decision indicator computable in FPT time $f(k) \cdot |x|^{O(1)}$ for some
+computable function $f$. -/
+abbrev IsFPT {α αΓ : Type} (ea : α → List αΓ) (param : α → ℕ) (L : Set α) : Prop :=
+  _root_.Computability.InFPT ea param L
 
 lemma isFPT_def {α αΓ : Type} (ea : α → List αΓ) (param : α → ℕ) (L : Set α) :
-    IsFPT ea param L =
-      (∃ d : α → Bool,
-        (∀ x : α, x ∈ L ↔ d x = true) ∧ ComputableInFPTTime ea param encodeBool d) := rfl
+    IsFPT ea param L = _root_.Computability.InFPT ea param L := rfl
 
-@[simp, grind =]
 lemma isFPT_iff {α αΓ : Type} {ea : α → List αΓ} {param : α → ℕ} {L : Set α} :
-    IsFPT ea param L ↔
-      ∃ d : α → Bool,
-        (∀ x : α, x ∈ L ↔ d x = true) ∧ ComputableInFPTTime ea param encodeBool d := Iff.rfl
+    IsFPT ea param L ↔ _root_.Computability.InFPT ea param L := Iff.rfl
 
 /-- Every polynomial-time decidable problem (`InP ea L`) is fixed-parameter tractable with respect
 to any parameter `param : α → ℕ`. -/
 theorem InP.isFPT {α αΓ : Type} {ea : α → List αΓ} {L : Set α} (hL : InP ea L)
-    (param : α → ℕ) : IsFPT ea param L := by
-  rcases inP_iff.mp hL with ⟨d, hd, hpoly⟩
-  exact ⟨d, hd, ComputableInPolyTime.computableInFPTTime hpoly param⟩
+    (param : α → ℕ) : IsFPT ea param L :=
+  _root_.Computability.InP.inFPT hL
 
-/-- **Parameterized reduction** (`main.tex` lines 124--130): a reduction from a parameterized
-problem `(ea, paramA, LA)` to `(eb, paramB, LB)` is an algorithm `R : α → β` such that:
-1. `x ∈ LA ↔ R x ∈ LB` for every instance `x : α`,
-2. `paramB (R x) ≤ g (paramA x)` for some computable function `g : ℕ → ℕ`, and
-3. `R` runs in FPT time $f(k) \cdot |x|^{O(1)}$ for some computable function $f : ℕ → ℕ$. -/
-def ParameterizedReduction {α β αΓ βΓ : Type}
+/-- **Parameterized reduction** (`main.tex` lines 124--130, `PaperLib`'s
+`Computability.FPTReducible`): a reduction from `(ea, paramA, LA)` to `(eb, paramB, LB)` with
+computable parameter bound $k' \le g(k)$ and computable FPT runtime bound
+$f(k) \cdot |x|^{O(1)}$. -/
+abbrev ParameterizedReduction {α β αΓ βΓ : Type}
     (ea : α → List αΓ) (paramA : α → ℕ)
     (eb : β → List βΓ) (paramB : β → ℕ)
     (LA : Set α) (LB : Set β) : Prop :=
-  ∃ R : α → β,
-    (∀ x : α, x ∈ LA ↔ R x ∈ LB) ∧
-      (∃ g : ℕ → ℕ, Computable g ∧ ∀ x : α, paramB (R x) ≤ g (paramA x)) ∧
-      ComputableInFPTTime ea paramA eb R
+  _root_.Computability.FPTReducible ea eb paramA paramB LA LB
 
 lemma parameterizedReduction_def {α β αΓ βΓ : Type}
     (ea : α → List αΓ) (paramA : α → ℕ)
     (eb : β → List βΓ) (paramB : β → ℕ)
     (LA : Set α) (LB : Set β) :
     ParameterizedReduction ea paramA eb paramB LA LB =
-      (∃ R : α → β,
-        (∀ x : α, x ∈ LA ↔ R x ∈ LB) ∧
-          (∃ g : ℕ → ℕ, Computable g ∧ ∀ x : α, paramB (R x) ≤ g (paramA x)) ∧
-          ComputableInFPTTime ea paramA eb R) := rfl
+      _root_.Computability.FPTReducible ea eb paramA paramB LA LB := rfl
 
-@[simp, grind =]
 lemma parameterizedReduction_iff {α β αΓ βΓ : Type}
     {ea : α → List αΓ} {paramA : α → ℕ}
     {eb : β → List βΓ} {paramB : β → ℕ}
     {LA : Set α} {LB : Set β} :
     ParameterizedReduction ea paramA eb paramB LA LB ↔
-      ∃ R : α → β,
-        (∀ x : α, x ∈ LA ↔ R x ∈ LB) ∧
-          (∃ g : ℕ → ℕ, Computable g ∧ ∀ x : α, paramB (R x) ≤ g (paramA x)) ∧
-          ComputableInFPTTime ea paramA eb R := Iff.rfl
+      _root_.Computability.FPTReducible ea eb paramA paramB LA LB := Iff.rfl
 
 /-- Every polynomial-time reduction `R : α → β` with a computable parameter bound
 `paramB (R x) ≤ g (paramA x)` defines a valid `ParameterizedReduction`. -/
@@ -933,15 +687,13 @@ theorem ParameterizedReduction.of_polyTime {α β αΓ βΓ : Type}
     {g : ℕ → ℕ} (hg : Computable g) (hparam : ∀ x : α, paramB (R x) ≤ g (paramA x))
     (hpoly : ComputableInPolyTime ea eb R) :
     ParameterizedReduction ea paramA eb paramB LA LB :=
-  ⟨R, hiff, ⟨g, hg, hparam⟩, ComputableInPolyTime.computableInFPTTime hpoly paramA⟩
+  _root_.Computability.FPTReducible.of_polyTime hpoly hg hparam hiff
 
 /-- Reflexivity of `ParameterizedReduction` over any finite alphabet. -/
 theorem ParameterizedReduction.refl {α αΓ : Type} [Finite αΓ]
     (ea : α → List αΓ) (param : α → ℕ) (L : Set α) :
     ParameterizedReduction ea param ea param L L :=
-  ParameterizedReduction.of_polyTime id (fun _ ↦ Iff.rfl)
-    (Computable.id : Computable (id : ℕ → ℕ)) (fun _ ↦ le_rfl)
-    (computableInPolyTime_id ea)
+  _root_.Computability.FPTReducible.refl ea param L
 
 /-- Transitivity of `ParameterizedReduction`. -/
 theorem ParameterizedReduction.trans {α β γ αΓ βΓ γΓ : Type}
@@ -951,14 +703,8 @@ theorem ParameterizedReduction.trans {α β γ αΓ βΓ γΓ : Type}
     {LA : Set α} {LB : Set β} {LC : Set γ}
     (hAB : ParameterizedReduction ea paramA eb paramB LA LB)
     (hBC : ParameterizedReduction eb paramB ec paramC LB LC) :
-    ParameterizedReduction ea paramA ec paramC LA LC := by
-  rcases hAB with ⟨R₁, hiff₁, ⟨g₁, hg₁, hparam₁⟩, hfpt₁⟩
-  rcases hBC with ⟨R₂, hiff₂, ⟨g₂, hg₂, hparam₂⟩, hfpt₂⟩
-  let G : ℕ → ℕ := fun k ↦ cumSumBound g₂ (g₁ k)
-  have hG : Computable G := (computable_cumSumBound hg₂).comp hg₁
-  refine ⟨R₂ ∘ R₁, fun x ↦ (hiff₁ x).trans (hiff₂ (R₁ x)), ⟨G, hG, fun x ↦ ?_⟩,
-    hfpt₁.comp hfpt₂ hg₁ hparam₁⟩
-  exact (hparam₂ (R₁ x)).trans (le_cumSumBound g₂ (hparam₁ x))
+    ParameterizedReduction ea paramA ec paramC LA LC :=
+  _root_.Computability.FPTReducible.trans hAB hBC
 
 /-- Downward closure of `IsFPT` under `ParameterizedReduction`: if `(ea, paramA, LA)` admits a
 parameterized reduction to `(eb, paramB, LB)` and `(eb, paramB, LB)` is fixed-parameter tractable,
@@ -969,13 +715,20 @@ theorem IsFPT.of_parameterizedReduction {α β αΓ βΓ : Type}
     {LA : Set α} {LB : Set β}
     (hred : ParameterizedReduction ea paramA eb paramB LA LB)
     (hB : IsFPT eb paramB LB) :
-    IsFPT ea paramA LA := by
-  rcases hred with ⟨R, hiff, ⟨g, hg, hparam⟩, hfptR⟩
-  rcases hB with ⟨d, hd, hfptD⟩
-  exact ⟨d ∘ R, fun x ↦ (hiff x).trans (hd (R x)), hfptR.comp hfptD hg hparam⟩
+    IsFPT ea paramA LA :=
+  _root_.Computability.InFPT.of_fptReducible hred hB
+
+/-- Binary embedding of `SimpleGraph.FinGraph` via row-major adjacency bits
+(`SimpleGraph.encodeFinGraph`). -/
+@[expose] noncomputable def encFinGraph : SimpleGraph.FinGraph ↪ List Bool :=
+  ⟨SimpleGraph.encodeFinGraph, SimpleGraph.encodeFinGraph_injective⟩
+
+/-- Binary embedding of `IndependentSetInstance` pairing `encFinGraph` with `encUnary`. -/
+noncomputable abbrev encIndependentSet : IndependentSetInstance ↪ List Bool :=
+  Turing.MultiTapeTM.encPair encFinGraph Turing.MultiTapeTM.encUnary
 
 /-- Target-size parameter $(G, k) \mapsto k$ for `IndependentSetInstance`. -/
-def independentSetParam (I : IndependentSetInstance) : ℕ :=
+@[expose] def independentSetParam (I : IndependentSetInstance) : ℕ :=
   I.2
 
 lemma independentSetParam_def (I : IndependentSetInstance) :
@@ -986,51 +739,759 @@ lemma independentSetParam_apply (G : SimpleGraph.FinGraph) (k : ℕ) :
     independentSetParam (G, k) = k := rfl
 
 /-- **$\mathrm{W}[1]$-hardness** (`main.tex` lines 123--132, 144): a parameterized problem
-`(eb, paramB, LB)` over a finite alphabet `βΓ` is $\mathrm{W}[1]$-hard if the canonical
-$\mathrm{W}[1]$-complete `independentSetLanguage` parameterized by solution size
-`independentSetParam` reduces to it via a `ParameterizedReduction`. -/
-def IsW1Hard {β βΓ : Type} (eb : β → List βΓ) (paramB : β → ℕ) (LB : Set β) : Prop :=
-  ParameterizedReduction encodeIndependentSet independentSetParam eb paramB
-    independentSetLanguage LB
+`(eb, paramB, LB)` over a binary embedding `eb : β ↪ List Bool` is $\mathrm{W}[1]$-hard
+(`Cslib.Complexity.WHard 1`) when every problem in $\mathrm{W}[1]$ (defined via weighted
+satisfiability `Cslib.Complexity.WCS 1 d` of weft-1 bounded-depth Boolean circuits) reduces to
+`(eb, paramB, LB)` via an FPT-reduction. -/
+abbrev IsW1Hard {β : Type} (eb : β ↪ List Bool) (paramB : β → ℕ) (LB : Set β) : Prop :=
+  Cslib.Complexity.WHard 1 eb paramB LB
 
-lemma isW1Hard_def {β βΓ : Type} (eb : β → List βΓ) (paramB : β → ℕ) (LB : Set β) :
-    IsW1Hard eb paramB LB =
-      ParameterizedReduction encodeIndependentSet independentSetParam eb paramB
-        independentSetLanguage LB := rfl
+lemma isW1Hard_def {β : Type} (eb : β ↪ List Bool) (paramB : β → ℕ) (LB : Set β) :
+    IsW1Hard eb paramB LB = Cslib.Complexity.WHard 1 eb paramB LB := rfl
 
-@[simp, grind =]
-lemma isW1Hard_iff {β βΓ : Type} {eb : β → List βΓ} {paramB : β → ℕ} {LB : Set β} :
+/-- Weft-1 circuit characterization of `IsW1Hard` (`Cslib.Complexity.wHard_iff`):
+`(eb, paramB, LB)` is $\mathrm{W}[1]$-hard iff `WCS 1 d` FPT-reduces to it for every depth
+bound `d : ℕ`. -/
+theorem isW1Hard_iff {β : Type} {eb : β ↪ List Bool} {paramB : β → ℕ} {LB : Set β} :
     IsW1Hard eb paramB LB ↔
-      ParameterizedReduction encodeIndependentSet independentSetParam eb paramB
-        independentSetLanguage LB := Iff.rfl
+      ∀ d : ℕ, Cslib.Complexity.FPTReducible (Cslib.Complexity.encWCS 1 d) eb
+        Cslib.Complexity.WCSInstance.weight paramB (Cslib.Complexity.WCS 1 d) LB :=
+  Cslib.Complexity.wHard_iff
 
-/-- `independentSetLanguage` parameterized by the target solution size $k$ is $\mathrm{W}[1]$-hard
+/-- `Cslib.Complexity.IndependentSet` parameterized by target solution size `m` is
+$\mathrm{W}[1]$-hard via weft-1 bounded-depth circuits (`Cslib.Complexity.IndependentSet_wHard`,
+`main.tex` line 144). -/
+theorem independentSet_isW1Hard :
+    IsW1Hard Cslib.Complexity.encIndependentSetInstance (·.m)
+      Cslib.Complexity.IndependentSet :=
+  Cslib.Complexity.IndependentSet_wHard
+
+private noncomputable abbrev finGraphOfCslibGraph
+    (G : Cslib.Complexity.Graph) : SimpleGraph.FinGraph :=
+  ⟨G.distinctVertices.length,
+    { Adj := fun i j ↦ G.toSimpleGraph.Adj G.distinctVertices[i.1] G.distinctVertices[j.1]
+      symm := ⟨fun _ _ h ↦ (G.toSimpleGraph.adj_comm _ _).mp h⟩
+      loopless := ⟨fun _ h ↦ G.toSimpleGraph.loopless.irrefl _ h⟩ }⟩
+
+private noncomputable def finGraphOfCslibGraphIso (G : Cslib.Complexity.Graph) :
+    (finGraphOfCslibGraph G).2 ≃g G.induced where
+  toEquiv := G.vertexEquiv
+  map_rel_iff' {i j} := by
+    change G.toSimpleGraph.Adj (G.vertexEquiv i : ℕ) (G.vertexEquiv j : ℕ) ↔
+      G.toSimpleGraph.Adj G.distinctVertices[i.1] G.distinctVertices[j.1]
+    have hi : (G.vertexEquiv i : ℕ) = G.distinctVertices[i.1] := by
+      rw [Cslib.Complexity.Graph.vertexEquiv_apply, List.getD_eq_getElem?_getD]
+      simp
+    have hj : (G.vertexEquiv j : ℕ) = G.distinctVertices[j.1] := by
+      rw [Cslib.Complexity.Graph.vertexEquiv_apply, List.getD_eq_getElem?_getD]
+      simp
+    rw [hi, hj]
+
+private lemma exists_isNIndepSet_finGraphOfCslibGraph_iff
+    (G : Cslib.Complexity.Graph) (m : ℕ) :
+    (∃ S : Finset (Fin G.distinctVertices.length),
+        (finGraphOfCslibGraph G).2.IsNIndepSet m S) ↔
+      ∃ S : Finset {v // v ∈ G.vertices}, G.induced.IsNIndepSet m S := by
+  let e := finGraphOfCslibGraphIso G
+  constructor
+  · rintro ⟨S, hS⟩
+    refine ⟨S.map e.toEquiv.toEmbedding, ?_⟩
+    rw [SimpleGraph.isNIndepSet_iff] at hS ⊢
+    refine ⟨?_, by simp [hS.2]⟩
+    intro u hu v hv huv
+    rcases Finset.mem_map.mp (Finset.mem_coe.mp hu) with ⟨i, hi, rfl⟩
+    rcases Finset.mem_map.mp (Finset.mem_coe.mp hv) with ⟨j, hj, rfl⟩
+    have hij : i ≠ j := fun h ↦ huv (congrArg e.toEquiv h)
+    have hadj := hS.1 hi hj hij
+    exact fun h ↦ hadj (e.map_rel_iff.mp h)
+  · rintro ⟨S, hS⟩
+    refine ⟨S.map e.symm.toEquiv.toEmbedding, ?_⟩
+    rw [SimpleGraph.isNIndepSet_iff] at hS ⊢
+    refine ⟨?_, by simp [hS.2]⟩
+    intro i hi j hj hij
+    rcases Finset.mem_map.mp (Finset.mem_coe.mp hi) with ⟨u, hu, rfl⟩
+    rcases Finset.mem_map.mp (Finset.mem_coe.mp hj) with ⟨v, hv, rfl⟩
+    have huv : u ≠ v := fun h ↦ hij (congrArg e.symm.toEquiv h)
+    have hadj := hS.1 hu hv huv
+    exact fun h ↦ hadj (e.symm.map_rel_iff.mp h)
+
+/-- Canonical translation from `Cslib.Complexity.IndependentSetInstance` to `PaperLib`'s
+`IndependentSetInstance`. -/
+noncomputable def toFinIndependentSet
+    (x : Cslib.Complexity.IndependentSetInstance) :
+    _root_.Computability.IndependentSetInstance :=
+  if x.m ≤ x.graph.distinctVertices.length then
+    (finGraphOfCslibGraph x.graph, x.m)
+  else
+    (⟨0, ⊥⟩, 1)
+
+/-- Membership equivalence for `toFinIndependentSet`. -/
+theorem toFinIndependentSet_mem_iff (x : Cslib.Complexity.IndependentSetInstance) :
+    x ∈ Cslib.Complexity.IndependentSet ↔
+      toFinIndependentSet x ∈ independentSetLanguage := by
+  by_cases hle : x.m ≤ x.graph.distinctVertices.length
+  · simp only [toFinIndependentSet, hle, ↓reduceIte, mem_independentSetLanguage_iff]
+    change (∃ S : Finset {v // v ∈ x.graph.vertices}, x.graph.induced.IsNIndepSet x.m S) ↔ _
+    exact (exists_isNIndepSet_finGraphOfCslibGraph_iff x.graph x.m).symm
+  · simp only [toFinIndependentSet, hle, ↓reduceIte, mem_independentSetLanguage_iff]
+    constructor
+    · rintro ⟨S, hS⟩
+      exfalso
+      have hcard : x.m ≤ x.graph.distinctVertices.length := by
+        rw [Cslib.Complexity.Graph.length_distinctVertices,
+          ← Cslib.Complexity.Graph.card_vertexSubtype, ← hS.2]
+        exact S.card_le_univ
+      exact hle hcard
+    · rintro ⟨S, hS⟩
+      exfalso
+      have h0 : S.card = 0 := by rw [Finset.eq_empty_of_isEmpty S]; simp
+      have h1 : S.card = 1 := hS.2
+      omega
+
+/-- Parameter bound for `toFinIndependentSet`. -/
+theorem toFinIndependentSet_param_le (x : Cslib.Complexity.IndependentSetInstance) :
+    (toFinIndependentSet x).2 ≤ x.m := by
+  by_cases hle : x.m ≤ x.graph.distinctVertices.length
+  · simp [toFinIndependentSet, hle]
+  · simp only [toFinIndependentSet, hle, ↓reduceIte]
+    omega
+
+private lemma encodeFinGraph_finGraphOfCslibGraph (G : Cslib.Complexity.Graph) :
+    SimpleGraph.encodeFinGraph (finGraphOfCslibGraph G) =
+      G.distinctVertices.flatMap fun u ↦ G.distinctVertices.map fun v ↦ G.adjBool u v := by
+  rw [SimpleGraph.encodeFinGraph_def]
+  have hV : List.map (fun i : Fin G.distinctVertices.length ↦ G.distinctVertices[i.1])
+      (List.finRange G.distinctVertices.length) = G.distinctVertices :=
+    List.ext_getElem (by simp) fun i hi _ ↦ by simp
+  conv_rhs => rw [← hV]
+  rw [List.flatMap_map]
+  refine List.flatMap_congr fun i _ ↦ ?_
+  rw [List.map_map]
+  refine List.map_congr_left fun j _ ↦ ?_
+  dsimp [finGraphOfCslibGraph]
+  let _ := Classical.decRel G.toSimpleGraph.Adj
+  rw [Bool.eq_iff_iff]
+  simp [Cslib.Complexity.Graph.adjBool_eq_true_iff]
+
+/-- Polynomial-time computability of `toFinIndependentSet` from
+`Cslib.Complexity.encIndependentSetInstance` to `encIndependentSet`. -/
+theorem computableInPolyTime_toFinIndependentSet :
+    Turing.MultiTapeTM.ComputableInPolyTime toFinIndependentSet
+      Cslib.Complexity.encIndependentSetInstance encIndependentSet := by
+  let encIn := Cslib.Complexity.encIndependentSetInstance
+  have hm_nat : Turing.MultiTapeTM.ComputableInPolyTime
+      (fun x : Cslib.Complexity.IndependentSetInstance ↦ x.m) encIn
+      Turing.MultiTapeTM.encNat := by fun_prop
+  have hG : Turing.MultiTapeTM.ComputableInPolyTime
+      (fun x : Cslib.Complexity.IndependentSetInstance ↦ x.graph) encIn
+      Cslib.Complexity.encGraph := by fun_prop
+  have hV : Turing.MultiTapeTM.ComputableInPolyTime
+      (fun x : Cslib.Complexity.IndependentSetInstance ↦ x.graph.distinctVertices) encIn
+      (Turing.MultiTapeTM.encList Turing.MultiTapeTM.encNat) := by fun_prop
+  have hlen_unary : Turing.MultiTapeTM.ComputableInPolyTime
+      (fun x : Cslib.Complexity.IndependentSetInstance ↦ x.graph.distinctVertices.length)
+      encIn Turing.MultiTapeTM.encUnary := by fun_prop
+  have hlen_nat : Turing.MultiTapeTM.ComputableInPolyTime
+      (fun x : Cslib.Complexity.IndependentSetInstance ↦ x.graph.distinctVertices.length)
+      encIn Turing.MultiTapeTM.encNat :=
+    Turing.MultiTapeTM.ComputableInPolyTime.unary_to_binary.comp hlen_unary
+  have hcond : Turing.MultiTapeTM.ComputableInPolyTime
+      (fun x : Cslib.Complexity.IndependentSetInstance ↦
+        decide (x.m ≤ x.graph.distinctVertices.length))
+      encIn Turing.MultiTapeTM.encBool :=
+    Turing.MultiTapeTM.ComputableInPolyTime.binary_le' hm_nat hlen_nat
+  have hrow : Turing.MultiTapeTM.ComputableInPolyTime
+      (fun p : Cslib.Complexity.IndependentSetInstance × ℕ ↦
+        p.1.graph.distinctVertices.map fun v ↦ p.1.graph.adjBool p.2 v)
+      (Turing.MultiTapeTM.encPair encIn Turing.MultiTapeTM.encNat)
+      (Turing.MultiTapeTM.encList Turing.MultiTapeTM.encBool) := by
+    refine Turing.MultiTapeTM.ComputableInPolyTime.mapWithInput (by fun_prop) ?_
+    have hp1 : Turing.MultiTapeTM.ComputableInPolyTime
+        (fun q : (Cslib.Complexity.IndependentSetInstance × ℕ) × ℕ ↦ q.1.1.graph)
+        (Turing.MultiTapeTM.encPair (Turing.MultiTapeTM.encPair encIn Turing.MultiTapeTM.encNat)
+          Turing.MultiTapeTM.encNat)
+        Cslib.Complexity.encGraph := by fun_prop
+    have hu : Turing.MultiTapeTM.ComputableInPolyTime
+        (fun q : (Cslib.Complexity.IndependentSetInstance × ℕ) × ℕ ↦ q.1.2)
+        (Turing.MultiTapeTM.encPair (Turing.MultiTapeTM.encPair encIn Turing.MultiTapeTM.encNat)
+          Turing.MultiTapeTM.encNat)
+        Turing.MultiTapeTM.encNat := by fun_prop
+    have hv : Turing.MultiTapeTM.ComputableInPolyTime
+        (fun q : (Cslib.Complexity.IndependentSetInstance × ℕ) × ℕ ↦ q.2)
+        (Turing.MultiTapeTM.encPair (Turing.MultiTapeTM.encPair encIn Turing.MultiTapeTM.encNat)
+          Turing.MultiTapeTM.encNat)
+        Turing.MultiTapeTM.encNat := by fun_prop
+    exact Cslib.Complexity.Graph.computableInPolyTime_adjBool_comp hp1 hu hv
+  have hflat : Turing.MultiTapeTM.ComputableInPolyTime
+      (fun x : Cslib.Complexity.IndependentSetInstance ↦
+        x.graph.distinctVertices.flatMap fun u ↦ x.graph.distinctVertices.map fun v ↦
+          x.graph.adjBool u v)
+      encIn (Turing.MultiTapeTM.encList Turing.MultiTapeTM.encBool) :=
+    Turing.MultiTapeTM.ComputableInPolyTime.flatMapWithInput hV hrow
+  have hbits_pos : Turing.MultiTapeTM.ComputableInPolyTime
+      (fun x : Cslib.Complexity.IndependentSetInstance ↦
+        x.graph.distinctVertices.flatMap fun u ↦ x.graph.distinctVertices.map fun v ↦
+          x.graph.adjBool u v)
+      encIn Turing.MultiTapeTM.encBits :=
+    (Turing.MultiTapeTM.bits_encList_polyTime Turing.MultiTapeTM.encBool).2.comp hflat
+  have hbits_zero : Turing.MultiTapeTM.ComputableInPolyTime
+      (fun _ : Cslib.Complexity.IndependentSetInstance ↦ ([] : List Bool))
+      encIn Turing.MultiTapeTM.encBits :=
+    Turing.MultiTapeTM.ComputableInPolyTime.const []
+  have hbits : Turing.MultiTapeTM.ComputableInPolyTime
+      (fun x : Cslib.Complexity.IndependentSetInstance ↦
+        SimpleGraph.encodeFinGraph (toFinIndependentSet x).1)
+      encIn Turing.MultiTapeTM.encBits := by
+    refine (Turing.MultiTapeTM.ComputableInPolyTime.ite hcond hbits_pos hbits_zero).of_enc_eq ?_
+    intro x
+    refine congrArg Turing.MultiTapeTM.encBits ?_
+    by_cases hle : x.m ≤ x.graph.distinctVertices.length
+    · simp [toFinIndependentSet, hle, encodeFinGraph_finGraphOfCslibGraph]
+    · simp [toFinIndependentSet, hle, SimpleGraph.encodeFinGraph_def]
+  have hfst : Turing.MultiTapeTM.ComputableInPolyTime
+      (fun x : Cslib.Complexity.IndependentSetInstance ↦ (toFinIndependentSet x).1)
+      encIn encFinGraph :=
+    hbits.of_enc_eq fun _ ↦ rfl
+  have hmin : Turing.MultiTapeTM.ComputableInPolyTime
+      (fun x : Cslib.Complexity.IndependentSetInstance ↦
+        min x.graph.distinctVertices.length x.m)
+      encIn Turing.MultiTapeTM.encUnary :=
+    Turing.MultiTapeTM.ComputableInPolyTime.binary_min_unary' hlen_unary hm_nat
+  have hsnd : Turing.MultiTapeTM.ComputableInPolyTime
+      (fun x : Cslib.Complexity.IndependentSetInstance ↦ (toFinIndependentSet x).2)
+      encIn Turing.MultiTapeTM.encUnary := by
+    refine (Turing.MultiTapeTM.ComputableInPolyTime.ite hcond hmin
+      (Turing.MultiTapeTM.ComputableInPolyTime.const 1)).of_enc_eq ?_
+    intro x
+    refine congrArg Turing.MultiTapeTM.encUnary ?_
+    by_cases hle : x.m ≤ x.graph.distinctVertices.length
+    · simp [toFinIndependentSet, hle]
+    · simp [toFinIndependentSet, hle]
+  exact hfst.pair hsnd
+
+/-- `independentSetLanguage` (under `encIndependentSet`) parameterized by the target solution
+size $k$ is $\mathrm{W}[1]$-hard (`Cslib.Complexity.WHard 1`, via weft-1 bounded-depth circuits)
 (`main.tex` line 144). -/
 theorem independentSetLanguage_isW1Hard :
-    IsW1Hard encodeIndependentSet independentSetParam independentSetLanguage :=
-  ParameterizedReduction.refl encodeIndependentSet independentSetParam independentSetLanguage
+    IsW1Hard encIndependentSet independentSetParam independentSetLanguage :=
+  independentSet_isW1Hard.trans
+    (Cslib.Complexity.FPTReducible.of_computableInPolyTime (h := fun m ↦ m)
+      computableInPolyTime_toFinIndependentSet toFinIndependentSet_param_le
+      toFinIndependentSet_mem_iff)
 
-/-- Upward transfer of $\mathrm{W}[1]$-hardness along parameterized reductions (`main.tex`
-line 131: *"if $A$ is W[1]-hard and there exists a parameterized reduction to $B$, then $B$ is
-also W[1]-hard"*). -/
-theorem IsW1Hard.of_parameterizedReduction {α β αΓ βΓ : Type}
-    {ea : α → List αΓ} {paramA : α → ℕ}
-    {eb : β → List βΓ} {paramB : β → ℕ}
+/-- Upward transfer of $\mathrm{W}[1]$-hardness along `Cslib.Complexity.FPTReducible`
+(`main.tex` line 131: *"if $A$ is W[1]-hard and there exists a parameterized reduction to $B$,
+then $B$ is also W[1]-hard"*). -/
+theorem IsW1Hard.of_cslibFPTReducible {α β : Type}
+    {ea : α ↪ List Bool} {paramA : α → ℕ}
+    {eb : β ↪ List Bool} {paramB : β → ℕ}
     {LA : Set α} {LB : Set β}
     (hA : IsW1Hard ea paramA LA)
-    (hred : ParameterizedReduction ea paramA eb paramB LA LB) :
+    (hred : Cslib.Complexity.FPTReducible ea eb paramA paramB LA LB) :
     IsW1Hard eb paramB LB :=
   hA.trans hred
 
-/-- Under the standard parameterized complexity hypothesis $\mathrm{FPT} \ne \mathrm{W}[1]$
-(formalized as `¬ IsFPT encodeIndependentSet independentSetParam independentSetLanguage`), no
+private def stmtPushed {K : Type} [DecidableEq K] {Γ : K → Type} {Λ σ : Type} :
+    Turing.TM2.Stmt Γ Λ σ → ∀ k : K, Set (Γ k)
+  | .push k' g q, k => (if h : k' = k then h ▸ Set.range g else ∅) ∪ stmtPushed q k
+  | .peek _ _ q, k => stmtPushed q k
+  | .pop _ _ q, k => stmtPushed q k
+  | .load _ q, k => stmtPushed q k
+  | .branch _ q₁ q₂, k => stmtPushed q₁ k ∪ stmtPushed q₂ k
+  | .goto _, _ => ∅
+  | .halt, _ => ∅
+
+private lemma finite_stmtPushed {K : Type} [DecidableEq K] {Γ : K → Type} {Λ σ : Type}
+    [Finite σ] (q : Turing.TM2.Stmt Γ Λ σ) (k : K) : (stmtPushed q k).Finite := by
+  induction q with
+  | push k' g q ih =>
+    refine Set.Finite.union ?_ ih
+    split_ifs with h
+    · subst h; exact Set.finite_range g
+    · exact Set.finite_empty
+  | peek _ _ _ ih | pop _ _ _ ih | load _ _ ih => exact ih
+  | branch _ _ _ ih₁ ih₂ => exact ih₁.union ih₂
+  | goto _ | halt => exact Set.finite_empty
+
+private def activeSet (tm : Turing.FinTM2) (k : tm.K) : Set (tm.Γ k) :=
+  let _ := tm.kDecidableEq
+  (if k = tm.k₀ ∨ k = tm.k₁ then Set.univ else ∅) ∪ ⋃ l : tm.Λ, stmtPushed (tm.m l) k
+
+private lemma finite_activeSet (tm : Turing.FinTM2) [Finite (tm.Γ tm.k₁)] (k : tm.K) :
+    (activeSet tm k).Finite := by
+  let _ := tm.kDecidableEq; let _ := tm.ΛFin; let _ := tm.σFin; let _ := tm.Γk₀Fin
+  refine Set.Finite.union ?_ (Set.finite_iUnion fun l ↦ finite_stmtPushed (tm.m l) k)
+  split_ifs with h
+  · rcases h with rfl | rfl <;> exact Set.finite_univ
+  · exact Set.finite_empty
+
+private def restrictStmt {K : Type} [DecidableEq K] {Γ : K → Type} {Λ σ : Type}
+    (S : ∀ k, Set (Γ k)) :
+    ∀ (q : Turing.TM2.Stmt Γ Λ σ), (∀ k, stmtPushed q k ⊆ S k) →
+      Turing.TM2.Stmt (fun k ↦ {x : Γ k // x ∈ S k}) Λ σ
+  | .push k' g q, hq =>
+    .push k' (fun v ↦ ⟨g v, hq k' (Or.inl (by simp))⟩)
+      (restrictStmt S q fun k x hx ↦ hq k (Or.inr hx))
+  | .peek k' g q, hq => .peek k' (fun v o ↦ g v (o.map Subtype.val)) (restrictStmt S q hq)
+  | .pop k' g q, hq => .pop k' (fun v o ↦ g v (o.map Subtype.val)) (restrictStmt S q hq)
+  | .load g q, hq => .load g (restrictStmt S q hq)
+  | .branch c q₁ q₂, hq =>
+    .branch c (restrictStmt S q₁ fun k x hx ↦ hq k (Or.inl hx))
+      (restrictStmt S q₂ fun k x hx ↦ hq k (Or.inr hx))
+  | .goto l, _ => .goto l
+  | .halt, _ => .halt
+
+private noncomputable def restrictFinTM2 (tm : Turing.FinTM2) [Finite (tm.Γ tm.k₁)] :
+    Turing.FinTM2 where
+  K := tm.K
+  kDecidableEq := tm.kDecidableEq
+  kFin := tm.kFin
+  k₀ := tm.k₀
+  k₁ := tm.k₁
+  Γ := fun k ↦ {x : tm.Γ k // x ∈ activeSet tm k}
+  Λ := tm.Λ
+  main := tm.main
+  ΛFin := tm.ΛFin
+  σ := tm.σ
+  initialState := tm.initialState
+  σFin := tm.σFin
+  Γk₀Fin := let _ := (finite_activeSet tm tm.k₀).to_subtype; Fintype.ofFinite _
+  m l := restrictStmt (activeSet tm) (tm.m l) fun _ _ hx ↦
+    Or.inr (Set.mem_iUnion.mpr ⟨l, hx⟩)
+
+private lemma restrictFinTM2_finite_Γ (tm : Turing.FinTM2) [Finite (tm.Γ tm.k₁)]
+    (k : (restrictFinTM2 tm).K) : Finite ((restrictFinTM2 tm).Γ k) :=
+  (finite_activeSet tm k).to_subtype
+
+private def liftCfg (tm : Turing.FinTM2) [Finite (tm.Γ tm.k₁)]
+    (c : (restrictFinTM2 tm).Cfg) : tm.Cfg where
+  l := c.l
+  var := c.var
+  stk k := (c.stk k).map Subtype.val
+
+private lemma liftCfg_injective (tm : Turing.FinTM2) [Finite (tm.Γ tm.k₁)] :
+    Function.Injective (liftCfg tm) := by
+  rintro ⟨l₁, v₁, s₁⟩ ⟨l₂, v₂, s₂⟩ h
+  have hl : l₁ = l₂ := congrArg Turing.TM2.Cfg.l h
+  have hv : v₁ = v₂ := congrArg Turing.TM2.Cfg.var h
+  subst hl; subst hv
+  have hs : s₁ = s₂ := funext fun k ↦
+    (List.map_injective_iff.mpr Subtype.val_injective) (congrFun (congrArg Turing.TM2.Cfg.stk h) k)
+  subst hs; rfl
+
+private lemma stepAux_restrictStmt {K : Type} [DecidableEq K] {Γ : K → Type} {Λ σ : Type}
+    (S : ∀ k, Set (Γ k)) (q : Turing.TM2.Stmt Γ Λ σ) (hq : ∀ k, stmtPushed q k ⊆ S k)
+    (v : σ) (stk : ∀ k, List {x : Γ k // x ∈ S k}) :
+    (let c' := Turing.TM2.stepAux (restrictStmt S q hq) v stk
+     Turing.TM2.Cfg.mk c'.l c'.var (fun k ↦ (c'.stk k).map Subtype.val)) =
+      Turing.TM2.stepAux q v (fun k ↦ (stk k).map Subtype.val) := by
+  induction q generalizing v stk with
+  | push k' g q ih =>
+    have hstk : (fun k ↦ (Function.update stk k' (⟨g v, hq k' (Or.inl (by simp))⟩ :: stk k') k).map
+        Subtype.val) =
+        Function.update (fun k ↦ (stk k).map Subtype.val) k'
+          (g v :: (stk k').map Subtype.val) := by
+      funext k
+      by_cases hk : k = k'
+      · subst hk; simp
+      · simp [hk]
+    dsimp only [restrictStmt, Turing.TM2.stepAux]
+    rw [ih (fun k x hx ↦ hq k (Or.inr hx)) v _, hstk]
+  | peek k' g q ih =>
+    have hhead : (stk k').head?.map Subtype.val = ((stk k').map Subtype.val).head? := by
+      cases stk k' <;> rfl
+    dsimp only [restrictStmt, Turing.TM2.stepAux]
+    rw [ih hq _ stk, hhead]
+  | pop k' g q ih =>
+    have hhead : (stk k').head?.map Subtype.val = ((stk k').map Subtype.val).head? := by
+      cases stk k' <;> rfl
+    have hstk : (fun k ↦ (Function.update stk k' (stk k').tail k).map Subtype.val) =
+        Function.update (fun k ↦ (stk k).map Subtype.val) k' ((stk k').map Subtype.val).tail := by
+      funext k
+      by_cases hk : k = k'
+      · subst hk; simp [List.map_tail]
+      · simp [hk]
+    dsimp only [restrictStmt, Turing.TM2.stepAux]
+    rw [ih hq _ _, hhead, hstk]
+  | load g q ih => exact ih hq (g v) stk
+  | branch c q₁ q₂ ih₁ ih₂ =>
+    cases hc : c v <;> simp only [restrictStmt, Turing.TM2.stepAux, hc, Bool.cond_true,
+      Bool.cond_false]
+    · exact ih₂ (fun k x hx ↦ hq k (Or.inr hx)) v stk
+    · exact ih₁ (fun k x hx ↦ hq k (Or.inl hx)) v stk
+  | goto l => rfl
+  | halt => rfl
+
+private lemma step_restrictFinTM2 (tm : Turing.FinTM2) [Finite (tm.Γ tm.k₁)]
+    (c : (restrictFinTM2 tm).Cfg) :
+    ((restrictFinTM2 tm).step c).map (liftCfg tm) = tm.step (liftCfg tm c) := by
+  let _ := tm.kDecidableEq
+  rcases c with ⟨_ | l, v, stk⟩
+  · rfl
+  · exact congrArg some (stepAux_restrictStmt (activeSet tm) (tm.m l) _ v stk)
+
+private lemma iterate_step_restrictFinTM2 (tm : Turing.FinTM2) [Finite (tm.Γ tm.k₁)]
+    (s : ℕ) (c : (restrictFinTM2 tm).Cfg) :
+    ((flip bind (restrictFinTM2 tm).step)^[s] (some c)).map (liftCfg tm) =
+      (flip bind tm.step)^[s] (some (liftCfg tm c)) := by
+  induction s generalizing c with
+  | zero => rfl
+  | succ s ih =>
+    rw [Function.iterate_succ_apply', Function.iterate_succ_apply', ← ih c]
+    cases (flip bind (restrictFinTM2 tm).step)^[s] (some c) with
+    | none => rfl
+    | some c' => exact step_restrictFinTM2 tm c'
+
+private def restrictEquiv₀ (tm : Turing.FinTM2) [Finite (tm.Γ tm.k₁)] :
+    tm.Γ tm.k₀ ≃ (restrictFinTM2 tm).Γ (restrictFinTM2 tm).k₀ where
+  toFun x := ⟨x, Or.inl (by
+    let _ := tm.kDecidableEq
+    change x ∈ (if tm.k₀ = tm.k₀ ∨ tm.k₀ = tm.k₁ then Set.univ else ∅); simp)⟩
+  invFun y := y.1
+  left_inv _ := rfl
+  right_inv _ := rfl
+
+private def restrictEquiv₁ (tm : Turing.FinTM2) [Finite (tm.Γ tm.k₁)] :
+    tm.Γ tm.k₁ ≃ (restrictFinTM2 tm).Γ (restrictFinTM2 tm).k₁ where
+  toFun x := ⟨x, Or.inl (by
+    let _ := tm.kDecidableEq
+    change x ∈ (if tm.k₁ = tm.k₀ ∨ tm.k₁ = tm.k₁ then Set.univ else ∅); simp)⟩
+  invFun y := y.1
+  left_inv _ := rfl
+  right_inv _ := rfl
+
+private noncomputable def tm2OutputsInTime_restrictFinTM2
+    (tm : Turing.FinTM2) [Finite (tm.Γ tm.k₁)]
+    (L : List (tm.Γ tm.k₀)) (L' : List (tm.Γ tm.k₁)) (t : ℕ)
+    (h : Turing.TM2OutputsInTime tm L (some L') t) :
+    Turing.TM2OutputsInTime (restrictFinTM2 tm)
+      (L.map (restrictEquiv₀ tm)) (some (L'.map (restrictEquiv₁ tm))) t := by
+  rcases h with ⟨⟨s, hs⟩, hle⟩
+  refine ⟨⟨s, ?_⟩, hle⟩
+  change (flip bind (restrictFinTM2 tm).step)^[s]
+    (some (Turing.initList (restrictFinTM2 tm) (L.map (restrictEquiv₀ tm)))) =
+    some (Turing.haltList (restrictFinTM2 tm) (L'.map (restrictEquiv₁ tm)))
+  apply (Option.map_injective (liftCfg_injective tm))
+  have hinit : liftCfg tm (Turing.initList (restrictFinTM2 tm) (L.map (restrictEquiv₀ tm))) =
+      Turing.initList tm L := by
+    let _ := tm.kDecidableEq
+    refine Turing.TM2.Cfg.mk.injEq _ _ _ _ _ _ |>.mpr ⟨rfl, rfl, funext fun k ↦ ?_⟩
+    change ((Turing.initList (restrictFinTM2 tm) (L.map (restrictEquiv₀ tm))).stk k).map
+      Subtype.val = (Turing.initList tm L).stk k
+    dsimp only [Turing.initList, restrictFinTM2]
+    split_ifs with hk
+    · subst hk; simp only [eq_mpr_eq_cast, cast_eq, List.map_map]
+      exact (List.map_congr_left (g := id) fun _ _ ↦ rfl).trans (List.map_id L)
+    · rfl
+  have hhalt : liftCfg tm (Turing.haltList (restrictFinTM2 tm) (L'.map (restrictEquiv₁ tm))) =
+      Turing.haltList tm L' := by
+    let _ := tm.kDecidableEq
+    refine Turing.TM2.Cfg.mk.injEq _ _ _ _ _ _ |>.mpr ⟨rfl, rfl, funext fun k ↦ ?_⟩
+    change ((Turing.haltList (restrictFinTM2 tm) (L'.map (restrictEquiv₁ tm))).stk k).map
+      Subtype.val = (Turing.haltList tm L').stk k
+    dsimp only [Turing.haltList, restrictFinTM2]
+    split_ifs with hk
+    · subst hk; simp only [eq_mpr_eq_cast, cast_eq, List.map_map]
+      exact (List.map_congr_left (g := id) fun _ _ ↦ rfl).trans (List.map_id L')
+    · rfl
+  have hstep := iterate_step_restrictFinTM2 tm s
+    (Turing.initList (restrictFinTM2 tm) (L.map (restrictEquiv₀ tm)))
+  rw [hinit] at hstep
+  rw [Option.map_some, hhalt]
+  exact hstep.trans hs
+
+private def tm2Round {K : Type} [DecidableEq K] {Γ : K → Type} {Λ σ : Type}
+    (M : Λ → Turing.TM2.Stmt Γ Λ σ) (o : Option (Turing.TM2.Cfg Γ Λ σ)) :
+    Option (Turing.TM2.Cfg Γ Λ σ) :=
+  o.elim none fun c ↦ if c.l.isSome then some (Turing.TM2.stepTotal M c) else none
+
+private lemma tm2Round_polyTime {K : Type} [Fintype K] [DecidableEq K] {Γ : K → Type}
+    {Λ σ : Type} [Finite Λ] [Finite σ] [∀ k, Finite (Γ k)]
+    (M : Λ → Turing.TM2.Stmt Γ Λ σ) :
+    Turing.MultiTapeTM.ComputableInPolyTime (tm2Round M)
+      (Turing.MultiTapeTM.encOption Turing.TM2.encCfg)
+      (Turing.MultiTapeTM.encOption Turing.TM2.encCfg) := by
+  let encC := (Turing.TM2.encCfg (K := K) (Γ := Γ) (Λ := Λ) (σ := σ))
+  refine Turing.MultiTapeTM.ComputableInPolyTime.optionElimWithInput
+    (body := fun _ c ↦ if c.l.isSome then some (Turing.TM2.stepTotal M c) else none)
+    Turing.MultiTapeTM.ComputableInPolyTime.id'
+    (Turing.MultiTapeTM.ComputableInPolyTime.const none) ?_
+  have hc := Turing.MultiTapeTM.ComputableInPolyTime.snd (Turing.MultiTapeTM.encOption encC) encC
+  exact Turing.MultiTapeTM.ComputableInPolyTime.ite' (encC := Turing.MultiTapeTM.encBool)
+    ((Turing.MultiTapeTM.ComputableInPolyTime.of_finite Option.isSome).comp
+      (Turing.TM2.cfg_label.comp hc))
+    ((Turing.MultiTapeTM.ComputableInPolyTime.optionSome encC).comp
+      ((Turing.TM2.stepTotal_polyTime M).comp hc))
+    (Turing.MultiTapeTM.ComputableInPolyTime.const none)
+
+private lemma iterate_tm2Round {K : Type} [DecidableEq K] {Γ : K → Type} {Λ σ : Type}
+    (M : Λ → Turing.TM2.Stmt Γ Λ σ) {a : Turing.TM2.Cfg Γ Λ σ} {T : ℕ}
+    (hlt : ∀ n < T, ((Turing.TM2.stepTotal M)^[n] a).l.isSome) :
+    ∀ n ≤ T, (tm2Round M)^[n] (some a) = some ((Turing.TM2.stepTotal M)^[n] a) := by
+  intro n hn
+  induction n with
+  | zero => rfl
+  | succ n ih =>
+    rw [Function.iterate_succ_apply', ih (by omega), Function.iterate_succ_apply']
+    simp [tm2Round, hlt n (by omega)]
+
+private lemma cslibComputableInFPTTime_of_tm2_finite {α β : Type}
+    {ea : α ↪ List Bool} {eb : β ↪ List Bool} {κ : α → ℕ} {f : α → β}
+    (M : Turing.TM2ComputableAux Bool Bool) [hfin : ∀ k, Finite (M.tm.Γ k)]
+    {g : ℕ → ℕ} {c : ℕ}
+    (hout : ∀ a, Turing.TM2OutputsInTime M.tm ((ea a).map M.inputAlphabet.invFun)
+      (some ((eb (f a)).map M.outputAlphabet.invFun)) (g (κ a) * ((ea a).length + 1) ^ c)) :
+    Cslib.Complexity.ComputableInFPTTime f ea eb κ := by
+  let _ := M.tm.kFin; let _ := M.tm.kDecidableEq
+  let _ := M.tm.ΛFin; let _ := M.tm.σFin; let _ := M.tm.Γk₀Fin
+  let encC := (Turing.TM2.encCfg (K := M.tm.K) (Γ := M.tm.Γ) (Λ := M.tm.Λ) (σ := M.tm.σ))
+  let init : α → Option (Turing.TM2.Cfg M.tm.Γ M.tm.Λ M.tm.σ) :=
+    fun a ↦ some (Turing.initList M.tm ((ea a).map M.inputAlphabet.symm))
+  have hinit_in : Turing.MultiTapeTM.ComputableInPolyTime
+      (fun a ↦ (ea a).map M.inputAlphabet.symm) ea
+      (Turing.MultiTapeTM.encList (Turing.MultiTapeTM.encFinite (M.tm.Γ M.tm.k₀))) :=
+    (Turing.MultiTapeTM.ComputableInPolyTime.map
+      (Turing.MultiTapeTM.ComputableInPolyTime.of_finite M.inputAlphabet.symm)).comp
+      ((Turing.MultiTapeTM.bits_encList_polyTime Turing.MultiTapeTM.encBool).1.comp
+        (Turing.MultiTapeTM.ComputableInPolyTime.of_eq
+          (f := ea) (encIn := ea) (encOut := Turing.MultiTapeTM.encBits) fun _ ↦ rfl))
+  have hinit : Turing.MultiTapeTM.ComputableInPolyTime init ea
+      (Turing.MultiTapeTM.encOption encC) :=
+    (Turing.MultiTapeTM.ComputableInPolyTime.optionSome encC).comp
+      ((Turing.TM2.initList_polyTime M.tm).comp hinit_in)
+  let read : Turing.TM2.Cfg M.tm.Γ M.tm.Λ M.tm.σ → List Bool :=
+    fun cfg ↦ (cfg.stk M.tm.k₁).map M.outputAlphabet
+  have hread : Turing.MultiTapeTM.ComputableInPolyTime read encC Turing.MultiTapeTM.encBits :=
+    (Turing.MultiTapeTM.bits_encList_polyTime Turing.MultiTapeTM.encBool).2.comp
+      ((Turing.MultiTapeTM.ComputableInPolyTime.map
+        (Turing.MultiTapeTM.ComputableInPolyTime.of_finite M.outputAlphabet)).comp
+        ((Turing.MultiTapeTM.ComputableInPolyTime.dpi_apply
+          (fun k ↦ Turing.MultiTapeTM.encList (Turing.MultiTapeTM.encFinite (M.tm.Γ k)))
+          M.tm.k₁).comp Turing.TM2.cfg_stacks))
+  let fin : Option (Turing.TM2.Cfg M.tm.Γ M.tm.Λ M.tm.σ) → List Bool :=
+    fun o ↦ (o.map read).getD []
+  have hfin_poly : Turing.MultiTapeTM.ComputableInPolyTime fin
+      (Turing.MultiTapeTM.encOption encC) Turing.MultiTapeTM.encBits :=
+    Turing.MultiTapeTM.ComputableInPolyTime.optionGetDWithInput
+      (Turing.MultiTapeTM.ComputableInPolyTime.optionMapWithInput
+        (f := fun _ x ↦ read x) Turing.MultiTapeTM.ComputableInPolyTime.id'
+        (hread.comp (Turing.MultiTapeTM.ComputableInPolyTime.snd _ _)))
+      (Turing.MultiTapeTM.ComputableInPolyTime.const [])
+  have heval_symm (a : α) :
+      (Turing.TM2.stepTotal M.tm.m)^[g (κ a) * ((ea a).length + 1) ^ c]
+        (Turing.initList M.tm ((ea a).map M.inputAlphabet.symm)) =
+        Turing.haltList M.tm ((eb (f a)).map M.outputAlphabet.symm) := by
+    simpa only [Equiv.invFun_as_coe] using
+      Turing.TM2.iterate_stepTotal_of_evals M.tm _ _ _ (hout a)
+  have hevals (a : α) : ∃ n, ((Turing.TM2.stepTotal M.tm.m)^[n]
+      (Turing.initList M.tm ((ea a).map M.inputAlphabet.symm))).l = none :=
+    ⟨g (κ a) * ((ea a).length + 1) ^ c, by rw [heval_symm a]; rfl⟩
+  let r : α → ℕ := fun a ↦ Nat.find (hevals a)
+  have hr_le (a : α) : r a ≤ g (κ a) * ((ea a).length + 1) ^ c :=
+    Nat.find_min' (hevals a) (by rw [heval_symm a]; rfl)
+  have hlt (a : α) : ∀ n < r a, ((Turing.TM2.stepTotal M.tm.m)^[n]
+      (Turing.initList M.tm ((ea a).map M.inputAlphabet.symm))).l.isSome := by
+    intro n hn
+    have hnone := Nat.find_min (hevals a) hn
+    cases hlbl : ((Turing.TM2.stepTotal M.tm.m)^[n]
+      (Turing.initList M.tm ((ea a).map M.inputAlphabet.symm))).l <;> simp_all
+  have hr_none (a : α) : ((Turing.TM2.stepTotal M.tm.m)^[r a]
+      (Turing.initList M.tm ((ea a).map M.inputAlphabet.symm))).l = none :=
+    Nat.find_spec (hevals a)
+  have hr_eq (a : α) : (Turing.TM2.stepTotal M.tm.m)^[r a]
+      (Turing.initList M.tm ((ea a).map M.inputAlphabet.symm)) =
+      Turing.haltList M.tm ((eb (f a)).map M.outputAlphabet.symm) := by
+    let cfg0 : Turing.TM2.Cfg M.tm.Γ M.tm.Λ M.tm.σ :=
+      Turing.initList M.tm ((ea a).map M.inputAlphabet.symm)
+    have hfixed : ∀ d, (Turing.TM2.stepTotal M.tm.m)^[r a + d] cfg0 =
+        (Turing.TM2.stepTotal M.tm.m)^[r a] cfg0 := by
+      intro d; induction d with
+      | zero => rfl
+      | succ d ih =>
+        rw [← Nat.add_assoc, Function.iterate_succ_apply', ih]
+        simp [Turing.TM2.stepTotal, cfg0, hr_none a]
+    have hs := hfixed (g (κ a) * ((ea a).length + 1) ^ c - r a)
+    have hsum : r a + (g (κ a) * ((ea a).length + 1) ^ c - r a) =
+        g (κ a) * ((ea a).length + 1) ^ c := Nat.add_sub_of_le (hr_le a)
+    rw [hsum, heval_symm a] at hs; exact hs.symm
+  obtain ⟨C_stk, hC_stk⟩ := Turing.TM2.stepTotal_stack_bound M.tm.m
+  obtain ⟨C_cfg, hC_cfg⟩ :=
+    Turing.TM2.length_encCfg_le (K := M.tm.K) (Γ := M.tm.Γ) (Λ := M.tm.Λ) (σ := M.tm.σ)
+  let l : α → ℕ :=
+    fun a ↦ C_cfg * ((ea a).length + C_stk * (g (κ a) * ((ea a).length + 1) ^ c) + 1) + 1
+  have hl_bound (a : α) (n : ℕ) (hn : n ≤ r a) :
+      (Turing.MultiTapeTM.encOption encC ((tm2Round M.tm.m)^[n] (init a))).length ≤ l a := by
+    rw [iterate_tm2Round M.tm.m (hlt a) n hn, Turing.MultiTapeTM.encOption_some, List.length_cons]
+    have hstk : ∀ k, (((Turing.TM2.stepTotal M.tm.m)^[n]
+        (Turing.initList M.tm ((ea a).map M.inputAlphabet.symm))).stk k).length ≤
+        (ea a).length + C_stk * (g (κ a) * ((ea a).length + 1) ^ c) := by
+      intro k
+      have h1 := Turing.TM2.iterate_stepTotal_stack_le M.tm hC_stk
+        ((ea a).map M.inputAlphabet.symm) n k
+      rw [List.length_map] at h1
+      exact h1.trans (Nat.add_le_add_left (Nat.mul_le_mul_left C_stk (hn.trans (hr_le a))) _)
+    exact Nat.succ_le_succ (hC_cfg _ _ hstk)
+  have hne (a : α) (n : ℕ) (hn : n < r a) :
+      Turing.MultiTapeTM.encOption encC ((tm2Round M.tm.m)^[n + 1] (init a)) ≠ [] := by
+    rw [iterate_tm2Round M.tm.m (hlt a) (n + 1) (by omega), Turing.MultiTapeTM.encOption_some]
+    exact List.cons_ne_nil _ _
+  have hnil (a : α) :
+      Turing.MultiTapeTM.encOption encC ((tm2Round M.tm.m)^[r a + 1] (init a)) = [] := by
+    rw [Function.iterate_succ_apply', iterate_tm2Round M.tm.m (hlt a) (r a) le_rfl]
+    simp [tm2Round, hr_none a]
+  obtain ⟨c₀, d₀, hcomp⟩ := Turing.MultiTapeTM.exists_computableInTimeAndSpace_iterateWhile
+    hinit (tm2Round_polyTime M.tm.m) hfin_poly hl_bound hne hnil
+  have hval (a : α) : fin ((tm2Round M.tm.m)^[r a] (init a)) = eb (f a) := by
+    rw [iterate_tm2Round M.tm.m (hlt a) (r a) le_rfl, hr_eq a]; simp [fin, read, Turing.haltList]
+  have hcomp' : Turing.MultiTapeTM.ComputableInTimeAndSpace f ea eb
+      (fun a ↦ c₀ * (r a + 1) * (l a + (ea a).length + 1) ^ d₀)
+      (fun a ↦ c₀ * (l a + (ea a).length + 1) ^ d₀) := by
+    rcases hcomp with ⟨k, State, hState, tm_mt, htm⟩
+    refine ⟨k, State, hState, tm_mt, fun a ↦ ?_⟩
+    have ha := htm a; dsimp only at ha
+    rwa [Turing.MultiTapeTM.encBits_apply, hval a] at ha
+  let F₁ : ℕ → ℕ := fun k ↦ C_cfg * (1 + C_stk * g k + 1) + 3
+  have hpow_le (a : α) : ((ea a).length + 1) ^ c ≤ ((ea a).length + 1) ^ (c + 1) :=
+    Nat.pow_le_pow_right (Nat.succ_pos _) (Nat.le_succ c)
+  have hlen_le (a : α) : (ea a).length + 1 ≤ ((ea a).length + 1) ^ (c + 1) :=
+    Nat.le_self_pow (Nat.succ_ne_zero c) ((ea a).length + 1)
+  have hl_le (a : α) : l a + (ea a).length + 1 ≤ F₁ (κ a) * ((ea a).length + 1) ^ (c + 1) := by
+    have h1 : C_cfg * (ea a).length ≤ C_cfg * ((ea a).length + 1) ^ (c + 1) :=
+      Nat.mul_le_mul_left _ ((Nat.le_succ _).trans (hlen_le a))
+    have h2 : C_cfg * C_stk * (g (κ a) * ((ea a).length + 1) ^ c) ≤
+        C_cfg * C_stk * g (κ a) * ((ea a).length + 1) ^ (c + 1) := by
+      rw [mul_assoc (C_cfg * C_stk)]
+      exact Nat.mul_le_mul_left _ (Nat.mul_le_mul_left _ (hpow_le a))
+    have h3 : C_cfg ≤ C_cfg * ((ea a).length + 1) ^ (c + 1) :=
+      Nat.le_mul_of_pos_right _ (Nat.pow_pos (Nat.succ_pos _))
+    have h4 : (ea a).length + 2 ≤ 3 * ((ea a).length + 1) ^ (c + 1) := by
+      have := hlen_le a; omega
+    have hl_simp : l a + (ea a).length + 1 =
+        C_cfg * (ea a).length + C_cfg * C_stk * (g (κ a) * ((ea a).length + 1) ^ c) +
+          C_cfg + ((ea a).length + 2) := by dsimp only [l]; ring
+    have hF1 : F₁ (κ a) * ((ea a).length + 1) ^ (c + 1) =
+        C_cfg * ((ea a).length + 1) ^ (c + 1) +
+          C_cfg * C_stk * g (κ a) * ((ea a).length + 1) ^ (c + 1) +
+          C_cfg * ((ea a).length + 1) ^ (c + 1) + 3 * ((ea a).length + 1) ^ (c + 1) := by
+      dsimp only [F₁]; ring
+    omega
+  let F : ℕ → ℕ := fun k ↦ c₀ * (g k + 1) * (F₁ k) ^ d₀
+  have htime_le (a : α) : c₀ * (r a + 1) * (l a + (ea a).length + 1) ^ d₀ ≤
+      F (κ a) * ((ea a).length + 1) ^ (c + 1 + (c + 1) * d₀) := by
+    have hr1 : r a + 1 ≤ (g (κ a) + 1) * ((ea a).length + 1) ^ (c + 1) := by
+      have h1 : g (κ a) * ((ea a).length + 1) ^ c ≤ g (κ a) * ((ea a).length + 1) ^ (c + 1) :=
+        Nat.mul_le_mul_left _ (hpow_le a)
+      have h2 := hlen_le a; have h3 := hr_le a
+      have hmul : (g (κ a) + 1) * ((ea a).length + 1) ^ (c + 1) =
+          g (κ a) * ((ea a).length + 1) ^ (c + 1) + ((ea a).length + 1) ^ (c + 1) := by ring
+      omega
+    have hlpow : (l a + (ea a).length + 1) ^ d₀ ≤
+        (F₁ (κ a)) ^ d₀ * (((ea a).length + 1) ^ (c + 1)) ^ d₀ := by
+      rw [← Nat.mul_pow]; exact Nat.pow_le_pow_left (hl_le a) d₀
+    rw [Nat.pow_add, Nat.pow_mul]
+    calc c₀ * (r a + 1) * (l a + (ea a).length + 1) ^ d₀
+        ≤ c₀ * ((g (κ a) + 1) * ((ea a).length + 1) ^ (c + 1)) *
+            ((F₁ (κ a)) ^ d₀ * (((ea a).length + 1) ^ (c + 1)) ^ d₀) :=
+          Nat.mul_le_mul (Nat.mul_le_mul_left c₀ hr1) hlpow
+      _ = F (κ a) * (((ea a).length + 1) ^ (c + 1) * (((ea a).length + 1) ^ (c + 1)) ^ d₀) := by
+          dsimp only [F]; ring
+  have hspace_le (a : α) : c₀ * (l a + (ea a).length + 1) ^ d₀ ≤
+      F (κ a) * ((ea a).length + 1) ^ (c + 1 + (c + 1) * d₀) := by
+    calc c₀ * (l a + (ea a).length + 1) ^ d₀
+        = c₀ * 1 * (l a + (ea a).length + 1) ^ d₀ := by ring
+      _ ≤ c₀ * (r a + 1) * (l a + (ea a).length + 1) ^ d₀ :=
+          Nat.mul_le_mul_right _ (Nat.mul_le_mul_left c₀ (Nat.succ_le_succ (Nat.zero_le _)))
+      _ ≤ F (κ a) * ((ea a).length + 1) ^ (c + 1 + (c + 1) * d₀) := htime_le a
+  exact (hcomp'.mono htime_le hspace_le).computableInFPTTime
+
+private theorem cslibComputableInFPTTime_of_paperlib {α β : Type}
+    {ea : α ↪ List Bool} {eb : β ↪ List Bool} {κ : α → ℕ} {f : α → β}
+    (hf : ComputableInFPTTime ea κ eb f) :
+    Cslib.Complexity.ComputableInFPTTime f ea eb κ := by
+  rw [computableInFPTTime_iff, _root_.Computability.computableInFPTTime_iff] at hf
+  rcases hf with ⟨g, c, _, ⟨M⟩⟩
+  have hfin1 : Finite (M.tm.Γ M.tm.k₁) := Finite.of_equiv Bool M.outputAlphabet.symm
+  let _ := restrictFinTM2_finite_Γ M.tm
+  let M' : Turing.TM2ComputableAux Bool Bool :=
+    { tm := restrictFinTM2 M.tm
+      inputAlphabet := (restrictEquiv₀ M.tm).symm.trans M.inputAlphabet
+      outputAlphabet := (restrictEquiv₁ M.tm).symm.trans M.outputAlphabet }
+  refine cslibComputableInFPTTime_of_tm2_finite M' (g := g) (c := c) fun a ↦ ?_
+  have h := tm2OutputsInTime_restrictFinTM2 M.tm
+    ((ea a).map M.inputAlphabet.invFun) ((eb (f a)).map M.outputAlphabet.invFun)
+    (g (κ a) * ((ea a).length + 1) ^ c) (M.outputsFun a)
+  simpa [M', Equiv.invFun_as_coe, List.map_map, Function.comp_def] using h
+
+/-- Upward transfer of $\mathrm{W}[1]$-hardness along `ParameterizedReduction`
+(`main.tex` line 131: *"if $A$ is W[1]-hard and there exists a parameterized reduction to $B$,
+then $B$ is also W[1]-hard"*). -/
+theorem IsW1Hard.of_parameterizedReduction {α β : Type}
+    {ea : α ↪ List Bool} {paramA : α → ℕ}
+    {eb : β ↪ List Bool} {paramB : β → ℕ}
+    {LA : Set α} {LB : Set β}
+    (hA : IsW1Hard ea paramA LA)
+    (hred : ParameterizedReduction ea paramA eb paramB LA LB) :
+    IsW1Hard eb paramB LB := by
+  rw [parameterizedReduction_iff, _root_.Computability.fptReducible_iff] at hred
+  rcases hred with ⟨r, g, hr, _, hparam, hiff⟩
+  exact hA.trans ⟨r, ⟨cslibComputableInFPTTime_of_paperlib hr, g, hparam⟩, hiff⟩
+
+/-- Upward transfer of $\mathrm{W}[1]$-hardness along a polynomial-time reduction
+(`Turing.MultiTapeTM.ComputableInPolyTime R ea eb`) with parameter bound
+`paramB (R x) ≤ g (paramA x)` (`main.tex` line 131). -/
+theorem IsW1Hard.of_polyTimeReduction {α β : Type}
+    {ea : α ↪ List Bool} {paramA : α → ℕ}
+    {eb : β ↪ List Bool} {paramB : β → ℕ}
+    {LA : Set α} {LB : Set β}
+    (hA : IsW1Hard ea paramA LA)
+    (R : α → β)
+    (hpoly : Turing.MultiTapeTM.ComputableInPolyTime R ea eb)
+    {g : ℕ → ℕ} (hparam : ∀ x : α, paramB (R x) ≤ g (paramA x))
+    (hiff : ∀ x : α, x ∈ LA ↔ R x ∈ LB) :
+    IsW1Hard eb paramB LB :=
+  hA.trans (Cslib.Complexity.FPTReducible.of_computableInPolyTime hpoly hparam hiff)
+
+/-- Under the standard parameterized complexity hypothesis $\mathrm{W}[1] \ne \mathrm{FPT}$
+(`¬ ∀ α enc κ, Cslib.Complexity.W 1 enc κ = Cslib.Complexity.FPT enc κ`), no
 $\mathrm{W}[1]$-hard problem `(eb, paramB, LB)` is fixed-parameter tractable (`main.tex`
 lines 54--55, 110--111, 123). -/
-theorem IsW1Hard.not_isFPT {β βΓ : Type}
-    {eb : β → List βΓ} {paramB : β → ℕ} {LB : Set β}
+theorem IsW1Hard.not_fpt_of_w1_ne_fpt {β : Type}
+    {eb : β ↪ List Bool} {paramB : β → ℕ} {LB : Set β}
     (hW1 : IsW1Hard eb paramB LB)
-    (hHyp : ¬ IsFPT encodeIndependentSet independentSetParam independentSetLanguage) :
-    ¬ IsFPT eb paramB LB :=
-  fun hFPT ↦ hHyp (IsFPT.of_parameterizedReduction hW1 hFPT)
+    (hHyp : ¬ (∀ ⦃α : Type⦄ (enc : α ↪ List Bool) (κ : α → ℕ),
+      Cslib.Complexity.W 1 enc κ = Cslib.Complexity.FPT enc κ)) :
+    LB ∉ Cslib.Complexity.FPT eb paramB := by
+  intro hFPT
+  apply hHyp
+  intro α enc κ
+  refine Set.Subset.antisymm ?_ (Cslib.Complexity.FPT_subset_W 1)
+  exact hW1.subset_FPT hFPT
+
+/-- Under the hypothesis `Cslib.Complexity.IndependentSet ∉ Cslib.Complexity.FPT ...`, no
+$\mathrm{W}[1]$-hard problem `(eb, paramB, LB)` is fixed-parameter tractable. -/
+theorem IsW1Hard.not_fpt_of_not_fpt_independentSet {β : Type}
+    {eb : β ↪ List Bool} {paramB : β → ℕ} {LB : Set β}
+    (hW1 : IsW1Hard eb paramB LB)
+    (hHyp : Cslib.Complexity.IndependentSet ∉
+      Cslib.Complexity.FPT Cslib.Complexity.encIndependentSetInstance (·.m)) :
+    LB ∉ Cslib.Complexity.FPT eb paramB :=
+  fun hFPT ↦ hHyp (hW1.subset_FPT hFPT (Cslib.Complexity.IndependentSet_mem_W))
+
+/-- Under the standard parameterized complexity hypothesis $\mathrm{W}[1] \ne \mathrm{FPT}$
+(`¬ ∀ α enc κ, Cslib.Complexity.W 1 enc κ = Cslib.Complexity.FPT enc κ`), no
+$\mathrm{W}[1]$-hard problem `(eb, paramB, LB)` is fixed-parameter tractable in `IsFPT`
+(`main.tex` lines 54--55, 110--111, 123). -/
+theorem IsW1Hard.not_isFPT {β : Type}
+    {eb : β ↪ List Bool} {paramB : β → ℕ} {LB : Set β}
+    (hW1 : IsW1Hard eb paramB LB)
+    (hHyp : ¬ (∀ ⦃α : Type⦄ (enc : α ↪ List Bool) (κ : α → ℕ),
+      Cslib.Complexity.W 1 enc κ = Cslib.Complexity.FPT enc κ)) :
+    ¬ IsFPT eb paramB LB := by
+  intro hFPT
+  rw [isFPT_iff, _root_.Computability.inFPT_iff] at hFPT
+  rcases hFPT with ⟨d, hd, hcomp⟩
+  exact hW1.not_fpt_of_w1_ne_fpt hHyp
+    (Cslib.Complexity.mem_FPT_iff_computableInFPTTime.mpr
+      ⟨d, cslibComputableInFPTTime_of_paperlib hcomp, hd⟩)
 
 end Papers.arxiv_2608_17818

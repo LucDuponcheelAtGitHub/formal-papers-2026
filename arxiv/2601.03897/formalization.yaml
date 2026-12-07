@@ -23,7 +23,8 @@ sources:
     year: 2026
     url: "https://arxiv.org/abs/2601.03897v1"
     source_category: "arxiv"
-    arxiv: "2601.03897v1"
+    arxiv: "2601.03897"
+    arxiv_version: "v1"
     doi: "10.4204/EPTCS.440.2"
     language: "en"
     note: "arXiv open-access under CC-BY-4.0 (http://creativecommons.org/licenses/by/4.0/)."

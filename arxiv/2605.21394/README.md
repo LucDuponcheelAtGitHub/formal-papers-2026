@@ -1,5 +1,7 @@
 # Similarity Solutions for the Flux-limited Keller--Segel System with Time-Varying Chemical Decay Rate (`arXiv:2605.21394v2`)
 
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of the Lie symmetry analysis, equivalence-group classification, group classification of time-varying decay rates, optimal systems of one-dimensional subalgebras, and invariant similarity reductions for the `(1+1)`-dimensional flux-limited Keller--Segel (FLKS) chemotaxis system with logistic cell growth.
 
 ## Formalization Notes

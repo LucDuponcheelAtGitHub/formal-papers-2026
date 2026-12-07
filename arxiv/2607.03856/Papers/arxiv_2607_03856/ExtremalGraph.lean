@@ -55,7 +55,7 @@ defining $R(n) = 6\binom{n-3}{3} + 12(n-5)$. Verified under the standard Lean ax
 None.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2607_03856
 
@@ -67,7 +67,7 @@ section ExtremalGraph
 
 /-- The extremal host graph $H_n = K_3 \vee (K_2 \cup I_{n-5})$ on
 `Fin 3 ⊕ (Fin 2 ⊕ Fin (n - 5))`. -/
-def extremalC6Graph (n : ℕ) : SimpleGraph (Fin 3 ⊕ (Fin 2 ⊕ Fin (n - 5))) :=
+@[expose] def extremalC6Graph (n : ℕ) : SimpleGraph (Fin 3 ⊕ (Fin 2 ⊕ Fin (n - 5))) :=
   (⊤ : SimpleGraph (Fin 3)).join
     ((⊤ : SimpleGraph (Fin 2)) ⊕g (⊥ : SimpleGraph (Fin (n - 5))))
 
@@ -125,7 +125,7 @@ theorem not_extremalC6Graph_adj_inr_inr_inr_inl {n : ℕ} (u : Fin (n - 5)) (v :
 
 /-- Canonical equivalence identifying `Fin 3 ⊕ (Fin 2 ⊕ Fin (n - 5))` with `Fin n` when
 `5 ≤ n`. -/
-def extremalC6VertEquiv (n : ℕ) (hn : 5 ≤ n) :
+@[expose] def extremalC6VertEquiv (n : ℕ) (hn : 5 ≤ n) :
     Fin 3 ⊕ (Fin 2 ⊕ Fin (n - 5)) ≃ Fin n :=
   (Equiv.refl (Fin 3) |>.sumCongr (finSumFinEquiv)).trans
     (finSumFinEquiv.trans (finCongr (by omega)))
@@ -136,7 +136,7 @@ theorem card_extremalC6Graph_verts {n : ℕ} (hn : 5 ≤ n) :
   (Fintype.card_congr (extremalC6VertEquiv n hn)).trans (Fintype.card_fin n)
 
 /-- The `Fin n` realization of $H_n$ for `5 ≤ n` (defaulting to `⊥` when `n < 5`). -/
-def extremalC6FinGraph (n : ℕ) : SimpleGraph (Fin n) :=
+@[expose] def extremalC6FinGraph (n : ℕ) : SimpleGraph (Fin n) :=
   if hn : 5 ≤ n then (extremalC6Graph n).map (extremalC6VertEquiv n hn).toEmbedding else ⊥
 
 /-- Definitional unfolding of `extremalC6FinGraph`. -/
@@ -179,7 +179,7 @@ instance instDecidableRelExtremalC6FinGraphAdj (n : ℕ) :
     decidable_of_iff False (by simp [extremalC6FinGraph_eq_bot hn])
 
 /-- Canonical graph isomorphism `extremalC6Graph n ≃g extremalC6FinGraph n` for `5 ≤ n`. -/
-def extremalC6GraphIsoFin (n : ℕ) (hn : 5 ≤ n) :
+@[expose] def extremalC6GraphIsoFin (n : ℕ) (hn : 5 ≤ n) :
     extremalC6Graph n ≃g extremalC6FinGraph n where
   toEquiv := extremalC6VertEquiv n hn
   map_rel_iff' {u v} := by
@@ -202,7 +202,7 @@ end ExtremalGraph
 section BenchmarkCount
 
 /-- The benchmark six-cycle count $R(n) = 6\binom{n-3}{3} + 12(n-5)$. -/
-def benchmarkC6Count (n : ℕ) : ℕ := 6 * (n - 3).choose 3 + 12 * (n - 5)
+@[expose] def benchmarkC6Count (n : ℕ) : ℕ := 6 * (n - 3).choose 3 + 12 * (n - 5)
 
 /-- Definitional unfolding of `benchmarkC6Count`. -/
 theorem benchmarkC6Count_def (n : ℕ) :

@@ -1,5 +1,7 @@
 # Canonical Parameters on Marginally Trapped Surfaces in the Minkowski 4-Space
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of Miroslav Maksimović and Velichka Milousheva, *"Canonical parameters on marginally trapped surfaces in the Minkowski 4-space"* (`arXiv:2605.08367v1`), proved under standard Lean axioms with no external megatheorems or open-conjecture hypotheses.
 
 ## Scope

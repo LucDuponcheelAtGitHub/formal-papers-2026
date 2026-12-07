@@ -2,8 +2,8 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Benjamin Marsh, "Cyclic Shuffle Groups:
-   Universal Two-Transitivity and Complete Classification", arXiv:2608.12526,
-   https://arxiv.org/abs/2608.12526. Original paper copyright (c) 2026 the author(s), licensed
+   Universal Two-Transitivity and Complete Classification", arXiv:2608.12526v1,
+   https://arxiv.org/abs/2608.12526v1. Original paper copyright (c) 2026 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
    statements and proofs translated and formalized in Lean 4; no endorsement by the original
@@ -25,10 +25,9 @@ import Mathlib.Tactic.Ring
 # Four-Pile Exceptional Affine Shuffle Groups over $\mathbb{F}_2$
 
 This module formalizes the four-pile affine shuffle-group identifications in Section 2
-(`\label{sec:power-parity}`, Proposition 2.2 `\label{prop:four-pile-affine}`) and Section 9
-(`\label{sec:pile-groups}`, Theorem 9.1(ii) `\label{thm:cycle-containing-pile-groups}`) of Benjamin
+(Proposition 2.2) and Section 9 (Theorem 9.1(ii)) of Benjamin
 Marsh, *Cyclic Shuffle Groups: Universal Two-Transitivity and Complete Classification*
-(`arXiv:2608.12526`):
+(`arXiv:2608.12526v1`):
 
 1. **Little-endian binary coordinate bijections (`binaryDigitEquiv` and `fourPileBinaryEquiv`)**:
    - `binaryDigitEquiv`: identifies $\mathrm{Fin}(2^m)$ with $\mathrm{Fin}(m) \to \mathrm{ZMod}(2)$
@@ -52,11 +51,11 @@ Marsh, *Cyclic Shuffle Groups: Universal Two-Transitivity and Complete Classific
      `isPermActionEquiv_cyclicShuffleGroup_four_affine`: $(H_{4, 2 \cdot 4^j},
      \mathrm{Fin}(4 \cdot (2 \cdot 4^j)))$ is permutationally equivalent to
      `AffineGeneralLinearGroup (ZMod 2) (Fin (2 * j + 3) → ZMod 2)` in its natural action on
-     $\mathbb{F}_2^{2 j + 3}$ (`\label{prop:four-pile-affine}`, `\label{thm:classification}`(ii)).
+     $\mathbb{F}_2^{2 j + 3}$ (Proposition 2.2, Theorem 1.1(ii)).
    - `pileShuffleGroup_four_eq_cyclicShuffleGroup` and
      `isPermActionEquiv_pileShuffleGroup_four_affine`: for every $C_4 \le P \le
      \mathrm{Sym}(\mathrm{Fin}(4))$, $J_{P, 2 \cdot 4^j} = H_{4, 2 \cdot 4^j} \cong
-     \mathrm{AGL}(2 j + 3, 2)$ (`\label{thm:cycle-containing-pile-groups}`(ii)).
+     \mathrm{AGL}(2 j + 3, 2)$ (Theorem 9.1(ii)).
 
 ## Main declarations
 
@@ -79,17 +78,17 @@ Marsh, *Cyclic Shuffle Groups: Universal Two-Transitivity and Complete Classific
 
 ## Source correspondence
 
-`main.tex` (`arXiv:2608.12526`):
+`main.tex` (`arXiv:2608.12526v1`):
 - Section 1:
-  - `\label{thm:classification}`(ii), `\label{eq:four-pile-classification}`:
+  - Theorem 1.1(ii), Eq. (5):
     `cyclicShuffleGroup_four_affine_mulEquiv`, `isPermActionEquiv_cyclicShuffleGroup_four_affine`.
 - Section 2:
-  - `\label{prop:four-pile-affine}` (`lines 189–229`):
+  - Proposition 2.2 (`lines 189–229`):
     `binaryDigitEquiv`, `fourPileBinaryEquiv`, `shiftTwoLinearEquiv`,
     `fourPileBinaryEquiv_shufflePerm_symm_apply`, `fourPileCycleAffine`, `affineTransvection`,
     `cyclicShuffleGroup_four_affine_mulEquiv`, `isPermActionEquiv_cyclicShuffleGroup_four_affine`.
 - Section 9:
-  - `\label{thm:cycle-containing-pile-groups}`(ii) (`lines 1182–1186, 1202–1206`):
+  - Theorem 9.1(ii) (`lines 1182–1186, 1202–1206`):
     `exists_affine_of_fourPilePerm`, `pileShuffleGroup_four_eq_cyclicShuffleGroup`,
     `isPermActionEquiv_pileShuffleGroup_four_affine`.
 
@@ -1101,7 +1100,7 @@ theorem pileShuffleGroup_four_eq_cyclicShuffleGroup (j : ℕ)
 /-- For every $C_4 \le P \le \mathrm{Sym}(\mathrm{Fin}(4))$ and $j \ge 0$, the generalized shuffle
 group $(J_{P, 2 \cdot 4^j}, \mathrm{Fin}(4 \cdot (2 \cdot 4^j)))$ is permutationally equivalent to
 `AffineGeneralLinearGroup (ZMod 2) (Fin (2 * j + 3) → ZMod 2)` on $\mathbb{F}_2^{2 j + 3}$
-(`\label{thm:cycle-containing-pile-groups}`(ii)). -/
+(Theorem 9.1(ii)). -/
 theorem isPermActionEquiv_pileShuffleGroup_four_affine (j : ℕ)
     {P : Subgroup (Equiv.Perm (Fin 4))} (hP : cyclicPileGroup 4 ≤ P) :
     MulAction.IsPermActionEquiv (pileShuffleGroup P (2 * 4 ^ j)) (Fin (4 * (2 * 4 ^ j)))

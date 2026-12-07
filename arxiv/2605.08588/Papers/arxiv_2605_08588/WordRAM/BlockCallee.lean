@@ -37,35 +37,40 @@ namespace Papers.arxiv_2605_08588
 
 open Cslib.WordRAM
 
-/-- Protocol register `k : Fin 13` inside a `FilteredBlockCallee r`:
+/-- Protocol register `k : Fin 15` inside a `FilteredBlockCallee r`:
 `0 = n`, `1 = adjBase`, `2 = wtBase`, `3 = wVal`, `4 = target`, `5 = s`, `6 = xBase`,
-`7 = yBase`, `8 = bLen`, `9 = zBase`, `10 = cLen`, `11 = matBase`, `12 = out`. -/
-abbrev blkArg {r : ℕ} (k : Fin 13) : Fin (r + 13) :=
+`7 = yBase`, `8 = bLen`, `9 = zBase`, `10 = cLen`, `11 = matBase`, `12 = out`,
+`13 = witX`, `14 = witZ`. -/
+abbrev blkArg {r : ℕ} (k : Fin 15) : Fin (r + 15) :=
   ⟨k.val, by omega⟩
 
-theorem blkArg_val {r : ℕ} (k : Fin 13) : (blkArg (r := r) k).val = k.val := rfl
+theorem blkArg_val {r : ℕ} (k : Fin 15) : (blkArg (r := r) k).val = k.val := rfl
 
 /-- A certified finite Word-RAM subroutine detecting a weight-filtered triangle `(X i, Y j, Z k)`
 with `wVal + wt' (Y j) + wt' (Z k) = S` on a single `s × bLen × cLen` block (`1 ≤ s`,
 `bLen ≤ s`, `cLen ≤ s`), preserving all memory strictly below `matBase` and all 12 input protocol
-registers `blkArg 0 .. blkArg 11`. -/
+registers `blkArg 0 .. blkArg 11` (and recording valid witness endpoints `blkArg 13, blkArg 14` on
+`0 → 1` detection whenever `providesWitness = true`). -/
 structure FilteredBlockCallee (r : ℕ) where
-  /-- Fixed Word-RAM code block (protocol registers `0..12` and `r` scratch registers). -/
-  code : Code .standard (r + 13)
+  /-- Fixed Word-RAM code block (protocol registers `0..14` and `r` scratch registers). -/
+  code : Code .standard (r + 15)
   /-- Charged instruction bound as a function of block side `s`. -/
   time : ℕ → ℕ
   /-- Logarithmic word-width multiplier. -/
   widthCoeff : ℕ
   /-- Positivity of `widthCoeff`. -/
   coeff_pos : 0 < widthCoeff
+  /-- Whether the callee records witness endpoints `(witX, witZ)` on `0 → 1` detection. -/
+  providesWitness : Bool
   /-- Certified block execution preserving caller memory `< matBase` and protocol registers. -/
   exec : ∀ (w n adjBase wtBase wVal S s xBase yBase bLen zBase cLen matBase maxW : ℕ)
-    (x : Data (r + 13)) (G : SimpleGraph (Fin n)) (wt' : Fin n → ℕ)
+    (x : Data (r + 15)) (G : SimpleGraph (Fin n)) (wt' : Fin n → ℕ)
     (X : Fin s → Fin n) (Y : Fin bLen → Fin n) (Z : Fin cLen → Fin n),
     0 < s → bLen ≤ s → cLen ≤ s →
     adjBase + n * n ≤ matBase → wtBase + n ≤ matBase →
     xBase + s ≤ matBase → yBase + bLen ≤ matBase → zBase + cLen ≤ matBase →
     (∀ v, wt' v ≤ maxW) → wVal ≤ maxW →
+    (providesWitness = true → ∀ i : Fin s, wt' (X i) = wVal) →
     Fits w (matBase + 3 * (s * s) + s + 2) → Fits w (3 * maxW + 1) →
     widthCoeff * Nat.clog 2 (matBase + 3 * (s * s) + s + 2) ≤ w →
     x.regs (blkArg 0) = n → x.regs (blkArg 1) = adjBase → x.regs (blkArg 2) = wtBase →
@@ -79,7 +84,7 @@ structure FilteredBlockCallee (r : ℕ) where
     (∀ i : Fin s, x.mem (xBase + i.val) = (X i).val) →
     (∀ j : Fin bLen, x.mem (yBase + j.val) = (Y j).val) →
     (∀ k : Fin cLen, x.mem (zBase + k.val) = (Z k).val) →
-    ∃ y : Data (r + 13),
+    ∃ y : Data (r + 15),
       ExecWithin w code x y (time s) ∧
       y.regs (blkArg 0) = n ∧ y.regs (blkArg 1) = adjBase ∧ y.regs (blkArg 2) = wtBase ∧
       y.regs (blkArg 3) = wVal ∧ y.regs (blkArg 4) = S ∧ y.regs (blkArg 5) = s ∧
@@ -90,6 +95,10 @@ structure FilteredBlockCallee (r : ℕ) where
         ∃ (i : Fin s) (j : Fin bLen) (k : Fin cLen),
           G.Adj (X i) (Y j) ∧ G.Adj (Y j) (Z k) ∧ G.Adj (X i) (Z k) ∧
           wVal + wt' (Y j) + wt' (Z k) = S) ∧
+      (providesWitness = true → y.regs (blkArg 12) = 1 →
+        (x.regs (blkArg 12) = 1 ∧ y.regs (blkArg 13) = x.regs (blkArg 13) ∧
+          y.regs (blkArg 14) = x.regs (blkArg 14)) ∨
+        IsValidTargetXZ G wt' S (y.regs (blkArg 13)) (y.regs (blkArg 14))) ∧
       ∀ a < matBase, y.mem a = x.mem a
 
 /-- Adapts any `SquareMMCallee r` via `OneBlock.code mm` into a `FilteredBlockCallee (r + 16)`. -/
@@ -99,23 +108,29 @@ def OneBlock.toFilteredBlockCallee {r : ℕ} (mm : SquareMMCallee r) :
   time s := mm.time s + 100 * (s * s)
   widthCoeff := mm.widthCoeff
   coeff_pos := mm.coeff_pos
+  providesWitness := true
   exec w n adjBase wtBase wVal S s xBase yBase bLen zBase cLen matBase maxW
-      x G wt' X Y Z hs hb hc hadj hwt hx hy hz hwtLe hwLe hfitM hfitW hwMM
+      x G wt' X Y Z hs hb hc hadj hwt hx hy hz hwtLe hwLe hwX hfitM hfitW hwMM
       hr0 hr1 hr2 hr3 hr4 hr5 hr6 hr7 hr8 hr9 hr10 hr11 hr12 hmAdj hmWt hmX hmY hmZ := by
-    let f : Fin (OneBlock.baseRegs + (r + 5)) → Fin ((r + 16) + 13) :=
+    let f : Fin (OneBlock.baseRegs + (r + 5)) → Fin ((r + 16) + 15) :=
       Fin.cast (by rw [OneBlock.baseRegs_eq]; omega)
     have hf : Function.Injective f := fun _ _ h => Fin.ext (by simpa [f] using congrArg Fin.val h)
-    obtain ⟨y, ey, hpost, _⟩ := ExecWithin.rename_post hf
-      (OneBlock.exec mm (x.comap f) G wt' X Y Z hs hb hc hadj hwt hx hy hz hwtLe hwLe
-        hfitM hfitW hwMM hr0 hr1 hr2 hr3 hr4 hr5 hr6 hr7 hr8 hr9 hr10 hr11 hr12
-        hmAdj hmWt hmX hmY hmZ)
-    exact ⟨y, ey, hpost⟩
+    obtain ⟨y, ey, ⟨h0, h1, h2, h3, h4, h5, h6, h7, h8, h9, h10, h11, hle, hiff, hwit, hmem⟩, _⟩ :=
+      ExecWithin.rename_post hf
+        (OneBlock.exec mm (x.comap f) G wt' X Y Z hs hb hc hadj hwt hx hy hz hwtLe hwLe
+          (hwX rfl) hfitM hfitW hwMM hr0 hr1 hr2 hr3 hr4 hr5 hr6 hr7 hr8 hr9 hr10 hr11 hr12
+          hmAdj hmWt hmX hmY hmZ)
+    exact ⟨y, ey, h0, h1, h2, h3, h4, h5, h6, h7, h8, h9, h10, h11, hle, hiff,
+      fun _ => hwit, hmem⟩
 
 theorem OneBlock.toFilteredBlockCallee_time {r : ℕ} (mm : SquareMMCallee r) (s : ℕ) :
     (OneBlock.toFilteredBlockCallee mm).time s = mm.time s + 100 * (s * s) := by rfl
 
 theorem OneBlock.toFilteredBlockCallee_widthCoeff {r : ℕ} (mm : SquareMMCallee r) :
     (OneBlock.toFilteredBlockCallee mm).widthCoeff = mm.widthCoeff := by rfl
+
+theorem OneBlock.toFilteredBlockCallee_providesWitness {r : ℕ} (mm : SquareMMCallee r) :
+    (OneBlock.toFilteredBlockCallee mm).providesWitness = true := by rfl
 
 /-- Adapts any `TriCallee r` via `TriBlock.code tri` into a `FilteredBlockCallee (r + 28)` without
 requiring any monotonicity hypothesis on `tri.time`. -/
@@ -126,17 +141,20 @@ def TriBlock.toFilteredBlockCallee {r : ℕ} (tri : TriCallee r) :
   time s := 125 * (Finset.Icc 1 s).sup tri.time + 18000 * (s * s)
   widthCoeff := tri.widthCoeff
   coeff_pos := tri.coeff_pos
+  providesWitness := false
   exec w n adjBase wtBase wVal S s xBase yBase bLen zBase cLen matBase maxW
-      x G wt' X Y Z hs hb hc hadj hwt hx hy hz hwtLe hwLe hfitM hfitW hwTri
+      x G wt' X Y Z hs hb hc hadj hwt hx hy hz hwtLe hwLe _ hfitM hfitW hwTri
       hr0 hr1 hr2 hr3 hr4 hr5 hr6 hr7 hr8 hr9 hr10 hr11 hr12 hmAdj hmWt hmX hmY hmZ := by
-    let f : Fin (TriBlock.totalRegs r) → Fin ((r + 28) + 13) :=
+    let f : Fin (TriBlock.totalRegs r) → Fin ((r + 28) + 15) :=
       Fin.cast (by rw [TriBlock.totalRegs_eq, TriBlock.callerRegs_eq]; omega)
     have hf : Function.Injective f := fun _ _ h => Fin.ext (by simpa [f] using congrArg Fin.val h)
-    obtain ⟨y, ey, hpost, _⟩ := ExecWithin.rename_post hf
-      (TriBlock.exec tri (x.comap f) G wt' X Y Z hs hb hc hadj hwt hx hy hz hwtLe hwLe
-        hfitM hfitW hwTri hr0 hr1 hr2 hr3 hr4 hr5 hr6 hr7 hr8 hr9 hr10 hr11 hr12
-        hmAdj hmWt hmX hmY hmZ)
-    exact ⟨y, ey, hpost⟩
+    obtain ⟨y, ey, ⟨h0, h1, h2, h3, h4, h5, h6, h7, h8, h9, h10, h11, hle, hiff, hmem⟩, _⟩ :=
+      ExecWithin.rename_post hf
+        (TriBlock.exec tri (x.comap f) G wt' X Y Z hs hb hc hadj hwt hx hy hz hwtLe hwLe
+          hfitM hfitW hwTri hr0 hr1 hr2 hr3 hr4 hr5 hr6 hr7 hr8 hr9 hr10 hr11 hr12
+          hmAdj hmWt hmX hmY hmZ)
+    exact ⟨y, ey, h0, h1, h2, h3, h4, h5, h6, h7, h8, h9, h10, h11, hle, hiff,
+      fun h => Bool.noConfusion h, hmem⟩
 
 theorem TriBlock.toFilteredBlockCallee_time {r : ℕ} (tri : TriCallee r) (s : ℕ) :
     (TriBlock.toFilteredBlockCallee tri).time s =

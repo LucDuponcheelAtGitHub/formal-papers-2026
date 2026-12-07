@@ -25,7 +25,7 @@ Formalizes Example 3 of Section 2 of Alain-Sol Sznitman and Klaus Widmayer,
   `|x|_{-1}² = ∑ x_ℓ² / λ_ℓ` (`(2.17)`).
 - The constant energy-enstrophy manifold `𝕏_{u,v} = {x ∈ ℝ^N : |x|² = u, |x|_{-1}² = v}`
   (`(2.18)`), including:
-  1. A counterexample showing that `𝕏_{u,v}` is empty whenever `0 < v ≤ u / λ_{N-1}` (even when
+  1. A counterexample showing that `𝕏_{u,v}` is empty whenever `v < u / λ_{N-1}` (even when
      `0 < v < u` and `u / v ≠ λ_ℓ` for all `ℓ`), documenting the missing lower bound
      `u / λ_N < v` in `(2.18)`.
   2. Construction of an explicit positive point `x⁰ ∈ 𝕏_{u,v}` (`∀ ℓ, 0 < x⁰_ℓ`) whenever
@@ -42,8 +42,8 @@ Formalizes Example 3 of Section 2 of Alain-Sol Sznitman and Klaus Widmayer,
 - `Papers.arxiv_2610_12425.EnergyEnstrophySpectrum`: paired positive eigenvalue spectrum on
   `Fin (2 * n)` (`n ≥ 4`).
 - `Papers.arxiv_2610_12425.energySq`, `enstrophySq`, `energyEnstrophyManifold`: `(2.17)`–`(2.18)`.
-- `Papers.arxiv_2610_12425.energyEnstrophyManifold_empty_of_le_div`: counterexample showing
-  `𝕏_{u,v} = ∅` when `v ≤ u / λ_{N-1}`.
+- `Papers.arxiv_2610_12425.energyEnstrophyManifold_empty_of_lt_div`: counterexample showing
+  `𝕏_{u,v} = ∅` when `v < u / λ_{N-1}`.
 - `Papers.arxiv_2610_12425.exists_pos_mem_energyEnstrophyManifold`: explicit all-positive point
   `x⁰ ∈ 𝕏_{u,v}` under `u / λ_{N-1} < v < u`.
 - `Papers.arxiv_2610_12425.eulerFieldT`, `rotationFieldR`: vector fields `(2.19)`–`(2.20)`.
@@ -51,7 +51,8 @@ Formalizes Example 3 of Section 2 of Alain-Sol Sznitman and Klaus Widmayer,
 - `Papers.arxiv_2610_12425.supportGraph`, `componentSupport`, `componentEnergy`:
   `(2.26)`–`(2.27)`.
 - `Papers.arxiv_2610_12425.gradientDet_nonzero`,
-  `Papers.arxiv_2610_12425.supportGraph_connected_of_tendsto_relaxationTimeAvg`: `(2.26)`.
+  `Papers.arxiv_2610_12425.exists_nontrivial_conserved_component`,
+  `Papers.arxiv_2610_12425.componentEnergy_nonconst_on_manifold`: `(2.26)`.
 
 ## Source correspondence
 
@@ -60,7 +61,8 @@ Formalizes Example 3 of Section 2 of Alain-Sol Sznitman and Klaus Widmayer,
 - Equations `(2.19)`–`(2.21)`: `eulerFieldT`, `rotationFieldR`, `eulerFieldT_identities`,
   `rotationFieldR_identities`.
 - Equations `(2.24)`–`(2.28)`: `driftFieldB`, `supportGraph`, `componentEnergy_drift_zero`,
-  `gradientDet_nonzero`, `supportGraph_connected_of_tendsto_relaxationTimeAvg`.
+  `gradientDet_nonzero`, `exists_nontrivial_conserved_component`,
+  `componentEnergy_nonconst_on_manifold`.
 
 ## Formalization Notes
 
@@ -70,7 +72,7 @@ Formalizes Example 3 of Section 2 of Alain-Sol Sznitman and Klaus Widmayer,
   in `errata_2_18_empty_counterexample`).
 -/
 
-@[expose] public section
+public section
 
 noncomputable section
 
@@ -464,7 +466,7 @@ theorem exists_pos_mem_energyEnstrophyManifold {u v : ℝ}
 /-! ### Euler-Type Vector Fields `T_J`, Rotations `R_i`, and Identities `(2.19)`–`(2.21)` -/
 
 /-- Ordered triples `𝒥 = {J = (k, ℓ, m) ∈ {0, ..., N - 1}³ : λ_k < λ_ℓ < λ_m}`. -/
-def Triple : Type :=
+@[expose] def Triple : Type :=
   {J : Fin E.dim × Fin E.dim × Fin E.dim // E.lam J.1 < E.lam J.2.1 ∧ E.lam J.2.1 < E.lam J.2.2}
 
 /-- Support `Ĵ = {k, ℓ, m} ⊆ {0, ..., N - 1}` of a triple `J = (k, ℓ, m) ∈ 𝒥`. -/
@@ -656,7 +658,7 @@ def driftDirectional (s : E.Triple → ℝ) (gradF : (Fin E.dim → ℝ) → (Fi
   ∑ c : Fin E.dim, gradF x c * E.driftFieldB s x c
 
 /-- Active triples `𝒥^s = {J ∈ 𝒥 : s_J ≠ 0}`. -/
-def ActiveTriple (s : E.Triple → ℝ) : Type :=
+@[expose] def ActiveTriple (s : E.Triple → ℝ) : Type :=
   {J : E.Triple // s J ≠ 0}
 
 instance instFintypeActiveTriple (s : E.Triple → ℝ) : Fintype (E.ActiveTriple s) :=

@@ -22,7 +22,7 @@ import Mathlib.Analysis.SpecialFunctions.Pow.Deriv
 /-!
 # Planar Dynamics: Reflection Extension and Origin Extinction--Growth Threshold
 
-Formalization of Section 5.1 (extinction--growth threshold at the origin) of `arXiv:2603.12713v2`,
+Formalization of Section 5.1 (extinction--growth threshold at the origin) of `arXiv:2603.12713v1`,
 together with `C^1` reflection extensions and Hill-map derivative lemmas, inside
 `namespace Papers.arxiv_2603_12713`.
 

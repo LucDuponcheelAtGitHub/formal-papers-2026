@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Yongjun Yoo, "Graph-Based ECG Synthesis
    with Activation-Consistency Certification and Diagnostics-Aware Morphology Curation",
-   arXiv:2606.26580, https://arxiv.org/abs/2606.26580v1. Original paper copyright (c) 2026 the
+   arXiv:2606.26580, https://arxiv.org/abs/2606.26580v2. Original paper copyright (c) 2026 the
    author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided
    without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
    Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
@@ -54,7 +54,7 @@ This module provides:
 ## Formalization Notes
 
 Documents and instantiates the compiling 2D Euclidean counterexample for the two-sided
-$m_{\max}(x)\,\delta$ statement in `arXiv:2606.26580v1` (`\label{thm:comparison}`, and
+$m_{\max}(x)\,\delta$ statement in `arXiv:2606.26580v2` (`\label{thm:comparison}`, and
 `\label{prop:supp_affine_comparison}`).
 -/
 

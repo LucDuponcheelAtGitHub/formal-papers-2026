@@ -1,5 +1,7 @@
 # On the Order of Runge Kutta Methods Reusing Last Stage (`arXiv:2607.06788`)
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 ## Formalization Notes
 
 Source reviewed: Manuel Calvo, Juan I. Montijano, and Luis Rández, *On the order of Runge Kutta

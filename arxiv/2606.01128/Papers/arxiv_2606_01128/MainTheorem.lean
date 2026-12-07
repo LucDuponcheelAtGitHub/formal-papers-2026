@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Tehila Dahan, Bassel Hamoud, Roie Reshef,
    Martin Jaggi, Kfir Y. Levy, "Local MixVR: Breaking the Communication-Sample Dependence in
-   Distributed Learning", arXiv:2606.01128, https://arxiv.org/abs/2606.01128. Original paper
+   Distributed Learning", arXiv:2606.01128v1, https://arxiv.org/abs/2606.01128. Original paper
    copyright (c) 2026 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -14,16 +14,16 @@ module
 public import Papers.arxiv_2606_01128.Defs
 public import Papers.arxiv_2606_01128.ErrorBound
 public import Papers.arxiv_2606_01128.ExpectationBounds
-public import Papers.arxiv_2606_01128.Smoothness
+import Papers.arxiv_2606_01128.Smoothness
 import Mathlib.Tactic.FieldSimp
 import Mathlib.Tactic.Linarith
 import Mathlib.Tactic.Positivity
 import Mathlib.Tactic.Ring
 
 /-!
-# Main convergence theorem for Local MixVR (`arXiv:2606.01128`, Theorem 3.1)
+# Main convergence theorem for Local MixVR (`arXiv:2606.01128v1`, Theorem 3.2)
 
-This module proves the unmodified headline **Theorem 3.1 (`thm:final`,
+This module proves the unmodified headline **Theorem 3.2 (`thm:final`,
 `main.tex:649-656,1263-1283`)** with the exact step size `theoremFinalEta` (`main.tex:651`),
 both in the exact explicit constant form of `main.tex:1281` (`theorem_final_explicit`) and in
 the uniform-constant `O(·)` form of `main.tex:653` (`theorem_final`).
@@ -36,11 +36,11 @@ open scoped RealInnerProductSpace NNReal Gradient
 
 namespace Papers.arxiv_2606_01128
 
-/-! ### Main Theorem 3.1 (`thm:final`, `main.tex:649-656,1263-1283`) -/
+/-! ### Main Theorem 3.2 (`thm:final`, `main.tex:649-656,1263-1283`) -/
 
 section MainTheorem
 
-/-- Exact step size `η` prescribed in **Theorem 3.1 (`thm:final`, `main.tex:651`)**. -/
+/-- Exact step size `η` prescribed in **Theorem 3.2 (`thm:final`, `main.tex:651`)**. -/
 @[expose] noncomputable def theoremFinalEta (L σ σ_L D₁ : ℝ) (M R K : ℕ) : ℝ :=
   let K_loc := kLoc (1 / 2 : ℝ) K
   let T := R * (K_loc + 1)
@@ -291,7 +291,7 @@ private theorem theorem_final_algebra_aux {M R K : ℕ} (hM : 0 < M) (hR : 1 ≤
 variable {E Z : Type*} [NormedAddCommGroup E] [InnerProductSpace ℝ E] [CompleteSpace E]
   [MeasurableSpace E] [BorelSpace E] [SecondCountableTopology E] [MeasurableSpace Z]
 
-/-- **Theorem 3.1 (`thm:final`, `main.tex:649-656 & 1281`) — explicit constants**:
+/-- **Theorem 3.2 (`thm:final`, `main.tex:649-656 & 1281`) — explicit constants**:
 Let `f(x) = E_{z ∼ D}[f(x; z)]` be convex with global minimizer `xStar`, satisfying
 `eq:bounded-variance` (`σ > 0`) and `eq:Main` (`L > 0`, implying `eq:sigmal` with `σ_L ∈ [0, L]`).
 Running Local MixVR (Algorithm 3) for `R ≥ 1` communication rounds with `M ≥ 1` workers,
@@ -443,7 +443,7 @@ theorem theorem_final_explicit {M R K : ℕ} (hM : 0 < M) (hR : 1 ≤ R) (hK : 1
     -- Step 4: substitute `η = theoremFinalEta` via `theorem_final_algebra_aux`
     exact hstep3.trans (theorem_final_algebra_aux hM hR hK hL hσ hσL hD1_pos)
 
-/-- **Theorem 3.1 (`thm:final`, `main.tex:649-656`) — uniform constant `O(·)` form**:
+/-- **Theorem 3.2 (`thm:final`, `main.tex:649-656`) — uniform constant `O(·)` form**:
 with `σ̃ = σ + 4 σ_L D_1 = Θ(σ + σ_L D_1)` and universal constant `C = 64`,
 `Δ_T ≤ 64 (L D_1² / (K R) + σ̃ D_1 / (K^{1/2} R) + σ̃ D_1 / √(M K R))`. -/
 theorem theorem_final {M R K : ℕ} (hM : 0 < M) (hR : 1 ≤ R) (hK : 1 ≤ K)

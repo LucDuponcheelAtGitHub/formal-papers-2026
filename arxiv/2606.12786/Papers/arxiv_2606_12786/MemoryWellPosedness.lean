@@ -43,9 +43,9 @@ $\mathcal{H}_2$ (`arXiv:2606.12786`, Section 3.1):
 ## Source correspondence
 
 * `Suspension-Bridge-Cattaneo-Heat3.tex` (`arXiv:2606.12786v2`):
-  - `\label{maximal-2}` (L1159–1233): `memoryOp_injective`, `zero_mem_resolventSet_memoryOp`,
+  - `Lemma 3.5` (L1159–1233): `memoryOp_injective`, `zero_mem_resolventSet_memoryOp`,
     `isMDissipative_memoryOp`.
-  - `\label{Well-Posedness-2}` (L1123–1126): `memorySemigroup`, `wellPosedness_memory`.
+  - `Theorem 3.2` (L1123–1126): `memorySemigroup`, `wellPosedness_memory`.
 -/
 
 public section

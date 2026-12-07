@@ -20,7 +20,7 @@ import Mathlib.Data.Fintype.BigOperators
 
 Formalization of the matrix-level structural steps in Section 4 of Francesco Conti, Patrizio
 Frosini, and Nicola Quercioli, *An Algebraic Representation Theorem for Linear GENEOs in Machine
-Learning* (`arXiv:2601.03910v1`):
+Learning* (`arXiv:2601.03910v3`):
 
 1. **Matrix representation & equivariance symmetry**: standard-basis matrix `matrixOfOp F`
    with `matrixOfOp F y x = F (Pi.single x 1) y`, Remark `\ref{grhughaepj}`
@@ -56,7 +56,7 @@ Learning* (`arXiv:2601.03910v1`):
 
 ## Source correspondence
 
-- `main.tex` (`arXiv:2601.03910v1`), Section 4:
+- `main.tex` (`arXiv:2601.03910v3`), Section 4:
   - `\label{rijhm}`: `Papers.arxiv_2601_03910.matrixOfOp_equivariant`.
   - `\label{lempermutationrow}`: `Papers.arxiv_2601_03910.exists_row_perm_of_transitive`.
   - Section 4 Properties (1)–(5):

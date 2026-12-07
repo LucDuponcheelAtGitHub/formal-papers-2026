@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Ronald Katende, "What Must Survive? Exact
-   Task-Information--State Frontiers Under Partial Task Revelation", arXiv:2609.21523 (v1),
+   Task-Information--State Frontiers Under Partial Task Revelation", arXiv:2609.21523 (v2),
    https://arxiv.org/abs/2609.21523. Original paper copyright (c) 2026 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -23,7 +23,7 @@ import Mathlib.Logic.Equiv.Fin.Basic
 
 Formalizes Proposition 3.1 (`prop:hierarchy`, eq. `eq:hierarchyfrontier`) and the joint
 no-advice rank formula for general two-level task families
-$W_{j,\ell} = W_0 \oplus G_j \oplus V_{j,\ell}$ of Katende (arXiv:2609.21523v1, Section 3.3):
+$W_{j,\ell} = W_0 \oplus G_j \oplus V_{j,\ell}$ of Katende (arXiv:2609.21523v2, Section 3.3):
 
 - `exactFrontier_hierarchy`: When $h \ge g L$ and $q \le K \le q L$, setting
   $k_K = \min\{L, \lfloor K / q \rfloor\}$, $p^*(K) = c + h + g \lceil L / k_K \rceil$.
@@ -31,7 +31,7 @@ $W_{j,\ell} = W_0 \oplus G_j \oplus V_{j,\ell}$ of Katende (arXiv:2609.21523v1, 
 
 ## Source correspondence
 
-- `main.tex` (arXiv:2609.21523v1): Section 3.3 (`prop:hierarchy`,
+- `main.tex` (arXiv:2609.21523v2): Section 3.3 (`prop:hierarchy`,
   L415–448), eq. `eq:hierarchyfrontier` (L432–436).
 
 ## Formalization Notes

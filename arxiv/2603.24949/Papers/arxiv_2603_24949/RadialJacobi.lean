@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Thomas Sinclair, "An operator-theory
-   construction on geometric lattices", arXiv:2603.24949 (v1), https://arxiv.org/abs/2603.24949.
+   construction on geometric lattices", arXiv:2603.24949 (v2), https://arxiv.org/abs/2603.24949.
    Original paper copyright (c) 2026 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -30,7 +30,7 @@ import Mathlib.LinearAlgebra.Matrix.Adjugate
 # Radial Compression and Jacobi Coefficients
 
 This module formalizes Section 4 ("Radial Compression and Jacobi Coefficients") of Thomas Sinclair,
-"An operator-theory construction on geometric lattices" (`arXiv:2603.24949v1`) in Lean with
+"An operator-theory construction on geometric lattices" (`arXiv:2603.24949v2`) in Lean with
 standard axioms: layer cardinalities `layerCard`, orthonormal radial vectors `radialVec` spanning
 `radialSubspace`, orthogonal projection `radialProj`, symmetric compression `radialCompression`,
 tridiagonal Jacobi coefficients `jacobiBeta` and cover-sum formula `jacobiBeta_eq_sum_covBy`,
@@ -70,7 +70,7 @@ repaired $(0,0)$-resolvent, plus order-automorphism radial invariance and vacuum
 
 ## Formalization Notes
 
-- **Corollary 4.7 (`\label{prop:resolvent}`, `jacobi-v1.tex`, `arXiv:2603.24949v1`, line 453)**:
+- **Corollary 4.7 (`\label{prop:resolvent}`, `jacobi-v1.tex`, `arXiv:2603.24949v2`, line 453)**:
   The source states $G(t) = \langle \rho_0, (I - tJ)^{-1}\rho_0 \rangle = D_{r-1}(t)/D_r(t)$, where
   $D_k(t) = \det(I - tJ_k)$ uses the *leading* principal minor. Cramer's rule gives
   $((I - tJ)^{-1})_{0,0} = \det(I - t J_{[1..r]}) / D_r(t)$ via the *trailing* $r\times r$ minor

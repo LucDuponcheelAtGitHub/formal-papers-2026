@@ -2,8 +2,8 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Regina S. Burachik, Bethany I. Caldwell, C.
    Yalçın Kaya, Walaa M. Moursi, "Best Approximation Optimal Control for Infeasible Double
-   Integrator and Douglas--Rachford Algorithm", arXiv:2602.07851,
-   https://arxiv.org/abs/2602.07851. Original paper copyright (c) 2026 the author(s), licensed
+   Integrator and Douglas--Rachford Algorithm", arXiv:2602.07851v2,
+   https://arxiv.org/abs/2602.07851v2. Original paper copyright (c) 2026 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
    statements and proofs translated and formalized in Lean 4; no endorsement by the original
@@ -19,40 +19,39 @@ import TauCeti.Analysis.Convex.EffectiveDomain
 # Proximal Operators, Quadratically Regularized Indicators, and Relaxed DR Operators
 
 Hilbert-space proximal minimization, quadratically regularized indicator calculus, and relaxed
-Douglas--Rachford (DR) operator identities from Section 4 (`\label{sec:DR}`, lines 799–832) of
+Douglas--Rachford (DR) operator identities from Section 4 (lines 736–763) of
 Burachik--Caldwell--Kaya--Moursi (*Best Approximation Optimal Control for Infeasible Double
-Integrator and Douglas--Rachford Algorithm*, `arXiv:2602.07851`):
+Integrator and Douglas--Rachford Algorithm*, `arXiv:2602.07851v2`):
 
-1. Unit-step proximal minimization (`\eqref{def:prox}`): `eq_proximalOp_one_iff_isMinOn`,
+1. Unit-step proximal minimization (eq. (42)): `eq_proximalOp_one_iff_isMinOn`,
    `proximalOp_one_isMinOn`, `existsUnique_isMinOn_proximalOp_one`.
 2. Quadratically regularized indicator `halfSqIndicatorEReal`, uniform convexity, and closed-form
-   proximal evaluations (`\eqref{eqn:proxf}`, `\eqref{eqn:proxg}`).
+   proximal evaluations (eqs. (44)–(45)).
 3. Reflected proximal `reflectedProx` and relaxed DR operators `relaxedDROp`, `relaxedDROpOne`,
    nonexpansiveness, and closed-form specializations for both `(f, g)` and `(g, f)` orders.
 
 ## Main declarations
 
-* `Papers.«arxiv-2602.07851».eq_proximalOp_one_iff_isMinOn`,
-  `Papers.«arxiv-2602.07851».proximalOp_one_isMinOn`,
-  `Papers.«arxiv-2602.07851».existsUnique_isMinOn_proximalOp_one`
-* `Papers.«arxiv-2602.07851».halfSqIndicatorEReal`,
-  `Papers.«arxiv-2602.07851».isUniformlyConvex_halfSqIndicatorEReal`,
-  `Papers.«arxiv-2602.07851».proximalOp_indicatorEReal_eq_nearestPointProj`,
-  `Papers.«arxiv-2602.07851».proximalOp_halfSqIndicatorEReal_eq_nearestPointProj`,
-  `Papers.«arxiv-2602.07851».proximalOp_coe_mul_halfSqIndicatorEReal_one`
-* `Papers.«arxiv-2602.07851».reflectedProx`, `Papers.«arxiv-2602.07851».relaxedDROp`,
-  `Papers.«arxiv-2602.07851».relaxedDROpOne`,
-  `Papers.«arxiv-2602.07851».relaxedDROp_indicator_halfSq_eq`,
-  `Papers.«arxiv-2602.07851».relaxedDROp_halfSq_indicator_eq`
+* `Papers.arxiv_2602_07851.eq_proximalOp_one_iff_isMinOn`,
+  `Papers.arxiv_2602_07851.proximalOp_one_isMinOn`,
+  `Papers.arxiv_2602_07851.existsUnique_isMinOn_proximalOp_one`
+* `Papers.arxiv_2602_07851.halfSqIndicatorEReal`,
+  `Papers.arxiv_2602_07851.isUniformlyConvex_halfSqIndicatorEReal`,
+  `Papers.arxiv_2602_07851.proximalOp_indicatorEReal_eq_nearestPointProj`,
+  `Papers.arxiv_2602_07851.proximalOp_halfSqIndicatorEReal_eq_nearestPointProj`,
+  `Papers.arxiv_2602_07851.proximalOp_coe_mul_halfSqIndicatorEReal_one`
+* `Papers.arxiv_2602_07851.reflectedProx`, `Papers.arxiv_2602_07851.relaxedDROp`,
+  `Papers.arxiv_2602_07851.relaxedDROpOne`,
+  `Papers.arxiv_2602_07851.relaxedDROp_indicator_halfSq_eq`,
+  `Papers.arxiv_2602_07851.relaxedDROp_halfSq_indicator_eq`
 
 ## Source correspondence
 
-* `infeasible_DI.tex`, Section `\label{sec:DR}` (lines 799–832):
-  `\eqref{def:prox}` (eq. (42)), `\eqref{eqn:proxf}` (eq. (44)), `\eqref{eqn:proxg}` (eq. (45)),
-  and the relaxed DR operator $T$.
+* `infeasible_DI.tex`, Section 4 (lines 736–763):
+  eq. (42), eq. (44), eq. (45), and the relaxed DR operator $T$.
 -/
 
-@[expose] public section
+public section
 
 open Filter Set Topology VariationalAnalysis
 open scoped ENNReal NNReal InnerProductSpace Pointwise
@@ -112,7 +111,8 @@ noncomputable def halfSqIndicatorEReal {X : Type*} [Norm X] (B_set : Set X) (x :
 /-- Definitional unfolding of `halfSqIndicatorEReal`. -/
 theorem halfSqIndicatorEReal_def {X : Type*} [Norm X] (B_set : Set X) (x : X) :
     halfSqIndicatorEReal B_set x =
-      MonotoneOperator.indicatorEReal B_set x + ((‖x‖ ^ 2 / 2 : ℝ) : EReal) := rfl
+      MonotoneOperator.indicatorEReal B_set x + ((‖x‖ ^ 2 / 2 : ℝ) : EReal) := by
+  unfold halfSqIndicatorEReal; rfl
 
 /-- Evaluation of `halfSqIndicatorEReal B_set` on points inside `B_set`. -/
 @[simp] theorem halfSqIndicatorEReal_of_mem {X : Type*} [Norm X] {B_set : Set X} {x : X}
@@ -493,12 +493,14 @@ noncomputable def reflectedProx {X : Type*} [NormedAddCommGroup X] [NormedSpace 
 /-- Definitional unfolding of `reflectedProx`. -/
 theorem reflectedProx_def {X : Type*} [NormedAddCommGroup X] [NormedSpace ℝ X]
     (h : X → EReal) (τ : ℝ≥0) (u : X) :
-    reflectedProx h τ u = (2 : ℝ) • proximalOp h τ u - u := rfl
+    reflectedProx h τ u = (2 : ℝ) • proximalOp h τ u - u := by
+  unfold reflectedProx; rfl
 
 /-- Pointwise evaluation formula for `reflectedProx`. -/
 @[simp, grind =] theorem reflectedProx_apply {X : Type*} [NormedAddCommGroup X] [NormedSpace ℝ X]
     (h : X → EReal) (τ : ℝ≥0) (u : X) :
-    reflectedProx h τ u = (2 : ℝ) • proximalOp h τ u - u := rfl
+    reflectedProx h τ u = (2 : ℝ) • proximalOp h τ u - u := by
+  unfold reflectedProx; rfl
 
 /-- The relaxed Douglas–Rachford operator
 `T(u) = (1 - lam) • u + lam • reflectedProx g τ (reflectedProx f τ u)`. -/
@@ -509,12 +511,14 @@ noncomputable def relaxedDROp {X : Type*} [NormedAddCommGroup X] [NormedSpace �
 /-- Definitional unfolding of `relaxedDROp`. -/
 theorem relaxedDROp_def {X : Type*} [NormedAddCommGroup X] [NormedSpace ℝ X]
     (f g : X → EReal) (τ : ℝ≥0) (lam : ℝ) (u : X) :
-    relaxedDROp f g τ lam u = (1 - lam) • u + lam • reflectedProx g τ (reflectedProx f τ u) := rfl
+    relaxedDROp f g τ lam u = (1 - lam) • u + lam • reflectedProx g τ (reflectedProx f τ u) := by
+  unfold relaxedDROp; rfl
 
 /-- Pointwise evaluation formula for `relaxedDROp`. -/
 @[simp, grind =] theorem relaxedDROp_apply {X : Type*} [NormedAddCommGroup X] [NormedSpace ℝ X]
     (f g : X → EReal) (τ : ℝ≥0) (lam : ℝ) (u : X) :
-    relaxedDROp f g τ lam u = (1 - lam) • u + lam • reflectedProx g τ (reflectedProx f τ u) := rfl
+    relaxedDROp f g τ lam u = (1 - lam) • u + lam • reflectedProx g τ (reflectedProx f τ u) := by
+  unfold relaxedDROp; rfl
 
 /-- The unit-step (`τ = 1`) relaxed Douglas–Rachford operator. -/
 noncomputable def relaxedDROpOne {X : Type*} [NormedAddCommGroup X] [NormedSpace ℝ X]
@@ -524,12 +528,14 @@ noncomputable def relaxedDROpOne {X : Type*} [NormedAddCommGroup X] [NormedSpace
 /-- Definitional unfolding of `relaxedDROpOne`. -/
 theorem relaxedDROpOne_def {X : Type*} [NormedAddCommGroup X] [NormedSpace ℝ X]
     (f g : X → EReal) (lam : ℝ) (u : X) :
-    relaxedDROpOne f g lam u = relaxedDROp f g 1 lam u := rfl
+    relaxedDROpOne f g lam u = relaxedDROp f g 1 lam u := by
+  unfold relaxedDROpOne; rfl
 
 /-- Pointwise evaluation formula for `relaxedDROpOne`. -/
 @[simp, grind =] theorem relaxedDROpOne_apply {X : Type*} [NormedAddCommGroup X] [NormedSpace ℝ X]
     (f g : X → EReal) (lam : ℝ) (u : X) :
-    relaxedDROpOne f g lam u = relaxedDROp f g 1 lam u := rfl
+    relaxedDROpOne f g lam u = relaxedDROp f g 1 lam u := by
+  unfold relaxedDROpOne; rfl
 
 /-- Expanded Douglas–Rachford shadow-difference formula:
 `relaxedDROp f g τ lam u = u + (2 * lam) • (proximalOp g τ (2 • proximalOp f τ u - u) -

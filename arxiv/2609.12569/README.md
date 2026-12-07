@@ -1,5 +1,7 @@
 # Rotating-Memory Fibonacci Numbers and Periodic Tilings (`arXiv:2609.12569`)
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Formalization in Lean 4 of Walid Abdelaidoum, El-Mehdi Mehiri, and Hacène Belbachir,
 *Rotating-Memory Fibonacci Numbers and Periodic Tilings* (`arXiv:2609.12569`; dated `2026-09-11` in
 `SOURCE_LICENSE.txt`, which does not bundle a separate `vN` version
@@ -90,7 +92,7 @@ counterexamples on the paper's actual objects and sharp amended theorems.
 - **Title**: *Rotating-Memory Fibonacci Numbers and Periodic Tilings*
 - **Author(s)**: Walid Abdelaidoum, El-Mehdi Mehiri, Hacène Belbachir
 - **Copyright**: Copyright © 2026 Walid Abdelaidoum, El-Mehdi Mehiri, Hacène Belbachir (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2609.12569 (`arXiv:2609.12569`)
+- **Source**: https://arxiv.org/abs/2609.12569 (`arXiv:2609.12569v1`)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` are an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.

@@ -52,11 +52,10 @@ permutation construction with fixed-point and trace bounds from Guo, Toulis, and
 
 ## Source correspondence
 
-* Section 2: `\label{eq:Vg}`,
-  `\label{eq:proof_concept}`.
-* Section 3: `\label{eq:pi_K}`, Procedure 1, Theorem 1, Algorithm 1.
-* Appendix F: `\label{eq:pval1}`, Proposition 2.
-* Appendix G.1 (`\label{sec:proof_IPT_power}`, line 1494): Fixed-point and trace bounds for $P_k$.
+* Section 2: Eq. (3) and Eq. (5).
+* Section 3: Eq. (9), Procedure 1, Theorem 1, Algorithm 1.
+* Appendix F: Eq. (18), Proposition 2.
+* Appendix G.1 (line 1494): Fixed-point and trace bounds for $P_k$.
 
 ## Formalization Notes
 

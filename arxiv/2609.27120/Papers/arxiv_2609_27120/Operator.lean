@@ -48,18 +48,18 @@ and single-boundary Bayes and Boltzmann free-energy views.
 ## Source correspondence
 
 In `main.tex` (`arXiv:2609.27120v1`):
-- Definition `\label{def:operator}`: `dbciOperator`,
+- Definition 1 (Section 2): `dbciOperator`,
   `dbciOperator_def`, `dbciOperator_apply`, `isProbDist_dbciOperator`, `dbciOperator_comm`.
-- Remark `\label{rem:well-defined}`: `sum_mul_pos_iff_nonempty_inter_support`,
+- Remark 2: `sum_mul_pos_iff_nonempty_inter_support`,
   `dbciOperator_pos_of_pos`.
-- Remark `\label{rem:rescaling}`: `normalizeWeight_smul_pos`, `normalizeWeight_eq_iff_proportional`,
+- Remark 3: `normalizeWeight_smul_pos`, `normalizeWeight_eq_iff_proportional`,
   `dbciOperator_smul_left`, `dbciOperator_smul_right`.
-- Remark `\label{rem:neutral}`: `uniformWeight`, `dbciOperator_const_right`,
+- Remark 4: `uniformWeight`, `dbciOperator_const_right`,
   `dbciOperator_uniform_right`, `dbciOperator_uniform_right_of_isProbDist`.
-- Remark `\label{rem:operator-scope}`: `posterior_condIndep_eq_dbciOperator`,
+- Remark 5: `posterior_condIndep_eq_dbciOperator`,
   `posterior_prior_corrected_eq`, `exists_posterior_double_count_ne`.
-- Section `\label{sec:unification}` operator definitions: `expFamilyWeight`, `bayesianUpdate`.
-- Section `\label{sec:discussion}` (Bayes' rule and Free-energy view): `dbciOperator_bayes_rule`,
+- Section 6 operator definitions: `expFamilyWeight`, `bayesianUpdate`.
+- Section 9 (Bayes' rule and Free-energy view): `dbciOperator_bayes_rule`,
   `totalEnergy`, `neg_log_dbciOperator_eq`, `dbciOperator_eq_boltzmann`,
   `dbciOperator_le_iff_totalEnergy_le`.
 
@@ -68,7 +68,7 @@ In `main.tex` (`arXiv:2609.27120v1`):
 None.
 -/
 
-@[expose] public section
+public section
 
 noncomputable section
 
@@ -83,6 +83,7 @@ variable {X : Type*}
 
 /-- Normalization operator $\mathcal{C}[w](x) = w(x) / \sum_{y \in X} w(y)$ on a finite type
 $X$. -/
+@[expose]
 def normalizeWeight [Fintype X] (w : X → ℝ) (x : X) : ℝ :=
   w x / ∑ y : X, w y
 
@@ -162,6 +163,7 @@ theorem normalizeWeight_eq_iff_proportional [Fintype X] {w₁ w₂ : X → ℝ}
     rw [hfun, normalizeWeight_smul_pos hc]
 
 /-- The uniform weight $u(x) = |X|^{-1}$ on a finite type $X$. -/
+@[expose]
 def uniformWeight (X : Type*) [Fintype X] (_ : X) : ℝ :=
   (Fintype.card X : ℝ)⁻¹
 
@@ -221,6 +223,7 @@ variable {X : Type*}
 $p_{\mathrm{fwd}}, p_{\mathrm{bwd}} : X \to \mathbb{R}$ by pointwise multiplication and
 normalization: $p_{\mathrm{DBCI}}(x) = p_{\mathrm{fwd}}(x) p_{\mathrm{bwd}}(x) /
 \sum_{y \in X} p_{\mathrm{fwd}}(y) p_{\mathrm{bwd}}(y)$. -/
+@[expose]
 def dbciOperator [Fintype X] (pfwd pbwd : X → ℝ) (x : X) : ℝ :=
   pfwd x * pbwd x / ∑ y : X, pfwd y * pbwd y
 
@@ -371,6 +374,7 @@ variable {X : Type*}
 
 /-- Equal-exponent log-linear combination $W^*_\lambda[f, b] = \mathcal{C}[(f b)^\lambda]$ on
 finite outcome weights. -/
+@[expose]
 def expFamilyWeight [Fintype X] (f b : X → ℝ) (lam : ℝ) : X → ℝ :=
   normalizeWeight (fun x ↦ (f x * b x) ^ lam)
 
@@ -422,6 +426,7 @@ theorem isProbDist_expFamilyWeight [Fintype X] {f b : X → ℝ} {lam : ℝ}
 
 /-- Multiplicative updating map $U_L p = \mathcal{C}[L p]$ by a positive weight $L$ followed by
 normalization. -/
+@[expose]
 def bayesianUpdate [Fintype X] (L p : X → ℝ) : X → ℝ :=
   normalizeWeight (fun x ↦ L x * p x)
 
@@ -465,6 +470,7 @@ theorem dbciOperator_bayes_rule [Fintype X] {pfwd pbwd lik prior : X → ℝ}
 
 /-- Total Boltzmann energy $E(x) = -\log p_{\mathrm{fwd}}(x) - \log p_{\mathrm{bwd}}(x)$
 associated with strictly positive boundary weights. -/
+@[expose]
 def totalEnergy (pfwd pbwd : X → ℝ) (x : X) : ℝ :=
   -Real.log (pfwd x) - Real.log (pbwd x)
 

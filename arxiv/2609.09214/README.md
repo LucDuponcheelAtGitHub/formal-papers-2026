@@ -1,5 +1,7 @@
 # The Diophantine equation $p^{x}+6^{y}=z^{2n}$: a complete solution for half of the primes (`arXiv:2609.09214v1`)
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of Pagdame Tiebekabe, *"The Diophantine equation $p^{x}+6^{y}=z^{2n}$: a complete solution for half of the primes"*, `arXiv:2609.09214v1` (`math.GM`, submitted 2026-09-06, updated 2026-09-10).
 
 ## Formalization Notes

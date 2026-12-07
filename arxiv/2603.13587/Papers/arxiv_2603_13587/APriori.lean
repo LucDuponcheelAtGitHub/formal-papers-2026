@@ -1,7 +1,7 @@
 module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Ye Feng, Jianfeng Lu, "State-space models
-   through the lens of ensemble control", arXiv:2603.13587, https://arxiv.org/abs/2603.13587.
+   through the lens of ensemble control", arXiv:2603.13587v1, https://arxiv.org/abs/2603.13587.
    Original paper copyright (c) 2026 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -9,7 +9,7 @@ module
    authors is implied. See README.md.
 -/
 
-public import Papers.arxiv_2603_13587.Defs
+public import Papers.arxiv_2603_13587.RepairedAssumption
 public import PaperLib.Analysis.ODE.Caratheodory
 
 import Mathlib.Analysis.Calculus.Deriv.Add
@@ -29,7 +29,7 @@ axioms.
 ## Source correspondence
 
 Anchored to `main.tex` (`arXiv:2603.13587v1`):
-Lemma 4.1 Part (1) and Appendix A (`\label{sec:app}`, Part (1)).
+Lemma 4.1 Part (1) and Appendix A (Part (1)).
 -/
 
 public section
@@ -115,7 +115,7 @@ theorem norm_matVecApplyCLM_le {p q : ℕ} (x : EuclideanSpace ℝ (Fin q)) :
 private lemma continuousOn_slice_Icc_U {n m d d' : ℕ} {S : SSMProblem n m d d'} {E : Type*}
     [TopologicalSpace E]
     {F : ℝ × C(Icc (0 : ℝ) S.T, EuclideanSpace ℝ (Fin d)) × EuclideanSpace ℝ (Fin m) → E}
-    (hF : ContinuousOn F (Icc 0 S.T ×ˢ S.Ω_tilde ×ˢ S.U)) {ω} (hω : ω ∈ S.Ω_tilde) :
+    (hF : ContinuousOn F (Icc 0 S.T ×ˢ S.ΩTilde ×ˢ S.U)) {ω} (hω : ω ∈ S.ΩTilde) :
     ContinuousOn (fun q : ℝ × EuclideanSpace ℝ (Fin m) ↦ F (q.1, ω, q.2)) (Icc 0 S.T ×ˢ S.U) :=
   hF.comp (continuous_fst.prodMk (continuous_const.prodMk continuous_snd)).continuousOn
     fun _ hq ↦ ⟨hq.1, hω, hq.2⟩
@@ -291,8 +291,8 @@ variable {n m d d' : ℕ} (S : SSMProblem n m d d') {M_out M_A M_B : ℝ}
 
 /-- The forward SSM state vector field `(t, x) ↦ A(t, ω; u(t)) x + B(t, ω; u(t))` is
 $L^1$-Carathéodory-Lipschitz on `[0, T]` with constant weight `M_A`. -/
-theorem ssmForwardField_caratheodory (h : SSMMainAssumption S M_out M_A M_B)
-    {u} (hu : IsAdmissibleControl S.toEnsembleProblem u) {ω} (hω : ω ∈ S.Ω_tilde) :
+theorem ssmForwardField_caratheodory (h : SSMRepairedAssumption S M_out M_A M_B)
+    {u} (hu : IsAdmissibleControl S.toEnsembleProblem u) {ω} (hω : ω ∈ S.ΩTilde) :
     ODE.IsCaratheodoryLipschitzOn
       (fun t x ↦ matVec (S.A t ω (u t)) x + S.B t ω (u t)) 0 S.T (fun _ ↦ M_A) := by
   rw [isAdmissibleControl_iff, SSMProblem.toEnsembleProblem_T, SSMProblem.toEnsembleProblem_U] at hu
@@ -305,48 +305,52 @@ theorem ssmForwardField_caratheodory (h : SSMMainAssumption S M_out M_A M_B)
       fun t ht ↦ h.bound_B t ht ω hω (u t) (hu.2 t ht))
 
 /-- The unique Carathéodory solution `x(·, ω)` of the forward SSM state equation on `[0, T]` for
-any admissible control `u` and input trajectory `ω ∈ S.Ω_tilde` (extended by `0` off `S.Ω_tilde`).
+any admissible control `u` and input trajectory `ω ∈ S.ΩTilde` (extended by `0` off `S.ΩTilde`).
 -/
-noncomputable def ssmForwardSol (h : SSMMainAssumption S M_out M_A M_B)
+noncomputable def ssmForwardSol (h : SSMRepairedAssumption S M_out M_A M_B)
     (u : ℝ → EuclideanSpace ℝ (Fin m)) (hu : IsAdmissibleControl S.toEnsembleProblem u)
     (ω : C(Icc (0 : ℝ) S.T, EuclideanSpace ℝ (Fin d))) (t : ℝ) : EuclideanSpace ℝ (Fin n) :=
-  @dite _ (ω ∈ S.Ω_tilde) (Classical.propDecidable _)
+  @dite _ (ω ∈ S.ΩTilde) (Classical.propDecidable _)
     (fun hω ↦ (ssmForwardField_caratheodory S h hu hω).forwardSol (S.x₀ ω) t) (fun _ ↦ 0)
 
-theorem ssmForwardSol_eq_forwardSol (h : SSMMainAssumption S M_out M_A M_B)
-    {u} (hu : IsAdmissibleControl S.toEnsembleProblem u) {ω} (hω : ω ∈ S.Ω_tilde) :
+theorem ssmForwardSol_eq_forwardSol (h : SSMRepairedAssumption S M_out M_A M_B)
+    {u} (hu : IsAdmissibleControl S.toEnsembleProblem u) {ω} (hω : ω ∈ S.ΩTilde) :
     ssmForwardSol S h u hu ω = (ssmForwardField_caratheodory S h hu hω).forwardSol (S.x₀ ω) := by
-  ext t; simp only [ssmForwardSol, hω, ↓reduceDIte]
+  funext t
+  change @dite _ (ω ∈ S.ΩTilde) (Classical.propDecidable _)
+    (fun hω' ↦ (ssmForwardField_caratheodory S h hu hω').forwardSol (S.x₀ ω) t) (fun _ ↦ 0) =
+    (ssmForwardField_caratheodory S h hu hω).forwardSol (S.x₀ ω) t
+  simp only [hω, ↓reduceDIte]
 
 @[simp]
-theorem ssmForwardSol_initial (h : SSMMainAssumption S M_out M_A M_B)
-    {u} (hu : IsAdmissibleControl S.toEnsembleProblem u) {ω} (hω : ω ∈ S.Ω_tilde) :
+theorem ssmForwardSol_initial (h : SSMRepairedAssumption S M_out M_A M_B)
+    {u} (hu : IsAdmissibleControl S.toEnsembleProblem u) {ω} (hω : ω ∈ S.ΩTilde) :
     ssmForwardSol S h u hu ω 0 = S.x₀ ω := by
   rw [ssmForwardSol_eq_forwardSol S h hu hω, ODE.IsCaratheodoryLipschitzOn.forwardSol_initial]
 
-theorem continuousOn_ssmForwardSol (h : SSMMainAssumption S M_out M_A M_B)
-    {u} (hu : IsAdmissibleControl S.toEnsembleProblem u) {ω} (hω : ω ∈ S.Ω_tilde) :
+theorem continuousOn_ssmForwardSol (h : SSMRepairedAssumption S M_out M_A M_B)
+    {u} (hu : IsAdmissibleControl S.toEnsembleProblem u) {ω} (hω : ω ∈ S.ΩTilde) :
     ContinuousOn (ssmForwardSol S h u hu ω) (Icc 0 S.T) :=
   (ssmForwardSol_eq_forwardSol S h hu hω).symm ▸
     (ssmForwardField_caratheodory S h hu hω).continuousOn_forwardSol (S.x₀ ω)
 
-theorem absolutelyContinuousOnInterval_ssmForwardSol (h : SSMMainAssumption S M_out M_A M_B)
-    {u} (hu : IsAdmissibleControl S.toEnsembleProblem u) {ω} (hω : ω ∈ S.Ω_tilde) :
+theorem absolutelyContinuousOnInterval_ssmForwardSol (h : SSMRepairedAssumption S M_out M_A M_B)
+    {u} (hu : IsAdmissibleControl S.toEnsembleProblem u) {ω} (hω : ω ∈ S.ΩTilde) :
     AbsolutelyContinuousOnInterval (ssmForwardSol S h u hu ω) 0 S.T :=
   (ssmForwardSol_eq_forwardSol S h hu hω).symm ▸
     (ssmForwardField_caratheodory S h hu hω).absolutelyContinuousOnInterval_forwardSol (S.x₀ ω)
 
-theorem ssmForwardSol_eq_add_intervalIntegral (h : SSMMainAssumption S M_out M_A M_B)
-    {u} (hu : IsAdmissibleControl S.toEnsembleProblem u) {ω} (hω : ω ∈ S.Ω_tilde) :
+theorem ssmForwardSol_eq_add_intervalIntegral (h : SSMRepairedAssumption S M_out M_A M_B)
+    {u} (hu : IsAdmissibleControl S.toEnsembleProblem u) {ω} (hω : ω ∈ S.ΩTilde) :
     ∀ t ∈ Icc 0 S.T, ssmForwardSol S h u hu ω t =
       S.x₀ ω + ∫ s in (0 : ℝ)..t,
         (matVec (S.A s ω (u s)) (ssmForwardSol S h u hu ω s) + S.B s ω (u s)) := by
   rw [ssmForwardSol_eq_forwardSol S h hu hω]
   exact (ssmForwardField_caratheodory S h hu hω).forwardSol_eq_add_intervalIntegral (S.x₀ ω)
 
-/-- `ssmForwardSol` satisfies `IsSSMStateTrajectory S u ω` for every `ω ∈ S.Ω_tilde`. -/
-theorem isSSMStateTrajectory_ssmForwardSol (h : SSMMainAssumption S M_out M_A M_B)
-    {u} (hu : IsAdmissibleControl S.toEnsembleProblem u) {ω} (hω : ω ∈ S.Ω_tilde) :
+/-- `ssmForwardSol` satisfies `IsSSMStateTrajectory S u ω` for every `ω ∈ S.ΩTilde`. -/
+theorem isSSMStateTrajectory_ssmForwardSol (h : SSMRepairedAssumption S M_out M_A M_B)
+    {u} (hu : IsAdmissibleControl S.toEnsembleProblem u) {ω} (hω : ω ∈ S.ΩTilde) :
     IsSSMStateTrajectory S u ω (ssmForwardSol S h u hu ω) := by
   rw [isSSMStateTrajectory_iff, ssmForwardSol_eq_forwardSol S h hu hω]
   have hf := ssmForwardField_caratheodory S h hu hω
@@ -354,8 +358,8 @@ theorem isSSMStateTrajectory_ssmForwardSol (h : SSMMainAssumption S M_out M_A M_
     hf.ae_hasDerivAt_forwardSol _⟩
 
 /-- Uniqueness of solutions to the forward SSM state equation on `[0, T]`. -/
-theorem eqOn_ssmForwardSol_of_isSSMStateTrajectory (h : SSMMainAssumption S M_out M_A M_B)
-    {u} (hu : IsAdmissibleControl S.toEnsembleProblem u) {ω} (hω : ω ∈ S.Ω_tilde)
+theorem eqOn_ssmForwardSol_of_isSSMStateTrajectory (h : SSMRepairedAssumption S M_out M_A M_B)
+    {u} (hu : IsAdmissibleControl S.toEnsembleProblem u) {ω} (hω : ω ∈ S.ΩTilde)
     {y} (hy : IsSSMStateTrajectory S u ω y) :
     EqOn y (ssmForwardSol S h u hu ω) (Icc 0 S.T) := by
   rw [isSSMStateTrajectory_iff] at hy
@@ -369,9 +373,9 @@ theorem eqOn_ssmForwardSol_of_isSSMStateTrajectory (h : SSMMainAssumption S M_ou
 
 /-- When `u` is continuous on `[0, T]`, `ssmForwardSol` is differentiable everywhere on `[0, T]`
 within `[0, T]`. -/
-theorem hasDerivWithinAt_ssmForwardSol (h : SSMMainAssumption S M_out M_A M_B)
+theorem hasDerivWithinAt_ssmForwardSol (h : SSMRepairedAssumption S M_out M_A M_B)
     {u : ℝ → EuclideanSpace ℝ (Fin m)} (hu_cont : ContinuousOn u (Icc 0 S.T))
-    (hu_U : ∀ t ∈ Icc 0 S.T, u t ∈ S.U) {ω} (hω : ω ∈ S.Ω_tilde) :
+    (hu_U : ∀ t ∈ Icc 0 S.T, u t ∈ S.U) {ω} (hω : ω ∈ S.ΩTilde) :
     ∀ t ∈ Icc 0 S.T, HasDerivWithinAt (ssmForwardSol S h u
       (isAdmissibleControl_of_continuousOn hu_cont hu_U) ω)
       (matVec (S.A t ω (u t)) (ssmForwardSol S h u
@@ -391,8 +395,8 @@ theorem hasDerivWithinAt_ssmForwardSol (h : SSMMainAssumption S M_out M_A M_B)
 
 /-- The backward SSM adjoint vector field is $L^1$-Carathéodory-Lipschitz on `[0, T]` with
 constant weight `M_A` for any continuous state curve `x_ω`. -/
-theorem ssmAdjointField_caratheodory (h : SSMMainAssumption S M_out M_A M_B)
-    {u} (hu : IsAdmissibleControl S.toEnsembleProblem u) {ω} (hω : ω ∈ S.Ω_tilde)
+theorem ssmAdjointField_caratheodory (h : SSMRepairedAssumption S M_out M_A M_B)
+    {u} (hu : IsAdmissibleControl S.toEnsembleProblem u) {ω} (hω : ω ∈ S.ΩTilde)
     {x_ω : ℝ → EuclideanSpace ℝ (Fin n)} (hx : ContinuousOn x_ω (Icc 0 S.T)) :
     ODE.IsCaratheodoryLipschitzOn
       (fun t p ↦ -matVec (S.A t ω (u t))ᵀ p +
@@ -404,7 +408,7 @@ theorem ssmAdjointField_caratheodory (h : SSMMainAssumption S M_out M_A M_B)
       (fun t ↦ (2 * S.α) • matVec S.Cᵀ (matVec S.C (x_ω t) - ssmTargetAt S ω t)) (Icc 0 S.T) :=
     (continuousOn_const (c := (2 * S.α : ℝ))).smul (continuous_matVec.comp_continuousOn
       ((continuousOn_const (c := S.Cᵀ)).prodMk ((continuous_matVec.comp_continuousOn
-        ((continuousOn_const (c := S.C)).prodMk hx)).sub (((S.F_target ω).continuous.comp
+        ((continuousOn_const (c := S.C)).prodMk hx)).sub (((S.FTarget ω).continuous.comp
           (continuous_projIcc (h := S.hT.le))).continuousOn.congr
             fun t _ ↦ ssmTargetAt_def S ω t))))
   simpa only [Function.comp_apply, Pi.neg_apply, transposeCLM_apply, neg_apply, matVecLI_apply]
@@ -418,40 +422,46 @@ theorem ssmAdjointField_caratheodory (h : SSMMainAssumption S M_out M_A M_B)
     hg.integrableOn_Icc
 
 /-- The unique Carathéodory solution `p(·, ω)` of the backward SSM adjoint equation on `[0, T]`
-for an admissible control `u` and `ω ∈ S.Ω_tilde` (extended by `0` off `S.Ω_tilde`). -/
-noncomputable def ssmAdjointSol (h : SSMMainAssumption S M_out M_A M_B)
+for an admissible control `u` and `ω ∈ S.ΩTilde` (extended by `0` off `S.ΩTilde`). -/
+noncomputable def ssmAdjointSol (h : SSMRepairedAssumption S M_out M_A M_B)
     (u : ℝ → EuclideanSpace ℝ (Fin m)) (hu : IsAdmissibleControl S.toEnsembleProblem u)
     (ω : C(Icc (0 : ℝ) S.T, EuclideanSpace ℝ (Fin d))) (t : ℝ) : EuclideanSpace ℝ (Fin n) :=
-  @dite _ (ω ∈ S.Ω_tilde) (Classical.propDecidable _)
+  @dite _ (ω ∈ S.ΩTilde) (Classical.propDecidable _)
     (fun hω ↦ (ssmAdjointField_caratheodory S h hu hω
       (continuousOn_ssmForwardSol S h hu hω)).backwardSol 0 t) (fun _ ↦ 0)
 
-theorem ssmAdjointSol_eq_backwardSol (h : SSMMainAssumption S M_out M_A M_B)
-    {u} (hu : IsAdmissibleControl S.toEnsembleProblem u) {ω} (hω : ω ∈ S.Ω_tilde) :
+theorem ssmAdjointSol_eq_backwardSol (h : SSMRepairedAssumption S M_out M_A M_B)
+    {u} (hu : IsAdmissibleControl S.toEnsembleProblem u) {ω} (hω : ω ∈ S.ΩTilde) :
     ssmAdjointSol S h u hu ω = (ssmAdjointField_caratheodory S h hu hω
       (continuousOn_ssmForwardSol S h hu hω)).backwardSol 0 := by
-  ext t; simp only [ssmAdjointSol, hω, ↓reduceDIte]
+  funext t
+  change @dite _ (ω ∈ S.ΩTilde) (Classical.propDecidable _)
+    (fun hω' ↦ (ssmAdjointField_caratheodory S h hu hω'
+      (continuousOn_ssmForwardSol S h hu hω')).backwardSol 0 t) (fun _ ↦ 0) =
+    (ssmAdjointField_caratheodory S h hu hω
+      (continuousOn_ssmForwardSol S h hu hω)).backwardSol 0 t
+  simp only [hω, ↓reduceDIte]
 
 @[simp]
-theorem ssmAdjointSol_terminal (h : SSMMainAssumption S M_out M_A M_B)
-    {u} (hu : IsAdmissibleControl S.toEnsembleProblem u) {ω} (hω : ω ∈ S.Ω_tilde) :
+theorem ssmAdjointSol_terminal (h : SSMRepairedAssumption S M_out M_A M_B)
+    {u} (hu : IsAdmissibleControl S.toEnsembleProblem u) {ω} (hω : ω ∈ S.ΩTilde) :
     ssmAdjointSol S h u hu ω S.T = 0 := by
   rw [ssmAdjointSol_eq_backwardSol S h hu hω, ODE.IsCaratheodoryLipschitzOn.backwardSol_terminal]
 
-theorem continuousOn_ssmAdjointSol (h : SSMMainAssumption S M_out M_A M_B)
-    {u} (hu : IsAdmissibleControl S.toEnsembleProblem u) {ω} (hω : ω ∈ S.Ω_tilde) :
+theorem continuousOn_ssmAdjointSol (h : SSMRepairedAssumption S M_out M_A M_B)
+    {u} (hu : IsAdmissibleControl S.toEnsembleProblem u) {ω} (hω : ω ∈ S.ΩTilde) :
     ContinuousOn (ssmAdjointSol S h u hu ω) (Icc 0 S.T) :=
   (ssmAdjointSol_eq_backwardSol S h hu hω).symm ▸ (ssmAdjointField_caratheodory S h hu hω
     (continuousOn_ssmForwardSol S h hu hω)).continuousOn_backwardSol 0
 
-theorem absolutelyContinuousOnInterval_ssmAdjointSol (h : SSMMainAssumption S M_out M_A M_B)
-    {u} (hu : IsAdmissibleControl S.toEnsembleProblem u) {ω} (hω : ω ∈ S.Ω_tilde) :
+theorem absolutelyContinuousOnInterval_ssmAdjointSol (h : SSMRepairedAssumption S M_out M_A M_B)
+    {u} (hu : IsAdmissibleControl S.toEnsembleProblem u) {ω} (hω : ω ∈ S.ΩTilde) :
     AbsolutelyContinuousOnInterval (ssmAdjointSol S h u hu ω) 0 S.T :=
   (ssmAdjointSol_eq_backwardSol S h hu hω).symm ▸ (ssmAdjointField_caratheodory S h hu hω
     (continuousOn_ssmForwardSol S h hu hω)).absolutelyContinuousOnInterval_backwardSol 0
 
-theorem ssmAdjointSol_eq_sub_intervalIntegral (h : SSMMainAssumption S M_out M_A M_B)
-    {u} (hu : IsAdmissibleControl S.toEnsembleProblem u) {ω} (hω : ω ∈ S.Ω_tilde) :
+theorem ssmAdjointSol_eq_sub_intervalIntegral (h : SSMRepairedAssumption S M_out M_A M_B)
+    {u} (hu : IsAdmissibleControl S.toEnsembleProblem u) {ω} (hω : ω ∈ S.ΩTilde) :
     ∀ t ∈ Icc 0 S.T, ssmAdjointSol S h u hu ω t =
       -∫ s in t..S.T, (-matVec (S.A s ω (u s))ᵀ (ssmAdjointSol S h u hu ω s) +
         (2 * S.α) • matVec S.Cᵀ (matVec S.C (ssmForwardSol S h u hu ω s) -
@@ -461,8 +471,8 @@ theorem ssmAdjointSol_eq_sub_intervalIntegral (h : SSMMainAssumption S M_out M_A
     (continuousOn_ssmForwardSol S h hu hω)).backwardSol_eq_sub_intervalIntegral 0 t ht
 
 /-- `ssmAdjointSol` satisfies `IsSSMAdjointTrajectory` for `ssmForwardSol`. -/
-theorem isSSMAdjointTrajectory_ssmAdjointSol (h : SSMMainAssumption S M_out M_A M_B)
-    {u} (hu : IsAdmissibleControl S.toEnsembleProblem u) {ω} (hω : ω ∈ S.Ω_tilde) :
+theorem isSSMAdjointTrajectory_ssmAdjointSol (h : SSMRepairedAssumption S M_out M_A M_B)
+    {u} (hu : IsAdmissibleControl S.toEnsembleProblem u) {ω} (hω : ω ∈ S.ΩTilde) :
     IsSSMAdjointTrajectory S u ω (ssmForwardSol S h u hu ω) (ssmAdjointSol S h u hu ω) := by
   rw [isSSMAdjointTrajectory_iff, ssmAdjointSol_eq_backwardSol S h hu hω]
   have hf := ssmAdjointField_caratheodory S h hu hω (continuousOn_ssmForwardSol S h hu hω)
@@ -470,8 +480,8 @@ theorem isSSMAdjointTrajectory_ssmAdjointSol (h : SSMMainAssumption S M_out M_A 
     hf.ae_hasDerivAt_backwardSol 0⟩
 
 /-- Uniqueness of solutions to the backward SSM adjoint equation on `[0, T]`. -/
-theorem eqOn_ssmAdjointSol_of_isSSMAdjointTrajectory (h : SSMMainAssumption S M_out M_A M_B)
-    {u} (hu : IsAdmissibleControl S.toEnsembleProblem u) {ω} (hω : ω ∈ S.Ω_tilde)
+theorem eqOn_ssmAdjointSol_of_isSSMAdjointTrajectory (h : SSMRepairedAssumption S M_out M_A M_B)
+    {u} (hu : IsAdmissibleControl S.toEnsembleProblem u) {ω} (hω : ω ∈ S.ΩTilde)
     {y} (hy : IsSSMAdjointTrajectory S u ω (ssmForwardSol S h u hu ω) y) :
     EqOn y (ssmAdjointSol S h u hu ω) (Icc 0 S.T) := by
   rw [isSSMAdjointTrajectory_iff] at hy
@@ -485,9 +495,9 @@ theorem eqOn_ssmAdjointSol_of_isSSMAdjointTrajectory (h : SSMMainAssumption S M_
 
 /-- When `u` is continuous on `[0, T]`, `ssmAdjointSol` is differentiable everywhere on `[0, T]`
 within `[0, T]`. -/
-theorem hasDerivWithinAt_ssmAdjointSol (h : SSMMainAssumption S M_out M_A M_B)
+theorem hasDerivWithinAt_ssmAdjointSol (h : SSMRepairedAssumption S M_out M_A M_B)
     {u : ℝ → EuclideanSpace ℝ (Fin m)} (hu_cont : ContinuousOn u (Icc 0 S.T))
-    (hu_U : ∀ t ∈ Icc 0 S.T, u t ∈ S.U) {ω} (hω : ω ∈ S.Ω_tilde) :
+    (hu_U : ∀ t ∈ Icc 0 S.T, u t ∈ S.U) {ω} (hω : ω ∈ S.ΩTilde) :
     ∀ t ∈ Icc 0 S.T, HasDerivWithinAt (ssmAdjointSol S h u
       (isAdmissibleControl_of_continuousOn hu_cont hu_U) ω)
       (-matVec (S.A t ω (u t))ᵀ (ssmAdjointSol S h u
@@ -506,26 +516,26 @@ theorem hasDerivWithinAt_ssmAdjointSol (h : SSMMainAssumption S M_out M_A M_B)
       ((continuousOn_const (c := (2 * S.α : ℝ))).smul (continuous_matVec.comp_continuousOn
         ((continuousOn_const (c := S.Cᵀ)).prodMk ((continuous_matVec.comp_continuousOn
           ((continuousOn_const (c := S.C)).prodMk (continuousOn_ssmForwardSol S h hu hω))).sub
-          (((S.F_target ω).continuous.comp (continuous_projIcc (h := S.hT.le))).continuousOn.congr
+          (((S.FTarget ω).continuous.comp (continuous_projIcc (h := S.hT.le))).continuousOn.congr
             fun t _ ↦ ssmTargetAt_def S ω t)))))
   exact fun t ht ↦ (hasDerivWithinAt_intervalIntegral_left_Icc S.hT hrhs 0 t ht).congr
     (fun r hr ↦ by rw [zero_sub]; exact ssmAdjointSol_eq_sub_intervalIntegral S h hu hω r hr)
     (by rw [zero_sub]; exact ssmAdjointSol_eq_sub_intervalIntegral S h hu hω t ht)
 
-/-- The ensemble state family `x(t, ω)` restricted to `↥S.Ω_set`. -/
-noncomputable def ssmStateEnsemble (h : SSMMainAssumption S M_out M_A M_B)
+/-- The ensemble state family `x(t, ω)` restricted to `↥S.ΩSet`. -/
+noncomputable def ssmStateEnsemble (h : SSMRepairedAssumption S M_out M_A M_B)
     (u : ℝ → EuclideanSpace ℝ (Fin m)) (hu : IsAdmissibleControl S.toEnsembleProblem u) :
-    ℝ → ↥S.Ω_set → EuclideanSpace ℝ (Fin n) :=
+    ℝ → ↥S.ΩSet → EuclideanSpace ℝ (Fin n) :=
   fun t ω ↦ ssmForwardSol S h u hu ω.val t
 
-/-- The ensemble adjoint family `p(t, ω)` restricted to `↥S.Ω_set`. -/
-noncomputable def ssmAdjointEnsemble (h : SSMMainAssumption S M_out M_A M_B)
+/-- The ensemble adjoint family `p(t, ω)` restricted to `↥S.ΩSet`. -/
+noncomputable def ssmAdjointEnsemble (h : SSMRepairedAssumption S M_out M_A M_B)
     (u : ℝ → EuclideanSpace ℝ (Fin m)) (hu : IsAdmissibleControl S.toEnsembleProblem u) :
-    ℝ → ↥S.Ω_set → EuclideanSpace ℝ (Fin n) :=
+    ℝ → ↥S.ΩSet → EuclideanSpace ℝ (Fin n) :=
   fun t ω ↦ ssmAdjointSol S h u hu ω.val t
 
 /-- `ssmStateEnsemble` solves the ensemble state equation of `S.toEnsembleProblem`. -/
-theorem isEnsembleSolution_ssmStateEnsemble (h : SSMMainAssumption S M_out M_A M_B)
+theorem isEnsembleSolution_ssmStateEnsemble (h : SSMRepairedAssumption S M_out M_A M_B)
     {u} (hu : IsAdmissibleControl S.toEnsembleProblem u) :
     IsEnsembleSolution S.toEnsembleProblem u (ssmStateEnsemble S h u hu) := by
   rw [isEnsembleSolution_iff, SSMProblem.toEnsembleProblem_T]
@@ -538,7 +548,7 @@ theorem isEnsembleSolution_ssmStateEnsemble (h : SSMMainAssumption S M_out M_A M
           (isSSMStateTrajectory_ssmForwardSol S h hu (S.hΩ_sub ω.prop))).2.2⟩
 
 /-- `ssmAdjointEnsemble` solves the ensemble adjoint equation of `S.toEnsembleProblem`. -/
-theorem isEnsembleAdjoint_ssmAdjointEnsemble (h : SSMMainAssumption S M_out M_A M_B)
+theorem isEnsembleAdjoint_ssmAdjointEnsemble (h : SSMRepairedAssumption S M_out M_A M_B)
     {u} (hu : IsAdmissibleControl S.toEnsembleProblem u) :
     IsEnsembleAdjoint S.toEnsembleProblem u
       (ssmStateEnsemble S h u hu) (ssmAdjointEnsemble S h u hu) := by
@@ -588,14 +598,14 @@ section PartOneBounds
 
 variable {n m d d' : ℕ} (S : SSMProblem n m d d') {M_out M_A M_B : ℝ}
 
-private lemma norm_ssmTargetAt_le (h : SSMMainAssumption S M_out M_A M_B)
-    {ω} (hω : ω ∈ S.Ω_tilde) {s : ℝ} (hs : s ∈ Icc 0 S.T) : ‖ssmTargetAt S ω s‖ ≤ M_out := by
+private lemma norm_ssmTargetAt_le (h : SSMRepairedAssumption S M_out M_A M_B)
+    {ω} (hω : ω ∈ S.ΩTilde) {s : ℝ} (hs : s ∈ Icc 0 S.T) : ‖ssmTargetAt S ω s‖ ≤ M_out := by
   rw [ssmTargetAt_of_mem S ω hs]
-  exact (ContinuousMap.norm_coe_le_norm (S.F_target ω) ⟨s, hs⟩).trans
-    (h.bound_out (S.F_target ω) (S.hF_maps hω))
+  exact (ContinuousMap.norm_coe_le_norm (S.FTarget ω) ⟨s, hs⟩).trans
+    (h.bound_out (S.FTarget ω) (S.hF_maps hω))
 
-private lemma norm_adjoint_source_le (h : SSMMainAssumption S M_out M_A M_B)
-    {ω} (hω : ω ∈ S.Ω_tilde) {x_s : EuclideanSpace ℝ (Fin n)} {M_x : ℝ} (hx : ‖x_s‖ ≤ M_x)
+private lemma norm_adjoint_source_le (h : SSMRepairedAssumption S M_out M_A M_B)
+    {ω} (hω : ω ∈ S.ΩTilde) {x_s : EuclideanSpace ℝ (Fin n)} {M_x : ℝ} (hx : ‖x_s‖ ≤ M_x)
     {s : ℝ} (hs : s ∈ Icc 0 S.T) :
     ‖(2 * S.α) • matVec S.Cᵀ (matVec S.C x_s - ssmTargetAt S ω s)‖ ≤
       2 * S.α * ‖S.C‖ * (‖S.C‖ * M_x + M_out) := by
@@ -606,9 +616,9 @@ private lemma norm_adjoint_source_le (h : SSMMainAssumption S M_out M_A M_B)
     ((norm_matVec_le _ _).trans (mul_le_mul_of_nonneg_left hx (norm_nonneg _)))
     (norm_ssmTargetAt_le S h hω hs))) (norm_nonneg _)
 
-/-- Pointwise a priori bound on `ssmForwardSol` for `ω ∈ S.Ω_tilde`. -/
-theorem norm_ssmForwardSol_le_tilde (h : SSMMainAssumption S M_out M_A M_B)
-    {u} (hu : IsAdmissibleControl S.toEnsembleProblem u) {ω} (hω : ω ∈ S.Ω_tilde) :
+/-- Pointwise a priori bound on `ssmForwardSol` for `ω ∈ S.ΩTilde`. -/
+theorem norm_ssmForwardSol_le_tilde (h : SSMRepairedAssumption S M_out M_A M_B)
+    {u} (hu : IsAdmissibleControl S.toEnsembleProblem u) {ω} (hω : ω ∈ S.ΩTilde) :
     ∀ t ∈ Icc 0 S.T, ‖ssmForwardSol S h u hu ω t‖ ≤
       (‖S.x₀ ω‖ + S.T * M_B) * Real.exp (S.T * M_A) := by
   have hu' := hu
@@ -624,22 +634,22 @@ theorem norm_ssmForwardSol_le_tilde (h : SSMMainAssumption S M_out M_A M_B)
       exact h.bound_B s hs ω hω (u s) (hu'.2 s hs))
 
 /-- Uniform state bound `‖x(t, ω)‖ ≤ (‖x₀‖ + T M_B) e^{T M_A}` for `(t, ω) ∈ [0, T] × Ω`. -/
-theorem norm_ssmForwardSol_le_omega (h : SSMMainAssumption S M_out M_A M_B)
-    {u} (hu : IsAdmissibleControl S.toEnsembleProblem u) {ω} (hω : ω ∈ S.Ω_set) :
+theorem norm_ssmForwardSol_le_omega (h : SSMRepairedAssumption S M_out M_A M_B)
+    {u} (hu : IsAdmissibleControl S.toEnsembleProblem u) {ω} (hω : ω ∈ S.ΩSet) :
     ∀ t ∈ Icc 0 S.T, ‖ssmForwardSol S h u hu ω t‖ ≤
       (supNormX0 S + S.T * M_B) * Real.exp (S.T * M_A) := fun t ht ↦
   (norm_ssmForwardSol_le_tilde S h hu (S.hΩ_sub hω) t ht).trans
     (by gcongr; exact h.norm_x0_le ⟨ω, hω⟩)
 
 /-- Uniform state bound `‖x(t, ω)‖ ≤ constMX S M_A M_B` on `[0, T] × Ω`. -/
-theorem norm_ssmForwardSol_le_constMX (h : SSMMainAssumption S M_out M_A M_B)
-    {u} (hu : IsAdmissibleControl S.toEnsembleProblem u) {ω} (hω : ω ∈ S.Ω_set) :
+theorem norm_ssmForwardSol_le_constMX (h : SSMRepairedAssumption S M_out M_A M_B)
+    {u} (hu : IsAdmissibleControl S.toEnsembleProblem u) {ω} (hω : ω ∈ S.ΩSet) :
     ∀ t ∈ Icc 0 S.T, ‖ssmForwardSol S h u hu ω t‖ ≤ constMX S M_A M_B := by
   rw [constMX_def]; exact norm_ssmForwardSol_le_omega S h hu hω
 
-/-- Pointwise a priori bound on `ssmAdjointSol` for `ω ∈ S.Ω_tilde`. -/
-theorem norm_ssmAdjointSol_le_tilde (h : SSMMainAssumption S M_out M_A M_B)
-    {u} (hu : IsAdmissibleControl S.toEnsembleProblem u) {ω} (hω : ω ∈ S.Ω_tilde) {M_x : ℝ}
+/-- Pointwise a priori bound on `ssmAdjointSol` for `ω ∈ S.ΩTilde`. -/
+theorem norm_ssmAdjointSol_le_tilde (h : SSMRepairedAssumption S M_out M_A M_B)
+    {u} (hu : IsAdmissibleControl S.toEnsembleProblem u) {ω} (hω : ω ∈ S.ΩTilde) {M_x : ℝ}
     (_hMx : 0 ≤ M_x) (hx : ∀ t ∈ Icc 0 S.T, ‖ssmForwardSol S h u hu ω t‖ ≤ M_x) :
     ∀ t ∈ Icc 0 S.T, ‖ssmAdjointSol S h u hu ω t‖ ≤
       2 * S.α * S.T * ‖S.C‖ * (‖S.C‖ * M_x + M_out) * Real.exp (S.T * M_A) := by
@@ -653,8 +663,8 @@ theorem norm_ssmAdjointSol_le_tilde (h : SSMMainAssumption S M_out M_A M_B)
   intro t ht; simpa only [mul_assoc, mul_left_comm S.T] using hb t ht
 
 /-- Uniform adjoint bound `‖p(t, ω)‖ ≤ 2 α T |C| (|C| M_X + M_{Ω'}) e^{T M_A}` on `[0, T] × Ω`. -/
-theorem norm_ssmAdjointSol_le_omega (h : SSMMainAssumption S M_out M_A M_B)
-    {u} (hu : IsAdmissibleControl S.toEnsembleProblem u) {ω} (hω : ω ∈ S.Ω_set) :
+theorem norm_ssmAdjointSol_le_omega (h : SSMRepairedAssumption S M_out M_A M_B)
+    {u} (hu : IsAdmissibleControl S.toEnsembleProblem u) {ω} (hω : ω ∈ S.ΩSet) :
     ∀ t ∈ Icc 0 S.T, ‖ssmAdjointSol S h u hu ω t‖ ≤
       2 * S.α * S.T * ‖S.C‖ *
         (‖S.C‖ * ((supNormX0 S + S.T * M_B) * Real.exp (S.T * M_A)) + M_out) *
@@ -664,14 +674,14 @@ theorem norm_ssmAdjointSol_le_omega (h : SSMMainAssumption S M_out M_A M_B)
       (Real.exp_nonneg _)) (norm_ssmForwardSol_le_omega S h hu hω)
 
 /-- Uniform adjoint bound `‖p(t, ω)‖ ≤ constMP S M_out M_A M_B` on `[0, T] × Ω`. -/
-theorem norm_ssmAdjointSol_le_constMP (h : SSMMainAssumption S M_out M_A M_B)
-    {u} (hu : IsAdmissibleControl S.toEnsembleProblem u) {ω} (hω : ω ∈ S.Ω_set) :
+theorem norm_ssmAdjointSol_le_constMP (h : SSMRepairedAssumption S M_out M_A M_B)
+    {u} (hu : IsAdmissibleControl S.toEnsembleProblem u) {ω} (hω : ω ∈ S.ΩSet) :
     ∀ t ∈ Icc 0 S.T, ‖ssmAdjointSol S h u hu ω t‖ ≤ constMP S M_out M_A M_B := by
   rw [constMP_def, constMX_def]; exact norm_ssmAdjointSol_le_omega S h hu hω
 
 /-- Uniform time-Lipschitz bound for `ssmForwardSol` from any uniform spatial bound `M_x`. -/
-theorem norm_ssmForwardSol_sub_le_of_bound (h : SSMMainAssumption S M_out M_A M_B)
-    {u} (hu : IsAdmissibleControl S.toEnsembleProblem u) {ω} (hω : ω ∈ S.Ω_tilde) {M_x : ℝ}
+theorem norm_ssmForwardSol_sub_le_of_bound (h : SSMRepairedAssumption S M_out M_A M_B)
+    {u} (hu : IsAdmissibleControl S.toEnsembleProblem u) {ω} (hω : ω ∈ S.ΩTilde) {M_x : ℝ}
     (hx : ∀ τ ∈ Icc 0 S.T, ‖ssmForwardSol S h u hu ω τ‖ ≤ M_x)
     {t s : ℝ} (ht : t ∈ Icc 0 S.T) (hs : s ∈ Icc 0 S.T) :
     ‖ssmForwardSol S h u hu ω t - ssmForwardSol S h u hu ω s‖ ≤ (M_A * M_x + M_B) * |t - s| := by
@@ -703,8 +713,8 @@ theorem norm_ssmForwardSol_sub_le_of_bound (h : SSMMainAssumption S M_out M_A M_
 
 /-- Uniform time-Lipschitz bound for `ssmForwardSol` on `[0, T] × Ω` with constant
 `L_X = M_A * constMX S M_A M_B + M_B`. -/
-theorem norm_ssmForwardSol_sub_le (h : SSMMainAssumption S M_out M_A M_B)
-    {u} (hu : IsAdmissibleControl S.toEnsembleProblem u) {ω} (hω : ω ∈ S.Ω_set)
+theorem norm_ssmForwardSol_sub_le (h : SSMRepairedAssumption S M_out M_A M_B)
+    {u} (hu : IsAdmissibleControl S.toEnsembleProblem u) {ω} (hω : ω ∈ S.ΩSet)
     {t s : ℝ} (ht : t ∈ Icc 0 S.T) (hs : s ∈ Icc 0 S.T) :
     ‖ssmForwardSol S h u hu ω t - ssmForwardSol S h u hu ω s‖ ≤
       (M_A * constMX S M_A M_B + M_B) * |t - s| :=
@@ -712,8 +722,8 @@ theorem norm_ssmForwardSol_sub_le (h : SSMMainAssumption S M_out M_A M_B)
     (norm_ssmForwardSol_le_constMX S h hu hω) ht hs
 
 /-- Uniform time-Lipschitz bound for `ssmAdjointSol` from uniform bounds `(M_x, M_p)`. -/
-theorem norm_ssmAdjointSol_sub_le_of_bound (h : SSMMainAssumption S M_out M_A M_B)
-    {u} (hu : IsAdmissibleControl S.toEnsembleProblem u) {ω} (hω : ω ∈ S.Ω_tilde)
+theorem norm_ssmAdjointSol_sub_le_of_bound (h : SSMRepairedAssumption S M_out M_A M_B)
+    {u} (hu : IsAdmissibleControl S.toEnsembleProblem u) {ω} (hω : ω ∈ S.ΩTilde)
     {M_x M_p : ℝ} (hx : ∀ τ ∈ Icc 0 S.T, ‖ssmForwardSol S h u hu ω τ‖ ≤ M_x)
     (hp : ∀ τ ∈ Icc 0 S.T, ‖ssmAdjointSol S h u hu ω τ‖ ≤ M_p)
     {t s : ℝ} (ht : t ∈ Icc 0 S.T) (hs : s ∈ Icc 0 S.T) :
@@ -756,8 +766,8 @@ theorem norm_ssmAdjointSol_sub_le_of_bound (h : SSMMainAssumption S M_out M_A M_
 
 /-- Uniform time-Lipschitz bound for `ssmAdjointSol` on `[0, T] × Ω` with constant
 `L_P = M_A * constMP + 2 * α * ‖C‖ * (‖C‖ * constMX + M_out)`. -/
-theorem norm_ssmAdjointSol_sub_le (h : SSMMainAssumption S M_out M_A M_B)
-    {u} (hu : IsAdmissibleControl S.toEnsembleProblem u) {ω} (hω : ω ∈ S.Ω_set)
+theorem norm_ssmAdjointSol_sub_le (h : SSMRepairedAssumption S M_out M_A M_B)
+    {u} (hu : IsAdmissibleControl S.toEnsembleProblem u) {ω} (hω : ω ∈ S.ΩSet)
     {t s : ℝ} (ht : t ∈ Icc 0 S.T) (hs : s ∈ Icc 0 S.T) :
     ‖ssmAdjointSol S h u hu ω t - ssmAdjointSol S h u hu ω s‖ ≤
       (M_A * constMP S M_out M_A M_B +

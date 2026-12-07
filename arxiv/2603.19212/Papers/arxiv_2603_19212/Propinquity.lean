@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Jeremy Schlitt, "Multiplication Tables for
-   Integers with Restricted Prime Factors", arXiv:2603.19212v1, https://arxiv.org/abs/2603.19212.
+   Integers with Restricted Prime Factors", arXiv:2603.19212v2, https://arxiv.org/abs/2603.19212.
    Original paper copyright (c) 2026 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -35,7 +35,7 @@ propinquity measure `L(a) = meas(⋃_{d ∣ a} (log d - log 2, log d])` and clos
 
 ## Source correspondence
 
-`MTP_arxiv_v1.tex` (`arXiv:2603.19212v1`):
+`MTP_arxiv_v1.tex` (`arXiv:2603.19212v2`):
 - `\label{lemma L properties}`: `divisorPropinquity_le_min`, `divisorPropinquity_mul_le`,
   `divisorPropinquity_prod_primes_le`, `divisorPropinquity_prod_primes_le_printed`
 - `\label{cauchy schwarz L}`: `cauchy_schwarz_divisorPropinquity_mul`,

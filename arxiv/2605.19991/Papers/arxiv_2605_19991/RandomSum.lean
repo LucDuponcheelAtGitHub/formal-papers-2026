@@ -36,8 +36,8 @@ $c : \mathrm{Fin}\, M \to \mathrm{Fin}\, n \to \mathrm{Bool}$.
   Hoeffding concentration around $n / 2$ for a single random binary word.
 * `theorem2_exact_one`: exact $M = 1$ logarithmic concentration bound with tail $(n + 1)^{-1}$.
 * `abs_log_randomWeightSum_div_le_of_forall`, `theorem2_union_bound`: general-$M$ union-bound
-  concentration with tail $2 M (n + 1)^{-2}$ (correcting the $M$-independent exponent claimed
-  in `\eqref{Cor1a}`).
+  concentration with tail $2 M (n + 1)^{-2}$ (correcting the false $(n + 1)^{-M}$ bound claimed
+  in Eq. (14)).
 * `randomWeightSum_ge_count_half_mul`, `randomWeightSum_lower_tail_le`: doubly-exponential
   lower-tail concentration of $S(z, M, n)$ for $0 < z \leq 1$.
 
@@ -45,9 +45,10 @@ $c : \mathrm{Fin}\, M \to \mathrm{Fin}\, n \to \mathrm{Bool}$.
 
 * `card_boolWeight_eq`, `sum_bool_exp_boolWeight`, `sum_bool_exp_centered_boolWeight`: Section II,
   binomial weight identities (`arXiv:2605.19991v1`).
-* `theorem2_exact_one`, `theorem2_union_bound`: Section II, Theorem 2 (`\eqref{Cor1a}`).
+* `theorem2_exact_one`, `theorem2_union_bound`: Section II, Theorem 2 (Eq. (14),
+  `RandomCod5e.tex:252`).
 * `randomWeightSum_ge_count_half_mul`, `randomWeightSum_lower_tail_le`: Section II, lower-tail
-  estimate supporting `\eqref{Auxil3a}`.
+  estimate supporting Eq. (20) (`RandomCod5e.tex:330`).
 -/
 
 public section
@@ -310,7 +311,7 @@ theorem theorem2_exact_one {n : ℕ} (hn : 1 ≤ n) {z : ℝ} (hz : 0 < z) (hz1 
   rw [mul_one, hcard]
   exact prob_abs_boolWeight_sub_half_ge_sqrt_log hn
 
-/-! ### General-$M$ Union-Bound Concentration (`\eqref{Cor1a}` Repair) -/
+/-! ### General-$M$ Union-Bound Concentration (Eq. (14) Repair) -/
 
 /-- If every codeword $c_j$ satisfies $|w(c_j) - n/2| < a$, then
 $|\ln(S(z, M, n)(c) / (M z^{n/2}))| < a |\ln z|$. -/
@@ -473,7 +474,7 @@ theorem theorem2_union_bound {n M : ℕ} (hn : 1 ≤ n) (hM : 1 ≤ M) {z : ℝ}
       mul_le_mul_of_nonneg_left hsingle (Nat.cast_nonneg M)
     _ = 2 * (M : ℝ) * ((n : ℝ) + 1)⁻¹ ^ 2 := by ring
 
-/-! ### Lower-Tail Concentration for $0 < z \leq 1$ (`\eqref{Auxil3a}` Support) -/
+/-! ### Lower-Tail Concentration for $0 < z \leq 1$ (Eq. (20) Support) -/
 
 /-- For $0 < z \leq 1$, each codeword $c_j$ with $w(c_j) \leq n / 2$ contributes at least
 $z^{n / 2}$ to $S(z, M, n)(c)$. -/

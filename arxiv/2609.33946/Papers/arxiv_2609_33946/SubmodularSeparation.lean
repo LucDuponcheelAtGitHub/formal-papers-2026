@@ -15,20 +15,20 @@ public import Papers.arxiv_2609_33946.SubmodularCut
 /-!
 # Submodular Separation Algorithms, Concavity Residual, and Newton Counterexample
 
-Formalizes Remark `rem:hybrid`, Section 6.1 (`algo:ic_sa`), and Appendix EC.1 (`algo:ic_sa_greedy`,
-`algo:ic_sa_sep`) of Soumya Ranjan Pathy and Hamed Rahimian, *An Intersection Cutting Plane
-Algorithm for Chance-Constrained Programs with Finite Support* (`arXiv:2609.33946v1`), covering:
+Formalizes Remark 4.1 (`main_R0.tex:519-535`), Section 6.1 (Algorithm 1), and Appendix EC.1.1
+(Algorithms 3 and 4, `main_R0.tex:1503-1587`) of Soumya Ranjan Pathy and Hamed Rahimian, *An
+Intersection Cutting Plane Algorithm for Chance-Constrained Programs with Finite Support*
+(`arXiv:2609.33946v1`), covering:
 
 - **Ray residual concavity**: `submodularRayResidual` and
   `concaveOn_submodularRayResidual`.
-- **Lovász greedy oracle and Algorithm 1 / 3 / 4 routines (`algo:ic_sa`, `algo:ic_sa_greedy`,
-  `algo:ic_sa_sep`)**: `lovaszGreedyPairOfEquiv`, `lovaszGreedyPair`,
-  `lovaszGreedyPairOfEquiv_mem_epmSet`, `lovaszGreedyPairOfEquiv_fst_eq`,
+- **Lovász greedy oracle and Algorithm 1 / 3 / 4 routines**: `lovaszGreedyPairOfEquiv`,
+  `lovaszGreedyPair`, `lovaszGreedyPairOfEquiv_mem_epmSet`, `lovaszGreedyPairOfEquiv_fst_eq`,
   `sepCutSAStepOfEquiv`, `sepCutSAStateOfEquiv`, `sepCutSAStateOfEquiv_stable`,
   `sepCutSALambdaOfEquiv`, `sepCutSACoeffOfEquiv`, `sepCutSAIsCutFound`, and
   `not_sepCutSAIsCutFound_iff_extendedEnvFn_le`.
-- **Erratum 3 counterexample**: `exists_sepCutSA_invalid_cut_fin_three` showing that tracking the
-  non-convex envelope hypograph `{(y, z) | y ≤ extendedEnvFn h z}` across distinct supporting
+- **Discrepancy 3 counterexample**: `exists_sepCutSA_invalid_cut_fin_three` showing that tracking
+  the non-convex envelope hypograph `{(y, z) | y ≤ extendedEnvFn h z}` across distinct supporting
   vectors `π^j ∈ epmSet h` along different rays can produce an invalid cut.
 
 ## Main declarations (in `namespace Papers.arxiv_2609_33946`)
@@ -42,12 +42,12 @@ Algorithm for Chance-Constrained Programs with Finite Support* (`arXiv:2609.3394
 
 ## Formalization Notes
 
-Documents and resolves Erratum 3 in `main_R0.tex` (`arXiv:2609.33946v1`): non-convexity of the
-hypograph tracked by `algo:ic_sa_sep` / `rem:hybrid`, yielding an invalid cut on `Fin 3`
+Documents Discrepancy 3 in `main_R0.tex` (`arXiv:2609.33946v1`): non-convexity of the
+hypograph tracked by Algorithm 4 / Remark 4.1, yielding an invalid cut on `Fin 3`
 (`exists_sepCutSA_invalid_cut_fin_three`).
 -/
 
-@[expose] public section
+public section
 
 open scoped BigOperators Matrix ENNReal
 
@@ -61,7 +61,7 @@ section SubmodularRayResidual
 
 variable {Ω : Type*} [Fintype Ω]
 
-/-- Ray residual `ζ^j(η) = (ybar + η * ry) - extendedEnvFn h (zbar + η • rz)` from `rem:hybrid`. -/
+/-- Ray residual `ζ^j(η) = (ybar + η * ry) - extendedEnvFn h (zbar + η • rz)` from Remark 4.1. -/
 noncomputable def submodularRayResidual (h : Ω → ℝ) (ybar : ℝ) (zbar : Ω → ℝ) (ry : ℝ)
     (rz : Ω → ℝ) (η : ℝ) : ℝ :=
   (ybar + η * ry) - extendedEnvFn h (zbar + η • rz)
@@ -69,7 +69,8 @@ noncomputable def submodularRayResidual (h : Ω → ℝ) (ybar : ℝ) (zbar : Ω
 lemma submodularRayResidual_def (h : Ω → ℝ) (ybar : ℝ) (zbar : Ω → ℝ) (ry : ℝ) (rz : Ω → ℝ)
     (η : ℝ) :
     submodularRayResidual h ybar zbar ry rz η =
-      (ybar + η * ry) - extendedEnvFn h (zbar + η • rz) := rfl
+      (ybar + η * ry) - extendedEnvFn h (zbar + η • rz) := by
+  rw [submodularRayResidual]
 
 /-- When `0 ≤ h`, `submodularRayResidual h ybar zbar ry rz` is concave on `[0, ∞)`. -/
 theorem concaveOn_submodularRayResidual {h : Ω → ℝ} (hh : ∀ ω, 0 ≤ h ω) (ybar : ℝ)
@@ -109,15 +110,18 @@ noncomputable def lovaszGreedyPairOfEquiv (h zbar : Ω → ℝ) (ϑ : Fin (Finty
 
 lemma lovaszGreedyPairOfEquiv_def (h zbar : Ω → ℝ) (ϑ : Fin (Fintype.card Ω) ≃ Ω) :
     lovaszGreedyPairOfEquiv h zbar ϑ =
-      (greedyVec (submodularReqFn h) ϑ ⬝ᵥ zbar, greedyVec (submodularReqFn h) ϑ) := rfl
+      (greedyVec (submodularReqFn h) ϑ ⬝ᵥ zbar, greedyVec (submodularReqFn h) ϑ) := by
+  rw [lovaszGreedyPairOfEquiv]
 
 @[simp, grind =]
 lemma lovaszGreedyPairOfEquiv_snd (h zbar : Ω → ℝ) (ϑ : Fin (Fintype.card Ω) ≃ Ω) :
-    (lovaszGreedyPairOfEquiv h zbar ϑ).2 = greedyVec (submodularReqFn h) ϑ := rfl
+    (lovaszGreedyPairOfEquiv h zbar ϑ).2 = greedyVec (submodularReqFn h) ϑ := by
+  rw [lovaszGreedyPairOfEquiv_def]
 
 @[simp, grind =]
 lemma lovaszGreedyPairOfEquiv_fst (h zbar : Ω → ℝ) (ϑ : Fin (Fintype.card Ω) ≃ Ω) :
-    (lovaszGreedyPairOfEquiv h zbar ϑ).1 = greedyVec (submodularReqFn h) ϑ ⬝ᵥ zbar := rfl
+    (lovaszGreedyPairOfEquiv h zbar ϑ).1 = greedyVec (submodularReqFn h) ϑ ⬝ᵥ zbar := by
+  rw [lovaszGreedyPairOfEquiv_def]
 
 /-- Canonical **Algorithm 3 (`Lovász Greedy`)** using the nonincreasing enumeration
 `(exists_equiv_antitone zbar).choose`. -/
@@ -126,7 +130,8 @@ noncomputable def lovaszGreedyPair (h zbar : Ω → ℝ) : ℝ × (Ω → ℝ) :
 
 lemma lovaszGreedyPair_def (h zbar : Ω → ℝ) :
     lovaszGreedyPair h zbar =
-      lovaszGreedyPairOfEquiv h zbar (exists_equiv_antitone zbar).choose := rfl
+      lovaszGreedyPairOfEquiv h zbar (exists_equiv_antitone zbar).choose := by
+  rw [lovaszGreedyPair]
 
 /-- When `0 ≤ h`, `lovaszGreedyPairOfEquiv` returns an extreme point of `epmSet h` (and hence a
 member of `epmSet h`). -/
@@ -186,7 +191,8 @@ lemma sepCutSAStepOfEquiv_def (h : Ω → ℝ)
           let y' := ybar + lam' * ry
           let pair := lovaszGreedyPairOfEquiv h z' (chooseOrd z')
           (ENNReal.ofReal lam', pair.2, y' - pair.1)
-      else st := rfl
+      else st := by
+  rw [sepCutSAStepOfEquiv]
 
 /-- `n`-step iterative state of Algorithm 4 (`SepCut_{SA}`) starting from `(0, π₀, ybar - ν₀)`
 with `(ν₀, π₀) = lovaszGreedyPairOfEquiv h zbar (chooseOrd zbar)`. -/
@@ -205,7 +211,8 @@ lemma sepCutSAStateOfEquiv_zero (h : Ω → ℝ)
     (rz : Ω → ℝ) :
     sepCutSAStateOfEquiv h chooseOrd ybar zbar ry rz 0 =
       (0, (lovaszGreedyPairOfEquiv h zbar (chooseOrd zbar)).2,
-        ybar - (lovaszGreedyPairOfEquiv h zbar (chooseOrd zbar)).1) := rfl
+        ybar - (lovaszGreedyPairOfEquiv h zbar (chooseOrd zbar)).1) := by
+  rw [sepCutSAStateOfEquiv]
 
 @[simp]
 lemma sepCutSAStateOfEquiv_succ (h : Ω → ℝ)
@@ -213,7 +220,8 @@ lemma sepCutSAStateOfEquiv_succ (h : Ω → ℝ)
     (rz : Ω → ℝ) (n : ℕ) :
     sepCutSAStateOfEquiv h chooseOrd ybar zbar ry rz (n + 1) =
       sepCutSAStepOfEquiv h chooseOrd ybar zbar ry rz
-        (sepCutSAStateOfEquiv h chooseOrd ybar zbar ry rz n) := rfl
+        (sepCutSAStateOfEquiv h chooseOrd ybar zbar ry rz n) := by
+  rw [sepCutSAStateOfEquiv]
 
 /-- Once `0 ≤ ζ` or `λ = ⊤`, `sepCutSAStateOfEquiv` stabilizes at all subsequent iterations. -/
 theorem sepCutSAStateOfEquiv_stable (h : Ω → ℝ)
@@ -242,7 +250,8 @@ lemma sepCutSALambdaOfEquiv_def (h : Ω → ℝ)
     (chooseOrd : (Ω → ℝ) → Fin (Fintype.card Ω) ≃ Ω) (ybar : ℝ) (zbar : Ω → ℝ) (ry : ℝ)
     (rz : Ω → ℝ) (n : ℕ) :
     sepCutSALambdaOfEquiv h chooseOrd ybar zbar ry rz n =
-      (sepCutSAStateOfEquiv h chooseOrd ybar zbar ry rz n).1 := rfl
+      (sepCutSAStateOfEquiv h chooseOrd ybar zbar ry rz n).1 := by
+  rw [sepCutSALambdaOfEquiv]
 
 /-- Cut coefficient `ψ_j = (η_j^*)⁻¹.toReal` produced by Algorithm 4 (`SepCut_{SA}`). -/
 noncomputable def sepCutSACoeffOfEquiv (h : Ω → ℝ)
@@ -254,18 +263,21 @@ lemma sepCutSACoeffOfEquiv_def (h : Ω → ℝ)
     (chooseOrd : (Ω → ℝ) → Fin (Fintype.card Ω) ≃ Ω) (ybar : ℝ) (zbar : Ω → ℝ) (ry : ℝ)
     (rz : Ω → ℝ) (n : ℕ) :
     sepCutSACoeffOfEquiv h chooseOrd ybar zbar ry rz n =
-      (sepCutSALambdaOfEquiv h chooseOrd ybar zbar ry rz n)⁻¹.toReal := rfl
+      (sepCutSALambdaOfEquiv h chooseOrd ybar zbar ry rz n)⁻¹.toReal := by
+  rw [sepCutSACoeffOfEquiv]
 
-/-- Algorithm 1 (`algo:ic_sa`) cut-trigger predicate `ybar < (lovaszGreedyPair h zbar).1`. -/
+/-- Algorithm 1 cut-trigger predicate `ybar < (lovaszGreedyPair h zbar).1`. -/
 def sepCutSAIsCutFound (h zbar : Ω → ℝ) (ybar : ℝ) : Prop :=
   ybar < (lovaszGreedyPair h zbar).1
 
 lemma sepCutSAIsCutFound_def (h zbar : Ω → ℝ) (ybar : ℝ) :
-    sepCutSAIsCutFound h zbar ybar = (ybar < (lovaszGreedyPair h zbar).1) := rfl
+    sepCutSAIsCutFound h zbar ybar = (ybar < (lovaszGreedyPair h zbar).1) := by
+  rw [sepCutSAIsCutFound]
 
 @[simp, grind =]
 lemma sepCutSAIsCutFound_iff {h zbar : Ω → ℝ} {ybar : ℝ} :
-    sepCutSAIsCutFound h zbar ybar ↔ ybar < (lovaszGreedyPair h zbar).1 := Iff.rfl
+    sepCutSAIsCutFound h zbar ybar ↔ ybar < (lovaszGreedyPair h zbar).1 := by
+  rw [sepCutSAIsCutFound]
 
 /-- Failure of Algorithm 1 line 5 (`ybar ≥ νbar`, returning `CUTFOUND = FALSE`) holds if and only
 if `extendedEnvFn h zbar ≤ ybar` when `0 ≤ h`. -/
@@ -352,11 +364,11 @@ private lemma sepCutSAStep_const_one_eq
   simp only [single_dotProduct, one_mul]
   rfl
 
-/-- **Erratum 3 counterexample**: on `Fin 3` with `h = ![1, 1, 1]`, `p = ![1/3, 1/3, 1/3]`,
+/-- **Discrepancy 3 counterexample**: on `Fin 3` with `h = ![1, 1, 1]`, `p = ![1/3, 1/3, 1/3]`,
 `ε = 2/3`, `X = {x : Fin 1 → ℝ | 0 ≤ x 0}`, `A = 1`, fractional LP point
 `(xbar, βbar) = (![0], ![1/2, 1/2, 1])`, rays `r 0 = (![1], ![-4/5, -1/5, 0])`,
 `r 1 = (![1], ![-1/5, -4/5, 0])`, and tableau cone `P`, `(![1], ![0, 0, 1])` lies in `P` and
-is `IsDetEquivFeasible` for `\eqref{eq:det_equiv}`, yet for every antitone `chooseOrd` and
+is `IsDetEquivFeasible` for Eq. (6), yet for every antitone `chooseOrd` and
 `n ≥ 2`, Algorithm 4 (`SepCut_{SA}`) stops at `η₀^* = η₁^* = 5/2` and produces the invalid cut
 `(2/5) * s 0 + (2/5) * s 1 < 1` at `(![1], ![0, 0, 1])`. -/
 theorem exists_sepCutSA_invalid_cut_fin_three :
@@ -445,6 +457,7 @@ theorem exists_sepCutSA_invalid_cut_fin_three :
     · fin_cases k <;> norm_num [β_feas, βbar, rβ, Prod.snd_sum, Fin.sum_univ_two]
   have hfeas_det :
       IsDetEquivFeasible X (fun ω ↦ nonRecourseScenarioSet A (b ω)) p_prob ε x_feas β_feas := by
+    simp only [isDetEquivFeasible_iff, mem_nonRecourseScenarioSet_iff]
     refine ⟨by norm_num [X, x_feas], fun ω ↦ by fin_cases ω <;> simp [β_feas], fun ω h0 i ↦ ?_,
       by norm_num [p_prob, β_feas, ε, Fin.sum_univ_three]⟩
     fin_cases i

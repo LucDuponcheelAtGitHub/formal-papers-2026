@@ -20,14 +20,14 @@ import Papers.arxiv_2605_17232.MainTheorem
 import Papers.arxiv_2605_17232.UniformCoupling
 
 /-!
-# Error Bounds under Early Stopping (`cor:ES`, All 5 Cases)
+# Error Bounds under Early Stopping (`Corollary 3.3`, All 5 Cases)
 
-Formalization of Corollary `cor:ES` across all five rows of Table `tab:coeff` for
-`arXiv:2605.17232v5`
-under standard Lean axioms. All bounds use genuinely `δ`-truncated training losses (`seLossIcc`,
-`cubicRemainderLossIcc`, `cubicRemainderLossUniformIcc`, `cubicRemainderLossGeneralIcc`,
-`wsmLossIcc`) and impose score-estimator regularity and boundedness assumptions on `sTil` strictly
-on `[δ, T]`, covering singular clean data at `t = 0`.
+Formalization of `Corollary 3.3` (`main.tex:463-471`) across all five rows of `Table 3`
+(`main.tex:375-387`) for `arXiv:2605.17232v5` under standard Lean axioms. All bounds use genuinely
+`δ`-truncated training losses (`seLossIcc`, `cubicRemainderLossIcc`,
+`cubicRemainderLossUniformIcc`, `cubicRemainderLossGeneralIcc`, `wsmLossIcc`) and impose
+score-estimator regularity and boundedness assumptions on `sTil` strictly on `[δ, T]`, covering
+singular clean data at `t = 0`.
 
 ## Main results
 
@@ -51,7 +51,8 @@ on `[δ, T]`, covering singular clean data at `t = 0`.
 
 ## References
 
-* `main.tex` (`arXiv:2605.17232v5`): `\label{cor:ES}`, `\label{tab:coeff}`.
+* `main.tex` (`arXiv:2605.17232v5`): `Corollary 3.3` (`main.tex:463-471`),
+  `Table 3` (`main.tex:375-387`).
 -/
 
 public section
@@ -342,7 +343,7 @@ theorem abs_expectation_sub_masked_Icc_truncated_le (m : S) (d : ℕ) {β : ℝ 
   exact (abs_add_le _ _).trans ((add_le_add htermI htermII).trans_eq (by ring))
 
 /-- Early-stopping IPM convergence bound under masked transition for sup-norm bounded test classes
-(Corollary `cor:ES`, Case 1). -/
+(`Corollary 3.3`, Case 1). -/
 theorem ipmDist_early_stopped_masked_le (m : S) (d : ℕ) {β : ℝ → ℝ} {δ T : ℝ}
     (hδ0 : 0 ≤ δ) (hδT : δ ≤ T) (hnn : ∀ t ∈ Icc 0 T, 0 ≤ β t)
     (hint_β : IntervalIntegrable β volume 0 T) {p₀ : (Fin d → S) → ℝ}
@@ -376,7 +377,7 @@ theorem ipmDist_early_stopped_masked_le (m : S) (d : ℕ) {β : ℝ → ℝ} {δ
       hint_rev_Icc hsTil_bdd)
 
 /-- Oscillation-centered early-stopping IPM convergence bound under masked transition
-(Corollary `cor:ES`, Case 1). -/
+(`Corollary 3.3`, Case 1). -/
 theorem ipmDist_early_stopped_masked_of_osc_le (m : S) (d : ℕ) {β : ℝ → ℝ} {δ T : ℝ}
     (hδ0 : 0 ≤ δ) (hδT : δ ≤ T) (hnn : ∀ t ∈ Icc 0 T, 0 ≤ β t)
     (hint_β : IntervalIntegrable β volume 0 T) {p₀ : (Fin d → S) → ℝ}
@@ -518,7 +519,7 @@ theorem abs_expectation_sub_uniform_se_Icc_truncated_le (d : ℕ) {β : ℝ → 
   exact (abs_add_le _ _).trans ((add_le_add htermI htermII).trans_eq (by ring))
 
 /-- Early-stopping score-entropy IPM convergence bound under uniform transition for sup-norm
-bounded test classes (Corollary `cor:ES`, Case 2(a)). -/
+bounded test classes (`Corollary 3.3`, Case 2(a)). -/
 theorem ipmDist_early_stopped_uniform_se_le (d : ℕ) {β : ℝ → ℝ} {δ T : ℝ}
     (hδ0 : 0 ≤ δ) (hδT : δ ≤ T) (hnn : ∀ t ∈ Icc 0 T, 0 ≤ β t)
     (hint_β : IntervalIntegrable β volume 0 T) {p₀ : (Fin d → S) → ℝ}
@@ -551,7 +552,7 @@ theorem ipmDist_early_stopped_uniform_se_le (d : ℕ) {β : ℝ → ℝ} {δ T :
       hint_rev_Icc hsTil_bdd)
 
 /-- Oscillation-centered early-stopping score-entropy IPM convergence bound under uniform
-transition (Corollary `cor:ES`, Case 2(a)). -/
+transition (`Corollary 3.3`, Case 2(a)). -/
 theorem ipmDist_early_stopped_uniform_se_of_osc_le (d : ℕ) {β : ℝ → ℝ} {δ T : ℝ}
     (hδ0 : 0 ≤ δ) (hδT : δ ≤ T) (hnn : ∀ t ∈ Icc 0 T, 0 ≤ β t)
     (hint_β : IntervalIntegrable β volume 0 T) {p₀ : (Fin d → S) → ℝ}
@@ -692,7 +693,7 @@ theorem abs_expectation_sub_uniform_wsm_Icc_truncated_le (d : ℕ) {β : ℝ →
   exact (abs_add_le _ _).trans ((add_le_add htermI htermII).trans_eq (by ring))
 
 /-- Early-stopping WSM IPM convergence bound under uniform transition for sup-norm bounded test
-classes (Corollary `cor:ES`, Case 2(b)). -/
+classes (`Corollary 3.3`, Case 2(b)). -/
 theorem ipmDist_early_stopped_uniform_wsm_le (d : ℕ) {β : ℝ → ℝ} {δ T : ℝ}
     (hδ0 : 0 ≤ δ) (hδT : δ ≤ T) (hnn : ∀ t ∈ Icc 0 T, 0 ≤ β t)
     (hint_β : IntervalIntegrable β volume 0 T) {p₀ : (Fin d → S) → ℝ}
@@ -722,7 +723,7 @@ theorem ipmDist_early_stopped_uniform_wsm_le (d : ℕ) {β : ℝ → ℝ} {δ T 
       hint_rev_Icc hwsm_int)
 
 /-- Oscillation-centered early-stopping WSM IPM convergence bound under uniform transition
-(Corollary `cor:ES`, Case 2(b)). -/
+(`Corollary 3.3`, Case 2(b)). -/
 theorem ipmDist_early_stopped_uniform_wsm_of_osc_le (d : ℕ) {β : ℝ → ℝ} {δ T : ℝ}
     (hδ0 : 0 ≤ δ) (hδT : δ ≤ T) (hnn : ∀ t ∈ Icc 0 T, 0 ≤ β t)
     (hint_β : IntervalIntegrable β volume 0 T) {p₀ : (Fin d → S) → ℝ}
@@ -829,7 +830,7 @@ theorem abs_expectation_sub_general_se_Icc_truncated_le {Q : ℝ → Matrix Ω �
   exact (abs_add_le _ _).trans ((add_le_add htermI htermII).trans_eq (by ring))
 
 /-- Early-stopping score-entropy IPM convergence bound for general rates with exit rate `μ^out`
-for sup-norm bounded test classes (Corollary `cor:ES`, Case 3(a)). -/
+for sup-norm bounded test classes (`Corollary 3.3`, Case 3(a)). -/
 theorem ipmDist_early_stopped_general_se_le {Q : ℝ → Matrix Ω Ω ℝ} {δ T : ℝ}
     (hδ0 : 0 ≤ δ) (hδT : δ ≤ T) (hQ_gen : ∀ t ∈ Icc 0 T, (Q t).IsMarkovGenerator)
     (hQ_int : IsIntegrableRateMatrix Q T) {p₀ : Ω → ℝ} (hp₀ : ProbabilityTheory.IsProbDist p₀)
@@ -857,7 +858,7 @@ theorem ipmDist_early_stopped_general_se_le {Q : ℝ → Matrix Ω Ω ℝ} {δ T
       hsTil_nn hint_rev_Icc hsTil_bdd)
 
 /-- Oscillation-centered early-stopping score-entropy IPM convergence bound for general rates with
-exit rate `μ^out` (Corollary `cor:ES`, Case 3(a)). -/
+exit rate `μ^out` (`Corollary 3.3`, Case 3(a)). -/
 theorem ipmDist_early_stopped_general_se_of_osc_le {Q : ℝ → Matrix Ω Ω ℝ} {δ T : ℝ}
     (hδ0 : 0 ≤ δ) (hδT : δ ≤ T) (hQ_gen : ∀ t ∈ Icc 0 T, (Q t).IsMarkovGenerator)
     (hQ_int : IsIntegrableRateMatrix Q T) {p₀ pBase : Ω → ℝ}
@@ -943,7 +944,7 @@ theorem abs_expectation_sub_general_wsm_Icc_truncated_le {Q : ℝ → Matrix Ω 
   exact (abs_add_le _ _).trans ((add_le_add htermI htermII).trans_eq (by ring))
 
 /-- Early-stopping WSM IPM convergence bound for general rates with entrance rate `μ^in` for
-sup-norm bounded test classes (Corollary `cor:ES`, Case 3(b)). -/
+sup-norm bounded test classes (`Corollary 3.3`, Case 3(b)). -/
 theorem ipmDist_early_stopped_general_wsm_le {Q : ℝ → Matrix Ω Ω ℝ} {δ T : ℝ}
     (hδ0 : 0 ≤ δ) (hδT : δ ≤ T) (hQ_gen : ∀ t ∈ Icc 0 T, (Q t).IsMarkovGenerator)
     (hQ_int : IsIntegrableRateMatrix Q T) {p₀ : Ω → ℝ} (hp₀ : ProbabilityTheory.IsProbDist p₀)
@@ -969,7 +970,7 @@ theorem ipmDist_early_stopped_general_wsm_le {Q : ℝ → Matrix Ω Ω ℝ} {δ 
       hsTil_nn hint_rev_Icc hwsm_int)
 
 /-- Oscillation-centered early-stopping WSM IPM convergence bound for general rates with entrance
-rate `μ^in` (Corollary `cor:ES`, Case 3(b)). -/
+rate `μ^in` (`Corollary 3.3`, Case 3(b)). -/
 theorem ipmDist_early_stopped_general_wsm_of_osc_le {Q : ℝ → Matrix Ω Ω ℝ} {δ T : ℝ}
     (hδ0 : 0 ≤ δ) (hδT : δ ≤ T) (hQ_gen : ∀ t ∈ Icc 0 T, (Q t).IsMarkovGenerator)
     (hQ_int : IsIntegrableRateMatrix Q T) {p₀ pBase : Ω → ℝ}
@@ -999,7 +1000,7 @@ theorem ipmDist_early_stopped_general_wsm_of_osc_le {Q : ℝ → Matrix Ω Ω �
 
 end GeneralEarlyStoppingCor
 
-/-! ### 6. Joint intended-domain non-vacuity witnesses for `cor:ES` -/
+/-! ### 6. Joint intended-domain non-vacuity witnesses for `Corollary 3.3` -/
 
 section EarlyStoppingNonVacuity
 
@@ -1027,7 +1028,7 @@ private lemma forwardMarginal_masked_unit_pos {S : Type*} [Fintype S] [Decidable
       (fun x₀ _ ↦ mul_nonneg (hp₀.nonneg x₀) (Finset.prod_nonneg fun _ _ ↦ hentry_nn _ _))
       (Finset.mem_univ x))
 
-/-- Joint intended-domain non-vacuity of Corollary `cor:ES` (Case 1, masked rate) on
+/-- Joint intended-domain non-vacuity of `Corollary 3.3` (Case 1, masked rate) on
 `Fin 2 → Fin 3` with `δ = 1 / 10`, `T = 1`, `β ≡ 1`, and non-exact score `sTil = (5 / 4) • s`. -/
 theorem joint_nonvacuity_cor_ES_masked :
     let δ : ℝ := 1 / 10
@@ -1093,7 +1094,7 @@ theorem joint_nonvacuity_cor_ES_masked :
     fun _ _ hC hPsi ↦ ipmDist_early_stopped_masked_le (0 : Fin 3) 2 hδ0 hδT hnn hint_β hp₀
       hsTil_meas hsTil_nn hint_rev_Icc hsTil_bdd hC hPsi⟩
 
-/-- Joint intended-domain non-vacuity of Corollary `cor:ES` (Cases 2(a) and 2(b), uniform rate)
+/-- Joint intended-domain non-vacuity of `Corollary 3.3` (Cases 2(a) and 2(b), uniform rate)
 on `Fin 2 → Fin 3` with singular point-mass clean data `p₀` (vanishing off `0`), `δ = 1 / 10`,
 `T = 1`, `β ≡ 1`, and non-exact score `sTil = (5 / 4) • s`. -/
 theorem joint_nonvacuity_cor_ES_uniform :

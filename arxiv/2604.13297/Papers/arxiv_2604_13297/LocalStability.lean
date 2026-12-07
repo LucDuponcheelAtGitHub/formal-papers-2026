@@ -42,7 +42,7 @@ Formalization of Section III-A and Appendices A--B of `arXiv:2604.13297v1`:
      `exists_unique_gradient_eq_zero_of_radial_pos`).
    - An explicit $C^1$ nonnegative counterexample on $\mathbb{R}^1$,
      $H(t) = t^4(2 + \sin(1/t))$ for $t \neq 0$ and $H(0) = 0$, proving that a $C^1$ strict local
-     minimum obeying Equation (4) with $\alpha(r) = r^4$ can have stationary points accumulating at
+     minimum obeying Equation (5) with $\alpha(r) = r^4$ can have stationary points accumulating at
      $\mathbf{x}_{\mathrm{eq}}$ (`oscStrictMinHamiltonian`,
      `not_forall_unique_gradient_eq_zero_of_isStrictLocalMin`).
 3. **Lemma 2 and Appendix B**:
@@ -58,8 +58,9 @@ Formalization of Section III-A and Appendices A--B of `arXiv:2604.13297v1`:
      (`eventually_posDef_of_continuousAt_of_posDef`), and local asymptotic stability
      (`PortHamiltonianSystem.isAsymptoticallyStable_of_isStrictLocalMin_of_posDef`).
    - Continuity counterexample showing necessity of `ContinuousAt S.R x_eq` in Lemma 2, Part 2
-     (`not_isAsymptoticallyStable_of_discontinuous_R`), and a non-degenerate 2D quadratic witness
-     (`isAsymptoticallyStable_quadraticPHS_witness`).
+     (`not_isAsymptoticallyStable_of_discontinuous_R`), critical-point isolation counterexample
+     (`not_isAsymptoticallyStable_of_nonisolated_critical_point`), and a non-degenerate 2D
+     quadratic witness (`isAsymptoticallyStable_quadraticPHS_witness`).
 
 ## Main declarations
 
@@ -82,29 +83,31 @@ Formalization of Section III-A and Appendices A--B of `arXiv:2604.13297v1`:
   `eventually_posDef_of_continuousAt_of_posDef`,
   `PortHamiltonianSystem.isAsymptoticallyStable_of_isStrictLocalMin_of_posDef`,
   `Papers.arxiv_2604_13297.not_isAsymptoticallyStable_of_discontinuous_R`,
+  `Papers.arxiv_2604_13297.not_isAsymptoticallyStable_of_nonisolated_critical_point`,
   `Papers.arxiv_2604_13297.isAsymptoticallyStable_quadraticPHS_witness`.
 
 ## Source correspondence
 
 In `3-Data-drivenModelReduction.tex` and
 `7-Appendix.tex` (`arXiv:2604.13297v1`):
-- `\label{asm:fonc}` & `\label{eq:strictly}` (Definition 3, Equation (4)):
+- Definition 3, Equation (5) (`3-Data-drivenModelReduction.tex:11-20`):
   `IsStrictLocalMin`, `IsClassK`, `isStrictLocalMin_of_classK_lowerBound`,
   `exists_classK_lowerBound_of_isStrictLocalMin`, `isStrictLocalMin_iff_exists_classK`,
   `IsStrictLocalMin.fderiv_eq_zero`, `IsStrictLocalMin.gradient_eq_zero`,
   `PortHamiltonianSystem.isEquilibrium_of_isStrictLocalMin`.
-- `\label{lem:unique}` & `\label{sec:proofLem1}` (Lemma 1 and Appendix A):
+- Lemma 1 and Appendix A (`3-Data-drivenModelReduction.tex:23-26`, `7-Appendix.tex:2-37`):
   `unique_gradient_eq_zero_of_radial_pos`, `exists_unique_gradient_eq_zero_of_radial_pos`,
   `oscStrictMin1D`, `oscStrictMinHamiltonian`,
   `exists_ne_zero_gradient_eq_zero_in_closedBall_oscStrictMinHamiltonian`,
   `not_forall_unique_gradient_eq_zero_of_isStrictLocalMin`.
-- `\label{lem:local_stable}` & `\label{sec:proofLem2}` (Lemma 2 and Appendix B):
+- Lemma 2 and Appendix B (`3-Data-drivenModelReduction.tex:34-41`, `7-Appendix.tex:39-60`):
   `sublevelBall`, `classKBall`, `sublevelBall_subset_classKBall`,
   `PortHamiltonianSystem.isLyapunovStable_of_isStrictLocalMin`,
   `PortHamiltonianSystem.tendsto_autonomousTrajectory_of_pos_dissipationRate`,
   `eventually_posDef_of_continuousAt_of_posDef`,
   `PortHamiltonianSystem.isAsymptoticallyStable_of_isStrictLocalMin_of_posDef`,
   `not_isAsymptoticallyStable_of_discontinuous_R`,
+  `not_isAsymptoticallyStable_of_nonisolated_critical_point`,
   `isAsymptoticallyStable_quadraticPHS_witness`.
 -/
 
@@ -236,7 +239,7 @@ theorem isStrictLocalMin_of_classK_lowerBound {H : EuclideanSpace ℝ n → ℝ}
   linarith [hbound x hx.1]
 
 /-- For a continuous Hamiltonian $H$, if $\mathbf{x}_{\mathrm{eq}}$ is a strict local minimum, then
-there exist $\varepsilon' > 0$ and a class-$\mathcal{K}$ function $\alpha$ satisfying Equation (4):
+there exist $\varepsilon' > 0$ and a class-$\mathcal{K}$ function $\alpha$ satisfying Equation (5):
 $H(\mathbf{x}) - H(\mathbf{x}_{\mathrm{eq}}) \ge
 \alpha(\|\mathbf{x} - \mathbf{x}_{\mathrm{eq}}\|_2)$ for all
 $\mathbf{x} \in \mathcal{B}(\mathbf{x}_{\mathrm{eq}}, \varepsilon')$. -/
@@ -375,7 +378,7 @@ theorem IsStrictLocalMin.gradient_eq_zero {H : EuclideanSpace ℝ n → ℝ}
   rw [gradient, h.fderiv_eq_zero, map_zero]
 
 /-- Any strict local minimum $\mathbf{x}_{\mathrm{eq}}$ of the Hamiltonian $H$ of a
-port-Hamiltonian system is an equilibrium point of the autonomous dynamics (Equation (3)). -/
+port-Hamiltonian system is an equilibrium point of the autonomous dynamics (Equation (4)). -/
 theorem PortHamiltonianSystem.isEquilibrium_of_isStrictLocalMin {m : Type*} [Fintype m]
     (S : PortHamiltonianSystem n m) {x_eq : EuclideanSpace ℝ n}
     (h : IsStrictLocalMin S.H x_eq) :
@@ -390,7 +393,7 @@ section Lemma1AndCounterexample
 
 variable {n : Type*} [Fintype n]
 
-/-- Repaired Lemma 1 (`\label{lem:unique}`, Appendix A `\label{sec:proofLem1}`): if
+/-- Repaired Lemma 1 (`3-Data-drivenModelReduction.tex:23-26`, Appendix A `7-Appendix.tex:2-37`): if
 $\mathbf{x}_{\mathrm{eq}}$ is a strict local minimum of $H$ and the radial directional derivative
 $\langle \nabla_{\mathbf{x}} H(\mathbf{x}), \mathbf{x} - \mathbf{x}_{\mathrm{eq}} \rangle$ is
 strictly positive on $\mathcal{B}(\mathbf{x}_{\mathrm{eq}}, \varepsilon) \setminus
@@ -426,7 +429,7 @@ theorem exists_unique_gradient_eq_zero_of_radial_pos {H : EuclideanSpace ℝ n �
   exact ⟨ε, hε, unique_gradient_eq_zero_of_radial_pos hmin hε hrad'⟩
 
 /-- One-dimensional oscillatory $C^1$ function $f(t) = t^4(2 + \sin(1/t))$ for $t \neq 0$ and
-$f(0) = 0$, used to show that an unguarded $C^1$ strict local minimum satisfying Equation (4) with
+$f(0) = 0$, used to show that an unguarded $C^1$ strict local minimum satisfying Equation (5) with
 $\alpha(r) = r^4$ need not have an isolated critical point. -/
 @[expose]
 def oscStrictMin1D (t : ℝ) : ℝ :=
@@ -723,7 +726,7 @@ theorem mem_classKBall_iff {α : ℝ → ℝ} {x_eq x : EuclideanSpace ℝ n} {�
   Iff.rfl
 
 /-- Set inclusion $\mathcal{S}_{H\delta} \subseteq \mathcal{S}_{\alpha\delta}$ from Appendix B
-whenever Equation (4) holds on
+whenever Equation (5) holds on
 $\mathcal{B}(\mathbf{x}_{\mathrm{eq}}, \varepsilon)$. -/
 theorem sublevelBall_subset_classKBall {H : EuclideanSpace ℝ n → ℝ}
     {x_eq : EuclideanSpace ℝ n} {ε δ_ε : ℝ} {α : ℝ → ℝ}
@@ -733,10 +736,10 @@ theorem sublevelBall_subset_classKBall {H : EuclideanSpace ℝ n → ℝ}
   refine ⟨hx_ball, ?_⟩
   linarith [hbound x hx_ball]
 
-/-- Lemma 2, Part 1 (`\label{lem:local_stable}`, Appendix B `\label{sec:proofLem2}`):
+/-- Lemma 2, Part 1 (`3-Data-drivenModelReduction.tex:34-41`, Appendix B `7-Appendix.tex:39-60`):
 If the Hamiltonian $H$ of a port-Hamiltonian system is differentiable and $\mathbf{x}_{\mathrm{eq}}$
 is a strict local minimum of $H$, then $\mathbf{x}_{\mathrm{eq}}$ is a Lyapunov-stable equilibrium
-of the autonomous PHS (Equation (3)). -/
+of the autonomous PHS (Equation (4)). -/
 theorem PortHamiltonianSystem.isLyapunovStable_of_isStrictLocalMin
     (S : PortHamiltonianSystem n m) {x_eq : EuclideanSpace ℝ n}
     (hH : Differentiable ℝ S.H) (hmin : IsStrictLocalMin S.H x_eq) :
@@ -1051,13 +1054,13 @@ theorem eventually_posDef_of_continuousAt_of_posDef
   have hv_pos : 0 < c * ‖v‖ ^ 2 := mul_pos hc (sq_pos_of_pos (norm_pos_iff.mpr hv_ne))
   simpa [v] using lt_of_lt_of_le hv_pos (hquad x hx v)
 
-/-- Lemma 2, Part 2 (`\label{lem:local_stable}`, Appendix B `\label{sec:proofLem2}`):
+/-- Lemma 2, Part 2 (`3-Data-drivenModelReduction.tex:34-41`, Appendix B `7-Appendix.tex:39-60`):
 If the Hamiltonian $H$ of a port-Hamiltonian system is $C^1$, $\mathbf{x}_{\mathrm{eq}}$ is a
 strict local minimum of $H$ with isolated critical point ($\nabla_{\mathbf{x}} H(\mathbf{x}) \neq 0$
 on $\mathcal{B}(\mathbf{x}_{\mathrm{eq}}, \varepsilon) \setminus \{\mathbf{x}_{\mathrm{eq}}\}$),
 and the dissipation matrix $R$ is continuous at $\mathbf{x}_{\mathrm{eq}}$ with
 $R(\mathbf{x}_{\mathrm{eq}}) \succ 0$, then $\mathbf{x}_{\mathrm{eq}}$ is locally asymptotically
-stable for the autonomous PHS (Equation (3)). -/
+stable for the autonomous PHS (Equation (4)). -/
 theorem PortHamiltonianSystem.isAsymptoticallyStable_of_isStrictLocalMin_of_posDef
     (S : PortHamiltonianSystem n m) {x_eq : EuclideanSpace ℝ n}
     (hH : ContDiff ℝ 1 S.H) (hmin : IsStrictLocalMin S.H x_eq)
@@ -1183,6 +1186,48 @@ theorem not_isAsymptoticallyStable_of_discontinuous_R :
       hattr 0 (fun _ ↦ x₀) hx_traj hx₀_lt
     have hzero : ‖x₀ - 0‖ = 0 := tendsto_nhds_unique tendsto_const_nhds hlim
     linarith
+
+/-- Counterexample showing that the isolated critical-point hypothesis in Lemma 2, Part 2
+(`PortHamiltonianSystem.isAsymptoticallyStable_of_isStrictLocalMin_of_posDef`) is essential even
+when $R(\mathbf{x}) \equiv I_1 \succ 0$ is constant and continuous everywhere: with
+$H(\mathbf{x}) = \mathrm{oscStrictMinHamiltonian}(\mathbf{x})$, $J = 0$, and $R \equiv 1$,
+every other hypothesis holds, yet stationary trajectories at the accumulating nonzero critical
+points prevent local asymptotic stability at $\mathbf{0}$. -/
+theorem not_isAsymptoticallyStable_of_nonisolated_critical_point :
+    ∃ (S : PortHamiltonianSystem (Fin 1) (Fin 1)) (x_eq : EuclideanSpace ℝ (Fin 1)),
+      ContDiff ℝ 1 S.H ∧ IsStrictLocalMin S.H x_eq ∧
+        ContinuousAt S.R x_eq ∧ (S.R x_eq).PosDef ∧ ¬ S.IsAsymptoticallyStable x_eq := by
+  have hpos1 : (1 : Matrix (Fin 1) (Fin 1) ℝ).PosDef := posDef_one
+  let S : PortHamiltonianSystem (Fin 1) (Fin 1) :=
+    { H := oscStrictMinHamiltonian
+      J := fun _ ↦ 0
+      R := fun _ ↦ 1
+      G := fun _ ↦ 0
+      hamiltonian_nonneg := oscStrictMinHamiltonian_nonneg
+      skewSymmetric_J := fun _ ↦ by simp
+      posSemidef_R := fun _ ↦ hpos1.posSemidef }
+  refine ⟨S, 0, contDiff_oscStrictMinHamiltonian, isStrictLocalMin_oscStrictMinHamiltonian,
+    continuousAt_const, hpos1, ?_⟩
+  intro hstab
+  obtain ⟨_, δ₀, hδ₀, hattr⟩ := (S.isAsymptoticallyStable_iff 0).mp hstab
+  obtain ⟨x₀, hx₀_ball, hx₀_ne, hx₀_grad⟩ :=
+    exists_ne_zero_gradient_eq_zero_in_closedBall_oscStrictMinHamiltonian (half_pos hδ₀)
+  have hx₀_lt : ‖x₀ - 0‖ < δ₀ := by
+    have hle : ‖x₀‖ ≤ δ₀ / 2 := by simpa [Metric.mem_closedBall, dist_eq_norm] using hx₀_ball
+    rw [sub_zero]
+    linarith
+  have hfield : S.autonomousField x₀ = 0 := by
+    ext i
+    simp [S, hx₀_grad]
+  have hx_traj : S.IsAutonomousTrajectoryOn (fun _ ↦ x₀) (Set.Ici 0) := by
+    intro t _
+    rw [hfield]
+    exact hasDerivWithinAt_const t (Set.Ici 0) x₀
+  have hlim : Tendsto (fun _ : ℝ ↦ ‖x₀ - 0‖) atTop (𝓝 0) :=
+    hattr 0 (fun _ ↦ x₀) hx_traj hx₀_lt
+  have hzero : ‖x₀ - 0‖ = 0 := tendsto_nhds_unique tendsto_const_nhds hlim
+  rw [sub_zero, norm_eq_zero] at hzero
+  exact hx₀_ne hzero
 
 /-- Non-degenerate 2D quadratic witness satisfying all hypotheses of Lemma 2, Part 2
 (`PortHamiltonianSystem.isAsymptoticallyStable_of_isStrictLocalMin_of_posDef`), with

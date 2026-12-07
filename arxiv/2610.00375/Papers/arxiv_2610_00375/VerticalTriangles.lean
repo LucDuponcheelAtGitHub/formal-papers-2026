@@ -19,7 +19,7 @@ import Papers.arxiv_2610_00375.PrefixHalfplanes
 # Corners, Interfixes, and Discrepancy of Triangles with a Vertical Side
 
 This module formalizes the geometric building blocks in Section 5 of Gleb Smirnov, *Optimal
-discrepancy for triangles* (`arXiv:2610.00375`, `arXiv:2610.00375v1`), proved under standard Lean
+discrepancy for triangles* (`arXiv:2610.00375`, `arXiv:2610.00375v2`), proved under standard Lean
 axioms:
 
 1. **First-coordinate ordering and downward-closed prefix cutoffs** (`IsFirstCoordOrdered`,
@@ -56,7 +56,7 @@ axioms:
 
 Corresponds to the *Corners*, *Interfixes*, and *Triangles with a vertical side* subsections of §5
 (`main.tex:669-766`, including ) of
-`arXiv:2610.00375v1`.
+`arXiv:2610.00375v2`.
 
 ## Formalization Notes
 

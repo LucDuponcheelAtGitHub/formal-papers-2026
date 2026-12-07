@@ -1,5 +1,7 @@
 # Formalization of `arXiv:2602.04433v3`
 
+> This formalization is of v3 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of Chris J. Mitchell and Peter R. Wild, *New upper bounds for the period of a
 negative orientable sequence* (`arXiv:2602.04433v3`), proving every mathematical definition, counting
 lemma, subgraph constraint, and period upper bound in the preprint inside `namespace

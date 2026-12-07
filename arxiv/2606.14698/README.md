@@ -1,5 +1,7 @@
 # Formalization of `arXiv:2606.14698v1`: *Resolving the Edge of a Quantum Pyramid*
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 ## Formalization Notes
 
 All pyramid-specific results in the source archive (`arXiv:2606.14698v1`) compile cleanly under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`), and all downstream arguments in Section 3 only invoke the continuous-at-`0`, $k = 2$ regime ($k \neq 1$, $a_i > 0$, $x_i > 0$) where the cited equal-variables theorem holds cleanly. However, the general textbook summary of Cîrtoaje's Equal Variables Theorem (Theorem 9, `flat.tex:100–112`) and Proposition 10 (`flat.tex:113–118`) in `arXiv:2606.14698v1` contains three statement discrepancies (all verified and repaired in `Papers/arxiv_2606_14698/FlatEqualVariables.lean` and `PaperLib/Analysis/Real/EqualVariables.lean` without affecting any downstream proof):

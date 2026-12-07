@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: I. Prasetyo, U. Ubaydillah, H. S. Ramadhan,
-   "Bogomol'nyi equations for Kruglov strings", arXiv:2609.08111 (v1),
+   "Bogomol'nyi equations for Kruglov strings", arXiv:2609.08111 (v5),
    https://arxiv.org/abs/2609.08111. Original paper copyright (c) 2026 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -68,12 +68,12 @@ regimes (`σ > 1/2`, `0 < σ < 1/2`, and `σ = 1/2`).
 
 ## Source correspondence
 
-* `main.tex` (`arXiv:2609.08111v1`):
+* `main.tex` (`arXiv:2609.08111v5`):
   - Section 4 (`\label{sec4}`), Subsections 4.1 and 4.2.
 
 ## Formalization notes
 
-We record two mathematical discrepancies in Subsection 4.1 of `main.tex` (`arXiv:2609.08111v1`):
+We record two mathematical discrepancies in Subsection 4.1 of `main.tex` (`arXiv:2609.08111v5`):
 
 * `main.tex:415`: for `β > 0` and `σ < 0`, `1 - (β / (2 |σ|)) B^2 > 0` rearranges to
   `B^2 < 2 |σ| / β`, rather than `B^2 < |σ| / (2 β)` (`auxY_pos_iff_magneticField_sq_lt`,

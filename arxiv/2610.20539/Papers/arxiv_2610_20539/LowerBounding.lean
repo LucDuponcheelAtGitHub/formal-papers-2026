@@ -35,14 +35,11 @@ Formalizes Section 3.2, Proposition 2, and Appendix A of `arXiv:2610.20539`.
 
 ## Source correspondence
 
-* Section 3.2 (`eq:one_dim_minimization`, `eq:reduced_partition_function`, `eq:reduced_quadratic`,
-  `eq:block_envelope`, `eq:global_reduced_function`, `eq:node_lower_bound`,
-  `eq:partition_combination_form`): `quad1DMinimizer`, `reducedPartitionFn`, `reducedModel`,
+* Section 3.2 (Eq. `(23)–(29)`): `quad1DMinimizer`, `reducedPartitionFn`, `reducedModel`,
   `blockEnvelope`, `globalReducedFn`, `nodeLowerBound`, `nodeLowerBound_eq_partition_combination`.
-* Section 4.2, Proposition 2 (`\label{prop:reduced_lb_validity}`, `eq:block_lb`,
-  `eq:node_lb_valid`): `blockEnvelope_le_blockFun`, `reduced_lb_validity`.
-* Appendix A (`\label{app:lb_computation}`, `eq:appendix_lb`, `eq:fixed_combination_problem`,
-  `eq:dominance_condition`, `eq:bb_bound`): `aggregateCouplingModel`, `dominance_of_min_nonneg`,
+* Section 4.2, Proposition 2 (Eq. `(53)–(54)`): `blockEnvelope_le_blockFun`,
+  `reduced_lb_validity`.
+* Appendix A (Eq. `(83)–(89)`): `aggregateCouplingModel`, `dominance_of_min_nonneg`,
   `nodeLowerBound_erase_of_dominated`, `auxBBBound`, `auxBBBound_le_completion`, `auxBB_prune`,
   `auxBB_prune_of_best_evaluated`, `auxBB_prune_of_best_evaluated_quad`.
 

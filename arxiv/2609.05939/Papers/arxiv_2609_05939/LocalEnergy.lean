@@ -23,7 +23,7 @@ import Mathlib.Basic.Real.Basic
 # Local Cellwise Discrete Energy Identity (`arXiv:2609.05939`)
 
 This module formalizes the second-order Taylor remainder representation of the potential `W` and
-Lemma `\label{lemma: local_energy_id}`
+Lemma 3.5 (`main.tex:1080-1190`)
 from Barthwal and Ghorai, *"A structure-preserving implicit-explicit method for a hyperbolic
 approximation of fourth-order PDEs"* (`arXiv:2609.05939`), under standard Lean axioms.
 
@@ -35,13 +35,12 @@ approximation of fourth-order PDEs"* (`arXiv:2609.05939`), under standard Lean a
   mean-value Taylor points `u^{n+1/2}_j ∈ ⟦u^n_j, u^{n+1}_j⟧` for `W`.
 * `Papers.arxiv_2609_05939.localRemainder`,
   `Papers.arxiv_2609_05939.localRemainder_def`: cellwise remainder $R_{\mathbf{j}}^{n+1}$.
-* `Papers.arxiv_2609_05939.local_energy_id`: Lemma `\label{lemma: local_energy_id}`.
+* `Papers.arxiv_2609_05939.local_energy_id`: Lemma 3.5 (`main.tex:1080-1190`).
 
 ## Source correspondence
 
 * `main.tex` (`arXiv:2609.05939`):
-  * `\label{lemma: local_energy_id}` (`\label{eq: local_energy_id}`,
-    L1080–1190): `localRemainder`, `local_energy_id`.
+  * Lemma 3.5, Eq. (3.24) (`main.tex:1080-1190`): `localRemainder`, `local_energy_id`.
 
 ## Formalization Notes
 

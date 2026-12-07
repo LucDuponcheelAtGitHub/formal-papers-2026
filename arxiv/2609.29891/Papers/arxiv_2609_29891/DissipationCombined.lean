@@ -2,7 +2,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Jens Scholten,
    "Long Time Behaviour of the Two-Component Becker--Döring System",
-   arXiv:2609.29891 (v1), https://arxiv.org/abs/2609.29891v1.
+   arXiv:2609.29891 (v2), https://arxiv.org/abs/2609.29891v2.
    Original paper copyright (c) 2026 Jens Scholten, licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see Section 5 of https://creativecommons.org/licenses/by/4.0/legalcode).
@@ -22,7 +22,7 @@ import Mathlib.Analysis.SpecialFunctions.Pow.Real
 This module formalizes the supercritical dissipation estimate (`dissipationSupercritical`,
 Theorem 2.28) from Section 2.4.3 (`Supercriticality.tex`) and the full combined dissipation
 estimate (`dissipationEstimate`, Theorem 3.1) from Section 3.1 (`MainTheorem.tex`) of Jens
-Scholten, *Long Time Behaviour of the Two-Component Becker--Döring System*, `arXiv:2609.29891v1`.
+Scholten, *Long Time Behaviour of the Two-Component Becker--Döring System*, `arXiv:2609.29891v2`.
 
 ## Main declarations
 
@@ -47,7 +47,7 @@ Scholten, *Long Time Behaviour of the Two-Component Becker--Döring System*, `ar
 None.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2609_29891
 

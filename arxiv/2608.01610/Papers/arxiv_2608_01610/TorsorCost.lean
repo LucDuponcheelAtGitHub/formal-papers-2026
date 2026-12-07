@@ -2,8 +2,8 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Matthew Fried, "Conjugation invariants
-   determine the metacommutation permutation only up to relabelling", arXiv:2608.01610 (v1),
-   https://arxiv.org/abs/2608.01610v1. Original paper copyright (c) 2026 the author(s), licensed
+   determine the metacommutation permutation only up to relabelling", arXiv:2608.01610 (v2),
+   https://arxiv.org/abs/2608.01610v2. Original paper copyright (c) 2026 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
    statements and proofs translated and formalized in Lean 4; no endorsement by the original
@@ -25,7 +25,7 @@ import TauCeti.LinearAlgebra.Matrix.GeneralLinearGroup.ProjGenLinGroup.Card
 /-!
 # Frame Torsor, Sharp 3-Transitivity, and Stabilizer-Coset Cost
 
-This module formalizes Section 4 of `arXiv:2608.01610v1`: Proposition 9 (splitting frames form
+This module formalizes Section 4 of `arXiv:2608.01610v2`: Proposition 9 (splitting frames form
 a `PGL(2, ZMod p)`-torsor and sharp `3`-transitivity via `Projectivization.IsProjectiveFrame`),
 Proposition 10 (identifying one value `piQPerm p Q C` costs one right coset of the point
 stabilizer `classStabilizer`), and Example 11 (exact index and stabilizer cardinality at `p = 3`),
@@ -49,7 +49,7 @@ under standard Lean axioms.
 
 ## Source correspondence
 
-* `metacommutation_note.tex` (`arXiv:2608.01610v1`):
+* `metacommutation_note.tex` (`arXiv:2608.01610v2`):
   * Section 4:
     * Proposition 9: `frameAct`, `instTorsorPGLFrame`,
       `existsUnique_pgl_frameAct_eq`, `frameAct_bijective`, `rowLineEquiv_frameAct`,

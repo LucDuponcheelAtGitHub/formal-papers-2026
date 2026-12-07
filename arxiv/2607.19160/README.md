@@ -1,5 +1,7 @@
 # A Coalgebraic Higher-Order Modal Fixed-Point Logic
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Complete, `sorry`-free Lean 4 formalization under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`) of **A coalgebraic higher-order modal fixed-point logic** (`arXiv:2607.19160`, pinned to version `v1`) by Ryan Tay, Harsh Beohar, and Charles Grellois.
 
 ## Source & Attribution

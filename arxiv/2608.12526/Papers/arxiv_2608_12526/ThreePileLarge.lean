@@ -2,8 +2,8 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Benjamin Marsh, "Cyclic Shuffle Groups:
-   Universal Two-Transitivity and Complete Classification", arXiv:2608.12526,
-   https://arxiv.org/abs/2608.12526. Original paper copyright (c) 2026 the author(s), licensed
+   Universal Two-Transitivity and Complete Classification", arXiv:2608.12526v1,
+   https://arxiv.org/abs/2608.12526v1. Original paper copyright (c) 2026 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
    statements and proofs translated and formalized in Lean 4; no endorsement by the original
@@ -25,9 +25,9 @@ import Mathlib.Tactic.Ring
 /-!
 # Three-Pile Alternating Containment: Odd-Prime Residuals and Large Degrees
 
-This module formalizes Section 8 (`\label{prop:odd-prime-residuals-three}`, and
-`\label{cor:large-three-pile-range}`) of Benjamin Marsh, *Cyclic Shuffle Groups: Universal
-Two-Transitivity and Complete Classification* (`arXiv:2608.12526`):
+This module formalizes Section 8 (Proposition 8.1 through
+Corollary 8.4) of Benjamin Marsh, *Cyclic Shuffle Groups: Universal
+Two-Transitivity and Complete Classification* (`arXiv:2608.12526v1`):
 
 1. **Proposition 8.1**:
    - `alternatingGroup_le_three_piles_of_twoPretransitive_of_not_pow_two` and
@@ -72,16 +72,16 @@ Two-Transitivity and Complete Classification* (`arXiv:2608.12526`):
 
 ## Source correspondence
 
-- `main.tex` (`arXiv:2608.12526`):
+- `main.tex` (`arXiv:2608.12526v1`):
   - Section 8 (`L781–975`):
-    - Proposition 8.1 (`\label{prop:odd-prime-residuals-three}`, `L784–804`):
+    - Proposition 8.1 (`L784–804`):
       `alternatingGroup_le_three_piles_of_twoPretransitive_of_not_pow_two`,
       `alternatingGroup_le_three_piles_of_not_pow_two`.
-    - Lemma 8.2 (`\label{lem:liebeck-saxl-consequence}`, `L806–847`):
+    - Lemma 8.2 (`L806–847`):
       `liebeckSaxl_consequence_of_gt_276`, `liebeckSaxl_consequence_of_almostSimple_gt_276`.
-    - Proposition 8.3 (`\label{prop:large-degree-fpr-reduction}`, `L849–946`):
+    - Proposition 8.3 (`L849–946`):
       `alternatingGroup_le_of_large_degree_fpr`.
-    - Corollary 8.4 (`\label{cor:large-three-pile-range}`, `L948–975`):
+    - Corollary 8.4 (`L948–975`):
       `alternatingGroup_le_three_piles_of_gt_92`.
 
 ## Formalization Notes
@@ -140,7 +140,7 @@ private lemma exists_prime_ge_five_dvd_of_not_pow_two {t : ℕ} (ht1 : 1 < t)
 
 /-! ### 2. Proposition 8.1: three piles with odd-prime residual divisors -/
 
-/-- **Proposition 8.1 (`\label{prop:odd-prime-residuals-three}`, $2$-transitive form)**:
+/-- **Proposition 8.1 ($2$-transitive form)**:
 if $1 \le n$, $1 < \mathrm{residualPart}(3, n)$, $\mathrm{residualPart}(3, n)$ is not a power of
 $2$, and $H_{3, n}$ acts $2$-transitively on `Fin (3 * n)`, then
 $\mathrm{Alt}(\mathrm{Fin}(3 n)) \le H_{3, n}$. -/

@@ -81,8 +81,8 @@ diagram identities are proved under standard Lean axioms.
 ## Source correspondence
 
 Corresponds to `p19_grmat_17d.tex` (`arXiv:2608.06372`),
-Section 6 (`\label{sec:low-order}`, lines 1287–1618):
-* Proposition 6.1 (`\label{prop:k3}`, lines 1295–1311):
+Section 6 (lines 1287–1618):
+* Proposition 6.1 (lines 1295–1311):
   `injective_of_three_walk_weight_ne_zero`,
   `isSquarefreeMonomial_three_walk_of_weight_ne_zero`,
   `squarefreePart_trace_vertexVarMatrix_mul_cube_eq`,
@@ -93,21 +93,21 @@ Section 6 (`\label{sec:low-order}`, lines 1287–1618):
 * Low-order matrix operators (lines 1316–1338, 1473–1488):
   `hadamardSq`, `hadamardCube`, `onesVec`, `vecSqSum`, `sqDegreeDiag`, `eightPhiFour`,
   `tenPhiFive`, `phiFour`, `phiFive`.
-* Theorem 6.2 (`\label{thm:cwr4}`, lines 1340–1411):
+* Theorem 6.2 (lines 1340–1411):
   `eightPhiFour_eq_sum`, `phiFour_eq_sum`, `sum_injective_four_walks_eq_eightPhiFour`,
   `sum_noninjective_four_walks_eq`, `eight_mul_cycleWeightSum_four_eq_eightPhiFour`,
   `cycleWeightSum_four_eq_phiFour`, `eight_mul_cwr_four_eq_eightPhiFour_of_presents`,
   `cwrRat_four_eq_phiFour_of_presents`.
-* Remark 6.3 (`\label{rem:cwr4-walks}`, lines 1413–1427):
+* Remark 6.3 (lines 1413–1427):
   `trace_weightedAdjMatrix_pow_four_eq_sum`, `trace_weightedAdjMatrix_pow_four_eq`,
   `eight_mul_cycleCount_four_eq_eightPhiFour`, `eight_mul_cycleCount_four_eq_trace_sub_degree`,
   `cycleCount_four_eq_eighth_trace_sub_degree`.
-* Theorem 6.5 (`\label{thm:cwr5}`, lines 1489–1607):
+* Theorem 6.5 (lines 1489–1607):
   `tenPhiFive_eq_sum`, `phiFive_eq_sum`, `sum_injective_five_walks_eq_tenPhiFive`,
   `sum_noninjective_five_walks_eq`, `ten_mul_cycleWeightSum_five_eq_tenPhiFive`,
   `cycleWeightSum_five_eq_phiFive`, `ten_mul_cwr_five_eq_tenPhiFive_of_presents`,
   `cwrRat_five_eq_phiFive_of_presents`.
-* Remark 6.6 (`\label{rem:cwr5-unweighted}`, lines 1609–1618):
+* Remark 6.6 (lines 1609–1618):
   `sqDegreeDiag_adjMatrix`, `hadamardCube_adjMatrix`, `ten_mul_cycleCount_five_eq`,
   `cycleCount_five_eq`.
 

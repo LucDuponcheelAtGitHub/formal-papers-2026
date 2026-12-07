@@ -22,7 +22,7 @@ import Mathlib.Tactic.Ring
 # Properties and Angle Axioms for the Area-Cross-Ratio Affine Angle
 
 This module formalizes Sections 2 and 3 of Masanori Nakazato, *Affine Angles via Area Cross Ratio
-and Isoptic Hyperbolas* (`arXiv:2603.22218v1`), establishing the sign behavior of the
+and Isoptic Hyperbolas* (`arXiv:2603.22218v2`), establishing the sign behavior of the
 `Λ`-area ratio, the independence of the area cross-ratio from the auxiliary transversal line `Λ`,
 affine invariance, the angle axioms A1--A5 on each connected component, and the identification
 with a degenerate Cayley--Klein angle.
@@ -58,7 +58,7 @@ with a degenerate Cayley--Klein angle.
 
 ## Source correspondence
 
-Citing `affine-angles-acr.tex` (`arXiv:2603.22218v1`):
+Citing `affine-angles-acr.tex` (`arXiv:2603.22218v2`):
 
 * Lemma 1 (Sign of `σ_Λ(L)`, `affine-angles-acr.tex:288-311`):
   `TransversalLine.pointDir_eq_affineCombination`, `sigmaLambda_eq_neg_div_one_sub`,

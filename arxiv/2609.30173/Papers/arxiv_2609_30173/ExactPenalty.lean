@@ -44,7 +44,7 @@ elastic AC-OPF relaxation under standard Lean axioms:
   `localExactness_of_licq_bound`, `localExactness_at_target`
 
 ## Source correspondence
-`main.tex` (`arXiv:2609.30173v1`): `\label{assumption:main}`, `\label{eq:penfinal}`.
+`main.tex` (`arXiv:2609.30173v2`): `\label{assumption:main}`, `\label{eq:penfinal}`.
 
 ## Formalization Notes
 None in this module; see `Papers/arxiv_2609_30173/README.md` (`## Formalization Notes`).

@@ -38,7 +38,7 @@ $I(K) = h_2(q) - \frac{1}{2} h_2(a) - \frac{1}{2} h_2(b)$.
   $R_Y^Y(\varepsilon) = R(\varepsilon) = \ln 2 - h_2(\varepsilon)$.
 - `directTaskOptTransport_eq`: $W^*_{\mathrm{task}}(\varepsilon) = 1/2 - \varepsilon$.
 - `directInfoOptTransport_rateDistortion`: $W^*_{\mathrm{info}}(R(\varepsilon)) = q_\varepsilon$.
-- `direct_binary_representation_gap` (Theorem `\ref{thm:binary}`): strict representation gap
+- `direct_binary_representation_gap` (Theorem 4): strict representation gap
   $\Delta_W(\varepsilon) = 1/2 - \varepsilon - q_\varepsilon > 0$, characterization of optimal and
   label-swapped encoders, and error violation
   $e(0, 2 q_\varepsilon) = 1/2 - q_\varepsilon > \varepsilon$.
@@ -49,8 +49,8 @@ $I(K) = h_2(q) - \frac{1}{2} h_2(a) - \frac{1}{2} h_2(b)$.
 
 In `main.tex` (`arXiv:2610.00291v1`):
 
-- Section 5, `\eqref{eq:ab}`–`\eqref{eq:strict-gap}`,
-  Theorem `\ref{thm:binary}`, and Table `\ref{tab:channels}` (Section 5.2).
+- Section 5, Eqs. (22)–(32),
+  Theorem 4, and Table 1 (Section 5.2).
 - Appendix A, Steps 1–4.
 
 ## Formalization Notes
@@ -58,7 +58,7 @@ In `main.tex` (`arXiv:2610.00291v1`):
 None.
 -/
 
-@[expose] public section
+public section
 
 noncomputable section
 
@@ -107,7 +107,7 @@ theorem bayesFloor_directObsChannel : bayesFloor directObsChannel = 0 := by
 /-- `directObsChannel` with `Bool.not` is an informative symmetric binary experiment. -/
 theorem isSymmBinaryExperiment_directObsChannel :
     IsSymmBinaryExperiment directObsChannel Bool.not := by
-  refine ⟨Bool.not_not, fun d ↦ ?_, fun d ↦ ?_, ?_⟩
+  refine isSymmBinaryExperiment_iff.mpr ⟨Bool.not_not, fun d ↦ ?_, fun d ↦ ?_, ?_⟩
   · cases d <;> simp [directObsChannel, PMF.pure_apply]
   · simp
   · simp
@@ -116,13 +116,13 @@ theorem isSymmBinaryExperiment_directObsChannel :
 def directMass (a b : ℝ) : ℝ := (a + b) / 2
 
 /-- Definitional expansion of `directMass`. -/
-lemma directMass_def (a b : ℝ) : directMass a b = (a + b) / 2 := rfl
+lemma directMass_def (a b : ℝ) : directMass a b = (a + b) / 2 := by rfl
 
 /-- Direct-observation Bayes error $e(a, b) = (1 - |b - a|) / 2$. -/
 def directRisk (a b : ℝ) : ℝ := (1 - |b - a|) / 2
 
 /-- Definitional expansion of `directRisk`. -/
-lemma directRisk_def (a b : ℝ) : directRisk a b = (1 - |b - a|) / 2 := rfl
+lemma directRisk_def (a b : ℝ) : directRisk a b = (1 - |b - a|) / 2 := by rfl
 
 /-- Direct-observation target mutual information
 $I(a, b) = h_2((a + b)/2) - \frac{1}{2} h_2(a) - \frac{1}{2} h_2(b)$. -/
@@ -131,7 +131,7 @@ def directMI (a b : ℝ) : ℝ :=
 
 /-- Definitional expansion of `directMI`. -/
 lemma directMI_def (a b : ℝ) :
-    directMI a b = Real.binEntropy ((a + b) / 2) - (Real.binEntropy a + Real.binEntropy b) / 2 :=
+    directMI a b = Real.binEntropy ((a + b) / 2) - (Real.binEntropy a + Real.binEntropy b) / 2 := by
   rfl
 
 /-- `directMI a b` equals `miCurve ((a + b) / 2) ((b - a) / 2)`. -/
@@ -188,13 +188,13 @@ theorem wassersteinEDist_directObsChannel (K : DiscreteChannel Bool Bool) :
 def binaryPairKernel (a b : ℝ) : Bool → ℝ := fun y ↦ if y then b else a
 
 /-- Definitional expansion of `binaryPairKernel`. -/
-lemma binaryPairKernel_def (a b : ℝ) : binaryPairKernel a b = fun y ↦ if y then b else a := rfl
+lemma binaryPairKernel_def (a b : ℝ) : binaryPairKernel a b = fun y ↦ if y then b else a := by rfl
 
 @[simp, grind =]
-theorem binaryPairKernel_false (a b : ℝ) : binaryPairKernel a b false = a := rfl
+theorem binaryPairKernel_false (a b : ℝ) : binaryPairKernel a b false = a := by rfl
 
 @[simp, grind =]
-theorem binaryPairKernel_true (a b : ℝ) : binaryPairKernel a b true = b := rfl
+theorem binaryPairKernel_true (a b : ℝ) : binaryPairKernel a b true = b := by rfl
 
 /-- `binaryPairKernel a b` is a valid encoder iff `a, b ∈ [0, 1]`. -/
 theorem isEncoder_binaryPairKernel_iff {a b : ℝ} :
@@ -212,7 +212,7 @@ def directTaskOptTransport (ε : ℝ) : ℝ :=
 lemma directTaskOptTransport_def (ε : ℝ) :
     directTaskOptTransport ε =
       sInf {q : ℝ | ∃ K ∈ taskFeasible directObsChannel ε,
-        encoderMass directObsChannel (encoderProb K) = q} := rfl
+        encoderMass directObsChannel (encoderProb K) = q} := by rfl
 
 /-- Minimum transport cost among information-feasible direct-observation encoders:
 $W^*_{\mathrm{info}}(R) = \inf_{K \in \mathcal{G}_R} q(K)$. -/
@@ -224,7 +224,7 @@ def directInfoOptTransport (R : ℝ) : ℝ :=
 lemma directInfoOptTransport_def (R : ℝ) :
     directInfoOptTransport R =
       sInf {q : ℝ | ∃ K ∈ infoFeasible directObsChannel R,
-        encoderMass directObsChannel (encoderProb K) = q} := rfl
+        encoderMass directObsChannel (encoderProb K) = q} := by rfl
 
 private lemma bddBelow_directTaskSet (ε : ℝ) :
     BddBelow {q : ℝ | ∃ K ∈ taskFeasible directObsChannel ε,
@@ -352,6 +352,7 @@ theorem minTargetInfo_directObsChannel {ε : ℝ} (hε0 : 0 ≤ ε) (hε1 : ε �
     have herr_nonneg : 0 ≤ bayesRisk directObsChannel K := bayesRisk_nonneg directObsChannel K
     have hrd_mono : rateDistortion ε ≤ rateDistortion (bayesRisk directObsChannel K) :=
       rateDistortion_strictAntiOn.antitoneOn ⟨herr_nonneg, hK.trans hε1⟩ ⟨hε0, hε1⟩ hK
+    rw [← rateDistortion_def] at hfano
     exact hrd_mono.trans hfano
 
 /-- **Step 2 of Appendix A**: for $\varepsilon \in [0, 1/2]$, the optimal task-constrained
@@ -417,7 +418,7 @@ theorem directInfoOptTransport_rateDistortion {ε : ℝ} (hε0 : 0 ≤ ε) (hε1
       exact directInfoOptCost_le_of_rateDistortion_le hε_mem ⟨hqK_nonneg, hq_le⟩ (hK.trans hmi_le)
     · exact (directInfoOptCost_mem_Icc hε_mem).2.trans hq_ge
 
-/-- **Theorem 4 (`\label{thm:binary}`, Exact binary representation gap)**:
+/-- **Theorem 4 (Exact binary representation gap)**:
 for $0 < \varepsilon < 1/2$,
 1. $W^*_{\mathrm{task}}(\varepsilon) = 1/2 - \varepsilon$ and
    $W^*_{\mathrm{info}}(R(\varepsilon)) = q_\varepsilon$ with $q_\varepsilon \in (0, 1/2)$,

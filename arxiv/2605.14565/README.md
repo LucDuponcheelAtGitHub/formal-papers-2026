@@ -1,11 +1,13 @@
 # Lean 4 Formalization of arXiv:2605.14565
 
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 - **Title:** *A Bayesian Longitudinal Spatial Normative Model for Individualized Brain Deviation Mapping*
 - **Author:** J. T. Korley
-- **Source:** `arXiv:2605.14565v1` (https://arxiv.org/abs/2605.14565)
+- **Source:** `arXiv:2605.14565v2` (https://arxiv.org/abs/2605.14565)
 - **Root module:** `Papers.arxiv_2605_14565` ([`Papers/arxiv-2605.14565.lean`](Papers/arxiv_2605_14565/))
 
-This package formalizes all mathematical definitions, model assumptions, propositions, corollaries, and supplementary theoretical results in `arXiv:2605.14565v1` on canonical `Mathlib` and `TauCeti` carriers (`Matrix.PosDef`, `SimpleGraph.adjMatrix`, `EuclideanSpace ℝ R`, `ProbabilityTheory.gaussianReal`, `ProbabilityTheory.multivariateGaussian`, `ProbabilityTheory.condDistrib`, `ProbabilityTheory.posterior`, `ProbabilityTheory.IsArgminEstimator`, `ProbabilityTheory.IsBayesEstimator`, and `MeasureTheory.condExp`), together with an explicit non-vacuity realization on a four-region cycle graph. Empirical simulation studies (Section 3, Sections S3–S4) and OASIS-3 structural MRI analyses (Section 4, Section S5, including Figures 1–4 and S1–S6) are numerical experiments rather than formal theorem statements; the mathematical deviation metrics and abnormal-signal injection model introduced in those sections are formalized alongside the theoretical results.
+This package formalizes all mathematical definitions, model assumptions, propositions, corollaries, and supplementary theoretical results in `arXiv:2605.14565v2` on canonical `Mathlib` and `TauCeti` carriers (`Matrix.PosDef`, `SimpleGraph.adjMatrix`, `EuclideanSpace ℝ R`, `ProbabilityTheory.gaussianReal`, `ProbabilityTheory.multivariateGaussian`, `ProbabilityTheory.condDistrib`, `ProbabilityTheory.posterior`, `ProbabilityTheory.IsArgminEstimator`, `ProbabilityTheory.IsBayesEstimator`, and `MeasureTheory.condExp`), together with an explicit non-vacuity realization on a four-region cycle graph. Empirical simulation studies (Section 3, Sections S3–S4) and OASIS-3 structural MRI analyses (Section 4, Section S5, including Figures 1–4 and S1–S6) are numerical experiments rather than formal theorem statements; the mathematical deviation metrics and abnormal-signal injection model introduced in those sections are formalized alongside the theoretical results.
 
 ## Modules
 
@@ -37,7 +39,7 @@ None.
 ## Source & Attribution
 
 - **Original Work:** J. T. Korley, *A Bayesian Longitudinal Spatial Normative Model for Individualized Brain Deviation Mapping* (2026).
-- **Source Identifier:** `arXiv:2605.14565v1` (https://arxiv.org/abs/2605.14565).
+- **Source Identifier:** `arXiv:2605.14565v2` (https://arxiv.org/abs/2605.14565).
 - **Copyright:** Copyright © 2026 the author(s).
 - **License:** Creative Commons Attribution 4.0 International (CC BY 4.0), https://creativecommons.org/licenses/by/4.0/ (legal code: https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Warranty Disclaimer:** In accordance with Section 5 of CC BY 4.0, the original work and this adaptation are provided as-is without warranties of any kind.

@@ -2,8 +2,8 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Max Wenqiang Xu, "Escaping Chaos in Random
-   Multiplicative Functions", arXiv:2605.21737, https://arxiv.org/abs/2605.21737. Original paper
-   copyright (c) 2026 the author(s), licensed under CC BY 4.0
+   Multiplicative Functions", arXiv:2605.21737v2, https://arxiv.org/abs/2605.21737v2. Original
+   paper copyright (c) 2026 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
    statements and proofs translated and formalized in Lean 4; no endorsement by the original
@@ -22,7 +22,7 @@ import Mathlib.MeasureTheory.Integral.DominatedConvergence
 # Proof of Theorem 1: Non-Vanishing Density Implies No Standard-Normalized CLT
 
 This module formalizes **Theorem 1** of Max Wenqiang Xu's paper
-*Escaping Chaos in Random Multiplicative Functions* (`arXiv:2605.21737`):
+*Escaping Chaos in Random Multiplicative Functions* (`arXiv:2605.21737v2`):
 
 $$\frac{1}{\sqrt{|A_N|}} \sum_{n \in A_N} f(n) \xrightarrow{d} \mathcal{CN}(0, 1)
   \quad\Longrightarrow\quad |A_N| = o(N)$$
@@ -57,8 +57,8 @@ The proof follows Section 2 of the paper:
 
 ## Source correspondence
 
-Corresponds to Theorem 1 (`\label{thm: MAIN}`, `main.tex:169-172`) and its proof in Section 2
-(`\label{eqn: nice 2}`, `main.tex:225-236`) of `arXiv:2605.21737`.
+Corresponds to Theorem 1 (`main.tex:169-172`) and its proof in Section 2
+(Equations (4)–(5), `main.tex:225-236`) of `arXiv:2605.21737v2`.
 
 ## Formalization Notes
 

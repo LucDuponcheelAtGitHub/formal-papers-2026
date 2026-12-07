@@ -1,5 +1,7 @@
 # Formalization of `arXiv:2604.21526v1`
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 ## Formalization Notes
 
 The notes below record two mathematical discrepancies in the compiled LaTeX source of *Adaptation and Development of Super Schemes for Unconstrained Optimization Problems* (`arXiv:2604.21526v1`, `UCONST20260423_last_updated.tex`), together with compiling Lean 4 counterexamples in `Papers/arxiv_2604_21526/ErrataCounterexamples.lean` and the amended theorems formalized in `GlobalConvergence.lean`, `LocalConvergence1D.lean`, and `LocalConvergence1DHighOrder.lean`.

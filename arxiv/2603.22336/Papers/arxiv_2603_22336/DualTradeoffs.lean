@@ -25,21 +25,21 @@ import Mathlib.LinearAlgebra.Dimension.Constructions
 /-!
 # Dual-Domain Protection and Harmonic Tradeoffs
 
-Formalization of Section 6 (`\label{sec:dual_tradeoffs}`) of `arXiv:2603.22336v1`:
-1. **Dual Isolation Criterion (`thm_dual_isolation`)**: Theorem 6.1 (`\label{thm:dual_isolation}`),
+Formalization of Section 6 of `arXiv:2603.22336v1`:
+1. **Dual Isolation Criterion (`thm_dual_isolation`)**: Theorem 6.2,
    showing that a dual-isolated code `C` whose supports `S_X, S_Z` satisfy additive non-collision
    against `Ω_X, Ω_Z` exactly corrects `mixedErrorFamily Ω_X Ω_Z`.
 2. **Separated Packing Bounds (`separated_packing_bit`, `separated_packing_phase`,
-   `thm_separated_packing`)**: Theorem 6.2 (`\label{thm:separated_packing}`), proved unconditionally
+   `thm_separated_packing`)**: Theorem 6.3, proved unconditionally
    via Knill–Laflamme, Bessel's inequality, and finite-field character orthogonality.
 3. **Coupled Capacity & Donoho–Stark (`finrank_le_card_of_isDualIsolated`, `thm_coupled_capacity`,
    `donoho_stark_dual_isolated`, `finrank_mul_pow_le_card_mul_card_of_isDualIsolated`)**:
-   Theorem 6.3 (`\label{thm:coupled_capacity}`) and harmonic support uncertainty bounds.
+   Theorem 6.4 and harmonic support uncertainty bounds.
 4. **Strict Dual-Domain Rate Penalty (`cor_strict_dual_penalty`,
-   `cor_strict_dual_penalty_of_noncollision`, `cor_strict_dual_penalty_limsup`)**: Corollary 6.4
-   (`\label{cor:strict_dual_penalty}`) in finite-`n` and asymptotic `Filter.limsup` forms.
-5. **Dual-Domain Rate Tradeoff (`thm_rate_tradeoff`, `thm_rate_tradeoff_limsup`)**: Theorem 6.5
-   (`\label{thm:rate_tradeoff}`) under uniform locality and support non-collision.
+   `cor_strict_dual_penalty_of_noncollision`, `cor_strict_dual_penalty_limsup`)**: Corollary 6.5
+   in finite-`n` and asymptotic `Filter.limsup` forms.
+5. **Dual-Domain Rate Tradeoff (`thm_rate_tradeoff`, `thm_rate_tradeoff_limsup`)**: Theorem 6.6
+   under uniform locality and support non-collision.
 -/
 
 public section
@@ -209,9 +209,9 @@ private lemma inner_fourierVec_phaseOp (s b : Fin n → F) (u : EuclideanSpace �
     ⟪fourierVec s, phaseOp b u⟫_ℂ = ⟪fourierVec (s - b), u⟫_ℂ := by
   rw [← ContinuousLinearMap.adjoint_inner_left, phaseOp_adjoint, phaseOp_fourierVec, sub_eq_add_neg]
 
-/-! ### 2. Theorem 6.1: Dual Isolation Criterion (`\label{thm:dual_isolation}`) -/
+/-! ### 2. Theorem 6.2: Dual Isolation Criterion -/
 
-/-- **Theorem 6.1 (Dual Isolation Criterion, `\label{thm:dual_isolation}`)**:
+/-- **Theorem 6.2 (Dual Isolation Criterion)**:
 If `C` is dual-isolated with computational support `S_X` and Fourier support `S_Z`, and
 `(S_X - S_X) ∩ (Ω_X - Ω_X) ⊆ {0}` and `(S_Z - S_Z) ∩ (Ω_Z - Ω_Z) ⊆ {0}`, then `C` exactly corrects
 `mixedErrorFamily Ω_X Ω_Z`. -/
@@ -255,7 +255,7 @@ theorem thm_dual_isolation {C : Submodule ℂ (EuclideanSpace ℂ (Fin n → F))
         · simp [apply_eq_zero_of_mem_compSupportCode (hdual.1 hv) hy2]
       · simp [apply_eq_zero_of_mem_compSupportCode (hdual.1 hu) hy1]
 
-/-! ### 3. Theorem 6.2: Separated Packing Bounds (`\label{thm:separated_packing}`) -/
+/-! ### 3. Theorem 6.3: Separated Packing Bounds -/
 
 omit [Field F] in
 private lemma sum_norm_sq_inner_basis_of_supp
@@ -463,7 +463,7 @@ theorem separated_packing_phase {C : Submodule ℂ (EuclideanSpace ℂ (Fin n �
     simpa [mixedErrorFamily_apply, pauliOp_apply, inner_bitOp] using
       inner_of_starProjection_comp_eq_smul hm hu hv⟩
 
-/-- **Theorem 6.2 (Separated Packing Bounds, `\label{thm:separated_packing}`)**:
+/-- **Theorem 6.3 (Separated Packing Bounds)**:
 If `C` is dual-isolated with supports `S_X, S_Z` and corrects `mixedErrorFamily Ω_X Ω_Z` for
 nonempty error families `Ω_X, Ω_Z`, then `K * |Ω_X| ≤ q^n` and `K * |Ω_Z| ≤ q^n`. -/
 theorem thm_separated_packing {C : Submodule ℂ (EuclideanSpace ℂ (Fin n → F))}
@@ -473,7 +473,7 @@ theorem thm_separated_packing {C : Submodule ℂ (EuclideanSpace ℂ (Fin n → 
       Module.finrank ℂ C * Ω_Z.card ≤ (Fintype.card F) ^ n :=
   ⟨separated_packing_bit hdual hcorr hΩZ, separated_packing_phase hdual hcorr hΩX⟩
 
-/-! ### 4. Theorem 6.3: Coupled Capacity & Donoho–Stark (`\label{thm:coupled_capacity}`) -/
+/-! ### 4. Theorem 6.4: Coupled Capacity & Donoho–Stark -/
 
 /-- Dual isolation bounds logical dimension by both support cardinalities:
 `Module.finrank ℂ C ≤ S_X.card` and `Module.finrank ℂ C ≤ S_Z.card`. -/
@@ -486,14 +486,14 @@ theorem finrank_le_card_of_isDualIsolated {C : Submodule ℂ (EuclideanSpace ℂ
     (Submodule.finrank_mono hdual.2).trans
       (by rw [fourierSupportCode_def]; exact finrank_span_image_le S_Z fourierVec)⟩
 
-/-- Dual isolation implies `K ^ 2 ≤ |S_X| * |S_Z|` (first inequality of Theorem 6.3). -/
+/-- Dual isolation implies `K ^ 2 ≤ |S_X| * |S_Z|` (first inequality of Theorem 6.4). -/
 theorem finrank_sq_le_card_mul_card_of_isDualIsolated
     {C : Submodule ℂ (EuclideanSpace ℂ (Fin n → F))}
     {S_X S_Z : Finset (Fin n → F)} (hdual : IsDualIsolated C S_X S_Z) :
     (Module.finrank ℂ C) ^ 2 ≤ S_X.card * S_Z.card := by
   obtain ⟨hX, hZ⟩ := finrank_le_card_of_isDualIsolated hdual; rw [sq]; exact Nat.mul_le_mul hX hZ
 
-/-- **Theorem 6.3 (Coupled Capacity Bound, `\label{thm:coupled_capacity}`)**:
+/-- **Theorem 6.4 (Coupled Capacity Bound)**:
 If `C` is dual-isolated with supports `S_X, S_Z` and corrects `mixedErrorFamily Ω_X Ω_Z` for
 nonempty `Ω_X, Ω_Z`, then `K ^ 2 ≤ |S_X| * |S_Z|`, `K ^ 2 * (|Ω_X| * |Ω_Z|) ≤ (q ^ n) ^ 2`, and
 `(K : ℝ) ≤ q ^ n / √(|Ω_X| * |Ω_Z|)`. -/
@@ -651,7 +651,7 @@ theorem finrank_mul_pow_le_card_mul_card_of_isDualIsolated
   have hqpos : 0 < (Fintype.card F : ℝ) ^ n := by have := Fintype.card_pos (α := F); positivity
   rw [le_div_iff₀ hqpos] at htot; exact_mod_cast htot
 
-/-! ### 5. Corollary 6.4: Strict Dual-Domain Rate Penalty (`\label{cor:strict_dual_penalty}`) -/
+/-! ### 5. Corollary 6.5: Strict Dual-Domain Rate Penalty -/
 
 private lemma logb_finrank_div_nonneg (C : Submodule ℂ (EuclideanSpace ℂ (Fin n → F))) :
     0 ≤ Real.logb (Fintype.card F) (Module.finrank ℂ C) / n := by
@@ -663,8 +663,7 @@ private lemma logb_finrank_div_nonneg (C : Submodule ℂ (EuclideanSpace ℂ (Fi
   · exact Real.logb_nonneg (by exact_mod_cast Fintype.one_lt_card)
       (by exact_mod_cast Nat.pos_of_ne_zero hK)
 
-/-- **Corollary 6.4 (Strict Dual-Domain Rate Penalty, finite-`n`,
-`\label{cor:strict_dual_penalty}`)**:
+/-- **Corollary 6.5 (Strict Dual-Domain Rate Penalty, finite-`n`)**:
 For any dual-isolated code `C` correcting `mixedErrorFamily Ω_X Ω_Z` with `n ≥ 1` and nonempty
 `Ω_X, Ω_Z`:
 1. `log_q K / n ≤ 1 - (log_q |Ω_X| / n + log_q |Ω_Z| / n) / 2`,
@@ -768,7 +767,7 @@ private lemma finrank_mul_card_mul_card_le_pow {C : Submodule ℂ (EuclideanSpac
     _ = (S_X.card * Ω_X.card) * (S_Z.card * Ω_Z.card) := by ring
     _ ≤ (Fintype.card F) ^ n * (Fintype.card F) ^ n := Nat.mul_le_mul hpackX hpackZ
 
-/-- Under the support non-collision hypotheses of Theorem 6.1, Subspace Donoho–Stark implies
+/-- Under the support non-collision hypotheses of Theorem 6.2, Subspace Donoho–Stark implies
 `K * |Ω_X| * |Ω_Z| ≤ q ^ n`, hence strict rate reduction
 `log_q K / n < 1 - log_q |Ω_Z| / n` whenever `2 ≤ |Ω_X|`, `Ω_Z.Nonempty`, and `|Ω_Z| < q ^ n`. -/
 theorem cor_strict_dual_penalty_of_noncollision {C : Submodule ℂ (EuclideanSpace ℂ (Fin n → F))}
@@ -811,7 +810,7 @@ end DualDomain
 
 section AsymptoticsAndRateTradeoff
 
-/-- **Corollary 6.4 (Asymptotic `Filter.limsup` version, `\label{cor:strict_dual_penalty}`)**:
+/-- **Corollary 6.5 (Asymptotic `Filter.limsup` version)**:
 If `(Ω_X n)` and `(Ω_Z n)` grow exponentially with exponents `γ_X` and `γ_Z`, then any sequence of
 dual-isolated codes `C n` correcting `mixedErrorFamily (Ω_X n) (Ω_Z n)` satisfies
 `limsup_{n → ∞} (log_q K_n / n) ≤ 1 - (γ_X + γ_Z) / 2`. -/
@@ -835,9 +834,9 @@ theorem cor_strict_dual_penalty_limsup {F : Type*} [Field F] [Fintype F]
   filter_upwards [Filter.eventually_ge_atTop 1, hev, hev_eps] with n hn h h_eps
   exact (cor_strict_dual_penalty h.1 h.2.1 hn h.2.2.1 h.2.2.2).1.trans h_eps
 
-/-! ### 6. Theorem 6.5: Dual-Domain Rate Tradeoff (`\label{thm:rate_tradeoff}`) -/
+/-! ### 6. Theorem 6.6: Dual-Domain Rate Tradeoff -/
 
-/-- **Theorem 6.5 (Dual-Domain Rate Tradeoff, `\label{thm:rate_tradeoff}`)**:
+/-- **Theorem 6.6 (Dual-Domain Rate Tradeoff)**:
 Under uniform `t_X`-bit and `t_Z`-phase locality and support non-collision, any dual-isolated code
 `C` with supports `S_X, S_Z` satisfies `|S_X| * V_q(n, t_X) ≤ q ^ n`,
 `|S_Z| * V_q(n, t_Z) ≤ q ^ n`, `K * V_q(n, t_X) * V_q(n, t_Z) ≤ q ^ n`,
@@ -981,8 +980,7 @@ theorem thm_rate_tradeoff {F : Type*} [Field F] [Fintype F] [DecidableEq F] {n t
     rw [hrew1, hrew2] at hdiv
     linarith
 
-/-- **Asymptotic Dual-Domain Rate Tradeoff (`thm_rate_tradeoff_limsup`,
-`\label{thm:rate_tradeoff}`)**:
+/-- **Asymptotic Dual-Domain Rate Tradeoff (`thm_rate_tradeoff_limsup`, Theorem 6.6)**:
 For any family of nontrivial dual-isolated codes `C n ≠ ⊥` satisfying support non-collision against
 `TauCeti.hammingBall (0 : Fin n → F) ⌊δ_X * n⌋₊` and
 `TauCeti.hammingBall (0 : Fin n → F) ⌊δ_Z * n⌋₊` with `δ_X, δ_Z ∈ [0, 1 - 1 / q]`,

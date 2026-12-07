@@ -30,7 +30,7 @@ Formalization of Section 5 (`sec:block-encoding`) of Mahmud and Herrman (`arXiv:
   block-encoding floor $\|A\| \le \lambda'$.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2607_11596
 
@@ -68,7 +68,7 @@ noncomputable def ancillaPrepEmbed (m_a d N : ℕ) [NeZero N] :
 theorem ancillaPrepEmbed_apply (m_a d N : ℕ) [NeZero N] (ψ : SystemSpace d N)
     (a : Fin (2 ^ m_a)) (j : Fin d → ZMod N) :
     (ancillaPrepEmbed m_a d N ψ).ofLp (a, j) =
-      if a = ancillaZeroIdx m_a then ψ.ofLp j else 0 := rfl
+      if a = ancillaZeroIdx m_a then ψ.ofLp j else 0 := by rfl
 
 /-- Ancilla post-selection projection $(\bra{0}^{\otimes m_a} \otimes I) : \mathcal{H}_a \otimes
 \ell^2(G_N) \to_L \ell^2(G_N)$ onto the $\ket{0}^{\otimes m_a}$ ancilla subspace. -/
@@ -90,7 +90,7 @@ noncomputable def ancillaPostSelect (m_a d N : ℕ) [NeZero N] :
 @[simp, grind =]
 theorem ancillaPostSelect_apply (m_a d N : ℕ) [NeZero N] (Φ : JointSpace m_a d N)
     (j : Fin d → ZMod N) :
-    (ancillaPostSelect m_a d N Φ).ofLp j = Φ.ofLp (ancillaZeroIdx m_a, j) := rfl
+    (ancillaPostSelect m_a d N Φ).ofLp j = Φ.ofLp (ancillaZeroIdx m_a, j) := by rfl
 
 /-- Post-selection onto $\ket{0}^{\otimes m_a}$ is norm-nonincreasing. -/
 theorem norm_ancillaPostSelect_apply_le (m_a d N : ℕ) [NeZero N] (Φ : JointSpace m_a d N) :
@@ -107,7 +107,7 @@ theorem ancillaPostSelect_ancillaPrepEmbed (m_a d N : ℕ) [NeZero N] (ψ : Syst
 is a $(\lambda, m_a, \varepsilon)$ block encoding of $A$ if $\lambda \ge 0$, $\varepsilon \ge 0$,
 and $\|A - \lambda (\bra{0}^{\otimes m_a} \otimes I) U
 (\ket{0}^{\otimes m_a} \otimes I)\|_{\mathrm{op}} \le \varepsilon$. -/
-def IsBlockEncoding (d N : ℕ) [NeZero N] (A : SystemSpace d N →L[ℂ] SystemSpace d N)
+@[expose] def IsBlockEncoding (d N : ℕ) [NeZero N] (A : SystemSpace d N →L[ℂ] SystemSpace d N)
     (lam : ℝ) (m_a : ℕ) (eps : ℝ)
     (U : JointSpace m_a d N →ₗᵢ[ℂ] JointSpace m_a d N) : Prop :=
   0 ≤ lam ∧ 0 ≤ eps ∧
@@ -443,7 +443,7 @@ private lemma ancillaKronId_apply (m_a d N : ℕ) [NeZero N]
     (U_A : AncillaSpace m_a →ₗᵢ[ℂ] AncillaSpace m_a)
     (Φ : JointSpace m_a d N) (a : Fin (2 ^ m_a)) (j : Fin d → ZMod N) :
     (ancillaKronId m_a d N U_A Φ).ofLp (a, j) =
-      (U_A (WithLp.toLp 2 (fun b ↦ Φ.ofLp (b, j)))).ofLp a := rfl
+      (U_A (WithLp.toLp 2 (fun b ↦ Φ.ofLp (b, j)))).ofLp a := by rfl
 
 /-- Controlled-shift Select unitary $\mathrm{SEL} = \sum_{t \in T} \ket{t}\bra{t} \otimes S_t$
 on $\mathcal{H}_a \otimes \ell^2(G_N)$, acting as the identity on unused ancilla indices
@@ -480,7 +480,7 @@ theorem selectUnitary_apply (d N : ℕ) [NeZero N] (S : ShiftStencil d)
     (selectUnitary d N S Φ).ofLp (a, j) =
       if ha : a.val < S.offsets.card then
         Φ.ofLp (a, fun i ↦ j i - ((S.offsets.equivFin.symm ⟨a.val, ha⟩).1 i : ZMod N))
-      else Φ.ofLp (a, j) := rfl
+      else Φ.ofLp (a, j) := by rfl
 
 /-- Full Prepare-Select shift-LCU unitary $U = (\mathrm{PREP}_L^\dagger \otimes I)\,
 \mathrm{SEL}\, (\mathrm{PREP}_R \otimes I)$ on $\mathcal{H}_a \otimes \ell^2(G_N)$
@@ -631,6 +631,12 @@ noncomputable def postSelectProb (m_a d N : ℕ) [NeZero N]
     (U : JointSpace m_a d N →ₗᵢ[ℂ] JointSpace m_a d N) (v : SystemSpace d N) : ℝ :=
   ‖ancillaPostSelect m_a d N (U (ancillaPrepEmbed m_a d N v))‖ ^ 2
 
+/-- Definitional formula for `postSelectProb`. -/
+theorem postSelectProb_def (m_a d N : ℕ) [NeZero N]
+    (U : JointSpace m_a d N →ₗᵢ[ℂ] JointSpace m_a d N) (v : SystemSpace d N) :
+    postSelectProb m_a d N U v =
+      ‖ancillaPostSelect m_a d N (U (ancillaPrepEmbed m_a d N v))‖ ^ 2 := by rfl
+
 /-- For any unitary $U$ and input $\ket{v}$, $p_{\mathrm{succ}}(\ket{v}) \le \|v\|_2^2$. -/
 theorem postSelectProb_le_norm_sq (m_a d N : ℕ) [NeZero N]
     (U : JointSpace m_a d N →ₗᵢ[ℂ] JointSpace m_a d N) (v : SystemSpace d N) :
@@ -655,7 +661,7 @@ theorem postSelectProb_shiftLCU_eq_norm_sq (d N : ℕ) [NeZero N] (S : ShiftSten
     (hlam : 0 < subnormalization S) (v : SystemSpace d N) :
     postSelectProb (ancillaQubits S) d N (shiftLCUUnitary d N S hlam) v =
       ‖stencilCLM d N S v‖ ^ 2 / (subnormalization S) ^ 2 := by
-  rw [postSelectProb, postSelectedState_shiftLCU_eq, norm_smul, norm_inv,
+  rw [postSelectProb_def, postSelectedState_shiftLCU_eq d N S, norm_smul, norm_inv,
     Complex.norm_real, Real.norm_of_nonneg hlam.le, mul_pow, inv_pow, div_eq_inv_mul]
 
 end SuccessProbability
@@ -667,6 +673,12 @@ section OperatorNormAndGap
 noncomputable def symbolSupNorm {d : ℕ} (S : ShiftStencil d) : ℝ :=
   sSup (Set.range fun θ : Set.pi Set.univ (fun _ : Fin d ↦ Set.Icc (-Real.pi) Real.pi) ↦
     ‖fourierSymbol S θ.1‖)
+
+/-- Definitional formula for `symbolSupNorm`. -/
+theorem symbolSupNorm_def {d : ℕ} (S : ShiftStencil d) :
+    symbolSupNorm S =
+      sSup (Set.range fun θ : Set.pi Set.univ (fun _ : Fin d ↦ Set.Icc (-Real.pi) Real.pi) ↦
+        ‖fourierSymbol S θ.1‖) := by rfl
 
 private lemma zero_mem_piBox (d : ℕ) :
     (0 : Fin d → ℝ) ∈ Set.pi Set.univ (fun _ : Fin d ↦ Set.Icc (-Real.pi) Real.pi) :=

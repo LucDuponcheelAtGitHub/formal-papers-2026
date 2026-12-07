@@ -1,14 +1,16 @@
 # Weak Moment Methods for Statistical Inference: with an Application to Robust Estimation
 
-This directory contains a Lean 4 formalization of **R. Labouriau**, *"Weak Moment Methods for Statistical Inference: with an Application to Robust Estimation"* (`arXiv:2604.23619v1`).
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
+This directory contains a Lean 4 formalization of **R. Labouriau**, *"Weak Moment Methods for Statistical Inference: with an Application to Robust Estimation"* (`arXiv:2604.23619v2`).
 
 ## Formalization Notes
 
-The six items below document minor, repairable mathematical discrepancies found in the compiled LaTeX source `260620-DistributionalStatisticalModel-A2-arXiv-V02.tex` of `arXiv:2604.23619v1`. Each item is paired with a formal counterexample and its amended statement proved under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`) in `Papers/arxiv_2604_23619/`.
+The six items below document minor, repairable mathematical discrepancies found in the compiled LaTeX source `260620-DistributionalStatisticalModel-A2-arXiv-V02.tex` of `arXiv:2604.23619v2`. Each item is paired with a formal counterexample and its amended statement proved under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`) in `Papers/arxiv_2604_23619/`.
 
 ### 1. Sign of the scalar weak moment influence function (Proposition 4.2)
 
-- **Source location**: `260620-DistributionalStatisticalModel-A2-arXiv-V02.tex:666-682` (`arXiv:2604.23619v1`).
+- **Source location**: `260620-DistributionalStatisticalModel-A2-arXiv-V02.tex:666-682` (`arXiv:2604.23619v2`).
 - **Source statement**: For the score $\psi_j(x; \theta; \varphi) = x^j \varphi(x) - {}^{(\varphi)}m_j(\theta)$, the proof computes $M(\theta) = \int \partial_\theta \psi_j\,dF_\theta = -\partial_\theta {}^{(\varphi)}m_j(\theta)$ and applies Hampel's formula $\mathrm{IF}(x; T_{\psi_j}, F_\theta) = -[M(\theta)]^{-1}\psi_j(x; \theta; \varphi)$, but Equation displays
   $$\mathrm{IF}(x; T_{\psi_j}, F_\theta) = \frac{{}^{(\varphi)}m_j(\theta) - x^j\varphi(x)}{\partial_\theta {}^{(\varphi)}m_j(\theta)}.$$
   The same reversed numerator appears in the Cauchy specialization (`260620-DistributionalStatisticalModel-A2-arXiv-V02.tex:838-842`) and the moving-atom specialization (`260620-DistributionalStatisticalModel-A2-arXiv-V02.tex:1031-1035`).
@@ -20,7 +22,7 @@ The six items below document minor, repairable mathematical discrepancies found 
 
 ### 2. Rapid decrease of the constant-shifted weak moment score (Proposition 4.1)
 
-- **Source location**: `260620-DistributionalStatisticalModel-A2-arXiv-V02.tex:656-664` (`arXiv:2604.23619v1`).
+- **Source location**: `260620-DistributionalStatisticalModel-A2-arXiv-V02.tex:656-664` (`arXiv:2604.23619v2`).
 - **Source statement**: For every $\theta$, $j$, and $\varphi \in \mathcal{S}(\mathbb{R})$, the score $\psi_j(\cdot; \theta; \varphi) = x^j\varphi(x) - {}^{(\varphi)}m_j(\theta)$ is "bounded and rapidly decreasing."
 - **Note**: Because $x^j\varphi(x) \in \mathcal{S}(\mathbb{R})$, we have $\lim_{|x|\to\infty} \psi_j(x; \theta; \varphi) = -{}^{(\varphi)}m_j(\theta)$. Whenever ${}^{(\varphi)}m_j(\theta) \neq 0$ (for instance at $j = 0$ for every probability measure and strictly positive Schwartz kernel), $\psi_j(\cdot; \theta; \varphi)$ does not converge to $0$ at infinity and is therefore not rapidly decreasing.
 - **Formal counterexamples**: `Papers.arxiv_2604_23619.not_tendsto_zero_weakMomentScore_of_ne_zero` (general) and `Papers.arxiv_2604_23619.exists_not_rapidlyDecreasing_weakMomentScore` (concrete witness $P = \mathcal{N}(0, 1)$, $\varphi = \varphi_1$, $j = 0$) in `Papers/arxiv_2604_23619/Robustness.lean`.
@@ -28,7 +30,7 @@ The six items below document minor, repairable mathematical discrepancies found 
 
 ### 3. Sign of the multi-moment GMM influence function (Proposition 4.4)
 
-- **Source location**: `260620-DistributionalStatisticalModel-A2-arXiv-V02.tex:744-758` (`arXiv:2604.23619v1`), and its Student $t_3$ instantiation at `260620-DistributionalStatisticalModel-A2-arXiv-V02.tex:865-875`.
+- **Source location**: `260620-DistributionalStatisticalModel-A2-arXiv-V02.tex:744-758` (`arXiv:2604.23619v2`), and its Student $t_3$ instantiation at `260620-DistributionalStatisticalModel-A2-arXiv-V02.tex:865-875`.
 - **Source statement**: With $\Psi(x; \theta; \varphi) = (x^{j_k}\varphi(x) - {}^{(\varphi)}m_{j_k}(\theta))_{k=1}^K$ and $G = -\partial {}^{(\varphi)}m(\theta)/\partial\theta$, Equation writes
   $$\mathrm{IF}(x; \hat\theta_n, F_\theta) = (G^\top W G)^{-1} G^\top W \Psi(x; \theta; \varphi).$$
 - **Note**: Differentiating the GMM first-order condition $J(\theta)^\top W (\mathbb{E}_{F_\varepsilon}[X^{\mathcal{J}}\varphi(X)] - m(\theta)) = 0$ where $J(\theta) = +\partial {}^{(\varphi)}m(\theta)/\partial\theta = -G$ yields
@@ -39,7 +41,7 @@ The six items below document minor, repairable mathematical discrepancies found 
 
 ### 4. Missing normalization factor in the kernel-weighted density (Remark 3.2)
 
-- **Source location**: `260620-DistributionalStatisticalModel-A2-arXiv-V02.tex:485-498` (`arXiv:2604.23619v1`; also echoed in Section 7 at `260620-DistributionalStatisticalModel-A2-arXiv-V02.tex:1530-1532`).
+- **Source location**: `260620-DistributionalStatisticalModel-A2-arXiv-V02.tex:485-498` (`arXiv:2604.23619v2`; also echoed in Section 7 at `260620-DistributionalStatisticalModel-A2-arXiv-V02.tex:1530-1532`).
 - **Source statement**: Remark 3.2 writes that "the kernel-weighted function $h = \varphi f$ is itself a probability density with all moments finite" and that "The weak moment ${}^{(\varphi)}m_j(\theta)$ is precisely the $j$-th moment of $h$."
 - **Note**: For a general probability density $f$ and positive Schwartz kernel $\varphi$, the integral $\int \varphi(x) f(x)\,dx = {}^{(\varphi)}m_0(f)$ need not equal $1$ (for any Gaussian kernel $\varphi_\sigma(x) = e^{-x^2/(2\sigma^2)}$, $\varphi_\sigma(x) < 1$ for all $x \neq 0$, so $\int \varphi_\sigma f < 1$). Consequently, $h$ must be normalized as $h(x) = ({}^{(\varphi)}m_0(f))^{-1} \varphi(x) f(x)$, whose $j$-th classical moment is the normalized weak moment ${}^{(\varphi)}m_j(f) / {}^{(\varphi)}m_0(f)$ rather than ${}^{(\varphi)}m_j(f)$.
 - **Formal counterexamples**: `Papers.arxiv_2604_23619.integral_gaussianKernel_mul_gaussianPDFReal_lt_one` and `Papers.arxiv_2604_23619.exists_density_positiveKernel_integral_mul_ne_one` (`Papers/arxiv_2604_23619/TransformCumulant.lean`) on $f = \mathcal{N}(0, 1)$ and $\varphi = \varphi_1$.
@@ -47,7 +49,7 @@ The six items below document minor, repairable mathematical discrepancies found 
 
 ### 5. Dimensional coefficient in the bivariate Cauchy location score (Section 6.3)
 
-- **Source location**: `260620-DistributionalStatisticalModel-A2-arXiv-V02.tex:1299-1303` (`arXiv:2604.23619v1`).
+- **Source location**: `260620-DistributionalStatisticalModel-A2-arXiv-V02.tex:1299-1303` (`arXiv:2604.23619v2`).
 - **Source statement**: Discussing the bivariate ($d = 2$) Cauchy density $f(x; \mu) = \frac{\Gamma(3/2)}{\pi^{3/2}} (1 + \|x - \mu\|^2)^{-3/2}$, the text writes "because the Cauchy score $2(x - \mu)/(1 + \|x - \mu\|^2)$ is itself bounded and redescending."
 - **Note**: In dimension $d$, $f(x; \mu) \propto (1 + \|x - \mu\|^2)^{-(d+1)/2}$, so the exact location log-likelihood gradient is
   $$\nabla_\mu \log f(x; \mu) = \frac{(d + 1)(x - \mu)}{1 + \|x - \mu\|^2}.$$
@@ -57,7 +59,7 @@ The six items below document minor, repairable mathematical discrepancies found 
 
 ### 6. Boundedness vs. non-redescent of the bivariate Student $t_3$ scale score (Section 6.4)
 
-- **Source location**: `260620-DistributionalStatisticalModel-A2-arXiv-V02.tex:1399-1402` (`arXiv:2604.23619v1`).
+- **Source location**: `260620-DistributionalStatisticalModel-A2-arXiv-V02.tex:1399-1402` (`arXiv:2604.23619v2`).
 - **Source statement**: Explaining why the bivariate $t_3$ scale MLE is biased upward under scale contamination, the text states that "the $t_3$ score for scale is not [redescending]---it grows without bound for large observations."
 - **Note**: Differentiating $\log f(x; \mu, s) = \text{const} - 2\log s - \frac{5}{2}\log\bigl(1 + \frac{\|x-\mu\|^2}{3 s^2}\bigr)$ with respect to $s > 0$ gives
   $$\frac{\partial \log f}{\partial s}(x; \mu, s) = \frac{1}{s}\left(-2 + \frac{5\|x - \mu\|^2}{3s^2 + \|x - \mu\|^2}\right) \in \left[-\frac{2}{s},\, \frac{3}{s}\right).$$
@@ -70,14 +72,14 @@ The six items below document minor, repairable mathematical discrepancies found 
 - **Title**: *Weak Moment Methods for Statistical Inference: with an Application to Robust Estimation*
 - **Author(s)**: R. Labouriau
 - **Copyright**: Copyright © 2026 R. Labouriau (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2604.23619 (`arXiv:2604.23619v1`); arXiv stat.ME (2026)
+- **Source**: https://arxiv.org/abs/2604.23619 (`arXiv:2604.23619v2`); arXiv stat.ME (2026)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` are an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
 
 ## Mathematical Scope
 
-All mathematical definitions, propositions, theorems, corollaries, remarks, worked examples, and Appendix A regularity verifications in `arXiv:2604.23619v1` are formalized under standard Lean axioms across seven modules in `namespace Papers.arxiv_2604_23619`. Six minor repairable discrepancies in the source preprint (signs in Propositions 4.2 and 4.4, rapid decrease of the constant-shifted score in Proposition 4.1, missing normalization in Remark 3.2, dimensional coefficient in §6.3, and boundedness vs. non-redescent of the bivariate $t_3$ scale score in §6.4) are formally shown not to hold as stated via counterexample and proved in amended form; see `## Formalization Notes`.
+All mathematical definitions, propositions, theorems, corollaries, remarks, worked examples, and Appendix A regularity verifications in `arXiv:2604.23619v2` are formalized under standard Lean axioms across seven modules in `namespace Papers.arxiv_2604_23619`. Six minor repairable discrepancies in the source preprint (signs in Propositions 4.2 and 4.4, rapid decrease of the constant-shifted score in Proposition 4.1, missing normalization in Remark 3.2, dimensional coefficient in §6.3, and boundedness vs. non-redescent of the bivariate $t_3$ scale score in §6.4) are formally shown not to hold as stated via counterexample and proved in amended form; see `## Formalization Notes`.
 
 The paper develops statistical inference for probability laws represented as distribution–kernel pairs $(T, \varphi)$, where $T \in \mathcal{S}'(\mathbb{R})$ is a tempered distribution (specializing to probability measures $P$ and probability densities $f$) and $\varphi \in \mathcal{S}(\mathbb{R})$ is a positive Schwartz kernel acting as a measurement instrument:
 

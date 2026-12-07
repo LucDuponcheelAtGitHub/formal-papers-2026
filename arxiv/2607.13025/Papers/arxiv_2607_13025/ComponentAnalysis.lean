@@ -39,27 +39,27 @@ Table 1 and Lemmas 4–8) of Ken-ichi Kawarabayashi, Hirotaka Yoneda, and Masata
   connected-component vertex support $C_{i,j} \subseteq V_1 \cup V_i$ and the Table 1 parameters
   $a_{i,j}, b_{i,j}, e_{i,j}, p_{i,j}$.
 * `Papers.arxiv_2607_13025.ncard_edgeSet_le_two_mul_card_sub_four_of_isWagnerPlanar`:
-  Proposition 2 (`\label{prop:bipartite-max}`), $|E(G)| \le 2n - 4$ for bipartite Wagner-planar
+  Proposition 2, $|E(G)| \le 2n - 4$ for bipartite Wagner-planar
   graphs on $n \ge 3$ vertices.
 * `Papers.arxiv_2607_13025.exists_not_connected_bicolorSubgraph_of_half_le`,
   `Papers.arxiv_2607_13025.exists_not_connected_bicolorSubgraph_of_isWagnerPlanar`:
-  Proposition 3 (`\label{prop:not-all-connected}`), when $|V_1| \ge n / 2$, at least one of
+  Proposition 3, when $|V_1| \ge n / 2$, at least one of
   $H_2, H_3, H_4$ is not connected.
 * `Papers.arxiv_2607_13025.ncard_edgeSet_bicolorUnionGraph_le_sub_sum_vertexPenalty`:
-  Lemma 4 (`\label{lem:bipartite-max-refine}`).
+  Lemma 4.
 * `Papers.arxiv_2607_13025.sum_compEdgeCard_add_compPenalty_le`:
-  Lemma 5 (`\label{lem:exy2}`).
+  Lemma 5.
 * `Papers.arxiv_2607_13025.max_le_compEdgeCard_add_compPenalty`:
-  Lemma 6 (`\label{lem:exy3}`).
+  Lemma 6.
 * `Papers.arxiv_2607_13025.sum_compColorOneCard_add_compColorOtherCard`:
-  Lemma 7 (`\label{lem:sum-ab}`).
+  Lemma 7.
 * `Papers.arxiv_2607_13025.sum_max_compColorOtherCard_sub_compColorOneCard_le` and
   `Papers.arxiv_2607_13025.exists_color_sum_penalty_le_neg_two_and_two_le_components`:
-  Lemma 8 (`\label{lem:penalty1}`) and its two-component consequence when
+  Lemma 8 and its two-component consequence when
   $|V_1| > \left\lceil \frac{n + \alpha + 2}{k - 2} \right\rceil$.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2607_13025
 
@@ -69,16 +69,16 @@ open SimpleGraph
 
 /-- The color class $V_i := \{v \in V : \varphi(v) = i\}$ of a proper coloring
 $\varphi : G.\mathrm{Coloring}\, C$. -/
-def colorClass {V C : Type*} {G : SimpleGraph V} (φ : G.Coloring C) (i : C) : Set V :=
+@[expose] def colorClass {V C : Type*} {G : SimpleGraph V} (φ : G.Coloring C) (i : C) : Set V :=
   {v : V | φ v = i}
 
 /-- Definitional expansion of `colorClass`. -/
 theorem colorClass_def {V C : Type*} {G : SimpleGraph V} (φ : G.Coloring C) (i : C) :
-    colorClass φ i = {v : V | φ v = i} := rfl
+    colorClass φ i = {v : V | φ v = i} := by rfl
 
 @[simp, grind =]
 theorem mem_colorClass_iff {V C : Type*} {G : SimpleGraph V} {φ : G.Coloring C} {i : C} {v : V} :
-    v ∈ colorClass φ i ↔ φ v = i := Iff.rfl
+    v ∈ colorClass φ i ↔ φ v = i := by rfl
 
 /-- Distinct color classes are disjoint. -/
 theorem disjoint_colorClass {V C : Type*} {G : SimpleGraph V} (φ : G.Coloring C) {i j : C}
@@ -108,7 +108,7 @@ theorem sum_ncard_colorClass {V C : Type*} [Finite V] [Fintype C] {G : SimpleGra
 
 /-- The bicolored vertex set
 $V_{c_0} \cup V_i = \{v \in V : \varphi(v) = c_0 \lor \varphi(v) = i\}$. -/
-def bicolorSet {V C : Type*} {G : SimpleGraph V} (φ : G.Coloring C) (c₀ i : C) : Set V :=
+@[expose] def bicolorSet {V C : Type*} {G : SimpleGraph V} (φ : G.Coloring C) (c₀ i : C) : Set V :=
   colorClass φ c₀ ∪ colorClass φ i
 
 /-- Definitional expansion of `bicolorSet`. -/
@@ -131,7 +131,7 @@ theorem ncard_bicolorSet {V C : Type*} [Finite V] {G : SimpleGraph V} (φ : G.Co
   exact Set.ncard_union_eq (disjoint_colorClass φ hi.symm)
 
 /-- The induced bicolored subgraph $H_i := G[V_{c_0} \cup V_i]$. -/
-def bicolorSubgraph {V C : Type*} {G : SimpleGraph V} (φ : G.Coloring C) (c₀ i : C) :
+@[expose] def bicolorSubgraph {V C : Type*} {G : SimpleGraph V} (φ : G.Coloring C) (c₀ i : C) :
     SimpleGraph (bicolorSet φ c₀ i) :=
   G.induce (bicolorSet φ c₀ i)
 
@@ -587,7 +587,7 @@ private theorem ncard_edgeSet_le_two_mul_card_sub_four_of_cliqueFree.{u} :
       rw [Nat.card_coe_set_eq] at hA_bound hB_bound
       omega
 
-/-- **Proposition 2** (`\label{prop:bipartite-max}`, Wagner planarity version): every finite
+/-- **Proposition 2** (Wagner planarity version): every finite
 bipartite Wagner-planar simple graph on $n \ge 3$ vertices has at most $2n - 4$ edges. -/
 theorem ncard_edgeSet_le_two_mul_card_sub_four_of_isWagnerPlanar {V : Type*} [Finite V]
     {G : SimpleGraph V} (hplan : G.IsWagnerPlanar) (hbip : G.Colorable 2)
@@ -655,7 +655,7 @@ theorem sum_ncard_edgeSet_bicolorSubgraph {V C : Type*} [Finite V] [Fintype C] [
   simp only [Set.mem_toFinset, mem_colorClass_iff, Finset.mem_filter, Set.mem_ofPred_eq]
   exact ⟨fun h ↦ ⟨h ▸ hi_ne, h⟩, fun h ↦ h.2⟩
 
-/-- **Proposition 3** (`\label{prop:not-all-connected}`): in a $4$-colored graph on $n \ge 3$
+/-- **Proposition 3**: in a $4$-colored graph on $n \ge 3$
 vertices whose spanning bipartite subgraph $H = H_2 \cup H_3 \cup H_4$ satisfies
 $|E(H)| \le 2n - 4$, if $|V_1| \ge n / 2$ (i.e. $n \le 2 |V_1|$), then at least one of the three
 bicolored induced subgraphs $H_2, H_3, H_4$ is not connected. -/
@@ -686,7 +686,7 @@ theorem exists_not_connected_bicolorSubgraph_of_half_le {V : Type*} [Finite V]
   rw [hcard_erase, smul_eq_mul, smul_eq_mul] at hsum_le
   omega
 
-/-- **Proposition 3** for Wagner-planar graphs (`\label{prop:not-all-connected}`): for any finite
+/-- **Proposition 3** (Wagner-planar graphs): for any finite
 Wagner-planar graph $G$ on $n \ge 3$ vertices and $4$-coloring $\varphi$ with $n \le 2 |V_{c_0}|$,
 at least one of the three bicolored induced subgraphs $H_i$ ($i \ne c_0$) is not connected. -/
 theorem exists_not_connected_bicolorSubgraph_of_isWagnerPlanar {V : Type*} [Finite V]
@@ -730,7 +730,7 @@ noncomputable def compColorOneCard {V C : Type*} {G : SimpleGraph V} {φ : G.Col
 /-- Definitional expansion of `compColorOneCard`. -/
 theorem compColorOneCard_def {V C : Type*} {G : SimpleGraph V} {φ : G.Coloring C} {c₀ i : C}
     (K : (bicolorSubgraph φ c₀ i).ConnectedComponent) :
-    compColorOneCard K = (compVertexSet K ∩ colorClass φ c₀).ncard := rfl
+    compColorOneCard K = (compVertexSet K ∩ colorClass φ c₀).ncard := by rfl
 
 /-- Table 1 variable $b_{i,j} := |C_{i,j} \cap V_i|$: the number of vertices of color $i$ in
 component `K`. -/
@@ -741,7 +741,7 @@ noncomputable def compColorOtherCard {V C : Type*} {G : SimpleGraph V} {φ : G.C
 /-- Definitional expansion of `compColorOtherCard`. -/
 theorem compColorOtherCard_def {V C : Type*} {G : SimpleGraph V} {φ : G.Coloring C} {c₀ i : C}
     (K : (bicolorSubgraph φ c₀ i).ConnectedComponent) :
-    compColorOtherCard K = (compVertexSet K ∩ colorClass φ i).ncard := rfl
+    compColorOtherCard K = (compVertexSet K ∩ colorClass φ i).ncard := by rfl
 
 /-- Table 1 variable $e_{i,j} := |E(G[C_{i,j}])|$: the number of edges in component `K`. -/
 noncomputable def compEdgeCard {V C : Type*} {G : SimpleGraph V} {φ : G.Coloring C}
@@ -751,7 +751,7 @@ noncomputable def compEdgeCard {V C : Type*} {G : SimpleGraph V} {φ : G.Colorin
 /-- Definitional expansion of `compEdgeCard`. -/
 theorem compEdgeCard_def {V C : Type*} {G : SimpleGraph V} {φ : G.Coloring C} {c₀ i : C}
     (K : (bicolorSubgraph φ c₀ i).ConnectedComponent) :
-    compEdgeCard K = K.toSimpleGraph.edgeSet.ncard := rfl
+    compEdgeCard K = K.toSimpleGraph.edgeSet.ncard := by rfl
 
 /-- `compEdgeCard K` equals the edge count of the induced subgraph `G.induce (compVertexSet K)`. -/
 theorem compEdgeCard_eq_induce {V C : Type*} {G : SimpleGraph V} {φ : G.Coloring C} {c₀ i : C}
@@ -825,7 +825,7 @@ theorem compPenalty_eq_sum_degree {V C : Type*} {G : SimpleGraph V}
   refine Finset.sum_congr (by ext x; simp) fun x _ ↦ ?_
   rw [← card_neighborFinset_eq_degree, neighborFinset_def, Set.ncard_eq_toFinset_card']
 
-/-- **Lemma 4** (`\label{lem:bipartite-max-refine}`): if $|V_{c_0}| \ge 2$ (which holds whenever
+/-- **Lemma 4**: if $|V_{c_0}| \ge 2$ (which holds whenever
 $|V_{c_0}| > \left\lceil \frac{n + \alpha + 2}{k - 2} \right\rceil$ under $n \ge 3$, $k \ge 3$,
 $\alpha \ge -4$) and every bipartite subgraph $H'$ of $G$ on a vertex subset $U$ with $|U| \ge 3$
 satisfies $|E(H')| \le 2 |U| + \alpha$, then the spanning bipartite subgraph
@@ -1052,7 +1052,7 @@ theorem sum_compColorOtherCard {V C : Type*} [Finite V] {G : SimpleGraph V}
     (fun _ _ ↦ Finset.mem_univ _)).symm
   rwa [Finset.card_univ, Fintype.card_coe] at hsum
 
-/-- **Lemma 5** (`\label{lem:exy2}`): under the hypotheses of Lemma 4,
+/-- **Lemma 5**: under the hypotheses of Lemma 4,
 $\sum_{i=2}^k \sum_{j=1}^{q_i} (e_{i,j} + p_{i,j}) \le 2n + \alpha$. -/
 theorem sum_compEdgeCard_add_compPenalty_le {V C : Type*} [Finite V] [Fintype C] [DecidableEq C]
     {G : SimpleGraph V} (φ : G.Coloring C) (c₀ : C) {α : ℤ}
@@ -1186,7 +1186,7 @@ private lemma compEdgeCard_eq_sum_degree_color_i {V C : Type*}
   · intro u _
     exact hK_deg u
 
-/-- **Lemma 6** (`\label{lem:exy3}`): for every color $i \ne c_0$ and connected component `K` of
+/-- **Lemma 6**: for every color $i \ne c_0$ and connected component `K` of
 $H_i = G[V_{c_0} \cup V_i]$,
 $e_{i,j} + p_{i,j} \ge \max(a_{i,j} + b_{i,j} - 1, 2 b_{i,j})$. -/
 theorem max_le_compEdgeCard_add_compPenalty {V C : Type*} [Finite V]
@@ -1229,7 +1229,7 @@ theorem max_le_compEdgeCard_add_compPenalty {V C : Type*} [Finite V]
             Finset.sum_le_sum fun x _ ↦ by omega
     omega
 
-/-- **Lemma 7** (`\label{lem:sum-ab}`): for a $k$-coloring
+/-- **Lemma 7**: for a $k$-coloring
 $\varphi : G.\mathrm{Coloring}\, (\mathrm{Fin}\, k)$ with $k \ge 2$,
 $\sum_{i \ne c_0} \sum_{j=1}^{q_i} (a_{i,j} + b_{i,j}) = (k - 2)|V_{c_0}| + n$. -/
 theorem sum_compColorOneCard_add_compColorOtherCard {V : Type*} [Finite V] {k : ℕ}
@@ -1257,7 +1257,7 @@ theorem sum_compColorOneCard_add_compColorOtherCard {V : Type*} [Finite V] {k : 
     rw [this, Nat.add_mul, Nat.one_mul]
   omega
 
-/-- **Lemma 8** (`\label{lem:penalty1}`, integer version): under the hypotheses of Lemma 4 with
+/-- **Lemma 8** (integer version): under the hypotheses of Lemma 4 with
 $k \ge 3$,
 $\sum_{i \ne c_0} \sum_{j=1}^{q_i} \max(b_{i,j} - a_{i,j}, -1) \le
 -(k - 2)|V_{c_0}| + (n + \alpha)$. -/
@@ -1307,7 +1307,7 @@ theorem sum_max_compColorOtherCard_sub_compColorOneCard_le {V : Type*} [Finite V
     exact_mod_cast h7
   linarith
 
-/-- **Lemma 8** (`\label{lem:penalty1}`, real-valued version): under the hypotheses of Lemma 4 with
+/-- **Lemma 8** (real-valued version): under the hypotheses of Lemma 4 with
 $k \ge 3$,
 $\sum_{i \ne c_0} \sum_{j=1}^{q_i} \max(b_{i,j} - a_{i,j}, -1) \le
 -(k - 2)|V_{c_0}| + (n + \alpha)$ in `ℝ`. -/
@@ -1325,7 +1325,7 @@ theorem sum_max_compColorOtherCard_sub_compColorOneCard_le_real {V : Type*} [Fin
   have hint := sum_max_compColorOtherCard_sub_compColorOneCard_le hk φ c₀ hα hv1 hbip
   exact_mod_cast hint
 
-/-- Consequence of **Lemma 8** (`\label{lem:penalty1}`, line 309): when
+/-- Consequence of **Lemma 8**: when
 $|V_{c_0}| > \left\lceil \frac{n + \alpha + 2}{k - 2} \right\rceil$ (with $n \ge 3$, $k \ge 3$,
 $\alpha \ge -4$), the total penalty sum is at most $-k$, and there exists a color $i \ne c_0$ for
 which $\sum_{j=1}^{q_i} \max(b_{i,j} - a_{i,j}, -1) \le -2$ and $H_i$ has at least $2$ connected

@@ -34,8 +34,9 @@ and Bayesian learning (`arXiv:2603.08663v1`).
 
 * `Papers.arxiv_2603_08663.SavingsModel`: exogenous Markov state space, candidate transition
   matrices, innovation distribution, period utility, and discounting, return, and income maps.
-* `Papers.arxiv_2603_08663.SavingsModel.FiniteExpectationAssump` and
-  `Papers.arxiv_2603_08663.SavingsModel.UniformSpectralAssump`: Assumptions 2 and 3.
+* `Papers.arxiv_2603_08663.SavingsModel.FiniteExpectationAssump`,
+  `Papers.arxiv_2603_08663.SavingsModel.ExpectedMonotoneAssump`, and
+  `Papers.arxiv_2603_08663.SavingsModel.UniformSpectralAssump`: Assumptions 2.2 and 2.3.
 * `Papers.arxiv_2603_08663.SavingsModel.CandidatePolicy` and
   `Papers.arxiv_2603_08663.SavingsModel.ConjugateFn`: candidate consumption policy space `(𝒞, ρ)`
   and conjugate marginal-utility space `(ℋ, d)`.
@@ -178,16 +179,16 @@ lemma mulVec_subjectiveKernelMat (θ : StdSimplex ℝ (Fin N)) (α : Fin 2) (h :
   rw [subjectiveKernelMat_def, ← Matrix.mulVec_mulVec]
   simp_rw [Matrix.mulVec, dotProduct, M.mulVec_diagMat]
 
-/-- Positivity, monotonicity in `z`, and finite expectations assumption on `(β, R, Y)`. -/
-structure FiniteExpectationAssump : Prop where
+/-- Expected-return-monotone regularity assumption on `(β, R, Y)`, differing from
+`FiniteExpectationAssump` (Assumption 2.2) only by replacing pointwise monotonicity `mono_β, mono_R`
+with monotonicity of the expected diagonal entries `D_α(z) = 𝔼_z[β R^α]`. -/
+structure ExpectedMonotoneAssump : Prop where
   /-- Strict positivity of `β(z, ε)`. -/
   pos_β : ∀ z ε, 0 < M.β z ε
   /-- Strict positivity of `R(z, ε)`. -/
   pos_R : ∀ z ε, 0 < M.R z ε
-  /-- Monotonicity of `β(z, ε)` in `z`. -/
-  mono_β : ∀ ε, Monotone (fun z ↦ M.β z ε)
-  /-- Monotonicity of `R(z, ε)` in `z`. -/
-  mono_R : ∀ ε, Monotone (fun z ↦ M.R z ε)
+  /-- Monotonicity of expected discounted returns `D_α(z) = 𝔼_z[β R^α]` in `z`. -/
+  diagEntry_mono : ∀ α : Fin 2, Monotone (M.diagEntry α)
   /-- Finite expected discount factor `𝔼_z[β] < ∞`. -/
   integrable_β : ∀ z, Integrable (fun ε ↦ M.β z ε) M.π
   /-- Finite expected discounted return `𝔼_z[β R] < ∞`. -/
@@ -201,8 +202,8 @@ structure FiniteExpectationAssump : Prop where
   lintegral_βR_marginalY_lt_top :
     ∀ z, (∫⁻ ε, ENNReal.ofReal (M.β z ε * M.R z ε) * M.u.marginal (M.Y z ε) ∂M.π) < ⊤
 
-theorem FiniteExpectationAssump.diagEntry_pos {M : SavingsModel Z N E}
-    (hfin : M.FiniteExpectationAssump) (α : Fin 2) (z : Z) : 0 < M.diagEntry α z := by
+theorem ExpectedMonotoneAssump.diagEntry_pos {M : SavingsModel Z N E}
+    (hfin : M.ExpectedMonotoneAssump) (α : Fin 2) (z : Z) : 0 < M.diagEntry α z := by
   let _ := M.prob_π
   rw [diagEntry_def]
   split_ifs
@@ -230,17 +231,8 @@ theorem FiniteExpectationAssump.diagEntry_pos {M : SavingsModel Z N E}
       (ae_of_all M.π fun ε ↦ mul_nonneg (M.nonneg_β z ε) (M.nonneg_R z ε))] at hpos_lint
     exact ENNReal.ofReal_pos.mp hpos_lint
 
-theorem FiniteExpectationAssump.diagEntry_mono {M : SavingsModel Z N E}
-    (hfin : M.FiniteExpectationAssump) (α : Fin 2) : Monotone (M.diagEntry α) := by
-  intro z₁ z₂ hz
-  rw [diagEntry_def, diagEntry_def]
-  split_ifs
-  · exact integral_mono (hfin.integrable_β z₁) (hfin.integrable_β z₂) (fun ε ↦ hfin.mono_β ε hz)
-  · exact integral_mono (hfin.integrable_βR z₁) (hfin.integrable_βR z₂) fun ε ↦
-      mul_le_mul (hfin.mono_β ε hz) (hfin.mono_R ε hz) (M.nonneg_R z₁ ε) (M.nonneg_β z₂ ε)
-
-theorem FiniteExpectationAssump.ae_income_pos {M : SavingsModel Z N E}
-    (hfin : M.FiniteExpectationAssump) (htop : M.u.marginalAtZero = ⊤) (z : Z) :
+theorem ExpectedMonotoneAssump.ae_income_pos {M : SavingsModel Z N E}
+    (hfin : M.ExpectedMonotoneAssump) (htop : M.u.marginalAtZero = ⊤) (z : Z) :
     ∀ᵐ ε ∂M.π, 0 < M.Y z ε := by
   have hm : Measurable (fun ε ↦ ENNReal.ofReal (M.β z ε) * M.u.marginal (M.Y z ε)) :=
     (ENNReal.continuous_ofReal.measurable.comp (M.measurable_β z)).mul
@@ -252,6 +244,59 @@ theorem FiniteExpectationAssump.ae_income_pos {M : SavingsModel Z N E}
     ENNReal.ofReal_pos.mpr (hfin.pos_β z ε)
   rw [ENNReal.mul_top hpos.ne'] at hlt
   exact (lt_irrefl ⊤) hlt
+
+/-- Positivity, monotonicity in `z`, and finite expectations assumption on `(β, R, Y)`
+(Assumption 2.2, `ifp_bayes.tex:481–490`). -/
+structure FiniteExpectationAssump : Prop where
+  /-- Strict positivity of `β(z, ε)`. -/
+  pos_β : ∀ z ε, 0 < M.β z ε
+  /-- Strict positivity of `R(z, ε)`. -/
+  pos_R : ∀ z ε, 0 < M.R z ε
+  /-- Monotonicity of `β(z, ε)` in `z`. -/
+  mono_β : ∀ ε, Monotone (fun z ↦ M.β z ε)
+  /-- Monotonicity of `R(z, ε)` in `z`. -/
+  mono_R : ∀ ε, Monotone (fun z ↦ M.R z ε)
+  /-- Finite expected discount factor `𝔼_z[β] < ∞`. -/
+  integrable_β : ∀ z, Integrable (fun ε ↦ M.β z ε) M.π
+  /-- Finite expected discounted return `𝔼_z[β R] < ∞`. -/
+  integrable_βR : ∀ z, Integrable (fun ε ↦ M.β z ε * M.R z ε) M.π
+  /-- Finite expected discounted nonfinancial income `𝔼_z[β Y] < ∞`. -/
+  integrable_βY : ∀ z, Integrable (fun ε ↦ M.β z ε * M.Y z ε) M.π
+  /-- Finite expected discounted marginal utility of income `𝔼_z[β u'_+(Y)] < ∞`. -/
+  lintegral_β_marginalY_lt_top :
+    ∀ z, (∫⁻ ε, ENNReal.ofReal (M.β z ε) * M.u.marginal (M.Y z ε) ∂M.π) < ⊤
+  /-- Finite expected discounted return-weighted marginal utility `𝔼_z[β R u'_+(Y)] < ∞`. -/
+  lintegral_βR_marginalY_lt_top :
+    ∀ z, (∫⁻ ε, ENNReal.ofReal (M.β z ε * M.R z ε) * M.u.marginal (M.Y z ε) ∂M.π) < ⊤
+
+theorem FiniteExpectationAssump.diagEntry_mono {M : SavingsModel Z N E}
+    (hfin : M.FiniteExpectationAssump) (α : Fin 2) : Monotone (M.diagEntry α) := by
+  intro z₁ z₂ hz
+  rw [diagEntry_def, diagEntry_def]
+  split_ifs
+  · exact integral_mono (hfin.integrable_β z₁) (hfin.integrable_β z₂) (fun ε ↦ hfin.mono_β ε hz)
+  · exact integral_mono (hfin.integrable_βR z₁) (hfin.integrable_βR z₂) fun ε ↦
+      mul_le_mul (hfin.mono_β ε hz) (hfin.mono_R ε hz) (M.nonneg_R z₁ ε) (M.nonneg_β z₂ ε)
+
+theorem FiniteExpectationAssump.toExpectedMonotoneAssump {M : SavingsModel Z N E}
+    (hfin : M.FiniteExpectationAssump) : M.ExpectedMonotoneAssump where
+  pos_β := hfin.pos_β
+  pos_R := hfin.pos_R
+  diagEntry_mono := hfin.diagEntry_mono
+  integrable_β := hfin.integrable_β
+  integrable_βR := hfin.integrable_βR
+  integrable_βY := hfin.integrable_βY
+  lintegral_β_marginalY_lt_top := hfin.lintegral_β_marginalY_lt_top
+  lintegral_βR_marginalY_lt_top := hfin.lintegral_βR_marginalY_lt_top
+
+theorem FiniteExpectationAssump.diagEntry_pos {M : SavingsModel Z N E}
+    (hfin : M.FiniteExpectationAssump) (α : Fin 2) (z : Z) : 0 < M.diagEntry α z :=
+  hfin.toExpectedMonotoneAssump.diagEntry_pos α z
+
+theorem FiniteExpectationAssump.ae_income_pos {M : SavingsModel Z N E}
+    (hfin : M.FiniteExpectationAssump) (htop : M.u.marginalAtZero = ⊤) (z : Z) :
+    ∀ᵐ ε ∂M.π, 0 < M.Y z ε :=
+  hfin.toExpectedMonotoneAssump.ae_income_pos htop z
 
 /-- Uniform spectral radius stability assumption: there exists an
 irreducible monotone stochastic matrix `P*` dominating every candidate matrix `P_i` in
@@ -1227,7 +1272,7 @@ lemma overtakes_def (c₁ c₂ : M.FeasiblePolicy) :
 lemma isOptimalPolicy_def (cStar : M.FeasiblePolicy) :
     M.IsOptimalPolicy cStar ↔ ∀ c : M.FeasiblePolicy, M.Overtakes cStar c := Iff.rfl
 
-/-- First-order optimality condition `\eqref{eq:foc}` for a policy `c : S → ℝ`. -/
+/-- First-order optimality condition (Eq. (5), `ifp_bayes.tex:436–444`) for a policy `c : S → ℝ`. -/
 @[expose] def EulerCondition (c : M.StateSpace → ℝ) : Prop :=
   ∀ s : M.StateSpace,
     M.u.marginal (c s) = M.eulerRHS c (c s) s.1 s.2.1 s.2.2
@@ -1236,7 +1281,7 @@ lemma eulerCondition_def (c : M.StateSpace → ℝ) :
     M.EulerCondition c ↔
       ∀ s : M.StateSpace, M.u.marginal (c s) = M.eulerRHS c (c s) s.1 s.2.1 s.2.2 := Iff.rfl
 
-/-- Transversality condition `\eqref{eq:tvc}` for a feasible policy `c`. -/
+/-- Transversality condition (Eq. (7), `ifp_bayes.tex:457–461`) for a feasible policy `c`. -/
 @[expose] def TransversalityCondition (c : M.FeasiblePolicy) : Prop :=
   ∀ s₀ : M.StateSpace,
     Tendsto (fun t : ℕ ↦

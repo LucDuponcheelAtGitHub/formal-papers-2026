@@ -1,9 +1,11 @@
-# Formalization of `arXiv:2601.00193` (Ding–Peng–Wang)
+# Formalization of `arXiv:2601.00193v1` (Ding–Peng–Wang)
+
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
 
 Lean 4 (`v4.36.0`) formalization of Lisen Ding, Xiangyi Peng, and Dongling Wang,
 *Temporal Two-Grid Compact Difference Scheme for Benjamin-Bona-Mahony-Burgers Equation*
-(`V2.tex`, `arXiv:2601.00193v2`), inside
-`namespace Papers.arxiv_2601_00193` and exported from [Papers/arxiv_2601_00193.lean](Papers/arxiv_2601_00193/).
+(`V2.tex`, `arXiv:2601.00193v1`), inside
+`namespace Papers.arxiv_2601_00193` and organized under [Papers/arxiv_2601_00193/](Papers/arxiv_2601_00193/).
 
 All formalized definitions, theorems, and counterexamples use **standard Lean axioms**
 (`propext`, `Classical.choice`, `Quot.sound`) only, with zero `sorry`s and zero external
@@ -14,7 +16,7 @@ megatheorems.
 - **Title**: *Temporal Two-Grid Compact Difference Scheme for Benjamin-Bona-Mahony-Burgers Equation*
 - **Author(s)**: Lisen Ding, Xiangyi Peng, Dongling Wang
 - **Copyright**: Copyright © 2026 Lisen Ding, Xiangyi Peng, Dongling Wang (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2601.00193 (`arXiv:2601.00193v2`); arXiv math.NA (2026)
+- **Source**: https://arxiv.org/abs/2601.00193 (`arXiv:2601.00193v1`); arXiv math.NA (2026)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion [Formalization Notes](#formalization-notes) are an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
@@ -101,11 +103,10 @@ megatheorems.
 - [Step1L2Counterexample.lean](Papers/arxiv_2601_00193/Step1L2Counterexample.lean) — Midpoint-patch bounds and
   `counterexample_step1_l2_rhs_instability`, refuting a mesh-independent literal `‖ζ‖²` RHS in
   Theorem 5.4 even under the coarse time-step condition.
-- [../arxiv_2601_00193.lean](Papers/arxiv_2601_00193/) — Root module re-exporting all submodules.
 
 ## Formalization Notes
 
-Verified mathematical discrepancies in `V2.tex` (`arXiv:2601.00193v2`,
+Verified mathematical discrepancies in `V2.tex` (`arXiv:2601.00193v1`,
 *Temporal Two-Grid Compact Difference Scheme for Benjamin-Bona-Mahony-Burgers Equation* by Lisen
 Ding, Xiangyi Peng, and Dongling Wang), all formalized with standard-Lean-axioms counterexamples
 in [ErrataCounterexamples.lean](Papers/arxiv_2601_00193/ErrataCounterexamples.lean) and
@@ -141,13 +142,21 @@ estimates in [Step1L2Stencil.lean](Papers/arxiv_2601_00193/Step1L2Stencil.lean))
      $\mathcal{O}(\tau_c^2 + \tau_f^2 + h^4)$ $H^1$, $L^2$, and $L^\infty$ estimates
      unconditionally (`step1_full_convergence`, `step1_l2_max_convergence`,
      `step2_rough_max_unconditional`, `step3_full_convergence`, `step3_l2_max_convergence`).
+     Note also that `step1_full_convergence` and `step1_h1_convergence` absorb Theorem 5.1's
+     explicit $2 C_1 \tau_c < 1/3$ condition (`V2.tex:656`) into the threshold
+     $\tau_c^2 + h^4 \le 1 / C$.
 
-2. **Compact Padé second-derivative approximation requires $C^6$ rather than $C^5$ regularity**
-   - **Location**: Section 2, Lemma 2.3(3) (`V2.tex:242-252`).
-   - **Discrepancy**: The lemma assumes $f \in C^5[x_{p-1}, x_{p+1}]$ for
-     $f''(x_p) = \delta_{xx} F_p - \frac{h^2}{12}\delta_{xx}\widehat{F}_p + \mathcal{O}(h^4)$.
-     The sixth derivative enters at leading order $\mathcal{O}(h^4)$, so $C^5$ regularity is
-     insufficient.
+2. **Compact Padé second-derivative approximation requires $C^6$ rather than $C^5$ regularity (and $C^7$ for $\delta_t Q$)**
+   - **Location**: Section 2, Lemma 2.3(3) (`V2.tex:242-252`), Section 3.1 Eq. (3.4) (`V2.tex:358-364`),
+     and Section 5 Theorems 5.1–5.3 (`V2.tex:654-660, 845-852, 944-950`).
+   - **Discrepancy**: Lemma 2.3(3) assumes $f \in C^5[x_{p-1}, x_{p+1}]$ for
+     $f''(x_p) = \delta_{xx} F_p - \frac{h^2}{12}\delta_{xx}\widehat{F}_p + \mathcal{O}(h^4)$,
+     whereas the sixth derivative enters at leading order $\mathcal{O}(h^4)$, so $C^5$ regularity
+     is insufficient. Consequently, the temporal difference bound
+     $|\delta_t^\eta (Q_\eta)_p^{l-1/2}| \le C h^4$ in Eq. (3.4) applies the $C^6$ Padé bound to
+     $u_t$, requiring $C^7$ space-time regularity (`ContDiff ℝ 7 u`). In particular, Theorem 5.2's
+     printed assumption $u \in C^{4,2}(\bar{\Omega}\times [0,T])$ (`V2.tex:847`) is insufficient
+     because Theorem 5.2 relies on Theorem 5.1 (`V2.tex:880-884`) and Eq. (3.4).
    - **Counterexample**:
      - `Papers.arxiv_2601_00193.c5PadeCounterexample`,
        `Papers.arxiv_2601_00193.counterexample_secondDerivPade_not_isBigO`, and
@@ -156,7 +165,11 @@ estimates in [Step1L2Stencil.lean](Papers/arxiv_2601_00193/Step1L2Stencil.lean))
        $\frac{17}{8} h^{7/2} \notin \mathcal{O}(h^4)$ at $x_p = 0$.
    - **Resolution**: [TruncationError.lean](Papers/arxiv_2601_00193/TruncationError.lean) proves the $\mathcal{O}(h^4)$
      Padé second-derivative bound cleanly under `ContDiff ℝ 6` (`abs_secondDerivPade_le` and
-     `secondDerivPade_isBigO`).
+     `secondDerivPade_isBigO`), and `exists_truncation_bounds` as well as Theorems 5.1–5.3
+     ([CoarseConvergence.lean](Papers/arxiv_2601_00193/CoarseConvergence.lean),
+     [Step2Convergence.lean](Papers/arxiv_2601_00193/Step2Convergence.lean),
+     [FineConvergence.lean](Papers/arxiv_2601_00193/FineConvergence.lean)) explicitly assume
+     `ContDiff ℝ 7 u`.
 
 3. **Fine-grid discrete energy summation index typo**
    - **Location**: Section 4.1, Corollary 4.1 (Eq. (4.4), `V2.tex:511-520`).

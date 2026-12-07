@@ -1,5 +1,7 @@
 # Coupling between Phase Separation and Geometry on a Closed Elastic Curve: Free Energy Minimization and Dynamics
 
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of **Hanchun Wang, Ronojoy Adhikari, and Michael E. Cates**, *Coupling between Phase Separation and Geometry on a Closed Elastic Curve: Free Energy Minimization and Dynamics*, `arXiv:2602.22977v2` (J. Chem. Phys. 164, 234902 (2026); DOI: `10.1063/5.0331589`).
 
 All declarations live in `namespace Papers.arxiv_2602_22977` and are proved under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`).

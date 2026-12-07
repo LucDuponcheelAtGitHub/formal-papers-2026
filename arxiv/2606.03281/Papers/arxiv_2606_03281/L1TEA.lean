@@ -16,11 +16,11 @@ import Mathlib.Analysis.RCLike.Lemmas
 import Mathlib.LinearAlgebra.Dimension.Constructions
 
 /-!
-# TEA Pair Preservers from $\ell_1^n$ and $\ell_1(J)$ (`arXiv:2606.03281v4`, Sec. 3)
+# TEA Pair Preservers from $\ell_1^n$ and $\ell_1(J)$ (`arXiv:2606.03281v1`, Sec. 3)
 
 This module formalizes the final part of Section 3 of Arpita Mal, *Linear
 maps in $\mathcal{L}(\ell_p, \mathcal{Y})$ preserving parallel and TEA pairs*
-(`arXiv:2606.03281v4`): the norm-attaining product-nonzero lemma, the
+(`arXiv:2606.03281v1`): the norm-attaining product-nonzero lemma, the
 characterizations of nonzero TEA pair preservers into strictly convex targets and complex
 $\ell_\infty^m$, the real $\ell_1^2 \to \ell_\infty^m$
 characterization with signed-row-permutation correction and counterexample, and

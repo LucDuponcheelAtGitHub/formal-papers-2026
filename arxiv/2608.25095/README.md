@@ -1,16 +1,18 @@
 # Scalable Self-Supervised Learning for Multiphase AC-OPF in Distribution Systems with Topology Reconfiguration
 
-Lean 4 formalization of the mathematical definitions, algorithms, lemmas, propositions, and theorems from **arXiv:2608.25095v1**.
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
+Lean 4 formalization of the mathematical definitions, algorithms, lemmas, propositions, and theorems from **arXiv:2608.25095v2**.
 
 ## Formalization Notes
 
-The notes below record a minor constant-factor discrepancy identified during the Lean 4 formalization of **arXiv:2608.25095v1** (*"Scalable Self-Supervised Learning for Multiphase AC-OPF in Distribution Systems with Topology Reconfiguration"*, Hoang T. Nguyen, Shaohui Liu, Reetam Sen Biswas, Varsha Pendyala, Nurali Virani, Deepjyoti Deka, Priya L. Donti).
+The notes below record a minor constant-factor discrepancy identified during the Lean 4 formalization of **arXiv:2608.25095v2** (*"Scalable Self-Supervised Learning for Multiphase AC-OPF in Distribution Systems with Topology Reconfiguration"*, Hoang T. Nguyen, Shaohui Liu, Reetam Sen Biswas, Varsha Pendyala, Nurali Virani, Deepjyoti Deka, Priya L. Donti).
 
 ---
 
 ### 1. Proposition 1 (`prop:approx_error`): $\mathbf{v}$-Lipschitz Constant of $J_{\mathbf{s}}\mathbf{G}$ When $0 < v^{\mathrm{min}} < 1$
 
-- **Source Version & Location**: `arXiv:2608.25095v1`, Section III.C, Proposition 1 (`prop:approx_error`, `main.tex:317-332`) and Appendix E, Proof of Proposition 1, Equation `(20)` (`eq:T1_upper`, `appendix.tex:417-420`).
+- **Source Version & Location**: `arXiv:2608.25095v2`, Section III.C, Proposition 1 (`prop:approx_error`, `main.tex:317-332`) and Appendix E, Proof of Proposition 1, Equation `(20)` (`eq:T1_upper`, `appendix.tex:417-420`).
 - **Source Statement**:
   Under Assumption 1 (`as:operating_domain`, where $v^{\mathrm{min}} > 0$ and $\beta = \frac{\|\mathbf{R}(\mathbf{z})\|_\infty s^{\mathrm{max}}}{(v^{\mathrm{min}})^2} < 1$), Proposition 1 bounds the $M$-step truncated power-flow Jacobian error by
   $$\|J_{\mathbf{s}}^{(M)}\mathbf{v}_k(\mathbf{s}) - J_{\mathbf{s}}\mathbf{v}_\star(\mathbf{s})\|_\infty \le \frac{\beta^M}{1 - \beta} L_{\mathbf{s}} + \sum_{j=1}^M L_j \beta^{j-1} \|\Delta \mathbf{v}_{k-j}(\mathbf{s})\|_\infty,$$
@@ -40,14 +42,14 @@ The notes below record a minor constant-factor discrepancy identified during the
 - **Title**: *Scalable Self-Supervised Learning for Multiphase AC-OPF in Distribution Systems with Topology Reconfiguration*
 - **Author(s)**: Hoang T. Nguyen, Shaohui Liu, Reetam Sen Biswas, Varsha Pendyala, Nurali Virani, Deepjyoti Deka, Priya L. Donti
 - **Copyright**: Copyright © 2026 Hoang T. Nguyen, Shaohui Liu, Reetam Sen Biswas, Varsha Pendyala, Nurali Virani, Deepjyoti Deka, Priya L. Donti (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2608.25095 (`arXiv:2608.25095v1`); arXiv eess.SY (2026)
+- **Source**: https://arxiv.org/abs/2608.25095 (`arXiv:2608.25095v2`); arXiv eess.SY (2026)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` is an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
 
 ## Scope & Overview
 
-This directory formalizes all mathematical definitions, optimization formulations, algorithms, lemmas, propositions, and theorems of `arXiv:2608.25095v1` under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`), with zero `sorry`s and zero custom axioms or `megatheorem`s:
+This directory formalizes all mathematical definitions, optimization formulations, algorithms, lemmas, propositions, and theorems of `arXiv:2608.25095v2` under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`), with zero `sorry`s and zero custom axioms or `megatheorem`s:
 
 1. **Multiphase AC-OPF Formulation & Analytical Clipping Layer (`Formulation.lean`)**:
    - Section I (Notation) & Section II (Problem `(1)` `prob:ac-opf`, Equations `(1a)`–`(1m)`): Block bus-admittance matrix $\mathbf{Y}(\mathbf{z})$, nodal current-voltage balance `(1b)`, nonlinear AC power balance `(1c)`, substation power and limit `(1d)`–`(1e)`, voltage magnitude limits `(1f)`, DER active/reactive/curtailment/apparent power limits `(1g)`–`(1j)`, branch current definition and limit `(1k)`–`(1l)`, phase-angle difference limits `(1m)` and their one-sided pair equivalence (`eq:angle_pair`, Appendix D), full feasibility predicate `AcOpfFeasible`, and total generation plus curtailment objective `(1a)`.

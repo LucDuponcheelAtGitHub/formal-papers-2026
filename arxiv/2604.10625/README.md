@@ -1,5 +1,7 @@
 # Formalization of `arXiv:2604.10625v2`: Symplectic Widths and Squeezed-State Suppression in Quantum Reaction Dynamics
 
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 This directory contains a complete Lean 4 formalization of the mathematical definitions, exact expectation formulas, threshold characterizations, monotonicity theorems, and asymptotic suppression results in Stephen Wiggins' paper *Symplectic Widths and Squeezed-State Suppression in Quantum Reaction Dynamics: Covariance Geometry, Quantum Normal Forms, and Transmission Diagnostics* (`arXiv:2604.10625v2`), formalized from `QM_symplectic_camel_Arxiv_resubmission.tex`.
 
 All results are proved inside `namespace Papers.arxiv_2604_10625` strictly under **standard Lean axioms** (`propext`, `Classical.choice`, `Quot.sound`), with no custom axioms and zero `sorry`. Numerical curve plots in Figs. 1 and 2 are accompanied by formal proofs of their analytical properties (positivity below the starvation crossing, unique zero crossing `starveThreshold`, strict monotonicity, exponential decay to `0`, and a concrete non-degenerate parameter-regime witness), while Sections VI–VII present physical interpretation and open problems rather than mathematical theorems.

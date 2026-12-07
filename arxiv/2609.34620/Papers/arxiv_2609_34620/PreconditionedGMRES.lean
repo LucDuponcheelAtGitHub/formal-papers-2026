@@ -32,7 +32,7 @@ and deflated invariant subspaces:
    conjugate-symmetric specialization for real pencils and real IRK schemes), and exhibits a
    concrete $N = 2, s = 2$ real SPD pencil where printed Eq. (19) fails for *every* eigenbasis
    $\mathcal{S}$.
-2. **Preconditioned GMRES bounds and Section 4 deflated regular-subspace analysis**: derives
+2. **Preconditioned GMRES bounds and Section 3 deflated regular-subspace analysis**: derives
    end-to-end discrete and boundary-reduced relative GMRES residual bounds for
    $\mathcal{P}^{-1}\mathcal{T}$, and formalizes the deflated regular-mode invariant subspace
    when singular spatial modes ($\lambda_k = 0$, such as Neumann boundary conditions) are
@@ -46,39 +46,47 @@ and deflated invariant subspaces:
   `Papers.arxiv_2609_34620.isUnit_globalEigenbasisMatrix`,
   `Papers.arxiv_2609_34620.irkPreconditioner_inv_mul_irkStageMatrix_eq_diag`: global
   diagonalization of $\mathcal{P}^{-1}\mathcal{T}$ via $\mathcal{S}$.
-* `Papers.arxiv_2609_34620.l2CondNumber_globalEigenbasisMatrix_le`,
+* `Papers.arxiv_2609_34620.l2CondNumber_globalSimilarityMatrix_le`,
+  `Papers.arxiv_2609_34620.l2CondNumber_globalStageEigenvectorMatrix`,
+  `Papers.arxiv_2609_34620.l2CondNumber_globalEigenbasisMatrix_le`,
   `Papers.arxiv_2609_34620.l2CondNumber_globalEigenbasisMatrix_conj_le`,
   `Papers.arxiv_2609_34620.exists_spd_pencil_printed_eigenbasis_bound_false`: sharp repaired
   eigenbasis condition-number bound and all-eigenbasis counterexample to printed Eq. (19).
-* `Papers.arxiv_2609_34620.preconditioned_gmres_residual_div_le`,
+* `Papers.arxiv_2609_34620.isUnit_irkPreconditioner_inv_mul`,
+  `Papers.arxiv_2609_34620.preconditioned_gmres_residual_div_le`,
   `Papers.arxiv_2609_34620.preconditioned_gmres_residual_div_le_frontier`: full discrete and
   boundary-reduced relative GMRES residual bounds for $\mathcal{P}^{-1}\mathcal{T}$.
 * `Papers.arxiv_2609_34620.regularModeBlockOperator`,
+  `Papers.arxiv_2609_34620.regularModeOperator`,
   `Papers.arxiv_2609_34620.regularModeEigenbasisMatrix`,
   `Papers.arxiv_2609_34620.l2CondNumber_regularModeEigenbasisMatrix_le`,
-  `Papers.arxiv_2609_34620.deflated_preconditioned_gmres_residual_div_le`: Section 4 deflated
-  regular-mode invariant subspace conditioning and GMRES residual bound.
+  `Papers.arxiv_2609_34620.regularModeBlockOperator_eq_diag`,
+  `Papers.arxiv_2609_34620.deflated_preconditioned_gmres_residual_div_le`,
+  `Papers.arxiv_2609_34620.deflated_preconditioned_gmres_residual_div_le_bound`: Section 3
+  deflated regular-mode operator conditioning and GMRES residual bounds (extended to the full
+  mixed-spectrum invariant subspace in `DeflatedGMRES.lean`).
 
 ## Source correspondence
 
-* `\label{eqn_secSpctrAnalKroneckr_XkronTheta_eq_SkronThetaXikronThetaSkronThetaInv}`,
-  `\label{eqn_secEigbase_BoundForCondNmbEigBasisSkron}` (`arXiv:2609.34620v1`, Section 2,
+* Eq. (18), Eq. (19) (`arXiv:2609.34620v1`, Section 2,
   lines 391–401): `globalStageEigenvectorMatrix`, `globalEigenbasisMatrix`,
   `isUnit_globalStageEigenvectorMatrix`, `isUnit_globalEigenbasisMatrix`,
-  `irkPreconditioner_inv_mul_irkStageMatrix_eq_diag`, `l2CondNumber_globalEigenbasisMatrix_le`,
+  `irkPreconditioner_inv_mul_irkStageMatrix_eq_diag`, `l2CondNumber_globalSimilarityMatrix_le`,
+  `l2CondNumber_globalStageEigenvectorMatrix`, `l2CondNumber_globalEigenbasisMatrix_le`,
   `l2CondNumber_globalEigenbasisMatrix_conj_le`,
   `exists_spd_pencil_printed_eigenbasis_bound_false`.
-* `\label{eqn_secSolv_GMRESPolyInEigenvals}`,
-  `\label{sec_CondOfEigBasis}` (`arXiv:2609.34620v1`, Section 1.2 lines 148–163 and Section 4
-  lines 441–465): `preconditioned_gmres_residual_div_le`,
+* Eq. (7), Section 3 (`arXiv:2609.34620v1`, Section 1.2 lines 148–163 and Section 3
+  lines 441–465): `isUnit_irkPreconditioner_inv_mul`, `preconditioned_gmres_residual_div_le`,
   `preconditioned_gmres_residual_div_le_frontier`, `regularModeBlockOperator`,
-  `regularModeEigenbasisMatrix`, `l2CondNumber_regularModeEigenbasisMatrix_le`,
-  `deflated_preconditioned_gmres_residual_div_le`.
+  `regularModeOperator`, `regularModeEigenbasisMatrix`,
+  `l2CondNumber_regularModeEigenbasisMatrix_le`, `regularModeBlockOperator_eq_diag`,
+  `deflated_preconditioned_gmres_residual_div_le`,
+  `deflated_preconditioned_gmres_residual_div_le_bound`.
 
 ## Formalization Notes
 
-* In `\label{eqn_secEigbase_BoundForCondNmbEigBasisSkron}` (`arXiv:2609.34620v1`, Section 2,
-  lines 396–400), the condition number bound for the global eigenbasis $\mathcal{S}$ is printed as
+* In Eq. (19) (`arXiv:2609.34620v1`, Section 2, lines 396–400), the condition number bound for
+  the global eigenbasis $\mathcal{S}$ is printed as
   $\kappa(\mathcal{S}) \le \kappa(\mathcal{V}) \cdot (\max_k \Vert F_{\theta_k} \Vert /
   \min_k \Vert F_{\theta_k} \Vert) \cdot (\max_k \Vert S_{\theta_k} \Vert /
   \min_k \Vert S_{\theta_k} \Vert)$, taking ratios $\max / \min$ of forward norms rather than
@@ -366,7 +374,10 @@ private lemma l2_opNorm_mul_le {α β γ : Type*} [Fintype α]
   rw [hcomp]
   exact ContinuousLinearMap.opNorm_comp_le _ _
 
-private lemma l2CondNumber_globalSimilarityMatrix_le {σ n : Type*} [Fintype σ] [DecidableEq σ]
+/-- Spectral condition-number bound $\kappa_2(\mathcal{Q}) \le \kappa_2(V) \cdot
+\mathrm{modalScalingFactor}(\lambda)$ for the global modal-spatial similarity matrix
+$\mathcal{Q} = \mathrm{globalSimilarityMatrix}\,V\,\lambda$. -/
+theorem l2CondNumber_globalSimilarityMatrix_le {σ n : Type*} [Fintype σ] [DecidableEq σ]
     [Nonempty σ] [Fintype n] [DecidableEq n] [Nonempty n] (V : Matrix n n ℂ)
     {lam : n → ℂ} (hlam : ∀ k, lam k ≠ 0) :
     (globalSimilarityMatrix (σ := σ) V lam).l2CondNumber ≤
@@ -525,7 +536,22 @@ private lemma l2CondNumber_globalSimilarityMatrix_le {σ n : Type*} [Fintype σ]
     _ ≤ V.l2CondNumber * modalScalingFactor lam :=
       (mul_le_mul_of_nonneg_left hM_cond (Matrix.l2CondNumber_nonneg V)).trans_eq' (by rw [hA₁])
 
-/-- **Repaired eigenbasis condition-number bound (Section 2, Eq. (13))**:
+/-- Spectral condition number of `globalStageEigenvectorMatrix Spos Sneg`. -/
+theorem l2CondNumber_globalStageEigenvectorMatrix {σ n : Type*} [Fintype σ] [DecidableEq σ]
+    [Fintype n] [DecidableEq n] [Nonempty n]
+    {Spos Sneg : n → Matrix σ σ ℂ} (hS : ∀ k, IsUnit (Spos k) ∧ IsUnit (Sneg k)) :
+    (globalStageEigenvectorMatrix Spos Sneg).l2CondNumber =
+      sSup (Set.range fun k : n ↦ max ‖Spos k‖ ‖Sneg k‖) *
+        sSup (Set.range fun k : n ↦ max ‖(Spos k)⁻¹‖ ‖(Sneg k)⁻¹‖) := by
+  have hunit_fb : ∀ k : n, IsUnit (Matrix.fromBlocks (Spos k) 0 0 (Sneg k)) := fun k ↦ by
+    rw [Matrix.isUnit_iff_isUnit_det, Matrix.det_fromBlocks_zero₂₁, IsUnit.mul_iff]
+    exact ⟨(Matrix.isUnit_iff_isUnit_det _).mp (hS k).1,
+      (Matrix.isUnit_iff_isUnit_det _).mp (hS k).2⟩
+  rw [globalStageEigenvectorMatrix_def, l2CondNumber_submatrix_equiv,
+    l2CondNumber_blockDiagonal hunit_fb]
+  simp_rw [l2_opNorm_fromBlocks_zero, l2_opNorm_fromBlocks_zero_inv (hS _).1 (hS _).2]
+
+/-- **Repaired eigenbasis condition-number bound (Section 2, Eq. (19))**:
 for any nonsingular spatial eigenvector matrix $V$, nonzero spatial eigenvalues $\lambda_k \neq 0$,
 and invertible stage eigenvector blocks $S_{k,\pm}$,
 $$\kappa_2(\mathcal{S}) \le \kappa_2(V) \cdot \mathrm{modalScalingFactor}(\lambda) \cdot
@@ -539,17 +565,6 @@ theorem l2CondNumber_globalEigenbasisMatrix_le {σ n : Type*} [Fintype σ] [Deci
       V.l2CondNumber * modalScalingFactor lam *
         (sSup (Set.range fun k : n ↦ max ‖Spos k‖ ‖Sneg k‖) *
           sSup (Set.range fun k : n ↦ max ‖(Spos k)⁻¹‖ ‖(Sneg k)⁻¹‖)) := by
-  have hunit_fb : ∀ k : n, IsUnit (Matrix.fromBlocks (Spos k) 0 0 (Sneg k)) := fun k ↦ by
-    rw [Matrix.isUnit_iff_isUnit_det, Matrix.det_fromBlocks_zero₂₁, IsUnit.mul_iff]
-    exact ⟨(Matrix.isUnit_iff_isUnit_det _).mp (hS k).1,
-      (Matrix.isUnit_iff_isUnit_det _).mp (hS k).2⟩
-  have hSstg :
-      (globalStageEigenvectorMatrix Spos Sneg).l2CondNumber =
-        sSup (Set.range fun k : n ↦ max ‖Spos k‖ ‖Sneg k‖) *
-          sSup (Set.range fun k : n ↦ max ‖(Spos k)⁻¹‖ ‖(Sneg k)⁻¹‖) := by
-    rw [globalStageEigenvectorMatrix_def, l2CondNumber_submatrix_equiv,
-      l2CondNumber_blockDiagonal hunit_fb]
-    simp_rw [l2_opNorm_fromBlocks_zero, l2_opNorm_fromBlocks_zero_inv (hS _).1 (hS _).2]
   calc
     (globalEigenbasisMatrix V lam Spos Sneg).l2CondNumber
       ≤ (globalSimilarityMatrix (σ := σ) V lam).l2CondNumber *
@@ -562,7 +577,7 @@ theorem l2CondNumber_globalEigenbasisMatrix_le {σ n : Type*} [Fintype σ] [Deci
     _ = V.l2CondNumber * modalScalingFactor lam *
           (sSup (Set.range fun k : n ↦ max ‖Spos k‖ ‖Sneg k‖) *
             sSup (Set.range fun k : n ↦ max ‖(Spos k)⁻¹‖ ‖(Sneg k)⁻¹‖)) := by
-        rw [hSstg]
+        rw [l2CondNumber_globalStageEigenvectorMatrix hS]
 
 private lemma l2_opNorm_map_star {σ : Type*} [Fintype σ] [DecidableEq σ] (A : Matrix σ σ ℂ) :
     ‖A.map star‖ = ‖A‖ := by
@@ -608,7 +623,7 @@ private lemma map_star_inv {σ : Type*} [Fintype σ] [DecidableEq σ] {A : Matri
   rw [hmul, Matrix.mul_nonsing_inv A hdetA]
   ext i j; simp [Matrix.one_apply]
 
-/-- **Conjugate-symmetric eigenbasis condition-number bound (Section 2, Eq. (13))**:
+/-- **Conjugate-symmetric eigenbasis condition-number bound (Section 2, Eq. (19))**:
 when $S_{k,-} = \overline{S_{k,+}}$ (as for real pencils and real IRK matrices where
 $X_{\bar{\theta}_k} = \overline{X_{\theta_k}}$),
 $$\kappa_2(\mathcal{S}) \le \kappa_2(V) \cdot \mathrm{modalScalingFactor}(\lambda) \cdot
@@ -721,7 +736,7 @@ private lemma isNormal_of_conj_diagonal_of_l2CondNumber_le_one {m : Type*} [Fint
           _ = U * Matrix.diagonal d * Uᴴ * (U * (Matrix.diagonal (star d) * Uᴴ)) := by
               simp only [Matrix.mul_assoc]
 
-/-- **Disproof of printed Eq. (13) across all eigenbases (`arXiv:2609.34620v1`, line 397)**:
+/-- **Disproof of printed Eq. (19) across all eigenbases (`arXiv:2609.34620v1`, line 397)**:
 for the concrete $N = 2, s = 2$ real symmetric positive-definite wave pencil $M = I_2$,
 $E = \mathrm{diag}(1, 4)$ ($U = V = I_2$, $\lambda_1 = 1, \lambda_2 = 4$), $h_t = 1$,
 $A = \mathrm{diag}(1, 2)$, and $\tilde{A} = \begin{bmatrix} 0 & 1 \\ 0 & 0 \end{bmatrix}$:
@@ -891,7 +906,20 @@ theorem exists_spd_pencil_printed_eigenbasis_bound_false :
       ↓reduceIte, zero_ne_one, one_ne_zero] at h00
     norm_num at h00
 
-/-! ### 2. Full Preconditioned GMRES Bounds and Section 4 Deflated Regular Subspace -/
+/-! ### 2. Full Preconditioned GMRES Bounds and Section 3 Deflated Regular Subspace -/
+
+/-- Invertibility of the preconditioned IRK stage system $\mathcal{P}^{-1} \mathcal{T}$ when both
+$\mathcal{P}$ and $\mathcal{T}$ are invertible. -/
+theorem isUnit_irkPreconditioner_inv_mul {σ n : Type*} [Fintype σ] [DecidableEq σ]
+    [Fintype n] [DecidableEq n] {M E : Matrix n n ℂ} {ht : ℂ} {A tildeA : Matrix σ σ ℂ}
+    (hP : IsUnit (irkPreconditioner M E ht tildeA))
+    (hT : IsUnit (irkStageMatrix M E ht A)) :
+    IsUnit ((irkPreconditioner M E ht tildeA)⁻¹ * irkStageMatrix M E ht A) := by
+  rcases hP with ⟨uP, huP⟩
+  have hinv : (irkPreconditioner M E ht tildeA)⁻¹ = ↑uP⁻¹ :=
+    Matrix.inv_eq_right_inv (by rw [← huP]; exact uP.mul_inv)
+  rw [hinv]
+  exact uP⁻¹.isUnit.mul hT
 
 /-- **Full preconditioned GMRES convergence bound (Section 1.2, Eq. (7) & Section 2)**:
 when all spatial eigenvalues $\lambda_k \neq 0$, $\mathcal{P}$ and $\mathcal{T}$ are invertible,
@@ -916,22 +944,16 @@ theorem preconditioned_gmres_residual_div_le {σ n : Type*}
     (b x₀ : EuclideanSpace ℂ (σ × (Fin 2 × n)))
     (hr₀ : ((irkPreconditioner M E ht tildeA)⁻¹ * irkStageMatrix M E ht A).linearResidual b x₀ ≠ 0)
     (ℓ : ℕ) :
-    let lam := genEigenvalue lamM lamE
-    let C := (irkPreconditioner M E ht tildeA)⁻¹ * irkStageMatrix M E ht A
-    let S := globalEigenbasisMatrix V lam Spos Sneg
-    let d : σ × (Fin 2 × n) → ℂ := fun y ↦
-      Sum.elim (dpos ((globalBlockEquiv σ n).symm y).2) (dneg ((globalBlockEquiv σ n).symm y).2)
-        ((globalBlockEquiv σ n).symm y).1
-    ‖C.linearResidual b (C.gmresIterate b x₀ ℓ)‖ / ‖C.linearResidual b x₀‖ ≤
-      S.l2CondNumber * discreteMinimaxValue d ℓ := by
-  intro lam C S d
-  have hC : IsUnit C := by
-    rcases hP with ⟨uP, huP⟩
-    have hinv : (irkPreconditioner M E ht tildeA)⁻¹ = ↑uP⁻¹ :=
-      Matrix.inv_eq_right_inv (by rw [← huP]; exact uP.mul_inv)
-    dsimp only [C]
-    rw [hinv]
-    exact uP⁻¹.isUnit.mul hT
+    ‖((irkPreconditioner M E ht tildeA)⁻¹ * irkStageMatrix M E ht A).linearResidual b
+        (((irkPreconditioner M E ht tildeA)⁻¹ * irkStageMatrix M E ht A).gmresIterate b x₀ ℓ)‖ /
+      ‖((irkPreconditioner M E ht tildeA)⁻¹ * irkStageMatrix M E ht A).linearResidual b x₀‖ ≤
+      (globalEigenbasisMatrix V (genEigenvalue lamM lamE) Spos Sneg).l2CondNumber *
+        discreteMinimaxValue (fun y : σ × (Fin 2 × n) ↦
+          Sum.elim (dpos ((globalBlockEquiv σ n).symm y).2)
+            (dneg ((globalBlockEquiv σ n).symm y).2)
+            ((globalBlockEquiv σ n).symm y).1) ℓ := by
+  let C := (irkPreconditioner M E ht tildeA)⁻¹ * irkStageMatrix M E ht A
+  have hC : IsUnit C := isUnit_irkPreconditioner_inv_mul hP hT
   exact gmres_residual_div_le_l2CondNumber_mul_discreteMinimaxValue hC
     (isUnit_globalEigenbasisMatrix h.isUnit_right hS)
     (irkPreconditioner_inv_mul_irkStageMatrix_eq_diag h hM hlam hP hS hdiagPos hdiagNeg)
@@ -962,21 +984,15 @@ theorem preconditioned_gmres_residual_div_le_frontier {σ n : Type*}
     (b x₀ : EuclideanSpace ℂ (σ × (Fin 2 × n)))
     (hr₀ : ((irkPreconditioner M E ht tildeA)⁻¹ * irkStageMatrix M E ht A).linearResidual b x₀ ≠ 0)
     (ℓ : ℕ) :
-    let lam := genEigenvalue lamM lamE
-    let C := (irkPreconditioner M E ht tildeA)⁻¹ * irkStageMatrix M E ht A
-    ‖C.linearResidual b (C.gmresIterate b x₀ ℓ)‖ / ‖C.linearResidual b x₀‖ ≤
-      (V.l2CondNumber * modalScalingFactor lam *
+    ‖((irkPreconditioner M E ht tildeA)⁻¹ * irkStageMatrix M E ht A).linearResidual b
+        (((irkPreconditioner M E ht tildeA)⁻¹ * irkStageMatrix M E ht A).gmresIterate b x₀ ℓ)‖ /
+      ‖((irkPreconditioner M E ht tildeA)⁻¹ * irkStageMatrix M E ht A).linearResidual b x₀‖ ≤
+      (V.l2CondNumber * modalScalingFactor (genEigenvalue lamM lamE) *
         (sSup (Set.range fun k : n ↦ max ‖Spos k‖ ‖Sneg k‖) *
           sSup (Set.range fun k : n ↦ max ‖(Spos k)⁻¹‖ ‖(Sneg k)⁻¹‖))) *
         setMinimaxValue (frontier K) ℓ := by
-  intro lam C
-  have hC : IsUnit C := by
-    rcases hP with ⟨uP, huP⟩
-    have hinv : (irkPreconditioner M E ht tildeA)⁻¹ = ↑uP⁻¹ :=
-      Matrix.inv_eq_right_inv (by rw [← huP]; exact uP.mul_inv)
-    dsimp only [C]
-    rw [hinv]
-    exact uP⁻¹.isUnit.mul hT
+  let C := (irkPreconditioner M E ht tildeA)⁻¹ * irkStageMatrix M E ht A
+  have hC : IsUnit C := isUnit_irkPreconditioner_inv_mul hP hT
   let d : σ × (Fin 2 × n) → ℂ := fun y ↦
     Sum.elim (dpos ((globalBlockEquiv σ n).symm y).2) (dneg ((globalBlockEquiv σ n).symm y).2)
       ((globalBlockEquiv σ n).symm y).1
@@ -996,7 +1012,7 @@ theorem preconditioned_gmres_residual_div_le_frontier {σ n : Type*}
       (isCompact_frontier_of_isCompact hK) ℓ
   exact hgmres.trans (mul_le_mul_of_nonneg_right hcond hmin_nonneg)
 
-/-- Deflated regular-mode block operator (Section 4, line 461): the restriction of
+/-- Deflated regular-mode block operator (Section 3, Eq. (21), line 458): the restriction of
 $\mathcal{Q}^{-1} \mathcal{P}^{-1} \mathcal{T} \mathcal{Q}$ to the invariant subspace of
 nonzero spatial eigenvalues $\{k : n \mid \lambda_k \neq 0\}$, excluding singular modes
 $\lambda_k = 0$. -/
@@ -1029,61 +1045,171 @@ theorem regularModeBlockOperator_apply {σ n : Type*} [Fintype σ] [DecidableEq 
         ((globalBlockEquiv σ {k : n // lam k ≠ 0}).symm x)
         ((globalBlockEquiv σ {k : n // lam k ≠ 0}).symm y) := by rfl
 
-/-- Deflated eigenbasis matrix on the regular-mode invariant subspace
-$\{k : n \mid \lambda_k \neq 0\}$. -/
+/-- Deflated regular-mode preconditioned system operator (Section 3, line 458): the
+$\mathcal{Q}_{\mathrm{reg}}$-conjugated system matrix induced by the nonzero spatial modes
+$\{k : n \mid \lambda_k \neq 0\}$ with regular spatial eigenvector matrix $V_{\mathrm{reg}}$. -/
+noncomputable def regularModeOperator {σ n : Type*} [Fintype σ] [DecidableEq σ]
+    [Fintype n] [DecidableEq n] (A tildeA : Matrix σ σ ℂ) (ht : ℂ) (lam : n → ℂ)
+    (Vreg : Matrix {k : n // lam k ≠ 0} {k : n // lam k ≠ 0} ℂ) :
+    Matrix (σ × (Fin 2 × {k : n // lam k ≠ 0})) (σ × (Fin 2 × {k : n // lam k ≠ 0})) ℂ :=
+  let Qreg := globalSimilarityMatrix (σ := σ) Vreg (fun k : {k : n // lam k ≠ 0} ↦ lam k.1)
+  Qreg * regularModeBlockOperator A tildeA ht lam * Qreg⁻¹
+
+theorem regularModeOperator_def {σ n : Type*} [Fintype σ] [DecidableEq σ]
+    [Fintype n] [DecidableEq n] (A tildeA : Matrix σ σ ℂ) (ht : ℂ) (lam : n → ℂ)
+    (Vreg : Matrix {k : n // lam k ≠ 0} {k : n // lam k ≠ 0} ℂ) :
+    regularModeOperator A tildeA ht lam Vreg =
+      globalSimilarityMatrix (σ := σ) Vreg (fun k : {k : n // lam k ≠ 0} ↦ lam k.1) *
+        regularModeBlockOperator A tildeA ht lam *
+        (globalSimilarityMatrix (σ := σ) Vreg (fun k : {k : n // lam k ≠ 0} ↦ lam k.1))⁻¹ := by
+  rfl
+
+@[simp, grind =]
+theorem regularModeOperator_apply {σ n : Type*} [Fintype σ] [DecidableEq σ]
+    [Fintype n] [DecidableEq n] (A tildeA : Matrix σ σ ℂ) (ht : ℂ) (lam : n → ℂ)
+    (Vreg : Matrix {k : n // lam k ≠ 0} {k : n // lam k ≠ 0} ℂ)
+    (x y : σ × (Fin 2 × {k : n // lam k ≠ 0})) :
+    regularModeOperator A tildeA ht lam Vreg x y =
+      (globalSimilarityMatrix (σ := σ) Vreg (fun k : {k : n // lam k ≠ 0} ↦ lam k.1) *
+        regularModeBlockOperator A tildeA ht lam *
+        (globalSimilarityMatrix (σ := σ) Vreg (fun k : {k : n // lam k ≠ 0} ↦ lam k.1))⁻¹)
+        x y := by
+  rfl
+
+/-- Invertibility equivalence for `regularModeOperator` when `Vreg` is invertible. -/
+theorem isUnit_regularModeOperator_iff {σ n : Type*} [Fintype σ] [DecidableEq σ]
+    [Fintype n] [DecidableEq n] {A tildeA : Matrix σ σ ℂ} {ht : ℂ} {lam : n → ℂ}
+    {Vreg : Matrix {k : n // lam k ≠ 0} {k : n // lam k ≠ 0} ℂ} (hVreg : IsUnit Vreg) :
+    IsUnit (regularModeOperator A tildeA ht lam Vreg) ↔
+      IsUnit (regularModeBlockOperator A tildeA ht lam) := by
+  let Qreg := globalSimilarityMatrix (σ := σ) Vreg (fun k : {k : n // lam k ≠ 0} ↦ lam k.1)
+  have hQreg : IsUnit Qreg := isUnit_globalSimilarityMatrix hVreg _
+  have hQinv : IsUnit Qreg⁻¹ := by
+    rcases hQreg with ⟨u, hu⟩
+    have hinv : Qreg⁻¹ = ↑u⁻¹ := Matrix.inv_eq_right_inv (by rw [← hu]; exact u.mul_inv)
+    rw [hinv]
+    exact u⁻¹.isUnit
+  rw [regularModeOperator_def]
+  refine ⟨fun h ↦ ?_, fun h ↦ (hQreg.mul h).mul hQinv⟩
+  have h1 : Qreg⁻¹ * Qreg = 1 :=
+    Matrix.nonsing_inv_mul Qreg ((Matrix.isUnit_iff_isUnit_det Qreg).mp hQreg)
+  have hmul : Qreg⁻¹ * (Qreg * regularModeBlockOperator A tildeA ht lam * Qreg⁻¹) * Qreg =
+      regularModeBlockOperator A tildeA ht lam := by
+    calc
+      Qreg⁻¹ * (Qreg * regularModeBlockOperator A tildeA ht lam * Qreg⁻¹) * Qreg
+        = (Qreg⁻¹ * Qreg) * regularModeBlockOperator A tildeA ht lam * (Qreg⁻¹ * Qreg) := by
+          simp only [Matrix.mul_assoc]
+      _ = regularModeBlockOperator A tildeA ht lam := by rw [h1, one_mul, mul_one]
+  rw [← hmul]
+  exact (hQinv.mul h).mul hQreg
+
+/-- Whenever $\{M_{\mathrm{reg}}, E_{\mathrm{reg}}\}$ is a spatial pencil on
+$\{k : n \mid \lambda_k \neq 0\}$ diagonalized by $(U_{\mathrm{reg}}, V_{\mathrm{reg}})$ with
+generalized eigenvalues matching $\lambda|_{\mathrm{reg}}$, `regularModeOperator` coincides
+exactly with the preconditioned stage system $\mathcal{P}_{\mathrm{reg}}^{-1}
+\mathcal{T}_{\mathrm{reg}}$ of that regular-mode pencil. -/
+theorem regularModeOperator_eq_irkPreconditioner_inv_mul {σ n : Type*} [Fintype σ]
+    [DecidableEq σ] [Fintype n] [DecidableEq n] {lam : n → ℂ}
+    {Mreg Ereg Ureg Vreg : Matrix {k : n // lam k ≠ 0} {k : n // lam k ≠ 0} ℂ}
+    {lamMreg lamEreg : {k : n // lam k ≠ 0} → ℂ} {ht : ℂ} {A tildeA : Matrix σ σ ℂ}
+    (h : IsPencilDiagonalization Mreg Ereg Ureg Vreg lamMreg lamEreg)
+    (hM : ∀ k, lamMreg k ≠ 0) (hlam : ∀ k, genEigenvalue lamMreg lamEreg k = lam k.1)
+    (hP : IsUnit (irkPreconditioner Mreg Ereg ht tildeA)) :
+    regularModeOperator A tildeA ht lam Vreg =
+      (irkPreconditioner Mreg Ereg ht tildeA)⁻¹ * irkStageMatrix Mreg Ereg ht A := by
+  have hlam' : ∀ k, genEigenvalue lamMreg lamEreg k ≠ 0 := fun k ↦ (hlam k).symm ▸ k.2
+  rw [irkPreconditioner_inv_mul_irkStageMatrix_eq_conj h hM hlam' hP]
+  have hfun : (genEigenvalue lamMreg lamEreg) = fun k : {k : n // lam k ≠ 0} ↦ lam k.1 :=
+    funext hlam
+  rw [hfun, regularModeOperator_def, regularModeBlockOperator_def]
+
+/-- Deflated eigenbasis matrix on the regular-mode subspace $\{k : n \mid \lambda_k \neq 0\}$
+incorporating the regular spatial eigenvector matrix $V_{\mathrm{reg}}$, modal transforms
+$F_{\lambda_k}^{-1}\tilde{\Pi}$, and stage eigenvector blocks $S_{k,\pm}$. -/
 noncomputable def regularModeEigenbasisMatrix {σ n : Type*} [Fintype σ] [DecidableEq σ]
     [Fintype n] [DecidableEq n] (lam : n → ℂ)
+    (Vreg : Matrix {k : n // lam k ≠ 0} {k : n // lam k ≠ 0} ℂ)
     (Spos Sneg : {k : n // lam k ≠ 0} → Matrix σ σ ℂ) :
     Matrix (σ × (Fin 2 × {k : n // lam k ≠ 0})) (σ × (Fin 2 × {k : n // lam k ≠ 0})) ℂ :=
-  globalEigenbasisMatrix (1 : Matrix {k : n // lam k ≠ 0} {k : n // lam k ≠ 0} ℂ)
-    (fun k : {k : n // lam k ≠ 0} ↦ lam k.1) Spos Sneg
+  globalEigenbasisMatrix Vreg (fun k : {k : n // lam k ≠ 0} ↦ lam k.1) Spos Sneg
 
 theorem regularModeEigenbasisMatrix_def {σ n : Type*} [Fintype σ] [DecidableEq σ]
     [Fintype n] [DecidableEq n] (lam : n → ℂ)
+    (Vreg : Matrix {k : n // lam k ≠ 0} {k : n // lam k ≠ 0} ℂ)
     (Spos Sneg : {k : n // lam k ≠ 0} → Matrix σ σ ℂ) :
-    regularModeEigenbasisMatrix lam Spos Sneg =
-      globalEigenbasisMatrix (1 : Matrix {k : n // lam k ≠ 0} {k : n // lam k ≠ 0} ℂ)
-        (fun k : {k : n // lam k ≠ 0} ↦ lam k.1) Spos Sneg := by rfl
+    regularModeEigenbasisMatrix lam Vreg Spos Sneg =
+      globalEigenbasisMatrix Vreg (fun k : {k : n // lam k ≠ 0} ↦ lam k.1) Spos Sneg := by rfl
 
 @[simp, grind =]
 theorem regularModeEigenbasisMatrix_apply {σ n : Type*} [Fintype σ] [DecidableEq σ]
     [Fintype n] [DecidableEq n] (lam : n → ℂ)
+    (Vreg : Matrix {k : n // lam k ≠ 0} {k : n // lam k ≠ 0} ℂ)
     (Spos Sneg : {k : n // lam k ≠ 0} → Matrix σ σ ℂ)
     (x y : σ × (Fin 2 × {k : n // lam k ≠ 0})) :
-    regularModeEigenbasisMatrix lam Spos Sneg x y =
-      globalEigenbasisMatrix (1 : Matrix {k : n // lam k ≠ 0} {k : n // lam k ≠ 0} ℂ)
-        (fun k : {k : n // lam k ≠ 0} ↦ lam k.1) Spos Sneg x y := by rfl
+    regularModeEigenbasisMatrix lam Vreg Spos Sneg x y =
+      globalEigenbasisMatrix Vreg (fun k : {k : n // lam k ≠ 0} ↦ lam k.1) Spos Sneg x y := by
+  rfl
 
-/-- **Deflated eigenbasis conditioning bound (Section 4, line 461)**:
+/-- **Deflated eigenbasis conditioning bound (Section 3, line 458–462)**:
 when singular modes ($\lambda_k = 0$) are separated out, the eigenbasis of the regular
-invariant subspace has spectral condition number bounded solely in terms of the nonzero modes
-`lam|_{reg}`, avoiding the $1/\sqrt{\lambda_{\min}}$ blowup at $\lambda_1 = 0$. -/
+system induced by $\{k : n \mid \lambda_k \neq 0\}$ has spectral condition number bounded by
+$\kappa_2(V_{\mathrm{reg}}) \cdot \mathrm{modalScalingFactor}(\lambda|_{\mathrm{reg}}) \cdot$
+$\left(\sup_{k \in \mathrm{reg}} \max(\Vert S_{k,+} \Vert_2, \Vert S_{k,-} \Vert_2)\right) \cdot$
+$\left(\sup_{k \in \mathrm{reg}} \max(\Vert S_{k,+}^{-1} \Vert_2,
+\Vert S_{k,-}^{-1} \Vert_2)\right)$,
+avoiding the $1/\sqrt{\lambda_{\min}}$ blowup at $\lambda_1 = 0$. -/
 theorem l2CondNumber_regularModeEigenbasisMatrix_le {σ n : Type*} [Fintype σ] [DecidableEq σ]
     [Nonempty σ] [Fintype n] [DecidableEq n] (lam : n → ℂ)
     [Nonempty {k : n // lam k ≠ 0}]
+    (Vreg : Matrix {k : n // lam k ≠ 0} {k : n // lam k ≠ 0} ℂ)
     {Spos Sneg : {k : n // lam k ≠ 0} → Matrix σ σ ℂ}
     (hS : ∀ k, IsUnit (Spos k) ∧ IsUnit (Sneg k)) :
-    (regularModeEigenbasisMatrix lam Spos Sneg).l2CondNumber ≤
-      modalScalingFactor (fun k : {k : n // lam k ≠ 0} ↦ lam k.1) *
+    (regularModeEigenbasisMatrix lam Vreg Spos Sneg).l2CondNumber ≤
+      Vreg.l2CondNumber * modalScalingFactor (fun k : {k : n // lam k ≠ 0} ↦ lam k.1) *
         (sSup (Set.range fun k ↦ max ‖Spos k‖ ‖Sneg k‖) *
           sSup (Set.range fun k ↦ max ‖(Spos k)⁻¹‖ ‖(Sneg k)⁻¹‖)) := by
   rw [regularModeEigenbasisMatrix_def]
-  have hle := l2CondNumber_globalEigenbasisMatrix_le
-    (1 : Matrix {k : n // lam k ≠ 0} {k : n // lam k ≠ 0} ℂ) (fun k ↦ k.2) hS
-  rwa [Matrix.l2CondNumber_one, one_mul] at hle
+  exact l2CondNumber_globalEigenbasisMatrix_le Vreg (fun k ↦ k.2) hS
 
-/-- **Section 4 deflated preconditioned GMRES residual bound**:
-even when $\mathcal{P}^{-1}\mathcal{T}$ is non-diagonalizable due to a singular spatial mode
-$\lambda_1 = 0$ (such as Neumann boundary conditions), the restriction `regularModeBlockOperator`
-to the nonzero spatial modes is diagonalizable and satisfies the ideal GMRES minimax bound with
-constant independent of $\lambda_1 = 0$. -/
+/-- Diagonalization of the regular-mode block operator `regularModeBlockOperator` via
+`globalStageEigenvectorMatrix Spos Sneg`. -/
+theorem regularModeBlockOperator_eq_diag {σ n : Type*} [Fintype σ] [DecidableEq σ]
+    [Fintype n] [DecidableEq n] {A tildeA : Matrix σ σ ℂ} {ht : ℂ} {lam : n → ℂ}
+    {Spos Sneg : {k : n // lam k ≠ 0} → Matrix σ σ ℂ}
+    {dpos dneg : {k : n // lam k ≠ 0} → σ → ℂ}
+    (hS : ∀ k, IsUnit (Spos k) ∧ IsUnit (Sneg k))
+    (hdiagPos : ∀ k : {k : n // lam k ≠ 0},
+      paramSystemMatrix A tildeA (waveTheta ht (lam k.1)) =
+        Spos k * Matrix.diagonal (dpos k) * (Spos k)⁻¹)
+    (hdiagNeg : ∀ k : {k : n // lam k ≠ 0},
+      paramSystemMatrix A tildeA (-waveTheta ht (lam k.1)) =
+        Sneg k * Matrix.diagonal (dneg k) * (Sneg k)⁻¹) :
+    regularModeBlockOperator A tildeA ht lam =
+      globalStageEigenvectorMatrix Spos Sneg *
+        Matrix.diagonal (fun y : σ × (Fin 2 × {k : n // lam k ≠ 0}) ↦
+          Sum.elim (dpos ((globalBlockEquiv σ {k : n // lam k ≠ 0}).symm y).2)
+            (dneg ((globalBlockEquiv σ {k : n // lam k ≠ 0}).symm y).2)
+            ((globalBlockEquiv σ {k : n // lam k ≠ 0}).symm y).1) *
+        (globalStageEigenvectorMatrix Spos Sneg)⁻¹ := by
+  rw [regularModeBlockOperator_def]
+  exact submatrix_blockDiagonal_fromBlocks_eq_diag hS hdiagPos hdiagNeg
+
+/-- **Section 3 deflated preconditioned GMRES residual bound**:
+when singular modes ($\lambda_k = 0$) are deflated out, the regular-mode system operator
+`Creg := regularModeOperator A tildeA ht lam Vreg` (in original spatial coordinates via
+$\mathcal{Q}_{\mathrm{reg}}$) is diagonalized by
+`Sreg := regularModeEigenbasisMatrix lam Vreg Spos Sneg` and satisfies the ideal GMRES minimax
+bound with constant $\kappa_2(\mathcal{S}_{\mathrm{reg}})$ incorporating both
+$\kappa_2(V_{\mathrm{reg}})$ and $\mathrm{modalScalingFactor}(\lambda|_{\mathrm{reg}})$. -/
 theorem deflated_preconditioned_gmres_residual_div_le {σ n : Type*}
     [Fintype σ] [DecidableEq σ] [Nonempty σ] [Fintype n] [DecidableEq n]
     {A tildeA : Matrix σ σ ℂ} {ht : ℂ} {lam : n → ℂ}
     [Nonempty {k : n // lam k ≠ 0}]
+    (Vreg : Matrix {k : n // lam k ≠ 0} {k : n // lam k ≠ 0} ℂ)
     {Spos Sneg : {k : n // lam k ≠ 0} → Matrix σ σ ℂ}
     {dpos dneg : {k : n // lam k ≠ 0} → σ → ℂ}
-    (hCreg : IsUnit (regularModeBlockOperator A tildeA ht lam))
+    (hVreg : IsUnit Vreg)
+    (hCreg : IsUnit (regularModeOperator A tildeA ht lam Vreg))
     (hS : ∀ k, IsUnit (Spos k) ∧ IsUnit (Sneg k))
     (hdiagPos : ∀ k : {k : n // lam k ≠ 0},
       paramSystemMatrix A tildeA (waveTheta ht (lam k.1)) =
@@ -1092,17 +1218,71 @@ theorem deflated_preconditioned_gmres_residual_div_le {σ n : Type*}
       paramSystemMatrix A tildeA (-waveTheta ht (lam k.1)) =
         Sneg k * Matrix.diagonal (dneg k) * (Sneg k)⁻¹)
     (b x₀ : EuclideanSpace ℂ (σ × (Fin 2 × {k : n // lam k ≠ 0})))
-    (hr₀ : (regularModeBlockOperator A tildeA ht lam).linearResidual b x₀ ≠ 0) (ℓ : ℕ) :
-    let e := globalBlockEquiv σ {k : n // lam k ≠ 0}
-    let Creg := regularModeBlockOperator A tildeA ht lam
-    let Sreg := globalStageEigenvectorMatrix Spos Sneg
-    let dreg : σ × (Fin 2 × {k : n // lam k ≠ 0}) → ℂ := fun y ↦
-      Sum.elim (dpos (e.symm y).2) (dneg (e.symm y).2) (e.symm y).1
-    ‖Creg.linearResidual b (Creg.gmresIterate b x₀ ℓ)‖ / ‖Creg.linearResidual b x₀‖ ≤
-      Sreg.l2CondNumber * discreteMinimaxValue dreg ℓ := by
-  intro e Creg Sreg dreg
+    (hr₀ : (regularModeOperator A tildeA ht lam Vreg).linearResidual b x₀ ≠ 0) (ℓ : ℕ) :
+    ‖(regularModeOperator A tildeA ht lam Vreg).linearResidual b
+        ((regularModeOperator A tildeA ht lam Vreg).gmresIterate b x₀ ℓ)‖ /
+      ‖(regularModeOperator A tildeA ht lam Vreg).linearResidual b x₀‖ ≤
+      (regularModeEigenbasisMatrix lam Vreg Spos Sneg).l2CondNumber *
+        discreteMinimaxValue (fun y : σ × (Fin 2 × {k : n // lam k ≠ 0}) ↦
+          Sum.elim (dpos ((globalBlockEquiv σ {k : n // lam k ≠ 0}).symm y).2)
+            (dneg ((globalBlockEquiv σ {k : n // lam k ≠ 0}).symm y).2)
+            ((globalBlockEquiv σ {k : n // lam k ≠ 0}).symm y).1) ℓ := by
+  let e := globalBlockEquiv σ {k : n // lam k ≠ 0}
+  let Creg := regularModeOperator A tildeA ht lam Vreg
+  let Sreg := regularModeEigenbasisMatrix lam Vreg Spos Sneg
+  let dreg : σ × (Fin 2 × {k : n // lam k ≠ 0}) → ℂ := fun y ↦
+    Sum.elim (dpos (e.symm y).2) (dneg (e.symm y).2) (e.symm y).1
+  let Qreg := globalSimilarityMatrix (σ := σ) Vreg (fun k : {k : n // lam k ≠ 0} ↦ lam k.1)
+  let Sstg := globalStageEigenvectorMatrix Spos Sneg
+  have hdiag : Creg = Sreg * Matrix.diagonal dreg * Sreg⁻¹ := by
+    change Qreg * regularModeBlockOperator A tildeA ht lam * Qreg⁻¹ =
+      (Qreg * Sstg) * Matrix.diagonal dreg * (Qreg * Sstg)⁻¹
+    rw [regularModeBlockOperator_eq_diag hS hdiagPos hdiagNeg, Matrix.mul_inv_rev]
+    dsimp only [e, Sstg, dreg]
+    simp only [Matrix.mul_assoc]
   exact gmres_residual_div_le_l2CondNumber_mul_discreteMinimaxValue hCreg
-    (isUnit_globalStageEigenvectorMatrix hS)
-    (submatrix_blockDiagonal_fromBlocks_eq_diag hS hdiagPos hdiagNeg) b x₀ hr₀ ℓ
+    (isUnit_globalEigenbasisMatrix hVreg hS) hdiag b x₀ hr₀ ℓ
+
+/-- **Section 3 deflated preconditioned GMRES residual bound (explicit conditioning form)**:
+combines `deflated_preconditioned_gmres_residual_div_le` with
+`l2CondNumber_regularModeEigenbasisMatrix_le` to expose the factors
+$\kappa_2(V_{\mathrm{reg}}) \cdot \mathrm{modalScalingFactor}(\lambda|_{\mathrm{reg}}) \cdot
+(\sup \max \Vert S \Vert_2)(\sup \max \Vert S^{-1} \Vert_2)$. -/
+theorem deflated_preconditioned_gmres_residual_div_le_bound {σ n : Type*}
+    [Fintype σ] [DecidableEq σ] [Nonempty σ] [Fintype n] [DecidableEq n]
+    {A tildeA : Matrix σ σ ℂ} {ht : ℂ} {lam : n → ℂ}
+    [Nonempty {k : n // lam k ≠ 0}]
+    (Vreg : Matrix {k : n // lam k ≠ 0} {k : n // lam k ≠ 0} ℂ)
+    {Spos Sneg : {k : n // lam k ≠ 0} → Matrix σ σ ℂ}
+    {dpos dneg : {k : n // lam k ≠ 0} → σ → ℂ}
+    (hVreg : IsUnit Vreg)
+    (hCreg : IsUnit (regularModeOperator A tildeA ht lam Vreg))
+    (hS : ∀ k, IsUnit (Spos k) ∧ IsUnit (Sneg k))
+    (hdiagPos : ∀ k : {k : n // lam k ≠ 0},
+      paramSystemMatrix A tildeA (waveTheta ht (lam k.1)) =
+        Spos k * Matrix.diagonal (dpos k) * (Spos k)⁻¹)
+    (hdiagNeg : ∀ k : {k : n // lam k ≠ 0},
+      paramSystemMatrix A tildeA (-waveTheta ht (lam k.1)) =
+        Sneg k * Matrix.diagonal (dneg k) * (Sneg k)⁻¹)
+    (b x₀ : EuclideanSpace ℂ (σ × (Fin 2 × {k : n // lam k ≠ 0})))
+    (hr₀ : (regularModeOperator A tildeA ht lam Vreg).linearResidual b x₀ ≠ 0) (ℓ : ℕ) :
+    ‖(regularModeOperator A tildeA ht lam Vreg).linearResidual b
+        ((regularModeOperator A tildeA ht lam Vreg).gmresIterate b x₀ ℓ)‖ /
+      ‖(regularModeOperator A tildeA ht lam Vreg).linearResidual b x₀‖ ≤
+      (Vreg.l2CondNumber * modalScalingFactor (fun k : {k : n // lam k ≠ 0} ↦ lam k.1) *
+        (sSup (Set.range fun k ↦ max ‖Spos k‖ ‖Sneg k‖) *
+          sSup (Set.range fun k ↦ max ‖(Spos k)⁻¹‖ ‖(Sneg k)⁻¹‖))) *
+        discreteMinimaxValue (fun y : σ × (Fin 2 × {k : n // lam k ≠ 0}) ↦
+          Sum.elim (dpos ((globalBlockEquiv σ {k : n // lam k ≠ 0}).symm y).2)
+            (dneg ((globalBlockEquiv σ {k : n // lam k ≠ 0}).symm y).2)
+            ((globalBlockEquiv σ {k : n // lam k ≠ 0}).symm y).1) ℓ := by
+  let e := globalBlockEquiv σ {k : n // lam k ≠ 0}
+  let dreg : σ × (Fin 2 × {k : n // lam k ≠ 0}) → ℂ := fun y ↦
+    Sum.elim (dpos (e.symm y).2) (dneg (e.symm y).2) (e.symm y).1
+  have hgmres := deflated_preconditioned_gmres_residual_div_le Vreg hVreg hCreg hS hdiagPos
+    hdiagNeg b x₀ hr₀ ℓ
+  have hcond := l2CondNumber_regularModeEigenbasisMatrix_le lam Vreg hS
+  have hmin_nonneg : 0 ≤ discreteMinimaxValue dreg ℓ := discreteMinimaxValue_nonneg dreg ℓ
+  exact hgmres.trans (mul_le_mul_of_nonneg_right hcond hmin_nonneg)
 
 end Papers.arxiv_2609_34620

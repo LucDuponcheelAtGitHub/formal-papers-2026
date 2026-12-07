@@ -22,7 +22,7 @@ import Mathlib.Tactic.Ring
 Formalization of the remaining four distinct boundary-pair family counts ($CE|EE = 8(m + n - 6)$,
 $EE|CE = 8(m + n - 6)$, $CE|CE = 2(m - 2)(m - 3) + 2(n - 2)(n - 3) + 16$, and
 $EE|EE = 2(m - 2)(n - 2) + 4(m - 3)(n - 3)$) and the full degree-$4$ vertex count theorem
-(`\label{thm:deg4count}`) on both `Combinatorics.Grid.heightFlipGraph` and
+(Theorem 3.9) on both `Combinatorics.Grid.heightFlipGraph` and
 `OrigamiFlatFold.miuraOrigamiFlipGraph` for $m, n \ge 3$.
 
 ## Main declarations
@@ -32,7 +32,7 @@ $EE|EE = 2(m - 2)(n - 2) + 4(m - 3)(n - 3)$) and the full degree-$4$ vertex coun
   `Papers.«arxiv-2606.22614».card_twoMinTwoMaxFamily_ee_ce`,
   `Papers.«arxiv-2606.22614».card_twoMinTwoMaxFamily_ce_ce`,
   `Papers.«arxiv-2606.22614».card_twoMinTwoMaxFamily_ee_ee`.
-- **Degree-$4$ count theorems (`\label{thm:deg4count}`)**:
+- **Degree-$4$ count theorems (Theorem 3.9)**:
   `Papers.«arxiv-2606.22614».card_twoMinTwoMaxSet_eq`,
   `Papers.«arxiv-2606.22614».card_twoMinTwoMaxSet_int_eq`,
   `Papers.«arxiv-2606.22614».card_degree_four_heightFlipGraph`,
@@ -41,8 +41,8 @@ $EE|EE = 2(m - 2)(n - 2) + 4(m - 3)(n - 3)$) and the full degree-$4$ vertex coun
 
 ## Source correspondence
 
-- `main.tex` (`arXiv:2606.22614v1`, Section `\label{sec:degrees}`,
-  Theorem `\label{thm:deg4count}`).
+- `main.tex` (`arXiv:2606.22614v2`, Section 3,
+  Theorem 3.9).
 -/
 
 public section
@@ -556,7 +556,7 @@ theorem card_twoMinTwoMaxSet_int_eq {m n : ℕ} (hm : 3 ≤ m) (hn : 3 ≤ n) :
   zify [show 10 * (m + n) ≤ 2 * m ^ 2 + 2 * n ^ 2 + 6 * m * n by omega,
     show 4 ≤ 2 * m ^ 2 + 2 * n ^ 2 + 6 * m * n - 10 * (m + n) by omega]
 
-/-- **Degree-4 count on `heightFlipGraph` (`\label{thm:deg4count}`)**: for $m, n \ge 3$, the
+/-- **Degree-4 count on `heightFlipGraph` (Theorem 3.9)**: for $m, n \ge 3$, the
 number of degree-$4$ vertices in `Combinatorics.Grid.heightFlipGraph` $m$ $n$ equals
 $2m^2 + 2n^2 + 6mn - 10(m + n) - 4$. -/
 theorem card_degree_four_heightFlipGraph {m n : ℕ} (hm : 3 ≤ m) (hn : 3 ≤ n) :
@@ -582,7 +582,7 @@ theorem card_degree_four_heightFlipGraph_int {m n : ℕ} (hm : 3 ≤ m) (hn : 3 
       degree_eq_four_iff_two_min_two_max (by omega) (by omega) h]]
   exact card_twoMinTwoMaxSet_int_eq hm hn
 
-/-- **Degree-4 Vertex Count (`\label{thm:deg4count}` on `miuraOrigamiFlipGraph`)**: for
+/-- **Degree-4 Vertex Count (Theorem 3.9 on `miuraOrigamiFlipGraph`)**: for
 $m, n \ge 3$ and any ordered abelian group `R` with $0 < \alpha_1 < \alpha_2$, the number of
 degree-$4$ vertices of `OrigamiFlatFold.miuraOrigamiFlipGraph` $\alpha_1$ $\alpha_2$ $m$ $n$ equals
 $2m^2 + 2n^2 + 6mn - 10(m + n) - 4$. -/

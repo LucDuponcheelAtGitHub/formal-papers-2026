@@ -1,5 +1,7 @@
 # NOVA: Symbolic Regression Discovery of Interpretable Car-Following and Lane-Change Models with Driver Heterogeneity
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of the mathematical definitions, car-following and lane-change models, and
 linearized platoon stability theory from *NOVA: Symbolic Regression Discovery of Interpretable
 Car-Following and Lane-Change Models with Driver Heterogeneity* (`arXiv:2606.10583v1`), verified

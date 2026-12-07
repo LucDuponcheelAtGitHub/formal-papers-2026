@@ -31,7 +31,7 @@ soundness of $\mathsf{PA}^\omega$ (and hence $\mathsf{NA}^\omega, \mathsf{MA}^\o
 
 ## Source correspondence
 
-- `ATrans.tex` (`arXiv:2605.20452v1`, Section 3.1, Proposition 3.3;
+- `ATrans.tex` (`arXiv:2605.20452v3`, Section 3.1, Proposition 3.3;
   Section 3.2, Proposition 3.7).
 
 ## Formalization Notes
@@ -39,44 +39,45 @@ soundness of $\mathsf{PA}^\omega$ (and hence $\mathsf{NA}^\omega, \mathsf{MA}^\o
 None.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2605_20452
 
 /-! ### Standard Finite-Type Set-Theoretic Model and Consistency of $\mathsf{PA}^\omega$ -/
 
 /-- Standard set-theoretic interpretation of finite types `Ty`. -/
-def Val : Ty → Type
+@[expose] def Val : Ty → Type
   | .var _ => PUnit | .bool => Bool | .nat => ℕ | .list τ => List (Val τ)
   | .arrow τ ρ => Val τ → Val ρ | .prod τ ρ => Val τ × Val ρ
 
 /-- Canonical inhabitant of every finite type `Val τ` (ensuring nonemptiness of every type). -/
-def Val.default : ∀ τ : Ty, Val τ
+@[expose] def Val.default : ∀ τ : Ty, Val τ
   | .var _ => ⟨⟩ | .bool => false | .nat => (0 : ℕ) | .list _ => []
   | .arrow _ ρ => fun _ ↦ Val.default ρ | .prod τ ρ => (Val.default τ, Val.default ρ)
 
 /-- Looks up bound variable `i` at expected type `τ` in `benv`, defaulting to `Val.default τ`. -/
-def lookupBVar (benv : List (Σ τ : Ty, Val τ)) (i : ℕ) (τ : Ty) : Val τ :=
+@[expose] def lookupBVar (benv : List (Σ τ : Ty, Val τ)) (i : ℕ) (τ : Ty) : Val τ :=
   match benv[i]? with
   | some ⟨σ, v⟩ => if h : σ = τ then h ▸ v else Val.default τ
   | none => Val.default τ
 
 /-- Primitive recursion on `ℕ` in the standard set-theoretic model. -/
-def evalRecNat {α : Type} (b : α) (s : ℕ → α → α) : ℕ → α
+@[expose] def evalRecNat {α : Type} (b : α) (s : ℕ → α → α) : ℕ → α
   | 0 => b | n + 1 => s n (evalRecNat b s n)
 
 /-- Structural recursion on `List α` in the standard set-theoretic model. -/
-def evalRecList {α β : Type} (b : β) (s : α → List α → β → β) : List α → β
+@[expose] def evalRecList {α β : Type} (b : β) (s : α → List α → β → β) : List α → β
   | [] => b | x :: xs => s x xs (evalRecList b s xs)
 
 /-- Semantic application of two evaluated terms in the full type hierarchy. -/
-def evalAppVal : Sigma Val → Sigma Val → Sigma Val
+@[expose] def evalAppVal : Sigma Val → Sigma Val → Sigma Val
   | ⟨.arrow τ ρ, f⟩, ⟨τ', a⟩ => if h : τ' = τ then ⟨ρ, f (h ▸ a)⟩ else ⟨ρ, Val.default ρ⟩
   | _, _ => ⟨.var 0, ⟨⟩⟩
 
 /-- Evaluates a System T term in free-variable environment `fenv` and bound-variable stack
 `benv`. -/
-def evalTerm (fenv : ℕ → ∀ τ : Ty, Val τ) (benv : List (Σ τ : Ty, Val τ)) : Term → Sigma Val
+@[expose] def evalTerm (fenv : ℕ → ∀ τ : Ty, Val τ) (benv : List (Σ τ : Ty, Val τ)) :
+    Term → Sigma Val
   | .fvar x τ => ⟨τ, fenv x τ⟩ | .bvar i τ => ⟨τ, lookupBVar benv i τ⟩
   | .pair t s =>
     let ⟨τ, vt⟩ := evalTerm fenv benv t; let ⟨ρ, vs⟩ := evalTerm fenv benv s; ⟨.prod τ ρ, (vt, vs)⟩
@@ -97,7 +98,7 @@ def evalTerm (fenv : ℕ → ∀ τ : Ty, Val τ) (benv : List (Σ τ : Ty, Val 
       let r := evalTerm fenv (⟨τ, a⟩ :: benv) body; if h : r.1 = ρ then h ▸ r.2 else Val.default ρ⟩
 
 /-- Projects the semantic value of term `t` at expected type `τ`. -/
-def evalTermAs (fenv : ℕ → ∀ τ : Ty, Val τ) (benv : List (Σ τ : Ty, Val τ))
+@[expose] def evalTermAs (fenv : ℕ → ∀ τ : Ty, Val τ) (benv : List (Σ τ : Ty, Val τ))
     (t : Term) (τ : Ty) : Val τ :=
   let r := evalTerm fenv benv t; if h : r.1 = τ then h ▸ r.2 else Val.default τ
 
@@ -294,7 +295,7 @@ private lemma evalTerm_conv {fenv : ℕ → ∀ τ : Ty, Val τ} {t s : Term}
     exact ⟨ih₁.1.trans ih₂.1, fun ha ↦ (ih₁.2 ha).trans (ih₂.2 (ih₁.1 ▸ ha))⟩
 
 /-- Tarski satisfaction of a formula `A` in the standard finite-type set-theoretic model. -/
-def evalFormula (fenv : ℕ → ∀ τ : Ty, Val τ) : List (Σ τ : Ty, Val τ) → Formula → Prop
+@[expose] def evalFormula (fenv : ℕ → ∀ τ : Ty, Val τ) : List (Σ τ : Ty, Val τ) → Formula → Prop
   | _, .bot => False | benv, .atom t => evalTermAs fenv benv t .bool = true
   | benv, .imp A B => evalFormula fenv benv A → evalFormula fenv benv B
   | benv, .and A B => evalFormula fenv benv A ∧ evalFormula fenv benv B
@@ -303,7 +304,8 @@ def evalFormula (fenv : ℕ → ∀ τ : Ty, Val τ) : List (Σ τ : Ty, Val τ)
   | benv, .ex τ A => ∃ v : Val τ, evalFormula fenv (⟨τ, v⟩ :: benv) A
 
 /-- Validity of a closed formula `A` in the standard finite-type set-theoretic model. -/
-def ModelsStd (A : Formula) : Prop := ∀ fenv : ℕ → ∀ τ : Ty, Val τ, evalFormula fenv [] A
+@[expose] def ModelsStd (A : Formula) : Prop :=
+  ∀ fenv : ℕ → ∀ τ : Ty, Val τ, evalFormula fenv [] A
 
 private def updateFEnv (fenv : ℕ → ∀ τ : Ty, Val τ) (x : ℕ) (τ : Ty) (v : Val τ) :
     ℕ → ∀ σ : Ty, Val σ := fun y σ ↦ if h : x = y ∧ τ = σ then h.2 ▸ v else fenv y σ

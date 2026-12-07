@@ -1,19 +1,21 @@
-# EKR Results for Cuspidal Representations of $\mathrm{GL}_2(q)$ (`arXiv:2610.38472v1`)
+# EKR Results for Cuspidal Representations of $\mathrm{GL}_2(q)$ (`arXiv:2610.38472v3`)
 
-Lean 4 (`v4.36.0`) formalization of Jiaqi Liao's paper `arXiv:2610.38472v1` (`EKR06.tex`, compiled manuscript title *"EKR Results for Some Cuspidal Representations"*).
+> This formalization is of v3 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
+Lean 4 (`v4.36.0`) formalization of Jiaqi Liao's paper `arXiv:2610.38472v3` (`EKR06.tex`, compiled manuscript title *"EKR Results for Some Cuspidal Representations"*).
 
 **Scope and axioms**: Every definition, construction, lemma, proposition, remark computation, and theorem in `EKR06.tex` is proved in `namespace Papers.arxiv_2610_38472` strictly under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`), with no custom axioms or external axiomatized pillars.
 
 ## Formalization Notes
 
-All 12 substantive theorems, lemmas, and propositions of `arXiv:2610.38472v1` (`EKR06.tex`) are formalized directly as stated without substantive divergences or omissions.
+All 12 substantive theorems, lemmas, and propositions of `arXiv:2610.38472v3` (`EKR06.tex`) are formalized directly as stated without substantive divergences or omissions.
 
 ## Source & Attribution
 
 - **Title**: *EKR Results for Cuspidal Representations of $\mathrm{GL}_2(q)$* (compiled manuscript title: *EKR Results for Some Cuspidal Representations*)
 - **Author(s)**: Jiaqi Liao
 - **Copyright**: Copyright © 2026 Jiaqi Liao (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2610.38472 (`arXiv:2610.38472v1`); arXiv math.CO (2026)
+- **Source**: https://arxiv.org/abs/2610.38472 (`arXiv:2610.38472v3`); arXiv math.CO (2026)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` are an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.

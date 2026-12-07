@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Stanley Rabinowitz, Francisco Javier García
-   Capitán, "Some Geometric Properties of the Yff Points of a Triangle", arXiv:2601.17881 (v1),
+   Capitán, "Some Geometric Properties of the Yff Points of a Triangle", arXiv:2601.17881 (v2),
    https://arxiv.org/abs/2601.17881. Original paper copyright (c) 2026 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -37,7 +37,7 @@ characterization of the line $Y_1 Y_2$, and orthogonality $Y_1 Y_2 \perp X_1 X_3
   establishing $Y_1 Y_2 \perp X_1 X_3$.
 
 ## Source correspondence
-* `GeometricYff.tex` (`arXiv:2601.17881v1`):
+* `GeometricYff.tex` (`arXiv:2601.17881v2`):
   - Section 1, Theorem 1.1: `yffSideD1`..`yffSideF2`, `yffSide_lengths`,
     `yffSide_mem_openSegment`, `firstYffPoint`, `secondYffPoint`, `firstYffPoint_mem_cevians`,
     `secondYffPoint_mem_cevians`, `firstYffPoint_existsUnique_cevians`,

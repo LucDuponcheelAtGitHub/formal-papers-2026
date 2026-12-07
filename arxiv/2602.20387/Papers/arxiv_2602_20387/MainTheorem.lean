@@ -47,7 +47,7 @@ the $k$-Lucas number sequence" (`arXiv:2602.20387v1`).
 None.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2602_20387
 

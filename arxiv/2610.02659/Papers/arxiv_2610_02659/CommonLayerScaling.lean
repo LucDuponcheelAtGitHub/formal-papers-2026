@@ -2,8 +2,8 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Adam Piaseczny, Md Kamran Chowdhury
    Shisher, Shiqiang Wang, Christopher G. Brinton, "Distributed Learning with Selective State
-   Space Models: Architecture-Aware Convergence Analysis", arXiv:2610.02659 (v1),
-   https://arxiv.org/abs/2610.02659v1. Original paper copyright (c) 2026 the author(s), licensed
+   Space Models: Architecture-Aware Convergence Analysis", arXiv:2610.02659 (v2),
+   https://arxiv.org/abs/2610.02659v2. Original paper copyright (c) 2026 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
    statements and proofs translated and formalized in Lean 4; no endorsement by the original
@@ -24,7 +24,7 @@ import Papers.arxiv_2610_02659.SingleLayerSmoothness
 Single-layer polynomial envelope `M_R`, explicit `(1 - ρ)⁻²` gradient-moment and `(1 - ρ)⁻⁴`
 smoothness scaling bounds, and explicit-constant and `Asymptotics.IsBigO` single-layer FedAvg,
 FedProx, and one-step distributed learning rate corollaries from
-`arXiv:2610.02659v1`, proved under standard Lean axioms.
+`arXiv:2610.02659v2`, proved under standard Lean axioms.
 
 ## Main declarations
 
@@ -42,7 +42,7 @@ FedProx, and one-step distributed learning rate corollaries from
 
 ## Source correspondence
 
-Formalizes `arXiv:2610.02659v1`:
+Formalizes `arXiv:2610.02659v2`:
 - `section_files/theoretical_analysis.tex` lines 147–159.
 - `appendix.tex` lines 2573–2620 and 2874–2887.
 

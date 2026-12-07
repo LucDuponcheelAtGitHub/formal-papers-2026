@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Sebastian M. Cioabă, Abhay Jayarajan, M.
    Rajesh Kannan, Rahul Roy, "Maximizing the algebraic connectivity of graphs of given order and
-   size: a proof of a conjecture of Kolokolnikov", arXiv:2608.09879 (v1),
+   size: a proof of a conjecture of Kolokolnikov", arXiv:2608.09879 (v2),
    https://arxiv.org/abs/2608.09879. Original paper copyright (c) 2026 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -16,7 +16,7 @@ public import PaperLib.LinearAlgebra.Matrix.SchurComplement
 public import TauCeti.Analysis.Matrix.Eigenvalues.Interlacing
 
 /-!
-# Matrix Congruence, Inertia, Schur Complements, and Cauchy Interlacing (`arXiv:2608.09879v1`)
+# Matrix Congruence, Inertia, Schur Complements, and Cauchy Interlacing (`arXiv:2608.09879v2`)
 
 This module formalizes matrix congruence, the inertia triple `(i₊, i₋, i₀)` of a real symmetric
 (`IsHermitian`) matrix, Sylvester's law of inertia (`isCongruent_iff_matrixInertia_eq`), the

@@ -211,7 +211,7 @@ theorem PolynomialConservedQuantity.eval_apply {eta : SmoothForm I M (V →L[ℝ
 theorem PolynomialConservedQuantity.eval_zero {eta : SmoothForm I M (V →L[ℝ] V) 1} {d : ℕ}
     (p : PolynomialConservedQuantity I M eta d) (x : M) :
     p.eval 0 x = p.coeff 0 x := by
-  rw [PolynomialConservedQuantity.eval_apply, Finset.sum_eq_single (0 : Fin (d + 1))]
+  rw [PolynomialConservedQuantity.eval_apply p 0 x, Finset.sum_eq_single (0 : Fin (d + 1))]
   · simp
   · intro ι _ hι
     have hval : ι.1 ≠ 0 := fun h ↦ hι (Fin.ext h)

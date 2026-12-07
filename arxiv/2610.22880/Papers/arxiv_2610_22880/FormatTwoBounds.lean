@@ -17,9 +17,9 @@ import Mathlib.Topology.MetricSpace.ProperSpace
 import Mathlib.Topology.Order.Compact
 
 /-!
-# Format 2 (`\eqref{dang2}`) Bounds, Theorem 3, and Lemma 3
+# Format 2 (Eq. (22)) Bounds, Theorem 3, and Lemma 3
 
-Formalizes the first half of the Section 3 analysis of `\eqref{dang2}` in *Solving the Tikhonov
+Formalizes the first half of the Section 3 analysis of Eq. (22) in *Solving the Tikhonov
 Regularization of the Total Least Squares Problem by matrix simultaneous diagonalization via
 congruence* (`arXiv:2610.22880`), covering the upper bound `\lambda^* \le \lambda_{\min}(W_3, M_3)`,
 Lemma 2, bordered-pencil interlacing, Theorem 3, and
@@ -271,8 +271,8 @@ theorem format2_probOptVal_le_pencilMinEigenvalue {k s : ℕ} (hs : 0 < s)
   rw [← format2Obj_zero_left A₁ D₁ W₃ p q α M (t • z), probOptVal_def]
   exact csInf_le hbdd ⟨(0, t • z), rfl⟩
 
-/-- **Lemma 2 (`\label{L1}`, line 457)**: if `\lambda^* < \lambda_{\min}(W_3, M_3)` in
-`\eqref{dang2}`, then `\lambda^*` is attained on `\mathbb{R}^k \times \mathbb{R}^s`. -/
+/-- **Lemma 2 (`13-03-26.tex:457`)**: if `\lambda^* < \lambda_{\min}(W_3, M_3)` in
+Eq. (22), then `\lambda^*` is attained on `\mathbb{R}^k \times \mathbb{R}^s`. -/
 theorem lemma2_attained_of_optVal_lt {k s : ℕ} (hs : 0 < s)
     {A₁ D₁ : Matrix (Fin k) (Fin k) ℝ} (hD₁ : D₁.PosDef)
     {W₃ : Matrix (Fin s) (Fin s) ℝ} (hW₃ : W₃.IsSymm) (p : Fin k → ℝ) (q : Fin s → ℝ) (α : ℝ)
@@ -467,7 +467,7 @@ theorem hbar_pencilMinEigenvalue_le {s : ℕ} (hs : 0 < s)
   rw [hbarMat_def, mbarMat_def]
   exact hM₃.pencilMinEigenvalue_blockBorder_le hW₃ q α
 
-/-- **Theorem 3 (`\label{mainthm1}`, line 488)**: if
+/-- **Theorem 3 (`13-03-26.tex:488`)**: if
 `\lambda_{\min}(\bar{H}, \bar{M}) < \lambda_{\min}(W_3, M_3)`, then
 `\lambda^* \le \lambda_{\min}(\bar{H}, \bar{M})` and `\lambda^*` is attained. -/
 theorem theorem3_attained_of_hbar_lt {k s : ℕ} (hs : 0 < s)

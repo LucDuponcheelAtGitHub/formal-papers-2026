@@ -48,7 +48,7 @@ generalised solutions, the maximal existence horizon, and the `C^0` blow-up alte
 See `Papers/arxiv_2610_22189/README.md` (`## Formalization Notes`).
 -/
 
-@[expose] public section
+public section
 
 noncomputable section
 
@@ -871,7 +871,7 @@ theorem IsGeneralisedSolutionOn.glue {n₁ n₂ nU : ℕ}
           hsh_int _ hτT₁.le (hitM_le hlam m hz t) fun s hs ↦ charM_mem_ge hlam m hz hs]
 
 /-- Maximal existence horizon `t_{max} ∈ ℝ≥0∞` of generalised solutions. -/
-def maximalExistenceTime {n₁ n₂ nU : ℕ}
+@[expose] def maximalExistenceTime {n₁ n₂ nU : ℕ}
     (lam : Fin 4 → ℝ)
     (F : (FrBDIdx n₁ n₂ → ℝ) → (Fin 8 → ℝ) → ℝ → (FrBDIdx n₁ n₂ → ℝ))
     (Gsrc : (FrBDIdx n₁ n₂ → ℝ) → (Fin 8 → ℝ) → ℝ → (Fin 8 → ℝ))

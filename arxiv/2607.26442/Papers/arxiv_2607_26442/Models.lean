@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Velimir Todorovski, Kwang Hak Kim,
    Alessandro Astolfi, Miroslav Krstic, "Global Exponential Stabilization of the Kinematic
-   Bicycle Model of a Car in Polar Coordinates", arXiv:2607.26442 (v1),
+   Bicycle Model of a Car in Polar Coordinates", arXiv:2607.26442 (v2),
    https://arxiv.org/abs/2607.26442. Original paper copyright (c) 2026 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -24,7 +24,7 @@ import Mathlib.Analysis.SpecialFunctions.Trigonometric.ArctanDeriv
 # Kinematic Bicycle Models in Cartesian and Polar Coordinates
 
 Formalizes Section 2 of *Global Exponential Stabilization of the Kinematic Bicycle Model of a Car
-in Polar Coordinates* (`arXiv:2607.26442v1`): the Cartesian kinematic bicycle ODE, the polar
+in Polar Coordinates* (`arXiv:2607.26442v2`): the Cartesian kinematic bicycle ODE, the polar
 coordinate transformation and its inverse, the polar kinematic bicycle ODE on
 $\mathcal{S} = \{\rho > 0\} \times \mathbb{R}^3$, the norm $|(\rho, \xi)|_{\mathcal{S}}$, and the
 ODE equivalence between the Cartesian and polar representations.
@@ -46,7 +46,7 @@ ODE equivalence between the Cartesian and polar representations.
 
 ## Source correspondence
 
-- Source: `CDC_Bicycle_Version2.tex` (`arXiv:2607.26442v1`),
+- Source: `CDC_Bicycle_Version2.tex` (`arXiv:2607.26442v2`),
   Section 2:
   - : `cartesianBicycleWheelField`, `cartesianBicycleField`.
   - : `cartesianToPolar`, `polarToCartesian`.

@@ -2,7 +2,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Fernando Martin-Maroto, Nabil Abderrahaman,
    Gonzalo G. de Polavieja, "Beyond ECE: Calibrated Size Ratio, Risk Assessment, and
-   Confidence-Weighted Metrics", arXiv:2605.01796 (v1), https://arxiv.org/abs/2605.01796v1.
+   Confidence-Weighted Metrics", arXiv:2605.01796 (v2), https://arxiv.org/abs/2605.01796v2.
    Original paper copyright (c) 2026 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -19,7 +19,7 @@ import Mathlib.Algebra.MvPolynomial.Funext
 # Confidence-Weighted Accuracy and Confusion-Matrix Metrics
 
 Algebraic, covariance, calibration, and asymptotic properties of confidence-weighted accuracy
-(`cwA`) and confidence-weighted confusion-matrix metrics (`arXiv:2605.01796v1`):
+(`cwA`) and confidence-weighted confusion-matrix metrics (`arXiv:2605.01796v2`):
 
 - Accuracy gain (`accuracyGain`), generic confusion-metric lifting (`cwMetric`), and
   confidence-weighted precision (`cwPrecision`), recall (`cwRecall`), specificity (`cwSpecificity`),

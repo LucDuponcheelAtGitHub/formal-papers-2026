@@ -14,16 +14,18 @@ sources:
       - "Jérôme Bolte"
       - "Edouard Pauwels"
       - "Cheik Traoré"
-    id: "https://arxiv.org/abs/2603.26503v1"
+    id: "https://arxiv.org/abs/2603.26503"
     type: "article"
     relationship: "formalizes"
     license: "CC-BY-4.0"
     license_url: "https://creativecommons.org/licenses/by/4.0/"
     author_endorsement: "not-contacted"
     year: 2026
-    url: "https://arxiv.org/abs/2603.26503v1"
+    url: "https://arxiv.org/abs/2603.26503"
     source_category: "arxiv"
-    arxiv: "2603.26503v1"
+    arxiv: "2603.26503"
+    arxiv_version: "v2"
+    updated_date: "2026-04-22"
     venue: "arXiv math.OC"
 
 related_formalizations:
@@ -42,9 +44,9 @@ automation:
 
 status:
   axioms:
-    - "propext"
-    - "Classical.choice"
-    - "Quot.sound"
+    - propext
+    - Classical.choice
+    - Quot.sound
   sorry_count: 0
   sorry_in_definitions: 0
 

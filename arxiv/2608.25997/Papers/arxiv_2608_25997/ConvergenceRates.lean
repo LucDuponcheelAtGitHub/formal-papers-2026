@@ -19,24 +19,22 @@ import Mathlib.Analysis.SpecialFunctions.Pow.Asymptotics
 /-!
 # Hellinger and 1-Wasserstein Convergence Rates of the Laplace NPMLE
 
-Formalizes the convergence rate results of Section 5 (`\label{sec:rate}`) and Appendix C
-(`\label{app:rate}`) of Yifei Xiong, Nianqiao Phyllis Ju, and Vinayak Rao, "Statistical Properties
-of Nonparametric MLE under Laplace Noise" (`arXiv:2608.25997`) under standard Lean axioms:
+Formalizes the convergence rate results of Section 5 and Appendix C of Yifei Xiong,
+Nianqiao Phyllis Ju, and Vinayak Rao, "Statistical Properties of Nonparametric MLE under Laplace
+Noise" (`arXiv:2608.25997`) under standard Lean axioms:
 
-1. **Hellinger convergence rate (`\label{thm:direct-rate}`, `\label{eq:direct-rate}`)**:
+1. **Hellinger convergence rate (Theorem 5.1, Eq. (16))**:
    `hellingerRate`, `hellingerDist_npmle_isBigOInProbability_uniform`,
    `hellingerDist_npmle_isBigOInProbability_pnat`,
    `hellingerDist_npmle_isBigOInProbabilityAt`.
-2. **Privatized $L^1$ density rate and 1-Wasserstein rate (`\label{cor:w1-rate}`,
-   `\label{eq:w1-rate}`)**:
+2. **Privatized $L^1$ density rate and 1-Wasserstein rate (Corollary 5.2, Eq. (17))**:
    `l1DensityDist_npmle_isBigOInProbability_uniform`,
    `l1DensityDist_npmle_isBigOInProbability_pnat`,
    `l1DensityDist_npmle_isBigOInProbabilityAt`,
    `w1Dist_npmle_isBigOInProbabilityAt`,
    `w1Dist_npmle_isBigOInProbabilityAt_expanded`,
    `w1Dist_npmle_isBigOInProbabilityAt_fixed`.
-3. **Growing privacy noise scale and consistency boundary (`\label{cor:b-growth}`,
-   `\label{eq:w1-rate-bn}`, `\label{eq:b-sufficient}`)**:
+3. **Growing privacy noise scale and consistency boundary (Corollary 5.3, Eq. (18), Eq. (19))**:
    `w1Dist_npmle_isBigOInProbabilityAt_growing`,
    `tendsto_inProbability_w1Dist_npmle_of_b_growth`,
    `tendsto_inProbability_w1Dist_npmle_of_privacyBudget`,
@@ -50,10 +48,9 @@ of Nonparametric MLE under Laplace Noise" (`arXiv:2608.25997`) under standard Le
 ## Source correspondence
 
 * `main.tex` (`arXiv:2608.25997`, `CC BY 4.0`):
-  - `\label{thm:direct-rate}`, `\label{eq:direct-rate}` (L539–545, L1399–1445).
-  - `\label{cor:w1-rate}`, `\label{eq:w1-rate}` (L555–589).
-  - `\label{cor:b-growth}`, `\label{eq:w1-rate-bn}`, `\label{eq:b-sufficient}` (L594–608,
-    L1449–1466).
+  - Theorem 5.1, Eq. (16) (L539–545, L1399–1445).
+  - Corollary 5.2, Eq. (17) (L555–589).
+  - Corollary 5.3, Eq. (18), Eq. (19) (L594–608, L1449–1466).
 
 ## Formalization notes
 
@@ -74,7 +71,7 @@ namespace Papers.arxiv_2608_25997
 section RateDefinitions
 
 /-- Hellinger convergence rate `r_n(a, b) = (1 + a / b)^(1/4) * exp (a / (2 * b)) * n^(-3/8)`
-from `\label{thm:direct-rate}` (`\label{eq:direct-rate}`, `\label{eq:w1-rate}`). -/
+from Theorem 5.1 (Eq. (16), Eq. (17)). -/
 def hellingerRate (a b : ℝ) (n : ℕ) : ℝ :=
   (1 + a / b) ^ (1 / 4 : ℝ) * Real.exp (a / (2 * b)) * (n : ℝ) ^ (-3 / 8 : ℝ)
 
@@ -117,12 +114,12 @@ theorem npmleAt_of_pos {a b : ℝ} (ha : 0 ≤ a) (hb : 0 < b)
 
 end RateDefinitions
 
-/-! ### 2. Hellinger convergence rate (`thm:direct-rate`, `eq:direct-rate`) -/
+/-! ### 2. Hellinger convergence rate (Theorem 5.1, Eq. (16)) -/
 
 section HellingerRate
 
-/-- Uniform non-asymptotic Hellinger `O_p(r_n)` tail control (`\label{thm:direct-rate}`,
-`\label{eq:direct-rate}`): for every `ε > 0`, there is `M > 0` independent of `(n, a, b, g₀)`
+/-- Uniform non-asymptotic Hellinger `O_p(r_n)` tail control (Theorem 5.1, Eq. (16)):
+for every `ε > 0`, there is `M > 0` independent of `(n, a, b, g₀)`
 such that for all `n ≥ 1`, `a ≥ 0`, `b > 0`, and `g₀ ∈ 𝒫([-a, a])`,
 `P(M · |r_n| < |H(m_{npmle(X)}, m_{g₀})|) ≤ ε`. -/
 theorem hellingerDist_npmle_isBigOInProbability_uniform :
@@ -158,7 +155,7 @@ theorem hellingerDist_npmle_isBigOInProbability_uniform :
     _ = ε := by field_simp [hC_pos.ne', hε.ne']
 
 /-- Uniform `IsBigOInProbability` over all positive sample sizes `n : ℕ+` for Hellinger error
-(`\label{thm:direct-rate}`, `\label{eq:direct-rate}`). -/
+(Theorem 5.1, Eq. (16)). -/
 theorem hellingerDist_npmle_isBigOInProbability_pnat {a b : ℝ} (ha : 0 ≤ a) (hb : 0 < b)
     (g₀ : MeasureTheory.WassersteinIcc 1 (-a) a) :
     IsBigOInProbability
@@ -169,7 +166,7 @@ theorem hellingerDist_npmle_isBigOInProbability_pnat {a b : ℝ} (ha : 0 ≤ a) 
   obtain ⟨M, hM, htail⟩ := hellingerDist_npmle_isBigOInProbability_uniform ε hε
   exact ⟨M, hM, fun n ↦ htail n.pos ha hb g₀⟩
 
-/-- **Theorem (`\label{thm:direct-rate}`, `\label{eq:direct-rate}`)**:
+/-- **Theorem (Theorem 5.1, Eq. (16))**:
 for `(a, b, g₀)` with `0 ≤ a`, `0 < b`, and `g₀ ∈ 𝒫([-a, a])`,
 `H(m_{npmle(X)}, m_{g₀}) = O_p((1 + a/b)^(1/4) e^{a/(2b)} n^{-3/8})` along `Filter.atTop`. -/
 theorem hellingerDist_npmle_isBigOInProbabilityAt {a b : ℝ} (ha : 0 ≤ a) (hb : 0 < b)
@@ -186,12 +183,12 @@ theorem hellingerDist_npmle_isBigOInProbabilityAt {a b : ℝ} (ha : 0 ≤ a) (hb
 
 end HellingerRate
 
-/-! ### 3. Privatized $L^1$ rate and 1-Wasserstein rate (`cor:w1-rate`, `eq:w1-rate`) -/
+/-! ### 3. Privatized $L^1$ rate and 1-Wasserstein rate (Corollary 5.2, Eq. (17)) -/
 
 section WassersteinRate
 
 /-- Uniform non-asymptotic $L^1$ privatized-density `O_p(r_n)` tail control
-(`\label{cor:w1-rate}`). -/
+(Corollary 5.2). -/
 theorem l1DensityDist_npmle_isBigOInProbability_uniform :
     ∀ ε : ℝ, 0 < ε → ∃ M : ℝ, 0 < M ∧ ∀ {n : ℕ} (hn : 0 < n) {a b : ℝ} (ha : 0 ≤ a)
       (hb : 0 < b) (g₀ : MeasureTheory.WassersteinIcc 1 (-a) a),
@@ -218,7 +215,7 @@ theorem l1DensityDist_npmle_isBigOInProbability_uniform :
   exact lt_of_mul_lt_mul_left hlt hc_pos.le
 
 /-- Uniform `IsBigOInProbability` over `n : ℕ+` for the privatized density $L^1$ error
-(`\label{cor:w1-rate}`). -/
+(Corollary 5.2). -/
 theorem l1DensityDist_npmle_isBigOInProbability_pnat {a b : ℝ} (ha : 0 ≤ a) (hb : 0 < b)
     (g₀ : MeasureTheory.WassersteinIcc 1 (-a) a) :
     IsBigOInProbability
@@ -230,7 +227,7 @@ theorem l1DensityDist_npmle_isBigOInProbability_pnat {a b : ℝ} (ha : 0 ≤ a) 
   exact ⟨M, hM, fun n ↦ htail n.pos ha hb g₀⟩
 
 /-- Asymptotic $L^1$ convergence rate for the privatized observation density
-(`\label{cor:w1-rate}`): `‖m_{npmle(X)} - m_{g₀}‖₁ = O_p((1 + a/b)^(1/4) e^{a/(2b)} n^{-3/8})`. -/
+(Corollary 5.2): `‖m_{npmle(X)} - m_{g₀}‖₁ = O_p((1 + a/b)^(1/4) e^{a/(2b)} n^{-3/8})`. -/
 theorem l1DensityDist_npmle_isBigOInProbabilityAt {a b : ℝ} (ha : 0 ≤ a) (hb : 0 < b)
     (g₀ : MeasureTheory.WassersteinIcc 1 (-a) a) :
     IsBigOInProbabilityAt atTop
@@ -378,7 +375,7 @@ private lemma tendsto_hellingerRate_zero {a b : ℝ} :
   simpa [mul_zero] using h1.const_mul
     ((1 + a / b) ^ (1 / 4 : ℝ) * Real.exp (a / (2 * b)))
 
-/-- **Corollary (`\label{cor:w1-rate}`, `\label{eq:w1-rate}`)**:
+/-- **Corollary (Corollary 5.2, Eq. (17))**:
 for `0 ≤ a`, `0 < b`, and `g₀ ∈ 𝒫([-a, a])`,
 `W₁(npmle(X), g₀) = O_p(a * r_n + b * √(r_n * log (1 / r_n)))` where
 `r_n = (1 + a/b)^(1/4) e^{a/(2b)} n^{-3/8}`. -/
@@ -423,7 +420,7 @@ private lemma sqrt_rpow_neg_three_eighths {n : ℕ} (hn : 1 ≤ n) :
   rw [Real.sqrt_eq_rpow, ← Real.rpow_mul hn_pos.le]
   norm_num
 
-/-- Expanded 1-Wasserstein convergence rate (`\label{cor:w1-rate}`):
+/-- Expanded 1-Wasserstein convergence rate (Corollary 5.2):
 `W₁(npmle(X), g₀) = O_p(a(1+a/b)^{1/4} e^{a/(2b)} n^{-3/8} +
 b(1+a/b)^{1/8} e^{a/(4b)} n^{-3/16} √(log n))`. -/
 theorem w1Dist_npmle_isBigOInProbabilityAt_expanded {a b : ℝ} (ha : 0 ≤ a) (hb : 0 < b)
@@ -478,7 +475,7 @@ theorem w1Dist_npmle_isBigOInProbabilityAt_expanded {a b : ℝ} (ha : 0 ≤ a) (
   rw [abs_of_nonneg hr_nn, abs_of_nonneg hs_nn, one_mul, hfirst]
   exact add_le_add le_rfl ((mul_le_mul_of_nonneg_left hsqrt_le hb.le).trans_eq (by ring))
 
-/-- Fixed-`(a, b)` leading-order 1-Wasserstein convergence rate (`\label{cor:w1-rate}`):
+/-- Fixed-`(a, b)` leading-order 1-Wasserstein convergence rate (Corollary 5.2):
 `W₁(npmle(X), g₀) = O_p(n^{-3/16} √(log n))`. -/
 theorem w1Dist_npmle_isBigOInProbabilityAt_fixed {a b : ℝ} (ha : 0 ≤ a) (hb : 0 < b)
     (g₀ : MeasureTheory.WassersteinIcc 1 (-a) a) :
@@ -540,11 +537,11 @@ theorem w1Dist_npmle_isBigOInProbabilityAt_fixed {a b : ℝ} (ha : 0 ≤ a) (hb 
 
 end WassersteinRate
 
-/-! ### 4. Growing privacy scale and consistency boundary (`cor:b-growth`) -/
+/-! ### 4. Growing privacy scale and consistency boundary (Corollary 5.3) -/
 
 section GrowingScale
 
-/-- **Corollary (`\label{cor:b-growth}`, `\label{eq:w1-rate-bn}`)**:
+/-- **Corollary (Corollary 5.3, Eq. (18))**:
 for fixed `a > 0`, `g₀ ∈ 𝒫([-a, a])`, and a positive nondecreasing sequence `b_n`,
 `W₁(npmle(X), g₀) = O_p(a n^{-3/8} + b_n n^{-3/16} √(log n))` along `Filter.atTop`. -/
 theorem w1Dist_npmle_isBigOInProbabilityAt_growing {a : ℝ} (ha : 0 < a) {b : ℕ → ℝ}
@@ -647,7 +644,7 @@ theorem w1Dist_npmle_isBigOInProbabilityAt_growing {a : ℝ} (ha : 0 < a) {b : �
   rw [abs_of_nonneg hr_nn, abs_of_nonneg hs_nn, mul_add]
   exact add_le_add h1 h2
 
-/-- **Consistency in probability (`\label{cor:b-growth}`, `\label{eq:b-sufficient}`)**:
+/-- **Consistency in probability (Corollary 5.3, Eq. (19))**:
 under `a > 0`, `b_n > 0` nondecreasing, and `b_n = o(n^{3/16} (log n)^{-1/2})`,
 `W₁(npmle(X), g₀) → 0` in probability for every `g₀ ∈ 𝒫([-a, a])`. -/
 theorem tendsto_inProbability_w1Dist_npmle_of_b_growth {a : ℝ} (ha : 0 < a) {b : ℕ → ℝ}
@@ -708,7 +705,7 @@ theorem tendsto_inProbability_w1Dist_npmle_of_b_growth {a : ℝ} (ha : 0 < a) {b
   rw [Real.dist_eq, sub_zero, abs_of_nonneg measureReal_nonneg]
   exact hlt_δ
 
-/-- Privacy-budget reformulation (`\label{cor:b-growth}`, L607): if `ε_n = 2a / b_n` is positive,
+/-- Privacy-budget reformulation (Corollary 5.3): if `ε_n = 2a / b_n` is positive,
 nonincreasing, and `n^{-3/16} (log n)^{1/2} = o(ε_n)`, then `W₁(npmle(X), g₀) → 0` in
 probability. -/
 theorem tendsto_inProbability_w1Dist_npmle_of_privacyBudget {a : ℝ} (ha : 0 < a) {b : ℕ → ℝ}
@@ -755,8 +752,8 @@ private lemma pos_and_monotone_shiftZero {b : ℕ → ℝ} (hb_pos : ∀ n, 0 < 
       simp only [hm, ↓reduceIte, hn]
       exact hb_mono (Nat.one_le_iff_ne_zero.mpr hm) (Nat.one_le_iff_ne_zero.mpr hn) hmn
 
-/-- Growing-scale 1-Wasserstein rate (`\label{cor:b-growth}`, `\label{eq:w1-rate-bn}`) when
-`b_n` is positive and nondecreasing on `n ≥ 1` (matching `b_1` in `main.tex` L1456). -/
+/-- Growing-scale 1-Wasserstein rate (Corollary 5.3, Eq. (18)) when
+`b_n` is positive and nondecreasing on `n ≥ 1`. -/
 theorem w1Dist_npmle_isBigOInProbabilityAt_growing_of_monotoneOn {a : ℝ} (ha : 0 < a)
     {b : ℕ → ℝ} (hb_pos : ∀ n, 0 < b n) (hb_mono : MonotoneOn b (Set.Ici 1))
     (g₀ : MeasureTheory.WassersteinIcc 1 (-a) a) :
@@ -778,7 +775,7 @@ theorem w1Dist_npmle_isBigOInProbabilityAt_growing_of_monotoneOn {a : ℝ} (ha :
   simp only [npmleAt_of_pos _ _ _ hpos, hb_eq] at htn
   simpa only [npmleAt_of_pos _ _ _ hpos] using htn
 
-/-- Consistency in probability (`\label{cor:b-growth}`, `\label{eq:b-sufficient}`) when
+/-- Consistency in probability (Corollary 5.3, Eq. (19)) when
 `b_n` is positive and nondecreasing on `n ≥ 1`. -/
 theorem tendsto_inProbability_w1Dist_npmle_of_b_growth_of_monotoneOn {a : ℝ} (ha : 0 < a)
     {b : ℕ → ℝ} (hb_pos : ∀ n, 0 < b n) (hb_mono : MonotoneOn b (Set.Ici 1))
@@ -803,7 +800,7 @@ theorem tendsto_inProbability_w1Dist_npmle_of_b_growth_of_monotoneOn {a : ℝ} (
   have hb_eq' : (if n = 0 then b 1 else b n) = b n := ite_eq_right (fun h ↦ by omega)
   simp only [npmleAt_of_pos _ _ _ hpos, hb_eq']
 
-/-- Unconditional non-degenerate joint-hypothesis witness for `\label{cor:b-growth}`
+/-- Unconditional non-degenerate joint-hypothesis witness for Corollary 5.3
 (`tendsto_inProbability_w1Dist_npmle_of_b_growth` and
 `tendsto_inProbability_w1Dist_npmle_of_privacyBudget`) using `a = 1`, the Section 6 schedule
 `b n = ((n + 1 : ℝ) / 50) ^ (1 / 8 : ℝ)`, and `g₀ = uniform [-1, 1]`. -/
@@ -911,9 +908,9 @@ theorem monotoneOn_b_iff_antitoneOn_privacyBudget {a : ℝ} (ha : 0 < a) {b : �
     fun hε _ hm _ hn hmn ↦
       (div_le_div_iff_of_pos_left h2a (hb_pos _) (hb_pos _)).mp (hε hm hn hmn)⟩
 
-/-- Exact equivalence between the noise-scale growth condition `\label{eq:b-sufficient}`
+/-- Exact equivalence between the noise-scale growth condition Eq. (19)
 `b n = o(n^{3/16} (log n)^{-1/2})` and the privacy-budget boundary condition
-`n^{-3/16} (log n)^{1/2} = o(2 * a / b n)` (`\label{cor:b-growth}`, L607) for `a > 0` and
+`n^{-3/16} (log n)^{1/2} = o(2 * a / b n)` (Corollary 5.3) for `a > 0` and
 `∀ n, 0 < b n`. -/
 theorem b_growth_iff_privacyBudget_growth {a : ℝ} (ha : 0 < a) {b : ℕ → ℝ}
     (hb_pos : ∀ n, 0 < b n) :
@@ -968,7 +965,7 @@ theorem monotoneOn_and_b_growth_iff_antitoneOn_and_privacyBudget_growth {a : ℝ
   (monotoneOn_b_iff_antitoneOn_privacyBudget ha hb_pos).and
     (b_growth_iff_privacyBudget_growth ha hb_pos)
 
-/-- Growing-scale 1-Wasserstein rate (`\label{cor:b-growth}`, `\label{eq:w1-rate-bn}`) when
+/-- Growing-scale 1-Wasserstein rate (Corollary 5.3, Eq. (18)) when
 `ε_n = 2a / b_n` is positive and nonincreasing on `n ≥ 1`. -/
 theorem w1Dist_npmle_isBigOInProbabilityAt_growing_of_antitoneOn {a : ℝ} (ha : 0 < a)
     {b : ℕ → ℝ} (hb_pos : ∀ n, 0 < b n)
@@ -982,7 +979,7 @@ theorem w1Dist_npmle_isBigOInProbabilityAt_growing_of_antitoneOn {a : ℝ} (ha :
   w1Dist_npmle_isBigOInProbabilityAt_growing_of_monotoneOn ha hb_pos
     ((monotoneOn_b_iff_antitoneOn_privacyBudget ha hb_pos).mpr hε_anti) g₀
 
-/-- Privacy-budget reformulation (`\label{cor:b-growth}`, L607) when `ε_n = 2a / b_n` is
+/-- Privacy-budget reformulation (Corollary 5.3) when `ε_n = 2a / b_n` is
 positive, nonincreasing on `n ≥ 1`, and `n^{-3/16} (log n)^{1/2} = o(ε_n)`. -/
 theorem tendsto_inProbability_w1Dist_npmle_of_privacyBudget_of_antitoneOn {a : ℝ} (ha : 0 < a)
     {b : ℕ → ℝ} (hb_pos : ∀ n, 0 < b n)
@@ -1043,8 +1040,8 @@ private lemma tendsto_inProbability_of_isNPMLE_congr {a : ℝ} (ha : 0 ≤ a) {b
       (npmleAt_of_pos ha (hb n) g₀ hpos X).symm
   simp only [h_eq]
 
-/-- Uniform non-asymptotic Hellinger `O_p(r_n)` tail control (`\label{thm:direct-rate}`,
-`\label{eq:direct-rate}`) for any estimator `gHat` satisfying `IsNPMLE`. -/
+/-- Uniform non-asymptotic Hellinger `O_p(r_n)` tail control (Theorem 5.1,
+Eq. (16)) for any estimator `gHat` satisfying `IsNPMLE`. -/
 theorem hellingerDist_isBigOInProbability_uniform_of_isNPMLE :
     ∀ ε : ℝ, 0 < ε → ∃ M : ℝ, 0 < M ∧ ∀ {n : ℕ}, 0 < n → ∀ {a b : ℝ}, 0 ≤ a → 0 < b →
       ∀ (g₀ : MeasureTheory.WassersteinIcc 1 (-a) a)
@@ -1060,8 +1057,8 @@ theorem hellingerDist_isBigOInProbability_uniform_of_isNPMLE :
   have h_eq : gHat = npmle hn ha hb := funext fun X ↦ npmle_eq_of_isNPMLE hn ha hb (hgHat X)
   simpa only [h_eq] using htail hn ha hb g₀
 
-/-- Uniform `IsBigOInProbability` over `n : ℕ+` for Hellinger error (`\label{thm:direct-rate}`,
-`\label{eq:direct-rate}`) for any estimator `gHat` satisfying `IsNPMLE`. -/
+/-- Uniform `IsBigOInProbability` over `n : ℕ+` for Hellinger error (Theorem 5.1,
+Eq. (16)) for any estimator `gHat` satisfying `IsNPMLE`. -/
 theorem hellingerDist_isBigOInProbability_pnat_of_isNPMLE {a b : ℝ} (ha : 0 ≤ a) (hb : 0 < b)
     (g₀ : MeasureTheory.WassersteinIcc 1 (-a) a)
     (gHat : (n : ℕ+) → (Fin (n : ℕ) → ℝ) → MeasureTheory.WassersteinIcc 1 (-a) a)
@@ -1074,7 +1071,7 @@ theorem hellingerDist_isBigOInProbability_pnat_of_isNPMLE {a b : ℝ} (ha : 0 �
   obtain ⟨M, hM, htail⟩ := hellingerDist_isBigOInProbability_uniform_of_isNPMLE ε hε
   exact ⟨M, hM, fun n ↦ htail n.pos ha hb g₀ (gHat n) (hgHat n)⟩
 
-/-- **Theorem (`\label{thm:direct-rate}`, `\label{eq:direct-rate}`)**:
+/-- **Theorem (Theorem 5.1, Eq. (16))**:
 for any estimator `gHat` satisfying `IsNPMLE` for `n > 0`,
 `H(m_{gHat_n(X)}, m_{g₀}) = O_p((1 + a/b)^(1/4) e^{a/(2b)} n^{-3/8})`. -/
 theorem hellingerDist_isBigOInProbabilityAt_of_isNPMLE {a b : ℝ} (ha : 0 ≤ a) (hb : 0 < b)
@@ -1091,7 +1088,7 @@ theorem hellingerDist_isBigOInProbabilityAt_of_isNPMLE {a b : ℝ} (ha : 0 ≤ a
     (hellingerDist_npmle_isBigOInProbabilityAt ha hb g₀)
 
 /-- Uniform non-asymptotic $L^1$ privatized-density `O_p(r_n)` tail control
-(`\label{cor:w1-rate}`) for any estimator `gHat` satisfying `IsNPMLE`. -/
+(Corollary 5.2) for any estimator `gHat` satisfying `IsNPMLE`. -/
 theorem l1DensityDist_isBigOInProbability_uniform_of_isNPMLE :
     ∀ ε : ℝ, 0 < ε → ∃ M : ℝ, 0 < M ∧ ∀ {n : ℕ}, 0 < n → ∀ {a b : ℝ}, 0 ≤ a → 0 < b →
       ∀ (g₀ : MeasureTheory.WassersteinIcc 1 (-a) a)
@@ -1106,7 +1103,7 @@ theorem l1DensityDist_isBigOInProbability_uniform_of_isNPMLE :
   simpa only [h_eq] using htail hn ha hb g₀
 
 /-- Uniform `IsBigOInProbability` over `n : ℕ+` for privatized density $L^1$ error
-(`\label{cor:w1-rate}`) for any estimator `gHat` satisfying `IsNPMLE`. -/
+(Corollary 5.2) for any estimator `gHat` satisfying `IsNPMLE`. -/
 theorem l1DensityDist_isBigOInProbability_pnat_of_isNPMLE {a b : ℝ} (ha : 0 ≤ a) (hb : 0 < b)
     (g₀ : MeasureTheory.WassersteinIcc 1 (-a) a)
     (gHat : (n : ℕ+) → (Fin (n : ℕ) → ℝ) → MeasureTheory.WassersteinIcc 1 (-a) a)
@@ -1118,7 +1115,7 @@ theorem l1DensityDist_isBigOInProbability_pnat_of_isNPMLE {a b : ℝ} (ha : 0 �
   obtain ⟨M, hM, htail⟩ := l1DensityDist_isBigOInProbability_uniform_of_isNPMLE ε hε
   exact ⟨M, hM, fun n ↦ htail n.pos ha hb g₀ (gHat n) (hgHat n)⟩
 
-/-- Asymptotic $L^1$ convergence rate for the privatized observation density (`\label{cor:w1-rate}`)
+/-- Asymptotic $L^1$ convergence rate for the privatized observation density (Corollary 5.2)
 for any estimator `gHat` satisfying `IsNPMLE` for `n > 0`. -/
 theorem l1DensityDist_isBigOInProbabilityAt_of_isNPMLE {a b : ℝ} (ha : 0 ≤ a) (hb : 0 < b)
     (g₀ : MeasureTheory.WassersteinIcc 1 (-a) a)
@@ -1131,7 +1128,7 @@ theorem l1DensityDist_isBigOInProbabilityAt_of_isNPMLE {a b : ℝ} (ha : 0 ≤ a
   isBigOInProbabilityAt_of_isNPMLE_congr ha (fun _ ↦ hb) g₀ (fun n hn X ↦ hgHat n hn X)
     (fun g ↦ l1DensityDist b g g₀) (l1DensityDist_npmle_isBigOInProbabilityAt ha hb g₀)
 
-/-- **Corollary (`\label{cor:w1-rate}`, `\label{eq:w1-rate}`)**:
+/-- **Corollary (Corollary 5.2, Eq. (17))**:
 for any estimator `gHat` satisfying `IsNPMLE` for `n > 0`,
 `W₁(gHat_n(X), g₀) = O_p(a * r_n + b * √(r_n * log (1 / r_n)))`. -/
 theorem w1Dist_isBigOInProbabilityAt_of_isNPMLE {a b : ℝ} (ha : 0 ≤ a) (hb : 0 < b)
@@ -1146,7 +1143,7 @@ theorem w1Dist_isBigOInProbabilityAt_of_isNPMLE {a b : ℝ} (ha : 0 ≤ a) (hb :
   isBigOInProbabilityAt_of_isNPMLE_congr ha (fun _ ↦ hb) g₀ (fun n hn X ↦ hgHat n hn X)
     (fun g ↦ dist g g₀) (w1Dist_npmle_isBigOInProbabilityAt ha hb g₀)
 
-/-- Expanded 1-Wasserstein convergence rate (`\label{cor:w1-rate}`) for any estimator `gHat`
+/-- Expanded 1-Wasserstein convergence rate (Corollary 5.2) for any estimator `gHat`
 satisfying `IsNPMLE` for `n > 0`. -/
 theorem w1Dist_isBigOInProbabilityAt_expanded_of_isNPMLE {a b : ℝ} (ha : 0 ≤ a) (hb : 0 < b)
     (g₀ : MeasureTheory.WassersteinIcc 1 (-a) a)
@@ -1162,7 +1159,7 @@ theorem w1Dist_isBigOInProbabilityAt_expanded_of_isNPMLE {a b : ℝ} (ha : 0 ≤
   isBigOInProbabilityAt_of_isNPMLE_congr ha (fun _ ↦ hb) g₀ (fun n hn X ↦ hgHat n hn X)
     (fun g ↦ dist g g₀) (w1Dist_npmle_isBigOInProbabilityAt_expanded ha hb g₀)
 
-/-- Fixed-`(a, b)` leading-order 1-Wasserstein convergence rate (`\label{cor:w1-rate}`):
+/-- Fixed-`(a, b)` leading-order 1-Wasserstein convergence rate (Corollary 5.2):
 `W₁(gHat_n(X), g₀) = O_p(n^{-3/16} √(log n))` for any `gHat` satisfying `IsNPMLE` for `n > 0`. -/
 theorem w1Dist_isBigOInProbabilityAt_fixed_of_isNPMLE {a b : ℝ} (ha : 0 ≤ a) (hb : 0 < b)
     (g₀ : MeasureTheory.WassersteinIcc 1 (-a) a)
@@ -1175,7 +1172,7 @@ theorem w1Dist_isBigOInProbabilityAt_fixed_of_isNPMLE {a b : ℝ} (ha : 0 ≤ a)
   isBigOInProbabilityAt_of_isNPMLE_congr ha (fun _ ↦ hb) g₀ (fun n hn X ↦ hgHat n hn X)
     (fun g ↦ dist g g₀) (w1Dist_npmle_isBigOInProbabilityAt_fixed ha hb g₀)
 
-/-- Growing-scale 1-Wasserstein rate (`\label{cor:b-growth}`, `\label{eq:w1-rate-bn}`) for any
+/-- Growing-scale 1-Wasserstein rate (Corollary 5.3, Eq. (18)) for any
 `gHat` satisfying `IsNPMLE` for `n > 0` under `Monotone b`. -/
 theorem w1Dist_isBigOInProbabilityAt_growing_of_isNPMLE {a : ℝ} (ha : 0 < a) {b : ℕ → ℝ}
     (hb_pos : ∀ n, 0 < b n) (hb_mono : Monotone b)
@@ -1190,7 +1187,7 @@ theorem w1Dist_isBigOInProbabilityAt_growing_of_isNPMLE {a : ℝ} (ha : 0 < a) {
   isBigOInProbabilityAt_of_isNPMLE_congr ha.le hb_pos g₀ hgHat (fun g ↦ dist g g₀)
     (w1Dist_npmle_isBigOInProbabilityAt_growing ha hb_pos hb_mono g₀)
 
-/-- Growing-scale 1-Wasserstein rate (`\label{cor:b-growth}`, `\label{eq:w1-rate-bn}`) for any
+/-- Growing-scale 1-Wasserstein rate (Corollary 5.3, Eq. (18)) for any
 `gHat` satisfying `IsNPMLE` for `n > 0` under `MonotoneOn b (Set.Ici 1)`. -/
 theorem w1Dist_isBigOInProbabilityAt_growing_of_monotoneOn_of_isNPMLE {a : ℝ} (ha : 0 < a)
     {b : ℕ → ℝ} (hb_pos : ∀ n, 0 < b n) (hb_mono : MonotoneOn b (Set.Ici 1))
@@ -1205,7 +1202,7 @@ theorem w1Dist_isBigOInProbabilityAt_growing_of_monotoneOn_of_isNPMLE {a : ℝ} 
   isBigOInProbabilityAt_of_isNPMLE_congr ha.le hb_pos g₀ hgHat (fun g ↦ dist g g₀)
     (w1Dist_npmle_isBigOInProbabilityAt_growing_of_monotoneOn ha hb_pos hb_mono g₀)
 
-/-- Consistency in probability (`\label{cor:b-growth}`, `\label{eq:b-sufficient}`) for any
+/-- Consistency in probability (Corollary 5.3, Eq. (19)) for any
 estimator `gHat` satisfying `IsNPMLE` for `n > 0` under `Monotone b`. -/
 theorem tendsto_inProbability_w1Dist_of_b_growth_of_isNPMLE {a : ℝ} (ha : 0 < a) {b : ℕ → ℝ}
     (hb_pos : ∀ n, 0 < b n) (hb_mono : Monotone b)
@@ -1221,7 +1218,7 @@ theorem tendsto_inProbability_w1Dist_of_b_growth_of_isNPMLE {a : ℝ} (ha : 0 < 
   tendsto_inProbability_of_isNPMLE_congr ha.le hb_pos g₀ hgHat
     (tendsto_inProbability_w1Dist_npmle_of_b_growth ha hb_pos hb_mono hb_small g₀ hε)
 
-/-- Consistency in probability (`\label{cor:b-growth}`, `\label{eq:b-sufficient}`) for any
+/-- Consistency in probability (Corollary 5.3, Eq. (19)) for any
 estimator `gHat` satisfying `IsNPMLE` for `n > 0` under `MonotoneOn b (Set.Ici 1)`. -/
 theorem tendsto_inProbability_w1Dist_of_b_growth_of_monotoneOn_of_isNPMLE {a : ℝ} (ha : 0 < a)
     {b : ℕ → ℝ} (hb_pos : ∀ n, 0 < b n) (hb_mono : MonotoneOn b (Set.Ici 1))
@@ -1237,7 +1234,7 @@ theorem tendsto_inProbability_w1Dist_of_b_growth_of_monotoneOn_of_isNPMLE {a : �
   tendsto_inProbability_of_isNPMLE_congr ha.le hb_pos g₀ hgHat
     (tendsto_inProbability_w1Dist_npmle_of_b_growth_of_monotoneOn ha hb_pos hb_mono hb_small g₀ hε)
 
-/-- Privacy-budget reformulation (`\label{cor:b-growth}`, L607) for any estimator `gHat`
+/-- Privacy-budget reformulation (Corollary 5.3) for any estimator `gHat`
 satisfying `IsNPMLE` for `n > 0` under global `Antitone (fun n ↦ 2 * a / b n)`. -/
 theorem tendsto_inProbability_w1Dist_of_privacyBudget_of_isNPMLE {a : ℝ} (ha : 0 < a) {b : ℕ → ℝ}
     (hb_pos : ∀ n, 0 < b n) (hε_anti : Antitone (fun n ↦ 2 * a / b n))
@@ -1254,7 +1251,7 @@ theorem tendsto_inProbability_w1Dist_of_privacyBudget_of_isNPMLE {a : ℝ} (ha :
   tendsto_inProbability_of_isNPMLE_congr ha.le hb_pos g₀ hgHat
     (tendsto_inProbability_w1Dist_npmle_of_privacyBudget ha hb_pos hε_anti hε_large g₀ hε)
 
-/-- Privacy-budget reformulation (`\label{cor:b-growth}`, L607) for any estimator `gHat`
+/-- Privacy-budget reformulation (Corollary 5.3) for any estimator `gHat`
 satisfying `IsNPMLE` for `n > 0` under `AntitoneOn (fun n ↦ 2 * a / b n) (Set.Ici 1)`. -/
 theorem tendsto_inProbability_w1Dist_of_privacyBudget_of_antitoneOn_of_isNPMLE {a : ℝ} (ha : 0 < a)
     {b : ℕ → ℝ} (hb_pos : ∀ n, 0 < b n)

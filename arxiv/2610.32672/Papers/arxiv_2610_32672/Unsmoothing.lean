@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: SeungJu Lee, "The Hardy-Littlewood
    asymptotic for prime pairs of fixed even difference from a uniform zeta-ratios conjecture",
-   arXiv:2610.32672, https://arxiv.org/abs/2610.32672. Original paper copyright (c) 2026 the
+   arXiv:2610.32672v2, https://arxiv.org/abs/2610.32672v2. Original paper copyright (c) 2026 the
    author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided
    without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
    Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
@@ -21,43 +21,42 @@ import Mathlib.MeasureTheory.Integral.IntervalIntegral.IntegrationByParts
 /-!
 # Removal of Prime Powers and Smoothing (§7 and Theorem 1.2)
 
-This module formalizes Section 7 (`\label{sec:unsmoothing}`) and `Theorem \ref{thm:smoothed}`
-(`(1.4)`--`(1.7)`) of SeungJu Lee, *The Hardy--Littlewood asymptotic for prime pairs of fixed even
-difference from a uniform zeta-ratios conjecture* (`arXiv:2610.32672`):
+This module formalizes Section 7 and `Theorem 1.2`
+(`(1.5)`--`(1.7)`) of SeungJu Lee, *The Hardy--Littlewood asymptotic for prime pairs of fixed even
+difference from a uniform zeta-ratios conjecture* (`arXiv:2610.32672v2`):
 
 1. **Proper prime-power removal (`abs_smoothed_vonMangoldt_sub_primePair_le`)**: bounds the
    contribution of proper prime powers `p^k` (`k ≥ 2`) to the smoothed correlation sum by
-   `O_{h, W}(x^{-1/2} (log x)^3)`, deducing `Theorem \ref{thm:smoothed}` (`(1.4)`--`(1.7)`)
-   from localized correlation estimates (`Proposition \ref{prop:localized}` and
-   `Proposition \ref{prop:localized-RH}`).
-2. **Integral unsmoothing (`Lemma \ref{lem:unsmooth}`)**: unconditionally deduces
+   `O_{h, W}(x^{-1/2} (log x)^3)`, deducing `Theorem 1.2` (`(1.5)`--`(1.7)`)
+   from localized correlation estimates (`Proposition 6.2` and
+   `Proposition 6.3`).
+2. **Integral unsmoothing (`Lemma 7.1`)**: unconditionally deduces
    `∑_{n ≤ y} c_n = S y + o(y)` for nonnegative sequences `(c_n)_{n ≥ 2}` from the smoothed
    asymptotic `∑_{n ≥ 2} (c_n / n) W(n / x)^2 = S ∫_0^∞ W(u)^2 du / u + o_{h, W}(1)` for all
    real `W ∈ C_c^∞((1, κ_h))`.
 
 ## Main declarations
 
-- `Papers.«arxiv-2610.32672».smoothedVonMangoldtSum`,
-  `Papers.«arxiv-2610.32672».smoothedPrimePairSum`: smoothed correlation sums `(1.4)` and `(1.7)`.
-- `Papers.«arxiv-2610.32672».abs_smoothed_vonMangoldt_sub_primePair_le`: proper prime-power
+- `Papers.arxiv_2610_32672.smoothedVonMangoldtSum`,
+  `Papers.arxiv_2610_32672.smoothedPrimePairSum`: smoothed correlation sums `(1.5)` and `(1.7)`.
+- `Papers.arxiv_2610_32672.abs_smoothed_vonMangoldt_sub_primePair_le`: proper prime-power
   bound `O_{h, W}(x^{-1/2} (log x)^3)`.
 - `Papers.arxiv_2610_32672.smoothed_primePair_asymptotic_of_localized`:
-  `Theorem \ref{thm:smoothed}` (`(1.7)`).
-- `Papers.«arxiv-2610.32672».tendsto_sum_div_self_of_smoothed_asymptotic`:
-  `Lemma \ref{lem:unsmooth}` (`(7.2)`).
+  `Theorem 1.2` (`(1.7)`).
+- `Papers.arxiv_2610_32672.tendsto_sum_div_self_of_smoothed_asymptotic`:
+  `Lemma 7.1` (`(7.2)`).
 
 ## Source correspondence
 
 - `prime_pairs_fixed_even_difference.tex`, Section 7
-  (`\label{sec:unsmoothing}`, `Lemma \ref{lem:unsmooth}`) and Section 1 (`\label{sec:main}`,
-  `Theorem \ref{thm:smoothed}`).
+  (`Lemma 7.1`) and Section 1 (`Theorem 1.2`).
 
 ## Formalization notes
 
 None.
 -/
 
-@[expose] public section
+public section
 
 open Complex Real Filter Set MeasureTheory Topology
 open scoped ArithmeticFunction.vonMangoldt BigOperators Interval
@@ -68,7 +67,7 @@ namespace Papers.arxiv_2610_32672
 /-! ### Smoothed Correlation Sums and Proper Prime-Power Removal -/
 
 /-- The smoothed von Mangoldt correlation sum `∑_{n ≥ 1} (Λ(n) Λ(n + h) / n) W(n / x)^2`. -/
-noncomputable def smoothedVonMangoldtSum (h : ℕ) (W : ℝ → ℝ) (x : ℝ) : ℝ :=
+@[expose] noncomputable def smoothedVonMangoldtSum (h : ℕ) (W : ℝ → ℝ) (x : ℝ) : ℝ :=
   ∑ n ∈ Finset.Icc 1 (Nat.floor (kappa h * x)),
     (Λ n * Λ (n + h) / (n : ℝ)) * W ((n : ℝ) / x) ^ 2
 
@@ -80,7 +79,7 @@ theorem smoothedVonMangoldtSum_def (h : ℕ) (W : ℝ → ℝ) (x : ℝ) :
 
 /-- The smoothed prime-pair sum `∑_{p, p + h prime} (log p log(p + h) / p) W(p / x)^2`
 in `(1.7)`. -/
-noncomputable def smoothedPrimePairSum (h : ℕ) (W : ℝ → ℝ) (x : ℝ) : ℝ :=
+@[expose] noncomputable def smoothedPrimePairSum (h : ℕ) (W : ℝ → ℝ) (x : ℝ) : ℝ :=
   ∑ n ∈ (Finset.Icc 1 (Nat.floor (kappa h * x))).filter
       (fun n ↦ Nat.Prime n ∧ Nat.Prime (n + h)),
     (Real.log n * Real.log (n + h) / (n : ℝ)) * W ((n : ℝ) / x) ^ 2
@@ -100,7 +99,7 @@ private lemma exists_sup_norm_of_isSmoothCompactWeight {h : ℕ} {W : ℝ → �
   refine ⟨max 1 M₀, by positivity, fun u ↦ ?_⟩
   simpa [Real.norm_eq_abs] using (hM₀ u).trans (le_max_right 1 M₀)
 
-/-- Proper prime-power bound (`§7`, proof of `Theorem \ref{thm:smoothed}`): for any `h ≥ 1` and
+/-- Proper prime-power bound (`§7`, proof of `Theorem 1.2`): for any `h ≥ 1` and
 `W ∈ C_c^∞((1, κ_h))`, the difference between `smoothedVonMangoldtSum h W x` and
 `smoothedPrimePairSum h W x` is `O_{h, W}(x^{-1/2} (log x)^3)` for `x ≥ 2`. -/
 theorem abs_smoothed_vonMangoldt_sub_primePair_le {h : ℕ} (hh : 1 ≤ h)
@@ -324,7 +323,7 @@ theorem abs_smoothed_vonMangoldt_sub_primePair_le {h : ℕ} (hh : 1 ≤ h)
                 mul_le_mul_of_nonneg_left hcub2 (by positivity)
             _ = C * x ^ (-(1 / 2 : ℝ)) * (Real.log x) ^ 3 := by dsimp only [C]; ring
 
-/-! ### `Theorem \ref{thm:smoothed}` (`(1.7)`) -/
+/-! ### `Theorem 1.2` (`(1.7)`) -/
 
 /-- **Theorem 1.2 (prime-pair case, `(1.7)`)**: whenever `0 < γ < 1/2` (which holds for
 `γ = Δ(ϑ) - ε` since `Δ(ϑ) < 7/8 - ϑ ≤ 3/8 < 1/2`, and for `γ = 7/8 - ϑ - ε` since `ϑ ≥ 1/2`),
@@ -387,7 +386,7 @@ theorem smoothed_primePair_asymptotic_of_localized {h : ℕ} (hh : 1 ≤ h)
     _ ≤ C₁ * x ^ (-γ) + C₂ * C_log * x ^ (-γ) := add_le_add (hbound₁ x hx) h2_bound
     _ = (C₁ + C₂ * C_log) * x ^ (-γ) := by ring
 
-/-! ### `Lemma \ref{lem:unsmooth}` (Integral Unsmoothing) -/
+/-! ### `Lemma 7.1` (Integral Unsmoothing) -/
 
 private lemma intervalIntegrable_sum_finset {ι : Type*} (s : Finset ι)
     (f : ι → ℝ → ℝ) (a b : ℝ) (hf : ∀ i ∈ s, IntervalIntegrable (f i) volume a b) :
@@ -562,7 +561,7 @@ private lemma exists_nonneg_weight_in_Ioo {h : ℕ} {lam : ℝ}
   · rw [hIoi1, hIoi2]; exact (one_lt_div hM_pos).mpr hK_gt_M
   · rw [hIoi1, hIoi2]; exact (div_lt_iff₀ hM_pos).mpr hK_lt_lamM
 
-/-- **Lemma 7.1 (`\label{lem:unsmooth}`)**: let `c_n ≥ 0` for `n ≥ 2` and `S ≥ 0`. Suppose that
+/-- **Lemma 7.1 (`(7.2)`)**: let `c_n ≥ 0` for `n ≥ 2` and `S ≥ 0`. Suppose that
 for every real `W ∈ C_c^∞((1, κ_h))`,
 `∑_{n ≥ 2} (c_n / n) W(n / x)^2 = S ∫_0^∞ W(u)^2 du / u + o_{h, W}(1)` as `x → ∞`.
 Then `∑_{2 ≤ n ≤ y} c_n = S y + o(y)` as `y → ∞`. -/

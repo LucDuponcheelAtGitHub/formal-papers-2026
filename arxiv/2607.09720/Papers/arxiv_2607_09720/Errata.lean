@@ -57,10 +57,10 @@ satisfying the standing assumptions of the corresponding results:
   - Section 2 L134–135 and Corollary (b), L140–142: `erratum_sec2_cor_b_counterexample`,
     `erratum_sec2_cor_b_sqc_counterexample`.
   - Section 3 Remark, L629–631: `erratum_sec3_remark_counterexample`.
-  - Section 3 Example `\label{Ex1}`, L665–670: `erratum_ex1_counterexample`.
-  - Section 3.1 Theorem `\label{inhomYBMEsol}`, L728 & L751–775:
+  - Section 3 Example 3.1, L665–670: `erratum_ex1_counterexample`.
+  - Section 3.1 Theorem 3.3, L728 & L751–775:
     `erratum_inhomYBMEsol_counterexample`.
-  - Section 3.1 Theorem `\label{YBME_nil_2}` (L878–921) and Corollary (L922–930):
+  - Section 3.1 Theorem 3.4 (L878–921) and Corollary 3.1 (L922–930):
     `erratum_ybme_nil_2_thm_counterexample`, `erratum_ybme_nil_2_cor_counterexample`.
 -/
 
@@ -298,27 +298,28 @@ satisfy both singular Sylvester consistency conditions `ex1A₁ * Y₁ + Y₁ * 
 `(1 - ex1A₁ * ex1A₁.pinv) * Y₁ * (1 - ex1A₁.pinv * ex1A₁) = 0` while failing the inclusion
 `(range ex1A₁.pinv)ᗮ ⊆ ker Y₁`. -/
 theorem erratum_sec3_remark_counterexample :
-    let Y₁ : Matrix (Fin 3) (Fin 3) ℂ := !![1, 0, 0; 0, -1, 0; 0, 0, 0]
-    let v : Fin 3 → ℂ := ![1, 0, 0]
     ex1A₁ ^ 2 = 0 ∧
+      let Y₁ : Matrix (Fin 3) (Fin 3) ℂ := !![1, 0, 0; 0, -1, 0; 0, 0, 0]
+      let v : Fin 3 → ℂ := ![1, 0, 0]
       ex1A₁ * Y₁ + Y₁ * ex1A₁ = 0 ∧
-      (1 - ex1A₁ * ex1A₁.pinv) * Y₁ * (1 - ex1A₁.pinv * ex1A₁) = 0 ∧
-      (∃ X₁ : Matrix (Fin 3) (Fin 3) ℂ, ex1A₁ * X₁ - X₁ * ex1A₁ = Y₁) ∧
-      (∀ w : Fin 3 → ℂ, (∃ u : Fin 3 → ℂ, ex1A₁.pinv *ᵥ u = w) → star w ⬝ᵥ v = 0) ∧
-      Y₁ *ᵥ v ≠ 0 := by
-  intro Y₁ v
-  have hY : Y₁ 1 0 = 0 ∧ Y₁ 1 1 = -Y₁ 0 0 ∧ Y₁ 1 2 = 0 ∧ Y₁ 2 0 = 0 ∧ Y₁ 2 2 = 0 := by
-    simp [Y₁]
-  obtain ⟨hacca1, hacca2⟩ := (ex1_acca Y₁).mpr hY
-  refine ⟨?_, hacca1, hacca2,
-    ⟨ex1A₁.pinv * Y₁ - ex1J * Y₁ * ex1A₁.pinv, ex1_particular_sol hY⟩, ?_, ?_⟩
+        (1 - ex1A₁ * ex1A₁.pinv) * Y₁ * (1 - ex1A₁.pinv * ex1A₁) = 0 ∧
+        (∃ X₁ : Matrix (Fin 3) (Fin 3) ℂ, ex1A₁ * X₁ - X₁ * ex1A₁ = Y₁) ∧
+        (∀ w : Fin 3 → ℂ, (∃ u : Fin 3 → ℂ, ex1A₁.pinv *ᵥ u = w) → star w ⬝ᵥ v = 0) ∧
+        Y₁ *ᵥ v ≠ 0 := by
+  refine ⟨?_, ?_⟩
   · ext i j; fin_cases i <;> fin_cases j <;>
       simp [sq, Matrix.mul_apply]
-  · refine (range_pinv_orthogonal_eq_ker_general ex1A₁ v).mpr ?_
-    ext i; fin_cases i <;> simp [v, mulVec, dotProduct]
-  · intro hv0
-    have h0 := congrFun hv0 0
-    simp [Y₁, v, mulVec, dotProduct, Fin.sum_univ_three] at h0
+  · intro Y₁ v
+    have hY : Y₁ 1 0 = 0 ∧ Y₁ 1 1 = -Y₁ 0 0 ∧ Y₁ 1 2 = 0 ∧ Y₁ 2 0 = 0 ∧ Y₁ 2 2 = 0 := by
+      simp [Y₁]
+    obtain ⟨hacca1, hacca2⟩ := (ex1_acca Y₁).mpr hY
+    refine ⟨hacca1, hacca2,
+      ⟨ex1A₁.pinv * Y₁ - ex1J * Y₁ * ex1A₁.pinv, ex1_particular_sol hY⟩, ?_, ?_⟩
+    · refine (range_pinv_orthogonal_eq_ker_general ex1A₁ v).mpr ?_
+      ext i; fin_cases i <;> simp [v, mulVec, dotProduct]
+    · intro hv0
+      have h0 := congrFun hv0 0
+      simp [Y₁, v, mulVec, dotProduct, Fin.sum_univ_three] at h0
 
 /-- Counterexample on `ex1A₁ = J₂(0) ⊕ 0` demonstrating that when `Y₁ 0 0 ≠ 0`, the truncated
 matrix omitting `Y₁ 0 0` and `Y₁ 0 2` neither equals `ex1A₁.pinv * Y₁ - ex1J * Y₁ * ex1A₁.pinv`

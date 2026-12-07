@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Zeyad Ahmed, Paul Sheridan, Michael
    McIsaac, Aitazaz A. Farooque, "Common TF-IDF variants arise as key components in the test
-   statistic of a penalized likelihood-ratio test for word burstiness", arXiv:2604.00672 (v1),
+   statistic of a penalized likelihood-ratio test for word burstiness", arXiv:2604.00672 (v2),
    https://arxiv.org/abs/2604.00672. Original paper copyright (c) 2026 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -23,7 +23,7 @@ import Mathlib.Tactic.Ring
 This module formalizes the penalized likelihood-ratio (PLR) test statistic
 $\lambda_i = -2(\ell_0(\hat{\theta}) - \ell_1(\hat{\boldsymbol{\alpha}}))$ and its exact and
 Stirling-approximated decompositions into TF–ICF and BTF–IDF components (Sections 5.1–5.2,
-Claim 3) of Ahmed, Sheridan, McIsaac, and Farooque (`arXiv:2604.00672v1`).
+Claim 3) of Ahmed, Sheridan, McIsaac, and Farooque (`arXiv:2604.00672v2`).
 
 ## Main declarations
 
@@ -53,7 +53,7 @@ Claim 3) of Ahmed, Sheridan, McIsaac, and Farooque (`arXiv:2604.00672v1`).
 
 ## Formalization Notes
 
-In Section 5.2 (`arXiv:2604.00672v1`, derivation of Claim 3), substituting
+In Section 5.2 (`arXiv:2604.00672v2`, derivation of Claim 3), substituting
 $\ell_1(\hat{\boldsymbol{\alpha}}) = \sum_{j=1}^d \ell(\hat{\boldsymbol{\alpha}} \mid d_j) +
 \log f(\hat{\alpha}_{0i}; \mu, \sigma^2)$ into $\lambda_i = -2(\ell_0(\hat{\theta}) -
 \ell_1(\hat{\boldsymbol{\alpha}}))$ omits the outer factor of $2$ on

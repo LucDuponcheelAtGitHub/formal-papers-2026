@@ -920,6 +920,11 @@ noncomputable def lucePermuton (f : ℝ → ℝ) (hf_meas : Measurable f)
   toMeasure := lucePermutonMeasure f
   isPermuton' := isPermuton_lucePermutonMeasure hf_meas hf_pos
 
+@[simp]
+lemma lucePermuton_toMeasure (f : ℝ → ℝ) (hf_meas : Measurable f)
+    (hf_pos : ∀ t ∈ Ico (0 : ℝ) 1, 0 < f t) :
+    (lucePermuton f hf_meas hf_pos).toMeasure = lucePermutonMeasure f := by rfl
+
 /-! ### 4. Conditional Density (Lemma 3.6) and Joint Density (Theorem 1.4(c)) -/
 
 /-- The conditional vertical law $\rho_f(x, y)\, dy$ on $[0, 1]$ from Lemma 3.6. -/

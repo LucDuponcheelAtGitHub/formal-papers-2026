@@ -1,25 +1,27 @@
-# Convergence of Differential Entropies -- II (`arXiv:2602.13493v1`)
+# Convergence of Differential Entropies -- II (`arXiv:2602.13493v2`)
+
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
 
 ## Source & Attribution
 
 - **Title**: *Convergence of Differential Entropies -- II*
 - **Author(s)**: Mahesh Godavarti
 - **Copyright**: Copyright © 2026 Mahesh Godavarti (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2602.13493 (`arXiv:2602.13493v1`); arXiv cs.IT (2026)
+- **Source**: https://arxiv.org/abs/2602.13493 (`arXiv:2602.13493v2`); arXiv cs.IT (2026)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` (`## Formalization Notes`) files are an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
 
 ## Scope
 
-Every definition, lemma, theorem, corollary, table criterion, and counterexample in `arXiv:2602.13493v1` is formalized and proved on canonical measure-theoretic and information-theoretic carriers:
+Every definition, lemma, theorem, corollary, table criterion, and counterexample in `arXiv:2602.13493v2` is formalized and proved on canonical measure-theoretic and information-theoretic carriers:
 
 - Differential entropy and Lebesgue probability densities on finite-dimensional real inner product spaces `E`: `InformationTheory.shannonDiffEntropy` and `InformationTheory.IsProbabilityDensity` from `PaperLib/InformationTheory/Entropy/Euclidean.lean`.
 - Uniform integrability, equi-integrability, tail concentration (`UI&T`), and Bochner–Vitali `L¹` convergence: `MeasureTheory.UniformIntegrable`, `MeasureTheory.UnifTight`, `MeasureTheory.TendstoInMeasure`, `MeasureTheory.IsEquiIntegrable`, `MeasureTheory.IsTailConcentrated`, and `MeasureTheory.IsUIAndTight` from `Mathlib` and `PaperLib/MeasureTheory/Function/{VitaliTightness,ValleePoussin}.lean`.
 
 ## Formalization Notes
 
-- **Table 2 (`\label{tab:roadmap}`, "Checkable criteria", second entry; `convergence_II_v28.tex:513-514` of `arXiv:2602.13493v1`) — additive-noise convolution criterion:** Under $f_n \to f$ in measure with $H(f)$ finite, Table 2 lists the checkable criterion $f_n = f_{X_n} * f_Z$, $\|f_Z\|_\infty < \infty$, $\sup_n \int |x|^\beta f_{X_n}(x)\,dx < \infty$, referencing Corollary 11, without stating a finite $\beta$-moment condition on the noise density $f_Z$. While $\|f_Z\|_\infty < \infty$ ensures the uniform upper bound $f_n \le \|f_Z\|_\infty$, reducing to Corollary 11 also requires $\sup_n \int |x|^\beta f_n(x)\,dx < \infty$, which needs $\int |z|^\beta f_Z(z)\,dz < \infty$.
+- **Table 2 (`\label{tab:roadmap}`, "Checkable criteria", second entry; `convergence_II_v28.tex:513-514` of `arXiv:2602.13493v2`) — additive-noise convolution criterion:** Under $f_n \to f$ in measure with $H(f)$ finite, Table 2 lists the checkable criterion $f_n = f_{X_n} * f_Z$, $\|f_Z\|_\infty < \infty$, $\sup_n \int |x|^\beta f_{X_n}(x)\,dx < \infty$, referencing Corollary 11, without stating a finite $\beta$-moment condition on the noise density $f_Z$. While $\|f_Z\|_\infty < \infty$ ensures the uniform upper bound $f_n \le \|f_Z\|_\infty$, reducing to Corollary 11 also requires $\sup_n \int |x|^\beta f_n(x)\,dx < \infty$, which needs $\int |z|^\beta f_Z(z)\,dz < \infty$.
   - **Counterexample to the literal table row:** `Papers.arxiv_2602_13493.convolution_without_noise_moment_counterexample` in `Papers/arxiv_2602_13493/ConvolutionCounterexample.lean` (proved under standard Lean axioms `propext`, `Classical.choice`, `Quot.sound`) constructs probability densities $f_{X_n}$ and $f_Z$ on $\mathbb{R}$ with $0 \le f_Z \le 1$, $H(f_Z) = 0$, and $\int |y|^\beta f_{X_n}(y)\,dy \le 1$ for every $\beta > 0$ and every $n$, such that $f_n = f_{X_n} * f_Z$ satisfies $0 \le f_n \le 1$ and $f_n \to f_Z$ almost everywhere, in $L^1$, and in measure, yet for every $n$ the entropy integral diverges ($\int_{\mathbb{R}} (-f_n \log f_n)\,dx = +\infty$), $f_n \log f_n \notin L^1$, and $\{f_n |\log f_n|\}$ is not UI&T.
   - **Sharp repaired theorem:** Adding the missing finite noise-moment hypothesis $\int \|z\|^\beta f_Z(z)\,dz < \infty$ (`Integrable (fun z ↦ ‖z‖ ^ β * f_Z z) volume`) restores the reduction to Corollary 11 and yields both finiteness of every $H(f_n)$ and $H(f_n) \to H(f)$, formalized as `Papers.arxiv_2602_13493.convolution_bounded_moment_entropy_tendsto` in `Papers/arxiv_2602_13493/Corollaries.lean`.
 

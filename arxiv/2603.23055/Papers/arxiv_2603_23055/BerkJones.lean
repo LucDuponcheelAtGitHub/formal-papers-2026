@@ -22,15 +22,15 @@ import TauCeti.Probability.Quantile
 /-!
 # Berk--Jones Post-Selection Distributional Model Evaluation (Appendix F)
 
-Formalizes Appendix F (`\label{app:generalization}`) and the Berk--Jones post-selection guaranteed
-KPI (`\label{eq:best_guaranteed_k}`, Fig. 7(b)) of Farzaneh and Simeone,
+Formalizes Appendix F and the Berk--Jones post-selection guaranteed
+KPI (Section 5.1.2, Eq. (18), Fig. 7(b)) of Farzaneh and Simeone,
 *Post-Selection Distributional Model Evaluation* (`arXiv:2603.23055v4`):
 
-* Bernoulli KL divergence `bjKL` (`\label{eq:kl_bernoulli_app}`), the Berk--Jones (BJ)
-  goodness-of-fit statistic `bjStat` (`\label{eq:bj_stat_short}`), and the uniform null
-  statistic `bjNullStat` (`\label{eq:bj_null_stat}`), with countable rational supremum
+* Bernoulli KL divergence `bjKL` (Eq. (38)), the Berk--Jones (BJ)
+  goodness-of-fit statistic `bjStat` (Eq. (37)), and the uniform null
+  statistic `bjNullStat` (Eq. (39)), with countable rational supremum
   reductions and measurability.
-* Probability integral transform (PIT) distributional invariance (`\label{app:generalization}`):
+* Probability integral transform (PIT) distributional invariance (Appendix F):
   for any atomless probability law `Q`, `Q.map (cdf Q) = uniformMeasure 0 1`, and for i.i.d.
   samples from `Q`, `bjStat` equals `bjNullStat ∘ (cdf Q ∘ ·)` almost surely and has law
   `bjNullLaw κ`.
@@ -1137,8 +1137,8 @@ theorem IsECalibrator.isEVariable_bjPValue {Ω κ : Type*}
     (bjPValue_pos_ae hX hmap hindep)
     (fun _ hα ↦ bjPValue_superuniform hX hmap hindep hα.1.le)
 
-/-- **Berk--Jones PS-DME FCR guarantee** (`\label{app:generalization}`,
-`\label{theorem:validity_full}`): for any atomless marginal laws `(P k)_{k : ι}`, arbitrary
+/-- **Berk--Jones PS-DME FCR guarantee** (Appendix F, Theorem 1):
+for any atomless marginal laws `(P k)_{k : ι}`, arbitrary
 cross-model dependence, arbitrary measurable pre-selection rule `Ksel`, any e-calibrator `f`,
 and any `δ ∈ (0, 1)`, the BJ PS-DME bands achieve `FCR ≤ δ`. -/
 theorem bj_psdme_fcr_le {ι Ω : Type*} [Fintype ι] [Nonempty ι] [MeasurableSpace Ω]

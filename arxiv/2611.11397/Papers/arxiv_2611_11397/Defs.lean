@@ -507,7 +507,7 @@ theorem isRationalDifferenceInvariantLine_iff {C : Type u} [Field C] {n : ℕ}
         ∀ v ∈ L, (TauCeti.Comodule.pointsAction V (liftSubgroupPoint I A)).symm
           (shiftTensor C V v) ∈ L := Iff.rfl
 
-/-- The rigidity hypothesis (2.3): $A(x) = h + O(x^{-2})$ for a semisimple $h \in G(C)$,
+/-- The rigidity hypothesis (2.2): $A(x) = h + O(x^{-2})$ for a semisimple $h \in G(C)$,
 together with $1 \notin \mathrm{span}_{\mathbb{Q}} \mathcal{P}(A)$. -/
 def IsRigidityHypothesis {C : Type u} [Field C] [CharZero C] {n : ℕ}
     (I : TauCeti.HopfIdeal C (TauCeti.GeneralLinear.coordinateHopfAlgebra C n))

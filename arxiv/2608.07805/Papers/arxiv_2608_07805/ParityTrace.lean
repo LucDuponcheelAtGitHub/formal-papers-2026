@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Rupert L. Frank and Paata Ivanisvili,
-   "A counterexample to the Kato conjecture for positive commutators", arXiv:2608.07805 (v4),
+   "A counterexample to the Kato conjecture for positive commutators", arXiv:2608.07805 (v1),
    https://arxiv.org/abs/2608.07805. Original paper copyright (c) 2026 the authors, licensed under
    CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical statements
@@ -55,7 +55,7 @@ $0 < \|T_{\mathrm{even}}\|$, and the abstract trace-residual operator norm bound
 
 ## Source correspondence
 
-Corresponds to `main_v4.tex` (`arXiv:2608.07805v4`):
+Corresponds to `main_v4.tex` (`arXiv:2608.07805v1`):
 * Section 2 (`\label{lem:T-parity}`, `\label{eq:fdoubleprimerepr}`):
   `logSincSecondDeriv_eq_series`, `logSincSecondDeriv_eq_integral`, `inner_katoTeven_eq_integral`,
   `inner_katoTodd_eq_integral`, `isPositive_katoTeven`, `katoTodd_le_zero`.

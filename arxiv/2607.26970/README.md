@@ -1,5 +1,7 @@
 # A Singular Profile for the Relativistic Heat Cost and the Special Lagrangian Curvature Equation (`arXiv:2607.26970v1`)
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of Xiaotian Wu, *"A singular profile for the relativistic heat cost and the special Lagrangian curvature equation"* (`arXiv:2607.26970v1`, July 29, 2026).
 
 ## Formalization Notes

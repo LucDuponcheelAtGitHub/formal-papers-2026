@@ -2,8 +2,8 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Artur Kawalec, "Analytical continuation of
-   prime zeta function for $\Re(s)>\frac{1}{2}$ assuming (RH)", arXiv:2603.25076,
-   https://arxiv.org/abs/2603.25076. Original paper copyright (c) 2026 the author(s), licensed
+   prime zeta function for $\Re(s)>\frac{1}{2}$ assuming (RH)", arXiv:2603.25076v2,
+   https://arxiv.org/abs/2603.25076v2. Original paper copyright (c) 2026 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
    statements and proofs translated and formalized in Lean 4; no endorsement by the original
@@ -19,11 +19,11 @@ import Mathlib.Analysis.SpecialFunctions.Pow.Deriv
 import Mathlib.NumberTheory.LSeries.Nonvanishing
 
 /-!
-# Branch Cut, Zeta Exponential Identity, and Asymptotic Continuation (`arXiv:2603.25076`)
+# Branch Cut, Zeta Exponential Identity, and Asymptotic Continuation (`arXiv:2603.25076v2`)
 
 This module completes the Section 1–3 analytic theory (taking `hRH : RiemannHypothesis` explicitly)
 for Artur Kawalec, *Analytical continuation of prime zeta function for $\Re(s)>\frac{1}{2}$ assuming
-(RH)* (`arXiv:2603.25076`):
+(RH)* (`arXiv:2603.25076v2`):
 
 - **Holomorphicity of $P(s)$ and $T(s)$**: proves `hasDerivAt_primeZeta` and
   `differentiableOn_primeZeta` on $\{s \in \mathbb{C} \mid 1 < \mathrm{Re}(s)\}$, and

@@ -17,9 +17,9 @@ public import Papers.arxiv_2604_25829.BarK2Cycle
 public import Papers.arxiv_2604_25829.Triangulations
 
 /-!
-# Induced Planar Turán Number of $P_5$ (`Theorem \ref{P_5}`)
+# Induced Planar Turán Number of $P_5$ (Theorem 1.4)
 
-Completes the proof of **Theorem 1.4 (`\label{P_5}`)** (`main.tex:314-321, 1204-1237`) of
+Completes the proof of **Theorem 1.4** (`main.tex:314-321, 1204-1237`) of
 `arXiv:2604.25829` under standard Lean axioms:
 
 $$\mathrm{ex}_{\mathcal{P}}(n, P_5^{\mathrm{ind}}) =
@@ -34,7 +34,7 @@ $$\mathrm{ex}_{\mathcal{P}}(n, P_5^{\mathrm{ind}}) =
   `isTopologicallyPlanar_p5ExtremalGraph`, `isInducedSubgraphFree_pathFive_p5ExtremalGraph`.
 * `ncard_edgeSet_le_p5_bound`: universal upper bound `G.edgeSet.ncard ≤ 11 * Nat.card V / 4 - 4`
   for all finite $P_5^{\mathrm{ind}}$-free topologically planar graphs on `3 ≤ Nat.card V` vertices.
-* `inducedPlanarExtremalNumber_pathFive`: **Theorem 1.4 (`\label{P_5}`)**.
+* `inducedPlanarExtremalNumber_pathFive`: **Theorem 1.4**.
 * `inducedPlanarExtremalNumber_pathFive_of_le_eight` and
   `inducedPlanarExtremalNumber_pathFive_of_nine_le`: explicit split forms for `3 ≤ n ≤ 8` and
   `9 ≤ n`.
@@ -42,7 +42,7 @@ $$\mathrm{ex}_{\mathcal{P}}(n, P_5^{\mathrm{ind}}) =
 ## Source correspondence
 
 Corresponds to `main.tex` (arXiv:2604.25829):
-* Lines 314–321 (`Theorem \ref{P_5}`): `inducedPlanarExtremalNumber_pathFive`,
+* Lines 314–321 (Theorem 1.4): `inducedPlanarExtremalNumber_pathFive`,
   `inducedPlanarExtremalNumber_pathFive_of_le_eight`,
   `inducedPlanarExtremalNumber_pathFive_of_nine_le`.
 * Lines 1204–1208 (extremal constructions for `3 ≤ n ≤ 8` and `9 ≤ n`):
@@ -659,7 +659,7 @@ theorem ncard_edgeSet_le_p5_bound {V : Type u} [Finite V] {G : SimpleGraph V}
 
 end UpperBound
 
-/-! ### 4. Main Theorem: `Theorem \ref{P_5}` (`main.tex:314-321`) -/
+/-! ### 4. Main Theorem: Theorem 1.4 (`main.tex:314-321`) -/
 
 section MainTheorem
 
@@ -678,7 +678,7 @@ theorem inducedPlanarExtremalNumber_pathFive_of_nine_le {n : ℕ} (hn : 9 ≤ n)
       (isInducedSubgraphFree_pathFive_p5ExtremalGraph n) ?_
     rw [p5ExtremalGraph_ncard_edgeSet (by omega)]
 
-/-- **Theorem 1.4 (`\label{P_5}`)** (`main.tex:314-321`): for every `3 ≤ n`,
+/-- **Theorem 1.4** (`main.tex:314-321`): for every `3 ≤ n`,
 $\mathrm{ex}_{\mathcal{P}}(n, P_5^{\mathrm{ind}}) = 3n - 6$ if `n ≤ 8`, and
 $\lfloor 11n / 4 \rfloor - 4$ if `9 ≤ n`. -/
 theorem inducedPlanarExtremalNumber_pathFive {n : ℕ} (hn : 3 ≤ n) :

@@ -90,7 +90,7 @@ Smoothness, and Intrinsic Dimension* (`arXiv:2609.19079`):
 None.
 -/
 
-@[expose] public section
+public section
 
 open Filter Function Manifold Metric Set TopologicalSpace
 open scoped ContDiff Manifold NNReal
@@ -118,7 +118,7 @@ theorem sampledDomain_def
     sampledDomain F hΩ Δ =
       (stateInputEquiv n m) ⁻¹'
         ODE.parametricTimeDomain (F ∘ (stateInputEquiv n m).symm)
-          (hΩ.preimage (stateInputEquiv n m).symm.continuous) Δ := rfl
+          (hΩ.preimage (stateInputEquiv n m).symm.continuous) Δ := by rfl
 
 @[simp, grind =]
 theorem mem_sampledDomain_iff
@@ -157,7 +157,7 @@ theorem sampledFlow_def
     sampledFlow F hΩ Δ = fun z ↦
       ODE.parametricFlow (F ∘ (stateInputEquiv n m).symm)
         (hΩ.preimage (stateInputEquiv n m).symm.continuous) Δ
-        (stateInputEquiv n m z).1 (stateInputEquiv n m z).2 := rfl
+        (stateInputEquiv n m z).1 (stateInputEquiv n m z).2 := by rfl
 
 @[simp, grind =]
 theorem sampledFlow_zero
@@ -377,7 +377,7 @@ noncomputable def eulerTransition
 theorem eulerTransition_def
     (F : EuclideanSpace ℝ (Fin (n + m)) → EuclideanSpace ℝ (Fin n)) (Δ : ℝ) :
     eulerTransition F Δ = fun z ↦
-      ODE.eulerStep (F ∘ (stateInputEquiv n m).symm) Δ (stateInputEquiv n m z) := rfl
+      ODE.eulerStep (F ∘ (stateInputEquiv n m).symm) Δ (stateInputEquiv n m z) := by rfl
 
 @[simp, grind =]
 theorem eulerTransition_apply
@@ -400,7 +400,8 @@ theorem rk4TransitionDomain_def
     (Ω : Set (EuclideanSpace ℝ (Fin (n + m)))) (Δ : ℝ) :
     rk4TransitionDomain F Ω Δ =
       (stateInputEquiv n m) ⁻¹'
-        ODE.rk4Domain (F ∘ (stateInputEquiv n m).symm) ((stateInputEquiv n m).symm ⁻¹' Ω) Δ := rfl
+        ODE.rk4Domain (F ∘ (stateInputEquiv n m).symm) ((stateInputEquiv n m).symm ⁻¹' Ω) Δ := by
+  rfl
 
 theorem mem_rk4TransitionDomain_iff
     {F : EuclideanSpace ℝ (Fin (n + m)) → EuclideanSpace ℝ (Fin n)}
@@ -421,7 +422,7 @@ noncomputable def rk4Transition
 theorem rk4Transition_def
     (F : EuclideanSpace ℝ (Fin (n + m)) → EuclideanSpace ℝ (Fin n)) (Δ : ℝ) :
     rk4Transition F Δ = fun z ↦
-      ODE.rk4Step (F ∘ (stateInputEquiv n m).symm) Δ (stateInputEquiv n m z) := rfl
+      ODE.rk4Step (F ∘ (stateInputEquiv n m).symm) Δ (stateInputEquiv n m z) := by rfl
 
 /-- Openness of the RK4 domain `rk4TransitionDomain F Ω Δ` for continuous `F` on open `Ω`. -/
 theorem isOpen_rk4TransitionDomain

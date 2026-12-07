@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Jianfeng Xu, "Rate-Distortion Theory for
-   Deductive Sources under Closure Fidelity", arXiv:2604.15698 (v1),
+   Deductive Sources under Closure Fidelity", arXiv:2604.15698 (v4),
    https://arxiv.org/abs/2604.15698. Original paper copyright (c) 2026 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -16,7 +16,7 @@ public import Papers.arxiv_2604_15698.ConfusableCore
 # Heterogeneous Restricted-Alphabet Extension
 
 Formalization of Section VII.C, Appendix A.8, and Example 11.5 (Appendix C) of Jianfeng Xu,
-*Rate-Distortion Theory for Deductive Sources under Closure Fidelity* (`arXiv:2604.15698v1`):
+*Rate-Distortion Theory for Deductive Sources under Closure Fidelity* (`arXiv:2604.15698v4`):
 
 - **Heterogeneous restricted-alphabet extension** (Section VII.C, Appendix A.8):
   Definition 7.2 (`restrictedZeroDistortionSet`, `restrictedRateDistortion`,

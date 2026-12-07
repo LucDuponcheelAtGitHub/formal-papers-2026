@@ -1,19 +1,21 @@
 # Formalization of `arXiv:2603.16037`
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of Stathis Chadjiconstantinidis and Apostolos Bozikas, *"On the
 cumulative residual interval entropy of doubly truncated random variables"*
 (`arXiv:2603.16037`, `ArXiv.tex`, `fig5.1.png`, `fig5.2.png`).
 Compiled manuscript claims that fail under all standing hypotheses (together with strictly
 dependent downstream results—specifically Corollary 10 and Corollary 9's global `IsICRIE`
 branch) are formally disproved or omitted as detailed in
-[Refuted Key Results](#refuted-key-results).
+[Formalization Notes](#formalization-notes).
 
 ## Source & Attribution
 
 - **Title**: *On the cumulative residual interval entropy of doubly truncated random variables*
 - **Author(s)**: Stathis Chadjiconstantinidis, Apostolos Bozikas
 - **Copyright**: Copyright © 2026 Stathis Chadjiconstantinidis, Apostolos Bozikas (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2603.16037 (`arXiv:2603.16037`); arXiv math.PR (2026)
+- **Source**: https://arxiv.org/abs/2603.16037 (`arXiv:2603.16037v1`); arXiv math.PR (2026)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion [Formalization Notes](#formalization-notes) files are an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
@@ -26,21 +28,7 @@ branch) are formally disproved or omitted as detailed in
   proposition, theorem, corollary, example, remark, Table 1 (all 72 numerical entries and
   row/column monotonicity), Figures 5.1 and 5.2, and `[0, ∞)` joint domain witnesses,
   together with formal counterexamples and repaired statements for every mathematical
-  discrepancy identified in the source manuscript (see [Refuted Key Results](#refuted-key-results) and [Formalization Notes](#formalization-notes)).
-
-## Refuted Key Results
-
-The following compiled claims in `arXiv:2603.16037` are false under all standing and local
-paper hypotheses; each is formally disproved under standard Lean axioms in
-`Papers/arxiv-2603.16037/`, and strictly dependent downstream claims are omitted (with valid
-repairs proved where noted in [Formalization Notes](#formalization-notes)):
-
-- **Global `IsICRIE` (`ArXiv.tex:1113`) & Corollary 9 global `IsICRIE` branch (`ArXiv.tex:1243`)**: Disproved for every atomless probability law by `Papers.arxiv_2603_16037.not_isICRIE_of_nullSingletonClass` (`Errata.lean`); Corollary 9's global `IsICRIE` affine-closure branch is omitted as strictly dependent on vacuous `IsICRIE` (local `isICRIEOn_map_affine` and global `isDCRIE_map_affine` are proved).
-- **Theorem 8(ii) (`ArXiv.tex:1052`)**: Disproved by `Papers.arxiv_2603_16037.erratum_thm8_ii` (`ErrataComparisons.lean`).
-- **Proposition 8 `IsIFR` / increasing-$h_{X,1}$ equilibrium bounds (`ArXiv.tex:1078`)**: Disproved by `Papers.arxiv_2603_16037.erratum_prop8_truncated_and_untruncated` (`ErrataComparisons.lean`).
-- **Theorem 10 increasing-convex preservation (`ArXiv.tex:1279`)**: Disproved by `Papers.arxiv_2603_16037.erratum_thm10_convex_not_dcrie` (`ErrataMonotonicity.lean`); repaired to increasing-concave maps in `MonotonicityMaps.lean`.
-- **Theorem 11 (`ArXiv.tex:1315`) & Corollary 10 (`ArXiv.tex:1335`)**: Disproved by `Papers.arxiv_2603_16037.erratum_thm11_cor10_dcrie` and `Papers.arxiv_2603_16037.erratum_thm11_cor10_icrie` (`ErrataMonotonicity.lean`); Corollary 10's two-sided $m_{X,1} \le (\ge) H \le (\ge) 1/h_{X,1}$ chain depends strictly on refuted Theorem 11 and is omitted beyond the proved Theorem 9 $m_{X,1}$ side and the explicit `ErrataMonotonicity.lean` refutations.
-- **Additional localized sign/formula refutations (`ArXiv.tex:363`, `ArXiv.tex:413`, `ArXiv.tex:589`, `ArXiv.tex:659`, `ArXiv.tex:872`, `ArXiv.tex:964`, `ArXiv.tex:1002`, `ArXiv.tex:1009`, `ArXiv.tex:1017`)**: `Papers.arxiv_2603_16037.erratum_lemma3_decreasing_false`, `Papers.arxiv_2603_16037.erratum_lemma4_not_increasing`, `Papers.arxiv_2603_16037.erratum_def4_literal_eq24_ne`, `Papers.arxiv_2603_16037.erratum_thm4_literal_denom_ne`, `Papers.arxiv_2603_16037.erratum_remark6_global_comparison`, `Papers.arxiv_2603_16037.erratum_remark7_crikl_eq_zero_not_global`, `Papers.arxiv_2603_16037.erratum_remark8_sq_denom`, `Papers.arxiv_2603_16037.erratum_prop7_ge_one`, `Papers.arxiv_2603_16037.erratum_prop7_le_one`, `Papers.arxiv_2603_16037.erratum_thm7_uncond_mean`, `Papers.arxiv_2603_16037.erratum_prop8_missing_mrl_factor`, `Papers.arxiv_2603_16037.erratum_prop9_and_thm8_i`, `Papers.arxiv_2603_16037.not_monotoneOn_dtMrl_of_continuous`, and `Papers.arxiv_2603_16037.not_antitoneOn_genFailureRate_of_continuous` (details and repairs in [Formalization Notes](#formalization-notes)).
+  discrepancy identified in the source manuscript (see [Formalization Notes](#formalization-notes)).
 
 ## Canonical Upstream Carriers
 
@@ -154,9 +142,10 @@ All statements reuse shared upstream carriers from `Mathlib`, `TauCeti`, and `Pa
 This document records mathematical discrepancies identified during the formalization of
 Stathis Chadjiconstantinidis and Apostolos Bozikas, *"On the cumulative residual interval
 entropy of doubly truncated random variables"* (`arXiv:2603.16037`, source file
-`ArXiv.tex`). All counterexamples and repaired statements
-below are formally proved in Lean 4 under standard Lean axioms (`propext`,
-`Classical.choice`, `Quot.sound`).
+`ArXiv.tex`). Compiled claims that fail under all standing and local paper hypotheses are
+formally disproved under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`)
+in `Papers/arxiv-2603.16037/`, and strictly dependent downstream claims are omitted, with
+repaired statements proved where noted below.
 
 > **Source metadata & TeX note**: `arxiv_metadata.json` is
 > absent and `SOURCE_LICENSE.txt` records `arXiv ID: 2603.16037` (`Publication Date:
@@ -166,8 +155,8 @@ below are formally proved in Lean 4 under standard Lean axioms (`propext`,
 ### 1. Global Endpoint Monotonicity to $\tau_2$ and Global `IsICRIE`
 
 - **Locations (`ArXiv.tex`)**: Lemma 2 (L331–336), Lemma 5 (L432–435), Corollary 4
-  (L847–850), Theorem 8(i) (L1044–1056), Definition 5 / Theorem 9 / Corollary 7 /
-  Proposition 10 (L1113–1204).
+  (L847–850), Theorem 8(i) (L1044–1056), Definition 5 (`ArXiv.tex:1113`), Theorem 9 /
+  Corollary 7 / Proposition 10 (L1113–1204), Corollary 9 (`ArXiv.tex:1243`).
 - **Issue**: For any probability measure $\mu$ on $\mathbb{R}$ and any
   $(\tau_1, \tau_2) \in D_\mu$, `dtMrl μ x τ₂ > 0` while `dtMrl μ x τ₂ → 0` as
   $x \uparrow \tau_2$ (and `crie μ x τ₂ → 0` as $x \uparrow \tau_2$ with `crie μ x τ₂ > 0`
@@ -177,10 +166,10 @@ below are formally proved in Lean 4 under standard Lean axioms (`propext`,
      be decreasing on $[\tau_1, \tau_2)$.
   3. No atomless probability measure satisfies global `IsICRIE` across all intervals.
 - **Formal counterexamples (`Papers/arxiv-2603.16037/Errata.lean`)**:
-  - `not_monotoneOn_dtMrl_of_continuous`
-  - `not_antitoneOn_genFailureRate_of_continuous`
-  - `not_isICRIE_of_nullSingletonClass` (instantiated by `not_isICRIE_uniformMeasure`,
-    `not_isICRIE_expMeasure`, `not_isICRIE_lomaxMeasure`).
+  - `Papers.arxiv_2603_16037.not_monotoneOn_dtMrl_of_continuous`
+  - `Papers.arxiv_2603_16037.not_antitoneOn_genFailureRate_of_continuous`
+  - `Papers.arxiv_2603_16037.not_isICRIE_of_nullSingletonClass` (instantiated by
+    `not_isICRIE_uniformMeasure`, `not_isICRIE_expMeasure`, `not_isICRIE_lomaxMeasure`).
 - **Repairs**:
   - Lemma 2(i) decreasing-$h_{X,1}$ branch is proved on proper subintervals where $x + t$
     remains inside the subinterval (`monotoneOn_shift_ratio_of_antitoneOn_genFailureRate`,
@@ -191,9 +180,10 @@ below are formally proved in Lean 4 under standard Lean axioms (`propext`,
     (`Bounds.lean`).
   - `IsICRIEOn μ D τ₂` is modeled locally on subintervals $D$ bounded away from $\tau_2$
     (`Monotonicity.lean`), exemplified by `lomaxMeasure 1 1` on $[0, 1]$ at $\tau_2 = 10^5$.
-    Accordingly, Corollary 9's global `IsICRIE` affine-closure branch is omitted as strictly
-    dependent on vacuous `IsICRIE`, while the non-vacuous local affine-closure theorem
-    `isICRIEOn_map_affine` (and global `isDCRIE_map_affine`) is proved in `Monotonicity.lean`.
+    Accordingly, Corollary 9's global `IsICRIE` affine-closure branch (`ArXiv.tex:1243`) is
+    omitted as strictly dependent on vacuous `IsICRIE`, while the non-vacuous local
+    affine-closure theorem `isICRIEOn_map_affine` (and global `isDCRIE_map_affine`) is proved
+    in `Monotonicity.lean`.
 
 ### 2. Lemma 3(ii) Reversed Sign for Decreasing Transformations (`ArXiv.tex` eq (13))
 
@@ -205,8 +195,8 @@ below are formally proved in Lean 4 under standard Lean axioms (`propext`,
   than $\ge$; similarly, under $h_{X,1} \le h_{Y,1}$ ($Y_{\tau_1,\tau_2} \le_{\mathrm{st}}
   X_{\tau_1,\tau_2}$) and decreasing $\varphi$, $\mathbb{E}[\varphi(X) \mid \dots] \le
   \mathbb{E}[\varphi(Y) \mid \dots]$.
-- **Counterexample (`Errata.lean`)**: `erratum_lemma3_decreasing_false` with
-  $X \sim \mathrm{Exp}(2)$, $Y \sim \mathrm{Exp}(1)$ ($h_{Y,1} \le h_{X,1}$), and
+- **Counterexample (`Errata.lean`)**: `Papers.arxiv_2603_16037.erratum_lemma3_decreasing_false`
+  with $X \sim \mathrm{Exp}(2)$, $Y \sim \mathrm{Exp}(1)$ ($h_{Y,1} \le h_{X,1}$), and
   $\varphi(x) = -x$ on $(0, 1)$, giving $\mathbb{E}[\varphi(Y) \mid \dots] <
   \mathbb{E}[\varphi(X) \mid \dots]$.
 - **Repair (`GeneralizedHazard.lean`)**:
@@ -217,12 +207,12 @@ below are formally proved in Lean 4 under standard Lean axioms (`propext`,
 
 ### 3. Lemma 4 Missing `(decreasing)` Qualification (`ArXiv.tex:413`–415)
 
-- **Location**: Lemma 4 (`ArXiv.tex:414`).
+- **Location**: Lemma 4 (`ArXiv.tex:413`, L414).
 - **Issue**: The second (`\ge`) branch omits the parenthetical `(decreasing)` on the RHS:
   when $h_{X,1}(x, \tau_2) \ge h_{Y,1}(x, \tau_2)$, the survival-difference ratio is
   decreasing, not increasing.
-- **Counterexample (`Errata.lean`)**: `erratum_lemma4_not_increasing` with
-  $X \sim \mathrm{Exp}(1)$, $Y \sim \mathrm{Exp}(2)$ on $[0, 1)$.
+- **Counterexample (`Errata.lean`)**: `Papers.arxiv_2603_16037.erratum_lemma4_not_increasing`
+  with $X \sim \mathrm{Exp}(1)$, $Y \sim \mathrm{Exp}(2)$ on $[0, 1)$.
 - **Repair (`Comparisons.lean`)**: `antitoneOn_gfrRatio_of_genFailureRate_ge` and
   `genFailureRate_ge_of_antitoneOn_gfrRatio`.
 
@@ -236,8 +226,8 @@ below are formally proved in Lean 4 under standard Lean axioms (`propext`,
   $\overline{F}_{X_{\tau_1,\tau_2}}(x)$ on the RHS; Theorem 4 prints
   $\overline{F}_X(x) - \overline{F}_X(\varphi^{-1}(\tau_2))$ in the denominator instead of
   $\overline{F}_X(\varphi^{-1}(\tau_1)) - \overline{F}_X(\varphi^{-1}(\tau_2))$.
-- **Counterexamples (`Errata.lean`)**: `erratum_def4_literal_eq24_ne` and
-  `erratum_thm4_literal_denom_ne` on `uniformMeasure 0 1`.
+- **Counterexamples (`Errata.lean`)**: `Papers.arxiv_2603_16037.erratum_def4_literal_eq24_ne`
+  and `Papers.arxiv_2603_16037.erratum_thm4_literal_denom_ne` on `uniformMeasure 0 1`.
 - **Repairs (`Transformations.lean`)**: `relevationSurvival` and `crie_map_eq_integral_deriv`.
 
 ### 5. Remark 6(i) False Global Comparison $L_C \ge (\le) L_R$ (`ArXiv.tex:872`)
@@ -249,8 +239,8 @@ below are formally proved in Lean 4 under standard Lean axioms (`propext`,
   $\overline{F}_X(x)^2 \ge (\le) \overline{F}_X(x) F_X(x) \iff F_X(x) \le (\ge) 1/2$ with
   the global constant integrals $L_C = \int_0^\infty (\overline{F}_X(x))^2\,dx$ and
   $L_R = \int_0^\infty \overline{F}_X(x) F_X(x)\,dx$.
-- **Counterexample (`Errata.lean`)**: `erratum_remark6_global_comparison` with
-  $X \sim \mathrm{Lomax}(1, 2)$ (`IsDFR`, supported on $[0, \infty)$), which has unique
+- **Counterexample (`Errata.lean`)**: `Papers.arxiv_2603_16037.erratum_remark6_global_comparison`
+  with $X \sim \mathrm{Lomax}(1, 2)$ (`IsDFR`, supported on $[0, \infty)$), which has unique
   positive median $x_m = \sqrt{2} - 1 > 0$ yet globally satisfies $L_C = 1/3 < 2/3 = L_R$.
 - **Repair (`Bounds.lean`)**: `survivalFun_sq_ge_survivalFun_mul_cdf_iff` and
   `survivalFun_sq_le_survivalFun_mul_cdf_iff` isolate the valid pointwise integrand
@@ -263,39 +253,40 @@ below are formally proved in Lean 4 under standard Lean axioms (`propext`,
   doubly truncated laws $X_{\tau_1,\tau_2}$ and $Y_{\tau_1,\tau_2}$ (hence equality of their
   doubly truncated survival functions on $(\tau_1, \tau_2]$), not global equality
   $\overline{F}_X = \overline{F}_Y$ on all of $\mathbb{R}$.
-- **Counterexample (`Errata.lean`)**: `erratum_remark7_crikl_eq_zero_not_global` comparing
-  `uniformMeasure 0 1` and `uniformMeasure 0 2` on $(0, 1)$.
+- **Counterexample (`Errata.lean`)**: `Papers.arxiv_2603_16037.erratum_remark7_crikl_eq_zero_not_global`
+  comparing `uniformMeasure 0 1` and `uniformMeasure 0 2` on $(0, 1)$.
 - **Repair (`Comparisons.lean`)**: `crikl_eq_zero_iff`.
 
 ### 7. Remark 8 Squared MRL Denominator (`ArXiv.tex:1002`)
 
-- **Location**: Remark 8 (`ArXiv.tex:1000`–1003).
+- **Location**: Remark 8 (`ArXiv.tex:1000`–1003, specifically `ArXiv.tex:1002`).
 - **Issue**: `ArXiv.tex:1000` algebraically retains the outer $m_X(t)$ factor multiplying
-  $1 - \mathbb{E}[(X - t)^2 \mid X > t] / (2 m_X^2(t))$, whereas L1002 drops the cancellation
-  and prints $2 m_X^2(t)$ in the denominator instead of the true $2 m_X(t)$ (and cites Asadi
-  & Zohrevand (2007), Theorem 4.10).
-- **Counterexample (`Errata.lean`)**: `erratum_remark8_sq_denom` on `expMeasure (1/2)` at
-  $t = 0$ ($1 < 2$).
+  $1 - \mathbb{E}[(X - t)^2 \mid X > t] / (2 m_X^2(t))$, whereas `ArXiv.tex:1002` drops the
+  cancellation and prints $2 m_X^2(t)$ in the denominator instead of the true $2 m_X(t)$
+  (and cites Asadi & Zohrevand (2007), Theorem 4.10).
+- **Counterexample (`Errata.lean`)**: `Papers.arxiv_2603_16037.erratum_remark8_sq_denom` on
+  `expMeasure (1/2)` at $t = 0$ ($1 < 2$).
 - **Repair (`Comparisons.lean`)**: `dcre_le_cond_sq_div_two_mul_mrl`.
 
 ### 8. Proposition 7 Reversed Derivative-Threshold Inequalities (`ArXiv.tex:1009`–1012)
 
-- **Location**: Proposition 7 (`ArXiv.tex:1010`–1011).
+- **Location**: Proposition 7 (`ArXiv.tex:1009`, L1010–1011).
 - **Issue**: If $\varphi'(x) \ge 1$ (resp. $\le 1$), scaling increases (resp. decreases)
   cumulative residual interval entropy, so $H(X; \varphi^{-1}(\tau_1), \varphi^{-1}(\tau_2))
   \le H(Y; \tau_1, \tau_2)$ (resp. $\ge$), opposite to the signs printed in the paper.
-- **Counterexamples (`Errata.lean`)**: `erratum_prop7_ge_one` and `erratum_prop7_le_one`
-  on `uniformMeasure 0 1` with $\varphi(x) = 2x$ and $\varphi(x) = x/2$.
+- **Counterexamples (`Errata.lean`)**: `Papers.arxiv_2603_16037.erratum_prop7_ge_one` and
+  `Papers.arxiv_2603_16037.erratum_prop7_le_one` on `uniformMeasure 0 1` with
+  $\varphi(x) = 2x$ and $\varphi(x) = x/2$.
 - **Repairs (`Comparisons.lean`)**: `crie_le_crie_map_of_one_le_deriv` and
   `crie_map_le_crie_of_deriv_le_one`.
 
 ### 9. Theorem 7 Unconditional vs Conditional Mean (`ArXiv.tex:1017`–1020)
 
-- **Location**: Theorem 7 (`ArXiv.tex:1019`).
+- **Location**: Theorem 7 (`ArXiv.tex:1017`, L1019).
 - **Issue**: Theorem 7 prints $\mathbb{E}(X)$ in place of the doubly truncated conditional
   mean $\mu_X(\tau_1, \tau_2) = \mathbb{E}[X \mid \tau_1 \le X \le \tau_2]$.
-- **Counterexample (`Errata.lean`)**: `erratum_thm7_uncond_mean` on `expMeasure 1` over
-  $(10, 11)$.
+- **Counterexample (`Errata.lean`)**: `Papers.arxiv_2603_16037.erratum_thm7_uncond_mean` on
+  `expMeasure 1` over $(10, 11)$.
 - **Repairs (`Comparisons.lean`)**: `integral_abs_sub_dtMean_le_prod` and
   `integral_abs_sub_prod_le_two_mul_crie`.
 
@@ -308,8 +299,8 @@ below are formally proved in Lean 4 under standard Lean axioms (`propext`,
   larger truncated law $X_{\tau_1,\tau_2}$ cannot reverse the ordering without an
   additional assumption; the proof at L1065–1070 assumes the opposite direction for
   $m_{X,1}(X, \tau_2)$).
-- **Counterexample (`ErrataComparisons.lean`)**: `erratum_thm8_ii` with
-  $X \sim \mathrm{Unif}(0, 1) = \mathrm{Beta}(1, 1)$ and $Y \sim \mathrm{Beta}(10, 1)$
+- **Counterexample (`ErrataComparisons.lean`)**: `Papers.arxiv_2603_16037.erratum_thm8_ii`
+  with $X \sim \mathrm{Unif}(0, 1) = \mathrm{Beta}(1, 1)$ and $Y \sim \mathrm{Beta}(10, 1)$
   on $(0, 1)$, where $h_{Y,1} \le h_{X,1}$ and $m_{X,1}(\cdot, \tau_2)$ is decreasing,
   yet $H(Y; 0, 1) \le 1/11 < 1/4 = H(X; 0, 1)$.
 - **Repair (`HazardComparisons.lean`)**: Theorem 8(i) in both truncated upper-bound form
@@ -326,10 +317,10 @@ below are formally proved in Lean 4 under standard Lean axioms (`propext`,
      IFR (or having increasing $h_{X,1}$) does **not** imply $H(X_e; \tau_1, \tau_2) \le
      H(X; \tau_1, \tau_2)$ or $\mathcal{E}(X_e) \le \mathcal{E}(X)$.
 - **Counterexamples (`ErrataComparisons.lean`)**:
-  - `erratum_prop8_missing_mrl_factor`: `expMeasure (1/2)` at $(1, 2)$.
-  - `erratum_prop8_truncated_and_untruncated`: `betaMeasure 10 1` (`IsIFR`, increasing
-    $h_{X,1}$) has $H(X; 0, 1) = \mathcal{E}(X) \le 1/11 < 50/363 \le H(X_e; 0, 1) =
-    \mathcal{E}(X_e)$.
+  - `Papers.arxiv_2603_16037.erratum_prop8_missing_mrl_factor`: `expMeasure (1/2)` at $(1, 2)$.
+  - `Papers.arxiv_2603_16037.erratum_prop8_truncated_and_untruncated`: `betaMeasure 10 1`
+    (`IsIFR`, increasing $h_{X,1}$) has $H(X; 0, 1) = \mathcal{E}(X) \le 1/11 < 50/363 \le
+    H(X_e; 0, 1) = \mathcal{E}(X_e)$.
 - **Repairs (`HazardComparisons.lean`)**: `genFailureRate_equilibriumMeasure_eq` and the
   valid `IsIMRL` untruncated equilibrium inequalities
   `dcre_le_dcre_equilibriumMeasure_of_isIMRL` and `cre_le_cre_equilibriumMeasure_of_isIMRL`.
@@ -345,10 +336,11 @@ below are formally proved in Lean 4 under standard Lean axioms (`propext`,
   always holds that $h_{X,1} \le h_{X^{(p)},1}$, yet without `IsIMRL` / increasing MRL
   both $H(X; \tau_1, \tau_2) \ge H(X^{(p)}; \tau_1, \tau_2)$ and $\mathcal{E}(X) \ge
   \mathcal{E}(X^{(p)})$ fail.
-- **Sensitivity counterexample (`ErrataComparisons.lean`)**: `erratum_prop9_and_thm8_i`
-  with $X \sim \mathrm{Beta}(10, 1)$ (`IsIFR`, decreasing $m_{X,1}$ — refuting the
-  hypothesis-dropped ordering) and $p = 1/20$, yielding $H(X; 0, 1) = \mathcal{E}(X) \le
-  442/7161 < H(X^{(p)}; 0, 1) = \mathcal{E}(X^{(p)})$.
+- **Sensitivity counterexample (`ErrataComparisons.lean`)**:
+  `Papers.arxiv_2603_16037.erratum_prop9_and_thm8_i` with $X \sim \mathrm{Beta}(10, 1)$
+  (`IsIFR`, decreasing $m_{X,1}$ — disproving the hypothesis-dropped ordering) and
+  $p = 1/20$, yielding $H(X; 0, 1) = \mathcal{E}(X) \le 442/7161 < H(X^{(p)}; 0, 1) =
+  \mathcal{E}(X^{(p)})$.
 - **Repairs (`HazardComparisons.lean`)**: `crie_propOddsMeasure_le_integral_dtMrl`,
   `dcre_propOddsMeasure_le_of_isIMRL`, `cre_propOddsMeasure_le_of_isIMRL`.
 
@@ -359,10 +351,11 @@ below are formally proved in Lean 4 under standard Lean axioms (`propext`,
   **convex**, then $\varphi(X)$ is DCRIE. However, the proof on L1292 uses
   $(\varphi^{-1})'$ **increasing** (i.e., $\varphi$ **concave**); convexity fails to
   preserve DCRIE.
-- **Counterexample (`ErrataMonotonicity.lean`)**: `erratum_thm10_convex_not_dcrie` with
-  $X \sim \mathrm{Unif}(0, 1)$ (`IsDCRIE`) and $\varphi(x) = x^3 + x/100$ (strictly
-  increasing, $C^1$, convex on $[0, \infty)$), giving $m_{\varphi(X),1}(0, 101/100) =
-  51/200 < 41/150 = H(\varphi(X); 0, 101/100)$.
+- **Counterexample (`ErrataMonotonicity.lean`)**:
+  `Papers.arxiv_2603_16037.erratum_thm10_convex_not_dcrie` with $X \sim \mathrm{Unif}(0, 1)$
+  (`IsDCRIE`) and $\varphi(x) = x^3 + x/100$ (strictly increasing, $C^1$, convex on
+  $[0, \infty)$), giving $m_{\varphi(X),1}(0, 101/100) = 51/200 < 41/150 =
+  H(\varphi(X); 0, 101/100)$.
 - **Repair (`MonotonicityMaps.lean`)**: `crie_map_le_dtMrl_of_concave`,
   `isDCRIE_map_of_concave` (for strictly increasing concave $\varphi$ on $[0, \infty)$).
 
@@ -373,12 +366,14 @@ below are formally proved in Lean 4 under standard Lean axioms (`propext`,
   1 / h_{X,1}(\tau_2, \tau_2)$ by applying L'Hôpital's rule under an inverted quotient,
   whereas the actual limit is $0$ (since $0 \le H(X; \tau_1, \tau_2) \le \tau_2 - \tau_1$).
   Consequently, both Corollary 10 bounds ($H \ge 1/h_{X,1}$ for DCRIE and $H \le 1/h_{X,1}$
-  for ICRIE) fail.
+  for ICRIE) fail; Corollary 10's two-sided $m_{X,1} \le (\ge) H \le (\ge) 1/h_{X,1}$ chain
+  depends strictly on Theorem 11 and is omitted beyond the proved Theorem 9 $m_{X,1}$ side
+  and the explicit `ErrataMonotonicity.lean` counterexamples.
 - **Counterexamples (`ErrataMonotonicity.lean`)**:
-  - `erratum_thm11_cor10_dcrie`: `expMeasure 1` at $(0, 1)$.
-  - `erratum_thm11_cor10_icrie`: `lomaxMeasure 1 1` is locally `IsICRIEOn` on $[0, 1]$
-    at $\tau_2 = 10^5$, yet $(h_{X,1}(0, 10^5))^{-1} = 10^5 / 100001 < 2 <
-    H(X; 0, 10^5)$.
+  - `Papers.arxiv_2603_16037.erratum_thm11_cor10_dcrie`: `expMeasure 1` at $(0, 1)$.
+  - `Papers.arxiv_2603_16037.erratum_thm11_cor10_icrie`: `lomaxMeasure 1 1` is locally
+    `IsICRIEOn` on $[0, 1]$ at $\tau_2 = 10^5$, yet $(h_{X,1}(0, 10^5))^{-1} = 10^5 / 100001
+    < 2 < H(X; 0, 10^5)$.
 - **Repair (`Monotonicity.lean`)**: `crie_le_sub`, `tendsto_crie_nhdsLT_eq_zero`, and
   `tendsto_dtMrl_nhdsLT_eq_zero`.
 

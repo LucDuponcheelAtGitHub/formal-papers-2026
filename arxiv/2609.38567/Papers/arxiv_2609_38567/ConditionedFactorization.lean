@@ -21,7 +21,7 @@ import Mathlib.Data.List.ChainOfFn
 
 /-! # Conditioned Joint Ordered Factorisations
 
-Section 4 of Hylock, Lettington, and Schmidt (`arXiv:2609.38567v1`, `cPFJOF_arXiv.tex`,
+Section 4 of Hylock, Lettington, and Schmidt (`arXiv:2609.38567v2`, `cPFJOF_arXiv.tex`,
 lines 1235--1416): bijections and exact counting formulas for maximal (Definition 6, Theorem 4,
 Corollary 2) and square-free (Definition 7, Theorem 5 `\label{thm:sqf}`, Corollary 3
 `\label{cor:sqf}`) joint ordered factorisations arising from $n > 1$, and the alternating

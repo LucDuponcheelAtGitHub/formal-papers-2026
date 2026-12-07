@@ -97,7 +97,7 @@ Corresponds to `ChaosPaperPhaseDelays.tex`:
   (`Papers.arxiv_2609_08619.erratum5_row2_planar_finrank`).
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2609_08619
 
@@ -107,35 +107,35 @@ section SubgroupsTable1
 
 /-- Subgroup $S^1_3 = \langle \rho^2, \kappa \rangle \le D_6$ (Golubitsky–Stewart vertex
 reflection convention). -/
-def d6SubgroupS1_3 : Subgroup d6PermGroup :=
+@[expose] def d6SubgroupS13 : Subgroup d6PermGroup :=
   Subgroup.closure {hexRotG ^ 2, hexReflVertG}
 
 /-- Subgroup $\mathbb{Z}_2 \times \mathbb{Z}_2 = \langle \rho^3, \kappa\rho \rangle \le D_6$. -/
-def d6SubgroupZ2xZ2Edge : Subgroup d6PermGroup :=
+@[expose] def d6SubgroupZ2xZ2Edge : Subgroup d6PermGroup :=
   Subgroup.closure {hexRotG ^ 3, hexReflEdgeG}
 
 /-- Subgroup $\mathbb{Z}_2 \times \mathbb{Z}_2 = \langle \rho^3, \kappa \rangle \le D_6$. -/
-def d6SubgroupZ2xZ2Vert : Subgroup d6PermGroup :=
+@[expose] def d6SubgroupZ2xZ2Vert : Subgroup d6PermGroup :=
   Subgroup.closure {hexRotG ^ 3, hexReflVertG}
 
 /-- Subgroup $\mathbb{Z}_2(\kappa\rho) = \langle \kappa\rho \rangle \le D_6$. -/
-def d6SubgroupZ2Edge : Subgroup d6PermGroup :=
+@[expose] def d6SubgroupZ2Edge : Subgroup d6PermGroup :=
   Subgroup.closure {hexReflEdgeG}
 
 /-- Subgroup $\mathbb{Z}_2(\kappa) = \langle \kappa \rangle \le D_6$. -/
-def d6SubgroupZ2Vert : Subgroup d6PermGroup :=
+@[expose] def d6SubgroupZ2Vert : Subgroup d6PermGroup :=
   Subgroup.closure {hexReflVertG}
 
 /-- Subgroup $\mathbb{Z}_2(\rho^3) = \langle \rho^3 \rangle \le D_6$. -/
-def d6SubgroupZ2Rot3 : Subgroup d6PermGroup :=
+@[expose] def d6SubgroupZ2Rot3 : Subgroup d6PermGroup :=
   Subgroup.closure {hexRotG ^ 3}
 
 /-- Cyclic rotation subgroup $\mathbb{Z}_6 = \langle \rho \rangle \le D_6$. -/
-def d6SubgroupZ6 : Subgroup d6PermGroup :=
+@[expose] def d6SubgroupZ6 : Subgroup d6PermGroup :=
   Subgroup.closure {hexRotG}
 
 /-- Cyclic rotation subgroup $\mathbb{Z}_3 = \langle \rho^2 \rangle \le D_6$. -/
-def d6SubgroupZ3 : Subgroup d6PermGroup :=
+@[expose] def d6SubgroupZ3 : Subgroup d6PermGroup :=
   Subgroup.closure {hexRotG ^ 2}
 
 private def dToBF : DihedralGroup 6 → Bool × Fin 6
@@ -185,7 +185,7 @@ private def subgroupOfBoolPred (p : Bool × Fin 6 → Bool)
     rw [dToBF_inv]
     exact hpinv _ ha
 
-private def isS1_3 : Bool × Fin 6 → Bool
+private def isS13 : Bool × Fin 6 → Bool
   | (_, j) => j == 0 || j == 2 || j == 4
 
 private def isZ2xZ2Edge : Bool × Fin 6 → Bool
@@ -239,14 +239,14 @@ private lemma zmod6_cases (i : ZMod 6) :
   · exact Or.inr (Or.inr (Or.inr (Or.inr (Or.inl rfl))))
   · exact Or.inr (Or.inr (Or.inr (Or.inr (Or.inr rfl))))
 
-private lemma d6SubgroupS1_3_iff_bool (g : DihedralGroup 6) :
-    dihedralSixEquivD6PermGroup g ∈ d6SubgroupS1_3 ↔ isS1_3 (dToBF g) = true := by
+private lemma d6SubgroupS13_iff_bool (g : DihedralGroup 6) :
+    dihedralSixEquivD6PermGroup g ∈ d6SubgroupS13 ↔ isS13 (dToBF g) = true := by
   let S : Subgroup (DihedralGroup 6) :=
-    subgroupOfBoolPred isS1_3 (by decide) (by decide) (by decide)
+    subgroupOfBoolPred isS13 (by decide) (by decide) (by decide)
   have hS : S = Subgroup.closure {(.r 1) ^ 2, .sr 0} := by
     refine le_antisymm ?_ ?_
     · rintro (i | i) hi
-      · change isS1_3 (false, ⟨i.val, ZMod.val_lt i⟩) = true at hi
+      · change isS13 (false, ⟨i.val, ZMod.val_lt i⟩) = true at hi
         rcases zmod6_cases i with rfl | rfl | rfl | rfl | rfl | rfl
         · exact one_mem _
         · exfalso; revert hi; decide
@@ -255,7 +255,7 @@ private lemma d6SubgroupS1_3_iff_bool (g : DihedralGroup 6) :
         · rw [show (.r 4 : DihedralGroup 6) = ((.r 1) ^ 2) ^ 2 by decide]
           exact pow_mem (Subgroup.subset_closure (by simp)) 2
         · exfalso; revert hi; decide
-      · change isS1_3 (true, ⟨i.val, ZMod.val_lt i⟩) = true at hi
+      · change isS13 (true, ⟨i.val, ZMod.val_lt i⟩) = true at hi
         rcases zmod6_cases i with rfl | rfl | rfl | rfl | rfl | rfl
         · exact Subgroup.subset_closure (by simp)
         · exfalso; revert hi; decide
@@ -267,9 +267,9 @@ private lemma d6SubgroupS1_3_iff_bool (g : DihedralGroup 6) :
             (pow_mem (Subgroup.subset_closure (by simp)) 2)
         · exfalso; revert hi; decide
     · rw [Subgroup.closure_le]
-      rintro x (rfl | rfl) <;> exact show isS1_3 (dToBF _) = true by decide
-  have hmap : S.map dihedralSixEquivD6PermGroup.toMonoidHom = d6SubgroupS1_3 := by
-    rw [hS, MonoidHom.map_closure, d6SubgroupS1_3]; congr 1; ext x
+      rintro x (rfl | rfl) <;> exact show isS13 (dToBF _) = true by decide
+  have hmap : S.map dihedralSixEquivD6PermGroup.toMonoidHom = d6SubgroupS13 := by
+    rw [hS, MonoidHom.map_closure, d6SubgroupS13]; congr 1; ext x
     simp only [Set.mem_image, Set.mem_insert_iff, Set.mem_singleton_iff,
       MulEquiv.toMonoidHom_eq_coe]
     constructor
@@ -521,9 +521,9 @@ section Table1Patterns
 
 /-- Spatio-temporal symmetry subgroup $H$ for row `row : Fin 14` of Table 1 (`row = 0..13`
 corresponds to Table 1 rows `#1..#14`). -/
-def d6PatternH : Fin 14 → Subgroup d6PermGroup
+@[expose] def d6PatternH : Fin 14 → Subgroup d6PermGroup
   | 0 | 1 => ⊤
-  | 2 => d6SubgroupS1_3
+  | 2 => d6SubgroupS13
   | 3 => d6SubgroupZ2xZ2Edge
   | 4 | 11 => d6SubgroupZ2Edge
   | 5 => d6SubgroupZ2xZ2Vert
@@ -535,9 +535,9 @@ def d6PatternH : Fin 14 → Subgroup d6PermGroup
 
 /-- Spatial symmetry subgroup $K$ for row `row : Fin 14` of Table 1 (`row = 0..13`
 corresponds to Table 1 rows `#1..#14`). -/
-def d6PatternK : Fin 14 → Subgroup d6PermGroup
+@[expose] def d6PatternK : Fin 14 → Subgroup d6PermGroup
   | 0 => ⊤
-  | 1 | 2 => d6SubgroupS1_3
+  | 1 | 2 => d6SubgroupS13
   | 3 => d6SubgroupZ2xZ2Edge
   | 4 => d6SubgroupZ2Edge
   | 5 | 6 => d6SubgroupZ2Vert
@@ -585,7 +585,7 @@ noncomputable def d6PatternPhases (row : Fin 14) (i : Fin 6) : ℝ :=
   ((d6PatternCodesFin row i).val : ℝ) * (2 * Real.pi / 96)
 
 theorem d6PatternPhases_def (row : Fin 14) (i : Fin 6) :
-    d6PatternPhases row i = ((d6PatternCodesFin row i).val : ℝ) * (2 * Real.pi / 96) := rfl
+    d6PatternPhases row i = ((d6PatternCodesFin row i).val : ℝ) * (2 * Real.pi / 96) := by rfl
 
 /-- Explicit $2\pi$-periodic $1:1$ phase-locked trajectory $X_i(t) = \cos(t + \phi_i)$ realizing
 row `row : Fin 14` of Table 1. -/
@@ -593,7 +593,7 @@ noncomputable def d6PatternWitness (row : Fin 14) (t : ℝ) (i : Fin 6) : ℝ :=
   Real.cos (t + d6PatternPhases row i)
 
 theorem d6PatternWitness_def (row : Fin 14) (t : ℝ) (i : Fin 6) :
-    d6PatternWitness row t i = Real.cos (t + d6PatternPhases row i) := rfl
+    d6PatternWitness row t i = Real.cos (t + d6PatternPhases row i) := by rfl
 
 theorem continuous_d6PatternWitness (row : Fin 14) : Continuous (d6PatternWitness row) := by
   refine continuous_pi fun i ↦ ?_
@@ -647,7 +647,7 @@ private lemma mem_spatial_d6PatternWitness_iff (row : Fin 14) (g : DihedralGroup
       ∀ i : Fin 6, d6PatternCodesFin row ((dihedralSixToPerm g)⁻¹ i) = d6PatternCodesFin row i := by
   rw [mem_spatialSymmetrySubgroup_iff]
   have hcoe : ((dihedralSixEquivD6PermGroup g : d6PermGroup) : Equiv.Perm (Fin 6)) =
-      dihedralSixToPerm g := rfl
+      dihedralSixToPerm g := by rfl
   simp only [funext_iff, permAct_apply, hcoe, d6PatternWitness_def, d6PatternPhases_def]
   constructor
   · intro h i
@@ -710,7 +710,7 @@ private lemma mem_spatioTemporal_d6PatternWitness_iff (row : Fin 14) (g : Dihedr
           d6PatternCodesFin row ((dihedralSixToPerm g)⁻¹ 0) - d6PatternCodesFin row 0 := by
   rw [mem_spatioTemporalSubgroup_iff]
   have hcoe : ((dihedralSixEquivD6PermGroup g : d6PermGroup) : Equiv.Perm (Fin 6)) =
-      dihedralSixToPerm g := rfl
+      dihedralSixToPerm g := by rfl
   constructor
   · rintro ⟨θ, hθ⟩ i
     have hi : ∀ t : ℝ,
@@ -760,7 +760,7 @@ private lemma dihedralSixToPerm_inv_eq (g : DihedralGroup 6) (i : Fin 6) :
 
 private def d6PatternKBool : Fin 14 → Bool × Fin 6 → Bool
   | 0 => fun _ ↦ true
-  | 1 | 2 => isS1_3
+  | 1 | 2 => isS13
   | 3 => isZ2xZ2Edge
   | 4 => isZ2Edge
   | 5 | 6 => isZ2Vert
@@ -769,7 +769,7 @@ private def d6PatternKBool : Fin 14 → Bool × Fin 6 → Bool
 
 private def d6PatternHBool : Fin 14 → Bool × Fin 6 → Bool
   | 0 | 1 => fun _ ↦ true
-  | 2 => isS1_3
+  | 2 => isS13
   | 3 => isZ2xZ2Edge
   | 4 | 11 => isZ2Edge
   | 5 => isZ2xZ2Vert
@@ -783,8 +783,8 @@ private lemma d6PatternKBool_spec (row : Fin 14) (g : DihedralGroup 6) :
     dihedralSixEquivD6PermGroup g ∈ d6PatternK row ↔ d6PatternKBool row (dToBF g) = true := by
   fin_cases row
   · simp [d6PatternK, d6PatternKBool]
-  · exact d6SubgroupS1_3_iff_bool g
-  · exact d6SubgroupS1_3_iff_bool g
+  · exact d6SubgroupS13_iff_bool g
+  · exact d6SubgroupS13_iff_bool g
   · exact d6SubgroupZ2xZ2Edge_iff_bool g
   · exact d6SubgroupZ2Edge_iff_bool g
   · exact d6SubgroupZ2Vert_iff_bool g
@@ -799,7 +799,7 @@ private lemma d6PatternHBool_spec (row : Fin 14) (g : DihedralGroup 6) :
   fin_cases row
   · simp [d6PatternH, d6PatternHBool]
   · simp [d6PatternH, d6PatternHBool]
-  · exact d6SubgroupS1_3_iff_bool g
+  · exact d6SubgroupS13_iff_bool g
   · exact d6SubgroupZ2xZ2Edge_iff_bool g
   · exact d6SubgroupZ2Edge_iff_bool g
   · exact d6SubgroupZ2xZ2Vert_iff_bool g
@@ -1094,7 +1094,7 @@ def alternatingLagPhases (ψ : ℝ) (i : Fin 6) : ℝ :=
   if i.val % 2 = 0 then 0 else ψ
 
 theorem alternatingLagPhases_def (ψ : ℝ) (i : Fin 6) :
-    alternatingLagPhases ψ i = if i.val % 2 = 0 then 0 else ψ := rfl
+    alternatingLagPhases ψ i = if i.val % 2 = 0 then 0 else ψ := by rfl
 
 @[simp]
 theorem alternatingLagPhases_zero : alternatingLagPhases 0 = fun _ ↦ 0 := by
@@ -1402,13 +1402,13 @@ theorem erratum3_edgeRefl_vs_table1_patterns :
       hexReflEdgeG ∉ spatioTemporalSubgroup (d6PatternWitness 6) := by
   refine ⟨closure_hexRot_hexReflEdge_eq_d6PermGroup, ?_, ?_, ?_, ?_⟩
   · rw [spatialSymmetrySubgroup_d6PatternWitness, d6PatternK,
-      ← dihedralSixEquivD6PermGroup_sr_zero, d6SubgroupS1_3_iff_bool]
+      ← dihedralSixEquivD6PermGroup_sr_zero, d6SubgroupS13_iff_bool]
     decide
   · rw [spatialSymmetrySubgroup_d6PatternWitness, d6PatternK,
       ← dihedralSixEquivD6PermGroup_sr_zero, d6SubgroupZ2Vert_iff_bool]
     decide
   · rw [spatioTemporalSubgroup_d6PatternWitness, d6PatternH,
-      ← dihedralSixEquivD6PermGroup_sr_five, d6SubgroupS1_3_iff_bool]
+      ← dihedralSixEquivD6PermGroup_sr_five, d6SubgroupS13_iff_bool]
     decide
   · rw [spatioTemporalSubgroup_d6PatternWitness, d6PatternH,
       ← dihedralSixEquivD6PermGroup_sr_five, d6SubgroupZ2Vert_iff_bool]
@@ -1424,7 +1424,7 @@ on the planar 2-cluster alternating witness `Papers.arxiv_2609_08619.d6PatternPl
    $\dim_{\mathbb{R}} \mathrm{Fix}_{(\mathbb{R}^2)^6}(K) = 4 \neq 2$. -/
 theorem erratum5_row2_planar_finrank :
     let X := d6PatternPlanarWitness 1
-    spatialSymmetrySubgroup X = d6SubgroupS1_3 ∧
+    spatialSymmetrySubgroup X = d6SubgroupS13 ∧
       spatioTemporalSubgroup X = ⊤ ∧
       spatioTemporalSubgroup X ≠ spatialSymmetrySubgroup X ∧
       spatioTemporalSubgroup X =
@@ -1434,40 +1434,40 @@ theorem erratum5_row2_planar_finrank :
         (fixedPointSubspace (E := EuclideanSpace ℝ (Fin 2)) (spatialSymmetrySubgroup X)) = 4 := by
   intro X
   have hsym := symm_d6PatternPlanarWitness 1
-  have hK : spatialSymmetrySubgroup X = d6SubgroupS1_3 := hsym.1
+  have hK : spatialSymmetrySubgroup X = d6SubgroupS13 := hsym.1
   have hH : spatioTemporalSubgroup X = ⊤ := hsym.2
-  have hrot_not_K : hexRotG ∉ d6SubgroupS1_3 := by
-    rw [← dihedralSixEquivD6PermGroup_r_one, d6SubgroupS1_3_iff_bool]; decide
+  have hrot_not_K : hexRotG ∉ d6SubgroupS13 := by
+    rw [← dihedralSixEquivD6PermGroup_r_one, d6SubgroupS13_iff_bool]; decide
   have hne : spatioTemporalSubgroup X ≠ spatialSymmetrySubgroup X := by
     rw [hH, hK]; intro htop; exact hrot_not_K (htop ▸ Subgroup.mem_top _)
   have hnorm : spatioTemporalSubgroup X =
       Subgroup.normalizer (spatialSymmetrySubgroup X : Set d6PermGroup) :=
     le_antisymm (spatioTemporalSubgroup_le_normalizer X) (hH ▸ le_top)
-  have horb : Nat.card (Quotient (MulAction.orbitRel d6SubgroupS1_3 (Fin 6))) = 2 := by
+  have horb : Nat.card (Quotient (MulAction.orbitRel d6SubgroupS13 (Fin 6))) = 2 := by
     have hact_eq (k : Fin 6) (m : ℕ) :
         ((hexRotG ^ m : d6PermGroup) : Equiv.Perm (Fin 6)) k = Fin.ofNat 6 m + k := by
       rw [Subgroup.coe_pow, coe_hexRotG, hexRot_pow_apply, add_comm]
-    have hrel (a b : Fin 6) (m : ℕ) (hm : hexRotG ^ m ∈ d6SubgroupS1_3)
-        (hab : Fin.ofNat 6 m + b = a) : MulAction.orbitRel d6SubgroupS1_3 (Fin 6) a b :=
+    have hrel (a b : Fin 6) (m : ℕ) (hm : hexRotG ^ m ∈ d6SubgroupS13)
+        (hab : Fin.ofNat 6 m + b = a) : MulAction.orbitRel d6SubgroupS13 (Fin 6) a b :=
       ⟨⟨hexRotG ^ m, hm⟩, (hact_eq b m).trans hab⟩
-    have hm2 : hexRotG ^ 2 ∈ d6SubgroupS1_3 := Subgroup.subset_closure (by simp)
-    have hm4 : hexRotG ^ 4 ∈ d6SubgroupS1_3 := by simpa only [← pow_mul] using pow_mem hm2 2
-    let f : Quotient (MulAction.orbitRel d6SubgroupS1_3 (Fin 6)) → Bool :=
+    have hm2 : hexRotG ^ 2 ∈ d6SubgroupS13 := Subgroup.subset_closure (by simp)
+    have hm4 : hexRotG ^ 4 ∈ d6SubgroupS13 := by simpa only [← pow_mul] using pow_mem hm2 2
+    let f : Quotient (MulAction.orbitRel d6SubgroupS13 (Fin 6)) → Bool :=
       Quotient.lift (fun i : Fin 6 ↦ i.val % 2 == 1) fun i j hij ↦ by
         obtain ⟨⟨γ, hγ⟩, hact⟩ := hij
         obtain ⟨g, rfl⟩ := d6_element_cases γ
-        rw [d6SubgroupS1_3_iff_bool] at hγ
+        rw [d6SubgroupS13_iff_bool] at hγ
         have hp : dihedralSixToPerm g j = i := hact
         subst hp; revert hγ; rcases g with k | k <;> fin_cases k <;> fin_cases j <;> decide
     have h0 (i : Fin 6) (hi : (i.val % 2 == 1) = false) :
-        Quotient.mk (MulAction.orbitRel d6SubgroupS1_3 (Fin 6)) i = Quotient.mk _ 0 := by
+        Quotient.mk (MulAction.orbitRel d6SubgroupS13 (Fin 6)) i = Quotient.mk _ 0 := by
       rcases (by revert hi; fin_cases i <;> decide : i = 0 ∨ i = 2 ∨ i = 4) with
         rfl | rfl | rfl
       · rfl
       · exact Quotient.sound (hrel 2 0 2 hm2 rfl)
       · exact Quotient.sound (hrel 4 0 4 hm4 rfl)
     have h1 (i : Fin 6) (hi : (i.val % 2 == 1) = true) :
-        Quotient.mk (MulAction.orbitRel d6SubgroupS1_3 (Fin 6)) i = Quotient.mk _ 1 := by
+        Quotient.mk (MulAction.orbitRel d6SubgroupS13 (Fin 6)) i = Quotient.mk _ 1 := by
       rcases (by revert hi; fin_cases i <;> decide : i = 1 ∨ i = 3 ∨ i = 5) with
         rfl | rfl | rfl
       · rfl

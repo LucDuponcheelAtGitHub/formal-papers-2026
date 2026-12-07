@@ -57,9 +57,9 @@ parity off the saddle-node locus, and concrete intended-domain phase-portrait wi
 
 ## Source correspondence
 
-- Section 3 (`\label{sec:mutual}`, Fig. 1, `main-new.tex`, lines 292–326): mutualistic equilibrium
+- Section 3 (Fig. 1, `main-new.tex`, lines 292–326): mutualistic equilibrium
   counts (`0`, `2`, `4`) and sink/saddle stabilities at `(α, β) = (31/10, 13/10)`.
-- Section 4 (`\label{sec:mixed}`, Fig. 2 & Fig. 4, `main-new.tex`, lines 430–467): mixed-case
+- Section 4 (Fig. 2 & Fig. 4, `main-new.tex`, lines 430–467): mixed-case
   equilibrium counts (`0`, `2` unstable without sink, `4` with two sinks and two saddles) at
   `(α, β) = (31/10, -13/10)`.
 

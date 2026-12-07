@@ -94,9 +94,9 @@ Corresponds to `Multistage_framework_v2.tex`:
   `rosenbrockGridPoint_mem_Icc`, `rosenbrockGridPoint_768`, `rosenbrockBitWidth`,
   `rosenbrockGraph`, `rosenbrockDecodeVec`, `rosenbrockDiscreteObj`,
   `exists_rosenbrockDiscreteObj_eq_zero`, `rosenbrockDiscreteObj_eq_zero_iff`).
-- Table 1 (, lines 385–402): exact graph sizes $N \times M$, binary model
-  complexities $2^{10 N}$, and decimal search-space magnitudes for $N \in \{2, 5, 10, 25, 50\}$
-  (`rosenbrockGraphSize`, `card_rosenbrockSearchSpace`, `rosenbrockTableOne_complexities`);
+- Table 1 (`Multistage_framework_v2.tex`, lines 385–402): exact graph sizes $N \times M$, binary
+  model complexities $2^{10 N}$, and decimal search-space magnitudes for $N \in \{2, 5, 10, 25,
+  50\}$ (`rosenbrockGraphSize`, `card_rosenbrockSearchSpace`, `rosenbrockTableOne_complexities`);
   empirical columns `F_best` and `Time` are experimental solver measurements not formalized as
   theorems.
 
@@ -107,7 +107,7 @@ yields the empty sum $f(x) = 0$ (`rosenbrock_one_zero_witness`), whereas for all
 dimensions $2 \le n$ the global minimizer $(1, \ldots, 1)$ is unique (`rosenbrock_eq_zero_iff`).
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2609_10145
 
@@ -117,6 +117,7 @@ section ContinuousRosenbrock
 
 /-- The continuous `n`-dimensional Rosenbrock objective function
 `∑ i : Fin (n - 1), (100 * (x (i + 1) - (x i) ^ 2) ^ 2 + (x i - 1) ^ 2)` on `ℝ ^ n`. -/
+@[expose]
 def rosenbrock (n : ℕ) (x : Fin n → ℝ) : ℝ :=
   match n, x with
   | 0, _ => 0
@@ -227,6 +228,7 @@ end ContinuousRosenbrock
 section TenBitDiscretization
 
 /-- Uniform 10-bit grid step `4 / 1024` across the interval `[-2, 2]` of width `4`. -/
+@[expose]
 noncomputable def rosenbrockStep : ℝ := 4 / 1024
 
 /-- Definitional unfolding of `rosenbrockStep`. -/
@@ -244,6 +246,7 @@ theorem rosenbrockStep_approx : |rosenbrockStep - 39 / 10000| < 1 / 100000 := by
   norm_num
 
 /-- Coordinate grid point `-2 + k * rosenbrockStep` associated with choice index `k : ℕ`. -/
+@[expose]
 noncomputable def rosenbrockGridPoint (k : ℕ) : ℝ := -2 + (k : ℝ) * rosenbrockStep
 
 /-- Definitional unfolding of `rosenbrockGridPoint`. -/
@@ -268,6 +271,7 @@ theorem rosenbrockGridPoint_768 : rosenbrockGridPoint 768 = 1 := by
   norm_num
 
 /-- Uniform 10-bit stage bit-width profile `fun _ ↦ 10` across `N` decision stages. -/
+@[expose]
 def rosenbrockBitWidth (N : ℕ) : Fin N → ℕ := fun _ ↦ 10
 
 /-- Definitional unfolding of `rosenbrockBitWidth`. -/
@@ -294,6 +298,7 @@ theorem bLeng_rosenbrockBitWidth (N : ℕ) : bLeng (rosenbrockBitWidth N) = 10 *
   simp [Nat.mul_comm]
 
 /-- Fully connected `N`-stage decision graph with `1024` component choices at every stage. -/
+@[expose]
 def rosenbrockGraph (N : ℕ) : MultiStageGraph N :=
   MultiStageGraph.full (fun _ ↦ 1024) (fun _ ↦ by norm_num)
 
@@ -340,6 +345,7 @@ theorem inStageRange_rosenbrockGraph (N : ℕ)
 
 /-- Decode a solver binary vector `Z : Fin (sLeng (rosenbrockBitWidth N) 0) → Bool` into its
 continuous vector in `ℝ ^ N` via `rosenbrockGridPoint` on each stage's decoded 10-bit choice. -/
+@[expose]
 noncomputable def rosenbrockDecodeVec (N : ℕ)
     (Z : Fin (sLeng (rosenbrockBitWidth N) 0) → Bool) : Fin N → ℝ :=
   fun j ↦ rosenbrockGridPoint (decodeStageChoice (rosenbrockBitWidth N) 0 Z j)
@@ -369,6 +375,7 @@ theorem rosenbrockDecodeVec_mem_box (N : ℕ)
   exact hlt
 
 /-- Discrete binary objective obtained by composing `rosenbrock N` with `rosenbrockDecodeVec N`. -/
+@[expose]
 noncomputable def rosenbrockDiscreteObj (N : ℕ)
     (Z : Fin (sLeng (rosenbrockBitWidth N) 0) → Bool) : ℝ :=
   rosenbrock N (rosenbrockDecodeVec N Z)
@@ -414,6 +421,7 @@ end TenBitDiscretization
 section BenchmarkComplexities
 
 /-- Total number of stage-component nodes `∑ j, (rosenbrockGraph N).choices j` across `N` stages. -/
+@[expose]
 def rosenbrockGraphSize (N : ℕ) : ℕ :=
   ∑ j : Fin N, (rosenbrockGraph N).choices j
 

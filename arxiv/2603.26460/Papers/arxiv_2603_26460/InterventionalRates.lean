@@ -46,7 +46,7 @@ Bayesian Causal Linear Gaussian Models* (`arXiv:2603.26460`).
     `Papers.arxiv_2603_26460.D21_pos`, `Papers.arxiv_2603_26460.D23_pos`.
   - `Papers.arxiv_2603_26460.D12_eq_kl_sum`, `Papers.arxiv_2603_26460.D13_eq_kl_sum`,
     `Papers.arxiv_2603_26460.D21_eq_kl_sum`, `Papers.arxiv_2603_26460.D23_eq_kl_sum`.
-- **Analytic properties of $D_{12}$ (`lemma:concavity_D_12`)**:
+- **Analytic properties of $D_{12}$ (Lemma 4.1, Eq. (10))**:
   - `Papers.arxiv_2603_26460.D12Deriv`, `Papers.arxiv_2603_26460.D12Deriv2`,
     `Papers.arxiv_2603_26460.hasDerivAt_D12`,
     `Papers.arxiv_2603_26460.hasDerivAt_D12_of_pos`,
@@ -61,7 +61,7 @@ Bayesian Causal Linear Gaussian Models* (`arXiv:2603.26460`).
     `Papers.arxiv_2603_26460.D12_existsUnique_isMaxOn`,
     `Papers.arxiv_2603_26460.D12_strictAntiOn`,
     `Papers.arxiv_2603_26460.D12_strictAntiOn_Ioo`.
-- **Analytic properties of $D_{21}$ (`lemma:D_21_concavity`)**:
+- **Analytic properties of $D_{21}$ (Lemma 4.2)**:
   - `Papers.arxiv_2603_26460.continuousOn_D21`,
     `Papers.arxiv_2603_26460.strictConcaveOn_Icc_D21`,
     `Papers.arxiv_2603_26460.strictConcaveOn_D21`,
@@ -74,31 +74,32 @@ Bayesian Causal Linear Gaussian Models* (`arXiv:2603.26460`).
 
 ## Source correspondence
 
-- Theorem `thm:ident_S1` (`\eqref{eq:D_12_def}`, `\eqref{eq:D_21_def}`) and Appendix proofs
-  (lines 951–956, 1025–1033): `D12`, `D13`, `D21`, `D23`, `D12_sub_D13`, `D21_sub_D23`,
-  `D12_lt_D13`, `D21_lt_D23`, `D12_pos`, `D21_pos`.
-- Lemma `lemma:concavity_D_12` (`\eqref{eq:cond_D_12}`, Appendix lines 708–728):
+- Theorem 4.1 (Eq. (8), Eq. (9); `uai2026-template.tex:273–298`) and Appendix D/E proofs
+  (`uai2026-template.tex:951–956, 1025–1033`): `D12`, `D13`, `D21`, `D23`, `D12_sub_D13`,
+  `D21_sub_D23`, `D12_lt_D13`, `D21_lt_D23`, `D12_pos`, `D21_pos`.
+- Lemma 4.1 (Eq. (10); `uai2026-template.tex:302–311`, Appendix A `uai2026-template.tex:708–728`):
   `hasDerivAt_D12`, `hasDerivAt_D12Deriv`, `strictConcaveOn_D12`, `D12_tendsto_zero`,
   `D12_tendsto_one`, `D12_existsUnique_maximizer`, `D12_strictAntiOn`.
-- Lemma `lemma:D_21_concavity` (Appendix lines 731–744): `strictConcaveOn_D21`,
-  `D21_tendsto_zero`, `D21_tendsto_one`, `D21_existsUnique_maximizer`.
+- Lemma 4.2 (`uai2026-template.tex:313–316`, Appendix A `uai2026-template.tex:731–744`):
+  `strictConcaveOn_D21`, `D21_tendsto_zero`, `D21_tendsto_one`, `D21_existsUnique_maximizer`.
 
 ## Formalization Notes
 
-- In `\eqref{eq:D_21_def}` (and its restatement in the Appendix), the factor
+- In Eq. (9) (`uai2026-template.tex:295`) and Theorem E.1 (`uai2026-template.tex:979`), the factor
   $\bigl(\sigma_{2,Y}^2 / \tau_2^{*2}\bigr)^{\eta/2}$ is placed outside the logarithm instead
   of adding $\frac{\eta}{2}\log\bigl(\sigma_{2,Y}^2 / \tau_2^{*2}\bigr)$; `D21` formalizes the
-  repaired additive formula proved in Appendix eq. (1026) and eq. (735).
-- In the Appendix calculation of $D_{12} - D_{13}$ (line 953), the intermediate line writes
-  $-\frac{1-\eta}{2}\log(w^{*2}\tau_2^{*2} + \tau_1^{*2})$ instead of
+  repaired additive formula proved in Appendix E (`uai2026-template.tex:1026`) and
+  `uai2026-template.tex:735`.
+- In the Appendix D calculation of $D_{12} - D_{13}$ (`uai2026-template.tex:953`), the
+  intermediate line writes $-\frac{1-\eta}{2}\log(w^{*2}\tau_2^{*2} + \tau_1^{*2})$ instead of
   $-\frac{\eta}{2}\log(w^{*2}\tau_2^{*2} + \tau_1^{*2})$ before simplifying to the correct
   final expression $-\frac{\eta}{2}\log\frac{w^{*2}\tau_2^{*2}+\tau_1^{*2}}{\tau_1^{*2}}$.
-- In the Appendix proof of `lemma:D_21_concavity` (line 738), the second derivative of the
+- In the Appendix A proof of Lemma 4.2 (`uai2026-template.tex:738`), the second derivative of the
   inner fraction is stated to be strictly positive, whereas it vanishes when $y = 0$; strict
   concavity of $D_{21}$ still holds for all $y \in \mathbb{R}$ including $y = 0$.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2603_26460
 
@@ -164,50 +165,50 @@ noncomputable def D12Deriv2 (w τ₁Sq τ₂Sq y η : ℝ) : ℝ :=
 
 /-- Definitional unfolding of `sigma1XSq`. -/
 theorem sigma1XSq_def (w τ₁Sq τ₂Sq : ℝ) :
-    sigma1XSq w τ₁Sq τ₂Sq = w ^ 2 * τ₂Sq + τ₁Sq := rfl
+    sigma1XSq w τ₁Sq τ₂Sq = w ^ 2 * τ₂Sq + τ₁Sq := by rfl
 
 /-- Definitional unfolding of `sigma1YSq`. -/
 theorem sigma1YSq_def (w τ₁Sq y : ℝ) :
-    sigma1YSq w τ₁Sq y = w ^ 2 * y ^ 2 + τ₁Sq := rfl
+    sigma1YSq w τ₁Sq y = w ^ 2 * y ^ 2 + τ₁Sq := by rfl
 
 /-- Definitional unfolding of `sigma2YSq`. -/
 theorem sigma2YSq_def (w τ₁Sq τ₂Sq : ℝ) :
-    sigma2YSq w τ₁Sq τ₂Sq = w ^ 2 * τ₁Sq + τ₂Sq := rfl
+    sigma2YSq w τ₁Sq τ₂Sq = w ^ 2 * τ₁Sq + τ₂Sq := by rfl
 
 /-- Definitional unfolding of `D12`. -/
 theorem D12_def (w τ₁Sq τ₂Sq y η : ℝ) :
     D12 w τ₁Sq τ₂Sq y η = (1 / 2 : ℝ) *
       Real.log ((η * sigma1XSq w τ₁Sq τ₂Sq + (1 - η) * sigma1YSq w τ₁Sq y) /
-        (sigma1XSq w τ₁Sq τ₂Sq ^ η * τ₁Sq ^ (1 - η))) := rfl
+        (sigma1XSq w τ₁Sq τ₂Sq ^ η * τ₁Sq ^ (1 - η))) := by rfl
 
 /-- Definitional unfolding of `D13`. -/
 theorem D13_def (w τ₁Sq τ₂Sq y η : ℝ) :
     D13 w τ₁Sq τ₂Sq y η = (1 / 2 : ℝ) *
-      Real.log ((η * sigma1XSq w τ₁Sq τ₂Sq + (1 - η) * sigma1YSq w τ₁Sq y) / τ₁Sq) := rfl
+      Real.log ((η * sigma1XSq w τ₁Sq τ₂Sq + (1 - η) * sigma1YSq w τ₁Sq y) / τ₁Sq) := by rfl
 
 /-- Definitional unfolding of `D21`. -/
 theorem D21_def (w τ₁Sq τ₂Sq y η : ℝ) :
     D21 w τ₁Sq τ₂Sq y η =
       (1 / 2 : ℝ) * Real.log (1 - η ^ 2 * w ^ 2 * τ₁Sq /
           (η * sigma2YSq w τ₁Sq τ₂Sq + (1 - η) * y ^ 2)) +
-        (η / 2) * Real.log (sigma2YSq w τ₁Sq τ₂Sq / τ₂Sq) := rfl
+        (η / 2) * Real.log (sigma2YSq w τ₁Sq τ₂Sq / τ₂Sq) := by rfl
 
 /-- Definitional unfolding of `D23`. -/
 theorem D23_def (w τ₁Sq τ₂Sq η : ℝ) :
-    D23 w τ₁Sq τ₂Sq η = (η / 2) * Real.log (1 + w ^ 2 * τ₁Sq / τ₂Sq) := rfl
+    D23 w τ₁Sq τ₂Sq η = (η / 2) * Real.log (1 + w ^ 2 * τ₁Sq / τ₂Sq) := by rfl
 
 /-- Definitional unfolding of `D12Deriv`. -/
 theorem D12Deriv_def (w τ₁Sq τ₂Sq y η : ℝ) :
     D12Deriv w τ₁Sq τ₂Sq y η =
       (sigma1XSq w τ₁Sq τ₂Sq - sigma1YSq w τ₁Sq y) /
           (2 * (η * sigma1XSq w τ₁Sq τ₂Sq + (1 - η) * sigma1YSq w τ₁Sq y)) -
-        (1 / 2 : ℝ) * Real.log (sigma1XSq w τ₁Sq τ₂Sq / τ₁Sq) := rfl
+        (1 / 2 : ℝ) * Real.log (sigma1XSq w τ₁Sq τ₂Sq / τ₁Sq) := by rfl
 
 /-- Definitional unfolding of `D12Deriv2`. -/
 theorem D12Deriv2_def (w τ₁Sq τ₂Sq y η : ℝ) :
     D12Deriv2 w τ₁Sq τ₂Sq y η =
       -((sigma1XSq w τ₁Sq τ₂Sq - sigma1YSq w τ₁Sq y) ^ 2) /
-        (2 * (η * sigma1XSq w τ₁Sq τ₂Sq + (1 - η) * sigma1YSq w τ₁Sq y) ^ 2) := rfl
+        (2 * (η * sigma1XSq w τ₁Sq τ₂Sq + (1 - η) * sigma1YSq w τ₁Sq y) ^ 2) := by rfl
 
 /-- Positivity of $\sigma_{1,X}^2 = w^2 \tau_2^2 + \tau_1^2$ when $\tau_1^2 > 0$ and
 $\tau_2^2 \ge 0$. -/
@@ -615,7 +616,7 @@ theorem D23_eq_kl_sum {w τ₁Sq τ₂Sq η : ℝ} (hτ₁ : 0 < τ₁Sq) (hτ�
   rw [hfrac]
   ring
 
-/-! ### Analytic properties of $D_{12}$ (`lemma:concavity_D_12`) -/
+/-! ### Analytic properties of $D_{12}$ (Lemma 4.1) -/
 
 /-- Continuity of $\eta \mapsto D_{12}(\eta)$ on $[0, 1]$ when $\tau_1^2 > 0$ and
 $\tau_2^2 > 0$. -/
@@ -992,7 +993,7 @@ theorem D12_strictAntiOn_Ioo {w τ₁Sq τ₂Sq y : ℝ}
     StrictAntiOn (D12 w τ₁Sq τ₂Sq y) (Set.Ioo 0 1) :=
   (D12_strictAntiOn hw hτ₁ hτ₂ hnot).mono Set.Ioo_subset_Icc_self
 
-/-! ### Analytic properties of $D_{21}$ (`lemma:D_21_concavity`) -/
+/-! ### Analytic properties of $D_{21}$ (Lemma 4.2) -/
 
 private noncomputable def inner21 (w τ₁Sq τ₂Sq y η : ℝ) : ℝ :=
   η ^ 2 * w ^ 2 * τ₁Sq / (η * sigma2YSq w τ₁Sq τ₂Sq + (1 - η) * y ^ 2)

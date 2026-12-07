@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Xiaoqiang Wang, Jiawei He, Boru Yi, Dabin
    Zheng, "Solutions to Three Conjectures and an Open Problem on Binary BCH Codes",
-   arXiv:2609.00532 (v1), https://arxiv.org/abs/2609.00532. Original paper copyright (c) 2026
+   arXiv:2609.00532 (v2), https://arxiv.org/abs/2609.00532. Original paper copyright (c) 2026
    the author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/),
    provided without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
    Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
@@ -20,7 +20,7 @@ import Mathlib.RingTheory.AdjoinRoot
 
 Formalizes the first half of Section III.B of Xiaoqiang Wang, Jiawei He, Boru Yi, and Dabin
 Zheng, *Solutions to Three Conjectures and an Open Problem on Binary BCH Codes*
-(`arXiv:2609.00532v1`), settling Conjecture 5.3 of Chen et al.:
+(`arXiv:2609.00532v2`), settling Conjecture 5.3 of Chen et al.:
 
 1. **Irreducible cubic existence**:
    `exists_irreducible_cubic_char_two` shows `X^3 + a X^2 + (a + 1) X + 1` is irreducible over
@@ -38,7 +38,7 @@ Zheng, *Solutions to Three Conjectures and an Open Problem on Binary BCH Codes*
 
 ## Source correspondence
 
-* `arXiv:2609.00532v1`, Section III.B: `\label{lem:irreduciblecubic}`,
+* `arXiv:2609.00532v2`, Section III.B: `\label{lem:irreduciblecubic}`,
   Example 3, and Example 4.
 
 ## Formalization Notes

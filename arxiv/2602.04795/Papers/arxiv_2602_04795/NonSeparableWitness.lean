@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Olivier Vu Thanh, Nicolas Gillis,
-   "Maximum-Volume Nonnegative Matrix Factorization", arXiv:2602.04795 (v1),
+   "Maximum-Volume Nonnegative Matrix Factorization", arXiv:2602.04795 (v3),
    https://arxiv.org/abs/2602.04795. Original paper copyright (c) 2026 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -30,7 +30,7 @@ $(3/4, 1/4, 0)$, proved to belong to `Matrix.colStochasticSet (Fin 3) (Fin 6)`, 
 non-separable (all entries $\le 3/4$), to have full row rank $3$, to satisfy the Sufficiently
 Scattered Condition (`SatisfiesSSC`), and to witness unique-up-to-permutation exact MaxVol NMF
 (`exists_nonSeparable_uniqueMaxVol_witness`), complementing Sections 2.2--2.3 of Olivier Vu Thanh
-and Nicolas Gillis, *Maximum-Volume Nonnegative Matrix Factorization* (`arXiv:2602.04795v1`).
+and Nicolas Gillis, *Maximum-Volume Nonnegative Matrix Factorization* (`arXiv:2602.04795v3`).
 
 ## Main declarations
 

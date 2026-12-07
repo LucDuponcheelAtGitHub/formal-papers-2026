@@ -2,7 +2,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Adrian Barquero-Sanchez, Jack Heimrath,
    Bernd Sing, Nicolás Sirolli, Caylee Spivey, Michael Wijaya, "The distribution of $k$-free
-   ideals in ray class groups", arXiv:2608.13509, https://arxiv.org/abs/2608.13509. Original
+   ideals in ray class groups", arXiv:2608.13509v2, https://arxiv.org/abs/2608.13509v2. Original
    paper copyright (c) 2026 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -35,7 +35,7 @@ import TauCeti.NumberTheory.NumberField.Units.Regulator.Basic
 
 This module formalizes the arithmetic invariants, monogenicity, fundamental unit, regulator, and
 analytic class number residue-per-class identity for the pure cubic number field
-$K = \mathbb{Q}(\sqrt[3]{7})$ studied in `arXiv:2608.13509`, proved under standard Lean axioms.
+$K = \mathbb{Q}(\sqrt[3]{7})$ studied in `arXiv:2608.13509v2`, proved under standard Lean axioms.
 
 ## Main declarations
 
@@ -58,7 +58,7 @@ $K = \mathbb{Q}(\sqrt[3]{7})$ studied in `arXiv:2608.13509`, proved under standa
 
 ## Source correspondence
 
-* `ideals-in-ray-classes.tex` (`arXiv:2608.13509`), Section 1.3,
+* `ideals-in-ray-classes.tex` (`arXiv:2608.13509v2`), Section 1.3,
   Example 1.8 (lines 759--823): invariants $r_1 = 1$, $r_2 = 1$, $d_K = -1323$, $r_K = 1$,
   $w_K = 2$, fundamental unit $\varepsilon = 2 - \sqrt[3]{7}$, regulator
   $\mathrm{Reg}_K = -\log(2 - \sqrt[3]{7}) = \log(4 + 2\sqrt[3]{7} + \sqrt[3]{49})$, and

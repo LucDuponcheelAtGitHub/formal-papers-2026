@@ -44,13 +44,12 @@ graph `Combinatorics.Grid.heightFlipGraph` under standard Lean axioms.
 
 ## Source correspondence
 
-- `main.tex` (`arXiv:2606.22614v1`, Section
-  `\label{sec:diameter}`):
-  - `\label{eq:distformula}`: `dist_heightFlipGraph_eq_l1MedianDisp_halvedDiff`.
-  - `\label{thm:diam}`: `dist_heightFlipGraph_standard_neg`,
+- `main.tex` (`arXiv:2606.22614v2`, Section 4):
+  - Equation (3): `dist_heightFlipGraph_eq_l1MedianDisp_halvedDiff`.
+  - Theorem 4.1: `dist_heightFlipGraph_standard_neg`,
     `diagDispSum_le_diam_heightFlipGraph`, `diagDispSum_two_left`, `diagDispSum_three_left`,
     `diagDispSum_four_left`, `diagDispSum_diag`.
-  - `\label{prop:reduction}`: `isIntOneLipschitz_halvedDiff`,
+  - Proposition 4.2: `isIntOneLipschitz_halvedDiff`,
     `diam_heightFlipGraph_eq_sup_realizable`, `diam_heightFlipGraph_le_maxLipschitzDisp`.
 -/
 

@@ -1,6 +1,8 @@
 # Network-Wide PAoI Guarantee in CF-mMIMO Networks with S&C Coexistence (`arXiv:2604.06657v1`)
 
-This Lean 4 formalization establishes **under standard Lean axioms** (`propext`, `Classical.choice`, `Quot.sound`) all sound mathematical definitions, queueing/SNC bounds, sensing coverage theorems, LMMSE channel estimation identities, exact finite-dimensional UatF SINR formulas, and stochastic-dominance monotonicity results of `arXiv:2604.06657v1`, while formally refuting two irreparably flawed key results (**Lemma 3** and **Theorem 2**) and omitting strictly dependent downstream expressions (`Eq. (18)`, `Eq. (19)`, `Theorem 3` / `Eq. (20)`, and $\tilde{\mathcal{P}}$) whose statements depend directly on them (see [Formalization Notes](#formalization-notes) and [`## Refuted Key Results`](#refuted-key-results)).
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
+This Lean 4 formalization establishes **under standard Lean axioms** (`propext`, `Classical.choice`, `Quot.sound`) all sound mathematical definitions, queueing/SNC bounds, sensing coverage theorems, LMMSE channel estimation identities, exact finite-dimensional UatF SINR formulas, and stochastic-dominance monotonicity results of `arXiv:2604.06657v1`, while formally refuting two irreparably flawed key results (**Lemma 3** and **Theorem 2**) and omitting strictly dependent downstream expressions (`Eq. (18)`, `Eq. (19)`, `Theorem 3` / `Eq. (20)`, and $\tilde{\mathcal{P}}$) whose statements depend directly on them (see [Formalization Notes](#formalization-notes)).
 
 ## Source & Attribution
 
@@ -11,15 +13,6 @@ This Lean 4 formalization establishes **under standard Lean axioms** (`propext`,
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` are an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
-
-## Refuted Key Results
-
-Under all standing and local hypotheses of the paper, two compiled communication-subsystem claims are refuted under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`), with full details in [Formalization Notes](#formalization-notes):
-
-1. **Lemma 3** (`bare_jrnl.tex:971`, `Eq. (15)`; Appendix C, `bare_jrnl.tex:1511`, `arXiv:2604.06657v1`, in [`Lemma3Disproof.lean`](Papers/arxiv_2604_06657/Lemma3Disproof.lean)): refuted under standard Lean axioms by `Papers.arxiv_2604_06657.lemma3_false_pilot_contamination` ($M = 1, K = 2, \tau_{\mathrm{tr}} = 1$, shared pilots: `uatfSinr → 1/64`, `deSinrFormula → 8/1105`), `Papers.arxiv_2604_06657.lemma3_false_single_user` ($M = 1, K = 1$, where $\mathbf{D}_i = \mathbf{D}_k$ unconditionally: `uatfSinr = Θ(N) → ∞`, `deSinrFormula ≤ 1`), and `Papers.arxiv_2604_06657.lemma3_false_orthogonal_pilots` ($M = 1, K = 2, \tau_{\mathrm{tr}} = 2$, orthonormal pilots: `uatfSinr → ∞`, `deSinrFormula ≤ 1`). The claimed deterministic equivalent SINR formula omits the $O(N^2)$ coherent pilot-contamination cross-term in `Eq. (28)` (`bare_jrnl.tex:1555`) and mis-scales the noise term ($\aleph / P$ inside the denominator trace) while leaving variance terms $O(N)$ uncancelled.
-2. **Theorem 2** (`bare_jrnl.tex:1006`, `Eqs. (16)–(17)`; Appendix D, `bare_jrnl.tex:1561`, `arXiv:2604.06657v1`, in [`Theorem2Disproof.lean`](Papers/arxiv_2604_06657/Theorem2Disproof.lean)): refuted under standard Lean axioms by `Papers.arxiv_2604_06657.theorem2_coverage_lower_bound_false`, `Papers.arxiv_2604_06657.one_lt_theorem2CoverageLowerBound_witness`, `Papers.arxiv_2604_06657.alzer_ccdf_upper_bound_opposite_direction`, and the joint 2D PPP standing-hypothesis non-vacuity witness `Papers.arxiv_2604_06657.theorem2_standing_hypotheses_nonvacuous`. Appendix D reverses Alzer's 1997 incomplete Gamma upper bound (`bare_jrnl.tex:1573`), substitutes an unnormalized $\mathbb{R}^2$ Lebesgue integral (`Eq. (37)`, `bare_jrnl.tex:1628`) into $\mathbb{E}[l_{mi}^{-v}] \ge 1/\mathbb{E}[l_{mi}^v]$ (`Eq. (36)`, `bare_jrnl.tex:1622`), and depends on refuted `Lemma 3`, allowing $\psi(\tilde{\aleph}) < 0$ and forcing the claimed coverage lower bound strictly above $1$ on valid parameter regimes.
-
-Downstream results not formalized (depend on refuted `Lemma 3` / `Theorem 2`): `Eq. (18)` (`bare_jrnl.tex:1047`), `Eq. (19)` (`bare_jrnl.tex:1094`), `Theorem 3` / `Eq. (20)` (`bare_jrnl.tex:1115`), and the surrogate optimization problem $\tilde{\mathcal{P}}$ (`bare_jrnl.tex:1124`).
 
 ## Scope and Module Overview
 

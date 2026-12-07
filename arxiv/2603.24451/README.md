@@ -1,5 +1,7 @@
 # Stable corrections for perturbed diagonally implicit Runge--Kutta methods (`arXiv:2603.24451`)
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of the mathematical definitions, error analysis, stabilized correction schemes, Broyden secant updates, and semi-discrete PDE linearization identities in *Stable corrections for perturbed diagonally implicit Runge--Kutta methods* (`arXiv:2603.24451v1`).
 
 ## Source & Attribution

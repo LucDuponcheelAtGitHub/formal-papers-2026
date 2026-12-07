@@ -27,7 +27,7 @@ import Mathlib.Tactic.Ring
 # Isoptic Hyperbolas and Equivalent Representations
 
 This module formalizes Section 5 and the Section 1 Main Theorem of Masanori Nakazato,
-*Affine Angles via Area Cross Ratio and Isoptic Hyperbolas* (`arXiv:2603.22218v1`).
+*Affine Angles via Area Cross Ratio and Isoptic Hyperbolas* (`arXiv:2603.22218v2`).
 
 ## Main declarations
 
@@ -70,7 +70,7 @@ This module formalizes Section 5 and the Section 1 Main Theorem of Masanori Naka
 
 ## Source correspondence
 
-Citing `affine-angles-acr.tex` (`arXiv:2603.22218v1`):
+Citing `affine-angles-acr.tex` (`arXiv:2603.22218v2`):
 
 * Main Theorem 1 (Fundamental Theorem of Affine Angle Geometry, `affine-angles-acr.tex:95-119`):
   `fundamental_theorem_of_affine_angle_geometry`.
@@ -119,7 +119,7 @@ noncomputable section
 
 /-- Affine plane equipped with a distinguished basepoint `P` and linearly independent reference
 directions `(u, v)`
-(`arXiv:2603.22218v1`, Section 5.1, Definition 5, `affine-angles-acr.tex:1051-1061`). -/
+(`arXiv:2603.22218v2`, Section 5.1, Definition 5, `affine-angles-acr.tex:1051-1061`). -/
 @[ext] structure AffinePlaneWithDirections where
   /-- Distinguished basepoint `P ∈ ℝ²`. -/ basepoint : Plane
   /-- Pair of linearly independent reference directions `(u, v)`. -/ directions : RefDirections
@@ -157,7 +157,7 @@ def normB₀ : Plane := mkPt 1 0
 theorem normB₀_def : normB₀ = mkPt 1 0 := by delta normB₀; rfl
 
 /-- Signed projection ratio `σ(L_{PA}) = (p - q + 1) / (p + q + 1)` under normalization
-(`arXiv:2603.22218v1`, Section 5.3, Definition 6, `affine-angles-acr.tex:1307-1320`). -/
+(`arXiv:2603.22218v2`, Section 5.3, Definition 6, `affine-angles-acr.tex:1307-1320`). -/
 def sigmaNormA (p q : ℝ) : ℝ := (p - q + 1) / (p + q + 1)
 
 /-- Defining formula for `sigmaNormA`. -/
@@ -165,7 +165,7 @@ theorem sigmaNormA_def (p q : ℝ) : sigmaNormA p q = (p - q + 1) / (p + q + 1) 
   delta sigmaNormA; rfl
 
 /-- Signed projection ratio `σ(L_{PB}) = (p - q - 1) / (p + q - 1)` under normalization
-(`arXiv:2603.22218v1`, Section 5.3, Definition 6, `affine-angles-acr.tex:1307-1320`). -/
+(`arXiv:2603.22218v2`, Section 5.3, Definition 6, `affine-angles-acr.tex:1307-1320`). -/
 def sigmaNormB (p q : ℝ) : ℝ := (p - q - 1) / (p + q - 1)
 
 /-- Defining formula for `sigmaNormB`. -/
@@ -207,7 +207,7 @@ private theorem exp_two_mul_ne_one {θ : ℝ} (hθ : θ ≠ 0) : Real.exp (2 * �
   intro h1; have h0 := congrArg Real.log h1
   rw [Real.log_exp, Real.log_one] at h0; exact mul_ne_zero two_ne_zero hθ h0
 
-/-- **Hyperbolicity of the isoptic locus** (`arXiv:2603.22218v1`, Section 5.2,
+/-- **Hyperbolicity of the isoptic locus** (`arXiv:2603.22218v2`, Section 5.2,
 Proposition 6, `affine-angles-acr.tex:1120-1208`): for `θ ≠ 0` and `(p, q)` off the four reference
 asymptote lines `p ± q = ±1`, `sigmaNormA p q / sigmaNormB p q = exp (2 * θ)` is equivalent to
 `p ^ 2 - (q + β) ^ 2 = 1 - β ^ 2` where `β = (exp (2 * θ) + 1) / (exp (2 * θ) - 1)`. -/
@@ -248,7 +248,7 @@ theorem one_sub_beta_sq_ne_zero {θ : ℝ} (hθ : θ ≠ 0) :
     (pow_ne_zero 2 hlam_sub)
 
 /-- Identity `(exp (2 * θ) + 1) / (exp (2 * θ) - 1) = Real.coth θ` for `θ ≠ 0`
-(`arXiv:2603.22218v1`, Section 5.2, Corollary 1, `affine-angles-acr.tex:1210-1238`). -/
+(`arXiv:2603.22218v2`, Section 5.2, Corollary 1, `affine-angles-acr.tex:1210-1238`). -/
 theorem exp_ratio_eq_coth {θ : ℝ} (hθ : θ ≠ 0) :
     (Real.exp (2 * θ) + 1) / (Real.exp (2 * θ) - 1) = Real.coth θ := by
   rw [Real.coth_def, Real.cosh_eq, Real.sinh_eq]
@@ -274,7 +274,7 @@ theorem normalizedHyperbolaEq_iff (θ p q : ℝ) :
     normalizedHyperbolaEq θ p q ↔ (q + Real.coth θ) ^ 2 - p ^ 2 = 1 / Real.sinh θ ^ 2 := by
   delta normalizedHyperbolaEq; rfl
 
-/-- **Hyperbolic cotangent form of the normalized isoptic hyperbola** (`arXiv:2603.22218v1`,
+/-- **Hyperbolic cotangent form of the normalized isoptic hyperbola** (`arXiv:2603.22218v2`,
 Section 5.2, Corollary 1, `affine-angles-acr.tex:1210-1238`). -/
 theorem normalizedHyperbolaEq_iff_beta {θ p q : ℝ} (hθ : θ ≠ 0) :
     let β := (Real.exp (2 * θ) + 1) / (Real.exp (2 * θ) - 1)
@@ -285,7 +285,7 @@ theorem normalizedHyperbolaEq_iff_beta {θ p q : ℝ} (hθ : θ ≠ 0) :
 
 /-! ### Section 5.3: Sign conditions and admissible connected components -/
 
-/-- **Sign condition (i)** (`arXiv:2603.22218v1`, Section 5.3,
+/-- **Sign condition (i)** (`arXiv:2603.22218v2`, Section 5.3,
 Proposition 7, `affine-angles-acr.tex:1322-1382`): `0 < sigmaNormA p q ↔ |q| < |p + 1|`. -/
 theorem sigmaNormA_pos_iff {p q : ℝ} (hpq1 : p + q + 1 ≠ 0) :
     0 < sigmaNormA p q ↔ |q| < |p + 1| := by
@@ -293,7 +293,7 @@ theorem sigmaNormA_pos_iff {p q : ℝ} (hpq1 : p + q + 1 ≠ 0) :
   have hid : (p - q + 1) * (p + q + 1) = (p + 1) ^ 2 - q ^ 2 := by ring
   rw [hid, sub_pos, sq_lt_sq]
 
-/-- **Sign condition (ii)** (`arXiv:2603.22218v1`, Section 5.3,
+/-- **Sign condition (ii)** (`arXiv:2603.22218v2`, Section 5.3,
 Proposition 7, `affine-angles-acr.tex:1322-1382`): `0 < sigmaNormB p q ↔ |q| < |p - 1|`. -/
 theorem sigmaNormB_pos_iff {p q : ℝ} (hpq2 : p + q - 1 ≠ 0) :
     0 < sigmaNormB p q ↔ |q| < |p - 1| := by
@@ -301,7 +301,7 @@ theorem sigmaNormB_pos_iff {p q : ℝ} (hpq2 : p + q - 1 ≠ 0) :
   have hid : (p - q - 1) * (p + q - 1) = (p - 1) ^ 2 - q ^ 2 := by ring
   rw [hid, sub_pos, sq_lt_sq]
 
-/-- **Sign condition (iii)** (`arXiv:2603.22218v1`, Section 5.3,
+/-- **Sign condition (iii)** (`arXiv:2603.22218v2`, Section 5.3,
 Proposition 7, `affine-angles-acr.tex:1322-1382`): negative sign conditions for `sigmaNormA` and
 `sigmaNormB`. -/
 theorem sigmaNorm_neg_iff {p q : ℝ} (hpq1 : p + q + 1 ≠ 0) (hpq2 : p + q - 1 ≠ 0) :
@@ -314,7 +314,7 @@ theorem sigmaNorm_neg_iff {p q : ℝ} (hpq1 : p + q + 1 ≠ 0) (hpq2 : p + q - 1
     have hid : (p - q - 1) * (p + q - 1) = (p - 1) ^ 2 - q ^ 2 := by ring
     rw [hid, sub_neg, sq_lt_sq]
 
-/-- **Sign condition (iv)** (`arXiv:2603.22218v1`, Section 5.3,
+/-- **Sign condition (iv)** (`arXiv:2603.22218v2`, Section 5.3,
 Proposition 7, `affine-angles-acr.tex:1322-1382`): `0 < sigmaNormA p q * sigmaNormB p q` is
 equivalent to `0 < ((p + 1) ^ 2 - q ^ 2) * ((p - 1) ^ 2 - q ^ 2)`. -/
 theorem sigmaNorm_mul_pos_iff {p q : ℝ} (hpq1 : p + q + 1 ≠ 0) (hpq2 : p + q - 1 ≠ 0) :
@@ -325,7 +325,7 @@ theorem sigmaNorm_mul_pos_iff {p q : ℝ} (hpq1 : p + q + 1 ≠ 0) (hpq2 : p + q
       ((p + 1) ^ 2 - q ^ 2) * ((p - 1) ^ 2 - q ^ 2) := by ring
   rw [hid]
 
-/-- **Sign condition (v)** (`arXiv:2603.22218v1`, Section 5.3,
+/-- **Sign condition (v)** (`arXiv:2603.22218v2`, Section 5.3,
 Proposition 7, `affine-angles-acr.tex:1322-1382`): both rays lie in the positive component if and
 only if `|q| < |p + 1|` and `|q| < |p - 1|`. -/
 theorem sigmaNorm_both_pos_iff {p q : ℝ} (hpq1 : p + q + 1 ≠ 0) (hpq2 : p + q - 1 ≠ 0) :
@@ -347,7 +347,7 @@ theorem normalizedHyperbolaEq_det_prod {θ p q : ℝ} (hθ : θ ≠ 0)
     _ = 4 * q ^ 2 / Real.sinh θ ^ 2 := by rw [hcoth]; ring
 
 /-- Along the normalized isoptic hyperbola, `0 < sigmaNormA p q * sigmaNormB p q` holds if and
-only if `mkPt p q ≠ normA₀` and `mkPt p q ≠ normB₀` (`arXiv:2603.22218v1`, Section 5.3,
+only if `mkPt p q ≠ normA₀` and `mkPt p q ≠ normB₀` (`arXiv:2603.22218v2`, Section 5.3,
 Proposition 8, `affine-angles-acr.tex:1384-1434`). -/
 theorem normalizedHyperbolaEq_admissible_iff {θ p q : ℝ} (hθ : θ ≠ 0)
     (hhyp : normalizedHyperbolaEq θ p q) :
@@ -424,7 +424,7 @@ theorem normalizedHyperbolaEq_angle_iff {θ : ℝ} (hθ : θ ≠ 0) (P : Plane) 
 
 /-- Both connected branches (`0 < q + coth θ` and `q + coth θ < 0`) of the normalized isoptic
 hyperbola contain admissible points `P ≠ normA₀, normB₀` with
-`affineAngle RefDirections.diag P normA₀ normB₀ = θ` (`arXiv:2603.22218v1`, Section 5.3,
+`affineAngle RefDirections.diag P normA₀ normB₀ = θ` (`arXiv:2603.22218v2`, Section 5.3,
 Proposition 8, `affine-angles-acr.tex:1384-1434`). -/
 theorem normalizedHyperbola_both_branches_nonempty {θ : ℝ} (hθ : θ ≠ 0) :
     (∃ P : Plane, 0 < P 1 + Real.coth θ ∧ P ≠ normA₀ ∧ P ≠ normB₀ ∧
@@ -460,7 +460,7 @@ private theorem one_le_of_pos_of_one_le_sq {u : ℝ} (hu : 0 < u) (hsq : 1 ≤ u
 /-- On the normalized isoptic hyperbola away from `normA₀` and `normB₀`, the two connected
 branches `0 < Real.sinh θ * (q + Real.coth θ)` and `Real.sinh θ * (q + Real.coth θ) < 0`
 correspond respectively to `0 < sigmaNormA p q ∧ 0 < sigmaNormB p q` and
-`sigmaNormA p q < 0 ∧ sigmaNormB p q < 0` (`arXiv:2603.22218v1`, Section 5.3,
+`sigmaNormA p q < 0 ∧ sigmaNormB p q < 0` (`arXiv:2603.22218v2`, Section 5.3,
 Proposition 8, `affine-angles-acr.tex:1384-1434`). -/
 theorem normalizedHyperbolaEq_branch_signs {θ p q : ℝ} (hθ : θ ≠ 0)
     (hhyp : normalizedHyperbolaEq θ p q) (hA : mkPt p q ≠ normA₀) (hB : mkPt p q ≠ normB₀) :
@@ -935,7 +935,7 @@ theorem isopticHyperbola_asymptote_tendsto_zero (d : RefDirections) {A B : Plane
       (tendsto_inv_atBot_zero (𝕜 := ℝ)).const_mul κ
 
 /-- **Main Theorem 2 — Fundamental Theorem of Affine Angle Geometry**
-(`arXiv:2603.22218v1`, `affine-angles-acr.tex:95-119, 1070-1087, 1449-1466`): for fixed distinct
+(`arXiv:2603.22218v2`, `affine-angles-acr.tex:95-119, 1070-1087, 1449-1466`): for fixed distinct
 points `A, B` (not aligned along `u` or `v`) and `θ ≠ 0`, the admissible isoptic locus of points `P`
 satisfying `affineAngle d P A B = θ` coincides with the non-degenerate hyperbola
 `isopticHyperbolaEq d A B θ` (minus the endpoints `A, B`) passing through `A` and `B` with
@@ -979,7 +979,7 @@ theorem isopticHyperbola_iff_slopeRatio_eq_exp (d : RefDirections) {A B : Plane}
 
 /-- Characterization of the isoptic locus in terms of constant `Λ`-area ratio quotient
 `sigmaLambda Λ P (A - P) / sigmaLambda Λ P (B - P) = Real.exp (2 * θ)` for any transversal
-line `Λ` avoiding `A - P` and `B - P` (`arXiv:2603.22218v1`, Main Theorem 2,
+line `Λ` avoiding `A - P` and `B - P` (`arXiv:2603.22218v2`, Main Theorem 2,
 `affine-angles-acr.tex:1081-1086`). -/
 theorem isopticHyperbola_iff_sigmaLambda_ratio_eq_exp (d : RefDirections) (Λ : TransversalLine d)
     {A B : Plane} (hAu : Projectivization.detFinTwo (B - A) d.u ≠ 0)
@@ -999,7 +999,7 @@ theorem isopticHyperbola_iff_sigmaLambda_ratio_eq_exp (d : RefDirections) (Λ : 
     apply hσB; rw [canonicalSlopeRatio_def, h0, div_zero]
   rw [sigmaLambda_div_sigmaLambda_eq_canonicalSlopeRatio Λ P (A - P) (B - P) hfA hfB hAv' hBv']
 
-/-- **Equivalent representation (i)** (`arXiv:2603.22218v1`, Section 5.3, Theorem): on the
+/-- **Equivalent representation (i)** (`arXiv:2603.22218v2`, Section 5.3, Theorem): on the
 rectangular hyperbola `x * y = 1` with asymptotes `RefDirections.std`,
 `affineAngle RefDirections.std (mkPt 0 0) (mkPt xA (1 / xA)) (mkPt xB (1 / xB)) = log (xB / xA)`. -/
 theorem affineAngle_rectangular_hyperbola_eq_log {xA xB : ℝ} (hxA : 0 < xA) (hxB : 0 < xB) :
@@ -1016,7 +1016,7 @@ theorem affineAngle_rectangular_hyperbola_eq_log {xA xB : ℝ} (hxA : 0 < xA) (h
     field_simp [ne_of_gt hxA, ne_of_gt hxB]
   rw [hquot, Real.log_pow, Nat.cast_ofNat]; ring
 
-/-- **Equivalent representation (i), integral form** (`arXiv:2603.22218v1`, Section 5.3, Theorem):
+/-- **Equivalent representation (i), integral form** (`arXiv:2603.22218v2`, Section 5.3, Theorem):
 `affineAngle` on the unit rectangular hyperbola `x * y = 1` equals the definite integral
 `∫ x in xA..xB, x⁻¹`, which coincides exactly with the signed hyperbolic sector area bounded by
 `OA`, `OB`, and `x * y = 1`. -/
@@ -1061,7 +1061,7 @@ theorem hyperbolicSectorArea_eq_green_integral {xA xB : ℝ} (hxA : 0 < xA) (hxB
     intervalIntegral.integral_const_mul]
   ring
 
-/-- **Equivalent representation (i), exact hyperbolic sector area form** (`arXiv:2603.22218v1`,
+/-- **Equivalent representation (i), exact hyperbolic sector area form** (`arXiv:2603.22218v2`,
 Section 5.3, Theorem): on the unit rectangular hyperbola `x * y = 1` with asymptotes
 `RefDirections.std`, `affineAngle` coincides exactly with `hyperbolicSectorArea xA xB`. -/
 theorem affineAngle_rectangular_hyperbola_eq_sectorArea {xA xB : ℝ} (hxA : 0 < xA) (hxB : 0 < xB) :
@@ -1069,7 +1069,7 @@ theorem affineAngle_rectangular_hyperbola_eq_sectorArea {xA xB : ℝ} (hxA : 0 <
       hyperbolicSectorArea xA xB := by
   rw [affineAngle_rectangular_hyperbola_eq_log hxA hxB, hyperbolicSectorArea_eq_log hxA hxB]
 
-/-- **Equivalent representation (ii)** (`arXiv:2603.22218v1`, Section 5.3, Theorem): representation
+/-- **Equivalent representation (ii)** (`arXiv:2603.22218v2`, Section 5.3, Theorem): representation
 of `affineAngle d O A B` via `Λ`-area ratios `sigmaLambda` on non-singular same-component rays,
 together with strict positivity of the log argument. -/
 theorem affineAngle_eq_half_log_sigmaLambda {d : RefDirections} (Λ : TransversalLine d)
@@ -1096,7 +1096,7 @@ theorem affineAngle_eq_half_log_sigmaLambda {d : RefDirections} (Λ : Transversa
   · rw [affineAngle_def, hquot]
 
 /-- **Equivalent representation (ii), explicit signed triangle area form**
-(`arXiv:2603.22218v1`, Section 5.3, Theorem): representation in terms of signed areas
+(`arXiv:2603.22218v2`, Section 5.3, Theorem): representation in terms of signed areas
 `[O A_Λ P_U]`, `[O A_Λ P_V]`, `[O B_Λ P_U]`, and `[O B_Λ P_V]` on non-singular same-component
 rays. -/
 theorem affineAngle_eq_half_log_signedArea {d : RefDirections} (Λ : TransversalLine d)
@@ -1117,7 +1117,7 @@ theorem affineAngle_eq_half_log_signedArea {d : RefDirections} (Λ : Transversal
 
 /-! ### Section 1 Bundled Main Theorem & Non-Vacuity Witness -/
 
-/-- **Fundamental Theorem of Affine Angle Geometry** (`arXiv:2603.22218v1`, Section 1 Main Theorem,
+/-- **Fundamental Theorem of Affine Angle Geometry** (`arXiv:2603.22218v2`, Section 1 Main Theorem,
 lines 95–119): for any linearly independent reference directions `d = (u, v)`, the affine angle
 `affineAngle d` satisfies angle axioms A1–A5 (antisymmetry, additivity, vanishing, ray scaling,
 unique midpoint, and continuity), is invariant under `fullAffineAngleStabilizer d` (and hence

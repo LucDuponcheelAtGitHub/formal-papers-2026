@@ -1,5 +1,7 @@
 # A Solution to the Kohayakawa–Prömel–Rödl Conjecture
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of **Chuang Zhong, Masaki Kashima, and Yaping Mao**, *A Solution to the Kohayakawa–Prömel–Rödl Conjecture* (`arXiv:2610.27478`, `ver_final.tex`, 2026-10-20).
 
 ## Source & Attribution
@@ -7,7 +9,7 @@ Lean 4 formalization of **Chuang Zhong, Masaki Kashima, and Yaping Mao**, *A Sol
 - **Title**: *A Solution to the Kohayakawa–Prömel–Rödl Conjecture*
 - **Author(s)**: Chuang Zhong, Masaki Kashima, and Yaping Mao
 - **Copyright**: Copyright © 2026 Chuang Zhong, Masaki Kashima, Yaping Mao (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2610.27478 (`arXiv:2610.27478`, compiled from `ver_final.tex`, posted 2026-10-20; `SOURCE_LICENSE.txt` records `arXiv:2610.27478` without an explicit `vN` version suffix); arXiv `math.CO` (2026)
+- **Source**: https://arxiv.org/abs/2610.27478 (`arXiv:2610.27478v1`, compiled from `ver_final.tex`, posted 2026-10-20; `SOURCE_LICENSE.txt` records `arXiv:2610.27478` without an explicit `vN` version suffix); arXiv `math.CO` (2026)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules (`Papers/arxiv_2610_27478.lean` and `Papers/arxiv_2610_27478/*.lean`) and companion `README.md` is an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.

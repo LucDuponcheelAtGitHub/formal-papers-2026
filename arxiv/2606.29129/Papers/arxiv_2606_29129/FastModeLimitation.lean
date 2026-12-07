@@ -59,7 +59,7 @@ condition for sufficiently large `k`, and verify the concrete `N = 20` GEMMul8 m
     `gemmul8Moduli20_allOnes_crt_failure_1024`, `gemmul8Moduli20_allOnes_crt_failure_16384`.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2606_29129
 
@@ -82,7 +82,7 @@ theorem isScaleInvariantScaling_def {m k : Type*}
     IsScaleInvariantScaling μ =
       ∀ (Ahat : Matrix m k ℝ) (s₀ s₁ : ℤ),
         os2ScaleLeft (μ ((2 : ℝ) ^ s₀ • Ahat)) ((2 : ℝ) ^ s₀ • Ahat) =
-          os2ScaleLeft (μ ((2 : ℝ) ^ s₁ • Ahat)) ((2 : ℝ) ^ s₁ • Ahat) := rfl
+          os2ScaleLeft (μ ((2 : ℝ) ^ s₁ • Ahat)) ((2 : ℝ) ^ s₁ • Ahat) := by rfl
 
 /-- A row-scaling rule `μ` has scale-invariant effective precision if the row bit width
 `effectivePrecision (μ (2^s • Â) i) (2^s • Â) i` is independent of `s ∈ ℤ` on nonzero rows. -/
@@ -99,9 +99,9 @@ theorem isEffectivePrecisionScaleInvariant_def {m k : Type*} [Fintype k]
       ∀ (Ahat : Matrix m k ℝ) (i : m), (∃ h, Ahat i h ≠ 0) →
         ∀ (s₀ s₁ : ℤ),
           effectivePrecision (μ ((2 : ℝ) ^ s₀ • Ahat) i) ((2 : ℝ) ^ s₀ • Ahat) i =
-            effectivePrecision (μ ((2 : ℝ) ^ s₁ • Ahat) i) ((2 : ℝ) ^ s₁ • Ahat) i := rfl
+            effectivePrecision (μ ((2 : ℝ) ^ s₁ • Ahat) i) ((2 : ℝ) ^ s₁ • Ahat) i := by rfl
 
-/-- Exact effective precision formula for original fast mode (`main.tex` lines 294–299):
+/-- Exact effective precision formula for original fast mode (`main.tex:294-299`):
 `effectivePrecision (fastModeMu log2f P A i) A i` equals
 `⌊P'_{fast} - max(1, δ * flog2(∑_h A_{i,h}^2))⌋ + 1`. -/
 theorem effectivePrecision_fastModeMu {m k : Type*} [Fintype k]
@@ -140,7 +140,7 @@ theorem flog2_real_logb_zpow_two_mul_of_singleUp_add {x : ℝ} (hx : 0 < x) (r :
     binadeExponent_zpow_two_mul hx.ne' r, Int.cast_add, ← add_assoc]
   exact hup
 
-/-- Scaled effective precision formula (`\label{eq:effective-precision-fast}`, `main.tex` line 310):
+/-- Scaled effective precision formula (Equation (13), `main.tex:310`):
 when `flog2` shifts by `+ 2s` under `A = 2^s • Â`, the effective precision of row `i` is
 `⌊P'_{fast} - max(1, δ * (flog2(∑_h Â_{i,h}^2) + 2s))⌋ + 1`. -/
 theorem effectivePrecision_fastModeMu_zpow_smul {m k : Type*} [Fintype k]
@@ -260,6 +260,7 @@ theorem fastMode_not_scaleInvariant {P : ℕ} (hP : 33 ≤ P) :
       rw [Real.le_logb_iff_rpow_le (by norm_num : (1 : ℝ) < 2) (by linarith)]
       norm_num at hP32 ⊢
       exact hP32
+    rw [pPrimeFast_def]
     exact le_singleDown_of_isBinaryFloat (isBinaryFloat_one (by norm_num)) zero_lt_one
       (by linarith)
   have hlhs_ge_one : 1 ≤ truncTowardZero ((2 : ℝ) ^ ⌊pPrimeFast P - 1⌋) := by
@@ -293,10 +294,10 @@ section AllOnesFailure
 def allOnesMatrix (m k : Type*) : Matrix m k ℝ := Matrix.of fun _ _ ↦ 1
 
 theorem allOnesMatrix_def (m k : Type*) :
-    allOnesMatrix m k = Matrix.of fun _ _ ↦ 1 := rfl
+    allOnesMatrix m k = Matrix.of fun _ _ ↦ 1 := by rfl
 
 @[simp, grind =] theorem allOnesMatrix_apply {m k : Type*} (i : m) (j : k) :
-    allOnesMatrix m k i j = 1 := rfl
+    allOnesMatrix m k i j = 1 := by rfl
 
 /-- For `A = α • 1_{m×k}` and `B = α • 1_{k×n}` with `α = 2^s` in the clamped regime
 `δ * flog2(k α²) ≤ 1` and `0 ≤ ⌊P'_{fast} - 1⌋`, every entry of `A' * B'` equals
@@ -350,8 +351,8 @@ theorem fastMode_allOnes_scaled_prod_entry {m k n : Type*} [Fintype k] [Nonempty
   rw [Matrix.mul_apply]
   simp only [hA', hB', Finset.sum_const, Finset.card_univ, nsmul_eq_mul, ← pow_add, two_mul]
 
-/-- **CRT Recovery Failure in Fast Mode** (`main.tex` line 350): when
-`k * 2^(2 * ⌊P'_{fast} - 1⌋) > P / 2`, the CRT uniqueness condition `\label{eq:os2-condition}`
+/-- **CRT Recovery Failure in Fast Mode** (`main.tex:350`): when
+`k * 2^(2 * ⌊P'_{fast} - 1⌋) > P / 2`, the CRT uniqueness condition (Equation (1), `main.tex:162`)
 fails and `os2CDoublePrime` fails to recover `A' * B'`. -/
 theorem fastMode_allOnes_crt_failure {ι m k n : Type*} [Fintype ι] [Fintype k]
     [Nonempty m] [Nonempty k] [Nonempty n]
@@ -384,8 +385,9 @@ theorem fastMode_allOnes_crt_failure {ι m k n : Type*} [Fintype ι] [Fintype k]
   have hrec_entry : os2CDoublePrime p q A' B' i₀ j₀ = (A' * B') i₀ j₀ :=
     congr_fun (congr_fun hrec i₀) j₀
   have hPpos : (0 : ℤ) < (P : ℤ) := Int.ofNat_lt.mpr (os2ModulusProduct_pos hp)
-  have hbound : 2 * |os2CDoublePrime p q A' B' i₀ j₀| ≤ (P : ℤ) :=
-    two_mul_abs_rmod_le hPpos
+  have hbound : 2 * |os2CDoublePrime p q A' B' i₀ j₀| ≤ (P : ℤ) := by
+    rw [os2CDoublePrime_def, rmodMatrix_apply]
+    exact two_mul_abs_rmod_le hPpos
   rw [hrec_entry, hentry] at hbound
   have hpos_val : 0 < (Fintype.card k : ℤ) * (2 : ℤ) ^ (2 * ⌊pPrimeFast P - 1⌋.toNat) := by
     have hk : 0 < (Fintype.card k : ℤ) := Int.ofNat_lt.mpr Fintype.card_pos
@@ -395,21 +397,21 @@ theorem fastMode_allOnes_crt_failure {ι m k n : Type*} [Fintype ι] [Fintype k]
 
 end AllOnesFailure
 
-/-! ### Concrete GEMMul8 `N = 20` Moduli Demonstration (`\label{eq:moduli}`, Fig. 1) -/
+/-! ### Concrete GEMMul8 `N = 20` Moduli Demonstration (Equation (14), Fig. 1) -/
 
 section Gemmul8Benchmark
 
-/-- The `N = 20` pairwise coprime moduli used in GEMMul8 (`\label{eq:moduli}`, `main.tex` line 360):
+/-- The `N = 20` pairwise coprime moduli used in GEMMul8 (Equation (14), `main.tex:360`):
 `256, 255, 253, 251, 247, 241, 239, 233, 229, 227, 223, 217, 211, 199, 197, 193, 191, 181, 179,`
 and `173`. -/
-def gemmul8Moduli20 : Fin 20 → ℕ :=
+@[expose] def gemmul8Moduli20 : Fin 20 → ℕ :=
   ![256, 255, 253, 251, 247, 241, 239, 233, 229, 227,
     223, 217, 211, 199, 197, 193, 191, 181, 179, 173]
 
 theorem gemmul8Moduli20_def :
     gemmul8Moduli20 =
       ![256, 255, 253, 251, 247, 241, 239, 233, 229, 227,
-        223, 217, 211, 199, 197, 193, 191, 181, 179, 173] := rfl
+        223, 217, 211, 199, 197, 193, 191, 181, 179, 173] := by rfl
 
 theorem gemmul8Moduli20_ge_two : ∀ i : Fin 20, 2 ≤ gemmul8Moduli20 i := by
   decide
@@ -450,10 +452,12 @@ theorem gemmul8Moduli20_floor_pPrimeFast_sub_one :
   have hx_hi :
       Real.logb 2 ((os2ModulusProduct gemmul8Moduli20 : ℝ) - 1) / 2 - 1.5 < (76.5 : ℝ) := by
     linarith
-  have hdown_hi : pPrimeFast (os2ModulusProduct gemmul8Moduli20) < 76.5 :=
-    lt_of_le_of_lt (singleDown_le _) hx_hi
-  have hdown_lo : (76 : ℝ) ≤ pPrimeFast (os2ModulusProduct gemmul8Moduli20) :=
-    le_singleDown_of_isBinaryFloat isBinaryFloat_76 (by norm_num) hx_lo
+  have hdown_hi : pPrimeFast (os2ModulusProduct gemmul8Moduli20) < 76.5 := by
+    rw [pPrimeFast_def]
+    exact lt_of_le_of_lt (singleDown_le _) hx_hi
+  have hdown_lo : (76 : ℝ) ≤ pPrimeFast (os2ModulusProduct gemmul8Moduli20) := by
+    rw [pPrimeFast_def]
+    exact le_singleDown_of_isBinaryFloat isBinaryFloat_76 (by norm_num) hx_lo
   rw [Int.floor_eq_iff]
   push_cast
   constructor <;> linarith

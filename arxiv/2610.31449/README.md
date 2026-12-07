@@ -1,5 +1,7 @@
 # Concentration Inequalities for Vector-Valued Martingales
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Complete, `sorry`-free Lean 4 (`v4.36.0`) formalization of **Tomas Juškevičius and Matas Šileikis**, *Concentration inequalities for vector-valued martingales* (`arXiv:2610.31449`, dated `2026-10-22`), proved unconditionally under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`) only—with zero imported `megatheorem`s and zero open-conjecture hypotheses.
 
 ## Formalization Notes
@@ -11,7 +13,7 @@ None (`## Formalization Notes`).
 - **Title**: *Concentration inequalities for vector-valued martingales*
 - **Authors**: Tomas Juškevičius and Matas Šileikis
 - **Copyright**: Copyright © 2026 Tomas Juškevičius and Matas Šileikis, retained under the Creative Commons Attribution 4.0 International license
-- **Source**: [https://arxiv.org/abs/2610.31449](https://arxiv.org/abs/2610.31449) (`arXiv:2610.31449`, `math.PR`, publication date `2026-10-22` per `SOURCE_LICENSE.txt`; compiled TeX `main__3_.tex`)
+- **Source**: [https://arxiv.org/abs/2610.31449](https://arxiv.org/abs/2610.31449) (`arXiv:2610.31449v1`, `math.PR`, publication date `2026-10-22` per `SOURCE_LICENSE.txt`; compiled TeX `main__3_.tex`)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (`CC BY 4.0`) — canonical deed [https://creativecommons.org/licenses/by/4.0/](https://creativecommons.org/licenses/by/4.0/), full legal code [https://creativecommons.org/licenses/by/4.0/legalcode](https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: The original paper is provided on an "as-is" and "as-available" basis without warranties or conditions of any kind, express or implied, as set forth in Section 5 of `CC BY 4.0` ([https://creativecommons.org/licenses/by/4.0/legalcode](https://creativecommons.org/licenses/by/4.0/legalcode)).
 - **Modifications / Adaptation Notice**: The Lean 4 modules (`Papers/arxiv-2610.31449.lean` and `Papers/arxiv-2610.31449/*.lean`) and companion documentation (`README.md`) are an AI-generated formalization adapted from the source preprint by translating and proving its mathematical definitions, lemmas, and theorems in Lean 4. No endorsement by, or affiliation with, the original authors or copyright holders is implied.

@@ -10,155 +10,53 @@ module
    original authors is implied. See README.md.
 -/
 
-public import Papers.arxiv_2607_11596.FourierDiagonalization
-public import Papers.arxiv_2607_11596.BlockEncoding
+public import Papers.arxiv_2607_11596.SafeBand
+public import Papers.arxiv_2607_11596.SymmetricStencils
 
 import Mathlib.Analysis.Convex.SpecificFunctions.Deriv
+import Mathlib.Analysis.SpecialFunctions.Trigonometric.Deriv
 
 /-!
 # Applications to Symmetric, Laplacian, Biharmonic, and Advection-Diffusion Stencils
 
-Formalization of Section 6.3 (2nd-order vs. 4th-order 1D Laplacian comparison, Eqs. (45)–(48))
+Formalization of Section 6.3 (2nd-order vs. 4th-order 1D Laplacian comparison, Eqs. (27)–(32))
 and Section 7 (`sec:applications`, Eqs. `eq:sym-parity`–`eq:adv-diff-succ`, Remark 7.1,
 `lem:adv-pure`, and `lem:adv-diff`) of Mahmud and Herrman (`arXiv:2607.11596v1`):
 
-- **Symmetric even-order stencils** (`subsec:app-symmetric`, Eq. `eq:sym-parity`):
-  `IsSymmetricStencil`, vanishing of odd-order discrete moments, evenness of the moment order $m$,
-  and real-valuedness of the Fourier symbol for real symmetric stencils.
+- **Symmetric even-order stencils** (`subsec:app-symmetric`, Eq. `eq:sym-parity`, re-exported from
+  `Papers.arxiv_2607_11596.SymmetricStencils`): `IsSymmetricStencil`, vanishing of odd-order
+  discrete moments, evenness of the moment order $m$, and real-valuedness of the Fourier symbol.
 - **1D 2nd-order and 4th-order Laplacian comparison** (`subsec:app-symmetric` & Section 6.3,
-  Eqs. `eq:lap-stencil`–`eq:lap-safeband` and Eqs. (45)–(48)): `laplacian1DSecondOrder`,
+  Eqs. `eq:lap-stencil`–`eq:lap-safeband` and Eqs. (27)–(32)): `laplacian1DSecondOrder`,
   `laplacian1DFourthOrder`, exact moments, moment polynomials, ellipticity constants
-  $\kappa_2^{(2)} = 1/4$ and $\kappa_2^{(4)} = 3/16$, certified floor ratio $9/16$, Fourier
-  symbols, zero sets on $[-\pi, \pi]$, optimal subnormalization $\lambda = 1$, single-mode
-  post-selection probabilities, Sturm–Schillo wavenumber constants $C_1 = \pi^4$ and
-  $C_3 = 81\pi^4$, and safe-band floor $\delta^4 / 64$.
-- **$d$-dimensional normalized Laplacian** (`subsec:app-symmetric`, $d \ge 1$): `laplacianND`,
-  isotropic moment polynomial $P_2(\xi) = \|\xi\|_2^2 / (4d)$ ($\kappa_2 = 1 / (4d)$), Fourier
-  symbol, zero set $\{0\}$, and optimal subnormalization $\lambda = 1$.
+  $\kappa_2^{(2)} = 1/4$ and $\kappa_2^{(4)} = 3/16$, certified safe-band floor ratio $9/16$,
+  Fourier symbols, zero sets $\{0\}$ on $[-\pi, \pi]$, optimal subnormalization $\lambda = 1$,
+  single-mode post-selection probabilities, Sturm–Schillo $h \to 0$ limits
+  $h^{-4} p_{\mathrm{succ}}(\ket{\chi_{k,h}}) \to C_k$ ($C_1 = \pi^4, C_3 = 81\pi^4$), and
+  safe-band floor $\delta^4 / 64$.
+- **$d$-dimensional normalized Laplacian** (`subsec:app-symmetric`, $d \ge 1$, re-exported from
+  `Papers.arxiv_2607_11596.SymmetricStencils`): `laplacianND`, isotropic moment polynomial
+  $P_2(\xi) = \|\xi\|_2^2 / (4d)$ ($\kappa_2 = 1 / (4d)$), and $1/d^2$ safe-band floor.
 - **1D normalized biharmonic stencil** (`subsec:app-symmetric`, $m = 4$,
   Eqs. `eq:biharm-stencil`–`eq:biharm-optimal`): `biharmonic1D`, moment order $m = 4$,
   $P_4(\xi) = \xi_0^4 / 16$ ($\kappa_4 = 1/16$), Fourier symbol $\frac{1}{4}(\cos\theta - 1)^2$,
-  and optimal subnormalization $\lambda = 1$.
+  optimal subnormalization $\lambda = 1$, safe-band bound, and $h \to 0$ limit.
 - **Asymmetric advection-diffusion stencils** (`subsec:app-advection`,
   Eqs. `eq:adv-stencil`–`eq:adv-diff-succ`, Remark 7.1, `lem:adv-pure`, `lem:adv-diff`):
-  `advectionDiffusion1D`, spatial reflection `reflectStencil`, moment order $m = 1$,
+  `advectionDiffusion1D`, spatial reflection `reflectStencil` (re-exported from
+  `Papers.arxiv_2607_11596.SymmetricStencils`), moment order $m = 1$,
   subnormalization $\lambda = \mu_2 + \max(\mu_1, \mu_2)$, complex Fourier symbol, zero-set
   dichotomy $Z = \{0, \pi\}$ ($b = 0$) vs. $Z = \{0\}$ ($b > 0$), Jordan's inequality, global
-  symbol lower bounds (`lem:adv-pure` and `lem:adv-diff`) with sharp attainment, and the 2D
-  directional non-ellipticity example `advection2DDirectional`.
+  symbol lower bounds (`lem:adv-pure` and `lem:adv-diff`) with sharp attainment, safe-band
+  success-probability guarantees (`eq:adv-pure-succ`, `eq:adv-diff-succ`), and the 2D directional
+  non-ellipticity example `advection2DDirectional`.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2607_11596
 
 open Finset
-
-section SymmetricStencils
-
-/-- Reflection symmetry $c_{-t} = c_t$ for a $d$-dimensional shift stencil
-(`subsec:app-symmetric`). -/
-def IsSymmetricStencil {d : ℕ} (S : ShiftStencil d) : Prop :=
-  ∀ t : Fin d → ℤ, S.coeff (-t) = S.coeff t
-
-/-- **Eq. (`eq:sym-parity`)**: every odd-order discrete moment $\mu_\alpha$ ($|\alpha|$ odd) of a
-reflection-symmetric shift stencil vanishes. -/
-theorem discreteMoment_eq_zero_of_isSymmetric_odd {d : ℕ} {S : ShiftStencil d}
-    (hsym : IsSymmetricStencil S) {α : MultiIndex d} (hodd : Odd (MultiIndex.degree α)) :
-    discreteMoment S α = 0 := by
-  classical
-  let Tsym : Finset (Fin d → ℤ) := S.offsets ∪ S.offsets.image Neg.neg
-  have hsum_Tsym :
-      discreteMoment S α =
-        ∑ t ∈ Tsym, S.coeff t * MultiIndex.monomial (fun i ↦ (t i : ℂ)) α := by
-    rw [discreteMoment_def]
-    refine Finset.sum_subset Finset.subset_union_left fun t _ ht ↦ ?_
-    simp [S.coeff_of_notMem t ht]
-  have hneg_mem : ∀ t ∈ Tsym, -t ∈ Tsym := by
-    intro t ht
-    rw [Finset.mem_union, Finset.mem_image] at ht ⊢
-    rcases ht with ht0 | ⟨s, hs, rfl⟩
-    · exact Or.inr ⟨t, ht0, rfl⟩
-    · rw [neg_neg]; exact Or.inl hs
-  have hreidx :
-      (∑ t ∈ Tsym, S.coeff t * MultiIndex.monomial (fun i ↦ (t i : ℂ)) α) =
-        ∑ t ∈ Tsym, S.coeff (-t) * MultiIndex.monomial (fun i ↦ ((-t) i : ℂ)) α :=
-    (Finset.sum_nbij' (fun t ↦ -t) (fun t ↦ -t) hneg_mem hneg_mem
-      (fun t _ ↦ neg_neg t) (fun t _ ↦ neg_neg t) (fun _ _ ↦ rfl)).symm
-  have hneg_eq :
-      (∑ t ∈ Tsym, S.coeff (-t) * MultiIndex.monomial (fun i ↦ ((-t) i : ℂ)) α) =
-        -discreteMoment S α := by
-    rw [hsum_Tsym, ← Finset.sum_neg_distrib]
-    refine Finset.sum_congr rfl fun t _ ↦ ?_
-    have hfun : (fun i : Fin d ↦ ((-t) i : ℂ)) = (-1 : ℂ) • (fun i : Fin d ↦ (t i : ℂ)) := by
-      ext i; simp
-    rw [hsym t, hfun, MultiIndex.monomial_smul, hodd.neg_one_pow]
-    ring
-  have hself : discreteMoment S α = -discreteMoment S α := hsum_Tsym.trans (hreidx.trans hneg_eq)
-  have h2 : (2 : ℂ) * discreteMoment S α = 0 := by linear_combination hself
-  exact (mul_eq_zero.mp h2).resolve_left (by norm_num)
-
-/-- Every reflection-symmetric stencil with moment order $m$ has even moment order $m$. -/
-theorem even_momentOrder_of_isSymmetric {d m : ℕ} {S : ShiftStencil d}
-    (hsym : IsSymmetricStencil S) (hm : HasMomentOrder S m) :
-    Even m := by
-  rcases hm with ⟨_, α, hdeg, hne⟩
-  rw [← hdeg]
-  by_contra hnot
-  rw [Nat.not_even_iff_odd] at hnot
-  exact hne (discreteMoment_eq_zero_of_isSymmetric_odd hsym hnot)
-
-/-- Every real reflection-symmetric stencil has a real-valued Fourier symbol
-($\mathrm{Im}\,\widehat{H}(\theta) = 0$ for all $\theta \in \mathbb{R}^d$). -/
-theorem fourierSymbol_im_eq_zero_of_isSymmetric {d : ℕ} {S : ShiftStencil d}
-    (hsym : IsSymmetricStencil S) (hreal : ∀ t ∈ S.offsets, (S.coeff t).im = 0)
-    (θ : Fin d → ℝ) :
-    (fourierSymbol S θ).im = 0 := by
-  classical
-  let Tsym : Finset (Fin d → ℤ) := S.offsets ∪ S.offsets.image Neg.neg
-  have hsum_Tsym :
-      fourierSymbol S θ =
-        ∑ t ∈ Tsym, S.coeff t * Complex.exp (-Complex.I * ∑ i : Fin d, (θ i : ℂ) * (t i : ℂ)) := by
-    rw [fourierSymbol_def]
-    refine Finset.sum_subset Finset.subset_union_left fun t _ ht ↦ ?_
-    simp [S.coeff_of_notMem t ht]
-  have hneg_mem : ∀ t ∈ Tsym, -t ∈ Tsym := by
-    intro t ht
-    rw [Finset.mem_union, Finset.mem_image] at ht ⊢
-    rcases ht with ht0 | ⟨s, hs, rfl⟩
-    · exact Or.inr ⟨t, ht0, rfl⟩
-    · rw [neg_neg]; exact Or.inl hs
-  have hreidx :
-      (∑ t ∈ Tsym, S.coeff t * Complex.exp (-Complex.I * ∑ i : Fin d, (θ i : ℂ) * (t i : ℂ))) =
-        ∑ t ∈ Tsym,
-          S.coeff (-t) * Complex.exp (-Complex.I * ∑ i : Fin d, (θ i : ℂ) * ((-t) i : ℂ)) :=
-    (Finset.sum_nbij' (fun t ↦ -t) (fun t ↦ -t) hneg_mem hneg_mem
-      (fun t _ ↦ neg_neg t) (fun t _ ↦ neg_neg t) (fun _ _ ↦ rfl)).symm
-  have hconj : starRingEnd ℂ (fourierSymbol S θ) = fourierSymbol S θ := by
-    rw [fourierSymbol_def, map_sum]
-    have hconj_Tsym :
-        (∑ t ∈ S.offsets,
-          starRingEnd ℂ
-            (S.coeff t * Complex.exp (-Complex.I * ∑ i : Fin d, (θ i : ℂ) * (t i : ℂ)))) =
-          ∑ t ∈ Tsym,
-            starRingEnd ℂ
-              (S.coeff t * Complex.exp (-Complex.I * ∑ i : Fin d, (θ i : ℂ) * (t i : ℂ))) := by
-      refine Finset.sum_subset Finset.subset_union_left fun t _ ht ↦ ?_
-      simp [S.coeff_of_notMem t ht]
-    rw [hconj_Tsym, ← fourierSymbol_def, hsum_Tsym, hreidx]
-    refine Finset.sum_congr rfl fun t _ ↦ ?_
-    have hc_real : starRingEnd ℂ (S.coeff t) = S.coeff t := by
-      by_cases ht0 : t ∈ S.offsets
-      · exact Complex.conj_eq_iff_im.mpr (hreal t ht0)
-      · simp [S.coeff_of_notMem t ht0]
-    rw [map_mul, hc_real, hsym t, ← Complex.exp_conj]
-    congr 2
-    simp only [map_mul, map_neg, Complex.conj_I, map_sum, Complex.conj_ofReal,
-      map_intCast, Pi.neg_apply, Int.cast_neg, mul_neg, Finset.sum_neg_distrib]
-    ring
-  exact Complex.conj_eq_iff_im.mp hconj
-
-end SymmetricStencils
 
 section Helpers1D
 
@@ -217,6 +115,94 @@ private lemma piAntidiag_fin1 (m : ℕ) :
   simp only [Finset.mem_piAntidiag, Fin.sum_univ_one, Finset.mem_univ, implies_true, and_true,
     Finset.mem_singleton]
   exact ⟨fun h ↦ by ext i; fin_cases i; exact h, fun h ↦ by subst h; rfl⟩
+
+private lemma ellipticityConst_eq_of_unit_sphere_fin1 (S : ShiftStencil 1) (m : ℕ) (κ : ℝ)
+    (hunit : ∀ ξ : Fin 1 → ℝ, ξ 0 ^ 2 = 1 → ‖momentPoly S m ξ‖ = κ) :
+    ellipticityConst S m = κ := by
+  have hsphere : ∀ ξ : Metric.sphere (WithLp.toLp 2 (0 : Fin 1 → ℝ)) 1,
+      ‖momentPoly S m ξ.1.ofLp‖ = κ := by
+    intro ξ
+    have hnorm : ‖ξ.1‖ = 1 := by simpa [Metric.mem_sphere] using ξ.2
+    have hsq : ξ.1.ofLp 0 ^ 2 = 1 := by
+      have hsq' := congrArg (fun x : ℝ ↦ x ^ 2) hnorm
+      rw [PiLp.norm_eq_of_L2, Real.sq_sqrt (Finset.sum_nonneg fun _ _ ↦ sq_nonneg _)] at hsq'
+      simpa [Real.norm_eq_abs, sq_abs] using hsq'
+    exact hunit ξ.1.ofLp hsq
+  have hne : Nonempty (Metric.sphere (WithLp.toLp 2 (0 : Fin 1 → ℝ)) 1) := by
+    refine ⟨⟨WithLp.toLp 2 ![1], ?_⟩⟩
+    rw [Metric.mem_sphere, show (WithLp.toLp 2 (0 : Fin 1 → ℝ)) = 0 from rfl,
+      dist_zero_right, PiLp.norm_eq_of_L2]
+    simp
+  have hrange :
+      Set.range (fun ξ : Metric.sphere (WithLp.toLp 2 (0 : Fin 1 → ℝ)) 1 ↦
+        ‖momentPoly S m ξ.1.ofLp‖) = {κ} := by
+    ext x; simp only [Set.mem_range, Set.mem_singleton_iff]
+    exact ⟨fun ⟨ξ, hξ⟩ ↦ hξ ▸ hsphere ξ, fun hx ↦ ⟨hne.some, hx ▸ hsphere _⟩⟩
+  rw [ellipticityConst_def, hrange, csInf_singleton]
+
+private lemma symbolZeroSet_eq_singleton_zero_fin1 (S : ShiftStencil 1)
+    (hzero : ∀ θ : Fin 1 → ℝ, θ 0 ∈ Set.Icc (-Real.pi) Real.pi →
+      (fourierSymbol S θ = 0 ↔ θ 0 = 0)) :
+    symbolZeroSet S = {0} := by
+  ext θ
+  simp only [symbolZeroSet_def, piBox_def, Set.mem_pi, Set.mem_univ, forall_true_left,
+    Set.mem_singleton_iff]
+  constructor
+  · rintro ⟨hθ, hz⟩
+    have h0 := (hzero θ (hθ 0)).mp hz
+    ext i; fin_cases i; exact h0
+  · rintro rfl
+    have hmem : ∀ i : Fin 1, (0 : Fin 1 → ℝ) i ∈ Set.Icc (-Real.pi) Real.pi :=
+      fun _ ↦ ⟨neg_nonpos.mpr Real.pi_nonneg, Real.pi_nonneg⟩
+    exact ⟨hmem, (hzero 0 (hmem 0)).mpr rfl⟩
+
+/-- **Jordan's inequality**: $\frac{2}{\pi} x \le \sin x$ for all $x \in [0, \pi/2]$. -/
+theorem two_div_pi_mul_le_sin {x : ℝ} (hx0 : 0 ≤ x) (hxpi : x ≤ Real.pi / 2) :
+    (2 / Real.pi) * x ≤ Real.sin x := by
+  have hpi_pos := Real.pi_pos
+  have hhalf_pos : 0 < Real.pi / 2 := half_pos hpi_pos
+  let w : ℝ := x / (Real.pi / 2)
+  have hconv := strictConcaveOn_sin_Icc.concaveOn.2
+    ⟨le_rfl, hpi_pos.le⟩ ⟨hhalf_pos.le, half_le_self hpi_pos.le⟩
+    (sub_nonneg.mpr ((div_le_one hhalf_pos).mpr hxpi)) (div_nonneg hx0 hhalf_pos.le)
+    (sub_add_cancel 1 w)
+  have hcomb : (1 - w) • (0 : ℝ) + w • (Real.pi / 2) = x := by
+    simp only [smul_eq_mul, mul_zero, zero_add, w]; exact div_mul_cancel₀ x hhalf_pos.ne'
+  rw [hcomb, Real.sin_zero, Real.sin_pi_div_two] at hconv
+  simp only [smul_eq_mul, mul_zero, zero_add, mul_one] at hconv
+  rwa [show x / (Real.pi / 2) = (2 / Real.pi) * x by field_simp [hpi_pos.ne']] at hconv
+
+private lemma sin_abs_eq_abs_sin {y : ℝ} (hy : y ∈ Set.Icc (-Real.pi) Real.pi) :
+    Real.sin |y| = |Real.sin y| := by
+  rcases le_total 0 y with hnonneg | hnonpos
+  · rw [abs_of_nonneg hnonneg, abs_of_nonneg (Real.sin_nonneg_of_nonneg_of_le_pi hnonneg hy.2)]
+  · rw [abs_of_nonpos hnonpos, Real.sin_neg]
+    have h := Real.sin_nonneg_of_nonneg_of_le_pi (neg_nonneg.mpr hnonpos) (by linarith [hy.1])
+    rw [Real.sin_neg] at h; rw [abs_of_nonpos (by linarith)]
+
+private lemma tendsto_sin_div_self_zero :
+    Filter.Tendsto (fun x : ℝ ↦ Real.sin x / x) (nhdsWithin 0 {0}ᶜ) (nhds 1) := by
+  have hderiv := (Real.hasDerivAt_sin 0).tendsto_slope_zero
+  simpa [Real.sin_zero, Real.cos_zero, zero_add, sub_zero, smul_eq_mul, div_eq_inv_mul] using hderiv
+
+private lemma brillouinFreq_natCast_eq (N k : ℕ) (hk : k < N) :
+    brillouinFreq N (fun _ : Fin 1 ↦ (k : ZMod N)) 0 = 2 * Real.pi * (k : ℝ) * gridStep N := by
+  rw [brillouinFreq_def, gridStep_def, ZMod.val_natCast_of_lt hk]; ring
+
+private lemma abs_sin_half_ge_of_abs_ge {x c : ℝ}
+    (hpi : x ∈ Set.Icc (-Real.pi) Real.pi) (hx : c ≤ |x|) :
+    c / Real.pi ≤ |Real.sin (x / 2)| := by
+  have hjordan := two_div_pi_mul_le_sin (by positivity : 0 ≤ |x| / 2)
+    (by linarith [abs_le.mpr hpi] : |x| / 2 ≤ Real.pi / 2)
+  have hsin_abs : Real.sin (|x| / 2) = |Real.sin (x / 2)| := by
+    rw [show |x| / 2 = |x / 2| by rw [abs_div, abs_of_pos (by norm_num : (0 : ℝ) < 2)]]
+    exact sin_abs_eq_abs_sin ⟨by linarith [hpi.1, Real.pi_pos], by linarith [hpi.2, Real.pi_pos]⟩
+  rw [← hsin_abs]
+  have h1 : c / Real.pi ≤ (2 / Real.pi) * (|x| / 2) := by
+    have hpi_pos := Real.pi_pos
+    calc c / Real.pi = (2 / Real.pi) * (c / 2) := by field_simp [hpi_pos.ne']
+      _ ≤ (2 / Real.pi) * (|x| / 2) := mul_le_mul_of_nonneg_left (by linarith) (by positivity)
+  exact h1.trans hjordan
 
 end Helpers1D
 
@@ -308,11 +294,18 @@ theorem momentPoly_laplacian1DSecondOrder (ξ : Fin 1 → ℝ) :
   rw [hfac, MultiIndex.monomial_def, Fin.prod_univ_one]; push_cast; ring
 
 /-- Ellipticity constant $\kappa_2^{(2)} = 1/4$ of `laplacian1DSecondOrder` on the unit sphere
-(`eq:lap-kappa`, Eq. (47)). -/
+(`eq:lap-kappa`, Eq. (30)). -/
 theorem norm_momentPoly_laplacian1DSecondOrder_of_unit {ξ : Fin 1 → ℝ} (hξ : ξ 0 ^ 2 = 1) :
     ‖momentPoly laplacian1DSecondOrder 2 ξ‖ = 1 / 4 := by
   rw [momentPoly_laplacian1DSecondOrder, hξ, mul_one, Complex.norm_real, Real.norm_of_nonneg]
   norm_num
+
+/-- Ellipticity constant $\kappa_2^{(2)} = 1/4$ of `laplacian1DSecondOrder`
+(`eq:lap-kappa`, Eq. (30)). -/
+theorem ellipticityConst_laplacian1DSecondOrder :
+    ellipticityConst laplacian1DSecondOrder 2 = 1 / 4 :=
+  ellipticityConst_eq_of_unit_sphere_fin1 laplacian1DSecondOrder 2 (1 / 4)
+    fun _ hξ ↦ norm_momentPoly_laplacian1DSecondOrder_of_unit hξ
 
 /-- Fourier symbol of `laplacian1DSecondOrder`:
 $\widehat{H}(\theta) = \frac{1}{2}(\cos\theta_0 - 1)$ (`eq:lap-symbol`). -/
@@ -328,7 +321,7 @@ theorem fourierSymbol_laplacian1DSecondOrder (θ : Fin 1 → ℝ) :
   linear_combination (1 / 4 : ℂ) * exp_I_add_exp_neg_I (θ 0)
 
 /-- Trigonometric half-angle form of the 1D second-order Laplacian symbol:
-$\widehat{H}_2(\theta) = -\sin^2(\theta_0 / 2)$ (Eq. (46)). -/
+$\widehat{H}_2(\theta) = -\sin^2(\theta_0 / 2)$ (Eq. (28)). -/
 theorem fourierSymbol_laplacian1DSecondOrder_eq_neg_sin_sq (θ : Fin 1 → ℝ) :
     fourierSymbol laplacian1DSecondOrder θ = ((- (Real.sin (θ 0 / 2)) ^ 2 : ℝ) : ℂ) := by
   rw [fourierSymbol_laplacian1DSecondOrder, cos_eq_one_sub_two_sin_sq_half]; congr 1; ring
@@ -341,6 +334,12 @@ theorem fourierSymbol_laplacian1DSecondOrder_eq_zero_iff {θ : Fin 1 → ℝ}
     sq_eq_zero_iff, Real.sin_eq_zero_iff_of_lt_of_lt (by linarith [hθ.1, Real.pi_pos])
       (by linarith [hθ.2, Real.pi_pos])]
   exact ⟨fun h ↦ by linarith, fun h ↦ by simp [h]⟩
+
+/-- Symbol zero set of `laplacian1DSecondOrder` on $[-\pi, \pi]$ is $\{0\}$. -/
+theorem symbolZeroSet_laplacian1DSecondOrder :
+    symbolZeroSet laplacian1DSecondOrder = {0} :=
+  symbolZeroSet_eq_singleton_zero_fin1 laplacian1DSecondOrder
+    fun _ hθ ↦ fourierSymbol_laplacian1DSecondOrder_eq_zero_iff hθ
 
 private lemma exp_neg_I_mul_pi :
     Complex.exp (-(Complex.I * (Real.pi : ℂ))) = -1 := by
@@ -383,6 +382,10 @@ theorem postSelectProb_laplacian1DSecondOrder_fourierBasisVec (N : ℕ) [NeZero 
 noncomputable def sturmSchilloConstant (k : ℕ) : ℝ :=
   (2 * Real.pi * (k : ℝ)) ^ 4 / 16
 
+/-- Definitional formula $C_k = (2\pi k)^4 / 16$ for `sturmSchilloConstant`. -/
+theorem sturmSchilloConstant_def (k : ℕ) :
+    sturmSchilloConstant k = (2 * Real.pi * (k : ℝ)) ^ 4 / 16 := by rfl
+
 /-- $C_1 = \pi^4$ for the fundamental mode $k = 1$ (`eq:lap-Ck`). -/
 theorem sturmSchilloConstant_one : sturmSchilloConstant 1 = Real.pi ^ 4 := by
   rw [sturmSchilloConstant]; push_cast; ring
@@ -397,22 +400,207 @@ theorem sturmSchilloConstant_three_div_one :
   rw [sturmSchilloConstant_three, sturmSchilloConstant_one]
   field_simp [pow_ne_zero 4 Real.pi_ne_zero]
 
-/-- Safe-band success-probability floor $\kappa_2^2 \delta^4 / (4\lambda^2) = \delta^4 / 64$ for
-`laplacian1DSecondOrder` (`eq:lap-safeband`). -/
-theorem laplacian1DSecondOrder_safeBand_floor (δ : ℝ) :
-    ((1 / 4 : ℝ) ^ 2 * δ ^ 4) / (4 * (subnormalization laplacian1DSecondOrder) ^ 2) =
-      δ ^ 4 / 64 := by
-  rw [subnormalization_laplacian1DSecondOrder]; ring
+/-- **Eq. (`eq:lap-psucc-mode`)**: small-angle limit
+$\frac{\frac{1}{4}(1 - \cos\theta)^2}{\theta^4} \xrightarrow[\theta \to 0]{} \frac{1}{16}$. -/
+theorem tendsto_postSelectProb_laplacian1DSecondOrder_div_theta_pow_four :
+    Filter.Tendsto (fun θ : ℝ ↦ ((1 / 4 : ℝ) * (1 - Real.cos θ) ^ 2) / θ ^ 4)
+      (nhdsWithin 0 {0}ᶜ) (nhds (1 / 16)) := by
+  have hhalf : Filter.Tendsto (fun θ : ℝ ↦ θ / 2) (nhdsWithin 0 {0}ᶜ) (nhdsWithin 0 {0}ᶜ) := by
+    refine tendsto_nhdsWithin_iff.mpr ⟨?_, eventually_nhdsWithin_of_forall fun θ hθ ↦ ?_⟩
+    · simpa using
+        ((continuousAt_id (x := (0 : ℝ))).div_const 2).tendsto.mono_left nhdsWithin_le_nhds
+    · rw [Set.mem_compl_singleton_iff] at hθ ⊢
+      exact div_ne_zero hθ (by norm_num)
+  have hpow := (tendsto_sin_div_self_zero.comp hhalf).pow 4
+  have hconst := (tendsto_const_nhds (x := (1 / 16 : ℝ))).mul hpow
+  rw [one_pow, mul_one] at hconst
+  refine hconst.congr' ?_
+  filter_upwards [self_mem_nhdsWithin] with θ hθ
+  have hθ0 : θ ≠ 0 := by simpa using hθ
+  simp only [Function.comp_apply]
+  rw [cos_eq_one_sub_two_sin_sq_half θ,
+    show Real.sin (θ / 2) / (θ / 2) = 2 * Real.sin (θ / 2) / θ by ring, div_pow, mul_pow]
+  field_simp [hθ0]; ring
 
-/-- Offset set $\{-2, -1, 0, 1, 2\} \subset \mathbb{Z}^1$ of the five-point 1D stencils. -/
-def laplacian1DFourthOrderOffsets : Finset (Fin 1 → ℤ) :=
-  {![(-2 : ℤ)], ![(-1 : ℤ)], ![0], ![1], ![2]}
+/-- **Eq. (`eq:lap-Ck`)**: for every physical wavenumber $k \in \mathbb{N}$, as the grid spacing
+$h = 1/(N+1) \to 0$ ($N \to \infty$), the rescaled single-mode post-selection probability converges
+to the Sturm–Schillo constant:
+$$h^{-4}\,p_{\mathrm{succ}}(\ket{\chi_{k, h}}) \xrightarrow[h \to 0]{}
+  C_k = \frac{(2\pi k)^4}{16}.$$ -/
+theorem tendsto_inv_gridStep_pow_four_mul_postSelectProb_laplacian1DSecondOrder (k : ℕ) :
+    Filter.Tendsto
+      (fun N : ℕ ↦
+        (gridStep (N + 1))⁻¹ ^ 4 *
+          postSelectProb (ancillaQubits laplacian1DSecondOrder) 1 (N + 1)
+            (shiftLCUUnitary 1 (N + 1) laplacian1DSecondOrder
+              (by rw [subnormalization_laplacian1DSecondOrder]; exact zero_lt_one))
+            (fourierBasisVec 1 (N + 1) (fun _ ↦ (k : ZMod (N + 1)))))
+      Filter.atTop (nhds (sturmSchilloConstant k)) := by
+  rcases eq_or_ne k 0 with rfl | hk
+  · refine tendsto_const_nhds.congr' (Filter.Eventually.of_forall fun N ↦ ?_)
+    dsimp only
+    rw [postSelectProb_laplacian1DSecondOrder_fourierBasisVec]
+    simp [brillouinFreq_def, sturmSchilloConstant]
+  · have hk_pos : (0 : ℝ) < (k : ℝ) := Nat.cast_pos.mpr (Nat.pos_of_ne_zero hk)
+    let θ : ℕ → ℝ := fun N ↦ 2 * Real.pi * (k : ℝ) * gridStep (N + 1)
+    have hθ_ne : ∀ N : ℕ, θ N ≠ 0 := fun N ↦ by
+      dsimp [θ]; exact mul_ne_zero (by positivity) (gridStep_pos (N + 1)).ne'
+    have hθ_tendsto : Filter.Tendsto θ Filter.atTop (nhdsWithin 0 {0}ᶜ) := by
+      refine tendsto_nhdsWithin_iff.mpr ⟨?_, Filter.Eventually.of_forall hθ_ne⟩
+      have hgrid : Filter.Tendsto (fun N : ℕ ↦ gridStep (N + 1)) Filter.atTop (nhds 0) := by
+        have hcomp := tendsto_inv_atTop_zero.comp
+          ((tendsto_natCast_atTop_atTop (R := ℝ)).comp (Filter.tendsto_add_atTop_nat 1))
+        refine hcomp.congr' (Filter.Eventually.of_forall fun N ↦ ?_)
+        simp [gridStep_def]
+      simpa [θ] using (tendsto_const_nhds (x := 2 * Real.pi * (k : ℝ))).mul hgrid
+    have hcomp := (tendsto_const_nhds (x := (2 * Real.pi * (k : ℝ)) ^ 4)).mul
+      (tendsto_postSelectProb_laplacian1DSecondOrder_div_theta_pow_four.comp hθ_tendsto)
+    have hlim : (2 * Real.pi * (k : ℝ)) ^ 4 * (1 / 16 : ℝ) = sturmSchilloConstant k := by
+      rw [sturmSchilloConstant]; ring
+    rw [hlim] at hcomp
+    refine hcomp.congr' ?_
+    filter_upwards [Filter.eventually_ge_atTop k] with N hN
+    rw [postSelectProb_laplacian1DSecondOrder_fourierBasisVec,
+      brillouinFreq_natCast_eq (N + 1) k (Nat.lt_succ_of_le hN)]
+    change (2 * Real.pi * (k : ℝ)) ^ 4 * (((1 / 4 : ℝ) * (1 - Real.cos (θ N)) ^ 2) / θ N ^ 4) =
+      (gridStep (N + 1))⁻¹ ^ 4 * ((1 / 4 : ℝ) * (1 - Real.cos (θ N)) ^ 2)
+    have hθ_eq : θ N = 2 * Real.pi * (k : ℝ) * gridStep (N + 1) := rfl
+    have hgs : gridStep (N + 1) ≠ 0 := (gridStep_pos (N + 1)).ne'
+    have hne0 : θ N ≠ 0 := hθ_ne N
+    field_simp [hne0, hgs, hθ_eq]
+    rw [hθ_eq]; ring
+
+/-- **Eq. (`eq:lap-frequency-ratio`)**: continuum wavenumber ratio
+$$\frac{p_{\mathrm{succ}}(\ket{\chi_{3, h}})}{p_{\mathrm{succ}}(\ket{\chi_{1, h}})}
+\xrightarrow[h \to 0]{} \frac{C_3}{C_1} = 81.$$ -/
+theorem tendsto_postSelectProb_laplacian1DSecondOrder_ratio_three_one :
+    Filter.Tendsto
+      (fun N : ℕ ↦
+        postSelectProb (ancillaQubits laplacian1DSecondOrder) 1 (N + 1)
+          (shiftLCUUnitary 1 (N + 1) laplacian1DSecondOrder
+            (by rw [subnormalization_laplacian1DSecondOrder]; exact zero_lt_one))
+          (fourierBasisVec 1 (N + 1) (fun _ ↦ (3 : ZMod (N + 1)))) /
+        postSelectProb (ancillaQubits laplacian1DSecondOrder) 1 (N + 1)
+          (shiftLCUUnitary 1 (N + 1) laplacian1DSecondOrder
+            (by rw [subnormalization_laplacian1DSecondOrder]; exact zero_lt_one))
+          (fourierBasisVec 1 (N + 1) (fun _ ↦ (1 : ZMod (N + 1)))))
+      Filter.atTop (nhds 81) := by
+  have h1 := tendsto_inv_gridStep_pow_four_mul_postSelectProb_laplacian1DSecondOrder 1
+  have h3 := tendsto_inv_gridStep_pow_four_mul_postSelectProb_laplacian1DSecondOrder 3
+  have hC1_ne : sturmSchilloConstant 1 ≠ 0 := by
+    rw [sturmSchilloConstant_one]; exact pow_ne_zero 4 Real.pi_ne_zero
+  have hdiv := h3.div h1 hC1_ne
+  rw [sturmSchilloConstant_three_div_one] at hdiv
+  refine hdiv.congr' (Filter.Eventually.of_forall fun N ↦ ?_)
+  have hgs : (gridStep (N + 1))⁻¹ ^ 4 ≠ 0 :=
+    pow_ne_zero 4 (inv_ne_zero (gridStep_pos (N + 1)).ne')
+  simp only [Pi.div_apply, Nat.cast_ofNat, Nat.cast_one]
+  exact mul_div_mul_left _ _ hgs
+
+private lemma outerSymbolMin_laplacian1DSecondOrder_ge :
+    1 / 4 ≤ 2 * outerSymbolMin laplacian1DSecondOrder 2 := by
+  have hB : symbolRemainderConst laplacian1DSecondOrder 2 = 1 / 12 := by
+    rcases laplacian1DSecondOrder_coeffs with ⟨hm1, h0, hp1⟩
+    rw [symbolRemainderConst_def, sum_offsets_three _ rfl, hm1, h0, hp1]
+    simp only [PiLp.norm_eq_of_L2, Finset.univ_unique, Fin.default_eq_zero, Fin.isValue,
+      Finset.sum_singleton, Matrix.cons_val_zero, Int.cast_neg, Int.cast_one, Int.cast_zero,
+      Real.norm_eq_abs, sq_abs]
+    norm_num [Nat.factorial]
+  have hrad : safeBandRadius laplacian1DSecondOrder 2 = 3 / 2 := by
+    rw [safeBandRadius_def, hB, ellipticityConst_laplacian1DSecondOrder,
+      ite_eq_right_iff.mpr (fun h ↦ by norm_num at h),
+      show (1 / 4 : ℝ) / (2 * (1 / 12)) = 3 / 2 by norm_num]
+    exact min_eq_right (by linarith [Real.two_le_pi])
+  have hne :
+      ({θ ∈ piBox 1 | safeBandRadius laplacian1DSecondOrder 2 ≤ ‖WithLp.toLp 2 θ‖}).Nonempty := by
+    rw [piBox_def]
+    refine ⟨fun _ ↦ Real.pi, fun _ _ ↦ ⟨by linarith [Real.pi_pos], le_rfl⟩, ?_⟩
+    rw [hrad, PiLp.norm_eq_of_L2]; simp [Real.pi_nonneg]; linarith [Real.two_le_pi]
+  have hmin : 9 / (4 * Real.pi ^ 2) ≤ outerSymbolMin laplacian1DSecondOrder 2 := by
+    rw [outerSymbolMin_def]
+    refine le_csInf (hne.image _) ?_
+    rintro _ ⟨θ, ⟨hθbox, hθrad⟩, rfl⟩
+    dsimp only
+    rw [piBox_def] at hθbox
+    have hrad' : 3 / 2 ≤ |θ 0| := by
+      rw [hrad, PiLp.norm_eq_of_L2] at hθrad
+      simpa [Real.sqrt_sq_eq_abs] using hθrad
+    have hsin_ge := abs_sin_half_ge_of_abs_ge (hθbox 0 (Set.mem_univ 0)) hrad'
+    rw [fourierSymbol_laplacian1DSecondOrder_eq_neg_sin_sq, Complex.norm_real,
+      Real.norm_eq_abs, abs_neg, abs_of_nonneg (sq_nonneg _)]
+    have hsq : ((3 / 2 : ℝ) / Real.pi) ^ 2 ≤ Real.sin (θ 0 / 2) ^ 2 := by
+      simpa [sq_abs] using pow_le_pow_left₀ (by positivity) hsin_ge 2
+    linarith [show ((3 / 2 : ℝ) / Real.pi) ^ 2 = 9 / (4 * Real.pi ^ 2) by ring]
+  have hpi4 : Real.pi ^ 2 ≤ 16 := by nlinarith [Real.pi_pos, Real.pi_le_four]
+  have hlt : (1 / 4 : ℝ) ≤ 2 * (9 / (4 * Real.pi ^ 2)) := by
+    rw [show 2 * (9 / (4 * Real.pi ^ 2)) = 9 / (2 * Real.pi ^ 2) by ring,
+      le_div_iff₀ (by positivity)]
+    nlinarith
+  linarith
+
+/-- **Eq. (`eq:lap-safeband`)**: safe-band post-selection success-probability guarantee for
+`laplacian1DSecondOrder` in the small-$\delta$ regime ($\kappa_2 \delta^2 \le 2 c_\star$):
+$$p_{\mathrm{succ}}(\ket{v}) \ge \frac{\delta^4}{64}\,\eta_\delta(\ket{v}).$$ -/
+theorem laplacian1DSecondOrder_safeBand_floor (N : ℕ) [NeZero N] {δ : ℝ} (hδ : 0 < δ)
+    (hsmall : ellipticityConst laplacian1DSecondOrder 2 * δ ^ 2 ≤
+      2 * outerSymbolMin laplacian1DSecondOrder 2)
+    (v : SystemSpace 1 N) :
+    (δ ^ 4 / 64) * safeBandSpectralMass 1 N laplacian1DSecondOrder δ v ≤
+      postSelectProb (ancillaQubits laplacian1DSecondOrder) 1 N
+        (shiftLCUUnitary 1 N laplacian1DSecondOrder
+          (by rw [subnormalization_laplacian1DSecondOrder]; exact zero_lt_one)) v := by
+  have hκ : 0 < ellipticityConst laplacian1DSecondOrder 2 := by
+    rw [ellipticityConst_laplacian1DSecondOrder]; norm_num
+  have hbound := postSelectProb_shiftLCU_ge_safeBand_smallDelta 1 N 2 laplacian1DSecondOrder
+    (by rw [subnormalization_laplacian1DSecondOrder]; exact zero_lt_one)
+    hasMomentOrder_laplacian1DSecondOrder (by decide) hκ
+    symbolZeroSet_laplacian1DSecondOrder hδ hsmall v
+  have hpre :
+      (ellipticityConst laplacian1DSecondOrder 2 ^ 2 * δ ^ (2 * 2)) /
+          (4 * subnormalization laplacian1DSecondOrder ^ 2) = δ ^ 4 / 64 := by
+    rw [ellipticityConst_laplacian1DSecondOrder, subnormalization_laplacian1DSecondOrder]; ring
+  rwa [hpre] at hbound
+
+/-- Explicit unconditional small-$\delta$ specialization of **Eq. (`eq:lap-safeband`)** for all
+$\delta \in (0, 1]$. -/
+theorem laplacian1DSecondOrder_safeBand_floor_of_le_one (N : ℕ) [NeZero N] {δ : ℝ}
+    (hδ0 : 0 < δ) (hδ1 : δ ≤ 1) (v : SystemSpace 1 N) :
+    (δ ^ 4 / 64) * safeBandSpectralMass 1 N laplacian1DSecondOrder δ v ≤
+      postSelectProb (ancillaQubits laplacian1DSecondOrder) 1 N
+        (shiftLCUUnitary 1 N laplacian1DSecondOrder
+          (by rw [subnormalization_laplacian1DSecondOrder]; exact zero_lt_one)) v := by
+  refine laplacian1DSecondOrder_safeBand_floor N hδ0 ?_ v
+  rw [ellipticityConst_laplacian1DSecondOrder]
+  have hsq : δ ^ 2 ≤ 1 := by nlinarith
+  exact (by nlinarith : (1 / 4 : ℝ) * δ ^ 2 ≤ 1 / 4).trans outerSymbolMin_laplacian1DSecondOrder_ge
+
+/-- Wavenumber form of **Eq. (`eq:lap-safeband`)** at $\delta = 2\pi k_{\min} h$ ($h = 1/N$):
+$$p_{\mathrm{succ}}(\ket{v}) \ge \frac{(2\pi k_{\min})^4}{64}\,h^4\,\eta_\delta(\ket{v}).$$ -/
+theorem laplacian1DSecondOrder_safeBand_floor_wavenumber (N k_min : ℕ) [NeZero N]
+    (hk : 1 ≤ k_min)
+    (hsmall : ellipticityConst laplacian1DSecondOrder 2 *
+      (2 * Real.pi * (k_min : ℝ) * gridStep N) ^ 2 ≤
+      2 * outerSymbolMin laplacian1DSecondOrder 2)
+    (v : SystemSpace 1 N) :
+    ((2 * Real.pi * (k_min : ℝ)) ^ 4 / 64) * (gridStep N) ^ 4 *
+        safeBandSpectralMass 1 N laplacian1DSecondOrder
+          (2 * Real.pi * (k_min : ℝ) * gridStep N) v ≤
+      postSelectProb (ancillaQubits laplacian1DSecondOrder) 1 N
+        (shiftLCUUnitary 1 N laplacian1DSecondOrder
+          (by rw [subnormalization_laplacian1DSecondOrder]; exact zero_lt_one)) v := by
+  have hk_pos : (0 : ℝ) < (k_min : ℝ) := Nat.cast_pos.mpr hk
+  have hδ : 0 < 2 * Real.pi * (k_min : ℝ) * gridStep N :=
+    mul_pos (by positivity) (gridStep_pos N)
+  have hbound := laplacian1DSecondOrder_safeBand_floor N hδ hsmall v
+  have heq : ((2 * Real.pi * (k_min : ℝ)) ^ 4 / 64) * (gridStep N) ^ 4 =
+      (2 * Real.pi * (k_min : ℝ) * gridStep N) ^ 4 / 64 := by ring
+  rwa [heq]
 
 private lemma sum_offsets_five {M : Type*} [AddCommMonoid M] (S : ShiftStencil 1)
     (hS : S.offsets = laplacian1DFourthOrderOffsets) (f : (Fin 1 → ℤ) → M) :
     ∑ t ∈ S.offsets, f t =
       f ![(-2 : ℤ)] + f ![(-1 : ℤ)] + f ![0] + f ![1] + f ![2] := by
-  rw [hS, laplacian1DFourthOrderOffsets, Finset.sum_insert (by decide),
+  rw [hS, laplacian1DFourthOrderOffsets_def, Finset.sum_insert (by decide),
     Finset.sum_insert (by decide), Finset.sum_insert (by decide),
     Finset.sum_insert (by decide), Finset.sum_singleton]
   simp only [add_assoc]
@@ -420,7 +608,7 @@ private lemma sum_offsets_five {M : Type*} [AddCommMonoid M] (S : ShiftStencil 1
 private lemma notMem_fivePoint {y : ℤ} (h1 : y ≠ -2) (h2 : y ≠ -1) (h3 : y ≠ 0)
     (h4 : y ≠ 1) (h5 : y ≠ 2) :
     (![y] : Fin 1 → ℤ) ∉ laplacian1DFourthOrderOffsets := by
-  simp [laplacian1DFourthOrderOffsets, funext_iff, h1, h2, h3, h4, h5]
+  simp [laplacian1DFourthOrderOffsets_def, funext_iff, h1, h2, h3, h4, h5]
 
 private lemma isSymmetricStencil_fivePoint (S : ShiftStencil 1)
     (hS : S.offsets = laplacian1DFourthOrderOffsets)
@@ -440,7 +628,7 @@ private lemma isSymmetricStencil_fivePoint (S : ShiftStencil 1)
   rw [S.coeff_of_notMem _ h2, S.coeff_of_notMem _ h1]
 
 /-- Normalized 1D fourth-order Laplacian stencil on $\{-2, -1, 0, 1, 2\}$ with coefficients
-$\frac{1}{64}(-1, 16, -30, 16, -1)$ (Eq. (45)). -/
+$\frac{1}{64}(-1, 16, -30, 16, -1)$ (Eq. (27)). -/
 noncomputable def laplacian1DFourthOrder : ShiftStencil 1 :=
   ShiftStencil.ofFinset laplacian1DFourthOrderOffsets fun t ↦
     if t 0 = 0 then (-30 / 64 : ℂ)
@@ -454,7 +642,8 @@ private lemma laplacian1DFourthOrder_coeffs :
     laplacian1DFourthOrder.coeff ![1] = 16 / 64 ∧
     laplacian1DFourthOrder.coeff ![2] = -1 / 64 := by
   refine ⟨?_, ?_, ?_, ?_, ?_⟩ <;>
-    (rw [laplacian1DFourthOrder, ShiftStencil.ofFinset_coeff_of_mem _ _ (by decide)]; simp)
+    (rw [laplacian1DFourthOrder,
+      ShiftStencil.ofFinset_coeff_of_mem _ _ (by simp [laplacian1DFourthOrderOffsets_def])]; simp)
 
 /-- The 1D fourth-order Laplacian stencil is reflection-symmetric. -/
 theorem isSymmetricStencil_laplacian1DFourthOrder :
@@ -530,19 +719,58 @@ theorem momentPoly_laplacian1DFourthOrder (ξ : Fin 1 → ℝ) :
   rw [hfac, MultiIndex.monomial_def, Fin.prod_univ_one]; push_cast; ring
 
 /-- Ellipticity constant $\kappa_2^{(4)} = 3/16$ of `laplacian1DFourthOrder` on the unit sphere
-(Eq. (47)). -/
+(Eq. (30)). -/
 theorem norm_momentPoly_laplacian1DFourthOrder_of_unit {ξ : Fin 1 → ℝ} (hξ : ξ 0 ^ 2 = 1) :
     ‖momentPoly laplacian1DFourthOrder 2 ξ‖ = 3 / 16 := by
   rw [momentPoly_laplacian1DFourthOrder, hξ, mul_one, Complex.norm_real, Real.norm_of_nonneg]
   norm_num
 
-/-- Certified safe-band floor ratio $(\kappa_2^{(4)} / \kappa_2^{(2)})^2 = 9/16$ comparing the
-fourth-order and second-order normalized 1D Laplacian stencils (Eq. (48)). -/
-theorem laplacian1DFourthOrder_vs_secondOrder_floor_ratio :
-    ((3 / 16 : ℝ) / (1 / 4 : ℝ)) ^ 2 = 9 / 16 := by
-  norm_num
+/-- Ellipticity constant $\kappa_2^{(4)} = 3/16$ of `laplacian1DFourthOrder` (Eq. (30)). -/
+theorem ellipticityConst_laplacian1DFourthOrder :
+    ellipticityConst laplacian1DFourthOrder 2 = 3 / 16 :=
+  ellipticityConst_eq_of_unit_sphere_fin1 laplacian1DFourthOrder 2 (3 / 16)
+    fun _ hξ ↦ norm_momentPoly_laplacian1DFourthOrder_of_unit hξ
 
-/-- Fourier symbol of `laplacian1DFourthOrder` (Eq. (46)):
+/-- **Section 6.3, Eq. (32)**: in the common small-$\delta$ regime
+($\kappa_2^{(2)}\delta^2 \le 2 c_\star^{(2)}$ and $\kappa_2^{(4)}\delta^2 \le 2 c_\star^{(4)}$)
+over the input class $\{\ket{v} : \eta_\delta(\ket{v}) \ge \eta_0\}$ ($\eta_0 \neq 0$), the ratio of
+the certified `SafeBand` post-selection floors from `postSelectProb_shiftLCU_ge_safeBand_smallDelta`
+equals $(\kappa_2^{(4)} / \kappa_2^{(2)})^2 = 9/16$. -/
+theorem laplacian1DFourthOrder_vs_secondOrder_floor_ratio {δ η₀ : ℝ}
+    (hδ : 0 < δ) (hη : η₀ ≠ 0)
+    (hsmall2 : ellipticityConst laplacian1DSecondOrder 2 * δ ^ 2 ≤
+      2 * outerSymbolMin laplacian1DSecondOrder 2)
+    (hsmall4 : ellipticityConst laplacian1DFourthOrder 2 * δ ^ 2 ≤
+      2 * outerSymbolMin laplacian1DFourthOrder 2) :
+    ((safeBandFloor laplacian1DFourthOrder 2 δ ^ 2 /
+        subnormalization laplacian1DFourthOrder ^ 2) * η₀) /
+      ((safeBandFloor laplacian1DSecondOrder 2 δ ^ 2 /
+        subnormalization laplacian1DSecondOrder ^ 2) * η₀) =
+      (ellipticityConst laplacian1DFourthOrder 2 /
+        ellipticityConst laplacian1DSecondOrder 2) ^ 2 ∧
+    (ellipticityConst laplacian1DFourthOrder 2 /
+        ellipticityConst laplacian1DSecondOrder 2) ^ 2 = 9 / 16 := by
+  have hfl2 : safeBandFloor laplacian1DSecondOrder 2 δ =
+      (1 / 2) * (ellipticityConst laplacian1DSecondOrder 2 * δ ^ 2) := by
+    rw [safeBandFloor_def, min_eq_left hsmall2]
+  have hfl4 : safeBandFloor laplacian1DFourthOrder 2 δ =
+      (1 / 2) * (ellipticityConst laplacian1DFourthOrder 2 * δ ^ 2) := by
+    rw [safeBandFloor_def, min_eq_left hsmall4]
+  have hκ2 : ellipticityConst laplacian1DSecondOrder 2 = 1 / 4 :=
+    ellipticityConst_laplacian1DSecondOrder
+  have hκ4 : ellipticityConst laplacian1DFourthOrder 2 = 3 / 16 :=
+    ellipticityConst_laplacian1DFourthOrder
+  have hratio :
+      (ellipticityConst laplacian1DFourthOrder 2 /
+        ellipticityConst laplacian1DSecondOrder 2) ^ 2 = 9 / 16 := by
+    rw [hκ4, hκ2]; norm_num
+  refine ⟨?_, hratio⟩
+  rw [hfl2, hfl4, subnormalization_laplacian1DSecondOrder, subnormalization_laplacian1DFourthOrder,
+    hκ2, hκ4]
+  have hδ0 : δ ≠ 0 := hδ.ne'
+  field_simp [hη, hδ0]
+
+/-- Fourier symbol of `laplacian1DFourthOrder` (Eq. (29)):
 $\widehat{H}_4(\theta) = -\frac{1}{4}\sin^2(\theta_0/2)\bigl(3 + \sin^2(\theta_0/2)\bigr)$. -/
 theorem fourierSymbol_laplacian1DFourthOrder (θ : Fin 1 → ℝ) :
     fourierSymbol laplacian1DFourthOrder θ =
@@ -580,6 +808,97 @@ theorem fourierSymbol_laplacian1DFourthOrder_eq_zero_iff {θ : Fin 1 → ℝ}
     (by linarith [hθ.2, Real.pi_pos])]
   exact ⟨fun h ↦ by linarith, fun h ↦ by simp [h]⟩
 
+/-- Symbol zero set of `laplacian1DFourthOrder` on $[-\pi, \pi]$ is $\{0\}$. -/
+theorem symbolZeroSet_laplacian1DFourthOrder :
+    symbolZeroSet laplacian1DFourthOrder = {0} :=
+  symbolZeroSet_eq_singleton_zero_fin1 laplacian1DFourthOrder
+    fun _ hθ ↦ fourierSymbol_laplacian1DFourthOrder_eq_zero_iff hθ
+
+private lemma outerSymbolMin_laplacian1DFourthOrder_ge :
+    3 / 64 ≤ 2 * outerSymbolMin laplacian1DFourthOrder 2 := by
+  have hB : symbolRemainderConst laplacian1DFourthOrder 2 = 1 / 8 := by
+    rcases laplacian1DFourthOrder_coeffs with ⟨hm2, hm1, h0, hp1, hp2⟩
+    rw [symbolRemainderConst_def, sum_offsets_five _ rfl, hm2, hm1, h0, hp1, hp2]
+    simp only [PiLp.norm_eq_of_L2, Finset.univ_unique, Fin.default_eq_zero, Fin.isValue,
+      Finset.sum_singleton, Matrix.cons_val_zero, Int.cast_neg, Int.cast_ofNat, Int.cast_one,
+      Int.cast_zero, Real.norm_eq_abs, sq_abs]
+    have hsqrt4 : √(4 : ℝ) = 2 := by
+      rw [show (4 : ℝ) = 2 ^ 2 by norm_num, Real.sqrt_sq (by norm_num)]
+    norm_num [Nat.factorial, hsqrt4]
+  have hrad : safeBandRadius laplacian1DFourthOrder 2 = 3 / 4 := by
+    rw [safeBandRadius_def, hB, ellipticityConst_laplacian1DFourthOrder,
+      ite_eq_right_iff.mpr (fun h ↦ by norm_num at h),
+      show (3 / 16 : ℝ) / (2 * (1 / 8)) = 3 / 4 by norm_num]
+    exact min_eq_right (by linarith [Real.two_le_pi])
+  have hne :
+      ({θ ∈ piBox 1 | safeBandRadius laplacian1DFourthOrder 2 ≤ ‖WithLp.toLp 2 θ‖}).Nonempty := by
+    rw [piBox_def]
+    refine ⟨fun _ ↦ Real.pi, fun _ _ ↦ ⟨by linarith [Real.pi_pos], le_rfl⟩, ?_⟩
+    rw [hrad, PiLp.norm_eq_of_L2]; simp [Real.pi_nonneg]; linarith [Real.two_le_pi]
+  have hmin : 27 / (64 * Real.pi ^ 2) ≤ outerSymbolMin laplacian1DFourthOrder 2 := by
+    rw [outerSymbolMin_def]
+    refine le_csInf (hne.image _) ?_
+    rintro _ ⟨θ, ⟨hθbox, hθrad⟩, rfl⟩
+    dsimp only
+    rw [piBox_def] at hθbox
+    have hrad' : 3 / 4 ≤ |θ 0| := by
+      rw [hrad, PiLp.norm_eq_of_L2] at hθrad
+      simpa [Real.sqrt_sq_eq_abs] using hθrad
+    have hsin_ge := abs_sin_half_ge_of_abs_ge (hθbox 0 (Set.mem_univ 0)) hrad'
+    rw [fourierSymbol_laplacian1DFourthOrder, Complex.norm_real, Real.norm_eq_abs,
+      abs_of_nonpos (by nlinarith [sq_nonneg (Real.sin (θ 0 / 2))])]
+    have hsq : ((3 / 4 : ℝ) / Real.pi) ^ 2 ≤ Real.sin (θ 0 / 2) ^ 2 := by
+      simpa [sq_abs] using pow_le_pow_left₀ (by positivity) hsin_ge 2
+    have hge3 : (3 / 4 : ℝ) * Real.sin (θ 0 / 2) ^ 2 ≤
+        -( -(1 / 4 : ℝ) * Real.sin (θ 0 / 2) ^ 2 * (3 + Real.sin (θ 0 / 2) ^ 2)) := by
+      nlinarith [sq_nonneg (Real.sin (θ 0 / 2))]
+    linarith [show (3 / 4 : ℝ) * ((3 / 4 : ℝ) / Real.pi) ^ 2 = 27 / (64 * Real.pi ^ 2) by ring]
+  have hpi4 : Real.pi ^ 2 ≤ 16 := by nlinarith [Real.pi_pos, Real.pi_le_four]
+  have hlt : (3 / 64 : ℝ) ≤ 2 * (27 / (64 * Real.pi ^ 2)) := by
+    rw [show 2 * (27 / (64 * Real.pi ^ 2)) = 27 / (32 * Real.pi ^ 2) by ring,
+      le_div_iff₀ (by positivity)]
+    nlinarith
+  linarith
+
+/-- Non-vacuity of the common small-$\delta$ regime for `laplacian1DSecondOrder` and
+`laplacian1DFourthOrder`: every $\delta \in (0, 1/2]$ satisfies both small-$\delta$ conditions. -/
+theorem exists_common_smallDelta_laplacian1D {δ : ℝ} (hδ0 : 0 < δ) (hδ1 : δ ≤ 1 / 2) :
+    ellipticityConst laplacian1DSecondOrder 2 * δ ^ 2 ≤
+      2 * outerSymbolMin laplacian1DSecondOrder 2 ∧
+    ellipticityConst laplacian1DFourthOrder 2 * δ ^ 2 ≤
+      2 * outerSymbolMin laplacian1DFourthOrder 2 := by
+  rw [ellipticityConst_laplacian1DSecondOrder, ellipticityConst_laplacian1DFourthOrder]
+  have hsq : δ ^ 2 ≤ 1 / 4 := by nlinarith
+  refine
+    ⟨(by nlinarith : (1 / 4 : ℝ) * δ ^ 2 ≤ 1 / 4).trans
+        outerSymbolMin_laplacian1DSecondOrder_ge,
+      (by nlinarith : (3 / 16 : ℝ) * δ ^ 2 ≤ 3 / 64).trans
+        outerSymbolMin_laplacian1DFourthOrder_ge⟩
+
+/-- Safe-band post-selection success-probability floor for `laplacian1DFourthOrder` in the
+small-$\delta$ regime (Section 6.3):
+$$p_{\mathrm{succ}}(\ket{v}) \ge \frac{9\,\delta^4}{1024}\,\eta_\delta(\ket{v}).$$ -/
+theorem postSelectProb_laplacian1DFourthOrder_ge_safeBand_smallDelta (N : ℕ) [NeZero N]
+    {δ : ℝ} (hδ : 0 < δ)
+    (hsmall : ellipticityConst laplacian1DFourthOrder 2 * δ ^ 2 ≤
+      2 * outerSymbolMin laplacian1DFourthOrder 2)
+    (v : SystemSpace 1 N) :
+    (9 / 1024 * δ ^ 4) * safeBandSpectralMass 1 N laplacian1DFourthOrder δ v ≤
+      postSelectProb (ancillaQubits laplacian1DFourthOrder) 1 N
+        (shiftLCUUnitary 1 N laplacian1DFourthOrder
+          (by rw [subnormalization_laplacian1DFourthOrder]; exact zero_lt_one)) v := by
+  have hκ : 0 < ellipticityConst laplacian1DFourthOrder 2 := by
+    rw [ellipticityConst_laplacian1DFourthOrder]; norm_num
+  have hbound := postSelectProb_shiftLCU_ge_safeBand_smallDelta 1 N 2 laplacian1DFourthOrder
+    (by rw [subnormalization_laplacian1DFourthOrder]; exact zero_lt_one)
+    hasMomentOrder_laplacian1DFourthOrder (by decide) hκ
+    symbolZeroSet_laplacian1DFourthOrder hδ hsmall v
+  have hpre :
+      (ellipticityConst laplacian1DFourthOrder 2 ^ 2 * δ ^ (2 * 2)) /
+          (4 * subnormalization laplacian1DFourthOrder ^ 2) = 9 / 1024 * δ ^ 4 := by
+    rw [ellipticityConst_laplacian1DFourthOrder, subnormalization_laplacian1DFourthOrder]; ring
+  rwa [hpre] at hbound
+
 private lemma exp_I_pi_mul_two :
     Complex.exp (Complex.I * ((Real.pi : ℂ) * 2)) = 1 := by
   rw [show Complex.I * ((Real.pi : ℂ) * 2) = 2 * Real.pi * Complex.I by ring, exp_two_pi_I]
@@ -602,7 +921,7 @@ theorem symbolSupNorm_laplacian1DFourthOrder :
   refine symbolSupNorm_eq_one_of_pi_aligned laplacian1DFourthOrder
     subnormalization_laplacian1DFourthOrder Real.pi fun t ht ↦ ?_
   change t ∈ laplacian1DFourthOrderOffsets at ht
-  rw [laplacian1DFourthOrderOffsets, Finset.mem_insert, Finset.mem_insert, Finset.mem_insert,
+  rw [laplacian1DFourthOrderOffsets_def, Finset.mem_insert, Finset.mem_insert, Finset.mem_insert,
     Finset.mem_insert, Finset.mem_singleton] at ht
   rcases ht with rfl | rfl | rfl | rfl | rfl
   · rw [hm2]; norm_num [exp_I_pi_mul_two, exp_I_pi]
@@ -613,552 +932,7 @@ theorem symbolSupNorm_laplacian1DFourthOrder :
 
 end Laplacian1DComparison
 
-section MultiDimLaplacian
-
-/-- Offset set $\{0\} \cup \{\pm e_i : i \in \mathrm{Fin}\, d\} \subset \mathbb{Z}^d$ of the
-$d$-dimensional normalized Laplacian stencil. -/
-def laplacianNDOffsets (d : ℕ) : Finset (Fin d → ℤ) :=
-  insert 0 ((Finset.univ.image fun i : Fin d ↦ (Pi.single i (1 : ℤ) : Fin d → ℤ)) ∪
-    (Finset.univ.image fun i : Fin d ↦ (Pi.single i (-1 : ℤ) : Fin d → ℤ)))
-
-/-- Normalized $d$-dimensional Laplacian stencil ($d \ge 1$) with $c_0 = -1/2$ and
-$c_{\pm e_i} = \frac{1}{4d}$ (`subsec:app-symmetric`). -/
-noncomputable def laplacianND (d : ℕ) : ShiftStencil d :=
-  ShiftStencil.ofFinset (laplacianNDOffsets d) fun t ↦
-    (if t = 0 then (-(1 / 2 : ℝ) : ℂ) else 0) +
-      ∑ i : Fin d,
-        ((if t = Pi.single i (1 : ℤ) then ((1 / (4 * (d : ℝ)) : ℝ) : ℂ) else 0) +
-         (if t = Pi.single i (-1 : ℤ) then ((1 / (4 * (d : ℝ)) : ℝ) : ℂ) else 0))
-
-private lemma single_one_ne_zero {d : ℕ} (i : Fin d) :
-    (Pi.single i (1 : ℤ) : Fin d → ℤ) ≠ 0 := by
-  intro h; have hi := congrFun h i; simp at hi
-
-private lemma single_neg_one_ne_zero {d : ℕ} (i : Fin d) :
-    (Pi.single i (-1 : ℤ) : Fin d → ℤ) ≠ 0 := by
-  intro h; have hi := congrFun h i; simp at hi
-
-private lemma single_one_ne_single_neg_one {d : ℕ} (i j : Fin d) :
-    (Pi.single i (1 : ℤ) : Fin d → ℤ) ≠ Pi.single j (-1 : ℤ) := by
-  intro h
-  have hi := congrFun h i
-  by_cases hij : i = j
-  · subst hij; simp at hi
-  · simp [hij] at hi
-
-private lemma single_const_injective {d : ℕ} {α : Type*} [Zero α] {c : α} (hc : c ≠ 0) :
-    Function.Injective (fun i : Fin d ↦ (Pi.single i c : Fin d → α)) := by
-  intro i j h
-  by_contra hij
-  have hi := congrFun h i
-  simp [hij, hc] at hi
-
-private lemma sum_laplacianNDOffsets {d : ℕ} {M : Type*} [AddCommMonoid M]
-    (f : (Fin d → ℤ) → M) :
-    ∑ t ∈ (laplacianND d).offsets, f t =
-      f 0 + (∑ i : Fin d, f (Pi.single i (1 : ℤ))) +
-        (∑ i : Fin d, f (Pi.single i (-1 : ℤ))) := by
-  change ∑ t ∈ laplacianNDOffsets d, f t = _
-  rw [laplacianNDOffsets, Finset.sum_insert, Finset.sum_union,
-    Finset.sum_image (fun _ _ _ _ h ↦ single_const_injective (by norm_num : (1 : ℤ) ≠ 0) h),
-    Finset.sum_image (fun _ _ _ _ h ↦ single_const_injective (by norm_num : (-1 : ℤ) ≠ 0) h),
-    add_assoc]
-  · refine Finset.disjoint_left.mpr fun t ht1 ht2 ↦ ?_
-    rcases Finset.mem_image.mp ht1 with ⟨i, _, rfl⟩
-    rcases Finset.mem_image.mp ht2 with ⟨j, _, h⟩
-    exact single_one_ne_single_neg_one i j h.symm
-  · simp only [Finset.mem_union, Finset.mem_image, Finset.mem_univ, true_and, not_or]
-    exact ⟨fun ⟨i, hi⟩ ↦ single_one_ne_zero i hi, fun ⟨i, hi⟩ ↦ single_neg_one_ne_zero i hi⟩
-
-private lemma laplacianND_coeff_zero (d : ℕ) :
-    (laplacianND d).coeff 0 = (-(1 / 2 : ℝ) : ℂ) := by
-  have hmem : (0 : Fin d → ℤ) ∈ laplacianNDOffsets d := Finset.mem_insert_self 0 _
-  rw [laplacianND, ShiftStencil.ofFinset_coeff_of_mem _ _ hmem]
-  have h1 : ∀ i : Fin d, (0 : Fin d → ℤ) ≠ Pi.single i (1 : ℤ) :=
-    fun i ↦ Ne.symm (single_one_ne_zero i)
-  have h2 : ∀ i : Fin d, (0 : Fin d → ℤ) ≠ Pi.single i (-1 : ℤ) :=
-    fun i ↦ Ne.symm (single_neg_one_ne_zero i)
-  simp [h1, h2]
-
-private lemma laplacianND_coeff_single_one {d : ℕ} (i : Fin d) :
-    (laplacianND d).coeff (Pi.single i (1 : ℤ)) = ((1 / (4 * (d : ℝ)) : ℝ) : ℂ) := by
-  have hmem : (Pi.single i (1 : ℤ) : Fin d → ℤ) ∈ laplacianNDOffsets d :=
-    Finset.mem_insert_of_mem
-      (Finset.mem_union_left _ (Finset.mem_image_of_mem _ (Finset.mem_univ i)))
-  rw [laplacianND, ShiftStencil.ofFinset_coeff_of_mem _ _ hmem]
-  simp only [single_one_ne_zero i, ↓reduceIte, zero_add]
-  rw [Finset.sum_eq_single i]
-  · simp [single_one_ne_single_neg_one i i]
-  · intro j _ hji
-    have h1 : (Pi.single i (1 : ℤ) : Fin d → ℤ) ≠ Pi.single j (1 : ℤ) :=
-      fun h ↦ hji (single_const_injective (by norm_num : (1 : ℤ) ≠ 0) h).symm
-    simp [h1, single_one_ne_single_neg_one i j]
-  · intro hnot; exact absurd (Finset.mem_univ i) hnot
-
-private lemma laplacianND_coeff_single_neg_one {d : ℕ} (i : Fin d) :
-    (laplacianND d).coeff (Pi.single i (-1 : ℤ)) = ((1 / (4 * (d : ℝ)) : ℝ) : ℂ) := by
-  have hmem : (Pi.single i (-1 : ℤ) : Fin d → ℤ) ∈ laplacianNDOffsets d :=
-    Finset.mem_insert_of_mem
-      (Finset.mem_union_right _ (Finset.mem_image_of_mem _ (Finset.mem_univ i)))
-  rw [laplacianND, ShiftStencil.ofFinset_coeff_of_mem _ _ hmem]
-  simp only [single_neg_one_ne_zero i, ↓reduceIte, zero_add]
-  rw [Finset.sum_eq_single i]
-  · simp [Ne.symm (single_one_ne_single_neg_one i i)]
-  · intro j _ hji
-    have h1 : (Pi.single i (-1 : ℤ) : Fin d → ℤ) ≠ Pi.single j (-1 : ℤ) :=
-      fun h ↦ hji (single_const_injective (by norm_num : (-1 : ℤ) ≠ 0) h).symm
-    simp [h1, Ne.symm (single_one_ne_single_neg_one j i)]
-  · intro hnot; exact absurd (Finset.mem_univ i) hnot
-
-/-- The $d$-dimensional normalized Laplacian stencil is reflection-symmetric. -/
-theorem isSymmetricStencil_laplacianND (d : ℕ) :
-    IsSymmetricStencil (laplacianND d) := by
-  intro t
-  by_cases ht : t ∈ laplacianNDOffsets d
-  · simp only [laplacianNDOffsets, Finset.mem_insert, Finset.mem_union, Finset.mem_image,
-      Finset.mem_univ, true_and] at ht
-    rcases ht with rfl | ⟨i, rfl⟩ | ⟨i, rfl⟩
-    · simp
-    · have hneg : -(Pi.single i (1 : ℤ) : Fin d → ℤ) = Pi.single i (-1 : ℤ) := by
-        ext j; by_cases hij : j = i <;> simp [hij]
-      rw [hneg, laplacianND_coeff_single_neg_one, laplacianND_coeff_single_one]
-    · have hneg : -(Pi.single i (-1 : ℤ) : Fin d → ℤ) = Pi.single i (1 : ℤ) := by
-        ext j; by_cases hij : j = i <;> simp [hij]
-      rw [hneg, laplacianND_coeff_single_one, laplacianND_coeff_single_neg_one]
-  · have hneg_not : -t ∉ laplacianNDOffsets d := by
-      intro hmem; apply ht
-      simp only [laplacianNDOffsets, Finset.mem_insert, Finset.mem_union, Finset.mem_image,
-        Finset.mem_univ, true_and] at hmem ⊢
-      rcases hmem with h0 | ⟨i, hi⟩ | ⟨i, hi⟩
-      · exact Or.inl (neg_eq_zero.mp h0)
-      · refine Or.inr (Or.inr ⟨i, ?_⟩)
-        ext j; have hj := congrFun hi j; by_cases hij : j = i <;> simp [hij] at hj ⊢ <;> omega
-      · refine Or.inr (Or.inl ⟨i, ?_⟩)
-        ext j; have hj := congrFun hi j; by_cases hij : j = i <;> simp [hij] at hj ⊢ <;> omega
-    rw [(laplacianND d).coeff_of_notMem (-t) hneg_not, (laplacianND d).coeff_of_notMem t ht]
-
-/-- For $d \ge 1$, the $d$-dimensional normalized Laplacian stencil has subnormalization
-$\lambda = 1$. -/
-theorem subnormalization_laplacianND {d : ℕ} (hd : 1 ≤ d) :
-    subnormalization (laplacianND d) = 1 := by
-  have hd_pos : (0 : ℝ) < (d : ℝ) := Nat.cast_pos.mpr (by omega)
-  have hd_ne : (d : ℝ) ≠ 0 := hd_pos.ne'
-  rw [subnormalization_def, sum_laplacianNDOffsets]
-  simp only [laplacianND_coeff_zero, laplacianND_coeff_single_one,
-    laplacianND_coeff_single_neg_one, Finset.sum_const, Finset.card_univ, Fintype.card_fin,
-    nsmul_eq_mul]
-  rw [norm_neg, Complex.norm_real, Complex.norm_real, Real.norm_of_nonneg (by norm_num),
-    Real.norm_of_nonneg (by positivity)]
-  field_simp [hd_ne]; ring
-
-/-- Zeroth discrete moment of `laplacianND d` ($d \ge 1$): $\mu_0 = 0$. -/
-theorem discreteMoment_laplacianND_zero {d : ℕ} (hd : 1 ≤ d) :
-    discreteMoment (laplacianND d) 0 = 0 := by
-  have hd0 : (d : ℂ) ≠ 0 := Nat.cast_ne_zero.mpr (by omega)
-  rw [discreteMoment_def, sum_laplacianNDOffsets]
-  simp only [laplacianND_coeff_zero, laplacianND_coeff_single_one,
-    laplacianND_coeff_single_neg_one, MultiIndex.monomial_zero_right, mul_one,
-    Finset.sum_const, Finset.card_univ, Fintype.card_fin, nsmul_eq_mul]
-  push_cast; field_simp [hd0]; ring
-
-/-- Second-order coordinate moment $\mu_{2 e_i} = \frac{1}{2d}$ of `laplacianND d` ($d \ge 1$). -/
-theorem discreteMoment_laplacianND_two_single {d : ℕ} (i : Fin d) :
-    discreteMoment (laplacianND d) (Pi.single i 2) = ((1 / (2 * (d : ℝ)) : ℝ) : ℂ) := by
-  rw [discreteMoment_def, sum_laplacianNDOffsets]
-  simp only [laplacianND_coeff_zero, laplacianND_coeff_single_one,
-    laplacianND_coeff_single_neg_one, MultiIndex.monomial_single, Pi.zero_apply, Int.cast_zero,
-    ne_eq, OfNat.ofNat_ne_zero, not_false_eq_true, zero_pow, mul_zero, zero_add]
-  have hsum_sign : ∀ s : ℤ, s ^ 2 = 1 →
-      (∑ j : Fin d, ((1 / (4 * (d : ℝ)) : ℝ) : ℂ) *
-          ((Pi.single j s : Fin d → ℤ) i : ℂ) ^ 2) = ((1 / (4 * (d : ℝ)) : ℝ) : ℂ) := by
-    intro s hs
-    rw [Finset.sum_eq_single i]
-    · simp only [Pi.single_eq_same, ← Int.cast_pow, hs, Int.cast_one, mul_one]
-    · intro j _ hji; simp [Ne.symm hji]
-    · intro hnot; exact absurd (Finset.mem_univ i) hnot
-  rw [hsum_sign 1 rfl, hsum_sign (-1) rfl]; push_cast; ring
-
-/-- Every mixed second-order moment $\mu_\alpha$ ($|\alpha| = 2$, $\alpha \neq 2 e_i$) of
-`laplacianND d` vanishes. -/
-theorem discreteMoment_laplacianND_of_ne_two_single {d : ℕ} {α : MultiIndex d}
-    (hα : MultiIndex.degree α = 2) (hne : ∀ i : Fin d, α ≠ Pi.single i 2) :
-    discreteMoment (laplacianND d) α = 0 := by
-  have hα0 : α ≠ 0 := fun h0 ↦ by simp [h0] at hα
-  have hex_other : ∀ i : Fin d, ∃ j : Fin d, j ≠ i ∧ α j ≠ 0 := by
-    intro i; by_contra! hall; apply hne i; ext k
-    by_cases hki : k = i
-    · subst hki
-      have hdeg : α k = 2 := by
-        rw [← hα, MultiIndex.degree_def, Finset.sum_eq_single k]
-        · intro j _ hjk; exact hall j hjk
-        · intro hnot; exact absurd (Finset.mem_univ k) hnot
-      simp [hdeg]
-    · simp [hki, hall k hki]
-  have hmon_zero : ∀ {v : Fin d → ℤ}, (∃ j : Fin d, v j = 0 ∧ α j ≠ 0) →
-      MultiIndex.monomial (fun k ↦ (v k : ℂ)) α = 0 := by
-    rintro v ⟨j, hvj, hαj⟩; rw [MultiIndex.monomial_def]
-    exact Finset.prod_eq_zero (Finset.mem_univ j) (by simp [hvj, zero_pow hαj])
-  rw [discreteMoment_def, sum_laplacianNDOffsets]
-  have h0 : MultiIndex.monomial (fun k ↦ ((0 : Fin d → ℤ) k : ℂ)) α = 0 :=
-    hmon_zero (let ⟨k, hk⟩ := Function.ne_iff.mp hα0; ⟨k, rfl, hk⟩)
-  have hsign : ∀ (s : ℤ) (i : Fin d),
-      MultiIndex.monomial (fun k ↦ ((Pi.single i s : Fin d → ℤ) k : ℂ)) α = 0 := fun s i ↦
-    hmon_zero (let ⟨j, hji, hj⟩ := hex_other i; ⟨j, Pi.single_eq_of_ne hji _, hj⟩)
-  simp only [h0, hsign 1, hsign (-1), mul_zero, Finset.sum_const_zero, add_zero]
-
-/-- For $d \ge 1$, the $d$-dimensional normalized Laplacian stencil has moment order $m = 2$. -/
-theorem hasMomentOrder_laplacianND {d : ℕ} (hd : 1 ≤ d) :
-    HasMomentOrder (laplacianND d) 2 := by
-  have hd_pos : (0 : ℝ) < (d : ℝ) := Nat.cast_pos.mpr (by omega)
-  let i₀ : Fin d := ⟨0, by omega⟩
-  refine ⟨fun α hα ↦ ?_, Pi.single i₀ 2, by simp, ?_⟩
-  · rcases (by omega : MultiIndex.degree α = 0 ∨ MultiIndex.degree α = 1) with h0 | h1
-    · rw [MultiIndex.eq_zero_of_degree_eq_zero h0]; exact discreteMoment_laplacianND_zero hd
-    · exact discreteMoment_eq_zero_of_isSymmetric_odd (isSymmetricStencil_laplacianND d)
-        (by rw [h1]; exact odd_one)
-  · rw [discreteMoment_laplacianND_two_single i₀]
-    exact Complex.ofReal_ne_zero.mpr (by positivity)
-
-/-- Isotropic second-order moment polynomial of `laplacianND d` ($d \ge 1$):
-$P_2(\xi) = \frac{1}{4d} \sum_{i=0}^{d-1} \xi_i^2 = \frac{\|\xi\|_2^2}{4d}$, with ellipticity
-constant $\kappa_2 = \frac{1}{4d}$ (`subsec:app-symmetric`). -/
-theorem momentPoly_laplacianND {d : ℕ} (ξ : Fin d → ℝ) :
-    momentPoly (laplacianND d) 2 ξ =
-      ((1 / (4 * (d : ℝ)) * ∑ i : Fin d, ξ i ^ 2 : ℝ) : ℂ) := by
-  rw [momentPoly_def]
-  let S2 : Finset (MultiIndex d) :=
-    Finset.univ.image fun i : Fin d ↦ (Pi.single i 2 : MultiIndex d)
-  have hsub : S2 ⊆ Finset.piAntidiag Finset.univ 2 := by
-    intro α hα; rcases Finset.mem_image.mp hα with ⟨i, _, rfl⟩
-    rw [Finset.mem_piAntidiag]; exact ⟨by simp, fun _ _ ↦ Finset.mem_univ _⟩
-  rw [← Finset.sum_subset hsub]
-  · rw [Finset.sum_image (fun _ _ _ _ h ↦ single_const_injective (by norm_num : (2 : ℕ) ≠ 0) h)]
-    have hterm : ∀ i : Fin d,
-        (discreteMoment (laplacianND d) (Pi.single i 2) /
-            (MultiIndex.factorial (Pi.single i 2 : MultiIndex d) : ℂ)) *
-          MultiIndex.monomial (fun j ↦ (ξ j : ℂ)) (Pi.single i 2) =
-          ((1 / (4 * (d : ℝ)) * ξ i ^ 2 : ℝ) : ℂ) := by
-      intro i; rw [discreteMoment_laplacianND_two_single i, MultiIndex.factorial_single,
-        MultiIndex.monomial_single]; push_cast; ring
-    simp_rw [hterm, Complex.ofReal_mul, Complex.ofReal_sum, Complex.ofReal_pow, Finset.mul_sum]
-  · intro α hα hnot; rw [Finset.mem_piAntidiag] at hα
-    have hne : ∀ i : Fin d, α ≠ Pi.single i 2 := fun i hi ↦
-      hnot (Finset.mem_image.mpr ⟨i, Finset.mem_univ i, hi.symm⟩)
-    simp [discreteMoment_laplacianND_of_ne_two_single hα.1 hne]
-
-/-- Fourier symbol of `laplacianND d` ($d \ge 1$):
-$\widehat{H}(\theta) = \frac{1}{2d} \sum_{i=0}^{d-1} (\cos\theta_i - 1)$
-(`subsec:app-symmetric`). -/
-theorem fourierSymbol_laplacianND {d : ℕ} (hd : 1 ≤ d) (θ : Fin d → ℝ) :
-    fourierSymbol (laplacianND d) θ =
-      ((1 / (2 * (d : ℝ)) * ∑ i : Fin d, (Real.cos (θ i) - 1) : ℝ) : ℂ) := by
-  have hd0 : (d : ℂ) ≠ 0 := Nat.cast_ne_zero.mpr (by omega)
-  rw [fourierSymbol_def, sum_laplacianNDOffsets]
-  simp only [laplacianND_coeff_zero, laplacianND_coeff_single_one,
-    laplacianND_coeff_single_neg_one, Pi.zero_apply, Int.cast_zero, mul_zero,
-    Finset.sum_const_zero, Complex.exp_zero, mul_one]
-  have hdot : ∀ (i : Fin d) (s : ℤ),
-      (∑ j : Fin d, (θ j : ℂ) * ((Pi.single i s : Fin d → ℤ) j : ℂ)) =
-        (θ i : ℂ) * (s : ℂ) := by
-    intro i s; rw [Finset.sum_eq_single i]
-    · simp
-    · intro j _ hji; simp [Ne.symm hji]
-    · intro hnot; exact absurd (Finset.mem_univ i) hnot
-  simp_rw [hdot, Int.cast_neg, mul_neg, neg_mul, neg_neg]
-  simp only [Int.cast_one, mul_one]
-  rw [add_assoc, ← Finset.sum_add_distrib]
-  have hcombine :
-      (∑ i : Fin d,
-        (((1 / (4 * (d : ℝ)) : ℝ) : ℂ) * Complex.exp (-(Complex.I * (θ i : ℂ))) +
-          ((1 / (4 * (d : ℝ)) : ℝ) : ℂ) * Complex.exp (Complex.I * (θ i : ℂ)))) =
-        ∑ i : Fin d, ((1 / (2 * (d : ℝ)) * Real.cos (θ i) : ℝ) : ℂ) := by
-    refine Finset.sum_congr rfl fun i _ ↦ ?_
-    simp only [Complex.ofReal_mul, Complex.ofReal_div, Complex.ofReal_one, Complex.ofReal_ofNat,
-      Complex.ofReal_natCast, ← neg_mul]
-    linear_combination ((1 / (4 * (d : ℂ))) * exp_I_add_exp_neg_I (θ i))
-  rw [hcombine]
-  simp only [Complex.ofReal_mul, Complex.ofReal_div, Complex.ofReal_one, Complex.ofReal_ofNat,
-    Complex.ofReal_natCast, Complex.ofReal_sum, Complex.ofReal_sub]
-  have hhalf : -(1 / 2 : ℂ) = ∑ _x : Fin d, -(1 / (2 * (d : ℂ))) := by
-    rw [Finset.sum_const, Finset.card_univ, Fintype.card_fin, nsmul_eq_mul]; field_simp [hd0]
-  rw [hhalf, ← Finset.sum_add_distrib, Finset.mul_sum]
-  refine Finset.sum_congr rfl fun i _ ↦ ?_; ring
-
-/-- Zero set of `laplacianND d` ($d \ge 1$) in $[-\pi, \pi]^d$ is $\{0\}$. -/
-theorem fourierSymbol_laplacianND_eq_zero_iff {d : ℕ} (hd : 1 ≤ d) {θ : Fin d → ℝ}
-    (hθ : ∀ i, θ i ∈ Set.Icc (-Real.pi) Real.pi) :
-    fourierSymbol (laplacianND d) θ = 0 ↔ θ = 0 := by
-  have hd_pos : (0 : ℝ) < (d : ℝ) := Nat.cast_pos.mpr (by omega)
-  rw [fourierSymbol_laplacianND hd, Complex.ofReal_eq_zero, mul_eq_zero,
-    or_iff_right (by positivity : (1 / (2 * (d : ℝ))) ≠ 0)]
-  have hneg_sum :
-      (∑ i : Fin d, (Real.cos (θ i) - 1)) = 0 ↔ ∑ i : Fin d, (1 - Real.cos (θ i)) = 0 := by
-    have hneg : (∑ i : Fin d, (1 - Real.cos (θ i))) = -∑ i : Fin d, (Real.cos (θ i) - 1) := by
-      rw [← Finset.sum_neg_distrib]; refine Finset.sum_congr rfl fun _ _ ↦ by ring
-    rw [hneg, neg_eq_zero]
-  rw [hneg_sum, Finset.sum_eq_zero_iff_of_nonneg (fun i _ ↦ sub_nonneg.mpr (Real.cos_le_one (θ i)))]
-  constructor
-  · intro hall; ext i
-    have hi : Real.cos (θ i) = 1 := by linarith [hall i (Finset.mem_univ i)]
-    have hcos_half := cos_eq_one_sub_two_sin_sq_half (θ i)
-    have hsin0 : Real.sin (θ i / 2) = 0 := by nlinarith [sq_nonneg (Real.sin (θ i / 2))]
-    have hzero := (Real.sin_eq_zero_iff_of_lt_of_lt
-      (by linarith [(hθ i).1, Real.pi_pos]) (by linarith [(hθ i).2, Real.pi_pos])).mp hsin0
-    simp only [Pi.zero_apply]; linarith
-  · rintro rfl i _; simp only [Pi.zero_apply, Real.cos_zero, sub_self]
-
-/-- Optimal subnormalization of `laplacianND d` ($d \ge 1$):
-$\|\widehat{H}\|_\infty = \lambda = 1$ via common phase $\varphi = \pi$ at
-$\theta^\star = (\pi, \dots, \pi)$. -/
-theorem symbolSupNorm_laplacianND {d : ℕ} (hd : 1 ≤ d) :
-    symbolSupNorm (laplacianND d) = 1 := by
-  have hd_pos : (0 : ℝ) < (d : ℝ) := Nat.cast_pos.mpr (by omega)
-  have hnorm : ‖((1 / (4 * (d : ℝ)) : ℝ) : ℂ)‖ = 1 / (4 * (d : ℝ)) := by
-    rw [Complex.norm_real, Real.norm_of_nonneg (by positivity)]
-  have hsum : ∀ (i : Fin d) (s : ℤ),
-      (∑ j : Fin d, (Real.pi : ℂ) * ((Pi.single i s : Fin d → ℤ) j : ℂ)) =
-        (Real.pi : ℂ) * (s : ℂ) := by
-    intro i s; rw [Finset.sum_eq_single i]
-    · simp
-    · intro j _ hji; simp [Ne.symm hji]
-    · intro hnot; exact absurd (Finset.mem_univ i) hnot
-  rw [← subnormalization_laplacianND hd]
-  refine symbolSupNorm_eq_subnormalization_of_commonPhase (laplacianND d)
-    ⟨fun _ ↦ Real.pi, Real.pi, fun _ ↦ ⟨by linarith [Real.pi_pos], le_rfl⟩, fun t ht ↦ ?_⟩
-  change t ∈ laplacianNDOffsets d at ht
-  simp only [laplacianNDOffsets, Finset.mem_insert, Finset.mem_union, Finset.mem_image,
-    Finset.mem_univ, true_and] at ht
-  rcases ht with rfl | ⟨i, rfl⟩ | ⟨i, rfl⟩
-  · rw [laplacianND_coeff_zero]; norm_num [exp_I_pi]
-  · rw [laplacianND_coeff_single_one i, hnorm, hsum]; simp [exp_neg_I_mul_pi, exp_I_pi]
-  · rw [laplacianND_coeff_single_neg_one i, hnorm, hsum]
-    have harg : -Complex.I * ((Real.pi : ℂ) * (-1 : ℤ)) = Real.pi * Complex.I := by ring
-    rw [harg, Complex.exp_pi_mul_I, exp_I_pi]
-
-end MultiDimLaplacian
-
-section Biharmonic1D
-
-/-- Normalized 1D biharmonic stencil ($m = 4$) on $\{-2, -1, 0, 1, 2\}$ with coefficients
-$c_{\pm 2} = 1/16$, $c_{\pm 1} = -4/16$, and $c_0 = 6/16$ (`eq:biharm-stencil`). -/
-noncomputable def biharmonic1D : ShiftStencil 1 :=
-  ShiftStencil.ofFinset laplacian1DFourthOrderOffsets fun t ↦
-    if t 0 = 0 then (6 / 16 : ℂ)
-    else if |t 0| = 1 then (-4 / 16 : ℂ)
-    else (1 / 16 : ℂ)
-
-private lemma biharmonic1D_coeffs :
-    biharmonic1D.coeff ![(-2 : ℤ)] = 1 / 16 ∧
-    biharmonic1D.coeff ![(-1 : ℤ)] = -4 / 16 ∧
-    biharmonic1D.coeff ![0] = 6 / 16 ∧
-    biharmonic1D.coeff ![1] = -4 / 16 ∧
-    biharmonic1D.coeff ![2] = 1 / 16 := by
-  refine ⟨?_, ?_, ?_, ?_, ?_⟩ <;>
-    (rw [biharmonic1D, ShiftStencil.ofFinset_coeff_of_mem _ _ (by decide)]; simp)
-
-/-- The 1D biharmonic stencil is reflection-symmetric. -/
-theorem isSymmetricStencil_biharmonic1D :
-    IsSymmetricStencil biharmonic1D := by
-  rcases biharmonic1D_coeffs with ⟨hm2, hm1, _, hp1, hp2⟩
-  exact isSymmetricStencil_fivePoint biharmonic1D rfl (hm2.trans hp2.symm) (hm1.trans hp1.symm)
-
-/-- The 1D biharmonic stencil has subnormalization $\lambda = 1$. -/
-theorem subnormalization_biharmonic1D :
-    subnormalization biharmonic1D = 1 := by
-  rcases biharmonic1D_coeffs with ⟨hm2, hm1, h0, hp1, hp2⟩
-  rw [subnormalization_def, sum_offsets_five _ rfl, hm2, hm1, h0, hp1, hp2]; norm_num
-
-/-- Zeroth discrete moment of `biharmonic1D`: $\mu_0 = 0$. -/
-theorem discreteMoment_biharmonic1D_zero :
-    discreteMoment biharmonic1D 0 = 0 := by
-  rcases biharmonic1D_coeffs with ⟨hm2, hm1, h0, hp1, hp2⟩
-  rw [discreteMoment_def, sum_offsets_five _ rfl, hm2, hm1, h0, hp1, hp2]
-  simp only [MultiIndex.monomial_zero_right, mul_one]; norm_num
-
-/-- First discrete moment of `biharmonic1D`: $\mu_1 = 0$. -/
-theorem discreteMoment_biharmonic1D_one :
-    discreteMoment biharmonic1D ![1] = 0 := by
-  rcases biharmonic1D_coeffs with ⟨hm2, hm1, h0, hp1, hp2⟩
-  rw [discreteMoment_fivePoint _ rfl, hm2, hm1, h0, hp1, hp2]; norm_num
-
-/-- Second discrete moment of `biharmonic1D`: $\mu_2 = 0$. -/
-theorem discreteMoment_biharmonic1D_two :
-    discreteMoment biharmonic1D ![2] = 0 := by
-  rcases biharmonic1D_coeffs with ⟨hm2, hm1, h0, hp1, hp2⟩
-  rw [discreteMoment_fivePoint _ rfl, hm2, hm1, h0, hp1, hp2]; norm_num
-
-/-- Third discrete moment of `biharmonic1D`: $\mu_3 = 0$. -/
-theorem discreteMoment_biharmonic1D_three :
-    discreteMoment biharmonic1D ![3] = 0 := by
-  rcases biharmonic1D_coeffs with ⟨hm2, hm1, h0, hp1, hp2⟩
-  rw [discreteMoment_fivePoint _ rfl, hm2, hm1, h0, hp1, hp2]; norm_num
-
-/-- Fourth discrete moment of `biharmonic1D`: $\mu_4 = 3/2$ (`subsec:app-symmetric`). -/
-theorem discreteMoment_biharmonic1D_four :
-    discreteMoment biharmonic1D ![4] = 3 / 2 := by
-  rcases biharmonic1D_coeffs with ⟨hm2, hm1, h0, hp1, hp2⟩
-  rw [discreteMoment_fivePoint _ rfl, hm2, hm1, h0, hp1, hp2]; norm_num
-
-/-- The 1D biharmonic stencil has moment order $m = 4$. -/
-theorem hasMomentOrder_biharmonic1D :
-    HasMomentOrder biharmonic1D 4 := by
-  refine ⟨fun α hα ↦ ?_, ![4], by simp [MultiIndex.degree_def], ?_⟩
-  · have hdeg : α 0 < 4 := by simpa [MultiIndex.degree_def] using hα
-    rcases (by omega : α 0 = 0 ∨ α 0 = 1 ∨ α 0 = 2 ∨ α 0 = 3) with h0 | h1 | h2 | h3
-    · rw [show α = 0 by ext i; fin_cases i; exact h0]; exact discreteMoment_biharmonic1D_zero
-    · rw [show α = ![1] by ext i; fin_cases i; exact h1]; exact discreteMoment_biharmonic1D_one
-    · rw [show α = ![2] by ext i; fin_cases i; exact h2]; exact discreteMoment_biharmonic1D_two
-    · rw [show α = ![3] by ext i; fin_cases i; exact h3]; exact discreteMoment_biharmonic1D_three
-  · rw [discreteMoment_biharmonic1D_four]; norm_num
-
-/-- Homogeneous moment polynomial of `biharmonic1D`: $P_4(\xi) = \frac{1}{16}\xi_0^4$
-($\kappa_4 = 1/16$, `subsec:app-symmetric`). -/
-theorem momentPoly_biharmonic1D (ξ : Fin 1 → ℝ) :
-    momentPoly biharmonic1D 4 ξ = ((1 / 16 * ξ 0 ^ 4 : ℝ) : ℂ) := by
-  rw [momentPoly_def, piAntidiag_fin1, Finset.sum_singleton, discreteMoment_biharmonic1D_four]
-  have hfac : MultiIndex.factorial (![4] : MultiIndex 1) = 24 := by
-    rw [MultiIndex.factorial_def, Fin.prod_univ_one]; decide
-  rw [hfac, MultiIndex.monomial_def, Fin.prod_univ_one]; push_cast; ring
-
-/-- Fourier symbol of `biharmonic1D`:
-$\widehat{H}(\theta) = \frac{1}{4}(\cos\theta_0 - 1)^2$ (`eq:biharm-symbol`). -/
-theorem fourierSymbol_biharmonic1D (θ : Fin 1 → ℝ) :
-    fourierSymbol biharmonic1D θ = ((1 / 4 * (Real.cos (θ 0) - 1) ^ 2 : ℝ) : ℂ) := by
-  rcases biharmonic1D_coeffs with ⟨hm2, hm1, h0, hp1, hp2⟩
-  rw [fourierSymbol_def, sum_offsets_five _ rfl, hm2, hm1, h0, hp1, hp2]
-  simp only [Fin.sum_univ_one, Matrix.cons_val_zero, Int.cast_neg, Int.cast_ofNat, Int.cast_one,
-    Int.cast_zero, mul_neg, mul_one, mul_zero, Complex.exp_zero]
-  simp only [neg_mul, neg_neg]
-  simp only [← neg_mul]
-  have he2 : (θ 0 : ℂ) * 2 = ((2 * θ 0 : ℝ) : ℂ) := by push_cast; ring
-  rw [he2]
-  have htrig :
-      (1 / 8 : ℂ) * (Real.cos (2 * θ 0) : ℂ) - (1 / 2 : ℂ) * (Real.cos (θ 0) : ℂ) + 3 / 8 =
-        ((1 / 4 * (Real.cos (θ 0) - 1) ^ 2 : ℝ) : ℂ) := by
-    rw [Real.cos_two_mul (θ 0)]
-    simp only [Complex.ofReal_sub, Complex.ofReal_mul, Complex.ofReal_pow,
-      Complex.ofReal_div, Complex.ofReal_one, Complex.ofReal_ofNat]
-    ring
-  linear_combination (1 / 16 : ℂ) * exp_I_add_exp_neg_I (2 * θ 0) -
-    (4 / 16 : ℂ) * exp_I_add_exp_neg_I (θ 0) + htrig
-
-/-- Zero set of `biharmonic1D` in $[-\pi, \pi]$ is $\{0\}$. -/
-theorem fourierSymbol_biharmonic1D_eq_zero_iff {θ : Fin 1 → ℝ}
-    (hθ : θ 0 ∈ Set.Icc (-Real.pi) Real.pi) :
-    fourierSymbol biharmonic1D θ = 0 ↔ θ 0 = 0 := by
-  rw [fourierSymbol_biharmonic1D, Complex.ofReal_eq_zero]
-  have hsq : 1 / 4 * (Real.cos (θ 0) - 1) ^ 2 = 0 ↔ Real.sin (θ 0 / 2) = 0 := by
-    rw [cos_eq_one_sub_two_sin_sq_half (θ 0)]
-    refine ⟨fun h ↦ sq_eq_zero_iff.mp (by nlinarith [sq_nonneg (Real.sin (θ 0 / 2))]),
-      fun h ↦ by simp [h]⟩
-  rw [hsq, Real.sin_eq_zero_iff_of_lt_of_lt (by linarith [hθ.1, Real.pi_pos])
-    (by linarith [hθ.2, Real.pi_pos])]
-  exact ⟨fun h ↦ by linarith, fun h ↦ by simp [h]⟩
-
-/-- Optimal subnormalization of `biharmonic1D`:
-$\|\widehat{H}\|_\infty = \lambda = 1$ via common phase $\varphi = 0$ at $\theta^\star = (\pi)$
-(`eq:biharm-optimal`). -/
-theorem symbolSupNorm_biharmonic1D :
-    symbolSupNorm biharmonic1D = 1 := by
-  rcases biharmonic1D_coeffs with ⟨hm2, hm1, h0, hp1, hp2⟩
-  refine symbolSupNorm_eq_one_of_pi_aligned biharmonic1D
-    subnormalization_biharmonic1D 0 fun t ht ↦ ?_
-  change t ∈ laplacian1DFourthOrderOffsets at ht
-  rw [laplacian1DFourthOrderOffsets, Finset.mem_insert, Finset.mem_insert, Finset.mem_insert,
-    Finset.mem_insert, Finset.mem_singleton] at ht
-  rcases ht with rfl | rfl | rfl | rfl | rfl
-  · rw [hm2]; norm_num [exp_I_pi_mul_two]
-  · rw [hm1]; norm_num [exp_I_mul_pi]
-  · rw [h0]; norm_num
-  · rw [hp1]; norm_num [exp_neg_I_mul_pi]
-  · rw [hp2]; norm_num [exp_neg_I_pi_mul_two']
-
-/-- Closed-form single-mode post-selection probability for `biharmonic1D` (`eq:biharm-psucc`):
-$p_{\mathrm{succ}}(\ket{\chi_{\theta_k}}) = \frac{1}{16}(\cos\theta_k - 1)^4$. -/
-theorem postSelectProb_biharmonic1D_fourierBasisVec (N : ℕ) [NeZero N]
-    (k : Fin 1 → ZMod N) :
-    postSelectProb (ancillaQubits biharmonic1D) 1 N
-      (shiftLCUUnitary 1 N biharmonic1D
-        (by rw [subnormalization_biharmonic1D]; exact zero_lt_one))
-      (fourierBasisVec 1 N k) =
-      (1 / 16) * (Real.cos (brillouinFreq N k 0) - 1) ^ 4 := by
-  rw [postSelectProb_shiftLCU_eq_norm_sq, subnormalization_biharmonic1D, one_pow, div_one,
-    stencilCLM_fourierBasisVec, norm_smul, norm_fourierBasisVec, mul_one,
-    fourierSymbol_biharmonic1D, Complex.norm_real, Real.norm_of_nonneg (by positivity)]
-  ring
-
-end Biharmonic1D
-
 section AdvectionDiffusion
-
-/-- Spatial reflection $\tilde{S}$ of a shift stencil $S$, with offset set $-T$ and coefficients
-$\tilde{c}_t := c_{-t}$ (**Remark 7.1**). -/
-def reflectStencil {d : ℕ} (S : ShiftStencil d) : ShiftStencil d where
-  offsets := S.offsets.image Neg.neg
-  coeff t := S.coeff (-t)
-  coeff_of_notMem t ht := by
-    apply S.coeff_of_notMem; intro hmem
-    exact ht (Finset.mem_image.mpr ⟨-t, hmem, neg_neg t⟩)
-
-private lemma sum_reflectStencil_offsets {d : ℕ} {M : Type*} [AddCommMonoid M]
-    (S : ShiftStencil d) (f : (Fin d → ℤ) → M) :
-    ∑ t ∈ (reflectStencil S).offsets, f t = ∑ t ∈ S.offsets, f (-t) :=
-  Finset.sum_nbij' (fun t ↦ -t) (fun t ↦ -t)
-    (fun t ht ↦ by rcases Finset.mem_image.mp ht with ⟨s, hs, rfl⟩; rwa [neg_neg])
-    (fun t ht ↦ Finset.mem_image.mpr ⟨t, ht, rfl⟩)
-    (fun t _ ↦ neg_neg t) (fun t _ ↦ neg_neg t) (fun t _ ↦ congrArg f (neg_neg t).symm)
-
-/-- **Remark 7.1**: spatial reflection transforms discrete moments by
-$\mu_\alpha(\tilde{S}) = (-1)^{|\alpha|} \mu_\alpha(S)$. -/
-theorem discreteMoment_reflectStencil {d : ℕ} (S : ShiftStencil d) (α : MultiIndex d) :
-    discreteMoment (reflectStencil S) α = (-1 : ℂ) ^ MultiIndex.degree α * discreteMoment S α := by
-  rw [discreteMoment_def, discreteMoment_def, sum_reflectStencil_offsets, Finset.mul_sum]
-  refine Finset.sum_congr rfl fun t _ ↦ ?_
-  have hc : (reflectStencil S).coeff (-t) = S.coeff t := by simp [reflectStencil]
-  have hfun : (fun i : Fin d ↦ ((t i : ℂ))) = (-1 : ℂ) • (fun i : Fin d ↦ ((-t) i : ℂ)) := by
-    ext i; simp
-  rw [hc, hfun, MultiIndex.monomial_smul]
-  have hsq : (-1 : ℂ) ^ MultiIndex.degree α * (-1 : ℂ) ^ MultiIndex.degree α = 1 := by
-    rw [← pow_add, ← two_mul, pow_mul, neg_one_sq, one_pow]
-  linear_combination -(S.coeff t * MultiIndex.monomial (fun i : Fin d ↦ ((-t) i : ℂ)) α) * hsq
-
-/-- **Remark 7.1**: spatial reflection preserves the $\ell^1$ subnormalization
-$\lambda(\tilde{S}) = \lambda(S)$. -/
-theorem subnormalization_reflectStencil {d : ℕ} (S : ShiftStencil d) :
-    subnormalization (reflectStencil S) = subnormalization S := by
-  rw [subnormalization_def, subnormalization_def, sum_reflectStencil_offsets]
-  simp only [reflectStencil, neg_neg]
-
-/-- **Remark 7.1**: spatial reflection negates the frequency argument of the Fourier symbol:
-$\widehat{H}_{\tilde{S}}(\theta) = \widehat{H}_S(-\theta)$. -/
-theorem fourierSymbol_reflectStencil {d : ℕ} (S : ShiftStencil d) (θ : Fin d → ℝ) :
-    fourierSymbol (reflectStencil S) θ = fourierSymbol S (-θ) := by
-  rw [fourierSymbol_def, fourierSymbol_def, sum_reflectStencil_offsets]
-  refine Finset.sum_congr rfl fun t _ ↦ ?_
-  simp only [reflectStencil, neg_neg]; congr 3; refine Finset.sum_congr rfl fun i _ ↦ ?_; simp
-
-/-- **Remark 7.1**: $|\widehat{H}_{\tilde{S}}(\theta)| = |\widehat{H}_S(-\theta)|$. -/
-theorem norm_fourierSymbol_reflectStencil {d : ℕ} (S : ShiftStencil d) (θ : Fin d → ℝ) :
-    ‖fourierSymbol (reflectStencil S) θ‖ = ‖fourierSymbol S (-θ)‖ :=
-  congrArg norm (fourierSymbol_reflectStencil S θ)
-
-/-- **Remark 7.1** (real stencils): for any stencil with real coefficients, spatial reflection
-leaves the symbol magnitude $|\widehat{H}(\theta)|$ invariant. -/
-theorem norm_fourierSymbol_reflectStencil_of_real {d : ℕ} (S : ShiftStencil d)
-    (hreal : ∀ t ∈ S.offsets, (S.coeff t).im = 0) (θ : Fin d → ℝ) :
-    ‖fourierSymbol (reflectStencil S) θ‖ = ‖fourierSymbol S θ‖ := by
-  rw [fourierSymbol_reflectStencil]
-  have hconj : fourierSymbol S (-θ) = starRingEnd ℂ (fourierSymbol S θ) := by
-    rw [fourierSymbol_def, fourierSymbol_def, map_sum]
-    refine Finset.sum_congr rfl fun t ht ↦ ?_
-    rw [map_mul, Complex.conj_eq_iff_im.mpr (hreal t ht), ← Complex.exp_conj]; congr 2
-    simp only [map_mul, map_neg, Complex.conj_I, map_sum, Complex.conj_ofReal,
-      map_intCast, Pi.neg_apply, Complex.ofReal_neg]
-    have hsum : (∑ x : Fin d, -(θ x : ℂ) * (t x : ℂ)) =
-        -∑ x : Fin d, (θ x : ℂ) * (t x : ℂ) := by
-      rw [← Finset.sum_neg_distrib]; refine Finset.sum_congr rfl fun _ _ ↦ by ring
-    rw [hsum]; ring
-  rw [hconj]; change ‖star (fourierSymbol S θ)‖ = ‖fourierSymbol S θ‖; rw [norm_star]
 
 /-- 1D central-difference advection-diffusion stencil on $\{-1, 0, 1\}$ discretizing
 $a \partial_x + b \partial_x^2$ (at unit step $h = 1$) with $c_{+1} = a/2 + b$, $c_0 = -2b$, and
@@ -1277,29 +1051,131 @@ theorem zeroSet_advectionDiffusion {a b : ℝ} (_ha : 0 < a) (hb : 0 < b) {θ : 
     (by linarith [hθ.1, Real.pi_pos]) (by linarith [hθ.2, Real.pi_pos])).mp hsin0
   linarith
 
-/-- **Jordan's inequality**: $\frac{2}{\pi} x \le \sin x$ for all $x \in [0, \pi/2]$. -/
-theorem two_div_pi_mul_le_sin {x : ℝ} (hx0 : 0 ≤ x) (hxpi : x ≤ Real.pi / 2) :
-    (2 / Real.pi) * x ≤ Real.sin x := by
-  have hpi_pos := Real.pi_pos
-  have hhalf_pos : 0 < Real.pi / 2 := half_pos hpi_pos
-  let w : ℝ := x / (Real.pi / 2)
-  have hconv := strictConcaveOn_sin_Icc.concaveOn.2
-    ⟨le_rfl, hpi_pos.le⟩ ⟨hhalf_pos.le, half_le_self hpi_pos.le⟩
-    (sub_nonneg.mpr ((div_le_one hhalf_pos).mpr hxpi)) (div_nonneg hx0 hhalf_pos.le)
-    (sub_add_cancel 1 w)
-  have hcomb : (1 - w) • (0 : ℝ) + w • (Real.pi / 2) = x := by
-    simp only [smul_eq_mul, mul_zero, zero_add, w]; exact div_mul_cancel₀ x hhalf_pos.ne'
-  rw [hcomb, Real.sin_zero, Real.sin_pi_div_two] at hconv
-  simp only [smul_eq_mul, mul_zero, zero_add, mul_one] at hconv
-  rwa [show x / (Real.pi / 2) = (2 / Real.pi) * x by field_simp [hpi_pos.ne']] at hconv
+/-- **Eq. (`eq:adv-zeroset`) (pure advection, $b = 0$)**: for $a > 0$, the symbol zero set
+`symbolZeroSet (advectionDiffusion1D a 0)` on $[-\pi, \pi]$ is $\{0, -\pi, \pi\}$. -/
+theorem symbolZeroSet_advectionPure {a : ℝ} (ha : 0 < a) :
+    symbolZeroSet (advectionDiffusion1D a 0) =
+      {(0 : Fin 1 → ℝ), (fun _ ↦ -Real.pi), (fun _ ↦ Real.pi)} := by
+  ext θ
+  simp only [symbolZeroSet_def, piBox_def, Set.mem_pi, Set.mem_univ, forall_true_left,
+    Set.mem_insert_iff, Set.mem_singleton_iff]
+  constructor
+  · rintro ⟨hθ, hz⟩
+    rcases (zeroSet_advectionPure ha (hθ 0)).mp hz with h0 | hm | hp
+    · left; ext i; fin_cases i; exact h0
+    · right; left; ext i; fin_cases i; exact hm
+    · right; right; ext i; fin_cases i; exact hp
+  · have hpi_nonneg : 0 ≤ Real.pi := Real.pi_nonneg
+    rintro (rfl | rfl | rfl)
+    · refine ⟨fun _ ↦ ⟨neg_nonpos.mpr hpi_nonneg, hpi_nonneg⟩, ?_⟩
+      exact (zeroSet_advectionPure ha ⟨neg_nonpos.mpr hpi_nonneg, hpi_nonneg⟩).mpr (Or.inl rfl)
+    · refine ⟨fun _ ↦ ⟨le_rfl, by linarith⟩, ?_⟩
+      exact (zeroSet_advectionPure ha ⟨le_rfl, by linarith⟩).mpr (Or.inr (Or.inl rfl))
+    · refine ⟨fun _ ↦ ⟨by linarith, le_rfl⟩, ?_⟩
+      exact (zeroSet_advectionPure ha ⟨by linarith, le_rfl⟩).mpr (Or.inr (Or.inr rfl))
 
-private lemma sin_abs_eq_abs_sin {y : ℝ} (hy : y ∈ Set.Icc (-Real.pi) Real.pi) :
-    Real.sin |y| = |Real.sin y| := by
-  rcases le_total 0 y with hnonneg | hnonpos
-  · rw [abs_of_nonneg hnonneg, abs_of_nonneg (Real.sin_nonneg_of_nonneg_of_le_pi hnonneg hy.2)]
-  · rw [abs_of_nonpos hnonpos, Real.sin_neg]
-    have h := Real.sin_nonneg_of_nonneg_of_le_pi (neg_nonneg.mpr hnonpos) (by linarith [hy.1])
-    rw [Real.sin_neg] at h; rw [abs_of_nonpos (by linarith)]
+/-- **Eq. (`eq:adv-zeroset`) (advection-diffusion, $b > 0$)**: `symbolZeroSet` on $[-\pi, \pi]$
+is $\{0\}$. -/
+theorem symbolZeroSet_advectionDiffusion {a b : ℝ} (ha : 0 < a) (hb : 0 < b) :
+    symbolZeroSet (advectionDiffusion1D a b) = {0} :=
+  symbolZeroSet_eq_singleton_zero_fin1 (advectionDiffusion1D a b)
+    fun _ hθ ↦ zeroSet_advectionDiffusion ha hb hθ
+
+private lemma torusDist_pi_eq_of_mem_piBox {θ : Fin 1 → ℝ} (hθ : θ ∈ piBox 1) :
+    torusDist θ (fun _ ↦ Real.pi) = Real.pi - |θ 0| := by
+  rw [piBox_def] at hθ
+  have hθpi : -Real.pi ≤ θ 0 ∧ θ 0 ≤ Real.pi := hθ 0 (Set.mem_univ 0)
+  have hdiff_nonneg : 0 ≤ Real.pi - |θ 0| := sub_nonneg.mpr (abs_le.mpr hθpi)
+  rw [torusDist_def]
+  refine le_antisymm ?_ ?_
+  · refine csInf_le ⟨0, fun _ ⟨_, hk⟩ ↦ hk ▸ norm_nonneg _⟩ ?_
+    by_cases h0 : 0 ≤ θ 0
+    · refine ⟨0, ?_⟩
+      dsimp only; rw [PiLp.norm_eq_of_L2]
+      simp [Real.sqrt_sq_eq_abs, abs_of_nonneg h0, abs_of_nonpos (by linarith : θ 0 - Real.pi ≤ 0)]
+    · refine ⟨![1], ?_⟩
+      dsimp only; rw [PiLp.norm_eq_of_L2]
+      have hlt : θ 0 < 0 := lt_of_not_ge h0
+      simp only [Finset.univ_unique, Fin.default_eq_zero, Fin.isValue, Finset.sum_singleton,
+        Matrix.cons_val_zero, Int.cast_one, mul_one, Real.norm_eq_abs, sq_abs]
+      rw [Real.sqrt_sq (by linarith : 0 ≤ θ 0 - Real.pi + 2 * Real.pi),
+        abs_of_neg hlt]
+      ring
+  · refine le_csInf
+      ⟨‖WithLp.toLp 2 (fun i ↦ θ i - Real.pi + 2 * Real.pi * ((0 : Fin 1 → ℤ) i : ℝ))‖,
+        ⟨0, rfl⟩⟩ ?_
+    rintro _ ⟨k, rfl⟩
+    dsimp only
+    rw [PiLp.norm_eq_of_L2]
+    simp only [Finset.univ_unique, Fin.default_eq_zero, Fin.isValue, Finset.sum_singleton,
+      Real.norm_eq_abs, sq_abs, Real.sqrt_sq_eq_abs]
+    have hk_bound : Real.pi - |θ 0| ≤ |θ 0 - Real.pi + 2 * Real.pi * ((k 0 : ℤ) : ℝ)| := by
+      rcases le_or_gt (k 0) (-1) with hk_le | hk_gt
+      · have hk1 : ((k 0 : ℤ) : ℝ) ≤ -1 := by exact_mod_cast hk_le
+        have hneg : θ 0 - Real.pi + 2 * Real.pi * ((k 0 : ℤ) : ℝ) ≤ 0 := by
+          nlinarith [Real.pi_pos, hθpi.2]
+        rw [abs_of_nonpos hneg]
+        have habs : -θ 0 ≤ |θ 0| := neg_le_abs (θ 0)
+        nlinarith [Real.pi_pos, hθpi.2]
+      · rcases eq_or_ne (k 0) 0 with hk0 | hk_ne0
+        · rw [hk0]; simp only [Int.cast_zero, mul_zero, add_zero]
+          rw [abs_of_nonpos (by linarith [hθpi.2] : θ 0 - Real.pi ≤ 0)]
+          linarith [le_abs_self (θ 0)]
+        · rcases eq_or_ne (k 0) 1 with hk1 | hk_ne1
+          · rw [hk1]; simp only [Int.cast_one, mul_one]
+            rw [abs_of_nonneg (by linarith [hθpi.1] : 0 ≤ θ 0 - Real.pi + 2 * Real.pi)]
+            linarith [neg_le_abs (θ 0)]
+          · have hk2 : (2 : ℝ) ≤ ((k 0 : ℤ) : ℝ) := by
+              exact_mod_cast (by omega : 2 ≤ k 0)
+            have hpos : 0 ≤ θ 0 - Real.pi + 2 * Real.pi * ((k 0 : ℤ) : ℝ) := by
+              nlinarith [Real.pi_pos]
+            rw [abs_of_nonneg hpos]
+            nlinarith [Real.pi_pos, neg_le_abs (θ 0)]
+    exact hk_bound
+
+private lemma torusDist_neg_pi_eq_of_mem_piBox {θ : Fin 1 → ℝ} (hθ : θ ∈ piBox 1) :
+    torusDist θ (fun _ ↦ -Real.pi) = Real.pi - |θ 0| := by
+  have hset :
+      (Set.range fun k : Fin 1 → ℤ ↦
+        ‖WithLp.toLp 2 (fun i ↦ θ i - (-Real.pi) + 2 * Real.pi * (k i : ℝ))‖) =
+      (Set.range fun k : Fin 1 → ℤ ↦
+        ‖WithLp.toLp 2 (fun i ↦ θ i - Real.pi + 2 * Real.pi * (k i : ℝ))‖) := by
+    ext r; simp only [Set.mem_range]; constructor
+    · rintro ⟨k, rfl⟩
+      refine ⟨fun i ↦ k i + 1, ?_⟩
+      congr 1; ext i; push_cast; ring
+    · rintro ⟨k, rfl⟩
+      refine ⟨fun i ↦ k i - 1, ?_⟩
+      congr 1; ext i; push_cast; ring
+  rw [← torusDist_pi_eq_of_mem_piBox hθ, torusDist_def, torusDist_def, hset]
+
+/-- On $[-\pi, \pi]$, the flat-torus distance from $\theta$ to the pure-advection zero set
+$Z = \{-\pi, 0, \pi\}$ equals $\min(|\theta_0|, \pi - |\theta_0|)$ (`lem:adv-pure`). -/
+theorem torusDistToZeroSet_advectionPure {a : ℝ} (ha : 0 < a) {θ : Fin 1 → ℝ}
+    (hθ : θ ∈ piBox 1) :
+    torusDistToZeroSet (advectionDiffusion1D a 0) θ = min |θ 0| (Real.pi - |θ 0|) := by
+  have h0 : torusDist θ 0 = |θ 0| := by
+    rw [torusDist_zero_eq_euclid_of_mem_piBox hθ, PiLp.norm_eq_of_L2]
+    simp [Real.sqrt_sq_eq_abs]
+  have hm : torusDist θ (fun _ ↦ -Real.pi) = Real.pi - |θ 0| :=
+    torusDist_neg_pi_eq_of_mem_piBox hθ
+  have hp : torusDist θ (fun _ ↦ Real.pi) = Real.pi - |θ 0| :=
+    torusDist_pi_eq_of_mem_piBox hθ
+  rw [torusDistToZeroSet_def, symbolZeroSet_advectionPure ha,
+    Set.image_insert_eq, Set.image_insert_eq, Set.image_singleton, h0, hm, hp]
+  rw [piBox_def] at hθ
+  have hbd : ∀ x ∈ ({|θ 0|, Real.pi - |θ 0|, Real.pi - |θ 0|} : Set ℝ), 0 ≤ x := by
+    rintro x (rfl | rfl | rfl)
+    · exact abs_nonneg _
+    · exact sub_nonneg.mpr (abs_le.mpr (hθ 0 (Set.mem_univ 0)))
+    · exact sub_nonneg.mpr (abs_le.mpr (hθ 0 (Set.mem_univ 0)))
+  refine le_antisymm ?_ ?_
+  · exact le_min (csInf_le ⟨0, hbd⟩ (Or.inl rfl)) (csInf_le ⟨0, hbd⟩ (Or.inr (Or.inl rfl)))
+  · refine le_csInf ⟨|θ 0|, Or.inl rfl⟩ ?_
+    rintro x (rfl | rfl | rfl)
+    · exact min_le_left _ _
+    · exact min_le_right _ _
+    · exact min_le_right _ _
 
 /-- **Lemma 7.2 (`lem:adv-pure`, Pure Advection)**: for $b = 0$ and $a > 0$,
 $|\widehat{H}(\theta)| \ge \frac{2a}{\pi} \min(|\theta_0|, \pi - |\theta_0|)$ for every
@@ -1338,14 +1214,65 @@ theorem norm_fourierSymbol_advectionPure_at_neg_pi_div_two (a : ℝ) :
   have harg : (-Real.pi / 2 : ℝ) = -(Real.pi / 2) := by ring
   rw [fourierSymbol_advectionDiffusion1D]; simp [harg, Real.sin_neg, Real.sin_pi_div_two]
 
-/-- **Eq. (`eq:adv-pure-succ`)**: safe-band success-probability prefactor for pure advection
-($a > 0$, $b = 0$, $\lambda = a$): $(2a/\pi)^2 \delta^2 / \lambda^2 = (4/\pi^2) \delta^2$. -/
-theorem advectionPure_safeBand_prefactor {a : ℝ} (ha : 0 < a) (δ : ℝ) :
-    ((2 * a / Real.pi) ^ 2 * δ ^ 2) / (subnormalization (advectionDiffusion1D a 0)) ^ 2 =
-      (4 / Real.pi ^ 2) * δ ^ 2 := by
-  rw [subnormalization_advectionDiffusion1D ha.le le_rfl]
-  simp only [mul_zero, zero_add, max_eq_left ha.le]
-  have ha0 := ha.ne'; field_simp [ha0]; ring
+/-- **Eq. (`eq:adv-pure-succ`)**: safe-band post-selection success-probability guarantee for pure
+advection ($a > 0$, $b = 0$, $\lambda = a$, $Z = \{0, \pi\}$): for any $\delta \ge 0$,
+$$p_{\mathrm{succ}}(\ket{v}) \ge \frac{4}{\pi^2}\,\delta^2\,\eta_\delta(\ket{v}).$$ -/
+theorem advectionPure_safeBand_prefactor (N : ℕ) [NeZero N] {a δ : ℝ} (ha : 0 < a) (hδ : 0 ≤ δ)
+    (v : SystemSpace 1 N) :
+    ((4 / Real.pi ^ 2) * δ ^ 2) * safeBandSpectralMass 1 N (advectionDiffusion1D a 0) δ v ≤
+      postSelectProb (ancillaQubits (advectionDiffusion1D a 0)) 1 N
+        (shiftLCUUnitary 1 N (advectionDiffusion1D a 0)
+          (by rw [subnormalization_advectionDiffusion1D ha.le le_rfl]
+              simp only [mul_zero, zero_add, max_eq_left ha.le]; exact ha)) v := by
+  classical
+  have hlam_eq : subnormalization (advectionDiffusion1D a 0) = a := by
+    rw [subnormalization_advectionDiffusion1D ha.le le_rfl]
+    simp only [mul_zero, zero_add, max_eq_left ha.le]
+  rw [postSelectProb_shiftLCU_eq_sum_fourier]
+  have hsum :
+      ((2 * a / Real.pi) * δ) ^ 2 * safeBandSpectralMass 1 N (advectionDiffusion1D a 0) δ v ≤
+        ∑ k : Fin 1 → ZMod N,
+          ‖fourierSymbol (advectionDiffusion1D a 0) (brillouinFreq N k)‖ ^ 2 *
+            ‖fourierCoeff 1 N v k‖ ^ 2 := by
+    rw [safeBandSpectralMass_def, Finset.mul_sum]
+    refine Finset.sum_le_sum fun k _ ↦ ?_
+    split_ifs with hk
+    · rw [safeBand_def] at hk
+      have hk_box : brillouinBoxRep N k ∈ piBox 1 := hk.1
+      have hk_dist : δ ≤ min |(brillouinBoxRep N k) 0| (Real.pi - |(brillouinBoxRep N k) 0|) := by
+        simpa [torusDistToZeroSet_advectionPure ha hk_box] using hk.2
+      have hsym_ge :
+          (2 * a / Real.pi) * δ ≤
+            ‖fourierSymbol (advectionDiffusion1D a 0) (brillouinFreq N k)‖ := by
+        rw [← fourierSymbol_brillouinBoxRep N (advectionDiffusion1D a 0) k]
+        rw [piBox_def] at hk_box
+        exact (mul_le_mul_of_nonneg_left hk_dist (by positivity)).trans
+          (norm_fourierSymbol_advectionPure_ge ha (hk_box 0 (Set.mem_univ 0)))
+      have hsym_sq :
+          ((2 * a / Real.pi) * δ) ^ 2 ≤
+            ‖fourierSymbol (advectionDiffusion1D a 0) (brillouinFreq N k)‖ ^ 2 :=
+        sq_le_sq.mpr (by
+          rw [abs_of_nonneg (by positivity), abs_of_nonneg (norm_nonneg _)]
+          exact hsym_ge)
+      exact mul_le_mul_of_nonneg_right hsym_sq (sq_nonneg _)
+    · rw [mul_zero]; positivity
+  have hpre :
+      (4 / Real.pi ^ 2) * δ ^ 2 =
+        (1 / subnormalization (advectionDiffusion1D a 0) ^ 2) * ((2 * a / Real.pi) * δ) ^ 2 := by
+    rw [hlam_eq]
+    have ha0 : a ≠ 0 := ha.ne'
+    field_simp [ha0]; ring
+  calc
+    ((4 / Real.pi ^ 2) * δ ^ 2) * safeBandSpectralMass 1 N (advectionDiffusion1D a 0) δ v
+      = (1 / subnormalization (advectionDiffusion1D a 0) ^ 2) *
+          (((2 * a / Real.pi) * δ) ^ 2 *
+            safeBandSpectralMass 1 N (advectionDiffusion1D a 0) δ v) := by
+          rw [hpre]; ring
+    _ ≤ (1 / subnormalization (advectionDiffusion1D a 0) ^ 2) *
+          ∑ k : Fin 1 → ZMod N,
+            ‖fourierSymbol (advectionDiffusion1D a 0) (brillouinFreq N k)‖ ^ 2 *
+              ‖fourierCoeff 1 N v k‖ ^ 2 :=
+        mul_le_mul_of_nonneg_left hsum (by positivity)
 
 /-- **Lemma 7.3 (`lem:adv-diff`, Advection-Diffusion)**: for $a > 0$ and $b > 0$,
 $|\widehat{H}(\theta)| \ge \frac{2}{\pi} \min(a, 2b) |\theta_0|$ for every
@@ -1419,15 +1346,63 @@ theorem norm_fourierSymbol_advectionDiffusion_at_pi {a b : ℝ} (hb : 0 ≤ b) :
     Real.norm_eq_abs]
   rw [abs_of_nonpos (by linarith)]; ring
 
-/-- **Eq. (`eq:adv-diff-succ`)**: safe-band success-probability prefactor for advection-diffusion
-($a > 0$, $b > 0$, $\lambda = 2b + \max(a, 2b) = \mu_2 + \max(\mu_1, \mu_2)$):
-$\frac{(2/\pi \cdot \min(a, 2b))^2 \delta^2}{\lambda^2} =
- \frac{4}{\pi^2} \frac{\min(a, 2b)^2}{(2b + \max(a, 2b))^2} \delta^2$. -/
-theorem advectionDiffusion_safeBand_prefactor {a b : ℝ} (ha : 0 < a) (hb : 0 < b) (δ : ℝ) :
-    (((2 / Real.pi) * min a (2 * b)) ^ 2 * δ ^ 2) /
-      (subnormalization (advectionDiffusion1D a b)) ^ 2 =
-      (4 / Real.pi ^ 2) * (min a (2 * b) ^ 2 / (2 * b + max a (2 * b)) ^ 2) * δ ^ 2 := by
-  rw [subnormalization_advectionDiffusion1D ha.le hb.le]; ring
+/-- **Eq. (`eq:adv-diff-succ`)**: safe-band post-selection success-probability guarantee for
+advection-diffusion ($a > 0$, $b > 0$, $\lambda = 2b + \max(a, 2b) = \mu_2 + \max(\mu_1, \mu_2)$,
+$Z = \{0\}$): for any $\delta \ge 0$,
+$$p_{\mathrm{succ}}(\ket{v}) \ge
+  \frac{4}{\pi^2}\,\frac{\min(a, 2b)^2}{(2b + \max(a, 2b))^2}\,\delta^2\,\eta_\delta(\ket{v}).$$ -/
+theorem advectionDiffusion_safeBand_prefactor (N : ℕ) [NeZero N] {a b δ : ℝ} (ha : 0 < a)
+    (hb : 0 < b) (hδ : 0 ≤ δ) (v : SystemSpace 1 N) :
+    ((4 / Real.pi ^ 2) * (min a (2 * b) ^ 2 / (2 * b + max a (2 * b)) ^ 2) * δ ^ 2) *
+        safeBandSpectralMass 1 N (advectionDiffusion1D a b) δ v ≤
+      postSelectProb (ancillaQubits (advectionDiffusion1D a b)) 1 N
+        (shiftLCUUnitary 1 N (advectionDiffusion1D a b)
+          (by rw [subnormalization_advectionDiffusion1D ha.le hb.le]; positivity)) v := by
+  classical
+  have hlam_eq : subnormalization (advectionDiffusion1D a b) = 2 * b + max a (2 * b) :=
+    subnormalization_advectionDiffusion1D ha.le hb.le
+  rw [postSelectProb_shiftLCU_eq_sum_fourier]
+  let c : ℝ := (2 / Real.pi) * min a (2 * b) * δ
+  have hc0 : 0 ≤ c := by dsimp [c]; positivity
+  have hsum :
+      c ^ 2 * safeBandSpectralMass 1 N (advectionDiffusion1D a b) δ v ≤
+        ∑ k : Fin 1 → ZMod N,
+          ‖fourierSymbol (advectionDiffusion1D a b) (brillouinFreq N k)‖ ^ 2 *
+            ‖fourierCoeff 1 N v k‖ ^ 2 := by
+    rw [safeBandSpectralMass_def, Finset.mul_sum]
+    refine Finset.sum_le_sum fun k _ ↦ ?_
+    split_ifs with hk
+    · rw [safeBand_def] at hk
+      have hk_box : brillouinBoxRep N k ∈ piBox 1 := hk.1
+      have hk_dist : δ ≤ |(brillouinBoxRep N k) 0| := by
+        have hd := hk.2
+        rw [torusDistToZeroSet_eq_euclid_of_zeroSet_eq_singleton _
+          (symbolZeroSet_advectionDiffusion ha hb) hk_box, PiLp.norm_eq_of_L2] at hd
+        simpa [Real.sqrt_sq_eq_abs] using hd
+      have hsym_ge :
+          c ≤ ‖fourierSymbol (advectionDiffusion1D a b) (brillouinFreq N k)‖ := by
+        rw [← fourierSymbol_brillouinBoxRep N (advectionDiffusion1D a b) k]
+        rw [piBox_def] at hk_box
+        exact (mul_le_mul_of_nonneg_left hk_dist (by positivity)).trans
+          (norm_fourierSymbol_advectionDiffusion_ge ha hb (hk_box 0 (Set.mem_univ 0)))
+      exact mul_le_mul_of_nonneg_right
+        (sq_le_sq.mpr (by rwa [abs_of_nonneg hc0, abs_of_nonneg (norm_nonneg _)])) (sq_nonneg _)
+    · rw [mul_zero]; positivity
+  have hpre :
+      (4 / Real.pi ^ 2) * (min a (2 * b) ^ 2 / (2 * b + max a (2 * b)) ^ 2) * δ ^ 2 =
+        (1 / subnormalization (advectionDiffusion1D a b) ^ 2) * c ^ 2 := by
+    rw [hlam_eq]; dsimp [c]; ring
+  calc
+    ((4 / Real.pi ^ 2) * (min a (2 * b) ^ 2 / (2 * b + max a (2 * b)) ^ 2) * δ ^ 2) *
+        safeBandSpectralMass 1 N (advectionDiffusion1D a b) δ v
+      = (1 / subnormalization (advectionDiffusion1D a b) ^ 2) *
+          (c ^ 2 * safeBandSpectralMass 1 N (advectionDiffusion1D a b) δ v) := by
+          rw [hpre]; ring
+    _ ≤ (1 / subnormalization (advectionDiffusion1D a b) ^ 2) *
+          ∑ k : Fin 1 → ZMod N,
+            ‖fourierSymbol (advectionDiffusion1D a b) (brillouinFreq N k)‖ ^ 2 *
+              ‖fourierCoeff 1 N v k‖ ^ 2 :=
+        mul_le_mul_of_nonneg_left hsum (by positivity)
 
 /-- Two-dimensional directional pure-advection stencil discretizing
 $a \partial_{x_0} + 0 \partial_{x_1}$ on $\{(1, 0), (-1, 0)\}$ with $c_{(1, 0)} = a / 2$ and

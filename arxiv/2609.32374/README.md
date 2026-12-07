@@ -1,5 +1,7 @@
 # Matrix Solutions to the Diophantine Equation $X^4 + Y^4 = 2Z^4$
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 ## Formalization Notes
 
 The notes below record mathematical discrepancies identified during the formalization of Swadhin Moharana and Pabitra Kumar Jena, *"Matrix Solutions to the Diophantine equation $X^4+ Y^4=2Z^4$"* (`arXiv:2609.32374v1`, `main.tex`). Each item is paired with a compiling Lean 4 counterexample on canonical carriers in [`ErrataWitnesses.lean`](Papers/arxiv_2609_32374/ErrataWitnesses.lean) and a amended statement in the corresponding section module.

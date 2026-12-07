@@ -48,23 +48,23 @@ recurrence identities.
   - Base-$q^2$ Gaussian binomial coefficients $\binom{r}{s}_{q^2}$: `q2Binom`,
     `q2Binom_of_neg`, `q2Binom_of_gt`, `q2Binom_mul_prod_one_sub`.
   - Euler's finite $q$-identity: `euler_sum_qPochhammerXInv`.
-  - `\label{E:gb1}`: `q2Binom_rel1_cleared`, `q2Binom_rel1`, `q2Binom_rel1_inv`.
-  - `\label{E:gb2}`: `q2Binom_rel2_cleared`, `q2Binom_rel2`, `q2Binom_rel2_inv`.
-  - `\label{E:gb3}`: `q2Binom_rel3_cleared`, `q2Binom_rel3`, `q2Binom_rel3_inv`.
+  - Equation (5.11): `q2Binom_rel1_cleared`, `q2Binom_rel1`, `q2Binom_rel1_inv`.
+  - Equation (5.12): `q2Binom_rel2_cleared`, `q2Binom_rel2`, `q2Binom_rel2_inv`.
+  - Equation (5.13): `q2Binom_rel3_cleared`, `q2Binom_rel3`, `q2Binom_rel3_inv`.
 
 ## Formalization Notes
 
 None.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2610_08251
 
 section QPochhammerX
 
 /-- The finite $q$-Pochhammer symbol $(q)_n = \prod_{j = 1}^n (1 - q^j)$ in `PowerSeries ℤ`. -/
-noncomputable def qPochhammerX (n : ℕ) : PowerSeries ℤ :=
+@[expose] noncomputable def qPochhammerX (n : ℕ) : PowerSeries ℤ :=
   QAnalogue.qPochhammer (PowerSeries.X : PowerSeries ℤ) PowerSeries.X n
 
 /-- Explicit unfolding of `qPochhammerX` in terms of `QAnalogue.qPochhammer`. -/
@@ -105,7 +105,7 @@ lemma isRegular_qPochhammerX (n : ℕ) : IsRegular (qPochhammerX n) :=
 
 /-- The multiplicative inverse $1 / (q)_n$ of the finite $q$-Pochhammer product $(q)_n$ in
 `PowerSeries ℤ`. -/
-noncomputable def qPochhammerXInv (n : ℕ) : PowerSeries ℤ :=
+@[expose] noncomputable def qPochhammerXInv (n : ℕ) : PowerSeries ℤ :=
   PowerSeries.invOfUnit (qPochhammerX n) 1
 
 /-- Explicit unfolding of `qPochhammerXInv` in terms of `PowerSeries.invOfUnit`. -/
@@ -181,7 +181,7 @@ section Q2Binom
 
 /-- The Gaussian binomial coefficient $\binom{r}{s}_{q^2}$ in `PowerSeries ℤ`, defined as
 `QAnalogue.qBinom (PowerSeries.X ^ 2) r.toNat s.toNat` for $0 \le s \le r$ and $0$ otherwise. -/
-noncomputable def q2Binom (r s : ℤ) : PowerSeries ℤ :=
+@[expose] noncomputable def q2Binom (r s : ℤ) : PowerSeries ℤ :=
   if 0 ≤ s ∧ s ≤ r then
     QAnalogue.qBinom (PowerSeries.X ^ 2 : PowerSeries ℤ) r.toNat s.toNat
   else 0
@@ -325,7 +325,7 @@ private lemma constantCoeff_one_add_X_pow {m : ℕ} (hm : 0 < m) :
   rw [map_add, map_one, map_pow, PowerSeries.constantCoeff_X, zero_pow hm.ne', add_zero]
 
 /-- Multiplicative inverse $(1 + q^m)^{-1}$ in `PowerSeries ℤ` for $m > 0$. -/
-noncomputable def oneAddXPowInv (m : ℕ) (hm : 0 < m) : PowerSeries ℤ :=
+@[expose] noncomputable def oneAddXPowInv (m : ℕ) (hm : 0 < m) : PowerSeries ℤ :=
   PowerSeries.invOfUnit (1 + PowerSeries.X ^ m)
     ⟨PowerSeries.constantCoeff (1 + PowerSeries.X ^ m : PowerSeries ℤ), 1,
       by rw [constantCoeff_one_add_X_pow hm, mul_one],

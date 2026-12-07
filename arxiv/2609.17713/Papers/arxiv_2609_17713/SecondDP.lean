@@ -12,16 +12,18 @@ module
 -/
 
 public import Papers.arxiv_2609_17713.Defs
-public import Papers.arxiv_2609_17713.Structure
-public import Mathlib.Algebra.BigOperators.Ring.Finset
+public import Mathlib.Algebra.Order.BigOperators.Group.Finset
+public import Mathlib.Algebra.Order.Group.Unbundled.Abs
 public import Mathlib.Algebra.Order.Monoid.WithTop
 public import Mathlib.Data.Finset.Lattice.Fold
 public import Mathlib.Data.Finset.Sort
 public import Mathlib.Data.Fintype.Pi
 public import Mathlib.Data.Int.Interval
 public import Mathlib.Order.Interval.Finset.Nat
-public import Mathlib.Order.WithBot
 
+import Papers.arxiv_2609_17713.Structure
+import Mathlib.Algebra.BigOperators.Ring.Finset
+import Mathlib.Order.WithBot
 import Mathlib.Tactic.Linarith
 import Mathlib.Tactic.Ring
 
@@ -30,35 +32,40 @@ import Mathlib.Tactic.Ring
 
 This module formalizes Section 6 (Part A) of Ciccarelli and Furini (`arXiv:2609.17713v1`),
 developing the profit-indexed reformulation $\mathrm{DP}^p_2$ of the color-by-color dynamic
-program (`\label{sec:secondDP}`, Algorithm 6.1 `\label{alg:secondDP-profit}`) and proving its
-exactness (Proposition 6.1 `\label{prop:secondDPcorrect}`) under standard Lean axioms.
+program (Section 6, `manuscript.tex:910-1022`; Algorithm 6.1, `manuscript.tex:958-990`) and
+proving its exactness (Proposition 6.1, `manuscript.tex:993-1022`) under standard Lean axioms.
 
 ## Main declarations
 
 - `ColoredKnapsack.pAbs`, `ColoredKnapsack.innerSubsets`, `ColoredKnapsack.innerDPExact`,
-  `ColoredKnapsack.innerDPList`, `ColoredKnapsack.innerDPTable`,
+  `ColoredKnapsack.innerDPList`, `ColoredKnapsack.innerDPBacktrack`,
+  `ColoredKnapsack.innerDPBacktrack_spec`, `ColoredKnapsack.innerDPTable`,
   `ColoredKnapsack.innerDPTable_eq_innerDPExact`, `ColoredKnapsack.attainablePairs`: the inner
-  DP $h_c(k, \zeta)$ and attainable cardinality–profit pairs
+  DP $h_c(k, \zeta)$ (Eq. (6.1)), explicit backtracking, and attainable cardinality–profit pairs
   $\mathcal{S}_c$.
 - `ColoredKnapsack.prefixColors`, `ColoredKnapsack.outerChoices`, `ColoredKnapsack.outerDPExact`,
   `ColoredKnapsack.outerDPTable`, `ColoredKnapsack.outerDPTable_succ_le_transition`,
-  `ColoredKnapsack.outerDPTable_eq_outerDPExact`: the outer DP $g(c, t, d, z)$.
+  `ColoredKnapsack.outerDPTable_eq_outerDPExact`, `ColoredKnapsack.outerDPBacktrack`,
+  `ColoredKnapsack.outerDPBacktrack_spec`: the outer DP $g(c, t, d, z)$ (Eq. (6.2)–(6.3)) and
+  explicit backtracking.
 - `ColoredKnapsack.secondDPTerminalStates`, `ColoredKnapsack.secondDPOpt`,
   `ColoredKnapsack.exists_subset_of_outerDPTable_le`, `ColoredKnapsack.secondDP_opt_eq`,
   `ColoredKnapsack.secondDPSolution`, `ColoredKnapsack.secondDP_isOptimal`: Algorithm 6.1 and
-  exactness (Proposition 6.1 `\label{prop:secondDPcorrect}`).
+  exactness (Proposition 6.1, `manuscript.tex:993-1022`).
 
 ## Source correspondence
 
-- `\label{sec:secondDP}`, `\label{eq:innerdp}` (`manuscript.tex`, lines 910–930):
+- Section 6, Eq. (6.1) (`manuscript.tex:910-930`):
   `ColoredKnapsack.pAbs`, `ColoredKnapsack.innerSubsets`, `ColoredKnapsack.innerDPExact`,
-  `ColoredKnapsack.innerDPList`, `ColoredKnapsack.innerDPTable`,
+  `ColoredKnapsack.innerDPList`, `ColoredKnapsack.innerDPBacktrack`,
+  `ColoredKnapsack.innerDPBacktrack_spec`, `ColoredKnapsack.innerDPTable`,
   `ColoredKnapsack.innerDPTable_eq_innerDPExact`, `ColoredKnapsack.attainablePairs`.
-- `\label{eq:outerdp}`,
-  `\label{prop:secondDPcorrect}` (`manuscript.tex`, lines 932–1022):
+- Eq. (6.2), Eq. (6.3), Algorithm 6.1 (`manuscript.tex:985-988`), and Proposition 6.1
+  (`manuscript.tex:932-1022`):
   `ColoredKnapsack.outerDPExact`, `ColoredKnapsack.outerDPTable`,
   `ColoredKnapsack.outerDPTable_succ_le_transition`,
-  `ColoredKnapsack.outerDPTable_eq_outerDPExact`, `ColoredKnapsack.secondDPTerminalStates`,
+  `ColoredKnapsack.outerDPTable_eq_outerDPExact`, `ColoredKnapsack.outerDPBacktrack`,
+  `ColoredKnapsack.outerDPBacktrack_spec`, `ColoredKnapsack.secondDPTerminalStates`,
   `ColoredKnapsack.secondDPOpt`, `ColoredKnapsack.secondDP_opt_eq`,
   `ColoredKnapsack.secondDPSolution`, `ColoredKnapsack.secondDP_isOptimal`.
 
@@ -67,7 +74,7 @@ exactness (Proposition 6.1 `\label{prop:secondDPcorrect}`) under standard Lean a
 None.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2609_17713
 
@@ -122,7 +129,7 @@ private theorem biUnion_inter_colorClass (S : Finset (Fin n)) :
 /-! ### Inner Dynamic Program $h_c(k, \zeta)$ -/
 
 /-- Sum of absolute item profits $p_{\mathrm{abs}} = \sum_{i \in \mathcal{I}} |p_i|$. -/
-def pAbs : ℤ :=
+@[expose] def pAbs : ℤ :=
   ∑ i : Fin n, |I.profit i|
 
 theorem pAbs_nonneg : 0 ≤ I.pAbs :=
@@ -140,13 +147,17 @@ theorem abs_totalProfit_le_pAbs (S : Finset (Fin n)) :
   exact abs_le.mp habs
 
 /-- Candidate subsets $S \subseteq \mathcal{I}_c$ with $|S| = k$ and $p(S) = \zeta$. -/
-def innerSubsets (c : Fin m) (k : ℕ) (ζ : ℤ) : Finset (Finset (Fin n)) :=
+@[expose] def innerSubsets (c : Fin m) (k : ℕ) (ζ : ℤ) : Finset (Finset (Fin n)) :=
   (I.colorClass c).powerset.filter fun S ↦ S.card = k ∧ I.totalProfit S = ζ
 
 /-- Exact inner DP value $h_c(k, \zeta) = \min \{w(S) : S \subseteq \mathcal{I}_c,\ |S| = k,\
 p(S) = \zeta\} \in \mathrm{WithTop}\ \mathbb{Z}$. -/
-def innerDPExact (c : Fin m) (k : ℕ) (ζ : ℤ) : WithTop ℤ :=
+@[expose] def innerDPExact (c : Fin m) (k : ℕ) (ζ : ℤ) : WithTop ℤ :=
   (I.innerSubsets c k ζ).inf fun S ↦ (I.totalWeight S : WithTop ℤ)
+
+theorem innerDPExact_def (c : Fin m) (k : ℕ) (ζ : ℤ) :
+    I.innerDPExact c k ζ =
+      (I.innerSubsets c k ζ).inf fun S ↦ (I.totalWeight S : WithTop ℤ) := rfl
 
 theorem innerDPExact_le_of_mem {c : Fin m} {k : ℕ} {ζ : ℤ} {S : Finset (Fin n)}
     (hsub : S ⊆ I.colorClass c) (hcard : S.card = k) (hprof : I.totalProfit S = ζ) :
@@ -181,13 +192,23 @@ theorem innerDPExact_zero_zero (c : Fin m) : I.innerDPExact c 0 0 = (0 : ℤ) :=
     simp
 
 /-- Recursive item-by-item inner DP over a list of items. -/
-def innerDPList (I : ColoredKnapsack n m) : List (Fin n) → ℕ → ℤ → WithTop ℤ
+@[expose] def innerDPList (I : ColoredKnapsack n m) : List (Fin n) → ℕ → ℤ → WithTop ℤ
   | [], k, ζ => if k = 0 ∧ ζ = 0 then (0 : ℤ) else ⊤
   | i :: rest, k, ζ =>
       min (I.innerDPList rest k ζ)
         (if 1 ≤ k then
           I.innerDPList rest (k - 1) (ζ - I.profit i) + (I.weight i : WithTop ℤ)
         else ⊤)
+
+theorem innerDPList_nil (k : ℕ) (ζ : ℤ) :
+    I.innerDPList [] k ζ = if k = 0 ∧ ζ = 0 then (0 : WithTop ℤ) else ⊤ := rfl
+
+theorem innerDPList_cons (i : Fin n) (rest : List (Fin n)) (k : ℕ) (ζ : ℤ) :
+    I.innerDPList (i :: rest) k ζ =
+      min (I.innerDPList rest k ζ)
+        (if 1 ≤ k then
+          I.innerDPList rest (k - 1) (ζ - I.profit i) + (I.weight i : WithTop ℤ)
+        else ⊤) := rfl
 
 theorem innerDPList_eq_inf (I : ColoredKnapsack n m) :
     ∀ (L : List (Fin n)), L.Nodup → ∀ (k : ℕ) (ζ : ℤ),
@@ -308,9 +329,97 @@ theorem innerDPList_eq_inf (I : ColoredKnapsack n m) :
             omega
           simp [hF_yes]
 
+/-- Explicit item-by-item inner DP backtracking matching `innerDPList`
+(Algorithm 6.1, `manuscript.tex:987`). -/
+@[expose] def innerDPBacktrack (I : ColoredKnapsack n m) :
+    List (Fin n) → ℕ → ℤ → Finset (Fin n)
+  | [], _, _ => ∅
+  | i :: rest, k, ζ =>
+      if I.innerDPList rest k ζ = I.innerDPList (i :: rest) k ζ then
+        I.innerDPBacktrack rest k ζ
+      else
+        insert i (I.innerDPBacktrack rest (k - 1) (ζ - I.profit i))
+
+theorem innerDPBacktrack_spec (I : ColoredKnapsack n m) :
+    ∀ (L : List (Fin n)), L.Nodup → ∀ (k : ℕ) (ζ : ℤ),
+      I.innerDPList L k ζ < ⊤ →
+      I.innerDPBacktrack L k ζ ⊆ L.toFinset ∧
+        (I.innerDPBacktrack L k ζ).card = k ∧
+        I.totalProfit (I.innerDPBacktrack L k ζ) = ζ ∧
+        (I.totalWeight (I.innerDPBacktrack L k ζ) : WithTop ℤ) ≤ I.innerDPList L k ζ
+  | [], _, k, ζ, hlt => by
+      simp only [innerDPList] at hlt
+      by_cases h : k = 0 ∧ ζ = 0
+      · rcases h with ⟨rfl, rfl⟩
+        simp [innerDPBacktrack, innerDPList]
+      · simp [h] at hlt
+  | i :: rest, hnodup, k, ζ, hlt => by
+      rw [List.nodup_cons] at hnodup
+      rcases hnodup with ⟨hi_not_mem, hrest_nodup⟩
+      have hi_not_fin : i ∉ rest.toFinset := by simpa using hi_not_mem
+      have ih := I.innerDPBacktrack_spec rest hrest_nodup
+      by_cases heq : I.innerDPList rest k ζ = I.innerDPList (i :: rest) k ζ
+      · simp only [innerDPBacktrack, heq, ↓reduceIte]
+        have hlt_rest : I.innerDPList rest k ζ < ⊤ := heq ▸ hlt
+        obtain ⟨hsub, hcard, hprof, hw⟩ := ih k ζ hlt_rest
+        refine ⟨Finset.Subset.trans hsub ?_, hcard, hprof, ?_⟩
+        · simp
+        · simpa [heq] using hw
+      · simp only [innerDPBacktrack, heq, ↓reduceIte]
+        have hmin_eq :
+            I.innerDPList (i :: rest) k ζ =
+              if 1 ≤ k then
+                I.innerDPList rest (k - 1) (ζ - I.profit i) + (I.weight i : WithTop ℤ)
+              else ⊤ := by
+          rw [innerDPList] at heq ⊢
+          rcases min_choice (I.innerDPList rest k ζ)
+              (if 1 ≤ k then
+                I.innerDPList rest (k - 1) (ζ - I.profit i) + (I.weight i : WithTop ℤ)
+              else ⊤) with h1 | h2
+          · exact absurd h1.symm heq
+          · exact h2
+        have hk : 1 ≤ k := by
+          by_contra hk_not
+          rw [hmin_eq, ite_eq_right_iff.mpr fun h ↦ absurd h hk_not] at hlt
+          exact lt_irrefl (⊤ : WithTop ℤ) hlt
+        have hb_eq :
+            I.innerDPList (i :: rest) k ζ =
+              I.innerDPList rest (k - 1) (ζ - I.profit i) + (I.weight i : WithTop ℤ) := by
+          simpa [hk] using hmin_eq
+        have hlt_rest : I.innerDPList rest (k - 1) (ζ - I.profit i) < ⊤ := by
+          by_contra htop
+          rw [not_lt, top_le_iff] at htop
+          rw [hb_eq, htop] at hlt
+          simp at hlt
+        obtain ⟨hsub, hcard, hprof, hw⟩ := ih (k - 1) (ζ - I.profit i) hlt_rest
+        have hiS : i ∉ I.innerDPBacktrack rest (k - 1) (ζ - I.profit i) :=
+          fun hi ↦ hi_not_fin (hsub hi)
+        refine ⟨?_, ?_, ?_, ?_⟩
+        · intro x hx
+          rcases Finset.mem_insert.mp hx with rfl | hx'
+          · simp
+          · simp [List.toFinset_cons, hsub hx']
+        · rw [Finset.card_insert_of_notMem hiS, hcard]
+          omega
+        · rw [I.totalProfit_insert hiS, hprof]
+          ring
+        · have hw_ins :
+              (I.totalWeight (insert i (I.innerDPBacktrack rest (k - 1) (ζ - I.profit i))) :
+                WithTop ℤ) =
+                (I.totalWeight (I.innerDPBacktrack rest (k - 1) (ζ - I.profit i)) : WithTop ℤ) +
+                  (I.weight i : WithTop ℤ) := by
+            rw [I.totalWeight_insert hiS, add_comm]
+            rfl
+          rw [hw_ins, hb_eq]
+          exact add_le_add_left hw _
+
 /-- Inner DP table $h_c(k, \zeta)$ computed item-by-item over $\mathcal{I}_c$. -/
-def innerDPTable (c : Fin m) (k : ℕ) (ζ : ℤ) : WithTop ℤ :=
+@[expose] def innerDPTable (c : Fin m) (k : ℕ) (ζ : ℤ) : WithTop ℤ :=
   I.innerDPList ((I.colorClass c).sort (· ≤ ·)) k ζ
+
+theorem innerDPTable_def (c : Fin m) (k : ℕ) (ζ : ℤ) :
+    I.innerDPTable c k ζ = I.innerDPList ((I.colorClass c).sort (· ≤ ·)) k ζ := by
+  unfold innerDPTable; rfl
 
 theorem innerDPTable_eq_innerDPExact (c : Fin m) (k : ℕ) (ζ : ℤ) :
     I.innerDPTable c k ζ = I.innerDPExact c k ζ := by
@@ -319,7 +428,7 @@ theorem innerDPTable_eq_innerDPExact (c : Fin m) (k : ℕ) (ζ : ℤ) :
 
 /-- Attainable cardinality–profit pairs $\mathcal{S}_c = \{(k, \zeta) : h_c(k, \zeta) < +\infty\}$
 for color $c \in \mathcal{C}$. -/
-def attainablePairs (c : Fin m) : Finset (ℕ × ℤ) :=
+@[expose] def attainablePairs (c : Fin m) : Finset (ℕ × ℤ) :=
   (Finset.Iic (I.colorClass c).card ×ˢ Finset.Icc (-I.pAbs) I.pAbs).filter fun p ↦
     I.innerDPTable c p.1 p.2 < ⊤
 
@@ -347,7 +456,7 @@ theorem zero_zero_mem_attainablePairs (c : Fin m) : (0, 0) ∈ I.attainablePairs
 /-! ### Outer Dynamic Program $g(c, t, d, z)$ and Proposition 6.1 -/
 
 /-- Prefix of color indices $\{j \in \mathcal{C} : j < c\}$. -/
-def prefixColors (m c : ℕ) : Finset (Fin m) :=
+@[expose] def prefixColors (m c : ℕ) : Finset (Fin m) :=
   Finset.univ.filter fun j : Fin m ↦ j.val < c
 
 private theorem prefixColors_zero (m : ℕ) : prefixColors m 0 = ∅ := by
@@ -369,9 +478,8 @@ private theorem prefixColors_self (m : ℕ) : prefixColors m m = Finset.univ := 
   ext j
   simp [prefixColors]
 
-/-- Admissible tuples $(k_j, \zeta_j)_{j < c}$ realizing state $(c, t, d, z)$ in
-`\label{eq:outerdp}`. -/
-def outerChoices (c : ℕ) (t d : ℕ) (z : ℤ) : Finset (Fin m → ℕ × ℤ) :=
+/-- Admissible tuples $(k_j, \zeta_j)_{j < c}$ realizing state $(c, t, d, z)$ in Eq. (6.2). -/
+@[expose] def outerChoices (c : ℕ) (t d : ℕ) (z : ℤ) : Finset (Fin m → ℕ × ℤ) :=
   (Fintype.piFinset fun j : Fin m ↦
     if j.val < c then I.attainablePairs j else {(0, 0)}).filter fun f ↦
       (∑ j ∈ prefixColors m c, (f j).1) = t ∧
@@ -379,12 +487,12 @@ def outerChoices (c : ℕ) (t d : ℕ) (z : ℤ) : Finset (Fin m → ℕ × ℤ)
       (∑ j ∈ prefixColors m c, (f j).2) = z
 
 /-- Exact outer DP objective $g(c, t, d, z)$. -/
-def outerDPExact (c : ℕ) (t d : ℕ) (z : ℤ) : WithTop ℤ :=
+@[expose] def outerDPExact (c : ℕ) (t d : ℕ) (z : ℤ) : WithTop ℤ :=
   (I.outerChoices c t d z).inf fun f ↦ ∑ j ∈ prefixColors m c, I.innerDPExact j (f j).1 (f j).2
 
 /-- Recursive outer DP table over color stages $c \in \{0, \dots, m\}$
-(`\label{eq:outertransition}`, Algorithm 6.1). -/
-def outerDPTable (I : ColoredKnapsack n m) : ℕ → ℕ → ℕ → ℤ → WithTop ℤ
+(Eq. (6.3), Algorithm 6.1). -/
+@[expose] def outerDPTable (I : ColoredKnapsack n m) : ℕ → ℕ → ℕ → ℤ → WithTop ℤ
   | 0, t, d, z => if t = 0 ∧ d = 0 ∧ z = 0 then (0 : ℤ) else ⊤
   | c + 1, t, d, z =>
       if hc : c < m then
@@ -393,6 +501,14 @@ def outerDPTable (I : ColoredKnapsack n m) : ℕ → ℕ → ℕ → ℤ → Wit
             I.outerDPTable c q.1.1 q.1.2 (z - q.2.2) + I.innerDPTable ⟨c, hc⟩ q.2.1 q.2.2
       else
         I.outerDPTable c t d z
+
+theorem outerDPTable_zero (t d : ℕ) (z : ℤ) :
+    I.outerDPTable 0 t d z = if t = 0 ∧ d = 0 ∧ z = 0 then (0 : WithTop ℤ) else ⊤ := by
+  unfold outerDPTable; rfl
+
+theorem outerDPTable_succ_of_not_lt {c : ℕ} (hc : ¬ c < m) (t d : ℕ) (z : ℤ) :
+    I.outerDPTable (c + 1) t d z = I.outerDPTable c t d z := by
+  simp [outerDPTable, hc]
 
 /-- Forward transition inequality for `outerDPTable`. -/
 theorem outerDPTable_succ_le_transition {c : ℕ} (hc : c < m) {t' d' k : ℕ} {z' ζ : ℤ}
@@ -408,7 +524,7 @@ theorem outerDPTable_succ_le_transition {c : ℕ} (hc : c < m) {t' d' k : ℕ} {
     I.outerDPTable c q.1.1 q.1.2 ((z' + ζ) - q.2.2) + I.innerDPTable ⟨c, hc⟩ q.2.1 q.2.2) hmem
 
 /-- First part of Proposition 6.1: the recursive outer DP table
-computes $g(c, t, d, z)$ as defined in `\label{eq:outerdp}` for every stage $c \le m$. -/
+computes $g(c, t, d, z)$ as defined in Eq. (6.2) for every stage $c \le m$. -/
 theorem outerDPTable_eq_outerDPExact (I : ColoredKnapsack n m) :
     ∀ {c : ℕ}, c ≤ m → ∀ (t d : ℕ) (z : ℤ), I.outerDPTable c t d z = I.outerDPExact c t d z
   | 0, _, t, d, z => by
@@ -560,8 +676,197 @@ theorem outerDPTable_eq_outerDPExact (I : ColoredKnapsack n m) :
           rw [← hobj]
           exact Finset.inf_le hf_mem
 
+/-- Explicit outer DP backtracking matching `outerDPTable`
+(Algorithm 6.1, `manuscript.tex:987`). -/
+@[expose] def outerDPBacktrack (I : ColoredKnapsack n m) : ℕ → ℕ → ℕ → ℤ → Finset (Fin n)
+  | 0, _, _, _ => ∅
+  | c + 1, t, d, z =>
+      if hc : c < m then
+        let cands : List (ℕ × ℕ × ℕ × ℤ) :=
+          (List.range (t + 1)).flatMap fun t' ↦
+            (List.range (d + 1)).flatMap fun d' ↦
+              (List.range ((I.colorClass ⟨c, hc⟩).card + 1)).flatMap fun k ↦
+                ((List.range (2 * I.pAbs.toNat + 1)).map
+                    fun r : ℕ ↦ (r : ℤ) - I.pAbs).map fun ζ ↦ (t', d', k, ζ)
+        match cands.find? fun q ↦
+            let (t', d', k, ζ) := q
+            decide (t' + k = t ∧ max d' k = d ∧
+              I.innerDPTable ⟨c, hc⟩ k ζ < ⊤ ∧
+              I.outerDPTable c t' d' (z - ζ) + I.innerDPTable ⟨c, hc⟩ k ζ =
+                I.outerDPTable (c + 1) t d z) with
+        | some (t', d', k, ζ) =>
+            I.outerDPBacktrack c t' d' (z - ζ) ∪
+              I.innerDPBacktrack ((I.colorClass ⟨c, hc⟩).sort (· ≤ ·)) k ζ
+        | none => ∅
+      else
+        I.outerDPBacktrack c t d z
+
+theorem outerDPBacktrack_spec (I : ColoredKnapsack n m) :
+    ∀ {c : ℕ}, c ≤ m → ∀ (t d : ℕ) (z : ℤ),
+      I.outerDPTable c t d z < ⊤ →
+      (∀ i ∈ I.outerDPBacktrack c t d z, (I.color i).val < c) ∧
+        (I.outerDPBacktrack c t d z).card = t ∧
+        I.maxColorCount (I.outerDPBacktrack c t d z) = d ∧
+        I.totalProfit (I.outerDPBacktrack c t d z) = z ∧
+        (I.totalWeight (I.outerDPBacktrack c t d z) : WithTop ℤ) ≤ I.outerDPTable c t d z
+  | 0, _, t, d, z, hlt => by
+      simp only [outerDPTable] at hlt
+      by_cases h : t = 0 ∧ d = 0 ∧ z = 0
+      · rcases h with ⟨rfl, rfl, rfl⟩
+        simp [outerDPBacktrack, outerDPTable]
+      · simp [h] at hlt
+  | c + 1, hc_le, t, d, z, hlt => by
+      have hc : c < m := Nat.lt_of_succ_le hc_le
+      have ih := I.outerDPBacktrack_spec (Nat.le_of_lt hc)
+      let cands : List (ℕ × ℕ × ℕ × ℤ) :=
+        (List.range (t + 1)).flatMap fun t' ↦
+          (List.range (d + 1)).flatMap fun d' ↦
+            (List.range ((I.colorClass ⟨c, hc⟩).card + 1)).flatMap fun k ↦
+              ((List.range (2 * I.pAbs.toNat + 1)).map
+                  fun r : ℕ ↦ (r : ℤ) - I.pAbs).map fun ζ ↦ (t', d', k, ζ)
+      let pred : ℕ × ℕ × ℕ × ℤ → Bool := fun q ↦
+        let (t', d', k, ζ) := q
+        decide (t' + k = t ∧ max d' k = d ∧
+          I.innerDPTable ⟨c, hc⟩ k ζ < ⊤ ∧
+          I.outerDPTable c t' d' (z - ζ) + I.innerDPTable ⟨c, hc⟩ k ζ =
+            I.outerDPTable (c + 1) t d z)
+      have htable_lt :
+          (((Finset.Iic t ×ˢ Finset.Iic d) ×ˢ I.attainablePairs ⟨c, hc⟩).filter
+            fun q ↦ q.1.1 + q.2.1 = t ∧ max q.1.2 q.2.1 = d).inf
+            (fun q ↦ I.outerDPTable c q.1.1 q.1.2 (z - q.2.2) +
+              I.innerDPTable ⟨c, hc⟩ q.2.1 q.2.2) < ⊤ := by
+        simpa [outerDPTable, hc] using hlt
+      obtain ⟨⟨⟨t', d'⟩, ⟨k, ζ⟩⟩, hq_mem, hq_eq⟩ := withTop_exists_eq_inf htable_lt
+      simp only [Finset.mem_filter, Finset.mem_product, Finset.mem_Iic,
+        attainablePairs, Finset.mem_Icc] at hq_mem
+      rcases hq_mem with ⟨⟨⟨ht', hd'⟩, ⟨⟨hk, hζ_lo, hζ_hi⟩, hinner_lt⟩⟩, ht_eq, hd_eq⟩
+      have hpAbs_coe : (I.pAbs.toNat : ℤ) = I.pAbs := Int.toNat_of_nonneg I.pAbs_nonneg
+      let r : ℕ := (ζ + I.pAbs).toNat
+      have hr_coe : (r : ℤ) = ζ + I.pAbs := Int.toNat_of_nonneg (by omega)
+      have hr_lt : r < 2 * I.pAbs.toNat + 1 := by omega
+      have hcands_mem : (t', d', k, ζ) ∈ cands := by
+        simp only [cands, List.mem_flatMap, List.mem_map, List.mem_range]
+        exact ⟨t', Nat.lt_succ_of_le ht', d', Nat.lt_succ_of_le hd',
+          k, Nat.lt_succ_of_le hk, ζ, ⟨r, hr_lt, by omega⟩, rfl⟩
+      have hpred_mem : pred (t', d', k, ζ) = true := by
+        simp only [pred, decide_eq_true_eq]
+        refine ⟨ht_eq, hd_eq, hinner_lt, ?_⟩
+        rw [← hq_eq]
+        simp [outerDPTable, hc]
+      simp only [outerDPBacktrack, hc, ↓reduceDIte]
+      change (match cands.find? pred with
+        | some (t', d', k, ζ) =>
+            I.outerDPBacktrack c t' d' (z - ζ) ∪
+              I.innerDPBacktrack ((I.colorClass ⟨c, hc⟩).sort (· ≤ ·)) k ζ
+        | none => ∅) |> fun S ↦
+          (∀ i ∈ S, (I.color i).val < c + 1) ∧ S.card = t ∧ I.maxColorCount S = d ∧
+            I.totalProfit S = z ∧ (I.totalWeight S : WithTop ℤ) ≤ I.outerDPTable (c + 1) t d z
+      cases hfind : cands.find? pred with
+      | none =>
+          exfalso
+          have hnone := List.find?_eq_none.mp hfind (t', d', k, ζ) hcands_mem
+          exact hnone hpred_mem
+      | some q =>
+          rcases q with ⟨t0, d0, k0, ζ0⟩
+          have hq_pred := List.find?_some hfind
+          simp only [pred, decide_eq_true_eq] at hq_pred
+          rcases hq_pred with ⟨ht_eq0, hd_eq0, hinner_lt0, hsum_eq0⟩
+          have houter_lt0 : I.outerDPTable c t0 d0 (z - ζ0) < ⊤ := by
+            by_contra htop
+            rw [not_lt, top_le_iff] at htop
+            rw [htop] at hsum_eq0
+            simp only [WithTop.top_add] at hsum_eq0
+            rw [← hsum_eq0] at hlt
+            exact lt_irrefl (⊤ : WithTop ℤ) hlt
+          obtain ⟨hcol_prev, hcard_prev, hmax_prev, hprof_prev, hw_prev⟩ :=
+            ih t0 d0 (z - ζ0) houter_lt0
+          obtain ⟨hsub_cur, hcard_cur, hprof_cur, hw_cur⟩ :=
+            I.innerDPBacktrack_spec ((I.colorClass ⟨c, hc⟩).sort (· ≤ ·))
+              (Finset.sort_nodup _ _) k0 ζ0 hinner_lt0
+          rw [Finset.sort_toFinset] at hsub_cur
+          let S_prev := I.outerDPBacktrack c t0 d0 (z - ζ0)
+          let S_cur := I.innerDPBacktrack ((I.colorClass ⟨c, hc⟩).sort (· ≤ ·)) k0 ζ0
+          change (∀ i ∈ S_prev ∪ S_cur, (I.color i).val < c + 1) ∧
+            (S_prev ∪ S_cur).card = t ∧ I.maxColorCount (S_prev ∪ S_cur) = d ∧
+            I.totalProfit (S_prev ∪ S_cur) = z ∧
+            (I.totalWeight (S_prev ∪ S_cur) : WithTop ℤ) ≤ I.outerDPTable (c + 1) t d z
+          have hdisj : Disjoint S_prev S_cur := by
+            rw [Finset.disjoint_left]
+            intro i hi1 hi2
+            have h1 := hcol_prev i hi1
+            have h2 : (I.color i).val = c :=
+              congrArg Fin.val (I.mem_colorClass_iff.mp (hsub_cur hi2))
+            omega
+          have hcc_self : I.colorCount (S_prev ∪ S_cur) ⟨c, hc⟩ = k0 := by
+            have hinter : (S_prev ∪ S_cur) ∩ I.colorClass ⟨c, hc⟩ = S_cur := by
+              ext i
+              simp only [Finset.mem_inter, Finset.mem_union, I.mem_colorClass_iff]
+              constructor
+              · rintro ⟨hi1 | hi2, hcol⟩
+                · exact absurd (congrArg Fin.val hcol) (Nat.ne_of_lt (hcol_prev i hi1))
+                · exact hi2
+              · intro hi2
+                exact ⟨Or.inr hi2, I.mem_colorClass_iff.mp (hsub_cur hi2)⟩
+            rw [colorCount_def, hinter, hcard_cur]
+          have hcc_prev_self : I.colorCount S_prev ⟨c, hc⟩ = 0 := by
+            rw [colorCount_def, Finset.card_eq_zero, Finset.eq_empty_iff_forall_notMem]
+            intro i hi
+            simp only [Finset.mem_inter, I.mem_colorClass_iff] at hi
+            exact absurd (congrArg Fin.val hi.2) (Nat.ne_of_lt (hcol_prev i hi.1))
+          have hcc_ne : ∀ j : Fin m, j ≠ ⟨c, hc⟩ →
+              I.colorCount (S_prev ∪ S_cur) j = I.colorCount S_prev j := by
+            intro j hj
+            have hinter : (S_prev ∪ S_cur) ∩ I.colorClass j = S_prev ∩ I.colorClass j := by
+              ext i
+              simp only [Finset.mem_inter, Finset.mem_union, I.mem_colorClass_iff]
+              constructor
+              · rintro ⟨hi1 | hi2, hcol⟩
+                · exact ⟨hi1, hcol⟩
+                · exact absurd ((I.mem_colorClass_iff.mp (hsub_cur hi2)).symm.trans hcol) hj.symm
+              · rintro ⟨hi1, hcol⟩
+                exact ⟨Or.inl hi1, hcol⟩
+            rw [colorCount_def, colorCount_def, hinter]
+          refine ⟨?_, ?_, ?_, ?_, ?_⟩
+          · intro i hi
+            rcases Finset.mem_union.mp hi with hi1 | hi2
+            · exact Nat.lt_succ_of_lt (hcol_prev i hi1)
+            · have h2 : (I.color i).val = c :=
+                congrArg Fin.val (I.mem_colorClass_iff.mp (hsub_cur hi2))
+              omega
+          · rw [Finset.card_union_of_disjoint hdisj, hcard_prev, hcard_cur, ht_eq0]
+          · rw [← hd_eq0, ← hmax_prev]
+            apply le_antisymm
+            · rw [maxColorCount_le_iff]
+              intro j
+              by_cases hj : j = ⟨c, hc⟩
+              · subst hj
+                rw [hcc_self]
+                exact le_max_right _ _
+              · rw [hcc_ne j hj]
+                exact le_trans (I.colorCount_le_maxColorCount S_prev j) (le_max_left _ _)
+            · apply max_le
+              · rw [maxColorCount_le_iff]
+                intro j
+                by_cases hj : j = ⟨c, hc⟩
+                · subst hj
+                  rw [hcc_prev_self]
+                  exact Nat.zero_le _
+                · rw [← hcc_ne j hj]
+                  exact I.colorCount_le_maxColorCount (S_prev ∪ S_cur) j
+              · rw [← hcc_self]
+                exact I.colorCount_le_maxColorCount (S_prev ∪ S_cur) ⟨c, hc⟩
+          · rw [totalProfit_def, Finset.sum_union hdisj, ← totalProfit_def, ← totalProfit_def,
+              hprof_prev, hprof_cur]
+            ring
+          · have hw_union : (I.totalWeight (S_prev ∪ S_cur) : WithTop ℤ) =
+                (I.totalWeight S_prev : WithTop ℤ) + (I.totalWeight S_cur : WithTop ℤ) := by
+              rw [totalWeight_def, Finset.sum_union hdisj, ← totalWeight_def, ← totalWeight_def]
+              rfl
+            rw [hw_union, ← hsum_eq0]
+            exact add_le_add hw_prev hw_cur
+
 /-- Feasible terminal states $(t, d, z)$ at stage $m$ in Algorithm 6.1. -/
-def secondDPTerminalStates : Finset (ℕ × ℕ × ℤ) :=
+@[expose] def secondDPTerminalStates : Finset (ℕ × ℕ × ℤ) :=
   (Finset.Iic n ×ˢ (Finset.Iic n ×ˢ Finset.Icc (-I.pAbs) I.pAbs)).filter fun s ↦
     2 * s.2.1 ≤ s.1 + 1 ∧ I.outerDPTable m s.1 s.2.1 s.2.2 ≤ (I.capacity : WithTop ℤ)
 
@@ -586,9 +891,14 @@ theorem secondDPTerminalStates_nonempty : I.secondDPTerminalStates.Nonempty :=
   ⟨(0, 0, 0), I.zero_mem_secondDPTerminalStates⟩
 
 /-- Optimal profit value $z^\star$ returned by Algorithm 6.1. -/
-def secondDPOpt : ℤ :=
+@[expose] def secondDPOpt : ℤ :=
   (I.secondDPTerminalStates.image fun s ↦ s.2.2).max'
     (I.secondDPTerminalStates_nonempty.image _)
+
+theorem secondDPOpt_def :
+    I.secondDPOpt =
+      (I.secondDPTerminalStates.image fun s ↦ s.2.2).max'
+        (I.secondDPTerminalStates_nonempty.image _) := rfl
 
 /-- Any terminal state $(t, d, z)$ at stage $m$ with finite outer DP weight $w$ is realized by a
 subset $S \subseteq \mathcal{I}$ with $|S| = t$, $d(S) = d$, $p(S) = z$, and $w(S) \le w$. -/
@@ -713,14 +1023,72 @@ theorem exists_feasible_eq_secondDPOpt :
   obtain ⟨S, hfeas, hopt⟩ := I.exists_isOptimal
   exact ⟨S, Finset.mem_filter.mpr ⟨I.mem_feasibleSubsets_iff.mpr hfeas, hopt⟩⟩
 
-/-- Optimal subset $S^\star$ recovered from the terminal states of Algorithm 6.1. -/
-noncomputable def secondDPSolution : Finset (Fin n) :=
-  Classical.choose I.exists_feasible_eq_secondDPOpt
+/-- Optimal subset $S^\star$ recovered by outer and inner backtracking from the terminal states
+of Algorithm 6.1 (`manuscript.tex:985-988`). -/
+@[expose] def secondDPSolution : Finset (Fin n) :=
+  let cands : List (ℕ × ℕ) :=
+    (List.range (n + 1)).flatMap fun t ↦
+      (List.range (n + 1)).map fun d ↦ (t, d)
+  match cands.find? fun td ↦
+      decide (2 * td.2 ≤ td.1 + 1 ∧
+        I.outerDPTable m td.1 td.2 I.secondDPOpt ≤ (I.capacity : WithTop ℤ)) with
+  | some (t, d) => I.outerDPBacktrack m t d I.secondDPOpt
+  | none => ∅
+
+theorem secondDPSolution_def :
+    I.secondDPSolution =
+      (let cands : List (ℕ × ℕ) :=
+        (List.range (n + 1)).flatMap fun t ↦
+          (List.range (n + 1)).map fun d ↦ (t, d)
+      match cands.find? fun td ↦
+          decide (2 * td.2 ≤ td.1 + 1 ∧
+            I.outerDPTable m td.1 td.2 I.secondDPOpt ≤ (I.capacity : WithTop ℤ)) with
+      | some (t, d) => I.outerDPBacktrack m t d I.secondDPOpt
+      | none => ∅) := rfl
 
 theorem secondDP_isOptimal : I.IsOptimal I.secondDPSolution := by
-  have hmem := Classical.choose_spec I.exists_feasible_eq_secondDPOpt
-  simp only [Finset.mem_filter, mem_feasibleSubsets_iff] at hmem
-  exact ⟨hmem.1, hmem.2.trans I.secondDP_opt_eq⟩
+  obtain ⟨s, hs_mem, hs_eq⟩ := Finset.mem_image.mp
+    ((I.secondDPTerminalStates.image fun s ↦ s.2.2).max'_mem
+      (I.secondDPTerminalStates_nonempty.image _))
+  have hs_opt : s.2.2 = I.secondDPOpt := hs_eq
+  simp only [secondDPTerminalStates, Finset.mem_filter, Finset.mem_product, Finset.mem_Iic,
+    Finset.mem_Icc] at hs_mem
+  rcases hs_mem with ⟨⟨ht_le, hd_le, _⟩, hcol_feas, houter_le⟩
+  rw [hs_opt] at houter_le
+  let cands : List (ℕ × ℕ) :=
+    (List.range (n + 1)).flatMap fun t ↦
+      (List.range (n + 1)).map fun d ↦ (t, d)
+  let pred : ℕ × ℕ → Bool := fun td ↦
+    decide (2 * td.2 ≤ td.1 + 1 ∧
+      I.outerDPTable m td.1 td.2 I.secondDPOpt ≤ (I.capacity : WithTop ℤ))
+  have hcands_mem : (s.1, s.2.1) ∈ cands := by
+    simp only [cands, List.mem_flatMap, List.mem_map, List.mem_range]
+    exact ⟨s.1, Nat.lt_succ_of_le ht_le, s.2.1, Nat.lt_succ_of_le hd_le, rfl⟩
+  have hpred_mem : pred (s.1, s.2.1) = true := by
+    simp only [pred, decide_eq_true_eq]
+    exact ⟨hcol_feas, houter_le⟩
+  change I.IsOptimal (match cands.find? pred with
+    | some (t, d) => I.outerDPBacktrack m t d I.secondDPOpt
+    | none => ∅)
+  cases hfind : cands.find? pred with
+  | none =>
+      exfalso
+      have hnone := List.find?_eq_none.mp hfind (s.1, s.2.1) hcands_mem
+      exact hnone hpred_mem
+  | some td =>
+      rcases td with ⟨t, d⟩
+      have htd_pred := List.find?_some hfind
+      simp only [pred, decide_eq_true_eq] at htd_pred
+      rcases htd_pred with ⟨hcol_td, houter_td⟩
+      have hlt : I.outerDPTable m t d I.secondDPOpt < ⊤ :=
+        lt_of_le_of_lt houter_td (WithTop.coe_lt_top I.capacity)
+      obtain ⟨_, hcard, hmax, hprof, hw⟩ :=
+        I.outerDPBacktrack_spec (le_refl m) t d I.secondDPOpt hlt
+      have hw_le : I.totalWeight (I.outerDPBacktrack m t d I.secondDPOpt) ≤ I.capacity :=
+        WithTop.coe_le_coe.mp (le_trans hw houter_td)
+      refine ⟨⟨hw_le, ?_⟩, hprof.trans I.secondDP_opt_eq⟩
+      rw [isColorFeasible_iff, hcard, hmax]
+      exact hcol_td
 
 end ColoredKnapsack
 

@@ -2,7 +2,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Kushal Raj Bhandari, Adarsh Singh, Jianxi
    Gao, Soham Dan, Vivek Gupta, "Improving Robustness of Tabular Retrieval via Representational
-   Stability", arXiv:2604.24040 (v1), https://arxiv.org/abs/2604.24040v1. Original paper copyright
+   Stability", arXiv:2604.24040 (v2), https://arxiv.org/abs/2604.24040v2. Original paper copyright
    (c) 2026 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -19,7 +19,7 @@ import TauCeti.LinearAlgebra.AffineSpace.Centroid
 # Centroid-Based Representations as Stable Anchors for Tabular Retrieval
 
 This module formalizes the geometric and perturbation-theoretic framework of *Improving Robustness
-of Tabular Retrieval via Representational Stability* (`arXiv:2604.24040v1`) on the definitions in
+of Tabular Retrieval via Representational Stability* (`arXiv:2604.24040v2`) on the definitions in
 `Papers.arxiv_2604_24040.Defs` under standard Lean axioms:
 
 1. **Euclidean optimality and first-order stationarity** (Theorem 1,

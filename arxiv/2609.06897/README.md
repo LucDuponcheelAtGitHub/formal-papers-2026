@@ -1,8 +1,10 @@
 # Gramian-Informed Framework for Edge Flow Network Analysis Against Nodal Attacks
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of the analytical theory in Prasad Vilas Chanekar, Bala Kameshwar Poolla,
 and Jorge Cortés, *Gramian-Informed Framework for Edge Flow Network Analysis Against Nodal Attacks*
-(`arXiv:2609.06897`).
+(`arXiv:2609.06897v1`).
 
 ## Formalization Notes
 

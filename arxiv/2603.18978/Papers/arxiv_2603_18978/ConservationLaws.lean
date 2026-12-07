@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Marco Artiano, Hendrik Ranocha, "On
    Affordable High-Order Entropy-Conservative/Stable and Well-Balanced Methods for
-   Nonconservative Hyperbolic Systems", arXiv:2603.18978, https://arxiv.org/abs/2603.18978v1.
+   Nonconservative Hyperbolic Systems", arXiv:2603.18978, https://arxiv.org/abs/2603.18978v3.
    Original paper copyright (c) 2026 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -15,7 +15,7 @@ module
 Source paper attribution (adapted work):
 Adapted (AI-generated Lean 4 formalization) from: Marco Artiano, Hendrik Ranocha,
 "On Affordable High-Order Entropy-Conservative/Stable and Well-Balanced Methods for
-Nonconservative Hyperbolic Systems", arXiv:2603.18978 (v1), https://arxiv.org/abs/2603.18978v1.
+Nonconservative Hyperbolic Systems", arXiv:2603.18978 (v3), https://arxiv.org/abs/2603.18978v3.
 Original paper copyright (c) 2026 Marco Artiano, Hendrik Ranocha, licensed under CC BY 4.0
 (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see Section 5 of
 https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical statements
@@ -77,26 +77,25 @@ entropy-stable conservative finite-volume schemes.
 ## Source correspondence
 
 * `2_hyperbolic_conservation_laws.tex`:
-  - `\label{chain_rule_ec}`, `\label{entropy_equality}`:
+  - Eqs. (8)–(9) (chain-rule and integral entropy conservation):
     `smooth_entropy_conservation_of_fderiv`, `smooth_entropy_conservation`.
-  - `\label{FV_conservation}`, `\label{def_entropy_conservation}`:
+  - Eq. (2) and Definition 2.1 (finite-volume entropy stability/conservation):
     `fvConsCellRHS`, `IsFVEntropyStable`, `IsFVEntropyConservative`,
     `hasDerivAt_entropy_along_cellRHS`, `deriv_entropy_le_of_fvEntropyStable`,
     `deriv_entropy_eq_of_fvEntropyConservative`.
-  - `\label{tadmor_non_convex_entropies}` (lines 55–68):
+  - Section 2 (non-convex entropies, lines 55–68):
     `scalarMean`, `scalarJump`, `scalarProdMean`, `vecMean`, `vecJump`,
     `scalarJump_mul`, `scalarJump_sq`, `two_mul_scalarMean_mul_sub_scalarMean_mul`.
-  - `\label{algebraic_lemma}`,
-    `\label{F_num}`:
+  - Lemma 2.2 and Eq. (18) (Tadmor algebraic characterization and numerical entropy flux):
     `tadmorNumericalEntropyFlux`, `isConsistentFlux_tadmorNumericalEntropyFlux`,
     `algebraic_lemma_ineq`, `algebraic_lemma_eq`, `algebraic_lemma_unique_entropyFlux`.
-  - Lines 158–163 (Abgrall candidate numerical entropy flux remark):
+  - Remark 2.3 (lines 158–163, Abgrall candidate numerical entropy flux):
     `abgrallCandidateEntropyFlux`, `abgrallCandidateEntropyFlux_burgers_ne_tadmor`,
     `not_abgrallCandidateEntropyFlux_burgers_cell_eq`,
     `not_abgrallCandidateEntropyFlux_burgers_cell_ineq`.
-  - `\label{eq:pe_condition}` (lines 165–188, pressure-equilibrium shuffle reduction):
+  - Remark 2.4 / Eq. (25) (lines 165–188, pressure-equilibrium shuffle reduction):
     `pressure_equilibrium_iff`, `scalar_pressure_equilibrium_iff`.
-  - `\label{tadmor_theorem}`, `\label{TadmorDef}`:
+  - Theorem 2.5 / Eq. (26) (Tadmor finite-volume characterization):
     `fvCons_isFVEntropyStable_iff`, `fvCons_isFVEntropyConservative_iff`,
     `fvCons_isFVEntropyStable_iff_isEntropyStableFlux`,
     `fvCons_isFVEntropyConservative_iff_isEntropyConservativeFlux`.
@@ -106,7 +105,7 @@ entropy-stable conservative finite-volume schemes.
 None.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2603_18978
 
@@ -118,7 +117,7 @@ section InterfaceOperators
 
 /-- Arithmetic interface mean `{{a}} = (aPlus + aMinus) / 2` of left state `aMinus` and right
 state `aPlus`. -/
-noncomputable def scalarMean (aMinus aPlus : ℝ) : ℝ :=
+@[expose] noncomputable def scalarMean (aMinus aPlus : ℝ) : ℝ :=
   (aPlus + aMinus) / 2
 
 theorem scalarMean_def : scalarMean = fun aMinus aPlus ↦ (aPlus + aMinus) / 2 := rfl
@@ -165,7 +164,7 @@ theorem arithmeticMeanFlux_eq_scalarMean {α : Type*} (f : α → ℝ) (uMinus u
   ring
 
 /-- Interface jump `⟦a⟧ = aPlus - aMinus` from left state `aMinus` to right state `aPlus`. -/
-def scalarJump (aMinus aPlus : ℝ) : ℝ :=
+@[expose] def scalarJump (aMinus aPlus : ℝ) : ℝ :=
   aPlus - aMinus
 
 theorem scalarJump_def : scalarJump = fun aMinus aPlus ↦ aPlus - aMinus := rfl
@@ -219,7 +218,7 @@ theorem scalarMean_sub_scalarMean (aMinus a0 aPlus : ℝ) :
   ring
 
 /-- Cross-interface product mean `((a · b)) = (aMinus * bPlus + aPlus * bMinus) / 2`. -/
-noncomputable def scalarProdMean (aMinus aPlus bMinus bPlus : ℝ) : ℝ :=
+@[expose] noncomputable def scalarProdMean (aMinus aPlus bMinus bPlus : ℝ) : ℝ :=
   (aMinus * bPlus + aPlus * bMinus) / 2
 
 theorem scalarProdMean_def :
@@ -280,7 +279,7 @@ theorem two_mul_scalarMean_mul_sub_scalarMean_mul (aMinus aPlus bMinus bPlus : �
   ring
 
 /-- Vector arithmetic interface mean `{{v}} = (2⁻¹ : ℝ) • (vPlus + vMinus)` on `Fin n → ℝ`. -/
-noncomputable def vecMean {n : ℕ} (vMinus vPlus : Fin n → ℝ) : Fin n → ℝ :=
+@[expose] noncomputable def vecMean {n : ℕ} (vMinus vPlus : Fin n → ℝ) : Fin n → ℝ :=
   (2⁻¹ : ℝ) • (vPlus + vMinus)
 
 theorem vecMean_def {n : ℕ} :
@@ -319,7 +318,7 @@ theorem vecMean_dotProduct {n : ℕ} (vMinus vPlus w : Fin n → ℝ) :
   ring
 
 /-- Vector interface jump `⟦v⟧ = vPlus - vMinus` on `Fin n → ℝ`. -/
-def vecJump {n : ℕ} (vMinus vPlus : Fin n → ℝ) : Fin n → ℝ :=
+@[expose] def vecJump {n : ℕ} (vMinus vPlus : Fin n → ℝ) : Fin n → ℝ :=
   vPlus - vMinus
 
 theorem vecJump_def {n : ℕ} : vecJump (n := n) = fun vMinus vPlus ↦ vPlus - vMinus := rfl
@@ -419,7 +418,7 @@ section FVEntropyPredicates
 
 /-- Semi-discrete right-hand side `-(Δx⁻¹) • (fNum u0 uPlus - fNum uMinus u0)` of a conservative
 three-point finite-volume scheme on a cell of width `Δx`. -/
-noncomputable def fvConsCellRHS {n : ℕ} (Δx : ℝ)
+@[expose] noncomputable def fvConsCellRHS {n : ℕ} (Δx : ℝ)
     (fNum : (Fin n → ℝ) → (Fin n → ℝ) → (Fin n → ℝ))
     (uMinus u0 uPlus : Fin n → ℝ) : Fin n → ℝ :=
   -(Δx⁻¹) • (fNum u0 uPlus - fNum uMinus u0)
@@ -441,7 +440,7 @@ respect to entropy variables `ω` and entropy flux `F` if there exists a numeric
 `FNum` consistent with `F` on `Y` such that
 `ω u0 ⬝ᵥ cellRHS Δx uMinus u0 uPlus ≤ -(Δx⁻¹) * (FNum u0 uPlus - FNum uMinus u0)` for all
 `Δx > 0` and `uMinus, u0, uPlus ∈ Y`. -/
-def IsFVEntropyStable {n : ℕ} (Y : Set (Fin n → ℝ))
+@[expose] def IsFVEntropyStable {n : ℕ} (Y : Set (Fin n → ℝ))
     (ω : (Fin n → ℝ) → (Fin n → ℝ)) (F : (Fin n → ℝ) → ℝ)
     (cellRHS : ℝ → (Fin n → ℝ) → (Fin n → ℝ) → (Fin n → ℝ) → (Fin n → ℝ)) : Prop :=
   ∃ FNum : (Fin n → ℝ) → (Fin n → ℝ) → ℝ,
@@ -475,7 +474,7 @@ respect to entropy variables `ω` and entropy flux `F` if there exists a numeric
 `FNum` consistent with `F` on `Y` such that
 `ω u0 ⬝ᵥ cellRHS Δx uMinus u0 uPlus = -(Δx⁻¹) * (FNum u0 uPlus - FNum uMinus u0)` for all
 `Δx > 0` and `uMinus, u0, uPlus ∈ Y`. -/
-def IsFVEntropyConservative {n : ℕ} (Y : Set (Fin n → ℝ))
+@[expose] def IsFVEntropyConservative {n : ℕ} (Y : Set (Fin n → ℝ))
     (ω : (Fin n → ℝ) → (Fin n → ℝ)) (F : (Fin n → ℝ) → ℝ)
     (cellRHS : ℝ → (Fin n → ℝ) → (Fin n → ℝ) → (Fin n → ℝ) → (Fin n → ℝ)) : Prop :=
   ∃ FNum : (Fin n → ℝ) → (Fin n → ℝ) → ℝ,
@@ -611,7 +610,7 @@ section AlgebraicLemma
 /-- Tadmor's numerical entropy flux
 `FNum(uMinus, uPlus) = {{F}} + {{ω}} ⬝ᵥ fNum(uMinus, uPlus) - {{ω ⬝ᵥ f}}`
 uniquely associated with an entropy-conservative numerical flux `fNum`. -/
-noncomputable def tadmorNumericalEntropyFlux {n : ℕ}
+@[expose] noncomputable def tadmorNumericalEntropyFlux {n : ℕ}
     (ω f : (Fin n → ℝ) → (Fin n → ℝ)) (F : (Fin n → ℝ) → ℝ)
     (fNum : (Fin n → ℝ) → (Fin n → ℝ) → (Fin n → ℝ))
     (uMinus uPlus : Fin n → ℝ) : ℝ :=
@@ -776,7 +775,7 @@ section Remarks
 /-- Candidate numerical entropy flux `{{ω}} ⬝ᵥ fNum(uMinus, uPlus) - ψ({{ω}})` evaluating the
 entropy potential at the arithmetic mean of the entropy variables rather than taking the mean of
 the entropy potentials. -/
-noncomputable def abgrallCandidateEntropyFlux {n : ℕ}
+@[expose] noncomputable def abgrallCandidateEntropyFlux {n : ℕ}
     (ω : (Fin n → ℝ) → (Fin n → ℝ)) (ψOfOmega : (Fin n → ℝ) → ℝ)
     (fNum : (Fin n → ℝ) → (Fin n → ℝ) → (Fin n → ℝ))
     (uMinus uPlus : Fin n → ℝ) : ℝ :=

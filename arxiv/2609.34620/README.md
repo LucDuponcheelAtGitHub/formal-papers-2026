@@ -1,10 +1,12 @@
 # Spectral Analysis of a Class of IRK Stage Preconditioners for Linear Wave Equations
 
-Lean 4 formalization of Michal Outrata and Aman Rani, *"Spectral analysis of a class of IRK stage preconditioners for linear wave equations"*, `arXiv:2609.34620`.
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
+Lean 4 formalization of Michal Outrata and Aman Rani, *"Spectral analysis of a class of IRK stage preconditioners for linear wave equations"*, `arXiv:2609.34620v1`.
 
 ## Formalization Notes
 
-The notes below record mathematical discrepancies identified in the compiled LaTeX source (`IRK_HyperbTAI.tex`) of Michal Outrata and Aman Rani, *"Spectral analysis of a class of IRK stage preconditioners for linear wave equations"*, `arXiv:2609.34620`, together with explicit Lean 4 counterexamples and amended statements in `Papers.arxiv_2609_34620`.
+The notes below record mathematical discrepancies identified in the compiled LaTeX source (`IRK_HyperbTAI.tex`, `arXiv:2609.34620v1`) of Michal Outrata and Aman Rani, *"Spectral analysis of a class of IRK stage preconditioners for linear wave equations"*, `arXiv:2609.34620v1`, together with explicit Lean 4 counterexamples and amended statements in `Papers.arxiv_2609_34620`.
 
 ### 1. Left Mass Factor in Section 2 Kronecker Factorization (`IRK_HyperbTAI.tex`, Eq. (10), line 214)
 
@@ -19,23 +21,23 @@ The notes below record mathematical discrepancies identified in the compiled LaT
 
 - **Compiled statement**: In Section 2 (Eq. (12)), the modal block-diagonalization after applying the permutation $\Pi$ is printed with an inverse exponent on the left diagonal factor:
   $$\operatorname{diag}(\Lambda_{\mathsf{M}}^{-1}, \dots, \Lambda_{\mathsf{M}}^{-1})\,\tilde{\mathcal{Z}} \quad \text{and} \quad \operatorname{diag}(\Lambda_1^{(\mathsf{M})}, \dots, \Lambda_N^{(\mathsf{M})})^{-1}\,\operatorname{diag}(\tilde{Z}_{\lambda_1}, \dots, \tilde{Z}_{\lambda_N}).$$
-- **Mathematical issue**: Following the corrected Eq. (10), conjugating $I_s \otimes \mathsf{M}$ by $\mathcal{U} \otimes I_{2N}$ and $\mathcal{V} \otimes I_{2N}$ and permuting by $\Pi$ produces $\operatorname{diag}_k(\lambda_k^{(M)} I_{2s})$ without an inverse exponent:
+- **Mathematical issue**: Following the corrected Eq. (10), conjugating $I_s \otimes \mathsf{M}$ by $\mathcal{U} = I_s \otimes (I_2 \otimes U)$ and $\mathcal{V} = I_s \otimes (I_2 \otimes V)$ and permuting by $\Pi$ produces $\operatorname{diag}_k(\lambda_k^{(M)} I_{2s})$ without an inverse exponent:
   $$(\mathcal{U}\Pi)^{\top} \mathcal{Z} (\mathcal{V}\Pi) = \operatorname{diag}\!\left(\lambda_1^{(M)} I_{2s}, \dots, \lambda_N^{(M)} I_{2s}\right) \operatorname{diag}\!\left(\tilde{Z}_{\lambda_1}, \dots, \tilde{Z}_{\lambda_N}\right).$$
 - **Counterexample and formalization**:
-  - Counterexample: [`exists_spd_modePerm_inv_exponent_ne`](Papers/arxiv_2609_34620/StageSystem.lean) exhibits a concrete $2 \times 2$ real symmetric positive-definite pencil ($\lambda_1^{(M)} = 2$, $\lambda_2^{(M)} = 3$) where $\operatorname{diag}_k((\lambda_k^{(M)})^{-1} I_{2s}) \operatorname{diag}_k(\tilde{Z}_{\lambda_k}) \neq (\mathcal{U}\Pi)^{\top} \mathcal{Z} (\mathcal{V}\Pi)$.
+  - Counterexample: [`exists_spd_modePerm_inv_exponent_ne`](Papers/arxiv_2609_34620/StageSystem.lean) exhibits a concrete $2 \times 2$ real symmetric positive-definite pencil ($\lambda_1^{(M)} = 3$, $\lambda_2^{(M)} = 1$) where $\operatorname{diag}_k((\lambda_k^{(M)})^{-1} I_{2s}) \operatorname{diag}_k(\tilde{Z}_{\lambda_k}) \neq (\mathcal{U}\Pi)^{\top} \mathcal{Z} (\mathcal{V}\Pi)$.
   - Repair: [`modePerm_transpose_mul_kroneckerWaveBlock_mul`](Papers/arxiv_2609_34620/StageSystem.lean) establishes $(\mathcal{U}\Pi)^{\top} \mathcal{Z} (\mathcal{V}\Pi) = \operatorname{diag}_k(\lambda_k^{(M)} I_{2s}) \operatorname{diag}_k(\tilde{Z}_{\lambda_k})$.
 
-### 3. Modal Similarity Orientation in Section 2 (`IRK_HyperbTAI.tex`, Eq. (13) and Eq. (14), lines 278–310)
+### 3. Stage-Modal Conjugation Orientation Following Eq. (13) (`IRK_HyperbTAI.tex`, lines 298, 310 (Eq. (14)), and 333)
 
-- **Compiled statement**: With $F_{\lambda} = \begin{bmatrix} \mathrm{i} & \lambda^{-1/2} \\ -\mathrm{i} & \lambda^{-1/2} \end{bmatrix}$ ($\lambda \neq 0$), Eq. (13) writes
+- **Compiled statement**: With $F_{\lambda} = \begin{bmatrix} \mathrm{i} & \lambda^{-1/2} \\ -\mathrm{i} & \lambda^{-1/2} \end{bmatrix}$ ($\lambda \neq 0$), Eq. (13) (lines 278–294) states
   $$\begin{bmatrix} \beta & \gamma \\ -\gamma \lambda & \beta \end{bmatrix} = F_{\lambda}^{-1} \begin{bmatrix} \beta + \mathrm{i}\gamma\sqrt{\lambda} & 0 \\ 0 & \beta - \mathrm{i}\gamma\sqrt{\lambda} \end{bmatrix} F_{\lambda},$$
-  and Eq. (14) writes $(\tilde{F}_{\lambda_k} \tilde{\Pi})^{-1} \tilde{Z}_{\lambda_k} \tilde{F}_{\lambda_k} \tilde{\Pi} = \operatorname{diag}(Z_{\lambda_k,+}, Z_{\lambda_k,-})$ with $\tilde{F}_{\lambda_k} = I_s \otimes F_{\lambda_k}$.
-- **Mathematical issue**: Direct multiplication gives
-  $$F_{\lambda} \begin{bmatrix} \beta & \gamma \\ -\gamma \lambda & \beta \end{bmatrix} F_{\lambda}^{-1} = \begin{bmatrix} \beta + \mathrm{i}\gamma\sqrt{\lambda} & 0 \\ 0 & \beta - \mathrm{i}\gamma\sqrt{\lambda} \end{bmatrix},$$
-  so the positions of $F_{\lambda}$ and $F_{\lambda}^{-1}$ are transposed relative to Eq. (13) and Eq. (14).
+  which is mathematically valid as written (proved in [`modeTransformTwo_mul_scalarWaveBlockTwo_mul_inv`](Papers/arxiv_2609_34620/SpectralReduction.lean) and [`scalarWaveBlockTwo_eq_inv_mul_scalarDiagTwo_mul`](Papers/arxiv_2609_34620/SpectralReduction.lean)). However, the subsequent unnumbered display (line 298), Eq. (14) (line 310), and the definition of $\mathcal{F}$ (line 333) write $\tilde{F}_{\lambda_k}^{-1} \tilde{Z}_{\lambda_k} \tilde{F}_{\lambda_k} = \hat{Z}_{\lambda_k}$, $(\tilde{F}_{\lambda_k} \tilde{\Pi})^{-1} \tilde{Z}_{\lambda_k} \tilde{F}_{\lambda_k} \tilde{\Pi} = \operatorname{diag}(Z_{\lambda_k,+}, Z_{\lambda_k,-})$, and $\mathcal{F} := \operatorname{diag}(\tilde{F}_{\lambda_1}\tilde{\Pi}, \dots, \tilde{F}_{\lambda_N}\tilde{\Pi})$ with $\tilde{F}_{\lambda_k} = I_s \otimes F_{\lambda_k}$.
+- **Mathematical issue**: Since Eq. (13) yields $\tilde{Z}_{\lambda_k} = \tilde{F}_{\lambda_k}^{-1} \hat{Z}_{\lambda_k} \tilde{F}_{\lambda_k}$, isolating the diagonal blocks requires conjugating with $\tilde{F}_{\lambda_k}$ on the left and $\tilde{F}_{\lambda_k}^{-1}$ on the right:
+  $$\tilde{F}_{\lambda_k} \tilde{Z}_{\lambda_k} \tilde{F}_{\lambda_k}^{-1} = \hat{Z}_{\lambda_k} \quad \text{and} \quad \tilde{\Pi}^{\top} \left( \tilde{F}_{\lambda_k} \tilde{Z}_{\lambda_k} \tilde{F}_{\lambda_k}^{-1} \right) \tilde{\Pi} = \operatorname{diag}(Z_{\lambda_k,+}, Z_{\lambda_k,-}),$$
+  so the positions of $\tilde{F}_{\lambda_k}$ and $\tilde{F}_{\lambda_k}^{-1}$ are transposed in line 298, Eq. (14) (line 310), and $\mathcal{F} := \operatorname{diag}(\tilde{F}_{\lambda_1}^{-1}\tilde{\Pi}, \dots, \tilde{F}_{\lambda_N}^{-1}\tilde{\Pi})$ (line 333).
 - **Counterexample and formalization**:
   - Counterexample: [`exists_tildeZBlock_printed_orientation_ne`](Papers/arxiv_2609_34620/SpectralReduction.lean) constructs a concrete $2$-stage witness ($\sigma = \mathrm{Fin}\,2$, $\lambda = 4$, $B = I_2$, $\Gamma = -I_2$) for which $\tilde{\Pi}^{\top} (\tilde{F}_{\lambda}^{-1} \tilde{Z}_{\lambda} \tilde{F}_{\lambda}) \tilde{\Pi} \neq \operatorname{diag}(Z_{\lambda,+}, Z_{\lambda,-})$.
-  - Repair: [`modeTransformTwo_mul_scalarWaveBlockTwo_mul_inv`](Papers/arxiv_2609_34620/SpectralReduction.lean), [`tildeZBlock_conj_eq_fromBlocks`](Papers/arxiv_2609_34620/SpectralReduction.lean), and [`tildeZBlock_eq_mul_fromBlocks_mul`](Papers/arxiv_2609_34620/SpectralReduction.lean) establish $\tilde{\Pi}^{\top} (\tilde{F}_{\lambda} \tilde{Z}_{\lambda} \tilde{F}_{\lambda}^{-1}) \tilde{\Pi} = \operatorname{diag}(Z_{\lambda,+}, Z_{\lambda,-})$ and $\tilde{Z}_{\lambda} = (\tilde{F}_{\lambda}^{-1} \tilde{\Pi}) \operatorname{diag}(Z_{\lambda,+}, Z_{\lambda,-}) (\tilde{\Pi}^{\top} \tilde{F}_{\lambda})$.
+  - Repair: [`modeTransformTwo_mul_scalarWaveBlockTwo_mul_inv`](Papers/arxiv_2609_34620/SpectralReduction.lean), [`scalarWaveBlockTwo_eq_inv_mul_scalarDiagTwo_mul`](Papers/arxiv_2609_34620/SpectralReduction.lean), [`tildeZBlock_conj_eq_fromBlocks`](Papers/arxiv_2609_34620/SpectralReduction.lean), and [`tildeZBlock_eq_mul_fromBlocks_mul`](Papers/arxiv_2609_34620/SpectralReduction.lean) establish both Eq. (13) as written and the corrected conjugation $\tilde{\Pi}^{\top} (\tilde{F}_{\lambda} \tilde{Z}_{\lambda} \tilde{F}_{\lambda}^{-1}) \tilde{\Pi} = \operatorname{diag}(Z_{\lambda,+}, Z_{\lambda,-})$ (similarity by $\tilde{F}_{\lambda}^{-1}\tilde{\Pi}$).
 
 ### 4. Eigenvector Count for Zero Stiffness Modes $\lambda_k = 0$ in Section 2 (`IRK_HyperbTAI.tex`, line 387)
 
@@ -74,14 +76,14 @@ The notes below record mathematical discrepancies identified in the compiled LaT
 - **Title**: *Spectral analysis of a class of IRK stage preconditioners for linear wave equations*
 - **Author(s)**: Michal Outrata, Aman Rani
 - **Copyright**: Copyright © 2026 Michal Outrata, Aman Rani (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2609.34620 (`arXiv:2609.34620`); arXiv math.NA (2026)
+- **Source**: https://arxiv.org/abs/2609.34620 (`arXiv:2609.34620v1`); arXiv math.NA (2026)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` are an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
 
 ## Overview & Module Map
 
-All declarations live inside `namespace Papers.arxiv_2609_34620` and are exported through the root umbrella module [`Papers/arxiv_2609_34620.lean`](Papers/arxiv_2609_34620/):
+All declarations live inside `namespace Papers.arxiv_2609_34620` across the modules under [`Papers/arxiv_2609_34620/`](Papers/arxiv_2609_34620/):
 
 | Module | Contents |
 |:--- |:--- |
@@ -90,10 +92,11 @@ All declarations live inside `namespace Papers.arxiv_2609_34620` and are exporte
 | [`Papers/arxiv_2609_34620/SpectralReduction.lean`](Papers/arxiv_2609_34620/SpectralReduction.lean) | Explicit similarity diagonalization of $2 \times 2$ wave blocks via $F_\lambda$, red-black block decoupling of $\tilde{Z}_\lambda$ into $Z_{\lambda,\pm}$, and global block similarity of $\mathcal{P}^{-1}\mathcal{T}$ to $\operatorname{diag}_k(X_{+\theta_k}, X_{-\theta_k})$ for invertible spatial pencils. |
 | [`Papers/arxiv_2609_34620/SingularModeJordan.lean`](Papers/arxiv_2609_34620/SingularModeJordan.lean) | Characteristic polynomial and spectrum of $\mathcal{P}^{-1}\mathcal{T}$, complex-conjugate eigenpair symmetry $X_{\bar{\theta}_k} = \overline{X_{\theta_k}}$ for real pencils and real IRK matrices, Jordan normal form and exact eigenspace dimension $2s - \operatorname{rank}(\tilde{A} - A)$ for zero stiffness modes $\lambda_k = 0$, and non-diagonalizability of $\mathcal{P}^{-1}\mathcal{T}$ whenever $\tilde{A} \neq A$ and $0 \in \sigma(E)$. |
 | [`Papers/arxiv_2609_34620/EigenbasisConditioning.lean`](Papers/arxiv_2609_34620/EigenbasisConditioning.lean) | Exact Euclidean operator norms $\Vert F_\lambda \Vert_2$ and $\Vert F_\lambda^{-1} \Vert_2$, spectral condition number $\kappa_2(F_\lambda)$, Kronecker and block-diagonal norm/conditioning identities, and the modal scaling bound $\mathrm{modalScalingFactor}(\lambda)$. |
-| [`Papers/arxiv_2609_34620/PreconditionedGMRES.lean`](Papers/arxiv_2609_34620/PreconditionedGMRES.lean) | Global eigenbasis matrix $\mathcal{S}$ when each $X_{\pm\theta_k}$ is diagonalizable, sharp condition-number bounds $\kappa_2(\mathcal{S})$, preconditioned GMRES residual bounds over $\sigma(\mathcal{P}^{-1}\mathcal{T})$ and $\partial\Omega$, and deflation of singular modes. |
-| [`Papers/arxiv_2609_34620/ParametricAsymptotics.lean`](Papers/arxiv_2609_34620/ParametricAsymptotics.lean) | Limit behavior of $T_\theta$, $P_\theta$, and $X_\theta$ as $\theta \to 0$ and $\theta \to \infty$, invertibility and uniform boundedness of $X_{\mathrm{i}\eta}$ along the imaginary axis $\eta \in \mathbb{R}$, and concrete $2$-stage Gauss–Legendre wave instantiations (block-diagonal, lower-diagonal, and TAI preconditioners on $1$D Dirichlet and Neumann wave discretizations). |
+| [`Papers/arxiv_2609_34620/PreconditionedGMRES.lean`](Papers/arxiv_2609_34620/PreconditionedGMRES.lean) | Global eigenbasis matrix $\mathcal{S}$ when each $X_{\pm\theta_k}$ is diagonalizable, sharp condition-number bounds $\kappa_2(\mathcal{S})$, preconditioned GMRES residual bounds over $\sigma(\mathcal{P}^{-1}\mathcal{T})$ and $\partial\Omega$, and Section 3 deflated regular-mode operator and conditioning bounds. |
+| [`Papers/arxiv_2609_34620/DeflatedGMRES.lean`](Papers/arxiv_2609_34620/DeflatedGMRES.lean) | Zero-padded regular-mode embedding `regularModeLift` and Section 3 invariant-subspace deflated GMRES residual bound directly on the full mixed-spectrum operator $\mathcal{P}^{-1}\mathcal{T}$ with general spatial eigenvector matrix $V$. |
+| [`Papers/arxiv_2609_34620/ParametricAsymptotics.lean`](Papers/arxiv_2609_34620/ParametricAsymptotics.lean) | Limit behavior of $T_\theta$, $P_\theta$, and $X_\theta$ as $\theta \to 0$ and $|\theta| \to \infty$, invertibility and uniform boundedness of $X_{\mathrm{i}\eta}$ along the imaginary axis $\eta \in \mathbb{R}$, and concrete $2$-stage Gauss–Legendre wave instantiations (block-diagonal, lower-diagonal, and TAI preconditioners on $1$D Dirichlet and Neumann wave discretizations). |
 
 ## Scope
 
-- **Scope**: All mathematical definitions, spectral reductions, Jordan-block structure theorems, eigenbasis conditioning bounds, preconditioned GMRES convergence estimates, asymptotic limits, and concrete $2$-stage Gauss–Legendre wave models in `arXiv:2609.34620` are formalized. Empirical numerical experiments and timing plots comparing external benchmark runs are outside the scope of formal theorem proving.
+- **Scope**: All mathematical definitions, spectral reductions, Jordan-block structure theorems, eigenbasis conditioning bounds, preconditioned GMRES convergence estimates, asymptotic limits, and concrete $2$-stage Gauss–Legendre wave models in `arXiv:2609.34620v1` are formalized. Empirical numerical experiments and timing plots comparing external benchmark runs are outside the scope of formal theorem proving.
 - **Formalization notes**: Six minor sign/factor discrepancies in Section 2 of the compiled preprint (`IRK_HyperbTAI.tex`), together with Lean 4 counterexamples and amended theorems, are documented in `## Formalization Notes`.

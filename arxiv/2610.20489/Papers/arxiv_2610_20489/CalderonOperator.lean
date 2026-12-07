@@ -20,7 +20,7 @@ import Mathlib.MeasureTheory.Function.ContinuousMapDense
 # The Weak-$L^2$ Principal-Value Calderón Commutator Operator and Corollary 9
 
 This module formalizes the weak-$L^2$ operator construction in Section 2.2 (lines 311–334) and
-**Corollary 9** (`cor:principle`, Section 5) of Hernández, Mateu, and Prat (`arXiv:2610.20489v1`):
+**Corollary 9** (`cor:principle`, Section 5) of Hernández, Mateu, and Prat (`arXiv:2610.20489v3`):
 
 * Density of $C_c^\infty(\mathbb{R})$ in $L^2(\mathbb{R})$ via smooth bump-function mollification
   (`exists_isTestFunction_approx_L2`) and Riesz representation of bounded bilinear forms on
@@ -36,7 +36,7 @@ This module formalizes the weak-$L^2$ operator construction in Section 2.2 (line
   \le \frac{C_{M_{\mathrm{bound}}}}{2\pi} \int_\Gamma \frac{|\lambda|^n}{d_\lambda}\,|d\lambda|.$$
 -/
 
-@[expose] public section
+public section
 
 open Filter MeasureTheory Metric Set Topology
 open scoped Convolution ENNReal NNReal RealInnerProductSpace

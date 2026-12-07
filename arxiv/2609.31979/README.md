@@ -1,20 +1,22 @@
 # A component-wise inequality for permutation matches
 
-Lean 4 formalization of Felipe Gonçalves, *A component-wise inequality for permutation matches* (`arXiv:2609.31979v3`), proved in Lean with standard axioms (`propext`, `Classical.choice`, `Quot.sound`).
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
+Lean 4 formalization of Felipe Gonçalves, *A component-wise inequality for permutation matches* (`arXiv:2609.31979v1`), proved in Lean with standard axioms (`propext`, `Classical.choice`, `Quot.sound`).
 
 ## Source & Attribution
 
 - **Title**: *A component-wise inequality for permutation matches*
 - **Author(s)**: Felipe Gonçalves
 - **Copyright**: Copyright © 2026 Felipe Gonçalves (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2609.31979 (`arXiv:2609.31979v3`); arXiv math.CA (2026)
+- **Source**: https://arxiv.org/abs/2609.31979 (`arXiv:2609.31979v1`); arXiv math.CA (2026)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion [Formalization Notes](#formalization-notes) files are an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
 
 ## Scope
 
-This formalization covers all definitions, theorems, corollaries, and proofs of the compiled paper (`arXiv:2609.31979v3`), including:
+This formalization covers all definitions, theorems, corollaries, and proofs of the compiled paper (`arXiv:2609.31979v1`), including:
 
 - Canonical words `t(n)`, permutation match counts `D_n(\pi)`, and match-count vectors `\mathscr{D}_n`;
 - The main component-wise majorization inequality (`\mathscr{D}_n^\downarrow \leq \mathscr{D}_m^\downarrow` whenever `n \prec_{\mathrm{maj}} m`), proved in full via the one-letter extension identity and Bangachev's balancing theorem for color-derangements (`PaperLib.Combinatorics.Derangements.AnagramMajorization` and `PaperLib.Combinatorics.Derangements.AnagramBalancing`);

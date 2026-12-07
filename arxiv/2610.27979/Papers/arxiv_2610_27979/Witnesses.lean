@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Lorenzo Bagnasacco, Daniel Burgarth,
    Vittorio Giovannetti, Kazuya Yuasa, "Fer expansion of driven spins: closed-form recursion and
-   no-go theorems for termination", arXiv:2610.27979 (v1), https://arxiv.org/abs/2610.27979.
+   no-go theorems for termination", arXiv:2610.27979 (v2), https://arxiv.org/abs/2610.27979.
    Original paper copyright (c) 2026 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -29,7 +29,7 @@ import TauCeti.Analysis.SpecialFunctions.SmoothTransition
 
 This module constructs concrete physical representations and sharpness witnesses for the
 closed-form $\mathfrak{su}(2)$ Fer recursion and no-go theorems in Bagnasacco, Burgarth,
-Giovannetti, and Yuasa (`arXiv:2610.27979v1`):
+Giovannetti, and Yuasa (`arXiv:2610.27979v2`):
 
 1. **Arbitrary-spin $\mathfrak{su}(2)$ representations (`spinGenerators`)**: for every
    $n \in \mathbb{N}$ (corresponding to spin $s = (n + 1)/2$ in Hilbert-space dimension

@@ -21,9 +21,8 @@ import Mathlib.Topology.Order.Compact
 /-!
 # Finite-Volume Discretization and Kronecker Linear Program for Young Measures
 
-Lean 4 formalization of Section 2.3 (`\label{sec-det-dis}`, Eqs. `\eqref{not}`,
-`\eqref{eq:constraint1}`, `\eqref{eq:mainLP}`, lines 395–513) and Appendix A.3 discrete
-Allen–Cahn finite-volume formulation (lines 1188–1204) of Shi Jin, Nana Liu,
+Lean 4 formalization of Section 2.3 (Eqs. (2.11), (2.14), (2.17), lines 395–513) and Appendix A.3
+discrete Allen–Cahn finite-volume formulation (lines 1188–1204) of Shi Jin, Nana Liu,
 Mária Lukáčová-Medviďová, and Yuhuan Yuan, *Quantum algorithms for Young measures --
 applications to nonlinear partial differential equations* (`arXiv:2604.11825v1`,
 `arXiv1.tex`):
@@ -33,7 +32,7 @@ applications to nonlinear partial differential equations* (`arXiv:2604.11825v1`,
    `maxRowColSparsity` with Kronecker and row-stacking `Matrix.nnz` identities.
 2. **Kronecker LP assembly and discrete Allen–Cahn formulation**: `jordanNilpotent`,
    `periodicPlusMatrix`, `dirPlusMatrix`, `dirMinusMatrix`, Lax–Friedrichs stencils,
-   `detSingleStep*` and `detAllStep*` (`\eqref{eq:mainLP}`), and `IsDiscreteAllenCahnTrajectory`.
+   `detSingleStep*` and `detAllStep*` (Eq. (2.17)), and `IsDiscreteAllenCahnTrajectory`.
 3. **Equivalence, `ℓ¹`-norm, `nnz`, sparsity, CFL feasibility, and Erratum 2**:
    `isPrimalFeasible_detAllStepMatrix_iff`, `detFeasible_l1Norm_eq`, `nnz` and
    `maxRowColSparsity` bounds, `cfl_exists_isPrimalFeasible_and_optimal`, and
@@ -41,26 +40,26 @@ applications to nonlinear partial differential equations* (`arXiv:2604.11825v1`,
 
 ## Main declarations
 
-- `Papers.«arxiv-2604.11825».SpaceGrid`, `Papers.«arxiv-2604.11825».PhaseGrid`,
-  `Papers.«arxiv-2604.11825».phaseCellAverage`, `Papers.«arxiv-2604.11825».maxRowColSparsity`.
-- `Papers.«arxiv-2604.11825».laxFriedrichsViscosity`,
-  `Papers.«arxiv-2604.11825».detSingleStepM`, `Papers.«arxiv-2604.11825».detAllStepMatrix`,
-  `Papers.«arxiv-2604.11825».detAllStepRHS`, `Papers.«arxiv-2604.11825».detAllStepXi`,
-  `Papers.«arxiv-2604.11825».IsDiscreteAllenCahnTrajectory`.
-- `Papers.«arxiv-2604.11825».isPrimalFeasible_detAllStepMatrix_iff`,
-  `Papers.«arxiv-2604.11825».detFeasible_l1Norm_eq`,
-  `Papers.«arxiv-2604.11825».nnz_detAllStepMatrix_le`,
-  `Papers.«arxiv-2604.11825».nnz_detAllStepMatrix_lt`,
-  `Papers.«arxiv-2604.11825».cfl_exists_isPrimalFeasible_and_optimal`,
-  `Papers.«arxiv-2604.11825».erratum2_multidim_stencil_and_nnz`.
+- `Papers.arxiv_2604_11825.SpaceGrid`, `Papers.arxiv_2604_11825.PhaseGrid`,
+  `Papers.arxiv_2604_11825.phaseCellAverage`, `Papers.arxiv_2604_11825.maxRowColSparsity`.
+- `Papers.arxiv_2604_11825.laxFriedrichsViscosity`,
+  `Papers.arxiv_2604_11825.detSingleStepM`, `Papers.arxiv_2604_11825.detAllStepMatrix`,
+  `Papers.arxiv_2604_11825.detAllStepRHS`, `Papers.arxiv_2604_11825.detAllStepXi`,
+  `Papers.arxiv_2604_11825.IsDiscreteAllenCahnTrajectory`.
+- `Papers.arxiv_2604_11825.isPrimalFeasible_detAllStepMatrix_iff`,
+  `Papers.arxiv_2604_11825.detFeasible_l1Norm_eq`,
+  `Papers.arxiv_2604_11825.nnz_detAllStepMatrix_le`,
+  `Papers.arxiv_2604_11825.nnz_detAllStepMatrix_lt`,
+  `Papers.arxiv_2604_11825.cfl_exists_isPrimalFeasible_and_optimal`,
+  `Papers.arxiv_2604_11825.erratum2_multidim_stencil_and_nnz`.
 
 ## Source correspondence
 
-- `\label{sec-det-dis}`, `\eqref{not}`, `\eqref{eq:constraint1}`, `\eqref{eq:mainLP}`
-  (lines 395–513): `phaseCellAverage`, `laxFriedrichsViscosity`, `detSingleStep*`, `detAllStep*`,
+- Section 2.3, Eqs. (2.11), (2.14), (2.17) (lines 395–513): `phaseCellAverage`,
+  `laxFriedrichsViscosity`, `detSingleStep*`, `detAllStep*`,
   `isPrimalFeasible_detAllStepMatrix_iff`, `detFeasible_l1Norm_eq`, `nnz_detAllStepMatrix_le`,
   `nnz_detAllStepMatrix_lt`.
-- `\label{sec:allencahn}` (lines 1188–1204): `allenCahnCellResidual`,
+- Appendix A.3 (lines 1188–1204): `allenCahnCellResidual`,
   `allenCahnStepObjective`, `IsDiscreteAllenCahnTrajectory`.
 
 See `README.md#formalization-notes` (Note 2) for the multidimensional central-stencil, initial-step
@@ -409,6 +408,11 @@ def dirJordanMatrix (d Nx : ℕ) (i : Fin d) : Matrix (SpaceGrid d Nx) (SpaceGri
   Matrix.of fun k k' ↦ ∏ m : Fin d,
     if m = i then jordanNilpotent Nx (k m) (k' m) else (1 : Matrix (Fin Nx) (Fin Nx) ℝ) (k m) (k' m)
 
+@[simp] theorem dirJordanMatrix_apply (d Nx : ℕ) (i : Fin d) (k k' : SpaceGrid d Nx) :
+    dirJordanMatrix d Nx i k k' = ∏ m : Fin d,
+      if m = i then jordanNilpotent Nx (k m) (k' m)
+      else (1 : Matrix (Fin Nx) (Fin Nx) ℝ) (k m) (k' m) := by rfl
+
 /-- Multi-dimensional directional periodic boundary matrix `\mathbb{R}^i_+`. -/
 def dirBoundaryPlusMatrix (d Nx : ℕ) (i : Fin d) : Matrix (SpaceGrid d Nx) (SpaceGrid d Nx) ℝ :=
   Matrix.of fun k k' ↦ ∏ m : Fin d,
@@ -601,7 +605,9 @@ theorem detSingleStepB_def {n Nξ : ℕ} (d Nx : ℕ) (uAvg : PhaseGrid n Nξ �
     detSingleStepB d Nx uAvg =
       (1 : Matrix (SpaceGrid d Nx) (SpaceGrid d Nx) ℝ) ⊗ₖ Matrix.of fun a l ↦ uAvg l a := by rfl
 
-/-- Single-step explicit Lax–Friedrichs transport-viscosity block `\widetilde{D}`. -/
+/-- Single-step explicit Lax–Friedrichs transport-viscosity block `\widetilde{D}` under periodic
+boundary conditions (see `detSingleStepDWithBoundary` in `FiniteVolumeBoundaryLP.lean` for the
+arbitrary boundary-matrix formulation `R` of Section 2.3). -/
 noncomputable def detSingleStepD {d n Nξ : ℕ} (Nx : ℕ) [NeZero Nx] (dt hx : ℝ)
     (uAvg : PhaseGrid n Nξ → Fin n → ℝ) (fAvg : PhaseGrid n Nξ → Fin n → Fin d → ℝ)
     (εVisc : PhaseGrid n Nξ → ℝ) :

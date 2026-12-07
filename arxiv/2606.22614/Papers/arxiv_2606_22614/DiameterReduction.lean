@@ -22,22 +22,22 @@ import Mathlib.Tactic.Ring
 /-!
 # Two-Row Extremal Diameter, Miura-Ori Bridges, and the `1 × 3` Counterexample
 
-This module completes the diameter formalization of `arXiv:2606.22614v1` under standard Lean
+This module completes the diameter formalization of `arXiv:2606.22614v2` under standard Lean
 axioms:
 
-1. **Two-row extremal upper bound and exact diameter** (`\label{prop:extremal-m2}`): an explicit
+1. **Two-row extremal upper bound and exact diameter** (Proposition 4.3): an explicit
    $2n$-cycle embedding `Papers.«arxiv-2606.22614».twoRowCycleEquiv` around
    $\mathrm{Fin}\,2 \times \mathrm{Fin}\,n$, vertex expansion of non-trivial sublevel sets on
    the $2n$-cycle, an arithmetic $+2$-step sum bound, and the exact diameter
    $\mathrm{diam}\,\mathrm{OFG}(M_{2,n}) = \lceil n^2 / 2 \rceil$ for $n \ge 2$.
-2. **Miura-ori flip-graph bridges** (`\label{eq:distformula}`, `\label{thm:diam}`,
-   `\label{prop:reduction}`, `\label{conj:slowestchain}`): whenever $(m \ge 2 \wedge n \ge 2)$
+2. **Miura-ori flip-graph bridges** (Equation (3), Theorem 4.1,
+   Proposition 4.2, Conjecture 4.6): whenever $(m \ge 2 \wedge n \ge 2)$
    or $m n \le 2$, lifting the distance formula, diameter lower bound, $1$-Lipschitz reduction,
    and conditional Slowest-Chain diameter equality directly to
    `OrigamiFlatFold.miuraOrigamiFlipGraph` (including real Euclidean angle specializations
    $(\theta, \pi - \theta)$ for $0 < \theta < \pi / 2$).
-3. **`1 × 3` strip counterexamples**: explicit refutations of `\label{eq:distformula}`,
-   `\label{thm:diam}`, and `\label{prop:reduction}` on the $1 \times 3$ strip, where
+3. **`1 × 3` strip counterexamples**: explicit refutations of Equation (3),
+   Theorem 4.1, and Proposition 4.2 on the $1 \times 3$ strip, where
    $\mathrm{OFG}(M_{1,3}) \cong K_4$ has diameter $1$ and distance $1$ between the standard
    gradient and its negation, while $D(1, 3) = 2$.
 
@@ -66,17 +66,17 @@ axioms:
 
 ## Source correspondence
 
-- `main.tex` (`arXiv:2606.22614v1`,
-  Section `\label{sec:diameter}`):
-  - `\label{eq:distformula}`: `dist_miuraOrigamiFlipGraph_eq_l1MedianDisp_halvedDiff`.
-  - `\label{thm:diam}`: `dist_miuraOrigamiFlipGraph_standard_neg`,
+- `main.tex` (`arXiv:2606.22614v2`,
+  Section 4):
+  - Equation (3): `dist_miuraOrigamiFlipGraph_eq_l1MedianDisp_halvedDiff`.
+  - Theorem 4.1: `dist_miuraOrigamiFlipGraph_standard_neg`,
     `diagDispSum_le_diam_miuraOrigamiFlipGraph`, `diagDispSum_le_diam_miuraOrigamiFlipGraph_real`.
-  - `\label{prop:reduction}`: `diam_miuraOrigamiFlipGraph_eq_sup_realizable`,
+  - Proposition 4.2: `diam_miuraOrigamiFlipGraph_eq_sup_realizable`,
     `diam_miuraOrigamiFlipGraph_le_maxLipschitzDisp`.
-  - `\label{prop:extremal-m2}`: `l1MedianDisp_le_two_row_bound`,
+  - Proposition 4.3: `l1MedianDisp_le_two_row_bound`,
     `diam_heightFlipGraph_two_left`, `diam_miuraOrigamiFlipGraph_two_left`,
     `diam_miuraOrigamiFlipGraph_real_two_left`.
-  - `\label{conj:slowestchain}`:
+  - Conjecture 4.6:
     `diam_miuraOrigamiFlipGraph_eq_diagDispSum_of_slowestChainConjecture`,
     `diam_miuraOrigamiFlipGraph_eq_diagDispSum_of_global_conjecture`,
     `diam_miuraOrigamiFlipGraph_real_eq_diagDispSum_of_slowestChainConjecture`,
@@ -654,7 +654,7 @@ theorem diam_heightFlipGraph_two_left {n : ℕ} (hn : 2 ≤ n) :
   · rw [← diagDispSum_two_left n]
     exact diagDispSum_le_diam_heightFlipGraph 2 n
 
-/-- **Two-row Miura-ori diameter** (`\label{prop:extremal-m2}`): for every ordered abelian group
+/-- **Two-row Miura-ori diameter** (Proposition 4.3): for every ordered abelian group
 `R` with $0 < \alpha_1 < \alpha_2$ and every $n \ge 2$,
 $\mathrm{diam}\,\mathrm{OFG}(M_{2,n}) = \lceil n^2 / 2 \rceil$. -/
 theorem diam_miuraOrigamiFlipGraph_two_left {R : Type*} [AddCommGroup R] [LinearOrder R]
@@ -675,7 +675,7 @@ end TwoRowCycleAndExtremalBound
 
 section MiuraOriDiameterBridges
 
-/-- **Miura-ori Distance Formula** (`\label{eq:distformula}`): when
+/-- **Miura-ori Distance Formula** (Equation (3)): when
 $(2 \le m \wedge 2 \le n) \vee m n \le 2$, shortest-path distance in `miuraOrigamiFlipGraph`
 equals `l1MedianDisp` of `halvedDiff` of the lifted height functions. -/
 theorem dist_miuraOrigamiFlipGraph_eq_l1MedianDisp_halvedDiff {R : Type*}
@@ -724,7 +724,7 @@ theorem dist_miuraOrigamiFlipGraph_standard_neg {R : Type*} [AddCommGroup R] [Li
     Equiv.apply_symm_apply, Equiv.apply_symm_apply]
   exact dist_heightFlipGraph_standard_neg m n
 
-/-- **Miura-ori Diameter Lower Bound** (`\label{thm:diam}`): when
+/-- **Miura-ori Diameter Lower Bound** (Theorem 4.1): when
 $(2 \le m \wedge 2 \le n) \vee m n \le 2$, `diagDispSum` $m$ $n$ bounds the diameter of
 `miuraOrigamiFlipGraph` from below. -/
 theorem diagDispSum_le_diam_miuraOrigamiFlipGraph {R : Type*} [AddCommGroup R] [LinearOrder R]
@@ -740,7 +740,7 @@ theorem diagDispSum_le_diam_miuraOrigamiFlipGraph_real {θ : ℝ}
     diagDispSum m n ≤ (miuraOrigamiFlipGraph θ (Real.pi - θ) m n).diam :=
   diagDispSum_le_diam_miuraOrigamiFlipGraph hθ₁ (by linarith) hmn
 
-/-- **Miura-ori Diameter as Supremum over Realizable Differences** (`\label{prop:reduction}`):
+/-- **Miura-ori Diameter as Supremum over Realizable Differences** (Proposition 4.2):
 when $(2 \le m \wedge 2 \le n) \vee m n \le 2$, the diameter of `miuraOrigamiFlipGraph` equals
 the supremum of `l1MedianDisp` over halved height differences of locally flat-foldable MV
 assignments. -/
@@ -768,7 +768,7 @@ theorem diam_miuraOrigamiFlipGraph_eq_sup_realizable {R : Type*} [AddCommGroup R
   · rintro ⟨f₁, f₂, rfl⟩
     exact ⟨miuraOriToHeightFn h1 h2 f₁.2, miuraOriToHeightFn h1 h2 f₂.2, rfl⟩
 
-/-- **Miura-ori Reduction Upper Bound** (`\label{prop:reduction}`): when
+/-- **Miura-ori Reduction Upper Bound** (Proposition 4.2): when
 $(2 \le m \wedge 2 \le n) \vee m n \le 2$, the diameter of `miuraOrigamiFlipGraph` is at most
 `maxLipschitzDisp` $m$ $n$. -/
 theorem diam_miuraOrigamiFlipGraph_le_maxLipschitzDisp {R : Type*} [AddCommGroup R]
@@ -778,7 +778,7 @@ theorem diam_miuraOrigamiFlipGraph_le_maxLipschitzDisp {R : Type*} [AddCommGroup
   rw [diam_miuraOrigamiFlipGraph_eq_heightFlipGraph h1 h2 m n hmn]
   exact diam_heightFlipGraph_le_maxLipschitzDisp m n
 
-/-- **Conditional Miura-ori Diameter Identity** (`\label{conj:slowestchain}`): assuming
+/-- **Conditional Miura-ori Diameter Identity** (Conjecture 4.6): assuming
 `SlowestChainConjectureFor` $(\max m\,n)$ $(\min m\,n)$ and $(2 \le m \wedge 2 \le n) \vee
 m n \le 2$, the diameter of `miuraOrigamiFlipGraph` equals `diagDispSum` $m$ $n$. -/
 theorem diam_miuraOrigamiFlipGraph_eq_diagDispSum_of_slowestChainConjecture {R : Type*}
@@ -789,7 +789,7 @@ theorem diam_miuraOrigamiFlipGraph_eq_diagDispSum_of_slowestChainConjecture {R :
   rw [diam_miuraOrigamiFlipGraph_eq_heightFlipGraph h1 h2 m n hmn]
   exact diam_heightFlipGraph_eq_diagDispSum_of_slowestChainConjecture hconj
 
-/-- **Global Conditional Miura-ori Diameter Theorem** (`\label{conj:slowestchain}`): assuming
+/-- **Global Conditional Miura-ori Diameter Theorem** (Conjecture 4.6): assuming
 `SlowestChainConjecture`, for all $m, n \ge 1$ with $(2 \le m \wedge 2 \le n) \vee m n \le 2$,
 the diameter of `miuraOrigamiFlipGraph` equals `diagDispSum` $m$ $n$. -/
 theorem diam_miuraOrigamiFlipGraph_eq_diagDispSum_of_global_conjecture {R : Type*}
@@ -832,7 +832,7 @@ theorem diagDispSum_one_three : diagDispSum 1 3 = 2 := by
     simp only [Fin.sum_univ_one, Fin.sum_univ_three, RectGridHeightFn.standard_apply]
     omega
 
-/-- **`1 × 3` Counterexample to `\label{thm:diam}`**: on the $1 \times 3$ strip,
+/-- **`1 × 3` Counterexample to Theorem 4.1**: on the $1 \times 3$ strip,
 `diagDispSum 1 3 = 2` strictly exceeds `(miuraOrigamiFlipGraph α₁ α₂ 1 3).diam = 1`. -/
 theorem not_diagDispSum_le_diam_miuraOrigamiFlipGraph_one_three {R : Type*}
     [AddCommGroup R] [LinearOrder R] (α₁ α₂ : R) :
@@ -887,7 +887,7 @@ theorem dist_miuraOrigamiFlipGraph_one_three_standard_neg {R : Type*}
   refine ⟨hdist, ?_⟩
   rw [hhalf, l1MedianDisp_neg, ← diagDispSum_def, diagDispSum_one_three]
 
-/-- **`1 × 3` Counterexample to `\label{eq:distformula}`**: there exist vertices $f_1, f_2$ of
+/-- **`1 × 3` Counterexample to Equation (3)**: there exist vertices $f_1, f_2$ of
 `miuraOrigamiFlipGraph α₁ α₂ 1 3` whose flip distance differs from the halved-difference
 $\ell_1$ median dispersion. -/
 theorem not_dist_miuraOrigamiFlipGraph_eq_l1MedianDisp_halvedDiff_one_three {R : Type*}
@@ -903,7 +903,7 @@ theorem not_dist_miuraOrigamiFlipGraph_eq_l1MedianDisp_halvedDiff_one_three {R :
     (miuraOriEquivHeightFn h1 h2 1 3).symm (-RectGridHeightFn.standard 1 3), ?_⟩
   omega
 
-/-- **`1 × 3` Counterexample to `\label{prop:reduction}`**: on the $1 \times 3$ strip, the
+/-- **`1 × 3` Counterexample to Proposition 4.2**: on the $1 \times 3$ strip, the
 diameter of `miuraOrigamiFlipGraph` is strictly smaller than the supremum of `l1MedianDisp`
 over realizable halved height differences. -/
 theorem not_diam_miuraOrigamiFlipGraph_eq_sup_realizable_one_three {R : Type*}

@@ -10,24 +10,26 @@ module
    authors is implied. See README.md.
 -/
 
+public import PaperLib.NumberTheory.ExponentialSum.ExponentPair
 public import PaperLib.NumberTheory.ExponentialSum.KusminLandau
 public import PaperLib.NumberTheory.ExponentialSum.VanDerCorput
 
 import Mathlib.Algebra.Order.Archimedean.Real.Basic
 import Mathlib.Analysis.Calculus.Deriv.MeanValue
+import Mathlib.Analysis.Complex.ExponentialBounds
 import Mathlib.Analysis.MeanInequalities
 import Mathlib.Analysis.SpecialFunctions.Log.Basic
 import Mathlib.Analysis.SpecialFunctions.Pow.Deriv
 
 /-!
-# Weyl–van der Corput $A$-Process and Non-Integer Power Phase Bounds
+# Weyl–van der Corput $A$-Process and Derivative-Scale Exponent Pairs
 
-Weyl–van der Corput $A$-process iteration on smooth derivative-scale phases
-(`CircleMethod.HasSmoothDerivScale`), yielding the Graham–Kolesnik exponent pairs
-$(\frac{1}{4Q - 2}, 1 - \frac{q + 1}{4Q - 2})$ ($Q = 2^q$) and exponential sum bounds for
-non-integer power phases $c x^{r_1}$ ($r_1 > 1$, $r_1 \notin \mathbb{N}$), supporting Lemma 3.3
-and Lemma 3.4 in Yuchen Ding and Liangxun Li, *On a conjecture
-on Romanoff type sumsets* (`arXiv:2606.06118`).
+Weyl–van der Corput $A$-process step for derivative-scale exponent pairs
+(`IsDerivScaleExponentPair`) on smooth derivative-scale phases (`HasSmoothDerivScaleAt`),
+covering both Graham–Kolesnik $s$-monomial phases (`IsDerivScaleExponentPair.to_isExponentPair`)
+and non-integer power phases $c x^{r_1}$ ($r_1 > 1$, $r_1 \notin \mathbb{N}$), supporting
+Lemma 3.4 and Lemma 3.5 in Yuchen Ding and Liangxun Li, *On a conjecture on Romanoff type
+sumsets* (`arXiv:2606.06118v2`).
 
 ## Main declarations
 
@@ -35,21 +37,25 @@ on Romanoff type sumsets* (`arXiv:2606.06118`).
   condition on $[B, B + h]$ closed under Weyl forward differencing.
 - `Papers.arxiv_2606_06118.hasSmoothDerivScaleAt_const_mul_rpow_of_not_nat`: verification of
   `HasSmoothDerivScaleAt` for $x \mapsto c x^{r_1}$ when $r_1 > 1$ is not a natural number.
-- `Papers.arxiv_2606_06118.norm_sum_stdExp_le_aProcess`: $q$-fold Weyl–van der Corput $A$-process
-  exponential sum bound with exponents $\kappa_q = \frac{1}{4 \cdot 2^q - 2}$ and
+- `Papers.arxiv_2606_06118.IsDerivScaleExponentPair`: exponent-pair predicate on
+  `HasSmoothDerivScaleAt`, with base pairs `(0, 1)`, `(1 / 2, 1 / 2)`, $A$-process closure
+  (`IsDerivScaleExponentPair.aProcess`), $q$-fold family `isDerivScaleExponentPair_aProcess_pow`,
+  and bridge `IsDerivScaleExponentPair.to_isExponentPair` to `CircleMethod.IsExponentPair`.
+- `Papers.arxiv_2606_06118.norm_sum_stdExp_le_aProcess`: exact $q$-fold Weyl–van der Corput
+  $A$-process exponential sum bound with exponents $\kappa_q = \frac{1}{4 \cdot 2^q - 2}$ and
   $\lambda_q = 1 - \frac{q + 1}{4 \cdot 2^q - 2}$.
 
 ## Source correspondence
 
 - `Ding-Li.tex`:
-  - Lemma 3.3 (`\label{lem-3}`, lines 390–396) and Lemma 3.4 (`\label{lem-4}`, lines 496–504).
+  - Lemma 3.4 (`Ding-Li.tex:390-396`) and Lemma 3.5 (`Ding-Li.tex:400-505`).
 
 ## Formalization Notes
 
 None.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2606_06118
 
@@ -59,6 +65,7 @@ section AProcess
 
 /-- Smooth derivative-scale condition on $[B, B + h]$ with $C^\infty$ regularity on an open
 neighborhood of every point of $[B, B + h]$. -/
+@[expose]
 def HasSmoothDerivScaleAt (g : ℝ → ℝ) (B h A : ℝ) (c₁ c₂ : ℕ → ℝ) : Prop :=
   (∀ x ∈ Set.Icc B (B + h), ContDiffAt ℝ ⊤ g x) ∧
     ∀ j : ℕ, 1 ≤ j → 0 < c₁ j ∧ c₁ j ≤ c₂ j ∧
@@ -455,17 +462,17 @@ private lemma norm_sum_stdExp_le_kusmin_small_A {g : ℝ → ℝ} {B h A : ℝ}
           rw [iteratedDeriv_neg]; linarith [hneg x hx]
   linarith
 
-private lemma aProcess_offDiag_term {ε C_ih κ lam B h A : ℝ} {c₁ c₂ : ℕ → ℝ} {g : ℝ → ℝ}
+private lemma aProcess_offDiag_term {C_ih κ lam B h A : ℝ} {c₁ c₂ : ℕ → ℝ} {g : ℝ → ℝ}
     (hC_ih_pos : 0 < C_ih) (hB : 1 ≤ B) (hh1 : 1 ≤ h) (hhB : h ≤ B) (hA : 0 < A)
     (hscale : HasSmoothDerivScaleAt g B h A c₁ c₂)
     (h_ih : ∀ {B' h' A' : ℝ} {g' : ℝ → ℝ},
       1 ≤ B' → 1 ≤ h' → h' ≤ B' → 0 < A' →
         HasSmoothDerivScaleAt g' B' h' A' (fun j ↦ c₁ (j + 1)) (fun j ↦ c₂ (j + 1)) →
           ‖∑ n ∈ Finset.Ioc ⌊B'⌋₊ ⌊B' + h'⌋₊, CircleMethod.stdExp (g' n)‖ ≤
-            C_ih * (A' ^ κ * B' ^ (lam + ε) + A'⁻¹))
+            C_ih * (A' ^ κ * B' ^ lam + A'⁻¹))
     {r : ℕ} (hr1 : 1 ≤ r) :
     ‖∑ m ∈ Finset.Ioc ⌊B⌋₊ (⌊B + h⌋₊ - r), CircleMethod.stdExp (g (m + r) - g m)‖ ≤
-      C_ih * ((r : ℝ) ^ κ * (A ^ κ * B ^ (lam - κ + ε)) + (B / A) * (r : ℝ)⁻¹) +
+      C_ih * ((r : ℝ) ^ κ * (A ^ κ * B ^ (lam - κ)) + (B / A) * (r : ℝ)⁻¹) +
         if r = ⌊h⌋₊ then 1 else 0 := by
   have hB_pos : 0 < B := by linarith
   have hr_pos : (0 : ℝ) < (r : ℝ) := by exact_mod_cast hr1
@@ -488,7 +495,7 @@ private lemma aProcess_offDiag_term {ε C_ih κ lam B h A : ℝ} {c₁ c₂ : �
           _ = ((Finset.Ioc ⌊B⌋₊ (⌊B + h⌋₊ - r)).card : ℝ) := by simp [CircleMethod.norm_stdExp]
           _ ≤ 1 := by exact_mod_cast hcard1
       have hnonneg :
-          0 ≤ C_ih * ((r : ℝ) ^ κ * (A ^ κ * B ^ (lam - κ + ε)) + (B / A) * (r : ℝ)⁻¹) := by
+          0 ≤ C_ih * ((r : ℝ) ^ κ * (A ^ κ * B ^ (lam - κ)) + (B / A) * (r : ℝ)⁻¹) := by
         positivity
       linarith
     · have hr_gt : ⌊h⌋₊ < r := by
@@ -514,14 +521,14 @@ private lemma aProcess_offDiag_term {ε C_ih κ lam B h A : ℝ} {c₁ c₂ : �
     rw [hfl_eq]
     have hih_r := h_ih hB hhr (by linarith) (by positivity)
       (hscale.fwdDiff hB hA hr1 (by linarith))
-    have hpow_eq : ((r : ℝ) * A / B) ^ κ * B ^ (lam + ε) =
-        (r : ℝ) ^ κ * (A ^ κ * B ^ (lam - κ + ε)) := by
+    have hpow_eq : ((r : ℝ) * A / B) ^ κ * B ^ lam =
+        (r : ℝ) ^ κ * (A ^ κ * B ^ (lam - κ)) := by
       rw [div_eq_mul_inv, Real.mul_rpow (by positivity) (by positivity),
         Real.mul_rpow hr_pos.le hA.le, Real.inv_rpow hB_pos.le]
-      calc (r : ℝ) ^ κ * A ^ κ * (B ^ κ)⁻¹ * B ^ (lam + ε)
-          = (r : ℝ) ^ κ * (A ^ κ * (B ^ (-κ) * B ^ (lam + ε))) := by
+      calc (r : ℝ) ^ κ * A ^ κ * (B ^ κ)⁻¹ * B ^ lam
+          = (r : ℝ) ^ κ * (A ^ κ * (B ^ (-κ) * B ^ lam)) := by
               rw [Real.rpow_neg hB_pos.le]; ring
-        _ = (r : ℝ) ^ κ * (A ^ κ * B ^ (lam - κ + ε)) := by
+        _ = (r : ℝ) ^ κ * (A ^ κ * B ^ (lam - κ)) := by
               rw [← Real.rpow_add hB_pos]; congr 3; ring
     have hinv_eq : ((r : ℝ) * A / B)⁻¹ = (B / A) * (r : ℝ)⁻¹ := by
       field_simp [hr_pos.ne', hA.ne', hB_pos.ne']
@@ -529,54 +536,30 @@ private lemma aProcess_offDiag_term {ε C_ih κ lam B h A : ℝ} {c₁ c₂ : �
     have h0_le : 0 ≤ (if r = ⌊h⌋₊ then (1 : ℝ) else 0) := by split_ifs <;> norm_num
     linarith
 
-private lemma inv_le_rpow_sub_rpow {η : ℝ} (hη_pos : 0 < η) (hη_le_half : η ≤ 1 / 2)
-    (r : ℕ) (hr1 : 1 ≤ r) :
-    (r : ℝ)⁻¹ ≤ (2 / η) * (((r + 1 : ℕ) : ℝ) ^ η - (r : ℝ) ^ η) := by
-  have hr_pos : (0 : ℝ) < (r : ℝ) := by exact_mod_cast hr1
-  have hr_ge1 : (1 : ℝ) ≤ (r : ℝ) := by exact_mod_cast hr1
-  let u : ℝ := (r : ℝ)⁻¹
-  have hu_nn : 0 ≤ u := by positivity
-  have hu_le1 : u ≤ 1 := inv_le_one_of_one_le₀ hr_ge1
-  let t : ℝ := u / (1 + u)
-  have ht_nn : 0 ≤ t := by positivity
-  have ht_le_half : t ≤ 1 / 2 := by
-    dsimp [t]; rw [div_le_div_iff₀ (by linarith) two_pos]; linarith
-  have hu_half_le_t : u / 2 ≤ t := by
-    dsimp [t]; rw [div_le_div_iff₀ two_pos (by linarith)]; nlinarith
-  have hgm := Real.geom_mean_le_arith_mean2_weighted hη_pos.le (by linarith : 0 ≤ 1 - η)
-    (by linarith : 0 ≤ 1 - t) zero_le_one (by ring : η + (1 - η) = 1)
-  rw [Real.one_rpow, mul_one] at hgm
-  have hrpow_η : (1 - t) ^ η ≤ 1 - η * t := by linarith
-  have h1u_inv : 1 - t = (1 + u)⁻¹ := by
-    dsimp [t]; field_simp [show 1 + u ≠ 0 by linarith]; ring
-  rw [h1u_inv, Real.inv_rpow (by linarith)] at hrpow_η
-  have h1u_ge1 : (1 : ℝ) ≤ (1 + u) ^ η := Real.one_le_rpow (by linarith) hη_pos.le
-  have hmul1 : (1 : ℝ) ≤ (1 + u) ^ η * (1 - η * t) := by
-    calc (1 : ℝ) = (1 + u) ^ η * ((1 + u) ^ η)⁻¹ :=
-          (mul_inv_cancel₀ (by positivity)).symm
-      _ ≤ (1 + u) ^ η * (1 - η * t) :=
-          mul_le_mul_of_nonneg_left hrpow_η (by positivity)
-  have h1u_diff : (η / 2) * u ≤ (1 + u) ^ η - 1 := by
-    have hηt_nn : 0 ≤ η * t := mul_nonneg hη_pos.le ht_nn
-    have : (1 + u) ^ η * (1 - η * t) ≤ (1 + u) ^ η - η * t := by nlinarith
-    nlinarith
-  have hnext : ((r + 1 : ℕ) : ℝ) ^ η - (r : ℝ) ^ η =
-      (r : ℝ) ^ η * ((1 + u) ^ η - 1) := by
-    have h1 : ((r + 1 : ℕ) : ℝ) = (r : ℝ) * (1 + u) := by
-      dsimp [u]; push_cast; field_simp [hr_pos.ne']
-    rw [h1, Real.mul_rpow hr_pos.le (by linarith)]
-    ring
-  have hrη_ge1 : (1 : ℝ) ≤ (r : ℝ) ^ η := Real.one_le_rpow hr_ge1 hη_pos.le
-  rw [hnext, div_mul_eq_mul_div, le_div_iff₀ hη_pos]
-  have : (η / 2) * u ≤ (r : ℝ) ^ η * ((1 + u) ^ η - 1) := by nlinarith
-  dsimp [u] at this; linarith
+private lemma sum_Ico_inv_le_one_add_log {H : ℕ} (hH : 1 ≤ H) :
+    (∑ r ∈ Finset.Ico 1 H, (r : ℝ)⁻¹) ≤ 1 + Real.log (H : ℝ) := by
+  have hIcc : ∀ n : ℕ, 1 ≤ n →
+      (∑ r ∈ Finset.Icc 1 n, (r : ℝ)⁻¹) ≤ 1 + Real.log (n : ℝ) := by
+    intro n hn
+    induction n, hn using Nat.le_induction with
+    | base => simp
+    | succ k hk ih =>
+      rw [Finset.sum_Icc_succ_top (by omega)]
+      have hk_pos : (0 : ℝ) < (k : ℝ) := by exact_mod_cast hk
+      have hk1_pos : (0 : ℝ) < ((k + 1 : ℕ) : ℝ) := by positivity
+      have hlog := Real.log_le_sub_one_of_pos (div_pos hk_pos hk1_pos)
+      rw [Real.log_div hk_pos.ne' hk1_pos.ne'] at hlog
+      have hdiff : (k : ℝ) / ((k + 1 : ℕ) : ℝ) - 1 = -((k + 1 : ℕ) : ℝ)⁻¹ := by
+        push_cast; field_simp [hk1_pos.ne']; ring
+      linarith
+  exact (Finset.sum_le_sum_of_subset_of_nonneg Finset.Ico_subset_Icc_self
+    fun _ _ _ ↦ by positivity).trans (hIcc H hH)
 
-private lemma aProcess_huge_A_sq_bound {A B κ lam κ' lam' ε : ℝ}
-    (hB : 1 ≤ B) (hA : 0 < A) (hε : 0 < ε)
-    (hκ_pos : 0 < κ)
+private lemma aProcess_huge_A_sq_bound {A B κ lam κ' lam' : ℝ}
+    (hB : 1 ≤ B) (hA : 0 < A) (hκ_pos : 0 < κ)
     (hκ_step : 2 * κ' = κ / (1 + κ)) (hlam_step : 2 * lam' = (κ + lam + 1) / (1 + κ))
     (hA_huge : B ^ ((1 + κ - lam) / κ) ≤ A) :
-    B ^ 2 ≤ (A ^ κ' * B ^ (lam' + ε)) ^ 2 := by
+    B ^ 2 ≤ (A ^ κ' * B ^ lam') ^ 2 := by
   have hB_pos : 0 < B := by linarith
   have hA_pow : B ^ (1 + κ - lam) ≤ A ^ κ := by
     calc B ^ (1 + κ - lam) = (B ^ ((1 + κ - lam) / κ)) ^ κ := by
@@ -594,51 +577,125 @@ private lemma aProcess_huge_A_sq_bound {A B κ lam κ' lam' ε : ℝ}
           rw [← Real.rpow_add hB_pos]; congr 2; ring
       _ ≤ A ^ κ * B ^ (κ + lam + 1) :=
           mul_le_mul_of_nonneg_right hA_pow (by positivity)
-  have hstep2 : B ^ 2 ≤ (A ^ κ' * B ^ lam') ^ 2 := by
-    have hexp2 : 2 * (1 + κ) * (1 / (1 + κ)) = (2 : ℝ) := by
-      field_simp [show 1 + κ ≠ 0 by positivity]
-    have hAB_nn : 0 ≤ A ^ κ' * B ^ lam' :=
-      mul_nonneg (Real.rpow_nonneg hA.le κ') (Real.rpow_nonneg hB_pos.le lam')
-    have hpow_B : (B ^ (2 * (1 + κ))) ^ (1 / (1 + κ)) = B ^ (2 : ℝ) := by
-      rw [← Real.rpow_mul hB_pos.le, hexp2]
-    have hpow_AB : ((A ^ κ' * B ^ lam') ^ (2 * (1 + κ))) ^ (1 / (1 + κ)) =
-        (A ^ κ' * B ^ lam') ^ (2 : ℝ) := by
-      rw [← Real.rpow_mul hAB_nn, hexp2]
-    have hrpow_le : (B ^ (2 * (1 + κ))) ^ (1 / (1 + κ)) ≤
-        ((A ^ κ' * B ^ lam') ^ (2 * (1 + κ))) ^ (1 / (1 + κ)) :=
-      Real.rpow_le_rpow (Real.rpow_nonneg hB_pos.le (2 * (1 + κ))) hstep1
-        (div_nonneg zero_le_one (by linarith))
-    rw [hpow_B, hpow_AB] at hrpow_le
-    rwa [show (2 : ℝ) = ((2 : ℕ) : ℝ) by norm_num,
-      Real.rpow_natCast, Real.rpow_natCast] at hrpow_le
-  have hBlam_le : B ^ lam' ≤ B ^ (lam' + ε) :=
-    Real.rpow_le_rpow_of_exponent_le hB (by linarith)
-  exact hstep2.trans
-    (pow_le_pow_left₀
-      (mul_nonneg (Real.rpow_nonneg hA.le κ') (Real.rpow_nonneg hB_pos.le lam'))
-      (mul_le_mul_of_nonneg_left hBlam_le (Real.rpow_nonneg hA.le κ')) 2)
+  have hexp2 : 2 * (1 + κ) * (1 / (1 + κ)) = (2 : ℝ) := by
+    field_simp [show 1 + κ ≠ 0 by positivity]
+  have hAB_nn : 0 ≤ A ^ κ' * B ^ lam' :=
+    mul_nonneg (Real.rpow_nonneg hA.le κ') (Real.rpow_nonneg hB_pos.le lam')
+  have hpow_B : (B ^ (2 * (1 + κ))) ^ (1 / (1 + κ)) = B ^ (2 : ℝ) := by
+    rw [← Real.rpow_mul hB_pos.le, hexp2]
+  have hpow_AB : ((A ^ κ' * B ^ lam') ^ (2 * (1 + κ))) ^ (1 / (1 + κ)) =
+      (A ^ κ' * B ^ lam') ^ (2 : ℝ) := by
+    rw [← Real.rpow_mul hAB_nn, hexp2]
+  have hrpow_le : (B ^ (2 * (1 + κ))) ^ (1 / (1 + κ)) ≤
+      ((A ^ κ' * B ^ lam') ^ (2 * (1 + κ))) ^ (1 / (1 + κ)) :=
+    Real.rpow_le_rpow (Real.rpow_nonneg hB_pos.le (2 * (1 + κ))) hstep1
+      (div_nonneg zero_le_one (by linarith))
+  rw [hpow_B, hpow_AB] at hrpow_le
+  rwa [show (2 : ℝ) = ((2 : ℕ) : ℝ) by norm_num,
+    Real.rpow_natCast, Real.rpow_natCast] at hrpow_le
 
 private lemma norm_sum_stdExp_le_aProcess_medium_A
-    {ε C_ih κ lam κ' lam' η K_A C_sq B h A : ℝ} {c₁ c₂ : ℕ → ℝ} {g : ℝ → ℝ}
+    {C_ih κ lam κ' lam' K_A M_log C_tot B h A : ℝ} {c₁ c₂ : ℕ → ℝ} {g : ℝ → ℝ}
     (hC_ih_pos : 0 < C_ih) (hB : 1 ≤ B) (hh1 : 1 ≤ h) (hhB : h ≤ B) (hA : 0 < A)
     (hscale : HasSmoothDerivScaleAt g B h A c₁ c₂)
     (h_ih : ∀ {B' h' A' : ℝ} {g' : ℝ → ℝ},
       1 ≤ B' → 1 ≤ h' → h' ≤ B' → 0 < A' →
         HasSmoothDerivScaleAt g' B' h' A' (fun j ↦ c₁ (j + 1)) (fun j ↦ c₂ (j + 1)) →
           ‖∑ n ∈ Finset.Ioc ⌊B'⌋₊ ⌊B' + h'⌋₊, CircleMethod.stdExp (g' n)‖ ≤
-            C_ih * (A' ^ κ * B' ^ (lam + ε) + A'⁻¹))
-    (hκ_pos : 0 < κ) (hκ'_pos : 0 < κ')
+            C_ih * (A' ^ κ * B' ^ lam + A'⁻¹))
+    (hκ_pos : 0 < κ) (hlam_half : 1 / 2 ≤ lam) (_hlam_le1 : lam ≤ 1)
     (hκ_step : 2 * κ' = κ / (1 + κ)) (hlam_step : 2 * lam' = (κ + lam + 1) / (1 + κ))
-    (hη_pos : 0 < η) (hη_le_half : η ≤ 1 / 2) (hη_le_eps : η ≤ ε / 2)
     (hKA_ge1 : 1 ≤ K_A) (hA_inv_le : A⁻¹ ≤ K_A)
-    (hC_sq_def : C_sq = (3 + 1 / c₁ 1) ^ 2 + 24 * K_A ^ 3 + 24 * C_ih * K_A ^ 3 * (1 + 1 / η))
-    (hlam_nn : 0 ≤ lam) (h1kl_pos : 0 < 1 + κ - lam)
+    (hM_log_def : M_log = 2 * (1 + Real.log K_A) + 1)
+    (hC_tot_ge_half :
+      ((18 * c₂ 2 + 112 * c₂ 1) / Real.sqrt (c₁ 2) + 1 / c₁ 1 + 3) *
+        max ((M_log * (2 * Real.sqrt 2)) ^ (1 / (2 * (1 + κ)))) 1 ≤ C_tot)
+    (hC_tot_ge_sq : (4 + K_A) * (4 * C_ih + 4) + 1 ≤ C_tot)
     (hA_huge : A < B ^ ((1 + κ - lam) / κ)) :
     ‖∑ n ∈ Finset.Ioc ⌊B⌋₊ ⌊B + h⌋₊, CircleMethod.stdExp (g n)‖ ≤
-      (C_sq + 1) * (A ^ κ' * B ^ (lam' + ε) + A⁻¹) := by
+      C_tot * (A ^ κ' * B ^ lam' + A⁻¹) := by
   have hB_pos : 0 < B := by linarith
-  have hε : 0 < ε := by linarith
-  obtain ⟨hc1_1_pos, _, _⟩ := hscale.2 1 le_rfl
+  obtain ⟨hc1_1_pos, hc1_le_c2_1, _⟩ := hscale.2 1 le_rfl
+  obtain ⟨hc1_2_pos, hc1_le_c2_2, _⟩ := hscale.2 2 (by decide)
+  have hc2_1_pos : 0 < c₂ 1 := lt_of_lt_of_le hc1_1_pos hc1_le_c2_1
+  have hc2_2_pos : 0 < c₂ 2 := lt_of_lt_of_le hc1_2_pos hc1_le_c2_2
+  have hM_log_pos : 0 < M_log := by
+    rw [hM_log_def]; have : 0 ≤ Real.log K_A := Real.log_nonneg hKA_ge1; linarith
+  by_cases hA_log : A ≤ M_log * Real.log (2 * B)
+  · have hhalf := CircleMethod.norm_sum_stdExp_le_half_half_of_hasSmoothDerivScale
+      hB hh1 hhB hA hscale.hasSmoothDerivScale
+    let C₀ := (18 * c₂ 2 + 112 * c₂ 1) / Real.sqrt (c₁ 2) + 1 / c₁ 1 + 3
+    have hC₀_pos : 0 < C₀ := by dsimp [C₀]; positivity
+    have hlog2B : Real.log (2 * B) ≤ 2 * Real.sqrt 2 * B ^ (1 / 2 : ℝ) := by
+      have h1 : Real.log ((2 * B) ^ (1 / 2 : ℝ)) ≤ (2 * B) ^ (1 / 2 : ℝ) :=
+        (Real.log_le_sub_one_of_pos (Real.rpow_pos_of_pos (by linarith) _)).trans (by linarith)
+      rw [Real.log_rpow (by linarith), Real.mul_rpow zero_le_two hB_pos.le,
+        ← Real.sqrt_eq_rpow 2] at h1
+      linarith
+    have hA_le_Bhalf : A ≤ (M_log * (2 * Real.sqrt 2)) * B ^ (1 / 2 : ℝ) := by
+      calc A ≤ M_log * Real.log (2 * B) := hA_log
+        _ ≤ M_log * (2 * Real.sqrt 2 * B ^ (1 / 2 : ℝ)) :=
+            mul_le_mul_of_nonneg_left hlog2B hM_log_pos.le
+        _ = (M_log * (2 * Real.sqrt 2)) * B ^ (1 / 2 : ℝ) := by ring
+    have hexp_pos : 0 < 1 / (2 * (1 + κ)) := by positivity
+    have hA_rpow : A ^ (1 / (2 * (1 + κ))) ≤
+        (M_log * (2 * Real.sqrt 2)) ^ (1 / (2 * (1 + κ))) * B ^ (1 / (4 * (1 + κ))) := by
+      calc A ^ (1 / (2 * (1 + κ)))
+          ≤ ((M_log * (2 * Real.sqrt 2)) * B ^ (1 / 2 : ℝ)) ^ (1 / (2 * (1 + κ))) :=
+            Real.rpow_le_rpow hA.le hA_le_Bhalf hexp_pos.le
+        _ = (M_log * (2 * Real.sqrt 2)) ^ (1 / (2 * (1 + κ))) *
+              (B ^ (1 / 2 : ℝ)) ^ (1 / (2 * (1 + κ))) :=
+            Real.mul_rpow (by positivity) (by positivity)
+        _ = (M_log * (2 * Real.sqrt 2)) ^ (1 / (2 * (1 + κ))) * B ^ (1 / (4 * (1 + κ))) := by
+            rw [← Real.rpow_mul hB_pos.le]; congr 2
+            field_simp [show 1 + κ ≠ 0 by positivity]; ring
+    have hlam_diff : 1 / (4 * (1 + κ)) ≤ lam' - 1 / 2 := by
+      have hlam'_eq : lam' = (κ + lam + 1) / (2 * (1 + κ)) := by
+        linarith [hlam_step, show 2 * ((κ + lam + 1) / (2 * (1 + κ))) = (κ + lam + 1) / (1 + κ) by
+          field_simp [show 1 + κ ≠ 0 by positivity]]
+      rw [hlam'_eq, show (κ + lam + 1) / (2 * (1 + κ)) - 1 / 2 = lam / (2 * (1 + κ)) by
+        field_simp [show 1 + κ ≠ 0 by positivity]; ring]
+      rw [show 1 / (4 * (1 + κ)) = (1 / 2) / (2 * (1 + κ)) by
+        field_simp [show 1 + κ ≠ 0 by positivity]; ring]
+      exact div_le_div_of_nonneg_right hlam_half (by positivity)
+    have hB_rpow : B ^ (1 / (4 * (1 + κ))) ≤ B ^ (lam' - 1 / 2) :=
+      Real.rpow_le_rpow_of_exponent_le hB hlam_diff
+    have hAB_half : A ^ (1 / 2 : ℝ) * B ^ (1 / 2 : ℝ) ≤
+        max ((M_log * (2 * Real.sqrt 2)) ^ (1 / (2 * (1 + κ)))) 1 * (A ^ κ' * B ^ lam') := by
+      have hκ'_id : κ' + 1 / (2 * (1 + κ)) = 1 / 2 := by
+        have : κ' = κ / (2 * (1 + κ)) := by
+          linarith [hκ_step, show 2 * (κ / (2 * (1 + κ))) = κ / (1 + κ) by
+            field_simp [show 1 + κ ≠ 0 by positivity]]
+        rw [this]; field_simp [show 1 + κ ≠ 0 by positivity]; ring
+      have hA_split : A ^ (1 / 2 : ℝ) = A ^ κ' * A ^ (1 / (2 * (1 + κ))) := by
+        rw [← Real.rpow_add hA, hκ'_id]
+      have hB_split : B ^ (1 / 2 : ℝ) * B ^ (lam' - 1 / 2) = B ^ lam' := by
+        rw [← Real.rpow_add hB_pos]; congr 1; ring
+      calc A ^ (1 / 2 : ℝ) * B ^ (1 / 2 : ℝ)
+          = (A ^ κ' * A ^ (1 / (2 * (1 + κ)))) * B ^ (1 / 2 : ℝ) := by rw [hA_split]
+        _ ≤ (A ^ κ' * ((M_log * (2 * Real.sqrt 2)) ^ (1 / (2 * (1 + κ))) *
+              B ^ (lam' - 1 / 2))) * B ^ (1 / 2 : ℝ) := by
+            have h1 : A ^ (1 / (2 * (1 + κ))) ≤
+                (M_log * (2 * Real.sqrt 2)) ^ (1 / (2 * (1 + κ))) * B ^ (lam' - 1 / 2) :=
+              hA_rpow.trans (mul_le_mul_of_nonneg_left hB_rpow (by positivity))
+            gcongr
+        _ = (M_log * (2 * Real.sqrt 2)) ^ (1 / (2 * (1 + κ))) *
+              (A ^ κ' * (B ^ (1 / 2 : ℝ) * B ^ (lam' - 1 / 2))) := by ring
+        _ = (M_log * (2 * Real.sqrt 2)) ^ (1 / (2 * (1 + κ))) * (A ^ κ' * B ^ lam') := by
+            rw [hB_split]
+        _ ≤ max ((M_log * (2 * Real.sqrt 2)) ^ (1 / (2 * (1 + κ)))) 1 * (A ^ κ' * B ^ lam') := by
+            gcongr; exact le_max_left _ _
+    let K := max ((M_log * (2 * Real.sqrt 2)) ^ (1 / (2 * (1 + κ)))) 1
+    have hK_ge1 : 1 ≤ K := le_max_right _ _
+    calc ‖∑ n ∈ Finset.Ioc ⌊B⌋₊ ⌊B + h⌋₊, CircleMethod.stdExp (g n)‖
+        ≤ C₀ * (A ^ (1 / 2 : ℝ) * B ^ (1 / 2 : ℝ) + A⁻¹) := hhalf
+      _ ≤ C₀ * (K * (A ^ κ' * B ^ lam') + K * A⁻¹) := by
+          gcongr
+          exact le_mul_of_one_le_left (inv_nonneg.mpr hA.le) hK_ge1
+      _ = (C₀ * K) * (A ^ κ' * B ^ lam' + A⁻¹) := by ring
+      _ ≤ C_tot * (A ^ κ' * B ^ lam' + A⁻¹) :=
+          mul_le_mul_of_nonneg_right hC_tot_ge_half (by positivity)
+  push Not at hA_log
   have h2lam'_ge1 : 1 ≤ 2 * lam' := by
     rw [hlam_step, one_le_div (by positivity)]; linarith
   have h2κ'_le1 : 2 * κ' ≤ 1 := by
@@ -651,8 +708,9 @@ private lemma norm_sum_stdExp_le_aProcess_medium_A
     linarith
   have h1_le_KA_A : 1 ≤ K_A * A ^ (2 * κ') := by
     have hKA_inv_le : K_A⁻¹ ≤ A := (inv_le_comm₀ (by positivity) hA).mpr hA_inv_le
+    have h2κ'_nn : 0 ≤ 2 * κ' := by rw [hκ_step]; positivity
     have h1 : 1 ≤ (K_A * A) ^ (2 * κ') :=
-      Real.one_le_rpow ((inv_le_iff_one_le_mul₀' (by positivity)).mp hKA_inv_le) (by positivity)
+      Real.one_le_rpow ((inv_le_iff_one_le_mul₀' (by positivity)).mp hKA_inv_le) h2κ'_nn
     rw [Real.mul_rpow (by positivity) hA.le] at h1
     have hKA_pow : K_A ^ (2 * κ') ≤ K_A := by
       calc K_A ^ (2 * κ') ≤ K_A ^ (1 : ℝ) := Real.rpow_le_rpow_of_exponent_le hKA_ge1 h2κ'_le1
@@ -670,6 +728,24 @@ private lemma norm_sum_stdExp_le_aProcess_medium_A
             rw [← Real.rpow_mul hB_pos.le, div_mul_cancel₀ _ hκ_pos.ne']
     rw [Real.rpow_neg hA.le, ← div_eq_mul_inv, one_lt_div (by positivity)]
     exact hA_lt
+  have hT_le_KAB : T ≤ K_A * B := by
+    rw [hT_def, Real.mul_rpow (by positivity) (by positivity),
+      ← Real.rpow_mul hB_pos.le, ← Real.rpow_mul hA.le]
+    have hB_exp_le1 : (1 + κ - lam) * (1 / (1 + κ)) ≤ 1 := by
+      rw [mul_one_div, div_le_one (by positivity)]; linarith
+    have hB_part : B ^ ((1 + κ - lam) * (1 / (1 + κ))) ≤ B :=
+      (Real.rpow_le_rpow_of_exponent_le hB hB_exp_le1).trans_eq (Real.rpow_one B)
+    have hA_part : A ^ (-κ * (1 / (1 + κ))) ≤ K_A := by
+      have h2κ'_nn : 0 ≤ 2 * κ' := by rw [hκ_step]; positivity
+      rw [show -κ * (1 / (1 + κ)) = -(2 * κ') by rw [hκ_step]; ring,
+        Real.rpow_neg hA.le, ← Real.inv_rpow hA.le]
+      calc (A⁻¹) ^ (2 * κ') ≤ K_A ^ (2 * κ') :=
+            Real.rpow_le_rpow (by positivity) hA_inv_le h2κ'_nn
+        _ ≤ K_A ^ (1 : ℝ) := Real.rpow_le_rpow_of_exponent_le hKA_ge1 h2κ'_le1
+        _ = K_A := Real.rpow_one K_A
+    calc B ^ ((1 + κ - lam) * (1 / (1 + κ))) * A ^ (-κ * (1 / (1 + κ)))
+        ≤ B * K_A := mul_le_mul hB_part hA_part (by positivity) hB_pos.le
+      _ = K_A * B := mul_comm _ _
   have hT_pow : T ^ (1 + κ) = B ^ (1 + κ - lam) * A ^ (-κ) := by
     rw [hT_def, ← Real.rpow_mul (by positivity), one_div_mul_cancel (by positivity), Real.rpow_one]
   have hB2_div_T : B ^ 2 / T = A ^ (2 * κ') * B ^ (2 * lam') := by
@@ -678,8 +754,7 @@ private lemma norm_sum_stdExp_le_aProcess_medium_A
         Real.mul_rpow (by positivity) (by positivity),
         ← Real.rpow_mul hB_pos.le, ← Real.rpow_mul hA.le]
       congr 2 <;> ring
-    rw [div_eq_mul_inv, hT_inv, ← Real.rpow_natCast B 2, Nat.cast_ofNat,
-      hκ_step, hlam_step]
+    rw [div_eq_mul_inv, hT_inv, ← Real.rpow_natCast B 2, Nat.cast_ofNat, hκ_step, hlam_step]
     calc B ^ (2 : ℝ) * (B ^ (-((1 + κ - lam) / (1 + κ))) * A ^ (κ / (1 + κ)))
         = A ^ (κ / (1 + κ)) * (B ^ (2 : ℝ) * B ^ (-((1 + κ - lam) / (1 + κ)))) := by ring
       _ = A ^ (κ / (1 + κ)) * B ^ ((κ + lam + 1) / (1 + κ)) := by
@@ -706,20 +781,17 @@ private lemma norm_sum_stdExp_le_aProcess_medium_A
                 mul_le_mul_of_nonneg_left hT_lt_2H.le (by positivity)
             _ = (4 * B) * (H : ℝ) := by ring
   have hB_le_KA : B ≤ K_A * (A ^ (2 * κ') * B ^ (2 * lam')) := by
-    have hB_pow : B ≤ B ^ (2 * lam') := by
-      calc B = B ^ (1 : ℝ) := (Real.rpow_one B).symm
-        _ ≤ B ^ (2 * lam') := Real.rpow_le_rpow_of_exponent_le hB h2lam'_ge1
+    have hB_pow : B ≤ B ^ (2 * lam') :=
+      (Real.rpow_one B).symm.trans_le (Real.rpow_le_rpow_of_exponent_le hB h2lam'_ge1)
     calc B = 1 * B := (one_mul B).symm
       _ ≤ (K_A * A ^ (2 * κ')) * B ^ (2 * lam') :=
           mul_le_mul h1_le_KA_A hB_pow hB_pos.le (by positivity)
       _ = K_A * (A ^ (2 * κ') * B ^ (2 * lam')) := by ring
   have hoff_term : ∀ r ∈ Finset.Ico 1 H,
       ‖∑ m ∈ Finset.Ioc M₁ (M₂ - r), CircleMethod.stdExp (g (m + r) - g m)‖ ≤
-        C_ih * ((r : ℝ) ^ κ * (A ^ κ * B ^ (lam - κ + ε)) + (B / A) * (r : ℝ)⁻¹) +
-          if r = ⌊h⌋₊ then 1 else 0 := by
-    intro r hr
-    rw [Finset.mem_Ico] at hr
-    exact aProcess_offDiag_term hC_ih_pos hB hh1 hhB hA hscale h_ih hr.1
+        C_ih * ((r : ℝ) ^ κ * (A ^ κ * B ^ (lam - κ)) + (B / A) * (r : ℝ)⁻¹) +
+          if r = ⌊h⌋₊ then 1 else 0 := fun r hr ↦
+    aProcess_offDiag_term hC_ih_pos hB hh1 hhB hA hscale h_ih (Finset.mem_Ico.mp hr).1
   have hoff_sum1 : (∑ r ∈ Finset.Ico 1 H, (r : ℝ) ^ κ) ≤ B ^ (1 + κ - lam) * A ^ (-κ) := by
     calc (∑ r ∈ Finset.Ico 1 H, (r : ℝ) ^ κ)
         ≤ ∑ _r ∈ Finset.Ico 1 H, T ^ κ := Finset.sum_le_sum fun r hr ↦ by
@@ -734,26 +806,22 @@ private lemma norm_sum_stdExp_le_aProcess_medium_A
       _ = T ^ (1 : ℝ) * T ^ κ := by rw [Real.rpow_one]
       _ = T ^ (1 + κ) := (Real.rpow_add hT_pos 1 κ).symm
       _ = B ^ (1 + κ - lam) * A ^ (-κ) := hT_pow
-  have hoff_sum2 : (∑ r ∈ Finset.Ico 1 H, (r : ℝ)⁻¹) ≤ (2 / η) * T ^ η := by
-    have hstep_rpow : ∀ r : ℕ, 1 ≤ r →
-        (r : ℝ)⁻¹ ≤ (2 / η) * (((r + 1 : ℕ) : ℝ) ^ η - (r : ℝ) ^ η) :=
-      inv_le_rpow_sub_rpow hη_pos hη_le_half
-    have htel : ∀ n : ℕ, 1 ≤ n →
-        (∑ r ∈ Finset.Ico 1 n, (r : ℝ)⁻¹) ≤ (2 / η) * (n : ℝ) ^ η := by
-      intro n hn
-      induction n, hn using Nat.le_induction with
-      | base =>
-          simp only [Std.le_refl, Finset.Ico_eq_empty_of_le, Finset.sum_empty, Nat.cast_one,
-            Real.one_rpow, mul_one]
-          positivity
-      | succ k hk ihk =>
-          rw [Finset.sum_Ico_succ_top hk]
-          have hstep := hstep_rpow k hk
-          linarith
+  have hoff_sum2_le_A : (∑ r ∈ Finset.Ico 1 H, (r : ℝ)⁻¹) ≤ A := by
+    have hlog_KAB : 1 + Real.log (K_A * B) ≤ M_log * Real.log (2 * B) := by
+      rw [Real.log_mul (by positivity) hB_pos.ne', hM_log_def]
+      have hlogB_le : Real.log B ≤ Real.log (2 * B) := Real.log_le_log hB_pos (by linarith)
+      have h1_le_log2B : 1 ≤ 2 * Real.log (2 * B) := by
+        have := Real.log_two_gt_d9
+        have : Real.log 2 ≤ Real.log (2 * B) := Real.log_le_log two_pos (by linarith)
+        linarith
+      have h0_le : 0 ≤ 1 + Real.log K_A := by linarith [Real.log_nonneg hKA_ge1]
+      nlinarith
     calc (∑ r ∈ Finset.Ico 1 H, (r : ℝ)⁻¹)
-        ≤ (2 / η) * (H : ℝ) ^ η := htel H hH_ge1
-      _ ≤ (2 / η) * T ^ η :=
-          mul_le_mul_of_nonneg_left (Real.rpow_le_rpow hH_pos.le hH_le_T hη_pos.le) (by positivity)
+        ≤ 1 + Real.log (H : ℝ) := sum_Ico_inv_le_one_add_log hH_ge1
+      _ ≤ 1 + Real.log (K_A * B) := by
+          gcongr; exact hH_le_T.trans hT_le_KAB
+      _ ≤ M_log * Real.log (2 * B) := hlog_KAB
+      _ ≤ A := hA_log.le
   have hdiag : (∑ m ∈ Finset.Ioc M₁ M₂, ‖CircleMethod.stdExp (g m)‖ ^ 2) ≤ 2 * B := by
     calc (∑ m ∈ Finset.Ioc M₁ M₂, ‖CircleMethod.stdExp (g m)‖ ^ 2)
         = ((M₂ - M₁ : ℕ) : ℝ) := by simp [CircleMethod.norm_stdExp, Nat.card_Ioc]
@@ -761,503 +829,642 @@ private lemma norm_sum_stdExp_le_aProcess_medium_A
   have hoff_total :
       (∑ r ∈ Finset.Ico 1 H,
         ‖∑ m ∈ Finset.Ioc M₁ (M₂ - r), CircleMethod.stdExp (g (m + r) - g m)‖) ≤
-        (C_ih + 1) * B ^ (1 + ε) + C_ih * ((2 / η) * (B / A) * T ^ η) := by
-    have hsum_ite1 : (∑ r ∈ Finset.Ico 1 H, if r = ⌊h⌋₊ then (1 : ℝ) else 0) ≤ B ^ (1 + ε) := by
+        (2 * C_ih + 1) * B := by
+    have hsum_ite1 : (∑ r ∈ Finset.Ico 1 H, if r = ⌊h⌋₊ then (1 : ℝ) else 0) ≤ B := by
       have h1 : (∑ r ∈ Finset.Ico 1 H, if r = ⌊h⌋₊ then (1 : ℝ) else 0) ≤ 1 := by
-        rw [Finset.sum_ite_eq']
-        split_ifs <;> norm_num
-      exact h1.trans (Real.one_le_rpow hB (by positivity))
+        rw [Finset.sum_ite_eq']; split_ifs <;> norm_num
+      exact h1.trans hB
+    have hA_cancel : A ^ (-κ) * A ^ κ = 1 := by
+      rw [← Real.rpow_add hA, neg_add_cancel, Real.rpow_zero]
+    have hB_comb : B ^ (1 + κ - lam) * B ^ (lam - κ) = B := by
+      rw [← Real.rpow_add hB_pos, show 1 + κ - lam + (lam - κ) = 1 by ring, Real.rpow_one]
     calc (∑ r ∈ Finset.Ico 1 H,
           ‖∑ m ∈ Finset.Ioc M₁ (M₂ - r), CircleMethod.stdExp (g (m + r) - g m)‖)
         ≤ ∑ r ∈ Finset.Ico 1 H,
-            (C_ih * ((r : ℝ) ^ κ * (A ^ κ * B ^ (lam - κ + ε)) + (B / A) * (r : ℝ)⁻¹) +
+            (C_ih * ((r : ℝ) ^ κ * (A ^ κ * B ^ (lam - κ)) + (B / A) * (r : ℝ)⁻¹) +
               if r = ⌊h⌋₊ then 1 else 0) :=
           Finset.sum_le_sum hoff_term
-      _ = C_ih * ((∑ r ∈ Finset.Ico 1 H, (r : ℝ) ^ κ) * (A ^ κ * B ^ (lam - κ + ε)) +
+      _ = C_ih * ((∑ r ∈ Finset.Ico 1 H, (r : ℝ) ^ κ) * (A ^ κ * B ^ (lam - κ)) +
             (B / A) * (∑ r ∈ Finset.Ico 1 H, (r : ℝ)⁻¹)) +
             (∑ r ∈ Finset.Ico 1 H, if r = ⌊h⌋₊ then (1 : ℝ) else 0) := by
           rw [Finset.sum_add_distrib, ← Finset.mul_sum, Finset.sum_add_distrib,
             ← Finset.sum_mul, ← Finset.mul_sum]
-      _ ≤ C_ih * ((B ^ (1 + κ - lam) * A ^ (-κ)) * (A ^ κ * B ^ (lam - κ + ε)) +
-            (B / A) * ((2 / η) * T ^ η)) + B ^ (1 + ε) := by gcongr
-      _ = (C_ih + 1) * B ^ (1 + ε) + C_ih * ((2 / η) * (B / A) * T ^ η) := by
-          have hA_cancel : A ^ (-κ) * A ^ κ = 1 := by
-            rw [← Real.rpow_add hA, neg_add_cancel, Real.rpow_zero]
-          have hB_comb : B ^ (1 + κ - lam) * B ^ (lam - κ + ε) = B ^ (1 + ε) := by
-            rw [← Real.rpow_add hB_pos]; congr 1; ring
-          calc C_ih * (B ^ (1 + κ - lam) * A ^ (-κ) * (A ^ κ * B ^ (lam - κ + ε)) +
-                B / A * ((2 / η) * T ^ η)) + B ^ (1 + ε)
-              = C_ih * ((B ^ (1 + κ - lam) * B ^ (lam - κ + ε)) * (A ^ (-κ) * A ^ κ) +
-                  (2 / η) * (B / A) * T ^ η) + B ^ (1 + ε) := by ring
-            _ = (C_ih + 1) * B ^ (1 + ε) + C_ih * ((2 / η) * (B / A) * T ^ η) := by
-                rw [hB_comb, hA_cancel]; ring
-  obtain ⟨Y, hY_def⟩ : ∃ Y : ℝ, Y = A ^ (2 * κ') * B ^ (2 * (lam' + ε)) := ⟨_, rfl⟩
-  have hY_eq : Y = (A ^ κ' * B ^ (lam' + ε)) ^ 2 := by
-    rw [hY_def, mul_pow, ← Real.rpow_natCast (_ ^ κ') 2, ← Real.rpow_natCast (_ ^ (lam' + ε)) 2,
+      _ ≤ C_ih * ((B ^ (1 + κ - lam) * A ^ (-κ)) * (A ^ κ * B ^ (lam - κ)) +
+            (B / A) * A) + B := by gcongr
+      _ = (2 * C_ih + 1) * B := by
+          have hBA : (B / A) * A = B := div_mul_cancel₀ B hA.ne'
+          calc C_ih * (B ^ (1 + κ - lam) * A ^ (-κ) * (A ^ κ * B ^ (lam - κ)) +
+                B / A * A) + B
+              = C_ih * ((B ^ (1 + κ - lam) * B ^ (lam - κ)) * (A ^ (-κ) * A ^ κ) +
+                  B / A * A) + B := by ring
+            _ = (2 * C_ih + 1) * B := by rw [hB_comb, hA_cancel, hBA]; ring
+  let Y : ℝ := (A ^ κ' * B ^ lam') ^ 2
+  have hY_eq : Y = A ^ (2 * κ') * B ^ (2 * lam') := by
+    dsimp [Y]
+    rw [mul_pow, ← Real.rpow_natCast (_ ^ κ') 2, ← Real.rpow_natCast (_ ^ lam') 2,
       ← Real.rpow_mul hA.le, ← Real.rpow_mul hB_pos.le, Nat.cast_ofNat]
     congr 2 <;> ring
-  have hB2_div_T_le_Y : B ^ 2 / T ≤ Y := by
-    rw [hB2_div_T, hY_def]
-    have hBlam_le : B ^ (2 * lam') ≤ B ^ (2 * (lam' + ε)) :=
-      Real.rpow_le_rpow_of_exponent_le hB (by linarith)
-    gcongr
-  have hB_le_KAY : B ≤ K_A * Y := by
-    refine hB_le_KA.trans ?_
-    rw [hY_def]
-    have hBlam_le : B ^ (2 * lam') ≤ B ^ (2 * (lam' + ε)) :=
-      Real.rpow_le_rpow_of_exponent_le hB (by linarith)
-    gcongr
-  have hB1eps_div_T_le_Y : (B / T) * B ^ (1 + ε) ≤ Y := by
-    calc (B / T) * B ^ (1 + ε) = (B ^ 2 / T) * B ^ ε := by
-          rw [Real.rpow_add hB_pos 1 ε, Real.rpow_one, div_mul_eq_mul_div, ← mul_assoc, ← sq,
-            mul_div_right_comm]
-      _ = A ^ (2 * κ') * (B ^ (2 * lam') * B ^ ε) := by rw [hB2_div_T]; ring
-      _ ≤ Y := by
-          rw [hY_def, ← Real.rpow_add hB_pos]
-          have hBlam_le : B ^ (2 * lam' + ε) ≤ B ^ (2 * (lam' + ε)) :=
-            Real.rpow_le_rpow_of_exponent_le hB (by linarith)
-          exact mul_le_mul_of_nonneg_left hBlam_le (by positivity)
-  have hB1eps_le_KAY : B ^ (1 + ε) ≤ K_A * Y := by
-    have hB1_le : B ≤ B ^ (2 * lam') := by
-      calc B = B ^ (1 : ℝ) := (Real.rpow_one B).symm
-        _ ≤ B ^ (2 * lam') := Real.rpow_le_rpow_of_exponent_le hB h2lam'_ge1
-    calc B ^ (1 + ε) = B * B ^ ε := by
-          rw [Real.rpow_add hB_pos 1 ε, Real.rpow_one]
-      _ ≤ (K_A * A ^ (2 * κ') * B ^ (2 * lam')) * B ^ ε := by
-          have hB_le' : B ≤ K_A * A ^ (2 * κ') * B ^ (2 * lam') := by linarith [hB_le_KA]
-          exact mul_le_mul_of_nonneg_right hB_le' (by positivity)
-      _ = K_A * (A ^ (2 * κ') * (B ^ (2 * lam') * B ^ ε)) := by ring
-      _ ≤ K_A * Y := by
-          rw [hY_def, ← Real.rpow_add hB_pos]
-          have hBlam_le : B ^ (2 * lam' + ε) ≤ B ^ (2 * (lam' + ε)) :=
-            Real.rpow_le_rpow_of_exponent_le hB (by linarith)
-          exact mul_le_mul_of_nonneg_left
-            (mul_le_mul_of_nonneg_left hBlam_le (by positivity)) (by positivity)
-  have hA_eta_term : ∀ θ : ℝ, 0 ≤ θ → θ ≤ 2 →
-      A⁻¹ * T ^ (θ - 1) ≤ K_A ^ 3 * (A ^ (2 * κ') * B ^ ((θ - 1) * ((1 + κ - lam) / (1 + κ)))) := by
-    intro θ hθ0 hθ2
-    have hT_rpow : T ^ (θ - 1) =
-        B ^ ((θ - 1) * ((1 + κ - lam) / (1 + κ))) * A ^ ((1 - θ) * (2 * κ')) := by
-      rw [hT_def, ← Real.rpow_mul (by positivity),
-        Real.mul_rpow (by positivity) (by positivity),
-        ← Real.rpow_mul hB_pos.le, ← Real.rpow_mul hA.le, hκ_step]
-      congr 2
-      · field_simp [show 1 + κ ≠ 0 by positivity]
-      · ring
-    rw [hT_rpow, ← Real.rpow_neg_one A]
-    have hA_comb : A ^ (-1 : ℝ) * A ^ ((1 - θ) * (2 * κ')) =
-        (A⁻¹) ^ (1 + θ * (2 * κ')) * A ^ (2 * κ') := by
-      rw [Real.inv_rpow hA.le, ← Real.rpow_neg hA.le,
-        ← Real.rpow_add hA (-1 : ℝ), ← Real.rpow_add hA (-(1 + θ * (2 * κ')))]
-      congr 1; ring
-    have hexp_le3 : 1 + θ * (2 * κ') ≤ 3 := by
-      have hθ_mul : θ * (2 * κ') ≤ 2 * 1 := mul_le_mul hθ2 h2κ'_le1 (by positivity) zero_le_two
-      linarith
-    have hKA3 : (A⁻¹) ^ (1 + θ * (2 * κ')) ≤ K_A ^ 3 := by
-      calc (A⁻¹) ^ (1 + θ * (2 * κ')) ≤ K_A ^ (1 + θ * (2 * κ')) :=
-            Real.rpow_le_rpow (by positivity) hA_inv_le (by positivity)
-        _ ≤ K_A ^ (3 : ℝ) := Real.rpow_le_rpow_of_exponent_le hKA_ge1 hexp_le3
-        _ = K_A ^ 3 := Real.rpow_natCast K_A 3
-    calc A ^ (-1 : ℝ) * (B ^ ((θ - 1) * ((1 + κ - lam) / (1 + κ))) * A ^ ((1 - θ) * (2 * κ')))
-        = ((A⁻¹) ^ (1 + θ * (2 * κ')) * A ^ (2 * κ')) *
-            B ^ ((θ - 1) * ((1 + κ - lam) / (1 + κ))) := by rw [← hA_comb]; ring
-      _ ≤ (K_A ^ 3 * A ^ (2 * κ')) * B ^ ((θ - 1) * ((1 + κ - lam) / (1 + κ))) := by gcongr
-      _ = K_A ^ 3 * (A ^ (2 * κ') * B ^ ((θ - 1) * ((1 + κ - lam) / (1 + κ)))) := by ring
-  have hT_eta1_le : (B / T) * ((B / A) * T ^ η) ≤ K_A ^ 3 * Y := by
-    have h1 : (B / T) * ((B / A) * T ^ η) = B ^ 2 * (A⁻¹ * T ^ (η - 1)) := by
-      have hT_split : T ^ (η - 1) = T ^ η * T⁻¹ := by
-        rw [sub_eq_add_neg, Real.rpow_add hT_pos, Real.rpow_neg_one]
-      rw [hT_split]; ring
-    rw [h1]
-    refine (mul_le_mul_of_nonneg_left
-      (hA_eta_term η hη_pos.le (by linarith)) (by positivity)).trans ?_
-    have hB_exp : B ^ 2 * B ^ ((η - 1) * ((1 + κ - lam) / (1 + κ))) ≤ B ^ (2 * (lam' + ε)) := by
-      rw [← Real.rpow_natCast B 2, Nat.cast_ofNat, ← Real.rpow_add hB_pos]
-      refine Real.rpow_le_rpow_of_exponent_le hB ?_
-      have hfrac_le1 : (1 + κ - lam) / (1 + κ) ≤ 1 := by
-        rw [div_le_one (by positivity)]; linarith
-      have h2lam_id : 2 - (1 + κ - lam) / (1 + κ) = 2 * lam' := by
-        rw [hlam_step]; field_simp [show 1 + κ ≠ 0 by positivity]; ring
-      have hη_mul : η * ((1 + κ - lam) / (1 + κ)) ≤ 2 * ε := by
-        calc η * ((1 + κ - lam) / (1 + κ)) ≤ (ε / 2) * 1 :=
-              mul_le_mul hη_le_eps hfrac_le1 (by positivity) (by positivity)
-          _ ≤ 2 * ε := by linarith
-      linarith
-    calc B ^ 2 * (K_A ^ 3 * (A ^ (2 * κ') * B ^ ((η - 1) * ((1 + κ - lam) / (1 + κ)))))
-        = K_A ^ 3 * (A ^ (2 * κ') * (B ^ 2 * B ^ ((η - 1) * ((1 + κ - lam) / (1 + κ))))) := by
-            ring
-      _ ≤ K_A ^ 3 * Y := by
-          rw [hY_def]
-          exact mul_le_mul_of_nonneg_left
-            (mul_le_mul_of_nonneg_left hB_exp (by positivity)) (by positivity)
-  have hT_eta2_le : 1 * ((B / A) * T ^ η) ≤ K_A ^ 3 * Y := by
-    have h1 : 1 * ((B / A) * T ^ η) = B * (A⁻¹ * T ^ ((η + 1) - 1)) := by
-      rw [add_sub_cancel_right]; ring
-    rw [h1]
-    refine (mul_le_mul_of_nonneg_left
-      (hA_eta_term (η + 1) (by linarith) (by linarith)) hB_pos.le).trans ?_
-    have hB_exp : B * B ^ (((η + 1) - 1) * ((1 + κ - lam) / (1 + κ))) ≤ B ^ (2 * (lam' + ε)) := by
-      rw [show B * B ^ (((η + 1) - 1) * ((1 + κ - lam) / (1 + κ))) =
-        B ^ (1 : ℝ) * B ^ (((η + 1) - 1) * ((1 + κ - lam) / (1 + κ))) by rw [Real.rpow_one],
-        ← Real.rpow_add hB_pos]
-      refine Real.rpow_le_rpow_of_exponent_le hB ?_
-      have hfrac_le1 : (1 + κ - lam) / (1 + κ) ≤ 1 := by
-        rw [div_le_one (by positivity)]; linarith
-      have hη_mul : ((η + 1) - 1) * ((1 + κ - lam) / (1 + κ)) ≤ 2 * ε := by
-        rw [add_sub_cancel_right]
-        calc η * ((1 + κ - lam) / (1 + κ)) ≤ (ε / 2) * 1 :=
-              mul_le_mul hη_le_eps hfrac_le1 (by positivity) (by positivity)
-          _ ≤ 2 * ε := by linarith
-      linarith
-    calc B * (K_A ^ 3 * (A ^ (2 * κ') * B ^ (((η + 1) - 1) * ((1 + κ - lam) / (1 + κ)))))
-        = K_A ^ 3 * (A ^ (2 * κ') * (B * B ^ (((η + 1) - 1) * ((1 + κ - lam) / (1 + κ))))) := by
-            ring
-      _ ≤ K_A ^ 3 * Y := by
-          rw [hY_def]
-          exact mul_le_mul_of_nonneg_left
-            (mul_le_mul_of_nonneg_left hB_exp (by positivity)) (by positivity)
-  have hKA_le_KA3 : K_A ≤ K_A ^ 3 := by
-    calc K_A = K_A ^ 1 := (pow_one K_A).symm
-      _ ≤ K_A ^ 3 := pow_le_pow_right₀ hKA_ge1 (by decide)
+  have hoff_re_le :
+      (∑ r ∈ Finset.Ico 1 H, (1 - (r : ℝ) / (H : ℝ)) *
+        (∑ m ∈ Finset.Ioc M₁ (M₂ - r),
+          CircleMethod.stdExp (g (m + r)) * star (CircleMethod.stdExp (g m))).re) ≤
+      ∑ r ∈ Finset.Ico 1 H,
+        ‖∑ m ∈ Finset.Ioc M₁ (M₂ - r), CircleMethod.stdExp (g (m + r) - g m)‖ := by
+    refine Finset.sum_le_sum fun r hr ↦ ?_
+    rw [Finset.mem_Ico] at hr
+    have hr_le : (r : ℝ) ≤ (H : ℝ) := Nat.cast_le.mpr hr.2.le
+    have hwt_nn : 0 ≤ 1 - (r : ℝ) / (H : ℝ) := sub_nonneg.mpr ((div_le_one hH_pos).mpr hr_le)
+    have hwt_le1 : 1 - (r : ℝ) / (H : ℝ) ≤ 1 := sub_le_self 1 (by positivity)
+    have hre_le :
+        (∑ m ∈ Finset.Ioc M₁ (M₂ - r),
+          CircleMethod.stdExp (g (m + r)) * star (CircleMethod.stdExp (g m))).re ≤
+        ‖∑ m ∈ Finset.Ioc M₁ (M₂ - r), CircleMethod.stdExp (g (m + r) - g m)‖ := by
+      have hsum_eq :
+          ∑ m ∈ Finset.Ioc M₁ (M₂ - r),
+            CircleMethod.stdExp (g (m + r)) * star (CircleMethod.stdExp (g m)) =
+          ∑ m ∈ Finset.Ioc M₁ (M₂ - r), CircleMethod.stdExp (g (m + r) - g m) :=
+        Finset.sum_congr rfl fun m _ ↦ by
+          rw [CircleMethod.star_stdExp, ← CircleMethod.stdExp_add, ← sub_eq_add_neg]
+      rw [hsum_eq]
+      exact Complex.re_le_norm _
+    calc (1 - (r : ℝ) / (H : ℝ)) *
+          (∑ m ∈ Finset.Ioc M₁ (M₂ - r),
+            CircleMethod.stdExp (g (m + r)) * star (CircleMethod.stdExp (g m))).re
+        ≤ (1 - (r : ℝ) / (H : ℝ)) *
+            ‖∑ m ∈ Finset.Ioc M₁ (M₂ - r), CircleMethod.stdExp (g (m + r) - g m)‖ :=
+          mul_le_mul_of_nonneg_left hre_le hwt_nn
+      _ ≤ 1 * ‖∑ m ∈ Finset.Ioc M₁ (M₂ - r), CircleMethod.stdExp (g (m + r) - g m)‖ :=
+          mul_le_mul_of_nonneg_right hwt_le1 (norm_nonneg _)
+      _ = ‖∑ m ∈ Finset.Ioc M₁ (M₂ - r), CircleMethod.stdExp (g (m + r) - g m)‖ := one_mul _
+  have hw_factored : ‖∑ m ∈ Finset.Ioc M₁ M₂, CircleMethod.stdExp (g m)‖ ^ 2 ≤
+      (((M₂ - M₁ : ℕ) + H : ℝ) / (H : ℝ)) *
+        (∑ m ∈ Finset.Ioc M₁ M₂, ‖CircleMethod.stdExp (g m)‖ ^ 2 +
+          2 * ∑ r ∈ Finset.Ico 1 H,
+            ‖∑ m ∈ Finset.Ioc M₁ (M₂ - r), CircleMethod.stdExp (g (m + r) - g m)‖) := by
+    have hcoeff_nn : 0 ≤ 2 * ((M₂ - M₁ : ℕ) + H : ℝ) / (H : ℝ) := by positivity
+    calc ‖∑ m ∈ Finset.Ioc M₁ M₂, CircleMethod.stdExp (g m)‖ ^ 2
+        ≤ (((M₂ - M₁ : ℕ) + H : ℝ) / (H : ℝ)) *
+            ∑ m ∈ Finset.Ioc M₁ M₂, ‖CircleMethod.stdExp (g m)‖ ^ 2 +
+            (2 * ((M₂ - M₁ : ℕ) + H : ℝ) / (H : ℝ)) *
+              ∑ r ∈ Finset.Ico 1 H, (1 - (r : ℝ) / (H : ℝ)) *
+                (∑ m ∈ Finset.Ioc M₁ (M₂ - r),
+                  CircleMethod.stdExp (g (m + r)) * star (CircleMethod.stdExp (g m))).re := hw
+      _ ≤ (((M₂ - M₁ : ℕ) + H : ℝ) / (H : ℝ)) *
+            ∑ m ∈ Finset.Ioc M₁ M₂, ‖CircleMethod.stdExp (g m)‖ ^ 2 +
+            (2 * ((M₂ - M₁ : ℕ) + H : ℝ) / (H : ℝ)) *
+              ∑ r ∈ Finset.Ico 1 H,
+                ‖∑ m ∈ Finset.Ioc M₁ (M₂ - r), CircleMethod.stdExp (g (m + r) - g m)‖ :=
+          add_le_add (le_refl _) (mul_le_mul_of_nonneg_left hoff_re_le hcoeff_nn)
+      _ = (((M₂ - M₁ : ℕ) + H : ℝ) / (H : ℝ)) *
+            (∑ m ∈ Finset.Ioc M₁ M₂, ‖CircleMethod.stdExp (g m)‖ ^ 2 +
+              2 * ∑ r ∈ Finset.Ico 1 H,
+                ‖∑ m ∈ Finset.Ioc M₁ (M₂ - r), CircleMethod.stdExp (g (m + r) - g m)‖) := by ring
   have hmain_sq : ‖∑ m ∈ Finset.Ioc M₁ M₂, CircleMethod.stdExp (g m)‖ ^ 2 ≤
-      (24 * K_A ^ 3 + 24 * C_ih * K_A ^ 3 * (1 + 1 / η)) * Y := by
-    have hoff_re_le :
-        (∑ r ∈ Finset.Ico 1 H, (1 - (r : ℝ) / (H : ℝ)) *
-          (∑ m ∈ Finset.Ioc M₁ (M₂ - r),
-            CircleMethod.stdExp (g (m + r)) * star (CircleMethod.stdExp (g m))).re) ≤
-        ∑ r ∈ Finset.Ico 1 H,
-          ‖∑ m ∈ Finset.Ioc M₁ (M₂ - r), CircleMethod.stdExp (g (m + r) - g m)‖ := by
-      refine Finset.sum_le_sum fun r hr ↦ ?_
-      rw [Finset.mem_Ico] at hr
-      have hr_le : (r : ℝ) ≤ (H : ℝ) := Nat.cast_le.mpr hr.2.le
-      have hwt_nn : 0 ≤ 1 - (r : ℝ) / (H : ℝ) := sub_nonneg.mpr ((div_le_one hH_pos).mpr hr_le)
-      have hwt_le1 : 1 - (r : ℝ) / (H : ℝ) ≤ 1 := sub_le_self 1 (by positivity)
-      have hre_le :
-          (∑ m ∈ Finset.Ioc M₁ (M₂ - r),
-            CircleMethod.stdExp (g (m + r)) * star (CircleMethod.stdExp (g m))).re ≤
-          ‖∑ m ∈ Finset.Ioc M₁ (M₂ - r), CircleMethod.stdExp (g (m + r) - g m)‖ := by
-        have hsum_eq :
-            ∑ m ∈ Finset.Ioc M₁ (M₂ - r),
-              CircleMethod.stdExp (g (m + r)) * star (CircleMethod.stdExp (g m)) =
-            ∑ m ∈ Finset.Ioc M₁ (M₂ - r), CircleMethod.stdExp (g (m + r) - g m) :=
-          Finset.sum_congr rfl fun m _ ↦ by
-            rw [CircleMethod.star_stdExp, ← CircleMethod.stdExp_add, ← sub_eq_add_neg]
-        rw [hsum_eq]
-        exact Complex.re_le_norm _
-      calc (1 - (r : ℝ) / (H : ℝ)) *
-            (∑ m ∈ Finset.Ioc M₁ (M₂ - r),
-              CircleMethod.stdExp (g (m + r)) * star (CircleMethod.stdExp (g m))).re
-          ≤ (1 - (r : ℝ) / (H : ℝ)) *
-              ‖∑ m ∈ Finset.Ioc M₁ (M₂ - r), CircleMethod.stdExp (g (m + r) - g m)‖ :=
-            mul_le_mul_of_nonneg_left hre_le hwt_nn
-        _ ≤ 1 * ‖∑ m ∈ Finset.Ioc M₁ (M₂ - r), CircleMethod.stdExp (g (m + r) - g m)‖ :=
-            mul_le_mul_of_nonneg_right hwt_le1 (norm_nonneg _)
-        _ = ‖∑ m ∈ Finset.Ioc M₁ (M₂ - r), CircleMethod.stdExp (g (m + r) - g m)‖ := one_mul _
-    have hw_factored : ‖∑ m ∈ Finset.Ioc M₁ M₂, CircleMethod.stdExp (g m)‖ ^ 2 ≤
-        (((M₂ - M₁ : ℕ) + H : ℝ) / (H : ℝ)) *
-          (∑ m ∈ Finset.Ioc M₁ M₂, ‖CircleMethod.stdExp (g m)‖ ^ 2 +
-            2 * ∑ r ∈ Finset.Ico 1 H,
-              ‖∑ m ∈ Finset.Ioc M₁ (M₂ - r), CircleMethod.stdExp (g (m + r) - g m)‖) := by
-      have hcoeff_nn : 0 ≤ 2 * ((M₂ - M₁ : ℕ) + H : ℝ) / (H : ℝ) := by positivity
-      calc ‖∑ m ∈ Finset.Ioc M₁ M₂, CircleMethod.stdExp (g m)‖ ^ 2
-          ≤ (((M₂ - M₁ : ℕ) + H : ℝ) / (H : ℝ)) *
-              ∑ m ∈ Finset.Ioc M₁ M₂, ‖CircleMethod.stdExp (g m)‖ ^ 2 +
-              (2 * ((M₂ - M₁ : ℕ) + H : ℝ) / (H : ℝ)) *
-                ∑ r ∈ Finset.Ico 1 H, (1 - (r : ℝ) / (H : ℝ)) *
-                  (∑ m ∈ Finset.Ioc M₁ (M₂ - r),
-                    CircleMethod.stdExp (g (m + r)) * star (CircleMethod.stdExp (g m))).re := hw
-        _ ≤ (((M₂ - M₁ : ℕ) + H : ℝ) / (H : ℝ)) *
-              ∑ m ∈ Finset.Ioc M₁ M₂, ‖CircleMethod.stdExp (g m)‖ ^ 2 +
-              (2 * ((M₂ - M₁ : ℕ) + H : ℝ) / (H : ℝ)) *
-                ∑ r ∈ Finset.Ico 1 H,
-                  ‖∑ m ∈ Finset.Ioc M₁ (M₂ - r), CircleMethod.stdExp (g (m + r) - g m)‖ :=
-            add_le_add (le_refl _) (mul_le_mul_of_nonneg_left hoff_re_le hcoeff_nn)
-        _ = (((M₂ - M₁ : ℕ) + H : ℝ) / (H : ℝ)) *
-              (∑ m ∈ Finset.Ioc M₁ M₂, ‖CircleMethod.stdExp (g m)‖ ^ 2 +
-                2 * ∑ r ∈ Finset.Ico 1 H,
-                  ‖∑ m ∈ Finset.Ioc M₁ (M₂ - r), CircleMethod.stdExp (g (m + r) - g m)‖) := by
-            ring
+      ((4 + K_A) * (4 * C_ih + 4)) * Y := by
     have hinner : (∑ m ∈ Finset.Ioc M₁ M₂, ‖CircleMethod.stdExp (g m)‖ ^ 2 +
           2 * ∑ r ∈ Finset.Ico 1 H,
             ‖∑ m ∈ Finset.Ioc M₁ (M₂ - r), CircleMethod.stdExp (g (m + r) - g m)‖) ≤
-        2 * B + 2 * ((C_ih + 1) * B ^ (1 + ε) + C_ih * ((2 / η) * (B / A) * T ^ η)) :=
-      add_le_add hdiag (mul_le_mul_of_nonneg_left hoff_total two_pos.le)
+        (4 * C_ih + 4) * B := by
+      linarith [hdiag, hoff_total]
     calc ‖∑ m ∈ Finset.Ioc M₁ M₂, CircleMethod.stdExp (g m)‖ ^ 2
-        ≤ (4 * B / T + 1) *
-            (2 * B + 2 * ((C_ih + 1) * B ^ (1 + ε) + C_ih * ((2 / η) * (B / A) * T ^ η))) :=
+        ≤ (4 * B / T + 1) * ((4 * C_ih + 4) * B) :=
           hw_factored.trans (mul_le_mul hratio_le hinner (by positivity) (by positivity))
-      _ = 8 * (B ^ 2 / T) + 2 * B + 8 * (C_ih + 1) * ((B / T) * B ^ (1 + ε)) +
-            2 * (C_ih + 1) * B ^ (1 + ε) + (16 * C_ih / η) * ((B / T) * ((B / A) * T ^ η)) +
-            (4 * C_ih / η) * (1 * ((B / A) * T ^ η)) := by ring
-      _ ≤ 8 * Y + 2 * (K_A * Y) + 8 * (C_ih + 1) * Y + 2 * (C_ih + 1) * (K_A * Y) +
-            (16 * C_ih / η) * (K_A ^ 3 * Y) + (4 * C_ih / η) * (K_A ^ 3 * Y) := by
-          have h1 : 8 * (B ^ 2 / T) ≤ 8 * Y := by linarith
-          have h2 : 2 * B ≤ 2 * (K_A * Y) := by linarith
-          have h3 : 8 * (C_ih + 1) * ((B / T) * B ^ (1 + ε)) ≤ 8 * (C_ih + 1) * Y :=
-            mul_le_mul_of_nonneg_left hB1eps_div_T_le_Y (by positivity)
-          have h4 : 2 * (C_ih + 1) * B ^ (1 + ε) ≤ 2 * (C_ih + 1) * (K_A * Y) :=
-            mul_le_mul_of_nonneg_left hB1eps_le_KAY (by positivity)
-          have h5 : (16 * C_ih / η) * ((B / T) * ((B / A) * T ^ η)) ≤
-              (16 * C_ih / η) * (K_A ^ 3 * Y) :=
-            mul_le_mul_of_nonneg_left hT_eta1_le (by positivity)
-          have h6 : (4 * C_ih / η) * (1 * ((B / A) * T ^ η)) ≤
-              (4 * C_ih / η) * (K_A ^ 3 * Y) :=
-            mul_le_mul_of_nonneg_left hT_eta2_le (by positivity)
-          linarith
-      _ ≤ (24 * K_A ^ 3 + 24 * C_ih * K_A ^ 3 * (1 + 1 / η)) * Y := by
-          have hY_nn : 0 ≤ Y := by rw [hY_def]; positivity
-          have h1_le_KA3 : 1 ≤ K_A ^ 3 := le_trans hKA_ge1 hKA_le_KA3
-          have h_coeff : 8 + 2 * K_A + 8 * (C_ih + 1) + 2 * (C_ih + 1) * K_A +
-              (16 * C_ih / η) * K_A ^ 3 + (4 * C_ih / η) * K_A ^ 3 ≤
-              24 * K_A ^ 3 + 24 * C_ih * K_A ^ 3 * (1 + 1 / η) := by
-            have hdiv_eq : (16 * C_ih / η) * K_A ^ 3 + (4 * C_ih / η) * K_A ^ 3 =
-                20 * C_ih * K_A ^ 3 * (1 / η) := by ring
-            have h10 : 8 * C_ih + 2 * C_ih * K_A ≤ 24 * C_ih * K_A ^ 3 := by
-              have h8 : 8 * C_ih ≤ 8 * (C_ih * K_A ^ 3) :=
-                mul_le_mul_of_nonneg_left
-                  (le_mul_of_one_le_right hC_ih_pos.le h1_le_KA3) (by norm_num)
-              have h2 : 2 * (C_ih * K_A) ≤ 2 * (C_ih * K_A ^ 3) :=
-                mul_le_mul_of_nonneg_left
-                  (mul_le_mul_of_nonneg_left hKA_le_KA3 hC_ih_pos.le) (by norm_num)
-              linarith
-            have h20 : 20 * C_ih * K_A ^ 3 * (1 / η) ≤ 24 * C_ih * K_A ^ 3 * (1 / η) := by
-              have : 0 ≤ C_ih * K_A ^ 3 * (1 / η) := by positivity
-              linarith
-            have h2KA : 2 * K_A ≤ 2 * K_A ^ 3 := by linarith
-            linarith [show (C_ih + 1) * K_A = C_ih * K_A + K_A by ring,
-              show 24 * C_ih * K_A ^ 3 * (1 + 1 / η) =
-                24 * C_ih * K_A ^ 3 + 24 * C_ih * K_A ^ 3 * (1 / η) by ring]
-          calc 8 * Y + 2 * (K_A * Y) + 8 * (C_ih + 1) * Y + 2 * (C_ih + 1) * (K_A * Y) +
-                (16 * C_ih / η) * (K_A ^ 3 * Y) + (4 * C_ih / η) * (K_A ^ 3 * Y)
-              = (8 + 2 * K_A + 8 * (C_ih + 1) + 2 * (C_ih + 1) * K_A +
-                  (16 * C_ih / η) * K_A ^ 3 + (4 * C_ih / η) * K_A ^ 3) * Y := by ring
-            _ ≤ (24 * K_A ^ 3 + 24 * C_ih * K_A ^ 3 * (1 + 1 / η)) * Y :=
-                mul_le_mul_of_nonneg_right h_coeff hY_nn
-  have h6_le : 24 * K_A ^ 3 + 24 * C_ih * K_A ^ 3 * (1 + 1 / η) ≤ C_sq + 1 := by
-    rw [hC_sq_def]; linarith [sq_nonneg (3 + 1 / c₁ 1)]
-  have h2 : 1 ≤ C_sq + 1 := by
-    have hKA3 : (1 : ℝ) ≤ K_A ^ 3 := one_le_pow₀ hKA_ge1
-    have h1_le_24 : (1 : ℝ) ≤ 24 * K_A ^ 3 + 24 * C_ih * K_A ^ 3 * (1 + 1 / η) := by
-      linarith [show 0 ≤ 24 * C_ih * K_A ^ 3 * (1 + 1 / η) by positivity]
-    exact h1_le_24.trans h6_le
-  have hCsq1_nn : 0 ≤ C_sq + 1 := by linarith
-  suffices hsq_final : ‖∑ n ∈ Finset.Ioc M₁ M₂, CircleMethod.stdExp (g n)‖ ^ 2 ≤
-      ((C_sq + 1) * (A ^ κ' * B ^ (lam' + ε) + A⁻¹)) ^ 2 by
-    exact (abs_le_of_sq_le_sq' hsq_final (mul_nonneg hCsq1_nn (by positivity))).2
-  have hC_le : 24 * K_A ^ 3 + 24 * C_ih * K_A ^ 3 * (1 + 1 / η) ≤ (C_sq + 1) ^ 2 := by
-    have hsq : C_sq + 1 ≤ (C_sq + 1) * (C_sq + 1) :=
-      le_mul_of_one_le_left hCsq1_nn h2
-    linarith [show (C_sq + 1) ^ 2 = (C_sq + 1) * (C_sq + 1) by ring]
-  have hY_sum : Y ≤ (A ^ κ' * B ^ (lam' + ε) + A⁻¹) ^ 2 := by
-    rw [hY_eq]
-    exact pow_le_pow_left₀ (by positivity) (by linarith [inv_nonneg.mpr hA.le]) 2
-  calc ‖∑ n ∈ Finset.Ioc M₁ M₂, CircleMethod.stdExp (g n)‖ ^ 2
-      ≤ (24 * K_A ^ 3 + 24 * C_ih * K_A ^ 3 * (1 + 1 / η)) * Y := hmain_sq
-    _ ≤ (C_sq + 1) ^ 2 * (A ^ κ' * B ^ (lam' + ε) + A⁻¹) ^ 2 :=
-        mul_le_mul hC_le hY_sum (by rw [hY_def]; positivity) (sq_nonneg (C_sq + 1))
-    _ = ((C_sq + 1) * (A ^ κ' * B ^ (lam' + ε) + A⁻¹)) ^ 2 := (mul_pow _ _ 2).symm
+      _ = (4 * (B ^ 2 / T) + B) * (4 * C_ih + 4) := by ring
+      _ ≤ (4 * Y + K_A * Y) * (4 * C_ih + 4) := by
+          rw [← hY_eq] at hB_le_KA
+          rw [hB2_div_T, ← hY_eq]
+          gcongr
+      _ = ((4 + K_A) * (4 * C_ih + 4)) * Y := by ring
+  have hcoeff_ge1 : (1 : ℝ) ≤ (4 + K_A) * (4 * C_ih + 4) :=
+    one_le_mul_of_one_le_of_one_le (by linarith) (by linarith)
+  have hCtot_ge1 : 1 ≤ C_tot := hcoeff_ge1.trans (by linarith)
+  have hsq_coeff : (4 + K_A) * (4 * C_ih + 4) ≤ C_tot ^ 2 := by
+    calc (4 + K_A) * (4 * C_ih + 4) ≤ C_tot := by linarith
+      _ ≤ C_tot * C_tot := le_mul_of_one_le_left (by positivity) hCtot_ge1
+      _ = C_tot ^ 2 := (sq C_tot).symm
+  have hY_sum : Y ≤ (A ^ κ' * B ^ lam' + A⁻¹) ^ 2 :=
+    pow_le_pow_left₀ (by positivity) (by linarith [inv_nonneg.mpr hA.le]) 2
+  have hsq_final : ‖∑ n ∈ Finset.Ioc M₁ M₂, CircleMethod.stdExp (g n)‖ ^ 2 ≤
+      (C_tot * (A ^ κ' * B ^ lam' + A⁻¹)) ^ 2 := by
+    calc ‖∑ n ∈ Finset.Ioc M₁ M₂, CircleMethod.stdExp (g n)‖ ^ 2
+        ≤ ((4 + K_A) * (4 * C_ih + 4)) * Y := hmain_sq
+      _ ≤ C_tot ^ 2 * (A ^ κ' * B ^ lam' + A⁻¹) ^ 2 :=
+          mul_le_mul hsq_coeff hY_sum (by positivity) (sq_nonneg C_tot)
+      _ = (C_tot * (A ^ κ' * B ^ lam' + A⁻¹)) ^ 2 := (mul_pow _ _ 2).symm
+  exact (abs_le_of_sq_le_sq' hsq_final (mul_nonneg (by positivity) (by positivity))).2
 
-private lemma norm_sum_stdExp_le_aProcess_succ (q : ℕ) {ε : ℝ} (hε : 0 < ε) (c₁ c₂ : ℕ → ℝ)
-    (h_ih_raw : ∀ (c₁' c₂' : ℕ → ℝ), ∃ C : ℝ, 0 < C ∧ ∀ {B h A : ℝ} {g : ℝ → ℝ},
-      1 ≤ B → 1 ≤ h → h ≤ B → 0 < A → HasSmoothDerivScaleAt g B h A c₁' c₂' →
-        ‖∑ n ∈ Finset.Ioc ⌊B⌋₊ ⌊B + h⌋₊, CircleMethod.stdExp (g n)‖ ≤
-          C * (A ^ (1 / (4 * (2 : ℝ) ^ q - 2)) *
-            B ^ (1 - ((q : ℝ) + 1) / (4 * (2 : ℝ) ^ q - 2) + ε) + A⁻¹)) :
-    ∃ C : ℝ, 0 < C ∧ ∀ {B h A : ℝ} {g : ℝ → ℝ},
-      1 ≤ B → 1 ≤ h → h ≤ B → 0 < A → HasSmoothDerivScaleAt g B h A c₁ c₂ →
-        ‖∑ n ∈ Finset.Ioc ⌊B⌋₊ ⌊B + h⌋₊, CircleMethod.stdExp (g n)‖ ≤
-          C * (A ^ (1 / (4 * (2 : ℝ) ^ (q + 1) - 2)) *
-            B ^ (1 - (((q + 1 : ℕ) : ℝ) + 1) / (4 * (2 : ℝ) ^ (q + 1) - 2) + ε) + A⁻¹) := by
-  obtain ⟨C_ih, hC_ih_pos, h_ih⟩ := h_ih_raw
-    (fun j ↦ c₁ (j + 1)) (fun j ↦ c₂ (j + 1))
-  obtain ⟨Q, hQ_def⟩ : ∃ Q : ℝ, Q = (2 : ℝ) ^ q := ⟨_, rfl⟩
-  have hQ_ge1 : 1 ≤ Q := by rw [hQ_def]; exact one_le_pow₀ one_le_two
-  have h4Q_pos : 0 < 4 * Q - 2 := by linarith
-  obtain ⟨Q', hQ'_def⟩ : ∃ Q' : ℝ, Q' = (2 : ℝ) ^ (q + 1) := ⟨_, rfl⟩
-  have hQ'_ge1 : 1 ≤ Q' := by rw [hQ'_def]; exact one_le_pow₀ one_le_two
-  have h4Q'_pos : 0 < 4 * Q' - 2 := by linarith
-  have hQ'_eq : Q' = 2 * Q := by rw [hQ'_def, hQ_def, pow_succ']
-  obtain ⟨κ, hκ_def⟩ : ∃ κ : ℝ, κ = 1 / (4 * Q - 2) := ⟨_, rfl⟩
-  obtain ⟨lam, hlam_def⟩ : ∃ lam : ℝ, lam = 1 - ((q : ℝ) + 1) / (4 * Q - 2) := ⟨_, rfl⟩
-  obtain ⟨κ', hκ'_def⟩ : ∃ κ' : ℝ, κ' = 1 / (4 * Q' - 2) := ⟨_, rfl⟩
-  obtain ⟨lam', hlam'_def⟩ : ∃ lam' : ℝ, lam' = 1 - (((q + 1 : ℕ) : ℝ) + 1) / (4 * Q' - 2) :=
-    ⟨_, rfl⟩
-  rw [← hQ_def, ← hκ_def, ← hlam_def] at h_ih
-  have hκ_pos : 0 < κ := by rw [hκ_def]; exact div_pos zero_lt_one h4Q_pos
-  have hκ'_pos : 0 < κ' := by rw [hκ'_def]; exact div_pos zero_lt_one h4Q'_pos
-  have hq_le_Q : (q : ℝ) + 1 ≤ 2 * Q := by
-    have h1 : (q + 1 : ℝ) ≤ 2 ^ (q + 1) := by
-      exact_mod_cast (Nat.lt_two_pow_self (n := q + 1)).le
-    rw [hQ_def]; rw [pow_succ'] at h1; linarith
-  have hlam_nn : 0 ≤ lam := by
-    rw [hlam_def, sub_nonneg, div_le_one h4Q_pos]; linarith
-  have h1kl_pos : 0 < 1 + κ - lam := by
-    have h_id : 1 + κ - lam = ((q : ℝ) + 2) / (4 * Q - 2) := by rw [hκ_def, hlam_def]; ring
-    rw [h_id]; exact div_pos (by linarith [Nat.cast_nonneg (α := ℝ) q]) h4Q_pos
-  have hκ_step : 2 * κ' = κ / (1 + κ) := by
-    rw [hκ'_def, hκ_def, hQ'_eq]
-    have h1 : 4 * (2 * Q) - 2 ≠ 0 := by linarith
-    have h2 : 4 * Q - 2 ≠ 0 := by linarith
-    have h3 : 4 * Q - 1 ≠ 0 := by linarith
-    have h4 : 1 + 1 / (4 * Q - 2) ≠ 0 := by positivity
-    field_simp; ring
-  have hlam_step : 2 * lam' = (κ + lam + 1) / (1 + κ) := by
-    rw [hlam'_def, hκ_def, hlam_def, hQ'_eq]
-    have h1 : 4 * (2 * Q) - 2 ≠ 0 := by linarith
-    have h2 : 4 * Q - 2 ≠ 0 := by linarith
-    have h3 : 4 * Q - 1 ≠ 0 := by linarith
-    have h4 : 1 + 1 / (4 * Q - 2) ≠ 0 := by positivity
-    push_cast; field_simp; ring
-  obtain ⟨η, hη_def⟩ : ∃ η : ℝ, η = min (ε / 2) (1 / 2) := ⟨_, rfl⟩
-  have hη_pos : 0 < η := by rw [hη_def]; exact lt_min (by linarith) (by norm_num)
-  have hη_le_half : η ≤ 1 / 2 := by rw [hη_def]; exact min_le_right _ _
-  have hη_le_eps : η ≤ ε / 2 := by rw [hη_def]; exact min_le_left _ _
-  obtain ⟨K_A, hKA_def⟩ : ∃ K_A : ℝ, K_A = |4 * c₂ 1| + 1 := ⟨_, rfl⟩
-  have hKA_ge1 : 1 ≤ K_A := by rw [hKA_def]; linarith [abs_nonneg (4 * c₂ 1)]
-  obtain ⟨C_sq, hC_sq_def⟩ : ∃ C_sq : ℝ,
-      C_sq = (3 + 1 / c₁ 1) ^ 2 + 24 * K_A ^ 3 + 24 * C_ih * K_A ^ 3 * (1 + 1 / η) := ⟨_, rfl⟩
-  refine ⟨C_sq + 1, by
-    have : 0 ≤ C_sq := by rw [hC_sq_def]; positivity
-    linarith, fun {B h A g} hB hh1 hhB hA hscale ↦ ?_⟩
-  rw [← hQ'_def, ← hκ'_def, ← hlam'_def]
-  have hB_pos : 0 < B := by linarith
-  obtain ⟨hc1_1_pos, hc1_le_c2_1, _⟩ := hscale.2 1 le_rfl
-  have hc2_1_pos : 0 < c₂ 1 := lt_of_lt_of_le hc1_1_pos hc1_le_c2_1
-  have hC_sq_nonneg : 0 ≤ C_sq := by rw [hC_sq_def]; positivity
-  have h2lam'_ge1 : 1 ≤ 2 * lam' := by
-    rw [hlam_step, one_le_div (by positivity)]; linarith
-  have h2κ'_le1 : 2 * κ' ≤ 1 := by
-    rw [hκ_step, div_le_one (by positivity)]; linarith
-  by_cases hA_small : c₂ 1 * A ≤ 1 / 4
-  · have hks := norm_sum_stdExp_le_kusmin_small_A hB hh1 hA hA_small hscale
-    have hK_le : 3 + 1 / c₁ 1 ≤ C_sq + 1 := by
-      have h1 : 3 + 1 / c₁ 1 ≤ (3 + 1 / c₁ 1) ^ 2 := by
-        have : 1 ≤ 3 + 1 / c₁ 1 := by linarith [show 0 ≤ 1 / c₁ 1 by positivity]
-        nlinarith
-      have h2 : (3 + 1 / c₁ 1) ^ 2 ≤ C_sq := by
-        rw [hC_sq_def]
-        linarith [show 0 ≤ 24 * K_A ^ 3 + 24 * C_ih * K_A ^ 3 * (1 + 1 / η) by positivity]
+/-- Derivative-scale exponent pair predicate on `HasSmoothDerivScaleAt`:
+$(\kappa, \lambda) \in [0, 1/2] \times [1/2, 1]$ satisfies `IsDerivScaleExponentPair κ lam` if
+for every positive lower/upper derivative-scale sequence $(c_1, c_2)$ with $0 < c_1(j) \le c_2(j)$
+for all $j \ge 1$, there exists $C > 0$ such that for all $B \ge 1$, $1 \le h \le B$, $A > 0$,
+and $g$ satisfying `HasSmoothDerivScaleAt g B h A c₁ c₂`,
+$$\Bigl|\sum_{\lfloor B \rfloor < n \le \lfloor B + h \rfloor} e(g(n))\Bigr| \le
+  C\bigl(A^\kappa B^\lambda + A^{-1}\bigr).$$ -/
+@[expose]
+def IsDerivScaleExponentPair (κ lam : ℝ) : Prop :=
+  0 ≤ κ ∧ κ ≤ 1 / 2 ∧ 1 / 2 ≤ lam ∧ lam ≤ 1 ∧
+    ∀ c₁ c₂ : ℕ → ℝ, (∀ j : ℕ, 1 ≤ j → 0 < c₁ j ∧ c₁ j ≤ c₂ j) →
+      ∃ C : ℝ, 0 < C ∧ ∀ {B h A : ℝ} {g : ℝ → ℝ},
+        1 ≤ B → 1 ≤ h → h ≤ B → 0 < A → HasSmoothDerivScaleAt g B h A c₁ c₂ →
+          ‖∑ n ∈ Finset.Ioc ⌊B⌋₊ ⌊B + h⌋₊, CircleMethod.stdExp (g n)‖ ≤
+            C * (A ^ κ * B ^ lam + A⁻¹)
+
+/-- Trivial derivative-scale exponent pair $(0, 1)$. -/
+theorem isDerivScaleExponentPair_zero_one : IsDerivScaleExponentPair 0 1 := by
+  refine ⟨le_rfl, by norm_num, by norm_num, le_rfl, fun c₁ c₂ _ ↦ ⟨2, two_pos, ?_⟩⟩
+  intro B h A g hB hh1 hhB hA _
+  have hcard : ((Finset.Ioc ⌊B⌋₊ ⌊B + h⌋₊).card : ℝ) ≤ 2 * B := by
+    rw [Nat.card_Ioc]
+    have h1 : (⌊B + h⌋₊ : ℝ) ≤ B + h := Nat.floor_le (by linarith)
+    have h2 : B < (⌊B⌋₊ : ℝ) + 1 := Nat.lt_floor_add_one B
+    rw [Nat.cast_sub (Nat.floor_mono (by linarith))]
+    linarith
+  calc ‖∑ n ∈ Finset.Ioc ⌊B⌋₊ ⌊B + h⌋₊, CircleMethod.stdExp (g n)‖
+      ≤ ∑ _n ∈ Finset.Ioc ⌊B⌋₊ ⌊B + h⌋₊, 1 := by
+        simpa [CircleMethod.norm_stdExp] using
+          norm_sum_le (Finset.Ioc ⌊B⌋₊ ⌊B + h⌋₊) (fun n ↦ CircleMethod.stdExp (g n))
+    _ = ((Finset.Ioc ⌊B⌋₊ ⌊B + h⌋₊).card : ℝ) := by simp
+    _ ≤ 2 * B := hcard
+    _ ≤ 2 * (A ^ (0 : ℝ) * B ^ (1 : ℝ) + A⁻¹) := by
+        rw [Real.rpow_zero, Real.rpow_one, one_mul]
+        linarith [inv_nonneg.mpr hA.le]
+
+/-- Van der Corput's derivative-scale exponent pair $(1/2, 1/2)$. -/
+theorem isDerivScaleExponentPair_half_half : IsDerivScaleExponentPair (1 / 2) (1 / 2) := by
+  refine ⟨by norm_num, le_rfl, le_rfl, by norm_num, fun c₁ c₂ hc ↦ ?_⟩
+  obtain ⟨hc1_1, hc12_1⟩ := hc 1 le_rfl
+  obtain ⟨hc1_2, hc12_2⟩ := hc 2 (by decide)
+  have hc2_1 : 0 < c₂ 1 := lt_of_lt_of_le hc1_1 hc12_1
+  have hc2_2 : 0 < c₂ 2 := lt_of_lt_of_le hc1_2 hc12_2
+  let C₀ : ℝ := (18 * c₂ 2 + 112 * c₂ 1) / Real.sqrt (c₁ 2) + 1 / c₁ 1 + 3
+  refine ⟨C₀, by positivity, fun {B h A g} hB hh1 hhB hA hscale ↦ ?_⟩
+  exact CircleMethod.norm_sum_stdExp_le_half_half_of_hasSmoothDerivScale hB hh1 hhB hA
+    hscale.hasSmoothDerivScale
+
+private lemma iteratedDeriv_const_mul_inv_of_pos (c : ℝ) :
+    ∀ (j : ℕ) (x : ℝ), 0 < x →
+      iteratedDeriv j (fun t : ℝ ↦ c * t⁻¹) x =
+        c * ((-1 : ℝ) ^ j * (j.factorial : ℝ) * x ^ (-1 - (j : ℤ)))
+  | 0, x, _ => by simp
+  | j + 1, x, hx => by
+    rw [iteratedDeriv_succ]
+    have hev : iteratedDeriv j (fun t : ℝ ↦ c * t⁻¹) =ᶠ[nhds x]
+        fun t : ℝ ↦ (c * ((-1 : ℝ) ^ j * (j.factorial : ℝ))) * t ^ (-1 - (j : ℤ)) := by
+      filter_upwards [isOpen_Ioi.mem_nhds hx] with t ht
+      simpa [mul_assoc] using iteratedDeriv_const_mul_inv_of_pos c j t ht
+    rw [hev.deriv_eq, (HasDerivAt.const_mul (c * ((-1 : ℝ) ^ j * (j.factorial : ℝ)))
+      (hasDerivAt_zpow (-1 - (j : ℤ)) x (Or.inl hx.ne'))).deriv]
+    rw [show (-1 - (j : ℤ) - 1 : ℤ) = -1 - ((j + 1 : ℕ) : ℤ) by omega,
+      Nat.factorial_succ, pow_succ]
+    push_cast
+    ring
+
+/-- Any derivative-scale exponent pair $(\kappa, \lambda)$ satisfies $\kappa > 0$ or $\lambda = 1$
+(proved via the rational-phase family $g_N(x) = (2N)! / x$ on $[N, 2N]$). -/
+lemma IsDerivScaleExponentPair.pos_or_eq_one {κ lam : ℝ}
+    (hpair : IsDerivScaleExponentPair κ lam) : 0 < κ ∨ lam = 1 := by
+  rcases eq_or_lt_of_le hpair.1 with rfl | hκ_pos
+  swap
+  · exact Or.inl hκ_pos
+  right
+  by_contra hlam_ne1
+  have hlam_lt1 : lam < 1 := lt_of_le_of_ne hpair.2.2.2.1 hlam_ne1
+  let c₁ : ℕ → ℝ := fun j ↦ (2 : ℝ) ^ (-1 - (j : ℤ)) * (j.factorial : ℝ)
+  let c₂ : ℕ → ℝ := fun j ↦ (j.factorial : ℝ)
+  have hc : ∀ j : ℕ, 1 ≤ j → 0 < c₁ j ∧ c₁ j ≤ c₂ j := fun j hj ↦ by
+    dsimp [c₁, c₂]
+    have hpow_le : (2 : ℝ) ^ (-1 - (j : ℤ)) ≤ 1 := by
+      rw [← Real.rpow_intCast (2 : ℝ) (-1 - (j : ℤ))]
+      exact Real.rpow_le_one_of_one_le_of_nonpos one_le_two (by push_cast; linarith)
+    refine ⟨mul_pos (zpow_pos two_pos _) (by exact_mod_cast Nat.factorial_pos j), ?_⟩
+    exact mul_le_of_le_one_left (by positivity) hpow_le
+  obtain ⟨C, hC_pos, hbound⟩ := hpair.2.2.2.2 c₁ c₂ hc
+  have hexp_pos : 0 < 1 - lam := sub_pos.mpr hlam_lt1
+  let N : ℕ := ⌈(2 * C + 1) ^ (1 / (1 - lam))⌉₊ + 3
+  have hN3 : 3 ≤ N := by omega
+  have hN_pos : (0 : ℝ) < (N : ℝ) := by exact_mod_cast (by omega : 0 < N)
+  have hN_ge1 : (1 : ℝ) ≤ (N : ℝ) := by exact_mod_cast (by omega : 1 ≤ N)
+  let M : ℕ := (2 * N).factorial
+  have hM_ge_sq : N ^ 2 ≤ M := by
+    have hfac_ge : (2 * N) * (2 * N - 1) ≤ M := by
+      have h1 : 2 * N ≥ 2 := by omega
+      obtain ⟨k, hk⟩ := Nat.exists_eq_add_of_le' h1
+      dsimp [M]
+      rw [show 2 * N = k + 2 by omega, Nat.factorial_succ, Nat.factorial_succ,
+        show (k + 2 - 1 : ℕ) = k + 1 by omega]
+      exact Nat.mul_le_mul_left (k + 2) (Nat.le_mul_of_pos_right (k + 1) (Nat.factorial_pos k))
+    zify [show 1 ≤ 2 * N by omega] at hfac_ge ⊢
+    nlinarith
+  let A : ℝ := (M : ℝ) / (N : ℝ) ^ 2
+  have hA_ge1 : 1 ≤ A := by
+    dsimp [A]; rw [one_le_div (by positivity)]; exact_mod_cast hM_ge_sq
+  have hA_pos : 0 < A := zero_lt_one.trans_le hA_ge1
+  let g : ℝ → ℝ := fun x ↦ (M : ℝ) * x⁻¹
+  have hscale : HasSmoothDerivScaleAt g (N : ℝ) (N : ℝ) A c₁ c₂ := by
+    refine ⟨fun x hx ↦ contDiffAt_const.mul (contDiffAt_id.inv (show id x ≠ 0 by
+      dsimp; linarith [hx.1])), fun j hj ↦ ?_⟩
+    refine ⟨(hc j hj).1, (hc j hj).2, fun x hx ↦ ?_⟩
+    have hx_pos : 0 < x := by linarith [hx.1]
+    have hx_le : x ≤ 2 * (N : ℝ) := by linarith [hx.2]
+    have hid : iteratedDeriv j g x = (M : ℝ) * ((-1 : ℝ) ^ j * (j.factorial : ℝ) *
+        x ^ (-1 - (j : ℤ))) :=
+      iteratedDeriv_const_mul_inv_of_pos (M : ℝ) j x hx_pos
+    have habs : |iteratedDeriv j g x| =
+        (M : ℝ) * (j.factorial : ℝ) * x ^ (-1 - (j : ℤ)) := by
+      rw [hid, abs_mul, abs_mul, abs_mul, abs_pow, abs_neg, abs_one, one_pow, one_mul,
+        abs_of_nonneg (Nat.cast_nonneg M), abs_of_nonneg (Nat.cast_nonneg j.factorial),
+        abs_of_pos (zpow_pos hx_pos _)]
+      ring
+    have hA_eq : A * (N : ℝ) ^ (1 - (j : ℤ)) = (M : ℝ) * (N : ℝ) ^ (-1 - (j : ℤ)) := by
+      dsimp [A]
+      rw [div_eq_mul_inv, show ((N : ℝ) ^ 2)⁻¹ = (N : ℝ) ^ (-2 : ℤ) by norm_num [zpow_neg],
+        mul_assoc, ← zpow_add₀ hN_pos.ne']
+      congr 2; omega
+    have hpow_nonpos : ((-1 - (j : ℤ) : ℤ) : ℝ) ≤ 0 := by push_cast; linarith
+    have hx_lo : (2 * (N : ℝ)) ^ (-1 - (j : ℤ)) ≤ x ^ (-1 - (j : ℤ)) := by
+      rw [← Real.rpow_intCast (2 * (N : ℝ)), ← Real.rpow_intCast x]
+      exact Real.rpow_le_rpow_of_nonpos hx_pos hx_le hpow_nonpos
+    have hx_hi : x ^ (-1 - (j : ℤ)) ≤ (N : ℝ) ^ (-1 - (j : ℤ)) := by
+      rw [← Real.rpow_intCast x, ← Real.rpow_intCast (N : ℝ)]
+      exact Real.rpow_le_rpow_of_nonpos hN_pos hx.1 hpow_nonpos
+    rw [habs, hA_eq]
+    refine ⟨?_, ?_⟩
+    · dsimp [c₁]
+      rw [show (2 : ℝ) ^ (-1 - (j : ℤ)) * (j.factorial : ℝ) *
+            ((M : ℝ) * (N : ℝ) ^ (-1 - (j : ℤ))) =
+          (M : ℝ) * (j.factorial : ℝ) *
+            ((2 : ℝ) ^ (-1 - (j : ℤ)) * (N : ℝ) ^ (-1 - (j : ℤ))) by ring,
+        ← mul_zpow]
+      exact mul_le_mul_of_nonneg_left hx_lo (by positivity)
+    · dsimp [c₂]
+      rw [show (j.factorial : ℝ) * ((M : ℝ) * (N : ℝ) ^ (-1 - (j : ℤ))) =
+          (M : ℝ) * (j.factorial : ℝ) * (N : ℝ) ^ (-1 - (j : ℤ)) by ring]
+      exact mul_le_mul_of_nonneg_left hx_hi (by positivity)
+  have hb := hbound hN_ge1 hN_ge1 le_rfl hA_pos hscale
+  have hsum_eq : ∑ n ∈ Finset.Ioc ⌊(N : ℝ)⌋₊ ⌊(N : ℝ) + (N : ℝ)⌋₊,
+      CircleMethod.stdExp (g n) = (N : ℂ) := by
+    have hfl1 : ⌊(N : ℝ)⌋₊ = N := Nat.floor_natCast N
+    have hfl2 : ⌊(N : ℝ) + (N : ℝ)⌋₊ = 2 * N := by
+      rw [show (N : ℝ) + (N : ℝ) = ((2 * N : ℕ) : ℝ) by push_cast; ring, Nat.floor_natCast]
+    rw [hfl1, hfl2]
+    have hterm : ∀ n ∈ Finset.Ioc N (2 * N), CircleMethod.stdExp (g n) = 1 := fun n hn ↦ by
+      rw [Finset.mem_Ioc] at hn
+      have hdvd : n ∣ M := Nat.dvd_factorial (by omega) hn.2
+      have hg_nat : g n = ((M / n : ℕ) : ℝ) := by
+        dsimp [g]
+        rw [Nat.cast_div hdvd (Nat.cast_ne_zero.mpr (by omega)), div_eq_mul_inv]
+      rw [hg_nat, CircleMethod.stdExp_natCast]
+    rw [Finset.sum_congr rfl hterm, Finset.sum_const, Nat.card_Ioc,
+      show 2 * N - N = N by omega, nsmul_eq_mul, mul_one]
+  have hnorm_sum : ‖∑ n ∈ Finset.Ioc ⌊(N : ℝ)⌋₊ ⌊(N : ℝ) + (N : ℝ)⌋₊,
+      CircleMethod.stdExp (g n)‖ = (N : ℝ) := by
+    rw [hsum_eq, Complex.norm_natCast]
+  have hN_le : (N : ℝ) ≤ 2 * C * (N : ℝ) ^ lam := by
+    have hA_inv : A⁻¹ ≤ (N : ℝ) ^ lam := by
+      have h1 : A⁻¹ ≤ 1 := inv_le_one_of_one_le₀ hA_ge1
+      have h2 : (1 : ℝ) ≤ (N : ℝ) ^ lam := Real.one_le_rpow hN_ge1 (by linarith [hpair.2.2.1])
       linarith
-    rcases le_or_gt A 1 with hA_le1 | hA_gt1
-    · have h1_le_Ainv : 1 ≤ A⁻¹ := (one_le_inv₀ hA).mpr hA_le1
-      have h3_le : 3 ≤ 3 * A⁻¹ := by linarith
-      calc ‖∑ n ∈ Finset.Ioc ⌊B⌋₊ ⌊B + h⌋₊, CircleMethod.stdExp (g n)‖
-          ≤ 3 + (1 / c₁ 1) * A⁻¹ := hks
-        _ ≤ (3 + 1 / c₁ 1) * A⁻¹ := by
-            linarith [show (3 + 1 / c₁ 1) * A⁻¹ = 3 * A⁻¹ + (1 / c₁ 1) * A⁻¹ by ring]
-        _ ≤ (C_sq + 1) * A⁻¹ := mul_le_mul_of_nonneg_right hK_le (by positivity)
-        _ ≤ (C_sq + 1) * (A ^ κ' * B ^ (lam' + ε) + A⁻¹) := by
-            have hprod_nn : 0 ≤ (C_sq + 1) * (A ^ κ' * B ^ (lam' + ε)) := by positivity
-            linarith [show (C_sq + 1) * (A ^ κ' * B ^ (lam' + ε) + A⁻¹) =
-              (C_sq + 1) * (A ^ κ' * B ^ (lam' + ε)) + (C_sq + 1) * A⁻¹ by ring]
-    · have h1_le_prod : 1 ≤ A ^ κ' * B ^ (lam' + ε) :=
-        one_le_mul_of_one_le_of_one_le (Real.one_le_rpow hA_gt1.le hκ'_pos.le)
-          (Real.one_le_rpow hB (by linarith))
-      have hstep_gt : 3 + (1 / c₁ 1) * A⁻¹ ≤
-          (3 + 1 / c₁ 1) * (A ^ κ' * B ^ (lam' + ε) + A⁻¹) := by
-        have h1 : 0 ≤ (1 / c₁ 1) * (A ^ κ' * B ^ (lam' + ε)) := by positivity
-        have h2 : 0 ≤ 3 * A⁻¹ := by positivity
-        have h3 : 3 ≤ 3 * (A ^ κ' * B ^ (lam' + ε)) := by linarith
-        linarith [show (3 + 1 / c₁ 1) * (A ^ κ' * B ^ (lam' + ε) + A⁻¹) =
-          3 * (A ^ κ' * B ^ (lam' + ε)) + (1 / c₁ 1) * (A ^ κ' * B ^ (lam' + ε)) +
-            3 * A⁻¹ + (1 / c₁ 1) * A⁻¹ by ring]
-      calc ‖∑ n ∈ Finset.Ioc ⌊B⌋₊ ⌊B + h⌋₊, CircleMethod.stdExp (g n)‖
-          ≤ 3 + (1 / c₁ 1) * A⁻¹ := hks
-        _ ≤ (3 + 1 / c₁ 1) * (A ^ κ' * B ^ (lam' + ε) + A⁻¹) := hstep_gt
-        _ ≤ (C_sq + 1) * (A ^ κ' * B ^ (lam' + ε) + A⁻¹) :=
-            mul_le_mul_of_nonneg_right hK_le (by positivity)
+    rw [hnorm_sum, Real.rpow_zero, one_mul] at hb
+    calc (N : ℝ) ≤ C * ((N : ℝ) ^ lam + A⁻¹) := hb
+      _ ≤ C * ((N : ℝ) ^ lam + (N : ℝ) ^ lam) := by gcongr
+      _ = 2 * C * (N : ℝ) ^ lam := by ring
+  have hN_rpow_le : (N : ℝ) ^ (1 - lam) ≤ 2 * C := by
+    have hlam_pos : 0 < (N : ℝ) ^ lam := Real.rpow_pos_of_pos hN_pos lam
+    rw [Real.rpow_sub hN_pos, Real.rpow_one, div_le_iff₀ hlam_pos]
+    exact hN_le
+  have hN_gt : (2 * C + 1) ^ (1 / (1 - lam)) < (N : ℝ) := by
+    have h1 : (2 * C + 1) ^ (1 / (1 - lam)) ≤ (⌈(2 * C + 1) ^ (1 / (1 - lam))⌉₊ : ℝ) :=
+      Nat.le_ceil _
+    have h2 : (⌈(2 * C + 1) ^ (1 / (1 - lam))⌉₊ : ℝ) < (N : ℝ) := by
+      dsimp [N]; push_cast; linarith
+    exact lt_of_le_of_lt h1 h2
+  have hcontra : 2 * C + 1 < (N : ℝ) ^ (1 - lam) := by
+    have h1 : ((2 * C + 1) ^ (1 / (1 - lam))) ^ (1 - lam) < (N : ℝ) ^ (1 - lam) :=
+      Real.rpow_lt_rpow (by positivity) hN_gt hexp_pos
+    rwa [← Real.rpow_mul (by positivity), one_div_mul_cancel hexp_pos.ne', Real.rpow_one] at h1
+  linarith
+
+/-- One step of the Weyl–van der Corput $A$-process on derivative-scale exponent pairs:
+$$A(\kappa, \lambda) = \Bigl(\frac{\kappa}{2(1 + \kappa)},\,
+  \frac{\kappa + \lambda + 1}{2(1 + \kappa)}\Bigr).$$ -/
+theorem IsDerivScaleExponentPair.aProcess {κ lam : ℝ}
+    (hpair : IsDerivScaleExponentPair κ lam) :
+    IsDerivScaleExponentPair (κ / (2 * (1 + κ))) ((κ + lam + 1) / (2 * (1 + κ))) := by
+  have hκ0 : 0 ≤ κ := hpair.1
+  have hκhalf : κ ≤ 1 / 2 := hpair.2.1
+  have hlamhalf : 1 / 2 ≤ lam := hpair.2.2.1
+  have hlam1 : lam ≤ 1 := hpair.2.2.2.1
+  refine ⟨by positivity, ?_, ?_, ?_, fun c₁ c₂ hc ↦ ?_⟩
+  · rw [div_le_div_iff₀ (by positivity) two_pos]; linarith
+  · rw [div_le_div_iff₀ two_pos (by positivity)]; linarith
+  · rw [div_le_one (by positivity)]; linarith
+  rcases eq_or_lt_of_le hκ0 with rfl | hκ_pos
+  · have hlam_eq1 : lam = 1 := by
+      rcases hpair.pos_or_eq_one with hlt | h1
+      · linarith
+      · exact h1
+    rw [hlam_eq1]
+    norm_num
+    simpa [Real.rpow_zero, Real.rpow_one] using isDerivScaleExponentPair_zero_one.2.2.2.2 c₁ c₂ hc
+  obtain ⟨hc1_1_pos, hc1_le_c2_1⟩ := hc 1 le_rfl
+  obtain ⟨hc1_2_pos, hc1_le_c2_2⟩ := hc 2 (by decide)
+  have hc2_1_pos : 0 < c₂ 1 := lt_of_lt_of_le hc1_1_pos hc1_le_c2_1
+  have hc2_2_pos : 0 < c₂ 2 := lt_of_lt_of_le hc1_2_pos hc1_le_c2_2
+  obtain ⟨C_ih, hC_ih_pos, h_ih⟩ :=
+    hpair.2.2.2.2 (fun j ↦ c₁ (j + 1)) (fun j ↦ c₂ (j + 1)) (fun j hj ↦ hc (j + 1) (by omega))
+  let κ' : ℝ := κ / (2 * (1 + κ))
+  let lam' : ℝ := (κ + lam + 1) / (2 * (1 + κ))
+  have hκ_step : 2 * κ' = κ / (1 + κ) := by dsimp [κ']; field_simp
+  have hlam_step : 2 * lam' = (κ + lam + 1) / (1 + κ) := by dsimp [lam']; field_simp
+  let K_A : ℝ := max (4 * c₂ 1) 1
+  have hKA_ge1 : 1 ≤ K_A := le_max_right _ _
+  let M_log : ℝ := 2 * (1 + Real.log K_A) + 1
+  let C_half : ℝ :=
+    ((18 * c₂ 2 + 112 * c₂ 1) / Real.sqrt (c₁ 2) + 1 / c₁ 1 + 3) *
+      max ((M_log * (2 * Real.sqrt 2)) ^ (1 / (2 * (1 + κ)))) 1
+  let C_sq : ℝ := (4 + K_A) * (4 * C_ih + 4) + 1
+  let C_small : ℝ := 2 / c₁ 1
+  let C_tot : ℝ := max (max (max C_half C_sq) C_small) 2
+  have hC_tot_pos : 0 < C_tot := lt_of_lt_of_le two_pos (le_max_right _ _)
+  refine ⟨C_tot, hC_tot_pos, fun {B h A g} hB hh1 hhB hA hscale ↦ ?_⟩
+  have hB_pos : 0 < B := by linarith
+  by_cases hA_small : c₂ 1 * A ≤ 1 / 4
+  · have hkl := norm_sum_stdExp_le_kusmin_small_A hB hh1 hA hA_small hscale
+    have hc1A_le : c₁ 1 * A ≤ 1 / 4 := (mul_le_mul_of_nonneg_right hc1_le_c2_1 hA.le).trans hA_small
+    have h4_le : 4 ≤ (1 / c₁ 1) * A⁻¹ := by
+      have hpos_prod : 0 < c₁ 1 * A := mul_pos hc1_1_pos hA
+      have h1 : 4 ≤ (c₁ 1 * A)⁻¹ := by
+        rw [le_inv_comm₀ (by positivity) hpos_prod]; linarith
+      rwa [mul_inv, ← one_div] at h1
+    have hkl2 : 3 + (1 / c₁ 1) * A⁻¹ ≤ C_small * (A ^ κ' * B ^ lam' + A⁻¹) := by
+      have hCsmall_le : 3 + (1 / c₁ 1) * A⁻¹ ≤ (2 / c₁ 1) * A⁻¹ := by
+        have : (3 : ℝ) ≤ (1 / c₁ 1) * A⁻¹ := by linarith
+        nlinarith [show (2 / c₁ 1) * A⁻¹ = (1 / c₁ 1) * A⁻¹ + (1 / c₁ 1) * A⁻¹ by ring]
+      have hAB_nn : 0 ≤ A ^ κ' * B ^ lam' :=
+        mul_nonneg (Real.rpow_nonneg hA.le κ') (Real.rpow_nonneg hB_pos.le lam')
+      calc 3 + (1 / c₁ 1) * A⁻¹
+          ≤ (2 / c₁ 1) * A⁻¹ := hCsmall_le
+        _ ≤ C_small * (A ^ κ' * B ^ lam' + A⁻¹) := by
+            dsimp [C_small]
+            exact mul_le_mul_of_nonneg_left (le_add_of_nonneg_left hAB_nn) (by positivity)
+    have hC_small_le : C_small ≤ C_tot :=
+      (le_max_right _ _).trans (le_max_left _ _)
+    exact hkl.trans (hkl2.trans (mul_le_mul_of_nonneg_right hC_small_le (by positivity)))
   push Not at hA_small
   have hA_inv_le : A⁻¹ ≤ K_A := by
-    have h1 : (4 * c₂ 1)⁻¹ < A :=
-      (inv_lt_iff_one_lt_mul₀' (by positivity)).mpr (by linarith)
-    have h2 : A⁻¹ ≤ 4 * c₂ 1 := by
-      rw [inv_le_comm₀ hA (by positivity)]; linarith
-    rw [hKA_def]; linarith [le_abs_self (4 * c₂ 1)]
-  set M₁ : ℕ := ⌊B⌋₊
-  set M₂ : ℕ := ⌊B + h⌋₊
-  have hM_diff_le : ((M₂ - M₁ : ℕ) : ℝ) ≤ 2 * B := by
-    have hM₂_le : (M₂ : ℝ) ≤ B + h := Nat.floor_le (by linarith)
-    have hsub : ((M₂ - M₁ : ℕ) : ℝ) ≤ (M₂ : ℝ) := by exact_mod_cast Nat.sub_le M₂ M₁
-    linarith
-  have h1_le_KA_A : 1 ≤ K_A * A ^ (2 * κ') := by
-    have hKA_inv_le : K_A⁻¹ ≤ A := (inv_le_comm₀ (by positivity) hA).mpr hA_inv_le
-    have h1 : 1 ≤ (K_A * A) ^ (2 * κ') :=
-      Real.one_le_rpow ((inv_le_iff_one_le_mul₀' (by positivity)).mp hKA_inv_le) (by positivity)
-    rw [Real.mul_rpow (by positivity) hA.le] at h1
-    have hKA_pow : K_A ^ (2 * κ') ≤ K_A := by
-      calc K_A ^ (2 * κ') ≤ K_A ^ (1 : ℝ) := Real.rpow_le_rpow_of_exponent_le hKA_ge1 h2κ'_le1
-        _ = K_A := Real.rpow_one K_A
-    exact h1.trans (mul_le_mul_of_nonneg_right hKA_pow (by positivity))
+    have h1 : A⁻¹ < 4 * c₂ 1 := by
+      rw [inv_lt_comm₀ hA (by positivity), inv_eq_one_div, div_lt_iff₀ (by positivity)]
+      linarith
+    exact h1.le.trans (le_max_left _ _)
   by_cases hA_huge : B ^ ((1 + κ - lam) / κ) ≤ A
-  · have hw := CircleMethod.norm_sum_Ioc_nat_sq_le_weylVanDerCorput
-      (M₁ := M₁) (M₂ := M₂) (ξ := fun m ↦ CircleMethod.stdExp (g m)) (H := 1) le_rfl
-    simp only [Nat.cast_one, Finset.Ico_self, Finset.sum_empty, mul_zero, add_zero, div_one] at hw
-    have hdiag : (∑ m ∈ Finset.Ioc M₁ M₂, ‖CircleMethod.stdExp (g m)‖ ^ 2) ≤ 2 * B := by
-      calc (∑ m ∈ Finset.Ioc M₁ M₂, ‖CircleMethod.stdExp (g m)‖ ^ 2)
-          = ((M₂ - M₁ : ℕ) : ℝ) := by simp [CircleMethod.norm_stdExp, Nat.card_Ioc]
-        _ ≤ 2 * B := hM_diff_le
-    have hB_sq_le : B ^ 2 ≤ (A ^ κ' * B ^ (lam' + ε)) ^ 2 :=
-      aProcess_huge_A_sq_bound hB hA hε hκ_pos hκ_step hlam_step hA_huge
-    have hsq_le : ‖∑ n ∈ Finset.Ioc M₁ M₂, CircleMethod.stdExp (g n)‖ ^ 2 ≤
-        ((C_sq + 1) * (A ^ κ' * B ^ (lam' + ε) + A⁻¹)) ^ 2 := by
-      calc ‖∑ n ∈ Finset.Ioc M₁ M₂, CircleMethod.stdExp (g n)‖ ^ 2
-          ≤ (((M₂ - M₁ : ℕ) : ℝ) + 1) * (2 * B) :=
-            hw.trans (mul_le_mul_of_nonneg_left hdiag (by positivity))
-        _ ≤ (3 * B) * (2 * B) := by
-            have : ((M₂ - M₁ : ℕ) : ℝ) + 1 ≤ 3 * B := by linarith
-            gcongr
-        _ = 6 * B ^ 2 := by ring
-        _ ≤ (C_sq + 1) ^ 2 * (A ^ κ' * B ^ (lam' + ε) + A⁻¹) ^ 2 := by
-            have h6_le : (6 : ℝ) ≤ C_sq + 1 := by
-              rw [hC_sq_def]
-              linarith [show 0 ≤ (3 + 1 / c₁ 1) ^ 2 +
-                24 * C_ih * K_A ^ 3 * (1 + 1 / η) by positivity,
-                show (1 : ℝ) ≤ K_A ^ 3 by exact one_le_pow₀ hKA_ge1]
-            have hC6 : (6 : ℝ) ≤ (C_sq + 1) ^ 2 :=
-              (by norm_num : (6 : ℝ) ≤ 6 ^ 2).trans (pow_le_pow_left₀ (by norm_num) h6_le 2)
-            have hsum_le : (A ^ κ' * B ^ (lam' + ε)) ^ 2 ≤
-                (A ^ κ' * B ^ (lam' + ε) + A⁻¹) ^ 2 :=
-              pow_le_pow_left₀ (by positivity) (by linarith [inv_nonneg.mpr hA.le]) 2
-            exact mul_le_mul hC6 (hB_sq_le.trans hsum_le) (by positivity) (by positivity)
-        _ = ((C_sq + 1) * (A ^ κ' * B ^ (lam' + ε) + A⁻¹)) ^ 2 := (mul_pow _ _ 2).symm
-    exact (abs_le_of_sq_le_sq' hsq_le (by positivity)).2
+  · have hsq := aProcess_huge_A_sq_bound hB hA hκ_pos hκ_step hlam_step hA_huge
+    have hB_le : B ≤ A ^ κ' * B ^ lam' := by
+      have hAB_nn : 0 ≤ A ^ κ' * B ^ lam' :=
+        mul_nonneg (Real.rpow_nonneg hA.le κ') (Real.rpow_nonneg hB_pos.le lam')
+      exact (abs_le_of_sq_le_sq' (by simpa [sq] using hsq) hAB_nn).2
+    have hcard : ((Finset.Ioc ⌊B⌋₊ ⌊B + h⌋₊).card : ℝ) ≤ 2 * B := by
+      rw [Nat.card_Ioc]
+      have h1 : (⌊B + h⌋₊ : ℝ) ≤ B + h := Nat.floor_le (by linarith)
+      have h2 : B < (⌊B⌋₊ : ℝ) + 1 := Nat.lt_floor_add_one B
+      rw [Nat.cast_sub (Nat.floor_mono (by linarith))]
+      linarith
+    have htriv : ‖∑ n ∈ Finset.Ioc ⌊B⌋₊ ⌊B + h⌋₊, CircleMethod.stdExp (g n)‖ ≤ 2 * B := by
+      calc ‖∑ n ∈ Finset.Ioc ⌊B⌋₊ ⌊B + h⌋₊, CircleMethod.stdExp (g n)‖
+          ≤ ∑ _n ∈ Finset.Ioc ⌊B⌋₊ ⌊B + h⌋₊, 1 := by
+            simpa [CircleMethod.norm_stdExp] using
+              norm_sum_le (Finset.Ioc ⌊B⌋₊ ⌊B + h⌋₊) (fun n ↦ CircleMethod.stdExp (g n))
+        _ = ((Finset.Ioc ⌊B⌋₊ ⌊B + h⌋₊).card : ℝ) := by simp
+        _ ≤ 2 * B := hcard
+    have h2_le : (2 : ℝ) ≤ C_tot := le_max_right _ _
+    calc ‖∑ n ∈ Finset.Ioc ⌊B⌋₊ ⌊B + h⌋₊, CircleMethod.stdExp (g n)‖
+        ≤ 2 * B := htriv
+      _ ≤ 2 * (A ^ κ' * B ^ lam' + A⁻¹) := by linarith [inv_nonneg.mpr hA.le]
+      _ ≤ C_tot * (A ^ κ' * B ^ lam' + A⁻¹) :=
+          mul_le_mul_of_nonneg_right h2_le (by positivity)
   push Not at hA_huge
-  dsimp only [M₁, M₂]
+  have hC_half_le : C_half ≤ C_tot :=
+    ((le_max_left _ _).trans (le_max_left _ _)).trans (le_max_left _ _)
+  have hC_sq_le : C_sq ≤ C_tot :=
+    ((le_max_right _ _).trans (le_max_left _ _)).trans (le_max_left _ _)
   exact norm_sum_stdExp_le_aProcess_medium_A hC_ih_pos hB hh1 hhB hA hscale h_ih
-    hκ_pos hκ'_pos hκ_step hlam_step hη_pos hη_le_half hη_le_eps hKA_ge1 hA_inv_le hC_sq_def
-    hlam_nn h1kl_pos hA_huge
+    hκ_pos hlamhalf hlam1 hκ_step hlam_step hKA_ge1 hA_inv_le rfl hC_half_le hC_sq_le hA_huge
 
-/-- **$q$-fold Weyl–van der Corput $A$-process bound**: for every $q \in \mathbb{N}$ ($Q = 2^q$),
-$\varepsilon > 0$, and derivative-scale functions $c_1, c_2$, there exists $C > 0$ such that for
-all $B \ge 1$, $1 \le h \le B$, $A > 0$, and $g$ satisfying `HasSmoothDerivScaleAt g B h A c₁ c₂`,
+/-- The $q$-fold Weyl–van der Corput $A^q B$-process family
+$$\bigl(\kappa_q, \lambda_q\bigr) = \Bigl(\frac{1}{4 \cdot 2^q - 2},\,
+  1 - \frac{q + 1}{4 \cdot 2^q - 2}\Bigr)$$
+is a derivative-scale exponent pair for every $q \in \mathbb{N}$. -/
+theorem isDerivScaleExponentPair_aProcess_pow (q : ℕ) :
+    IsDerivScaleExponentPair
+      (1 / (4 * (2 : ℝ) ^ q - 2))
+      (1 - ((q : ℝ) + 1) / (4 * (2 : ℝ) ^ q - 2)) := by
+  induction q with
+  | zero =>
+    norm_num
+    exact isDerivScaleExponentPair_half_half
+  | succ q ih =>
+    have hQ_ge1 : (1 : ℝ) ≤ (2 : ℝ) ^ q := one_le_pow₀ one_le_two
+    have hD_pos : 0 < 4 * (2 : ℝ) ^ q - 2 := by linarith
+    have hD1_pos : 0 < 4 * (2 : ℝ) ^ q - 1 := by linarith
+    have hD2_pos : 0 < 4 * (2 : ℝ) ^ (q + 1) - 2 := by rw [pow_succ]; linarith
+    have hstep := ih.aProcess
+    have h1_rw :
+        1 + 1 / (4 * (2 : ℝ) ^ q - 2) = (4 * (2 : ℝ) ^ q - 1) / (4 * (2 : ℝ) ^ q - 2) := by
+      field_simp [hD_pos.ne']; ring
+    have hκ_eq :
+        (1 / (4 * (2 : ℝ) ^ q - 2)) / (2 * (1 + 1 / (4 * (2 : ℝ) ^ q - 2))) =
+          1 / (4 * (2 : ℝ) ^ (q + 1) - 2) := by
+      rw [h1_rw, pow_succ]
+      have hD2' : 4 * ((2 : ℝ) ^ q * 2) - 2 ≠ 0 := by rw [← pow_succ]; exact hD2_pos.ne'
+      field_simp [hD_pos.ne', hD1_pos.ne', hD2']
+    have hlam_eq :
+        (1 / (4 * (2 : ℝ) ^ q - 2) + (1 - ((q : ℝ) + 1) / (4 * (2 : ℝ) ^ q - 2)) + 1) /
+            (2 * (1 + 1 / (4 * (2 : ℝ) ^ q - 2))) =
+          1 - (((q + 1 : ℕ) : ℝ) + 1) / (4 * (2 : ℝ) ^ (q + 1) - 2) := by
+      rw [h1_rw, pow_succ, Nat.cast_succ]
+      have hD2' : 4 * ((2 : ℝ) ^ q * 2) - 2 ≠ 0 := by rw [← pow_succ]; exact hD2_pos.ne'
+      field_simp [hD_pos.ne', hD1_pos.ne', hD2']
+      ring
+    rwa [hκ_eq, hlam_eq] at hstep
+
+/-- Every derivative-scale exponent pair $(\kappa, \lambda)$ yields a Graham--Kolesnik exponent
+pair `CircleMethod.IsExponentPair κ lam`. -/
+theorem IsDerivScaleExponentPair.to_isExponentPair {κ lam : ℝ}
+    (hpair : IsDerivScaleExponentPair κ lam) :
+    CircleMethod.IsExponentPair κ lam := by
+  have hκ0 : 0 ≤ κ := hpair.1
+  have hκhalf : κ ≤ 1 / 2 := hpair.2.1
+  have hlamhalf : 1 / 2 ≤ lam := hpair.2.2.1
+  have hlam1 : lam ≤ 1 := hpair.2.2.2.1
+  refine CircleMethod.isExponentPair_iff.mpr ⟨hκ0, hκhalf, hlamhalf, hlam1, fun s hs ↦ ?_⟩
+  refine ⟨1 / 4, by norm_num, by norm_num, ?_⟩
+  let c₁ : ℕ → ℝ := fun j ↦
+    (1 - (1 / 4 : ℝ)) * (2 : ℝ) ^ (-(s + ((j - 1 : ℕ) : ℝ))) *
+      ∏ i ∈ Finset.range (j - 1), (s + (i : ℝ))
+  let c₂ : ℕ → ℝ := fun j ↦
+    (2 : ℝ) ^ (j - 1) * ((1 + (1 / 4 : ℝ)) * ∏ i ∈ Finset.range (j - 1), (s + (i : ℝ)))
+  have hc : ∀ j : ℕ, 1 ≤ j → 0 < c₁ j ∧ c₁ j ≤ c₂ j := fun j _ ↦ by
+    dsimp [c₁, c₂]
+    have hprod_pos : 0 < ∏ i ∈ Finset.range (j - 1), (s + (i : ℝ)) :=
+      Finset.prod_pos fun i _ ↦ by linarith [Nat.cast_nonneg (α := ℝ) i]
+    have hpow_le1 : (2 : ℝ) ^ (-(s + ((j - 1 : ℕ) : ℝ))) ≤ 1 :=
+      Real.rpow_le_one_of_one_le_of_nonpos one_le_two
+        (by linarith [Nat.cast_nonneg (α := ℝ) (j - 1)])
+    have h2_ge1 : (1 : ℝ) ≤ (2 : ℝ) ^ (j - 1) := one_le_pow₀ one_le_two
+    refine ⟨by positivity, ?_⟩
+    calc (1 - (1 / 4 : ℝ)) * (2 : ℝ) ^ (-(s + ((j - 1 : ℕ) : ℝ))) *
+          ∏ i ∈ Finset.range (j - 1), (s + (i : ℝ))
+        ≤ (1 - (1 / 4 : ℝ)) * 1 * ∏ i ∈ Finset.range (j - 1), (s + (i : ℝ)) := by gcongr
+      _ ≤ 1 * ((1 + (1 / 4 : ℝ)) * ∏ i ∈ Finset.range (j - 1), (s + (i : ℝ))) := by
+          nlinarith [hprod_pos]
+      _ ≤ (2 : ℝ) ^ (j - 1) * ((1 + (1 / 4 : ℝ)) * ∏ i ∈ Finset.range (j - 1), (s + (i : ℝ))) := by
+          gcongr
+  obtain ⟨C₀, hC₀_pos, hbound⟩ := hpair.2.2.2.2 c₁ c₂ hc
+  refine ⟨max (2 * C₀ + 2) 2, lt_of_lt_of_le two_pos (le_max_right _ _),
+    fun B h A g hB hh1 hhB hA hg ↦ ?_⟩
+  have hB_pos : 0 < B := by linarith
+  have h1_le_rhs : 1 ≤ A ^ κ * B ^ lam + A⁻¹ := by
+    by_cases hA1 : 1 ≤ A
+    · have h1 : 1 ≤ A ^ κ := Real.one_le_rpow hA1 hκ0
+      have h2 : 1 ≤ B ^ lam := Real.one_le_rpow hB (by linarith)
+      have h3 : 1 ≤ A ^ κ * B ^ lam := one_le_mul_of_one_le_of_one_le h1 h2
+      linarith [inv_nonneg.mpr hA.le]
+    · push Not at hA1
+      have h1 : 1 ≤ A⁻¹ := (one_le_inv₀ hA).mpr hA1.le
+      have h2 : 0 ≤ A ^ κ * B ^ lam :=
+        mul_nonneg (Real.rpow_nonneg hA.le κ) (Real.rpow_nonneg hB_pos.le lam)
+      linarith
+  set M : ℕ := ⌊B⌋₊
+  set N : ℕ := ⌊B + h⌋₊
+  by_cases hMN : N ≤ M + 2
+  · have hcard : ((Finset.Ioc M N).card : ℝ) ≤ 2 := by
+      rw [Nat.card_Ioc]; exact_mod_cast (show N - M ≤ 2 by omega)
+    calc ‖∑ n ∈ Finset.Ioc M N, CircleMethod.stdExp (g n)‖
+        ≤ 2 := ((norm_sum_le _ _).trans_eq (by simp [CircleMethod.norm_stdExp])).trans hcard
+      _ ≤ 2 * (A ^ κ * B ^ lam + A⁻¹) := by linarith
+      _ ≤ max (2 * C₀ + 2) 2 * (A ^ κ * B ^ lam + A⁻¹) :=
+          mul_le_mul_of_nonneg_right (le_max_right _ _) (by positivity)
+  push Not at hMN
+  set B' : ℝ := ((M + 1 : ℕ) : ℝ)
+  set h' : ℝ := ((N - 1 : ℕ) : ℝ) - B'
+  have hB'_eq : B' + h' = ((N - 1 : ℕ) : ℝ) := by dsimp [h']; ring
+  have hB_lt_B' : B < B' := by
+    dsimp [B', M]; push_cast; exact Nat.lt_floor_add_one B
+  have hBh'_lt : B' + h' < B + h := by
+    rw [hB'_eq]
+    have hN_le : (N : ℝ) ≤ B + h := Nat.floor_le (by linarith)
+    have h1N : 1 ≤ N := by omega
+    rw [Nat.cast_sub h1N, Nat.cast_one]
+    linarith
+  have hB'_ge1 : 1 ≤ B' := by dsimp [B']; exact_mod_cast (by omega : 1 ≤ M + 1)
+  have hB'_le_2B : B' ≤ 2 * B := by
+    have hM_le : (M : ℝ) ≤ B := Nat.floor_le hB_pos.le
+    dsimp [B']; push_cast; linarith
+  have hh'_ge1 : 1 ≤ h' := by
+    dsimp [h', B']
+    have : ((M + 1 : ℕ) : ℝ) + 1 ≤ ((N - 1 : ℕ) : ℝ) := by
+      exact_mod_cast (by omega : (M + 1) + 1 ≤ N - 1)
+    linarith
+  have hh'_le_B' : h' ≤ B' := by
+    have hN_le : (N : ℝ) ≤ B + h := Nat.floor_le (by linarith)
+    have h1N : 1 ≤ N := by omega
+    dsimp [h', B']
+    rw [Nat.cast_sub h1N, Nat.cast_one]
+    linarith
+  have hsub_Ioo : Set.Icc B' (B' + h') ⊆ Set.Ioo B (B + h) := fun x hx ↦
+    ⟨lt_of_lt_of_le hB_lt_B' hx.1, lt_of_le_of_lt hx.2 hBh'_lt⟩
+  have hsds := hg.hasSmoothDerivScale hB hhB hA.le (by norm_num) (by norm_num)
+  have hscale' : HasSmoothDerivScaleAt g B' h' A c₁ c₂ := by
+    refine ⟨fun x hx ↦ ?_, fun j hj ↦ ?_⟩
+    · have hx_oo := hsub_Ioo hx
+      exact (CircleMethod.hasMonomialSmoothScale_iff.mp hg).2.1.contDiffAt
+        (Icc_mem_nhds hx_oo.1 hx_oo.2)
+    · obtain ⟨_, _, hbd⟩ := (CircleMethod.hasSmoothDerivScale_iff.mp hsds).2 j hj
+      refine ⟨(hc j hj).1, (hc j hj).2, fun x hx ↦ ?_⟩
+      have hx_cc : x ∈ Set.Icc B (B + h) :=
+        Set.Ioo_subset_Icc_self (hsub_Ioo hx)
+      obtain ⟨hlo, hhi⟩ := hbd x hx_cc
+      have hzpow_le : B' ^ (1 - (j : ℤ)) ≤ B ^ (1 - (j : ℤ)) := by
+        have hexp : ((1 - (j : ℤ) : ℤ) : ℝ) ≤ 0 := by
+          push_cast; linarith [show (1 : ℝ) ≤ j by exact_mod_cast hj]
+        rw [← Real.rpow_intCast B', ← Real.rpow_intCast B]
+        exact Real.rpow_le_rpow_of_nonpos hB_pos hB_lt_B'.le hexp
+      have hB_pow_le : B ^ (1 - (j : ℤ)) ≤ (2 : ℝ) ^ (j - 1) * B' ^ (1 - (j : ℤ)) := by
+        have hinv1 : B ^ (1 - (j : ℤ)) = ((B : ℝ) ^ (j - 1))⁻¹ := by
+          rw [← zpow_natCast B (j - 1), ← zpow_neg]; congr 1; omega
+        have hinv2 : B' ^ (1 - (j : ℤ)) = ((B' : ℝ) ^ (j - 1))⁻¹ := by
+          rw [← zpow_natCast B' (j - 1), ← zpow_neg]; congr 1; omega
+        rw [hinv1, hinv2, ← div_eq_mul_inv, le_div_iff₀ (pow_pos (by linarith) _),
+          inv_mul_le_iff₀ (pow_pos hB_pos _)]
+        calc B' ^ (j - 1) ≤ (2 * B) ^ (j - 1) :=
+              pow_le_pow_left₀ (by linarith) hB'_le_2B (j - 1)
+          _ = (2 : ℝ) ^ (j - 1) * B ^ (j - 1) := mul_pow 2 B (j - 1)
+          _ = B ^ (j - 1) * (2 : ℝ) ^ (j - 1) := mul_comm _ _
+      refine ⟨?_, ?_⟩
+      · calc c₁ j * (A * B' ^ (1 - (j : ℤ)))
+            ≤ c₁ j * (A * B ^ (1 - (j : ℤ))) := by gcongr
+          _ ≤ |iteratedDeriv j g x| := hlo
+      · calc |iteratedDeriv j g x|
+            ≤ ((1 + (1 / 4 : ℝ)) * ∏ i ∈ Finset.range (j - 1), (s + (i : ℝ))) *
+                (A * B ^ (1 - (j : ℤ))) := hhi
+          _ ≤ ((1 + (1 / 4 : ℝ)) * ∏ i ∈ Finset.range (j - 1), (s + (i : ℝ))) *
+                (A * ((2 : ℝ) ^ (j - 1) * B' ^ (1 - (j : ℤ)))) := by gcongr
+          _ = c₂ j * (A * B' ^ (1 - (j : ℤ))) := by dsimp [c₂]; ring
+  have hb' := hbound hB'_ge1 hh'_ge1 hh'_le_B' hA hscale'
+  have hflB' : ⌊B'⌋₊ = M + 1 := by dsimp [B']; exact Nat.floor_natCast _
+  have hflBh' : ⌊B' + h'⌋₊ = N - 1 := by rw [hB'_eq]; exact Nat.floor_natCast _
+  rw [hflB', hflBh'] at hb'
+  have hsplit : ∑ n ∈ Finset.Ioc M N, CircleMethod.stdExp (g n) =
+      CircleMethod.stdExp (g (M + 1)) + CircleMethod.stdExp (g N) +
+        ∑ n ∈ Finset.Ioc (M + 1) (N - 1), CircleMethod.stdExp (g n) := by
+    have hset : Finset.Ioc M N = insert (M + 1) (insert N (Finset.Ioc (M + 1) (N - 1))) := by
+      ext n; simp only [Finset.mem_Ioc, Finset.mem_insert]; omega
+    rw [hset, Finset.sum_insert (by simp; omega), Finset.sum_insert (by simp; omega)]
+    simp only [Nat.cast_add, Nat.cast_one]; ring
+  have hnorm_split : ‖∑ n ∈ Finset.Ioc M N, CircleMethod.stdExp (g n)‖ ≤
+      2 + ‖∑ n ∈ Finset.Ioc (M + 1) (N - 1), CircleMethod.stdExp (g n)‖ := by
+    rw [hsplit]
+    calc ‖CircleMethod.stdExp (g (M + 1)) + CircleMethod.stdExp (g N) +
+            ∑ n ∈ Finset.Ioc (M + 1) (N - 1), CircleMethod.stdExp (g n)‖
+        ≤ ‖CircleMethod.stdExp (g (M + 1)) + CircleMethod.stdExp (g N)‖ +
+            ‖∑ n ∈ Finset.Ioc (M + 1) (N - 1), CircleMethod.stdExp (g n)‖ := norm_add_le _ _
+      _ ≤ (‖CircleMethod.stdExp (g (M + 1))‖ + ‖CircleMethod.stdExp (g N)‖) +
+            ‖∑ n ∈ Finset.Ioc (M + 1) (N - 1), CircleMethod.stdExp (g n)‖ :=
+          add_le_add (norm_add_le _ _) le_rfl
+      _ = 2 + ‖∑ n ∈ Finset.Ioc (M + 1) (N - 1), CircleMethod.stdExp (g n)‖ := by
+          rw [CircleMethod.norm_stdExp, CircleMethod.norm_stdExp]; ring
+  have hB'_lam : B' ^ lam ≤ 2 * B ^ lam := by
+    calc B' ^ lam ≤ (2 * B) ^ lam := Real.rpow_le_rpow (by linarith) hB'_le_2B (by linarith)
+      _ = (2 : ℝ) ^ lam * B ^ lam := Real.mul_rpow zero_le_two hB_pos.le
+      _ ≤ (2 : ℝ) ^ (1 : ℝ) * B ^ lam :=
+          mul_le_mul_of_nonneg_right (Real.rpow_le_rpow_of_exponent_le one_le_two hlam1)
+            (Real.rpow_nonneg hB_pos.le _)
+      _ = 2 * B ^ lam := by rw [Real.rpow_one]
+  calc ‖∑ n ∈ Finset.Ioc M N, CircleMethod.stdExp (g n)‖
+      ≤ 2 + C₀ * (A ^ κ * B' ^ lam + A⁻¹) := hnorm_split.trans (add_le_add le_rfl hb')
+    _ ≤ 2 * (A ^ κ * B ^ lam + A⁻¹) + C₀ * (A ^ κ * (2 * B ^ lam) + 2 * A⁻¹) := by
+        gcongr
+        · linarith
+        · linarith [inv_nonneg.mpr hA.le]
+    _ = (2 * C₀ + 2) * (A ^ κ * B ^ lam + A⁻¹) := by ring
+    _ ≤ max (2 * C₀ + 2) 2 * (A ^ κ * B ^ lam + A⁻¹) :=
+        mul_le_mul_of_nonneg_right (le_max_left _ _) (by positivity)
+
+/-- Exact $q$-fold Weyl–van der Corput $A^q B$-process exponential sum bound without $+\varepsilon$
+loss: for every $q \in \mathbb{N}$ and positive derivative-scale sequences $0 < c_1(j) \le c_2(j)$
+($j \ge 1$), there exists $C > 0$ such that for all $B \ge 1$, $1 \le h \le B$, $A > 0$, and $g$
+satisfying `HasSmoothDerivScaleAt g B h A c₁ c₂`,
 $$\Bigl|\sum_{\lfloor B \rfloor < n \le \lfloor B + h \rfloor} e(g(n))\Bigr| \le
-  C \bigl(A^{\kappa_q} B^{\lambda_q + \varepsilon} + A^{-1}\bigr),$$
-where $\kappa_q = \frac{1}{4 \cdot 2^q - 2}$ and $\lambda_q = 1 - \frac{q + 1}{4 \cdot 2^q - 2}$. -/
-theorem norm_sum_stdExp_le_aProcess (q : ℕ) (ε : ℝ) (hε : 0 < ε) (c₁ c₂ : ℕ → ℝ) :
+  C\Bigl(A^{\frac{1}{4 \cdot 2^q - 2}} B^{1 - \frac{q + 1}{4 \cdot 2^q - 2}} + A^{-1}\Bigr).$$ -/
+theorem norm_sum_stdExp_le_aProcess (q : ℕ)
+    (c₁ c₂ : ℕ → ℝ) (hc : ∀ j : ℕ, 1 ≤ j → 0 < c₁ j ∧ c₁ j ≤ c₂ j) :
     ∃ C : ℝ, 0 < C ∧ ∀ {B h A : ℝ} {g : ℝ → ℝ},
       1 ≤ B → 1 ≤ h → h ≤ B → 0 < A → HasSmoothDerivScaleAt g B h A c₁ c₂ →
         ‖∑ n ∈ Finset.Ioc ⌊B⌋₊ ⌊B + h⌋₊, CircleMethod.stdExp (g n)‖ ≤
           C * (A ^ (1 / (4 * (2 : ℝ) ^ q - 2)) *
-            B ^ (1 - ((q : ℝ) + 1) / (4 * (2 : ℝ) ^ q - 2) + ε) + A⁻¹) := by
-  induction q generalizing c₁ c₂ with
-  | zero =>
-    let C₀ : ℝ := (18 * c₂ 2 + 112 * c₂ 1) / Real.sqrt (c₁ 2) + 1 / c₁ 1 + 3
-    refine ⟨|C₀| + 1, by positivity, fun {B h A g} hB hh1 hhB hA hscale ↦ ?_⟩
-    have hbase := CircleMethod.norm_sum_stdExp_le_half_half_of_hasSmoothDerivScale hB hh1 hhB hA
-      hscale.hasSmoothDerivScale
-    have hpow_le : B ^ (1 / 2 : ℝ) ≤
-        B ^ (1 - (((0 : ℕ) : ℝ) + 1) / (4 * (2 : ℝ) ^ 0 - 2) + ε) :=
-      Real.rpow_le_rpow_of_exponent_le hB (by norm_num; linarith)
-    have hkap_eq : (1 : ℝ) / (4 * (2 : ℝ) ^ 0 - 2) = 1 / 2 := by norm_num
-    rw [hkap_eq]
-    calc ‖∑ n ∈ Finset.Ioc ⌊B⌋₊ ⌊B + h⌋₊, CircleMethod.stdExp (g n)‖
-        ≤ C₀ * (A ^ (1 / 2 : ℝ) * B ^ (1 / 2 : ℝ) + A⁻¹) := hbase
-      _ ≤ (|C₀| + 1) * (A ^ (1 / 2 : ℝ) * B ^ (1 / 2 : ℝ) + A⁻¹) :=
-          mul_le_mul_of_nonneg_right ((le_abs_self C₀).trans (by linarith)) (by positivity)
-      _ ≤ (|C₀| + 1) * (A ^ (1 / 2 : ℝ) *
-            B ^ (1 - (((0 : ℕ) : ℝ) + 1) / (4 * (2 : ℝ) ^ 0 - 2) + ε) + A⁻¹) := by gcongr
-  | succ q h_ih_raw => exact norm_sum_stdExp_le_aProcess_succ q hε c₁ c₂ h_ih_raw
+              B ^ (1 - ((q : ℝ) + 1) / (4 * (2 : ℝ) ^ q - 2)) + A⁻¹) :=
+  (isDerivScaleExponentPair_aProcess_pow q).2.2.2.2 c₁ c₂ hc
 
 end AProcess
 
 end Papers.arxiv_2606_06118
+

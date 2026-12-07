@@ -23,7 +23,7 @@ import Mathlib.Logic.Equiv.List
 Formalization of Gentzen–Prawitz natural deduction `NJ` (eliding `⊤`), atomic base rules
 `BaseRule`, and bases `Base` over an arbitrary universe-polymorphic atom carrier `At : Type u`,
 following Section 2 and Appendix C of Waddington, Gheorghiu, and Pym (*Inferentialist Game
-Semantics*, `arXiv:2607.13855v1`).
+Semantics*, `arXiv:2607.13855v2`).
 
 ## Main declarations
 
@@ -41,7 +41,7 @@ Semantics*, `arXiv:2607.13855v1`).
 
 ## Source correspondence
 
-- `arxiv__2_.tex` (`arXiv:2607.13855v1`):
+- `arxiv__2_.tex` (`arXiv:2607.13855v2`):
   - Figure 3 (`\label{fig:nj}`, lines 1395–1417): `NJDeriv`, `NJFinDeriv`,
     `njDeriv_iff_intProvable`, `njFinDeriv_iff_intProvable`.
   - Definition 1 (`\label{def:base-rule}`, lines 247–265): `BaseRule`, `BaseRule.mk`,

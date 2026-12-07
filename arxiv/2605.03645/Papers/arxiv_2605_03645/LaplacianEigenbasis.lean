@@ -24,7 +24,7 @@ import Mathlib.Tactic.Ring
 Formalization of the universal standard orthogonal Laplacian eigenbasis $B_n$, the antiregular
 Laplacian spectrum, uniqueness of the primitive integer eigenbasis for antiregular graphs, and
 the simultaneous eigenbasis characterization of threshold graphs from Borg, Sciriha, and Sherman
-(`arXiv:2605.03645v1`).
+(`arXiv:2605.03645v2`).
 
 ## Main declarations
 

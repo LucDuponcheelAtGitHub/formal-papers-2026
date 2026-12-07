@@ -1,5 +1,7 @@
 # The Ferrers Bound for Spanning Trees in Bipartite Graphs
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 ## Formalization Notes
 
 No substantive mathematical divergences from the source preprint were required. All definitions, lemmas, propositions, theorems, and the polynomial corollary in `arXiv:2603.17997v1` are formalized faithfully under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`). Routine formalization conventions made explicit (such as explicit nonemptiness of the two bipartition parts `X` and `Y` in the main theorem, matching the source paper's denominator $|X||Y|$ and Ferrers threshold convention $m = t_1 \ge t_2 \ge \cdots \ge t_n \ge 1$) are summarized in `## Overview & Formalization Scope` below.

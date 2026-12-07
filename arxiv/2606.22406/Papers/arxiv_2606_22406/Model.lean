@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Lan V. Truong, "Asymptotic Signal Subspace
-   Recovery in Softmax Attention Models", arXiv:2606.22406 (v1),
+   Recovery in Softmax Attention Models", arXiv:2606.22406 (v2),
    https://arxiv.org/abs/2606.22406. Original paper copyright (c) 2026 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -27,7 +27,7 @@ Formalizes the sparse-signal softmax-attention data model, attention weights, po
 population energy objective, empirical stochastic gradient, projected spherical drift field,
 projected spherical stochastic gradient ascent recursion, and asymptotic equilibrium set from
 Sections 3 and 5 of Lan V. Truong, *Asymptotic Signal Subspace Recovery in Softmax Attention
-Models* (`arXiv:2606.22406v1`).
+Models* (`arXiv:2606.22406v2`).
 
 ## Main declarations
 
@@ -53,14 +53,14 @@ Models* (`arXiv:2606.22406v1`).
 
 * `AttentionLearningv6.tex`:
   - Section 3 (`x_i = v_i θ_d ξ_d + z_i`, `a_i(q, X)`, `f_q(X)`, `J_d(q)`, `g_k`, `q_{k+1}`).
-  - : `asymptoticEquilibriumSet`.
+  - Section 5 (Definition 1, `AttentionLearningv6.tex:366-371`): `asymptoticEquilibriumSet`.
 
 ## Formalization Notes
 
 None in this module.
 -/
 
-@[expose] public section
+public section
 
 open Filter MeasureTheory ProbabilityTheory Set Topology
 open scoped BigOperators Real InnerProductSpace
@@ -74,18 +74,18 @@ section TokenModel
 variable {d L : ℕ}
 
 /-- A deterministic binary partition assignment `v : Fin L → ℝ` taking values in `{0, 1}`. -/
-def IsPartitionIndicator (v : Fin L → ℝ) : Prop :=
+@[expose] def IsPartitionIndicator (v : Fin L → ℝ) : Prop :=
   ∀ i : Fin L, v i = 0 ∨ v i = 1
 
 lemma isPartitionIndicator_iff {v : Fin L → ℝ} :
     IsPartitionIndicator v ↔ ∀ i : Fin L, v i = 0 ∨ v i = 1 := Iff.rfl
 
 /-- The subset `ℐ = {i : v_i = 1}` of informative token indices. -/
-noncomputable def informativeSet (v : Fin L → ℝ) : Finset (Fin L) :=
+@[expose] noncomputable def informativeSet (v : Fin L → ℝ) : Finset (Fin L) :=
   by classical exact Finset.univ.filter (fun i ↦ v i = 1)
 
 /-- The subset `𝒩_o = {j : v_j = 0}` of background noise token indices. -/
-noncomputable def noiseSet (v : Fin L → ℝ) : Finset (Fin L) :=
+@[expose] noncomputable def noiseSet (v : Fin L → ℝ) : Finset (Fin L) :=
   by classical exact Finset.univ.filter (fun j ↦ v j = 0)
 
 @[simp]
@@ -124,7 +124,7 @@ lemma card_informative_add_noise {v : Fin L → ℝ} (hv : IsPartitionIndicator 
     informativeSet_union_noiseSet hv, Finset.card_univ, Fintype.card_fin]
 
 /-- Individual token vector `x_i = v_i θ_d ξ_d + z_i` in `ℝ^d`. -/
-def tokenVec (v : Fin L → ℝ) (θ : ℝ) (ξ : EuclideanSpace ℝ (Fin d))
+@[expose] def tokenVec (v : Fin L → ℝ) (θ : ℝ) (ξ : EuclideanSpace ℝ (Fin d))
     (z : Fin L → EuclideanSpace ℝ (Fin d)) (i : Fin L) : EuclideanSpace ℝ (Fin d) :=
   (v i * θ) • ξ + z i
 
@@ -133,7 +133,7 @@ lemma tokenVec_def (v : Fin L → ℝ) (θ : ℝ) (ξ : EuclideanSpace ℝ (Fin 
     tokenVec v θ ξ z i = (v i * θ) • ξ + z i := rfl
 
 /-- Token data matrix `X = [x_1, …, x_L]^⊤` represented as a function `Fin L → ℝ^d`. -/
-def tokenMatrix (v : Fin L → ℝ) (θ : ℝ) (ξ : EuclideanSpace ℝ (Fin d))
+@[expose] def tokenMatrix (v : Fin L → ℝ) (θ : ℝ) (ξ : EuclideanSpace ℝ (Fin d))
     (z : Fin L → EuclideanSpace ℝ (Fin d)) : Fin L → EuclideanSpace ℝ (Fin d) :=
   tokenVec v θ ξ z
 
@@ -144,7 +144,7 @@ lemma tokenMatrix_apply (v : Fin L → ℝ) (θ : ℝ) (ξ : EuclideanSpace ℝ 
 
 /-- Standard isotropic multivariate Gaussian law `z ~ 𝒩(0, I_d)` on `EuclideanSpace ℝ (Fin d)`:
 independent standard normal coordinates `z_c ~ 𝒩(0, 1)`. -/
-def IsStdGaussianVec {Ω : Type*} [MeasurableSpace Ω] (P : Measure Ω)
+@[expose] def IsStdGaussianVec {Ω : Type*} [MeasurableSpace Ω] (P : Measure Ω)
     (z : Ω → EuclideanSpace ℝ (Fin d)) : Prop :=
   (∀ c : Fin d, HasLaw (fun ω ↦ z ω c) (gaussianReal 0 1) P) ∧
     iIndepFun (fun c ω ↦ z ω c) P
@@ -157,7 +157,7 @@ lemma isStdGaussianVec_iff {Ω : Type*} [MeasurableSpace Ω] {P : Measure Ω}
 
 /-- Independent and identically distributed standard Gaussian noise vectors
 `z_1, …, z_L ~ 𝒩(0, I_d)`. -/
-def IsTokenNoise {Ω : Type*} [MeasurableSpace Ω] (P : Measure Ω)
+@[expose] def IsTokenNoise {Ω : Type*} [MeasurableSpace Ω] (P : Measure Ω)
     (z : Ω → Fin L → EuclideanSpace ℝ (Fin d)) : Prop :=
   (∀ i : Fin L, IsStdGaussianVec P (fun ω ↦ z ω i)) ∧
     iIndepFun (fun i ω ↦ z ω i) P
@@ -177,7 +177,7 @@ section SoftmaxAttention
 variable {d L : ℕ}
 
 /-- Softmax normalization denominator `∑_{j=1}^L exp(β ⟨x_j, q⟩)`. -/
-noncomputable def softmaxDenom (β : ℝ) (q : EuclideanSpace ℝ (Fin d))
+@[expose] noncomputable def softmaxDenom (β : ℝ) (q : EuclideanSpace ℝ (Fin d))
     (X : Fin L → EuclideanSpace ℝ (Fin d)) : ℝ :=
   ∑ j : Fin L, Real.exp (β * inner ℝ (X j) q)
 
@@ -186,7 +186,7 @@ lemma softmaxDenom_def (β : ℝ) (q : EuclideanSpace ℝ (Fin d))
     softmaxDenom β q X = ∑ j : Fin L, Real.exp (β * inner ℝ (X j) q) := rfl
 
 /-- Softmax attention coefficient `a_i(q, X) = exp(β ⟨x_i, q⟩) / ∑_j exp(β ⟨x_j, q⟩)`. -/
-noncomputable def attentionWeight (β : ℝ) (q : EuclideanSpace ℝ (Fin d))
+@[expose] noncomputable def attentionWeight (β : ℝ) (q : EuclideanSpace ℝ (Fin d))
     (X : Fin L → EuclideanSpace ℝ (Fin d)) (i : Fin L) : ℝ :=
   Real.exp (β * inner ℝ (X i) q) / softmaxDenom β q X
 
@@ -195,7 +195,7 @@ lemma attentionWeight_def (β : ℝ) (q : EuclideanSpace ℝ (Fin d))
     attentionWeight β q X i = Real.exp (β * inner ℝ (X i) q) / softmaxDenom β q X := rfl
 
 /-- Squared Euclidean norm `‖a(q, X)‖² = ∑_{i=1}^L a_i(q, X)²` of the attention weight vector. -/
-noncomputable def attentionNormSq (β : ℝ) (q : EuclideanSpace ℝ (Fin d))
+@[expose] noncomputable def attentionNormSq (β : ℝ) (q : EuclideanSpace ℝ (Fin d))
     (X : Fin L → EuclideanSpace ℝ (Fin d)) : ℝ :=
   ∑ i : Fin L, (attentionWeight β q X i) ^ 2
 
@@ -204,7 +204,7 @@ lemma attentionNormSq_def (β : ℝ) (q : EuclideanSpace ℝ (Fin d))
     attentionNormSq β q X = ∑ i : Fin L, (attentionWeight β q X i) ^ 2 := rfl
 
 /-- Total attention mass `∑_{i ∈ ℐ} a_i(q, X)` allocated to the informative token partition. -/
-noncomputable def informativeAttentionMass (β : ℝ) (v : Fin L → ℝ)
+@[expose] noncomputable def informativeAttentionMass (β : ℝ) (v : Fin L → ℝ)
     (q : EuclideanSpace ℝ (Fin d)) (X : Fin L → EuclideanSpace ℝ (Fin d)) : ℝ :=
   ∑ i ∈ informativeSet v, attentionWeight β q X i
 
@@ -213,7 +213,7 @@ lemma informativeAttentionMass_def (β : ℝ) (v : Fin L → ℝ)
     informativeAttentionMass β v q X = ∑ i ∈ informativeSet v, attentionWeight β q X i := rfl
 
 /-- Total attention mass `∑_{j ∈ 𝒩_o} a_j(q, X)` allocated to the background noise partition. -/
-noncomputable def noiseAttentionMass (β : ℝ) (v : Fin L → ℝ)
+@[expose] noncomputable def noiseAttentionMass (β : ℝ) (v : Fin L → ℝ)
     (q : EuclideanSpace ℝ (Fin d)) (X : Fin L → EuclideanSpace ℝ (Fin d)) : ℝ :=
   ∑ j ∈ noiseSet v, attentionWeight β q X j
 
@@ -222,7 +222,7 @@ lemma noiseAttentionMass_def (β : ℝ) (v : Fin L → ℝ)
     noiseAttentionMass β v q X = ∑ j ∈ noiseSet v, attentionWeight β q X j := rfl
 
 /-- Pooled attention output vector `f_q(X) = ∑_{i=1}^L a_i(q, X) x_i`. -/
-noncomputable def pooledOutput (β : ℝ) (q : EuclideanSpace ℝ (Fin d))
+@[expose] noncomputable def pooledOutput (β : ℝ) (q : EuclideanSpace ℝ (Fin d))
     (X : Fin L → EuclideanSpace ℝ (Fin d)) : EuclideanSpace ℝ (Fin d) :=
   ∑ i : Fin L, attentionWeight β q X i • X i
 
@@ -231,7 +231,7 @@ lemma pooledOutput_def (β : ℝ) (q : EuclideanSpace ℝ (Fin d))
     pooledOutput β q X = ∑ i : Fin L, attentionWeight β q X i • X i := rfl
 
 /-- Unsupervised population energy objective `J_d(q) = 𝔼[‖f_q(X)‖²]`. -/
-noncomputable def populationObjective {Ω : Type*} [MeasurableSpace Ω] (P : Measure Ω)
+@[expose] noncomputable def populationObjective {Ω : Type*} [MeasurableSpace Ω] (P : Measure Ω)
     (β : ℝ) (X : Ω → Fin L → EuclideanSpace ℝ (Fin d))
     (q : EuclideanSpace ℝ (Fin d)) : ℝ :=
   ∫ ω, ‖pooledOutput β q (X ω)‖ ^ 2 ∂P
@@ -314,7 +314,7 @@ lemma informativeAttentionMass_add_noiseAttentionMass [NeZero L] {v : Fin L → 
     sum_attentionWeight_eq_one]
 
 /-- Maximum Euclidean norm `max_{1 ≤ j ≤ L} ‖x_j‖` across the `L` tokens. -/
-noncomputable def maxTokenNorm [NeZero L] (X : Fin L → EuclideanSpace ℝ (Fin d)) : ℝ :=
+@[expose] noncomputable def maxTokenNorm [NeZero L] (X : Fin L → EuclideanSpace ℝ (Fin d)) : ℝ :=
   Finset.univ.sup' Finset.univ_nonempty (fun j ↦ ‖X j‖)
 
 lemma maxTokenNorm_def [NeZero L] (X : Fin L → EuclideanSpace ℝ (Fin d)) :
@@ -354,7 +354,7 @@ variable {d L : ℕ}
 
 /-- Exact empirical gradient
 `g(q, X) = ∇_q ‖f_q(X)‖² = 2β ∑_i a_i(q, X) ⟨x_i, f_q(X)⟩ (x_i - f_q(X))`. -/
-noncomputable def empiricalGradient (β : ℝ) (q : EuclideanSpace ℝ (Fin d))
+@[expose] noncomputable def empiricalGradient (β : ℝ) (q : EuclideanSpace ℝ (Fin d))
     (X : Fin L → EuclideanSpace ℝ (Fin d)) : EuclideanSpace ℝ (Fin d) :=
   (2 * β) • ∑ i : Fin L,
     (attentionWeight β q X i * inner ℝ (X i) (pooledOutput β q X)) •
@@ -404,7 +404,8 @@ lemma norm_empiricalGradient_le [NeZero L] (β : ℝ) (q : EuclideanSpace ℝ (F
     _ = 4 * |β| * M ^ 3 := by rw [sum_attentionWeight_eq_one]; ring
 
 /-- Orthogonal tangent projection `(I_d - q qᵀ) w = w - ⟨q, w⟩ q` onto `q^⊥`. -/
-noncomputable def tangentProj (q w : EuclideanSpace ℝ (Fin d)) : EuclideanSpace ℝ (Fin d) :=
+@[expose] noncomputable def tangentProj (q w : EuclideanSpace ℝ (Fin d)) :
+    EuclideanSpace ℝ (Fin d) :=
   w - inner ℝ q w • q
 
 lemma tangentProj_def (q w : EuclideanSpace ℝ (Fin d)) :
@@ -461,7 +462,7 @@ lemma tangentProj_eq_zero_iff {q : EuclideanSpace ℝ (Fin d)} (hq : ‖q‖ = 1
     · simp [tangentProj, inner_neg_left, hξ]
 
 /-- Continuous projected drift vector field `H_d(q) = (I_d - q qᵀ) ∇_q J_d(q)`. -/
-noncomputable def driftField {Ω : Type*} [MeasurableSpace Ω] (P : Measure Ω)
+@[expose] noncomputable def driftField {Ω : Type*} [MeasurableSpace Ω] (P : Measure Ω)
     (β : ℝ) (X : Ω → Fin L → EuclideanSpace ℝ (Fin d))
     (q : EuclideanSpace ℝ (Fin d)) : EuclideanSpace ℝ (Fin d) :=
   tangentProj q (gradient (populationObjective P β X) q)
@@ -472,7 +473,8 @@ lemma driftField_def {Ω : Type*} [MeasurableSpace Ω] (P : Measure Ω)
     driftField P β X q = tangentProj q (gradient (populationObjective P β X) q) := rfl
 
 /-- Radial projection onto the unit sphere `S^{d-1}`, preserving `q` if `u = 0`. -/
-noncomputable def sphereProj (q u : EuclideanSpace ℝ (Fin d)) : EuclideanSpace ℝ (Fin d) :=
+@[expose] noncomputable def sphereProj (q u : EuclideanSpace ℝ (Fin d)) :
+    EuclideanSpace ℝ (Fin d) :=
   if u = 0 then q else (‖u‖)⁻¹ • u
 
 lemma sphereProj_def (q u : EuclideanSpace ℝ (Fin d)) :
@@ -494,7 +496,7 @@ lemma sphereProj_mem_sphere {q : EuclideanSpace ℝ (Fin d)}
 
 /-- Single projected spherical stochastic gradient ascent update
 `Proj_{S^{d-1}}(q + η g(q, X))`. -/
-noncomputable def sgaStep (β η : ℝ) (X : Fin L → EuclideanSpace ℝ (Fin d))
+@[expose] noncomputable def sgaStep (β η : ℝ) (X : Fin L → EuclideanSpace ℝ (Fin d))
     (q : EuclideanSpace ℝ (Fin d)) : EuclideanSpace ℝ (Fin d) :=
   sphereProj q (q + η • empiricalGradient β q X)
 
@@ -504,7 +506,7 @@ lemma sgaStep_def (β η : ℝ) (X : Fin L → EuclideanSpace ℝ (Fin d))
 
 /-- Discrete projected spherical SGA trajectory `{q_k}_{k=0}^∞` driven by fresh token samples
 `{X_{k+1}}_{k=0}^∞` from initial unit vector `q_0 ∈ S^{d-1}`. -/
-noncomputable def sgaIterate {Ω : Type*} (β : ℝ) (η : ℕ → ℝ)
+@[expose] noncomputable def sgaIterate {Ω : Type*} (β : ℝ) (η : ℕ → ℝ)
     (Xseq : ℕ → Ω → Fin L → EuclideanSpace ℝ (Fin d))
     (q₀ : EuclideanSpace ℝ (Fin d)) : ℕ → Ω → EuclideanSpace ℝ (Fin d)
   | 0, _ => q₀
@@ -535,7 +537,7 @@ lemma sgaIterate_mem_sphere {Ω : Type*} (β : ℝ) (η : ℕ → ℝ)
 
 /-- Definition 1: the asymptotic equilibrium target set
 `Λ = {q ∈ S^{d-1} : H_d(q) = 0}` of vanishing drift configurations on `S^{d-1}`. -/
-def asymptoticEquilibriumSet {Ω : Type*} [MeasurableSpace Ω] (P : Measure Ω)
+@[expose] def asymptoticEquilibriumSet {Ω : Type*} [MeasurableSpace Ω] (P : Measure Ω)
     (β : ℝ) (X : Ω → Fin L → EuclideanSpace ℝ (Fin d)) :
     Set (EuclideanSpace ℝ (Fin d)) :=
   {q ∈ Metric.sphere (0 : EuclideanSpace ℝ (Fin d)) 1 | driftField P β X q = 0}

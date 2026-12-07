@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Yui Asai, Taiki Yamada, "Ollivier Ricci
-   curvature on graphs obtained by removing edges from complete graphs", arXiv:2605.30830 (v1),
+   curvature on graphs obtained by removing edges from complete graphs", arXiv:2605.30830 (v2),
    https://arxiv.org/abs/2605.30830. Original paper copyright (c) 2026 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -16,7 +16,7 @@ public import Papers.arxiv_2605_30830.CycleBasic
 # Cycle Edge Removal: Disjoint-Non-Neighbor Optimal Transport Couplings
 
 This module formalizes the disjoint-non-neighbor on-cycle curvature calculation in Proposition 4.8
-of Asai and Yamada (`arXiv:2605.30830v1`, Section 4.3), proving under standard Lean axioms that
+of Asai and Yamada (`arXiv:2605.30830v2`, Section 4.3), proving under standard Lean axioms that
 for any `m`-cycle subgraph `C` (`m ≥ 6`) of a complete graph `K_n`, two neighboring cycle vertices
 `x, y ∈ C.verts` with no common non-neighbor satisfy `κ(x, y) = (n - 6) / (n - 3)` directly on
 `SimpleGraph.cycleGraph`, `SimpleGraph.Subgraph`, `SimpleGraph.deleteEdges`, and
@@ -35,7 +35,7 @@ most `3 / (n - 3)`:
 
 ## Source correspondence
 
-- `main__5_.tex` (`arXiv:2605.30830v1`, Section 4.3,
+- `main__5_.tex` (`arXiv:2605.30830v2`, Section 4.3,
   Proposition 4.8, fourth proof group / fifth formula case `u'_i, u'_j`):
   `ollivierRicci_cycle_on_on_disjoint`.
 

@@ -1,7 +1,7 @@
 module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Omer Angel, Gourab Ray, Yinon Spinka, "A
-   noisy min-max game on trees", arXiv:2605.11539, https://arxiv.org/abs/2605.11539. Original
+   noisy min-max game on trees", arXiv:2605.11539v1, https://arxiv.org/abs/2605.11539. Original
    paper copyright (c) 2026 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -19,29 +19,29 @@ import Mathlib.Tactic
 This module formalizes the reflection symmetry of the limiting distribution for $d \ge 15$
 (`thm:R-symmetry`), the reflection fixed-point property in Theorem 1.4(iii) (`thm:fixed-points`),
 and the invariant recursive tree process (RTP) and endogeny corollary from Section 1.1 and
-Section 4.1 of Angel, Ray, and Spinka (`arXiv:2605.11539`) under standard Lean axioms.
+Section 4.1 of Angel, Ray, and Spinka (`arXiv:2605.11539v1`) under standard Lean axioms.
 
 ## Main declarations
 
-* `Papers.«arxiv-2605.11539».ae_eventually_eq_oddHorizonGameValueAt`,
-  `Papers.«arxiv-2605.11539».tendsto_oddHorizonGameValueAt_ae`: almost-sure eventual equality
+* `Papers.arxiv_2605_11539.ae_eventually_eq_oddHorizonGameValueAt`,
+  `Papers.arxiv_2605_11539.tendsto_oddHorizonGameValueAt_ae`: almost-sure eventual equality
   $V'_n(v) = V_n(v) + 1$ and convergence $V'_n(v) \to V_\infty(v) + 1$ for $d \ge 15$.
-* `Papers.«arxiv-2605.11539».limitChildGameCdf`,
-  `Papers.«arxiv-2605.11539».identDistrib_limitGameValue_neg_child_sub_one`,
-  `Papers.«arxiv-2605.11539».thm_R_symmetry`,
-  `Papers.«arxiv-2605.11539».psiOp_limitGameCdf_eq`,
-  `Papers.«arxiv-2605.11539».phiPrimeOp_limitGameCdf_eq_reflectOp`,
-  `Papers.«arxiv-2605.11539».exists_evenIntCdf_fixedPoint_reflect_of_fifteen_le`: reflection
+* `Papers.arxiv_2605_11539.limitChildGameCdf`,
+  `Papers.arxiv_2605_11539.identDistrib_limitGameValue_neg_child_sub_one`,
+  `Papers.arxiv_2605_11539.thm_R_symmetry`,
+  `Papers.arxiv_2605_11539.psiOp_limitGameCdf_eq`,
+  `Papers.arxiv_2605_11539.phiPrimeOp_limitGameCdf_eq_reflectOp`,
+  `Papers.arxiv_2605_11539.exists_evenIntCdf_fixedPoint_reflect_of_fifteen_le`: reflection
   symmetry $V_\infty(\rho) \stackrel{d}{=} -V_\infty(u) - 1$, CDF identities
   $F = \Phi F' = R F'$, $F' = \Phi' F = R F$, and Theorem 1.4(iii) reflection fixed point.
-* `Papers.«arxiv-2605.11539».twoStepMinMaxOp`,
-  `Papers.«arxiv-2605.11539».ballEdges`,
-  `Papers.«arxiv-2605.11539».IsInvariantMinMaxRTP`,
-  `Papers.«arxiv-2605.11539».IsEndogenousRTP`,
-  `Papers.«arxiv-2605.11539».isInvariantMinMaxRTP_limitGameValueAt`,
-  `Papers.«arxiv-2605.11539».ae_eq_limitGameValue_comp_of_isInvariantMinMaxRTP`,
-  `Papers.«arxiv-2605.11539».isEndogenousRTP_of_isInvariantMinMaxRTP`,
-  `Papers.«arxiv-2605.11539».isEndogenousRTP_limitGameValueAt`: the two-step min-max RDE,
+* `Papers.arxiv_2605_11539.twoStepMinMaxOp`,
+  `Papers.arxiv_2605_11539.ballEdges`,
+  `Papers.arxiv_2605_11539.IsInvariantMinMaxRTP`,
+  `Papers.arxiv_2605_11539.IsEndogenousRTP`,
+  `Papers.arxiv_2605_11539.isInvariantMinMaxRTP_limitGameValueAt`,
+  `Papers.arxiv_2605_11539.ae_eq_limitGameValue_comp_of_isInvariantMinMaxRTP`,
+  `Papers.arxiv_2605_11539.isEndogenousRTP_of_isInvariantMinMaxRTP`,
+  `Papers.arxiv_2605_11539.isEndogenousRTP_limitGameValueAt`: the two-step min-max RDE,
   invariant RTP formulation, canonical realization on `CookieSpace d`, and endogeny for all
   invariant RTPs with the limiting law for $d \ge 15$.
 
@@ -416,6 +416,8 @@ private lemma oddHorizonSubOne_eq_gameValueAt_of_jointComp_subset_ball {d : ℕ}
             · exact (hwK hwK').elim
             · intro hwS
               apply hwK
+              dsimp only [K]
+              rw [rootConnectedComp_def]
               intro u hu
               rcases hu with ⟨t, ht⟩
               cases t with
@@ -438,6 +440,8 @@ private lemma oddHorizonSubOne_eq_gameValueAt_of_jointComp_subset_ball {d : ℕ}
                   · have hl := congrArg List.length heq
                     simp only [List.length_append, List.length_singleton] at hl
                     omega
+                dsimp only [K] at hpK
+                rw [rootConnectedComp_def] at hpK
                 exact hpK u hu_pref_p
           have hw_len : w.length ≤ 2 * N - 1 := by
             rcases hw with hwK' | ⟨hne, hpK⟩
@@ -451,6 +455,8 @@ private lemma oddHorizonSubOne_eq_gameValueAt_of_jointComp_subset_ball {d : ℕ}
     exact hrec _ (treeRoot d) rfl (Or.inl hroot)
   · have hnotS : treeRoot d ∉ S := fun hS ↦ by
       apply hroot
+      dsimp only [K]
+      rw [rootConnectedComp_def]
       intro u hu
       have hu_eq : u = treeRoot d := by
         have := List.prefix_nil.mp (by simpa [treeRoot_def] using hu)

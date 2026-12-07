@@ -45,7 +45,7 @@ and verified repairs to compiled Eqs. (84) and (86).
   `kerrVeff_incFold_iff`, `incFold_of_isISSO`, `kerr_inclined_witness`.
 - **Source correspondence**: `main.tex`, Sec. V.B.1–2
   and App. B (lines 878–1056, 1240–1266; Eqs. (68)–(94), (B1a)–(B1c)); verified repairs to
-  Eq. (84) (`\label{eq:r_l-e}`, `main.tex:1004`, `\sqrt{3}|L - aE|`,
+  Eq. (84) (`main.tex:1004`, `\sqrt{3}|L - aE|`,
   `erratum_eq61_counterexample`) and Eq. (86) (`main.tex:1014`, `2M/(3(1 - E^2))`,
   `erratum_eq63_counterexample`).
 -/

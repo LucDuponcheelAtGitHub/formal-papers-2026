@@ -46,25 +46,32 @@ automation:
 
 status:
   axioms:
-    - "propext"
-    - "Classical.choice"
-    - "Quot.sound"
+    - propext
+    - Classical.choice
+    - Quot.sound
   sorry_count: 0
   sorry_in_definitions: 0
   main_results:
     - declaration: "Papers.arxiv_2610_34727.hall_bijective_of_card_eq"
+    - declaration: "Papers.arxiv_2610_34727.hall_bijective_iff_of_card_eq"
+    - declaration: "Papers.arxiv_2610_34727.not_hall_bijective_fin1_fin2"
     - declaration: "Papers.arxiv_2610_34727.exists_bijection_subset_inducedCorr"
     - declaration: "Papers.arxiv_2610_34727.max_abs_sub_le_swap"
     - declaration: "Papers.arxiv_2610_34727.sup_abs_sub_le_perm"
+    - declaration: "Papers.arxiv_2610_34727.not_exists_strict_min_equiv_of_two_le"
     - declaration: "Papers.arxiv_2610_34727.two_mul_ghDist_powGHFin"
     - declaration: "Papers.arxiv_2610_34727.two_mul_dist_powGHFinClosure"
     - declaration: "Papers.arxiv_2610_34727.powGHFinClosure_extendZeroFin_pos_eq"
     - declaration: "Papers.arxiv_2610_34727.cauchySeq_powGHFinClosure_truncate_iff"
     - declaration: "Papers.arxiv_2610_34727.not_cauchySeq_powGHFinClosure_constOne"
+    - declaration: "Papers.arxiv_2610_34727.dist_embedGH"
     - declaration: "Papers.arxiv_2610_34727.isometry_embedGH"
+    - declaration: "Papers.arxiv_2610_34727.nonincreasingNonnegSeq_nondegenerate"
+    - declaration: "Papers.arxiv_2610_34727.not_exists_isometry_nonincreasingNonnegSeq"
+    - declaration: "Papers.arxiv_2610_34727.not_exists_dist_eq_nonincreasingNonnegSeq"
 
 fidelity:
-  divergences: "See README.md#formalization-notes"
+  divergences: "See README.md#refuted-key-results and README.md#formalization-notes"
 
 review:
   status: "agent-reviewed"

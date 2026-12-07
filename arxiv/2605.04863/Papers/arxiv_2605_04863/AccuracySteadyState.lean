@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Justo E. Karell, "Update-Magnitude State
    Redistribution (UM-SRD): A Shut-off Extension of Weighted SRD for Cut-Cell Methods",
-   arXiv:2605.04863, https://arxiv.org/abs/2605.04863v1. Original paper copyright (c) 2026 the
+   arXiv:2605.04863, https://arxiv.org/abs/2605.04863v2. Original paper copyright (c) 2026 the
    author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided
    without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
    Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
@@ -14,7 +14,7 @@ module
 Source paper attribution (adapted work):
 Adapted (AI-generated Lean 4 formalization) from: Justo E. Karell,
 "Update-Magnitude State Redistribution (UM-SRD): A Shut-off Extension of Weighted SRD for
-Cut-Cell Methods", arXiv:2605.04863 (v1), https://arxiv.org/abs/2605.04863v1.
+Cut-Cell Methods", arXiv:2605.04863 (v2), https://arxiv.org/abs/2605.04863v2.
 Original paper copyright (c) 2026 Justo E. Karell, licensed under CC BY 4.0
 (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see Section 5 of
 https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical statements
@@ -32,7 +32,7 @@ import Mathlib.Analysis.Calculus.MeanValue
 
 One-dimensional local consistency, higher-order unnormalized perturbation estimates, steady-state
 preservation, Experiment 6 concrete verification, and steady-state error accumulation analysis for
-Update-Magnitude State Redistribution (UM-SRD) (`arXiv:2605.04863v1`, Sections 4.2, 4.3, and 5.6):
+Update-Magnitude State Redistribution (UM-SRD) (`arXiv:2605.04863v2`, Sections 4.2, 4.3, and 5.6):
 
 1. **1D cut-cell partition and smooth cell averages**: exact cell edges `cutCellLeftEdge` /
    `cutCellRightEdge` matching `oneSmallCellVol`, exact integral cell averages `cutCellAvg`,

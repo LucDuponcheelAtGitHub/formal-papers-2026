@@ -39,7 +39,7 @@ Supports the horizon-uniform coefficient estimates in the proof of `Corollary 4.
   `README.md#formalization-notes`.
 -/
 
-@[expose] public section
+public section
 
 open Filter MeasureTheory ProbabilityTheory
 open scoped Matrix NNReal RealInnerProductSpace Topology
@@ -51,6 +51,7 @@ noncomputable section
 section UniformScheduleCaps
 
 /-- Uniform upper bound on `κ₁(S_K)` across horizons. -/
+@[expose]
 def schedKappa1Max {m n : ℕ} {P : DecentralizedLoss m n} {M : MixingGraph m}
     {Ω₀ : Type*} [MeasurableSpace Ω₀] {μ₀ : Measure Ω₀} (S₀ : SpodGTProcess P M μ₀) : ℝ :=
   have : NeZero m := ⟨by have hm := M.hm; omega⟩
@@ -58,6 +59,7 @@ def schedKappa1Max {m n : ℕ} {P : DecentralizedLoss m n} {M : MixingGraph m}
     (2 * S₀.σ₁ i ^ 2 * globalLip P ^ 2 + 3 * P.L i ^ 2)
 
 /-- Uniform upper bound on `κ₄'(S_K)` across horizons. -/
+@[expose]
 def schedKappa4SharpMax {m n : ℕ} {P : DecentralizedLoss m n} {M : MixingGraph m}
     {Ω₀ : Type*} [MeasurableSpace Ω₀] {μ₀ : Measure Ω₀} (S₀ : SpodGTProcess P M μ₀) : ℝ :=
   have : NeZero m := ⟨by have hm := M.hm; omega⟩
@@ -65,27 +67,32 @@ def schedKappa4SharpMax {m n : ℕ} {P : DecentralizedLoss m n} {M : MixingGraph
     (2 * S₀.σ₁ i ^ 2 * globalLip P ^ 2 + 5 * P.L i ^ 2)
 
 /-- Uniform upper bound on `κ₅'(S_K)` across horizons. -/
+@[expose]
 def schedKappa5SharpMax {m n : ℕ} {P : DecentralizedLoss m n} {M : MixingGraph m}
     {Ω₀ : Type*} [MeasurableSpace Ω₀] {μ₀ : Measure Ω₀} (S₀ : SpodGTProcess P M μ₀) : ℝ :=
   4 * avgFin (fun i ↦ S₀.σ₁ i ^ 2) * globalLip P ^ 2 + 10 * avgFin (fun i ↦ P.L i ^ 2)
 
 /-- Uniform positive lower bound on `κ₅'(S_K)` when `1 / 2 ≤ p_i`. -/
+@[expose]
 def schedKappa5SharpMin {m n : ℕ} (P : DecentralizedLoss m n) : ℝ :=
   5 * avgFin (fun i ↦ P.L i ^ 2)
 
 /-- Uniform upper bound on `avgMixed1(G, S_K)` across horizons. -/
+@[expose]
 def schedAvgMixed1Max {m n : ℕ} {P : DecentralizedLoss m n} (G : GradDiversity P)
     {M : MixingGraph m} {Ω₀ : Type*} [MeasurableSpace Ω₀] {μ₀ : Measure Ω₀}
     (S₀ : SpodGTProcess P M μ₀) : ℝ :=
   2 * avgFin (fun i ↦ S₀.σ₁ i ^ 2) + 5 * avgFin (fun i ↦ G.δ₁ i ^ 2)
 
 /-- Uniform upper bound on `κ₂(G, S_K)` across horizons. -/
+@[expose]
 def schedKappa2Max {m n : ℕ} {P : DecentralizedLoss m n} (G : GradDiversity P)
     {M : MixingGraph m} {Ω₀ : Type*} [MeasurableSpace Ω₀] {μ₀ : Measure Ω₀}
     (S₀ : SpodGTProcess P M μ₀) : ℝ :=
   2 * avgFin (fun i ↦ S₀.σ₁ i ^ 2) + 3 * avgFin (fun i ↦ G.δ₁ i ^ 2) + 3
 
 /-- Uniform upper bound on the `d₂₁` off-diagonal numerator across horizons. -/
+@[expose]
 def schedD21Max {m n : ℕ} {P : DecentralizedLoss m n} {M : MixingGraph m}
     {Ω₀ : Type*} [MeasurableSpace Ω₀] {μ₀ : Measure Ω₀} (S₀ : SpodGTProcess P M μ₀)
     (R_B : Matrix.DirectedRouting M.B) : ℝ :=
@@ -94,6 +101,7 @@ def schedD21Max {m n : ℕ} {P : DecentralizedLoss m n} {M : MixingGraph m}
     cB0 S₀ R_B * (m : ℝ) * schedKappa1Max S₀
 
 /-- Uniform positive lower bound on `lrBoundSharp(S_K)` across horizons. -/
+@[expose]
 def schedLrBoundSharpMin {m n : ℕ} {P : DecentralizedLoss m n} {M : MixingGraph m}
     {Ω₀ : Type*} [MeasurableSpace Ω₀] {μ₀ : Measure Ω₀} (S₀ : SpodGTProcess P M μ₀)
     (R_A : Matrix.DirectedRouting M.A) (R_B : Matrix.DirectedRouting M.B) : ℝ :=
@@ -109,6 +117,7 @@ def schedLrBoundSharpMin {m n : ℕ} {P : DecentralizedLoss m n} {M : MixingGrap
       (1 / Real.sqrt (schedKappa5SharpMax S₀)))
 
 /-- Uniform upper bound on `lrBoundSharp(S_K) / √2` when `1 / 2 ≤ p_i`. -/
+@[expose]
 def schedH0Max {m n : ℕ} {P : DecentralizedLoss m n} {M : MixingGraph m}
     {Ω₀ : Type*} [MeasurableSpace Ω₀] {μ₀ : Measure Ω₀} (S₀ : SpodGTProcess P M μ₀)
     (R_A : Matrix.DirectedRouting M.A) : ℝ :=
@@ -116,6 +125,7 @@ def schedH0Max {m n : ℕ} {P : DecentralizedLoss m n} {M : MixingGraph m}
     (Real.sqrt (1 - rhoTildeA S₀ R_A) / Real.sqrt (schedKappa5SharpMin P)) / Real.sqrt 2
 
 /-- Uniform upper bound on the linear step-size slope in `ψ₀₁'`. -/
+@[expose]
 def schedC01LinMax {m n : ℕ} {P : DecentralizedLoss m n} {M : MixingGraph m}
     {Ω₀ : Type*} [MeasurableSpace Ω₀] {μ₀ : Measure Ω₀} (S₀ : SpodGTProcess P M μ₀)
     (R_A : Matrix.DirectedRouting M.A) : ℝ :=
@@ -124,12 +134,14 @@ def schedC01LinMax {m n : ℕ} {P : DecentralizedLoss m n} {M : MixingGraph m}
     (globalLip P / 2) * (m : ℝ) * schedKappa1Max S₀ * kappa3 S₀ * schedH0Max S₀ R_A
 
 /-- Uniform upper bound on `ψ₀₁'(S_K)`. -/
+@[expose]
 def schedPsi01CapMax {m n : ℕ} {P : DecentralizedLoss m n} {M : MixingGraph m}
     {Ω₀ : Type*} [MeasurableSpace Ω₀] {μ₀ : Measure Ω₀} (S₀ : SpodGTProcess P M μ₀)
     (R_A : Matrix.DirectedRouting M.A) : ℝ :=
   (globalLip P / 2) * rho0A S₀ + schedC01LinMax S₀ R_A * schedH0Max S₀ R_A
 
 /-- Uniform upper bound on the linear step-size slope in `ψ₀₂'`. -/
+@[expose]
 def schedC02LinMax {m n : ℕ} {P : DecentralizedLoss m n} {M : MixingGraph m}
     {Ω₀ : Type*} [MeasurableSpace Ω₀] {μ₀ : Measure Ω₀} (S₀ : SpodGTProcess P M μ₀)
     (R_A : Matrix.DirectedRouting M.A) (R_B : Matrix.DirectedRouting M.B) : ℝ :=
@@ -138,6 +150,7 @@ def schedC02LinMax {m n : ℕ} {P : DecentralizedLoss m n} {M : MixingGraph m}
     (globalLip P / 2) * kappa3 S₀ * schedH0Max S₀ R_A
 
 /-- Uniform upper bound on `quadLossCoeffSharp(G, S_K)`. -/
+@[expose]
 def schedQuadMax {m n : ℕ} {P : DecentralizedLoss m n} (G : GradDiversity P)
     {M : MixingGraph m} {Ω₀ : Type*} [MeasurableSpace Ω₀] {μ₀ : Measure Ω₀}
     (S₀ : SpodGTProcess P M μ₀) (R_A : Matrix.DirectedRouting M.A)
@@ -161,6 +174,7 @@ def schedQuadMax {m n : ℕ} {P : DecentralizedLoss m n} (G : GradDiversity P)
     (globalLip P / 2) * kappa3 S₀ * r11 * g2Cap
 
 /-- Uniform upper bound on `convInitModelLinNum(S_K)`. -/
+@[expose]
 def schedConvInitModelLinNumMax {m n : ℕ} {P : DecentralizedLoss m n} {M : MixingGraph m}
     {Ω₀ : Type*} [MeasurableSpace Ω₀] {μ₀ : Measure Ω₀} (S₀ : SpodGTProcess P M μ₀)
     (R_A : Matrix.DirectedRouting M.A) (R_B : Matrix.DirectedRouting M.B) : ℝ :=
@@ -169,6 +183,7 @@ def schedConvInitModelLinNumMax {m n : ℕ} {P : DecentralizedLoss m n} {M : Mix
   schedC01LinMax S₀ R_A * r00 + schedC02LinMax S₀ R_A R_B * r10
 
 /-- Uniform upper bound on `convInitGTNum(S_K)`. -/
+@[expose]
 def schedConvInitGTNumMax {m n : ℕ} {P : DecentralizedLoss m n} {M : MixingGraph m}
     {Ω₀ : Type*} [MeasurableSpace Ω₀] {μ₀ : Measure Ω₀} (S₀ : SpodGTProcess P M μ₀)
     (R_A : Matrix.DirectedRouting M.A) (R_B : Matrix.DirectedRouting M.B) : ℝ :=
@@ -177,6 +192,7 @@ def schedConvInitGTNumMax {m n : ℕ} {P : DecentralizedLoss m n} {M : MixingGra
   schedPsi01CapMax S₀ R_A * r01c * schedH0Max S₀ R_A + schedC02LinMax S₀ R_A R_B * r11
 
 /-- Uniform upper bound on `convSqNum(S_K)`. -/
+@[expose]
 def schedConvSqNumMax {m n : ℕ} {P : DecentralizedLoss m n} {M : MixingGraph m}
     {Ω₀ : Type*} [MeasurableSpace Ω₀] {μ₀ : Measure Ω₀} (S₀ : SpodGTProcess P M μ₀)
     (R_A : Matrix.DirectedRouting M.A) (R_B : Matrix.DirectedRouting M.B) : ℝ :=
@@ -192,6 +208,7 @@ def schedConvSqNumMax {m n : ℕ} {P : DecentralizedLoss m n} {M : MixingGraph m
     schedC02LinMax S₀ R_A R_B * r11 * om2Eta
 
 /-- Uniform upper bound on `convConstNum(S_K)`. -/
+@[expose]
 def schedConvConstNumMax {m n : ℕ} {P : DecentralizedLoss m n} {M : MixingGraph m}
     {Ω₀ : Type*} [MeasurableSpace Ω₀] {μ₀ : Measure Ω₀} (S₀ : SpodGTProcess P M μ₀)
     (R_A : Matrix.DirectedRouting M.A) (R_B : Matrix.DirectedRouting M.B) : ℝ :=

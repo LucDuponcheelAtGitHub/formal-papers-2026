@@ -1,5 +1,7 @@
 # EnCAgg: Enhanced Clustering Aggregation for Robust Federated Learning against Dynamic Model Poisoning
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 (`v4.36.0`) formalization of the algorithmic constructions, invariants, and theoretical
 convergence analysis in Tianyun Zhang, Zhen Yang, Haozhao Wang, Ru Zhang, and Yongfeng Huang,
 *EnCAgg: Enhanced Clustering Aggregation for Robust Federated Learning against Dynamic Model
@@ -17,7 +19,7 @@ compiling counterexamples and sharp repaired theorems under `## Formalization No
 - **Title**: *EnCAgg: Enhanced Clustering Aggregation for Robust Federated Learning against Dynamic Model Poisoning*
 - **Author(s)**: Tianyun Zhang, Zhen Yang, Haozhao Wang, Ru Zhang, Yongfeng Huang
 - **Copyright**: Copyright © 2026 Tianyun Zhang, Zhen Yang, Haozhao Wang, Ru Zhang, Yongfeng Huang (retained by the authors under CC BY 4.0; `main.tex` also retains the unedited IEEEtran sample template footer `\IEEEpubid{0000--0000/00\$00.00~\copyright~2021 IEEE}`).
-- **Source**: https://arxiv.org/abs/2605.22506 (`arXiv:2605.22506`)
+- **Source**: https://arxiv.org/abs/2605.22506 (`arXiv:2605.22506v1`)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` are an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.

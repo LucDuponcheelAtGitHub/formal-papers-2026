@@ -22,8 +22,8 @@ import Mathlib.LinearAlgebra.Dimension.Finite
 This module formalizes the elliptic flux operator
 $I - r \mathcal{M} \Delta_h + s \mathcal{M} \nabla_h^+ \Delta_h \nabla_h^- \cdot$, its weighted
 summation-by-parts coercivity and bijectivity, inverse stability, and the
-$\mathcal{O}(\Delta x) + \mathcal{O}(\epsilon)$ flux consistency estimate from `\label{sec:AP}`
-of Barthwal and Ghorai, *"A
+$\mathcal{O}(\Delta x) + \mathcal{O}(\epsilon)$ flux consistency estimate from Section 3.2
+(`main.tex:931-1040`) of Barthwal and Ghorai, *"A
 structure-preserving implicit-explicit method for a hyperbolic approximation of fourth-order PDEs"*
 (`arXiv:2609.05939`), under standard Lean axioms.
 
@@ -45,7 +45,7 @@ structure-preserving implicit-explicit method for a hyperbolic approximation of 
 ## Source correspondence
 
 * `main.tex` (`arXiv:2609.05939`):
-  * `\label{eq:q_updt_tog-lim2}` (L1023–1031): `apFluxOp`, `apFluxEquiv`,
+  * Eq. (3.19) (`main.tex:1023-1031`): `apFluxOp`, `apFluxEquiv`,
     `limit_flux_inverse_consistency`, `limit_flux_inverse_leading`,
     `limit_flux_consistency_O_dx_eps`.
 
@@ -94,7 +94,7 @@ variable {d N : ℕ}
 
 /-- Asymptotic-limit flux operator
 $(I - r \mathcal{M} \Delta_h + s \mathcal{M} \nabla_h^+ \Delta_h \nabla_h^- \cdot) \mathbf{q}$
-from `\label{eq:q_updt_tog-lim2}` (L1027). -/
+from Eq. (3.19) (`main.tex:1024-1030`). -/
 @[expose] noncomputable def apFluxOp (M : (Fin d → ZMod N) → ℝ) (dx r s : ℝ)
     (q : (Fin d → ZMod N) → EuclideanSpace ℝ (Fin d)) (j : Fin d → ZMod N) :
     EuclideanSpace ℝ (Fin d) :=
@@ -320,7 +320,7 @@ theorem apFluxEquiv_symm_norm_le [NeZero N] {M : (Fin d → ZMod N) → ℝ}
     Real.sq_sqrt (by positivity)]
   exact hsq
 
-/-- First line of `\label{eq:q_updt_tog-lim2}` (L1027–1028):
+/-- First line of Eq. (3.19) (`main.tex:1027-1028`):
 $\mathbf{q}^{*,n} = (I - r \mathcal{M}^{n,(0)} \Delta_h +
 s \mathcal{M}^{n,(0)} \nabla_h^+ \Delta_h \nabla_h^- \cdot)^{-1}
 \{-\mathcal{M}^{n,(0)} \nabla_h^+(\Pi^{n,(0)} - \gamma \nabla_h^- \cdot \mathbf{p}^{n,(0)})\}
@@ -431,7 +431,7 @@ theorem limit_flux_inverse_leading {P : ModelParams} {S : SchemeParams d N}
     exact (norm_add_le _ _).trans (by linarith [hinv hpos hle j])
   exact sub_eq_zero.mp (norm_eq_zero.mp hnorm0)
 
-/-- Second line of `\label{eq:q_updt_tog-lim2}` (L1023–1031): assuming $\Delta_h \mathbf{q}^{*,n}$
+/-- Second line of Eq. (3.19) (`main.tex:1023-1031`): assuming $\Delta_h \mathbf{q}^{*,n}$
 and $\nabla_h^+ \Delta_h (\nabla_h^- \cdot \mathbf{q}^{*,n})$ remain bounded by `K_der`,
 $\mathbf{q}^{*,n}_{\mathbf{j}} = -\mathcal{M}^{n,(0)}_{\mathbf{j}} \nabla_h^+(\Pi^{n,(0)} -
 \gamma \nabla_h^- \cdot \mathbf{p}^{n,(0)})_{\mathbf{j}} +

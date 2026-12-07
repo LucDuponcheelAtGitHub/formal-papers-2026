@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Sho Kawano, Paul A. Parker, and
    Zehang Richard Li, "On Data Thinning for Model Validation in Small Area Estimation",
-   arXiv:2604.04141 (v1), https://arxiv.org/abs/2604.04141. Original paper copyright (c) 2026 the
+   arXiv:2604.04141 (v3), https://arxiv.org/abs/2604.04141. Original paper copyright (c) 2026 the
    authors, licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided
    without warranties (see Section 5 of https://creativecommons.org/licenses/by/4.0/legalcode).
    Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
@@ -30,7 +30,7 @@ import Mathlib.Topology.Order.IntermediateValue
 
 Formalization of Section 3.4, Appendix G, and Appendix H of Sho Kawano, Paul A. Parker, and
 Zehang Richard Li, *On Data
-Thinning for Model Validation in Small Area Estimation* (`arXiv:2604.04141v1`).
+Thinning for Model Validation in Small Area Estimation* (`arXiv:2604.04141v3`).
 
 ## Main declarations
 
@@ -69,7 +69,7 @@ Thinning for Model Validation in Small Area Estimation* (`arXiv:2604.04141v1`).
 
 ## Source correspondence
 
-From `main_v2.tex` (`arXiv:2604.04141v1`):
+From `main_v2.tex` (`arXiv:2604.04141v3`):
 
 - Section 3.4 & Appendix G (`\label{app:direct_var_opt}`,
   lines 523--527, 1294--1330): `directTrainEstimator`, `variance_directTrainEstimator`,

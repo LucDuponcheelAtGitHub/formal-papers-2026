@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: James Demmel, Greg Henry, Igor Kozachenko,
    Julien Langou, Xiaoye Sherry Li, Jason Riedy, Jackson Vanover, "How to grade the accuracy of
-   the BLAS", arXiv:2609.12307 (v3), https://arxiv.org/abs/2609.12307. Original paper copyright (c)
+   the BLAS", arXiv:2609.12307 (v1), https://arxiv.org/abs/2609.12307. Original paper copyright (c)
    2026 the author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/),
    provided without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
    Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
@@ -55,7 +55,7 @@ diagonal scaling norm-reduction bound, proved under standard Lean axioms.
 
 ## Source correspondence
 
-- `main_v3_long-version.tex` (arXiv:2609.12307v3):
+- `main_v3_long-version.tex` (arXiv:2609.12307v1):
   - Table 1 (`\label{tab:notation-grades}`): `gemmError`, `IsGemmGradeA`, `IsGemmGradeB`,
     `IsGemmGradeC`.
   - Section 3 (`\label{sec:grading}`): `rowmax`, `colmax`, the strict implication hierarchy

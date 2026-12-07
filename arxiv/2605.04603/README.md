@@ -1,13 +1,15 @@
 # Nonexistence of Whirling-Knight Tours at Half Coil Count for $n \equiv 4, 6 \pmod 8$
 
-Complete Lean 4 formalization of Shisheng Li's paper (`arXiv:2605.04603v1`, submitted 2026-05-11), proving under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`) that no $n \times n$ whirling knight's tour with $c = n/2$ coils exists whenever $n \equiv 6 \pmod 8$ (`n ≥ 6`) or $n \equiv 4 \pmod 8$ (`n ≥ 4`).
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
+Complete Lean 4 formalization of Shisheng Li's paper (`arXiv:2605.04603v2`, submitted 2026-05-11), proving under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`) that no $n \times n$ whirling knight's tour with $c = n/2$ coils exists whenever $n \equiv 6 \pmod 8$ (`n ≥ 6`) or $n \equiv 4 \pmod 8$ (`n ≥ 4`).
 
 ## Source & Attribution
 
 - **Title**: *Nonexistence of Whirling-Knight Tours at Half Coil Count for $n \equiv 4, 6 \pmod 8$*
 - **Author(s)**: Shisheng Li
 - **Copyright**: Copyright © 2026 Shisheng Li (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2605.04603 (`arXiv:2605.04603v1`); arXiv math.CO
+- **Source**: https://arxiv.org/abs/2605.04603 (`arXiv:2605.04603v2`); arXiv math.CO
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` is an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.

@@ -42,7 +42,7 @@ infrastructure building on `Papers.arxiv_2603_10288.Defs`.
 
 ## Source correspondence
 
-Source file: `Cavalcante-Patriota.tex` (`arXiv:2603.10288v1`).
+Source file: `Cavalcante-Patriota.tex` (`arXiv:2603.10288v2`).
 
 - Proposition (`\label{prop:4.2}`): `exists_countable_equiv_probabilityMeasure`,
   `exists_nonempty_countable_subset_familyEquiv`.

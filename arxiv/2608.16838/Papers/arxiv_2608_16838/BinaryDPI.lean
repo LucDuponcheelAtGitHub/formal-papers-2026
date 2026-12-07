@@ -62,13 +62,12 @@ vonAllmen, and Waggoner, "Sample Complexity of Peer Prediction" (`arXiv:2608.168
 ## Source correspondence
 
 * `arxiv-main.tex`: Section 3.3.
-* `app-fixed-sample-proofs.tex`: proofs of `\label{lma:stochastic-matrix-decomposition}` and
-  `\label{lma:binary-alphabet-data-processing-inequality-for-mutual-informations}`.
+* `app-fixed-sample-proofs.tex`: proofs of `Theorem 17` and `Theorem 18`.
 * `app-extended-search-space-reductions.tex`: Appendix C.
 
 ## Source remarks
 
-In the proof of `\label{lma:stochastic-matrix-decomposition}`
+In the proof of `Theorem 17`
 (`app-fixed-sample-proofs.tex:164`), the source writes the WLOG row-swap condition as
 $1 - \varepsilon \le \varepsilon$ rather than $1 - \varepsilon \le \delta$ (equivalently
 $S_{0,0} \le S_{0,1}$, i.e. $1 - \delta \le \varepsilon$); the former fails to keep
@@ -456,8 +455,7 @@ private def transposeCLM : Matrix (Fin 2) (Fin 2) ℝ →L[ℝ] Matrix (Fin 2) (
       map_add' := fun A B ↦ Matrix.transpose_add A B
       map_smul' := fun c A ↦ Matrix.transpose_smul c A }
 
-/-- Binary-alphabet column data processing inequality (transpose corollary of
-`\label{lma:binary-alphabet-data-processing-inequality-for-mutual-informations}`): a
+/-- Binary-alphabet column data processing inequality (transpose corollary of `Theorem 18`): a
 differentiable function of $2 \times 2$ joint distributions satisfies the column DPI iff it is
 column permutation invariant and its directional derivative along `rowShiftDir (jointMatrix F)` is
 nonpositive for every `F`. -/

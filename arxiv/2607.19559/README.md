@@ -1,8 +1,10 @@
 # Combinatorial Capacity Bounds for the $q$-ary Deletion Channel
 
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Formalization in Lean 4 of the definitions, lemmas, propositions, theorems, corollaries, and
 benchmark comparisons in Hassan Tavakoli, Thinh Nguyen, and Bella Bose, *"Combinatorial Capacity
-Bounds for the $q$-ary Deletion Channel"* (`arXiv:2607.19559v1`), verified under standard Lean
+Bounds for the $q$-ary Deletion Channel"* (`arXiv:2607.19559v2`), verified under standard Lean
 axioms (`propext`, `Classical.choice`, `Quot.sound`).
 
 ## Source & Attribution
@@ -10,7 +12,7 @@ axioms (`propext`, `Classical.choice`, `Quot.sound`).
 - **Title**: *Combinatorial Capacity Bounds for the $q$-ary Deletion Channel*
 - **Author(s)**: Hassan Tavakoli, Thinh Nguyen, Bella Bose
 - **Copyright**: Copyright © 2026 Hassan Tavakoli, Thinh Nguyen, Bella Bose (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2607.19559 (`arXiv:2607.19559v1`); arXiv cs.IT (2026)
+- **Source**: https://arxiv.org/abs/2607.19559 (`arXiv:2607.19559v2`); arXiv cs.IT (2026)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` is an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
@@ -24,7 +26,7 @@ markers. Building on the general deletion-channel foundations in
 `PaperLib.InformationTheory.DeletionChannel.Capacity` (`BoundedWord`, `deletionPatternCount`,
 `wordDeletionChannel`, `deletionPerSymbolCapacity`, `deletionAsymptoticCapacity`), this formalization
 covers every mathematical definition, identity, bound, example, and analytical benchmark comparison
-in Sections 1–5 of `arXiv:2607.19559v1` under standard Lean axioms:
+in Sections 1–5 of `arXiv:2607.19559v2` under standard Lean axioms:
 
 - **Pattern-count factorization and recursion (Section 2)**: establishes
   $W_{n,d}(y \mid x) = N_n(x, y) d^{n - |y|} (1 - d)^{|y|}$, the boundary cases $k = n$ and
@@ -61,7 +63,7 @@ in Sections 1–5 of `arXiv:2607.19559v1` under standard Lean axioms:
 
 | Module | Paper Section & Labels | Key Formalized Results |
 |:--- |:--- |:--- |
-| `Papers/arxiv_2607_19559.lean` | Root export (`arXiv:2607.19559v1`) | Re-exports all paper modules under `Papers.arxiv_2607_19559` |
+| `Papers/arxiv_2607_19559.lean` | Root export (`arXiv:2607.19559v2`) | Re-exports all paper modules under `Papers.arxiv_2607_19559` |
 | `Papers/arxiv_2607_19559/Model.lean` | Section 2 | `sigmaWeight`, `binWeight`, `patternCount_factorization`, `patternCount_self`, `patternCount_nil`, `example_n2q2_table`, `patternCount_recursion` |
 | `Papers/arxiv_2607_19559/CapacitySandwich.lean` | Section 3 | `rowSum_identity`, `colSum_identity`, `uniformInput_output_cond_length_uniform`, `uniformInput_outputEntropy`, `finiteBlock_capacity_sandwich`, `asymptotic_capacity_sandwich`, `smallDeletion_lower_bound`, `lb1`, `lb2`, `ub` |
 | `Papers/arxiv_2607_19559/EntropyCorrection.lean` | Section 4, first half | `perInputCorrection`, `sumEntropyLog`, `avgCorrection`, `deltaCorrection`, `example_phi_n2q2`, `condEntropy_eq_binEntropy_sub_perInputCorrection`, `uniformInput_condEntropy_eq`, `example_equality_n2q2`, `lbPlus`, `exact_uniform_rate`, `exact_uniform_lower_bound`, `uniform_rate_gt_lb2_small` |

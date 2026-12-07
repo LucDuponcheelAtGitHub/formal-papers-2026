@@ -15,17 +15,16 @@ public import Papers.arxiv_2609_33946.ModularCut
 /-!
 # Modular Separation Algorithms, Greedy Cover Optimality, and Counterexample
 
-Formalizes Section 6.2 (`algo:ic_ma`) and Appendix EC.1 (`algo:ic_ma_cover`, `algo:ic_ma_sep`) of
+Formalizes Section 6.2 (Algorithm 2) and Appendix EC.1 (Algorithms 5 and 6) of
 Soumya Ranjan Pathy and Hamed Rahimian, *An Intersection Cutting Plane Algorithm for
 Chance-Constrained Programs with Finite Support* (`arXiv:2609.33946v1`), covering:
 
-- **Violation depth and greedy cover routines (`algo:ic_ma`, `algo:ic_ma_cover`,
-  `algo:ic_ma_sep`)**:
+- **Violation depth and greedy cover routines (Algorithms 2, 5, and 6)**:
   `violationDepth`, `violationDepth_eq_sum_one_sub`, `greedyMinimalCoverOfEquiv`,
   `greedyMinimalCover`, `isProbCover_greedyMinimalCoverOfEquiv`,
   `greedyMinimalCoverOfEquiv_eq_chainPrefix`, `sepCutMAExitDist`, `sepCutMACoeff`,
   `sepCutMAIsCutFound`, `sepCutMACoeff_eq_invStepLength`, and `sepCutMA_valid_and_violated`.
-- **Erratum 5 counterexample and uniform repair**:
+- **Discrepancy 5 counterexample and uniform repair**:
   `exists_greedyMinimalCover_nonminimal_and_suboptimal_fin_four` showing that under heterogeneous
   probabilities, Algorithm 5 need not return a minimal probability cover nor minimize
   `violationDepth`, alongside `isMinimalProbCover_and_min_violationDepth_of_uniform` proving both
@@ -43,15 +42,15 @@ Chance-Constrained Programs with Finite Support* (`arXiv:2609.33946v1`), coverin
 
 ## Formalization Notes
 
-Documents and resolves Erratum 5 in `main_R0.tex` (`arXiv:2609.33946v1`): in Section 6.2 (lines
-778–781) and Algorithm 5 (`algo:ic_ma_cover`), greedy selection in nonincreasing order of
+Documents and resolves Discrepancy 5 in `main_R0.tex` (`arXiv:2609.33946v1`): in Section 6.2 (lines
+778–781) and Algorithm 5, greedy selection in nonincreasing order of
 `βbar ω` until exceeding `ε` can fail minimality and `violationDepth` minimization under
 heterogeneous probabilities (`exists_greedyMinimalCover_nonminimal_and_suboptimal_fin_four`), while
 both properties hold under uniform probabilities
 (`isMinimalProbCover_and_min_violationDepth_of_uniform`).
 -/
 
-@[expose] public section
+public section
 
 open scoped BigOperators ENNReal
 
@@ -59,7 +58,7 @@ namespace Papers.arxiv_2609_33946
 
 open Optimization.Combinatorial
 
-/-! ### Section 6.2 & Appendix EC.1: Modular Separation Algorithms and Erratum 5 -/
+/-! ### Section 6.2 & Appendix EC.1: Modular Separation Algorithms and Discrepancy 5 -/
 
 section ModularSeparation
 
@@ -70,7 +69,8 @@ def violationDepth (K : Finset Ω) (βbar : Ω → ℝ) : ℝ :=
   (K.card : ℝ) - 1 - ∑ ω ∈ K, βbar ω
 
 lemma violationDepth_def (K : Finset Ω) (βbar : Ω → ℝ) :
-    violationDepth K βbar = (K.card : ℝ) - 1 - ∑ ω ∈ K, βbar ω := rfl
+    violationDepth K βbar = (K.card : ℝ) - 1 - ∑ ω ∈ K, βbar ω := by
+  rw [violationDepth]
 
 @[simp, grind =]
 lemma violationDepth_empty (βbar : Ω → ℝ) : violationDepth (∅ : Finset Ω) βbar = -1 := by
@@ -82,7 +82,7 @@ theorem violationDepth_eq_sum_one_sub (K : Finset Ω) (βbar : Ω → ℝ) :
   rw [violationDepth_def, Finset.sum_sub_distrib, Finset.sum_const, nsmul_eq_mul, mul_one]
   ring
 
-/-- **Algorithm 5 (`algo:ic_ma_cover`)** parameterized by a scenario ordering `ϑ`: adds scenarios in
+/-- **Algorithm 5** parameterized by a scenario ordering `ϑ`: adds scenarios in
 the prefix order `chainPrefix ϑ k` until `ε < ∑ ω ∈ chainPrefix ϑ k, p ω`. -/
 noncomputable def greedyMinimalCoverOfEquiv [Fintype Ω] (p : Ω → ℝ) (ε : ℝ)
     (ϑ : Fin (Fintype.card Ω) ≃ Ω) : Finset Ω := by
@@ -97,16 +97,18 @@ lemma greedyMinimalCoverOfEquiv_def [Fintype Ω] (p : Ω → ℝ) (ε : ℝ)
       classical
       let S : Finset (Fin (Fintype.card Ω + 1)) :=
         Finset.univ.filter fun k ↦ ε < ∑ ω ∈ chainPrefix ϑ k, p ω
-      exact if hS : S.Nonempty then chainPrefix ϑ (S.min' hS) else Finset.univ := rfl
+      exact if hS : S.Nonempty then chainPrefix ϑ (S.min' hS) else Finset.univ := by
+  rw [greedyMinimalCoverOfEquiv]
 
-/-- Canonical **Algorithm 5 (`algo:ic_ma_cover`)** using a nonincreasing ordering
+/-- Canonical **Algorithm 5** using a nonincreasing ordering
 `(exists_equiv_antitone βbar).choose` of `βbar`. -/
 noncomputable def greedyMinimalCover [Fintype Ω] (p : Ω → ℝ) (ε : ℝ) (βbar : Ω → ℝ) : Finset Ω :=
   greedyMinimalCoverOfEquiv p ε (exists_equiv_antitone βbar).choose
 
 lemma greedyMinimalCover_def [Fintype Ω] (p : Ω → ℝ) (ε : ℝ) (βbar : Ω → ℝ) :
     greedyMinimalCover p ε βbar =
-      greedyMinimalCoverOfEquiv p ε (exists_equiv_antitone βbar).choose := rfl
+      greedyMinimalCoverOfEquiv p ε (exists_equiv_antitone βbar).choose := by
+  rw [greedyMinimalCover]
 
 /-- Whenever `ε < ∑ ω, p ω`, `greedyMinimalCoverOfEquiv p ε ϑ` returns a probability cover
 `IsProbCover p ε` given by the minimal cover prefix `chainPrefix ϑ k`. -/
@@ -117,7 +119,7 @@ theorem isProbCover_greedyMinimalCoverOfEquiv [Fintype Ω] {p : Ω → ℝ} {ε 
   rw [greedyMinimalCoverOfEquiv_def]
   dsimp only
   split_ifs with hS'
-  · exact (Finset.mem_filter.mp (Finset.min'_mem _ hS')).2
+  · exact isProbCover_iff.mpr (Finset.mem_filter.mp (Finset.min'_mem _ hS')).2
   · exfalso
     exact hS' ⟨Fin.last (Fintype.card Ω), Finset.mem_filter.mpr
       ⟨Finset.mem_univ _, by simpa [chainPrefix_last] using hsum⟩⟩
@@ -142,7 +144,7 @@ theorem greedyMinimalCoverOfEquiv_eq_chainPrefix [Fintype Ω] {p : Ω → ℝ} {
     rw [hmin_eq]
   · exact absurd ⟨k₀, Finset.mem_filter.mpr ⟨Finset.mem_univ _, hk₀⟩⟩ hS'
 
-/-- **Algorithm 6 (`algo:ic_ma_sep`)** ray exit distance `η_j^*` along direction `rβ` from
+/-- **Algorithm 6** ray exit distance `η_j^*` along direction `rβ` from
 `(K, Δ)`: `⊤` if `- ∑_{ω ∈ K} rβ ω ≤ 0`, else `ENNReal.ofReal (-Δ / (- ∑_{ω ∈ K} rβ ω))`. -/
 noncomputable def sepCutMAExitDist (K : Finset Ω) (Δ : ℝ) (rβ : Ω → ℝ) : ℝ≥0∞ :=
   let D : ℝ := -∑ ω ∈ K, rβ ω
@@ -151,27 +153,31 @@ noncomputable def sepCutMAExitDist (K : Finset Ω) (Δ : ℝ) (rβ : Ω → ℝ)
 lemma sepCutMAExitDist_def (K : Finset Ω) (Δ : ℝ) (rβ : Ω → ℝ) :
     sepCutMAExitDist K Δ rβ =
       let D : ℝ := -∑ ω ∈ K, rβ ω
-      if D ≤ 0 then ⊤ else ENNReal.ofReal (-Δ / D) := rfl
+      if D ≤ 0 then ⊤ else ENNReal.ofReal (-Δ / D) := by
+  rw [sepCutMAExitDist]
 
-/-- **Algorithm 6 (`algo:ic_ma_sep`)** cut coefficient `ψ_j = (η_j^*)⁻¹.toReal`. -/
+/-- **Algorithm 6** cut coefficient `ψ_j = (η_j^*)⁻¹.toReal`. -/
 noncomputable def sepCutMACoeff (K : Finset Ω) (Δ : ℝ) (rβ : Ω → ℝ) : ℝ :=
   (sepCutMAExitDist K Δ rβ)⁻¹.toReal
 
 lemma sepCutMACoeff_def (K : Finset Ω) (Δ : ℝ) (rβ : Ω → ℝ) :
-    sepCutMACoeff K Δ rβ = (sepCutMAExitDist K Δ rβ)⁻¹.toReal := rfl
+    sepCutMACoeff K Δ rβ = (sepCutMAExitDist K Δ rβ)⁻¹.toReal := by
+  rw [sepCutMACoeff]
 
-/-- Algorithm 2 (`algo:ic_ma`) cut-trigger predicate `violationDepth K βbar < 0`. -/
+/-- Algorithm 2 cut-trigger predicate `violationDepth K βbar < 0`. -/
 def sepCutMAIsCutFound (K : Finset Ω) (βbar : Ω → ℝ) : Prop :=
   violationDepth K βbar < 0
 
 lemma sepCutMAIsCutFound_def (K : Finset Ω) (βbar : Ω → ℝ) :
-    sepCutMAIsCutFound K βbar = (violationDepth K βbar < 0) := rfl
+    sepCutMAIsCutFound K βbar = (violationDepth K βbar < 0) := by
+  rw [sepCutMAIsCutFound]
 
 @[simp, grind =]
 lemma sepCutMAIsCutFound_iff {K : Finset Ω} {βbar : Ω → ℝ} :
-    sepCutMAIsCutFound K βbar ↔ violationDepth K βbar < 0 := Iff.rfl
+    sepCutMAIsCutFound K βbar ↔ violationDepth K βbar < 0 := by
+  rw [sepCutMAIsCutFound]
 
-/-- Exact algebraic equivalence between Algorithm 6's `sepCutMACoeff` and Theorem `thm:ic_ma`'s
+/-- Exact algebraic equivalence between Algorithm 6's `sepCutMACoeff` and Theorem 4.2's
 closed-form inverse step length whenever `violationDepth K βbar < 0`. -/
 theorem sepCutMACoeff_eq_invStepLength {E : Type*} [AddCommGroup E] [Module ℝ E]
     [TopologicalSpace E] (K : Finset Ω) {xbar : E} {βbar : Ω → ℝ}
@@ -201,7 +207,7 @@ theorem sepCutMACoeff_eq_invStepLength {E : Type*} [AddCommGroup E] [Module ℝ 
     rw [hfrac]
     exact (max_eq_right (div_nonneg_of_nonpos (neg_pos.mp hD_pos).le (sub_neg.mpr hlt).le)).symm
 
-/-- **Correctness of Algorithms 2 and 6 (`algo:ic_ma`, `algo:ic_ma_sep`)**: whenever `K` is a
+/-- **Correctness of Algorithms 2 and 6**: whenever `K` is a
 probability cover (`IsProbCover p ε K`), `0 ≤ p`, and `violationDepth K βbar < 0`, the cut built
 from `sepCutMACoeff K (violationDepth K βbar)` is valid for all `IsDetEquivFeasible` solutions in
 the tableau cone `P` and strictly violated at `(xbar, βbar)`. -/
@@ -226,8 +232,8 @@ theorem sepCutMA_valid_and_violated [Fintype Ω] {n : Type*} {X : Set (n → ℝ
       invStepLength_coverProdHalfspace hlt]
   simpa only [hcoef] using hma
 
-/-- **Erratum 5 counterexample**: on `Fin 4` with `p = ![1/10, 3/10, 3/10, 3/10]`, `ε = 1/2`, and
-`βbar = ![4/5, 11/20, 11/20, 0]` (satisfying `0 < p ω ≤ ε`, `∑ p = 1`, `0 ≤ βbar ω ≤ 1`, and
+/-- **Discrepancy 5 counterexample**: on `Fin 4` with `p = ![1/10, 3/10, 3/10, 3/10]`, `ε = 1/2`,
+and `βbar = ![4/5, 11/20, 11/20, 0]` (satisfying `0 < p ω ≤ ε`, `∑ p = 1`, `0 ≤ βbar ω ≤ 1`, and
 `∑ p ω * βbar ω ≤ ε`), every nonincreasing enumeration `ϑ` produces `greedyMinimalCoverOfEquiv p
 ε ϑ = {0, 1, 2}`, which is neither minimal (`{1, 2}` is a strict cover subset) nor a minimizer
 of `violationDepth` (`violationDepth {0, 1, 2} βbar = 1/10 ≥ 0`, whereas
@@ -394,7 +400,8 @@ theorem exists_greedyMinimalCover_nonminimal_and_suboptimal_fin_four :
   rw [hKg_eq]
   refine ⟨?_, by decide, fun hmin ↦ ?_, ?_, ?_⟩
   · rw [isProbCover_iff, ← hpref3]; exact hmass3
-  · exact absurd hKopt_min.1 (hmin.2 K_opt (by decide))
+  · exact absurd (isMinimalProbCover_iff.mp hKopt_min).1
+      ((isMinimalProbCover_iff.mp hmin).2 K_opt (by decide))
   · have hdepth_g : violationDepth ({0, 1, 2} : Finset (Fin 4)) βbar = 1 / 10 := by
       rw [violationDepth_def]
       have hcard : ({0, 1, 2} : Finset (Fin 4)).card = 3 := by decide
@@ -412,7 +419,7 @@ theorem exists_greedyMinimalCover_nonminimal_and_suboptimal_fin_four :
       rw [hcard, hsum]; norm_num
     rw [hdepth_g]; norm_num
 
-/-- **Repaired optimality of Algorithm 5 (`algo:ic_ma_cover`) under uniform probabilities**:
+/-- **Repaired optimality of Algorithm 5 under uniform probabilities**:
 when all scenarios have equal probability `p ω = c`, `ε < ∑ ω, p ω`, and `βbar ≤ 1`,
 `greedyMinimalCoverOfEquiv p ε ϑ` along any nonincreasing ordering `Antitone (βbar ∘ ϑ)` returns a
 minimal probability cover (`IsMinimalProbCover p ε K`) that simultaneously achieves minimum
@@ -434,13 +441,13 @@ theorem isMinimalProbCover_and_min_violationDepth_of_uniform [Fintype Ω]
   have hS : S.Nonempty := ⟨Fin.last (Fintype.card Ω), hlast⟩
   let k₀ : Fin (Fintype.card Ω + 1) := S.min' hS
   have hk₀_cov : IsProbCover p ε (chainPrefix ϑ k₀) :=
-    (Finset.mem_filter.mp (Finset.min'_mem S hS)).2
+    isProbCover_iff.mpr (Finset.mem_filter.mp (Finset.min'_mem S hS)).2
   have hk₀_min : ∀ k < k₀, ∑ ω ∈ chainPrefix ϑ k, p ω ≤ ε := fun k hk ↦ by
     by_contra hlt
     exact absurd (Finset.min'_le S k (Finset.mem_filter.mpr ⟨Finset.mem_univ _,
       lt_of_not_ge hlt⟩)) (not_le_of_gt hk)
   have hK_eq : greedyMinimalCoverOfEquiv p ε ϑ = chainPrefix ϑ k₀ :=
-    greedyMinimalCoverOfEquiv_eq_chainPrefix ϑ hk₀_cov hk₀_min
+    greedyMinimalCoverOfEquiv_eq_chainPrefix ϑ (isProbCover_iff.mp hk₀_cov) hk₀_min
   have hcard_K : (chainPrefix ϑ k₀).card = k₀.val := card_chainPrefix ϑ k₀
   have hcard_le_all : ∀ K' : Finset Ω, IsProbCover p ε K' → k₀.val ≤ K'.card := by
     intro K' hK'
@@ -456,6 +463,7 @@ theorem isMinimalProbCover_and_min_violationDepth_of_uniform [Fintype Ω]
       rwa [hsum2]
     exact absurd hcov_k' (not_lt.mpr (hk₀_min k' hlt'))
   have hmin_cov : IsMinimalProbCover p ε (chainPrefix ϑ k₀) := by
+    rw [isMinimalProbCover_iff]
     refine ⟨hk₀_cov, fun K'' hK'' hcov'' ↦ ?_⟩
     have hle := hcard_le_all K'' hcov''
     have hlt := Finset.card_lt_card hK''

@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Jonathan Meddaugh, Elyssa Stephens,
-   "Shadowing and inverse shadowing in spaces retractable onto graphs", arXiv:2608.28845 (v1),
+   "Shadowing and inverse shadowing in spaces retractable onto graphs", arXiv:2608.28845 (v2),
    https://arxiv.org/abs/2608.28845. Original paper copyright (c) 2026 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -19,7 +19,7 @@ public import Mathlib.Topology.UnitInterval
 /-!
 # Topological and Piecewise-Arc Helpers for Graphoid Perturbations
 
-Helper lemmas for `arXiv:2608.28845v1` (*Shadowing and inverse shadowing in spaces retractable onto
+Helper lemmas for `arXiv:2608.28845v2` (*Shadowing and inverse shadowing in spaces retractable onto
 graphs* by Jonathan Meddaugh and Elyssa Stephens), providing compact-open thickening in locally
 connected metric spaces, affine interval reparametrizations, continuous arc bridging inside open
 connected subsets of topological graphs, and finite disjoint closed-set piecewise gluing.
@@ -38,7 +38,7 @@ connected subsets of topological graphs, and finite disjoint closed-set piecewis
 ## Source correspondence
 
 - Compiled source: `Genericity_of_Shadowing_2-UpdatedforArxive.tex`
-  (`arXiv:2608.28845v1`, Section 3, lines 210–286).
+  (`arXiv:2608.28845v2`, Section 3, lines 210–286).
 
 ## Formalization Notes
 

@@ -21,9 +21,9 @@ Amitayu Banerjee, J. Geetha, and K. Somasundaram, *Adjacent vertex distinguishin
 number of graph products* (`arXiv:2609.03411`), staged in
 `AVD_total_coloring_of_Product.tex`.
 
-Using the maximum-degree identity `Δ(G Δ H) = Δ(H) + Δ(G) * Δ(H)`
-(`SimpleGraph.maxDegree_skewProd`), we explicitly construct an adjacent-vertex-distinguishing
-(AVD) total coloring of `G.skewProd H` over the disjoint palette `β ⊕ (α × γ)` from:
+Using the maximum-degree identity `Δ(G Δ H) = Δ(H) + Δ(G) * Δ(H)` (`maxDegree_skewProd`), we
+explicitly construct an adjacent-vertex-distinguishing (AVD) total coloring of `G.skewProd H`
+over the disjoint palette `β ⊕ (α × γ)` from:
 1. a proper edge coloring `θ : G.EdgeLabeling α` of `G` (taking `α = Fin G.maxDegree` when
    `G.IsClassOne`),
 2. an AVD total coloring `φ : H.totalGraph.Coloring β` of `H` (taking `β = Fin (H.maxDegree + k)`),
@@ -39,35 +39,32 @@ verify the theorem on the concrete product $K_2 \Delta P_3$.
 
 ## Main declarations
 
-- **Explicit coloring construction**: `SimpleGraph.skewProdAvdEdgeColor`,
-  `SimpleGraph.skewProdAvdColoringFun`, `SimpleGraph.skewProdAvdColoringFun_valid`,
-  `SimpleGraph.skewProdAvdColoring`, `SimpleGraph.claim4_skewProd_avd_total_coloring`.
-- **Main theorems (skew products of Class 1 graphs)**:
-  `SimpleGraph.IsClassOne.avdTotalColorable_skewProd`,
-  `SimpleGraph.IsClassOne.avdTotalChromaticNumber_skewProd_le`,
-  `SimpleGraph.IsClassOne.avdTotalChromaticNumber_skewProd_le_of_mem_one_two_three`,
-  `SimpleGraph.IsClassOne.isAvdTotalType_one_skewProd`,
-  `SimpleGraph.IsClassOne.satisfiesAvdTotalColoringConjecture_skewProd`.
-- **Concrete witness ($K_2 \Delta P_3$)**:
-  `SimpleGraph.maxDegree_top_fin_two_skewProd_pathGraph_three`,
-  `SimpleGraph.isAvdTotalType_top_fin_two_skewProd_pathGraph_three`,
-  `SimpleGraph.avdTotalChromaticNumber_top_fin_two_skewProd_pathGraph_three`,
-  `SimpleGraph.satisfiesAvdTotalColoringConjecture_top_fin_two_skewProd_pathGraph_three`.
+- **Explicit coloring construction**: `skewProdAvdEdgeColor`, `skewProdAvdColoringFun`,
+  `skewProdAvdColoringFun_valid`, `skewProdAvdColoring`, `claim4_skewProd_avd_total_coloring`.
+- **Main theorems (skew products of Class 1 graphs)**: `IsClassOne.avdTotalColorable_skewProd`,
+  `IsClassOne.avdTotalChromaticNumber_skewProd_le`,
+  `IsClassOne.avdTotalChromaticNumber_skewProd_le_of_mem_one_two_three`,
+  `IsClassOne.isAvdTotalType_one_skewProd`,
+  `IsClassOne.satisfiesAvdTotalColoringConjecture_skewProd`.
+- **Concrete witness ($K_2 \Delta P_3$)**: `maxDegree_top_fin_two_skewProd_pathGraph_three`,
+  `isAvdTotalType_top_fin_two_skewProd_pathGraph_three`,
+  `avdTotalChromaticNumber_top_fin_two_skewProd_pathGraph_three`,
+  `satisfiesAvdTotalColoringConjecture_top_fin_two_skewProd_pathGraph_three`.
 
 ## Source correspondence
 
 - `AVD_total_coloring_of_Product.tex`, Section 1.2 (lines 207–210)
   and Section 5 (lines 767–969):
-  - `\label{Theorem 5.1}`: `SimpleGraph.IsClassOne.avdTotalColorable_skewProd`,
-    `SimpleGraph.IsClassOne.avdTotalChromaticNumber_skewProd_le`,
-    `SimpleGraph.IsClassOne.avdTotalChromaticNumber_skewProd_le_of_mem_one_two_three`,
-    `SimpleGraph.IsClassOne.isAvdTotalType_one_skewProd`,
-    `SimpleGraph.IsClassOne.satisfiesAvdTotalColoringConjecture_skewProd`.
-  - `\label{Claim 4}`: `SimpleGraph.skewProdAvdColoringFun_valid`,
-    `SimpleGraph.skewProdAvdColoring`, `SimpleGraph.claim4_skewProd_avd_total_coloring`.
+  - Theorem 5.1 (`AVD_total_coloring_of_Product.tex:769-771`):
+    `IsClassOne.avdTotalColorable_skewProd`, `IsClassOne.avdTotalChromaticNumber_skewProd_le`,
+    `IsClassOne.avdTotalChromaticNumber_skewProd_le_of_mem_one_two_three`,
+    `IsClassOne.isAvdTotalType_one_skewProd`,
+    `IsClassOne.satisfiesAvdTotalColoringConjecture_skewProd`.
+  - Claim 4 (`AVD_total_coloring_of_Product.tex:916-968`): `skewProdAvdColoringFun_valid`,
+    `skewProdAvdColoring`, `claim4_skewProd_avd_total_coloring`.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2609_03411
 
@@ -82,7 +79,7 @@ variable {V W α β γ : Type*} {G : SimpleGraph V} {H : SimpleGraph W}
 /-- Color assignment on an ordered adjacent pair `(x, y)` in `G.skewProd H`: edges within an
 `H`-fiber `H_g` copy `φ`, while cross-edges between `H_{x.1}` and `H_{y.1}` receive the pair
 `(θ s(x.1, y.1), ψ e_H)` oriented by `<` on `V`. -/
-def skewProdAvdEdgeColor [LinearOrder V] (θ : G.EdgeLabeling α)
+@[expose] def skewProdAvdEdgeColor [LinearOrder V] (θ : G.EdgeLabeling α)
     (φ : H.totalGraph.Coloring β) (ψ : H.bipartiteDoubleCover.EdgeLabeling γ)
     (x y : V × W) (hxy : (skewProd G H).Adj x y) : β ⊕ (α × γ) :=
   if hx : x.1 = y.1 then
@@ -128,7 +125,7 @@ lemma skewProdAvdEdgeColor_symm [LinearOrder V] (θ : G.EdgeLabeling α)
 /-- Underlying color assignment on `(V × W) ⊕ (G.skewProd H).edgeSet` into `β ⊕ (α × γ)`,
 combining an edge labeling `θ` of `G`, a total coloring `φ` of `H`, and an edge labeling `ψ` of
 `H.bipartiteDoubleCover`. -/
-def skewProdAvdColoringFun [LinearOrder V] (θ : G.EdgeLabeling α)
+@[expose] def skewProdAvdColoringFun [LinearOrder V] (θ : G.EdgeLabeling α)
     (φ : H.totalGraph.Coloring β) (ψ : H.bipartiteDoubleCover.EdgeLabeling γ) :
     (V × W) ⊕ (skewProd G H).edgeSet → β ⊕ (α × γ)
   | Sum.inl x => Sum.inl (φ (Sum.inl x.2))
@@ -266,7 +263,7 @@ theorem skewProdAvdColoringFun_valid [LinearOrder V] (θ : G.EdgeLabeling α)
 /-- Proper total coloring of `G.skewProd H` with palette `β ⊕ (α × γ)`, constructed from a proper
 edge coloring `θ` of `G`, a total coloring `φ` of `H`, and a proper edge coloring `ψ` of
 `H.bipartiteDoubleCover`. -/
-def skewProdAvdColoring [LinearOrder V] (θ : G.EdgeLabeling α)
+@[expose] def skewProdAvdColoring [LinearOrder V] (θ : G.EdgeLabeling α)
     (hθ : G.IsProperEdgeColoring θ) (φ : H.totalGraph.Coloring β)
     (ψ : H.bipartiteDoubleCover.EdgeLabeling γ)
     (hψ : H.bipartiteDoubleCover.IsProperEdgeColoring ψ) :

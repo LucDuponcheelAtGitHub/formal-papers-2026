@@ -1,5 +1,7 @@
 # Risk-Averse Ensemble Control for Control-Affine Systems (`arXiv:2605.02791`)
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 ## Formalization Notes
 
 Source file audited: `main.tex` (`arXiv:2605.02791`, submitted 2026-05-04, single version). All counterexamples below are formalized on genuine canonical carriers satisfying every standing assumption of the paper in `Papers/arxiv-2605.02791/QuantumAndErrata.lean`.

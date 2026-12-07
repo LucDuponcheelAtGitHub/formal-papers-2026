@@ -21,7 +21,7 @@ import Mathlib.MeasureTheory.Integral.Bochner.Set
 
 Formalizes Theorem 1 and Proposition 1 from Section 3
 and Section 4 of Daniela Flimmel, *Void probabilities for perturbed lattices under mixing*
-(`arXiv:2610.24650v3`):
+(`arXiv:2610.24650v1`):
 
 - **General void-probability bound**: `generalVoidConst`, `generalVoidConst_pos`,
   `voidProb_le_of_good_sites_const`, and `voidProb_le_of_good_sites`.
@@ -33,7 +33,7 @@ All results are proved under standard Lean axioms (`propext`, `Classical.choice`
 
 ## Source correspondence
 
-- `void_probabilities_v3__1_.tex` (`arXiv:2610.24650v3`):
+- `void_probabilities_v3__1_.tex` (`arXiv:2610.24650v1`):
   - Section 3 & Section 4: `generalVoidConst`,
     `voidProb_le_of_good_sites_const`, `voidProb_le_of_good_sites`.
   - Section 3 & Section 4: `measurableSet_biUnion_latticeCube`,

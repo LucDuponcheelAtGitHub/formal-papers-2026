@@ -20,7 +20,7 @@ import Mathlib.Combinatorics.SimpleGraph.Paths
 # Characterization of P-Switches
 
 This module formalizes Theorem `\label{pswitchcaract}` of Section 5 (`\label{sec-p-switch}`,
-L673–696) of `arXiv:2603.07439v1` (*2-switch: transition and stability on forests and
+L673–696) of `arXiv:2603.07439v3` (*2-switch: transition and stability on forests and
 pseudoforests* by Victor N. Schvöllner, Adrián Pastine, and Daniel A. Jaume) on canonical
 `Mathlib` and `PaperLib` carriers under standard Lean axioms.
 

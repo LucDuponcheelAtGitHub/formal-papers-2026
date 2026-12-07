@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Inês Aniceto, Job Feldbrugge, Christopher
    J. Howls, "Which Saddles Contribute? The South-East Rule for Multidimensional Integrals",
-   arXiv:2606.28271 (v1), https://arxiv.org/abs/2606.28271. Original paper copyright (c) 2026
+   arXiv:2606.28271 (v2), https://arxiv.org/abs/2606.28271. Original paper copyright (c) 2026
    the author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/),
    provided without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
    Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
@@ -18,6 +18,7 @@ public import PaperLib.Analysis.SpecialFunctions.AiryFourier
 public import Mathlib.Analysis.Calculus.Deriv.Basic
 public import Mathlib.Analysis.Real.Sqrt
 
+import Papers.arxiv_2606_28271.PearceyContour
 import Mathlib.Analysis.Calculus.Deriv.Add
 import Mathlib.Analysis.Calculus.Deriv.Comp
 import Mathlib.Analysis.Calculus.Deriv.Inv
@@ -33,17 +34,19 @@ import Mathlib.Topology.Order.IntermediateValue
 # Pearcey and Regulated Airy ($A_2$) Diffraction Integral Examples
 
 This module formalizes the Pearcey ($A_3$) and regulated Airy ($A_2$) applications of the
-South-East Rule in `arXiv:2606.28271v1` under standard Lean axioms, covering the Pearcey integral
+South-East Rule in `arXiv:2606.28271v2` under standard Lean axioms, covering the Pearcey integral
 with its figure-caption counterexamples and the $u^4 / L$-regulated Airy integral with its
 auxiliary real saddle asymptotics.
 
 ## Main declarations
 
 - **Pearcey integral and caption notes**: `pearceyPhase`, `pearceyCatastrophe`,
-  `pearceyIntegral`, `rotatedPearceyIntegral`, `pearceyZeroOneRoot`, `pearceyZeroOneSaddle`,
-  `southEastRule_pearceyZeroOne`, `figPearcey_caption_irrelevance_counterexample`,
-  `figPearcey_rotate_stokes_angle_counterexample`, `pearceyComplex_critical_props`,
-  `not_integrable_pearceyPhase_complex_real_axis`,
+  `pearceyIntegral`, `pearceyIntegral_zero_zero_ne_zero`, `rotatedPearceyIntegral`,
+  `pearceyIntegral_eq_rotatedPearceyIntegral_zero`, `pearceyIntegral_ofReal_eq_oscillatoryIntegral`,
+  `pearceyZeroOneRoot`, `pearceyZeroOneSaddle`,
+  `southEastRule_pearceyZeroOne`, `southEastRule_pearceyZeroOne_of_ascent_support`,
+  `figPearcey_caption_irrelevance_counterexample`, `figPearcey_rotate_stokes_angle_counterexample`,
+  `pearceyComplex_critical_props`, `not_integrable_pearceyPhase_complex_real_axis`,
   `exists_pearceyComplex_critical_points_and_borel_geometry`, and
   `southEastRule_pearceyComplex_of_left_zero`.
 - **Regulated Airy ($A_2$) integral**: `airyPhase`, `airyCatastrophe`, `regulatedAiryPhase`,
@@ -53,17 +56,15 @@ auxiliary real saddle asymptotics.
 
 ## Source correspondence
 
-- `\label{eq:Pearcey}`, `\label{fig:Pearcey}`, `\label{fig:Pearcey_rotate}`,
-  `\label{fig:Pearcey-pade}` (`main.tex` lines 188--213, 278--423, 585--604, 680--729).
-- `\label{sec:unbounded}`, `\label{fig:fold_unfolding_Borel}`, `\label{fig:fold_regulated}`
-  (`main.tex` lines 755--925).
+- Eq. (9) and Figures 1, 2, 4, and 7 (`main.tex` lines 188--213, 278--423, 585--604, 680--729).
+- Section V.B and Figures 8 and 9 (`main.tex` lines 755--925).
 
 ## Formalization notes
 
-- Formalization note (`\label{fig:Pearcey}` caption, `main.tex` line 211): saddle `1` ($u_2$) has
+- Formalization note (Figure 1 caption, `main.tex` line 211): saddle `1` ($u_2$) has
   $\mathrm{Re}(t_1) < 0$ and is irrelevant whereas saddle `2` ($u_3$) is relevant
   (`figPearcey_caption_irrelevance_counterexample`).
-- Formalization note (`\label{fig:Pearcey_rotate}` caption, `main.tex` line 334): Stokes transition
+- Formalization note (Figure 2 caption, `main.tex` line 334): Stokes transition
   between saddles `0` and `2` occurs at $\theta = \pi / 3$, not $\pi / 2$
   (`figPearcey_rotate_stokes_angle_counterexample`).
 -/
@@ -150,18 +151,15 @@ private lemma integrable_exp_quartic {a b c d : ℝ} (ha : a < 0) :
   refine ((integrable_exp_neg_mul_sq (show 0 < r / 4 by linarith)).const_mul
     (Real.exp (r / 4 + |d| + K ^ 2 / r))).mono'
     (by fun_prop) (Filter.Eventually.of_forall fun u ↦ ?_)
-  rw [Real.norm_of_nonneg (Real.exp_nonneg _), ← Real.exp_add]
-  refine Real.exp_le_exp.mpr ?_
+  rw [Real.norm_of_nonneg (Real.exp_nonneg _), ← Real.exp_add]; refine Real.exp_le_exp.mpr ?_
   have hb : b * u ^ 3 ≤ r / 4 * u ^ 4 + b ^ 2 / r * u ^ 2 := by
     have : 0 ≤ u ^ 2 * (r * u - 2 * b) ^ 2 / (4 * r) := by positivity
-    have hid : r / 4 * u ^ 4 + b ^ 2 / r * u ^ 2 - b * u ^ 3 =
-        u ^ 2 * (r * u - 2 * b) ^ 2 / (4 * r) := by field_simp [hr.ne']; ring
-    linarith
+    linarith [show r / 4 * u ^ 4 + b ^ 2 / r * u ^ 2 - b * u ^ 3 =
+      u ^ 2 * (r * u - 2 * b) ^ 2 / (4 * r) by field_simp [hr.ne']; ring]
   have hK : K * u ^ 2 ≤ r / 4 * u ^ 4 + K ^ 2 / r := by
     have : 0 ≤ (r * u ^ 2 - 2 * K) ^ 2 / (4 * r) := by positivity
-    have hid : r / 4 * u ^ 4 + K ^ 2 / r - K * u ^ 2 =
-        (r * u ^ 2 - 2 * K) ^ 2 / (4 * r) := by field_simp [hr.ne']; ring
-    linarith
+    linarith [show r / 4 * u ^ 4 + K ^ 2 / r - K * u ^ 2 =
+      (r * u ^ 2 - 2 * K) ^ 2 / (4 * r) by field_simp [hr.ne']; ring]
   have hd : d * u ≤ |d| * u ^ 2 + |d| := by
     have := (le_abs_self (d * u)).trans_eq (abs_mul d u)
     nlinarith [abs_nonneg d, sq_abs u, sq_nonneg (|u| - 1 / 2)]
@@ -174,46 +172,40 @@ private lemma integrable_exp_quartic {a b c d : ℝ} (ha : a < 0) :
     show -r * u ^ 4 = -(r / 2) * u ^ 4 - r / 4 * u ^ 4 - r / 4 * u ^ 4 by ring]; linarith
 
 private lemma southEastRule_fin3_standard {t : Fin 3 → ℂ} {K : Fin 3 → Fin 3 → ℤ}
-    (ht0_re : (t 0).re = 0) (ht1_re : (t 1).re < 0) (ht2_re : 0 < (t 2).re)
-    (ht12_im : (t 1).im = (t 2).im) (ht20_im : (t 2).im < (t 0).im) (hK02 : K 0 2 ≠ 0) :
-    let n₀ : Fin 3 → ℤ := ![1, 0, 0]
+    {n₀ : Fin 3 → ℤ} (ht0_re : (t 0).re = 0) (ht1_re : (t 1).re < 0) (ht2_re : 0 < (t 2).re)
+    (ht12_im : (t 1).im = (t 2).im) (ht20_im : (t 2).im < (t 0).im) (hK02 : K 0 2 ≠ 0)
+    (hn0 : n₀ 0 ≠ 0) (hn1 : n₀ 1 = 0) (hn2 : n₀ 2 = 0) :
     activeStokesAngles t K = {-borelEdgeSlope (t 0) (t 2)} ∧
-      southEastRule t K n₀ 0 = 1 ∧ southEastRule t K n₀ 1 = 0 ∧
-      southEastRule t K n₀ 2 = K 0 2 ∧
+      southEastRule t K n₀ 0 = n₀ 0 ∧ southEastRule t K n₀ 1 = 0 ∧
+      southEastRule t K n₀ 2 = n₀ 0 * K 0 2 ∧
       {j : Fin 3 | IsRelevantWeight (southEastRule t K n₀ j)} = {0, 2} := by
   classical
-  intro n₀
   have hse02 : IsStrictSouthEast (t 0) (t 2) := isStrictSouthEast_of_lt (by linarith) ht20_im
   have honly : ∀ j k : Fin 3, IsStrictSouthEast (t j) (t k) → j = 0 ∧ k = 2 := by
-    intro j k hse; revert j k hse
-    refine fin3_forall
-      (fin3_forall (fun h ↦ absurd h (not_isStrictSouthEast_self _))
-        (fun h ↦ absurd h (not_isStrictSouthEast_of_re_ge (by linarith)))
-        (fun _ ↦ ⟨rfl, rfl⟩))
-      (fin3_forall (fun h ↦ absurd h (not_isStrictSouthEast_of_im_le (by linarith)))
-        (fun h ↦ absurd h (not_isStrictSouthEast_self _))
-        (fun h ↦ absurd h (not_isStrictSouthEast_of_im_le (by linarith))))
-      (fin3_forall (fun h ↦ absurd h (not_isStrictSouthEast_of_re_ge (by linarith)))
-        (fun h ↦ absurd h (not_isStrictSouthEast_of_re_ge (by linarith)))
-        (fun h ↦ absurd h (not_isStrictSouthEast_self _)))
+    intro j k hse; fin_cases j <;> fin_cases k <;>
+      first
+      | exact ⟨rfl, rfl⟩
+      | exact absurd hse (not_isStrictSouthEast_self _)
+      | exact absurd hse (not_isStrictSouthEast_of_re_ge (by dsimp at *; linarith))
+      | exact absurd hse (not_isStrictSouthEast_of_im_le (by dsimp at *; linarith))
   have hang : activeStokesAngles t K = {-borelEdgeSlope (t 0) (t 2)} := by
     ext θ; rw [mem_activeStokesAngles_iff, Finset.mem_singleton]
     exact ⟨fun ⟨j, k, _, hse, hθ⟩ ↦ by rcases honly j k hse with ⟨rfl, rfl⟩; exact hθ.symm,
       fun hθ ↦ ⟨0, 2, hK02, hse02, hθ.symm⟩⟩
   have hseed : ∀ j : Fin 3, n₀ j ≠ 0 → (t j).re = 0 :=
-    fin3_forall (fun _ ↦ ht0_re) (fun h ↦ absurd rfl h) (fun h ↦ absurd rfl h)
-  have hr0 : southEastRule t K n₀ 0 = 1 := southEastRule_real_saddle_eq hseed ht0_re
+    fin3_forall (fun _ ↦ ht0_re) (fun h ↦ absurd hn1 h) (fun h ↦ absurd hn2 h)
+  have hr0 : southEastRule t K n₀ 0 = n₀ 0 := southEastRule_real_saddle_eq hseed ht0_re
   have hr1 : southEastRule t K n₀ 1 = 0 := southEastRule_left_half_plane_eq_zero hseed ht1_re
-  have hr2 : southEastRule t K n₀ 2 = K 0 2 := by
+  have hr2 : southEastRule t K n₀ 2 = n₀ 0 * K 0 2 := by
     rw [southEastRule_singleton_angle hang n₀, stokesAngleJump_apply, Finset.sum_filter,
-      Fin.sum_univ_three]
-    have h01 : n₀ 0 = 1 := rfl; have h10 : n₀ 1 = 0 := rfl; have h20 : n₀ 2 = 0 := rfl
-    simp only [h01, h10, h20, one_mul, zero_mul, ite_self, add_zero, zero_add]
-    rw [ite_eq_left_iff.mpr fun h ↦ absurd ⟨hK02, hse02, (neg_neg _).symm⟩ h]
+      Fin.sum_univ_three, hn1, hn2]; simp only [zero_mul, ite_self, add_zero, zero_add]
+    split_ifs with h
+    · rfl
+    · exact absurd ⟨hK02, hse02, (neg_neg _).symm⟩ h
   refine ⟨hang, hr0, hr1, hr2, ?_⟩
   ext j; change IsRelevantWeight (southEastRule t K n₀ j) ↔ j ∈ ({0, 2} : Set (Fin 3))
   simp only [Set.mem_insert_iff, Set.mem_singleton_iff, isRelevantWeight_iff]
-  revert j; refine fin3_forall ?_ ?_ ?_ <;> simp [hr0, hr1, hr2, hK02]
+  revert j; refine fin3_forall ?_ ?_ ?_ <;> simp [hr0, hr1, hr2, hn0, hK02]
 
 /-! ### 1. Pearcey Integral, Stokes Geometry, and Caption Counterexamples -/
 
@@ -258,31 +250,57 @@ theorem rotatedPearceyIntegral_def (y z : ℂ) (k θ : ℝ) :
       ∫ u : ℝ, Complex.exp (Complex.I * (k : ℂ) * Complex.exp (Complex.I * (θ : ℂ)) *
         pearceyPhase y z (u : ℂ)) := by rfl
 
-/-- Unrotated Pearcey integral $\Psi(y, z; k) = \sqrt{k / (2\pi i)} \int_{\mathbb{R}}
-\exp(i k (u^4 + y u^2 + z u))\,\mathrm{d}u$. -/
+/-- Unrotated Pearcey integral $\Psi(y, z; k) = \lim_{\theta \to 0^+} \Psi_\theta(y, z; k)$,
+defined via analytic phase-rotation continuation (`main.tex` Eq. (9) and Section II). -/
 def pearceyIntegral (y z : ℂ) (k : ℝ) : ℂ :=
-  oscillatoryPrefactor 1 k *
-    ∫ u : ℝ, Complex.exp (Complex.I * (k : ℂ) * pearceyPhase y z (u : ℂ))
+  Filter.limUnder (nhdsWithin (0 : ℝ) (Set.Ioi 0)) (rotatedPearceyIntegral y z k)
 
 /-- Definitional unfolding of `pearceyIntegral`. -/
 theorem pearceyIntegral_def (y z : ℂ) (k : ℝ) :
-    pearceyIntegral y z k = oscillatoryPrefactor 1 k *
-      ∫ u : ℝ, Complex.exp (Complex.I * (k : ℂ) * pearceyPhase y z (u : ℂ)) := by rfl
+    pearceyIntegral y z k =
+      Filter.limUnder (nhdsWithin (0 : ℝ) (Set.Ioi 0)) (rotatedPearceyIntegral y z k) := by rfl
 
-/-- At $\theta = 0$, `rotatedPearceyIntegral` recovers `pearceyIntegral`. -/
-theorem pearceyIntegral_eq_rotatedPearceyIntegral_zero (y z : ℂ) (k : ℝ) :
+/-- For real parameters $y, z \in \mathbb{R}$, `rotatedPearceyIntegral` agrees with
+`rotatedOscillatoryIntegral` on `EuclideanSpace ℝ (Fin 1)`. -/
+theorem rotatedPearceyIntegral_ofReal_eq_rotatedOscillatoryIntegral (y z k θ : ℝ) :
+    rotatedPearceyIntegral (y : ℂ) (z : ℂ) k θ =
+      rotatedOscillatoryIntegral 1 (fun x : EuclideanSpace ℝ (Fin 1) ↦
+        (x 0) ^ 4 + y * (x 0) ^ 2 + z * (x 0)) k θ := by
+  rw [rotatedPearceyIntegral_def, rotatedOscillatoryIntegral_def, ← integral_euclideanSpace_fin_one]
+  exact congrArg _ (integral_congr_ae (Filter.Eventually.of_forall fun x ↦ by
+    simp [pearceyPhase_apply]))
+
+/-- Non-collapse witness for `pearceyIntegral`: $\Psi(0, 0; k) \neq 0$ for every $k > 0$. -/
+theorem pearceyIntegral_zero_zero_ne_zero {k : ℝ} (hk : 0 < k) : pearceyIntegral 0 0 k ≠ 0 := by
+  obtain ⟨L, hL0, hlim⟩ := exists_ne_zero_tendsto_oscillatoryPrefactor_quartic hk
+  have hlim' : Tendsto (rotatedPearceyIntegral 0 0 k) (nhdsWithin (0 : ℝ) (Set.Ioi 0)) (nhds L) :=
+    hlim.congr fun θ ↦ by simp [rotatedPearceyIntegral_def, pearceyPhase_apply]
+  rw [pearceyIntegral_def, hlim'.limUnder_eq]
+  exact hL0
+
+private lemma rotatedPearceyIntegral_eq_fun (y z : ℂ) (k : ℝ) :
+    rotatedPearceyIntegral y z k = fun θ : ℝ ↦ oscillatoryPrefactor 1 k *
+      ∫ u : ℝ, Complex.exp (Complex.I * (k : ℂ) * Complex.exp (Complex.I * (θ : ℂ)) *
+        ((u : ℂ) ^ 4 + y * (u : ℂ) ^ 2 + z * (u : ℂ))) :=
+  funext fun θ ↦ by simp only [rotatedPearceyIntegral_def, pearceyPhase_apply]
+
+/-- For $k > 0$ and $\mathrm{Im}(y) > 0$, `pearceyIntegral y z k` recovers the unrotated
+($\theta = 0$) Bochner integral `rotatedPearceyIntegral y z k 0`. -/
+theorem pearceyIntegral_eq_rotatedPearceyIntegral_zero {y z : ℂ} {k : ℝ}
+    (hk : 0 < k) (hy : 0 < y.im) :
     pearceyIntegral y z k = rotatedPearceyIntegral y z k 0 := by
-  simp [pearceyIntegral_def, rotatedPearceyIntegral_def]
+  rw [pearceyIntegral_def, rotatedPearceyIntegral_eq_fun]
+  simpa only [Complex.ofReal_zero, mul_zero, Complex.exp_zero, mul_one] using
+    tendsto_pearcey_rotated_eq_zero_of_im_pos hk hy
 
-/-- For real parameters $y, z \in \mathbb{R}$, `pearceyIntegral` agrees with `oscillatoryIntegral`
-on `EuclideanSpace ℝ (Fin 1)`. -/
-theorem pearceyIntegral_ofReal_eq_oscillatoryIntegral (y z k : ℝ) :
+/-- For real parameters $y, z \in \mathbb{R}$ and $k \ge 0$, `pearceyIntegral` agrees with
+`oscillatoryIntegral` on `EuclideanSpace ℝ (Fin 1)`. -/
+theorem pearceyIntegral_ofReal_eq_oscillatoryIntegral (y z : ℝ) {k : ℝ} (hk : 0 ≤ k) :
     pearceyIntegral (y : ℂ) (z : ℂ) k =
       oscillatoryIntegral 1 (fun x : EuclideanSpace ℝ (Fin 1) ↦
         (x 0) ^ 4 + y * (x 0) ^ 2 + z * (x 0)) k := by
-  rw [pearceyIntegral_def, oscillatoryIntegral_eq, ← integral_euclideanSpace_fin_one]
-  exact congrArg _ (integral_congr_ae (Filter.Eventually.of_forall fun x ↦ by
-    simp [pearceyPhase_apply]))
+  rw [pearceyIntegral_def, rotatedPearceyIntegral_eq_fun]
+  exact tendsto_rotated_pearcey_eq_oscillatoryIntegral y z hk
 
 /-- For $k > 0$ and $\theta \in (0, \pi)$, the rotated Pearcey integrand is Lebesgue integrable on
 $\mathbb{R}$ for arbitrary complex parameters $y, z \in \mathbb{C}$. -/
@@ -310,22 +328,29 @@ def pearceyZeroOneRoot : Fin 3 → ℂ
   | 1 => (((4 : ℝ)⁻¹ ^ (1 / 3 : ℝ) : ℝ) : ℂ) * ((1 / 2 : ℂ) - Complex.I * (Real.sqrt 3 / 2 : ℂ))
   | 2 => (((4 : ℝ)⁻¹ ^ (1 / 3 : ℝ) : ℝ) : ℂ) * ((1 / 2 : ℂ) + Complex.I * (Real.sqrt 3 / 2 : ℂ))
 
+/-- Definitional unfolding of `pearceyZeroOneRoot`. -/
+theorem pearceyZeroOneRoot_def (j : Fin 3) :
+    pearceyZeroOneRoot j = match j with
+      | 0 => -(((4 : ℝ)⁻¹ ^ (1 / 3 : ℝ) : ℝ) : ℂ)
+      | 1 => (((4 : ℝ)⁻¹ ^ (1 / 3 : ℝ) : ℝ) : ℂ) *
+          ((1 / 2 : ℂ) - Complex.I * (Real.sqrt 3 / 2 : ℂ))
+      | 2 => (((4 : ℝ)⁻¹ ^ (1 / 3 : ℝ) : ℝ) : ℂ) *
+          ((1 / 2 : ℂ) + Complex.I * (Real.sqrt 3 / 2 : ℂ)) := by
+  revert j; exact fin3_forall rfl rfl rfl
+
 /-- Evaluation of `pearceyZeroOneRoot` at index `0` (real saddle). -/
-@[simp]
-theorem pearceyZeroOneRoot_zero :
+@[simp] theorem pearceyZeroOneRoot_zero :
     pearceyZeroOneRoot 0 = -(((4 : ℝ)⁻¹ ^ (1 / 3 : ℝ) : ℝ) : ℂ) := by rfl
 
 /-- Evaluation of `pearceyZeroOneRoot` at index `1` (lower-half-plane complex saddle). -/
-@[simp]
-theorem pearceyZeroOneRoot_one :
-    pearceyZeroOneRoot 1 = (((4 : ℝ)⁻¹ ^ (1 / 3 : ℝ) : ℝ) : ℂ) *
-      ((1 / 2 : ℂ) - Complex.I * (Real.sqrt 3 / 2 : ℂ)) := by rfl
+@[simp] theorem pearceyZeroOneRoot_one : pearceyZeroOneRoot 1 =
+    (((4 : ℝ)⁻¹ ^ (1 / 3 : ℝ) : ℝ) : ℂ) * ((1 / 2 : ℂ) - Complex.I * (Real.sqrt 3 / 2 : ℂ)) := by
+  rfl
 
 /-- Evaluation of `pearceyZeroOneRoot` at index `2` (upper-half-plane complex saddle). -/
-@[simp]
-theorem pearceyZeroOneRoot_two :
-    pearceyZeroOneRoot 2 = (((4 : ℝ)⁻¹ ^ (1 / 3 : ℝ) : ℝ) : ℂ) *
-      ((1 / 2 : ℂ) + Complex.I * (Real.sqrt 3 / 2 : ℂ)) := by rfl
+@[simp] theorem pearceyZeroOneRoot_two : pearceyZeroOneRoot 2 =
+    (((4 : ℝ)⁻¹ ^ (1 / 3 : ℝ) : ℝ) : ℂ) * ((1 / 2 : ℂ) + Complex.I * (Real.sqrt 3 / 2 : ℂ)) := by
+  rfl
 
 /-- Embedding of `pearceyZeroOneRoot` into `EuclideanSpace ℂ (Fin 1)`. -/
 def pearceyZeroOneSaddle (j : Fin 3) : EuclideanSpace ℂ (Fin 1) :=
@@ -336,8 +361,7 @@ theorem pearceyZeroOneSaddle_def (j : Fin 3) :
     pearceyZeroOneSaddle j = toLp 2 fun _ ↦ pearceyZeroOneRoot j := by rfl
 
 /-- Coordinate evaluation of `pearceyZeroOneSaddle`. -/
-@[simp, grind =]
-theorem pearceyZeroOneSaddle_apply (j : Fin 3) (i : Fin 1) :
+@[simp, grind =] theorem pearceyZeroOneSaddle_apply (j : Fin 3) (i : Fin 1) :
     pearceyZeroOneSaddle j i = pearceyZeroOneRoot j := by rfl
 
 private lemma fourth_inv_rpow_third_eq_inv :
@@ -396,10 +420,9 @@ theorem pearceyZeroOneSaddle_isNondegenerate (j : Fin 3) :
     rw [pearceyZeroOneRoot_one]; exact mul_ne_zero hr_ne (left_ne_zero_of_mul_eq_one hunit)
   have hne2 : pearceyZeroOneRoot 2 ≠ 0 := by
     rw [pearceyZeroOneRoot_two]; exact mul_ne_zero hr_ne (right_ne_zero_of_mul_eq_one hunit)
-  revert j; refine fin3_forall ?_ ?_ ?_
-  · exact mul_ne_zero (by norm_num) (pow_ne_zero 2 hne0)
-  · exact mul_ne_zero (by norm_num) (pow_ne_zero 2 hne1)
-  · exact mul_ne_zero (by norm_num) (pow_ne_zero 2 hne2)
+  revert j; exact fin3_forall (mul_ne_zero (by norm_num) (pow_ne_zero 2 hne0))
+    (mul_ne_zero (by norm_num) (pow_ne_zero 2 hne1))
+    (mul_ne_zero (by norm_num) (pow_ne_zero 2 hne2))
 
 private lemma pearceyZeroOne_borel_eq_three_quarter (j : Fin 3) :
     borelValue (pearceyCatastrophe 0 1) (pearceyZeroOneSaddle j) =
@@ -500,6 +523,39 @@ theorem exp_pi_div_three_mem_stokesLine_pearceyZeroOne :
     ⟨by linarith [Real.pi_pos], by linarith [Real.pi_pos]⟩).mpr
     ⟨hse, by rw [borelEdgeSlope_pearceyZeroOne_zero_two, neg_neg]⟩
 
+private lemma southEastRule_pearceyZeroOne_of_zero {K : Fin 3 → Fin 3 → ℤ} {n₀ : Fin 3 → ℤ}
+    (hK02 : K 0 2 ≠ 0) (hn0 : n₀ 0 ≠ 0) (hn1 : n₀ 1 = 0) (hn2 : n₀ 2 = 0) :
+    let t : Fin 3 → ℂ := fun j ↦ borelValue (pearceyCatastrophe 0 1) (pearceyZeroOneSaddle j)
+    activeStokesAngles t K = {Real.pi / 3} ∧
+      southEastRule t K n₀ 0 = n₀ 0 ∧ southEastRule t K n₀ 1 = 0 ∧
+      southEastRule t K n₀ 2 = n₀ 0 * K 0 2 ∧
+      {j : Fin 3 | IsRelevantWeight (southEastRule t K n₀ j)} = {0, 2} := by
+  intro t
+  have hpos1 : 0 < 3 * Real.sqrt 3 / (8 * (4 : ℝ) ^ (1 / 3 : ℝ)) := by positivity
+  have hpos2 : 0 < 3 / (8 * (4 : ℝ) ^ (1 / 3 : ℝ)) := by positivity
+  have hpos3 : 0 < 3 / (4 * (4 : ℝ) ^ (1 / 3 : ℝ)) := by positivity
+  have ht0_re : (t 0).re = 0 := by
+    dsimp [t]; rw [pearceyZeroOne_borelValue_zero]
+    simp only [Complex.mul_re, Complex.ofReal_re, Complex.ofReal_im, Complex.I_re, Complex.I_im]
+    ring
+  have ht1_re : (t 1).re < 0 := by
+    dsimp [t]; rw [pearceyZeroOne_borelValue_one, ← Complex.ofReal_neg, ofReal_sub_mul_I_re]
+    linarith
+  have ht2_re : 0 < (t 2).re := by
+    dsimp [t]; rw [pearceyZeroOne_borelValue_two, ofReal_sub_mul_I_re]; linarith
+  have ht12_im : (t 1).im = (t 2).im := by
+    dsimp [t]; rw [pearceyZeroOne_borelValue_one, pearceyZeroOne_borelValue_two]
+    simp [Complex.sub_im, Complex.mul_im, Complex.div_im]
+  have ht20_im : (t 2).im < (t 0).im := by
+    dsimp [t]; rw [pearceyZeroOne_borelValue_zero, pearceyZeroOne_borelValue_two]
+    simp only [Complex.sub_im, Complex.mul_im, Complex.ofReal_re, Complex.ofReal_im,
+      Complex.I_re, Complex.I_im]; linarith
+  rcases southEastRule_fin3_standard (t := t) ht0_re ht1_re ht2_re ht12_im ht20_im hK02
+      hn0 hn1 hn2 with ⟨hang, hr0, hr1, hr2, hrel⟩
+  rw [show -borelEdgeSlope (t 0) (t 2) = Real.pi / 3 by
+    dsimp [t]; rw [borelEdgeSlope_pearceyZeroOne_zero_two, neg_neg]] at hang
+  exact ⟨hang, hr0, hr1, hr2, hrel⟩
+
 /-- **Pearcey $(0, 1)$ South-East Rule Theorem**: starting from $n_0 = ![1, 0, 0]$ with
 $K_{02} \neq 0$, `southEastRule` selects saddles `{0, 2}` ($u_1$ and $u_3$) and assigns weight
 $0$ to saddle `1` ($u_2$). -/
@@ -510,33 +566,37 @@ theorem southEastRule_pearceyZeroOne {K : Fin 3 → Fin 3 → ℤ} (hK02 : K 0 2
       southEastRule t K n₀ 0 = 1 ∧ southEastRule t K n₀ 1 = 0 ∧
       southEastRule t K n₀ 2 = K 0 2 ∧
       {j : Fin 3 | IsRelevantWeight (southEastRule t K n₀ j)} = {0, 2} := by
-  intro t n₀
-  have hpos1 : 0 < 3 * Real.sqrt 3 / (8 * (4 : ℝ) ^ (1 / 3 : ℝ)) := by positivity
-  have hpos2 : 0 < 3 / (8 * (4 : ℝ) ^ (1 / 3 : ℝ)) := by positivity
-  have hpos3 : 0 < 3 / (4 * (4 : ℝ) ^ (1 / 3 : ℝ)) := by positivity
-  have ht0_re : (t 0).re = 0 := by
-    dsimp only [t]; rw [pearceyZeroOne_borelValue_zero]
-    simp only [Complex.mul_re, Complex.ofReal_re, Complex.ofReal_im, Complex.I_re, Complex.I_im]
-    ring
-  have ht1_re : (t 1).re < 0 := by
-    dsimp only [t]; rw [pearceyZeroOne_borelValue_one, ← Complex.ofReal_neg, ofReal_sub_mul_I_re]
-    linarith
-  have ht2_re : 0 < (t 2).re := by
-    dsimp only [t]; rw [pearceyZeroOne_borelValue_two, ofReal_sub_mul_I_re]; linarith
-  have ht12_im : (t 1).im = (t 2).im := by
-    dsimp only [t]; rw [pearceyZeroOne_borelValue_one, pearceyZeroOne_borelValue_two]
-    simp only [Complex.sub_im, Complex.neg_im, Complex.mul_im, Complex.ofReal_re,
-      Complex.ofReal_im, Complex.I_re, Complex.I_im]; ring
-  have ht20_im : (t 2).im < (t 0).im := by
-    dsimp only [t]; rw [pearceyZeroOne_borelValue_zero, pearceyZeroOne_borelValue_two]
-    simp only [Complex.sub_im, Complex.mul_im, Complex.ofReal_re, Complex.ofReal_im,
-      Complex.I_re, Complex.I_im]
-    linarith
-  rcases southEastRule_fin3_standard (t := t) ht0_re ht1_re ht2_re ht12_im ht20_im hK02 with
-    ⟨hang, hr0, hr1, hr2, hrel⟩
-  rw [show -borelEdgeSlope (t 0) (t 2) = Real.pi / 3 by
-    dsimp only [t]; rw [borelEdgeSlope_pearceyZeroOne_zero_two, neg_neg]] at hang
-  exact ⟨hang, hr0, hr1, hr2, hrel⟩
+  simpa only [one_mul, Matrix.cons_val_zero] using
+    southEastRule_pearceyZeroOne_of_zero (n₀ := ![1, 0, 0]) hK02 one_ne_zero rfl rfl
+
+/-- **Pearcey $(0, 1)$ Geometric-Seed South-East Rule Theorem**: for any initial weight
+assignment $n_0 : \mathrm{Fin}\,3 \to \mathbb{Z}$ supported on saddles whose $\theta = \pi / 2$
+dual thimble intersects $\mathbb{R}$, Cauchy--Riemann flow invariance
+(`southEastRule_of_schwarzSymmetric_ascent_support`) forces $n_0(1) = n_0(2) = 0$; when
+$n_0(0) \neq 0$ and $K_{02} \neq 0$, `southEastRule` selects `{0, 2}` with weights $n_0(0)$ and
+$n_0(0) K_{02}$. -/
+theorem southEastRule_pearceyZeroOne_of_ascent_support {K : Fin 3 → Fin 3 → ℤ} {n₀ : Fin 3 → ℤ}
+    (hK02 : K 0 2 ≠ 0) (hn₀ : n₀ 0 ≠ 0)
+    (hsupp : ∀ j : Fin 3, n₀ j ≠ 0 →
+      (steepestAscentManifold (pearceyCatastrophe 0 1) (Real.pi / 2)
+        (pearceyZeroOneSaddle j) ∩ realLocus 1).Nonempty) :
+    let t : Fin 3 → ℂ := fun j ↦ borelValue (pearceyCatastrophe 0 1) (pearceyZeroOneSaddle j)
+    n₀ 1 = 0 ∧ n₀ 2 = 0 ∧ activeStokesAngles t K = {Real.pi / 3} ∧
+      southEastRule t K n₀ 0 = n₀ 0 ∧ southEastRule t K n₀ 1 = 0 ∧
+      southEastRule t K n₀ 2 = n₀ 0 * K 0 2 ∧
+      {j : Fin 3 | IsRelevantWeight (southEastRule t K n₀ j)} = {0, 2} := by
+  have hf : ContDiff ℂ 2 (pearceyCatastrophe 0 1) := by
+    rw [show pearceyCatastrophe 0 1 = fun p ↦ (coordCLM 0 p) ^ 4 + coordCLM 0 p by ext p; simp]
+    exact ((coordCLM 0).contDiff.pow 4).add (coordCLM 0).contDiff
+  have hS : IsSchwarzSymmetric (pearceyCatastrophe 0 1) := fun z ↦ by
+    simp [pearceyCatastrophe_apply, conjSpace_apply]
+  have hbr := (southEastRule_of_schwarzSymmetric_ascent_support
+    (contDiff_real_rotatedActionRe hf (Real.pi / 2)) hS pearceyZeroOneSaddle K hsupp).1
+  have hn1 : n₀ 1 = 0 := hbr 1 fun ⟨x, hx⟩ ↦ by
+    simpa [pearceyZeroOneRoot_one] using congrArg (fun p : _ ↦ (p 0).im) hx
+  have hn2 : n₀ 2 = 0 := hbr 2 fun ⟨x, hx⟩ ↦ by
+    simpa [pearceyZeroOneRoot_two] using congrArg (fun p : _ ↦ (p 0).im) hx
+  exact ⟨hn1, hn2, southEastRule_pearceyZeroOne_of_zero hK02 hn₀ hn1 hn2⟩
 
 /-- **Formalization note (`fig:Pearcey` caption)**: for Pearcey $(y = 0, z = 1)$, saddle `1`
 ($u_2$) has $\mathrm{Re}(t_1) < 0$, so its steepest ascent manifold has empty intersection with
@@ -751,22 +811,17 @@ private lemma pearceyComplex_saddle0_exists :
       have hid : 4 * b ^ 3 - 10 * b - 1 + (1 / 250 : ℝ) =
           (b + 1 / 10) * (4 * b ^ 2 - (2 / 5 : ℝ) * b - (249 / 25 : ℝ)) := by ring
       have hb_sq : b ^ 2 ≤ (1 / 10 : ℝ) ^ 2 := sq_le_sq' hb1 (by linarith)
-      have hfac2 : 4 * b ^ 2 - (2 / 5 : ℝ) * b - (249 / 25 : ℝ) ≤ 0 := by linarith
-      have hmul : (b + 1 / 10) * (4 * b ^ 2 - (2 / 5 : ℝ) * b - (249 / 25 : ℝ)) ≤ 0 :=
-        mul_nonpos_of_nonneg_of_nonpos (by linarith) hfac2
+      have hmul := mul_nonpos_of_nonneg_of_nonpos (by linarith : 0 ≤ b + 1 / 10)
+        (by linarith : 4 * b ^ 2 - (2 / 5 : ℝ) * b - (249 / 25 : ℝ) ≤ 0)
       linarith
     have hnum_ge : -(15 / 1000 : ℝ) ≤ 4 * b ^ 3 - 10 * b - 1 := by
       have hb2_le : b ^ 2 ≤ (1 / 100 : ℝ) := (sq_le_sq' hb1 (by linarith)).trans (by norm_num)
-      have h1 : -(1 / 10 : ℝ) * b ^ 2 ≤ b * b ^ 2 :=
-        mul_le_mul_of_nonneg_right hb1 (sq_nonneg b)
-      have hb3_ge : -(1 / 1000 : ℝ) ≤ b ^ 3 := by
-        rw [show b ^ 3 = b * b ^ 2 by ring]; linarith
-      linarith
+      have h1 : -(1 / 10 : ℝ) * b ^ 2 ≤ b * b ^ 2 := mul_le_mul_of_nonneg_right hb1 (sq_nonneg b)
+      rw [show b ^ 3 = b * b ^ 2 by ring]; linarith
     exact ⟨(lt_div_iff_of_neg hden_neg).mpr (by linarith),
       (div_le_iff_of_neg hden_neg).mpr (by linarith)⟩
   let F₁ : ℝ → ℝ := fun b ↦
-    let a := -Real.sqrt (v₁ b)
-    4 * a ^ 3 - 12 * a * b ^ 2 + 10 * a + 1
+    let a := -Real.sqrt (v₁ b); 4 * a ^ 3 - 12 * a * b ^ 2 + 10 * a + 1
   have hv₁_cont : ContinuousOn (fun b ↦ Real.sqrt (v₁ b))
       (Set.Icc (-(1 / 10 : ℝ)) (-(99 / 1000))) :=
     ContinuousOn.sqrt (ContinuousOn.div (by fun_prop) (by fun_prop) fun b hb ↦ by linarith [hb.2])
@@ -781,18 +836,15 @@ private lemma pearceyComplex_saddle0_exists :
     set s := Real.sqrt (1 / 300 : ℝ)
     have hs_sq : s ^ 2 = 1 / 300 := Real.sq_sqrt (by norm_num)
     have hs_lt : s ≤ 1 / 10 := Real.sqrt_le_iff.mpr ⟨by norm_num, by norm_num⟩
-    have hpow : (-s) ^ 3 = -(s ^ 2 * s) := by ring
-    rw [hpow, hs_sq]; linarith
+    rw [show (-s) ^ 3 = -(s ^ 2 * s) by ring, hs_sq]; linarith
   have hF₁_right : F₁ (-(99 / 1000 : ℝ)) ≤ 0 := by
     dsimp [F₁, v₁]
-    set r := (4 * (-(99 / 1000 : ℝ)) ^ 3 - 10 * (-(99 / 1000 : ℝ)) - 1) /
-      (12 * (-(99 / 1000 : ℝ)))
-    set s := Real.sqrt r
-    have hr_eq : r = 3470299 / 297000000 := by norm_num [r]
-    have hs_sq : s ^ 2 = r := Real.sq_sqrt (by rw [hr_eq]; norm_num)
-    have hs_ge : (107 / 1000 : ℝ) ≤ s := Real.le_sqrt_of_sq_le (by rw [hr_eq]; norm_num)
-    have hpow : (-s) ^ 3 = -(s ^ 2 * s) := by ring
-    rw [hpow, hs_sq, hr_eq]; linarith
+    rw [show (4 * (-(99 / 1000 : ℝ)) ^ 3 - 10 * (-(99 / 1000 : ℝ)) - 1) /
+      (12 * (-(99 / 1000 : ℝ))) = 3470299 / 297000000 by norm_num]
+    set s := Real.sqrt (3470299 / 297000000 : ℝ)
+    have hs_sq : s ^ 2 = 3470299 / 297000000 := Real.sq_sqrt (by norm_num)
+    have hs_ge : (107 / 1000 : ℝ) ≤ s := Real.le_sqrt_of_sq_le (by norm_num)
+    rw [show (-s) ^ 3 = -(s ^ 2 * s) by ring, hs_sq]; linarith
   obtain ⟨b₁, hb₁_mem, hb₁_eq⟩ := intermediate_value_Icc'
     (by norm_num : -(1 / 10 : ℝ) ≤ -(99 / 1000)) hF₁_cont ⟨hF₁_right, hF₁_left⟩
   let a₁ : ℝ := -Real.sqrt (v₁ b₁)
@@ -801,8 +853,7 @@ private lemma pearceyComplex_saddle0_exists :
   have hp₁_crit : IsHolomorphicCriticalPoint (pearceyCatastrophe 5 (1 + Complex.I))
       (toLp 2 fun _ ↦ (a₁ : ℂ) + (b₁ : ℂ) * Complex.I) := by
     refine pearceyComplex_crit_of_real_imag hb₁_eq ?_
-    have hdiv := (div_eq_iff (by linarith [hb₁_mem.2] : 12 * b₁ ≠ 0)).mp ha₁_sq.symm
-    linarith
+    have hdiv := (div_eq_iff (by linarith [hb₁_mem.2] : 12 * b₁ ≠ 0)).mp ha₁_sq.symm; linarith
   have ha₁_bounds : -(1 / 8 : ℝ) ≤ a₁ ∧ a₁ ≤ -(1 / 20 : ℝ) := by
     have hs_le : Real.sqrt (v₁ b₁) ≤ 1 / 8 :=
       Real.sqrt_le_iff.mpr ⟨by norm_num, by linarith [hv₁.2]⟩
@@ -815,29 +866,25 @@ private lemma pearceyComplex_saddle0_exists :
       (by norm_num) (by linarith [ha₁_bounds.2])) (by linarith [hb₁_mem.2])
     linarith [ha₁_bounds.1, hb₁_mem.1]
   · rw [ht₁.1]
-    have ha1b1 : (-a₁) * (-b₁) ≤ (1 / 8 : ℝ) * (1 / 10) :=
-      mul_le_mul (by linarith [ha₁_bounds.1]) (by linarith [hb₁_mem.1])
-        (by linarith [hb₁_mem.2]) (by norm_num)
+    have ha1b1 : (-a₁) * (-b₁) ≤ (1 / 8 : ℝ) * (1 / 10) := mul_le_mul
+      (by linarith [ha₁_bounds.1]) (by linarith [hb₁_mem.1]) (by linarith [hb₁_mem.2]) (by norm_num)
     linarith [ha₁_bounds.2, hb₁_mem.2]
   · rw [ht₁.2, abs_lt]
     have hb1_sq : b₁ ^ 2 ≤ (1 / 10 : ℝ) ^ 2 := sq_le_sq' hb₁_mem.1 (by linarith [hb₁_mem.2])
     have ha1_sq_le : a₁ ^ 2 ≤ (1 / 64 : ℝ) := by linarith [ha₁_sq, hv₁.2]
-    have : 0 ≤ b₁ ^ 2 := sq_nonneg b₁
-    have : 0 ≤ a₁ ^ 2 := sq_nonneg a₁
+    have hb0 : 0 ≤ b₁ ^ 2 := sq_nonneg b₁; have ha0 : 0 ≤ a₁ ^ 2 := sq_nonneg a₁
     constructor <;> linarith [ha₁_bounds.1, ha₁_bounds.2, hb₁_mem.1, hb₁_mem.2]
 
 private lemma pearceyComplex_saddle1_exists :
     ∃ p₁ : EuclideanSpace ℂ (Fin 1),
       IsNondegenerateHolomorphicSaddle (pearceyCatastrophe 5 (1 + Complex.I)) p₁ ∧
-      let t := borelValue (pearceyCatastrophe 5 (1 + Complex.I)) p₁
-      1 < t.re ∧ 7 < t.im := by
+      let t := borelValue (pearceyCatastrophe 5 (1 + Complex.I)) p₁; 1 < t.re ∧ 7 < t.im := by
   let v₂ : ℝ → ℝ := fun a ↦ (4 * a ^ 3 + 10 * a + 1) / (12 * a)
   have hv₂_pos : ∀ a ∈ Set.Icc (1 / 25 : ℝ) (1 / 20 : ℝ), (5 / 2 : ℝ) ≤ v₂ a := fun a ha ↦ by
     have : 0 ≤ a ^ 3 := pow_nonneg (by linarith [ha.1]) 3
     exact (le_div_iff₀ (by linarith [ha.1] : 0 < 12 * a)).mpr (by linarith [ha.1, ha.2])
   let F₂ : ℝ → ℝ := fun a ↦
-    let b := Real.sqrt (v₂ a)
-    12 * a ^ 2 * b - 4 * b ^ 3 + 10 * b + 1
+    let b := Real.sqrt (v₂ a); 12 * a ^ 2 * b - 4 * b ^ 3 + 10 * b + 1
   have hv₂_cont : ContinuousOn (fun a ↦ Real.sqrt (v₂ a)) (Set.Icc (1 / 25 : ℝ) (1 / 20)) :=
     ContinuousOn.sqrt (ContinuousOn.div (by fun_prop) (by fun_prop) fun a ha ↦ by linarith [ha.1])
   have hF₂_cont : ContinuousOn F₂ (Set.Icc (1 / 25 : ℝ) (1 / 20 : ℝ)) :=
@@ -846,22 +893,20 @@ private lemma pearceyComplex_saddle1_exists :
       (continuousOn_const.mul hv₂_cont)).add continuousOn_const
   have hF₂_left : F₂ (1 / 25 : ℝ) ≤ 0 := by
     dsimp [F₂, v₂]
-    set r := (4 * (1 / 25 : ℝ) ^ 3 + 10 * (1 / 25 : ℝ) + 1) / (12 * (1 / 25 : ℝ))
-    set s := Real.sqrt r
-    have hr_eq : r = 7293 / 2500 := by norm_num [r]
-    have hs_sq : s ^ 2 = r := Real.sq_sqrt (by rw [hr_eq]; norm_num)
-    have hs_ge : (17 / 10 : ℝ) ≤ s := Real.le_sqrt_of_sq_le (by rw [hr_eq]; norm_num)
-    have hpow : s ^ 3 = s ^ 2 * s := by ring
-    rw [hpow, hs_sq, hr_eq]; linarith
+    rw [show (4 * (1 / 25 : ℝ) ^ 3 + 10 * (1 / 25 : ℝ) + 1) / (12 * (1 / 25 : ℝ)) =
+      7293 / 2500 by norm_num]
+    set s := Real.sqrt (7293 / 2500 : ℝ)
+    have hs_sq : s ^ 2 = 7293 / 2500 := Real.sq_sqrt (by norm_num)
+    have hs_ge : (17 / 10 : ℝ) ≤ s := Real.le_sqrt_of_sq_le (by norm_num)
+    rw [show s ^ 3 = s ^ 2 * s by ring, hs_sq]; linarith
   have hF₂_right : 0 ≤ F₂ (1 / 20 : ℝ) := by
     dsimp [F₂, v₂]
-    set r := (4 * (1 / 20 : ℝ) ^ 3 + 10 * (1 / 20 : ℝ) + 1) / (12 * (1 / 20 : ℝ))
-    set s := Real.sqrt r
-    have hr_eq : r = 3001 / 1200 := by norm_num [r]
-    have hs_sq : s ^ 2 = r := Real.sq_sqrt (by rw [hr_eq]; norm_num)
-    have hs_nn : 0 ≤ s := Real.sqrt_nonneg r
-    have hpow : s ^ 3 = s ^ 2 * s := by ring
-    rw [hpow, hs_sq, hr_eq]; linarith
+    rw [show (4 * (1 / 20 : ℝ) ^ 3 + 10 * (1 / 20 : ℝ) + 1) / (12 * (1 / 20 : ℝ)) =
+      3001 / 1200 by norm_num]
+    set s := Real.sqrt (3001 / 1200 : ℝ)
+    have hs_sq : s ^ 2 = 3001 / 1200 := Real.sq_sqrt (by norm_num)
+    have hs_nn : 0 ≤ s := Real.sqrt_nonneg _
+    rw [show s ^ 3 = s ^ 2 * s by ring, hs_sq]; linarith
   obtain ⟨a₂, ha₂_mem, ha₂_eq⟩ := intermediate_value_Icc (by norm_num : (1 / 25 : ℝ) ≤ 1 / 20)
     hF₂_cont ⟨hF₂_left, hF₂_right⟩
   let b₂ : ℝ := Real.sqrt (v₂ a₂)
@@ -870,8 +915,7 @@ private lemma pearceyComplex_saddle1_exists :
   have hp₂_crit : IsHolomorphicCriticalPoint (pearceyCatastrophe 5 (1 + Complex.I))
       (toLp 2 fun _ ↦ (a₂ : ℂ) + (b₂ : ℂ) * Complex.I) := by
     refine pearceyComplex_crit_of_real_imag ?_ ha₂_eq
-    have hdiv := (div_eq_iff (by linarith [ha₂_mem.1] : 12 * a₂ ≠ 0)).mp hb₂_sq.symm
-    linarith
+    have hdiv := (div_eq_iff (by linarith [ha₂_mem.1] : 12 * a₂ ≠ 0)).mp hb₂_sq.symm; linarith
   have hb₂_ge : (3 / 2 : ℝ) ≤ b₂ := Real.le_sqrt_of_sq_le (by linarith)
   have ht₂ := pearceyComplex_borel_coord hp₂_crit
   refine ⟨_, (pearceyComplex_critical_props hp₂_crit).2.1, ?_, ?_⟩
@@ -897,8 +941,7 @@ private lemma pearceyComplex_saddle2_exists :
     exact ⟨(le_div_iff₀ ha_pos).mpr (by linarith [ha.1, ha.2]),
       (div_le_iff₀ ha_pos).mpr (by linarith [ha.1])⟩
   let F₃ : ℝ → ℝ := fun a ↦
-    let b := -Real.sqrt (v₂ a)
-    12 * a ^ 2 * b - 4 * b ^ 3 + 10 * b + 1
+    let b := -Real.sqrt (v₂ a); 12 * a ^ 2 * b - 4 * b ^ 3 + 10 * b + 1
   have hv₂_cont : ContinuousOn (fun a ↦ -Real.sqrt (v₂ a)) (Set.Icc (1 / 20 : ℝ) (3 / 50)) :=
     (ContinuousOn.sqrt (ContinuousOn.div (by fun_prop) (by fun_prop)
       fun a ha ↦ by linarith [ha.1])).neg
@@ -908,32 +951,28 @@ private lemma pearceyComplex_saddle2_exists :
       (continuousOn_const.mul hv₂_cont)).add continuousOn_const
   have hF₃_left : 0 ≤ F₃ (1 / 20 : ℝ) := by
     dsimp [F₃, v₂]
-    set r := (4 * (1 / 20 : ℝ) ^ 3 + 10 * (1 / 20 : ℝ) + 1) / (12 * (1 / 20 : ℝ))
-    set s := Real.sqrt r
-    have hr_eq : r = 3001 / 1200 := by norm_num [r]
-    have hs_sq : s ^ 2 = r := Real.sq_sqrt (by rw [hr_eq]; norm_num)
-    have hs_le : s ≤ 2 := Real.sqrt_le_iff.mpr ⟨by norm_num, by rw [hr_eq]; norm_num⟩
-    have hpow : (-s) ^ 3 = -(s ^ 2 * s) := by ring
-    rw [hpow, hs_sq, hr_eq]; linarith
+    rw [show (4 * (1 / 20 : ℝ) ^ 3 + 10 * (1 / 20 : ℝ) + 1) / (12 * (1 / 20 : ℝ)) =
+      3001 / 1200 by norm_num]
+    set s := Real.sqrt (3001 / 1200 : ℝ)
+    have hs_sq : s ^ 2 = 3001 / 1200 := Real.sq_sqrt (by norm_num)
+    have hs_le : s ≤ 2 := Real.sqrt_le_iff.mpr ⟨by norm_num, by norm_num⟩
+    rw [show (-s) ^ 3 = -(s ^ 2 * s) by ring, hs_sq]; linarith
   have hF₃_right : F₃ (3 / 50 : ℝ) ≤ 0 := by
     dsimp [F₃, v₂]
-    set r := (4 * (3 / 50 : ℝ) ^ 3 + 10 * (3 / 50 : ℝ) + 1) / (12 * (3 / 50 : ℝ))
-    set s := Real.sqrt r
-    have hr_eq : r = 50027 / 22500 := by norm_num [r]
-    have hs_sq : s ^ 2 = r := Real.sq_sqrt (by rw [hr_eq]; norm_num)
-    have hs_ge : (7 / 5 : ℝ) ≤ s := Real.le_sqrt_of_sq_le (by rw [hr_eq]; norm_num)
-    have hpow : (-s) ^ 3 = -(s ^ 2 * s) := by ring
-    rw [hpow, hs_sq, hr_eq]; linarith
+    rw [show (4 * (3 / 50 : ℝ) ^ 3 + 10 * (3 / 50 : ℝ) + 1) / (12 * (3 / 50 : ℝ)) =
+      50027 / 22500 by norm_num]
+    set s := Real.sqrt (50027 / 22500 : ℝ)
+    have hs_sq : s ^ 2 = 50027 / 22500 := Real.sq_sqrt (by norm_num)
+    have hs_ge : (7 / 5 : ℝ) ≤ s := Real.le_sqrt_of_sq_le (by norm_num)
+    rw [show (-s) ^ 3 = -(s ^ 2 * s) by ring, hs_sq]; linarith
   obtain ⟨a₃, ha₃_mem, ha₃_eq⟩ := intermediate_value_Icc' (by norm_num : (1 / 20 : ℝ) ≤ 3 / 50)
     hF₃_cont ⟨hF₃_right, hF₃_left⟩
-  let b₃ : ℝ := -Real.sqrt (v₂ a₃)
-  have hv₃ := hv₂_bounds a₃ ha₃_mem
+  let b₃ : ℝ := -Real.sqrt (v₂ a₃); have hv₃ := hv₂_bounds a₃ ha₃_mem
   have hb₃_sq : b₃ ^ 2 = v₂ a₃ := by dsimp [b₃]; rw [neg_sq, Real.sq_sqrt (by linarith [hv₃.1])]
   have hp₃_crit : IsHolomorphicCriticalPoint (pearceyCatastrophe 5 (1 + Complex.I))
       (toLp 2 fun _ ↦ (a₃ : ℂ) + (b₃ : ℂ) * Complex.I) := by
     refine pearceyComplex_crit_of_real_imag ?_ ha₃_eq
-    have hdiv := (div_eq_iff (by linarith [ha₃_mem.1] : 12 * a₃ ≠ 0)).mp hb₃_sq.symm
-    linarith
+    have hdiv := (div_eq_iff (by linarith [ha₃_mem.1] : 12 * a₃ ≠ 0)).mp hb₃_sq.symm; linarith
   have hb₃_bounds : -(8 / 5 : ℝ) ≤ b₃ ∧ b₃ ≤ -(7 / 5 : ℝ) := by
     have hs_le : Real.sqrt (v₂ a₃) ≤ 8 / 5 :=
       Real.sqrt_le_iff.mpr ⟨by norm_num, by linarith [hv₃.2]⟩
@@ -941,16 +980,11 @@ private lemma pearceyComplex_saddle2_exists :
     dsimp only [b₃]; constructor <;> linarith
   have ht₃ := pearceyComplex_borel_coord hp₃_crit
   refine ⟨_, (pearceyComplex_critical_props hp₃_crit).2.1, ?_, ?_, ?_⟩
-  · rw [ht₃.1]
-    have : (1 / 20 : ℝ) * (7 / 5) ≤ a₃ * (-b₃) :=
-      mul_le_mul ha₃_mem.1 (by linarith [hb₃_bounds.2]) (by norm_num) (by linarith [ha₃_mem.1])
-    linarith [ha₃_mem.2, hb₃_bounds.2]
-  · rw [ht₃.2]
-    have : a₃ ^ 2 ≤ (3 / 50 : ℝ) ^ 2 := sq_le_sq' (by linarith [ha₃_mem.1]) ha₃_mem.2
+  · rw [ht₃.1]; have := mul_le_mul ha₃_mem.1 (by linarith [hb₃_bounds.2] : 7 / 5 ≤ -b₃)
+      (by norm_num) (by linarith [ha₃_mem.1]); linarith [ha₃_mem.2, hb₃_bounds.2]
+  · rw [ht₃.2]; have := sq_le_sq' (by linarith [ha₃_mem.1]) ha₃_mem.2
     linarith [ha₃_mem.2, hb₃_bounds.1, hb₃_sq, hv₃.1]
-  · rw [ht₃.2]
-    have : 0 ≤ a₃ ^ 2 := sq_nonneg a₃
-    linarith [ha₃_mem.1, hb₃_bounds.2, hb₃_sq, hv₃.2]
+  · rw [ht₃.2]; have := sq_nonneg a₃; linarith [ha₃_mem.1, hb₃_bounds.2, hb₃_sq, hv₃.2]
 
 /-- Constructive existence and exact Borel-plane localization of the three complex-exponent
 Pearcey critical points at $(y = 5, z = 1 + i)$ (`fig:Pearcey-pade` right panel,
@@ -1033,7 +1067,6 @@ theorem southEastRule_pearceyComplex_of_left_zero {t : Fin 3 → ℂ} {K : Fin 3
     | append_singleton L' θ ih =>
       rw [List.foldl_append, List.foldl_cons, List.foldl_nil, ih, hstep θ n₀ hn2]
   exact hfold _
-
 
 /-! ### 2. Regulated Airy ($A_2$) Integral and Auxiliary Saddle Asymptotics -/
 
@@ -1118,13 +1151,11 @@ def airyPosSaddleMinus (y : ℝ) : EuclideanSpace ℂ (Fin 1) :=
   toLp 2 fun _ ↦ -Complex.I * (Real.sqrt y : ℂ)
 
 /-- Pointwise evaluation of `airyPosSaddlePlus`. -/
-@[simp, grind =]
-theorem airyPosSaddlePlus_apply (y : ℝ) (i : Fin 1) :
+@[simp, grind =] theorem airyPosSaddlePlus_apply (y : ℝ) (i : Fin 1) :
     airyPosSaddlePlus y i = Complex.I * (Real.sqrt y : ℂ) := by rfl
 
 /-- Pointwise evaluation of `airyPosSaddleMinus`. -/
-@[simp, grind =]
-theorem airyPosSaddleMinus_apply (y : ℝ) (i : Fin 1) :
+@[simp, grind =] theorem airyPosSaddleMinus_apply (y : ℝ) (i : Fin 1) :
     airyPosSaddleMinus y i = -Complex.I * (Real.sqrt y : ℂ) := by rfl
 
 /-- For $y > 0$, `airyCatastrophe (y : ℂ)` has exactly the two critical points
@@ -1173,9 +1204,7 @@ theorem airyPhase_zero_not_integrable_and_tendsto_airyAi (y : ℝ) :
       Tendsto (fun R : ℝ × ℝ ↦
           ∫ u in (-R.1)..R.2, Complex.exp (Complex.I * airyPhase (y : ℂ) (u : ℂ)))
         (atTop ×ˢ atTop) (𝓝 ((2 * Real.pi * Real.airyAi y : ℝ) : ℂ)) := by
-  rw [show (fun u : ℝ ↦ Complex.exp (Complex.I * airyPhase (y : ℂ) (u : ℂ))) =
-      fun u : ℝ ↦ Complex.exp (Complex.I * ((u : ℂ) ^ 3 / 3 + (y : ℂ) * (u : ℂ))) by
-    ext u; simp [airyPhase_apply]]
+  simp_rw [airyPhase_apply]
   exact ⟨Real.not_integrable_exp_I_airyPhase y, Real.tendsto_intervalIntegral_exp_I_airyPhase y⟩
 
 /-- Explicit global lower bound on `regulatedAiryPhaseReal y L u` for $L > 0$. -/
@@ -1220,24 +1249,21 @@ theorem isHolomorphicCriticalPoint_regulatedAiryCatastrophe_iff (y L : ℂ)
     (p : EuclideanSpace ℂ (Fin 1)) :
     IsHolomorphicCriticalPoint (regulatedAiryCatastrophe y L) p ↔
       4 * (p 0) ^ 3 / L + (p 0) ^ 2 + y = 0 := by
-  have hg : ∀ u : ℂ, HasDerivAt (regulatedAiryPhase y L) (4 * u ^ 3 / L + u ^ 2 + y) u :=
-    fun u ↦ ((hasDerivAt_poly4 (1 / L) (1 / 3) 0 y 0 u).congr_of_eventuallyEq
-      (Filter.Eventually.of_forall fun v ↦ by
-        simp only [regulatedAiryPhase_apply]; ring)).congr_deriv (by ring)
+  have hg : ∀ u : ℂ, HasDerivAt (regulatedAiryPhase y L) (4 * u ^ 3 / L + u ^ 2 + y) u := fun u ↦
+    ((hasDerivAt_poly4 (1 / L) (1 / 3) 0 y 0 u).congr_of_eventuallyEq (Filter.Eventually.of_forall
+      fun v ↦ by simp only [regulatedAiryPhase_apply]; ring)).congr_deriv (by ring)
   exact isHolomorphicCriticalPoint_fin_one_iff hg p
 
 private lemma regulatedAiry_shift_identity {y L s : ℝ} (hL : 0 < L) :
     4 * (-L / 4 - s) ^ 3 / L + (-L / 4 - s) ^ 2 + y =
-      y - (L / 4 * s + 2 * s ^ 2 + 4 / L * s ^ 3) := by
-  field_simp [hL.ne']; ring
+      y - (L / 4 * s + 2 * s ^ 2 + 4 / L * s ^ 3) := by field_simp [hL.ne']; ring
 
 private lemma regulatedAiry_pos_of_ge {y L u : ℝ} (hy : 0 < y) (hL : 0 < L) (hu : -L / 4 ≤ u) :
     0 < 4 * u ^ 3 / L + u ^ 2 + y := by
-  have hfac : 4 * u ^ 3 / L + u ^ 2 + y = u ^ 2 * (1 + 4 * u / L) + y := by
-    field_simp [hL.ne']; ring
   have h1 : 0 ≤ 1 + 4 * u / L := by
     have := (le_div_iff₀ hL).mpr (by linarith : -1 * L ≤ 4 * u); linarith
-  rw [hfac]; positivity
+  rw [show 4 * u ^ 3 / L + u ^ 2 + y = u ^ 2 * (1 + 4 * u / L) + y by field_simp [hL.ne']; ring]
+  positivity
 
 /-- For every $y > 0$ and $L > 0$, the regulated Airy critical cubic $4 u^3 / L + u^2 + y = 0$
 admits a unique real root $u_{\mathrm{aux}}(L)$, and it satisfies $u_{\mathrm{aux}}(L) < -L / 4$. -/
@@ -1252,11 +1278,10 @@ theorem existsUnique_regulatedAiry_aux_real_root {y L : ℝ} (hy : 0 < y) (hL : 
     dsimp [P]
     rw [show u₁ = -L / 4 - s₁ by dsimp [s₁]; ring, show u₂ = -L / 4 - s₂ by dsimp [s₂]; ring,
       regulatedAiry_shift_identity hL, regulatedAiry_shift_identity hL]
-    have h1 : L / 4 * s₂ < L / 4 * s₁ := mul_lt_mul_of_pos_left hs_lt (by positivity)
-    have h2 : 2 * s₂ ^ 2 < 2 * s₁ ^ 2 := by nlinarith
     have h3 : 4 / L * s₂ ^ 3 < 4 / L * s₁ ^ 3 :=
       mul_lt_mul_of_pos_left (pow_lt_pow_left₀ hs_lt hs₂ (by norm_num)) (by positivity)
-    linarith
+    linarith [mul_lt_mul_of_pos_left hs_lt (by positivity : 0 < L / 4),
+      show 2 * s₂ ^ 2 < 2 * s₁ ^ 2 by nlinarith]
   let a : ℝ := -L / 4 - 4 * y / L
   have ha_lt : a < -L / 4 := by dsimp [a]; linarith [show 0 < 4 * y / L by positivity]
   have hPa : P a < 0 := by
@@ -1280,9 +1305,8 @@ private lemma regulatedAiryAuxRoot_spec {y L : ℝ} (hy : 0 < y) (hL : 0 < L) :
   Classical.choose_spec (existsUnique_regulatedAiry_aux_real_root hy hL).exists
 
 private lemma regulatedAiryAuxRoot_lt {y L : ℝ} (hy : 0 < y) (hL : 0 < L) :
-    regulatedAiryAuxRoot hy hL < -L / 4 := by
-  by_contra hge
-  exact (regulatedAiry_pos_of_ge hy hL (not_lt.mp hge)).ne' (regulatedAiryAuxRoot_spec hy hL)
+    regulatedAiryAuxRoot hy hL < -L / 4 :=
+  not_le.mp fun hge ↦ (regulatedAiry_pos_of_ge hy hL hge).ne' (regulatedAiryAuxRoot_spec hy hL)
 
 /-- Exact complex factorization of $4 u^3 / L + u^2 + y$ into the real auxiliary root
 $u_{\mathrm{aux}}(L)$ and its complex conjugate pair $u_\pm(L)$. -/
@@ -1332,8 +1356,7 @@ theorem regulatedAiryAux_borelValue_asymptotics {y : ℝ} (hy : 0 < y) :
     simp only [regulatedAiryCatastrophe_apply, realToComplex_apply, regulatedAiryPhaseReal_apply]
     push_cast; rfl
   have hre : ∀ L : ℝ, (t_aux L).re = 0 := fun L ↦ by
-    dsimp [t_aux]; split_ifs with hL
-    · rw [borelValue_re, hval hL, Complex.ofReal_im]
+    dsimp [t_aux]; split_ifs with hL; · rw [borelValue_re, hval hL, Complex.ofReal_im]
     · simp
   have him_gt : ∀ {L : ℝ}, 0 < L → L ^ 3 / 768 < (t_aux L).im := fun {L} hL ↦ by
     dsimp [t_aux]; split_ifs
@@ -1345,9 +1368,9 @@ theorem regulatedAiryAux_borelValue_asymptotics {y : ℝ} (hy : 0 < y) :
     rw [hid, regulatedAiryAuxRoot_spec hy hL, mul_zero, add_zero]
     have hcub : u₀ ^ 3 < (-L / 4) ^ 3 :=
       (by decide : Odd 3).pow_lt_pow.mpr (regulatedAiryAuxRoot_lt hy hL)
-    have hlin : 3 * y * u₀ / 4 < 0 :=
-      div_neg_of_neg_of_pos (mul_neg_of_pos_of_neg (by positivity)
-        (by linarith [regulatedAiryAuxRoot_lt hy hL])) (by norm_num)
+    have hlin : 3 * y * u₀ / 4 < 0 := div_neg_of_neg_of_pos
+      (mul_neg_of_pos_of_neg (by positivity) (by linarith [regulatedAiryAuxRoot_lt hy hL]))
+      (by norm_num)
     linarith
   have him_top : Tendsto (fun L : ℝ ↦ (t_aux L).im) atTop atTop :=
     tendsto_atTop_mono' atTop ((eventually_gt_atTop (0 : ℝ)).mono fun L hL ↦ (him_gt hL).le)
@@ -1360,8 +1383,7 @@ theorem regulatedAiryAux_borelValue_asymptotics {y : ℝ} (hy : 0 < y) :
 private lemma regulatedAiry_phase_at_roots {L s d : ℂ} (hL : L ≠ 0)
     (hd : d ^ 2 = s * (L + 3 * s)) :
     let y : ℂ := L / 4 * s + 2 * s ^ 2 + 4 / L * s ^ 3
-    let uP : ℂ := s / 2 + Complex.I * d / 2
-    let uM : ℂ := s / 2 - Complex.I * d / 2
+    let uP : ℂ := s / 2 + Complex.I * d / 2; let uM : ℂ := s / 2 - Complex.I * d / 2
     uP ^ 3 / 3 + y * uP + uP ^ 4 / L =
       ((3 / 4 * L * s ^ 2 + 8 * s ^ 3 + 18 / L * s ^ 4) / 12) +
         Complex.I * ((2 * L * s + 18 * s ^ 2 + 36 / L * s ^ 3) * d / 24) ∧
@@ -1371,11 +1393,8 @@ private lemma regulatedAiry_phase_at_roots {L s d : ℂ} (hL : L ≠ 0)
   intro y uP uM
   have hd3 : d ^ 3 = d * (s * (L + 3 * s)) := by rw [pow_succ', hd]
   have hd4 : d ^ 4 = (s * (L + 3 * s)) ^ 2 := by rw [(show d ^ 4 = (d ^ 2) ^ 2 by ring), hd]
-  refine ⟨?_, ?_⟩
-  · dsimp [y, uP]; field_simp [hL]; ring_nf
-    simp only [hd, hd3, hd4, Complex.I_sq, Complex.I_pow_three, Complex.I_pow_four]; ring
-  · dsimp [y, uM]; field_simp [hL]; ring_nf
-    simp only [hd, hd3, hd4, Complex.I_sq, Complex.I_pow_three, Complex.I_pow_four]; ring
+  refine ⟨?_, ?_⟩ <;> [dsimp [y, uP]; dsimp [y, uM]] <;> field_simp [hL] <;> ring_nf <;>
+    simp only [hd, hd3, hd4, Complex.I_sq, Complex.I_pow_three, Complex.I_pow_four] <;> ring
 
 /-- **Regulated Airy South-East Rule Theorem**: on `Fin 2 ⊕ Unit`, for every $y > 0$ and $L > 0$,
 `southEastRule` turns on `+i√y` with weight `1` and leaves `-i√y` at `0` (even when all three
@@ -1408,44 +1427,40 @@ theorem southEastRule_regulatedAiry {y L : ℝ} (hy : 0 < y) (hL : 0 < L)
     change 4 * u₀ ^ 3 / L + u₀ ^ 2 + y = 0 at hspec
     rw [show u₀ = -L / 4 - s by dsimp [s]; ring, regulatedAiry_shift_identity hL] at hspec
     have h := congrArg (Complex.ofReal : ℝ → ℂ)
-      (show y = L / 4 * s + 2 * s ^ 2 + 4 / L * s ^ 3 by linarith)
-    push_cast at h; exact h
+      (show y = L / 4 * s + 2 * s ^ 2 + 4 / L * s ^ 3 by linarith); push_cast at h; exact h
   have hph := regulatedAiry_phase_at_roots (Complex.ofReal_ne_zero.mpr hL.ne')
     (show ((Real.sqrt disc : ℝ) : ℂ) ^ 2 = (s : ℂ) * ((L : ℂ) + 3 * (s : ℂ)) by
-      rw [← Complex.ofReal_pow, Real.sq_sqrt hdisc_pos.le]
-      dsimp [disc]; push_cast; rw [hu_c]; ring)
+      rw [← Complex.ofReal_pow, Real.sq_sqrt hdisc_pos.le]; dsimp [disc]; push_cast
+      rw [hu_c]; ring)
   have hf_plus : regulatedAiryPhase (y : ℂ) (L : ℂ) uPlus =
       (((3 / 4 * L * s ^ 2 + 8 * s ^ 3 + 18 / L * s ^ 4) / 12 : ℝ) : ℂ) + Complex.I *
         (((2 * L * s + 18 * s ^ 2 + 36 / L * s ^ 3) * Real.sqrt disc / 24 : ℝ) : ℂ) := by
-    rw [regulatedAiryPhase_apply, hy_c,
-      show uPlus = (s : ℂ) / 2 + Complex.I * ((Real.sqrt disc : ℝ) : ℂ) / 2 by
-        dsimp [uPlus, b]; push_cast; rw [hu_c]; ring]; push_cast; exact hph.1
+    rw [regulatedAiryPhase_apply, hy_c, show uPlus = (s : ℂ) / 2 + Complex.I *
+      ((Real.sqrt disc : ℝ) : ℂ) / 2 by dsimp [uPlus, b]; push_cast; rw [hu_c]; ring]
+    push_cast; exact hph.1
   have hf_minus : regulatedAiryPhase (y : ℂ) (L : ℂ) uMinus =
       (((3 / 4 * L * s ^ 2 + 8 * s ^ 3 + 18 / L * s ^ 4) / 12 : ℝ) : ℂ) - Complex.I *
         (((2 * L * s + 18 * s ^ 2 + 36 / L * s ^ 3) * Real.sqrt disc / 24 : ℝ) : ℂ) := by
-    rw [regulatedAiryPhase_apply, hy_c,
-      show uMinus = (s : ℂ) / 2 - Complex.I * ((Real.sqrt disc : ℝ) : ℂ) / 2 by
-        dsimp [uMinus, b]; push_cast; rw [hu_c]; ring]; push_cast; exact hph.2
+    rw [regulatedAiryPhase_apply, hy_c, show uMinus = (s : ℂ) / 2 - Complex.I *
+      ((Real.sqrt disc : ℝ) : ℂ) / 2 by dsimp [uMinus, b]; push_cast; rw [hu_c]; ring]
+    push_cast; exact hph.2
   have ht0_re : 0 < (t (Sum.inl 0)).re := by
-    dsimp [t]; rw [borelValue_re, regulatedAiryCatastrophe_apply,
-      ← regulatedAiryPhase_apply, hf_plus, ofReal_add_I_mul_im]; positivity
+    dsimp [t]; rw [borelValue_re, regulatedAiryCatastrophe_apply, ← regulatedAiryPhase_apply,
+      hf_plus, ofReal_add_I_mul_im]; positivity
   have ht1_re : (t (Sum.inl 1)).re < 0 := by
-    dsimp [t]; rw [borelValue_re, regulatedAiryCatastrophe_apply,
-      ← regulatedAiryPhase_apply, hf_minus, ofReal_sub_I_mul_im]
-    exact neg_lt_zero.mpr (by positivity)
+    dsimp [t]; rw [borelValue_re, regulatedAiryCatastrophe_apply, ← regulatedAiryPhase_apply,
+      hf_minus, ofReal_sub_I_mul_im]; exact neg_lt_zero.mpr (by positivity)
   have ht0_im : (t (Sum.inl 0)).im < 0 := by
-    dsimp [t]; rw [borelValue_im, regulatedAiryCatastrophe_apply,
-      ← regulatedAiryPhase_apply, hf_plus, ofReal_add_I_mul_re]
-    exact neg_lt_zero.mpr (by positivity)
+    dsimp [t]; rw [borelValue_im, regulatedAiryCatastrophe_apply, ← regulatedAiryPhase_apply,
+      hf_plus, ofReal_add_I_mul_re]; exact neg_lt_zero.mpr (by positivity)
   have ht1_im : (t (Sum.inl 1)).im = (t (Sum.inl 0)).im := by
-    dsimp [t]; rw [borelValue_im, borelValue_im, regulatedAiryCatastrophe_apply,
-      regulatedAiryCatastrophe_apply, ← regulatedAiryPhase_apply, ← regulatedAiryPhase_apply,
+    dsimp [t]; simp only [borelValue_im, regulatedAiryCatastrophe_apply, ← regulatedAiryPhase_apply,
       hf_minus, hf_plus, ofReal_sub_I_mul_re, ofReal_add_I_mul_re]
   have hasymp := regulatedAiryAux_borelValue_asymptotics hy
   have htaux_re : (t (Sum.inr ())).re = 0 := by
-    have h := hasymp.1 L; dsimp [t]; dsimp at h; split_ifs at h; exact h
+    have h := hasymp.1 L; dsimp [t] at *; split_ifs at h; exact h
   have htaux_im : 0 < (t (Sum.inr ())).im := by
-    have h := hasymp.2.1 hL; dsimp [t]; dsimp at h; split_ifs at h; exact lt_trans (by positivity) h
+    have h := hasymp.2.1 hL; dsimp [t] at *; split_ifs at h; exact lt_trans (by positivity) h
   have hno_in_aux : ∀ x : Fin 2 ⊕ Unit, ∀ a : Unit,
       ¬ (IsAdjacentStokes K x (Sum.inr a) ∧ IsStrictSouthEast (t x) (t (Sum.inr a))) := by
     have h0_le : (t (Sum.inl 0)).im ≤ (t (Sum.inr ())).im := ht0_im.le.trans htaux_im.le
@@ -1454,18 +1469,14 @@ theorem southEastRule_regulatedAiry {y L : ℝ} (hy : 0 < y) (hL : 0 < L)
     rintro (j | ⟨⟩) ⟨⟩ ⟨_, hse⟩
     exacts [not_isStrictSouthEast_of_im_le (hall j) hse, not_isStrictSouthEast_self _ hse]
   have hno_inl_se : ∀ j k : Fin 2, ¬ IsStrictSouthEast (t (Sum.inl j)) (t (Sum.inl k)) :=
-    Fin.forall_fin_two.mpr
-      ⟨Fin.forall_fin_two.mpr ⟨not_isStrictSouthEast_self _,
-        fun h ↦ not_isStrictSouthEast_of_im_le (by linarith) h⟩,
-       Fin.forall_fin_two.mpr ⟨fun h ↦ not_isStrictSouthEast_of_im_le (by linarith) h,
-        not_isStrictSouthEast_self _⟩⟩
+    Fin.forall_fin_two.mpr ⟨Fin.forall_fin_two.mpr ⟨not_isStrictSouthEast_self _,
+      fun h ↦ not_isStrictSouthEast_of_im_le (by linarith) h⟩, Fin.forall_fin_two.mpr
+      ⟨fun h ↦ not_isStrictSouthEast_of_im_le (by linarith) h, not_isStrictSouthEast_self _⟩⟩
   have hemp : activeStokesAngles (t ∘ Sum.inl) (fun j k ↦ K (Sum.inl j) (Sum.inl k)) = ∅ := by
     ext θ; simp only [mem_activeStokesAngles_iff, Finset.notMem_empty, iff_false]
     rintro ⟨j, k, _, hse, _⟩; exact hno_inl_se j k hse
-  rw [southEastRule_sum_aux_eq t K n₀ hno_in_aux
-      (fun _ _ j k _ _ _ hse ↦ absurd hse (hno_inl_se j k)),
-    southEastRule_sum_aux_eq t K n₀ hno_in_aux
-      (fun _ _ j k _ _ _ hse ↦ absurd hse (hno_inl_se j k)),
+  rw [southEastRule_sum_aux_eq t K n₀ hno_in_aux (fun _ _ j k _ _ _ h ↦ absurd h (hno_inl_se j k)),
+    southEastRule_sum_aux_eq t K n₀ hno_in_aux (fun _ _ j k _ _ _ h ↦ absurd h (hno_inl_se j k)),
     southEastRule_eq_n₀_of_empty hemp]
   have hsum : ∀ f : Unit → ℤ, (∑ x : Unit, f x) = f () := fun f ↦ Finset.sum_eq_single ()
     (by rintro ⟨⟩ _ h; exact absurd rfl h) (fun h ↦ absurd (Finset.mem_univ ()) h)

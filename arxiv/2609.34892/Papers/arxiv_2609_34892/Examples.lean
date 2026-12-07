@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Ádám Kurucz, Péter Bereczky, Dániel
-   Horpácsi, "Dependently Typed Model Composition for Matching Logic", arXiv:2609.34892,
+   Horpácsi, "Dependently Typed Model Composition for Matching Logic", arXiv:2609.34892v1,
    https://arxiv.org/abs/2609.34892, DOI: https://doi.org/10.4204/EPTCS.452.13 (EPTCS 452, 2026,
    pp. 191-216). Original paper copyright (c) 2026 Á. Kurucz, P. Bereczky & D. Horpácsi, licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
@@ -24,8 +24,8 @@ and theory-merging framework on the multi-sorted arithmetic signatures, models, 
 theories of the worked example under standard Lean axioms. In addition to establishing constituent
 and glued theory satisfaction, explicit semantic evaluation formulas, and axiom deduplication under
 lifting, it formalizes standing-assumption-compliant counterexamples and repairs for pattern
-unlifting and shared-symbol model gluing, and demonstrates the reduction of model and theory
-extension to model gluing.
+unlifting, shared-symbol model gluing, and overlap-agreement in model extension, and demonstrates
+the reduction of model and theory extension to model gluing.
 
 ## Main declarations
 
@@ -52,6 +52,9 @@ extension to model gluing.
   impossibility of intertwining `(ℕ, +)` and `(ℕ+, +)` along `natEquivPNat` or any bijection
   `ℕ ≃ ℕ+`, and failure of general theory-satisfaction preservation when gluing `(ℕ, +)` and
   `(ℕ+, +)` into `(ℕ, +)`.
+* `Papers.arxiv_2609_34892.exists_extendable_isEmpty_sigLe_right`: concrete witness on
+  non-degenerate signatures showing `Extendable` without `CompatibleExtendable` overlap agreement
+  need not admit `SigLe sig₂ (extendSig G)`.
 * `Papers.arxiv_2609_34892.pnatShiftedAdd`, `exModel₂Shifted`, `exGluable`,
   `exModel₂Shifted_satisfies_exTheory₂`, `exGluedModel_satisfies_exCombinedTheory`,
   `exCombinableSeparatePlusAdd`, `exGluableSeparatePlusAdd`,
@@ -61,16 +64,17 @@ extension to model gluing.
 
 ## Source correspondence
 
-* `\label{sec:example}` — Worked example signatures $\Sigma_1$, $\Sigma_2$, models $M_1$, $M_2$,
-  combinability witness $C_\Sigma$, constituent theories $\Gamma_1$, $\Gamma_2$, semantic
-  evaluations, merged theory $\mathrm{glueT}(\Gamma_1, \Gamma_2)$, axiom deduplication, and mixed
-  glued patterns.
-* `\label{app:bigboy}` — Detailed semantic evaluation and satisfaction diagram for $\Sigma_1$,
-  $\Sigma_2$, and $\mathrm{glue}(\Sigma_1, \Sigma_2)$.
-* `\label{app:unlift}` and Section 3.3–3.5 ($G_M$) — Concrete counterexamples and repaired
-  instantiations on $\Sigma_1$, $\Sigma_2$, $M_1$, and $M_2$.
-* `\label{app:modex}` — Gluing-based reduction of signature, model, and theory extension to
-  disjoint-sort-extended auxiliary models and `combineM_satisfies_combineT`.
+* Section 3.5 (`main.tex:1094–1246`) — Worked example signatures $\Sigma_1$, $\Sigma_2$, models
+  $M_1$, $M_2$, combinability witness $C_\Sigma$, constituent theories $\Gamma_1$, $\Gamma_2$,
+  semantic evaluations, merged theory $\mathrm{glueT}(\Gamma_1, \Gamma_2)$, axiom deduplication,
+  and mixed glued patterns.
+* Appendix F (`main.tex:1248–1363`) — Detailed semantic evaluation and satisfaction diagram for
+  $\Sigma_1$, $\Sigma_2$, and $\mathrm{glue}(\Sigma_1, \Sigma_2)$.
+* Appendix C (`main.tex:871–924`) and Section 3.3–3.5 ($G_M$, `main.tex:931–1174`) — Concrete
+  counterexamples and repaired instantiations on $\Sigma_1$, $\Sigma_2$, $M_1$, and $M_2$.
+* Appendix G (`main.tex:1370–1421`) — Gluing-based reduction of signature, model, and theory
+  extension to disjoint-sort-extended auxiliary models and `combineM_satisfies_combineT`, plus
+  counterexample to `Extendable` without overlap agreement.
 
 ## Formalization Notes
 
@@ -87,9 +91,12 @@ extension to model gluing.
   (`exModel₂Shifted`) or keeping `plus` and `add` separate (`exGluableSeparatePlusAdd`) yields a
   faithful `Gluable` witness satisfying `combineM_satisfies_combineT` (see
   `README.md#formalization-notes`).
+* Without the overlap-agreement fields of `CompatibleExtendable`, `Extendable` alone need not
+  admit `SigLe sig₂ (extendSig G)` (`exists_extendable_isEmpty_sigLe_right`; see
+  `README.md#formalization-notes`).
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2609_34892
 
@@ -115,7 +122,7 @@ inductive ExSymb₁ : Type
 
 /-- First constituent signature with sorts `nat` and `bool`, `String` element and set variables,
 and symbols `isEven : [nat] → bool`, `twice : [nat] → nat`, and `plus : [nat, nat] → nat`. -/
-def exSig₁ : Signature.{0} where
+@[expose] def exSig₁ : Signature.{0} where
   Sorts := ExSort₁
   EV _ := String
   SV _ := String
@@ -149,7 +156,7 @@ inductive ExSymb₂ : Type
 
 /-- Second constituent signature with sorts `pos` and `bool`, `String` element and set variables,
 and symbols `isEven : [pos] → bool`, `thrice : [pos] → pos`, and `add : [pos, pos] → pos`. -/
-def exSig₂ : Signature.{0} where
+@[expose] def exSig₂ : Signature.{0} where
   Sorts := ExSort₂
   EV _ := String
   SV _ := String
@@ -182,7 +189,7 @@ theorem exSig₂_infinite_vars (s : exSig₂.Sorts) :
 
 /-- First constituent model `exModel₁ : Model exSig₁` with standard carriers `ℕ` and `Bool`,
 interpreting `isEven` via `Even`, `twice` as `{2 * n}`, and `plus` as `{n + m}`. -/
-def exModel₁ : Model exSig₁ where
+@[expose] def exModel₁ : Model exSig₁ where
   carrier
     | .nat => ℕ
     | .bool => Bool
@@ -197,7 +204,7 @@ def exModel₁ : Model exSig₁ where
 /-- Second constituent model `exModel₂ : Model exSig₂` with positive-integer carrier `ℕ+` for `pos`
 and C-style integer boolean carrier `ℕ` for `bool`, interpreting `isEven` as `{1}` / `{0}`,
 `thrice` as `{3 * n}`, and `add` as `{n + m}` on `ℕ+`. -/
-def exModel₂ : Model exSig₂ where
+@[expose] def exModel₂ : Model exSig₂ where
   carrier
     | .pos => ℕ+
     | .bool => ℕ
@@ -250,7 +257,7 @@ inductive ExUnitedSymb : Type
   deriving DecidableEq
 
 /-- Partial isomorphism embedding `ExSort₁` into `ExUnitedSort` (`nat ↦ num`, `bool ↦ bool`). -/
-def exSubSorts₁ : PartialIso ExSort₁ ExUnitedSort where
+@[expose] def exSubSorts₁ : PartialIso ExSort₁ ExUnitedSort where
   toFun
     | .nat => .num
     | .bool => .bool
@@ -262,7 +269,7 @@ def exSubSorts₁ : PartialIso ExSort₁ ExUnitedSort where
   right_inv := by rintro (_ | _ | _) (_ | _) h <;> cases h <;> rfl
 
 /-- Partial isomorphism embedding `ExSort₂` into `ExUnitedSort` (`pos ↦ num`, `bool ↦ cBool`). -/
-def exSubSorts₂ : PartialIso ExSort₂ ExUnitedSort where
+@[expose] def exSubSorts₂ : PartialIso ExSort₂ ExUnitedSort where
   toFun
     | .pos => .num
     | .bool => .cBool
@@ -275,7 +282,7 @@ def exSubSorts₂ : PartialIso ExSort₂ ExUnitedSort where
 
 /-- Partial isomorphism embedding `ExSymb₁` into `ExUnitedSymb`
 (`isEven ↦ isEven`, `twice ↦ twice`, `plus ↦ plus`). -/
-def exSubSymb₁ : PartialIso ExSymb₁ ExUnitedSymb where
+@[expose] def exSubSymb₁ : PartialIso ExSymb₁ ExUnitedSymb where
   toFun
     | .isEven => .isEven
     | .twice => .twice
@@ -291,7 +298,7 @@ def exSubSymb₁ : PartialIso ExSymb₁ ExUnitedSymb where
 
 /-- Partial isomorphism embedding `ExSymb₂` into `ExUnitedSymb`
 (`isEven ↦ cIsEven`, `thrice ↦ thrice`, `add ↦ plus`). -/
-def exSubSymb₂ : PartialIso ExSymb₂ ExUnitedSymb where
+@[expose] def exSubSymb₂ : PartialIso ExSymb₂ ExUnitedSymb where
   toFun
     | .isEven => .cIsEven
     | .thrice => .thrice
@@ -307,7 +314,7 @@ def exSubSymb₂ : PartialIso ExSymb₂ ExUnitedSymb where
 
 /-- Signature combinability witness uniting `nat` with `pos` and `plus` with `add` while keeping the
 two boolean sorts and their parity predicates distinct. -/
-def exCombinable : Combinable exSig₁ exSig₂ where
+@[expose] def exCombinable : Combinable exSig₁ exSig₂ where
   UnitedSorts := ExUnitedSort
   subSorts₁ := exSubSorts₁
   subSorts₂ := exSubSorts₂
@@ -349,7 +356,7 @@ theorem combine_exCombinable_infinite_vars (s : (combine exCombinable).Sorts) :
 /-- Closed pattern $\exists_{\mathrm{nat}}.\, \mu.\, \mathrm{bevar}\, 0 \lor
 \mathrm{plus}(\mathrm{bevar}\, 0, \mathrm{bsvar}\, 0)$ of sort `nat` in `exSig₁`, denoting the union
 over `x : ℕ` of the positive multiples of `x`. -/
-def exAx₁Mult : Pattern exSig₁ [] [] .nat :=
+@[expose] def exAx₁Mult : Pattern exSig₁ [] [] .nat :=
   Pattern.exists_ (sig := exSig₁) ExSort₁.nat
     (Pattern.mu
       (Pattern.or (.bevar .inEq)
@@ -358,18 +365,18 @@ def exAx₁Mult : Pattern exSig₁ [] [] .nat :=
 
 /-- Closed pattern $\exists_{\mathrm{nat}}.\, \mathrm{isEven}(\mathrm{bevar}\, 0)$ of sort `bool`
 in `exSig₁`. -/
-def exAx₁Even : Pattern exSig₁ [] [] .bool :=
+@[expose] def exAx₁Even : Pattern exSig₁ [] [] .bool :=
   Pattern.exists_ (sig := exSig₁) ExSort₁.nat
     (Pattern.mkApp (sig := exSig₁) .isEven (.hcons (.bevar .inEq) .hnil))
 
 /-- First constituent theory $\Gamma_1$ over `exSig₁`, consisting of `exAx₁Mult` and `exAx₁Even`. -/
-def exTheory₁ : Theory exSig₁ :=
+@[expose] def exTheory₁ : Theory exSig₁ :=
   {⟨.nat, exAx₁Mult⟩, ⟨.bool, exAx₁Even⟩}
 
 /-- Closed pattern $\exists_{\mathrm{pos}}.\, \mu.\, \mathrm{bevar}\, 0 \lor
 \mathrm{add}(\mathrm{bevar}\, 0, \mathrm{bsvar}\, 0)$ of sort `pos` in `exSig₂`, denoting the union
 over `x : ℕ+` of the positive multiples of `x`. -/
-def exAx₂Mult : Pattern exSig₂ [] [] .pos :=
+@[expose] def exAx₂Mult : Pattern exSig₂ [] [] .pos :=
   Pattern.exists_ (sig := exSig₂) ExSort₂.pos
     (Pattern.mu
       (Pattern.or (.bevar .inEq)
@@ -378,7 +385,7 @@ def exAx₂Mult : Pattern exSig₂ [] [] .pos :=
 
 /-- Closed pattern $\mathrm{isEven}(x) \to \mathrm{isEven}(\mathrm{thrice}(x))$ of sort `bool` in
 `exSig₂` (with free element variable `"x"` of sort `pos`). -/
-def exAx₂EvenThrice : Pattern exSig₂ [] [] .bool :=
+@[expose] def exAx₂EvenThrice : Pattern exSig₂ [] [] .bool :=
   let xPat : Pattern exSig₂ [] [] .pos := .fevar "x"
   Pattern.imp
     (Pattern.mkApp (sig := exSig₂) .isEven (.hcons xPat .hnil))
@@ -387,7 +394,7 @@ def exAx₂EvenThrice : Pattern exSig₂ [] [] .bool :=
 
 /-- Second constituent theory $\Gamma_2$ over `exSig₂`, consisting of `exAx₂Mult` and
 `exAx₂EvenThrice`. -/
-def exTheory₂ : Theory exSig₂ :=
+@[expose] def exTheory₂ : Theory exSig₂ :=
   {⟨.pos, exAx₂Mult⟩, ⟨.bool, exAx₂EvenThrice⟩}
 
 /-- Explicit semantic evaluation of `exAx₁Mult` in `exModel₁` as
@@ -591,7 +598,7 @@ theorem exModel₂_satisfies_exTheory₂ : SatisfiesTheory exModel₂ exTheory�
 
 /-- Lifted positive-multiples axiom $\exists_{\mathrm{num}}.\, \mu.\, \mathrm{bevar}\, 0 \lor
 \mathrm{plus}(\mathrm{bevar}\, 0, \mathrm{bsvar}\, 0)$ of sort `num` in `combine exCombinable`. -/
-def exGluedAxMult : Pattern (combine exCombinable) [] [] .num :=
+@[expose] def exGluedAxMult : Pattern (combine exCombinable) [] [] .num :=
   Pattern.exists_ (sig := combine exCombinable) ExUnitedSort.num
     (Pattern.mu
       (Pattern.or (.bevar .inEq)
@@ -600,13 +607,13 @@ def exGluedAxMult : Pattern (combine exCombinable) [] [] .num :=
 
 /-- Lifted boolean-coverage axiom $\exists_{\mathrm{num}}.\, \mathrm{isEven}(\mathrm{bevar}\, 0)$
 of sort `bool` in `combine exCombinable`. -/
-def exGluedAxEven : Pattern (combine exCombinable) [] [] .bool :=
+@[expose] def exGluedAxEven : Pattern (combine exCombinable) [] [] .bool :=
   Pattern.exists_ (sig := combine exCombinable) ExUnitedSort.num
     (Pattern.mkApp (sig := combine exCombinable) .isEven (.hcons (.bevar .inEq) .hnil))
 
 /-- Lifted C-style parity-preservation axiom $\mathrm{cIsEven}(x) \to
 \mathrm{cIsEven}(\mathrm{thrice}(x))$ of sort `cBool` in `combine exCombinable`. -/
-def exGluedAxCEvenThrice : Pattern (combine exCombinable) [] [] .cBool :=
+@[expose] def exGluedAxCEvenThrice : Pattern (combine exCombinable) [] [] .cBool :=
   let xPat : Pattern (combine exCombinable) [] [] .num := .fevar ("x" : String)
   Pattern.imp
     (Pattern.mkApp (sig := combine exCombinable) .cIsEven (.hcons xPat .hnil))
@@ -659,7 +666,7 @@ theorem combineT_exTheory_eq :
 
 /-- Application pattern $\mathrm{thrice}(\mathrm{fevar}\, \text{"x"})$ in `combine exCombinable`,
 whose return sort `num` equals `(sigLeLeft exCombinable).sortPartial.toFun .nat`. -/
-def exGluedThriceVar :
+@[expose] def exGluedThriceVar :
     Pattern (combine exCombinable) [] [] ((sigLeLeft exCombinable).sortPartial.toFun .nat) :=
   Pattern.mkApp (sig := combine exCombinable) .thrice
     (.hcons (.fevar ("x" : String)) .hnil)
@@ -704,17 +711,18 @@ theorem ex_unlift_thrice_counterexample :
 
 /-- Successor-predecessor carrier equivalence `ℕ ≃ ℕ+` (`n ↦ n + 1`, `k ↦ k - 1`) between
 `exModel₁.carrier .nat` and `exModel₂.carrier .pos`. -/
-def natEquivPNat : ℕ ≃ ℕ+ where
+@[expose] def natEquivPNat : ℕ ≃ ℕ+ where
   toFun n := ⟨n + 1, Nat.succ_pos n⟩
   invFun k := k.val - 1
-  left_inv _ := rfl
+  left_inv _ := by rfl
   right_inv k := Subtype.ext (Nat.sub_add_cancel k.prop)
 
 /-- Underlying natural-number value of `natEquivPNat n`. -/
-@[simp, grind =] theorem natEquivPNat_apply_coe (n : ℕ) : (natEquivPNat n : ℕ) = n + 1 := rfl
+@[simp, grind =] theorem natEquivPNat_apply_coe (n : ℕ) : (natEquivPNat n : ℕ) = n + 1 := by rfl
 
 /-- Inverse evaluation of `natEquivPNat` on `k : ℕ+`. -/
-@[simp, grind =] theorem natEquivPNat_symm_apply (k : ℕ+) : natEquivPNat.symm k = k.val - 1 := rfl
+@[simp, grind =] theorem natEquivPNat_symm_apply (k : ℕ+) : natEquivPNat.symm k = k.val - 1 := by
+  rfl
 
 /-- Under `natEquivPNat` (`n ↦ n + 1`), `exModel₁.app .plus` and `exModel₂.app .add` do not commute
 at `(0, 0)`: `natEquivPNat '' {0 + 0} = {1}` whereas `{1 + 1} = {2}` in `ℕ+`. -/
@@ -775,7 +783,7 @@ $\lnot \exists_{\mathrm{pos}}.\, \bigl(\mathrm{bevar}\, 0 \land \mathrm{add}\big
 (\mathrm{bevar}\, 0 \lor \mathrm{add}(\mathrm{bevar}\, 0, \mathrm{bsvar}\, 0))\bigr)\bigr)$
 expressing that no element `c` is the sum of two elements in the positive-multiples fixpoint of
 `c`. -/
-def exNoIdempotentAdd : Pattern exSig₂ [] [] .pos :=
+@[expose] def exNoIdempotentAdd : Pattern exSig₂ [] [] .pos :=
   let multSub : Pattern exSig₂ [.pos] [] .pos :=
     .mu
       (Pattern.or (.bevar .inEq)
@@ -790,7 +798,7 @@ def exNoIdempotentAdd : Pattern exSig₂ [] [] .pos :=
 interpreting `num` as `ℕ`, `bool` as `Bool`, `cBool` as `ℕ`, `plus` as `{n + m}`, `twice` as
 `{2 * n}`, `isEven` as `{true}` / `{false}`, `thrice` as `{3 * n}`, and `cIsEven` as `{1}` /
 `{0}`. -/
-def exAppendixFModel : Model (combine exCombinable) where
+@[expose] def exAppendixFModel : Model (combine exCombinable) where
   carrier
     | .num => ℕ
     | .bool => Bool
@@ -913,7 +921,7 @@ theorem exModel₂_satisfies_noIdempotentAdd :
     omega
 
 /-- Existential subpattern of `exGluedNoIdempotentAdd` over `combine exCombinable`. -/
-def exGluedIdempotentAddExists : Pattern (combine exCombinable) [] [] .num :=
+@[expose] def exGluedIdempotentAddExists : Pattern (combine exCombinable) [] [] .num :=
   let multSub : Pattern (combine exCombinable) [.num] [] .num :=
     .mu
       (Pattern.or (.bevar .inEq)
@@ -925,7 +933,7 @@ def exGluedIdempotentAddExists : Pattern (combine exCombinable) [] [] .num :=
         (.hcons multSub (.hcons multSub .hnil))))
 
 /-- Glued closed pattern obtained by lifting `exNoIdempotentAdd` along `sigLeRight exCombinable`. -/
-def exGluedNoIdempotentAdd : Pattern (combine exCombinable) [] [] .num :=
+@[expose] def exGluedNoIdempotentAdd : Pattern (combine exCombinable) [] [] .num :=
   exGluedIdempotentAddExists.not
 
 private theorem exNoIdempotentAdd_lift_eq :
@@ -966,18 +974,52 @@ theorem exAppendixFModel_not_satisfies_noIdempotentAdd :
   ⟨satisfiesTheory_empty exModel₁, exModel₂_satisfies_noIdempotentAdd,
     not_satisfiesTheory_exAppendixFModel_noIdempotentAdd⟩
 
+/-- Concrete witness on non-degenerate signatures (with inhabited sorts and symbols and infinite
+element and set variable supplies) showing that `Extendable` alone—without the overlap-agreement
+fields of `CompatibleExtendable`—does not admit a right-hand signature embedding
+`SigLe sig₂ (extendSig G)` in general. -/
+theorem exists_extendable_isEmpty_sigLe_right :
+    ∃ (sig₁ sig₂ : Signature.{0}) (G : Extendable sig₁ sig₂),
+      (∀ s, Infinite (sig₁.EV s) ∧ Infinite (sig₁.SV s)) ∧
+      (∀ s, Infinite (sig₂.EV s) ∧ Infinite (sig₂.SV s)) ∧
+      Nonempty sig₁.Symb ∧ Nonempty sig₂.Symb ∧
+      IsEmpty (SigLe sig₂ (extendSig G)) := by
+  let sig₁ : Signature.{0} :=
+    { Sorts := PUnit, EV _ := ℕ, SV _ := ℕ, Symb := PUnit,
+      params _ := [PUnit.unit], ret _ := PUnit.unit }
+  let sig₂ : Signature.{0} :=
+    { Sorts := PUnit, EV _ := ℕ, SV _ := ℕ, Symb := PUnit,
+      params _ := [], ret _ := PUnit.unit }
+  let G : Extendable sig₁ sig₂ :=
+    { UnitedSorts := PUnit
+      subSorts₁ := PartialIso.refl PUnit
+      subSorts₂ := PartialIso.refl PUnit
+      evExt _ h₁ _ := False.elim (by cases h₁)
+      svExt _ h₁ _ := False.elim (by cases h₁)
+      UnitedSymb := PUnit
+      subSymb₁ := PartialIso.refl PUnit
+      subSymb₂ := PartialIso.refl PUnit
+      argsExt _ h₁ _ := False.elim (by cases h₁)
+      retExt _ h₁ _ := False.elim (by cases h₁) }
+  refine ⟨sig₁, sig₂, G,
+    fun _ ↦ ⟨inferInstance, inferInstance⟩,
+    fun _ ↦ ⟨inferInstance, inferInstance⟩,
+    ⟨PUnit.unit⟩, ⟨PUnit.unit⟩, ⟨fun H ↦ ?_⟩⟩
+  have hpar := H.params_eq PUnit.unit
+  cases hpar
+
 /-! ### 5. Repaired Non-Disjoint Model Gluings and Gluing-Based Extension -/
 
 /-- Shifted addition `(a, b) ↦ a + b - 1` on `ℕ+`, transporting `(ℕ, +)` across `natEquivPNat`
 (`n ↦ n + 1`) so that `1 : ℕ+` is the additive identity corresponding to `0 : ℕ`. -/
-def pnatShiftedAdd (a b : ℕ+) : ℕ+ :=
+@[expose] def pnatShiftedAdd (a b : ℕ+) : ℕ+ :=
   ⟨a.1 + b.1 - 1,
     Nat.sub_pos_of_lt
       (Nat.lt_of_lt_of_le (Nat.lt_add_of_pos_right b.2) (Nat.add_le_add_right a.2 _))⟩
 
 /-- Underlying natural-number value of `pnatShiftedAdd a b`. -/
 @[simp, grind =] theorem pnatShiftedAdd_coe (a b : ℕ+) :
-    (pnatShiftedAdd a b : ℕ) = a.1 + b.1 - 1 := rfl
+    (pnatShiftedAdd a b : ℕ) = a.1 + b.1 - 1 := by rfl
 
 /-- `natEquivPNat` intertwines `(ℕ, +)` with `pnatShiftedAdd` on `ℕ+`. -/
 theorem natEquivPNat_add (n m : ℕ) :
@@ -989,7 +1031,7 @@ theorem natEquivPNat_add (n m : ℕ) :
 /-- Repaired second constituent model `exModel₂Shifted : Model exSig₂` interpreting `add` on `ℕ+`
 via `pnatShiftedAdd` (`a + b - 1`) while keeping `pos ↦ ℕ+`, `bool ↦ ℕ`, `isEven`, and `thrice`
 identical to `exModel₂`. -/
-def exModel₂Shifted : Model exSig₂ where
+@[expose] def exModel₂Shifted : Model exSig₂ where
   carrier
     | .pos => ℕ+
     | .bool => ℕ
@@ -1003,7 +1045,7 @@ def exModel₂Shifted : Model exSig₂ where
 
 /-- Non-disjoint model gluability witness `exGluable` gluing `exModel₁` and `exModel₂Shifted` over
 the exact signature combinability witness `exCombinable` using `natEquivPNat` on `num`. -/
-def exGluable : Gluable exSig₁ exSig₂ exModel₁ exModel₂Shifted where
+@[expose] def exGluable : Gluable exSig₁ exSig₂ exModel₁ exModel₂Shifted where
   combinable := exCombinable
   carrierAgree
     | .num, .nat, .pos, _, _ => natEquivPNat
@@ -1023,7 +1065,7 @@ def exGluable : Gluable exSig₁ exSig₂ exModel₁ exModel₂Shifted where
       rw [Set.image_singleton, natEquivPNat_add]
 
 /-- The underlying signature combinability witness of `exGluable` is `exCombinable`. -/
-@[simp, grind =] theorem exGluable_combinable : exGluable.combinable = exCombinable := rfl
+@[simp, grind =] theorem exGluable_combinable : exGluable.combinable = exCombinable := by rfl
 
 /-- Repaired model `exModel₂Shifted` satisfies the constituent theory `exTheory₂`. -/
 theorem exModel₂Shifted_satisfies_exTheory₂ : SatisfiesTheory exModel₂Shifted exTheory₂ := by
@@ -1061,7 +1103,7 @@ theorem exGluedModel_satisfies_exCombinedTheory :
 $\exists_{\mathrm{num}}.\, \mathrm{isEven}(\mathrm{twice}(\mathrm{bevar}\, 0)) \land
 \mathrm{isEven}(\mathrm{thrice}(\mathrm{bevar}\, 0))$ of sort `bool` over `combine exCombinable`,
 combining `twice` from `exSig₁` with `thrice` from `exSig₂` on the shared sort `num`. -/
-def exMixedEvenTwiceThrice : Pattern (combine exCombinable) [] [] .bool :=
+@[expose] def exMixedEvenTwiceThrice : Pattern (combine exCombinable) [] [] .bool :=
   Pattern.exists_ (sig := combine exCombinable) ExUnitedSort.num
     (Pattern.and
       (Pattern.mkApp (sig := combine exCombinable) .isEven
@@ -1136,7 +1178,7 @@ inductive ExUnitedSymbSep : Type
   deriving DecidableEq
 
 /-- Partial isomorphism embedding `ExSymb₁` into `ExUnitedSymbSep`. -/
-def exSubSymbSep₁ : PartialIso ExSymb₁ ExUnitedSymbSep where
+@[expose] def exSubSymbSep₁ : PartialIso ExSymb₁ ExUnitedSymbSep where
   toFun
     | .isEven => .isEven
     | .twice => .twice
@@ -1150,7 +1192,7 @@ def exSubSymbSep₁ : PartialIso ExSymb₁ ExUnitedSymbSep where
   right_inv := by rintro (_ | _ | _ | _ | _ | _) (_ | _ | _) h <;> cases h <;> rfl
 
 /-- Partial isomorphism embedding `ExSymb₂` into `ExUnitedSymbSep`. -/
-def exSubSymbSep₂ : PartialIso ExSymb₂ ExUnitedSymbSep where
+@[expose] def exSubSymbSep₂ : PartialIso ExSymb₂ ExUnitedSymbSep where
   toFun
     | .isEven => .cIsEven
     | .thrice => .thrice
@@ -1165,7 +1207,7 @@ def exSubSymbSep₂ : PartialIso ExSymb₂ ExUnitedSymbSep where
 
 /-- Alternative signature combinability witness uniting `nat` and `pos` into `num` while keeping
 `plus` and `add` distinct symbols so unmodified `exModel₁` and `exModel₂` glue directly. -/
-def exCombinableSeparatePlusAdd : Combinable exSig₁ exSig₂ where
+@[expose] def exCombinableSeparatePlusAdd : Combinable exSig₁ exSig₂ where
   UnitedSorts := ExUnitedSort
   subSorts₁ := exSubSorts₁
   subSorts₂ := exSubSorts₂
@@ -1198,7 +1240,7 @@ def exCombinableSeparatePlusAdd : Combinable exSig₁ exSig₂ where
 
 /-- Non-disjoint model gluability witness gluing the unmodified models `exModel₁` and `exModel₂`
 along `natEquivPNat` over `exCombinableSeparatePlusAdd`. -/
-def exGluableSeparatePlusAdd : Gluable exSig₁ exSig₂ exModel₁ exModel₂ where
+@[expose] def exGluableSeparatePlusAdd : Gluable exSig₁ exSig₂ exModel₁ exModel₂ where
   combinable := exCombinableSeparatePlusAdd
   carrierAgree
     | .num, .nat, .pos, _, _ => natEquivPNat
@@ -1244,7 +1286,7 @@ inductive ExAuxExtSymb : Type
 
 /-- Auxiliary signature for the gluing-based extension of `exSig₁`, joining the new integer sort via
 disjoint union `ExSort₁ ⊕ Unit` so new symbols can freely reference both existing and new sorts. -/
-def exAuxExtSig : Signature.{0} where
+@[expose] def exAuxExtSig : Signature.{0} where
   Sorts := ExSort₁ ⊕ Unit
   EV _ := String
   SV _ := String
@@ -1260,7 +1302,7 @@ def exAuxExtSig : Signature.{0} where
 
 /-- Auxiliary model for `exAuxExtSig` reusing `exModel₁.carrier` on `inl s`, assigning `ℤ` to the
 new sort `inr ()`, and interpreting `natToInt`, `neg`, and `isNonneg` on `ℕ`, `ℤ`, and `Bool`. -/
-def exAuxExtModel : Model exAuxExtSig where
+@[expose] def exAuxExtModel : Model exAuxExtSig where
   carrier
     | .inl s => exModel₁.carrier s
     | .inr () => ℤ
@@ -1274,7 +1316,7 @@ def exAuxExtModel : Model exAuxExtSig where
 
 /-- Signature combinability witness reducing the extension of `exSig₁` by `exAuxExtSig` to gluing
 along `inlPartial ExSort₁ Unit` on sorts and `inlPartial` / `inrPartial` on symbols. -/
-def exExtByGluingCombinable : Combinable exSig₁ exAuxExtSig where
+@[expose] def exExtByGluingCombinable : Combinable exSig₁ exAuxExtSig where
   UnitedSorts := ExSort₁ ⊕ Unit
   subSorts₁ := inlPartial ExSort₁ Unit
   subSorts₂ := PartialIso.refl (ExSort₁ ⊕ Unit)
@@ -1292,7 +1334,7 @@ def exExtByGluingCombinable : Combinable exSig₁ exAuxExtSig where
 
 /-- Model gluability witness reducing the extension of `exModel₁` by `exAuxExtModel` to `Gluable`
 with `Equiv.refl` on shared sorts `inl s` and disjoint symbol sets. -/
-def exExtByGluing : Gluable exSig₁ exAuxExtSig exModel₁ exAuxExtModel where
+@[expose] def exExtByGluing : Gluable exSig₁ exAuxExtSig exModel₁ exAuxExtModel where
   combinable := exExtByGluingCombinable
   carrierAgree
     | .inl s, s₁, .inl s₂, h₁, h₂ => by
@@ -1308,20 +1350,20 @@ def exExtByGluing : Gluable exSig₁ exAuxExtSig exModel₁ exAuxExtModel where
 
 /-- Closed auxiliary axiom $\exists_{\mathrm{int}}.\, \mathrm{neg}(\mathrm{bevar}\, 0)$ asserting
 surjectivity of integer negation on the new sort `inr ()`. -/
-def exAuxNegSurj : Pattern exAuxExtSig [] [] (.inr ()) :=
+@[expose] def exAuxNegSurj : Pattern exAuxExtSig [] [] (.inr ()) :=
   Pattern.exists_ (sig := exAuxExtSig) (Sum.inr ())
     (Pattern.mkApp (sig := exAuxExtSig) .neg (.hcons (.bevar .inEq) .hnil))
 
 /-- Cross-sort closed auxiliary axiom
 $\exists_{\mathrm{int}}.\, \mathrm{isNonneg}(\mathrm{bevar}\, 0)$ of existing sort `inl .bool`,
 quantifying over the newly added integer sort. -/
-def exAuxIsNonnegSurj : Pattern exAuxExtSig [] [] (.inl .bool) :=
+@[expose] def exAuxIsNonnegSurj : Pattern exAuxExtSig [] [] (.inl .bool) :=
   Pattern.exists_ (sig := exAuxExtSig) (Sum.inr ())
     (Pattern.mkApp (sig := exAuxExtSig) .isNonneg (.hcons (.bevar .inEq) .hnil))
 
 /-- Auxiliary extension theory over `exAuxExtSig` combining `exAuxNegSurj` and
 `exAuxIsNonnegSurj`. -/
-def exAuxExtTheory : Theory exAuxExtSig :=
+@[expose] def exAuxExtTheory : Theory exAuxExtSig :=
   {⟨.inr (), exAuxNegSurj⟩, ⟨.inl .bool, exAuxIsNonnegSurj⟩}
 
 /-- The auxiliary model `exAuxExtModel` satisfies `exAuxExtTheory` (`-z` witnesses `z` for `neg`,

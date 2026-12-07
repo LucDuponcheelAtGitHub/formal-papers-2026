@@ -38,7 +38,7 @@ standard Lean axioms.
 ## Source correspondence
 
 - Source manuscript: `v3_arXiv_Manuscript.tex` (`arXiv:2602.18155v3`):
-  - Subsection 2.3 (lines 807--890): zero-mode evolution equation, Fourier representation of
+  - Subsection 2.3 (lines 824--892): zero-mode evolution equation, Fourier representation of
     $\mathcal{P}_0(\mathbf{x}_s \times \mathbf{x}_{ss})$ and cancellation against
     $\frac{1}{\pi R^3}\mathbf{P}[\mathbf{x}]$, quadratic high-mode residual bound, and
     global linear-in-time drift estimates in terms of $d_1 + d_2$.

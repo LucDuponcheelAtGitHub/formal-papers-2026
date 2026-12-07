@@ -15,7 +15,7 @@ public import Papers.arxiv_2602_05790.Covering
 # Encoder Scaling and Random-Coding Distortion Perturbation Bounds
 
 This module re-exports `Papers.arxiv_2602_05790.Covering` and formalizes the perturbation
-estimates from Appendix C.2 and Appendix E of `arXiv:2602.05790v1` under standard Lean axioms:
+estimates from Appendix C.2 and Appendix E of `arXiv:2602.05790v2` under standard Lean axioms:
 
 * Perturbation bounds for the implicit random-coding parameter $T_{\mathrm{rc}}$ and optimal
   encoder scaling $\tau$ (`abs_rcParamOfRate_sub_le`, `abs_tauVec_sub_left_le_norm`,

@@ -79,7 +79,7 @@ Gram matrix $G_\tau$.
 None.
 -/
 
-@[expose] public section
+public section
 
 open Complex Matrix UpperHalfPlane
 open scoped Real
@@ -93,12 +93,12 @@ abbrev HolonomyTorus : Type := Fin 2 → AddCircle (1 : ℝ)
 
 /-- Canonical projection $\mathbb{R}^2 \to \mathbb{R}^2/\mathbb{Z}^2$ from holonomy coordinates to
 the holonomy torus. -/
-noncomputable def toHolonomyTorus (a : Fin 2 → ℝ) : HolonomyTorus :=
+@[expose] noncomputable def toHolonomyTorus (a : Fin 2 → ℝ) : HolonomyTorus :=
   fun i ↦ (a i : AddCircle (1 : ℝ))
 
 @[simp]
 lemma toHolonomyTorus_apply (a : Fin 2 → ℝ) (i : Fin 2) :
-    toHolonomyTorus a i = (a i : AddCircle (1 : ℝ)) := rfl
+    toHolonomyTorus a i = (a i : AddCircle (1 : ℝ)) := by unfold toHolonomyTorus; rfl
 
 lemma toHolonomyTorus_eq_iff (a b : Fin 2 → ℝ) :
     toHolonomyTorus a = toHolonomyTorus b ↔ ∀ i : Fin 2, ∃ k : ℤ, a i - b i = k := by
@@ -135,7 +135,7 @@ lemma isOfFinAddOrder_toHolonomyTorus_iff (a : Fin 2 → ℝ) :
       erw [mul_nsmul', hn₁, smul_zero]
 
 /-- Helper constructing a `2 × 2` real matrix from its entries. -/
-def mat2 (a b c d : ℝ) : Matrix (Fin 2) (Fin 2) ℝ :=
+@[expose] def mat2 (a b c d : ℝ) : Matrix (Fin 2) (Fin 2) ℝ :=
   fun i j ↦ match i, j with
   | 0, 0 => a
   | 0, 1 => b
@@ -168,7 +168,8 @@ noncomputable def invGramMatrix (τ : ℍ) : Matrix (Fin 2) (Fin 2) ℝ :=
 lemma invGramMatrix_def (τ : ℍ) :
     invGramMatrix τ =
       let y2 := (τ : ℂ).im ^ 2
-      mat2 (Complex.normSq (τ : ℂ) / y2) (-(τ : ℂ).re / y2) (-(τ : ℂ).re / y2) (1 / y2) := rfl
+      mat2 (Complex.normSq (τ : ℂ) / y2) (-(τ : ℂ).re / y2) (-(τ : ℂ).re / y2) (1 / y2) := by
+  unfold invGramMatrix; rfl
 
 lemma gramMatrix_isSymm (τ : ℍ) : (gramMatrix τ).IsSymm := by
   ext i j; fin_cases i <;> fin_cases j <;> simp [gramMatrix]
@@ -200,7 +201,8 @@ noncomputable def dualQuadEval (τ : ℍ) (q : Fin 2 → ℝ) : ℝ :=
 
 lemma dualQuadEval_def (τ : ℍ) (q : Fin 2 → ℝ) :
     dualQuadEval τ q =
-      ((q 0 * (τ : ℂ).re - q 1) ^ 2 + (q 0 * (τ : ℂ).im) ^ 2) / (τ : ℂ).im ^ 2 := rfl
+      ((q 0 * (τ : ℂ).re - q 1) ^ 2 + (q 0 * (τ : ℂ).im) ^ 2) / (τ : ℂ).im ^ 2 := by
+  unfold dualQuadEval; rfl
 
 /-- The dual-lattice quadratic form $Q_\tau(q) = q^T G_\tau^{-1} q$ as a Mathlib
 `QuadraticForm ℝ (Fin 2 → ℝ)`. -/
@@ -305,7 +307,8 @@ noncomputable def torusEigenvalue (τ : ℍ) (m n : ℤ) (a : Fin 2 → ℝ) : �
   (2 * π) ^ 2 * dualQuadForm τ ![m + a 0, n + a 1]
 
 lemma torusEigenvalue_def (τ : ℍ) (m n : ℤ) (a : Fin 2 → ℝ) :
-    torusEigenvalue τ m n a = (2 * π) ^ 2 * dualQuadForm τ ![m + a 0, n + a 1] := rfl
+    torusEigenvalue τ m n a = (2 * π) ^ 2 * dualQuadForm τ ![m + a 0, n + a 1] := by
+  unfold torusEigenvalue; rfl
 
 /-- The lowest dual-lattice quadratic value
 $\delta_\tau(a) = \inf_{k \in \mathbb{Z}^2} Q_\tau(k + a)$ (`sec:spectra`). -/
@@ -313,7 +316,8 @@ noncomputable def minDualQuad (τ : ℍ) (a : Fin 2 → ℝ) : ℝ :=
   ⨅ k : Fin 2 → ℤ, dualQuadForm τ (fun i ↦ (k i : ℝ) + a i)
 
 lemma minDualQuad_def (τ : ℍ) (a : Fin 2 → ℝ) :
-    minDualQuad τ a = ⨅ k : Fin 2 → ℤ, dualQuadForm τ (fun i ↦ (k i : ℝ) + a i) := rfl
+    minDualQuad τ a = ⨅ k : Fin 2 → ℤ, dualQuadForm τ (fun i ↦ (k i : ℝ) + a i) := by
+  unfold minDualQuad; rfl
 
 /-- The set of integer lattice vectors $\{k \in \mathbb{Z}^2 \mid Q_\tau(k + a) \le B\}$ is finite
 for every bound $B \in \mathbb{R}$. -/
@@ -388,14 +392,14 @@ theorem minDualQuad_add_int (τ : ℍ) (a : Fin 2 → ℝ) (m : Fin 2 → ℤ) :
 
 /-- A point $a \in \mathbb{R}^2$ is a *deep hole* of $Q_\tau$ if it globally maximizes
 $\delta_\tau(a)$ over $\mathbb{R}^2$. -/
-def IsDeepHole (τ : ℍ) (a : Fin 2 → ℝ) : Prop :=
+@[expose] def IsDeepHole (τ : ℍ) (a : Fin 2 → ℝ) : Prop :=
   ∀ b : Fin 2 → ℝ, minDualQuad τ b ≤ minDualQuad τ a
 
 /-! ### 2. Rectangular Tori (`prop:rectangular`) -/
 
 /-- One-dimensional distance to the integers
 $\mathrm{dist}(u, \mathbb{Z}) = \inf_{m \in \mathbb{Z}} |u - m|$. -/
-noncomputable def distInt (u : ℝ) : ℝ :=
+@[expose] noncomputable def distInt (u : ℝ) : ℝ :=
   ⨅ m : ℤ, |u - (m : ℝ)|
 
 lemma distInt_nonneg (u : ℝ) : 0 ≤ distInt u :=
@@ -474,7 +478,7 @@ noncomputable def imaginaryModulus {t : ℝ} (ht : 0 < t) : ℍ :=
   ⟨Complex.I * t, by simp [ht]⟩
 
 lemma imaginaryModulus_def {t : ℝ} (ht : 0 < t) :
-    imaginaryModulus ht = ⟨Complex.I * t, by simp [ht]⟩ := rfl
+    imaginaryModulus ht = ⟨Complex.I * t, by simp [ht]⟩ := by unfold imaginaryModulus; rfl
 
 @[simp] lemma imaginaryModulus_re {t : ℝ} (ht : 0 < t) :
     (imaginaryModulus ht).re = 0 := by simp [imaginaryModulus]
@@ -572,7 +576,7 @@ theorem isDeepHole_imaginary_axis_iff {t : ℝ} (ht : 0 < t) (a : Fin 2 → ℝ)
 
 /-- A complex modulus $\tau \in \mathbb{H}$ is *imaginary quadratic* if it is a root of a nonzero
 integer quadratic polynomial $A \tau^2 + B \tau + C = 0$ ($A, B, C \in \mathbb{Z}$, $A \ne 0$). -/
-def IsImaginaryQuadratic (τ : ℍ) : Prop :=
+@[expose] def IsImaginaryQuadratic (τ : ℍ) : Prop :=
   ∃ A B C : ℤ, A ≠ 0 ∧
     (A : ℂ) * (τ : ℂ) ^ 2 + (B : ℂ) * (τ : ℂ) + (C : ℂ) = 0
 

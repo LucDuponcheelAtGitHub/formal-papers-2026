@@ -1,7 +1,7 @@
 module
 /- Source paper attribution (adapted work):
-   Adapted (AI-generated Lean 4 formalization) from: Timothy S. Trudgian, Sebastian Zuniga
-   Alterman, "Low Lying Zeros of Dedekind Zeta Functions", arXiv:2610.16010,
+   Adapted (AI-generated Lean 4 formalization) from: Timothy S. Trudgian, Sebastian
+   Zuniga-Alterman, "Low Lying Zeros of Dedekind Zeta Functions", arXiv:2610.16010,
    https://arxiv.org/abs/2610.16010. Original paper copyright (c) 2026 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -22,17 +22,17 @@ tail negativity criteria in Lean with standard axioms.
 
 ## Main declarations
 
-* `Papers.«arxiv-2610.16010».IsOStar`, `Papers.«arxiv-2610.16010».IsOStarOn`: explicit $O^*$-bounds
+* `Papers.arxiv_2610_16010.IsOStar`, `Papers.arxiv_2610_16010.IsOStarOn`: explicit $O^*$-bounds
   $|f(x)| \le g(x)$ globally and on a subset.
-* `Papers.«arxiv-2610.16010».phiWeight`, `Papers.«arxiv-2610.16010».omegaWeight`: the comparison
+* `Papers.arxiv_2610_16010.phiWeight`, `Papers.arxiv_2610_16010.omegaWeight`: the comparison
   weight $\Phi_{\boldsymbol{\sigma}}(\beta,\gamma;h,\eta)$ and symmetrised weight
   $\Omega_{\boldsymbol{\sigma}}(\beta,\gamma;h,\eta)$.
-* `Papers.«arxiv-2610.16010».abs_log_one_add_sub_cubic_le`, `taylor_log_one_add`,
+* `Papers.arxiv_2610_16010.abs_log_one_add_sub_cubic_le`, `taylor_log_one_add`,
   `taylor_inv_one_add`, `taylor_inv_sq_one_add`, `taylor_inv_cube_one_add`,
   `taylor_one_sub_div_sq_one_add`: explicit Taylor remainder bounds.
-* `Papers.«arxiv-2610.16010».expand_log_sub_linear`, `expand_deriv_term`, `phiWeight_expansion`:
+* `Papers.arxiv_2610_16010.expand_log_sub_linear`, `expand_deriv_term`, `phiWeight_expansion`:
   asymptotic expansions with explicit $O^*$-remainders in $\gamma^{-8}$.
-* `Papers.«arxiv-2610.16010».coeffJ4_eq_closedForm`, `coeffJ6_le_coeffJ6Star`,
+* `Papers.arxiv_2610_16010.coeffJ4_eq_closedForm`, `coeffJ6_le_coeffJ6Star`,
   `coeffJ8_le_coeffJ8Star`, `convex_quad_le_max`, `omegaWeight_nonpos_of_tail`,
   `omegaWeight_nonpos_of_J6_nonpos`: symmetrised coefficients $J_4, J_6, J_8$, uniform bounds
   $J_6^*, J_8^*$, quadratic convexity bound, and pointwise tail negativity
@@ -40,19 +40,20 @@ tail negativity criteria in Lean with standard axioms.
 
 ## Source correspondence
 
-Source: `arXiv:2610.16010v2` (`Trudgian_Zuniga-Alterman_v2.tex`).
+Source: `arXiv:2610.16010v2` (`Trudgian_Zuniga-Alterman_v5.tex`).
 
 * §1.1 ($O^*$-notation): `IsOStar`, `IsOStarOn`.
-* §3.4 `\label{Phi}`: `phiWeight`, `half_mul_phiWeight_zero`, `phiWeight_eq_grouped_terms`.
-* §3.4 `\label{Taylor}`: `abs_log_one_add_sub_cubic_le`, `taylor_log_one_add`,
+* §3.4 (comparison weight $\Phi_{\boldsymbol{\sigma}}$): `phiWeight`, `half_mul_phiWeight_zero`,
+  `phiWeight_eq_grouped_terms`.
+* §3.4 (Lemma 3.4): `abs_log_one_add_sub_cubic_le`, `taylor_log_one_add`,
   `taylor_inv_one_add`, `taylor_inv_sq_one_add`, `taylor_inv_cube_one_add`,
   `taylor_one_sub_div_sq_one_add`, and their `IsOStarOn` counterparts.
-* §3.4 `\label{expand:1}`: `tildeC4`, `tildeC6`, `tildeC8`, `coeffC4`, `coeffC6`, `coeffC8`,
+* §3.4 (Lemma 3.5): `tildeC4`, `tildeC6`, `tildeC8`, `coeffC4`, `coeffC6`, `coeffC8`,
   `expand_log_sub_linear_of_pos`, `expand_log_sub_linear`.
-* §3.4 `\label{expand:2}`: `coeffD4`, `coeffD6`, `coeffD8`, `expand_deriv_term`.
-* §4 `\label{Omega}`, `\label{E_i:def}`: `omegaWeight`, `coeffE4`, `coeffE6`, `coeffE8`,
+* §3.4 (Lemma 3.6): `coeffD4`, `coeffD6`, `coeffD8`, `expand_deriv_term`.
+* §4 (eqs. (32), (34)): `omegaWeight`, `coeffE4`, `coeffE6`, `coeffE8`,
   `phiWeight_expansion`, `phiWeight_O_inv_gamma_pow_four`, `omegaWeight_O_inv_gamma_pow_four`.
-* §5.1 `\label{condition1}`, `\label{convex}`: `coeffJ4`, `coeffJ6`, `coeffJ8`, `coeffJ4Closed`,
+* §5.1 (eqs. (44)–(45)): `coeffJ4`, `coeffJ6`, `coeffJ8`, `coeffJ4Closed`,
   `coeffJ6Star`, `coeffJ8Star`, `coeffJ4_eq_closedForm`, `omegaWeight_expansion`, `coeffJ8_nonneg`,
   `coeffJ8Star_nonneg`, `coeffJ6_le_coeffJ6Star`, `coeffJ8_le_coeffJ8Star`, `convex_quad_le_max`,
   `omegaWeight_nonpos_of_tail`, `omegaWeight_nonpos_of_J6_nonpos`.

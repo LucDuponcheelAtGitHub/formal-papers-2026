@@ -20,7 +20,7 @@ import Mathlib.Tactic.FinCases
 /-!
 # Catalan Enumeration and Explicit Dyck Path Bijection for Fixed Points of $\Theta$
 
-Formalization of Section 4.2 of `arXiv:2608.24476v1`:
+Formalization of Section 4.2 of `arXiv:2608.24476v2`:
 
 1. **Block decomposition and zero-ending fixed points** (`lem:fixed_decomposition`,
    `lem:fixed_ending_zero`): unique block decomposition `fixedPointSplitEquiv` of $FP_{n+1}$

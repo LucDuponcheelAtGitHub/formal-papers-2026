@@ -1,5 +1,7 @@
 # Age Dispersion and Higher-Order AoI in Status Update Systems (`arXiv:2608.01006v1`)
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`) of
 *Age Dispersion and Higher-Order AoI in Status Update Systems* by Mohammad Moltafet, Roy D. Yates,
 Marian Codreanu, and Hamid R. Sadjadpour (`arXiv:2608.01006v1`).

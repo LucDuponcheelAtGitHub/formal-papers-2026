@@ -62,19 +62,19 @@ based on autoparatopisms*), proved under standard Lean axioms inside
 ## Source correspondence
 
 `main_arxiv.tex` (`arXiv:2609.21532v1`, Section 3, lines 389--454):
-- Lemma `\label{lemma_uc}` (lines 393--400): `partialAutoparatopisms_actPartial`,
+- Lemma 3.1 (lines 393--400): `partialAutoparatopisms_actPartial`,
   `partialAutoparatopismGroupEquiv`, `mem_autoparatopismGroup_actLatinSquare_iff`,
   `autoparatopismGroup_actLatinSquare_carrier`, `autoparatopismGroupEquiv`.
-- Proposition `\label{proposition_conjugate}` (lines 406--411):
+- Proposition 3.2 (lines 406--411):
   `thetaCriticalSetsEquivOfConj`, `scsTheta_eq_of_conj_autoparatopismGroup`,
   `lcsTheta_eq_of_conj_autoparatopismGroup`, `thetaCriticalSetsEquivOfIsConj`,
   `scsTheta_eq_of_isConj`, `lcsTheta_eq_of_isConj`.
-- Proposition `\label{proposition_uc_orbits}` (lines 417--421):
+- Proposition 3.3 (lines 417--421):
   `AutoparatopismCriticalPair`, `autoparatopismCriticalPairEquivOfAct`,
   `autoparatopismCriticalPairEquivOfParatopic`.
-- Theorem `\label{theorem_Wanless}` (lines 423--432): `exists_conj_inNormalForm`,
+- Theorem 3.4 (lines 423--432): `exists_conj_inNormalForm`,
   `wanless_normalForm_and_equiv`, `wanless_normalForm_and_sizes`.
-- Algorithm `\label{alg_2}` (lines 436--453): `criticalSetSizeSpectrum`,
+- Algorithm 2 (lines 436--453): `criticalSetSizeSpectrum`,
   `criticalSetSizeSpectrum_conj_actLatinSquare`,
   `criticalSetSizeSpectrum_eq_of_conj_autoparatopismGroup`, `conjClassSizeSpectrum`,
   `alg2StepSpectrum`, `alg2StepSpectrum_eq_criticalSetSizeSpectrum`.

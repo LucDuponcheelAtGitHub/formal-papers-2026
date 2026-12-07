@@ -1,7 +1,7 @@
 module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Bohan Lu, Kenneth R. Brown, "Building codes
-   with transversal CCZ using projective geometry and SAT solvers", arXiv:2610.09341 (v1),
+   with transversal CCZ using projective geometry and SAT solvers", arXiv:2610.09341 (v2),
    https://arxiv.org/abs/2610.09341. Original paper copyright (c) 2026 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -15,7 +15,7 @@ public import Papers.arxiv_2610_09341.CodeOperations
 /-!
 # Transversal CCZ Criteria, Diagonal Cliffords, and Signed-Weight Systems
 
-Formalizes Section 3.2 and Appendices C.2–C.4 of Lu and Brown (`arXiv:2610.09341v1`):
+Formalizes Section 3.2 and Appendices C.2–C.4 of Lu and Brown (`arXiv:2610.09341v2`):
 1. Eighth-root-of-unity & diagonal qubit operator algebra (`omega8_*`, `cczPhaseSign_*`,
    `diagQubitOp_cosetLogicalKet_eq_smul_iff`, `realizesLogicalCCZ_diagQubitOp_omega8_iff`).
 2. Campbell–Howard criterion (`\label{thm:exp-NS}`, `\label{app:exp-ch-proof}`): normal forms
@@ -27,7 +27,7 @@ Formalizes Section 3.2 and Appendices C.2–C.4 of Lu and Brown (`arXiv:2610.093
 
 ## Source correspondence
 
-* `arXiv:2610.09341v1`: Section 3.2 (`sections/expedited_criterion.tex`, lines 196–371) and
+* `arXiv:2610.09341v2`: Section 3.2 (`sections/expedited_criterion.tex`, lines 196–371) and
   Appendices C.2–C.4 (`sections/expedited_appendix_artifacts.tex`, lines 433–561).
 
 -/

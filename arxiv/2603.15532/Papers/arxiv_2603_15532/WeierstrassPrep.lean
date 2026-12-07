@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Phi Dung Hoang, Hong Duc Nguyen, "On the
-   separation Łojasiewicz exponents of real analytic sets in the real plane", arXiv:2603.15532 (v1),
+   separation Łojasiewicz exponents of real analytic sets in the real plane", arXiv:2603.15532 (v2),
    https://arxiv.org/abs/2603.15532. Original paper copyright (c) 2026 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -24,7 +24,7 @@ import Mathlib.Analysis.Calculus.IteratedDeriv.Lemmas
 Bridges mini-regular real analytic germs `IsMiniRegularInX f m` to Weierstrass preparation
 (`exists_weierstrassPreparation_real`) and `TauCeti.puiseuxField.instIsAlgClosed`, defining
 `puiseuxRoots f` and `realPuiseuxRoots f` for Phi-Dung Hoang and Hong-Duc Nguyen, *On the separation
-Łojasiewicz exponents of real analytic sets in the real plane* (`arXiv:2603.15532v1`), proved under
+Łojasiewicz exponents of real analytic sets in the real plane* (`arXiv:2603.15532v2`), proved under
 standard Lean axioms.
 
 ## Main declarations

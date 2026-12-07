@@ -69,28 +69,27 @@ structures, and establishing the asymptotic bounds for the quotient and product 
 ## Source correspondence
 
 `main.tex` (`arXiv:2610.12912v1`), Section 3:
-- `\label{eq:exp_breakdown}`: `momentSum_one_eq_card_notMem`.
-- `\label{eq:prod_indep_id}`: `forbProdDigraph_merrifieldSimmonsIndex_eq`.
-- `\label{eq:quot_indep_id}`: `forbQuotDigraph_merrifieldSimmonsIndex_eq`.
-- `\label{lem:M1_sum}`, `\label{eq:M1_sum}`: `momentSum_one_eq`.
-- `\label{lem:disjoint_cycles}`: `forbProdPerm`, `forbQuotPerm`,
+- Equation (3.4): `momentSum_one_eq_card_notMem`.
+- Equation (3.7): `forbProdDigraph_merrifieldSimmonsIndex_eq`.
+- Equation (3.8): `forbQuotDigraph_merrifieldSimmonsIndex_eq`.
+- Lemma 3.5, Equation (3.9): `momentSum_one_eq`.
+- Lemma 3.6: `forbProdPerm`, `forbQuotPerm`,
   `forbProdDigraph_eq_ofFun`, `forbQuotDigraph_eq_ofFun`.
-- `\label{lem:pgqg_forms}`,
-  `\label{eq:pg_even_form}`:
+- Lemma 3.7, Equation (3.15):
   `forbQuotPerm_iterate`, `forbProdPerm_iterate_two_mul`,
   `forbProdPerm_iterate_two_mul_add_one`, `forbProdPerm_iterate_two_mul_sub_one`.
-- `\label{rmk:lucas_forbiddance}`, `\label{eq:indeps_in_disj_graphs}`:
+- Remark 3.8, Equation (3.19):
   `forbProdDigraph_merrifieldSimmonsIndex_eq_prod_orbit`,
   `forbQuotDigraph_merrifieldSimmonsIndex_eq_prod_orbit`.
-- `\label{lem:FQ_form}`: `forbQuotDigraph_merrifieldSimmonsIndex_eq_lucas`.
-- `\label{lem:lucas_asym}`: `prod_lucas_le_rpow_seven_div_four_of_sum_eq`.
-- `\label{cor:FQ_asym}`, `\label{eq:FQ_asym}`:
+- Lemma 3.9: `forbQuotDigraph_merrifieldSimmonsIndex_eq_lucas`.
+- Lemma 3.10: `prod_lucas_le_rpow_seven_div_four_of_sum_eq`.
+- Corollary 3.11, Equation (3.25):
   `sum_forbQuotDigraph_merrifieldSimmonsIndex_bounds`.
-- `\label{eq:noncentral_P}`: `forbProdDigraph_merrifieldSimmonsIndex_le_of_notMem_center`,
+- Equation (3.32): `forbProdDigraph_merrifieldSimmonsIndex_le_of_notMem_center`,
   `forbProdDigraph_merrifieldSimmonsIndex_lt_of_notMem_center`.
-- `\label{eq:FP_true_sum}`: `sum_forbProdDigraph_merrifieldSimmonsIndex_eq_center_add`.
-- `\label{eq:jensen}`: `centerCard_mul_rpow_sqrt_three_le_sum_center`.
-- `\label{lem:FP_asym}`, `\label{eq:FP_asym}`:
+- Equation (3.36): `sum_forbProdDigraph_merrifieldSimmonsIndex_eq_center_add`.
+- Equation (3.38): `centerCard_mul_rpow_sqrt_three_le_sum_center`.
+- Lemma 3.12, Equation (3.31):
   `sum_forbProdDigraph_merrifieldSimmonsIndex_bounds`.
 
 ## Formalization Notes
@@ -98,7 +97,7 @@ structures, and establishing the asymptotic bounds for the quotient and product 
 None.
 -/
 
-@[expose] public section
+public section
 
 
 namespace Papers.arxiv_2610_12912
@@ -220,7 +219,7 @@ section FunctionalPermutations
 
 /-- The product-forbiddance permutation `x ↦ x⁻¹ * g` on `G`, whose functional digraph is
 `forbProdDigraph G g`. -/
-def forbProdPerm (G : Type*) [Group G] (g : G) : Equiv.Perm G where
+@[expose] def forbProdPerm (G : Type*) [Group G] (g : G) : Equiv.Perm G where
   toFun x := x⁻¹ * g
   invFun x := g * x⁻¹
   left_inv x := by simp
@@ -243,7 +242,7 @@ theorem forbProdPerm_symm_apply {G : Type*} [Group G] (g x : G) :
 
 /-- The quotient-forbiddance permutation `x ↦ g⁻¹ * x` on `G`, whose functional digraph is
 `forbQuotDigraph G g`. -/
-def forbQuotPerm (G : Type*) [Group G] (g : G) : Equiv.Perm G where
+@[expose] def forbQuotPerm (G : Type*) [Group G] (g : G) : Equiv.Perm G where
   toFun x := g⁻¹ * x
   invFun x := g * x
   left_inv x := by simp

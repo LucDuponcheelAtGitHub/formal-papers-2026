@@ -1,5 +1,7 @@
 # Formalization of `arXiv:2601.07403`: Two-Strain Dengue Host–Vector Epidemics Model
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 ## Formalization Notes
 
 All items below refer strictly to compiled LaTeX material prior to `\end{document}` in `twostrainbg.tex` (`arXiv:2601.07403v1`, submitted 2026-01-12, updated 2026-01-13). Every substantive discrepancy is accompanied by a compiling Lean 4 counterexample satisfying all standing positivity and admissibility hypotheses of the model and a repaired formalization proved under standard Lean axioms.

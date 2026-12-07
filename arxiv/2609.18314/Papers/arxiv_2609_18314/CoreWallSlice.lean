@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work): Adapted (AI-generated Lean 4 formalization) from:
 Gaoxiang Tang, Huanran Chen, and Ziming Liu, "Beyond Quadratic Loss: The Stability Phase
-Diagram of Adam", arXiv:2609.18314 (v1), https://arxiv.org/abs/2609.18314v1. Original paper
+Diagram of Adam", arXiv:2609.18314 (v2), https://arxiv.org/abs/2609.18314v2. Original paper
 copyright (c) 2026 the author(s), licensed under CC BY 4.0
 (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
 https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical statements
@@ -35,7 +35,7 @@ import Mathlib.Topology.Order.IntermediateValue
 Formalization under standard Lean axioms of the directional core--wall loss geometry, confident
 cross-entropy exponential-sum surrogate and log--log weighted-slope law, and Gaussian
 moment-generating-function derivation of the `O(1 / σ_a)` quadratic-core scale in *Beyond
-Quadratic Loss: The Stability Phase Diagram of Adam* (`arXiv:2609.18314v1`):
+Quadratic Loss: The Stability Phase Diagram of Adam* (`arXiv:2609.18314v2`):
 
 1. **Core--wall landscape**: one-dimensional directional loss slices `directionalSlice`, positive
    and negative excess-loss branches `excessLossPos` and `excessLossNeg`, effective log--log
@@ -101,7 +101,7 @@ Quadratic Loss: The Stability Phase Diagram of Adam* (`arXiv:2609.18314v1`):
 
 ## Source correspondence
 
-Anchored to `main.tex` (`arXiv:2609.18314v1`):
+Anchored to `main.tex` (`arXiv:2609.18314v2`):
 - `\label{def:core-wall-landscape}`: `directionalSlice`, `excessLossPos`, `excessLossNeg`,
   `effectiveExponent`, `effectiveExponent_eq_deriv_log`, `IsCoreWallBranch`, `IsCoreWallSlice`,
   `exists_first_coreWall_crossing`, `not_isCoreWallBranch_of_nonpos`,

@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Oleg Alekseev, "Spectral Structure of the
-   Mixed Hessian of the Dispersionless Toda $τ$-Function", arXiv:2603.23424 (v1),
+   Mixed Hessian of the Dispersionless Toda $τ$-Function", arXiv:2603.23424 (v2),
    https://arxiv.org/abs/2603.23424. Original paper copyright (c) 2026 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -26,7 +26,7 @@ Formalizes the Cauchy–Stieltjes integral identities `\eqref{eq:stieltjes-Gp}` 
 `\label{prop:stieltjes}` and `\label{prop:mu-positive}`, `Complex.InUnitStieltjesClass`
 membership in the positive range $1 \le p \le s$, and uniqueness of compactly supported Borel
 representing measures from their Cauchy–Stieltjes transforms in Section `\ref{sec:regime-2}` of
-`arXiv:2603.23424v1`.
+`arXiv:2603.23424v2`.
 
 ## Main declarations
 
@@ -39,7 +39,7 @@ representing measures from their Cauchy–Stieltjes transforms in Section `\ref{
 
 ## Source correspondence
 
-* Section `\ref{sec:regime-2}` (`sections/regime-ii.tex` of `arXiv:2603.23424v1`):
+* Section `\ref{sec:regime-2}` (`sections/regime-ii.tex` of `arXiv:2603.23424v2`):
   `\label{prop:stieltjes}` (`\eqref{eq:stieltjes-Gp}`), `\label{prop:mu-positive}`.
 
 ## Formalization notes

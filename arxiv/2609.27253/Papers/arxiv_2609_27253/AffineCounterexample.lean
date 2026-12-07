@@ -1,7 +1,7 @@
 module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Yibo Gao, Yulin Peng, Hanlin Xu, "Bounded
-   joins of biclosed sets", arXiv:2609.27253, https://arxiv.org/abs/2609.27253v1. Public domain
+   joins of biclosed sets", arXiv:2609.27253, https://arxiv.org/abs/2609.27253v2. Public domain
    dedication under CC0 1.0 (https://creativecommons.org/publicdomain/zero/1.0/), provided
    without warranties (see https://creativecommons.org/publicdomain/zero/1.0/legalcode).
    Modifications: formalized in Lean 4; no endorsement by the original authors is implied. See
@@ -58,7 +58,7 @@ Dyer's Bruhat-preclosure join conjecture fails in affine type `Ã₂`:
 
 ## Source correspondence
 
-`main.tex` (`arXiv:2609.27253v1`):
+`main.tex` (`arXiv:2609.27253v2`):
 
 * Section 1, Conjecture 1.1:
   `not_dyerBruhatPreclosureJoinConjecture_affineA2`.

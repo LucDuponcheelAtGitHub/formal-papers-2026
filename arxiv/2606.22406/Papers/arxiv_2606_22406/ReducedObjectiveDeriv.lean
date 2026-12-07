@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Lan V. Truong, "Asymptotic Signal Subspace
-   Recovery in Softmax Attention Models", arXiv:2606.22406 (v1),
+   Recovery in Softmax Attention Models", arXiv:2606.22406 (v2),
    https://arxiv.org/abs/2606.22406. Original paper copyright (c) 2026 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -25,7 +25,7 @@ Formalizes the Gaussian Stein integration-by-parts identity eliminating noise pr
 from `reducedObjective1D`, proves `C^∞` smoothness and the exact first derivative `dΨ_d/dρ`,
 and isolates the cross-term remainder bounded by informative and noise sub-partition squared norms
 (Section 7.4 of Lan V. Truong, *Asymptotic Signal Subspace Recovery in Softmax Attention Models*,
-`arXiv:2606.22406v1`).
+`arXiv:2606.22406v2`).
 
 ## Main declarations
 
@@ -683,7 +683,7 @@ private lemma integral_stein_W_sq {L : ℕ} [NeZero L] (β : ℝ) (v : Fin L →
   ring
 
 /-- Exact Stein integration-by-parts identity eliminating all Gaussian noise coordinates `g_i`
-from `reducedObjective1D L d β v θ ρ` (Section 7.4 of `arXiv:2606.22406v1`). -/
+from `reducedObjective1D L d β v θ ρ` (Section 7.4 of `arXiv:2606.22406v2`). -/
 theorem reducedObjective1D_eq_stein (L d : ℕ) [NeZero L] (β : ℝ) (v : Fin L → ℝ) (θ ρ : ℝ) :
     reducedObjective1D L d β v θ ρ =
       θ ^ 2 * ∫ g, (informativeMass1D L β v θ ρ g) ^ 2 ∂(stdGaussianPi L) +

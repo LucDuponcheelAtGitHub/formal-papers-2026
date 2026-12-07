@@ -181,7 +181,7 @@ def edgeSet (G : StDAG V) : Set (V × V) :=
 /-- Membership in `edgeSet`. -/
 @[simp]
 theorem mem_edgeSet (G : StDAG V) (e : V × V) : e ∈ G.edgeSet ↔ G.Adj e.1 e.2 :=
-  Iff.rfl
+  by rfl
 
 /-- Finite set of directed edges of an st-DAG. -/
 noncomputable def edgeFinset (G : StDAG V) : Finset (V × V) := by
@@ -308,7 +308,7 @@ def IsNonRedundant (G : StDAG V) : Prop :=
 /-- Characterization of `IsNonRedundant`. -/
 theorem isNonRedundant_iff (G : StDAG V) :
     G.IsNonRedundant ↔ ∀ e : V × V, ¬ G.IsRedundantEdge e :=
-  Iff.rfl
+  by rfl
 
 /-- Reachability (`ReflTransGen G.Adj`) forward from `u` to `v`. -/
 abbrev Reaches (G : StDAG V) (u v : V) : Prop :=
@@ -365,7 +365,7 @@ def serialReduceDigraph (G : StDAG V) (u v : V) : Digraph { x : V // x ≠ v } w
 theorem serialReduceDigraph_adj (G : StDAG V) (u v : V) (a b : { x : V // x ≠ v }) :
     (G.serialReduceDigraph u v).Adj a b ↔
       (a.1 = u ∧ G.Adj v b.1) ∨ (a.1 ≠ u ∧ G.Adj a.1 b.1) :=
-  Iff.rfl
+  by rfl
 
 /-- The digraph obtained by parallelly collapsing a parallel set `K` to a chosen
 representative `r ∈ K` (deleting `K \ {r}`). -/
@@ -378,7 +378,7 @@ def parallelReduceDigraph (G : StDAG V) (K : Finset V) (r : V) :
 theorem parallelReduceDigraph_adj (G : StDAG V) (K : Finset V) (r : V)
     (a b : { x : V // x ∉ K ∨ x = r }) :
     (G.parallelReduceDigraph K r).Adj a b ↔ G.Adj a.1 b.1 :=
-  Iff.rfl
+  by rfl
 
 /-- Inductive characterization of series-parallel st-DAGs: reducible to a 1-vertex st-DAG
 by a finite sequence of serial and parallel reduction steps (Definition 4, `def:serpar`). -/
@@ -582,7 +582,7 @@ def IsSyncpoint (G : StDAG V) (X : Finset (V × V)) : Prop :=
 /-- Characterization of `IsSyncpoint`. -/
 theorem isSyncpoint_iff (G : StDAG V) (X : Finset (V × V)) :
     G.IsSyncpoint X ↔ G.IsFSP X ∨ G.IsFHSP X ∨ G.IsBHSP X :=
-  Iff.rfl
+  by rfl
 
 /-- A 1-to-1 syncpoint (11SP): a syncpoint with `|S_X| = 1` and `|P_X| = 1`
 (Definition 8, `main.tex:215-217`). -/
@@ -724,7 +724,7 @@ theorem mspPrecedes_iff (G : StDAG V) (X Y : G.MSP) :
       ((∃ p : List (V × V), G.IsStPath p ∧
           ∃ (i j : Fin p.length), i < j ∧ p[i] ∈ X.1 ∧ p[j] ∈ Y.1) ∨
        ((∃ e : V × V, e ∈ X.1 ∧ e ∈ Y.1) ∧ G.IsBHSP X.1 ∧ G.IsFHSP Y.1)) :=
-  Iff.rfl
+  by rfl
 
 /-- Immediate precedence relation `X ⇝ⁱ Y` on distinct MSPs (Definition 9, `def:sp_prec`):
 `X ⇝ Y` via either an st-path segment with no intermediate edge belonging to any MSP,
@@ -744,7 +744,7 @@ theorem mspImmPrecedes_iff (G : StDAG V) (X Y : G.MSP) :
           ∃ (i j : Fin p.length), i < j ∧ p[i] ∈ X.1 ∧ p[j] ∈ Y.1 ∧
             ∀ (k : Fin p.length), i < k → k < j → ∀ Z : G.MSP, p[k] ∉ Z.1) ∨
        ((∃ e : V × V, e ∈ X.1 ∧ e ∈ Y.1) ∧ G.IsBHSP X.1 ∧ G.IsFHSP Y.1)) :=
-  Iff.rfl
+  by rfl
 
 /-- Immediate precedence implies precedence. -/
 theorem mspPrecedes_of_mspImmPrecedes (G : StDAG V) {X Y : G.MSP}
@@ -763,7 +763,7 @@ def mspDigraph (G : StDAG V) : Digraph G.MSP where
 @[simp]
 theorem mspDigraph_adj (G : StDAG V) (X Y : G.MSP) :
     G.mspDigraph.Adj X Y ↔ G.mspImmPrecedes X Y :=
-  Iff.rfl
+  by rfl
 
 /-- Number of MSPs `N = |V^M|` of an st-DAG `G`. -/
 noncomputable def mspCount (G : StDAG V) : ℕ :=
@@ -804,6 +804,13 @@ theorem maxSyncpointWidth_le_card (G : StDAG V) :
   refine max_le (Finset.sup_le fun X _ ↦ ?_) (Finset.sup_le fun Y _ ↦ ?_)
   · exact Finset.card_le_univ (endVerts X)
   · exact Finset.card_le_univ (startVerts Y)
+
+/-- When `G` has no MSPs, `maxSyncpointWidth G = 0`. -/
+theorem maxSyncpointWidth_eq_zero_of_isEmpty (G : StDAG V) (h : IsEmpty G.MSP) :
+    G.maxSyncpointWidth = 0 := by
+  have hemp : G.mspFinset = ∅ := Finset.eq_empty_iff_forall_notMem.2 fun X hX ↦
+    h.false ⟨X, (G.mem_mspFinset X).1 hX⟩
+  simp [maxSyncpointWidth, hemp]
 
 end Core
 

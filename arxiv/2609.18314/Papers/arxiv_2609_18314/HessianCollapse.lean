@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work): Adapted (AI-generated Lean 4 formalization) from:
 Gaoxiang Tang, Huanran Chen, and Ziming Liu, "Beyond Quadratic Loss: The Stability Phase
-Diagram of Adam", arXiv:2609.18314 (v1), https://arxiv.org/abs/2609.18314v1. Original paper
+Diagram of Adam", arXiv:2609.18314 (v2), https://arxiv.org/abs/2609.18314v2. Original paper
 copyright (c) 2026 the author(s), licensed under CC BY 4.0
 (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
 https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical statements
@@ -30,7 +30,7 @@ import TauCeti.Analysis.Matrix.EuclideanLin
 Formalization of the multinomial softmax covariance matrix, Fréchet Jacobian and canonical
 `Optimization.hessianMatrix` operator-norm/linearity properties on `EuclideanSpace ℝ ι`, and the
 generalized Gauss--Newton (GGN) Hessian decomposition for confident cross-entropy in *Beyond
-Quadratic Loss: The Stability Phase Diagram of Adam* (`arXiv:2609.18314v1`), proved under standard
+Quadratic Loss: The Stability Phase Diagram of Adam* (`arXiv:2609.18314v2`), proved under standard
 Lean axioms:
 
 1. **Multinomial covariance and simplex `L¹` bounds**: on canonical `Finset.softmax` weights and
@@ -63,7 +63,7 @@ Lean axioms:
 
 ## Source correspondence
 
-Anchored to `main.tex` (`arXiv:2609.18314v1`):
+Anchored to `main.tex` (`arXiv:2609.18314v2`):
 - `\label{lem:hessian-collapse}` & `\label{proof:hessian-collapse}`:
   `hessianMatrix_crossEntropySample_eq`, `l2_opNorm_softmaxCovariance_le`, `l1_sub_piSingle_eq`,
   `l2_opNorm_ggn_le`, and `l2_opNorm_hessianMatrix_crossEntropySample_le`.

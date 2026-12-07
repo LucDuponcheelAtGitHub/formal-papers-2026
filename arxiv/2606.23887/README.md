@@ -1,11 +1,13 @@
 # Weyl Orbit Particles (`arXiv:2606.23887`)
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 ## Source & Attribution
 
 - **Title**: *Weyl orbit particles*
 - **Author(s)**: Martin T. Luu
 - **Copyright**: Copyright © 2026 Martin T. Luu (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2606.23887 (`arXiv:2606.23887`); DOI: https://doi.org/10.1088/1751-8121/ae02cd; J. Phys. A: Math. Theor. 58 (2025): 375201
+- **Source**: https://arxiv.org/abs/2606.23887 (`arXiv:2606.23887v1`); DOI: https://doi.org/10.1088/1751-8121/ae02cd; J. Phys. A: Math. Theor. 58 (2025): 375201
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` are an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.

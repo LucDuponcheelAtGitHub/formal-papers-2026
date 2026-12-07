@@ -1,5 +1,7 @@
 # arXiv:2608.20234v2 — Lean 4 Formalization
 
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Formalization of Claude Gravel, *"Algorithms, Complexity, and Entropy of the Bernard-Letac Fair-Sampling Construction"*, `arXiv:2608.20234v2` (`cs.IT`/`math.IT`/`math.PR`).
 
 All Lean 4 declarations are placed in `namespace Papers.arxiv_2608_20234`, build with zero `sorry`s, and depend only on standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`). A verified counterexample to the premature early-exit condition in Algorithm 5 (Proposition 2.9), together with a sharp repair, is documented in [Formalization Notes](#formalization-notes) and [`PadicLimits.lean`](Papers/arxiv_2608_20234/PadicLimits.lean).

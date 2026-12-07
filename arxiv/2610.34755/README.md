@@ -1,7 +1,9 @@
 # A High-Order Geometric-Compatible DGSEM with Subcell Limiting for the GPR System
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 - **Author**: Jielin Yang
-- **Preprint**: `arXiv:2610.34755` (`arXiv math.NA`, 2026) — https://arxiv.org/abs/2610.34755
+- **Preprint**: `arXiv:2610.34755v1` (`arXiv math.NA`, 2026) — https://arxiv.org/abs/2610.34755
 - **Umbrella Module**: `Papers.arxiv_2610_34755` (`Papers/arxiv_2610_34755.lean`)
 - **Axiom Footprint**: Proved under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`); zero external megatheorem axioms and zero assumed open-conjecture hypotheses.
 

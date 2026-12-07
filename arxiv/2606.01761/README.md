@@ -1,5 +1,7 @@
 # A Note on the Ratio and Inertia Bounds for the $k$-Independence Number (`arXiv:2606.01761`)
 
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 ## Formalization Notes
 
 No formalization notes were found in the compiled source `paper.tex` (`arXiv:2606.01761`, 2026-06-07; note that `paper.tex` includes a post-`v1` remark referencing feedback after the first arXiv version, while `SOURCE_LICENSE.txt` omits a `vN` suffix). All compiled definitions, propositions, corollaries, and theorems hold as stated when read with the paper's finite nonempty vertex set convention ($V = [n]$, $n \ge 1$) and extended real infimum (`⊤` in `WithTop ℝ` when the feasible polynomial set in $\mathcal{R}_k(G)$ is empty, namely when $n = 1$, $G$ is edgeless, or $k = 0$).
@@ -9,7 +11,7 @@ No formalization notes were found in the compiled source `paper.tex` (`arXiv:260
 - **Title**: *A note on the Ratio and Inertia Bounds for the $k$-Independence Number*
 - **Author(s)**: Jun Gao, Jie Ma, Oleg Pikhurko
 - **Copyright**: Copyright © 2026 Jun Gao, Jie Ma, Oleg Pikhurko (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2606.01761 (`arXiv:2606.01761`, 2026-06-07); arXiv math.CO (2026)
+- **Source**: https://arxiv.org/abs/2606.01761 (`arXiv:2606.01761v2`, 2026-06-07); arXiv math.CO (2026)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` is an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.

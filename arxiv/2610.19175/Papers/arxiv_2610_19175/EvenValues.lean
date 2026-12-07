@@ -475,7 +475,7 @@ theorem centeredLogXi_eq_tsum_singleZeroLog (x : ℝ) :
       ∑' i : Complex.UpperHalfZetaZeroIdx, singleZeroLog (zeroOrdinate i) x :=
   centeredLogXi_eq_tsum_singleZeroLog_of_rh PaperLib.RiemannZeta.re_eq_half_of_eq_zero x
 
-/-- Centered Hadamard product `\label{eq:centeredproduct}` in `HasProd` form (explicit RH
+/-- Centered Hadamard product Eq. (2.1) in `HasProd` form (explicit RH
 hypothesis form). -/
 theorem hasProd_xiRatio_of_rh (hRH : RiemannHypothesis) (x : ℝ) :
     HasProd
@@ -489,7 +489,7 @@ theorem hasProd_xiRatio_of_rh (hRH : RiemannHypothesis) (x : ℝ) :
   refine hexp.congr_fun fun i ↦ ?_
   dsimp only [Function.comp_def]; rw [singleZeroLog_def, Real.exp_log (by positivity)]
 
-/-- Centered Hadamard product `\label{eq:centeredproduct}` in `HasProd` form (discharging
+/-- Centered Hadamard product Eq. (2.1) in `HasProd` form (discharging
 `RiemannHypothesis` via `PaperLib.RiemannZeta.re_eq_half_of_eq_zero`). -/
 theorem hasProd_xiRatio (x : ℝ) :
     HasProd
@@ -497,13 +497,13 @@ theorem hasProd_xiRatio (x : ℝ) :
       (xiRatio x) :=
   hasProd_xiRatio_of_rh PaperLib.RiemannZeta.re_eq_half_of_eq_zero x
 
-/-- Centered Hadamard product `\label{eq:centeredproduct}` (explicit RH hypothesis form):
+/-- Centered Hadamard product Eq. (2.1) (explicit RH hypothesis form):
 $\xi(x + \tfrac{1}{2}) / \xi(\tfrac{1}{2}) = \prod_{\gamma > 0}(1 + x^2/\gamma^2)$. -/
 theorem xiRatio_eq_tprod_of_rh (hRH : RiemannHypothesis) (x : ℝ) :
     xiRatio x = ∏' i : Complex.UpperHalfZetaZeroIdx, (1 + x ^ 2 / (zeroOrdinate i) ^ 2) :=
   (hasProd_xiRatio_of_rh hRH x).tprod_eq.symm
 
-/-- Centered Hadamard product `\label{eq:centeredproduct}`:
+/-- Centered Hadamard product Eq. (2.1):
 $\xi(x + \tfrac{1}{2}) / \xi(\tfrac{1}{2}) = \prod_{\gamma > 0}(1 + x^2/\gamma^2)$ (discharging
 `RiemannHypothesis` via `PaperLib.RiemannZeta.re_eq_half_of_eq_zero`). -/
 theorem xiRatio_eq_tprod (x : ℝ) :
@@ -547,7 +547,7 @@ private noncomputable def evenPowerGridTerm (x : ℝ) (i : Complex.UpperHalfZeta
   (-1 : ℝ) ^ (m + 2) * (x ^ (2 * (m + 1)) / (((m + 1 : ℕ) : ℝ) * (zeroOrdinate i) ^ (2 * (m +
     1))))
 
-/-- Even power series expansion `\label{eq:Lseries}` in `HasSum` form for $|x| < \gamma_1$
+/-- Even power series expansion Eq. (2.3) in `HasSum` form for $|x| < \gamma_1$
 (explicit RH hypothesis form). -/
 theorem hasSum_centeredLogXi_even_power_of_rh (hRH : RiemannHypothesis) {x : ℝ}
     (hx : |x| < firstZeroOrdinate) : HasSum (fun m : ℕ ↦
@@ -596,7 +596,7 @@ theorem hasSum_centeredLogXi_even_power_of_rh (hRH : RiemannHypothesis) {x : ℝ
       centeredLogXi_eq_tsum_singleZeroLog_of_rh hRH x]; exact tsum_congr fun i ↦ (hrow i).tsum_eq
   rw [← hcomm]; exact (hsum_prod.prod_symm.prod.hasSum).congr_fun fun m ↦ (hcol m).tsum_eq.symm
 
-/-- Even power series expansion `\label{eq:Lseries}` in `HasSum` form for $|x| < \gamma_1$
+/-- Even power series expansion Eq. (2.3) in `HasSum` form for $|x| < \gamma_1$
 (discharging `RiemannHypothesis` via `PaperLib.RiemannZeta.re_eq_half_of_eq_zero`). -/
 theorem hasSum_centeredLogXi_even_power {x : ℝ} (hx : |x| < firstZeroOrdinate) :
     HasSum (fun m : ℕ ↦
@@ -604,7 +604,7 @@ theorem hasSum_centeredLogXi_even_power {x : ℝ} (hx : |x| < firstZeroOrdinate)
         x ^ (2 * (m + 1))) (centeredLogXi x) :=
   hasSum_centeredLogXi_even_power_of_rh PaperLib.RiemannZeta.re_eq_half_of_eq_zero hx
 
-/-- Even power series expansion `\label{eq:Lseries}` (explicit RH hypothesis form):
+/-- Even power series expansion Eq. (2.3) (explicit RH hypothesis form):
 $L(x) = \sum_{m=1}^\infty (-1)^{m+1} \frac{Z(2m)}{m} x^{2m}$ for $|x| < \gamma_1$. -/
 theorem centeredLogXi_eq_tsum_even_power_of_rh (hRH : RiemannHypothesis) {x : ℝ}
     (hx : |x| < firstZeroOrdinate) :
@@ -612,7 +612,7 @@ theorem centeredLogXi_eq_tsum_even_power_of_rh (hRH : RiemannHypothesis) {x : �
       (secondaryZetaReal (2 * (m + 1)) / ((m + 1 : ℕ) : ℝ)) * x ^ (2 * (m + 1)) :=
   (hasSum_centeredLogXi_even_power_of_rh hRH hx).tsum_eq.symm
 
-/-- Even power series expansion `\label{eq:Lseries}`:
+/-- Even power series expansion Eq. (2.3):
 $L(x) = \sum_{m=1}^\infty (-1)^{m+1} \frac{Z(2m)}{m} x^{2m}$ for $|x| < \gamma_1$ (discharging
 `RiemannHypothesis` via `PaperLib.RiemannZeta.re_eq_half_of_eq_zero`). -/
 theorem centeredLogXi_eq_tsum_even_power {x : ℝ} (hx : |x| < firstZeroOrdinate) :
@@ -794,7 +794,7 @@ private lemma evenLogCoeff_eq_iteratedDeriv (hRH : RiemannHypothesis) (n : ℕ) 
         mul_div_assoc, mul_div_cancel_right₀ _ hxk]
     exact tendsto_nhds_unique h_tend_ck h_tend0
 
-/-- Central derivative formula `\label{eq:Zevenxi}` in terms of $L^{(2m)}(0)$ (explicit RH
+/-- Central derivative formula Eq. (2.4) in terms of $L^{(2m)}(0)$ (explicit RH
 hypothesis form): $Z(2m) = \frac{(-1)^{m+1}}{2(2m-1)!} L^{(2m)}(0)$ for all $m \ge 1$. -/
 theorem secondaryZetaReal_two_mul_eq_iteratedDeriv_centeredLogXi_of_rh (hRH : RiemannHypothesis)
     {m : ℕ} (hm : 1 ≤ m) :
@@ -822,7 +822,7 @@ theorem secondaryZetaReal_two_mul_eq_iteratedDeriv_centeredLogXi_of_rh (hRH : Ri
     rw [hsign, one_mul]
   rw [h1, mul_assoc, h']; ring
 
-/-- Central derivative formula `\label{eq:Zevenxi}` in terms of $L^{(2m)}(0)$:
+/-- Central derivative formula Eq. (2.4) in terms of $L^{(2m)}(0)$:
 $Z(2m) = \frac{(-1)^{m+1}}{2(2m-1)!} L^{(2m)}(0)$ for all $m \ge 1$ (discharging `RiemannHypothesis`
 via `PaperLib.RiemannZeta.re_eq_half_of_eq_zero`). -/
 theorem secondaryZetaReal_two_mul_eq_iteratedDeriv_centeredLogXi {m : ℕ} (hm : 1 ≤ m) :
@@ -831,7 +831,7 @@ theorem secondaryZetaReal_two_mul_eq_iteratedDeriv_centeredLogXi {m : ℕ} (hm :
   secondaryZetaReal_two_mul_eq_iteratedDeriv_centeredLogXi_of_rh
     PaperLib.RiemannZeta.re_eq_half_of_eq_zero hm
 
-/-- Central derivative formula `\label{eq:Zevenxi}` in terms of
+/-- Central derivative formula Eq. (2.4) in terms of
 $\left.\frac{\mathrm{d}^{2m}}{\mathrm{d}s^{2m}}\log\xi(s)\right|_{s=1/2}$ for $m \ge 1$
 (explicit RH hypothesis form). -/
 theorem secondaryZetaReal_two_mul_eq_iteratedDeriv_log_riemannXi_of_rh (hRH : RiemannHypothesis)
@@ -871,7 +871,7 @@ theorem secondaryZetaReal_two_mul_eq_iteratedDeriv_log_riemannXi_of_rh (hRH : Ri
       sub_zero]
   rw [hconst, ← iteratedDeriv_succ, hiter ((2 * m - 1) + 1) 0, zero_add]
 
-/-- Central derivative formula `\label{eq:Zevenxi}` in terms of
+/-- Central derivative formula Eq. (2.4) in terms of
 $\left.\frac{\mathrm{d}^{2m}}{\mathrm{d}s^{2m}}\log\xi(s)\right|_{s=1/2}$ for $m \ge 1$
 (discharging `RiemannHypothesis` via `PaperLib.RiemannZeta.re_eq_half_of_eq_zero`). -/
 theorem secondaryZetaReal_two_mul_eq_iteratedDeriv_log_riemannXi {m : ℕ} (hm : 1 ≤ m) :
@@ -904,7 +904,7 @@ private lemma mem_ball_half_props {s : ℂ} {r : ℝ} (hr : r ≤ 1 / 4)
   exact ⟨hs_re1, hs_re2, hs0, hs1, sub_ne_zero.mpr hs1.symm, hnot hs2_re, hnot hs12_re⟩
 
 
-/-- Voros's functional-equation representation `\label{eq:VorosEvenFunctional}` (explicit RH
+/-- Voros's functional-equation representation Eq. (2.6) (explicit RH
 hypothesis form):
 $Z(2m) = (-1)^m \left[-\frac{D_{2m}}{2(2m-1)!} - \frac{1}{4}\bigl((2^{2m}-1)\zeta(2m) +
   2^{2m}\beta(2m)\bigr) + 2^{2m}\right]$. -/
@@ -1079,7 +1079,7 @@ theorem vorosEvenFunctional_of_rh (hRH : RiemannHypothesis) {m : ℕ} (hm : 1 �
   have hfac_ne : ((2 * m - 1).factorial : ℂ) ≠ 0 := Nat.cast_ne_zero.mpr (Nat.factorial_ne_zero _)
   rw [hZ_complex, pow_succ]; dsimp only [d]; field_simp [hfac_ne]; ring
 
-/-- Voros's functional-equation representation `\label{eq:VorosEvenFunctional}`:
+/-- Voros's functional-equation representation Eq. (2.6):
 $Z(2m) = (-1)^m \left[-\frac{D_{2m}}{2(2m-1)!} - \frac{1}{4}\bigl((2^{2m}-1)\zeta(2m) +
   2^{2m}\beta(2m)\bigr) + 2^{2m}\right]$ (discharging `RiemannHypothesis` via
 `PaperLib.RiemannZeta.re_eq_half_of_eq_zero`). -/

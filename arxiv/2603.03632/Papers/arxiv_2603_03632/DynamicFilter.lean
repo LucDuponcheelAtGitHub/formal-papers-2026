@@ -7,7 +7,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Emiliano Dall'Anese,
    "Local Safety Filters for Networked Systems via Two-Time-Scale Design",
-   arXiv:2603.03632 (v1), https://arxiv.org/abs/2603.03632. Original paper
+   arXiv:2603.03632 (v3), https://arxiv.org/abs/2603.03632. Original paper
    copyright (c) 2026 Emiliano Dall'Anese, licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications:
@@ -27,7 +27,7 @@ import TauCeti.MeasureTheory.Function.AbsolutelyContinuous.Comp
 # Local Dynamic Safety Filter and Two-Time-Scale Realization
 
 Formalizes Section 3.1 of *Local Safety Filters for Networked Systems via Two-Time-Scale Design*
-(`arXiv:2603.03632v1`, lines 392–472):
+(`arXiv:2603.03632v3`, lines 392–472):
 
 1. **Dynamic relaxation (`eq:qp_solutionReLU_dyna_approx`)**:
    `Papers.arxiv_2603_03632.dynamicRelaxationField`,
@@ -76,7 +76,7 @@ Formalizes Section 3.1 of *Local Safety Filters for Networked Systems via Two-Ti
 
 ## Source correspondence
 
-* `main_final_long.tex` (`arXiv:2603.03632v1`), Section 3.1
+* `main_final_long.tex` (`arXiv:2603.03632v3`), Section 3.1
   (lines 398–472): `eq:qp_solutionReLU_dyna_approx`, `eq:s_hat`, `eq:tts_meas`,
   `eq:error_model`, and `eq:perturbed_static_filter`.
 

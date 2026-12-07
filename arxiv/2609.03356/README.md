@@ -1,5 +1,7 @@
 # Finite-SNR Closed Form for the Square Marčenko–Pastur MIMO Capacity
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of *A Finite-SNR Closed Form for the Full-CSI Capacity of the Square
 Marčenko–Pastur MIMO Channel* (`arXiv:2609.03356v1`) by Mohamed Akrout and Robert W. Heath.
 

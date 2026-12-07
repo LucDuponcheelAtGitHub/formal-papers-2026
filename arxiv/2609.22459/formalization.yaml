@@ -4,7 +4,7 @@ version: "v0.4"
 
 project:
   name: "arxiv-2609.22459"
-  description: "Lean 4 formalization of \"A Differential-Geometric Framework for Risk-Optimal Asset Reallocation\" (arXiv:2609.22459v2; manuscript dated December 2025, submitted 2026-09-18, updated 2026-09-22)."
+  description: "Lean 4 formalization of \"A Differential-Geometric Framework for Risk-Optimal Asset Reallocation\" (arXiv:2609.22459v1; manuscript dated December 2025, submitted 2026-09-18, updated 2026-09-22)."
   authors:
     - "Google DeepMind"
   license: "Apache-2.0"
@@ -21,9 +21,10 @@ sources:
     license_url: "https://creativecommons.org/licenses/by/4.0/"
     author_endorsement: "not-contacted"
     year: 2026
-    url: "https://arxiv.org/abs/2609.22459v2"
+    url: "https://arxiv.org/abs/2609.22459v1"
     source_category: "arxiv"
-    arxiv: "2609.22459v2"
+    arxiv: "2609.22459"
+    arxiv_version: "v1"
     submitted_date: "2026-09-18"
     updated_date: "2026-09-22"
 

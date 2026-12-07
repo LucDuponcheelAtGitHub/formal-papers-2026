@@ -1,5 +1,7 @@
 # Formalization of *Single-Chord Augmentation of Weighted Cycles for Algebraic Connectivity and Network Coherence*
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 ## Formalization Notes
 
 Notes on statement boundary conditions encountered while formalizing `Manuscript_0521.tex` (`arXiv:2605.24479v1`, dated 2026-05-23) in Lean 4 under standard Lean axioms.

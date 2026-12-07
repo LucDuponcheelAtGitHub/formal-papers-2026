@@ -22,9 +22,9 @@ import Mathlib.Analysis.SpecialFunctions.Sqrt
 /-!
 # Appendix 5.2 (Geometry): Hong--Teo C-Metric, Principal Null Tetrad, and Shear-Free Congruence
 
-This module formalizes the geometric setup of Appendix 5.2 (`\label{CMetric}`) of Govind Menon
-and Rakshak Adhikari, *Further Results on Null and Force-free Electromagnetic Fields*,
-`arXiv:2603.14046v1` (lines 801--820):
+This module formalizes the geometric setup of Appendix 5.2 of Govind Menon and Rakshak Adhikari,
+*Further Results on Null and Force-free Electromagnetic Fields*, `arXiv:2603.14046v1`
+(lines 801--820):
 
 * The Hong--Teo C-metric `cMetric` on `cMetricDomain A M` in coordinates
   $(t, x, y, \varphi) = (p^0, p^1, p^2, p^3)$ with metric polynomials

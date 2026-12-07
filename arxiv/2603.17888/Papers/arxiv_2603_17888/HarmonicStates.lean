@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted from: A. I. Komech, E. A. Kopylova, "On single-frequency asymptotics
    for the Maxwell-Bloch equations: pure states", arXiv:2603.17888 (2026-03-30),
-   https://arxiv.org/abs/2603.17888v1. Copyright (c) 2026 A. I. Komech and
+   https://arxiv.org/abs/2603.17888v5. Copyright (c) 2026 A. I. Komech and
    E. A. Kopylova, licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/, legal code:
    https://creativecommons.org/licenses/by/4.0/legalcode), provided without
@@ -27,7 +27,7 @@ import Mathlib.MeasureTheory.Integral.IntervalIntegral.FundThmCalculus
 Formalization of Section 5 and related stereographic, population-inversion, and
 resonance results
 from A. I. Komech and E. A. Kopylova, *On single-frequency asymptotics for the Maxwell--Bloch
-equations: pure states* (`arXiv:2603.17888v1`, 2026-03-30):
+equations: pure states* (`arXiv:2603.17888v5`, 2026-03-30):
 
 1. **2D complex inner/cross products, stereographic inversion, and `PhasePoint` lifts**:
    `vecDot` and `vecCross`, `popInversionStereo` with global
@@ -87,7 +87,7 @@ equations: pure states* (`arXiv:2603.17888v1`, 2026-03-30):
 
 ## Formalization Notes
 
-- In `\label{qpp}` of `arXiv:2603.17888v1` (line 528), frequencies only exclude `Ω_k ≠ Ω`;
+- In `\label{qpp}` of `arXiv:2603.17888v5` (line 528), frequencies only exclude `Ω_k ≠ Ω`;
   a mode `Ω_k = -Ω` contributes `conj A^e_k` to `2 ⟨A^e(t) e^{i Ω t}⟩` in `\label{Apav}`,
   witnessed by `qpp_neg_freq_erratum_counterexample`.
 - In Appendix A (`\label{swp}`, line 2021), `|j(t)| ≤ ϰ = p * ω` requires `0 ≤ p`, whereas
@@ -1381,7 +1381,7 @@ theorem tripleResonance_necessary {P : MBEParams} (hp : 0 < P.p) {ωp : ℝ} (h�
     exact absurd ((avgNonResF_eq_zero_iff hp.ne' M).1 hstat) hM
 
 /-- Counterexample witnessing the missing `Ω_k ≠ -Ω` condition in `\label{qpp}` (L528) and
-L2220 of `arXiv:2603.17888v1`: for `Ω = 1` and single mode `Ω₁ = -1 ≠ Ω` with amplitude `1`,
+L2220 of `arXiv:2603.17888v5`: for `Ω = 1` and single mode `Ω₁ = -1 ≠ Ω` with amplitude `1`,
 `rawQuasiperiodicEval 1 0 ![1] ![-1] s = cos s` yields Cesàro average `1 ≠ 0` in `\label{Apav}`. -/
 theorem qpp_neg_freq_erratum_counterexample :
     ∃ (Ω : ℝ) (amps : Fin 1 → ℂ) (freqs : Fin 1 → ℝ),
@@ -1461,7 +1461,7 @@ theorem qpp_neg_freq_erratum_counterexample :
           _ ≤ ε * T := mul_le_mul_of_nonneg_left hT hε.le
 
 /-- Counterexample witnessing that `|j(t)| ≤ ϰ = p * ω` in Appendix A (line 2021 of
-`arXiv:2603.17888v1`) fails when `p < 0` (the sharp bound is `|j(t)| ≤ |p| * ω = |ϰ|`). -/
+`arXiv:2603.17888v5`) fails when `p < 0` (the sharp bound is `|j(t)| ≤ |p| * ω = |ϰ|`). -/
 theorem current_neg_p_erratum_counterexample :
     ∃ (P : MBEParams) (C₁ C₂ : ℂ),
       P.p < 0 ∧ ‖C₁‖ ^ 2 + ‖C₂‖ ^ 2 = 1 ∧

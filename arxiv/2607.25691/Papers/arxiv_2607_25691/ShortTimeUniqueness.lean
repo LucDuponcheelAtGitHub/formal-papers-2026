@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
 Adapted (AI-generated Lean 4 formalization) from: Yuerong Bian, Xu Xu,
 "Combinatorial Yamabe flow on infinitely triangulated hyperbolic surfaces",
-arXiv:2607.25691 (v1), https://arxiv.org/abs/2607.25691v1. Original paper copyright (c) 2026
+arXiv:2607.25691 (v2), https://arxiv.org/abs/2607.25691v2. Original paper copyright (c) 2026
 Yuerong Bian, Xu Xu, licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/),
 provided without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
 Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
@@ -22,7 +22,7 @@ import Mathlib.MeasureTheory.Integral.IntervalIntegral.FundThmCalculus
 
 Formalizes Section 4 (*Uniqueness of the Hyperbolic Combinatorial Yamabe Flow*, lines 661–889) and
 the short-time uniqueness theorem (`\label{thm:uq}`, lines 212–224) of Yuerong Bian and Xu Xu,
-*Combinatorial Yamabe flow on infinitely triangulated hyperbolic surfaces*, `arXiv:2607.25691v1`.
+*Combinatorial Yamabe flow on infinitely triangulated hyperbolic surfaces*, `arXiv:2607.25691v2`.
 
 Combining the variational formulas for hyperbolic angles and combinatorial curvature, the uniform
 persistence of angle lower bounds under bounded conformal deformations, and uniform cotangent bounds
@@ -49,7 +49,7 @@ solutions to the hyperbolic combinatorial Yamabe flow via the integral Grönwall
 ## Source correspondence
 
 Corresponds to Yuerong Bian and Xu Xu, *Combinatorial Yamabe flow on infinitely triangulated
-hyperbolic surfaces*, `arXiv:2607.25691v1`:
+hyperbolic surfaces*, `arXiv:2607.25691v2`:
 - Section 4, integral Grönwall inequality (lines 675–682):
   `eq_zero_of_le_mul_integral_Icc`.
 - Section 4, off-diagonal, diagonal, and $\ell^1$ row-sum curvature derivative estimates

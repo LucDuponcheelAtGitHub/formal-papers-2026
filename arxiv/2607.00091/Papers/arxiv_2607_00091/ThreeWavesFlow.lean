@@ -37,22 +37,27 @@ $\mathbb{R}^6$ (`Papers.arxiv_2607_00091.ThreeWaves`) under standard Lean axioms
    ODE (`eq:triad_complex_2`) with the 6-dimensional real polynomial system (`eq:triad_real_2`)
    both pointwise on derivatives (`triad_complex_iff_real`) and along curves
    (`triad_complex_ode_iff_real_ode`).
-2. **Completeness and global flow**: Using the coercive quadratic first integral
-   $G_\kappa(z) = I_{13}^\kappa(z) + I_{23}^\kappa(z)$, the three-wave polynomial vector field is
-   complete for every positive coupling parameter vector $\kappa \in (0, \infty)^3$
-   (`triad_isCompleteVectorField`), inducing the global flow `triadFlow` on $\mathbb{R}^6$ that
-   leaves every spectral band $K_\kappa$ invariant (`mapsTo_triadFlow_band`).
+2. **Completeness and global flow**: Using a coercive linear combination
+   $c_1 I_{13}^\kappa(z) + c_2 I_{23}^\kappa(z)$ of the Manley–Rowe first integrals, the
+   three-wave polynomial vector field is complete for every coupling parameter
+   $\kappa \in \mathbb{R}^3$ in the six non-explosive nonzero octants ($\kappa_i \ne 0$ and
+   $\kappa_0 \kappa_2 > 0 \lor \kappa_1 \kappa_2 > 0$) (`triad_isCompleteVectorField`), inducing
+   the global flow `triadFlow` on $\mathbb{R}^6$ that leaves every spectral band $K_\kappa$
+   invariant (`mapsTo_triadFlow_band`). Conversely, `triad_blowup_explosive_octant` exhibits an
+   explicit finite-time blowup solution at $\kappa = (1, 1, -1)$.
 3. **Liouville Lebesgue-measure preservation**: Combining the zero-divergence identity
    `triad_divergence_zero` with Liouville's theorem
    (`ODE.measurePreserving_flow_pi_of_divergence_eq_zero`), the three-wave flow preserves
-   6-dimensional Lebesgue measure (`triad_measurePreserving`), completing Proposition
-   `prop:triad_basic_2`.
-4. **Band volume positivity and `ConservativePolyODESystem 6` instantiation**: For admissible band
-   parameters $0 < a_1 < b_1$, $0 < a_2 < b_2$, and $\delta < \max(b_1 - a_2, b_2 - a_1)$, the
-   compact band $K_\kappa$ has strictly positive finite Lebesgue measure (`triad_band_volume_pos`),
-   yielding the full conservative polynomial ODE system instance `triadConservativeSystem` equipped
-   with normalized Lebesgue measure on $K_\kappa$, together with the concrete non-degenerate 6D
-   witness `triadTestConservativeSystem` at $(z_*, \kappa^0)$.
+   6-dimensional Lebesgue measure (`triad_measurePreserving`) on all six non-explosive octants,
+   completing Proposition `prop:triad_basic_2`.
+4. **Band volume positivity and `ConservativePolyODESystem 6` instantiation**: On the three
+   non-explosive octants with $\kappa_2 > 0$ and $\kappa_0 > 0 \lor \kappa_1 > 0$ (i.e. $(+,+,+)$,
+   $(-,+,+)$, and $(+,-,+)$), for admissible band parameters $0 < a_1 < b_1$, $0 < a_2 < b_2$, and
+   $\delta > 0$ satisfying the sharp octant gap condition, the compact band $K_\kappa$ has
+   strictly positive finite Lebesgue measure (`triad_band_volume_pos`), yielding the full
+   conservative polynomial ODE system instance `triadConservativeSystem` equipped with normalized
+   Lebesgue measure on $K_\kappa$, together with the concrete non-degenerate 6D witness
+   `triadTestConservativeSystem` at $(z_*, \kappa^0)$.
 5. **Generic parametric nondegeneracy**: Expressing `triadPolyField` as a linearly parameterized
    polynomial family in $\kappa \in \mathbb{R}^3$ and combining `param_nondegeneracy` with
    `triad_test_point_nondegenerate` proves that the degenerate parameter locus
@@ -66,13 +71,15 @@ $\mathbb{R}^6$ (`Papers.arxiv_2607_00091.ThreeWaves`) under standard Lean axioms
   between the complex three-wave ODE (`eq:triad_complex_2`) and the real 6D polynomial ODE
   (`eq:triad_real_2`).
 - `Papers.arxiv_2607_00091.triad_isCompleteVectorField`: completeness of the three-wave vector
-  field on $\mathbb{R}^6$ for positive $\kappa$.
+  field on $\mathbb{R}^6$ across all six non-explosive nonzero octants.
+- `Papers.arxiv_2607_00091.triad_blowup_explosive_octant`: finite-time blowup witness at
+  $\kappa = (1, 1, -1)$ showing completeness fails in explosive octants.
 - `Papers.arxiv_2607_00091.triadFlow`: global flow of the three-wave system on $\mathbb{R}^6$,
   with group, continuity, ODE, conservation, and band-invariance lemmas.
 - `Papers.arxiv_2607_00091.triad_measurePreserving`: 6-dimensional Lebesgue measure preservation
   of `triadFlow` via Liouville's theorem.
 - `Papers.arxiv_2607_00091.triad_band_volume_pos`: strict positivity and finiteness of the
-  Lebesgue volume of the spectral band $K_\kappa$.
+  Lebesgue volume of the spectral band $K_\kappa$ across $(+,+,+)$, $(-,+,+)$, and $(+,-,+)$.
 - `Papers.arxiv_2607_00091.triadConservativeSystem`: instantiation of
   `ConservativePolyODESystem 6` on the three-wave band $K_\kappa$ with normalized Lebesgue measure.
 - `Papers.arxiv_2607_00091.triadTestConservativeSystem`: concrete non-degenerate 6D instance at
@@ -82,21 +89,26 @@ $\mathbb{R}^6$ (`Papers.arxiv_2607_00091.ThreeWaves`) under standard Lean axioms
 
 ## Source correspondence
 
-Corresponds to `main_34_.tex` (Sections `\label{sec:triad_model_2}`
-and `\label{sec:triad_application_2}`):
+Corresponds to `main_34_.tex` (Section 5 and Subsection 5.1):
 
-- `\label{eq:triad_complex_2}`, `\label{eq:triad_real_2}`: `triad_complex_iff_real`,
+- Eqs. (7)–(8): `triad_complex_iff_real`,
   `triad_complex_ode_iff_real_ode`.
-- `\label{prop:triad_basic_2}`: `triad_isCompleteVectorField`, `triadFlow`,
-  `triad_measurePreserving`.
-- `\label{eq:triad_band_2}`, `\label{ass:main_2}`: `mapsTo_triadFlow_band`,
+- Proposition 6: `triad_isCompleteVectorField`, `triadFlow`,
+  `triad_measurePreserving`, `triad_blowup_explosive_octant`.
+- Eq. (10), Assumption 2: `mapsTo_triadFlow_band`,
   `triad_band_volume_pos`, `triadConservativeSystem`, `triadTestConservativeSystem`.
-- `\label{sec:triad_application_2}` (application of `\label{prop:param_nondegeneracy_2}`):
+- Subsection 5.1 (application of Proposition 3):
   `triad_param_nondegeneracy`.
 
 ## Formalization Notes
 
-None.
+- Global completeness and Lebesgue-measure preservation (`triad_isCompleteVectorField`,
+  `triadFlow`, `triad_measurePreserving`) are established on all six non-explosive nonzero octants
+  ($\kappa_i \ne 0$ and $\kappa_0 \kappa_2 > 0 \lor \kappa_1 \kappa_2 > 0$); the remaining
+  mixed-sign octants $(+,+,-)$ and $(-,-,+)$ admit finite-time blowup
+  (`triad_blowup_explosive_octant`).
+- Band compactness, positive volume, and `triadConservativeSystem` cover all three non-explosive
+  octants $(+,+,+)$, $(-,+,+)$, and $(+,-,+)$ where $K_\kappa$ can be nonempty.
 -/
 
 public section
@@ -276,14 +288,86 @@ private lemma contDiff_triadVecField (κ : Fin 3 → ℝ) :
     ContDiff ℝ 1 (polyVecFieldEval (triadPolyField κ)) :=
   contDiff_pi.mpr fun i ↦ contDiff_eval_mvPolynomial (triadPolyField κ i)
 
+private noncomputable def triadEnergyCoeffs (κ : Fin 3 → ℝ) : ℝ × ℝ :=
+  if 0 < κ 2 then
+    if 0 < κ 0 ∧ 0 < κ 1 then (1, 1)
+    else if 0 < κ 1 then (-1, 2)
+    else (2, -1)
+  else
+    if κ 0 < 0 ∧ κ 1 < 0 then (-1, -1)
+    else if κ 1 < 0 then (1, -2)
+    else (-2, 1)
+
 private noncomputable def triadEnergy (κ : Fin 3 → ℝ) (z : Fin 6 → ℝ) : ℝ :=
-  triadIntegral13 κ z + triadIntegral23 κ z
+  (triadEnergyCoeffs κ).1 * triadIntegral13 κ z +
+    (triadEnergyCoeffs κ).2 * triadIntegral23 κ z
+
+private lemma triadEnergyCoeffs_pos {κ : Fin 3 → ℝ}
+    (hκ0 : κ 0 ≠ 0) (hκ1 : κ 1 ≠ 0) (hκ2 : κ 2 ≠ 0)
+    (hsign : 0 < κ 0 * κ 2 ∨ 0 < κ 1 * κ 2) :
+    0 < (triadEnergyCoeffs κ).1 / κ 0 ∧
+      0 < (triadEnergyCoeffs κ).2 / κ 1 ∧
+      0 < ((triadEnergyCoeffs κ).1 + (triadEnergyCoeffs κ).2) / κ 2 := by
+  dsimp only [triadEnergyCoeffs]
+  rcases lt_or_gt_of_ne hκ2 with h2neg | h2pos
+  · have hnot2 : ¬ 0 < κ 2 := not_lt.mpr h2neg.le
+    simp only [hnot2, ↓reduceIte]
+    have h01 : κ 0 < 0 ∨ κ 1 < 0 := by
+      rcases hsign with h | h
+      · exact Or.inl (by nlinarith)
+      · exact Or.inr (by nlinarith)
+    by_cases hboth : κ 0 < 0 ∧ κ 1 < 0
+    · simp only [hboth, ↓reduceIte]
+      refine ⟨div_pos_of_neg_of_neg (by norm_num) hboth.1,
+        div_pos_of_neg_of_neg (by norm_num) hboth.2,
+        div_pos_of_neg_of_neg (by norm_num) h2neg⟩
+    · simp only [hboth, ↓reduceIte]
+      by_cases h1 : κ 1 < 0
+      · simp only [h1, ↓reduceIte]
+        have h0 : 0 < κ 0 := lt_of_le_of_ne (not_lt.mp fun h0' ↦ hboth ⟨h0', h1⟩) hκ0.symm
+        refine ⟨div_pos (by norm_num) h0, div_pos_of_neg_of_neg (by norm_num) h1,
+          div_pos_of_neg_of_neg (by norm_num) h2neg⟩
+      · simp only [h1, ↓reduceIte]
+        have h0 : κ 0 < 0 := h01.resolve_right h1
+        have h1pos : 0 < κ 1 := lt_of_le_of_ne (not_lt.mp h1) hκ1.symm
+        refine ⟨div_pos_of_neg_of_neg (by norm_num) h0, div_pos (by norm_num) h1pos,
+          div_pos_of_neg_of_neg (by norm_num) h2neg⟩
+  · simp only [h2pos, ↓reduceIte]
+    have h01 : 0 < κ 0 ∨ 0 < κ 1 := by
+      rcases hsign with h | h
+      · exact Or.inl (by nlinarith)
+      · exact Or.inr (by nlinarith)
+    by_cases hboth : 0 < κ 0 ∧ 0 < κ 1
+    · simp only [hboth, ↓reduceIte]
+      refine ⟨div_pos (by norm_num) hboth.1, div_pos (by norm_num) hboth.2,
+        div_pos (by norm_num) h2pos⟩
+    · simp only [hboth, ↓reduceIte]
+      by_cases h1 : 0 < κ 1
+      · simp only [h1, ↓reduceIte]
+        have h0 : κ 0 < 0 := lt_of_le_of_ne (not_lt.mp fun h0' ↦ hboth ⟨h0', h1⟩) hκ0
+        refine ⟨div_pos_of_neg_of_neg (by norm_num) h0, div_pos (by norm_num) h1,
+          div_pos (by norm_num) h2pos⟩
+      · simp only [h1, ↓reduceIte]
+        have h0 : 0 < κ 0 := h01.resolve_right h1
+        have h1neg : κ 1 < 0 := lt_of_le_of_ne (not_lt.mp h1) hκ1
+        refine ⟨div_pos (by norm_num) h0, div_pos_of_neg_of_neg (by norm_num) h1neg,
+          div_pos (by norm_num) h2pos⟩
+
+private lemma triadEnergy_eq (κ : Fin 3 → ℝ) (z : Fin 6 → ℝ) :
+    triadEnergy κ z =
+      ((triadEnergyCoeffs κ).1 / κ 0) * (z 0 ^ 2 + z 1 ^ 2) +
+        ((triadEnergyCoeffs κ).2 / κ 1) * (z 2 ^ 2 + z 3 ^ 2) +
+        (((triadEnergyCoeffs κ).1 + (triadEnergyCoeffs κ).2) / κ 2) * (z 4 ^ 2 + z 5 ^ 2) := by
+  dsimp only [triadEnergy]
+  rw [triadIntegral13_def, triadIntegral23_def]
+  ring
 
 private lemma triadEnergy_nonneg {κ : Fin 3 → ℝ}
-    (hκ0 : 0 < κ 0) (hκ1 : 0 < κ 1) (hκ2 : 0 < κ 2) (z : Fin 6 → ℝ) :
+    (hκ0 : κ 0 ≠ 0) (hκ1 : κ 1 ≠ 0) (hκ2 : κ 2 ≠ 0)
+    (hsign : 0 < κ 0 * κ 2 ∨ 0 < κ 1 * κ 2) (z : Fin 6 → ℝ) :
     0 ≤ triadEnergy κ z := by
-  unfold triadEnergy
-  rw [triadIntegral13_def, triadIntegral23_def]
+  obtain ⟨hc0, hc1, hc2⟩ := triadEnergyCoeffs_pos hκ0 hκ1 hκ2 hsign
+  rw [triadEnergy_eq]
   positivity
 
 private lemma differentiable_triadEnergy (κ : Fin 3 → ℝ) :
@@ -304,10 +388,10 @@ private lemma differentiable_triadEnergy (κ : Fin 3 → ℝ) :
     rw [h]
     exact ((((differentiable_apply 2).pow 2).add ((differentiable_apply 3).pow 2)).mul_const _).add
       ((((differentiable_apply 4).pow 2).add ((differentiable_apply 5).pow 2)).mul_const _)
-  exact h13.add h23
+  exact (h13.const_mul _).add (h23.const_mul _)
 
 private lemma fderiv_triadEnergy_vecField {κ : Fin 3 → ℝ}
-    (hκ0 : 0 < κ 0) (hκ1 : 0 < κ 1) (hκ2 : 0 < κ 2) (z : Fin 6 → ℝ) :
+    (hκ0 : κ 0 ≠ 0) (hκ1 : κ 1 ≠ 0) (hκ2 : κ 2 ≠ 0) (z : Fin 6 → ℝ) :
     fderiv ℝ (triadEnergy κ) z (polyVecFieldEval (triadPolyField κ) z) = 0 := by
   have hp : ∀ i : Fin 6, HasFDerivAt (fun y : Fin 6 → ℝ ↦ y i ^ 2)
       (((2 : ℕ) • z i ^ (2 - 1)) •
@@ -345,71 +429,98 @@ private lemma fderiv_triadEnergy_vecField {κ : Fin 3 → ℝ}
     rw [triadIntegral23_def]
     simp only [Pi.smul_apply, smul_eq_mul, div_eq_mul_inv]
     ring
-  have hE : triadEnergy κ = fun y ↦ triadIntegral13 κ y + triadIntegral23 κ y := rfl
-  rw [hE, (h13.fun_add h23).fderiv]
-  simp only [add_apply, smul_apply, ContinuousLinearMap.proj_apply,
-    nsmul_eq_mul, Nat.cast_ofNat, smul_eq_mul, polyVecFieldEval_apply, triadPolyField_zero,
-    triadPolyField_one, triadPolyField_two, triadPolyField_three, triadPolyField_four,
-    triadPolyField_five, map_mul, map_sub, map_add, map_neg, MvPolynomial.eval_C,
-    MvPolynomial.eval_X]
-  field_simp [hκ0.ne', hκ1.ne', hκ2.ne']
+  have hED : HasFDerivAt (triadEnergy κ)
+      ((triadEnergyCoeffs κ).1 •
+          ((κ 0)⁻¹ • (((2 : ℕ) • z 0 ^ (2 - 1)) •
+              ContinuousLinearMap.proj (R := ℝ) (φ := fun _ : Fin 6 ↦ ℝ) 0 +
+            ((2 : ℕ) • z 1 ^ (2 - 1)) •
+              ContinuousLinearMap.proj (R := ℝ) (φ := fun _ : Fin 6 ↦ ℝ) 1) +
+            (κ 2)⁻¹ • (((2 : ℕ) • z 4 ^ (2 - 1)) •
+              ContinuousLinearMap.proj (R := ℝ) (φ := fun _ : Fin 6 ↦ ℝ) 4 +
+            ((2 : ℕ) • z 5 ^ (2 - 1)) •
+              ContinuousLinearMap.proj (R := ℝ) (φ := fun _ : Fin 6 ↦ ℝ) 5)) +
+        (triadEnergyCoeffs κ).2 •
+          ((κ 1)⁻¹ • (((2 : ℕ) • z 2 ^ (2 - 1)) •
+              ContinuousLinearMap.proj (R := ℝ) (φ := fun _ : Fin 6 ↦ ℝ) 2 +
+            ((2 : ℕ) • z 3 ^ (2 - 1)) •
+              ContinuousLinearMap.proj (R := ℝ) (φ := fun _ : Fin 6 ↦ ℝ) 3) +
+            (κ 2)⁻¹ • (((2 : ℕ) • z 4 ^ (2 - 1)) •
+              ContinuousLinearMap.proj (R := ℝ) (φ := fun _ : Fin 6 ↦ ℝ) 4 +
+            ((2 : ℕ) • z 5 ^ (2 - 1)) •
+              ContinuousLinearMap.proj (R := ℝ) (φ := fun _ : Fin 6 ↦ ℝ) 5))) z := by
+    have hraw := (h13.const_smul (triadEnergyCoeffs κ).1).fun_add
+      (h23.const_smul (triadEnergyCoeffs κ).2)
+    convert hraw using 1
+    ext y
+    simp [triadEnergy, smul_eq_mul]
+  rw [hED.fderiv]
+  simp only [add_apply, smul_apply,
+    ContinuousLinearMap.proj_apply, nsmul_eq_mul, Nat.cast_ofNat, smul_eq_mul,
+    polyVecFieldEval_apply, triadPolyField_zero, triadPolyField_one, triadPolyField_two,
+    triadPolyField_three, triadPolyField_four, triadPolyField_five, map_mul, map_sub,
+    map_add, map_neg, MvPolynomial.eval_C, MvPolynomial.eval_X]
+  field_simp [hκ0, hκ1, hκ2]
   ring
 
+private noncomputable def triadEnergyLowerCoeff (κ : Fin 3 → ℝ) : ℝ :=
+  min ((triadEnergyCoeffs κ).1 / κ 0)
+    (min ((triadEnergyCoeffs κ).2 / κ 1)
+      (((triadEnergyCoeffs κ).1 + (triadEnergyCoeffs κ).2) / κ 2))
+
+private lemma triadEnergyLowerCoeff_pos {κ : Fin 3 → ℝ}
+    (hκ0 : κ 0 ≠ 0) (hκ1 : κ 1 ≠ 0) (hκ2 : κ 2 ≠ 0)
+    (hsign : 0 < κ 0 * κ 2 ∨ 0 < κ 1 * κ 2) :
+    0 < triadEnergyLowerCoeff κ := by
+  obtain ⟨hc0, hc1, hc2⟩ := triadEnergyCoeffs_pos hκ0 hκ1 hκ2 hsign
+  exact lt_min hc0 (lt_min hc1 hc2)
+
 private lemma triadEnergy_coercive {κ : Fin 3 → ℝ}
-    (hκ0 : 0 < κ 0) (hκ1 : 0 < κ 1) (hκ2 : 0 < κ 2) (z : Fin 6 → ℝ) :
-    min (1 / κ 0) (min (1 / κ 1) (2 / κ 2)) * ‖z‖ ^ 2 ≤ triadEnergy κ z := by
-  set c : ℝ := min (1 / κ 0) (min (1 / κ 1) (2 / κ 2))
-  have hc_pos : 0 < c := by
-    refine lt_min (one_div_pos.mpr hκ0) (lt_min (one_div_pos.mpr hκ1) ?_)
-    positivity
-  have hG_nn : 0 ≤ triadEnergy κ z := triadEnergy_nonneg hκ0 hκ1 hκ2 z
+    (hκ0 : κ 0 ≠ 0) (hκ1 : κ 1 ≠ 0) (hκ2 : κ 2 ≠ 0)
+    (hsign : 0 < κ 0 * κ 2 ∨ 0 < κ 1 * κ 2) (z : Fin 6 → ℝ) :
+    triadEnergyLowerCoeff κ * ‖z‖ ^ 2 ≤ triadEnergy κ z := by
+  set c : ℝ := triadEnergyLowerCoeff κ
+  have hc_pos : 0 < c := triadEnergyLowerCoeff_pos hκ0 hκ1 hκ2 hsign
+  have hG_nn : 0 ≤ triadEnergy κ z := triadEnergy_nonneg hκ0 hκ1 hκ2 hsign z
+  obtain ⟨hc0, hc1, hc2⟩ := triadEnergyCoeffs_pos hκ0 hκ1 hκ2 hsign
   have hcoord : ∀ i : Fin 6, c * z i ^ 2 ≤ triadEnergy κ z := by
     intro i
-    have h0 : 0 ≤ z 0 ^ 2 / κ 0 := by positivity
-    have h1 : 0 ≤ z 1 ^ 2 / κ 0 := by positivity
-    have h2 : 0 ≤ z 2 ^ 2 / κ 1 := by positivity
-    have h3 : 0 ≤ z 3 ^ 2 / κ 1 := by positivity
-    have h4 : 0 ≤ z 4 ^ 2 / κ 2 := by positivity
-    have h5 : 0 ≤ z 5 ^ 2 / κ 2 := by positivity
-    have hG_eq : triadEnergy κ z =
-        z 0 ^ 2 / κ 0 + z 1 ^ 2 / κ 0 + z 2 ^ 2 / κ 1 + z 3 ^ 2 / κ 1 +
-          2 * (z 4 ^ 2 / κ 2) + 2 * (z 5 ^ 2 / κ 2) := by
-      unfold triadEnergy
-      rw [triadIntegral13_def, triadIntegral23_def]
-      ring
-    rw [hG_eq]
+    rw [triadEnergy_eq]
+    have h0 : 0 ≤ (triadEnergyCoeffs κ).1 / κ 0 * z 0 ^ 2 := mul_nonneg hc0.le (sq_nonneg _)
+    have h1 : 0 ≤ (triadEnergyCoeffs κ).1 / κ 0 * z 1 ^ 2 := mul_nonneg hc0.le (sq_nonneg _)
+    have h2 : 0 ≤ (triadEnergyCoeffs κ).2 / κ 1 * z 2 ^ 2 := mul_nonneg hc1.le (sq_nonneg _)
+    have h3 : 0 ≤ (triadEnergyCoeffs κ).2 / κ 1 * z 3 ^ 2 := mul_nonneg hc1.le (sq_nonneg _)
+    have h4 : 0 ≤ ((triadEnergyCoeffs κ).1 + (triadEnergyCoeffs κ).2) / κ 2 * z 4 ^ 2 :=
+      mul_nonneg hc2.le (sq_nonneg _)
+    have h5 : 0 ≤ ((triadEnergyCoeffs κ).1 + (triadEnergyCoeffs κ).2) / κ 2 * z 5 ^ 2 :=
+      mul_nonneg hc2.le (sq_nonneg _)
+    have hsplit : (triadEnergyCoeffs κ).1 / κ 0 * (z 0 ^ 2 + z 1 ^ 2) +
+        (triadEnergyCoeffs κ).2 / κ 1 * (z 2 ^ 2 + z 3 ^ 2) +
+        ((triadEnergyCoeffs κ).1 + (triadEnergyCoeffs κ).2) / κ 2 * (z 4 ^ 2 + z 5 ^ 2) =
+        (triadEnergyCoeffs κ).1 / κ 0 * z 0 ^ 2 + (triadEnergyCoeffs κ).1 / κ 0 * z 1 ^ 2 +
+        (triadEnergyCoeffs κ).2 / κ 1 * z 2 ^ 2 + (triadEnergyCoeffs κ).2 / κ 1 * z 3 ^ 2 +
+        ((triadEnergyCoeffs κ).1 + (triadEnergyCoeffs κ).2) / κ 2 * z 4 ^ 2 +
+        ((triadEnergyCoeffs κ).1 + (triadEnergyCoeffs κ).2) / κ 2 * z 5 ^ 2 := by ring
+    rw [hsplit]
     induction i using fin6_cases
-    · have hle : c ≤ 1 / κ 0 := min_le_left _ _
-      have hmul : c * z 0 ^ 2 ≤ (1 / κ 0) * z 0 ^ 2 :=
-        mul_le_mul_of_nonneg_right hle (sq_nonneg _)
-      rw [one_div_mul_eq_div] at hmul
+    · have hle : c ≤ (triadEnergyCoeffs κ).1 / κ 0 := min_le_left _ _
+      have hmul := mul_le_mul_of_nonneg_right hle (sq_nonneg (z 0))
       linarith
-    · have hle : c ≤ 1 / κ 0 := min_le_left _ _
-      have hmul : c * z 1 ^ 2 ≤ (1 / κ 0) * z 1 ^ 2 :=
-        mul_le_mul_of_nonneg_right hle (sq_nonneg _)
-      rw [one_div_mul_eq_div] at hmul
+    · have hle : c ≤ (triadEnergyCoeffs κ).1 / κ 0 := min_le_left _ _
+      have hmul := mul_le_mul_of_nonneg_right hle (sq_nonneg (z 1))
       linarith
-    · have hle : c ≤ 1 / κ 1 := (min_le_right _ _).trans (min_le_left _ _)
-      have hmul : c * z 2 ^ 2 ≤ (1 / κ 1) * z 2 ^ 2 :=
-        mul_le_mul_of_nonneg_right hle (sq_nonneg _)
-      rw [one_div_mul_eq_div] at hmul
+    · have hle : c ≤ (triadEnergyCoeffs κ).2 / κ 1 := (min_le_right _ _).trans (min_le_left _ _)
+      have hmul := mul_le_mul_of_nonneg_right hle (sq_nonneg (z 2))
       linarith
-    · have hle : c ≤ 1 / κ 1 := (min_le_right _ _).trans (min_le_left _ _)
-      have hmul : c * z 3 ^ 2 ≤ (1 / κ 1) * z 3 ^ 2 :=
-        mul_le_mul_of_nonneg_right hle (sq_nonneg _)
-      rw [one_div_mul_eq_div] at hmul
+    · have hle : c ≤ (triadEnergyCoeffs κ).2 / κ 1 := (min_le_right _ _).trans (min_le_left _ _)
+      have hmul := mul_le_mul_of_nonneg_right hle (sq_nonneg (z 3))
       linarith
-    · have hle : c ≤ 2 / κ 2 := (min_le_right _ _).trans (min_le_right _ _)
-      have hmul : c * z 4 ^ 2 ≤ (2 / κ 2) * z 4 ^ 2 :=
-        mul_le_mul_of_nonneg_right hle (sq_nonneg _)
-      have hrewrite : (2 / κ 2) * z 4 ^ 2 = 2 * (z 4 ^ 2 / κ 2) := by ring
-      rw [hrewrite] at hmul
+    · have hle : c ≤ ((triadEnergyCoeffs κ).1 + (triadEnergyCoeffs κ).2) / κ 2 :=
+        (min_le_right _ _).trans (min_le_right _ _)
+      have hmul := mul_le_mul_of_nonneg_right hle (sq_nonneg (z 4))
       linarith
-    · have hle : c ≤ 2 / κ 2 := (min_le_right _ _).trans (min_le_right _ _)
-      have hmul : c * z 5 ^ 2 ≤ (2 / κ 2) * z 5 ^ 2 :=
-        mul_le_mul_of_nonneg_right hle (sq_nonneg _)
-      have hrewrite : (2 / κ 2) * z 5 ^ 2 = 2 * (z 5 ^ 2 / κ 2) := by ring
-      rw [hrewrite] at hmul
+    · have hle : c ≤ ((triadEnergyCoeffs κ).1 + (triadEnergyCoeffs κ).2) / κ 2 :=
+        (min_le_right _ _).trans (min_le_right _ _)
+      have hmul := mul_le_mul_of_nonneg_right hle (sq_nonneg (z 5))
       linarith
   have hnorm_le : ‖z‖ ≤ Real.sqrt (triadEnergy κ z / c) := by
     refine (pi_norm_le_iff_of_nonneg (Real.sqrt_nonneg _)).mpr fun i ↦ ?_
@@ -425,14 +536,13 @@ private lemma triadEnergy_coercive {κ : Fin 3 → ℝ}
   exact hsq
 
 private lemma isProperMap_triadEnergy {κ : Fin 3 → ℝ}
-    (hκ0 : 0 < κ 0) (hκ1 : 0 < κ 1) (hκ2 : 0 < κ 2) :
+    (hκ0 : κ 0 ≠ 0) (hκ1 : κ 1 ≠ 0) (hκ2 : κ 2 ≠ 0)
+    (hsign : 0 < κ 0 * κ 2 ∨ 0 < κ 1 * κ 2) :
     IsProperMap (triadEnergy κ) := by
   have hcont : Continuous (triadEnergy κ) := (differentiable_triadEnergy κ).continuous
   refine isProperMap_iff_tendsto_cocompact.mpr ⟨hcont, ?_⟩
-  set c : ℝ := min (1 / κ 0) (min (1 / κ 1) (2 / κ 2))
-  have hc_pos : 0 < c := by
-    refine lt_min (one_div_pos.mpr hκ0) (lt_min (one_div_pos.mpr hκ1) ?_)
-    positivity
+  set c : ℝ := triadEnergyLowerCoeff κ
+  have hc_pos : 0 < c := triadEnergyLowerCoeff_pos hκ0 hκ1 hκ2 hsign
   refine Filter.tendsto_cocompact_cocompact_of_norm fun ε ↦ ?_
   refine ⟨Real.sqrt (max ε 0 / c), fun z hz ↦ ?_⟩
   have hsq_lt : max ε 0 / c < ‖z‖ ^ 2 := by
@@ -442,105 +552,161 @@ private lemma isProperMap_triadEnergy {κ : Fin 3 → ℝ}
   have hlt_G : max ε 0 < triadEnergy κ z := by
     have hmul : max ε 0 < c * ‖z‖ ^ 2 := by
       rwa [div_lt_iff₀ hc_pos, mul_comm] at hsq_lt
-    exact lt_of_lt_of_le hmul (triadEnergy_coercive hκ0 hκ1 hκ2 z)
-  rw [Real.norm_of_nonneg (triadEnergy_nonneg hκ0 hκ1 hκ2 z)]
+    exact lt_of_lt_of_le hmul (triadEnergy_coercive hκ0 hκ1 hκ2 hsign z)
+  rw [Real.norm_of_nonneg (triadEnergy_nonneg hκ0 hκ1 hκ2 hsign z)]
   exact lt_of_le_of_lt (le_max_left ε 0) hlt_G
 
-/-- **Completeness of the three-wave vector field** (`prop:triad_basic_2`): for positive coupling
-parameters $\kappa_0, \kappa_1, \kappa_2 > 0$, the coercive Manley–Rowe energy
-$I_{13}^\kappa + I_{23}^\kappa$ is a proper differentiable first integral, so the real three-wave
-polynomial vector field on $\mathbb{R}^6$ is complete. -/
+/-- **Completeness of the three-wave vector field** (`prop:triad_basic_2`): for any coupling
+parameters $\kappa_0, \kappa_1, \kappa_2 \ne 0$ in the six non-explosive octants
+($\kappa_0 \kappa_2 > 0 \lor \kappa_1 \kappa_2 > 0$), a suitable linear combination of the
+Manley–Rowe invariants $I_{13}^\kappa, I_{23}^\kappa$ is a proper differentiable first integral,
+so the real three-wave polynomial vector field on $\mathbb{R}^6$ is complete. -/
 theorem triad_isCompleteVectorField {κ : Fin 3 → ℝ}
-    (hκ0 : 0 < κ 0) (hκ1 : 0 < κ 1) (hκ2 : 0 < κ 2) :
+    (hκ0 : κ 0 ≠ 0) (hκ1 : κ 1 ≠ 0) (hκ2 : κ 2 ≠ 0)
+    (hsign : 0 < κ 0 * κ 2 ∨ 0 < κ 1 * κ 2) :
     TauCeti.IsCompleteVectorField (I := 𝓘(ℝ, Fin 6 → ℝ))
       (polyVecFieldEval (triadPolyField κ)) :=
   ODE.isCompleteVectorField_of_proper_firstIntegral
     (contDiff_triadVecField κ)
-    (isProperMap_triadEnergy hκ0 hκ1 hκ2)
+    (isProperMap_triadEnergy hκ0 hκ1 hκ2 hsign)
     (differentiable_triadEnergy κ)
     (fderiv_triadEnergy_vecField hκ0 hκ1 hκ2)
 
+/-- **Finite-time blowup in the explosive octant** $\kappa = (1, 1, -1)$: the explicit curve
+$z(t) = ((1 - t)^{-1}, 0, (1 - t)^{-1}, 0, 0, (1 - t)^{-1})$ solves the real three-wave ODE on
+$(-\infty, 1)$ and satisfies $\|z(t)\| \to \infty$ as $t \uparrow 1$, so global completeness fails
+outside the non-explosive octants (`prop:triad_basic_2`). -/
+theorem triad_blowup_explosive_octant :
+    let κ : Fin 3 → ℝ := ![1, 1, -1]
+    let z : ℝ → Fin 6 → ℝ := fun t ↦ ![(1 - t)⁻¹, 0, (1 - t)⁻¹, 0, 0, (1 - t)⁻¹]
+    (∀ t < (1 : ℝ), HasDerivAt z (polyVecFieldEval (triadPolyField κ) (z t)) t) ∧
+      Tendsto (fun t ↦ ‖z t‖) (𝓝[<] (1 : ℝ)) atTop := by
+  intro κ z
+  refine ⟨fun t ht ↦ ?_, ?_⟩
+  · have hne : 1 - t ≠ 0 := sub_ne_zero.mpr ht.ne'
+    have hinv : HasDerivAt (fun s : ℝ ↦ (1 - s)⁻¹) ((1 - t)⁻¹ ^ 2) t := by
+      have hlin : HasDerivAt (fun s : ℝ ↦ 1 - s) (-1) t :=
+        ((hasDerivAt_const t (1 : ℝ)).fun_sub (hasDerivAt_id t)).congr_deriv (by norm_num)
+      convert hlin.inv hne using 1
+      field_simp [hne]
+    have hpi : HasDerivAt z
+        ![(1 - t)⁻¹ ^ 2, 0, (1 - t)⁻¹ ^ 2, 0, 0, (1 - t)⁻¹ ^ 2] t := by
+      rw [hasDerivAt_pi]
+      intro i
+      induction i using fin6_cases
+      · simpa [z] using hinv
+      · simpa [z] using hasDerivAt_const t (0 : ℝ)
+      · simpa [z] using hinv
+      · simpa [z] using hasDerivAt_const t (0 : ℝ)
+      · simpa [z] using hasDerivAt_const t (0 : ℝ)
+      · simpa [z] using hinv
+    convert hpi using 1
+    ext i
+    induction i using fin6_cases <;>
+      simp [κ, z, polyVecFieldEval_apply, triadPolyField_zero, triadPolyField_one,
+        triadPolyField_two, triadPolyField_three, triadPolyField_four, triadPolyField_five, sq]
+  · have htend : Tendsto (fun t : ℝ ↦ (1 - t)⁻¹) (𝓝[<] (1 : ℝ)) atTop := by
+      refine tendsto_inv_nhdsGT_zero.comp ?_
+      refine tendsto_nhdsWithin_of_tendsto_nhds_of_eventually_within _
+        ((continuous_const.sub continuous_id).continuousAt.tendsto.mono_left
+          nhdsWithin_le_nhds |>.trans_eq (by simp))
+        (eventually_nhdsWithin_of_forall fun t ht ↦ sub_pos.mpr ht)
+    refine tendsto_atTop_mono (fun t ↦ ?_) htend
+    have h0 : |(1 - t)⁻¹| ≤ ‖z t‖ := by
+      simpa [z, Real.norm_eq_abs] using norm_le_pi_norm (z t) 0
+    exact (le_abs_self _).trans h0
+
 /-- Global flow $\Phi^t_\kappa : \mathbb{R}^6 \to \mathbb{R}^6$ of the real three-wave interaction
-system (`eq:triad_real_2`) for positive coupling parameters $\kappa_0, \kappa_1, \kappa_2 > 0$. -/
+system (`eq:triad_real_2`) for non-explosive nonzero coupling parameters
+($\kappa_0, \kappa_1, \kappa_2 \ne 0$ and $\kappa_0 \kappa_2 > 0 \lor \kappa_1 \kappa_2 > 0$). -/
 noncomputable def triadFlow {κ : Fin 3 → ℝ}
-    (hκ0 : 0 < κ 0) (hκ1 : 0 < κ 1) (hκ2 : 0 < κ 2) : Flow ℝ (Fin 6 → ℝ) :=
+    (hκ0 : κ 0 ≠ 0) (hκ1 : κ 1 ≠ 0) (hκ2 : κ 2 ≠ 0)
+    (hsign : 0 < κ 0 * κ 2 ∨ 0 < κ 1 * κ 2) : Flow ℝ (Fin 6 → ℝ) :=
   TauCeti.globalFlow (I := 𝓘(ℝ, Fin 6 → ℝ))
     (polyVecFieldEval (triadPolyField κ))
     (ODE.contMDiff_tangentBundle_of_contDiff (contDiff_triadVecField κ))
-    (triad_isCompleteVectorField hκ0 hκ1 hκ2)
+    (triad_isCompleteVectorField hκ0 hκ1 hκ2 hsign)
 
 /-- Identity property $\Phi^0_\kappa(z) = z$ of the three-wave global flow. -/
 @[simp]
 theorem triadFlow_zero {κ : Fin 3 → ℝ}
-    (hκ0 : 0 < κ 0) (hκ1 : 0 < κ 1) (hκ2 : 0 < κ 2) (z : Fin 6 → ℝ) :
-    triadFlow hκ0 hκ1 hκ2 0 z = z :=
-  (triadFlow hκ0 hκ1 hκ2).map_zero_apply z
+    (hκ0 : κ 0 ≠ 0) (hκ1 : κ 1 ≠ 0) (hκ2 : κ 2 ≠ 0)
+    (hsign : 0 < κ 0 * κ 2 ∨ 0 < κ 1 * κ 2) (z : Fin 6 → ℝ) :
+    triadFlow hκ0 hκ1 hκ2 hsign 0 z = z :=
+  (triadFlow hκ0 hκ1 hκ2 hsign).map_zero_apply z
 
 /-- Flow group law $\Phi^{s+t}_\kappa(z) = \Phi^t_\kappa(\Phi^s_\kappa(z))$ for the three-wave
 global flow. -/
 theorem triadFlow_add {κ : Fin 3 → ℝ}
-    (hκ0 : 0 < κ 0) (hκ1 : 0 < κ 1) (hκ2 : 0 < κ 2) (s t : ℝ) (z : Fin 6 → ℝ) :
-    triadFlow hκ0 hκ1 hκ2 (s + t) z =
-      triadFlow hκ0 hκ1 hκ2 t (triadFlow hκ0 hκ1 hκ2 s z) := by
+    (hκ0 : κ 0 ≠ 0) (hκ1 : κ 1 ≠ 0) (hκ2 : κ 2 ≠ 0)
+    (hsign : 0 < κ 0 * κ 2 ∨ 0 < κ 1 * κ 2) (s t : ℝ) (z : Fin 6 → ℝ) :
+    triadFlow hκ0 hκ1 hκ2 hsign (s + t) z =
+      triadFlow hκ0 hκ1 hκ2 hsign t (triadFlow hκ0 hκ1 hκ2 hsign s z) := by
   rw [add_comm s t]
-  exact (triadFlow hκ0 hκ1 hκ2).map_add t s z
+  exact (triadFlow hκ0 hκ1 hκ2 hsign).map_add t s z
 
 /-- Joint continuity $(t, z) \mapsto \Phi^t_\kappa(z)$ of the three-wave global flow. -/
 theorem continuous_triadFlow {κ : Fin 3 → ℝ}
-    (hκ0 : 0 < κ 0) (hκ1 : 0 < κ 1) (hκ2 : 0 < κ 2) :
-    Continuous (Function.uncurry (triadFlow hκ0 hκ1 hκ2)) :=
-  (triadFlow hκ0 hκ1 hκ2).cont'
+    (hκ0 : κ 0 ≠ 0) (hκ1 : κ 1 ≠ 0) (hκ2 : κ 2 ≠ 0)
+    (hsign : 0 < κ 0 * κ 2 ∨ 0 < κ 1 * κ 2) :
+    Continuous (Function.uncurry (triadFlow hκ0 hκ1 hκ2 hsign)) :=
+  (triadFlow hκ0 hκ1 hκ2 hsign).cont'
 
 /-- Every orbit of `triadFlow` solves the three-wave polynomial ODE (`eq:triad_real_2`) everywhere
 in time. -/
 theorem hasDerivAt_triadFlow {κ : Fin 3 → ℝ}
-    (hκ0 : 0 < κ 0) (hκ1 : 0 < κ 1) (hκ2 : 0 < κ 2) (z : Fin 6 → ℝ) (t : ℝ) :
-    HasDerivAt (fun s ↦ triadFlow hκ0 hκ1 hκ2 s z)
-      (polyVecFieldEval (triadPolyField κ) (triadFlow hκ0 hκ1 hκ2 t z)) t :=
+    (hκ0 : κ 0 ≠ 0) (hκ1 : κ 1 ≠ 0) (hκ2 : κ 2 ≠ 0)
+    (hsign : 0 < κ 0 * κ 2 ∨ 0 < κ 1 * κ 2) (z : Fin 6 → ℝ) (t : ℝ) :
+    HasDerivAt (fun s ↦ triadFlow hκ0 hκ1 hκ2 hsign s z)
+      (polyVecFieldEval (triadPolyField κ) (triadFlow hκ0 hκ1 hκ2 hsign t z)) t :=
   ODE.hasDerivAt_globalFlow_normedSpace
-    (contDiff_triadVecField κ) (triad_isCompleteVectorField hκ0 hκ1 hκ2) z t
+    (contDiff_triadVecField κ) (triad_isCompleteVectorField hκ0 hκ1 hκ2 hsign) z t
 
 /-- Conservation of the first Manley–Rowe invariant $I_{13}^\kappa$ along `triadFlow`. -/
 @[simp]
 theorem triadIntegral13_triadFlow {κ : Fin 3 → ℝ}
-    (hκ0 : 0 < κ 0) (hκ1 : 0 < κ 1) (hκ2 : 0 < κ 2) (t : ℝ) (z : Fin 6 → ℝ) :
-    triadIntegral13 κ (triadFlow hκ0 hκ1 hκ2 t z) = triadIntegral13 κ z := by
-  have h := (triad_first_integrals hκ0.ne' hκ1.ne' hκ2.ne'
-    (hasDerivAt_triadFlow hκ0 hκ1 hκ2 z)).2.2.1 t
+    (hκ0 : κ 0 ≠ 0) (hκ1 : κ 1 ≠ 0) (hκ2 : κ 2 ≠ 0)
+    (hsign : 0 < κ 0 * κ 2 ∨ 0 < κ 1 * κ 2) (t : ℝ) (z : Fin 6 → ℝ) :
+    triadIntegral13 κ (triadFlow hκ0 hκ1 hκ2 hsign t z) = triadIntegral13 κ z := by
+  have h := (triad_first_integrals hκ0 hκ1 hκ2
+    (hasDerivAt_triadFlow hκ0 hκ1 hκ2 hsign z)).2.2.1 t
   simpa only [triadFlow_zero] using h
 
 /-- Conservation of the second Manley–Rowe invariant $I_{23}^\kappa$ along `triadFlow`. -/
 @[simp]
 theorem triadIntegral23_triadFlow {κ : Fin 3 → ℝ}
-    (hκ0 : 0 < κ 0) (hκ1 : 0 < κ 1) (hκ2 : 0 < κ 2) (t : ℝ) (z : Fin 6 → ℝ) :
-    triadIntegral23 κ (triadFlow hκ0 hκ1 hκ2 t z) = triadIntegral23 κ z := by
-  have h := (triad_first_integrals hκ0.ne' hκ1.ne' hκ2.ne'
-    (hasDerivAt_triadFlow hκ0 hκ1 hκ2 z)).2.2.2.1 t
+    (hκ0 : κ 0 ≠ 0) (hκ1 : κ 1 ≠ 0) (hκ2 : κ 2 ≠ 0)
+    (hsign : 0 < κ 0 * κ 2 ∨ 0 < κ 1 * κ 2) (t : ℝ) (z : Fin 6 → ℝ) :
+    triadIntegral23 κ (triadFlow hκ0 hκ1 hκ2 hsign t z) = triadIntegral23 κ z := by
+  have h := (triad_first_integrals hκ0 hκ1 hκ2
+    (hasDerivAt_triadFlow hκ0 hκ1 hκ2 hsign z)).2.2.2.1 t
   simpa only [triadFlow_zero] using h
 
 /-- Forward and backward invariance of every spectral band $K_\kappa$ under `triadFlow`
 (`prop:triad_basic_2`, `eq:triad_band_2`). -/
 theorem mapsTo_triadFlow_band {κ : Fin 3 → ℝ}
-    (hκ0 : 0 < κ 0) (hκ1 : 0 < κ 1) (hκ2 : 0 < κ 2)
+    (hκ0 : κ 0 ≠ 0) (hκ1 : κ 1 ≠ 0) (hκ2 : κ 2 ≠ 0)
+    (hsign : 0 < κ 0 * κ 2 ∨ 0 < κ 1 * κ 2)
     (a₁ b₁ a₂ b₂ δ t : ℝ) :
-    MapsTo (triadFlow hκ0 hκ1 hκ2 t)
+    MapsTo (triadFlow hκ0 hκ1 hκ2 hsign t)
       (triadBandDomain κ a₁ b₁ a₂ b₂ δ) (triadBandDomain κ a₁ b₁ a₂ b₂ δ) := by
   intro z hz
-  have h := (triad_first_integrals hκ0.ne' hκ1.ne' hκ2.ne'
-    (hasDerivAt_triadFlow hκ0 hκ1 hκ2 z)).2.2.2.2 a₁ b₁ a₂ b₂ δ
+  have h := (triad_first_integrals hκ0 hκ1 hκ2
+    (hasDerivAt_triadFlow hκ0 hκ1 hκ2 hsign z)).2.2.2.2 a₁ b₁ a₂ b₂ δ
   rw [triadFlow_zero] at h
   exact h hz t
 
 /-- **Liouville Lebesgue-measure preservation for the three-wave flow** (`prop:triad_basic_2`):
 since the real three-wave polynomial vector field has identically zero divergence in
 $\mathbb{R}^6$, its global flow `triadFlow` preserves 6-dimensional Lebesgue measure for every
-$t \in \mathbb{R}$. -/
+$t \in \mathbb{R}$ across all six non-explosive nonzero octants. -/
 theorem triad_measurePreserving {κ : Fin 3 → ℝ}
-    (hκ0 : 0 < κ 0) (hκ1 : 0 < κ 1) (hκ2 : 0 < κ 2) (t : ℝ) :
-    MeasurePreserving (triadFlow hκ0 hκ1 hκ2 t) volume volume := by
+    (hκ0 : κ 0 ≠ 0) (hκ1 : κ 1 ≠ 0) (hκ2 : κ 2 ≠ 0)
+    (hsign : 0 < κ 0 * κ 2 ∨ 0 < κ 1 * κ 2) (t : ℝ) :
+    MeasurePreserving (triadFlow hκ0 hκ1 hκ2 hsign t) volume volume := by
   refine ODE.measurePreserving_flow_pi_of_divergence_eq_zero
-    (contDiff_triadVecField κ) (triadFlow hκ0 hκ1 hκ2)
-    (hasDerivAt_triadFlow hκ0 hκ1 hκ2) (fun z ↦ ?_) t
+    (contDiff_triadVecField κ) (triadFlow hκ0 hκ1 hκ2 hsign)
+    (hasDerivAt_triadFlow hκ0 hκ1 hκ2 hsign) (fun z ↦ ?_) t
   have hfd : ∀ i : Fin 6,
       fderiv ℝ (polyVecFieldEval (triadPolyField κ)) z (Pi.single i 1) i =
         MvPolynomial.eval z (MvPolynomial.pderiv i (triadPolyField κ i)) := by
@@ -556,40 +722,44 @@ end GlobalFlow
 
 section BandVolumeAndSystem
 
-private lemma exists_band_level_values {a₁ b₁ a₂ b₂ δ : ℝ}
-    (hab₁ : a₁ < b₁) (hab₂ : a₂ < b₂) (hgap : δ < max (b₁ - a₂) (b₂ - a₁)) :
-    ∃ u v : ℝ, a₁ < u ∧ u < b₁ ∧ a₂ < v ∧ v < b₂ ∧ δ < |u - v| := by
-  rcases lt_max_iff.mp hgap with h1 | h2
-  · let ε : ℝ := min ((b₁ - a₁) / 3) (min ((b₂ - a₂) / 3) ((b₁ - a₂ - δ) / 3))
-    have hε_pos : 0 < ε :=
-      lt_min (by linarith) (lt_min (by linarith) (by linarith))
-    have hε1 : ε ≤ (b₁ - a₁) / 3 := min_le_left _ _
-    have hε2 : ε ≤ (b₂ - a₂) / 3 := (min_le_right _ _).trans (min_le_left _ _)
-    have hε3 : ε ≤ (b₁ - a₂ - δ) / 3 := (min_le_right _ _).trans (min_le_right _ _)
-    refine ⟨b₁ - ε, a₂ + ε, by linarith, by linarith, by linarith, by linarith, ?_⟩
-    exact lt_of_lt_of_le (by linarith) (le_abs_self _)
-  · let ε : ℝ := min ((b₁ - a₁) / 3) (min ((b₂ - a₂) / 3) ((b₂ - a₁ - δ) / 3))
-    have hε_pos : 0 < ε :=
-      lt_min (by linarith) (lt_min (by linarith) (by linarith))
-    have hε1 : ε ≤ (b₁ - a₁) / 3 := min_le_left _ _
-    have hε2 : ε ≤ (b₂ - a₂) / 3 := (min_le_right _ _).trans (min_le_left _ _)
-    have hε3 : ε ≤ (b₂ - a₁ - δ) / 3 := (min_le_right _ _).trans (min_le_right _ _)
-    refine ⟨a₁ + ε, b₂ - ε, by linarith, by linarith, by linarith, by linarith, ?_⟩
-    have hneg : δ < -((a₁ + ε) - (b₂ - ε)) := by linarith
-    exact lt_of_lt_of_le hneg (neg_le_abs _)
+private lemma exists_band_level_values_gt {a₁ b₁ a₂ b₂ δ : ℝ}
+    (hab₁ : a₁ < b₁) (hab₂ : a₂ < b₂) (hδ : 0 < δ) (hgap : δ < b₁ - a₂) :
+    ∃ u v : ℝ, a₁ < u ∧ u < b₁ ∧ a₂ < v ∧ v < b₂ ∧ v < u ∧ δ < |u - v| := by
+  let ε : ℝ := min ((b₁ - a₁) / 3) (min ((b₂ - a₂) / 3) ((b₁ - a₂ - δ) / 3))
+  have hε_pos : 0 < ε := lt_min (by linarith) (lt_min (by linarith) (by linarith))
+  have hε1 : ε ≤ (b₁ - a₁) / 3 := min_le_left _ _
+  have hε2 : ε ≤ (b₂ - a₂) / 3 := (min_le_right _ _).trans (min_le_left _ _)
+  have hε3 : ε ≤ (b₁ - a₂ - δ) / 3 := (min_le_right _ _).trans (min_le_right _ _)
+  refine ⟨b₁ - ε, a₂ + ε, by linarith, by linarith, by linarith, by linarith,
+    by linarith, lt_of_lt_of_le (by linarith) (le_abs_self _)⟩
 
-/-- **Positive finite volume of the three-wave spectral band** (`eq:triad_band_2`): for positive
-coupling parameters $\kappa_0, \kappa_1, \kappa_2 > 0$ and admissible band bounds
-$0 < a_1 < b_1$, $0 < a_2 < b_2$, and $\delta < \max(b_1 - a_2, b_2 - a_1)$, the compact spectral
-band $K_\kappa$ has strictly positive finite 6-dimensional Lebesgue measure. -/
+private lemma exists_band_level_values_lt {a₁ b₁ a₂ b₂ δ : ℝ}
+    (hab₁ : a₁ < b₁) (hab₂ : a₂ < b₂) (hδ : 0 < δ) (hgap : δ < b₂ - a₁) :
+    ∃ u v : ℝ, a₁ < u ∧ u < b₁ ∧ a₂ < v ∧ v < b₂ ∧ u < v ∧ δ < |u - v| := by
+  let ε : ℝ := min ((b₁ - a₁) / 3) (min ((b₂ - a₂) / 3) ((b₂ - a₁ - δ) / 3))
+  have hε_pos : 0 < ε := lt_min (by linarith) (lt_min (by linarith) (by linarith))
+  have hε1 : ε ≤ (b₁ - a₁) / 3 := min_le_left _ _
+  have hε2 : ε ≤ (b₂ - a₂) / 3 := (min_le_right _ _).trans (min_le_left _ _)
+  have hε3 : ε ≤ (b₂ - a₁ - δ) / 3 := (min_le_right _ _).trans (min_le_right _ _)
+  refine ⟨a₁ + ε, b₂ - ε, by linarith, by linarith, by linarith, by linarith,
+    by linarith, ?_⟩
+  have hneg : δ < -((a₁ + ε) - (b₂ - ε)) := by linarith
+  exact lt_of_lt_of_le hneg (neg_le_abs _)
+
+/-- **Positive finite volume of the three-wave spectral band** (`eq:triad_band_2`): for coupling
+parameters $\kappa_0, \kappa_1 \ne 0$, $\kappa_2 > 0$ with $\kappa_0 > 0 \lor \kappa_1 > 0$
+(covering $(+,+,+)$, $(-,+,+)$, and $(+,-,+)$) and admissible band bounds $0 < a_1 < b_1$,
+$0 < a_2 < b_2$, $\delta > 0$ satisfying the sharp octant gap condition, the compact spectral band
+$K_\kappa$ has strictly positive finite 6-dimensional Lebesgue measure. -/
 theorem triad_band_volume_pos {κ : Fin 3 → ℝ}
-    (hκ0 : 0 < κ 0) (hκ1 : 0 < κ 1) (hκ2 : 0 < κ 2)
+    (hκ0 : κ 0 ≠ 0) (hκ1 : κ 1 ≠ 0) (hκ2 : 0 < κ 2) (hκ01 : 0 < κ 0 ∨ 0 < κ 1)
     {a₁ b₁ a₂ b₂ δ : ℝ}
-    (ha₁ : 0 < a₁) (hab₁ : a₁ < b₁) (ha₂ : 0 < a₂) (hab₂ : a₂ < b₂)
-    (hgap : δ < max (b₁ - a₂) (b₂ - a₁)) :
+    (ha₁ : 0 < a₁) (hab₁ : a₁ < b₁) (ha₂ : 0 < a₂) (hab₂ : a₂ < b₂) (hδ : 0 < δ)
+    (hgap : (0 < κ 0 ∧ 0 < κ 1 → δ < max (b₁ - a₂) (b₂ - a₁)) ∧
+      (κ 0 < 0 → δ < b₂ - a₁) ∧ (κ 1 < 0 → δ < b₁ - a₂)) :
     0 < volume (triadBandDomain κ a₁ b₁ a₂ b₂ δ) ∧
       volume (triadBandDomain κ a₁ b₁ a₂ b₂ δ) < ⊤ := by
-  refine ⟨?_, (triad_band_isCompact hκ0 hκ1 hκ2 a₁ b₁ a₂ b₂ δ).measure_lt_top⟩
+  refine ⟨?_, (triad_band_isCompact hκ0 hκ1 hκ2 hκ01 a₁ b₁ a₂ b₂ δ).measure_lt_top⟩
   let U : Set (Fin 6 → ℝ) :=
     {z | a₁ < triadIntegral13 κ z ∧ triadIntegral13 κ z < b₁ ∧
       a₂ < triadIntegral23 κ z ∧ triadIntegral23 κ z < b₂ ∧
@@ -621,68 +791,150 @@ theorem triad_band_volume_pos {κ : Fin 3 → ℝ}
     intro z hz
     rw [mem_triadBandDomain_iff]
     exact ⟨hz.1.le, hz.2.1.le, hz.2.2.1.le, hz.2.2.2.1.le, hz.2.2.2.2.le⟩
-  obtain ⟨u, v, hau, hub, hav, hvb, hdiff⟩ := exists_band_level_values hab₁ hab₂ hgap
-  have hu_pos : 0 < u := ha₁.trans hau
-  have hv_pos : 0 < v := ha₂.trans hav
-  let z₀ : Fin 6 → ℝ := ![Real.sqrt (κ 0 * u), 0, Real.sqrt (κ 1 * v), 0, 0, 0]
-  have hz0_13 : triadIntegral13 κ z₀ = u := by
-    rw [triadIntegral13_def]
-    simp only [z₀, Matrix.cons_val_zero, Matrix.cons_val_one, Matrix.cons_val,
-      ne_eq, OfNat.ofNat_ne_zero, not_false_eq_true, zero_pow, add_zero, zero_div]
-    rw [Real.sq_sqrt (mul_nonneg hκ0.le hu_pos.le), mul_div_cancel_left₀ u hκ0.ne']
-  have hz0_23 : triadIntegral23 κ z₀ = v := by
-    rw [triadIntegral23_def]
-    simp only [z₀, Matrix.cons_val, ne_eq, OfNat.ofNat_ne_zero, not_false_eq_true, zero_pow,
-      add_zero, zero_div]
-    rw [Real.sq_sqrt (mul_nonneg hκ1.le hv_pos.le), mul_div_cancel_left₀ v hκ1.ne']
   have hU_nonempty : U.Nonempty := by
-    refine ⟨z₀, ?_⟩
-    simp only [U, mem_ofPred_eq, hz0_13, hz0_23]
-    exact ⟨hau, hub, hav, hvb, hdiff⟩
+    by_cases h0 : 0 < κ 0
+    · by_cases h1 : 0 < κ 1
+      · have hmax := hgap.1 ⟨h0, h1⟩
+        obtain ⟨u, v, hau, hub, hav, hvb, hdiff⟩ :
+            ∃ u v : ℝ, a₁ < u ∧ u < b₁ ∧ a₂ < v ∧ v < b₂ ∧ δ < |u - v| := by
+          rcases lt_max_iff.mp hmax with hgt | hlt
+          · obtain ⟨u, v, h1', h2', h3', h4', _, h6'⟩ :=
+              exists_band_level_values_gt hab₁ hab₂ hδ hgt
+            exact ⟨u, v, h1', h2', h3', h4', h6'⟩
+          · obtain ⟨u, v, h1', h2', h3', h4', _, h6'⟩ :=
+              exists_band_level_values_lt hab₁ hab₂ hδ hlt
+            exact ⟨u, v, h1', h2', h3', h4', h6'⟩
+        have hu_pos : 0 < u := ha₁.trans hau
+        have hv_pos : 0 < v := ha₂.trans hav
+        let z₀ : Fin 6 → ℝ := ![Real.sqrt (κ 0 * u), 0, Real.sqrt (κ 1 * v), 0, 0, 0]
+        refine ⟨z₀, ?_⟩
+        have hz0_13 : triadIntegral13 κ z₀ = u := by
+          rw [triadIntegral13_def]
+          simp only [z₀, Matrix.cons_val_zero, Matrix.cons_val_one, Matrix.cons_val,
+            ne_eq, OfNat.ofNat_ne_zero, not_false_eq_true, zero_pow, add_zero, zero_div]
+          rw [Real.sq_sqrt (mul_nonneg h0.le hu_pos.le), mul_div_cancel_left₀ u h0.ne']
+        have hz0_23 : triadIntegral23 κ z₀ = v := by
+          rw [triadIntegral23_def]
+          simp only [z₀, Matrix.cons_val, ne_eq, OfNat.ofNat_ne_zero, not_false_eq_true,
+            zero_pow, add_zero, zero_div]
+          rw [Real.sq_sqrt (mul_nonneg h1.le hv_pos.le), mul_div_cancel_left₀ v h1.ne']
+        simp only [U, mem_ofPred_eq, hz0_13, hz0_23]
+        exact ⟨hau, hub, hav, hvb, hdiff⟩
+      · have h1neg : κ 1 < 0 := lt_of_le_of_ne (not_lt.mp h1) hκ1
+        obtain ⟨u, v, hau, hub, hav, hvb, hvu, hdiff⟩ :=
+          exists_band_level_values_gt hab₁ hab₂ hδ (hgap.2.2 h1neg)
+        let w : ℝ := (u + v) / 2
+        have hw_pos : 0 < w := by
+          have hv_pos : 0 < v := ha₂.trans hav
+          change 0 < (u + v) / 2
+          linarith
+        let z₀ : Fin 6 → ℝ :=
+          ![Real.sqrt (κ 0 * (u - w)), 0, Real.sqrt ((-κ 1) * (w - v)), 0,
+            Real.sqrt (κ 2 * w), 0]
+        refine ⟨z₀, ?_⟩
+        have hz0_13 : triadIntegral13 κ z₀ = u := by
+          rw [triadIntegral13_def]
+          simp only [z₀, Matrix.cons_val_zero, Matrix.cons_val_one, Matrix.cons_val,
+            ne_eq, OfNat.ofNat_ne_zero, not_false_eq_true, zero_pow, add_zero]
+          rw [Real.sq_sqrt (mul_nonneg h0.le (by dsimp [w]; linarith)),
+            Real.sq_sqrt (mul_nonneg hκ2.le hw_pos.le),
+            mul_div_cancel_left₀ _ h0.ne', mul_div_cancel_left₀ _ hκ2.ne']
+          ring
+        have hz0_23 : triadIntegral23 κ z₀ = v := by
+          rw [triadIntegral23_def]
+          simp only [z₀, Matrix.cons_val, ne_eq, OfNat.ofNat_ne_zero, not_false_eq_true,
+            zero_pow, add_zero]
+          rw [Real.sq_sqrt (mul_nonneg (neg_pos.mpr h1neg).le (by dsimp [w]; linarith)),
+            Real.sq_sqrt (mul_nonneg hκ2.le hw_pos.le),
+            mul_div_cancel_left₀ _ hκ2.ne']
+          field_simp [hκ1]
+          ring
+        simp only [U, mem_ofPred_eq, hz0_13, hz0_23]
+        exact ⟨hau, hub, hav, hvb, hdiff⟩
+    · have h0neg : κ 0 < 0 := lt_of_le_of_ne (not_lt.mp h0) hκ0
+      have h1pos : 0 < κ 1 := hκ01.resolve_left h0
+      obtain ⟨u, v, hau, hub, hav, hvb, huv, hdiff⟩ :=
+        exists_band_level_values_lt hab₁ hab₂ hδ (hgap.2.1 h0neg)
+      let w : ℝ := (u + v) / 2
+      have hw_pos : 0 < w := by
+        have hu_pos : 0 < u := ha₁.trans hau
+        change 0 < (u + v) / 2
+        linarith
+      let z₀ : Fin 6 → ℝ :=
+        ![Real.sqrt ((-κ 0) * (w - u)), 0, Real.sqrt (κ 1 * (v - w)), 0,
+          Real.sqrt (κ 2 * w), 0]
+      refine ⟨z₀, ?_⟩
+      have hz0_13 : triadIntegral13 κ z₀ = u := by
+        rw [triadIntegral13_def]
+        simp only [z₀, Matrix.cons_val_zero, Matrix.cons_val_one, Matrix.cons_val,
+          ne_eq, OfNat.ofNat_ne_zero, not_false_eq_true, zero_pow, add_zero]
+        rw [Real.sq_sqrt (mul_nonneg (neg_pos.mpr h0neg).le (by dsimp [w]; linarith)),
+          Real.sq_sqrt (mul_nonneg hκ2.le hw_pos.le),
+          mul_div_cancel_left₀ _ hκ2.ne']
+        field_simp [hκ0]
+        ring
+      have hz0_23 : triadIntegral23 κ z₀ = v := by
+        rw [triadIntegral23_def]
+        simp only [z₀, Matrix.cons_val, ne_eq, OfNat.ofNat_ne_zero, not_false_eq_true,
+          zero_pow, add_zero]
+        rw [Real.sq_sqrt (mul_nonneg h1pos.le (by dsimp [w]; linarith)),
+          Real.sq_sqrt (mul_nonneg hκ2.le hw_pos.le),
+          mul_div_cancel_left₀ _ h1pos.ne', mul_div_cancel_left₀ _ hκ2.ne']
+        ring
+      simp only [U, mem_ofPred_eq, hz0_13, hz0_23]
+      exact ⟨hau, hub, hav, hvb, hdiff⟩
   exact lt_of_lt_of_le (hU_open.measure_pos volume hU_nonempty) (measure_mono hU_sub)
+
+private lemma triad_sign_of_kappa2_pos {κ : Fin 3 → ℝ} (hκ2 : 0 < κ 2)
+    (hκ01 : 0 < κ 0 ∨ 0 < κ 1) : 0 < κ 0 * κ 2 ∨ 0 < κ 1 * κ 2 := by
+  rcases hκ01 with h0 | h1
+  · exact Or.inl (mul_pos h0 hκ2)
+  · exact Or.inr (mul_pos h1 hκ2)
 
 /-- **Conservative polynomial ODE system instance for the three-wave model** (`ass:main_2`,
 `prop:triad_basic_2`, `eq:triad_band_2`): equips the compact invariant band $K_\kappa \subset
 \mathbb{R}^6$ with the global three-wave flow `triadFlow` and normalized Lebesgue probability
 measure $\mu_\kappa = (\mathrm{vol}(K_\kappa))^{-1}\,\mathrm{vol}|_{K_\kappa}$ whenever
-$\mathrm{vol}(K_\kappa) > 0$ and $K_\kappa$ contains a non-degenerate point. -/
+$\kappa_0, \kappa_1 \ne 0$, $\kappa_2 > 0$, $\kappa_0 > 0 \lor \kappa_1 > 0$,
+$\mathrm{vol}(K_\kappa) > 0$, and $K_\kappa$ contains a non-degenerate point. -/
 noncomputable def triadConservativeSystem {κ : Fin 3 → ℝ}
-    (hκ0 : 0 < κ 0) (hκ1 : 0 < κ 1) (hκ2 : 0 < κ 2)
+    (hκ0 : κ 0 ≠ 0) (hκ1 : κ 1 ≠ 0) (hκ2 : 0 < κ 2) (hκ01 : 0 < κ 0 ∨ 0 < κ 1)
     {a₁ b₁ a₂ b₂ δ : ℝ}
     (hvol_pos : 0 < volume (triadBandDomain κ a₁ b₁ a₂ b₂ δ))
     (hnondeg : ∃ zstar ∈ triadBandDomain κ a₁ b₁ a₂ b₂ δ,
       observabilityDet (triadPolyField κ) zstar ≠ 0) :
     ConservativePolyODESystem 6 :=
+  let hsign : 0 < κ 0 * κ 2 ∨ 0 < κ 1 * κ 2 := triad_sign_of_kappa2_pos hκ2 hκ01
   let K := triadBandDomain κ a₁ b₁ a₂ b₂ δ
-  have hK_compact : IsCompact K := triad_band_isCompact hκ0 hκ1 hκ2 a₁ b₁ a₂ b₂ δ
+  have hK_compact : IsCompact K := triad_band_isCompact hκ0 hκ1 hκ2 hκ01 a₁ b₁ a₂ b₂ δ
   have hK_meas : MeasurableSet K := hK_compact.measurableSet
   have hvol_ne_zero : volume K ≠ 0 := hvol_pos.ne'
   have hvol_ne_top : volume K ≠ ⊤ := hK_compact.measure_lt_top.ne
   have hvol_toReal_pos : 0 < (volume K).toReal := ENNReal.toReal_pos hvol_ne_zero hvol_ne_top
   { polyField := triadPolyField κ
     domain := K
-    flow := triadFlow hκ0 hκ1 hκ2
+    flow := triadFlow hκ0 hκ1 hκ2.ne' hsign
     measure := (volume K)⁻¹ • volume.restrict K
     density := fun _ ↦ (volume K).toReal⁻¹
     densityLower := (volume K).toReal⁻¹
     densityUpper := (volume K).toReal⁻¹
     isCompact_domain := hK_compact
-    flow_zero := triadFlow_zero hκ0 hκ1 hκ2
-    flow_add := triadFlow_add hκ0 hκ1 hκ2
-    continuous_flow := continuous_triadFlow hκ0 hκ1 hκ2
-    hasDerivAt_flow := fun z _ t ↦ hasDerivAt_triadFlow hκ0 hκ1 hκ2 z t
-    mapsTo_flow := mapsTo_triadFlow_band hκ0 hκ1 hκ2 a₁ b₁ a₂ b₂ δ
+    flow_zero := triadFlow_zero hκ0 hκ1 hκ2.ne' hsign
+    flow_add := triadFlow_add hκ0 hκ1 hκ2.ne' hsign
+    continuous_flow := continuous_triadFlow hκ0 hκ1 hκ2.ne' hsign
+    hasDerivAt_flow := fun z _ t ↦ hasDerivAt_triadFlow hκ0 hκ1 hκ2.ne' hsign z t
+    mapsTo_flow := mapsTo_triadFlow_band hκ0 hκ1 hκ2.ne' hsign a₁ b₁ a₂ b₂ δ
     isProbabilityMeasure := ⟨by
       simp only [smul_apply, smul_eq_mul, Measure.restrict_apply_univ]
       exact ENNReal.inv_mul_cancel hvol_ne_zero hvol_ne_top⟩
     measure_compl_domain := by
       simp [Measure.restrict_apply hK_meas.compl]
     measurePreserving_flow := fun t ↦ by
-      have hmp : MeasurePreserving (triadFlow hκ0 hκ1 hκ2 t)
+      have hmp : MeasurePreserving (triadFlow hκ0 hκ1 hκ2.ne' hsign t)
           (volume.restrict K) (volume.restrict K) :=
         ODE.measurePreserving_flow_restrict_of_invariant hK_meas
-          (mapsTo_triadFlow_band hκ0 hκ1 hκ2 a₁ b₁ a₂ b₂ δ)
-          (triad_measurePreserving hκ0 hκ1 hκ2) t
+          (mapsTo_triadFlow_band hκ0 hκ1 hκ2.ne' hsign a₁ b₁ a₂ b₂ δ)
+          (triad_measurePreserving hκ0 hκ1 hκ2.ne' hsign) t
       exact hmp.smul_measure (volume K)⁻¹
     densityLower_pos := inv_pos.mpr hvol_toReal_pos
     densityLower_le_upper := le_rfl
@@ -696,56 +948,58 @@ noncomputable def triadConservativeSystem {κ : Fin 3 → ℝ}
 
 @[simp]
 lemma triadConservativeSystem_polyField {κ : Fin 3 → ℝ}
-    (hκ0 : 0 < κ 0) (hκ1 : 0 < κ 1) (hκ2 : 0 < κ 2)
+    (hκ0 : κ 0 ≠ 0) (hκ1 : κ 1 ≠ 0) (hκ2 : 0 < κ 2) (hκ01 : 0 < κ 0 ∨ 0 < κ 1)
     {a₁ b₁ a₂ b₂ δ : ℝ}
     (hvol_pos : 0 < volume (triadBandDomain κ a₁ b₁ a₂ b₂ δ))
     (hnondeg : ∃ zstar ∈ triadBandDomain κ a₁ b₁ a₂ b₂ δ,
       observabilityDet (triadPolyField κ) zstar ≠ 0) :
-    (triadConservativeSystem hκ0 hκ1 hκ2 hvol_pos hnondeg).polyField = triadPolyField κ := by
+    (triadConservativeSystem hκ0 hκ1 hκ2 hκ01 hvol_pos hnondeg).polyField =
+      triadPolyField κ := by
   rfl
 
 @[simp]
 lemma triadConservativeSystem_domain {κ : Fin 3 → ℝ}
-    (hκ0 : 0 < κ 0) (hκ1 : 0 < κ 1) (hκ2 : 0 < κ 2)
+    (hκ0 : κ 0 ≠ 0) (hκ1 : κ 1 ≠ 0) (hκ2 : 0 < κ 2) (hκ01 : 0 < κ 0 ∨ 0 < κ 1)
     {a₁ b₁ a₂ b₂ δ : ℝ}
     (hvol_pos : 0 < volume (triadBandDomain κ a₁ b₁ a₂ b₂ δ))
     (hnondeg : ∃ zstar ∈ triadBandDomain κ a₁ b₁ a₂ b₂ δ,
       observabilityDet (triadPolyField κ) zstar ≠ 0) :
-    (triadConservativeSystem hκ0 hκ1 hκ2 hvol_pos hnondeg).domain =
+    (triadConservativeSystem hκ0 hκ1 hκ2 hκ01 hvol_pos hnondeg).domain =
       triadBandDomain κ a₁ b₁ a₂ b₂ δ := by
   rfl
 
 @[simp]
 lemma triadConservativeSystem_flow {κ : Fin 3 → ℝ}
-    (hκ0 : 0 < κ 0) (hκ1 : 0 < κ 1) (hκ2 : 0 < κ 2)
+    (hκ0 : κ 0 ≠ 0) (hκ1 : κ 1 ≠ 0) (hκ2 : 0 < κ 2) (hκ01 : 0 < κ 0 ∨ 0 < κ 1)
     {a₁ b₁ a₂ b₂ δ : ℝ}
     (hvol_pos : 0 < volume (triadBandDomain κ a₁ b₁ a₂ b₂ δ))
     (hnondeg : ∃ zstar ∈ triadBandDomain κ a₁ b₁ a₂ b₂ δ,
       observabilityDet (triadPolyField κ) zstar ≠ 0) :
-    (triadConservativeSystem hκ0 hκ1 hκ2 hvol_pos hnondeg).flow =
-      triadFlow hκ0 hκ1 hκ2 := by
+    (triadConservativeSystem hκ0 hκ1 hκ2 hκ01 hvol_pos hnondeg).flow =
+      triadFlow hκ0 hκ1 hκ2.ne'
+        (hκ01.elim (fun h0 ↦ Or.inl (mul_pos h0 hκ2)) (fun h1 ↦ Or.inr (mul_pos h1 hκ2))) := by
   rfl
 
 @[simp]
 lemma triadConservativeSystem_measure {κ : Fin 3 → ℝ}
-    (hκ0 : 0 < κ 0) (hκ1 : 0 < κ 1) (hκ2 : 0 < κ 2)
+    (hκ0 : κ 0 ≠ 0) (hκ1 : κ 1 ≠ 0) (hκ2 : 0 < κ 2) (hκ01 : 0 < κ 0 ∨ 0 < κ 1)
     {a₁ b₁ a₂ b₂ δ : ℝ}
     (hvol_pos : 0 < volume (triadBandDomain κ a₁ b₁ a₂ b₂ δ))
     (hnondeg : ∃ zstar ∈ triadBandDomain κ a₁ b₁ a₂ b₂ δ,
       observabilityDet (triadPolyField κ) zstar ≠ 0) :
-    (triadConservativeSystem hκ0 hκ1 hκ2 hvol_pos hnondeg).measure =
+    (triadConservativeSystem hκ0 hκ1 hκ2 hκ01 hvol_pos hnondeg).measure =
       (volume (triadBandDomain κ a₁ b₁ a₂ b₂ δ))⁻¹ •
         volume.restrict (triadBandDomain κ a₁ b₁ a₂ b₂ δ) := by
   rfl
 
 @[simp]
 lemma triadConservativeSystem_density_apply {κ : Fin 3 → ℝ}
-    (hκ0 : 0 < κ 0) (hκ1 : 0 < κ 1) (hκ2 : 0 < κ 2)
+    (hκ0 : κ 0 ≠ 0) (hκ1 : κ 1 ≠ 0) (hκ2 : 0 < κ 2) (hκ01 : 0 < κ 0 ∨ 0 < κ 1)
     {a₁ b₁ a₂ b₂ δ : ℝ}
     (hvol_pos : 0 < volume (triadBandDomain κ a₁ b₁ a₂ b₂ δ))
     (hnondeg : ∃ zstar ∈ triadBandDomain κ a₁ b₁ a₂ b₂ δ,
       observabilityDet (triadPolyField κ) zstar ≠ 0) (z : Fin 6 → ℝ) :
-    (triadConservativeSystem hκ0 hκ1 hκ2 hvol_pos hnondeg).density z =
+    (triadConservativeSystem hκ0 hκ1 hκ2 hκ01 hvol_pos hnondeg).density z =
       (volume (triadBandDomain κ a₁ b₁ a₂ b₂ δ)).toReal⁻¹ := by
   rfl
 
@@ -768,10 +1022,14 @@ $z_* = (1, 2, 3, 4, 5, 6)$ where $I_{13}^{\kappa^0}(z_*) = 198$ and
 $I_{23}^{\kappa^0}(z_*) = 258$. -/
 noncomputable def triadTestConservativeSystem : ConservativePolyODESystem 6 :=
   triadConservativeSystem
-    triadTestParam_pos.1 triadTestParam_pos.2.1 triadTestParam_pos.2.2
+    triadTestParam_pos.1.ne' triadTestParam_pos.2.1.ne' triadTestParam_pos.2.2
+    (Or.inl triadTestParam_pos.1)
     (triad_band_volume_pos
-      triadTestParam_pos.1 triadTestParam_pos.2.1 triadTestParam_pos.2.2
-      (by norm_num) (by norm_num) (by norm_num) (by norm_num) (by norm_num)).1
+      triadTestParam_pos.1.ne' triadTestParam_pos.2.1.ne' triadTestParam_pos.2.2
+      (Or.inl triadTestParam_pos.1)
+      (by norm_num) (by norm_num) (by norm_num) (by norm_num) (by norm_num)
+      ⟨fun _ ↦ by norm_num, fun h ↦ by linarith [triadTestParam_pos.1],
+        fun h ↦ by linarith [triadTestParam_pos.2.1]⟩).1
     ⟨triadTestPoint, triadTestPoint_mem_testBand, triad_test_point_nondegenerate⟩
 
 @[simp]

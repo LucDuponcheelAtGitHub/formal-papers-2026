@@ -58,18 +58,15 @@ Ken-ichi Kawarabayashi, Hirotaka Yoneda, and Masataka Yoneda,
 
 ## Source correspondence
 
-* Section 4.1 (`\label{lem:bipartite-max-refine}`, line 251; `\label{lem:penalty1}`, line 309):
+* Section 4.1 (Lemmas 4 and 8):
   `one_le_balancedThreshold`, `two_le_of_balancedThreshold_lt`,
   `penalty_bound_le_neg_k_of_balancedThreshold_lt`.
-* Section 4.2 (`\label{sec:proof-2}`, lines 317–377; `\label{lem:penalty2}`,
-  `\label{lem:max-cond}`, `\label{lem:subsetsum1}`, `\label{lem:subsetsum2}`,
-  `\label{lem:subsetsum3}`): `balancedThreshold`, `excessDelta`,
+* Section 4.2 (Lemmas 9–13): `balancedThreshold`, `excessDelta`,
   `inv_sub_two_le_excessDelta_of_balancedThreshold_lt`, `penalty_avg_eq_and_le`,
   `lt_and_sub_le_of_sum_max_le`, `exists_finset_sum_mem_Icc_fin`,
   `exists_finset_sum_mem_Icc`, `exists_finset_sum_sub_mem_Icc_of_sum_max_le`,
   `exists_finset_sum_sub_mem_Icc_excessDelta`.
-* Section 4.3 (`\label{sec:proof-3}`, lines 398–422; `\label{lem:num-loops}`,
-  `\label{lem:max-edges}`): `maxAlgLoops`, `inv_k_le_excessDelta_of_balancedThreshold_lt`,
+* Section 4.3 (Lemmas 14 and 15): `maxAlgLoops`, `inv_k_le_excessDelta_of_balancedThreshold_lt`,
   `excessDelta_lt_card`, `pow_three_fourths_mul_lt_inv_k`, `cutSubgraph`,
   `ncard_edgeSet_le_four_mul_card_add_two_mul`.
 -/

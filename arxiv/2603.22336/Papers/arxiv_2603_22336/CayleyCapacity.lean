@@ -32,7 +32,7 @@ import Mathlib.LinearAlgebra.StdBasis
 /-!
 # Structured Noise and Graph-Theoretic Reformulation
 
-Formalization of Section 5 (`\label{sec:graph_reformulation}`) of `arXiv:2603.22336v1`:
+Formalization of Section 5 of `arXiv:2603.22336v1`:
 1. **Arbitrary phase-error families**: exact correction of `phaseErrorFamily Ω` by
    `fourierSupportCode S` is equivalent to `(S - S) ∩ (Ω - Ω) ⊆ {0}` (and `= {0}` when `S` and `Ω`
    are nonempty) and to translate disjointness `(S + v) ∩ S = ∅` for `v ∈ D_Ω`.
@@ -58,7 +58,7 @@ Formalization of Section 5 (`\label{sec:graph_reformulation}`) of `arXiv:2603.22
   `thm_algebraic_capacity_bound_submodule`, `cor_structural_collapse`,
   `maxPhaseCapacity_le_pow_sub_finrank`
 * `maxPhaseCapacity_le_lovaszTheta`, `maxPhaseCapacity_le_shannonCapacity_and_le_lovaszTheta`,
-  `blockSplitEquiv`, `blockProductErrorSet`, `cayleyNoiseGraph_strongPow_iso`,
+  `blockSplitEquiv`, `blockProductErrorSet`, `cayleyNoiseGraphStrongPowIso`,
   `maxPhaseCapacity_blockProductErrorSet`, `shannonCapacity_cayleyNoiseGraph_eq_sSup`,
   `binary_uniform_capacity_mul_le_one`, `binary_uniform_capacity_mul_le_two`,
   `binary_uniform_asymptotic_scale`, `lovaszTheta_cayleyNoiseGraph_le_div_card`,
@@ -67,20 +67,20 @@ Formalization of Section 5 (`\label{sec:graph_reformulation}`) of `arXiv:2603.22
 
 ## Source correspondence
 * `main_quantum.tex` (`arXiv:2603.22336v1`, Section 5):
-  * `\label{thm:general_phase_condition}`: `phase_noncollision_iff_translate_disjoint`,
+  * Theorem 5.1: `phase_noncollision_iff_translate_disjoint`,
     `thm_general_phase_condition`, `thm_general_phase_condition_nonempty`
-  * `\label{cor:independence_characterization}`: `cor_independence_characterization_set`,
+  * Corollary 5.2: `cor_independence_characterization_set`,
     `cor_independence_characterization`, `cor_independence_characterization_nonempty`,
     `corrects_phaseErrorFamily_iff_isIndepSet`
-  * `\label{cor:exact_capacity_identity}`: `cor_exact_capacity_identity`
-  * `\label{lem:coset_clique}`: `lem_coset_clique`
-  * `\label{thm:algebraic_capacity_bound}`: `thm_algebraic_capacity_bound`,
+  * Corollary 5.3: `cor_exact_capacity_identity`
+  * Lemma 5.4: `lem_coset_clique`
+  * Theorem 5.5: `thm_algebraic_capacity_bound`,
     `thm_algebraic_capacity_bound_div`, `thm_algebraic_capacity_bound_submodule`
-  * `\label{cor:structural_collapse}`: `cor_structural_collapse`,
+  * Corollary 5.6: `cor_structural_collapse`,
     `maxPhaseCapacity_le_pow_sub_finrank`
-  * `\label{subsec:zero_error_theta}`: `maxPhaseCapacity_le_lovaszTheta`,
+  * Section 5.4: `maxPhaseCapacity_le_lovaszTheta`,
     `maxPhaseCapacity_le_shannonCapacity_and_le_lovaszTheta`, `blockSplitEquiv`,
-    `blockProductErrorSet`, `cayleyNoiseGraph_strongPow_iso`,
+    `blockProductErrorSet`, `cayleyNoiseGraphStrongPowIso`,
     `maxPhaseCapacity_blockProductErrorSet`, `shannonCapacity_cayleyNoiseGraph_eq_sSup`,
     `binary_uniform_capacity_mul_le_one`, `binary_uniform_capacity_mul_le_two`,
     `binary_uniform_asymptotic_scale`, `lovaszTheta_cayleyNoiseGraph_le_div_card`,
@@ -475,7 +475,7 @@ theorem blockProductErrorSet_def {F : Type*} {n : ℕ} (Ω : Finset (Fin n → F
 /-- For `1 ≤ k`, the additive Cayley noise graph of the `k`-fold block-product error set on
 `Fin (k * n) → F` is isomorphic to the `k`-fold strong graph power
 `(cayleyNoiseGraph Ω).strongPow k`. -/
-def cayleyNoiseGraph_strongPow_iso {F : Type*} [Field F] {n : ℕ}
+def cayleyNoiseGraphStrongPowIso {F : Type*} [Field F] {n : ℕ}
     (Ω : Finset (Fin n → F)) {k : ℕ} (hk : 1 ≤ k) :
     cayleyNoiseGraph (blockProductErrorSet Ω k) ≃g (cayleyNoiseGraph Ω).strongPow k where
   toEquiv := blockSplitEquiv F k n
@@ -542,7 +542,7 @@ theorem maxPhaseCapacity_blockProductErrorSet (F : Type*) [Field F] [Fintype F] 
     maxPhaseCapacity F (k * n) (blockProductErrorSet Ω k) =
       ((cayleyNoiseGraph Ω).strongPow k).indepNum := by
   rw [cor_exact_capacity_identity]
-  exact indepNum_eq_of_iso (cayleyNoiseGraph_strongPow_iso Ω hk)
+  exact indepNum_eq_of_iso (cayleyNoiseGraphStrongPowIso Ω hk)
 
 /-- The zero-error Shannon capacity `(cayleyNoiseGraph Ω).shannonCapacity` equals the supremum over
 `k ≥ 1` of the per-use logical dimension `maxPhaseCapacity F (k * n) (blockProductErrorSet Ω k)`

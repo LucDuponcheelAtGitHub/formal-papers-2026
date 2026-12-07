@@ -1,5 +1,7 @@
 # Rational Points and Inflexions on Hermitian-Relative Curves (`arXiv:2610.09672v1`)
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of Masaaki Homma and Seon Jeong Kim, *"Rational points and inflexions on
 Hermitian-relative curves"* (`arXiv:2610.09672v1`), classifying all Hermitian-relative plane curves
 over finite fields `F` of square cardinality `q` by their rational point and rational inflexion

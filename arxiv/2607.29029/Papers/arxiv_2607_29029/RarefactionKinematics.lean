@@ -3,8 +3,8 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Richard De la cruz, Rakib Mondal, Wladimir
    Neves, "Wave interactions and stability of Riemann solutions for a nonautonomous
-   Chromatography-type system of Langmuir isotherm", arXiv:2607.29029,
-   https://arxiv.org/abs/2607.29029. Original paper copyright (c) 2026 the author(s), licensed
+   Chromatography-type system of Langmuir isotherm", arXiv:2607.29029v1,
+   https://arxiv.org/abs/2607.29029v1. Original paper copyright (c) 2026 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
    statements and proofs translated and formalized in Lean 4; no endorsement by the original
@@ -59,14 +59,14 @@ the contact discontinuity for all positive times, exiting at finite rescaled tim
 
 ## Source correspondence
 
-* `\label{x1,t1_case3}` — `contactEntryTau`, `contactEntryX`,
+* Eq. (20) — `contactEntryTau`, `contactEntryX`,
   `contactCurve2_contactEntryTau`, `charCurve1_contactEntryTau`.
-* `\label{J1_t>t1}` — `contactPenetrationX`, `contactPenetrationX_entry`,
+* Eq. (21) — `contactPenetrationX`, `contactPenetrationX_entry`,
   `hasDerivAt_contactPenetrationX_rescaledTime`.
-* `\label{dVr/dt}` — `hasDerivAt_rarefactionStateV_contactPenetrationX`,
+* Eq. (22) — `hasDerivAt_rarefactionStateV_contactPenetrationX`,
   `deriv_rarefactionStateV_contactPenetrationX_neg`.
-* `\label{exp_t}` — `rescaledTime_eq_along_contactPenetrationX`.
-* `\label{sol_case3.1}`, `\label{sol_case4}` — post-interaction shock and
+* Eq. (23) — `rescaledTime_eq_along_contactPenetrationX`.
+* Eq. (24), Eq. (26) — post-interaction shock and
   contact trajectories, separation bounds, and `ε → 0⁺` wave-curve convergence.
 
 ## Formalization Notes

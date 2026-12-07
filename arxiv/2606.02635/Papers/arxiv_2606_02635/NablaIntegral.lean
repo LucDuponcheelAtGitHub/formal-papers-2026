@@ -273,17 +273,14 @@ private lemma intervalIntegral_eq_sub_of_isNablaDifferentiableOn {α β : ℝ} {
 theorem nablaIntegral_nablaDeriv_eq_sub {α β t : ℝ} {F : ℝ → ℂ}
     (hα : 0 < α) (hβ : 0 < β) (ht : t ∈ timeScale α β)
     (hF_diff : IsNablaDifferentiableOn α β F)
-    (hG : ∀ m : ℕ, ∃ G : ℝ → ℂ,
-      ContinuousOn G (Set.Icc ((m : ℝ) * (α + β)) ((m : ℝ) * (α + β) + α)) ∧
-        Set.EqOn (nablaDeriv α β F) G
-          (Set.Ioc ((m : ℝ) * (α + β)) ((m : ℝ) * (α + β) + α))) :
+    (hG : IsLdContinuous α β (nablaDeriv α β F)) :
     nablaIntegral α β (nablaDeriv α β F) t = F t - F 0 := by
   rw [nablaIntegral]; set k := stepIndex α β t
   have hstep : ∀ m : ℕ,
       (∫ s in ((m : ℝ) * (α + β))..((m : ℝ) * (α + β) + α), nablaDeriv α β F s) +
         (β : ℂ) * nablaDeriv α β F (((m + 1 : ℕ) : ℝ) * (α + β)) =
         F (((m + 1 : ℕ) : ℝ) * (α + β)) - F ((m : ℝ) * (α + β)) := by
-    intro m; obtain ⟨G, hG_cont, hG_eq⟩ := hG m
+    intro m; obtain ⟨G, hG_cont, hG_eq⟩ := (isLdContinuous_iff _ _ _).mp hG m
     have hint := intervalIntegral_eq_sub_of_isNablaDifferentiableOn
       ((m : ℝ) * (α + β) + α) hα hβ hF_diff ⟨by linarith, le_rfl⟩ hG_cont hG_eq
     have hd := ((hasNablaDerivAt_iff_of_left_endpoint hα hβ (Nat.succ_pos m)).mp
@@ -297,7 +294,7 @@ theorem nablaIntegral_nablaDeriv_eq_sub {α β t : ℝ} {F : ℝ → ℂ}
       F ((k : ℝ) * (α + β)) - F 0 := by
     rw [← Finset.sum_add_distrib, Finset.sum_congr rfl fun m _ ↦ hstep m,
       Finset.sum_range_sub (fun m : ℕ ↦ F ((m : ℝ) * (α + β)))]; simp
-  obtain ⟨Gk, hGk_cont, hGk_eq⟩ := hG k
+  obtain ⟨Gk, hGk_cont, hGk_eq⟩ := (isLdContinuous_iff _ _ _).mp hG k
   rw [hsum, intervalIntegral_eq_sub_of_isNablaDifferentiableOn
     t hα hβ hF_diff (mem_dashIcc_stepIndex hα hβ ht) hGk_cont hGk_eq]; ring
 
@@ -319,7 +316,7 @@ private lemma nablaIntegral_congr_on_timeScale {α β t : ℝ} {g₁ g₂ : ℝ 
 theorem variation_of_parameters_nabla {α β t : ℝ} {lam : ℂ} {φ : ℝ → ℂ}
     (hα : 0 < α) (hβ : 0 < β) (hlam : lam ≠ 1 / (β : ℂ))
     (hφ_diff : IsNablaDifferentiableOn α β φ)
-    (hφ_cont : ContinuousOn (nablaDeriv α β φ) (timeScale α β))
+    (hφ_ld : IsLdContinuous α β (nablaDeriv α β φ))
     (ht : t ∈ timeScale α β) :
     φ t = φ 0 * nablaExp α β lam t +
       nablaExp α β lam t *
@@ -331,17 +328,20 @@ theorem variation_of_parameters_nabla {α β t : ℝ} {lam : ℂ} {φ : ℝ → 
   have hφ_cont_T : ContinuousOn φ (timeScale α β) := fun s hs ↦
     HasNablaDerivAt.continuousWithinAt (ht := hs)
       ((isNablaDifferentiableOn_iff α β φ).mp hφ_diff s hs)
-  have hG : ∀ m : ℕ, ∃ G : ℝ → ℂ, ContinuousOn G (dashIcc α β m) ∧
-      Set.EqOn (nablaDeriv α β F) G (dashIoc α β m) := fun m ↦
-    ⟨fun s ↦ (nablaDeriv α β φ s - lam * φ s) /
+  have hG : IsLdContinuous α β (nablaDeriv α β F) := by
+    rw [isLdContinuous_iff]
+    intro m
+    obtain ⟨Gm, hGm_cont, hGm_eq⟩ := (isLdContinuous_iff _ _ _).mp hφ_ld m
+    refine ⟨fun s ↦ (Gm s - lam * φ s) /
         (nablaBase α β lam ^ m * Complex.exp (lam * ((s - (m : ℝ) * (α + β) : ℝ) : ℂ))),
-      ((hφ_cont.mono (dashIcc_subset_timeScale m)).sub
+      ((hGm_cont.sub
           (continuousOn_const.mul (hφ_cont_T.mono (dashIcc_subset_timeScale m)))).div
         (continuousOn_const.mul (by fun_prop))
-        (fun _ _ ↦ mul_ne_zero (pow_ne_zero _ (nablaBase_ne_zero hβ hlam)) (Complex.exp_ne_zero _)),
+        (fun _ _ ↦ mul_ne_zero (pow_ne_zero _ (nablaBase_ne_zero hβ hlam))
+          (Complex.exp_ne_zero _))),
       fun s hs ↦ by
         rw [hF_nd s (dashIcc_subset_timeScale m (Set.Ioc_subset_Icc_self hs)),
-          nablaExp_backwardJump_of_mem_dashIoc hα hβ hs]⟩
+          nablaExp_backwardJump_of_mem_dashIoc hα hβ hs, hGm_eq hs]⟩
   have hftc := nablaIntegral_nablaDeriv_eq_sub hα hβ ht hF_diff hG
   rw [nablaIntegral_congr_on_timeScale hα hβ ht (fun s hs ↦ hF_nd s hs)] at hftc
   have hftc' : nablaIntegral α β

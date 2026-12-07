@@ -2,8 +2,8 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Takuma Imamura, "Bootstrapping Mutual
-   Attestation with Kleene's Second Recursion Theorem", arXiv:2608.20671 (v1),
-   https://arxiv.org/abs/2608.20671v1. Original paper copyright (c) 2026 the author(s), licensed
+   Attestation with Kleene's Second Recursion Theorem", arXiv:2608.20671 (v3),
+   https://arxiv.org/abs/2608.20671v3. Original paper copyright (c) 2026 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
    statements and proofs translated and formalized in Lean 4; no endorsement by the original
@@ -20,7 +20,7 @@ import Mathlib.Tactic.FinCases
 
 This module formalizes Section 2.2, Algorithm 1, Figure 2, and Appendix C of Takuma Imamura,
 *Bootstrapping Mutual Attestation with Kleene's Second
-Recursion Theorem* (`arXiv:2608.20671v1`):
+Recursion Theorem* (`arXiv:2608.20671v3`):
 
 1. **Template representation and syntactic node-id rewriting**: `BodySegment` and `NodeTemplate`
    model a finite family of node templates with byte-string identifiers and bodies containing
@@ -59,7 +59,7 @@ Recursion Theorem* (`arXiv:2608.20671v1`):
 
 ## Source correspondence
 
-- `main.tex` (`arXiv:2608.20671v1`):
+- `main.tex` (`arXiv:2608.20671v3`):
   - Section 2.2 (lines 276–307) & Appendix C (Algorithm 1 & Figure 2, lines 1139–1255):
     `BodySegment`, `NodeTemplate`, `rawBody`, `rewriteBody`, `emittedNode`,
     `emittedNode_shared_components`, `algo1RenderStmts`, `parseEmittedProgram`,

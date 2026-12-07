@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Ilya Archakov, Peter Reinhard Hansen, "Fast
    inversion of the generalized Fisher transformation of correlation matrices", arXiv:2609.19028
-   (v1), https://arxiv.org/abs/2609.19028v1. Original paper copyright (c) 2026 the author(s),
+   (v2), https://arxiv.org/abs/2609.19028v2. Original paper copyright (c) 2026 the author(s),
    licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without
    warranties (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications:
    mathematical statements and proofs translated and formalized in Lean 4; no endorsement by the
@@ -64,14 +64,14 @@ bijection with real-analytic inverse $\gamma^{-1}(z) = \exp(A[x^*(z); z])$.
 
 ## Source correspondence
 
-- `arXiv:2609.19028v1`, Section 2 (`\label{sec:var}`, lines 69–115):
-  - `\label{thm:var}`: `contDiff_varObj`, `hasFDerivAt_varObj`, `fderiv_varObj_apply`,
+- `arXiv:2609.19028v2`, Section 2 (lines 69–115):
+  - Theorem 1: `contDiff_varObj`, `hasFDerivAt_varObj`, `fderiv_varObj_apply`,
     `hessianMat_quadForm_eq_integral`, `hasFDerivAt_gradVarObj`, `posDef_hessianMat`,
     `strictConvexOn_varObj`, `exp_diag_ge_exp_entry`, `le_varObj_exp_sub`,
     `tendsto_varObj_cocompact`, `existsUnique_isMinOn_varObj`,
     `isMinOn_varObj_iff_exp_diag_eq_one`, `uniqueMinimizer`, `uniqueMinimizer_spec`,
     `eq_uniqueMinimizer_of_exp_diag_eq_one`, `analyticOnNhd_uniqueMinimizer`.
-  - `\label{cor:bijection}`: `gftInv`, `gft_gftInv`, `gftInv_gft`, `bijective_gft`,
+  - Corollary 1: `gftInv`, `gft_gftInv`, `gftInv_gft`, `bijective_gft`,
     `analyticOnNhd_gftInv`.
 
 ## Formalization Notes

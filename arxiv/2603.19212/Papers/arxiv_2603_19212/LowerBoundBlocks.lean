@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Jeremy Schlitt, "Multiplication Tables for
-   Integers with Restricted Prime Factors", arXiv:2603.19212v1, https://arxiv.org/abs/2603.19212.
+   Integers with Restricted Prime Factors", arXiv:2603.19212v2, https://arxiv.org/abs/2603.19212.
    Original paper copyright (c) 2026 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -23,7 +23,7 @@ Formalizes the prime block partition `D_j = (λ_{j-1}, λ_j]` (with repaired sta
 `blockStart c = max 1.9 ⌈2 / (c log 2)⌉`), the counterexample showing that the printed
 `λ_0 = 1.9` fails when `2 ∈ Q` and `δ = 1/10`, Lemma 3.3, and the
 block squarefree sets `𝒜(b)` of Jeremy Schlitt, *Multiplication tables for integers with
-restricted prime factors* (`arXiv:2603.19212v1`).
+restricted prime factors* (`arXiv:2603.19212v2`).
 
 ## Main declarations
 
@@ -35,7 +35,7 @@ restricted prime factors* (`arXiv:2603.19212v1`).
 
 ## Source correspondence
 
-`MTP_arxiv_v1.tex` (`arXiv:2603.19212v1`):
+`MTP_arxiv_v1.tex` (`arXiv:2603.19212v2`):
 - eq. (3.4): `printed_lambda_one_empty`, `blockStart`, `lambdaSeq`,
   `primeBlock`, `blockSquarefreeSet`
 - Lemma 3.3: `exists_log_lambdaSeq_bounds`

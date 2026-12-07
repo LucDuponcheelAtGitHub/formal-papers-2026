@@ -1,5 +1,7 @@
 # Lifespan Estimate for One Dimensional Wave Equation with Semilinear Terms of Spatial Derivative
 
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 ## Formalization Notes
 
 All main results of `arXiv:2605.07310v2` (Theorems 2.1, 2.2, and 2.3, Remarks 2.1, 2.2, and 2.3, and Propositions 5.1 and 5.2) hold as stated in `Revisedsemilinearwavemodel0902.tex`. During formalization, two standalone auxiliary integral-inequality lemmas in Sections 3 and 4 required explicit side conditions that are satisfied at every parameter choice used in the wave-equation proofs, but without which the standalone lemma statements admit counterexamples.

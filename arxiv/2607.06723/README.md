@@ -1,5 +1,7 @@
 # Optimization Geometrodynamics: Variational Reduction and Interaction Curvature (`arXiv:2607.06723`)
 
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of Zavier Li, *Optimization Geometrodynamics: Variational Reduction and Interaction Curvature* (`arXiv:2607.06723`), in `namespace Papers.arxiv_2607_06723`.
 
 All definitions, constructions, assumptions, lemmas, propositions, theorems, corollaries, and counterexamples across the compiled source (`main.tex`) are proved strictly under **standard Lean axioms** (`propext`, `Classical.choice`, `Quot.sound`), with zero `sorry`s, zero external axioms, and zero conditional conjecture axioms. Sections 1–2, 9–10, and Appendix E of the source preprint contain introductory, related-work, discussion, reproducibility/broader-impact, and closest-comparison prose with no numbered mathematical claims.
@@ -8,7 +10,7 @@ All definitions, constructions, assumptions, lemmas, propositions, theorems, cor
 
 - **Paper**: *Optimization Geometrodynamics: Variational Reduction and Interaction Curvature*
 - **Author**: Zavier Li
-- **Source**: `arXiv:2607.06723` (`https://arxiv.org/abs/2607.06723`)
+- **Source**: `arXiv:2607.06723v2` (`https://arxiv.org/abs/2607.06723`)
 
 ## Source & Attribution
 

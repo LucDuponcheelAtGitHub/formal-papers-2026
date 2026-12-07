@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Dustin G. Mixon, Tom Needham, Nathan
-   Willey, "Certifiably Correct Fréchet Means in Orbit Spaces", arXiv:2610.24191 (v1),
+   Willey, "Certifiably Correct Fréchet Means in Orbit Spaces", arXiv:2610.24191 (v2),
    https://arxiv.org/abs/2610.24191. Original paper copyright (c) 2026 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -18,7 +18,7 @@ public import Papers.arxiv_2610_24191.CaseStudyClaimIII
 
 This file assembles Proposition 5.1 (`prop.bounds in figure of merit`, `CaseStudy.tex:58-87`)
 of Mixon, Needham, and Willey, *Certifiably Correct Fréchet Means in Orbit Spaces*
-(`arXiv:2610.24191v1`), together with the Fréchet mean optimality corollary, strict separation
+(`arXiv:2610.24191v2`), together with the Fréchet mean optimality corollary, strict separation
 regime, and explicit non-vacuity witness, under standard Lean axioms.
 
 Source discrepancies: None.

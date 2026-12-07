@@ -1,5 +1,7 @@
 # Functional Properties of the Focal-Entropy (`arXiv:2603.02533v1`)
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of *Functional Properties of the Focal-Entropy* by Jaimin Shah, Martina
 Cardone, and Alex Dytso (`arXiv:2603.02533v1`). All formalized definitions, propositions, lemmas,
 theorems, corollaries, and boundary-case witnesses reside in namespace `Papers.arxiv_2603_02533`,

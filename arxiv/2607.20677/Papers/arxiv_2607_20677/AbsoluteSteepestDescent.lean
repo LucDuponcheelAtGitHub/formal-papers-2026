@@ -40,7 +40,7 @@ Qinyu Yan), formalized under standard Lean axioms inside `namespace Papers.arxiv
 ## Source correspondence
 
 In `LukPinYan_arxiv.tex` (`arXiv:2607.20677v1`):
-- Theorem 4.7 (`\label{th: ID method 2}`, Eq. (46)–(48), lines 1052–1107):
+- Theorem 4.7 (Eq. (46)–(48), lines 1052–1107):
   `theorem47_abs_error_step`, `theorem47_almost_steepest_absolute`,
   `theorem47_almost_steepest_absolute_next_nonempty`,
   `theorem47_finite_termination_to_neighborhood`,
@@ -507,7 +507,7 @@ theorem theorem47_abs_error_step
   exact abs_error_step_of_bounds (p := p) (c := c) hf hρ (hδ_ε.trans_le hδ) (hball x hxV) hxV hy
     hε hsStar hdist habs hs_ge hb1 hb2
 
-/-- **Theorem 4.7** (`\label{th: ID method 2}`, absolute-error almost steepest descent):
+/-- **Theorem 4.7** (absolute-error almost steepest descent):
 parameterized by any stopping threshold `sStar > ε` (and holding for all `p > 1`), there exists
 `δ_ε > 0` such that for all `δ ≥ δ_ε` and any horizon `K : ℕ` along which
 `sStar ≤ steepnessReal f (x k)`, the admissible intervals `I_ad^k` are nonempty, sufficient
@@ -590,7 +590,7 @@ theorem theorem47_almost_steepest_absolute_next_nonempty
     hε hsStar hdistK habsK hsK hb1 hb2).1
 
 /-- Finite-time entry into the `|D|f(x^K) < sStar` neighborhood for **Theorem 4.7**
-(`LukPinYan_arxiv.tex` `\label{th: ID method 2}`) and **Remark 4.8** (`|D|f(x^K) ~ ε`): since
+(`LukPinYan_arxiv.tex` Theorem 4.7) and **Remark 4.8** (`|D|f(x^K) ~ ε`): since
 `f` is bounded below on the compact initial sublevel set, any trajectory satisfying the
 absolute-error hypothesis while `sStar ≤ |D|f(x^k)` terminates at some finite `K : ℕ` with
 `steepnessReal f (x K) < sStar`. -/

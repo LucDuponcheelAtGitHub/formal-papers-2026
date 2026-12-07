@@ -22,7 +22,7 @@ This module formalizes the first half of Section 6 of Belli–López (`arXiv:260
 
 * **Proposition 6.1** (`prop_f1_inv_f3_extrinsic_iff`, `prop_f1_inv_f3_intrinsic_iff`,
   `prop_f1_inv_f3_soliton_iff`): characterization of extrinsic and intrinsic `F₁`-invariant
-  `F₃`-solitons by equations `\eqref{131}` and `\eqref{132}`.
+  `F₃`-solitons by Eqs. (27) and (28).
 * **Theorem 6.2** (`thm_f1_inv_f3_soliton_const_angle_extrinsic`,
   `thm_f1_inv_f3_soliton_const_angle_intrinsic`): classification for constant angle `θ(s) = c`
   (horizontal planes `z = z₀` and vertical plane `y = 0` in the extrinsic case; none in the
@@ -167,10 +167,10 @@ private theorem hasDerivAt_u_mul_sin {I : Set ℝ} {y z θ : ℝ → ℝ}
   convert h2 using 1
   linear_combination -(cos (θ s) * sin (θ s) * hc)
 
-/-! ### Proposition 6.1: Soliton equations `\eqref{131}` and `\eqref{132}` -/
+/-! ### Proposition 6.1: Soliton Eqs. (27) and (28) -/
 
-/-- **Proposition 6.1 (1)** (`\eqref{131}`): An `F₁`-invariant surface under arc-length
-parametrization `\eqref{1pp}` is an extrinsic `F₃`-soliton iff
+/-- **Proposition 6.1 (1)** (Eq. (27)): An `F₁`-invariant surface under arc-length
+parametrization Eq. (8) is an extrinsic `F₃`-soliton iff
 `θ' cos θ = y sin θ e^{-z} - cos θ - cos² θ` on `I`. -/
 theorem prop_f1_inv_f3_extrinsic_iff {I : Set ℝ} {y z θ : ℝ → ℝ}
     (h : IsF1ArcLengthOn I y z θ) :
@@ -189,8 +189,8 @@ theorem prop_f1_inv_f3_extrinsic_iff {I : Set ℝ} {y z θ : ℝ → ℝ}
       (lemma_inner_normal_f1_inv h hp.1 p.2).2.2]
     linarith [heq p.1 hp.1]
 
-/-- **Proposition 6.1 (2)** (`\eqref{132}`): An `F₁`-invariant surface under arc-length
-parametrization `\eqref{1pp}` is an intrinsic `F₃`-soliton iff
+/-- **Proposition 6.1 (2)** (Eq. (28)): An `F₁`-invariant surface under arc-length
+parametrization Eq. (8) is an intrinsic `F₃`-soliton iff
 `θ' cos θ = y sin θ e^{-z} - cos θ - sin² θ` on `I`. -/
 theorem prop_f1_inv_f3_intrinsic_iff {I : Set ℝ} {y z θ : ℝ → ℝ}
     (h : IsF1ArcLengthOn I y z θ) :
@@ -210,7 +210,7 @@ theorem prop_f1_inv_f3_intrinsic_iff {I : Set ℝ} {y z θ : ℝ → ℝ}
     linarith [heq p.1 hp.1]
 
 /-- **Proposition 6.1**: Combined characterization of extrinsic and intrinsic `F₁`-invariant
-`F₃`-solitons (`\eqref{131}` and `\eqref{132}`). -/
+`F₃`-solitons (Eqs. (27) and (28)). -/
 theorem prop_f1_inv_f3_soliton_iff {I : Set ℝ} {y z θ : ℝ → ℝ}
     (h : IsF1ArcLengthOn I y z θ) :
     (IsExtrinsicSoliton (psiF1 y z) F₃ (I ×ˢ univ) ↔
@@ -493,7 +493,7 @@ theorem thm_f1_inv_f3_soliton_linear_angle_intrinsic {I : Set ℝ} {y z θ : ℝ
 
 /-! ### Theorem 6.4 & Table 2 (`F₃`-soliton rows) -/
 
-/-- **Theorem 6.4 (1)**: Every horizontal plane `z = z₀` (parametrized under `\eqref{1pp}` with
+/-- **Theorem 6.4 (1)**: Every horizontal plane `z = z₀` (parametrized under Eq. (8) with
 `θ ≡ π` and `y(s) = -s e^{z₀} + y₀`) is an `F₁`-invariant extrinsic `F₃`-soliton on `ℝ²`. -/
 theorem thm_f1_inv_f3_soliton_horizontal_plane (z₀ y₀ : ℝ) :
     IsExtrinsicSoliton (psiF1 (fun s ↦ -s * exp z₀ + y₀) (fun _ ↦ z₀)) F₃ univ := by
@@ -510,7 +510,7 @@ theorem thm_f1_inv_f3_soliton_horizontal_plane (z₀ y₀ : ℝ) :
     simp [deriv_const, cos_pi, sin_pi]
   simpa [univ_prod_univ] using hsol
 
-/-- The vertical plane `y = 0` (parametrized under `\eqref{1pp}` with `θ ≡ ±π/2` and
+/-- The vertical plane `y = 0` (parametrized under Eq. (8) with `θ ≡ ±π/2` and
 `z(s) = ε s + z₀`, `ε ∈ {1, -1}`) is an `F₁`-invariant extrinsic `F₃`-soliton on `ℝ²`. -/
 theorem thm_f1_inv_f3_soliton_vertical_plane {ε : ℝ} (hε : ε ∈ ({1, -1} : Set ℝ)) (z₀ : ℝ) :
     IsExtrinsicSoliton (psiF1 (fun _ ↦ 0) (fun s ↦ ε * s + z₀)) F₃ univ := by

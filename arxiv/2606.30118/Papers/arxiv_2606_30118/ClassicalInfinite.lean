@@ -1,7 +1,7 @@
 module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Jung-hun Kim, Vianney Perchet, "Effective
-   Horizons for Prophet Inequalities with Discounted I.I.D. Rewards", arXiv:2606.30118 (v1),
+   Horizons for Prophet Inequalities with Discounted I.I.D. Rewards", arXiv:2606.30118 (v2),
    https://arxiv.org/abs/2606.30118. Original paper copyright (c) 2026 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -16,7 +16,7 @@ public import Papers.arxiv_2606_30118.TwoPointUniform
 /-!
 # Classical Infinite-Horizon Prophet Inequalities (Stationary and Non-Identical)
 
-Formalization of the classical infinite-horizon benchmarks of `arXiv:2606.30118v1` (Appendix A.8,
+Formalization of the classical infinite-horizon benchmarks of `arXiv:2606.30118v2` (Appendix A.8,
 `classical_continuous_decay.tex`, Propositions 17 and 18):
 
 1. **Analytic threshold & non-identical series identities**:

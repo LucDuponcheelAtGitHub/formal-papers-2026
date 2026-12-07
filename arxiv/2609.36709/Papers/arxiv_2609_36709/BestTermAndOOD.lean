@@ -46,11 +46,9 @@ All results are proved under standard Lean axioms.
 
 ## Source correspondence
 
-Corresponds to `arXiv_main_renamed.tex` (`§2.2–2.3`, `§3.1–3.2`,
-`\label{rem:fin-dim}`, `\label{t:best-s-term}`, `\label{rem:fin-dim-funs}`,
-`\label{lem:multiplicative-OOD}`, `\label{t:OOD-s-term}`, `\label{rem:blessing}`) and
-`arXiv_supplement_renamed.tex` (`§A.3`,
-`\label{t:OOD-s-term-hilbert}`, `arXiv:2609.36709v2`).
+Corresponds to `arxiv_main_renamed.tex` (Sections 2.2–2.3 and 3.1–3.2;
+Remark 2.3, Theorem 2.4, Remark 2.5, Lemma 3.1, Theorem 3.2, and Remark 3.3) and
+`arXiv_supplement_renamed.tex` (Section SM1.3, Theorem SM1.6, `arXiv:2609.36709v2`).
 
 ## Formalization notes
 

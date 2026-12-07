@@ -14,12 +14,13 @@ public import Papers.arxiv_2608_07198.MajorArcSmoothTools
 
 import Mathlib.Analysis.Complex.ExponentialBounds
 import Mathlib.Analysis.SpecialFunctions.Log.Basic
+import Papers.arxiv_2608_07198.AnalyticKernelTools
 
 /-!
 # Principal-Character Expansion for Major Arcs at $\beta = 0$
 
 Implements the four-step Selberg–Delange, Taylor-expansion, moment-completion, and re-indexing
-asymptotic for the principal character contribution $T_0$ in Proposition (ii)
+asymptotic for the principal character contribution $T_0$ in Proposition 5.9(ii) (`prop:beta0`)
 of Nicolas Robles, "Heath-Brown identities for fractional powers of $\zeta$" (`arXiv:2608.07198`).
 -/
 

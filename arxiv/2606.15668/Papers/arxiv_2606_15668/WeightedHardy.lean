@@ -69,7 +69,7 @@ arising from radial test functions, all proved under standard Lean axioms.
   * Section 2, Remark 2.2 (lines 290–302):
     `testFunctionPosHalfLineEquivTop`, `emdenFowler_weighted_hardy`,
     `exists_gt_mul_emdenFowler_weighted_hardy`.
-  * Section 3.5, Remark 3.3 (`\label{rem:radial-sharp}`, lines 495–506):
+  * Section 3.5, Remark 3.3 (lines 487–506):
     `integral_deriv_sub_self_mul_exp_neg_eq_zero`, `exists_gt_mul_emdenFowler_deriv_sub_self`.
 
 ## Formalization Notes

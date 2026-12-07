@@ -18,7 +18,7 @@ public import Papers.arxiv_2601_07665.Characterization
 
 This module formalizes Section 3.2 (Application to operator splitting methods) of Andrea Martin
 and Giuseppe Belgioioso, *Learning to accelerate Krasnosel'skii–Mann fixed-point iterations with
-guarantees* (`arXiv:2601.07665v1`):
+guarantees* (`arXiv:2601.07665v2`):
 
 - **Structured three-operator monotone inclusion and Davis–Yin splitting** (Section 3.2):
   `threeOpSum`, `davisYinX`, `davisYinY`, and `davisYinOp` ($T_{DY}$, aliased to
@@ -65,7 +65,7 @@ guarantees* (`arXiv:2601.07665v1`):
 
 ## Source correspondence
 
-Read against `main.tex` (`arXiv:2601.07665v1`), Section 3.2:
+Read against `main.tex` (`arXiv:2601.07665v2`), Section 3.2:
 
 - Equations `\label{eq:monotone-inclusion}`, line 251:
   `threeOpSum`, `davisYinX`, `davisYinY`, `davisYinOp`, `davisYinOp_zero_left`,
@@ -82,16 +82,16 @@ Read against `main.tex` (`arXiv:2601.07665v1`), Section 3.2:
 
 ## Formalization Notes
 
-- **Erratum B (`main.tex:275`, `arXiv:2601.07665v1`)**: `main.tex:275` writes
+- **Erratum B (`main.tex:275`, `arXiv:2601.07665v2`)**: `main.tex:275` writes
   $T_{DY} = \mathrm{Id} - J_{\gamma B} + J_{\gamma A} \circ (2 R_{\gamma B} - \gamma C \circ
   J_{\gamma B})$ with an extraneous factor of `2` before $R_{\gamma B}$, instead of
   $R_{\gamma B} - \gamma C \circ J_{\gamma B}$; disproved by
   `exists_paperLiteralDavisYinOp_ne_davisYinOp`.
-- **Erratum C (`main.tex:278–280`, `arXiv:2601.07665v1`)**: `main.tex:278–280` writes $v_x^t$
+- **Erratum C (`main.tex:278–280`, `arXiv:2601.07665v2`)**: `main.tex:278–280` writes $v_x^t$
   instead of $2 v_x^t$ inside $J_{\gamma A}(\cdot)$ and $C(J_{\gamma B}(z^t + v_x^t))$ instead of
   $C(J_{\gamma B}(z^t) + v_x^t)$ in `\eqref{eq:dys-v-compact}`; disproved by
   `exists_perturbedDavisYinZ_succ_ne_davisYinOp_add_paperLiteralCompactV`.
-- **Erratum D (`main.tex:306`, `arXiv:2601.07665v1`)**: Remark 1 writes
+- **Erratum D (`main.tex:306`, `arXiv:2601.07665v2`)**: Remark 1 writes
   $0 \in \partial f^*(-F^\top u) + \partial g^*(-G^\top u) + h$, omitting the outer linear maps
   $-F$ and $-G$ required by the chain rule; repaired by `admm_kkt_of_zero_mem_opAdd` and disproved
   as literally written by `exists_admm_dualMin_not_mem_paperLiteralADMMDualInclusion`.
@@ -825,7 +825,7 @@ section DavisYinProofErrata
 
 variable {H : Type*} [NormedAddCommGroup H] [InnerProductSpace ℝ H]
 
-/-- Literal formula written at `main.tex:275` (`arXiv:2601.07665v1`):
+/-- Literal formula written at `main.tex:275` (`arXiv:2601.07665v2`):
 $\mathrm{Id} - J_{\gamma B} + J_{\gamma A} \circ (2 R_{\gamma B} - \gamma C \circ J_{\gamma B})$,
 containing an extraneous factor of `2` before $R_{\gamma B}$. -/
 noncomputable def paperLiteralDavisYinOp (A B : H → Set H) (C : H → H) (γ : ℝ) (z : H) : H :=
@@ -842,7 +842,7 @@ theorem paperLiteralDavisYinOp_def (A B : H → Set H) (C : H → H) (γ : ℝ) 
   unfold paperLiteralDavisYinOp
   rfl
 
-/-- **Erratum B counterexample (`main.tex:275`, `arXiv:2601.07665v1`)**: even for maximally monotone
+/-- **Erratum B counterexample (`main.tex:275`, `arXiv:2601.07665v2`)**: even for maximally monotone
 $A = B = 0$, $1$-cocoercive $C = 0$, and $\gamma = 1 \in (0, 2)$ on $\mathbb{R}$, the literal
 formula at `main.tex:275` evaluates at $z = 1$ to $2 \neq 1 = T_{DY}(1)$ (failing both to equal
 `davisYinOp` and to fix zeros of $A + B + C$). -/
@@ -876,7 +876,7 @@ theorem exists_paperLiteralDavisYinOp_ne_davisYinOp :
     by rw [hlit]; norm_num⟩
 
 /-- Literal lumped perturbation formula written in `\eqref{eq:dys-v-compact}`
-(`main.tex:278–280`, `arXiv:2601.07665v1`), with $v_x^t$ instead of $2 v_x^t$ and
+(`main.tex:278–280`, `arXiv:2601.07665v2`), with $v_x^t$ instead of $2 v_x^t$ and
 $C(J_{\gamma B}(z^t + v_x^t))$ instead of $C(J_{\gamma B}(z^t) + v_x^t)$. -/
 noncomputable def paperLiteralCompactV (A B : H → Set H) (C : H → H) (γ : ℝ)
     (v_x v_y v_z : ℕ → H) (z₀ : H) (t : ℕ) : H :=
@@ -900,7 +900,7 @@ theorem paperLiteralCompactV_def (A B : H → Set H) (C : H → H) (γ : ℝ)
   unfold paperLiteralCompactV
   rfl
 
-/-- **Erratum C counterexample (`main.tex:278–280`, `arXiv:2601.07665v1`)**: on $\mathbb{R}$ with
+/-- **Erratum C counterexample (`main.tex:278–280`, `arXiv:2601.07665v2`)**: on $\mathbb{R}$ with
 $A = B = 0$, $C = 0$, $\gamma = 1 \in (0, 2)$, $0 \in \mathrm{zer}_{A+B+C}$, $z^0 = 0$,
 $v_x^0 = 1$ and $v_x^t = 0$ for $t \ge 1$, and $v_y^t = v_z^t \equiv 0$ (all in $\ell_1$), the true
 iterate satisfies $z^1 = 1$, whereas $T_{DY}(z^0) + v^0_{\mathrm{lit}} = 0$ under
@@ -1313,7 +1313,7 @@ theorem admm_douglasRachford_convergence {H₁ H₂ H₃ : Type*} [NormedAddComm
   exact tendsto_nhds_unique hw_lim hz_lim
 
 /-- Literal ADMM dual inclusion $0 \in \partial f^*(-F^\top u) + \partial g^*(-G^\top u) + h$
-written in Remark 1 (`main.tex:306`, `arXiv:2601.07665v1`), omitting the outer linear maps
+written in Remark 1 (`main.tex:306`, `arXiv:2601.07665v2`), omitting the outer linear maps
 $-F$ and $-G$ (typed when domain and constraint spaces coincide as $H$). -/
 def paperLiteralADMMDualInclusion {H : Type*} [NormedAddCommGroup H]
     [InnerProductSpace ℝ H] [CompleteSpace H]
@@ -1366,7 +1366,7 @@ private theorem halfSqEReal_subdifferential_fenchelConjugate {w y : ℝ}
     EReal.coe_le_coe_iff] at h
   nlinarith [sq_nonneg (y - w)]
 
-/-- **Erratum D counterexample (`main.tex:306`, `arXiv:2601.07665v1`)**: on $H = \mathbb{R}$
+/-- **Erratum D counterexample (`main.tex:306`, `arXiv:2601.07665v2`)**: on $H = \mathbb{R}$
 with the closed convex proper functions $f(x) = g(x) = x^2 / 2$, $F = G = 2 \mathrm{Id}$, and
 $h = 1$, the unique dual minimizer $u = -1/8$ solves the repaired inclusion
 $0 \in (-F)(\partial f^*(-F^\top u)) + (-G)(\partial g^*(-G^\top u)) + h$ and recovers the primal

@@ -4,7 +4,7 @@ module
    Adapted (AI-generated Lean 4 formalization) from: Aristides V. Doumas, S. Spektor,
    "Kolmogorov-Type Maximal Inequalities for Independent and Dependent Negative Binomial Random
    Variables: Sharp Bounds, Sub-Exponential Refinements, and Applications to Overdispersed Count
-   Data", arXiv:2602.18184 (v1), https://arxiv.org/abs/2602.18184. Public domain dedication
+   Data", arXiv:2602.18184 (v2), https://arxiv.org/abs/2602.18184. Public domain dedication
    under CC0 1.0 (https://creativecommons.org/publicdomain/zero/1.0/), provided without
    warranties (see https://creativecommons.org/publicdomain/zero/1.0/legalcode). Modifications:
    formalized in Lean 4; no endorsement by the original authors is implied. See
@@ -26,7 +26,7 @@ import Mathlib.Analysis.SpecialFunctions.Pow.Real
 
 Core definitions for the Negative Binomial (NB2) parameterization, partial sums, sample means,
 Tweedie dispersion quantities, and the shared Poisson-Gamma mixture model studied in Doumas and
-Spektor (arXiv:2602.18184v1).
+Spektor (arXiv:2602.18184v2).
 
 ## Main declarations
 

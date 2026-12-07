@@ -1,5 +1,7 @@
 # Classifiers in High Dimensional Hilbert Metrics (`arXiv:2601.13410`)
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of *Classifiers in High Dimensional Hilbert Metrics* by Aditya Acharya, Auguste H. Gezalyan, and David M. Mount (`arXiv:2601.13410v1`), verified unconditionally under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`).
 
 ## Source & Attribution

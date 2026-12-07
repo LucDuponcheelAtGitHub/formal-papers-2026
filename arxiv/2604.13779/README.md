@@ -1,5 +1,7 @@
 # The Integer-Valued Moving-Average Random Field
 
+> This formalization is of v3 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 * **Authors**: Angelika Silbernagel and Christian H. Weiß
 * **Source**: `arXiv:2604.13779v3` (`main2_arXiv.tex`; *Methodology and Computing in Applied Probability* **28**, 82 (2026), DOI: `10.1007/s11009-026-10321-7`)
 * **Modules**: `Papers.arxiv_2604_13779.BinomialThinning`, `Papers.arxiv_2604_13779.BivariatePoisson`, `Papers.arxiv_2604_13779.ThinningModels`, `Papers.arxiv_2604_13779.RandomField`, `Papers.arxiv_2604_13779.Multilateral`, `Papers.arxiv_2604_13779.SpecialCases`

@@ -1,5 +1,7 @@
 # Formalization of `arXiv:2604.18403v1`: Nested Sequents for Horn-Characterizable Quantified Modal Logics with Equality via Reachability Rules
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 This directory contains a complete, `sorry`-free Lean 4 formalization of every compiled definition, construction, lemma, proposition, theorem, corollary, remark, and example in Tim S. Lyon and Eugenio Orlandelli, *Nested Sequents for Horn-Characterizable Quantified Modal Logics with Equality via Reachability Rules* (`arXiv:2604.18403v1`), placed inside `namespace Papers.arxiv_2604_18403` and exported through [`Papers/arxiv_2604_18403.lean`](Papers/arxiv_2604_18403/).
 
 All theorems, counterwitnesses, and repairs are verified solely under **standard Lean axioms** (`propext`, `Classical.choice`, `Quot.sound`), with zero custom axioms and zero external megatheorems. Four source discrepancies identified during verification (fixed-`ι` formula-interpretation equivalence, `dp` soundness under `S4 ∪ S(G) = S5` collapse, premise vs. conclusion reachability in `shift`, and consequence closure of `dd` under `{id, gpc 1 1}`) are proved via concrete counterexample theorems and repaired cleanly as detailed in [Formalization Notes](#formalization-notes).

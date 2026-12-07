@@ -56,7 +56,7 @@ configurations* (`arXiv:2610.39637v1`), under standard Lean axioms:
 
 ## Source correspondence
 
-* `sections/integers_B.tex` (`\label{IB:thm:413}`, lines 329–342, 431–526).
+* `sections/integers_B.tex` (Theorem 11.1, lines 329–342, 431–526).
 
 ## Formalization Notes
 

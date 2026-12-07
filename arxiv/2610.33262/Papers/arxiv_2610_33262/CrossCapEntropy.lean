@@ -19,7 +19,7 @@ public import Papers.arxiv_2610_33262.ConvexProfile
 This module formalizes the cross-capped stakes theorem (`ent:prop:cross`), the one-sided
 predictable-ceiling remark, a concrete measurable finite-grid cross-capped confidence sequence
 (`crossGridLower` / `crossGridUpper`), and the `Real.artanh` report width characterization
-(`ent:prop:report`) from `arXiv:2610.33262v1`.
+(`ent:prop:report`) from `arXiv:2610.33262v2`.
 
 ## Main declarations
 

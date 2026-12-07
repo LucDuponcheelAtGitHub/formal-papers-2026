@@ -1,5 +1,7 @@
 # A Novel Hyperchaotic System Derived from Asymmetric Bidirectional Coupling of Two Lorenz Oscillators: Synchronization Analysis and Cryptographic Applications (`arXiv:2609.23276`)
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Formalization in Lean 4 (with standard axioms: `propext`, `Classical.choice`, `Quot.sound`) of the dynamical analysis, synchronization theory, cited Lyapunov criteria, and Kaplan–Yorke dimension calculations from Mimoun Hamdi, Mohamed Karim Hamdani, and Kamel Abboudi (`arXiv:2609.23276`).
 
 ## Formalization Notes
@@ -60,7 +62,7 @@ The notes below record verified mathematical discrepancies found while formalizi
 - **Title**: *A Novel Hyperchaotic System Derived from Asymmetric Bidirectional Coupling of Two Lorenz Oscillators: Synchronization Analysis and Cryptographic Applications*
 - **Author(s)**: Mimoun Hamdi, Mohamed Karim Hamdani, Kamel Abboudi
 - **Copyright**: Dedicated to the public domain under CC0 1.0 Universal (CC0 1.0) Public Domain Dedication.
-- **Source**: https://arxiv.org/abs/2609.23276 (`arXiv:2609.23276`); arXiv math.DS (2026)
+- **Source**: https://arxiv.org/abs/2609.23276 (`arXiv:2609.23276v1`); arXiv math.DS (2026)
 - **Source Paper License**: CC0 1.0 Universal (CC0 1.0) Public Domain Dedication (https://creativecommons.org/publicdomain/zero/1.0/, legal code: https://creativecommons.org/publicdomain/zero/1.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 4(b) of CC0 1.0; see https://creativecommons.org/publicdomain/zero/1.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` form an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.

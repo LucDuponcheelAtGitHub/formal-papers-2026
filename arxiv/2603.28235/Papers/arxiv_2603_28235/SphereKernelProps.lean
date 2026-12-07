@@ -24,20 +24,20 @@ import TauCeti.Analysis.SpecialFunctions.Beta.Basic
 /-!
 # Double Spherical Average Kernel: Properties 3–4 and Uniform Derivative Bound
 
-Formalizes Properties 3 and 4 of Theorem 1 (`\label{35-t-1}`) and the uniform radial derivative
-bound (`\label{35-e-6}`) from `35-eng.tex` (`arXiv:2603.28235v1`):
+Formalizes Properties 3 and 4 of Theorem 1 and the uniform radial derivative
+bound (Eq. (34)) from `35-eng.tex` (`arXiv:2603.28235v1`):
 
-* Exact first radial derivative `∂_r k_n(r, s, t)` for `n ≥ 2` (`\label{35-e-4}`, `\label{35-e-5}`),
+* Exact first radial derivative `∂_r k_n(r, s, t)` for `n ≥ 2` (Eq. (32), Eq. (33)),
   its continuity on `(0, ∞)` for `0 < s, 0 < t` (and on `[0, ∞)` when `s ≠ t`), right derivative
   at `r = 0` when `s = t > 0`, vanishing on `0 ≤ r < |t - s|` (and `0 < r ≤ |t - s|` for
-  `0 < s, 0 < t`, `\label{35-23}`), strict negativity on `r > |t - s|` for all `0 ≤ s, 0 ≤ t`
-  (`\label{35-24}`), monotonicity of `r^(n - 1) ∂_r k_n(r, s, t)`, and the `n = 1` jump
+  `0 < s, 0 < t`, Eq. (12)), strict negativity on `r > |t - s|` for all `0 ≤ s, 0 ≤ t`
+  (Eq. (13)), monotonicity of `r^(n - 1) ∂_r k_n(r, s, t)`, and the `n = 1` jump
   discontinuities of magnitude `-1 / 4` at `r = |t - s|` and `r = t + s`.
-* Exact negative Laplacian `A_n(x) k_n(‖x‖, s, t)` (`\label{35-18}`, `\label{35-25}`, repaired
-  `\label{35-26}`), full `S_3` symmetry via Heron's identity, continuity on `(0, ∞)^3` for `n ≥ 4`,
+* Exact negative Laplacian `A_n(x) k_n(‖x‖, s, t)` (Eq. (30), Eq. (14), repaired
+  Eq. (15)), full `S_3` symmetry via Heron's identity, continuity on `(0, ∞)^3` for `n ≥ 4`,
   `r → 0⁺` blow-up at `s = t > 0` for `n ≥ 3`, first-kind jumps for `n = 3` (`s ≠ t` at `|t - s|`),
   and second-kind blow-ups for `n = 2`.
-* Uniform derivative bound (`\label{35-e-6}`) with `C_n = π 2^(n - 2) S_{n - 2} / S_{n - 1} ≥ 1`.
+* Uniform derivative bound (Eq. (34)) with `C_n = π 2^(n - 2) S_{n - 2} / S_{n - 1} ≥ 1`.
 
 All proofs in this module use only standard Lean axioms.
 
@@ -63,18 +63,18 @@ All proofs in this module use only standard Lean axioms.
   `continuousOn_sphereKernelLapExpr_two`, `tendsto_sphereKernelLapExpr_two_abs_sub`,
   `tendsto_sphereKernelLapExpr_two_add`: Property 4.
 * `derivBoundConst`, `one_le_derivBoundConst`, `abs_deriv_sphereKernel_le`,
-  `abs_deriv_sphereKernel_le_simple`: uniform derivative bound (`35-e-6`).
+  `abs_deriv_sphereKernel_le_simple`: uniform derivative bound (Eq. (34)).
 
 ## Source correspondence
 
-Formalizes Theorem 1 Properties 3–4 (`\label{35-23}`, `\label{35-24}`, `\label{35-25}`,
-`\label{35-26}`, `\label{35-18}`, `\label{35-e-4}`, `\label{35-e-5}`) and estimate `\label{35-e-6}`
+Formalizes Theorem 1 Properties 3–4 (Eq. (12), Eq. (13), Eq. (14),
+Eq. (15), Eq. (30), Eq. (32), Eq. (33)) and estimate Eq. (34)
 from Sections 2–3 of `35-eng.tex` (`arXiv:2603.28235v1`).
 
 ## Formalization notes
 
-In `35-eng.tex` (`arXiv:2603.28235v1`), eq. `\label{35-26}` (line 210) states `A_n k_n < 0` on
-`(|t - s|, t + s)`, whereas eq. `\label{35-18}` (lines 298–302) is strictly positive (`> 0`) for
+In `35-eng.tex` (`arXiv:2603.28235v1`), Eq. (15) (line 210) states `A_n k_n < 0` on
+`(|t - s|, t + s)`, whereas Eq. (30) (lines 298–302) is strictly positive (`> 0`) for
 `A_n = -Δ`; Property 3 (line 197) states `∂_r k_n` is decreasing on `ℝ_+` (whereas
 `r^(n - 1) ∂_r k_n` is decreasing, while `∂_r k_n` increases on `(t + s, ∞)` for `n ≥ 2`), and at
 `s = t > 0` the right derivative at `r = 0` is strictly negative; Property 4 (line 205) states
@@ -227,9 +227,9 @@ private lemma sphereKernel_sub_eq_integral_clampedProfile {n : ℕ} (hn : 2 ≤ 
           mul_one]
       rw [hcongr]; ring
 
-/-! ### Theorem 1, Property 3: first radial derivative (35-e-4), (35-e-5), (35-23), (35-24) -/
+/-! ### Theorem 1, Property 3: radial derivative (Eqs. (32)–(33), (12)–(13)) -/
 
-/-- Explicit piecewise expression for the first radial derivative `∂_r k_n(r, s, t)` (eq. 35-e-4):
+/-- Explicit piecewise expression for the first radial derivative `∂_r k_n(r, s, t)` (Eq. (32)):
 `-(r^(1 - n) / S_{n - 1}) * (0 if r < |t - s|; h_n(r; s, t) if |t - s| ≤ r ≤ t + s;
 1 if r > t + s)`. -/
 def sphereKernelDerivExpr (n : ℕ) (r s t : ℝ) : ℝ :=
@@ -249,7 +249,7 @@ private lemma sphereKernelDerivExpr_eq_clamped {n : ℕ} (hn : 2 ≤ n) {r s t :
       -(r ^ (1 - (n : ℝ)) / sphereArea n) * clampedProfile n r s t := by
   rw [sphereKernelDerivExpr_def, clampedProfile_eq_piecewise hn hs ht hr]
 
-/-- **Theorem 1, Property 3 (eq. 35-e-4)**: for `n ≥ 2`, `0 < s`, `0 < t`, and `0 < r`,
+/-- **Theorem 1, Property 3 (Eq. (32))**: for `n ≥ 2`, `0 < s`, `0 < t`, and `0 < r`,
 `u ↦ k_n(u, s, t)` is differentiable at `r` with derivative `sphereKernelDerivExpr n r s t`
 across all regimes (including the transition radii `r = |t - s|` and `r = t + s`). -/
 theorem hasDerivAt_sphereKernel {n : ℕ} (hn : 2 ≤ n) {r s t : ℝ}
@@ -446,7 +446,7 @@ theorem hasDerivWithinAt_sphereKernel_zero_self {n : ℕ} (hn : 2 ≤ n) {t : �
   rw [Real.dist_eq, sub_zero, abs_of_pos hc_mem.1]
   exact lt_trans hc_mem.2 hx_dist
 
-/-- **Theorem 1, Property 3 (eq. 35-23, strict interior for all `s, t ≥ 0`)**:
+/-- **Theorem 1, Property 3 (Eq. (12), strict interior for all `s, t ≥ 0`)**:
 `∂_r k_n(r, s, t) = 0` for `0 ≤ r < |t - s|` and any `n ≥ 1`, `s ≥ 0`, `t ≥ 0`. -/
 theorem deriv_sphereKernel_eq_zero_of_lt {n : ℕ} (hn : 1 ≤ n) {r s t : ℝ}
     (hs : 0 ≤ s) (ht : 0 ≤ t) (hr : 0 ≤ r) (hlt : r < |t - s|) :
@@ -459,7 +459,7 @@ theorem deriv_sphereKernel_eq_zero_of_lt {n : ℕ} (hn : 1 ≤ n) {r s t : ℝ}
       exact sphereKernel_eq_of_lt_abs_sub hn hu.1.le hs ht hu.2
     exact ((hasDerivAt_const r _).congr_of_eventuallyEq heq).deriv
 
-/-- **Theorem 1, Property 3 (eq. 35-23)**: `∂_r k_n(r, s, t) = 0` for `0 < r ≤ |t - s|` when
+/-- **Theorem 1, Property 3 (Eq. (12))**: `∂_r k_n(r, s, t) = 0` for `0 < r ≤ |t - s|` when
 `0 < s` and `0 < t`. -/
 theorem deriv_sphereKernel_eq_zero_of_le {n : ℕ} (hn : 2 ≤ n) {r s t : ℝ}
     (hs : 0 < s) (ht : 0 < t) (hr : 0 < r) (hle : r ≤ |t - s|) :
@@ -468,13 +468,13 @@ theorem deriv_sphereKernel_eq_zero_of_le {n : ℕ} (hn : 2 ≤ n) {r s t : ℝ}
     clampedProfile, TauCeti.regularizedIncompleteBeta_eq_zero_of_nonpos
       (half_sub_one_pos' hn).ne' _ (kappa_le_zero_of_le hs ht hr.le hle), mul_zero]
 
-/-- **Theorem 1, Property 3 (eq. 35-23 at `r = 0`, `s ≠ t`)**: `∂_r k_n(0, s, t) = 0`. -/
+/-- **Theorem 1, Property 3 (Eq. (12) at `r = 0`, `s ≠ t`)**: `∂_r k_n(0, s, t) = 0`. -/
 theorem deriv_sphereKernel_zero_eq_zero_of_ne {n : ℕ} (hn : 1 ≤ n) {s t : ℝ}
     (hs : 0 ≤ s) (ht : 0 ≤ t) (hne : s ≠ t) :
     deriv (fun u ↦ sphereKernel n u s t) 0 = 0 :=
   (hasDerivAt_sphereKernel_zero_of_ne hn hs ht hne).deriv
 
-/-- **Theorem 1, Property 3 (eq. 35-24)**: `∂_r k_n(r, s, t) < 0` for `r > |t - s|` and all
+/-- **Theorem 1, Property 3 (Eq. (13))**: `∂_r k_n(r, s, t) < 0` for `r > |t - s|` and all
 `n ≥ 2`, `s ≥ 0`, `t ≥ 0`. -/
 theorem deriv_sphereKernel_neg_of_gt {n : ℕ} (hn : 2 ≤ n) {r s t : ℝ}
     (hs : 0 ≤ s) (ht : 0 ≤ t) (hgt : |t - s| < r) :
@@ -586,9 +586,9 @@ theorem tendsto_deriv_sphereKernel_one_add {s t : ℝ} (hs : 0 < s) (ht : 0 < t)
   · filter_upwards [self_mem_nhdsWithin] with r hr
     exact (hasDerivAt_sphereKernel_one_gt hs.le ht.le hr).deriv.symm
 
-/-! ### Theorem 1, Property 4: negative Laplacian (35-18), (35-25), repaired (35-26) -/
+/-! ### Theorem 1, Property 4: negative Laplacian (Eq. (30)), (Eq. (14)), repaired (Eq. (15)) -/
 
-/-- Explicit piecewise formula for the negative Laplacian `A_n(x) k_n(‖x‖, s, t)` (eq. 35-18):
+/-- Explicit piecewise formula for the negative Laplacian `A_n(x) k_n(‖x‖, s, t)` (Eq. (30)):
 `(2 S_{n - 2} / S_{n - 1}^2) (2 t s r)^(2 - n) ((r^2 - (t - s)^2)((t + s)^2 - r^2))^((n - 3)/2)`
 on `|t - s| < r < t + s`, and `0` elsewhere. -/
 def sphereKernelLapExpr (n : ℕ) (r s t : ℝ) : ℝ :=
@@ -874,7 +874,7 @@ private lemma radial_negLaplacian_of_contDiffOn {n : ℕ} (hn : 2 ≤ n)
     _ = ‖x‖ ^ (1 - (n : ℝ)) / sphereArea n * L := by
         rw [rpow_one_sub_div_self hr n, sub_self]; ring
 
-/-- **Theorem 1, Property 4 (eq. 35-25, inner region)**: for `n ≥ 1`, `0 ≤ s, 0 ≤ t`, and
+/-- **Theorem 1, Property 4 (Eq. (14), inner region)**: for `n ≥ 1`, `0 ≤ s, 0 ≤ t`, and
 `‖x‖ < |t - s|` (including `x = 0` when `s ≠ t`), `A_n(x) k_n(‖x‖, s, t) = 0`. -/
 theorem negLaplacian_sphereDoubleAvg_eq_zero_of_lt {n : ℕ} (hn : 1 ≤ n)
     {s t : ℝ} (hs : 0 ≤ s) (ht : 0 ≤ t) {x : EuclideanSpace ℝ (Fin n)} (hlt : ‖x‖ < |t - s|) :
@@ -887,7 +887,7 @@ theorem negLaplacian_sphereDoubleAvg_eq_zero_of_lt {n : ℕ} (hn : 1 ≤ n)
   rw [negLaplacian_def, (laplacian_congr_nhds heq).eq_of_nhds, laplacian_const, Pi.zero_apply,
     neg_zero]
 
-/-- **Theorem 1, Property 4 (eq. 35-25, outer region)**: for `n ≥ 2`, `0 ≤ s, 0 ≤ t`, and
+/-- **Theorem 1, Property 4 (Eq. (14), outer region)**: for `n ≥ 2`, `0 ≤ s, 0 ≤ t`, and
 `t + s < ‖x‖`, `A_n(x) k_n(‖x‖, s, t) = 0`. -/
 theorem negLaplacian_sphereDoubleAvg_eq_zero_of_gt {n : ℕ} (hn : 2 ≤ n)
     {s t : ℝ} (hs : 0 ≤ s) (ht : 0 ≤ t) {x : EuclideanSpace ℝ (Fin n)} (hgt : t + s < ‖x‖) :
@@ -926,7 +926,7 @@ theorem negLaplacian_sphereDoubleAvg_eq_zero_of_gt {n : ℕ} (hn : 2 ≤ n)
       = -(((n : ℝ) - 1) * (‖x‖ ^ (-(n : ℝ)) - ‖x‖ ^ (1 - (n : ℝ)) / ‖x‖) / sphereArea n) := by ring
     _ = 0 := by rw [rpow_one_sub_div_self hhr n, sub_self]; ring
 
-/-- **Theorem 1, Property 4 (eq. 35-18)**: for `n ≥ 2`, `0 < s, 0 < t`, and
+/-- **Theorem 1, Property 4 (Eq. (30))**: for `n ≥ 2`, `0 < s, 0 < t`, and
 `|t - s| < ‖x‖ < t + s`, `A_n(x) k_n(‖x‖, s, t) = sphereKernelLapExpr n ‖x‖ s t`. -/
 theorem negLaplacian_sphereDoubleAvg_eq_of_mem {n : ℕ} (hn : 2 ≤ n)
     {s t : ℝ} (hs : 0 < s) (ht : 0 < t) {x : EuclideanSpace ℝ (Fin n)}
@@ -968,7 +968,7 @@ theorem negLaplacian_sphereDoubleAvg_eq_of_mem {n : ℕ} (hn : 2 ≤ n)
     _ = sphereKernelLapExpr n ‖x‖ s t := by
         rw [hcancel, div_self (sphereArea_ne_zero n), one_mul, one_mul]
 
-/-- **Theorem 1, Property 4 (repaired eq. 35-26)**: for `n ≥ 2`, `0 < s, 0 < t`, and
+/-- **Theorem 1, Property 4 (repaired Eq. (15))**: for `n ≥ 2`, `0 < s, 0 < t`, and
 `|t - s| < ‖x‖ < t + s`, `A_n(x) k_n(‖x‖, s, t) > 0`. -/
 theorem negLaplacian_sphereDoubleAvg_pos_of_mem {n : ℕ} (hn : 2 ≤ n)
     {s t : ℝ} (hs : 0 < s) (ht : 0 < t) {x : EuclideanSpace ℝ (Fin n)}
@@ -1204,10 +1204,10 @@ theorem tendsto_sphereKernelLapExpr_two_add {s t : ℝ} (hs : 0 < s) (ht : 0 < t
     (Ioo_mem_nhdsLT (by rw [abs_lt]; constructor <;> linarith))
     (by rw [sub_self, mul_zero])
 
-/-! ### Uniform Derivative Bound (eq. 35-e-6) -/
+/-! ### Uniform Derivative Bound (Eq. (34)) -/
 
 /-- Dimension-dependent constant `C_n = π 2^(n - 2) S_{n - 2} / S_{n - 1}` appearing in the
-uniform radial derivative estimate (eq. 35-e-6). -/
+uniform radial derivative estimate (Eq. (34)). -/
 def derivBoundConst (n : ℕ) : ℝ :=
   Real.pi * (2 : ℝ) ^ ((n : ℝ) - 2) * sphereArea (n - 1) / sphereArea n
 
@@ -1317,7 +1317,7 @@ private lemma integral_scaled_beta_le_pi {n : ℕ} (hn : 2 ≤ n) {κ : ℝ}
         _ = 1 := by simp
     linarith [Real.pi_gt_three]
 
-/-- **Uniform derivative bound (eq. 35-e-6)**: for `n ≥ 2`, `0 < s`, `0 < t`, and `0 < r`,
+/-- **Uniform derivative bound (Eq. (34))**: for `n ≥ 2`, `0 < s`, `0 < t`, and `0 < r`,
 `|∂_r k_n(r, s, t)| ≤ (C_n / S_{n - 1}) * (0 if r < |t - s| else (t + s)^(1 - n))`. -/
 theorem abs_deriv_sphereKernel_le {n : ℕ} (hn : 2 ≤ n) {r s t : ℝ}
     (hs : 0 < s) (ht : 0 < t) (hr : 0 < r) :
@@ -1402,7 +1402,7 @@ theorem abs_deriv_sphereKernel_le {n : ℕ} (hn : 2 ≤ n) {r s t : ℝ}
             (Real.rpow_le_rpow_of_nonpos hts hle.le (by have := half_sub_one_pos' hn; linarith))
             (Real.rpow_nonneg hr.le _) (div_nonneg (by linarith) (sphereArea_pos n).le)
 
-/-- Simplified uniform bound (second inequality of eq. 35-e-6): for `n ≥ 2`, `0 < s`, `0 < t`, and
+/-- Simplified uniform bound (second inequality of Eq. (34)): for `n ≥ 2`, `0 < s`, `0 < t`, and
 `0 < r`, `|∂_r k_n(r, s, t)| ≤ C_n (t + s)^(1 - n) / S_{n - 1}`. -/
 theorem abs_deriv_sphereKernel_le_simple {n : ℕ} (hn : 2 ≤ n) {r s t : ℝ}
     (hs : 0 < s) (ht : 0 < t) (hr : 0 < r) :

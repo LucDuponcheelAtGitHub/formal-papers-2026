@@ -17,7 +17,7 @@ public import Mathlib.Data.Matrix.Basic
 # AC Power Network Carrier, Variable Indices, and Bus-Injection Power-Flow Equations
 
 Core decision/constraint index types, Euclidean state spaces, and bus-injection AC power-flow
-network carrier for `arXiv:2609.30173v1`:
+network carrier for `arXiv:2609.30173v2`:
 
 1. **Decision and constraint indices**: unlifted state `UnliftedState`, lifted state `LiftedState`
    of dimension `2 * n_b + 1 + 2 * n_g + 2 * n_ℓ`, equality indices `EqConIdx`, inequality indices
@@ -39,7 +39,7 @@ network carrier for `arXiv:2609.30173v1`:
 
 ## Source correspondence
 
-Anchored to `main.tex` (`arXiv:2609.30173v1`):
+Anchored to `main.tex` (`arXiv:2609.30173v2`):
 
 - `\label{sec:formulation}`, `\label{eq:nodal-injections}`:
   `ACOPFGrid`, `admittanceMag`, `pairActiveFlow`, `pairReactiveFlow`, `branchActiveFlow`,

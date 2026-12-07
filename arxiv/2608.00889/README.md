@@ -1,5 +1,7 @@
 # Collinear Interior Lattice Points in Triangles Satisfying $B(T) \in \{4, 5\}$
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Formalization in Lean 4 of the discrete geometry preprint by Jonathan Sakunkoo, Annabella Sakunkoo, and Dana Paquin.
 
 ## Formalization Notes
@@ -29,7 +31,7 @@ The notes below record two minor typographical discrepancies observed in the sou
 
 - **Title**: Collinear Interior Lattice Points in Triangles Satisfying $B(T) \in \{4, 5\}$
 - **Authors**: Jonathan Sakunkoo, Annabella Sakunkoo, Dana Paquin
-- **Source**: [https://arxiv.org/abs/2608.00889](https://arxiv.org/abs/2608.00889) (`arXiv:2608.00889`, submitted `2026-08-01`, updated `2026-08-04`)
+- **Source**: [https://arxiv.org/abs/2608.00889](https://arxiv.org/abs/2608.00889) (`arXiv:2608.00889v1`, submitted `2026-08-01`, updated `2026-08-04`)
 - **Copyright**: Copyright © 2026 Jonathan Sakunkoo, Annabella Sakunkoo, and Dana Paquin (retained under the Creative Commons Attribution 4.0 International license).
 - **License**: Creative Commons Attribution 4.0 International (CC BY 4.0) — [https://creativecommons.org/licenses/by/4.0/](https://creativecommons.org/licenses/by/4.0/) (legal code: [https://creativecommons.org/licenses/by/4.0/legalcode](https://creativecommons.org/licenses/by/4.0/legalcode)).
 - **Disclaimer of Warranties**: The source work and this adaptation are provided as-is and without warranties, per Section 5 of the CC BY 4.0 license.

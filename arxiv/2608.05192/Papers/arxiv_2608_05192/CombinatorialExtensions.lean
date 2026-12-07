@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Arjun Kumar Rathie, Feng Qi, Dongkyu Lim,
    "Extensions of several famous combinatorial identities via hypergeometric functions",
-   arXiv:2608.05192 (v1), https://arxiv.org/abs/2608.05192. Original paper copyright (c) 2026
+   arXiv:2608.05192 (v2), https://arxiv.org/abs/2608.05192. Original paper copyright (c) 2026
    the author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/),
    provided without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
    Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
@@ -18,7 +18,7 @@ import PaperLib.Analysis.SpecialFunctions.Hypergeometric.Balanced
 # Section 4: Extensions of Four Famous Combinatorial Identities
 
 This module formalizes Section 4 (Subsections 4.1–4.4) of Rathie, Qi, and Lim
-(`arXiv:2608.05192v1`):
+(`arXiv:2608.05192v2`):
 
 1. **Theorem 4.1 (`extended_knuth_sum`, Eq. `(4.1)`)** and **Remark 4.1**: Extension of Knuth's old
    sum `(1.18)` with parameter `d ∉ ℤ_0^-`, together with its `d → ∞` limit and `d = 1` case.

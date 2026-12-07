@@ -10,8 +10,8 @@ module
 -/
 
 public import Papers.arxiv_2604_13297.LocalStability
-public import Papers.arxiv_2604_13297.NeuralHamiltonian
 
+import Papers.arxiv_2604_13297.NeuralHamiltonian
 import Mathlib.Analysis.Calculus.Deriv.MeanValue
 import Mathlib.Analysis.SpecialFunctions.ExpDeriv
 import Mathlib.Analysis.SpecialFunctions.Trigonometric.Basic
@@ -25,7 +25,7 @@ import Mathlib.LinearAlgebra.Matrix.NonsingularInverse
 # Case Studies: Nonlinear Toda Lattice and Autonomous Double Pendulum Port-Hamiltonian Systems
 
 Formalization of the two physical port-Hamiltonian case studies from Section V
-(`\label{sec:result}`, `5-NumericalResults.tex`) of
+(`5-NumericalResults.tex`) of
 `arXiv:2604.13297v1`:
 
 1. **Section V-A — The $\ell$-Particle Nonlinear Toda Lattice PHS**:
@@ -61,9 +61,11 @@ Formalization of the two physical port-Hamiltonian case studies from Section V
      $\det M(\theta_1, \theta_2) = m_2 l_1^2 l_2^2 (m_1 + m_2 \sin^2(\theta_1 - \theta_2)) > 0$,
      and kinetic energy $\frac{1}{2} \mathbf{p}^\top M^{-1}(\mathbf{q}) \mathbf{p}$
      (`doublePendulumKineticEnergy`).
-   - Gravity potential energy $V(\theta_1, \theta_2)$ (`doublePendulumPotential`), total
-     nonnegative Hamiltonian (`doublePendulumHamiltonian`), the infinite lattice of downward
-     stable equilibria $\mathbf{x}_{\mathrm{eq}}(n_z, m_z) = (2n_z\pi, 2m_z\pi, 0, 0)$
+   - Gravity potential energy $V(\theta_1, \theta_2)$ (`doublePendulumPotential`), literal
+     unshifted total Hamiltonian (`doublePendulumUnshiftedHamiltonian`, which takes negative
+     value $V(0, 0) < 0$ at downward equilibria), potential-shifted nonnegative Hamiltonian
+     (`doublePendulumHamiltonian` with identical gradient $\nabla H$), the infinite lattice of
+     downward stable equilibria $\mathbf{x}_{\mathrm{eq}}(n_z, m_z) = (2n_z\pi, 2m_z\pi, 0, 0)$
      (`doublePendulumEquilibrium`), strict local minimality on radius $\varepsilon = \pi$,
      Lyapunov stability of every equilibrium (`doublePendulumPHS`,
      `isLyapunovStable_doublePendulumPHS`), and pairwise disjointness of the active balls
@@ -975,21 +977,9 @@ structure DoublePendulum where
 (`5-NumericalResults.tex`, lines 180--181): $m_1 = m_2 = 2\;\mathrm{kg}$,
 $l_1 = l_2 = 0.5\;\mathrm{m}$, $g = 9.81\;\mathrm{m/s^2}$, and $\gamma_1 = \gamma_2 = 0.5$. -/
 @[expose]
-def paperDoublePendulum : DoublePendulum where
-  m₁ := 2
-  m₂ := 2
-  l₁ := 1 / 2
-  l₂ := 1 / 2
-  g := 981 / 100
-  γ₁ := 1 / 2
-  γ₂ := 1 / 2
-  m₁_pos := by norm_num
-  m₂_pos := by norm_num
-  l₁_pos := by norm_num
-  l₂_pos := by norm_num
-  g_pos := by norm_num
-  γ₁_nonneg := by norm_num
-  γ₂_nonneg := by norm_num
+def paperDoublePendulum : DoublePendulum :=
+  ⟨2, 2, 1 / 2, 1 / 2, 981 / 100, 1 / 2, 1 / 2, by norm_num, by norm_num,
+    by norm_num, by norm_num, by norm_num, by norm_num, by norm_num⟩
 
 /-- Configuration-dependent $2 \times 2$ mass matrix $M(\mathbf{q})$ of the double pendulum
 (`5-NumericalResults.tex`, lines 151--155):
@@ -1009,7 +999,13 @@ def doublePendulumMassMatrix (P : DoublePendulum) (θ₁ θ₂ : ℝ) : Matrix (
 theorem transpose_doublePendulumMassMatrix (P : DoublePendulum) (θ₁ θ₂ : ℝ) :
     (doublePendulumMassMatrix P θ₁ θ₂)ᵀ = doublePendulumMassMatrix P θ₁ θ₂ := by
   ext i j
-  fin_cases i <;> fin_cases j <;> rfl
+  fin_cases i <;> fin_cases j
+  · rfl
+  · change doublePendulumMassMatrix P θ₁ θ₂ 1 0 = doublePendulumMassMatrix P θ₁ θ₂ 0 1
+    rfl
+  · change doublePendulumMassMatrix P θ₁ θ₂ 0 1 = doublePendulumMassMatrix P θ₁ θ₂ 1 0
+    rfl
+  · rfl
 
 /-- Closed-form determinant of the double pendulum mass matrix:
 $\det M(\theta_1, \theta_2) = m_2 l_1^2 l_2^2 (m_1 + m_2 \sin^2(\theta_1 - \theta_2))$. -/
@@ -1121,51 +1117,55 @@ m_2 g l_2 \cos\theta_2$ of the double pendulum (`5-NumericalResults.tex`, lines 
 def doublePendulumPotential (P : DoublePendulum) (θ₁ θ₂ : ℝ) : ℝ :=
   -(P.m₁ + P.m₂) * P.g * P.l₁ * Real.cos θ₁ - P.m₂ * P.g * P.l₂ * Real.cos θ₂
 
-/-- Total Hamiltonian $H(\mathbf{x})$ of the double pendulum on
-`EuclideanSpace ℝ (Fin 2 ⊕ Fin 2)`, shifted by the downward equilibrium potential $V(0, 0)$ so
-that $H(\mathbf{x}) \ge 0$ (`5-NumericalResults.tex`, lines 144--161). -/
+/-- Literal unshifted total Hamiltonian $H_{\mathrm{raw}}(\mathbf{x}) = \frac{1}{2} \mathbf{p}^\top
+M^{-1}(\mathbf{q}) \mathbf{p} + V(\mathbf{q})$ (`5-NumericalResults.tex`, lines 144--161). -/
+@[expose]
+def doublePendulumUnshiftedHamiltonian (P : DoublePendulum)
+    (x : EuclideanSpace ℝ (Fin 2 ⊕ Fin 2)) : ℝ :=
+  doublePendulumKineticEnergy P (x (Sum.inl 0)) (x (Sum.inl 1))
+    (x (Sum.inr 0)) (x (Sum.inr 1)) +
+    doublePendulumPotential P (x (Sum.inl 0)) (x (Sum.inl 1))
+
+/-- Total Hamiltonian $H(\mathbf{x})$ of the double pendulum, shifted by $-V(0, 0)$ so
+$H(\mathbf{x}) \ge 0$ per Equation (1) (`2-ProblemStatement.tex`, line 17) while leaving
+$\nabla_{\mathbf{x}} H$ unchanged (`5-NumericalResults.tex`, lines 144--161). -/
 @[expose]
 def doublePendulumHamiltonian (P : DoublePendulum)
     (x : EuclideanSpace ℝ (Fin 2 ⊕ Fin 2)) : ℝ :=
   doublePendulumKineticEnergy P (x (Sum.inl 0)) (x (Sum.inl 1))
     (x (Sum.inr 0)) (x (Sum.inr 1)) +
-    (doublePendulumPotential P (x (Sum.inl 0)) (x (Sum.inl 1)) -
-      doublePendulumPotential P 0 0)
+    (doublePendulumPotential P (x (Sum.inl 0)) (x (Sum.inl 1)) - doublePendulumPotential P 0 0)
+
+theorem doublePendulumHamiltonian_eq_unshifted_sub (P : DoublePendulum)
+    (x : EuclideanSpace ℝ (Fin 2 ⊕ Fin 2)) :
+    doublePendulumHamiltonian P x =
+      doublePendulumUnshiftedHamiltonian P x - doublePendulumPotential P 0 0 := by
+  simp only [doublePendulumHamiltonian, doublePendulumUnshiftedHamiltonian]; ring
 
 private theorem doublePendulumPotential_sub_zero_eq (P : DoublePendulum) (θ₁ θ₂ : ℝ) :
     doublePendulumPotential P θ₁ θ₂ - doublePendulumPotential P 0 0 =
       (P.m₁ + P.m₂) * P.g * P.l₁ * (1 - Real.cos θ₁) +
         P.m₂ * P.g * P.l₂ * (1 - Real.cos θ₂) := by
-  unfold doublePendulumPotential
-  rw [Real.cos_zero]
-  ring
+  unfold doublePendulumPotential; rw [Real.cos_zero]; ring
 
 /-- Lattice of downward stable equilibrium points of the double pendulum
 (`5-NumericalResults.tex`, lines 164--174):
-$\mathbf{x}_{\mathrm{eq}}(n_z, m_z) = [2n_z\pi, 2m_z\pi, 0, 0]^\top$ for
-$n_z, m_z \in \mathbb{Z}$. -/
+$\mathbf{x}_{\mathrm{eq}}(n_z, m_z) = [2n_z\pi, 2m_z\pi, 0, 0]^\top$. -/
 @[expose]
 def doublePendulumEquilibrium (n_z m_z : ℤ) : EuclideanSpace ℝ (Fin 2 ⊕ Fin 2) :=
-  WithLp.toLp 2 fun idx ↦
-    match idx with
+  WithLp.toLp 2 fun idx ↦ match idx with
     | Sum.inl 0 => 2 * (n_z : ℝ) * Real.pi
     | Sum.inl 1 => 2 * (m_z : ℝ) * Real.pi
     | Sum.inr _ => 0
 
-@[simp]
-theorem doublePendulumEquilibrium_inl_zero (n_z m_z : ℤ) :
-    doublePendulumEquilibrium n_z m_z (Sum.inl 0) = 2 * (n_z : ℝ) * Real.pi :=
-  rfl
+@[simp] theorem doublePendulumEquilibrium_inl_zero (n_z m_z : ℤ) :
+    doublePendulumEquilibrium n_z m_z (Sum.inl 0) = 2 * (n_z : ℝ) * Real.pi := rfl
 
-@[simp]
-theorem doublePendulumEquilibrium_inl_one (n_z m_z : ℤ) :
-    doublePendulumEquilibrium n_z m_z (Sum.inl 1) = 2 * (m_z : ℝ) * Real.pi :=
-  rfl
+@[simp] theorem doublePendulumEquilibrium_inl_one (n_z m_z : ℤ) :
+    doublePendulumEquilibrium n_z m_z (Sum.inl 1) = 2 * (m_z : ℝ) * Real.pi := rfl
 
-@[simp]
-theorem doublePendulumEquilibrium_inr (n_z m_z : ℤ) (i : Fin 2) :
-    doublePendulumEquilibrium n_z m_z (Sum.inr i) = 0 :=
-  rfl
+@[simp] theorem doublePendulumEquilibrium_inr (n_z m_z : ℤ) (i : Fin 2) :
+    doublePendulumEquilibrium n_z m_z (Sum.inr i) = 0 := rfl
 
 /-- The double pendulum Hamiltonian takes nonnegative values everywhere on $\mathbb{R}^4$. -/
 theorem doublePendulumHamiltonian_nonneg (P : DoublePendulum)
@@ -1176,14 +1176,12 @@ theorem doublePendulumHamiltonian_nonneg (P : DoublePendulum)
     (x (Sum.inl 0)) (x (Sum.inl 1)) (x (Sum.inr 0)) (x (Sum.inr 1))
   have hc1 : 0 < (P.m₁ + P.m₂) * P.g * P.l₁ :=
     mul_pos (mul_pos (add_pos P.m₁_pos P.m₂_pos) P.g_pos) P.l₁_pos
-  have hc2 : 0 < P.m₂ * P.g * P.l₂ :=
-    mul_pos (mul_pos P.m₂_pos P.g_pos) P.l₂_pos
+  have hc2 : 0 < P.m₂ * P.g * P.l₂ := mul_pos (mul_pos P.m₂_pos P.g_pos) P.l₂_pos
   have hcos1 : 0 ≤ 1 - Real.cos (x (Sum.inl 0)) := sub_nonneg.mpr (Real.cos_le_one _)
   have hcos2 : 0 ≤ 1 - Real.cos (x (Sum.inl 1)) := sub_nonneg.mpr (Real.cos_le_one _)
   nlinarith
 
-/-- The double pendulum Hamiltonian vanishes at every downward equilibrium
-$\mathbf{x}_{\mathrm{eq}}(n_z, m_z) = [2n_z\pi, 2m_z\pi, 0, 0]^\top$. -/
+/-- The double pendulum Hamiltonian vanishes at every downward equilibrium. -/
 @[simp]
 theorem doublePendulumHamiltonian_at_equilibrium (P : DoublePendulum) (n_z m_z : ℤ) :
     doublePendulumHamiltonian P (doublePendulumEquilibrium n_z m_z) = 0 := by
@@ -1194,24 +1192,39 @@ theorem doublePendulumHamiltonian_at_equilibrium (P : DoublePendulum) (n_z m_z :
       (2 * (n_z : ℝ) * Real.pi) (2 * (m_z : ℝ) * Real.pi) 0 0 = 0 :=
     (doublePendulumKineticEnergy_eq_zero_iff P _ _ 0 0).mpr ⟨rfl, rfl⟩
   have hcos1 : Real.cos (2 * (n_z : ℝ) * Real.pi) = 1 := by
-    have : 2 * (n_z : ℝ) * Real.pi = (n_z : ℝ) * (2 * Real.pi) := by ring
-    rw [this, Real.cos_int_mul_two_pi]
+    rw [show (2 * (n_z : ℝ) * Real.pi) = (n_z : ℝ) * (2 * Real.pi) by ring,
+      Real.cos_int_mul_two_pi]
   have hcos2 : Real.cos (2 * (m_z : ℝ) * Real.pi) = 1 := by
-    have : 2 * (m_z : ℝ) * Real.pi = (m_z : ℝ) * (2 * Real.pi) := by ring
-    rw [this, Real.cos_int_mul_two_pi]
-  rw [hkin, hcos1, hcos2]
-  ring
+    rw [show (2 * (m_z : ℝ) * Real.pi) = (m_z : ℝ) * (2 * Real.pi) by ring,
+      Real.cos_int_mul_two_pi]
+  rw [hkin, hcos1, hcos2]; ring
+
+/-- Value of `doublePendulumUnshiftedHamiltonian` at every downward equilibrium:
+$V(0, 0) = -(m_1 + m_2) g l_1 - m_2 g l_2$. -/
+@[simp]
+theorem doublePendulumUnshiftedHamiltonian_at_equilibrium (P : DoublePendulum) (n_z m_z : ℤ) :
+    doublePendulumUnshiftedHamiltonian P (doublePendulumEquilibrium n_z m_z) =
+      doublePendulumPotential P 0 0 := by
+  have h := doublePendulumHamiltonian_at_equilibrium P n_z m_z
+  rw [doublePendulumHamiltonian_eq_unshifted_sub] at h; linarith
+
+/-- The unshifted Hamiltonian takes strictly negative values at downward equilibria, explaining why
+the constant shift $-V(0, 0)$ is needed for $H \ge 0$ in Equation (1). -/
+theorem doublePendulumUnshiftedHamiltonian_at_equilibrium_neg (P : DoublePendulum) (n_z m_z : ℤ) :
+    doublePendulumUnshiftedHamiltonian P (doublePendulumEquilibrium n_z m_z) < 0 := by
+  rw [doublePendulumUnshiftedHamiltonian_at_equilibrium, doublePendulumPotential, Real.cos_zero]
+  have hc1 : 0 < (P.m₁ + P.m₂) * P.g * P.l₁ :=
+    mul_pos (mul_pos (add_pos P.m₁_pos P.m₂_pos) P.g_pos) P.l₁_pos
+  have hc2 : 0 < P.m₂ * P.g * P.l₂ := mul_pos (mul_pos P.m₂_pos P.g_pos) P.l₂_pos
+  linarith
 
 private theorem eq_zero_of_abs_le_pi_of_cos_eq_one {u : ℝ} (hu : |u| ≤ Real.pi)
     (hcos : Real.cos u = 1) : u = 0 := by
-  have hcos_abs : Real.cos |u| = Real.cos 0 := by
-    rw [Real.cos_abs, hcos, Real.cos_zero]
-  have habs_mem : |u| ∈ Set.Icc 0 Real.pi := ⟨abs_nonneg u, hu⟩
-  have h0_mem : (0 : ℝ) ∈ Set.Icc 0 Real.pi := ⟨le_rfl, Real.pi_pos.le⟩
-  exact abs_eq_zero.mp (Real.strictAntiOn_cos.injOn habs_mem h0_mem hcos_abs)
+  have hcos_abs : Real.cos |u| = Real.cos 0 := by rw [Real.cos_abs, hcos, Real.cos_zero]
+  exact abs_eq_zero.mp (Real.strictAntiOn_cos.injOn
+    ⟨abs_nonneg u, hu⟩ ⟨le_rfl, Real.pi_pos.le⟩ hcos_abs)
 
-/-- Every downward equilibrium $\mathbf{x}_{\mathrm{eq}}(n_z, m_z) = [2n_z\pi, 2m_z\pi, 0, 0]^\top$
-is a strict local minimum of `doublePendulumHamiltonian P` (with isolation radius
+/-- Every downward equilibrium is a strict local minimum of `doublePendulumHamiltonian P` (radius
 $\varepsilon = \pi > 0$). -/
 theorem isStrictLocalMin_doublePendulumHamiltonian (P : DoublePendulum) (n_z m_z : ℤ) :
     IsStrictLocalMin (doublePendulumHamiltonian P) (doublePendulumEquilibrium n_z m_z) := by
@@ -1224,99 +1237,103 @@ theorem isStrictLocalMin_doublePendulumHamiltonian (P : DoublePendulum) (n_z m_z
     (x (Sum.inl 0)) (x (Sum.inl 1)) (x (Sum.inr 0)) (x (Sum.inr 1))
   have hc1 : 0 < (P.m₁ + P.m₂) * P.g * P.l₁ :=
     mul_pos (mul_pos (add_pos P.m₁_pos P.m₂_pos) P.g_pos) P.l₁_pos
-  have hc2 : 0 < P.m₂ * P.g * P.l₂ :=
-    mul_pos (mul_pos P.m₂_pos P.g_pos) P.l₂_pos
+  have hc2 : 0 < P.m₂ * P.g * P.l₂ := mul_pos (mul_pos P.m₂_pos P.g_pos) P.l₂_pos
   have hcos1_nonneg : 0 ≤ 1 - Real.cos (x (Sum.inl 0)) := sub_nonneg.mpr (Real.cos_le_one _)
   have hcos2_nonneg : 0 ≤ 1 - Real.cos (x (Sum.inl 1)) := sub_nonneg.mpr (Real.cos_le_one _)
-  have hkin_zero :
-      doublePendulumKineticEnergy P (x (Sum.inl 0)) (x (Sum.inl 1))
-        (x (Sum.inr 0)) (x (Sum.inr 1)) = 0 := by nlinarith
+  have hkin_zero : doublePendulumKineticEnergy P (x (Sum.inl 0)) (x (Sum.inl 1))
+      (x (Sum.inr 0)) (x (Sum.inr 1)) = 0 := by nlinarith
   have hcos1_eq : Real.cos (x (Sum.inl 0)) = 1 := by nlinarith
   have hcos2_eq : Real.cos (x (Sum.inl 1)) = 1 := by nlinarith
   obtain ⟨hp₁, hp₂⟩ := (doublePendulumKineticEnergy_eq_zero_iff P _ _ _ _).mp hkin_zero
   have hnorm_le : ‖x - doublePendulumEquilibrium n_z m_z‖ ≤ Real.pi := by
     simpa [Metric.mem_closedBall, dist_eq_norm] using hx.1
   have hcoord_le : ∀ idx : Fin 2 ⊕ Fin 2,
-      |x idx - doublePendulumEquilibrium n_z m_z idx| ≤ Real.pi := by
-    intro idx
-    have h1 : ‖(x - doublePendulumEquilibrium n_z m_z).ofLp idx‖ ≤
-        ‖x - doublePendulumEquilibrium n_z m_z‖ :=
-      PiLp.norm_apply_le (x - doublePendulumEquilibrium n_z m_z) idx
+      |x idx - doublePendulumEquilibrium n_z m_z idx| ≤ Real.pi := fun idx ↦ by
+    have h1 := PiLp.norm_apply_le (x - doublePendulumEquilibrium n_z m_z) idx
     simpa [Real.norm_eq_abs] using h1.trans hnorm_le
   have hθ₁ : x (Sum.inl 0) = 2 * (n_z : ℝ) * Real.pi := by
     have hdiff_cos : Real.cos (x (Sum.inl 0) - 2 * (n_z : ℝ) * Real.pi) = 1 := by
-      have : x (Sum.inl 0) - 2 * (n_z : ℝ) * Real.pi =
-          x (Sum.inl 0) - (n_z : ℝ) * (2 * Real.pi) := by ring
-      rw [this, Real.cos_sub_int_mul_two_pi, hcos1_eq]
-    have hdiff_zero := eq_zero_of_abs_le_pi_of_cos_eq_one (hcoord_le (Sum.inl 0)) hdiff_cos
-    exact sub_eq_zero.mp hdiff_zero
+      rw [show x (Sum.inl 0) - 2 * (n_z : ℝ) * Real.pi =
+        x (Sum.inl 0) - (n_z : ℝ) * (2 * Real.pi) by ring, Real.cos_sub_int_mul_two_pi, hcos1_eq]
+    exact sub_eq_zero.mp (eq_zero_of_abs_le_pi_of_cos_eq_one (hcoord_le (Sum.inl 0)) hdiff_cos)
   have hθ₂ : x (Sum.inl 1) = 2 * (m_z : ℝ) * Real.pi := by
     have hdiff_cos : Real.cos (x (Sum.inl 1) - 2 * (m_z : ℝ) * Real.pi) = 1 := by
-      have : x (Sum.inl 1) - 2 * (m_z : ℝ) * Real.pi =
-          x (Sum.inl 1) - (m_z : ℝ) * (2 * Real.pi) := by ring
-      rw [this, Real.cos_sub_int_mul_two_pi, hcos2_eq]
-    have hdiff_zero := eq_zero_of_abs_le_pi_of_cos_eq_one (hcoord_le (Sum.inl 1)) hdiff_cos
-    exact sub_eq_zero.mp hdiff_zero
-  ext idx
-  rcases idx with i | i <;> fin_cases i
+      rw [show x (Sum.inl 1) - 2 * (m_z : ℝ) * Real.pi =
+        x (Sum.inl 1) - (m_z : ℝ) * (2 * Real.pi) by ring, Real.cos_sub_int_mul_two_pi, hcos2_eq]
+    exact sub_eq_zero.mp (eq_zero_of_abs_le_pi_of_cos_eq_one (hcoord_le (Sum.inl 1)) hdiff_cos)
+  ext idx; rcases idx with i | i <;> fin_cases i
   · exact hθ₁
   · exact hθ₂
   · exact hp₁
   · exact hp₂
 
-/-- The double pendulum Hamiltonian is continuously differentiable ($C^1$) on $\mathbb{R}^4$. -/
-theorem contDiff_doublePendulumHamiltonian (P : DoublePendulum) :
-    ContDiff ℝ 1 (doublePendulumHamiltonian P) := by
-  have hproj : ∀ idx : Fin 2 ⊕ Fin 2,
-      ContDiff ℝ 1 (fun x : EuclideanSpace ℝ (Fin 2 ⊕ Fin 2) ↦ x idx) :=
+/-- Every downward equilibrium $\mathbf{x}_{\mathrm{eq}}(n_z, m_z) = [2n_z\pi, 2m_z\pi, 0, 0]^\top$
+is also a strict local minimum of `doublePendulumUnshiftedHamiltonian P`. -/
+theorem isStrictLocalMin_doublePendulumUnshiftedHamiltonian (P : DoublePendulum) (n_z m_z : ℤ) :
+    IsStrictLocalMin (doublePendulumUnshiftedHamiltonian P)
+      (doublePendulumEquilibrium n_z m_z) := by
+  obtain ⟨ε, hε, hmin⟩ := isStrictLocalMin_doublePendulumHamiltonian P n_z m_z
+  refine ⟨ε, hε, fun x hx ↦ ?_⟩
+  have hlt := hmin x hx; simp only [doublePendulumHamiltonian_eq_unshifted_sub] at hlt; linarith
+
+/-- The literal unshifted double pendulum Hamiltonian is $C^1$ on $\mathbb{R}^4$. -/
+theorem contDiff_doublePendulumUnshiftedHamiltonian (P : DoublePendulum) :
+    ContDiff ℝ 1 (doublePendulumUnshiftedHamiltonian P) := by
+  have hp : ∀ idx, ContDiff ℝ 1 (fun x : EuclideanSpace ℝ (Fin 2 ⊕ Fin 2) ↦ x idx) :=
     fun idx ↦ (EuclideanSpace.proj (𝕜 := ℝ) idx).contDiff
-  have hθ₁ := hproj (Sum.inl 0)
-  have hθ₂ := hproj (Sum.inl 1)
-  have hp₁ := hproj (Sum.inr 0)
-  have hp₂ := hproj (Sum.inr 1)
-  have hcos12 : ContDiff ℝ 1
-      (fun x : EuclideanSpace ℝ (Fin 2 ⊕ Fin 2) ↦ Real.cos (x (Sum.inl 0) - x (Sum.inl 1))) :=
-    Real.contDiff_cos.comp (hθ₁.sub hθ₂)
-  have hsin12 : ContDiff ℝ 1
-      (fun x : EuclideanSpace ℝ (Fin 2 ⊕ Fin 2) ↦ Real.sin (x (Sum.inl 0) - x (Sum.inl 1))) :=
-    Real.contDiff_sin.comp (hθ₁.sub hθ₂)
-  have hnum : ContDiff ℝ 1
-      (fun x : EuclideanSpace ℝ (Fin 2 ⊕ Fin 2) ↦
-        P.m₂ * P.l₂ ^ 2 * x (Sum.inr 0) ^ 2 -
-          2 * P.m₂ * P.l₁ * P.l₂ * Real.cos (x (Sum.inl 0) - x (Sum.inl 1)) *
-            x (Sum.inr 0) * x (Sum.inr 1) +
-          (P.m₁ + P.m₂) * P.l₁ ^ 2 * x (Sum.inr 1) ^ 2) :=
+  have hθ₁ := hp (Sum.inl 0); have hθ₂ := hp (Sum.inl 1)
+  have hp₁ := hp (Sum.inr 0); have hp₂ := hp (Sum.inr 1)
+  have hcos12 := Real.contDiff_cos.comp (hθ₁.sub hθ₂)
+  have hsin12 := Real.contDiff_sin.comp (hθ₁.sub hθ₂)
+  have hnum : ContDiff ℝ 1 (fun x : EuclideanSpace ℝ (Fin 2 ⊕ Fin 2) ↦
+      P.m₂ * P.l₂ ^ 2 * x (Sum.inr 0) ^ 2 -
+        2 * P.m₂ * P.l₁ * P.l₂ * Real.cos (x (Sum.inl 0) - x (Sum.inl 1)) *
+          x (Sum.inr 0) * x (Sum.inr 1) +
+        (P.m₁ + P.m₂) * P.l₁ ^ 2 * x (Sum.inr 1) ^ 2) :=
     ((contDiff_const.mul (hp₁.pow 2)).sub
-      (((contDiff_const.mul hcos12).mul hp₁).mul hp₂)).add
-      (contDiff_const.mul (hp₂.pow 2))
-  have hdenom : ContDiff ℝ 1
-      (fun x : EuclideanSpace ℝ (Fin 2 ⊕ Fin 2) ↦
-        2 * (doublePendulumMassMatrix P (x (Sum.inl 0)) (x (Sum.inl 1))).det) := by
-    have hfun : (fun x : EuclideanSpace ℝ (Fin 2 ⊕ Fin 2) ↦
-        2 * (doublePendulumMassMatrix P (x (Sum.inl 0)) (x (Sum.inl 1))).det) =
-        fun x ↦ 2 * (P.m₂ * P.l₁ ^ 2 * P.l₂ ^ 2 *
-          (P.m₁ + P.m₂ * Real.sin (x (Sum.inl 0) - x (Sum.inl 1)) ^ 2)) := by
-      ext x
-      rw [det_doublePendulumMassMatrix]
-    rw [hfun]
+      (((contDiff_const.mul hcos12).mul hp₁).mul hp₂)).add (contDiff_const.mul (hp₂.pow 2))
+  have hdenom : ContDiff ℝ 1 (fun x : EuclideanSpace ℝ (Fin 2 ⊕ Fin 2) ↦
+      2 * (doublePendulumMassMatrix P (x (Sum.inl 0)) (x (Sum.inl 1))).det) := by
+    simp_rw [det_doublePendulumMassMatrix]
     exact contDiff_const.mul (contDiff_const.mul
       (contDiff_const.add (contDiff_const.mul (hsin12.pow 2))))
-  have hkin : ContDiff ℝ 1
-      (fun x : EuclideanSpace ℝ (Fin 2 ⊕ Fin 2) ↦
-        doublePendulumKineticEnergy P (x (Sum.inl 0)) (x (Sum.inl 1))
-          (x (Sum.inr 0)) (x (Sum.inr 1))) :=
-    hnum.div hdenom fun x ↦
-      (mul_pos two_pos (det_doublePendulumMassMatrix_pos P (x (Sum.inl 0)) (x (Sum.inl 1)))).ne'
-  have hpot : ContDiff ℝ 1
-      (fun x : EuclideanSpace ℝ (Fin 2 ⊕ Fin 2) ↦
-        doublePendulumPotential P (x (Sum.inl 0)) (x (Sum.inl 1)) -
-          doublePendulumPotential P 0 0) :=
-    (((contDiff_const.mul (Real.contDiff_cos.comp hθ₁)).sub
-      (contDiff_const.mul (Real.contDiff_cos.comp hθ₂)))).sub contDiff_const
+  have hkin := hnum.div hdenom fun x ↦
+    (mul_pos two_pos (det_doublePendulumMassMatrix_pos P (x (Sum.inl 0)) (x (Sum.inl 1)))).ne'
+  have hpot : ContDiff ℝ 1 (fun x : EuclideanSpace ℝ (Fin 2 ⊕ Fin 2) ↦
+      doublePendulumPotential P (x (Sum.inl 0)) (x (Sum.inl 1))) :=
+    (contDiff_const.mul (Real.contDiff_cos.comp hθ₁)).sub
+      (contDiff_const.mul (Real.contDiff_cos.comp hθ₂))
   exact hkin.add hpot
 
+/-- The potential-shifted double pendulum Hamiltonian is $C^1$ on $\mathbb{R}^4$. -/
+theorem contDiff_doublePendulumHamiltonian (P : DoublePendulum) :
+    ContDiff ℝ 1 (doublePendulumHamiltonian P) := by
+  have hfun : doublePendulumHamiltonian P = fun x ↦
+      doublePendulumUnshiftedHamiltonian P x - doublePendulumPotential P 0 0 :=
+    funext (doublePendulumHamiltonian_eq_unshifted_sub P)
+  rw [hfun]
+  exact (contDiff_doublePendulumUnshiftedHamiltonian P).sub contDiff_const
+
+/-- Shifting the double pendulum Hamiltonian by $-V(0, 0)$ preserves $\nabla_{\mathbf{x}} H$
+everywhere on $\mathbb{R}^4$. -/
+theorem gradient_doublePendulumHamiltonian_eq_unshifted (P : DoublePendulum)
+    (x : EuclideanSpace ℝ (Fin 2 ⊕ Fin 2)) :
+    ∇ (doublePendulumHamiltonian P) x = ∇ (doublePendulumUnshiftedHamiltonian P) x := by
+  have hdiff : DifferentiableAt ℝ (doublePendulumUnshiftedHamiltonian P) x :=
+    ((contDiff_doublePendulumUnshiftedHamiltonian P).differentiable one_ne_zero) x
+  have hfun : doublePendulumHamiltonian P = fun y ↦
+      doublePendulumUnshiftedHamiltonian P y - doublePendulumPotential P 0 0 :=
+    funext (doublePendulumHamiltonian_eq_unshifted_sub P)
+  have hg : HasGradientAt (doublePendulumHamiltonian P)
+      (∇ (doublePendulumUnshiftedHamiltonian P) x) x := by
+    rw [hfun]
+    exact hdiff.hasGradientAt.sub_const (doublePendulumPotential P 0 0)
+  exact hg.gradient
+
 /-- Bundled port-Hamiltonian system for the autonomous double pendulum from Section V-B
-(`5-NumericalResults.tex`, lines 128--161). -/
+(`5-NumericalResults.tex`, lines 128--161), using the shifted `doublePendulumHamiltonian P` so
+$H \ge 0$ per Equation (1) while preserving $\nabla_{\mathbf{x}} H$ and the autonomous PHS
+dynamics. -/
 @[expose]
 def doublePendulumPHS (P : DoublePendulum) :
     PortHamiltonianSystem (Fin 2 ⊕ Fin 2) (Fin 1) where

@@ -10,9 +10,13 @@ module
    authors is implied. See README.md.
 -/
 
-public import Papers.arxiv_2609_20409.Bias
+public import Papers.arxiv_2609_20409.BiasRecursion
 public import Papers.arxiv_2609_20409.Illustrations
+public import Papers.arxiv_2609_20409.MSE
+public import Papers.arxiv_2609_20409.PoissonBias
 
+import Papers.arxiv_2609_20409.Bias
+import Papers.arxiv_2609_20409.RiccatiSylvester
 import TauCeti.Probability.MarkovChain.MarkovProperty
 
 /-!
@@ -25,7 +29,7 @@ standard Lean axioms:
 
 - `Papers.arxiv_2609_20409.thm_mse_nonvacuity`: witnesses all hypotheses of Theorem 1
   (`Papers.arxiv_2609_20409.thm_mse`) simultaneously on the nonlinear 4-state Markovian TTSA
-  model `illus1` from Appendix F.1 (`\eqref{eq:example_smooth_apx}`) with nontrivial equilibrium
+  model `illus1` from Appendix F.1 (`illustrations.tex:20-29`) with nontrivial equilibrium
   `y^* = e^{-y^*} ≠ 0` and instantiates the MSE upper bounds.
 - `Papers.arxiv_2609_20409.thm_bias_nonvacuity`: witnesses all hypotheses of Theorem 3
   (`Papers.arxiv_2609_20409.thm_bias`, including `A.1`--`A.4`, `B.1`, and the strict step-size
@@ -113,7 +117,7 @@ private instance instIsProbabilityMeasureIllus1ProbMeas
   infer_instance
 
 /-- **Joint Non-Vacuity of Theorem 1** (`Papers.arxiv_2609_20409.thm_mse`): the nonlinear
-4-state Markovian TTSA model `illus1` (`\eqref{eq:example_smooth_apx}`) with step-sizes
+4-state Markovian TTSA model `illus1` (`illustrations.tex:20-29`) with step-sizes
 `α = 1 / 4`, `β = 1 / 8`, compact balls `𝒳 = 𝒴 = closedBall 0 12`, and nontrivial equilibrium
 `illus1YStar ≠ 0` simultaneously satisfies all hypotheses of `thm_mse`, and the MSE bounds hold
 for every `k : ℕ`. -/
@@ -165,7 +169,7 @@ theorem thm_mse_nonvacuity :
 
 /-- **Joint Non-Vacuity of Theorem 3** (`Papers.arxiv_2609_20409.thm_bias`): there exist strictly
 positive step-sizes `α, β` below the thresholds `α^*`, `β^*`, `ω^*` such that the nonlinear 4-state
-Markovian TTSA model `illus1` (`\eqref{eq:example_smooth_apx}`) simultaneously satisfies all
+Markovian TTSA model `illus1` (`illustrations.tex:20-29`) simultaneously satisfies all
 hypotheses of `thm_bias` (`A.1`--`A.4`, `B.1`, and step-size conditions), yielding valid Riccati
 and Sylvester matrices and the non-asymptotic bias bound. -/
 theorem thm_bias_nonvacuity :

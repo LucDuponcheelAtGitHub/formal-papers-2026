@@ -23,7 +23,7 @@ import Mathlib.MeasureTheory.Integral.Prod
 # Continuous Adjoint Wave IBVP, Lagrange Identity, and Exact Solutions
 
 Continuous adjoint energy estimates, space-time Lagrange identity, and exact 1D/2D manufactured
-solutions for the damped wave equation (`arXiv:2603.17014v1`, Section 2.2 and Appendix B).
+solutions for the damped wave equation (`arXiv:2603.17014v2`, Section 2.2 and Appendix B).
 
 ## Main declarations
 

@@ -30,7 +30,7 @@ a zero-free low-height logarithm branch `logZetaLow` on $\{w \mid 1/4 < \Re(w) \
 $\Re(w) = 2$.
 -/
 
-@[expose] public section
+public section
 
 open Asymptotics Complex Filter MeasureTheory Real Set Topology
 open scoped BigOperators Interval
@@ -40,7 +40,7 @@ namespace Papers.arxiv_2603_21555
 /-! ### 1. Unconditional Low-Height Branch `logZetaLow` and Holomorphic Mellin Weight -/
 
 /-- Zero-free open rectangle $\{w \in \mathbb{C} \mid 1/4 < \Re(w) \wedge 1/2 < \Im(w) < 14\}$. -/
-def lowStripSet : Set ℂ :=
+@[expose] def lowStripSet : Set ℂ :=
   {w : ℂ | 1 / 4 < w.re ∧ 1 / 2 < w.im ∧ w.im < 14}
 
 private lemma isOpen_lowStripSet : IsOpen lowStripSet :=
@@ -289,7 +289,7 @@ theorem hasDerivAt_mellinWeight_vert (s : ℂ) {t : ℝ} (ht : 0 < t) :
 /-! ### 2. Entire Continuation of the Vertical and Horizontal Mellin Pieces -/
 
 /-- Individual $n$-th term in the $K$-th vertical Euler-log primitive along $\Re(w) = 2$. -/
-noncomputable def eulerLogTerm (K n : ℕ) (t : ℝ) : ℂ :=
+@[expose] noncomputable def eulerLogTerm (K n : ℕ) (t : ℝ) : ℂ :=
   if 2 ≤ n then
     (1 : DirichletCharacter ℂ 1).eulerLogCoeff n * (-I * (Real.log n : ℂ))⁻¹ ^ K *
       Complex.exp (-((2 : ℂ) + (t : ℂ) * I) * (Real.log n : ℂ))
@@ -346,7 +346,7 @@ theorem summable_eulerLogMajorant (K : ℕ) :
   exact hp.mul_left _
 
 /-- $K$-th vertical primitive along $\Re(w) = 2$ of the Euler-product logarithm of $\zeta$. -/
-noncomputable def eulerLogVertPrim (K : ℕ) (t : ℝ) : ℂ :=
+@[expose] noncomputable def eulerLogVertPrim (K : ℕ) (t : ℝ) : ℂ :=
   ∑' n : ℕ, eulerLogTerm K n t
 
 theorem eulerLogVertPrim_def (K : ℕ) (t : ℝ) :
@@ -443,7 +443,7 @@ theorem eulerLogVertPrim_zero_eq (t : ℝ) :
 
 /-- Recursive integration-by-parts continuation of the vertical Mellin integral along $\Re(w) = 2$.
 -/
-noncomputable def vertMellinStep : ℕ → ℕ → ℂ → ℂ
+@[expose] noncomputable def vertMellinStep : ℕ → ℕ → ℂ → ℂ
   | 0, j, s =>
       ∫ t in Set.Ici (1 : ℝ), eulerLogVertPrim j t * mellinWeight s ((2 : ℂ) + (t : ℂ) * I)
   | K + 1, j, s =>
@@ -758,7 +758,7 @@ theorem differentiable_vertMellinEntire : Differentiable ℂ vertMellinEntire :=
     hev
 
 /-- Unconditional entire horizontal integral $\int_{1/2}^2 \log\zeta(x + i)\,\Phi_s(x + i)\,dx$. -/
-noncomputable def segMellinEntire (s : ℂ) : ℂ :=
+@[expose] noncomputable def segMellinEntire (s : ℂ) : ℂ :=
   ∫ x in (1 / 2 : ℝ)..2, logZetaLow ((x : ℂ) + I) * mellinWeight s ((x : ℂ) + I)
 
 theorem continuousOn_logZetaLow_bottom :
@@ -890,7 +890,7 @@ theorem differentiable_segMellinEntire : Differentiable ℂ segMellinEntire := b
 
 /-- Unconditional entire sum
 $(-i)\int_{1/2}^2 \log\zeta(x+i)\Phi_s(x+i)\,dx + \text{vertMellinEntire } s$. -/
-noncomputable def logZetaMellinEntire (s : ℂ) : ℂ :=
+@[expose] noncomputable def logZetaMellinEntire (s : ℂ) : ℂ :=
   (-I) * segMellinEntire s + vertMellinEntire s
 
 theorem logZetaMellinEntire_def (s : ℂ) :
@@ -924,7 +924,7 @@ private lemma hasDerivAt_conj_comp_conj {f : ℂ → ℂ} {f' s : ℂ}
 
 /-- Unconditional entire function extending $\int_1^\infty S(t)\,t^{-s-1}\,dt$ to all
 $s \in \mathbb{C}$. -/
-noncomputable def argSMellinEntire (s : ℂ) : ℂ :=
+@[expose] noncomputable def argSMellinEntire (s : ℂ) : ℂ :=
   (logZetaMellinEntire s - starRingEnd ℂ (logZetaMellinEntire (starRingEnd ℂ s))) /
     (2 * (Real.pi : ℂ) * I)
 

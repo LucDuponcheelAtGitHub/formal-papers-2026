@@ -50,17 +50,17 @@ importers of `Polyhedra` obtain the full Section 2.3 and Section 3 polyhedral AP
 ## Source correspondence
 
 - `SMLAG.tex` (Section 3):
-  - `\label{lem:layer}` (lines 392–434): re-exported from `PolyhedraLayers`.
-  - `\label{lem:division}` (lines 609–636): re-exported from `PolyhedraLayers`.
-  - `\label{lem:finite_normals}` (lines 638–682): `candidatePrimitiveNormals`,
+  - Lemma 3.1 (lines 392–434): re-exported from `PolyhedraLayers`.
+  - Lemma 3.6 (lines 609–636): re-exported from `PolyhedraLayers`.
+  - Lemma 3.7 (lines 638–682): `candidatePrimitiveNormals`,
     `finite_primitive_normals`.
-  - `\label{lem:extension}` (lines 832–905): `exists_extension_radius_factor`.
+  - Lemma 3.9 (lines 832–905): `exists_extension_radius_factor`.
 
 ## Formalization Notes
 
-See `Papers/arxiv_2606_15627/PolyhedraLayers.lean` for `\label{lem:division}` (`R \setminus S`
-replaced by `closure (R \setminus S)` due to non-closedness of literal `R \setminus S`, witnessed
-by `not_exists_polyhedron_division_sdiff_eq`).
+See `Papers/arxiv_2606_15627/PolyhedraLayers.lean` for Lemma 3.6 (`R \setminus S` replaced by
+`closure (R \setminus S)` due to non-closedness of literal `R \setminus S`, witnessed by
+`not_exists_polyhedron_division_sdiff_eq`).
 -/
 
 public section

@@ -30,11 +30,11 @@ public import Mathlib.Basic.Real.Basic
 This module formalizes Subsection 5.1 of Blackwood, Nik, and Nik
 (`arXiv:2606.14955`):
 
-- **Theorem 5.1 & Remark 5.2 (`\label{thm:transcritB}`, `\eqref{ndB}`)**: Transcritical bifurcation
+- **Theorem 5.1 & Remark 5.2 (Eq. (5.4))**: Transcritical bifurcation
   at the macroalgae-only equilibrium `B = (x_B, 0)` as `g` crosses `g₁` for integer crowding
   exponent `δ = k ∈ ℕ`, including smoothness of the centered vector field across `Y = 0`,
-  `d`-independence of `\eqref{ndB}` for `δ ≥ 2`, center-manifold branch, and stability exchange.
-- **Theorem 5.3 & Remark 5.4 (`\label{thm:transcritC}`, `\eqref{ndC}`)**: Transcritical
+  `d`-independence of Eq. (5.4) for `δ ≥ 2`, center-manifold branch, and stability exchange.
+- **Theorem 5.3 & Remark 5.4 (Eq. (5.5))**: Transcritical
   bifurcation at the coral-only equilibrium `C = (0, y_C)` as `g` crosses `g₀` for every
   `δ > 0`, together with the coincidence `y_A = y_C` and `E⋆ = C` at `g = g₀`.
 
@@ -51,9 +51,9 @@ namespace Papers.arxiv_2606_14955
 
 noncomputable section
 
-/-! ### 1. Transcritical Bifurcation at `B` (`thm:transcritB`, `\eqref{ndB}`) -/
+/-! ### 1. Transcritical Bifurcation at `B` (Theorem 5.1, Eq. (5.4)) -/
 
-/-- Centered vector field around `B(g') = (x_B(g'), 0)` (`\eqref{Fmatrix}`, line 779). -/
+/-- Centered vector field around `B(g') = (x_B(g'), 0)` (Eq. (5.1), line 779). -/
 @[expose]
 def centeredFieldB (p : ModelParams) (g' : ℝ) (X : ℝ × ℝ) : ℝ × ℝ :=
   planarField (p.withGrazing g') (X.1 + xB (p.withGrazing g'), X.2)
@@ -62,7 +62,6 @@ theorem centeredFieldB_def (p : ModelParams) (g' : ℝ) (X : ℝ × ℝ) :
     centeredFieldB p g' X = planarField (p.withGrazing g') (X.1 + xB (p.withGrazing g'), X.2) :=
   rfl
 
-@[simp]
 theorem centeredFieldB_apply (p : ModelParams) (g' X Y : ℝ) :
     centeredFieldB p g' (X, Y) =
       planarField (p.withGrazing g') (X + xB (p.withGrazing g'), Y) :=
@@ -78,7 +77,7 @@ theorem centeredFieldB_zero {p : ModelParams} (hγ : p.γ ≠ 0) (g' : ℝ) :
   field_simp [hγ]
   ring
 
-/-- Nondegeneracy condition `\eqref{ndB}` for the transcritical bifurcation at `B`. -/
+/-- Nondegeneracy condition Eq. (5.4) for the transcritical bifurcation at `B`. -/
 @[expose]
 def nondegTranscritB (p : ModelParams) (k : ℕ) : Prop :=
   g1 p ≠ p.a - p.γ + p.γ / (p.a + p.b) * (p.b + if k = 1 then p.d else 0)
@@ -104,7 +103,6 @@ theorem centerGraphB_def (p : ModelParams) (g' Y : ℝ) :
     centerGraphB p g' Y = ((p.a - p.γ) * Y - g' * Y / (1 - Y)) / p.γ :=
   rfl
 
-@[simp]
 theorem centerGraphB_apply (p : ModelParams) (g' Y : ℝ) :
     centerGraphB p g' Y = ((p.a - p.γ) * Y - g' * Y / (1 - Y)) / p.γ :=
   rfl
@@ -129,6 +127,17 @@ private theorem contDiffAt_centeredFieldB_of_nat (p : ModelParams) {k : ℕ} (h�
   have hshift : ContDiff ℝ 2 (fun q : ℝ × ℝ ↦ (q.1 + xB (p.withGrazing g'), q.2)) :=
     (contDiff_fst.add contDiff_const).prodMk contDiff_snd
   exact (contDiffAt_planarField_of_nat (p.withGrazing g') hδ hy1).comp (X, Y) hshift.contDiffAt
+
+private theorem contDiffAt_uncurry_centeredFieldB_of_nat (p : ModelParams) {k : ℕ}
+    (hδ : p.δ = (k : ℝ)) {g₀ X Y : ℝ} (hy1 : Y ≠ 1) :
+    ContDiffAt ℝ 2 (Function.uncurry (centeredFieldB p)) (g₀, (X, Y)) := by
+  have hshift : ContDiff ℝ 2
+      (fun q : ℝ × ℝ × ℝ ↦ (q.1, (q.2.1 + xB (p.withGrazing q.1), q.2.2))) := by
+    have hxB : ContDiff ℝ 2 (fun q : ℝ × ℝ × ℝ ↦ xB (p.withGrazing q.1)) :=
+      contDiff_const.sub ((contDiff_fst.add contDiff_const).div_const p.γ)
+    exact contDiff_fst.prodMk
+      (((contDiff_fst.comp contDiff_snd).add hxB).prodMk (contDiff_snd.comp contDiff_snd))
+  exact (contDiffAt_uncurry_planarField_of_nat p hδ hy1).comp (g₀, (X, Y)) hshift.contDiffAt
 
 /-- Quadratic form `W_Bᵀ D²F((0, 0), g₁)(U_B, U_B)` at `B = (x_B(g₁), 0)` (`june.tex`, line 806). -/
 theorem second_fderiv_centeredFieldB_eqB {p : ModelParams} (h : GeneralAssumptions p) {k : ℕ}
@@ -259,9 +268,9 @@ theorem second_fderiv_centeredFieldB_eqB {p : ModelParams} (h : GeneralAssumptio
   rw [h2]
   simp [W_B]
 
-/-- **Theorem 5.1 (`\label{thm:transcritB}`, Sotomayor verification)**: Under `(GA)`, integer
-crowding exponent `δ = k ∈ ℕ`, and nondegeneracy `\eqref{ndB}`, the centered vector field around
-`B = (x_B, 0)` satisfies Sotomayor's transcritical bifurcation conditions `\eqref{sotoT}` at
+/-- **Theorem 5.1 (Sotomayor verification)**: Under `(GA)`, integer
+crowding exponent `δ = k ∈ ℕ`, and nondegeneracy Eq. (5.4), the centered vector field around
+`B = (x_B, 0)` satisfies Sotomayor's transcritical bifurcation conditions Eq. (5.2) at
 `g = g₁`. -/
 theorem isSotomayorTranscritical_eqB {p : ModelParams} (h : GeneralAssumptions p) {k : ℕ}
     (hδ : p.δ = (k : ℝ)) (hnd : nondegTranscritB p k) :
@@ -284,7 +293,8 @@ theorem isSotomayorTranscritical_eqB {p : ModelParams} (h : GeneralAssumptions p
     field_simp [h.γ_pos.ne']
     ring
   rw [isSotomayorTranscritical_iff]
-  refine ⟨centeredFieldB_zero h.γ_pos.ne' (g1 p), ?_, ?_, ?_, ?_⟩
+  refine ⟨contDiffAt_uncurry_centeredFieldB_of_nat p hδ (zero_ne_one : (0 : ℝ) ≠ 1),
+    centeredFieldB_zero h.γ_pos.ne' (g1 p), ?_, ?_, ?_, ?_⟩
   · -- Simple zero eigenpair of `D_X F((0, 0), g₁)`
     have hJ_eq : spatialJacobian2x2 (centeredFieldB p) (g1 p) (0, 0) =
         !![lam1, xB₁ * (p.a - p.γ - g1 p); 0, 0] := by
@@ -437,8 +447,8 @@ private theorem centeredFieldB_fst_centerGraphB (p : ModelParams) (hγ : p.γ �
   field_simp [hγ, h1y]
   ring
 
-/-- **Theorem 5.1 (`\label{thm:transcritB}`, center-manifold branch and stability exchange)**:
-Under `(GA)`, integer crowding exponent `δ = k ∈ ℕ`, and nondegeneracy `\eqref{ndB}`, applying
+/-- **Theorem 5.1 (center-manifold branch and stability exchange)**:
+Under `(GA)`, integer crowding exponent `δ = k ∈ ℕ`, and nondegeneracy Eq. (5.4), applying
 `Bifurcation.exists_transcritical_branch` to the center-manifold reduced equation
 `f_B(g', Y) = Y · G(X_B(g', Y) + x_B(g'), Y)` at `(g₁, 0)` yields a nontrivial smooth equilibrium
 branch crossing `B = (x_B(g₁), 0)` transversely at `g = g₁`, accompanied by the stability
@@ -679,7 +689,7 @@ theorem thm_transcritB {p : ModelParams} (h : GeneralAssumptions p) {k : ℕ}
 
 /-- **Remark 5.2**: When `δ = k ∈ ℕ`, the centered vector field around `B(g')` is `C^∞`-smooth on
 the open neighborhood `{q : ℝ × ℝ | q.2 ≠ 1}` of `(0, 0)` (including `Y < 0`), and when `k ≥ 2`,
-the nondegeneracy condition `\eqref{ndB}` is independent of the crowding coefficient `d`. -/
+the nondegeneracy condition Eq. (5.4) is independent of the crowding coefficient `d`. -/
 theorem rem_transcritB_smooth_and_d_indep (p : ModelParams) {k : ℕ} (hδ : p.δ = (k : ℝ))
     (g' : ℝ) :
     ContDiffOn ℝ ∞ (centeredFieldB p g') {q : ℝ × ℝ | q.2 ≠ 1} ∧
@@ -694,9 +704,9 @@ theorem rem_transcritB_smooth_and_d_indep (p : ModelParams) {k : ℕ} (hδ : p.�
   · have hk1 : k ≠ 1 := by omega
     simp [nondegTranscritB_iff, g1_apply, hk1]
 
-/-! ### 2. Transcritical Bifurcation at `C` (`thm:transcritC`, `\eqref{ndC}`) -/
+/-! ### 2. Transcritical Bifurcation at `C` (Theorem 5.3, Eq. (5.5)) -/
 
-/-- Nondegeneracy condition `\eqref{ndC}` for the transcritical bifurcation at `C`. -/
+/-- Nondegeneracy condition Eq. (5.5) for the transcritical bifurcation at `C`. -/
 @[expose]
 def nondegTranscritC (p : ModelParams) : Prop :=
   g0 p ≠ (1 - yC p) ^ 2 *
@@ -851,9 +861,9 @@ theorem second_fderiv_planarField_eqC {p : ModelParams} (h : GeneralAssumptions 
   rw [h2]
   simp [W_C]
 
-/-- **Theorem 5.3 (`\label{thm:transcritC}`, Sotomayor verification)**: Under `(GA)` and
-nondegeneracy `\eqref{ndC}`, for every `δ > 0` the planar vector field satisfies Sotomayor's
-transcritical bifurcation conditions `\eqref{sotoT}` at `C = (0, y_C)` and `g = g₀`. -/
+/-- **Theorem 5.3 (Sotomayor verification)**: Under `(GA)` and
+nondegeneracy Eq. (5.5), for every `δ > 0` the planar vector field satisfies Sotomayor's
+transcritical bifurcation conditions Eq. (5.2) at `C = (0, y_C)` and `g = g₀`. -/
 theorem isSotomayorTranscritical_eqC {p : ModelParams} (h : GeneralAssumptions p)
     (hnd : nondegTranscritC p) :
     let U₁ := -(p.b + p.δ * p.d * (yC p) ^ (p.δ - 1)) / (p.a + p.b)
@@ -879,7 +889,8 @@ theorem isSotomayorTranscritical_eqC {p : ModelParams} (h : GeneralAssumptions p
     have hterm : 0 < p.δ * p.d * (yC p) ^ (p.δ - 1) := mul_pos (mul_pos h.δ_pos h.d_pos) hpow
     linarith [h.b_pos]
   rw [isSotomayorTranscritical_iff]
-  refine ⟨heqC_g0, ?_, ?_, ?_, ?_⟩
+  refine ⟨by rw [eqC_def]; exact contDiffAt_uncurry_planarField_of_pos p hyC.1.ne' hyC.2.ne,
+    heqC_g0, ?_, ?_, ?_, ?_⟩
   · -- Simple zero eigenpair of `D_X F(C, g₀)`
     set μ₂ := -(p.b * yC p + p.δ * p.d * (yC p) ^ p.δ)
     have hμ₂_neg : μ₂ < 0 := by
@@ -1023,7 +1034,6 @@ theorem centerGraphC_def (p : ModelParams) (g' Y : ℝ) :
       1 - (p.n + g' / (1 - (Y + yC p)) - (p.a - p.γ) * (Y + yC p)) / p.γ :=
   rfl
 
-@[simp]
 theorem centerGraphC_apply (p : ModelParams) (g' Y : ℝ) :
     centerGraphC p g' Y =
       1 - (p.n + g' / (1 - (Y + yC p)) - (p.a - p.γ) * (Y + yC p)) / p.γ :=
@@ -1040,8 +1050,8 @@ private theorem planarField_fst_centerGraphC (p : ModelParams) (hγ : p.γ ≠ 0
   field_simp [hγ, h1y]
   ring
 
-/-- **Theorem 5.3 (`\label{thm:transcritC}`, center-manifold branch and stability exchange)**:
-Under `(GA)` and nondegeneracy `\eqref{ndC}`, for every `δ > 0`, applying
+/-- **Theorem 5.3 (center-manifold branch and stability exchange)**:
+Under `(GA)` and nondegeneracy Eq. (5.5), for every `δ > 0`, applying
 `Bifurcation.exists_transcritical_branch` to the center-manifold reduced equation
 `f_C(g', Y) = Y · G(X_C(g', Y), Y + y_C)` at `(g₀, 0)` yields a nontrivial smooth interior
 equilibrium branch crossing `C = (0, y_C)` transversely at `g = g₀`, accompanied by the stability

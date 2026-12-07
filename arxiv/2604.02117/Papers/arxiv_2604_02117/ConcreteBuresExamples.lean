@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work): Adapted (AI-generated Lean 4 formalization) from:
 Konrad Aguilar, Karina Behera, Katrine von Bornemann Hjelmborg, Tron Omland, Gregory Wickham,
 Nicole Wu, Adam M. Yassine, "The Bures metric and the quantum metric on the density space of a
-C*-algebra: the non-unital case", arXiv:2604.02117 (v1), https://arxiv.org/abs/2604.02117.
+C*-algebra: the non-unital case", arXiv:2604.02117 (v2), https://arxiv.org/abs/2604.02117.
 Original paper copyright (c) 2026 the author(s), licensed under CC BY 4.0
 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
 (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -29,7 +29,7 @@ import TauCeti.Topology.ContinuousMap.ZeroAtInfty.Basic
 # Concrete Examples for the Bures Metric and Non-Compactness of Density Spaces
 
 This module formalizes all concrete commutative and noncommutative examples in Section 3 and
-Subsection 3.1 of `arXiv:2604.02117v1`:
+Subsection 3.1 of `arXiv:2604.02117v2`:
 
 1. **Bures convergence without C⋆-norm convergence** on $C_0((0, 1], \mathbb{C})$ with Lebesgue
    measure (`buresLimit`, `buresSeq`, exact pointwise formula for $|\sqrt{f_n}\sqrt{f}|$, exact
@@ -55,7 +55,7 @@ paper verbatim.
 
 ## Source correspondence
 
-Cites `main2.tex` (`arXiv:2604.02117v1`):
+Cites `main2.tex` (`arXiv:2604.02117v2`):
 * Example at `main2.tex` L627–678: `lebesgueIoc`, `lebesgueIocTrace`, `buresLimit`, `buresSeq`,
   `buresLimit_mem_densitySpace`, `buresSeq_mem_densitySpace`,
   `abs_sqrt_buresSeq_mul_sqrt_buresLimit_apply`, `fidelity_buresSeq_buresLimit`,

@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Binh Nguyen, Shuangqing Wei, Truong X.
-   Nghiem, "Communication-efficient ADMM over Hierarchical Networks", arXiv:2609.09361 (v1),
+   Nghiem, "Communication-efficient ADMM over Hierarchical Networks", arXiv:2609.09361 (v2),
    https://arxiv.org/abs/2609.09361. Original paper copyright (c) 2026 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -25,7 +25,7 @@ Formalizes the stacked `L²` Hilbert primal/dual spaces, dual adjoint operator `
 generalized KKT conditions `\eqref{eq:prf-KKTs}`, KKT solution set `\mathcal{O}^\star`,
 existence of KKT multipliers via Moreau–Rockafellar (`TauCeti.subdifferential_innerₗ_add_eq`),
 and the saddle-point equivalence for `P.augLagrangian ρ` from Section 4.1 and Appendix B of
-`arXiv:2609.09361v1`.
+`arXiv:2609.09361v2`.
 
 ## Main declarations
 
@@ -46,7 +46,7 @@ and the saddle-point equivalence for `P.augLagrangian ρ` from Section 4.1 and A
 ## Source correspondence
 
 Corresponds to `main.tex` and `appendix.tex`
-(`arXiv:2609.09361v1`):
+(`arXiv:2609.09361v2`):
 - Section `\ref{sec:convergence_hADMM}` (`\eqref{eq:prf-KKTs}`, `\mathcal{O}^\star`):
   `IsKKTPoint`, `isKKTPoint_iff_explicit`, `OStar`, `isOptimal_iff_exists_isKKTPoint`.
 - Appendix `\ref{apdx:thm1_prf}` (`\eqref{def:Lagrangian}`, saddle-point inequality):

@@ -26,9 +26,9 @@ import Mathlib.NumberTheory.LSeries.Nonvanishing
 /-!
 # Definitions and Preliminaries for the Salem Integral Equation
 
-This module formalizes the foundational definitions and Section 1–2 preliminary identities from
-Benito J. González and Emilio R. Negrín, *"A new equivalence to the Riemann Hypothesis by means of
-the Salem integral equation"* (`arXiv:2604.15396v1`, 2026):
+This module formalizes the foundational definitions (Section 1) and preliminary identities
+("Proof of the new equivalence") from Benito J. González and Emilio R. Negrín, *"A new equivalence
+to the Riemann Hypothesis by means of the Salem integral equation"* (`arXiv:2604.15396v1`, 2026):
 
 * `Papers.arxiv_2604_15396.CriticalStripRiemannHypothesis` and
   `Papers.arxiv_2604_15396.riemannHypothesis_iff_criticalStripRiemannHypothesis`: equivalence
@@ -49,7 +49,7 @@ the Salem integral equation"* (`arXiv:2604.15396v1`, 2026):
   `Papers.arxiv_2604_15396.tendsto_dirichletEta_partialSum`,
   `Papers.arxiv_2604_15396.dirichletEta_eq_one_sub_two_cpow_mul_riemannZeta`, and
   `Papers.arxiv_2604_15396.salemIntegral_salemPureMode_eq`: the series and analytic continuation
-  identities for $\zeta(s)$ and $\eta(s)$ together with Eq. `(1.1)` of the paper.
+  identities for $\zeta(s)$ and $\eta(s)$ together with Eq. (1) of the paper.
 -/
 
 public section
@@ -166,7 +166,7 @@ theorem salemBoundedCondition_imp_salemModeCondition {δ : ℝ} (h : SalemBounde
   rw [Measure.restrict_apply_univ] at hvol
   simp at hvol
 
-/-! ### Series Representations and Eq. `(1.1)` -/
+/-! ### Series Representations and Eq. (1) -/
 
 /-- For $\mathrm{Re} s > 1$, $\zeta(s) = \sum_{n=0}^\infty (n + 1)^{-s}$. -/
 theorem riemannZeta_eq_tsum_of_one_lt_re {s : ℂ} (hs : 1 < s.re) :
@@ -185,7 +185,7 @@ theorem dirichletEta_eq_one_sub_two_cpow_mul_riemannZeta {s : ℂ} (hs : s ≠ 1
     dirichletEta s = (1 - (2 : ℂ) ^ (1 - s)) * riemannZeta s :=
   dirichletEta_of_ne_one hs
 
-/-- Equation `(1.1)` of the paper evaluated on $f(t) = t^{i\gamma}$: for $\delta > 0$,
+/-- Equation (1) of the paper evaluated on $f(t) = t^{i\gamma}$: for $\delta > 0$,
 $\gamma \in \mathbb{R}$, and $x > 0$,
 $$\int_0^\infty \frac{t^{\delta - 1}}{e^{xt} + 1} t^{i\gamma}\,\mathrm{d}t
   = x^{-(\delta + i\gamma)}\,\Gamma(\delta + i\gamma)\,\eta(\delta + i\gamma).$$ -/

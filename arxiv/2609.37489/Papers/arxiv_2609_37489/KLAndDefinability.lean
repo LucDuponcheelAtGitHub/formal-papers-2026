@@ -3,17 +3,16 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Mahbod Abtahi, Hamed Rahimian, Amin
    Khademi, "A Two-Stage Stochastic Facility Location Problem with Endogenous Demand Learning",
-   arXiv:2609.37489, https://arxiv.org/abs/2609.37489. Original paper copyright (c) 2026 the
+   arXiv:2609.37489v1, https://arxiv.org/abs/2609.37489. Original paper copyright (c) 2026 the
    author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided
    without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
    Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
    endorsement by the original authors is implied. See README.md.
 -/
 
-public import PaperLib.Analysis.AnalyticOMinimality.OMinimalStructure.Basic
 public import PaperLib.Optimization.VariationalAnalysis.LojasiewiczExponent
 public import PaperLib.Optimization.VariationalAnalysis.SemialgebraicKL
-public import Papers.arxiv_2609_37489.Subproblem
+public import Papers.arxiv_2609_37489.DefinableObjectives
 
 import PaperLib.Analysis.AnalyticOMinimality.DefinableCalculus
 import PaperLib.Analysis.AnalyticOMinimality.OMinimalStructure.Semialgebraic
@@ -27,27 +26,32 @@ import Mathlib.Analysis.SpecialFunctions.Sqrt
 import Mathlib.Analysis.SpecialFunctions.Trigonometric.Deriv
 
 /-!
-# Kurdyka–Łojasiewicz Regularity, Semialgebraicity, and O-Minimal Counterexamples
+# Kurdyka–Łojasiewicz Regularity, O-Minimal Definability, and Counterexamples
 
 Formalization of Lemma 6 (`lem:KL`) and the variational-analytic structural properties of `F`,
 `F_M`, and `S_M` from Section 5 / Appendix EC.2 of Abtahi, Rahimian, and Khademi,
 *A Two-Stage Stochastic Facility Location Problem with Endogenous Demand Learning*
-(`arXiv:2609.37489`):
+(`arXiv:2609.37489v1`):
 
 1. **Assumption 1 vs. o-minimal definability (`lem:KL` counterexample)**: constructs
    `oscillatingStdDev n σ = σ * (1 + (n + 10)⁻¹ + (1 / 100) * Real.sin n / (n + 10)^3)`, proves
    `IsLearningStdDev oscillatingStdDev`, and proves that for `g = 0`, none of `F(0, ·)`,
    `F_M(0, ·)`, or `S_M(0, ·)` is definable in any o-minimal structure
    `D : Real.OMinimalStructure`.
-2. **Semialgebraic KL property for benchmark `F_M` and `S_M`**: proves `IsSemialgebraicEReal` and
-   `VariationalAnalysis.IsSubdiffKLFun` for `F_M(x, ·) + i_N` and `S_M(x, ·) + i_N` when
-   `h j = benchmarkStdDev (ω j)`, together with a genuine-carrier counterexample showing `F_M(x, ·)`
-   need not be convex in `n` when `ζ^t < 0`.
+2. **General `D`-definable KL property for `F_M`, `S_M`, and `F` (`lem:KL`, repaired)**:
+   - For arbitrary `D : Real.OMinimalStructure`, `F_M` and `S_M` are `IsDefinableEReal D` and
+     `VariationalAnalysis.IsSubdiffKLFun` (both fixed-`x` and jointly in `(x, n)`) whenever each
+     `n_j ↦ h_j(n_j; σ_j)` is `D`-definable and nonzero on `[0, b]` (specializing to
+     semialgebraicity under `benchmarkStdDev`).
+   - For any `D : Real.OMinimalStructure` expanding `Real.restrictedAnalyticFamily` (in particular
+     `Real.anDivOMinimalStructure`), `F` is `IsDefinableEReal D` and `IsSubdiffKLFun` (fixed-`x`
+     and jointly in `(x, n)`) whenever each `n_j ↦ h_j(n_j; σ_j)` is `D`-definable and
+     positively bounded below on `[0, b]` (e.g., via `IsLearningStdDev`).
 3. **Quadratic growth implies KL for convex objectives, and benchmark `F(x, ·) + i_N` KL**:
    proves that every proper convex-epigraph functional with `HasQuadraticGrowthAt` at a minimizer
-   satisfies `HasSubdiffLojasiewiczAt · · (1 / 2)` (hence `HasLocalSubdiffKLAt`), deduces
-   `IsSubdiffKLFun` for strictly convex `C¹` functions with quadratic growth at their unique
-   minimizer, and verifies this unconditionally for `abstractObj` under `benchmarkStdDev`.
+   satisfies `HasSubdiffLojasiewiczAt · · (1 / 2)`, deduces `IsSubdiffKLFun` for strictly convex
+   `C¹` functions with quadratic growth, and verifies this unconditionally for `abstractObj`
+   under `benchmarkStdDev`.
 
 ## Main declarations
 
@@ -55,34 +59,37 @@ Formalization of Lemma 6 (`lem:KL`) and the variational-analytic structural prop
 - `Papers.arxiv_2609_37489.isLearningStdDev_oscillatingStdDev`
 - `Papers.arxiv_2609_37489.lem_KL_not_definable_counterexample`
 - `Papers.arxiv_2609_37489.saaObj_not_convexOn_n_counterexample`
-- `Papers.arxiv_2609_37489.isSemialgebraicEReal_saaObj_benchmark`
-- `Papers.arxiv_2609_37489.isSubdiffKLFun_saaObj_benchmark`
-- `Papers.arxiv_2609_37489.isSemialgebraicEReal_pwlObj_benchmark`
-- `Papers.arxiv_2609_37489.isSubdiffKLFun_pwlObj_benchmark`
+- `Papers.arxiv_2609_37489.isSubdiffKLFun_saaObj`, `isSubdiffKLFun_saaObj_joint_of_finite`
+- `Papers.arxiv_2609_37489.isSemialgebraicEReal_saaObj_benchmark`,
+  `isSubdiffKLFun_saaObj_benchmark`
+- `Papers.arxiv_2609_37489.isSubdiffKLFun_pwlObj`, `isSubdiffKLFun_pwlObj_joint_of_finite`
+- `Papers.arxiv_2609_37489.isSemialgebraicEReal_pwlObj_benchmark`,
+  `isSubdiffKLFun_pwlObj_benchmark`
 - `Papers.arxiv_2609_37489.hasSubdiffLojasiewiczAt_half_of_convex_hasQuadraticGrowthAt`
 - `Papers.arxiv_2609_37489.isSubdiffKLFun_of_strictConvexOn_hasQuadraticGrowthAt`
 - `Papers.arxiv_2609_37489.hasQuadraticGrowthAt_abstractObj_benchmark`
 - `Papers.arxiv_2609_37489.isSubdiffKLFun_abstractObj_benchmark`
-
-## Source correspondence
-
-- `lem:KL`: `lem_KL_not_definable_counterexample`, `isSubdiffKLFun_saaObj_benchmark`,
-  `isSubdiffKLFun_pwlObj_benchmark`, `isSubdiffKLFun_abstractObj_benchmark`.
-- `eq: n_step`, `sec: alg_SAA`: `saaObj_not_convexOn_n_counterexample`.
+- `Papers.arxiv_2609_37489.isSubdiffKLFun_abstractObj`,
+  `isSubdiffKLFun_abstractObj_of_isLearningStdDev`, `isSubdiffKLFun_abstractObj_anDiv`
+- `Papers.arxiv_2609_37489.isSubdiffKLFun_abstractObj_joint`,
+  `isSubdiffKLFun_abstractObj_joint_of_isLearningStdDev`,
+  `isSubdiffKLFun_abstractObj_joint_anDiv`, `isSubdiffKLFun_abstractObj_joint_benchmark`
 
 ## Formalization Notes
 
 - `lem:KL` claims that `F`, `F_M`, and `S_M` are tame (definable in some o-minimal structure)
   and KL functions under Assumption 1 (`IsLearningStdDev`). Assumption 1 does not enforce
-  definability (`lem_KL_not_definable_counterexample`), and `F(x, ·)` involves the Gaussian CDF.
-  With the benchmark `h_j(n; σ) = σ / √(1 + ω_j n)`, `F_M(x, ·) + i_N` and `S_M(x, ·) + i_N`
-  are semialgebraic (hence KL), and `F(x, ·) + i_N` satisfies quadratic growth and is KL.
+  definability (`lem_KL_not_definable_counterexample`). With the added definability hypothesis
+  that each `n_j ↦ h_j(n_j; σ_j)` is `D`-definable on `[0, b]` (in any `D` for `F_M, S_M`, and
+  any `D` expanding `Real.restrictedAnalyticFamily` such as `Real.anDivOMinimalStructure` for
+  `F`), all three objectives are genuinely `D`-definable and `IsSubdiffKLFun` (both fixed-`x`
+  and jointly in `(x, n)`), and `benchmarkStdDev` instantiates every case unconditionally.
 - Section 5 (`eq: n_step`) asserts that `Q(x, ·; M) = F_M(x, ·)` is convex in `n` for every `x`
   and `M`; when some `ζ^t < 0`, `F_M(x, ·)` need not be convex
   (`saaObj_not_convexOn_n_counterexample`).
 -/
 
-@[expose] public section
+public section
 
 open Filter MeasureTheory ProbabilityTheory Set Real.OMinimalStructure
 open scoped Topology NNReal
@@ -94,7 +101,7 @@ namespace Papers.arxiv_2609_37489
 /-- Smooth learning standard deviation function
 `h(n; σ) = σ * (1 + (n + 10)⁻¹ + (1 / 100) * sin n / (n + 10)^3)`, satisfying all conditions
 of `IsLearningStdDev` while oscillating via `Real.sin`. -/
-noncomputable def oscillatingStdDev (n σ : ℝ) : ℝ :=
+@[expose] noncomputable def oscillatingStdDev (n σ : ℝ) : ℝ :=
   σ * (1 + (n + 10)⁻¹ + (1 / 100 : ℝ) * Real.sin n / (n + 10) ^ 3)
 
 /-- Definitional unfolding of `oscillatingStdDev`. -/
@@ -403,7 +410,7 @@ private lemma not_isDefinableFun_mul_oscBase (D : Real.OMinimalStructure) {c : �
   exact not_isFiniteUnionOfPointsAndIntervals_sin_pos
     (heq ▸ hzero.isFiniteUnionOfPointsAndIntervals_fin_one)
 
-/-- **Erratum #4 (`lem:KL`) counterexample**: under only Assumption 1 (`IsLearningStdDev`), none
+/-- **Note #4 (`lem:KL`) counterexample**: under only Assumption 1 (`IsLearningStdDev`), none
 of `F(0, ·)`, `F_M(0, ·)`, or `S_M(0, ·)` need be definable in any o-minimal structure
 `D : Real.OMinimalStructure`. -/
 theorem lem_KL_not_definable_counterexample :
@@ -530,14 +537,6 @@ theorem saaObj_not_convexOn_n_counterexample :
     norm_num
   linarith
 
-private lemma isDefinable_box_fin (k : ℕ) (b : ℝ) :
-    Real.semialgebraicOMinimalStructure.IsDefinable
-      {v : Fin k → ℝ | ∀ j, v j ∈ Set.Icc 0 b} :=
-  (isDefinable_pi_Icc Real.semialgebraicOMinimalStructure (fun _ ↦ 0) (fun _ ↦ b)).of_eq
-    (by
-      ext v
-      simp only [Set.mem_Icc, Set.mem_ofPred_eq, Set.mem_pi, Set.mem_univ, true_implies])
-
 private lemma isSemialgebraicEReal_of_isDefinableFun_box {k : ℕ} {b : ℝ} {f : (Fin k → ℝ) → ℝ}
     (hf : Real.semialgebraicOMinimalStructure.IsDefinableFun
       {v : Fin k → ℝ | ∀ j, v j ∈ Set.Icc 0 b} f) :
@@ -547,7 +546,7 @@ private lemma isSemialgebraicEReal_of_isDefinableFun_box {k : ℕ} {b : ℝ} {f 
   classical
   let D := Real.semialgebraicOMinimalStructure
   let S : Set (Fin k → ℝ) := {v | ∀ j, v j ∈ Set.Icc 0 b}
-  have hS : D.IsDefinable S := isDefinable_box_fin k b
+  have hS : D.IsDefinable S := isDefinable_box_fin D k b
   let g : (Fin k → ℝ) → ℝ := fun v ↦ if v ∈ S then f v else 0
   have hg_def : D.IsDefinableFun Set.univ g := by
     rw [← Set.union_compl_self S]
@@ -589,37 +588,14 @@ private lemma isSemialgebraicEReal_of_isDefinableFun_box {k : ℕ} {b : ℝ} {f 
     (VariationalAnalysis.isSemialgebraicEReal_coe hg_sa)
     (VariationalAnalysis.isSemialgebraicEReal_charIndicator hS_sa)
 
-private lemma isDefinableFun_sum_fin {D : Real.OMinimalStructure} {k : ℕ} {U : Set (Fin k → ℝ)}
-    {ι : Type*} (s : Finset ι) {f : ι → (Fin k → ℝ) → ℝ}
-    (hU : D.IsDefinable U) (hf : ∀ i ∈ s, D.IsDefinableFun U (f i)) :
-    D.IsDefinableFun U (fun v ↦ ∑ i ∈ s, f i v) := by
-  classical
-  induction s using Finset.induction_on with
-  | empty => simpa using IsDefinableFun.const hU 0
-  | insert a s ha ih =>
-    have h1 := hf a (Finset.mem_insert_self a s)
-    have h2 := ih fun i hi ↦ hf i (Finset.mem_insert_of_mem hi)
-    exact (h1.add h2).congr fun v _ ↦ by simp [Finset.sum_insert ha]
-
-private lemma isDefinableFun_benchmarkStdDev_on_box {k : ℕ} {b ω σ : ℝ} (hω : 0 < ω)
-    (j : Fin k) :
-    Real.semialgebraicOMinimalStructure.IsDefinableFun
-      {v : Fin k → ℝ | ∀ l, v l ∈ Set.Icc 0 b}
-      (fun v : Fin k → ℝ ↦ benchmarkStdDev ω (v j) σ) := by
-  let D := Real.semialgebraicOMinimalStructure
-  let S : Set (Fin k → ℝ) := {v | ∀ l, v l ∈ Set.Icc 0 b}
-  have hS : D.IsDefinable S := isDefinable_box_fin k b
-  have harg : D.IsDefinableFun S (fun v : Fin k → ℝ ↦ 1 + ω * v j) :=
-    (IsDefinableFun.const hS 1).add ((IsDefinableFun.const hS ω).mul (IsDefinableFun.proj hS j))
-  have hnn : ∀ v ∈ S, 0 ≤ 1 + ω * v j := fun v hv ↦ by
-    have hvj : 0 ≤ v j := (hv j).1
-    positivity
-  have hsqrt : D.IsDefinableFun S (fun v : Fin k → ℝ ↦ Real.sqrt (1 + ω * v j)) :=
-    IsDefinableFun.sqrt harg hnn
-  have hne : ∀ v ∈ S, Real.sqrt (1 + ω * v j) ≠ 0 := fun v hv ↦ by
-    have hvj : 0 ≤ v j := (hv j).1
-    exact (Real.sqrt_pos.2 (by positivity)).ne'
-  exact ((IsDefinableFun.const hS σ).div hsqrt hne).congr fun _ _ ↦ rfl
+private lemma benchmarkStdDev_ne_zero_on_Icc {k : ℕ} {b : ℝ} {ω σ : Fin k → ℝ}
+    (hω : ∀ j, 0 < ω j) (hσ : ∀ j, 0 < σ j) :
+    ∀ j, ∀ t ∈ Set.Icc 0 b, benchmarkStdDev (ω j) t (σ j) ≠ 0 := by
+  intro j t ht
+  have hσj := hσ j
+  have hωj := hω j
+  have ht0 : 0 ≤ t := ht.1
+  exact (div_pos hσj (Real.sqrt_pos.2 (by positivity))).ne'
 
 /-- When `h j = benchmarkStdDev (ω j)` (`0 < ω j`) and `0 < σ j`, the pullback of
 `F_M(x, ·) + i_N` to `Fin k → ℝ` is `VariationalAnalysis.IsSemialgebraicEReal`. -/
@@ -630,38 +606,11 @@ theorem isSemialgebraicEReal_saaObj_benchmark {m k : ℕ} (e b : ℝ) (d : Fin k
     VariationalAnalysis.IsSemialgebraicEReal
       (fun v : Fin k → ℝ ↦
         (saaObj e d r (fun j ↦ benchmarkStdDev (ω j)) q g σ ζ M x (WithLp.toLp 2 v) : EReal) +
-          VariationalAnalysis.charIndicator {v : Fin k → ℝ | ∀ j, v j ∈ Set.Icc 0 b} v) := by
-  let D := Real.semialgebraicOMinimalStructure
-  let S : Set (Fin k → ℝ) := {v | ∀ j, v j ∈ Set.Icc 0 b}
-  have hS : D.IsDefinable S := isDefinable_box_fin k b
-  have h_def : ∀ j, D.IsDefinableFun S (fun v : Fin k → ℝ ↦ benchmarkStdDev (ω j) (v j) (σ j)) :=
-    fun j ↦ isDefinableFun_benchmarkStdDev_on_box (hω j) j
-  have h_ne : ∀ j, ∀ v ∈ S, benchmarkStdDev (ω j) (v j) (σ j) ≠ 0 := fun j v hv ↦ by
-    have hσj := hσ j
-    have hωj := hω j
-    have hvj : 0 ≤ v j := (hv j).1
-    exact (div_pos hσj (Real.sqrt_pos.2 (by positivity))).ne'
-  have hlin : D.IsDefinableFun S (fun v : Fin k → ℝ ↦ e + (∑ j : Fin k, d j * v j) + inner ℝ r x) :=
-    ((IsDefinableFun.const hS e).add
-      (isDefinableFun_sum_fin (Finset.univ : Finset (Fin k)) hS fun j _ ↦
-        (IsDefinableFun.const hS (d j)).mul (IsDefinableFun.proj hS j))).add
-      (IsDefinableFun.const hS (inner ℝ r x))
-  have hnl : D.IsDefinableFun S (fun v : Fin k → ℝ ↦
-      saaNonlinearObj (fun j ↦ benchmarkStdDev (ω j)) q g σ ζ M x (WithLp.toLp 2 v)) := by
-    refine (IsDefinableFun.const hS ((M : ℝ)⁻¹)).mul ?_
-    refine isDefinableFun_sum_fin (Finset.range M) hS fun t _ ↦ ?_
-    refine isDefinableFun_sum_fin (Finset.univ : Finset (Fin k)) hS fun j _ ↦ ?_
-    refine (h_def j).mul ?_
-    refine isDefinableFun_sum_fin (Finset.univ : Finset (Fin m)) hS fun i _ ↦ ?_
-    refine (IsDefinableFun.const hS (q j i)).mul ?_
-    exact IsDefinableFun.sup (IsDefinableFun.const hS (0 : ℝ))
-      ((IsDefinableFun.const hS (ζ t)).add
-        ((IsDefinableFun.const hS (g j i x)).div (h_def j) (h_ne j)))
-  have htot : D.IsDefinableFun S (fun v : Fin k → ℝ ↦
-      saaObj e d r (fun j ↦ benchmarkStdDev (ω j)) q g σ ζ M x (WithLp.toLp 2 v)) :=
-    (hlin.add hnl).congr fun v _ ↦ by
-      rw [saaObj_def]
-  exact isSemialgebraicEReal_of_isDefinableFun_box htot
+          VariationalAnalysis.charIndicator {v : Fin k → ℝ | ∀ j, v j ∈ Set.Icc 0 b} v) :=
+  isSemialgebraicEReal_of_isDefinableFun_box <|
+    isDefinableFun_saaObj_n e b d r q g σ ζ M x
+      (fun j ↦ isDefinableFun_benchmarkStdDev_on_Icc _ (hω j))
+      (benchmarkStdDev_ne_zero_on_Icc hω hσ)
 
 /-- Under `benchmarkStdDev`, the SAA objective `F_M(x, ·) + i_N` is unconditionally a
 subdifferential KL function (`VariationalAnalysis.IsSubdiffKLFun`). -/
@@ -672,65 +621,10 @@ theorem isSubdiffKLFun_saaObj_benchmark {m k : ℕ} (e b : ℝ) (d : Fin k → �
     VariationalAnalysis.IsSubdiffKLFun
       (fun n : EuclideanSpace ℝ (Fin k) ↦
         (saaObj e d r (fun j ↦ benchmarkStdDev (ω j)) q g σ ζ M x n : EReal) +
-          VariationalAnalysis.charIndicator (learningBox k b) n) := by
-  let equiv : (Fin k → ℝ) ≃L[ℝ] EuclideanSpace ℝ (Fin k) :=
-    (PiLp.continuousLinearEquiv 2 ℝ (fun _ : Fin k ↦ ℝ)).symm
-  refine VariationalAnalysis.isSubdiffKLFun_of_isSemialgebraicEReal_comp equiv ?_
-  have hfun : ((fun n : EuclideanSpace ℝ (Fin k) ↦
-        (saaObj e d r (fun j ↦ benchmarkStdDev (ω j)) q g σ ζ M x n : EReal) +
-          VariationalAnalysis.charIndicator (learningBox k b) n) ∘ equiv) =
-      fun v : Fin k → ℝ ↦
-        (saaObj e d r (fun j ↦ benchmarkStdDev (ω j)) q g σ ζ M x (WithLp.toLp 2 v) : EReal) +
-          VariationalAnalysis.charIndicator {v : Fin k → ℝ | ∀ j, v j ∈ Set.Icc 0 b} v := by
-    ext v
-    by_cases hv : ∀ j, v j ∈ Set.Icc 0 b
-    · have hmem : WithLp.toLp 2 v ∈ learningBox k b := hv
-      have hv_mem : v ∈ {v : Fin k → ℝ | ∀ j, v j ∈ Set.Icc 0 b} := hv
-      dsimp only [Function.comp_apply, equiv]
-      rw [PiLp.continuousLinearEquiv_symm_apply,
-        VariationalAnalysis.charIndicator_of_mem hmem,
-        VariationalAnalysis.charIndicator_of_mem hv_mem]
-    · have hnot : WithLp.toLp 2 v ∉ learningBox k b := fun hmem ↦ hv fun j ↦ hmem j
-      have hv_not : v ∉ {v : Fin k → ℝ | ∀ j, v j ∈ Set.Icc 0 b} := hv
-      dsimp only [Function.comp_apply, equiv]
-      rw [PiLp.continuousLinearEquiv_symm_apply,
-        VariationalAnalysis.charIndicator_of_notMem hnot,
-        VariationalAnalysis.charIndicator_of_notMem hv_not]
-  rw [hfun]
-  exact isSemialgebraicEReal_saaObj_benchmark e b d r hω hσ (σ := σ) q g ζ M x
-
-private lemma isDefinableFun_pwlInterp_normalLoss {k : ℕ} {U : Set (Fin k → ℝ)}
-    (hU : Real.semialgebraicOMinimalStructure.IsDefinable U) (bp : ℕ → ℝ) (M : ℕ)
-    {z : (Fin k → ℝ) → ℝ} (hz : Real.semialgebraicOMinimalStructure.IsDefinableFun U z) :
-    Real.semialgebraicOMinimalStructure.IsDefinableFun U
-      (fun v ↦ pwlInterp bp M normalLoss (z v)) := by
-  let D := Real.semialgebraicOMinimalStructure
-  induction M with
-  | zero =>
-    simpa [pwlInterp_zero] using IsDefinableFun.const hU (normalLoss (bp 0))
-  | succ t ih =>
-    have hle : D.IsDefinable {v ∈ U | z v ≤ bp t} :=
-      IsDefinable.le_fun hz (IsDefinableFun.const hU (bp t))
-    have hgt : D.IsDefinable {v ∈ U | bp t < z v} :=
-      IsDefinable.lt_fun (IsDefinableFun.const hU (bp t)) hz
-    have hUeq : {v ∈ U | z v ≤ bp t} ∪ {v ∈ U | bp t < z v} = U := by
-      ext v
-      simp only [mem_union, mem_ofPred_eq]
-      exact ⟨fun h ↦ h.elim And.left And.left,
-        fun hv ↦ (le_or_gt (z v) (bp t)).imp (⟨hv, ·⟩) (⟨hv, ·⟩)⟩
-    have hlin : D.IsDefinableFun U (fun v ↦
-        ((bp (t + 1) - z v) * normalLoss (bp t) + (z v - bp t) * normalLoss (bp (t + 1))) /
-          (bp (t + 1) - bp t)) :=
-      ((((IsDefinableFun.const hU (bp (t + 1))).sub hz).mul
-          (IsDefinableFun.const hU (normalLoss (bp t)))).add
-        ((hz.sub (IsDefinableFun.const hU (bp t))).mul
-          (IsDefinableFun.const hU (normalLoss (bp (t + 1)))))).mul
-        (IsDefinableFun.const hU ((bp (t + 1) - bp t)⁻¹))
-      |>.congr fun v _ ↦ by rw [div_eq_mul_inv]
-    rw [← hUeq]
-    exact IsDefinableFun.glue (ih.mono hle fun _ h ↦ h.1) (hlin.mono hgt fun _ h ↦ h.1)
-      (fun v hv ↦ by simp [pwlInterp_succ, hv.2])
-      (fun v hv ↦ by simp [pwlInterp_succ, not_le.2 hv.1.2])
+          VariationalAnalysis.charIndicator (learningBox k b) n) :=
+  isSubdiffKLFun_saaObj (D := Real.semialgebraicOMinimalStructure) e b d r q g σ ζ M x
+    (fun j ↦ isDefinableFun_benchmarkStdDev_on_Icc _ (hω j))
+    (benchmarkStdDev_ne_zero_on_Icc hω hσ)
 
 /-- When `h j = benchmarkStdDev (ω j)` (`0 < ω j`) and `0 < σ j`, the pullback of
 `S_M(x, ·) + i_N` to `Fin k → ℝ` is `VariationalAnalysis.IsSemialgebraicEReal`. -/
@@ -741,37 +635,11 @@ theorem isSemialgebraicEReal_pwlObj_benchmark {m k : ℕ} (e b : ℝ) (d : Fin k
     VariationalAnalysis.IsSemialgebraicEReal
       (fun v : Fin k → ℝ ↦
         (pwlObj e d r (fun j ↦ benchmarkStdDev (ω j)) q g σ bp M x (WithLp.toLp 2 v) : EReal) +
-          VariationalAnalysis.charIndicator {v : Fin k → ℝ | ∀ j, v j ∈ Set.Icc 0 b} v) := by
-  let D := Real.semialgebraicOMinimalStructure
-  let S : Set (Fin k → ℝ) := {v | ∀ j, v j ∈ Set.Icc 0 b}
-  have hS : D.IsDefinable S := isDefinable_box_fin k b
-  have h_def : ∀ j, D.IsDefinableFun S (fun v : Fin k → ℝ ↦ benchmarkStdDev (ω j) (v j) (σ j)) :=
-    fun j ↦ isDefinableFun_benchmarkStdDev_on_box (hω j) j
-  have h_ne : ∀ j, ∀ v ∈ S, benchmarkStdDev (ω j) (v j) (σ j) ≠ 0 := fun j v hv ↦ by
-    have hσj := hσ j
-    have hωj := hω j
-    have hvj : 0 ≤ v j := (hv j).1
-    exact (div_pos hσj (Real.sqrt_pos.2 (by positivity))).ne'
-  have hlin : D.IsDefinableFun S (fun v : Fin k → ℝ ↦ e + (∑ j : Fin k, d j * v j) + inner ℝ r x) :=
-    ((IsDefinableFun.const hS e).add
-      (isDefinableFun_sum_fin (Finset.univ : Finset (Fin k)) hS fun j _ ↦
-        (IsDefinableFun.const hS (d j)).mul (IsDefinableFun.proj hS j))).add
-      (IsDefinableFun.const hS (inner ℝ r x))
-  have hnl : D.IsDefinableFun S (fun v : Fin k → ℝ ↦
-      ∑ j : Fin k, benchmarkStdDev (ω j) (v j) (σ j) *
-        ∑ i : Fin m, q j i * pwlInterp bp M normalLoss
-          (g j i x / benchmarkStdDev (ω j) (v j) (σ j))) := by
-    refine isDefinableFun_sum_fin (Finset.univ : Finset (Fin k)) hS fun j _ ↦ ?_
-    refine (h_def j).mul ?_
-    refine isDefinableFun_sum_fin (Finset.univ : Finset (Fin m)) hS fun i _ ↦ ?_
-    refine (IsDefinableFun.const hS (q j i)).mul ?_
-    exact isDefinableFun_pwlInterp_normalLoss hS bp M
-      ((IsDefinableFun.const hS (g j i x)).div (h_def j) (h_ne j))
-  have htot : D.IsDefinableFun S (fun v : Fin k → ℝ ↦
-      pwlObj e d r (fun j ↦ benchmarkStdDev (ω j)) q g σ bp M x (WithLp.toLp 2 v)) :=
-    (hlin.add hnl).congr fun v _ ↦ by
-      rw [pwlObj_def]
-  exact isSemialgebraicEReal_of_isDefinableFun_box htot
+          VariationalAnalysis.charIndicator {v : Fin k → ℝ | ∀ j, v j ∈ Set.Icc 0 b} v) :=
+  isSemialgebraicEReal_of_isDefinableFun_box <|
+    isDefinableFun_pwlObj_n e b d r q g σ bp M x
+      (fun j ↦ isDefinableFun_benchmarkStdDev_on_Icc _ (hω j))
+      (benchmarkStdDev_ne_zero_on_Icc hω hσ)
 
 /-- Under `benchmarkStdDev`, the PWLA objective `S_M(x, ·) + i_N` is unconditionally a
 subdifferential KL function (`VariationalAnalysis.IsSubdiffKLFun`). -/
@@ -782,32 +650,10 @@ theorem isSubdiffKLFun_pwlObj_benchmark {m k : ℕ} (e b : ℝ) (d : Fin k → �
     VariationalAnalysis.IsSubdiffKLFun
       (fun n : EuclideanSpace ℝ (Fin k) ↦
         (pwlObj e d r (fun j ↦ benchmarkStdDev (ω j)) q g σ bp M x n : EReal) +
-          VariationalAnalysis.charIndicator (learningBox k b) n) := by
-  let equiv : (Fin k → ℝ) ≃L[ℝ] EuclideanSpace ℝ (Fin k) :=
-    (PiLp.continuousLinearEquiv 2 ℝ (fun _ : Fin k ↦ ℝ)).symm
-  refine VariationalAnalysis.isSubdiffKLFun_of_isSemialgebraicEReal_comp equiv ?_
-  have hfun : ((fun n : EuclideanSpace ℝ (Fin k) ↦
-        (pwlObj e d r (fun j ↦ benchmarkStdDev (ω j)) q g σ bp M x n : EReal) +
-          VariationalAnalysis.charIndicator (learningBox k b) n) ∘ equiv) =
-      fun v : Fin k → ℝ ↦
-        (pwlObj e d r (fun j ↦ benchmarkStdDev (ω j)) q g σ bp M x (WithLp.toLp 2 v) : EReal) +
-          VariationalAnalysis.charIndicator {v : Fin k → ℝ | ∀ j, v j ∈ Set.Icc 0 b} v := by
-    ext v
-    by_cases hv : ∀ j, v j ∈ Set.Icc 0 b
-    · have hmem : WithLp.toLp 2 v ∈ learningBox k b := hv
-      have hv_mem : v ∈ {v : Fin k → ℝ | ∀ j, v j ∈ Set.Icc 0 b} := hv
-      dsimp only [Function.comp_apply, equiv]
-      rw [PiLp.continuousLinearEquiv_symm_apply,
-        VariationalAnalysis.charIndicator_of_mem hmem,
-        VariationalAnalysis.charIndicator_of_mem hv_mem]
-    · have hnot : WithLp.toLp 2 v ∉ learningBox k b := fun hmem ↦ hv fun j ↦ hmem j
-      have hv_not : v ∉ {v : Fin k → ℝ | ∀ j, v j ∈ Set.Icc 0 b} := hv
-      dsimp only [Function.comp_apply, equiv]
-      rw [PiLp.continuousLinearEquiv_symm_apply,
-        VariationalAnalysis.charIndicator_of_notMem hnot,
-        VariationalAnalysis.charIndicator_of_notMem hv_not]
-  rw [hfun]
-  exact isSemialgebraicEReal_pwlObj_benchmark e b d r hω hσ (σ := σ) q g bp M x
+          VariationalAnalysis.charIndicator (learningBox k b) n) :=
+  isSubdiffKLFun_pwlObj (D := Real.semialgebraicOMinimalStructure) e b d r q g σ bp M x
+    (fun j ↦ isDefinableFun_benchmarkStdDev_on_Icc _ (hω j))
+    (benchmarkStdDev_ne_zero_on_Icc hω hσ)
 
 /-! ### Quadratic Growth, Convexity, and the KL Property of `F(x, ·) + i_N` -/
 

@@ -18,9 +18,9 @@ import Mathlib.Basic.Real.Basic
 /-!
 # Positivity and Nonnegativity Preservation (`arXiv:2609.05939`)
 
-This module formalizes the corrector timestep restriction `\label{eq:suff_tstep_positivity}`
-(`PositivityCfl`, `StrictPositivityCfl`) and the repaired nonnegativity and strict positivity
-preservation results corresponding to Lemma `\label{lemma: positivity}` from Barthwal and Ghorai,
+This module formalizes the corrector timestep restriction Eq. (3.51) (`main.tex:1327`,
+`PositivityCfl`, `StrictPositivityCfl`) and the repaired nonnegativity and strict positivity
+preservation results corresponding to Lemma 3.6 (`main.tex:1324-1438`) from Barthwal and Ghorai,
 *"A structure-preserving implicit-explicit method for a hyperbolic approximation of fourth-order
 PDEs"* (`arXiv:2609.05939`), under standard Lean axioms.
 
@@ -29,7 +29,7 @@ PDEs"* (`arXiv:2609.05939`), under standard Lean axioms.
 * `Papers.arxiv_2609_05939.PositivityCfl`,
   `Papers.arxiv_2609_05939.positivityCfl_def`,
   `Papers.arxiv_2609_05939.positivityCfl_iff`: non-strict CFL condition
-  `\label{eq:suff_tstep_positivity}`.
+  Eq. (3.51) (`main.tex:1327`).
 * `Papers.arxiv_2609_05939.StrictPositivityCfl`,
   `Papers.arxiv_2609_05939.strictPositivityCfl_def`,
   `Papers.arxiv_2609_05939.strictPositivityCfl_iff`: strict `<` CFL variant yielding strict
@@ -43,14 +43,14 @@ PDEs"* (`arXiv:2609.05939`), under standard Lean axioms.
 ## Source correspondence
 
 * `main.tex` (`arXiv:2609.05939`):
-  * `\label{lemma: positivity}`, `\label{eq:suff_tstep_positivity}` (L1324–1438):
+  * Lemma 3.6, Eq. (3.51) (`main.tex:1324-1438`):
     `PositivityCfl`, `StrictPositivityCfl`, `scheme_u_nonneg`, `scheme_u_pos`.
 
 ## Formalization Notes
 
-Lemma `\label{lemma: positivity}` (`main.tex` L1324–1438) states strict positivity
-$u_{\mathbf{j}}^{n+1} > 0$ under the non-strict inequality `\label{eq:suff_tstep_positivity}`
-($\le$), whereas the proof on L1436 establishes only $u_{\mathbf{j}}^{n+1} \ge 0$
+Lemma 3.6 (`main.tex:1324-1438`) states strict positivity
+$u_{\mathbf{j}}^{n+1} > 0$ under the non-strict inequality Eq. (3.51)
+($\le$), whereas the proof on `main.tex:1436` establishes only $u_{\mathbf{j}}^{n+1} \ge 0$
 (`scheme_u_nonneg`). Strict positivity holds under the strict `<` condition
 (`StrictPositivityCfl`, `scheme_u_pos`); see
 `Papers.arxiv_2609_05939.positivity_strict_counterexample` in `ConcreteModels.lean` and
@@ -86,7 +86,7 @@ theorem positivityCfl_def {d N : ℕ} (P : ModelParams) (S : SchemeParams d N)
           |Ustar.q j α| + |Ustar.q (gridShiftIdx j α (-1)) α| +
             Real.sqrt (2 * |P.pressure (Ustar.u (gridShiftIdx j α 1)) -
               2 * P.pressure (Ustar.u j) + P.pressure (Ustar.u (gridShiftIdx j α (-1)))|)) ≤
-        (1 / (d : ℝ)) * min 1 (Ustar.u j) := Iff.rfl
+        (1 / (d : ℝ)) * min 1 (Ustar.u j) := by rfl
 
 private lemma mul_sup'_le_iff {d : ℕ} (hd : 0 < d) {c b : ℝ} (hc : 0 < c) (g : Fin d → ℝ) :
     c * Finset.univ.sup' ⟨⟨0, hd⟩, Finset.mem_univ _⟩ g ≤ b ↔ ∀ α : Fin d, c * g α ≤ b := by
@@ -113,10 +113,11 @@ private lemma mul_sup'_lt_iff {d : ℕ} (hd : 0 < d) {c b : ℝ} (hc : 0 < c) (g
         (|Ustar.q j α| + |Ustar.q (gridShiftIdx j α (-1)) α| +
           Real.sqrt (2 * |P.pressure (Ustar.u (gridShiftIdx j α 1)) -
             2 * P.pressure (Ustar.u j) + P.pressure (Ustar.u (gridShiftIdx j α (-1)))|)) ≤
-        (1 / (d : ℝ)) * min 1 (Ustar.u j) :=
-  mul_sup'_le_iff S.dim_pos (div_pos S.dt_pos S.dx_pos) _
+        (1 / (d : ℝ)) * min 1 (Ustar.u j) := by
+  rw [positivityCfl_def P S Ustar j]
+  exact mul_sup'_le_iff S.dim_pos (div_pos S.dt_pos S.dx_pos) _
 
-/-- Strict positivity CFL condition at cell `j` (`<` in `\label{eq:suff_tstep_positivity}`). -/
+/-- Strict positivity CFL condition at cell `j` (`<` in Eq. (3.51), `main.tex:1327`). -/
 def StrictPositivityCfl {d N : ℕ} (P : ModelParams) (S : SchemeParams d N)
     (Ustar : GridState d N) (j : Fin d → ZMod N) : Prop :=
   (S.dt / S.dx) * Finset.univ.sup' ⟨⟨0, S.dim_pos⟩, Finset.mem_univ _⟩ (fun α : Fin d ↦
@@ -133,7 +134,7 @@ theorem strictPositivityCfl_def {d N : ℕ} (P : ModelParams) (S : SchemeParams 
           |Ustar.q j α| + |Ustar.q (gridShiftIdx j α (-1)) α| +
             Real.sqrt (2 * |P.pressure (Ustar.u (gridShiftIdx j α 1)) -
               2 * P.pressure (Ustar.u j) + P.pressure (Ustar.u (gridShiftIdx j α (-1)))|)) <
-        (1 / (d : ℝ)) * min 1 (Ustar.u j) := Iff.rfl
+        (1 / (d : ℝ)) * min 1 (Ustar.u j) := by rfl
 
 /-- Characterization of `StrictPositivityCfl` by universal quantification over directions `α`. -/
 @[simp] theorem strictPositivityCfl_iff {d N : ℕ} (P : ModelParams) (S : SchemeParams d N)
@@ -142,8 +143,9 @@ theorem strictPositivityCfl_def {d N : ℕ} (P : ModelParams) (S : SchemeParams 
         (|Ustar.q j α| + |Ustar.q (gridShiftIdx j α (-1)) α| +
           Real.sqrt (2 * |P.pressure (Ustar.u (gridShiftIdx j α 1)) -
             2 * P.pressure (Ustar.u j) + P.pressure (Ustar.u (gridShiftIdx j α (-1)))|)) <
-        (1 / (d : ℝ)) * min 1 (Ustar.u j) :=
-  mul_sup'_lt_iff S.dim_pos (div_pos S.dt_pos S.dx_pos) _
+        (1 / (d : ℝ)) * min 1 (Ustar.u j) := by
+  rw [strictPositivityCfl_def P S Ustar j]
+  exact mul_sup'_lt_iff S.dim_pos (div_pos S.dt_pos S.dx_pos) _
 
 private lemma corrector_u_eq_sum {d N : ℕ} (P : ModelParams) (S : SchemeParams d N)
     (Ustar Unext : GridState d N) (hcorr : CorrectorStep P S Ustar Unext) (hcu : S.cu = 2)

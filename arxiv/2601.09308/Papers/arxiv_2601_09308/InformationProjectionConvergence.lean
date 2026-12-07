@@ -2,7 +2,7 @@ module
 /- Source paper attribution (adapted work):
 Adapted (AI-generated Lean 4 formalization) from: Peter Harremoës,
 "An Information Theoretic Proof of the Radon-Nikodym Theorem",
-arXiv:2601.09308 (v1), https://arxiv.org/abs/2601.09308.
+arXiv:2601.09308 (v2), https://arxiv.org/abs/2601.09308.
 Original paper copyright (c) 2026 the author(s), licensed under CC BY 4.0
 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
 (see https://creativecommons.org/licenses/by/4.0/legalcode).
@@ -17,7 +17,7 @@ public import Papers.arxiv_2601_09308.InformationProjection
 
 Formalization of Lemma 14 in Section III ("Information divergences", `RadonArXiv.tex`
 lines 508–516 and 583–591) of Peter Harremoës, *An Information Theoretic Proof of the
-Radon-Nikodym Theorem* (`arXiv:2601.09308v1`).
+Radon-Nikodym Theorem* (`arXiv:2601.09308v2`).
 
 We formalize:
 1. **Weighted Fréchet $L^1$ pseudometric** (`frechetDist`, `frechetDist_def`):
@@ -44,7 +44,7 @@ We formalize:
 
 ## Source correspondence
 
-* `RadonArXiv.tex` (`arXiv:2601.09308v1`, Section III,
+* `RadonArXiv.tex` (`arXiv:2601.09308v2`, Section III,
   lines 508–516 and 583–591): Lemma 14 (`frechetDist`,
   `tendsto_setIntegral_abs_sublatticeDensity_sub`, `cauchySeq_sublatticeDensity_frechet`,
   `exists_frechet_tendsto_radonNikodym`).

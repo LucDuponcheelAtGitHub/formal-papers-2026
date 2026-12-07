@@ -1,7 +1,7 @@
 module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Wenqian Zhang, "Some lemmas on spectral
-   radius of graphs: including an application", arXiv:2601.00621 (v1),
+   radius of graphs: including an application", arXiv:2601.00621 (v3),
    https://arxiv.org/abs/2601.00621. Original paper copyright (c) 2026 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -19,7 +19,7 @@ import Papers.arxiv_2601_00621.WalkEvaluation
 
 This module proves the three path-shift inequalities for adjacency spectral radii of complete
 joins $H \vee ((\bigcup_i P_{n_i}) \cup T)$ from Section 3 of Wenqian Zhang's
-*Some lemmas on spectral radius of graphs: including an application* (`arXiv:2601.00621v1`)
+*Some lemmas on spectral radius of graphs: including an application* (`arXiv:2601.00621v3`)
 under standard Lean axioms:
 
 - `Papers.«arxiv-2601.00621».graphSpectralRadius_join_pathShiftOne_lt`: shifting one vertex from
@@ -43,7 +43,7 @@ under standard Lean axioms:
 ## Source correspondence
 
 Corresponds to `Lemmas_on_spectral_radius.tex`
-(`arXiv:2601.00621v1`):
+(`arXiv:2601.00621v3`):
 - Lines 116–118 and 302–320 (`\label{1-path}`):
   `graphSpectralRadius_join_pathShiftOne_lt` (generalized to allow $n_2 = 0$).
 - Lines 121–123 and 326–378 (`\label{2-path}`):

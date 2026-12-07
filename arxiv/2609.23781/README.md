@@ -1,5 +1,7 @@
 # Sensitivity and Block Sensitivity of Elementary Symmetric Boolean Functions (`arXiv:2609.23781`)
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Complete, `sorry`-free formalization under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`; zero custom axioms) of Yuan Li and Jing Zhang, *Sensitivity and Block Sensitivity of Elementary Symmetric Boolean Functions of Arbitrary Degree* (`arXiv:2609.23781`, 2026-09-20).
 
 - **Umbrella module**: `Papers.arxiv_2609_23781` (`Papers/arxiv_2609_23781.lean`)
@@ -10,7 +12,7 @@ Complete, `sorry`-free formalization under standard Lean axioms (`propext`, `Cla
 
 - **Title**: *Sensitivity and Block Sensitivity of Elementary Symmetric Boolean Functions of Arbitrary Degree*
 - **Author(s)**: Yuan Li, Jing Zhang
-- **Source**: [https://arxiv.org/abs/2609.23781](https://arxiv.org/abs/2609.23781) (`arXiv:2609.23781`, dated 2026-09-20)
+- **Source**: [https://arxiv.org/abs/2609.23781](https://arxiv.org/abs/2609.23781) (`arXiv:2609.23781v1`, dated 2026-09-20)
 - **Copyright**: Dedicated to the public domain by the author(s) (2026) via CC0 1.0.
 - **Source Paper License**: [CC0 1.0 Universal (CC0 1.0) Public Domain Dedication](https://creativecommons.org/publicdomain/zero/1.0/) ([legal code](https://creativecommons.org/publicdomain/zero/1.0/legalcode))
 - **Disclaimer of Warranties**: The original preprint is made available under CC0 1.0 without warranties of any kind (Section 4(b) of [CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/legalcode)).

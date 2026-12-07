@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Marco Artiano, Hendrik Ranocha, "On
    Affordable High-Order Entropy-Conservative/Stable and Well-Balanced Methods for
-   Nonconservative Hyperbolic Systems", arXiv:2603.18978, https://arxiv.org/abs/2603.18978v1.
+   Nonconservative Hyperbolic Systems", arXiv:2603.18978, https://arxiv.org/abs/2603.18978v3.
    Original paper copyright (c) 2026 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -15,7 +15,7 @@ module
 Source paper attribution (adapted work):
 Adapted (AI-generated Lean 4 formalization) from: Marco Artiano, Hendrik Ranocha,
 "On Affordable High-Order Entropy-Conservative/Stable and Well-Balanced Methods for
-Nonconservative Hyperbolic Systems", arXiv:2603.18978 (v1), https://arxiv.org/abs/2603.18978v1.
+Nonconservative Hyperbolic Systems", arXiv:2603.18978 (v3), https://arxiv.org/abs/2603.18978v3.
 Original paper copyright (c) 2026 Marco Artiano, Hendrik Ranocha, licensed under CC BY 4.0
 (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see Section 5 of
 https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical statements
@@ -61,7 +61,7 @@ obstruction showing that `IsNCConvexEntropyConservative` can fail for all `α` a
 ## Source correspondence
 
 * `3_nonconservative_hyperbolic_systems.tex`:
-  - `\label{FV_convex}`, and
+  - Eq. (84) (Theorem 3.12), and
     per-term/obstruction remarks (lines 515–603):
     `fvNCConvexCellRHS`, `fvNCConvexCellRHS_zero`, `fvNCConvexCellRHS_one`,
     `IsNCConvexEntropyStable`, `IsNCConvexEntropyConservative`,
@@ -82,7 +82,7 @@ obstruction showing that `IsNCConvexEntropyConservative` can fail for all `α` a
 None.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2603_18978
 
@@ -95,7 +95,7 @@ section GeneralizedLinearCombination
 
 /-- Generalized three-point finite-volume cell operator forming an affine `α`-linear combination
 of the third (`α`) and first (`1 - α`) nonconservative forms. -/
-noncomputable def fvNCConvexCellRHS {n m : ℕ} (Δx α : ℝ)
+@[expose] noncomputable def fvNCConvexCellRHS {n m : ℕ} (Δx α : ℝ)
     (fNum : (Fin n → ℝ) → (Fin n → ℝ) → (Fin n → ℝ))
     (H : (Fin n → ℝ) → Matrix (Fin n) (Fin m) ℝ)
     (HNum : (Fin n → ℝ) → (Fin n → ℝ) → Matrix (Fin n) (Fin m) ℝ)
@@ -154,7 +154,7 @@ theorem fvNCConvexCellRHS_one {n m : ℕ} (Δx : ℝ)
 
 /-- Two-point entropy-stability condition for the `α`-linear-combination nonconservative scheme:
 `⟦ω⟧ ⬝ᵥ fNum - α {{ω}} ⬝ᵥ (HNum *ᵥ ⟦g⟧) - (1 - α) {{ω · H}} ⬝ᵥ ⟦g⟧ ≤ ⟦ψ⟧` on `Y × Y`. -/
-def IsNCConvexEntropyStable {n m : ℕ} (Y : Set (Fin n → ℝ)) (α : ℝ)
+@[expose] def IsNCConvexEntropyStable {n m : ℕ} (Y : Set (Fin n → ℝ)) (α : ℝ)
     (ω f : (Fin n → ℝ) → (Fin n → ℝ)) (F : (Fin n → ℝ) → ℝ)
     (H : (Fin n → ℝ) → Matrix (Fin n) (Fin m) ℝ) (g : (Fin n → ℝ) → (Fin m → ℝ))
     (fNum : (Fin n → ℝ) → (Fin n → ℝ) → (Fin n → ℝ))
@@ -197,7 +197,7 @@ theorem isNCConvexEntropyStable_iff {n m : ℕ} (Y : Set (Fin n → ℝ)) (α : 
 
 /-- Two-point entropy-conservation condition for the `α`-linear-combination nonconservative
 scheme: `⟦ω⟧ ⬝ᵥ fNum - α {{ω}} ⬝ᵥ (HNum *ᵥ ⟦g⟧) - (1 - α) {{ω · H}} ⬝ᵥ ⟦g⟧ = ⟦ψ⟧` on `Y × Y`. -/
-def IsNCConvexEntropyConservative {n m : ℕ} (Y : Set (Fin n → ℝ)) (α : ℝ)
+@[expose] def IsNCConvexEntropyConservative {n m : ℕ} (Y : Set (Fin n → ℝ)) (α : ℝ)
     (ω f : (Fin n → ℝ) → (Fin n → ℝ)) (F : (Fin n → ℝ) → ℝ)
     (H : (Fin n → ℝ) → Matrix (Fin n) (Fin m) ℝ) (g : (Fin n → ℝ) → (Fin m → ℝ))
     (fNum : (Fin n → ℝ) → (Fin n → ℝ) → (Fin n → ℝ))
@@ -251,7 +251,7 @@ theorem IsNCConvexEntropyConservative.isNCConvexEntropyStable {n m : ℕ}
 
 /-- Numerical entropy flux uniquely associated with the `α`-linear-combination nonconservative
 scheme. -/
-noncomputable def ncConvexNumericalEntropyFlux {n m : ℕ} (α : ℝ)
+@[expose] noncomputable def ncConvexNumericalEntropyFlux {n m : ℕ} (α : ℝ)
     (ω f : (Fin n → ℝ) → (Fin n → ℝ)) (F : (Fin n → ℝ) → ℝ)
     (H : (Fin n → ℝ) → Matrix (Fin n) (Fin m) ℝ) (g : (Fin n → ℝ) → (Fin m → ℝ))
     (fNum : (Fin n → ℝ) → (Fin n → ℝ) → (Fin n → ℝ))
@@ -422,7 +422,7 @@ theorem th_ec_linear_combination_ec {n m : ℕ} {Y : Set (Fin n → ℝ)} (α : 
 /-- Multi-term three-point finite-volume cell operator assigning an independent parameter
 `α k : ℝ` to each nonconservative term `Hk k : (Fin n → ℝ) → (Fin n → ℝ)` and scalar differential
 `gk k : (Fin n → ℝ) → ℝ` for `k : Fin K`. -/
-noncomputable def fvNCMultiConvexCellRHS {n K : ℕ} (Δx : ℝ) (α : Fin K → ℝ)
+@[expose] noncomputable def fvNCMultiConvexCellRHS {n K : ℕ} (Δx : ℝ) (α : Fin K → ℝ)
     (fNum : (Fin n → ℝ) → (Fin n → ℝ) → (Fin n → ℝ))
     (Hk : Fin K → (Fin n → ℝ) → (Fin n → ℝ))
     (HkNum : Fin K → (Fin n → ℝ) → (Fin n → ℝ) → (Fin n → ℝ))
@@ -464,7 +464,7 @@ theorem fvNCMultiConvexCellRHS_apply {n K : ℕ} (Δx : ℝ) (α : Fin K → ℝ
 /-- Two-point entropy-stability condition for the multi-term per-parameter nonconservative scheme:
 `⟦ω⟧ ⬝ᵥ fNum - ∑ k, (α k * ({{ω}} ⬝ᵥ HkNum k) * ⟦gk k⟧ + (1 - α k) * {{ω ⬝ᵥ Hk k}} * ⟦gk k⟧) ≤
   ⟦ψ⟧` on `Y × Y`. -/
-def IsNCMultiConvexEntropyStable {n K : ℕ} (Y : Set (Fin n → ℝ)) (α : Fin K → ℝ)
+@[expose] def IsNCMultiConvexEntropyStable {n K : ℕ} (Y : Set (Fin n → ℝ)) (α : Fin K → ℝ)
     (ω f : (Fin n → ℝ) → (Fin n → ℝ)) (F : (Fin n → ℝ) → ℝ)
     (Hk : Fin K → (Fin n → ℝ) → (Fin n → ℝ))
     (HkNum : Fin K → (Fin n → ℝ) → (Fin n → ℝ) → (Fin n → ℝ))
@@ -513,7 +513,7 @@ theorem isNCMultiConvexEntropyStable_iff {n K : ℕ} (Y : Set (Fin n → ℝ)) (
 scheme:
 `⟦ω⟧ ⬝ᵥ fNum - ∑ k, (α k * ({{ω}} ⬝ᵥ HkNum k) * ⟦gk k⟧ + (1 - α k) * {{ω ⬝ᵥ Hk k}} * ⟦gk k⟧) =
   ⟦ψ⟧` on `Y × Y`. -/
-def IsNCMultiConvexEntropyConservative {n K : ℕ} (Y : Set (Fin n → ℝ)) (α : Fin K → ℝ)
+@[expose] def IsNCMultiConvexEntropyConservative {n K : ℕ} (Y : Set (Fin n → ℝ)) (α : Fin K → ℝ)
     (ω f : (Fin n → ℝ) → (Fin n → ℝ)) (F : (Fin n → ℝ) → ℝ)
     (Hk : Fin K → (Fin n → ℝ) → (Fin n → ℝ))
     (HkNum : Fin K → (Fin n → ℝ) → (Fin n → ℝ) → (Fin n → ℝ))
@@ -571,7 +571,7 @@ theorem IsNCMultiConvexEntropyConservative.isNCMultiConvexEntropyStable {n K : �
   fun uMinus huM uPlus huP ↦ (hEC uMinus huM uPlus huP).le
 
 /-- Unique numerical entropy flux associated with `fvNCMultiConvexCellRHS`. -/
-noncomputable def ncMultiConvexNumericalEntropyFlux {n K : ℕ} (α : Fin K → ℝ)
+@[expose] noncomputable def ncMultiConvexNumericalEntropyFlux {n K : ℕ} (α : Fin K → ℝ)
     (ω f : (Fin n → ℝ) → (Fin n → ℝ)) (F : (Fin n → ℝ) → ℝ)
     (Hk : Fin K → (Fin n → ℝ) → (Fin n → ℝ))
     (HkNum : Fin K → (Fin n → ℝ) → (Fin n → ℝ) → (Fin n → ℝ))

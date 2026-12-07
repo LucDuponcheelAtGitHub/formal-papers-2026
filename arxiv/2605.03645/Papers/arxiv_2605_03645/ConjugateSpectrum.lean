@@ -23,7 +23,7 @@ import Mathlib.Tactic.Ring
 Formalization of the Laplacian spectrum multiset, conjugate degree spectrum multiset, graph
 complementation spectral duality, and the forward implication from `IsThresholdGraph` (and
 `{P₄, C₄, 2K₂}`-freeness) to `HasConjugateLaplacianSpectrum` from Borg, Sciriha, and Sherman
-(`arXiv:2605.03645v1`).
+(`arXiv:2605.03645v2`).
 
 ## Main declarations
 

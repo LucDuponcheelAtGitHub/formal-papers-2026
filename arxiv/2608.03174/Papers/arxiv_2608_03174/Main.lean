@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Miryam Mi-Ying Huang, Chung-Wei Lee, Max
    Raffel, Er-Cheng Tang, "Attribute-based Undetectable Watermarking for Generative AI Models",
-   arXiv:2608.03174, https://arxiv.org/abs/2608.03174. Original paper copyright (c) 2026 the
+   arXiv:2608.03174v1, https://arxiv.org/abs/2608.03174. Original paper copyright (c) 2026 the
    author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided
    without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
    Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
@@ -16,15 +16,15 @@ public import Papers.arxiv_2608_03174.Soundness
 public import Papers.arxiv_2608_03174.Undetectability
 
 /-!
-# Theorem 1: Main Security Theorem for Construction 1
+# Theorem 12: Main Security Theorem for Construction 1
 
-Formalizes Theorem 1 (`thm:main-theorem`, `main.tex:690–692`) of Huang–Lee–Raffel–Tang
-(`arXiv:2608.03174`), combining Lemmas 14–17:
+Formalizes Theorem 12 (`thm:main-theorem`, `main.tex:690–692`) of Huang–Lee–Raffel–Tang
+(`arXiv:2608.03174v1`), combining Lemmas 15–18:
 
-* Consistency (`lemma_consistency`, Lemma 14),
-* Adaptive robustness (`lemma_adaptive_robustness` and `lemma_adaptive_robustness_full`, Lemma 15),
-* Attribute-based undetectability (`lemma_undetectability`, Lemma 16), and
-* Soundness (`lemma_soundness`, Lemma 17).
+* Consistency (`lemma_consistency`, Lemma 15),
+* Adaptive robustness (`lemma_adaptive_robustness` and `lemma_adaptive_robustness_full`, Lemma 16),
+* Attribute-based undetectability (`lemma_undetectability`, Lemma 17), and
+* Soundness (`lemma_soundness`, Lemma 18).
 
 ## Main results
 
@@ -43,7 +43,7 @@ namespace Papers.arxiv_2608_03174
 open Cslib Cslib.Crypto Cslib.Probability
 open scoped NNReal
 
-/-- **Theorem 1 (`thm:main-theorem`, `main.tex:690–692`)**: Construction 1 (`abWatermarkScheme K`)
+/-- **Theorem 12 (`thm:main-theorem`, `main.tex:690–692`)**: Construction 1 (`abWatermarkScheme K`)
 is an attribute-based watermarking scheme satisfying consistency (`def:consistency`),
 unauthorized-generation adaptive robustness against `δ`-fraction corruptions (`main.tex:546`),
 attribute-based undetectability (`def:abundetectability`), and soundness (`def:soundness`). -/
@@ -73,7 +73,7 @@ theorem thm_main_theorem {Sym : Type} [DecidableEq Sym] {encSym : Sym ↪ List B
     lemma_undetectability K hAdapt hPRG hOutMono hPRCPseudo hCons hConsNeg,
     lemma_soundness K hAdapt hPRG hOutMono hPRCSound⟩
 
-/-- **Theorem 1 (literal Definition 9 full adaptive robustness form, `main.tex:690–692`)**:
+/-- **Theorem 12 (literal Definition 9 full adaptive robustness form, `main.tex:690–692`)**:
 Construction 1 satisfies consistency, literal `ABWatermarkingScheme.IsFullAdaptiveRobust`
 (`main.tex:548–566`), attribute-based undetectability, and soundness when additionally assuming
 `K.NoAuthorizedFlip δ` (ruling out authorized-to-unauthorized perturbations via `dk_f`; see

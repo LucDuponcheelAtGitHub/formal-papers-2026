@@ -20,7 +20,7 @@ import Mathlib.Analysis.Complex.ExponentialBounds
 High-probability survival-probability lower bound on the observed feature distribution
 (`lem:survivalProbabilityLowerBound`) and polynomial runtime guarantee for the gradient sampler
 (`cor:gradientSamplerRuntime`) from Section 3.3 and Appendix E of *Linear Regression with Unknown
-Truncation Beyond Gaussian Features* (`arXiv:2602.12534v1`), proved under standard Lean axioms:
+Truncation Beyond Gaussian Features* (`arXiv:2602.12534v2`), proved under standard Lean axioms:
 - `expected_survivalProb_obsFeatureMeasure_ge`: Jensen lower bound on
   $\mathbb{E}_{\mathcal{D}_{\mathrm{obs}}}[p(x, w; S)]$.
 - `obsFeatureMeasure_norm_sub_obsMean_gt_le`: $\frac{1}{2}$-net norm tail bound on

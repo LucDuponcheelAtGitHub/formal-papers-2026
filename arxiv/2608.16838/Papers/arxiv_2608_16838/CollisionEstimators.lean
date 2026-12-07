@@ -43,7 +43,8 @@ Waggoner, "Sample Complexity of Peer Prediction" (`arXiv:2608.16838v1`).
   quadratic value of information.
 * `IsCausalStoppingENat`, `AEExAnteEstimator`, `AEExAnteEstimator.eval`,
   `aeExAnteExpectedSamples`, `aeExAnteExpectation`, `IsAEExAnteBoundedUnbiased`,
-  `ExAnteEstimator.toAE`: almost-surely finite causal stopping times taking values in `ℕ∞`.
+  `ExAnteEstimator.toAE`, `geom_summable`: almost-surely finite causal stopping times taking
+  values in `ℕ∞` and geometric summability helper.
 * `collisionStoppingTime`, `collisionEstimator`, `rowSupportCard`, `rowSupportCard_le`,
   `collisionEstimator_ae_finite`, `aeExAnteExpectedSamples_collisionEstimator`,
   `aeExAnteExpectation_collisionEstimator`, `isAEExAnteBoundedUnbiased_collisionEstimator`:
@@ -70,10 +71,9 @@ Waggoner, "Sample Complexity of Peer Prediction" (`arXiv:2608.16838v1`).
 ## Source correspondence
 
 * `arxiv-main.tex`: Section 4.3, and sequential manipulation example (`arxiv-main.tex:834-836`).
-* `app-ex-ante-lemmas.tex`: Appendix E.2 (`\label{lemma:quad-score-expected-value}`, and omitted
-  proofs of
-  `\label{prop:collision-estimator-is-quad-VoI}` and `\label{prop:better-collision}`).
-* `app-entropy.tex`: Appendix F (`\label{app:entropy}`, and `IsMutualInformation` verification).
+* `app-ex-ante-lemmas.tex`: Appendix E.2 (`Theorem 59` at lines 162–167, and omitted
+  proofs of `Proposition 39` and `Proposition 41`).
+* `app-entropy.tex`: Appendix F (`IsMutualInformation` verification).
 
 All proofs rely solely on standard Lean axioms.
 -/
@@ -291,19 +291,19 @@ def AEExAnteEstimator.eval (E : AEExAnteEstimator n m) (ω : ℕ → Fin n × Fi
 lemma AEExAnteEstimator.eval_def (E : AEExAnteEstimator n m) :
     E.eval = fun ω ↦
       ENat.recTopCoe 0 (fun t ↦ E.payoff t (fun i ↦ ω i.1)) (E.stoppingTime ω) :=
-  (rfl)
+  by rfl
 
 lemma AEExAnteEstimator.eval_apply_of_eq_coe (E : AEExAnteEstimator n m)
     {ω : ℕ → Fin n × Fin m} {t : ℕ} (ht : E.stoppingTime ω = (t : ℕ∞)) :
     E.eval ω = E.payoff t (fun i ↦ ω i.1) := by
-  rw [AEExAnteEstimator.eval_def]
+  rw [AEExAnteEstimator.eval_def E]
   dsimp only
   rw [ht, ENat.recTopCoe_natCast]
 
 lemma AEExAnteEstimator.eval_apply_of_eq_top (E : AEExAnteEstimator n m)
     {ω : ℕ → Fin n × Fin m} (ht : E.stoppingTime ω = ⊤) :
     E.eval ω = 0 := by
-  rw [AEExAnteEstimator.eval_def]
+  rw [AEExAnteEstimator.eval_def E]
   dsimp only
   rw [ht, ENat.recTopCoe_top]
 
@@ -351,7 +351,7 @@ def aeExAnteExpectedSamples (E : AEExAnteEstimator n m) (F : PMF (Fin n × Fin m
 lemma aeExAnteExpectedSamples_def (E : AEExAnteEstimator n m) (F : PMF (Fin n × Fin m)) :
     aeExAnteExpectedSamples E F =
       ∫ ω, (ENat.toENNReal (E.stoppingTime ω)).toReal ∂iidStreamMeasure F :=
-  (rfl)
+  by rfl
 
 /-- Expected payoff of an `AEExAnteEstimator` under `F`. -/
 def aeExAnteExpectation (E : AEExAnteEstimator n m) (F : PMF (Fin n × Fin m)) : ℝ :=
@@ -359,7 +359,7 @@ def aeExAnteExpectation (E : AEExAnteEstimator n m) (F : PMF (Fin n × Fin m)) :
 
 lemma aeExAnteExpectation_def (E : AEExAnteEstimator n m) (F : PMF (Fin n × Fin m)) :
     aeExAnteExpectation E F = ∫ ω, E.eval ω ∂iidStreamMeasure F :=
-  (rfl)
+  by rfl
 
 /-- An `AEExAnteEstimator` `E` is an ex-ante `k`-sample unbiased estimator of `G` if
 `E.stoppingTime` is a.s. finite, both `(ENat.toENNReal (E.stoppingTime ·)).toReal` and `E.eval`
@@ -383,7 +383,7 @@ lemma isAEExAnteBoundedUnbiased_iff (E : AEExAnteEstimator n m) (k : ℝ)
         Integrable (fun ω ↦ (ENat.toENNReal (E.stoppingTime ω)).toReal) (iidStreamMeasure F) ∧
         aeExAnteExpectation E F = G F ∧
         aeExAnteExpectedSamples E F ≤ k :=
-  Iff.rfl
+  by rfl
 
 /-- Embed a total `ℕ`-valued `ExAnteEstimator` into `AEExAnteEstimator`. -/
 def ExAnteEstimator.toAE (E : ExAnteEstimator n m) : AEExAnteEstimator n m where
@@ -396,7 +396,7 @@ def ExAnteEstimator.toAE (E : ExAnteEstimator n m) : AEExAnteEstimator n m where
 @[simp]
 lemma ExAnteEstimator.toAE_stoppingTime (E : ExAnteEstimator n m) (ω : ℕ → Fin n × Fin m) :
     E.toAE.stoppingTime ω = (E.stoppingTime ω : ℕ∞) :=
-  (rfl)
+  by rfl
 
 @[simp]
 lemma ExAnteEstimator.toAE_eval (E : ExAnteEstimator n m) (ω : ℕ → Fin n × Fin m) :
@@ -408,13 +408,13 @@ lemma ExAnteEstimator.toAE_eval (E : ExAnteEstimator n m) (ω : ℕ → Fin n ×
 @[simp]
 lemma aeExAnteExpectedSamples_toAE (E : ExAnteEstimator n m) (F : PMF (Fin n × Fin m)) :
     aeExAnteExpectedSamples E.toAE F = exAnteExpectedSamples E F := by
-  rw [aeExAnteExpectedSamples_def, exAnteExpectedSamples_def]
+  rw [aeExAnteExpectedSamples_def E.toAE F, exAnteExpectedSamples_def E F]
   simp [ENat.toENNReal_coe]
 
 @[simp]
 lemma aeExAnteExpectation_toAE (E : ExAnteEstimator n m) (F : PMF (Fin n × Fin m)) :
     aeExAnteExpectation E.toAE F = exAnteExpectation E F := by
-  rw [aeExAnteExpectation_def, exAnteExpectation_def]
+  rw [aeExAnteExpectation_def E.toAE F, exAnteExpectation_def E F]
   simp
 
 theorem isAEExAnteBoundedUnbiased_toAE_iff (E : ExAnteEstimator n m) (k : ℝ)
@@ -703,6 +703,17 @@ def collisionEstimator (n m : ℕ) : AEExAnteEstimator n m where
       (if (seq ⟨0, by omega⟩).2 = (seq ⟨t - 1, by omega⟩).2 then (1 : ℝ) else 0) -
         (if (seq ⟨0, by omega⟩).2 = (seq ⟨1, by omega⟩).2 then (1 : ℝ) else 0)
     else 0
+
+lemma collisionEstimator_eval_sq_le_one {n m : ℕ} (ω : ℕ → Fin n × Fin m) :
+    ((collisionEstimator n m).eval ω) ^ 2 ≤ 1 := by
+  cases h : (collisionEstimator n m).stoppingTime ω with
+  | top =>
+    rw [AEExAnteEstimator.eval_apply_of_eq_top _ h]
+    norm_num
+  | coe t =>
+    rw [AEExAnteEstimator.eval_apply_of_eq_coe _ h]
+    dsimp only [collisionEstimator]
+    split_ifs <;> norm_num
 
 /-- Number of row actions with strictly positive marginal probability under `F`. -/
 def rowSupportCard (F : PMF (Fin n × Fin m)) : ℕ := by

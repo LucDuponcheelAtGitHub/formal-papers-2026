@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Xuan Gong, Dekui Peng, "Cofinal types of
-   topological groups", arXiv:2605.25445, https://arxiv.org/abs/2605.25445. Original paper
+   topological groups", arXiv:2605.25445v2, https://arxiv.org/abs/2605.25445v2. Original paper
    copyright (c) 2026 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -22,16 +22,17 @@ import Mathlib.Topology.Metrizable.Uniformity
 /-!
 # Tukey Type of Free Uniform Abelian Topological Groups
 
-This module formalizes Section 3 (`Lemma \ref{3eq}` and its fineness-index corollary,
-`CofTypeTopG_revised.tex:788–809`) of Gong and Peng (`arXiv:2605.25445` v2):
+This module formalizes Section 3 (Lemma 3.1 and Corollary 3.2,
+`CofTypeTopG_revised.tex:788–809`) of Gong and Peng (`arXiv:2605.25445v2`):
 
 1. **Bounded Uniformly Continuous Pseudometrics (`UniformPseudometric X`)**: the poset
    $\mathcal{P}(X, \mathcal{U})$ of uniformly continuous pseudometrics on a uniform space
    $(X, \mathcal{U})$ bounded above by $1$, ordered pointwise (`CofTypeTopG_revised.tex:788`).
-2. **Gartside–Nickolas–Tkachenko Equivalence (`\label{3eq}`, `CofTypeTopG_revised.tex:792–797`)**:
+2. **Gartside–Nickolas–Tkachenko Equivalence (Lemma 3.1, `CofTypeTopG_revised.tex:792–797`)**:
    $\mathcal{N}_0(A(X, \mathcal{U})) =_T (\mathcal{U}^\omega, \le) =_T \mathcal{P}(X, \mathcal{U})$
    via the Graev pseudometric on `FreeUniformAbelianTopologicalGroup X`, together with all four
-   exact formulas for $\mathfrak{fi}(A(X, \mathcal{U}))$ (`CofTypeTopG_revised.tex:801–809`).
+   exact formulas for $\mathfrak{fi}(A(X, \mathcal{U}))$ (Corollary 3.2,
+   `CofTypeTopG_revised.tex:801–809`).
 
 ## Main declarations
 
@@ -40,26 +41,26 @@ This module formalizes Section 3 (`Lemma \ref{3eq}` and its fineness-index corol
   `Inhabited`, and `SemilatticeSup` (`IsDirectedOrder`) instances.
 - `Papers.arxiv_2605_25445.freeUniformAbelian_nhds_zero_tukeyEquiv_uniformity_pow`,
   `Papers.arxiv_2605_25445.freeUniformAbelian_nhds_zero_tukeyEquiv_uniformPseudometric`:
-  Lemma `3eq` (`\label{3eq}`).
-- `Papers.arxiv_2605_25445.finenessIndex_freeUniformAbelian_cases`: fineness-index corollary for
-  $A(X, \mathcal{U})$ (`CofTypeTopG_revised.tex:801–809`).
+  Lemma 3.1.
+- `Papers.arxiv_2605_25445.finenessIndex_freeUniformAbelian_cases`: Corollary 3.2
+  (`CofTypeTopG_revised.tex:801–809`).
 
 ## Source correspondence
 
-In `CofTypeTopG_revised.tex` (`arXiv:2605.25445` v2):
+In `CofTypeTopG_revised.tex` (`arXiv:2605.25445v2`):
 
 - Definition (`CofTypeTopG_revised.tex:788`): `UniformPseudometric`.
-- Lemma `3eq` (`\label{3eq}`, `CofTypeTopG_revised.tex:792–797`):
+- Lemma 3.1 (`CofTypeTopG_revised.tex:792–797`):
   `freeUniformAbelian_nhds_zero_tukeyEquiv_uniformity_pow`,
   `freeUniformAbelian_nhds_zero_tukeyEquiv_uniformPseudometric`.
-- Corollary (`CofTypeTopG_revised.tex:801–809`): `finenessIndex_freeUniformAbelian_cases`.
+- Corollary 3.2 (`CofTypeTopG_revised.tex:801–809`): `finenessIndex_freeUniformAbelian_cases`.
 
 ## Formalization notes
 
 None for the definitions and theorems formalized in this module.
 -/
 
-@[expose] public section
+public section
 
 open Filter Order PaperLib PaperLib.Order PaperLib.UniformSpace Set Topology UniformSpace
 open scoped Cardinal NNReal Ordinal Pointwise SetRel Uniformity
@@ -165,7 +166,7 @@ end UniformPseudometrics
 
 open scoped UniformPseudometric
 
-/-! ### Lemma `3eq` (`\label{3eq}`) and Fineness Index of $A(X, \mathcal{U})$ -/
+/-! ### Lemma 3.1 and Fineness Index of $A(X, \mathcal{U})$ (Corollary 3.2) -/
 
 section FreeUniformAbelianTukey
 

@@ -4,7 +4,7 @@ Source paper attribution (adapted work):
 Adapted (AI-generated Lean 4 formalization) from:
   Alexandre Landry,
   "Chaplygin and Polytropic Kantowski--Sachs Solutions in Teleparallel F(T) Gravity",
-  arXiv:2607.08343 (v1), https://arxiv.org/abs/2607.08343v1.
+  arXiv:2607.08343 (v2), https://arxiv.org/abs/2607.08343v2.
 Original paper copyright (c) 2026 the author(s), licensed under
 Creative Commons Attribution 4.0 International (CC BY 4.0)
 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
@@ -22,10 +22,10 @@ import Mathlib.Analysis.SpecialFunctions.Pow.Deriv
 /-!
 # Power-Law Kantowski--Sachs Ansatz and Cauchy--Euler Reconstruction Operator
 
-This module formalizes Subsection 4.1 (`\label{PLansatz}`–`\label{VofT_PL}`, Eqs. (40)–(45)) and
+This module formalizes Subsection 4.1 (Eqs. (40)–(45)) and
 the standalone second-order Cauchy--Euler differential operator framework from Subsection 4.2
-(`\label{EulerChapPL}`, Eqs. (49)–(52)) of
-`arXiv:2607.08343v1`. Its mismatch with the actual `c = 1` Kantowski--Sachs field equations
+(Eqs. (49)–(52)) of
+`arXiv:2607.08343v2`. Its mismatch with the actual `c = 1` Kantowski--Sachs field equations
 (which reduce to a first-order density ODE and a `γ₀ = 0` reduced relation with source
 `(T_*/4) κ (ρ + p_r)`) is proved in `PowerLawReconstruction.lean`.
 
@@ -50,27 +50,27 @@ the standalone second-order Cauchy--Euler differential operator framework from S
 
 ## Source correspondence
 
-* `\label{sect4}` (Section 4, Subsections 4.1--4.2, Eqs. (40)--(45) and (49)--(52)):
-  - `\label{PLansatz}` (Eq. (40)): `powerLawScale`, `powerLawScale_pos`,
-    `hasDerivAt_powerLawScale`, `deriv_powerLawScale`, `hubbleRate_powerLawScale`.
-  - `\label{VPL}` (Eq. (41)): `ksVolume_powerLawScale`.
-  - `\label{TPL}` (Eq. (42)): `ksTorsionScalar_powerLawScale`.
-  - `\label{TPLc1}` (Eq. (43)): `powerLawTStar`, `ksTorsionScalar_powerLawScale_one`.
+* Section 4 (Subsections 4.1--4.2, Eqs. (40)--(45) and (49)--(52)):
+  - Eq. (40) (`chaplygin_polytropic_KS_FTvarxiv.tex:656-662`): `powerLawScale`,
+    `powerLawScale_pos`, `hasDerivAt_powerLawScale`, `deriv_powerLawScale`,
+    `hubbleRate_powerLawScale`.
+  - Eq. (41): `ksVolume_powerLawScale`.
+  - Eq. (42): `ksTorsionScalar_powerLawScale`.
+  - Eq. (43): `powerLawTStar`, `ksTorsionScalar_powerLawScale_one`.
   - Eq. (44): `powerLawTimeOfT`, `powerLawTimeOfT_pos`, `powerLawTimeOfT_div_sq`,
     `div_powerLawTimeOfT_sq`.
-  - `\label{VofT_PL}` (Eq. (45)): `powerLawVStar`, `powerLawVolumeOfT`,
-    `powerLawVolumeOfT_pos`, `ksVolume_powerLawScale_one_comp_powerLawTimeOfT`,
+  - Eq. (45): `powerLawVStar`, `powerLawVolumeOfT`, `powerLawVolumeOfT_pos`,
+    `ksVolume_powerLawScale_one_comp_powerLawTimeOfT`,
     `ksVolume_powerLawScale_one_comp_powerLawTimeOfT_of_pos_div`.
-  - `\label{EulerChapPL}` (Eq. (49)): `cauchyEulerOp`, `cauchyEulerOp_add`,
-    `cauchyEulerOp_const_mul_rpow`.
-  - `\label{homPL}` (Eq. (50)): `cauchyEulerCharPoly`, `cauchyEulerRootPlus`,
-    `cauchyEulerRootMinus`, `cauchyEulerCharPoly_cauchyEulerRootPlus`,
-    `cauchyEulerCharPoly_cauchyEulerRootMinus`, `powerLawHomogeneousF`,
-    `cauchyEulerOp_powerLawHomogeneousF`, `cauchyEulerOp_powerLawHomogeneousF_roots`.
-  - `\label{partpower}` & Eq. (52) (Eqs. (51)--(52)): `powerLawParticularF`,
-    `cauchyEulerOp_powerLawParticularF`, `powerLawResonantLogMode`,
-    `cauchyEulerOp_powerLawResonantLogMode`, `powerLawResonantParticularF`,
-    `cauchyEulerOp_powerLawResonantParticularF`.
+  - Eq. (49) (`chaplygin_polytropic_KS_FTvarxiv.tex:714-717`): `cauchyEulerOp`,
+    `cauchyEulerOp_add`, `cauchyEulerOp_const_mul_rpow`.
+  - Eq. (50): `cauchyEulerCharPoly`, `cauchyEulerRootPlus`, `cauchyEulerRootMinus`,
+    `cauchyEulerCharPoly_cauchyEulerRootPlus`, `cauchyEulerCharPoly_cauchyEulerRootMinus`,
+    `powerLawHomogeneousF`, `cauchyEulerOp_powerLawHomogeneousF`,
+    `cauchyEulerOp_powerLawHomogeneousF_roots`.
+  - Eqs. (51)--(52): `powerLawParticularF`, `cauchyEulerOp_powerLawParticularF`,
+    `powerLawResonantLogMode`, `cauchyEulerOp_powerLawResonantLogMode`,
+    `powerLawResonantParticularF`, `cauchyEulerOp_powerLawResonantParticularF`.
 -/
 
 public section

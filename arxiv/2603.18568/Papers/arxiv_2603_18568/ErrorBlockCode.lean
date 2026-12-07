@@ -47,14 +47,14 @@ Singleton-type bound for linear error-block codes, and its dual-distance corolla
 
 ## Source correspondence
 
-* Definition `\ref{ma18}` and following remark (`piWeight`, `piMinDist`,
+* Definition 2.1 and following remark (`piWeight`, `piMinDist`,
   `piWeight_eq_hammingNorm_of_blockSize_one`, `piMinDist_eq_hammingMinDist_of_blockSize_one`).
-* Equation `\eqref{parity}` (`blockMatrix`, `mem_iff_sum_blockMatrix_mulVec`).
-* Lemma `\ref{ma14}` (`le_piMinDist_of_parityCheck_linearIndependent`,
+* Equation (3) (`blockMatrix`, `mem_iff_sum_blockMatrix_mulVec`).
+* Lemma 2.4 (`le_piMinDist_of_parityCheck_linearIndependent`,
   `piMinDist_le_of_parityCheck_not_linearIndependent`).
-* Lemma `\ref{makh}` (`errorBlock_singleton_bound`, `finrank_le_sum_blockSize`,
+* Lemma 2.5 (`errorBlock_singleton_bound`, `finrank_le_sum_blockSize`,
   `IsErrorBlockMDS`).
-* Corollary `\ref{sari}` (`piMinDist_add_piMinDist_euclideanDual_le`).
+* Corollary 2.6 (`piMinDist_add_piMinDist_euclideanDual_le`).
 * Section 2 worked example (`exampleBlockSizes`, `exampleVecU`, `exampleVecV`, `exampleVecW`).
 -/
 

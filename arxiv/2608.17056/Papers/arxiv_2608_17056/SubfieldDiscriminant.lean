@@ -44,10 +44,9 @@ establishing the coordinate isomorphism $\varphi : \mathbb{Z}^s \simeq
 
 Corresponds to Section 4 of `first-paper_versao_17_ago.tex`
 (`arXiv:2608.17056v1`):
-- Discriminant $D(K) = \pm p^{s-1}$ and `\label{eq_delta}`: `discr_subfield_eq`,
-  `abs_discr_subfield_eq`, `sqrt_abs_discr_subfield_eq`,
-  `centerDensity_canonicalLattice_eq_of_isCyclotomic`,
-  `le_centerDensity_canonicalLattice`.
+- Discriminant $D(K) = \pm p^{s-1}$ and Equation (4) (`first-paper_versao_17_ago.tex:225`):
+  `discr_subfield_eq`, `abs_discr_subfield_eq`, `sqrt_abs_discr_subfield_eq`,
+  `centerDensity_canonicalLattice_eq_of_isCyclotomic`, `le_centerDensity_canonicalLattice`.
 - Isomorphism $\varphi : \mathbb{Z}^s \to \mathcal{O}_K$ and trace quadratic form $\phi$:
   `coordIso`, `coordIso_apply`, `coordIso_symm_apply`, `traceFormVec`, `traceFormVec_def`,
   `traceFormVec_smul`, `traceFormVec_eq_trace_mul_conj`, `traceFormVec_nonneg`,

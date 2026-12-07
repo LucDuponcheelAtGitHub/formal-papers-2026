@@ -32,11 +32,10 @@ SCIs, carbon accounts, and joint
 3. **Two-Period Two-Bus Storage Examples**:
    emissions reduction (`250 → 200`), LME equalization (`![1, 1]`), and joint non-vacuity of the
    storage Carbon Footprint and First/Second Fundamental Theorems.
-4. **Errata Counterexamples**: missing line-congestion complementarity, Combined dual ray
-non-uniqueness, transposed Ruiz PTDF matrix (Section 2.1/2.3),
-   `\pi_D \ge 0` sign violation in Appendix D `\label{p:DCLP}`, degenerate Freund LP kink, and
-   `p_o`/`p_E` sign inconsistency in Appendix B
-   `\label{p:CDualOPFstorage}`.
+4. **Formalization-Note Counterexamples**: missing line-congestion complementarity, Combined dual
+   ray non-uniqueness, transposed Ruiz PTDF matrix (Section 2.1 / Section 2.3 Corollary 2),
+   `\pi_D \ge 0` sign violation in Appendix D Eq. (Combined LP Dual), degenerate Freund LP kink,
+   and `p_o`/`p_E` sign inconsistency in Appendix B Eq. (Combined Storage Dual).
 
 ## Main declarations
 
@@ -69,16 +68,15 @@ non-uniqueness, transposed Ruiz PTDF matrix (Section 2.1/2.3),
 ## Source correspondence
 
 - `managment_science_paper.tex` (`arXiv:2603.19530v1`):
-  `\label{fig:emissionsfunc}` (`emission_function.tex`), `\label{fig:2bus:trans}`
-  (`twobus_transmission.tex`), `\label{fig:2bus:gen}` (`twobus_capacity.tex`),
-  `\label{fig:2bus:nostor}` (`twobus_no_storage.tex`), `\label{fig:2bus:stor}`
-  (`twobus_storage.tex`), Section 2.1/2.3 Ruiz PTDF
-  matrix, Appendix B `\label{p:CDualOPFstorage}`, and Appendix D `\label{p:DCLP}`.
+  Figure 1 (`emission_function.tex`), Figure 2 (`twobus_transmission.tex`),
+  Figure 3 (`twobus_capacity.tex`), Figure 4 (`twobus_no_storage.tex`),
+  Figure 5 (`twobus_storage.tex`), Section 2.1 / Section 2.3 Corollary 2 Ruiz PTDF matrix,
+  Appendix B Eq. (Combined Storage Dual), and Appendix D Eq. (Combined LP Dual).
 
 ## Formalization Notes
 
-- Supplies explicit intended-domain counterexamples for all six documented notes in
-  `README.md#formalization-notes` for `arXiv:2603.19530v1`.
+- Supplies explicit intended-domain counterexamples for Items 1–6 and multi-period storage
+  non-vacuity witnesses for Item 7 in `README.md#formalization-notes` for `arXiv:2603.19530v1`.
 -/
 
 open Filter Set
@@ -174,13 +172,13 @@ private lemma storageCombinedDualFeasible_of_dual {N G L S : Type*} {H : ℕ}
 
 end LocalHelpers
 
-/-! ### Part 1.1: Non-Convex, Non-Concave, Non-Differentiable Emissions (`fig:emissionsfunc`) -/
+/-! ### Part 1.1: Non-Convex, Non-Concave, Non-Differentiable Emissions (`Figure 1`) -/
 
 section ThreeGenCopperPlate
 
-/-- Single-node, three-generator copper-plate network (`fig:emissionsfunc`,
-`emission_function.tex`): renewable (`0`: `c = 0, σ = 0`), coal (`1`: `c = 1, σ = 2`), and natural
-gas (`2`: `c = 2, σ = 1/2`), each with dispatch bounds `[0, 1]`. -/
+/-- Single-node, three-generator copper-plate network (`Figure 1`, `emission_function.tex`):
+renewable (`0`: `c = 0, σ = 0`), coal (`1`: `c = 1, σ = 2`), and natural gas (`2`:
+`c = 2, σ = 1/2`), each with dispatch bounds `[0, 1]`. -/
 noncomputable def threeGenCopperPlateNet : GridNetwork (Fin 1) (Fin 3) Empty where
   genBus _ := 0
   lineFrom := Empty.elim
@@ -360,11 +358,11 @@ theorem threeGen_nodalEmissions_not_differentiableAt_two :
 
 end ThreeGenCopperPlate
 
-/-! ### Part 1.2 & 1.3: Two-Bus Examples (`fig:2bus:trans` and `fig:2bus:gen`) -/
+/-! ### Part 1.2 & 1.3: Two-Bus Examples (`Figure 2` and `Figure 3`) -/
 
 section TwoBusExamples
 
-/-- Two-bus benchmark grid (`fig:2bus:trans`, `fig:2bus:gen`): VRE generator 0 at Bus 0
+/-- Two-bus benchmark grid (`Figure 2`, `Figure 3`): VRE generator 0 at Bus 0
 (`c = 0, σ = 0, [0, 200]`), fossil generator 1 at Bus 1 (`c = 1, σ = 1, [0, 200]`), and one
 transmission line `0 → 1` with susceptance `1` and thermal capacity `100`. -/
 def twoBusNet : GridNetwork (Fin 2) (Fin 2) (Fin 1) where
@@ -410,18 +408,18 @@ private lemma twoBus_feasible_of {load : Fin 2 → ℝ} {x : DCOPFPrimal (Fin 2)
   · simpa [twoBusNet] using hfb0
   · simpa [twoBusNet] using hfb1
 
-/-- Nodal load vector for `fig:2bus:trans` (`250 MW` at Bus 1). -/
+/-- Nodal load vector for `Figure 2` (`250 MW` at Bus 1). -/
 def transLoad : Fin 2 → ℝ := ![0, 250]
 
-/-- Optimal DC-OPF primal dispatch for `fig:2bus:trans`: `P^G = ![100, 150]`, `f = ![100]`,
+/-- Optimal DC-OPF primal dispatch for `Figure 2`: `P^G = ![100, 150]`, `f = ![100]`,
 `θ = ![100, 0]`. -/
 def transPrimal : DCOPFPrimal (Fin 2) (Fin 2) (Fin 1) := ⟨![100, 150], ![100], ![100, 0]⟩
 
-/-- Optimal DC-OPF dual solution for `fig:2bus:trans`: `π = ![0, 1]`, `ρ⁺ = ![-1]`. -/
+/-- Optimal DC-OPF dual solution for `Figure 2`: `π = ![0, 1]`, `ρ⁺ = ![-1]`. -/
 def transDual : DCOPFDual (Fin 2) (Fin 2) (Fin 1) :=
   ⟨fun _ ↦ 0, ![0, 1], ![-1], fun _ ↦ 0, fun _ ↦ 0, fun _ ↦ 0⟩
 
-/-- Optimal Combined Model dual solution for `fig:2bus:trans`: `p_π = ![0, 1]`, `p^+_ρ = ![-1]`,
+/-- Optimal Combined Model dual solution for `Figure 2`: `p_π = ![0, 1]`, `p^+_ρ = ![-1]`,
 `p_o = 0`. -/
 def transCombDual : CombinedDual (Fin 2) (Fin 2) (Fin 1) :=
   ⟨fun _ ↦ 0, ![0, 1], ![-1], fun _ ↦ 0, fun _ ↦ 0, fun _ ↦ 0, 0, fun _ ↦ 0, fun _ ↦ 0, fun _ ↦ 0⟩
@@ -460,7 +458,7 @@ private lemma trans_gap_eq :
     Fin.sum_univ_one]
   simp [twoBusNet, transLoad, transPrimal, transCombDual]; norm_num
 
-/-- **Transmission-constrained 2-bus example (`fig:2bus:trans`, `twobus_transmission.tex`)**:
+/-- **Transmission-constrained 2-bus example (`Figure 2`, `twobus_transmission.tex`)**:
 verifies optimality, total emissions `150`, LMEs `![0, 1]`, shadow carbon intensity `![-1]`, and
 carbon accounts `![0, 250]` for loads, `![0, 0]` for generators, and `![-100]` for the congested
 transmission line. -/
@@ -486,6 +484,45 @@ theorem twoBus_transmission_example :
   · ext i; fin_cases i <;> simp [loadCarbonAccount_def, hlme, transLoad]
   · ext g; fin_cases g <;> simp [genCarbonAccount_def, twoBusNet, hlme, transPrimal]
   · ext l; fin_cases l; simp [lineCarbonAccount_def, hsci, transPrimal]
+
+private lemma twoBus_trans_hasDerivAt_nodalEmissions (i : Fin 2) :
+    HasDerivAt (nodalEmissions twoBusNet transLoad i)
+        (extendedLME transDual transCombDual i) 0 ∧
+      classicalLME twoBusNet transLoad i = extendedLME transDual transCombDual i := by
+  have hopt := combinedOptimal_of_eq_dualObj transCombFeasible transCombDual_feasible trans_gap_eq
+  have hpOpt := combinedDualOptimal_of_eq_emissions transCombFeasible transCombDual_feasible
+    trans_gap_eq
+  let M : Finset (Fin 2) := Finset.univ
+  let K : Finset (Fin 1) := Finset.univ
+  let k0 : K := ⟨0, Finset.mem_univ 0⟩
+  have hk_eq : ∀ k : K, k = k0 := fun ⟨l, _⟩ ↦ by fin_cases l; rfl
+  let e : M ≃ Unit ⊕ K :=
+    { toFun := fun g ↦ if g.1 = 0 then Sum.inl () else Sum.inr k0
+      invFun := fun r ↦ match r with
+        | .inl () => ⟨0, Finset.mem_univ 0⟩ | .inr _ => ⟨1, Finset.mem_univ 1⟩
+      left_inv := fun ⟨g, _⟩ ↦ by fin_cases g <;> rfl
+      right_inv := fun r ↦ by
+        cases r with | inl u => cases u; rfl | inr k => rw [hk_eq k]; rfl }
+  let R : Matrix (Unit ⊕ K) (Unit ⊕ K) ℝ :=
+    (ruizMatrix twoBusNet twoBusPTDF M K).submatrix id e.symm
+  let Rinv : Matrix (Unit ⊕ K) (Unit ⊕ K) ℝ := Matrix.of fun r c ↦
+    match r, c with
+    | .inl (), .inl () => 0 | .inl (), .inr _ => 1
+    | .inr _, .inl () => 1  | .inr _, .inr _ => -1
+  have hRR : R * Rinv = 1 :=
+    unitSum_mul_eq_one k0 hk_eq
+      (by simp [R, Rinv, e]) (by simp [R, Rinv, e])
+      (by simp [R, Rinv, e, k0, twoBusNet, twoBusPTDF])
+      (by simp [R, Rinv, e, k0, twoBusNet, twoBusPTDF])
+  have hruiz := hasDerivAt_nodalEmissions_eq_ruiz_of_nondegenerate_ptdf e i
+    twoBusPTDF_isPTDFMatrix (fun l ↦ by fin_cases l; simp [twoBusNet])
+    hopt hpOpt
+    (fun g _ ↦ by fin_cases g <;> simp [twoBusNet, transPrimal] <;> norm_num)
+    (fun l hl ↦ absurd (Finset.mem_univ l) hl)
+    (fun g hg ↦ absurd (Finset.mem_univ g) hg)
+    (fun l _ ↦ by fin_cases l; left; simp [transDual])
+    (isUnit_det_of_mul_eq_one hRR)
+  exact ⟨hruiz.1, hruiz.2.1⟩
 
 /-- Non-vacuity witness on `twoBusNet` (`transLoad`) jointly exercising
 `carbon_footprint_theorem`, `second_fundamental_theorem_lme`, `first_fundamental_theorem_lme`,
@@ -513,57 +550,26 @@ theorem twoBus_transmission_nonvacuity :
     (fun l ↦ by fin_cases l; simp [transDual])
     (fun l ↦ by fin_cases l; simp [twoBusNet, transPrimal])
     (fun l ↦ by fin_cases l; simp [transCombDual])
-  let M : Finset (Fin 2) := Finset.univ
-  let K : Finset (Fin 1) := Finset.univ
-  let k0 : K := ⟨0, Finset.mem_univ 0⟩
-  have hk_eq : ∀ k : K, k = k0 := fun ⟨l, _⟩ ↦ by fin_cases l; rfl
-  let e : M ≃ Unit ⊕ K :=
-    { toFun := fun g ↦ if g.1 = 0 then Sum.inl () else Sum.inr k0
-      invFun := fun r ↦ match r with
-        | .inl () => ⟨0, Finset.mem_univ 0⟩ | .inr _ => ⟨1, Finset.mem_univ 1⟩
-      left_inv := fun ⟨g, _⟩ ↦ by fin_cases g <;> rfl
-      right_inv := fun r ↦ by
-        cases r with | inl u => cases u; rfl | inr k => rw [hk_eq k]; rfl }
-  let R : Matrix (Unit ⊕ K) (Unit ⊕ K) ℝ :=
-    (ruizMatrix twoBusNet twoBusPTDF M K).submatrix id e.symm
-  let Rinv : Matrix (Unit ⊕ K) (Unit ⊕ K) ℝ := Matrix.of fun r c ↦
-    match r, c with
-    | .inl (), .inl () => 0 | .inl (), .inr _ => 1
-    | .inr _, .inl () => 1  | .inr _, .inr _ => -1
-  have hRR : R * Rinv = 1 :=
-    unitSum_mul_eq_one k0 hk_eq
-      (by simp [R, Rinv, e]) (by simp [R, Rinv, e])
-      (by simp [R, Rinv, e, k0, twoBusNet, twoBusPTDF])
-      (by simp [R, Rinv, e, k0, twoBusNet, twoBusPTDF])
-  refine ⟨hcf, hsft, hfft, fun i ↦ ?_⟩
-  have hruiz := hasDerivAt_nodalEmissions_eq_ruiz_of_nondegenerate_ptdf e i
-    twoBusPTDF_isPTDFMatrix (fun l ↦ by fin_cases l; simp [twoBusNet])
-    hopt hpOpt
-    (fun g _ ↦ by fin_cases g <;> simp [twoBusNet, transPrimal] <;> norm_num)
-    (fun l hl ↦ absurd (Finset.mem_univ l) hl)
-    (fun g hg ↦ absurd (Finset.mem_univ g) hg)
-    (fun l _ ↦ by fin_cases l; left; simp [transDual])
-    (isUnit_det_of_mul_eq_one hRR)
-  exact ⟨hruiz.1, hruiz.2.1⟩
+  exact ⟨hcf, hsft, hfft, twoBus_trans_hasDerivAt_nodalEmissions⟩
 
-/-- Nodal load vector for `fig:2bus:gen` (`250 MW` at Bus 0). -/
+/-- Nodal load vector for `Figure 3` (`250 MW` at Bus 0). -/
 def capLoad : Fin 2 → ℝ := ![250, 0]
 
-/-- Optimal DC-OPF primal dispatch for `fig:2bus:gen`: `P^G = ![200, 50]`, `f = ![-50]`,
+/-- Optimal DC-OPF primal dispatch for `Figure 3`: `P^G = ![200, 50]`, `f = ![-50]`,
 `θ = ![-50, 0]`. -/
 def capPrimal : DCOPFPrimal (Fin 2) (Fin 2) (Fin 1) := ⟨![200, 50], ![-50], ![-50, 0]⟩
 
-/-- Optimal DC-OPF dual solution for `fig:2bus:gen`: `π = ![1, 1]`, `γ⁺ = ![-1, 0]`. -/
+/-- Optimal DC-OPF dual solution for `Figure 3`: `π = ![1, 1]`, `γ⁺ = ![-1, 0]`. -/
 def capDual : DCOPFDual (Fin 2) (Fin 2) (Fin 1) :=
   ⟨fun _ ↦ 0, ![1, 1], fun _ ↦ 0, fun _ ↦ 0, ![-1, 0], fun _ ↦ 0⟩
 
-/-- Optimal Combined Model dual solution for `fig:2bus:gen`: `p_π = ![1, 1]`, `p^+_γ = ![-1, 0]`,
+/-- Optimal Combined Model dual solution for `Figure 3`: `p_π = ![1, 1]`, `p^+_γ = ![-1, 0]`,
 `p_o = 0`. -/
 def capCombDual : CombinedDual (Fin 2) (Fin 2) (Fin 1) :=
   ⟨fun _ ↦ 0, ![1, 1], fun _ ↦ 0, fun _ ↦ 0, ![-1, 0], fun _ ↦ 0,
     0, fun _ ↦ 0, fun _ ↦ 0, fun _ ↦ 0⟩
 
-/-- **Generation-capacity-constrained 2-bus example (`fig:2bus:gen`, `twobus_capacity.tex`)**:
+/-- **Generation-capacity-constrained 2-bus example (`Figure 3`, `twobus_capacity.tex`)**:
 verifies optimality, total emissions `50`, uniform LMEs `![1, 1]`, zero shadow carbon intensity
 `![0]`, and carbon accounts `![250, 0]` for loads, `![-200, 0]` for generators, and `![0]` for the
 uncongested line. -/
@@ -616,12 +622,12 @@ theorem twoBus_capacity_example :
 
 end TwoBusExamples
 
-/-! ### Part 1.4: Two-Period Two-Bus Storage Examples (`fig:2bus:nostor`, `fig:2bus:stor`) -/
+/-! ### Part 1.4: Two-Period Two-Bus Storage Examples (`Figure 4`, `Figure 5`) -/
 
 section TwoBusStorageExamples
 
 /-- Two-period, two-bus storage network parameterized by storage energy capacity `cap`
-(`fig:2bus:nostor` at `cap = 0`; `fig:2bus:stor` at `cap = 100`): VRE generator 0 at Bus 0
+(`Figure 4` at `cap = 0`; `Figure 5` at `cap = 100`): VRE generator 0 at Bus 0
 (`pMax = 200` in period 0, `0` in period 1), fossil generator 1 at Bus 1 (`pMax = 300`), line
 `0 → 1` (`fMax = 100`), and lossless storage unit 0 (`η = 1`) at Bus 0. -/
 def twoBusStorageNet (cap : ℝ) : StorageGridNetwork (Fin 2) (Fin 2) (Fin 1) (Fin 1) 2 where
@@ -639,8 +645,8 @@ def twoBusStorageNet (cap : ℝ) : StorageGridNetwork (Fin 2) (Fin 2) (Fin 1) (F
   eta := 1
   eta_pos := zero_lt_one
 
-/-- Two-period nodal load profile for `fig:2bus:nostor` and `fig:2bus:stor`: `50 MW` at Bus 0 and
-`150 MW` at Bus 1 in both periods. -/
+/-- Two-period nodal load profile for `Figure 4` and `Figure 5`: `50 MW` at Bus 0 and `150 MW`
+at Bus 1 in both periods. -/
 def storLoad : Fin 2 → Fin 2 → ℝ := fun i _ ↦ if i = 0 then 50 else 150
 
 /-- Optimal dispatch without storage (`eMax = 0`, `twobus_no_storage.tex`): period 0 dispatches
@@ -666,7 +672,7 @@ def noStorCombDual : StorageCombinedDual (Fin 2) (Fin 2) (Fin 1) (Fin 1) 2 :=
     noStorDual.tauPos, noStorDual.tauNeg, 0,
     fun _ _ ↦ 0, fun _ _ ↦ 0, fun _ _ ↦ 0, fun _ _ ↦ 0, fun _ _ ↦ 0, fun _ _ ↦ 0⟩
 
-/-- **Two-period baseline without storage (`fig:2bus:nostor`, `twobus_no_storage.tex`)**: verifies
+/-- **Two-period baseline without storage (`Figure 4`, `twobus_no_storage.tex`)**: verifies
 Combined Storage optimality, total emissions `250`, period-0 LMEs `![0, 1]`, and period-1 LMEs
 `![1, 1]`. -/
 theorem twoBus_noStorage_example :
@@ -745,7 +751,7 @@ def withStorCombDual : StorageCombinedDual (Fin 2) (Fin 2) (Fin 1) (Fin 1) 2 :=
     withStorDual.tauPos, withStorDual.tauNeg, 0,
     fun _ _ ↦ 0, fun _ _ ↦ 0, fun _ _ ↦ 0, fun _ _ ↦ 0, fun _ _ ↦ 0, fun _ _ ↦ 0⟩
 
-/-- **Two-period storage example (`fig:2bus:stor`, `twobus_storage.tex`) and storage theorem
+/-- **Two-period storage example (`Figure 5`, `twobus_storage.tex`) and storage theorem
 non-vacuity**: verifies Combined Storage optimality, strictly lower emissions (`200 < 250`),
 uniform LMEs `![1, 1]` in both periods, and non-vacuity of `storage_carbon_footprint_theorem`,
 `storage_second_fundamental_theorem_lme`, and `storage_first_fundamental_theorem_lme`. -/
@@ -835,9 +841,9 @@ theorem twoBus_withStorage_example :
 
 end TwoBusStorageExamples
 
-/-! ### Part 2: Errata Counterexamples on Intended-Domain Carriers -/
+/-! ### Part 2: Counterexamples on Intended-Domain Carriers -/
 
-section ErrataFFT
+section ComplementarityCounterexamples
 
 /-- Demand profile `![0, 150]` on `twoBusNet` for the LMP and LME FFT counterexamples. -/
 def cexLoad : Fin 2 → ℝ := ![0, 150]
@@ -862,8 +868,8 @@ private lemma cexCandPrimal_feasible : DCOPFFeasible twoBusNet cexLoad cexCandPr
     by simp [cexCandPrimal]⟩ ⟨by simp [cexCandPrimal], by simp [cexCandPrimal]⟩
     ⟨by simp [cexCandPrimal], by simp [cexCandPrimal]; norm_num⟩
 
-/-- **Counterexample to `\label{thm:lmp:fft}` without line-congestion complementarity**: on
-`twoBusNet` at `cexLoad = ![0, 150]`, `(cexOptPrimal, transDual)` is primal–dual optimal with
+/-- **Counterexample to `Theorem 1` (sufficiency item) without line-congestion complementarity**:
+on `twoBusNet` at `cexLoad = ![0, 150]`, `(cexOptPrimal, transDual)` is primal–dual optimal with
 cost `50`, while `cexCandPrimal` is feasible and satisfies `GenLMPBestResp` for every generator
 under `transDual.pi = ![0, 1]` yet is strictly suboptimal (`dcopfCost = 150 > 50`). -/
 theorem counterexample_lmp_fft_without_line_complementarity :
@@ -904,7 +910,7 @@ def twoBusZeroCostNet : GridNetwork (Fin 2) (Fin 2) (Fin 1) where
 def zeroDCOPFDual : DCOPFDual (Fin 2) (Fin 2) (Fin 1) :=
   ⟨fun _ ↦ 0, fun _ ↦ 0, fun _ ↦ 0, fun _ ↦ 0, fun _ ↦ 0, fun _ ↦ 0⟩
 
-/-- **Counterexample to `\label{thm:fft}` without carbon line-congestion complementarity**: on
+/-- **Counterexample to `Theorem 3` without carbon line-congestion complementarity**: on
 `twoBusZeroCostNet` at `cexLoad = ![0, 150]`, `(cexOptPrimal, zeroDCOPFDual, transCombDual)` is
 Combined primal–dual optimal with emissions `50`, while `cexCandPrimal` is DC-OPF optimal (with
 zero economic congestion multipliers) and satisfies `GenCarbonBestResp` for every generator, yet
@@ -998,10 +1004,10 @@ def storCexCombDual : StorageCombinedDual (Fin 2) (Fin 2) (Fin 1) (Fin 1) 1 :=
 def storCexCandPrimal : StorageDCOPFPrimal (Fin 2) (Fin 2) (Fin 1) (Fin 1) 1 :=
   ⟨fun g _ ↦ ![0, 150] g, fun _ _ ↦ 0, fun _ _ ↦ 0, fun _ _ ↦ 0, fun _ _ ↦ 0, fun _ _ ↦ 0⟩
 
-/-- **Counterexample to `\label{thm:stor-fft}` without line-congestion complementarity**:
-one-period lifting of the zero-cost two-bus counterexample to `StorageGridNetwork`, showing a
-feasible economically optimal dispatch satisfying both `StorageGenCarbonBestResp` and
-`StorageCarbonBestResp` that is strictly suboptimal (`storageEmissions = 150 > 50`). -/
+/-- **Counterexample to `Theorem 7` without line-congestion complementarity**: one-period lifting
+of the zero-cost two-bus counterexample to `StorageGridNetwork`, showing a feasible economically
+optimal dispatch satisfying both `StorageGenCarbonBestResp` and `StorageCarbonBestResp` that is
+strictly suboptimal (`storageEmissions = 150 > 50`). -/
 theorem counterexample_stor_fft_without_line_complementarity :
     StorageCombinedOptimal storZeroCostNet storCexLoad storCexOptPrimal storCexDual ∧
       StorageCombinedDualOptimal storZeroCostNet storCexLoad storCexCombDual ∧
@@ -1095,11 +1101,11 @@ theorem counterexample_stor_fft_without_line_complementarity :
     rw [storageEmissions_def, storageEmissions_def] at hle
     simp [storZeroCostNet, storCexCandPrimal, storCexOptPrimal, Fin.sum_univ_two] at hle; linarith
 
-end ErrataFFT
+end ComplementarityCounterexamples
 
-section ErrataDualUniqueness
+section DualUniquenessCounterexamples
 
-/-- **Counterexample to dual uniqueness in `\label{corr:unique}` and `\label{thm:LME}`**: for any
+/-- **Counterexample to dual uniqueness in `Corollary 1` and `Theorem 2`**: for any
 Combined-Model feasible pair `(x, d)` and any optimal Combined-Model dual `p`, shifting along the
 ray `lam = -1` produces a distinct optimal Combined-Model dual `p' ≠ p` with the same extended LME
 vector. Thus the Combined Model dual solution is never unique whenever it exists. -/
@@ -1111,9 +1117,9 @@ theorem counterexample_combined_dual_never_unique {N G L : Type*}
     ∃ p' : CombinedDual N G L,
       CombinedDualOptimal net load p' ∧ p' ≠ p ∧ extendedLME d p' = extendedLME d p := by
   obtain ⟨hopt', hlme', _⟩ := combinedDualOptimal_rayShift hxd hp (by norm_num : (-1 : ℝ) ≤ 0)
-  refine ⟨combinedDual_rayShift x d p (-1), hopt', fun heq ↦ ?_, hlme'⟩
-  have hpo : (combinedDual_rayShift x d p (-1)).pO = p.pO := congrArg CombinedDual.pO heq
-  rw [combinedDual_rayShift_pO] at hpo; linarith
+  refine ⟨combinedDualRayShift x d p (-1), hopt', fun heq ↦ ?_, hlme'⟩
+  have hpo : (combinedDualRayShift x d p (-1)).pO = p.pO := congrArg CombinedDual.pO heq
+  rw [combinedDualRayShift_pO] at hpo; linarith
 
 /-- Concrete non-uniqueness witness on `twoBusNet` (`transLoad`): there is no unique optimal
 Combined-Model dual. -/
@@ -1123,9 +1129,9 @@ theorem twoBus_combinedDualOptimal_not_unique :
   obtain ⟨p', hp', hne, _⟩ := counterexample_combined_dual_never_unique transCombFeasible hp
   exact hne (huniq p' hp')
 
-end ErrataDualUniqueness
+end DualUniquenessCounterexamples
 
-section ErrataRuizTranspose
+section RuizTransposeCounterexamples
 
 /-- Three-bus triangle network (`N = Fin 3`, `G = Fin 2` at buses `0` and `2`, `L = Fin 3` lines
 `(0, 1)`, `(1, 2)`, `(0, 2)` with unit susceptance `1` and thermal limits `![200, 200, 50]`),
@@ -1184,12 +1190,12 @@ def triMargEquiv :
     | inl u => cases u; rfl
     | inr l => rcases l with ⟨l, hl⟩; have hl2 : l = 2 := Finset.mem_singleton.mp hl; subst hl2; rfl
 
-/-- **Counterexample to the transposed Ruiz PTDF matrix (Section 2.1 Eq. and Section 2.3
-Corollary)**: on `threeBusTriangleNet` with tight line `2 = (0, 2)` and marginal generators
-`M = {0, 1}`, the true LME vector is `![0, 1/2, 1]`. At Bus 1, the corrected Ruiz matrix
-`R = [[1, 1], [2/3, 0]]` yields `R⁻¹ * [1, 1/3] = [1/2, 1/2]` and LME `1/2 = extendedLME`,
-whereas the paper's transposed matrix `Rᵀ = [[1, 2/3], [1, 0]]` yields `(Rᵀ)⁻¹ * [1, 1/3] =
-[1/3, 1]` (summing to `4/3 ≠ 1`) and wrong LME `1 ≠ 1/2`. -/
+/-- **Counterexample to the transposed Ruiz PTDF matrix (Section 2.1 Eq. and `Corollary 2`)**: on
+`threeBusTriangleNet` with tight line `2 = (0, 2)` and marginal generators `M = {0, 1}`, the true
+LME vector is `![0, 1/2, 1]`. At Bus 1, the corrected Ruiz matrix `R = [[1, 1], [2/3, 0]]` yields
+`R⁻¹ * [1, 1/3] = [1/2, 1/2]` and LME `1/2 = extendedLME`, whereas the paper's transposed matrix
+`Rᵀ = [[1, 2/3], [1, 0]]` yields `(Rᵀ)⁻¹ * [1, 1/3] = [1/3, 1]` (summing to `4/3 ≠ 1`) and wrong
+LME `1 ≠ 1/2`. -/
 theorem counterexample_ruiz_ptdf_transpose :
     let M : Finset (Fin 2) := Finset.univ
     let K : Finset (Fin 3) := {2}
@@ -1307,9 +1313,9 @@ theorem counterexample_ruiz_ptdf_transpose :
     rw [hwrong, hlme]; norm_num
   exact ⟨hPsi, hopt, hpOpt, hlme, hcorrect, hwrong, hne⟩
 
-end ErrataRuizTranspose
+end RuizTransposeCounterexamples
 
-section ErrataCombinedLPDualSign
+section CombinedLPDualSignCounterexamples
 
 /-- Constraint matrix `A = [[1, 1]]` for the Appendix D Combined LP Dual sign counterexample. -/
 def cexLPMat : Matrix (Fin 1) (Fin 2) ℝ := Matrix.of fun _ _ ↦ 1
@@ -1324,12 +1330,12 @@ def cexLPc : Fin 2 → ℝ := ![1, 2]
 counterexample. -/
 def cexLPcHat : Fin 2 → ℝ := ![0, 10]
 
-/-- **Counterexample to the `\pi_D \ge 0` sign in Appendix D `\label{p:DCLP}`**: on the 1-row,
-2-column standard-form LP `(cexLPMat, cexLPb, cexLPc, cexLPcHat)`, the unique primal optimum is
-`x* = ![1, 0]` (`p* = ![1]`) with optimal secondary objective `cHat ⬝ᵥ x* = 0`. Under the paper's
+/-- **Counterexample to the `\pi_D \ge 0` sign in Appendix D `Eq. (Combined LP Dual)`**: on the
+1-row, 2-column standard-form LP `(cexLPMat, cexLPb, cexLPc, cexLPcHat)`, the unique primal optimum
+is `x* = ![1, 0]` (`p* = ![1]`) with optimal secondary objective `cHat ⬝ᵥ x* = 0`. Under the paper's
 constraint `∀ j, 0 ≤ piD j`, the triple `(piD, piP, piO) = (![0, 2], ![-2], 2)` satisfies all
-constraints of `\label{p:DCLP}` yet achieves dual objective `2 > 0 = cHat ⬝ᵥ x*`, violating LP
-weak duality; under the corrected sign `piD ≤ 0` (`LinearProgramming.IsCombinedLPDualOptimal`),
+constraints of `Eq. (Combined LP Dual)` yet achieves dual objective `2 > 0 = cHat ⬝ᵥ x*`, violating
+LP weak duality; under the corrected sign `piD ≤ 0` (`LinearProgramming.IsCombinedLPDualOptimal`),
 `(0, 0, 0)` attains strong duality with objective `0`. -/
 theorem counterexample_combined_lp_dual_sign :
     let xStar : Fin 2 → ℝ := ![1, 0]
@@ -1397,15 +1403,14 @@ theorem counterexample_combined_lp_dual_sign :
     simpa [hx0] using hwd
   exact ⟨hopt, hEq1, hNonneg, hIneq, hGapViol, hNotCorr, hZeroOpt⟩
 
-end ErrataCombinedLPDualSign
+end CombinedLPDualSignCounterexamples
 
-section ErrataFreundAndStorageDualSign
+section FreundAndStorageDualSignCounterexamples
 
-/-- **Counterexample to unguarded differentiability in Lemma `\label{thm:freund}`**
-(`README.md#formalization-notes`
-Item 5): without uniqueness or basis nondegeneracy, `min {x₀ + x₁ : (1 + α) x₀ + x₁ = 1, x ≥ 0}`
-has optimal value `z(α) = (1 + α)⁻¹` for `α ≥ 0` and `z(α) = 1` for `-1 < α ≤ 0`, failing to be
-differentiable at `0`. -/
+/-- **Counterexample to unguarded differentiability in `Lemma 1`**
+(`README.md#formalization-notes` Item 5): without uniqueness or basis nondegeneracy,
+`min {x₀ + x₁ : (1 + α) x₀ + x₁ = 1, x ≥ 0}` has optimal value `z(α) = (1 + α)⁻¹` for `α ≥ 0` and
+`z(α) = 1` for `-1 < α ≤ 0`, failing to be differentiable at `0`. -/
 theorem counterexample_freund_kink_not_differentiableAt :
     ∃ (A G : Matrix (Fin 1) (Fin 2) ℝ) (b : Fin 1 → ℝ) (c : Fin 2 → ℝ) (z : ℝ → ℝ),
       (∀ α ∈ Set.Ioi (-1 : ℝ),
@@ -1413,13 +1418,13 @@ theorem counterexample_freund_kink_not_differentiableAt :
       ¬ DifferentiableAt ℝ z 0 :=
   LinearProgramming.exists_freund_kink_not_differentiableAt_fin2
 
-/-- **Counterexample to the `p_o`/`p_E` sign convention in Appendix B `\label{p:CDualOPFstorage}`**
-(`README.md#formalization-notes` Item 6): on `twoBusStorageNet 100` (`fig:2bus:stor`), (1) under
-`p_o < 0`, lines
-1187–1188 (`0 ≤ p_E ≤ p_o E^{max}`) are strictly infeasible; (2) if `p_o = 1 > 0` is allowed,
-taking primal-side variables equal to `withStorPrimal` and dual-side multipliers equal to
-`2 • withStorDual` satisfies lines 1179–1198 verbatim yet attains dual objective `600 > 200 = E*`,
-violating LP weak duality (and failing `StorageCombinedDualFeasible`). -/
+/-- **Counterexample to the `p_o`/`p_E` sign convention in Appendix B
+`Eq. (Combined Storage Dual)`** (`README.md#formalization-notes` Item 6): on
+`twoBusStorageNet 100` (`Figure 5`), (1) under `p_o < 0`,
+Appendix B constraints `0 ≤ p_E ≤ p_o E^{max}` are strictly infeasible; (2) if `p_o = 1 > 0` is
+allowed, taking primal-side variables equal to `withStorPrimal` and dual-side multipliers equal to
+`2 • withStorDual` satisfies the Appendix B equations verbatim yet attains dual objective
+`600 > 200 = E*`, violating LP weak duality (and failing `StorageCombinedDualFeasible`). -/
 theorem counterexample_storage_combined_dual_sign :
     let net := twoBusStorageNet 100
     (∀ pO : ℝ, pO < 0 → ¬ ∃ pE : ℝ, 0 ≤ pE ∧ pE ≤ pO * net.eMax 0) ∧
@@ -1436,15 +1441,20 @@ theorem counterexample_storage_combined_dual_sign :
       (∀ l t, -p.pO * net.fMax l ≤ p.pF l t ∧ p.pF l t ≤ p.pO * net.fMax l) ∧
       (∀ g t, p.pO * net.pMin g t ≤ p.pPG g t ∧ p.pPG g t ≤ p.pO * net.pMax g t) ∧
       (∀ s (t : Fin 2), 0 ≤ p.pE s t.succ ∧ p.pE s t.succ ≤ p.pO * net.eMax s) ∧
-      (∀ s (t : Fin 2), net.eta * p.pCh s t - net.eta⁻¹ * p.pDis s t + p.pE s t.castSucc =
-        p.pE s t.succ) ∧
+      (∀ s, p.pE s 0 = 0) ∧
+      (∀ s (t : Fin 2),
+        net.eta * p.pCh s t - net.eta⁻¹ * p.pDis s t + p.pE s t.castSucc = p.pE s t.succ) ∧
       (∀ s t, 0 ≤ p.pCh s t ∧ 0 ≤ p.pDis s t) ∧
       (∀ l t, p.pZ l t + p.pRhoPos l t + p.pRhoNeg l t -
         p.pPi (net.lineFrom l) t + p.pPi (net.lineTo l) t = 0) ∧
+      (∀ i t, (∑ l with net.lineFrom l = i, net.admittance l * p.pZ l t) -
+        (∑ l with net.lineTo l = i, net.admittance l * p.pZ l t) = 0) ∧
       (∀ s t, net.eta * p.pAlpha s t - p.pPi (net.storBus s) t + p.pTauPos s t = 0) ∧
       (∀ s t, -net.eta⁻¹ * p.pAlpha s t + p.pPi (net.storBus s) t + p.pTauNeg s t = 0) ∧
       (∀ s t, p.pBetaPos s t + p.pBetaNeg s t + nextAlpha p.pAlpha s t - p.pAlpha s t = 0) ∧
-      (∀ g t, p.pGammaPos g t ≤ 0) ∧ (∀ s t, 0 ≤ p.pBetaNeg s t) ∧
+      (∀ l t, p.pRhoPos l t ≤ 0 ∧ 0 ≤ p.pRhoNeg l t) ∧
+      (∀ g t, p.pGammaPos g t ≤ 0 ∧ 0 ≤ p.pGammaNeg g t) ∧
+      (∀ s t, p.pBetaPos s t ≤ 0 ∧ 0 ≤ p.pBetaNeg s t ∧ 0 ≤ p.pTauPos s t ∧ 0 ≤ p.pTauNeg s t) ∧
       storageEmissions net withStorPrimal < storageCombinedDualObj net storLoad p ∧
       ¬ StorageCombinedDualFeasible net storLoad p := by
   dsimp only
@@ -1459,30 +1469,29 @@ theorem counterexample_storage_combined_dual_sign :
   have hfeas := ((storageCombinedFeasible_iff _ _ _ _).mp
     ((storageCombinedOptimal_iff _ _ _ _).mp twoBus_withStorage_example.1).1).1
   rcases (storageDCOPFFeasible_iff _ _ _).mp hfeas with
-    ⟨hkvl, hfb, hfmax, hfmin, hpmax, hpmin, _, hsocmin, hsocmax, hsoclink, hch, hdis⟩
-  refine ⟨p, rfl,
-    fun g t ↦ by fin_cases g <;> fin_cases t <;>
-      simp [p, twoBusStorageNet, withStorDual] <;> norm_num,
+    ⟨hkvl, hfb, hfmax, hfmin, hpmax, hpmin, hsoc0, hsocmin, hsocmax, hsoclink, hch, hdis⟩
+  refine ⟨p, rfl, fun g t ↦ by
+      fin_cases g <;> fin_cases t <;> simp [p, twoBusStorageNet, withStorDual] <;> norm_num,
     hkvl, fun i t ↦ by dsimp only [p]; rw [one_mul]; linarith [hfb i t],
     fun l t ↦ ⟨by simpa [p] using hfmin l t, by simpa [p] using hfmax l t⟩,
     fun g t ↦ ⟨by simpa [p] using hpmin g t, by simpa [p] using hpmax g t⟩,
-    fun s t ↦ ⟨hsocmin s t, by simpa [p] using hsocmax s t⟩,
+    fun s t ↦ ⟨hsocmin s t, by simpa [p] using hsocmax s t⟩, hsoc0,
     fun s t ↦ by dsimp only [p]; linarith [hsoclink s t], fun s t ↦ ⟨hch s t, hdis s t⟩,
     fun l t ↦ by fin_cases l; fin_cases t <;> simp [p, twoBusStorageNet, withStorDual],
+    fun _ _ ↦ by simp [p],
     fun s t ↦ by fin_cases s; fin_cases t <;> simp [p, twoBusStorageNet, withStorDual],
     fun s t ↦ by fin_cases s; fin_cases t <;> simp [p, twoBusStorageNet, withStorDual],
     fun s t ↦ by fin_cases s; fin_cases t <;> simp [p, withStorDual, nextAlpha_def],
-    fun g t ↦ by fin_cases g <;> simp [p, withStorDual],
-    fun s t ↦ by fin_cases t <;> simp [p, withStorDual], ?_, ?_⟩
+    fun _ _ ↦ ⟨le_rfl, le_rfl⟩,
+    fun g t ↦ ⟨by fin_cases g <;> simp [p, withStorDual], le_rfl⟩,
+    fun s t ↦ ⟨le_rfl, by fin_cases t <;> simp [p, withStorDual], le_rfl, le_rfl⟩, ?_, ?_⟩
   · rw [storageEmissions_def, storageCombinedDualObj_def]
     simp [p, twoBusStorageNet, storLoad, withStorPrimal, withStorDual, Fin.sum_univ_two]; norm_num
-  · intro h
-    rcases (storageCombinedDualFeasible_iff _ _ _).mp h with
+  · intro h; rcases (storageCombinedDualFeasible_iff _ _ _).mp h with
       ⟨_, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, hpO_le, _⟩
     simp [p] at hpO_le; linarith
 
-end ErrataFreundAndStorageDualSign
+end FreundAndStorageDualSignCounterexamples
 
 end
-
 end Papers.arxiv_2603_19530

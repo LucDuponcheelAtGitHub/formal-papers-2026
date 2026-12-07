@@ -811,7 +811,7 @@ Theorem 2.1): For any `d ≥ 1` and `ε ∈ (0, 1)`, there exist `n₀ : ℕ` an
 `[0, 1]^d`, *every* faithful storage scheme `Γ` for `P` of size `≤ m` incurs query cost
 `t(P, Γ, Q) ≥ r * (log n / log (2m / n))^{d - 1}` with probability at least `1 - ε / 2` over a
 random dominance query `Q ∈ [0, 1]^d`. -/
-public theorem lemma_chazellesLemma_universal (d : ℕ) (hd : 1 ≤ d) (ε : ℝ)
+private lemma lemma_chazellesLemma_universal_lt (d : ℕ) (hd : 1 ≤ d) (ε : ℝ)
     (hε0 : 0 < ε) (hε1 : ε < 1) :
     ∃ (n₀ : ℕ) (r : ℝ), 2 ≤ n₀ ∧ 0 < r ∧
       ∀ (n m : ℕ), n₀ ≤ n → n ≤ m →
@@ -924,13 +924,40 @@ public theorem lemma_chazellesLemma_universal (d : ℕ) (hd : 1 ≤ d) (ε : ℝ
             {q | r * (Real.log (n : ℝ) / Real.log (2 * (m : ℝ) / (n : ℝ))) ^ (d - 1) ≤
               (queryCost P Γ q : ℝ)} := measure_mono hsub
 
+/-- **Lemma `lem:chazellesLemma` (universal-over-`Γ` form)** (`main.tex:630-639`, Chazelle 1990
+Theorem 2.1): For any `d ≥ 1` and `ε > 0`, there exist `n₀ : ℕ` and `r > 0` such that for all
+`n ≥ n₀` and `m ≥ n`, with probability at least `1 - ε / 2` over a random `n`-point set `P` in
+`[0, 1]^d`, *every* faithful storage scheme `Γ` for `P` of size `≤ m` incurs query cost
+`t(P, Γ, Q) ≥ r * (log n / log (2m / n))^{d - 1}` with probability at least `1 - ε / 2` over a
+random dominance query `Q ∈ [0, 1]^d`. -/
+public theorem lemma_chazellesLemma_universal (d : ℕ) (hd : 1 ≤ d) (ε : ℝ) (hε0 : 0 < ε) :
+    ∃ (n₀ : ℕ) (r : ℝ), 2 ≤ n₀ ∧ 0 < r ∧
+      ∀ (n m : ℕ), n₀ ≤ n → n ≤ m →
+        ∃ GoodP : Set (Fin n → (Fin d → ℝ)),
+          MeasurableSet GoodP ∧
+          ENNReal.ofReal (1 - ε / 2) ≤ randPointsMeasure d n GoodP ∧
+          ∀ {S : Type*} [AddCommSemigroup S], IsFaithfulSemigroup S →
+            ∀ P ∈ GoodP, ∀ (Γ : StorageScheme P S), Γ.generators.card ≤ m →
+              ENNReal.ofReal (1 - ε / 2) ≤ unitCubeMeasure d
+                {q | r * (Real.log (n : ℝ) / Real.log (2 * (m : ℝ) / (n : ℝ))) ^ (d - 1) ≤
+                  (queryCost P Γ q : ℝ)} := by
+  let ε' : ℝ := min ε (1 / 2)
+  have hε'0 : 0 < ε' := lt_min hε0 (by norm_num)
+  have hε'1 : ε' < 1 := lt_of_le_of_lt (min_le_right ε (1 / 2)) (by norm_num)
+  obtain ⟨n₀, r, hn₀, hr, huniv⟩ := lemma_chazellesLemma_universal_lt d hd ε' hε'0 hε'1
+  have hle : ENNReal.ofReal (1 - ε / 2) ≤ ENNReal.ofReal (1 - ε' / 2) :=
+    ENNReal.ofReal_le_ofReal (by linarith [min_le_left ε (1 / 2)])
+  refine ⟨n₀, r, hn₀, hr, fun n m hn hnm ↦ ?_⟩
+  obtain ⟨GoodP, hGm, hGmeas, hper⟩ := huniv n m hn hnm
+  exact ⟨GoodP, hGm, le_trans hle hGmeas, fun hfaith P hP Γ hm ↦
+    le_trans hle (hper hfaith P hP Γ hm)⟩
+
 /-- **Lemma `lem:chazellesLemma` (joint `(P, Q)` form)** (`main.tex:630-639`, Chazelle 1990
-Theorem 2.1): For any `d ≥ 1`, `ε ∈ (0, 1)`, faithful semigroup `S`, and any family of storage
-schemes `Γ P` of size `≤ m` for `n ≥ n₀` random points `P` in `[0, 1]^d` and a random dominance
-query `Q` in `[0, 1]^d`, the event `t(P, Γ P, Q) ≥ r * (log n / log (2m / n))^{d - 1}` holds with
-joint probability at least `1 - ε`. -/
-public theorem lemma_chazellesLemma (d : ℕ) (hd : 1 ≤ d) (ε : ℝ)
-    (hε0 : 0 < ε) (hε1 : ε < 1) :
+Theorem 2.1): For any `d ≥ 1`, `ε > 0`, faithful semigroup `S`, and any family of storage schemes
+`Γ P` of size `≤ m` for `n ≥ n₀` random points `P` in `[0, 1]^d` and a random dominance query `Q`
+in `[0, 1]^d`, the event `t(P, Γ P, Q) ≥ r * (log n / log (2m / n))^{d - 1}` holds with joint
+probability at least `1 - ε` (without any measurability assumption on `Γ`). -/
+public theorem lemma_chazellesLemma (d : ℕ) (hd : 1 ≤ d) (ε : ℝ) (hε0 : 0 < ε) :
     ∃ (n₀ : ℕ) (r : ℝ), 2 ≤ n₀ ∧ 0 < r ∧
       ∀ (n m : ℕ), n₀ ≤ n → n ≤ m →
         ∀ {S : Type*} [AddCommSemigroup S], IsFaithfulSemigroup S →
@@ -939,25 +966,33 @@ public theorem lemma_chazellesLemma (d : ℕ) (hd : 1 ≤ d) (ε : ℝ)
             let E := {pq : (Fin n → (Fin d → ℝ)) × (Fin d → ℝ) |
               r * (Real.log (n : ℝ) / Real.log (2 * (m : ℝ) / (n : ℝ))) ^ (d - 1) ≤
                 (queryCost pq.1 (Γ pq.1) pq.2 : ℝ)}
-            MeasurableSet E →
             ENNReal.ofReal (1 - ε) ≤
               (randPointsMeasure d n).prod (unitCubeMeasure d) E := by
-  obtain ⟨n₀, r, hn₀, hr, huniv⟩ := lemma_chazellesLemma_universal d hd ε hε0 hε1
+  let ε' : ℝ := min ε (1 / 2)
+  have hε'0 : 0 < ε' := lt_min hε0 (by norm_num)
+  have hε'1 : ε' ≤ 1 / 2 := min_le_right ε (1 / 2)
+  obtain ⟨n₀, r, hn₀, hr, huniv⟩ := lemma_chazellesLemma_universal d hd ε' hε'0
   refine ⟨n₀, r, hn₀, hr, ?_⟩
-  intro n m hn hnm S _ hfaith Γ hm E hEm
+  intro n m hn hnm S _ hfaith Γ hm E
   obtain ⟨GoodP, hGoodP_m, hGoodP_meas, hper⟩ := huniv n m hn hnm
-  rw [Measure.prod_apply hEm]
+  let μP := randPointsMeasure d n
+  let A := toMeasurable (μP.prod (unitCubeMeasure d)) E
+  have hA_m : MeasurableSet A := measurableSet_toMeasurable _ E
+  have hEA : E ⊆ A := subset_toMeasurable _ E
+  have hμA : μP.prod (unitCubeMeasure d) A = μP.prod (unitCubeMeasure d) E := measure_toMeasurable E
+  rw [← hμA, Measure.prod_apply hA_m]
   calc ENNReal.ofReal (1 - ε)
-      ≤ ENNReal.ofReal ((1 - ε / 2) * (1 - ε / 2)) := by
+      ≤ ENNReal.ofReal (1 - ε') :=
+        ENNReal.ofReal_le_ofReal (by linarith [min_le_left ε (1 / 2)])
+    _ ≤ ENNReal.ofReal ((1 - ε' / 2) * (1 - ε' / 2)) := by
         apply ENNReal.ofReal_le_ofReal; nlinarith
-    _ = ENNReal.ofReal (1 - ε / 2) * ENNReal.ofReal (1 - ε / 2) :=
+    _ = ENNReal.ofReal (1 - ε' / 2) * ENNReal.ofReal (1 - ε' / 2) :=
         ENNReal.ofReal_mul (by linarith)
-    _ ≤ randPointsMeasure d n GoodP * ENNReal.ofReal (1 - ε / 2) :=
+    _ ≤ μP GoodP * ENNReal.ofReal (1 - ε' / 2) :=
         mul_le_mul_of_nonneg_right hGoodP_meas zero_le
-    _ = ∫⁻ P, GoodP.indicator (fun _ ↦ ENNReal.ofReal (1 - ε / 2)) P
-          ∂(randPointsMeasure d n) := by
+    _ = ∫⁻ P, GoodP.indicator (fun _ ↦ ENNReal.ofReal (1 - ε' / 2)) P ∂μP := by
         rw [lintegral_indicator_const hGoodP_m, mul_comm]
-    _ ≤ ∫⁻ P, unitCubeMeasure d (Prod.mk P ⁻¹' E) ∂(randPointsMeasure d n) := by
+    _ ≤ ∫⁻ P, unitCubeMeasure d (Prod.mk P ⁻¹' E) ∂μP := by
         apply lintegral_mono
         intro P
         by_cases hP : P ∈ GoodP
@@ -965,5 +1000,7 @@ public theorem lemma_chazellesLemma (d : ℕ) (hd : 1 ≤ d) (ε : ℝ)
           exact hper hfaith P hP (Γ P) (hm P)
         · rw [Set.indicator_of_notMem hP]
           exact zero_le
+    _ ≤ ∫⁻ P, unitCubeMeasure d (Prod.mk P ⁻¹' A) ∂μP :=
+        lintegral_mono fun P ↦ measure_mono (Set.preimage_mono hEA)
 
 end Papers.arxiv_2603_11898

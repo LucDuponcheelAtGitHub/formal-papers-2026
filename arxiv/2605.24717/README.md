@@ -1,5 +1,7 @@
 # Refutation Calculi for Lattice-Based Logics: From Display to Tableaux
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of **Refutation calculi for lattice-based logics: from display to tableaux** by Andrea De Domenico, Giuseppe Greco, Alessandra Palmigiano, Mario Piazza, and Andrea Sabatini (`arXiv:2605.24717`), formalized in `namespace Papers.arxiv_2605_24717` under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`).
 
 ## Formalization Notes
@@ -65,7 +67,7 @@ The notes below record statement discrepancies encountered while formalizing *Re
 - **Title**: *Refutation calculi for lattice-based logics: from display to tableaux*
 - **Author(s)**: Andrea De Domenico, Giuseppe Greco, Alessandra Palmigiano, Mario Piazza, Andrea Sabatini
 - **Copyright**: Copyright © 2026 Andrea De Domenico, Giuseppe Greco, Alessandra Palmigiano, Mario Piazza, Andrea Sabatini (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2605.24717 (`arXiv:2605.24717`); arXiv math.LO (2026)
+- **Source**: https://arxiv.org/abs/2605.24717 (`arXiv:2605.24717v1`); arXiv math.LO (2026)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` is an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.

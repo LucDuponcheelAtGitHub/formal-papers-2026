@@ -2,7 +2,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Swati Gupta, Tianjiao Li, "When is a better
    LLM worth paying for? Stochastic Optimization with Switching Mixed-Fidelity Oracles",
-   arXiv:2610.21139, https://arxiv.org/abs/2610.21139. Original paper copyright (c) 2026 the
+   arXiv:2610.21139v1, https://arxiv.org/abs/2610.21139. Original paper copyright (c) 2026 the
    author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided
    without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
    Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
@@ -16,9 +16,9 @@ import TauCeti.MeasureTheory.Constructions.Pi
 /-!
 # Budgeted Sparse Certification Meta-Algorithm (Algorithm 3 and Proposition 2)
 
-Formalization of Algorithm 3 (`\label{alg:budgeted-certification}`) and Proposition 2
-(`\label{prop:budgeted-correctness}`) of Swati Gupta and Tianjiao Li, *When is a better LLM worth
-paying for? Stochastic Optimization with Switching Mixed-Fidelity Oracles*, `arXiv:2610.21139`
+Formalization of Algorithm 3 and Proposition 2
+(Proposition 2) of Swati Gupta and Tianjiao Li, *When is a better LLM worth
+paying for? Stochastic Optimization with Switching Mixed-Fidelity Oracles*, `arXiv:2610.21139v1`
 (`main_arXiv.tex`), proved under standard Lean axioms.
 
 ## Main declarations
@@ -28,7 +28,7 @@ paying for? Stochastic Optimization with Switching Mixed-Fidelity Oracles*, `arX
 - **Deterministic invariants & block structure**: `budgetedRun_update_of_le`,
   `budgetedRun_mem_blocks`, `budgetedRun_blocks_disjoint_and_nodup`,
   `budgetedRun_state_invariants`, `budgetedRun_terminates`, `budgetedRun_total_trials_le`.
-- **High-probability event & Proposition 2 (`\label{prop:budgeted-correctness}`)**: `algMeasure`,
+- **High-probability event & Proposition 2**: `algMeasure`,
   `blockFalseElimEvent`, `noFalseEliminationEvent`, `mem_noFalseEliminationEvent_iff`,
   `not_isBlockAdmissible_of_failed_block`, `mem_pool_of_universal_blockAdmissible`,
   `measurableSet_noFalseEliminationEvent`, `noFalseEliminationEvent_compl_measureReal_le`,
@@ -36,7 +36,7 @@ paying for? Stochastic Optimization with Switching Mixed-Fidelity Oracles*, `arX
   `budgeted_correctness`, `budgeted_correctness_of_universal_oracle`.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2610_21139
 
@@ -47,7 +47,7 @@ universe u
 /-! ### 1. Budgeted certification meta-algorithm (Algorithm 3) -/
 
 /-- Selects a stage-cost minimizing oracle `λ ∈ argmin_{ν ∈ pool} stageCost ν s` at the start of
-a homogeneous block (`\eqref{eq:block-oracle-choice}`). -/
+a homogeneous block (`Eq. (5.5)`). -/
 noncomputable def selectBlockOracle {ι : Type*} (pool : Finset ι) (stageCost : ι → ℕ → ℝ)
     (s : ℕ) (hne : pool.Nonempty) : ι :=
   (Finset.exists_min_image pool (fun ν ↦ stageCost ν s) hne).choose
@@ -101,7 +101,7 @@ variable {d : ℕ} {ι : Type*} [DecidableEq ι] {Ωs Ωp : Type u}
   (pgReduce : ι → EuclideanSpace ℝ (Fin d) → ℝ → Ωp → EuclideanSpace ℝ (Fin d))
   (stageCost : ι → ℕ → ℝ) (B R₀ : ℝ) (K Rrep : ℕ)
 
-/-- Executes one outer-loop iteration of Algorithm 3 (`\label{alg:budgeted-certification}`) given
+/-- Executes one outer-loop iteration of Algorithm 3 given
 `Rrep` independent block-trial seeds `ωb`. Acts as a no-op once `K ≤ state.level` or
 `state.pool = ∅`. -/
 noncomputable def budgetedStep (state : BudgetedState d ι)
@@ -133,7 +133,7 @@ theorem budgetedStep_def (state : BudgetedState d ι)
         let br : BlockRecord ι := ⟨s, t, lam, state.pool, out.trialsUsed, out.succeeded, reason⟩
         if out.succeeded then ⟨t, out.bestPoint, state.pool, state.blocks ++ [br]⟩
         else ⟨out.bestLevel, out.bestPoint, state.pool.erase lam, state.blocks ++ [br]⟩
-      else state := rfl
+      else state := by rfl
 
 /-- Unfolding of `budgetedStep` on an active state (`state.level < K ∧ state.pool.Nonempty`). -/
 theorem budgetedStep_of_active {state : BudgetedState d ι}
@@ -175,7 +175,7 @@ noncomputable def budgetedRun (y₀ : EuclideanSpace ℝ (Fin d)) (pool₀ : Fin
 theorem budgetedRun_zero (y₀ : EuclideanSpace ℝ (Fin d)) (pool₀ : Finset ι) {n : ℕ}
     (ω : Fin n → Fin Rrep → BlockTrialSpace Ωs Ωp) (h0 : 0 ≤ n) :
     budgetedRun X hXne hXclosed hXconv μ L f contract pgReduce stageCost B R₀ K Rrep
-      y₀ pool₀ ω 0 h0 = ⟨0, y₀, pool₀, []⟩ := rfl
+      y₀ pool₀ ω 0 h0 = ⟨0, y₀, pool₀, []⟩ := by rfl
 
 /-- Successor step unfolding for `budgetedRun`. -/
 theorem budgetedRun_succ (y₀ : EuclideanSpace ℝ (Fin d)) (pool₀ : Finset ι) {n : ℕ}
@@ -184,7 +184,7 @@ theorem budgetedRun_succ (y₀ : EuclideanSpace ℝ (Fin d)) (pool₀ : Finset �
       y₀ pool₀ ω (m + 1) hm =
       budgetedStep X hXne hXclosed hXconv μ L f contract pgReduce stageCost B R₀ K Rrep
         (budgetedRun X hXne hXclosed hXconv μ L f contract pgReduce stageCost B R₀ K Rrep
-          y₀ pool₀ ω m (Nat.le_of_succ_le hm)) (ω ⟨m, hm⟩) := rfl
+          y₀ pool₀ ω m (Nat.le_of_succ_le hm)) (ω ⟨m, hm⟩) := by rfl
 
 /-- Updating block coordinate `b` does not affect `budgetedRun` at any prefix `m ≤ b.1`. -/
 theorem budgetedRun_update_of_le (y₀ : EuclideanSpace ℝ (Fin d)) (pool₀ : Finset ι) {n : ℕ}
@@ -232,7 +232,7 @@ theorem budgetedRun_mem_blocks (y₀ : EuclideanSpace ℝ (Fin d)) (pool₀ : Fi
       set st := budgetedRun X hXne hXclosed hXconv μ L f contract pgReduce stageCost B R₀ K Rrep
         y₀ pool₀ ω m (Nat.le_of_succ_le hm)
       have hst_eq : budgetedRun X hXne hXclosed hXconv μ L f contract pgReduce stageCost B R₀ K Rrep
-          y₀ pool₀ ω m (Nat.le_of_succ_le hm) = st := rfl
+          y₀ pool₀ ω m (Nat.le_of_succ_le hm) = st := by rfl
       dsimp only
       rw [budgetedRun_succ, hst_eq]
       by_cases hact : st.level < K ∧ st.pool.Nonempty
@@ -338,7 +338,7 @@ theorem blockFalseElimEvent_def (bias : ι → ℝ) (admC admPG : ℝ → ℝ �
              let t := planBlockEndpoint st.pool stageCost B K st.level lam
              IsBlockAdmissible admC admPG R₀ st.level t (bias lam) ∧
                seqBlockFail X hXne hXclosed hXconv μ L f contract pgReduce R₀ st.level t lam
-                 st.point Rrep (ω b)} := rfl
+                 st.point Rrep (ω b)} := by rfl
 
 /-- High-probability good event `noFalseEliminationEvent`: across all `n` outer-loop steps, no
 active block selecting a block-admissible oracle fails all `Rrep` trials. -/
@@ -354,10 +354,9 @@ theorem noFalseEliminationEvent_def (bias : ι → ℝ) (admC admPG : ℝ → �
     noFalseEliminationEvent X hXne hXclosed hXconv μ L f contract pgReduce stageCost
         B R₀ K Rrep bias admC admPG y₀ pool₀ n =
       (⋃ b : Fin n, blockFalseElimEvent X hXne hXclosed hXconv μ L f contract pgReduce stageCost
-        B R₀ K Rrep bias admC admPG y₀ pool₀ b)ᶜ := rfl
+        B R₀ K Rrep bias admC admPG y₀ pool₀ b)ᶜ := by rfl
 
 /-- Pointwise characterization of `noFalseEliminationEvent`. -/
-@[simp]
 theorem mem_noFalseEliminationEvent_iff (bias : ι → ℝ) (admC admPG : ℝ → ℝ → Prop)
     (y₀ : EuclideanSpace ℝ (Fin d)) (pool₀ : Finset ι) {n : ℕ}
     {ω : Fin n → Fin Rrep → BlockTrialSpace Ωs Ωp} :
@@ -464,7 +463,7 @@ noncomputable def algMeasure {Ωs Ωp : Type u} [MeasurableSpace Ωs] [Measurabl
 theorem algMeasure_def {Ωs Ωp : Type u} [MeasurableSpace Ωs] [MeasurableSpace Ωp]
     (νs : Measure Ωs) (νp : Measure Ωp) (n Rrep : ℕ) :
     algMeasure νs νp n Rrep =
-      Measure.pi fun _ : Fin n ↦ Measure.pi fun _ : Fin Rrep ↦ blockTrialMeasure νs νp := rfl
+      Measure.pi fun _ : Fin n ↦ Measure.pi fun _ : Fin Rrep ↦ blockTrialMeasure νs νp := by rfl
 
 /-- Probability measure instance for `algMeasure`. -/
 instance instIsProbabilityMeasureAlgMeasure {Ωs Ωp : Type u}
@@ -509,7 +508,7 @@ theorem budgetedRun_state_invariants (hf : IsSmoothStronglyConvex μ L f)
       set st := budgetedRun X hXne hXclosed hXconv μ L f contract pgReduce stageCost B R₀ K Rrep
         y₀ pool₀ ω m (Nat.le_of_succ_le hm)
       have hst_eq : budgetedRun X hXne hXclosed hXconv μ L f contract pgReduce stageCost B R₀ K Rrep
-          y₀ pool₀ ω m (Nat.le_of_succ_le hm) = st := rfl
+          y₀ pool₀ ω m (Nat.le_of_succ_le hm) = st := by rfl
       dsimp only
       rw [budgetedRun_succ, hst_eq]
       by_cases hact : st.level < K ∧ st.pool.Nonempty
@@ -1046,7 +1045,7 @@ theorem budgetedRun_level_eq_of_avail (hf : IsSmoothStronglyConvex μ L f)
     exact (Finset.nonempty_iff_ne_empty.mp
       (hnonempty (K + pool₀.card) le_rfl (lt_of_le_of_ne hinv.1 hne))) hemp
 
-/-- Proposition 2 (`\label{prop:budgeted-correctness}`): with `K = ⌈log₂(R₀² / ε)⌉₊` and
+/-- Proposition 2: with `K = ⌈log₂(R₀² / ε)⌉₊` and
 `Rrep ≥ ⌈log₄((K + |pool₀|) / δ)⌉₊`, the no-false-elimination event holds with probability at
 least `1 - δ`, and on this event Algorithm 3 terminates at certified level `K` with
 `‖y - xStar‖² ≤ ε`, at most `K + |pool₀|` total blocks, and at most `(K + |pool₀|) * Rrep`

@@ -40,7 +40,7 @@ Supports Section 2.1 and Section 2.4 of
 None.
 -/
 
-@[expose] public section
+public section
 
 open scoped BigOperators DirectSum
 

@@ -1,5 +1,7 @@
 # Formalization of *"$(a,a)$-Carmichael numbers and greatest common divisors of $p-a$"* (`arXiv:2607.02738v2`)
 
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization (`Papers.arxiv_2607_02738`) of all definitions, constructions, lemmas,
 propositions, theorems, and corollaries from Thomas Wright, *"$(a,a)$-Carmichael numbers and
 greatest common divisors of $p-a$"* (`arXiv:2607.02738v2`).

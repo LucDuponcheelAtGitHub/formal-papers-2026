@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Dušan Božić, Anubhav Dwivedi, Mihailo R.
    Jovanović, "From oblique-wave forcing to streak reinforcement: A perturbation-based
-   frequency-response framework", arXiv:2602.09137 (v1), https://arxiv.org/abs/2602.09137, DOI:
+   frequency-response framework", arXiv:2602.09137 (v3), https://arxiv.org/abs/2602.09137, DOI:
    https://doi.org/10.1103/sgrw-g148. Original paper copyright (c) 2026 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -25,7 +25,7 @@ import Mathlib.Analysis.Calculus.Deriv.Pow
 Formalization of the Fourier-mode velocity-vorticity `(v, η)` state equivalence (`eq.ss-On`,
 `eq.NSveta`), the streamwise-constant `(k_x = 0, k_z ≠ 0)` streamfunction-velocity bridge
 (`eq.ss-kx0-epsn`), and compiling counterexamples to the three sign/factor typos in printed
-Eq. `(A1)` of Dušan Božić, Anubhav Dwivedi, and Mihailo R. Jovanović (`arXiv:2602.09137v1`).
+Eq. `(A1)` of Dušan Božić, Anubhav Dwivedi, and Mihailo R. Jovanović (`arXiv:2602.09137v3`).
 
 ## Main declarations
 
@@ -47,7 +47,7 @@ Eq. `(A1)` of Dušan Božić, Anubhav Dwivedi, and Mihailo R. Jovanović (`arXiv
 
 * Section 2 (`\label{eq.ss-On}`, `\label{eq.ss-kx0-epsn}`) and Appendix A
   (`\label{app.Operators}`, `\label{eq.NSveta}`, lines 1987–2018 & 2442 of
-  `PRF2026_channel_wnl_arxiv_final.tex` in `arXiv:2602.09137v1`).
+  `PRF2026_channel_wnl_arxiv_final.tex` in `arXiv:2602.09137v3`).
 -/
 
 @[expose] public section

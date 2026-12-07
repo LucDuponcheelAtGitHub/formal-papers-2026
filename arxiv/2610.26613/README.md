@@ -1,5 +1,7 @@
 # The Two-Step Spectral Locus of the Octonionic Structure Operator (`arxiv-2610.26613`)
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of Sergey Grigorian, *The two-step spectral locus of the octonionic structure operator* (`arXiv:2610.26613v1`), proving the full $56$-dimensional two-step determinant factorization, the real singular locus characterization $\Sigma = Z \cup S$, the general octonion-pair criteria, the exact right-eigenvalue residual minimum, and the explicit genuinely two-step spectral point.
 
 ## Source & Attribution

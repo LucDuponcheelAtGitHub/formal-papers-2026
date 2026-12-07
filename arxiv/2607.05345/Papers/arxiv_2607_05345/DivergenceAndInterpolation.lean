@@ -26,7 +26,7 @@ import TauCeti.MeasureTheory.Measure.AbsolutelyContinuous
 
 This module formalizes the measure-theoretic total-variation, Pearson $\chi^2$-divergence,
 semigroup transfer, and measure-interpolation infrastructure for Francesco Pedrotti and Justin
-Salez, *The local product condition implies cutoff* (`arXiv:2607.05345v1`), in Lean with standard
+Salez, *The local product condition implies cutoff* (`arXiv:2607.05345v2`), in Lean with standard
 axioms.
 
 ## Main declarations
@@ -48,9 +48,9 @@ axioms.
   `Papers.arxiv_2607_05345.chiSqDiv_eq_sSup_sq_integral_sub_of_ne_top`,
   `Papers.arxiv_2607_05345.not_chiSqDiv_eq_sSup_of_ac_ref_bool`: exact variational
   representation of `InformationTheory.chiSqDiv ν μ` under `ν ≪ μ` across all three regimes (`0`,
-  finite positive, and `⊤`), its `L^2(μ)` simplification when `chiSqDiv ν μ ≠ ⊤`, and a two-point
-  counterexample on `Bool` showing that the motivational condition `ν ≪ π` in the source display
-  does not suffice when `¬ ν ≪ μ`.
+  finite positive, and `⊤`) over `{f ∈ L^2(μ) | Var_μ(f) = 1}`, its `chiSqDiv ν μ ≠ ⊤` corollary,
+  and a two-point counterexample on `Bool` showing that the motivational condition `ν ≪ π` in the
+  source display does not suffice when `¬ ν ≪ μ`.
 * `Papers.arxiv_2607_05345.memLp_two_markovStepOp`,
   `Papers.arxiv_2607_05345.memLp_two_rnDeriv_comp_of_chiSqDiv_ne_top`,
   `Papers.arxiv_2607_05345.toReal_chiSqDiv_comp_eq_variance_rnDeriv`,
@@ -76,21 +76,21 @@ axioms.
 
 ## Source correspondence
 
-In `main.tex` (`arXiv:2607.05345v1`):
+In `main.tex` (`arXiv:2607.05345v2`):
 * Section 1 (lines 90–93) and Section 3, Proof of Lemma 1 (lines 356–360):
   `probTvDist_comp_le`, `antitoneOn_probTvDist_semigroup`, `absolutelyContinuous_comp_of_invariant`.
-* Section 3, `\label{variational}` (lines 338–342): `chiSqDiv_eq_sSup_sq_integral_sub`,
+* Section 3, Eq. (17) (lines 338–342): `chiSqDiv_eq_sSup_sq_integral_sub`,
   `chiSqDiv_eq_sSup_sq_integral_sub_of_ne_top`, `not_chiSqDiv_eq_sSup_of_ac_ref_bool`.
-* Section 3, `\label{CS}` (lines 345–347) and Proof of Theorem 1 (line 434):
+* Section 3, Eq. (18) (lines 344–347) and Proof of Theorem 1 (line 434):
   `integral_abs_rnDeriv_sub_one_eq_two_mul_probTvDist`, `four_mul_probTvDist_sq_le_chiSqDiv`,
   `probTvDist_le_half_sqrt_toReal_chiSqDiv`.
-* Section 3, Proof of Lemma 1 (`\label{lm:chi}`, lines 356, 383–393): `chiSqDiv_comp_le`,
+* Section 3, Proof of Lemma 1 (Eqs. (21)–(22), lines 356, 383–393): `chiSqDiv_comp_le`,
   `memLp_two_markovStepOp`,
   `memLp_two_rnDeriv_comp_of_chiSqDiv_ne_top`, `toReal_chiSqDiv_comp_eq_variance_rnDeriv`,
   `variance_rnDeriv_comp_eq_integral_markovStepOp_sub`,
   `sq_integral_markovStepOp_rnDeriv_comp_sub_le`,
   `chiSqDiv_comp_le_mul_of_evariance_markovStepOp_le`.
-* Section 3, Lemma 2 (`\label{lm:interp}`, lines 397–417) and Proof of Theorem 1 (lines 421–424):
+* Section 3, Lemma 2 (lines 397–417) and Proof of Theorem 1 (lines 421–424):
   `interpMeasure`, `inf_real_univ_eq_one_sub_probTvDist`, `isProbabilityMeasure_interpMeasure`,
   `absolutelyContinuous_interpMeasure_left`, `absolutelyContinuous_interpMeasure_right`,
   `max_eLpNorm_rnDeriv_interpMeasure_le`, `exists_interpMeasure`,
@@ -98,22 +98,21 @@ In `main.tex` (`arXiv:2607.05345v1`):
 
 ## Formalization Notes
 
-* In Section 3 (`arXiv:2607.05345v1`, `main.tex` line 339, immediately before
-  `\label{variational}`), the motivational remark writes `for \nu \ll \pi` when stating the
-  variational identity
+* In Section 3 (`arXiv:2607.05345v2`, `main.tex` line 339, immediately before Eq. (17)), the
+  motivational remark writes `for \nu \ll \pi` when stating the variational identity
   `\chi^2(\nu \Vert \mu) = \sup_{f \in L^2(\mu),\, \mathrm{Var}_\mu(f) = 1}
   (\int f\,\mathrm{d}\nu - \int f\,\mathrm{d}\mu)^2`. This is a minor typographical slip for
   `\nu \ll \mu`: when `\nu \ll \pi` and `\mu \ll \pi` hold without `\nu \ll \mu` (for instance on
   `Bool` with uniform reference measure `\pi = \mathrm{Ber}(1/2)` and point masses
   `\mu = \delta_{\mathrm{false}}`, `\nu = \delta_{\mathrm{true}}`), one has
   `\chi^2(\nu \Vert \mu) = +\infty` whereas `{f \in L^2(\mu) : \mathrm{Var}_\mu(f) = 1}` is empty so
-  its supremum in `[0, \infty]` vanishes (`not_chiSqDiv_eq_sSup_of_ac_ref_bool`). In addition, when
-  `\nu \ll \mu` holds with `\chi^2(\nu \Vert \mu) = +\infty`, functions in `L^2(\mu)` need not be
-  `\nu`-integrable, so the test-function set is naturally restricted to `f \in L^2(\mu) \cap
-  L^1(\nu)` (`chiSqDiv_eq_sSup_sq_integral_sub`), reducing to `f \in L^2(\mu)` whenever
-  `\chi^2(\nu \Vert \mu) < \infty` (`chiSqDiv_eq_sSup_sq_integral_sub_of_ne_top`). Lemma 1 and
-  all subsequent results in the paper are unaffected, as Lemma 1 explicitly
-  assumes `\nu \ll \mu \ll \pi` and uses Cauchy–Schwarz directly at `\label{eq:3}`.
+  its supremum in `[0, \infty]` vanishes (`not_chiSqDiv_eq_sSup_of_ac_ref_bool`).
+  With `\nu \ll \mu`, `chiSqDiv_eq_sSup_sq_integral_sub` holds directly over
+  `{f ∈ L^2(μ) | Var_μ(f) = 1}` (since every `f ∈ L^2(μ)` is `\nu`-integrable when
+  `\chi^2(\nu \Vert \mu) < \infty`, while when `\chi^2(\nu \Vert \mu) = +\infty` the supremum over
+  `L^2(\mu) \cap L^1(\nu)` already equals `+\infty`). Lemma 1 and all subsequent results in the
+  paper are unaffected, as Lemma 1 explicitly assumes `\nu \ll \mu \ll \pi` and uses
+  Cauchy–Schwarz directly at Eq. (22).
 -/
 
 public section
@@ -359,14 +358,17 @@ private lemma sSup_sq_integral_sub_eq_top_of_chiSqDiv_eq_top {X : Type*} [Measur
 
 /-- **Variational formulation of Pearson $\chi^2$-divergence**: for any probability measures `μ` and
 `ν` with `ν ≪ μ`, `InformationTheory.chiSqDiv ν μ` equals the supremum in `ℝ≥0∞` of
-`(∫ f ∂ν - ∫ f ∂μ) ^ 2` over all observables `f ∈ L^2(μ) ∩ L^1(ν)` of unit `μ`-variance. -/
+`(∫ f ∂ν - ∫ f ∂μ) ^ 2` over all observables `f ∈ L^2(μ)` of unit `μ`-variance. -/
 theorem chiSqDiv_eq_sSup_sq_integral_sub {X : Type*} [MeasurableSpace X]
     {μ ν : Measure X} [IsProbabilityMeasure μ] [IsProbabilityMeasure ν] (hνμ : ν ≪ μ) :
     InformationTheory.chiSqDiv ν μ =
       sSup ((fun f : X → ℝ ↦ ENNReal.ofReal ((∫ x, f x ∂ν - ∫ x, f x ∂μ) ^ 2)) ''
-        {f : X → ℝ | MemLp f 2 μ ∧ Integrable f ν ∧ variance f μ = 1}) := by
+        {f : X → ℝ | MemLp f 2 μ ∧ variance f μ = 1}) := by
   rcases eq_top_or_lt_top (InformationTheory.chiSqDiv ν μ) with htop | hlt
-  · rw [htop, sSup_sq_integral_sub_eq_top_of_chiSqDiv_eq_top hνμ htop]
+  · rw [htop]
+    refine le_antisymm ?_ le_top
+    rw [← sSup_sq_integral_sub_eq_top_of_chiSqDiv_eq_top hνμ htop]
+    exact sSup_le_sSup (Set.image_mono fun _ hf ↦ ⟨hf.1, hf.2.2⟩)
   have hχ : InformationTheory.chiSqDiv ν μ ≠ ⊤ := hlt.ne
   apply le_antisymm
   · rcases eq_or_lt_of_le (zero_le : 0 ≤ InformationTheory.chiSqDiv ν μ) with h0 | hpos
@@ -378,8 +380,8 @@ theorem chiSqDiv_eq_sSup_sq_integral_sub {X : Type*} [MeasurableSpace X]
     have hr_lp : MemLp r 2 μ := InformationTheory.memLp_two_rnDeriv_of_chiSqDiv_ne_top hχ
     let f : X → ℝ := fun x ↦ (√v)⁻¹ * r x
     have hf_lp : MemLp f 2 μ := hr_lp.const_mul (√v)⁻¹
-    have hf_mem : f ∈ {h : X → ℝ | MemLp h 2 μ ∧ Integrable h ν ∧ variance h μ = 1} := by
-      refine ⟨hf_lp, InformationTheory.integrable_of_memLp_two_of_chiSqDiv_ne_top hf_lp hχ, ?_⟩
+    have hf_mem : f ∈ {h : X → ℝ | MemLp h 2 μ ∧ variance h μ = 1} := by
+      refine ⟨hf_lp, ?_⟩
       rw [variance_const_mul, InformationTheory.variance_rnDeriv_eq_toReal_chiSqDiv hχ,
         inv_pow, Real.sq_sqrt hv_pos.le]
       exact inv_mul_cancel₀ hv_pos.ne'
@@ -399,10 +401,10 @@ theorem chiSqDiv_eq_sSup_sq_integral_sub {X : Type*} [MeasurableSpace X]
         = ENNReal.ofReal ((∫ x, f x ∂ν - ∫ x, f x ∂μ) ^ 2) := by
           rw [hf_diff, Real.sq_sqrt hv_pos.le, ENNReal.ofReal_toReal hχ]
       _ ≤ sSup ((fun h : X → ℝ ↦ ENNReal.ofReal ((∫ x, h x ∂ν - ∫ x, h x ∂μ) ^ 2)) ''
-            {h : X → ℝ | MemLp h 2 μ ∧ Integrable h ν ∧ variance h μ = 1}) :=
+            {h : X → ℝ | MemLp h 2 μ ∧ variance h μ = 1}) :=
           le_sSup ⟨f, hf_mem, rfl⟩
   · refine sSup_le ?_
-    rintro _ ⟨f, ⟨hf_lp, _, hf_var⟩, rfl⟩
+    rintro _ ⟨f, ⟨hf_lp, hf_var⟩, rfl⟩
     have hcs := InformationTheory.abs_integral_sub_integral_le_sqrt_variance_mul_sqrt_chiSqDiv
       hf_lp hχ
     rw [hf_var, Real.sqrt_one, one_mul] at hcs
@@ -415,22 +417,15 @@ theorem chiSqDiv_eq_sSup_sq_integral_sub {X : Type*} [MeasurableSpace X]
     rw [← ENNReal.ofReal_toReal hχ]
     exact ENNReal.ofReal_le_ofReal hsq
 
-/-- When `InformationTheory.chiSqDiv ν μ ≠ ⊤`, every `f ∈ L^2(μ)` is automatically `ν`-integrable
-and `InformationTheory.chiSqDiv ν μ` equals the supremum of `(∫ f ∂ν - ∫ f ∂μ) ^ 2` over
-`{f : X → ℝ | MemLp f 2 μ ∧ variance f μ = 1}`. -/
+/-- Finite-`χ²` corollary of `chiSqDiv_eq_sSup_sq_integral_sub`, where `ν ≪ μ` follows
+automatically from `InformationTheory.chiSqDiv ν μ ≠ ⊤`. -/
 theorem chiSqDiv_eq_sSup_sq_integral_sub_of_ne_top {X : Type*} [MeasurableSpace X]
     {μ ν : Measure X} [IsProbabilityMeasure μ] [IsProbabilityMeasure ν]
     (hχ : InformationTheory.chiSqDiv ν μ ≠ ⊤) :
     InformationTheory.chiSqDiv ν μ =
       sSup ((fun f : X → ℝ ↦ ENNReal.ofReal ((∫ x, f x ∂ν - ∫ x, f x ∂μ) ^ 2)) ''
-        {f : X → ℝ | MemLp f 2 μ ∧ variance f μ = 1}) := by
-  have hνμ : ν ≪ μ := InformationTheory.absolutelyContinuous_of_chiSqDiv_ne_top hχ
-  have hset : {f : X → ℝ | MemLp f 2 μ ∧ Integrable f ν ∧ variance f μ = 1} =
-      {f : X → ℝ | MemLp f 2 μ ∧ variance f μ = 1} := by
-    ext f
-    exact ⟨fun ⟨hf2, _, hvar⟩ ↦ ⟨hf2, hvar⟩, fun ⟨hf2, hvar⟩ ↦
-      ⟨hf2, InformationTheory.integrable_of_memLp_two_of_chiSqDiv_ne_top hf2 hχ, hvar⟩⟩
-  rw [chiSqDiv_eq_sSup_sq_integral_sub hνμ, hset]
+        {f : X → ℝ | MemLp f 2 μ ∧ variance f μ = 1}) :=
+  chiSqDiv_eq_sSup_sq_integral_sub (InformationTheory.absolutelyContinuous_of_chiSqDiv_ne_top hχ)
 
 /-- **Counterexample to replacing `ν ≪ μ` by `ν ≪ π` in the variational formula**: on `Bool` with
 uniform reference measure `π = Ber(1 / 2)` and point masses `μ = Measure.dirac false` and

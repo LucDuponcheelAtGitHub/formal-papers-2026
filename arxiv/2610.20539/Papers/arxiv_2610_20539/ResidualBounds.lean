@@ -49,14 +49,14 @@ validity criterion for Formulation 2, and the sufficient fill-distance threshold
 ## Source correspondence
 
 * `main.tex` (`arXiv:2610.20539`):
-  - Assumption 1, Eq. `(20)-(22)`: `HasLipschitzGradOn`, `residual_hasLipschitzGradOn`.
-  - Eq. `(23)`: `dirAlignment_pos_of_neighborSpanning`,
+  - Assumption 1, Eq. `(32)–(34)`: `HasLipschitzGradOn`, `residual_hasLipschitzGradOn`.
+  - Eq. `(36)`: `dirAlignment_pos_of_neighborSpanning`,
     `one_le_dirAmplification`, `one_le_maxDirAmplification`,
     `dirAlignment_pos_of_geomAccepted`.
-  - Lemma 1, Eq. `(24)-(25)`, Appendix B.1: `sample_gradient_bound`, `sampled_residual_bound`.
-  - Proposition 1, Eq. `(26)-(28)`: `deterministic_validity_cond_iff`,
+  - Lemma 1, Eq. `(38)–(39)`, Appendix B.1: `sample_gradient_bound`, `sampled_residual_bound`.
+  - Proposition 1, Eq. `(40)–(42)`: `deterministic_validity_cond_iff`,
     `formulationTwo_deterministic_valid`.
-  - Lemma 2, Eq. `(29)`, Appendix B.2:
+  - Lemma 2, Eq. `(46)`, Appendix B.2:
     `hOmega`, `sufficient_fill_distance_valid`.
 
 ## Formalization Notes

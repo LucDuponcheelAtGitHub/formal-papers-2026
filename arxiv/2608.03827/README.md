@@ -1,5 +1,7 @@
 # Formalization of `arXiv:2608.03827`
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of **Mechanical Implications of the Teleportation of Rigid Extended Bodies from the Perspective of Classical Mechanics and Mathematics** by Roblêdo Mak's Miranda Sette.
 
 ## Formalization Notes
@@ -66,7 +68,7 @@ the repaired vector-measure and regularized-impulse statements proved in
 
 - **Title**: Mechanical Implications of the Teleportation of Rigid Extended Bodies from the Perspective of Classical Mechanics and Mathematics
 - **Author**: Roblêdo Mak's Miranda Sette (Robledo Maks Miranda Sette)
-- **Source**: [arXiv:2608.03827](https://arxiv.org/abs/2608.03827) (`arXiv:2608.03827`, `Teleportation_RBEF.tex`, as recorded in `SOURCE_LICENSE.txt`)
+- **Source**: [arXiv:2608.03827v1](https://arxiv.org/abs/2608.03827) (`arXiv:2608.03827`, `Teleportation_RBEF.tex`, as recorded in `SOURCE_LICENSE.txt`)
 - **Copyright**: Copyright © 2026 Robledo Maks Miranda Sette (retained under the source license)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (`CC BY 4.0`) — [License Deed](https://creativecommons.org/licenses/by/4.0/) | [Legal Code](https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: In accordance with Section 5 of the CC BY 4.0 legal code, the source work and this adapted formalization are provided as-is without warranties of any kind.

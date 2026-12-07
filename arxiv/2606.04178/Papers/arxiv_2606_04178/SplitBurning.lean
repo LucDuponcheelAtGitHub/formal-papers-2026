@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Jean Guillaume and Tyriana Williams, "A
-   Structural Approach to Burning Number", arXiv:2606.04178 (v1), https://arxiv.org/abs/2606.04178.
+   Structural Approach to Burning Number", arXiv:2606.04178 (v3), https://arxiv.org/abs/2606.04178.
    Original paper copyright (c) 2026 the authors, licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical statements
@@ -17,7 +17,7 @@ public import Papers.arxiv_2606_04178.MaxDegreeTwo
 # Burning Number of Connected and Disconnected Split Graphs
 
 Formalizes Section 3.2 of Jean Guillaume and Tyriana Williams, *A Structural Approach to Burning
-Number* (`arXiv:2606.04178v1`):
+Number* (`arXiv:2606.04178v3`):
 - **Theorem 3.2**: every connected finite split graph `G` has radius at
   most `2`, satisfies `G.burningNumber ≤ 3`, satisfies `G.burningNumber = 3 ↔ G.maxDegree + 2 <
   Fintype.card V` (equivalently `G.maxDegree < Fintype.card V - 2`) on `[Nontrivial V]`, and is
@@ -56,15 +56,15 @@ Number* (`arXiv:2606.04178v1`):
 
 ## Source correspondence
 
-- Section 3.2, Theorem 3.2 (`\label{Connectedsplit}`, `arXiv:2606.04178v1`) & post-proof consequence
+- Section 3.2, Theorem 3.2 (`\label{Connectedsplit}`, `arXiv:2606.04178v3`) & post-proof consequence
   that connected split graphs are well-burnable:
   `Papers.arxiv_2606_04178.IsSplit.burningNumber_le_three`,
   `Papers.arxiv_2606_04178.IsSplit.burningNumber_eq_three_iff`,
   `Papers.arxiv_2606_04178.IsSplit.burningNumber_eq_three_only_if_maxDegree_lt`,
   `Papers.arxiv_2606_04178.IsSplit.isWellBurnable`.
-- Section 3.2, Corollary 3.3 (`arXiv:2606.04178v1`):
+- Section 3.2, Corollary 3.3 (`arXiv:2606.04178v3`):
   `Papers.arxiv_2606_04178.IsThresholdGraph.isWellBurnable_of_isSplit`.
-- Section 3.2, component structure & Theorem 3.4 (`arXiv:2606.04178v1`, lines 296–314):
+- Section 3.2, component structure & Theorem 3.4 (`arXiv:2606.04178v3`, lines 296–314):
   `Papers.arxiv_2606_04178.IsSplit.eq_of_connectedComponent_nontrivial`,
   `Papers.arxiv_2606_04178.IsSplit.connected_induce_support`,
   `Papers.arxiv_2606_04178.isoInduceSupportSumBot`,

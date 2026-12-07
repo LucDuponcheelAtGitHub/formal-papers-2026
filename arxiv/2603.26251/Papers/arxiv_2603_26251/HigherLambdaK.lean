@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Jiangdong Ai, Yizhe Ji, Xiaopan Lian, Kun
    Yang, "Effect of edge-stretching on Steklov eigenvalues and sharp Steklov eigenvalue bounds
-   on leaf--boundary trees", arXiv:2603.26251v2, https://arxiv.org/abs/2603.26251. Original paper
+   on leaf--boundary trees", arXiv:2603.26251v1, https://arxiv.org/abs/2603.26251. Original paper
    copyright (c) 2026 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -24,7 +24,7 @@ import Mathlib.Combinatorics.SimpleGraph.DegreeSum
 # Upper Bound on Higher Steklov Eigenvalues for Leaf--Boundary Trees
 
 This module formalizes Section 2.5 (`final2.tex:661-714`) and the general higher-eigenvalue bound
-(Theorem 1.8, Eq. (9), `final2.tex:345-351, 661-714`) of `arXiv:2603.26251v2`: for every finite
+(Theorem 1.8, Eq. (9), `final2.tex:345-351, 661-714`) of `arXiv:2603.26251v1`: for every finite
 tree `T` on at least `3` vertices with leaf boundary `δΩ = T.leafFinset` of cardinality `ℓ`,
 maximum degree at most `D`, and index `1 ≤ k ≤ ℓ`,
 `T.steklovEigenvalue T.leafFinset k ≤ min 1 (16 * D * k / ℓ)`.

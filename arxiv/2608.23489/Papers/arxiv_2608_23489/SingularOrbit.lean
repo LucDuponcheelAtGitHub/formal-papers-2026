@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
 Adapted (AI-generated Lean 4 formalization) from: Zak Sattar, "Geometric desingularisation of
-the sharp-to-smooth travelling wave transition", arXiv:2608.23489 (v1),
+the sharp-to-smooth travelling wave transition", arXiv:2608.23489 (v2),
 https://arxiv.org/abs/2608.23489. Original paper copyright (c) 2026 Zak Sattar, licensed under
 CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
 Section 5 of https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -23,7 +23,7 @@ Construction of the singular orbit segments $\Gamma_3^-(\delta)$ and $\Gamma_3^+
 $K_3$, entry section $\Sigma_3^{\rm in}$ and transition matching $\kappa_{23}(P_2^{\rm out}) =
 P_3^{\rm in}$, and the complete matched singular heteroclinic orbit $\overline{\Gamma}$
 connecting $Q_1^-$ to $Q_3^+$ (Proposition 11) from Zak Sattar, *Geometric desingularisation of
-the sharp-to-smooth travelling wave transition* (`arXiv:2608.23489v1`, Sections 2.4–2.5).
+the sharp-to-smooth travelling wave transition* (`arXiv:2608.23489v2`, Sections 2.4–2.5).
 
 ## Main declarations
 

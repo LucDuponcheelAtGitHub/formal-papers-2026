@@ -54,43 +54,56 @@ Velho, and Tiago Novello, *Functional Gradient Descent with Adaptive Representat
 ## Source correspondence
 
 * `main.tex` (`arXiv:2606.16926v1`):
-  * Section 2:
+  * Section 2 (`main.tex:157–184`):
     `tendsto_right_slope_eq_lineDeriv`, `fderiv_apply_eq_inner_gradient`,
     `lineDeriv_eq_inner_gradient`, `eq_gradient_of_fderiv_eq_inner`,
     `existsUnique_functional_gradient`, `norm_fderiv_eq_norm_gradient`.
-  * Section 3.1:
+  * Section 3.1 (Assumptions 3.1–3.4 & 3.7, Lemma 3.5, Propositions 3.6 & 3.8, `main.tex:227–308`):
     `approxFGDStep`, `approxFGDIterates`, `IsExtendedFunctionalGradient`, `IsKSmooth`,
     `DescendsInBanach`, `IsGradientCompatible`, `sufficient_descent`, `hilbert_exact_step_descent`,
     `convergence_to_stationary_point_avg`, `convergence_to_stationary_point`,
     `not_convergence_to_stationary_point_at_boundary_eta`, `IsPolyakLojasiewicz`,
-    `pl_contraction_factor_nonneg`, `convergence_to_global_minimizer`.
-  * Section 3.2:
+    `pl_contraction_factor_nonneg`, `convergence_to_global_minimizer`,
+    `not_convergence_to_global_minimizer_without_hLower`.
+  * Section 3.2 (Lemma 3.9, Theorem 3.10, `main.tex:310–358`):
     `IsApproxErrorBound`, `eventually_approx_relErr_ratio_le`, `exists_approx_relErr_ratio_le`,
     `not_exists_approx_relErr_at_stationary_point`, `IsAdaptiveFGDTrace`, `adaptiveFGD_relErr_le`,
     `adaptiveFGD_stationary_convergence_tight`, `adaptiveFGD_stationary_convergence`,
     `adaptiveFGD_global_convergence_tight`, `adaptiveFGD_global_convergence`.
-  * Appendix A.1.1 (Function fitting on $L^2([0, 1]^2)$): `unitSquare`, `UnitSquareL2`,
-    `functionFittingLoss`, `hasGradientAt_functionFittingLoss`, `gradient_functionFittingLoss`,
-    `isKSmooth_functionFittingLoss`, `isPolyakLojasiewicz_functionFittingLoss`,
+  * Appendix A.1.1 (Proposition A.1, function fitting on $L^2([0, 1]^2)$, `main.tex:700–732`):
+    `unitSquare`, `UnitSquareL2`, `functionFittingLoss`, `hasGradientAt_functionFittingLoss`,
+    `gradient_functionFittingLoss`, `isKSmooth_functionFittingLoss`,
+    `isPolyakLojasiewicz_functionFittingLoss`,
     `unitSquareL2_adaptiveFGD_global_convergence_witness`.
 
 ## Formalization Notes
 
-Two minor boundary hypotheses omitted in the compiled statements of `arXiv:2606.16926v1` are made
-explicit and accompanied by counterexamples on $\mathcal{H} = \mathcal{B} = \mathbb{R}$ with
-$L(x) = \frac{1}{2} x^2$:
+Three statement-level boundary and domain conditions in Section 3 of `arXiv:2606.16926v1` are
+made explicit and paired with compiling counterexamples:
 
-1. **Strict step-size upper bound**: The statement
-   writes $\eta \le 2(\alpha - (\alpha + \beta)\epsilon) / (K(2\epsilon + 1))$, whereas its proof
-   and global convergence require strict inequality so that $r > 0$; at $\eta = 2$, $\epsilon = 0$,
-   $f_0 = 1$, exact iterates oscillate as $f_t = (-1)^t$ with $\lVert \nabla L(f_t) \rVert = 1$
-   (`not_convergence_to_stationary_point_at_boundary_eta`).
-2. **Non-stationary gradient in inner-loop termination**: When
-   $\nabla L(f) = 0$, $g_n = \frac{1}{n + 1} \to 0$ satisfies $U(g_n, 0) = \lvert g_n \rvert \to 0$
-   yet $\mathrm{RelErr}(g_n, 0) = 1$ for all $n$, and no $v$ satisfies
-   $(1 + \epsilon) U(v, 0) < \epsilon \lVert v \rVert$
+1. **Strict step-size upper bound** (Proposition 3.6, `main.tex:285`, and Theorem 3.10(ii),
+   `main.tex:349`): the statement writes
+   $\eta \le 2(\alpha - (\alpha + \beta)\epsilon) / (K(2\epsilon + 1))$, whereas its proof
+   (`main.tex:625–635`) and Proposition 3.8 (`main.tex:303`) require strict inequality so that
+   $r > 0$; on $\mathcal{H} = \mathcal{B} = \mathbb{R}$ with $L(x) = \frac{1}{2}x^2$, at
+   $\eta = 2$, $\epsilon = 0$, $f_0 = 1$, exact iterates oscillate as $f_t = (-1)^t$ with
+   $\lVert \nabla L(f_t) \rVert = 1$ (`not_convergence_to_stationary_point_at_boundary_eta`).
+2. **Non-stationary gradient in inner-loop termination** (Lemma 3.9, `main.tex:324–332`, and
+   Algorithm 1, `main.tex:199`): when $\nabla L(f) = 0$, $g_n = \frac{1}{n + 1} \to 0$ satisfies
+   $U(g_n, 0) = \lvert g_n \rvert \to 0$ yet $\mathrm{RelErr}(g_n, 0) = 1$ for all $n$, and no $v$
+   satisfies $(1 + \epsilon) U(v, 0) < \epsilon \lVert v \rVert$
    (`not_exists_approx_relErr_at_stationary_point`); assuming $\nabla L(f) \neq 0$ restores both
    bounds (`exists_approx_relErr_ratio_le`).
+3. **Global lower bound by $L^\star = \inf_{f' \in \mathcal{H}} L(f')$ in Polyak–Łojasiewicz
+   convergence** (Proposition 3.8, `main.tex:301–308`, and Theorem 3.10(iii), `main.tex:352–356`):
+   Proposition 3.8 inherits from Proposition 3.6 (`main.tex:282`) the assumption that the extended
+   loss $L : \mathcal{B} \to \mathbb{R}$ is lower bounded by $L^\star$, which in Assumption 3.7
+   (`main.tex:296`) is $L^\star = \inf_{f' \in \mathcal{H}} L(f')$. When
+   $\mathcal{H} \subsetneq \mathcal{B}$, `IsPolyakLojasiewicz` alone does not imply
+   $\forall f \in \mathcal{B},\, L^\star \le L(f)$; `hLower` makes this inherited hypothesis
+   explicit and is required for non-negativity of the contraction factor
+   $1 - 2\eta\beta^{-2}\mu r$ (`pl_contraction_factor_nonneg`,
+   `not_convergence_to_global_minimizer_without_hLower`).
 -/
 
 public section
@@ -191,73 +204,82 @@ theorem isExtendedFunctionalGradient_def (ι : H → B) (L_H : H → ℝ) (L : B
         (∀ f : H, gradExt (ι f) = ι (gradient L_H f))) := by rfl
 
 /-- Equivalence characterization of `IsExtendedFunctionalGradient`. -/
-@[simp, grind =]
+@[grind =]
 theorem isExtendedFunctionalGradient_iff {ι : H → B} {L_H : H → ℝ} {L : B → ℝ}
     {gradExt : B → B} :
     IsExtendedFunctionalGradient ι L_H L gradExt ↔
       Differentiable ℝ L ∧ (∀ f : H, L (ι f) = L_H f) ∧
         (∀ f : H, gradExt (ι f) = ι (gradient L_H f)) := by rfl
 
-/-- Smoothness with constant `K` on `B`:
+/-- Smoothness with constant `K` on `B`: `Differentiable ℝ L` and
 `∀ f f', L f ≤ L f' + fderiv ℝ L f' (f - f') + (K / 2) * ‖f - f'‖ ^ 2`. -/
 def IsKSmooth (L : B → ℝ) (K : ℝ) : Prop :=
-  ∀ f f' : B, L f ≤ L f' + fderiv ℝ L f' (f - f') + (K / 2) * ‖f - f'‖ ^ 2
+  Differentiable ℝ L ∧ ∀ f f' : B, L f ≤ L f' + fderiv ℝ L f' (f - f') + (K / 2) * ‖f - f'‖ ^ 2
 
 /-- Definitional unfolding of `IsKSmooth`. -/
 theorem isKSmooth_def (L : B → ℝ) (K : ℝ) :
-    IsKSmooth L K = ∀ f f' : B, L f ≤ L f' + fderiv ℝ L f' (f - f') + (K / 2) * ‖f - f'‖ ^ 2 := by
+    IsKSmooth L K =
+      (Differentiable ℝ L ∧
+        ∀ f f' : B, L f ≤ L f' + fderiv ℝ L f' (f - f') + (K / 2) * ‖f - f'‖ ^ 2) := by
   rfl
 
 /-- Equivalence characterization of `IsKSmooth`. -/
-@[simp, grind =]
+@[grind =]
 theorem isKSmooth_iff {L : B → ℝ} {K : ℝ} :
-    IsKSmooth L K ↔ ∀ f f' : B, L f ≤ L f' + fderiv ℝ L f' (f - f') + (K / 2) * ‖f - f'‖ ^ 2 := by
+    IsKSmooth L K ↔
+      Differentiable ℝ L ∧
+        ∀ f f' : B, L f ≤ L f' + fderiv ℝ L f' (f - f') + (K / 2) * ‖f - f'‖ ^ 2 := by
   rfl
 
 /-- Formulation of `IsKSmooth` via `lineDeriv` for Fréchet-differentiable `L : B → ℝ`. -/
 theorem isKSmooth_iff_lineDeriv {L : B → ℝ} {K : ℝ} (hL : Differentiable ℝ L) :
     IsKSmooth L K ↔
       ∀ f f' : B, L f ≤ L f' + lineDeriv ℝ L f' (f - f') + (K / 2) * ‖f - f'‖ ^ 2 := by
-  simp only [isKSmooth_iff]
+  rw [isKSmooth_iff, and_iff_right hL]
   exact forall_congr' fun f ↦ forall_congr' fun f' ↦ by rw [(hL f').lineDeriv_eq_fderiv]
 
-/-- Banach descent (`H` descends in `B`) with `α > 0`:
+/-- Banach descent (`H` descends in `B`) with `α > 0`: `Differentiable ℝ L`, `0 < α`, and
 `∀ f : B, α * ‖gradExt f‖ ^ 2 ≤ fderiv ℝ L f (gradExt f)`. -/
 def DescendsInBanach (L : B → ℝ) (gradExt : B → B) (α : ℝ) : Prop :=
-  0 < α ∧ ∀ f : B, α * ‖gradExt f‖ ^ 2 ≤ fderiv ℝ L f (gradExt f)
+  Differentiable ℝ L ∧ 0 < α ∧ ∀ f : B, α * ‖gradExt f‖ ^ 2 ≤ fderiv ℝ L f (gradExt f)
 
 /-- Definitional unfolding of `DescendsInBanach`. -/
 theorem descendsInBanach_def (L : B → ℝ) (gradExt : B → B) (α : ℝ) :
     DescendsInBanach L gradExt α =
-      (0 < α ∧ ∀ f : B, α * ‖gradExt f‖ ^ 2 ≤ fderiv ℝ L f (gradExt f)) := by rfl
+      (Differentiable ℝ L ∧ 0 < α ∧
+        ∀ f : B, α * ‖gradExt f‖ ^ 2 ≤ fderiv ℝ L f (gradExt f)) := by rfl
 
 /-- Equivalence characterization of `DescendsInBanach`. -/
-@[simp, grind =]
+@[grind =]
 theorem descendsInBanach_iff {L : B → ℝ} {gradExt : B → B} {α : ℝ} :
     DescendsInBanach L gradExt α ↔
-      0 < α ∧ ∀ f : B, α * ‖gradExt f‖ ^ 2 ≤ fderiv ℝ L f (gradExt f) := by rfl
+      Differentiable ℝ L ∧ 0 < α ∧
+        ∀ f : B, α * ‖gradExt f‖ ^ 2 ≤ fderiv ℝ L f (gradExt f) := by rfl
 
 /-- Formulation of `DescendsInBanach` via `lineDeriv` for Fréchet-differentiable `L : B → ℝ`. -/
 theorem descendsInBanach_iff_lineDeriv {L : B → ℝ} {gradExt : B → B} {α : ℝ}
     (hL : Differentiable ℝ L) :
     DescendsInBanach L gradExt α ↔
       0 < α ∧ ∀ f : B, α * ‖gradExt f‖ ^ 2 ≤ lineDeriv ℝ L f (gradExt f) := by
-  simp only [descendsInBanach_iff]
+  rw [descendsInBanach_iff, and_iff_right hL]
   exact and_congr_right' <| forall_congr' fun f ↦ by rw [(hL f).lineDeriv_eq_fderiv]
 
-/-- Gradient compatibility with `β > 0`: `∀ f : B, ‖fderiv ℝ L f‖ ≤ β * ‖gradExt f‖`. -/
+/-- Gradient compatibility with `β > 0`: `Differentiable ℝ L`, `0 < β`, and
+`∀ f : B, ‖fderiv ℝ L f‖ ≤ β * ‖gradExt f‖`. -/
 def IsGradientCompatible (L : B → ℝ) (gradExt : B → B) (β : ℝ) : Prop :=
-  0 < β ∧ ∀ f : B, ‖fderiv ℝ L f‖ ≤ β * ‖gradExt f‖
+  Differentiable ℝ L ∧ 0 < β ∧ ∀ f : B, ‖fderiv ℝ L f‖ ≤ β * ‖gradExt f‖
 
 /-- Definitional unfolding of `IsGradientCompatible`. -/
 theorem isGradientCompatible_def (L : B → ℝ) (gradExt : B → B) (β : ℝ) :
-    IsGradientCompatible L gradExt β = (0 < β ∧ ∀ f : B, ‖fderiv ℝ L f‖ ≤ β * ‖gradExt f‖) := by
+    IsGradientCompatible L gradExt β =
+      (Differentiable ℝ L ∧ 0 < β ∧ ∀ f : B, ‖fderiv ℝ L f‖ ≤ β * ‖gradExt f‖) := by
   rfl
 
 /-- Equivalence characterization of `IsGradientCompatible`. -/
-@[simp, grind =]
+@[grind =]
 theorem isGradientCompatible_iff {L : B → ℝ} {gradExt : B → B} {β : ℝ} :
-    IsGradientCompatible L gradExt β ↔ 0 < β ∧ ∀ f : B, ‖fderiv ℝ L f‖ ≤ β * ‖gradExt f‖ := by
+    IsGradientCompatible L gradExt β ↔
+      Differentiable ℝ L ∧ 0 < β ∧ ∀ f : B, ‖fderiv ℝ L f‖ ≤ β * ‖gradExt f‖ := by
   rfl
 
 /-- Trivial self-extension `IsExtendedFunctionalGradient id L L (gradient L)` when `B = H`. -/
@@ -265,12 +287,14 @@ theorem isExtendedFunctionalGradient_id {L : H → ℝ} (hL : Differentiable ℝ
     IsExtendedFunctionalGradient id L L (gradient L) := ⟨hL, fun _ ↦ rfl, fun _ ↦ rfl⟩
 
 /-- Hilbert self-descent `DescendsInBanach L (gradient L) 1` on `H`. -/
-theorem descendsInBanach_gradient (L : H → ℝ) : DescendsInBanach L (gradient L) 1 :=
-  ⟨zero_lt_one, fun f ↦ by rw [one_mul, ← inner_gradient_left, real_inner_self_eq_norm_sq]⟩
+theorem descendsInBanach_gradient {L : H → ℝ} (hL : Differentiable ℝ L) :
+    DescendsInBanach L (gradient L) 1 :=
+  ⟨hL, zero_lt_one, fun f ↦ by rw [one_mul, ← inner_gradient_left, real_inner_self_eq_norm_sq]⟩
 
 /-- Hilbert gradient self-compatibility `IsGradientCompatible L (gradient L) 1` on `H`. -/
-theorem isGradientCompatible_gradient (L : H → ℝ) : IsGradientCompatible L (gradient L) 1 :=
-  ⟨zero_lt_one, fun f ↦ by rw [one_mul, norm_fderiv_eq_norm_gradient]⟩
+theorem isGradientCompatible_gradient {L : H → ℝ} (hL : Differentiable ℝ L) :
+    IsGradientCompatible L (gradient L) 1 :=
+  ⟨hL, zero_lt_one, fun f ↦ by rw [one_mul, norm_fderiv_eq_norm_gradient]⟩
 
 end Assumptions
 
@@ -383,7 +407,7 @@ theorem sufficient_descent {L : B → ℝ} {gradExt : B → B} {K α β η : ℝ
       have : q ≤ 1 := hq_le_ratio.trans (by rw [div_le_one h1r_pos]; linarith)
       nlinarith
     have hStepSmooth : L (f - η • g) ≤ L f - η * fderiv ℝ L f g + (K * η ^ 2 / 2) * ‖g‖ ^ 2 := by
-      have h1 := hSmooth (f - η • g) f
+      have h1 := hSmooth.2 (f - η • g) f
       rw [sub_right_comm f (η • g) f |>.trans (by simp : f - f - η • g = -(η • g)),
         map_neg, map_smul, smul_eq_mul, norm_neg, norm_smul, Real.norm_of_nonneg hη.le,
         mul_pow] at h1
@@ -391,10 +415,10 @@ theorem sufficient_descent {L : B → ℝ} {gradExt : B → B} {K α β η : ℝ
     have hg_decomp : g = u - e := (sub_sub_cancel u g).symm
     have hCompat_e : fderiv ℝ L f e ≤ β * ‖u‖ * ‖e‖ :=
       (le_abs_self _).trans <| (ContinuousLinearMap.le_opNorm (fderiv ℝ L f) e).trans <|
-        mul_le_mul_of_nonneg_right (hCompat.2 f) (norm_nonneg e)
+        mul_le_mul_of_nonneg_right (hCompat.2.2 f) (norm_nonneg e)
     have hQuad : -η * fderiv ℝ L f g + (K * η ^ 2 / 2) * ‖g‖ ^ 2 ≤
         -η * α * ‖u‖ ^ 2 + η * β * ‖u‖ * ‖e‖ + (K * η ^ 2 / 2) * (‖u‖ + ‖e‖) ^ 2 := by
-      have h1 := mul_le_mul_of_nonpos_left (hDesc.2 f) (by linarith : -η ≤ 0)
+      have h1 := mul_le_mul_of_nonpos_left (hDesc.2.2 f) (by linarith : -η ≤ 0)
       have h2 := mul_le_mul_of_nonneg_left hCompat_e hη.le
       have h3 := mul_le_mul_of_nonneg_left
         (pow_le_pow_left₀ (norm_nonneg g) (hg_decomp ▸ norm_sub_le u e) 2)
@@ -408,7 +432,7 @@ theorem sufficient_descent {L : B → ℝ} {gradExt : B → B} {K α β η : ℝ
       rw [he_eq_qu]; ring
     have hCoeff :
         (β + K * η) * q + (K * η / 2) * q ^ 2 ≤ (β + (3 / 2) * K * η) * (r / (1 - r)) := by
-      have hβ := hCompat.1
+      have hβ := hCompat.2.1
       have h1 : (β + K * η) * q + (K * η / 2) * q ^ 2 ≤ (β + (3 / 2) * K * η) * q := by
         linarith [mul_le_mul_of_nonneg_left hq_sq_le (by positivity : 0 ≤ K * η / 2)]
       exact h1.trans (mul_le_mul_of_nonneg_left hq_le_ratio (by positivity))
@@ -426,15 +450,15 @@ theorem hilbert_exact_step_descent {L : H → ℝ} {K η : ℝ} (hSmooth : IsKSm
     L (f - η • gradient L f) ≤ L f - (η / 2) * ‖gradient L f‖ ^ 2 := by
   have hη : 0 < η := by rw [hη_eq]; positivity
   have hRel : relErr (gradient L f) (gradient L f) ≤ ENNReal.ofReal (1 / 2) := by simp
-  have hDesc := sufficient_descent hSmooth hK.le (descendsInBanach_gradient L)
-    (isGradientCompatible_gradient L) hη hRel
+  have hDesc := sufficient_descent hSmooth hK.le (descendsInBanach_gradient hSmooth.1)
+    (isGradientCompatible_gradient hSmooth.1) hη hRel
   rw [approxFGDStep_apply, relErr_self, ENNReal.toReal_zero, zero_div, mul_zero, sub_zero] at hDesc
   have hKη : K * η = 1 := by rw [hη_eq]; exact mul_one_div_cancel hK.ne'
   exact hDesc.trans_eq (by rw [hKη]; ring)
 
 end SufficientDescent
 
-/-! ### Proposition 3.6: Convergence to a stationary point & Erratum 1 -/
+/-! ### Proposition 3.6: Convergence to a stationary point and strict step-size bound -/
 
 section StationaryConvergence
 
@@ -487,7 +511,7 @@ private theorem single_step_descent_of_relErr_le {L : B → ℝ} {gradExt : B �
   have hStep := sufficient_descent hSmooth hK hDesc hCompat hη₀
     (hRel.trans (ENNReal.ofReal_le_ofReal hε_half))
   rw [← descentRate_def α β K η (relErr g (gradExt f)).toReal] at hStep
-  have hd_le := descentRate_antitone_eps (α := α) hCompat.1 hK hη₀
+  have hd_le := descentRate_antitone_eps (α := α) hCompat.2.1 hK hη₀
     (toReal_relErr_le_of_le_ofReal hε₀ hRel) hε1
   have hηNorm : 0 ≤ η * ‖gradExt f‖ ^ 2 := by positivity
   nlinarith
@@ -574,11 +598,12 @@ private theorem differentiable_quadraticLoss : Differentiable ℝ quadraticLoss 
 private theorem gradient_quadraticLoss (x : ℝ) : gradient quadraticLoss x = x :=
   (hasGradientAt_quadraticLoss x).gradient
 
-private theorem isKSmooth_quadraticLoss : IsKSmooth quadraticLoss 1 := fun x y ↦ by
-  rw [quadraticLoss_def, quadraticLoss_def, fderiv_apply_eq_inner_gradient, gradient_quadraticLoss,
-    real_inner_eq_re_inner, RCLike.inner_apply, conj_trivial, RCLike.re_to_real, Real.norm_eq_abs,
-    sq_abs]
-  linarith
+private theorem isKSmooth_quadraticLoss : IsKSmooth quadraticLoss 1 :=
+  ⟨differentiable_quadraticLoss, fun x y ↦ by
+    rw [quadraticLoss_def, quadraticLoss_def, fderiv_apply_eq_inner_gradient,
+      gradient_quadraticLoss, real_inner_eq_re_inner, RCLike.inner_apply, conj_trivial,
+      RCLike.re_to_real, Real.norm_eq_abs, sq_abs]
+    linarith⟩
 
 /-- Boundary step-size counterexample on `ℝ` (`quadraticLoss`, `K = α = β = 1`, `L_star = 0`,
 `ε = 0`, `f₀ = 1`): at `η = 2`, exact gradient iterates oscillate as `(-1) ^ t` with constant
@@ -603,7 +628,8 @@ theorem not_convergence_to_stationary_point_at_boundary_eta :
     | zero => simp
     | succ t ih => rw [approxFGDIterates_succ, approxFGDStep_apply, ih, pow_succ]; dsimp [g]; ring
   refine ⟨isExtendedFunctionalGradient_id differentiable_quadraticLoss, isKSmooth_quadraticLoss,
-    descendsInBanach_gradient quadraticLoss, isGradientCompatible_gradient quadraticLoss,
+    descendsInBanach_gradient differentiable_quadraticLoss,
+    isGradientCompatible_gradient differentiable_quadraticLoss,
     fun x ↦ by rw [quadraticLoss_def]; positivity,
     fun t ↦ by rw [hIter t, gradient_quadraticLoss]; simp [g],
     by norm_num, by simp [descentRate_def], fun r hr ↦ ⟨Nat.floor (1 / (4 * r)) + 1,
@@ -627,23 +653,23 @@ section GlobalConvergence
 variable {H B : Type*} [NormedAddCommGroup B] [NormedSpace ℝ B]
 
 /-- Polyak–Łojasiewicz condition with `μ > 0` for `L : B → ℝ` over `ι : H → B`:
-`BddBelow (Set.range (L ∘ ι))` and `∀ f, L f - sInf (Set.range (L ∘ ι)) ≤ (1 / (2 * μ)) * ‖D L f‖²`.
--/
+`Differentiable ℝ L`, `Nonempty H`, `0 < μ`, `BddBelow (Set.range (L ∘ ι))`, and
+`∀ f, L f - sInf (Set.range (L ∘ ι)) ≤ (1 / (2 * μ)) * ‖D L f‖²`. -/
 def IsPolyakLojasiewicz (ι : H → B) (L : B → ℝ) (μ : ℝ) : Prop :=
-  0 < μ ∧ BddBelow (Set.range (L ∘ ι)) ∧
+  Differentiable ℝ L ∧ Nonempty H ∧ 0 < μ ∧ BddBelow (Set.range (L ∘ ι)) ∧
     ∀ f : B, L f - sInf (Set.range (L ∘ ι)) ≤ (1 / (2 * μ)) * ‖fderiv ℝ L f‖ ^ 2
 
 /-- Definitional unfolding of `IsPolyakLojasiewicz`. -/
 theorem isPolyakLojasiewicz_def (ι : H → B) (L : B → ℝ) (μ : ℝ) :
     IsPolyakLojasiewicz ι L μ =
-      (0 < μ ∧ BddBelow (Set.range (L ∘ ι)) ∧
+      (Differentiable ℝ L ∧ Nonempty H ∧ 0 < μ ∧ BddBelow (Set.range (L ∘ ι)) ∧
         ∀ f : B, L f - sInf (Set.range (L ∘ ι)) ≤ (1 / (2 * μ)) * ‖fderiv ℝ L f‖ ^ 2) := by rfl
 
 /-- Equivalence characterization of `IsPolyakLojasiewicz`. -/
-@[simp, grind =]
+@[grind =]
 theorem isPolyakLojasiewicz_iff {ι : H → B} {L : B → ℝ} {μ : ℝ} :
     IsPolyakLojasiewicz ι L μ ↔
-      0 < μ ∧ BddBelow (Set.range (L ∘ ι)) ∧
+      Differentiable ℝ L ∧ Nonempty H ∧ 0 < μ ∧ BddBelow (Set.range (L ∘ ι)) ∧
         ∀ f : B, L f - sInf (Set.range (L ∘ ι)) ≤ (1 / (2 * μ)) * ‖fderiv ℝ L f‖ ^ 2 := by rfl
 
 private theorem single_step_pl_contraction {ι : H → B} {L : B → ℝ} {gradExt : B → B}
@@ -662,13 +688,13 @@ private theorem single_step_pl_contraction {ι : H → B} {L : B → ℝ} {gradE
   have hr_pos : 0 < r := (descentRate_pos_iff hε₀ hε_half hK).mpr hη
   have hStep := single_step_descent_of_relErr_le hSmooth hK.le hDesc hCompat hη₀ hε₀
     hε_half.le (by linarith) hRel
-  have hβ_pos : 0 < β := hCompat.1
+  have hβ_pos : 0 < β := hCompat.2.1
   have hDualSq : β⁻¹ ^ 2 * ‖fderiv ℝ L f‖ ^ 2 ≤ ‖gradExt f‖ ^ 2 := by
-    have hDual : β⁻¹ * ‖fderiv ℝ L f‖ ≤ ‖gradExt f‖ := (inv_mul_le_iff₀ hβ_pos).mpr (hCompat.2 f)
+    have hDual : β⁻¹ * ‖fderiv ℝ L f‖ ≤ ‖gradExt f‖ := (inv_mul_le_iff₀ hβ_pos).mpr (hCompat.2.2 f)
     simpa only [mul_pow] using pow_le_pow_left₀ (by positivity) hDual 2
-  have hμ_pos : 0 < μ := hPL.1
+  have hμ_pos : 0 < μ := hPL.2.2.1
   have hPL_f : 2 * μ * (L f - L_star) ≤ ‖fderiv ℝ L f‖ ^ 2 := by
-    have h1 := hPL.2.2 f; rwa [one_div, ← div_eq_inv_mul, le_div_iff₀' (by positivity)] at h1
+    have h1 := hPL.2.2.2.2 f; rwa [one_div, ← div_eq_inv_mul, le_div_iff₀' (by positivity)] at h1
   have hChain : 2 * η * β⁻¹ ^ 2 * μ * r * (L f - L_star) ≤ η * r * ‖gradExt f‖ ^ 2 := calc
     2 * η * β⁻¹ ^ 2 * μ * r * (L f - L_star)
       = (η * r * β⁻¹ ^ 2) * (2 * μ * (L f - L_star)) := by ring
@@ -691,14 +717,14 @@ theorem pl_contraction_factor_nonneg {ι : H → B} {L : B → ℝ} {gradExt : B
     μ ≤ K ∧ α ≤ β ∧ 0 ≤ 1 - 2 * η * β⁻¹ ^ 2 * μ * descentRate α β K η ε := by
   set L_star : ℝ := sInf (Set.range (L ∘ ι))
   have hSubPos : 0 < L f₀ - L_star := sub_pos.mpr hf₀
-  have hμ_pos : 0 < μ := hPL.1
-  have hβ_pos : 0 < β := hCompat.1
+  have hμ_pos : 0 < μ := hPL.2.2.1
+  have hβ_pos : 0 < β := hCompat.2.1
   have hContrNonneg : 0 ≤ 1 - 2 * η * β⁻¹ ^ 2 * μ * descentRate α β K η ε := by
     have hRel0 : relErr (gradExt f₀) (gradExt f₀) ≤ ENNReal.ofReal ε := by simp
     have h1 := single_step_pl_contraction hSmooth hK hDesc hCompat hPL hε₀ hε hη₀ hη hRel0
     exact nonneg_of_mul_nonneg_left
       ((sub_nonneg.mpr (hLower (approxFGDStep η f₀ (gradExt f₀)))).trans h1) hSubPos
-  have hPL₀ : L f₀ - L_star ≤ (1 / (2 * μ)) * ‖fderiv ℝ L f₀‖ ^ 2 := hPL.2.2 f₀
+  have hPL₀ : L f₀ - L_star ≤ (1 / (2 * μ)) * ‖fderiv ℝ L f₀‖ ^ 2 := hPL.2.2.2.2 f₀
   have hFderivSqPos : 0 < ‖fderiv ℝ L f₀‖ ^ 2 := by
     have h1 := hPL₀; rw [one_div, ← div_eq_inv_mul, le_div_iff₀' (by positivity)] at h1
     exact (by positivity : 0 < 2 * μ * (L f₀ - L_star)).trans_le h1
@@ -707,11 +733,11 @@ theorem pl_contraction_factor_nonneg {ι : H → B} {L : B → ℝ} {gradExt : B
     rw [le_antisymm hle (norm_nonneg _), zero_pow two_ne_zero] at hFderivSqPos
     exact lt_irrefl 0 hFderivSqPos
   have hGradPos : 0 < ‖gradExt f₀‖ :=
-    pos_of_mul_pos_right (hFderivPos.trans_le (hCompat.2 f₀)) hβ_pos.le
+    pos_of_mul_pos_right (hFderivPos.trans_le (hCompat.2.2 f₀)) hβ_pos.le
   have hα_le_β : α ≤ β := le_of_mul_le_mul_right
-    ((hDesc.2 f₀).trans <| (le_abs_self _).trans <|
+    ((hDesc.2.2 f₀).trans <| (le_abs_self _).trans <|
       (ContinuousLinearMap.le_opNorm (fderiv ℝ L f₀) (gradExt f₀)).trans <|
-        (mul_le_mul_of_nonneg_right (hCompat.2 f₀) hGradPos.le).trans_eq (by ring))
+        (mul_le_mul_of_nonneg_right (hCompat.2.2 f₀) hGradPos.le).trans_eq (by ring))
     (pow_pos hGradPos 2)
   have hOpBound : ‖fderiv ℝ L f₀‖ ≤ Real.sqrt (2 * K * (L f₀ - L_star)) := by
     refine ContinuousLinearMap.opNorm_le_bound (fderiv ℝ L f₀) (Real.sqrt_nonneg _) fun v ↦ ?_
@@ -720,7 +746,7 @@ theorem pl_contraction_factor_nonneg {ι : H → B} {L : B → ℝ} {gradExt : B
     · have hv_sq_pos : 0 < ‖v‖ ^ 2 := pow_pos (norm_pos_iff.mpr hv) 2
       set φv : ℝ := fderiv ℝ L f₀ v
       set s : ℝ := -φv / (K * ‖v‖ ^ 2)
-      have hSm := hSmooth (f₀ + s • v) f₀
+      have hSm := hSmooth.2 (f₀ + s • v) f₀
       rw [add_sub_cancel_left, map_smul, smul_eq_mul, norm_smul, Real.norm_eq_abs, mul_pow,
         sq_abs] at hSm
       change L (f₀ + s • v) ≤ L f₀ + s * φv + K / 2 * (s ^ 2 * ‖v‖ ^ 2) at hSm
@@ -794,9 +820,88 @@ theorem convergence_to_global_minimizer {ι : H → B} {L : B → ℝ} {gradExt 
         exact hLe.trans (ih ht_lt.le)
     rw [le_antisymm ((hMono T le_rfl).trans_eq hf₀_eq) (hLower _), hf₀_eq, sub_self, mul_zero]
 
+/-- Counterexample showing that when `H` is strictly smaller than `B` (`EuclideanSpace ℝ (Fin 0)`
+embedded at `0` in `ℝ`), dropping the lower-bound hypothesis
+`∀ f : B, sInf (Set.range (L ∘ ι)) ≤ L f` falsifies both `convergence_to_global_minimizer` and
+`pl_contraction_factor_nonneg`: on `L(x) = -(1 / 2) * x ^ 2` with `gradExt(x) = -x`,
+`K = α = β = 1`, `μ = 1000`, `ε = 0`, `η = 1`, `f₀ = 1`, and `T = 2`, all other hypotheses
+hold while the contraction inequality fails. -/
+theorem not_convergence_to_global_minimizer_without_hLower :
+    let ι : EuclideanSpace ℝ (Fin 0) → ℝ := fun _ ↦ 0
+    let L_H : EuclideanSpace ℝ (Fin 0) → ℝ := fun _ ↦ 0
+    let L : ℝ → ℝ := fun x ↦ -(1 / 2) * x ^ 2
+    let gradExt : ℝ → ℝ := fun x ↦ -x
+    let g : ℕ → ℝ := fun t ↦ -(2 : ℝ) ^ t
+    Set.range ι ≠ Set.univ ∧
+      IsExtendedFunctionalGradient ι L_H L gradExt ∧
+      IsKSmooth L 1 ∧
+      DescendsInBanach L gradExt 1 ∧
+      IsGradientCompatible L gradExt 1 ∧
+      IsPolyakLojasiewicz ι L 1000 ∧
+      (∀ t < 2, relErr (g t) (gradExt (approxFGDIterates 1 1 g t)) ≤ ENNReal.ofReal 0) ∧
+      ¬ (L (approxFGDIterates 1 1 g 2) - sInf (Set.range (L ∘ ι)) ≤
+        (1 - 2 * (1 : ℝ) * (1 : ℝ)⁻¹ ^ 2 * 1000 * descentRate 1 1 1 1 0) ^ 2 *
+          (L 1 - sInf (Set.range (L ∘ ι)))) := by
+  intro ι L_H L gradExt g
+  have hDeriv : ∀ x : ℝ, HasDerivAt L (-x) x := fun x ↦ by
+    have h1 : HasDerivAt (fun y : ℝ ↦ -(1 / 2 : ℝ) * (y * y))
+        (-(1 / 2 : ℝ) * (1 * x + x * 1)) x :=
+      ((hasDerivAt_id' x).mul (hasDerivAt_id' x)).const_mul (-(1 / 2 : ℝ))
+    have hEq : (fun y : ℝ ↦ -(1 / 2 : ℝ) * (y * y)) = L := by
+      ext y; dsimp [L]; ring
+    rw [hEq] at h1
+    exact h1.congr_deriv (by ring)
+  have hDiffL : Differentiable ℝ L := fun x ↦ (hDeriv x).differentiableAt
+  have hFderivL : ∀ x v : ℝ, fderiv ℝ L x v = (-x) * v := fun x v ↦ by
+    rw [fderiv_eq_smul_deriv, smul_eq_mul, (hDeriv x).deriv, mul_comm]
+  have hOpNormL : ∀ x : ℝ, ‖fderiv ℝ L x‖ = ‖gradExt x‖ := fun x ↦ by
+    refine le_antisymm ?_ ?_
+    · refine ContinuousLinearMap.opNorm_le_bound _ (norm_nonneg _) fun v ↦ ?_
+      rw [hFderivL x v, Real.norm_eq_abs, abs_mul]; rfl
+    · have h1 := ContinuousLinearMap.le_opNorm (fderiv ℝ L x) 1
+      simpa [hFderivL x 1, gradExt, Real.norm_eq_abs] using h1
+  have hRangeInf : sInf (Set.range (L ∘ ι)) = 0 := by
+    have hSet : Set.range (L ∘ ι) = {(0 : ℝ)} := by
+      ext y; simp [ι, L, eq_comm]
+    rw [hSet, csInf_singleton]
+  have hIter : ∀ t : ℕ, approxFGDIterates 1 (1 : ℝ) g t = (2 : ℝ) ^ t := fun t ↦ by
+    induction t with
+    | zero => simp
+    | succ t ih =>
+      rw [approxFGDIterates_succ, approxFGDStep_apply, ih, pow_succ]
+      dsimp [g]; ring
+  refine ⟨fun hEq ↦ by
+    have hMem : (1 : ℝ) ∈ Set.range ι := hEq ▸ Set.mem_univ 1
+    obtain ⟨_, hx⟩ := hMem; norm_num [ι] at hx, ?_, ?_, ?_, ?_, ?_, ?_, ?_⟩
+  · refine ⟨hDiffL, fun f ↦ by simp [ι, L_H, L], fun f ↦ ?_⟩
+    have hG0 : gradient L_H f = 0 := by
+      apply ext_inner_right ℝ; intro v
+      rw [← fderiv_apply_eq_inner_gradient, fderiv_const_apply, zero_apply, inner_zero_left]
+    simp [ι, gradExt, hG0]
+  · refine ⟨hDiffL, fun x y ↦ ?_⟩
+    rw [hFderivL y (x - y), Real.norm_eq_abs, sq_abs]
+    dsimp [L]; linarith [sq_nonneg (x - y)]
+  · refine ⟨hDiffL, zero_lt_one, fun x ↦ ?_⟩
+    rw [one_mul, hFderivL x (gradExt x)]
+    dsimp [gradExt]; rw [sq_abs]; linarith
+  · exact ⟨hDiffL, zero_lt_one, fun x ↦ by rw [one_mul, hOpNormL x]⟩
+  · refine ⟨hDiffL, inferInstance, by norm_num, ⟨0, ?_⟩, fun x ↦ ?_⟩
+    · rintro _ ⟨y, rfl⟩; simp [ι, L]
+    · rw [hRangeInf, sub_zero, hOpNormL x]
+      have h1 : 0 ≤ (1 / (2 * 1000 : ℝ)) * ‖gradExt x‖ ^ 2 := by positivity
+      have h2 : L x ≤ 0 := by dsimp [L]; nlinarith [sq_nonneg x]
+      linarith
+  · intro t _
+    rw [hIter t]
+    have hEq : gradExt ((2 : ℝ) ^ t) = g t := rfl
+    rw [hEq, relErr_self]
+    exact zero_le
+  · rw [hIter 2, hRangeInf, sub_zero, sub_zero]
+    norm_num [L, descentRate_def]
+
 end GlobalConvergence
 
-/-! ### Section 3.2: Adaptive gradient representations, Lemma 3.9, Erratum 2 & Theorem 3.10 -/
+/-! ### Section 3.2: Adaptive gradient representations, Lemma 3.9 & Theorem 3.10 -/
 
 section ApproxErrorBound
 
@@ -967,7 +1072,7 @@ theorem adaptiveFGD_stationary_convergence_tight {L : B → ℝ} {gradExt : B �
       (Finset.range T).inf' (Finset.nonempty_range_iff.mpr hT.ne')
           (fun t ↦ ‖gradExt (f t)‖ ^ 2) ≤
         (L f₀ - L_star) / ((T : ℝ) * η * descentRate α β K η (ε / (1 + ε))) := by
-  obtain ⟨hε'₀, hε'_min, hη'⟩ := eps_div_one_add_params hK hDesc.1 hCompat.1 hε hε_ab hη
+  obtain ⟨hε'₀, hε'_min, hη'⟩ := eps_div_one_add_params hK hDesc.2.1 hCompat.2.1 hε hε_ab hη
   obtain ⟨hr_pos, hConv⟩ := convergence_to_stationary_point hSmooth hK hDesc hCompat hLower hT
     hε'₀ hε'_min hη₀ hη' (trace_relErr_iterates hTrace hε le_rfl)
   refine ⟨hr_pos, ?_⟩
@@ -1008,7 +1113,7 @@ theorem adaptiveFGD_global_convergence_tight {ι : H → B} {L : B → ℝ} {gra
     L (f T) - sInf (Set.range (L ∘ ι)) ≤
       (1 - 2 * η * β⁻¹ ^ 2 * μ * descentRate α β K η (ε / (1 + ε))) ^ T *
         (L f₀ - sInf (Set.range (L ∘ ι))) := by
-  obtain ⟨hε'₀, hε'_min, hη'⟩ := eps_div_one_add_params hK hDesc.1 hCompat.1 hε hε_ab hη
+  obtain ⟨hε'₀, hε'_min, hη'⟩ := eps_div_one_add_params hK hDesc.2.1 hCompat.2.1 hε hε_ab hη
   rw [hTrace.f_eq_approxFGDIterates T le_rfl]
   exact convergence_to_global_minimizer hSmooth hK hDesc hCompat hPL hLower
     hε'₀ hε'_min hη₀ hη' (trace_relErr_iterates hTrace hε le_rfl)
@@ -1080,7 +1185,7 @@ private theorem inner_unitSquareConstOne_self :
   simp [Measure.real, Measure.restrict_apply, volume_unitSquare]
 
 /-- Nontriviality of `UnitSquareL2` ($L^2([0, 1]^2)$), witnessed by the constant function `1`. -/
-instance instNontrivialUnitSquareL2 : Nontrivial UnitSquareL2 :=
+theorem nontrivial_unitSquareL2 : Nontrivial UnitSquareL2 :=
   ⟨⟨unitSquareConstOne, 0, fun h0 ↦ by
     have h1 := inner_unitSquareConstOne_self; rw [h0, inner_zero_left] at h1; exact zero_ne_one h1⟩⟩
 
@@ -1143,16 +1248,17 @@ theorem sInf_range_functionFittingLoss (fStar : UnitSquareL2) :
 
 /-- Smoothness `IsKSmooth (functionFittingLoss fStar) 1` on `UnitSquareL2`. -/
 theorem isKSmooth_functionFittingLoss (fStar : UnitSquareL2) :
-    IsKSmooth (functionFittingLoss fStar) 1 := fun f f' ↦ by
-  rw [functionFittingLoss_apply, functionFittingLoss_apply, fderiv_apply_eq_inner_gradient,
-    gradient_functionFittingLoss]
-  have hSplit : f - fStar = (f' - fStar) + (f - f') := by abel
-  rw [hSplit, norm_add_sq_real]; linarith
+    IsKSmooth (functionFittingLoss fStar) 1 :=
+  ⟨differentiable_functionFittingLoss fStar, fun f f' ↦ by
+    rw [functionFittingLoss_apply, functionFittingLoss_apply, fderiv_apply_eq_inner_gradient,
+      gradient_functionFittingLoss]
+    have hSplit : f - fStar = (f' - fStar) + (f - f') := by abel
+    rw [hSplit, norm_add_sq_real]; linarith⟩
 
 /-- Polyak–Łojasiewicz property `IsPolyakLojasiewicz id (functionFittingLoss fStar) 1`. -/
 theorem isPolyakLojasiewicz_functionFittingLoss (fStar : UnitSquareL2) :
     IsPolyakLojasiewicz id (functionFittingLoss fStar) 1 := by
-  refine ⟨zero_lt_one, ⟨0, ?_⟩, fun f ↦ ?_⟩
+  refine ⟨differentiable_functionFittingLoss fStar, inferInstance, zero_lt_one, ⟨0, ?_⟩, fun f ↦ ?_⟩
   · rintro _ ⟨g, rfl⟩; simp only [Function.comp_apply, id_eq, functionFittingLoss_apply]; positivity
   · simp only [Function.comp_id, sInf_range_functionFittingLoss, sub_zero,
       norm_fderiv_eq_norm_gradient, gradient_functionFittingLoss, functionFittingLoss_apply]
@@ -1197,16 +1303,16 @@ theorem unitSquareL2_adaptiveFGD_global_convergence_witness (fStar : UnitSquareL
   refine ⟨f₀, f, g, U, hf₀Pos,
     isExtendedFunctionalGradient_id (differentiable_functionFittingLoss fStar),
     isKSmooth_functionFittingLoss fStar,
-    descendsInBanach_gradient (functionFittingLoss fStar),
-    isGradientCompatible_gradient (functionFittingLoss fStar),
+    descendsInBanach_gradient (differentiable_functionFittingLoss fStar),
+    isGradientCompatible_gradient (differentiable_functionFittingLoss fStar),
     isPolyakLojasiewicz_functionFittingLoss fStar, hTrace, ?_⟩
   have hLower : ∀ x : UnitSquareL2, sInf (Set.range (functionFittingLoss fStar ∘ id)) ≤
       functionFittingLoss fStar x := fun x ↦ by
     rw [Function.comp_id, sInf_range_functionFittingLoss, functionFittingLoss_apply]; positivity
   simpa only [Function.comp_id, sInf_range_functionFittingLoss, sub_zero] using
     adaptiveFGD_global_convergence_tight hTrace (isKSmooth_functionFittingLoss fStar) zero_lt_one
-      (descendsInBanach_gradient (functionFittingLoss fStar))
-      (isGradientCompatible_gradient (functionFittingLoss fStar))
+      (descendsInBanach_gradient (differentiable_functionFittingLoss fStar))
+      (isGradientCompatible_gradient (differentiable_functionFittingLoss fStar))
       (isPolyakLojasiewicz_functionFittingLoss fStar) hLower
       ⟨by norm_num, by norm_num⟩ (by norm_num) (by norm_num) (by norm_num)
 

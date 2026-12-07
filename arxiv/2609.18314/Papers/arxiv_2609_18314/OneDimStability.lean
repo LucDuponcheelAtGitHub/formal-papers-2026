@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work): Adapted (AI-generated Lean 4 formalization) from:
 Gaoxiang Tang, Huanran Chen, and Ziming Liu, "Beyond Quadratic Loss: The Stability Phase
-Diagram of Adam", arXiv:2609.18314 (v1), https://arxiv.org/abs/2609.18314v1. Original paper
+Diagram of Adam", arXiv:2609.18314 (v2), https://arxiv.org/abs/2609.18314v2. Original paper
 copyright (c) 2026 the author(s), licensed under CC BY 4.0
 (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
 https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical statements
@@ -44,7 +44,7 @@ stability criterion from `Papers.arxiv_2609_18314.LocalStability`:
 
 ## Source correspondence
 
-Anchored to `main.tex` (`arXiv:2609.18314v1`):
+Anchored to `main.tex` (`arXiv:2609.18314v2`):
 - `\label{cor:adam-stability-1d}`: `etaEff`, `etaCrit`, `etaEff_gt_etaCrit_iff`,
   `etaEff_lt_etaCrit_iff`, `adam_instability_1d`, `adam_stability_1d`.
 

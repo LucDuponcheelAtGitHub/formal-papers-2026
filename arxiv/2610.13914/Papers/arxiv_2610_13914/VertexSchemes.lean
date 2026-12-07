@@ -45,8 +45,8 @@ cache-monotonicity and general $m$-way block concatenation for memory-sharing sy
 ## Source correspondence
 
 In `results.tex` and `apdx2.tex`:
-- Section IV-A (`\label{sec:atomic_schemes}`, Tables I–II): `schemeV3` and vertex table.
-- Appendix B (`\label{app:achievability_schemes}`, Subsections B.1–B.4 and trivial schemes):
+- Section IV-A (`results.tex`, Tables I–II): `schemeV3` and vertex table.
+- Appendix B (`apdx2.tex`, Subsections B.1–B.4 and trivial schemes):
   `schemeV2` ($V_2$), `schemeV3` ($V_3$), `schemeV4` ($V_4$), `schemeV5` ($V_5$), and
   trivial/symmetric counterparts ($V_1, V_6, V_7, V_8, V_9, V_3', V_4', V_7', V_8', V_9'$) in
   `exists_vertex_drs_scheme`.
@@ -56,7 +56,7 @@ In `results.tex` and `apdx2.tex`:
 None.
 -/
 
-@[expose] public section
+public section
 
 noncomputable section
 
@@ -67,7 +67,7 @@ namespace Papers.arxiv_2610_13914
 section BitwiseAlgebra
 
 /-- Bitwise exclusive-or on $q$-bit words in `Fin (2 ^ q)`. -/
-def bxor {q : ℕ} (x y : Fin (2 ^ q)) : Fin (2 ^ q) :=
+@[expose] def bxor {q : ℕ} (x y : Fin (2 ^ q)) : Fin (2 ^ q) :=
   ⟨x.1 ^^^ y.1, Nat.xor_lt_two_pow x.2 y.2⟩
 
 local infixl:70 " ⊻ " => bxor
@@ -80,23 +80,23 @@ lemma bxor_eq_iff {q : ℕ} (x y : Fin (2 ^ q)) :
   ⟨fun h _ => h ▸ rfl, fun h => Fin.ext (Nat.eq_of_testBit_eq h)⟩
 
 /-- Splits a $2s$-bit word into two $s$-bit blocks. -/
-def splitTwo (s : ℕ) : Fin (2 ^ (2 * s)) ≃ Fin (2 ^ s) × Fin (2 ^ s) :=
+@[expose] def splitTwo (s : ℕ) : Fin (2 ^ (2 * s)) ≃ Fin (2 ^ s) × Fin (2 ^ s) :=
   (finCongr (congrArg (2 ^ ·) (two_mul s))).trans (splitBitsEquiv s s)
 
 /-- Splits a $3s$-bit word into three $s$-bit blocks. -/
-def splitThree (s : ℕ) :
+@[expose] def splitThree (s : ℕ) :
     Fin (2 ^ (3 * s)) ≃ Fin (2 ^ s) × Fin (2 ^ s) × Fin (2 ^ s) :=
   (finCongr (congrArg (2 ^ ·) (show 3 * s = s + (s + s) by omega))).trans
     ((splitBitsEquiv s (s + s)).trans (Equiv.prodCongr (Equiv.refl _) (splitBitsEquiv s s)))
 
 /-- Splits a $4s$-bit word into four $s$-bit blocks. -/
-def splitFour (s : ℕ) :
+@[expose] def splitFour (s : ℕ) :
     Fin (2 ^ (4 * s)) ≃ (Fin (2 ^ s) × Fin (2 ^ s)) × (Fin (2 ^ s) × Fin (2 ^ s)) :=
   (finCongr (congrArg (2 ^ ·) (show 4 * s = 2 * s + 2 * s by omega))).trans
     ((splitBitsEquiv (2 * s) (2 * s)).trans (Equiv.prodCongr (splitTwo s) (splitTwo s)))
 
 /-- Dependent pair selector on `Fin 2` returning `w₀` at `0` and `w₁` at `1`. -/
-def decFinTwo {F : Fin 2 → ℕ} (w₀ : Fin (2 ^ F 0)) (w₁ : Fin (2 ^ F 1)) (i : Fin 2) :
+@[expose] def decFinTwo {F : Fin 2 → ℕ} (w₀ : Fin (2 ^ F 0)) (w₁ : Fin (2 ^ F 1)) (i : Fin 2) :
     Fin (2 ^ F i) :=
   match i with
   | ⟨0, _⟩ => w₀
@@ -139,7 +139,7 @@ section SchemeCombinators
 
 /-- Reindexes cache, file, and rate parameters of a $\mathcal{D}_{\mathcal{RS}}$-non-private
 scheme along pointwise equalities. -/
-def RestrictedDemandNonPrivateScheme.castParams {N K : ℕ} [NeZero N]
+@[expose] def RestrictedDemandNonPrivateScheme.castParams {N K : ℕ} [NeZero N]
     {M₁ M₂ : Fin K → ℕ} {F₁ F₂ : Fin N → ℕ} {R₁ R₂ : ℕ}
     (hM : ∀ k, M₁ k = M₂ k) (hF : ∀ i, F₁ i = F₂ i) (hR : R₁ = R₂)
     (np : RestrictedDemandNonPrivateScheme N K M₁ F₁ R₁) :
@@ -169,7 +169,7 @@ def RestrictedDemandNonPrivateScheme.castParams {N K : ℕ} [NeZero N]
 
 /-- Cache-size monotonicity for $\mathcal{D}_{\mathcal{RS}}$-non-private schemes: padding each
 user's cache from $M_1(k)$ to $M_2(k) \ge M_1(k)$ preserves decodability at the same rate. -/
-def RestrictedDemandNonPrivateScheme.monoCache {N K : ℕ} [NeZero N]
+@[expose] def RestrictedDemandNonPrivateScheme.monoCache {N K : ℕ} [NeZero N]
     {M₁ M₂ : Fin K → ℕ} {F : Fin N → ℕ} {R : ℕ}
     (hM : ∀ k, M₁ k ≤ M₂ k)
     (np : RestrictedDemandNonPrivateScheme N K M₁ F R) :
@@ -193,7 +193,7 @@ def RestrictedDemandNonPrivateScheme.monoCache {N K : ℕ} [NeZero N]
 
 /-- $m$-fold weighted block concatenation of $\mathcal{D}_{\mathcal{RS}}$-non-private schemes
 sharing common file sizes $\mathbf{F}$. -/
-def RestrictedDemandNonPrivateScheme.sumFin {N K : ℕ} [NeZero N] {F : Fin N → ℕ}
+@[expose] def RestrictedDemandNonPrivateScheme.sumFin {N K : ℕ} [NeZero N] {F : Fin N → ℕ}
     (m : ℕ) (M_v : Fin m → Fin K → ℕ) (R_v : Fin m → ℕ) (c : Fin m → ℕ)
     (np : ∀ r : Fin m, RestrictedDemandNonPrivateScheme N K (M_v r) F (R_v r)) :
     RestrictedDemandNonPrivateScheme N K
@@ -228,7 +228,7 @@ section ExplicitVertices
 
 /-- Uncoded broadcast vertex scheme $(0, 0, F_0 + F_1)$ with zero cache memory at every virtual
 user. -/
-def schemeV1 (F : Fin 2 → ℕ) :
+@[expose] def schemeV1 (F : Fin 2 → ℕ) :
     RestrictedDemandNonPrivateScheme 2 2 ![0, 0] F (F 0 + F 1) :=
   RestrictedDemandNonPrivateScheme.ofProd
     (cacheEnc := fun _ _ _ => 0)
@@ -244,7 +244,7 @@ def schemeV1 (F : Fin 2 → ℕ) :
 
 /-- Full-cache vertex scheme $(F_0 + F_1, F_0 + F_1, 0)$ storing both files at every virtual user
 with zero transmission rate. -/
-def schemeV6 (F : Fin 2 → ℕ) :
+@[expose] def schemeV6 (F : Fin 2 → ℕ) :
     RestrictedDemandNonPrivateScheme 2 2 ![F 0 + F 1, F 0 + F 1] F 0 :=
   let hM : ∀ k : Fin 2, 2 ^ (F 0 + F 1) = 2 ^ ((![F 0 + F 1, F 0 + F 1] : Fin 2 → ℕ) k) :=
     fun k => by fin_cases k <;> rfl
@@ -268,7 +268,7 @@ def schemeV6 (F : Fin 2 → ℕ) :
 /-- Asymmetric two-way core-splitting $\mathcal{D}_{\mathcal{RS}}$-non-private scheme at
 $(M_0, M_1, R) = (3q, 6q, 6q + r) = (\tfrac{1}{2} F_1, F_1, F_0)$ for $F_0 = 6q + r$ and
 $F_1 = 6q$, using XOR cache placement and uncoded broadcast of the $r$-bit remainder. -/
-def schemeV3 (q r : ℕ) :
+@[expose] def schemeV3 (q r : ℕ) :
     RestrictedDemandNonPrivateScheme 2 2 ![3 * q, 6 * q] ![6 * q + r, 6 * q] (6 * q + r) :=
   let s := 3 * q
   let F : Fin 2 → ℕ := ![6 * q + r, 6 * q]
@@ -429,7 +429,7 @@ def schemeV3 (q r : ℕ) :
 $(M_0, M_1, R) = (6q + r, 9q + r, 3q) = (F_0, F_0 + \tfrac{1}{2} F_1, \tfrac{1}{2} F_1)$ for
 $F_0 = 6q + r$ and $F_1 = 6q$, caching the $r$-bit remainder $A_{\mathrm{rem}}$ together with
 two-way coded core blocks. -/
-def schemeV4 (q r : ℕ) :
+@[expose] def schemeV4 (q r : ℕ) :
     RestrictedDemandNonPrivateScheme 2 2 ![6 * q + r, 9 * q + r] ![6 * q + r, 6 * q] (3 * q) :=
   let s := 3 * q
   let F : Fin 2 → ℕ := ![6 * q + r, 6 * q]
@@ -601,7 +601,7 @@ def schemeV4 (q r : ℕ) :
 $(M_0, M_1, R) = (2q, 2q, 8q + r) = (\tfrac{1}{3} F_1, \tfrac{1}{3} F_1, F_0 + \tfrac{1}{3} F_1)$
 for $F_0 = 6q + r$ and $F_1 = 6q$, using single-block XOR caches and four-block core broadcasts
 plus the $r$-bit remainder. -/
-def schemeV2 (q r : ℕ) :
+@[expose] def schemeV2 (q r : ℕ) :
     RestrictedDemandNonPrivateScheme 2 2 ![2 * q, 2 * q] ![6 * q + r, 6 * q] (8 * q + r) :=
   let s := 2 * q
   let F : Fin 2 → ℕ := ![6 * q + r, 6 * q]
@@ -813,7 +813,7 @@ def schemeV2 (q r : ℕ) :
 at $(M_0, M_1, R) = (8q + r, 8q + r, 2q) = (F_0 + \tfrac{1}{3} F_1, F_0 + \tfrac{1}{3} F_1,
 \tfrac{1}{3} F_1)$ for $F_0 = 6q + r$ and $F_1 = 6q$, caching $A_{\mathrm{rem}}$ plus four
 three-way coded core blocks and broadcasting a single coded core block. -/
-def schemeV5 (q r : ℕ) :
+@[expose] def schemeV5 (q r : ℕ) :
     RestrictedDemandNonPrivateScheme 2 2 ![8 * q + r, 8 * q + r] ![6 * q + r, 6 * q] (2 * q) :=
   let s := 2 * q
   let F : Fin 2 → ℕ := ![6 * q + r, 6 * q]

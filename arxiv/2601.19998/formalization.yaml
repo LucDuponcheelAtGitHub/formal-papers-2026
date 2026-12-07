@@ -14,16 +14,17 @@ sources:
     authors:
       - "Pablo Díaz"
       - "Esmeralda Mainar"
-    id: "https://arxiv.org/abs/2601.19998v2"
+    id: "https://arxiv.org/abs/2601.19998v1"
     type: "article"
     relationship: "formalizes"
     license: "CC-BY-4.0"
     license_url: "https://creativecommons.org/licenses/by/4.0/"
     author_endorsement: "not-contacted"
     year: 2026
-    url: "https://arxiv.org/abs/2601.19998v2"
+    url: "https://arxiv.org/abs/2601.19998v1"
     source_category: "arxiv"
-    arxiv: "2601.19998v2"
+    arxiv: "2601.19998"
+    arxiv_version: "v1"
     submitted_date: "2026-01-27"
     updated_date: "2026-01-29"
 

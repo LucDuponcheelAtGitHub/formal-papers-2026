@@ -41,7 +41,7 @@ Corresponds to `appendix.tex` (`Lemmas B.3(i), B.4(i)`).
 None in this module; see `README.md#formalization-notes`.
 -/
 
-@[expose] public section
+public section
 
 open Filter MeasureTheory ProbabilityTheory
 open scoped Matrix NNReal RealInnerProductSpace Topology

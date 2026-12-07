@@ -2,8 +2,8 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Huynh Viet Khanh, Vo Hoang Thanh, "Matrix
-   generators for the unit groups of $L_K(1,d)$", arXiv:2607.10351,
-   https://arxiv.org/abs/2607.10351. Original paper copyright (c) 2026 the author(s), licensed
+   generators for the unit groups of $L_K(1,d)$", arXiv:2607.10351v1,
+   https://arxiv.org/abs/2607.10351v1. Original paper copyright (c) 2026 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
    statements and proofs translated and formalized in Lean 4; no endorsement by the original
@@ -47,7 +47,7 @@ connecting the paper's definitions `diagonalSubgroup` and `IsGERing` to the cano
 
 ## Source correspondence
 
-* Section 4 (`lem:GE-reduction`) of `arXiv:2607.10351`.
+* Section 4 (`lem:GE-reduction`) of `arXiv:2607.10351v1`.
 
 ## Formalization Notes
 

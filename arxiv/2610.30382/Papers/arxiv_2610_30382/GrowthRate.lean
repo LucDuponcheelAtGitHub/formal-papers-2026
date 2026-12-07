@@ -11,7 +11,6 @@ module
 -/
 
 public import Papers.arxiv_2610_30382.Defs
-import all Papers.arxiv_2610_30382.Defs
 import Papers.arxiv_2610_30382.AppendixLemmas
 import Papers.arxiv_2610_30382.ExponentialAndLuce
 import Papers.arxiv_2610_30382.SuperuniformityAndUpperBound
@@ -109,14 +108,20 @@ private lemma expMeasure_cond_Ico_eq_Icc (r c d : ℝ) :
 private lemma pi_map_restrictTuple {n : ℕ} (μ : Fin n → Measure ℝ)
     [∀ i, IsProbabilityMeasure (μ i)] (S : Finset (Fin n)) :
     (Measure.pi μ).map (fun y : Fin n → ℝ ↦ restrictTuple y S) =
-      Measure.pi fun j : Fin S.card ↦ μ (S.orderEmbOfFin rfl j) :=
-  (((iIndepFun_pi (μ := μ) (fun _ ↦ aemeasurable_id)).precomp
+      Measure.pi fun j : Fin S.card ↦ μ (S.orderEmbOfFin rfl j) := by
+  have hfun : (fun y : Fin n → ℝ ↦ restrictTuple y S) =
+      fun ω i ↦ Function.eval (S.orderEmbOfFin rfl i) ω :=
+    funext fun y ↦ funext fun j ↦ restrictTuple_apply y S j
+  rw [hfun]
+  exact (((iIndepFun_pi (μ := μ) (fun _ ↦ aemeasurable_id)).precomp
     (S.orderEmbOfFin rfl).injective).hasLaw_pi
     (fun j ↦ (measurePreserving_eval μ (S.orderEmbOfFin rfl j)).hasLaw)).map_eq
 
 private lemma measurable_restrictTuple {n : ℕ} (S : Finset (Fin n)) :
     Measurable (fun y : Fin n → ℝ ↦ restrictTuple y S) :=
-  measurable_pi_iff.mpr fun j ↦ measurable_pi_apply (S.orderEmbOfFin rfl j)
+  measurable_pi_iff.mpr fun j ↦ by
+    simp_rw [restrictTuple_apply]
+    exact measurable_pi_apply (S.orderEmbOfFin rfl j)
 
 private lemma integrable_seqLIS_pi {n : ℕ} (μ : Fin n → Measure ℝ)
     [∀ i, IsProbabilityMeasure (μ i)] :
@@ -129,12 +134,13 @@ private lemma integrable_seqLIS_pi {n : ℕ} (μ : Fin n → Measure ℝ)
 
 private lemma integrable_restrictedTupleLIS_pi {n : ℕ} (μ : Fin n → Measure ℝ)
     [∀ i, IsProbabilityMeasure (μ i)] (S : Finset (Fin n)) :
-    Integrable (fun y : Fin n → ℝ ↦ (restrictedTupleLIS y S : ℝ)) (Measure.pi μ) :=
-  (integrable_const (S.card : ℝ)).mono'
+    Integrable (fun y : Fin n → ℝ ↦ (restrictedTupleLIS y S : ℝ)) (Measure.pi μ) := by
+  simp_rw [restrictedTupleLIS_def]
+  exact (integrable_const (S.card : ℝ)).mono'
     (measurable_from_top.comp (measurable_seqLIS.comp
       (measurable_restrictTuple S))).aestronglyMeasurable
     (ae_of_all _ fun y ↦ by
-      rw [Real.norm_eq_abs, abs_of_nonneg (Nat.cast_nonneg _), restrictedTupleLIS_def]
+      rw [Real.norm_eq_abs, abs_of_nonneg (Nat.cast_nonneg _)]
       exact Nat.cast_le.mpr (seqLIS_le_card _))
 
 private lemma pi_restrict_univ_pi' {n : ℕ} (μ : Fin n → Measure ℝ)
@@ -278,7 +284,7 @@ theorem luceExpectedLIS_le_two_exp_three_halves_mul_growthSum {n : ℕ} {θ : Fi
       (seqLIS y : ℝ) ≤ ∑ k ∈ activeBuckets θ, (restrictedTupleLIS y (weightBucket θ k) : ℝ) := by
     intro y
     exact_mod_cast seqLIS_le_sum_restrictedTupleLIS y (activeBuckets θ) (weightBucket θ) fun i ↦
-      ⟨⌊-Real.log (θ i)⌋, Finset.mem_image.mpr ⟨i, Finset.mem_univ i, rfl⟩,
+      ⟨⌊-Real.log (θ i)⌋, activeBuckets_def θ ▸ Finset.mem_image.mpr ⟨i, Finset.mem_univ i, rfl⟩,
         mem_weightBucket_iff_floor.mpr rfl⟩
   obtain ⟨hsum_int, hsum_eq⟩ := integrable_and_integral_finset_sum (activeBuckets θ) (μ := P)
     fun k _ ↦ integrable_restrictedTupleLIS_pi _ (weightBucket θ k)
@@ -297,6 +303,7 @@ theorem luceExpectedLIS_le_two_exp_three_halves_mul_growthSum {n : ℕ} {θ : Fi
             rw [← pi_map_restrictTuple (fun i ↦ expMeasure (θ i)) S,
               integral_map (f := fun z ↦ (seqLIS z : ℝ)) (measurable_restrictTuple S).aemeasurable
                 (measurable_from_top.comp measurable_seqLIS).aestronglyMeasurable]
+            simp only [restrictedTupleLIS_def]
             rfl
           rw [hpush]
           let r : Fin S.card → ℝ := fun j ↦ θ (S.orderEmbOfFin rfl j)
@@ -687,7 +694,7 @@ private lemma exp_neg_twelve_div_nine_mul_growthSum_le_luceExpectedLIS {n : ℕ}
             ∫ y in A k S, (restrictedTupleLIS y S : ℝ) ∂P := by
           rw [integral_map (f := fun z ↦ (seqLIS z : ℝ)) (measurable_restrictTuple S).aemeasurable
             (measurable_from_top.comp measurable_seqLIS).aestronglyMeasurable]
-          rfl
+          simp only [restrictedTupleLIS_def]
         rw [← h1, hpush, integral_smul_measure, smul_eq_mul, Measure.real]
       rw [hmap_int]
       have hantiS : Antitone (fun j : Fin S.card ↦ θ (S.orderEmbOfFin rfl j)) :=
@@ -696,6 +703,7 @@ private lemma exp_neg_twelve_div_nine_mul_growthSum_le_luceExpectedLIS {n : ℕ}
         ((Equiv.Perm.sqrt_le_uniformExpectedLis S.card).trans
           (integral_seqLIS_ge_uniformExpectedLis_finite hantiS (fun j ↦ hθ_pos _) hc.le hcd))
         measureReal_nonneg
+    rw [bucketCard_def]
     exact (lower_bound_bucket_binomial hθ_pos (weightBucket θ k) measurableSet_Ico
       (fun i hi ↦ bucket_hit_prob_ge hθ_pos hi)).trans (Finset.sum_le_sum hpiece)
   obtain ⟨hRsum_int, hRsum_eq⟩ := integrable_and_integral_finset_sum (activeBuckets θ)
@@ -1030,7 +1038,7 @@ private lemma levelMeasure_le_one {f : ℝ → ℝ} (k : ℕ) : levelMeasure f k
   rw [levelMeasure_def]
   calc
     volume.real (levelSet f k) ≤ volume.real (Ioo (0 : ℝ) 1) :=
-      measureReal_mono (fun _ hx ↦ hx.1) measure_Ioo_lt_top.ne
+      measureReal_mono (fun _ hx ↦ (mem_levelSet_iff.mp hx).1) measure_Ioo_lt_top.ne
     _ = 1 := by rw [Measure.real, Real.volume_Ioo, sub_zero, ENNReal.ofReal_one, ENNReal.toReal_one]
 
 private lemma integral_growthSum_sorted_bounds {f : ℝ → ℝ} (hf_meas : Measurable f)
@@ -1090,17 +1098,19 @@ private lemma integral_growthSum_sorted_bounds {f : ℝ → ℝ} (hf_meas : Meas
           rcases Finset.mem_image.mp hk with ⟨z, hz, rfl⟩
           by_cases hz0 : 0 ≤ z
           · simpa [Int.toNat_of_nonneg hz0] using hz
-          · rcases Finset.mem_image.mp hz with ⟨i, _, hi⟩
-            have hpos : 0 < bucketCard θu z :=
-              Finset.card_pos.mpr ⟨i, mem_weightBucket_iff_floor.mpr hi⟩
+          · rcases Finset.mem_image.mp (activeBuckets_def θu ▸ hz) with ⟨i, _, hi⟩
+            have hpos : 0 < bucketCard θu z := by
+              rw [bucketCard_def]
+              exact Finset.card_pos.mpr ⟨i, mem_weightBucket_iff_floor.mpr hi⟩
             linarith [hnonneg_b z (not_le.mp hz0)])
         (fun _ _ _ _ h ↦ Int.ofNat.inj h)
         (fun z hz ↦ by
           have hz0 : 0 ≤ z := by
             by_contra hlt
-            rcases Finset.mem_image.mp hz with ⟨i, _, hi⟩
-            have hpos : 0 < bucketCard θu z :=
-              Finset.card_pos.mpr ⟨i, mem_weightBucket_iff_floor.mpr hi⟩
+            rcases Finset.mem_image.mp (activeBuckets_def θu ▸ hz) with ⟨i, _, hi⟩
+            have hpos : 0 < bucketCard θu z := by
+              rw [bucketCard_def]
+              exact Finset.card_pos.mpr ⟨i, mem_weightBucket_iff_floor.mpr hi⟩
             linarith [hnonneg_b z (not_le.mp hlt)]
           exact ⟨z.toNat, Finset.mem_image.mpr ⟨z, hz, rfl⟩, Int.toNat_of_nonneg hz0⟩)
         (fun k _ ↦ by rw [hcard_eq k])
@@ -1143,7 +1153,8 @@ private lemma integral_growthSum_sorted_bounds {f : ℝ → ℝ} (hf_meas : Meas
       (X := fun i (u : Fin n → ℝ) ↦ u i) (fun i ↦ measurable_pi_apply i)
       (iIndepFun_pi (fun _ ↦ aemeasurable_id)) (measurableSet_levelSet hf_meas k) pk fun i ↦ by
         have hmp := measurePreserving_eval (fun _ : Fin n ↦ unitUniformMeasure) i
-        have hsub : levelSet f k ⊆ Icc (0 : ℝ) 1 := fun x hx ↦ ⟨hx.1.1.le, hx.1.2.le⟩
+        have hsub : levelSet f k ⊆ Icc (0 : ℝ) 1 := fun x hx ↦
+          ⟨(mem_levelSet_iff.mp hx).1.1.le, (mem_levelSet_iff.mp hx).1.2.le⟩
         rw [show {u : Fin n → ℝ | u i ∈ levelSet f k} = Function.eval i ⁻¹' levelSet f k from rfl,
           Measure.real, hmp.measure_preimage (measurableSet_levelSet hf_meas k).nullMeasurableSet,
           unitUniformMeasure_def, Measure.restrict_apply (measurableSet_levelSet hf_meas k),
@@ -1264,8 +1275,9 @@ theorem continuous_luce_expectedLIS_asymp_psiFn {f : ℝ → ℝ} (hf_meas : Mea
   have hC_pos : 0 < C := lt_of_lt_of_le (by positivity) (le_max_left _ _)
   rw [asympEq_def]
   refine ⟨C, hC_pos, fun n ↦ ?_⟩
-  have hpsi_nn : 0 ≤ psiFn f n.1 :=
-    tsum_nonneg fun k ↦ le_min (mul_nonneg (Nat.cast_nonneg _) (levelMeasure_nonneg f k))
+  have hpsi_nn : 0 ≤ psiFn f n.1 := by
+    rw [psiFn_def]
+    exact tsum_nonneg fun k ↦ le_min (mul_nonneg (Nat.cast_nonneg _) (levelMeasure_nonneg f k))
       (Real.sqrt_nonneg _)
   have hinv : C⁻¹ ≤ Real.exp (-24) / 9 :=
     (inv_anti₀ (by positivity) (le_max_right _ _)).trans_eq (by rw [mul_inv, Real.exp_neg]; ring)
@@ -1311,8 +1323,9 @@ private lemma luceMeasure_pair_inversion {n : ℕ} {θ : Fin n → ℝ} (hθ_pos
   have hpre : {σ : Equiv.Perm (Fin n) | σ i₀ < σ i₁} =
       (fun σ ↦ subPerm σ S) ⁻¹' {(1 : Equiv.Perm (Fin S.card))} := by
     ext σ; simp only [mem_ofPred_eq, mem_preimage, mem_singleton_iff]
-    have hinj : Function.Injective (restrictTuple (fun i ↦ (σ i : ℝ)) S) := fun a b hab ↦
-      (S.orderEmbOfFin rfl).injective (σ.injective (Fin.ext (Nat.cast_injective hab)))
+    have hinj : Function.Injective (restrictTuple (fun i ↦ (σ i : ℝ)) S) := fun a b hab ↦ by
+      rw [restrictTuple_apply, restrictTuple_apply] at hab
+      exact (S.orderEmbOfFin rfl).injective (σ.injective (Fin.ext (Nat.cast_injective hab)))
     rw [subPerm_def, inducedPerm_eq_iff hinj 1]
     simp only [inv_one, Equiv.Perm.coe_one, id_eq]
     constructor

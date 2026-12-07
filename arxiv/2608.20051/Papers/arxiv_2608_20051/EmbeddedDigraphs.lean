@@ -21,21 +21,21 @@ import Mathlib.Data.List.Perm.Basic
 /-!
 # Embedded Directed Graphs, Strong Connectivity vs. Atomicity, and SCC--BTF Correspondence
 
-Formalizes Section 5.6 (, lines 1220--1282) of
-`GridModelFinal_rev.tex` in Lean with standard Lean axioms:
+Formalizes Section 5.6 (Remark 5.47, Definition 5.48, Proposition 5.49, Corollary 5.50,
+lines 1220--1282) of `GridModelFinal_rev.tex` in Lean with standard Lean axioms:
 `IsEmbeddingBrick`, `matchRow`/`matchCol`/`matchEquiv`, `embeddedDigraph`,
-`orientedMatchingDigraph`, `embeddingGraph`/`embeddingBrick` (`\ref{prop103}`), SCC--BTF
+`orientedMatchingDigraph`, `embeddingGraph`/`embeddingBrick` (Proposition 5.49), SCC--BTF
 correspondence (`exists_scc_btf_of_perfectMatching`, `mem_blocks_iff_exists_sccBrick`,
-`mem_scc_iff_of_isBTF_balanced_atomic`, `isBTF_perm_iff_condensation`), sound `\ref{excessive_SCC}`,
+`mem_scc_iff_of_isBTF_balanced_atomic`, `isBTF_perm_iff_condensation`), sound Corollary 5.50,
 and the $K_{3,3} - e$ counterexample (`k33MinusEdge_embeddedDigraph_noninjective`).
 
 ## Formalization Notes
 
-- Section 5.6 (, , `arXiv:2608.20051`
-  lines 1236--1238, 1279--1281): claim distinct size-`n` matchings in an $n \times n$ excessive
-  brick yield distinct embedded digraphs. On `k33MinusEdgeBrick` ($K_{3,3} - e$ on `Fin 6`, minus
-  `(0, 3)`), flipping `{4, 5} × {0, 1}` gives `M₁ ≠ M₂` of size `3` with identical
-  `embeddedDigraph` (`k33MinusEdge_embeddedDigraph_noninjective`). The sound part holds
+- Section 5.6 (Remark 5.47, Corollary 5.50, `arXiv:2608.20051` lines 1236--1238, 1279--1281):
+  claim distinct size-`n` matchings in an $n \times n$ excessive brick yield distinct embedded
+  digraphs. On `k33MinusEdgeBrick` ($K_{3,3} - e$ on `Fin 6`, minus `(0, 3)`), flipping
+  `{4, 5} × {0, 1}` gives `M₁ ≠ M₂` of size `3` with identical `embeddedDigraph`
+  (`k33MinusEdge_embeddedDigraph_noninjective`). The sound part holds
   (`IsExcessive.isStronglyConnected_embeddedDigraph`).
 -/
 
@@ -362,7 +362,7 @@ private lemma iso_isStronglyConnected_iff {V W : Type*} {D : Digraph V} {E : Dig
       φ.map_rel_iff (a := φ.toEquiv.symm u) (b := φ.toEquiv.symm v)
   rw [h, Digraph.isStronglyConnected_mapEquiv_iff]
 
-/-- **Proposition 103 (general brick form)**: a balanced brick `T₀` with perfect matching `M` is
+/-- **Proposition 5.49 (general brick form)**: a balanced brick `T₀` with perfect matching `M` is
 atomic iff `embeddedDigraph G T₀ M` is strongly connected. -/
 theorem isAtomic_iff_isStronglyConnected_embeddedDigraph {V : Type*} {G : SimpleGraph V}
     {T₀ : Brick V} {M : Finset (V × V)} (hbal : T₀.IsBalanced) (hM : IsGridMatching G T₀ M)
@@ -416,7 +416,7 @@ theorem isAtomic_iff_isStronglyConnected_embeddedDigraph {V : Type*} {G : Simple
       (matchRow_adj hM hc u.2).symm).2 M hM (hc.trans (T₀.small_of_le hbal.le).symm)
       (matchRow_spec hM hc u.1 u.2)
 
-/-- **Proposition 103 (canonical embedding brick)**: a finite nonempty digraph `D` is strongly
+/-- **Proposition 5.49 (canonical embedding brick)**: a finite nonempty digraph `D` is strongly
 connected iff `embeddingBrick ι` is atomic with respect to `embeddingGraph D`.
 -/
 theorem isStronglyConnected_iff_isAtomic_embeddingBrick [Fintype ι] [Nonempty ι] (D : Digraph ι) :
@@ -837,8 +837,9 @@ end SCCAndBTFCorrespondence
 section ExcessiveSCCAndCounterexample
 variable {V : Type*}
 
-/-- Sound part of Corollary `\ref{excessive_SCC}`: in a balanced excessive brick `T₀`, every grid
-matching `M` of size `T₀.col.card` produces a strongly connected `embeddedDigraph G T₀ M`. -/
+/-- Sound part of Corollary 5.50 (`GridModelFinal_rev.tex:1279-1281`): in a balanced excessive
+brick `T₀`, every grid matching `M` of size `T₀.col.card` produces a strongly connected
+`embeddedDigraph G T₀ M`. -/
 theorem IsExcessive.isStronglyConnected_embeddedDigraph {G : SimpleGraph V} {T₀ : Brick V}
     {M : Finset (V × V)} (hbal : T₀.IsBalanced) (hexc : IsExcessive G T₀)
     (hM : IsGridMatching G T₀ M) (hc : M.card = T₀.col.card) :
@@ -878,9 +879,9 @@ def k33MinusEdgeBrick : Brick (Fin 6) := ⟨{3, 4, 5}, {0, 1, 2}, by decide, by 
 @[simp] theorem k33MinusEdgeBrick_row : k33MinusEdgeBrick.row = {3, 4, 5} := by rfl
 @[simp] theorem k33MinusEdgeBrick_col : k33MinusEdgeBrick.col = {0, 1, 2} := by rfl
 
-/-- Counterexample to injectivity in Remark `\ref{rem:matching-choice}` and Corollary
-`\ref{excessive_SCC}`: `k33MinusEdgeBrick` ($K_{3,3} - e$ on `Fin 6`) admits distinct size-`3`
-maximum matchings `M₁ ≠ M₂` with identical embedded digraphs. -/
+/-- Counterexample to injectivity in Remark 5.47 and Corollary 5.50
+(`GridModelFinal_rev.tex:1236-1238, 1279-1281`): `k33MinusEdgeBrick` ($K_{3,3} - e$ on `Fin 6`)
+admits distinct size-`3` maximum matchings `M₁ ≠ M₂` with identical embedded digraphs. -/
 theorem k33MinusEdge_embeddedDigraph_noninjective :
     IsAmbientGraph k33MinusEdgeGraph k33MinusEdgeBrick ∧
       NoIsolated k33MinusEdgeGraph k33MinusEdgeBrick ∧ k33MinusEdgeGraph.Connected ∧

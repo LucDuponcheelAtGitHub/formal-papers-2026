@@ -2,8 +2,8 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Benjamin Marsh, "Cyclic Shuffle Groups:
-   Universal Two-Transitivity and Complete Classification", arXiv:2608.12526,
-   https://arxiv.org/abs/2608.12526. Original paper copyright (c) 2026 the author(s), licensed
+   Universal Two-Transitivity and Complete Classification", arXiv:2608.12526v1,
+   https://arxiv.org/abs/2608.12526v1. Original paper copyright (c) 2026 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
    statements and proofs translated and formalized in Lean 4; no endorsement by the original
@@ -23,10 +23,9 @@ import Mathlib.Tactic.Ring
 # Power-Deck Shuffle Groups and Wreath Products in Product Action
 
 This module formalizes the power-deck wreath-product identifications in Section 2
-(`\label{sec:power-parity}`, Proposition 2.1 `\label{prop:power-decks}`) and Section 9
-(`\label{sec:pile-groups}`, Theorem 9.1(i) `\label{thm:cycle-containing-pile-groups}`) of Benjamin
+(Proposition 2.1) and Section 9 (Theorem 9.1(i)) of Benjamin
 Marsh, *Cyclic Shuffle Groups: Universal Two-Transitivity and Complete Classification*
-(`arXiv:2608.12526`):
+(`arXiv:2608.12526v1`):
 
 1. **Base-$k$ digit bijections (`radixEquiv` and `baseDigitEquiv`)**:
    - `radixEquiv`: recursive base-$k$ word bijection
@@ -48,11 +47,10 @@ Marsh, *Cyclic Shuffle Groups: Universal Two-Transitivity and Complete Classific
      and `isPermActionEquiv_pileShuffleGroup_power`: for every $2 \le k$, $f \ge 0$, and
      $P \le \mathrm{Sym}(\mathrm{Fin}(k))$, $(J_{P, k^f}, \mathrm{Fin}(k \cdot k^f))$ is
      permutationally equivalent to `pileWreathCyclicSubgroup P f` in product action on
-     $\mathrm{Fin}(f + 1) \to \mathrm{Fin}(k)$ (`\label{thm:cycle-containing-pile-groups}`(i)).
+     $\mathrm{Fin}(f + 1) \to \mathrm{Fin}(k)$ (Theorem 9.1(i)).
    - `cyclicShuffleGroup_power_mulEquiv`, `isPermActionEquiv_cyclicShuffleGroup_power`, and
      `natCard_cyclicShuffleGroup_power`: specializes to $H_{k, k^f} \cong C_k \wr C_{f + 1}$ in
-     product action of order $k^{f + 1}(f + 1)$ (`\label{prop:power-decks}`,
-     `\label{thm:classification}`(i)).
+     product action of order $k^{f + 1}(f + 1)$ (Proposition 2.1, Theorem 1.1(i)).
 
 ## Main declarations
 
@@ -76,18 +74,18 @@ Marsh, *Cyclic Shuffle Groups: Universal Two-Transitivity and Complete Classific
 
 ## Source correspondence
 
-`main.tex` (`arXiv:2608.12526`):
+`main.tex` (`arXiv:2608.12526v1`):
 - Section 1:
-  - `\label{thm:classification}`(i), `\label{eq:power-deck-classification}`:
+  - Theorem 1.1(i), Eq. (4):
     `cyclicShuffleGroup_power_mulEquiv`, `isPermActionEquiv_cyclicShuffleGroup_power`.
 - Section 2:
-  - `\label{prop:power-decks}` (`lines 163–187`):
+  - Proposition 2.1 (`lines 163–187`):
     `radixEquiv`, `baseDigitEquiv`, `baseDigitEquiv_shufflePerm_symm_apply`,
     `baseDigitEquiv_pilePerm_symm_apply`, `cyclicShuffleGroup_power_mulEquiv`,
     `isPermActionEquiv_cyclicShuffleGroup_power`,
     `natCard_cyclicShuffleGroup_power`.
 - Section 9:
-  - `\label{thm:cycle-containing-pile-groups}`(i) (`lines 1176–1180, 1202–1204`):
+  - Theorem 9.1(i) (`lines 1176–1180, 1202–1204`):
     `pileShuffleGroup_power_mulEquiv`, `pileShuffleGroup_power_permSubgroupWreath_mulEquiv`,
     `isPermActionEquiv_pileShuffleGroup_power`,
     `natCard_pileShuffleGroup_power`.
@@ -419,7 +417,7 @@ noncomputable def pileShuffleGroup_power_mulEquiv {k : ℕ} (hk : 2 ≤ k)
 
 /-- Explicit group isomorphism $J_{P, k^f} \simeq^* P \wr C_{f + 1}$ onto
 `TauCeti.PermSubgroupWreathProduct P (Fin (f + 1)) (cyclicPileGroup (f + 1))` for $2 \le k$
-(`\label{thm:cycle-containing-pile-groups}`(i)). -/
+(Theorem 9.1(i)). -/
 noncomputable def pileShuffleGroup_power_permSubgroupWreath_mulEquiv {k : ℕ} (hk : 2 ≤ k)
     (P : Subgroup (Equiv.Perm (Fin k))) (f : ℕ) :
     pileShuffleGroup P (k ^ f) ≃*
@@ -460,7 +458,7 @@ theorem baseDigitEquiv_smul_pileShuffleGroup_power {k : ℕ} (hk : 2 ≤ k)
 /-- For every $2 \le k$, $f \ge 0$, and pile subgroup $P \le \mathrm{Sym}(\mathrm{Fin}(k))$, the
 generalized shuffle group $(J_{P, k^f}, \mathrm{Fin}(k \cdot k^f))$ is permutationally equivalent
 to $P^{f + 1} \rtimes C_{f + 1}$ (`pileWreathCyclicSubgroup P f`) in product action on
-$\mathrm{Fin}(f + 1) \to \mathrm{Fin}(k)$ (`\label{thm:cycle-containing-pile-groups}`(i)). -/
+$\mathrm{Fin}(f + 1) \to \mathrm{Fin}(k)$ (Theorem 9.1(i)). -/
 theorem isPermActionEquiv_pileShuffleGroup_power {k : ℕ} (hk : 2 ≤ k)
     (P : Subgroup (Equiv.Perm (Fin k))) (f : ℕ) :
     MulAction.IsPermActionEquiv (pileShuffleGroup P (k ^ f)) (Fin (k * k ^ f))
@@ -476,7 +474,7 @@ theorem natCard_pileShuffleGroup_power {k : ℕ} (hk : 2 ≤ k)
     natCard_pileWreathCyclicSubgroup]
 
 /-- Explicit group isomorphism $H_{k, k^f} \simeq^* C_k \wr C_{f + 1}$ for $2 \le k$
-(`\label{prop:power-decks}`, `\label{thm:classification}`(i)). -/
+(Proposition 2.1, Theorem 1.1(i)). -/
 noncomputable def cyclicShuffleGroup_power_mulEquiv {k : ℕ} (hk : 2 ≤ k) (f : ℕ) :
     cyclicShuffleGroup k (k ^ f) ≃*
       TauCeti.PermSubgroupWreathProduct (cyclicPileGroup k) (Fin (f + 1))

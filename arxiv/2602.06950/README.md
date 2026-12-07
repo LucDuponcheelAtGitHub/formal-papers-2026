@@ -1,52 +1,24 @@
 # Metric Dimensions of March Madness Brackets (`arXiv:2602.06950`)
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of Sam Spiro, *Metric Dimensions of March Madness Brackets* (`arXiv:2602.06950`,
 2026-02-06). All proofs compile with zero `sorry`s **under standard Lean axioms** (`propext`,
 `Classical.choice`, `Quot.sound`), with zero external axioms. Every sound definition, construction,
 lemma, proposition, theorem, corollary, figure, and Section 6 probability bound of the paper is
 formalized inside `Papers.arxiv_2602_06950`, together with a formal disproof and `q_min`
-repair of the literal `q_max` resolving-number upper bound in Theorems 4 and 9.
+repair of the literal `q_max` resolving-number upper bound in Theorems 4 and 9 (see
+[Formalization Notes](#formalization-notes)).
 
 ## Source & Attribution
 
 - **Title**: *Metric Dimensions of March Madness Brackets*
 - **Author(s)**: Sam Spiro
 - **Copyright**: Copyright © 2026 Sam Spiro (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2602.06950 (`arXiv:2602.06950`); arXiv math.CO (2026)
+- **Source**: https://arxiv.org/abs/2602.06950 (`arXiv:2602.06950v1`); arXiv math.CO (2026)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` are an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
-
-## Refuted Key Results
-
-Under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`), the literal `q_max`
-resolving-number upper bound `res(S, σ) ≤ (1 - q_max) * N` claimed in Theorems 4 and 9 is false in
-general (due to an inverted inequality at `Brackets.tex:839`):
-
-- **Theorem 4** (`\label{resolving with qmax alone}`, `Brackets.tex:276–281`, proof at
-  `Brackets.tex:821–844`, `arXiv:2602.06950`) — the upper bound `res(S, σ) ≤ (1 - q_max) * N` is
-  disproved by `Papers.arxiv_2602_06950.not_forall_resolvingNumber_le_one_sub_qMax_mul_card` using
-  the 9-vertex, 5-player binary tournament `Papers.arxiv_2602_06950.binaryCounterexample`
-  (`N = 16`, `q_max = 1 / 2`, `res(S, σ) ≥ 9 > 8`), with standing-hypothesis non-vacuity verified
-  in `Papers.arxiv_2602_06950.exists_theorem4_hypotheses_inhabited`. See [Formalization Notes](#formalization-notes).
-- **Theorem 9** (`\label{appendix resolving}`, `Brackets.tex:885–893`, `arXiv:2602.06950`) — the
-  same upper bound `res(S, σ) ≤ (1 - q_max) * N` is disproved by
-  `Papers.arxiv_2602_06950.not_forall_resolvingNumber_le_one_sub_qMax_mul_card`. The sound lower
-  bound (`> (1 - q_pair) * N`) and its distinct-subset-sum tightness (`= (1 - q_pair) * N + 1`) are
-  formalized in `Papers.arxiv_2602_06950.resolvingNumber_bounds_and_tightness`, alongside the
-  repaired `q_min` upper bound `res(S, σ) ≤ (1 - q_min) * N + 1`
-  (`Papers.arxiv_2602_06950.resolvingNumber_le_one_sub_qMin_mul_card_add_one`).
-
-Downstream results not formalized (depend on refuted Theorem 4 / Theorem 9 upper bound): the
-standard-tournament resolving-number upper bound `res(S, σ) ≤ (1 - n⁻¹) * 2^{n-1}` stated at
-`Brackets.tex:282` (its lower bound is formalized in
-`Papers.arxiv_2602_06950.IsStandardTournament.resolvingNumber_gt_lower_bound`, and the repaired
-`q_min` bound yields `res(S, σ) ≤ (1 - n⁻¹) * 2^{n-1} + 1`), as well as the reversed-inequalities
-remark at `Brackets.tex:921` (both halves of `(1 - q_max)N < res(S, σ) ≤ (1 - 2 q_max)N` are
-explicitly refuted on `threePlayerTwoMatch` by `threePlayerTwoMatch_refutes_reversed_bounds` and
-`Papers.arxiv_2602_06950.not_forall_resolvingNumber_reversed_bounds`). Note that Lemma 7.1, Corollary 7.2, and the
-`res(S, σ) ≤ (1 / 2) * N` existence remark at `Brackets.tex:927` do not rely on the refuted upper
-bound and are formalized unconditionally.
 
 ## Scope Notes
 
@@ -93,10 +65,11 @@ All counterexamples, disproofs, and repaired bounds below are formalized under s
 
 ---
 
-### 1. Refuted Upper Bound `res(S, σ) ≤ (1 - q_max) * N` (Theorem 4 and Theorem 9)
+### 1. Theorem 4 and Theorem 9: Upper Bound `res(S, σ) ≤ (1 - q_max) * N`
 
-- **Compiled locations**: `Brackets.tex:276–281` (Theorem 4),
-  `Brackets.tex:821–844` (Section 5.4 proof), and `Brackets.tex:885–893` (Theorem 9).
+- **Compiled locations**: `Brackets.tex:276–281` (Theorem 4, `\label{resolving with qmax alone}`),
+  `Brackets.tex:821–844` (Section 5.4 proof), and `Brackets.tex:885–893` (Theorem 9,
+  `\label{appendix resolving}`).
 - **Statement discrepancy**: Both Theorem 4 (`line 280`) and Theorem 9 (`line 891`) assert that for
   every single-elimination tournament `S` on at least `2` players with `N` brackets and every scoring
   system `σ`,
@@ -104,13 +77,13 @@ All counterexamples, disproofs, and repaired bounds below are formalized under s
   where `q_max = max_{a ∈ P(S)} Pr[R(z) = a]` for a uniformly random bracket `R`.
   In the Section 5.4 double-counting proof (`Brackets.tex:838–840`), Claim 2 correctly establishes
   that each bracket `B` with final winner `b = B(z)` occurs in `{Bhat_a | a ∈ P(S)}` for exactly
-  `1 / Pr[R(z) = b]` brackets `Bhat`. However, `line 839` concludes
+  `1 / Pr[R(z) = b]` brackets `Bhat`. However, `Brackets.tex:839` concludes
   `1 / Pr[R(z) = b] ≤ q_max⁻¹` from `Pr[R(z) = b] ≤ q_max`, inverting the inequality in the wrong
   direction (`Pr[R(z) = b] ≤ q_max` yields the lower bound `q_max⁻¹ ≤ 1 / Pr[R(z) = b]`).
 - **Counterexample & Lean disproof (`ResolvingCounterexample.lean`)**:
-  Let `S = binaryCounterexample` be the 9-vertex, 5-player binary single-elimination tournament with
-  sink `0`, matches `{0, 1, 2, 3}`, players `{4, 5, 6, 7, 8}`, and arcs
-  `1 → 0`, `8 → 0`, `2 → 1`, `3 → 1`, `4 → 2`, `5 → 2`, `6 → 3`, `7 → 3`.
+  Let `S =` `Papers.arxiv_2602_06950.binaryCounterexample` be the 9-vertex, 5-player binary
+  single-elimination tournament with sink `0`, matches `{0, 1, 2, 3}`, players `{4, 5, 6, 7, 8}`,
+  and arcs `1 → 0`, `8 → 0`, `2 → 1`, `3 → 1`, `4 → 2`, `5 → 2`, `6 → 3`, `7 → 3`.
   Then `S` has `N = 16` brackets, `Pr[R(0) = 8] = 1 / 2`, and `Pr[R(0) = a] = 1 / 8` for
   `a ∈ {4, 5, 6, 7}`, so `q_max = 1 / 2` (`qMax_binaryCounterexample`) and `(1 - q_max) * N = 8`.
   Meanwhile, `x_{4,6} = 1`, and the `8` brackets `B` with `B(1) ∉ {4, 6}` fail to resolve `S` for
@@ -120,19 +93,24 @@ All counterexamples, disproofs, and repaired bounds below are formalized under s
     negation of the literal `q_max` upper bound under standard Lean axioms alone.
   - `Papers.arxiv_2602_06950.exists_theorem4_hypotheses_inhabited` proves that all standing
     hypotheses of Theorems 4 and 9 are jointly inhabited.
-- **Repaired upper bound (`ResolvingUpperBounds.lean`)**:
+- **Repaired upper bound & tightness (`ResolvingUpperBounds.lean`, `ResolvingQuarterBound.lean`)**:
   Replacing `q_max` by `q_min = min_{a ∈ P(S)} Pr[R(z) = a]` repairs the inequality at `line 839`
   (`1 / Pr[R(z) = b] ≤ q_min⁻¹`). Double counting proves `|ℬ| ≤ (1 - q_min) * N` for every
   non-resolving bracket set `ℬ` (`card_le_one_sub_qMin_mul_card_of_not_isResolvingSet`), and hence
-  `res(S, σ) ≤ (1 - q_min) * N + 1` (`resolvingNumber_le_one_sub_qMin_mul_card_add_one`), where the
+  `res(S, σ) ≤ (1 - q_min) * N + 1`
+  (`Papers.arxiv_2602_06950.resolvingNumber_le_one_sub_qMin_mul_card_add_one`), where the
   `+ 1` accounts for converting a bound on the maximum non-resolving set size `res(S, σ) - 1` into
   a bound on `res(S, σ)`.
+  The sound lower bound (`> (1 - q_pair) * N`) and its distinct-subset-sum tightness
+  (`= (1 - q_pair) * N + 1`) from Theorem 9 are formalized in
+  `Papers.arxiv_2602_06950.resolvingNumber_bounds_and_tightness`.
 - **Related downstream remarks in `Brackets.tex`**:
   - `Brackets.tex:282`: States `(1 - 2 n^{-1}) 2^{n-1} ≤ res(S, σ) ≤ (1 - n^{-1}) 2^{n-1}` for
     standard tournaments as a specialization of Theorem 4. The lower bound holds strictly
-    (`IsStandardTournament.resolvingNumber_gt_lower_bound`), while the upper-bound invocation
-    inherits Theorem 4's flawed `q_max` step (not formalized; on standard tournaments `q_min = n⁻¹`,
-    so `resolvingNumber_le_one_sub_qMin_mul_card_add_one` proves
+    (`Papers.arxiv_2602_06950.IsStandardTournament.resolvingNumber_gt_lower_bound`), while the
+    upper-bound invocation depends on Theorem 4's `q_max` step and is not formalized (on standard
+    tournaments `q_min = n⁻¹`, so
+    `Papers.arxiv_2602_06950.resolvingNumber_le_one_sub_qMin_mul_card_add_one` proves
     `res(S, σ) ≤ (1 - n⁻¹) * 2^{n-1} + 1`).
   - `Brackets.tex:927`: States that the upper bound of Theorem 9 implies there exist tournaments with
     `res(S, σ) ≤ (1 / 2) * N`. Although the deduction from Theorem 9's `q_max` upper bound does not
@@ -140,18 +118,20 @@ All counterexamples, disproofs, and repaired bounds below are formalized under s
     (`threePlayer_resolvingNumber_le_half`) and `caterpillarTournament n`
     (`exists_caterpillarTournament_resolvingNumber_le_half`), proved directly from Lemma 7.1.
   - Note that the lower bounds `(1 - q_pair) * N < res(S, σ)` and `(1 - 2 * q_max) * N < res(S, σ)`,
-    Lemma 7.1 (`tight resolving`), and Corollary 7.2 (`resolving quarter bound`) are completely sound
-    and proved unconditionally in `LowerBounds.lean` and `ResolvingQuarterBound.lean`.
+    Lemma 7.1 (`tight resolving`), and Corollary 7.2 (`resolving quarter bound`) do not rely on the
+    `q_max` upper bound and are proved unconditionally in `LowerBounds.lean` and
+    `ResolvingQuarterBound.lean`.
 
 ### 2. Reversed Inequalities Remark (`Brackets.tex:921`)
 
 - **Compiled location**: `Brackets.tex:921` (Appendix).
 - **Statement discrepancy**: The prose writes `(1 - q_max)N < res(S, σ) ≤ (1 - 2 q_max)N`,
-  swapping `(1 - 2 q_max)` and `(1 - q_max)` relative to Theorem 4 (`line 280`). On
+  swapping `(1 - 2 q_max)` and `(1 - q_max)` relative to Theorem 4 (`line 280`). Because this
+  statement depends on the Theorem 4 / Theorem 9 upper bound, it is not formalized; instead, on
   `threePlayerTwoMatch` (`N = 4`, `q_max = 1 / 2` by `qMax_threePlayerTwoMatch`), a
   distinct-subset-sum scoring system gives `res(S, σ) = 2`
   (`exists_threePlayer_resolvingNumber_eq_two`), whereas `(1 - q_max)N = 2` and
-  `(1 - 2 q_max)N = 0`, refuting both inequalities simultaneously
+  `(1 - 2 q_max)N = 0`, refuting both halves simultaneously
   (`threePlayerTwoMatch_refutes_reversed_bounds`,
   `Papers.arxiv_2602_06950.not_forall_resolvingNumber_reversed_bounds`).
 

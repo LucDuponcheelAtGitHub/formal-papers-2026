@@ -3,8 +3,8 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Jason P. Smith, Celia Hacker, Jānis
    Lazovskis, Florian Unger, Keith M. Smith, Daniela Egas Santander, "Higher-order rich clubs
-   and configuration models on general directed hypergraphs", arXiv:2609.01624 (v1),
-   https://arxiv.org/abs/2609.01624v1. Original paper copyright (c) 2026 the author(s), licensed
+   and configuration models on general directed hypergraphs", arXiv:2609.01624 (v2),
+   https://arxiv.org/abs/2609.01624v2. Original paper copyright (c) 2026 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
    statements and proofs translated and formalized in Lean 4; no endorsement by the original
@@ -78,15 +78,15 @@ example, and unnormalized combined `I`-hyper-rich club curves.
 
 ## Source correspondence
 
-- `arXiv:2609.01624v1`, Section 3 (`preliminaries.tex:264-289`):
+- `arXiv:2609.01624v2`, Section 3 (`preliminaries.tex:264-289`):
   degree filtrations and unnormalized rich club curves for undirected and directed graphs.
-- `arXiv:2609.01624v1`, Section 4.1 (`to_richclub.tex:6-22`):
+- `arXiv:2609.01624v2`, Section 4.1 (`to_richclub.tex:6-22`):
   abstract hyper-rich club curve and null-model normalization.
-- `arXiv:2609.01624v1`, Section 4.3 (`to_richclub.tex:186-252`) and Section 4.5
+- `arXiv:2609.01624v2`, Section 4.3 (`to_richclub.tex:186-252`) and Section 4.5
   (`to_richclub.tex:364-379`): tiered and positional unnormalized
   hyper-rich club curves, `k = 2` directed-graph recovery, weighted subedge-count curve `Φ^k(ℓ)`,
   and the `8`-vertex `3`-tier worked filtration and pipeline table.
-- `arXiv:2609.01624v1`, Section 4.6 (`to_richclub.tex:459-475`): unnormalized combined
+- `arXiv:2609.01624v2`, Section 4.6 (`to_richclub.tex:459-475`): unnormalized combined
   `I`-hyper-rich club curves.
 
 In Section 4.3 (`to_richclub.tex:204-208`), the text

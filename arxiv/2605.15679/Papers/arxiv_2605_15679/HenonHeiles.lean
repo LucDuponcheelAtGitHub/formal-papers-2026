@@ -51,7 +51,7 @@ systems* (`arXiv:2605.15679v1`).
 
 ## Source correspondence
 
-* Section 4.2 (`sec:HHhigher`), Equations `eq:HessHH` and `eq:A_HH`, and Proposition 6
+* Section 4.2 (`sec:HHhigher`), Equations `eq:HessHH` and `eq:A_HH`, and Proposition 4.1
   (`prop:avlavtHH`).
 
 ## Formalization Notes

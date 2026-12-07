@@ -1,5 +1,7 @@
 # Transparent Boundary Conditions for the Spatially Discrete Schrödinger Equation (`arXiv:2608.05338v1`)
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of Mashrab E. Akramov, Jambul R. Yusupov, Matthias Ehrhardt, and Davron U. Matrasulov, *"Transparent boundary conditions for the spatially discrete Schrödinger equation: Reflectionless quantum transport in 1D lattices"*, [`arXiv:2608.05338v1`](https://arxiv.org/abs/2608.05338).
 
 ## Formalization Notes

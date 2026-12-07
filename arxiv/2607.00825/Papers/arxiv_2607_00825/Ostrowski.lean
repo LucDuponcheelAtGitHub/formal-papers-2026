@@ -1,7 +1,7 @@
 module
 /- Source paper attribution (adapted work):
 Adapted (AI-generated Lean 4 formalization) from: Akihiro Munemasa and Guillermo Núñez Ponasso,
-"The Minimal Absolute Value of Sums of Fifth Roots of Unity", arXiv:2607.00825 (v1),
+"The Minimal Absolute Value of Sums of Fifth Roots of Unity", arXiv:2607.00825 (v2),
 https://arxiv.org/abs/2607.00825. Original paper copyright (c) 2026 the authors, licensed under
 CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see Section
 5 of https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical statements
@@ -18,7 +18,7 @@ import PaperLib.Dynamics.Circle.OstrowskiBirkhoff
 
 This module formalizes the continued-fraction and Ostrowski numeration preliminaries from Section 2
 of Akihiro Munemasa and Guillermo Núñez Ponasso, *The Minimal Absolute Value of Sums of Fifth Roots
-of Unity* (`arXiv:2607.00825v1`):
+of Unity* (`arXiv:2607.00825v2`):
 
 1. Signed convergent differences `cfSignedDiff` ($D_k = B_k t - A_k$), their alternating sign
    formula and two-step linear recurrence, and coprimality of convergent numerators and

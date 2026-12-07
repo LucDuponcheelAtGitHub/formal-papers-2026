@@ -1,7 +1,9 @@
 # Lonely Runners over Function Fields: Quantized Phase--Riesz Product
 
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of **Lonely Runners over Function Fields: Quantized Phase--Riesz product** by
-Xiyu Hu (`arXiv:2608.18818v6`, compiled source
+Xiyu Hu (`arXiv:2608.18818v2`, compiled source
 `Lonely_Runners_Function_Fields_Xiyu_Hu_v6.tex`).
 
 ## Source & Attribution

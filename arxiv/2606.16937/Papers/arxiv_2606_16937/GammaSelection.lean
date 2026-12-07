@@ -10,7 +10,10 @@ module
    statements and proofs translated and formalized in Lean 4; no endorsement by the original
    authors is implied. See README.md. -/
 
-public import Papers.arxiv_2606_16937.GammaSpace
+public import PaperLib.SetTheory.Descriptive.GeneralizedBaire.Characterizations
+public import Papers.arxiv_2606_16937.GalvinMiller
+
+import Papers.arxiv_2606_16937.GammaSpace
 
 /-!
 # Nontrivial Spaces with the $\mathsf{S}_1^\kappa(\Gamma_\kappa, \Gamma_\kappa)$ Property
@@ -71,7 +74,7 @@ counterexamples for both Section 6 and Section 7:
 
 ## Formalization Notes
 
-- In `arXiv:2606.16937v1`, Section 7 (L1327–1333, parallel to Section 6 `\label{thm:gamma}`) states
+- In `arXiv:2606.16937v1`, Section 7 (L1327–1333, parallel to Section 6 Theorem 6.3) states
   the main theorem for an unbounded $\kappa$-tower $X$ of size $\mathfrak{b}_\kappa$ while its
   proof writes $X = \{x_\alpha : \alpha < \mathfrak{b}_\kappa\}$ and uses $|X_\delta| <
   \mathfrak{b}_\kappa$ for every proper initial segment $X_\delta$. Theorem

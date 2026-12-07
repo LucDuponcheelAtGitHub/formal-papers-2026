@@ -4,7 +4,7 @@ version: "v0.4"
 
 project:
   name: "Papers.arxiv_2607_23155"
-  description: "Lean 4 formalization of \"Eternal Vertex Cover Problem on Halin Graphs\" (arXiv:2607.23155v1)."
+  description: "Lean 4 formalization of \"Eternal Vertex Cover Problem on Halin Graphs\" (arXiv:2607.23155)."
   authors:
     - "Google DeepMind"
   license: "Apache-2.0"
@@ -15,16 +15,17 @@ sources:
       - "Jasine Babu"
       - "Pratik Ghosal"
       - "Cipriyano Simoes"
-    id: "arxiv:2607.23155v1"
+    id: "arxiv:2607.23155"
     type: "article"
     relationship: "formalizes"
     license: "CC-BY-4.0"
     license_url: "https://creativecommons.org/licenses/by/4.0/"
     author_endorsement: "not-contacted"
     year: 2026
-    url: "https://arxiv.org/abs/2607.23155v1"
+    url: "https://arxiv.org/abs/2607.23155"
     source_category: "arxiv"
-    arxiv: "2607.23155v1"
+    arxiv: "2607.23155"
+    arxiv_version: "v1"
     venue: "arXiv:2607.23155v1"
     language: "en"
 

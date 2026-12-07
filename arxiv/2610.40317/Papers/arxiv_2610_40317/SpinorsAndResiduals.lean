@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Hamed Ghaemi-Dizicheh, Shahram Dehdashti,
-   Janis Nötzel, "Transport in spinful non-Hermitian gauge lattices", arXiv:2610.40317 (v1),
+   Janis Nötzel, "Transport in spinful non-Hermitian gauge lattices", arXiv:2610.40317 (v2),
    https://arxiv.org/abs/2610.40317. Original paper copyright (c) 2026 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -26,7 +26,7 @@ import Mathlib.Tactic.Module
 /-!
 # Quasibound States, Scattering Zeros, SVD Residuals, Bloch Vectors, and Spin Fidelity
 
-Section IV.B of `arXiv:2610.40317v1` (`V3.tex`, L2143–2969), in
+Section IV.B of `arXiv:2610.40317v2` (`V3.tex`, L2143–2969), in
 `namespace Papers.«arxiv-2610.40317»` under standard Lean axioms.
 
 ## Main declarations & source correspondence

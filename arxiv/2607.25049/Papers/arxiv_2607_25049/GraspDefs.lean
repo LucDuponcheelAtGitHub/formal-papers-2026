@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Clinton Enwerem, John S. Baras, Calin
    Belta, "FIRMGrasp: A Friction-Informed Risk Margin for Robust Grasp Synthesis",
-   arXiv:2607.25049 (v1), https://arxiv.org/abs/2607.25049. Original paper copyright (c) 2026
+   arXiv:2607.25049 (v2), https://arxiv.org/abs/2607.25049. Original paper copyright (c) 2026
    the author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/),
    provided without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
    Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
@@ -21,7 +21,7 @@ import TauCeti.LinearAlgebra.Matrix.CrossProduct
 
 This module formalizes the coordinate-frame kinematics, parametric hard-finger grasp model,
 6D wrench space equivalence, and polyhedral Coulomb friction cones from Section 3 of
-Enwerem–Baras–Belta (`arXiv:2607.25049v1`).
+Enwerem–Baras–Belta (`arXiv:2607.25049v2`).
 
 ## Main declarations
 
@@ -36,7 +36,7 @@ Enwerem–Baras–Belta (`arXiv:2607.25049v1`).
 
 ## Source correspondence
 
-Corresponds to `preprint.tex` (`arXiv:2607.25049v1`):
+Corresponds to `preprint.tex` (`arXiv:2607.25049v2`):
 
 * `\label{fig:grspframes}` (`preprint.tex:186-248`): `SE3Pose`, `ContactFrame`,
   `ContactFrame.ofRotOC`, `ContactFrame.toObjectForce`, `HandKinematics`,

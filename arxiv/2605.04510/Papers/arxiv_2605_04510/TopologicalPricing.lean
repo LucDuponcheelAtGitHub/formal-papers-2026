@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Leonard Boussioux, Alexandre Jacquillat,
    Ryne Reger, Jacob Wachspress, "Predictive and Prescriptive AI toward Optimizing Wildfire
-   Suppression", arXiv:2605.04510 (v1), https://arxiv.org/abs/2605.04510v1. Original paper copyright
+   Suppression", arXiv:2605.04510 (v2), https://arxiv.org/abs/2605.04510v2. Original paper copyright
    (c) 2026 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -22,7 +22,7 @@ import Mathlib.Tactic.Ring
 
 This module formalizes the topological label-setting shortest-path algorithm and dynamic
 programming cost-to-go recursions for the crew and wildfire pricing subproblems of Boussioux,
-Jacquillat, Reger, and Wachspress (`arXiv:2605.04510v1`, Section 5.1 and Appendix B.1), proved
+Jacquillat, Reger, and Wachspress (`arXiv:2605.04510v2`, Section 5.1 and Appendix B.1), proved
 under standard Lean axioms.
 
 ## Main declarations
@@ -52,7 +52,7 @@ under standard Lean axioms.
 
 Corresponds to Section 5.1 (solving the pricing subproblems, cost-to-go `J_{gt}(S_{gt})`) and
 Appendix B.1 (EC.2.1, Algorithm 3, Algorithm 4, and Algorithm 5) of `main.tex`
-(`arXiv:2605.04510v1`).
+(`arXiv:2605.04510v2`).
 
 ## Formalization notes
 

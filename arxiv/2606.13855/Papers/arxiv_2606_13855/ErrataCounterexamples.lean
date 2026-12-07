@@ -2,8 +2,8 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Ekaterina Piotrovskaya, "From Phase
-   Semantics to Base-extension Semantics (and back)", arXiv:2606.13855 (v1),
-   https://arxiv.org/abs/2606.13855v1. Original paper copyright (c) 2026 the author(s), licensed
+   Semantics to Base-extension Semantics (and back)", arXiv:2606.13855 (v2),
+   https://arxiv.org/abs/2606.13855v2. Original paper copyright (c) 2026 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
    statements and proofs translated and formalized in Lean 4; no endorsement by the original
@@ -22,11 +22,11 @@ import Papers.arxiv_2606_13855.Soundness
 This module formalizes compiling counterexamples on genuine `Base`, `Rule`, and `PhaseModel`
 carriers justifying the three documented adjustments relative to the literal text of Ekaterina
 Piotrovskaya, *From Phase Semantics to Base-extension Semantics (and back)*
-(`arXiv:2606.13855v1`), proved under standard Lean axioms:
+(`arXiv:2606.13855v2`), proved under standard Lean axioms:
 
 1. **Literal base-extension semantics (`RawIsExtension` + `RawSupports` with `S` structural in
    `B`)**:
-   In `arXiv:2606.13855v1`, Definition (Extensions) (lines 347–349) defines `C ⊇ B` without
+   In `arXiv:2606.13855v2`, Definition (Extensions) (lines 347–349) defines `C ⊇ B` without
    requiring structural-atom preservation, while Definition (Support) (lines 423–425) quantifies
    over multisets `S` structural in `B`. On the three-atom base `errataBaseB`
    (`ErrataAtom = {p, q, ⊥}`) and its rule-inclusion extension `errataBaseC`:
@@ -41,7 +41,7 @@ Piotrovskaya, *From Phase Semantics to Base-extension Semantics (and back)*
    (`variantA_intersupport_counterexample`, `not_variantAIntersupported_quest_factB`).
 
 3. **Literal atomic-rule context-inclusion side condition (`Rule.SatisfiesCtxInclusion`)**:
-   In `arXiv:2606.13855v1`, Section 2.3 (line 271) defines a rule to satisfy
+   In `arXiv:2606.13855v2`, Section 2.3 (line 271) defines a rule to satisfy
    `L_{n+1} ⊆ ⊎_{i=1}^n L_i`, which is violated by the paper's own axiom rule `Ax` (line 293,
    `not_satisfiesCtxInclusion_rule_ax`), the zero-premise rules of the CSL-deadline example
    (Example 2.13, line 368, `cslExampleBase_violates_ctxInclusion`), and the `⊤I` and `0E` rules
@@ -89,7 +89,7 @@ Piotrovskaya, *From Phase Semantics to Base-extension Semantics (and back)*
 
 ## Source correspondence
 
-- `arxiv_main.tex` (`arXiv:2606.13855v1`):
+- `arxiv_main.tex` (`arXiv:2606.13855v2`):
   - Section 2.3 (line 271), Definition 2.7 (`Ax`, line 293), Example 2.13 (line 368),
     Definition A.11 (line 1030): `Rule.SatisfiesCtxInclusion`, `not_satisfiesCtxInclusion_rule_ax`,
     `cslExampleBase_violates_ctxInclusion`, `simulationBase_violates_ctxInclusion`
@@ -924,7 +924,7 @@ theorem not_variantAIntersupported_quest_factB :
 /-! ### Part 3: Context-Inclusion Side Condition on Atomic Rules -/
 
 /-- Literal context-inclusion side condition `L_{n+1} ⊆ ⊎_{i=1}^n L_i` stated for atomic rules
-in `arXiv:2606.13855v1` (Section 2.3, line 271). -/
+in `arXiv:2606.13855v2` (Section 2.3, line 271). -/
 def Rule.SatisfiesCtxInclusion {Atom : Type v} (r : Rule Atom) : Prop :=
   r.conclusionCtx ≤ (r.premises.map Sequent.ctx).sum
 

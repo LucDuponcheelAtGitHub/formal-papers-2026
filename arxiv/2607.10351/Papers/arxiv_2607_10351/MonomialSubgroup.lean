@@ -2,8 +2,8 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Huynh Viet Khanh, Vo Hoang Thanh, "Matrix
-   generators for the unit groups of $L_K(1,d)$", arXiv:2607.10351,
-   https://arxiv.org/abs/2607.10351. Original paper copyright (c) 2026 the author(s), licensed
+   generators for the unit groups of $L_K(1,d)$", arXiv:2607.10351v1,
+   https://arxiv.org/abs/2607.10351v1. Original paper copyright (c) 2026 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
    statements and proofs translated and formalized in Lean 4; no endorsement by the original
@@ -22,7 +22,7 @@ This module formalizes monomial leaf-matrix presentations, Thompson's group $V =
 isomorphism with `ThompsonGroupV`, and the semidirect product decomposition
 $\mathcal{M}_2(K) \simeq C_{\mathrm{lc}}(\{0,1\}^{\mathbb{N}}, K^\times) \rtimes V$
 (`prop:monomial-subgroup`, Section 6) from Huynh Viet Khanh and Vo Hoang Thanh,
-*Matrix generators for the unit groups of $L_K(1,d)$* (`arXiv:2607.10351`).
+*Matrix generators for the unit groups of $L_K(1,d)$* (`arXiv:2607.10351v1`).
 
 ## Main declarations
 
@@ -39,7 +39,7 @@ $\mathcal{M}_2(K) \simeq C_{\mathrm{lc}}(\{0,1\}^{\mathbb{N}}, K^\times) \rtimes
 
 ## Source correspondence
 
-* Section 6 (`sec:subgroups`, Proposition 6.1 `prop:monomial-subgroup`) of `arXiv:2607.10351`.
+* Section 6 (`sec:subgroups`, Proposition 6.1 `prop:monomial-subgroup`) of `arXiv:2607.10351v1`.
 
 ## Formalization notes
 
@@ -114,10 +114,6 @@ theorem isMonomial_diagGL {n : ℕ} {R : Type*} [CommRing R] [Nontrivial R] (t :
       split_ifs with h
       · subst h; exact Matrix.diagonal_apply_eq _ _
       · exact Matrix.diagonal_apply_ne _ h⟩
-
-theorem isMonomial_one {n : ℕ} {R : Type*} [CommRing R] [Nontrivial R] :
-    PaperLib.Matrix.GeneralLinearGroup.IsMonomial (1 : GL (Fin n) R) := by
-  simpa only [map_one] using isMonomial_diagGL (n := n) (R := R) 1
 
 theorem isMonomialMatrix_diagonal {n : ℕ} {R : Type*} [Zero R]
     {d : Fin n → R} (hd : ∀ i : Fin n, d i ≠ 0) :
@@ -900,7 +896,7 @@ noncomputable def monomialSubgroup (K : Type*) [Field K] : Subgroup (leavittAlge
   carrier := {u | ∃ (n : ℕ) (A B : OrderedLeafSet 2 n) (U : GL (Fin n) K),
     PaperLib.Matrix.GeneralLinearGroup.IsMonomial U ∧ leafMatrixUnit K A U B = u}
   one_mem' := ⟨2, OrderedLeafSet.petals 2, OrderedLeafSet.petals 2, 1,
-    isMonomial_one, by ext; simp⟩
+    PaperLib.Matrix.GeneralLinearGroup.isMonomial_one, by ext; simp⟩
   mul_mem' := by
     rintro _ _ ⟨n₁, A₁, B₁, U₁, hU₁, rfl⟩ ⟨n₂, A₂, B₂, U₂, hU₂, rfl⟩
     obtain ⟨A₁', t₁, hdiag₁⟩ := exists_diagGL_eq_of_isMonomial K A₁ B₁ U₁ hU₁
@@ -1235,7 +1231,7 @@ theorem diagonalLeafUnit_mem_monomialSubgroup (K : Type*) [Field K]
   exact ⟨2 ^ N, L, L, TauCeti.diagGL t, isMonomial_diagGL t, rfl⟩
 
 /-- Under `monomialSubgroupEquiv K`, every `g : thompsonV K` corresponds to
-`SemidirectProduct.inr g` (`{1} ⋊ V` in Section 6 of `arXiv:2607.10351`). -/
+`SemidirectProduct.inr g` (`{1} ⋊ V` in Section 6 of `arXiv:2607.10351v1`). -/
 @[simp]
 theorem monomialSubgroupEquiv_thompsonV (K : Type*) [Field K] (g : thompsonV K)
     (hg : (g : (leavittAlgebra K 2)ˣ) ∈ monomialSubgroup K) :
@@ -1351,7 +1347,8 @@ theorem witness_monomialSubgroup :
     ⟨leafMatrixUnit ℚ swapPetals 1 (OrderedLeafSet.petals 2),
       leafMatrixUnit_one_mem_thompsonV ℚ swapPetals (OrderedLeafSet.petals 2)⟩
   have hg : (g : (leavittAlgebra ℚ 2)ˣ) ∈ monomialSubgroup ℚ :=
-    ⟨2, swapPetals, OrderedLeafSet.petals 2, 1, isMonomial_one, rfl⟩
+    ⟨2, swapPetals, OrderedLeafSet.petals 2, 1,
+      PaperLib.Matrix.GeneralLinearGroup.isMonomial_one, rfl⟩
   have hg_tp : thompsonVEquivThompsonGroupV ℚ g = rootSwapPair := by
     apply Subtype.ext; ext x : 1
     let ξ := finTwoCantorHomeo.symm x

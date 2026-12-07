@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work): Adapted (AI-generated Lean 4 formalization) from:
 Jaehwan Kim, "Three-sign cancellation hypernumber systems and associator curvature",
-arXiv:2602.21207 (v2), https://arxiv.org/abs/2602.21207. Original paper copyright (c) 2026
+arXiv:2602.21207 (v1), https://arxiv.org/abs/2602.21207. Original paper copyright (c) 2026
 Jaehwan Kim, licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided
 without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications:
 mathematical statements and proofs translated and formalized in Lean 4; no endorsement by the
@@ -18,7 +18,7 @@ import Mathlib.Tactic.Ring
 
 This module formalizes Section 2 (preliminaries and hyperstructure background) and the real
 cancellation mass identities from Section 6.1 of Jaehwan Kim, *Three-sign cancellation hypernumber
-systems and associator curvature* (`arXiv:2602.21207v2`).
+systems and associator curvature* (`arXiv:2602.21207v1`).
 
 ## Main declarations
 

@@ -76,11 +76,11 @@ and exact discrete particle-number growth when $1 \in V_h$, verified under stand
     identity on $V_h$.
 
 ## Formalization Notes
-- `arXiv:2604.10613v1`, `\eqref{semi3}` and display equations in Section 3.2: substituting the
-  expansion $u_h = \sum_{i=1}^M \alpha_i \varphi_i$ into the bilinear slots of $\mathcal{A}$ and
-  $\mathcal{B}$ produces the full double sum $\sum_{i,k=1}^M \alpha_i \alpha_k
+- `arXiv:2604.10613v1`, Eq. (10) (lines 348–371) and Section 3.2 (lines 522–622): substituting
+  the expansion $u_h = \sum_{i=1}^M \alpha_i \varphi_i$ into the bilinear slots of $\mathcal{A}$
+  and $\mathcal{B}$ produces the full double sum $\sum_{i,k=1}^M \alpha_i \alpha_k
   (\mathcal{B}(\varphi_i, \varphi_k; \varphi_j) - \mathcal{A}(\varphi_i, \varphi_k; \varphi_j))$
-  (`semidiscreteQuadRHS`), whereas `\eqref{semi3}` writes the diagonal shorthand
+  (`semidiscreteQuadRHS`), whereas Eq. (10) writes the diagonal shorthand
   $\sum_i \alpha_i^2 (\mathcal{B}(\varphi_i, \varphi_i; \varphi_j) -
   \mathcal{A}(\varphi_i, \varphi_i; \varphi_j))$ (which agrees on single basis modes,
   `semidiscreteQuadRHS_single`). All ODE equivalence, well-posedness, stability, and conservation
@@ -731,7 +731,7 @@ def IsBoundedCombinedKernel (xMax : Fin d → ℝ) (β : Euc[d] → Euc[d] → E
       ((truncMeasure xMax).prod ((truncMeasure xMax).prod (truncMeasure xMax))) ∧
     ∀ x ∈ truncDomain xMax, ∀ y ∈ truncDomain xMax, ∀ z ∈ truncDomain xMax,
       |β x y z * Γ y z| ≤ M
-@[simp, grind =] theorem isBoundedCombinedKernel_iff {xMax : Fin d → ℝ}
+@[grind =] theorem isBoundedCombinedKernel_iff {xMax : Fin d → ℝ}
     {β : Euc[d] → Euc[d] → Euc[d] → ℝ} {Γ : Euc[d] → Euc[d] → ℝ} {M : ℝ} :
     IsBoundedCombinedKernel xMax β Γ M ↔
       0 ≤ M ∧

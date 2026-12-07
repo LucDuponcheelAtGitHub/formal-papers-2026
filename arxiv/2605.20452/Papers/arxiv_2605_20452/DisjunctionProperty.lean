@@ -38,7 +38,7 @@ existence/disjunction properties for $\mathsf{HA}^\omega$.
 
 ## Source correspondence
 
-- `ATrans.tex` (`arXiv:2605.20452v1`, Section 3.1, Proposition 3.3,
+- `ATrans.tex` (`arXiv:2605.20452v3`, Section 3.1, Proposition 3.3,
   lines 695--703).
 
 ## Formalization Notes

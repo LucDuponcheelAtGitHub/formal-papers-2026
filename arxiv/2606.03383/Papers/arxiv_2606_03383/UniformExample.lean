@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Marcel Kaiser, Tobias Sutter, "A Recursive
-   Domain- and Objective-Adaptive Frank-Wolfe Algorithm", arXiv:2606.03383 (v1),
+   Domain- and Objective-Adaptive Frank-Wolfe Algorithm", arXiv:2606.03383 (v2),
    https://arxiv.org/abs/2606.03383. Original paper copyright (c) 2026 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -22,7 +22,7 @@ Formalizes the convex-hull domain approximation process $\mathbf{D}^{\mathrm{CH}
 (`EQ:exampleDomainApproximationProcessConvexHull`, `PRO:convexHullApproximationQuality`),
 the quadratic objective $f(x) = (x - x^\star)^2$ with its exact curvature and Lipschitz constants,
 and the resulting Section 5.1 convergence-rate corollaries for Kaiser–Sutter
-(`arXiv:2606.03383v1`).
+(`arXiv:2606.03383v2`).
 -/
 
 public section

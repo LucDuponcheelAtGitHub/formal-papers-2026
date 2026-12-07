@@ -1,5 +1,7 @@
 # Formalization of `arXiv:2609.13000`
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of the mathematical results in Ye Liang, *"Parity-Skeleton First-Passage Dynamics and Optimal Intervention in Two-Sided Discrete Monitoring Systems"* (`arXiv:2609.13000`, `arxiv.tex`), verified under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`) with zero additional megatheorem axioms and zero conditional conjecture hypotheses.
 
 ## Source & Attribution

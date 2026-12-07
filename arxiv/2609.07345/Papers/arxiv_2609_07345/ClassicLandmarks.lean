@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Christoph Benzmueller, Daniel Kirchner,
    "Monadic Second-Order Logic in HOL: Deep and Shallow with Automated Faithfulness (Extended
-   Preprint)", arXiv:2609.07345 (v1), https://arxiv.org/abs/2609.07345. Original paper copyright
+   Preprint)", arXiv:2609.07345 (v3), https://arxiv.org/abs/2609.07345. Original paper copyright
    (c) 2026 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -18,7 +18,7 @@ public import Papers.arxiv_2609_07345.Experiments
 
 This module formalizes Section 8.2 (`sec:exp-classic`, Table 1 `tab:classic`) and the theory files
 `MSOinHOL_experiments_classic.thy` and `MSOinHOL_experiments_classic_elementary.thy` of
-`arXiv:2609.07345v1`:
+`arXiv:2609.07345v3`:
 1. Congruence helpers for minimal-shallow universal quantification (`all_m_eqI`, `dpToSh_alleqI`).
 2. All six **closed** Boolean-closure and monadic graph-operation schemata (**Complement**,
    **Intersection**, **Union**, **Separation**, **$P$-image**, **$P$-preimage**), plus the open

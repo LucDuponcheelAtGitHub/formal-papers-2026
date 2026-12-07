@@ -34,9 +34,9 @@ transpose/index-reversal duality over arbitrary commutative rings, following Gha
 
 ## Source correspondence
 
-* Section 1 `\eqref{Det}`--`\eqref{Det E}`: `momentMatD`, `detD`, `momentMatE`, `detE`.
-* Section 6 `\eqref{D circ}`: `circMatD`, `circDetD`.
-* Section 1 `\eqref{OP22 S E}`: `hatMatE`, `hatDetE`.
+* Section 1 Eqs. (3)--(4): `momentMatD`, `detD`, `momentMatE`, `detE`.
+* Section 6 Eq. (195): `circMatD`, `circDetD`.
+* Section 1 Eq. (37): `hatMatE`, `hatDetE`.
 
 ## Formalization notes
 

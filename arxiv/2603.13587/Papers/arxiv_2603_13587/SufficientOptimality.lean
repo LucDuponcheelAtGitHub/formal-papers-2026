@@ -1,7 +1,7 @@
 module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Ye Feng, Jianfeng Lu, "State-space models
-   through the lens of ensemble control", arXiv:2603.13587, https://arxiv.org/abs/2603.13587.
+   through the lens of ensemble control", arXiv:2603.13587v1, https://arxiv.org/abs/2603.13587.
    Original paper copyright (c) 2026 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -35,8 +35,8 @@ import TauCeti.MeasureTheory.Integral.IntervalIntegral.AbsolutelyContinuousFun
 # Sufficient Conditions for Optimality in $(\mathbf{P})$ and $(\mathbf{PS})$
 
 Formalization of Section 5 of `arXiv:2603.13587v1` under standard Lean axioms:
-Lemma 5.1, Theorem 5.2, and
-Corollary 5.1 (`main.tex:1077-1132`) in `main.tex`.
+Lemma 5.1, Theorem 5.1, and
+Corollary 5.1 (`main.tex:957-1132`) in `main.tex`.
 
 ## Formalization Notes
 
@@ -105,7 +105,7 @@ theorem clarke_max_cond_mem_product_subdiff {X : Type*} [NormedAddCommGroup X] [
 
 end ProductClarke
 
-/-! ### 2. General Sufficient Optimality Condition for $(\mathbf{P})$ (Theorem 5.2) -/
+/-! ### 2. General Sufficient Optimality Condition for $(\mathbf{P})$ (Theorem 5.1) -/
 
 section GeneralSufficient
 
@@ -284,7 +284,7 @@ private lemma ibp_adjoint_diff {n m : ℕ} {Ω : Type*} [MeasurableSpace Ω]
     show φ 0 = 0 by simp [φ, ξ, hx0 ω, hxs0 ω], sub_zero] at hftc
   change _ = (∫ t in (0 : ℝ)..P.T, Dxh t) - ∫ t in (0 : ℝ)..P.T, pbD t; linarith
 
-/-- **Theorem 5.2 (sufficient conditions for optimality in $(\mathbf{P})$).** -/
+/-- **Theorem 5.1 (sufficient conditions for optimality in $(\mathbf{P})$).** -/
 theorem suf_opt_cond {n m : ℕ} {Ω : Type*} [MeasurableSpace Ω] (P : EnsembleProblem n m Ω)
     {u_star : ℝ → EuclideanSpace ℝ (Fin m)} {x_star p_star : ℝ → Ω → EuclideanSpace ℝ (Fin n)}
     (hx_adm : IsAdmissiblePair P u_star x_star) (hp_adj : IsEnsembleAdjoint P u_star x_star p_star)
@@ -540,7 +540,7 @@ theorem ssmStateBoundSet_def {n m d d' : ℕ} (S : SSMProblem n m d d') (M_A M_B
     ssmStateBoundSet S M_A M_B = {x | ∀ᵐ ω ∂S.toEnsembleProblem.μ, ‖x ω‖ ≤ constMX S M_A M_B} :=
   by rfl
 
-@[simp, grind =]
+@[grind =]
 theorem mem_ssmStateBoundSet_iff {n m d d' : ℕ} {S : SSMProblem n m d d'} {M_A M_B : ℝ}
     {x : Lp (EuclideanSpace ℝ (Fin n)) 2 S.toEnsembleProblem.μ} :
     x ∈ ssmStateBoundSet S M_A M_B ↔ ∀ᵐ ω ∂S.μ, ‖x ω‖ ≤ constMX S M_A M_B := by
@@ -561,9 +561,9 @@ theorem convex_ssmStateBoundSet {n m d d' : ℕ} (S : SSMProblem n m d d') (M_A 
     _ = constMX S M_A M_B := by rw [← add_mul, hab, one_mul]
 
 private lemma eqOn_ssmForwardSol_of_isAdmissiblePair {n m d d' : ℕ} {S : SSMProblem n m d d'}
-    {M_out M_A M_B : ℝ} (h : SSMMainAssumption S M_out M_A M_B)
-    {u : ℝ → EuclideanSpace ℝ (Fin m)} {x : ℝ → ↥S.Ω_set → EuclideanSpace ℝ (Fin n)}
-    (hx_adm : IsAdmissiblePair S.toEnsembleProblem u x) : ∀ ω : ↥S.Ω_set, ∀ t ∈ Icc 0 S.T,
+    {M_out M_A M_B : ℝ} (h : SSMRepairedAssumption S M_out M_A M_B)
+    {u : ℝ → EuclideanSpace ℝ (Fin m)} {x : ℝ → ↥S.ΩSet → EuclideanSpace ℝ (Fin n)}
+    (hx_adm : IsAdmissiblePair S.toEnsembleProblem u x) : ∀ ω : ↥S.ΩSet, ∀ t ∈ Icc 0 S.T,
       x t ω = ssmForwardSol S h u (isAdmissiblePair_iff.mp hx_adm).1 ω.val t := by
   obtain ⟨hu, _, hx_sol, _⟩ := isAdmissiblePair_iff.mp hx_adm
   obtain ⟨hx_ac, hx_0, hx_d⟩ := isEnsembleSolution_iff.mp hx_sol
@@ -574,15 +574,15 @@ private lemma eqOn_ssmForwardSol_of_isAdmissiblePair {n m d d' : ℕ} {S : SSMPr
 /-- Every admissible pair `(u, x)` for `S.toEnsembleProblem` satisfies `x t ∈ ssmStateBoundSet`
 for all `t ∈ [0, S.T]`. -/
 theorem mem_ssmStateBoundSet_of_admissible {n m d d' : ℕ} {S : SSMProblem n m d d'}
-    {M_out M_A M_B : ℝ} (h : SSMMainAssumption S M_out M_A M_B)
-    {u : ℝ → EuclideanSpace ℝ (Fin m)} {x : ℝ → ↥S.Ω_set → EuclideanSpace ℝ (Fin n)}
+    {M_out M_A M_B : ℝ} (h : SSMRepairedAssumption S M_out M_A M_B)
+    {u : ℝ → EuclideanSpace ℝ (Fin m)} {x : ℝ → ↥S.ΩSet → EuclideanSpace ℝ (Fin n)}
     (hx_adm : IsAdmissiblePair S.toEnsembleProblem u x) :
     ∀ t ∈ Icc 0 S.T, ∃ hx : MemLp (x t) 2 S.toEnsembleProblem.μ,
       hx.toLp (x t) ∈ ssmStateBoundSet S M_A M_B := by
   have : IsProbabilityMeasure S.toEnsembleProblem.μ := S.toEnsembleProblem.isProb
   obtain ⟨hu, hx_meas, _, _⟩ := isAdmissiblePair_iff.mp hx_adm
   rw [SSMProblem.toEnsembleProblem_T] at hx_meas; intro t ht
-  have hbd : ∀ ω : ↥S.Ω_set, ‖x t ω‖ ≤ constMX S M_A M_B := fun ω ↦ by
+  have hbd : ∀ ω : ↥S.ΩSet, ‖x t ω‖ ≤ constMX S M_A M_B := fun ω ↦ by
     rw [eqOn_ssmForwardSol_of_isAdmissiblePair h hx_adm ω t ht]
     exact norm_ssmForwardSol_le_constMX S h hu ω.prop t ht
   have hx : MemLp (x t) 2 S.toEnsembleProblem.μ :=
@@ -591,8 +591,8 @@ theorem mem_ssmStateBoundSet_of_admissible {n m d d' : ℕ} {S : SSMProblem n m 
   filter_upwards [hx.coeFn_toLp] with ω hω; rw [hω]; exact hbd ω
 
 private lemma ssm_A_lip {n m d d' : ℕ} (S : SSMProblem n m d d')
-    {M_out M_A M_B : ℝ} (h : SSMMainAssumption S M_out M_A M_B)
-    {t : ℝ} (ht : t ∈ Icc 0 S.T) (ω : ↥S.Ω_set) {u₁ u₂ : EuclideanSpace ℝ (Fin m)}
+    {M_out M_A M_B : ℝ} (h : SSMRepairedAssumption S M_out M_A M_B)
+    {t : ℝ} (ht : t ∈ Icc 0 S.T) (ω : ↥S.ΩSet) {u₁ u₂ : EuclideanSpace ℝ (Fin m)}
     (hu₁ : u₁ ∈ S.U) (hu₂ : u₂ ∈ S.U) :
     ‖S.A t ω.val u₁ - S.A t ω.val u₂‖ ≤ constGA S * ‖u₁ - u₂‖ := by
   obtain ⟨V_U, hV_open, hUV, hV_cd⟩ := h.exists_open_contDiff_u
@@ -656,45 +656,45 @@ private lemma taylor_convex_comb_bound {m : ℕ} {G : Type*} [NormedAddCommGroup
           _ = _ := by rw [hab, mul_one]
 
 private lemma ssmTargetAt_continuous {n m d d' : ℕ} (S : SSMProblem n m d d')
-    {M_out M_A M_B : ℝ} (h : SSMMainAssumption S M_out M_A M_B) :
-    Continuous (fun q : ℝ × ↥S.Ω_set ↦ ssmTargetAt S q.2.val q.1) := by
-  have hF : Continuous (fun ω : ↥S.Ω_set ↦ S.F_target ω.val) :=
+    {M_out M_A M_B : ℝ} (h : SSMRepairedAssumption S M_out M_A M_B) :
+    Continuous (fun q : ℝ × ↥S.ΩSet ↦ ssmTargetAt S q.2.val q.1) := by
+  have hF : Continuous (fun ω : ↥S.ΩSet ↦ S.FTarget ω.val) :=
     (h.contDiff_F.continuousOn.mono S.hΩ_sub).domRestrict
   simp_rw [ssmTargetAt_def]
   exact continuous_eval.comp
     ((hF.comp continuous_snd).prodMk ((continuous_projIcc (h := S.hT.le)).comp continuous_fst))
 
 private lemma norm_ssmTargetAt_le {n m d d' : ℕ} (S : SSMProblem n m d d')
-    {M_out M_A M_B : ℝ} (h : SSMMainAssumption S M_out M_A M_B)
-    {t : ℝ} (ht : t ∈ Icc 0 S.T) (ω : ↥S.Ω_set) : ‖ssmTargetAt S ω.val t‖ ≤ M_out := by
+    {M_out M_A M_B : ℝ} (h : SSMRepairedAssumption S M_out M_A M_B)
+    {t : ℝ} (ht : t ∈ Icc 0 S.T) (ω : ↥S.ΩSet) : ‖ssmTargetAt S ω.val t‖ ≤ M_out := by
   rw [ssmTargetAt_of_mem S ω.val ht]
-  exact (ContinuousMap.norm_coe_le_norm (S.F_target ω.val) ⟨t, ht⟩).trans
-    (h.bound_out (S.F_target ω.val) (S.hF_maps (S.hΩ_sub ω.prop)))
+  exact (ContinuousMap.norm_coe_le_norm (S.FTarget ω.val) ⟨t, ht⟩).trans
+    (h.bound_out (S.FTarget ω.val) (S.hF_maps (S.hΩ_sub ω.prop)))
 
 private lemma ssm_slice_cont {n m d d' : ℕ} {G : Type*} [TopologicalSpace G]
     (S : SSMProblem n m d d')
     {F : ℝ × C(Icc (0 : ℝ) S.T, EuclideanSpace ℝ (Fin d)) × EuclideanSpace ℝ (Fin m) → G}
-    (hF : ContinuousOn F (Icc 0 S.T ×ˢ S.Ω_tilde ×ˢ S.U))
+    (hF : ContinuousOn F (Icc 0 S.T ×ˢ S.ΩTilde ×ˢ S.U))
     {t : ℝ} (ht : t ∈ Icc 0 S.T) {u : EuclideanSpace ℝ (Fin m)} (hu : u ∈ S.U) :
-    Continuous (fun ω : ↥S.Ω_set ↦ F (t, ω.val, u)) :=
+    Continuous (fun ω : ↥S.ΩSet ↦ F (t, ω.val, u)) :=
   continuousOn_univ.mp (hF.comp (continuousOn_const.prodMk
     (continuous_subtype_val.continuousOn.prodMk continuousOn_const))
     fun ω _ ↦ ⟨ht, S.hΩ_sub ω.prop, hu⟩)
 
 private lemma lpHamiltonian_ssm_integrable {n m d d' : ℕ} (S : SSMProblem n m d d')
-    {M_out M_A M_B : ℝ} (h : SSMMainAssumption S M_out M_A M_B)
-    {p_t : ↥S.Ω_set → EuclideanSpace ℝ (Fin n)}
+    {M_out M_A M_B : ℝ} (h : SSMRepairedAssumption S M_out M_A M_B)
+    {p_t : ↥S.ΩSet → EuclideanSpace ℝ (Fin n)}
     (hp_meas : AEStronglyMeasurable p_t S.toEnsembleProblem.μ)
     (hp_bd : ∀ᵐ ω ∂S.toEnsembleProblem.μ, ‖p_t ω‖ ≤ constMP S M_out M_A M_B)
     {t : ℝ} (ht : t ∈ Icc 0 S.T) (x : Lp (EuclideanSpace ℝ (Fin n)) 2 S.toEnsembleProblem.μ)
     {u : EuclideanSpace ℝ (Fin m)} (hu : u ∈ S.U) :
-    Integrable (fun ω : ↥S.Ω_set ↦
+    Integrable (fun ω : ↥S.ΩSet ↦
       ⟪p_t ω, S.toEnsembleProblem.b t (x ω) u ω⟫_ℝ - S.toEnsembleProblem.L t (x ω) u ω)
       S.toEnsembleProblem.μ := by
   have : IsProbabilityMeasure S.toEnsembleProblem.μ := S.toEnsembleProblem.isProb
-  have hT_cont : Continuous (fun ω : ↥S.Ω_set ↦ ssmTargetAt S ω.val t) :=
+  have hT_cont : Continuous (fun ω : ↥S.ΩSet ↦ ssmTargetAt S ω.val t) :=
     (ssmTargetAt_continuous S h).comp (continuous_const.prodMk continuous_id)
-  have haesm : AEStronglyMeasurable (fun ω : ↥S.Ω_set ↦
+  have haesm : AEStronglyMeasurable (fun ω : ↥S.ΩSet ↦
       ⟪p_t ω, S.toEnsembleProblem.b t (x ω) u ω⟫_ℝ - S.toEnsembleProblem.L t (x ω) u ω)
       S.toEnsembleProblem.μ := by
     simp_rw [SSMProblem.toEnsembleProblem_b, SSMProblem.toEnsembleProblem_L, ssmDrift_apply,
@@ -703,18 +703,18 @@ private lemma lpHamiltonian_ssm_integrable {n m d d' : ℕ} (S : SSMProblem n m 
       ((ssm_slice_cont S h.continuous_A ht hu).aestronglyMeasurable.prodMk
         (Lp.aestronglyMeasurable x))).add
       (ssm_slice_cont S h.continuous_B ht hu).aestronglyMeasurable
-    have hsub : AEStronglyMeasurable (fun ω : ↥S.Ω_set ↦
+    have hsub : AEStronglyMeasurable (fun ω : ↥S.ΩSet ↦
         matVec S.C (x ω) - ssmTargetAt S ω.val t) S.toEnsembleProblem.μ :=
       (((matVecLI S.C).continuous.comp_aestronglyMeasurable (Lp.aestronglyMeasurable x)).congr
         (Eventually.of_forall fun ω ↦ by simp)).sub hT_cont.aestronglyMeasurable
-    have hL : AEStronglyMeasurable (fun ω : ↥S.Ω_set ↦
+    have hL : AEStronglyMeasurable (fun ω : ↥S.ΩSet ↦
         S.α * ‖matVec S.C (x ω) - ssmTargetAt S ω.val t‖ ^ 2 + S.β * ‖u‖ ^ 2)
         S.toEnsembleProblem.μ :=
       (((continuous_const (y := S.α)).mul
         ((continuous_norm (E := EuclideanSpace ℝ (Fin d'))).pow 2)).comp_aestronglyMeasurable
           hsub).add (aestronglyMeasurable_const (b := S.β * ‖u‖ ^ 2))
     exact (continuous_inner.comp_aestronglyMeasurable (hp_meas.prodMk hdrift)).sub hL
-  refine Integrable.mono' (g := fun ω : ↥S.Ω_set ↦ constMP S M_out M_A M_B * (M_A * ‖x ω‖ + M_B) +
+  refine Integrable.mono' (g := fun ω : ↥S.ΩSet ↦ constMP S M_out M_A M_B * (M_A * ‖x ω‖ + M_B) +
       (S.α * (2 * ‖S.C‖ ^ 2 * ‖x ω‖ ^ 2 + 2 * M_out ^ 2) + S.β * ‖u‖ ^ 2))
     ((((((Lp.memLp x).norm.integrable one_le_two).const_mul M_A).add
       (integrable_const M_B)).const_mul _).add
@@ -742,12 +742,12 @@ private lemma lpHamiltonian_ssm_integrable {n m d d' : ℕ} (S : SSMProblem n m 
     (abs_sub _ _).trans (add_le_add h1 (by rwa [abs_of_nonneg hnn]))
 
 /-- **Concavity of the `(PS)` Hamiltonian** on `ssmStateBoundSet S M_A M_B ×ˢ S.U`. -/
-theorem ssmHamiltonian_concaveOn {n m d d' : ℕ} (S : SSMProblem n m d d')
-    {M_out M_A M_B : ℝ} (h : SSMMainAssumption S M_out M_A M_B) (hn : 0 < n)
+theorem ssmHamiltonian_concaveOn_repaired {n m d d' : ℕ} (S : SSMProblem n m d d')
+    {M_out M_A M_B : ℝ} (h : SSMRepairedAssumption S M_out M_A M_B) (hn : 0 < n)
     (hα : 1 / (2 * minEigCtC S.C) < S.α)
     (hβ : (1 / 2) * constMP S M_out M_A M_B * (constHA S * constMX S M_A M_B + constHB S) +
       (1 / 2) * (constMP S M_out M_A M_B * constGA S) ^ 2 < S.β)
-    {t : ℝ} (ht : t ∈ Icc 0 S.T) {p_t : ↥S.Ω_set → EuclideanSpace ℝ (Fin n)}
+    {t : ℝ} (ht : t ∈ Icc 0 S.T) {p_t : ↥S.ΩSet → EuclideanSpace ℝ (Fin n)}
     (hp_meas : AEStronglyMeasurable p_t S.μ)
     (hp_bd : ∀ᵐ ω ∂S.μ, ‖p_t ω‖ ≤ constMP S M_out M_A M_B) :
     ConcaveOn ℝ (ssmStateBoundSet S M_A M_B ×ˢ S.U) (lpHamiltonian S.toEnsembleProblem p_t t) := by
@@ -867,21 +867,34 @@ theorem ssmHamiltonian_concaveOn {n m d d' : ℕ} (S : SSMProblem n m d d')
     linarith
   simpa using integral_mono_ae (hsum.sub h_intb) (integrable_zero _ _ _) hdiff_le
 
+/-- **Concavity of the `(PS)` Hamiltonian** on `ssmStateBoundSet S M_A M_B ×ˢ S.U` under
+`SSMMainAssumption`. -/
+theorem ssmHamiltonian_concaveOn {n m d d' : ℕ} (S : SSMProblem n m d d')
+    {M_out M_A M_B : ℝ} (h : SSMMainAssumption S M_out M_A M_B) (hn : 0 < n)
+    (hα : 1 / (2 * minEigCtC S.C) < S.α)
+    (hβ : (1 / 2) * constMP S M_out M_A M_B * (constHA S * constMX S M_A M_B + constHB S) +
+      (1 / 2) * (constMP S M_out M_A M_B * constGA S) ^ 2 < S.β)
+    {t : ℝ} (ht : t ∈ Icc 0 S.T) {p_t : ↥S.ΩSet → EuclideanSpace ℝ (Fin n)}
+    (hp_meas : AEStronglyMeasurable p_t S.μ)
+    (hp_bd : ∀ᵐ ω ∂S.μ, ‖p_t ω‖ ≤ constMP S M_out M_A M_B) :
+    ConcaveOn ℝ (ssmStateBoundSet S M_A M_B ×ˢ S.U) (lpHamiltonian S.toEnsembleProblem p_t t) :=
+  ssmHamiltonian_concaveOn_repaired S h.toRepaired hn hα hβ ht hp_meas hp_bd
+
 private lemma hasFDerivAt_ssm_b {n m d d' : ℕ} (S : SSMProblem n m d d') (t : ℝ)
-    (u : EuclideanSpace ℝ (Fin m)) (ω : ↥S.Ω_set) (x : EuclideanSpace ℝ (Fin n)) :
+    (u : EuclideanSpace ℝ (Fin m)) (ω : ↥S.ΩSet) (x : EuclideanSpace ℝ (Fin n)) :
     HasFDerivAt (fun y ↦ S.toEnsembleProblem.b t y u ω) (matVecLI (S.A t ω.val u)) x := by
   simpa only [SSMProblem.toEnsembleProblem_b, ssmDrift_apply, ← matVecLI_apply] using
     (matVecLI (S.A t ω.val u)).hasFDerivAt.add_const (S.B t ω.val u)
 
 private lemma hasFDerivAt_ssm_L {n m d d' : ℕ} (S : SSMProblem n m d d') (t : ℝ)
-    (u : EuclideanSpace ℝ (Fin m)) (ω : ↥S.Ω_set) (x : EuclideanSpace ℝ (Fin n)) :
+    (u : EuclideanSpace ℝ (Fin m)) (ω : ↥S.ΩSet) (x : EuclideanSpace ℝ (Fin n)) :
     HasFDerivAt (fun y ↦ S.toEnsembleProblem.L t y u ω)
       (S.α • (2 • (innerSL ℝ (matVec S.C x - ssmTargetAt S ω.val t)).comp (matVecLI S.C))) x := by
   simpa only [SSMProblem.toEnsembleProblem_L, ssmRunningCost_apply, ← matVecLI_apply] using
     ((((matVecLI S.C).hasFDerivAt.sub_const _).norm_sq).const_mul S.α).add_const _
 
 private lemma gradient_ssm_L {n m d d' : ℕ} (S : SSMProblem n m d d') (t : ℝ)
-    (u : EuclideanSpace ℝ (Fin m)) (ω : ↥S.Ω_set) (x : EuclideanSpace ℝ (Fin n)) :
+    (u : EuclideanSpace ℝ (Fin m)) (ω : ↥S.ΩSet) (x : EuclideanSpace ℝ (Fin n)) :
     gradient (fun y ↦ S.toEnsembleProblem.L t y u ω) x =
       (2 * S.α) • matVec S.Cᵀ (matVec S.C x - ssmTargetAt S ω.val t) := by
   have heq : S.α • (2 • (innerSL ℝ (matVec S.C x - ssmTargetAt S ω.val t)).comp (matVecLI S.C)) =
@@ -894,24 +907,24 @@ private lemma gradient_ssm_L {n m d d' : ℕ} (S : SSMProblem n m d d') (t : ℝ
     LinearIsometryEquiv.symm_apply_apply]
 
 private noncomputable def ssmHxGrad {n m d d' : ℕ} (S : SSMProblem n m d d')
-    (p_t : ↥S.Ω_set → EuclideanSpace ℝ (Fin n)) (t : ℝ)
+    (p_t : ↥S.ΩSet → EuclideanSpace ℝ (Fin n)) (t : ℝ)
     (x : Lp (EuclideanSpace ℝ (Fin n)) 2 S.toEnsembleProblem.μ)
-    (u : EuclideanSpace ℝ (Fin m)) : ↥S.Ω_set → EuclideanSpace ℝ (Fin n) := fun ω ↦
+    (u : EuclideanSpace ℝ (Fin m)) : ↥S.ΩSet → EuclideanSpace ℝ (Fin n) := fun ω ↦
   matVec (S.A t ω.val u)ᵀ (p_t ω) -
     (2 * S.α) • matVec S.Cᵀ (matVec S.C (x ω) - ssmTargetAt S ω.val t)
 
 private lemma ssmHxGrad_memLp {n m d d' : ℕ} (S : SSMProblem n m d d')
-    {M_out M_A M_B : ℝ} (h : SSMMainAssumption S M_out M_A M_B)
-    {p_t : ↥S.Ω_set → EuclideanSpace ℝ (Fin n)}
+    {M_out M_A M_B : ℝ} (h : SSMRepairedAssumption S M_out M_A M_B)
+    {p_t : ↥S.ΩSet → EuclideanSpace ℝ (Fin n)}
     (hp_meas : AEStronglyMeasurable p_t S.toEnsembleProblem.μ)
     (hp_bd : ∀ᵐ ω ∂S.toEnsembleProblem.μ, ‖p_t ω‖ ≤ constMP S M_out M_A M_B)
     {t : ℝ} (ht : t ∈ Icc 0 S.T) (x : Lp (EuclideanSpace ℝ (Fin n)) 2 S.toEnsembleProblem.μ)
     {u : EuclideanSpace ℝ (Fin m)} (hu : u ∈ S.U) :
     MemLp (ssmHxGrad S p_t t x u) 2 S.toEnsembleProblem.μ := by
   have : IsProbabilityMeasure S.toEnsembleProblem.μ := S.toEnsembleProblem.isProb
-  have hT_cont : Continuous (fun ω : ↥S.Ω_set ↦ ssmTargetAt S ω.val t) :=
+  have hT_cont : Continuous (fun ω : ↥S.ΩSet ↦ ssmTargetAt S ω.val t) :=
     (ssmTargetAt_continuous S h).comp (continuous_const.prodMk continuous_id)
-  have h1 : MemLp (fun ω : ↥S.Ω_set ↦ matVec (S.A t ω.val u)ᵀ (p_t ω)) 2
+  have h1 : MemLp (fun ω : ↥S.ΩSet ↦ matVec (S.A t ω.val u)ᵀ (p_t ω)) 2
       S.toEnsembleProblem.μ :=
     MemLp.of_bound ((continuous_matVec.comp_aestronglyMeasurable
         ((transposeCLM.continuous.comp
@@ -922,12 +935,12 @@ private lemma ssmHxGrad_memLp {n m d d' : ℕ} (S : SSMProblem n m d d')
         rw [norm_transpose_eq]
         exact mul_le_mul (h.bound_A t ht ω.val (S.hΩ_sub ω.prop) u hu) hωp (norm_nonneg _)
           h.hM_A_pos.le)
-  have hCx : MemLp (fun ω : ↥S.Ω_set ↦ (2 * S.α) • matVec S.Cᵀ (matVec S.C (x ω))) 2
+  have hCx : MemLp (fun ω : ↥S.ΩSet ↦ (2 * S.α) • matVec S.Cᵀ (matVec S.C (x ω))) 2
       S.toEnsembleProblem.μ :=
     (((2 * S.α) • (matVecLI S.Cᵀ).comp (matVecLI S.C)).comp_memLp x).ae_eq
       (Eventually.of_forall fun ω ↦ by simp [matVecLI_apply])
   have := S.hα
-  have hT : MemLp (fun ω : ↥S.Ω_set ↦ (2 * S.α) • matVec S.Cᵀ (ssmTargetAt S ω.val t)) 2
+  have hT : MemLp (fun ω : ↥S.ΩSet ↦ (2 * S.α) • matVec S.Cᵀ (ssmTargetAt S ω.val t)) 2
       S.toEnsembleProblem.μ :=
     MemLp.of_bound
       ((((matVecLI S.Cᵀ).continuous.comp hT_cont).const_smul (2 * S.α)).aestronglyMeasurable.congr
@@ -943,8 +956,8 @@ private lemma ssmHxGrad_memLp {n m d d' : ℕ} (S : SSMProblem n m d d')
     simp [matVec_sub_right, smul_sub]))
 
 private noncomputable def ssmHx {n m d d' : ℕ} (S : SSMProblem n m d d')
-    {M_out M_A M_B : ℝ} (h : SSMMainAssumption S M_out M_A M_B)
-    (p : ℝ → ↥S.Ω_set → EuclideanSpace ℝ (Fin n))
+    {M_out M_A M_B : ℝ} (h : SSMRepairedAssumption S M_out M_A M_B)
+    (p : ℝ → ↥S.ΩSet → EuclideanSpace ℝ (Fin n))
     (hp_meas : ∀ t ∈ Icc 0 S.T, AEStronglyMeasurable (p t) S.toEnsembleProblem.μ)
     (hp_bd : ∀ t ∈ Icc 0 S.T, ∀ᵐ ω ∂S.toEnsembleProblem.μ, ‖p t ω‖ ≤ constMP S M_out M_A M_B)
     (t : ℝ) (q : Lp (EuclideanSpace ℝ (Fin n)) 2 S.toEnsembleProblem.μ × EuclideanSpace ℝ (Fin m)) :
@@ -954,8 +967,8 @@ private noncomputable def ssmHx {n m d d' : ℕ} (S : SSMProblem n m d d')
     innerSL ℝ ((ssmHxGrad_memLp S h (hp_meas t ht) (hp_bd t ht) ht q.1 hu).toLp _) else 0 else 0
 
 private lemma ssmHx_hasFDerivAt {n m d d' : ℕ} (S : SSMProblem n m d d')
-    {M_out M_A M_B : ℝ} (h : SSMMainAssumption S M_out M_A M_B)
-    (p : ℝ → ↥S.Ω_set → EuclideanSpace ℝ (Fin n))
+    {M_out M_A M_B : ℝ} (h : SSMRepairedAssumption S M_out M_A M_B)
+    (p : ℝ → ↥S.ΩSet → EuclideanSpace ℝ (Fin n))
     (hp_meas : ∀ t ∈ Icc 0 S.T, AEStronglyMeasurable (p t) S.toEnsembleProblem.μ)
     (hp_bd : ∀ t ∈ Icc 0 S.T, ∀ᵐ ω ∂S.toEnsembleProblem.μ, ‖p t ω‖ ≤ constMP S M_out M_A M_B)
     {t : ℝ} (ht : t ∈ Icc 0 S.T) (x : Lp (EuclideanSpace ℝ (Fin n)) 2 S.toEnsembleProblem.μ)
@@ -997,7 +1010,7 @@ private lemma ssmHx_hasFDerivAt {n m d d' : ℕ} (S : SSMProblem n m d d')
     rw [hrem ξ, Real.norm_eq_abs, abs_mul, abs_neg, abs_of_pos S.hα,
       Real.norm_of_nonneg (sq_nonneg _), mul_assoc]
     refine mul_le_mul_of_nonneg_left ?_ S.hα.le
-    have hCξ_int : Integrable (fun ω : ↥S.Ω_set ↦ ‖‖matVec S.C (ξ ω)‖ ^ 2‖)
+    have hCξ_int : Integrable (fun ω : ↥S.ΩSet ↦ ‖‖matVec S.C (ξ ω)‖ ^ 2‖)
         S.toEnsembleProblem.μ :=
       ((matVecLI S.C).comp_memLp ξ).norm.integrable_sq.congr
         (Eventually.of_forall fun ω ↦ by simp [Real.norm_of_nonneg (sq_nonneg _)])
@@ -1016,8 +1029,8 @@ private lemma ssmHx_hasFDerivAt {n m d d' : ℕ} (S : SSMProblem n m d d')
       ((Asymptotics.isLittleO_pow_id one_lt_two).comp_tendsto tendsto_norm_zero))
 
 private lemma ssmHx_continuousOn {n m d d' : ℕ} (S : SSMProblem n m d d')
-    {M_out M_A M_B : ℝ} (h : SSMMainAssumption S M_out M_A M_B)
-    (p : ℝ → ↥S.Ω_set → EuclideanSpace ℝ (Fin n))
+    {M_out M_A M_B : ℝ} (h : SSMRepairedAssumption S M_out M_A M_B)
+    (p : ℝ → ↥S.ΩSet → EuclideanSpace ℝ (Fin n))
     (hp_meas : ∀ t ∈ Icc 0 S.T, AEStronglyMeasurable (p t) S.toEnsembleProblem.μ)
     (hp_bd : ∀ t ∈ Icc 0 S.T, ∀ᵐ ω ∂S.toEnsembleProblem.μ, ‖p t ω‖ ≤ constMP S M_out M_A M_B)
     {t : ℝ} (ht : t ∈ Icc 0 S.T) :
@@ -1094,13 +1107,13 @@ private lemma ssmHx_continuousOn {n m d d' : ℕ} (S : SSMProblem n m d d')
         (mul_lt_mul_of_pos_right (lt_add_one K) hε).trans_eq (mul_comm _ _)
 
 private lemma ssmHx_eq {n m d d' : ℕ} (S : SSMProblem n m d d')
-    {M_out M_A M_B : ℝ} (h : SSMMainAssumption S M_out M_A M_B)
-    (p : ℝ → ↥S.Ω_set → EuclideanSpace ℝ (Fin n))
+    {M_out M_A M_B : ℝ} (h : SSMRepairedAssumption S M_out M_A M_B)
+    (p : ℝ → ↥S.ΩSet → EuclideanSpace ℝ (Fin n))
     (hp_meas : ∀ t ∈ Icc 0 S.T, AEStronglyMeasurable (p t) S.toEnsembleProblem.μ)
     (hp_bd : ∀ t ∈ Icc 0 S.T, ∀ᵐ ω ∂S.toEnsembleProblem.μ, ‖p t ω‖ ≤ constMP S M_out M_A M_B)
-    {t : ℝ} (ht : t ∈ Icc 0 S.T) (x_t : ↥S.Ω_set → EuclideanSpace ℝ (Fin n))
+    {t : ℝ} (ht : t ∈ Icc 0 S.T) (x_t : ↥S.ΩSet → EuclideanSpace ℝ (Fin n))
     (hx : MemLp x_t 2 S.toEnsembleProblem.μ) {u : EuclideanSpace ℝ (Fin m)} (hu : u ∈ S.U)
-    (ξ_t : ↥S.Ω_set → EuclideanSpace ℝ (Fin n)) (hξ : MemLp ξ_t 2 S.toEnsembleProblem.μ) :
+    (ξ_t : ↥S.ΩSet → EuclideanSpace ℝ (Fin n)) (hξ : MemLp ξ_t 2 S.toEnsembleProblem.μ) :
     ssmHx S h p hp_meas hp_bd t (hx.toLp x_t, u) (hξ.toLp ξ_t) =
       ∫ ω, (⟪p t ω, fderiv ℝ (fun y ↦ S.toEnsembleProblem.b t y u ω) (x_t ω) (ξ_t ω)⟫_ℝ -
         fderiv ℝ (fun y ↦ S.toEnsembleProblem.L t y u ω) (x_t ω) (ξ_t ω))
@@ -1118,12 +1131,12 @@ private lemma ssmHx_eq {n m d d' : ℕ} (S : SSMProblem n m d d')
   ring
 
 private lemma eqOn_ssmAdjointSol_of_isEnsembleAdjoint {n m d d' : ℕ} {S : SSMProblem n m d d'}
-    {M_out M_A M_B : ℝ} (h : SSMMainAssumption S M_out M_A M_B)
+    {M_out M_A M_B : ℝ} (h : SSMRepairedAssumption S M_out M_A M_B)
     {u_star : ℝ → EuclideanSpace ℝ (Fin m)}
-    {x_star p_star : ℝ → ↥S.Ω_set → EuclideanSpace ℝ (Fin n)}
+    {x_star p_star : ℝ → ↥S.ΩSet → EuclideanSpace ℝ (Fin n)}
     (hx_adm : IsAdmissiblePair S.toEnsembleProblem u_star x_star)
     (hp_adj : IsEnsembleAdjoint S.toEnsembleProblem u_star x_star p_star) :
-    ∀ ω : ↥S.Ω_set, ∀ t ∈ Icc 0 S.T,
+    ∀ ω : ↥S.ΩSet, ∀ t ∈ Icc 0 S.T,
       p_star t ω = ssmAdjointSol S h u_star (isAdmissiblePair_iff.mp hx_adm).1 ω.val t := by
   have hu := (isAdmissiblePair_iff.mp hx_adm).1
   obtain ⟨hp_ac, hp_T, hp_d⟩ := isEnsembleAdjoint_iff.mp hp_adj
@@ -1140,11 +1153,11 @@ private lemma eqOn_ssmAdjointSol_of_isEnsembleAdjoint {n m d d' : ℕ} {S : SSMP
     exact hdt
 
 private lemma continuousOn_prod_of_lip {n : ℕ} {Ω : Type*} [PseudoMetricSpace Ω]
-    {Ω_set : Set Ω} {T L : ℝ} (hL : 0 ≤ L) (f : Ω → ℝ → EuclideanSpace ℝ (Fin n))
-    (hlip : ∀ (t : ℝ) (ω : Ω) (_ : t ∈ Icc 0 T ∧ ω ∈ Ω_set)
-      (t₀ : ℝ) (ω₀ : Ω) (_ : t₀ ∈ Icc 0 T ∧ ω₀ ∈ Ω_set),
+    {ΩSet : Set Ω} {T L : ℝ} (hL : 0 ≤ L) (f : Ω → ℝ → EuclideanSpace ℝ (Fin n))
+    (hlip : ∀ (t : ℝ) (ω : Ω) (_ : t ∈ Icc 0 T ∧ ω ∈ ΩSet)
+      (t₀ : ℝ) (ω₀ : Ω) (_ : t₀ ∈ Icc 0 T ∧ ω₀ ∈ ΩSet),
       dist (f ω t) (f ω₀ t₀) ≤ L * dist (t, ω) (t₀, ω₀)) :
-    ContinuousOn (fun q : ℝ × ↥Ω_set ↦ f q.2.val q.1) (Icc 0 T ×ˢ univ) := by
+    ContinuousOn (fun q : ℝ × ↥ΩSet ↦ f q.2.val q.1) (Icc 0 T ×ˢ univ) := by
   rw [Metric.continuousOn_iff]; rintro ⟨t₀, ω₀⟩ h0 ε hε
   refine ⟨ε / (L + 1), div_pos hε (by linarith), fun ⟨t, ω⟩ hq hdist ↦ ?_⟩
   exact (hlip t ω.val ⟨hq.1, ω.prop⟩ t₀ ω₀.val ⟨h0.1, ω₀.prop⟩).trans_lt
@@ -1153,26 +1166,26 @@ private lemma continuousOn_prod_of_lip {n : ℕ} {Ω : Type*} [PseudoMetricSpace
         (mul_comm _ _)))))
 
 private lemma integrable_prod_ssm {n m d d' : ℕ} (S : SSMProblem n m d d')
-    {M_out M_A M_B : ℝ} (h : SSMMainAssumption S M_out M_A M_B)
+    {M_out M_A M_B : ℝ} (h : SSMRepairedAssumption S M_out M_A M_B)
     {v : ℝ → EuclideanSpace ℝ (Fin m)} (hv : IsAdmissibleControl S.toEnsembleProblem v)
-    {Ψ : ℝ × ↥S.Ω_set × EuclideanSpace ℝ (Fin m) → ℝ}
-    (hΨ : ContinuousOn Ψ (Icc 0 S.T ×ˢ (univ : Set ↥S.Ω_set) ×ˢ S.U))
-    {f : ℝ → ↥S.Ω_set → ℝ} (hf : ∀ t ∈ Icc 0 S.T, ∀ ω : ↥S.Ω_set, f t ω = Ψ (t, ω, v t)) :
+    {Ψ : ℝ × ↥S.ΩSet × EuclideanSpace ℝ (Fin m) → ℝ}
+    (hΨ : ContinuousOn Ψ (Icc 0 S.T ×ˢ (univ : Set ↥S.ΩSet) ×ˢ S.U))
+    {f : ℝ → ↥S.ΩSet → ℝ} (hf : ∀ t ∈ Icc 0 S.T, ∀ ω : ↥S.ΩSet, f t ω = Ψ (t, ω, v t)) :
     Integrable (Function.uncurry f) ((volume.restrict (Ioc 0 S.T)).prod S.toEnsembleProblem.μ) := by
   rw [SSMProblem.toEnsembleProblem_μ]; have : IsProbabilityMeasure S.μ := S.isProb
-  have : CompactSpace ↥S.Ω_set := isCompact_iff_compactSpace.mp h.isCompact_omega
+  have : CompactSpace ↥S.ΩSet := isCompact_iff_compactSpace.mp h.isCompact_omega
   obtain ⟨C, hC⟩ :=
     (isCompact_Icc.prod (isCompact_univ.prod h.isCompact_U)).exists_bound_of_continuousOn hΨ
   rw [isAdmissibleControl_iff, SSMProblem.toEnsembleProblem_T, SSMProblem.toEnsembleProblem_U] at hv
-  have hg : Measurable fun q : ↥(Ioc 0 S.T ×ˢ (univ : Set ↥S.Ω_set)) ↦
+  have hg : Measurable fun q : ↥(Ioc 0 S.T ×ˢ (univ : Set ↥S.ΩSet)) ↦
       (⟨(q.1.1, q.1.2, v q.1.1),
         ⟨Ioc_subset_Icc_self q.2.1, trivial, hv.2 _ (Ioc_subset_Icc_self q.2.1)⟩⟩ :
-        ↥(Icc 0 S.T ×ˢ (univ : Set ↥S.Ω_set) ×ˢ S.U)) :=
+        ↥(Icc 0 S.T ×ˢ (univ : Set ↥S.ΩSet) ×ˢ S.U)) :=
     ((continuous_fst.comp continuous_subtype_val).measurable.prodMk
       ((continuous_snd.comp continuous_subtype_val).measurable.prodMk
         (hv.1.comp ((continuous_fst.comp continuous_subtype_val).subtype_mk
           (fun q ↦ Ioc_subset_Icc_self q.2.1)).measurable))).subtype_mk
-  have haesm_Ψ : AEStronglyMeasurable (fun q : ℝ × ↥S.Ω_set ↦ Ψ (q.1, q.2, v q.1))
+  have haesm_Ψ : AEStronglyMeasurable (fun q : ℝ × ↥S.ΩSet ↦ Ψ (q.1, q.2, v q.1))
       ((volume.restrict (Ioc 0 S.T)).prod S.μ) := by
     rw [← Measure.restrict_univ (μ := S.μ), Measure.prod_restrict]
     exact (aemeasurable_restrict_of_measurable_subtype (measurableSet_Ioc.prod MeasurableSet.univ)
@@ -1189,14 +1202,15 @@ private lemma integrable_prod_ssm {n m d d' : ℕ} (S : SSMProblem n m d d')
     have htI := Ioc_subset_Icc_self ht
     rw [Function.uncurry_apply_pair, hf t htI ω]; exact hC _ ⟨htI, trivial, hv.2 t htI⟩
 
-/-- **Corollary 5.1 (sufficient optimality engine for $(\mathbf{PS})$).** -/
-theorem ssm_sufficient_optimality {n m d d' : ℕ} (S : SSMProblem n m d d')
-    {M_out M_A M_B : ℝ} (h : SSMMainAssumption S M_out M_A M_B) (hn : 0 < n)
+/-- **Corollary 5.1 (sufficient optimality engine for $(\mathbf{PS})$ under repaired
+assumptions).** -/
+theorem ssm_sufficient_optimality_repaired {n m d d' : ℕ} (S : SSMProblem n m d d')
+    {M_out M_A M_B : ℝ} (h : SSMRepairedAssumption S M_out M_A M_B) (hn : 0 < n)
     (hα : 1 / (2 * minEigCtC S.C) < S.α)
     (hβ : (1 / 2) * constMP S M_out M_A M_B * (constHA S * constMX S M_A M_B + constHB S) +
       (1 / 2) * (constMP S M_out M_A M_B * constGA S) ^ 2 < S.β)
     {u_star : ℝ → EuclideanSpace ℝ (Fin m)}
-    {x_star p_star : ℝ → ↥S.Ω_set → EuclideanSpace ℝ (Fin n)}
+    {x_star p_star : ℝ → ↥S.ΩSet → EuclideanSpace ℝ (Fin n)}
     (hx_adm : IsAdmissiblePair S.toEnsembleProblem u_star x_star)
     (hp_adj : IsEnsembleAdjoint S.toEnsembleProblem u_star x_star p_star)
     (hmax : ∀ᵐ t ∂volume.restrict (Icc 0 S.T),
@@ -1206,8 +1220,8 @@ theorem ssm_sufficient_optimality {n m d d' : ℕ} (S : SSMProblem n m d d')
   have hp_eq := eqOn_ssmAdjointSol_of_isEnsembleAdjoint h hx_adm hp_adj
   obtain ⟨Lf, hLf, hf_lip⟩ := norm_ssmForwardSol_sub_prod_le S h
   obtain ⟨Lp, hLp, hp_lip⟩ := norm_ssmAdjointSol_sub_prod_le S h
-  let Q := ℝ × ↥S.Ω_set × EuclideanSpace ℝ (Fin m)
-  let D := Icc 0 S.T ×ˢ (univ : Set ↥S.Ω_set) ×ˢ S.U
+  let Q := ℝ × ↥S.ΩSet × EuclideanSpace ℝ (Fin m)
+  let D := Icc 0 S.T ×ˢ (univ : Set ↥S.ΩSet) ×ˢ S.U
   have hp12 : ContinuousOn (fun q : Q ↦ (q.1, q.2.1)) D :=
     (continuous_fst.prodMk (continuous_fst.comp continuous_snd)).continuousOn
   have hp12_map : MapsTo (fun q : Q ↦ (q.1, q.2.1)) D (Icc 0 S.T ×ˢ univ) :=
@@ -1232,7 +1246,7 @@ theorem ssm_sufficient_optimality {n m d d' : ℕ} (S : SSMProblem n m d d')
     (ssmTargetAt_continuous S h).continuousOn.comp hp12 hp12_map
   have hp_c : ContinuousOn (fun q : Q ↦ ssmAdjointSol S h u_star hus q.2.1.val q.1) D :=
     hp_cont.comp hp12 hp12_map
-  have h_in : MapsTo (fun q : Q ↦ (q.1, q.2.1.val, q.2.2)) D (Icc 0 S.T ×ˢ S.Ω_tilde ×ˢ S.U) :=
+  have h_in : MapsTo (fun q : Q ↦ (q.1, q.2.1.val, q.2.2)) D (Icc 0 S.T ×ˢ S.ΩTilde ×ˢ S.U) :=
     fun q hq ↦ ⟨hq.1, S.hΩ_sub q.2.1.prop, hq.2.2⟩
   have hcoord : Continuous (fun q : Q ↦ (q.1, q.2.1.val, q.2.2)) :=
     continuous_fst.prodMk
@@ -1249,7 +1263,7 @@ theorem ssm_sufficient_optimality {n m d d' : ℕ} (S : SSMProblem n m d d')
   · exact fun u x hadm ↦ mem_ssmStateBoundSet_of_admissible h hadm
   · exact fun _ ↦ convexOn_const 0 convex_univ
   · exact fun _ ↦ differentiableAt_const (0 : ℝ)
-  · exact fun t ht ↦ ssmHamiltonian_concaveOn S h hn hα hβ ht
+  · exact fun t ht ↦ ssmHamiltonian_concaveOn_repaired S h hn hα hβ ht
       (by rw [← SSMProblem.toEnsembleProblem_μ]; exact hp_meas t ht)
       (by simpa only [← SSMProblem.toEnsembleProblem_μ] using hp_bd t ht)
   · exact fun t ht x _ u hu ↦ ssmHx_hasFDerivAt S h p_star hp_meas hp_bd ht x hu
@@ -1295,6 +1309,22 @@ theorem ssm_sufficient_optimality {n m d d' : ℕ} (S : SSMProblem n m d d')
   · exact fun _ _ _ ↦ by
       have hg0 : gradient (fun _ : EuclideanSpace ℝ (Fin n) ↦ (0 : ℝ)) = 0 := by ext y; simp
       simp [hg0]
+
+/-- **Corollary 5.1 (sufficient optimality engine for $(\mathbf{PS})$ under
+`SSMMainAssumption`).** -/
+theorem ssm_sufficient_optimality {n m d d' : ℕ} (S : SSMProblem n m d d')
+    {M_out M_A M_B : ℝ} (h : SSMMainAssumption S M_out M_A M_B) (hn : 0 < n)
+    (hα : 1 / (2 * minEigCtC S.C) < S.α)
+    (hβ : (1 / 2) * constMP S M_out M_A M_B * (constHA S * constMX S M_A M_B + constHB S) +
+      (1 / 2) * (constMP S M_out M_A M_B * constGA S) ^ 2 < S.β)
+    {u_star : ℝ → EuclideanSpace ℝ (Fin m)}
+    {x_star p_star : ℝ → ↥S.ΩSet → EuclideanSpace ℝ (Fin n)}
+    (hx_adm : IsAdmissiblePair S.toEnsembleProblem u_star x_star)
+    (hp_adj : IsEnsembleAdjoint S.toEnsembleProblem u_star x_star p_star)
+    (hmax : ∀ᵐ t ∂volume.restrict (Icc 0 S.T),
+      IsMaxOn (fun u ↦ ssmHamiltonian S (x_star t) (p_star t) u t) S.U (u_star t)) :
+    IsOptimalPair S.toEnsembleProblem u_star x_star :=
+  ssm_sufficient_optimality_repaired S h.toRepaired hn hα hβ hx_adm hp_adj hmax
 
 end SSMSufficient
 

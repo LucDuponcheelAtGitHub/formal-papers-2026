@@ -1,8 +1,8 @@
 module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Muskan Khaneja, Prasant Singh, "Minimum
-   Schubert Codewords and Second-Minimum Grassmann Codewords", arXiv:2609.04916 (v1),
-   https://arxiv.org/abs/2609.04916v1. Public domain dedication under CC0 1.0
+   Schubert Codewords and Second-Minimum Grassmann Codewords", arXiv:2609.04916 (v2),
+   https://arxiv.org/abs/2609.04916v2. Public domain dedication under CC0 1.0
    (https://creativecommons.org/publicdomain/zero/1.0/), provided without warranties (see
    https://creativecommons.org/publicdomain/zero/1.0/legalcode). Modifications: formalized in
    Lean 4; no endorsement by the original authors is implied. See
@@ -16,7 +16,7 @@ public import Papers.arxiv_2609_04916.Decomposability
 
 This module proves Lemma 3 of Ghorpade, Patil, and Pillai, used in Section 4 (Lemma `d`) of
 Muskan Khaneja and Prasant Singh, *Minimum Schubert Codewords and Second-Minimum Grassmann
-Codewords* (`arXiv:2609.04916v1`): if $\omega_1, \omega_2 \in \bigwedge^k V$ are completely
+Codewords* (`arXiv:2609.04916v2`): if $\omega_1, \omega_2 \in \bigwedge^k V$ are completely
 decomposable with $\dim_F(V_{\omega_1} \cap V_{\omega_2}) + 2 \le k$, then $\omega_1 + \omega_2 \ne
 0$, $V_{\omega_1 + \omega_2} = V_{\omega_1} \cap V_{\omega_2}$, and $\omega_1 + \omega_2$ is not
 completely decomposable.

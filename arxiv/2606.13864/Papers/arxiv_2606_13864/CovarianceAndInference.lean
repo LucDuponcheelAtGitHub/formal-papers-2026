@@ -57,7 +57,7 @@ Inference* by Ilya Archakov and Peter Reinhard Hansen).
   `Papers.«arxiv-2606.13864».isBigO_avarRho_one_add_sub`,
   `Papers.«arxiv-2606.13864».isBigO_avarPhi_one_add_sub`: quantitative spectral-norm bounds and
   $O(\|\Delta\|_2^2)$ asymptotic expansions for $V_\varrho(I_n + \Delta)$ and
-  $V_\phi(I_n + \Delta)$ around $C = I_n$ (Corollary 1, `\label{cor:secondorderorthogonality}`,
+  $V_\phi(I_n + \Delta)$ around $C = I_n$ (Corollary 1,
   lines 646–656 and 862–875).
 * `Papers.«arxiv-2606.13864».standardizedStat`, `Papers.«arxiv-2606.13864».zStatRho`,
   `Papers.«arxiv-2606.13864».zStatPhi`, `Papers.«arxiv-2606.13864».isWhiteningMatrix_posDefInvSqrt`,
@@ -66,19 +66,19 @@ Inference* by Ilya Archakov and Peter Reinhard Hansen).
   `Papers.«arxiv-2606.13864».waldStatRho`, `Papers.«arxiv-2606.13864».waldStatPhi`,
   `Papers.«arxiv-2606.13864».waldStat_eq_mahalanobis`: whitened statistics $Z_{\varrho,T}$ and
   $Z_{\phi,T}$, Stein loss nonnegativity, and Wald test statistics $W_{\varrho,T}$ and
-  $W_{\phi,T}$ (Section 5, `\label{sec:inference}`, lines 663–718).
+  $W_{\phi,T}$ (Section 5, lines 663–718).
 
 ## Source correspondence
 
 * `GFTfinitesample.tex` (`arXiv:2606.13864v1`):
   * Section 3.2.1 (lines 341–346): marginal asymptotic variances of $\hat{\varrho}$ and
     $\hat{\phi}$.
-  * Section 4.2 (`\label{subsec:secondorderorthogonality}`, `\label{cor:secondorderorthogonality}`,
+  * Section 4.2 (Corollary 1,
     lines 635–660) and Appendix A (lines 862–875): triangle matrix $B_\Delta$ and local expansions
     of $V_\varrho(I_n + \Delta)$ and $V_\phi(I_n + \Delta)$.
-  * Section 5 (`\label{sec:inference}`, `\label{eq:Zstats}`, `\label{eq:stein}`, lines 663–718):
+  * Section 5 (Eq. (3), Eq. (4), lines 663–718):
     standardized statistics, plug-in covariance Stein loss, and Wald tests.
-  * Appendix B (`\label{app:additional}`, lines 893–932): general fourth-moment and Pearson–Filon
+  * Appendix B (lines 893–932): general fourth-moment and Pearson–Filon
     asymptotic covariance formulas for $V_C$, $V_\varrho(C)$, and $V_\phi(C)$.
   * Supplementary Material Section S.3.2 (line 1066): equality of asymptotic correlation matrices
     $R_\varrho(C) = R_\phi(C)$.
@@ -88,7 +88,7 @@ Inference* by Ilya Archakov and Peter Reinhard Hansen).
 None.
 -/
 
-@[expose] public section
+public section
 
 noncomputable section
 
@@ -105,6 +105,7 @@ $\sqrt{T}\,\mathrm{vec}(\hat{C} - C)$ under iid sampling with standardized fourt
 $\kappa_{ijkl} = \mu_{ijkl} / \sqrt{\sigma_{ii}\sigma_{jj}\sigma_{kk}\sigma_{ll}}$.
 In Mathlib's column-major `Matrix.vec` indexing, row `(j, i)` corresponds to entry $C_{ij}$ and
 column `(l, k)` corresponds to entry $C_{kl}$. -/
+@[expose]
 def asymptoticCovCorrGeneral {n : ℕ} (C : Matrix (Fin n) (Fin n) ℝ)
     (κ₄ : Fin n → Fin n → Fin n → Fin n → ℝ) :
     Matrix (Fin n × Fin n) (Fin n × Fin n) ℝ :=
@@ -213,6 +214,7 @@ $$[V_C]_{ij,kl} = C_{ik}C_{jl} + C_{il}C_{jk}
   + \tfrac{1}{2}C_{ij}C_{kl}(C_{ik}^2 + C_{jk}^2 + C_{il}^2 + C_{jl}^2)
   - C_{ij}(C_{ik}C_{il} + C_{jk}C_{jl})
   - C_{kl}(C_{ik}C_{jk} + C_{il}C_{jl}).$$ -/
+@[expose]
 def pearsonFilonEntry {n : ℕ} (C : Matrix (Fin n) (Fin n) ℝ) (i j k l : Fin n) : ℝ :=
   C i k * C j l + C i l * C j k +
     (1 / 2 : ℝ) * C i j * C k l * (C i k ^ 2 + C j k ^ 2 + C i l ^ 2 + C j l ^ 2) -
@@ -285,6 +287,7 @@ theorem asymptoticCovCorr_zero_apply {n : ℕ} {C : Matrix (Fin n) (Fin n) ℝ} 
 
 /-- The $d \times d$ asymptotic covariance matrix $V_\varrho(C) = E_l V_C E_l'$ of the raw
 correlation vector $\sqrt{T}(\hat{\varrho} - \varrho)$. -/
+@[expose]
 def avarRho {n : ℕ} (C : Matrix (Fin n) (Fin n) ℝ) (κ : ℝ) :
     Matrix (StrictLowerTri n) (StrictLowerTri n) ℝ :=
   elimMatrix n * asymptoticCovCorr C κ * (elimMatrix n)ᵀ
@@ -296,6 +299,7 @@ theorem avarRho_def {n : ℕ} (C : Matrix (Fin n) (Fin n) ℝ) (κ : ℝ) :
 /-- The $d \times d$ diagonal Jacobian matrix
 $D_\varrho = \mathrm{diag}\bigl((1 - \varrho_1^2)^{-1}, \dots, (1 - \varrho_d^2)^{-1}\bigr)$
 of the element-wise Fisher transformation $\phi(\varrho)$. -/
+@[expose]
 def fisherJacobianDiag {n : ℕ} (C : Matrix (Fin n) (Fin n) ℝ) :
     Matrix (StrictLowerTri n) (StrictLowerTri n) ℝ :=
   Matrix.diagonal fun p ↦ (1 - (rhoVec C p) ^ 2)⁻¹
@@ -319,6 +323,7 @@ theorem fisherJacobianDiag_apply_of_ne {n : ℕ} (C : Matrix (Fin n) (Fin n) ℝ
 /-- The $d \times d$ asymptotic covariance matrix
 $V_\phi(C) = D_\varrho E_l V_C E_l' D_\varrho = D_\varrho V_\varrho(C) D_\varrho$ of the
 element-wise Fisher-transformed correlation vector $\sqrt{T}(\hat{\phi} - \phi)$. -/
+@[expose]
 def avarPhi {n : ℕ} (C : Matrix (Fin n) (Fin n) ℝ) (κ : ℝ) :
     Matrix (StrictLowerTri n) (StrictLowerTri n) ℝ :=
   fisherJacobianDiag C * avarRho C κ * fisherJacobianDiag C
@@ -431,11 +436,12 @@ theorem covToCorr_avarPhi_eq_covToCorr_avarRho {n : ℕ} {C : Matrix (Fin n) (Fi
     inv_pos.mpr (hC.one_sub_sq_vecl_pos p)
 
 /-! ### 2. Section 4.2: Triangle Dependence Matrix $B_\Delta$ and Corollary 1 Expansions for
-$V_\varrho$ and $V_\phi$ (`\label{subsec:secondorderorthogonality}`,
-`\label{cor:secondorderorthogonality}`, lines 635–660 and 862–875) -/
+$V_\varrho$ and $V_\phi$ (Section 4.2, Corollary 1,
+lines 635–660 and 862–875) -/
 
 /-- The $d \times d$ triangle dependence matrix $B_\Delta$ capturing first-order off-diagonal
 asymptotic covariances among overlapping correlation pairs around $C = I_n$. -/
+@[expose]
 def triangleDepMatrix {n : ℕ} (Δ : Matrix (Fin n) (Fin n) ℝ) :
     Matrix (StrictLowerTri n) (StrictLowerTri n) ℝ :=
   Matrix.of fun p q ↦
@@ -1052,11 +1058,12 @@ theorem isBigO_avarPhi_one_add_sub (n : ℕ) (κ : ℝ) :
   exact l2_opNorm_avarPhi_one_add_sub_le Δ.2.1 hnorm κ
 
 /-! ### 3. Section 5: Standardized Statistics, Plug-In Covariance Stein Loss, and Wald Tests
-(`\label{sec:inference}`, `\label{eq:Zstats}`, `\label{eq:stein}`, lines 663–718) -/
+(Eq. (3), Eq. (4), lines 663–718) -/
 
 /-- General standardized (whitened) estimation-error vector
 $Z_T = \sqrt{T}\,\hat{V}^{-1/2}(\hat{\theta} - \theta)$ using the symmetric inverse square root
 $\hat{V}^{-1/2} = \mathrm{posDefInvSqrt}(\hat{V})$. -/
+@[expose]
 def standardizedStat {d : Type*} [Fintype d] [DecidableEq d] (T : ℕ)
     (V_hat : Matrix d d ℝ) (θ_hat θ : d → ℝ) : d → ℝ :=
   Real.sqrt T • (Matrix.posDefInvSqrt V_hat *ᵥ (θ_hat - θ))
@@ -1082,6 +1089,7 @@ theorem standardizedStat_self {d : Type*} [Fintype d] [DecidableEq d] (T : ℕ)
 
 /-- Standardized raw-correlation statistic
 $Z_{\varrho,T} = \sqrt{T}\,[V_\varrho(\hat{C})]^{-1/2}(\hat{\varrho} - \varrho)$. -/
+@[expose]
 def zStatRho {n : ℕ} (T : ℕ) (C_hat C : Matrix (Fin n) (Fin n) ℝ) (κ : ℝ) :
     StrictLowerTri n → ℝ :=
   standardizedStat T (avarRho C_hat κ) (rhoVec C_hat) (rhoVec C)
@@ -1093,6 +1101,7 @@ theorem zStatRho_def {n : ℕ} (T : ℕ) (C_hat C : Matrix (Fin n) (Fin n) ℝ) 
 
 /-- Standardized element-wise Fisher statistic
 $Z_{\phi,T} = \sqrt{T}\,[V_\phi(\hat{C})]^{-1/2}(\hat{\phi} - \phi)$. -/
+@[expose]
 def zStatPhi {n : ℕ} (T : ℕ) (C_hat C : Matrix (Fin n) (Fin n) ℝ) (κ : ℝ) :
     StrictLowerTri n → ℝ :=
   standardizedStat T (avarPhi C_hat κ) (phiVec C_hat) (phiVec C)
@@ -1122,6 +1131,7 @@ theorem posDefInvSqrt_mul_self_mul_posDefInvSqrt {d : Type*} [Fintype d] [Decida
 /-- **Stein loss** $L(\hat{V}, V) = \mathrm{tr}(\hat{V} V^{-1}) - \log\det(\hat{V} V^{-1}) - d$
 measuring the discrepancy between a plug-in covariance estimator $\hat{V}$ and the true covariance
 matrix $V$. -/
+@[expose]
 def steinLoss {d : Type*} [Fintype d] [DecidableEq d] (V_hat V : Matrix d d ℝ) : ℝ :=
   (V_hat * V⁻¹).trace - Real.log (V_hat * V⁻¹).det - (Fintype.card d : ℝ)
 
@@ -1179,6 +1189,7 @@ theorem steinLoss_nonneg {d : Type*} [Fintype d] [DecidableEq d]
   linarith
 
 /-- General Wald test statistic $W_T = Z_T' Z_T$ for testing $H_0 : \theta = \theta_0$. -/
+@[expose]
 def waldStat {d : Type*} [Fintype d] [DecidableEq d] (T : ℕ)
     (V_hat : Matrix d d ℝ) (θ_hat θ₀ : d → ℝ) : ℝ :=
   standardizedStat T V_hat θ_hat θ₀ ⬝ᵥ standardizedStat T V_hat θ_hat θ₀
@@ -1191,6 +1202,7 @@ theorem waldStat_def {d : Type*} [Fintype d] [DecidableEq d] (T : ℕ)
 
 /-- Wald test statistic $W_{\varrho,T} = Z_{\varrho,T}' Z_{\varrho,T}$ for testing
 $H_0 : C = C_0$ in raw correlation coordinates $\varrho$. -/
+@[expose]
 def waldStatRho {n : ℕ} (T : ℕ) (C_hat C₀ : Matrix (Fin n) (Fin n) ℝ) (κ : ℝ) : ℝ :=
   waldStat T (avarRho C_hat κ) (rhoVec C_hat) (rhoVec C₀)
 
@@ -1206,6 +1218,7 @@ theorem waldStatRho_eq_dotProduct_zStatRho {n : ℕ} (T : ℕ)
 
 /-- Wald test statistic $W_{\phi,T} = Z_{\phi,T}' Z_{\phi,T}$ for testing $H_0 : C = C_0$ in
 element-wise Fisher coordinates $\phi$. -/
+@[expose]
 def waldStatPhi {n : ℕ} (T : ℕ) (C_hat C₀ : Matrix (Fin n) (Fin n) ℝ) (κ : ℝ) : ℝ :=
   waldStat T (avarPhi C_hat κ) (phiVec C_hat) (phiVec C₀)
 

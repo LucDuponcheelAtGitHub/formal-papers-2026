@@ -66,7 +66,7 @@ Kim, Hong, Kim, Choi, Jang, and Kim (`arXiv:2607.24830v3`, Sections 2.3 and 3.8)
   `tendsto_refinementRatio_four_of_hSq`.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2607_24830
 
@@ -81,11 +81,11 @@ section UniformMeshP1
 noncomputable def femStep (a : ℝ) (N : ℕ) : ℝ := 2 * a / (N : ℝ)
 
 /-- Definitional unfolding of `femStep`. -/
-theorem femStep_def (a : ℝ) (N : ℕ) : femStep a N = 2 * a / (N : ℝ) := rfl
+theorem femStep_def (a : ℝ) (N : ℕ) : femStep a N = 2 * a / (N : ℝ) := by rfl
 
 /-- Pointwise evaluation of `femStep`. -/
 @[grind =]
-theorem femStep_apply (a : ℝ) (N : ℕ) : femStep a N = 2 * a / (N : ℝ) := rfl
+theorem femStep_apply (a : ℝ) (N : ℕ) : femStep a N = 2 * a / (N : ℝ) := by rfl
 
 /-- Identification of `femStep a N` with `Real.uniformMeshStep (-a) a N`. -/
 theorem femStep_eq_uniformMeshStep (a : ℝ) (N : ℕ) :
@@ -101,12 +101,12 @@ noncomputable def femNode (a : ℝ) (N j : ℕ) : ℝ := -a + (j : ℝ) * femSte
 
 /-- Definitional unfolding of `femNode`. -/
 theorem femNode_def (a : ℝ) (N j : ℕ) :
-    femNode a N j = -a + (j : ℝ) * femStep a N := rfl
+    femNode a N j = -a + (j : ℝ) * femStep a N := by rfl
 
 /-- Pointwise evaluation of `femNode`. -/
 @[grind =]
 theorem femNode_apply (a : ℝ) (N j : ℕ) :
-    femNode a N j = -a + (j : ℝ) * femStep a N := rfl
+    femNode a N j = -a + (j : ℝ) * femStep a N := by rfl
 
 /-- Identification of `femNode a N j` with `Real.uniformMeshNode (-a) a N j`. -/
 theorem femNode_eq_uniformMeshNode (a : ℝ) (N j : ℕ) :
@@ -146,12 +146,12 @@ noncomputable def femHatFun (a : ℝ) (N : ℕ) (i : Fin (N - 1)) (x : ℝ) : �
 
 /-- Definitional unfolding of `femHatFun`. -/
 theorem femHatFun_def (a : ℝ) (N : ℕ) (i : Fin (N - 1)) (x : ℝ) :
-    femHatFun a N i x = Real.hatBasisFun (-a) a N (i.1 + 1) x := rfl
+    femHatFun a N i x = Real.hatBasisFun (-a) a N (i.1 + 1) x := by rfl
 
 /-- Pointwise evaluation of `femHatFun`. -/
 @[grind =]
 theorem femHatFun_apply (a : ℝ) (N : ℕ) (i : Fin (N - 1)) (x : ℝ) :
-    femHatFun a N i x = Real.hatBasisFun (-a) a N (i.1 + 1) x := rfl
+    femHatFun a N i x = Real.hatBasisFun (-a) a N (i.1 + 1) x := by rfl
 
 /-- Every `femHatFun a N i` is globally continuous on `ℝ`. -/
 theorem continuous_femHatFun (a : ℝ) (N : ℕ) (i : Fin (N - 1)) :
@@ -258,7 +258,7 @@ theorem femHatDeriv_def (a : ℝ) (N : ℕ) (i : Fin (N - 1)) (x : ℝ) :
     femHatDeriv a N i x =
       if x ∈ Set.Ioo (femNode a N i.1) (femNode a N (i.1 + 1)) then 1 / femStep a N
       else if x ∈ Set.Ioo (femNode a N (i.1 + 1)) (femNode a N (i.1 + 2)) then -(1 / femStep a N)
-      else 0 := rfl
+      else 0 := by rfl
 
 /-- Pointwise evaluation of `femHatDeriv`. -/
 @[grind =]
@@ -266,7 +266,7 @@ theorem femHatDeriv_apply (a : ℝ) (N : ℕ) (i : Fin (N - 1)) (x : ℝ) :
     femHatDeriv a N i x =
       if x ∈ Set.Ioo (femNode a N i.1) (femNode a N (i.1 + 1)) then 1 / femStep a N
       else if x ∈ Set.Ioo (femNode a N (i.1 + 1)) (femNode a N (i.1 + 2)) then -(1 / femStep a N)
-      else 0 := rfl
+      else 0 := by rfl
 
 /-- On the ascending support interval `(x_i, x_{i+1})`, `femHatFun a N i` has derivative
 `1 / femStep a N`. -/
@@ -461,12 +461,12 @@ noncomputable def femLift (a : ℝ) (N : ℕ) : (Fin (N - 1) → ℝ) →ₗ[ℝ
 
 /-- Definitional unfolding of `femLift`. -/
 theorem femLift_def (a : ℝ) (N : ℕ) (c : Fin (N - 1) → ℝ) (x : ℝ) :
-    femLift a N c x = ∑ i : Fin (N - 1), (c i : ℂ) * (femHatFun a N i x : ℂ) := rfl
+    femLift a N c x = ∑ i : Fin (N - 1), (c i : ℂ) * (femHatFun a N i x : ℂ) := by rfl
 
 /-- Pointwise evaluation of `femLift`. -/
 @[grind =]
 theorem femLift_apply (a : ℝ) (N : ℕ) (c : Fin (N - 1) → ℝ) (x : ℝ) :
-    femLift a N c x = ∑ i : Fin (N - 1), (c i : ℂ) * (femHatFun a N i x : ℂ) := rfl
+    femLift a N c x = ∑ i : Fin (N - 1), (c i : ℂ) * (femHatFun a N i x : ℂ) := by rfl
 
 /-- Every lifted `P₁` finite-element function belongs to `H₀¹(-a, a; ℂ)`. -/
 theorem isInH1Zero_femLift {a : ℝ} (ha : 0 < a) {N : ℕ} (hN : 2 ≤ N)
@@ -513,13 +513,13 @@ noncomputable def femStiffnessMatrix (g : ℝ → ℝ) (a : ℝ) (N : ℕ) :
 /-- Definitional unfolding of `femStiffnessMatrix`. -/
 theorem femStiffnessMatrix_def (g : ℝ → ℝ) (a : ℝ) (N : ℕ) :
     femStiffnessMatrix g a N =
-      Matrix.of fun i j ↦ realWeilBilinearForm g a (femHatFun a N i) (femHatFun a N j) := rfl
+      Matrix.of fun i j ↦ realWeilBilinearForm g a (femHatFun a N i) (femHatFun a N j) := by rfl
 
 /-- Entry formula for `femStiffnessMatrix`. -/
 @[grind =]
 theorem femStiffnessMatrix_apply (g : ℝ → ℝ) (a : ℝ) (N : ℕ) (i j : Fin (N - 1)) :
     femStiffnessMatrix g a N i j =
-      realWeilBilinearForm g a (femHatFun a N i) (femHatFun a N j) := rfl
+      realWeilBilinearForm g a (femHatFun a N i) (femHatFun a N j) := by rfl
 
 /-- Standard `P₁` finite-element mass matrix `M_{ij} = ∫ x in (-a)..a, φ_i(x) φ_j(x)`. -/
 noncomputable def femMassMatrix (a : ℝ) (N : ℕ) :
@@ -529,12 +529,12 @@ noncomputable def femMassMatrix (a : ℝ) (N : ℕ) :
 /-- Definitional unfolding of `femMassMatrix`. -/
 theorem femMassMatrix_def (a : ℝ) (N : ℕ) :
     femMassMatrix a N =
-      Matrix.of fun i j ↦ ∫ x in (-a)..a, femHatFun a N i x * femHatFun a N j x := rfl
+      Matrix.of fun i j ↦ ∫ x in (-a)..a, femHatFun a N i x * femHatFun a N j x := by rfl
 
 /-- Entry formula for `femMassMatrix`. -/
 @[grind =]
 theorem femMassMatrix_apply (a : ℝ) (N : ℕ) (i j : Fin (N - 1)) :
-    femMassMatrix a N i j = ∫ x in (-a)..a, femHatFun a N i x * femHatFun a N j x := rfl
+    femMassMatrix a N i j = ∫ x in (-a)..a, femHatFun a N i x * femHatFun a N j x := by rfl
 
 private lemma femHatFun_affine_rescale {a : ℝ} (ha : 0 < a) {N : ℕ} (hN : 2 ≤ N)
     (i : Fin (N - 1)) (s : ℝ) :
@@ -802,14 +802,14 @@ noncomputable def threePointRichardson (f : ℝ → ℝ) (h : ℝ) : ℝ :=
 theorem threePointRichardson_def (f : ℝ → ℝ) (h : ℝ) :
     threePointRichardson f h =
       NumericalAnalysis.richardsonCombine (1 / 4 : ℝ) 3
-        (fun t ↦ f (if 0 ≤ h then Real.sqrt t else -Real.sqrt t)) (h ^ 2) := rfl
+        (fun t ↦ f (if 0 ≤ h then Real.sqrt t else -Real.sqrt t)) (h ^ 2) := by rfl
 
 /-- Pointwise evaluation of `threePointRichardson`. -/
 @[grind =]
 theorem threePointRichardson_apply (f : ℝ → ℝ) (h : ℝ) :
     threePointRichardson f h =
       NumericalAnalysis.richardsonCombine (1 / 4 : ℝ) 3
-        (fun t ↦ f (if 0 ≤ h then Real.sqrt t else -Real.sqrt t)) (h ^ 2) := rfl
+        (fun t ↦ f (if 0 ≤ h then Real.sqrt t else -Real.sqrt t)) (h ^ 2) := by rfl
 
 private lemma signed_sqrt_quarter_pow_mul_sq (h : ℝ) (k : ℕ) :
     (if 0 ≤ h then Real.sqrt ((1 / 4 : ℝ) ^ k * h ^ 2)
@@ -917,12 +917,12 @@ noncomputable def dyadicThreePointRichardson (f : ℝ → ℝ) (h : ℝ) : ℝ :
 
 /-- Definitional unfolding of `dyadicThreePointRichardson`. -/
 theorem dyadicThreePointRichardson_def (f : ℝ → ℝ) (h : ℝ) :
-    dyadicThreePointRichardson f h = NumericalAnalysis.dyadicRichardson 3 f h := rfl
+    dyadicThreePointRichardson f h = NumericalAnalysis.dyadicRichardson 3 f h := by rfl
 
 /-- Pointwise evaluation of `dyadicThreePointRichardson`. -/
 @[grind =]
 theorem dyadicThreePointRichardson_apply (f : ℝ → ℝ) (h : ℝ) :
-    dyadicThreePointRichardson f h = NumericalAnalysis.dyadicRichardson 3 f h := rfl
+    dyadicThreePointRichardson f h = NumericalAnalysis.dyadicRichardson 3 f h := by rfl
 
 /-- Explicit weight formula `(1/3) f(h) - 2 f(h/2) + (8/3) f(h/4)` for
 `dyadicThreePointRichardson`. -/
@@ -980,12 +980,12 @@ noncomputable def suzukiNormalizedEig (b_k : ℝ) : ℝ :=
 
 /-- Definitional unfolding of `suzukiNormalizedEig`. -/
 theorem suzukiNormalizedEig_def (b_k : ℝ) :
-    suzukiNormalizedEig b_k = b_k + Real.log (2 * Real.pi) + Real.eulerMascheroniConstant := rfl
+    suzukiNormalizedEig b_k = b_k + Real.log (2 * Real.pi) + Real.eulerMascheroniConstant := by rfl
 
 /-- Pointwise evaluation of `suzukiNormalizedEig`. -/
 @[grind =]
 theorem suzukiNormalizedEig_apply (b_k : ℝ) :
-    suzukiNormalizedEig b_k = b_k + Real.log (2 * Real.pi) + Real.eulerMascheroniConstant := rfl
+    suzukiNormalizedEig b_k = b_k + Real.log (2 * Real.pi) + Real.eulerMascheroniConstant := by rfl
 
 /-- Constant offset `μ_k - b_k = log(2π) + γ` of the Suzuki normalization. -/
 theorem suzukiNormalizedEig_sub_b (b_k : ℝ) :
@@ -1005,13 +1005,13 @@ noncomputable def femRayleighQuotient (g : ℝ → ℝ) (a : ℝ) (v : ℝ → �
 /-- Definitional unfolding of `femRayleighQuotient`. -/
 theorem femRayleighQuotient_def (g : ℝ → ℝ) (a : ℝ) (v : ℝ → ℂ) :
     femRayleighQuotient g a v =
-      weilQuadraticForm g a v / ∫ x in (-a)..a, ‖v x‖ ^ 2 := rfl
+      weilQuadraticForm g a v / ∫ x in (-a)..a, ‖v x‖ ^ 2 := by rfl
 
 /-- Pointwise evaluation of `femRayleighQuotient`. -/
 @[grind =]
 theorem femRayleighQuotient_apply (g : ℝ → ℝ) (a : ℝ) (v : ℝ → ℂ) :
     femRayleighQuotient g a v =
-      weilQuadraticForm g a v / ∫ x in (-a)..a, ‖v x‖ ^ 2 := rfl
+      weilQuadraticForm g a v / ∫ x in (-a)..a, ‖v x‖ ^ 2 := by rfl
 
 /-- Matrix-quotient expression for `femRayleighQuotient g a (femLift a N c)`. -/
 theorem femRayleighQuotient_femLift {g : ℝ → ℝ} {a : ℝ} (ha : 0 < a)
@@ -1030,7 +1030,7 @@ noncomputable def femLowestEig (g : ℝ → ℝ) (a : ℝ) (N : ℕ) : ℝ :=
 theorem femLowestEig_def (g : ℝ → ℝ) (a : ℝ) (N : ℕ) :
     femLowestEig g a N =
       sInf {r : ℝ | ∃ c : Fin (N - 1) → ℝ, c ≠ 0 ∧
-        r = femRayleighQuotient g a (femLift a N c)} := rfl
+        r = femRayleighQuotient g a (femLift a N c)} := by rfl
 
 /-- Lowest continuous Rayleigh quotient infimum `λ₁` over nonzero functions in `H₀¹(-a, a; ℂ)`.
 -/
@@ -1042,7 +1042,7 @@ noncomputable def trueLowestEig (g : ℝ → ℝ) (a : ℝ) : ℝ :=
 theorem trueLowestEig_def (g : ℝ → ℝ) (a : ℝ) :
     trueLowestEig g a =
       sInf {r : ℝ | ∃ v : ℝ → ℂ, TauCeti.IsInH1ZeroInterval (-a) a v ∧
-        (0 < ∫ x in (-a)..a, ‖v x‖ ^ 2) ∧ r = femRayleighQuotient g a v} := rfl
+        (0 < ∫ x in (-a)..a, ‖v x‖ ^ 2) ∧ r = femRayleighQuotient g a v} := by rfl
 
 /-- Explicit dyadic `P₁` prolongation operator `(Fin (N - 1) → ℝ) →ₗ[ℝ] (Fin (2 * N - 1) → ℝ)`
 mapping coarse interior nodal values to fine interior nodal values. -/
@@ -1075,7 +1075,7 @@ theorem femProlong_def (N : ℕ) (c : Fin (N - 1) → ℝ) (p : Fin (2 * N - 1))
         ((if hj : 1 ≤ (p.1 + 1) / 2 ∧ (p.1 + 1) / 2 ≤ N - 1 then
             c ⟨(p.1 + 1) / 2 - 1, by omega⟩ else 0) +
           (if hj : 1 ≤ (p.1 + 1) / 2 + 1 ∧ (p.1 + 1) / 2 + 1 ≤ N - 1 then
-            c ⟨(p.1 + 1) / 2, by omega⟩ else 0)) / 2 := rfl
+            c ⟨(p.1 + 1) / 2, by omega⟩ else 0)) / 2 := by rfl
 
 private lemma hat_prolong_identity (t : ℝ) :
     (1 / 2 : ℝ) * max 0 (1 - |t + 1|) + max 0 (1 - |t|) +
@@ -1407,12 +1407,12 @@ noncomputable def refinementRatio (g : ℝ → ℝ) (a : ℝ) (N : ℕ) : ℝ :=
 
 /-- Definitional unfolding of `refinementRatio`. -/
 theorem refinementRatio_def (g : ℝ → ℝ) (a : ℝ) (N : ℕ) :
-    refinementRatio g a N = femLowestEig g a N / femLowestEig g a (2 * N) := rfl
+    refinementRatio g a N = femLowestEig g a N / femLowestEig g a (2 * N) := by rfl
 
 /-- Pointwise evaluation of `refinementRatio`. -/
 @[grind =]
 theorem refinementRatio_apply (g : ℝ → ℝ) (a : ℝ) (N : ℕ) :
-    refinementRatio g a N = femLowestEig g a N / femLowestEig g a (2 * N) := rfl
+    refinementRatio g a N = femLowestEig g a N / femLowestEig g a (2 * N) := by rfl
 
 private lemma tendsto_ratio_one_aux {f : ℕ → ℝ} {a lam_star : ℝ} (hlam : 0 < lam_star)
     (hO : (fun N : ℕ ↦ f N - lam_star) =O[Filter.atTop] (fun N : ℕ ↦ femStep a N ^ 2)) :

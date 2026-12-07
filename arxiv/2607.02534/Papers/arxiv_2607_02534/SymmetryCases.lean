@@ -29,7 +29,7 @@ This module formalizes Cases 1–3 of the Lie symmetry classification in Section
 and Radhika (`arXiv:2607.02534`), proving determining-equation satisfaction and exact finite
 one-parameter Lie group invariance for the exponential, power-law, and unified shifted power-law
 constitutive classes, together with the concrete counterexample demonstrating the `-η_u E_u` vs
-`-η_z E_u` discrepancy in `\eqref{thermo:de8}`.
+`-η_z E_u` discrepancy in Eq. (5k).
 
 ## Main declarations
 
@@ -53,17 +53,17 @@ constitutive classes, together with the concrete counterexample demonstrating th
 ## Source correspondence
 
 * `main.tex` (`arXiv:2607.02534`, Section 2):
-  - Case 1 (`\eqref{thermo:exp_class}`–`\eqref{thermo:exp_algebra_nu_zero}`):
+  - Case 1 (Eq. (37)–(46)):
     `vecX1_solvesDeterminingEqs`, `vecX1_flow_deriv`, `expGroup_preserves_solvesThermoelastic`.
-  - Case 2 (`\eqref{thermo:power_ansatz}`–`\eqref{thermo:power_algebra_nu_zero}`):
+  - Case 2 (Eq. (47)–(56)):
     `vecX2_solvesDeterminingEqs`, `powerGroup_preserves_solvesThermoelastic`,
     `vecX2Gen_solvesDeterminingEqs`, `powerGenGroup_preserves_solvesThermoelastic`.
-  - Case 3 (`\eqref{thermo:general_power_shifted_class}`–`\eqref{thermo:general_algebra_nu_zero}`):
+  - Case 3 (Eq. (62)–(68)):
     `vecX3_solvesDeterminingEqs`, `shiftedPowerGroup_preserves_solvesThermoelastic`,
     `vecX3_exp_limit_solvesDeterminingEqs`.
 -/
 
-@[expose] public section
+public section
 
 noncomputable section
 
@@ -335,7 +335,7 @@ section PowerLawClass
 /-- Generalized power-law generator `A z ∂_z + B t ∂_t + u ∂_u + (p + 1) w ∂_w` covering both
 the printed `r = 0` family (`A = B = p`) and the repaired 2-parameter family
 (`A = (2q - p)/3`, `B = (p + q)/3`, `r = (2q - 4p)/3`). -/
-def vecX2Gen (A B p : ℝ) : (Fin 4 → ℝ) → (Fin 4 → ℝ) :=
+@[expose] def vecX2Gen (A B p : ℝ) : (Fin 4 → ℝ) → (Fin 4 → ℝ) :=
   fun x ↦ ![A * x 0, B * x 1, x 2, (p + 1) * x 3]
 
 @[simp] theorem vecX2Gen_apply (A B p : ℝ) (x : Fin 4 → ℝ) :
@@ -518,11 +518,11 @@ theorem vecX2_solvesDeterminingEqs (C₀ K₀ E₀ ν γ ρ β p z t u w : ℝ)
   rw [hArith1, hArith2, hArith3, vecX2Gen_eq_vecX2, hE] at hgen
   exact hgen
 
-/-- Concrete compiling counterexample to printed `\eqref{thermo:de8}` and Case 2 `r = 0`:
+/-- Concrete compiling counterexample to printed Eq. (5k) and Case 2 `r = 0`:
 taking `p = 1`, `q = 5`, `r = 2` (`C(u) = C₀ u`, `K(u) = K₀ u^5`, `E(u) = E₀ u^2`, with
 `C₀, E₀ ≠ 0`), the scaling symmetry `(z, t, u, w) ↦ (e^{3ε} z, e^{2ε} t, e^ε u, e^{2ε} w)`
 satisfies the corrected determining equations `SolvesDeterminingEqs` everywhere on `u > 0`, `z ≠ 0`,
-yet violates the printed `\eqref{thermo:de8}` (`de8Printed`) at `u = 1`. -/
+yet violates the printed Eq. (5k) (`de8Printed`) at `u = 1`. -/
 theorem de8_counterexample_solvesThermoelastic (C₀ K₀ E₀ ν γ ρ β z t w : ℝ)
     (hC₀ : C₀ ≠ 0) (hE₀ : E₀ ≠ 0) (hz : z ≠ 0) :
     SolvesDeterminingEqs
@@ -1102,7 +1102,7 @@ theorem shiftedPowerGroup_preserves_solvesThermoelastic
       linear_combination hb
     exact hRHS
 
-/-- Exponential specialization `q = 0` of Case 3 (`\eqref{thermo:general_exponential_limit}`):
+/-- Exponential specialization `q = 0` of Case 3 (Eq. (63)):
 for `C = C₀ e^{(p / n) u}`, `K = K₀ C(u)²`, `E = E₀` (`n ≠ 0`, `C₀ ≠ 0`, `z ≠ 0`),
 `vecX3 p 0 n` satisfies `SolvesDeterminingEqs`. -/
 theorem vecX3_exp_limit_solvesDeterminingEqs (C₀ K₀ E₀ ν γ ρ β p n z t u w : ℝ)
@@ -1187,7 +1187,7 @@ theorem vecX3_exp_limit_solvesDeterminingEqs (C₀ K₀ E₀ ν γ ρ β p n z t
   · ring
 
 /-- Exact finite 1-parameter Lie group invariance for the `q = 0` exponential limit of Case 3
-(`\eqref{thermo:general_exponential_limit}`): for `C = C₀ e^{(p / n) u}`, `K = K₀ C(u)²`,
+(Eq. (63)): for `C = C₀ e^{(p / n) u}`, `K = K₀ C(u)²`,
 `E = E₀` (`n ≠ 0`), transforming `(u, w)` via
 `u_ε(z, t) = u(e^{-p ε} z, e^{-p ε} t) + n ε` and `w_ε(z, t) = e^{p ε} w(e^{-p ε} z, e^{-p ε} t)`
 preserves `SolvesThermoelastic`. -/

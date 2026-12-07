@@ -50,8 +50,10 @@ Section 4.2 (`sec:l1_rebalancing`), Section 4.3 (`sec:fallback`), and Appendix D
   `WeightedHypergraph.moveRating`, `WeightedHypergraph.cappedMaxVertexWeight`,
   `WeightedHypergraph.perDimUpperLimit`: greedy rebalancing gains, move rating `r(v, V_i)`, and
   per-dimension upper weight limits.
-- `WeightedHypergraph.vertexL1Norm`, `WeightedHypergraph.fallbackRating`:
-  fallback heuristic ratings from Section 4.3 and Appendix D.
+- `WeightedHypergraph.vertexL1Norm`, `WeightedHypergraph.fallbackRating`,
+  `WeightedHypergraph.fallbackBeta2`, `WeightedHypergraph.postprocessingFitScore`:
+  fallback heuristic ratings from Section 4.3 and Appendix D, and the Section 5 postprocessing
+  fit score.
 - `WeightedHypergraph.toLoadBalancingGame`: single-dimension correspondence with
   `Cslib.GameTheory.LoadBalancingGame.identical`.
 -/
@@ -219,8 +221,7 @@ def HasUnitBoundedWeights (H : WeightedHypergraph V d) : Prop :=
 
 /-- Characterization of `HasUnitBoundedWeights`. -/
 theorem hasUnitBoundedWeights_iff (H : WeightedHypergraph V d) :
-    H.HasUnitBoundedWeights ↔ ∀ v j, H.vertexWeight v j ≤ 1 := by
-  rfl
+    H.HasUnitBoundedWeights ↔ ∀ v j, H.vertexWeight v j ≤ 1 := by rfl
 
 /-- The `d`-dimensional weight vector `c(S)` of a finite vertex subset `S` (`main.tex:280`). -/
 def vertexSetWeight (H : WeightedHypergraph V d) (S : Finset V) : Fin d → ℝ :=
@@ -228,8 +229,7 @@ def vertexSetWeight (H : WeightedHypergraph V d) (S : Finset V) : Fin d → ℝ 
 
 /-- Coordinate evaluation of `vertexSetWeight`. -/
 theorem vertexSetWeight_apply (H : WeightedHypergraph V d) (S : Finset V) (j : Fin d) :
-    H.vertexSetWeight S j = ∑ v ∈ S, H.vertexWeight v j := by
-  rfl
+    H.vertexSetWeight S j = ∑ v ∈ S, H.vertexWeight v j := by rfl
 
 /-- Vertex-set weights are nonnegative in every dimension. -/
 theorem vertexSetWeight_nonneg (H : WeightedHypergraph V d) (S : Finset V) (j : Fin d) :
@@ -247,8 +247,7 @@ def totalWeight [Fintype V] (H : WeightedHypergraph V d) : Fin d → ℝ :=
 
 /-- Coordinate evaluation of `totalWeight`. -/
 theorem totalWeight_apply [Fintype V] (H : WeightedHypergraph V d) (j : Fin d) :
-    H.totalWeight j = ∑ v : V, H.vertexWeight v j := by
-  rfl
+    H.totalWeight j = ∑ v : V, H.vertexWeight v j := by rfl
 
 /-- Weight vector `c(V_i)` of block `i` under partition `π`. -/
 def blockWeight [Fintype V] (H : WeightedHypergraph V d) (π : V → Fin k) (i : Fin k) :
@@ -258,14 +257,13 @@ def blockWeight [Fintype V] (H : WeightedHypergraph V d) (π : V → Fin k) (i :
 /-- Coordinate evaluation of `blockWeight`. -/
 theorem blockWeight_apply [Fintype V] (H : WeightedHypergraph V d) (π : V → Fin k) (i : Fin k)
     (j : Fin d) :
-    H.blockWeight π i j = ∑ v ∈ block π i, H.vertexWeight v j := by
-  rfl
+    H.blockWeight π i j = ∑ v ∈ block π i, H.vertexWeight v j := by rfl
 
 /-- Indicator-sum formula for `blockWeight`: `c(V_i)_j = ∑ v, if π v = i then c(v)_j else 0`. -/
 theorem blockWeight_eq_sum_ite [Fintype V] (H : WeightedHypergraph V d) (π : V → Fin k)
     (i : Fin k) (j : Fin d) :
     H.blockWeight π i j = ∑ v : V, if π v = i then H.vertexWeight v j else 0 := by
-  rw [blockWeight_apply, block, Finset.sum_filter]
+  rw [H.blockWeight_apply, block, Finset.sum_filter]
 
 /-- Block weights are nonnegative in every dimension. -/
 theorem blockWeight_nonneg [Fintype V] (H : WeightedHypergraph V d) (π : V → Fin k) (i : Fin k)
@@ -292,8 +290,8 @@ theorem blockWeight_moveVertex_source [Fintype V] (H : WeightedHypergraph V d) (
     H.blockWeight (moveVertex π v target) (π v) j =
       H.blockWeight π (π v) j - H.vertexWeight v j := by
   classical
-  rw [blockWeight_apply, block_moveVertex_source π v ht,
-    Finset.sum_erase_eq_sub (mem_block.mpr rfl), blockWeight_apply]
+  rw [H.blockWeight_apply, block_moveVertex_source π v ht,
+    Finset.sum_erase_eq_sub (mem_block.mpr rfl), H.blockWeight_apply]
 
 /-- Moving `v` to `target ≠ π v` increases the target block's weight by `c(v)`. -/
 theorem blockWeight_moveVertex_target [Fintype V] (H : WeightedHypergraph V d) (π : V → Fin k)
@@ -303,14 +301,14 @@ theorem blockWeight_moveVertex_target [Fintype V] (H : WeightedHypergraph V d) (
   classical
   have hnotmem : v ∉ block π target := by
     simp [ht.symm]
-  rw [blockWeight_apply, block_moveVertex_target π v ht, Finset.sum_insert hnotmem,
-    blockWeight_apply, add_comm]
+  rw [H.blockWeight_apply, block_moveVertex_target π v ht, Finset.sum_insert hnotmem,
+    H.blockWeight_apply, add_comm]
 
 /-- Moving `v` to `target` leaves the weight of every block `i ∉ {π v, target}` unchanged. -/
 theorem blockWeight_moveVertex_other [Fintype V] (H : WeightedHypergraph V d) (π : V → Fin k)
     (v : V) {target i : Fin k} (hi₁ : i ≠ π v) (hi₂ : i ≠ target) (j : Fin d) :
     H.blockWeight (moveVertex π v target) i j = H.blockWeight π i j := by
-  rw [blockWeight_apply, block_moveVertex_other π v hi₁ hi₂, blockWeight_apply]
+  rw [H.blockWeight_apply, block_moveVertex_other π v hi₁ hi₂, H.blockWeight_apply]
 
 /-- Single-dimension identical-machine load-balancing game associated with dimension `j` of `H`,
 connecting Section 2 (`main.tex:294`) to `Cslib.GameTheory.LoadBalancingGame.identical`. -/
@@ -326,7 +324,8 @@ theorem blockWeight_eq_load [Fintype V] (H : WeightedHypergraph V d) (π : V →
     (j : Fin d) :
     H.blockWeight π i j = (H.toLoadBalancingGame k j).load π i := by
   rw [Cslib.GameTheory.LoadBalancingGame.load_eq_sum_div]
-  simp [toLoadBalancingGame, Cslib.GameTheory.LoadBalancingGame.identical, blockWeight_apply, block]
+  simp [toLoadBalancingGame, Cslib.GameTheory.LoadBalancingGame.identical,
+    H.blockWeight_apply, block]
 
 /-- Standing weight normalization (`main.tex:285`): `k > 0` and the average block weight
 `(1 / k) * c(V)_j` equals `1` in every dimension `j ∈ Fin d`. -/
@@ -401,8 +400,7 @@ def IsBalanced [Fintype V] (H : WeightedHypergraph V d) (ε : ℝ) (π : V → F
 
 /-- Characterization of `IsBalanced`. -/
 theorem isBalanced_iff [Fintype V] (H : WeightedHypergraph V d) (ε : ℝ) (π : V → Fin k) :
-    H.IsBalanced ε π ↔ ∀ i : Fin k, ∀ j : Fin d, H.blockWeight π i j ≤ 1 + ε := by
-  rfl
+    H.IsBalanced ε π ↔ ∀ i : Fin k, ∀ j : Fin d, H.blockWeight π i j ≤ 1 + ε := by rfl
 
 /-- Monotonicity of `IsBalanced` in the imbalance tolerance `ε`. -/
 @[gcongr]
@@ -545,25 +543,21 @@ def vecL1Imbalance [Fintype V] (H : WeightedHypergraph V d) (u : Fin d → ℝ)
 /-- Sum formula for `blockL1Imbalance`. -/
 theorem blockL1Imbalance_eq_sum [Fintype V] (H : WeightedHypergraph V d) (u : ℝ)
     (π : V → Fin k) (i : Fin k) :
-    H.blockL1Imbalance u π i = ∑ j : Fin d, max (H.blockWeight π i j - u) 0 := by
-  rfl
+    H.blockL1Imbalance u π i = ∑ j : Fin d, max (H.blockWeight π i j - u) 0 := by rfl
 
 /-- Sum formula for `l1Imbalance`. -/
 theorem l1Imbalance_eq_sum [Fintype V] (H : WeightedHypergraph V d) (u : ℝ) (π : V → Fin k) :
-    H.l1Imbalance u π = ∑ i : Fin k, H.blockL1Imbalance u π i := by
-  rfl
+    H.l1Imbalance u π = ∑ i : Fin k, H.blockL1Imbalance u π i := by rfl
 
 /-- Sum formula for `blockVecL1Imbalance`. -/
 theorem blockVecL1Imbalance_eq_sum [Fintype V] (H : WeightedHypergraph V d) (u : Fin d → ℝ)
     (π : V → Fin k) (i : Fin k) :
-    H.blockVecL1Imbalance u π i = ∑ j : Fin d, max (H.blockWeight π i j - u j) 0 := by
-  rfl
+    H.blockVecL1Imbalance u π i = ∑ j : Fin d, max (H.blockWeight π i j - u j) 0 := by rfl
 
 /-- Sum formula for `vecL1Imbalance`. -/
 theorem vecL1Imbalance_eq_sum [Fintype V] (H : WeightedHypergraph V d) (u : Fin d → ℝ)
     (π : V → Fin k) :
-    H.vecL1Imbalance u π = ∑ i : Fin k, H.blockVecL1Imbalance u π i := by
-  rfl
+    H.vecL1Imbalance u π = ∑ i : Fin k, H.blockVecL1Imbalance u π i := by rfl
 
 /-- Moving `v` to `target` leaves the vector `L_1^u` imbalance of every block `i ∉ {π v, target}`
 unchanged. -/
@@ -586,21 +580,19 @@ theorem blockL1Imbalance_moveVertex_other [Fintype V] (H : WeightedHypergraph V 
 @[simp]
 theorem blockVecL1Imbalance_const [Fintype V] (H : WeightedHypergraph V d) (u : ℝ)
     (π : V → Fin k) (i : Fin k) :
-    H.blockVecL1Imbalance (fun _ ↦ u) π i = H.blockL1Imbalance u π i := by
-  rfl
+    H.blockVecL1Imbalance (fun _ ↦ u) π i = H.blockL1Imbalance u π i := by rfl
 
 /-- Scalar `l1Imbalance` is the constant-vector specialization of `vecL1Imbalance`. -/
 @[simp]
 theorem vecL1Imbalance_const [Fintype V] (H : WeightedHypergraph V d) (u : ℝ)
     (π : V → Fin k) :
-    H.vecL1Imbalance (fun _ ↦ u) π = H.l1Imbalance u π := by
-  rfl
+    H.vecL1Imbalance (fun _ ↦ u) π = H.l1Imbalance u π := by rfl
 
 /-- Block vector `L_1^u` imbalance is nonnegative. -/
 theorem blockVecL1Imbalance_nonneg [Fintype V] (H : WeightedHypergraph V d) (u : Fin d → ℝ)
     (π : V → Fin k) (i : Fin k) :
     0 ≤ H.blockVecL1Imbalance u π i :=
-  Finset.sum_nonneg fun _ _ ↦ le_max_right _ _
+  Finset.sum_nonneg fun j _ ↦ le_max_right (H.blockWeight π i j - u j) 0
 
 /-- Total vector `L_1^u` imbalance is nonnegative. -/
 theorem vecL1Imbalance_nonneg [Fintype V] (H : WeightedHypergraph V d) (u : Fin d → ℝ)
@@ -631,8 +623,7 @@ theorem isImbalanceReducingMove_iff [Fintype V] (H : WeightedHypergraph V d) (u 
     (π π' : V → Fin k) :
     H.IsImbalanceReducingMove u π π' ↔
       ∃ (v : V) (target : Fin k),
-        π' = moveVertex π v target ∧ H.l1Imbalance u π' < H.l1Imbalance u π := by
-  rfl
+        π' = moveVertex π v target ∧ H.l1Imbalance u π' < H.l1Imbalance u π := by rfl
 
 /-- Any `IsImbalanceReducingMove` strictly decreases `l1Imbalance`. -/
 theorem IsImbalanceReducingMove.l1Imbalance_lt [Fintype V] {H : WeightedHypergraph V d}
@@ -679,22 +670,20 @@ noncomputable def vecBalanceGain [Fintype V] (H : WeightedHypergraph V d) (u : F
 /-- Difference formula for `balanceGain`. -/
 theorem balanceGain_eq_sub [Fintype V] (H : WeightedHypergraph V d) (u : ℝ) (π : V → Fin k)
     (v : V) (target : Fin k) :
-    H.balanceGain u π v target = H.l1Imbalance u π - H.l1Imbalance u (moveVertex π v target) := by
-  rfl
+    H.balanceGain u π v target = H.l1Imbalance u π - H.l1Imbalance u (moveVertex π v target) :=
+  by rfl
 
 /-- Difference formula for `vecBalanceGain`. -/
 theorem vecBalanceGain_eq_sub [Fintype V] (H : WeightedHypergraph V d) (u : Fin d → ℝ)
     (π : V → Fin k) (v : V) (target : Fin k) :
     H.vecBalanceGain u π v target =
-      H.vecL1Imbalance u π - H.vecL1Imbalance u (moveVertex π v target) := by
-  rfl
+      H.vecL1Imbalance u π - H.vecL1Imbalance u (moveVertex π v target) := by rfl
 
 /-- Constant-vector specialization of `vecBalanceGain`. -/
 @[simp]
 theorem vecBalanceGain_const [Fintype V] (H : WeightedHypergraph V d) (u : ℝ)
     (π : V → Fin k) (v : V) (target : Fin k) :
-    H.vecBalanceGain (fun _ ↦ u) π v target = H.balanceGain u π v target := by
-  rfl
+    H.vecBalanceGain (fun _ ↦ u) π v target = H.balanceGain u π v target := by rfl
 
 /-- Greedy rebalancing move rating `r(v, V_i)` (`main.tex:470-474`). -/
 noncomputable def moveRating [Fintype V] (H : WeightedHypergraph V d) (u : ℝ)
@@ -708,16 +697,24 @@ theorem moveRating_of_neg [Fintype V] (H : WeightedHypergraph V d) (u : ℝ)
     (π : V → Fin k) {v : V} {target : Fin k} (hcg : H.connectivityGain π v target < 0) :
     H.moveRating u π v target =
       H.connectivityGain π v target / H.balanceGain u π v target := by
-  unfold moveRating
-  simp only [hcg, ↓reduceIte]
+  calc H.moveRating u π v target
+      = if H.connectivityGain π v target < 0 then
+          H.connectivityGain π v target / H.balanceGain u π v target
+        else H.connectivityGain π v target * H.balanceGain u π v target := by rfl
+    _ = H.connectivityGain π v target / H.balanceGain u π v target := by
+        simp only [hcg, ↓reduceIte]
 
 /-- Formula for `moveRating` when connectivity gain is nonnegative (`main.tex:472`). -/
 theorem moveRating_of_nonneg [Fintype V] (H : WeightedHypergraph V d) (u : ℝ)
     (π : V → Fin k) {v : V} {target : Fin k} (hcg : 0 ≤ H.connectivityGain π v target) :
     H.moveRating u π v target =
       H.connectivityGain π v target * H.balanceGain u π v target := by
-  unfold moveRating
-  simp only [not_lt.mpr hcg, ↓reduceIte]
+  calc H.moveRating u π v target
+      = if H.connectivityGain π v target < 0 then
+          H.connectivityGain π v target / H.balanceGain u π v target
+        else H.connectivityGain π v target * H.balanceGain u π v target := by rfl
+    _ = H.connectivityGain π v target * H.balanceGain u π v target := by
+        simp only [not_lt.mpr hcg, ↓reduceIte]
 
 /-- Per-dimension thresholded maximum vertex weight `δ'_j = min{t, max_v c(v)_j}`
 (`main.tex:490`). -/
@@ -736,8 +733,7 @@ def vertexL1Norm (H : WeightedHypergraph V d) (v : V) : ℝ :=
 
 /-- Sum formula for `vertexL1Norm`. -/
 theorem vertexL1Norm_eq_sum (H : WeightedHypergraph V d) (v : V) :
-    H.vertexL1Norm v = ∑ j : Fin d, H.vertexWeight v j := by
-  rfl
+    H.vertexL1Norm v = ∑ j : Fin d, H.vertexWeight v j := by rfl
 
 /-- `vertexL1Norm` is nonnegative. -/
 theorem vertexL1Norm_nonneg (H : WeightedHypergraph V d) (v : V) :
@@ -768,8 +764,7 @@ noncomputable def fallbackBeta3 [Fintype V] (H : WeightedHypergraph V d) (u : Fi
 /-- Formula for `fallbackBeta3`. -/
 theorem fallbackBeta3_eq [Fintype V] (H : WeightedHypergraph V d) (u : Fin d → ℝ)
     (π : V → Fin k) (v : V) (target : Fin k) :
-    H.fallbackBeta3 u π v target = 1 + H.vecBalanceGain u π v target / H.vertexL1Norm v := by
-  rfl
+    H.fallbackBeta3 u π v target = 1 + H.vecBalanceGain u π v target / H.vertexL1Norm v := by rfl
 
 /-- Primary fallback heuristic rating `s(v) = ρ_1(v) * α_1(v) * β_3(v, t(v))`
 (`main.tex:515, 1167`). -/
@@ -777,11 +772,26 @@ noncomputable def fallbackRating [Fintype V] (H : WeightedHypergraph V d) (u : F
     (π : V → Fin k) (ℓ : Fin d) (v : V) (target : Fin k) : ℝ :=
   H.fallbackRho1 v * H.fallbackAlpha1 ℓ v * H.fallbackBeta3 u π v target
 
-/-- Postprocessing fit score `c(u)ᵀ (1_d - c(V_i))` from Section 5 (`main.tex:578`) and
-Appendix D (`β_2`, `main.tex:1157`). -/
-def postprocessingFitScore [Fintype V] (H : WeightedHypergraph V d) (π : V → Fin k)
+/-- Fallback target-alignment factor `β_2(v, V_t) = c(v)ᵀ (1_d - c(V_t))` from Appendix D
+(`main.tex:1157`, matching the `ε = 0` expression in `main.tex:578`). -/
+def fallbackBeta2 [Fintype V] (H : WeightedHypergraph V d) (π : V → Fin k)
     (v : V) (target : Fin k) : ℝ :=
   ∑ j : Fin d, H.vertexWeight v j * (1 - H.blockWeight π target j)
+
+/-- Postprocessing fit score `c(u)ᵀ (1_d + ε_d - c(V_i)) = ∑ j, c(u)_j * (1 + ε - c(V_i)_j)`
+from Section 5 (generalizing `main.tex:578` with the per-dimension balance allowance `+ ε_d`). -/
+def postprocessingFitScore [Fintype V] (H : WeightedHypergraph V d) (ε : ℝ) (π : V → Fin k)
+    (v : V) (target : Fin k) : ℝ :=
+  ∑ j : Fin d, H.vertexWeight v j * (1 + ε - H.blockWeight π target j)
+
+/-- When `ε = 0`, `postprocessingFitScore` reduces to `fallbackBeta2`
+(`main.tex:578, 1157`). -/
+theorem postprocessingFitScore_zero [Fintype V] (H : WeightedHypergraph V d) (π : V → Fin k)
+    (v : V) (target : Fin k) :
+    H.postprocessingFitScore 0 π v target = H.fallbackBeta2 π v target := by
+  calc H.postprocessingFitScore 0 π v target
+      = ∑ j : Fin d, H.vertexWeight v j * (1 + 0 - H.blockWeight π target j) := by rfl
+    _ = H.fallbackBeta2 π v target := by simp [fallbackBeta2]
 
 end GreedyAndFallback
 

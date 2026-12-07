@@ -1,5 +1,7 @@
 # Bilevel Market Equilibrium Model for Natural Gas Pipeline Network Operations
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Formalization in Lean 4 of the mathematical theory, convex relaxations, single-level reformulations, and exactness analysis from:
 
 > Novel Kumar Dey, Afrooz Jalilzadeh, Erfan Yazdandoost Hamedani, Saif R. Kazi, and Anatoly Zlotnik,
@@ -35,7 +37,7 @@ The notes below record two mathematical statement discrepancies identified in th
 - **Title**: *A Bilevel Market Equilibrium Model for Natural Gas Pipeline Network Operations: Convex Relaxations and Single-level Reformulations*
 - **Authors**: Novel Kumar Dey, Afrooz Jalilzadeh, Erfan Yazdandoost Hamedani, Saif R. Kazi, and Anatoly Zlotnik
 - **Copyright**: Copyright © 2026 the authors (retained under the Creative Commons Attribution 4.0 International license)
-- **Source**: https://arxiv.org/abs/2610.14339 (`arXiv:2610.14339`, publication date `2026-10-09`; formalized from the staged LaTeX source `root.tex`)
+- **Source**: https://arxiv.org/abs/2610.14339 (`arXiv:2610.14339v1`, publication date `2026-10-09`; formalized from the staged LaTeX source `root.tex`)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (`CC BY 4.0`), canonical URL https://creativecommons.org/licenses/by/4.0/, legal code URL https://creativecommons.org/licenses/by/4.0/legalcode
 - **Disclaimer of Warranties**: The source work and this adapted formalization are provided without warranties of any kind (see Section 5 of https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: This Lean 4 formalization (comprising `Papers/arxiv_2610_14339.lean`, `Papers/arxiv_2610_14339/*.lean`, and `README.md`, together with the reusable convex parametric bilevel dual-reformulation theory in `PaperLib/Optimization/Bilevel/DualReformulation.lean`) is an AI-generated work adapted from the source preprint, translating the mathematical definitions, network models, formulations, and proofs into Lean 4. No endorsement by or affiliation with the original authors or copyright holders is implied.

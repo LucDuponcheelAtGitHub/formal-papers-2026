@@ -23,7 +23,7 @@ import Mathlib.Tactic.FinCases
 Dual and conic characterizations of guaranteed `'No'` and `'Yes'` classification regions under
 factual and counterfactual query observations from Section 3 and Section 4.1 of Daan Otto,
 Jannis Kurtz, Dick den Hertog, and Ilker Birbil, *Linear Model Extraction via Factual and
-Counterfactual Queries* (`arXiv:2602.09748v1`), verified under standard Lean axioms:
+Counterfactual Queries* (`arXiv:2602.09748v2`), verified under standard Lean axioms:
 
 1. **Factual uncertainty cone and classification regions**: `factualUncertaintySet`,
    `factualNoRegion`, `factualYesRegion`, convexity, soundness, convex-hull inclusions, exact
@@ -67,7 +67,7 @@ Counterfactual Queries* (`arXiv:2602.09748v1`), verified under standard Lean axi
 
 ## Source correspondence
 
-Anchored to `preprint_version.tex` (`arXiv:2602.09748v1`):
+Anchored to `preprint_version.tex` (`arXiv:2602.09748v2`):
 Section 3 (`preprint_version.tex:189-242`), `\label{eq:Uncertainty_ab_F}`
 (`preprint_version.tex:193-195`), `\label{eq:no-rgn-opt}` and `\label{eq:yes-rgn-opt}`
 (`preprint_version.tex:203-214`), Theorem 2 (`\label{thm:rgn_factuals}`,

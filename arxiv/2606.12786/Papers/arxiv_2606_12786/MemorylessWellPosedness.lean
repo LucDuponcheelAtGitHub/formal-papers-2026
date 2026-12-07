@@ -24,9 +24,9 @@ This module establishes the maximality and semigroup generation foundation for t
 1. **Injectivity and maximality (`memorylessOp_injective`, `zero_mem_resolventSet_memorylessOp`,
    `isMDissipative_memorylessOp`)**: proves $0 \in \rho(\mathcal{A}_1)$ by solving
    $\mathcal{A}_1 U = F$ via complex Lax--Milgram on $H_*^1 \times H_*^1 \times H_0^1 \times H_0^1$
-   with the exact sesquilinear form `\eqref{L}` and Poincaré constant $c_p = L^2$, followed by
-   weak-to-strong Sobolev regularity for $u_x, \varphi_x \in H_0^1$, $\psi_x \in H^1$, and
-   $q \in H^1$.
+   with the exact sesquilinear form $\mathcal{L}$ (eq. (26)) and Poincaré constant
+   $c_p = L^2$, followed by weak-to-strong Sobolev regularity for $u_x, \varphi_x \in H_0^1$,
+   $\psi_x \in H^1$, and $q \in H^1$.
 2. **Semigroup generation and well-posedness (`memorylessSemigroup`,
    `wellPosedness_memoryless`)**: applies the complex Hilbert Lumer--Phillips theorem to obtain the
    unique complex-linear $C_0$-contraction semigroup $\{e^{t\mathcal{A}_1}\}_{t \ge 0}$ with
@@ -42,9 +42,9 @@ This module establishes the maximality and semigroup generation foundation for t
 ## Source correspondence
 
 * `Suspension-Bridge-Cattaneo-Heat3.tex` (`arXiv:2606.12786v2`):
-  - `\label{maximal-1}` (L269–456): `memorylessOp_injective`,
+  - `Lemma 2.6` (L269–456): `memorylessOp_injective`,
     `zero_mem_resolventSet_memorylessOp`, `isMDissipative_memorylessOp`.
-  - `\label{Well-Posedness-1}` (L216–218): `memorylessSemigroup`, `wellPosedness_memoryless`.
+  - `Theorem 2.1` (L216–218): `memorylessSemigroup`, `wellPosedness_memoryless`.
 -/
 
 public section
@@ -58,7 +58,7 @@ namespace Papers.arxiv_2606_12786
 
 open scoped H1ZeroGrad H1ZeroMeanGrad MemorylessPhaseSpace
 
-/-! ### 1. Auxiliary Four-Component Hilbert Space and Sesquilinear Form (`\eqref{L}`) -/
+/-! ### 1. Auxiliary Four-Component Hilbert Space and Sesquilinear Form ($\mathcal{L}$, eq. (26)) -/
 
 section LaxMilgramSpace
 

@@ -1,13 +1,15 @@
 # Relaxed Triangle Inequality for Kullback-Leibler Divergence Between Multivariate Gaussian Distributions
 
-Lean 4 formalization of `arXiv:2602.02577v1`, exported via `Papers/arxiv_2602_02577.lean` inside
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
+Lean 4 formalization of `arXiv:2602.02577v2`, exported via `Papers/arxiv_2602_02577.lean` inside
 `namespace Papers.arxiv_2602_02577`.
 
 ## Formalization Notes
 
 The notes below record four minor boundary and intermediate-display discrepancies encountered while
 formalizing *Relaxed Triangle Inequality for Kullback-Leibler Divergence Between Multivariate
-Gaussian Distributions* (`arXiv:2602.02577v1`). None of these items affect the main results of the
+Gaussian Distributions* (`arXiv:2602.02577v2`). None of these items affect the main results of the
 paper (Core Lemma IV.1, Theorem IV.2, Remark IV.3, or Theorem IV.4, where $\Delta_1, \Delta_2 > 0$
 are strictly positive or handled separately on the axes).
 
@@ -99,7 +101,7 @@ are strictly positive or handled separately on the axes).
 - **Title**: *Relaxed Triangle Inequality for Kullback-Leibler Divergence Between Multivariate Gaussian Distributions*
 - **Author(s)**: Shiji Xiao, Yufeng Zhang, Chubo Liu, Yan Ding, Keqin Li, Kenli Li
 - **Copyright**: Copyright © 2026 Shiji Xiao, Yufeng Zhang, Chubo Liu, Yan Ding, Keqin Li, Kenli Li (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2602.02577 (`arXiv:2602.02577v1`); arXiv stat.ML (2026)
+- **Source**: https://arxiv.org/abs/2602.02577 (`arXiv:2602.02577v2`); arXiv stat.ML (2026)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` is an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
@@ -107,7 +109,7 @@ are strictly positive or handled separately on the axes).
 ## Mathematical Scope & Foundations
 
 Every theorem, proposition, lemma, definition, remark, and analytical specialization in the
-compiled TeX of `arXiv:2602.02577v1` is formalized under **standard Lean axioms** (`propext`,
+compiled TeX of `arXiv:2602.02577v2` is formalized under **standard Lean axioms** (`propext`,
 `Classical.choice`, `Quot.sound`), with no external `megatheorem` axioms and no unproved conjecture
 hypotheses.
 
@@ -147,5 +149,5 @@ hypotheses.
 ## Statement & Derivation Notes
 
 See `## Formalization Notes` for four minor boundary-case and intermediate-display notes in
-`arXiv:2602.02577v1` (none of which affect the main theorems Lemma IV.1, Theorem IV.2, or
+`arXiv:2602.02577v2` (none of which affect the main theorems Lemma IV.1, Theorem IV.2, or
 Theorem IV.4) together with their corresponding Lean counterexamples and characterizations.

@@ -2,8 +2,8 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Vladimir Manuilov, "On ideals in the
-   semilattice of coarse equivalence classes of metrics", arXiv:2606.27816v2,
-   https://arxiv.org/abs/2606.27816v2. Original paper copyright (c) 2026 the author(s), licensed
+   semilattice of coarse equivalence classes of metrics", arXiv:2606.27816v1,
+   https://arxiv.org/abs/2606.27816v1. Original paper copyright (c) 2026 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
    statements and proofs translated and formalized in Lean 4 (licensed under Apache-2.0); no
@@ -69,7 +69,7 @@ lines 107–281):
 
 ## Source correspondence
 
-- `corona-metrics.tex` (Sections 1–2, lines 107–281, `arXiv:2606.27816v2`):
+- `corona-metrics.tex` (Sections 1–2, lines 107–281, `arXiv:2606.27816v1`):
   Lemma 2.1 (`instSemilatticeSup`), Lemma 2.2 (`CoarselyEquiv.sup`), Lemma 2.3
   (`sup_eq_left_iff_exists_homeomorph`), Lemma 2.4 (`instOrderTopCoarseMetricClass`),
   Theorem 2.5 (`exists_isBot_coarseMetricClass_iff_countable`), Lemma 2.6

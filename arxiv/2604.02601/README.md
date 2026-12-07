@@ -1,12 +1,14 @@
 # WGFINNs: Weak Formulation-Based GENERIC Formalism Informed Neural Networks
 
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 This directory contains a Lean 4 formalization of the mathematical definitions, propositions,
-lemmas, and theorems of `arXiv:2604.02601v1`.
+lemmas, and theorems of `arXiv:2604.02601v2`.
 
 ## Formalization Notes
 
 The notes below record two minor typographical discrepancies between displayed equations in Section 4
-(`Analysis.tex`) and their derivations in Appendix A (`Appendix.tex`) of `arXiv:2604.02601v1`
+(`Analysis.tex`) and their derivations in Appendix A (`Appendix.tex`) of `arXiv:2604.02601v2`
 (*WGFINNs: Weak formulation-based GENERIC formalism informed neural networks*). In both cases, the
 appendix derivations calculate the intended mathematical expressions, and both the counterexamples
 to the literal main-text formulas and the amended theorems matching Appendix A are formalized in
@@ -16,7 +18,7 @@ Lean under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`).
 
 ### 1. Theorem 4.1 (`thm:strong-form`, `Analysis.tex:33`, Equation (4.2))
 
-- **Compiled Source Location (`arXiv:2604.02601v1`)**: Section 4.1, Theorem 4.1
+- **Compiled Source Location (`arXiv:2604.02601v2`)**: Section 4.1, Theorem 4.1
   (`thm:strong-form`, `Analysis.tex:28-35`, Equation (4.2)),
   compared with Appendix A.1 (`Appendix.tex:89-96`).
 - **Discrepancy Description**:
@@ -51,7 +53,7 @@ Lean under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`).
 
 ### 2. Theorem 4.2 (`thm:weak-form`, `Analysis.tex:142-143`, Equation (4.4))
 
-- **Compiled Source Location (`arXiv:2604.02601v1`)**: Section 4.2, Theorem 4.2
+- **Compiled Source Location (`arXiv:2604.02601v2`)**: Section 4.2, Theorem 4.2
   (`thm:weak-form`, `Analysis.tex:128-147`, Equation (4.4)), compared
   with Appendix A.2 (`Appendix.tex:197-204`) and Appendix A.3 (`Appendix.tex:224`).
 - **Discrepancy Description**:
@@ -111,14 +113,14 @@ Lean under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`).
 - **Title**: *WGFINNs: Weak formulation-based GENERIC formalism informed neural networks*
 - **Author(s)**: Jun Sur Richard Park, Auroni Huque Hashim, Siu Wun Cheung, Youngsoo Choi, Yeonjong Shin
 - **Copyright**: Copyright © 2026 Jun Sur Richard Park, Auroni Huque Hashim, Siu Wun Cheung, Youngsoo Choi, Yeonjong Shin (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2604.02601 (`arXiv:2604.02601v1`); arXiv cs.LG (2026)
+- **Source**: https://arxiv.org/abs/2604.02601 (`arXiv:2604.02601v2`); arXiv cs.LG (2026)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` is an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
 
 ## Mathematical Scope
 
-All mathematical propositions, lemmas, and theorems in `arXiv:2604.02601v1` (Sections 2, 3, 4, and
+All mathematical propositions, lemmas, and theorems in `arXiv:2604.02601v2` (Sections 2, 3, 4, and
 Appendix A, together with the evaluation metric from Section 5 and affine calibration invariance
 from Appendix B.1) are formalized and proved in Lean under standard Lean axioms (`propext`,
 `Classical.choice`, `Quot.sound`), without custom axioms or external megatheorems. The empirical

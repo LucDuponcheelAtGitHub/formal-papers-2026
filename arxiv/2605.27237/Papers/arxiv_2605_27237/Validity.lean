@@ -8,7 +8,7 @@ warranties (Section 5, https://creativecommons.org/licenses/by/4.0/legalcode). M
 mathematical statements and proofs translated and formalized in Lean 4; no endorsement by or
 affiliation with the original authors is implied. See README.md. -/
 
-public import Papers.arxiv_2605_27237.Procedures
+public import Papers.arxiv_2605_27237.MultiPass
 
 /-!
 # Statistical Validity of Sequential Bernoulli Feasibility Procedures
@@ -16,49 +16,17 @@ public import Papers.arxiv_2605_27237.Procedures
 This module formalizes the finite-sample statistical validity proofs for the single-pass and
 first-pass Bernoulli feasibility procedures from Taehoon Kim, Sigrún Andradóttir, Seong-Hee Kim,
 and Yuwei Zhou, *Feasibility Determination for Subjective Probability Constraints*
-(`arXiv:2605.27237v2`), together with explicit cross-correlated probability-space realizations
-verifying non-vacuity of both the independent-systems and common-random-numbers (CRN) hypotheses.
-
-First, we define the correct-decision events `berfCorrectDecisionEvent`,
-`berfConstraintCDEvent`, `berfSystemCDEvent`, and the
-overall probabilities of correct decision `berfPCD` and
-`mpbCumulativePCD`, establishing regime characterizations, measurability, and the
-single-pass identity `mpbCumulativePCD` at `w = 1`.
-
-Second, we prove the single-system, single-constraint, single-threshold gambler's ruin lower bound
-(`berf_single_system_single_threshold_ge_ratio` and
-`berf_single_system_single_threshold`) across all `p ∈ [0, 1]` including boundary
-probabilities `p ∈ {0, 1}`, and lift it via pathwise threshold coupling monotonicity and the two
-slippage thresholds `f_ℓ^L` and `f_ℓ^U` to arbitrary finite monotone threshold collections
-(`berf_single_system_multiple_thresholds`).
-
-Third, allowing arbitrary cross-correlation across constraints within each replication, we prove
-single-system multi-constraint statistical validity under both the equal-constraint split rule and
-the effective-threshold allocation rule
-(`berf_single_system_multiple_constraints_split`,
-`berf_single_system_multiple_constraints_effective`) and specialize to the
-single-pass procedures (`berf_single_pass_single_system_split`,
-`berf_single_pass_single_system_effective`).
-
-Fourth, we prove multi-system statistical validity (`1 - α ≤ PCD`) under both independent systems
-(via product of system probabilities) and CRN (via Bonferroni union bound without cross-system
-independence) in `berf_multi_system_valid_indep_split`,
-`berf_multi_system_valid_indep_effective`,
-`berf_multi_system_valid_crn_split`, and
-`berf_multi_system_valid_crn_effective`, together with their single-pass
-corollaries.
-
-Fifth, we construct explicit product-measure realizations on `[0, 1]`-uniform noise coordinates with
-`k = 2` systems, `s = 2` genuinely cross-correlated constraints, and mixed desirable/acceptable/
-unacceptable thresholds for both independent systems and CRN, proving every hypothesis of the main
-multi-system theorems alongside explicit witnesses of strict cross-constraint and CRN correlation.
+(`arXiv:2605.27237v2`), together with sequential multi-pass `\widehat{PCD}` events and explicit
+cross-correlated probability-space realizations verifying non-vacuity of both the
+independent-systems and common-random-numbers (CRN) hypotheses.
 
 ## Main declarations
 
 * `berfCorrectDecisionEvent`, `berfConstraintCDEvent`,
   `berfSystemCDEvent`, `berfPCD`,
-  `mpbCumulativePCD`: threshold, constraint, system, and multi-system correct
-  decision events and cumulative multi-pass probability of correct decision.
+  `mpbPassCorrectDecisionEvent`, `mpbPassConstraintCDEvent`,
+  `mpbPassSystemCDEvent`, `mpbCumulativePCD`: threshold, constraint, system, and
+  sequential multi-pass correct decision events and cumulative probability of correct decision.
 * `berf_single_system_single_threshold_ge_ratio`,
   `berf_single_system_single_threshold`: single-threshold statistical validity.
 * `berf_single_system_multiple_thresholds`: single-constraint multiple-threshold
@@ -88,7 +56,8 @@ multi-system theorems alongside explicit witnesses of strict cross-constraint an
 `BRFRecycleFeasibility_arXiv2.tex` (`arXiv:2605.27237v2`):
 * Section 2.2 (`PCD`) and Section 5.3 (`\widehat{PCD}`):
   `berfCorrectDecisionEvent`, `berfConstraintCDEvent`, `berfSystemCDEvent`, `berfPCD`,
-  `mpbCumulativePCD`, `mpbCumulativePCD_one`.
+  `mpbPassCorrectDecisionEvent`, `mpbPassConstraintCDEvent`, `mpbPassSystemCDEvent`,
+  `mpbCumulativePCD`, `mpbCumulativePCD_one`, `mpbCumulativePCD_le_berfPCD`.
 * Section 4.1 (Lemma 1, Lemma 2, Theorem 1, Corollary 1):
   `berf_single_system_single_threshold_ge_ratio`, `berf_single_system_single_threshold`,
   `berf_single_system_multiple_thresholds_monotone`, `berf_single_system_multiple_thresholds`,
@@ -102,7 +71,7 @@ multi-system theorems alongside explicit witnesses of strict cross-constraint an
   `berf_single_pass_multi_system_crn_effective`.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2605_27237
 
@@ -144,13 +113,43 @@ noncomputable def berfPCD {Ω : Type*} [MeasurableSpace Ω] (P : Measure Ω) {k 
     (h : (ℓ : Fin s) → Fin (d ℓ) → ℝ) : ℝ :=
   P.real (⋂ i : Fin k, berfSystemCDEvent d (p i) θ H (Y i) (U i) h)
 
-/-- Multi-pass **cumulative probability of correct decision** `\widehat{PCD}` across `w` passes,
-matching `berfPCD` at `w = 1`. -/
-noncomputable def mpbCumulativePCD {Ω : Type*} [MeasurableSpace Ω] (P : Measure Ω) {w k s : ℕ}
-    (d : Fin w → Fin s → ℕ) (p : Fin k → Fin s → ℝ) (θ : Fin s → ℝ) (H : Fin s → ℕ)
-    (Y : Fin k → Fin s → ℕ → Ω → ℤ) (U : Fin k → ℕ → Ω → ℝ)
-    (h : (u : Fin w) → (ℓ : Fin s) → Fin (d u ℓ) → ℝ) : ℝ :=
-  P.real (⋂ i : Fin k, ⋂ u : Fin w, berfSystemCDEvent (d u) (p i) θ H (Y i) (U i) (h u))
+/-- Pass-`u` correct decision event for system `(Y, U)`, constraint `ℓ`, and threshold `m` under
+heuristic `mode`: pass `0` coincides with `\mathcal{BRF}^{(1)}`, while `u ≥ 1` evaluates the
+sequential heuristic decision starting from the previous pass's system stopping count. -/
+noncomputable def mpbPassCorrectDecisionEvent {Ω : Type*} {w s : ℕ} (mode : MPBHeuristicMode)
+    (d : Fin w → Fin s → ℕ) (p θ : Fin s → ℝ) (H : Fin s → ℕ) (Y : Fin s → ℕ → Ω → ℤ)
+    (U : ℕ → Ω → ℝ) (h : (u : Fin w) → (ℓ : Fin s) → Fin (d u ℓ) → ℝ)
+    (u : Fin w) (ℓ : Fin s) (m : Fin (d u ℓ)) : Set Ω := by
+  classical
+  exact if IsOddsRatioDesirable (p ℓ) (h u ℓ m) (θ ℓ) then
+      mpbPassDeclaredFeasible mode d H h Y U u ℓ m
+    else if IsOddsRatioUnacceptable (p ℓ) (h u ℓ m) (θ ℓ) then
+      mpbPassDeclaredInfeasible mode d H h Y U u ℓ m
+    else mpbPassDeclaredFeasible mode d H h Y U u ℓ m ∪
+      mpbPassDeclaredInfeasible mode d H h Y U u ℓ m
+
+/-- Pass-`u` constraint-level correct decision event across thresholds `m : Fin (d u ℓ)`. -/
+noncomputable def mpbPassConstraintCDEvent {Ω : Type*} {w s : ℕ} (mode : MPBHeuristicMode)
+    (d : Fin w → Fin s → ℕ) (p θ : Fin s → ℝ) (H : Fin s → ℕ) (Y : Fin s → ℕ → Ω → ℤ)
+    (U : ℕ → Ω → ℝ) (h : (u : Fin w) → (ℓ : Fin s) → Fin (d u ℓ) → ℝ)
+    (u : Fin w) (ℓ : Fin s) : Set Ω :=
+  ⋂ m : Fin (d u ℓ), mpbPassCorrectDecisionEvent mode d p θ H Y U h u ℓ m
+
+/-- Pass-`u` system-level correct decision event across constraints `ℓ : Fin s`. -/
+noncomputable def mpbPassSystemCDEvent {Ω : Type*} {w s : ℕ} (mode : MPBHeuristicMode)
+    (d : Fin w → Fin s → ℕ) (p θ : Fin s → ℝ) (H : Fin s → ℕ) (Y : Fin s → ℕ → Ω → ℤ)
+    (U : ℕ → Ω → ℝ) (h : (u : Fin w) → (ℓ : Fin s) → Fin (d u ℓ) → ℝ)
+    (u : Fin w) : Set Ω :=
+  ⋂ ℓ : Fin s, mpbPassConstraintCDEvent mode d p θ H Y U h u ℓ
+
+/-- Multi-pass **cumulative probability of correct decision** `\widehat{PCD}` across `w` passes
+under heuristic `mode`, matching `berfPCD` at `w = 1` and evaluating the sequential heuristic
+pass decisions `mpbPassSystemCDEvent` for `u ≥ 1`. -/
+noncomputable def mpbCumulativePCD {Ω : Type*} [MeasurableSpace Ω] (P : Measure Ω)
+    (mode : MPBHeuristicMode) {w k s : ℕ} (d : Fin w → Fin s → ℕ) (p : Fin k → Fin s → ℝ)
+    (θ : Fin s → ℝ) (H : Fin s → ℕ) (Y : Fin k → Fin s → ℕ → Ω → ℤ)
+    (U : Fin k → ℕ → Ω → ℝ) (h : (u : Fin w) → (ℓ : Fin s) → Fin (d u ℓ) → ℝ) : ℝ :=
+  P.real (⋂ i : Fin k, ⋂ u : Fin w, mpbPassSystemCDEvent mode d (p i) θ H (Y i) (U i) h u)
 
 /-- Unfolding equation for `berfCorrectDecisionEvent` under decidability. -/
 theorem berfCorrectDecisionEvent_def {Ω : Type*} (p θ : ℝ) (H : ℕ) (Y : ℕ → Ω → ℤ)
@@ -173,7 +172,7 @@ theorem berfSystemCDEvent_def {Ω : Type*} {s : ℕ} (d : Fin s → ℕ) (p θ :
     (H : Fin s → ℕ) (Y : Fin s → ℕ → Ω → ℤ) (U : ℕ → Ω → ℝ)
     (h : (ℓ : Fin s) → Fin (d ℓ) → ℝ) :
     berfSystemCDEvent d p θ H Y U h =
-      ⋂ ℓ : Fin s, berfConstraintCDEvent (p ℓ) (θ ℓ) (H ℓ) (Y ℓ) U (h ℓ) := (rfl)
+      ⋂ ℓ : Fin s, berfConstraintCDEvent (p ℓ) (θ ℓ) (H ℓ) (Y ℓ) U (h ℓ) := by rfl
 
 /-- Unfolding equation for `berfPCD`. -/
 theorem berfPCD_def {Ω : Type*} [MeasurableSpace Ω] (P : Measure Ω) {k s : ℕ}
@@ -181,16 +180,103 @@ theorem berfPCD_def {Ω : Type*} [MeasurableSpace Ω] (P : Measure Ω) {k s : �
     (Y : Fin k → Fin s → ℕ → Ω → ℤ) (U : Fin k → ℕ → Ω → ℝ)
     (h : (ℓ : Fin s) → Fin (d ℓ) → ℝ) :
     berfPCD P d p θ H Y U h =
-      P.real (⋂ i : Fin k, berfSystemCDEvent d (p i) θ H (Y i) (U i) h) := (rfl)
+      P.real (⋂ i : Fin k, berfSystemCDEvent d (p i) θ H (Y i) (U i) h) := by rfl
 
 /-- Unfolding equation for `mpbCumulativePCD`. -/
-theorem mpbCumulativePCD_def {Ω : Type*} [MeasurableSpace Ω] (P : Measure Ω) {w k s : ℕ}
-    (d : Fin w → Fin s → ℕ) (p : Fin k → Fin s → ℝ) (θ : Fin s → ℝ) (H : Fin s → ℕ)
-    (Y : Fin k → Fin s → ℕ → Ω → ℤ) (U : Fin k → ℕ → Ω → ℝ)
-    (h : (u : Fin w) → (ℓ : Fin s) → Fin (d u ℓ) → ℝ) :
-    mpbCumulativePCD P d p θ H Y U h =
-      P.real (⋂ i : Fin k, ⋂ u : Fin w, berfSystemCDEvent (d u) (p i) θ H (Y i) (U i) (h u)) :=
+theorem mpbCumulativePCD_def {Ω : Type*} [MeasurableSpace Ω] (P : Measure Ω)
+    (mode : MPBHeuristicMode) {w k s : ℕ} (d : Fin w → Fin s → ℕ) (p : Fin k → Fin s → ℝ)
+    (θ : Fin s → ℝ) (H : Fin s → ℕ) (Y : Fin k → Fin s → ℕ → Ω → ℤ)
+    (U : Fin k → ℕ → Ω → ℝ) (h : (u : Fin w) → (ℓ : Fin s) → Fin (d u ℓ) → ℝ) :
+    mpbCumulativePCD P mode d p θ H Y U h =
+      P.real (⋂ i : Fin k, ⋂ u : Fin w, mpbPassSystemCDEvent mode d (p i) θ H (Y i) (U i) h u) :=
   (rfl)
+
+/-- Unfolding equation for `mpbPassCorrectDecisionEvent`. -/
+theorem mpbPassCorrectDecisionEvent_def {Ω : Type*} {w s : ℕ} (mode : MPBHeuristicMode)
+    (d : Fin w → Fin s → ℕ) (p θ : Fin s → ℝ) (H : Fin s → ℕ) (Y : Fin s → ℕ → Ω → ℤ)
+    (U : ℕ → Ω → ℝ) (h : (u : Fin w) → (ℓ : Fin s) → Fin (d u ℓ) → ℝ)
+    (u : Fin w) (ℓ : Fin s) (m : Fin (d u ℓ))
+    [Decidable (IsOddsRatioDesirable (p ℓ) (h u ℓ m) (θ ℓ))]
+    [Decidable (IsOddsRatioUnacceptable (p ℓ) (h u ℓ m) (θ ℓ))] :
+    mpbPassCorrectDecisionEvent mode d p θ H Y U h u ℓ m =
+      if IsOddsRatioDesirable (p ℓ) (h u ℓ m) (θ ℓ) then
+        mpbPassDeclaredFeasible mode d H h Y U u ℓ m
+      else if IsOddsRatioUnacceptable (p ℓ) (h u ℓ m) (θ ℓ) then
+        mpbPassDeclaredInfeasible mode d H h Y U u ℓ m
+      else mpbPassDeclaredFeasible mode d H h Y U u ℓ m ∪
+        mpbPassDeclaredInfeasible mode d H h Y U u ℓ m := by
+  classical simp only [mpbPassCorrectDecisionEvent]; split_ifs <;> rfl
+
+/-- Unfolding equation for `mpbPassConstraintCDEvent`. -/
+theorem mpbPassConstraintCDEvent_def {Ω : Type*} {w s : ℕ} (mode : MPBHeuristicMode)
+    (d : Fin w → Fin s → ℕ) (p θ : Fin s → ℝ) (H : Fin s → ℕ) (Y : Fin s → ℕ → Ω → ℤ)
+    (U : ℕ → Ω → ℝ) (h : (u : Fin w) → (ℓ : Fin s) → Fin (d u ℓ) → ℝ)
+    (u : Fin w) (ℓ : Fin s) :
+    mpbPassConstraintCDEvent mode d p θ H Y U h u ℓ =
+      ⋂ m : Fin (d u ℓ), mpbPassCorrectDecisionEvent mode d p θ H Y U h u ℓ m := by rfl
+
+/-- Unfolding equation for `mpbPassSystemCDEvent`. -/
+theorem mpbPassSystemCDEvent_def {Ω : Type*} {w s : ℕ} (mode : MPBHeuristicMode)
+    (d : Fin w → Fin s → ℕ) (p θ : Fin s → ℝ) (H : Fin s → ℕ) (Y : Fin s → ℕ → Ω → ℤ)
+    (U : ℕ → Ω → ℝ) (h : (u : Fin w) → (ℓ : Fin s) → Fin (d u ℓ) → ℝ)
+    (u : Fin w) :
+    mpbPassSystemCDEvent mode d p θ H Y U h u =
+      ⋂ ℓ : Fin s, mpbPassConstraintCDEvent mode d p θ H Y U h u ℓ := by rfl
+
+/-- On pass `0`, `mpbPassCorrectDecisionEvent` coincides with `berfCorrectDecisionEvent`. -/
+@[simp]
+theorem mpbPassCorrectDecisionEvent_zero {Ω : Type*} {w s : ℕ} (mode : MPBHeuristicMode)
+    (hw : 0 < w) (d : Fin w → Fin s → ℕ) (p θ : Fin s → ℝ) (H : Fin s → ℕ)
+    (Y : Fin s → ℕ → Ω → ℤ) (U : ℕ → Ω → ℝ)
+    (h : (u : Fin w) → (ℓ : Fin s) → Fin (d u ℓ) → ℝ) (ℓ : Fin s) (m : Fin (d ⟨0, hw⟩ ℓ)) :
+    mpbPassCorrectDecisionEvent mode d p θ H Y U h ⟨0, hw⟩ ℓ m =
+      berfCorrectDecisionEvent (p ℓ) (θ ℓ) (H ℓ) (Y ℓ) U (h ⟨0, hw⟩ ℓ m) := by
+  classical
+  simp only [mpbPassCorrectDecisionEvent, berfCorrectDecisionEvent,
+    mpbPassDeclaredFeasible_zero, mpbPassDeclaredInfeasible_zero]
+
+/-- On pass `0`, `mpbPassSystemCDEvent` coincides with `berfSystemCDEvent`. -/
+@[simp]
+theorem mpbPassSystemCDEvent_zero {Ω : Type*} {w s : ℕ} (mode : MPBHeuristicMode) (hw : 0 < w)
+    (d : Fin w → Fin s → ℕ) (p θ : Fin s → ℝ) (H : Fin s → ℕ) (Y : Fin s → ℕ → Ω → ℤ)
+    (U : ℕ → Ω → ℝ) (h : (u : Fin w) → (ℓ : Fin s) → Fin (d u ℓ) → ℝ) :
+    mpbPassSystemCDEvent mode d p θ H Y U h ⟨0, hw⟩ =
+      berfSystemCDEvent (d ⟨0, hw⟩) p θ H Y U (h ⟨0, hw⟩) := by
+  simp only [mpbPassSystemCDEvent, mpbPassConstraintCDEvent, berfSystemCDEvent_def,
+    berfConstraintCDEvent_def, mpbPassCorrectDecisionEvent_zero]
+
+/-- Measurability of `mpbPassCorrectDecisionEvent`. -/
+theorem measurableSet_mpbPassCorrectDecisionEvent {Ω : Type*} [MeasurableSpace Ω] {w s : ℕ}
+    (mode : MPBHeuristicMode) (d : Fin w → Fin s → ℕ) (p θ : Fin s → ℝ) (H : Fin s → ℕ)
+    {Y : Fin s → ℕ → Ω → ℤ} {U : ℕ → Ω → ℝ} (hY : ∀ ℓ n, Measurable (Y ℓ n))
+    (hU : ∀ n, Measurable (U n)) (h : (u : Fin w) → (ℓ : Fin s) → Fin (d u ℓ) → ℝ)
+    (u : Fin w) (ℓ : Fin s) (m : Fin (d u ℓ)) :
+    MeasurableSet (mpbPassCorrectDecisionEvent mode d p θ H Y U h u ℓ m) := by
+  classical
+  dsimp only [mpbPassCorrectDecisionEvent]
+  split_ifs
+  · exact measurableSet_mpbPassDeclaredFeasible mode d H h hY hU u ℓ m
+  · exact measurableSet_mpbPassDeclaredInfeasible mode d H h hY hU u ℓ m
+  · exact (measurableSet_mpbPassDeclaredFeasible mode d H h hY hU u ℓ m).union
+      (measurableSet_mpbPassDeclaredInfeasible mode d H h hY hU u ℓ m)
+
+/-- Measurability of `mpbPassConstraintCDEvent`. -/
+theorem measurableSet_mpbPassConstraintCDEvent {Ω : Type*} [MeasurableSpace Ω] {w s : ℕ}
+    (mode : MPBHeuristicMode) (d : Fin w → Fin s → ℕ) (p θ : Fin s → ℝ) (H : Fin s → ℕ)
+    {Y : Fin s → ℕ → Ω → ℤ} {U : ℕ → Ω → ℝ} (hY : ∀ ℓ n, Measurable (Y ℓ n))
+    (hU : ∀ n, Measurable (U n)) (h : (u : Fin w) → (ℓ : Fin s) → Fin (d u ℓ) → ℝ)
+    (u : Fin w) (ℓ : Fin s) :
+    MeasurableSet (mpbPassConstraintCDEvent mode d p θ H Y U h u ℓ) :=
+  MeasurableSet.iInter fun m ↦ measurableSet_mpbPassCorrectDecisionEvent mode d p θ H hY hU h u ℓ m
+
+/-- Measurability of `mpbPassSystemCDEvent`. -/
+theorem measurableSet_mpbPassSystemCDEvent {Ω : Type*} [MeasurableSpace Ω] {w s : ℕ}
+    (mode : MPBHeuristicMode) (d : Fin w → Fin s → ℕ) (p θ : Fin s → ℝ) (H : Fin s → ℕ)
+    {Y : Fin s → ℕ → Ω → ℤ} {U : ℕ → Ω → ℝ} (hY : ∀ ℓ n, Measurable (Y ℓ n))
+    (hU : ∀ n, Measurable (U n)) (h : (u : Fin w) → (ℓ : Fin s) → Fin (d u ℓ) → ℝ)
+    (u : Fin w) :
+    MeasurableSet (mpbPassSystemCDEvent mode d p θ H Y U h u) :=
+  MeasurableSet.iInter fun ℓ ↦ measurableSet_mpbPassConstraintCDEvent mode d p θ H hY hU h u ℓ
 
 /-- In the desirable regime, `berfCorrectDecisionEvent` equals `berfDeclaredFeasible`. -/
 theorem berfCorrectDecisionEvent_of_desirable {Ω : Type*} {p θ : ℝ} (H : ℕ) (Y : ℕ → Ω → ℤ)
@@ -244,15 +330,35 @@ theorem measurableSet_berfSystemCDEvent {Ω : Type*} [MeasurableSpace Ω] {s : �
   MeasurableSet.iInter fun ℓ ↦
     measurableSet_berfConstraintCDEvent (p ℓ) (θ ℓ) (H ℓ) (hY ℓ) hU (h ℓ)
 
-/-- At `w = 1`, `mpbCumulativePCD` coincides identically with `berfPCD`. -/
+/-- At `w = 1`, `mpbCumulativePCD` coincides identically with `berfPCD` for every heuristic
+`mode`. -/
 @[simp]
-theorem mpbCumulativePCD_one {Ω : Type*} [MeasurableSpace Ω] (P : Measure Ω) {k s : ℕ}
-    (d : Fin 1 → Fin s → ℕ) (p : Fin k → Fin s → ℝ) (θ : Fin s → ℝ) (H : Fin s → ℕ)
-    (Y : Fin k → Fin s → ℕ → Ω → ℤ) (U : Fin k → ℕ → Ω → ℝ)
-    (h : (u : Fin 1) → (ℓ : Fin s) → Fin (d u ℓ) → ℝ) :
-    mpbCumulativePCD P d p θ H Y U h = berfPCD P (d 0) p θ H Y U (h 0) := by
+theorem mpbCumulativePCD_one {Ω : Type*} [MeasurableSpace Ω] (P : Measure Ω)
+    (mode : MPBHeuristicMode) {k s : ℕ} (d : Fin 1 → Fin s → ℕ) (p : Fin k → Fin s → ℝ)
+    (θ : Fin s → ℝ) (H : Fin s → ℕ) (Y : Fin k → Fin s → ℕ → Ω → ℤ)
+    (U : Fin k → ℕ → Ω → ℝ) (h : (u : Fin 1) → (ℓ : Fin s) → Fin (d u ℓ) → ℝ) :
+    mpbCumulativePCD P mode d p θ H Y U h = berfPCD P (d 0) p θ H Y U (h 0) := by
   rw [mpbCumulativePCD_def, berfPCD_def]
-  congr 2; ext ω; simp
+  congr 1
+  refine Set.iInter_congr fun i ↦ ?_
+  have heq : (⋂ u : Fin 1, mpbPassSystemCDEvent mode d (p i) θ H (Y i) (U i) h u) =
+      mpbPassSystemCDEvent mode d (p i) θ H (Y i) (U i) h ⟨0, Nat.one_pos⟩ := by
+    ext ω; simp [Fin.forall_fin_one]
+  rw [heq, mpbPassSystemCDEvent_zero]
+  rfl
+
+/-- For `0 < w`, cumulative multi-pass `PCD` is bounded above by first-pass `berfPCD`. -/
+theorem mpbCumulativePCD_le_berfPCD {Ω : Type*} [MeasurableSpace Ω] (P : Measure Ω)
+    [IsFiniteMeasure P] (mode : MPBHeuristicMode) {w k s : ℕ} (hw : 0 < w)
+    (d : Fin w → Fin s → ℕ) (p : Fin k → Fin s → ℝ) (θ : Fin s → ℝ) (H : Fin s → ℕ)
+    (Y : Fin k → Fin s → ℕ → Ω → ℤ) (U : Fin k → ℕ → Ω → ℝ)
+    (h : (u : Fin w) → (ℓ : Fin s) → Fin (d u ℓ) → ℝ) :
+    mpbCumulativePCD P mode d p θ H Y U h ≤ berfPCD P (d ⟨0, hw⟩) p θ H Y U (h ⟨0, hw⟩) := by
+  rw [mpbCumulativePCD_def, berfPCD_def]
+  refine measureReal_mono (fun ω hω ↦ ?_)
+  simp only [Set.mem_iInter] at hω ⊢
+  intro i
+  simpa only [mpbPassSystemCDEvent_zero] using hω i ⟨0, hw⟩
 
 end CorrectDecisionEvents
 
@@ -793,7 +899,7 @@ private lemma measurableSet_berfSystemCDEvent_of_stream {Ω : Type*}
       Finset.measurable_sum (Finset.range r) fun n _ ↦
         Measurable.sub
           ((measurable_pi_apply ℓ).comp ((measurable_pi_apply n).comp measurable_fst))
-          (measurable_dummyBernoulli ((measurable_pi_apply n).comp measurable_snd) _)
+          ((measurable_dummyBernoulli (measurable_pi_apply n) (h ℓ m)).comp measurable_snd)
     exact (hT_meas ℓ m).preimage hev
   have hpre : berfSystemCDEvent d p θ H Y U h =
       (fun ω ↦ (fun n (ℓ : Fin s) ↦ Y ℓ n ω, fun n ↦ U n ω)) ⁻¹' S₀ := by
@@ -1196,10 +1302,14 @@ theorem berfJointModel_indep_valid :
     measurable_dummyBernoulli (measurable_pi_apply (n, i, false)) _
   have hU_meas : ∀ i n, Measurable (U i n) := fun i n ↦ measurable_pi_apply (n, i, true)
   have hY_indep : ∀ i, iIndepFun (fun n ω (ℓ : Fin 2) ↦ Y i ℓ n ω)
-      berfJointModelIndepMeasure := fun i ↦
-    (hpi.precomp fun a b hab ↦ by simpa using congrArg Prod.fst hab).comp
-      (fun _ v ℓ ↦ dummyBernoulli (fun x ↦ x) (berfModelProbs i ℓ : ℝ) v)
+      berfJointModelIndepMeasure := fun i ↦ by
+    convert (hpi.precomp (g := fun n : ℕ ↦ (n, i, false))
+      fun _ _ hab ↦ (Prod.mk.inj hab).1).comp
+      (fun _ v ℓ ↦ dummyBernoulli id (berfModelProbs i ℓ : ℝ) v)
       fun _ ↦ measurable_pi_iff.mpr fun ℓ ↦ measurable_dummyBernoulli measurable_id _
+      using 2 with n
+    · ext ω ℓ; simp [Y, dummyBernoulli_def]; rfl
+    · rfl
   have hY_law : ∀ i ℓ n, HasLaw (Y i ℓ n) (bernoulliMeasure 1 0 (berfModelProbs i ℓ))
       berfJointModelIndepMeasure := fun i ℓ n ↦
     hasLaw_dummyBernoulli (isUniform_infinitePi_coord (n, i, false)) (berfModelProbs i ℓ)
@@ -1214,10 +1324,15 @@ theorem berfJointModel_indep_valid :
     have hST : Disjoint S T := Set.disjoint_left.mpr fun p hpS hpT ↦ by
       simp only [S, T, Set.mem_ofPred_eq] at hpS hpT
       rw [hpS] at hpT; simp at hpT
-    exact (hpi.indepFun_set S T hST fun _ ↦ measurable_pi_apply _).comp
+    convert (hpi.indepFun_set S T hST fun _ ↦ measurable_pi_apply _).comp
       (measurable_pi_iff.mpr fun n ↦ measurable_pi_iff.mpr fun ℓ ↦
-        measurable_dummyBernoulli (measurable_pi_apply ⟨(n, i, false), rfl⟩) _)
+        measurable_dummyBernoulli (measurable_pi_apply ⟨(n, i, false), rfl⟩)
+          (berfModelProbs i ℓ : ℝ))
       (measurable_pi_iff.mpr fun n ↦ measurable_pi_apply ⟨(n, i, true), rfl⟩)
+      using 1
+    · ext ω n ℓ; simp [Y, dummyBernoulli_def]; rfl
+    · rfl
+    · rfl
   have hSys_indep : iIndepFun (fun i ω ↦ (fun n (ℓ : Fin 2) ↦ Y i ℓ n ω, fun n ↦ U i n ω))
       berfJointModelIndepMeasure := by
     let e : Fin 2 × (ℕ × Bool) ≃ ℕ × Fin 2 × Bool :=
@@ -1249,12 +1364,17 @@ theorem berfJointModel_indep_valid :
         (measurable_pi_iff.mpr fun p : ℕ × Bool ↦ measurable_pi_apply (p.1, i, p.2))
         (MeasurableEquiv.piCongrLeft (fun _ ↦ ℝ) e).measurable]
       rfl
-    exact hcurry.comp (fun i (v : ℕ × Bool → ℝ) ↦
-        (fun n ℓ ↦ dummyBernoulli (fun x ↦ x) (berfModelProbs i ℓ : ℝ) (v (n, false)),
+    convert hcurry.comp (fun i (v : ℕ × Bool → ℝ) ↦
+        (fun n ℓ ↦ dummyBernoulli (fun w : ℕ × Bool → ℝ ↦ w (n, false))
+          (berfModelProbs i ℓ : ℝ) v,
          fun n ↦ v (n, true)))
       fun i ↦ (measurable_pi_iff.mpr fun n ↦ measurable_pi_iff.mpr fun ℓ ↦
-        measurable_dummyBernoulli (measurable_pi_apply (n, false)) _).prodMk
+        measurable_dummyBernoulli (measurable_pi_apply (n, false))
+          (berfModelProbs i ℓ : ℝ)).prodMk
         (measurable_pi_iff.mpr fun n ↦ measurable_pi_apply (n, true))
+      using 2 with i
+    funext ω
+    exact Prod.ext (funext fun n ↦ funext fun ℓ ↦ by simp [Y, dummyBernoulli_def]; rfl) rfl
   exact ⟨berf_single_pass_multi_system_indep_split Nat.zero_lt_two Nat.zero_lt_two berfModelCounts
       (fun ℓ ↦ by fin_cases ℓ <;> norm_num [berfModelCounts]) berfModelProbs θ
       (fun _ ↦ by norm_num [θ]) (by norm_num [α]) (by norm_num [α])
@@ -1306,10 +1426,12 @@ theorem berfJointModel_crn_valid :
     measurable_dummyBernoulli (measurable_pi_apply (n, false)) _
   have hU_meas : ∀ i n, Measurable (U i n) := fun _ n ↦ measurable_pi_apply (n, true)
   have hY_indep : ∀ i, iIndepFun (fun n ω (ℓ : Fin 2) ↦ Y i ℓ n ω)
-      berfJointModelCRNMeasure := fun i ↦
-    (hpi.precomp fun a b hab ↦ by simpa using congrArg Prod.fst hab).comp
-      (fun _ v ℓ ↦ dummyBernoulli (fun x ↦ x) (berfModelProbs i ℓ : ℝ) v)
+      berfJointModelCRNMeasure := fun i ↦ by
+    convert (hpi.precomp (g := fun n : ℕ ↦ (n, false))
+      fun _ _ hab ↦ (Prod.mk.inj hab).1).comp
+      (fun _ v ℓ ↦ dummyBernoulli id (berfModelProbs i ℓ : ℝ) v)
       fun _ ↦ measurable_pi_iff.mpr fun ℓ ↦ measurable_dummyBernoulli measurable_id _
+      using 2 with n <;> first | rfl | (ext ω ℓ; simp [Y, dummyBernoulli_def]; rfl)
   have hY_law : ∀ i ℓ n, HasLaw (Y i ℓ n) (bernoulliMeasure 1 0 (berfModelProbs i ℓ))
       berfJointModelCRNMeasure := fun i ℓ n ↦
     hasLaw_dummyBernoulli (isUniform_infinitePi_coord (n, false)) (berfModelProbs i ℓ)
@@ -1324,10 +1446,12 @@ theorem berfJointModel_crn_valid :
     have hST : Disjoint S T := Set.disjoint_left.mpr fun p hpS hpT ↦ by
       simp only [S, T, Set.mem_ofPred_eq] at hpS hpT
       rw [hpS] at hpT; simp at hpT
-    exact (hpi.indepFun_set S T hST fun _ ↦ measurable_pi_apply _).comp
+    convert (hpi.indepFun_set S T hST fun _ ↦ measurable_pi_apply _).comp
       (measurable_pi_iff.mpr fun n ↦ measurable_pi_iff.mpr fun ℓ ↦
-        measurable_dummyBernoulli (measurable_pi_apply ⟨(n, false), rfl⟩) _)
+        measurable_dummyBernoulli (measurable_pi_apply ⟨(n, false), rfl⟩)
+          (berfModelProbs i ℓ : ℝ))
       (measurable_pi_iff.mpr fun n ↦ measurable_pi_apply ⟨(n, true), rfl⟩)
+      using 1 <;> first | rfl | (ext ω n ℓ; simp [Y, dummyBernoulli_def]; rfl)
   exact ⟨berf_single_pass_multi_system_crn_split Nat.zero_lt_two Nat.zero_lt_two berfModelCounts
       (fun ℓ ↦ by fin_cases ℓ <;> norm_num [berfModelCounts]) berfModelProbs θ
       (fun _ ↦ by norm_num [θ]) (by norm_num [α])

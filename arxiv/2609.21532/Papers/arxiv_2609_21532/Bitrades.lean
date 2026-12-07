@@ -68,29 +68,29 @@ Section 2 of `arXiv:2609.21532v1`, proved under standard Lean axioms inside
 ## Source correspondence
 
 `main_arxiv.tex` (`arXiv:2609.21532v1`):
-- `\label{theorem_bitrade}` and Cavenagh--Falcón orbit trade proof (lines 284--300):
+- Theorem 2.9 and Cavenagh--Falcón orbit trade proof (lines 284--300):
   `SatisfiesBitradeCondA`, `SatisfiesBitradeCondB`, `SatisfiesBitradeCond`, `cellOrbit`,
   `orbitTradePartner`, `orbitTradeSquare`, `tripleSet_orbitTradeSquare`,
   `orbitTradeSquare_mem_fixedLatinSquares`, `orbitTradeSquare_ne_self`,
   `exists_mem_entryOrbit_of_condA`, `exists_mem_entryOrbit_of_condB`,
   `exists_mem_entryOrbit_of_satisfiesBitradeCond`.
-- `\label{example_upperbound}` (lines 306--318): `cycle0123`, `ex210Theta`, `ex210Square`,
+- Example 2.10 (lines 306--318): `cycle0123`, `ex210Theta`, `ex210Square`,
   `orderOf_ex210Theta`, `ex210Square_mem_fixedLatinSquares`, `ncard_entryOrbits_ex210`,
   `satisfiesBitradeCondB_ex210_000`, `satisfiesBitradeCondB_ex210_pow3_012`,
   `not_satisfiesBitradeCond_ex210_012`, `scsTheta_ex210`, `lcsTheta_ex210`,
   `scsTheta_ex210_eq_ncard_entryOrbits`.
-- `\label{corollary_bitrade}` and `\label{corollary_tau}` (lines 322--336): `IsBitradeOrbit`,
+- Corollary 2.11 and Corollary 2.12 (lines 322--336): `IsBitradeOrbit`,
   `exists_satisfiesBitradeCond_iff_forall_of_mem_entryOrbits`, `tauTheta`,
   `tauTheta_le_scsTheta`, `tauTheta_eq_of_conj_mem_aparSwapSubgroup`,
   `tauTheta_eq_of_isConj_aparSwapSubgroup`.
-- `\label{example_conjugacy}` (lines 342--387): `cycle2354`, `latinSquare6_1`, `ex213Theta1`,
+- Example 2.13 (lines 342--387): `cycle2354`, `latinSquare6_1`, `ex213Theta1`,
   `ex213Theta2`, `ex213Theta1_mem_aparSwapSubgroup`, `ex213Theta2_mem_aparSwapSubgroup`,
   `tauTheta_ex213Theta1`, `tauTheta_ex213Theta2`, `not_exists_conj_ex213Theta1_ex213Theta2`,
   `not_isConj_ex213`.
 
 ## Formalization Notes
 
-In `arXiv:2609.21532v1` (`\label{example_upperbound}`, line 317, and line 330), the text states
+In `arXiv:2609.21532v1` (Example 2.10, line 317, and line 330), the text states
 that $\Theta$ and $\Theta^7$ satisfy `(C1')` and `(C2')` on both $(1, 1, 1)$ and $(1, 2, 3)$, and
 cites this example as attaining $\tau_\Theta(L) = \mathrm{scs}_\Theta(L)$. On `![0, 1, 2]`
 (0-indexed $(1, 2, 3)$), `ex210Theta • ![0, 1, 2] = ![2, 0, 3]` changes both row and column, and

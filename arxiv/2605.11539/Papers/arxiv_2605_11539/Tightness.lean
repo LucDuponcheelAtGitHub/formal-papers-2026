@@ -1,7 +1,7 @@
 module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Omer Angel, Gourab Ray, Yinon Spinka, "A
-   noisy min-max game on trees", arXiv:2605.11539, https://arxiv.org/abs/2605.11539. Original
+   noisy min-max game on trees", arXiv:2605.11539v1, https://arxiv.org/abs/2605.11539. Original
    paper copyright (c) 2026 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -27,28 +27,28 @@ under standard Lean axioms.
 
 ## Main declarations
 
-* `Papers.«arxiv-2605.11539».gameCdf`, `Papers.«arxiv-2605.11539».oddChildGameCdf`,
-  `Papers.«arxiv-2605.11539».oddChildGameCdf_succ`,
-  `Papers.«arxiv-2605.11539».gameCdf_succ_eq_phiOp`, `Papers.«arxiv-2605.11539».gameCdf_succ`,
-  `Papers.«arxiv-2605.11539».gameCdf_eq_iterate_psiOp`: integer cumulative distribution functions of
+* `Papers.arxiv_2605_11539.gameCdf`, `Papers.arxiv_2605_11539.oddChildGameCdf`,
+  `Papers.arxiv_2605_11539.oddChildGameCdf_succ`,
+  `Papers.arxiv_2605_11539.gameCdf_succ_eq_phiOp`, `Papers.arxiv_2605_11539.gameCdf_succ`,
+  `Papers.arxiv_2605_11539.gameCdf_eq_iterate_psiOp`: integer cumulative distribution functions of
   the root and child game values, and their exact evolution under $\Phi'$, $\Phi$, and $\Psi$.
-* `Papers.«arxiv-2605.11539».prob_gameValue_le_succ`,
-  `Papers.«arxiv-2605.11539».prob_le_gameValue_succ`: one-round lower-tail and upper-tail
+* `Papers.arxiv_2605_11539.prob_gameValue_le_succ`,
+  `Papers.arxiv_2605_11539.prob_le_gameValue_succ`: one-round lower-tail and upper-tail
   probability recursions via `roundStepG` and `upperStepH`.
-* `Papers.«arxiv-2605.11539».upperTailSup`, `Papers.«arxiv-2605.11539».lowerTailSup`,
-  `Papers.«arxiv-2605.11539».upperTailSup_add_le`, `Papers.«arxiv-2605.11539».lowerTailSup_sub_le`,
-  `Papers.«arxiv-2605.11539».exists_double_exp_tail_of_isTightMeasureSet`: uniform tail suprema
+* `Papers.arxiv_2605_11539.upperTailSup`, `Papers.arxiv_2605_11539.lowerTailSup`,
+  `Papers.arxiv_2605_11539.upperTailSup_add_le`, `Papers.arxiv_2605_11539.lowerTailSup_sub_le`,
+  `Papers.arxiv_2605_11539.exists_double_exp_tail_of_isTightMeasureSet`: uniform tail suprema
   $p_k^+, p_k^-$, their $d^k$-power super-exponential decay inequalities, and double-exponential
   tail bounds from tightness for $d \ge 2$.
-* `Papers.«arxiv-2605.11539».exists_pm_one_symmetry_relation`,
-  `Papers.«arxiv-2605.11539».prob_two_le_gameValue_two_le_goldenRatio`,
-  `Papers.«arxiv-2605.11539».cdf_gameValue_le_cdf_neg_gameValue_sub_two`,
-  `Papers.«arxiv-2605.11539».prob_gameValue_le_neg_sub_two`: distributional $\pm 1$ child-root
+* `Papers.arxiv_2605_11539.exists_pm_one_symmetry_relation`,
+  `Papers.arxiv_2605_11539.prob_two_le_gameValue_two_le_goldenRatio`,
+  `Papers.arxiv_2605_11539.cdf_gameValue_le_cdf_neg_gameValue_sub_two`,
+  `Papers.arxiv_2605_11539.prob_gameValue_le_neg_sub_two`: distributional $\pm 1$ child-root
   symmetry, golden-ratio upper bound $\mathbb{P}(V_n \ge 2) \le (\sqrt{5} - 1) / 2$ for $d = 2$,
   and first-order stochastic dominance $V_n \ge_{\mathrm{st}} -V_n - 2$.
-* `Papers.«arxiv-2605.11539».prob_two_mul_le_gameValue_two_le`,
-  `Papers.«arxiv-2605.11539».isTightMeasureSet_gameValue_two`,
-  `Papers.«arxiv-2605.11539».exists_double_exp_tail_gameValue_two`: geometric upper-tail bound,
+* `Papers.arxiv_2605_11539.prob_two_mul_le_gameValue_two_le`,
+  `Papers.arxiv_2605_11539.isTightMeasureSet_gameValue_two`,
+  `Papers.arxiv_2605_11539.exists_double_exp_tail_gameValue_two`: geometric upper-tail bound,
   tightness of $\{V_n\}_{n \ge 0}$ (and $\{V_n\}_{n \ge 1}$), and unconditional double-exponential
   tail decay for $d = 2$.
 

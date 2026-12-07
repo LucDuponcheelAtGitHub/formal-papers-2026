@@ -20,7 +20,7 @@ public import Papers.arxiv_2606_18221.SpectralBranch
 Mathematical formalization of the high-frequency spectral penalty and combined supervised training
 objective in Section 3.4 (`\eqref{eq:high_freq_loss}` and `\eqref{eq:total_training_loss}`) of Hao
 Wang, Chi-Wang Shu, and Qi Tang, *LGNO: A Local--Global Neural Operator for Hyperbolic Conservation
-Laws* (`arXiv:2606.18221v1`), verified under standard Lean axioms:
+Laws* (`arXiv:2606.18221v2`), verified under standard Lean axioms:
 
 1. **Channelwise 1D discrete Fourier transform and high-frequency spectral penalty**: channelwise
    DFT `dftField` via `ZMod.dft` and `realToComplex`, squared Euclidean mode amplitudes

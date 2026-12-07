@@ -46,17 +46,17 @@ axioms.
 
 ## Source correspondence
 
-- `main.tex` (, lines 46–144):
+- `main.tex` (Section 1, lines 46–144):
   - Domains $D = (0, L)$ and $D = B_R$: `domain1D`, `domainBall`, `measure1D`, `measureBall`.
   - Admissible and weakly non-radial media $q = q_{\mathrm{rad}} + \eta Q$: `polarPoint`,
     `radialPart2D`, `sphericalPoint`, `radialPart3D`, `IsAdmissibleMedium1D`,
     `IsWeaklyNonRadialMedium2D`, `IsWeaklyNonRadialMedium3D`.
-  - Scattering systems `\eqref{eqn:PDE_d1}` and `\eqref{eqn:PDE_d23}` and wave-speed contrast
+  - Scattering systems Eq. (1) and Eq. (2) and wave-speed contrast
     $q = c_0^2 / c^2 - 1$: `SolvesScatteringPDE1D`, `SatisfiesOutgoingRadiation`,
     `SolvesScatteringPDEEuclidean`, `waveContrast`, `timeHarmonicWave_sep_identity`,
     `timeHarmonicWave_residual`.
   - Outgoing fundamental solutions $\Phi_k^{(1)}$, $\Phi_k^{(2)}$, $\Phi_k^{(3)}$ and compact
-    radiating volume potentials $V_a(k)$ (`\eqref{intEq}`): `helmholtzFundSol1D`,
+    radiating volume potentials $V_a(k)$ (Eq. (4)): `helmholtzFundSol1D`,
     `helmholtzFundSol2D`, `helmholtzFundSol3D`, `volumePotential1D`, `volumePotential2D`,
     `volumePotential3D`, `isCompactOperator_volumePotential1D`,
     `isCompactOperator_volumePotential2D`, `isCompactOperator_volumePotential3D`.

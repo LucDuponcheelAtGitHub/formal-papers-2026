@@ -1,8 +1,8 @@
 module
 
 /- Source paper attribution (adapted work): Adapted (AI-generated Lean 4 formalization) from:
-Junyao Pan, "A note on the horizontal class transposition group", arXiv:2604.12553,
-https://arxiv.org/abs/2604.12553. Original paper copyright (c) 2026 the author(s), licensed under
+Junyao Pan, "A note on the horizontal class transposition group", arXiv:2604.12553v1,
+https://arxiv.org/abs/2604.12553v1. Original paper copyright (c) 2026 the author(s), licensed under
 CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
 https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical statements and
 proofs translated and formalized in Lean 4; no endorsement by the original authors is implied. See
@@ -11,16 +11,16 @@ README.md. -/
 public import Papers.arxiv_2604_12553.MultipleTransitivity
 
 /-!
-# Main Theorem: $CT_{(n)} \cong S_N$ for $n > 3$ (`arXiv:2604.12553`)
+# Main Theorem: $CT_{(n)} \cong S_N$ for $n > 3$ (`arXiv:2604.12553v1`)
 
-This module completes the formalization of `arXiv:2604.12553` by proving Theorem 1.2
-(`\label{pan1-1}`), resolving Conjecture 1.1 (`\label{pan1-2}`, Bardakov–Iskra / Kourovka Notebook
+This module completes the formalization of `arXiv:2604.12553v1` by proving Theorem 1.2,
+resolving Conjecture 1.1 (Bardakov–Iskra / Kourovka Notebook
 Problem 21.8), together with the $n = 4$ base case under standard Lean axioms, the $n = 3$
 sharpness witness, and remaining errata witnesses:
 
-1. **Additional errata witnesses**: `ctPrefixPk_fixing_empty_ne_pkTwoStab` (`\Delta = \emptyset`
+1. **Additional errata witnesses**: `ctPrefixPk_fixing_empty_ne_pkTwoStab` ($\Delta = \emptyset$
    failure of Section 3 bullet 2) and `pan2_7_proof_witness_counterexample` ($n = 4, p = 5, k = 1$
-   failures of the literal proof witnesses in `\label{pan2-7}`).
+   failures of the literal proof witnesses in Proposition 3.2).
 2. **Permutation signs and inductive step**: `sign_syncSwap`, `sign_omegaN`, `sign_omegaPk`,
    `exists_odd_mem_ctPrefixN_sup_ctPrefixPk`, `ctPrefixN_sup_ctPrefixPk_eq_top`, and
    `cumulHorizClassTranspositionGroup_succ_eq_of_not_dvd`.
@@ -55,7 +55,7 @@ sharpness witness, and remaining errata witnesses:
 ## Source correspondence
 
 - `CT-5.tex`:
-  - Section 1 (`\label{pan1-2}`, `\label{pan1-1}`): `theorem_pan1_1`, `theorem_pan1_1_of_isLcm`,
+  - Section 1 (Conjecture 1.1, Theorem 1.2): `theorem_pan1_1`, `theorem_pan1_1_of_isLcm`,
     `cumulHorizClassTranspositionGroupMulEquivPerm`,
     `cumulHorizClassTranspositionGroup_eq_horiz_lcmUpTo`.
   - Section 2 (`n = 4` base case and induction):
@@ -67,20 +67,20 @@ sharpness witness, and remaining errata witnesses:
 - For $\Delta = \emptyset$, the point stabilizer of $\Delta$ in $CT^{[M]}_{p^k}$ is all of
   $CT^{[M]}_{p^k}$ rather than $(CT^{[M]}_{p^k})_2$
   (`ctPrefixPk_fixing_empty_ne_pkTwoStab`).
-- In the proof of `\label{pan2-7}`, the literal candidates $1 + j p^k$ (for non-single-log
+- In the proof of Proposition 3.2, the literal candidates $1 + j p^k$ (for non-single-log
   bridges) and $j p^k$ (for right single-log bridges) can belong to $\Delta_N + i N$ when $n = 4,
   p = 5, k = 1$ (`pan2_7_proof_witness_counterexample`).
-- See also `MultipleTransitivity.lean` for the literal counterexamples to `\label{pan2-7}` and
-  `\label{pan2-8}` (`pan2_7_literal_counterexample`, `pan2_8_literal_counterexample`).
+- See also `MultipleTransitivity.lean` for the literal counterexamples to Proposition 3.2 and
+  Lemma 3.3 (`pan2_7_literal_counterexample`, `pan2_8_literal_counterexample`).
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2604_12553
 
 open Equiv Equiv.Perm
 
-/-! ### 1. Additional errata witnesses (`Δ = ∅` and `pan2-7` proof witnesses) -/
+/-! ### 1. Additional errata witnesses (`Δ = ∅` and Proposition 3.2 proof witnesses) -/
 
 /-- Counterexample for the empty-set point stabilizer (`Δ = ∅`, `n = 4, p = 5, k = 1`):
 `ctPrefixPk 4 5 1 ... ⊓ fixingSubgroup _ ∅` is strictly larger than `pkTwoStab 4 5 1 ...`,
@@ -118,7 +118,7 @@ theorem ctPrefixPk_fixing_empty_ne_pkTwoStab :
     simp at h1
   exact absurd hg2 (by decide)
 
-/-- Witness failures for the literal candidate points in the proof of `\label{pan2-7}` (`n = 4,
+/-- Witness failures for the literal candidate points in the proof of Proposition 3.2 (`n = 4,
 p = 5, k = 1, lcmUpTo 4 = 12`):
 (a) with `Δ = {22} ⊆ evenShiftSet 4 5 1`, `IsBridge 4 5 1 3 9` is neither left nor right
 single-log, yet `1 + 9 * 5 = 46 ∉ nBlockMinusDelta 4 5 Δ 3` (`46 ≡ 22 (mod 12)`);
@@ -511,7 +511,7 @@ theorem cumulHorizClassTranspositionGroup_four_mulEquiv_perm :
     Nonempty (cumulHorizClassTranspositionGroup 4 ≃* Perm (Fin 12)) :=
   ⟨cumulHorizClassTranspositionGroupFourMulEquivPerm⟩
 
-/-! ### 4. Main theorem (`\label{pan1-1}`, `\label{pan1-2}`), witness, and sharpness -/
+/-! ### 4. Main theorem (Theorem 1.2, Conjecture 1.1), witness, and sharpness -/
 
 /-- For every `n > 3`, the cumulative horizontal class transposition group `CT_{(n)}` equals
 `CT_N` where `N = lcmUpTo n = lcm(2, 3, ..., n)`. -/
@@ -539,7 +539,7 @@ noncomputable def cumulHorizClassTranspositionGroupMulEquivPerm {n : ℕ} (hn : 
   (MulEquiv.subgroupCongr (cumulHorizClassTranspositionGroup_eq_horiz_lcmUpTo hn)).trans
     (horizClassTranspositionGroupMulEquivPerm (lcmUpTo n))
 
-/-- **Main Theorem** (`\label{pan1-1}`, resolving Conjecture `\label{pan1-2}` / Bardakov–Iskra):
+/-- **Main Theorem** (Theorem 1.2, resolving Conjecture 1.1 / Bardakov–Iskra):
 for every `n > 3` and `N = (Finset.Icc 2 n).lcm id`, `CT_{(n)}` is isomorphic to `S_N`. -/
 theorem theorem_pan1_1 {n N : ℕ} (hn : 3 < n) (hN : N = (Finset.Icc 2 n).lcm id) :
     Nonempty (cumulHorizClassTranspositionGroup n ≃* Perm (Fin N)) := by

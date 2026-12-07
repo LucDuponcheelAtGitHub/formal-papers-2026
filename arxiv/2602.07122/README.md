@@ -1,5 +1,7 @@
 # Formalization of `arXiv:2602.07122v1`: *Revisiting an infinitely nested radical*
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 ## Formalization Notes
 
 This file records minor display and domain notes encountered while formalizing `arXiv:2602.07122v1` (`main.tex`, February 2026) over $\mathbb{R}$, together with the corresponding Lean 4 counterexamples in `Papers/arxiv_2602_07122/Counterexamples.lean` and amended statements in `Papers/arxiv_2602_07122/Identities.lean`. All concrete numerical evaluations in the paper — Equation (1.1) and Equations (1.3)–(1.6) / Corollaries 4–7 — hold unconditionally as written.

@@ -56,14 +56,13 @@ $R = \mathbb{Z}_2[t^{\mathbb{Q}_{\ge 0}}] / (t^{\ge 1})$ resides in
 ## Source correspondence
 
 * `InclusionGraph-Annihilators.tex` (`arXiv:2606.15498v1`):
-  `\label{complet reduc}` (lines 397–403), `\label{starccAG}` (lines 406–424),
-  `\label{identical cor}` (lines 444–455), `\label{complet chain }` (lines 458–470), and
-  `\label{subgraph3}` (lines 474–487).
+  Theorem 4.1 (lines 397–403), Theorem 4.2 (lines 406–424), Theorem 4.3 (lines 444–455),
+  Theorem 4.4 (lines 458–470), and Lemma 4.1 (lines 474–487).
 
 ## Formalization Notes
 
-* In Section 4 `\label{identical cor}` part `(2)` (lines 449–455), completeness of $\Gamma'(R)$
-  for a non-reduced ring does not imply $\mathrm{Ass}(R) \neq \emptyset$ without an ascending chain
+* In Section 4, Theorem 4.3 part `(2)` (lines 449–455), completeness of $\Gamma'(R)$ for a
+  non-reduced ring does not imply $\mathrm{Ass}(R) \neq \emptyset$ without an ascending chain
   condition on $\Sigma$; see `Papers.arxiv_2606_15498.CompleteChainCounterexample` for the
   non-Noetherian counterexample `NonReducedChainCounterexample`.
 -/
@@ -80,7 +79,7 @@ section EssentialAnnihilators
 essential ideal of $R$.
 
 Source correspondence: `InclusionGraph-Annihilators.tex`
-(`arXiv:2606.15498v1`), `\label{subgraph3}` part `(1)` (lines 474–487). -/
+(`arXiv:2606.15498v1`), Lemma 4.1 part `(1)` (lines 474–487). -/
 theorem isEssential_elemAnn_of_isNilpotent {R : Type*} [CommSemiring R] {x : R}
     (hx : IsNilpotent x) : TauCeti.IsEssential (elemAnn R x) := by
   classical
@@ -106,7 +105,7 @@ theorem isEssential_elemAnn_of_isNilpotent {R : Type*} [CommSemiring R] {x : R}
 $AG(R)$.
 
 Source correspondence: `InclusionGraph-Annihilators.tex`
-(`arXiv:2606.15498v1`), `\label{subgraph3}` part `(2)` (lines 474–487). -/
+(`arXiv:2606.15498v1`), Lemma 4.1 part `(2)` (lines 474–487). -/
 theorem annihilatorGraph_adj_of_isEssential {R : Type*} [CommRing R]
     {x y : Ring.nonZeroZeroDivisors R} (hne : x ≠ y) (hx : TauCeti.IsEssential (elemAnn R x.1))
     (hy : TauCeti.IsEssential (elemAnn R y.1)) : (annihilatorGraph R).Adj x y := by
@@ -122,7 +121,7 @@ theorem annihilatorGraph_adj_of_isEssential {R : Type*} [CommRing R]
 $\overline{AG(R)}$.
 
 Source correspondence: `InclusionGraph-Annihilators.tex`
-(`arXiv:2606.15498v1`), `\label{subgraph3}` part `(2)` (lines 474–487). -/
+(`arXiv:2606.15498v1`), Lemma 4.1 part `(2)` (lines 474–487). -/
 theorem not_compl_annihilatorGraph_adj_of_isEssential {R : Type*} [CommRing R]
     {x y : Ring.nonZeroZeroDivisors R} (hx : TauCeti.IsEssential (elemAnn R x.1))
     (hy : TauCeti.IsEssential (elemAnn R y.1)) : ¬ (annihilatorGraph R)ᶜ.Adj x y := by
@@ -140,7 +139,7 @@ section ReducedNonDomain
 an integral domain), then $\Gamma'(R)$ is not a complete graph.
 
 Source correspondence: `InclusionGraph-Annihilators.tex`
-(`arXiv:2606.15498v1`), `\label{complet reduc}` (lines 397–403). -/
+(`arXiv:2606.15498v1`), Theorem 4.1 (lines 397–403). -/
 theorem inclusionAnnGraph_ne_top_of_isReduced {R : Type*} [CommRing R] [IsReduced R]
     (hnd : (Ring.nonZeroZeroDivisors R).Nonempty) : inclusionAnnGraph R ≠ ⊤ := by
   obtain ⟨u, hu0, v, hv0, huv⟩ := hnd
@@ -189,7 +188,7 @@ theorem inclusionAnnGraph_ne_top_of_isReduced {R : Type*} [CommRing R] [IsReduce
 $\Gamma'(R)$ is not a complete graph.
 
 Source correspondence: `InclusionGraph-Annihilators.tex`
-(`arXiv:2606.15498v1`), `\label{complet reduc}` (lines 397–403). -/
+(`arXiv:2606.15498v1`), Theorem 4.1 (lines 397–403). -/
 theorem inclusionAnnGraph_ne_top_of_isReduced_not_isDomain {R : Type*} [CommRing R] [Nontrivial R]
     [IsReduced R] (hndom : ¬ IsDomain R) : inclusionAnnGraph R ≠ ⊤ := by
   have hnd : (Ring.nonZeroZeroDivisors R).Nonempty := by
@@ -717,7 +716,7 @@ following are equivalent:
 (3) $AG(R)$ is an infinite star graph ($K_{1,\infty}$).
 
 Source correspondence: `InclusionGraph-Annihilators.tex`
-(`arXiv:2606.15498v1`), `\label{starccAG}` (lines 406–424). -/
+(`arXiv:2606.15498v1`), Theorem 4.2 (lines 406–424). -/
 theorem tfae_star_annihilatorGraph_of_not_isReduced {R : Type*} [CommRing R] (hnr : ¬ IsReduced R)
     (hstar : (annihilatorGraph R).IsStar) :
     List.TFAE
@@ -761,7 +760,7 @@ theorem tfae_star_annihilatorGraph_of_not_isReduced {R : Type*} [CommRing R] (hn
 
 end StarAnnihilatorGraph
 
-/-! ### 4. Properties of Complete Inclusion Graphs, Erratum 2, and Chain Criterion -/
+/-! ### 4. Properties of Complete Inclusion Graphs, Associated Primes, and Chain Criterion -/
 
 section CompleteProperties
 
@@ -806,7 +805,7 @@ private lemma not_complete_prod_of_not_isReduced_left {A : Type*} {B : Type*}
 is complete, then $R$ is indecomposable (`IsIndecomposableRing R`).
 
 Source correspondence: `InclusionGraph-Annihilators.tex`
-(`arXiv:2606.15498v1`), `\label{identical cor}` (Section 4) part `(1)` (lines 444–455). -/
+(`arXiv:2606.15498v1`), Theorem 4.3 part `(1)` (lines 444–455). -/
 theorem isIndecomposableRing_of_complete_of_not_isReduced {R : Type*} [CommRing R]
     (hnr : ¬ IsReduced R) (hcomp : inclusionAnnGraph R = ⊤) : IsIndecomposableRing R := by
   obtain ⟨a, haNil, ha0⟩ :=
@@ -853,13 +852,13 @@ theorem isIndecomposableRing_of_complete_of_not_isReduced {R : Type*} [CommRing 
       exact hnr_prod inferInstance
   · exact not_complete_prod_of_not_isReduced_left hcomp_prod hred₁
 
-/-- Sharp ACC repair of Section 4 `\label{identical cor}` part `(2)`: if $\Gamma'(R) = \top$,
+/-- Sharp ACC repair of Theorem 4.3 part `(2)`: if $\Gamma'(R) = \top$,
 $Z(R)^*$ is nonempty, and $\Sigma$ satisfies the ascending chain condition
 (`WellFoundedGT (annihilatorIdealSet R)`), then $Z(R) \in \mathrm{Ass}(R)$ and hence
 $\mathrm{Ass}(R) \neq \emptyset$.
 
 Source correspondence: `InclusionGraph-Annihilators.tex`
-(`arXiv:2606.15498v1`), `\label{identical cor}` (Section 4) part `(2)` (lines 444–455). -/
+(`arXiv:2606.15498v1`), Theorem 4.3 part `(2)` (lines 444–455). -/
 theorem nonempty_pointAssociatedPrimes_of_complete_of_wellFoundedGT {R : Type*} [CommRing R]
     [WellFoundedGT (annihilatorIdealSet R)] (hnd : (Ring.nonZeroZeroDivisors R).Nonempty)
     (hcomp : inclusionAnnGraph R = ⊤) : (pointAssociatedPrimes R).Nonempty := by
@@ -898,12 +897,12 @@ theorem nonempty_pointAssociatedPrimes_of_complete_of_wellFoundedGT {R : Type*} 
     exact hs_not ⟨t, ht0, hst0⟩
   exact ⟨elemAnn R a, mem_pointAssociatedPrimes_iff.mpr ⟨hprime, a, rfl⟩⟩
 
-/-- Noetherian repair of Section 4 `\label{identical cor}` part `(2)`: if $R$ is a Noetherian
+/-- Noetherian repair of Theorem 4.3 part `(2)`: if $R$ is a Noetherian
 commutative ring with $Z(R)^*$ nonempty and $\Gamma'(R) = \top$, then
 $\mathrm{Ass}(R) \neq \emptyset$.
 
 Source correspondence: `InclusionGraph-Annihilators.tex`
-(`arXiv:2606.15498v1`), `\label{identical cor}` (Section 4) part `(2)` (lines 444–455). -/
+(`arXiv:2606.15498v1`), Theorem 4.3 part `(2)` (lines 444–455). -/
 theorem nonempty_pointAssociatedPrimes_of_complete_of_isNoetherianRing {R : Type*} [CommRing R]
     [IsNoetherianRing R] (hnd : (Ring.nonZeroZeroDivisors R).Nonempty)
     (hcomp : inclusionAnnGraph R = ⊤) : (pointAssociatedPrimes R).Nonempty := by
@@ -914,7 +913,7 @@ theorem nonempty_pointAssociatedPrimes_of_complete_of_isNoetherianRing {R : Type
 /-- $\Gamma'(R)$ is a complete graph if and only if every two elements of $\Sigma$ are comparable.
 
 Source correspondence: `InclusionGraph-Annihilators.tex`
-(`arXiv:2606.15498v1`), `\label{complet chain }` (lines 458–470). -/
+(`arXiv:2606.15498v1`), Theorem 4.4 (lines 458–470). -/
 theorem inclusionAnnGraph_eq_top_iff_forall_le_or_le {R : Type*} [CommSemiring R] :
     inclusionAnnGraph R = ⊤ ↔
       ∀ I ∈ annihilatorIdealSet R, ∀ J ∈ annihilatorIdealSet R, I ≤ J ∨ J ≤ I := by
@@ -939,7 +938,7 @@ theorem inclusionAnnGraph_eq_top_iff_forall_le_or_le {R : Type*} [CommSemiring R
 $\Sigma = \{\mathrm{ann}_R(x) \mid x \in Z(R)^*\}$ is a chain of ideals of $R$.
 
 Source correspondence: `InclusionGraph-Annihilators.tex`
-(`arXiv:2606.15498v1`), `\label{complet chain }` (lines 458–470). -/
+(`arXiv:2606.15498v1`), Theorem 4.4 (lines 458–470). -/
 theorem inclusionAnnGraph_eq_top_iff_isChain {R : Type*} [CommSemiring R] :
     inclusionAnnGraph R = ⊤ ↔ IsChain (· ≤ ·) (annihilatorIdealSet R) := by
   rw [inclusionAnnGraph_eq_top_iff_forall_le_or_le]

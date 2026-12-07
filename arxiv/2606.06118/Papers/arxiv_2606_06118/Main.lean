@@ -19,7 +19,7 @@ import Mathlib.Analysis.InnerProductSpace.PiL2
 # Positive Lower Asymptotic Density of Twin Romanoff-Type Sumsets
 
 Main results of Yuchen Ding and Liangxun Li, *On a conjecture on Romanoff type sumsets*
-(`arXiv:2606.06118`):
+(`arXiv:2606.06118v2`):
 
 - `Papers.arxiv_2606_06118.lowerAsymptoticDensity_romanoffTwinSet_pos_of_weakUniformHL`:
   **Theorem 1.1**, proving that under the weak uniform Hardy--Littlewood
@@ -34,16 +34,16 @@ Main results of Yuchen Ding and Liangxun Li, *On a conjecture on Romanoff type s
 ## Source correspondence
 
 - `Ding-Li.tex`:
-  - Theorem 1.1 (`\label{theorem-1}`, lines 191–196 & 279–325):
+  - Theorem 1.1 (`Ding-Li.tex:199-206`, proof `Ding-Li.tex:279-325`):
     `lowerAsymptoticDensity_romanoffTwinSet_pos_of_weakUniformHL`.
-  - Corollary (lines 199–202): `chenRomanoffConjecture_of_weakUniformHL`.
+  - Corollary (`Ding-Li.tex:166-206`): `chenRomanoffConjecture_of_weakUniformHL`.
 
 ## Formalization Notes
 
 None.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2606_06118
 
@@ -408,7 +408,7 @@ theorem lowerAsymptoticDensity_romanoffTwinSet_pos_of_weakUniformHL
             rw [← Real.rpow_add hlogx_pos]
             congr 2; ring
     rwa [heq_lhs] at hcomb
-  -- Step 2: Upper bound on ∑_{n ≤ x} f_A(n) f_A(n + 2) via twice Cauchy–Schwarz & Theorem 2.1
+  -- Step 2: Upper bound on ∑_{n ≤ x} f_A(n) f_A(n + 2) via twice Cauchy–Schwarz & Theorem 2.2
   have hx_X4 : X_4 ≤ x :=
     ((le_max_left _ _).trans ((le_max_right _ _).trans (le_max_right _ _))).trans hx
   have hmom_x :

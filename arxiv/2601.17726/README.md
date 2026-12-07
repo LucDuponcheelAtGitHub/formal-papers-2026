@@ -1,5 +1,7 @@
 # Signless Laplacian Spectral Conditions: Forbidden $4$-Cycle and Star Embeddings
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of the spectral extremal graph theory paper `arXiv:2601.17726v1` by Zhe Wei,
 Zhenzhen Lou, and Changxiang He, establishing a sharp signless Laplacian spectral radius ($Q$-index)
 condition forcing either a $4$-cycle $C_4$ or a star $K_{1, m-k}$ in isolated-free graphs of size

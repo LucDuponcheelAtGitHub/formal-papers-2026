@@ -14,6 +14,7 @@ module
 public import Mathlib.Analysis.Asymptotics.Defs
 public import Mathlib.Analysis.SpecialFunctions.Log.Basic
 public import Papers.arxiv_2607_29173.Defs
+public import Papers.arxiv_2607_29173.LocalRepair
 
 import Mathlib.Analysis.Asymptotics.Lemmas
 import Mathlib.Data.Nat.Choose.Basic
@@ -246,6 +247,52 @@ theorem insertAndPrune_work_le (cSize kr M : ℕ) :
       2 * (kr * (cSize - 1)) ≤ 2 * (cSize * kr) := Nat.mul_le_mul_left 2 h1
       _ = 2 * cSize * kr := by ring
   exact Nat.mul_le_mul_right (M + 1) h2
+
+/-- **Operational Algorithm 3 `InsertAndPrune` work bound** (`main.tex:644-647, 682`):
+the concrete directed-edge stream `krMstDirectedEdges` emitted by Algorithm 3 performs at most
+`2 * |C| * k_r` `InsertAndPrune` calls, touching at most `2 * |C| * k_r * (M + 1)` adjacency
+entries. -/
+theorem insertAndPrune_directedEdges_work_le {α : Type*} [Fintype α] [Nonempty α]
+    [DecidableEq α] (δ : α → α → ℝ) (δep : α → ℝ) (kr M : ℕ) :
+    (krMstDirectedEdges δ δep kr).length * (M + 1) ≤ 2 * Fintype.card α * kr * (M + 1) := by
+  have hlen : (krMstDirectedEdges δ δep kr).length ≤ 2 * (kr * (Fintype.card α - 1)) := by
+    rw [← Nat.mul_assoc]
+    exact krMstDirectedEdges_length_le δ δep kr
+  exact (Nat.mul_le_mul_right (M + 1) hlen).trans
+    (insertAndPrune_work_le (Fintype.card α) kr M)
+
+/-- **Index-coupled deletion complexity specialization** (Section 5.1, `main.tex:684-686`):
+for any `DegreeBounded` `DynamicGraphIndex` on `n = |V| ≥ 2` vertices with `M = idx.maxDeg ≥ 2`
+and search recovery pool `|R| ≤ c * M`, the deletion cost evaluated at the actual candidate set
+`repairCandidateSet idx vd (idx.snapshotOutNeighbors vd) R` is bounded by
+`deletionCostConst c kr * specializedDeletionBound M n`. -/
+theorem deletionCost_repairCandidateSet_le {V : Type*} [Fintype V] [DecidableEq V] {bVer : ℕ}
+    (idx : DynamicGraphIndex V bVer) (hdeg : idx.DegreeBounded) (vd : V) (R : Finset V)
+    {c kr : ℝ} (hc : 0 ≤ c) (hkr : 0 ≤ kr)
+    (hM : 2 ≤ idx.maxDeg) (hn : 2 ≤ Fintype.card V)
+    (hR : (R.card : ℝ) ≤ c * (idx.maxDeg : ℝ)) :
+    deletionCost (idx.maxDeg : ℝ) (c * (idx.maxDeg : ℝ))
+      ((repairCandidateSet idx vd (idx.snapshotOutNeighbors vd) R).card : ℝ) kr
+      (Fintype.card V : ℝ) ≤
+      deletionCostConst c kr *
+        specializedDeletionBound (idx.maxDeg : ℝ) (Fintype.card V : ℝ) := by
+  have hsnap : (idx.snapshotOutNeighbors vd).card ≤ idx.maxDeg := by
+    rw [DynamicGraphIndex.snapshotOutNeighbors_eq]
+    exact (idx.card_rawOutNeighbors_le vd).trans ((idx.degreeBounded_iff.mp hdeg) vd)
+  have hcardNat : (repairCandidateSet idx vd (idx.snapshotOutNeighbors vd) R).card ≤
+      idx.maxDeg + R.card :=
+    (card_repairCandidateSet_le idx vd (idx.snapshotOutNeighbors vd) R).trans
+      (Nat.add_le_add_right hsnap R.card)
+  have hcardR :
+      ((repairCandidateSet idx vd (idx.snapshotOutNeighbors vd) R).card : ℝ) ≤
+        (idx.maxDeg : ℝ) + c * (idx.maxDeg : ℝ) := by
+    have hcast :
+        ((repairCandidateSet idx vd (idx.snapshotOutNeighbors vd) R).card : ℝ) ≤
+          (idx.maxDeg : ℝ) + (R.card : ℝ) := by
+      exact_mod_cast hcardNat
+    linarith
+  exact deletionCost_le_const_mul_specialized hc hkr (by exact_mod_cast hM)
+    (by exact_mod_cast hn) (Nat.cast_nonneg _) hcardR
 
 /-- Total number of stored outgoing edge words across all adjacency lists of a finite
 `DynamicGraphIndex` (`main.tex:686`). -/

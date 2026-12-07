@@ -14,7 +14,10 @@ module
 public import Mathlib.Analysis.InnerProductSpace.PiL2
 public import Mathlib.InformationTheory.Hamming
 public import Mathlib.MeasureTheory.Measure.Haar.InnerProductSpace
+public import Mathlib.Probability.Kernel.Composition.IntegralCompProd
 public import Papers.arxiv_2605_09085.Basic
+public import Papers.arxiv_2605_09085.ContinuousLosses
+import Papers.arxiv_2605_09085.UnifiedObjective
 import Mathlib.Analysis.SpecialFunctions.Gaussian.GaussianIntegral
 import Mathlib.MeasureTheory.Constructions.Pi
 import Mathlib.MeasureTheory.Integral.Bochner.SumMeasure
@@ -34,16 +37,24 @@ arXiv:2605.09085v1.
 - `Papers.arxiv_2605_09085.empiricalDiscreteLoss`: mini-batch Monte Carlo discrete CTEM loss.
 - `Papers.arxiv_2605_09085.IsMarkovMatrix`,
   `Papers.arxiv_2605_09085.IsSymmetricMarkovKernel`,
-  `Papers.arxiv_2605_09085.corruptedMarginal`, and
-  `Papers.arxiv_2605_09085.denoisedDiscreteLoss`: noise-conditional discrete CTEM formulation,
-  equivalence with `sampleObjective` under counting measure, schedule-averaged loss, and
-  zero-noise reduction to clean discrete CTEM.
+  `Papers.arxiv_2605_09085.corruptedMarginal`,
+  `Papers.arxiv_2605_09085.denoisedDiscreteLoss`, and
+  `Papers.arxiv_2605_09085.scheduleAveragedDenoisedLoss`: noise-conditional discrete CTEM
+  formulation, equivalence with `sampleObjective` under counting measure, general
+  measure-theoretic schedule-averaged loss, and zero-noise reduction to clean discrete CTEM.
 - `Papers.arxiv_2605_09085.mixedRingMean`, `Papers.arxiv_2605_09085.normalizedLabelPrior`,
   `Papers.arxiv_2605_09085.mixedJointDensity`, `Papers.arxiv_2605_09085.mixedJointShift`,
-  `Papers.arxiv_2605_09085.mixedJointShiftKernel`, and
+  `Papers.arxiv_2605_09085.mixedJointShiftKernel`,
+  `Papers.arxiv_2605_09085.nonzeroLabelShiftMeasure`,
+  `Papers.arxiv_2605_09085.mixedJointComparisonKernel`,
+  `Papers.arxiv_2605_09085.mixedJointComparisonMeasure`,
+  `Papers.arxiv_2605_09085.mixedPopulationLoss`,
+  `Papers.arxiv_2605_09085.mixed_ctem_objective`, and
   `Papers.arxiv_2605_09085.empiricalMixedLoss`: mixed product space
   `EuclideanSpace ℝ (Fin 2) × Fin K`, normalization of the joint Gaussian-mixture density,
-  symmetric joint shift kernel, and empirical mixed training loss.
+  auxiliary Gaussian-smoothed joint shift density `mixedJointShiftKernel`,
+  singular `𝕊¹ × {1, ..., K - 1}` joint shift Markov kernel, swap invariance, measure-level
+  Theorem 1 reduction, and empirical mixed training loss.
 
 ## Source correspondence
 
@@ -56,12 +67,21 @@ arXiv:2605.09085v1.
   Carlo estimator, schedule-averaged objective, and zero-noise identity limit.
 - `ctem.tex`, `subsec:exp-mixed` and `app:exp-mixed-setup`
   (`eq:app-mixed-density`–`eq:app-mixed-loss`): ring-arranged Gaussian mixture on
-  `ℝ² × {0, ..., K - 1}`, normalized label prior, joint shift comparison kernel, and empirical
-  mixed CTEM loss.
+  `ℝ² × {0, ..., K - 1}`, normalized label prior, singular joint shift comparison kernel, and
+  empirical mixed CTEM loss.
 
 ## Formalization Notes
 
-None.
+- In Appendix A.5 (`eq:appendix-denoised-loss-expectation`), `scheduleAveragedDenoisedLoss` is
+  formalized over an arbitrary measurable space `(S, π)` as a Bochner integral `∫ s, L_s(f) dπ(s)`,
+  with `scheduleAveragedDenoisedLoss_finite_eq_sum` recovering the weighted finite sum for discrete
+  schedules.
+- In Appendix I (`eq:app-mixed-joint-kernel`), the joint perturbation `(x - 2ε u, (y + δ) mod K)`
+  with `u ~ Unif(𝕊¹)` and `δ ~ Unif({1, ..., K - 1})` is singular with respect to Lebesgue ×
+  counting measure; we formalize it directly as the Markov kernel `mixedJointComparisonKernel` and
+  swap-invariant comparison measure `mixedJointComparisonMeasure`, yielding `mixed_ctem_objective`.
+  The auxiliary density `mixedJointShiftKernel` replaces the singular `𝕊¹` continuous step with a
+  2D Gaussian `𝒩(x, (2ε)² I₂)` coupled to the uniform nonzero cyclic label shift.
 -/
 
 public section
@@ -69,6 +89,7 @@ public section
 namespace Papers.arxiv_2605_09085
 
 open MeasureTheory
+open scoped ProbabilityTheory
 
 section DiscreteProduct
 
@@ -343,6 +364,29 @@ theorem denoisedDiscreteLoss_zero_eq_clean [Fintype Z] [DecidableEq Z] [Measurab
     denoisedDiscreteLoss p q ω f s₀ = sampleObjective Measure.count p ω (fun x ↦ f x s₀) := by
   rw [denoisedDiscreteLoss_eq_sampleObjective, corruptedMarginal_eq_self_of_dirac p hq]
 
+/-- Explicit nested-expectation form (`eq:appendix-denoised-expectation`) of
+`denoisedDiscreteLoss` over clean states `z₀ ~ p`, corrupted states `z ~ q s z₀`, and
+comparison targets `z' ~ ω z`. -/
+theorem denoisedDiscreteLoss_eq_expectation [Fintype Z] (p : Z → ℝ) (q : S → Z → Z → ℝ)
+    (ω : Z → Z → ℝ) (f : Z → S → ℝ) (s : S) :
+    denoisedDiscreteLoss p q ω f s =
+      ∑ z₀ : Z, p z₀ * ∑ z : Z, q s z₀ z *
+        ∑ z' : Z, ω z z' * ctemPointwiseLoss (fun x ↦ f x s) z z' := by
+  simp only [denoisedDiscreteLoss_apply, corruptedMarginal_apply]
+  simp_rw [Finset.sum_mul, Finset.mul_sum]
+  calc
+    (∑ z : Z, ∑ z' : Z, ∑ z₀ : Z,
+        p z₀ * q s z₀ z * ω z z' * ctemPointwiseLoss (fun x ↦ f x s) z z')
+      = ∑ z : Z, ∑ z₀ : Z, ∑ z' : Z,
+          p z₀ * q s z₀ z * ω z z' * ctemPointwiseLoss (fun x ↦ f x s) z z' := by
+        refine Finset.sum_congr rfl fun z _ ↦ Finset.sum_comm
+    _ = ∑ z₀ : Z, ∑ z : Z, ∑ z' : Z,
+          p z₀ * q s z₀ z * ω z z' * ctemPointwiseLoss (fun x ↦ f x s) z z' :=
+        Finset.sum_comm
+    _ = _ := by
+        refine Finset.sum_congr rfl fun z₀ _ ↦ Finset.sum_congr rfl fun z _ ↦
+          Finset.sum_congr rfl fun z' _ ↦ by ring
+
 /-- Unbiased mini-batch Monte Carlo estimator for fixed-noise discrete CTEM at noise level `s`. -/
 noncomputable def empiricalDenoisedLoss {B M : ℕ} (f : Z → S → ℝ) (s : S)
     (zNoisy : Fin B → Z) (zTilde : Fin B → Fin M → Z) : ℝ :=
@@ -363,23 +407,50 @@ theorem empiricalDenoisedLoss_eq_empiricalDiscreteLoss {B M : ℕ} (f : Z → S 
       empiricalDiscreteLoss (fun x ↦ f x s) zNoisy zTilde := by
   rw [empiricalDenoisedLoss_apply, empiricalDiscreteLoss_apply]
 
-/-- Noise-schedule-averaged denoised CTEM objective `∑_s π(s) L_s(f)`. -/
-noncomputable def scheduleAveragedDenoisedLoss [Fintype Z] [Fintype S] (π : S → ℝ) (p : Z → ℝ)
-    (q : S → Z → Z → ℝ) (ω : Z → Z → ℝ) (f : Z → S → ℝ) : ℝ :=
-  ∑ s : S, π s * denoisedDiscreteLoss p q ω f s
+/-- Noise-schedule-averaged denoised CTEM objective `𝔼_{σ ~ π}[L_σ(f)] = ∫ s, L_s(f) dπ(s)`
+for an arbitrary measurable schedule space `(S, π)` (`eq:appendix-denoised-loss-expectation`). -/
+noncomputable def scheduleAveragedDenoisedLoss [Fintype Z] [MeasurableSpace S] (π : Measure S)
+    (p : Z → ℝ) (q : S → Z → Z → ℝ) (ω : Z → Z → ℝ) (f : Z → S → ℝ) : ℝ :=
+  ∫ s : S, denoisedDiscreteLoss p q ω f s ∂π
 
-@[simp] lemma scheduleAveragedDenoisedLoss_apply [Fintype Z] [Fintype S] (π : S → ℝ) (p : Z → ℝ)
-    (q : S → Z → Z → ℝ) (ω : Z → Z → ℝ) (f : Z → S → ℝ) :
-    scheduleAveragedDenoisedLoss π p q ω f = ∑ s : S, π s * denoisedDiscreteLoss p q ω f s := by
+@[simp] lemma scheduleAveragedDenoisedLoss_apply [Fintype Z] [MeasurableSpace S]
+    (π : Measure S) (p : Z → ℝ) (q : S → Z → Z → ℝ) (ω : Z → Z → ℝ) (f : Z → S → ℝ) :
+    scheduleAveragedDenoisedLoss π p q ω f = ∫ s : S, denoisedDiscreteLoss p q ω f s ∂π := by
   unfold scheduleAveragedDenoisedLoss; rfl
 
-/-- The schedule-averaged denoised CTEM objective is non-negative under non-negative weights and
-Markov forward kernels. -/
-theorem scheduleAveragedDenoisedLoss_nonneg [Fintype Z] [Fintype S] {π : S → ℝ} {p : Z → ℝ}
-    {q : S → Z → Z → ℝ} {ω : Z → Z → ℝ} (f : Z → S → ℝ) (hπ : ∀ s, 0 ≤ π s)
+/-- The schedule-averaged denoised CTEM objective is non-negative under any noise-schedule
+measure `π` and Markov forward kernels `q s`. -/
+theorem scheduleAveragedDenoisedLoss_nonneg [Fintype Z] [MeasurableSpace S] {π : Measure S}
+    {p : Z → ℝ} {q : S → Z → Z → ℝ} {ω : Z → Z → ℝ} (f : Z → S → ℝ)
     (hp : ∀ z₀, 0 ≤ p z₀) (hq : ∀ s, IsMarkovMatrix (q s)) (hω : ∀ z z', 0 ≤ ω z z') :
     0 ≤ scheduleAveragedDenoisedLoss π p q ω f :=
-  Finset.sum_nonneg fun s _ ↦ mul_nonneg (hπ s) (denoisedDiscreteLoss_nonneg f s hp (hq s) hω)
+  integral_nonneg fun s ↦ denoisedDiscreteLoss_nonneg f s hp (hq s) hω
+
+/-- Full nested-expectation form (`eq:appendix-denoised-loss-expectation`) of
+`scheduleAveragedDenoisedLoss` for an arbitrary noise-schedule measure `π`. -/
+theorem scheduleAveragedDenoisedLoss_eq_nested [Fintype Z] [MeasurableSpace S]
+    (π : Measure S) (p : Z → ℝ) (q : S → Z → Z → ℝ) (ω : Z → Z → ℝ) (f : Z → S → ℝ) :
+    scheduleAveragedDenoisedLoss π p q ω f =
+      ∫ s : S, ∑ z₀ : Z, p z₀ * ∑ z : Z, q s z₀ z *
+        ∑ z' : Z, ω z z' * ctemPointwiseLoss (fun x ↦ f x s) z z' ∂π := by
+  rw [scheduleAveragedDenoisedLoss_apply]
+  congr 1 with s
+  exact denoisedDiscreteLoss_eq_expectation p q ω f s
+
+/-- Specialization of `scheduleAveragedDenoisedLoss` to a finite discrete noise schedule
+weighted by `w : S → ℝ` (e.g. a finite log-spaced schedule). -/
+theorem scheduleAveragedDenoisedLoss_finite_eq_sum [Fintype Z] [Fintype S] [MeasurableSpace S]
+    [MeasurableSingletonClass S] {w : S → ℝ} (hw : ∀ s, 0 ≤ w s)
+    (p : Z → ℝ) (q : S → Z → Z → ℝ) (ω : Z → Z → ℝ) (f : Z → S → ℝ) :
+    scheduleAveragedDenoisedLoss
+        (Measure.count.withDensity (fun s ↦ ENNReal.ofReal (w s))) p q ω f =
+      ∑ s : S, w s * denoisedDiscreteLoss p q ω f s := by
+  rw [scheduleAveragedDenoisedLoss_apply,
+    integral_withDensity_eq_integral_toReal_smul
+      (Measurable.of_discrete) (Filter.Eventually.of_forall fun _ ↦ ENNReal.ofReal_lt_top),
+    integral_count]
+  refine Finset.sum_congr rfl fun s _ ↦ ?_
+  simp [ENNReal.toReal_ofReal (hw s), smul_eq_mul]
 
 end DenoisedDiscrete
 
@@ -488,6 +559,19 @@ private lemma integral_gaussian2D (m : EuclideanSpace ℝ (Fin 2)) {σ : ℝ} (h
       (2 * Real.pi * σ ^ 2)⁻¹ * (2 * Real.pi * σ ^ 2) := by ring
   rw [heq, inv_mul_cancel₀ hne]
 
+theorem measurable_mixedJointDensity (π : Fin K → ℝ) (μ : Fin K → EuclideanSpace ℝ (Fin 2))
+    (σ : ℝ) : Measurable (mixedJointDensity π μ σ) := by
+  unfold mixedJointDensity
+  fun_prop
+
+theorem integrable_mixedJointDensity (π : Fin K → ℝ) (μ : Fin K → EuclideanSpace ℝ (Fin 2))
+    {σ : ℝ} (hσ : 0 < σ) :
+    Integrable (mixedJointDensity π μ σ)
+      ((volume : Measure (EuclideanSpace ℝ (Fin 2))).prod (Measure.count : Measure (Fin K))) := by
+  rw [integrable_prod_iff' (measurable_mixedJointDensity π μ σ).aestronglyMeasurable]
+  refine ⟨Filter.Eventually.of_forall fun y ↦ (integrable_gaussian2D (μ y) hσ).const_mul (π y),
+    Integrable.of_finite⟩
+
 /-- With respect to `(volume : Measure (EuclideanSpace ℝ (Fin 2))).prod Measure.count`, the joint
 density `mixedJointDensity π μ σ` integrates to `1` whenever `σ > 0` and `∑ y, π y = 1`. -/
 theorem mixedJointDensity_integral_eq_one {π : Fin K → ℝ} (μ : Fin K → EuclideanSpace ℝ (Fin 2))
@@ -495,11 +579,7 @@ theorem mixedJointDensity_integral_eq_one {π : Fin K → ℝ} (μ : Fin K → E
     ∫ z : EuclideanSpace ℝ (Fin 2) × Fin K, mixedJointDensity π μ σ z
       ∂((volume : Measure (EuclideanSpace ℝ (Fin 2))).prod (Measure.count : Measure (Fin K))) =
       1 := by
-  have hint : Integrable (mixedJointDensity π μ σ)
-      ((volume : Measure (EuclideanSpace ℝ (Fin 2))).prod (Measure.count : Measure (Fin K))) := by
-    rw [integrable_prod_iff' (by unfold mixedJointDensity; fun_prop)]
-    refine ⟨Filter.Eventually.of_forall fun y ↦ (integrable_gaussian2D (μ y) hσ).const_mul (π y),
-      Integrable.of_finite⟩
+  have hint := integrable_mixedJointDensity π μ hσ
   rw [integral_prod_symm _ hint]
   simp only [integral_count, mixedJointDensity_apply, integral_const_mul,
     integral_gaussian2D _ hσ, mul_one, hπ]
@@ -514,8 +594,11 @@ def mixedJointShift (ε : ℝ) (z : EuclideanSpace ℝ (Fin 2) × Fin K)
     (u : EuclideanSpace ℝ (Fin 2)) (δ : Fin K) :
     mixedJointShift ε z u δ = (z.1 - (2 * ε) • u, z.2 + δ) := by unfold mixedJointShift; rfl
 
-/-- Symmetric joint comparison kernel on `EuclideanSpace ℝ (Fin 2) × Fin K` coupling a Gaussian
-radial continuous perturbation of scale `2 ε` with a uniform nonzero cyclic label shift. -/
+/-- Auxiliary symmetric Gaussian-smoothed joint comparison density on
+`EuclideanSpace ℝ (Fin 2) × Fin K`, coupling a 2D Gaussian continuous density `𝒩(x, (2ε)² I₂)`
+with a uniform nonzero cyclic label shift (an absolutely continuous counterpart to the singular
+`𝕊¹ × {1, ..., K - 1}` Markov kernel `mixedJointComparisonKernel` of `eq:app-mixed-joint-kernel`).
+-/
 noncomputable def mixedJointShiftKernel (ε : ℝ) (z z' : EuclideanSpace ℝ (Fin 2) × Fin K) : ℝ :=
   ((2 * Real.pi * (2 * ε) ^ 2)⁻¹ * Real.exp (-‖z.1 - z'.1‖ ^ 2 / (2 * (2 * ε) ^ 2))) *
     (if z'.2 ≠ z.2 then ((K : ℝ) - 1)⁻¹ else 0)
@@ -586,8 +669,483 @@ theorem mixedJointShiftKernel_integral_eq_one (hK : 2 ≤ K) {ε : ℝ} (hε : 0
   have hne : (K : ℝ) - 1 ≠ 0 := by have hK2 : (2 : ℝ) ≤ K := Nat.ofNat_le_cast.mpr hK; linarith
   rw [hcard, Nat.cast_sub (le_trans (by decide : 1 ≤ 2) hK), Nat.cast_one, mul_inv_cancel₀ hne]
 
+private lemma measurable_mixedJointShift_snd (K : ℕ) (ε : ℝ)
+    (z : EuclideanSpace ℝ (Fin 2) × Fin K) :
+    Measurable (fun p : Metric.sphere (0 : EuclideanSpace ℝ (Fin 2)) 1 × Fin K ↦
+      mixedJointShift ε z (p.1 : EuclideanSpace ℝ (Fin 2)) p.2) := by
+  simp only [mixedJointShift_apply]
+  exact Measurable.prodMk (by fun_prop) (measurable_const.add measurable_snd)
+
+private lemma measurable_mixedJointShift_pair (K : ℕ) (ε : ℝ) :
+    Measurable (fun q : (EuclideanSpace ℝ (Fin 2) × Fin K) ×
+        (Metric.sphere (0 : EuclideanSpace ℝ (Fin 2)) 1 × Fin K) ↦
+      (q.1, mixedJointShift ε q.1 (q.2.1 : EuclideanSpace ℝ (Fin 2)) q.2.2)) := by
+  simp only [mixedJointShift_apply]
+  exact Measurable.prodMk measurable_fst (Measurable.prodMk (by fun_prop)
+    ((measurable_snd.comp measurable_fst).add (measurable_snd.comp measurable_snd)))
+
+private lemma measurable_tanh_mixed : Measurable Real.tanh := by
+  have h : Real.tanh = fun x ↦ (Real.exp x - Real.exp (-x)) / (Real.exp x + Real.exp (-x)) :=
+    funext Real.tanh_eq
+  rw [h]
+  exact (Real.measurable_exp.sub (Real.measurable_exp.comp measurable_neg)).div
+    (Real.measurable_exp.add (Real.measurable_exp.comp measurable_neg))
+
+/-- Uniform probability measure on nonzero label shifts `{δ : Fin K | δ.val ≠ 0}`
+(`eq:app-mixed-joint-kernel`). -/
+noncomputable def nonzeroLabelShiftMeasure (K : ℕ) : Measure (Fin K) :=
+  ENNReal.ofReal (((K : ℝ) - 1)⁻¹) • (Measure.count.restrict {δ : Fin K | δ.val ≠ 0})
+
+lemma nonzeroLabelShiftMeasure_def (K : ℕ) :
+    nonzeroLabelShiftMeasure K =
+      ENNReal.ofReal (((K : ℝ) - 1)⁻¹) • (Measure.count.restrict {δ : Fin K | δ.val ≠ 0}) := by
+  unfold nonzeroLabelShiftMeasure; rfl
+
+private instance isFiniteMeasure_nonzeroLabelShiftMeasure (K : ℕ) :
+    IsFiniteMeasure (nonzeroLabelShiftMeasure K) := by
+  refine ⟨?_⟩
+  rw [nonzeroLabelShiftMeasure_def, smul_apply, smul_eq_mul]
+  exact ENNReal.mul_lt_top ENNReal.ofReal_lt_top (measure_lt_top _ _)
+
+/-- For `2 ≤ K`, `nonzeroLabelShiftMeasure K` is a probability measure on `Fin K`. -/
+instance isProbabilityMeasure_nonzeroLabelShiftMeasure [hK : Fact (2 ≤ K)] :
+    IsProbabilityMeasure (nonzeroLabelShiftMeasure K) := by
+  have : NeZero K := ⟨by have := hK.out; omega⟩
+  refine ⟨?_⟩
+  have hK2 : (2 : ℝ) ≤ K := Nat.ofNat_le_cast.mpr hK.out
+  have hpos : 0 < (K : ℝ) - 1 := by linarith
+  have hcard : (Finset.univ.filter (fun δ : Fin K ↦ δ.val ≠ 0)).card = K - 1 := by
+    have hfilt : Finset.univ.filter (fun δ : Fin K ↦ δ.val ≠ 0) =
+        Finset.univ.erase (0 : Fin K) := by
+      ext δ
+      simp only [Finset.mem_filter, Finset.mem_univ, true_and, Finset.mem_erase, and_true,
+        ne_eq, Fin.ext_iff, Fin.val_zero]
+    rw [hfilt, Finset.card_erase_of_mem (Finset.mem_univ _), Finset.card_univ, Fintype.card_fin]
+  rw [nonzeroLabelShiftMeasure_def, smul_apply, smul_eq_mul,
+    Measure.restrict_apply MeasurableSet.univ, Set.univ_inter]
+  have hcnt : (Measure.count : Measure (Fin K)) {δ : Fin K | δ.val ≠ 0} = (K - 1 : ℕ) := by
+    have hset : {δ : Fin K | δ.val ≠ 0} = ↑(Finset.univ.filter (fun δ : Fin K ↦ δ.val ≠ 0)) := by
+      ext δ; simp
+    rw [hset, Measure.count_apply_finset, hcard]
+  rw [hcnt, ← ENNReal.ofReal_natCast,
+    Nat.cast_sub (le_trans (by decide : 1 ≤ 2) hK.out), Nat.cast_one,
+    ← ENNReal.ofReal_mul (inv_nonneg.mpr hpos.le), inv_mul_cancel₀ hpos.ne', ENNReal.ofReal_one]
+
+/-- Negation `δ ↦ -δ` preserves `nonzeroLabelShiftMeasure K`. -/
+theorem nonzeroLabelShiftMeasure_map_neg (K : ℕ) :
+    Measure.map (Neg.neg : Fin K → Fin K) (nonzeroLabelShiftMeasure K) =
+      nonzeroLabelShiftMeasure K := by
+  classical
+  rcases Nat.eq_zero_or_pos K with rfl | hKpos
+  · refine Measure.ext fun s _ ↦ ?_
+    have h1 : (Neg.neg : Fin 0 → Fin 0) ⁻¹' s = s := Subsingleton.elim _ _
+    rw [Measure.map_apply measurable_neg MeasurableSet.of_discrete, h1]
+  have : NeZero K := ⟨hKpos.ne'⟩
+  refine Measure.ext fun s hs ↦ ?_
+  rw [Measure.map_apply measurable_neg hs, nonzeroLabelShiftMeasure_def, smul_apply, smul_apply,
+    smul_eq_mul, smul_eq_mul, Measure.restrict_apply (measurable_neg hs),
+    Measure.restrict_apply hs]
+  congr 1
+  have hneg0 : ∀ δ : Fin K, (-δ).val ≠ 0 ↔ δ.val ≠ 0 := by
+    intro δ
+    constructor <;> intro h h0
+    · apply h
+      have h1 : δ = 0 := Fin.ext h0
+      simp [h1]
+    · apply h
+      have h1 : -δ = 0 := Fin.ext h0
+      simp [neg_eq_zero.mp h1]
+  have h1 : (Neg.neg ⁻¹' s) ∩ {δ : Fin K | δ.val ≠ 0} =
+      ↑(Finset.univ.filter (fun δ : Fin K ↦ -δ ∈ s ∧ δ.val ≠ 0)) := by
+    ext δ; simp
+  have h2 : s ∩ {δ : Fin K | δ.val ≠ 0} =
+      ↑(Finset.univ.filter (fun δ : Fin K ↦ δ ∈ s ∧ δ.val ≠ 0)) := by
+    ext δ; simp
+  have hcard : (Finset.univ.filter (fun δ : Fin K ↦ -δ ∈ s ∧ δ.val ≠ 0)).card =
+      (Finset.univ.filter (fun δ : Fin K ↦ δ ∈ s ∧ δ.val ≠ 0)).card := by
+    refine Finset.card_bij (fun δ _ ↦ -δ) ?_ ?_ ?_
+    · intro δ hδ
+      simp only [Finset.mem_filter, Finset.mem_univ, true_and] at hδ ⊢
+      exact ⟨hδ.1, (hneg0 δ).mpr hδ.2⟩
+    · intro δ₁ _ δ₂ _ h
+      exact neg_inj.mp h
+    · intro δ hδ
+      simp only [Finset.mem_filter, Finset.mem_univ, true_and] at hδ
+      refine ⟨-δ, ?_, neg_neg δ⟩
+      simp only [Finset.mem_filter, Finset.mem_univ, true_and, neg_neg]
+      exact ⟨hδ.1, (hneg0 δ).mpr hδ.2⟩
+  rw [h1, h2, Measure.count_apply_finset, Measure.count_apply_finset, hcard]
+
+/-- Joint perturbation distribution `Unif(𝕊¹) × Unif({1, ..., K - 1})` for the mixed
+continuous-discrete comparison kernel (`eq:app-mixed-joint-kernel`). -/
+noncomputable def mixedJointPerturbationMeasure (K : ℕ) :
+    Measure (Metric.sphere (0 : EuclideanSpace ℝ (Fin 2)) 1 × Fin K) :=
+  (sphericalUniformMeasure 2).prod (nonzeroLabelShiftMeasure K)
+
+lemma mixedJointPerturbationMeasure_def (K : ℕ) :
+    mixedJointPerturbationMeasure K =
+      (sphericalUniformMeasure 2).prod (nonzeroLabelShiftMeasure K) := by
+  unfold mixedJointPerturbationMeasure; rfl
+
+private instance isFiniteMeasure_mixedJointPerturbationMeasure (K : ℕ) :
+    IsFiniteMeasure (mixedJointPerturbationMeasure K) := by
+  rw [mixedJointPerturbationMeasure_def]
+  infer_instance
+
+private instance isProbabilityMeasure_mixedJointPerturbationMeasure [hK : Fact (2 ≤ K)] :
+    IsProbabilityMeasure (mixedJointPerturbationMeasure K) := by
+  rw [mixedJointPerturbationMeasure_def]
+  infer_instance
+
+/-- Singular mixed comparison kernel mapping `z = (x, y)` to the distribution of
+`mixedJointShift ε z u δ = (x - 2ε u, y + δ)` with `u ~ Unif(𝕊¹)` and
+`δ ~ Unif({1, ..., K - 1})` (`eq:app-mixed-joint-kernel`). -/
+noncomputable def mixedJointComparisonKernel (K : ℕ) (ε : ℝ) :
+    ProbabilityTheory.Kernel (EuclideanSpace ℝ (Fin 2) × Fin K)
+      (EuclideanSpace ℝ (Fin 2) × Fin K) where
+  toFun z := (mixedJointPerturbationMeasure K).map
+    (fun p : Metric.sphere (0 : EuclideanSpace ℝ (Fin 2)) 1 × Fin K ↦
+      mixedJointShift ε z (p.1 : EuclideanSpace ℝ (Fin 2)) p.2)
+  measurable' := by
+    refine Measure.measurable_of_measurable_coe _ fun s hs ↦ ?_
+    have hm_snd : Measurable (fun q : (EuclideanSpace ℝ (Fin 2) × Fin K) ×
+        (Metric.sphere (0 : EuclideanSpace ℝ (Fin 2)) 1 × Fin K) ↦
+        mixedJointShift ε q.1 (q.2.1 : EuclideanSpace ℝ (Fin 2)) q.2.2) :=
+      measurable_snd.comp (measurable_mixedJointShift_pair K ε)
+    have hmeas : Measurable (fun q : (EuclideanSpace ℝ (Fin 2) × Fin K) ×
+        (Metric.sphere (0 : EuclideanSpace ℝ (Fin 2)) 1 × Fin K) ↦
+        ((fun r : (EuclideanSpace ℝ (Fin 2) × Fin K) ×
+          (Metric.sphere (0 : EuclideanSpace ℝ (Fin 2)) 1 × Fin K) ↦
+          mixedJointShift ε r.1 (r.2.1 : EuclideanSpace ℝ (Fin 2)) r.2.2) ⁻¹' s).indicator
+          (fun _ ↦ (1 : ENNReal)) q) :=
+      Measurable.indicator measurable_const (hm_snd hs)
+    have hfn : (fun z : EuclideanSpace ℝ (Fin 2) × Fin K ↦
+        ((mixedJointPerturbationMeasure K).map
+          (fun p : Metric.sphere (0 : EuclideanSpace ℝ (Fin 2)) 1 × Fin K ↦
+            mixedJointShift ε z (p.1 : EuclideanSpace ℝ (Fin 2)) p.2)) s) =
+        fun z ↦ ∫⁻ p, ((fun r : (EuclideanSpace ℝ (Fin 2) × Fin K) ×
+          (Metric.sphere (0 : EuclideanSpace ℝ (Fin 2)) 1 × Fin K) ↦
+          mixedJointShift ε r.1 (r.2.1 : EuclideanSpace ℝ (Fin 2)) r.2.2) ⁻¹' s).indicator
+          (fun _ ↦ (1 : ENNReal)) (z, p) ∂(mixedJointPerturbationMeasure K) := by
+      ext z
+      have hp := measurable_mixedJointShift_snd K ε z
+      rw [Measure.map_apply hp hs, ← lintegral_indicator_one (hp hs)]
+      rfl
+    rw [hfn]
+    exact hmeas.lintegral_prod_right'
+
+lemma mixedJointComparisonKernel_apply (K : ℕ) (ε : ℝ) (z : EuclideanSpace ℝ (Fin 2) × Fin K) :
+    mixedJointComparisonKernel K ε z =
+      (mixedJointPerturbationMeasure K).map
+        (fun p : Metric.sphere (0 : EuclideanSpace ℝ (Fin 2)) 1 × Fin K ↦
+          mixedJointShift ε z (p.1 : EuclideanSpace ℝ (Fin 2)) p.2) := by
+  unfold mixedJointComparisonKernel; rfl
+
+instance isMarkovKernel_mixedJointComparisonKernel [hK : Fact (2 ≤ K)] (ε : ℝ) :
+    ProbabilityTheory.IsMarkovKernel (mixedJointComparisonKernel K ε) where
+  isProbabilityMeasure z := by
+    rw [mixedJointComparisonKernel_apply]
+    have hp := measurable_mixedJointShift_snd K ε z
+    exact ⟨by rw [Measure.map_apply hp MeasurableSet.univ, Set.preimage_univ, measure_univ]⟩
+
+/-- Singular comparison measure `(volume.prod Measure.count) ⊗ₘ mixedJointComparisonKernel K ε` on
+`(ℝ² × Fin K) × (ℝ² × Fin K)`. -/
+noncomputable def mixedJointComparisonMeasure (K : ℕ) (ε : ℝ) :
+    Measure ((EuclideanSpace ℝ (Fin 2) × Fin K) × (EuclideanSpace ℝ (Fin 2) × Fin K)) :=
+  ((volume : Measure (EuclideanSpace ℝ (Fin 2))).prod (Measure.count : Measure (Fin K))) ⊗ₘ
+    mixedJointComparisonKernel K ε
+
+private lemma mixedJointComparisonMeasure_apply (K : ℕ) (ε : ℝ) (hK : 2 ≤ K)
+    {t : Set ((EuclideanSpace ℝ (Fin 2) × Fin K) × (EuclideanSpace ℝ (Fin 2) × Fin K))}
+    (ht : MeasurableSet t) :
+    mixedJointComparisonMeasure K ε t =
+      ∫⁻ z : EuclideanSpace ℝ (Fin 2) × Fin K,
+        ∫⁻ p : Metric.sphere (0 : EuclideanSpace ℝ (Fin 2)) 1 × Fin K,
+          t.indicator (fun _ ↦ (1 : ENNReal))
+            (z, mixedJointShift ε z (p.1 : EuclideanSpace ℝ (Fin 2)) p.2)
+            ∂(mixedJointPerturbationMeasure K)
+          ∂((volume : Measure (EuclideanSpace ℝ (Fin 2))).prod
+            (Measure.count : Measure (Fin K))) := by
+  have : Fact (2 ≤ K) := ⟨hK⟩
+  rw [mixedJointComparisonMeasure, Measure.compProd_apply ht]
+  refine lintegral_congr_ae (Filter.Eventually.of_forall fun z ↦ ?_)
+  dsimp only
+  have hp := measurable_mixedJointShift_snd K ε z
+  rw [mixedJointComparisonKernel_apply, Measure.map_apply hp (measurable_prodMk_left ht),
+    ← lintegral_indicator_one (hp (measurable_prodMk_left ht))]
+  refine lintegral_congr_ae (Filter.Eventually.of_forall fun p ↦ ?_)
+  by_cases h : (z, (z.1 - (2 * ε) • (p.1 : EuclideanSpace ℝ (Fin 2)), z.2 + p.2)) ∈ t <;>
+    simp [mixedJointShift_apply, h]
+
+/-- The singular mixed-space comparison measure `mixedJointComparisonMeasure K ε` is invariant
+under swapping `(z, z')`. -/
+theorem mixedJointComparisonMeasure_measurePreserving_swap (hK : 2 ≤ K) (ε : ℝ) :
+    MeasurePreserving Prod.swap
+      (mixedJointComparisonMeasure K ε) (mixedJointComparisonMeasure K ε) := by
+  classical
+  have : Fact (2 ≤ K) := ⟨hK⟩
+  have : NeZero K := ⟨by omega⟩
+  let E := EuclideanSpace ℝ (Fin 2)
+  let S := Metric.sphere (0 : E) 1
+  let ν : Measure (E × Fin K) := (volume : Measure E).prod (Measure.count : Measure (Fin K))
+  refine ⟨measurable_swap, Measure.ext fun s hs ↦ ?_⟩
+  rw [Measure.map_apply measurable_swap hs]
+  have hm_pair := measurable_mixedJointShift_pair K ε
+  have hmeas_swap : Measurable (fun q : (E × Fin K) × (S × Fin K) ↦
+      (Prod.swap ⁻¹' s).indicator (fun _ ↦ (1 : ENNReal))
+        (q.1, mixedJointShift ε q.1 (q.2.1 : E) q.2.2)) :=
+    measurable_const.indicator (hm_pair (measurable_swap hs))
+  have hswap1 : mixedJointComparisonMeasure K ε (Prod.swap ⁻¹' s) =
+      ∫⁻ p : S × Fin K, ∫⁻ z : E × Fin K, s.indicator (fun _ ↦ (1 : ENNReal))
+        (mixedJointShift ε z (p.1 : E) p.2, z) ∂ν ∂(mixedJointPerturbationMeasure K) := by
+    rw [mixedJointComparisonMeasure_apply K ε hK (measurable_swap hs),
+      lintegral_lintegral_swap hmeas_swap.aemeasurable]
+    refine lintegral_congr_ae (Filter.Eventually.of_forall fun p ↦ ?_)
+    refine lintegral_congr_ae (Filter.Eventually.of_forall fun z ↦ ?_)
+    by_cases h : ((z.1 - (2 * ε) • (p.1 : E), z.2 + p.2), z) ∈ s <;>
+      simp [mixedJointShift_apply, h]
+  have hshift_mp : ∀ (u : S) (δ : Fin K),
+      MeasurePreserving (fun z : E × Fin K ↦ mixedJointShift ε z (u : E) δ) ν ν := by
+    intro u δ
+    have mp1 : MeasurePreserving (fun x : E ↦ x - (2 * ε) • (u : E)) volume volume :=
+      measurePreserving_sub_right volume ((2 * ε) • (u : E))
+    have mp2 : MeasurePreserving (fun y : Fin K ↦ y + δ) Measure.count Measure.count := by
+      refine ⟨measurable_add_const δ, Measure.ext fun t _ ↦ ?_⟩
+      rw [Measure.map_apply (measurable_add_const δ) MeasurableSet.of_discrete]
+      have hcard : (Finset.univ.filter (fun y : Fin K ↦ y + δ ∈ t)).card =
+          (Finset.univ.filter (fun y : Fin K ↦ y ∈ t)).card := by
+        refine Finset.card_bij (fun y _ ↦ y + δ) (fun y hy ↦ by simp_all)
+          (fun y₁ _ y₂ _ h ↦ add_right_cancel h) (fun y hy ↦ ⟨y - δ, by simp_all⟩)
+      have h1 : (fun y : Fin K ↦ y + δ) ⁻¹' t =
+          ↑(Finset.univ.filter (fun y : Fin K ↦ y + δ ∈ t)) := by ext y; simp
+      have h2 : t = ↑(Finset.univ.filter (fun y : Fin K ↦ y ∈ t)) := by ext y; simp
+      rw [h1, Measure.count_apply_finset, hcard, ← Measure.count_apply_finset, ← h2]
+    exact mp1.prod mp2
+  have htrans : ∀ p : S × Fin K,
+      (∫⁻ z : E × Fin K, s.indicator (fun _ ↦ (1 : ENNReal))
+        (mixedJointShift ε z (p.1 : E) p.2, z) ∂ν) =
+      ∫⁻ z' : E × Fin K, s.indicator (fun _ ↦ (1 : ENNReal))
+        (z', (z'.1 + (2 * ε) • (p.1 : E), z'.2 - p.2)) ∂ν := by
+    intro p
+    have hcomp := (hshift_mp p.1 p.2).lintegral_comp
+      (f := fun z' : E × Fin K ↦ s.indicator (fun _ ↦ (1 : ENNReal))
+        (z', (z'.1 + (2 * ε) • (p.1 : E), z'.2 - p.2)))
+      (Measurable.indicator measurable_const (Measurable.prodMk measurable_id
+        (Measurable.prodMk (continuous_fst.add continuous_const).measurable
+          (measurable_snd.sub measurable_const)) hs))
+    refine Eq.trans ?_ hcomp
+    refine lintegral_congr_ae (Filter.Eventually.of_forall fun z ↦ ?_)
+    simp [mixedJointShift_apply]
+  let negP : S × Fin K → S × Fin K := fun p ↦
+    (⟨-(p.1 : E), mem_sphere_zero_iff_norm.mpr
+      (by rw [norm_neg, mem_sphere_zero_iff_norm.mp p.1.2])⟩, -p.2)
+  have hnegP_map : Measure.map negP (mixedJointPerturbationMeasure K) =
+      mixedJointPerturbationMeasure K := by
+    let negS : S → S := fun u ↦
+      ⟨-(u : E), mem_sphere_zero_iff_norm.mpr (by rw [norm_neg, mem_sphere_zero_iff_norm.mp u.2])⟩
+    have h1 : MeasurePreserving negS (sphericalUniformMeasure 2) (sphericalUniformMeasure 2) :=
+      ⟨by fun_prop, sphericalUniformMeasure_map_neg 2⟩
+    have h2 : MeasurePreserving (Neg.neg : Fin K → Fin K)
+        (nonzeroLabelShiftMeasure K) (nonzeroLabelShiftMeasure K) :=
+      ⟨measurable_neg, nonzeroLabelShiftMeasure_map_neg K⟩
+    exact (h1.prod h2).map_eq
+  have hneg_step :
+      (∫⁻ p : S × Fin K, ∫⁻ z' : E × Fin K, s.indicator (fun _ ↦ (1 : ENNReal))
+          (z', (z'.1 + (2 * ε) • (p.1 : E), z'.2 - p.2)) ∂ν ∂(mixedJointPerturbationMeasure K)) =
+        ∫⁻ p : S × Fin K, ∫⁻ z' : E × Fin K, s.indicator (fun _ ↦ (1 : ENNReal))
+          (z', mixedJointShift ε z' (p.1 : E) p.2) ∂ν ∂(mixedJointPerturbationMeasure K) := by
+    have hneg_meas : Measurable negP := by
+      dsimp only [negP]
+      exact Measurable.prodMk (by fun_prop) (measurable_neg.comp measurable_snd)
+    have hbody_meas : Measurable (fun p : S × Fin K ↦
+        ∫⁻ z' : E × Fin K, s.indicator (fun _ ↦ (1 : ENNReal))
+          (z', mixedJointShift ε z' (p.1 : E) p.2) ∂ν) := by
+      have hm : Measurable (fun q : (S × Fin K) × (E × Fin K) ↦
+          s.indicator (fun _ ↦ (1 : ENNReal))
+            (q.2, mixedJointShift ε q.2 (q.1.1 : E) q.1.2)) := by
+        simp only [mixedJointShift_apply]
+        exact measurable_const.indicator ((Measurable.prodMk measurable_snd
+          (Measurable.prodMk (by fun_prop)
+            ((measurable_snd.comp measurable_snd).add
+              (measurable_snd.comp measurable_fst)))) hs)
+      exact hm.lintegral_prod_right'
+    have hmap_eq := lintegral_map hbody_meas hneg_meas (μ := mixedJointPerturbationMeasure K)
+    rw [hnegP_map] at hmap_eq
+    refine (lintegral_congr_ae (Filter.Eventually.of_forall fun p ↦ ?_)).trans hmap_eq.symm
+    refine lintegral_congr_ae (Filter.Eventually.of_forall fun z' ↦ ?_)
+    have hpt : (z'.1 + (2 * ε) • (p.1 : E), z'.2 - p.2) =
+        mixedJointShift ε z' (negP p).1 (negP p).2 := by
+      simp [negP, mixedJointShift_apply, smul_neg, sub_eq_add_neg]
+    dsimp only
+    rw [hpt]
+  have hmeas_orig : Measurable (fun q : (E × Fin K) × (S × Fin K) ↦
+      s.indicator (fun _ ↦ (1 : ENNReal))
+        (q.1, mixedJointShift ε q.1 (q.2.1 : E) q.2.2)) :=
+    measurable_const.indicator (hm_pair hs)
+  rw [hswap1]
+  simp_rw [htrans]
+  rw [hneg_step, ← lintegral_lintegral_swap hmeas_orig.aemeasurable,
+    mixedJointComparisonMeasure_apply K ε hK hs]
+
+/-- Inner expectation
+`𝔼_{u ~ Unif(𝕊¹), δ ~ Unif({1, ..., K - 1})}[ctemPointwiseLoss f z (x - 2ε u, y + δ)]`. -/
+noncomputable def mixedInnerExpectation (K : ℕ) (ε : ℝ)
+    (f : EuclideanSpace ℝ (Fin 2) × Fin K → ℝ) (z : EuclideanSpace ℝ (Fin 2) × Fin K) : ℝ :=
+  ∫ p : Metric.sphere (0 : EuclideanSpace ℝ (Fin 2)) 1 × Fin K,
+    ctemPointwiseLoss f z (mixedJointShift ε z (p.1 : EuclideanSpace ℝ (Fin 2)) p.2)
+      ∂(mixedJointPerturbationMeasure K)
+
+lemma mixedInnerExpectation_def (K : ℕ) (ε : ℝ)
+    (f : EuclideanSpace ℝ (Fin 2) × Fin K → ℝ) :
+    mixedInnerExpectation K ε f = fun z ↦
+      ∫ p : Metric.sphere (0 : EuclideanSpace ℝ (Fin 2)) 1 × Fin K,
+        ctemPointwiseLoss f z (mixedJointShift ε z (p.1 : EuclideanSpace ℝ (Fin 2)) p.2)
+          ∂(mixedJointPerturbationMeasure K) := by
+  unfold mixedInnerExpectation; rfl
+
+/-- Explicit sum-over-labels-and-sphere representation of `mixedInnerExpectation`
+(`eq:app-mixed-joint-kernel`). -/
+theorem mixedInnerExpectation_eq_sum [NeZero K] (hK : 2 ≤ K) (ε : ℝ)
+    {f : EuclideanSpace ℝ (Fin 2) × Fin K → ℝ} (hf : Measurable f)
+    (z : EuclideanSpace ℝ (Fin 2) × Fin K) :
+    mixedInnerExpectation K ε f z =
+      ((K : ℝ) - 1)⁻¹ * ∑ δ : Fin K, if δ ≠ 0 then
+        ∫ u : Metric.sphere (0 : EuclideanSpace ℝ (Fin 2)) 1,
+          ctemPointwiseLoss f z (mixedJointShift ε z (u : EuclideanSpace ℝ (Fin 2)) δ)
+            ∂(sphericalUniformMeasure 2)
+      else 0 := by
+  let E := EuclideanSpace ℝ (Fin 2)
+  let S := Metric.sphere (0 : E) 1
+  have hmeas_g : Measurable (fun p : S × Fin K ↦
+      ctemPointwiseLoss f z (mixedJointShift ε z (p.1 : E) p.2)) := by
+    have hp := measurable_mixedJointShift_snd K ε z
+    have hloss : Measurable (fun z' : E × Fin K ↦ ctemPointwiseLoss f z z') := by
+      simp only [ctemPointwiseLoss_apply, modelTransform_apply]
+      exact ((measurable_tanh_mixed.comp ((measurable_const.sub hf).div_const 2)).sub
+        measurable_const).pow_const 2
+    exact hloss.comp hp
+  have hint_g : Integrable (fun p : S × Fin K ↦
+      ctemPointwiseLoss f z (mixedJointShift ε z (p.1 : E) p.2))
+      ((sphericalUniformMeasure 2).prod (nonzeroLabelShiftMeasure K)) := by
+    refine Integrable.of_bound hmeas_g.aestronglyMeasurable 4
+      (Filter.Eventually.of_forall fun p ↦ ?_)
+    rw [Real.norm_of_nonneg (ctemPointwiseLoss_nonneg _ _ _)]
+    exact ctemPointwiseLoss_le_four _ _ _
+  rw [mixedInnerExpectation_def, mixedJointPerturbationMeasure_def]
+  dsimp only
+  rw [integral_prod_symm _ hint_g, nonzeroLabelShiftMeasure_def, integral_smul_measure]
+  have hK1 : 0 ≤ ((K : ℝ) - 1)⁻¹ := by
+    have hK2 : (2 : ℝ) ≤ K := Nat.ofNat_le_cast.mpr hK
+    have hsub : 0 < (K : ℝ) - 1 := by linarith
+    exact inv_nonneg.mpr hsub.le
+  rw [ENNReal.toReal_ofReal hK1, smul_eq_mul]
+  congr 1
+  rw [← integral_indicator MeasurableSet.of_discrete, integral_count]
+  refine Finset.sum_congr rfl fun δ _ ↦ ?_
+  by_cases hδ : δ ≠ 0
+  · simp [hδ]; rfl
+  · simp [hδ]
+
+/-- Population mixed CTEM loss `L_{ε,mixed}(f)` integrated against
+`(volume.prod Measure.count)`. -/
+noncomputable def mixedPopulationLoss (K : ℕ) (ε : ℝ)
+    (ρ : EuclideanSpace ℝ (Fin 2) × Fin K → ℝ)
+    (f : EuclideanSpace ℝ (Fin 2) × Fin K → ℝ) : ℝ :=
+  ∫ z : EuclideanSpace ℝ (Fin 2) × Fin K, ρ z * mixedInnerExpectation K ε f z
+    ∂((volume : Measure (EuclideanSpace ℝ (Fin 2))).prod (Measure.count : Measure (Fin K)))
+
+lemma mixedPopulationLoss_def (K : ℕ) (ε : ℝ)
+    (ρ f : EuclideanSpace ℝ (Fin 2) × Fin K → ℝ) :
+    mixedPopulationLoss K ε ρ f =
+      ∫ z : EuclideanSpace ℝ (Fin 2) × Fin K, ρ z * mixedInnerExpectation K ε f z
+        ∂((volume : Measure (EuclideanSpace ℝ (Fin 2))).prod
+          (Measure.count : Measure (Fin K))) := by
+  unfold mixedPopulationLoss; rfl
+
+private lemma integrable_fst_mixedJointComparisonMeasure (hK : 2 ≤ K) (ε : ℝ)
+    {ρ : EuclideanSpace ℝ (Fin 2) × Fin K → ℝ} (hρ : Measurable ρ)
+    (hint : Integrable ρ
+      ((volume : Measure (EuclideanSpace ℝ (Fin 2))).prod (Measure.count : Measure (Fin K)))) :
+    Integrable (fun p : (EuclideanSpace ℝ (Fin 2) × Fin K) × (EuclideanSpace ℝ (Fin 2) × Fin K) ↦
+        ρ p.1) (mixedJointComparisonMeasure K ε) := by
+  have : Fact (2 ≤ K) := ⟨hK⟩
+  rw [mixedJointComparisonMeasure]
+  refine (Measure.integrable_compProd_iff (f := fun p : (EuclideanSpace ℝ (Fin 2) × Fin K) ×
+      (EuclideanSpace ℝ (Fin 2) × Fin K) ↦ ρ p.1)
+      (hρ.comp measurable_fst).aestronglyMeasurable).mpr ?_
+  refine ⟨Filter.Eventually.of_forall fun z ↦ integrable_const (ρ z), ?_⟩
+  simpa [integral_const, measureReal_def, measure_univ, smul_eq_mul] using hint.norm
+
+/-- `mixedPopulationLoss` coincides with `sampleObjectiveOn` against the singular mixed
+comparison measure `mixedJointComparisonMeasure K ε`. -/
+theorem mixedPopulationLoss_eq_sampleObjectiveOn (hK : 2 ≤ K) (ε : ℝ)
+    {ρ f : EuclideanSpace ℝ (Fin 2) × Fin K → ℝ} (hρ : Measurable ρ) (hf : Measurable f)
+    (hint : Integrable ρ
+      ((volume : Measure (EuclideanSpace ℝ (Fin 2))).prod (Measure.count : Measure (Fin K)))) :
+    mixedPopulationLoss K ε ρ f =
+      sampleObjectiveOn (mixedJointComparisonMeasure K ε) ρ f := by
+  have : Fact (2 ≤ K) := ⟨hK⟩
+  let Z := EuclideanSpace ℝ (Fin 2) × Fin K
+  have hmeas_sample : Measurable (fun p : Z × Z ↦ sampleIntegrandOn ρ f p.1 p.2) := by
+    simp only [sampleIntegrandOn_def, ctemPointwiseLoss_apply, modelTransform_apply]
+    exact (((measurable_tanh_mixed.comp (((hf.comp measurable_fst).sub
+      (hf.comp measurable_snd)).div_const 2)).sub measurable_const).pow_const 2).mul
+      (hρ.comp measurable_fst)
+  have hint_sample : Integrable (fun p : Z × Z ↦ sampleIntegrandOn ρ f p.1 p.2)
+      (mixedJointComparisonMeasure K ε) := by
+    refine Integrable.mono'
+      ((integrable_fst_mixedJointComparisonMeasure hK ε hρ hint).norm.const_mul 4)
+      hmeas_sample.aestronglyMeasurable (Filter.Eventually.of_forall fun p ↦ ?_)
+    rw [sampleIntegrandOn_apply, norm_mul, Real.norm_eq_abs,
+      abs_of_nonneg (ctemPointwiseLoss_nonneg f p.1 p.2)]
+    exact mul_le_mul_of_nonneg_right (ctemPointwiseLoss_le_four f p.1 p.2) (norm_nonneg (ρ p.1))
+  rw [sampleObjectiveOn_def, mixedJointComparisonMeasure, Measure.integral_compProd hint_sample,
+    mixedPopulationLoss_def]
+  refine integral_congr_ae (Filter.Eventually.of_forall fun z ↦ ?_)
+  simp only [sampleIntegrandOn_apply, integral_mul_const]
+  rw [mul_comm (∫ z', ctemPointwiseLoss f z z' ∂(mixedJointComparisonKernel K ε z)) (ρ z)]
+  congr 1
+  have hp := measurable_mixedJointShift_snd K ε z
+  have hloss_meas : Measurable (fun z' : Z ↦ ctemPointwiseLoss f z z') := by
+    simp only [ctemPointwiseLoss_apply, modelTransform_apply]
+    exact ((measurable_tanh_mixed.comp ((measurable_const.sub hf).div_const 2)).sub
+      measurable_const).pow_const 2
+  rw [mixedJointComparisonKernel_apply,
+    integral_map hp.aemeasurable hloss_meas.aestronglyMeasurable,
+    mixedInnerExpectation_def]
+
+/-- **Singular-measure Theorem 1 for mixed continuous-discrete CTEM** (`eq:app-mixed-joint-kernel`):
+under `2 ≤ K`, measurable non-negative integrable density `ρ`, and measurable `f`, the singular
+mixed oracle objective equals
+`2 * mixedPopulationLoss K ε ρ f + oracleObjectiveShiftOn (mixedJointComparisonMeasure K ε) ρ`. -/
+theorem mixed_ctem_objective (hK : 2 ≤ K) (ε : ℝ)
+    {ρ f : EuclideanSpace ℝ (Fin 2) × Fin K → ℝ} (hρ : Measurable ρ) (hf : Measurable f)
+    (hρ_nonneg : ∀ z, 0 ≤ ρ z)
+    (hint : Integrable ρ
+      ((volume : Measure (EuclideanSpace ℝ (Fin 2))).prod (Measure.count : Measure (Fin K)))) :
+    oracleObjectiveOn (mixedJointComparisonMeasure K ε) ρ f =
+      2 * mixedPopulationLoss K ε ρ f +
+        oracleObjectiveShiftOn (mixedJointComparisonMeasure K ε) ρ := by
+  rw [mixedPopulationLoss_eq_sampleObjectiveOn hK ε hρ hf hint]
+  exact computable_ctem_objectiveOn (mixedJointComparisonMeasure_measurePreserving_swap hK ε)
+    f hρ hf hρ_nonneg (integrable_fst_mixedJointComparisonMeasure hK ε hρ hint)
+
+/-- Minimizing the singular mixed oracle objective is equivalent to minimizing
+`mixedPopulationLoss`. -/
+theorem mixed_minimizer_iff (hK : 2 ≤ K) (ε : ℝ)
+    {ρ f g : EuclideanSpace ℝ (Fin 2) × Fin K → ℝ} (hρ : Measurable ρ) (hf : Measurable f)
+    (hg : Measurable g) (hρ_nonneg : ∀ z, 0 ≤ ρ z)
+    (hint : Integrable ρ
+      ((volume : Measure (EuclideanSpace ℝ (Fin 2))).prod (Measure.count : Measure (Fin K)))) :
+    oracleObjectiveOn (mixedJointComparisonMeasure K ε) ρ f ≤
+        oracleObjectiveOn (mixedJointComparisonMeasure K ε) ρ g ↔
+      mixedPopulationLoss K ε ρ f ≤ mixedPopulationLoss K ε ρ g := by
+  rw [mixed_ctem_objective hK ε hρ hf hρ_nonneg hint,
+    mixed_ctem_objective hK ε hρ hg hρ_nonneg hint]
+  constructor <;> intro h <;> linarith
+
 /-- Mini-batch empirical CTEM loss `B⁻¹ * ∑_b (T_f(z_b, zTilde_b) - 1)^2` on the mixed
-product space `EuclideanSpace ℝ (Fin 2) × Fin K`. -/
+product space `EuclideanSpace ℝ (Fin 2) × Fin K` (`eq:app-mixed-loss`). -/
 noncomputable def empiricalMixedLoss {B : ℕ} (f : EuclideanSpace ℝ (Fin 2) × Fin K → ℝ)
     (z zTilde : Fin B → EuclideanSpace ℝ (Fin 2) × Fin K) : ℝ :=
   (B : ℝ)⁻¹ * ∑ b : Fin B, ctemPointwiseLoss f (z b) (zTilde b)
@@ -597,6 +1155,20 @@ noncomputable def empiricalMixedLoss {B : ℕ} (f : EuclideanSpace ℝ (Fin 2) �
     empiricalMixedLoss f z zTilde =
       (B : ℝ)⁻¹ * ∑ b : Fin B, ctemPointwiseLoss f (z b) (zTilde b) := by
   unfold empiricalMixedLoss; rfl
+
+/-- Instantiating `empiricalMixedLoss` on the joint shifts `mixedJointShift ε (z b) (u b) (δ b)`
+recovers the exact mini-batch loss (`eq:app-mixed-loss`). -/
+theorem empiricalMixedLoss_of_shift {B : ℕ} (ε : ℝ)
+    (f : EuclideanSpace ℝ (Fin 2) × Fin K → ℝ)
+    (z : Fin B → EuclideanSpace ℝ (Fin 2) × Fin K)
+    (u : Fin B → Metric.sphere (0 : EuclideanSpace ℝ (Fin 2)) 1)
+    (δ : Fin B → Fin K) :
+    empiricalMixedLoss f z
+        (fun b ↦ mixedJointShift ε (z b) (u b : EuclideanSpace ℝ (Fin 2)) (δ b)) =
+      (B : ℝ)⁻¹ * ∑ b : Fin B,
+        ctemPointwiseLoss f (z b) ((z b).1 - (2 * ε) • (u b : EuclideanSpace ℝ (Fin 2)),
+          (z b).2 + δ b) := by
+  simp [empiricalMixedLoss_apply, mixedJointShift_apply]
 
 /-- The empirical mixed CTEM loss is always non-negative. -/
 theorem empiricalMixedLoss_nonneg {B : ℕ} (f : EuclideanSpace ℝ (Fin 2) × Fin K → ℝ)

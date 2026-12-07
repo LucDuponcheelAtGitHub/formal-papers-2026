@@ -2,8 +2,8 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Ulrich Groh, "Spectral Properties of $
-   C_{0}$-Semigroups of Positive Operators on C$^*$-Algebras", arXiv:2601.05025v1,
-   https://arxiv.org/abs/2601.05025v1. Original paper copyright (c) 2026 the author(s), licensed
+   C_{0}$-Semigroups of Positive Operators on C$^*$-Algebras", arXiv:2601.05025v2,
+   https://arxiv.org/abs/2601.05025v2. Original paper copyright (c) 2026 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
    statements and proofs translated and formalized in Lean 4; no endorsement by the original
@@ -11,25 +11,25 @@ module
 -/
 
 public import PaperLib.Analysis.CStarAlgebra.BidualMultiplier
-public import PaperLib.Analysis.Semigroups.DatkoPazy
 public import PaperLib.Analysis.Semigroups.ExponentialDichotomy
 public import PaperLib.Analysis.Semigroups.Spectral
+public import PaperLib.Analysis.UnboundedOperator.BanachAdjoint
 public import Mathlib.Analysis.Meromorphic.Order
-public import Mathlib.Analysis.VonNeumannAlgebra.Basic
-public import TauCeti.Analysis.CStarAlgebra.State.Space
 public import TauCeti.Analysis.Semigroups.Group.ComplexLinear
 
+import PaperLib.Analysis.Semigroups.DatkoPazy
 import Mathlib.Analysis.CStarAlgebra.PositiveLinearFunctional
 import Mathlib.Analysis.CStarAlgebra.PositiveLinearMap
 import Mathlib.Analysis.CStarAlgebra.SpecialFunctions.PosPart
 import Mathlib.Analysis.Normed.Algebra.GelfandFormula
 import Mathlib.Analysis.Normed.Operator.BanachSteinhaus
+import Mathlib.Analysis.VonNeumannAlgebra.Basic
 
 /-!
 # Section 1: Basic Notations, Positive Operators, Positive Semigroups, and Spectral / Growth Bounds
 
 This module formalizes Section 1 ("Introduction: What is the question?" and "Terminology",
-`ams-sec1.tex:7-73`) and the shared carrier interfaces for `arXiv:2601.05025` by Ulrich Groh:
+`ams-sec1.tex:7-72`) and the shared carrier interfaces for `arXiv:2601.05025` by Ulrich Groh:
 
 * Positive operators (`IsPositiveOperator`), positive dual functionals (`IsPositiveFunctional`),
   dual adjoint operators (`dualAdjoint`), peripheral spectrum (`peripheralSpectrum`), and resolvent
@@ -51,7 +51,7 @@ This module formalizes Section 1 ("Introduction: What is the question?" and "Ter
   including the Sherman–Takeda bidual predual realization for $\mathfrak{A}^*$.
 -/
 
-@[expose] public section
+public section
 
 noncomputable section
 
@@ -68,14 +68,13 @@ variable {E : Type*} [NormedAddCommGroup E] [NormedSpace ℂ E]
 
 /-- A continuous $\mathbb{C}$-linear operator $T \in \mathcal{L}(E)$ on an ordered complex normed
 space $E$ is **positive** (`ams-sec2.tex:16`) if $0 \le x$ implies $0 \le T x$ for all $x \in E$. -/
-def IsPositiveOperator [PartialOrder E] (T : E →L[ℂ] E) : Prop :=
+@[expose] def IsPositiveOperator [PartialOrder E] (T : E →L[ℂ] E) : Prop :=
   ∀ x : E, 0 ≤ x → 0 ≤ T x
 
 theorem isPositiveOperator_def [PartialOrder E] (T : E →L[ℂ] E) :
     IsPositiveOperator T = ∀ x : E, 0 ≤ x → 0 ≤ T x := by
   rfl
 
-@[simp]
 theorem isPositiveOperator_iff [PartialOrder E] {T : E →L[ℂ] E} :
     IsPositiveOperator T ↔ ∀ x : E, 0 ≤ x → 0 ≤ T x := by
   rfl
@@ -116,14 +115,13 @@ theorem IsPositiveOperator.pow [PartialOrder E] {T : E →L[ℂ] E}
 /-- A continuous linear functional $\phi \in E^*$ is **positive** (`0 ≤ φ`, `ams-sec2.tex:18`) if
 $0 \le \phi(x)$ in $\mathbb{C}$ (i.e. $\mathrm{Re}\,\phi(x) \ge 0$ and
 $\mathrm{Im}\,\phi(x) = 0$) for every $0 \le x \in E$. -/
-def IsPositiveFunctional [PartialOrder E] (φ : StrongDual ℂ E) : Prop :=
+@[expose] def IsPositiveFunctional [PartialOrder E] (φ : StrongDual ℂ E) : Prop :=
   ∀ x : E, 0 ≤ x → 0 ≤ φ x
 
 theorem isPositiveFunctional_def [PartialOrder E] (φ : StrongDual ℂ E) :
     IsPositiveFunctional φ = ∀ x : E, 0 ≤ x → 0 ≤ φ x := by
   rfl
 
-@[simp]
 theorem isPositiveFunctional_iff [PartialOrder E] {φ : StrongDual ℂ E} :
     IsPositiveFunctional φ ↔ ∀ x : E, 0 ≤ x → 0 ≤ φ x := by
   rfl
@@ -169,7 +167,7 @@ theorem IsPositiveFunctional.real_smul [PartialOrder E] {φ : StrongDual ℂ E}
 
 /-- The Banach-space adjoint operator $T' : E^* \to E^*$ of $T \in \mathcal{L}(E)$
 (`ams-sec2.tex:53`), acting by $(T'\phi)(x) = \phi(T x)$. -/
-def dualAdjoint (T : E →L[ℂ] E) : StrongDual ℂ E →L[ℂ] StrongDual ℂ E :=
+@[expose] def dualAdjoint (T : E →L[ℂ] E) : StrongDual ℂ E →L[ℂ] StrongDual ℂ E :=
   ContinuousLinearMap.precomp ℂ T
 
 theorem dualAdjoint_def (T : E →L[ℂ] E) :
@@ -191,77 +189,39 @@ theorem IsPositiveOperator.isPositiveFunctional_dualAdjoint [PartialOrder E]
     IsPositiveFunctional (dualAdjoint T φ) :=
   fun _ hx ↦ hφ _ (hT _ hx)
 
-private lemma strongDual_ext_of_dense {A : E →ₗ.[ℂ] E} (hdense : Dense (A.domain : Set E))
-    {ψ₁ ψ₂ : StrongDual ℂ E} (h : ∀ x : A.domain, ψ₁ (x : E) = ψ₂ (x : E)) :
-    ψ₁ = ψ₂ := by
-  ext x
-  have hclosed : IsClosed {y : E | ψ₁ y = ψ₂ y} := isClosed_eq ψ₁.continuous ψ₂.continuous
-  have hsub : (A.domain : Set E) ⊆ {y : E | ψ₁ y = ψ₂ y} := fun y hy ↦ h ⟨y, hy⟩
-  exact hclosed.closure_subset_iff.mpr hsub (hdense.closure_eq ▸ Set.mem_univ x)
-
 /-- The Banach dual adjoint $A' : D(A') \subseteq E^* \to E^*$ of a densely defined unbounded
 $\mathbb{C}$-linear operator $A : D(A) \subseteq E \to E$, where $\phi \in D(A')$ iff there exists
 (a unique) $\psi \in E^*$ such that $\phi(A x) = \psi(x)$ for all $x \in D(A)$. -/
-def unboundedDualAdjoint (A : E →ₗ.[ℂ] E) (hdense : Dense (A.domain : Set E)) :
-    StrongDual ℂ E →ₗ.[ℂ] StrongDual ℂ E where
-  domain :=
-    { carrier := {φ : StrongDual ℂ E | ∃ ψ : StrongDual ℂ E, ∀ x : A.domain, φ (A x) = ψ (x : E)}
-      add_mem' := by
-        rintro φ₁ φ₂ ⟨ψ₁, h₁⟩ ⟨ψ₂, h₂⟩
-        exact ⟨ψ₁ + ψ₂, fun x ↦ by simp [h₁ x, h₂ x]⟩
-      zero_mem' := ⟨0, fun x ↦ by simp⟩
-      smul_mem' := by
-        rintro c φ ⟨ψ, h⟩
-        exact ⟨c • ψ, fun x ↦ by simp [h x]⟩ }
-  toFun :=
-    { toFun φ := Classical.choose φ.2
-      map_add' φ₁ φ₂ := by
-        refine strongDual_ext_of_dense hdense fun x ↦ ?_
-        have h12 := Classical.choose_spec (φ₁ + φ₂).2 x
-        have h1 := Classical.choose_spec φ₁.2 x
-        have h2 := Classical.choose_spec φ₂.2 x
-        change (Classical.choose (φ₁ + φ₂).2) (x : E) =
-          (Classical.choose φ₁.2 + Classical.choose φ₂.2) (x : E)
-        rw [add_apply, ← h1, ← h2, ← h12]
-        simp
-      map_smul' c φ := by
-        refine strongDual_ext_of_dense hdense fun x ↦ ?_
-        have hcf := Classical.choose_spec (c • φ).2 x
-        have hf := Classical.choose_spec φ.2 x
-        change (Classical.choose (c • φ).2) (x : E) = (c • Classical.choose φ.2) (x : E)
-        rw [smul_apply, ← hf, ← hcf]
-        simp }
+@[expose] def unboundedDualAdjoint (A : E →ₗ.[ℂ] E) (hdense : Dense (A.domain : Set E)) :
+    StrongDual ℂ E →ₗ.[ℂ] StrongDual ℂ E :=
+  PaperLib.LinearPMap.dualAdjoint A hdense
 
 theorem mem_unboundedDualAdjoint_domain_iff (A : E →ₗ.[ℂ] E)
     (hdense : Dense (A.domain : Set E)) (φ : StrongDual ℂ E) :
     φ ∈ (unboundedDualAdjoint A hdense).domain ↔
       ∃ ψ : StrongDual ℂ E, ∀ x : A.domain, φ (A x) = ψ (x : E) :=
-  Iff.rfl
+  PaperLib.LinearPMap.mem_dualAdjoint_domain_iff A hdense φ
 
 theorem unboundedDualAdjoint_apply_eq {A : E →ₗ.[ℂ] E} (hdense : Dense (A.domain : Set E))
     (φ : (unboundedDualAdjoint A hdense).domain) {ψ : StrongDual ℂ E}
     (hψ : ∀ x : A.domain, (φ : StrongDual ℂ E) (A x) = ψ (x : E)) :
     unboundedDualAdjoint A hdense φ = ψ :=
-  strongDual_ext_of_dense hdense fun x ↦ by
-    have hspec := Classical.choose_spec φ.2 x
-    change Classical.choose φ.2 (x : E) = ψ (x : E)
-    rw [← hspec, hψ x]
+  PaperLib.LinearPMap.dualAdjoint_apply_eq hdense φ hψ
 
 theorem unboundedDualAdjoint_apply {A : E →ₗ.[ℂ] E} (hdense : Dense (A.domain : Set E))
     (φ : (unboundedDualAdjoint A hdense).domain) (x : A.domain) :
     (unboundedDualAdjoint A hdense φ) (x : E) = (φ : StrongDual ℂ E) (A x) :=
-  (Classical.choose_spec φ.2 x).symm
+  PaperLib.LinearPMap.dualAdjoint_apply hdense φ x
 
 /-- The peripheral spectrum $\{\alpha \in \sigma(T) \colon |\alpha| = r(T)\}$ of a bounded linear
 operator $T \in \mathcal{L}(E)$ (`ams-sec2.tex:136`). -/
-def peripheralSpectrum (T : E →L[ℂ] E) : Set ℂ :=
+@[expose] def peripheralSpectrum (T : E →L[ℂ] E) : Set ℂ :=
   {α ∈ spectrum ℂ T | ‖α‖ = (spectralRadius ℂ T).toReal}
 
 theorem peripheralSpectrum_def (T : E →L[ℂ] E) :
     peripheralSpectrum T = {α ∈ spectrum ℂ T | ‖α‖ = (spectralRadius ℂ T).toReal} := by
   rfl
 
-@[simp]
 theorem mem_peripheralSpectrum_iff {T : E →L[ℂ] E} {α : ℂ} :
     α ∈ peripheralSpectrum T ↔ α ∈ spectrum ℂ T ∧ ‖α‖ = (spectralRadius ℂ T).toReal := by
   rfl
@@ -269,7 +229,7 @@ theorem mem_peripheralSpectrum_iff {T : E →L[ℂ] E} {α : ℂ} :
 /-- A point $\alpha \in \mathbb{C}$ is a **pole of order $k$** ($k \ge 1$) of an operator-valued
 function $R : \mathbb{C} \to \mathcal{L}(E)$ (`ams-sec2.tex:135`, `ams-sec3.tex:296`) if $R$ is
 meromorphic at $\alpha$ with meromorphic order $-k$. -/
-def IsPoleOfOrder (R : ℂ → E →L[ℂ] E) (α : ℂ) (k : ℕ) : Prop :=
+@[expose] def IsPoleOfOrder (R : ℂ → E →L[ℂ] E) (α : ℂ) (k : ℕ) : Prop :=
   1 ≤ k ∧ MeromorphicAt R α ∧ meromorphicOrderAt R α = ((-k : ℤ) : WithTop ℤ)
 
 theorem isPoleOfOrder_def (R : ℂ → E →L[ℂ] E) (α : ℂ) (k : ℕ) :
@@ -277,7 +237,6 @@ theorem isPoleOfOrder_def (R : ℂ → E →L[ℂ] E) (α : ℂ) (k : ℕ) :
       (1 ≤ k ∧ MeromorphicAt R α ∧ meromorphicOrderAt R α = ((-k : ℤ) : WithTop ℤ)) := by
   rfl
 
-@[simp]
 theorem isPoleOfOrder_iff {R : ℂ → E →L[ℂ] E} {α : ℂ} {k : ℕ} :
     IsPoleOfOrder R α k ↔
       1 ≤ k ∧ MeromorphicAt R α ∧ meromorphicOrderAt R α = ((-k : ℤ) : WithTop ℤ) := by
@@ -352,14 +311,13 @@ variable {E : Type*} [NormedAddCommGroup E] [NormedSpace ℂ E]
 /-- A strongly continuous semigroup $(T(t))_{t \ge 0}$ on an ordered complex normed space $E$ is a
 **positive $C_0$-semigroup** (`ams-sec1.tex:10`, `ams-sec3.tex:14,142`) if each operator $T(t)$
 ($t \ge 0$) is positive. -/
-def IsPositiveSemigroup [PartialOrder E] (S : StronglyContinuousSemigroup E) : Prop :=
+@[expose] def IsPositiveSemigroup [PartialOrder E] (S : StronglyContinuousSemigroup E) : Prop :=
   ∀ (t : ℝ≥0) (x : E), 0 ≤ x → 0 ≤ S t x
 
 theorem isPositiveSemigroup_def [PartialOrder E] (S : StronglyContinuousSemigroup E) :
     IsPositiveSemigroup S = ∀ (t : ℝ≥0) (x : E), 0 ≤ x → 0 ≤ S t x := by
   rfl
 
-@[simp]
 theorem isPositiveSemigroup_iff [PartialOrder E] {S : StronglyContinuousSemigroup E} :
     IsPositiveSemigroup S ↔ ∀ (t : ℝ≥0) (x : E), 0 ≤ x → 0 ≤ S t x := by
   rfl
@@ -396,14 +354,13 @@ theorem IsPositiveSemigroup.expShift [PartialOrder E]
 /-- A strongly continuous group $(U(t))_{t \in \mathbb{R}}$ on an ordered complex normed space $E$
 is a **strongly continuous group of positive operators** (`ams-sec3.tex:314`) if $U(t)$ is positive
 for every $t \in \mathbb{R}$. -/
-def IsPositiveGroup [PartialOrder E] (U : StronglyContinuousGroup E) : Prop :=
+@[expose] def IsPositiveGroup [PartialOrder E] (U : StronglyContinuousGroup E) : Prop :=
   ∀ (t : ℝ) (x : E), 0 ≤ x → 0 ≤ U t x
 
 theorem isPositiveGroup_def [PartialOrder E] (U : StronglyContinuousGroup E) :
     IsPositiveGroup U = ∀ (t : ℝ) (x : E), 0 ≤ x → 0 ≤ U t x := by
   rfl
 
-@[simp]
 theorem isPositiveGroup_iff [PartialOrder E] {U : StronglyContinuousGroup E} :
     IsPositiveGroup U ↔ ∀ (t : ℝ) (x : E), 0 ≤ x → 0 ≤ U t x := by
   rfl
@@ -612,10 +569,11 @@ structure IsJordanOrderedSpace (E : Type*) [NormedAddCommGroup E] [NormedSpace �
   add_nonneg : ∀ {x y : E}, 0 ≤ x → 0 ≤ y → 0 ≤ x + y
   /-- The positive cone of $E$ is closed under nonnegative real scalar multiplication. -/
   smul_nonneg : ∀ {c : ℝ} {x : E}, 0 ≤ c → 0 ≤ x → 0 ≤ c • x
-  /-- Every $x \in E$ decomposes as $x = \sum_{j=0}^3 \mathrm{i}^j x_j$ with $0 \le x_j \in E$ and
-  $\|x_j\| \le \|x\|$ (`ams-sec3.tex:57-64`). -/
-  exists_sum_four_nonneg : ∀ x : E,
-    ∃ x_j : Fin 4 → E, (∀ j, 0 ≤ x_j j) ∧ (∀ j, ‖x_j j‖ ≤ ‖x‖) ∧
+  /-- There exists $m \ge 0$ such that every $x \in E$ decomposes as
+  $x = \sum_{j=0}^3 \mathrm{i}^j x_j$ with $0 \le x_j \in E$ and $\|x_j\| \le m \|x\|$
+  (`ams-sec3.tex:57-64,97`). -/
+  exists_bound_sum_four_nonneg : ∃ m : ℝ, 0 ≤ m ∧ ∀ x : E,
+    ∃ x_j : Fin 4 → E, (∀ j, 0 ≤ x_j j) ∧ (∀ j, ‖x_j j‖ ≤ m * ‖x‖) ∧
       x = ∑ j : Fin 4, Complex.I ^ (j : ℕ) • x_j j
   /-- Every $x' \in E^*$ decomposes as $x' = \sum_{j=0}^3 \mathrm{i}^j x'_j$ with
   $0 \le x'_j \in E^*$ and $\|x'_j\| \le \|x'\|$ (`ams-sec3.tex:48,57-64,97`). -/
@@ -625,6 +583,13 @@ structure IsJordanOrderedSpace (E : Type*) [NormedAddCommGroup E] [NormedSpace �
         φ = ∑ j : Fin 4, Complex.I ^ (j : ℕ) • φ_j j
 
 variable {E : Type*} [NormedAddCommGroup E] [NormedSpace ℂ E] [PartialOrder E]
+
+theorem IsJordanOrderedSpace.exists_sum_four_nonneg (hE : IsJordanOrderedSpace E) (x : E) :
+    ∃ x_j : Fin 4 → E, (∀ j, 0 ≤ x_j j) ∧
+      x = ∑ j : Fin 4, Complex.I ^ (j : ℕ) • x_j j := by
+  obtain ⟨_, _, hm⟩ := hE.exists_bound_sum_four_nonneg
+  obtain ⟨x_j, hx_pos, _, hx_eq⟩ := hm x
+  exact ⟨x_j, hx_pos, hx_eq⟩
 
 theorem IsJordanOrderedSpace.finset_sum_nonneg (hE : IsJordanOrderedSpace E)
     {ι : Type*} (s : Finset ι) {f : ι → E} (hf : ∀ i ∈ s, 0 ≤ f i) :
@@ -677,12 +642,15 @@ theorem IsJordanOrderedSpace.norm_le_four_mul_of_forall_dual_nonneg
           Nat.cast_ofNat]
         ring
 
-/-- Given `hE : IsJordanOrderedSpace E`, the operator norm of any $R \in \mathcal{L}(E)$ is
-controlled by the supremum of $|\phi(R x)|$ over positive contractions $0 \le \phi \in E^*$
-($\|\phi\| \le 1$) and $0 \le x \in E$ ($\|x\| \le 1$): specifically, if $|\phi(R x)| \le C$ for all
-such $\phi, x$ (with $C \ge 0$), then $\|R\| \le 16 C$. -/
+/-- Given `hE : IsJordanOrderedSpace E` and a contractive four-positive decomposition on $E$,
+the operator norm of any $R \in \mathcal{L}(E)$ is controlled by $16$ times the supremum of
+$|\phi(R x)|$ over positive contractions $0 \le \phi \in E^*$ ($\|\phi\| \le 1$) and $0 \le x \in E$
+($\|x\| \le 1$). -/
 theorem IsJordanOrderedSpace.opNorm_le_sixteen_mul_of_forall_nonneg
-    (hE : IsJordanOrderedSpace E) (R : E →L[ℂ] E) {C : ℝ} (hC : 0 ≤ C)
+    (hE : IsJordanOrderedSpace E)
+    (hunit : ∀ x : E, ∃ x_j : Fin 4 → E, (∀ j, 0 ≤ x_j j) ∧ (∀ j, ‖x_j j‖ ≤ ‖x‖) ∧
+      x = ∑ j : Fin 4, Complex.I ^ (j : ℕ) • x_j j)
+    (R : E →L[ℂ] E) {C : ℝ} (hC : 0 ≤ C)
     (hbound : ∀ (φ : StrongDual ℂ E) (x : E),
       IsPositiveFunctional φ → ‖φ‖ ≤ 1 → 0 ≤ x → ‖x‖ ≤ 1 → ‖φ (R x)‖ ≤ C) :
     ‖R‖ ≤ 16 * C := by
@@ -702,7 +670,7 @@ theorem IsJordanOrderedSpace.opNorm_le_sixteen_mul_of_forall_nonneg
       rw [heq, norm_smul, Real.norm_of_nonneg (inv_nonneg.mpr hy_pos.le)] at hRy₁
       linarith [(inv_mul_le_iff₀ hy_pos).mp hRy₁]
   refine R.opNorm_le_bound (by positivity) fun x ↦ ?_
-  obtain ⟨y, hy_pos, hy_norm, hx_eq⟩ := hE.exists_sum_four_nonneg x
+  obtain ⟨y, hy_pos, hy_norm, hx_eq⟩ := hunit x
   have hRx : R x = ∑ j : Fin 4, Complex.I ^ (j : ℕ) • R (y j) := by
     conv_lhs => rw [hx_eq]
     simp [map_sum, map_smul]
@@ -774,7 +742,7 @@ theorem IsJordanOrderedSpace.exists_nonneg_unbounded_of_norm_unbounded
     simpa [mul_comm] using (NormedSpace.inclusionInDoubleDual ℂ E (R i y)).le_opNorm φ
   have hpointwise : ∀ x : E, ∃ C : ℝ, ∀ i : ι, ‖R i x‖ ≤ C := by
     intro x
-    obtain ⟨y, hy_pos, hy_norm, hx_eq⟩ := hE.exists_sum_four_nonneg x
+    obtain ⟨y, hy_pos, hx_eq⟩ := hE.exists_sum_four_nonneg x
     have hcomp : ∀ j : Fin 4, ∃ C : ℝ, ∀ i : ι, ‖R i (y j)‖ ≤ C := by
       intro j
       rcases eq_or_lt_of_le (norm_nonneg (y j)) with h0 | hpos
@@ -953,7 +921,8 @@ theorem cstarIsJordanOrderedSpace : IsJordanOrderedSpace A where
   isClosed_nonneg := isClosed_Ici
   add_nonneg hx hy := add_nonneg hx hy
   smul_nonneg hc hx := smul_nonneg hc hx
-  exists_sum_four_nonneg := CStarAlgebra.exists_sum_four_nonneg
+  exists_bound_sum_four_nonneg := ⟨1, zero_le_one, fun a ↦ by
+    simpa only [one_mul] using CStarAlgebra.exists_sum_four_nonneg a⟩
   exists_sum_four_dual_nonneg := cstar_exists_sum_four_dual_nonneg
 
 /-- Along any increasing approximate unit $l$ of a $C^*$-algebra $\mathfrak{A}$, every positive
@@ -1004,15 +973,13 @@ end CStarPositiveCone
 section WStarPredual
 
 /-- A Banach space $E = \mathfrak{M}_*$ is a **predual of a $W^*$-algebra $\mathfrak{M}$**
-(`ams-sec3.tex:14,334-340`, Sakai 1971) if $E$ is an ordered complex Banach space satisfying the
-positive-cone complex Jordan decomposition (`IsJordanOrderedSpace E`) and $\mathfrak{M}$ is a
-unital $C^*$-algebra isometrically isomorphic to $E^*$ via `toDualEquiv : M ≃ₗᵢ[ℂ] StrongDual ℂ E`
-in a manner compatible with the positive cones ($0 \le \phi \iff \forall a \ge 0,\; 0 \le
-\langle \phi, a \rangle$). -/
+(`ams-sec3.tex:14,334-340`, Sakai 1971) if $\mathfrak{M}$ is a unital $C^*$-algebra isometrically
+isomorphic to $E^*$ via `toDualEquiv : M ≃ₗᵢ[ℂ] StrongDual ℂ E` in a manner compatible with the
+positive cones ($0 \le \phi \iff \forall a \ge 0,\; 0 \le \langle \phi, a \rangle$).
+By Sakai's theorem (`WStarPredual.toIsJordanOrderedSpace`), `IsJordanOrderedSpace E` follows
+automatically whenever $E$ is complete. -/
 structure WStarPredual (M E : Type*) [CStarAlgebra M] [PartialOrder M] [StarOrderedRing M]
     [NormedAddCommGroup E] [NormedSpace ℂ E] [PartialOrder E] where
-  /-- Ordered complex Banach space and four-positive Jordan decomposition property on $E$. -/
-  toIsJordanOrderedSpace : IsJordanOrderedSpace E
   /-- Linear isometric isomorphism $\mathfrak{M} \simeq_{\mathrm{li}} (E)^*$. -/
   toDualEquiv : M ≃ₗᵢ[ℂ] StrongDual ℂ E
   /-- Compatibility of the predual positive cone $E_+$ with the $W^*$-algebra positive cone
@@ -1076,7 +1043,7 @@ open scoped CStarAlgebra InnerProductSpace
 /-- Canonical partial order on the strong dual $\mathfrak{A}^*$ of a $C^*$-algebra $\mathfrak{A}$,
 where $\phi \le \psi$ iff $\phi(a) \le \psi(a)$ for all $0 \le a \in \mathfrak{A}$
 (`ams-sec3.tex:189,343`). -/
-@[instance_reducible]
+@[expose, instance_reducible]
 def cstarDualPartialOrder (A : Type*) [NonUnitalCStarAlgebra A] [PartialOrder A]
     [StarOrderedRing A] : PartialOrder (StrongDual ℂ A) where
   le φ ψ := ∀ a : A, 0 ≤ a → φ a ≤ ψ a
@@ -1155,39 +1122,6 @@ def cstarDualWStarPredual (A : Type*) [NonUnitalCStarAlgebra A] [PartialOrder A]
     [StarOrderedRing A] [PartialOrder (StrongDual ℂ A)]
     (hcone : ∀ φ : StrongDual ℂ A, 0 ≤ φ ↔ IsPositiveFunctional φ) :
     WStarPredual (CStarAlgebra.envelopingVonNeumann A) (StrongDual ℂ A) where
-  toIsJordanOrderedSpace :=
-    { isClosed_nonneg := by
-        have heq : {φ : StrongDual ℂ A | 0 ≤ φ} =
-            ⋂ (a : A) (_ : 0 ≤ a),
-              {φ : StrongDual ℂ A | 0 ≤ (φ a).re ∧ 0 = (φ a).im} := by
-          ext φ
-          simp [hcone, IsPositiveFunctional, Complex.nonneg_iff]
-        rw [heq]
-        refine isClosed_iInter fun a ↦ isClosed_iInter fun _ ↦ ?_
-        have hcont : Continuous fun φ : StrongDual ℂ A ↦ φ a :=
-          (NormedSpace.inclusionInDoubleDual ℂ A a).continuous
-        exact (isClosed_Ici.preimage (Complex.continuous_re.comp hcont)).inter
-          (isClosed_eq continuous_const (Complex.continuous_im.comp hcont))
-      add_nonneg := fun {φ ψ} hφ hψ ↦ (hcone _).mpr (((hcone _).mp hφ).add ((hcone _).mp hψ))
-      smul_nonneg := fun {c φ} hc hφ ↦
-        (hcone _).mpr (((hcone _).mp hφ).real_smul hc)
-      exists_sum_four_nonneg := fun φ ↦ by
-        obtain ⟨φ_j, hpos, hnorm, heq⟩ := cstar_exists_sum_four_dual_nonneg φ
-        exact ⟨φ_j, fun j ↦ (hcone _).mpr (hpos j), hnorm, heq⟩
-      exists_sum_four_dual_nonneg := fun Φ ↦ by
-        let x : CStarAlgebra.envelopingVonNeumann A :=
-          (CStarAlgebra.shermanTakedaEquiv A).symm Φ
-        obtain ⟨x_j, hx_pos, hx_norm, hx_eq⟩ := CStarAlgebra.exists_sum_four_nonneg x
-        refine ⟨fun j ↦ CStarAlgebra.shermanTakedaEquiv A (x_j j), fun j φ hφ ↦ ?_,
-          fun j ↦ ?_, ?_⟩
-        · exact (envelopingDualExt_nonneg_iff φ).mp ((hcone φ).mp hφ) (x_j j) (hx_pos j)
-        · rw [(CStarAlgebra.shermanTakedaEquiv A).norm_map]
-          exact (hx_norm j).trans_eq ((CStarAlgebra.shermanTakedaEquiv A).symm.norm_map Φ)
-        · calc Φ = CStarAlgebra.shermanTakedaEquiv A x :=
-                ((CStarAlgebra.shermanTakedaEquiv A).apply_symm_apply Φ).symm
-            _ = ∑ j : Fin 4, Complex.I ^ (j : ℕ) • CStarAlgebra.shermanTakedaEquiv A (x_j j) := by
-                conv_lhs => rw [hx_eq]
-                simp [map_sum, map_smul] }
   toDualEquiv := CStarAlgebra.shermanTakedaEquiv A
   nonneg_iff φ := (hcone φ).trans (envelopingDualExt_nonneg_iff φ)
 

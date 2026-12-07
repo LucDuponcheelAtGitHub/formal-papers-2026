@@ -20,7 +20,7 @@ import Mathlib.Analysis.SpecialFunctions.Trigonometric.Deriv
 This module formalizes the complete characterization of the Section 5 $s = 2$ boundary slice
 $U_\pi$ for every even $N \ge 2$ (`main.tex` lines 557–560) from Dmitrishin, Gray, and Stokolos,
 *Reciprocal Polynomials with Zeros on the Unit Circle and Derivatives of Chebyshev Polynomials of
-the Second Kind* (`arXiv:2602.19132v1`), proved in Lean with standard axioms:
+the Second Kind* (`arXiv:2602.19132v2`), proved in Lean with standard axioms:
 
 * `mem_boundarySetPi_two_iff_of_even`: $\gamma \in U_\pi$ if and only if $\gamma_2 = -\gamma_1 - 1$
   and $-2\frac{N+1}{N} \le \gamma_1 \le \frac{2}{N}$.
@@ -31,7 +31,7 @@ the Second Kind* (`arXiv:2602.19132v1`), proved in Lean with standard axioms:
 
 ## Source correspondence
 
-* `main.tex` (`arXiv:2602.19132v1`), Section 5 (lines 557–560):
+* `main.tex` (`arXiv:2602.19132v2`), Section 5 (lines 557–560):
   even-$N$ characterization of $U_\pi$ for $s = 2$.
 
 ## Formalization Notes

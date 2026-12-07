@@ -65,7 +65,7 @@ Formalizes the synthetic disconnected implicit manifold examples from Section 3.
 ## Source correspondence
 
 - `Journal_of_Computational_and_Graphical_Statistics_template.tex`
-  (`arXiv:2604.22055v1`), `\label{C1}`.
+  (`arXiv:2604.22055v1`), Sections 3.3 and 5.1 (Case Study C1).
 
 ## Formalization Notes
 

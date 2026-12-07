@@ -42,7 +42,7 @@ Constructs and verifies three concrete, non-degenerate perturbed-lattice models 
 
 ## Source correspondence
 
-- `void_probabilities_v3__1_.tex` (`arXiv:2610.24650v3`):
+- `void_probabilities_v3__1_.tex` (`arXiv:2610.24650v1`):
   - Section 2: stationarized, independently perturbed, and
     dependent stationary perturbed lattice witnesses.
   - Section 3 (, , ,

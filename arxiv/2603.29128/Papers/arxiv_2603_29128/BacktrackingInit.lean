@@ -19,7 +19,7 @@ import TauCeti.Analysis.Matrix.GramFactorization
 
 Formalization of Section 5.1 and Claim 5.2 of `arXiv:2603.29128v1`: global dual Mahalanobis
 Lipschitz bounds on $\mathbf{F}$ and $\widetilde{\mathbf{F}}$, asymptotic step-size scale
-$s_\infty$, Algorithm 5.1 (backtracking initialization) and Lemma 5.1, and Claim 5.2 (AM–GM lower
+$s_\infty$, Algorithm 2 (backtracking initialization) and Lemma 5.1, and Claim 5.2 (AM–GM lower
 bound on $a_k + a_{k-2}$).
 
 ## Main declarations
@@ -37,7 +37,7 @@ bound on $a_k + a_{k-2}$).
   `Papers.arxiv_2603_29128.backtrackCandidate`, `Papers.arxiv_2603_29128.backtrackHalvingCount`,
   `Papers.arxiv_2603_29128.backtrackOutputStep`, `Papers.arxiv_2603_29128.backtrackRepeatIters`,
   `Papers.arxiv_2603_29128.lemma_robust_initialization`,
-  `Papers.arxiv_2603_29128.lemma_robust_initialization_of_globalDualLipschitz`: Algorithm 5.1 and
+  `Papers.arxiv_2603_29128.lemma_robust_initialization_of_globalDualLipschitz`: Algorithm 2 and
   Lemma 5.1.
 - `Papers.arxiv_2603_29128.claim_am_gm`: Claim 5.2 (AM–GM lower bound on $a_k + a_{k-2}$).
 
@@ -45,13 +45,13 @@ bound on $a_k + a_{k-2}$).
 
 Read against `main.tex` (`arXiv:2603.29128v1`):
 
-- `\label{sec:rate}`, `\label{eq:lb-on-sk}`
+- Section 5, `Eq. (5.3)`
   (`main.tex:1148-1165`): `GlobalDualLipschitz`, `aducaStepInf`, `aducaStepInf_ge_div_add`,
   `aducaStepInf_le_div_add`, `aducaStepScale_ge_stepInf`.
-- `\label{alg:init-robust}`, `\label{lemma:robust-initialization}` (`main.tex:1167-1255`):
+- Algorithm 2, Lemma 5.1 (`main.tex:1167-1255`):
   `BacktrackStopCond`, `backtrackHalvingCount`, `backtrackOutputStep`, `backtrackRepeatIters`,
   `lemma_robust_initialization`, `lemma_robust_initialization_of_globalDualLipschitz`.
-- `\label{claim:AM-GM}` (`main.tex:1263-1268`): `claim_am_gm`.
+- Claim 5.2 (`main.tex:1263-1268`): `claim_am_gm`.
 
 ## Formalization Notes
 
@@ -71,7 +71,7 @@ open scoped Matrix InnerProductSpace RealInnerProductSpace
 
 /-! ### Global Dual Mahalanobis Lipschitz Bounds -/
 
-/-- Global dual Mahalanobis Lipschitz bounds (`\label{sec:rate}`, `main.tex:1148, 1161-1165`):
+/-- Global dual Mahalanobis Lipschitz bounds (Section 5, `main.tex:1148, 1161-1165`):
 $L > 0$ and $\widehat{L} > 0$ bound the full-operator and delayed-cyclic operator differences
 globally in $\|\cdot\|_{\boldsymbol{\Lambda}^{-1}}$ against $\|\cdot\|_{\boldsymbol{\Lambda}}$. -/
 structure GlobalDualLipschitz {m : ℕ} {d : Fin m → ℕ}
@@ -156,7 +156,7 @@ theorem GlobalDualLipschitz.localBlockLipschitzOp {m : ℕ} {d : Fin m → ℕ}
 /-! ### Global Step-Size Scale Constants `(5.2)`–`(5.3)` -/
 
 /-- Asymptotic global step-size scale $s_\infty := \min\{C / L, \widehat{C} / \widehat{L}\}$
-(`\label{eq:lb-on-sk}`, `main.tex:1164`). -/
+(`Eq. (5.3)`, `main.tex:1164`). -/
 def aducaStepInf (β γ ρ L hatL : ℝ) : ℝ :=
   min (aducaConstC β γ ρ / L) (aducaConstChat β γ ρ / hatL)
 
@@ -182,7 +182,7 @@ theorem aducaStepInf_anti {β γ ρ L₁ L₂ hatL₁ hatL₂ : ℝ} (hp : Valid
     (div_le_div_of_nonneg_left (aducaConstChat_pos hp).le hhatL1 hhatL)
 
 /-- Lower comparison $s_\infty \ge \frac{\min\{C, \widehat{C}\}}{L + \widehat{L}}$ witnessing
-$s_\infty = \Theta(1 / (L + \widehat{L}))$ (`\label{eq:lb-on-sk}`, `main.tex:1164`). -/
+$s_\infty = \Theta(1 / (L + \widehat{L}))$ (`Eq. (5.3)`, `main.tex:1164`). -/
 theorem aducaStepInf_ge_div_add {β γ ρ L hatL : ℝ} (hp : ValidHyperparams β γ ρ)
     (hL : 0 < L) (hhatL : 0 < hatL) :
     min (aducaConstC β γ ρ) (aducaConstChat β γ ρ) / (L + hatL) ≤
@@ -196,7 +196,7 @@ theorem aducaStepInf_ge_div_add {β γ ρ L hatL : ℝ} (hp : ValidHyperparams �
       (div_le_div_of_nonneg_right (min_le_right _ _) hhatL.le)
 
 /-- Upper comparison $s_\infty \le \frac{2 \max\{C, \widehat{C}\}}{L + \widehat{L}}$ witnessing
-$s_\infty = \Theta(1 / (L + \widehat{L}))$ (`\label{eq:lb-on-sk}`, `main.tex:1164`). -/
+$s_\infty = \Theta(1 / (L + \widehat{L}))$ (`Eq. (5.3)`, `main.tex:1164`). -/
 theorem aducaStepInf_le_div_add {β γ ρ L hatL : ℝ} (hp : ValidHyperparams β γ ρ)
     (hL : 0 < L) (hhatL : 0 < hatL) :
     aducaStepInf β γ ρ L hatL ≤
@@ -217,7 +217,7 @@ theorem aducaStepInf_le_div_add {β γ ρ L hatL : ℝ} (hp : ValidHyperparams �
       _ ≤ 2 * M / (L + hatL) :=
           div_le_div_of_nonneg_left (by positivity) (by linarith) (by linarith)
 
-/-- Lower bound and branch dichotomy for `aducaGlobalStepRule` (`\label{eq:step-size-global}`,
+/-- Lower bound and branch dichotomy for `aducaGlobalStepRule` (`Eq. (5.1)`,
 `main.tex:1151-1165`): when $0 < L_k \le L$ and $0 < \widehat{L}_k \le
 \widehat{L}$, rule `(5.1)` equals $\min\{\rho_0 a_{k-1}, s_k \sqrt{a_{k-1} / a_{k-2}}\}$ with
 $s_k \ge s_\infty$; and for all $0 \le L_k \le L$ and $0 \le \widehat{L}_k \le \widehat{L}$
@@ -273,7 +273,7 @@ theorem aducaStepScale_ge_stepInf {β γ ρ aPrev aPrev2 Lk hatLk L hatL : ℝ}
         rw [h2, mul_div_right_comm]
     · simp [hLk_pos, hhatLk_pos]
 
-/-! ### Algorithm 5.1 (Backtracking Initialization) and Lemma 5.1 -/
+/-! ### Algorithm 2 (Backtracking Initialization) and Lemma 5.1 -/
 
 section BacktrackingInit
 
@@ -281,8 +281,7 @@ variable {m : ℕ} {d : Fin m → ℕ}
 
 /-- Trial proximal iterate $\mathbf{u}_1(a) = \mathrm{argmin}_{\mathbf{u}} \{ a\langle \mathbf{F}(
 \mathbf{u}_0), \mathbf{u} \rangle + a g(\mathbf{u}) + \frac{1}{2}\|\mathbf{u} -
-\mathbf{u}_0\|_{\boldsymbol{\Lambda}}^2 \}$ inside Algorithm 5.1 (`\label{alg:init-robust}`,
-`main.tex:1183`). -/
+\mathbf{u}_0\|_{\boldsymbol{\Lambda}}^2 \}$ inside Algorithm 2 (`main.tex:1183`). -/
 def backtrackTrialU1 (lam : ∀ i : Fin m, Fin (d i) → ℝ) (F : TotalVec d → TotalVec d)
     (gBlock : ∀ i : Fin m, BlockVec d i → EReal) (u₀ : TotalVec d) (a : ℝ) : TotalVec d :=
   proxLinearStep (concatDiag lam) a (F u₀) (blockSumEReal gBlock) u₀
@@ -294,8 +293,7 @@ theorem backtrackTrialU1_def (lam : ∀ i : Fin m, Fin (d i) → ℝ) (F : Total
 
 /-- Trial local Lipschitz ratio $L_1(a) = \frac{\|\mathbf{F}(\mathbf{u}_1(a)) -
 \mathbf{F}(\mathbf{u}_0)\|_{\boldsymbol{\Lambda}^{-1}}}{\|\mathbf{u}_1(a) -
-\mathbf{u}_0\|_{\boldsymbol{\Lambda}}}$ inside Algorithm 5.1 (`\label{alg:init-robust}`,
-`main.tex:1184`). -/
+\mathbf{u}_0\|_{\boldsymbol{\Lambda}}}$ inside Algorithm 2 (`main.tex:1184`). -/
 def backtrackTrialL1 (lam : ∀ i : Fin m, Fin (d i) → ℝ) (F : TotalVec d → TotalVec d)
     (gBlock : ∀ i : Fin m, BlockVec d i → EReal) (u₀ : TotalVec d) (a : ℝ) : ℝ :=
   localLipL lam F (backtrackTrialU1 lam F gBlock u₀ a) u₀
@@ -306,8 +304,7 @@ theorem backtrackTrialL1_def (lam : ∀ i : Fin m, Fin (d i) → ℝ) (F : Total
       localLipL lam F (backtrackTrialU1 lam F gBlock u₀ a) u₀ := by rfl
 
 /-- Stopping condition $\sqrt{2} a L_1(a) \le 1$ (equivalently $a \le \frac{1}{\sqrt{2} L_1(a)}$
-under $x / 0 = +\infty$) of the repeat-until loop in Algorithm 5.1 (`\label{alg:init-robust}`,
-`main.tex:1186`). -/
+under $x / 0 = +\infty$) of the repeat-until loop in Algorithm 2 (`main.tex:1186`). -/
 def BacktrackStopCond (lam : ∀ i : Fin m, Fin (d i) → ℝ) (F : TotalVec d → TotalVec d)
     (gBlock : ∀ i : Fin m, BlockVec d i → EReal) (u₀ : TotalVec d) (a : ℝ) : Prop :=
   Real.sqrt 2 * a * backtrackTrialL1 lam F gBlock u₀ a ≤ 1
@@ -324,10 +321,9 @@ theorem backtrackStopCond_iff {lam : ∀ i : Fin m, Fin (d i) → ℝ} {F : Tota
       Real.sqrt 2 * a * backtrackTrialL1 lam F gBlock u₀ a ≤ 1 := by rfl
 
 /-- Pre-loop initial step size $s_{\mathrm{pr}} := \min\{C / L_{\mathrm{pr}}, \widehat{C} /
-\widehat{L}_{\mathrm{pr}}\}$ in Algorithm 5.1 (`\label{lemma:robust-initialization}`,
-`main.tex:648, 1180, 1198`), using the paper's convention $x / 0 = +\infty$ when one of
-$L_{\mathrm{pr}}$ or $\widehat{L}_{\mathrm{pr}}$ vanishes while $L_{\mathrm{pr}} +
-\widehat{L}_{\mathrm{pr}} > 0$. -/
+\widehat{L}_{\mathrm{pr}}\}$ in Algorithm 2 (Lemma 5.1, `main.tex:648, 1180, 1198`), using the
+paper's convention $x / 0 = +\infty$ when one of $L_{\mathrm{pr}}$ or $\widehat{L}_{\mathrm{pr}}$
+vanishes while $L_{\mathrm{pr}} + \widehat{L}_{\mathrm{pr}} > 0$. -/
 def backtrackStartStep (β γ ρ Lpr hatLpr : ℝ) : ℝ :=
   if 0 < Lpr then
     if 0 < hatLpr then min (aducaConstC β γ ρ / Lpr) (aducaConstChat β γ ρ / hatLpr)
@@ -373,7 +369,7 @@ theorem aducaStepInf_le_backtrackStartStep {β γ ρ Lpr hatLpr L hatL : ℝ}
       (div_le_div_of_nonneg_left (aducaConstChat_pos hp).le h2 hhatLpr)
 
 /-- Halving candidate step size $a_t = s_{\mathrm{pr}} / 2^t$ after $t$ halving updates in
-Algorithm 5.1 (`main.tex:1182, 1226`). -/
+Algorithm 2 (`main.tex:1182, 1226`). -/
 def backtrackCandidate (sPr : ℝ) (t : ℕ) : ℝ := sPr / (2 : ℝ) ^ t
 
 theorem backtrackCandidate_def (sPr : ℝ) (t : ℕ) :
@@ -433,7 +429,7 @@ theorem exists_backtrack_halving {lam : ∀ i : Fin m, Fin (d i) → ℝ}
   simpa only [mul_comm] using (div_le_iff₀ hsInf).mp hrpow
 
 
-/-- Number of halving updates performed by Algorithm 5.1 before `BacktrackStopCond` first holds
+/-- Number of halving updates performed by Algorithm 2 before `BacktrackStopCond` first holds
 (`0` if no halving index exists). -/
 def backtrackHalvingCount (lam : ∀ i : Fin m, Fin (d i) → ℝ) (F : TotalVec d → TotalVec d)
     (gBlock : ∀ i : Fin m, BlockVec d i → EReal) (u₀ : TotalVec d) (sPr : ℝ) : ℕ := by
@@ -461,7 +457,7 @@ theorem backtrackHalvingCount_spec {lam : ∀ i : Fin m, Fin (d i) → ℝ}
   rw [heq]
   exact ⟨Nat.find_spec hex, fun k hk ↦ Nat.find_min hex hk, fun t ht ↦ Nat.find_min' hex ht⟩
 
-/-- Step size $a_0$ returned by Algorithm 5.1 (`\label{alg:init-robust}`, `main.tex:1187`). -/
+/-- Step size $a_0$ returned by Algorithm 2 (`main.tex:1187`). -/
 def backtrackOutputStep (lam : ∀ i : Fin m, Fin (d i) → ℝ) (F : TotalVec d → TotalVec d)
     (gBlock : ∀ i : Fin m, BlockVec d i → EReal) (u₀ : TotalVec d) (sPr : ℝ) : ℝ :=
   backtrackCandidate sPr (backtrackHalvingCount lam F gBlock u₀ sPr)
@@ -472,8 +468,8 @@ theorem backtrackOutputStep_def (lam : ∀ i : Fin m, Fin (d i) → ℝ)
     backtrackOutputStep lam F gBlock u₀ sPr =
       backtrackCandidate sPr (backtrackHalvingCount lam F gBlock u₀ sPr) := by rfl
 
-/-- Total number $N_{\mathrm{bt}} = t + 1$ of repeat-until loop body executions in Algorithm 5.1
-(`\label{alg:init-robust}`, `main.tex:1181-1186, 1206`). -/
+/-- Total number $N_{\mathrm{bt}} = t + 1$ of repeat-until loop body executions in Algorithm 2
+(`main.tex:1181-1186, 1206`). -/
 def backtrackRepeatIters (lam : ∀ i : Fin m, Fin (d i) → ℝ) (F : TotalVec d → TotalVec d)
     (gBlock : ∀ i : Fin m, BlockVec d i → EReal) (u₀ : TotalVec d) (sPr : ℝ) : ℕ :=
   backtrackHalvingCount lam F gBlock u₀ sPr + 1
@@ -484,9 +480,9 @@ theorem backtrackRepeatIters_def (lam : ∀ i : Fin m, Fin (d i) → ℝ)
     backtrackRepeatIters lam F gBlock u₀ sPr =
       backtrackHalvingCount lam F gBlock u₀ sPr + 1 := by rfl
 
-/-- **Lemma 5.1** (`\label{lemma:robust-initialization}`, `main.tex:1192-1255`):
+/-- **Lemma 5.1** (`main.tex:1192-1255`):
 under $L_{\mathrm{pr}} \le L$, $\widehat{L}_{\mathrm{pr}} \le \widehat{L}$, and
-$L_{\mathrm{pr}} + \widehat{L}_{\mathrm{pr}} > 0$ (with $L, \widehat{L} > 0$), Algorithm 5.1 starts
+$L_{\mathrm{pr}} + \widehat{L}_{\mathrm{pr}} > 0$ (with $L, \widehat{L} > 0$), Algorithm 2 starts
 from $s_{\mathrm{pr}} \ge s_\infty$, terminates within $t \le \lceil \log_2(s_{\mathrm{pr}} /
 s_\infty) \rceil$ halving updates (hence $N_{\mathrm{bt}} = t + 1 \le \lceil \log_2(s_{\mathrm{pr}}
 / s_\infty) \rceil + 1$ repeat-loop executions), and returns $a_0$ satisfying $s_\infty / 2 < a_0$
@@ -547,7 +543,7 @@ theorem lemma_robust_initialization {lam : ∀ i : Fin m, Fin (d i) → ℝ}
     exact Int.add_le_add_right (Int.ofNat_le.mpr htOut_le) 1
   exact ⟨hsInf_le, hlb, hstop, htOut_le, hrep⟩
 
-/-- Domain specialization of Lemma 5.1 (`\label{lemma:robust-initialization}`, `main.tex:1192-1255`)
+/-- Domain specialization of Lemma 5.1 (`main.tex:1192-1255`)
 under `GlobalDualLipschitz lam F L hatL` and the single condition $L_{\mathrm{pr}} +
 \widehat{L}_{\mathrm{pr}} > 0$ at $a = 1$. -/
 theorem lemma_robust_initialization_of_globalDualLipschitz {lam : ∀ i : Fin m, Fin (d i) → ℝ}
@@ -575,7 +571,7 @@ end BacktrackingInit
 
 /-! ### Claim 5.2 (AM–GM Step-Size Lower Bound) -/
 
-/-- **Claim 5.2** (`\label{claim:AM-GM}`, `main.tex:1263-1268`): if $a_k \le \rho_0 a_{k-1}$ and
+/-- **Claim 5.2** (`main.tex:1263-1268`): if $a_k \le \rho_0 a_{k-1}$ and
 $a_k = s_k \sqrt{a_{k-1} / a_{k-2}}$, then $a_k + a_{k-2} \ge 2 s_k / \sqrt{\rho_0}$.
 (Note `main.tex:1264` states the true bound $2 s_k / \sqrt{\rho_0}$; the inline typo $s_k
 \sqrt{\rho_0}$ in `main.tex:1267` is a clerical misprint in the intermediate line.) -/

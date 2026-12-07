@@ -17,7 +17,7 @@ import Mathlib.MeasureTheory.Measure.Lebesgue.EqHaar
 # Metric Covering Numbers for the Orthogonal Group and Eigenvalue Simplex
 
 This module formalizes the metric covering-number bounds from Appendix C.2 (`\label{fact:covering}`
-and `\label{fact:covering_Lambda}`) of `arXiv:2602.05790v1` under standard Lean axioms:
+and `\label{fact:covering_Lambda}`) of `arXiv:2602.05790v2` under standard Lean axioms:
 
 * Operator-norm covering numbers of the orthogonal group $\mathcal{O}_n$ via Haar-measure ball
   packing (`exists_orthogonalGroup_net_of_pos`, `exists_orthogonalGroup_net`,

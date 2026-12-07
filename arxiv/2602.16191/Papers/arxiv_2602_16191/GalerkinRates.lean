@@ -28,7 +28,7 @@ import TauCeti.Analysis.Calculus.IteratedDeriv.Within
 Formalizes Section 4.1 (Proposition 4.1, Lemma 4.2, Lemma 4.3,
 Theorem 4.4, Theorem 4.5) and the finite-rank dimension reduction
 $\dim \mathcal{R}(\mathcal{K}_n^M) \le 2n(2r + 1)$ (line 955) of
-`SKS-GR-ASR_v3.tex` (`arXiv:2602.16191v3`):
+`SKS-GR-ASR_v3.tex` (`arXiv:2602.16191v1`):
 
 * Riesz-subspace product-norm bounds for standard Galerkin (`galerkin_opNorm_bounds`) and
   Kulkarni's modified Galerkin (`modifiedGalerkin_opNorm_bounds`) operators.

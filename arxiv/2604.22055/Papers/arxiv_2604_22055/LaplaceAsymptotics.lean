@@ -21,8 +21,8 @@ import Mathlib.MeasureTheory.Measure.Haar.NormedSpace
 # Laplace Normal-Coordinate Asymptotics and Limit Measure (`arXiv:2604.22055v1`)
 
 Formalizes the Gram-weighted weak limit measure `relaxedLimitMeasure`, exterior coercivity
-(`ExteriorCoercive`), and Laplace normal-coordinate asymptotics as `ε → 0⁺` used in Section 4.2
-of `arXiv:2604.22055v1`:
+(`ExteriorCoercive`), uniform surface domination (`TubularSurfaceAssumptions`), and Laplace
+normal-coordinate asymptotics as `ε → 0⁺` used in Section 4.2 of `arXiv:2604.22055v1`:
 
 - `Papers.arxiv_2604_22055.relaxedLimitWeight`,
   `Papers.arxiv_2604_22055.relaxedLimitMeasure`,
@@ -30,9 +30,13 @@ of `arXiv:2604.22055v1`:
   `Papers.arxiv_2604_22055.relaxedLimitMeasure_eq_targetMeasure_of_det_const`: Gram-weighted
   weak limit measure `μ̃(dq) ∝ exp(-V(q)) (det G(q))⁻¹/² σ_M(dq)` and equality with `targetMeasure`
   when `det G(q)` is constant on `M`.
+- `Papers.arxiv_2604_22055.TubularSurfaceAssumptions`,
+  `Papers.arxiv_2604_22055.tubularSurfaceAssumptions_of_isCompact`: minimal gradient-bound and
+  `surfaceMeasure`-integrable normal-tube Boltzmann domination hypotheses extending Theorems 4.2
+  and 4.3(ii) to non-compact manifolds.
 - `Papers.arxiv_2604_22055.ExteriorCoercive`,
   `Papers.arxiv_2604_22055.exteriorCoercive_of_norm_ge`: positive off-tube constraint norm lower
-  bound and derivation from large-norm coercivity on compact manifolds.
+  bound and derivation from large-norm coercivity on manifolds.
 - `Papers.arxiv_2604_22055.tendsto_integral_exp_neg_div_rpow`,
   `Papers.arxiv_2604_22055.tendsto_relaxedNormalizer_div_rpow`: Laplace normal-coordinate
   asymptotics as `ε → 0⁺` for bounded continuous test functions and the normalizing constant `Z_ε`.
@@ -40,13 +44,13 @@ of `arXiv:2604.22055v1`:
 ## Source correspondence
 
 - `Journal_of_Computational_and_Graphical_Statistics_template.tex`
-  (`arXiv:2604.22055v1`), `\label{thm:tubular_convergence}` proof (partitioning `Z_ε`, normal
+  (`arXiv:2604.22055v1`), Theorem 4.2 proof (partitioning `Z_ε`, normal
   rescaling `v = √ε w`, dominated convergence, and Gram Gaussian normal integral).
 
 ## Formalization Notes
 
-See `README.md#formalization-notes` for compactness, exterior coercivity, and `(det G)⁻¹/²`
-weak limit corrections in Theorem 4.2.
+See `README.md#formalization-notes` for non-compact surface integrability, exterior coercivity,
+and `(det G)⁻¹/²` weak limit corrections in Theorem 4.2.
 -/
 
 public section
@@ -160,58 +164,206 @@ theorem gram_det_bounds_of_isCompact
     det_gramMatrix_pos_of_mem hξ hq_min_mem, hq_min hq_max_mem,
     fun q hq ↦ ⟨hq_min hq, hq_max hq⟩⟩
 
-lemma relaxedLimitWeight_lintegral_bounds
+/-- Uniform positive lower bound `c ^ m ≤ det G(q)` along any regular implicit manifold `M`
+(without compactness). -/
+theorem gram_det_lower_bound_of_constraintAssumptions
+    {ξ : EuclideanSpace ℝ (Fin n) → EuclideanSpace ℝ (Fin m)}
+    (hξ : ConstraintAssumptions ξ) :
+    ∃ c_min : ℝ, 0 < c_min ∧
+      ∀ q ∈ implicitManifold ξ, c_min ≤ (gramMatrix ξ q).det := by
+  obtain ⟨c, hc, hlb⟩ := hξ.exists_gram_lower_bound
+  refine ⟨c ^ m, pow_pos hc m, fun q hq ↦ ?_⟩
+  rw [det_gramMatrix_eq]
+  have hsym := isSymmetric_gramOp ξ q
+  have hfin : Module.finrank ℝ (EuclideanSpace ℝ (Fin m)) = m := finrank_euclideanSpace_fin
+  rw [hsym.det_eq_prod_eigenvalues hfin]
+  have heig_ge : ∀ i : Fin m, c ≤ hsym.eigenvalues hfin i := fun i ↦ by
+    let v := hsym.eigenvectorBasis hfin i
+    have hv_norm : ‖v‖ = 1 := (hsym.eigenvectorBasis hfin).orthonormal.norm_eq_one i
+    have hmul := inner_product_apply_eigenvector
+      (hsym.hasEigenvector_eigenvectorBasis hfin i).apply_eq_smul
+    simp only [RCLike.ofReal_real_eq_id, id_eq] at hmul
+    have h1 : c * ‖v‖ ^ 2 ≤ ⟪v, (gramOp ξ q).toLinearMap v⟫_ℝ := by
+      rw [show (gramOp ξ q).toLinearMap v = gramOp ξ q v from rfl, inner_gramOp_self]
+      exact hlb q hq v
+    rw [hmul, hv_norm, one_pow, mul_one, mul_one] at h1
+    exact h1
+  calc c ^ m = ∏ _i : Fin m, c := by simp
+    _ ≤ ∏ i : Fin m, hsym.eigenvalues hfin i :=
+        Finset.prod_le_prod₀ (fun _ _ ↦ hc.le) (fun i _ ↦ heig_ge i)
+
+/-- Two-sided uniform Gram determinant bounds along any regular implicit manifold `M` with
+uniformly bounded Jacobian `‖Dξ(q)‖ ≤ B_grad` (without compactness). -/
+theorem gram_det_bounds_of_fderiv_bound
+    {ξ : EuclideanSpace ℝ (Fin n) → EuclideanSpace ℝ (Fin m)}
+    (hξ : ConstraintAssumptions ξ)
+    (hgrad : ∃ B_grad > 0, ∀ q ∈ implicitManifold ξ, ‖fderiv ℝ ξ q‖ ≤ B_grad) :
+    ∃ c_min c_max : ℝ, 0 < c_min ∧ c_min ≤ c_max ∧
+      ∀ q ∈ implicitManifold ξ, c_min ≤ (gramMatrix ξ q).det ∧ (gramMatrix ξ q).det ≤ c_max := by
+  obtain ⟨c_min, hc_min, h_lo⟩ := gram_det_lower_bound_of_constraintAssumptions hξ
+  obtain ⟨B_grad, hB_grad, hB_bd⟩ := hgrad
+  refine ⟨c_min, max (B_grad ^ (2 * m)) c_min, hc_min, le_max_right _ _, fun q hq ↦ ?_⟩
+  refine ⟨h_lo q hq, ?_⟩
+  rw [det_gramMatrix_eq]
+  have hsym := isSymmetric_gramOp ξ q
+  have hfin : Module.finrank ℝ (EuclideanSpace ℝ (Fin m)) = m := finrank_euclideanSpace_fin
+  rw [hsym.det_eq_prod_eigenvalues hfin]
+  have heig_bd : ∀ i : Fin m, 0 ≤ hsym.eigenvalues hfin i ∧ hsym.eigenvalues hfin i ≤ B_grad ^ 2 :=
+    fun i ↦ by
+      let v := hsym.eigenvectorBasis hfin i
+      have hv_norm : ‖v‖ = 1 := (hsym.eigenvectorBasis hfin).orthonormal.norm_eq_one i
+      have hmul := inner_product_apply_eigenvector
+        (hsym.hasEigenvector_eigenvectorBasis hfin i).apply_eq_smul
+      simp only [RCLike.ofReal_real_eq_id, id_eq] at hmul
+      have heq : ⟪v, (gramOp ξ q).toLinearMap v⟫_ℝ = ‖normalGrad ξ q v‖ ^ 2 := by
+        rw [show (gramOp ξ q).toLinearMap v = gramOp ξ q v from rfl, inner_gramOp_self]
+      rw [hmul, hv_norm, one_pow, mul_one] at heq
+      have hng_norm : ‖normalGrad ξ q‖ = ‖fderiv ℝ ξ q‖ := by
+        rw [normalGrad_def]
+        exact LinearIsometryEquiv.norm_map ContinuousLinearMap.adjoint (fderiv ℝ ξ q)
+      refine ⟨heq ▸ sq_nonneg _, ?_⟩
+      rw [heq]
+      have h1 : ‖normalGrad ξ q v‖ ≤ B_grad := by
+        calc ‖normalGrad ξ q v‖ ≤ ‖normalGrad ξ q‖ * ‖v‖ := ContinuousLinearMap.le_opNorm _ _
+          _ = ‖fderiv ℝ ξ q‖ := by rw [hng_norm, hv_norm, mul_one]
+          _ ≤ B_grad := hB_bd q hq
+      exact pow_le_pow_left₀ (norm_nonneg _) h1 2
+  calc ∏ i : Fin m, hsym.eigenvalues hfin i
+    _ ≤ ∏ _i : Fin m, B_grad ^ 2 :=
+        Finset.prod_le_prod₀ (fun i _ ↦ (heig_bd i).1) (fun i _ ↦ (heig_bd i).2)
+    _ = B_grad ^ (2 * m) := by simp [pow_mul]
+    _ ≤ max (B_grad ^ (2 * m)) c_min := le_max_left _ _
+
+/-- Minimal non-compact surface regularity and normal-tube Boltzmann domination hypotheses
+extending Theorems 4.2 and 4.3(ii) beyond compact manifolds:
+1. Uniform constraint Jacobian norm bound `‖Dξ(q)‖ ≤ B_grad` on `M`.
+2. A `surfaceMeasure`-integrable dominating envelope `g_dom` for `exp(-V(q + ∇ξ(q) v))` on some
+   uniform normal tube `‖∇ξ(q) v‖ < τ_dom`.
+Automatically satisfied whenever `M` is compact (`tubularSurfaceAssumptions_of_isCompact`). -/
+structure TubularSurfaceAssumptions
+    (V : EuclideanSpace ℝ (Fin n) → ℝ)
+    (ξ : EuclideanSpace ℝ (Fin n) → EuclideanSpace ℝ (Fin m)) : Prop where
+  /-- Uniform operator-norm bound on `Dξ(q)` along `M = implicitManifold ξ`. -/
+  gradient_bound : ∃ B_grad > 0, ∀ q ∈ implicitManifold ξ, ‖fderiv ℝ ξ q‖ ≤ B_grad
+  /-- Surface-integrable domination of `q ↦ exp(-V(q + ∇ξ(q) v))` on a uniform normal tube
+  `‖∇ξ(q) v‖ < τ_dom`. -/
+  normal_exp_dominated : ∃ τ_dom > 0, ∃ g_dom : EuclideanSpace ℝ (Fin n) → ℝ,
+    Integrable g_dom (surfaceMeasure n m (implicitManifold ξ)) ∧
+    ∀ q ∈ implicitManifold ξ, ∀ v : EuclideanSpace ℝ (Fin m),
+      ‖normalGrad ξ q v‖ < τ_dom →
+      Real.exp (-V (normalBundleInv ξ (q, v))) ≤ g_dom q
+
+lemma TubularSurfaceAssumptions.integrable_exp
+    {V : EuclideanSpace ℝ (Fin n) → ℝ}
+    {ξ : EuclideanSpace ℝ (Fin n) → EuclideanSpace ℝ (Fin m)}
+    (hξ : ConstraintAssumptions ξ) (hsurf : TubularSurfaceAssumptions V ξ)
+    (hV : Continuous V) :
+    Integrable (fun q ↦ Real.exp (-V q)) (surfaceMeasure n m (implicitManifold ξ)) := by
+  obtain ⟨τ_dom, hτ_dom, g_dom, hg_int, hg_bd⟩ := hsurf.normal_exp_dominated
+  have hM_meas := (isClosed_implicitManifold hξ.smooth.continuous).measurableSet
+  refine hg_int.mono' (Real.continuous_exp.comp hV.neg).measurable.aestronglyMeasurable ?_
+  rw [surfaceMeasure_def]
+  refine (ae_restrict_iff' hM_meas).mpr (Filter.Eventually.of_forall fun q hq ↦ ?_)
+  have h0 : ‖normalGrad ξ q 0‖ < τ_dom := by simpa using hτ_dom
+  have hle := hg_bd q hq 0 h0
+  rw [normalBundleInv_zero] at hle
+  rw [Real.norm_eq_abs, abs_of_pos (Real.exp_pos _)]
+  exact hle
+
+/-- Compact manifolds automatically satisfy `TubularSurfaceAssumptions V ξ` for any continuous
+potential `V`. -/
+theorem tubularSurfaceAssumptions_of_isCompact
     {V : EuclideanSpace ℝ (Fin n) → ℝ}
     {ξ : EuclideanSpace ℝ (Fin n) → EuclideanSpace ℝ (Fin m)}
     (hξ : ConstraintAssumptions ξ) (hM : (implicitManifold ξ).Nonempty)
     (hM_comp : IsCompact (implicitManifold ξ)) (hV : Continuous V) :
+    TubularSurfaceAssumptions V ξ where
+  gradient_bound := by
+    have hcont := (hξ.smooth.continuous_fderiv (by simp)).norm
+    obtain ⟨q_max, _, hq_max⟩ := hM_comp.exists_isMaxOn hM hcont.continuousOn
+    exact ⟨max ‖fderiv ℝ ξ q_max‖ 1, lt_of_lt_of_le zero_lt_one (le_max_right _ _),
+      fun q hq ↦ (hq_max hq).trans (le_max_left _ _)⟩
+  normal_exp_dominated := by
+    obtain ⟨q_norm, _, hq_norm⟩ := hM_comp.exists_isMaxOn hM continuous_norm.continuousOn
+    let R_M : ℝ := max ‖q_norm‖ 1
+    let K_ball : Set (EuclideanSpace ℝ (Fin n)) := closedBall 0 (R_M + 1)
+    have hK_ne : K_ball.Nonempty := ⟨0, by
+      simp only [K_ball, mem_closedBall, dist_self]
+      exact add_nonneg (zero_le_one.trans (le_max_right _ _)) zero_le_one⟩
+    have hK_comp : IsCompact K_ball := isCompact_closedBall 0 (R_M + 1)
+    obtain ⟨x_min, _, hx_min⟩ := hK_comp.exists_isMinOn hK_ne hV.continuousOn
+    have : IsFiniteMeasure (surfaceMeasure n m (implicitManifold ξ)) :=
+      isFiniteMeasure_surfaceMeasure_of_isCompact hξ hM_comp
+    refine ⟨1, zero_lt_one, fun _ ↦ Real.exp (-V x_min), integrable_const _, fun q hq v hv ↦ ?_⟩
+    have hmem : normalBundleInv ξ (q, v) ∈ K_ball := by
+      simp only [K_ball, mem_closedBall, dist_zero_right, normalBundleInv_def]
+      calc ‖q + normalGrad ξ q v‖ ≤ ‖q‖ + ‖normalGrad ξ q v‖ := norm_add_le _ _
+        _ ≤ R_M + 1 := add_le_add ((hq_norm hq).trans (le_max_left _ _)) hv.le
+    exact Real.exp_le_exp.mpr (neg_le_neg (hx_min hmem))
+
+lemma integrable_relaxedLimitWeight_real
+    {V : EuclideanSpace ℝ (Fin n) → ℝ}
+    {ξ : EuclideanSpace ℝ (Fin n) → EuclideanSpace ℝ (Fin m)}
+    (hξ : ConstraintAssumptions ξ) (hsurf : TubularSurfaceAssumptions V ξ)
+    (hV : Continuous V) :
+    Integrable (fun q ↦ Real.exp (-V q) / Real.sqrt (gramMatrix ξ q).det)
+      (surfaceMeasure n m (implicitManifold ξ)) := by
+  obtain ⟨c_min, hc_min, h_lo⟩ := gram_det_lower_bound_of_constraintAssumptions hξ
+  have hM_meas := (isClosed_implicitManifold hξ.smooth.continuous).measurableSet
+  have hm : Measurable fun q : EuclideanSpace ℝ (Fin n) ↦
+      Real.exp (-V q) / Real.sqrt (gramMatrix ξ q).det :=
+    (Real.continuous_exp.comp hV.neg).measurable.div
+      (Real.continuous_sqrt.comp (continuous_det_gramMatrix hξ.smooth)).measurable
+  refine ((hsurf.integrable_exp hξ hV).div_const (Real.sqrt c_min)).mono'
+    hm.aestronglyMeasurable ?_
+  rw [surfaceMeasure_def]
+  refine (ae_restrict_iff' hM_meas).mpr (Filter.Eventually.of_forall fun q hq ↦ ?_)
+  rw [Real.norm_eq_abs, abs_of_nonneg (div_nonneg (Real.exp_pos _).le (Real.sqrt_nonneg _))]
+  exact div_le_div_of_nonneg_left (Real.exp_pos _).le (Real.sqrt_pos.mpr hc_min)
+    (Real.sqrt_le_sqrt (h_lo q hq))
+
+lemma relaxedLimitWeight_lintegral_bounds
+    {V : EuclideanSpace ℝ (Fin n) → ℝ}
+    {ξ : EuclideanSpace ℝ (Fin n) → EuclideanSpace ℝ (Fin m)}
+    (hξ : ConstraintAssumptions ξ) (hM : (implicitManifold ξ).Nonempty)
+    (hsurf : TubularSurfaceAssumptions V ξ) (hV : Continuous V) :
     0 < ∫⁻ q, relaxedLimitWeight V ξ q ∂(surfaceMeasure n m (implicitManifold ξ)) ∧
       ∫⁻ q, relaxedLimitWeight V ξ q ∂(surfaceMeasure n m (implicitManifold ξ)) ≠ ⊤ := by
   have hM_meas := (isClosed_implicitManifold hξ.smooth.continuous).measurableSet
-  obtain ⟨c_min, c_max, hc_min, hc_minmax, hG⟩ := gram_det_bounds_of_isCompact hξ hM hM_comp
-  obtain ⟨q_min, _, hq_min⟩ := hM_comp.exists_isMinOn hM hV.continuousOn
-  obtain ⟨q_max, _, hq_max⟩ := hM_comp.exists_isMaxOn hM hV.continuousOn
-  have hc_max : 0 < c_max := hc_min.trans_le hc_minmax
   constructor
-  · let C_min : ℝ≥0∞ := ENNReal.ofReal (Real.exp (-V q_max) / Real.sqrt c_max)
-    have hC_min : 0 < C_min :=
-      ENNReal.ofReal_pos.mpr (div_pos (Real.exp_pos _) (Real.sqrt_pos.mpr hc_max))
-    have hge : ∫⁻ _q in implicitManifold ξ, C_min ∂(surfaceMeasure n m (implicitManifold ξ)) ≤
-        ∫⁻ q, relaxedLimitWeight V ξ q ∂(surfaceMeasure n m (implicitManifold ξ)) := by
-      refine le_trans ?_ (setLIntegral_le_lintegral (implicitManifold ξ) (relaxedLimitWeight V ξ))
-      refine setLIntegral_mono' hM_meas fun q hq ↦ ?_
-      rw [relaxedLimitWeight_def]
-      exact ENNReal.ofReal_le_ofReal (div_le_div₀ (Real.exp_pos _).le
-        (Real.exp_le_exp.mpr (neg_le_neg (hq_max hq)))
-        (Real.sqrt_pos.mpr (det_gramMatrix_pos_of_mem hξ hq)) (Real.sqrt_le_sqrt (hG q hq).2))
+  · rw [lintegral_pos_iff_support (measurable_relaxedLimitWeight hV hξ.smooth)]
+    have hM_sub : implicitManifold ξ ⊆ Function.support (relaxedLimitWeight V ξ) := fun q hq ↦
+      (relaxedLimitWeight_pos_of_mem hξ hq).ne'
     have hsurf_pos : 0 < surfaceMeasure n m (implicitManifold ξ) (implicitManifold ξ) := by
       rw [surfaceMeasure_def, Measure.restrict_apply hM_meas, inter_self,
         ← Measure.restrict_apply_univ, ← surfaceMeasure_def]
       exact surfaceMeasure_univ_pos hξ hM
-    rw [setLIntegral_const] at hge
-    exact (ENNReal.mul_pos hC_min.ne' hsurf_pos.ne').trans_le hge
-  · let C_max : ℝ≥0∞ := ENNReal.ofReal (Real.exp (-V q_min) / Real.sqrt c_min)
-    have hle : ∫⁻ q, relaxedLimitWeight V ξ q ∂(surfaceMeasure n m (implicitManifold ξ)) ≤
-        ∫⁻ _q, C_max ∂(surfaceMeasure n m (implicitManifold ξ)) := by
-      rw [surfaceMeasure_def]
-      refine setLIntegral_mono' hM_meas fun q hq ↦ ?_
-      rw [relaxedLimitWeight_def]
-      exact ENNReal.ofReal_le_ofReal (div_le_div₀ (Real.exp_pos _).le
-        (Real.exp_le_exp.mpr (neg_le_neg (hq_min hq))) (Real.sqrt_pos.mpr hc_min)
-        (Real.sqrt_le_sqrt (hG q hq).1))
-    rw [lintegral_const] at hle
-    exact (lt_of_le_of_lt hle
-      (ENNReal.mul_lt_top ENNReal.ofReal_lt_top (surfaceMeasure_univ_lt_top hξ hM_comp))).ne
+    exact lt_of_lt_of_le hsurf_pos (measure_mono hM_sub)
+  · have hint := integrable_relaxedLimitWeight_real hξ hsurf hV
+    have hfin := (hasFiniteIntegral_iff_ofReal
+      (Filter.Eventually.of_forall fun _ ↦
+        div_nonneg (Real.exp_pos _).le (Real.sqrt_nonneg _))).mp hint.hasFiniteIntegral
+    simpa only [relaxedLimitWeight_def,
+      Real.norm_of_nonneg (div_nonneg (Real.exp_pos _).le (Real.sqrt_nonneg _))] using hfin.ne
 
 theorem isProbabilityMeasure_relaxedLimitMeasure
     {V : EuclideanSpace ℝ (Fin n) → ℝ}
     {ξ : EuclideanSpace ℝ (Fin n) → EuclideanSpace ℝ (Fin m)}
     (hξ : ConstraintAssumptions ξ) (hM : (implicitManifold ξ).Nonempty)
-    (hM_comp : IsCompact (implicitManifold ξ)) (hV : Continuous V) :
+    (hsurf : TubularSurfaceAssumptions V ξ) (hV : Continuous V) :
     IsProbabilityMeasure (relaxedLimitMeasure V ξ) := by
   rw [relaxedLimitMeasure_def]
-  obtain ⟨hpos, htop⟩ := relaxedLimitWeight_lintegral_bounds hξ hM hM_comp hV
+  obtain ⟨hpos, htop⟩ := relaxedLimitWeight_lintegral_bounds hξ hM hsurf hV
   exact isProbabilityMeasure_normalizedDensityMeasure hpos htop
+
+theorem isProbabilityMeasure_relaxedLimitMeasure_of_isCompact
+    {V : EuclideanSpace ℝ (Fin n) → ℝ}
+    {ξ : EuclideanSpace ℝ (Fin n) → EuclideanSpace ℝ (Fin m)}
+    (hξ : ConstraintAssumptions ξ) (hM : (implicitManifold ξ).Nonempty)
+    (hM_comp : IsCompact (implicitManifold ξ)) (hV : Continuous V) :
+    IsProbabilityMeasure (relaxedLimitMeasure V ξ) :=
+  isProbabilityMeasure_relaxedLimitMeasure hξ hM
+    (tubularSurfaceAssumptions_of_isCompact hξ hM hM_comp hV) hV
 
 /-- When `(gramMatrix ξ q).det` is constant on `implicitManifold ξ`, `relaxedLimitMeasure V ξ`
 coincides with `targetMeasure V ξ`. -/
@@ -301,8 +453,8 @@ variable {n m : ℕ}
 
 lemma exists_laplace_tube_radius
     {ξ : EuclideanSpace ℝ (Fin n) → EuclideanSpace ℝ (Fin m)}
-    (hξ : ConstraintAssumptions ξ) (hM : (implicitManifold ξ).Nonempty)
-    (hM_comp : IsCompact (implicitManifold ξ)) {τ_bd : ℝ} (hτ_bd : 0 < τ_bd) :
+    (hξ : ConstraintAssumptions ξ) (hamb : AmbientHessianAssumptions ξ)
+    (hM : (implicitManifold ξ).Nonempty) {τ_bd : ℝ} (hτ_bd : 0 < τ_bd) :
     ∃ τ₀ c_g : ℝ, 0 < τ₀ ∧ τ₀ ≤ τ_bd ∧
       ENNReal.ofReal τ₀ ≤ federerReachEdist (implicitManifold ξ) ∧ 0 < c_g ∧
       (∀ q ∈ implicitManifold ξ, ∀ v : EuclideanSpace ℝ (Fin m),
@@ -311,7 +463,6 @@ lemma exists_laplace_tube_radius
         tubularJac ξ q v ≤ (3 / 2 : ℝ) ^ (n - m) * Real.sqrt (gramMatrix ξ q).det ∧
         (1 / 2 : ℝ) * ‖gramOp ξ q v‖ ≤ ‖ξ (normalBundleInv ξ (q, v))‖ ∧
         c_g * ‖v‖ ^ 2 ≤ ‖ξ (normalBundleInv ξ (q, v))‖ ^ 2) := by
-  have hamb := ambientHessianAssumptions_of_isCompact hξ hM hM_comp
   obtain ⟨c, hc, hlb⟩ := hξ.exists_gram_lower_bound
   obtain ⟨τ_adm, hτ_adm, hreach_adm, hadm⟩ := exists_admissible_tube_radius hξ hamb hM
   obtain ⟨R₀, hR₀, C₁, hC₁, hrem⟩ :=
@@ -558,14 +709,19 @@ private lemma measurable_rescaled_fiber_fun
 lemma tendsto_norm_rescaled_fibers
     {V : EuclideanSpace ℝ (Fin n) → ℝ}
     {ξ : EuclideanSpace ℝ (Fin n) → EuclideanSpace ℝ (Fin m)}
-    (hξ : ConstraintAssumptions ξ) (hM : (implicitManifold ξ).Nonempty)
-    (hM_comp : IsCompact (implicitManifold ξ)) (hV : PotentialAssumptions V)
+    (hξ : ConstraintAssumptions ξ) (hamb : AmbientHessianAssumptions ξ)
+    (hV : PotentialAssumptions V)
+    (hgrad : ∃ B_grad > 0, ∀ q ∈ implicitManifold ξ, ‖fderiv ℝ ξ q‖ ≤ B_grad)
     {τ₀ c_g : ℝ} (hτ₀ : 0 < τ₀) (hc_g : 0 < c_g)
     (hτ₀_bd : ∀ q ∈ implicitManifold ξ, ∀ v : EuclideanSpace ℝ (Fin m),
       ‖normalGrad ξ q v‖ < τ₀ →
       0 < tubularJac ξ q v ∧
       tubularJac ξ q v ≤ (3 / 2 : ℝ) ^ (n - m) * Real.sqrt (gramMatrix ξ q).det ∧
       c_g * ‖v‖ ^ 2 ≤ ‖ξ (normalBundleInv ξ (q, v))‖ ^ 2)
+    {g_dom : EuclideanSpace ℝ (Fin n) → ℝ}
+    (hg_int : Integrable g_dom (surfaceMeasure n m (implicitManifold ξ)))
+    (hg_bd : ∀ q ∈ implicitManifold ξ, ∀ v : EuclideanSpace ℝ (Fin m),
+      ‖normalGrad ξ q v‖ < τ₀ → Real.exp (-V (normalBundleInv ξ (q, v))) ≤ g_dom q)
     {φ : EuclideanSpace ℝ (Fin n) → ℝ} (hφ_cont : Continuous φ)
     {M_φ : ℝ} (hM_φ : ∀ x, |φ x| ≤ M_φ) (k : ℕ) (hk : k = 0 ∨ k = 2) :
     Tendsto (fun ε : ℝ ↦
@@ -582,24 +738,21 @@ lemma tendsto_norm_rescaled_fibers
         ∂(surfaceMeasure n m (implicitManifold ξ)))) := by
   classical
   let μ_S := surfaceMeasure n m (implicitManifold ξ)
-  have : IsFiniteMeasure μ_S := isFiniteMeasure_surfaceMeasure_of_isCompact hξ hM_comp
   have : SigmaFinite μ_S := sigmaFinite_surfaceMeasure_implicitManifold hξ
   let μ_prod : Measure (EuclideanSpace ℝ (Fin n) × EuclideanSpace ℝ (Fin m)) := μ_S.prod volume
-  obtain ⟨V_min, hV_min⟩ := hV.bounded_below
-  obtain ⟨_, c_max, _, _, hG_bd⟩ := gram_det_bounds_of_isCompact hξ hM hM_comp
-  have hc_max_pos : 0 < c_max :=
-    lt_of_lt_of_le (det_gramMatrix_pos_of_mem hξ hM.some_mem) (hG_bd hM.some hM.some_mem).2
+  obtain ⟨_, c_max, hc_min, hc_minmax, hG_bd⟩ := gram_det_bounds_of_fderiv_bound hξ hgrad
+  have hc_max_pos : 0 < c_max := hc_min.trans_le hc_minmax
   let M_Φ : ℝ := max M_φ 0
-  let C_dom : ℝ := ((3 / 2 : ℝ) ^ (n - m) * Real.sqrt c_max) * M_Φ * Real.exp (-V_min)
+  let C_dom : ℝ := ((3 / 2 : ℝ) ^ (n - m) * Real.sqrt c_max) * M_Φ
   have hC_dom_nn : 0 ≤ C_dom := by positivity
   let bound : EuclideanSpace ℝ (Fin n) × EuclideanSpace ℝ (Fin m) → ℝ :=
-    fun p ↦ C_dom * (‖p.2‖ ^ k * Real.exp (-c_g * ‖p.2‖ ^ 2))
+    fun p ↦ (C_dom * ‖g_dom p.1‖) * (‖p.2‖ ^ k * Real.exp (-c_g * ‖p.2‖ ^ 2))
   have hbound_int_w : Integrable (fun w : EuclideanSpace ℝ (Fin m) ↦
       ‖w‖ ^ k * Real.exp (-c_g * ‖w‖ ^ 2)) volume := by
     rcases hk with rfl | rfl
     · simpa using integrable_exp_neg_const_mul_norm_sq hc_g
     · simpa using integrable_norm_sq_mul_exp_neg_const_mul_norm_sq hc_g
-  have hbound_int : Integrable bound μ_prod := (integrable_const C_dom).mul_prod hbound_int_w
+  have hbound_int : Integrable bound μ_prod := (hg_int.norm.const_mul C_dom).mul_prod hbound_int_w
   let S_ε (ε : ℝ) : Set (EuclideanSpace ℝ (Fin n) × EuclideanSpace ℝ (Fin m)) :=
     {p | p.1 ∈ implicitManifold ξ ∧ ‖normalGrad ξ p.1 (Real.sqrt ε • p.2)‖ < τ₀}
   let F : ℝ → EuclideanSpace ℝ (Fin n) × EuclideanSpace ℝ (Fin m) → ℝ := fun ε p ↦
@@ -631,12 +784,17 @@ lemma tendsto_norm_rescaled_fibers
       rw [hns] at hsq_ge
       have hexp_bd : Real.exp (-V (normalBundleInv ξ (q, Real.sqrt ε • w)) -
           ‖ξ (normalBundleInv ξ (q, Real.sqrt ε • w))‖ ^ 2 / ε) ≤
-          Real.exp (-V_min) * Real.exp (-c_g * ‖w‖ ^ 2) := by
-        rw [← Real.exp_add]
-        refine Real.exp_le_exp.mpr ?_
-        have hdiv : c_g * ‖w‖ ^ 2 ≤ ‖ξ (normalBundleInv ξ (q, Real.sqrt ε • w))‖ ^ 2 / ε :=
-          (le_div_iff₀ hε).mpr (by linarith)
-        linarith [hV_min (normalBundleInv ξ (q, Real.sqrt ε • w))]
+          ‖g_dom q‖ * Real.exp (-c_g * ‖w‖ ^ 2) := by
+        have hV_bd : Real.exp (-V (normalBundleInv ξ (q, Real.sqrt ε • w))) ≤ ‖g_dom q‖ :=
+          (hg_bd q hqw.1 (Real.sqrt ε • w) hqw.2).trans (le_abs_self _)
+        have hξ_bd : Real.exp (-(‖ξ (normalBundleInv ξ (q, Real.sqrt ε • w))‖ ^ 2 / ε)) ≤
+            Real.exp (-c_g * ‖w‖ ^ 2) := by
+          refine Real.exp_le_exp.mpr ?_
+          have hdiv : c_g * ‖w‖ ^ 2 ≤ ‖ξ (normalBundleInv ξ (q, Real.sqrt ε • w))‖ ^ 2 / ε :=
+            (le_div_iff₀ hε).mpr (by linarith)
+          linarith
+        rw [sub_eq_add_neg, Real.exp_add]
+        exact mul_le_mul hV_bd hξ_bd (Real.exp_pos _).le (norm_nonneg _)
       rw [abs_mul, abs_mul, abs_mul, abs_of_nonneg (pow_nonneg (norm_nonneg w) k),
         abs_of_pos hjac_pos, abs_of_pos (Real.exp_pos _)]
       have hφ_bd : |φ (normalBundleInv ξ (q, Real.sqrt ε • w))| ≤ M_Φ :=
@@ -646,10 +804,11 @@ lemma tendsto_norm_rescaled_fibers
               Real.exp (-V (normalBundleInv ξ (q, Real.sqrt ε • w)) -
                 ‖ξ (normalBundleInv ξ (q, Real.sqrt ε • w))‖ ^ 2 / ε)))
         _ ≤ ‖w‖ ^ k * (((3 / 2 : ℝ) ^ (n - m) * Real.sqrt c_max) *
-              (M_Φ * (Real.exp (-V_min) * Real.exp (-c_g * ‖w‖ ^ 2)))) := by gcongr
+              (M_Φ * (‖g_dom q‖ * Real.exp (-c_g * ‖w‖ ^ 2)))) := by gcongr
         _ = bound (q, w) := by simp [bound, C_dom]; ring
     · rw [show F ε (q, w) = 0 from indicator_of_notMem hqw _, abs_zero]
-      exact mul_nonneg hC_dom_nn (mul_nonneg (pow_nonneg (norm_nonneg _) k) (Real.exp_pos _).le)
+      exact mul_nonneg (mul_nonneg hC_dom_nn (norm_nonneg _))
+        (mul_nonneg (pow_nonneg (norm_nonneg _) k) (Real.exp_pos _).le)
   have hF_bound : ∀ᶠ ε in 𝓝[>] (0 : ℝ), ∀ᵐ p ∂μ_prod, ‖F ε p‖ ≤ bound p := by
     filter_upwards [self_mem_nhdsWithin] with ε (hε : 0 < ε)
     exact Filter.Eventually.of_forall fun p ↦ hpt_bd hε p.1 p.2
@@ -689,8 +848,8 @@ lemma tendsto_norm_rescaled_fibers
         exact hlim
       have hξ_lim : Tendsto (fun ε ↦ ‖ξ (normalBundleInv ξ (q, Real.sqrt ε • w))‖ ^ 2 / ε)
           (𝓝[>] 0) (𝓝 (‖gramOp ξ q w‖ ^ 2)) := by
-        obtain ⟨R₀, hR₀, C₁, _, hrem⟩ := norm_constraint_normalBundleInv_sub_gramOp_le_of_ambient hξ
-          (ambientHessianAssumptions_of_isCompact hξ hM hM_comp)
+        obtain ⟨R₀, hR₀, C₁, _, hrem⟩ :=
+          norm_constraint_normalBundleInv_sub_gramOp_le_of_ambient hξ hamb
         have hng_R0 : ∀ᶠ ε in 𝓝[>] (0 : ℝ), ‖normalGrad ξ q (Real.sqrt ε • w)‖ < R₀ := by
           have h0 : Tendsto (fun ε : ℝ ↦ ‖normalGrad ξ q (Real.sqrt ε • w)‖) (𝓝[>] 0) (𝓝 0) := by
             simpa using (((normalGrad ξ q).continuous.continuousAt.tendsto.comp hsqrt_0).norm)
@@ -829,16 +988,17 @@ lemma tendsto_norm_rescaled_fibers
   exact hdct.congr' hres.symm
 
 /-- **Laplace Normal-Coordinate Asymptotic Theorem**: under `ConstraintAssumptions ξ`,
-`PotentialAssumptions V`, nonempty compact `M = implicitManifold ξ`, and `ExteriorCoercive ξ`,
-for every bounded continuous `φ : ℝ^n → ℝ`,
+`AmbientHessianAssumptions ξ`, nonempty `M = implicitManifold ξ`, `PotentialAssumptions V`,
+`TubularSurfaceAssumptions V ξ`, and `ExteriorCoercive ξ`, for every bounded continuous
+`φ : ℝ^n → ℝ`,
 `ε^(-m/2) ∫ φ(x) exp(-V(x) - ‖ξ(x)‖² / ε) dx → π^(m/2) ∫_M φ(q) exp(-V(q)) / √(det G(q)) σ_M(dq)`
 as `ε → 0⁺`. -/
 theorem tendsto_integral_exp_neg_div_rpow
     {V : EuclideanSpace ℝ (Fin n) → ℝ}
     {ξ : EuclideanSpace ℝ (Fin n) → EuclideanSpace ℝ (Fin m)}
-    (hξ : ConstraintAssumptions ξ) (hM : (implicitManifold ξ).Nonempty)
-    (hM_comp : IsCompact (implicitManifold ξ)) (hV : PotentialAssumptions V)
-    (hcoer : ExteriorCoercive ξ)
+    (hξ : ConstraintAssumptions ξ) (hamb : AmbientHessianAssumptions ξ)
+    (hM : (implicitManifold ξ).Nonempty) (hV : PotentialAssumptions V)
+    (hsurf : TubularSurfaceAssumptions V ξ) (hcoer : ExteriorCoercive ξ)
     {φ : EuclideanSpace ℝ (Fin n) → ℝ} (hφ_cont : Continuous φ)
     {M_φ : ℝ} (hM_φ : ∀ x, |φ x| ≤ M_φ) :
     Tendsto (fun ε : ℝ ↦
@@ -848,8 +1008,9 @@ theorem tendsto_integral_exp_neg_div_rpow
       (𝓝 (Real.pi ^ ((m : ℝ) / 2) *
         ∫ q, φ q * (Real.exp (-V q) / Real.sqrt (gramMatrix ξ q).det)
           ∂(surfaceMeasure n m (implicitManifold ξ)))) := by
-  obtain ⟨τ₀, c_g, hτ₀, _, hreach₀, hc_g, hτ₀_prop⟩ :=
-    exists_laplace_tube_radius hξ hM hM_comp one_pos
+  obtain ⟨τ_dom, hτ_dom, g_dom, hg_int, hg_bd⟩ := hsurf.normal_exp_dominated
+  obtain ⟨τ₀, c_g, hτ₀, hτ₀_dom, hreach₀, hc_g, hτ₀_prop⟩ :=
+    exists_laplace_tube_radius hξ hamb hM (lt_min one_pos hτ_dom)
   obtain ⟨α, hα, hα_bd⟩ := hcoer τ₀ hτ₀
   let T₀ := tubularDomain (implicitManifold ξ) τ₀
   have hT₀_meas : MeasurableSet T₀ := measurableSet_tubularDomain _ _
@@ -902,9 +1063,11 @@ theorem tendsto_integral_exp_neg_div_rpow
     · filter_upwards [self_mem_nhdsWithin] with ε hε; exact hbd_tail ε hε
     · simpa [mul_zero] using
         (tendsto_exp_neg_div_rpow_nhdsGT_zero hα ((m : ℝ) / 2)).const_mul C_tail
-  have htube_lim := tendsto_norm_rescaled_fibers hξ hM hM_comp hV hτ₀ hc_g
+  have htube_lim := tendsto_norm_rescaled_fibers hξ hamb hV hsurf.gradient_bound hτ₀ hc_g
     (fun q hq v hv ↦ ⟨(hτ₀_prop q hq v hv).2.1, (hτ₀_prop q hq v hv).2.2.1,
-      (hτ₀_prop q hq v hv).2.2.2.2⟩) hφ_cont hM_φ 0 (Or.inl rfl)
+      (hτ₀_prop q hq v hv).2.2.2.2⟩) hg_int
+    (fun q hq v hv ↦ hg_bd q hq v (hv.trans_le (hτ₀_dom.trans (min_le_right _ _))))
+    hφ_cont hM_φ 0 (Or.inl rfl)
   have htube_eq : (fun ε : ℝ ↦
       (∫ x in T₀, φ x * Real.exp (-V x - ‖ξ x‖ ^ 2 / ε) ∂volume) / ε ^ ((m : ℝ) / 2)) =ᶠ[𝓝[>] 0]
       fun ε ↦ (∫ q, ∫ w in {w : EuclideanSpace ℝ (Fin m) | ‖normalGrad ξ q (Real.sqrt ε • w)‖ < τ₀},
@@ -961,13 +1124,13 @@ theorem tendsto_integral_exp_neg_div_rpow
 
 /-- Normalizing constant asymptotic:
 `ε^(-m/2) relaxedNormalizer V ξ ε → π^(m/2) ∫_M exp(-V(q)) / √(det G(q)) σ_M(dq) > 0`
-as `ε → 0⁺`. -/
+as `ε → 0⁺` (valid for non-compact manifolds under `TubularSurfaceAssumptions V ξ`). -/
 theorem tendsto_relaxedNormalizer_div_rpow
     {V : EuclideanSpace ℝ (Fin n) → ℝ}
     {ξ : EuclideanSpace ℝ (Fin n) → EuclideanSpace ℝ (Fin m)}
-    (hξ : ConstraintAssumptions ξ) (hM : (implicitManifold ξ).Nonempty)
-    (hM_comp : IsCompact (implicitManifold ξ)) (hV : PotentialAssumptions V)
-    (hcoer : ExteriorCoercive ξ) :
+    (hξ : ConstraintAssumptions ξ) (hamb : AmbientHessianAssumptions ξ)
+    (hM : (implicitManifold ξ).Nonempty) (hV : PotentialAssumptions V)
+    (hsurf : TubularSurfaceAssumptions V ξ) (hcoer : ExteriorCoercive ξ) :
     Tendsto (fun ε : ℝ ↦ relaxedNormalizer V ξ ε / ε ^ ((m : ℝ) / 2))
       (𝓝[>] 0)
       (𝓝 (Real.pi ^ ((m : ℝ) / 2) *
@@ -976,55 +1139,40 @@ theorem tendsto_relaxedNormalizer_div_rpow
     0 < Real.pi ^ ((m : ℝ) / 2) *
       ∫ q, Real.exp (-V q) / Real.sqrt (gramMatrix ξ q).det
         ∂(surfaceMeasure n m (implicitManifold ξ)) := by
-  have hlim := tendsto_integral_exp_neg_div_rpow hξ hM hM_comp hV hcoer
+  have hlim := tendsto_integral_exp_neg_div_rpow hξ hamb hM hV hsurf hcoer
     (φ := fun _ ↦ (1 : ℝ)) continuous_const (M_φ := 1) (fun _ ↦ by norm_num)
   simp only [one_mul] at hlim
   refine ⟨hlim.congr fun ε ↦ by rw [relaxedNormalizer_def], ?_⟩
   let μ_S := surfaceMeasure n m (implicitManifold ξ)
-  have : IsFiniteMeasure μ_S := isFiniteMeasure_surfaceMeasure_of_isCompact hξ hM_comp
   have hM_meas := (isClosed_implicitManifold hξ.smooth.continuous).measurableSet
-  obtain ⟨c_min, c_max, hc_min, hc_minmax, hG⟩ := gram_det_bounds_of_isCompact hξ hM hM_comp
-  obtain ⟨q_min, _, hq_min⟩ := hM_comp.exists_isMinOn hM hV.smooth.continuous.continuousOn
-  obtain ⟨q_max, _, hq_max⟩ := hM_comp.exists_isMaxOn hM hV.smooth.continuous.continuousOn
-  have hc_max : 0 < c_max := hc_min.trans_le hc_minmax
-  let c₀ : ℝ := Real.exp (-V q_max) / Real.sqrt c_max
-  let f_lim : EuclideanSpace ℝ (Fin n) → ℝ := fun q ↦
-    Real.exp (-V q) / Real.sqrt (gramMatrix ξ q).det
-  have hf_int : Integrable f_lim μ_S := by
-    have hf_meas : Measurable f_lim :=
-      (Real.continuous_exp.comp hV.smooth.continuous.neg).measurable.div
-        (Real.continuous_sqrt.comp (continuous_det_gramMatrix hξ.smooth)).measurable
-    refine (integrable_const (Real.exp (-V q_min) / Real.sqrt c_min)).mono'
-      hf_meas.aestronglyMeasurable ?_
-    rw [show μ_S = (μHE[n - m]).restrict (implicitManifold ξ) from surfaceMeasure_def _ _ _]
-    refine (ae_restrict_iff' hM_meas).mpr (Filter.Eventually.of_forall fun q hq ↦ ?_)
-    rw [Real.norm_eq_abs, abs_of_nonneg (div_nonneg (Real.exp_pos _).le (Real.sqrt_nonneg _))]
-    exact div_le_div₀ (Real.exp_pos _).le (Real.exp_le_exp.mpr (neg_le_neg (hq_min hq)))
-      (Real.sqrt_pos.mpr hc_min) (Real.sqrt_le_sqrt (hG q hq).1)
-  have hconst_le : ∫ _q, c₀ ∂μ_S ≤ ∫ q, f_lim q ∂μ_S := by
-    refine integral_mono_ae (integrable_const c₀) hf_int ?_
-    rw [show μ_S = (μHE[n - m]).restrict (implicitManifold ξ) from surfaceMeasure_def _ _ _]
-    refine (ae_restrict_iff' hM_meas).mpr (Filter.Eventually.of_forall fun q hq ↦ ?_)
-    exact div_le_div₀ (Real.exp_pos _).le (Real.exp_le_exp.mpr (neg_le_neg (hq_max hq)))
-      (Real.sqrt_pos.mpr (det_gramMatrix_pos_of_mem hξ hq)) (Real.sqrt_le_sqrt (hG q hq).2)
-  have hpos_const : 0 < ∫ _q, c₀ ∂μ_S := by
-    rw [integral_const, smul_eq_mul, measureReal_def]
-    exact mul_pos (ENNReal.toReal_pos (surfaceMeasure_univ_pos hξ hM).ne'
-      (surfaceMeasure_univ_lt_top hξ hM_comp).ne)
-      (div_pos (Real.exp_pos _) (Real.sqrt_pos.mpr hc_max))
-  exact mul_pos (Real.rpow_pos_of_pos Real.pi_pos _) (lt_of_lt_of_le hpos_const hconst_le)
+  have hf_int : Integrable (fun q ↦ Real.exp (-V q) / Real.sqrt (gramMatrix ξ q).det) μ_S :=
+    integrable_relaxedLimitWeight_real hξ hsurf hV.smooth.continuous
+  have hf_pos : 0 < ∫ q, Real.exp (-V q) / Real.sqrt (gramMatrix ξ q).det ∂μ_S := by
+    rw [integral_pos_iff_support_of_nonneg
+      (fun _ ↦ div_nonneg (Real.exp_pos _).le (Real.sqrt_nonneg _)) hf_int]
+    have hM_sub : implicitManifold ξ ⊆
+        Function.support (fun q ↦ Real.exp (-V q) / Real.sqrt (gramMatrix ξ q).det) :=
+      fun q hq ↦
+        (div_pos (Real.exp_pos _) (Real.sqrt_pos.mpr (det_gramMatrix_pos_of_mem hξ hq))).ne'
+    have hsurf_pos : 0 < μ_S (implicitManifold ξ) := by
+      rw [show μ_S = (μHE[n - m]).restrict (implicitManifold ξ) from surfaceMeasure_def _ _ _,
+        Measure.restrict_apply hM_meas, inter_self, ← Measure.restrict_apply_univ,
+        ← surfaceMeasure_def]
+      exact surfaceMeasure_univ_pos hξ hM
+    exact lt_of_lt_of_le hsurf_pos (measure_mono hM_sub)
+  exact mul_pos (Real.rpow_pos_of_pos Real.pi_pos _) hf_pos
 
-lemma relaxedNormalizer_bounds_of_isCompact
+lemma relaxedNormalizer_bounds
     {V : EuclideanSpace ℝ (Fin n) → ℝ}
     {ξ : EuclideanSpace ℝ (Fin n) → EuclideanSpace ℝ (Fin m)}
-    (hξ : ConstraintAssumptions ξ) (hM : (implicitManifold ξ).Nonempty)
-    (hM_comp : IsCompact (implicitManifold ξ)) (hV : PotentialAssumptions V)
-    (hcoer : ExteriorCoercive ξ) :
+    (hξ : ConstraintAssumptions ξ) (hamb : AmbientHessianAssumptions ξ)
+    (hM : (implicitManifold ξ).Nonempty) (hV : PotentialAssumptions V)
+    (hsurf : TubularSurfaceAssumptions V ξ) (hcoer : ExteriorCoercive ξ) :
     ∃ ε₀ c₁ c₂ : ℝ, 0 < ε₀ ∧ 0 < c₁ ∧ c₁ ≤ c₂ ∧
       ∀ ε ∈ Ioc 0 ε₀,
         c₁ * ε ^ ((m : ℝ) / 2) ≤ relaxedNormalizer V ξ ε ∧
         relaxedNormalizer V ξ ε ≤ c₂ * ε ^ ((m : ℝ) / 2) := by
-  obtain ⟨hlim, hL_pos⟩ := tendsto_relaxedNormalizer_div_rpow hξ hM hM_comp hV hcoer
+  obtain ⟨hlim, hL_pos⟩ := tendsto_relaxedNormalizer_div_rpow hξ hamb hM hV hsurf hcoer
   set L := Real.pi ^ ((m : ℝ) / 2) *
     ∫ q, Real.exp (-V q) / Real.sqrt (gramMatrix ξ q).det
       ∂(surfaceMeasure n m (implicitManifold ξ))
@@ -1035,6 +1183,19 @@ lemma relaxedNormalizer_bounds_of_isCompact
   obtain ⟨hlo, hhi⟩ := hIoo ⟨hε.1, hε.2.trans_lt (half_lt_self hδ)⟩
   have hpow : 0 < ε ^ ((m : ℝ) / 2) := Real.rpow_pos_of_pos hε.1 _
   exact ⟨(le_div_iff₀ hpow).mp hlo.le, (div_le_iff₀ hpow).mp hhi.le⟩
+
+lemma relaxedNormalizer_bounds_of_isCompact
+    {V : EuclideanSpace ℝ (Fin n) → ℝ}
+    {ξ : EuclideanSpace ℝ (Fin n) → EuclideanSpace ℝ (Fin m)}
+    (hξ : ConstraintAssumptions ξ) (hM : (implicitManifold ξ).Nonempty)
+    (hM_comp : IsCompact (implicitManifold ξ)) (hV : PotentialAssumptions V)
+    (hcoer : ExteriorCoercive ξ) :
+    ∃ ε₀ c₁ c₂ : ℝ, 0 < ε₀ ∧ 0 < c₁ ∧ c₁ ≤ c₂ ∧
+      ∀ ε ∈ Ioc 0 ε₀,
+        c₁ * ε ^ ((m : ℝ) / 2) ≤ relaxedNormalizer V ξ ε ∧
+        relaxedNormalizer V ξ ε ≤ c₂ * ε ^ ((m : ℝ) / 2) :=
+  relaxedNormalizer_bounds hξ (ambientHessianAssumptions_of_isCompact hξ hM hM_comp) hM hV
+    (tubularSurfaceAssumptions_of_isCompact hξ hM hM_comp hV.smooth.continuous) hcoer
 
 end LaplaceNormalAsymptotics
 

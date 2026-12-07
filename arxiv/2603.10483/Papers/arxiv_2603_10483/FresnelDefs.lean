@@ -14,6 +14,7 @@ module
 public import Mathlib.Analysis.InnerProductSpace.Dual
 public import Mathlib.MeasureTheory.Integral.Bochner.Basic
 public import Papers.arxiv_2603_10483.Defs
+public import Papers.arxiv_2603_10483.SnellLaw
 public import Papers.arxiv_2603_10483.SphereRegularity
 
 /-!
@@ -56,13 +57,13 @@ Field Refraction Problem With Loss of Energy in Negative Refractive Index Materi
 
 ## Source correspondence
 
-* `\label{4.9}`, `\label{4.10}`, `\label{4.11}`, `\label{rem4.1}`, `\label{rem4.2}`:
+* `(4.9)`, `(4.10)`, `(4.11)`, `Remark 4.1`, `Remark 4.2`:
   `fresnelReflectionCoeff`, `fresnelTransmissionCoeff`, `fresnelP`, `fresnelQ`, `fresnelPsi`,
   `refractorUnitNormal`, `refractedRayDir`, `refractorReflection`, `refractorTransmission`.
-* `\label{5.1}`, `\label{def5.1}`, `\label{5.2}`, `\label{def5.2}`:
+* `(5.1)`, `Definition 5.1`, `(5.2)`, `Definition 5.2`:
   `refractorMeasureValLtNegOne`, `refractorMeasureValGtNegOne`, `IsWeakSolutionLtNegOne`,
   `IsWeakSolutionGtNegOne`.
-* `\label{6.2}`, `\label{rem6.1}`, `\label{6.9}`, `\label{rem6.2}`, `\label{def6.1}`:
+* `(6.2)`, `Remark 6.1`, `(6.9)`, `Remark 6.2`, `Definition 6.1`:
   `discreteRefractorProfileLtNegOne`, `discreteRefractorProfileGtNegOne`,
   `semiHyperboloidProfile`, `semiHyperboloid`, `IsNearFieldRefractorEqNegOne`.
 -/
@@ -140,7 +141,6 @@ theorem isSupportingSemiHyperboloid_def {n : ℕ}
         ρ x₀ = semiHyperboloidProfile (x₀ : EuclideanSpace ℝ (Fin n)) P b := by
   rw [IsSupportingSemiHyperboloid]
 
-@[simp]
 theorem isSupportingSemiHyperboloid_iff {n : ℕ}
     {Ω : Set (Metric.sphere (0 : EuclideanSpace ℝ (Fin n)) 1)}
     {ρ : Metric.sphere (0 : EuclideanSpace ℝ (Fin n)) 1 → ℝ}

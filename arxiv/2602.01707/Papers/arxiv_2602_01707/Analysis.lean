@@ -24,9 +24,9 @@ import Mathlib.Topology.Algebra.Polynomial
 
 Formalizes Section 4 of K. R. Tyada, *Curvature Preserving Fractal Interpolation
 Functions: A Hybrid Geometric Approach* (`arXiv:2602.01707v1`), under standard Lean axioms:
-- Theorem 4.1: `uniform_bound_of_functional_eq`, `cpCubicFIF_uniform_bound`,
+- Theorem 2 (lines 182--195): `uniform_bound_of_functional_eq`, `cpCubicFIF_uniform_bound`,
   `cpCubicFIF_tendsto_spline_uniformly`, and `not_tendsto_spline_paperTheorem41_counterexample`.
-- Theorem 4.2: `paper_second_deriv_functional_eq`,
+- Theorem 3 (lines 199--230): `paper_second_deriv_functional_eq`,
   `paper_iteratedDerivWithin_two_functional_eq`, `abs_rpow_neg_three_halves_sub_le`,
   `abs_signedCurvature_sub_le`, `abs_unsignedCurvature_sub_le`,
   `cpCubicFIF_deriv_uniform_bound`, `cpCubicFIF_second_deriv_uniform_bound`,
@@ -131,7 +131,7 @@ theorem cpCubicFIF_uniform_bound {x : Fin (M + 1) → ℝ} (hx : StrictMono x)
       (Nat.succ_le_of_lt (NeZero.pos M)) hx y df₀ dfN).continuous.continuousOn
     (fun s _ ht ↦ cpCubicFIF_fifSubMap_eq hx y df₀ dfN hlam s ht) hD₀
 
-/-- **Theorem 4.1 (`\label{theorem3}`, Uniform Convergence as $\max_s |\lambda_s| \to 0$)**:
+/-- **Theorem 2 (Uniform Convergence as $\max_s |\lambda_s| \to 0$, lines 182--195)**:
 `cpCubicFIF` converges uniformly to `clampedCubicSpline` on $[x_0, x_M]$ as
 $\max_s |\lambda_s| \to 0$. -/
 theorem cpCubicFIF_tendsto_spline_uniformly {x : Fin (M + 1) → ℝ} (hx : StrictMono x)
@@ -167,11 +167,11 @@ private lemma rbMaxScale_le_of_forall_abs_le {ι : Type*} [Finite ι]
   exact Subtype.coe_le_coe.mpr (Finset.sup_le (α := ℝ≥0) fun i _ ↦
     (Subtype.mk_le_mk.mpr (h i) : (⟨|α i|, abs_nonneg (α i)⟩ : ℝ≥0) ≤ ⟨bound, hb⟩))
 
-/-- **Theorem 4.1 Counterexample**: on $[0, 2]$ with $M = 2$ ($2 \le M$,
+/-- **Theorem 2 Counterexample**: on $[0, 2]$ with $M = 2$ ($2 \le M$,
 strictly contractive $a_0 = a_1 = 1/2 < 1$), $x = (0, 1, 2)$, $y = (0, 0, 0)$, and clamped cubic
 spline $S(t) = t(t - 1)(t - 2)$ (`clampedCubicSpline x y 2 2`), every contractive
 $\lambda \in (-1, 1)^2$ admits a continuous interpolating solution $F_\lambda$ to the literal
-Theorem 4.1 functional equation (`F (L_s t) = lam s * F t + S t + paperCorrectionDelta ...`), yet
+Theorem 2 functional equation (`F (L_s t) = lam s * F t + S t + paperCorrectionDelta ...`), yet
 every solution satisfies $|F(1/2) - S(1/2)| = 3/8$, refuting uniform convergence as
 $\max_s |\lambda_s| \to 0$ even under all standing contraction and interpolation hypotheses. -/
 theorem not_tendsto_spline_paperTheorem41_counterexample :
@@ -341,7 +341,7 @@ theorem paper_second_deriv_functional_eq (x y : Fin (M + 1) → ℝ) (lam : Fin 
 
 /-- Domain-restricted $C^2(I)$ chain-rule second-derivative functional equation
 $D_I^2 F(L_s(t)) a_s^2 = \lambda_s D_I^2 F(t) + (2 - \lambda_s) D_I^2 S(t)$ on $I = [x_0, x_M]$
-(Theorem 4.2, lines 200 and 214). -/
+(Theorem 3, lines 200 and 214). -/
 theorem paper_iteratedDerivWithin_two_functional_eq {x : Fin (M + 1) → ℝ} (hx : StrictMono x)
     (y : Fin (M + 1) → ℝ) (lam : Fin M → ℝ) (s : Fin M) {F S : ℝ → ℝ}
     (hF : ContDiffOn ℝ 2 F (Icc (x 0) (x (Fin.last M))))
@@ -584,7 +584,7 @@ private lemma div_one_sub_le_two_mul {r b D : ℝ} (hb0 : 0 ≤ b) (hrb : r ≤ 
   (div_le_div₀ (by positivity) (mul_le_mul_of_nonneg_right hrb hD)
     (by norm_num : (0 : ℝ) < 1 / 2) (by linarith)).trans_eq (by ring)
 
-/-- **Theorem 4.2 (`\label{theorem4}`, Curvature-Constrained Scaling Factor Bound)**:
+/-- **Theorem 3 (Curvature-Constrained Scaling Factor Bound, lines 199--202)**:
 choosing $|\lambda_s| \le \min\bigl(\frac{a_{\min}^2}{2},
 \frac{\varepsilon a_{\min}^2}{2(D_2 + \frac{3}{2} C a_{\min} D_1 + 1)}\bigr)$ guarantees
 $F_\lambda \in C^2(I)$ and $|\kappa_{F_\lambda}(t) - \kappa_S(t)| \le \varepsilon$,
@@ -678,7 +678,7 @@ theorem cpCubicFIF_curvature_constrained_scaling_bound {x : Fin (M + 1) → ℝ}
   exact ⟨(abs_signedCurvature_sub_le I F S t).trans hcomb,
     (abs_unsignedCurvature_sub_le I F S t).trans hcomb⟩
 
-/-- Existential form of **Theorem 4.2**: for every $\varepsilon > 0$, there
+/-- Existential form of **Theorem 3**: for every $\varepsilon > 0$, there
 exists $\delta > 0$ such that $|\lambda_s| < \delta$ guarantees $F_\lambda \in C^2([x_0, x_M])$ and
 $|\kappa_{F_\lambda}(t) - \kappa_S(t)| \le \varepsilon$,
 $||\kappa_{F_\lambda}(t)| - |\kappa_S(t)|| \le \varepsilon$ uniformly on $[x_0, x_M]$. -/
@@ -775,7 +775,7 @@ private lemma contDiff_two_and_iteratedDerivWithin_Icc {f f' f'' : ℝ → ℝ}
     iteratedDeriv_succ, iteratedDeriv_one,
     show deriv f = f' from funext fun z ↦ (hf z).deriv, (hf' t).deriv]
 
-/-- **Theorem 4.2 Counterexample**: for $M = 2$ on $I = [0, 2]$ with
+/-- **Theorem 3 Counterexample**: for $M = 2$ on $I = [0, 2]$ with
 $x = (0, 1, 2)$, $S(t) = t^2(2 - t)^2 \in C^2(I)$, $\lambda = (0, 0)$, and $F(u) = S(2u)$ on
 $[0, 1]$, $F(u) = S(2u - 2)$ on $(1, 2]$, we have $F \in C^2(I)$ and
 $F(L_s(t)) = \lambda_s F(t) + S(t)$ on $I$, yet

@@ -34,16 +34,16 @@ sum-type join `PreAbstractSimplicialComplex.join`.
 - `Papers.arxiv_2607_10216.simplicialJoin`: join `K ⋆ L` of two `PreAbstractSimplicialComplex`es
   over `E`, along with `simplicialJoinIsoTauCetiJoin` bridging to TauCeti's
   `PreAbstractSimplicialComplex.join K L`.
-- `Papers.arxiv_2607_10216.cone`, `cone_simplicialIso`, `cone_dim`: cone over a complex at an
+- `Papers.arxiv_2607_10216.cone`, `coneSimplicialIso`, `cone_dim`: cone over a complex at an
   apex `x`, isomorphism invariance, and dimension shift `dim K + 1`.
-- `Papers.arxiv_2607_10216.simplicialJoin_assoc`, `simplicialJoin_comm`,
-  `simplicialJoin_simplicialIso`, `simplicialJoin_bot_right`, `simplicialJoin_bot_left`:
+- `Papers.arxiv_2607_10216.simplicialJoinAssoc`, `simplicialJoinComm`,
+  `simplicialJoinSimplicialIso`, `simplicialJoinBotRight`, `simplicialJoinBotLeft`:
   isomorphism laws for the join.
 - `Papers.arxiv_2607_10216.simplicialJoin_simplicialUnion_left`,
   `simplicialJoin_simplicialUnion_right`, `simplicialJoin_simplicialInter_left`,
   `simplicialJoin_simplicialInter_right`, `simplicialJoin_subcomplex`, `dim_of_join`:
   distributivity over unions and intersections, monotonicity, and join dimension formula.
-- `Papers.arxiv_2607_10216.simplicialJoinProj`, `simplicialCoe_simplicialJoinProj`,
+- `Papers.arxiv_2607_10216.simplicialJoinProj`, `simplicialCoeSimplicialJoinProj`,
   `simplicialJoinProj_mem`, `simplicialJoinProj_mem_vertices`: projection of a join onto `E` and
   its coercion certificate under disjoint vertex sets.
 - `Papers.arxiv_2607_10216.simplicialJoin_link`, `simplicialJoin_starComplement_left`:
@@ -52,10 +52,10 @@ sum-type join `PreAbstractSimplicialComplex.join`.
 ## Source correspondence
 
 - `main.tex`, `arXiv:2607.10216v1` (lines 445–591):
-  - Lines 450–470 (`Cones`): `cone`, `cone_simplicialIso`, `cone_dim`.
+  - Lines 450–470 (`Cones`): `cone`, `coneSimplicialIso`, `cone_dim`.
   - Lines 485–503 (`Disjoint Unions & Joins`): `faceDisjointUnion`, `simplicialJoin`.
-  - Lines 507–555: `simplicialJoin_assoc`, `simplicialJoin_comm`, `simplicialJoin_simplicialIso`,
-    `simplicialJoin_bot_right`, `simplicialJoin_bot_left`, `simplicialJoin_simplicialUnion_left`,
+  - Lines 507–555: `simplicialJoinAssoc`, `simplicialJoinComm`, `simplicialJoinSimplicialIso`,
+    `simplicialJoinBotRight`, `simplicialJoinBotLeft`, `simplicialJoin_simplicialUnion_left`,
     `simplicialJoin_simplicialUnion_right`, `simplicialJoin_simplicialInter_left`,
     `simplicialJoin_simplicialInter_right`, `simplicialJoin_subcomplex`, `dim_of_join`.
   - Lines 560–591: `simplicialJoinProj`, `simplicialJoinProj_mem`,
@@ -63,12 +63,21 @@ sum-type join `PreAbstractSimplicialComplex.join`.
 
 ## Formalization Notes
 
-- `main.tex` line 531 prints $K \star (L \cup Z) = (K \star Z) \cup (L \star Z)$ instead of
-  $(K \star L) \cup (K \star Z)$; formalized here with the true right-hand side as
+- `cone`, `coneSimplicialIso`, and `cone_dim` (Proposition 2.18, `main.tex:450-470`) omit the
+  redundant fresh-apex assumptions `x ∉ K.vertices` and `y ∉ L.vertices`, and `cone_dim` /
+  `dim_of_join` (Proposition 2.26, `main.tex:552`) use `K.faces.Finite` (and `L.faces.Finite`)
+  instead of `[Fintype K.faces]`.
+- `simplicialJoinAssoc` (Proposition 2.20, `main.tex:507-515`) takes coercions of domain type
+  `E × 𝕜 → E` rather than `main.tex:509`'s prose typo `E → E`.
+- Proposition 2.23 (`main.tex:531`) prints `K ⋆ (L ∪ Z) = (K ⋆ Z) ∪ (L ⋆ Z)` instead of
+  `(K ⋆ L) ∪ (K ⋆ Z)`; formalized here with the true right-hand side as
   `simplicialJoin_simplicialUnion_right`.
-- `main.tex` line 538 prints $K \star (L \cap Z) = (K \star Z) \cap (L \star Z)$ instead of
-  $(K \star L) \cap (K \star Z)$; formalized here with the true right-hand side as
+- Proposition 2.24 (`main.tex:538`) prints `K ⋆ (L ∩ Z) = (K ⋆ Z) ∩ (L ⋆ Z)` instead of
+  `(K ⋆ L) ∩ (K ⋆ Z)`; formalized here with the true right-hand side as
   `simplicialJoin_simplicialInter_right`.
+- `simplicialJoin_link` (Proposition 2.29, `main.tex:581`) makes explicit `s = ∅ ∨ s ∈ K` and
+  `t = ∅ ∨ t ∈ L`; `simplicialJoin_starComplement_left` (Proposition 2.30, `main.tex:587`) makes
+  explicit `s.Nonempty`.
 -/
 
 public section
@@ -586,13 +595,13 @@ private def tauCetiJoinAssoc {E : Type*} [DecidableEq E]
   right_inv _ := Equiv.apply_symm_apply (Equiv.sumAssoc E E E) _
 
 /-- Commutativity of the simplicial join up to simplicial isomorphism. -/
-def simplicialJoin_comm {E : Type*} [DecidableEq E] (K L : PreAbstractSimplicialComplex E) :
+def simplicialJoinComm {E : Type*} [DecidableEq E] (K L : PreAbstractSimplicialComplex E) :
     SimplicialIso (simplicialJoin 𝕜 K L) (simplicialJoin 𝕜 L K) :=
   (simplicialJoinIsoTauCetiJoin 𝕜 K L).trans
     ((swapJoin K L).trans (simplicialJoinIsoTauCetiJoin 𝕜 L K).symm)
 
 /-- Simplicial joins preserve simplicial isomorphism type in both factors. -/
-def simplicialJoin_simplicialIso {E F : Type*} [DecidableEq E] [DecidableEq F]
+def simplicialJoinSimplicialIso {E F : Type*} [DecidableEq E] [DecidableEq F]
     {K Z : PreAbstractSimplicialComplex E} {L W : PreAbstractSimplicialComplex F}
     (e₁ : SimplicialIso K L) (e₂ : SimplicialIso Z W) :
     SimplicialIso (simplicialJoin 𝕜 K Z) (simplicialJoin 𝕜 L W) :=
@@ -600,7 +609,7 @@ def simplicialJoin_simplicialIso {E F : Type*} [DecidableEq E] [DecidableEq F]
     ((tauCetiJoin_simplicialIso e₁ e₂).trans (simplicialJoinIsoTauCetiJoin 𝕜 L W).symm)
 
 /-- The empty complex is a right identity for the simplicial join up to isomorphism. -/
-def simplicialJoin_bot_right {E : Type*} [DecidableEq E]
+def simplicialJoinBotRight {E : Type*} [DecidableEq E]
     (K : PreAbstractSimplicialComplex E) :
     SimplicialIso (simplicialJoin 𝕜 K ⊥) K where
   toFun :=
@@ -632,14 +641,14 @@ def simplicialJoin_bot_right {E : Type*} [DecidableEq E]
   right_inv _ := rfl
 
 /-- The empty complex is a left identity for the simplicial join up to isomorphism. -/
-def simplicialJoin_bot_left {E : Type*} [DecidableEq E]
+def simplicialJoinBotLeft {E : Type*} [DecidableEq E]
     (K : PreAbstractSimplicialComplex E) :
     SimplicialIso (simplicialJoin 𝕜 ⊥ K) K :=
-  (simplicialJoin_comm 𝕜 ⊥ K).trans (simplicialJoin_bot_right 𝕜 K)
+  (simplicialJoinComm 𝕜 ⊥ K).trans (simplicialJoinBotRight 𝕜 K)
 
 /-- Associativity of the simplicial join up to vertex-coerced simplicial isomorphism, without
 requiring `Nonempty E`. -/
-noncomputable def simplicialJoin_assoc {E : Type*} [DecidableEq E]
+noncomputable def simplicialJoinAssoc {E : Type*} [DecidableEq E]
     {K L Z : PreAbstractSimplicialComplex E}
     (φ : SimplicialCoe (simplicialJoin 𝕜 K L) E)
     (ψ : SimplicialCoe (simplicialJoin 𝕜 L Z) E) :
@@ -851,11 +860,11 @@ private def simplex_singleton_simplicialIso {E F : Type*} [DecidableEq E] [Decid
 
 /-- Cones preserve simplicial isomorphism type (generalizing the source's fresh-apex
 assumptions). -/
-def cone_simplicialIso {E F : Type*} [DecidableEq E] [DecidableEq F]
+def coneSimplicialIso {E F : Type*} [DecidableEq E] [DecidableEq F]
     {K : PreAbstractSimplicialComplex E} {L : PreAbstractSimplicialComplex F}
     (e : SimplicialIso K L) (x : E) (y : F) :
     SimplicialIso (cone 𝕜 K x) (cone 𝕜 L y) :=
-  simplicialJoin_simplicialIso 𝕜 (simplex_singleton_simplicialIso x y) e
+  simplicialJoinSimplicialIso 𝕜 (simplex_singleton_simplicialIso x y) e
 
 /-- Taking the cone increases the dimension of a finite simplicial complex by `1` (generalizing the
 source's fresh-apex assumption). -/
@@ -881,7 +890,7 @@ lemma simplicialJoinProj_def (K L : PreAbstractSimplicialComplex E) :
 
 /-- When `K` and `L` have disjoint vertex sets, `Prod.fst` is a `SimplicialCoe` on
 `simplicialJoin 𝕜 K L`. -/
-def simplicialCoe_simplicialJoinProj {K L : PreAbstractSimplicialComplex E}
+def simplicialCoeSimplicialJoinProj {K L : PreAbstractSimplicialComplex E}
     (hdisj : Disjoint (K.vertices) (L.vertices)) :
     SimplicialCoe (simplicialJoin 𝕜 K L) E where
   coe := Prod.fst
@@ -896,13 +905,13 @@ def simplicialCoe_simplicialJoinProj {K L : PreAbstractSimplicialComplex E}
 @[simp]
 theorem coe_simplicialCoe_simplicialJoinProj {K L : PreAbstractSimplicialComplex E}
     (hdisj : Disjoint (K.vertices) (L.vertices)) :
-    (simplicialCoe_simplicialJoinProj 𝕜 hdisj).coe = Prod.fst := by
+    (simplicialCoeSimplicialJoinProj 𝕜 hdisj).coe = Prod.fst := by
   rfl
 
 @[simp]
 theorem image_simplicialCoe_simplicialJoinProj {K L : PreAbstractSimplicialComplex E}
     (hdisj : Disjoint (K.vertices) (L.vertices)) :
-    (simplicialCoe_simplicialJoinProj 𝕜 hdisj).image = simplicialJoinProj 𝕜 K L := by
+    (simplicialCoeSimplicialJoinProj 𝕜 hdisj).image = simplicialJoinProj 𝕜 K L := by
   rw [SimplicialCoe.image_def, coe_simplicialCoe_simplicialJoinProj, simplicialJoinProj_def]
 
 @[simp, grind =]

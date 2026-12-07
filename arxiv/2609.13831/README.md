@@ -1,5 +1,7 @@
 # Formalization of *A Bound Below 2.8 for Tuza's Conjecture* (`arXiv:2609.13831`)
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Formalization in Lean 4 of Sichen Wang, *A Bound Below 2.8 for Tuza's Conjecture* (`arXiv:2609.13831`), proving that every finite simple graph $G$ satisfies
 $$\tau(G) \le \frac{165}{59}\nu(G),$$
 where $\nu(G)$ (`SimpleGraph.maxEdgeDisjointTriangles`) is the maximum size of a family of pairwise edge-disjoint triangles in $G$ and $\tau(G)$ (`SimpleGraph.minTriangleTransversal`) is the minimum size of an edge set meeting every triangle of $G$.
@@ -23,7 +25,7 @@ Every definition, lemma, inequality, theorem, and remark in the compiled LaTeX s
 - **Title**: *A Bound Below 2.8 for Tuza's Conjecture*
 - **Author(s)**: Sichen Wang
 - **Copyright**: Copyright © 2026 Sichen Wang (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2609.13831 (`arXiv:2609.13831`); arXiv math.CO (2026)
+- **Source**: https://arxiv.org/abs/2609.13831 (`arXiv:2609.13831v1`); arXiv math.CO (2026)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` is an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.

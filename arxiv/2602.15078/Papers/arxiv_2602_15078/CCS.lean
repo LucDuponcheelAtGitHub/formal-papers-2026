@@ -13,13 +13,14 @@ module
 
 public import Mathlib.Data.List.Sigma
 public import Papers.arxiv_2602_15078.Abstractions
+import Cslib.Foundations.Data.HasFresh
 
 /-!
-# CCS and Locally Nameless Binding Metatheory (`arXiv:2602.15078`, Sections 5.1.2–5.2)
+# CCS and Locally Nameless Binding Metatheory (`arXiv:2602.15078v2`, Sections 5.1.2–5.2)
 
 This module formalizes Sections 5.1.2 and 5.2 of Christopher Henson and Fabrizio Montesi,
 *"Computer Science as Infrastructure: the Spine of the Lean Computer Science Library (CSLib)"*
-(`arXiv:2602.15078`), under standard Lean axioms:
+(`arXiv:2602.15078v2`), under standard Lean axioms:
 
 1. **Calculus of Communicating Systems (Section 5.1.2)**:
    - `Act`: CCS transition labels (`tau`, `input a`, `output a`) with complementarity predicate
@@ -43,9 +44,10 @@ This module formalizes Sections 5.1.2 and 5.2 of Christopher Henson and Fabrizio
    - `TypingContext`: locally nameless typing contexts defined as `List (Sigma fun _ : Var ↦ Ty)`,
      reusing `Mathlib.Data.List.Sigma` (`List.keys`, `List.NodupKeys`, `List.dlookup`) with scoped
      `@[grind]` rules and fresh-variable selection via `HasFresh`.
-   - `freeUnion`: finite-set assembly of free variables from individual variables and finite
-     variable sets (modeling the output of the `free_union` term elaborator), together with the
-     concrete listing example `freeUnion_example_eq` and freshness specifications.
+   - `freeUnion` and `free_union`: finite-set assembly of free variables from individual
+     variables and finite variable sets, together with the `free_union` term elaborator from
+     `Cslib.Foundations.Data.HasFresh` (`free_union_example_eq`, `fresh_free_union_example_spec`,
+     `freeUnion_example_eq`, `fresh_freeUnion_example_spec`).
    - `STLC`: locally nameless simply typed $\lambda$-calculus (`STLC.Ty`, `STLC.Term`,
      free-variable collection `STLC.Term.fv`, variable opening `STLC.Term.openRec` /
      `STLC.Term.openVar`, local closure `STLC.IsLC`, small-step $\beta$-reduction
@@ -63,24 +65,28 @@ This module formalizes Sections 5.1.2 and 5.2 of Christopher Henson and Fabrizio
   `Papers.arxiv_2602_15078.CCS.res_choice_distrib`: behavioural laws of CCS.
 - `Papers.arxiv_2602_15078.bisimilarityCongruence`: `Congruence` instance for CCS bisimilarity.
 - `Papers.arxiv_2602_15078.TypingContext`: locally nameless typing contexts via `List.Sigma`.
-- `Papers.arxiv_2602_15078.freeUnion`: free-variable finite-set union assembly.
+- `Papers.arxiv_2602_15078.freeUnion` / `Papers.arxiv_2602_15078.free_union_example_eq`:
+  free-variable finite-set union assembly and `free_union` term-elaboration verification.
 - `Papers.arxiv_2602_15078.STLC.HasType`: locally nameless typing judgment for STLC.
 
 ## Source correspondence
 
-- Section 5.1.2, lines 297–305: `Act`, `Process`, `Context`, `instHasContextProcess`,
-  `Context.complete`.
-- Section 5.1.2, lines 307–311: `CCS.Tr`, `lts`, behavioural laws of CCS,
-  `CCS.Bisimilarity.context_fill`, `bisimilarityCongruence`.
-- Section 5.2.1, lines 317–320: `TypingContext`, reuse of `Mathlib.Data.List.Sigma`, and scoped
-  `grind` and `HasFresh` lemmas.
-- Section 5.2.2, lines 321–333: `freeUnion`, `freeUnion_example_eq`, `fresh_freeUnion_example_spec`,
-  and locally nameless `STLC` metatheory.
+- Section 5.1.2 (`example.tex:210–218`): `Act`, `Process`, `Context`, `instHasContextProcess`,
+  `Context.complete` (`example.tex:216–217`).
+- Section 5.1.2 (`example.tex:220–224`): `CCS.Tr`, `lts`, behavioural laws of CCS,
+  `CCS.Bisimilarity.context_fill`, `bisimilarityCongruence` (`example.tex:222–223`).
+- Section 5.2.1 (`example.tex:230–233`): `TypingContext`, reuse of `Mathlib.Data.List.Sigma`, and
+  scoped `grind` and `HasFresh` lemmas.
+- Section 5.2.2 (`example.tex:228, 234–246`): `free_union` term elaborator
+  (`free_union_example_eq`, `fresh_free_union_example_spec`), `freeUnion` (`freeUnion_example_eq`,
+  `fresh_freeUnion_example_spec`, `example.tex:242–245`), and locally nameless `STLC` metatheory.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2602_15078
+
+open scoped Papers.arxiv_2602_15078
 
 universe u v
 
@@ -101,7 +107,7 @@ variable {Name : Type u}
 
 /-- Two CCS actions are complementary (`IsCo`) if one is an input on a channel `a` and the other is
 an output on the same channel `a`. -/
-def IsCo : Act Name → Act Name → Prop
+@[expose] def IsCo : Act Name → Act Name → Prop
   | .input a, .output b => a = b
   | .output a, .input b => a = b
   | _, _ => False
@@ -135,7 +141,7 @@ theorem IsCo.symm {μ₁ μ₂ : Act Name} (h : IsCo μ₁ μ₂) : IsCo μ₂ �
   cases μ₁ <;> cases μ₂ <;> first | exact Eq.symm h | exact False.elim h
 
 /-- `Act.Mentions a μ` holds when the action `μ` is an input or output on channel `a`. -/
-def Mentions (a : Name) : Act Name → Prop
+@[expose] def Mentions (a : Name) : Act Name → Prop
   | .tau => False
   | .input b => a = b
   | .output b => a = b
@@ -181,7 +187,7 @@ namespace Context
 variable {Name Constant : Type u}
 
 /-- Fills the hole of a CCS process context `c` with a process `p`. -/
-def fill : Context Name Constant → Process Name Constant → Process Name Constant
+@[expose] def fill : Context Name Constant → Process Name Constant → Process Name Constant
   | .hole, p => p
   | .prefix μ c, p => .prefix μ (c.fill p)
   | .choiceLeft c q, p => .choice (c.fill p) q
@@ -193,7 +199,7 @@ def fill : Context Name Constant → Process Name Constant → Process Name Cons
 end Context
 
 /-- Canonical `HasContext` instance for CCS processes. -/
-instance instHasContextProcess {Name Constant : Type u} :
+scoped instance instHasContextProcess {Name Constant : Type u} :
     HasContext (Process Name Constant) where
   Context := Context Name Constant
   fill := Context.fill
@@ -297,9 +303,9 @@ inductive Tr (defs : Constant → Process Name Constant) :
 end CCS
 
 /-- The labelled transition system of CCS processes for a constant definition environment `defs`. -/
-def lts {Name Constant : Type u} (defs : Constant → Process Name Constant) :
+@[expose] def lts {Name Constant : Type u} (defs : Constant → Process Name Constant) :
     LTS (Process Name Constant) (Act Name) :=
-  ⟨CCS.Tr defs⟩
+  ⟨{p | CCS.Tr defs p.1 p.2.1 p.2.2}⟩
 
 @[simp, grind =]
 theorem lts_tr_iff {Name Constant : Type u} (defs : Constant → Process Name Constant)
@@ -348,7 +354,7 @@ theorem tr_const_iff (k : Constant) (μ : Act Name) (p' : Process Name Constant)
     | const hk => exact hk
   · exact Tr.const
 
-@[simp, grind =]
+@[grind =]
 theorem tr_res_iff (a : Name) (p r : Process Name Constant) (μ : Act Name) :
     Tr d (.res a p) μ r ↔ ∃ p', ¬ Act.Mentions a μ ∧ Tr d p μ p' ∧ r = .res a p' := by
   constructor
@@ -439,6 +445,7 @@ theorem par_nil_right (p : Process Name Constant) :
   rintro _ y rfl
   constructor
   · intro μ s₁' htr
+    rw [lts_tr_iff] at htr
     cases htr with
     | parLeft hy => exact ⟨_, hy, rfl⟩
     | parRight hnil => cases hnil
@@ -621,9 +628,11 @@ theorem «prefix» (μ : Act Name) {p₁ p₂ : Process Name Constant}
       exact ⟨x', hx, Or.inl hbis'⟩
   · constructor
     · intro ν x' hx
+      rw [lts_tr_iff] at hx
       cases hx
       exact ⟨p₂, Tr.prefix μ p₂, Or.inl h⟩
     · intro ν y' hy
+      rw [lts_tr_iff] at hy
       cases hy
       exact ⟨p₁, Tr.prefix μ p₁, Or.inl h⟩
 
@@ -673,6 +682,7 @@ theorem par_left {p₁ p₂ : Process Name Constant} (q : Process Name Constant)
   rintro _ _ ⟨p₁', p₂', q', hbis, rfl, rfl⟩
   constructor
   · intro μ x' hx
+    rw [lts_tr_iff] at hx
     cases hx with
     | parLeft hp₁ =>
       rcases hbis.step_left hp₁ with ⟨p₂'', hp₂, hbis'⟩
@@ -683,6 +693,7 @@ theorem par_left {p₁ p₂ : Process Name Constant} (q : Process Name Constant)
       rcases hbis.step_left hp₁ with ⟨p₂'', hp₂, hbis'⟩
       exact ⟨.par p₂'' _, Tr.comm hco hp₂ hq, _, p₂'', _, hbis', rfl, rfl⟩
   · intro μ y' hy
+    rw [lts_tr_iff] at hy
     cases hy with
     | parLeft hp₂ =>
       rcases hbis.step_right hp₂ with ⟨p₁'', hp₁, hbis'⟩
@@ -709,11 +720,13 @@ theorem res (a : Name) {p₁ p₂ : Process Name Constant}
   rintro _ _ ⟨p₁', p₂', hbis, rfl, rfl⟩
   constructor
   · intro μ x' hx
+    rw [lts_tr_iff] at hx
     cases hx with
     | res hnot hp₁ =>
       rcases hbis.step_left hp₁ with ⟨p₂'', hp₂, hbis'⟩
       exact ⟨.res a p₂'', Tr.res hnot hp₂, _, p₂'', hbis', rfl, rfl⟩
   · intro μ y' hy
+    rw [lts_tr_iff] at hy
     cases hy with
     | res hnot hp₂ =>
       rcases hbis.step_right hp₂ with ⟨p₁'', hp₁, hbis'⟩
@@ -750,7 +763,7 @@ end CCS
 
 /-- Strong bisimilarity is a congruence for CCS processes under arbitrary process contexts,
 regardless of the concrete definitions `d` of process constants. -/
-instance bisimilarityCongruence {Name Constant : Type u}
+scoped instance bisimilarityCongruence {Name Constant : Type u}
     {d : Constant → Process Name Constant} :
     Congruence (Process Name Constant) ((lts (defs := d)).Bisimilarity) where
   refl := (lts d).instIsEquivBisimilarity.refl
@@ -772,7 +785,7 @@ namespace TypingContext
 variable {Var : Type u} {Ty : Type v}
 
 /-- Extends a typing context `Γ` with a new binding `x : τ`. -/
-def extend (Γ : TypingContext Var Ty) (x : Var) (τ : Ty) : TypingContext Var Ty :=
+@[expose] def extend (Γ : TypingContext Var Ty) (x : Var) (τ : Ty) : TypingContext Var Ty :=
   ⟨x, τ⟩ :: Γ
 
 theorem extend_def (Γ : TypingContext Var Ty) (x : Var) (τ : Ty) :
@@ -790,7 +803,7 @@ theorem nodupKeys_extend_iff (Γ : TypingContext Var Ty) (x : Var) (τ : Ty) :
   List.nodupKeys_cons
 
 /-- The finite domain of free variables bound in a typing context `Γ`. -/
-def dom [DecidableEq Var] (Γ : TypingContext Var Ty) : Finset Var :=
+@[expose] def dom [DecidableEq Var] (Γ : TypingContext Var Ty) : Finset Var :=
   Γ.keys.toFinset
 
 theorem dom_def [DecidableEq Var] (Γ : TypingContext Var Ty) :
@@ -855,7 +868,7 @@ end TypingContext
 
 /-- Assembles a finite set of free variables from a list of individual variables `vars` and a list
 of finite variable sets `sets`, modeling the term constructed by the `free_union` elaborator. -/
-def freeUnion {α : Type u} [DecidableEq α] (vars : List α) (sets : List (Finset α)) :
+@[expose] def freeUnion {α : Type u} [DecidableEq α] (vars : List α) (sets : List (Finset α)) :
     Finset α :=
   vars.toFinset ∪ sets.foldl (· ∪ ·) ∅
 
@@ -863,7 +876,7 @@ theorem freeUnion_def {α : Type u} [DecidableEq α] (vars : List α) (sets : Li
     freeUnion vars sets = vars.toFinset ∪ sets.foldl (· ∪ ·) ∅ :=
   rfl
 
-@[simp, grind =]
+@[grind =]
 theorem mem_foldl_union_iff {α : Type u} [DecidableEq α] (sets : List (Finset α))
     (init : Finset α) (x : α) :
     x ∈ sets.foldl (· ∪ ·) init ↔ x ∈ init ∨ ∃ s ∈ sets, x ∈ s := by
@@ -881,11 +894,11 @@ theorem mem_foldl_union_iff {α : Type u} [DecidableEq α] (sets : List (Finset 
       · exact Or.inl (Or.inr hxt)
       · exact Or.inr ⟨t, ht, hxt⟩
 
-@[simp, grind =]
+@[grind =]
 theorem mem_freeUnion_iff {α : Type u} [DecidableEq α] (vars : List α)
     (sets : List (Finset α)) (x : α) :
     x ∈ freeUnion vars sets ↔ x ∈ vars ∨ ∃ s ∈ sets, x ∈ s := by
-  simp [freeUnion]
+  simp [freeUnion, mem_foldl_union_iff]
 
 theorem mem_freeUnion_of_mem_vars {α : Type u} [DecidableEq α] {vars : List α}
     {sets : List (Finset α)} {x : α} (h : x ∈ vars) :
@@ -916,7 +929,7 @@ theorem fresh_freeUnion_notMem_of_mem_sets {α : Type u} [DecidableEq α] [HasFr
 
 /-- Constant function mapping any string identifier to `{1, 2, 3} : Finset ℕ` for illustrating
 `freeUnion` elaboration. -/
-def freeUnionExampleFn (_ : String) : Finset ℕ :=
+@[expose] def freeUnionExampleFn (_ : String) : Finset ℕ :=
   {1, 2, 3}
 
 /-- Equivalence between the elaborated union expression
@@ -956,6 +969,40 @@ theorem fresh_freeUnion_example_spec (x : ℕ) (xs : Finset ℕ) (var : String) 
   · intro h
     exact hnot (mem_freeUnion_of_mem_sets (s := freeUnionExampleFn var) (by simp) h)
 
+/-- Equivalence between the `free_union [freeUnionExampleFn] ℕ` term-elaborator output in local
+context `(x : ℕ) (xs : Finset ℕ) (var : String)`, `freeUnion [x] [xs, freeUnionExampleFn var]`,
+and `insert x (xs ∪ {1, 2, 3})`. -/
+theorem free_union_example_eq (x : ℕ) (xs : Finset ℕ) (var : String) :
+    (free_union [freeUnionExampleFn] ℕ) =
+      freeUnion [x] [xs, freeUnionExampleFn var] ∧
+    (free_union [freeUnionExampleFn] ℕ) = insert x (xs ∪ {1, 2, 3}) := by
+  constructor <;>
+  · ext a
+    simp only [freeUnion, freeUnionExampleFn, Finset.empty_union, Finset.mem_union,
+      Finset.mem_singleton, Finset.mem_insert, List.toFinset_cons, List.toFinset_nil,
+      insert_empty_eq, List.foldl_cons, List.foldl_nil]
+    tauto
+
+/-- Selecting a fresh natural number outside `free_union [freeUnionExampleFn] ℕ` produces a
+variable distinct from `x`, outside `xs`, and outside `freeUnionExampleFn var`. -/
+theorem fresh_free_union_example_spec (x : ℕ) (xs : Finset ℕ) (var : String) :
+    let S := (free_union [freeUnionExampleFn] ℕ)
+    let y := HasFresh.fresh S
+    y ≠ x ∧ y ∉ xs ∧ y ∉ freeUnionExampleFn var := by
+  intro S y
+  have hnot : y ∉ S := HasFresh.fresh_notMem S
+  dsimp only [S] at hnot
+  rw [(free_union_example_eq x xs var).1] at hnot
+  refine ⟨?_, ?_, ?_⟩
+  · intro h
+    apply hnot
+    rw [h]
+    exact mem_freeUnion_of_mem_vars (by simp)
+  · intro h
+    exact hnot (mem_freeUnion_of_mem_sets (s := xs) (by simp) h)
+  · intro h
+    exact hnot (mem_freeUnion_of_mem_sets (s := freeUnionExampleFn var) (by simp) h)
+
 /-! ### Locally Nameless Simply Typed $\lambda$-Calculus (`STLC`) -/
 
 namespace STLC
@@ -982,7 +1029,7 @@ namespace Term
 variable {Var : Type u}
 
 /-- The finite set of free variables occurring in a locally nameless term. -/
-def fv [DecidableEq Var] : Term Var → Finset Var
+@[expose] def fv [DecidableEq Var] : Term Var → Finset Var
   | .bvar _ => ∅
   | .fvar x => {x}
   | .app t₁ t₂ => t₁.fv ∪ t₂.fv
@@ -1009,14 +1056,14 @@ theorem fv_lam [DecidableEq Var] (τ : Ty) (t : Term Var) :
   rfl
 
 /-- Variable opening at de Bruijn depth `k`: replaces bound variable index `k` with `u`. -/
-def openRec (k : ℕ) (u : Term Var) : Term Var → Term Var
+@[expose] def openRec (k : ℕ) (u : Term Var) : Term Var → Term Var
   | .bvar i => if i = k then u else .bvar i
   | .fvar x => .fvar x
   | .app t₁ t₂ => .app (openRec k u t₁) (openRec k u t₂)
   | .lam τ t => .lam τ (openRec (k + 1) u t)
 
 /-- Opens the outermost bound variable (index `0`) of `t` with the free variable `x`. -/
-def openVar (x : Var) (t : Term Var) : Term Var :=
+@[expose] def openVar (x : Var) (t : Term Var) : Term Var :=
   openRec 0 (.fvar x) t
 
 @[simp, grind =]
@@ -1078,8 +1125,8 @@ inductive Step {Var : Type u} : Term Var → Term Var → Prop
       IsLC t₁ → Step t₂ t₂' → Step (.app t₁ t₂) (.app t₁ t₂')
 
 /-- The abstract reduction system (`ReductionSystem`) of STLC $\beta$-reduction. -/
-def reductionSystem (Var : Type u) : ReductionSystem (Term Var) :=
-  ⟨Step⟩
+@[expose] def reductionSystem (Var : Type u) : ReductionSystem (Term Var) :=
+  ⟨{p | Step p.1 p.2}⟩
 
 /-- Locally nameless typing judgment `HasType Γ t τ` for the simply typed $\lambda$-calculus,
 using `TypingContext Var Ty` (`List.Sigma`) and cofinite quantification for $\lambda$-binders. -/
@@ -1135,7 +1182,7 @@ theorem HasType.nodupKeys {Var : Type u} [DecidableEq Var] [HasFresh Var]
     exact ((TypingContext.nodupKeys_extend_iff Γ x τ₁).mp (ih x hxL)).2
 
 /-- The identity $\lambda$-term $\lambda (x : \mathsf{base}\;0).\, x$ in locally nameless form. -/
-def idTerm (Var : Type u) : Term Var :=
+@[expose] def idTerm (Var : Type u) : Term Var :=
   .lam (.base 0) (.bvar 0)
 
 /-- The identity term `idTerm` is locally closed. -/

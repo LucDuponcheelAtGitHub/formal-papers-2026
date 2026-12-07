@@ -1,5 +1,7 @@
 # Hamilton Decompositions of the Directed 5-Torus for Odd Modulus (`arXiv:2604.27140v1`)
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Formalization in Lean 4 of SangHyun Park, *Hamilton decompositions of the directed 5-torus for odd modulus* (`arXiv:2604.27140v1`, `d5_odd.tex`), proved completely under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`).
 
 ## Main Result

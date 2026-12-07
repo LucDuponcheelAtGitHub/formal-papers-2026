@@ -1,8 +1,8 @@
 module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Yueying Lou, Youle Xu, Qichun Wang, "The
-   Maximum Nonlinearity of 8-variable Balanced Boolean Functions is 116", arXiv:2610.17897 (v1),
-   https://arxiv.org/abs/2610.17897v1. Original paper copyright (c) 2026 the author(s), licensed
+   Maximum Nonlinearity of 8-variable Balanced Boolean Functions is 116", arXiv:2610.17897 (v2),
+   https://arxiv.org/abs/2610.17897v2. Original paper copyright (c) 2026 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
    statements and proofs translated and formalized in Lean 4; no endorsement by the original
@@ -15,7 +15,7 @@ public import Papers.arxiv_2610_17897.BasisNormalization
 # Walsh Spectrum Congruences and the Associated Quadratic Form $Q$
 
 This module formalizes Subsection 3.1 (lines 135–222, Lemma 1, Proposition 1, Equation (2),
-Table 1, and spectrum counts $h_i$) of arXiv:2610.17897v1 under standard Lean axioms:
+Table 1, and spectrum counts $h_i$) of arXiv:2610.17897v2 under standard Lean axioms:
 
 * Lemma 1 (`xor_sum_mod_four`): integer XOR expansion modulo $4$,
 * Proposition 1 (`IsNormalized118Pair` and `exists_isNormalized118Pair_of_nonlinearity_118`):

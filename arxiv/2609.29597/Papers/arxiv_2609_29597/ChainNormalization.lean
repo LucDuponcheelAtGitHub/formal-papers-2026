@@ -23,7 +23,7 @@ normalization (`normalizeChain`), exactness neutrality of flat/vertical deduplic
 duration and optimal dispatch time, and uniqueness of the canonical normal form under standard Lean
 axioms for Florian Rascoussier, Romain Billot, Lina Fahed, and Christine Solnon, *KAYROS: An
 Anytime and Exact Solver for the Time-Dependent Vehicle Routing Problem with Time Windows -
-Extended Version* (`arXiv:2609.29597v2`).
+Extended Version* (`arXiv:2609.29597v3`).
 
 ## Main declarations
 
@@ -42,7 +42,7 @@ Extended Version* (`arXiv:2609.29597v2`).
 
 ## Source correspondence
 
-- `main.tex` (`arXiv:2609.29597v2`):
+- `main.tex` (`arXiv:2609.29597v3`):
   - `lemma:chains` (`app:taxonomy-proofs`): `dropTrailingVertical`, `dropRedundantCollinear`,
     `normalizeChain`, `isBreakpointChain_normalizeChain`, `selectedFun_normalizeChain`,
     `normalizeChain_eq_canonicalChain`, `normalizeChain_canonicalChain`,

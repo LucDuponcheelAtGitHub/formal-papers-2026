@@ -1,5 +1,7 @@
 # Remarks on a Liouville-Type Theorem by Chae and Wolf for Stationary Navier–Stokes Equations
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of **arXiv:2609.06013v1** (`v1.tex`), establishing the weighted $L^{9/2}(\mathbb{R}^3)$ Liouville theorem for stationary incompressible Navier–Stokes solutions in $\dot{H}^1(\mathbb{R}^3; \mathbb{R}^3)$, Galdi's unweighted $L^{9/2}$ theorem, all concrete logarithmic, iterated-logarithmic, dyadic, and positive-right-limit weight examples, the conditional implication for the open three-dimensional stationary Liouville problem, and non-vacuity and sharpness witnesses.
 
 ## Source & Attribution

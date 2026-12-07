@@ -18,7 +18,7 @@ public import Papers.arxiv_2601_07076.Preliminaries
 The `\Phi_{lsc}^\mathbb{R}`-duality map `J_\gamma`, quadratic abstract proximal operator
 `\mathrm{prox}^{\mathrm{lsc}}_{\gamma f}`, and their variational characterizations on a real inner
 product space `X`, formalizing Section 2.2 of Bednarczuk and Tran, *Primal-Dual algorithms for
-Abstract convex functions with respect to quadratic functions* (`arXiv:2601.07076v2`, lines
+Abstract convex functions with respect to quadratic functions* (`arXiv:2601.07076v1`, lines
 292–421).
 
 ## Main declarations
@@ -60,7 +60,7 @@ lines 292–421):
 
 ## Formalization Notes
 
-None in the formalized statements of Section 2.2 (`arXiv:2601.07076v2`, lines 292–421); in fact,
+None in the formalized statements of Section 2.2 (`arXiv:2601.07076v1`, lines 292–421); in fact,
 `\label{prop: lsc prox properties}` and `\label{prop: lsc prox with lsc convex}` hold without
 `IsQuadConvex f` or `dom f = dom \partial_{lsc}^\mathbb{R} f`. As a formalization note on the
 printed proof of `\label{prop: lsc prox with lsc convex}` (lines 389–418), choosing an unshifted

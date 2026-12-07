@@ -24,7 +24,7 @@ import TauCeti.Analysis.SpecialFunctions.Hyperbolic
 
 This module formalizes Sections 2, 4.2, and 5 (anharmonic QNF diagnostics and relative squeeze
 suppression) of Stephen Wiggins, "Symplectic Constraints in Quantum Reaction Dynamics:
-Squeezed-State Suppression and Candidate Width Scales" (`arXiv:2604.10625v1`).
+Squeezed-State Suppression and Candidate Width Scales" (`arXiv:2604.10625v2`).
 
 ## Main declarations
 
@@ -49,7 +49,7 @@ Squeezed-State Suppression and Candidate Width Scales" (`arXiv:2604.10625v1`).
 ## Source correspondence
 
 Compiled source: `QM_symplectic_camel_Arxiv_resubmission.tex`
-(`arXiv:2604.10625v1`):
+(`arXiv:2604.10625v2`):
 * `\label{eq:Moyal}` (L208--L220): `symplecticBidiff`, `moyalTerm`, `moyalBracket`,
   `symplecticBidiff_one_eq_poissonBracket`, `moyalBracket_bathAction`.
 * `\label{eq:QNF_symbol}` (L232--L239): `qnfWeylSymbol`, `qnfWeylSymbol_twoDof_orderTwo`.

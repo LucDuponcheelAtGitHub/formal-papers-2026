@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Yinan Hu, Esteban G. Tabak, "Constrained
-   Density Estimation via Optimal Transport", arXiv:2601.06830 (v1),
+   Density Estimation via Optimal Transport", arXiv:2601.06830 (v2),
    https://arxiv.org/abs/2601.06830. Original paper copyright (c) 2026 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -19,7 +19,7 @@ import Mathlib.Topology.Order.IntermediateValue
 # Single ReLU Constraint: Optimal Transport and KL Comparison
 
 Formalization of the single-ReLU optimal transport and Kullback–Leibler density estimation theory
-from *Constrained Density Estimation via Optimal Transport* (`arXiv:2601.06830v1`), including the
+from *Constrained Density Estimation via Optimal Transport* (`arXiv:2601.06830v2`), including the
 complete sharp classification for all nonnegative targets `0 ≤ fBar`, under standard Lean axioms.
 
 ## Main declarations
@@ -52,7 +52,7 @@ complete sharp classification for all nonnegative targets `0 ≤ fBar`, under st
 
 ## Source correspondence
 
-* `Paper_Yinan.tex` (`arXiv:2601.06830v1`):
+* `Paper_Yinan.tex` (`arXiv:2601.06830v2`):
   * Section 3.2, `func:relu_1` (lines 270–279): `reluPayoff`, `priorReluExpectation`.
   * Section 3.2, eqs. (10)–(12) (`sol:mu_kl_divergence_relu`, `eq:normalization`, `sol:lambda`,
     lines 281–303): `klSingleRelu_minimizer`, `klSingleRelu_normalization_and_constraint`.

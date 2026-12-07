@@ -14,6 +14,7 @@ public import PaperLib.InformationTheory.FDivergence.Bernoulli
 public import PaperLib.InformationTheory.FDivergence.KernelExt
 public import PaperLib.InformationTheory.KullbackLeibler.ChannelCapacity
 public import PaperLib.Probability.Decision.RiskMeasure
+public import Papers.arxiv_2601_12027.CsiszarBernoulli
 
 /-!
 # Interactive Statistical Decision-Making Setup and Functionals
@@ -50,16 +51,15 @@ probabilities `hingeBenchmarkProb` and `hingeBenchmarkProbFun`, the variational 
   excess-loss expectation `𝔼[(L - t)_+]`, and normalized benchmark probabilities.
 * `Papers.arxiv_2601_12027.cvarSublevelObj`,
   `Papers.arxiv_2601_12027.cvarKlMixtureObj`: variational `CVaR` lower-bound objectives for
-  general $f$-divergences and for Kullback–Leibler divergence with the mixture benchmark.
+  general Csiszár $f$-divergences and for Kullback–Leibler divergence with the mixture benchmark.
 * `Papers.arxiv_2601_12027.exists_interactiveFano_witness_bool`: concrete `Bool × Bool`
   non-vacuity witness with nontrivial interior probabilities and strictly positive finite
   divergence.
 
 ## Source correspondence
 
-* `bare_jrnl.tex` (`arXiv:2601.12027v1`, Sections 3–6,
-  , , ,
-  , ).
+* `bare_jrnl.tex` (`arXiv:2601.12027v1`, Sections 3–6, Lemma 1, Lemma 2, Theorem 1, Theorem 2,
+  and Corollaries 1–4).
 
 ## Formalization Notes
 
@@ -73,17 +73,19 @@ open scoped ENNReal NNReal unitInterval
 
 namespace Papers.arxiv_2601_12027
 
-/-- Expectation of a `[0, 1]`-valued function under a probability measure lies in `[0, 1]`. -/
+/-- Expectation of a measurable `[0, 1]`-valued function under a probability measure lies in
+`[0, 1]`. -/
 theorem integral_mem_Icc_of_mem_Icc {Ω : Type*} [MeasurableSpace Ω]
     (P : Measure Ω) [IsProbabilityMeasure P] {g : Ω → ℝ}
-    (hg : ∀ ω, g ω ∈ Set.Icc (0 : ℝ) 1) :
+    (hgm : AEStronglyMeasurable g P) (hg : ∀ ω, g ω ∈ Set.Icc (0 : ℝ) 1) :
     (∫ ω, g ω ∂P) ∈ Set.Icc (0 : ℝ) 1 := by
+  have hgi : Integrable g P :=
+    Integrable.of_bound hgm 1 (ae_of_all P fun ω ↦ by
+      rw [Real.norm_of_nonneg (hg ω).1]
+      exact (hg ω).2)
   refine ⟨integral_nonneg fun ω ↦ (hg ω).1, ?_⟩
-  by_cases hgi : Integrable g P
-  · exact (integral_mono hgi (integrable_const (1 : ℝ)) fun ω ↦ (hg ω).2).trans_eq
-      ((integral_const (1 : ℝ)).trans (by simp))
-  · rw [integral_undef hgi]
-    exact zero_le_one
+  exact (integral_mono hgi (integrable_const (1 : ℝ)) fun ω ↦ (hg ω).2).trans_eq
+    ((integral_const (1 : ℝ)).trans (by simp))
 
 section PaperDefinitions
 
@@ -140,75 +142,77 @@ theorem benchmarkTransformExpectation_eq_transformExpectation_const (μ : Measur
     benchmarkTransformExpectation μ Q L φ = transformExpectation μ (Kernel.const ℳ Q) L φ := by
   rw [benchmarkTransformExpectation_def, transformExpectation_def, Measure.compProd_const]
 
-/-- For a `[0, 1]`-valued transform `φ`, `transformExpectation μ κ L φ` lies in `[0, 1]`. -/
+/-- For measurable `L` and a measurable `[0, 1]`-valued transform `φ`,
+`transformExpectation μ κ L φ` lies in `[0, 1]`. -/
 theorem transformExpectation_mem_Icc (μ : Measure ℳ) [IsProbabilityMeasure μ]
-    (κ : Kernel ℳ 𝒳) [IsMarkovKernel κ] (L : ℳ × 𝒳 → ℝ)
-    {φ : ℝ → ℝ} (hφ : ∀ r, φ r ∈ Set.Icc (0 : ℝ) 1) :
+    (κ : Kernel ℳ 𝒳) [IsMarkovKernel κ] (L : ℳ × 𝒳 → ℝ) (hL : Measurable L)
+    {φ : ℝ → ℝ} (hφm : Measurable φ) (hφ : ∀ r, φ r ∈ Set.Icc (0 : ℝ) 1) :
     transformExpectation μ κ L φ ∈ Set.Icc (0 : ℝ) 1 :=
-  integral_mem_Icc_of_mem_Icc (μ ⊗ₘ κ) fun p ↦ hφ (L p)
+  integral_mem_Icc_of_mem_Icc (μ ⊗ₘ κ) (hφm.comp hL).aestronglyMeasurable fun p ↦ hφ (L p)
 
 /-- Prior-predictive transformed loss expectation `𝔼_{μ ⊗ₘ κ}[φ (L p)]` as an element of
-`unitInterval` when `φ` takes values in `[0, 1]`. -/
+`unitInterval` when `L` and `φ` are measurable and `φ` takes values in `[0, 1]`. -/
 noncomputable def transformProb (μ : Measure ℳ) [IsProbabilityMeasure μ]
-    (κ : Kernel ℳ 𝒳) [IsMarkovKernel κ] (L : ℳ × 𝒳 → ℝ)
-    (φ : ℝ → ℝ) (hφ : ∀ r, φ r ∈ Set.Icc (0 : ℝ) 1) : unitInterval :=
-  ⟨transformExpectation μ κ L φ, transformExpectation_mem_Icc μ κ L hφ⟩
+    (κ : Kernel ℳ 𝒳) [IsMarkovKernel κ] (L : ℳ × 𝒳 → ℝ) (hL : Measurable L)
+    (φ : ℝ → ℝ) (hφm : Measurable φ) (hφ : ∀ r, φ r ∈ Set.Icc (0 : ℝ) 1) : unitInterval :=
+  ⟨transformExpectation μ κ L φ, transformExpectation_mem_Icc μ κ L hL hφm hφ⟩
 
 /-- Definitional unfolding of `transformProb`. -/
 theorem transformProb_def (μ : Measure ℳ) [IsProbabilityMeasure μ]
-    (κ : Kernel ℳ 𝒳) [IsMarkovKernel κ] (L : ℳ × 𝒳 → ℝ)
-    (φ : ℝ → ℝ) (hφ : ∀ r, φ r ∈ Set.Icc (0 : ℝ) 1) :
-    transformProb μ κ L φ hφ =
-      ⟨transformExpectation μ κ L φ, transformExpectation_mem_Icc μ κ L hφ⟩ := by
+    (κ : Kernel ℳ 𝒳) [IsMarkovKernel κ] (L : ℳ × 𝒳 → ℝ) (hL : Measurable L)
+    (φ : ℝ → ℝ) (hφm : Measurable φ) (hφ : ∀ r, φ r ∈ Set.Icc (0 : ℝ) 1) :
+    transformProb μ κ L hL φ hφm hφ =
+      ⟨transformExpectation μ κ L φ, transformExpectation_mem_Icc μ κ L hL hφm hφ⟩ := by
   rfl
 
-/-- Real value of `transformProb μ κ L φ hφ`. -/
+/-- Real value of `transformProb μ κ L hL φ hφm hφ`. -/
 @[simp, grind =]
 theorem coe_transformProb (μ : Measure ℳ) [IsProbabilityMeasure μ]
-    (κ : Kernel ℳ 𝒳) [IsMarkovKernel κ] (L : ℳ × 𝒳 → ℝ)
-    (φ : ℝ → ℝ) (hφ : ∀ r, φ r ∈ Set.Icc (0 : ℝ) 1) :
-    (transformProb μ κ L φ hφ : ℝ) = transformExpectation μ κ L φ := by
+    (κ : Kernel ℳ 𝒳) [IsMarkovKernel κ] (L : ℳ × 𝒳 → ℝ) (hL : Measurable L)
+    (φ : ℝ → ℝ) (hφm : Measurable φ) (hφ : ∀ r, φ r ∈ Set.Icc (0 : ℝ) 1) :
+    (transformProb μ κ L hL φ hφm hφ : ℝ) = transformExpectation μ κ L φ := by
   rfl
 
-/-- For a `[0, 1]`-valued transform `φ`, `benchmarkTransformExpectation μ Q L φ` lies in
-`[0, 1]`. -/
+/-- For measurable `L` and a measurable `[0, 1]`-valued transform `φ`,
+`benchmarkTransformExpectation μ Q L φ` lies in `[0, 1]`. -/
 theorem benchmarkTransformExpectation_mem_Icc (μ : Measure ℳ) [IsProbabilityMeasure μ]
-    (Q : Measure 𝒳) [IsProbabilityMeasure Q] (L : ℳ × 𝒳 → ℝ)
-    {φ : ℝ → ℝ} (hφ : ∀ r, φ r ∈ Set.Icc (0 : ℝ) 1) :
+    (Q : Measure 𝒳) [IsProbabilityMeasure Q] (L : ℳ × 𝒳 → ℝ) (hL : Measurable L)
+    {φ : ℝ → ℝ} (hφm : Measurable φ) (hφ : ∀ r, φ r ∈ Set.Icc (0 : ℝ) 1) :
     benchmarkTransformExpectation μ Q L φ ∈ Set.Icc (0 : ℝ) 1 :=
-  integral_mem_Icc_of_mem_Icc (μ.prod Q) fun p ↦ hφ (L p)
+  integral_mem_Icc_of_mem_Icc (μ.prod Q) (hφm.comp hL).aestronglyMeasurable fun p ↦ hφ (L p)
 
 /-- Benchmark product transformed loss expectation `𝔼_{μ.prod Q}[φ (L p)]` as an element of
-`unitInterval` when `φ` takes values in `[0, 1]`. -/
+`unitInterval` when `L` and `φ` are measurable and `φ` takes values in `[0, 1]`. -/
 noncomputable def benchmarkTransformProb (μ : Measure ℳ) [IsProbabilityMeasure μ]
-    (Q : Measure 𝒳) [IsProbabilityMeasure Q] (L : ℳ × 𝒳 → ℝ)
-    (φ : ℝ → ℝ) (hφ : ∀ r, φ r ∈ Set.Icc (0 : ℝ) 1) : unitInterval :=
-  ⟨benchmarkTransformExpectation μ Q L φ, benchmarkTransformExpectation_mem_Icc μ Q L hφ⟩
+    (Q : Measure 𝒳) [IsProbabilityMeasure Q] (L : ℳ × 𝒳 → ℝ) (hL : Measurable L)
+    (φ : ℝ → ℝ) (hφm : Measurable φ) (hφ : ∀ r, φ r ∈ Set.Icc (0 : ℝ) 1) : unitInterval :=
+  ⟨benchmarkTransformExpectation μ Q L φ,
+    benchmarkTransformExpectation_mem_Icc μ Q L hL hφm hφ⟩
 
 /-- Definitional unfolding of `benchmarkTransformProb`. -/
 theorem benchmarkTransformProb_def (μ : Measure ℳ) [IsProbabilityMeasure μ]
-    (Q : Measure 𝒳) [IsProbabilityMeasure Q] (L : ℳ × 𝒳 → ℝ)
-    (φ : ℝ → ℝ) (hφ : ∀ r, φ r ∈ Set.Icc (0 : ℝ) 1) :
-    benchmarkTransformProb μ Q L φ hφ =
+    (Q : Measure 𝒳) [IsProbabilityMeasure Q] (L : ℳ × 𝒳 → ℝ) (hL : Measurable L)
+    (φ : ℝ → ℝ) (hφm : Measurable φ) (hφ : ∀ r, φ r ∈ Set.Icc (0 : ℝ) 1) :
+    benchmarkTransformProb μ Q L hL φ hφm hφ =
       ⟨benchmarkTransformExpectation μ Q L φ,
-        benchmarkTransformExpectation_mem_Icc μ Q L hφ⟩ := by
+        benchmarkTransformExpectation_mem_Icc μ Q L hL hφm hφ⟩ := by
   rfl
 
-/-- Real value of `benchmarkTransformProb μ Q L φ hφ`. -/
+/-- Real value of `benchmarkTransformProb μ Q L hL φ hφm hφ`. -/
 @[simp, grind =]
 theorem coe_benchmarkTransformProb (μ : Measure ℳ) [IsProbabilityMeasure μ]
-    (Q : Measure 𝒳) [IsProbabilityMeasure Q] (L : ℳ × 𝒳 → ℝ)
-    (φ : ℝ → ℝ) (hφ : ∀ r, φ r ∈ Set.Icc (0 : ℝ) 1) :
-    (benchmarkTransformProb μ Q L φ hφ : ℝ) = benchmarkTransformExpectation μ Q L φ := by
+    (Q : Measure 𝒳) [IsProbabilityMeasure Q] (L : ℳ × 𝒳 → ℝ) (hL : Measurable L)
+    (φ : ℝ → ℝ) (hφm : Measurable φ) (hφ : ∀ r, φ r ∈ Set.Icc (0 : ℝ) 1) :
+    (benchmarkTransformProb μ Q L hL φ hφm hφ : ℝ) = benchmarkTransformExpectation μ Q L φ := by
   rfl
 
-/-- Whenever `φ (L p)` lies in `[0, 1]` for every `p`, `benchmarkTransformExpectation μ Q L φ`
-lies in `[0, 1]`. -/
+/-- Whenever `L` and `φ` are measurable and `φ (L p)` lies in `[0, 1]` for every `p`,
+`benchmarkTransformExpectation μ Q L φ` lies in `[0, 1]`. -/
 theorem benchmarkTransformExpectation_mem_Icc_of_mem (μ : Measure ℳ) [IsProbabilityMeasure μ]
-    (Q : Measure 𝒳) [IsProbabilityMeasure Q] (L : ℳ × 𝒳 → ℝ)
-    {φ : ℝ → ℝ} (hφL : ∀ p, φ (L p) ∈ Set.Icc (0 : ℝ) 1) :
+    (Q : Measure 𝒳) [IsProbabilityMeasure Q] (L : ℳ × 𝒳 → ℝ) (hL : Measurable L)
+    {φ : ℝ → ℝ} (hφm : Measurable φ) (hφL : ∀ p, φ (L p) ∈ Set.Icc (0 : ℝ) 1) :
     benchmarkTransformExpectation μ Q L φ ∈ Set.Icc (0 : ℝ) 1 :=
-  integral_mem_Icc_of_mem_Icc (μ.prod Q) hφL
+  integral_mem_Icc_of_mem_Icc (μ.prod Q) (hφm.comp hL).aestronglyMeasurable hφL
 
 /-- Affine rescaling `(φ r - a) / (b - a)` maps `[a, b]` into `[0, 1]` when `a < b`. -/
 theorem affineRescale_mem_Icc {a b : ℝ} (hab : a < b) {φ : ℝ → ℝ}
@@ -280,91 +284,93 @@ theorem benchmarkTransformExpectation_hingeTransform (μ : Measure ℳ) (Q : Mea
   simp_rw [hingeTransform_apply]
   exact integral_div Lmax (fun p ↦ max (L p - t) 0)
 
-/-- For `0 < Lmax`, `0 ≤ L ≤ Lmax`, and `0 ≤ t`, the normalized benchmark excess-loss expectation
-`hingeExcessExpectation (μ.prod Q) L t / Lmax` lies in `[0, 1]`. -/
+/-- For measurable `L` with `0 < Lmax`, `0 ≤ L ≤ Lmax`, and `0 ≤ t`, the normalized benchmark
+excess-loss expectation `hingeExcessExpectation (μ.prod Q) L t / Lmax` lies in `[0, 1]`. -/
 theorem hingeExcessExpectation_div_mem_Icc (μ : Measure ℳ) [IsProbabilityMeasure μ]
-    (Q : Measure 𝒳) [IsProbabilityMeasure Q] (L : ℳ × 𝒳 → ℝ)
+    (Q : Measure 𝒳) [IsProbabilityMeasure Q] (L : ℳ × 𝒳 → ℝ) (hL : Measurable L)
     {Lmax : ℝ} (hLmax : 0 < Lmax) (hL_mem : ∀ p, L p ∈ Set.Icc (0 : ℝ) Lmax)
     {t : ℝ} (ht : 0 ≤ t) :
     hingeExcessExpectation (μ.prod Q) L t / Lmax ∈ Set.Icc (0 : ℝ) 1 := by
   rw [← benchmarkTransformExpectation_hingeTransform]
-  exact integral_mem_Icc_of_mem_Icc (μ.prod Q) fun p ↦
-    hingeTransform_mem_Icc hLmax ht (hL_mem p)
+  exact integral_mem_Icc_of_mem_Icc (μ.prod Q)
+    ((measurable_hingeTransform Lmax t).comp hL).aestronglyMeasurable fun p ↦
+      hingeTransform_mem_Icc hLmax ht (hL_mem p)
 
 /-- Normalized benchmark excess-loss expectation `𝔼_{μ.prod Q}[max (L p - t) 0] / Lmax` in
-`unitInterval` when `0 < Lmax`, `0 ≤ L ≤ Lmax`, and `0 ≤ t`. -/
+`unitInterval` when `L` is measurable, `0 < Lmax`, `0 ≤ L ≤ Lmax`, and `0 ≤ t`. -/
 noncomputable def hingeBenchmarkProb (μ : Measure ℳ) [IsProbabilityMeasure μ]
-    (Q : Measure 𝒳) [IsProbabilityMeasure Q] (L : ℳ × 𝒳 → ℝ)
+    (Q : Measure 𝒳) [IsProbabilityMeasure Q] (L : ℳ × 𝒳 → ℝ) (hL : Measurable L)
     {Lmax : ℝ} (hLmax : 0 < Lmax) (hL_mem : ∀ p, L p ∈ Set.Icc (0 : ℝ) Lmax)
     {t : ℝ} (ht : 0 ≤ t) : unitInterval :=
   ⟨hingeExcessExpectation (μ.prod Q) L t / Lmax,
-    hingeExcessExpectation_div_mem_Icc μ Q L hLmax hL_mem ht⟩
+    hingeExcessExpectation_div_mem_Icc μ Q L hL hLmax hL_mem ht⟩
 
 /-- Definitional unfolding of `hingeBenchmarkProb`. -/
 theorem hingeBenchmarkProb_def (μ : Measure ℳ) [IsProbabilityMeasure μ]
-    (Q : Measure 𝒳) [IsProbabilityMeasure Q] (L : ℳ × 𝒳 → ℝ)
+    (Q : Measure 𝒳) [IsProbabilityMeasure Q] (L : ℳ × 𝒳 → ℝ) (hL : Measurable L)
     {Lmax : ℝ} (hLmax : 0 < Lmax) (hL_mem : ∀ p, L p ∈ Set.Icc (0 : ℝ) Lmax)
     {t : ℝ} (ht : 0 ≤ t) :
-    hingeBenchmarkProb μ Q L hLmax hL_mem ht =
+    hingeBenchmarkProb μ Q L hL hLmax hL_mem ht =
       ⟨hingeExcessExpectation (μ.prod Q) L t / Lmax,
-        hingeExcessExpectation_div_mem_Icc μ Q L hLmax hL_mem ht⟩ := by
+        hingeExcessExpectation_div_mem_Icc μ Q L hL hLmax hL_mem ht⟩ := by
   rfl
 
 /-- Real value of `hingeBenchmarkProb`. -/
 @[simp, grind =]
 theorem coe_hingeBenchmarkProb (μ : Measure ℳ) [IsProbabilityMeasure μ]
-    (Q : Measure 𝒳) [IsProbabilityMeasure Q] (L : ℳ × 𝒳 → ℝ)
+    (Q : Measure 𝒳) [IsProbabilityMeasure Q] (L : ℳ × 𝒳 → ℝ) (hL : Measurable L)
     {Lmax : ℝ} (hLmax : 0 < Lmax) (hL_mem : ∀ p, L p ∈ Set.Icc (0 : ℝ) Lmax)
     {t : ℝ} (ht : 0 ≤ t) :
-    (hingeBenchmarkProb μ Q L hLmax hL_mem ht : ℝ) =
+    (hingeBenchmarkProb μ Q L hL hLmax hL_mem ht : ℝ) =
       hingeExcessExpectation (μ.prod Q) L t / Lmax := by
   rfl
 
 /-- Normalized benchmark excess-loss expectation as a total function `ℝ → unitInterval`, equal
-to `hingeBenchmarkProb μ Q L hLmax hL_mem ht` for `0 ≤ t` and `1` for `t < 0`. -/
+to `hingeBenchmarkProb μ Q L hL hLmax hL_mem ht` for `0 ≤ t` and `1` for `t < 0`. -/
 noncomputable def hingeBenchmarkProbFun (μ : Measure ℳ) [IsProbabilityMeasure μ]
-    (Q : Measure 𝒳) [IsProbabilityMeasure Q] (L : ℳ × 𝒳 → ℝ)
+    (Q : Measure 𝒳) [IsProbabilityMeasure Q] (L : ℳ × 𝒳 → ℝ) (hL : Measurable L)
     {Lmax : ℝ} (hLmax : 0 < Lmax) (hL_mem : ∀ p, L p ∈ Set.Icc (0 : ℝ) Lmax)
     (t : ℝ) : unitInterval :=
-  if ht : 0 ≤ t then hingeBenchmarkProb μ Q L hLmax hL_mem ht else 1
+  if ht : 0 ≤ t then hingeBenchmarkProb μ Q L hL hLmax hL_mem ht else 1
 
 /-- Definitional unfolding of `hingeBenchmarkProbFun`. -/
 theorem hingeBenchmarkProbFun_def (μ : Measure ℳ) [IsProbabilityMeasure μ]
-    (Q : Measure 𝒳) [IsProbabilityMeasure Q] (L : ℳ × 𝒳 → ℝ)
+    (Q : Measure 𝒳) [IsProbabilityMeasure Q] (L : ℳ × 𝒳 → ℝ) (hL : Measurable L)
     {Lmax : ℝ} (hLmax : 0 < Lmax) (hL_mem : ∀ p, L p ∈ Set.Icc (0 : ℝ) Lmax)
     (t : ℝ) :
-    hingeBenchmarkProbFun μ Q L hLmax hL_mem t =
-      if ht : 0 ≤ t then hingeBenchmarkProb μ Q L hLmax hL_mem ht else 1 := by
+    hingeBenchmarkProbFun μ Q L hL hLmax hL_mem t =
+      if ht : 0 ≤ t then hingeBenchmarkProb μ Q L hL hLmax hL_mem ht else 1 := by
   rfl
 
 /-- Evaluation of `hingeBenchmarkProbFun` for nonnegative thresholds `0 ≤ t`. -/
 @[simp]
 theorem hingeBenchmarkProbFun_of_nonneg (μ : Measure ℳ) [IsProbabilityMeasure μ]
-    (Q : Measure 𝒳) [IsProbabilityMeasure Q] (L : ℳ × 𝒳 → ℝ)
+    (Q : Measure 𝒳) [IsProbabilityMeasure Q] (L : ℳ × 𝒳 → ℝ) (hL : Measurable L)
     {Lmax : ℝ} (hLmax : 0 < Lmax) (hL_mem : ∀ p, L p ∈ Set.Icc (0 : ℝ) Lmax)
     {t : ℝ} (ht : 0 ≤ t) :
-    hingeBenchmarkProbFun μ Q L hLmax hL_mem t = hingeBenchmarkProb μ Q L hLmax hL_mem ht := by
+    hingeBenchmarkProbFun μ Q L hL hLmax hL_mem t =
+      hingeBenchmarkProb μ Q L hL hLmax hL_mem ht := by
   simp only [hingeBenchmarkProbFun_def, ht, ↓reduceDIte]
 
 /-- Real value of `hingeBenchmarkProbFun` for nonnegative thresholds `0 ≤ t`. -/
 theorem coe_hingeBenchmarkProbFun_of_nonneg (μ : Measure ℳ) [IsProbabilityMeasure μ]
-    (Q : Measure 𝒳) [IsProbabilityMeasure Q] (L : ℳ × 𝒳 → ℝ)
+    (Q : Measure 𝒳) [IsProbabilityMeasure Q] (L : ℳ × 𝒳 → ℝ) (hL : Measurable L)
     {Lmax : ℝ} (hLmax : 0 < Lmax) (hL_mem : ∀ p, L p ∈ Set.Icc (0 : ℝ) Lmax)
     {t : ℝ} (ht : 0 ≤ t) :
-    (hingeBenchmarkProbFun μ Q L hLmax hL_mem t : ℝ) =
+    (hingeBenchmarkProbFun μ Q L hL hLmax hL_mem t : ℝ) =
       hingeExcessExpectation (μ.prod Q) L t / Lmax := by
-  rw [hingeBenchmarkProbFun_of_nonneg μ Q L hLmax hL_mem ht, coe_hingeBenchmarkProb]
+  rw [hingeBenchmarkProbFun_of_nonneg μ Q L hL hLmax hL_mem ht, coe_hingeBenchmarkProb]
 
 /-- Variational `CVaR` lower-bound objective `t + (Lmax / (1 - α)) * a_f^-(B; b t)`. -/
 noncomputable def cvarSublevelObj (f : ℝ → ℝ) (B : ℝ≥0∞) (Lmax α : ℝ)
     (b : ℝ → unitInterval) (t : ℝ) : ℝ :=
-  t + (Lmax / (1 - α)) * binaryFDivSublevelInf f B (b t)
+  t + (Lmax / (1 - α)) * csiszarBinaryFDivSublevelInf f B (b t)
 
 /-- Definitional unfolding of `cvarSublevelObj`. -/
 theorem cvarSublevelObj_def (f : ℝ → ℝ) (B : ℝ≥0∞) (Lmax α : ℝ)
     (b : ℝ → unitInterval) (t : ℝ) :
     cvarSublevelObj f B Lmax α b t =
-      t + (Lmax / (1 - α)) * binaryFDivSublevelInf f B (b t) := by
+      t + (Lmax / (1 - α)) * csiszarBinaryFDivSublevelInf f B (b t) := by
   rfl
 
 /-- Pointwise evaluation of `cvarSublevelObj`. -/
@@ -372,7 +378,7 @@ theorem cvarSublevelObj_def (f : ℝ → ℝ) (B : ℝ≥0∞) (Lmax α : ℝ)
 theorem cvarSublevelObj_apply (f : ℝ → ℝ) (B : ℝ≥0∞) (Lmax α : ℝ)
     (b : ℝ → unitInterval) (t : ℝ) :
     cvarSublevelObj f B Lmax α b t =
-      t + (Lmax / (1 - α)) * binaryFDivSublevelInf f B (b t) := by
+      t + (Lmax / (1 - α)) * csiszarBinaryFDivSublevelInf f B (b t) := by
   rfl
 
 /-- Variational `CVaR` lower-bound objective for KL divergence with the mixture benchmark:
@@ -402,17 +408,17 @@ section NonVacuityWitness
 reference `Q : Measure Bool`, and a bounded measurable loss `L : Bool × Bool → ℝ` taking values in
 `[0, 1]` such that `quantileSuccessProb μ Q L 1 = 1 / 2 ∈ (0, 1)`,
 `(hingeBenchmarkProb μ Q L one_pos hL_mem le_rfl : ℝ) = 1 / 2 < 1`, and the Pearson `χ²`
-divergence `fDiv (fun u ↦ (u - 1) ^ 2) (μ ⊗ₘ κ) (μ.prod Q)` lies strictly in `(0, ⊤)`. -/
+divergence `csiszarFDiv (fun u ↦ (u - 1) ^ 2) (μ ⊗ₘ κ) (μ.prod Q)` lies strictly in `(0, ⊤)`. -/
 theorem exists_interactiveFano_witness_bool :
     ∃ (μ Q : Measure Bool) (_ : IsProbabilityMeasure μ) (_ : IsProbabilityMeasure Q)
       (κ : Kernel Bool Bool) (_ : IsMarkovKernel κ) (L : Bool × Bool → ℝ)
-      (hL_mem : ∀ p, L p ∈ Set.Icc (0 : ℝ) 1),
-      κ false ≠ κ true ∧ Measurable L ∧
+      (hL_meas : Measurable L) (hL_mem : ∀ p, L p ∈ Set.Icc (0 : ℝ) 1),
+      κ false ≠ κ true ∧
       (quantileSuccessProb μ Q L 1 : ℝ) = 1 / 2 ∧
       0 < (quantileSuccessProb μ Q L 1 : ℝ) ∧ (quantileSuccessProb μ Q L 1 : ℝ) < 1 ∧
-      (hingeBenchmarkProb μ Q L one_pos hL_mem le_rfl : ℝ) = 1 / 2 ∧
-      0 < fDiv (fun u : ℝ ↦ (u - 1) ^ 2) (μ ⊗ₘ κ) (μ.prod Q) ∧
-      fDiv (fun u : ℝ ↦ (u - 1) ^ 2) (μ ⊗ₘ κ) (μ.prod Q) < ⊤ := by
+      (hingeBenchmarkProb μ Q L hL_meas one_pos hL_mem le_rfl : ℝ) = 1 / 2 ∧
+      0 < csiszarFDiv (fun u : ℝ ↦ (u - 1) ^ 2) (μ ⊗ₘ κ) (μ.prod Q) ∧
+      csiszarFDiv (fun u : ℝ ↦ (u - 1) ^ 2) (μ ⊗ₘ κ) (μ.prod Q) < ⊤ := by
   let q : unitInterval := ⟨1 / 2, by norm_num, by norm_num⟩
   let p₀ : unitInterval := ⟨1 / 4, by norm_num, by norm_num⟩
   let Q : Measure Bool := bernoulliMeasure true false q
@@ -454,7 +460,7 @@ theorem exists_interactiveFano_witness_bool :
     norm_num [← ENNReal.mul_inv]
     rw [ENNReal.toReal_add (by simp) (by simp)]
     norm_num
-  have hhinge : (hingeBenchmarkProb Q Q L one_pos hL_mem le_rfl : ℝ) = 1 / 2 := by
+  have hhinge : (hingeBenchmarkProb Q Q L hL_meas one_pos hL_mem le_rfl : ℝ) = 1 / 2 := by
     rw [coe_hingeBenchmarkProb, div_one, hingeExcessExpectation_def,
       integral_fintype Integrable.of_finite, Fintype.sum_prod_type]
     simp only [Fintype.sum_bool, Measure.real_def, smul_eq_mul, ← Set.singleton_prod_singleton,
@@ -466,13 +472,14 @@ theorem exists_interactiveFano_witness_bool :
       (Set.mem_univ (x - 1)) (Set.mem_univ (y - 1)) ha hb hab
     simp only [smul_eq_mul] at h ⊢
     rwa [show a * (x - 1) + b * (y - 1) = a * x + b * y - 1 by linarith] at h
-  have hdiv_val : fDiv (fun u : ℝ ↦ (u - 1) ^ 2) (Q ⊗ₘ κ) (Q.prod Q) = 1 / 8 := by
-    rw [fDiv_compProd_prod_const hcvx (by simp) Q κ Q, lintegral_fintype, Fintype.sum_bool,
+  have hdiv_val : csiszarFDiv (fun u : ℝ ↦ (u - 1) ^ 2) (Q ⊗ₘ κ) (Q.prod Q) = 1 / 8 := by
+    rw [csiszarFDiv_sub_one_sq, ← fDiv_sub_one_sq,
+      fDiv_compProd_prod_const hcvx (by simp) Q κ Q, lintegral_fintype, Fintype.sum_bool,
       Kernel.boolKernel_false, Kernel.boolKernel_true,
       fDiv_sub_one_sq_bernoulli_quarter_half.2.2.1, fDiv_self (by simp) Q,
       hQ_false, hQ_true, zero_mul, zero_add]
     norm_num [← ENNReal.mul_inv]
-  refine ⟨Q, Q, hQ_prob, hQ_prob, κ, hκ_markov, L, hL_mem, hne, hL_meas, hprob,
+  refine ⟨Q, Q, hQ_prob, hQ_prob, κ, hκ_markov, L, hL_meas, hL_mem, hne, hprob,
     by rw [hprob]; norm_num, by rw [hprob]; norm_num, hhinge, ?_, ?_⟩
   · rw [hdiv_val]; exact ENNReal.div_pos one_ne_zero (by norm_num)
   · rw [hdiv_val]; exact ENNReal.div_lt_top ENNReal.one_ne_top (by norm_num)

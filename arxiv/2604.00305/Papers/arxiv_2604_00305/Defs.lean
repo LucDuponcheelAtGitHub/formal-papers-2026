@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Mohamed Serry, S. Sivaranjani, and Jun Liu,
    "Set-Based Value Function Characterization and Neural Approximation of Stabilization Domains for
-   Input-Constrained Discrete-Time Systems", arXiv:2604.00305 (v1),
+   Input-Constrained Discrete-Time Systems", arXiv:2604.00305 (v2),
    https://arxiv.org/abs/2604.00305. Original paper copyright (c) 2026 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see Section 5 of https://creativecommons.org/licenses/by/4.0/legalcode). Modifications:
@@ -24,7 +24,7 @@ public import Mathlib.Topology.Sets.VietorisTopology
 
 This module collects the shared definitions and API lemmas for the formalization of Mohamed Serry,
 S. Sivaranjani, and Jun Liu, *"Set-Based Value Function Characterization and Neural Approximation of
-Stabilization Domains for Input-Constrained Discrete-Time Systems"* (`arXiv:2604.00305v1`), all
+Stabilization Domains for Input-Constrained Discrete-Time Systems"* (`arXiv:2604.00305v2`), all
 scoped inside `namespace Papers.arxiv_2604_00305`.
 
 Rather than duplicating trajectory rollout or control-invariant set predicates, we build directly on

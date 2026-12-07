@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work): Adapted (AI-generated Lean 4
 formalization) from: Harbir Antil, Alonso J. Bustos, Sean P. Carney,
 Benjamín Venegas, "Risk-averse optimization under distributional
-uncertainty with Rockafellian relaxation", arXiv:2604.00226 (v1),
+uncertainty with Rockafellian relaxation", arXiv:2604.00226 (v2),
 https://arxiv.org/abs/2604.00226. Original paper copyright (c) 2026
 the author(s), licensed under CC BY 4.0
 (https://creativecommons.org/licenses/by/4.0/), provided without
@@ -16,8 +16,6 @@ public import PaperLib.Analysis.Variational.MoscoConvergence
 public import Mathlib.MeasureTheory.Function.LpSpace.Basic
 public import Mathlib.MeasureTheory.Measure.Lebesgue.Basic
 public import Papers.arxiv_2604_00226.ConstrainedRockafellians
-public import Papers.arxiv_2604_00226.CorruptedFormulation
-public import Papers.arxiv_2604_00226.PerturbationSpaces
 public import Papers.arxiv_2604_00226.Preliminaries
 public import Papers.arxiv_2604_00226.Smoothing
 public import Papers.arxiv_2604_00226.SmoothingStability
@@ -25,6 +23,8 @@ public import Papers.arxiv_2604_00226.UncorruptedObjectives
 
 import Mathlib.MeasureTheory.Integral.Lebesgue.Add
 import Mathlib.Topology.Instances.EReal.Lemmas
+import Papers.arxiv_2604_00226.CorruptedFormulation
+import Papers.arxiv_2604_00226.PerturbationSpaces
 
 /-!
 # Mosco Convergence of `δ`-Smoothed Rockafellians
@@ -32,7 +32,7 @@ import Mathlib.Topology.Instances.EReal.Lemmas
 This module formalizes Theorem 4.4 (Mosco convergence `TauCeti.TendstoMosco` of the `δ_n`-smoothed
 Rockafellians `Φ^{δ_n}` to the uncorrupted Rockafellian `Φ` as `δ_n ↓ 0`) together with
 preservation of weakly convergent minimizing sequences from Section 4.4 of Antil, Bustos, Carney,
-and Venegas (`arXiv:2604.00226v1`).
+and Venegas (`arXiv:2604.00226v2`).
 
 ## Main declarations
 
@@ -45,8 +45,8 @@ and Venegas (`arXiv:2604.00226v1`).
 
 ## Source correspondence
 
-* `Preprint.tex` (`arXiv:2604.00226v1`),
-  `\label{thm:convergence of smoothed to original Rockafellian}`:
+* `Preprint.tex` (`arXiv:2604.00226v2`),
+  Theorem 4.4:
   `Papers.«arxiv-2604.00226».mosco_smoothedRockafellian`,
   `Papers.«arxiv-2604.00226».tendsto_minimizers_mosco_smoothedRockafellian`.
 
@@ -424,7 +424,7 @@ section MoscoWitness
 `mosco_smoothedRockafellian` on `μ = volume.restrict (Icc (0 : ℝ) 1)` with `ℙ = μ`, `q = q' = 2`,
 `ζ = chenMangasarianKernel`, `δ n = ((n : ℝ) + 1)⁻¹`, `κ = 2`, `Z_ad = Icc (-1 : ℝ) 1`,
 `f₀ z = ((z ^ 2 : ℝ) : EReal)`, `g u = u`, and `s ξ z = ξ + z`. -/
-theorem witness_mosco_smoothedRockafellian :
+theorem witness_mosco_smoothedRockafellian : (
     let μ : Measure ℝ := volume.restrict (Icc (0 : ℝ) 1)
     let δ : ℕ → ℝ := fun n ↦ ((n : ℝ) + 1)⁻¹
     let Z_ad : Set ℝ := Icc (-1 : ℝ) 1
@@ -438,7 +438,7 @@ theorem witness_mosco_smoothedRockafellian :
       SolutionMapAssump s ∧ ObjectiveAssump f₀ (fun u ↦ (g u : EReal)) ∧
       TauCeti.TendstoMosco
         (fun n ↦ smoothedRockafellianOn Z_ad μ μ 2 2 chenMangasarianKernel (δ n) 2 f₀ g s)
-        (uncorruptedRockafellianOn Z_ad μ μ 2 2 2 f₀ g s) := by
+        (uncorruptedRockafellianOn Z_ad μ μ 2 2 2 f₀ g s)) := by
   let μ : Measure ℝ := volume.restrict (Icc (0 : ℝ) 1)
   have hμ_univ : μ univ = 1 := by
     rw [Measure.restrict_apply_univ, Real.volume_Icc]

@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
 Adapted (AI-generated Lean 4 formalization) from: Zak Sattar, "Geometric desingularisation of
-the sharp-to-smooth travelling wave transition", arXiv:2608.23489 (v1),
+the sharp-to-smooth travelling wave transition", arXiv:2608.23489 (v2),
 https://arxiv.org/abs/2608.23489. Original paper copyright (c) 2026 Zak Sattar, licensed under
 CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
 Section 5 of https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -27,7 +27,7 @@ Local $C^1$ center manifold graph $r_3(u_3, \varepsilon_3)$ at $Q_3^+$ solving t
 invariance PDE of chart $K_3$, its $\varepsilon_3 = 0$ power-series expansion (Lemma 10), and
 its reduction on invariant level surfaces $r_3^{1+n}\varepsilon_3 = \varepsilon$ (Proposition 12)
 from Zak Sattar, *Geometric desingularisation of the sharp-to-smooth travelling wave transition*
-(`arXiv:2608.23489v1`, Sections 2.4–2.5).
+(`arXiv:2608.23489v2`, Sections 2.4–2.5).
 
 ## Main declarations
 

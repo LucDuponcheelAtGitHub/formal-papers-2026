@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Irshadullah Khan, Bilal Khan, "A
    Quadratic-Form Representation of the Scalar Casimir Trace from Codimension-Three Riesz
-   Reduction", arXiv:2605.06693 (v1), https://arxiv.org/abs/2605.06693. Original paper copyright
+   Reduction", arXiv:2605.06693 (v2), https://arxiv.org/abs/2605.06693. Original paper copyright
    (c) 2026 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -30,7 +30,7 @@ import Mathlib.Topology.ContinuousMap.StoneWeierstrass
 # Gaussian Generalized Sources and Prescribed-Covariance Stochastic Trace Identity
 
 Formalization of Assumption 2.1 (`ass:L_B`), Section 5 (`sec:stochastic`), and Section 6
-(`sec:renormalized`) of arXiv:2605.06693v1 (*A Quadratic-Form Representation of the Scalar Casimir
+(`sec:renormalized`) of arXiv:2605.06693v2 (*A Quadratic-Form Representation of the Scalar Casimir
 Trace from Codimension-Three Riesz Reduction*):
 - Compact-resolvent spectral traces `spectralHeatPowerTrace`
   ($\mathrm{Tr}(L_B^p e^{-\tau L_B}) = \sum_j \lambda_j^p e^{-\tau \lambda_j}$),
@@ -85,7 +85,7 @@ Trace from Codimension-Three Riesz Reduction*):
 
 ## Source correspondence
 
-Corresponds to `brane_reisz_v18__1_.tex` (`arXiv:2605.06693v1`):
+Corresponds to `brane_reisz_v18__1_.tex` (`arXiv:2605.06693v2`):
 - Section 2: compact-resolvent spectral hypotheses and heat-trace summability.
 - Section 5: Hilbert scale `eq:white-noise-expansion`,
   unregularized generalized source pairing (L835–850), heat-regularized source

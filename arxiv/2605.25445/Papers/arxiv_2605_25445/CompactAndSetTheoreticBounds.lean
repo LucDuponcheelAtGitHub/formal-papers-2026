@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Xuan Gong, Dekui Peng, "Cofinal types of
-   topological groups", arXiv:2605.25445, https://arxiv.org/abs/2605.25445. Original paper
+   topological groups", arXiv:2605.25445v2, https://arxiv.org/abs/2605.25445v2. Original paper
    copyright (c) 2026 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -38,26 +38,26 @@ This module formalizes the compact-space corollaries, set-theoretic consequences
 Strong Hypothesis (`Cardinal.ShelahStrongHypothesis`), $\omega$-narrow uniform $P$-space
 corollaries, countable-unbounded non-equivalence results, and supplementary universal
 subset-poset embeddings and intended-domain witnesses of Gong and Peng
-(`arXiv:2605.25445` v2, `CofTypeTopG_revised.tex:1043–1227`):
+(`arXiv:2605.25445v2`, `CofTypeTopG_revised.tex:1043–1227`):
 
-1. **Compact Hausdorff Spaces (`Corollary \ref{compact}`, `CofTypeTopG_revised.tex:1043–1054`)**:
+1. **Compact Hausdorff Spaces (Corollary 3.10, `CofTypeTopG_revised.tex:1043–1054`)**:
    for every infinite compact Hausdorff space $X$ of weight $\tau$,
    $\mathcal{N}_e(F(X)) =_T \mathcal{N}_0(A(X)) =_T ([\tau]^{<\omega})^\omega$ (stated directly on
    `[TopologicalSpace X] [CompactSpace X] [T2Space X] [Infinite X]` for `MarkovFreeTopologicalGroup`
    and `FreeAbelianTopologicalGroup`, as well as on `[UniformSpace X]` for their uniform
    counterparts).
-2. **Cofinality, Character, and Precompact Tukey Collapse under $\mathrm{SSH}$ (`Lemma \ref{cofp}`,
-   `Corollary`, and `Corollary \ref{SSH}`, `CofTypeTopG_revised.tex:1069–1135`)**: under
+2. **Cofinality, Character, and Precompact Tukey Collapse under $\mathrm{SSH}$ (Lemma 3.11,
+   Corollary 3.12, and Corollary 3.13, `CofTypeTopG_revised.tex:1069–1135`)**: under
    `Cardinal.ShelahStrongHypothesis`, exact formulas for $\mathrm{cof}(([\tau]^{<\omega})^\omega)$
    and $\chi(F(X)) = \chi(A(X))$, plus the collapse
    $\mathcal{N}_e(F(X, \mathcal{U})) =_T \mathcal{N}_0(A(X, \mathcal{U})) =_T [\tau]^{<\omega}$
    when $\tau \ge \mathfrak{d}$ and $\mathrm{cf}(\tau) > \aleph_0$.
-3. **$\omega$-Narrow Uniform $P$-Spaces (`Corollary`, `CofTypeTopG_revised.tex:1139–1150`)**: for
-   every $\omega$-narrow uniform $P$-space $(X, \mathcal{U})$ (via $\mathrm{add}(\mathcal{U}) >
+3. **$\omega$-Narrow Uniform $P$-Spaces (Corollary 3.14, `CofTypeTopG_revised.tex:1139–1150`)**:
+   for every $\omega$-narrow uniform $P$-space $(X, \mathcal{U})$ (via $\mathrm{add}(\mathcal{U}) >
    \aleph_0$ or `[CountableInterFilter (uniformity X)]`),
    $\mathcal{N}_e(F(X, \mathcal{U})) =_T \mathcal{N}_0(A(X, \mathcal{U})) =_T \mathcal{U}$.
-4. **Non-Equivalence with $\omega^\omega \times [\tau]^{<\omega_1}$ (`Remark` and
-   `Claim \ref{countub}`, `CofTypeTopG_revised.tex:1152–1227`)**: countable unbounded subsets in
+4. **Non-Equivalence with $\omega^\omega \times [\tau]^{<\omega_1}$ (Remark 3.15 and
+   Claim 3, `CofTypeTopG_revised.tex:1152–1227`)**: countable unbounded subsets in
    $([\tau]^{<\omega})^\omega$, non-reduction to $\omega^\omega \times [\tau]^{<\omega_1}$ for
    $\tau > \aleph_0$, and the reverse Tukey reduction.
 5. **Supplementary Universal Subset-Poset Embedding and Intended-Domain Non-Vacuity Witnesses**:
@@ -86,26 +86,26 @@ subset-poset embeddings and intended-domain witnesses of Gong and Peng
 
 ## Source correspondence
 
-In `CofTypeTopG_revised.tex` (`arXiv:2605.25445` v2):
+In `CofTypeTopG_revised.tex` (`arXiv:2605.25445v2`):
 
-- Corollary `compact` (`\label{compact}`, `CofTypeTopG_revised.tex:1043–1054`):
+- Corollary 3.10 (`CofTypeTopG_revised.tex:1043–1054`):
   `freeUniformTopologicalGroup_nhds_one_tukeyEquiv_of_compact_t2`,
   `freeUniformAbelian_nhds_zero_tukeyEquiv_of_compact_t2`,
   `markovFreeTopologicalGroup_nhds_one_tukeyEquiv_of_compact_t2`,
   `freeAbelianTopologicalGroup_nhds_zero_tukeyEquiv_of_compact_t2`.
-- Lemma `cofp`, Corollary, and Corollary `SSH` (`\label{cofp}`, `\label{SSH}`,
-  `CofTypeTopG_revised.tex:1069–1135`): `cof_fun_nat_finset_of_ssh_cases`,
+- Lemma 3.11, Corollary 3.12, and Corollary 3.13
+  (`CofTypeTopG_revised.tex:1069–1135`): `cof_fun_nat_finset_of_ssh_cases`,
   `pointCharacter_freeGroups_of_compact_t2_of_ssh`, `precompact_nhds_tukeyEquiv_finset_of_ssh`.
-- Corollary (`CofTypeTopG_revised.tex:1139–1150`): `omegaNarrow_uniformPSpace_nhds_tukeyEquiv`,
+- Corollary 3.14 (`CofTypeTopG_revised.tex:1139–1150`): `omegaNarrow_uniformPSpace_nhds_tukeyEquiv`,
   `omegaNarrow_countableInter_nhds_tukeyEquiv`.
-- Remark and Claim `countub` (`\label{countub}`, `CofTypeTopG_revised.tex:1152–1227`):
+- Remark 3.15 and Claim 3 (`CofTypeTopG_revised.tex:1152–1227`):
   `claim_countub`, `fun_nat_finset_not_tukeyLe_prod_countableSubsetPoset`,
   `markovFreeTopologicalGroup_nhds_one_not_tukeyEquiv_prod_countableSubsetPoset`,
   `prod_countableSubsetPoset_tukeyLe_fun_nat_finset`.
 
 ## Formalization notes
 
-None for the definitions and theorems of `CofTypeTopG_revised.tex` (`arXiv:2605.25445` v2).
+None for the definitions and theorems of `CofTypeTopG_revised.tex` (`arXiv:2605.25445v2`).
 The theorem `tukeyGe_boundedCardSubsetPoset_of_directed` is retained as a supplementary universal
 subset-poset embedding result alongside the v2 theorems.
 -/

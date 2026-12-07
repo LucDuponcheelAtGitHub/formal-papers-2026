@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Sergey Ivanov, "The Class
-   Edge-Reconstruction Number of a Maximal Planar Graph Is One or Two", arXiv:2609.02389 (v2),
+   Edge-Reconstruction Number of a Maximal Planar Graph Is One or Two", arXiv:2609.02389 (v1),
    https://arxiv.org/abs/2609.02389. Original paper copyright (c) 2026 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -19,7 +19,7 @@ public import Papers.arxiv_2609_02389.Sharpness
 
 This module assembles the main theorem and its exact value-set corollary of Sergey Ivanov, *The
 Class Edge-Reconstruction Number of a Maximal Planar
-Graph Is One or Two* (`arXiv:2609.02389v2`, under standard Lean axioms):
+Graph Is One or Two* (`arXiv:2609.02389v1`, under standard Lean axioms):
 
 * **Universal two-card identification (`exists_subdeck_card_le_two_identifiesWithinM`,
   `cernM_le_two`)**: every finite simple maximal planar graph `G` admits a selected subdeck of size
@@ -50,7 +50,7 @@ Graph Is One or Two* (`arXiv:2609.02389v2`, under standard Lean axioms):
 
 Formalizes  and  (Section 2) and their assembly proof in
  of
-`maximal_planar_edge_reconstruction_v2.tex` (`arXiv:2609.02389v2`).
+`maximal_planar_edge_reconstruction_v2.tex` (`arXiv:2609.02389v1`).
 
 ## Formalization Notes
 

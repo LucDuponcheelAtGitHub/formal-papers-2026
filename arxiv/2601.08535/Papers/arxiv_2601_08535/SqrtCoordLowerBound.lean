@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Haricharan Balasundaram, Andrew Thangaraj,
-   "Distribution Estimation with Side Information", arXiv:2601.08535 (v1),
+   "Distribution Estimation with Side Information", arXiv:2601.08535 (v2),
    https://arxiv.org/abs/2601.08535. Original paper copyright (c) 2026 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -19,7 +19,7 @@ public import Papers.arxiv_2601_08535.AssouadUniformBound
 This module formalizes the second half of Section VI-D (lines 519–544)
 and Theorem III.4 (eq. (17), lines 185–191) of Haricharan
 Balasundaram and Andrew Thangaraj, *"Distribution Estimation with Side Information"*
-(`arXiv:2601.08535v1`), on canonical `PaperLib` and `Mathlib` carriers
+(`arXiv:2601.08535v2`), on canonical `PaperLib` and `Mathlib` carriers
 (`EuclideanSpace ℝ (Fin d)`, `Convex.probSimplex`, `Convex.probSimplexInt`,
 `Convex.simplexBarycenter`, `Metric.closedBall`, `MeasureTheory.tvDist`, `sampleMeasure`,
 and `minimaxL2Risk`) under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`).

@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Zhidan Li, Kuan Yang, "Rapid Mixing for
    Sampling Colorings of Random Graphs up to Tree Uniqueness Threshold", arXiv:2610.25391,
-   https://arxiv.org/abs/2610.25391v1. Original paper copyright (c) 2026 the author(s), licensed
+   https://arxiv.org/abs/2610.25391v2. Original paper copyright (c) 2026 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
    statements and proofs translated and formalized in Lean 4; no endorsement by the original
@@ -31,7 +31,7 @@ import Papers.arxiv_2610_25391.TreeOrUnicyclic
 
 Formalizes `q`-colorability on `EventLocalTreeOrUnicyclic n (5 * L) ∩ EventMajorGood n D (L / 4) r`
 and the isolated decorated-path first/second moment method (`decorated_path_exists_whp`) from
-`arXiv:2610.25391v1` (`section/coupling-independence.tex`, lines 1419–1423 and 1479–1525).
+`arXiv:2610.25391v2` (`section/coupling-independence.tex`, lines 1419–1423 and 1479–1525).
 
 All declarations reside in `namespace Papers.arxiv_2610_25391`.
 
@@ -109,7 +109,7 @@ private lemma isTreeOrUnicyclic_induce_subset_closedBall {n ℓ : ℕ} {G : Simp
   rw [← gIso.card_edgeFinset_eq, ← Fintype.card_congr gIso.toEquiv] at hVJB; exact hVJB.2
 
 /-- On `EventLocalTreeOrUnicyclic n (5 * L) ∩ EventMajorGood n D (L / 4) r` with `4 ≤ L`,
-`D < q`, and `3 ≤ q`, the graph `G` is `q`-colorable (`arXiv:2610.25391v1`,
+`D < q`, and `3 ≤ q`, the graph `G` is `q`-colorable (`arXiv:2610.25391v2`,
 `thm:coupling-independence` & `prop:independence-lower-bounds`). -/
 theorem colorable_of_localTreeOrUnicyclic_inter_majorGood {n L D q r : ℕ}
     (hL : 4 ≤ L) (hDq : D < q) (hq : 3 ≤ q) {G : SimpleGraph (Fin n)}
@@ -504,7 +504,7 @@ private lemma log_sq_div_nat_tendsto_zero :
 
 /-- For `1 < d` and `3 ≤ q`, `G(Fin n, d / n)` contains an isolated canonical copy of `H_k`
 at scale `k = decoratedPathK d q n` with probability tending to `1` as `n → ∞`
-(`arXiv:2610.25391v1`, `prop:independence-lower-bounds`). -/
+(`arXiv:2610.25391v2`, `prop:independence-lower-bounds`). -/
 theorem decorated_path_exists_whp {d : ℝ} (hd : 1 < d) {q : ℕ} (hq : 3 ≤ q) :
     Tendsto
       (fun n : ℕ ↦ (G(Fin n, erEdgeProb d n)).real

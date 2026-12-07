@@ -24,7 +24,7 @@ import Mathlib.Analysis.SpecialFunctions.Pow.Asymptotics
 Shared parameter schedules, assumption monotonicity lemmas, `iIndepFun` slice combinators, and
 explicit complexity / threshold bounds used in `PhaseTwoPSGD`, `ReductionTheorem` (`thm:reduction`),
 `MainTheorem` (`thm:main`), and `GaussianAndKnownSet` (`cor:Gaussian`, `cor:knownSurvivalSet`) of
-*Linear Regression with Unknown Truncation Beyond Gaussian Features* (`arXiv:2602.12534v1`), proved
+*Linear Regression with Unknown Truncation Beyond Gaussian Features* (`arXiv:2602.12534v2`), proved
 under standard Lean axioms:
 
 1. **Assumption monotonicity & log/rpow helpers**: `HasFeatureMomentBounds.mono`,

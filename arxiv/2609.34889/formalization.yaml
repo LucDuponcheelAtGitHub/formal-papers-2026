@@ -25,6 +25,7 @@ sources:
     url: "https://arxiv.org/abs/2609.34889"
     source_category: "arxiv"
     arxiv: "2609.34889"
+    arxiv_version: "v1"
     submitted_date: "2026-09-28"
     updated_date: "2026-09-29"
     doi: "10.4204/EPTCS.452.10"

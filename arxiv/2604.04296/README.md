@@ -1,6 +1,8 @@
-# Thomassen's Proof and Filippov's Proof of the Weak Jordan Theorem (`arXiv:2604.04296v1`)
+# Thomassen's Proof and Filippov's Proof of the Weak Jordan Theorem (`arXiv:2604.04296v4`)
 
-Lean 4 formalization of Martin Klazar's *"Thomassen's proof and Filippov's proof of the Weak Jordan Theorem"* (`arXiv:2604.04296v1`, compiled source `ThoFilPr.tex`), formalized entirely in `namespace Papers.arxiv_2604_04296` under **standard Lean axioms** (`propext`, `Classical.choice`, `Quot.sound`).
+> This formalization is of v4 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
+Lean 4 formalization of Martin Klazar's *"Thomassen's proof and Filippov's proof of the Weak Jordan Theorem"* (`arXiv:2604.04296v4`, compiled source `ThoFilPr.tex`), formalized entirely in `namespace Papers.arxiv_2604_04296` under **standard Lean axioms** (`propext`, `Classical.choice`, `Quot.sound`).
 
 This formalization establishes all Section 1 auxiliary metric, graph-theoretic, and piecewise-linear results, both independent elementary proofs of the Weak Jordan Theorem (Thomassen's $K_{3,3}$-configuration proof in Section 2 and Filippov's mod-2 parity proof in Section 3), and the three headline Section 1 theorems (`jordan_theorem`, `weak_jordan_theorem`, and `arc_theorem`). Both `weak_jordan_theorem_thomassen` and `weak_jordan_theorem_filippov` (as well as the PL Intermediate Jordan Theorem `intermediate_jt_pl_circuit`) are proved directly from first principles without importing any general Jordan Curve Theorem.
 
@@ -9,7 +11,7 @@ This formalization establishes all Section 1 auxiliary metric, graph-theoretic, 
 - **Title**: *Thomassen's proof and Filippov's proof of the Weak Jordan Theorem*
 - **Author(s)**: Martin Klazar
 - **Copyright**: Copyright © 2026 Martin Klazar (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2604.04296 (`arXiv:2604.04296v1`); arXiv math.HO (2026)
+- **Source**: https://arxiv.org/abs/2604.04296 (`arXiv:2604.04296v4`); arXiv math.HO (2026)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` file are an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.

@@ -41,11 +41,11 @@ drifted multi-mixed fractional Brownian motion (`arXiv:2609.16976`).
 
 ## Source correspondence
 
-* `Lemma \ref{le:statincr}` (`manuscript.tex:312`): `mmfbmProcess_isGaussianProcess`,
+* Lemma 2.4 (`manuscript.tex:312`): `mmfbmProcess_isGaussianProcess`,
   `mmfbmProcess_integral_eval`, `mmfbmProcess_covariance_eval`,
   `mmfbmProcess_hasStationaryIncrements`, `cov_gridIncr_mmfbmProcess`.
-* `Remark \ref{re:notss}` (`manuscript.tex:360`): `not_selfSimilar_mmfbmProcess`.
-* `Theorem \ref{th:loglik}` (`manuscript.tex:370`): `hasLaw_gridSampleLp_modelLaw`,
+* Remark 2.5 (`manuscript.tex:360`): `not_selfSimilar_mmfbmProcess`.
+* Theorem 2.6 (`manuscript.tex:370`): `hasLaw_gridSampleLp_modelLaw`,
   `logLik_eq_log_multivariateGaussianPDFReal`.
 -/
 
@@ -66,7 +66,7 @@ theorem mmfbmProcess_measurable {Ω : Type*} [MeasurableSpace Ω] {m : ℕ}
   rw [mmfbmProcess_def]
   exact Finset.measurable_sum _ fun r _ ↦ hB.measurable r t
 
-/-- **Lemma `le:statincr` (Gaussianity)**: `U` is a Gaussian process on `(Ω, P)`. -/
+/-- **Lemma 2.4 (Gaussianity)**: `U` is a Gaussian process on `(Ω, P)`. -/
 theorem mmfbmProcess_isGaussianProcess {Ω : Type*} [MeasurableSpace Ω] {m : ℕ}
     {H : Fin m → ℝ} {B : Fin m → ℝ≥0 → Ω → ℝ} {P : Measure Ω}
     (hm : 0 < m) (hB : IsMultiMixedFbmFamily H B P) :
@@ -82,7 +82,7 @@ theorem mmfbmProcess_isGaussianProcess {Ω : Type*} [MeasurableSpace Ω] {m : �
     hB.indep.comp (fun _ f ↦ I.restrict f) (fun _ ↦ Finset.measurable_restrict I)
   exact hind.hasGaussianLaw_fun_sum hgauss
 
-/-- **Lemma `le:statincr` (Zero mean)**: `E[U(t)] = 0` for all `t ≥ 0`. -/
+/-- **Lemma 2.4 (Zero mean)**: `E[U(t)] = 0` for all `t ≥ 0`. -/
 theorem mmfbmProcess_integral_eval {Ω : Type*} [MeasurableSpace Ω] {m : ℕ}
     {H : Fin m → ℝ} {B : Fin m → ℝ≥0 → Ω → ℝ} {P : Measure Ω}
     (hB : IsMultiMixedFbmFamily H B P) (t : ℝ≥0) :
@@ -93,7 +93,7 @@ theorem mmfbmProcess_integral_eval {Ω : Type*} [MeasurableSpace Ω] {m : ℕ}
   rw [integral_finsetSum _ hint]
   exact Finset.sum_eq_zero fun r _ ↦ (hB.isFbm r).integral_eval t
 
-/-- **Lemma `le:statincr` (`U(0) = 0` a.s.)**: under `H_r > 0`, `U(0) = 0` `P`-almost surely. -/
+/-- **Lemma 2.4 (`U(0) = 0` a.s.)**: under `H_r > 0`, `U(0) = 0` `P`-almost surely. -/
 theorem mmfbmProcess_eval_zero_ae_eq_zero {Ω : Type*} [MeasurableSpace Ω] {m : ℕ}
     {H : Fin m → ℝ} (hH : ∀ r, 0 < H r) {B : Fin m → ℝ≥0 → Ω → ℝ} {P : Measure Ω}
     (hB : IsMultiMixedFbmFamily H B P) :
@@ -103,7 +103,7 @@ theorem mmfbmProcess_eval_zero_ae_eq_zero {Ω : Type*} [MeasurableSpace Ω] {m :
   filter_upwards [hall] with ω hω
   simp [mmfbmProcess_apply, hω]
 
-/-- **Lemma `le:statincr` (Covariance `eq:Ucov`)**: `cov[U(s), U(t)] = ∑ r, fbmCov (H r) s t`. -/
+/-- **Lemma 2.4 (Covariance Eq. (2.3))**: `cov[U(s), U(t)] = ∑ r, fbmCov (H r) s t`. -/
 theorem mmfbmProcess_covariance_eval {Ω : Type*} [MeasurableSpace Ω] {m : ℕ}
     {H : Fin m → ℝ} {B : Fin m → ℝ≥0 → Ω → ℝ} {P : Measure Ω}
     (hB : IsMultiMixedFbmFamily H B P) (s t : ℝ≥0) :
@@ -131,7 +131,7 @@ theorem mmfbmProcess_covariance_eval {Ω : Type*} [MeasurableSpace Ω] {m : ℕ}
       exact hind.covariance_eq_zero (hmem s r₁) (hmem t r₂)
     · simp
 
-/-- **Lemma `le:statincr` (Variance)**: `Var[U(t)] = ∑ r, t^(2 H_r)` for `H_r ≠ 0`. -/
+/-- **Lemma 2.4 (Variance)**: `Var[U(t)] = ∑ r, t^(2 H_r)` for `H_r ≠ 0`. -/
 theorem mmfbmProcess_variance_eval {Ω : Type*} [MeasurableSpace Ω] {m : ℕ}
     {H : Fin m → ℝ} (hH : ∀ r, H r ≠ 0) {B : Fin m → ℝ≥0 → Ω → ℝ} {P : Measure Ω}
     (hB : IsMultiMixedFbmFamily H B P) (t : ℝ≥0) :
@@ -145,7 +145,7 @@ theorem mmfbmProcess_variance_eval {Ω : Type*} [MeasurableSpace Ω] {m : ℕ}
       mmfbmProcess_covariance_eval hB t t, mmfbmCovKernel_def]
     exact Finset.sum_congr rfl fun r _ ↦ fbmCov_self (hH r) t
 
-/-- **Lemma `le:statincr` (Stationary increments)**: `{U(t+s) - U(s), t ≥ 0} =^d {U(t), t ≥ 0}`
+/-- **Lemma 2.4 (Stationary increments)**: `{U(t+s) - U(s), t ≥ 0} =^d {U(t), t ≥ 0}`
 as path-space distributions on `ℝ≥0 → ℝ`. -/
 theorem mmfbmProcess_hasStationaryIncrements {Ω : Type*} [MeasurableSpace Ω] {m : ℕ}
     (hm : 0 < m) {H : Fin m → ℝ} (hH : IsValidHurstVector H)
@@ -193,7 +193,7 @@ theorem mmfbmProcess_hasStationaryIncrements {Ω : Type*} [MeasurableSpace Ω] {
     (mmfbmProcess_covariance_eval hB)
   rw [heq1, heq2]
 
-/-- **Lemma `le:statincr` (Increment covariance)**: `cov[Δ_i, Δ_j] = C_N(i, j)` (`eq:CN`). -/
+/-- **Lemma 2.4 (Increment covariance)**: `cov[Δ_i, Δ_j] = C_N(i, j)` (Eq. (2.4)). -/
 theorem cov_gridIncr_mmfbmProcess {Ω : Type*} [MeasurableSpace Ω] {m : ℕ}
     (hm : 0 < m) {H : Fin m → ℝ} (hH : ∀ r, 0 < H r)
     {B : Fin m → ℝ≥0 → Ω → ℝ} {P : Measure Ω} (hB : IsMultiMixedFbmFamily H B P)
@@ -295,7 +295,7 @@ theorem cov_gridIncr_mmfbmProcess {Ω : Type*} [MeasurableSpace Ω] {m : ℕ}
     refine Finset.sum_congr rfl fun r _ ↦ ?_
     simp only [a, a', b, b', hq]; ring
 
-/-- **Remark `re:notss`**: When the Hurst parameters are not all equal (`∃ r₁ r₂, H r₁ ≠ H r₂`),
+/-- **Remark 2.5**: When the Hurst parameters are not all equal (`∃ r₁ r₂, H r₁ ≠ H r₂`),
 `Var[U(t)] = ∑ r, t^(2 H_r)` is not of the single-exponent power-law form `c * t^γ`. -/
 theorem not_selfSimilar_mmfbmProcess {Ω : Type*} [MeasurableSpace Ω] {m : ℕ}
     {H : Fin m → ℝ} (hH : ∀ r, 0 < H r) {B : Fin m → ℝ≥0 → Ω → ℝ} {P : Measure Ω}
@@ -349,7 +349,7 @@ theorem not_selfSimilar_mmfbmProcess {Ω : Type*} [MeasurableSpace Ω] {m : ℕ}
     exact hterm.trans_le (hle1.trans hle2)
   linarith
 
-/-- Equation `eq:Zlaw`: the observation vector `Z` has law `modelLaw h H N θ α = N(θ T, α² Γ_H)`. -/
+/-- Equation (2.2): the observation vector `Z` has law `modelLaw h H N θ α = N(θ T, α² Γ_H)`. -/
 theorem hasLaw_gridSampleLp_modelLaw {Ω : Type*} [MeasurableSpace Ω] {m : ℕ}
     (hm : 0 < m) {H : Fin m → ℝ} (hH : IsValidHurstVector H)
     {B : Fin m → ℝ≥0 → Ω → ℝ} {P : Measure Ω} (hB : IsMultiMixedFbmFamily H B P)
@@ -497,7 +497,7 @@ theorem hasLaw_gridSampleLp_modelLaw {Ω : Type*} [MeasurableSpace Ω] {m : ℕ}
     simp_rw [singleFbmCovMatrix_eq_fbmCov hh]
     ring
 
-/-- **Theorem `th:loglik` (`eq:loglik`)**: under `h > 0`, `m > 0`, `H_r ∈ (0, 1)`, `N ≥ 1`, and
+/-- **Theorem 2.6 (Eq. (2.5))**: under `h > 0`, `m > 0`, `H_r ∈ (0, 1)`, `N ≥ 1`, and
 `α > 0`, `logLik h H N z θ (α^2)` equals `log (multivariateGaussianPDFReal (θ T) (α^2 Γ_H) z)`. -/
 theorem logLik_eq_log_multivariateGaussianPDFReal {h : ℝ} (hh : 0 < h) {m : ℕ} (hm : 0 < m)
     {H : Fin m → ℝ} (hH : IsValidHurstVector H) (N : ℕ) (z : EuclideanSpace ℝ (Fin N))

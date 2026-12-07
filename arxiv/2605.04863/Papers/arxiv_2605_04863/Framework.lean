@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Justo E. Karell, "Update-Magnitude State
    Redistribution (UM-SRD): A Shut-off Extension of Weighted SRD for Cut-Cell Methods",
-   arXiv:2605.04863, https://arxiv.org/abs/2605.04863v1. Original paper copyright (c) 2026 the
+   arXiv:2605.04863, https://arxiv.org/abs/2605.04863v2. Original paper copyright (c) 2026 the
    author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided
    without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
    Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
@@ -14,7 +14,7 @@ module
 Source paper attribution (adapted work):
 Adapted (AI-generated Lean 4 formalization) from: Justo E. Karell,
 "Update-Magnitude State Redistribution (UM-SRD): A Shut-off Extension of Weighted SRD for
-Cut-Cell Methods", arXiv:2605.04863 (v1), https://arxiv.org/abs/2605.04863v1.
+Cut-Cell Methods", arXiv:2605.04863 (v2), https://arxiv.org/abs/2605.04863v2.
 Original paper copyright (c) 2026 Justo E. Karell, licensed under CC BY 4.0
 (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see Section 5 of
 https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical statements
@@ -32,7 +32,7 @@ import Mathlib.Analysis.SpecialFunctions.Pow.Deriv
 # Update-Magnitude State Redistribution Framework
 
 Dimension-independent algebraic and analytic formulation of Update-Magnitude State Redistribution
-(UM-SRD) for cut-cell finite-volume discretizations (`arXiv:2605.04863v1`, Sections 1, 3, and 6),
+(UM-SRD) for cut-cell finite-volume discretizations (`arXiv:2605.04863v2`, Sections 1, 3, and 6),
 together with polymorphic one-dimensional single-cut-cell left-merging realizations:
 
 1. **Base finite-volume update**: explicit face-flux update `baseFVUpdate`, zero-timestep and

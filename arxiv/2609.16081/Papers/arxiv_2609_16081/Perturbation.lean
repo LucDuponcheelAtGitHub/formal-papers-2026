@@ -20,10 +20,10 @@ import Mathlib.LinearAlgebra.Dimension.Constructions
 Formalizes the perturbation arguments in $\mathbb{R}^d$ (`d ≥ 2`):
 
 - Every $d$-MAC sphere must be a lattice sphere, i.e., must carry at least $d + 1$ decorations
-  (Lemma `\label{lem:Lattice-d-MAC}` and planar Lemma `\label{lem:latticeCircle}`).
+  (Lemma 20 and planar Lemma 1).
 - Perturbing the center and radius of a sphere with $m$ decorations allows enclosing any
   $n + j$ ($0 \le j \le m$) interior lattice points with radius arbitrarily close to $r$,
-  establishing monotonicity $R_n^{(d)} \le R_{n+1}^{(d)}$ (Lemma `\label{lem:main-d}`(a)).
+  establishing monotonicity $R_n^{(d)} \le R_{n+1}^{(d)}$ (Lemma 21(a)).
 - For any non-$d$-MAC integer $n$, compactness extracts a limiting lattice sphere of radius
   $R_n^{(d)}$ and proves $\rho_n^{(d)} < R_n^{(d)}$.
 
@@ -43,16 +43,16 @@ Formalizes the perturbation arguments in $\mathbb{R}^d$ (`d ≥ 2`):
 ## Source correspondence
 
 - `arxiv2.tex` (`arXiv:2609.16081v1`):
-  - Section 1, Lemma `\label{lem:latticeCircle}` (`[Zhao2025Aug, Theorem 4]`).
-  - Section 3, Lemma `\label{lem:main}`(a) and proof of Theorem `\label{thm:infinityMAC}`.
-  - Section 7, Lemmas `\label{lem:Lattice-d-MAC}` and `\label{lem:main-d}`(a).
+  - Section 1, Lemma 1 (`[Zhao2025Aug, Theorem 4]`).
+  - Section 3, Lemma 6(a) and proof of Theorem 7.
+  - Section 7, Lemmas 20 and 21(a).
 
 ## Formalization Notes
 
 None.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2609_16081
 
@@ -371,7 +371,7 @@ theorem isLatticeSphere_of_isDMAC {d n : ℕ} (hd : 2 ≤ d)
           · have hgt_r2 : r + 2 ≤ dist (latticePoint d z) c := by
               by_contra hlt2
               push Not at hlt2
-              exact hz_box (Fintype.mem_piFinset.mpr (fun i ↦
+              exact hz_box (mem_latticeBox_iff.mpr (fun i ↦
                 latticePoint_mem_ball_coord_bounds (mem_ball.mpr hlt2) i))
             linarith
       · intro hlt
@@ -569,7 +569,7 @@ lemma exists_perturbed_sphere_with_threshold {d : ℕ} (c : EuclideanSpace ℝ (
         · have hgt_r2 : r + 2 ≤ dist (latticePoint d z) c := by
             by_contra hlt2
             push Not at hlt2
-            exact hz_box (Fintype.mem_piFinset.mpr (fun i ↦
+            exact hz_box (mem_latticeBox_iff.mpr (fun i ↦
               latticePoint_mem_ball_coord_bounds (mem_ball.mpr hlt2) i))
           have hδ₂_le_half : δ₂ ≤ 1 / 2 := by
             dsimp [δ₂]; split_ifs <;> [exact min_le_left _ _; exact le_rfl]
@@ -709,7 +709,7 @@ theorem exists_perturbed_sphere_with_exact_count {d : ℕ} (hd : 1 ≤ d)
   exact Disjoint.mono_right (Finset.filter_subset _ _)
     (disjoint_interiorLatticePoints_decorations d c r)
 
-/-- Lemma (`\label{lem:main-d}`(a) and `\label{lem:main}`(a)): the sequence `{R_n^{(d)} : n ≥ 0}`
+/-- Lemma 21(a) and Lemma 6(a): the sequence `{R_n^{(d)} : n ≥ 0}`
 is non-decreasing for every `d ≥ 2`. -/
 theorem lubor_monotone {d : ℕ} (hd : 2 ≤ d) : Monotone (lubor d) := by
   have hd1 : 1 ≤ d := by omega
@@ -846,7 +846,7 @@ theorem exists_limit_lattice_sphere_of_not_isDMAC {d n : ℕ} (hd : 2 ≤ d)
         dist (latticePoint d z) (c (φ k)) + dist (c (φ k)) c_star := dist_triangle _ _ _
     have hrk_lt : r (φ k) < R := hr_hi (φ k)
     have hlt3 : dist (latticePoint d z) c_star < R + 3 := by linarith
-    have hz_box : z ∈ latticeBox d c_star (R + 3) := Fintype.mem_piFinset.mpr (fun i ↦
+    have hz_box : z ∈ latticeBox d c_star (R + 3) := mem_latticeBox_iff.mpr (fun i ↦
       latticePoint_mem_ball_coord_bounds (mem_ball.mpr hlt3) i)
     by_contra hgt
     push Not at hgt
@@ -984,7 +984,7 @@ theorem exists_limit_lattice_sphere_of_not_isDMAC {d n : ℕ} (hd : 2 ≤ d)
         · have hgt_r2 : R + 2 ≤ dist (latticePoint d z) c_star := by
             by_contra hlt2
             push Not at hlt2
-            exact hz_box (Fintype.mem_piFinset.mpr (fun i ↦
+            exact hz_box (mem_latticeBox_iff.mpr (fun i ↦
               latticePoint_mem_ball_coord_bounds (mem_ball.mpr hlt2) i))
           linarith
     · intro hlt

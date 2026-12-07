@@ -1,24 +1,26 @@
-# Formalization of `arXiv:2610.40317v1`
+# Formalization of `arXiv:2610.40317v2`
+
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
 
 Lean 4 formalization of *Transport in spinful non-Hermitian gauge lattices* inside `namespace Papers.arxiv_2610_40317`. All mathematical results are proved with zero `sorry`s strictly under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`), with zero custom axioms and zero external megatheorems.
 
 ## Formalization Notes
 
-None. All compiled mathematical definitions, constructions, and claims in `V3.tex` (`arXiv:2610.40317v1`) were formalized faithfully as stated under their stated and standard standing hypotheses.
+None. All compiled mathematical definitions, constructions, and claims in `V3.tex` (`arXiv:2610.40317v2`) were formalized faithfully as stated under their stated and standard standing hypotheses.
 
 ## Source & Attribution
 
 - **Title**: *Transport in spinful non-Hermitian gauge lattices*
 - **Author(s)**: Hamed Ghaemi-Dizicheh, Shahram Dehdashti, Janis Nötzel
 - **Copyright**: Copyright © 2026 Hamed Ghaemi-Dizicheh, Shahram Dehdashti, Janis Nötzel (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2610.40317 (`arXiv:2610.40317v1`); arXiv cond-mat.mes-hall (2026)
+- **Source**: https://arxiv.org/abs/2610.40317 (`arXiv:2610.40317v2`); arXiv cond-mat.mes-hall (2026)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion [Formalization Notes](#formalization-notes) files are an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
 
 ## Scope
 
-- **Source file**: `V3.tex` (`arXiv:2610.40317v1`, English). Every compiled mathematical definition, construction, identity, proposition, and theorem across Sections II–V and Appendix A (excluding `%`-commented-out lines in `V3.tex`) is formalized faithfully under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`).
+- **Source file**: `V3.tex` (`arXiv:2610.40317v2`, English). Every compiled mathematical definition, construction, identity, proposition, and theorem across Sections II–V and Appendix A (excluding `%`-commented-out lines in `V3.tex`) is formalized faithfully under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`).
 - **Numerical figures & floating-point illustrations**: Floating-point root solves and plotted sweeps in Sections III–V are formalized via their exact algebraic, spectral, singular-value, and differential laws, paired with exact algebraic witnesses (`bipolar_nhse_fig2_witness`, `benchmark_nonCommute_hop`, `benchmark_orthoMax_eq`, `sensing_joint_nonvacuity_witness`, `polarimetric_nonvacuity_witness`).
 - **Formalization notes**: None (see `## Formalization Notes`).
 

@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Rupert L. Frank and Paata Ivanisvili,
-   "A counterexample to the Kato conjecture for positive commutators", arXiv:2608.07805 (v4),
+   "A counterexample to the Kato conjecture for positive commutators", arXiv:2608.07805 (v1),
    https://arxiv.org/abs/2608.07805. Original paper copyright (c) 2026 the authors, licensed under
    CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical statements
@@ -26,7 +26,7 @@ predicate, the scaled arctangent commutators, the Kato strip and Kato class $K_a
 statement of the Kato conjecture (`Papers.«arxiv-2608.07805».KatoConjecture`) from Rupert L. Frank
 and
 Paata Ivanisvili, *A counterexample to the Kato conjecture for positive commutators*
-(`arXiv:2608.07805v4`).
+(`arXiv:2608.07805v1`).
 
 ## Main declarations
 
@@ -59,7 +59,7 @@ Paata Ivanisvili, *A counterexample to the Kato conjecture for positive commutat
 
 ## Source correspondence
 
-Corresponds to `main_v4.tex` (`arXiv:2608.07805v4`):
+Corresponds to `main_v4.tex` (`arXiv:2608.07805v1`):
 * Section 1 (`\label{thm:main}`, `\label{eq:main-positive}`): `positionOp`, `momentumOp`,
   `katoCommutator`, `IsTraceClass`, `mainCommutator`.
 * Section 1 (`\label{eq:Kato-sign}`, `\label{conj:Kato}`, line 136): `katoStrip`, `katoClass`,

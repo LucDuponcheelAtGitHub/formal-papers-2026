@@ -24,18 +24,18 @@ import TauCeti.Probability.Kernel.Invariance
 /-!
 # Existence, Unique Stationary Measure, and Embedded Concentration (`Theorem 1`, `theo2prop1`)
 
-This module formalizes Section `\ref{subsec:T1}` and the embedded-chain concentration results of
-Section `\ref{subsec:T2}` in Penafiel and Laxa (`arXiv:2607.19651`) for the unbiased social
+This module formalizes Section 5.1 and the embedded-chain concentration results of
+Section 5.2 in Penafiel and Laxa (`arXiv:2607.19651`) for the unbiased social
 network process `(U_t^{\beta,u})_{t \ge 0}`:
 - `foldl_piOp_mem_unbiasedStateSpace_of_surj`: entering `\mathcal{S}` from any `M_{N,M}(ℝ)` once
-  all actors have expressed at least one opinion (`Section \ref{sec:modelandresults}`).
-- `theorem_1_nonexplosive` and `theorem_1` (`Theorem \ref{Theorem 1}`): almost-sure
+  all actors have expressed at least one opinion (Section 2).
+- `theorem_1_nonexplosive` and `theorem_1` (Theorem 1): almost-sure
   non-explosivity, 2N-step Doeblin minorization on `unbiasedBoundedBox`, and existence/uniqueness
   of `unbiasedEmbeddedInvariant` (`\tilde{\mu}^\beta`) and `unbiasedInvariantMeasure` (`\mu^\beta`).
 - `hatLadder_pos_closed`, `hatLadder_pos_stepProb_ge`, and `remark_hatladder`
-  (`Remark \ref{rem:hatladder}`): invariance of `\hat{\mathcal{L}}` under positive-entry jumps
+  (Remark 5): invariance of `\hat{\mathcal{L}}` under positive-entry jumps
   and the exact `\eta` lower bound.
-- `theo2prop1` (`Proposition \ref{theo2prop1}`) and `theo2coro1` (`Corollary \ref{theo2coro1}`):
+- `theo2prop1` (Proposition 9) and `theo2coro1` (Corollary 10):
   exponential bounds on `\tilde{\mu}^\beta(u)` for `u ∉ \hat{\mathcal{L}}` and
   `\tilde{\mu}^\beta(0)`.
 -/
@@ -121,7 +121,7 @@ theorem foldl_piOp_mem_unbiasedStateSpace_of_surj {N M : ℕ} [NeZero N] [NeZero
   · obtain ⟨p, hp⟩ := hsurj b; exact (hmem_L (b, p) hp).1 o
   · obtain ⟨p, hp⟩ := hsurj b; exact (hmem_L (b, p) hp).2
 
-/-- Part 1 of `Theorem \ref{Theorem 1}`: for `3 ≤ N`, `2 ≤ M`, and `β ≥ 0`, the unbiased Markov
+/-- Part 1 of Theorem 1: for `3 ≤ N`, `2 ≤ M`, and `β ≥ 0`, the unbiased Markov
 jump process is almost surely non-explosive from every starting state `u ∈ \mathcal{S}`. -/
 theorem theorem_1_nonexplosive {N M : ℕ} [NeZero N] [NeZero M] (hN : 3 ≤ N) (hM : 2 ≤ M)
     {β : ℝ} (hβ : 0 ≤ β) (u : UnbiasedState N M) :
@@ -357,7 +357,7 @@ theorem unbiasedInvariantMeasure_invariant {N M : ℕ} [NeZero N] [NeZero M] (hN
     (Nat.cast_pos.mpr (NeZero.pos M)) (unbiased_totalRate_ge hM β)
     (theorem_1_nonexplosive hN hM hβ) ht
 
-/-- `Theorem \ref{Theorem 1}`: for `3 ≤ N`, `2 ≤ M`, and `β ≥ 0`, the unbiased process is almost
+/-- Theorem 1: for `3 ≤ N`, `2 ≤ M`, and `β ≥ 0`, the unbiased process is almost
 surely non-explosive and admits a unique invariant probability measure `\mu^\beta`. -/
 theorem theorem_1 {N M : ℕ} [NeZero N] [NeZero M] (hN : 3 ≤ N) (hM : 2 ≤ M) {β : ℝ} (hβ : 0 ≤ β) :
     (∀ u : UnbiasedState N M, ∀ᵐ ω ∂markJumpClockMeasure (Fin N × Fin M),
@@ -417,7 +417,7 @@ theorem hatLadder_pos_closed {N M : ℕ} [NeZero N] [NeZero M] (hM : 2 ≤ M)
   mem_totalHatLadderSet_iff.mpr ⟨o', (hatLadder_pos_closed_mem hM ho' hpos).2⟩
 
 /-- Exact lower bound `\eta = (\sum_{j=1}^{N-1} e^{\beta j}) / (\sum_{j=0}^{N-1} e^{\beta j} + MN)`
-from `Remark \ref{rem:hatladder}`. -/
+from Remark 5. -/
 noncomputable def hatLadderEta (N M : ℕ) (β : ℝ) : ℝ :=
   (∑ j ∈ Finset.Ico 1 N, Real.exp (β * (j : ℝ))) /
     ((∑ j ∈ Finset.range N, Real.exp (β * (j : ℝ))) + (M : ℝ) * (N : ℝ))
@@ -573,7 +573,7 @@ private lemma stepPosProb_eq_of_hatLadder {N M : ℕ} [NeZero N] [NeZero M] (hM 
     (fun j ↦ hkn (σ j)) hother⟩
 
 /-- Lower bound on the single-step probability of choosing a strictly positive entry from
-`\hat{\mathcal{L}}` (`Remark \ref{rem:hatladder}`). -/
+`\hat{\mathcal{L}}` (Remark 5). -/
 theorem hatLadder_pos_stepProb_ge {N M : ℕ} [NeZero N] [NeZero M] (hN : 3 ≤ N) (hM : 2 ≤ M)
     {β : ℝ} (hβ : 0 ≤ β) {u : UnbiasedState N M} (hu : u.val ∈ totalHatLadderSet N M) :
     ENNReal.ofReal (Real.exp (β * ((N : ℝ) - 1)) /
@@ -604,7 +604,7 @@ theorem hatLadder_pos_stepProb_ge {N M : ℕ} [NeZero N] [NeZero M] (hN : 3 ≤ 
       rw [← Real.exp_neg]; ring_nf]
   push_cast; field_simp [(Real.exp_pos (β * ((N : ℝ) - 1))).ne']
 
-/-- `Remark \ref{rem:hatladder}`: for `3 ≤ N`, `2 ≤ M`, `β ≥ 0`, any `\hat{l} ∈ \hat{\mathcal{L}}`,
+/-- Remark 5: for `3 ≤ N`, `2 ≤ M`, `β ≥ 0`, any `\hat{l} ∈ \hat{\mathcal{L}}`,
 and any `l ∈ \mathcal{L}`, choosing a strictly positive entry from `\hat{l}` satisfies
 `P(U_0^{\beta,\hat{l}}(A_1, O_1) > 0) \ge P(U_0^{\beta,l}(A_1, O_1) > 0) \ge \eta`, where
 `\eta = (\sum_{j=1}^{N-1} e^{\beta j}) / (\sum_{j=0}^{N-1} e^{\beta j} + MN)`. -/
@@ -702,7 +702,7 @@ theorem remark_hatladder {N M : ℕ} [NeZero N] [NeZero M] (hN : 3 ≤ N) (hM : 
   · rw [div_le_div_iff₀ (by positivity) (by positivity)]; nlinarith [hBl_mn, hA_pos]
   · rw [div_le_div_iff₀ (by positivity) (by positivity)]; nlinarith [hA_le, hB_le, hA_pos]
 
-/-- `Proposition \ref{theo2prop1}`: for `3 ≤ N`, `2 ≤ M`, `β > 0`, and any state
+/-- Proposition 9: for `3 ≤ N`, `2 ≤ M`, `β > 0`, and any state
 `u ∉ \hat{\mathcal{L}}`, `\tilde{\mu}^\beta(u) ≤ (NM)^{(M+1)N+1} e^{-\beta(N-1)}`. -/
 theorem theo2prop1 {N M : ℕ} [NeZero N] [NeZero M] (hN : 3 ≤ N) (hM : 2 ≤ M)
     {β : ℝ} (hβ : 0 < β) {u : UnbiasedState N M} (hu : u.val ∉ totalHatLadderSet N M) :
@@ -809,7 +809,7 @@ theorem piOp_eq_zero_iff_preZeroMatrix {N M : ℕ} [NeZero N] [NeZero M]
     simp only [piOp_apply, ite_eq_right_iff.mpr fun h ↦ absurd h hba, Matrix.zero_apply] at hbp
     split_ifs at hbp ⊢ <;> linarith
 
-/-- `Corollary \ref{theo2coro1}`: for `3 ≤ N`, `2 ≤ M`, and `β > 0`,
+/-- Corollary 10: for `3 ≤ N`, `2 ≤ M`, and `β > 0`,
 `\tilde{\mu}^\beta(0) ≤ (NM)^{(M+1)N+2} e^{-\beta(N-1 + 1/(M-1))}`. -/
 theorem theo2coro1 {N M : ℕ} [NeZero N] [NeZero M] (hN : 3 ≤ N) (hM : 2 ≤ M)
     {β : ℝ} (hβ : 0 < β) :

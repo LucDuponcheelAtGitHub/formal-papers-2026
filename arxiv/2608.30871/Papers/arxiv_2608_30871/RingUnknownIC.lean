@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Giuseppe Del Vecchio Del Vecchio, "On the
-   relaxation problem in statistical mechanics", arXiv:2608.30871 (v1),
+   relaxation problem in statistical mechanics", arXiv:2608.30871 (v2),
    https://arxiv.org/abs/2608.30871. Original paper copyright (c) 2026 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -22,7 +22,7 @@ import Mathlib.Analysis.SpecialFunctions.Log.Basic
 # Unknown Initial Conditions, Microcanonical Equivalence, and Information Gain on the Ring
 
 Formalizes the unknown-initial-condition analysis of the single-particle ring model from *On the
-relaxation problem in statistical mechanics* (`arXiv:2608.30871v1`, End Matter §2 and
+relaxation problem in statistical mechanics* (`arXiv:2608.30871v2`, End Matter §2 and
 Supplementary Material §2, Eqs. (21)–(29)): arc-covering duality between forward and backward
 swept arcs, erasure of finite-horizon transients upon averaging over a uniform initial angle
 $\theta_0$, exact identification of the unknown-initial-condition mixture $\mu_T^{\mathrm{unk}}$

@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Phi Dung Hoang, Hong Duc Nguyen, "On the
-   separation Łojasiewicz exponents of real analytic sets in the real plane", arXiv:2603.15532 (v1),
+   separation Łojasiewicz exponents of real analytic sets in the real plane", arXiv:2603.15532 (v2),
    https://arxiv.org/abs/2603.15532. Original paper copyright (c) 2026 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -19,7 +19,7 @@ public import TauCeti.RingTheory.LaurentSeries.Puiseux.Valuation
 
 Formalizes Subsection 2.2 (`\label{real-approx}`) of Phi-Dung Hoang and Hong-Duc Nguyen,
 *On the separation Łojasiewicz exponents of real analytic sets in the real plane*
-(`arXiv:2603.15532v1`):
+(`arXiv:2603.15532v2`):
 
 1. **Order, coefficients, and reality of Puiseux series**: `puiseuxOrder` (via
    `TauCeti.puiseuxField.addVal ℂ`), `puiseuxCoeff`, `IsRealPuiseux`, and complex conjugation

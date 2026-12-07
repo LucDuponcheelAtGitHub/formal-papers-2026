@@ -2,7 +2,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Vitaly M. Khamitov, Dmitriy Dmitrishin,
    Alexander Stokolos, Daniel Gray, "Convolved Numbers of $k$-sections of the Fibonacci
-   Sequence: Properties, Consequences", arXiv:2603.08636v1, https://arxiv.org/abs/2603.08636.
+   Sequence: Properties, Consequences", arXiv:2603.08636v2, https://arxiv.org/abs/2603.08636.
    Original paper copyright (c) 2026 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -36,7 +36,7 @@ values, Binet-type formulas, and numerical tables.
 ## Source correspondence
 
 Formalizes Section 2 (`\eqref{eq1}`, `\eqref{eq2}`, `\eqref{eq4}`, `\eqref{eq5}`, and Tables
-1–2), the Lucas Binet formula (`\eqref{eq7}` in Section 3), and Table 3 of `arXiv:2603.08636v1`
+1–2), the Lucas Binet formula (`\eqref{eq7}` in Section 3), and Table 3 of `arXiv:2603.08636v2`
 (`Sequences__1_.tex`).
 
 ## Formalization Notes

@@ -29,12 +29,11 @@ Appendix A(i)--A(ii) of Blackwood, Nik, and Nik (`arXiv:2606.14955`):
   flow jet theorems (`reducedFlow_jet_and_saddleNode`, `reducedFlow_jet_and_saddleNode_order`).
 - **Appendix A(i)**: Linear diagonalization, time rescaling, center-manifold reduction, quadratic
   reduced-flow coefficient `c_{2,0} + c_{\delta+1,0} \mathbf{1}_{\{\delta = 1\}}`, equivalence
-  with `\eqref{ndB}`, and saddle-node classification at `B = (x_B, 0)` at `g = g₁`
+  with Eq. (5.4), and saddle-node classification at `B = (x_B, 0)` at `g = g₁`
   (`appendixA_eqB`).
-- **Appendix A(ii)**: Translated and diagonalized normal form `\eqref{eq:Zhang form}`--
-  `\eqref{eq:saddle node C}`, quadratic center-manifold reduction, equivalence of `A_{2,0} \neq 0`
-  with `\eqref{ndC}`, and saddle-node classification at `C = (0, y_C)` at `g = g₀`
-  (`appendixA_eqC`).
+- **Appendix A(ii)**: Translated and diagonalized normal form Eqs. (A.5)--(A.6), quadratic
+  center-manifold reduction, equivalence of `A_{2,0} \neq 0` with Eq. (5.5), and saddle-node
+  classification at `C = (0, y_C)` at `g = g₀` (`appendixA_eqC`).
 
 Appendix A(iii) and **Proposition 5.6** are completed in
 `Papers.arxiv_2606_14955.NormalFormsInterior`.
@@ -573,7 +572,6 @@ theorem eigenvalueB1_def (p : ModelParams) :
     eigenvalueB1 p = -(p.γ - g1 p - p.n) :=
   rfl
 
-@[simp]
 theorem eigenvalueB1_apply (p : ModelParams) :
     eigenvalueB1 p = -(p.γ - g1 p - p.n) :=
   rfl
@@ -584,7 +582,7 @@ theorem eigenvalueB1_neg {p : ModelParams} (h : GeneralAssumptions p) :
   linarith [(g1_mem_Ioo h).2]
 
 /-- Linear change of variables `T_B(x̄, ȳ) = ((-x_B(a - γ - g₁) x̄ + ȳ) / λ₁, x̄)`
-diagonalizing `J(B)` at `g = g₁` (`\eqref{eq:B Trafo 1}`--`\eqref{eq:B Trafo 2}`). -/
+diagonalizing `J(B)` at `g = g₁` (Eqs. (A.1)--(A.2)). -/
 @[expose] def normalCoordsInvB (p : ModelParams) (q : ℝ × ℝ) : ℝ × ℝ :=
   let xb := xB (p.withGrazing (g1 p))
   ((-xb * (p.a - p.γ - g1 p) * q.1 + q.2) / eigenvalueB1 p, q.1)
@@ -594,7 +592,6 @@ theorem normalCoordsInvB_def (p : ModelParams) (q : ℝ × ℝ) :
       ((-xB (p.withGrazing (g1 p)) * (p.a - p.γ - g1 p) * q.1 + q.2) / eigenvalueB1 p, q.1) :=
   rfl
 
-@[simp]
 theorem normalCoordsInvB_apply (p : ModelParams) (x y : ℝ) :
     normalCoordsInvB p (x, y) =
       ((-xB (p.withGrazing (g1 p)) * (p.a - p.γ - g1 p) * x + y) / eigenvalueB1 p, x) :=
@@ -610,7 +607,6 @@ theorem normalCoordsFwdB_def (p : ModelParams) (X : ℝ × ℝ) :
       (X.2, eigenvalueB1 p * X.1 + xB (p.withGrazing (g1 p)) * (p.a - p.γ - g1 p) * X.2) :=
   rfl
 
-@[simp]
 theorem normalCoordsFwdB_apply (p : ModelParams) (X Y : ℝ) :
     normalCoordsFwdB p (X, Y) =
       (Y, eigenvalueB1 p * X + xB (p.withGrazing (g1 p)) * (p.a - p.γ - g1 p) * Y) :=
@@ -625,7 +621,7 @@ theorem normalCoordsFwdB_normalCoordsInvB {p : ModelParams} (h : GeneralAssumpti
   field_simp [hlam]
   ring
 
-/-- Center component `P_B(x̄, ȳ)` of the time-rescaled normal form `\eqref{eq:transformed_vf_B}`
+/-- Center component `P_B(x̄, ȳ)` of the time-rescaled normal form Eq. (A.3)
 at `B` (`τ = λ₁ t`). -/
 @[expose] def normalFieldPB (p : ModelParams) (q : ℝ × ℝ) : ℝ :=
   let p₁ := p.withGrazing (g1 p)
@@ -640,7 +636,6 @@ theorem normalFieldPB_def (p : ModelParams) (q : ℝ × ℝ) :
         eigenvalueB1 p :=
   rfl
 
-@[simp]
 theorem normalFieldPB_apply (p : ModelParams) (x y : ℝ) :
     normalFieldPB p (x, y) =
       (normalCoordsFwdB p
@@ -651,7 +646,7 @@ theorem normalFieldPB_apply (p : ModelParams) (x y : ℝ) :
   rfl
 
 /-- Hyperbolic component `Q_B(x̄, ȳ) = ȳ_τ - ȳ` of the time-rescaled normal form
-`\eqref{eq:transformed_vf_B}` at `B` (`τ = λ₁ t`). -/
+Eq. (A.3) at `B` (`τ = λ₁ t`). -/
 @[expose] def normalFieldQB (p : ModelParams) (q : ℝ × ℝ) : ℝ :=
   let p₁ := p.withGrazing (g1 p)
   let X := normalCoordsInvB p q
@@ -665,7 +660,6 @@ theorem normalFieldQB_def (p : ModelParams) (q : ℝ × ℝ) :
         eigenvalueB1 p - q.2 :=
   rfl
 
-@[simp]
 theorem normalFieldQB_apply (p : ModelParams) (x y : ℝ) :
     normalFieldQB p (x, y) =
       (normalCoordsFwdB p
@@ -676,7 +670,7 @@ theorem normalFieldQB_apply (p : ModelParams) (x y : ℝ) :
   rfl
 
 /-- Quadratic coefficient `c_{2,0} = (x_B(a - γ - g₁)(a + b)/λ₁ - b)/λ₁` in
-`\eqref{eq:B Trafo 2}`. -/
+Eq. (A.2). -/
 @[expose] def normalCoeffBC20 (p : ModelParams) : ℝ :=
   (xB (p.withGrazing (g1 p)) * (p.a - p.γ - g1 p) * (p.a + p.b) / eigenvalueB1 p - p.b) /
     eigenvalueB1 p
@@ -687,14 +681,13 @@ theorem normalCoeffBC20_def (p : ModelParams) :
         eigenvalueB1 p :=
   rfl
 
-@[simp]
 theorem normalCoeffBC20_apply (p : ModelParams) :
     normalCoeffBC20 p =
       (xB (p.withGrazing (g1 p)) * (p.a - p.γ - g1 p) * (p.a + p.b) / eigenvalueB1 p - p.b) /
         eigenvalueB1 p :=
   rfl
 
-/-- Crowding coefficient `c_{δ+1,0} = -d / λ₁` in `\eqref{eq:B Trafo 2}`. -/
+/-- Crowding coefficient `c_{δ+1,0} = -d / λ₁` in Eq. (A.2). -/
 @[expose] def normalCoeffBCk10 (p : ModelParams) : ℝ :=
   -p.d / eigenvalueB1 p
 
@@ -702,7 +695,6 @@ theorem normalCoeffBCk10_def (p : ModelParams) :
     normalCoeffBCk10 p = -p.d / eigenvalueB1 p :=
   rfl
 
-@[simp]
 theorem normalCoeffBCk10_apply (p : ModelParams) :
     normalCoeffBCk10 p = -p.d / eigenvalueB1 p :=
   rfl
@@ -762,7 +754,7 @@ private lemma contDiff_normalCoordsFwdB (p : ModelParams) :
   exact contDiff_snd.prodMk h2
 
 /-- Origin vanishing, zero Jacobian, and `C²` regularity of `(P_B, Q_B)` at `(0, 0)`
-(`\eqref{eq:transformed_vf_B}`). -/
+(Eq. (A.3)). -/
 theorem normalFieldB_jet_props {p : ModelParams} (h : GeneralAssumptions p)
     {k : ℕ} (hδ : p.δ = (k : ℝ)) :
     normalFieldPB p (0, 0) = 0 ∧
@@ -775,8 +767,8 @@ theorem normalFieldB_jet_props {p : ModelParams} (h : GeneralAssumptions p)
   set p₁ := p.withGrazing (g1 p)
   have hp₁ : GeneralAssumptions p₁ := h.withGrazing hg1.1 (by linarith [hg1.2])
   have hlam_ne : eigenvalueB1 p ≠ 0 := (eigenvalueB1_neg h).ne
-  have heqB0 : planarField p₁ (xB p₁, 0) = (0, 0) := by
-    simpa [eqB_def] using isEquilibrium_eqB hp₁
+  have heqB0 : planarField p₁ (xB p₁, 0) = (0, 0) :=
+    isEquilibrium_eqB hp₁
   have hP0 : normalFieldPB p (0, 0) = 0 := by
     rw [normalFieldPB_apply, normalCoordsInvB_apply]
     simp only [mul_zero, zero_add, zero_div]
@@ -905,7 +897,7 @@ theorem normalFieldB_jet_props {p : ModelParams} (h : GeneralAssumptions p)
     ((contDiffAt_snd.comp (0, 0) hg_c2).div_const (eigenvalueB1 p)).sub contDiffAt_snd
   exact ⟨hP0, hP_fd, hP_c2, hQ0, hQ_fd, hQ_c2⟩
 
-/-- Exact quadratic jet of `P_B(x̄, 0)` at `0` (`\eqref{eq:B Trafo 2a}`):
+/-- Exact quadratic jet of `P_B(x̄, 0)` at `0` (Eq. (A.2a)):
 `iteratedDeriv 2 (fun x ↦ P_B(x, 0)) 0 = 2 * (c_{2,0} + if k = 1 then c_{k+1,0} else 0)`. -/
 theorem iteratedDeriv_two_normalFieldPB_zero {p : ModelParams} (h : GeneralAssumptions p)
     {k : ℕ} (hδ : p.δ = (k : ℝ)) :
@@ -937,7 +929,7 @@ theorem iteratedDeriv_two_normalFieldPB_zero {p : ModelParams} (h : GeneralAssum
     iteratedDeriv_two_sq_zero, iteratedDeriv_two_pow_succ hk_pos]
   split_ifs <;> ring
 
-/-- Equivalence between nonvanishing of the quadratic coefficient of `ψ_B` and `\eqref{ndB}`
+/-- Equivalence between nonvanishing of the quadratic coefficient of `ψ_B` and Eq. (5.4)
 (`june.tex`, lines 1134--1138). -/
 theorem iteratedDeriv_two_normalFieldPB_ne_zero_iff {p : ModelParams} (h : GeneralAssumptions p)
     {k : ℕ} (hδ : p.δ = (k : ℝ)) :
@@ -965,7 +957,7 @@ theorem iteratedDeriv_two_normalFieldPB_ne_zero_iff {p : ModelParams} (h : Gener
   rw [ne_eq, mul_eq_zero, not_or, sub_eq_zero]
   exact ⟨fun h2 ↦ h2.2, fun hnd ↦ ⟨hpref_ne, hnd⟩⟩
 
-/-- **Appendix A(i)**: Under `(GA)`, `δ = k ∈ ℕ`, and `\eqref{ndB}`, the
+/-- **Appendix A(i)**: Under `(GA)`, `δ = k ∈ ℕ`, and Eq. (5.4), the
 center-manifold reduced flow `ψ_B(x̄) = P_B(x̄, φ_B(x̄))` at `B = (x_B, 0)` at `g = g₁` has
 nonvanishing quadratic jet `2(c_{2,0} + c_{k+1,0} 1_{k=1})` and defines a saddle-node point
 at `0`. -/
@@ -1001,7 +993,6 @@ theorem eigenvalueC2_def (p : ModelParams) :
     eigenvalueC2 p = -(p.b * yC p + p.δ * p.d * (yC p) ^ p.δ) :=
   rfl
 
-@[simp]
 theorem eigenvalueC2_apply (p : ModelParams) :
     eigenvalueC2 p = -(p.b * yC p + p.δ * p.d * (yC p) ^ p.δ) :=
   rfl
@@ -1024,7 +1015,6 @@ theorem normalCoordsFwdC_def (p : ModelParams) (X : ℝ × ℝ) :
     normalCoordsFwdC p X = (X.1, -(p.a + p.b) * yC p * X.1 + eigenvalueC2 p * X.2) :=
   rfl
 
-@[simp]
 theorem normalCoordsFwdC_apply (p : ModelParams) (X Y : ℝ) :
     normalCoordsFwdC p (X, Y) = (X, -(p.a + p.b) * yC p * X + eigenvalueC2 p * Y) :=
   rfl
@@ -1037,7 +1027,6 @@ theorem normalCoordsInvC_def (p : ModelParams) (q : ℝ × ℝ) :
     normalCoordsInvC p q = (q.1, (q.2 + (p.a + p.b) * yC p * q.1) / eigenvalueC2 p) :=
   rfl
 
-@[simp]
 theorem normalCoordsInvC_apply (p : ModelParams) (x y : ℝ) :
     normalCoordsInvC p (x, y) = (x, (y + (p.a + p.b) * yC p * x) / eigenvalueC2 p) :=
   rfl
@@ -1051,8 +1040,8 @@ theorem normalCoordsFwdC_normalCoordsInvC {p : ModelParams} (h : GeneralAssumpti
   field_simp [hmu]
   ring
 
-/-- Center component `P_C(x̄, ȳ)` of the time-rescaled normal form `\eqref{eq:Zhang form}`--
-`\eqref{eq:saddle node C_1}` at `C` (`τ = μ₂ t`). -/
+/-- Center component `P_C(x̄, ȳ)` of the time-rescaled normal form Eqs. (A.5)--(A.6a) at `C`
+(`τ = μ₂ t`). -/
 @[expose] def normalFieldPC (p : ModelParams) (q : ℝ × ℝ) : ℝ :=
   let p₀ := p.withGrazing (g0 p)
   let X := normalCoordsInvC p q
@@ -1066,7 +1055,6 @@ theorem normalFieldPC_def (p : ModelParams) (q : ℝ × ℝ) :
         eigenvalueC2 p :=
   rfl
 
-@[simp]
 theorem normalFieldPC_apply (p : ModelParams) (x y : ℝ) :
     normalFieldPC p (x, y) =
       (normalCoordsFwdC p
@@ -1076,7 +1064,7 @@ theorem normalFieldPC_apply (p : ModelParams) (x y : ℝ) :
   rfl
 
 /-- Hyperbolic component `Q_C(x̄, ȳ) = ȳ_τ - ȳ` of the time-rescaled normal form
-`\eqref{eq:Zhang form}`--`\eqref{eq:saddle node C_2}` at `C` (`τ = μ₂ t`). -/
+Eqs. (A.5)--(A.6b) at `C` (`τ = μ₂ t`). -/
 @[expose] def normalFieldQC (p : ModelParams) (q : ℝ × ℝ) : ℝ :=
   let p₀ := p.withGrazing (g0 p)
   let X := normalCoordsInvC p q
@@ -1090,7 +1078,6 @@ theorem normalFieldQC_def (p : ModelParams) (q : ℝ × ℝ) :
         eigenvalueC2 p - q.2 :=
   rfl
 
-@[simp]
 theorem normalFieldQC_apply (p : ModelParams) (x y : ℝ) :
     normalFieldQC p (x, y) =
       (normalCoordsFwdC p
@@ -1100,7 +1087,7 @@ theorem normalFieldQC_apply (p : ModelParams) (x y : ℝ) :
   rfl
 
 /-- Quadratic coefficient `A_{2,0} = ((a + b) y_C / μ₂²) ((a - γ) - g₀/(1 - y_C)²) - γ / μ₂`
-in `\eqref{eq:saddle node C_1}`. -/
+in Eq. (A.6a). -/
 @[expose] def normalCoeffCA20 (p : ModelParams) : ℝ :=
   ((p.a + p.b) * yC p / (eigenvalueC2 p) ^ 2) *
     ((p.a - p.γ) - g0 p / (1 - yC p) ^ 2) - p.γ / eigenvalueC2 p
@@ -1111,7 +1098,6 @@ theorem normalCoeffCA20_def (p : ModelParams) :
         ((p.a - p.γ) - g0 p / (1 - yC p) ^ 2) - p.γ / eigenvalueC2 p :=
   rfl
 
-@[simp]
 theorem normalCoeffCA20_apply (p : ModelParams) :
     normalCoeffCA20 p =
       ((p.a + p.b) * yC p / (eigenvalueC2 p) ^ 2) *
@@ -1160,7 +1146,7 @@ private lemma contDiff_normalCoordsFwdC (p : ModelParams) :
   contDiff_fst.prodMk ((contDiff_const.mul contDiff_fst).add (contDiff_const.mul contDiff_snd))
 
 /-- Origin vanishing, zero Jacobian, and `C²` regularity of `(P_C, Q_C)` at `(0, 0)` for every
-`δ > 0` (`\eqref{eq:Zhang form}`). -/
+`δ > 0` (Eq. (A.5)). -/
 theorem normalFieldC_jet_props {p : ModelParams} (h : GeneralAssumptions p) :
     normalFieldPC p (0, 0) = 0 ∧
       HasFDerivAt (normalFieldPC p) (0 : ℝ × ℝ →L[ℝ] ℝ) (0, 0) ∧
@@ -1177,7 +1163,7 @@ theorem normalFieldC_jet_props {p : ModelParams} (h : GeneralAssumptions p) :
   have hmu_ne : eigenvalueC2 p ≠ 0 := (eigenvalueC2_neg h).ne
   have heqC0 : planarField p₀ (0, yC p) = (0, 0) := by
     rw [← hyC_eq]
-    simpa [eqC_def] using isEquilibrium_eqC hp₀
+    exact isEquilibrium_eqC hp₀
   have hP0 : normalFieldPC p (0, 0) = 0 := by
     rw [normalFieldPC_apply, normalCoordsInvC_apply]
     simp only [mul_zero, add_zero, zero_div]
@@ -1309,7 +1295,7 @@ theorem normalFieldC_jet_props {p : ModelParams} (h : GeneralAssumptions p) :
     ((contDiffAt_snd.comp (0, 0) hg_c2).div_const (eigenvalueC2 p)).sub contDiffAt_snd
   exact ⟨hP0, hP_fd, hP_c2, hQ0, hQ_fd, hQ_c2⟩
 
-/-- Exact quadratic jet of `P_C(x̄, 0)` at `0` (`\eqref{eq:saddle node C_1}`):
+/-- Exact quadratic jet of `P_C(x̄, 0)` at `0` (Eq. (A.6a)):
 `iteratedDeriv 2 (fun x ↦ P_C(x, 0)) 0 = 2 * A_{2,0}`. -/
 theorem iteratedDeriv_two_normalFieldPC_zero {p : ModelParams} (h : GeneralAssumptions p) :
     iteratedDeriv 2 (fun x : ℝ ↦ normalFieldPC p (x, 0)) 0 = 2 * normalCoeffCA20 p := by
@@ -1359,7 +1345,7 @@ theorem iteratedDeriv_two_normalFieldPC_zero {p : ModelParams} (h : GeneralAssum
     iteratedDeriv_two_quad_add_cube_mul (normalCoeffCA20 p) hgC_c2]
 
 /-- Equivalence between nonvanishing of the quadratic coefficient `A_{2,0}` of `ψ_C` and
-`\eqref{ndC}` (`june.tex`, line 1212). -/
+Eq. (5.5) (`june.tex`, line 1212). -/
 theorem iteratedDeriv_two_normalFieldPC_ne_zero_iff {p : ModelParams} (h : GeneralAssumptions p) :
     iteratedDeriv 2 (fun x : ℝ ↦ normalFieldPC p (x, 0)) 0 ≠ 0 ↔ nondegTranscritC p := by
   rw [iteratedDeriv_two_normalFieldPC_zero h, nondegTranscritC_iff]
@@ -1393,7 +1379,7 @@ theorem iteratedDeriv_two_normalFieldPC_ne_zero_iff {p : ModelParams} (h : Gener
   rw [ne_eq, mul_eq_zero, not_or, sub_eq_zero]
   exact ⟨fun h2 ↦ Ne.symm h2.2, fun hnd ↦ ⟨hpref_ne, Ne.symm hnd⟩⟩
 
-/-- **Appendix A(ii)**: Under `(GA)` and `\eqref{ndC}`, for every `δ > 0`,
+/-- **Appendix A(ii)**: Under `(GA)` and Eq. (5.5), for every `δ > 0`,
 the center-manifold reduced flow `ψ_C(x̄) = P_C(x̄, φ_C(x̄))` at `C = (0, y_C)` at `g = g₀` has
 nonvanishing quadratic jet `2 A_{2,0}` and defines a saddle-node point at `0`. -/
 theorem appendixA_eqC {p : ModelParams} (h : GeneralAssumptions p)

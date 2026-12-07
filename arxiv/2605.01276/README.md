@@ -1,5 +1,7 @@
 # Lean 4 Formalization of `arXiv:2605.01276v2`
 
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Formalization of Davide Palitta, Catherine E. Powell, and Valeria Simoncini, *A class of low-rank short recurrences for nonsymmetric linear matrix equations* (`arXiv:2605.01276v2`), proved entirely under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`).
 
 > **Formalization notes summary**: Two statement discrepancies in `arXiv:2605.01276v2` (`main_rev.tex`) are documented alongside explicit Lean counterexamples and amended theorems (see `## Formalization Notes`):

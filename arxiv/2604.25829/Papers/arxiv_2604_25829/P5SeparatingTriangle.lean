@@ -19,7 +19,7 @@ import PaperLib.Topology.JordanCurve.PlanarGraph.Kuratowski
 /-!
 # Separating Triangles in $P_5^{\mathrm{ind}}$-Free Planar Graphs
 
-Formalizes Lemma `\ref{3connseptriangle}` (`main.tex:1032-1049`) of `arXiv:2604.25829` under
+Formalizes Lemma 4.3 (`main.tex:1032-1049`) of `arXiv:2604.25829` under
 standard Lean axioms: given a finite $3$-connected $P_5^{\mathrm{ind}}$-free topologically planar
 graph `G` and a $3$-vertex cut-set `X`, `addCliqueOn G X` preserves topological planarity and
 $P_5^{\mathrm{ind}}$-freeness.
@@ -28,7 +28,7 @@ $P_5^{\mathrm{ind}}$-freeness.
 * `addCliqueOn`, `addCliqueOn_def`, `addCliqueOn_adj`, `le_addCliqueOn`,
   `addCliqueOn_isVertexConnected`: clique completion on a vertex set `X`.
 * `addCliqueOn_cut_isTopologicallyPlanar`, `addCliqueOn_cut_isInducedSubgraphFree_pathFive`,
-  `addCliqueOn_cut_isTopologicallyPlanar_and_pathFiveFree`: Lemma `\ref{3connseptriangle}`.
+  `addCliqueOn_cut_isTopologicallyPlanar_and_pathFiveFree`: Lemma 4.3.
 
 ## Source correspondence
 `main.tex` (arXiv:2604.25829, Section 4, lines 1032–1049).
@@ -648,7 +648,7 @@ private lemma split_minor_K33_absurd {G : SimpleGraph V} {X : Set V}
         fun {u v} _ ↦ hB.exists_adj (by cases u <;> cases v <;> simp_all)⟩
       fun i ↦ hmeet_X (by simp) (by simp)
 
-/-- **Lemma `\ref{3connseptriangle}` (planarity part, `main.tex:1032-1040`)**: if `G` is finite,
+/-- **Lemma 4.3 (planarity part, `main.tex:1032-1040`)**: if `G` is finite,
 topologically planar, and `3`-vertex-connected, and `X` is a separating `3`-set, then
 `addCliqueOn G X` is topologically planar. -/
 theorem addCliqueOn_cut_isTopologicallyPlanar [Finite V] {G : SimpleGraph V}
@@ -834,7 +834,7 @@ private lemma exists_other_comp {G : SimpleGraph V} {X : Set V}
       fun hb ↦ hnr (ConnectedComponent.exact (ha.trans hb.symm))⟩
   · exact ⟨(G.induce Xᶜ).connectedComponentMk a, ha⟩
 
-/-- **Lemma `\ref{3connseptriangle}` (`P_5^ind`-freeness part, `main.tex:1042-1049`)**: if `G` is
+/-- **Lemma 4.3 (`P_5^ind`-freeness part, `main.tex:1042-1049`)**: if `G` is
 `3`-vertex-connected and `P_5^ind`-free, and `X` is a separating `3`-set, then `addCliqueOn G X`
 is also `P_5^ind`-free. -/
 theorem addCliqueOn_cut_isInducedSubgraphFree_pathFive {G : SimpleGraph V}
@@ -976,7 +976,7 @@ theorem addCliqueOn_cut_isInducedSubgraphFree_pathFive {G : SimpleGraph V}
         hj₀_X (u := ⟨f 0, hc0⟩) rfl (fun h ↦ hG_nadj 0 2 (by decide) h.symm)
       exact obs5_not_indPathThree_both_components hfree hH0 hj₀_X ⟨h3H0, h3H⟩
 
-/-- **Lemma `\ref{3connseptriangle}` (`main.tex:1032-1049`)**: if `G` is finite, topologically
+/-- **Lemma 4.3 (`main.tex:1032-1049`)**: if `G` is finite, topologically
 planar, `3`-vertex-connected, and `P_5^ind`-free, and `X` is a separating `3`-set, then adding
 all missing edges inside `X` preserves topological planarity and `P_5^ind`-freeness. -/
 theorem addCliqueOn_cut_isTopologicallyPlanar_and_pathFiveFree [Finite V] {G : SimpleGraph V}

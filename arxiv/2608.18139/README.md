@@ -1,5 +1,7 @@
 # Differential Operators on $G(r,n)$-Invariant Functions
 
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of Ferdinand Kafando, Jean Kaboré, and Ibrahim Nonkané,
 *"Differential Operators on $G(r,n)$-Invariant Functions"* (`arXiv:2608.18139`).
 
@@ -38,7 +40,7 @@ The notes below record mathematical discrepancies between the compiled LaTeX sou
 - **Title**: Differential Operators on $G(r,n)$-Invariant Functions
 - **Author(s)**: Ferdinand Kafando, Jean Kaboré, Ibrahim Nonkané
 - **Original copyright**: Copyright (c) 2026 Ferdinand Kafando, Jean Kaboré, Ibrahim Nonkané, licensed under CC BY 4.0
-- **Source**: [arXiv:2608.18139](https://arxiv.org/abs/2608.18139) (`manuscript.tex`; note that the staged source snapshot has no `arxiv_metadata.json` / explicit `vN` version pin)
+- **Source**: [arXiv:2608.18139v2](https://arxiv.org/abs/2608.18139) (`manuscript.tex`; note that the staged source snapshot has no `arxiv_metadata.json` / explicit `vN` version pin)
 - **License**: [Creative Commons Attribution 4.0 International (CC BY 4.0)](https://creativecommons.org/licenses/by/4.0/) ([legalcode](https://creativecommons.org/licenses/by/4.0/legalcode))
 - **Disclaimer of warranties**: Provided as-is without warranties of any kind under CC BY 4.0 Section 5.
 - **Adaptation notice**: This directory is an AI-generated Lean 4 formalization translating and adapting the mathematical statements and proofs of `arXiv:2608.18139`. No endorsement by the original authors is implied.

@@ -2,7 +2,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Tuvi Etzion, Denis Krotov, Minjia Shi,
    Wenhao Song, "Closed Expressions for the Weight Distributions of Codes Associated with
-   Perfect Codes", arXiv:2605.12148, https://arxiv.org/abs/2605.12148. Original paper copyright
+   Perfect Codes", arXiv:2605.12148v1, https://arxiv.org/abs/2605.12148v1. Original paper copyright
    (c) 2026 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -26,10 +26,10 @@ of even and odd translates of extended `1`-perfect codes under standard Lean axi
 
 ## Source correspondence
 
-* `WD_PC_AR.tex` (`arXiv:2605.12148`):
-  `\label{eq:struik}` (lines 200–204), `\label{eq:vanWee}` (lines 207–210), NP1CC unique-partner
-  theorem and midwords (lines 217–221), Lemma 2 for ENP1CCs (lines 243–246), and `\label{lem:TypeA}`
-  (lines 250–254).
+* `WD_PC_AR.tex` (`arXiv:2605.12148v1`):
+  Eq. (2) (`WD_PC_AR.tex:200–204`), Eq. (3) (`WD_PC_AR.tex:207–210`), NP1CC unique-partner
+  theorem and midwords (`WD_PC_AR.tex:217–221`), Lemma 2 for ENP1CCs (`WD_PC_AR.tex:243–246`),
+  and Lemma 3 (`WD_PC_AR.tex:250–254`).
 -/
 
 public section
@@ -1054,8 +1054,9 @@ private theorem even_hammingDist_of_same_parity {ι : Type*} [Fintype ι] {u v :
   rw [hammingDist_eq_hammingNorm_add, ← wordParity_eq_zero_iff_even, wordParity_add, h]
   exact CharTwo.add_self_eq_zero _
 
-/-- Lemma 2 (`arXiv:2605.12148`): in an ENP1CC `C_star`, every codeword `c ∈ C_star` has a unique
-partner `c' ∈ C_star` at distance `2`, and `d(c, c'') ≥ 4` for all `c'' ∈ C_star \ {c, c'}`. -/
+/-- Lemma 2 (`arXiv:2605.12148v1`, `WD_PC_AR.tex:243–246`): in an ENP1CC `C_star`, every codeword
+`c ∈ C_star` has a unique partner `c' ∈ C_star` at distance `2`, and `d(c, c'') ≥ 4` for all
+`c'' ∈ C_star \ {c, c'}`. -/
 theorem existsUnique_partner_of_isENP1CC {r : ℕ} {C_star : Set (Fin (2 ^ r + 1) → ZMod 2)}
     (hC_star : IsENP1CC r C_star) {c : Fin (2 ^ r + 1) → ZMod 2} (hc : c ∈ C_star) :
     (∃! c' : Fin (2 ^ r + 1) → ZMod 2, c' ∈ C_star ∧ hammingDist c c' = 2) ∧

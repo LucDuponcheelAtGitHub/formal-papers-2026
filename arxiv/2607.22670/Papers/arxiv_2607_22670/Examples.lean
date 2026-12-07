@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Nimai Sarkar, Gobinda Ghosh, "Kernel-Type
    Fractional Extensions of Reverse Callebaut, Rogers Hölder and Cauchy Schwarz Inequalities on
-   Time Scales", arXiv:2607.22670v2, https://arxiv.org/abs/2607.22670v2. Original paper copyright
+   Time Scales", arXiv:2607.22670v1, https://arxiv.org/abs/2607.22670v1. Original paper copyright
    (c) 2026 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -24,7 +24,7 @@ Formalization of Section 4 (*Validation through Examples*,
 `main.tex`, lines 1101–1354) and non-vacuity /
 joint-satisfiability theorems for the main inequalities of Nimai Sarkar and Gobinda Ghosh,
 *Kernel-Type Fractional Extensions of Reverse Callebaut, Rogers Hölder and Cauchy Schwarz
-Inequalities on Time Scales* (`arXiv:2607.22670v2`):
+Inequalities on Time Scales* (`arXiv:2607.22670v1`):
 1. **Example 1 (`section_4_example_1_continuous`)**: Continuous time scale
    $\mathbb{T} = \mathbb{R}$, $a = 0$, $t = 1$, $\alpha = 1$, $w = 1$, $f(s) = 1 + s$, $g = 1$,
    $K(1, s) = 1 + s$, $\delta = 1 / 4$, proving exact closed forms $D = 13 / 72$,

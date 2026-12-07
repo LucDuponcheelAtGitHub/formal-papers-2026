@@ -2,8 +2,8 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Shiji Xiao, Yufeng Zhang, Chubo Liu, Yan
    Ding, Keqin Li, Kenli Li, "Relaxed Triangle Inequality for Kullback-Leibler Divergence
-   Between Multivariate Gaussian Distributions", arXiv:2602.02577 (v1),
-   https://arxiv.org/abs/2602.02577v1. Original paper copyright (c) 2026 the author(s), licensed
+   Between Multivariate Gaussian Distributions", arXiv:2602.02577 (v2),
+   https://arxiv.org/abs/2602.02577v2. Original paper copyright (c) 2026 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
    statements and proofs translated and formalized in Lean 4; no endorsement by the original
@@ -18,7 +18,7 @@ public import Papers.arxiv_2602_02577.LambertAux
 # Matrix and Eigenvalue Optimization Lemmas for Gaussian KL Supremum
 
 This module formalizes Appendix A (`appendix/MaxMuFunWithRestriction.tex`, Lemmas A.1 and A.2)
-and Appendix B.1 (`appendix/MaxSigmaFun.tex`, Lemma B.1) of `arXiv:2602.02577v1`:
+and Appendix B.1 (`appendix/MaxSigmaFun.tex`, Lemma B.1) of `arXiv:2602.02577v2`:
 
 1. **Weighted quadratic difference inequality** (Lemma A.2):
    for $\lambda_i > 0$, $\sum_{i=1}^n x_i^2 = \varepsilon_1$, and

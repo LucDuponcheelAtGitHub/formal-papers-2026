@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Marco Artiano, Hendrik Ranocha, "On
    Affordable High-Order Entropy-Conservative/Stable and Well-Balanced Methods for
-   Nonconservative Hyperbolic Systems", arXiv:2603.18978, https://arxiv.org/abs/2603.18978v1.
+   Nonconservative Hyperbolic Systems", arXiv:2603.18978, https://arxiv.org/abs/2603.18978v3.
    Original paper copyright (c) 2026 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -15,7 +15,7 @@ module
 Source paper attribution (adapted work):
 Adapted (AI-generated Lean 4 formalization) from: Marco Artiano, Hendrik Ranocha,
 "On Affordable High-Order Entropy-Conservative/Stable and Well-Balanced Methods for
-Nonconservative Hyperbolic Systems", arXiv:2603.18978 (v1), https://arxiv.org/abs/2603.18978v1.
+Nonconservative Hyperbolic Systems", arXiv:2603.18978 (v3), https://arxiv.org/abs/2603.18978v3.
 Original paper copyright (c) 2026 Marco Artiano, Hendrik Ranocha, licensed under CC BY 4.0
 (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see Section 5 of
 https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical statements
@@ -77,16 +77,14 @@ affine/multi-term linear-combination theory and concrete witnesses reside in
 ## Source correspondence
 
 * `3_nonconservative_hyperbolic_systems.tex`:
-  - `\label{nonconservative_system}`, `\label{compatibility_condition_nc}` (lines 6–21):
+  - Eqs. (7) and (29) (lines 6–21, continuous nonconservative compatibility):
     `smooth_entropy_conservation_nc_of_fderiv`, `smooth_entropy_conservation_nc`.
-  - `\label{algebraic_lemma_fluctuation}`, `\label{FluctuationDef}`:
+  - Lemma 3.1 and Eq. (37) (fluctuation form characterization):
     `fvFluctuationCellRHS`, `fluctuationNumericalEntropyFlux`,
     `algebraic_lemma_fluctuation_ineq`, `algebraic_lemma_fluctuation_unique_entropyFlux`,
     `algebraic_lemma_fluctuation_eq`, `fvFluctuation_isFVEntropyStable_iff`,
     `fvFluctuation_isFVEntropyConservative_iff`.
-  - `\label{FV_form0}`–`\label{FV_form4}`, `\label{algebraic_lemma_nc_form1}`–
-    `\label{algebraic_lemma_nc_form4}`, `\label{TadmorDef_form1}`–`\label{TadmorDef_form4}`,
-    `\label{table_formulation}`:
+  - Eqs. (38)–(42), Lemmas 3.4–3.7, Theorems 3.8–3.11 / Eqs. (80)–(83), Table 1:
     `fvNCCentralCellRHS`, `fvNCForm1CellRHS`–`fvNCForm4CellRHS`, `matVecProdMean`,
     `ncForm1NumericalEntropyFlux`–`ncForm4NumericalEntropyFlux`, and corresponding `_ineq`,
     `_eq`, `_unique_entropyFlux`, and `fvNCForm*_isFVEntropy*_iff` theorems.
@@ -96,7 +94,7 @@ affine/multi-term linear-combination theory and concrete witnesses reside in
 None.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2603_18978
 
@@ -164,7 +162,7 @@ section FluctuationForm
 
 /-- Three-point finite-volume semi-discrete operator in fluctuation form
 `-(Δx⁻¹) • (DPlus uMinus u0 + DMinus u0 uPlus)`. -/
-noncomputable def fvFluctuationCellRHS {n : ℕ} (Δx : ℝ)
+@[expose] noncomputable def fvFluctuationCellRHS {n : ℕ} (Δx : ℝ)
     (DPlus DMinus : (Fin n → ℝ) → (Fin n → ℝ) → (Fin n → ℝ))
     (uMinus u0 uPlus : Fin n → ℝ) : Fin n → ℝ :=
   -(Δx⁻¹) • (DPlus uMinus u0 + DMinus u0 uPlus)
@@ -183,7 +181,7 @@ theorem fvFluctuationCellRHS_apply {n : ℕ} (Δx : ℝ)
 /-- Numerical entropy flux
 `{{F}} + 2⁻¹ * (ω uMinus ⬝ᵥ DMinus uMinus uPlus) - 2⁻¹ * (ω uPlus ⬝ᵥ DPlus uMinus uPlus)`
 uniquely associated with an entropy-conservative fluctuation scheme. -/
-noncomputable def fluctuationNumericalEntropyFlux {n : ℕ}
+@[expose] noncomputable def fluctuationNumericalEntropyFlux {n : ℕ}
     (ω : (Fin n → ℝ) → (Fin n → ℝ)) (F : (Fin n → ℝ) → ℝ)
     (DPlus DMinus : (Fin n → ℝ) → (Fin n → ℝ) → (Fin n → ℝ)) (uMinus uPlus : Fin n → ℝ) : ℝ :=
   scalarMean (F uMinus) (F uPlus) +
@@ -420,7 +418,7 @@ section SpecializedForms
 
 /-- Central nonconservative finite-volume cell operator approximating `H(u) ∂_x g(u)` by
 `H(u0) *ᵥ ((g uPlus - g uMinus) / 2)`. -/
-noncomputable def fvNCCentralCellRHS {n m : ℕ} (Δx : ℝ)
+@[expose] noncomputable def fvNCCentralCellRHS {n m : ℕ} (Δx : ℝ)
     (fNum : (Fin n → ℝ) → (Fin n → ℝ) → (Fin n → ℝ))
     (H : (Fin n → ℝ) → Matrix (Fin n) (Fin m) ℝ) (g : (Fin n → ℝ) → (Fin m → ℝ))
     (uMinus u0 uPlus : Fin n → ℝ) : Fin n → ℝ :=
@@ -442,7 +440,7 @@ theorem fvNCCentralCellRHS_apply {n m : ℕ} (Δx : ℝ)
 
 /-- First specialized nonconservative finite-volume cell operator using pointwise `H(u0)` paired
 with the average of adjacent jumps `⟦g⟧_{i+1/2} + ⟦g⟧_{i-1/2}`. -/
-noncomputable def fvNCForm1CellRHS {n m : ℕ} (Δx : ℝ)
+@[expose] noncomputable def fvNCForm1CellRHS {n m : ℕ} (Δx : ℝ)
     (fNum : (Fin n → ℝ) → (Fin n → ℝ) → (Fin n → ℝ))
     (H : (Fin n → ℝ) → Matrix (Fin n) (Fin m) ℝ) (g : (Fin n → ℝ) → (Fin m → ℝ))
     (uMinus u0 uPlus : Fin n → ℝ) : Fin n → ℝ :=
@@ -467,7 +465,7 @@ theorem fvNCForm1CellRHS_apply {n m : ℕ} (Δx : ℝ)
 
 /-- Second specialized nonconservative finite-volume cell operator using pointwise `H(u0)` paired
 with a two-point numerical flux difference `gNum u0 uPlus - gNum uMinus u0`. -/
-noncomputable def fvNCForm2CellRHS {n m : ℕ} (Δx : ℝ)
+@[expose] noncomputable def fvNCForm2CellRHS {n m : ℕ} (Δx : ℝ)
     (fNum : (Fin n → ℝ) → (Fin n → ℝ) → (Fin n → ℝ))
     (H : (Fin n → ℝ) → Matrix (Fin n) (Fin m) ℝ)
     (gNum : (Fin n → ℝ) → (Fin n → ℝ) → (Fin m → ℝ))
@@ -493,7 +491,7 @@ theorem fvNCForm2CellRHS_apply {n m : ℕ} (Δx : ℝ)
 
 /-- Third specialized nonconservative finite-volume cell operator using a two-point matrix flux
 `HNum` paired with interface jumps `⟦g⟧`. -/
-noncomputable def fvNCForm3CellRHS {n m : ℕ} (Δx : ℝ)
+@[expose] noncomputable def fvNCForm3CellRHS {n m : ℕ} (Δx : ℝ)
     (fNum : (Fin n → ℝ) → (Fin n → ℝ) → (Fin n → ℝ))
     (HNum : (Fin n → ℝ) → (Fin n → ℝ) → Matrix (Fin n) (Fin m) ℝ)
     (g : (Fin n → ℝ) → (Fin m → ℝ)) (uMinus u0 uPlus : Fin n → ℝ) : Fin n → ℝ :=
@@ -522,7 +520,7 @@ theorem fvNCForm3CellRHS_apply {n m : ℕ} (Δx : ℝ)
 
 /-- Fourth specialized nonconservative finite-volume cell operator combining a two-point product
 flux `HgNum` with a subtraction of `(HNum u0 uPlus - HNum uMinus u0) *ᵥ g u0`. -/
-noncomputable def fvNCForm4CellRHS {n m : ℕ} (Δx : ℝ)
+@[expose] noncomputable def fvNCForm4CellRHS {n m : ℕ} (Δx : ℝ)
     (fNum : (Fin n → ℝ) → (Fin n → ℝ) → (Fin n → ℝ))
     (HNum : (Fin n → ℝ) → (Fin n → ℝ) → Matrix (Fin n) (Fin m) ℝ)
     (HgNum : (Fin n → ℝ) → (Fin n → ℝ) → (Fin n → ℝ))
@@ -550,7 +548,7 @@ theorem fvNCForm4CellRHS_apply {n m : ℕ} (Δx : ℝ)
 
 /-- Cross-interface matrix-vector product mean
 `((H · g))(uMinus, uPlus) = (2⁻¹ : ℝ) • (H uMinus *ᵥ g uPlus + H uPlus *ᵥ g uMinus)`. -/
-noncomputable def matVecProdMean {n m : ℕ}
+@[expose] noncomputable def matVecProdMean {n m : ℕ}
     (H : (Fin n → ℝ) → Matrix (Fin n) (Fin m) ℝ) (g : (Fin n → ℝ) → (Fin m → ℝ))
     (uMinus uPlus : Fin n → ℝ) : Fin n → ℝ :=
   (2⁻¹ : ℝ) • (H uMinus *ᵥ g uPlus + H uPlus *ᵥ g uMinus)
@@ -646,7 +644,7 @@ section FourFormsCharacterization
 
 /-- Unique numerical entropy flux for the third nonconservative form:
 `FNum = {{F}} + {{ω}} ⬝ᵥ fNum - {{ω ⬝ᵥ f}} - 4⁻¹ * (⟦ω⟧ ⬝ᵥ (HNum *ᵥ ⟦g⟧))`. -/
-noncomputable def ncForm3NumericalEntropyFlux {n m : ℕ}
+@[expose] noncomputable def ncForm3NumericalEntropyFlux {n m : ℕ}
     (ω f : (Fin n → ℝ) → (Fin n → ℝ)) (F : (Fin n → ℝ) → ℝ) (g : (Fin n → ℝ) → (Fin m → ℝ))
     (fNum : (Fin n → ℝ) → (Fin n → ℝ) → (Fin n → ℝ))
     (HNum : (Fin n → ℝ) → (Fin n → ℝ) → Matrix (Fin n) (Fin m) ℝ)
@@ -792,7 +790,7 @@ theorem fvNCForm3_isFVEntropyConservative_iff {n m : ℕ} {Y : Set (Fin n → �
 
 /-- Unique numerical entropy flux for the first nonconservative form:
 `FNum = {{F}} + {{ω}} ⬝ᵥ fNum - {{ω ⬝ᵥ f}} - 4⁻¹ * (⟦ω · H⟧ ⬝ᵥ ⟦g⟧)`. -/
-noncomputable def ncForm1NumericalEntropyFlux {n m : ℕ}
+@[expose] noncomputable def ncForm1NumericalEntropyFlux {n m : ℕ}
     (ω f : (Fin n → ℝ) → (Fin n → ℝ)) (F : (Fin n → ℝ) → ℝ)
     (H : (Fin n → ℝ) → Matrix (Fin n) (Fin m) ℝ) (g : (Fin n → ℝ) → (Fin m → ℝ))
     (fNum : (Fin n → ℝ) → (Fin n → ℝ) → (Fin n → ℝ)) (uMinus uPlus : Fin n → ℝ) : ℝ :=
@@ -935,7 +933,7 @@ theorem fvNCForm1_isFVEntropyConservative_iff {n m : ℕ} {Y : Set (Fin n → �
 
 /-- Unique numerical entropy flux for the second nonconservative form:
 `FNum = {{F}} + {{ω}} ⬝ᵥ fNum - {{ω ⬝ᵥ f}} - {{ω ⬝ᵥ H g}} + {{ω · H}} ⬝ᵥ gNum`. -/
-noncomputable def ncForm2NumericalEntropyFlux {n m : ℕ}
+@[expose] noncomputable def ncForm2NumericalEntropyFlux {n m : ℕ}
     (ω f : (Fin n → ℝ) → (Fin n → ℝ)) (F : (Fin n → ℝ) → ℝ)
     (H : (Fin n → ℝ) → Matrix (Fin n) (Fin m) ℝ) (g : (Fin n → ℝ) → (Fin m → ℝ))
     (fNum : (Fin n → ℝ) → (Fin n → ℝ) → (Fin n → ℝ))
@@ -1096,7 +1094,7 @@ theorem fvNCForm2_isFVEntropyConservative_iff {n m : ℕ} {Y : Set (Fin n → �
 /-- Unique numerical entropy flux for the fourth nonconservative form:
 `FNum = {{F}} + {{ω}} ⬝ᵥ fNum - {{ω ⬝ᵥ f}} + {{ω}} ⬝ᵥ HgNum -
   2⁻¹ * (ω uPlus ⬝ᵥ (HNum *ᵥ g uPlus)) - 2⁻¹ * (ω uMinus ⬝ᵥ (HNum *ᵥ g uMinus))`. -/
-noncomputable def ncForm4NumericalEntropyFlux {n m : ℕ}
+@[expose] noncomputable def ncForm4NumericalEntropyFlux {n m : ℕ}
     (ω f : (Fin n → ℝ) → (Fin n → ℝ)) (F : (Fin n → ℝ) → ℝ) (g : (Fin n → ℝ) → (Fin m → ℝ))
     (fNum : (Fin n → ℝ) → (Fin n → ℝ) → (Fin n → ℝ))
     (HNum : (Fin n → ℝ) → (Fin n → ℝ) → Matrix (Fin n) (Fin m) ℝ)

@@ -54,11 +54,11 @@ the cell partition $G(t, x)$ on which $p(s \mid \gamma) = p(t, x)$ is constant a
 
 ## Source correspondence
 
-Formalizes Section 3 (`\label{sec: ident test}`, lines 231–292) of `arXiv:2608.29390v1`:
-false-zero bounds (`\eqref{eq: bound on N1}`), Lemma 2 (binomial laws of $N_1, N_2$ and
-independence from $T$), discrete convolution PMF $g_{n,k}$ (`\eqref{con}`), joint PMF $s(t, x)$
-(`\eqref{stx}`), functions $M, M_1, M_2$ and partition $G(t, x)$, and Proposition 2
-(`\label{Lem1}`, `\eqref{ptx}`, `\eqref{Gtx}`, `\eqref{tstx}`).
+Formalizes Section 3 (lines 231–292) of `arXiv:2608.29390v1`:
+false-zero bounds (Eq. (11)), Lemma 2 (binomial laws of $N_1, N_2$ and
+independence from $T$), discrete convolution PMF $g_{n,k}$ (Eq. (12)), joint PMF $s(t, x)$
+(Eq. (13)), functions $M, M_1, M_2$ and partition $G(t, x)$, and Proposition 2
+(Eqs. (14)–(16)).
 
 ## Formalization Notes
 
@@ -267,7 +267,7 @@ theorem tfIdentMeasure_def {n k : ℕ} (a b : ℝ) (ha : a ∈ Set.Icc 0 1)
         (fun _ ↦ ha) (fun _ ↦ hb) π := by rfl
 
 /-- `tfIdentMeasure` is a probability measure on `TFAllocation n k × TFSignal n`. -/
-instance instIsProbabilityMeasureTfIdentMeasure {n k : ℕ} (a b : ℝ) (ha : a ∈ Set.Icc 0 1)
+scoped instance instIsProbabilityMeasureTfIdentMeasure {n k : ℕ} (a b : ℝ) (ha : a ∈ Set.Icc 0 1)
     (hb : b ∈ Set.Icc 0 1) (π : PMF (TFAllocation n k)) :
     IsProbabilityMeasure (tfIdentMeasure a b ha hb π) :=
   instIsProbabilityMeasureTfMeasure _ _ _ _ π

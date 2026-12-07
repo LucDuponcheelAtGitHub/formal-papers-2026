@@ -14,7 +14,7 @@ public import Papers.arxiv_2608_29390.RandomObjects
 # Extension III (Uniform Specializations): Conditional Uniform and Product-Uniform Priors
 
 This module formalizes the symmetric and product-uniform specializations of Section 6.3
-(`\label{sec: gen variant rand k}`, lines 518–573) of `arXiv:2608.29390v1`, where the number of
+(lines 518–573) of `arXiv:2608.29390v1`, where the number of
 objects $K \in \{0, 1, \dots, n\}$ is random and conditional allocations on each layer
 $\Gamma_{n,k}$ are uniform (`tfCondUniformPrior`), including the posterior object-count
 distribution $\pi'_K(k \mid s)$, Proposition 5 expressing $\alpha_i(s)$ as a posterior expectation
@@ -46,7 +46,7 @@ for $\alpha_i(s)$, and the optimal expected reward under $\pi'_*$.
 
 ## Source correspondence
 
-Formalizes Section 6.3 (`\label{sec: gen variant rand k}`, lines 518–573) of `arXiv:2608.29390v1`:
+Formalizes Section 6.3 (lines 518–573) of `arXiv:2608.29390v1`:
 posterior object-count law (`line 520`), Proposition 5 (`lines 523–541`), binomial characterization
 of $\pi'_*$ (`lines 543–547`), coordinatewise i.i.d. $\mathrm{Bernoulli}(1/2)$ occupancy and
 independent signals (`lines 549–557`), closed-form $\alpha_i(s)$ (`lines 558–568`), and optimal
@@ -61,7 +61,10 @@ $\mathrm{E}[K \mid S = s, \pi']$ given the observed signal $S = s$. For $n = 2$,
 $\pi' = \pi'_*$, and $s = (0, 0)$, the left-hand side equals $3/2$ while
 $2 - \mathrm{E}[K \mid \pi'_*] = 1$ (`sum_tfRandEmptyBoxProb_line514_counterexample`). The sharp
 repaired identity `sum_tfRandEmptyBoxProb_eq_sub` in `Papers.arxiv_2608_29390.RandomObjects`
-replaces $\mathrm{E}[K \mid \pi']$ by $\mathrm{E}[K \mid S = s, \pi']$.
+replaces $\mathrm{E}[K \mid \pi']$ by $\mathrm{E}[K \mid S = s, \pi']$. Additionally, line 571
+writes $\prod_{j=1}^n P(S_i = s_i)$ with dummy index $j$ and free index $i$;
+`tfRandOptimalReward_eq_sum_tfRandUniformPrior` uses the intended product
+$\prod_{j=1}^n P(S_j = s_j)$.
 -/
 
 public section
@@ -472,8 +475,9 @@ theorem tfRandUniformMeasure_def (n : ℕ) (a b : ℝ) (ha : a ∈ Set.Icc 0 1) 
         (fun _ ↦ ha) (fun _ ↦ hb) (tfRandUniformPrior n) := by rfl
 
 /-- `tfRandUniformMeasure` is a probability measure. -/
-instance instIsProbabilityMeasureTfRandUniformMeasure (n : ℕ) (a b : ℝ) (ha : a ∈ Set.Icc 0 1)
-    (hb : b ∈ Set.Icc 0 1) : IsProbabilityMeasure (tfRandUniformMeasure n a b ha hb) :=
+scoped instance instIsProbabilityMeasureTfRandUniformMeasure (n : ℕ) (a b : ℝ)
+    (ha : a ∈ Set.Icc 0 1) (hb : b ∈ Set.Icc 0 1) :
+    IsProbabilityMeasure (tfRandUniformMeasure n a b ha hb) :=
   instIsProbabilityMeasureTfRandMeasure _ _ _ _ _
 
 /-- Under `tfRandUniformMeasure`, each coordinate $T_i$ equals `γi` (`0` or `1`) with

@@ -4,7 +4,7 @@ version: "v0.4"
 
 project:
   name: "arxiv-2607.17313"
-  description: "Lean 4 formalization of \"Iterated graph Laplacian for image restoration problems\" (arXiv:2607.17313v3)."
+  description: "Lean 4 formalization of \"Iterated graph Laplacian for image restoration problems\" (arXiv:2607.17313v1)."
   authors:
     - "Google DeepMind"
   license: "Apache-2.0"
@@ -27,7 +27,7 @@ sources:
     url: "https://arxiv.org/abs/2607.17313"
     source_category: "arxiv"
     arxiv: "2607.17313"
-    arxiv_version: "v3"
+    arxiv_version: "v1"
     submitted_date: "2026-07-19"
     updated_date: "2026-07-21"
 

@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Dušan Božić, Anubhav Dwivedi, Mihailo R.
    Jovanović, "From oblique-wave forcing to streak reinforcement: A perturbation-based
-   frequency-response framework", arXiv:2602.09137 (v1), https://arxiv.org/abs/2602.09137, DOI:
+   frequency-response framework", arXiv:2602.09137 (v3), https://arxiv.org/abs/2602.09137, DOI:
    https://doi.org/10.1103/sgrw-g148. Original paper copyright (c) 2026 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -26,7 +26,7 @@ eigenfunctions and singular vectors, and parity selection for `S_{2k_z}⁻¹ C_{
 ## Source correspondence
 
 * Appendix F (`\label{app.ParityOp}`, `\label{eq.ParEven}`, `\label{eq.ParOdd}`,
-  lines 2379–2426) and Section 3.3 (`\label{sec.streak-shape}`) of `arXiv:2602.09137v1`.
+  lines 2379–2426) and Section 3.3 (`\label{sec.streak-shape}`) of `arXiv:2602.09137v3`.
 -/
 
 @[expose] public section

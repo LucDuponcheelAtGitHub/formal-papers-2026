@@ -55,7 +55,7 @@ of Shisheng Li and Yong Su, *Solutions to several problems on infinite sumset co
 
 ## Source correspondence
 
-* `sections/integers_A2.tex` (`\label{IA:prop:KR}`, lines 667–700):
+* `sections/integers_A2.tex` (Proposition 9.17, lines 667–700):
   `kousekRadicSet`, `prop_KR`, `not_question324_of_KR`.
 
 ## Formalization Notes

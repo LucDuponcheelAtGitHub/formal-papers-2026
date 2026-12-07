@@ -22,8 +22,8 @@ import TauCeti.Analysis.Matrix.L2OpNorm
 /-!
 # Uniqueness and Rigidity of Smooth Purely Dissipative Families (Propositions 1 & 2)
 
-Formalizes Proposition 1 (`\label{mainprop:rigidity}`, `main.tex:107-132`) and Proposition 2
-(`\label{prop:rigidity}`, `main.tex:564-623`, proof `main.tex:625-788`) of `arXiv:2604.18533`,
+Formalizes Proposition 1 (`mainprop:rigidity`, `main.tex:107-132`) and Proposition 2
+(`prop:rigidity`, `main.tex:564-623`, proof `main.tex:625-788`) of `arXiv:2604.18533`,
 together with the exact impossibility of generating a non-scalar Hamiltonian by pure dissipation
 (`main.tex:63-66`, Eq. `eqvi`) and a compiling counterexample showing that the first-order jump
 constraint (Eq. `eq:rigidity_first_order_jump_constraint`, `main.tex:607-611`) holds up to an
@@ -125,8 +125,8 @@ private lemma bddAbove_approx_set (L₁ L₂ : Superop ι) (t₀ : ℝ) :
   rintro r ⟨s, hs, rfl⟩
   exact hM ⟨s, hs, rfl⟩
 
-/-- **Proposition 1** (`\label{mainprop:rigidity}`, `main.tex:107-132`) and **Part 1 of
-Proposition 2** (`\label{prop:rigidity}`, `main.tex:564-591`, proof `main.tex:625-703`):
+/-- **Proposition 1** (`mainprop:rigidity`, `main.tex:107-132`) and **Part 1 of
+Proposition 2** (`prop:rigidity`, `main.tex:564-591`, proof `main.tex:625-703`):
 for any `C²`-smooth family `ℒ_{D,δ}` on `[0, δ₀)` satisfying the uniform-in-time approximation
 `sup_{0 ≤ s ≤ t₀} ‖e^{(s/δ) ℒ_{D,δ}} - e^{s ℒ_H}‖_◇ → 0` as `δ → 0⁺`, we have `ℒ_{D,0} = 0` and
 `ℒ_{D,δ} = δ ℒ_H + O(δ²)` in diamond norm. -/
@@ -767,7 +767,7 @@ private lemma diamondNorm_dissipator_sub_le (A B : Matrix ι ι ℂ) :
         gcongr
     _ = 2 * (‖A‖ + ‖B‖) * ‖A - B‖ := by ring
 
-/-- **Part 2 of Proposition 2** (`\label{prop:rigidity}`, `main.tex:593-623`, `main.tex:705-788`):
+/-- **Part 2 of Proposition 2** (`prop:rigidity`, `main.tex:593-623`, `main.tex:705-788`):
 if the purely dissipative family admits smooth (`C²`) jump operators
 `F_{j,δ} = F_{j,0} + δ G_j + O(δ²)` on `[0, δ₀)` and satisfies the uniform-in-time approximation
 condition for a Hermitian Hamiltonian `H`, then:

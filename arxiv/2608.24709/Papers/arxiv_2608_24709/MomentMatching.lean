@@ -22,18 +22,24 @@ import Mathlib.Analysis.Matrix.PosDef
 This module formalizes Propositions 2 and 3 of Section IV.B and the $\ell_1$ scale normalization of
 Section V.C in Martinelli et al. (`arXiv:2608.24709v1`):
 
-1. **Proposition 2 (`\label{prop2}`, lines 323–330)**: for quadratic features
-   $\mathcal{S}^{\text{quad}}$ ($d = 1$), the data-driven LP `\eqref{data-driven_LP}` admits a
+1. **Proposition 2 (lines 323–330)**: for quadratic features
+   $\mathcal{S}^{\text{quad}}$ ($d = 1$), the data-driven LP Eq. (6) admits a
    finite solution if and only if there exists $\lambda \in \mathbb{R}^N_+ \setminus \{0\}$ with
    $\mathrm{mat}(\mathbf{\Phi} \lambda) \succeq 0$ (proved constructively on
-   $\mathbb{R}^{n+m}$ via the Schur complement covariance and spectral square-root Dirac atoms).
-2. **Proposition 3 (`\label{proppoly}`, lines 336–351)**: given auxiliary samples
+   $\mathbb{R}^{n+m}$ via the Schur complement covariance and spectral square-root Dirac atoms,
+   both for the full $(k+1)^2$ representation and the reduced $(k+1)(k+2)/2$ symmetric
+   parameterization `quadSymmFeatureMapFin`, including finite weighted total variation
+   $\int w\,dc < \infty$ for any weight $w$, plus a sharpness counterexample on bounded subsets
+   showing why $\mathbf{Z} = \mathbb{R}^k$ is required).
+2. **Proposition 3 (lines 336–351)**: given auxiliary samples
    $y_1, \ldots, y_M \in \mathbf{Z}$ and auxiliary data matrix $\mathbf{\Phi}_A$, if
    $\mathrm{mat}(\mathbf{\Phi} \lambda) = \mathrm{mat}(\mathbf{\Phi}_A \mu)$ for some
    $\lambda \in \mathbb{R}^N_+ \setminus \{0\}$ and $\mu \in \mathbb{R}^M_+ \setminus \{0\}$, then
    choosing the discrete Dirac mixture $c = \sum_{i=1}^M \mu_i \delta_{y_i}$ guarantees a finite
-   solution to `\eqref{data-driven_LP}`, and implies $\mathrm{mat}(\mathbf{\Phi} \lambda)
-   \succeq 0$.
+   solution to Eq. (6), and implies $\mathrm{mat}(\mathbf{\Phi} \lambda)
+   \succeq 0$ (proved for both the reduced $r = \rho(\rho+1)/2$ symmetric parameterization
+   `polySymmDataLP_bounded_of_momentMatching` and the full $\rho^2$ parameterization
+   `polyDataLP_bounded_of_momentMatching`).
 3. **Scale normalization (Section V.C, line 590)**: normalizing $\lambda \in \mathbb{R}^N_+
    \setminus \{0\}$ to $\|\tilde{\lambda}\|_1 = 1$ while preserving the moment-matching equation.
 
@@ -41,28 +47,38 @@ Section V.C in Martinelli et al. (`arXiv:2608.24709v1`):
 
 - `quadBasisVec`, `quadFeatureMap`, `quadFeatureMapFin`, `quadMatMulVec`,
   `quadDataLP_posSemidef_of_bounded`, `quadDataLP_bounded_of_posSemidef`,
-  `quadDataLP_bounded_iff_exists_posSemidef`.
+  `quadDataLP_bounded_iff_exists_posSemidef`, `quadDataLP_bounded_of_posSemidef_weighted`,
+  `quadDataLP_bounded_iff_exists_posSemidef_weighted`,
+  `exists_posSemidef_no_measure_supportedOn_ball`.
+- `quadBasisVecFin`, `quadSymmFeatureMap`, `quadSymmFeatureMapFin`, `quadSymmMatMulVec`,
+  `quadSymmDataLP_posSemidef_of_bounded`, `quadSymmDataLP_bounded_of_posSemidef`,
+  `quadSymmDataLP_bounded_iff_exists_posSemidef`,
+  `quadSymmDataLP_bounded_of_posSemidef_weighted`,
+  `quadSymmDataLP_bounded_iff_exists_posSemidef_weighted`.
 - `auxDataMatrix`, `unvecMat_auxDataMatrix_mulVec`, `posSemidef_unvecMat_auxDataMatrix`,
-  `polyDataLP_bounded_of_momentMatching`, `l1_normalize_momentMatching`.
+  `polyDataLP_bounded_of_momentMatching`, `svecInv_auxSymmDataMatrix_mulVec`,
+  `posSemidef_svecInv_auxSymmDataMatrix`, `polySymmDataLP_bounded_of_momentMatching`,
+  `l1_normalize_momentMatching`.
 
 ## Source correspondence
 
 In `L-CSS_Final_Version.tex`:
-- Section IV.B, Proposition 2 (`\label{prop2}`, `\eqref{iffcond}`, lines 323–330):
+- Section IV.B, Proposition 2 (Eq. (10), lines 323–330):
   `quadBasisVec`, `quadFeatureMap`, `quadFeatureMapFin`, `quadMatMulVec`,
   `quadDataLP_posSemidef_of_bounded`, `quadDataLP_bounded_of_posSemidef`,
-  `quadDataLP_bounded_iff_exists_posSemidef`.
-- Section IV.B, Proposition 3 (`\label{proppoly}`, `\eqref{ifcond}`, lines 336–351):
+  `quadDataLP_bounded_iff_exists_posSemidef`,
+  `quadDataLP_bounded_iff_exists_posSemidef_weighted`, `quadSymmFeatureMapFin`,
+  `quadSymmDataLP_bounded_iff_exists_posSemidef`,
+  `quadSymmDataLP_bounded_iff_exists_posSemidef_weighted`,
+  `exists_posSemidef_no_measure_supportedOn_ball`.
+- Section IV.B, Proposition 3 (Eq. (11), lines 336–351):
   `auxDataMatrix`, `unvecMat_auxDataMatrix_mulVec`, `posSemidef_unvecMat_auxDataMatrix`,
-  `polyDataLP_bounded_of_momentMatching`.
+  `polyDataLP_bounded_of_momentMatching`, `svecInv_auxSymmDataMatrix_mulVec`,
+  `posSemidef_svecInv_auxSymmDataMatrix`, `polySymmDataLP_bounded_of_momentMatching`.
 - Section V.C (line 590): `l1_normalize_momentMatching`.
-
-## Formalization Notes
-
-None.
 -/
 
-@[expose] public section
+public section
 
 open Filter MeasureTheory
 open scoped Matrix
@@ -75,7 +91,7 @@ variable {k N : ℕ}
 
 /-- Degree-1 monomial vector `p(z) = [1; z] : Option (Fin k) → ℝ` (`none ↦ 1`, `some j ↦ z j`)
 for quadratic value/Q-function approximation `𝒮^{quad}` (Section IV.B, line 322). -/
-def quadBasisVec (z : Fin k → ℝ) : Option (Fin k) → ℝ
+@[expose] def quadBasisVec (z : Fin k → ℝ) : Option (Fin k) → ℝ
   | none => 1
   | some j => z j
 
@@ -87,17 +103,17 @@ lemma quadBasisVec_some (z : Fin k → ℝ) (j : Fin k) : quadBasisVec z (some j
 
 /-- Quadratic feature map `φ(z) = vec([1; z] [1; z]ᵀ)` indexed by `Option (Fin k) × Option (Fin k)`
 for `𝒮^{quad}` (Section IV.B, line 322). -/
-def quadFeatureMap (z : Fin k → ℝ) : Option (Fin k) × Option (Fin k) → ℝ :=
+@[expose] def quadFeatureMap (z : Fin k → ℝ) : Option (Fin k) × Option (Fin k) → ℝ :=
   matVec (Matrix.vecMulVec (quadBasisVec z) (quadBasisVec z))
 
 /-- Equivalently indexed quadratic feature map `φ(z) : Fin ((k + 1)^2) → ℝ`. -/
-noncomputable def quadFeatureMapFin (z : Fin k → ℝ) :
+@[expose] noncomputable def quadFeatureMapFin (z : Fin k → ℝ) :
     Fin (Fintype.card (Option (Fin k) × Option (Fin k))) → ℝ :=
   quadFeatureMap z ∘ (Fintype.equivFin (Option (Fin k) × Option (Fin k))).symm
 
 /-- Matricized combination `mat(Φ λ)` for quadratic features `quadFeatureMapFin`. -/
-noncomputable def quadMatMulVec (γ : ℝ) (z zPlus : Fin N → (Fin k → ℝ)) (lam : Fin N → ℝ) :
-    Matrix (Option (Fin k)) (Option (Fin k)) ℝ :=
+@[expose] noncomputable def quadMatMulVec (γ : ℝ) (z zPlus : Fin N → (Fin k → ℝ))
+    (lam : Fin N → ℝ) : Matrix (Option (Fin k)) (Option (Fin k)) ℝ :=
   unvecMat
     ((dataMatrix quadFeatureMapFin γ z zPlus *ᵥ lam) ∘
       Fintype.equivFin (Option (Fin k) × Option (Fin k)))
@@ -149,8 +165,8 @@ private lemma integral_finset_sum_fn {α ι : Type*} [MeasurableSpace α] (c : M
     simp_rw [Finset.sum_insert ha]
     rw [integral_add h1 h2, ih fun i hi ↦ hg i (Finset.mem_insert_of_mem hi)]
 
-/-- **Proposition 2, Necessity (`\label{prop2}`, line 324)**: if `q ∈ 𝒮^{quad}` and the
-data-driven LP `\eqref{data-driven_LP}` is bounded for a positive finite measure `c` with
+/-- **Proposition 2, Necessity (line 324)**: if `q ∈ 𝒮^{quad}` and the
+data-driven LP Eq. (6) is bounded for a positive finite measure `c` with
 second moments, then there exists `λ ∈ ℝ^N_+ \ {0}` such that `mat(Φ λ) ⪰ 0`. -/
 theorem quadDataLP_posSemidef_of_bounded
     (c : Measure (Fin k → ℝ)) [IsFiniteMeasure c] (hc_pos : 0 < c Set.univ)
@@ -518,10 +534,10 @@ private theorem quadMomentMeasure_integrable_quadBasis
       ((integrable_dirac (eNorm_lt_top)).add_measure
         (integrable_dirac (eNorm_lt_top))).smul_measure ENNReal.ofReal_ne_top
 
-/-- **Proposition 2, Sufficiency (`\label{prop2}`, lines 324–330)**: on `Z = ℝ^k` with `0 ≤ γ < 1`
-and `0 ≤ ℓVec`, if there exists `λ ∈ ℝ^N_+ \ {0}` such that `mat(Φ λ) ⪰ 0` (`\eqref{iffcond}`),
+/-- **Proposition 2, Sufficiency (lines 324–330)**: on `Z = ℝ^k` with `0 ≤ γ < 1`
+and `0 ≤ ℓVec`, if there exists `λ ∈ ℝ^N_+ \ {0}` such that `mat(Φ λ) ⪰ 0` (Eq. (10)),
 then there exists a positive finite measure `c` on `ℝ^k` whose moment vector equals `Φ λ` and for
-which the data-driven LP `\eqref{data-driven_LP}` admits a finite optimal solution. -/
+which the data-driven LP Eq. (6) admits a finite optimal solution. -/
 theorem quadDataLP_bounded_of_posSemidef
     {γ : ℝ} (hγ₁ : γ < 1)
     (z zPlus : Fin N → (Fin k → ℝ)) (ℓVec : Fin N → ℝ) (hℓ : ∀ i : Fin N, 0 ≤ ℓVec i)
@@ -563,10 +579,10 @@ theorem quadDataLP_bounded_of_posSemidef
   rw [hmom]
   exact (dataLP_bounded_iff_exists_nonneg_mulVec hℓ).mpr ⟨lam, hlam, rfl⟩
 
-/-- **Proposition 2 (`\label{prop2}`, lines 323–330)**: for quadratic features `q ∈ 𝒮^{quad}` on
+/-- **Proposition 2 (lines 323–330)**: for quadratic features `q ∈ 𝒮^{quad}` on
 `ℝ^k` (`γ < 1`, `0 ≤ ℓVec`), there exists a positive finite measure `c` with finite second moments
-for which the data-driven LP `\eqref{data-driven_LP}` is bounded if and only if there exists
-`λ ∈ ℝ^N_+ \ {0}` such that `mat(Φ λ) ⪰ 0` (`\eqref{iffcond}`). -/
+for which the data-driven LP Eq. (6) is bounded if and only if there exists
+`λ ∈ ℝ^N_+ \ {0}` such that `mat(Φ λ) ⪰ 0` (Eq. (10)). -/
 theorem quadDataLP_bounded_iff_exists_posSemidef
     {γ : ℝ} (hγ₁ : γ < 1)
     (z zPlus : Fin N → (Fin k → ℝ)) (ℓVec : Fin N → ℝ) (hℓ : ∀ i : Fin N, 0 ≤ ℓVec i) :
@@ -584,6 +600,526 @@ theorem quadDataLP_bounded_iff_exists_posSemidef
       quadDataLP_bounded_of_posSemidef hγ₁ z zPlus ℓVec hℓ hlam hne hpsd
     exact ⟨c, hfin, hc_pos, hc_int, hbdd⟩
 
+private lemma quadMomentMeasure_integrable_any
+    {M : Matrix (Option (Fin k)) (Option (Fin k)) ℝ} (hM : M.PosSemidef) (hm₀ : 0 < M none none)
+    (w : (Fin k → ℝ) → ℝ) :
+    Integrable w (quadMomentMeasure hM hm₀) := by
+  classical
+  dsimp only [quadMomentMeasure]
+  split_ifs
+  · exact (integrable_dirac (eNorm_lt_top)).smul_measure ENNReal.ofReal_ne_top
+  · exact integrable_finset_sum_dirac Finset.univ _ (fun _ _ ↦ ⟨by simp⟩) _ fun _ _ ↦
+      ((integrable_dirac (eNorm_lt_top)).add_measure
+        (integrable_dirac (eNorm_lt_top))).smul_measure ENNReal.ofReal_ne_top
+
+/-- **Proposition 2, Sufficiency with finite weighted total variation (lines 138, 324–330)**:
+for any weight function `w : (Fin k → ℝ) → ℝ`, the constructive Dirac mixture `c`
+also belongs to `ℳ_+(ℝ^k)` (`Integrable w c`). -/
+theorem quadDataLP_bounded_of_posSemidef_weighted
+    (w : (Fin k → ℝ) → ℝ) {γ : ℝ} (hγ₁ : γ < 1)
+    (z zPlus : Fin N → (Fin k → ℝ)) (ℓVec : Fin N → ℝ) (hℓ : ∀ i : Fin N, 0 ≤ ℓVec i)
+    {lam : Fin N → ℝ} (hlam : ∀ i : Fin N, 0 ≤ lam i) (hne : lam ≠ 0)
+    (hpsd : (quadMatMulVec γ z zPlus lam).PosSemidef) :
+    ∃ c : Measure (Fin k → ℝ), IsFiniteMeasure c ∧ 0 < c Set.univ ∧ Integrable w c ∧
+      (∀ a b : Option (Fin k), Integrable (fun x ↦ quadBasisVec x a * quadBasisVec x b) c) ∧
+      featureMomentVec c quadFeatureMapFin = dataMatrix quadFeatureMapFin γ z zPlus *ᵥ lam ∧
+      IsDataLPBounded (dataMatrix quadFeatureMapFin γ z zPlus) ℓVec
+        (featureMomentVec c quadFeatureMapFin) := by
+  have hm₀ : 0 < quadMatMulVec γ z zPlus lam none none := by
+    rw [quadMatMulVec_none_none]
+    have h1γ : 0 < 1 - γ := sub_pos.mpr hγ₁
+    have hsum_pos : 0 < ∑ i : Fin N, lam i := by
+      obtain ⟨i₀, hi₀⟩ := Function.ne_iff.mp hne
+      exact Finset.sum_pos' (fun i _ ↦ hlam i)
+        ⟨i₀, Finset.mem_univ i₀, lt_of_le_of_ne (hlam i₀) hi₀.symm⟩
+    exact mul_pos h1γ hsum_pos
+  refine ⟨quadMomentMeasure hpsd hm₀, quadMomentMeasure_isFiniteMeasure hpsd hm₀, ?_,
+    quadMomentMeasure_integrable_any hpsd hm₀ w, quadMomentMeasure_integrable_quadBasis hpsd hm₀,
+    ?_, ?_⟩
+  · by_contra hzero
+    rw [not_lt, nonpos_iff_eq_zero] at hzero
+    have hc_zero : quadMomentMeasure hpsd hm₀ = 0 := Measure.measure_univ_eq_zero.mp hzero
+    have h00 := quadMomentMeasure_integral_quadBasis hpsd hm₀ none none
+    rw [hc_zero, integral_zero_measure] at h00
+    linarith
+  · let e := Fintype.equivFin (Option (Fin k) × Option (Fin k))
+    ext j
+    obtain ⟨⟨a, b⟩, rfl⟩ := e.surjective j
+    have heq := quadMomentMeasure_integral_quadBasis hpsd hm₀ a b
+    dsimp only [e]
+    simpa [featureMomentVec_def, quadFeatureMapFin, Equiv.symm_apply_apply, quadFeatureMap,
+      matVec_apply, Matrix.vecMulVec_apply, quadMatMulVec, unvecMat_apply] using heq
+  · have hmom :
+        featureMomentVec (quadMomentMeasure hpsd hm₀) quadFeatureMapFin =
+          dataMatrix quadFeatureMapFin γ z zPlus *ᵥ lam := by
+      let e := Fintype.equivFin (Option (Fin k) × Option (Fin k))
+      ext j
+      obtain ⟨⟨a, b⟩, rfl⟩ := e.surjective j
+      have heq := quadMomentMeasure_integral_quadBasis hpsd hm₀ a b
+      dsimp only [e]
+      simpa [featureMomentVec_def, quadFeatureMapFin, Equiv.symm_apply_apply, quadFeatureMap,
+        matVec_apply, Matrix.vecMulVec_apply, quadMatMulVec, unvecMat_apply] using heq
+    rw [hmom]
+    exact (dataLP_bounded_iff_exists_nonneg_mulVec hℓ).mpr ⟨lam, hlam, rfl⟩
+
+/-- **Proposition 2 with finite weighted total variation (lines 138, 323–330)**:
+equivalence over `ℳ_+(ℝ^k)` (`Integrable w c`, `0 < c(ℝ^k)`, finite second moments). -/
+theorem quadDataLP_bounded_iff_exists_posSemidef_weighted
+    (w : (Fin k → ℝ) → ℝ) {γ : ℝ} (hγ₁ : γ < 1)
+    (z zPlus : Fin N → (Fin k → ℝ)) (ℓVec : Fin N → ℝ) (hℓ : ∀ i : Fin N, 0 ≤ ℓVec i) :
+    (∃ c : Measure (Fin k → ℝ), IsFiniteMeasure c ∧ 0 < c Set.univ ∧ Integrable w c ∧
+        (∀ a b : Option (Fin k), Integrable (fun x ↦ quadBasisVec x a * quadBasisVec x b) c) ∧
+        IsDataLPBounded (dataMatrix quadFeatureMapFin γ z zPlus) ℓVec
+          (featureMomentVec c quadFeatureMapFin)) ↔
+      ∃ lam : Fin N → ℝ, (∀ i : Fin N, 0 ≤ lam i) ∧ lam ≠ 0 ∧
+        (quadMatMulVec γ z zPlus lam).PosSemidef := by
+  constructor
+  · rintro ⟨c, hfin, hc_pos, _, hc_int, hbdd⟩
+    exact quadDataLP_posSemidef_of_bounded c hc_pos hc_int γ z zPlus ℓVec hℓ hbdd
+  · rintro ⟨lam, hlam, hne, hpsd⟩
+    obtain ⟨c, hfin, hc_pos, hwc, hc_int, _, hbdd⟩ :=
+      quadDataLP_bounded_of_posSemidef_weighted w hγ₁ z zPlus ℓVec hℓ hlam hne hpsd
+    exact ⟨c, hfin, hc_pos, hwc, hc_int, hbdd⟩
+
+/-- **Sharpness of the unconstrained domain `Z = ℝ^k` in Proposition 2**: for any bounded subset
+`Z = {z : Fin 1 → ℝ | |z 0| ≤ R}` (`0 < R`), there exist in-domain data `z_i, z_i^+ ∈ Z` and
+`λ ∈ ℝ^2_+ \ {0}` with `mat(Φ λ) ⪰ 0` (`γ = 1 / 2`) for which no positive finite measure `c`
+supported on `Z` with finite second moments makes the data-driven LP Eq. (6) bounded. -/
+theorem exists_posSemidef_no_measure_supportedOn_ball {R : ℝ} (hR : 0 < R) :
+    let Z : Set (Fin 1 → ℝ) := {w | |w 0| ≤ R}
+    let z : Fin 2 → (Fin 1 → ℝ) := ![fun _ ↦ R, fun _ ↦ -R]
+    let zPlus : Fin 2 → (Fin 1 → ℝ) := ![0, 0]
+    let lam : Fin 2 → ℝ := ![1, 1]
+    (∀ i : Fin 2, z i ∈ Z ∧ zPlus i ∈ Z) ∧
+      (∀ i : Fin 2, 0 ≤ lam i) ∧ lam ≠ 0 ∧
+      (quadMatMulVec (1 / 2) z zPlus lam).PosSemidef ∧
+      ¬ ∃ c : Measure (Fin 1 → ℝ), IsFiniteMeasure c ∧ 0 < c Set.univ ∧ c Zᶜ = 0 ∧
+        (∀ a b : Option (Fin 1), Integrable (fun w ↦ quadBasisVec w a * quadBasisVec w b) c) ∧
+        IsDataLPBounded (dataMatrix quadFeatureMapFin (1 / 2) z zPlus) (fun _ ↦ 0)
+          (featureMomentVec c quadFeatureMapFin) := by
+  intro Z z zPlus lam
+  have hin : ∀ i : Fin 2, z i ∈ Z ∧ zPlus i ∈ Z := by
+    intro i
+    fin_cases i
+    · constructor
+      · change |R| ≤ R
+        rw [abs_of_pos hR]
+      · change |(0 : ℝ)| ≤ R
+        simpa using hR.le
+    · constructor
+      · change |-R| ≤ R
+        rw [abs_neg, abs_of_pos hR]
+      · change |(0 : ℝ)| ≤ R
+        simpa using hR.le
+  have hlam : ∀ i : Fin 2, 0 ≤ lam i := fun i ↦ by
+    fin_cases i <;> exact zero_le_one
+  have hne : lam ≠ 0 := by
+    intro h
+    have := congrFun h 0
+    norm_num [lam] at this
+  have hpsd : (quadMatMulVec (1 / 2) z zPlus lam).PosSemidef := by
+    have hsymm : (quadMatMulVec (1 / 2) z zPlus lam).IsSymm := by
+      ext a b
+      simp [Matrix.transpose_apply, quadMatMulVec_apply, mul_comm]
+    refine Matrix.PosSemidef.of_dotProduct_mulVec_nonneg
+      (Matrix.isHermitian_iff_isSymm.mpr hsymm) fun v ↦ ?_
+    simp only [star_trivial]
+    have hquad : v ⬝ᵥ (quadMatMulVec (1 / 2) z zPlus lam *ᵥ v) =
+        (v none) ^ 2 + 2 * (R * v (some 0)) ^ 2 := by
+      simp only [dotProduct, Matrix.mulVec, Fintype.sum_option, Fin.sum_univ_one,
+        quadMatMulVec_apply, Fin.sum_univ_two, Matrix.cons_val_zero, Matrix.cons_val_one,
+        quadBasisVec_none, quadBasisVec_some, Pi.zero_apply, lam, z, zPlus]
+      ring
+    rw [hquad]
+    positivity
+  refine ⟨hin, hlam, hne, hpsd, ?_⟩
+  rintro ⟨c, hfin, hc_pos, hc_supp, hc_int, hbdd⟩
+  obtain ⟨mu, hmu, hmul⟩ :=
+    (dataLP_bounded_iff_exists_nonneg_mulVec (fun (_ : Fin 2) ↦ le_rfl)).mp hbdd
+  let e := Fintype.equivFin (Option (Fin 1) × Option (Fin 1))
+  have hmat_entry : ∀ a b : Option (Fin 1),
+      quadMatMulVec (1 / 2) z zPlus mu a b = ∫ w, quadBasisVec w a * quadBasisVec w b ∂c := by
+    intro a b
+    have hj := congrFun hmul (e (a, b))
+    dsimp only [e] at hj
+    simpa [quadMatMulVec, unvecMat_apply, Function.comp_apply, featureMomentVec_def,
+      quadFeatureMapFin, Equiv.symm_apply_apply, quadFeatureMap, matVec_apply,
+      Matrix.vecMulVec_apply] using hj
+  have h00 := hmat_entry none none
+  rw [quadMatMulVec_none_none] at h00
+  simp only [Fin.sum_univ_two, quadBasisVec_none, mul_one, integral_const, smul_eq_mul,
+    Measure.real] at h00
+  have hfin_univ : c Set.univ ≠ ⊤ := measure_ne_top c Set.univ
+  have hc_real_pos : 0 < (c Set.univ).toReal := ENNReal.toReal_pos hc_pos.ne' hfin_univ
+  have hsum_mu : mu 0 + mu 1 = 2 * (c Set.univ).toReal := by linarith
+  have h11 := hmat_entry (some 0) (some 0)
+  simp only [quadMatMulVec_apply, Fin.sum_univ_two, Matrix.cons_val_zero, Matrix.cons_val_one,
+    quadBasisVec_some, Pi.zero_apply, z, zPlus, mul_zero, sub_zero] at h11
+  have hbound : ∫ w, w 0 * w 0 ∂c ≤ ∫ _ : Fin 1 → ℝ, R ^ 2 ∂c := by
+    refine integral_mono_ae (hc_int (some 0) (some 0)) (integrable_const _) ?_
+    filter_upwards [ae_iff.mpr hc_supp] with w hw
+    have hwZ : |w 0| ≤ R := by simpa [Z] using hw
+    have hsq : w 0 * w 0 = |w 0| ^ 2 := by rw [sq_abs, sq]
+    rw [hsq]
+    exact pow_le_pow_left₀ (abs_nonneg _) hwZ 2
+  have hconst : ∫ _ : Fin 1 → ℝ, R ^ 2 ∂c = (c Set.univ).toReal * R ^ 2 := by
+    simp [integral_const, Measure.real]
+  rw [← h11, hconst] at hbound
+  have hlhs : mu 0 * (R * R) + mu 1 * (-R * -R) = 2 * (c Set.univ).toReal * R ^ 2 := by
+    calc mu 0 * (R * R) + mu 1 * (-R * -R) = (mu 0 + mu 1) * R ^ 2 := by ring
+      _ = (2 * (c Set.univ).toReal) * R ^ 2 := by rw [hsum_mu]
+      _ = 2 * (c Set.univ).toReal * R ^ 2 := by ring
+  rw [hlhs] at hbound
+  have hR2 : 0 < R ^ 2 := sq_pos_of_pos hR
+  nlinarith [mul_pos hc_real_pos hR2]
+
+/-- Equivalence between `Option (Fin k)` and `Fin (k + 1)` sending `none ↦ 0` and
+`some j ↦ j.succ`. -/
+@[expose] def optionFinEquiv (k : ℕ) : Option (Fin k) ≃ Fin (k + 1) where
+  toFun
+    | none => 0
+    | some j => j.succ
+  invFun := Fin.cases none some
+  left_inv x := by cases x <;> rfl
+  right_inv i := by refine Fin.cases rfl (fun _ ↦ rfl) i
+
+/-- Degree-1 monomial vector `p(z) = [1; z] : Fin (k + 1) → ℝ` (`0 ↦ 1`, `j.succ ↦ z j`) for
+the reduced `(k + 1)(k + 2)/2` symmetric parameterization of `𝒮^{quad}`. -/
+@[expose] def quadBasisVecFin (z : Fin k → ℝ) : Fin (k + 1) → ℝ :=
+  Fin.cons 1 z
+
+@[simp, grind =]
+lemma quadBasisVecFin_comp_optionFinEquiv (z : Fin k → ℝ) (a : Option (Fin k)) :
+    quadBasisVecFin z (optionFinEquiv k a) = quadBasisVec z a := by
+  cases a <;> rfl
+
+/-- Reduced symmetric quadratic feature map `φ(z) = svec([1; z] [1; z]ᵀ)` indexed by
+`Matrix.UpperTriIdx (k + 1)` of dimension `(k + 1)(k + 2)/2`. -/
+@[expose] noncomputable def quadSymmFeatureMap (z : Fin k → ℝ) :
+    Matrix.UpperTriIdx (k + 1) → ℝ :=
+  (Matrix.vecMulVec (quadBasisVecFin z) (quadBasisVecFin z)).svec
+
+/-- Reduced `(k + 1)(k + 2)/2`-dimensional symmetric quadratic feature map. -/
+@[expose] noncomputable def quadSymmFeatureMapFin (z : Fin k → ℝ) :
+    Fin (Fintype.card (Matrix.UpperTriIdx (k + 1))) → ℝ :=
+  quadSymmFeatureMap z ∘ (Fintype.equivFin (Matrix.UpperTriIdx (k + 1))).symm
+
+/-- Matricized combination `mat(Φ λ) = svecInv(Φ λ)` for the reduced symmetric quadratic
+feature map `quadSymmFeatureMapFin`. -/
+@[expose] noncomputable def quadSymmMatMulVec (γ : ℝ) (z zPlus : Fin N → (Fin k → ℝ))
+    (lam : Fin N → ℝ) : Matrix (Fin (k + 1)) (Fin (k + 1)) ℝ :=
+  Matrix.svecInv
+    ((dataMatrix quadSymmFeatureMapFin γ z zPlus *ᵥ lam) ∘
+      Fintype.equivFin (Matrix.UpperTriIdx (k + 1)))
+
+lemma quadSymmMatMulVec_apply (γ : ℝ) (z zPlus : Fin N → (Fin k → ℝ)) (lam : Fin N → ℝ)
+    (a b : Fin (k + 1)) :
+    quadSymmMatMulVec γ z zPlus lam a b =
+      ∑ i : Fin N, lam i *
+        (quadBasisVecFin (z i) a * quadBasisVecFin (z i) b -
+          γ * (quadBasisVecFin (zPlus i) a * quadBasisVecFin (zPlus i) b)) := by
+  have hvec :
+      ((dataMatrix quadSymmFeatureMapFin γ z zPlus *ᵥ lam) ∘
+          Fintype.equivFin (Matrix.UpperTriIdx (k + 1))) =
+        (∑ i : Fin N, lam i •
+          (Matrix.vecMulVec (quadBasisVecFin (z i)) (quadBasisVecFin (z i)) -
+            γ • Matrix.vecMulVec (quadBasisVecFin (zPlus i))
+              (quadBasisVecFin (zPlus i)))).svec := by
+    ext u
+    simp only [Function.comp_apply, Matrix.mulVec, dotProduct, dataMatrix_apply,
+      quadSymmFeatureMapFin, Equiv.symm_apply_apply, Matrix.svec_sum, Matrix.svec_smul,
+      Matrix.svec_sub, Finset.sum_apply, Pi.smul_apply, Pi.sub_apply, smul_eq_mul]
+    refine Finset.sum_congr rfl fun i _ ↦ ?_
+    change (quadSymmFeatureMap (z i) u - γ * quadSymmFeatureMap (zPlus i) u) * lam i =
+      lam i * (quadSymmFeatureMap (z i) u - γ * quadSymmFeatureMap (zPlus i) u)
+    ring
+  have hmat : quadSymmMatMulVec γ z zPlus lam =
+      ∑ i : Fin N, lam i •
+        (Matrix.vecMulVec (quadBasisVecFin (z i)) (quadBasisVecFin (z i)) -
+          γ • Matrix.vecMulVec (quadBasisVecFin (zPlus i)) (quadBasisVecFin (zPlus i))) := by
+    rw [quadSymmMatMulVec, hvec, Matrix.svecInv_svec]
+    ext p q
+    simp only [Matrix.transpose_apply, Matrix.sum_apply, Matrix.smul_apply, Matrix.sub_apply,
+      Matrix.vecMulVec_apply, smul_eq_mul]
+    refine Finset.sum_congr rfl fun i _ ↦ ?_
+    ring
+  rw [hmat]
+  simp only [Matrix.sum_apply, Matrix.smul_apply, Matrix.sub_apply, Matrix.vecMulVec_apply,
+    smul_eq_mul]
+
+private lemma quadSymmMatMulVec_posSemidef_iff (γ : ℝ) (z zPlus : Fin N → (Fin k → ℝ))
+    (lam : Fin N → ℝ) :
+    (quadSymmMatMulVec γ z zPlus lam).PosSemidef ↔ (quadMatMulVec γ z zPlus lam).PosSemidef := by
+  have hentry : ∀ a b : Option (Fin k),
+      quadSymmMatMulVec γ z zPlus lam (optionFinEquiv k a) (optionFinEquiv k b) =
+        quadMatMulVec γ z zPlus lam a b := by
+    intro a b
+    simp [quadSymmMatMulVec_apply, quadMatMulVec_apply]
+  have hsymm1 : (quadSymmMatMulVec γ z zPlus lam).IsSymm := by
+    ext a b
+    simp only [Matrix.transpose_apply, quadSymmMatMulVec_apply]
+    refine Finset.sum_congr rfl fun i _ ↦ ?_
+    ring
+  have hsymm2 : (quadMatMulVec γ z zPlus lam).IsSymm := by
+    ext a b
+    simp only [Matrix.transpose_apply, quadMatMulVec_apply]
+    refine Finset.sum_congr rfl fun i _ ↦ ?_
+    ring
+  constructor
+  · intro hpsd
+    refine Matrix.PosSemidef.of_dotProduct_mulVec_nonneg
+      (Matrix.isHermitian_iff_isSymm.mpr hsymm2) fun v ↦ ?_
+    let w : Fin (k + 1) → ℝ := v ∘ (optionFinEquiv k).symm
+    have hdot := hpsd.dotProduct_mulVec_nonneg w
+    simp only [star_trivial] at hdot ⊢
+    have heq : v ⬝ᵥ (quadMatMulVec γ z zPlus lam *ᵥ v) =
+        w ⬝ᵥ (quadSymmMatMulVec γ z zPlus lam *ᵥ w) := by
+      simp only [dotProduct, Matrix.mulVec]
+      rw [← (optionFinEquiv k).sum_comp]
+      refine Finset.sum_congr rfl fun a _ ↦ ?_
+      rw [← (optionFinEquiv k).sum_comp]
+      simp only [w, Function.comp_apply, Equiv.symm_apply_apply]
+      refine congrArg (v a * ·) (Finset.sum_congr rfl fun b _ ↦ ?_)
+      rw [hentry]
+    linarith
+  · intro hpsd
+    refine Matrix.PosSemidef.of_dotProduct_mulVec_nonneg
+      (Matrix.isHermitian_iff_isSymm.mpr hsymm1) fun w ↦ ?_
+    let v : Option (Fin k) → ℝ := w ∘ optionFinEquiv k
+    have hdot := hpsd.dotProduct_mulVec_nonneg v
+    simp only [star_trivial] at hdot ⊢
+    have heq : w ⬝ᵥ (quadSymmMatMulVec γ z zPlus lam *ᵥ w) =
+        v ⬝ᵥ (quadMatMulVec γ z zPlus lam *ᵥ v) := by
+      simp only [dotProduct, Matrix.mulVec]
+      rw [← (optionFinEquiv k).sum_comp]
+      refine Finset.sum_congr rfl fun a _ ↦ ?_
+      rw [← (optionFinEquiv k).sum_comp]
+      simp only [v, Function.comp_apply]
+      refine congrArg (w (optionFinEquiv k a) * ·) (Finset.sum_congr rfl fun b _ ↦ ?_)
+      rw [hentry]
+    linarith
+
+private lemma quadSymm_bounded_iff_quad_bounded
+    (c : Measure (Fin k → ℝ))
+    (γ : ℝ) (z zPlus : Fin N → (Fin k → ℝ)) (ℓVec : Fin N → ℝ) (hℓ : ∀ i : Fin N, 0 ≤ ℓVec i) :
+    IsDataLPBounded (dataMatrix quadSymmFeatureMapFin γ z zPlus) ℓVec
+        (featureMomentVec c quadSymmFeatureMapFin) ↔
+      IsDataLPBounded (dataMatrix quadFeatureMapFin γ z zPlus) ℓVec
+        (featureMomentVec c quadFeatureMapFin) := by
+  rw [dataLP_bounded_iff_exists_nonneg_mulVec hℓ, dataLP_bounded_iff_exists_nonneg_mulVec hℓ]
+  refine exists_congr fun lam ↦ and_congr_right fun _ ↦ ?_
+  let e₁ := Fintype.equivFin (Matrix.UpperTriIdx (k + 1))
+  let e₂ := Fintype.equivFin (Option (Fin k) × Option (Fin k))
+  let M : Matrix (Fin (k + 1)) (Fin (k + 1)) ℝ :=
+    Matrix.of fun a b ↦ ∫ w, quadBasisVecFin w a * quadBasisVecFin w b ∂c
+  let R : Matrix (Fin (k + 1)) (Fin (k + 1)) ℝ := quadSymmMatMulVec γ z zPlus lam
+  have hM_symm : M.IsSymm := by
+    ext a b
+    simp only [M, Matrix.transpose_apply, Matrix.of_apply]
+    exact integral_congr_ae (Eventually.of_forall fun w ↦ mul_comm _ _)
+  have hR_symm : R.IsSymm := by
+    ext a b
+    simp only [R, Matrix.transpose_apply, quadSymmMatMulVec_apply]
+    refine Finset.sum_congr rfl fun i _ ↦ ?_
+    ring
+  have hM_svec : (featureMomentVec c quadSymmFeatureMapFin) ∘ e₁ = M.svec := by
+    ext u
+    dsimp only [e₁, M]
+    simp only [Function.comp_apply, featureMomentVec_def, quadSymmFeatureMapFin,
+      Equiv.symm_apply_apply, quadSymmFeatureMap, Matrix.svec_apply, Matrix.vecMulVec_apply,
+      Matrix.of_apply]
+    split_ifs
+    · rfl
+    · rw [integral_const_mul]
+  have hR_svec :
+      ((dataMatrix quadSymmFeatureMapFin γ z zPlus *ᵥ lam) ∘ e₁) = R.svec := by
+    dsimp only [e₁, R, quadSymmMatMulVec]
+    rw [Matrix.svec_svecInv]
+  have hsymm_eq :
+      dataMatrix quadSymmFeatureMapFin γ z zPlus *ᵥ lam =
+          featureMomentVec c quadSymmFeatureMapFin ↔ M = R := by
+    constructor
+    · intro h
+      apply Matrix.svec_injective_of_isSymm hM_symm hR_symm
+      rw [← hM_svec, ← hR_svec, h]
+    · intro h
+      have hsvec : M.svec = R.svec := by rw [h]
+      rw [← hM_svec, ← hR_svec] at hsvec
+      ext j
+      obtain ⟨u, rfl⟩ := e₁.surjective j
+      exact congrFun hsvec.symm u
+  have hfull_eq :
+      dataMatrix quadFeatureMapFin γ z zPlus *ᵥ lam =
+          featureMomentVec c quadFeatureMapFin ↔ M = R := by
+    constructor
+    · intro h
+      ext a b
+      obtain ⟨oa, rfl⟩ := (optionFinEquiv k).surjective a
+      obtain ⟨ob, rfl⟩ := (optionFinEquiv k).surjective b
+      have hj := congrFun h (e₂ (oa, ob))
+      dsimp only [e₂, M, R] at hj ⊢
+      rw [Matrix.of_apply, quadSymmMatMulVec_apply]
+      simp only [quadBasisVecFin_comp_optionFinEquiv, ← quadMatMulVec_apply]
+      rw [quadMatMulVec, unvecMat_apply, Function.comp_apply]
+      simpa [featureMomentVec_def, quadFeatureMapFin, Equiv.symm_apply_apply, quadFeatureMap,
+        matVec_apply, Matrix.vecMulVec_apply] using hj.symm
+    · intro h
+      ext j
+      obtain ⟨⟨oa, ob⟩, rfl⟩ := e₂.surjective j
+      have hab := congrFun (congrFun h (optionFinEquiv k oa)) (optionFinEquiv k ob)
+      dsimp only [e₂, M, R] at hab ⊢
+      rw [Matrix.of_apply, quadSymmMatMulVec_apply] at hab
+      simp only [quadBasisVecFin_comp_optionFinEquiv, ← quadMatMulVec_apply] at hab
+      rw [quadMatMulVec, unvecMat_apply, Function.comp_apply] at hab
+      simpa [featureMomentVec_def, quadFeatureMapFin, Equiv.symm_apply_apply, quadFeatureMap,
+        matVec_apply, Matrix.vecMulVec_apply] using hab.symm
+  exact hsymm_eq.trans hfull_eq.symm
+
+/-- **Proposition 2, Necessity (reduced `(k + 1)(k + 2)/2` symmetric parameterization)**:
+if the data-driven LP with `quadSymmFeatureMapFin` is bounded for a positive finite measure `c`
+with finite second moments, then there exists `λ ∈ ℝ^N_+ \ {0}` with `mat(Φ λ) ⪰ 0`. -/
+theorem quadSymmDataLP_posSemidef_of_bounded
+    (c : Measure (Fin k → ℝ)) [IsFiniteMeasure c] (hc_pos : 0 < c Set.univ)
+    (hc_int : ∀ a b : Option (Fin k), Integrable (fun w ↦ quadBasisVec w a * quadBasisVec w b) c)
+    (γ : ℝ) (z zPlus : Fin N → (Fin k → ℝ)) (ℓVec : Fin N → ℝ) (hℓ : ∀ i : Fin N, 0 ≤ ℓVec i)
+    (hbdd : IsDataLPBounded (dataMatrix quadSymmFeatureMapFin γ z zPlus) ℓVec
+      (featureMomentVec c quadSymmFeatureMapFin)) :
+    ∃ lam : Fin N → ℝ, (∀ i : Fin N, 0 ≤ lam i) ∧ lam ≠ 0 ∧
+      (quadSymmMatMulVec γ z zPlus lam).PosSemidef := by
+  rw [quadSymm_bounded_iff_quad_bounded c γ z zPlus ℓVec hℓ] at hbdd
+  obtain ⟨lam, hlam, hne, hpsd⟩ :=
+    quadDataLP_posSemidef_of_bounded c hc_pos hc_int γ z zPlus ℓVec hℓ hbdd
+  exact ⟨lam, hlam, hne, (quadSymmMatMulVec_posSemidef_iff γ z zPlus lam).mpr hpsd⟩
+
+private lemma quadSymm_featureMomentVec_eq_mulVec
+    (c : Measure (Fin k → ℝ)) (γ : ℝ) (z zPlus : Fin N → (Fin k → ℝ)) (lam : Fin N → ℝ)
+    (hmom_full :
+      featureMomentVec c quadFeatureMapFin = dataMatrix quadFeatureMapFin γ z zPlus *ᵥ lam) :
+    featureMomentVec c quadSymmFeatureMapFin =
+      dataMatrix quadSymmFeatureMapFin γ z zPlus *ᵥ lam := by
+  let e₁ := Fintype.equivFin (Matrix.UpperTriIdx (k + 1))
+  let M : Matrix (Fin (k + 1)) (Fin (k + 1)) ℝ :=
+    Matrix.of fun a b ↦ ∫ w, quadBasisVecFin w a * quadBasisVecFin w b ∂c
+  let R : Matrix (Fin (k + 1)) (Fin (k + 1)) ℝ := quadSymmMatMulVec γ z zPlus lam
+  have hM_svec : (featureMomentVec c quadSymmFeatureMapFin) ∘ e₁ = M.svec := by
+    ext u
+    dsimp only [e₁, M]
+    simp only [Function.comp_apply, featureMomentVec_def, quadSymmFeatureMapFin,
+      Equiv.symm_apply_apply, quadSymmFeatureMap, Matrix.svec_apply, Matrix.vecMulVec_apply,
+      Matrix.of_apply]
+    split_ifs
+    · rfl
+    · rw [integral_const_mul]
+  have hR_svec :
+      ((dataMatrix quadSymmFeatureMapFin γ z zPlus *ᵥ lam) ∘ e₁) = R.svec := by
+    dsimp only [e₁, R, quadSymmMatMulVec]
+    rw [Matrix.svec_svecInv]
+  have hMR : M = R := by
+    ext a b
+    obtain ⟨oa, rfl⟩ := (optionFinEquiv k).surjective a
+    obtain ⟨ob, rfl⟩ := (optionFinEquiv k).surjective b
+    have heq : ∫ w, quadBasisVec w oa * quadBasisVec w ob ∂c =
+        quadMatMulVec γ z zPlus lam oa ob := by
+      have hfull := congrFun hmom_full
+        (Fintype.equivFin (Option (Fin k) × Option (Fin k)) (oa, ob))
+      rw [quadMatMulVec, unvecMat_apply, Function.comp_apply]
+      simpa [featureMomentVec_def, quadFeatureMapFin, Equiv.symm_apply_apply, quadFeatureMap,
+        matVec_apply, Matrix.vecMulVec_apply] using hfull
+    dsimp only [M, R]
+    rw [Matrix.of_apply, quadSymmMatMulVec_apply]
+    simp only [quadBasisVecFin_comp_optionFinEquiv, ← quadMatMulVec_apply]
+    exact heq
+  have hsvec : M.svec = R.svec := by rw [hMR]
+  rw [← hM_svec, ← hR_svec] at hsvec
+  ext j
+  obtain ⟨u, rfl⟩ := e₁.surjective j
+  exact congrFun hsvec u
+
+/-- **Proposition 2, Sufficiency (reduced `(k + 1)(k + 2)/2` symmetric parameterization)** on
+`Z = ℝ^k` (`γ < 1`, `0 ≤ ℓVec`). -/
+theorem quadSymmDataLP_bounded_of_posSemidef
+    {γ : ℝ} (hγ₁ : γ < 1)
+    (z zPlus : Fin N → (Fin k → ℝ)) (ℓVec : Fin N → ℝ) (hℓ : ∀ i : Fin N, 0 ≤ ℓVec i)
+    {lam : Fin N → ℝ} (hlam : ∀ i : Fin N, 0 ≤ lam i) (hne : lam ≠ 0)
+    (hpsd : (quadSymmMatMulVec γ z zPlus lam).PosSemidef) :
+    ∃ c : Measure (Fin k → ℝ), IsFiniteMeasure c ∧ 0 < c Set.univ ∧
+      (∀ a b : Option (Fin k), Integrable (fun w ↦ quadBasisVec w a * quadBasisVec w b) c) ∧
+      featureMomentVec c quadSymmFeatureMapFin = dataMatrix quadSymmFeatureMapFin γ z zPlus *ᵥ lam ∧
+      IsDataLPBounded (dataMatrix quadSymmFeatureMapFin γ z zPlus) ℓVec
+        (featureMomentVec c quadSymmFeatureMapFin) := by
+  obtain ⟨c, hfin, hc_pos, hc_int, hmom_full, hbdd⟩ :=
+    quadDataLP_bounded_of_posSemidef hγ₁ z zPlus ℓVec hℓ hlam hne
+      ((quadSymmMatMulVec_posSemidef_iff γ z zPlus lam).mp hpsd)
+  have hbdd_symm :
+      IsDataLPBounded (dataMatrix quadSymmFeatureMapFin γ z zPlus) ℓVec
+        (featureMomentVec c quadSymmFeatureMapFin) :=
+    (quadSymm_bounded_iff_quad_bounded c γ z zPlus ℓVec hℓ).mpr hbdd
+  exact ⟨c, hfin, hc_pos, hc_int,
+    quadSymm_featureMomentVec_eq_mulVec c γ z zPlus lam hmom_full, hbdd_symm⟩
+
+/-- **Proposition 2 (reduced `(k + 1)(k + 2)/2` symmetric parameterization, lines 323–330)**
+on `ℝ^k` (`γ < 1`, `0 ≤ ℓVec`). -/
+theorem quadSymmDataLP_bounded_iff_exists_posSemidef
+    {γ : ℝ} (hγ₁ : γ < 1)
+    (z zPlus : Fin N → (Fin k → ℝ)) (ℓVec : Fin N → ℝ) (hℓ : ∀ i : Fin N, 0 ≤ ℓVec i) :
+    (∃ c : Measure (Fin k → ℝ), IsFiniteMeasure c ∧ 0 < c Set.univ ∧
+        (∀ a b : Option (Fin k), Integrable (fun w ↦ quadBasisVec w a * quadBasisVec w b) c) ∧
+        IsDataLPBounded (dataMatrix quadSymmFeatureMapFin γ z zPlus) ℓVec
+          (featureMomentVec c quadSymmFeatureMapFin)) ↔
+      ∃ lam : Fin N → ℝ, (∀ i : Fin N, 0 ≤ lam i) ∧ lam ≠ 0 ∧
+        (quadSymmMatMulVec γ z zPlus lam).PosSemidef := by
+  constructor
+  · rintro ⟨c, hfin, hc_pos, hc_int, hbdd⟩
+    exact quadSymmDataLP_posSemidef_of_bounded c hc_pos hc_int γ z zPlus ℓVec hℓ hbdd
+  · rintro ⟨lam, hlam, hne, hpsd⟩
+    obtain ⟨c, hfin, hc_pos, hc_int, _, hbdd⟩ :=
+      quadSymmDataLP_bounded_of_posSemidef hγ₁ z zPlus ℓVec hℓ hlam hne hpsd
+    exact ⟨c, hfin, hc_pos, hc_int, hbdd⟩
+
+/-- **Proposition 2, Sufficiency with finite weighted total variation (reduced
+`(k + 1)(k + 2)/2` symmetric parameterization, lines 138, 324–330)**: for any weight function
+`w : (Fin k → ℝ) → ℝ`, the constructive Dirac mixture `c` also belongs to `ℳ_+(ℝ^k)`
+(`Integrable w c`). -/
+theorem quadSymmDataLP_bounded_of_posSemidef_weighted
+    (w : (Fin k → ℝ) → ℝ) {γ : ℝ} (hγ₁ : γ < 1)
+    (z zPlus : Fin N → (Fin k → ℝ)) (ℓVec : Fin N → ℝ) (hℓ : ∀ i : Fin N, 0 ≤ ℓVec i)
+    {lam : Fin N → ℝ} (hlam : ∀ i : Fin N, 0 ≤ lam i) (hne : lam ≠ 0)
+    (hpsd : (quadSymmMatMulVec γ z zPlus lam).PosSemidef) :
+    ∃ c : Measure (Fin k → ℝ), IsFiniteMeasure c ∧ 0 < c Set.univ ∧ Integrable w c ∧
+      (∀ a b : Option (Fin k), Integrable (fun x ↦ quadBasisVec x a * quadBasisVec x b) c) ∧
+      featureMomentVec c quadSymmFeatureMapFin = dataMatrix quadSymmFeatureMapFin γ z zPlus *ᵥ lam ∧
+      IsDataLPBounded (dataMatrix quadSymmFeatureMapFin γ z zPlus) ℓVec
+        (featureMomentVec c quadSymmFeatureMapFin) := by
+  obtain ⟨c, hfin, hc_pos, hwc, hc_int, hmom_full, hbdd⟩ :=
+    quadDataLP_bounded_of_posSemidef_weighted w hγ₁ z zPlus ℓVec hℓ hlam hne
+      ((quadSymmMatMulVec_posSemidef_iff γ z zPlus lam).mp hpsd)
+  have hbdd_symm :
+      IsDataLPBounded (dataMatrix quadSymmFeatureMapFin γ z zPlus) ℓVec
+        (featureMomentVec c quadSymmFeatureMapFin) :=
+    (quadSymm_bounded_iff_quad_bounded c γ z zPlus ℓVec hℓ).mpr hbdd
+  exact ⟨c, hfin, hc_pos, hwc, hc_int,
+    quadSymm_featureMomentVec_eq_mulVec c γ z zPlus lam hmom_full, hbdd_symm⟩
+
+/-- **Proposition 2 with finite weighted total variation (reduced `(k + 1)(k + 2)/2` symmetric
+parameterization, lines 138, 323–330)**: equivalence over `ℳ_+(ℝ^k)` (`Integrable w c`,
+`0 < c(ℝ^k)`, finite second moments). -/
+theorem quadSymmDataLP_bounded_iff_exists_posSemidef_weighted
+    (w : (Fin k → ℝ) → ℝ) {γ : ℝ} (hγ₁ : γ < 1)
+    (z zPlus : Fin N → (Fin k → ℝ)) (ℓVec : Fin N → ℝ) (hℓ : ∀ i : Fin N, 0 ≤ ℓVec i) :
+    (∃ c : Measure (Fin k → ℝ), IsFiniteMeasure c ∧ 0 < c Set.univ ∧ Integrable w c ∧
+        (∀ a b : Option (Fin k), Integrable (fun x ↦ quadBasisVec x a * quadBasisVec x b) c) ∧
+        IsDataLPBounded (dataMatrix quadSymmFeatureMapFin γ z zPlus) ℓVec
+          (featureMomentVec c quadSymmFeatureMapFin)) ↔
+      ∃ lam : Fin N → ℝ, (∀ i : Fin N, 0 ≤ lam i) ∧ lam ≠ 0 ∧
+        (quadSymmMatMulVec γ z zPlus lam).PosSemidef := by
+  constructor
+  · rintro ⟨c, hfin, hc_pos, _, hc_int, hbdd⟩
+    exact quadSymmDataLP_posSemidef_of_bounded c hc_pos hc_int γ z zPlus ℓVec hℓ hbdd
+  · rintro ⟨lam, hlam, hne, hpsd⟩
+    obtain ⟨c, hfin, hc_pos, hwc, hc_int, _, hbdd⟩ :=
+      quadSymmDataLP_bounded_of_posSemidef_weighted w hγ₁ z zPlus ℓVec hℓ hlam hne hpsd
+    exact ⟨c, hfin, hc_pos, hwc, hc_int, hbdd⟩
+
 end Proposition2
 
 section Proposition3
@@ -592,7 +1128,7 @@ variable {k N M : ℕ}
 
 /-- Auxiliary data matrix `Φ_A` whose `j`-th column is `φ(y_j)` for auxiliary state-action samples
 `y_1, ..., y_M ∈ Z` (Section IV.B, line 332). -/
-def auxDataMatrix {r : ℕ} (φ : (Fin k → ℝ) → (Fin r → ℝ))
+@[expose] def auxDataMatrix {r : ℕ} (φ : (Fin k → ℝ) → (Fin r → ℝ))
     (y : Fin M → (Fin k → ℝ)) : Matrix (Fin r) (Fin M) ℝ :=
   Matrix.of fun p j ↦ φ (y j) p
 
@@ -602,7 +1138,7 @@ lemma auxDataMatrix_apply {r : ℕ} (φ : (Fin k → ℝ) → (Fin r → ℝ))
     auxDataMatrix φ y p j = φ (y j) p := rfl
 
 /-- Explicit matrix formula `mat(Φ_A μ) = ∑_{j=1}^M μ_j p(y_j) p(y_j)ᵀ`
-(Proposition 3, `\eqref{ifcond}`, line 341). -/
+(Proposition 3, Eq. (11), line 341). -/
 theorem unvecMat_auxDataMatrix_mulVec (d : ℕ) (y : Fin M → (Fin k → ℝ)) (mu : Fin M → ℝ) :
     unvecMat
         ((auxDataMatrix (polyFeatureMapFin d) y *ᵥ mu) ∘
@@ -645,9 +1181,9 @@ theorem posSemidef_unvecMat_auxDataMatrix (d : ℕ) (y : Fin M → (Fin k → �
 /-- **Proposition 3** of Martinelli et al. (`arXiv:2608.24709v1`,
 lines 336–348): for polynomial features `q ∈ 𝒮^{poly}` and auxiliary points `y_1, ..., y_M ∈ Z`,
 if there exist `λ ∈ ℝ^N_+ \ {0}` and `μ ∈ ℝ^M_+ \ {0}` such that `mat(Φ λ) = mat(Φ_A μ)`
-(`\eqref{ifcond}`), then selecting the discrete Dirac measure `c = ∑_{j=1}^M μ_j δ_{y_j}` yields
+(Eq. (11)), then selecting the discrete Dirac measure `c = ∑_{j=1}^M μ_j δ_{y_j}` yields
 `c(Z) > 0`, `∫ φ(z) c(dz) = Φ λ = Φ_A μ`, and a finite optimal value for the data-driven LP
-`\eqref{data-driven_LP}`. -/
+Eq. (6). -/
 theorem polyDataLP_bounded_of_momentMatching
     {Z : Set (Fin k → ℝ)} (d : ℕ) (γ : ℝ)
     (z zPlus : Fin N → (Fin k → ℝ)) (ℓVec : Fin N → ℝ) (hℓ : ∀ i : Fin N, 0 ≤ ℓVec i)
@@ -710,7 +1246,7 @@ theorem polyDataLP_bounded_of_momentMatching
   exact (dataLP_bounded_iff_exists_nonneg_mulVec hℓ).mpr ⟨lam, hlam, rfl⟩
 
 /-- **Scale normalization** (Section V.C, line 590): any nontrivial nonnegative solution
-`(λ, μ)` to the moment-matching system `\eqref{ifcond}` normalizes to `λ̃ = (‖λ‖_1)⁻¹ λ` with
+`(λ, μ)` to the moment-matching system Eq. (11) normalizes to `λ̃ = (‖λ‖_1)⁻¹ λ` with
 `‖λ̃‖_1 = ∑_i λ̃_i = 1` and `μ̃ = (‖λ‖_1)⁻¹ μ`, preserving `mat(Φ λ̃) = mat(Φ_A μ̃)`. -/
 theorem l1_normalize_momentMatching {r : ℕ}
     (Φ : Matrix (Fin r) (Fin N) ℝ) (Φ_A : Matrix (Fin r) (Fin M) ℝ)
@@ -736,6 +1272,128 @@ theorem l1_normalize_momentMatching {r : ℕ}
     exact inv_mul_cancel₀ hs_pos.ne'
   · dsimp only [lamNorm, muNorm]
     rw [Matrix.mulVec_smul, Matrix.mulVec_smul, hmatch]
+
+/-- Explicit matrix formula `svecInv(Φ_A μ) = ∑_{j=1}^M μ_j p(y_j) p(y_j)ᵀ` for the reduced
+`r = ρ(ρ+1)/2` symmetric parameterization (Proposition 3, Eq. (11), line 341). -/
+theorem svecInv_auxSymmDataMatrix_mulVec (d : ℕ) (y : Fin M → (Fin k → ℝ)) (mu : Fin M → ℝ) :
+    Matrix.svecInv
+        ((auxDataMatrix (polySymmFeatureMapFin d) y *ᵥ mu) ∘
+          Fintype.equivFin (Matrix.UpperTriIdx (Fintype.card (MonomialIdx k d)))) =
+      ∑ j : Fin M,
+        mu j • Matrix.vecMulVec (monomialVecFin d (y j)) (monomialVecFin d (y j)) := by
+  have hvec :
+      ((auxDataMatrix (polySymmFeatureMapFin d) y *ᵥ mu) ∘
+          Fintype.equivFin (Matrix.UpperTriIdx (Fintype.card (MonomialIdx k d)))) =
+        (∑ j : Fin M,
+          mu j • Matrix.vecMulVec (monomialVecFin d (y j)) (monomialVecFin d (y j))).svec := by
+    ext u
+    simp only [Function.comp_apply, Matrix.mulVec, dotProduct, auxDataMatrix_apply,
+      polySymmFeatureMapFin_apply, Equiv.symm_apply_apply, Matrix.svec_sum, Matrix.svec_smul,
+      Finset.sum_apply, Pi.smul_apply, smul_eq_mul]
+    refine Finset.sum_congr rfl fun j _ ↦ ?_
+    change polySymmFeatureMap d (y j) u * mu j = mu j * polySymmFeatureMap d (y j) u
+    ring
+  rw [hvec, Matrix.svecInv_svec]
+  ext a b
+  simp only [Matrix.transpose_apply, Matrix.sum_apply, Matrix.smul_apply,
+    Matrix.vecMulVec_apply, smul_eq_mul]
+  refine Finset.sum_congr rfl fun j _ ↦ ?_
+  ring
+
+/-- Positive semidefiniteness `svecInv(Φ_A μ) ⪰ 0` for any `μ ≥ 0` in the reduced `r = ρ(ρ+1)/2`
+symmetric parameterization (Section IV.B, line 349). -/
+theorem posSemidef_svecInv_auxSymmDataMatrix (d : ℕ) (y : Fin M → (Fin k → ℝ))
+    {mu : Fin M → ℝ} (hmu : ∀ j : Fin M, 0 ≤ mu j) :
+    (Matrix.svecInv
+      ((auxDataMatrix (polySymmFeatureMapFin d) y *ᵥ mu) ∘
+        Fintype.equivFin (Matrix.UpperTriIdx (Fintype.card (MonomialIdx k d))))).PosSemidef := by
+  rw [svecInv_auxSymmDataMatrix_mulVec]
+  have hsymm : (∑ j : Fin M, mu j •
+      Matrix.vecMulVec (monomialVecFin d (y j)) (monomialVecFin d (y j))).IsSymm := by
+    ext a b
+    simp [Matrix.sum_apply, Matrix.smul_apply, Matrix.vecMulVec_apply, mul_comm]
+  refine Matrix.PosSemidef.of_dotProduct_mulVec_nonneg
+    (Matrix.isHermitian_iff_isSymm.mpr hsymm) fun v ↦ ?_
+  have hquad_sum :
+      (∑ idx : Fin M, mu idx * (v ⬝ᵥ monomialVecFin d (y idx)) ^ 2) =
+        star v ⬝ᵥ ((∑ idx : Fin M, mu idx •
+          Matrix.vecMulVec (monomialVecFin d (y idx)) (monomialVecFin d (y idx))) *ᵥ v) := by
+    simp only [star_trivial, dotProduct, Matrix.mulVec, Matrix.sum_apply, Matrix.smul_apply,
+      Matrix.vecMulVec_apply, smul_eq_mul, sq, Finset.sum_mul, Finset.mul_sum]
+    rw [Finset.sum_comm]
+    refine Finset.sum_congr rfl fun a _ ↦ ?_
+    rw [Finset.sum_comm]
+    refine Finset.sum_congr rfl fun b _ ↦ Finset.sum_congr rfl fun idx _ ↦ ?_
+    ring
+  rw [← hquad_sum]
+  exact Finset.sum_nonneg fun idx _ ↦ mul_nonneg (hmu idx) (sq_nonneg _)
+
+/-- **Proposition 3 (reduced `r = ρ(ρ+1)/2` symmetric parameterization)** of Martinelli et al.
+(`arXiv:2608.24709v1`, lines 308, 336–348): for `φ(z) = svec(p(z) p(z)ᵀ) ∈ ℝ^r`, if
+`mat(Φ λ) = mat(Φ_A μ)` (Eq. (11)), then `c = ∑_{j=1}^M μ_j δ_{y_j}` yields `c(Z) > 0`,
+`∫ φ(z) c(dz) = Φ λ = Φ_A μ`, and a finite optimal value for Eq. (6). -/
+theorem polySymmDataLP_bounded_of_momentMatching
+    {Z : Set (Fin k → ℝ)} (d : ℕ) (γ : ℝ)
+    (z zPlus : Fin N → (Fin k → ℝ)) (ℓVec : Fin N → ℝ) (hℓ : ∀ i : Fin N, 0 ≤ ℓVec i)
+    (y : Fin M → (Fin k → ℝ)) (hy : ∀ j : Fin M, y j ∈ Z)
+    {lam : Fin N → ℝ} (hlam : ∀ i : Fin N, 0 ≤ lam i)
+    {mu : Fin M → ℝ} (hmu : ∀ j : Fin M, 0 ≤ mu j) (hmu_ne : mu ≠ 0)
+    (hmatch : Matrix.svecInv
+        ((dataMatrix (polySymmFeatureMapFin d) γ z zPlus *ᵥ lam) ∘
+          Fintype.equivFin (Matrix.UpperTriIdx (Fintype.card (MonomialIdx k d)))) =
+      Matrix.svecInv
+        ((auxDataMatrix (polySymmFeatureMapFin d) y *ᵥ mu) ∘
+          Fintype.equivFin (Matrix.UpperTriIdx (Fintype.card (MonomialIdx k d))))) :
+    let c : Measure (Fin k → ℝ) := ∑ j : Fin M, ENNReal.ofReal (mu j) • Measure.dirac (y j)
+    IsFiniteMeasure c ∧ 0 < c Z ∧
+      featureMomentVec c (polySymmFeatureMapFin d) =
+        dataMatrix (polySymmFeatureMapFin d) γ z zPlus *ᵥ lam ∧
+      featureMomentVec c (polySymmFeatureMapFin d) =
+        auxDataMatrix (polySymmFeatureMapFin d) y *ᵥ mu ∧
+      IsDataLPBounded (dataMatrix (polySymmFeatureMapFin d) γ z zPlus) ℓVec
+        (featureMomentVec c (polySymmFeatureMapFin d)) := by
+  intro c
+  have hfin : IsFiniteMeasure c := by
+    change IsFiniteMeasure (∑ j : Fin M, ENNReal.ofReal (mu j) • Measure.dirac (y j))
+    exact ⟨by simp⟩
+  have hcZ : 0 < c Z := by
+    obtain ⟨j₀, hj₀⟩ := Function.ne_iff.mp hmu_ne
+    have hpos_j₀ : 0 < mu j₀ := lt_of_le_of_ne (hmu j₀) hj₀.symm
+    have hle : (ENNReal.ofReal (mu j₀) • Measure.dirac (y j₀)) Z ≤ c Z := by
+      dsimp only [c]
+      rw [← Measure.sum_fintype, Measure.sum_apply_of_countable, tsum_fintype]
+      exact Finset.single_le_sum
+        (f := fun j : Fin M ↦ (ENNReal.ofReal (mu j) • Measure.dirac (y j)) Z)
+        (fun _ _ ↦ zero_le) (Finset.mem_univ j₀)
+    have hdir : (ENNReal.ofReal (mu j₀) • Measure.dirac (y j₀)) Z = ENNReal.ofReal (mu j₀) := by
+      simp [Measure.dirac_apply_of_mem (hy j₀)]
+    rw [hdir] at hle
+    exact (ENNReal.ofReal_pos.mpr hpos_j₀).trans_le hle
+  have hmom_aux : featureMomentVec c (polySymmFeatureMapFin d) =
+      auxDataMatrix (polySymmFeatureMapFin d) y *ᵥ mu := by
+    ext p
+    dsimp only [c]
+    rw [featureMomentVec_def,
+      integral_finset_sum_dirac Finset.univ _ (fun _ _ ↦ ⟨by simp⟩) _
+        fun _ _ ↦ (integrable_dirac (eNorm_lt_top)).smul_measure ENNReal.ofReal_ne_top]
+    simp only [integral_smul_measure, integral_dirac, Matrix.mulVec, dotProduct,
+      auxDataMatrix_apply]
+    refine Finset.sum_congr rfl fun j _ ↦ ?_
+    rw [ENNReal.toReal_ofReal (hmu j), smul_eq_mul, mul_comm]
+  have hvec_eq : auxDataMatrix (polySymmFeatureMapFin d) y *ᵥ mu =
+      dataMatrix (polySymmFeatureMapFin d) γ z zPlus *ᵥ lam := by
+    let e := Fintype.equivFin (Matrix.UpperTriIdx (Fintype.card (MonomialIdx k d)))
+    have hsvec := congrArg Matrix.svec hmatch
+    rw [Matrix.svec_svecInv, Matrix.svec_svecInv] at hsvec
+    ext p
+    obtain ⟨u, rfl⟩ := e.surjective p
+    exact congrFun hsvec.symm u
+  have hmom_data : featureMomentVec c (polySymmFeatureMapFin d) =
+      dataMatrix (polySymmFeatureMapFin d) γ z zPlus *ᵥ lam :=
+    hmom_aux.trans hvec_eq
+  refine ⟨hfin, hcZ, hmom_data, hmom_aux, ?_⟩
+  rw [hmom_data]
+  exact (dataLP_bounded_iff_exists_nonneg_mulVec hℓ).mpr ⟨lam, hlam, rfl⟩
 
 end Proposition3
 

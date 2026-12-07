@@ -1,5 +1,7 @@
 # Parallel Communicating Finite Automata: The Non-Forgetting Model (`arXiv:2606.26684`)
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 (`v4.36.0`) formalization of Jana Schulz, *"Parallel Communicating Finite Automata: The Non-Forgetting Model"* (`arXiv:2606.26684`, DOI `10.4204/EPTCS.446.6`). Every definition, example, lemma, proposition, theorem, corollary, and hierarchy separation in the paper is formalized unconditionally under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`), with the sharp degree bound `k ≥ 3` (and compiling `k = 1, 2` counterexamples) documented in [Formalization Notes](#formalization-notes).
 
 ## Source & Attribution
@@ -7,7 +9,7 @@ Lean 4 (`v4.36.0`) formalization of Jana Schulz, *"Parallel Communicating Finite
 - **Title**: *Parallel Communicating Finite Automata: The Non-Forgetting Model*
 - **Author(s)**: Jana Schulz
 - **Copyright**: Copyright © 2026 Jana Schulz (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2606.26684 (`arXiv:2606.26684`); DOI: https://doi.org/10.4204/EPTCS.446.6
+- **Source**: https://arxiv.org/abs/2606.26684 (`arXiv:2606.26684v1`); DOI: https://doi.org/10.4204/EPTCS.446.6
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` are an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.

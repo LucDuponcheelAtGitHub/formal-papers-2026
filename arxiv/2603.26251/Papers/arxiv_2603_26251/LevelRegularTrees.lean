@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Jiangdong Ai, Yizhe Ji, Xiaopan Lian, Kun
    Yang, "Effect of edge-stretching on Steklov eigenvalues and sharp Steklov eigenvalue bounds
-   on leaf--boundary trees", arXiv:2603.26251v2, https://arxiv.org/abs/2603.26251. Original paper
+   on leaf--boundary trees", arXiv:2603.26251v1, https://arxiv.org/abs/2603.26251. Original paper
    copyright (c) 2026 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -22,7 +22,7 @@ This module completes the orthonormal eigenbasis diagonalization and multiplicit
 level-regular trees (Theorem 1.6), transfers them along graph isomorphisms to arbitrary finite
 balanced trees, and derives the complete `m`-ary tree spectrum (Corollary 1.7) and non-constant
 branching comparison (Example 2.8) in Section 2.3 (`final2.tex:323-341, 510-552`) of
-`arXiv:2603.26251v2`.
+`arXiv:2603.26251v1`.
 
 ## Main declarations
 

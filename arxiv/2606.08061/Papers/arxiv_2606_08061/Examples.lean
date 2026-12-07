@@ -23,7 +23,7 @@ public import Mathlib.Combinatorics.SimpleGraph.CycleGraph
 
 This module formalizes Examples `\label{ex:complete}`, `\label{ex:petals}` (together with
 Remark `\label{rmk:petals}`), and `\label{ex:oddcycle}` from Beers–Mulas–Petr
-(`arXiv:2606.08061v1`) under standard Lean axioms:
+(`arXiv:2606.08061v2`) under standard Lean axioms:
 
 1. **Complete graphs `Kₙ`**:
    - Exact formula `h̃(S) = (|S|(n - 2) + 1) / (n - 1)²` for every nonempty subset `S` (`2 ≤ n`).
@@ -65,7 +65,7 @@ Remark `\label{rmk:petals}`), and `\label{ex:oddcycle}` from Beers–Mulas–Pet
 
 ## Source correspondence
 
-Corresponds to `Cheeger.tex` (`arXiv:2606.08061v1`):
+Corresponds to `Cheeger.tex` (`arXiv:2606.08061v2`):
 - Example 4.13 (`\label{ex:complete}`, `Cheeger.tex:640-668`) and Questions 1–2
   (`Cheeger.tex:754-762`).
 - Example 4.14 (`\label{ex:petals}`, `Cheeger.tex:671-699`) and Remark 5.6

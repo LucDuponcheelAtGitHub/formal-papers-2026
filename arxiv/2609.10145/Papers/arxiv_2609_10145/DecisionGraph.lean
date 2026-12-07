@@ -100,17 +100,18 @@ Corresponds to `Multistage_framework_v2.tex`:
   valid index ranges, and binary decoding/encoding (`minBitWidth`, `bLeng`, `sLeng`,
   `decodeBits`, `encodeBits`, `stageOffset`, `extractStageBits`, `decodeStageChoice`,
   `stageSlack`, `InStageRange`).
-- Figures 1–2 (, , lines 199–216): 6-stage
-  configuration `[4, 3, 3, 4, 2, 3]` requiring $2^{11} = 2048$ binary combinations
-  (`sixStageChoices`, `bLeng_minBitWidth_sixStageChoices`, `two_pow_eleven_eq`,
-  `prod_sixStageChoices_eq`).
+- Figures 1–2 (`Multistage_framework_v2.tex`, lines 199–216): 6-stage configuration
+  `[4, 3, 3, 4, 2, 3]` requiring $2^{11} = 2048$ binary combinations (`sixStageChoices`,
+  `bLeng_minBitWidth_sixStageChoices`, `two_pow_eleven_eq`, `prod_sixStageChoices_eq`).
 
 ## Formalization Notes
 
-None.
+Because `Multistage_framework_v2.tex` omits the explicit edge table of Figure 2,
+`sixStagePartialGraph` is a synthetic partially connected witness matching the reported
+`[4, 3, 3, 4, 2, 3]` stage dimensions and $2^{11} = 2048$ binary space.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2609_10145
 
@@ -150,6 +151,7 @@ section Basic
 variable {N : ℕ}
 
 /-- Total number of stage-choice combinations `∏ j, G.choices j` of a multi-stage graph `G`. -/
+@[expose]
 def totalChoices (G : MultiStageGraph N) : ℕ := ∏ j : Fin N, G.choices j
 
 /-- Definitional unfolding lemma for `MultiStageGraph.totalChoices`. -/
@@ -159,7 +161,7 @@ theorem totalChoices_def (G : MultiStageGraph N) :
 /-- Over zero stages, the total number of choice tuples is `1`. -/
 @[simp, grind =]
 theorem totalChoices_zero (G : MultiStageGraph 0) : G.totalChoices = 1 := by
-  simp [totalChoices_def]
+  simp [G.totalChoices_def]
 
 /-- Every multi-stage decision graph has at least one stage-choice tuple. -/
 theorem totalChoices_pos (G : MultiStageGraph N) : 0 < G.totalChoices :=
@@ -169,9 +171,10 @@ theorem totalChoices_pos (G : MultiStageGraph N) : 0 < G.totalChoices :=
 `G.totalChoices`. -/
 theorem card_choiceTuple (G : MultiStageGraph N) :
     Fintype.card ((j : Fin N) → Fin (G.choices j)) = G.totalChoices := by
-  simp [Fintype.card_pi, Fintype.card_fin, totalChoices_def]
+  simp [Fintype.card_pi, Fintype.card_fin, G.totalChoices_def]
 
 /-- Construct the fully connected multi-stage graph with all adjacent-stage links active. -/
+@[expose]
 def full {N : ℕ} (choices : Fin N → ℕ) (choices_pos : ∀ j, 0 < choices j) :
     MultiStageGraph N where
   choices := choices
@@ -195,6 +198,7 @@ theorem full_link {N : ℕ} (choices : Fin N → ℕ) (choices_pos : ∀ j, 0 < 
     (full choices choices_pos).link j hj i k = true := rfl
 
 /-- Construct the empty-link multi-stage graph with all adjacent-stage links deactivated. -/
+@[expose]
 def empty {N : ℕ} (choices : Fin N → ℕ) (choices_pos : ∀ j, 0 < choices j) :
     MultiStageGraph N where
   choices := choices
@@ -219,6 +223,7 @@ theorem empty_link {N : ℕ} (choices : Fin N → ℕ) (choices_pos : ∀ j, 0 <
 
 /-- Activate (`flag = true`) or deactivate (`flag = false`) the link between component `i` at
 stage `j` and component `k` at stage `j + 1`, matching `[j-1, i, j, k, 1/0]`. -/
+@[expose]
 def setLink (G : MultiStageGraph N) (j : Fin N) (hj : j.1 + 1 < N)
     (i : Fin (G.choices j)) (k : Fin (G.choices ⟨j.1 + 1, hj⟩)) (flag : Bool) :
     MultiStageGraph N where
@@ -259,6 +264,7 @@ theorem setLink_link (G : MultiStageGraph N) (j : Fin N) (hj : j.1 + 1 < N)
 theorem setLink_link_self (G : MultiStageGraph N) (j : Fin N) (hj : j.1 + 1 < N)
     (i : Fin (G.choices j)) (k : Fin (G.choices ⟨j.1 + 1, hj⟩)) (flag : Bool) :
     (G.setLink j hj i k flag).link j hj i k = flag := by
+  rw [G.setLink_link]
   simp
 
 /-- Evaluating `setLink` at any distinct link `(j', i', k')` leaves `G.link` unchanged. -/
@@ -275,6 +281,7 @@ theorem setLink_link_of_ne (G : MultiStageGraph N) (j : Fin N) (hj : j.1 + 1 < N
   · exact absurd hk h
 
 /-- Predicate asserting that every adjacent-stage pair of components in `G` is connected. -/
+@[expose]
 def IsFullyConnected (G : MultiStageGraph N) : Prop :=
   ∀ (j : Fin N) (hj : j.1 + 1 < N) (i : Fin (G.choices j))
     (k : Fin (G.choices ⟨j.1 + 1, hj⟩)), G.link j hj i k = true
@@ -286,11 +293,12 @@ theorem isFullyConnected_def (G : MultiStageGraph N) :
         (k : Fin (G.choices ⟨j.1 + 1, hj⟩)), G.link j hj i k = true) := rfl
 
 /-- Characterization of `MultiStageGraph.IsFullyConnected`. -/
-@[simp, grind =]
+@[grind =]
 theorem isFullyConnected_iff (G : MultiStageGraph N) :
     G.IsFullyConnected ↔
       ∀ (j : Fin N) (hj : j.1 + 1 < N) (i : Fin (G.choices j))
-        (k : Fin (G.choices ⟨j.1 + 1, hj⟩)), G.link j hj i k = true := Iff.rfl
+        (k : Fin (G.choices ⟨j.1 + 1, hj⟩)), G.link j hj i k = true := by
+  rw [G.isFullyConnected_def]
 
 /-- Decidability of `MultiStageGraph.IsFullyConnected`. -/
 instance instDecidablePredIsFullyConnected :
@@ -306,6 +314,7 @@ theorem isFullyConnected_full (choices : Fin N → ℕ) (choices_pos : ∀ j, 0 
 
 /-- Predicate asserting that a stage-choice tuple `y` traverses only active adjacent-stage links
 in `G`. -/
+@[expose]
 def IsFeasiblePath (G : MultiStageGraph N) (y : (j : Fin N) → Fin (G.choices j)) : Prop :=
   ∀ (j : Fin N) (hj : j.1 + 1 < N), G.link j hj (y j) (y ⟨j.1 + 1, hj⟩) = true
 
@@ -315,10 +324,11 @@ theorem isFeasiblePath_def (G : MultiStageGraph N) (y : (j : Fin N) → Fin (G.c
       (∀ (j : Fin N) (hj : j.1 + 1 < N), G.link j hj (y j) (y ⟨j.1 + 1, hj⟩) = true) := rfl
 
 /-- Characterization of `MultiStageGraph.IsFeasiblePath`. -/
-@[simp, grind =]
+@[grind =]
 theorem isFeasiblePath_iff (G : MultiStageGraph N) (y : (j : Fin N) → Fin (G.choices j)) :
     G.IsFeasiblePath y ↔
-      ∀ (j : Fin N) (hj : j.1 + 1 < N), G.link j hj (y j) (y ⟨j.1 + 1, hj⟩) = true := Iff.rfl
+      ∀ (j : Fin N) (hj : j.1 + 1 < N), G.link j hj (y j) (y ⟨j.1 + 1, hj⟩) = true := by
+  rw [G.isFeasiblePath_def y]
 
 /-- Decidability of `MultiStageGraph.IsFeasiblePath`. -/
 instance instDecidablePredIsFeasiblePath (G : MultiStageGraph N) :
@@ -337,6 +347,20 @@ theorem card_feasiblePath_of_isFullyConnected {G : MultiStageGraph N} (hG : G.Is
     Fintype.card {y : (j : Fin N) → Fin (G.choices j) // G.IsFeasiblePath y} =
       G.totalChoices := by
   rw [Fintype.card_congr (Equiv.subtypeUnivEquiv hG.isFeasiblePath), G.card_choiceTuple]
+
+/-- Deactivating a link (`flag = false`) restricts feasible paths: any path feasible after
+`G.setLink j hj i k false` was already feasible in `G`. -/
+theorem isFeasiblePath_of_setLink_false (G : MultiStageGraph N) (j : Fin N) (hj : j.1 + 1 < N)
+    (i : Fin (G.choices j)) (k : Fin (G.choices ⟨j.1 + 1, hj⟩))
+    {y : (m : Fin N) → Fin (G.choices m)}
+    (hy : (G.setLink j hj i k false).IsFeasiblePath y) :
+    G.IsFeasiblePath y := by
+  intro m hm
+  have hm' := hy m hm
+  rw [setLink_link] at hm'
+  by_cases h : m = j ∧ (y m).1 = i.1 ∧ (y ⟨m.1 + 1, hm⟩).1 = k.1
+  · simp [h] at hm'
+  · simpa [h] using hm'
 
 end Basic
 
@@ -435,6 +459,7 @@ instance instFintypeStageHom {N : ℕ} (G : MultiStageGraph N) :
 
 /-- Topological layer index of a vertex in `StageVertex G`: `0` at `start`, `j.1 + 1` at
 `stage j k`, and `N + 1` at `terminal`. -/
+@[expose]
 def stageLayer {N : ℕ} (G : MultiStageGraph N) : StageVertex G → ℕ
   | .start => 0
   | .stage j _ => j.1 + 1
@@ -520,6 +545,7 @@ private theorem stageLayer_vertices_getElem {N : ℕ} (G : MultiStageGraph N)
 
 /-- Canonical `Optimization.Bilevel.LayeredDAG` realization of a multi-stage decision graph
 `G`. -/
+@[expose]
 def MultiStageGraph.toLayeredDAG {N : ℕ} (G : MultiStageGraph N) :
     Optimization.Bilevel.LayeredDAG (StageHom G) where
   root := .start
@@ -564,6 +590,7 @@ theorem MultiStageGraph.isPath_of_arrowWalk {N : ℕ} (G : MultiStageGraph N)
   G.toLayeredDAG.isPath_of_arrowWalk p
 
 /-- Initial segment of the directed walk induced by a feasible path `y` up to stage `n`. -/
+@[expose]
 def MultiStageGraph.walkPrefix {N : ℕ} (G : MultiStageGraph N)
     (y : (j : Fin N) → Fin (G.choices j)) (hy : G.IsFeasiblePath y) :
     ∀ (n : ℕ) (hn : n < N),
@@ -632,6 +659,7 @@ private theorem walkPrefix_vertices_stage {N : ℕ} (G : MultiStageGraph N)
 
 /-- Construct the `start`–`terminal` directed walk in `StageHom G` associated with a feasible
 stage-choice path `y` when `0 < N`. -/
+@[expose]
 def MultiStageGraph.walkOfFeasiblePath {N : ℕ} (G : MultiStageGraph N) (hN : 0 < N)
     (y : {y : (j : Fin N) → Fin (G.choices j) // G.IsFeasiblePath y}) :
     TauCeti.ArrowWalk (StageHom G) .start .terminal :=
@@ -658,6 +686,7 @@ private theorem walkOfFeasiblePath_vertices_stage {N : ℕ} (G : MultiStageGraph
   exact walkPrefix_vertices_stage G y.1 y.2 (N - 1) (Nat.sub_lt hN Nat.one_pos) j (by omega)
 
 /-- Recover the stage-`j` choice index from a vertex lying at layer `j.1 + 1`. -/
+@[expose]
 def stageVertexChoice {N : ℕ} (G : MultiStageGraph N) (j : Fin N) :
     (v : StageVertex G) → stageLayer G v = j.1 + 1 → Fin (G.choices j)
   | .start, h => False.elim (by simp at h)
@@ -732,6 +761,7 @@ theorem MultiStageGraph.isFeasiblePath_of_arrowWalk {N : ℕ} (G : MultiStageGra
     exact hlink
 
 /-- Extract the feasible stage-choice tuple encoded by a `start`–`terminal` walk in `StageHom G`. -/
+@[expose]
 def MultiStageGraph.feasiblePathOfWalk {N : ℕ} (G : MultiStageGraph N)
     (p : TauCeti.ArrowWalk (StageHom G) .start .terminal) :
     {y : (j : Fin N) → Fin (G.choices j) // G.IsFeasiblePath y} :=
@@ -767,6 +797,7 @@ private theorem walk_start_terminal_vertices_last {N : ℕ} (G : MultiStageGraph
 
 /-- When `0 < N`, feasible stage-choice paths in `G` are in explicit bijection with `start`–
 `terminal` directed walks in the layered DAG `G.toLayeredDAG`. -/
+@[expose]
 def MultiStageGraph.feasiblePathEquivArrowWalk {N : ℕ} (G : MultiStageGraph N) (hN : 0 < N) :
     {y : (j : Fin N) → Fin (G.choices j) // G.IsFeasiblePath y} ≃
       TauCeti.ArrowWalk (StageHom G) .start .terminal where
@@ -824,6 +855,7 @@ end LayeredDAGRealization
 section BinaryEncoding
 
 /-- Minimum number of bits `⌈log₂ m⌉` required to index `m` component choices (`0, ..., m - 1`). -/
+@[expose]
 def minBitWidth (m : ℕ) : ℕ := Nat.clog 2 m
 
 /-- Definitional unfolding of `minBitWidth`. -/
@@ -838,6 +870,7 @@ theorem minBitWidth_le_iff {m k : ℕ} : minBitWidth m ≤ k ↔ m ≤ 2 ^ k :=
   Nat.clog_le_iff_le_pow (by decide)
 
 /-- Total discrete binary string length `bLeng bitWidth = ∑ j, bitWidth j` across all stages. -/
+@[expose]
 def bLeng {N : ℕ} (bitWidth : Fin N → ℕ) : ℕ := ∑ j : Fin N, bitWidth j
 
 /-- Definitional unfolding of `bLeng`. -/
@@ -851,6 +884,7 @@ theorem bLeng_zero (bitWidth : Fin 0 → ℕ) : bLeng bitWidth = 0 := by
 
 /-- Total solver binary string length `sLeng = bLeng + cLeng`, combining discrete stage bits
 and appended continuous-variable bits. -/
+@[expose]
 def sLeng {N : ℕ} (bitWidth : Fin N → ℕ) (cLeng : ℕ) : ℕ := bLeng bitWidth + cLeng
 
 /-- Definitional unfolding of `sLeng`. -/
@@ -863,6 +897,7 @@ theorem sLeng_zero {N : ℕ} (bitWidth : Fin N → ℕ) :
     sLeng bitWidth 0 = bLeng bitWidth := Nat.add_zero _
 
 /-- Decode a `b`-bit Boolean vector `v : Fin b → Bool` into `ℕ` in little-endian binary order. -/
+@[expose]
 def decodeBits {b : ℕ} (v : Fin b → Bool) : ℕ :=
   ∑ k : Fin b, if v k then 2 ^ k.1 else 0
 
@@ -876,6 +911,7 @@ theorem decodeBits_zero (v : Fin 0 → Bool) : decodeBits v = 0 := by
   simp [decodeBits_def]
 
 /-- Canonical `b`-bit Boolean vector encoding the low `b` bits of `x : ℕ`. -/
+@[expose]
 def encodeBits (b x : ℕ) : Fin b → Bool := fun k ↦ x.testBit k.1
 
 /-- Definitional unfolding of `encodeBits`. -/
@@ -942,6 +978,7 @@ theorem encodeBits_decodeBits (b : ℕ) (v : Fin b → Bool) : encodeBits b (dec
       simpa [encodeBits_apply] using congrFun (ih (fun j : Fin b ↦ v j.succ)) i
 
 /-- Explicit bijection between `b`-bit Boolean vectors and `Fin (2 ^ b)`. -/
+@[expose]
 def bitsEquivFinPowTwo (b : ℕ) : (Fin b → Bool) ≃ Fin (2 ^ b) where
   toFun v := ⟨decodeBits v, decodeBits_lt v⟩
   invFun y := encodeBits b y.1
@@ -976,6 +1013,7 @@ theorem encodeBits_eq_binaryAncillaOfNat (b x : ℕ) :
   rw [encodeBits_apply, Optimization.Qubo.binaryAncillaOfNat_apply]
 
 /-- Starting bit offset `k_st` of stage `j` in the concatenated discrete bit string. -/
+@[expose]
 def stageOffset {N : ℕ} (bitWidth : Fin N → ℕ) (j : Fin N) : ℕ :=
   ∑ i : Fin N, if i < j then bitWidth i else 0
 
@@ -1033,6 +1071,7 @@ theorem stageOffset_add_lt_sLeng {N : ℕ} (bitWidth : Fin N → ℕ) (cLeng : �
 
 /-- Extract the `bitWidth j`-bit substring `[k_st, k_ed]` for stage `j` from a full solver vector
 `Z : Fin (sLeng bitWidth cLeng) → Bool`. -/
+@[expose]
 def extractStageBits {N : ℕ} (bitWidth : Fin N → ℕ) (cLeng : ℕ)
     (Z : Fin (sLeng bitWidth cLeng) → Bool) (j : Fin N) : Fin (bitWidth j) → Bool :=
   fun k ↦ Z ⟨stageOffset bitWidth j + k.1, stageOffset_add_lt_sLeng bitWidth cLeng j k.2⟩
@@ -1051,6 +1090,7 @@ theorem extractStageBits_apply {N : ℕ} (bitWidth : Fin N → ℕ) (cLeng : ℕ
       Z ⟨stageOffset bitWidth j + k.1, stageOffset_add_lt_sLeng bitWidth cLeng j k.2⟩ := rfl
 
 /-- Decode the component index selected at stage `j` from a full solver vector `Z`. -/
+@[expose]
 def decodeStageChoice {N : ℕ} (bitWidth : Fin N → ℕ) (cLeng : ℕ)
     (Z : Fin (sLeng bitWidth cLeng) → Bool) (j : Fin N) : ℕ :=
   decodeBits (extractStageBits bitWidth cLeng Z j)
@@ -1068,6 +1108,7 @@ theorem decodeStageChoice_lt {N : ℕ} (bitWidth : Fin N → ℕ) (cLeng : ℕ)
   decodeBits_lt _
 
 /-- Excess binary capacity (slack) `2 ^ bitWidth j - G.choices j` at stage `j`. -/
+@[expose]
 def stageSlack {N : ℕ} (G : MultiStageGraph N) (bitWidth : Fin N → ℕ) (j : Fin N) : ℕ :=
   2 ^ bitWidth j - G.choices j
 
@@ -1078,11 +1119,13 @@ theorem stageSlack_def {N : ℕ} (G : MultiStageGraph N) (bitWidth : Fin N → �
 /-- When `G.choices j ≤ 2 ^ bitWidth j`, the choices and slack partition `2 ^ bitWidth j`. -/
 theorem choices_add_stageSlack {N : ℕ} (G : MultiStageGraph N) (bitWidth : Fin N → ℕ)
     (j : Fin N) (hbw : G.choices j ≤ 2 ^ bitWidth j) :
-    G.choices j + stageSlack G bitWidth j = 2 ^ bitWidth j :=
-  Nat.add_sub_of_le hbw
+    G.choices j + stageSlack G bitWidth j = 2 ^ bitWidth j := by
+  rw [stageSlack_def G bitWidth j]
+  exact Nat.add_sub_of_le hbw
 
 /-- Predicate asserting that every stage's decoded choice index from `Z` falls within
 `[0, G.choices j)`. -/
+@[expose]
 def InStageRange {N : ℕ} (G : MultiStageGraph N) (bitWidth : Fin N → ℕ) (cLeng : ℕ)
     (Z : Fin (sLeng bitWidth cLeng) → Bool) : Prop :=
   ∀ j : Fin N, decodeStageChoice bitWidth cLeng Z j < G.choices j
@@ -1094,11 +1137,12 @@ theorem inStageRange_def {N : ℕ} (G : MultiStageGraph N) (bitWidth : Fin N →
       (∀ j : Fin N, decodeStageChoice bitWidth cLeng Z j < G.choices j) := rfl
 
 /-- Characterization of `InStageRange`. -/
-@[simp, grind =]
+@[grind =]
 theorem inStageRange_iff {N : ℕ} (G : MultiStageGraph N) (bitWidth : Fin N → ℕ) (cLeng : ℕ)
     (Z : Fin (sLeng bitWidth cLeng) → Bool) :
     InStageRange G bitWidth cLeng Z ↔
-      ∀ j : Fin N, decodeStageChoice bitWidth cLeng Z j < G.choices j := Iff.rfl
+      ∀ j : Fin N, decodeStageChoice bitWidth cLeng Z j < G.choices j := by
+  rw [inStageRange_def G bitWidth cLeng Z]
 
 /-- Decidability of `InStageRange`. -/
 instance instDecidablePredInStageRange {N : ℕ} (G : MultiStageGraph N)
@@ -1110,6 +1154,7 @@ instance instDecidablePredInStageRange {N : ℕ} (G : MultiStageGraph N)
 
 /-- Encode a tuple of stage choices `y : Fin N → ℕ` into a solver binary string of length
 `sLeng bitWidth cLeng`, zero-padding any trailing `cLeng` continuous bits. -/
+@[expose]
 def encodeStageChoices {N : ℕ} (bitWidth : Fin N → ℕ) (cLeng : ℕ) (y : Fin N → ℕ) :
     Fin (sLeng bitWidth cLeng) → Bool :=
   fun m ↦ decide (∃ j : Fin N,
@@ -1172,7 +1217,7 @@ is bounded above by the binary block-space cardinality. -/
 theorem totalChoices_le_binaryBlockSpace {N : ℕ} (G : MultiStageGraph N)
     (bitWidth : Fin N → ℕ) (hbw : ∀ j : Fin N, G.choices j ≤ 2 ^ bitWidth j) :
     G.totalChoices ≤ Fintype.card (Fin (bLeng bitWidth) → Bool) := by
-  rw [MultiStageGraph.totalChoices_def, card_binaryBlockSpace]
+  rw [G.totalChoices_def, card_binaryBlockSpace]
   exact Finset.prod_le_prod fun j _ ↦ hbw j
 
 /-- Surjectivity of stage decoding: whenever `G.choices j ≤ 2 ^ bitWidth j` for all `j`, every
@@ -1199,6 +1244,7 @@ end BinaryEncoding
 section SixStageWitness
 
 /-- Stage choice vector `[4, 3, 3, 4, 2, 3]` from the 6-stage benchmark in Figures 1–2. -/
+@[expose]
 def sixStageChoices : Fin 6 → ℕ := ![4, 3, 3, 4, 2, 3]
 
 /-- Definitional unfolding of `sixStageChoices`. -/
@@ -1209,6 +1255,7 @@ theorem sixStageChoices_pos (j : Fin 6) : 0 < sixStageChoices j := by
   fin_cases j <;> decide
 
 /-- Fully connected 6-stage decision graph on `sixStageChoices`. -/
+@[expose]
 def sixStageFullGraph : MultiStageGraph 6 :=
   MultiStageGraph.full sixStageChoices sixStageChoices_pos
 
@@ -1216,7 +1263,10 @@ def sixStageFullGraph : MultiStageGraph 6 :=
 theorem sixStageFullGraph_def :
     sixStageFullGraph = MultiStageGraph.full sixStageChoices sixStageChoices_pos := rfl
 
-/-- Partially connected 6-stage decision graph obtained by deactivating link `[0, 0, 1, 0, 0]`. -/
+/-- Synthetic partially connected 6-stage decision graph matching the `[4, 3, 3, 4, 2, 3]`
+dimensions of Figure 2 by deactivating link `[0, 0, 1, 0, 0]` (the source manuscript omits the
+full edge table). -/
+@[expose]
 def sixStagePartialGraph : MultiStageGraph 6 :=
   sixStageFullGraph.setLink ⟨0, by decide⟩ (by decide) ⟨0, by decide⟩ ⟨0, by decide⟩ false
 

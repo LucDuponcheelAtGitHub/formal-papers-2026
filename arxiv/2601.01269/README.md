@@ -1,5 +1,7 @@
 # Critical Volatility Threshold for Log-Normal to Power-Law Transition (`arXiv:2601.01269v1`)
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of Valerii Kremnev's preprint *"Critical volatility threshold for log-normal to power-law transition"* (`arXiv:2601.01269v1`).
 
 ## Source & Attribution

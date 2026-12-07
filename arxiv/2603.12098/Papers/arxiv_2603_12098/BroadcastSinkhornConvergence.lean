@@ -990,7 +990,7 @@ theorem witnessBroadcastSinkhorn_mixed_arity :
               Filter.Tendsto (fun t ↦ projectedBroadcastKernel 3 3 lam (B_t t))
                 Filter.atTop (nhds (projectedBroadcastKernel 3 3 lam BStar)) := by
   intro lam
-  refine ⟨mixedProb3, completeDigraph3, completeOneTail3_3, ?_⟩
+  refine ⟨mixedProb3, completeDigraph3, completeOneTail3x3, ?_⟩
   intro A
   have hIcc : (Finset.Icc 2 3 : Finset ℕ) = {2, 3} := by decide
   obtain ⟨hU2, hU3, hlam_pos, hlam_sum, hp_mem, hFeas0, hSame2, hSame3, hOpt0, hNoShared⟩ :=

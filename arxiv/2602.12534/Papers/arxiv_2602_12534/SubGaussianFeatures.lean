@@ -22,7 +22,7 @@ import Mathlib.Probability.Kernel.Composition.IntegralCompProd
 
 Sub-Gaussian feature properties, the truncated regression joint distribution, and sub-exponential
 cross-product bounds for *Linear Regression with Unknown Truncation Beyond Gaussian Features*
-(`arXiv:2602.12534v1`):
+(`arXiv:2602.12534v2`):
 
 1. **Orlicz--Luxemburg bridges & moment bounds (`asmp:moments`)**: `HasFeatureMomentBounds`.
 2. **Sub-Gaussianity of truncated features (`lem:truncatedXSubgaussianity`)**.

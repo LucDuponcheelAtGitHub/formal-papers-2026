@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work): Adapted (AI-generated Lean 4 formalization) from:
 Run Zheng, "Minimum distances of primitive narrow-sense BCH codes via good zero-sets",
-arXiv:2609.21994 (v1), https://arxiv.org/abs/2609.21994v1. Original paper copyright (c) 2026 Run
+arXiv:2609.21994 (v2), https://arxiv.org/abs/2609.21994v2. Original paper copyright (c) 2026 Run
 Zheng, licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without
 warranties (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
 statements and proofs translated and formalized in Lean 4; no endorsement by the original author is
@@ -21,7 +21,7 @@ import TauCeti.FieldTheory.Finite.RootsOfUnity
 
 This module formalizes Section V.1 and Lemma 5 of Section V.2 (together with the Appendix proof of
 Lemma 4) of Run Zheng, *"Minimum distances of primitive narrow-sense BCH codes via good zero-sets"*
-(`arXiv:2609.21994v1`):
+(`arXiv:2609.21994v2`):
 
 1. **Base-field strict $\mathbb{F}_q$-good zero-sets
    (`exists_isStrictGoodZeroSet_finrank_le_clog`)**: for every `1 ≤ t ≤ q`, there exists a strict
@@ -56,7 +56,7 @@ Lemma 4) of Run Zheng, *"Minimum distances of primitive narrow-sense BCH codes v
 
 ## Source correspondence
 
-* `submission_version.tex` (`arXiv:2609.21994v1`):
+* `submission_version.tex` (`arXiv:2609.21994v2`):
   * Lemma 4: `exists_isStrictGoodZeroSet_finrank_le_clog`.
   * Theorem 6: `hammingMinDist_bchCode_eq_of_plinearized_pow`.
   * Corollary 2: `hammingMinDist_bchCode_eq_of_special_form`

@@ -1,8 +1,10 @@
-# A Non-Autonomous Model for Parabolic Implosion (`arXiv:2601.16311v3`)
+# A Non-Autonomous Model for Parabolic Implosion (`arXiv:2601.16311v1`)
+
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
 
 ## Formalization Notes
 
-The notes below record mathematical discrepancies and minor convention clarifications observed in the source preprint `arXiv:2601.16311v3` (*A Non-Autonomous Model for Parabolic Implosion*, by Katelynn Huneycutt, Samantha Sandberg-Clark, and Liz Vivas), together with formal counterexamples and amended theorems in `Papers/arxiv_2601_16311/`.
+The notes below record mathematical discrepancies and minor convention clarifications observed in the source preprint `arXiv:2601.16311v1` (*A Non-Autonomous Model for Parabolic Implosion*, by Katelynn Huneycutt, Samantha Sandberg-Clark, and Liz Vivas), together with formal counterexamples and amended theorems in `Papers/arxiv_2601_16311/`.
 
 ### 1. Introduction statement of Theorem C at `z = 0` (Section 1)
 
@@ -44,20 +46,20 @@ The notes below record mathematical discrepancies and minor convention clarifica
 - **Title**: *A Non-Autonomous Model for Parabolic Implosion*
 - **Author(s)**: Katelynn Huneycutt, Samantha Sandberg-Clark, Liz Vivas
 - **Copyright**: Copyright © 2026 Katelynn Huneycutt, Samantha Sandberg-Clark, Liz Vivas (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2601.16311 (`arXiv:2601.16311v3`); arXiv math.CV (2026)
+- **Source**: https://arxiv.org/abs/2601.16311 (`arXiv:2601.16311v1`); arXiv math.CV (2026)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` are an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
 
 ## Overview
 
-This directory formalizes Katelynn Huneycutt, Samantha Sandberg-Clark, and Liz Vivas's paper *A Non-Autonomous Model for Parabolic Implosion* (`arXiv:2601.16311v3`) in Lean 4 under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`), with zero `sorry`s and zero external axiomatized theorems.
+This directory formalizes Katelynn Huneycutt, Samantha Sandberg-Clark, and Liz Vivas's paper *A Non-Autonomous Model for Parabolic Implosion* (`arXiv:2601.16311v1`) in Lean 4 under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`), with zero `sorry`s and zero external axiomatized theorems.
 
 All mathematical objects live inside `namespace Papers.arxiv_2601_16311`, modeling Möbius transformations on the Riemann sphere `OnePoint ℂ` via `GL (Fin 2) ℂ` (`OnePoint.instGLAction` and `OnePoint.affineChart`), Chebyshev polynomials of the second kind via `Polynomial.Chebyshev.S`, and random perturbations via `MeasureTheory` / `ProbabilityTheory` (`iIndepFun`, `Martingale`, `Measure.infinitePi`, and Azuma–Hoeffding concentration).
 
 ## Scope and Repaired Results
 
-Every original definition, lemma, proposition, theorem, corollary, and example (Examples 1–6) in `arXiv:2601.16311v3` is formalized under standard Lean axioms. Classical background Theorem 1 (Lavaurs, 1989), cited in the Introduction for general parabolic germs `f(z) = z + z^2 + O(z^3)` and unused in the paper's proofs, is intentionally omitted as prior art. As documented in `## Formalization Notes`, the literal statements of four items in Section 7 (Lemma 6, Lemma 9, Proposition 5, Theorem D) and the Introduction phrasing of Theorem C require mathematical corrections or regime restrictions: each literal discrepancy is shown not to hold as stated by a formal counterexample, and the sharp amended theorems (including the `δ > 1 / 2` random regime) are proved.
+Every original definition, lemma, proposition, theorem, corollary, and example (Examples 1–6) in `arXiv:2601.16311v1` is formalized under standard Lean axioms. Classical background Theorem 1 (Lavaurs, 1989), cited in the Introduction for general parabolic germs `f(z) = z + z^2 + O(z^3)` and unused in the paper's proofs, is intentionally omitted as prior art. As documented in `## Formalization Notes`, the literal statements of four items in Section 7 (Lemma 6, Lemma 9, Proposition 5, Theorem D) and the Introduction phrasing of Theorem C require mathematical corrections or regime restrictions: each literal discrepancy is shown not to hold as stated by a formal counterexample, and the sharp amended theorems (including the `δ > 1 / 2` random regime) are proved.
 
 ## Module Inventory
 

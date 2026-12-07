@@ -12,21 +12,22 @@ module
 
 public import Mathlib.Analysis.Calculus.ContDiff.Basic
 public import Mathlib.Data.Matrix.Basic
-public import Mathlib.MeasureTheory.Integral.IntervalIntegral.FundThmCalculus
+public import Mathlib.MeasureTheory.Integral.IntervalIntegral.Basic
 public import Mathlib.Topology.UniformSpace.Basic
 public import Papers.arxiv_2607_05446.FourPointScheme
 
 import Mathlib.Analysis.Calculus.ContDiff.Deriv
 import Mathlib.Analysis.Calculus.Deriv.Add
 import Mathlib.Analysis.SpecificLimits.Basic
+import Mathlib.MeasureTheory.Integral.IntervalIntegral.FundThmCalculus
 import Mathlib.Tactic.FinCases
 import Mathlib.Tactic.NormNum
 
 /-!
 # Contractivity of $D_2(1/16)$ and $C^1$ Convergence of $L_4(1/16)$
 
-This module formalizes Section 2 of `arXiv:2607.05446v1` (`\label{thm:dgl}`, `\label{eq:A0A1}`,
-`\label{eq:jsrseq}`, `\label{eq:jsr}`, `\label{eq:contraction}`), establishing:
+This module formalizes Section 2 of `arXiv:2607.05446v1` (Theorem 2.1, Eq. (6)–(9)),
+establishing:
 
 1. Explicit $4 \times 4$ transition matrices $A_0$ (`transMat0`) and $A_1$ (`transMat1`) for the
    second-difference scheme $D_2(1/16)$, together with exact rational $\ell^\infty$ row-sum and
@@ -41,23 +42,22 @@ This module formalizes Section 2 of `arXiv:2607.05446v1` (`\label{thm:dgl}`, `\l
 
 ## Main declarations
 
-* `Papers.«arxiv-2607.05446».transMat0`, `Papers.«arxiv-2607.05446».transMat1`: transition matrices
+* `Papers.arxiv_2607_05446.transMat0`, `Papers.arxiv_2607_05446.transMat1`: transition matrices
   $A_0, A_1 \in M_4(\mathbb{R})$ of $D_2(1/16)$.
-* `Papers.«arxiv-2607.05446».matInfNorm`, `Papers.«arxiv-2607.05446».matOneNorm`: induced
+* `Papers.arxiv_2607_05446.matInfNorm`, `Papers.arxiv_2607_05446.matOneNorm`: induced
   $\ell^\infty$ and $\ell^1$ norms on $M_4(\mathbb{R})$.
-* `Papers.«arxiv-2607.05446».diff2Op_one_sixteenth_contractive`: geometric $\ell^\infty$ decay
+* `Papers.arxiv_2607_05446.diff2Op_one_sixteenth_contractive`: geometric $\ell^\infty$ decay
   of `(diff2Op (1 / 16))^[k]`.
-* `Papers.«arxiv-2607.05446».fourPoint_one_sixteenth_c1_convergence`: global uniform $C^1$
+* `Papers.arxiv_2607_05446.fourPoint_one_sixteenth_c1_convergence`: global uniform $C^1$
   convergence of `fourPointOp (1 / 16)` and uniform convergence of scaled first differences.
 
 ## Source correspondence
 
-* `UgaileatlHeisenbergSubdivision.tex` (`arXiv:2607.05446v1`,
-  `\label{sec:background}`): Theorem `\label{thm:dgl}`, `\label{eq:contraction}`,
-  `\label{eq:A0A1}`, `\label{eq:jsrseq}`, `\label{eq:jsr}`.
+* `UgaileatlHeisenbergSubdivision.tex` (`arXiv:2607.05446v1`, Section 2):
+  Theorem 2.1, Eq. (6)–(9).
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2607_05446
 
@@ -266,7 +266,7 @@ theorem matInfNorm_transMat_prod3 :
     fin_cases i <;> simp [Fin.sum_univ_four, Matrix.mul_apply] <;> norm_num
 
 /-- Strict contraction certificate `(13 / 16 : ℝ) < (934 / 1000) ^ 3 < 1` matching `0.933`
-in `\label{eq:jsrseq}` and `\label{eq:jsr}`. -/
+in Eq. (8) and Eq. (9). -/
 theorem thirteen_sixteenths_lt_cube :
     (13 / 16 : ℝ) < (934 / 1000) ^ 3 ∧ (934 / 1000 : ℝ) ^ 3 < 1 := by
   constructor <;> norm_num
@@ -651,8 +651,8 @@ theorem dglContractRate_mem_Ioo : dglContractRate ∈ Set.Ioo (0 : ℝ) 1 := by
 theorem one_le_dglContractConst : 1 ≤ dglContractConst := by
   dsimp [dglContractConst, dglContractRate]; norm_num
 
-/-- Geometric $\ell^\infty$ contraction of $D_2(1/16)$ (`\label{eq:contraction}` and the second
-part of Theorem `\label{thm:dgl}`): `‖D_2^k h‖_∞ ≤ C_D * μ^k * B` for all `k : ℕ`. -/
+/-- Geometric $\ell^\infty$ contraction of $D_2(1/16)$ (Eq. (6) and the second
+part of Theorem 2.1): `‖D_2^k h‖_∞ ≤ C_D * μ^k * B` for all `k : ℕ`. -/
 theorem diff2Op_one_sixteenth_contractive {h : ℤ → ℝ} {B : ℝ} (hh : ∀ i, |h i| ≤ B)
     (k : ℕ) (n : ℤ) :
     |((diff2Op (1 / 16))^[k] h) n| ≤ dglContractConst * dglContractRate ^ k * B := by
@@ -833,51 +833,208 @@ private lemma integral_cell_sub_const_le {V : ℝ → ℝ} (hV : Continuous V) {
     _ = δ * (2 : ℝ)⁻¹ ^ k := by
       rw [intervalIntegral.integral_const, smul_eq_mul, hba, mul_comm]
 
-/-- $C^1$ convergence of the classical four-point subdivision scheme $L_4(1/16)$
-(`\label{thm:dgl}`, first half, and Proposition `\label{prop:horizontal}`):
-for any bounded initial sequence $u^0 : \mathbb{Z} \to \mathbb{R}$, the dyadic interpolants of
-$u^k = L_4(1/16)^k u^0$ converge uniformly on $\mathbb{R}$ to a bounded $C^1$ function $U$, and
-the scaled first differences $e^k_i = 2^k \Delta u^k_i$ converge uniformly on $\mathbb{R}$ to
-$V = U'$. -/
-theorem fourPoint_one_sixteenth_c1_convergence {u₀ : ℤ → ℝ} (hu₀ : ∃ B₀ : ℝ, ∀ i, |u₀ i| ≤ B₀) :
+/-- Two-step $\ell^\infty$ contraction of $D_2(\omega)$ for every $\omega \in (0, 1/8)$. -/
+private lemma diff2Op_two_step_le_of_mem_Ioo {ω : ℝ} (hω : ω ∈ Set.Ioo (0 : ℝ) (1 / 8))
+    {h : ℤ → ℝ} {B : ℝ} (hB : ∀ i : ℤ, |h i| ≤ B) :
+    (∀ i : ℤ, |diff2Op ω h i| ≤ B) ∧
+      (∀ i : ℤ, |((diff2Op ω)^[2] h) i| ≤ max (4 * ω * (1 + 8 * ω)) (1 - 4 * ω) * B) := by
+  have hω0 : 0 < ω := hω.1
+  have hω1 : ω < 1 / 8 := hω.2
+  have hB0 : 0 ≤ B := le_trans (abs_nonneg (h 0)) (hB 0)
+  have hstep1 : ∀ i : ℤ, |diff2Op ω h i| ≤ B := by
+    intro i
+    rcases Int.even_or_odd' i with ⟨r, rfl | rfl⟩
+    · rw [diff2Op_even]
+      have htri := abs_add_le (4 * ω * h (r - 1)) (4 * ω * h r)
+      simp only [abs_mul, abs_of_pos (by norm_num : (0 : ℝ) < 4), abs_of_pos hω0] at htri
+      have hsum : 4 * ω * |h (r - 1)| + 4 * ω * |h r| ≤ (8 * ω) * B := by
+        nlinarith [hB (r - 1), hB r]
+      exact le_trans htri (le_trans hsum (by nlinarith))
+    · rw [diff2Op_odd]
+      have htri := abs_sub ((-2) * ω * h (r - 1) + (1 - 4 * ω) * h r) (2 * ω * h (r + 1))
+      have htri2 := abs_add_le ((-2) * ω * h (r - 1)) ((1 - 4 * ω) * h r)
+      simp only [abs_mul, abs_neg, abs_of_pos (by norm_num : (0 : ℝ) < 2), abs_of_pos hω0,
+        abs_of_pos (by linarith : 0 < 1 - 4 * ω)] at htri htri2
+      nlinarith [hB (r - 1), hB r, hB (r + 1)]
+  have hstep1_even : ∀ r : ℤ, |diff2Op ω h (2 * r)| ≤ (8 * ω) * B := by
+    intro r
+    rw [diff2Op_even]
+    have htri := abs_add_le (4 * ω * h (r - 1)) (4 * ω * h r)
+    simp only [abs_mul, abs_of_pos (by norm_num : (0 : ℝ) < 4), abs_of_pos hω0] at htri
+    nlinarith [hB (r - 1), hB r]
+  refine ⟨hstep1, fun n ↦ ?_⟩
+  rw [Function.iterate_succ_apply', Function.iterate_one]
+  rcases Int.even_or_odd' n with ⟨m, rfl | rfl⟩ <;> rcases Int.even_or_odd' m with ⟨i, rfl | rfl⟩
+  · rw [diff2Op_even]
+    have hm1 : 2 * i - 1 = 2 * (i - 1) + 1 := by ring
+    have htri := abs_add_le (4 * ω * diff2Op ω h (2 * i - 1)) (4 * ω * diff2Op ω h (2 * i))
+    simp only [abs_mul, abs_of_pos (by norm_num : (0 : ℝ) < 4), abs_of_pos hω0] at htri
+    have h1 := hstep1 (2 * i - 1)
+    have h2 := hstep1_even i
+    have hbd : 4 * ω * |diff2Op ω h (2 * i - 1)| + 4 * ω * |diff2Op ω h (2 * i)| ≤
+        4 * ω * (1 + 8 * ω) * B := by
+      nlinarith
+    exact le_trans htri (le_trans hbd (mul_le_mul_of_nonneg_right (le_max_left _ _) hB0))
+  · rw [diff2Op_even]
+    have hadd : 2 * i + 1 - 1 = 2 * i := by ring
+    rw [hadd]
+    have htri := abs_add_le (4 * ω * diff2Op ω h (2 * i)) (4 * ω * diff2Op ω h (2 * i + 1))
+    simp only [abs_mul, abs_of_pos (by norm_num : (0 : ℝ) < 4), abs_of_pos hω0] at htri
+    have h1 := hstep1_even i
+    have h2 := hstep1 (2 * i + 1)
+    have hbd : 4 * ω * |diff2Op ω h (2 * i)| + 4 * ω * |diff2Op ω h (2 * i + 1)| ≤
+        4 * ω * (1 + 8 * ω) * B := by
+      nlinarith
+    exact le_trans htri (le_trans hbd (mul_le_mul_of_nonneg_right (le_max_left _ _) hB0))
+  · rw [diff2Op_odd]
+    have hm1 : 2 * i - 1 = 2 * (i - 1) + 1 := by ring
+    rw [hm1, diff2Op_odd, diff2Op_even, diff2Op_odd]
+    have hid :
+        (-2) * ω * ((-2) * ω * h (i - 1 - 1) + (1 - 4 * ω) * h (i - 1) - 2 * ω * h (i - 1 + 1)) +
+        (1 - 4 * ω) * (4 * ω * h (i - 1) + 4 * ω * h i) -
+        2 * ω * ((-2) * ω * h (i - 1) + (1 - 4 * ω) * h i - 2 * ω * h (i + 1)) =
+        (4 * ω ^ 2) * h (i - 2) + (2 * ω - 4 * ω ^ 2) * h (i - 1) +
+          (2 * ω - 4 * ω ^ 2) * h i + (4 * ω ^ 2) * h (i + 1) := by
+      have h1 : i - 1 + 1 = i := by ring
+      have h2 : i - 1 - 1 = i - 2 := by ring
+      rw [h1, h2]; ring
+    rw [hid]
+    have hc1 : 0 ≤ 4 * ω ^ 2 := by positivity
+    have hc2 : 0 ≤ 2 * ω - 4 * ω ^ 2 := by nlinarith
+    have htri1 := abs_add_le
+      ((4 * ω ^ 2) * h (i - 2) + (2 * ω - 4 * ω ^ 2) * h (i - 1) + (2 * ω - 4 * ω ^ 2) * h i)
+      ((4 * ω ^ 2) * h (i + 1))
+    have htri2 := abs_add_le
+      ((4 * ω ^ 2) * h (i - 2) + (2 * ω - 4 * ω ^ 2) * h (i - 1)) ((2 * ω - 4 * ω ^ 2) * h i)
+    have htri3 := abs_add_le ((4 * ω ^ 2) * h (i - 2)) ((2 * ω - 4 * ω ^ 2) * h (i - 1))
+    simp only [abs_mul, abs_pow, abs_of_pos (by norm_num : (0 : ℝ) < 4), abs_of_pos hω0,
+      abs_of_nonneg hc2] at htri1 htri2 htri3
+    have hbd : 4 * ω ^ 2 * |h (i - 2)| + (2 * ω - 4 * ω ^ 2) * |h (i - 1)| +
+        (2 * ω - 4 * ω ^ 2) * |h i| + 4 * ω ^ 2 * |h (i + 1)| ≤ (1 - 4 * ω) * B := by
+      have h4w : 4 * ω ≤ 1 - 4 * ω := by linarith
+      nlinarith [hB (i - 2), hB (i - 1), hB i, hB (i + 1)]
+    exact le_trans htri1 (le_trans (by linarith)
+      (le_trans hbd (mul_le_mul_of_nonneg_right (le_max_right _ _) hB0)))
+  · rw [diff2Op_odd]
+    have hadd1 : 2 * i + 1 - 1 = 2 * i := by ring
+    have hadd2 : 2 * i + 1 + 1 = 2 * (i + 1) := by ring
+    rw [hadd1, hadd2, diff2Op_even, diff2Op_odd, diff2Op_even]
+    have hid : (-2) * ω * (4 * ω * h (i - 1) + 4 * ω * h i) +
+        (1 - 4 * ω) * ((-2) * ω * h (i - 1) + (1 - 4 * ω) * h i - 2 * ω * h (i + 1)) -
+        2 * ω * (4 * ω * h (i + 1 - 1) + 4 * ω * h (i + 1)) =
+        (-2 * ω) * h (i - 1) + (1 - 8 * ω) * h i + (-2 * ω) * h (i + 1) := by
+      have h1 : i + 1 - 1 = i := by ring
+      rw [h1]; ring
+    rw [hid]
+    have htri1 := abs_add_le ((-2 * ω) * h (i - 1) + (1 - 8 * ω) * h i) ((-2 * ω) * h (i + 1))
+    have htri2 := abs_add_le ((-2 * ω) * h (i - 1)) ((1 - 8 * ω) * h i)
+    simp only [abs_mul, abs_neg, abs_of_pos (by norm_num : (0 : ℝ) < 2), abs_of_pos hω0,
+      abs_of_pos (by linarith : 0 < 1 - 8 * ω)] at htri1 htri2
+    have hbd : 2 * ω * |h (i - 1)| + (1 - 8 * ω) * |h i| + 2 * ω * |h (i + 1)| ≤
+        (1 - 4 * ω) * B := by
+      nlinarith [hB (i - 1), hB i, hB (i + 1)]
+    exact le_trans htri1 (le_trans (by linarith)
+      (le_trans hbd (mul_le_mul_of_nonneg_right (le_max_right _ _) hB0)))
+
+/-- Geometric $\ell^\infty$ contraction of $D_2(\omega)$ for every $\omega \in (0, 1/8)$. -/
+theorem diff2Op_contractive_of_mem_Ioo {ω : ℝ} (hω : ω ∈ Set.Ioo (0 : ℝ) (1 / 8)) :
+    ∃ (C_D μ : ℝ), 1 ≤ C_D ∧ 0 ≤ μ ∧ μ < 1 ∧
+      ∀ {h : ℤ → ℝ} {B : ℝ}, (∀ i : ℤ, |h i| ≤ B) →
+        ∀ (k : ℕ) (i : ℤ), |((diff2Op ω)^[k] h) i| ≤ C_D * μ ^ k * B := by
+  have hω0 : 0 < ω := hω.1
+  have hω1 : ω < 1 / 8 := hω.2
+  let ρ : ℝ := max (4 * ω * (1 + 8 * ω)) (1 - 4 * ω)
+  have hρ_pos : 0 < ρ := lt_of_lt_of_le (by positivity) (le_max_left _ _)
+  have hρ_lt : ρ < 1 := by
+    refine max_lt ?_ (by linarith)
+    have hfac : 1 - 4 * ω * (1 + 8 * ω) = (1 - 8 * ω) * (1 + 4 * ω) := by ring
+    have hpos : 0 < (1 - 8 * ω) * (1 + 4 * ω) := mul_pos (by linarith) (by linarith)
+    linarith
+  let μ : ℝ := Real.sqrt ρ
+  let C_D : ℝ := 1 / μ
+  have hμ_pos : 0 < μ := Real.sqrt_pos.mpr hρ_pos
+  have hμ_lt : μ < 1 := Real.sqrt_lt' (by norm_num) |>.mpr (by simpa using hρ_lt)
+  have hCD : 1 ≤ C_D := (one_le_div hμ_pos).mpr hμ_lt.le
+  refine ⟨C_D, μ, hCD, hμ_pos.le, hμ_lt, ?_⟩
+  intro h B hB k i
+  have hB0 : 0 ≤ B := le_trans (abs_nonneg (h 0)) (hB 0)
+  have h2q : ∀ q : ℕ, ∀ j : ℤ, |((diff2Op ω)^[2 * q] h) j| ≤ ρ ^ q * B := by
+    intro q
+    induction q with
+    | zero => intro j; simpa using hB j
+    | succ q ih =>
+      intro j
+      have hmul : 2 * (q + 1) = 2 + 2 * q := by ring
+      rw [hmul, Function.iterate_add_apply]
+      have htwo := (diff2Op_two_step_le_of_mem_Ioo hω ih).2 j
+      have hid : ρ * (ρ ^ q * B) = ρ ^ (q + 1) * B := by rw [pow_succ']; ring
+      linarith
+  have hμ2 : μ ^ 2 = ρ := Real.sq_sqrt hρ_pos.le
+  rcases Nat.even_or_odd' k with ⟨q, rfl | rfl⟩
+  · have h1 := h2q q i
+    have hpow : ρ ^ q = μ ^ (2 * q) := by rw [pow_mul, hμ2]
+    rw [hpow] at h1
+    calc
+      |((diff2Op ω)^[2 * q] h) i| ≤ 1 * (μ ^ (2 * q) * B) := by linarith
+      _ ≤ C_D * (μ ^ (2 * q) * B) := mul_le_mul_of_nonneg_right hCD (by positivity)
+      _ = C_D * μ ^ (2 * q) * B := by ring
+  · have hadd : 2 * q + 1 = 1 + 2 * q := by ring
+    rw [hadd, Function.iterate_add_apply, Function.iterate_one]
+    have h1 := (diff2Op_two_step_le_of_mem_Ioo hω (h2q q)).1 i
+    have hpow : ρ ^ q = μ ^ (2 * q) := by rw [pow_mul, hμ2]
+    rw [hpow] at h1
+    have hCμ : C_D * μ ^ (2 * q + 1) = μ ^ (2 * q) := by
+      dsimp [C_D]
+      rw [pow_succ', one_div, ← mul_assoc, inv_mul_cancel₀ hμ_pos.ne', one_mul]
+    rw [← hadd, hCμ]
+    exact h1
+
+private lemma fourPoint_c1_convergence_aux {ω : ℝ} (hω : ω ∈ Set.Ioo (0 : ℝ) (1 / 8))
+    {C_D μ : ℝ} (hCD : 1 ≤ C_D) (hμ0 : 0 ≤ μ) (hμ1 : μ < 1)
+    (hcontr : ∀ {h : ℤ → ℝ} {B : ℝ}, (∀ i : ℤ, |h i| ≤ B) →
+      ∀ (k : ℕ) (i : ℤ), |((diff2Op ω)^[k] h) i| ≤ C_D * μ ^ k * B)
+    {u₀ : ℤ → ℝ} (hu₀ : ∃ B₀ : ℝ, ∀ i, |u₀ i| ≤ B₀) :
     ∃ (V U : ℝ → ℝ),
       Continuous V ∧
       TendstoUniformly
         (fun k ↦ dyadicInterp k
-          (fun i ↦ (2 : ℝ) ^ k * fwdDiff ((fourPointOp (1 / 16))^[k] u₀) i))
+          (fun i ↦ (2 : ℝ) ^ k * fwdDiff ((fourPointOp ω)^[k] u₀) i))
         V atTop ∧
       TendstoUniformly
         (fun k (t : ℝ) ↦
-          (2 : ℝ) ^ k * fwdDiff ((fourPointOp (1 / 16))^[k] u₀) ⌊t * (2 : ℝ) ^ k⌋)
+          (2 : ℝ) ^ k * fwdDiff ((fourPointOp ω)^[k] u₀) ⌊t * (2 : ℝ) ^ k⌋)
         V atTop ∧
       (∀ t : ℝ, U t = u₀ 0 + ∫ s in (0 : ℝ)..t, V s) ∧
       ContDiff ℝ 1 U ∧
       (∀ t : ℝ, deriv U t = V t) ∧
       (∃ B_U : ℝ, ∀ t : ℝ, |U t| ≤ B_U) ∧
-      TendstoUniformly (fun k ↦ dyadicInterp k ((fourPointOp (1 / 16))^[k] u₀)) U atTop ∧
+      TendstoUniformly (fun k ↦ dyadicInterp k ((fourPointOp ω)^[k] u₀)) U atTop ∧
       (∀ ε > 0, ∃ K : ℕ, ∀ k ≥ K, ∀ i : ℤ,
-        |((fourPointOp (1 / 16))^[k] u₀) i - U ((i : ℝ) * (2 : ℝ)⁻¹ ^ k)| < ε) := by
+        |((fourPointOp ω)^[k] u₀) i - U ((i : ℝ) * (2 : ℝ)⁻¹ ^ k)| < ε) := by
+  have hω0 : 0 < ω := hω.1
+  have hω1 : ω < 1 / 8 := hω.2
   rcases hu₀ with ⟨B₀, hB₀⟩
   have hB₀_nonneg : 0 ≤ B₀ := le_trans (abs_nonneg (u₀ 0)) (hB₀ 0)
-  let u : ℕ → ℤ → ℝ := fun k ↦ (fourPointOp (1 / 16))^[k] u₀
+  let u : ℕ → ℤ → ℝ := fun k ↦ (fourPointOp ω)^[k] u₀
   let e : ℕ → ℤ → ℝ := fun k i ↦ (2 : ℝ) ^ k * fwdDiff (u k) i
   let h : ℕ → ℤ → ℝ := fun k ↦ fwdDiff (e k)
-  have he_succ : ∀ k : ℕ, e (k + 1) = scaledDerivOp (1 / 16) (e k) := by
+  have he_succ : ∀ k : ℕ, e (k + 1) = scaledDerivOp ω (e k) := by
     intro k; ext n
-    exact scaled_fwdDiff_iterate_fourPointOp (1 / 16) k u₀ n
-  have hh_iter : ∀ k : ℕ, h k = (diff2Op (1 / 16))^[k] (h 0) := by
+    exact scaled_fwdDiff_iterate_fourPointOp ω k u₀ n
+  have hh_iter : ∀ k : ℕ, h k = (diff2Op ω)^[k] (h 0) := by
     intro k
     induction k with
     | zero => rfl
     | succ k ih =>
       rw [Function.iterate_succ_apply', ← ih]
       ext n
-      change fwdDiff (e (k + 1)) n = diff2Op (1 / 16) (fwdDiff (e k)) n
+      change fwdDiff (e (k + 1)) n = diff2Op ω (fwdDiff (e k)) n
       rw [he_succ k, fwdDiff_scaledDerivOp]
   have he0_bound : ∀ i : ℤ, |e 0 i| ≤ 2 * B₀ := by
     intro i
     dsimp [e, u]
     simp only [pow_zero, one_mul]
+    rw [fwdDiff_apply]
     calc
       |u₀ (i + 1) - u₀ i| ≤ |u₀ (i + 1)| + |u₀ i| := abs_sub _ _
       _ ≤ B₀ + B₀ := add_le_add (hB₀ (i + 1)) (hB₀ i)
@@ -885,68 +1042,68 @@ theorem fourPoint_one_sixteenth_c1_convergence {u₀ : ℤ → ℝ} (hu₀ : ∃
   have hh0_bound : ∀ i : ℤ, |h 0 i| ≤ 4 * B₀ := by
     intro i
     dsimp [h]
+    rw [fwdDiff_apply]
     calc
       |e 0 (i + 1) - e 0 i| ≤ |e 0 (i + 1)| + |e 0 i| := abs_sub _ _
       _ ≤ 2 * B₀ + 2 * B₀ := add_le_add (he0_bound (i + 1)) (he0_bound i)
       _ = 4 * B₀ := by ring
-  set C_h : ℝ := dglContractConst * (4 * B₀)
-  have hC_h_nonneg : 0 ≤ C_h := by
-    have hc1 := one_le_dglContractConst; positivity
-  have hh_bound : ∀ k : ℕ, ∀ i : ℤ, |h k i| ≤ C_h * dglContractRate ^ k := by
+  set C_h : ℝ := C_D * (4 * B₀)
+  have hC_h_nonneg : 0 ≤ C_h := by positivity
+  have hh_bound : ∀ k : ℕ, ∀ i : ℤ, |h k i| ≤ C_h * μ ^ k := by
     intro k i
     rw [hh_iter k]
     calc
-      |((diff2Op (1 / 16))^[k] (h 0)) i|
-        ≤ dglContractConst * dglContractRate ^ k * (4 * B₀) :=
-        diff2Op_one_sixteenth_contractive hh0_bound k i
-      _ = C_h * dglContractRate ^ k := by dsimp [C_h]; ring
+      |((diff2Op ω)^[k] (h 0)) i|
+        ≤ C_D * μ ^ k * (4 * B₀) := hcontr hh0_bound k i
+      _ = C_h * μ ^ k := by dsimp [C_h]; ring
   have he_interp_step : ∀ k : ℕ, ∀ t : ℝ,
       |dyadicInterp (k + 1) (e (k + 1)) t - dyadicInterp k (e k) t| ≤
-        ((1 / 2) * C_h) * dglContractRate ^ k := by
+        ((1 / 2) * C_h) * μ ^ k := by
     intro k t
     refine abs_dyadicInterp_succ_sub_le (fun i ↦ ?_) (fun i ↦ ?_) t
     · rw [he_succ k, scaledDerivOp_even]
-      have heq : 2 * (1 / 16 : ℝ) * e k (i - 1) + e k i - 2 * (1 / 16) * e k (i + 1) - e k i =
-          -(1 / 8) * h k i - (1 / 8) * h k (i - 1) := by
+      have heq : 2 * ω * e k (i - 1) + e k i - 2 * ω * e k (i + 1) - e k i =
+          -(2 * ω) * h k i - (2 * ω) * h k (i - 1) := by
         have hi : i - 1 + 1 = i := by ring
         simp only [h, fwdDiff_apply, hi]; ring
       rw [heq]
       calc
-        |-(1 / 8 : ℝ) * h k i - (1 / 8) * h k (i - 1)|
-          ≤ |-(1 / 8 : ℝ) * h k i| + |(1 / 8) * h k (i - 1)| := abs_sub _ _
-        _ = (1 / 8) * |h k i| + (1 / 8) * |h k (i - 1)| := by simp [abs_mul]
-        _ ≤ (1 / 8) * (C_h * dglContractRate ^ k) + (1 / 8) * (C_h * dglContractRate ^ k) := by
-          linarith [hh_bound k i, hh_bound k (i - 1)]
-        _ ≤ ((1 / 2) * C_h) * dglContractRate ^ k := by
-          have : 0 ≤ C_h * dglContractRate ^ k :=
-            mul_nonneg hC_h_nonneg (pow_nonneg dglContractRate_mem_Ioo.1.le k)
-          linarith
+        |-(2 * ω) * h k i - (2 * ω) * h k (i - 1)|
+          ≤ |-(2 * ω) * h k i| + |(2 * ω) * h k (i - 1)| := abs_sub _ _
+        _ = (2 * ω) * |h k i| + (2 * ω) * |h k (i - 1)| := by
+          simp only [abs_mul, abs_neg, abs_of_pos (by positivity : (0 : ℝ) < 2), abs_of_pos hω0]
+        _ ≤ (2 * ω) * (C_h * μ ^ k) + (2 * ω) * (C_h * μ ^ k) := by
+          nlinarith [hh_bound k i, hh_bound k (i - 1)]
+        _ ≤ ((1 / 2) * C_h) * μ ^ k := by
+          have : 0 ≤ C_h * μ ^ k := mul_nonneg hC_h_nonneg (pow_nonneg hμ0 k)
+          nlinarith
     · rw [he_succ k, scaledDerivOp_odd]
-      have heq : (-2) * (1 / 16 : ℝ) * e k (i - 1) + e k i + 2 * (1 / 16) * e k (i + 1) -
+      have heq : (-2) * ω * e k (i - 1) + e k i + 2 * ω * e k (i + 1) -
             (e k i + e k (i + 1)) / 2 =
-          (1 / 8) * h k (i - 1) - (3 / 8) * h k i := by
+          (2 * ω) * h k (i - 1) - (1 / 2 - 2 * ω) * h k i := by
         have hi : i - 1 + 1 = i := by ring
         simp only [h, fwdDiff_apply, hi]; ring
       rw [heq]
       calc
-        |(1 / 8 : ℝ) * h k (i - 1) - (3 / 8) * h k i|
-          ≤ |(1 / 8 : ℝ) * h k (i - 1)| + |(3 / 8) * h k i| := abs_sub _ _
-        _ = (1 / 8) * |h k (i - 1)| + (3 / 8) * |h k i| := by
-          simp [abs_mul, abs_of_pos (by norm_num : (0 : ℝ) < 3 / 8)]
-        _ ≤ (1 / 8) * (C_h * dglContractRate ^ k) + (3 / 8) * (C_h * dglContractRate ^ k) := by
-          linarith [hh_bound k (i - 1), hh_bound k i]
-        _ = ((1 / 2) * C_h) * dglContractRate ^ k := by ring
+        |(2 * ω) * h k (i - 1) - (1 / 2 - 2 * ω) * h k i|
+          ≤ |(2 * ω) * h k (i - 1)| + |(1 / 2 - 2 * ω) * h k i| := abs_sub _ _
+        _ = (2 * ω) * |h k (i - 1)| + (1 / 2 - 2 * ω) * |h k i| := by
+          simp only [abs_mul, abs_of_pos (by norm_num : (0 : ℝ) < 2), abs_of_pos hω0,
+            abs_of_pos (by linarith : 0 < 1 / 2 - 2 * ω)]
+        _ ≤ (2 * ω) * (C_h * μ ^ k) + (1 / 2 - 2 * ω) * (C_h * μ ^ k) := by
+          nlinarith [hh_bound k (i - 1), hh_bound k i]
+        _ = ((1 / 2) * C_h) * μ ^ k := by ring
   rcases tendstoUniformly_of_geom_step (f := fun k t ↦ dyadicInterp k (e k) t)
-    (M := (1 / 2) * C_h) dglContractRate_mem_Ioo.1.le dglContractRate_mem_Ioo.2
+    (M := (1 / 2) * C_h) hμ0 hμ1
     he_interp_step with ⟨V, hV_unif, hV_tail, he_zero⟩
   have hV_cont : Continuous V :=
     hV_unif.continuous
       (Filter.Eventually.of_forall fun k ↦ continuous_dyadicInterp k (e k)).frequently
   let δ : ℕ → ℝ := fun k ↦
-    C_h * dglContractRate ^ k + (1 / 2) * C_h * dglContractRate ^ k / (1 - dglContractRate)
+    C_h * μ ^ k + (1 / 2) * C_h * μ ^ k / (1 - μ)
   have hδ_tend : Tendsto δ atTop (𝓝 0) := by
-    have h0 : Tendsto (fun k : ℕ ↦ dglContractRate ^ k) atTop (𝓝 0) :=
-      tendsto_pow_atTop_nhds_zero_of_lt_one dglContractRate_mem_Ioo.1.le dglContractRate_mem_Ioo.2
+    have h0 : Tendsto (fun k : ℕ ↦ μ ^ k) atTop (𝓝 0) :=
+      tendsto_pow_atTop_nhds_zero_of_lt_one hμ0 hμ1
     simpa [δ] using (h0.const_mul C_h).add ((h0.const_mul ((1 / 2) * C_h)).div_const _)
   have he_floor_bound : ∀ k : ℕ, ∀ t : ℝ, |e k ⌊t * (2 : ℝ) ^ k⌋ - V t| ≤ δ k := by
     intro k t
@@ -968,8 +1125,8 @@ theorem fourPoint_one_sixteenth_c1_convergence {u₀ : ℤ → ℝ} (hu₀ : ∃
     filter_upwards [(tendsto_order.mp hδ_tend).2 ε hε] with k hk t
     rw [Real.dist_eq, abs_sub_comm]
     exact lt_of_le_of_lt (he_floor_bound k t) hk
-  set B_e : ℝ := 2 * B₀ + (1 / 2) * C_h / (1 - dglContractRate)
-  have h1r_pos : 0 < 1 - dglContractRate := sub_pos.mpr dglContractRate_mem_Ioo.2
+  set B_e : ℝ := 2 * B₀ + (1 / 2) * C_h / (1 - μ)
+  have h1r_pos : 0 < 1 - μ := sub_pos.mpr hμ1
   have hB_e_nonneg : 0 ≤ B_e := by dsimp [B_e]; positivity
   have he_unif_bound : ∀ k : ℕ, ∀ i : ℤ, |e k i| ≤ B_e := by
     intro k i
@@ -984,25 +1141,25 @@ theorem fourPoint_one_sixteenth_c1_convergence {u₀ : ℤ → ℝ} (hu₀ : ∃
         linarith [abs_sub_abs_le_abs_sub
           (dyadicInterp k (e k) ((i : ℝ) * (2 : ℝ)⁻¹ ^ k))
           (dyadicInterp 0 (e 0) ((i : ℝ) * (2 : ℝ)⁻¹ ^ k))]
-      _ ≤ (1 / 2) * C_h / (1 - dglContractRate) + 2 * B₀ :=
+      _ ≤ (1 / 2) * C_h / (1 - μ) + 2 * B₀ :=
         add_le_add (he_zero k _) (abs_dyadicInterp_le he0_bound _)
       _ = B_e := by dsimp [B_e]; ring
   have hu_interp_step : ∀ k : ℕ, ∀ t : ℝ,
       |dyadicInterp (k + 1) (u (k + 1)) t - dyadicInterp k (u k) t| ≤
-        ((1 / 8) * B_e) * (2 : ℝ)⁻¹ ^ k := by
+        (2 * ω * B_e) * (2 : ℝ)⁻¹ ^ k := by
     intro k t
     refine abs_dyadicInterp_succ_sub_le (fun i ↦ ?_) (fun i ↦ ?_) t
     · have hu_even : u (k + 1) (2 * i) = u k i :=
-        iterate_fourPointOp_succ_two_mul (1 / 16) k u₀ i
+        iterate_fourPointOp_succ_two_mul ω k u₀ i
       rw [hu_even, sub_self, abs_zero]
       positivity
-    · have hu_odd : u (k + 1) (2 * i + 1) = fourPointOp (1 / 16) (u k) (2 * i + 1) :=
-        congrFun (Function.iterate_succ_apply' (fourPointOp (1 / 16)) k u₀) (2 * i + 1)
+    · have hu_odd : u (k + 1) (2 * i + 1) = fourPointOp ω (u k) (2 * i + 1) :=
+        congrFun (Function.iterate_succ_apply' (fourPointOp ω) k u₀) (2 * i + 1)
       rw [hu_odd, fourPointOp_odd]
-      have heq : (-(1 / 16 : ℝ)) * u k (i - 1) + (1 / 2 + 1 / 16) * u k i +
-            (1 / 2 + 1 / 16) * u k (i + 1) - (1 / 16) * u k (i + 2) -
+      have heq : (-ω) * u k (i - 1) + (1 / 2 + ω) * u k i +
+            (1 / 2 + ω) * u k (i + 1) - ω * u k (i + 2) -
             (u k i + u k (i + 1)) / 2 =
-          (1 / 16) * fwdDiff (u k) (i - 1) - (1 / 16) * fwdDiff (u k) (i + 1) := by
+          ω * fwdDiff (u k) (i - 1) - ω * fwdDiff (u k) (i + 1) := by
         have h1 : i - 1 + 1 = i := by ring
         have h2 : i + 1 + 1 = i + 2 := by ring
         simp only [fwdDiff_apply, h1, h2]; ring
@@ -1017,16 +1174,16 @@ theorem fourPoint_one_sixteenth_c1_convergence {u₀ : ℤ → ℝ} (hu₀ : ∃
         exact mul_le_mul_of_nonneg_right (he_unif_bound k j) hpow_nn
       rw [heq]
       calc
-        |(1 / 16 : ℝ) * fwdDiff (u k) (i - 1) - (1 / 16) * fwdDiff (u k) (i + 1)|
-          ≤ |(1 / 16 : ℝ) * fwdDiff (u k) (i - 1)| + |(1 / 16) * fwdDiff (u k) (i + 1)| :=
+        |ω * fwdDiff (u k) (i - 1) - ω * fwdDiff (u k) (i + 1)|
+          ≤ |ω * fwdDiff (u k) (i - 1)| + |ω * fwdDiff (u k) (i + 1)| :=
           abs_sub _ _
-        _ = (1 / 16) * |fwdDiff (u k) (i - 1)| + (1 / 16) * |fwdDiff (u k) (i + 1)| := by
-          simp [abs_mul]
-        _ ≤ (1 / 16) * (B_e * (2 : ℝ)⁻¹ ^ k) + (1 / 16) * (B_e * (2 : ℝ)⁻¹ ^ k) := by
-          linarith [hfd (i - 1), hfd (i + 1)]
-        _ = ((1 / 8) * B_e) * (2 : ℝ)⁻¹ ^ k := by ring
+        _ = ω * |fwdDiff (u k) (i - 1)| + ω * |fwdDiff (u k) (i + 1)| := by
+          rw [abs_mul, abs_mul, abs_of_pos hω0]
+        _ ≤ ω * (B_e * (2 : ℝ)⁻¹ ^ k) + ω * (B_e * (2 : ℝ)⁻¹ ^ k) := by
+          nlinarith [hfd (i - 1), hfd (i + 1)]
+        _ = (2 * ω * B_e) * (2 : ℝ)⁻¹ ^ k := by ring
   rcases tendstoUniformly_of_geom_step (f := fun k t ↦ dyadicInterp k (u k) t)
-    (M := (1 / 8) * B_e) (by norm_num : (0 : ℝ) ≤ (2 : ℝ)⁻¹)
+    (M := 2 * ω * B_e) (by norm_num : (0 : ℝ) ≤ (2 : ℝ)⁻¹)
     (by norm_num : (2 : ℝ)⁻¹ < 1) hu_interp_step with ⟨U_lim, hU_lim_unif, hU_lim_tail, _⟩
   have hU_lim_cont : Continuous U_lim :=
     hU_lim_unif.continuous
@@ -1051,7 +1208,7 @@ theorem fourPoint_one_sixteenth_c1_convergence {u₀ : ℤ → ℝ} (hu₀ : ∃
     intro k j
     have hdiff : u k (j + 1) - u k j = e k j * (2 : ℝ)⁻¹ ^ k := by
       dsimp [e]
-      rw [mul_comm ((2 : ℝ) ^ k), mul_assoc, ← mul_pow,
+      rw [← fwdDiff_apply, mul_comm ((2 : ℝ) ^ k), mul_assoc, ← mul_pow,
         mul_inv_cancel₀ (by norm_num : (2 : ℝ) ≠ 0), one_pow, mul_one]
     rw [hdiff]
     refine integral_cell_sub_const_le hV_cont j fun s hs ↦ ?_
@@ -1126,13 +1283,13 @@ theorem fourPoint_one_sixteenth_c1_convergence {u₀ : ℤ → ℝ} (hu₀ : ∃
         (𝓝 (U_lim ((i : ℝ) * (2 : ℝ)⁻¹ ^ k))) := by
       rw [Metric.tendsto_atTop]
       intro ε hε
-      have hgeo : Tendsto (fun m : ℕ ↦ ((1 / 8) * B_e) * (2 : ℝ)⁻¹ ^ (k + m) / (1 - (2 : ℝ)⁻¹))
+      have hgeo : Tendsto (fun m : ℕ ↦ (2 * ω * B_e) * (2 : ℝ)⁻¹ ^ (k + m) / (1 - (2 : ℝ)⁻¹))
           atTop (𝓝 0) := by
         have h0 : Tendsto (fun m : ℕ ↦ (2 : ℝ)⁻¹ ^ m) atTop (𝓝 0) :=
           tendsto_pow_atTop_nhds_zero_of_lt_one (by norm_num) (by norm_num)
-        have h1' : Tendsto (fun m : ℕ ↦ ((1 / 8) * B_e) * ((2 : ℝ)⁻¹ ^ k * (2 : ℝ)⁻¹ ^ m) /
+        have h1' : Tendsto (fun m : ℕ ↦ (2 * ω * B_e) * ((2 : ℝ)⁻¹ ^ k * (2 : ℝ)⁻¹ ^ m) /
             (1 - (2 : ℝ)⁻¹)) atTop (𝓝 0) := by
-          simpa using ((h0.const_mul ((2 : ℝ)⁻¹ ^ k)).const_mul ((1 / 8) * B_e)).div_const _
+          simpa using ((h0.const_mul ((2 : ℝ)⁻¹ ^ k)).const_mul (2 * ω * B_e)).div_const _
         simpa only [pow_add] using h1'
       rcases (tendsto_order.mp hgeo).2 ε hε |> Filter.eventually_atTop.mp with ⟨M, hM⟩
       refine ⟨M, fun m hm ↦ ?_⟩
@@ -1172,7 +1329,7 @@ theorem fourPoint_one_sixteenth_c1_convergence {u₀ : ℤ → ℝ} (hu₀ : ∃
               rw [mul_pow]; ring
           _ = (i : ℝ) * (2 : ℝ)⁻¹ ^ k := by
             rw [mul_inv_cancel₀ (by norm_num : (2 : ℝ) ≠ 0), one_pow, mul_one]
-      have huk0 : u (k + m) 0 = u₀ 0 := iterate_fourPointOp_zero (1 / 16) (k + m) u₀
+      have huk0 : u (k + m) 0 = u₀ 0 := iterate_fourPointOp_zero ω (k + m) u₀
       have hbound_m : |u (k + m) (i * (2 : ℤ) ^ m) - U ((i : ℝ) * (2 : ℝ)⁻¹ ^ k)| ≤
           T * δ (k + m) := by
         rcases le_or_gt 0 i with hi | hi
@@ -1254,21 +1411,21 @@ theorem fourPoint_one_sixteenth_c1_convergence {u₀ : ℤ → ℝ} (hu₀ : ∃
     exact tendsto_nhds_unique hL1' hL2
   rw [hU_eq] at hU_lim_unif hU_lim_tail
   refine ⟨V, U, hV_cont, hV_unif, he_floor_unif, fun _ ↦ rfl, hU_c1, hU_deriv, ?_, hU_lim_unif, ?_⟩
-  · refine ⟨B₀ + ((1 / 8) * B_e) / (1 - (2 : ℝ)⁻¹), fun t ↦ ?_⟩
+  · refine ⟨B₀ + (2 * ω * B_e) / (1 - (2 : ℝ)⁻¹), fun t ↦ ?_⟩
     calc
       |U t| ≤ |U t - dyadicInterp 0 (u 0) t| + |dyadicInterp 0 (u 0) t| := by
         linarith [abs_sub_abs_le_abs_sub (U t) (dyadicInterp 0 (u 0) t)]
-      _ ≤ ((1 / 8) * B_e) / (1 - (2 : ℝ)⁻¹) + B₀ := by
+      _ ≤ (2 * ω * B_e) / (1 - (2 : ℝ)⁻¹) + B₀ := by
         have h0 := hU_lim_tail 0 t
         simp only [pow_zero, mul_one] at h0
         exact add_le_add h0 (abs_dyadicInterp_le hB₀ t)
-      _ = B₀ + ((1 / 8) * B_e) / (1 - (2 : ℝ)⁻¹) := by ring
+      _ = B₀ + (2 * ω * B_e) / (1 - (2 : ℝ)⁻¹) := by ring
   · intro ε hε
-    have hgeo : Tendsto (fun k : ℕ ↦ ((1 / 8) * B_e) * (2 : ℝ)⁻¹ ^ k / (1 - (2 : ℝ)⁻¹))
+    have hgeo : Tendsto (fun k : ℕ ↦ (2 * ω * B_e) * (2 : ℝ)⁻¹ ^ k / (1 - (2 : ℝ)⁻¹))
         atTop (𝓝 0) := by
       have h0 : Tendsto (fun k : ℕ ↦ (2 : ℝ)⁻¹ ^ k) atTop (𝓝 0) :=
         tendsto_pow_atTop_nhds_zero_of_lt_one (by norm_num) (by norm_num)
-      simpa using (h0.const_mul ((1 / 8) * B_e)).div_const _
+      simpa using (h0.const_mul (2 * ω * B_e)).div_const _
     rcases (tendsto_order.mp hgeo).2 ε hε |> Filter.eventually_atTop.mp with ⟨K, hK⟩
     refine ⟨K, fun k hk i ↦ ?_⟩
     have hnode : u k i = dyadicInterp k (u k) ((i : ℝ) * (2 : ℝ)⁻¹ ^ k) :=
@@ -1276,6 +1433,61 @@ theorem fourPoint_one_sixteenth_c1_convergence {u₀ : ℤ → ℝ} (hu₀ : ∃
     change |u k i - U ((i : ℝ) * (2 : ℝ)⁻¹ ^ k)| < ε
     rw [hnode, abs_sub_comm]
     exact lt_of_le_of_lt (hU_lim_tail k _) (hK k hk)
+
+/-- $C^1$ convergence of the classical four-point subdivision scheme $L_4(\omega)$ for every
+$\omega \in (0, 1/8)$: for any bounded initial sequence $u^0 : \mathbb{Z} \to \mathbb{R}$,
+the dyadic interpolants of $u^k = L_4(\omega)^k u^0$ converge uniformly on $\mathbb{R}$ to a
+bounded $C^1$ function $U$, and the scaled first differences $e^k_i = 2^k \Delta u^k_i$ converge
+uniformly on $\mathbb{R}$ to $V = U'$. -/
+theorem fourPoint_c1_convergence_of_mem_Ioo {ω : ℝ} (hω : ω ∈ Set.Ioo (0 : ℝ) (1 / 8))
+    {u₀ : ℤ → ℝ} (hu₀ : ∃ B₀ : ℝ, ∀ i, |u₀ i| ≤ B₀) :
+    ∃ (V U : ℝ → ℝ),
+      Continuous V ∧
+      TendstoUniformly
+        (fun k ↦ dyadicInterp k
+          (fun i ↦ (2 : ℝ) ^ k * fwdDiff ((fourPointOp ω)^[k] u₀) i))
+        V atTop ∧
+      TendstoUniformly
+        (fun k (t : ℝ) ↦
+          (2 : ℝ) ^ k * fwdDiff ((fourPointOp ω)^[k] u₀) ⌊t * (2 : ℝ) ^ k⌋)
+        V atTop ∧
+      (∀ t : ℝ, U t = u₀ 0 + ∫ s in (0 : ℝ)..t, V s) ∧
+      ContDiff ℝ 1 U ∧
+      (∀ t : ℝ, deriv U t = V t) ∧
+      (∃ B_U : ℝ, ∀ t : ℝ, |U t| ≤ B_U) ∧
+      TendstoUniformly (fun k ↦ dyadicInterp k ((fourPointOp ω)^[k] u₀)) U atTop ∧
+      (∀ ε > 0, ∃ K : ℕ, ∀ k ≥ K, ∀ i : ℤ,
+        |((fourPointOp ω)^[k] u₀) i - U ((i : ℝ) * (2 : ℝ)⁻¹ ^ k)| < ε) := by
+  obtain ⟨C_D, μ, hCD, hμ0, hμ1, hcontr⟩ := diff2Op_contractive_of_mem_Ioo hω
+  exact fourPoint_c1_convergence_aux hω hCD hμ0 hμ1 hcontr hu₀
+
+/-- $C^1$ convergence of the classical four-point subdivision scheme $L_4(1/16)$
+(Theorem 2.1, first half, and Proposition 5.1):
+for any bounded initial sequence $u^0 : \mathbb{Z} \to \mathbb{R}$, the dyadic interpolants of
+$u^k = L_4(1/16)^k u^0$ converge uniformly on $\mathbb{R}$ to a bounded $C^1$ function $U$, and
+the scaled first differences $e^k_i = 2^k \Delta u^k_i$ converge uniformly on $\mathbb{R}$ to
+$V = U'$. -/
+theorem fourPoint_one_sixteenth_c1_convergence {u₀ : ℤ → ℝ} (hu₀ : ∃ B₀ : ℝ, ∀ i, |u₀ i| ≤ B₀) :
+    ∃ (V U : ℝ → ℝ),
+      Continuous V ∧
+      TendstoUniformly
+        (fun k ↦ dyadicInterp k
+          (fun i ↦ (2 : ℝ) ^ k * fwdDiff ((fourPointOp (1 / 16))^[k] u₀) i))
+        V atTop ∧
+      TendstoUniformly
+        (fun k (t : ℝ) ↦
+          (2 : ℝ) ^ k * fwdDiff ((fourPointOp (1 / 16))^[k] u₀) ⌊t * (2 : ℝ) ^ k⌋)
+        V atTop ∧
+      (∀ t : ℝ, U t = u₀ 0 + ∫ s in (0 : ℝ)..t, V s) ∧
+      ContDiff ℝ 1 U ∧
+      (∀ t : ℝ, deriv U t = V t) ∧
+      (∃ B_U : ℝ, ∀ t : ℝ, |U t| ≤ B_U) ∧
+      TendstoUniformly (fun k ↦ dyadicInterp k ((fourPointOp (1 / 16))^[k] u₀)) U atTop ∧
+      (∀ ε > 0, ∃ K : ℕ, ∀ k ≥ K, ∀ i : ℤ,
+        |((fourPointOp (1 / 16))^[k] u₀) i - U ((i : ℝ) * (2 : ℝ)⁻¹ ^ k)| < ε) :=
+  fourPoint_c1_convergence_aux (by norm_num) one_le_dglContractConst
+    dglContractRate_mem_Ioo.1.le dglContractRate_mem_Ioo.2
+    (fun hB k i ↦ diff2Op_one_sixteenth_contractive hB k i) hu₀
 
 end
 

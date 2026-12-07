@@ -46,8 +46,8 @@ Helmholtz solver theorem (`greenTransform1D_solves_helmholtz`), Green's represen
 ## Source correspondence
 
 - `main.tex`:
-  - Section 1 (`lines 53--61`, `97--107`): 1D outgoing boundary value problem `\eqref{eqn:PDE_d1}`,
-    Lippmann--Schwinger integral equation `\eqref{intEq}`, and equivalence via the outgoing 1D
+  - Section 1 (`lines 53--61`, `97--107`): 1D outgoing boundary value problem Eq. (1),
+    Lippmann--Schwinger integral equation Eq. (4), and equivalence via the outgoing 1D
     fundamental solution `\Phi_k^{(1)}`.
 
 ## Formalization Notes
@@ -70,23 +70,21 @@ namespace Papers.arxiv_2610_23428
 `(I - k^2 V_q(k)) u = V_1(k) f` in `L^2(0, L)`. -/
 def LippmannSchwinger1D (k L : ℝ) (hk : 0 < k) (hL : 0 < L)
     (q : ℝ → ℝ) (hq : MemLp q ⊤ (measure1D L))
-    (f : ℝ → ℂ) (hf : MemLp f ⊤ (measure1D L))
+    (f : ℝ → ℂ) (hf : MemLp f 2 (measure1D L))
     (u : Lp ℂ 2 (measure1D L)) : Prop :=
   (ContinuousLinearMap.id ℂ (Lp ℂ 2 (measure1D L)) -
       (k : ℂ) ^ 2 • volumePotential1D k L hk hL (fun x ↦ (q x : ℂ)) hq.ofReal) u =
-    volumePotential1D k L hk hL (fun _ ↦ 1) (memLp_top_const 1)
-      ((hf.mono_exponent le_top).toLp f)
+    volumePotential1D k L hk hL (fun _ ↦ 1) (memLp_top_const 1) (hf.toLp f)
 
 /-- Unfolding identity for `LippmannSchwinger1D`. -/
 theorem lippmannSchwinger1D_def (k L : ℝ) (hk : 0 < k) (hL : 0 < L)
     (q : ℝ → ℝ) (hq : MemLp q ⊤ (measure1D L))
-    (f : ℝ → ℂ) (hf : MemLp f ⊤ (measure1D L))
+    (f : ℝ → ℂ) (hf : MemLp f 2 (measure1D L))
     (u : Lp ℂ 2 (measure1D L)) :
     LippmannSchwinger1D k L hk hL q hq f hf u ↔
       (ContinuousLinearMap.id ℂ (Lp ℂ 2 (measure1D L)) -
           (k : ℂ) ^ 2 • volumePotential1D k L hk hL (fun x ↦ (q x : ℂ)) hq.ofReal) u =
-        volumePotential1D k L hk hL (fun _ ↦ 1) (memLp_top_const 1)
-          ((hf.mono_exponent le_top).toLp f) := by
+        volumePotential1D k L hk hL (fun _ ↦ 1) (memLp_top_const 1) (hf.toLp f) := by
   rw [LippmannSchwinger1D]
 
 /-- Pointwise one-dimensional outgoing Helmholtz Green transform
@@ -735,7 +733,7 @@ theorem volumePotential1D_ae_eq_greenTransform1D {k L : ℝ} (hk : 0 < k) (hL : 
 `SolvesScatteringPDE1D` and the Lippmann--Schwinger integral equation `LippmannSchwinger1D`. -/
 theorem solvesScatteringPDE1D_iff_lippmannSchwinger1D {k L : ℝ} (hk : 0 < k) (hL : 0 < L)
     {q : ℝ → ℝ} (hq : MemLp q ⊤ (measure1D L))
-    {f : ℝ → ℂ} (hf : MemLp f ⊤ (measure1D L))
+    {f : ℝ → ℂ} (hf : MemLp f 2 (measure1D L))
     {u : ℝ → ℂ} (hu : MemLp u 2 (measure1D L))
     (hq_cont : ContinuousOn q (Set.Icc 0 L))
     (hf_cont : ContinuousOn f (Set.Icc 0 L))
@@ -746,15 +744,14 @@ theorem solvesScatteringPDE1D_iff_lippmannSchwinger1D {k L : ℝ} (hk : 0 < k) (
   have hw_ae :
       (((k : ℂ) ^ 2 • volumePotential1D k L hk hL (fun x ↦ (q x : ℂ)) hq.ofReal) (hu.toLp u) +
         volumePotential1D k L hk hL (fun _ ↦ 1) (memLp_top_const 1)
-          ((hf.mono_exponent le_top).toLp f)) =ᵐ[measure1D L] w := by
+          (hf.toLp f)) =ᵐ[measure1D L] w := by
     have h1 := volumePotential1D_ae_eq_greenTransform1D
       (a := fun x ↦ (q x : ℂ)) hk hL hq.ofReal hu
     have h2 := volumePotential1D_ae_eq_greenTransform1D hk hL
-      (memLp_top_const (1 : ℂ)) (hf.mono_exponent le_top)
+      (memLp_top_const (1 : ℂ)) hf
     filter_upwards [Lp.coeFn_add
         ((k : ℂ) ^ 2 • volumePotential1D k L hk hL (fun x ↦ (q x : ℂ)) hq.ofReal (hu.toLp u))
-        (volumePotential1D k L hk hL (fun _ ↦ 1) (memLp_top_const 1)
-          ((hf.mono_exponent le_top).toLp f)),
+        (volumePotential1D k L hk hL (fun _ ↦ 1) (memLp_top_const 1) (hf.toLp f)),
       Lp.coeFn_smul ((k : ℂ) ^ 2)
         (volumePotential1D k L hk hL (fun x ↦ (q x : ℂ)) hq.ofReal (hu.toLp u)),
       h1, h2] with x hadd hsmul hx1 hx2
@@ -824,8 +821,7 @@ theorem solvesScatteringPDE1D_iff_lippmannSchwinger1D {k L : ℝ} (hk : 0 < k) (
       ContinuousLinearMap.id_apply, sub_eq_iff_eq_add, Lp.ext_iff]
     filter_upwards [hu.coeFn_toLp, hw_ae, hx_dom] with x hux hwx hxD
     rw [hux,
-      add_comm (volumePotential1D k L hk hL (fun _ ↦ 1) (memLp_top_const 1)
-        ((hf.mono_exponent le_top).toLp f)),
+      add_comm (volumePotential1D k L hk hL (fun _ ↦ 1) (memLp_top_const 1) (hf.toLp f)),
       hwx, hu_eq_w x (Set.Ioo_subset_Icc_self (mem_domain1D_iff.mp hxD))]
   · intro hls
     rw [lippmannSchwinger1D_def, FunLike.coe_sub, Pi.sub_apply,
@@ -833,7 +829,7 @@ theorem solvesScatteringPDE1D_iff_lippmannSchwinger1D {k L : ℝ} (hk : 0 < k) (
     have hu_ae_w : u =ᵐ[measure1D L] w := by
       filter_upwards [hu.coeFn_toLp, hls, hw_ae] with x hux hlsx hwx
       rw [add_comm (volumePotential1D k L hk hL (fun _ ↦ 1) (memLp_top_const 1)
-        ((hf.mono_exponent le_top).toLp f))] at hlsx
+        (hf.toLp f))] at hlsx
       rw [← hux, hlsx, hwx]
     have hu_eq_w : Set.EqOn u w (Set.Icc 0 L) :=
       eqOn_Icc_of_ae_measure1D hL hu_cont hw_contDiff.continuousOn hu_ae_w

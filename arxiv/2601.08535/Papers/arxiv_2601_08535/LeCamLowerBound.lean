@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Haricharan Balasundaram, Andrew Thangaraj,
-   "Distribution Estimation with Side Information", arXiv:2601.08535 (v1),
+   "Distribution Estimation with Side Information", arXiv:2601.08535 (v2),
    https://arxiv.org/abs/2601.08535. Original paper copyright (c) 2026 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -22,7 +22,7 @@ import TauCeti.MeasureTheory.Measure.TotalVariation.Countable
 Formalization of the dimension-independent Le Cam two-point minimax lower bound of Section III-A
 (Theorem III.2, eq. (15)) and its Section VI-B proof (eqs. (28)–(31)) from Haricharan
 Balasundaram and Andrew Thangaraj, *"Distribution Estimation with Side Information"*
-(`arXiv:2601.08535v1`), on canonical `PaperLib`, `TauCeti`, and `Mathlib` carriers
+(`arXiv:2601.08535v2`), on canonical `PaperLib`, `TauCeti`, and `Mathlib` carriers
 (`MeasureTheory.tvDist`, `InformationTheory.hellingerAffinity`, `InformationTheory.discreteKLDiv`).
 
 ## Main declarations

@@ -2,7 +2,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Swati Gupta, Tianjiao Li, "When is a better
    LLM worth paying for? Stochastic Optimization with Switching Mixed-Fidelity Oracles",
-   arXiv:2610.21139, https://arxiv.org/abs/2610.21139. Original paper copyright (c) 2026 the
+   arXiv:2610.21139v1, https://arxiv.org/abs/2610.21139. Original paper copyright (c) 2026 the
    author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided
    without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
    Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
@@ -18,7 +18,7 @@ import Mathlib.MeasureTheory.Integral.Prod
 /-!
 # Cost-Aware Oracle Switching with Known Bias, Tight Separations, and Break-Even Prices
 
-Formalization of Sections 3–4 and Appendix A.2 of Gupta & Li, `arXiv:2610.21139`
+Formalization of Sections 3–4 and Appendix A.2 of Gupta & Li, `arXiv:2610.21139v1`
 (`main_arXiv.tex`):
 - **Section 3 (`def:contraction-routine`, `alg:known`, `prop:known-restart`)**:
   `IsDistanceContractionSubroutine`, `isDistanceContractionSubroutine_of_pointwise_affine`,
@@ -41,14 +41,14 @@ Formalization of Sections 3–4 and Appendix A.2 of Gupta & Li, `arXiv:2610.2113
 None.
 -/
 
-@[expose] public section
+public section
 namespace Papers.arxiv_2610_21139
 open MeasureTheory Set
 universe u
 
 /-! ### 1. Distance-contraction subroutines (Definition 1) -/
 
-/-- A valid distance-contraction subroutine (Definition 1, `\label{def:contraction-routine}`):
+/-- A valid distance-contraction subroutine (Definition 1):
 `T R lam ≥ 0` for `R > 0`, `contract lam · R ·` is jointly measurable and preserves `X`, and for
 every admissible oracle `lam` at `R > 0` and independent `X`-valued `L²`-integrable random input
 `Y` with `E‖Y - xStar‖² ≤ R²`, the output is `L²`-integrable on `μin.prod νs` with
@@ -139,13 +139,13 @@ section KnownBiasMetaAlgorithm
 noncomputable def stageRadiusSq (R₀ : ℝ) (s : ℕ) : ℝ := R₀ ^ 2 / (2 : ℝ) ^ s
 
 /-- Definitional unfolding of `stageRadiusSq`. -/
-theorem stageRadiusSq_def (R₀ : ℝ) (s : ℕ) : stageRadiusSq R₀ s = R₀ ^ 2 / (2 : ℝ) ^ s := rfl
+theorem stageRadiusSq_def (R₀ : ℝ) (s : ℕ) : stageRadiusSq R₀ s = R₀ ^ 2 / (2 : ℝ) ^ s := by rfl
 
 /-- Stage radius `R_s = R₀ / √(2^s)`. -/
 noncomputable def stageRadius (R₀ : ℝ) (s : ℕ) : ℝ := R₀ / Real.sqrt ((2 : ℝ) ^ s)
 
 /-- Definitional unfolding of `stageRadius`. -/
-theorem stageRadius_def (R₀ : ℝ) (s : ℕ) : stageRadius R₀ s = R₀ / Real.sqrt ((2 : ℝ) ^ s) := rfl
+theorem stageRadius_def (R₀ : ℝ) (s : ℕ) : stageRadius R₀ s = R₀ / Real.sqrt ((2 : ℝ) ^ s) := by rfl
 
 /-- Positivity of `stageRadius R₀ s` for `0 < R₀`. -/
 theorem stageRadius_pos {R₀ : ℝ} (hR₀ : 0 < R₀) (s : ℕ) : 0 < stageRadius R₀ s :=
@@ -167,6 +167,7 @@ theorem stageRadiusSq_ceil_logb_le {R₀ ε : ℝ} (hR₀ : 0 < R₀) (hε : 0 <
     _ = (2 : ℝ) ^ K := Real.rpow_natCast 2 K
 
 /-- Left-nested product sample space across `s` independent contraction stages. -/
+@[expose]
 def StageSpace (Ω₀ Ωs : Type u) : ℕ → Type u
   | 0 => Ω₀
   | s + 1 => StageSpace Ω₀ Ωs s × Ωs
@@ -178,6 +179,7 @@ instance instMeasurableSpaceStageSpace {Ω₀ Ωs : Type u} [m₀ : MeasurableSp
   | s + 1 => @Prod.instMeasurableSpace _ _ (instMeasurableSpaceStageSpace s) ms
 
 /-- Iterative product measure across `s` independent contraction stages starting from `μ₀`. -/
+@[expose]
 noncomputable def stageProdMeasure {Ω₀ Ωs : Type u} [MeasurableSpace Ω₀] [MeasurableSpace Ωs]
     (μ₀ : Measure Ω₀) (νs : Measure Ωs) : (s : ℕ) → Measure (StageSpace Ω₀ Ωs s)
   | 0 => μ₀
@@ -234,8 +236,9 @@ theorem selectKnownBiasOracle_le (hne : (admissibleOracles pool bias admC R).Non
 
 end OracleSelection
 
-/-- Stage-`s` iterate `y^s` of Algorithm 1 (`\label{alg:known}`), recursively applying `contract`
+/-- Stage-`s` iterate `y^s` of Algorithm 1, recursively applying `contract`
 with `selectKnownBiasOracle` across completed stages `0, ..., s - 1`. -/
+@[expose]
 noncomputable def knownBiasIter {d : ℕ} {ι : Type*} {Ω₀ Ωs : Type u}
     (pool : Finset ι) (bias : ι → ℝ) (admC : ℝ → ℝ → Prop) (cost : ι → ℝ) (T : ℝ → ι → ℝ)
     (contract : ι → EuclideanSpace ℝ (Fin d) → ℝ → Ωs → EuclideanSpace ℝ (Fin d))
@@ -259,7 +262,7 @@ variable {d : ℕ} {ι : Type*} {Ω₀ Ωs : Type u} [MeasurableSpace Ω₀] [Me
   {contract : ι → EuclideanSpace ℝ (Fin d) → ℝ → Ωs → EuclideanSpace ℝ (Fin d)}
   {R₀ : ℝ} {y₀ : Ω₀ → EuclideanSpace ℝ (Fin d)}
 
-/-- Proposition 1 (`\label{prop:known-restart}`, stagewise convergence): under
+/-- Proposition 1 (stagewise convergence): under
 `E‖y₀ - xStar‖² ≤ R₀²` and nonempty admissible sets through stage `s`, Algorithm 1 produces a
 measurable `X`-valued `L²`-integrable iterate `y^s` with `E‖y^s - xStar‖² ≤ R₀² / 2^s`. -/
 theorem knownBias_stagewise_convergence
@@ -291,7 +294,7 @@ theorem knownBias_stagewise_convergence
         rw [stageRadius_sq, stageRadiusSq, div_div, ← pow_succ]
       exact hstep.2.trans_eq hhalf
 
-/-- Proposition 1 (`\label{prop:known-restart}`, `ε`-accuracy guarantee): after
+/-- Proposition 1 (`ε`-accuracy guarantee): after
 `K = ⌈log₂(R₀² / ε)⌉₊` completed stages, `E‖y^K - xStar‖² ≤ ε`. -/
 theorem knownBias_eps_convergence
     (hsub : IsDistanceContractionSubroutine νs X xStar bias admC T contract)
@@ -376,12 +379,12 @@ end KnownBiasMetaAlgorithm
 
 section SgeEconomics
 
-/-- SGE bias-admissibility condition (`\eqref{eq:sge-admissibility}`): `B ≤ √3 * μ * R / 72`. -/
+/-- SGE bias-admissibility condition (`Eq. (3.4)`): `B ≤ √3 * μ * R / 72`. -/
 def sgeBiasAdm (μ R B : ℝ) : Prop := B ≤ Real.sqrt 3 * μ * R / 72
 
 /-- Unfolding equivalence for `sgeBiasAdm`. -/
 @[simp, grind =]
-theorem sgeBiasAdm_iff {μ R B : ℝ} : sgeBiasAdm μ R B ↔ B ≤ Real.sqrt 3 * μ * R / 72 := Iff.rfl
+theorem sgeBiasAdm_iff {μ R B : ℝ} : sgeBiasAdm μ R B ↔ B ≤ Real.sqrt 3 * μ * R / 72 := by rfl
 
 /-- SGE bias-limited minimum radius `R_λ^{bias} = 72 * B / (√3 * μ)` (Section 4). -/
 noncomputable def sgeBiasRadius (μ B : ℝ) : ℝ := 72 * B / (Real.sqrt 3 * μ)
@@ -394,21 +397,25 @@ theorem sgeBiasAdm_iff_radius_le {μ : ℝ} (hμ : 0 < μ) (R B : ℝ) :
   constructor <;> intro h <;> linarith
 
 /-- Coarse-scale SGE complexity `D_λ = max {98 √(L / μ), 144 √(cL / μ), 102 cL / μ}`. -/
+@[expose]
 noncomputable def sgeCoarseCost (μ L cL : ℝ) : ℝ :=
   max (98 * Real.sqrt (L / μ)) (max (144 * Real.sqrt (cL / μ)) (102 * cL / μ))
 
 /-- Fine-scale SGE complexity coefficient `E_λ = 3072 σ² / μ²`. -/
+@[expose]
 noncomputable def sgeFineCoeff (μ sigmaSq : ℝ) : ℝ := 3072 * sigmaSq / μ ^ 2
 
 /-- Definitional unfolding of `sgeFineCoeff`. -/
-theorem sgeFineCoeff_def (μ sigmaSq : ℝ) : sgeFineCoeff μ sigmaSq = 3072 * sigmaSq / μ ^ 2 := rfl
+theorem sgeFineCoeff_def (μ sigmaSq : ℝ) : sgeFineCoeff μ sigmaSq = 3072 * sigmaSq / μ ^ 2 := by rfl
 
 /-- SGE stage-`R` complexity `T^{SGE}(R, λ) = max {D_λ, E_λ / R²}`
-(`\eqref{eq:stage-complexity}`). -/
+(`Eq. (3.5)`). -/
+@[expose]
 noncomputable def sgeComplexity (μ L cL sigmaSq R : ℝ) : ℝ :=
   max (sgeCoarseCost μ L cL) (sgeFineCoeff μ sigmaSq / R ^ 2)
 
-/-- SGE stage-`R` cost `C_λ(R) = c * T^{SGE}(R, λ)` (`\eqref{eq:stage-cost-decomp}`). -/
+/-- SGE stage-`R` cost `C_λ(R) = c * T^{SGE}(R, λ)` (`Eq. (4.2)`). -/
+@[expose]
 noncomputable def sgeStageCost (c μ L cL sigmaSq R : ℝ) : ℝ :=
   c * sgeComplexity μ L cL sigmaSq R
 
@@ -422,7 +429,7 @@ theorem sgeStageCost_eq_max {c : ℝ} (hc : 0 ≤ c) (μ L cL sigmaSq R : ℝ) :
       max (c * sgeCoarseCost μ L cL) (c * sgeFineCoeff μ sigmaSq / R ^ 2) := by
   rw [sgeStageCost, sgeComplexity, mul_max_of_nonneg _ _ hc, mul_div_assoc]
 
-/-- Remark 1 (`\label{rem:domination}`): if `B_ν ≤ B_λ`, `c_ν D_ν ≤ c_λ D_λ`, and
+/-- Remark 1: if `B_ν ≤ B_λ`, `c_ν D_ν ≤ c_λ D_λ`, and
 `c_ν σ_ν² ≤ c_λ σ_λ²`, then `ν` is admissible whenever `λ` is and `C_ν(R) ≤ C_λ(R)` for all `R`. -/
 theorem sge_domination {μ L c_nu c_lam B_nu B_lam cL_nu cL_lam sigmaSq_nu sigmaSq_lam : ℝ}
     (hc_nu : 0 ≤ c_nu) (hc_lam : 0 ≤ c_lam) (hB : B_nu ≤ B_lam)
@@ -439,7 +446,7 @@ theorem sge_domination {μ L c_nu c_lam B_nu B_lam cL_nu cL_lam sigmaSq_nu sigma
         3072 / (μ ^ 2 * R ^ 2) * (c_lam * sigmaSq_lam) by ring]
     exact max_le_max hD (mul_le_mul_of_nonneg_left hσ (by positivity))⟩
 
-/-- Remark 1 (`\label{rem:domination}`, strict non-selection): if `ν ∈ pool` satisfies `B_ν ≤ B_λ`
+/-- Remark 1 (strict non-selection): if `ν ∈ pool` satisfies `B_ν ≤ B_λ`
 and `C_ν(R) < C_λ(R)`, then `λ` is never selected by Algorithm 1 at `R`. -/
 theorem sge_strict_domination {ι : Type*} {pool : Finset ι}
     {bias cost cL sigmaSq : ι → ℝ} {μ L R : ℝ} {ν lam : ι}
@@ -456,7 +463,7 @@ theorem sge_strict_domination {ι : Type*} {pool : Finset ι}
     (mem_admissibleOracles.mpr ⟨hν, hB.trans (mem_admissibleOracles.mp hlam).2⟩)
   rw [heq] at hopt; exact not_lt_of_ge hopt hC
 
-/-- Remark 1 (`\label{rem:domination}`, strict parameter domination): if `0 ≤ c_ν`, `0 ≤ c_λ`,
+/-- Remark 1 (strict parameter domination): if `0 ≤ c_ν`, `0 ≤ c_λ`,
 `μ ≠ 0`, `R ≠ 0`, `c_ν D_ν < c_λ D_λ`, and `c_ν σ_ν² < c_λ σ_λ²`, then `C_ν(R) < C_λ(R)`. -/
 theorem sgeStageCost_lt_of_strict_domination
     {μ L c_nu c_lam cL_nu cL_lam sigmaSq_nu sigmaSq_lam R : ℝ}
@@ -475,7 +482,7 @@ theorem sgeStageCost_lt_of_strict_domination
   exact max_lt (lt_max_of_lt_left hD) (lt_max_of_lt_right (mul_lt_mul_of_pos_left hσ hk))
 
 /-- Stage-`R` break-even price `c_λ^{BE}(R)` relative to `P(R) \ {λ}`
-(`\eqref{eq:breakeven-price}`). -/
+(`Eq. (4.3)`). -/
 noncomputable def breakEvenPrice {ι : Type*} [DecidableEq ι] (pool : Finset ι) (bias : ι → ℝ)
     (admC : ℝ → ℝ → Prop) (cost : ι → ℝ) (T : ℝ → ι → ℝ) (R : ℝ) (lam : ι)
     (hcomp : ((admissibleOracles pool bias admC R).erase lam).Nonempty) : ℝ :=
@@ -495,7 +502,7 @@ theorem price_competitive_iff_le_breakEvenPrice {ι : Type*} [DecidableEq ι]
   · rw [hEq]
   · exact h ν (Finset.mem_erase.mpr ⟨hEq, hν⟩)
 
-/-- Exact SGE break-even price (`\eqref{eq:breakeven-sge}`). -/
+/-- Exact SGE break-even price (`Eq. (4.4)`). -/
 noncomputable def sgeBreakEvenPrice {ι : Type*} [DecidableEq ι] (pool : Finset ι)
     (bias cost cL sigmaSq : ι → ℝ) (μ L R : ℝ) (lam : ι)
     (hcomp : ((admissibleOracles pool bias (sgeBiasAdm μ) R).erase lam).Nonempty) : ℝ :=
@@ -540,7 +547,7 @@ private lemma inf'_div_of_pos {ι : Type*} {s : Finset ι} (hs : s.Nonempty) (f 
       (le_div_iff₀ hc).mp (Finset.inf'_le (fun x ↦ f x / c) hx)))
 
 /-- Exact SGE break-even price as the minimum of pairwise break-even prices over admissible
-competitors (`\eqref{eq:breakeven-sge}`). -/
+competitors (`Eq. (4.4)`). -/
 theorem sgeBreakEvenPrice_eq_inf'_pairwise {ι : Type*} [DecidableEq ι] (pool : Finset ι)
     (bias cost cL sigmaSq : ι → ℝ) (μ L R : ℝ) (lam : ι)
     (hcomp : ((admissibleOracles pool bias (sgeBiasAdm μ) R).erase lam).Nonempty)
@@ -580,6 +587,7 @@ end SgeEconomics
 section CorollaryKnown
 
 /-- Two-piece stage cost `max A (B * 2^s)` at 0-indexed stage `s` (Appendix A.2). -/
+@[expose]
 noncomputable def twoPieceCost (A B : ℝ) (s : ℕ) : ℝ := max A (B * (2 : ℝ) ^ s)
 
 /-- Adaptive cumulative cost for two-piece stage costs over `K` stages. -/
@@ -642,7 +650,7 @@ private lemma fin2_inf' (f : Fin 2 → ℝ) :
   le_antisymm (le_min (Finset.inf'_le f (Finset.mem_univ 0)) (Finset.inf'_le f (Finset.mem_univ 1)))
     (Finset.le_inf' _ _ fun i _ ↦ by fin_cases i; exacts [min_le_left _ _, min_le_right _ _])
 
-/-- Explicit SGE best-fixed complexity bound (Corollary 1, `\eqref{total_cost_results}`): for
+/-- Explicit SGE best-fixed complexity bound (Corollary 1, `Eq. (3.6)`): for
 `K = ⌈log₂(R₀² / ε)⌉₊`, best-fixed SGE cost is at most
 `min_λ c_λ * ((170 √(L / μ) + 174 cL_λ / μ) * K + 6144 σ_λ² / (μ² ε))`. -/
 theorem sge_bestFixed_cost_le {ι : Type*} (pool : Finset ι) (hne : pool.Nonempty)
@@ -914,8 +922,8 @@ theorem twoPiece_fixed_le_ratio_adap {ι : Type*} (pool : Finset ι) (hne : pool
   nlinarith [mul_le_mul_of_nonneg_right hfixed_ub (show (0 : ℝ) ≤ (m : ℝ) + 1 by positivity),
     mul_le_mul_of_nonneg_left hadap_lb (show (0 : ℝ) ≤ 5 * (K : ℝ) by positivity)]
 
-/-- Explicit `ε`-form of the tight two-oracle `Θ(K / log K)` SGE separation (Corollary 1,
-`\label{corollary_known}`): for `0 < μ ≤ L`, `0 < R₀`, `0 < M`, `0 < ε`, and `16 * ε ≤ R₀²`,
+/-- Explicit `ε`-form of the tight two-oracle `Θ(K / log K)` SGE separation (Corollary 1):
+for `0 < μ ≤ L`, `0 < R₀`, `0 < M`, `0 < ε`, and `16 * ε ≤ R₀²`,
 with `K = ⌈log₂(R₀² / ε)⌉₊` and `m = ⌈log₂ K⌉₊`, there exists a two-oracle SGE instance achieving
 `K / (m + 3) ≤ Fixed / Adap ≤ K / m`. -/
 theorem sge_separation_two_oracle_eps {μ L R₀ M ε : ℝ}
@@ -941,8 +949,8 @@ theorem sge_separation_two_oracle_eps {μ L R₀ M ε : ℝ}
     exact_mod_cast hle
   exact sge_separation_two_oracle hμ hμL hR₀ hM h4
 
-/-- Universal matching `O(K / log K)` upper bound for SGE stage costs (Corollary 1,
-`\label{corollary_known}`): for any `K ≥ 1`, `R₀ ≠ 0`, and finite nonempty pool with
+/-- Universal matching `O(K / log K)` upper bound for SGE stage costs (Corollary 1):
+for any `K ≥ 1`, `R₀ ≠ 0`, and finite nonempty pool with
 `0 ≤ cost λ` and `0 ≤ sigmaSq λ`, with `m = ⌈log₂ K⌉₊`,
 `bestFixedStageCost ≤ (5 * K / (m + 1)) * adaptiveStageCost`. -/
 theorem sge_fixed_le_ratio_adap {ι : Type*} (pool : Finset ι) (hne : pool.Nonempty)

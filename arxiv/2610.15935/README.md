@@ -1,5 +1,7 @@
 # A Clarification of Fermi's Formula for the Maximum of Partial Sums
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of Alessandro Lodi's paper *A clarification of Fermi's formula for the maximum of partial sums* (`arXiv:2610.15935`), proved under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`) and zero external axioms or `sorry`s.
 
 ## Source & Attribution

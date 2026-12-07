@@ -2,8 +2,8 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Mingen Pan, "Strict Optimality of Frequency
-   and Distribution Estimation Under Local Differential Privacy", arXiv:2603.11523 (v1),
-   https://arxiv.org/abs/2603.11523v1. Original paper copyright (c) 2026 the author(s), licensed
+   and Distribution Estimation Under Local Differential Privacy", arXiv:2603.11523 (v2),
+   https://arxiv.org/abs/2603.11523v2. Original paper copyright (c) 2026 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
    statements and proofs translated and formalized in Lean 4; no endorsement by the original
@@ -29,12 +29,12 @@ import Mathlib.Tactic.Positivity
 import Mathlib.Tactic.Ring
 
 /-!
-# Universal Strict Lower Bounds Under Pure LDP (`arXiv:2603.11523v1`)
+# Universal Strict Lower Bounds Under Pure LDP (`arXiv:2603.11523v2`)
 
 Formalizes the universal strict finite-$n$ $L_2$ and asymptotic $L_1$ lower bounds across all
 $\varepsilon$-LDP mechanisms (Sections 1 and 3.3, Proposition 1, `thm:optimized_l1_l2`, and
 `cor:l1_l2_k=1`) of Mingen Pan, *"Strict Optimality of Frequency and Distribution Estimation Under
-Local Differential Privacy"* (`arXiv:2603.11523v1`):
+Local Differential Privacy"* (`arXiv:2603.11523v2`):
 
 - `optimalDistL2Star`, `optimalDistL2KOne`, and exact closed-form $L_1$ square-root identities
   (`sqrt_optimalFreqL2Star_eq`, `sqrt_optimalFreqL2KOne_eq`, `sqrt_optimalDistL2_eq`).
@@ -56,7 +56,7 @@ Local Differential Privacy"* (`arXiv:2603.11523v1`):
 
 ## Source correspondence
 - `usenix.tex` lines 87–100, 612–649, and 1195–1231
-  (`arXiv:2603.11523v1`).
+  (`arXiv:2603.11523v2`).
 
 ## Source notes
 - `Proposition 1` (`usenix.tex:96, 99`) omits a factor of $d$ inside the radical of the

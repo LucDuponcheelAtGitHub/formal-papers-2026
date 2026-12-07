@@ -20,7 +20,7 @@ import Mathlib.Tactic.FinCases
 # Neighborhood Nesting and Block-Adjacency Characterizations of Threshold Graphs
 
 Formalization of the neighborhood-nesting characterization and block-adjacency characterization of
-threshold graphs from Borg, Sciriha, and Sherman (`arXiv:2605.03645v1`), together with explicit
+threshold graphs from Borg, Sciriha, and Sherman (`arXiv:2605.03645v2`), together with explicit
 counterexamples to the literal statements and repaired if-and-only-if characterizations.
 
 ## Main declarations

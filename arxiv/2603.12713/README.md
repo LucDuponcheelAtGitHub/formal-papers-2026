@@ -1,23 +1,25 @@
 # From Microscopic Damage to Macroscopic Games: A Dimensionality Reduction of Stem Cell Homeostasis
 
-Lean 4 formalization of Jiguang Yu, Louis Shuo Wang, and Shihan Ban, *From Microscopic Damage to Macroscopic Games: A Dimensionality Reduction of Stem Cell Homeostasis* (`arXiv:2603.12713v2`, 2026).
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
+Lean 4 formalization of Jiguang Yu, Louis Shuo Wang, and Shihan Ban, *From Microscopic Damage to Macroscopic Games: A Dimensionality Reduction of Stem Cell Homeostasis* (`arXiv:2603.12713v1`, 2026).
 
 All declarations live inside `namespace Papers.arxiv_2603_12713` and are proved under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`) with zero `sorry`s and zero extra axioms.
 
 ## Formalization Notes
 
-All citations below refer to the compiled source `main.tex` of `arXiv:2603.12713v2` (Jiguang Yu, Louis Shuo Wang, Shihan Ban, *From Microscopic Damage to Macroscopic Games: A Dimensionality Reduction of Stem Cell Homeostasis*).
+All citations below refer to the compiled source `main.tex` of `arXiv:2603.12713v1` (Jiguang Yu, Louis Shuo Wang, Shihan Ban, *From Microscopic Damage to Macroscopic Games: A Dimensionality Reduction of Stem Cell Homeostasis*).
 
 ### 1. Boundary derivative of $\Delta(\bar W)$ at $\bar W = 0$ in Definition 5.3 (`def:comp_feedback`) and Table 2 (`tab:params`)
 
-- **Source location**: Definition 5.3 (`def:comp_feedback`, `main.tex:728–735`) and Table 2 caption (`tab:params`, `main.tex:1042–1046`, `arXiv:2603.12713v2`).
+- **Source location**: Definition 5.3 (`def:comp_feedback`, `main.tex:728–735`) and Table 2 caption (`tab:params`, `main.tex:1042–1046`, `arXiv:2603.12713v1`).
 - **Note**: Definition 5.3 (`def:comp_feedback`) (i) requires $\Delta'(\bar W) = p_2'(\bar W) - p_1'(\bar W) < 0$ for all $\bar W \ge 0$, and the Table 2 (`tab:params`) caption asserts that the reference Hill parameter set ($m_1 = m_2 = 2$, $k_1 = k_2 = 0.5$, $\hat p_1 = 0.20$, $\hat p_2 = 0.40$) satisfies this condition for all $\bar W \ge 0$. Because the Hill exponents satisfy $m_1 = m_2 = 2 > 1$, the derivative vanishes at the boundary point $\bar W = 0$: $\Delta'(0) = 0$ (and the same holds for the murine crypt Hill parameters with $m_i = 2$). The strict inequality $\Delta'(\bar W) < 0$ holds on the open ray $(0, \infty)$.
 - **Formal witness**: `Papers.arxiv_2603_12713.refHillCoeffs_deriv_diffGap_zero` in `BendixsonNoCycles.lean` proves `deriv refHillCoeffs.toFeedback.diffGap 0 = 0` (together with `HasDerivWithinAt refHillCoeffs.toFeedback.diffGap 0 (Ici 0) 0`).
 - **Formalized statement**: Formulating the strict derivative condition in `IsCompensatoryFeedback` on the open interior $(0, \infty)$ (where the Bendixson–Dulac divergence check is evaluated) holds for every admissible equal-gain/exponent Hill family with $\hat p_1 < \hat p_2$ (`isCompensatoryFeedback_of_hill_equal_gains`) and yields negative divergence and exclusion of interior periodic orbits (`no_cycles_refHillCoeffs` and `no_cycles_cryptHillCoeffs` in `BendixsonNoCycles.lean`).
 
 ### 2. Sharp boundary-repulsion and crossing-orientation hypotheses in Theorem 5.5 (`thm:global_convergence`)
 
-- **Source location**: Theorem 5.5 (`thm:global_convergence`, `main.tex:771–785`, `arXiv:2603.12713v2`) and its citation in Section 6.9 (`subsubsec:bifurcation`, `main.tex:1298–1300`).
+- **Source location**: Theorem 5.5 (`thm:global_convergence`, `main.tex:771–785`, `arXiv:2603.12713v1`) and its citation in Section 6.9 (`subsubsec:bifurcation`, `main.tex:1298–1300`).
 - **Note**: Theorem 5.5 (`thm:global_convergence`) states that under the hypotheses of Theorem 5.4 (`thm:no_cycles`) together with existence and uniqueness of an interior equilibrium (citing Theorem 5.2, `thm:unique_equilibrium_strong`), every bounded trajectory of the reduced planar ODE starting in $(0, \infty)^2$ converges to that interior equilibrium as $t \to \infty$. Two issues arise in this literal statement:
   1. The Poincaré–Bendixson argument rules out interior periodic orbits but does not exclude convergence to the boundary equilibrium $(0, 0)$, which is locally asymptotically stable whenever $\Delta p < \Delta p_{\mathrm{crit}}$.
   2. At any interior equilibrium $z^* = (\bar P^*, \bar W^*)$, the Jacobian of the reduced vector field satisfies $\det J(z^*) = \lambda_P(\bar W^*)\,\bar W^*\,r'(\bar W^*)$ (`interiorJacobian_det_at_equilibrium` in `GlobalConvergence.lean`), where $r(\bar W) = \delta \Delta(\bar W) - \lambda_R(\bar P(\bar W))$. Under the slope-dominance condition $r'(\bar W) < 0$ of Theorem 5.2 (`thm:unique_equilibrium_strong`), one therefore has $\det J(z^*) < 0$, so $z^*$ is a hyperbolic saddle rather than an attractor (`interiorEquilibrium_saddle_of_slopeDominance`).
@@ -28,7 +30,7 @@ All citations below refer to the compiled source `main.tex` of `arXiv:2603.12713
 
 ### 3. Boundary linearization and nonnegative-quadrant formulation in Theorem 5.1 (`thm:extinction_growth`)
 
-- **Source location**: Section 5.1 (`subsec:threshold_origin`), Theorem 5.1 (`thm:extinction_growth`, `main.tex:602–643`, `arXiv:2603.12713v2`).
+- **Source location**: Section 5.1 (`subsec:threshold_origin`), Theorem 5.1 (`thm:extinction_growth`, `main.tex:602–643`, `arXiv:2603.12713v1`).
 - **Note**: Because `(0, 0)` lies on the boundary of the physical nonnegative quadrant $[0, \infty)^2$, two-sided Fréchet differentiability and standard open-domain planar linearization / hyperbolic-saddle manifold theorems require a vector field defined on a neighborhood of `(0, 0)` in $\mathbb{R}^2$.
 - **Formalized statement**: `OriginThreshold.lean` defines the global $C^1$ odd-plus-constant reflection extension `reducedFieldOriginExt F δ`, proves that it agrees identically with `reducedField F δ` on `[0, ∞)²` (`reducedFieldOriginExt_eq_reducedField`) and has Fréchet derivative `originJacobian F δ` at `(0, 0)` (`hasFDerivAt_reducedFieldOriginExt_zero`), and transfers both regimes directly back to `reducedField F δ` on `[0, ∞)²`:
   - In `origin_extinction_regime` (and `origin_extinction_regime_hill`, `extinctionHillCoeffs_origin_extinction_regime`), `(0, 0)` is proved locally asymptotically stable both for `reducedFieldOriginExt F δ` and directly for local and global forward ODE solutions of `reducedField F δ` inside `[0, ∞)²`.
@@ -39,7 +41,7 @@ All citations below refer to the compiled source `main.tex` of `arXiv:2603.12713
 - **Title**: *From Microscopic Damage to Macroscopic Games: A Dimensionality Reduction of Stem Cell Homeostasis*
 - **Author(s)**: Jiguang Yu, Louis Shuo Wang, Shihan Ban
 - **Copyright**: Copyright © 2026 Jiguang Yu, Louis Shuo Wang, Shihan Ban (retained under CC BY 4.0).
-- **Source**: <https://arxiv.org/abs/2603.12713> (`arXiv:2603.12713v2`); `arXiv math.AP (2026)`
+- **Source**: <https://arxiv.org/abs/2603.12713> (`arXiv:2603.12713v1`); `arXiv math.AP (2026)`
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (<https://creativecommons.org/licenses/by/4.0/>, legal code: <https://creativecommons.org/licenses/by/4.0/legalcode>)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see <https://creativecommons.org/licenses/by/4.0/legalcode>).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` are an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.

@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Martin Klazar, "Thomassen's proof and
-   Filippov's proof of the Weak Jordan Theorem", arXiv:2604.04296 (v1),
+   Filippov's proof of the Weak Jordan Theorem", arXiv:2604.04296 (v4),
    https://arxiv.org/abs/2604.04296. Original paper copyright (c) 2026 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -23,7 +23,7 @@ import Papers.arxiv_2604_04296.Auxiliary
 
 Formalization of the left/right regions `LeftRegion` and `RightRegion` and the miter-offset collar
 $C(\delta)$ for Claim 1 of Martin Klazar's *"Thomassen's proof and Filippov's proof of the Weak
-Jordan Theorem"* (`arXiv:2604.04296v1`, Section 2, lines 623–721), under standard Lean axioms:
+Jordan Theorem"* (`arXiv:2604.04296v4`, Section 2, lines 623–721), under standard Lean axioms:
 
 - Definition, openness, orientation reversal, and complement coverage
   (`leftRegion_union_rightRegion`) of `LeftRegion` and `RightRegion`.

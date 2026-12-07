@@ -50,51 +50,52 @@ Formalization of Section 2 of Xerxes D. Arsiwalla and Fernando Olivie Méndez M�
   `isAntiFlexibleStructure_of_lsa_of_rightMul_antiRep`: operator commutator characterizations and
   LSA anti-representation corollary (Proposition 2.4, Corollary 2.1).
 - `ad_eq_leftMul_sub_rightMul`, `rightAlgCurvature`, `leftAlgCurvature_eq_neg_rightAlgCurvature`:
-  adjoint decomposition and curvature matching for AFAs (Eqs. (13)–(14)).
+  adjoint decomposition and curvature matching for AFAs (Eqs. (9)–(10)).
 - `ex21Mul`, `ex22Mul`, `ex22Sl2Bracket`: three-dimensional solvable AFA examples and the
   $\mathfrak{sl}(2, \mathbb{C})$ triple extension (Examples 2.1–2.2).
 
 ## Source correspondence
 
 - `csa1.tex` (`arXiv:2603.11218v1`):
-  - Eq. (1) `\label{eq:associator_sigma}` — `SatisfiesAssociatorPerm`
-  - Eq. (2) `\label{subgsum}` — `IsSubgroupAssociative`
-  - Definition 2.1 `\label{def2.1}` — `IsAntiFlexible`, `IsRightSymmetric`
-  - Eq. (4) `\label{eq:jacobi_identity}` — `akivis_jacobi_identity`,
+  - Eq. (1) (`csa1.tex:104–106`) — `SatisfiesAssociatorPerm`
+  - Eq. (2) (`csa1.tex:108–112`) — `IsSubgroupAssociative`
+  - Definition 2.1 (`csa1.tex:116–123`) — `IsAntiFlexible`, `IsRightSymmetric`
+  - Eq. (4) (`csa1.tex:126–129`) — `akivis_jacobi_identity`,
     `IsAntiFlexible.isLieAdmissible`
-  - Definition 2.2 — `IsPreAlgebraicStructure`, `IsAntiFlexibleStructure`,
+  - Definition 2.2 (`csa1.tex:140–147`) — `IsPreAlgebraicStructure`, `IsAntiFlexibleStructure`,
     `AdmitsAntiFlexibleStructure`
-  - Proposition 2.1 — `satisfiesAssociatorPerm_flip`, `isAntiFlexible_flip_iff`,
-    `isLeftSymmetric_flip_iff_isRightSymmetric`
-  - Proposition 2.2 — `isAntiFlexible_of_isLeftSymmetric_of_isRightSymmetric`,
+  - Proposition 2.1 (`csa1.tex:153–167`) — `satisfiesAssociatorPerm_flip`,
+    `isAntiFlexible_flip_iff`, `isLeftSymmetric_flip_iff_isRightSymmetric`
+  - Proposition 2.2 (`csa1.tex:172–185`) —
+    `isAntiFlexible_of_isLeftSymmetric_of_isRightSymmetric`,
     `isRightSymmetric_of_isLeftSymmetric_of_isAntiFlexible`,
     `isLeftSymmetric_of_isRightSymmetric_of_isAntiFlexible`
-  - Proposition 2.3 `\label{prop: commutative_symmetric_algebra}` —
+  - Proposition 2.3 (`csa1.tex:199–212`) —
     `isAssociative_of_comm_or_anticomm_of_isAntiFlexible`
-  - Proposition 2.4 `\label{prop:csa_equivalences}` —
+  - Proposition 2.4 (`csa1.tex:218–243`) —
     `isAntiFlexible_iff_lie_leftMul_rightMul_comm`,
     `isAntiFlexibleStructure_iff_symmMul_bracket`
-  - Corollary 2.1 — `isAntiFlexibleStructure_of_lsa_of_rightMul_antiRep`
-  - Eqs. (13)–(14) `\label{ad}`, `\label{csacon2}` — `ad_eq_leftMul_sub_rightMul`,
+  - Corollary 2.1 (`csa1.tex:246–248`) — `isAntiFlexibleStructure_of_lsa_of_rightMul_antiRep`
+  - Eqs. (9)–(10) (`csa1.tex:257–267`) — `ad_eq_leftMul_sub_rightMul`,
     `rightAlgCurvature`, `leftAlgCurvature_eq_neg_rightAlgCurvature`
-  - Examples 2.1–2.2 `\label{ex2.2}` — `ex21Mul`, `ex22Mul`, `ex22Sl2Bracket`
+  - Examples 2.1–2.2 (`csa1.tex:279–320`) — `ex21Mul`, `ex22Mul`, `ex22Sl2Bracket`
 
 ## Formalization notes
 
-- Eq. (4) (`\label{eq:jacobi_identity}`):
+- Eq. (4) (`csa1.tex:126–129`):
   `[x_1, [x_2, x_3]] + [x_2, [x_3, x_1]] + [x_3, [x_1, x_2]]`
   equals `-∑_{σ ∈ S_3} sgn(σ) (x_{σ(1)}, x_{σ(2)}, x_{σ(3)})` (with an overall minus sign;
   the plus sign holds for `[[x_1, x_2], x_3] + ...`).
-- Proposition 2.3 (`\label{prop: commutative_symmetric_algebra}`): associative commutative or
+- Proposition 2.3 (`csa1.tex:199–212`): associative commutative or
   anticommutative algebras (e.g., `ℂ`) satisfy Eq. (1) for LSA, RSA, and AFA because all
   associators vanish; over a 2-torsion-free module, commutative or anticommutative AFAs, LSAs,
   and RSAs are precisely associative algebras.
-- Proposition 2.4 (`\label{prop:csa_equivalences}`): items (2) and (3) require the compatibility
+- Proposition 2.4 (`csa1.tex:218–243`): items (2) and (3) require the compatibility
   condition `x · y - y · x = [x, y]`, and `(3) → (1)` requires 2-torsion-freeness because
   `[S_x, S_y] - [ad_x, ad_y] = 2 ([L_x, R_y] + [R_x, L_y])`.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2603_11218
 
@@ -108,7 +109,7 @@ variable {R U : Type*} [CommRing R] [AddCommGroup U] [Module R U]
 
 /-- Eq. (1): an `R`-bilinear multiplication `mul` satisfies the associator permutation identity
 for `σ ∈ S₃` if `(x₀, x₁, x₂) = (x_{σ(0)}, x_{σ(1)}, x_{σ(2)})` for all `x : Fin 3 → U`. -/
-def SatisfiesAssociatorPerm (mul : U →ₗ[R] U →ₗ[R] U) (σ : Equiv.Perm (Fin 3)) : Prop :=
+@[expose] def SatisfiesAssociatorPerm (mul : U →ₗ[R] U →ₗ[R] U) (σ : Equiv.Perm (Fin 3)) : Prop :=
   ∀ x : Fin 3 → U, mulAssociator mul (x 0) (x 1) (x 2) =
     mulAssociator mul (x (σ 0)) (x (σ 1)) (x (σ 2))
 
@@ -123,13 +124,13 @@ theorem satisfiesAssociatorPerm_def (mul : U →ₗ[R] U →ₗ[R] U) (σ : Equi
 identity for `G ≤ S₃` if
 `∑ σ ∈ S₃, (if σ ∈ G then sgn(σ) else 0) •`
 `  (x_{σ(0)}, x_{σ(1)}, x_{σ(2)}) = 0`. -/
-def IsSubgroupAssociative (mul : U →ₗ[R] U →ₗ[R] U) (G : Subgroup (Equiv.Perm (Fin 3))) : Prop :=
-  by
-    classical
-    exact ∀ x : Fin 3 → U,
-      ∑ σ : Equiv.Perm (Fin 3),
-        (if σ ∈ G then (Equiv.Perm.sign σ : ℤ) else 0) •
-          mulAssociator mul (x (σ 0)) (x (σ 1)) (x (σ 2)) = 0
+@[expose] def IsSubgroupAssociative (mul : U →ₗ[R] U →ₗ[R] U) (G : Subgroup (Equiv.Perm (Fin 3))) :
+    Prop := by
+  classical
+  exact ∀ x : Fin 3 → U,
+    ∑ σ : Equiv.Perm (Fin 3),
+      (if σ ∈ G then (Equiv.Perm.sign σ : ℤ) else 0) •
+        mulAssociator mul (x (σ 0)) (x (σ 1)) (x (σ 2)) = 0
 
 /-- Definitional unfolding of `IsSubgroupAssociative`. -/
 theorem isSubgroupAssociative_def (mul : U →ₗ[R] U →ₗ[R] U)
@@ -145,7 +146,7 @@ theorem isSubgroupAssociative_def (mul : U →ₗ[R] U →ₗ[R] U)
 
 /-- Definition 2.1: an `R`-bilinear multiplication `mul` is *anti-flexible* (center-symmetric) if
 its associator satisfies `(x, y, z) = (z, y, x)` for all `x, y, z`. -/
-def IsAntiFlexible (mul : U →ₗ[R] U →ₗ[R] U) : Prop :=
+@[expose] def IsAntiFlexible (mul : U →ₗ[R] U →ₗ[R] U) : Prop :=
   ∀ x y z : U, mulAssociator mul x y z = mulAssociator mul z y x
 
 /-- Definitional unfolding of `IsAntiFlexible`. -/
@@ -161,7 +162,7 @@ theorem isAntiFlexible_iff (mul : U →ₗ[R] U →ₗ[R] U) :
 
 /-- An `R`-bilinear multiplication `mul` is *right-symmetric* if its associator is symmetric in
 its last two arguments: `(x, y, z) = (x, z, y)`. -/
-def IsRightSymmetric (mul : U →ₗ[R] U →ₗ[R] U) : Prop :=
+@[expose] def IsRightSymmetric (mul : U →ₗ[R] U →ₗ[R] U) : Prop :=
   ∀ x y z : U, mulAssociator mul x y z = mulAssociator mul x z y
 
 /-- Definitional unfolding of `IsRightSymmetric`. -/
@@ -368,7 +369,7 @@ variable {R L : Type*} [CommRing R] [LieRing L] [LieAlgebra R L]
 
 /-- A bilinear product `mul : L →ₗ[R] L →ₗ[R] L` is a *pre-algebraic structure* on `L` if its
 commutator recovers the Lie bracket: `mul x y - mul y x = ⁅x, y⁆` for all `x, y ∈ L`. -/
-def IsPreAlgebraicStructure (mul : L →ₗ[R] L →ₗ[R] L) : Prop :=
+@[expose] def IsPreAlgebraicStructure (mul : L →ₗ[R] L →ₗ[R] L) : Prop :=
   ∀ x y : L, mul x y - mul y x = ⁅x, y⁆
 
 /-- Definitional unfolding of `IsPreAlgebraicStructure`. -/
@@ -385,7 +386,7 @@ theorem isPreAlgebraicStructure_iff_commBracket_eq (mul : L →ₗ[R] L →ₗ[R
 
 /-- Definition 2.2: an *anti-flexible structure* on a Lie algebra `L` is an anti-flexible
 bilinear product `mul` whose commutator equals the Lie bracket of `L`. -/
-def IsAntiFlexibleStructure (mul : L →ₗ[R] L →ₗ[R] L) : Prop :=
+@[expose] def IsAntiFlexibleStructure (mul : L →ₗ[R] L →ₗ[R] L) : Prop :=
   IsAntiFlexible mul ∧ IsPreAlgebraicStructure mul
 
 /-- Definitional unfolding of `IsAntiFlexibleStructure`. -/
@@ -395,27 +396,27 @@ theorem isAntiFlexibleStructure_def (mul : L →ₗ[R] L →ₗ[R] L) :
 
 /-- A *left-symmetric structure* on a Lie algebra `L` is a left-symmetric bilinear product `mul`
 whose commutator equals the Lie bracket of `L`. -/
-def IsLeftSymmetricStructure (mul : L →ₗ[R] L →ₗ[R] L) : Prop :=
+@[expose] def IsLeftSymmetricStructure (mul : L →ₗ[R] L →ₗ[R] L) : Prop :=
   IsLeftSymmetric mul ∧ IsPreAlgebraicStructure mul
 
 /-- A *right-symmetric structure* on a Lie algebra `L` is a right-symmetric bilinear product `mul`
 whose commutator equals the Lie bracket of `L`. -/
-def IsRightSymmetricStructure (mul : L →ₗ[R] L →ₗ[R] L) : Prop :=
+@[expose] def IsRightSymmetricStructure (mul : L →ₗ[R] L →ₗ[R] L) : Prop :=
   IsRightSymmetric mul ∧ IsPreAlgebraicStructure mul
 
 variable (R L) in
 /-- Predicate asserting that the Lie algebra `L` admits an anti-flexible structure. -/
-def AdmitsAntiFlexibleStructure : Prop :=
+@[expose] def AdmitsAntiFlexibleStructure : Prop :=
   ∃ mul : L →ₗ[R] L →ₗ[R] L, IsAntiFlexibleStructure mul
 
 variable (R L) in
 /-- Predicate asserting that the Lie algebra `L` admits a left-symmetric structure. -/
-def AdmitsLeftSymmetricStructure : Prop :=
+@[expose] def AdmitsLeftSymmetricStructure : Prop :=
   ∃ mul : L →ₗ[R] L →ₗ[R] L, IsLeftSymmetricStructure mul
 
 variable (R L) in
 /-- Predicate asserting that the Lie algebra `L` admits a right-symmetric structure. -/
-def AdmitsRightSymmetricStructure : Prop :=
+@[expose] def AdmitsRightSymmetricStructure : Prop :=
   ∃ mul : L →ₗ[R] L →ₗ[R] L, IsRightSymmetricStructure mul
 
 end LieStructures
@@ -511,8 +512,8 @@ theorem isLeftSymmetric_of_isRightSymmetric_of_isAntiFlexible {mul : U →ₗ[R]
     _ = mulAssociator mul z x y := hR z y x
     _ = mulAssociator mul y x z := hA z x y
 
-/-- Eq. (9): in any commutative or anticommutative algebra (`mul x y = ± mul y x`), the
-associator satisfies `(x, y, z) = -(z, y, x)`. -/
+/-- Eq. (6) (`csa1.tex:204–206`): in any commutative or anticommutative algebra
+(`mul x y = ± mul y x`), the associator satisfies `(x, y, z) = -(z, y, x)`. -/
 theorem mulAssociator_eq_neg_swap_of_comm_or_anticomm {mul : U →ₗ[R] U →ₗ[R] U}
     (h : (∀ x y : U, mul x y = mul y x) ∨ (∀ x y : U, mul x y = -mul y x)) (x y z : U) :
     mulAssociator mul x y z = -mulAssociator mul z y x := by
@@ -598,7 +599,7 @@ def symmMul (mul : L →ₗ[R] L →ₗ[R] L) (x : L) : Module.End R L :=
 /-- Evaluation of `symmMul mul x y = mul x y + mul y x`. -/
 @[simp, grind =]
 theorem symmMul_apply (mul : L →ₗ[R] L →ₗ[R] L) (x y : L) :
-    symmMul mul x y = mul x y + mul y x := rfl
+    symmMul mul x y = mul x y + mul y x := by rfl
 
 /-- **Proposition 2.4 (`1 ↔ 2`)**: an `R`-bilinear product `mul` is anti-flexible if and only
 if `[L_x, R_y] = [L_y, R_x]` for all `x, y ∈ L`. -/
@@ -689,7 +690,8 @@ theorem isAntiFlexibleStructure_of_lsa_of_rightMul_antiRep {mul : L →ₗ[R] L 
     abel
   exact sub_eq_zero.mp (by rw [hid, h1z, sub_self])
 
-/-- Eq. (13): for any pre-algebraic structure `mul` on `L`, `ad_x = L_x - R_x`. -/
+/-- Eq. (9) (`csa1.tex:257–260`): for any pre-algebraic structure `mul` on `L`,
+`ad_x = L_x - R_x`. -/
 theorem ad_eq_leftMul_sub_rightMul {mul : L →ₗ[R] L →ₗ[R] L}
     (hpre : IsPreAlgebraicStructure mul) (x : L) :
     LieAlgebra.ad R L x = leftMul mul x - rightMul mul x := by
@@ -709,8 +711,8 @@ theorem rightAlgCurvature_apply (mul : L →ₗ[R] L →ₗ[R] L) (x y z : L) :
   simp only [rightAlgCurvature, LinearMap.add_apply, LieRing.of_associative_ring_bracket,
     LinearMap.sub_apply, mul_apply_eq_comp, rightMul_apply, commBracket_apply]
 
-/-- Eq. (14): for any anti-flexible structure on `L`, the left and right curvature operators
-match up to sign: `[L_x, L_y] - L_{[x, y]} = -([R_x, R_y] + R_{[x, y]})`. -/
+/-- Eq. (10) (`csa1.tex:264–267`): for any anti-flexible structure on `L`, the left and right
+curvature operators match up to sign: `[L_x, L_y] - L_{[x, y]} = -([R_x, R_y] + R_{[x, y]})`. -/
 theorem leftAlgCurvature_eq_neg_rightAlgCurvature {mul : L →ₗ[R] L →ₗ[R] L}
     (hafa : IsAntiFlexibleStructure mul) (x y : L) :
     ⁅leftMul mul x, leftMul mul y⁆ - leftMul mul ⁅x, y⁆ =

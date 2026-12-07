@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Gabor Riccardi, Ambrogio Maria Bernardelli,
    Stefano Gualandi, "Theoretical Perspectives on Jabr-Type Convex Relaxations for AC Optimal
-   Power Flow", arXiv:2604.00664 (v1), https://arxiv.org/abs/2604.00664. Original paper copyright
+   Power Flow", arXiv:2604.00664 (v2), https://arxiv.org/abs/2604.00664. Original paper copyright
    (c) 2026 the author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/),
    provided without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
    Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
@@ -22,7 +22,7 @@ import Mathlib.Tactic.Ring
 /-!
 # Sections 3.3–3.4: Multilinear Dual Convex Hull, Rikun's Theorem, and Cycle-Polynomial Errata
 
-Formalization of Sections 3.3–3.4 of `arXiv:2604.00664v1` (`main.tex` lines 798–957).
+Formalization of Sections 3.3–3.4 of `arXiv:2604.00664v2` (`main.tex` lines 798–957).
 
 ## Main declarations
 

@@ -1,5 +1,7 @@
 # A Universal Support Theorem for 1-Wasserstein Optimal Transport (`arXiv:2606.15249`)
 
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of Ng Ze-An's preprint *A universal support theorem for 1-Wasserstein optimal transport* (`arXiv:2606.15249`).
 
 ## Formalization Notes
@@ -31,7 +33,7 @@ All source citations below refer to `main.tex` (`arXiv:2606.15249`, submitted 20
 - **Title**: A universal support theorem for 1-Wasserstein optimal transport
 - **Author**: Ng Ze-An (Ze-An Ng)
 - **Copyright**: Copyright © 2026 Ng Ze-An (retained under the source license; no separate copyright notice is embedded in the source `.tex` file)
-- **Source**: <https://arxiv.org/abs/2606.15249> (`arXiv:2606.15249`, submitted 2026-06-16; no DOI or journal reference supplied, and the source archive records the submission date without an explicit `vN` version tag)
+- **Source**: <https://arxiv.org/abs/2606.15249> (`arXiv:2606.15249v2`, submitted 2026-06-16; no DOI or journal reference supplied, and the source archive records the submission date without an explicit `vN` version tag)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) — canonical URL: <https://creativecommons.org/licenses/by/4.0/>, legal code: <https://creativecommons.org/licenses/by/4.0/legalcode>
 - **Disclaimer of Warranties**: The source preprint is provided as-is without warranties of any kind (see Section 5 of <https://creativecommons.org/licenses/by/4.0/legalcode>).
 - **Modifications / Adaptation Notice**: These Lean 4 modules (`Papers/arxiv-2606.15249.lean`, `Papers/arxiv-2606.15249/*.lean`, and reusable prerequisites in `PaperLib/`) and accompanying documentation (`README.md`) are an AI-generated formalization adapted from the source preprint by translating and formalizing its definitions, statements, and proofs in Lean 4 (with sharp hypotheses made explicit as documented in `## Formalization Notes`). No endorsement by or affiliation with the original author or copyright holder is implied.

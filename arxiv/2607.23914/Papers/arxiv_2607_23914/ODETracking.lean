@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Apratim Dey, "The Phase Transition in
-   Online PCA Depends on $n/d\log(d)$, not $n/d$", arXiv:2607.23914 (v1),
+   Online PCA Depends on $n/d\log(d)$, not $n/d$", arXiv:2607.23914 (v2),
    https://arxiv.org/abs/2607.23914. Original paper copyright (c) 2026 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -26,7 +26,7 @@ import Mathlib.MeasureTheory.Function.ConditionalExpectation.PullOut
 Deterministic ODE tracking (`lemma:ode_tracking`) and supercritical squared-overlap energy drift
 estimates (`thm:supercritical`) for both ordinary Oja's algorithm and spherical Oja's algorithm in
 Apratim Dey, *The Phase Transition in Online PCA Depends on $n/d\log(d)$, not $n/d$*
-(`arXiv:2607.23914v1`).
+(`arXiv:2607.23914v2`).
 
 ## Main declarations
 

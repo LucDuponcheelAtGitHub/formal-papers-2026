@@ -4,7 +4,7 @@ version: "v0.4"
 
 project:
   name: "arxiv-2607.24828"
-  description: "Lean 4 formalization of \"Extremal problem of area approximation\" (arXiv:2607.24828v1)."
+  description: "Lean 4 formalization of \"Extremal problem of area approximation\" (arXiv:2607.24828v2)."
   authors:
     - "Google DeepMind"
   license: "Apache-2.0"
@@ -15,16 +15,17 @@ sources:
       - "O. O. Pokutnyi"
       - "R. R. Salimov"
       - "M. V. Stefanchuk"
-    id: "https://arxiv.org/abs/2607.24828v1"
+    id: "https://arxiv.org/abs/2607.24828v2"
     type: "article"
     relationship: "formalizes"
     license: "CC-BY-4.0"
     license_url: "https://creativecommons.org/licenses/by/4.0/"
     author_endorsement: "not-contacted"
     year: 2026
-    url: "https://arxiv.org/abs/2607.24828v1"
+    url: "https://arxiv.org/abs/2607.24828v2"
     source_category: "arxiv"
     arxiv: "2607.24828"
+    arxiv_version: "v2"
     submitted_date: "2026-07-30"
     updated_date: "2026-07-31"
 

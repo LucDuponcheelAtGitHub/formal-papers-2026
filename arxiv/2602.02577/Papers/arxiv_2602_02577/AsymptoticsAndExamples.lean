@@ -2,8 +2,8 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Shiji Xiao, Yufeng Zhang, Chubo Liu, Yan
    Ding, Keqin Li, Kenli Li, "Relaxed Triangle Inequality for Kullback-Leibler Divergence
-   Between Multivariate Gaussian Distributions", arXiv:2602.02577 (v1),
-   https://arxiv.org/abs/2602.02577v1. Original paper copyright (c) 2026 the author(s), licensed
+   Between Multivariate Gaussian Distributions", arXiv:2602.02577 (v2),
+   https://arxiv.org/abs/2602.02577v2. Original paper copyright (c) 2026 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
    statements and proofs translated and formalized in Lean 4; no endorsement by the original
@@ -22,7 +22,7 @@ This module formalizes Theorem IV.4 (`\label{theorem_KLUpperBoundForEpsilon}`,
 `sections/method.tex:212-226`) and Appendix F (`appendix/KLSupremumForEpsilon.tex:1-25`),
 together with the comparison, application, and concrete 1D/2D specialization results in
 Section I, Section IV.C (`sections/experiment.tex:45-155`), and
-Section V (`sections/discusion_and_applications.tex:3-52`) of `arXiv:2602.02577v1`:
+Section V (`sections/discusion_and_applications.tex:3-52`) of `arXiv:2602.02577v2`:
 
 1. **Small-divergence asymptotic expansion (Theorem IV.4 & Appendix F)**:
    bivariate `=o[𝓝[>] 0 ×ˢ 𝓝[>] 0]` expansions of $F(\varepsilon_1, \varepsilon_2)$ and

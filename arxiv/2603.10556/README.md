@@ -1,12 +1,14 @@
 # $F$-Contraction with an Auxiliary Function and Its Application to Terrain-Following Airplane Navigation
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 ## Formalization Notes
 
 All references below are to the compiled source `sn-article.tex` (`arXiv:2603.10556v1`).
 
-### 1. Super-Metric Triangle Axiom Quantifier & Example 1 Domain (`sn-article.tex:300–342`)
+### 1. Super-Metric Triangle Axiom Quantifier & Example 1 Domain (`sn-article.tex:311–342`)
 
-- **Source location**: Definition 6 (`sn-article.tex:300–329`) and Example 1 (`sn-article.tex:331–342`).
+- **Source location**: Definition 6 (`sn-article.tex:311–329`) and Example 1 (`sn-article.tex:331–342`).
 - **Note**:
   1. Axiom 3 of Definition 6 reads *"there exist two distinct sequences $(\xi_n)$ and $(\zeta_n)$ in $W$ satisfying $\eth(\xi_n, \zeta_n) \to 0$"* rather than universally quantifying over all sequences $(\xi_n), (\zeta_n)$ with $\eth(\xi_n, \zeta_n) \to 0$.
   2. Example 1 states $W = [0, \infty)$ instead of $W = [0, 1]$ (the domain in Karapınar–Khojasteh, 2022). On $[0, \infty)$, for any $s \in \mathbb{R}$, taking $\zeta = 2s + 4$ (when $s \ge 1$), $\xi_n = 1/(n+1)$, and $\zeta_n = 0$ gives $\eth(\xi_n, \zeta_n) \to 0$, $\limsup_{n\to\infty} \eth(\xi_n, \zeta) \le 1$, and $\limsup_{n\to\infty} \eth(\zeta_n, \zeta) = s + 2 > s$.
@@ -15,9 +17,9 @@ All references below are to the compiled source `sn-article.tex` (`arXiv:2603.10
   - `Papers.arxiv_2603_10556.not_isSuperMetric_ex1Dist` (`Papers/arxiv_2603_10556/Examples.lean`) proves that `ex1Dist` is not a super-metric on $[0, \infty)$ for any $s \in \mathbb{R}$.
   - `Papers.arxiv_2603_10556.isSuperMetric_ex1Dist_Icc` proves that the restriction to $[0, 1]$ (`karapinarKhojastehDist`) is a super-metric with $s = 4$.
 
-### 2. Moving-Endpoint Triangle Step in Lemmas 7, 8, 13, Theorems 9, 14, and Corollaries 11, 17 (`sn-article.tex:506–635`, `820–828`, `1158–1274`, `1402–1411`)
+### 2. Moving-Endpoint Triangle Step in Lemmas 7, 8, 13, Theorems 9, 14, and Corollaries 11, 17 (`sn-article.tex:506–635`, `820–829`, `1158–1274`, `1405–1414`)
 
-- **Source location**: Lemma 7 (`sn-article.tex:506–546`), Lemma 8 (`sn-article.tex:547–595`), Theorem 9 (`sn-article.tex:597–635`), Corollary 11 (`sn-article.tex:820–828`), Lemma 13 (`sn-article.tex:1158–1187`), Theorem 14 (`sn-article.tex:1236–1274`), and Corollary 17 (`sn-article.tex:1402–1411`).
+- **Source location**: Lemma 7 (`sn-article.tex:506–546`), Lemma 8 (`sn-article.tex:547–595`), Theorem 9 (`sn-article.tex:597–635`), Corollary 11 (`sn-article.tex:820–829`), Lemma 13 (`sn-article.tex:1158–1187`), Theorem 14 (`sn-article.tex:1236–1274`), and Corollary 17 (`sn-article.tex:1405–1414`).
 - **Note**:
   1. Definition 6 bounds $\limsup_{n\to\infty} \eth(\zeta_n, \zeta) \le s \limsup_{n\to\infty} \eth(\xi_n, \zeta)$ only for a **fixed** point $\zeta \in W$. In `sn-article.tex:540`, `578–591`, and `1186`, the super-metric inequality is applied with a moving third sequence ($\xi_{n+1}$ or $\xi_{n+\kappa}$ in place of fixed $\zeta$).
   2. In Lemma 8 (`sn-article.tex:547–595`), asymptotic regularity $\lim_{n\to\infty} \eth(\xi_n, \xi_{n+1}) = 0$ in a complete super-metric space (even a complete metric space) does not imply convergence of Picard iterates without summability of step lengths or a Cauchy condition on the orbit (for example, $T(n) = n + 1$ on $\mathbb{N}$ endowed with $d(m, n) = |\sqrt{m} - \sqrt{n}|$).
@@ -26,7 +28,7 @@ All references below are to the compiled source `sn-article.tex` (`arXiv:2603.10
   - `Papers.arxiv_2603_10556.exists_isSFContraction_not_isAsymptoticallyRegular` (`Papers/arxiv_2603_10556/Examples.lean`) constructs a non-uniform super-metric space $(\mathbb{N}, d, 1)$ and an $S^F$-contraction $T : \mathbb{N} \to \mathbb{N}$ that is not asymptotically regular.
   - `Papers.arxiv_2603_10556.exists_isAsymptoticallyRegular_not_convergent` (`Papers/arxiv_2603_10556/Examples.lean`) constructs a complete metric (hence complete super-metric) space $(\mathbb{N}, d, 1)$ and an asymptotically regular map whose Picard orbit diverges.
   - `Papers.arxiv_2603_10556.isAsymptoticallyRegular_of_isSFContraction` (`SFContraction.lean`) and `isAsymptoticallyRegular_of_isBianchiniSFContraction` (`BianchiniSFContraction.lean`) establish asymptotic regularity (Lemmas 7 and 13) under `IsUniformSuperMetric`.
-  - `Papers.arxiv_2603_10556.isPicardOperator_of_isSFContraction_of_converges`, `isPicardOperator_of_isSFContraction_of_triangle` (`SFContraction.lean`, Theorem 9), `isPicardOperator_of_isBianchiniSFContraction_of_converges`, and `isPicardOperator_of_isBianchiniSFContraction_of_triangle` (`BianchiniSFContraction.lean`, Theorem 14) establish the Picard-operator conclusions under explicit orbit convergence or a triangle-type bound (covering metric spaces and $d_p$ spaces).
+  - `Papers.arxiv_2603_10556.isPicardOperator_of_isSFContraction_of_converges`, `isPicardOperator_of_isSFContraction_of_triangle` (`SFContraction.lean`, Theorem 9), `isPicardOperator_of_isBianchiniSFContraction_of_converges`, and `isPicardOperator_of_isBianchiniSFContraction_of_triangle` (`BianchiniSFContraction.lean`, Theorem 14) establish the Picard-operator conclusions under explicit orbit convergence or a triangle-type bound `d a b ≤ d a c + d c b` (where `_of_triangle` covers metric spaces with $p = 1$, while $p > 1$ $d_p$ spaces are covered via `_of_converges` and `Application.lean`).
   - For Corollary 11, `Papers.arxiv_2603_10556.isPicardOperator_of_continuous_isSFContraction_of_converges` and `isPicardOperator_of_continuous_isSFContraction_of_triangle` (`SFContraction.lean`) give the super-metric formulations under $d$-sequential continuity together with orbit convergence or a triangle bound, alongside the metric-space version `isPicardOperator_of_continuous_isSFContraction`.
   - For Corollary 17, `Papers.arxiv_2603_10556.isPicardOperator_of_continuous_isBianchiniSFContraction_of_converges` and `isPicardOperator_of_continuous_isBianchiniSFContraction_of_triangle` (`BianchiniSFContraction.lean`) give the super-metric formulations under $d$-sequential continuity together with orbit convergence or a triangle bound, alongside the metric-space version `isPicardOperator_of_continuous_isBianchiniSFContraction`.
 
@@ -57,6 +59,13 @@ All references below are to the compiled source `sn-article.tex` (`arXiv:2603.10
   - `Papers.arxiv_2603_10556.not_wardowski_step_of_pos_shift` and `not_isSFContraction_const_add_rpowDist` (`Application.lean`) prove that $a > 0$ prevents the Wardowski contraction inequality on `TrajectorySpace ξ₀ ξ₁` for every $F \in \mathcal{F}$.
   - `Papers.arxiv_2603_10556.flightFeedbackOp_isPicardOperator_of_isSFContraction_of_cauchy`, `flightFeedbackOp_isPicardOperator_of_isSFContraction`, and `flightFeedbackOp_converges_of_twoSided_gain_bound` (`Application.lean`) prove uniform convergence of Eq. (28) to a control $\varkappa^*$ satisfying $\mathcal{G}K\varkappa^* = \gamma$ when $a = 0$ and the two-sided gain bound holds.
 
+### 6. Innermost Integral Upper Limit in the Section 4 ODE Formula (`sn-article.tex:1529`) & Remark 1(2) Denominator Guard (`sn-article.tex:388–392`)
+
+- **Source location**: Section 4 ODE solution formula (`sn-article.tex:1522–1531`) and Remark 1(2) (`sn-article.tex:388–392`).
+- **Note**:
+  1. In `sn-article.tex:1529`, the innermost integral in the iterated formula for $\sigma[\xi(t)]$ prints the upper limit as $t_3$ (the variable of integration) rather than $t_2$. Using the intended upper limit $t_2$ in `iteratedAircraftAngle` (`Papers/arxiv_2603_10556/Application.lean`) yields the exact solution to the third-order pitch-plane ODE Eq. (30) (`iteratedAircraftAngle_ode`).
+  2. In Remark 1(2), the exponential ratio bound divides by `auxSum d S x y`; `isSFContractionWith_log_add_iff` (`Papers/arxiv_2603_10556/SFContraction.lean`) includes the explicit nonzero-denominator guard `auxSum d S x y ≠ 0` matching Definition 9 (`IsSFContractionWith`) without requiring an extra idempotence assumption on $S$.
+
 ## Source & Attribution
 
 - **Title**: *$F$-Contraction with an Auxiliary Function and Its Application to Terrain-Following Airplane Navigation*
@@ -75,8 +84,7 @@ Where individual statements in the preprint omit necessary hypotheses or contain
 
 ## Module Structure
 
-- [`Papers/arxiv_2603_10556.lean`](Papers/arxiv_2603_10556/): Root module re-exporting all submodules.
-- [`Papers/arxiv_2603_10556/Defs.lean`](Papers/arxiv_2603_10556/Defs.lean): Definitions of asymptotic regularity, orbital sequential continuity, classical contractions (Reich, Bianchini, Kannan $F$), and auxiliary-function contractions ($S^B$, $S^K$, $S^F$, Kannan $S^F$, Bianchini $S^F$) over super-metric spaces (`PaperLib.Topology.MetricSpace.SuperMetric`).
+- [`Papers/arxiv_2603_10556/Defs.lean`](Papers/arxiv_2603_10556/Defs.lean): Definitions of asymptotic regularity, orbital sequential continuity, classical contractions (Reich, Bianchini, Kannan $F$), and auxiliary-function contractions ($S^B$, $S^K$, $S^F$, Kannan $S^F$, and Bianchini $S^F$) over super-metric spaces (`PaperLib.Topology.MetricSpace.SuperMetric`).
 - [`Papers/arxiv_2603_10556/SFContraction.lean`](Papers/arxiv_2603_10556/SFContraction.lean): Section 1 fixed-point theorems (Theorems 1–4: Reich, Bianchini, Batra–Gupta–Sahni, Bessem Samet), Proposition 6 (via `PaperLib`), and Section 2 results (Remark 1, Lemmas 7–8, Theorem 9, and Corollaries 10–12).
 - [`Papers/arxiv_2603_10556/BianchiniSFContraction.lean`](Papers/arxiv_2603_10556/BianchiniSFContraction.lean): Section 3 contraction hierarchy (Figure 1), asymptotic regularity (Lemma 13), Picard-operator theorem (Theorem 14), and corollaries (Corollaries 15–19, including Theorem 5 via Corollary 16).
 - [`Papers/arxiv_2603_10556/Examples.lean`](Papers/arxiv_2603_10556/Examples.lean): Examples 1–3 (`sn-article.tex:331–342`, `402–484`, `638–804`) and counterexamples to Lemmas 7 and 8.

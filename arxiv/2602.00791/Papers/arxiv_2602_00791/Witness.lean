@@ -47,7 +47,7 @@ Uses repaired `Proposition 4.9` (`lossDescent_constraints_sharp`), `Theorem 4.10
 See `README.md#formalization-notes`.
 -/
 
-@[expose] public section
+public section
 
 open Filter MeasureTheory ProbabilityTheory
 open scoped Matrix NNReal RealInnerProductSpace Topology
@@ -88,11 +88,11 @@ def witnessNoiseAmp : Fin 2 → ℝ := ![1, 1]
 def witnessX0 : Fin 2 → EuclideanSpace ℝ (Fin 1) := ![(11 : ℝ) • e0Vec, (17 / 2 : ℝ) • e0Vec]
 
 /-- Direct routing on `finTwoAsymmMixingGraph.A`. -/
-def witnessR_A : Matrix.DirectedRouting finTwoAsymmMixingGraph.A :=
+def witnessRA : Matrix.DirectedRouting finTwoAsymmMixingGraph.A :=
   completeDirectedRouting finTwoAsymmMixingGraph_A_pos
 
 /-- Direct routing on `finTwoAsymmMixingGraph.B`. -/
-def witnessR_B : Matrix.DirectedRouting finTwoAsymmMixingGraph.B :=
+def witnessRB : Matrix.DirectedRouting finTwoAsymmMixingGraph.B :=
   completeDirectedRouting finTwoAsymmMixingGraph_B_pos
 
 lemma witnessNoise_le (i : Fin 2) : witnessNoiseAmp i ^ 2 * ‖e0Vec‖ ^ 2 ≤ 1 := by
@@ -222,38 +222,38 @@ private lemma asymm_witness_rate_bounds {Ω : Type*} [MeasurableSpace Ω] {μ : 
     (hσ₁ : ∀ i, S.σ₁ i = 1 / (10 : ℝ) ^ 4)
     (hp : ∀ i, (1 / 2 : ℝ) ≤ S.p i) :
     phiHat S = ![(3 / 5 : ℝ), 2 / 5] ∧ piHat S = ![(2 / 5 : ℝ), 3 / 5] ∧
-      rhoTildeA S witnessR_A < 1 ∧ rhoTildeB S witnessR_B < 1 ∧
-      (1 / 20 : ℝ) ≤ 1 - rhoTildeB S witnessR_B ∧ rhoTildeB S witnessR_B ≤ 1 ∧
-      kappa7Sharp S witnessR_B ≤ 360 ∧ lossGamma1 S witnessR_B 2 ≤ 5 * (10 : ℝ) ^ 6 ∧
+      rhoTildeA S witnessRA < 1 ∧ rhoTildeB S witnessRB < 1 ∧
+      (1 / 20 : ℝ) ≤ 1 - rhoTildeB S witnessRB ∧ rhoTildeB S witnessRB ≤ 1 ∧
+      kappa7Sharp S witnessRB ≤ 360 ∧ lossGamma1 S witnessRB 2 ≤ 5 * (10 : ℝ) ^ 6 ∧
       kappa2 quadPairDiv S ≤ 10 ∧
       ∀ {Γ₃ : ℝ}, 0 < Γ₃ → Γ₃ ≤ 7 / 3 →
-        rHatSharpB quadPairDiv S (lossGamma1 S witnessR_B 2) Γ₃ ≤ qWitness := by
+        rHatSharpB quadPairDiv S (lossGamma1 S witnessRB 2) Γ₃ ≤ qWitness := by
   obtain ⟨hphi, hpi⟩ := finTwoAsymmMixingGraph_statVecs S hpHat
   obtain ⟨hw, hphiMax, hpiMin, hpiMax⟩ := asymm_statVec_extremes S hphi hpi
   obtain ⟨_, _, _, _, hrtA, hrtB⟩ :=
-    finTwoAsymm_rates S hpHat witnessR_A witnessR_B rfl rfl
-  have hrtA_lt : rhoTildeA S witnessR_A < 1 := by rw [hrtA]; norm_num [qWitness]
-  have hrtB_lb : (1 / 20 : ℝ) ≤ 1 - rhoTildeB S witnessR_B := by rw [hrtB]; norm_num [qWitness]
-  have hrtB_lt : rhoTildeB S witnessR_B < 1 := by linarith
-  have hk7_le : kappa7Sharp S witnessR_B ≤ 360 := by
-    change 2 * ((Matrix.minVecEntry (piHat S))⁻¹ + (2 : ℝ)) * (1 + rhoTildeB S witnessR_B) /
-        (1 - rhoTildeB S witnessR_B) ≤ 360
+    finTwoAsymm_rates S hpHat witnessRA witnessRB rfl rfl
+  have hrtA_lt : rhoTildeA S witnessRA < 1 := by rw [hrtA]; norm_num [qWitness]
+  have hrtB_lb : (1 / 20 : ℝ) ≤ 1 - rhoTildeB S witnessRB := by rw [hrtB]; norm_num [qWitness]
+  have hrtB_lt : rhoTildeB S witnessRB < 1 := by linarith
+  have hk7_le : kappa7Sharp S witnessRB ≤ 360 := by
+    change 2 * ((Matrix.minVecEntry (piHat S))⁻¹ + (2 : ℝ)) * (1 + rhoTildeB S witnessRB) /
+        (1 - rhoTildeB S witnessRB) ≤ 360
     rw [hpiMin]
-    have hnum_le : 2 * (((2 / 5 : ℝ))⁻¹ + 2) * (1 + rhoTildeB S witnessR_B) ≤ 18 := by nlinarith
-    calc 2 * (((2 / 5 : ℝ))⁻¹ + 2) * (1 + rhoTildeB S witnessR_B) / (1 - rhoTildeB S witnessR_B)
+    have hnum_le : 2 * (((2 / 5 : ℝ))⁻¹ + 2) * (1 + rhoTildeB S witnessRB) ≤ 18 := by nlinarith
+    calc 2 * (((2 / 5 : ℝ))⁻¹ + 2) * (1 + rhoTildeB S witnessRB) / (1 - rhoTildeB S witnessRB)
         ≤ 18 / (1 / 20 : ℝ) := div_le_div₀ (by norm_num) hnum_le (by norm_num) hrtB_lb
       _ = 360 := by norm_num
-  have hG1_le : lossGamma1 S witnessR_B 2 ≤ 5 * (10 : ℝ) ^ 6 := by
+  have hG1_le : lossGamma1 S witnessRB 2 ≤ 5 * (10 : ℝ) ^ 6 := by
     rw [lossGamma1_def]
-    have hnum_le : (2048 / 3 : ℝ) * (2 * kappa7Sharp S witnessR_B) ≤
+    have hnum_le : (2048 / 3 : ℝ) * (2 * kappa7Sharp S witnessRB) ≤
         (2048 / 3 : ℝ) * (2 * 360) := by
       gcongr
-    have hden_ge : (1 / 10 : ℝ) ≤ (2 : ℕ) * (1 - rhoTildeB S witnessR_B) := by
+    have hden_ge : (1 / 10 : ℝ) ≤ (2 : ℕ) * (1 - rhoTildeB S witnessRB) := by
       norm_num; linarith
-    have hdiv : (2048 / 3 : ℝ) * (2 * kappa7Sharp S witnessR_B) /
-          ((2 : ℕ) * (1 - rhoTildeB S witnessR_B)) ≤
+    have hdiv : (2048 / 3 : ℝ) * (2 * kappa7Sharp S witnessRB) /
+          ((2 : ℕ) * (1 - rhoTildeB S witnessRB)) ≤
         (2048 / 3 : ℝ) * (2 * 360) / (1 / 10 : ℝ) :=
-      div_le_div₀ (by positivity [kappa7Sharp_pos S witnessR_B hrtB_lt]) hnum_le
+      div_le_div₀ (by positivity [kappa7Sharp_pos S witnessRB hrtB_lt]) hnum_le
         (by norm_num) hden_ge
     linarith
   have hk2_le : kappa2 quadPairDiv S ≤ 10 := by
@@ -277,9 +277,9 @@ private lemma asymm_witness_rate_bounds {Ω : Type*} [MeasurableSpace Ω] {μ : 
       rw [quadPairDiv_δ₁ i]; linarith [hp i]
     linarith
   have hrHat_le : ∀ {Γ₃ : ℝ}, 0 < Γ₃ → Γ₃ ≤ 7 / 3 →
-      rHatSharpB quadPairDiv S (lossGamma1 S witnessR_B 2) Γ₃ ≤ qWitness := by
+      rHatSharpB quadPairDiv S (lossGamma1 S witnessRB 2) Γ₃ ≤ qWitness := by
     intro Γ₃ hΓ₃_pos hΓ₃_le
-    set τ := tauHatSharpB quadPairDiv S (lossGamma1 S witnessR_B 2) Γ₃
+    set τ := tauHatSharpB quadPairDiv S (lossGamma1 S witnessRB 2) Γ₃
     have hmaxB_hi : (Finset.univ.sup' Finset.univ_nonempty fun e : Fin 2 × Fin 2 ↦
         finTwoAsymmMixingGraph.B e.1 e.2) ≤ 2 / 3 := by
       have hB : finTwoAsymmMixingGraph.B =
@@ -293,22 +293,22 @@ private lemma asymm_witness_rate_bounds {Ω : Type*} [MeasurableSpace Ω] {μ : 
           (Finset.mem_univ ((0, 0) : Fin 2 × Fin 2)))
     have hmaxB_sq : (Finset.univ.sup' Finset.univ_nonempty fun e : Fin 2 × Fin 2 ↦
         finTwoAsymmMixingGraph.B e.1 e.2) ^ 2 ≤ 4 / 9 := by nlinarith
-    have hG1_pos : 0 < lossGamma1 S witnessR_B 2 :=
-      zero_lt_one.trans (one_lt_lossGamma1 S witnessR_B hrtB_lt (by norm_num))
+    have hG1_pos : 0 < lossGamma1 S witnessRB 2 :=
+      zero_lt_one.trans (one_lt_lossGamma1 S witnessRB hrtB_lt (by norm_num))
     have hk2_pos : 0 < kappa2 quadPairDiv S := by linarith [kappa2_ge_three quadPairDiv S]
     have hτ_eq : τ = ((4 : ℝ) / (9 * ((2 : ℝ) - 1) * kappa2 quadPairDiv S *
-        lossGamma1 S witnessR_B 2 * Γ₃ * (Finset.univ.sup' Finset.univ_nonempty
+        lossGamma1 S witnessRB 2 * Γ₃ * (Finset.univ.sup' Finset.univ_nonempty
           fun e : Fin 2 × Fin 2 ↦ finTwoAsymmMixingGraph.B e.1 e.2) ^ 2)) *
           ((6 / 25 * (2 / 5)) / (3 / 5 * (3 / 5))) := by
       change (2 * (2 : ℝ) / (9 * ((2 : ℝ) - 1) * kappa2 quadPairDiv S *
-          lossGamma1 S witnessR_B 2 * Γ₃ * (Finset.univ.sup' Finset.univ_nonempty
+          lossGamma1 S witnessRB 2 * Γ₃ * (Finset.univ.sup' Finset.univ_nonempty
             fun e : Fin 2 × Fin 2 ↦ finTwoAsymmMixingGraph.B e.1 e.2) ^ 2)) *
           (((@Matrix.minVecEntry (Fin 2) _ ⟨0⟩ fun i ↦ phiHat S i * piHat S i) *
             @Matrix.minVecEntry (Fin 2) _ ⟨0⟩ (piHat S)) /
             (@Matrix.maxVecEntry (Fin 2) _ ⟨0⟩ (phiHat S) *
               @Matrix.maxVecEntry (Fin 2) _ ⟨0⟩ (piHat S))) = _
       rw [hw, hpiMin, hphiMax, hpiMax]; norm_num
-    have hden_le : 9 * ((2 : ℝ) - 1) * kappa2 quadPairDiv S * lossGamma1 S witnessR_B 2 * Γ₃ *
+    have hden_le : 9 * ((2 : ℝ) - 1) * kappa2 quadPairDiv S * lossGamma1 S witnessRB 2 * Γ₃ *
         (Finset.univ.sup' Finset.univ_nonempty fun e : Fin 2 × Fin 2 ↦
           finTwoAsymmMixingGraph.B e.1 e.2) ^ 2 ≤
         9 * 1 * 10 * (5 * (10 : ℝ) ^ 6) * (7 / 3) * (4 / 9) := by
@@ -317,7 +317,7 @@ private lemma asymm_witness_rate_bounds {Ω : Type*} [MeasurableSpace Ω] {μ : 
       have h3 := mul_le_mul h2 hmaxB_sq (sq_nonneg _) (by positivity)
       linarith
     have hden_pos : 0 < 9 * ((2 : ℝ) - 1) * kappa2 quadPairDiv S *
-        lossGamma1 S witnessR_B 2 * Γ₃ *
+        lossGamma1 S witnessRB 2 * Γ₃ *
         (Finset.univ.sup' Finset.univ_nonempty fun e : Fin 2 × Fin 2 ↦
           finTwoAsymmMixingGraph.B e.1 e.2) ^ 2 := by positivity
     have hτ_lb : 4 * qWitness * (1 - qWitness) ≤ τ := by
@@ -516,13 +516,13 @@ def witnessS0 :
 /-- Heterogeneous constant learning rate `η_0 = lrBoundLossSharp / 2`, `η_1 = (3 / 4) η_0`. -/
 def witnessEta1 : ℕ → Fin 2 → ℝ := fun _ i ↦
   (if i = 0 then (1 : ℝ) else 3 / 4) *
-    (lrBoundLossSharp quadPairDiv witnessS0 witnessR_A witnessR_B 2 2 / 2)
+    (lrBoundLossSharp quadPairDiv witnessS0 witnessRA witnessRB 2 2 / 2)
 
 lemma witnessEta1_nonneg (k : ℕ) (i : Fin 2) : 0 ≤ witnessEta1 k i := by
   have ⟨_, _, hrtA, hrtB, _, _, _, _, _, _⟩ := asymm_witness_rate_bounds witnessS0
     (fun _ _ ↦ rfl) (fun i ↦ by fin_cases i <;> rfl)
     (fun i ↦ by fin_cases i <;> exact half_le_qWitness)
-  have hpos := lrBoundLossSharp_pos quadPairDiv witnessS0 witnessR_A witnessR_B hrtA hrtB
+  have hpos := lrBoundLossSharp_pos quadPairDiv witnessS0 witnessRA witnessRB hrtA hrtB
     (by norm_num : (1 : ℝ) < 2) (by norm_num : (1 : ℝ) < 2)
   rw [witnessEta1]
   fin_cases i <;> positivity
@@ -551,38 +551,38 @@ theorem asymm_prop49_and_thm410_witness :
         FStar quadPairLoss = 50) ∧
       0 < consensusErrVec witnessS1 0 0 ∧
       0 < consensusErrVec witnessS1 0 1 ∧
-      0 < asymptoticGap quadPairDiv witnessS1 witnessR_A witnessR_B 2 2 ∧
+      0 < asymptoticGap quadPairDiv witnessS1 witnessRA witnessRB 2 2 ∧
       (∀ k : ℕ, ((k : ℝ) + 1)⁻¹ *
           ∑ r ∈ Finset.range (k + 1), ∫ ω, ‖globalGrad quadPairLoss (xBar witnessS1 r ω)‖ ^ 2 ∂
             (prodMeasure witnessP1 witnessP1_pos witnessP1_le_one
               pHatWitness pHatWitness_pos pHatWitness_le_one) ≤
         (globalF quadPairLoss (weightedAvg (phiHat witnessS1) witnessS1.x₀) -
             FStar quadPairLoss) /
-          (qSharp witnessS1 witnessR_B 2 2 * maxEta witnessS1 0 * ((k : ℝ) + 1)) +
-          convInitModelCoeff witnessS1 witnessR_A witnessR_B 2 2 *
+          (qSharp witnessS1 witnessRB 2 2 * maxEta witnessS1 0 * ((k : ℝ) + 1)) +
+          convInitModelCoeff witnessS1 witnessRA witnessRB 2 2 *
             consensusErrVec witnessS1 0 0 / ((k : ℝ) + 1) +
-          convInitGTCoeff witnessS1 witnessR_A witnessR_B 2 2 *
+          convInitGTCoeff witnessS1 witnessRA witnessRB 2 2 *
             consensusErrVec witnessS1 0 1 / ((k : ℝ) + 1) +
-          asymptoticGap quadPairDiv witnessS1 witnessR_A witnessR_B 2 2) ∧
+          asymptoticGap quadPairDiv witnessS1 witnessRA witnessRB 2 2) ∧
       Filter.limsup (fun k : ℕ ↦ ((k : ℝ) + 1)⁻¹ *
           ∑ r ∈ Finset.range (k + 1), ∫ ω, ‖globalGrad quadPairLoss (xBar witnessS1 r ω)‖ ^ 2 ∂
             (prodMeasure witnessP1 witnessP1_pos witnessP1_le_one
               pHatWitness pHatWitness_pos pHatWitness_le_one)) atTop ≤
-        asymptoticGap quadPairDiv witnessS1 witnessR_A witnessR_B 2 2 := by
+        asymptoticGap quadPairDiv witnessS1 witnessRA witnessRB 2 2 := by
   obtain ⟨hphi, hpi, hrtA, hrtB, _, _, _, hG1_le, _, hrHat⟩ :=
     asymm_witness_rate_bounds witnessS1 (fun _ _ ↦ rfl) (fun i ↦ by fin_cases i <;> rfl)
       (fun i ↦ by fin_cases i <;> exact half_le_qWitness)
   obtain ⟨hw, hphiMax, _, _⟩ := asymm_statVec_extremes witnessS1 hphi hpi
-  have hlr_eq : lrBoundLossSharp quadPairDiv witnessS1 witnessR_A witnessR_B 2 2 =
-      lrBoundLossSharp quadPairDiv witnessS0 witnessR_A witnessR_B 2 2 :=
-    lrBoundLossSharp_eq_of_shared_params quadPairDiv witnessR_A witnessR_B witnessS1 witnessS0
+  have hlr_eq : lrBoundLossSharp quadPairDiv witnessS1 witnessRA witnessRB 2 2 =
+      lrBoundLossSharp quadPairDiv witnessS0 witnessRA witnessRB 2 2 :=
+    lrBoundLossSharp_eq_of_shared_params quadPairDiv witnessRA witnessRB witnessS1 witnessS0
       (fun _ ↦ rfl) (fun _ ↦ rfl) (fun _ ↦ rfl) (fun _ ↦ rfl) (fun _ _ ↦ rfl) 2 2
-  have hlr_pos : 0 < lrBoundLossSharp quadPairDiv witnessS1 witnessR_A witnessR_B 2 2 :=
-    lrBoundLossSharp_pos quadPairDiv witnessS1 witnessR_A witnessR_B hrtA hrtB
+  have hlr_pos : 0 < lrBoundLossSharp quadPairDiv witnessS1 witnessRA witnessRB 2 2 :=
+    lrBoundLossSharp_pos quadPairDiv witnessS1 witnessRA witnessRB hrtA hrtB
       (by norm_num : (1 : ℝ) < 2) (by norm_num : (1 : ℝ) < 2)
   have hconst : ∀ k i, witnessS1.η k i = witnessS1.η 0 i := fun _ _ ↦ rfl
   have hhet : ∀ i, 1 / (2 : ℝ) ≤ avgFin (witnessS1.η 0) / witnessS1.η 0 i := fun i ↦ by
-    set η₀ := lrBoundLossSharp quadPairDiv witnessS0 witnessR_A witnessR_B 2 2 / 2
+    set η₀ := lrBoundLossSharp quadPairDiv witnessS0 witnessRA witnessRB 2 2 / 2
     have hη₀_pos : 0 < η₀ := by dsimp only [η₀]; linarith [hlr_eq]
     have hη0 : witnessS1.η 0 0 = η₀ := by
       change witnessEta1 0 0 = η₀; rw [witnessEta1]; simp [η₀]
@@ -596,16 +596,16 @@ theorem asymm_prop49_and_thm410_witness :
       rw [hη0]; field_simp [hη₀_pos.ne']; norm_num
     · change 1 / (2 : ℝ) ≤ 7 / 8 * η₀ / witnessS1.η 0 1
       rw [hη1]; field_simp [hη₀_pos.ne']; norm_num
-  have hG1_pos : 0 < lossGamma1 witnessS1 witnessR_B 2 :=
-    zero_lt_one.trans (one_lt_lossGamma1 witnessS1 witnessR_B hrtB (by norm_num))
+  have hG1_pos : 0 < lossGamma1 witnessS1 witnessRB 2 :=
+    zero_lt_one.trans (one_lt_lossGamma1 witnessS1 witnessRB hrtB (by norm_num))
   have hp_req : ∀ i, 1 - (2 : ℝ) * (@Matrix.minVecEntry (Fin 2) _ ⟨⟨0, by omega⟩⟩
         fun j ↦ phiHat witnessS1 j * piHat witnessS1 j) /
-      (9 * lossGamma1 witnessS1 witnessR_B 2 * 2 * (@Matrix.maxVecEntry (Fin 2) _
+      (9 * lossGamma1 witnessS1 witnessRB 2 * 2 * (@Matrix.maxVecEntry (Fin 2) _
         ⟨⟨0, by omega⟩⟩ (phiHat witnessS1)) * quadPairDiv.δ₁ i ^ 2) ≤ witnessS1.p i := fun i ↦ by
     have hdiv : (2 : ℝ) * (6 / 25) / (9 * (5 * (10 : ℝ) ^ 6) * 2 * (3 / 5) * 4) ≤
-        (2 : ℝ) * (6 / 25) / (9 * lossGamma1 witnessS1 witnessR_B 2 * 2 * (3 / 5) * 4) := by
+        (2 : ℝ) * (6 / 25) / (9 * lossGamma1 witnessS1 witnessRB 2 * 2 * (3 / 5) * 4) := by
       refine div_le_div_of_nonneg_left (by norm_num) (by positivity) ?_
-      have h1 : lossGamma1 witnessS1 witnessR_B 2 * 2 ≤ 5 * (10 : ℝ) ^ 6 * 2 := by linarith
+      have h1 : lossGamma1 witnessS1 witnessRB 2 * 2 ≤ 5 * (10 : ℝ) ^ 6 * 2 := by linarith
       nlinarith
     have hq1 : 1 - (2 : ℝ) * (6 / 25) / (9 * (5 * (10 : ℝ) ^ 6) * 2 * (3 / 5) * 4) ≤ qWitness := by
       norm_num [qWitness]
@@ -615,7 +615,7 @@ theorem asymm_prop49_and_thm410_witness :
     linarith
   have hB_req : ∀ i, (witnessS1.D i : ℝ) / (1 + (2 : ℝ) * (@Matrix.minVecEntry (Fin 2) _
         ⟨⟨0, by omega⟩⟩ fun j ↦ phiHat witnessS1 j * piHat witnessS1 j) /
-      (6 * lossGamma1 witnessS1 witnessR_B 2 * 2 * (@Matrix.maxVecEntry (Fin 2) _
+      (6 * lossGamma1 witnessS1 witnessRB 2 * 2 * (@Matrix.maxVecEntry (Fin 2) _
         ⟨⟨0, by omega⟩⟩ (phiHat witnessS1)) * witnessS1.σ₁ i ^ 2) * witnessS1.D i) ≤
       witnessS1.B i := fun i ↦ by
     have hD : (witnessS1.D i : ℝ) = 4 := by
@@ -626,27 +626,27 @@ theorem asymm_prop49_and_thm410_witness :
       change witnessSigma1 i = 1 / (10 : ℝ) ^ 4; fin_cases i <;> norm_num [witnessSigma1]
     rw [hw, hphiMax, hD, hB, hσ]
     have hden_ge : (1 : ℝ) ≤ (2 : ℝ) * (6 / 25) /
-        (6 * lossGamma1 witnessS1 witnessR_B 2 * 2 * (3 / 5) * (1 / (10 : ℝ) ^ 4) ^ 2) * 4 := by
+        (6 * lossGamma1 witnessS1 witnessRB 2 * 2 * (3 / 5) * (1 / (10 : ℝ) ^ 4) ^ 2) * 4 := by
       have h1 : (1 : ℝ) ≤ (2 : ℝ) * (6 / 25) /
           (6 * (5 * (10 : ℝ) ^ 6) * 2 * (3 / 5) * (1 / (10 : ℝ) ^ 4) ^ 2) * 4 := by norm_num
       have hdiv : (2 : ℝ) * (6 / 25) /
             (6 * (5 * (10 : ℝ) ^ 6) * 2 * (3 / 5) * (1 / (10 : ℝ) ^ 4) ^ 2) ≤
           (2 : ℝ) * (6 / 25) /
-            (6 * lossGamma1 witnessS1 witnessR_B 2 * 2 * (3 / 5) * (1 / (10 : ℝ) ^ 4) ^ 2) := by
+            (6 * lossGamma1 witnessS1 witnessRB 2 * 2 * (3 / 5) * (1 / (10 : ℝ) ^ 4) ^ 2) := by
         refine div_le_div_of_nonneg_left (by norm_num) (by positivity) ?_
         have h2 := hG1_le
         have h3 : (0 : ℝ) < (1 / (10 : ℝ) ^ 4) ^ 2 := by positivity
         nlinarith
       linarith
     have hdiv_le : (4 : ℝ) / (1 + (2 : ℝ) * (6 / 25) /
-          (6 * lossGamma1 witnessS1 witnessR_B 2 * 2 * (3 / 5) * (1 / (10 : ℝ) ^ 4) ^ 2) * 4) ≤
+          (6 * lossGamma1 witnessS1 witnessRB 2 * 2 * (3 / 5) * (1 / (10 : ℝ) ^ 4) ^ 2) * 4) ≤
         (4 : ℝ) / (1 + 1) :=
       div_le_div_of_nonneg_left (by norm_num) (by norm_num) (by linarith)
     linarith
-  have hpHat_req : ∀ i j, rHatSharpB quadPairDiv witnessS1 (lossGamma1 witnessS1 witnessR_B 2) 2 ≤
+  have hpHat_req : ∀ i j, rHatSharpB quadPairDiv witnessS1 (lossGamma1 witnessS1 witnessRB 2) 2 ≤
       witnessS1.pHat i j := fun i j ↦ (hrHat (by norm_num) (by norm_num)).trans_eq rfl
   have hη_req : ∀ i, witnessS1.η 0 i <
-      lrBoundLossSharp quadPairDiv witnessS1 witnessR_A witnessR_B 2 2 := fun i ↦ by
+      lrBoundLossSharp quadPairDiv witnessS1 witnessRA witnessRB 2 2 := fun i ↦ by
     change witnessEta1 0 i < _
     rw [witnessEta1, ← hlr_eq]
     fin_cases i
@@ -669,17 +669,17 @@ theorem asymm_prop49_and_thm410_witness :
       witnessSigma1_pos (fun i ↦ by fin_cases i <;> rfl) (fun i ↦ by fin_cases i <;> rfl)
       witnessP1 witnessP1_pos witnessP1_le_one (fun i ↦ by fin_cases i <;> exact qWitness_lt_one)
       witnessEta1 witnessEta1_nonneg
-  have hgap_pos : 0 < asymptoticGap quadPairDiv witnessS1 witnessR_A witnessR_B 2 2 := by
+  have hgap_pos : 0 < asymptoticGap quadPairDiv witnessS1 witnessRA witnessRB 2 2 := by
     rw [asymptoticGap_def]
-    have hsq_nn : 0 ≤ convSqCoeff witnessS1 witnessR_A witnessR_B 2 2 *
+    have hsq_nn : 0 ≤ convSqCoeff witnessS1 witnessRA witnessRB 2 2 *
         (avgSigma0Sq witnessS1 + 3 * avgDelta0Sq quadPairDiv witnessS1) *
         maxEta witnessS1 0 ^ 2 := by
-      have h1 := (convSqCoeff_pos witnessS1 witnessR_A witnessR_B hrtA hrtB
+      have h1 := (convSqCoeff_pos witnessS1 witnessRA witnessRB hrtA hrtB
         (Γ₂ := 2) (Γ₃ := 2) (by norm_num) (by norm_num)).le
       have h2 := avgSigma0Sq_nonneg witnessS1
       have h3 := avgDelta0Sq_nonneg quadPairDiv witnessS1
       positivity
-    have hconst_pos := convConstCoeff_pos witnessS1 witnessR_A witnessR_B hrtA hrtB
+    have hconst_pos := convConstCoeff_pos witnessS1 witnessRA witnessRB hrtA hrtB
       (by norm_num : (1 : ℝ) < 2) (by norm_num : (1 : ℝ) < 2)
     have hdel_pos : 0 < avgDelta0Sq quadPairDiv witnessS1 := by
       rw [avgDelta0Sq_def, avgFin_def, Fin.sum_univ_two]
@@ -694,10 +694,10 @@ theorem asymm_prop49_and_thm410_witness :
       5 * avgDelta0Sq quadPairDiv witnessS1)]
   refine ⟨hne, hopt_gap, hce0_pos, hce1_pos, hgap_pos, ?_, ?_⟩
   · intro k
-    exact convergence_constantLR quadPairDiv witnessS1 witnessR_A witnessR_B
+    exact convergence_constantLR quadPairDiv witnessS1 witnessRA witnessRB
       quadPairLoss_bddBelow hrtA hrtB (by norm_num) (by norm_num) hconst hhet
       hp_req hB_req hpHat_req hη_req k
-  · exact (convergence_asymptotic_limsup_constantLR quadPairDiv witnessS1 witnessR_A witnessR_B
+  · exact (convergence_asymptotic_limsup_constantLR quadPairDiv witnessS1 witnessRA witnessRB
       quadPairLoss_bddBelow hrtA hrtB (by norm_num) (by norm_num) hconst hhet
       hp_req hB_req hpHat_req hη_req).2
 
@@ -808,7 +808,7 @@ theorem asymm_corollary_vanishing_witness :
       (witnessKp K) (witnessKp_pos K) (witnessKp_le_one K) (witnessKp_lt_one K)
       (witnessKeta K) (witnessKeta_nonneg K)
   have hpHat_K : ∀ K i j, rHatSharpB quadPairDiv (witnessSK K)
-      (lossGamma1 (witnessSK K) witnessR_B 2) (max 2 ((4 / 3 : ℝ) / 1 + 1)) ≤
+      (lossGamma1 (witnessSK K) witnessRB 2) (max 2 ((4 / 3 : ℝ) / 1 + 1)) ≤
       (witnessSK K).pHat i j := fun K i j ↦ by
     have ⟨_, _, _, _, _, _, _, _, _, hrHat⟩ :=
       asymm_witness_rate_bounds (witnessSK K) (fun _ _ ↦ rfl) (fun l ↦ by fin_cases l <;> rfl)
@@ -816,7 +816,7 @@ theorem asymm_corollary_vanishing_witness :
     have hmax_le : max 2 ((4 / 3 : ℝ) / 1 + 1) ≤ 7 / 3 := by norm_num
     have hmax_pos : 0 < max 2 ((4 / 3 : ℝ) / 1 + 1) := by norm_num
     exact (hrHat hmax_pos hmax_le).trans_eq rfl
-  have hsched := corollary_vanishing_schedule quadPairDiv witnessR_A witnessR_B
+  have hsched := corollary_vanishing_schedule quadPairDiv witnessRA witnessRB
     quadPairLoss_bddBelow (fun _ ↦ ProdOmega 2)
     (fun K ↦ prodMeasure (witnessKp K) (witnessKp_pos K) (witnessKp_le_one K)
       pHatWitness pHatWitness_pos pHatWitness_le_one)

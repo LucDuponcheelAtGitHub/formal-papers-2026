@@ -1,12 +1,14 @@
-# Formalization of `arXiv:2610.26092v1`
+# Formalization of `arXiv:2610.26092v2`
+
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
 
 ## Formalization Notes
 
-The notes below record two mathematical discrepancies found during the formalization of Ben Gripaios, *Millicharged particles and the degree-3 Prouhet-Tarry-Escott problem* (`millicharge.tex`, `arXiv:2610.26092v1`), together with machine-checked counterexamples and adjusted formulations in [Examples.lean](Papers/arxiv_2610_26092/Examples.lean) and [Fibration.lean](Papers/arxiv_2610_26092/Fibration.lean).
+The notes below record two mathematical discrepancies found during the formalization of Ben Gripaios, *Millicharged particles and the degree-3 Prouhet-Tarry-Escott problem* (`millicharge.tex`, `arXiv:2610.26092v2`), together with machine-checked counterexamples and adjusted formulations in [Examples.lean](Papers/arxiv_2610_26092/Examples.lean) and [Fibration.lean](Papers/arxiv_2610_26092/Fibration.lean).
 
 ### 1. Parity condition for Footnote 13 (Section 3, line 343)
 
-- **Source statement (`millicharge.tex`, `arXiv:2610.26092v1`, Footnote 13, line 343)**: Discussing points with $x_i = -y_i$ for all $i$ (equivalently $u_i = 0$ for all $i$, the singular vertex of a cone fiber $\sum_i v_i^3 = 0$), Footnote 13 states that *"Such points have $x_i = -y_i$, so cannot be obtained from $x_i = y_i$ by permuting $y_i$, as our section is, unless all $x_i = y_i = 0$."*
+- **Source statement (`millicharge.tex`, `arXiv:2610.26092v2`, Footnote 13, line 343)**: Discussing points with $x_i = -y_i$ for all $i$ (equivalently $u_i = 0$ for all $i$, the singular vertex of a cone fiber $\sum_i v_i^3 = 0$), Footnote 13 states that *"Such points have $x_i = -y_i$, so cannot be obtained from $x_i = y_i$ by permuting $y_i$, as our section is, unless all $x_i = y_i = 0$."*
 - **Note**: For every **even** $m = 2(k + 1) \ge 2$, the alternating vector $v_i = (-1)^i$ satisfies $v \neq 0$, $\sum_{i=0}^{m-1} v_i = 0$, and $\sum_{i=0}^{m-1} v_i^3 = 0$, yet the cyclic-shift section `sectionU v` evaluates identically to `0`, yielding $x_i = (-1)^i \neq 0$ and $y_i = -x_i = x_{(i+1) \bmod m}$. Thus, for even $m$, permuting a nonzero tuple $(x_i)$ can negate every entry and the section meets the singular cone vertex $(0, v)$.
 - **Formal counterexamples**:
   - `Papers.arxiv_2610_26092.footnote10_counterexample_even` ([Examples.lean](Papers/arxiv_2610_26092/Examples.lean)): proves for every `k : ℕ` (length `m = 2 * (k + 1)`) and every characteristic-zero field `K` that `v = alternatingV K k` has `v ≠ 0`, `∑ i, v i = 0`, `∑ i, v i ^ 3 = 0`, `sectionU v = 0`, `IsSingularFiberPoint v 0`, `x = fromUVX (sectionU v) v ≠ 0`, `∀ i, x i = -y i`, `IsDegreeThreePTE x y`, and `y = x ∘ shiftOnePerm k`.
@@ -15,7 +17,7 @@ The notes below record two mathematical discrepancies found during the formaliza
 
 ### 2. Printed coordinates in the Section 3 cone-fiber example (Section 3, lines 342–344)
 
-- **Source statement (`millicharge.tex`, `arXiv:2610.26092v1`, lines 342–344)**: Taking $m = 5$, cone basepoint $[v_i] = [1 : 5 : -7 : -8 : 9]$ (where $\sum v_i = 0$ and $\sum v_i^3 = 0$), section $(s_i) = (\frac{11}{5}, \frac{41}{5}, \frac{31}{5}, -\frac{44}{5}, -\frac{39}{5})$, and direction $[t_i] = [0, -1, 1, -\frac{12}{17}, \frac{12}{17}]$, the text reports $[x_i] = [-272 : -372 : 338 : 1508 : -1202]$ and $[y_i] = [-442 : -1222 : 1528 : 148 : -12]$, noting that *"in fact the whole line with $(u_i) \propto (341, 39181, -36949, 25396, -27969)$ and $[v_i] = [1:5:-7:-8:9]$ is a solution."*
+- **Source statement (`millicharge.tex`, `arXiv:2610.26092v2`, lines 342–344)**: Taking $m = 5$, cone basepoint $[v_i] = [1 : 5 : -7 : -8 : 9]$ (where $\sum v_i = 0$ and $\sum v_i^3 = 0$), section $(s_i) = (\frac{11}{5}, \frac{41}{5}, \frac{31}{5}, -\frac{44}{5}, -\frac{39}{5})$, and direction $[t_i] = [0, -1, 1, -\frac{12}{17}, \frac{12}{17}]$, the text reports $[x_i] = [-272 : -372 : 338 : 1508 : -1202]$ and $[y_i] = [-442 : -1222 : 1528 : 148 : -12]$, noting that *"in fact the whole line with $(u_i) \propto (341, 39181, -36949, 25396, -27969)$ and $[v_i] = [1:5:-7:-8:9]$ is a solution."*
 - **Note**: While the printed pair `(exConePrintedX, exConePrintedY)` is a valid degree-3 PTE solution (`isDegreeThreePTE_exConePrinted`), computing its $(u, v)$ coordinates gives `toV = 85 • ![1, 5, -7, 8, -7]` (`toV_exConePrinted`) and `toU = ![-357, -797, 933, 828, -607]` (`toU_exConePrinted`). Thus:
   1. It does not lie over `[1 : 5 : -7 : -8 : 9]` (`toV_exConePrinted_not_mem_span_exConeV`).
   2. Its $u$-vector is not proportional to `(341, 39181, -36949, 25396, -27969)` (`toU_exConePrinted_not_mem_span_secantPoint`).
@@ -27,14 +29,14 @@ The notes below record two mathematical discrepancies found during the formaliza
 - **Title**: *Millicharged particles and the degree-3 Prouhet-Tarry-Escott problem*
 - **Author(s)**: Ben Gripaios
 - **Copyright**: Copyright © 2026 Ben Gripaios (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2610.26092 (`arXiv:2610.26092v1`); arXiv hep-th (2026)
+- **Source**: https://arxiv.org/abs/2610.26092 (`arXiv:2610.26092v2`); arXiv hep-th (2026)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` is an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
 
 ## Overview
 
-This directory contains a complete, `sorry`-free Lean 4 formalization of every mathematical definition, theorem, point classification, density claim, and numerical example in `millicharge.tex` (`arXiv:2610.26092v1`), proved **strictly under standard Lean axioms** (`propext`, `Classical.choice`, `Quot.sound`), with zero custom axioms and zero external megatheorems. All declarations live inside `namespace Papers.arxiv_2610_26092` and are re-exported by [Papers/arxiv-2610.26092.lean](Papers/arxiv_2610_26092/).
+This directory contains a complete, `sorry`-free Lean 4 formalization of every mathematical definition, theorem, point classification, density claim, and numerical example in `millicharge.tex` (`arXiv:2610.26092v2`), proved **strictly under standard Lean axioms** (`propext`, `Classical.choice`, `Quot.sound`), with zero custom axioms and zero external megatheorems. All declarations live inside `namespace Papers.arxiv_2610_26092` and are re-exported by [Papers/arxiv-2610.26092.lean](Papers/arxiv_2610_26092/).
 
 ## Main Results Formalized
 

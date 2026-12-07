@@ -1,7 +1,7 @@
 module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Damian Siejwa, "Closure operators on
-   semilattice-ordered semigroups and spectrality of induced operations", arXiv:2607.25674 (v1),
+   semilattice-ordered semigroups and spectrality of induced operations", arXiv:2607.25674 (v2),
    https://arxiv.org/abs/2607.25674. Original paper copyright (c) 2026 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -18,7 +18,7 @@ import Mathlib.Data.Fintype.Basic
 
 This module formalizes Section 5, Subsection 5.3 (*Join-bi-ideal closure*, `main.tex:618-705`) of
 Damian Siejwa, *Closure operators on semilattice-ordered semigroups and spectrality of induced
-operations* (`arXiv:2607.25674v1`):
+operations* (`arXiv:2607.25674v2`):
 
 1. Join-bi-ideals (`IsJoinBiIdeal`), stability under arbitrary intersections
    (`isJoinBiIdeal_sInter`, `isJoinBiIdeal_iInter`), and the join-bi-ideal closure operator
@@ -49,7 +49,7 @@ operations* (`arXiv:2607.25674v1`):
 
 ## Source correspondence
 
-- `main.tex` (`arXiv:2607.25674v1`), Subsection 5.3
+- `main.tex` (`arXiv:2607.25674v2`), Subsection 5.3
   (`main.tex:618-705`):
   - Definition 5.10 (`main.tex:622-630`, `\label{definition_join_bi_ideal}`): `IsJoinBiIdeal`.
   - Proposition 5.11 (`main.tex:633-641`): `isJoinBiIdeal_sInter`, `isJoinBiIdeal_iInter`,

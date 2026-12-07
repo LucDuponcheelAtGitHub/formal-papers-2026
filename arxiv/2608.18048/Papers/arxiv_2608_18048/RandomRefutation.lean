@@ -2,7 +2,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Pravesh K. Kothari, Andrew D. Lin, "An
    Approximate Cauchy-Schwarz Inequality and Improved Bounds for Sherali-Adams Refutation of
-   Semirandom CSPs", arXiv:2608.18048, https://arxiv.org/abs/2608.18048. Original paper
+   Semirandom CSPs", arXiv:2608.18048v1, https://arxiv.org/abs/2608.18048. Original paper
    copyright (c) 2026 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -16,17 +16,17 @@ public import Papers.arxiv_2608_18048.SemirandomRefutation
 import Mathlib.Probability.Independence.Integration
 
 /-!
-# Sherali–Adams Refutation of Random $k$-XOR (Theorem 3.3), Theorem 1.4, and Non-Vacuity
+# Sherali–Adams Refutation of Random $k$-XOR (Theorem 3.4), Theorem 1.5, and Non-Vacuity
 
-This module completes the formalization of `arXiv:2608.18048` under standard Lean axioms:
+This module completes the formalization of `arXiv:2608.18048v1` under standard Lean axioms:
 
-1. **Theorem 3.3**: `randomRefutationRoundsBound` and
-   `random_xor_refutation_whp` combine Lemma 3.5 (`exists_random_spectral_certificate_whp`),
-   Lemma 3.7 (`random_xor_refutation_of_certificate`), relative Binomial Chernoff bounds for
+1. **Theorem 3.4**: `randomRefutationRoundsBound` and
+   `random_xor_refutation_whp` combine Lemma 3.7 (`exists_random_spectral_certificate_whp`),
+   Lemma 3.10 (`random_xor_refutation_of_certificate`), relative Binomial Chernoff bounds for
    the last-coordinate slices $|\mathcal{H}_i|$, and the $n$-independent locality bound
    `os19PosLocality_le_const_of_int`.
-2. **Theorem 1.4 (Section 1 main application)**: `sherali_adams_refutation_random_and_semirandom`
-   packages Theorems 3.3 and 4.2 in a single headline theorem.
+2. **Theorem 1.5 (Section 1 main application)**: `sherali_adams_refutation_random_and_semirandom`
+   packages Theorems 3.4 and 4.2 in a single headline theorem.
 3. **Joint non-vacuity witnesses**: `nonvacuity_random_and_semirandom_models` constructs
    non-degenerate intended-domain witnesses (`k = 3, n = 2`, nonempty clause sets, genuine
    probability models, regular partitions, and induced $2$-XOR instances) satisfying the
@@ -40,9 +40,9 @@ This module completes the formalization of `arXiv:2608.18048` under standard Lea
 
 ## Source correspondence
 
-- `main.tex` (`arXiv:2608.18048`):
-  - Section 1, Theorem 1.4 (lines 310–311): `sherali_adams_refutation_random_and_semirandom`.
-  - Section 3, Theorem 3.3 (`\label{theorem:randomxor}`, lines 432–434, 481–483):
+- `main.tex` (`arXiv:2608.18048v1`):
+  - Section 1, Theorem 1.5 (lines 310–311): `sherali_adams_refutation_random_and_semirandom`.
+  - Section 3, Theorem 3.4 (lines 432–434, 481–483):
     `randomRefutationRoundsBound`, `random_xor_refutation_whp`.
 -/
 
@@ -221,17 +221,17 @@ private lemma chernoff_bernoulli_lower_rel {Ω ι : Type*} [MeasurableSpace Ω] 
   have hdiv := (le_div_iff₀' (Real.exp_pos _)).mpr (hmarkov.trans hprod_le)
   exact hdiv.trans_eq (by rw [← Real.exp_sub]; congr 1; dsimp only [t]; ring)
 
-/-! ### 2. Theorem 3.3: Sherali–Adams Refutation of Random Odd $k$-XOR -/
+/-! ### 2. Theorem 3.4: Sherali–Adams Refutation of Random Odd $k$-XOR -/
 
 /-- Explicit $n$-independent Sherali–Adams locality bound $R = O_{\gamma, \delta, k}(1)$ for
-Theorem 3.3. -/
+Theorem 3.4. -/
 @[expose] def randomRefutationRoundsBound (k : ℕ) (γ δ : ℝ) : ℕ :=
   let ℓ₀ := max 1 ⌈(1 / 4 : ℝ) * (Real.log (25 / (2 * (γ ^ 2 / 2) ^ 2)) /
     (((δ / 2) / 2) * Real.log 2) + 2 * ((2 * k : ℕ) : ℝ) / (δ / 2))⌉₊
   max ((k - 1) * (os19SampleCount (γ ^ 2 / 2) ℓ₀ * ℓ₀ + 2))
     (k * ⌈9 * (1 + γ) ^ 2 / γ ^ 2⌉₊)
 
-/-- **Theorem 3.3**: for an odd-$k$ ($k \ge 3$) random $k$-XOR
+/-- **Theorem 3.4**: for an odd-$k$ ($k \ge 3$) random $k$-XOR
 instance with $p = n^{-k/2 + \delta}$ ($0 < \delta < 1/2$), $50 \le n^{1/2 - \delta}$,
 $2688 k^2 \log^3 n \le n^{\delta / 2}$, and $0 < \gamma \le 1/2$ with $5 / \gamma^2 \le n^{\delta /
 4}$,
@@ -262,7 +262,7 @@ theorem random_xor_refutation_whp {Ω : Type*} [MeasurableSpace Ω] {P : Measure
     (isRandomKXOR_def P ((n : ℝ) ^ (-(k : ℝ) / 2 + δ)) H b).mp hR
   have : IsProbabilityMeasure P := hIndep.isProbabilityMeasure
   have hind_inc : iIndepFun inc P := hIndep.comp (fun _ ↦ Prod.fst) (fun _ ↦ measurable_fst)
-  -- Lemma 3.5 certificate tail:
+  -- Lemma 3.7 certificate tail:
   have hcert_tail := exists_random_spectral_certificate_whp hk hk3 hn2 hδ0 hδ1 h50 hR hlog
   -- Total size lower tail: `P[|H| ≤ (1 - γ/4) n^{k/2 + δ}] ≤ exp(-γ^2 n^{k/2 + δ} / 64)`:
   have htot_tail : P.real {ω | ((H ω).card : ℝ) ≤ (1 - γ / 4) * (n : ℝ) ^ ((k : ℝ) / 2 + δ)} ≤
@@ -403,7 +403,7 @@ theorem random_xor_refutation_whp {Ω : Type*} [MeasurableSpace Ω] {P : Measure
       · right
         by_cases htot : (1 - γ / 4) * (n : ℝ) ^ ((k : ℝ) / 2 + δ) < ((H ω).card : ℝ)
         · right; intro hsl; apply hω; intro D hD
-          -- Check all hypotheses of Lemma 3.7 and `os19PosLocality_le_const_of_int`:
+          -- Check all hypotheses of Lemma 3.10 and `os19PosLocality_le_const_of_int`:
           have hHcard : 36 * (n : ℝ) / γ ^ 2 ≤ ((H ω).card : ℝ) := by
             have h1 : (1 / 2 : ℝ) * (n : ℝ) ^ ((k : ℝ) / 2 + δ) ≤ ((H ω).card : ℝ) := by
               have : (1 / 2 : ℝ) ≤ 1 - γ / 4 := by linarith
@@ -529,9 +529,9 @@ theorem random_xor_refutation_whp {Ω : Type*} [MeasurableSpace Ω] {P : Measure
       (add_le_add le_rfl (measureReal_union_le _ _)))))).trans
     (by rw [hae_signs, zero_add]; linarith [hcert_tail, htot_tail, hslice_tail])
 
-/-! ### 3. Theorem 1.4: Unified Random & Semirandom Refutation Headline -/
+/-! ### 3. Theorem 1.5: Unified Random & Semirandom Refutation Headline -/
 
-/-- **Theorem 1.4 (Section 1 main theorem)**: combines Theorem 3.3 (random odd $k$-XOR refutation
+/-- **Theorem 1.5 (Section 1 main theorem)**: combines Theorem 3.4 (random odd $k$-XOR refutation
 at $n^{k/2 + \delta}$ expected clauses) and Theorem 4.2 (semirandom $k$-XOR refutation at
 $n^{k/2 + \delta}$ total clauses for all $k \ge 2$) in a single package under standard Lean
 axioms. -/

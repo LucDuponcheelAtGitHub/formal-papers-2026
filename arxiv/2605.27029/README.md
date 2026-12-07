@@ -1,5 +1,7 @@
 # Generalization of Newton's minimal resistance problem to Riemannian surfaces (`arXiv:2605.27029v1`)
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of Rafael López, *Generalization of Newton's minimal resistance problem to
 Riemannian surfaces*, `arXiv:2605.27029v1`
 (`newton-Riemannian-surfaces.tex`, compiled lines 1–797 up to
@@ -52,11 +54,6 @@ theorems, alongside sharp repaired formulations for the valid parameter regimes:
 Additional domain-condition and proof-detail discrepancies across Sections 3–6 (all proved and
 witnessed under standard Lean axioms) are documented in
 [Formalization Notes](#formalization-notes).
-
-## Refuted Key Results
-
-- **Theorem 5.1 (Eq. (20), `newton-Riemannian-surfaces.tex:554-571`, `arXiv:2605.27029v1`)**: The source claim asserts that a piecewise-$C^1$ extremal $u = u(v)$ with nonzero one-sided derivatives $p = u'(v_0^-) \ne 0$ and $q = u'(v_0^+) \ne 0$ presents a corner at $v_0$ if and only if $p \cdot q = \frac{1}{3} f(u(v_0))^2$. This claim is refuted by `Papers.arxiv_2605_27029.weierstrassErdmann_counterexample_one_three` (exhibiting $(u_0, p, q) = (3, 1, 3)$ on `euclideanGeodesicSurface` where $p \cdot q = f(u_0)^2 / 3$ and the Hamiltonian-to-momentum ratios match, yet both `graphMomentum` and `graphHamiltonian` strictly jump) and `Papers.arxiv_2605_27029.weierstrassErdmann_broken_curve_counterexample` (constructing the broken Euclidean extremal $u(v) = 3 e^{v/3}$ for $v \le 0$ and $3 e^v$ for $v > 0$ on $[-1, 1]$ satisfying `IsGraphExtremal` on both halves, $p = 1$, $q = 3$, $p \cdot q = f(3)^2 / 3$, and equal $H / p_u$ ratios, while both `graphMomentum` and `graphHamiltonian` jump and both parametric and vertical piecewise-$C^1$ weak local minimality fail). In addition, `Papers.arxiv_2605_27029.GeodesicSurface.smooth_pi_div_three_satisfies_weierstrassErdmann` shows that the smooth critical-angle slope $p = q = f(u_0) / \sqrt{3}$ also satisfies $p \cdot q = \frac{1}{3} f(u_0)^2$, and `Papers.arxiv_2605_27029.GeodesicSurface.weierstrassErdmann_iff_eq` proves that simultaneous continuity of `graphMomentum` and `graphHamiltonian` holds on `S.radialDomain` iff $p = q$. See [Formalization Notes](#formalization-notes). Downstream results not formalized (depend on refuted Theorem 5.1): None — downstream **Corollary 5.2 (`newton-Riemannian-surfaces.tex:577-584`)**, which in the source proof invokes $p \cdot q = \frac{1}{3} f(u(v_2))^2$, is proved directly and unconditionally from `weierstrassErdmann_iff_eq` (`Papers.arxiv_2605_27029.GeodesicSurface.smooth_at_of_isBrokenWeakLocalMin`, `Papers.arxiv_2605_27029.GeodesicSurface.not_isBrokenWeakLocalMin_of_corner`) and strict monotonicity of $g'(p) = -2p / (1 + p^2)^2$ on $[1 / \sqrt{3}, \infty)$ under the Legendre condition (`Papers.arxiv_2605_27029.GeodesicSurface.smooth_at_of_piecewiseWeakLocalMin_of_pos`, `Papers.arxiv_2605_27029.GeodesicSurface.not_isWeakPiecewiseGraphLocalMin_of_pos_corner`), while retaining the algebraic lemma `Papers.arxiv_2605_27029.GeodesicSurface.no_positive_corner_of_legendre`.
-- **Corollary 5.6 (`newton-Riemannian-surfaces.tex:649-655`, `arXiv:2605.27029v1`)**: The source claim asserts that every regular loxodromic extremal connecting two points $A$ and $B$ and satisfying the strict Legendre condition $3 u'^2 > f(u)^2$ provides a strict weak local minimizer, *but fails to be a strong local minimizer*. This blanket non-strong-minimality claim is refuted by `Papers.arxiv_2605_27029.GeodesicSurface.loxodrome_isStrongLocalMinOn_of_ge_one` (for any `GeodesicSurface` and any $u_0 < u_1$ in `radialDomain` with $v_0 < v_1$ and $v_1 - v_0 \le S.\mathrm{radialDistance}\;u_0\;u_1$, i.e., slope $k \ge 1$, `S.loxodromeProfile u₀ u₁ v₀ v₁` IS both a strict weak local minimizer and a strong local minimizer, indeed the unique global minimizer in `AdmissibleMonotone`) and `Papers.arxiv_2605_27029.exp_loxodrome_counterexample_corollary56` (concrete witness $u(v) = e^v$ on $[0, 1]$ on `euclideanGeodesicSurface` satisfying `IsGraphExtremal`, $f(u)^2 < 3 u'^2$, `IsStrictPiecewiseWeakLocalMinOn`, `IsStrictWeakLocalMinOn`, and `IsStrongLocalMinOn`); the sharp repaired corollary on the intermediate slope regime $1 / \sqrt{3} < k < 1$ is `Papers.arxiv_2605_27029.GeodesicSurface.loxodrome_strictWeakMin_not_strongMin_of_lt_one`. See [Formalization Notes](#formalization-notes). Downstream results not formalized (depend on refuted Corollary 5.6): None (Section 6 explicitly restricts to $\Delta v > L$, i.e., $k < 1$, when constructing truncated minimizers).
 
 ## Module Overview
 
@@ -275,6 +272,8 @@ bounds or clarify proof arguments without affecting validity of the main conclus
     `IsStrictWeakLocalMinOn`, and `IsStrongLocalMinOn`.
   - `Papers.arxiv_2605_27029.GeodesicSurface.loxodrome_strictWeakMin_not_strongMin_of_lt_one`
     (`CentralField.lean`) proves the valid sharp corollary on the regime $1 / \sqrt{3} < k < 1$.
+  - No downstream results in Section 6 are affected, as Section 6 explicitly restricts to
+    $\Delta v > L$ (i.e., $k < 1$) when constructing truncated minimizers.
 
 ### 9. Section 6 (`newton-Riemannian-surfaces.tex:682`, proof of Theorem 6.1): Inflection point of $g(p) = (1 + p^2)^{-1}$
 

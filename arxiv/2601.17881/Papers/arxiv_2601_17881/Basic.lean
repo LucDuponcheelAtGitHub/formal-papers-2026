@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Stanley Rabinowitz, Francisco Javier García
-   Capitán, "Some Geometric Properties of the Yff Points of a Triangle", arXiv:2601.17881 (v1),
+   Capitán, "Some Geometric Properties of the Yff Points of a Triangle", arXiv:2601.17881 (v2),
    https://arxiv.org/abs/2601.17881. Original paper copyright (c) 2026 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -21,7 +21,7 @@ public import Mathlib.Geometry.Euclidean.Triangle
 
 Foundational definitions and barycentric coordinate identities for Euclidean triangles
 `T : Affine.Triangle ℝ P` used throughout the formalization of Rabinowitz and García Capitán,
-*Some Geometric Properties of the Yff Points of a Triangle* (`arXiv:2601.17881v1`).
+*Some Geometric Properties of the Yff Points of a Triangle* (`arXiv:2601.17881v2`).
 
 ## Main declarations
 * `Papers.arxiv_2601_17881.sideA`, `Papers.arxiv_2601_17881.sideB`,
@@ -42,7 +42,7 @@ Foundational definitions and barycentric coordinate identities for Euclidean tri
   barycentric formula.
 
 ## Source correspondence
-* `GeometricYff.tex` (`arXiv:2601.17881v1`):
+* `GeometricYff.tex` (`arXiv:2601.17881v2`):
   - `\label{lemma:inf}`: `baryInfiniteTriple`, `baryInfiniteTriple_sum`,
     `baryInfiniteTriple_on_line`, `baryLine_direction_eq_baryInfiniteTriple`,
     `baryLine_parallel_iff_baryInfiniteTriple`.

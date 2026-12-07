@@ -1,5 +1,7 @@
 # On the Formal Definition of Average Function for Interval Data (`arXiv:2610.30138v1`)
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of Sergio F. Alonso, Susana Montes, and Susana Diaz-Vazquez,
 *On the formal definition of average function for interval data*, `arXiv:2610.30138v1`.
 

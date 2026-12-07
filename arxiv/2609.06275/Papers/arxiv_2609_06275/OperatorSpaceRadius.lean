@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Jeffrey Humpherys, "Riccati Stability
-   Without Auxiliary Matrices", arXiv:2609.06275, https://arxiv.org/abs/2609.06275v1. Public
+   Without Auxiliary Matrices", arXiv:2609.06275, https://arxiv.org/abs/2609.06275v2. Public
    domain dedication under CC0 1.0 (https://creativecommons.org/publicdomain/zero/1.0/),
    provided without warranties (see
    https://creativecommons.org/publicdomain/zero/1.0/legalcode). Modifications: formalized in
@@ -24,7 +24,7 @@ import TauCeti.Analysis.Matrix.Sqrt
 # Bisection Computation and Operator-Space Spectral Radius Interpretation
 
 Formalizes Section 5 (`Riccati_final.tex`, lines 364–386) of Jeffrey Humpherys, *Riccati
-Stability Without Auxiliary Matrices* (`arXiv:2609.06275v1`):
+Stability Without Auxiliary Matrices* (`arXiv:2609.06275v2`):
 
 1. **Bisection via scaled Riccati stability & LMI feasibility (`Riccati_final.tex`:367–372)**:
    for `γ > 0`, `A.IsHurwitzStable ∧ ρ_R(A, B) < γ ↔ IsRiccatiStable A (γ⁻¹ • B)`, LMI
@@ -56,7 +56,7 @@ Stability Without Auxiliary Matrices* (`arXiv:2609.06275v1`):
 
 ## Source correspondence
 
-`arXiv:2609.06275v1`, Section 5 (`Riccati_final.tex`:364–386):
+`arXiv:2609.06275v2`, Section 5 (`Riccati_final.tex`:364–386):
 - Bisection characterization (lines 366–372): `isRiccatiStable_smul_inv_iff`,
   `riccatiCovRadius_lt_iff_isRiccatiStable_smul_inv`,
   `riccatiCovRadius_lt_iff_exists_lmi_smul_inv`,

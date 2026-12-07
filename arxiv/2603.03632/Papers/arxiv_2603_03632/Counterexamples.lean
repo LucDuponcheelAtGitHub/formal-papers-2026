@@ -7,7 +7,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Emiliano Dall'Anese,
    "Local Safety Filters for Networked Systems via Two-Time-Scale Design",
-   arXiv:2603.03632 (v1), https://arxiv.org/abs/2603.03632. Original paper
+   arXiv:2603.03632 (v3), https://arxiv.org/abs/2603.03632. Original paper
    copyright (c) 2026 Emiliano Dall'Anese, licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications:
@@ -26,7 +26,7 @@ import Mathlib.Analysis.SpecialFunctions.ExpDeriv
 
 Provides concrete, `sorry`-free counterexamples on genuine canonical carriers documenting three
 structural hypotheses required for the regularity and tracking-error results of
-*Local Safety Filters for Networked Systems via Two-Time-Scale Design* (`arXiv:2603.03632v1`):
+*Local Safety Filters for Networked Systems via Two-Time-Scale Design* (`arXiv:2603.03632v3`):
 
 1. **Block-monotonicity of the input norm (`Papers.arxiv_2603_03632.IsBlockMonotone`)**:
    `Papers.arxiv_2603_03632.erratum_non_block_monotone_norm_counterexample` exhibits a
@@ -57,7 +57,7 @@ structural hypotheses required for the regularity and tracking-error results of
 
 ## Source correspondence
 
-* `main_final_long.tex` (`arXiv:2603.03632v1`):
+* `main_final_long.tex` (`arXiv:2603.03632v3`):
   Assumption 2 (lines 314–318), Eq. (11) (lines 458–462),
   Eq. (16) (lines 600–605), and Proposition 1 (lines 494–506).
 -/

@@ -2,7 +2,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Pravesh K. Kothari, Andrew D. Lin, "An
    Approximate Cauchy-Schwarz Inequality and Improved Bounds for Sherali-Adams Refutation of
-   Semirandom CSPs", arXiv:2608.18048, https://arxiv.org/abs/2608.18048. Original paper
+   Semirandom CSPs", arXiv:2608.18048v1, https://arxiv.org/abs/2608.18048. Original paper
    copyright (c) 2026 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -18,7 +18,7 @@ import Mathlib.Probability.Independence.Integration
 /-!
 # Random Kikuchi Spectral Norm Bound (Fact A.1 / `[AOW15, Lemma A.5]`)
 
-This module proves Fact A.1 of `arXiv:2608.18048` under standard
+This module proves Fact A.1 of `arXiv:2608.18048v1` under standard
 Lean axioms via the 3-class Kikuchi trace method (`expected_trace_bound_pair`) conditioned on the
 clause hypergraph $\mathcal{H}$.
 
@@ -396,7 +396,7 @@ private lemma random_kikuchi_cond_spec_bound {n k : ℕ} (hk : Odd k) (hk3 : 3 �
         linarith
     _ = 1 / (n : ℝ) := by rw [Real.rpow_neg_one, one_div]
 
-/-- **Fact A.1 (`\label{fact:randomspecnorm}`, `[AOW15, Lemma A.5]`)**: for an odd-$k$ ($k \ge 3$)
+/-- **Fact A.1 (`[AOW15, Lemma A.5]`)**: for an odd-$k$ ($k \ge 3$)
 random $k$-XOR instance with inclusion probability $p = n^{-k/2 + \delta}$ ($0 < \delta < 1/2$)
 and $64 k^2 \log^3 n \le n^{\delta / 2}$, $\|A(\psi)\| \le 384 k n^\delta \log n$ with high
 probability. -/

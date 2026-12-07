@@ -2,7 +2,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Adeel Mahmood, "Joint Source-Channel Coding
    of Gaussian Sources over Block Erasure Channels: Nonasymptotic Bounds and Channel-Uniform
-   Normal Approximations", arXiv:2609.38725 (v1), https://arxiv.org/abs/2609.38725v1. Original
+   Normal Approximations", arXiv:2609.38725 (v2), https://arxiv.org/abs/2609.38725v2. Original
    paper copyright (c) 2026 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -35,7 +35,7 @@ import TauCeti.Probability.Distributions.Gaussian.Cdf
 # Channel-Uniform Semi-Asymptotic Achievability for GMS–BLEC Coding
 
 Logistic random-threshold representation, semi-asymptotic Poisson–binomial and Gaussian normal
-bounds, and channel-uniform semi-asymptotic achievability for `arXiv:2609.38725v1` under standard
+bounds, and channel-uniform semi-asymptotic achievability for `arXiv:2609.38725v2` under standard
 Lean axioms:
 
 1. **Logistic random-threshold representation**: exact identity
@@ -72,7 +72,7 @@ Lean axioms:
 
 ## Source correspondence
 
-Corresponds to `main.tex` (`arXiv:2609.38725v1`):
+Corresponds to `main.tex` (`arXiv:2609.38725v2`):
 - Section III, Theorem 2 (`\label{asymp_thm_achievability}`, L982–995), Proposition 3
   (`\label{semiasympt}`, L1001–1016), and Proposition 4 (`\label{9y,n}`, L1018–1044), and
 - Appendix D (`\label{498780343}`,

@@ -2,7 +2,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Haoxuan Wang, Xinchen Du, Sen Na,
    "Inference of Online Newton Methods with Nesterov's Accelerated Sketching", arXiv:2604.23436
-   (v1), https://arxiv.org/abs/2604.23436. Original paper copyright (c) 2026 the author(s),
+   (v2), https://arxiv.org/abs/2604.23436. Original paper copyright (c) 2026 the author(s),
    licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without
    warranties (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications:
    mathematical statements and proofs translated and formalized in Lean 4; no endorsement by the
@@ -23,7 +23,7 @@ import TauCeti.Analysis.Matrix.L2OpNorm
 # Rotated Lyapunov Convergence and Martingale-Array CLT Claim (b)
 
 This module formalizes Appendix B.6 Claim (b) (`appendix.tex:990, 1019–1176`) of Wang–Du–Na
-(`arXiv:2604.23436v1`), proved under standard Lean axioms:
+(`arXiv:2604.23436v2`), proved under standard Lean axioms:
 
 1. `rotated_lyapunov_cov_tendsto`: convergence of the rotated finite-horizon covariance sums
    $\Sigma_t \to \Sigma^\star = \text{lyapunovCov } R \, \Gamma^\star \, C_\varphi \, \varphi$.

@@ -2,8 +2,8 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Riccardo Marchesi, "Beyond Murray's Law:
-   Non-Universal Branching Exponents from Vessel-Wall Metabolic Costs", arXiv:2603.13687 (v1),
-   https://arxiv.org/abs/2603.13687v1. Original paper copyright (c) 2026 the author(s), licensed
+   Non-Universal Branching Exponents from Vessel-Wall Metabolic Costs", arXiv:2603.13687 (v3),
+   https://arxiv.org/abs/2603.13687v3. Original paper copyright (c) 2026 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
    statements and proofs translated and formalized in Lean 4; no endorsement by the original
@@ -51,19 +51,19 @@ tone, and Womersley pulsatile flow.
 ## Source correspondence
 
 - `localBranchingExponent`, `localBranchingExponent_bounds`: Theorem `thm:bounds` (`eq:bounds`,
-  `eq:hrho`) in Section 3 of `arXiv:2603.13687v1`.
-- `strictMonoOn_localBranchingExponent`: Prediction 1 in Section 7 of `arXiv:2603.13687v1`.
+  `eq:hrho`) in Section 3 of `arXiv:2603.13687v3`.
+- `strictMonoOn_localBranchingExponent`: Prediction 1 in Section 7 of `arXiv:2603.13687v3`.
 - `asymBranchingEquation`, `existsUnique_asymBranchingExponent`: Corollary `cor:asym` in Section 3
-  of `arXiv:2603.13687v1`.
+  of `arXiv:2603.13687v3`.
 - `tendsto_localBranchingExponent_atTop`, `tendsto_localBranchingExponent_nhdsGT_zero`:
-  Corollary `cor:asymp` in Section 3 of `arXiv:2603.13687v1`.
+  Corollary `cor:asymp` in Section 3 of `arXiv:2603.13687v3`.
 - `generation_wall_exponent_stability`, `active_tone_stability`, `womersley_perturbed_bounds`:
   Subsection `sec:structural_stability` and Section 2 (Womersley pulsatility) of
-  `arXiv:2603.13687v1`.
+  `arXiv:2603.13687v3`.
 
 ## Formalization Notes
 
-In Section 2 (Womersley pulsatility, `arXiv:2603.13687v1`), the text asserts that the strict
+In Section 2 (Womersley pulsatility, `arXiv:2603.13687v3`), the text asserts that the strict
 bounds `(5 + p) / 2 < α*(Q) < 3` are preserved under arbitrary smooth modifiers `F(Wo(r))`
 satisfying `F̃(Wo) = 4 F(Wo) - Wo F'(Wo) > 0`. While strict monotonicity of `r_Wo(Q)` holds
 whenever `F̃(r) r⁻⁵` is strictly decreasing (`womersley_strictMonoOn`), the exponent bounds can

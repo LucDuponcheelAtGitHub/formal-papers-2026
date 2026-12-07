@@ -21,7 +21,7 @@ import Mathlib.MeasureTheory.Function.L1Space.Integrable
 Pointwise Hessian lower bound (`lem:strongConvexity`), local strong convexity of
 $\widetilde{\mathcal{L}}_S$ over $B = \overline{B}(\hat{w}, 6 \Lambda / (\rho^2 \alpha))$
 (repaired `cor:strongConvexity`), and the 1D sharpness counterexample to the $\Lambda^4$ exponent
-from *Linear Regression with Unknown Truncation Beyond Gaussian Features* (`arXiv:2602.12534v1`).
+from *Linear Regression with Unknown Truncation Beyond Gaussian Features* (`arXiv:2602.12534v2`).
 
 ## Main declarations
 

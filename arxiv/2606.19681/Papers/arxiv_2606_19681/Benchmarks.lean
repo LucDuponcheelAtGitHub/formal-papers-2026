@@ -74,11 +74,10 @@ unconditional joint pipeline non-vacuity witness live in
 
 ## Source correspondence
 
-- `moment_based_eulerian_vftle.tex`, Section 5
-  (`\label{sec:numerical_experiments}`, Examples 1–2, lines 687–878).
+- `moment_based_eulerian_vftle.tex`, Section 5 (Examples 1–2, lines 687–878).
 -/
 
-@[expose] public section
+public section
 
 open Filter Function MeasureTheory Metric ProbabilityTheory Set TauCeti TauCeti.Probability
   Topology
@@ -92,6 +91,7 @@ namespace Papers.arxiv_2606_19681
 section Helpers
 
 /-- Standard 2D counterclockwise rotation matrix `R(θ)`. -/
+@[expose]
 noncomputable def rotMat2D (θ : ℝ) : Matrix (Fin 2) (Fin 2) ℝ :=
   !![Real.cos θ, -Real.sin θ; Real.sin θ, Real.cos θ]
 
@@ -424,6 +424,7 @@ end Helpers
 section Example1
 
 /-- Constant linear drift matrix `A = [[0.30, 1.00], [-0.40, -0.10]]` of Example 1. -/
+@[expose]
 def example1DriftMatrix : Matrix (Fin 2) (Fin 2) ℝ :=
   !![0.30, 1.00; -0.40, -0.10]
 
@@ -432,6 +433,7 @@ theorem example1DriftMatrix_def :
     example1DriftMatrix = !![0.30, 1.00; -0.40, -0.10] := rfl
 
 /-- Constant diffusion square root `B = R(π/6) diag(1, √0.15)` of Example 1. -/
+@[expose]
 noncomputable def example1DiffSqrt : Matrix (Fin 2) (Fin 2) ℝ :=
   rotMat2D (Real.pi / 6) * Matrix.diagonal ![1, Real.sqrt 0.15]
 
@@ -440,6 +442,7 @@ theorem example1DiffSqrt_def :
     example1DiffSqrt = rotMat2D (Real.pi / 6) * Matrix.diagonal ![1, Real.sqrt 0.15] := rfl
 
 /-- Constant anisotropic diffusion tensor `D = R(π/6) diag(1, 0.15) R(π/6)ᵀ` of Example 1. -/
+@[expose]
 noncomputable def example1DiffTensor : Matrix (Fin 2) (Fin 2) ℝ :=
   rotMat2D (Real.pi / 6) * Matrix.diagonal ![1, 0.15] * (rotMat2D (Real.pi / 6))ᵀ
 
@@ -450,6 +453,7 @@ theorem example1DiffTensor_def :
 
 /-- Analytic arrival covariance `C_exact(T) = ∫₀^T exp((T - s) A) D exp((T - s) Aᵀ) ds`
 of Example 1 (Section 5.1, line 748). -/
+@[expose]
 noncomputable def example1ExactCov (T : ℝ) : Matrix (Fin 2) (Fin 2) ℝ :=
   ∫ s in (0 : ℝ)..T,
     NormedSpace.exp ((T - s) • example1DriftMatrix) * example1DiffTensor *
@@ -722,15 +726,19 @@ end Example1
 section Example2
 
 /-- Standard double-gyre amplitude `A = 0.1` (Section 5.2, line 833). -/
+@[expose]
 def dgA : ℝ := 0.1
 
 /-- Standard double-gyre gyre-oscillation amplitude `ε_g = 0.1` (Section 5.2, line 833). -/
+@[expose]
 def dgEps : ℝ := 0.1
 
 /-- Standard double-gyre angular frequency `ω = 2π / 10` (Section 5.2, line 833). -/
+@[expose]
 noncomputable def dgOmega : ℝ := 2 * Real.pi / 10
 
 /-- Time-modulated spatial polynomial `f(x, t) = ε_g sin(ω t) x² + (1 - 2 ε_g sin(ω t)) x`. -/
+@[expose]
 noncomputable def dgPolyF (eg ω x t : ℝ) : ℝ :=
   eg * Real.sin (ω * t) * x ^ 2 + (1 - 2 * eg * Real.sin (ω * t)) * x
 
@@ -739,6 +747,7 @@ theorem dgPolyF_def (eg ω x t : ℝ) :
     dgPolyF eg ω x t = eg * Real.sin (ω * t) * x ^ 2 + (1 - 2 * eg * Real.sin (ω * t)) * x := rfl
 
 /-- Spatial derivative `∂_x f(x, t) = 2 ε_g sin(ω t) x + (1 - 2 ε_g sin(ω t))`. -/
+@[expose]
 noncomputable def dgPolyFDerivX (eg ω x t : ℝ) : ℝ :=
   2 * eg * Real.sin (ω * t) * x + (1 - 2 * eg * Real.sin (ω * t))
 
@@ -754,6 +763,7 @@ theorem dgPolyF_zero (eg ω t : ℝ) : dgPolyF eg ω 0 t = 0 := by simp [dgPolyF
 theorem dgPolyF_two (eg ω t : ℝ) : dgPolyF eg ω 2 t = 2 := by simp [dgPolyF_def]; ring
 
 /-- Double-gyre stream function `ψ(x, y, t) = A sin(π f(x, t)) sin(π y)`. -/
+@[expose]
 noncomputable def doubleGyreStream (A eg ω : ℝ) (p : EuclideanSpace ℝ (Fin 2)) (t : ℝ) : ℝ :=
   A * Real.sin (Real.pi * dgPolyF eg ω (p 0) t) * Real.sin (Real.pi * p 1)
 
@@ -763,6 +773,7 @@ theorem doubleGyreStream_def (A eg ω : ℝ) (p : EuclideanSpace ℝ (Fin 2)) (t
       A * Real.sin (Real.pi * dgPolyF eg ω (p 0) t) * Real.sin (Real.pi * p 1) := rfl
 
 /-- Double-gyre Hamiltonian velocity field `u = (-∂_y ψ, ∂_x ψ)ᵀ`. -/
+@[expose]
 noncomputable def doubleGyreVel (A eg ω : ℝ) (p : EuclideanSpace ℝ (Fin 2)) (t : ℝ) :
     EuclideanSpace ℝ (Fin 2) :=
   WithLp.toLp 2 ![
@@ -1091,6 +1102,7 @@ theorem doubleGyreVel_boundary_tangency (A eg ω x y t : ℝ) :
   · simp
 
 /-- Smooth radial cutoff bump equal to `1` on `closedBall 0 3` and supported in `ball 0 4`. -/
+@[expose]
 def dgCutoffBump : ContDiffBump (0 : EuclideanSpace ℝ (Fin 2)) where
   rIn := 3
   rOut := 4
@@ -1099,6 +1111,7 @@ def dgCutoffBump : ContDiffBump (0 : EuclideanSpace ℝ (Fin 2)) where
 
 /-- Smooth compactly-supported cutoff extension of `doubleGyreVel` agreeing with `doubleGyreVel`
 on `closedBall 0 3 ⊇ [0, 2] × [0, 1]`. -/
+@[expose]
 noncomputable def doubleGyreVelTrunc (A eg ω : ℝ) (p : EuclideanSpace ℝ (Fin 2)) (t : ℝ) :
     EuclideanSpace ℝ (Fin 2) :=
   dgCutoffBump p • doubleGyreVel A eg ω p t

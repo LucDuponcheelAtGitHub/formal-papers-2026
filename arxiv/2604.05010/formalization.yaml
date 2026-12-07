@@ -23,6 +23,7 @@ sources:
     url: "https://arxiv.org/abs/2604.05010"
     source_category: "arxiv"
     arxiv: "2604.05010"
+    arxiv_version: "v5"
     submitted_date: "2026-04-25"
     doi: "10.5281/zenodo.19440753"
 

@@ -35,30 +35,31 @@ Lagrange finite element examples on `TruncL2 xMax1` that illustrate statement di
 `arXiv:2604.10613v1` and motivate the explicit hypotheses formalized in
 `SemidiscreteStability.lean` and `FullyDiscreteStability.lean`:
 
-1. **Off-diagonal cross terms in the semidiscrete bilinear expansion** (`Section 3.1`,
-   `\eqref{semi3}`): on $V_h = P_1((0, 1))$ with $\boldsymbol{\alpha} = (1, 1)^\top$
+1. **Off-diagonal cross terms in the semidiscrete bilinear expansion** (Section 3.1,
+   Eq. (10)): on $V_h = P_1((0, 1))$ with $\boldsymbol{\alpha} = (1, 1)^\top$
    ($u_h \equiv 1$), $\Gamma \equiv 1$, and $\beta(x, y, z) = 6 \max(0, y - x)$, the full
    bilinear loss $\mathcal{A}(u_h, u_h; \varphi_0) = 1/2$ differs from the diagonal sum
    $\sum_i \alpha_i^2 \mathcal{A}(\varphi_i, \varphi_i; \varphi_0) = 1/4$, and
    `semidiscreteQuadRHS` differs from $(\mathbf{B} - \mathbf{A})^\top
    \boldsymbol{\alpha}^{\odot 2}$.
 2. **Sign changes of quadratic Lagrange basis functions and zeroth-moment growth**
-   (`Section 3.2`, *Number Preservation*): the quadratic nodal basis function
+   (Section 3.2, *Number Preservation*): the quadratic nodal basis function
    $\psi_0(\xi) = (1 - \xi)(1 - 2\xi)$ satisfies $\psi_0(3/4) = -1/8 < 0$, and for binary
    uniform breakage $\beta(x, y, z) = 2/y$ with $\Gamma(y, z) = y z (y - z)^2$ on $(0, 1)$, the
    sign-changing function $u_h(x) = 1 - 2x \in P_1((0, 1))$ gives
    $\mathcal{B}(u_h, u_h; 1) - \mathcal{A}(u_h, u_h; 1) = -1/180 < 0$, motivating $u_h \ge 0$ a.e.
 3. **Amplitude dependence of step-1 backward Euler / $\mathrm{BDF}2$ stability**
-   (`Section 4.1`, Lemma 4.1): on $P_2((0, 1))$ with $\Gamma \equiv 1$ and
+   (Section 4, Lemma 4.1): on $P_2((0, 1))$ with $\Gamma \equiv 1$ and
    $\beta(x, y, z) = 12 \max(0, y - x)$ ($K = 13$) at $\tau = 10^{-3} < 1/(4K)$, an exact
    step-1 solution with amplitude $M = 5000/21$ satisfies $\|U_h^1\|^2 = \frac{21}{16}\|U_h^0\|^2$
    and $(1 - K \tau)^{-1/2} \|U_h^0\| < \|U_h^1\|$, motivating the bounded-ball factor
    $1 - 2 K R \tau$ in `bdf2_stability_step_one`.
 4. **Parasitic $O(1/\Delta t)$ root without bounded-ball branch selection**
-   (`Section 4.1` & Theorem 4.2): for $\Gamma \equiv 1, \beta \equiv 0$ and $u_{\mathrm{in}} = 0$
-   on $P_1((0, 1))$, the scheme admits both $U_h \equiv 0$ and $U_{\mathrm{par}}^N =
-   -\frac{3}{2\tau}$ ($U_{\mathrm{par}}^n = 0$ for $n < N$), where `bdf2Jacobian` is negative on
-   $(1, 1)^\top$ and $\|U_{\mathrm{par}}^N\|^2 = \frac{9}{4 \tau^2}$ rules out global $O(\tau^2)$
+   (Section 4 & Section 4.1, Theorem 4.2): for $\Gamma \equiv 1, \beta \equiv 0$ and
+   $u_{\mathrm{in}} = 0$ on $P_1((0, 1))$, the scheme admits both $U_h \equiv 0$ and
+   $U_{\mathrm{par}}^N = -\frac{3}{2\tau}$ ($U_{\mathrm{par}}^n = 0$ for $n < N$), where
+   `bdf2Jacobian` is negative on $(1, 1)^\top$ and
+   $\|U_{\mathrm{par}}^N\|^2 = \frac{9}{4 \tau^2}$ rules out global $O(\tau^2)$
    convergence without bounded-ball selection.
 -/
 
@@ -356,6 +357,21 @@ private lemma p1BasisVec_add_eq_const_one :
 theorem truncConstOneL2_mem_P1Submodule : truncConstOneL2 xMax1 ∈ P1Submodule := by
   rw [← p1BasisVec_add_eq_const_one]
   exact P1Submodule.add_mem (Submodule.subset_span ⟨0, rfl⟩) (Submodule.subset_span ⟨1, rfl⟩)
+
+/-- Exact linear-weight identity `p1BasisVec 1 = truncHypervolL2 xMax1 xMax1_nonneg`. -/
+theorem p1BasisVec_one_eq_truncHypervolL2 :
+    p1BasisVec 1 = truncHypervolL2 xMax1 xMax1_nonneg := by
+  apply Lp.ext
+  filter_upwards [coeFn_trunc1DLift (p1NodalPoly 1) (continuous_p1NodalPoly 1),
+    coeFn_truncHypervolL2 xMax1 xMax1_nonneg] with x hx1 hx2
+  dsimp only [p1BasisVec]
+  rw [hx1, p1NodalPoly_one, hx2, hypervolWeight_apply, Fin.prod_univ_one]
+
+/-- Membership of the hypervolume coordinate weight `x ↦ x₀` in `P1Submodule`. -/
+theorem truncHypervolL2_xMax1_mem_P1Submodule :
+    truncHypervolL2 xMax1 xMax1_nonneg ∈ P1Submodule := by
+  rw [← p1BasisVec_one_eq_truncHypervolL2]
+  exact Submodule.subset_span ⟨1, rfl⟩
 
 /-- Nodal points $(0, 1/2, 1)$ of the single-element $P_2$ Lagrange basis on $[0, 1]$. -/
 def p2Node : Fin 3 → ℝ := ![0, 1 / 2, 1]

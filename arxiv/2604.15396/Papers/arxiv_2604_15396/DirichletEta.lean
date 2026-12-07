@@ -452,7 +452,7 @@ private lemma integral_Ioi_cpow_sub_one_div_exp_add_one_one {s : ℂ} (hs : 0 < 
   refine setIntegral_congr_fun measurableSet_Ioi fun t _ ↦ ?_
   simp [g, smul_eq_mul, div_eq_mul_inv]
 
-/-- Mellin transform evaluation (Eq. `(1.1)` of the paper): for $\mathrm{Re} s > 0$ and $x > 0$,
+/-- Mellin transform evaluation (Eq. (1) of the paper): for $\mathrm{Re} s > 0$ and $x > 0$,
 $$\int_0^\infty \frac{t^{s - 1}}{e^{xt} + 1}\,\mathrm{d}t
   = x^{-s}\,\Gamma(s)\,\eta(s).$$ -/
 theorem integral_Ioi_cpow_sub_one_div_exp_add_one {s : ℂ} (hs : 0 < s.re) {x : ℝ} (hx : 0 < x) :

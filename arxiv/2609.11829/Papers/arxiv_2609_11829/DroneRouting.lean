@@ -2,7 +2,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Romain Puech, Joseph Ye, Danique de Moor,
    Ana Trišović, and Dimitris Bertsimas, "WFDroneBench: A Benchmark for Sensor Placement and
-   Drone Routing for Wildfire Detection", arXiv:2609.11829 (v1),
+   Drone Routing for Wildfire Detection", arXiv:2609.11829 (v3),
    https://arxiv.org/abs/2609.11829v1. Original paper copyright (c) 2026 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -20,7 +20,7 @@ import Mathlib.Tactic
 This module formalizes the mixed-integer linear programming (MILP) formulations, structural
 integrality and battery theorems, rolling-horizon execution splicing, partial neighbor-sensing
 and pairwise $\ell_\infty$ dispersion extensions, and constraint-safe stochastic routing baselines
-for multi-drone wildfire surveillance from `arXiv:2609.11829v1` (Section 5.1 and Appendix E.2).
+for multi-drone wildfire surveillance from `arXiv:2609.11829v3` (Section 5.1 and Appendix E.2).
 
 ## Main declarations
 
@@ -60,7 +60,7 @@ for multi-drone wildfire surveillance from `arXiv:2609.11829v1` (Section 5.1 and
 
 ## Source correspondence
 
-- `neurips_2026.tex` (`arXiv:2609.11829v1`):
+- `neurips_2026.tex` (`arXiv:2609.11829v3`):
   - Section 5.1 (`Drone Routing Baselines`, lines 609–620):
     `Papers.arxiv_2609_11829.maxCovRoutingObj`,
     `Papers.arxiv_2609_11829.maxCovRoutingObj_uniform_eq_card_visited`,
@@ -90,7 +90,7 @@ for multi-drone wildfire surveillance from `arXiv:2609.11829v1` (Section 5.1 and
 ## Formalization notes
 
 Two statement discrepancies in the literal transcription of the maximum-coverage drone routing
-constraints in `arXiv:2609.11829v1`, Appendix E.2 (`\label{eq:maxcov}`, lines 1411–1470), are
+constraints in `arXiv:2609.11829v3`, Appendix E.2 (`\label{eq:maxcov}`, lines 1411–1470), are
 documented with concrete counterexamples on `Papers.arxiv_2609_11829.table5Layout` and resolved in
 `Papers.arxiv_2609_11829.IsRepairedMaxCovRouting`:
 

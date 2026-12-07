@@ -2,8 +2,8 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Rupert L. Frank and Paata Ivanisvili,
-   "The sharp constant in the Chang--Marshall inequality", arXiv:2610.15378 (v1),
-   https://arxiv.org/abs/2610.15378v1. Original paper copyright (c) 2026 Rupert L. Frank and
+   "The sharp constant in the Chang--Marshall inequality", arXiv:2610.15378 (v2),
+   https://arxiv.org/abs/2610.15378v2. Original paper copyright (c) 2026 Rupert L. Frank and
    Paata Ivanisvili, licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/),
    provided without warranties (see Section 5 of
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -15,13 +15,13 @@ public import Papers.arxiv_2610_15378.RadialMonotonicity
 import Mathlib.Analysis.MeanInequalitiesPow
 
 /-!
-# The Sharp Chang--Marshall Inequality and Andreev--Matheson Extremizers (`arXiv:2610.15378v1`)
+# The Sharp Chang--Marshall Inequality and Andreev--Matheson Extremizers (`arXiv:2610.15378v2`)
 
 Establishes the sharp Chang--Marshall inequality with vanishing-order refinement, its complete
 monomial equality characterization, the sharp constant $e$ in the classical Chang--Marshall
 inequality, and the resolution of the Andreev--Matheson global maximization problem on the unit
 disk `Metric.ball (0 : ℂ) 1`, formalizing Rupert L. Frank and Paata Ivanisvili, *The sharp
-constant in the Chang--Marshall inequality* (`arXiv:2610.15378v1`).
+constant in the Chang--Marshall inequality* (`arXiv:2610.15378v2`).
 
 ## Main declarations
 
@@ -64,7 +64,7 @@ constant in the Chang--Marshall inequality* (`arXiv:2610.15378v1`).
 
 ## Source correspondence
 
-* `main__CM_.tex` (`arXiv:2610.15378v1`):
+* `main__CM_.tex` (`arXiv:2610.15378v2`):
   - Section 4 (`\label{sec:bound}`, `\eqref{eq:fatou}`, lines 366--370):
     `Complex.ae_tendsto_normalizedRadialDilation_nhdsLT_one`,
     `Complex.changMarshallLIntegral_le_normalizedRadialDilation_of_dirichletEnergy_eq_one`,

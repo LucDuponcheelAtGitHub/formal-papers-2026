@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Athanasios Hadjidimoulas, Tirthak Patel,
    Anastasios Kyrillidis, "Identity-Paired Progressive Depth Training: When Trainability
-   Persists Beyond Expressibility", arXiv:2607.16800 (v1), https://arxiv.org/abs/2607.16800.
+   Persists Beyond Expressibility", arXiv:2607.16800 (v2), https://arxiv.org/abs/2607.16800.
    Original paper copyright (c) 2026 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -38,7 +38,7 @@ Hessian invertibility and inverse spectral-norm bounds, Hilbert-space second-ord
 optimality with local quadratic growth, the complete five-step Implicit Function Theorem
 continuation proof (with global continuous-curve uniqueness, initial velocity formula, Weyl Hessian
 persistence, and strict local optimality), and linear parameter-slice SE energy functionals from
-Section 4.2 and Appendix B.3 of Hadjidimoulas, Patel, and Kyrillidis (`arXiv:2607.16800v1`).
+Section 4.2 and Appendix B.3 of Hadjidimoulas, Patel, and Kyrillidis (`arXiv:2607.16800v2`).
 
 ## Main declarations
 
@@ -60,7 +60,7 @@ Section 4.2 and Appendix B.3 of Hadjidimoulas, Patel, and Kyrillidis (`arXiv:260
 
 ## Source correspondence
 
-Read against `IP-PDT_new.tex` (`arXiv:2607.16800v1`):
+Read against `IP-PDT_new.tex` (`arXiv:2607.16800v2`):
 
 * Section 4.2 Assumption 4.6 (`1519-1524`, ) and Appendix B.3 Step 1
   (`3339-3367`, , ):

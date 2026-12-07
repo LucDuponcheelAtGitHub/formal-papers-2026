@@ -20,7 +20,7 @@ import Mathlib.Tactic.Ring
 /-!
 # Generating-Tree Bijection and Bivariate Kernel Recurrence for `I_n(101, 201)`
 
-Formalization of Section 5.2 of `arXiv:2608.24476v1`:
+Formalization of Section 5.2 of `arXiv:2608.24476v2`:
 
 1. **Generating-tree child bijection** (`semiBaxterChildEquiv`): for every `n ≥ 1`, each
    `σ ∈ I_{n,1}` with extension parameters `(p, q) = (semiBaxterP σ, semiBaxterQ σ)` produces

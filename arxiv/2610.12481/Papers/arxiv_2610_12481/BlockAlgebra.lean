@@ -3,7 +3,7 @@ module
 Adapted (AI-generated Lean 4 formalization) from: Ivan Kaygorodov, Abror Khudoyberdiyev, Zarina
 Shermatova,
 "Quasi-derivations of Block Lie algebras $\mathcal{B}(q)$",
-arXiv:2610.12481 (v1), https://arxiv.org/abs/2610.12481.
+arXiv:2610.12481 (v2), https://arxiv.org/abs/2610.12481.
 Original paper copyright (c) 2026 the author(s), licensed under CC0 1.0
 (https://creativecommons.org/publicdomain/zero/1.0/), provided without warranties
 (see https://creativecommons.org/publicdomain/zero/1.0/legalcode).
@@ -24,7 +24,7 @@ import Mathlib.Tactic.Ring
 /-!
 # Block Lie Algebras $\mathcal{B}(q)$, Center, Standard Endomorphisms, and Proposition 6
 
-This module formalizes Subsection 1.2 of `arXiv:2610.12481v1` (`QdBq.tex:154-205`):
+This module formalizes Subsection 1.2 of `arXiv:2610.12481v2` (`QdBq.tex:154-205`):
 
 1. **The Block Lie algebra $\mathcal{B}_R(q)$ (`BlockLie R q`)**:
    Recalled from `PaperLib.Algebra.Lie.BlockAlgebra` (`LieAlgebra.Block R q`) over any
@@ -74,7 +74,7 @@ This module formalizes Subsection 1.2 of `arXiv:2610.12481v1` (`QdBq.tex:154-205
 
 ## Source correspondence
 
-* `QdBq.tex` (`arXiv:2610.12481v1`):
+* `QdBq.tex` (`arXiv:2610.12481v2`):
   - Block Lie algebra, Equation (2), & isomorphism $\mathcal{B}(q) \cong \mathcal{B}(-q)$
     (`QdBq.tex:155-160`): `BlockLie`, `basisL`, `lie_basisL`, `blockNegLieEquiv`.
   - Proposition 5 (`QdBq.tex:161-187`, center, $\mathrm{Ann}^Q$, maps $D_1$--$D_5$, $g_{d,k}$, and

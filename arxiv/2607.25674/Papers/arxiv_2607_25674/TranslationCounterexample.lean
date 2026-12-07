@@ -1,7 +1,7 @@
 module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Damian Siejwa, "Closure operators on
-   semilattice-ordered semigroups and spectrality of induced operations", arXiv:2607.25674 (v1),
+   semilattice-ordered semigroups and spectrality of induced operations", arXiv:2607.25674 (v2),
    https://arxiv.org/abs/2607.25674. Original paper copyright (c) 2026 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -19,7 +19,7 @@ import Mathlib.Data.Fintype.Pigeonhole
 This module completes Section 6, Example 6.3
 (`\label{separate_spectrality_does_not_imply_joint}`, `main.tex:747-767`) of Damian Siejwa,
 *Closure operators on semilattice-ordered semigroups and spectrality of induced operations*
-(`arXiv:2607.25674v1`):
+(`arXiv:2607.25674v2`):
 
 1. Finite generating sets `genSetMz z y` of cardinality at most `2` for the upsets
    `M_z(y) = {x ∈ E | z ≤ μ(x, y)}` (`card_genSetMz_le_two`, `le_muE_iff_exists_genSetMz`,
@@ -44,7 +44,7 @@ This module completes Section 6, Example 6.3
 
 ## Source correspondence
 
-- `main.tex` (`arXiv:2607.25674v1`), Section 6, Example 6.3
+- `main.tex` (`arXiv:2607.25674v2`), Section 6, Example 6.3
   (`\label{separate_spectrality_does_not_imply_joint}`, `\label{claimed_equivalence}`,
   `\label{finite_criterion_for_joint_spectrality}`, `main.tex:747-767`):
   - Upset generation (`\label{claimed_equivalence}`, `main.tex:747-760`): `genSetMz`,

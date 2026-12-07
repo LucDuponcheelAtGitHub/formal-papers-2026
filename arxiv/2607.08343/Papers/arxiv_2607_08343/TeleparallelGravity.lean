@@ -4,7 +4,7 @@ Source paper attribution (adapted work):
 Adapted (AI-generated Lean 4 formalization) from:
   Alexandre Landry,
   "Chaplygin and Polytropic Kantowski--Sachs Solutions in Teleparallel F(T) Gravity",
-  arXiv:2607.08343 (v1), https://arxiv.org/abs/2607.08343v1.
+  arXiv:2607.08343 (v2), https://arxiv.org/abs/2607.08343v2.
 Original paper copyright (c) 2026 the author(s), licensed under
 Creative Commons Attribution 4.0 International (CC BY 4.0)
 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
@@ -22,8 +22,8 @@ import Mathlib.Analysis.Calculus.Deriv.Add
 /-!
 # Covariant Teleparallel `F(T)` Gravity Framework
 
-This module formalizes Subsection 2.1 (`\label{action}`–`\label{AFE}`, Eqs. (2)–(8)) of
-`arXiv:2607.08343v1`, defining the covariant coframe–spin-connection geometry, torsion tensor,
+This module formalizes Subsection 2.1 (Eqs. (2)–(8)) of
+`arXiv:2607.08343v2`, defining the covariant coframe–spin-connection geometry, torsion tensor,
 teleparallel contortion and superpotential, torsion scalar contraction, covariant field equations,
 symmetric and antisymmetric splits, and the Teleparallel Equivalent of General Relativity (TEGR)
 limit `F(T) = T + c₀`.
@@ -47,17 +47,36 @@ limit `F(T) = T + c₀`.
 
 ## Source correspondence
 
-* `\label{sect2}` (Subsection 2.1, Eqs. (2)--(8)):
+* Section 2 (Subsection 2.1, Eqs. (2)--(8)):
   - Eq. (2): `etaMatrix`, `spacetimeMetric`, `spacetimeMetric_diagonal`.
-  - `\label{action}` (Eq. (3)): `teleparallelActionIntegrand`.
+  - Eq. (3) (`chaplygin_polytropic_KS_FTvarxiv.tex:296-299`): `teleparallelActionIntegrand`.
   - Flat spin connection (`R^a_{bμν}(ω) = 0`) & Eq. (4): `spinConnCurvature`,
     `spinConnCurvature_zero`, `torsionTensor`, `torsionTensor_swap`.
-  - Eq. (5) & superpotential: `torsionCoord`, `torsionTraceVec`, `teleparallelContortion`,
-    `teleparallelSuperpotential`, `torsionScalarContraction`.
-  - `\label{generalFE}`, `\label{AFE}` (Eqs. (6)--(8)): `covariantFieldRHS`,
+  - Eq. (5) (`chaplygin_polytropic_KS_FTvarxiv.tex:309-312`) & superpotential: `torsionCoord`,
+    `torsionTraceVec`, `teleparallelContortion`, `teleparallelSuperpotential`,
+    `torsionScalarContraction`.
+  - Eqs. (6)--(8) (`chaplygin_polytropic_KS_FTvarxiv.tex:318-334`): `covariantFieldRHS`,
     `loweredSuperpotential`, `symSuperpotential`, `antisymSuperpotential`, `symFieldRHS`,
     `antisymFieldLHS`, `tegrLagrangian`, `covariantFieldRHS_tegrLagrangian`,
     `symFieldRHS_tegrLagrangian`, `antisymFieldLHS_tegrLagrangian`.
+
+## Formalization Notes
+
+* **Superpotential normalization and torsion scalar sign (Eq. (5) vs. Eq. (14))**:
+  `teleparallelCoordSuperpotential` defines the unhalved Krššák--Saridakis superpotential
+  `S_ρ^{μν} = K^{μν}_ρ + δ^μ_ρ T^ν - δ^ν_ρ T^μ` (`2 S_AP` in Aldrovandi--Pereira normalization).
+  Together with the `(+,-,-,-)` signature and the positive-torsion sign convention `T = -T_cov`
+  of Eq. (14), `torsionScalarContraction_ksCoframe` in `KantowskiSachsGeometry.lean` gives
+  `-(1 / 2) * torsionScalarContraction = T` rather than `+torsionScalarContraction = T`.
+* **Covariant and symmetric field equation conventions (Eqs. (6)--(7) vs. Eqs. (16)--(18))**:
+  `covariantFieldRHS` adopts the Krššák--Saridakis (2016) index order and spin-connection sign
+  `-F_T T^b_{ν a} S_b^{νμ} + F_T ω^b_{a ν} S_b^{νμ}` (vs. `-F_T T^b_{a ν} S_b^{νμ} -
+  F_T ω^b_{a ν} S_b^{νμ}` in printed Eq. (6), `chaplygin_polytropic_KS_FTvarxiv.tex:323-324`),
+  required for the Kantowski--Sachs spin-connection cancellations in `covariantFieldRHS_ksCoframe`.
+  `symFieldRHS` uses `-(η_{ab} / 2) (F - T F_T)` (vs. `+(η_{ab} / 2) (F - T F_T)` in printed
+  Eq. (7), `chaplygin_polytropic_KS_FTvarxiv.tex:329-330`) under `T = -T_cov` and
+  `F(T) = -F_cov(-T)` so that `symFieldRHS_ksCoframe` matches Eqs. (16)--(18) directly. See
+  `README.md#formalization-notes`.
 -/
 
 public section
@@ -288,8 +307,11 @@ theorem teleparallelContortion_def (h hInv : Matrix (Fin 4) (Fin 4) ℝ)
             torsionLower (spacetimeMetric h) hInv T α β ρ +
             torsionLower (spacetimeMetric h) hInv T ρ α β) := by rfl
 
-/-- Standard teleparallel superpotential components `S_ρ^{μν}` in coordinate indices:
-`S_ρ^{μν} = K^{μν}_ρ + δ^μ_ρ ∑_α g^{να} T_α - δ^ν_ρ ∑_α g^{μα} T_α`. -/
+/-- Standard Krššák--Saridakis teleparallel superpotential components `S_ρ^{μν}` in coordinate
+indices: `S_ρ^{μν} = K^{μν}_ρ + δ^μ_ρ ∑_α g^{να} T_α - δ^ν_ρ ∑_α g^{μα} T_α` (unhalved, i.e.,
+`2 S_AP` relative to the Aldrovandi--Pereira superpotential so
+`T_cov = (1 / 2) S_a^{μν} T^a_{μν} = -T_KS`; see `torsionScalarContraction_ksCoframe` for the
+reconciliation with Eq. (5) and Eq. (14)). -/
 noncomputable def teleparallelCoordSuperpotential (h hInv : Matrix (Fin 4) (Fin 4) ℝ)
     (T : Fin 4 → Fin 4 → Fin 4 → ℝ) (ρ μ ν : Fin 4) : ℝ :=
   let gInv := inverseSpacetimeMetric hInv
@@ -320,7 +342,8 @@ theorem teleparallelSuperpotential_def (h hInv : Matrix (Fin 4) (Fin 4) ℝ)
       ∑ ρ : Fin 4, hInv ρ a * teleparallelCoordSuperpotential h hInv T ρ μ ν := by rfl
 
 /-- The torsion scalar contraction `∑_{a,μ,ν} S_a^{μν} T^a_{μν}` formed from a superpotential
-`S` and torsion tensor `T`. -/
+`S` and torsion tensor `T` (Eq. (5); with the unhalved `teleparallelCoordSuperpotential` and the
+Section 2.2 positive-`T` sign of Eq. (14), `-(1 / 2)` times this contraction equals `T`). -/
 def torsionScalarContraction (S T : Fin 4 → Fin 4 → Fin 4 → ℝ) : ℝ :=
   ∑ a : Fin 4, ∑ μ : Fin 4, ∑ ν : Fin 4, S a μ ν * T a μ ν
 
@@ -340,7 +363,9 @@ theorem torsionScalarContraction_zero_right (S : Fin 4 → Fin 4 → Fin 4 → �
 /-- Right-hand side of the covariant `F(T)` field equation in the Krššák–Saridakis convention:
 `h⁻¹ F_T ∂_ν(h S_a^{μν}) + F_{TT} S_a^{μν} ∂_ν T + (F/2) h_a^μ - F_T T^b_{ν a} S_b^{νμ}`
 `+ F_T ω^b_{a ν} S_b^{νμ}`, where `hInv μ a = h_a^μ`, `divHS a μ = ∑_ν ∂_ν(h S_a^{μν})`,
-and `T^b_{ν a} = ∑_α h_a^α T^b_{ν α}`. -/
+and `T^b_{ν a} = ∑_α h_a^α T^b_{ν α}` (reconciling the printed `-F_T T^b_{a ν}` and
+`-F_T ω^b_{a ν}` signs in Eq. (6) with the Krššák--Saridakis covariant equations needed for
+`covariantFieldRHS_ksCoframe`). -/
 noncomputable def covariantFieldRHS (F : ℝ → ℝ) (T : ℝ) (dT : Fin 4 → ℝ) (hDet : ℝ)
     (hInv : Matrix (Fin 4) (Fin 4) ℝ) (divHS : Fin 4 → Fin 4 → ℝ)
     (S torsion ω : Fin 4 → Fin 4 → Fin 4 → ℝ) (μ a : Fin 4) : ℝ :=

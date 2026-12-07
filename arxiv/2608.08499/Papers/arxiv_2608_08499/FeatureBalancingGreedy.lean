@@ -11,12 +11,13 @@ module
 -/
 
 public import Papers.arxiv_2608_08499.Defs
-public import Mathlib.Data.Fin.Tuple.Sort
 
 import Mathlib.Analysis.Real.Sqrt
+import Mathlib.Data.Fin.Tuple.Sort
 import Mathlib.Tactic.FieldSimp
 import Mathlib.Tactic.Linarith
 import Mathlib.Tactic.Ring
+import TauCeti.Analysis.Matrix.GramFactorization
 
 /-!
 # Max-$k$-Cut via Node Features: Greedy Feature Balancing and Rank-1 Bounds
@@ -249,81 +250,37 @@ theorem signlessLaplacianFeature_isFeatureRep {V : Type*} [Fintype V]
   classical
   intro i j hij
   let e := Fintype.equivFin (V × V)
+  let g : V → V → V → ℝ := fun u a b ↦
+    if a ≠ b ∧ (u = a ∨ u = b) then Real.sqrt (W.toMatrix a b / 2) else 0
   have hinner : inner ℝ (signlessLaplacianFeature W i) (signlessLaplacianFeature W j) =
-      ∑ ab : V × V,
-        (if ab.1 ≠ ab.2 ∧ (i = ab.1 ∨ i = ab.2) then
-          Real.sqrt (W.toMatrix ab.1 ab.2 / 2) else 0) *
-        (if ab.1 ≠ ab.2 ∧ (j = ab.1 ∨ j = ab.2) then
-          Real.sqrt (W.toMatrix ab.1 ab.2 / 2) else 0) := by
+      ∑ ab : V × V, g i ab.1 ab.2 * g j ab.1 ab.2 := by
     rw [PiLp.inner_apply]
     simp only [signlessLaplacianFeature, WithLp.ofLp_toLp, RCLike.inner_apply, conj_trivial,
       mul_comm]
-    convert Equiv.sum_comp e.symm (fun ab : V × V ↦
-      (if ab.1 ≠ ab.2 ∧ (i = ab.1 ∨ i = ab.2) then Real.sqrt (W.toMatrix ab.1 ab.2 / 2) else 0) *
-      (if ab.1 ≠ ab.2 ∧ (j = ab.1 ∨ j = ab.2) then Real.sqrt (W.toMatrix ab.1 ab.2 / 2) else 0))
-  rw [hinner, Fintype.sum_prod_type]
-  have hsplit_i :
-      (∑ a : V, ∑ b : V,
-        (if a ≠ b ∧ (i = a ∨ i = b) then Real.sqrt (W.toMatrix a b / 2) else 0) *
-        (if a ≠ b ∧ (j = a ∨ j = b) then Real.sqrt (W.toMatrix a b / 2) else 0)) =
-      (∑ b : V,
-        (if i ≠ b ∧ (i = i ∨ i = b) then Real.sqrt (W.toMatrix i b / 2) else 0) *
-        (if i ≠ b ∧ (j = i ∨ j = b) then Real.sqrt (W.toMatrix i b / 2) else 0)) +
-      ∑ a ∈ Finset.univ.erase i, ∑ b : V,
-        (if a ≠ b ∧ (i = a ∨ i = b) then Real.sqrt (W.toMatrix a b / 2) else 0) *
-        (if a ≠ b ∧ (j = a ∨ j = b) then Real.sqrt (W.toMatrix a b / 2) else 0) :=
-    (Finset.add_sum_erase (M := ℝ) Finset.univ _ (Finset.mem_univ i)).symm
-  have hsplit_j :
-      (∑ a ∈ Finset.univ.erase i, ∑ b : V,
-        (if a ≠ b ∧ (i = a ∨ i = b) then Real.sqrt (W.toMatrix a b / 2) else 0) *
-        (if a ≠ b ∧ (j = a ∨ j = b) then Real.sqrt (W.toMatrix a b / 2) else 0)) =
-      (∑ b : V,
-        (if j ≠ b ∧ (i = j ∨ i = b) then Real.sqrt (W.toMatrix j b / 2) else 0) *
-        (if j ≠ b ∧ (j = j ∨ j = b) then Real.sqrt (W.toMatrix j b / 2) else 0)) +
-      ∑ a ∈ (Finset.univ.erase i).erase j, ∑ b : V,
-        (if a ≠ b ∧ (i = a ∨ i = b) then Real.sqrt (W.toMatrix a b / 2) else 0) *
-        (if a ≠ b ∧ (j = a ∨ j = b) then Real.sqrt (W.toMatrix a b / 2) else 0) :=
-    (Finset.add_sum_erase (M := ℝ) (Finset.univ.erase i) _
-      (Finset.mem_erase.mpr ⟨hij.symm, Finset.mem_univ j⟩)).symm
-  rw [hsplit_i, hsplit_j]
-  have hrow_i : (∑ b : V,
-      (if i ≠ b ∧ (i = i ∨ i = b) then Real.sqrt (W.toMatrix i b / 2) else 0) *
-      (if i ≠ b ∧ (j = i ∨ j = b) then Real.sqrt (W.toMatrix i b / 2) else 0)) =
-      W.toMatrix i j / 2 := by
+    convert Equiv.sum_comp e.symm (fun ab : V × V ↦ g i ab.1 ab.2 * g j ab.1 ab.2)
+  rw [hinner, Fintype.sum_prod_type,
+    ← Finset.add_sum_erase (M := ℝ) Finset.univ _ (Finset.mem_univ i),
+    ← Finset.add_sum_erase (M := ℝ) (Finset.univ.erase i) _
+      (Finset.mem_erase.mpr ⟨hij.symm, Finset.mem_univ j⟩)]
+  have hrow_i : (∑ b : V, g i i b * g j i b) = W.toMatrix i j / 2 := by
     rw [Finset.sum_eq_single j]
-    · have hsq : Real.sqrt (W.toMatrix i j / 2) * Real.sqrt (W.toMatrix i j / 2) =
-          W.toMatrix i j / 2 := Real.mul_self_sqrt (by linarith [hnonneg i j hij])
-      simpa [hij, hij.symm] using hsq
-    · intro b _ hbj
-      by_cases hji : j = i
-      · exact False.elim (hij hji.symm)
-      · simp [hbj.symm, hji]
-    · intro hj
-      exact False.elim (hj (Finset.mem_univ j))
-  have hrow_j : (∑ b : V,
-      (if j ≠ b ∧ (i = j ∨ i = b) then Real.sqrt (W.toMatrix j b / 2) else 0) *
-      (if j ≠ b ∧ (j = j ∨ j = b) then Real.sqrt (W.toMatrix j b / 2) else 0)) =
-      W.toMatrix j i / 2 := by
+    · simpa [g, hij, hij.symm] using
+        Real.mul_self_sqrt (div_nonneg (hnonneg i j hij) zero_le_two)
+    · intro b _ hbj; simp [g, hbj.symm, hij.symm]
+    · intro hj; exact False.elim (hj (Finset.mem_univ j))
+  have hrow_j : (∑ b : V, g i j b * g j j b) = W.toMatrix j i / 2 := by
     rw [Finset.sum_eq_single i]
-    · have hsq : Real.sqrt (W.toMatrix j i / 2) * Real.sqrt (W.toMatrix j i / 2) =
-          W.toMatrix j i / 2 := Real.mul_self_sqrt (by linarith [hnonneg j i hij.symm])
-      simpa [hij, hij.symm] using hsq
-    · intro b _ hbi
-      simp [hbi.symm, hij]
-    · intro hi
-      exact False.elim (hi (Finset.mem_univ i))
-  have hrest : (∑ a ∈ (Finset.univ.erase i).erase j, ∑ b : V,
-      (if a ≠ b ∧ (i = a ∨ i = b) then Real.sqrt (W.toMatrix a b / 2) else 0) *
-      (if a ≠ b ∧ (j = a ∨ j = b) then Real.sqrt (W.toMatrix a b / 2) else 0)) = 0 := by
+    · simpa [g, hij, hij.symm] using
+        Real.mul_self_sqrt (div_nonneg (hnonneg j i hij.symm) zero_le_two)
+    · intro b _ hbi; simp [g, hbi.symm, hij]
+    · intro hi; exact False.elim (hi (Finset.mem_univ i))
+  have hrest : (∑ a ∈ (Finset.univ.erase i).erase j, ∑ b : V, g i a b * g j a b) = 0 := by
     refine Finset.sum_eq_zero fun a ha ↦ Finset.sum_eq_zero fun b _ ↦ ?_
     have haj : a ≠ j := (Finset.mem_erase.mp ha).1
     have hai : a ≠ i := (Finset.mem_erase.mp (Finset.mem_erase.mp ha).2).1
     by_cases hib : i = b
-    · subst hib
-      by_cases hjb : j = i
-      · exact False.elim (hij hjb.symm)
-      · simp [haj.symm, hjb]
-    · simp [hai.symm, hib]
+    · subst hib; simp [g, haj.symm, hij.symm]
+    · simp [g, hai.symm, hib]
   rw [hrow_i, hrow_j, hrest, W.toMatrix_apply_comm j i]
   ring
 
@@ -339,72 +296,88 @@ theorem featureGram_signlessLaplacianFeature {V : Type*} [Fintype V]
   · subst hij
     simp only [↓reduceIte, hW i, add_zero]
     let e := Fintype.equivFin (V × V)
+    let g : V → V → ℝ := fun a b ↦
+      if a ≠ b ∧ (i = a ∨ i = b) then Real.sqrt (W.toMatrix a b / 2) else 0
     have hself : inner ℝ (signlessLaplacianFeature W i) (signlessLaplacianFeature W i) =
-        ∑ ab : V × V,
-          (if ab.1 ≠ ab.2 ∧ (i = ab.1 ∨ i = ab.2) then
-            Real.sqrt (W.toMatrix ab.1 ab.2 / 2) else 0) ^ 2 := by
+        ∑ ab : V × V, (g ab.1 ab.2) ^ 2 := by
       rw [PiLp.inner_apply]
       simp only [signlessLaplacianFeature, WithLp.ofLp_toLp, RCLike.inner_apply, conj_trivial, ← sq]
-      convert Equiv.sum_comp e.symm (fun ab : V × V ↦
-        (if ab.1 ≠ ab.2 ∧ (i = ab.1 ∨ i = ab.2) then
-          Real.sqrt (W.toMatrix ab.1 ab.2 / 2) else 0) ^ 2)
-    rw [hself, Fintype.sum_prod_type]
-    have hsplit_self :
-        (∑ a : V, ∑ b : V,
-          (if a ≠ b ∧ (i = a ∨ i = b) then
-            Real.sqrt (W.toMatrix a b / 2) else 0) ^ 2) =
-        (∑ b : V,
-          (if i ≠ b ∧ (i = i ∨ i = b) then
-            Real.sqrt (W.toMatrix i b / 2) else 0) ^ 2) +
-        ∑ a ∈ Finset.univ.erase i, ∑ b : V,
-          (if a ≠ b ∧ (i = a ∨ i = b) then
-            Real.sqrt (W.toMatrix a b / 2) else 0) ^ 2 :=
-      (Finset.add_sum_erase (M := ℝ) Finset.univ _ (Finset.mem_univ i)).symm
-    have hdiag_term : (∑ b : V,
-        (if i ≠ b ∧ (i = i ∨ i = b) then Real.sqrt (W.toMatrix i b / 2) else 0) ^ 2) =
-        ∑ b : V, W.toMatrix i b / 2 := by
+      convert Equiv.sum_comp e.symm (fun ab : V × V ↦ (g ab.1 ab.2) ^ 2)
+    rw [hself, Fintype.sum_prod_type,
+      ← Finset.add_sum_erase (M := ℝ) Finset.univ _ (Finset.mem_univ i)]
+    have hdiag_term : (∑ b : V, (g i b) ^ 2) = ∑ b : V, W.toMatrix i b / 2 := by
       refine Finset.sum_congr rfl fun b _ ↦ ?_
       by_cases hib : i = b
-      · subst hib
-        simp [hW i]
-      · have hsq : Real.sqrt (W.toMatrix i b / 2) ^ 2 = W.toMatrix i b / 2 :=
-          Real.sq_sqrt (by linarith [hnonneg i b hib])
-        simpa [hib] using hsq
-    have hoff_term : (∑ a ∈ Finset.univ.erase i, ∑ b : V,
-        (if a ≠ b ∧ (i = a ∨ i = b) then Real.sqrt (W.toMatrix a b / 2) else 0) ^ 2) =
+      · subst hib; simp [g, hW i]
+      · simpa [g, hib] using Real.sq_sqrt (div_nonneg (hnonneg i b hib) zero_le_two)
+    have hoff_term : (∑ a ∈ Finset.univ.erase i, ∑ b : V, (g a b) ^ 2) =
         ∑ a ∈ Finset.univ.erase i, W.toMatrix a i / 2 := by
       refine Finset.sum_congr rfl fun a ha ↦ ?_
       have hai : a ≠ i := (Finset.mem_erase.mp ha).1
       rw [Finset.sum_eq_single i]
-      · have hsq : Real.sqrt (W.toMatrix a i / 2) ^ 2 = W.toMatrix a i / 2 :=
-          Real.sq_sqrt (by linarith [hnonneg a i hai])
-        simpa [hai, hai.symm] using hsq
-      · intro b _ hbi
-        simp [hai.symm, Ne.symm hbi]
-      · intro hi
-        exact False.elim (hi (Finset.mem_univ i))
-    rw [hsplit_self, hdiag_term, hoff_term,
+      · simpa [g, hai, hai.symm] using Real.sq_sqrt (div_nonneg (hnonneg a i hai) zero_le_two)
+      · intro b _ hbi; simp [g, hai.symm, Ne.symm hbi]
+      · intro hi; exact False.elim (hi (Finset.mem_univ i))
+    rw [hdiag_term, hoff_term,
       ← Finset.add_sum_erase (M := ℝ) Finset.univ (fun b : V ↦ W.toMatrix i b / 2)
         (Finset.mem_univ i),
       ← Finset.add_sum_erase (M := ℝ) Finset.univ (fun b : V ↦ W.toMatrix i b)
         (Finset.mem_univ i),
       hW i, zero_div, zero_add, zero_add, ← Finset.sum_add_distrib]
     refine Finset.sum_congr rfl fun a _ ↦ ?_
-    rw [W.toMatrix_apply_comm a i]
-    ring
+    rw [W.toMatrix_apply_comm a i]; ring
   · simp only [hij, ↓reduceIte, zero_add]
     exact (signlessLaplacianFeature_isFeatureRep hnonneg i j hij).symm
 
-/-- Every non-negatively weighted graph admits a finite-dimensional feature representation
-realizing the signless Laplacian factorization $Q = \mathrm{Diag}(d) + W = F^\top F$. -/
+private lemma posSemidef_toMatrix_featureGram_local {V : Type*} [Finite V] {r : ℕ}
+    (f : V → EuclideanSpace ℝ (Fin r)) : (featureGram f).toMatrix.PosSemidef := by
+  let _ := Fintype.ofFinite V
+  have hsum : (featureGram f).toMatrix =
+      ∑ p : Fin r,
+        (Matrix.SymmFrobenius.outerSelf (WithLp.toLp 2 (fun i : V ↦ f i p))).toMatrix := by
+    ext i j
+    rw [toMatrix_featureGram_apply, PiLp.inner_apply, Matrix.sum_apply]
+    refine Finset.sum_congr rfl fun p _ ↦ ?_
+    simp [Matrix.SymmFrobenius.toMatrix_outerSelf_apply, RCLike.inner_apply, mul_comm]
+  rw [hsum]
+  exact Finset.sum_induction _ (fun A : Matrix V V ℝ ↦ A.PosSemidef)
+    (fun _ _ hA hB ↦ hA.add hB) Matrix.PosSemidef.zero
+    fun p _ ↦ Matrix.SymmFrobenius.posSemidef_toMatrix_outerSelf _
+
+/-- Every non-negatively weighted graph admits a feature representation of dimension
+$r = \mathrm{rank}(Q) \le |V|$ realizing the signless Laplacian factorization
+$Q = \mathrm{Diag}(d) + W = F^\top F \succeq 0$ (`main.tex:791--795`, Remark 10). -/
 theorem signlessLaplacian_exists_featureRep {V : Type*} [Fintype V]
     {W : Matrix.SymmFrobenius V} (hW : IsWeightedGraphMatrix W)
     (hnonneg : ∀ i j : V, i ≠ j → 0 ≤ W.toMatrix i j) :
-    ∃ (r : ℕ) (f : V → EuclideanSpace ℝ (Fin r)),
-      IsFeatureRep W f ∧ featureGram f = diagMatrix (fun i ↦ ∑ j : V, W.toMatrix i j) + W :=
-  ⟨Fintype.card (V × V), signlessLaplacianFeature W,
-    signlessLaplacianFeature_isFeatureRep hnonneg,
-    featureGram_signlessLaplacianFeature hW hnonneg⟩
+    let Q := diagMatrix (fun i ↦ ∑ j : V, W.toMatrix i j) + W
+    Q.toMatrix.PosSemidef ∧ Q.toMatrix.rank ≤ Fintype.card V ∧
+      ∃ f : V → EuclideanSpace ℝ (Fin Q.toMatrix.rank),
+        IsFeatureRep W f ∧ featureGram f = Q := by
+  intro Q
+  have hQ_eq : Q = featureGram (signlessLaplacianFeature W) :=
+    (featureGram_signlessLaplacianFeature hW hnonneg).symm
+  have hQ_psd : Q.toMatrix.PosSemidef := by
+    rw [hQ_eq]
+    exact posSemidef_toMatrix_featureGram_local (signlessLaplacianFeature W)
+  have hQ_rank : Q.toMatrix.rank ≤ Fintype.card V := Q.toMatrix.rank_le_card_width
+  obtain ⟨Fmat, hFmat⟩ :=
+    hQ_psd.exists_eq_conjTranspose_mul_self_of_rank_le (m := Fin Q.toMatrix.rank)
+      (by simp)
+  let f : V → EuclideanSpace ℝ (Fin Q.toMatrix.rank) := fun i ↦ WithLp.toLp 2 (fun p ↦ Fmat p i)
+  have hf_gram : featureGram f = Q := by
+    ext i j
+    rw [toMatrix_featureGram_apply, PiLp.inner_apply]
+    have hFij : Q.toMatrix i j = (Fmat.conjTranspose * Fmat) i j := congrFun₂ hFmat i j
+    rw [hFij, Matrix.mul_apply]
+    refine Finset.sum_congr rfl fun p _ ↦ ?_
+    simp [f, Matrix.conjTranspose_apply, RCLike.inner_apply, mul_comm]
+  have hf_rep : IsFeatureRep W f := by
+    intro i j hij
+    have h := congrFun₂ (congrArg Matrix.SymmFrobenius.toMatrix hf_gram) i j
+    rw [toMatrix_featureGram_apply] at h
+    simpa [Q, hij] using h.symm
+  exact ⟨hQ_psd, hQ_rank, f, hf_rep, hf_gram⟩
 
 end SignlessLaplacian
 

@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Junda Ying, Zhiwei Zeng, Peijie Zhou, Lei
-   Zhang, "Dynamic Generalized Gromov-Wasserstein Optimal Transport", arXiv:2609.20008 (v1),
+   Zhang, "Dynamic Generalized Gromov-Wasserstein Optimal Transport", arXiv:2609.20008 (v2),
    https://arxiv.org/abs/2609.20008. Original paper copyright (c) 2026 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -26,7 +26,7 @@ import TauCeti.Analysis.SpecialFunctions.Complex.Arg
 
 This module completes Proposition 4.3 (`\label{prop:RK path}`) and Appendix A.3
 (`\label{pf:RK path}`) of Junda Ying, Zhiwei Zeng, Peijie Zhou, and Lei Zhang,
-*Dynamic Generalized Gromov-Wasserstein Optimal Transport* (`arXiv:2609.20008v1`), under standard
+*Dynamic Generalized Gromov-Wasserstein Optimal Transport* (`arXiv:2609.20008v2`), under standard
 Lean axioms: global slit-plane regularity of the analytic polar trajectory, explicit
 construction and joint measurability of the optimal travelling pair family, exact evaluation of
 `realPathAction` and `pathAction` as `rkAnalyticPathAction`, and Theorem 4.1 equivalence

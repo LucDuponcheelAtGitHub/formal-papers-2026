@@ -1,19 +1,22 @@
-# Lean 4 Formalization of `arXiv:2601.12383` (`PD-QN`)
+# Lean 4 Formalization of `arXiv:2601.12383v1` (`PD-QN`)
 
-This folder formalizes **the definitions, preliminary geometry, bounded-domain results, and full-sequence convergence under `(i)`–`(iii)`**, together with **formal counterexamples under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`)** for several statements in Ahmad Mousavi, Morteza Kimiaei, Saman Babaie-Kafaki, and Vyacheslav Kungurtsev, *"An efficient penalty decomposition algorithm for minimization over sparse symmetric sets"* (`arXiv:2601.12383`, 2026-01-18; `PDQN.tex`). Where statements in Sections 2.3 and 4.2–4.4 admit counterexamples under the stated hypotheses (see `## Refuted Key Results` and `## Formalization Notes`), we formalize the corresponding counterexamples alongside sharp bounded-domain versions where they hold.
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
+This folder formalizes **the definitions, preliminary geometry, bounded-domain results, and full-sequence convergence under `(i)`–`(iii)`**, together with **formal counterexamples under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`)** for several statements in Ahmad Mousavi, Morteza Kimiaei, Saman Babaie-Kafaki, and Vyacheslav Kungurtsev, *"An efficient penalty decomposition algorithm for minimization over sparse symmetric sets"* (`arXiv:2601.12383v1`, 2026-01-18; `PDQN.tex`). Where statements in Sections 2.3 and 4.2–4.4 admit counterexamples under the stated hypotheses (see `## Formalization Notes`), we formalize the corresponding counterexamples alongside sharp bounded-domain versions where they hold.
 
 ## Formalization Notes
 
 The notes below record factual statement discrepancies observed when formalizing Ahmad Mousavi,
 Morteza Kimiaei, Saman Babaie-Kafaki, and Vyacheslav Kungurtsev, *"An efficient penalty
-decomposition algorithm for minimization over sparse symmetric sets"*, `arXiv:2601.12383`
+decomposition algorithm for minimization over sparse symmetric sets"*, `arXiv:2601.12383v1`
 (`PDQN.tex`). All counterexamples and amended theorems below are
 formally verified in Lean 4 under standard Lean axioms (`propext`, `Classical.choice`,
-`Quot.sound`) using canonical variational-analysis and Hilbert-projection carriers.
+`Quot.sound`) with all standing and local hypotheses explicitly verified, using canonical
+variational-analysis and Hilbert-projection carriers.
 
 ---
 
-### 1. Normal cones of the cardinality set (`PDQN.tex:626-640`, `arXiv:2601.12383`)
+### 1. Normal cones of the cardinality set (`PDQN.tex:626-640`, `arXiv:2601.12383v1`)
 
 - **Compiled claim**: The remark *"Normal cones for the sparsity set"* (`PDQN.tex:626-640`)
   states that for $C_s = \{x \in \mathbb{R}^n : \|x\|_0 \le s\}$ and **every** $\bar x \in C_s$,
@@ -39,7 +42,7 @@ formally verified in Lean 4 under standard Lean axioms (`propext`, `Classical.ch
 
 ---
 
-### 2. Local minimizers need not be `CC-AM` stationary (`thm:locmin-CCAM`, `PDQN.tex:775-784`, `arXiv:2601.12383`)
+### 2. Local minimizers need not be `CC-AM` stationary (`thm:locmin-CCAM`, `PDQN.tex:775-784`, `arXiv:2601.12383v1`)
 
 - **Compiled claim**: Theorem `thm:locmin-CCAM` (`PDQN.tex:775-784`) asserts that if
   $C \subseteq \mathbb{R}^n$ is closed, convex, and symmetric (nonnegative type-1 or type-2), and
@@ -60,7 +63,7 @@ formally verified in Lean 4 under standard Lean axioms (`propext`, `Classical.ch
 
 ---
 
-### 3. Inner support-selection freeze and `thm:BCD_convergence`(ii) (`PDQN.tex:960-963, 990-991, 1676-1688`, `arXiv:2601.12383`)
+### 3. Inner support-selection freeze and `thm:BCD_convergence`(ii) (`PDQN.tex:960-963, 990-991, 1676-1688`, `arXiv:2601.12383v1`)
 
 - **Compiled claims**: Algorithm 1 line 10 (`PDQN.tex:991`) sets
   $\mathcal{L}_\ell := I_1(y^{(j-1)}_{\ell-1}) \cup S^\pi_{[i, n]}$ with $|\mathcal{L}_\ell| = s$.
@@ -75,7 +78,7 @@ formally verified in Lean 4 under standard Lean axioms (`propext`, `Classical.ch
   inner loop, and an accumulation point $(x^*, y^*)$ can fail to minimize
   $\Phi_{(\rho, z)}(x^*, \cdot)$ over $C \cap C_s$.
 - **Lean disproof and sound parts** (`Papers/arxiv_2601_12383/CounterexamplesLocalAndUnbounded.lean`,
-  `Papers/arxiv_2601_12383/BoundednessAndInner.lean`):
+  [`BoundednessAndInner.lean`](Papers/arxiv_2601_12383/BoundednessAndInner.lean)):
   - `Papers.arxiv_2601_12383.thm_BCD_convergence_ii_refuted` exhibits $C = [-10, 10]^2$ ($n = 2, s = 1$),
     $f(x) = -5 x_1$, $H = I$, $\rho = 10$, $z = 0$, $y_0 = (1, 0)$ satisfying Assumptions 1–3 and
     `IsPDQNInnerSeq`, where $(x_\ell, y_\ell) \to ((0, 5/11), (0, 0))$ with
@@ -87,7 +90,7 @@ formally verified in Lean 4 under standard Lean axioms (`propext`, `Classical.ch
 
 ---
 
-### 4. Unbounded-domain statements (`C = ℝ^n`) (`PDQN.tex:1158-1170, 1282-1299, 1413-1422, 1544-1562, 1652-1658, 1748-1769`, `arXiv:2601.12383`)
+### 4. Unbounded-domain statements (`C = ℝ^n`) (`PDQN.tex:1158-1170, 1282-1299, 1413-1422, 1544-1562, 1652-1658, 1748-1769`, `arXiv:2601.12383v1`)
 
 - **Compiled claims**: Remark `rem:zeta-bounded` (`PDQN.tex:1158-1170`), Lemma `lem:uniform-bound`
   (`PDQN.tex:1282-1299`), Corollary `cor:autbd` (`PDQN.tex:1413-1422`), Lemma
@@ -111,9 +114,11 @@ formally verified in Lean 4 under standard Lean axioms (`propext`, `Classical.ch
     `Papers.arxiv_2601_12383.thm_outer_model_CCAM_unbounded_refuted`.
     (Joint satisfiability of Assumptions 1–3 on unbounded $C = \mathbb{R}^2$ is also verified in
     `Papers.arxiv_2601_12383.assumptions_jointly_inhabited_unbounded`.)
-  - Bounded-`C` proofs in `Papers/arxiv_2601_12383/BoundednessAndInner.lean`:
+  - Bounded-`C` proofs in [`BoundednessAndInner.lean`](Papers/arxiv_2601_12383/BoundednessAndInner.lean):
     `lem_uniform_bound_boundedC`, `cor_autbd_boundedC`, `lem_bounded_below_quadratic_boundedC`,
-    `cor_BCD_boundedness_boundedC`, and `thm_outer_model_CCAM_i_ii_boundedC`. (In the proof of
+    `cor_BCD_boundedness_boundedC`, and `Papers.arxiv_2601_12383.thm_outer_model_CCAM_i_ii_boundedC` (requiring
+    `0 < ζ`, which holds for every symmetric convex set with nonempty interior per `PDQN.tex:716`
+    and guards the `γ / ζ` division in `barKappa`). (In the proof of
     `lem:uniform-bound` at `PDQN.tex:1337-1346`, replacing $\rho^{(j-1)}$ by $\rho_{\min}$ in the
     numerator and claiming $\kappa_j \le \bar\kappa$ when $\rho^{(j-1)} > \rho_{\min}$ is also
     avoided by bounding $(\rho^{(j-1)} + \gamma/\zeta)/(\lambda_{\min} + \rho^{(j-1)}) \le \bar\kappa$
@@ -121,7 +126,7 @@ formally verified in Lean 4 under standard Lean axioms (`propext`, `Classical.ch
 
 ---
 
-### 5. Pre-entrance failure of Proposition `prop:uniform-penalty-bound` (`PDQN.tex:1473-1487`, `arXiv:2601.12383`)
+### 5. Pre-entrance failure of Proposition `prop:uniform-penalty-bound` (`PDQN.tex:1473-1487`, `arXiv:2601.12383v1`)
 
 - **Compiled claim**: Proposition `prop:uniform-penalty-bound` (`PDQN.tex:1473-1487`) claims that for
   all $j \in \mathbb{N}_0$,
@@ -143,7 +148,7 @@ formally verified in Lean 4 under standard Lean axioms (`propext`, `Classical.ch
 
 ---
 
-### 6. Bounded-domain finite restarts, outer model-gradient limit, and outer stationarity (`PDQN.tex:1026-1036, 1765-1767, 1836-1842, 1918-1960, 2043-2060`, `arXiv:2601.12383`)
+### 6. Bounded-domain finite restarts, outer model-gradient limit, and outer stationarity (`PDQN.tex:1026-1036, 1765-1767, 1836-1842, 1918-1960, 2043-2060`, `arXiv:2601.12383v1`)
 
 - **Compiled claims**:
   - `lem:finite-restarts` (`PDQN.tex:1836-1842`), `rem:finite-restarts-intro` (`PDQN.tex:1026-1036`),
@@ -157,8 +162,8 @@ formally verified in Lean 4 under standard Lean axioms (`propext`, `Classical.ch
     assert that under Assumptions 1–3, $\|x^{(j)} - y^{(j)}\| \to 0$ and every accumulation point of
     Algorithm 1 satisfies $x^* = y^* \in C \cap C_s$ and is `BF`, `CC-AM`, and `CC-M` stationary.
 - **Discrepancies and formal disproofs** (`Papers/arxiv_2601_12383/CounterexamplesOuterConvergence.lean`):
-  1. **Counterexample A (`counterexampleA_refutes_finite_restarts_and_outer_convergence`,
-     `pdqnExecution_A_universal`)**: On bounded type-2 symmetric $C = [-1, 1]^2$ ($n = 2, s = 1$)
+  1. **Counterexample A (`Papers.arxiv_2601_12383.counterexampleA_refutes_finite_restarts_and_outer_convergence`,
+     `Papers.arxiv_2601_12383.pdqnExecution_A_universal`)**: On bounded type-2 symmetric $C = [-1, 1]^2$ ($n = 2, s = 1$)
      with $f_A(x) = -10 x_0$, $H = I$, $x^{(0)} = (0, 0)$, $y^{(0)} = (1, 0)$, $\rho^{(0)} = 21$,
      $\rho_{\min} = 20, \rho_{\max} = 40$, $\tau = 1/2$, and summable tolerances
      $\varepsilon_j = \eta_j = 2^{-(j+1)}$, every valid execution of Algorithm 1 satisfies
@@ -167,7 +172,7 @@ formally verified in Lean 4 under standard Lean axioms (`propext`, `Classical.ch
      (`PDQN.tex:1886-1904`), fixed $\rho = \rho_{\max}$ does not contract the primal-dual gap to
      zero on bounded domains. This refutes `lem:finite-restarts`, `thm:outer-original-CCM`, and
      `cor:algo-convergence`.
-  2. **Counterexample B (`exists_isPDQNExecution_B_zero_restarts`)**: On $C = [-1, 1]^2$
+  2. **Counterexample B (`Papers.arxiv_2601_12383.exists_isPDQNExecution_B_zero_restarts`)**: On $C = [-1, 1]^2$
      ($n = 2, s = 1$) with $f_B(x) = \|x\|^2$, $H = I$, $x^{(0)} = y^{(0)} = (1, 0)$,
      $\rho^{(0)} = 201$, $\rho_{\min} = 200, \rho_{\max} = 202$, $\tau = 1/2$,
      $\varepsilon_j = 2^{-(j+3)}$, and $\eta_j = 2^{-(j+1)}$, there exists a valid execution with
@@ -179,14 +184,14 @@ formally verified in Lean 4 under standard Lean axioms (`propext`, `Classical.ch
      `thm:outer-model-CCAM`(iii)), and $x^*$ fails `BF`, `CC-AM`, and `CC-M` stationarity
      (counterexample to `thm:outer-original-CCM` and `cor:algo-convergence` even in the absence of
      restarts). Meanwhile, bounded-domain parts `(i)` and `(ii)` of `thm:outer-model-CCAM`
-     (`thm_outer_model_CCAM_i_ii_boundedC`) and the unconditional inner-termination gradient limit
+     (`Papers.arxiv_2601_12383.thm_outer_model_CCAM_i_ii_boundedC`) and the unconditional inner-termination gradient limit
      $\nabla_x \Phi_{(\rho^{(j-1)}, x^{(j-1)})}(x^{(j)}, y^{(j)}) \to 0$ of part `(iii)`
-     (`thm_outer_model_CCAM_iii_grad_tendsto_zero`) hold and are formalized in
-     `BoundednessAndInner.lean`.
+     (`Papers.arxiv_2601_12383.thm_outer_model_CCAM_iii_grad_tendsto_zero`) hold and are formalized in
+     [`BoundednessAndInner.lean`](Papers/arxiv_2601_12383/BoundednessAndInner.lean).
 
 ---
 
-### 7. Remarks on `PDQN.tex:602` and Proof Steps in `thm:global-KL-bdd` (`PDQN.tex:2088-2207`)
+### 7. Remarks on `PDQN.tex:602`, Proof Steps in `thm:global-KL-bdd` (`PDQN.tex:2088-2207`), and Downstream Coverage
 
 - **Remark at `PDQN.tex:602`**: The statement that over $C = \mathbb{R}^n$ any `BF` point is
   Lu–Zhang stationary holds (`PrelimsTheory.isLuZhangStationary_of_isBasicFeasible_univ`), and
@@ -202,32 +207,17 @@ formally verified in Lean 4 under standard Lean axioms (`propext`, `Classical.ch
   inner residual bound applies to $F_{j-1}$ rather than $F_j$, while hypothesis `(e.rrb)` directly
   bounds the full $(x, y)$-gradient $\|\nabla F_j(x^{(j)}, y^{(j)})\|$, forcing $g(x^*) = 0$ and
   hence `BF`, `CC-AM`, `CC-M`, and `CC-S` stationarity at the full-sequence limit).
+- **Downstream results not formalized (depend on `lem:finite-restarts` / `thm:outer-model-CCAM`(iii) / `thm:outer-original-CCM`)**: None omitted among valid claims — all downstream theorems `thm:outer-original-CCM` and `cor:algo-convergence` are themselves formally refuted above, while Theorem `thm:global-KL-bdd` (`PDQN.tex:2088-2125`) is proved directly from its explicit hypotheses `(i)`–`(iii)` and `Summable ε` in `Papers.arxiv_2601_12383.thm_global_KL_bdd` without invoking `thm:outer-original-CCM`. Sections 5–6 (`PDQN.tex:2212-3144`) contain numerical experiments and conclusions without mathematical theorems.
 
 ## Source & Attribution
 
 - **Title**: *An efficient penalty decomposition algorithm for minimization over sparse symmetric sets*
 - **Author(s)**: Ahmad Mousavi, Morteza Kimiaei, Saman Babaie-Kafaki, Vyacheslav Kungurtsev
 - **Copyright**: Copyright © 2026 Ahmad Mousavi, Morteza Kimiaei, Saman Babaie-Kafaki, Vyacheslav Kungurtsev (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2601.12383 (`arXiv:2601.12383`); arXiv math.OC (2026)
-- **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
+- **Source**: https://arxiv.org/abs/2601.12383v1 (`arXiv:2601.12383v1`); arXiv math.OC (2026)
+- **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` are an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
-
----
-
-## Refuted Key Results
-
-Every formal disproof below is proved under **standard Lean axioms** (`propext`, `Classical.choice`, `Quot.sound`) with all standing and local hypotheses of the paper explicitly verified (see `## Formalization Notes` for mathematical explanations):
-
-- **Remark on normal cones of $C_s$ (`PDQN.tex:626-640`, `arXiv:2601.12383`)** — refuted for $\|x\|_0 < s < n$ by `Papers.arxiv_2601_12383.not_innerLimitingNormalCone_cardinalitySet_eq_frechet` and `Papers.arxiv_2601_12383.innerLimitingNormalCone_cardinalitySet_ne_frechet_of_lt` (while holding when $\|x\|_0 = s$ in `Papers.arxiv_2601_12383.innerLimitingNormalCone_cardinalitySet_eq_frechet_of_eq`).
-- **Theorem `thm:locmin-CCAM` (`PDQN.tex:775-784`, `arXiv:2601.12383`)** — refuted by `Papers.arxiv_2601_12383.thm_locmin_CCAM_refuted` ($n = 3, s = 2$, nonnegative type-1 symmetric closed convex $C$ with nonempty interior and `CCP` where $0 \in C \cap C_2$ is a global minimizer that is not `CC-AM` stationary).
-- **Unbounded-domain (`C = ℝ^n`) claims of Lemma `lem:uniform-bound` (`PDQN.tex:1282-1299`, `arXiv:2601.12383`), Corollary `cor:autbd` (`PDQN.tex:1413-1422`, `arXiv:2601.12383`), Lemma `lem:bounded_below_quadratic` (`PDQN.tex:1544-1562`, `arXiv:2601.12383`), Corollary `cor:BCD_boundedness` (`PDQN.tex:1652-1658`, `arXiv:2601.12383`), and Theorem `thm:outer-model-CCAM` (`PDQN.tex:1748-1769`, `arXiv:2601.12383`)** — refuted on $C = \mathbb{R}^2$ ($s = 1$, $f(x) = -\frac{1}{4}\|x\|^2$) by `Papers.arxiv_2601_12383.lem_uniform_bound_unbounded_refuted`, `Papers.arxiv_2601_12383.cor_autbd_unbounded_refuted`, `Papers.arxiv_2601_12383.lem_bounded_below_quadratic_unbounded_refuted`, `Papers.arxiv_2601_12383.cor_BCD_boundedness_unbounded_refuted`, and `Papers.arxiv_2601_12383.thm_outer_model_CCAM_unbounded_refuted` (the bounded-domain counterparts are valid and proved in [`BoundednessAndInner.lean`](Papers/arxiv_2601_12383/BoundednessAndInner.lean)).
-- **Proposition `prop:uniform-penalty-bound` (`PDQN.tex:1473-1487`, `arXiv:2601.12383`)** — refuted for initial iterates ($j = 0, 1$) even on bounded $C = [-1, 1]^2$ by `Papers.arxiv_2601_12383.prop_uniform_penalty_bound_refuted` (the post-entrance bounded-$C$ version is proved in [`BoundednessAndInner.lean`](Papers/arxiv_2601_12383/BoundednessAndInner.lean)).
-- **Theorem `thm:BCD_convergence`(ii) (`PDQN.tex:1676-1688`, `arXiv:2601.12383`)** — refuted on bounded $C = [-10, 10]^2$ under Algorithm 1 line 10 (`PDQN.tex:991`) by `Papers.arxiv_2601_12383.thm_BCD_convergence_ii_refuted` (parts `(i)` and `(iii)` are valid and proved in [`BoundednessAndInner.lean`](Papers/arxiv_2601_12383/BoundednessAndInner.lean)).
-- **Lemma `lem:finite-restarts` (`PDQN.tex:1836-1842`, `arXiv:2601.12383`), Theorem `thm:outer-original-CCM` (`PDQN.tex:1942-1960`, `arXiv:2601.12383`), and Corollary `cor:algo-convergence` (`PDQN.tex:2043-2060`, `arXiv:2601.12383`)** — refuted on bounded $C = [-1, 1]^2$ by Counterexample A (`Papers.arxiv_2601_12383.counterexampleA_refutes_finite_restarts_and_outer_convergence` and `Papers.arxiv_2601_12383.pdqnExecution_A_universal`: every execution triggers restarts for all $j \ge 3$ and converges outside $C$ with $\|x^{(j)} - y^{(j)}\| \to 1/4$) and by Counterexample B (`Papers.arxiv_2601_12383.exists_isPDQNExecution_B_zero_restarts`: zero restarts yet oscillating accumulation points fail `BF`, `CC-AM`, and `CC-M`).
-- **Theorem `thm:outer-model-CCAM`(iii) (`PDQN.tex:1765-1767`, `arXiv:2601.12383`)** — limit-model vanishing $\nabla_x \Phi_{(\rho^*, x^*)}(x^*, y^*) = 0$ is refuted on bounded $C = [-1, 1]^2$ by `Papers.arxiv_2601_12383.exists_isPDQNExecution_B_zero_restarts`, while parts `(i)` and `(ii)` on bounded $C$ (`Papers.arxiv_2601_12383.thm_outer_model_CCAM_i_ii_boundedC`) and the unconditional inner-termination gradient limit $\nabla_x \Phi_{(\rho^{(j-1)}, x^{(j-1)})}(x^{(j)}, y^{(j)}) \to 0$ (`Papers.arxiv_2601_12383.thm_outer_model_CCAM_iii_grad_tendsto_zero`) hold and are proved in [`BoundednessAndInner.lean`](Papers/arxiv_2601_12383/BoundednessAndInner.lean).
-
-**Downstream results not formalized (depend on refuted `lem:finite-restarts` / `thm:outer-model-CCAM`(iii) / `thm:outer-original-CCM`)**: None omitted among valid claims — all downstream theorems `thm:outer-original-CCM` and `cor:algo-convergence` are themselves formally refuted above, while Theorem `thm:global-KL-bdd` (`PDQN.tex:2088-2125`) is proved directly from its explicit hypotheses `(i)`–`(iii)` and `Summable ε` in `Papers.arxiv_2601_12383.thm_global_KL_bdd` without invoking `thm:outer-original-CCM`. Sections 5–6 (`PDQN.tex:2212-3144`) contain numerical experiments and conclusions without mathematical theorems.
 
 ---
 
@@ -235,7 +225,6 @@ Every formal disproof below is proved under **standard Lean axioms** (`propext`,
 
 All declarations live strictly in `namespace Papers.arxiv_2601_12383`, built over canonical `Mathlib`, `TauCeti`, and `PaperLib` carriers (`EuclideanSpace ℝ (Fin n)`, `EuclideanSpace.l0Norm`, `Dynamics.IsOuterSemicontinuousOn`, `VariationalAnalysis.{innerFrechetNormalCone, innerLimitingNormalCone, convexNormalCone}`, `Optimization.metricProj`), under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`):
 
-- [`../arxiv_2601_12383.lean`](Papers/arxiv_2601_12383/): Root export module importing all submodules.
 - [`Defs.lean`](Papers/arxiv_2601_12383/Defs.lean): Sparsity supports, $C_s$, symmetry predicates (`IsType1Symmetric`, `IsNonnegSet`, `IsType2Symmetric`), stationarity predicates (`IsConvexStationary`, `IsBasicFeasible`, `IsLStationary`, `IsLuZhangStationary`, `IsCCAMStationary`, `IsCCMStationary`, `IsCCSStationary`, `HasConeContinuityProperty`), quadratic penalty model `pdqnModel`, Assumptions 1–3 (`AssumptionHessian`, `AssumptionGradGrowth`, `AssumptionPenalty`), and Algorithm 1 (`IsPDQNInnerStep`, `IsPDQNInnerSeq`, `IsPDQNExecution`).
 - [`PrelimsTheory.lean`](Papers/arxiv_2601_12383/PrelimsTheory.lean): Convex and sparse projection characterizations (`isConvexStationary_iff_metricProj`, `isBasicFeasible_iff_metricProj`), `L`-stationarity and local optimality implications, Lu–Zhang vs. `BF` relations (including Lapucci Example 2.1 and incomplete-support counterexample), exact Fréchet/limiting normal cones of $C_s$, `lem_CCP_symmetric`, `isCCMStationary_of_isCCSStationary`, and Section 3.1 subproblem (`P_x`), (`P_y`) characterizations.
 - [`BoundednessAndInner.lean`](Papers/arxiv_2601_12383/BoundednessAndInner.lean): Joint non-vacuity (`assumptions_jointly_inhabited_bounded`, `assumptions_jointly_inhabited_unbounded`), sharp bounded-domain results (`lem_uniform_bound_boundedC`, `cor_autbd_boundedC`, post-entrance `prop_uniform_penalty_bound_after_entrance`, `lem_bounded_below_quadratic_boundedC`, `cor_BCD_boundedness_boundedC`), inner-loop BCD convergence (`thm_BCD_convergence_i`, `thm_BCD_convergence_iii`), and subsequential outer convergence (`thm_outer_model_CCAM_i_ii_boundedC`, `thm_outer_model_CCAM_iii_grad_tendsto_zero`).

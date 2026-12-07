@@ -1,5 +1,7 @@
 # Condorcet-Type Properties of the Linear Ordering Problem with Ties (`arXiv:2609.19593v1`)
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of *"Condorcet-type properties of the linear ordering problem with ties"* by
 Daichi Kawashima and Noriyoshi Sukegawa (`arXiv:2609.19593v1`).
 

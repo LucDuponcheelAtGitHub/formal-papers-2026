@@ -1,7 +1,9 @@
 # Interior Gradient Estimates for Mean Curvature Equations on Riemannian Manifolds
 
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of *Interior gradient estimates for mean curvature equations on Riemannian
-manifolds* by Weiyang Li and Fanheng Xu (`arXiv:2610.24745` / `arXiv:2610.24745v1`), formalized
+manifolds* by Weiyang Li and Fanheng Xu (`arXiv:2610.24745` / `arXiv:2610.24745v2`), formalized
 completely under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`) with zero
 custom axioms and zero `sorry`s.
 
@@ -10,7 +12,7 @@ custom axioms and zero `sorry`s.
 - **Title**: *Interior gradient estimates for mean curvature equations on Riemannian manifolds*
 - **Author(s)**: Weiyang Li, Fanheng Xu
 - **Copyright**: Copyright © 2026 Weiyang Li, Fanheng Xu (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2610.24745 (`arXiv:2610.24745v1`); arXiv math.AP (2026)
+- **Source**: https://arxiv.org/abs/2610.24745 (`arXiv:2610.24745v2`); arXiv math.AP (2026)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` file are an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
@@ -32,7 +34,7 @@ $\mu \ge 0$, and horizontal growth control $\langle \nabla^h f(x, \xi), \xi \ran
 on $TB_R(p) \setminus 0_M$.
 
 Every formalizable result in `mean_curvature_equation.tex`
-(`arXiv:2610.24745`, submitted 2026-10-22; initial version `arXiv:2610.24745v1`) is formalized under
+(`arXiv:2610.24745`, submitted 2026-10-22; initial version `arXiv:2610.24745v2`) is formalized under
 standard Lean axioms:
 
 - **Classical and weak solutions**: All main estimates (Theorem 1.4 parts (i)–(v), Corollary 1.5

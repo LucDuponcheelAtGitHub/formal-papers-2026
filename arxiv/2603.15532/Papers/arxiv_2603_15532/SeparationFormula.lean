@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Phi Dung Hoang, Hong Duc Nguyen, "On the
-   separation Łojasiewicz exponents of real analytic sets in the real plane", arXiv:2603.15532 (v1),
+   separation Łojasiewicz exponents of real analytic sets in the real plane", arXiv:2603.15532 (v2),
    https://arxiv.org/abs/2603.15532. Original paper copyright (c) 2026 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -24,7 +24,7 @@ import Mathlib.Analysis.Complex.Polynomial.Basic
 Formalizes the separation exponent formulas, generic parameter invariance, sliding-sequence
 convergence, and equal-slope / unique-real-root lemma from Section 3 of Phi-Dung Hoang and
 Hong-Duc Nguyen, *On the separation Łojasiewicz exponents of real analytic sets in the real plane*
-(`arXiv:2603.15532v1`), proved under standard Lean axioms:
+(`arXiv:2603.15532v2`), proved under standard Lean axioms:
 
 1. **Arc separation exponent $\ell(\phi)$ and generic parameter invariance**:
    `arcSeparationExp`, `separationExpPlus`, `reflectY`, `separationExpMinus`,

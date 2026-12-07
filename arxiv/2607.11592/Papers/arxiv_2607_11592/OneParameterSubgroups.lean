@@ -57,7 +57,7 @@ irrational non-periodicity criteria:
 ## Source correspondence
 
 * `main.tex`, Sections 4.4--4.5:
-  - Proposition 3 (`\label{odnopar}`, `main.tex:1241--1399`):
+  - Proposition 3 (`main.tex:1241--1399`):
     `isOneParameterSubgroup_iff_map_add`, `isOneParameterSubgroup_iff_mul_eq`,
     `normalExtremalSU2_zero_theta_one`,
     `normalExtremalSU2_zero_theta_one_eq_oneParameterSubgroup`,
@@ -70,11 +70,11 @@ irrational non-periodicity criteria:
     `periodic_normalExtremalRealCoords_zero`, `periodic_normalExtremalSU2_zero`,
     `periodic_normalExtremalSU2_of_isOneParameterSubgroup`,
     `periodic_normalExtremalSU2_zero_iff`, `not_periodic_normalExtremalSU2_zero_of_mem_Ioo`.
-  - Lemma 1 (`\label{prop1}`, `main.tex:1562--1603`): `periodic_trig_of_int_mul`,
+  - Lemma 1 (`main.tex:1562--1603`): `periodic_trig_of_int_mul`,
     `periodic_trig_of_rat_mul`, `periodic_twoFreqTrig_of_rat_mul`.
-  - Lemma 2 (`\label{prop2}`, `main.tex:1605--1878`):
+  - Lemma 2 (`main.tex:1605--1878`):
     `not_exists_period_add_trig_of_irrational`, `not_exists_period_sub_trig_of_irrational`.
-  - Lemma 3 (`\label{4funkcii}`, `main.tex:1880--1999`): `twoFreqTrig`,
+  - Lemma 3 (`main.tex:1880--1999`): `twoFreqTrig`,
     `not_periodic_twoFreqTrig_of_irrational`, `not_exists_period_twoFreqTrig_of_irrational`.
 -/
 

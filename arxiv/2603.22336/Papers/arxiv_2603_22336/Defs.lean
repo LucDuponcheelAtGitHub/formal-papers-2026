@@ -602,7 +602,7 @@ theorem pauliOp_adjoint (a b : Fin n → F) :
     phaseOp_comp_bitOp, neg_dotProduct, dotProduct_neg, neg_neg]
 
 /-- `phaseOp ω` translates Fourier basis vectors by `ω`: `Z^ω |s⟩_F = |s + ω⟩_F`
-(Lemma 2.1, `\label{lem:spectral_translation}`, of `arXiv:2603.22336v1`). -/
+(Lemma 2.2 of `arXiv:2603.22336v1`). -/
 @[simp]
 theorem phaseOp_fourierVec (ω s : Fin n → F) :
     phaseOp ω (fourierVec s) = fourierVec (s + ω) := by
@@ -612,8 +612,7 @@ theorem phaseOp_fourierVec (ω s : Fin n → F) :
   ring
 
 /-- Inverse QFT conjugation of `phaseOp ω` gives `bitOp ω` (`ℱ_V† Z^ω ℱ_V = T^ω`), whereas forward
-conjugation `ℱ_V Z^ω ℱ_V†` gives `bitOp (-ω)` (cf. Eq. (4), `\label{eq:conjugation}`, of
-`arXiv:2603.22336v1`). -/
+conjugation `ℱ_V Z^ω ℱ_V†` gives `bitOp (-ω)` (cf. Eq. (5) of `arXiv:2603.22336v1`). -/
 theorem qftV_symm_conj_phaseOp (ω : Fin n → F) :
     qftV (F := F) (n := n).symm.toLinearIsometry.toContinuousLinearMap.comp
       ((phaseOp ω).comp qftV.toLinearIsometry.toContinuousLinearMap) = bitOp ω := by

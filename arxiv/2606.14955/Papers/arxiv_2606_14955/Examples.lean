@@ -29,11 +29,11 @@ This module formalizes Section 6.1 of Blackwood, Nik, and Nik
 
 - **Linear crowding (`δ = 1`)**: explicit linear coral nullcline `K(y)`, `y_C`, `g₀`, negative
   second derivative `L''(y) = -2g / (1 - y)³ < 0`, unconditional strict concavity of `L` on
-  `(0, y_C]`, transcritical nondegeneracy specializations `\eqref{ndB}` and `\eqref{ndC}`,
+  `(0, y_C]`, transcritical nondegeneracy specializations Eq. (5.4) and Eq. (5.5),
   quadratic profile `g̃(y)`, maximizer `ŷ = yHatLinear p`, and `g⋆ = g̃(ŷ)` when `g⋆ > g₁`.
 - **Quadratic crowding (`δ = 2`)**: explicit parabolic coral nullcline `K(y)`, `y_C`,
   `L''(y) = 2γd/(a + b) - 2g/(1 - y)³`, strict concavity of `L` on `(0, y_C]` under
-  `g ≥ γ d / (a + b)`, transcritical nondegeneracy specializations `\eqref{ndB}` and `\eqref{ndC}`,
+  `g ≥ γ d / (a + b)`, transcritical nondegeneracy specializations Eq. (5.4) and Eq. (5.5),
   cubic profile `g̃(y)`, larger critical root `ŷ = yHatQuadratic p`, and `g⋆ = g̃(ŷ)` when
   `g⋆ > g₁`.
 - **Intermediate crowding (`1 < δ < 2`)**: for `exampleParamsThreeInterior` (`δ = 1.8`), exact
@@ -100,7 +100,7 @@ theorem strictConcaveOn_reducedL_delta_one {p : ModelParams} (h : GeneralAssumpt
     (strictConcaveOn_reducedL_of_secondDeriv_neg h fun _ hy ↦
       reducedLSecondDeriv_neg_of_le_one h (by linarith) hy))
 
-/-- Specialization of transcritical nondegeneracy `\eqref{ndB}` at `B` for `δ = 1`
+/-- Specialization of transcritical nondegeneracy Eq. (5.4) at `B` for `δ = 1`
 (`june.tex`, line 921). -/
 theorem nondegTranscritB_delta_one_iff (p : ModelParams) :
     nondegTranscritB p 1 ↔ g1 p ≠ p.a - p.γ + p.γ * (p.b + p.d) / (p.a + p.b) := by
@@ -108,7 +108,7 @@ theorem nondegTranscritB_delta_one_iff (p : ModelParams) :
   simp only [ ↓reduceIte ]
   rw [show p.γ / (p.a + p.b) * (p.b + p.d) = p.γ * (p.b + p.d) / (p.a + p.b) by ring]
 
-/-- Specialization of transcritical nondegeneracy `\eqref{ndC}` at `C` for `δ = 1`
+/-- Specialization of transcritical nondegeneracy Eq. (5.5) at `C` for `δ = 1`
 (`june.tex`, line 922). -/
 theorem nondegTranscritC_delta_one_iff (p : ModelParams) (hδ : p.δ = 1) :
     nondegTranscritC p ↔
@@ -130,7 +130,6 @@ theorem yHatLinear_def (p : ModelParams) :
     yHatLinear p = (1 - (p.a + p.b) * g1 p / (p.γ * p.d + p.a * (p.a + p.b - p.γ))) / 2 :=
   rfl
 
-@[simp]
 theorem yHatLinear_apply (p : ModelParams) :
     yHatLinear p = (1 - (p.a + p.b) * g1 p / (p.γ * p.d + p.a * (p.a + p.b - p.γ))) / 2 :=
   rfl
@@ -256,7 +255,7 @@ theorem reducedLSecondDeriv_delta_two (p : ModelParams) (hδ : p.δ = 2) (y : �
   simp only [reducedLSecondDeriv_apply, hδ, sub_self, Real.rpow_zero]
   ring
 
-/-- Strict concavity of `L` on `(0, y_C]` for `δ = 2` under `\eqref{concbound}`, i.e.
+/-- Strict concavity of `L` on `(0, y_C]` for `δ = 2` under Eq. (4.4), i.e.
 `g ≥ γ d / (a + b)` (`june.tex`, line 935). -/
 theorem strictConcaveOn_reducedL_delta_two {p : ModelParams} (h : GeneralAssumptions p)
     (hδ : p.δ = 2) (hg : p.γ * p.d / (p.a + p.b) ≤ p.g) :
@@ -268,7 +267,7 @@ theorem strictConcaveOn_reducedL_delta_two {p : ModelParams} (h : GeneralAssumpt
   have h2 : p.γ * 2 * (2 - 1) * p.d / (p.a + p.b) = 2 * (p.γ * p.d / (p.a + p.b)) := by ring
   linarith
 
-/-- Specialization of transcritical nondegeneracy `\eqref{ndB}` at `B` for `δ = 2`
+/-- Specialization of transcritical nondegeneracy Eq. (5.4) at `B` for `δ = 2`
 (`june.tex`, line 937). -/
 theorem nondegTranscritB_delta_two_iff (p : ModelParams) :
     nondegTranscritB p 2 ↔ g1 p ≠ p.a - p.γ + p.γ * p.b / (p.a + p.b) := by
@@ -276,7 +275,7 @@ theorem nondegTranscritB_delta_two_iff (p : ModelParams) :
   simp only [show (2 : ℕ) ≠ 1 by decide, ↓reduceIte, add_zero]
   rw [show p.γ / (p.a + p.b) * p.b = p.γ * p.b / (p.a + p.b) by ring]
 
-/-- Specialization of transcritical nondegeneracy `\eqref{ndC}` at `C` for `δ = 2`
+/-- Specialization of transcritical nondegeneracy Eq. (5.5) at `C` for `δ = 2`
 (`june.tex`, line 938). -/
 theorem nondegTranscritC_delta_two_iff (p : ModelParams) (hδ : p.δ = 2) :
     nondegTranscritC p ↔
@@ -308,7 +307,6 @@ theorem yHatQuadratic_def (p : ModelParams) :
               3 * p.γ * p.d / (p.a + p.b) * (g1 p - p.γ * p.b / (p.a + p.b) - p.a + p.γ))) :=
   rfl
 
-@[simp]
 theorem yHatQuadratic_apply (p : ModelParams) :
     yHatQuadratic p =
       (p.a + p.b) / (3 * p.γ * p.d) *
@@ -687,7 +685,7 @@ private lemma deriv_signs_of_three_roots {p : ModelParams} (h : GeneralAssumptio
     nlinarith [hineq, hθ]
 
 /-- **Section 6.1 three-interior-equilibria classification (`june.tex`, lines 960--963)**: For
-`exampleParamsThreeInterior`, system `\eqref{dxdy}` has **exact three** interior equilibria in `Ω`,
+`exampleParamsThreeInterior`, system Eq. (2.5) has **exact three** interior equilibria in `Ω`,
 `(K(y₁), y₁)`, `(K(y₂), y₂)`, and `(K(y₃), y₃)` with `0 < y₁ < 0.12 < y₂ < 0.388 < y₃ < y_C`: a
 hyperbolic saddle, a locally asymptotically stable node, and a hyperbolic saddle. -/
 theorem exists_three_interior_equilibria_witness :

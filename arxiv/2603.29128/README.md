@@ -1,10 +1,12 @@
 # Formalization of `arxiv-2603.29128` (`arXiv:2603.29128v1`)
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of the Adaptive Delayed-Update Cyclic Algorithm (`ADUCA`) for generalized
 Minty variational inequalities, covering the complete theoretical framework of Sections 1–5,
 Appendix A, and the convex elastic-net Support Vector Machine saddle-point formulation in
-Section 6.1, together with repaired sharp bounds and genuine-carrier counterexamples for five
-discrepancies identified in the preprint.
+Section 6.1, together with repaired sharp bounds and genuine-carrier counterexamples for four
+statement discrepancies (and one intermediate proof misprint) identified in the preprint.
 
 ## Source & Attribution
 
@@ -37,45 +39,43 @@ discrepancies identified in the preprint.
     `TauCeti.variableMetricProx` (`PaperLib.Optimization.FirstOrder.VariableMetricProx`);
   - Monotone operators `GameTheory.IsMonotoneOperatorOn`
     (`PaperLib.Optimization.GameTheory.VariationalInequality`).
-- **Source discrepancies & repairs**: Five discrepancies in `arXiv:2603.29128v1` are logged in
-  [Formalization Notes](#formalization-notes) and proved false as printed via four standard-Lean-axioms
-  counterexamples in [`Counterexamples.lean`](Papers/arxiv_2603_29128/Counterexamples.lean). Sharp repaired versions of
+- **Source discrepancies & repairs**: Four statement discrepancies (plus one intermediate proof
+  misprint) in `arXiv:2603.29128v1` are logged in [Formalization Notes](#formalization-notes) and
+  the four false literal statements are refuted via standard-Lean-axioms counterexamples in
+  [`Counterexamples.lean`](Papers/arxiv_2603_29128/Counterexamples.lean). Sharp repaired versions of
   Theorem 4.4, the restricted strong monotonicity convergence result, Lemma 5.1, Claim 5.2, and
   Theorem 5.3 — along with all downstream results — are formally proved in full.
-- **Empirical / numerical material**: Section 6 (`main.tex:1351-1446`, Figures `fig:L`,
-  `fig:SVM`, and `fig:ablation`) reports empirical benchmarks on the LibSVM datasets `a9a`,
+- **Empirical / numerical material**: Section 6 (`main.tex:1351-1446`, Figures 2 and 3, together
+  with Figure 1 in Section 3.2) reports empirical benchmarks on the LibSVM datasets `a9a`,
   `gisette`, and `SUSY` comparing `ADUCA` against `PCCM`, `CODER`, `CODER-LineSearch`, and
   `GRAAL`, together with an ablation study over $\mu$. While the empirical curves and solver
   executables are non-formalized experimental plots, the underlying Section 6.1 elastic-net SVM
-  saddle-point problem `(problem:SVM)`, its diagonal row/column rescaling $\boldsymbol{\Lambda}$
-  `(eq:Lambda_svm)`–`(eq:Lambda_svm_entries)`, its equivalence to a GMVI instance, joint
-  verification of all standing assumptions (Assumptions 2.1–2.3) on non-degenerate binary data,
-  and the Section 6.2 attenuation bounds (`aducaOmega_mem_Ioo_of_pos`) and parameter regimes
-  (`validHyperparams_ablation_regimes`) are completely formalized in
-  [`SaddlePointSVM.lean`](Papers/arxiv_2603_29128/SaddlePointSVM.lean).
+  saddle-point problem `(SVM)`, its diagonal row/column rescaling $\boldsymbol{\Lambda}$
+  `(6.1)`–`(6.2)`, its equivalence to a GMVI instance, joint verification of all standing
+  assumptions (Assumptions 2.1–2.3) on non-degenerate binary data, and the Section 6.2 attenuation
+  bounds (`aducaOmega_mem_Ioo_of_pos`) and parameter regimes (`validHyperparams_ablation_regimes`)
+  are completely formalized in [`SaddlePointSVM.lean`](Papers/arxiv_2603_29128/SaddlePointSVM.lean).
 
 ---
 
 ## Module Map
 
-Root re-export module: [`Papers/arxiv_2603_29128.lean`](Papers/arxiv_2603_29128/)
-
 | Module | Source Coverage | Key Declarations |
 | :--- | :--- | :--- |
-| [`Defs.lean`](Papers/arxiv_2603_29128/Defs.lean) | Sections 1–2 (`assp:monotone-sol`, `assp:gConvex`, `assp:localLipschitz`, `fact:reverse-of-young`, `fact:quadratic-cvx-comb`, `(eq:potential)`) | `TotalVec`, `concatDiag`, `truncateFirstBlocks`, `IsGMVISolution`, `gmviGap`, `MonotoneSolvableVI`, `BlockStronglyConvexReg`, `LocalBlockLipschitzOp`, `meritFunc`, `ergodicAvg` |
-| [`ProximalGap.lean`](Papers/arxiv_2603_29128/ProximalGap.lean) | Section 2 (`fact:update-3PI`, `lemma:gap`) | `proxLinearStep`, `proxLinearStep_concatDiag_three_point`, `proxLinearStep_concatDiag_eq_blockReassemble`, `gmviGap_nonneg_of_isGMVISolution`, `gmviGap_ergodicAvg_le_merit` |
-| [`DelayedCyclicOp.lean`](Papers/arxiv_2603_29128/DelayedCyclicOp.lean) | Section 3 (`alg:ADUCA`, `eq:barF`–`eq:omega-def`, `eq:theta-def`) | `ValidHyperparams`, `aducaOmega`, `aducaTheta`, `aducaPhi`, `aducaCoeffC`, `delayedCyclicOp`, `localLipL`, `localLipHatL`, `aducaU`, `aducaV`, `aducaFtilde`, `aducaFbar` |
-| [`AdaptiveStepSize.lean`](Papers/arxiv_2603_29128/AdaptiveStepSize.lean) | Section 3.2, Appendix A (`lemma:simplified-steps`, `(3.6)`–`(3.9)`, `(5.1)`) | `CompleteStepSizeCond`, `SimpleKnownMuStepCond`, `SimpleUnknownMuStepCond`, `completeStepSizeCond_of_simpleKnownMu`, `completeStepSizeCond_of_simpleUnknownMu`, `aducaFullySpecStepRule`, `aducaGlobalStepRule`, `aducaOnlineA`, `aducaOnlineU`, `aducaOnlineV` |
-| [`BacktrackingInit.lean`](Papers/arxiv_2603_29128/BacktrackingInit.lean) | Section 5.1, Claim 5.2 (`alg:init-robust`, `lemma:robust-initialization`, `claim:AM-GM`) | `GlobalDualLipschitz`, `aducaStepInf`, `backtrackOutputStep`, `backtrackHalvingCount`, `backtrackRepeatIters`, `lemma_robust_initialization`, `claim_am_gm` |
-| [`GlobalComplexity.lean`](Papers/arxiv_2603_29128/GlobalComplexity.lean) | Section 5.2 (Theorem 5.3, `(5.4)`–`(5.5)`, `(5.8)`) | `sInf_div_two_lt_a_one`, `excursion_growth_branch`, `excursion_anchor_lt`, `aducaWarmupSteps`, `a0_add_sum_theta_a_ge`, `sum_theta_a_ge_of_warmup`, `goodIters`, `inv_aducaTheta_le_pow_goodIters`, `exists_excursion_of_goodIters_lt`, `global_complexity_from_bounds` |
-| [`ErrorBounds.lean`](Papers/arxiv_2603_29128/ErrorBounds.lean) | Section 4 (`(4.1)`, `lemma:op-correction`, `lemma:update-merit-error`) | `meritPart1`, `meritPart2`, `meritFunc_eq_add_parts`, `aducaU_eq_proxLinearStep_concatDiag`, `lemma_op_correction`, `lemma_update_merit_error` |
-| [`LyapunovError.lean`](Papers/arxiv_2603_29128/LyapunovError.lean) | Section 4 (`(4.11)`, `lemma:error-k`) | `aducaUAt`, `aducaFtildeAt`, `aducaFbarAt`, `aducaError`, `lemma_error_k` |
-| [`Convergence.lean`](Papers/arxiv_2603_29128/Convergence.lean) | Section 4 (Theorem 4.4, `(4.18)`) | `first_step_dist_sq_le`, `aducaGapConst`, `aducaDistConst`, `sum_theta_merit_le`, `theorem_bound_gap`, `theorem_bound_gap_online` |
+| [`Defs.lean`](Papers/arxiv_2603_29128/Defs.lean) | Sections 1–2 (Assumptions 2.1–2.3, Facts 2.4–2.5, `(2.2)`) | `TotalVec`, `concatDiag`, `truncateFirstBlocks`, `IsGMVISolution`, `gmviGap`, `MonotoneSolvableVI`, `BlockStronglyConvexReg`, `LocalBlockLipschitzOp`, `meritFunc`, `ergodicAvg` |
+| [`ProximalGap.lean`](Papers/arxiv_2603_29128/ProximalGap.lean) | Section 2 (Facts 2.6–2.7) | `proxLinearStep`, `proxLinearStep_concatDiag_three_point`, `proxLinearStep_concatDiag_eq_blockReassemble`, `gmviGap_nonneg_of_isGMVISolution`, `gmviGap_ergodicAvg_le_merit` |
+| [`DelayedCyclicOp.lean`](Papers/arxiv_2603_29128/DelayedCyclicOp.lean) | Section 3 (Algorithm 1, `(3.1)`–`(3.6)`, `(2.3)`) | `ValidHyperparams`, `aducaOmega`, `aducaTheta`, `aducaPhi`, `aducaCoeffC`, `delayedCyclicOp`, `localLipL`, `localLipHatL`, `aducaU`, `aducaV`, `aducaFtilde`, `aducaFbar` |
+| [`AdaptiveStepSize.lean`](Papers/arxiv_2603_29128/AdaptiveStepSize.lean) | Section 3.2, Appendix A (Lemma 3.1, `(3.7)`–`(3.10)`, `(5.1)`) | `CompleteStepSizeCond`, `SimpleKnownMuStepCond`, `SimpleUnknownMuStepCond`, `completeStepSizeCond_of_simpleKnownMu`, `completeStepSizeCond_of_simpleUnknownMu`, `aducaFullySpecStepRule`, `aducaGlobalStepRule`, `aducaOnlineA`, `aducaOnlineU`, `aducaOnlineV` |
+| [`BacktrackingInit.lean`](Papers/arxiv_2603_29128/BacktrackingInit.lean) | Section 5.1, Claim 5.2 (Algorithm 2, Lemma 5.1, Claim 5.2) | `GlobalDualLipschitz`, `aducaStepInf`, `backtrackOutputStep`, `backtrackHalvingCount`, `backtrackRepeatIters`, `lemma_robust_initialization`, `claim_am_gm` |
+| [`GlobalComplexity.lean`](Papers/arxiv_2603_29128/GlobalComplexity.lean) | Section 5.2 (Theorem 5.3, `(5.4)`–`(5.5)`, `(5.7)`–`(5.8)`) | `sInf_div_two_lt_a_one`, `excursion_growth_branch`, `excursion_anchor_lt`, `aducaWarmupSteps`, `a0_add_sum_theta_a_ge`, `sum_theta_a_ge_of_warmup`, `goodIters`, `inv_aducaTheta_le_pow_goodIters`, `exists_excursion_of_goodIters_lt`, `global_complexity_from_bounds` |
+| [`ErrorBounds.lean`](Papers/arxiv_2603_29128/ErrorBounds.lean) | Section 4 (`(4.1)`, Lemmas 4.1–4.2) | `meritPart1`, `meritPart2`, `meritFunc_eq_add_parts`, `aducaU_eq_proxLinearStep_concatDiag`, `lemma_op_correction`, `lemma_update_merit_error` |
+| [`LyapunovError.lean`](Papers/arxiv_2603_29128/LyapunovError.lean) | Section 4 (`(4.11)`, Lemma 4.3) | `aducaUAt`, `aducaFtildeAt`, `aducaFbarAt`, `aducaError`, `lemma_error_k` |
+| [`Convergence.lean`](Papers/arxiv_2603_29128/Convergence.lean) | Section 4 (Theorem 4.4, `(4.18)`–`(4.19)`) | `first_step_dist_sq_le`, `aducaGapConst`, `aducaDistConst`, `sum_theta_merit_le`, `theorem_bound_gap`, `theorem_bound_gap_online` |
 | [`TrajectoryBounds.lean`](Papers/arxiv_2603_29128/TrajectoryBounds.lean) | Section 3.2 footnote 2, Section 4 | `aduca_iterates_mem_compact_ball` |
 | [`RestrictedStrongMonotonicity.lean`](Papers/arxiv_2603_29128/RestrictedStrongMonotonicity.lean) | Section 4 (`main.tex:1140-1145`) | `IsRestrictedStronglyMonotone`, `gmviGap_add_sq_le_meritFunc_of_restrictedStrongMonotone`, `shiftedOp`, `shiftedBlockReg`, `isGMVISolution_shiftedOp_iff`, `shifted_aduca_dist_contraction` |
-| [`GlobalConvergence.lean`](Papers/arxiv_2603_29128/GlobalConvergence.lean) | Sections 4 & 5 (`thm:global-convergence`) | `aducaUniformGapConst`, `aducaMonotoneIterBound_le`, `aducaDistGoodBound_le`, `aducaExcursionGapBound_le`, `theorem_global_convergence`, `theorem_global_convergence_of_isBounded`, `theorem_global_convergence_backtrack`, `globalDualLipschitz_shiftedOp`, `theorem_global_convergence_restricted_strong_monotone` |
-| [`SaddlePointSVM.lean`](Papers/arxiv_2603_29128/SaddlePointSVM.lean) | Sections 6.1–6.2 (`problem:SVM`, `eq:Lambda_svm`, `subsec:ablation`) | `svmOperator`, `svmBlockReg`, `svmDiagWeights`, `isGMVISolution_svm_iff_isSVMSaddlePoint`, `localBlockLipschitzOp_svmOperator`, `svm_joint_standing_assumptions_nonvacuous`, `validHyperparams_ablation_regimes` |
-| [`Counterexamples.lean`](Papers/arxiv_2603_29128/Counterexamples.lean) | Genuine-carrier errata disproofs | `counterexample_theorem_bound_gap`, `counterexample_shifted_gmvi_iterate_invariance`, `counterexample_lemma_robust_init_repeat_count`, `counterexample_global_convergence_initial_excursion` |
+| [`GlobalConvergence.lean`](Papers/arxiv_2603_29128/GlobalConvergence.lean) | Sections 4 & 5 (Theorem 5.3) | `aducaUniformGapConst`, `aducaMonotoneIterBound_le`, `aducaDistGoodBound_le`, `aducaExcursionGapBound_le`, `theorem_global_convergence`, `theorem_global_convergence_of_isBounded`, `theorem_global_convergence_backtrack`, `globalDualLipschitz_shiftedOp`, `theorem_global_convergence_restricted_strong_monotone` |
+| [`SaddlePointSVM.lean`](Papers/arxiv_2603_29128/SaddlePointSVM.lean) | Sections 6.1–6.2 (`(SVM)`, `Eq. (6.1)`–`(6.2)`) | `svmOperator`, `svmBlockReg`, `svmDiagWeights`, `isGMVISolution_svm_iff_isSVMSaddlePoint`, `localBlockLipschitzOp_svmOperator`, `svm_joint_standing_assumptions_nonvacuous`, `validHyperparams_ablation_regimes` |
+| [`Counterexamples.lean`](Papers/arxiv_2603_29128/Counterexamples.lean) | Genuine-carrier counterexamples | `counterexample_theorem_bound_gap`, `counterexample_shifted_gmvi_iterate_invariance`, `counterexample_lemma_robust_init_repeat_count`, `counterexample_global_convergence_initial_excursion` |
 | [Formalization Notes](#formalization-notes) | Compiled TeX vs. formalization audit | Statement discrepancies, counterexample references, and sharp repairs |
 
 ## Formalization Notes
@@ -177,9 +177,9 @@ counterexample on canonical Euclidean carriers under standard Lean axioms (`prop
 
 ---
 
-### 3. Repeat-loop count in Algorithm 5.1 and Lemma 5.1 (`main.tex:1176, 1206-1211, 1240`)
+### 3. Repeat-loop count in Algorithm 2 and Lemma 5.1 (`main.tex:1176, 1206-1211, 1240`)
 
-- **Compiled source statement**: Algorithm 5.1 line 4 (`main.tex:1176`) prints $a_1 g(\mathbf{u})$
+- **Compiled source statement**: Algorithm 2 line 4 (`main.tex:1176`) prints $a_1 g(\mathbf{u})$
   in the pre-loop trial step where $a_0 = 1$ is active (`main.tex:1175, 1183`). Lemma 5.1
   (`main.tex:1206-1211`) states that if $N_{\mathrm{bt}}$ denotes *"the number of iterations of
   the repeat loop"*, then $N_{\mathrm{bt}} \le \lceil \log_2(s_{\mathrm{pr}} / s_\infty) \rceil$.

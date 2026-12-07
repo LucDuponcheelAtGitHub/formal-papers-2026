@@ -1,5 +1,7 @@
 # Formalization of `arXiv:2605.10113v2`: Motzkin Paths with Two Variants of Level Steps on Odd Levels
 
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 ## Formalization Notes
 
 Recorded against the packaged v2 source `A176677-neu.tex` (`arXiv:2605.10113v2`, updated 2026-08-06). All formulas, theorem statements, holonomic recurrences, and power-series expansions across Sections 1, 2, and 3 of `A176677-neu.tex` match the Lean formalization verbatim:

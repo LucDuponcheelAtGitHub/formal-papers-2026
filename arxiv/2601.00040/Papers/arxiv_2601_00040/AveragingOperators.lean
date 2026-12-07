@@ -18,12 +18,12 @@ import Mathlib.Tactic.LinearCombination
 import Mathlib.Tactic.Ring
 
 /-!
-# Low-Dimensional Averaging Operator Matrices (`arXiv:2601.00040v1`, Section 4)
+# Low-Dimensional Averaging Operator Matrices (`arXiv:2601.00040v2`, Section 4)
 
 Formalization of the 2-dimensional and 3-dimensional averaging-operator matrix families from
 Propositions 4.3 and 4.4 of A. Hamdouni, I. Basdouri, M. Jendoubi, and A. Z. A. Damdji,
 *Splitting of operations for Hom-diassociative and Hom-triassociative Algebras*
-(`arXiv:2601.00040v1`, `Homquadri_six_dendriformVersion2.tex`,
+(`arXiv:2601.00040v2`, `Homquadri_six_dendriformVersion2.tex`,
 lines 1198–1476).
 
 ## Main declarations

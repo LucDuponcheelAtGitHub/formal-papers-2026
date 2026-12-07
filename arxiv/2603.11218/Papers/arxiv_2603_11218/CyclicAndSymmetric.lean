@@ -45,19 +45,19 @@ Formalization of Section 4 of Xerxes D. Arsiwalla and Fernando Olivie Méndez M�
 ## Source correspondence
 
 - `csa1.tex` (`arXiv:2603.11218v1`):
-  - Definition 4.1 `\label{caadef}` — `IsA3Associative`, `IsA3AssociativeStructure`,
+  - Definition 4.1 (`csa1.tex:662–669`) — `IsA3Associative`, `IsA3AssociativeStructure`,
     `AdmitsA3AssociativeStructure`
-  - First Bianchi identity (lines 684–688) — `IsA3Associative.algCurvature_cyclicSum_eq_zero`,
+  - First Bianchi identity (`csa1.tex:684–688`) — `IsA3Associative.algCurvature_cyclicSum_eq_zero`,
     `IsA3Associative.rightAlgCurvature_cyclicSum_eq_zero`
-  - Example 4.1 (lines 673–681) — `dihedralQuandleMul`, `dihedralQuandleMul_basis_eq_dihedral3`,
-    `dihedralQuandleMul_basis_quandle`
-  - Definition 4.2 `\label{daadef}` — `IsS3Associative`, `IsS3AssociativeStructure`,
+  - Example 4.1 (`csa1.tex:673–681`) — `dihedralQuandleMul`,
+    `dihedralQuandleMul_basis_eq_dihedral3`, `dihedralQuandleMul_basis_quandle`
+  - Definition 4.2 (`csa1.tex:692–699`) — `IsS3Associative`, `IsS3AssociativeStructure`,
     `AdmitsS3AssociativeStructure`, `isS3Associative_iff_isLieAdmissible`
-  - Example 4.2 `\label{eg2.4S3}` — `s3FamilyMul`, `isS3Associative_s3FamilyMul`,
+  - Example 4.2 (`csa1.tex:704–713`) — `s3FamilyMul`, `isS3Associative_s3FamilyMul`,
     `isA3Associative_s3FamilyMul_iff`, `exclusively_s3Associative_s3FamilyMul`
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2603_11218
 
@@ -69,9 +69,9 @@ section A3Associative
 
 variable {R U : Type*} [CommRing R] [AddCommGroup U] [Module R U]
 
-/-- Definition 4.1 (`\label{caadef}`): an `R`-bilinear multiplication `mul` is
+/-- Definition 4.1 (`csa1.tex:662–669`): an `R`-bilinear multiplication `mul` is
 *$A_3$-associative* if `(x, y, z) + (y, z, x) + (z, x, y) = 0` for all `x, y, z`. -/
-def IsA3Associative (mul : U →ₗ[R] U →ₗ[R] U) : Prop :=
+@[expose] def IsA3Associative (mul : U →ₗ[R] U →ₗ[R] U) : Prop :=
   ∀ x y z : U, mulAssociator mul x y z + mulAssociator mul y z x + mulAssociator mul z x y = 0
 
 /-- Definitional unfolding of `IsA3Associative`. -/
@@ -197,12 +197,12 @@ theorem IsA3Associative.rightAlgCurvature_cyclicSum_eq_zero {mul : L →ₗ[R] L
 
 /-- An *$A_3$-associative structure* on a Lie algebra `L` is an $A_3$-associative bilinear
 product `mul` whose commutator equals the Lie bracket of `L`. -/
-def IsA3AssociativeStructure (mul : L →ₗ[R] L →ₗ[R] L) : Prop :=
+@[expose] def IsA3AssociativeStructure (mul : L →ₗ[R] L →ₗ[R] L) : Prop :=
   IsA3Associative mul ∧ IsPreAlgebraicStructure mul
 
 variable (R L) in
 /-- Predicate asserting that the Lie algebra `L` admits an $A_3$-associative structure. -/
-def AdmitsA3AssociativeStructure : Prop :=
+@[expose] def AdmitsA3AssociativeStructure : Prop :=
   ∃ mul : L →ₗ[R] L →ₗ[R] L, IsA3AssociativeStructure mul
 
 end A3RightBianchi
@@ -229,7 +229,7 @@ theorem dihedralQuandleMul_apply {R : Type*} [CommRing R] (x y : Fin 3 → R) :
     dihedralQuandleMul x y =
       ![x 0 * y 0 + x 1 * y 2 + x 2 * y 1,
         x 1 * y 1 + x 2 * y 0 + x 0 * y 2,
-        x 2 * y 2 + x 0 * y 1 + x 1 * y 0] := rfl
+        x 2 * y 2 + x 0 * y 1 + x 1 * y 0] := by rfl
 
 /-- `dihedralQuandleMul` is commutative, has vanishing commutator bracket, and is
 $A_3$-associative over any commutative ring `R`. -/
@@ -284,10 +284,10 @@ section S3Associative
 
 variable {R U : Type*} [CommRing R] [AddCommGroup U] [Module R U]
 
-/-- Definition 4.2 (`\label{daadef}`): an `R`-bilinear multiplication `mul` is
+/-- Definition 4.2 (`csa1.tex:692–699`): an `R`-bilinear multiplication `mul` is
 *$S_3$-associative* if `(x, y, z) + (y, z, x) + (z, x, y) = (y, x, z) + (x, z, y) + (z, y, x)`
 for all `x, y, z`. -/
-def IsS3Associative (mul : U →ₗ[R] U →ₗ[R] U) : Prop :=
+@[expose] def IsS3Associative (mul : U →ₗ[R] U →ₗ[R] U) : Prop :=
   ∀ x y z : U,
     mulAssociator mul x y z + mulAssociator mul y z x + mulAssociator mul z x y =
       mulAssociator mul y x z + mulAssociator mul x z y + mulAssociator mul z y x
@@ -403,12 +403,12 @@ variable {R L : Type*} [CommRing R] [LieRing L] [LieAlgebra R L]
 
 /-- An *$S_3$-associative structure* on a Lie algebra `L` is an $S_3$-associative bilinear
 product `mul` whose commutator equals the Lie bracket of `L`. -/
-def IsS3AssociativeStructure (mul : L →ₗ[R] L →ₗ[R] L) : Prop :=
+@[expose] def IsS3AssociativeStructure (mul : L →ₗ[R] L →ₗ[R] L) : Prop :=
   IsS3Associative mul ∧ IsPreAlgebraicStructure mul
 
 variable (R L) in
 /-- Predicate asserting that the Lie algebra `L` admits an $S_3$-associative structure. -/
-def AdmitsS3AssociativeStructure : Prop :=
+@[expose] def AdmitsS3AssociativeStructure : Prop :=
   ∃ mul : L →ₗ[R] L →ₗ[R] L, IsS3AssociativeStructure mul
 
 end S3Structures
@@ -417,7 +417,7 @@ end S3Structures
 
 section Example42
 
-/-- Example 4.2 (`\label{eg2.4S3}`): two-parameter three-dimensional bilinear multiplication
+/-- Example 4.2 (`csa1.tex:704–713`): two-parameter three-dimensional bilinear multiplication
 on `Fin 3 → R` defined by `eᵢ · eᵢ = eᵢ`, cyclic products `e₁ · e₂ = α e₃` (etc.), and
 anti-cyclic products `e₂ · e₁ = β e₃` (etc.). -/
 def s3FamilyMul {R : Type*} [CommRing R] (α β : R) :
@@ -436,7 +436,7 @@ theorem s3FamilyMul_apply {R : Type*} [CommRing R] (α β : R) (x y : Fin 3 → 
     s3FamilyMul α β x y =
       ![x 0 * y 0 + α * (x 1 * y 2) + β * (x 2 * y 1),
         x 1 * y 1 + α * (x 2 * y 0) + β * (x 0 * y 2),
-        x 2 * y 2 + α * (x 0 * y 1) + β * (x 1 * y 0)] := rfl
+        x 2 * y 2 + α * (x 0 * y 1) + β * (x 1 * y 0)] := by rfl
 
 /-- `s3FamilyMul α β` is $S_3$-associative for all `α, β : R`. -/
 theorem isS3Associative_s3FamilyMul {R : Type*} [CommRing R] (α β : R) :

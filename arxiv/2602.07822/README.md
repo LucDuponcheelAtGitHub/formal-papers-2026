@@ -1,5 +1,7 @@
 # Generating Functions for Reciprocal Binomial Coefficients (`arXiv:2602.07822`)
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Complete Lean 4 formalization of Dmitry Kruchinin and Vladimir Kruchinin, *"A Family of Generating Functions for Reciprocal Binomial Coefficients and Its Applications"* (`arXiv:2602.07822v1`, staged from `ReciprecalBinomial_26_AAM_v3_engl.tex`).
 
 ## Formalization Notes

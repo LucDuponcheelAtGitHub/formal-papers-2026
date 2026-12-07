@@ -3,7 +3,7 @@ module
    Adapted (AI-generated Lean 4 formalization) from: Liangzu Peng, Uday Kiran Reddy Tadipatri,
    Ziqing Xu, Eric Eaton, René Vidal, "Recovery Guarantees for Continual Learning of Dependent
    Tasks: Memory, Data-Dependent Regularization, and Data-Dependent Weights", arXiv:2604.17578
-   (v1), https://arxiv.org/abs/2604.17578. Original paper copyright (c) 2026 the author(s),
+   (v2), https://arxiv.org/abs/2604.17578. Original paper copyright (c) 2026 the author(s),
    licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without
    warranties (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications:
    mathematical statements and proofs translated and formalized in Lean 4; no endorsement by the
@@ -22,7 +22,7 @@ import Papers.arxiv_2604_17578.NoiseConcentration
 
 Formalizes `theorem:regularization` (`subsection:guarantee2-regularization`, `eq:distill1-bound2`)
 and its full non-asymptotic appendix version `theorem:regularization-full`
-(`section:regularization-full`) from `CL_AISTATS_2026.tex` (`arXiv:2604.17578v1`) for both
+(`section:regularization-full`) from `CL_AISTATS_2026.tex` (`arXiv:2604.17578v2`) for both
 knowledge-distillation regularizers:
 
 - `eq:obj-distill1` (`distillPrevObj`), matching `f_θ` against `f_{\hat{θ}_{T-1}}` on stored memory

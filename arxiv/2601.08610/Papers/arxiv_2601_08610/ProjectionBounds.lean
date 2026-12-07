@@ -17,8 +17,8 @@ public import Papers.arxiv_2601_08610.DyadicModel
 /-!
 # Matrix Projection Trace Bounds and Cluster Incidence Matrices
 
-This module formalizes the Frobenius-norm, permutation-trace (Lemma 5), projection-trace
-(Lemma 7), and cluster incidence matrix ($A_1, A_2$) structural identities and inequalities from
+This module formalizes the Frobenius-norm, permutation-trace (Lemma 9), projection-trace
+(Lemma 11), and cluster incidence matrix ($A_1, A_2$) structural identities and inequalities from
 Appendix G and Appendix J of Guo, Toulis,
 and Wang (2026), *Finite-sample Valid Permutation Inference under Multi-way Clustering*
 (`arXiv:2601.08610v2`).
@@ -27,10 +27,10 @@ and Wang (2026), *Finite-sample Valid Permutation Inference under Multi-way Clus
 
 * `frobeniusNormSq`, `offDiagMatrix`, `permMatrixOp`: Matrix Frobenius norm, off-diagonal part,
   and general permutation matrices.
-* `abs_trace_mul_permMatrixOp_le_trace`, `abs_trace_mul_dyadicPermMat_le_trace`: Lemma 5:
+* `abs_trace_mul_permMatrixOp_le_trace`, `abs_trace_mul_dyadicPermMat_le_trace`: Lemma 9:
   $|\mathrm{tr}(MP_\sigma)| \le \mathrm{tr}(M)$ for symmetric PSD $M$.
 * `IsSymmIdempotent`, `max_zero_trace_add_sub_le_trace_mul`,
-  `abs_trace_proj_mul_proj_mul_orth_le_min`: Lemma 7: lower and upper bounds
+  `abs_trace_proj_mul_proj_mul_orth_le_min`: Lemma 11: lower and upper bounds
   for traces of projection matrix products.
 * `rowClusterMatrix`, `colClusterMatrix`, `dyadicCellVec`: Cluster incidence matrices
   $A_1, A_2 \in \mathbb{R}^{n^2 \times n}$ and stacked cell errors $\zeta$.
@@ -39,7 +39,8 @@ and Wang (2026), *Finite-sample Valid Permutation Inference under Multi-way Clus
 
 * Appendix G: Random-effects matrix decomposition, cluster
   incidence matrices $A_1, A_2$, Frobenius bounds, and diagonal entry bounds.
-* Appendix J: Lemma 5 and Lemma 7.
+* Appendix J: Lemma 9 and Lemma 11 (compiled from source Lemmas 5 and 7 via
+  `\addtocounter{lemma}{4}` at line 1632).
 
 ## Formalization Notes
 
@@ -53,7 +54,7 @@ namespace Papers.arxiv_2601_08610
 open Matrix
 open scoped Finset Matrix
 
-/-! ### 1. Frobenius Norm, Lemma 5, and Lemma 7 -/
+/-! ### 1. Frobenius Norm, Lemma 9, and Lemma 11 -/
 
 /-- Squared Frobenius norm $\|A\|_F^2 = \sum_{i,j} A_{ij}^2$ (Appendix G, line 1268). -/
 def frobeniusNormSq {m k : ℕ} (A : Matrix (Fin m) (Fin k) ℝ) : ℝ :=
@@ -130,7 +131,7 @@ theorem frobeniusNormSq_offDiagMatrix_le {m : ℕ} (M : Matrix (Fin m) (Fin m) �
   refine Finset.sum_le_sum fun i _ ↦ Finset.sum_le_sum fun j _ ↦ ?_
   by_cases hij : i = j <;> simp [offDiagMatrix_apply, hij, sq_nonneg]
 
-/-- Permutation matrix $P_\sigma \in \mathbb{R}^{N \times N}$ (Appendix J, Lemma 5). -/
+/-- Permutation matrix $P_\sigma \in \mathbb{R}^{N \times N}$ (Appendix J, Lemma 9). -/
 def permMatrixOp {N : ℕ} (σ : Equiv.Perm (Fin N)) : Matrix (Fin N) (Fin N) ℝ :=
   Matrix.of fun i j ↦ if j = σ i then 1 else 0
 
@@ -151,7 +152,7 @@ theorem permMatrixOp_mul_transpose_self {N : ℕ} (σ : Equiv.Perm (Fin N)) :
 theorem dyadicPermMat_eq_permMatrixOp {n : ℕ} (π σ : Equiv.Perm (Fin n)) :
     dyadicPermMat π σ = permMatrixOp (dyadicIndexPerm π σ) := by ext i j; simp
 
-/-- Entrywise bound $|M_{ij}| \le (M_{ii} + M_{jj}) / 2$ for PSD matrices (Lemma 5). -/
+/-- Entrywise bound $|M_{ij}| \le (M_{ii} + M_{jj}) / 2$ for PSD matrices (Lemma 9). -/
 theorem abs_apply_le_half_add_diag_of_posSemidef {N : ℕ}
     {M : Matrix (Fin N) (Fin N) ℝ} (hM : M.PosSemidef) (i j : Fin N) :
     |M i j| ≤ (M i i + M j j) / 2 := by
@@ -173,7 +174,7 @@ theorem abs_apply_le_half_add_diag_of_posSemidef {N : ℕ}
     at hplus hminus
   rw [abs_le]; constructor <;> linarith
 
-/-- **Lemma 5**: $|\mathrm{tr}(M P_\sigma)| \le \mathrm{tr}(M)$ for
+/-- **Lemma 9** (source Lemma 5): $|\mathrm{tr}(M P_\sigma)| \le \mathrm{tr}(M)$ for
 symmetric positive semidefinite $M$. -/
 theorem abs_trace_mul_permMatrixOp_le_trace {N : ℕ}
     {M : Matrix (Fin N) (Fin N) ℝ} (hM : M.PosSemidef) (σ : Equiv.Perm (Fin N)) :
@@ -194,7 +195,7 @@ theorem abs_trace_mul_permMatrixOp_le_trace {N : ℕ}
         rw [Equiv.sum_comp σ (fun i : Fin N ↦ M i i), Matrix.trace]
         simp only [Matrix.diag_apply]; ring
 
-/-- Two-way permutation specialization of Lemma 5: $|\mathrm{tr}(M P_{\pi,\sigma})| \le
+/-- Two-way permutation specialization of Lemma 9: $|\mathrm{tr}(M P_{\pi,\sigma})| \le
 \mathrm{tr}(M)$ for symmetric positive semidefinite $M$. -/
 theorem abs_trace_mul_dyadicPermMat_le_trace {n : ℕ}
     {M : Matrix (Fin (n ^ 2)) (Fin (n ^ 2)) ℝ} (hM : M.PosSemidef) (π σ : Equiv.Perm (Fin n)) :
@@ -202,7 +203,7 @@ theorem abs_trace_mul_dyadicPermMat_le_trace {n : ℕ}
   rw [dyadicPermMat_eq_permMatrixOp]
   exact abs_trace_mul_permMatrixOp_le_trace hM (dyadicIndexPerm π σ)
 
-/-- Symmetric idempotent (orthogonal projection) matrix $M^\top = M \wedge M^2 = M$ (Lemma 7). -/
+/-- Symmetric idempotent (orthogonal projection) matrix $M^\top = M \wedge M^2 = M$ (Lemma 11). -/
 def IsSymmIdempotent {N : ℕ} (M : Matrix (Fin N) (Fin N) ℝ) : Prop :=
   Mᵀ = M ∧ M * M = M
 
@@ -299,7 +300,7 @@ theorem trace_mul_le_right_of_isSymmIdempotent {N : ℕ}
   have h := trace_mul_nonneg_of_isSymmIdempotent hM₁.sub_from_one hM₂
   rw [Matrix.sub_mul, Matrix.one_mul, Matrix.trace_sub] at h; linarith
 
-/-- **Lemma 7, Part 1**. -/
+/-- **Lemma 11 (source Lemma 7), Part 1**. -/
 theorem max_zero_trace_add_sub_le_trace_mul {N : ℕ}
     {M₁ M₂ : Matrix (Fin N) (Fin N) ℝ} (hM₁ : IsSymmIdempotent M₁) (hM₂ : IsSymmIdempotent M₂) :
     max 0 (M₁.trace + M₂.trace - (N : ℝ)) ≤ (M₁ * M₂).trace := by
@@ -310,7 +311,7 @@ theorem max_zero_trace_add_sub_le_trace_mul {N : ℕ}
     Fintype.card_fin] at h
   linarith
 
-/-- **Lemma 7, Part 2**. -/
+/-- **Lemma 11 (source Lemma 7), Part 2**. -/
 theorem abs_trace_proj_mul_proj_mul_orth_le_min {N : ℕ}
     {M₁ M₂ P : Matrix (Fin N) (Fin N) ℝ}
     (hM₁ : IsSymmIdempotent M₁) (hM₂ : IsSymmIdempotent M₂) (hP : P * Pᵀ = 1) :

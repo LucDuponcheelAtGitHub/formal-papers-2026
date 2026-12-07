@@ -2,7 +2,7 @@ module
 /- Source paper attribution (adapted work):
 Adapted (AI-generated Lean 4 formalization) from: Peter Harremoës,
 "An Information Theoretic Proof of the Radon-Nikodym Theorem",
-arXiv:2601.09308 (v1), https://arxiv.org/abs/2601.09308.
+arXiv:2601.09308 (v2), https://arxiv.org/abs/2601.09308.
 Original paper copyright (c) 2026 the author(s), licensed under CC BY 4.0
 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
 (see https://creativecommons.org/licenses/by/4.0/legalcode).
@@ -26,7 +26,7 @@ import Mathlib.Topology.UrysohnsLemma
 
 Formalization of the topological continuous-valuation and integration material in the latter part
 of Section II-C (`RadonArXiv.tex` lines 331–371) of Peter Harremoës, *An Information Theoretic
-Proof of the Radon-Nikodym Theorem* (`arXiv:2601.09308v1`).
+Proof of the Radon-Nikodym Theorem* (`arXiv:2601.09308v2`).
 
 We formalize:
 1. **$\tau$-smooth measures and continuous valuations** (`RadonArXiv.tex` lines 331–340):
@@ -69,7 +69,7 @@ All public declarations below live in `namespace Papers.arxiv_2601_09308`:
 
 ## Source correspondence
 
-* `RadonArXiv.tex` (`arXiv:2601.09308v1`, Section II-C,
+* `RadonArXiv.tex` (`arXiv:2601.09308v2`, Section II-C,
   lines 331–371):
   - Lines 331–340: `IsTauSmooth`, `isTauSmooth_of_eq_continuousValuation`,
     `continuousValuationOfMeasure`.

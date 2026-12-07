@@ -1,5 +1,7 @@
 # Quantum Algorithms for Young Measures — Applications to Nonlinear Partial Differential Equations
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of:
 
 - **Shi Jin, Nana Liu, Mária Lukáčová-Medviďová, and Yuhuan Yuan**, *"Quantum algorithms for Young
@@ -49,7 +51,7 @@ accompanied by a machine-checked counterexample and amended formulation under st
   on `(0, 1) \times (1, 2)`, making the literal Eq. (2.4) integral strictly positive
   against any nonzero nonnegative bump `\tilde{\psi} \in C^1_c((0, 1) \times (1, 2))`.
 - **Formal repair and counterexample**: `Papers.arxiv_2604_11825.IsWeakEntropySolution`
-  (`Papers/arxiv-2604.11825/MeasureValuedDefs.lean`) pairs `\partial_t \tilde{\psi}` with
+  (`Papers/arxiv_2604_11825/MeasureValuedDefs.lean`) pairs `\partial_t \tilde{\psi}` with
   `\eta(u(t, x))`, recovering exact equivalence with Dirac measure-valued entropy solutions in
   `isMeasureValuedEntropySolution_dirac_iff`, while `erratum1_weak_entropy_missing_eta_burgers`
   proves the smooth Burgers rarefaction counterexample.
@@ -85,13 +87,16 @@ accompanied by a machine-checked counterexample and amended formulation under st
      formula `N_t N_x^d N_\xi^n [2(d + 1)n + 1]` is a sharp upper bound rather than an exact
      equality (for `N_t = N_x = N_\xi = d = n = 1`, `\mathrm{nnz}(M) \le 2 < 5`).
 - **Formal repair and counterexample**: `stencilB`, `detSingleStepD`, `detAllStepRHS`
-  (`Papers/arxiv-2604.11825/FiniteVolumeLP.lean`), and `randSingleStepD`, `randAllStepRHS`
-  (`Papers/arxiv-2604.11825/RandomCollocationLP.lean`) keep `-\overline{u}_l` outside
-  `\sum_{i=1}^d` and include `-\widetilde{D} \mathbf{F}^0` at `j = 0`, establishing exact
-  equivalence with Eq. (2.14) and Eq. (4.11) in
-  `isPrimalFeasible_detAllStepMatrix_iff` and `isPrimalFeasible_randAllStepMatrix_iff` alongside
-  the upper bounds `nnz_detAllStepMatrix_le_exact` and `nnz_detAllStepMatrix_le`. All three
-  counterexamples are machine-checked in `erratum2_multidim_stencil_and_nnz`.
+  (`Papers/arxiv_2604_11825/FiniteVolumeLP.lean`), `detSingleStepDWithBoundary`,
+  `detAllStepMatrixWithBoundary`, `detAllStepRHSWithBoundary`
+  (`Papers/arxiv_2604_11825/FiniteVolumeBoundaryLP.lean`), and `randSingleStepD`,
+  `randAllStepRHS` (`Papers/arxiv_2604_11825/RandomCollocationLP.lean`) keep `-\overline{u}_l`
+  outside `\sum_{i=1}^d` and include `-\widetilde{D} \mathbf{F}^0` at `j = 0`, establishing exact
+  equivalence with Eq. (2.14) and Eq. (4.11) in `isPrimalFeasible_detAllStepMatrix_iff`,
+  `isPrimalFeasible_detAllStepMatrixWithBoundary_iff`, and `isPrimalFeasible_randAllStepMatrix_iff`
+  alongside the upper bounds `nnz_detAllStepMatrix_le_exact`, `nnz_detAllStepMatrix_le`, and
+  `nnz_detAllStepMatrixWithBoundary_le`. All three counterexamples are machine-checked in
+  `erratum2_multidim_stencil_and_nnz`.
 
 ---
 
@@ -122,7 +127,7 @@ accompanied by a machine-checked counterexample and amended formulation under st
      `\mathbf{c}` (`r = (1 + n) N_t N_x^d` in Section 2.3, which equals `2 N_t N_x^d` for scalar
      conservation laws `n = 1`, differing from `N_t N_x^d` whenever `N_t, N_x \ge 1`).
 - **Formal repair and counterexample**: `lpLagrangian`, `logBarrierLagrangian`, and
-  `perturbedKKTSystem` (`Papers/arxiv-2604.11825/InteriorPointMethod.lean`) parameterize `M` as an
+  `perturbedKKTSystem` (`Papers/arxiv_2604_11825/InteriorPointMethod.lean`) parameterize `M` as an
   `r \times s` matrix with `\mathbf{c}, \Theta \in \mathbb{R}^r` and barrier term
   `-\tau \sum_i \log(\mathbf{F}_i)`, proving Fréchet stationarity equivalence with the perturbed
   KKT system in `logBarrier_stationary_iff_perturbedKKT` and exhibiting the `1`-cell counterexample
@@ -141,7 +146,7 @@ accompanied by a machine-checked counterexample and amended formulation under st
 ## Scope
 
 - **Namespace**: All definitions, structures, lemmas, and theorems reside inside
-  `namespace Papers.arxiv_2604_11825` and are re-exported by `Papers/arxiv-2604.11825.lean`.
+  `namespace Papers.arxiv_2604_11825` across the modules in `Papers/arxiv_2604_11825/`.
 - **Shared mathematical carriers**: Young measures and barycenters use
   `MeasureTheory.IsYoungMeasure`, `MeasureTheory.youngPairing`, and
   `MeasureTheory.measureBarycenter` (`PaperLib.Analysis.CalculusOfVariations.YoungMeasure`);
@@ -153,10 +158,19 @@ accompanied by a machine-checked counterexample and amended formulation under st
   `Optimization.InteriorPoint.IsNormalNewtonStep`
   (`PaperLib.Optimization.InteriorPoint.StandardFormQP`); and sparse Kronecker matrices use
   `Matrix.nnz`, `Matrix.colSparsity`, and `Matrix.kronecker`.
-- **Numerical simulation figures in Appendix A**: Appendix A (Sections A.1–A.3, Figures 1–8) also
-  reports numerical simulation plots for Riemann, Kelvin–Helmholtz, and 1D Allen–Cahn test cases.
-  All mathematical PDE models, entropies, energy defects, discrete finite-volume and Allen–Cahn LP
-  formulations, and strict-Jensen Dirac-selection results underlying Appendix A are formalized in
+- **Boundary-condition & test-function generality**: `MeasureValuedDefs.lean` quantifies random
+  test functions `φ` over `ContinuousOn φ D` matching Definition 4.1 (`arXiv1.tex`, lines
+  697–701), and `FiniteVolumeLP.lean` / `FiniteVolumeBoundaryLP.lean` formalize both the general
+  Section 2.3 boundary-matrix assembly `detSingleStepDWithBoundary` /
+  `detAllStepMatrixWithBoundary` parameterized by arbitrary `R^i` and its exact specialization
+  `detSingleStepD` / `detAllStepMatrix` under the periodic boundary conditions used in Section 2
+  and Section 4.
+- **Numerical simulation figures in Appendix A**: Appendix A (Sections A.1–A.3, Figures 1–8)
+  reports numerical simulation plots for inviscid Burgers (rarefaction, shock, and compound wave),
+  barotropic Euler (Degond–Tang, two colliding acoustic waves, and Riemann), and 1D Allen–Cahn
+  (double interfaces and piecewise-constant initial data) test cases. All mathematical PDE models,
+  entropies, energy defects, discrete finite-volume and Allen–Cahn LP formulations, and
+  strict-Jensen Dirac-selection results underlying Appendix A are formalized in
   `PrototypeEntropies.lean` and `FiniteVolumeLP.lean`; empirical plot rendering is outside formal
   theorem scope.
 
@@ -164,9 +178,10 @@ accompanied by a machine-checked counterexample and amended formulation under st
 
 | Module | Paper Sections | Key Formalized Content |
 |:--- |:--- |:--- |
-| `Papers/arxiv-2604.11825/MeasureValuedDefs.lean` | Sections 2.0–2.2 (Definitions 2.1–2.2, Eqs. (2.3)–(2.10)), Section 4.1 (Definition 4.1, Eqs. (4.3)–(4.8)) | Weak and weak entropy solutions, deterministic and random measure-valued entropy solutions, exact Dirac recovery equivalences, density-induced Young measures, and continuous LP feasibility |
-| `Papers/arxiv-2604.11825/PrototypeEntropies.lean` | Section 2.2 (Examples 1–3), Appendices A.1–A.3 | Bregman strict-Jensen Dirac selection on convex sets, inviscid Burgers variance = energy defect, barotropic Euler strict convexity on `{ϱ > 0}`, full compressible Euler perfect-gas strict concavity on `{ϱ > 0, ‖m‖²/(2ϱ) < E}`, and Allen–Cahn double-well failure vs. `α ≥ 1` regularized Dirac selection and defect cancellation |
-| `Papers/arxiv-2604.11825/FiniteVolumeLP.lean` | Section 2.3 (Eqs. (2.11)–(2.17)), Appendix A.3 | Cell averages, Lax–Friedrichs and 1D Allen–Cahn discrete finite-volume LPs, Kronecker assembly `detAllStepMatrix`, exact `LinearProgramming.IsPrimalFeasible` equivalence, row/column counts, feasible `ℓ¹` norm `Nt * Nx ^ d`, `Matrix.nnz` and `maxRowColSparsity` bounds, and scalar CFL feasibility and optimal attainment |
-| `Papers/arxiv-2604.11825/RandomCollocationLP.lean` | Section 4.2 (Eqs. (4.9)–(4.11), Table 6) | Stochastic collocation + Lax–Friedrichs Kronecker LP `randAllStepMatrix`, exact feasibility equivalence, Table 6 invariants (`r, s, R₁ = Nt * Nx ^ d, nnz, s_M`), collocation CFL feasibility and optimal attainment, and discrete observable quadrature |
-| `Papers/arxiv-2604.11825/InteriorPointMethod.lean` | Appendix B (Eq. (B.13)) | Primal–dual LP Lagrangian, KKT optimality, central path and duality gap, repaired log-barrier stationarity, `3 × 3` Newton KKT Jacobian, Schur-complement normal equations, and unique Newton step under full row rank |
-| `Papers/arxiv-2604.11825/QuantumLPComplexity.lean` | Sections 3.1–3.2 (Tables 1–5), Section 4.2 (Tables 7–8) | Matrix-level IPM/SIPM/QIPM/QZSG/QCP/QSDP cost scales, diagonal SDP embedding of LP, Table 3 and Table 7 bounds on `detAllStepMatrix` and `randAllStepMatrix`, FxM vs. spectral scaling, deterministic no-advantage, 3D prototype speedups, random PDE quantum advantage threshold `m > n + d + 3`, observable quadrature bottleneck, and end-to-end synthesis `youngMeasure_qlp_end_to_end` |
+| `Papers/arxiv_2604_11825/MeasureValuedDefs.lean` | Sections 2.0–2.2 (Definitions 2.1–2.2, Eqs. (2.3)–(2.10)), Section 4.1 (Definition 4.1, Eqs. (4.3)–(4.8)) | Weak and weak entropy solutions, deterministic and random measure-valued entropy solutions (with `ContinuousOn φ D` test functions), exact Dirac recovery equivalences, density-induced Young measures, and continuous LP feasibility |
+| `Papers/arxiv_2604_11825/PrototypeEntropies.lean` | Section 2.2 (Examples 1–3), Appendices A.1–A.3 | Bregman strict-Jensen Dirac selection on convex sets, inviscid Burgers variance = energy defect, barotropic Euler strict convexity on `{ϱ > 0}`, full compressible Euler perfect-gas strict concavity on `{ϱ > 0, ‖m‖²/(2ϱ) < E}`, and Allen–Cahn double-well failure vs. `α ≥ 1` regularized Dirac selection and defect cancellation |
+| `Papers/arxiv_2604_11825/FiniteVolumeLP.lean` | Section 2.3 (Eqs. (2.11)–(2.17)), Appendix A.3 | Cell averages, periodic Lax–Friedrichs (`detSingleStepD`) and 1D Allen–Cahn discrete finite-volume LPs, Kronecker assembly `detAllStepMatrix`, exact `LinearProgramming.IsPrimalFeasible` equivalence, row/column counts, feasible `ℓ¹` norm `Nt * Nx ^ d`, `Matrix.nnz` and `maxRowColSparsity` bounds, and scalar CFL feasibility and optimal attainment |
+| `Papers/arxiv_2604_11825/FiniteVolumeBoundaryLP.lean` | Section 2.3 (lines 445–509) | General-boundary Kronecker blocks `detSingleStepDWithBoundary`, `detAllStepMatrixWithBoundary`, and `detAllStepRHSWithBoundary` parameterized by arbitrary directional boundary matrices `R^i`, exact periodic specialization theorems (`detSingleStepDWithBoundary_periodic`, `detAllStepMatrixWithBoundary_periodic`, `detAllStepRHSWithBoundary_periodic`), `Matrix.nnz` bounds, and `isPrimalFeasible_detAllStepMatrixWithBoundary_iff` |
+| `Papers/arxiv_2604_11825/RandomCollocationLP.lean` | Section 4.2 (Eqs. (4.9)–(4.11), Table 6) | Stochastic collocation + Lax–Friedrichs Kronecker LP `randAllStepMatrix`, exact feasibility equivalence, Table 6 invariants (`r, s, R₁ = Nt * Nx ^ d, nnz, s_M`), collocation CFL feasibility and optimal attainment, and discrete observable quadrature |
+| `Papers/arxiv_2604_11825/InteriorPointMethod.lean` | Appendix B (Eq. (B.18)) | Primal–dual LP Lagrangian, KKT optimality, central path and duality gap, repaired log-barrier stationarity, `3 × 3` Newton KKT Jacobian, Schur-complement normal equations, and unique Newton step under full row rank |
+| `Papers/arxiv_2604_11825/QuantumLPComplexity.lean` | Sections 3.1–3.2 (Tables 1–5), Section 4.2 (Tables 7–8) | Matrix-level IPM/SIPM/QIPM/QZSG/QCP/QSDP cost scales, diagonal SDP embedding of LP, Table 3 and Table 7 bounds on `detAllStepMatrix` and `randAllStepMatrix`, FxM vs. spectral scaling, deterministic no-advantage, 3D prototype speedups, random PDE quantum advantage threshold `m > n + d + 3`, observable quadrature bottleneck, and end-to-end synthesis `youngMeasure_qlp_end_to_end` |

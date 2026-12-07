@@ -1,7 +1,7 @@
 module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Omer Angel, Gourab Ray, Yinon Spinka, "A
-   noisy min-max game on trees", arXiv:2605.11539, https://arxiv.org/abs/2605.11539. Original
+   noisy min-max game on trees", arXiv:2605.11539v1, https://arxiv.org/abs/2605.11539. Original
    paper copyright (c) 2026 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -19,25 +19,25 @@ import Mathlib.Tactic
 
 This module formalizes the cluster-size probability bounds (`lem:K-prob-bound`), almost-sure
 convergence for $d \ge 15$ (`thm:almost-sure-convergence`), and the limiting random variables
-$V_\infty(v)$ and CDF $F_\infty$ from Section 4 of Angel, Ray, and Spinka (`arXiv:2605.11539`)
+$V_\infty(v)$ and CDF $F_\infty$ from Section 4 of Angel, Ray, and Spinka (`arXiv:2605.11539v1`)
 under standard Lean axioms.
 
 ## Main declarations
 
-* `Papers.«arxiv-2605.11539».prob_finiteDefectRootComp_eq_le`,
-  `Papers.«arxiv-2605.11539».prob_finiteDefectRootComp_card_eq_le`,
-  `Papers.«arxiv-2605.11539».prob_finiteDefectRootComp_card_gt_le`,
-  `Papers.«arxiv-2605.11539».ae_exists_defectRootComp_subset_ball`: cluster-size probability
+* `Papers.arxiv_2605_11539.prob_finiteDefectRootComp_eq_le`,
+  `Papers.arxiv_2605_11539.prob_finiteDefectRootComp_card_eq_le`,
+  `Papers.arxiv_2605_11539.prob_finiteDefectRootComp_card_gt_le`,
+  `Papers.arxiv_2605_11539.ae_exists_defectRootComp_subset_ball`: cluster-size probability
   bounds and non-percolation of $K$ for $d \ge 15$ (`lem:K-prob-bound`).
-* `Papers.«arxiv-2605.11539».ae_eventually_eq_gameValue_of_fifteen_le`,
-  `Papers.«arxiv-2605.11539».ae_eventually_eq_gameValueAt_of_fifteen_le`: almost-sure
+* `Papers.arxiv_2605_11539.ae_eventually_eq_gameValue_of_fifteen_le`,
+  `Papers.arxiv_2605_11539.ae_eventually_eq_gameValueAt_of_fifteen_le`: almost-sure
   stabilization (`thm:almost-sure-convergence`).
-* `Papers.«arxiv-2605.11539».limitGameValueAt`, `Papers.«arxiv-2605.11539».limitGameValue`,
-  `Papers.«arxiv-2605.11539».limitGameCdf`, `Papers.«arxiv-2605.11539».isEvenIntCdf_limitGameCdf`,
-  `Papers.«arxiv-2605.11539».tendsto_gameValueAt_limitGameValueAt_ae`,
-  `Papers.«arxiv-2605.11539».tendsto_gameValue_limitGameValue_ae`,
-  `Papers.«arxiv-2605.11539».limitGameValueAt_ae_eq_minmax`,
-  `Papers.«arxiv-2605.11539».identDistrib_limitGameValueAt_even`: limiting game values and CDF.
+* `Papers.arxiv_2605_11539.limitGameValueAt`, `Papers.arxiv_2605_11539.limitGameValue`,
+  `Papers.arxiv_2605_11539.limitGameCdf`, `Papers.arxiv_2605_11539.isEvenIntCdf_limitGameCdf`,
+  `Papers.arxiv_2605_11539.tendsto_gameValueAt_limitGameValueAt_ae`,
+  `Papers.arxiv_2605_11539.tendsto_gameValue_limitGameValue_ae`,
+  `Papers.arxiv_2605_11539.limitGameValueAt_ae_eq_minmax`,
+  `Papers.arxiv_2605_11539.identDistrib_limitGameValueAt_even`: limiting game values and CDF.
 
 ## Source correspondence
 
@@ -717,8 +717,12 @@ theorem ae_finite_pairRootCompRad {d : ℕ} (hd : 15 ≤ d) (rad : ℕ → ℕ) 
     intro ω v hv
     have htake : ∀ m : Fin (v.length + 1), ∃ n : ℕ,
         v.take m.1 ∈ defectPosSetRad rad W₁ n ω ∨ v.take m.1 ∈ defectNegSetRad rad W₁ n ω ∨
-        v.take m.1 ∈ defectPosSetRad rad W₂ n ω ∨ v.take m.1 ∈ defectNegSetRad rad W₂ n ω :=
-      fun m ↦ hv (v.take m.1) (List.take_prefix m.1 v)
+        v.take m.1 ∈ defectPosSetRad rad W₂ n ω ∨ v.take m.1 ∈ defectNegSetRad rad W₂ n ω := by
+      intro m
+      have hv' := hv
+      dsimp only [Kinf] at hv'
+      rw [rootConnectedComp_def] at hv'
+      exact hv' (v.take m.1) (List.take_prefix m.1 v)
     choose fn hfn using htake
     let N : ℕ := (Finset.univ : Finset (Fin (v.length + 1))).sup fn
     refine ⟨N, (mem_pairRootCompRad_iff hrad).mpr fun u huv ↦ ?_⟩
@@ -830,6 +834,7 @@ private lemma gameValueAt_defect_boundary_rules {d : ℕ} (hd : 1 ≤ d) :
   have hr := defect_boundary_rules_of_horizon hd (fun _ _ _ ↦ 0)
     (fun _ _ _ _ _ ↦ Even.zero) (fun _ _ _ _ _ ↦ le_rfl)
     (fun _ _ _ _ _ _ h ↦ by simp at h) (n := n) hω
+  simp only [defectPosSet_def, defectNegSet_def] at hr
   exact ⟨hr.1, hr.2.1, fun hv ho hu hun ↦ (hr.2.2.1 hv ho hu hun).2,
     fun hv he hu hun ↦ (hr.2.2.2 hv he hu hun).1⟩
 

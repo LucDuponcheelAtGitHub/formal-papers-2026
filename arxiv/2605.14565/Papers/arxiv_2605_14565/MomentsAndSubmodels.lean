@@ -1,7 +1,7 @@
 module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: J. T. Korley, "A Bayesian Longitudinal
-   Spatial Normative Model for Individualized Brain Deviation Mapping", arXiv:2605.14565 (v1),
+   Spatial Normative Model for Individualized Brain Deviation Mapping", arXiv:2605.14565 (v2),
    https://arxiv.org/abs/2605.14565. Original paper copyright (c) 2026 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -26,7 +26,7 @@ This module formalizes the marginal mean and covariance structure (Proposition 1
 submodel reductions (Supplementary Proposition S1), properties of the deviation burden and
 deviation-map mean squared error summaries, and a concrete four-region cycle graph realization of
 the hierarchical longitudinal spatial normative model of J. T. Korley, *A Bayesian Longitudinal
-Spatial Normative Model for Individualized Brain Deviation Mapping* (`arXiv:2605.14565v1`), under
+Spatial Normative Model for Individualized Brain Deviation Mapping* (`arXiv:2605.14565v2`), under
 standard Lean axioms.
 
 ## Main declarations
@@ -64,7 +64,7 @@ standard Lean axioms.
 
 ## Source correspondence
 
-From `main.tex` (`arXiv:2605.14565v1`):
+From `main.tex` (`arXiv:2605.14565v2`):
 
 - Proposition 1 (`\label{prop:moments}`, `\label{eq:cov_general}`, `main.tex:397-418`):
   `marginalMean_scalar`, `marginalMean_vector`, `marginalCovariance`,

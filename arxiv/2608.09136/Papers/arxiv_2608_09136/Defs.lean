@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: A. Telveenus, "Permutation Polynomials over
-   Z_n and T-quaternion Rings", arXiv:2608.09136 (v1), https://arxiv.org/abs/2608.09136.
+   Z_n and T-quaternion Rings", arXiv:2608.09136 (v2), https://arxiv.org/abs/2608.09136.
    Original paper copyright (c) 2026 A. Telveenus, licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/,
    https://creativecommons.org/licenses/by/4.0/legalcode), provided without warranties (Section 5,
@@ -21,7 +21,7 @@ public import Mathlib.Data.ZMod.Basic
 
 This module constructs the foundational T-quaternion carrier and structural equivalences for
 A. Telveenus, *"Permutation Polynomials over $\mathbb{Z}_n$ and T-quaternion Rings"*
-(`arXiv:2608.09136v1`):
+(`arXiv:2608.09136v2`):
 
 1. **The diagonal imaginary quaternion and T-quaternion subalgebra**: over any commutative unital
    ring $R$, `TQuaternion.diagImag` denotes the diagonal imaginary element $i + j + k \in

@@ -1,8 +1,8 @@
 module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Anwesh Ray, Mishty Ray, "Average
-   divisibility in character tables of $\mathrm{GL}_2(\mathbb{F}_q)$", arXiv:2606.28085 (v3),
-   https://arxiv.org/abs/2606.28085v3. Original paper copyright (c) 2026 the author(s), licensed
+   divisibility in character tables of $\mathrm{GL}_2(\mathbb{F}_q)$", arXiv:2606.28085 (v1),
+   https://arxiv.org/abs/2606.28085v1. Original paper copyright (c) 2026 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
    statements and proofs translated and formalized in Lean 4; no endorsement by the original
@@ -49,7 +49,7 @@ $[0, 2\pi]$ converge to their normalized Lebesgue integral.
 ## Source correspondence
 
 - Proposition 5.1 in `v3.tex`
-  (`arXiv:2606.28085v3`, lines 1309--1402):
+  (`arXiv:2606.28085v1`, lines 1309--1402):
   `tendsto_multisetProportion_Icc_of_tendsto_multisetExpAvg`, together with its intermediate
   continuous-observable step `tendsto_multisetAvg_continuous_of_tendsto_multisetExpAvg` and
   half-open interval variant `tendsto_multisetProportion_Ico_of_tendsto_multisetExpAvg`.

@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Yongjun Yoo, "Graph-Based ECG Synthesis
    with Activation-Consistency Certification and Diagnostics-Aware Morphology Curation",
-   arXiv:2606.26580, https://arxiv.org/abs/2606.26580v1. Original paper copyright (c) 2026 the
+   arXiv:2606.26580, https://arxiv.org/abs/2606.26580v2. Original paper copyright (c) 2026 the
    author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided
    without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
    Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
@@ -77,7 +77,7 @@ joint non-vacuity across diagnostic interval proxies and 12-lead forward ECG syn
 
 ## Formalization Notes
 
-In `arXiv:2606.26580v1`, `sections/02_methods.tex` (`\label{thm:comparison}`, Eq.
+In `arXiv:2606.26580v2`, `sections/02_methods.tex` (`\label{thm:comparison}`, Eq.
 `\label{eq:comparison}`) and `sections/s1_proofs.tex` (lines 230–237 and
 `\label{prop:supp_affine_comparison}`, lines 323–355) state the two-sided bound
 $\|x - T\|_\infty \le m_{\max}(x)\,\delta$ using only the maximum greedy depth $m_{\max}(x)$ of the

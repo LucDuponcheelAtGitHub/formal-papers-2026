@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work): Adapted (AI-generated Lean 4
 formalization) from: Harbir Antil, Alonso J. Bustos, Sean P. Carney,
 Benjamín Venegas, "Risk-averse optimization under distributional
-uncertainty with Rockafellian relaxation", arXiv:2604.00226 (v1),
+uncertainty with Rockafellian relaxation", arXiv:2604.00226 (v2),
 https://arxiv.org/abs/2604.00226. Original paper copyright (c) 2026
 the author(s), licensed under CC BY 4.0
 (https://creativecommons.org/licenses/by/4.0/), provided without
@@ -17,12 +17,14 @@ public import Papers.arxiv_2604_00226.CorruptedFormulation
 public import Papers.arxiv_2604_00226.PerturbationSpaces
 public import Papers.arxiv_2604_00226.Preliminaries
 public import Papers.arxiv_2604_00226.Smoothing
+public import Papers.arxiv_2604_00226.SmoothingStability
 public import Papers.arxiv_2604_00226.SupportCorruption
 
 import Mathlib.Analysis.SpecialFunctions.Integrals.Basic
 import Mathlib.MeasureTheory.Function.L2Space
 import Mathlib.MeasureTheory.Measure.Lebesgue.Basic
 import Mathlib.Topology.Instances.EReal.Lemmas
+import Papers.arxiv_2604_00226.ConstrainedRockafellians
 import Papers.arxiv_2604_00226.CorruptedPullback
 import TauCeti.MeasureTheory.Function.Lp.Restriction
 
@@ -30,7 +32,7 @@ import TauCeti.MeasureTheory.Function.Lp.Restriction
 # Section 5.3: Counterexample when `1 < κ` but `κ * ∫_{S_set} ρ dμ ≤ 1`
 
 This module formalizes the hypothesis-sharpness counterexample for Theorem 5.4 in Section 5.3 of
-Antil, Bustos, Carney, and Venegas (`arXiv:2604.00226v1`, `Preprint.tex`, lines 1844, 1864–1873).
+Antil, Bustos, Carney, and Venegas (`arXiv:2604.00226v2`, `Preprint.tex`, lines 1844, 1864–1873).
 Under the paper's standing hypotheses `ρ ∈ P` (`∫_Ξ ρ dμ = 1`) and `1 < κ`, if `ρ` carries mass
 outside `S_set` so that `κ * ∫_{S_set} ρ dμ ≤ 1`, then no minimizer of
 `smoothedSupportCorruptedRockafellian` need exist even when `Z_ad` is bounded and `g` is bounded
@@ -42,8 +44,8 @@ below.
 
 ## Source correspondence
 
-* `Preprint.tex` (`arXiv:2604.00226v1`),
-  `\label{subsec:corruption to support}` (lines 1844, 1864–1873).
+* `Preprint.tex` (`arXiv:2604.00226v2`),
+  Section 5.3, Theorem 5.4 (lines 1844, 1864–1873).
 -/
 
 public section
@@ -147,7 +149,7 @@ private lemma disjoint_thirdOsc_span_id {μ : Measure ℝ} (hμ : μ = volume.re
 satisfies `∫_Ξ ρ dμ = 1` and `κ = 2 > 1`, `Z_ad = {0}` is bounded, `g ≥ 0`, `GrowthAssump g s`
 holds, and `H_bT = norm`, yet `κ * ∫_{S_set} ρ dμ = 0 ≤ 1` allows `γ → -∞`, so no minimizer
 exists without the localized condition `1 < κ * ∫_{S_set} ρ dμ`. -/
-theorem not_exists_minimizer_support_missing_kappa_integral :
+theorem not_exists_minimizer_support_missing_kappa_integral : (
     ∃ (μ : Measure ℝ) (S_set : Set ℝ) (hS : MeasurableSet S_set),
       μ S_set < ⊤ ∧
       ∃ (ρ idT η_ε : Lp ℝ 2 μ)
@@ -173,7 +175,7 @@ theorem not_exists_minimizer_support_missing_kappa_integral :
             smoothedSupportCorruptedRockafellian μ 2 2 S_set chenMangasarianKernel 1 κ 1
               f₀ g s ρ η_ε H_bT (Tb_ε : Set (Lp ℝ 2 μ)) ((zStar, γStar), tbStar) ≤
             smoothedSupportCorruptedRockafellian μ 2 2 S_set chenMangasarianKernel 1 κ 1
-              f₀ g s ρ η_ε H_bT (Tb_ε : Set (Lp ℝ 2 μ)) ((z, γ), tb) := by
+              f₀ g s ρ η_ε H_bT (Tb_ε : Set (Lp ℝ 2 μ)) ((z, γ), tb)) := by
   let μ : Measure ℝ := volume.restrict (Icc (0 : ℝ) 2)
   let S_set : Set ℝ := Icc (0 : ℝ) 1
   have hS : MeasurableSet S_set := measurableSet_Icc

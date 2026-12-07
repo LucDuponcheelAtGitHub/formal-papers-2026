@@ -11,17 +11,17 @@ module
    authors is implied. See README.md.
 -/
 
-public import Mathlib.Analysis.Calculus.Deriv.Add
 public import Mathlib.Analysis.Calculus.Deriv.Basic
-public import Mathlib.Analysis.SpecialFunctions.ExpDeriv
 public import Mathlib.Analysis.SpecialFunctions.Sqrt
 public import Mathlib.Basic.Real.Basic
 public import Mathlib.MeasureTheory.Integral.Bochner.Basic
 public import Mathlib.MeasureTheory.Integral.IntervalIntegral.Basic
 public import Mathlib.Probability.Distributions.Gaussian.Real
 public import TauCeti.Analysis.SpecialFunctions.Erf.Basic
+import Mathlib.Analysis.Calculus.Deriv.Add
 import Mathlib.Analysis.Calculus.MeanValue
 import Mathlib.Analysis.SpecialFunctions.Exp
+import Mathlib.Analysis.SpecialFunctions.ExpDeriv
 
 /-!
 # Core Definitions for the Eco-Evolutionary SIR Model (`arXiv:2609.30515v1`)
@@ -51,7 +51,7 @@ Definitions correspond to `arxiv-submission-01.tex` (§1.1–1.2, §2, §2.2, §
 
 ## Formalization Notes
 
-None in the core definitions; downstream minor display errata are handled in
+None in the core definitions; downstream minor display discrepancies are handled in
 `README.md#formalization-notes`.
 -/
 

@@ -10,7 +10,6 @@ module
    authors is implied. See README.md.
 -/
 
-public import Mathlib.Analysis.Calculus.ContDiff.Defs
 public import Mathlib.Basic.Real.Sign
 public import Papers.arxiv_2607_29261.GoverningEquations
 
@@ -28,7 +27,7 @@ import Mathlib.MeasureTheory.Integral.IntervalIntegral.IntegrationByParts
 /-!
 # Reverse Ekman Spiral Under a Mid-Depth Stress-Free Boundary Condition
 
-This module formalizes Section 2 (`\label{theorem 1}`) of Puntini and Roberti
+This module formalizes Section 2 (Theorem 1, `manuscript.tex:199-248`) of Puntini and Roberti
 (`arXiv:2607.29261v2`), proving that imposing a stress-free condition $U'(-D) = 0$ at an
 intermediate depth $-D \in (-H, 0)$ yields an unphysical "reverse Ekman spiral":
 
@@ -54,9 +53,10 @@ intermediate depth $-D \in (-H, 0)$ yields an unphysical "reverse Ekman spiral":
 
 ## Source correspondence
 
-- `manuscript.tex`, Section 2 (`\label{Ekman complex}`,
-  `\label{theorem 1}`, `\eqref{energy}`, `\eqref{real part}`, `\eqref{imag part}`,
-  `\eqref{rotation}`).
+- `manuscript.tex`, Section 2 (Eq. (11) at `manuscript.tex:199-205`, Theorem 1 at
+  `manuscript.tex:207-209`, Eq. (12) at `manuscript.tex:212-216`, Eq. (14) at
+  `manuscript.tex:222-224`, Eq. (15) at `manuscript.tex:226-228`, and Eq. (17) at
+  `manuscript.tex:239-246`).
 -/
 
 public section
@@ -88,8 +88,8 @@ private theorem im_integral_ofReal_mul_norm_sq {a b : ℝ} {g : ℝ → ℝ} {U 
     ext s; push_cast; rfl
   rw [heq, intervalIntegral.integral_ofReal, Complex.ofReal_im]
 
-/-- Energy identity (`\eqref{energy}`) for the complex mid-depth stress-free Ekman BVP:
-for all $z \in [-H, 0]$,
+/-- Energy identity (Section 2, Eq. (12), `manuscript.tex:212-216`) for the complex mid-depth
+stress-free Ekman BVP: for all $z \in [-H, 0]$,
 $$m(z) U'(z) \overline{U(z)} = \int_{-D}^z m(s) |U'(s)|^2\,\mathrm{d}s +
 \mathrm{i} f \int_{-D}^z \rho(s) |U(s)|^2\,\mathrm{d}s.$$ -/
 theorem ekman_energy_identity {H D f : ℝ} (hD : 0 < D) (hDH : D < H)
@@ -375,7 +375,7 @@ theorem ekman_ne_zero_of_wind_ne_zero {H D f : ℝ} (hD : 0 < D) (hDH : D < H)
     {m ρ : ℝ → ℝ} {τ : ℂ} {U : ℝ → ℂ}
     (hτ : τ ≠ 0)
     (hm_pos : ∀ z ∈ Icc (-H) 0, 0 < m z)
-    (hm_c1 : ContDiffOn ℝ 1 m (Icc (-H) 0))
+    (hm_cont : ContinuousOn m (Icc (-H) 0))
     (hρ_pos : ∀ z ∈ Icc (-H) 0, 0 < ρ z)
     (hρ_cont : ContinuousOn ρ (Icc (-H) 0))
     (hbvp : SatisfiesMidDepthStressFreeBVP H D f m ρ τ U)
@@ -384,7 +384,6 @@ theorem ekman_ne_zero_of_wind_ne_zero {H D f : ℝ} (hD : 0 < D) (hDH : D < H)
     {z₀ : ℝ} (hz₀ : z₀ ∈ Icc (-H) 0) :
     U z₀ ≠ 0 := by
   intro hUz₀
-  have hm_cont : ContinuousOn m (Icc (-H) 0) := hm_c1.continuousOn
   have hU_cont : ContinuousOn U (Icc (-H) 0) :=
     fun s hs ↦ (hU s hs).continuousAt.continuousWithinAt
   have hD_mem : -D ∈ Icc (-H) 0 := ⟨by linarith, by linarith⟩
@@ -466,7 +465,7 @@ theorem ekman_ne_zero_of_wind_ne_zero {H D f : ℝ} (hD : 0 < D) (hDH : D < H)
   have hmU'0 : (m 0 : ℂ) * deriv U 0 = 0 := (hzero 0 h0_mem).2
   exact hτ (hbvp.2.1.symm.trans hmU'0)
 
-/-- Radial derivative identity (`\eqref{real part}`):
+/-- Radial derivative identity (Section 2, Eq. (14), `manuscript.tex:222-224`):
 for all $z \in [-H, 0]$,
 $$m(z) \frac{\mathrm{d}}{\mathrm{d}z}|U(z)| \cdot |U(z)| =
 \int_{-D}^z m(s) |U'(s)|^2\,\mathrm{d}s.$$ -/
@@ -474,7 +473,7 @@ theorem ekman_radial_deriv_identity {H D f : ℝ} (hD : 0 < D) (hDH : D < H)
     {m ρ : ℝ → ℝ} {τ : ℂ} {U : ℝ → ℂ}
     (hτ : τ ≠ 0)
     (hm_pos : ∀ z ∈ Icc (-H) 0, 0 < m z)
-    (hm_c1 : ContDiffOn ℝ 1 m (Icc (-H) 0))
+    (hm_cont : ContinuousOn m (Icc (-H) 0))
     (hρ_pos : ∀ z ∈ Icc (-H) 0, 0 < ρ z)
     (hρ_cont : ContinuousOn ρ (Icc (-H) 0))
     (hbvp : SatisfiesMidDepthStressFreeBVP H D f m ρ τ U)
@@ -482,9 +481,8 @@ theorem ekman_radial_deriv_identity {H D f : ℝ} (hD : 0 < D) (hDH : D < H)
     (hU'_cont : ContinuousOn (deriv U) (Icc (-H) 0))
     {z : ℝ} (hz : z ∈ Icc (-H) 0) :
     m z * deriv (fun s ↦ ‖U s‖) z * ‖U z‖ = ∫ s in (-D)..z, m s * ‖deriv U s‖ ^ 2 := by
-  have hm_cont : ContinuousOn m (Icc (-H) 0) := hm_c1.continuousOn
   have hUz : U z ≠ 0 :=
-    ekman_ne_zero_of_wind_ne_zero hD hDH hτ hm_pos hm_c1 hρ_pos hρ_cont hbvp hU hU'_cont hz
+    ekman_ne_zero_of_wind_ne_zero hD hDH hτ hm_pos hm_cont hρ_pos hρ_cont hbvp hU hU'_cont hz
   have hnorm_ne : ‖U z‖ ≠ 0 := norm_ne_zero_iff.mpr hUz
   have hr' : deriv (fun s ↦ ‖U s‖) z = Complex.re (deriv U z * starRingEnd ℂ (U z)) / ‖U z‖ :=
     (ekman_radial_deriv (hU z hz) hUz).deriv
@@ -501,11 +499,11 @@ theorem ekman_radial_deriv_identity {H D f : ℝ} (hD : 0 < D) (hDH : D < H)
 
 /-- Sign law for the radial speed derivative $r'(z) = \frac{\mathrm{d}}{\mathrm{d}z}|U(z)|$:
 $r'(z) > 0$ for $z \in (-D, 0]$, $r'(-D) = 0$, and $r'(z) < 0$ for $z \in [-H, -D)$. -/
-theorem ekman_radial_deriv_sign {H D f : ℝ} (hD : 0 < D) (hDH : D < H) (hf : f ≠ 0)
+theorem ekman_radial_deriv_sign {H D f : ℝ} (hD : 0 < D) (hDH : D < H)
     {m ρ : ℝ → ℝ} {τ : ℂ} {U : ℝ → ℂ}
     (hτ : τ ≠ 0)
     (hm_pos : ∀ z ∈ Icc (-H) 0, 0 < m z)
-    (hm_c1 : ContDiffOn ℝ 1 m (Icc (-H) 0))
+    (hm_cont : ContinuousOn m (Icc (-H) 0))
     (hρ_pos : ∀ z ∈ Icc (-H) 0, 0 < ρ z)
     (hρ_cont : ContinuousOn ρ (Icc (-H) 0))
     (hbvp : SatisfiesMidDepthStressFreeBVP H D f m ρ τ U)
@@ -514,10 +512,23 @@ theorem ekman_radial_deriv_sign {H D f : ℝ} (hD : 0 < D) (hDH : D < H) (hf : f
     (∀ z ∈ Ioc (-D) 0, 0 < deriv (fun s ↦ ‖U s‖) z) ∧
     deriv (fun s ↦ ‖U s‖) (-D) = 0 ∧
     (∀ z ∈ Ico (-H) (-D), deriv (fun s ↦ ‖U s‖) z < 0) := by
-  have hm_cont : ContinuousOn m (Icc (-H) 0) := hm_c1.continuousOn
   have hD_mem : -D ∈ Icc (-H) 0 := ⟨by linarith, by linarith⟩
+  have hf : f ≠ 0 := by
+    intro hf0
+    have hle : -D ≤ (0 : ℝ) := by linarith
+    have hmU'_cont : ContinuousOn (fun s ↦ (m s : ℂ) * deriv U s) (Icc (-D) 0) :=
+      ((Complex.continuous_ofReal.comp_continuousOn hm_cont).mul hU'_cont).mono
+        (Icc_subset_Icc hD_mem.1 le_rfl)
+    have hftc := intervalIntegral.integral_eq_sub_of_hasDerivAt_of_le hle hmU'_cont
+      (fun s hs ↦ by
+        have hs_Ioo : s ∈ Ioo (-H) 0 := ⟨by linarith [hs.1], hs.2⟩
+        have hd := hbvp.1.2 s hs_Ioo
+        simpa [hf0] using hd)
+      (intervalIntegrable_const (c := (0 : ℂ)))
+    rw [intervalIntegral.integral_zero, hbvp.2.1, hbvp.2.2, mul_zero, sub_zero] at hftc
+    exact hτ hftc.symm
   have hne_all : ∀ z ∈ Icc (-H) 0, U z ≠ 0 := fun z hz ↦
-    ekman_ne_zero_of_wind_ne_zero hD hDH hτ hm_pos hm_c1 hρ_pos hρ_cont hbvp hU hU'_cont hz
+    ekman_ne_zero_of_wind_ne_zero hD hDH hτ hm_pos hm_cont hρ_pos hρ_cont hbvp hU hU'_cont hz
   have hex_nontriv : ∀ a b : ℝ, -H ≤ a → a < b → b ≤ 0 →
       ∃ c ∈ Icc a b, deriv U c ≠ 0 := by
     intro a b ha hab hb
@@ -551,13 +562,13 @@ theorem ekman_radial_deriv_sign {H D f : ℝ} (hD : 0 < D) (hDH : D < H) (hf : f
           (sq_nonneg _))
         ⟨c, hc, mul_pos (hm_pos c (Icc_subset_Icc hD_mem.1 hz.2 hc))
           (sq_pos_of_ne_zero (norm_ne_zero_iff.mpr hUc'))⟩
-    have hid := ekman_radial_deriv_identity hD hDH hτ hm_pos hm_c1 hρ_pos hρ_cont
+    have hid := ekman_radial_deriv_identity hD hDH hτ hm_pos hm_cont hρ_pos hρ_cont
       hbvp hU hU'_cont hz_Icc
     have hprod_pos : 0 < m z * deriv (fun s ↦ ‖U s‖) z * ‖U z‖ := hid.symm ▸ hpos_int
     have hmz_pos : 0 < m z := hm_pos z hz_Icc
     have hUz_pos : 0 < ‖U z‖ := norm_pos_iff.mpr (hne_all z hz_Icc)
     nlinarith [mul_pos hmz_pos hUz_pos]
-  · have hid := ekman_radial_deriv_identity hD hDH hτ hm_pos hm_c1 hρ_pos hρ_cont
+  · have hid := ekman_radial_deriv_identity hD hDH hτ hm_pos hm_cont hρ_pos hρ_cont
       hbvp hU hU'_cont hD_mem
     rw [intervalIntegral.integral_same] at hid
     have hmD_ne : m (-D) ≠ 0 := (hm_pos (-D) hD_mem).ne'
@@ -574,7 +585,7 @@ theorem ekman_radial_deriv_sign {H D f : ℝ} (hD : 0 < D) (hDH : D < H) (hf : f
           (sq_nonneg _))
         ⟨c, hc, mul_pos (hm_pos c (Icc_subset_Icc hz.1 hD_mem.2 hc))
           (sq_pos_of_ne_zero (norm_ne_zero_iff.mpr hUc'))⟩
-    have hid := ekman_radial_deriv_identity hD hDH hτ hm_pos hm_c1 hρ_pos hρ_cont
+    have hid := ekman_radial_deriv_identity hD hDH hτ hm_pos hm_cont hρ_pos hρ_cont
       hbvp hU hU'_cont hz_Icc
     rw [intervalIntegral.integral_symm] at hid
     have hprod_neg : m z * deriv (fun s ↦ ‖U s‖) z * ‖U z‖ < 0 := by linarith
@@ -582,16 +593,16 @@ theorem ekman_radial_deriv_sign {H D f : ℝ} (hD : 0 < D) (hDH : D < H) (hf : f
     have hUz_pos : 0 < ‖U z‖ := norm_pos_iff.mpr (hne_all z hz_Icc)
     nlinarith [mul_pos hmz_pos hUz_pos]
 
-/-- First half of Theorem 1 (`\label{theorem 1}`): under a mid-depth stress-free condition at
-$z = -D \in (-H, 0)$ with $\boldsymbol{\tau} \neq 0$, the speed $|U(z)|$ is strictly increasing
-on $[-D, 0]$ (decreasing with depth until $z = -D$), strictly decreasing on $[-H, -D]$
-(increasing again with depth below $z = -D$), and attains its strict global minimum on
+/-- First half of Theorem 1 (Section 2, `manuscript.tex:207-209`): under a mid-depth stress-free
+condition at $z = -D \in (-H, 0)$ with $\boldsymbol{\tau} \neq 0$, the speed $|U(z)|$ is
+strictly increasing on $[-D, 0]$ (decreasing with depth until $z = -D$), strictly decreasing on
+$[-H, -D]$ (increasing again with depth below $z = -D$), and attains its strict global minimum on
 $[-H, 0]$ at $z = -D$. -/
-theorem theorem_1_speed_profile {H D f : ℝ} (hD : 0 < D) (hDH : D < H) (hf : f ≠ 0)
+theorem theorem_1_speed_profile {H D f : ℝ} (hD : 0 < D) (hDH : D < H)
     {m ρ : ℝ → ℝ} {τ : ℂ} {U : ℝ → ℂ}
     (hτ : τ ≠ 0)
     (hm_pos : ∀ z ∈ Icc (-H) 0, 0 < m z)
-    (hm_c1 : ContDiffOn ℝ 1 m (Icc (-H) 0))
+    (hm_cont : ContinuousOn m (Icc (-H) 0))
     (hρ_pos : ∀ z ∈ Icc (-H) 0, 0 < ρ z)
     (hρ_cont : ContinuousOn ρ (Icc (-H) 0))
     (hbvp : SatisfiesMidDepthStressFreeBVP H D f m ρ τ U)
@@ -602,7 +613,7 @@ theorem theorem_1_speed_profile {H D f : ℝ} (hD : 0 < D) (hDH : D < H) (hf : f
     (∀ z ∈ Icc (-H) 0, z ≠ -D → ‖U (-D)‖ < ‖U z‖) := by
   have hU_cont : ContinuousOn U (Icc (-H) 0) :=
     fun z hz ↦ (hU z hz).continuousAt.continuousWithinAt
-  obtain ⟨hpos_right, _, hneg_left⟩ := ekman_radial_deriv_sign hD hDH hf hτ hm_pos hm_c1
+  obtain ⟨hpos_right, _, hneg_left⟩ := ekman_radial_deriv_sign hD hDH hτ hm_pos hm_cont
     hρ_pos hρ_cont hbvp hU hU'_cont
   have hmono : StrictMonoOn (fun z ↦ ‖U z‖) (Icc (-D) 0) := by
     refine strictMonoOn_of_deriv_pos (convex_Icc (-D) 0)
@@ -702,11 +713,24 @@ private theorem ekmanPhase_hasDerivAt_of_continuousAt {H D : ℝ} (hD_mem : -D �
   have hd := intervalIntegral.integral_hasDerivAt_right hint hq_sm hq_at
   exact hd.const_add (Complex.arg (U (-D)))
 
+private theorem ekmanPhase_hasDerivWithinAt {H D : ℝ} (hD_mem : -D ∈ Icc (-H) 0)
+    {U : ℝ → ℂ} (hq_cont : ContinuousOn (phaseIntegrand U) (Icc (-H) 0))
+    {z : ℝ} (hz : z ∈ Icc (-H) 0) :
+    HasDerivWithinAt (ekmanPhase D U) (phaseIntegrand U z) (Icc (-H) 0) z := by
+  have : Fact (z ∈ Icc (-H) 0) := ⟨hz⟩
+  have hint : IntervalIntegrable (phaseIntegrand U) volume (-D) z :=
+    (hq_cont.mono (uIcc_subset_Icc hD_mem hz)).intervalIntegrable
+  have hsm : StronglyMeasurableAtFilter (phaseIntegrand U) (nhdsWithin z (Icc (-H) 0)) volume :=
+    hq_cont.stronglyMeasurableAtFilter_nhdsWithin measurableSet_Icc z
+  have hd := intervalIntegral.integral_hasDerivWithinAt_right (s := Icc (-H) 0) hint hsm
+    (hq_cont z hz)
+  exact hd.const_add (Complex.arg (U (-D)))
+
 private theorem ekman_phase_setup {H D f : ℝ} (hD : 0 < D) (hDH : D < H)
     {m ρ : ℝ → ℝ} {τ : ℂ} {U : ℝ → ℂ}
     (hτ : τ ≠ 0)
     (hm_pos : ∀ z ∈ Icc (-H) 0, 0 < m z)
-    (hm_c1 : ContDiffOn ℝ 1 m (Icc (-H) 0))
+    (hm_cont : ContinuousOn m (Icc (-H) 0))
     (hρ_pos : ∀ z ∈ Icc (-H) 0, 0 < ρ z)
     (hρ_cont : ContinuousOn ρ (Icc (-H) 0))
     (hbvp : SatisfiesMidDepthStressFreeBVP H D f m ρ τ U)
@@ -719,7 +743,7 @@ private theorem ekman_phase_setup {H D f : ℝ} (hD : 0 < D) (hDH : D < H)
     ContinuousOn (ekmanPhase D U) (Icc (-H) 0) := by
   have hD_mem : -D ∈ Icc (-H) 0 := ⟨by linarith, by linarith⟩
   have hne : ∀ s ∈ Icc (-H) 0, U s ≠ 0 := fun s hs ↦
-    ekman_ne_zero_of_wind_ne_zero hD hDH hτ hm_pos hm_c1 hρ_pos hρ_cont hbvp hU hU'_cont hs
+    ekman_ne_zero_of_wind_ne_zero hD hDH hτ hm_pos hm_cont hρ_pos hρ_cont hbvp hU hU'_cont hs
   have hU_cont : ContinuousOn U (Icc (-H) 0) :=
     fun s hs ↦ (hU s hs).continuousAt.continuousWithinAt
   have hq_cont : ContinuousOn (phaseIntegrand U) (Icc (-H) 0) :=
@@ -733,7 +757,7 @@ theorem ekman_polar_decomposition {H D f : ℝ} (hD : 0 < D) (hDH : D < H)
     {m ρ : ℝ → ℝ} {τ : ℂ} {U : ℝ → ℂ}
     (hτ : τ ≠ 0)
     (hm_pos : ∀ z ∈ Icc (-H) 0, 0 < m z)
-    (hm_c1 : ContDiffOn ℝ 1 m (Icc (-H) 0))
+    (hm_cont : ContinuousOn m (Icc (-H) 0))
     (hρ_pos : ∀ z ∈ Icc (-H) 0, 0 < ρ z)
     (hρ_cont : ContinuousOn ρ (Icc (-H) 0))
     (hbvp : SatisfiesMidDepthStressFreeBVP H D f m ρ τ U)
@@ -742,7 +766,7 @@ theorem ekman_polar_decomposition {H D f : ℝ} (hD : 0 < D) (hDH : D < H)
     {z : ℝ} (hz : z ∈ Icc (-H) 0) :
     U z = ((‖U z‖ : ℝ) : ℂ) * Complex.exp (I * ((ekmanPhase D U z : ℝ) : ℂ)) := by
   obtain ⟨hD_mem, hne, hU_cont, hq_cont, hφ_cont⟩ :=
-    ekman_phase_setup hD hDH hτ hm_pos hm_c1 hρ_pos hρ_cont hbvp hU hU'_cont
+    ekman_phase_setup hD hDH hτ hm_pos hm_cont hρ_pos hρ_cont hbvp hU hU'_cont
   let Ψ : ℝ → ℂ := fun s ↦
     U s * Complex.exp (-I * ((ekmanPhase D U s : ℝ) : ℂ)) / ((‖U s‖ : ℝ) : ℂ)
   have hΨ_cont : ContinuousOn Ψ (Icc (-H) 0) := by
@@ -862,51 +886,29 @@ theorem ekman_polar_decomposition {H D f : ℝ} (hD : 0 < D) (hDH : D < H)
           Complex.exp (I * ↑(ekmanPhase D U z)) := by ring
     _ = ((‖U z‖ : ℝ) : ℂ) * Complex.exp (I * ↑(ekmanPhase D U z)) := by rw [hmul]
 
-/-- Phase derivative identity (`\eqref{imag part}`):
+/-- Phase derivative identity (Section 2, Eq. (15), `manuscript.tex:226-228`):
 for all $z \in [-H, 0]$,
 $$m(z) \phi'(z) |U(z)|^2 = f \int_{-D}^z \rho(s) |U(s)|^2\,\mathrm{d}s.$$ -/
 theorem ekman_phase_deriv_identity {H D f : ℝ} (hD : 0 < D) (hDH : D < H)
     {m ρ : ℝ → ℝ} {τ : ℂ} {U : ℝ → ℂ}
     (hτ : τ ≠ 0)
     (hm_pos : ∀ z ∈ Icc (-H) 0, 0 < m z)
-    (hm_c1 : ContDiffOn ℝ 1 m (Icc (-H) 0))
+    (hm_cont : ContinuousOn m (Icc (-H) 0))
     (hρ_pos : ∀ z ∈ Icc (-H) 0, 0 < ρ z)
     (hρ_cont : ContinuousOn ρ (Icc (-H) 0))
     (hbvp : SatisfiesMidDepthStressFreeBVP H D f m ρ τ U)
-    (hU_meas : Measurable U)
     (hU : ∀ z ∈ Icc (-H) 0, HasDerivAt U (deriv U z) z)
     (hU'_cont : ContinuousOn (deriv U) (Icc (-H) 0))
-    (hcont_mH : ContinuousAt (deriv U) (-H))
-    (hcont_0 : ContinuousAt (deriv U) 0)
     {z : ℝ} (hz : z ∈ Icc (-H) 0) :
-    m z * deriv (ekmanPhase D U) z * ‖U z‖ ^ 2 = f * ∫ s in (-D)..z, ρ s * ‖U s‖ ^ 2 := by
+    m z * derivWithin (ekmanPhase D U) (Icc (-H) 0) z * ‖U z‖ ^ 2 =
+      f * ∫ s in (-D)..z, ρ s * ‖U s‖ ^ 2 := by
   obtain ⟨hD_mem, hne, _, hq_cont, _⟩ :=
-    ekman_phase_setup hD hDH hτ hm_pos hm_c1 hρ_pos hρ_cont hbvp hU hU'_cont
-  have hm_cont : ContinuousOn m (Icc (-H) 0) := hm_c1.continuousOn
-  have hU'_at : ContinuousAt (deriv U) z := by
-    rcases eq_or_lt_of_le hz.1 with rfl | hgt
-    · exact hcont_mH
-    · rcases eq_or_lt_of_le hz.2 with rfl | hlt
-      · exact hcont_0
-      · exact hU'_cont.continuousAt (Icc_mem_nhds hgt hlt)
-  have hq_at : ContinuousAt (phaseIntegrand U) z := by
-    have hU_at : ContinuousAt U z := (hU z hz).continuousAt
-    have hnum : ContinuousAt (fun s ↦ Complex.im (deriv U s * starRingEnd ℂ (U s))) z :=
-      Complex.imCLM.continuous.continuousAt.comp
-        (hU'_at.mul (Complex.conjCLE.continuous.continuousAt.comp hU_at))
-    have hden : ContinuousAt (fun s ↦ ‖U s‖ ^ 2) z := hU_at.norm.pow 2
-    exact hnum.div hden (pow_ne_zero 2 (norm_ne_zero_iff.mpr (hne z hz)))
-  have hq_meas : Measurable (phaseIntegrand U) := by
-    have hnum_m : Measurable (fun s ↦ Complex.im (deriv U s * starRingEnd ℂ (U s))) :=
-      Complex.continuous_im.measurable.comp
-        ((measurable_deriv U).mul (Complex.conjCLE.continuous.measurable.comp hU_meas))
-    have hden_m : Measurable (fun s ↦ ‖U s‖ ^ 2) :=
-      (continuous_norm.measurable.comp hU_meas).pow_const 2
-    exact hnum_m.div hden_m
-  have hφ' : deriv (ekmanPhase D U) z =
+    ekman_phase_setup hD hDH hτ hm_pos hm_cont hρ_pos hρ_cont hbvp hU hU'_cont
+  have huniq : UniqueDiffWithinAt ℝ (Icc (-H) 0) z :=
+    uniqueDiffOn_Icc (by linarith : -H < 0) z hz
+  have hφ' : derivWithin (ekmanPhase D U) (Icc (-H) 0) z =
       Complex.im (deriv U z * starRingEnd ℂ (U z)) / ‖U z‖ ^ 2 :=
-    (ekmanPhase_hasDerivAt_of_continuousAt hD_mem hq_cont hz hq_at
-      hq_meas.stronglyMeasurable.stronglyMeasurableAtFilter).deriv
+    (ekmanPhase_hasDerivWithinAt hD_mem hq_cont hz).derivWithin huniq
   have henergy := congr_arg Complex.im
     (ekman_energy_identity hD hDH hm_cont hρ_cont hbvp hU hU'_cont hz)
   rw [mul_assoc, mul_assoc] at henergy
@@ -921,27 +923,24 @@ theorem ekman_phase_deriv_identity {H D f : ℝ} (hD : 0 < D) (hDH : D < H)
           rw [div_mul_cancel₀ _ hnorm_sq_ne]
     _ = f * ∫ s in (-D)..z, ρ s * ‖U s‖ ^ 2 := by linarith
 
-/-- Phase rotation sign law (`\eqref{rotation}`):
+/-- Phase rotation sign law (Section 2, Eq. (17), `manuscript.tex:239-246`):
 $\mathrm{sign}(f) \phi'(z) > 0$ for $z \in (-D, 0]$, $\mathrm{sign}(f) \phi'(-D) = 0$,
 and $\mathrm{sign}(f) \phi'(z) < 0$ for $z \in [-H, -D)$. -/
 theorem ekman_phase_deriv_sign {H D f : ℝ} (hD : 0 < D) (hDH : D < H) (hf : f ≠ 0)
     {m ρ : ℝ → ℝ} {τ : ℂ} {U : ℝ → ℂ}
     (hτ : τ ≠ 0)
     (hm_pos : ∀ z ∈ Icc (-H) 0, 0 < m z)
-    (hm_c1 : ContDiffOn ℝ 1 m (Icc (-H) 0))
+    (hm_cont : ContinuousOn m (Icc (-H) 0))
     (hρ_pos : ∀ z ∈ Icc (-H) 0, 0 < ρ z)
     (hρ_cont : ContinuousOn ρ (Icc (-H) 0))
     (hbvp : SatisfiesMidDepthStressFreeBVP H D f m ρ τ U)
-    (hU_meas : Measurable U)
     (hU : ∀ z ∈ Icc (-H) 0, HasDerivAt U (deriv U z) z)
-    (hU'_cont : ContinuousOn (deriv U) (Icc (-H) 0))
-    (hcont_mH : ContinuousAt (deriv U) (-H))
-    (hcont_0 : ContinuousAt (deriv U) 0) :
-    (∀ z ∈ Ioc (-D) 0, 0 < Real.sign f * deriv (ekmanPhase D U) z) ∧
-    Real.sign f * deriv (ekmanPhase D U) (-D) = 0 ∧
-    (∀ z ∈ Ico (-H) (-D), Real.sign f * deriv (ekmanPhase D U) z < 0) := by
+    (hU'_cont : ContinuousOn (deriv U) (Icc (-H) 0)) :
+    (∀ z ∈ Ioc (-D) 0, 0 < Real.sign f * derivWithin (ekmanPhase D U) (Icc (-H) 0) z) ∧
+    Real.sign f * derivWithin (ekmanPhase D U) (Icc (-H) 0) (-D) = 0 ∧
+    (∀ z ∈ Ico (-H) (-D), Real.sign f * derivWithin (ekmanPhase D U) (Icc (-H) 0) z < 0) := by
   obtain ⟨hD_mem, hne, hU_cont, _, _⟩ :=
-    ekman_phase_setup hD hDH hτ hm_pos hm_c1 hρ_pos hρ_cont hbvp hU hU'_cont
+    ekman_phase_setup hD hDH hτ hm_pos hm_cont hρ_pos hρ_cont hbvp hU hU'_cont
   have hsign_f : 0 < Real.sign f * f := by
     rcases lt_or_gt_of_ne hf with hneg | hpos
     · rw [Real.sign_of_neg hneg]; linarith
@@ -949,8 +948,8 @@ theorem ekman_phase_deriv_sign {H D f : ℝ} (hD : 0 < D) (hDH : D < H) (hf : f 
   refine ⟨?_, ?_, ?_⟩
   · intro z hz
     have hz_Icc : z ∈ Icc (-H) 0 := ⟨by linarith [hz.1], hz.2⟩
-    have hid := ekman_phase_deriv_identity hD hDH hτ hm_pos hm_c1 hρ_pos hρ_cont
-      hbvp hU_meas hU hU'_cont hcont_mH hcont_0 hz_Icc
+    have hid := ekman_phase_deriv_identity hD hDH hτ hm_pos hm_cont hρ_pos hρ_cont
+      hbvp hU hU'_cont hz_Icc
     have hint_pos : 0 < ∫ s in (-D)..z, ρ s * ‖U s‖ ^ 2 := by
       refine intervalIntegral.integral_pos hz.1
         ((hρ_cont.mono (Icc_subset_Icc hD_mem.1 hz.2)).mul
@@ -959,30 +958,32 @@ theorem ekman_phase_deriv_sign {H D f : ℝ} (hD : 0 < D) (hDH : D < H) (hf : f 
           (sq_nonneg _))
         ⟨z, ⟨hz.1.le, le_rfl⟩, mul_pos (hρ_pos z hz_Icc)
           (sq_pos_of_ne_zero (norm_ne_zero_iff.mpr (hne z hz_Icc)))⟩
-    have hprod : m z * (Real.sign f * deriv (ekmanPhase D U) z) * ‖U z‖ ^ 2 =
+    have hprod : m z * (Real.sign f * derivWithin (ekmanPhase D U) (Icc (-H) 0) z) * ‖U z‖ ^ 2 =
         (Real.sign f * f) * ∫ s in (-D)..z, ρ s * ‖U s‖ ^ 2 := by
       calc
-        m z * (Real.sign f * deriv (ekmanPhase D U) z) * ‖U z‖ ^ 2
-            = Real.sign f * (m z * deriv (ekmanPhase D U) z * ‖U z‖ ^ 2) := by ring
+        m z * (Real.sign f * derivWithin (ekmanPhase D U) (Icc (-H) 0) z) * ‖U z‖ ^ 2
+            = Real.sign f *
+                (m z * derivWithin (ekmanPhase D U) (Icc (-H) 0) z * ‖U z‖ ^ 2) := by ring
         _ = Real.sign f * (f * ∫ s in (-D)..z, ρ s * ‖U s‖ ^ 2) := by rw [hid]
         _ = (Real.sign f * f) * ∫ s in (-D)..z, ρ s * ‖U s‖ ^ 2 := by ring
-    have hpos_lhs : 0 < m z * (Real.sign f * deriv (ekmanPhase D U) z) * ‖U z‖ ^ 2 :=
+    have hpos_lhs :
+        0 < m z * (Real.sign f * derivWithin (ekmanPhase D U) (Icc (-H) 0) z) * ‖U z‖ ^ 2 :=
       hprod.symm ▸ mul_pos hsign_f hint_pos
     have hmz : 0 < m z := hm_pos z hz_Icc
     have hUz_sq : 0 < ‖U z‖ ^ 2 := sq_pos_of_ne_zero (norm_ne_zero_iff.mpr (hne z hz_Icc))
     nlinarith [mul_pos hmz hUz_sq]
-  · have hid := ekman_phase_deriv_identity hD hDH hτ hm_pos hm_c1 hρ_pos hρ_cont
-      hbvp hU_meas hU hU'_cont hcont_mH hcont_0 hD_mem
+  · have hid := ekman_phase_deriv_identity hD hDH hτ hm_pos hm_cont hρ_pos hρ_cont
+      hbvp hU hU'_cont hD_mem
     rw [intervalIntegral.integral_same, mul_zero] at hid
     have hmD : m (-D) ≠ 0 := (hm_pos (-D) hD_mem).ne'
     have hUD_sq : ‖U (-D)‖ ^ 2 ≠ 0 := pow_ne_zero 2 (norm_ne_zero_iff.mpr (hne (-D) hD_mem))
-    have hφD : deriv (ekmanPhase D U) (-D) = 0 :=
+    have hφD : derivWithin (ekmanPhase D U) (Icc (-H) 0) (-D) = 0 :=
       (mul_eq_zero.mp ((mul_eq_zero.mp hid).resolve_right hUD_sq)).resolve_left hmD
     rw [hφD, mul_zero]
   · intro z hz
     have hz_Icc : z ∈ Icc (-H) 0 := ⟨hz.1, by linarith [hz.2]⟩
-    have hid := ekman_phase_deriv_identity hD hDH hτ hm_pos hm_c1 hρ_pos hρ_cont
-      hbvp hU_meas hU hU'_cont hcont_mH hcont_0 hz_Icc
+    have hid := ekman_phase_deriv_identity hD hDH hτ hm_pos hm_cont hρ_pos hρ_cont
+      hbvp hU hU'_cont hz_Icc
     have hint_pos : 0 < ∫ s in z..(-D), ρ s * ‖U s‖ ^ 2 := by
       refine intervalIntegral.integral_pos hz.2
         ((hρ_cont.mono (Icc_subset_Icc hz.1 hD_mem.2)).mul
@@ -992,14 +993,16 @@ theorem ekman_phase_deriv_sign {H D f : ℝ} (hD : 0 < D) (hDH : D < H) (hf : f 
         ⟨z, ⟨le_rfl, hz.2.le⟩, mul_pos (hρ_pos z hz_Icc)
           (sq_pos_of_ne_zero (norm_ne_zero_iff.mpr (hne z hz_Icc)))⟩
     rw [intervalIntegral.integral_symm] at hid
-    have hprod : m z * (Real.sign f * deriv (ekmanPhase D U) z) * ‖U z‖ ^ 2 =
+    have hprod : m z * (Real.sign f * derivWithin (ekmanPhase D U) (Icc (-H) 0) z) * ‖U z‖ ^ 2 =
         -((Real.sign f * f) * ∫ s in z..(-D), ρ s * ‖U s‖ ^ 2) := by
       calc
-        m z * (Real.sign f * deriv (ekmanPhase D U) z) * ‖U z‖ ^ 2
-            = Real.sign f * (m z * deriv (ekmanPhase D U) z * ‖U z‖ ^ 2) := by ring
+        m z * (Real.sign f * derivWithin (ekmanPhase D U) (Icc (-H) 0) z) * ‖U z‖ ^ 2
+            = Real.sign f *
+                (m z * derivWithin (ekmanPhase D U) (Icc (-H) 0) z * ‖U z‖ ^ 2) := by ring
         _ = Real.sign f * (f * -∫ s in z..(-D), ρ s * ‖U s‖ ^ 2) := by rw [hid]
         _ = -((Real.sign f * f) * ∫ s in z..(-D), ρ s * ‖U s‖ ^ 2) := by ring
-    have hneg_lhs : m z * (Real.sign f * deriv (ekmanPhase D U) z) * ‖U z‖ ^ 2 < 0 := by
+    have hneg_lhs :
+        m z * (Real.sign f * derivWithin (ekmanPhase D U) (Icc (-H) 0) z) * ‖U z‖ ^ 2 < 0 := by
       have hpos := mul_pos hsign_f hint_pos
       linarith
     have hmz : 0 < m z := hm_pos z hz_Icc
@@ -1031,46 +1034,48 @@ theorem ekmanDeflectionAngle_zero (D : ℝ) (τ : ℂ) (U : ℝ → ℂ) :
       Real.arccos (Complex.re (τ * starRingEnd ℂ (U 0)) / (‖τ‖ * ‖U 0‖)) := by
   simp [ekmanDeflectionAngle]
 
-/-- Second half of Theorem 1 (`\label{theorem 1}`): in the northern hemisphere ($f > 0$), the
-clockwise deflection angle between $\boldsymbol{\tau}$ and $U(z)$ increases with depth until
-$z = -D$ (`StrictAntiOn` in $z$ on $[-D, 0]$), reaches its strict global maximum on $[-H, 0]$
-at $z = -D$, and decreases with depth below $z = -D$ (`StrictMonoOn` in $z$ on $[-H, -D]$). -/
+/-- Second half of Theorem 1 (Section 2, `manuscript.tex:207-209`): in the northern hemisphere
+($f > 0$), the clockwise deflection angle between $\boldsymbol{\tau}$ and $U(z)$ increases with
+depth until $z = -D$ (`StrictAntiOn` in $z$ on $[-D, 0]$), reaches its strict global maximum on
+$[-H, 0]$ at $z = -D$, and decreases with depth below $z = -D$ (`StrictMonoOn` in $z$ on
+$[-H, -D]$). -/
 theorem theorem_1_angle_profile_northern_hemisphere {H D f : ℝ} (hD : 0 < D) (hDH : D < H)
     (hf : 0 < f)
     {m ρ : ℝ → ℝ} {τ : ℂ} {U : ℝ → ℂ}
     (hτ : τ ≠ 0)
     (hm_pos : ∀ z ∈ Icc (-H) 0, 0 < m z)
-    (hm_c1 : ContDiffOn ℝ 1 m (Icc (-H) 0))
+    (hm_cont : ContinuousOn m (Icc (-H) 0))
     (hρ_pos : ∀ z ∈ Icc (-H) 0, 0 < ρ z)
     (hρ_cont : ContinuousOn ρ (Icc (-H) 0))
     (hbvp : SatisfiesMidDepthStressFreeBVP H D f m ρ τ U)
-    (hU_meas : Measurable U)
     (hU : ∀ z ∈ Icc (-H) 0, HasDerivAt U (deriv U z) z)
-    (hU'_cont : ContinuousOn (deriv U) (Icc (-H) 0))
-    (hcont_mH : ContinuousAt (deriv U) (-H))
-    (hcont_0 : ContinuousAt (deriv U) 0) :
+    (hU'_cont : ContinuousOn (deriv U) (Icc (-H) 0)) :
     StrictAntiOn (ekmanDeflectionAngle D τ U) (Icc (-D) 0) ∧
     StrictMonoOn (ekmanDeflectionAngle D τ U) (Icc (-H) (-D)) ∧
     (∀ z ∈ Icc (-H) 0, z ≠ -D →
       ekmanDeflectionAngle D τ U z < ekmanDeflectionAngle D τ U (-D)) := by
   obtain ⟨_, _, _, _, hφ_cont⟩ :=
-    ekman_phase_setup hD hDH hτ hm_pos hm_c1 hρ_pos hρ_cont hbvp hU hU'_cont
-  obtain ⟨hpos_right, _, hneg_left⟩ := ekman_phase_deriv_sign hD hDH hf.ne' hτ hm_pos hm_c1
-    hρ_pos hρ_cont hbvp hU_meas hU hU'_cont hcont_mH hcont_0
+    ekman_phase_setup hD hDH hτ hm_pos hm_cont hρ_pos hρ_cont hbvp hU hU'_cont
+  obtain ⟨hpos_right, _, hneg_left⟩ := ekman_phase_deriv_sign hD hDH hf.ne' hτ hm_pos hm_cont
+    hρ_pos hρ_cont hbvp hU hU'_cont
   have hsign1 : Real.sign f = 1 := Real.sign_of_pos hf
   have hφ_mono : StrictMonoOn (ekmanPhase D U) (Icc (-D) 0) := by
     refine strictMonoOn_of_deriv_pos (convex_Icc (-D) 0)
       (hφ_cont.mono (Icc_subset_Icc (by linarith) le_rfl)) ?_
     rw [interior_Icc]
     intro z hz
+    have hz_Ioo : z ∈ Ioo (-H) 0 := ⟨by linarith [hz.1], hz.2⟩
     have h := hpos_right z (Ioo_subset_Ioc_self hz)
+    rw [derivWithin_of_mem_nhds (Icc_mem_nhds hz_Ioo.1 hz_Ioo.2)] at h
     rwa [hsign1, one_mul] at h
   have hφ_anti : StrictAntiOn (ekmanPhase D U) (Icc (-H) (-D)) := by
     refine strictAntiOn_of_deriv_neg (convex_Icc (-H) (-D))
       (hφ_cont.mono (Icc_subset_Icc le_rfl (by linarith))) ?_
     rw [interior_Icc]
     intro z hz
+    have hz_Ioo : z ∈ Ioo (-H) 0 := ⟨hz.1, by linarith [hz.2]⟩
     have h := hneg_left z (Ioo_subset_Ico_self hz)
+    rw [derivWithin_of_mem_nhds (Icc_mem_nhds hz_Ioo.1 hz_Ioo.2)] at h
     rwa [hsign1, one_mul] at h
   have hθ_anti : StrictAntiOn (ekmanDeflectionAngle D τ U) (Icc (-D) 0) := by
     intro a ha b hb hab
@@ -1097,15 +1102,12 @@ theorem theorem_1_unoriented_angle_profile {H D f : ℝ} (hD : 0 < D) (hDH : D <
     {m ρ : ℝ → ℝ} {τ : ℂ} {U : ℝ → ℂ}
     (hτ : τ ≠ 0)
     (hm_pos : ∀ z ∈ Icc (-H) 0, 0 < m z)
-    (hm_c1 : ContDiffOn ℝ 1 m (Icc (-H) 0))
+    (hm_cont : ContinuousOn m (Icc (-H) 0))
     (hρ_pos : ∀ z ∈ Icc (-H) 0, 0 < ρ z)
     (hρ_cont : ContinuousOn ρ (Icc (-H) 0))
     (hbvp : SatisfiesMidDepthStressFreeBVP H D f m ρ τ U)
-    (hU_meas : Measurable U)
     (hU : ∀ z ∈ Icc (-H) 0, HasDerivAt U (deriv U z) z)
     (hU'_cont : ContinuousOn (deriv U) (Icc (-H) 0))
-    (hcont_mH : ContinuousAt (deriv U) (-H))
-    (hcont_0 : ContinuousAt (deriv U) 0)
     (him0 : 0 ≤ Complex.im (τ * starRingEnd ℂ (U 0)))
     (hlow : 0 ≤ ekmanDeflectionAngle D τ U (-H))
     (hhigh : ekmanDeflectionAngle D τ U (-D) ≤ Real.pi) :
@@ -1120,10 +1122,10 @@ theorem theorem_1_unoriented_angle_profile {H D f : ℝ} (hD : 0 < D) (hDH : D <
       Real.arccos (Complex.re (τ * starRingEnd ℂ (U (-D))) / (‖τ‖ * ‖U (-D)‖)) >
         Real.arccos (Complex.re (τ * starRingEnd ℂ (U z)) / (‖τ‖ * ‖U z‖))) := by
   obtain ⟨hD_mem, hne, _, _, _⟩ :=
-    ekman_phase_setup hD hDH hτ hm_pos hm_c1 hρ_pos hρ_cont hbvp hU hU'_cont
+    ekman_phase_setup hD hDH hτ hm_pos hm_cont hρ_pos hρ_cont hbvp hU hU'_cont
   have h0_mem : (0 : ℝ) ∈ Icc (-H) 0 := ⟨by linarith, le_rfl⟩
   obtain ⟨hθ_anti, hθ_mono, hθ_max⟩ := theorem_1_angle_profile_northern_hemisphere
-    hD hDH hf hτ hm_pos hm_c1 hρ_pos hρ_cont hbvp hU_meas hU hU'_cont hcont_mH hcont_0
+    hD hDH hf hτ hm_pos hm_cont hρ_pos hρ_cont hbvp hU hU'_cont
   let θ₀ : ℝ := Real.arccos (Complex.re (τ * starRingEnd ℂ (U 0)) / (‖τ‖ * ‖U 0‖))
   have hden0_pos : 0 < ‖τ‖ * ‖U 0‖ :=
     mul_pos (norm_pos_iff.mpr hτ) (norm_pos_iff.mpr (hne 0 h0_mem))
@@ -1168,13 +1170,13 @@ theorem theorem_1_unoriented_angle_profile {H D f : ℝ} (hD : 0 < D) (hDH : D <
     apply Complex.ext
     · rw [hw₀_re, mul_comm I, Complex.exp_ofReal_mul_I_re]
     · rw [hw₀_im, mul_comm I, Complex.exp_ofReal_mul_I_im]
-  have hpolar0 := ekman_polar_decomposition hD hDH hτ hm_pos hm_c1 hρ_pos hρ_cont
+  have hpolar0 := ekman_polar_decomposition hD hDH hτ hm_pos hm_cont hρ_pos hρ_cont
     hbvp hU hU'_cont h0_mem
   have heq_angle : ∀ z ∈ Icc (-H) 0,
       Real.arccos (Complex.re (τ * starRingEnd ℂ (U z)) / (‖τ‖ * ‖U z‖)) =
         ekmanDeflectionAngle D τ U z := by
     intro z hz
-    have hpolarz := ekman_polar_decomposition hD hDH hτ hm_pos hm_c1 hρ_pos hρ_cont
+    have hpolarz := ekman_polar_decomposition hD hDH hτ hm_pos hm_cont hρ_pos hρ_cont
       hbvp hU hU'_cont hz
     have hdenz_ne : ((‖τ‖ * ‖U z‖ : ℝ) : ℂ) ≠ 0 :=
       Complex.ofReal_ne_zero.mpr (mul_ne_zero (norm_ne_zero_iff.mpr hτ)
@@ -1390,7 +1392,7 @@ theorem exists_satisfiesMidDepthStressFreeBVP_nondegenerate {H D f m₀ ρ₀ : 
     exact (Complex.continuous_ofReal.add continuous_const)
   have hne_Icc : ∀ z ∈ Icc (-H) 0, U z ≠ 0 := by
     intro z hz
-    refine ekman_ne_zero_of_wind_ne_zero hD hDH hτ (fun _ _ ↦ hm₀) contDiffOn_const
+    refine ekman_ne_zero_of_wind_ne_zero hD hDH hτ (fun _ _ ↦ hm₀) continuousOn_const
       (fun _ _ ↦ hρ₀) continuousOn_const hbvp (fun s _ ↦ hderiv_eq ▸ hU_hd s)
       hU'_cont.continuousOn hz
   exact ⟨U, hbvp, fun z ↦ hderiv_eq ▸ hU_hd z, hU'_cont, hne_Icc⟩

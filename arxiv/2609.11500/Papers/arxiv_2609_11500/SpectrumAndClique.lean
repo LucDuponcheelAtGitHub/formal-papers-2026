@@ -2,8 +2,8 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Tom Adamczewski, William F. Klostermeyer,
-   "A Counterexample to an Eternal Domination Conjecture", arXiv:2609.11500,
-   https://arxiv.org/abs/2609.11500. Original paper copyright (c) 2026 the author(s), licensed
+   "A Counterexample to an Eternal Domination Conjecture", arXiv:2609.11500v1,
+   https://arxiv.org/abs/2609.11500v1. Original paper copyright (c) 2026 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
    statements and proofs translated and formalized in Lean 4; no endorsement by the original
@@ -18,7 +18,7 @@ public import PaperLib.InformationTheory.Coding.CosetGraphSRG
 # Spectrum, Domination Number, and Clique Bounds for the Berlekamp–van Lint–Seidel Complement
 
 Formalization of Section 3 (`lines 169–199`) of Tom Adamczewski and William F. Klostermeyer,
-*A Counterexample to an Eternal Domination Conjecture* (`arXiv:2609.11500`), specialized uniformly
+*A Counterexample to an Eternal Domination Conjecture* (`arXiv:2609.11500v1`), specialized uniformly
 across all twelve coordinate punctures `i : Fin 12` of the extended ternary Golay code:
 
 1. **The Berlekamp–van Lint–Seidel graph `H = bvsGraph i` and its complement
@@ -98,7 +98,7 @@ Corresponds to `counterexample.tex`, Section 3 (`lines 169–199`):
 ## Formalization Notes
 
 Four minor statement discrepancies in `counterexample.tex`
-(`arXiv:2609.11500`, Section 3, `lines 170–199`) are repaired here and documented with explicit
+(`arXiv:2609.11500v1`, Section 3, `lines 170–199`) are repaired here and documented with explicit
 counterexamples in `Papers.arxiv_2609_11500.Errata` and `README.md#formalization-notes`:
 1. Line 170 writes $\gamma(H) = 3$ where the discussion and proof concern $G = \overline{H}$. In
    fact $\gamma(G) = 3$ (`dominationNumber_bvsComplGraph`), whereas $H$ is $22$-regular on $243$

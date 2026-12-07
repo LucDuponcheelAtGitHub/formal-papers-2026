@@ -16,10 +16,9 @@ import Mathlib.Analysis.SpecialFunctions.Log.Deriv
 /-!
 # Primal–Dual Interior Point Method for Young-Measure Linear Programs
 
-Lean 4 formalization of Appendix B (`\label{app:1}`, Eq. `\eqref{eq:invert}`, lines 1275–1388) of
-Shi Jin, Nana Liu, Maria Lukáčová-Medviďová, and Yuhuan Yuan, *Quantum algorithms for Young
-measures -- applications to nonlinear partial differential equations* (`arXiv:2604.11825v1`,
-`arXiv1.tex`):
+Lean 4 formalization of Appendix B (Eq. (B.18), lines 1275–1388) of Shi Jin, Nana Liu, Maria
+Lukáčová-Medviďová, and Yuhuan Yuan, *Quantum algorithms for Young measures -- applications to
+nonlinear partial differential equations* (`arXiv:2604.11825v1`, `arXiv1.tex`):
 
 1. **Primal–dual LP Lagrangian and KKT optimality**: the Lagrangian `lpLagrangian`, stationarity
    `lpLagrangian_primalStationary_iff`, exact Fréchet derivative `hasFDerivAt_lpLagrangian_fst`,
@@ -31,7 +30,7 @@ measures -- applications to nonlinear partial differential equations* (`arXiv:26
    the domain-repaired log-barrier Lagrangian `logBarrierLagrangian`, its Fréchet derivatives
    `hasFDerivAt_logBarrierLagrangian_fst` and `hasFDerivAt_logBarrierLagrangian_snd`, and the
    stationarity equivalence `logBarrier_stationary_iff_perturbedKKT`.
-3. **Primal–dual Newton system (`\eqref{eq:invert}`) and Schur-complement reduction**: the `3 × 3`
+3. **Primal–dual Newton system (Eq. (B.18)) and Schur-complement reduction**: the `3 × 3`
    block Newton matrix `newtonKKTMatrix`, the linear Newton step predicate `IsNewtonKKTStep`,
    exact equivalence with `Optimization.InteriorPoint.IsUnreducedNewtonStep`
    (`isNewtonKKTStep_iff_isUnreducedNewtonStep`), Schur-complement reduction to normal equations
@@ -44,51 +43,51 @@ measures -- applications to nonlinear partial differential equations* (`arXiv:26
 
 ## Main declarations
 
-- `Papers.«arxiv-2604.11825».lpLagrangian`,
-  `Papers.«arxiv-2604.11825».lpLagrangian_primalStationary_iff`,
-  `Papers.«arxiv-2604.11825».hasFDerivAt_lpLagrangian_fst`,
-  `Papers.«arxiv-2604.11825».IsLPKKTPoint`, `Papers.«arxiv-2604.11825».isLPKKTPoint_iff_optimal`.
-- `Papers.«arxiv-2604.11825».perturbedKKTSystem`,
-  `Papers.«arxiv-2604.11825».perturbedKKTSystem_iff_isCentralPathPoint`,
-  `Papers.«arxiv-2604.11825».centralPath_dualityGap_eq`,
-  `Papers.«arxiv-2604.11825».tendsto_centralPath_dualityGap_zero`,
-  `Papers.«arxiv-2604.11825».logBarrierLagrangian`,
-  `Papers.«arxiv-2604.11825».hasFDerivAt_logBarrierLagrangian_fst`,
-  `Papers.«arxiv-2604.11825».hasFDerivAt_logBarrierLagrangian_snd`,
-  `Papers.«arxiv-2604.11825».logBarrier_stationary_iff_perturbedKKT`.
-- `Papers.«arxiv-2604.11825».newtonKKTMatrix`,
-  `Papers.«arxiv-2604.11825».newtonKKTMatrix_mulVec_sumElim`,
-  `Papers.«arxiv-2604.11825».perturbedKKTMap`,
-  `Papers.«arxiv-2604.11825».hasFDerivAt_perturbedKKTMap`,
-  `Papers.«arxiv-2604.11825».IsNewtonKKTStep`,
-  `Papers.«arxiv-2604.11825».isNewtonKKTStep_iff_isUnreducedNewtonStep`,
-  `Papers.«arxiv-2604.11825».isNewtonKKTStep_iff_schurNormal`,
-  `Papers.«arxiv-2604.11825».existsUnique_isNewtonKKTStep_of_fullRowRank`,
-  `Papers.«arxiv-2604.11825».tauUpdate_lt_compMeasure`.
-- `Papers.«arxiv-2604.11825».erratum3_logBarrier_neg_arg_and_dim_mismatch`,
-  `Papers.«arxiv-2604.11825».exists_centralPath_and_newtonStep_fin2_fin3`.
+- `Papers.arxiv_2604_11825.lpLagrangian`,
+  `Papers.arxiv_2604_11825.lpLagrangian_primalStationary_iff`,
+  `Papers.arxiv_2604_11825.hasFDerivAt_lpLagrangian_fst`,
+  `Papers.arxiv_2604_11825.IsLPKKTPoint`, `Papers.arxiv_2604_11825.isLPKKTPoint_iff_optimal`.
+- `Papers.arxiv_2604_11825.perturbedKKTSystem`,
+  `Papers.arxiv_2604_11825.perturbedKKTSystem_iff_isCentralPathPoint`,
+  `Papers.arxiv_2604_11825.centralPath_dualityGap_eq`,
+  `Papers.arxiv_2604_11825.tendsto_centralPath_dualityGap_zero`,
+  `Papers.arxiv_2604_11825.logBarrierLagrangian`,
+  `Papers.arxiv_2604_11825.hasFDerivAt_logBarrierLagrangian_fst`,
+  `Papers.arxiv_2604_11825.hasFDerivAt_logBarrierLagrangian_snd`,
+  `Papers.arxiv_2604_11825.logBarrier_stationary_iff_perturbedKKT`.
+- `Papers.arxiv_2604_11825.newtonKKTMatrix`,
+  `Papers.arxiv_2604_11825.newtonKKTMatrix_mulVec_sumElim`,
+  `Papers.arxiv_2604_11825.perturbedKKTMap`,
+  `Papers.arxiv_2604_11825.hasFDerivAt_perturbedKKTMap`,
+  `Papers.arxiv_2604_11825.IsNewtonKKTStep`,
+  `Papers.arxiv_2604_11825.isNewtonKKTStep_iff_isUnreducedNewtonStep`,
+  `Papers.arxiv_2604_11825.isNewtonKKTStep_iff_schurNormal`,
+  `Papers.arxiv_2604_11825.existsUnique_isNewtonKKTStep_of_fullRowRank`,
+  `Papers.arxiv_2604_11825.tauUpdate_lt_compMeasure`.
+- `Papers.arxiv_2604_11825.erratum3_logBarrier_neg_arg_and_dim_mismatch`,
+  `Papers.arxiv_2604_11825.exists_centralPath_and_newtonStep_fin2_fin3`.
 
 ## Source correspondence
 
-- `\label{app:1}` (lines 1277–1315): `Papers.«arxiv-2604.11825».lpLagrangian`,
-  `Papers.«arxiv-2604.11825».lpLagrangian_primalStationary_iff`,
-  `Papers.«arxiv-2604.11825».hasFDerivAt_lpLagrangian_fst`,
-  `Papers.«arxiv-2604.11825».IsLPKKTPoint`, `Papers.«arxiv-2604.11825».isLPKKTPoint_iff_optimal`.
-- `\label{app:1}` (lines 1317–1335): `Papers.«arxiv-2604.11825».perturbedKKTSystem`,
-  `Papers.«arxiv-2604.11825».perturbedKKTSystem_iff_isCentralPathPoint`,
-  `Papers.«arxiv-2604.11825».centralPath_dualityGap_eq`,
-  `Papers.«arxiv-2604.11825».tendsto_centralPath_dualityGap_zero`,
-  `Papers.«arxiv-2604.11825».logBarrierLagrangian`,
-  `Papers.«arxiv-2604.11825».hasFDerivAt_logBarrierLagrangian_fst`,
-  `Papers.«arxiv-2604.11825».logBarrier_stationary_iff_perturbedKKT`.
-- `\label{app:1}` and `\eqref{eq:invert}` (lines 1337–1388):
-  `Papers.«arxiv-2604.11825».newtonKKTMatrix`, `Papers.«arxiv-2604.11825».perturbedKKTMap`,
-  `Papers.«arxiv-2604.11825».hasFDerivAt_perturbedKKTMap`,
-  `Papers.«arxiv-2604.11825».IsNewtonKKTStep`,
-  `Papers.«arxiv-2604.11825».isNewtonKKTStep_iff_isUnreducedNewtonStep`,
-  `Papers.«arxiv-2604.11825».isNewtonKKTStep_iff_schurNormal`,
-  `Papers.«arxiv-2604.11825».existsUnique_isNewtonKKTStep_of_fullRowRank`,
-  `Papers.«arxiv-2604.11825».tauUpdate_lt_compMeasure`.
+- Appendix B (lines 1277–1315): `Papers.arxiv_2604_11825.lpLagrangian`,
+  `Papers.arxiv_2604_11825.lpLagrangian_primalStationary_iff`,
+  `Papers.arxiv_2604_11825.hasFDerivAt_lpLagrangian_fst`,
+  `Papers.arxiv_2604_11825.IsLPKKTPoint`, `Papers.arxiv_2604_11825.isLPKKTPoint_iff_optimal`.
+- Appendix B (lines 1317–1335): `Papers.arxiv_2604_11825.perturbedKKTSystem`,
+  `Papers.arxiv_2604_11825.perturbedKKTSystem_iff_isCentralPathPoint`,
+  `Papers.arxiv_2604_11825.centralPath_dualityGap_eq`,
+  `Papers.arxiv_2604_11825.tendsto_centralPath_dualityGap_zero`,
+  `Papers.arxiv_2604_11825.logBarrierLagrangian`,
+  `Papers.arxiv_2604_11825.hasFDerivAt_logBarrierLagrangian_fst`,
+  `Papers.arxiv_2604_11825.logBarrier_stationary_iff_perturbedKKT`.
+- Appendix B and Eq. (B.18) (lines 1337–1388):
+  `Papers.arxiv_2604_11825.newtonKKTMatrix`, `Papers.arxiv_2604_11825.perturbedKKTMap`,
+  `Papers.arxiv_2604_11825.hasFDerivAt_perturbedKKTMap`,
+  `Papers.arxiv_2604_11825.IsNewtonKKTStep`,
+  `Papers.arxiv_2604_11825.isNewtonKKTStep_iff_isUnreducedNewtonStep`,
+  `Papers.arxiv_2604_11825.isNewtonKKTStep_iff_schurNormal`,
+  `Papers.arxiv_2604_11825.existsUnique_isNewtonKKTStep_of_fullRowRank`,
+  `Papers.arxiv_2604_11825.tauUpdate_lt_compMeasure`.
 
 See `README.md#formalization-notes` (Note 3) for the positive-argument repair in
 `logBarrierLagrangian` and the dual-multiplier dimension alignment recorded in

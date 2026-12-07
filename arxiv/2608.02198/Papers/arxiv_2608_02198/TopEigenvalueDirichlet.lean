@@ -610,7 +610,7 @@ theorem exists_subseq_tendsto_dirichlet_of_barriers {N : ℕ} (hN : 0 < N)
         exact hy.2 (EllipticPDE.mem_boundaryCollar_iff.mpr ⟨hy.1, hlt⟩))
     by_cases hp2 : p ≤ 2
     · set K : ℝ := supersolLipConst p C (ε / 2) B
-      have hK_pos : 0 < K := supersolLipConst_pos p C (ε / 2) B
+      have hK_pos : 0 < K := supersolLipConst_pos p C (half_pos hε) B
       refine ⟨η / K, div_pos hη hK_pos, fun n x hx y hy hdist ↦ ?_⟩
       obtain ⟨hun_cont, hun_pde, _⟩ := isDirichletSolution_iff.mp (hu_sol n)
       have hsup : Viscosity.IsSupersolutionOn Ω (eigOp iN p 0 (fun _ ↦ -C)) (u n) := by

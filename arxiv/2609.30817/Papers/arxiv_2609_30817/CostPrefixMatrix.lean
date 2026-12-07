@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Rahul Chandelkar, Samrath Singh Chadha,
-   "Quadratic bounds for uncompletable words and matrix mortality", arXiv:2609.30817 (v1),
+   "Quadratic bounds for uncompletable words and matrix mortality", arXiv:2609.30817 (v2),
    https://arxiv.org/abs/2609.30817. Original paper copyright (c) 2026 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -15,7 +15,7 @@ public import Papers.arxiv_2609_30817.CostMatrix
 import Mathlib.Tactic.Linarith
 
 /-!
-# Stored-Matrix Prefix Search Program (`arXiv:2609.30817v1`)
+# Stored-Matrix Prefix Search Program (`arXiv:2609.30817v2`)
 
 Stored-array implementation of the aggregate letter-matrix sum, forward suffix-vector and threshold
 table construction, coefficient scan, and conditional-expectation prefix extraction over `Work`,

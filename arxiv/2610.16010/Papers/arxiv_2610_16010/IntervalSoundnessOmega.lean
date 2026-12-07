@@ -1,7 +1,7 @@
 module
 /- Source paper attribution (adapted work):
-   Adapted (AI-generated Lean 4 formalization) from: Timothy S. Trudgian, Sebastian Zuniga
-   Alterman, "Low Lying Zeros of Dedekind Zeta Functions", arXiv:2610.16010,
+   Adapted (AI-generated Lean 4 formalization) from: Timothy S. Trudgian, Sebastian
+   Zuniga-Alterman, "Low Lying Zeros of Dedekind Zeta Functions", arXiv:2610.16010,
    https://arxiv.org/abs/2610.16010. Original paper copyright (c) 2026 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -10,6 +10,7 @@ module
 -/
 
 public import Papers.arxiv_2610_16010.IntervalSoundnessBasic
+public import Papers.arxiv_2610_16010.WeightExpansions
 
 import Mathlib.Analysis.Calculus.MeanValue
 import Mathlib.Analysis.SpecialFunctions.Log.Deriv
@@ -19,7 +20,7 @@ import Mathlib.Analysis.SpecialFunctions.Log.Deriv
 
 This module proves real-analysis soundness theorems under standard Lean axioms for the 2D
 `omegaWeight` interval evaluator and adaptive bisection checker `checkOmegaAdaptive` in
-`Papers.«arxiv-2610.16010».IntervalCertificates`.
+`Papers.arxiv_2610_16010.IntervalCertificates`.
 
 ## Main declarations
 
@@ -39,8 +40,8 @@ This module proves real-analysis soundness theorems under standard Lean axioms f
 
 ## Source correspondence
 
-Source: `arXiv:2610.16010v2` (`Trudgian_Zuniga-Alterman_v2.tex`), Section 6 (`\label{outputs}`)
-and Section 7 (`\label{numerics}`): rigorous 2D adaptive verification of
+Source: `arXiv:2610.16010v2` (`Trudgian_Zuniga-Alterman_v5.tex`), Section 6
+and Section 7: rigorous 2D adaptive verification of
 $\Omega_{\boldsymbol{\sigma}}(\beta, \gamma; h, \eta) \le 0$.
 
 ## Formalization notes

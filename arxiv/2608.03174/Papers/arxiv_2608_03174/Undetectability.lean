@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Miryam Mi-Ying Huang, Chung-Wei Lee, Max
    Raffel, Er-Cheng Tang, "Attribute-based Undetectable Watermarking for Generative AI Models",
-   arXiv:2608.03174, https://arxiv.org/abs/2608.03174. Original paper copyright (c) 2026 the
+   arXiv:2608.03174v1, https://arxiv.org/abs/2608.03174. Original paper copyright (c) 2026 the
    author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided
    without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
    Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
@@ -22,10 +22,10 @@ import CslibFrontier.Probability.PMF.Bind
 import CslibFrontier.Tactic.PolyTime
 
 /-!
-# Lemma 16: Attribute-Based Undetectability of Construction 1
+# Lemma 17: Attribute-Based Undetectability of Construction 1
 
-Completes Hop 4 (`Env₃ → Env'`) and proves Lemma 16 (`lemma:undetectability`, `main.tex:862–909`)
-of Huang–Lee–Raffel–Tang (`arXiv:2608.03174`).
+Completes Hop 4 (`Env₃ → Env'`) and proves Lemma 17 (`lemma:undetectability`, `main.tex:862–909`)
+of Huang–Lee–Raffel–Tang (`arXiv:2608.03174v1`).
 
 ## Main results
 
@@ -33,7 +33,7 @@ of Huang–Lee–Raffel–Tang (`arXiv:2608.03174`).
   `(out', out'') ~ M.sample × M.sample` and `ProbOracleComp.identicalUntilBad_withBadFlag` /
   `ProbOracleComp.toOuterMeasure_bad_le`, bounding the gap over `Q(κ)` adaptive queries by
   `Q(κ) * (1 - η(κ))`.
-* `Papers.arxiv_2608_03174.lemma_undetectability`: Lemma 16 (`lemma:undetectability`,
+* `Papers.arxiv_2608_03174.lemma_undetectability`: Lemma 17 (`lemma:undetectability`,
   `main.tex:862–909`): Construction 1 satisfies `ABWatermarkingScheme.IsUndetectable` under
   adaptive CPRF security, PRG pseudorandomness (with strictly increasing CPRF output length),
   secret-key PRC pseudorandomness, and `(1 - negl)` classifier consistency.
@@ -396,7 +396,7 @@ theorem env3_to_envIdeal (K : ConstructionComponents encSym)
     rfl
   exact NNReal.coe_le_coe.mp (hadv_eq ▸ habs.trans hbad_real)
 
-/-- **Lemma 16 (`lemma:undetectability`, `main.tex:862–909`)**: Construction 1 satisfies
+/-- **Lemma 17 (`lemma:undetectability`, `main.tex:862–909`)**: Construction 1 satisfies
 attribute-based undetectability (`ABWatermarkingScheme.IsUndetectable`) when instantiated with an
 adaptively secure constrained PRF (with strictly increasing output length), a pseudorandom
 generator, a pseudorandom secret-key PRC, and a `(1 - negl)`-consistent output classifier. -/

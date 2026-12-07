@@ -14,6 +14,7 @@ public import PaperLib.Probability.Moments.SubgaussianTail
 public import Mathlib.Probability.Distributions.Gaussian.Multivariate
 
 import PaperLib.Probability.GaussianTail.MillsRatio
+import Mathlib.Analysis.Complex.ExponentialBounds
 import Mathlib.MeasureTheory.Integral.Layercake
 import TauCeti.Analysis.Matrix.Eigenvalues.OperatorNorm
 import TauCeti.Probability.Distributions.Gaussian.Affine
@@ -32,58 +33,40 @@ benchmarks.
 ## Main declarations
 
 - **Bias parameter spaces**:
-  `uniformBiasBall`, `mem_uniformBiasBall_iff`,
-  `biasBall`, `mem_biasBall_iff`,
-  `uniformBiasBall_subset_biasBall`, `biasBall_mono`,
-  `const_mem_biasBall`, `padBias`,
-  `padBias_zero`, `padBias_succ`,
-  `padBias_nonneg`.
+  `uniformBiasBall`, `mem_uniformBiasBall_iff`, `biasBall`, `mem_biasBall_iff`,
+  `uniformBiasBall_subset_biasBall`, `biasBall_mono`, `const_mem_biasBall`,
+  `padBias`, `padBias_zero`, `padBias_succ`, `padBias_nonneg`.
 - **Transfer distribution class and moment API**:
-  `targetMean`, `transferClass`,
-  `mem_transferClass_iff`,
-  `isProbabilityMeasure_of_mem_transferClass`,
-  `iIndepFun_of_mem_transferClass`,
-  `integral_mem_biasBall_of_mem_transferClass`,
-  `targetMean_eq_of_mem_transferClass`,
-  `integrable_coord_of_mem_transferClass`,
-  `hasCenteredSubgaussianTail_inner_of_mem_transferClass`,
-  `integrable_norm_sub_sq_of_mem_transferClass`,
-  `integral_norm_sub_sq_le_of_mem_transferClass`,
+  `targetMean`, `transferClass`, `mem_transferClass_iff`,
+  `isProbabilityMeasure_of_mem_transferClass`, `iIndepFun_of_mem_transferClass`,
+  `integral_mem_biasBall_of_mem_transferClass`, `targetMean_eq_of_mem_transferClass`,
+  `integrable_coord_of_mem_transferClass`, `hasCenteredSubgaussianTail_inner_of_mem_transferClass`,
+  `integrable_norm_sub_sq_of_mem_transferClass`, `integral_norm_sub_sq_le_of_mem_transferClass`,
   `integrable_norm_sub_pow_four_of_mem_transferClass`,
-  `integral_norm_sub_pow_four_le_of_mem_transferClass`,
-  `transferClass_mono_bias`, `transferClass_mono_Cτ`,
-  `transferClass_mono_τ`,
-  `multivariateGaussian_pi_mem_transferClass`.
+  `integral_norm_sub_pow_four_le_of_mem_transferClass`, `transferClass_mono_bias`,
+  `transferClass_mono_Cτ`, `transferClass_mono_τ`, `multivariateGaussian_pi_mem_transferClass`.
 - **Oracle rate, risk, and adaptation cost**:
-  `sourceSubsets`, `mem_sourceSubsets_iff`,
-  `sourceSubsets_nonempty`, `oracleRateTerm`,
-  `oracleRate`, `oracleRate_le`,
-  `le_oracleRate`, `oracleRate_nonneg`,
-  `oracleRate_pos`, `oracleRate_le_targetOnly`,
-  `oracleRate_ge_allPooled`, `oracleRate_mono_bias`,
-  `oracleRate_fin_one`, `oracleRate_uniformBiasBall`,
-  `transferSqRisk`, `transferRiskReal`,
-  `transferSqRisk_eq_ofReal_transferRiskReal`,
-  `oracleMinimaxERisk`, `adaptationCost`,
-  `worstCaseRisk_le_adaptationCost_mul_oracleRate`,
-  `intrinsicCost`.
+  `sourceSubsets`, `mem_sourceSubsets_iff`, `sourceSubsets_nonempty`, `oracleRateTerm`,
+  `oracleRate`, `oracleRate_le`, `le_oracleRate`, `oracleRate_nonneg`, `oracleRate_pos`,
+  `oracleRate_le_targetOnly`, `oracleRate_ge_allPooled`, `oracleRate_mono_bias`,
+  `oracleRate_fin_one`, `oracleRate_uniformBiasBall`, `transferSqRisk`, `transferRiskReal`,
+  `transferSqRisk_eq_ofReal_transferRiskReal`, `oracleMinimaxERisk`, `adaptationCost`,
+  `worstCaseRisk_le_adaptationCost_mul_oracleRate`, `intrinsicCost`.
 - **Gaussian benchmarks**:
-  `normalMeanEstimator_law`,
-  `normalMeanEstimator_mem_transferClass`,
-  `normalMeanEstimator_mem_transferClass_of_eigenvalues₀`,
-  `linearRegressionOLS`, `measurable_linearRegressionOLS`,
-  `linearRegressionOLS_law`,
+  `normalMeanEstimator_law`, `normalMeanEstimator_mem_transferClass`,
+  `normalMeanEstimator_mem_transferClass_of_eigenvalues₀`, `linearRegressionOLS`,
+  `measurable_linearRegressionOLS`, `linearRegressionOLS_law`,
   `linearRegressionOLS_mem_transferClass`.
 
 ## Source correspondence
 
 - `JMLR-sections/intro.tex`:
-  - `\label{eq:bias-structure-1}`: `uniformBiasBall`, `uniformBiasBall_def`,
+  - Eq. (1.1): `uniformBiasBall`, `uniformBiasBall_def`,
     `mem_uniformBiasBall_iff`.
-  - `\label{eq:bias-structure-gen}`: `biasBall`, `biasBall_def`, `mem_biasBall_iff`,
+  - Eq. (1.2): `biasBall`, `biasBall_def`, `mem_biasBall_iff`,
     `uniformBiasBall_subset_biasBall`.
 - `JMLR-sections/setup_v3.tex`:
-  - `\label{eq:sub-gaussian}` and `\label{def:setup}`: `targetMean`, `transferClass`,
+  - Eq. (2.1) and Definition 1: `targetMean`, `transferClass`,
     `transferClass_def`, `mem_transferClass_iff`, `isProbabilityMeasure_of_mem_transferClass`,
     `iIndepFun_of_mem_transferClass`, `targetMean_eq_of_mem_transferClass`,
     `hasCenteredSubgaussianTail_inner_of_mem_transferClass`,
@@ -93,14 +76,14 @@ benchmarks.
     `integral_norm_sub_pow_four_le_of_mem_transferClass`, `transferClass_mono_bias`,
     `transferClass_mono_Cτ`, `transferClass_mono_τ`,
     `multivariateGaussian_pi_mem_transferClass`.
-  - `\label{example:normal-mean}`: `normalMeanEstimator_law`,
+  - Example 1: `normalMeanEstimator_law`,
     `normalMeanEstimator_mem_transferClass`,
     `normalMeanEstimator_mem_transferClass_of_eigenvalues₀`.
-  - `\label{example:linear-regression}`: `linearRegressionOLS`, `linearRegressionOLS_law`,
+  - Example 2: `linearRegressionOLS`, `linearRegressionOLS_law`,
     `linearRegressionOLS_mem_transferClass`.
-  - `\label{eq:loca-loptimal-rate}`: `padBias`, `sourceSubsets`, `oracleRateTerm`, `oracleRate`,
+  - Eq. (2.2): `padBias`, `sourceSubsets`, `oracleRateTerm`, `oracleRate`,
     `oracleRate_fin_one`, `oracleRate_uniformBiasBall`.
-  - `\label{def:intrinsic-cost}`: `transferSqRisk`, `transferRiskReal`, `oracleMinimaxERisk`,
+  - Definition 5: `transferSqRisk`, `transferRiskReal`, `oracleMinimaxERisk`,
     `adaptationCost`, `intrinsicCost`.
 
 ## Formalization notes
@@ -113,7 +96,7 @@ with full counterexamples proving necessity deferred to `OracleRate`:
    $C_\tau \ge 1/2$.
 -/
 
-@[expose] public section
+public section
 
 noncomputable section
 
@@ -130,7 +113,7 @@ section BiasSpaces
 /-- Uniform-bias parameter class $\Theta_0(h, \mathcal{A}, \|\cdot\|_2)$ consisting of local
 parameter tuples $(\theta_0, \dots, \theta_m)$ in $\mathbb{R}^d$ satisfying
 $\|\theta_{k+1} - \theta_0\|_2 \le h$ for every informative source index $k \in \mathcal{A}$. -/
-def uniformBiasBall (d m : ℕ) (h : ℝ) (A : Set (Fin m)) :
+@[expose] def uniformBiasBall (d m : ℕ) (h : ℝ) (A : Set (Fin m)) :
     Set (Fin (m + 1) → EuclideanSpace ℝ (Fin d)) :=
   {θ | ∀ k ∈ A, ‖θ k.succ - θ 0‖ ≤ h}
 
@@ -145,7 +128,7 @@ theorem mem_uniformBiasBall_iff (d m : ℕ) (h : ℝ) (A : Set (Fin m))
 /-- Heterogeneous bias ball $\Theta(\mathbf{h}, \|\cdot\|_2)$ consisting of local parameter
 tuples $(\theta_0, \dots, \theta_m)$ in $\mathbb{R}^d$ satisfying
 $\|\theta_{k+1} - \theta_0\|_2 \le h_k$ for every source domain $k \in \{0, \dots, m - 1\}$. -/
-def biasBall (d m : ℕ) (h : Fin m → ℝ) :
+@[expose] def biasBall (d m : ℕ) (h : Fin m → ℝ) :
     Set (Fin (m + 1) → EuclideanSpace ℝ (Fin d)) :=
   {θ | ∀ k : Fin m, ‖θ k.succ - θ 0‖ ≤ h k}
 
@@ -177,7 +160,7 @@ theorem const_mem_biasBall {d m : ℕ} {h : Fin m → ℝ} (hh : ∀ k, 0 ≤ h 
 
 /-- Extension of a source bias vector `h : Fin m → ℝ` by `0` at the target index `0 : Fin (m + 1)`.
 -/
-def padBias {m : ℕ} (h : Fin m → ℝ) : Fin (m + 1) → ℝ :=
+@[expose] def padBias {m : ℕ} (h : Fin m → ℝ) : Fin (m + 1) → ℝ :=
   Fin.cases 0 h
 
 lemma padBias_def {m : ℕ} (h : Fin m → ℝ) : padBias h = Fin.cases 0 h := rfl
@@ -201,7 +184,7 @@ section TransferClass
 
 /-- The target mean $\theta_0^\star(P) := \int \omega_0 \, dP$ of a joint estimator law $P$ on
 $(\mathbb{R}^d)^{m+1}$. -/
-def targetMean {d m : ℕ}
+@[expose] def targetMean {d m : ℕ}
     (P : Measure (Fin (m + 1) → EuclideanSpace ℝ (Fin d))) : EuclideanSpace ℝ (Fin d) :=
   ∫ ω, ω 0 ∂P
 
@@ -216,7 +199,7 @@ mean tuple $\theta \in \Theta(\mathbf{h}, \|\cdot\|_2)$ ($\mathbb{E}_P[\omega_k]
 satisfying the directional sub-Gaussian tail bound
 $P\{\langle a, \omega_k - \theta_k\rangle > t\} \le C_\tau e^{-n_k t^2 / (2 \tau^2)}$ for every
 unit direction $a$, domain $k$, and $t > 0$. -/
-def transferClass (d m : ℕ) (h : Fin m → ℝ) (n : Fin (m + 1) → ℕ) (τ Cτ : ℝ) :
+@[expose] def transferClass (d m : ℕ) (h : Fin m → ℝ) (n : Fin (m + 1) → ℕ) (τ Cτ : ℝ) :
     Set (Measure (Fin (m + 1) → EuclideanSpace ℝ (Fin d))) :=
   {P | IsProbabilityMeasure P ∧ 0 < τ ∧ 0 < Cτ ∧ (∀ k, 1 ≤ n k) ∧
     iIndepFun (fun k (ω : Fin (m + 1) → EuclideanSpace ℝ (Fin d)) ↦ ω k) P ∧
@@ -442,6 +425,169 @@ theorem integral_norm_sub_pow_four_le_of_mem_transferClass
       Real.sq_sqrt hnk_pos.le]; ring
   rwa [hpow] at hbound
 
+private lemma integral_Ioi_exp_neg_div_from {a T : ℝ} (ha : 0 < a) :
+    IntegrableOn (fun u : ℝ ↦ Real.exp (-u / a)) (Set.Ioi T) ∧
+      ∫ u in Set.Ioi T, Real.exp (-u / a) = a * Real.exp (-T / a) := by
+  let F : ℝ → ℝ := fun u ↦ -a * Real.exp (-u / a)
+  have h1 : ∀ u : ℝ, HasDerivAt (fun x : ℝ ↦ -x / a) (-1 / a) u := fun u ↦ by
+    simpa [div_eq_mul_inv] using (hasDerivAt_id u).neg.mul_const a⁻¹
+  have hderiv : ∀ u : ℝ, HasDerivAt F (Real.exp (-u / a)) u := fun u ↦
+    ((h1 u).exp.const_mul (-a)).congr_deriv (by field_simp [ha.ne'])
+  have htend : Tendsto F atTop (𝓝 0) := by
+    have hneg : Tendsto (fun u : ℝ ↦ -u / a) atTop atBot :=
+      (tendsto_neg_atTop_atBot.comp (tendsto_id.atTop_div_const ha)).congr fun u ↦ by
+        simp [neg_div]
+    simpa [F] using (Real.tendsto_exp_atBot.comp hneg).const_mul (-a)
+  have hcont : ContinuousWithinAt F (Set.Ici T) T :=
+    (continuous_const.mul (Real.continuous_exp.comp
+      (continuous_id.neg.div_const a))).continuousWithinAt
+  have hint := integrableOn_Ioi_deriv_of_nonneg hcont
+    (fun u _ ↦ hderiv u) (fun _ _ ↦ Real.exp_nonneg _) htend
+  exact ⟨hint, (integral_Ioi_of_hasDerivAt_of_tendsto' (fun u _ ↦ hderiv u) hint htend).trans
+    (by simp [F])⟩
+
+/-- Tail-set second-moment bound for the target estimator under `transferClass`: if `1 ≤ d`,
+`0 < δ < 1`, `(d : ℝ) * τ ^ 2 / (n 0 : ℝ) ≤ 1`, and `P.real E ≤ δ`, then
+`∫ ω in E, ‖ω 0 - targetMean P‖ ^ 2 ∂P ≤ (24 + 32 * Cτ) * δ * max 1 (Real.log (1 / δ))`. -/
+theorem setIntegral_target_norm_sq_le_of_mem_transferClass {d m : ℕ} (hd : 1 ≤ d)
+    {h : Fin m → ℝ} {n : Fin (m + 1) → ℕ} {τ Cτ δ : ℝ} (hδ0 : 0 < δ) (hδ1 : δ < 1)
+    (hqual : (d : ℝ) * τ ^ 2 / (n 0 : ℝ) ≤ 1)
+    {P : Measure (Fin (m + 1) → EuclideanSpace ℝ (Fin d))}
+    (hP : P ∈ transferClass d m h n τ Cτ)
+    {E : Set (Fin (m + 1) → EuclideanSpace ℝ (Fin d))} (hE : MeasurableSet E)
+    (hPE : P.real E ≤ δ) :
+    ∫ ω in E, ‖ω 0 - targetMean P‖ ^ 2 ∂P ≤
+      (24 + 32 * Cτ) * δ * max 1 (Real.log (1 / δ)) := by
+  have _ : IsProbabilityMeasure P := isProbabilityMeasure_of_mem_transferClass hP
+  have hτ : 0 < τ := hP.2.1; have hCτ : 0 < Cτ := hP.2.2.1
+  have hn0_pos : (0 : ℝ) < n 0 := by exact_mod_cast hP.2.2.2.1 0
+  let Z := fun ω : Fin (m + 1) → EuclideanSpace ℝ (Fin d) ↦ ω 0 - targetMean P
+  let σ₀ : ℝ := τ / Real.sqrt (n 0 : ℝ); have hσ₀_pos : 0 < σ₀ := by positivity
+  have hσ₀_sq : σ₀ ^ 2 = τ ^ 2 / (n 0 : ℝ) := by rw [div_pow, Real.sq_sqrt hn0_pos.le]
+  have hσ₀_sq_le : σ₀ ^ 2 ≤ 1 := hσ₀_sq ▸
+    (le_mul_of_one_le_left (by positivity) (by exact_mod_cast hd : (1 : ℝ) ≤ d)).trans
+      (by simpa [mul_div_assoc] using hqual)
+  let σ' : ℝ := 2 * σ₀; have hσ'_sq : σ' ^ 2 = 4 * σ₀ ^ 2 := by dsimp [σ']; ring
+  have hnorm_tail : ∀ t : ℝ, 0 < t →
+      P.real {ω | t < ‖Z ω‖} ≤ Cτ * (5 : ℝ) ^ d * Real.exp (-t ^ 2 / (2 * σ' ^ 2)) := by
+    have hdir : ∀ a : EuclideanSpace ℝ (Fin d), ‖a‖ = 1 → ∀ t : ℝ, 0 < t →
+        P.real {ω | t < ⟪a, Z ω⟫_ℝ} ≤ Cτ * Real.exp (-t ^ 2 / (2 * σ₀ ^ 2)) :=
+      fun a ha t ht ↦ by simpa only [Z, targetMean_def] using
+        (hasCenteredSubgaussianTail_inner_of_mem_transferClass hP 0
+          (a := a) ha).measureReal_gt_le ht
+    refine fun t ht ↦ ((measureReal_norm_gt_le_euclideanSpace hd hCτ hdir (ε := (1 / 2 : ℝ))
+      (by norm_num) (by norm_num) ht).trans_eq (by
+        rw [show (1 : ℝ) + 2 / (1 / 2 : ℝ) = 5 by norm_num]; congr 2; rw [hσ'_sq]; ring))
+  have hlog_nn : 0 ≤ Real.log (1 / δ) := Real.log_nonneg ((one_le_div hδ0).mpr hδ1.le)
+  let L : ℝ := max 1 (Real.log (1 / δ))
+  let T₀ : ℝ := σ' * Real.sqrt (2 * (2 * (d : ℝ) + Real.log (1 / δ)))
+  have hT₀_pos : 0 < T₀ := by have hd_pos : (0 : ℝ) < d := Nat.cast_pos.mpr hd; positivity
+  have hT₀_sq : T₀ ^ 2 = 8 * σ₀ ^ 2 * (2 * (d : ℝ) + Real.log (1 / δ)) := by
+    dsimp [T₀]; rw [mul_pow, Real.sq_sqrt (by positivity), hσ'_sq]; ring
+  have hT₀_sq_le : T₀ ^ 2 ≤ 24 * L := by
+    have h1 : 8 * σ₀ ^ 2 * (2 * (d : ℝ)) ≤ 16 := by
+      rw [show 8 * σ₀ ^ 2 * (2 * (d : ℝ)) = 16 * ((d : ℝ) * σ₀ ^ 2) by ring, hσ₀_sq,
+        ← mul_div_assoc]; linarith
+    have h2 := mul_le_mul hσ₀_sq_le (le_max_right 1 (Real.log (1 / δ))) hlog_nn zero_le_one
+    linarith [hT₀_sq, le_max_left 1 (Real.log (1 / δ))]
+  have h5_exp : (5 : ℝ) ^ d * Real.exp (-T₀ ^ 2 / (2 * σ' ^ 2)) ≤ δ := by
+    have h5d : (5 : ℝ) ^ d ≤ Real.exp (2 * (d : ℝ)) := by
+      have h5 : (5 : ℝ) ≤ Real.exp 2 := by
+        have : (2.7 : ℝ) < Real.exp 1 := lt_trans (by norm_num) Real.exp_one_gt_d9
+        rw [show (2 : ℝ) = 1 + 1 by norm_num, Real.exp_add]; nlinarith
+      exact (pow_le_pow_left₀ (by norm_num) h5 d).trans_eq (by rw [← Real.exp_nat_mul]; ring_nf)
+    have hexp_eq : Real.exp (-T₀ ^ 2 / (2 * σ' ^ 2)) = Real.exp (-(2 * (d : ℝ))) * δ := by
+      rw [show -T₀ ^ 2 / (2 * σ' ^ 2) = -(2 * (d : ℝ)) + -Real.log (1 / δ) by
+          rw [hT₀_sq, hσ'_sq]; field_simp [hσ₀_pos.ne']; ring, Real.exp_add]
+      congr 1; rw [Real.exp_neg, Real.exp_log (one_div_pos.mpr hδ0), one_div, inv_inv]
+    exact (mul_le_mul h5d hexp_eq.le (Real.exp_nonneg _) (Real.exp_nonneg _)).trans_eq
+      (by rw [← mul_assoc, ← Real.exp_add, add_neg_cancel, Real.exp_zero, one_mul])
+  have hZ_meas : Measurable Z := (measurable_pi_apply 0).sub measurable_const
+  let Fset : Set (Fin (m + 1) → EuclideanSpace ℝ (Fin d)) := {ω | T₀ < ‖Z ω‖}
+  have hF_meas : MeasurableSet Fset := measurableSet_lt measurable_const hZ_meas.norm
+  have hPF_le : P.real Fset ≤ Cτ * δ := (hnorm_tail T₀ hT₀_pos).trans (by rw [mul_assoc]; gcongr)
+  have hint_Z2 : Integrable (fun ω ↦ ‖Z ω‖ ^ 2) P := by
+    simpa only [Z, targetMean_def] using integrable_norm_sub_sq_of_mem_transferClass hP 0
+  let g : (Fin (m + 1) → EuclideanSpace ℝ (Fin d)) → ℝ := Fset.indicator (fun ω ↦ ‖Z ω‖ ^ 2)
+  have hint_g : Integrable g P := hint_Z2.indicator hF_meas
+  have hmono_int : ∫ ω in E, ‖Z ω‖ ^ 2 ∂P ≤ T₀ ^ 2 * P.real E + ∫ ω, g ω ∂P := by
+    have hpt : ∀ ω, E.indicator (fun ω ↦ ‖Z ω‖ ^ 2) ω ≤
+        ((fun ω ↦ T₀ ^ 2 * E.indicator (fun _ ↦ (1 : ℝ)) ω) + g) ω := fun ω ↦ by
+      by_cases hωE : ω ∈ E <;> by_cases hωF : ω ∈ Fset <;>
+        simp only [Pi.add_apply, g, hωE, hωF, Set.indicator_of_mem, Set.indicator_of_notMem,
+          not_false_eq_true, mul_one, mul_zero, add_zero, zero_add, le_refl]
+      · exact le_add_of_nonneg_of_le (by positivity) le_rfl
+      · exact pow_le_pow_left₀ (norm_nonneg _) (not_lt.mp hωF) 2
+      · positivity
+    rw [← integral_indicator hE]
+    refine (integral_mono (hint_Z2.indicator hE)
+      ((((integrable_const (1 : ℝ)).indicator hE).const_mul _).add hint_g) hpt).trans_eq ?_
+    dsimp only [Pi.add_apply]
+    rw [integral_add (((integrable_const (1 : ℝ)).indicator hE).const_mul _) hint_g,
+      integral_const_mul, show E.indicator (fun _ ↦ (1 : ℝ)) = E.indicator 1 from rfl,
+      integral_indicator_one hE]
+  have hlayer_g : ∫ ω, g ω ∂P ≤ Cτ * δ * T₀ ^ 2 + 8 * Cτ * δ * σ₀ ^ 2 := by
+    have hg_nn : ∀ ω, 0 ≤ g ω := fun ω ↦ Set.indicator_nonneg (fun _ _ ↦ sq_nonneg _) ω
+    have hlayer := lintegral_eq_lintegral_meas_lt P (ae_of_all _ hg_nn)
+      ((hZ_meas.norm.pow_const 2).indicator hF_meas).aemeasurable
+    rw [(ofReal_integral_eq_lintegral_ofReal hint_g (ae_of_all _ hg_nn)).symm] at hlayer
+    have hpart1 : ∫⁻ u in Set.Ioc (0 : ℝ) (T₀ ^ 2), P {ω | u < g ω} ≤
+        ENNReal.ofReal (Cτ * δ * T₀ ^ 2) := by
+      refine (setLIntegral_mono' measurableSet_Ioc fun u hu ↦ ?_).trans (by
+        rw [setLIntegral_const, Real.volume_Ioc, sub_zero, ENNReal.ofReal_mul (by positivity),
+          mul_comm])
+      have hsub : {ω | u < g ω} ⊆ Fset := fun ω hω ↦ by
+        have hω' : u < Fset.indicator (fun ω ↦ ‖Z ω‖ ^ 2) ω := hω
+        by_contra hnot; rw [Set.indicator_of_notMem hnot] at hω'; linarith [hu.1]
+      rw [← ofReal_measureReal (measure_ne_top P _)]
+      exact ENNReal.ofReal_le_ofReal ((measureReal_mono hsub (measure_ne_top P _)).trans hPF_le)
+    have hpart2 : ∫⁻ u in Set.Ioi (T₀ ^ 2), P {ω | u < g ω} ≤
+        ENNReal.ofReal (8 * Cτ * δ * σ₀ ^ 2) := by
+      obtain ⟨hint_tail, hval_tail⟩ := integral_Ioi_exp_neg_div_from
+        (T := T₀ ^ 2) (by positivity : 0 < 2 * σ' ^ 2)
+      have hle_pt : ∀ u ∈ Set.Ioi (T₀ ^ 2), P {ω | u < g ω} ≤
+          ENNReal.ofReal (Cτ * (5 : ℝ) ^ d) * ENNReal.ofReal (Real.exp (-u / (2 * σ' ^ 2))) :=
+        fun u hu ↦ by
+          have hu_pos : 0 < u := (sq_nonneg T₀).trans_lt hu
+          have hsub : {ω | u < g ω} ⊆ {ω | Real.sqrt u < ‖Z ω‖} := fun ω hω ↦ by
+            have hω' : u < Fset.indicator (fun ω ↦ ‖Z ω‖ ^ 2) ω := hω
+            by_cases hωF : ω ∈ Fset
+            · rw [Set.indicator_of_mem hωF] at hω'
+              exact show Real.sqrt u < ‖Z ω‖ from lt_of_not_ge fun hle ↦ by
+                linarith [pow_le_pow_left₀ (norm_nonneg (Z ω)) hle 2, Real.sq_sqrt hu_pos.le]
+            · rw [Set.indicator_of_notMem hωF] at hω'; linarith
+          rw [← ofReal_measureReal (measure_ne_top P _), ← ENNReal.ofReal_mul (by positivity)]
+          exact ENNReal.ofReal_le_ofReal (((measureReal_mono hsub (measure_ne_top P _)).trans
+            (hnorm_tail (Real.sqrt u) (Real.sqrt_pos.mpr hu_pos))).trans_eq
+              (by rw [Real.sq_sqrt hu_pos.le]))
+      calc ∫⁻ u in Set.Ioi (T₀ ^ 2), P {ω | u < g ω}
+          ≤ ∫⁻ u in Set.Ioi (T₀ ^ 2), ENNReal.ofReal (Cτ * (5 : ℝ) ^ d) *
+              ENNReal.ofReal (Real.exp (-u / (2 * σ' ^ 2))) :=
+            setLIntegral_mono' measurableSet_Ioi hle_pt
+        _ = ENNReal.ofReal (Cτ * (5 : ℝ) ^ d) *
+              ∫⁻ u in Set.Ioi (T₀ ^ 2), ENNReal.ofReal (Real.exp (-u / (2 * σ' ^ 2))) :=
+            lintegral_const_mul _ (ENNReal.measurable_ofReal.comp
+              (Real.continuous_exp.measurable.comp (measurable_id.neg.div_const _)))
+        _ = ENNReal.ofReal (Cτ * (5 : ℝ) ^ d *
+              (2 * σ' ^ 2 * Real.exp (-T₀ ^ 2 / (2 * σ' ^ 2)))) := by
+            rw [← ofReal_integral_eq_lintegral_ofReal hint_tail
+              (ae_of_all _ fun _ ↦ Real.exp_nonneg _), hval_tail,
+              ← ENNReal.ofReal_mul (by positivity)]
+        _ ≤ ENNReal.ofReal (8 * Cτ * δ * σ₀ ^ 2) := ENNReal.ofReal_le_ofReal (by
+            nlinarith [mul_le_mul_of_nonneg_left h5_exp (by positivity : 0 ≤ 2 * Cτ * σ' ^ 2),
+              hσ'_sq])
+    exact (ENNReal.ofReal_le_ofReal_iff (by positivity)).mp (by
+      rw [hlayer, ← Set.Ioc_union_Ioi_eq_Ioi (sq_nonneg T₀),
+        lintegral_union measurableSet_Ioi Set.Ioc_disjoint_Ioi_same]
+      exact (add_le_add hpart1 hpart2).trans_eq
+        (ENNReal.ofReal_add (by positivity) (by positivity)).symm)
+  have : T₀ ^ 2 * P.real E ≤ 24 * L * δ :=
+    mul_le_mul hT₀_sq_le hPE measureReal_nonneg (by positivity)
+  have : Cτ * δ * T₀ ^ 2 ≤ Cτ * δ * (24 * L) := by gcongr
+  have : 8 * Cτ * δ * σ₀ ^ 2 ≤ 8 * Cτ * δ * L := by
+    have : σ₀ ^ 2 ≤ L := hσ₀_sq_le.trans (le_max_left 1 _); gcongr
+  dsimp only [L] at *; linarith [hmono_int, hlayer_g]
+
 /-- Monotonicity of `transferClass` in the bias configuration `h`. -/
 theorem transferClass_mono_bias {h' : Fin m → ℝ} (hh : ∀ k, h k ≤ h' k) :
     transferClass d m h n τ Cτ ⊆ transferClass d m h' n τ Cτ :=
@@ -450,10 +596,9 @@ theorem transferClass_mono_bias {h' : Fin m → ℝ} (hh : ∀ k, h k ≤ h' k) 
 
 /-- Monotonicity of `transferClass` in the tail prefactor `Cτ`. -/
 theorem transferClass_mono_Cτ {Cτ' : ℝ} (hC : Cτ ≤ Cτ') :
-    transferClass d m h n τ Cτ ⊆ transferClass d m h n τ Cτ' := by
-  rintro P ⟨hprob, hτ, hCτ, hn, hindep, θ, hθ_ball, hmean, htail⟩
-  exact ⟨hprob, hτ, hCτ.trans_le hC, hn, hindep, θ, hθ_ball, hmean, fun k a ha t ht ↦
-    (htail k a ha t ht).trans (mul_le_mul_of_nonneg_right hC (Real.exp_nonneg _))⟩
+    transferClass d m h n τ Cτ ⊆ transferClass d m h n τ Cτ' :=
+  fun _ ⟨hp, hτ, hCτ, hn, hind, θ, hb, hm, ht⟩ ↦ ⟨hp, hτ, hCτ.trans_le hC, hn, hind, θ, hb, hm,
+    fun k a ha t ht' ↦ (ht k a ha t ht').trans (mul_le_mul_of_nonneg_right hC (Real.exp_nonneg _))⟩
 
 /-- Monotonicity of `transferClass` in the sub-Gaussian scale `τ`. -/
 theorem transferClass_mono_τ {τ' : ℝ} (hτ : τ ≤ τ') :
@@ -473,31 +618,26 @@ private lemma gaussianReal_measureReal_Ioi_add_le {m v c : ℝ} (hv : 0 ≤ v)
       (1 / 2 : ℝ) * Real.exp (-t ^ 2 / (2 * c)) := by
   rcases hv.eq_or_lt with rfl | hv_pos
   · have h0 : (⟨0, hv⟩ : ℝ≥0) = (0 : ℝ≥0) := rfl
-    rw [h0, gaussianReal_zero_var]
-    have hnot : m ∉ Set.Ioi (m + t) := by simp only [Set.mem_Ioi, not_lt]; linarith
-    rw [Measure.real, Measure.dirac_apply' _ measurableSet_Ioi, Set.indicator_of_notMem hnot]
+    rw [h0, gaussianReal_zero_var, Measure.real, Measure.dirac_apply' _ measurableSet_Ioi,
+      Set.indicator_of_notMem (by simp [Set.mem_Ioi]; linarith : m ∉ Set.Ioi (m + t))]
     simp only [ENNReal.toReal_zero]; positivity
   · have hmap : gaussianReal m ⟨v, hv⟩ = (gaussianReal 0 1).map (fun x ↦ m + Real.sqrt v * x) := by
       rw [TauCeti.Probability.gaussianReal_map_const_add_const_mul]
-      congr 1
-      · ring
+      congr 1; · ring
       · ext; simp [Real.sq_sqrt hv]; rfl
     have hpre : (fun x : ℝ ↦ m + Real.sqrt v * x) ⁻¹' Set.Ioi (m + t) =
         Set.Ioi (t / Real.sqrt v) := by
-      ext x
-      have hsqrt_pos : 0 < Real.sqrt v := Real.sqrt_pos.mpr hv_pos
-      simp only [Set.mem_preimage, Set.mem_Ioi, div_lt_iff₀ hsqrt_pos]
-      constructor <;> intro hx <;> nlinarith
+      ext x; have hs : 0 < Real.sqrt v := Real.sqrt_pos.mpr hv_pos
+      simp only [Set.mem_preimage, Set.mem_Ioi, div_lt_iff₀ hs]
+      exact ⟨fun h ↦ by nlinarith, fun h ↦ by nlinarith⟩
     rw [hmap, map_measureReal_apply (by fun_prop) measurableSet_Ioi, hpre,
       ← gaussianQ_eq_measureReal_Ioi]
-    have hq := gaussianQ_le_half_mul_exp_neg_sq_div_two
-      (div_pos ht (Real.sqrt_pos.mpr hv_pos)).le
-    refine hq.trans (mul_le_mul_of_nonneg_left (Real.exp_le_exp.mpr ?_) (by norm_num))
-    rw [neg_div, neg_div, neg_le_neg_iff, div_pow, Real.sq_sqrt hv]
-    have hdiv : t ^ 2 / (2 * c) ≤ t ^ 2 / (2 * v) :=
-      div_le_div_of_nonneg_left (sq_nonneg t) (by positivity) (by linarith)
-    have hrew : t ^ 2 / v / 2 = t ^ 2 / (2 * v) := by field_simp [hv_pos.ne']
-    linarith
+    refine (gaussianQ_le_half_mul_exp_neg_sq_div_two
+      (div_pos ht (Real.sqrt_pos.mpr hv_pos)).le).trans (mul_le_mul_of_nonneg_left
+        (Real.exp_le_exp.mpr ?_) (by norm_num))
+    rw [neg_div, neg_div, neg_le_neg_iff, div_pow, Real.sq_sqrt hv,
+      show t ^ 2 / v / 2 = t ^ 2 / (2 * v) by field_simp [hv_pos.ne']]
+    exact div_le_div_of_nonneg_left (sq_nonneg t) (by positivity) (by linarith)
 
 private theorem multivariateGaussian_pi_mem_transferClass_of_posSemidef
     {d m : ℕ} {h : Fin m → ℝ} {n : Fin (m + 1) → ℕ} {τ Cτ : ℝ}
@@ -506,54 +646,43 @@ private theorem multivariateGaussian_pi_mem_transferClass_of_posSemidef
     (hS : ∀ k, (S k).PosSemidef) (hS_norm : ∀ k, ‖S k‖ ≤ τ ^ 2 / (n k : ℝ))
     (hτ : 0 < τ) (hCτ : 1 / 2 ≤ Cτ) (hn : ∀ k, 1 ≤ n k) :
     Measure.pi (fun k ↦ multivariateGaussian (θ k) (S k)) ∈ transferClass d m h n τ Cτ := by
-  have hCτ_pos : 0 < Cτ := lt_of_lt_of_le (by norm_num) hCτ
-  refine ⟨inferInstance, hτ, hCτ_pos, hn, iIndepFun_pi (X := fun _ ↦ id) fun _ ↦ aemeasurable_id,
-    θ, hθ, fun k ↦ ?_, fun k a ha t ht ↦ ?_⟩
-  · have hmp : MeasurePreserving (Function.eval k)
-        (Measure.pi fun j ↦ multivariateGaussian (θ j) (S j))
-        (multivariateGaussian (θ k) (S k)) :=
-      measurePreserving_eval (fun j ↦ multivariateGaussian (θ j) (S j)) k
+  refine ⟨inferInstance, hτ, lt_of_lt_of_le (by norm_num) hCτ, hn,
+    iIndepFun_pi (X := fun _ ↦ id) fun _ ↦ aemeasurable_id, θ, hθ, fun k ↦ ?_,
+    fun k a ha t ht ↦ ?_⟩
+  · have hmp := measurePreserving_eval (fun j ↦ multivariateGaussian (θ j) (S j)) k
     have heq : (∫ ω, ω k ∂Measure.pi fun j ↦ multivariateGaussian (θ j) (S j)) =
         ∫ x, x ∂(Measure.pi fun j ↦ multivariateGaussian (θ j) (S j)).map (Function.eval k) :=
       (integral_map (μ := Measure.pi fun j ↦ multivariateGaussian (θ j) (S j))
         (φ := Function.eval k) (f := id)
         (measurable_pi_apply k).aemeasurable aestronglyMeasurable_id).symm
-    rw [heq, hmp.map_eq]
-    exact integral_id_multivariateGaussian
-  · have hmp : MeasurePreserving (Function.eval k)
-        (Measure.pi fun j ↦ multivariateGaussian (θ j) (S j))
-        (multivariateGaussian (θ k) (S k)) :=
-      measurePreserving_eval (fun j ↦ multivariateGaussian (θ j) (S j)) k
-    have hpre : {ω : Fin (m + 1) → EuclideanSpace ℝ (Fin d) | t < ⟪a, ω k - θ k⟫_ℝ} =
-        Function.eval k ⁻¹' {x : EuclideanSpace ℝ (Fin d) | t < ⟪a, x - θ k⟫_ℝ} := rfl
+    rw [heq, hmp.map_eq]; exact integral_id_multivariateGaussian
+  · have hmp := measurePreserving_eval (fun j ↦ multivariateGaussian (θ j) (S j)) k
     have hm_sub : MeasurableSet {x : EuclideanSpace ℝ (Fin d) | t < ⟪a, x - θ k⟫_ℝ} :=
       measurableSet_lt measurable_const (by fun_prop)
-    rw [hpre, hmp.measureReal_preimage hm_sub.nullMeasurableSet]
-    have hmap_inner := TauCeti.Probability.map_inner_multivariateGaussian (θ k) a (hS k)
-    have hset_inner : {x : EuclideanSpace ℝ (Fin d) | t < ⟪a, x - θ k⟫_ℝ} =
-        (fun x ↦ ⟪a, x⟫_ℝ) ⁻¹' Set.Ioi (⟪a, θ k⟫_ℝ + t) := by
-      ext x; simp only [Set.mem_ofPred_eq, Set.mem_preimage, Set.mem_Ioi, inner_sub_right]
-      constructor <;> intro hlt <;> linarith
-    rw [hset_inner, ← map_measureReal_apply (by fun_prop) measurableSet_Ioi, hmap_inner]
+    rw [show {ω : Fin (m + 1) → EuclideanSpace ℝ (Fin d) | t < ⟪a, ω k - θ k⟫_ℝ} =
+        Function.eval k ⁻¹' {x | t < ⟪a, x - θ k⟫_ℝ} from rfl,
+      hmp.measureReal_preimage hm_sub.nullMeasurableSet,
+      show {x : EuclideanSpace ℝ (Fin d) | t < ⟪a, x - θ k⟫_ℝ} =
+        (fun x ↦ ⟪a, x⟫_ℝ) ⁻¹' Set.Ioi (⟪a, θ k⟫_ℝ + t) by
+          ext x; simp only [Set.mem_ofPred_eq, Set.mem_preimage, Set.mem_Ioi, inner_sub_right]
+          exact ⟨fun h ↦ by linarith, fun h ↦ by linarith⟩,
+      ← map_measureReal_apply (by fun_prop) measurableSet_Ioi,
+      TauCeti.Probability.map_inner_multivariateGaussian (θ k) a (hS k)]
     set v : ℝ := ⟪a, (S k).toEuclideanLin a⟫_ℝ
     have hv_nn : 0 ≤ v := by
       simpa [v, EuclideanSpace.inner_eq_star_dotProduct, Matrix.ofLp_toLpLin,
         Matrix.toLin'_apply, dotProduct_comm] using (hS k).dotProduct_mulVec_nonneg a.ofLp
-    have hv_le : v ≤ τ ^ 2 / (n k : ℝ) := by
-      calc
-        v ≤ ‖a‖ * ‖(S k).toEuclideanLin a‖ := real_inner_le_norm _ _
-        _ ≤ ‖a‖ * (‖S k‖ * ‖a‖) := by
-              gcongr; simpa [Matrix.toLpLin_apply] using (S k).l2_opNorm_mulVec a
-        _ = ‖S k‖ := by rw [ha]; ring
-        _ ≤ τ ^ 2 / (n k : ℝ) := hS_norm k
+    have hv_le : v ≤ τ ^ 2 / (n k : ℝ) :=
+      (real_inner_le_norm _ _).trans ((mul_le_mul_of_nonneg_left (by
+        simpa [Matrix.toLpLin_apply] using (S k).l2_opNorm_mulVec a) (norm_nonneg a)).trans
+        (by rw [ha, one_mul, mul_one]; exact hS_norm k))
     have hnk_pos : (0 : ℝ) < n k := by exact_mod_cast hn k
     have hq := gaussianReal_measureReal_Ioi_add_le (m := ⟪a, θ k⟫_ℝ) hv_nn hv_le ht
     have hNN : (⟨v, hv_nn⟩ : ℝ≥0) = v.toNNReal := by ext; simp [Real.coe_toNNReal v hv_nn]
     rw [← hNN]
     refine hq.trans ?_
-    have hexp : -t ^ 2 / (2 * (τ ^ 2 / (n k : ℝ))) = -(n k : ℝ) * t ^ 2 / (2 * τ ^ 2) := by
-      field_simp [hnk_pos.ne', hτ.ne']
-    rw [hexp]
+    rw [show -t ^ 2 / (2 * (τ ^ 2 / (n k : ℝ))) = -(n k : ℝ) * t ^ 2 / (2 * τ ^ 2) by
+      field_simp [hnk_pos.ne', hτ.ne']]
     exact mul_le_mul_of_nonneg_right hCτ (Real.exp_nonneg _)
 
 /-- Product of independent multivariate Gaussian distributions with mean tuple
@@ -582,7 +711,7 @@ end TransferClass
 section OracleRate
 
 /-- All subsets $S \subseteq \{0, \dots, m\}$ containing the target index `0`. -/
-def sourceSubsets (m : ℕ) : Finset (Finset (Fin (m + 1))) :=
+@[expose] def sourceSubsets (m : ℕ) : Finset (Finset (Fin (m + 1))) :=
   (Finset.univ : Finset (Finset (Fin (m + 1)))).filter (fun S ↦ (0 : Fin (m + 1)) ∈ S)
 
 lemma sourceSubsets_def (m : ℕ) :
@@ -608,7 +737,7 @@ theorem sourceSubsets_nonempty (m : ℕ) : (sourceSubsets m).Nonempty :=
 
 /-- Bias-variance objective $d \tau^2 / N_S + h_S^2$ associated with an integration subset
 $S \subseteq \{0, \dots, m\}$ containing `0`. -/
-def oracleRateTerm (d m : ℕ) (h : Fin m → ℝ) (n : Fin (m + 1) → ℕ) (τ : ℝ)
+@[expose] def oracleRateTerm (d m : ℕ) (h : Fin m → ℝ) (n : Fin (m + 1) → ℕ) (τ : ℝ)
     (S : Finset (Fin (m + 1))) : ℝ :=
   (d : ℝ) * τ ^ 2 / (∑ k ∈ S, (n k : ℝ)) +
     ((insert 0 S).sup' (Finset.insert_nonempty 0 S) (padBias h)) ^ 2
@@ -641,7 +770,7 @@ theorem oracleRateTerm_zero_bias (d m : ℕ) (n : Fin (m + 1) → ℕ) (τ : ℝ
 
 /-- Oracle minimax rate $\mathfrak{R}(\mathbf{h}, \mathbf{n}, \tau) :=
 \min_{\{0\} \subseteq S \subseteq \{0, \dots, m\}} (d \tau^2 / N_S + h_S^2)$. -/
-def oracleRate (d m : ℕ) (h : Fin m → ℝ) (n : Fin (m + 1) → ℕ) (τ : ℝ) : ℝ :=
+@[expose] def oracleRate (d m : ℕ) (h : Fin m → ℝ) (n : Fin (m + 1) → ℕ) (τ : ℝ) : ℝ :=
   (sourceSubsets m).inf' (sourceSubsets_nonempty m) (oracleRateTerm d m h n τ)
 
 lemma oracleRate_def (d m : ℕ) (h : Fin m → ℝ) (n : Fin (m + 1) → ℕ) (τ : ℝ) :
@@ -837,7 +966,7 @@ variable {d m : ℕ}
 
 /-- Extended-real mean squared error $\mathbb{E}_P[\|\widehat{\theta}_0 - \theta_0\|_2^2]$ of an
 estimator `est` for estimating a target parameter `θ₀` under distribution `P`. -/
-def transferSqRisk : ℝ≥0∞ :=
+@[expose] def transferSqRisk : ℝ≥0∞ :=
   ∫⁻ ω, ENNReal.ofReal (‖est ω - θ₀‖ ^ 2) ∂P
 
 lemma transferSqRisk_def :
@@ -845,7 +974,7 @@ lemma transferSqRisk_def :
 
 /-- Real-valued Bochner mean squared error $\mathbb{E}_P[\|\widehat{\theta}_0 - \theta_0\|_2^2]$.
 -/
-def transferRiskReal : ℝ :=
+@[expose] def transferRiskReal : ℝ :=
   ∫ ω, ‖est ω - θ₀‖ ^ 2 ∂P
 
 lemma transferRiskReal_def :
@@ -889,6 +1018,7 @@ end RiskAPI
 $\inf_{\widehat{\theta}_{0,\mathbf{h}}} \sup_{P \in \mathcal{P}(\mathbf{h}, \mathbf{n}, \tau,
 C_\tau)} \mathbb{E}_P[\|\widehat{\theta}_{0,\mathbf{h}} - \theta_0^\star(P)\|_2^2]$
 over measurable estimators. -/
+@[expose]
 def oracleMinimaxERisk (d m : ℕ) (h : Fin m → ℝ) (n : Fin (m + 1) → ℕ) (τ Cτ : ℝ) : ℝ≥0∞ :=
   ⨅ est : {f : (Fin (m + 1) → EuclideanSpace ℝ (Fin d)) → EuclideanSpace ℝ (Fin d) //
       Measurable f},
@@ -930,7 +1060,7 @@ end MinimaxAPI
 C_\tau)} \mathbb{E}_P[\|\widehat{\theta}_0 - \theta_0^\star(P)\|_2^2]}
 {\mathfrak{R}(\mathbf{h}, \mathbf{n}, \tau)}$ of an estimator `est` over a class `H` of bias
 configurations. -/
-def adaptationCost (d m : ℕ) (H : Set (Fin m → ℝ)) (n : Fin (m + 1) → ℕ) (τ Cτ : ℝ)
+@[expose] def adaptationCost (d m : ℕ) (H : Set (Fin m → ℝ)) (n : Fin (m + 1) → ℕ) (τ Cτ : ℝ)
     (est : (Fin (m + 1) → EuclideanSpace ℝ (Fin d)) → EuclideanSpace ℝ (Fin d)) : ℝ≥0∞ :=
   ⨆ h : H,
     (⨆ P : transferClass d m h.1 n τ Cτ, transferSqRisk est (targetMean P.1) P.1) /
@@ -946,6 +1076,7 @@ lemma adaptationCost_def (d m : ℕ) (H : Set (Fin m → ℝ)) (n : Fin (m + 1) 
 /-- Intrinsic cost of adaptation $\mathfrak{C}^\star(\mathcal{H}) :=
 \inf_{\widehat{\theta}_0} \mathfrak{C}(\widehat{\theta}_0, \mathcal{H})$ over measurable
 estimators. -/
+@[expose]
 def intrinsicCost (d m : ℕ) (H : Set (Fin m → ℝ)) (n : Fin (m + 1) → ℕ) (τ Cτ : ℝ) : ℝ≥0∞ :=
   ⨅ est : {f : (Fin (m + 1) → EuclideanSpace ℝ (Fin d)) → EuclideanSpace ℝ (Fin d) //
       Measurable f},
@@ -1174,23 +1305,21 @@ theorem normalMeanEstimator_law {Ω : Type*} [MeasurableSpace Ω] {P : Measure �
     rw [Finset.sum_const, Finset.card_univ, Fintype.card_fin, Nat.cast_smul_eq_nsmul ℝ n]
   have hsum_S : ∑ _ : Fin n, S = (n : ℝ) • S := by
     rw [Finset.sum_const, Finset.card_univ, Fintype.card_fin, Nat.cast_smul_eq_nsmul ℝ n]
-  rw [hsum_θ, hsum_S] at hsum
+  have hn0 : (n : ℝ) ≠ 0 := by exact_mod_cast (by omega : n ≠ 0)
   have haff := TauCeti.Probability.map_add_smul_multivariateGaussian ((n : ℝ) • θ)
     (hS.smul (Nat.cast_nonneg (α := ℝ) n)) 0 (n : ℝ)⁻¹
-  have hn0 : (n : ℝ) ≠ 0 := by exact_mod_cast (by omega : n ≠ 0)
-  have hmean : (0 : EuclideanSpace ℝ (Fin d)) + (n : ℝ)⁻¹ • ((n : ℝ) • θ) = θ := by
-    rw [zero_add, smul_smul, inv_mul_cancel₀ hn0, one_smul]
-  have hcov : ((n : ℝ)⁻¹) ^ 2 • ((n : ℝ) • S) = (n : ℝ)⁻¹ • S := by
-    rw [smul_smul]; congr 1; field_simp [hn0]
-  rw [hmean, hcov] at haff
-  have hmeas : Measurable (fun z : EuclideanSpace ℝ (Fin d) ↦ (0 : EuclideanSpace ℝ (Fin d)) +
-      (n : ℝ)⁻¹ • z) := by fun_prop
+  rw [show (0 : EuclideanSpace ℝ (Fin d)) + (n : ℝ)⁻¹ • ((n : ℝ) • θ) = θ by
+      rw [zero_add, smul_smul, inv_mul_cancel₀ hn0, one_smul],
+    show ((n : ℝ)⁻¹) ^ 2 • ((n : ℝ) • S) = (n : ℝ)⁻¹ • S by
+      rw [smul_smul]; congr 1; field_simp [hn0]] at haff
+  have hmeas : Measurable (fun z : EuclideanSpace ℝ (Fin d) ↦
+      (0 : EuclideanSpace ℝ (Fin d)) + (n : ℝ)⁻¹ • z) := by fun_prop
   refine ⟨by fun_prop, ?_⟩
-  have hcomp : (fun ω ↦ (n : ℝ)⁻¹ • ∑ i : Fin n, Z i ω) =
-      (fun z ↦ (0 : EuclideanSpace ℝ (Fin d)) + (n : ℝ)⁻¹ • z) ∘ (∑ i : Fin n, Z i) := by
-    ext ω; simp
-  rw [hcomp, ← AEMeasurable.map_map_of_aemeasurable hmeas.aemeasurable hsum.aemeasurable,
-    hsum.map_eq, haff]
+  rw [show (fun ω ↦ (n : ℝ)⁻¹ • ∑ i : Fin n, Z i ω) =
+      (fun z ↦ (0 : EuclideanSpace ℝ (Fin d)) + (n : ℝ)⁻¹ • z) ∘ (∑ i : Fin n, Z i) by
+        ext ω; simp,
+    ← AEMeasurable.map_map_of_aemeasurable hmeas.aemeasurable hsum.aemeasurable,
+    hsum.map_eq, hsum_θ, hsum_S, haff]
 
 section NormalMeanBenchmarks
 
@@ -1212,14 +1341,12 @@ theorem normalMeanEstimator_mem_transferClass (hθ : θ ∈ biasBall d m h)
       transferClass d m h n τ 1 := by
   let g : (k : Fin (m + 1)) → (Fin (n k) → EuclideanSpace ℝ (Fin d)) →
       EuclideanSpace ℝ (Fin d) := fun k f ↦ (n k : ℝ)⁻¹ • ∑ i : Fin (n k), f i
-  have hg : ∀ k, Measurable (g k) := fun k ↦ by dsimp [g]; fun_prop
-  have hpi := map_block_eval_eq_pi hindep hZ_meas g hg
+  have hpi := map_block_eval_eq_pi hindep hZ_meas g fun k ↦ by dsimp [g]; fun_prop
   have hmarg : ∀ k, P.map (fun ω ↦ g k (fun i ↦ Z k i ω)) =
       multivariateGaussian (θ k) ((n k : ℝ)⁻¹ • S k) := fun k ↦
     (normalMeanEstimator_law (hn k) (hS k) (iIndepFun_sigma_snd hindep k) (hZ k)).map_eq
   change P.map (fun ω k ↦ g k (fun i ↦ Z k i ω)) ∈ transferClass d m h n τ 1
-  rw [hpi]
-  simp_rw [hmarg]
+  rw [hpi]; simp_rw [hmarg]
   refine multivariateGaussian_pi_mem_transferClass_of_posSemidef hθ
     (fun k ↦ (hS k).smul (inv_nonneg.mpr (Nat.cast_nonneg _))) (fun k ↦ ?_) hτ (by norm_num) hn
   rw [norm_smul, Real.norm_of_nonneg (inv_nonneg.mpr (Nat.cast_nonneg _)), inv_mul_eq_div]
@@ -1249,6 +1376,7 @@ end NormalMeanBenchmarks
 $\widetilde{\theta} := \widehat{\Sigma}^{-1} (n^{-1} X^\top y)$ for fixed design
 $X \in \mathbb{R}^{n \times d}$ and response vector $y \in \mathbb{R}^n$, where
 $\widehat{\Sigma} := n^{-1} X^\top X$. -/
+@[expose]
 def linearRegressionOLS {n d : ℕ} (X : Matrix (Fin n) (Fin d) ℝ) (y : EuclideanSpace ℝ (Fin n)) :
     EuclideanSpace ℝ (Fin d) :=
   (((n : ℝ)⁻¹ • (Xᵀ * X))⁻¹ * ((n : ℝ)⁻¹ • Xᵀ)).toEuclideanLin y
@@ -1290,8 +1418,7 @@ theorem linearRegressionOLS_law {Ω : Type*} [MeasurableSpace Ω] {P : Measure �
       (fun z ↦ L.toEuclideanLin z + θ) ∘ ε := by
     ext ω; dsimp only [Function.comp_apply]
     rw [linearRegressionOLS_def, map_add, hL_X_θ, add_comm]
-  have hS : (σ ^ 2 • (1 : Matrix (Fin n) (Fin n) ℝ)).PosSemidef :=
-    Matrix.PosSemidef.one.smul (sq_nonneg σ)
+  have hS := Matrix.PosSemidef.one (R := ℝ) (n := Fin n) |>.smul (sq_nonneg σ)
   have hSinv_symm : Sgram⁻¹ᵀ = Sgram⁻¹ := by
     simpa [Matrix.IsHermitian, Matrix.conjTranspose_eq_transpose_of_trivial] using
       hgram.inv.isHermitian
@@ -1302,11 +1429,9 @@ theorem linearRegressionOLS_law {Ω : Type*} [MeasurableSpace Ω] {P : Measure �
       rw [Matrix.transpose_mul, hSinv_symm, Matrix.transpose_smul, Matrix.transpose_transpose]
     rw [Matrix.mul_smul, Matrix.mul_one, Matrix.smul_mul, hLT]
     have hmul : L * (((n : ℝ)⁻¹ • X) * Sgram⁻¹) = (n : ℝ)⁻¹ • Sgram⁻¹ := by
-      calc
-        L * (((n : ℝ)⁻¹ • X) * Sgram⁻¹) = (L * ((n : ℝ)⁻¹ • X)) * Sgram⁻¹ :=
-          (Matrix.mul_assoc L ((n : ℝ)⁻¹ • X) Sgram⁻¹).symm
-        _ = ((n : ℝ)⁻¹ • (L * X)) * Sgram⁻¹ := by rw [Matrix.mul_smul]
-        _ = (n : ℝ)⁻¹ • Sgram⁻¹ := by rw [hLX, Matrix.smul_mul, Matrix.one_mul]
+      calc L * (((n : ℝ)⁻¹ • X) * Sgram⁻¹)
+          = (L * ((n : ℝ)⁻¹ • X)) * Sgram⁻¹ := (Matrix.mul_assoc L ((n : ℝ)⁻¹ • X) Sgram⁻¹).symm
+        _ = (n : ℝ)⁻¹ • Sgram⁻¹ := by rw [Matrix.mul_smul, hLX, Matrix.smul_mul, Matrix.one_mul]
     rw [hmul, smul_smul, div_eq_mul_inv]
   have hmap := TauCeti.Probability.map_affine_multivariateGaussian 0 hS L θ
   rw [map_zero, zero_add, hcov] at hmap
@@ -1321,23 +1446,20 @@ theorem linearRegressionOLS_mem_transferClass {Ω : Type*} [MeasurableSpace Ω] 
     {d m : ℕ} {h : Fin m → ℝ} {n : Fin (m + 1) → ℕ} {τ : ℝ}
     {θ : Fin (m + 1) → EuclideanSpace ℝ (Fin d)} (hθ : θ ∈ biasBall d m h)
     (X : (k : Fin (m + 1)) → Matrix (Fin (n k)) (Fin d) ℝ)
-    (hgram : ∀ k, ((n k : ℝ)⁻¹ • ((X k)ᵀ * X k)).PosDef)
-    (σ : Fin (m + 1) → ℝ)
+    (hgram : ∀ k, ((n k : ℝ)⁻¹ • ((X k)ᵀ * X k)).PosDef) (σ : Fin (m + 1) → ℝ)
     (hnorm : ∀ k, ‖(σ k) ^ 2 • ((n k : ℝ)⁻¹ • ((X k)ᵀ * X k))⁻¹‖ ≤ τ ^ 2)
-    (hτ : 0 < τ) (hn : ∀ k, 1 ≤ n k)
-    {ε : (k : Fin (m + 1)) → Ω → EuclideanSpace ℝ (Fin (n k))}
-    (hε_meas : ∀ k, Measurable (ε k))
-    (hindep : iIndepFun ε P)
+    (hτ : 0 < τ) (hn : ∀ k, 1 ≤ n k) {ε : (k : Fin (m + 1)) → Ω → EuclideanSpace ℝ (Fin (n k))}
+    (hε_meas : ∀ k, Measurable (ε k)) (hindep : iIndepFun ε P)
     (hε : ∀ k, HasLaw (ε k) (multivariateGaussian 0 ((σ k) ^ 2 • 1)) P) :
     P.map (fun ω k ↦ linearRegressionOLS (X k) ((X k).toEuclideanLin (θ k) + ε k ω)) ∈
       transferClass d m h n τ 1 := by
   let g : (k : Fin (m + 1)) → EuclideanSpace ℝ (Fin (n k)) → EuclideanSpace ℝ (Fin d) :=
     fun k z ↦ linearRegressionOLS (X k) ((X k).toEuclideanLin (θ k) + z)
-  have hg : ∀ k, Measurable (g k) := fun k ↦ by dsimp [g]; fun_prop
-  have hindep_g : iIndepFun (fun k ω ↦ g k (ε k ω)) P := hindep.comp g hg
-  have hpi : P.map (fun ω k ↦ g k (ε k ω)) =
-      Measure.pi fun k ↦ P.map (fun ω ↦ g k (ε k ω)) :=
-    hindep_g.map_fun_eq_pi_map fun k ↦ ((hg k).comp (hε_meas k)).aemeasurable
+  have hindep_g : iIndepFun (fun k ω ↦ g k (ε k ω)) P :=
+    hindep.comp g fun k ↦ by dsimp [g]; fun_prop
+  have hpi : P.map (fun ω k ↦ g k (ε k ω)) = Measure.pi fun k ↦ P.map (fun ω ↦ g k (ε k ω)) :=
+    hindep_g.map_fun_eq_pi_map fun k ↦
+      ((by dsimp [g]; fun_prop : Measurable (g k)).comp (hε_meas k)).aemeasurable
   have hmarg : ∀ k, P.map (fun ω ↦ g k (ε k ω)) =
       multivariateGaussian (θ k) ((σ k ^ 2 / (n k : ℝ)) • ((n k : ℝ)⁻¹ • ((X k)ᵀ * X k))⁻¹) :=
     fun k ↦ (linearRegressionOLS_law (X k) (hgram k) (θ k) (σ k) (hε k)).map_eq

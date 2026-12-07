@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Jonathan Meddaugh, Elyssa Stephens,
-   "Shadowing and inverse shadowing in spaces retractable onto graphs", arXiv:2608.28845 (v1),
+   "Shadowing and inverse shadowing in spaces retractable onto graphs", arXiv:2608.28845 (v2),
    https://arxiv.org/abs/2608.28845. Original paper copyright (c) 2026 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -24,7 +24,7 @@ import Mathlib.Topology.UniformSpace.HeineCantor
 # Bi-Shadowing Perturbations on Connected Graphoids
 
 This module formalizes the perturbation construction and stability claim in the proof of
-Theorem 3.1 (`arXiv:2608.28845v1`, Section 3, lines 188–317): given any continuous self-map
+Theorem 3.1 (`arXiv:2608.28845v2`, Section 3, lines 188–317): given any continuous self-map
 $f : X \to X$ on a connected graphoid $X$ and any $\varepsilon > 0$, there exist a finite open
 cover $\mathcal{U} = (U_i)_{i \in \mathrm{Fin}\,k}$ of mesh $< \varepsilon$, an $\varepsilon$-close
 continuous perturbation $g : X \to X$ factoring through a small-mesh retraction onto a topological
@@ -40,7 +40,7 @@ $\beta$-pseudo-orbit of $g$ crosses the corresponding free-arc subintervals clea
 ## Source correspondence
 
 - Compiled source: `Genericity_of_Shadowing_2-UpdatedforArxive.tex`
-  (`arXiv:2608.28845v1`, Section 3, proof of Theorem 3.1, lines 188–317):
+  (`arXiv:2608.28845v2`, Section 3, proof of Theorem 3.1, lines 188–317):
   `Papers.arxiv_2608_28845.exists_biShadowing_perturbation_cover`.
 
 ## Formalization Notes

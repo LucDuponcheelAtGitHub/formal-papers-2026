@@ -1,5 +1,7 @@
 # Formalization of *The Equidistant Dimension of Corona Product Graphs* (`arXiv:2602.23884v1`)
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 ## Formalization Notes
 
 All items below refer to the compiled LaTeX source of version `arXiv:2602.23884v1` (`Results_on_the_equidistant_dimention_of_corona_product_graphs_v5.6.tex`).

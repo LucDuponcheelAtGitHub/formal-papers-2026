@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: James Hazelden, Laura Driscoll, Eli
    Shlizerman, Eric Shea-Brown, "The Global Empirical NTK: Self-Referential Bias and
-   Dimensionality of Gradient Descent Learning", arXiv:2605.08746 (v1),
+   Dimensionality of Gradient Descent Learning", arXiv:2605.08746 (v2),
    https://arxiv.org/abs/2605.08746. Original paper copyright (c) 2026 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -29,7 +29,7 @@ import Mathlib.Topology.Algebra.Module.FiniteDimension
 # Weight-Site Operators, Kronecker Bridges, and Lifted Weight-Based Constraints
 
 This module formalizes the weight-site linear-algebraic core and the lifted augmented-state
-constraint system of `arXiv:2605.08746v1` under standard Lean axioms.
+constraint system of `arXiv:2605.08746v2` under standard Lean axioms.
 
 Given a global state space $S$, task input type $X$, finite index types $\kappa, \mu, \nu$
 (representing $k$ weight-site instances, $m$ input features, and $n$ output channels), a shared
@@ -84,7 +84,7 @@ we establish:
 
 ## Source correspondence
 
-Corresponds to `main_arxiv.tex` (`arXiv:2605.08746v1`), Section 4
+Corresponds to `main_arxiv.tex` (`arXiv:2605.08746v2`), Section 4
 and Appendix A.3:
 - `\label{thm:core}` and interpretation (`main_arxiv.tex:343-408`): `weightActionCLM`,
   `kroneckerCoreCLM`, `rank_transpose_mul_self_eq_rank_mul_transpose`,

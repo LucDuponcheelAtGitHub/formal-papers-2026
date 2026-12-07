@@ -7,7 +7,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Emiliano Dall'Anese,
    "Local Safety Filters for Networked Systems via Two-Time-Scale Design",
-   arXiv:2603.03632 (v1), https://arxiv.org/abs/2603.03632. Original paper
+   arXiv:2603.03632 (v3), https://arxiv.org/abs/2603.03632. Original paper
    copyright (c) 2026 Emiliano Dall'Anese, licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications:
@@ -27,7 +27,7 @@ import TauCeti.MeasureTheory.Function.AbsolutelyContinuous.Comp
 # Dirty-Derivative Velocity Estimator and Essential Error Bounds
 
 Formalizes `Remark rem:dirty_derivative` of Section 3.1 of
-*Local Safety Filters for Networked Systems via Two-Time-Scale Design* (`arXiv:2603.03632v1`,
+*Local Safety Filters for Networked Systems via Two-Time-Scale Design* (`arXiv:2603.03632v3`,
 lines 476–482), establishing that on compact time intervals `[t₀, t₁]` where the closed-loop state
 velocity `ẋ` is essentially bounded, the dirty-derivative estimator
 `ρ'(t) = τ_d⁻¹ (x(t) - ρ(t))`, `x̂̇(t) = τ_d⁻¹ (x(t) - ρ(t))` (`τ_d > 0`) produces a strongly
@@ -50,7 +50,7 @@ error model `\eqref{eq:error_model}`.
 
 ## Source correspondence
 
-* `main_final_long.tex` (`arXiv:2603.03632v1`), Section 3.1,
+* `main_final_long.tex` (`arXiv:2603.03632v3`), Section 3.1,
   `rem:dirty_derivative` (lines 476–482).
 
 ## Formalization Notes

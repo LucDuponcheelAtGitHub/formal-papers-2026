@@ -1,5 +1,7 @@
 # Sharp Exponential Asymptotics for Normal Sign Matrices (`arXiv:2607.15294v1`)
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of *Sharp exponential asymptotics for normal sign matrices* by Caden Young (`arXiv:2607.15294v1`).
 
 ## Source & Attribution

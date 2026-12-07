@@ -20,7 +20,7 @@ import Mathlib.Analysis.SpecialFunctions.Trigonometric.Bounds
 # Lower Bound on Total Variation Between Mirror-Pair Bernoulli Products
 
 This module formalizes Section 3 of Gleb Smirnov,
-*TV between Bernoulli products, up to constants* (`arXiv:2609.19222v1`), establishing the
+*TV between Bernoulli products, up to constants* (`arXiv:2609.19222v2`), establishing the
 matching lower bound
 $$d_{\mathrm{TV}}(R^+(\alpha), R^-(\alpha))
   \ge c \min\Bigl\{1, \sqrt{\sum_{i=1}^m \alpha_i^2}\Bigr\}$$
@@ -46,7 +46,7 @@ with explicit constant $c = 1/20$, under standard Lean axioms.
 
 ## Source correspondence
 
-* `main.tex` (`arXiv:2609.19222v1`):
+* `main.tex` (`arXiv:2609.19222v2`):
   Section 3, equation (3.1), and Theorem 2.
 -/
 
@@ -593,7 +593,7 @@ theorem one_twentieth_min_one_sqrt_le_probTvDist_mirrorBernoulli {m : ℕ} (α :
     have h3 := abs_im_phaseCharacteristic_le_probTvDist α hα t
     exact h1.trans (h2.trans h3)
 
-/-- **Theorem 2** of `arXiv:2609.19222v1`: there exists an absolute
+/-- **Theorem 2** of `arXiv:2609.19222v2`: there exists an absolute
 constant $c > 0$ (namely $c = 1/20$) such that for all $m \in \mathbb{N}$ and all
 $\alpha \in [-1, 1]^m$,
 $$d_{\mathrm{TV}}(R^+(\alpha), R^-(\alpha))

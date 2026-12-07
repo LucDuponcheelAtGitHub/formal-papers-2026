@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Daniel Koch, Akhilesh P. Nandan,
    "Generalized saddle-node ghosts and their composite structures in dynamical systems",
-   arXiv:2604.05194 (v1), https://arxiv.org/abs/2604.05194v1. Original paper copyright (c) 2026
+   arXiv:2604.05194 (v3), https://arxiv.org/abs/2604.05194v3. Original paper copyright (c) 2026
    the author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/),
    provided without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
    Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
@@ -34,7 +34,7 @@ import Mathlib.Topology.Algebra.Module.FiniteDimensionBilinear
 
 This module formalizes Peter Ashwin's $C^\infty$ counterexample from Supplementary Section 1.7 of
 D. Koch and A. P. Nandan (*Generalized saddle-node ghosts and their composite structures in
-dynamical systems*, `arXiv:2604.05194v1`), showing why the real-analyticity ($C^\omega$) hypothesis
+dynamical systems*, `arXiv:2604.05194v3`), showing why the real-analyticity ($C^\omega$) hypothesis
 in `Dynamics.IsSaddleNodeEquilibrium` cannot be weakened to $C^\infty$ without losing continuous
 eigenvector branches across the bifurcation point:
 
@@ -74,7 +74,7 @@ eigenvector branches across the bifurcation point:
 ## Source correspondence
 
 * D. Koch and A. P. Nandan, *Generalized saddle-node ghosts and their composite structures in
-  dynamical systems*, `arXiv:2604.05194v1` (2026), Supplementary Section 1.7.
+  dynamical systems*, `arXiv:2604.05194v3` (2026), Supplementary Section 1.7.
 
 ## Formalization Notes
 

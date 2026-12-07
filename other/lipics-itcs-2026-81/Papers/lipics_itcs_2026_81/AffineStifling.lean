@@ -225,7 +225,7 @@ theorem linearPlayState_append_step (H : LinearDesc V) (ρ₀ : V → Option Boo
     (σ : V → Bool) (L : List V) (x : V) :
     linearPlayState H ρ₀ σ (L ++ [x]) =
       linearPlayStep H σ (linearPlayState H ρ₀ σ L) x := by
-  simp only [linearPlayState_eq_foldl, List.foldl_append, List.foldl_cons, List.foldl_nil]
+  simp only [linearPlayState_eq_foldl H, List.foldl_append, List.foldl_cons, List.foldl_nil]
 
 theorem linearPlayState_ok_true_of_append (H : LinearDesc V) (ρ₀ : V → Option Bool)
     (σ : V → Bool) (L : List V) (x : V)

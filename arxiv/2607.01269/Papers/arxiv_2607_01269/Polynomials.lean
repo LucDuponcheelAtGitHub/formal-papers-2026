@@ -36,20 +36,22 @@ Artatrana Suna and Prasanta Kumar Ray, *On Mersenne-Bernoulli and Mersenne-Euler
 - `mersenneBernoulliPoly`, `mersenneEulerPoly`, `mersenneBernoulliPolyOver`,
   `mersenneEulerPolyOver`: the Mersenne-Bernoulli polynomials $B_{n,M}(X)$ and Mersenne-Euler
   polynomials $E_{n,M}(X)$ and their base-changes to any commutative $\mathbb{Q}$-algebra
-- `mersenneBernoulliPoly_monic`, `mersenneEulerPoly_monic`: monicity and degree $n$
+- `mersenneBernoulliPoly_monic`, `mersenneBernoulliPoly_natDegree`, `mersenneEulerPoly_monic`,
+  `mersenneEulerPoly_natDegree`, `mersenneBernoulliPolyOver_monic`,
+  `mersenneBernoulliPolyOver_natDegree`, `mersenneEulerPolyOver_monic`,
+  `mersenneEulerPolyOver_natDegree`: monicity and degree $n$
 - `monomial_eq_sum_mersenneBernoulliPoly`, `sum_mersenneBinom_div_mersenne_mul_mersenneBernoulli`:
-  Proposition 2.1 and Eq. `(8)` (`\label{BN: 1}`)
+  Proposition 2.1 and Eq. `(8)` (line 129)
 - `evalMBinom_mersenneBernoulliPoly`, `evalMBinom_mersenneEulerPoly`:
-  Theorem 2.2 (`\label{TH: BE}`), $M$-binomial addition laws
+  Theorem 2.2 (lines 133–142), $M$-binomial addition laws
 - `mersenneBernoulliPoly_shift_one`, `mersenneEulerPoly_shift_one`,
   `mersenneBernoulliPoly_eval_one`, `mersenneEulerPoly_eval_one`:
-  Theorem 2.3 and endpoint evaluations Eq. `(9)` (`\label{eq:Bn1}`) and Eq. `(10)`
-  (`\label{eq:En1}`)
+  Theorem 2.3 and endpoint evaluations Eq. `(9)` (line 181) and Eq. `(10)` (line 185)
 - `mersenneBernoulliPoly_eq_sub_sum`, `mersenneEulerPoly_eq_sub_sum`,
   `mersenneBernoulli_eq_neg_div_sum`, `mersenneEuler_eq_neg_half_sum`:
   Corollary 2.4 and recursions `(11)`–`(15)`
 - `mersenneBernoulliPoly_eval`, `mersenneEulerPoly_eval`:
-  Theorem 2.5 (`\label{th: 3_1}`)
+  Theorem 2.5 (lines 236–245)
 - `mersenneEulerPoly_pred_eq_sum`, `mersenneBernoulliPoly_eq_add_sum`,
   `sum_mersenneBinom_mersenneBernoulli_mersenneEuler`:
   Theorems 2.6 and 2.7 and Corollary 2.8
@@ -57,36 +59,37 @@ Artatrana Suna and Prasanta Kumar Ray, *On Mersenne-Bernoulli and Mersenne-Euler
 ## Source correspondence
 
 - `Bernoulli_Mersenne.tex`, Section 2 (lines 104–320):
-  - Generating functions `(6)` (`\label{egf:1}`) and `(7)`: `mersenneBernoulliPolyGen_eq`,
+  - Generating functions `(6)` (line 106) and `(7)` (line 110): `mersenneBernoulliPolyGen_eq`,
     `mersenneEulerPolyGen_eq`
-  - Proposition at lines 114–119 and Eq. `(8)` (`\label{BN: 1}`):
+  - Proposition 2.1 (lines 114–119) and Eq. `(8)` (line 129):
     `monomial_eq_sum_mersenneBernoulliPoly`, `sum_mersenneBinom_div_mersenne_mul_mersenneBernoulli`
-  - Theorem `\label{TH: BE}` (lines 133–142):
+  - Theorem 2.2 (lines 133–142):
     `evalMBinom_mersenneBernoulliPoly`, `evalMBinom_mersenneEulerPoly`
-  - Theorem at lines 153–162 and Eqs. `(9)`–`(10)`:
+  - Theorem 2.3 (lines 153–162) and Eqs. `(9)`–`(10)`:
     `mersenneBernoulliPoly_shift_one`, `mersenneEulerPoly_shift_one`,
     `mersenneBernoulliPoly_eval_one`, `mersenneEulerPoly_eval_one`
-  - Corollary at lines 188–197 and Eqs. `(11)`–`(15)`:
+  - Corollary 2.4 (lines 188–197) and Eqs. `(11)`–`(15)`:
     `mersenneBernoulliPoly_eq_sub_sum`, `mersenneEulerPoly_eq_sub_sum`,
     `mersenneBernoulli_eq_neg_div_sum`, `mersenneEuler_eq_neg_half_sum`,
     `mersenneBernoulli_eq_sum`, `mersenneEuler_eq_neg_sum`, `sum_mersenneBinom_mersenneEuler`
-  - Theorem `\label{th: 3_1}` (lines 236–245) and explicit terms (lines 255–268):
+  - Theorem 2.5 (lines 236–245) and explicit terms (lines 255–268):
     `mersenneBernoulliPoly_eval`, `mersenneEulerPoly_eval`, `mersenneBernoulliPoly_monic`,
-    `mersenneEulerPoly_monic`, `mersenneBernoulli_zero`, `mersenneBernoulli_one`,
-    `mersenneBernoulli_two`, `mersenneBernoulli_three`, `mersenneEuler_zero`, `mersenneEuler_one`,
+    `mersenneBernoulliPoly_natDegree`, `mersenneEulerPoly_monic`, `mersenneEulerPoly_natDegree`,
+    `mersenneBernoulli_zero`, `mersenneBernoulli_one`, `mersenneBernoulli_two`,
+    `mersenneBernoulli_three`, `mersenneEuler_zero`, `mersenneEuler_one`,
     `mersenneEuler_two`, `mersenneEuler_three`
-  - Theorems at lines 270–298 and Corollary at lines 312–317:
+  - Theorems 2.6–2.7 (lines 270–298) and Corollary 2.8 (lines 312–317):
     `mersenneEulerPoly_pred_eq_sum`, `mersenneBernoulliPoly_eq_add_sum`,
     `sum_mersenneBinom_mersenneBernoulli_mersenneEuler`
 
 ## Formalization notes
 
-- Line 186 (`\label{eq:En1}`) states $E_{n,M}(1) = -E_{n,M}$ for all $n \ge 0$; for $n = 0$,
+- Eq. `(10)` (line 186) states $E_{n,M}(1) = -E_{n,M}$ for all $n \ge 0$; for $n = 0$,
   $E_{0,M}(1) = 1 \ne -1 = -E_{0,M}$. `mersenneEulerPoly_eval_one` states the valid range
   $1 \le n$, and `mersenneEulerPoly_zero_eval_one_ne_neg` records the $n = 0$ counterexample.
 -/
 
-@[expose] public section
+public section
 
 open Finset
 open scoped PowerSeries
@@ -107,7 +110,8 @@ def mersenneExpDivX : R⟦X⟧ :=
 /-- Definitional unfolding of `mersenneExpDivX`. -/
 theorem mersenneExpDivX_def :
     mersenneExpDivX R =
-      PowerSeries.mk fun n ↦ algebraMap ℚ R (1 / (mersenneFactorial (n + 1) : ℚ)) :=
+      PowerSeries.mk fun n ↦ algebraMap ℚ R (1 / (mersenneFactorial (n + 1) : ℚ)) := by
+  unfold mersenneExpDivX
   rfl
 
 variable {R}
@@ -115,8 +119,8 @@ variable {R}
 @[simp, grind =]
 theorem coeff_mersenneExpDivX (n : ℕ) :
     PowerSeries.coeff n (mersenneExpDivX R) =
-      algebraMap ℚ R (1 / (mersenneFactorial (n + 1) : ℚ)) :=
-  PowerSeries.coeff_mk _ _
+      algebraMap ℚ R (1 / (mersenneFactorial (n + 1) : ℚ)) := by
+  rw [mersenneExpDivX_def, PowerSeries.coeff_mk]
 
 variable (R)
 
@@ -145,13 +149,15 @@ noncomputable def mersenneBernoulliSeries : R⟦X⟧ :=
 
 /-- Definitional unfolding of `mersenneBernoulliSeries`. -/
 theorem mersenneBernoulliSeries_def :
-    mersenneBernoulliSeries R = PowerSeries.invOfUnit (mersenneExpDivX R) 1 :=
+    mersenneBernoulliSeries R = PowerSeries.invOfUnit (mersenneExpDivX R) 1 := by
+  unfold mersenneBernoulliSeries
   rfl
 
 /-- Right inverse relation $\frac{e_M^t - 1}{t} \cdot \frac{t}{e_M^t - 1} = 1$. -/
 theorem mersenneExpDivX_mul_mersenneBernoulliSeries :
-    mersenneExpDivX R * mersenneBernoulliSeries R = 1 :=
-  PowerSeries.mul_invOfUnit (mersenneExpDivX R) 1 (constantCoeff_mersenneExpDivX R)
+    mersenneExpDivX R * mersenneBernoulliSeries R = 1 := by
+  rw [mersenneBernoulliSeries_def]
+  exact PowerSeries.mul_invOfUnit (mersenneExpDivX R) 1 (constantCoeff_mersenneExpDivX R)
 
 /-- Left inverse relation $\frac{t}{e_M^t - 1} \cdot \frac{e_M^t - 1}{t} = 1$. -/
 theorem mersenneBernoulliSeries_mul_mersenneExpDivX :
@@ -194,7 +200,8 @@ def mersenneExpAddOneHalf : R⟦X⟧ :=
 theorem mersenneExpAddOneHalf_def :
     mersenneExpAddOneHalf R =
       PowerSeries.mk fun n ↦
-        algebraMap ℚ R (if n = 0 then 1 else 1 / (2 * (mersenneFactorial n : ℚ))) :=
+        algebraMap ℚ R (if n = 0 then 1 else 1 / (2 * (mersenneFactorial n : ℚ))) := by
+  unfold mersenneExpAddOneHalf
   rfl
 
 variable {R}
@@ -202,8 +209,8 @@ variable {R}
 @[simp, grind =]
 theorem coeff_mersenneExpAddOneHalf (n : ℕ) :
     PowerSeries.coeff n (mersenneExpAddOneHalf R) =
-      algebraMap ℚ R (if n = 0 then 1 else 1 / (2 * (mersenneFactorial n : ℚ))) :=
-  PowerSeries.coeff_mk _ _
+      algebraMap ℚ R (if n = 0 then 1 else 1 / (2 * (mersenneFactorial n : ℚ))) := by
+  rw [mersenneExpAddOneHalf_def, PowerSeries.coeff_mk]
 
 variable (R)
 
@@ -241,13 +248,16 @@ noncomputable def mersenneEulerSeries : R⟦X⟧ :=
 
 /-- Definitional unfolding of `mersenneEulerSeries`. -/
 theorem mersenneEulerSeries_def :
-    mersenneEulerSeries R = PowerSeries.invOfUnit (mersenneExpAddOneHalf R) 1 :=
+    mersenneEulerSeries R = PowerSeries.invOfUnit (mersenneExpAddOneHalf R) 1 := by
+  unfold mersenneEulerSeries
   rfl
 
 /-- Right inverse relation $\frac{e_M^t + 1}{2} \cdot \frac{2}{e_M^t + 1} = 1$. -/
 theorem mersenneExpAddOneHalf_mul_mersenneEulerSeries :
-    mersenneExpAddOneHalf R * mersenneEulerSeries R = 1 :=
-  PowerSeries.mul_invOfUnit (mersenneExpAddOneHalf R) 1 (constantCoeff_mersenneExpAddOneHalf R)
+    mersenneExpAddOneHalf R * mersenneEulerSeries R = 1 := by
+  rw [mersenneEulerSeries_def]
+  exact PowerSeries.mul_invOfUnit (mersenneExpAddOneHalf R) 1
+    (constantCoeff_mersenneExpAddOneHalf R)
 
 /-- Left inverse relation $\frac{2}{e_M^t + 1} \cdot \frac{e_M^t + 1}{2} = 1$. -/
 theorem mersenneEulerSeries_mul_mersenneExpAddOneHalf :
@@ -293,7 +303,8 @@ noncomputable def mersenneBernoulli (n : ℕ) : ℚ :=
 /-- Definitional unfolding of `mersenneBernoulli`. -/
 theorem mersenneBernoulli_def (n : ℕ) :
     mersenneBernoulli n =
-      PowerSeries.coeff n (mersenneBernoulliSeries ℚ) * (mersenneFactorial n : ℚ) :=
+      PowerSeries.coeff n (mersenneBernoulliSeries ℚ) * (mersenneFactorial n : ℚ) := by
+  unfold mersenneBernoulli
   rfl
 
 /-- Coefficient extraction from `mersenneBernoulliSeries R` over any commutative
@@ -315,7 +326,8 @@ noncomputable def mersenneEuler (n : ℕ) : ℚ :=
 /-- Definitional unfolding of `mersenneEuler`. -/
 theorem mersenneEuler_def (n : ℕ) :
     mersenneEuler n =
-      PowerSeries.coeff n (mersenneEulerSeries ℚ) * (mersenneFactorial n : ℚ) :=
+      PowerSeries.coeff n (mersenneEulerSeries ℚ) * (mersenneFactorial n : ℚ) := by
+  unfold mersenneEuler
   rfl
 
 /-- Coefficient extraction from `mersenneEulerSeries R` over any commutative $\mathbb{Q}$-algebra
@@ -338,7 +350,8 @@ noncomputable def mersenneBernoulliPoly (n : ℕ) : Polynomial ℚ :=
 theorem mersenneBernoulliPoly_def (n : ℕ) :
     mersenneBernoulliPoly n =
       ∑ k ∈ range (n + 1),
-        Polynomial.monomial (n - k) ((mersenneBinom n k : ℚ) * mersenneBernoulli k) :=
+        Polynomial.monomial (n - k) ((mersenneBinom n k : ℚ) * mersenneBernoulli k) := by
+  unfold mersenneBernoulliPoly
   rfl
 
 /-- The $n$-th Mersenne-Euler polynomial
@@ -350,7 +363,8 @@ noncomputable def mersenneEulerPoly (n : ℕ) : Polynomial ℚ :=
 theorem mersenneEulerPoly_def (n : ℕ) :
     mersenneEulerPoly n =
       ∑ k ∈ range (n + 1),
-        Polynomial.monomial (n - k) ((mersenneBinom n k : ℚ) * mersenneEuler k) :=
+        Polynomial.monomial (n - k) ((mersenneBinom n k : ℚ) * mersenneEuler k) := by
+  unfold mersenneEulerPoly
   rfl
 
 /-- Base-change of `mersenneBernoulliPoly n` to any commutative $\mathbb{Q}$-algebra `R`. -/
@@ -396,7 +410,7 @@ private lemma eval_finset_sum_poly {R : Type*} [CommRing R] {ι : Type*} (s : Fi
     (∑ i ∈ s, f i).eval x = ∑ i ∈ s, (f i).eval x :=
   map_sum (Polynomial.evalRingHom x) f s
 
-/-- Theorem 2.5 (`\label{th: 3_1}`, first identity): evaluation formula
+/-- Theorem 2.5 (lines 236–245, first identity): evaluation formula
 $B_{n,M}(x) = \sum_{k=0}^n \binom{n}{k}_M B_{k,M} x^{n-k}$ in any commutative $\mathbb{Q}$-algebra
 `R`. -/
 theorem mersenneBernoulliPoly_eval {R : Type*} [CommRing R] [Algebra ℚ R] (n : ℕ) (x : R) :
@@ -405,7 +419,7 @@ theorem mersenneBernoulliPoly_eval {R : Type*} [CommRing R] [Algebra ℚ R] (n :
         (mersenneBinom n k : R) * algebraMap ℚ R (mersenneBernoulli k) * x ^ (n - k) := by
   simp [mersenneBernoulliPolyOver_eq_sum, eval_finset_sum_poly, Polynomial.eval_monomial]
 
-/-- Theorem 2.5 (`\label{th: 3_1}`, second identity): evaluation formula
+/-- Theorem 2.5 (lines 236–245, second identity): evaluation formula
 $E_{n,M}(x) = \sum_{k=0}^n \binom{n}{k}_M E_{k,M} x^{n-k}$ in any commutative $\mathbb{Q}$-algebra
 `R`. -/
 theorem mersenneEulerPoly_eval {R : Type*} [CommRing R] [Algebra ℚ R] (n : ℕ) (x : R) :
@@ -481,11 +495,27 @@ noncomputable def mersenneBernoulliPolyGen : (Polynomial R)⟦X⟧ :=
   PowerSeries.mk fun n ↦
     mersenneBernoulliPolyOver R n * Polynomial.C (algebraMap ℚ R (1 / (mersenneFactorial n : ℚ)))
 
+/-- Definitional unfolding of `mersenneBernoulliPolyGen`. -/
+theorem mersenneBernoulliPolyGen_def :
+    mersenneBernoulliPolyGen R =
+      PowerSeries.mk fun n ↦
+        mersenneBernoulliPolyOver R n *
+          Polynomial.C (algebraMap ℚ R (1 / (mersenneFactorial n : ℚ))) := by
+  rw [mersenneBernoulliPolyGen]
+
 /-- The formal $M$-exponential generating series of the Mersenne-Euler polynomials
 $\sum_{n=0}^{\infty} E_{n,M}(X) \frac{t^n}{M_n!} \in (R[X])\llbracket X \rrbracket$. -/
 noncomputable def mersenneEulerPolyGen : (Polynomial R)⟦X⟧ :=
   PowerSeries.mk fun n ↦
     mersenneEulerPolyOver R n * Polynomial.C (algebraMap ℚ R (1 / (mersenneFactorial n : ℚ)))
+
+/-- Definitional unfolding of `mersenneEulerPolyGen`. -/
+theorem mersenneEulerPolyGen_def :
+    mersenneEulerPolyGen R =
+      PowerSeries.mk fun n ↦
+        mersenneEulerPolyOver R n *
+          Polynomial.C (algebraMap ℚ R (1 / (mersenneFactorial n : ℚ))) := by
+  rw [mersenneEulerPolyGen]
 
 private lemma map_C_mersenneBernoulliSeries :
     PowerSeries.map Polynomial.C (mersenneBernoulliSeries R) =
@@ -498,7 +528,7 @@ private lemma map_C_mersenneBernoulliSeries :
   congr 2
   ring
 
-/-- Eq. `(6)` (`\label{egf:1}`):
+/-- Eq. `(6)` (line 106):
 $\sum_{n=0}^{\infty} B_{n,M}(X) \frac{t^n}{M_n!} = \frac{t}{e_M^t - 1} e_M^{Xt}$. -/
 theorem mersenneBernoulliPolyGen_eq :
     mersenneBernoulliPolyGen R =
@@ -537,7 +567,8 @@ end PolyGenerating
 
 /-! ### Proposition 2.1, Addition Theorem 2.2, Shift Theorem 2.3, and Corollary 2.4 -/
 
-private lemma mersenneBernoulliPolyGen_eq_mk_over (R : Type*) [CommRing R] [Algebra ℚ R] :
+/-- Unfolding `mersenneBernoulliPolyGen R` via `algebraMap ℚ (Polynomial R)`. -/
+theorem mersenneBernoulliPolyGen_eq_mk_over (R : Type*) [CommRing R] [Algebra ℚ R] :
     mersenneBernoulliPolyGen R =
       PowerSeries.mk fun k ↦
         mersenneBernoulliPolyOver R k *
@@ -546,7 +577,8 @@ private lemma mersenneBernoulliPolyGen_eq_mk_over (R : Type*) [CommRing R] [Alge
   rw [mersenneBernoulliPolyGen, PowerSeries.coeff_mk, PowerSeries.coeff_mk,
     algebraMap_rat_poly]
 
-private lemma mersenneEulerPolyGen_eq_mk_over (R : Type*) [CommRing R] [Algebra ℚ R] :
+/-- Unfolding `mersenneEulerPolyGen R` via `algebraMap ℚ (Polynomial R)`. -/
+theorem mersenneEulerPolyGen_eq_mk_over (R : Type*) [CommRing R] [Algebra ℚ R] :
     mersenneEulerPolyGen R =
       PowerSeries.mk fun k ↦
         mersenneEulerPolyOver R k *
@@ -594,7 +626,7 @@ theorem monomial_eq_sum_mersenneBernoulliPoly {R : Type*} [CommRing R] [Algebra 
     Polynomial.eval_natCast, Polynomial.eval_C] at heval
   exact heval
 
-/-- Eq. `(8)` (`\label{BN: 1}`): for every $n \ge 0$,
+/-- Eq. `(8)` (line 129): for every $n \ge 0$,
 $\sum_{k=0}^n \binom{n}{k}_M \frac{1}{M_{k+1}} B_{n-k,M} = M_n! \delta_{n,0}$. -/
 theorem sum_mersenneBinom_div_mersenne_mul_mersenneBernoulli {R : Type*} [CommRing R] [Algebra ℚ R]
     (n : ℕ) :
@@ -608,7 +640,7 @@ theorem sum_mersenneBinom_div_mersenne_mul_mersenneBernoulli {R : Type*} [CommRi
   | zero => simpa using h
   | succ n => simpa using h
 
-/-- Theorem 2.2 (`\label{TH: BE}`, first part): $M$-binomial addition theorem
+/-- Theorem 2.2 (lines 133–142, first part): $M$-binomial addition theorem
 $B_{n,M}(x +_M y) = \sum_{k=0}^n \binom{n}{k}_M B_{k,M}(x) y^{n-k}$. -/
 theorem evalMBinom_mersenneBernoulliPoly {R : Type*} [CommRing R] [Algebra ℚ R]
     (n : ℕ) (x y : R) :
@@ -628,7 +660,7 @@ theorem evalMBinom_mersenneBernoulliPoly {R : Type*} [CommRing R] [Algebra ℚ R
     have hB : mersenneExp (Polynomial.C y) =
         PowerSeries.mk fun k ↦
           Polynomial.C y ^ k *
-            algebraMap ℚ (Polynomial R) (1 / (mersenneFactorial k : ℚ)) := rfl
+            algebraMap ℚ (Polynomial R) (1 / (mersenneFactorial k : ℚ)) := mersenneExp_def _
     rw [mersenneBernoulliPolyGen_eq_mk_over R, hB, coeff_mul_mersenne_egf]
   have hrhs : PowerSeries.coeff n
       (PowerSeries.map Polynomial.C (mersenneBernoulliSeries R) *
@@ -662,7 +694,7 @@ theorem evalMBinom_mersenneBernoulliPoly {R : Type*} [CommRing R] [Algebra ℚ R
     simp [mBinomPow_def, eval_finset_sum_poly]
   rw [hmp]
 
-/-- Theorem 2.2 (`\label{TH: BE}`, second part): $M$-binomial addition theorem
+/-- Theorem 2.2 (lines 133–142, second part): $M$-binomial addition theorem
 $E_{n,M}(x +_M y) = \sum_{k=0}^n \binom{n}{k}_M E_{k,M}(x) y^{n-k}$. -/
 theorem evalMBinom_mersenneEulerPoly {R : Type*} [CommRing R] [Algebra ℚ R]
     (n : ℕ) (x y : R) :
@@ -682,7 +714,7 @@ theorem evalMBinom_mersenneEulerPoly {R : Type*} [CommRing R] [Algebra ℚ R]
     have hB : mersenneExp (Polynomial.C y) =
         PowerSeries.mk fun k ↦
           Polynomial.C y ^ k *
-            algebraMap ℚ (Polynomial R) (1 / (mersenneFactorial k : ℚ)) := rfl
+            algebraMap ℚ (Polynomial R) (1 / (mersenneFactorial k : ℚ)) := mersenneExp_def _
     rw [mersenneEulerPolyGen_eq_mk_over R, hB, coeff_mul_mersenne_egf]
   have hrhs : PowerSeries.coeff n
       (PowerSeries.map Polynomial.C (mersenneEulerSeries R) *
@@ -715,7 +747,7 @@ theorem evalMBinom_mersenneEulerPoly {R : Type*} [CommRing R] [Algebra ℚ R]
     simp [mBinomPow_def, eval_finset_sum_poly]
   rw [hmp]
 
-/-- Theorem 2.3 (`\label{BP: 1}`, first difference identity): for $n \ge 1$,
+/-- Theorem 2.3 (lines 153–162, first difference identity): for $n \ge 1$,
 $B_{n,M}(x +_M 1) - B_{n,M}(x) = M_n x^{n-1}$. -/
 theorem mersenneBernoulliPoly_shift_one {R : Type*} [CommRing R] [Algebra ℚ R]
     {n : ℕ} (hn : 1 ≤ n) (x : R) :
@@ -780,7 +812,7 @@ theorem mersenneBernoulliPoly_shift_one {R : Type*} [CommRing R] [Algebra ℚ R]
   rw [evalMBinom_mersenneBernoulliPoly]
   simpa [Nat.add_sub_cancel] using heval
 
-/-- Theorem 2.3 (`\label{EP: 1}`, second identity): for every $n \ge 0$,
+/-- Theorem 2.3 (lines 153–162, second identity): for every $n \ge 0$,
 $E_{n,M}(x +_M 1) + E_{n,M}(x) = 2 x^n$. -/
 theorem mersenneEulerPoly_shift_one {R : Type*} [CommRing R] [Algebra ℚ R]
     (n : ℕ) (x : R) :
@@ -830,7 +862,7 @@ theorem mersenneEulerPoly_shift_one {R : Type*} [CommRing R] [Algebra ℚ R]
   simp only [one_pow, mul_one]
   exact heval
 
-/-- Eq. `(9)` (`\label{eq:Bn1}`): $B_{n,M}(1) = B_{n,M}$ for all $n \ge 2$. -/
+/-- Eq. `(9)` (line 181): $B_{n,M}(1) = B_{n,M}$ for all $n \ge 2$. -/
 theorem mersenneBernoulliPoly_eval_one {R : Type*} [CommRing R] [Algebra ℚ R]
     {n : ℕ} (hn : 2 ≤ n) :
     (mersenneBernoulliPolyOver R n).eval 1 = algebraMap ℚ R (mersenneBernoulli n) := by
@@ -839,7 +871,7 @@ theorem mersenneBernoulliPoly_eval_one {R : Type*} [CommRing R] [Algebra ℚ R]
   simp only [evalMBinom_zero_left, mersenneBernoulliPoly_eval_zero, zero_pow hn1, mul_zero] at h
   exact sub_eq_zero.mp h
 
-/-- Eq. `(10)` (`\label{eq:En1}`): $E_{n,M}(1) = -E_{n,M}$ for all $n \ge 1$. -/
+/-- Eq. `(10)` (line 185): $E_{n,M}(1) = -E_{n,M}$ for all $n \ge 1$. -/
 theorem mersenneEulerPoly_eval_one {R : Type*} [CommRing R] [Algebra ℚ R]
     {n : ℕ} (hn : 1 ≤ n) :
     (mersenneEulerPolyOver R n).eval 1 = -algebraMap ℚ R (mersenneEuler n) := by
@@ -848,7 +880,7 @@ theorem mersenneEulerPoly_eval_one {R : Type*} [CommRing R] [Algebra ℚ R]
   simp only [evalMBinom_zero_left, mersenneEulerPoly_eval_zero, zero_pow hn0, mul_zero] at h
   exact eq_neg_of_add_eq_zero_left h
 
-/-- Counterexample to the $n = 0$ case of line 186 (`\label{eq:En1}`): $E_{0,M}(1) = 1 \ne -1 =
+/-- Counterexample to the $n = 0$ case of Eq. `(10)` (line 186): $E_{0,M}(1) = 1 \ne -1 =
 -E_{0,M}$. -/
 theorem mersenneEulerPoly_zero_eval_one_ne_neg :
     (mersenneEulerPoly 0).eval 1 ≠ -mersenneEuler 0 := by
@@ -953,14 +985,14 @@ theorem mersenneEuler_eq_neg_half_sum {n : ℕ} (hn : 1 ≤ n) :
     Algebra.algebraMap_self, RingHom.id_apply] at h
   linarith
 
-/-- Eq. `(13)` (`\label{eq: B1}`): $B_{n,M} = \sum_{k=0}^n \binom{n}{k}_M B_{k,M}$ for $n \ge 2$. -/
+/-- Eq. `(13)` (line 225): $B_{n,M} = \sum_{k=0}^n \binom{n}{k}_M B_{k,M}$ for $n \ge 2$. -/
 theorem mersenneBernoulli_eq_sum {n : ℕ} (hn : 2 ≤ n) :
     mersenneBernoulli n = ∑ k ∈ range (n + 1), (mersenneBinom n k : ℚ) * mersenneBernoulli k := by
   have h := mersenneBernoulliPoly_eval_one (R := ℚ) hn
   rw [mersenneBernoulliPoly_eval] at h
   simpa using h.symm
 
-/-- Eq. `(14)` (`\label{eq: E1}`):
+/-- Eq. `(14)` (line 229):
 $E_{n,M} = -\sum_{k=0}^n \binom{n}{k}_M E_{k,M}$ for $n \ge 1$. -/
 theorem mersenneEuler_eq_neg_sum {n : ℕ} (hn : 1 ≤ n) :
     mersenneEuler n = -∑ k ∈ range (n + 1), (mersenneBinom n k : ℚ) * mersenneEuler k := by
@@ -968,7 +1000,7 @@ theorem mersenneEuler_eq_neg_sum {n : ℕ} (hn : 1 ≤ n) :
   rw [mersenneEulerPoly_eval] at h
   simpa [eq_neg_iff_add_eq_zero, add_comm] using h
 
-/-- Eq. `(15)` (`\label{eq: E2}`): $\sum_{k=0}^n \binom{n}{k}_M E_{k,M} + E_{n,M} = 2 \delta_{n,0}$
+/-- Eq. `(15)` (line 233): $\sum_{k=0}^n \binom{n}{k}_M E_{k,M} + E_{n,M} = 2 \delta_{n,0}$
 for all $n \ge 0$. -/
 theorem sum_mersenneBinom_mersenneEuler (n : ℕ) :
     (∑ k ∈ range (n + 1), (mersenneBinom n k : ℚ) * mersenneEuler k) + mersenneEuler n =
@@ -983,7 +1015,7 @@ theorem sum_mersenneBinom_mersenneEuler (n : ℕ) :
 
 /-! ### Explicit low-degree values and monicity (lines 255–268) -/
 
-/-- Each Mersenne-Bernoulli polynomial $B_{n,M}(X)$ is monic of degree $n$. -/
+/-- Each Mersenne-Bernoulli polynomial $B_{n,M}(X)$ is monic (line 255). -/
 theorem mersenneBernoulliPoly_monic (n : ℕ) : (mersenneBernoulliPoly n).Monic := by
   rw [mersenneBernoulliPoly_def, sum_range_succ']
   have hB0 : mersenneBernoulli 0 = 1 := by
@@ -997,7 +1029,39 @@ theorem mersenneBernoulliPoly_monic (n : ℕ) : (mersenneBernoulliPoly n).Monic 
   have hkn : k < n := mem_range.mp hk
   exact lt_of_le_of_lt (Polynomial.degree_monomial_le _ _) (Nat.cast_lt.mpr (by omega))
 
-/-- Each Mersenne-Euler polynomial $E_{n,M}(X)$ is monic of degree $n$. -/
+/-- Each Mersenne-Bernoulli polynomial $B_{n,M}(X)$ has degree $n$ (line 255). -/
+theorem mersenneBernoulliPoly_natDegree (n : ℕ) : (mersenneBernoulliPoly n).natDegree = n := by
+  rw [mersenneBernoulliPoly_def, sum_range_succ']
+  have hB0 : mersenneBernoulli 0 = 1 := by
+    rw [mersenneBernoulli_def]
+    simp [mersenneBernoulliSeries_def]
+  simp only [Nat.sub_zero, mersenneBinom_zero_right, Nat.cast_one, one_mul, hB0,
+    Polynomial.monomial_one_right_eq_X_pow]
+  have hlt :
+      (∑ k ∈ range n,
+        Polynomial.monomial (n - (k + 1))
+          ((mersenneBinom n (k + 1) : ℚ) * mersenneBernoulli (k + 1))).degree <
+        (Polynomial.X ^ n : Polynomial ℚ).degree := by
+    rw [Polynomial.degree_X_pow]
+    refine lt_of_le_of_lt (Polynomial.degree_sum_le _ _) ?_
+    refine (Finset.sup_lt_iff (WithBot.bot_lt_coe n)).mpr fun k hk ↦ ?_
+    have hkn : k < n := mem_range.mp hk
+    exact lt_of_le_of_lt (Polynomial.degree_monomial_le _ _) (Nat.cast_lt.mpr (by omega))
+  exact Polynomial.natDegree_eq_of_degree_eq_some
+    (by rw [Polynomial.degree_add_eq_right_of_degree_lt hlt, Polynomial.degree_X_pow])
+
+/-- Over any commutative $\mathbb{Q}$-algebra `R`, $B_{n,M}(X)$ is monic. -/
+theorem mersenneBernoulliPolyOver_monic {R : Type*} [CommRing R] [Algebra ℚ R] (n : ℕ) :
+    (mersenneBernoulliPolyOver R n).Monic :=
+  (mersenneBernoulliPoly_monic n).map (algebraMap ℚ R)
+
+/-- Over any nontrivial commutative $\mathbb{Q}$-algebra `R`, $B_{n,M}(X)$ has degree $n$. -/
+theorem mersenneBernoulliPolyOver_natDegree {R : Type*} [CommRing R] [Algebra ℚ R]
+    [Nontrivial R] (n : ℕ) : (mersenneBernoulliPolyOver R n).natDegree = n := by
+  rw [mersenneBernoulliPolyOver, (mersenneBernoulliPoly_monic n).natDegree_map,
+    mersenneBernoulliPoly_natDegree]
+
+/-- Each Mersenne-Euler polynomial $E_{n,M}(X)$ is monic (line 255). -/
 theorem mersenneEulerPoly_monic (n : ℕ) : (mersenneEulerPoly n).Monic := by
   rw [mersenneEulerPoly_def, sum_range_succ']
   have hE0 : mersenneEuler 0 = 1 := by
@@ -1010,6 +1074,38 @@ theorem mersenneEulerPoly_monic (n : ℕ) : (mersenneEulerPoly n).Monic := by
   refine (Finset.sup_lt_iff (WithBot.bot_lt_coe n)).mpr fun k hk ↦ ?_
   have hkn : k < n := mem_range.mp hk
   exact lt_of_le_of_lt (Polynomial.degree_monomial_le _ _) (Nat.cast_lt.mpr (by omega))
+
+/-- Each Mersenne-Euler polynomial $E_{n,M}(X)$ has degree $n$ (line 255). -/
+theorem mersenneEulerPoly_natDegree (n : ℕ) : (mersenneEulerPoly n).natDegree = n := by
+  rw [mersenneEulerPoly_def, sum_range_succ']
+  have hE0 : mersenneEuler 0 = 1 := by
+    rw [mersenneEuler_def]
+    simp [mersenneEulerSeries_def]
+  simp only [Nat.sub_zero, mersenneBinom_zero_right, Nat.cast_one, one_mul, hE0,
+    Polynomial.monomial_one_right_eq_X_pow]
+  have hlt :
+      (∑ k ∈ range n,
+        Polynomial.monomial (n - (k + 1))
+          ((mersenneBinom n (k + 1) : ℚ) * mersenneEuler (k + 1))).degree <
+        (Polynomial.X ^ n : Polynomial ℚ).degree := by
+    rw [Polynomial.degree_X_pow]
+    refine lt_of_le_of_lt (Polynomial.degree_sum_le _ _) ?_
+    refine (Finset.sup_lt_iff (WithBot.bot_lt_coe n)).mpr fun k hk ↦ ?_
+    have hkn : k < n := mem_range.mp hk
+    exact lt_of_le_of_lt (Polynomial.degree_monomial_le _ _) (Nat.cast_lt.mpr (by omega))
+  exact Polynomial.natDegree_eq_of_degree_eq_some
+    (by rw [Polynomial.degree_add_eq_right_of_degree_lt hlt, Polynomial.degree_X_pow])
+
+/-- Over any commutative $\mathbb{Q}$-algebra `R`, $E_{n,M}(X)$ is monic. -/
+theorem mersenneEulerPolyOver_monic {R : Type*} [CommRing R] [Algebra ℚ R] (n : ℕ) :
+    (mersenneEulerPolyOver R n).Monic :=
+  (mersenneEulerPoly_monic n).map (algebraMap ℚ R)
+
+/-- Over any nontrivial commutative $\mathbb{Q}$-algebra `R`, $E_{n,M}(X)$ has degree $n$. -/
+theorem mersenneEulerPolyOver_natDegree {R : Type*} [CommRing R] [Algebra ℚ R]
+    [Nontrivial R] (n : ℕ) : (mersenneEulerPolyOver R n).natDegree = n := by
+  rw [mersenneEulerPolyOver, (mersenneEulerPoly_monic n).natDegree_map,
+    mersenneEulerPoly_natDegree]
 
 @[simp, grind =]
 theorem mersenneBernoulli_zero : mersenneBernoulli 0 = 1 := by

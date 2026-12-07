@@ -791,18 +791,18 @@ theorem smoothSmallNoiseFlowData_doubleGyre_aniso (A eg ω T : ℝ) :
     u_continuousOn := hu_cont
     u_contDiff_space := hu_cd
     fderiv_u_continuousOn := hFu_cont
-    K_u := K
-    K_u_nonneg := hK_nn
+    Ku := K
+    Ku_nonneg := hK_nn
     fderiv_u_norm_le := hFu_bd
-    M_u := M
-    M_u_nonneg := hM_nn
+    Mu := M
+    Mu_nonneg := hM_nn
     second_fderiv_u_norm_le := hD2_bd
     B_continuousOn := (continuous_uncurry_example3DiffSqrt T).continuousOn
-    B_max := 2
-    B_max_nonneg := by norm_num
+    Bmax := 2
+    Bmax_nonneg := by norm_num
     B_entry_le := fun x τ _ i k ↦ abs_example3DiffSqrt_entry_le T x τ i k
-    L_B := Real.pi ^ 2 + Real.pi + (2 * Real.sqrt (1 / 20))⁻¹ * (Real.pi / 5)
-    L_B_nonneg := by positivity
+    LB := Real.pi ^ 2 + Real.pi + (2 * Real.sqrt (1 / 20))⁻¹ * (Real.pi / 5)
+    LB_nonneg := by positivity
     B_entry_lip := fun τ _ x y i k ↦ abs_example3DiffSqrt_entry_sub_le T τ x y i k }⟩
 
 /-- **Unconditional joint pipeline non-vacuity witness for Example 3**: on the truncated double-gyre
@@ -908,37 +908,37 @@ theorem exists_doubleGyre_aniso_consistency_witness :
         ((hB_on.comp_continuous hproj fun p ↦
           ⟨mem_univ _, (Set.projIcc 0 (T : ℝ) T.coe_nonneg p.1).2⟩).matrix_elem i k)
     · intro _
-      refine ⟨hdata.K_u ^ 2 + 4 * ε ^ 2 * hdata.L_B ^ 2, by positivity, fun t _ x y ↦ ?_⟩
+      refine ⟨hdata.Ku ^ 2 + 4 * ε ^ 2 * hdata.LB ^ 2, by positivity, fun t _ x y ↦ ?_⟩
       set s : ℝ := (Set.projIcc 0 (T : ℝ) T.coe_nonneg t : ℝ)
       have hs : s ∈ Icc (0 : ℝ) 10 := by
         simpa only [hT10] using (Set.projIcc 0 (T : ℝ) T.coe_nonneg t).2
-      have hdu2 : ‖u x s - u y s‖ ^ 2 ≤ hdata.K_u ^ 2 * ‖x - y‖ ^ 2 := by
-        calc ‖u x s - u y s‖ ^ 2 ≤ (hdata.K_u * ‖x - y‖) ^ 2 :=
+      have hdu2 : ‖u x s - u y s‖ ^ 2 ≤ hdata.Ku ^ 2 * ‖x - y‖ ^ 2 := by
+        calc ‖u x s - u y s‖ ^ 2 ≤ (hdata.Ku * ‖x - y‖) ^ 2 :=
               pow_le_pow_left₀ (norm_nonneg _) (hdata.u_lipschitz hs x y) 2
-          _ = hdata.K_u ^ 2 * ‖x - y‖ ^ 2 := by ring
+          _ = hdata.Ku ^ 2 * ‖x - y‖ ^ 2 := by ring
       have hdB2 : ∑ i : Fin 2, ∑ k : Fin 2, (ε * B x s i k - ε * B y s i k) ^ 2 ≤
-          4 * ε ^ 2 * hdata.L_B ^ 2 * ‖x - y‖ ^ 2 := by
+          4 * ε ^ 2 * hdata.LB ^ 2 * ‖x - y‖ ^ 2 := by
         have hent : ∀ i k : Fin 2, (ε * B x s i k - ε * B y s i k) ^ 2 ≤
-            ε ^ 2 * hdata.L_B ^ 2 * ‖x - y‖ ^ 2 := fun i k ↦ by
+            ε ^ 2 * hdata.LB ^ 2 * ‖x - y‖ ^ 2 := fun i k ↦ by
           rw [← mul_sub, mul_pow]
-          have hsq : (B x s i k - B y s i k) ^ 2 ≤ (hdata.L_B * ‖x - y‖) ^ 2 := by
+          have hsq : (B x s i k - B y s i k) ^ 2 ≤ (hdata.LB * ‖x - y‖) ^ 2 := by
             rw [← sq_abs (B x s i k - B y s i k)]
             exact pow_le_pow_left₀ (abs_nonneg _) (hdata.B_entry_lip s hs x y i k) 2
           calc ε ^ 2 * (B x s i k - B y s i k) ^ 2
-              ≤ ε ^ 2 * (hdata.L_B * ‖x - y‖) ^ 2 :=
+              ≤ ε ^ 2 * (hdata.LB * ‖x - y‖) ^ 2 :=
                 mul_le_mul_of_nonneg_left hsq (sq_nonneg _)
-            _ = ε ^ 2 * hdata.L_B ^ 2 * ‖x - y‖ ^ 2 := by ring
+            _ = ε ^ 2 * hdata.LB ^ 2 * ‖x - y‖ ^ 2 := by ring
         calc ∑ i : Fin 2, ∑ k : Fin 2, (ε * B x s i k - ε * B y s i k) ^ 2
-            ≤ ∑ _i : Fin 2, ∑ _k : Fin 2, ε ^ 2 * hdata.L_B ^ 2 * ‖x - y‖ ^ 2 :=
+            ≤ ∑ _i : Fin 2, ∑ _k : Fin 2, ε ^ 2 * hdata.LB ^ 2 * ‖x - y‖ ^ 2 :=
               Finset.sum_le_sum fun i _ ↦ Finset.sum_le_sum fun k _ ↦ hent i k
-          _ = 4 * ε ^ 2 * hdata.L_B ^ 2 * ‖x - y‖ ^ 2 := by
+          _ = 4 * ε ^ 2 * hdata.LB ^ 2 * ‖x - y‖ ^ 2 := by
               simp only [Finset.sum_const, Finset.card_fin, nsmul_eq_mul]; ring
       rw [smallNoiseDrift_def, smallNoiseDrift_def]
       simp only [smallNoiseDiff_apply]
       calc ‖u x s - u y s‖ ^ 2 + ∑ i : Fin 2, ∑ k : Fin 2, (ε * B x s i k - ε * B y s i k) ^ 2
-          ≤ hdata.K_u ^ 2 * ‖x - y‖ ^ 2 + 4 * ε ^ 2 * hdata.L_B ^ 2 * ‖x - y‖ ^ 2 :=
+          ≤ hdata.Ku ^ 2 * ‖x - y‖ ^ 2 + 4 * ε ^ 2 * hdata.LB ^ 2 * ‖x - y‖ ^ 2 :=
             add_le_add hdu2 hdB2
-        _ = (hdata.K_u ^ 2 + 4 * ε ^ 2 * hdata.L_B ^ 2) * ‖x - y‖ ^ 2 := by ring
+        _ = (hdata.Ku ^ 2 + 4 * ε ^ 2 * hdata.LB ^ 2) * ‖x - y‖ ^ 2 := by ring
   have hT_pos : (0 : ℝ) < 10 := by norm_num
   let hH := isHermitian_charCovSol u B 0 10 hT_pos.le 0 Matrix.isSymm_zero x₀ 10
   obtain ⟨hmin_pos, hc_le⟩ :=

@@ -1,5 +1,7 @@
 # Quantum Eigenvalue Transformations for Arbitrary Matrices (`arxiv-2604.19688`)
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 A complete Lean 4 formalization of *Quantum Eigenvalue Transformations for Arbitrary Matrices* by Xabier Gutiérrez, Lorenzo Laneve, and Mikel Sanz (`arXiv:2604.19688v1`), covering block-encodings, Generalized Quantum Signal Processing (GQSP), Fejér–Riesz polynomial complementation, block-encoding regularization by dumping branches, explicit elementary `{NOT, CNOT, Toffoli}` quantum circuits, Theorem 6 (Quantum Eigenvalue Transformation) with asymptotic resource complexity, polynomial transformations of Jordan blocks, Theorem 7 (Taylor series convergence), and the shifted-inverse and matrix-exponential applications.
 
 ## Source & Attribution

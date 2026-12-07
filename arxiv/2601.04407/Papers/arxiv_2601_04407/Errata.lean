@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Mustafa Bakr, Robin Wopalenski, "Exact
    Multimode Quantization of Superconducting Circuits via Boundary Admittance and Continued
-   Fractions", arXiv:2601.04407 (v1), https://arxiv.org/abs/2601.04407. Original paper copyright
+   Fractions", arXiv:2601.04407 (v3), https://arxiv.org/abs/2601.04407. Original paper copyright
    (c) 2026 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -26,7 +26,7 @@ import Mathlib.LinearAlgebra.Matrix.Determinant.Basic
 
 Formalizes concrete genuine-carrier counterexamples and hypothesis-sharpness witnesses under
 standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`), satisfying all standing
-positivity and passivity assumptions of `arXiv:2601.04407v1`.
+positivity and passivity assumptions of `arXiv:2601.04407v3`.
 
 ## Main declarations
 
@@ -65,7 +65,7 @@ positivity and passivity assumptions of `arXiv:2601.04407v1`.
 
 ## Source correspondence
 
-Corresponds to `arXiv:2601.04407v1` (`main_paper_final_submission_v5__1_.tex`):
+Corresponds to `arXiv:2601.04407v3` (`main_paper_final_submission_v5__1_.tex`):
 - Proposition 3.6 (`\label{prop:qrm_tridiagonal}`, lines 557–582).
 - Theorem 3.5 (`\label{thm:network_spectral}`, lines 508–539) and Appendix A
   (`\label{app:lc_jacobi}`, lines 3098–3173).
@@ -81,7 +81,7 @@ Corresponds to `arXiv:2601.04407v1` (`main_paper_final_submission_v5__1_.tex`):
 
 ## Formalization Notes
 
-Documents concrete mathematical counterexamples for each discrepancy in `arXiv:2601.04407v1`
+Documents concrete mathematical counterexamples for each discrepancy in `arXiv:2601.04407v3`
 whose repaired statements are proved in the companion modules:
 1. `\label{prop:qrm_tridiagonal}` (lines 576–582): product states $|\pm, n\rangle$ of
    $\hat{\sigma}_x$ are swapped rather than fixed by $\hat{\Pi} = \hat{\sigma}_z (-1)^{\hat{n}}$

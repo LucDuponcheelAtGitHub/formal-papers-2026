@@ -62,17 +62,17 @@ standing problem assumptions (`MonotoneSolvableVI`, `BlockStronglyConvexReg`, an
 
 Read against `main.tex` (`arXiv:2603.29128v1`):
 
-- `\label{problem:SVM}` (`main.tex:1378-1382, 1412`): `svmDim`, `svmPair`, `svmScaledMatrix`,
+- `Eq. (SVM)` (`main.tex:1378-1382, 1412`): `svmDim`, `svmPair`, `svmScaledMatrix`,
   `svmOperator`, `svmPrimalReg`, `svmDualReg`, `svmDualReg_eq_sum_indicator`, `svmBlockReg`,
   `svmLagrangian`, `IsSVMSaddlePoint`, `isGMVISolution_svm_iff_isSVMSaddlePoint`, `svmPrimalObj`,
   `isGreatest_svmLagrangian_Icc`, `isMonotoneOperatorOn_svmOperator`,
   `blockStronglyConvexReg_svmBlockReg`.
-- `\label{eq:Lambda_svm}` and `\label{eq:Lambda_svm_entries}` (`main.tex:1383-1416`):
+- `Eq. (6.1)` and `Eq. (6.2)` (`main.tex:1383-1416`):
   `svmRowNorm`, `svmColNorm`, `svmDiagWeights`, `isPosBlockDiag_svmDiagWeights`,
   `svmLipschitzMatrix`, `weightedNorm_svmOperator_sub_eq`,
   `truncateFirstBlocks_svmLipschitzMatrix_one`, `weightedNorm_delayedCyclicOp_svmOperator_le`,
   `localBlockLipschitzOp_svmOperator`, `svm_joint_standing_assumptions_nonvacuous`.
-- `\label{subsec:ablation}` (`main.tex:1418-1446`): `aducaOmega_mem_Ioo_of_pos`,
+- Section 6.2 (`main.tex:1418-1446`): `aducaOmega_mem_Ioo_of_pos`,
   `validHyperparams_ablation_regimes`.
 
 ## Formalization Notes

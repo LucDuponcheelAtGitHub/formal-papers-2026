@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work): Adapted (AI-generated Lean 4
 formalization) from: Harbir Antil, Alonso J. Bustos, Sean P. Carney,
 Benjamín Venegas, "Risk-averse optimization under distributional
-uncertainty with Rockafellian relaxation", arXiv:2604.00226 (v1),
+uncertainty with Rockafellian relaxation", arXiv:2604.00226 (v2),
 https://arxiv.org/abs/2604.00226. Original paper copyright (c) 2026
 the author(s), licensed under CC BY 4.0
 (https://creativecommons.org/licenses/by/4.0/), provided without
@@ -31,7 +31,7 @@ import TauCeti.Analysis.Normed.Module.WeakSpace.SeqCompact
 
 This module establishes sequential weak lower semicontinuity and norm coercivity for the
 uncorrupted augmented CVaR objective `φ` and its `δ`-smoothed counterpart `φ^δ` from Section 3 of
-Antil, Bustos, Carney, and Venegas (`arXiv:2604.00226v1`).
+Antil, Bustos, Carney, and Venegas (`arXiv:2604.00226v2`).
 
 ## Main declarations
 
@@ -47,13 +47,13 @@ Antil, Bustos, Carney, and Venegas (`arXiv:2604.00226v1`).
 
 ## Source correspondence
 
-* `Preprint.tex` (`arXiv:2604.00226v1`),
-  `\label{prop:existence-of-minimizer-original-problem}`:
+* `Preprint.tex` (`arXiv:2604.00226v2`),
+  Proposition 3.1:
   `Papers.«arxiv-2604.00226».isWeakSeqLowerSemicontinuous_expectation_posPart`,
   `Papers.«arxiv-2604.00226».isWeakSeqLowerSemicontinuous_uncorruptedObj`,
   `Papers.«arxiv-2604.00226».isNormCoerciveOn_uncorruptedObj_of_isBounded`,
   `Papers.«arxiv-2604.00226».isNormCoerciveOn_uncorruptedObj_of_coercive`.
-* `Preprint.tex` (`arXiv:2604.00226v1`), Section 3.2
+* `Preprint.tex` (`arXiv:2604.00226v2`), Section 3.2
   (existence remark for `φ^δ`):
   `Papers.«arxiv-2604.00226».isWeakSeqLowerSemicontinuous_smoothedObj`,
   `Papers.«arxiv-2604.00226».isNormCoerciveOn_smoothedObj_of_isBounded`,
@@ -61,7 +61,7 @@ Antil, Bustos, Carney, and Venegas (`arXiv:2604.00226v1`).
 
 ## Source notes
 
-* In `arXiv:2604.00226v1`, `\label{prop:existence-of-minimizer-original-problem}` and the Section
+* In `arXiv:2604.00226v2`, Proposition 3.1 and the Section
   3.2 existence remark state that `φ` and `φ^δ` are coercive on `Z_ad × ℝ` whenever `Z_ad` is
   bounded or `f₀` is coercive, omitting a uniform lower bound on `g` in the unbounded-`Z_ad`,
   coercive-`f₀` case. The bounded-`Z_ad` coercivity theorems require no lower bound on `g`, while

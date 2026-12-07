@@ -38,12 +38,10 @@ schedule $M_\nu$, uniform private-domain partitioning, and local-domain diameter
 * `main.tex` (`arXiv:2610.20539`):
   - Algorithm 2: `partitionResolution`, `bisectCoord`,
     `longestCoord`, `LongestBisectionSeq`.
-  - Section 3.2 (`\label{sec:lower_bounding}`, Eq. `(4)` `\label{eq:private_partition_domain}`):
+  - Section 3.2 (Eq. `(9)`):
     `uniformSubbox`, `iUnion_uniformSubbox_eq`.
-  - Assumption 2 (`\label{assump:exhaustive_branching}`, Eq. `(37)`
-    `\label{eq:coupling_diameter_decay}`): `longest_bisection_diam_tendsto_zero`.
-  - Proposition 3 (`\label{prop:local_domain_refinement}`, Eq. `(38)-(39)`
-    `\label{eq:private_diameter_decay}`):
+  - Assumption 2 (Eq. `(58)`): `longest_bisection_diam_tendsto_zero`.
+  - Proposition 3 (Eq. `(59)–(60)`):
     `private_diameter_decay`, `local_domain_diameter_decay`.
 
 ## Formalization Notes
@@ -169,7 +167,7 @@ theorem boxWidth_bisectCoord_self {ι : Type*} (b : BoxBounds ι) (i₀ : ι) (l
 
 theorem boxWidth_bisectCoord_ne {ι : Type*} (b : BoxBounds ι) {i₀ i : ι}
     (hi : i ≠ i₀) (left : Bool) : boxWidth (bisectCoord b i₀ left) i = boxWidth b i := by
-  simp [hi]
+  rw [boxWidth_apply, bisectCoord_l_ne b hi, bisectCoord_u_ne b hi, boxWidth_apply]
 
 theorem boxWidth_bisectCoord_le {ι : Type*} (b : BoxBounds ι) (i₀ : ι) (left : Bool) (i : ι) :
     boxWidth (bisectCoord b i₀ left) i ≤ boxWidth b i := by
@@ -561,7 +559,8 @@ theorem diam_boxProd_le_add {ι κ : Type*} [Fintype ι] [Fintype κ]
 theorem PartiallySeparableObj.isBounded_blockCouplingBox {ds K : ℕ}
     (P : PartiallySeparableObj ds K) (k : Fin K) (ls us : Fin ds → ℝ) :
     Bornology.IsBounded (P.blockCouplingBox k ls us) := by
-  rw [PartiallySeparableObj.blockCouplingBox_def]; exact isBounded_boxSet _ _
+  rw [PartiallySeparableObj.blockCouplingBox_def]
+  exact isBounded_boxSet (fun l ↦ ls (P.couplingIdx k l)) _
 
 theorem PartiallySeparableObj.diam_blockCouplingBox_le {ds K : ℕ}
     (P : PartiallySeparableObj ds K) (k : Fin K) {ls us : Fin ds → ℝ}

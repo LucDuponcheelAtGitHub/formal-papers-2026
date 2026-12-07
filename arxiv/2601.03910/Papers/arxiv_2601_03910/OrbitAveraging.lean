@@ -21,7 +21,7 @@ Formalization of orbit averaging (`\ref{prop:gpm}`), representation of the posit
 parts $F^\oplus$ and $F^\ominus$ (`\ref{carperm+-}`), and mutual singularity of the associated
 orbit-averaged measures (`\ref{prop:singular}`) from Section 4 of Francesco Conti, Patrizio Frosini,
 and Nicola Quercioli, *An Algebraic Representation Theorem for Linear GENEOs in Machine Learning*
-(`arXiv:2601.03910v1`):
+(`arXiv:2601.03910v3`):
 
 1. **Orbit-averaged measures (`\ref{prop:gpm}`)**: `isTPermutantMeasure_sub`, point-mass orbit
    average `orbitAvgMass T c`, `orbitAvgMeasure T c`, `isTPermutantMeasure_orbitAvgMeasure`,
@@ -50,7 +50,7 @@ and Nicola Quercioli, *An Algebraic Representation Theorem for Linear GENEOs in 
 
 ## Source correspondence
 
-- `main.tex` (`arXiv:2601.03910v1`), Section 4:
+- `main.tex` (`arXiv:2601.03910v3`), Section 4:
   - `\label{prop:gpm}`: `Papers.arxiv_2601_03910.isTPermutantMeasure_orbitAvgMeasure`,
     `Papers.arxiv_2601_03910.isTPermutantMeasure_sub`.
   - `\label{carperm+-}`: `Papers.arxiv_2601_03910.geneoOfMeasure_orbitAvg_eq`,

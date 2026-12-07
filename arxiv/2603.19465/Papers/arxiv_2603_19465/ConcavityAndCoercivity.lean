@@ -2,7 +2,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Keith Rush,
    "Global Convergence of Multiplicative Updates for the Matrix Mechanism:
-   A Collaborative Proof with Gemini 3", arXiv:2603.19465 (v1),
+   A Collaborative Proof with Gemini 3", arXiv:2603.19465 (v2),
    https://arxiv.org/abs/2603.19465. Original paper copyright (c) 2026 the
    author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties
@@ -27,7 +27,7 @@ import TauCeti.Analysis.Matrix.PosDef
 Regularity, strict concavity on the positive orthant, and `ℓ¹` coercivity with compact-box
 maximizer existence for the matrix mechanism potential `potentialJ` and multiplicative update
 `phiMap` from Sections 1 and 2.1 of Keith Rush, *"Global Convergence of Multiplicative Updates for
-the Matrix Mechanism: A Collaborative Proof with Gemini 3"* (`arXiv:2603.19465v1`):
+the Matrix Mechanism: A Collaborative Proof with Gemini 3"* (`arXiv:2603.19465v2`):
 
 - **Continuity**: `Papers.arxiv_2603_19465.continuous_phiMap`,
   `Papers.arxiv_2603_19465.continuous_potentialJ`,

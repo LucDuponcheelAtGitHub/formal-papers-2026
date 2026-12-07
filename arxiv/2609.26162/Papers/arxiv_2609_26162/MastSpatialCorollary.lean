@@ -8,18 +8,25 @@ provided without warranties (see https://creativecommons.org/licenses/by/4.0/leg
 Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
 endorsement by the original author is implied. See README.md. -/
 
-public import Papers.arxiv_2609_26162.MastLower
-public import Papers.arxiv_2609_26162.MastUpper
-public import Papers.arxiv_2609_26162.SpatialMast
+public import Mathlib.Probability.Distributions.Exponential
+public import Papers.arxiv_2609_26162.Distributions
+public import Papers.arxiv_2609_26162.GraphConnectivity
+public import Papers.arxiv_2609_26162.RandomMarkedGraph
+public import Papers.arxiv_2609_26162.SpatialGeometry
+public import Papers.arxiv_2609_26162.SpatialMastUpper
 
 import Mathlib.Analysis.SpecialFunctions.ImproperIntegrals
 import Mathlib.Analysis.SpecialFunctions.Pow.Asymptotics
+import Papers.arxiv_2609_26162.MastLower
+import Papers.arxiv_2609_26162.MastUpper
+import Papers.arxiv_2609_26162.SpatialMast
+import Papers.arxiv_2609_26162.SpatialMastHeavyTail
 import TauCeti.MeasureTheory.Constructions.Pi
 
 /-!
 # Spatial MAST Phase Transition (`cor_example_two`)
 
-Formalization of Corollary 2 (`\label{cor_example_two}`, eq. `(2.20)` and Section 7) of
+Formalization of Corollary 2 (eq. `(2.20)` and Section 7) of
 Ghurumuruhan Ganesan, *"Extremal Spanning Trees of Random Marked Graphs with Independent Edge
 Weights"* (`arXiv:2609.26162v1`), establishing the transition between the edge-weight-dominated
 regime `0 < α < 2 / (s + 1)` and the geometry-dominated regime `2 / (s - 1) < α < 1` (or
@@ -29,24 +36,24 @@ exponential edge weights).
 
 - `cor_example_two_a`: for `2 < s` and `0 < α < 2 / (s + 1)`, high-probability connectivity and
   `Θ(n * (n * p n) ^ (1 / s))` bounds, eventual two-sided expectation bounds, `MemLp 2`, and `L^2`
-  convergence `mastCost / E[mastCost] → 1` (`\label{cor_example_two}`(a), repaired `s > 2`).
+  convergence `mastCost / E[mastCost] → 1` (Corollary 2(a), repaired `s > 2`).
 - `cor_example_two_a_expectation`: for `1 < s` and `0 < α < 2 / (s + 1)`, high-probability
-  connectivity and `Ω(n * (n * p n) ^ (1 / s))` lower bound together with eventual two-sided
-  expectation bounds `Θ(n * (n * p n) ^ (1 / s))`.
+  connectivity and two-sided `Θ(n * (n * p n) ^ (1 / s))` bounds together with eventual
+  two-sided expectation bounds `Θ(n * (n * p n) ^ (1 / s))`.
 - `cor_example_two_a_not_memLp_two`: explicit Pareto(`s`) counterexample for `1 < s ≤ 2`
   (`ccdf μW x = 1 / x ^ s` for `x ≥ 1`) showing `mastCost` has infinite second moment and fails
   `MemLp · 2` for every `n ≥ 2`.
 - `cor_example_two_b`: for `1 < s` and `2 / (s - 1) < α < 1`, high-probability connectivity and
   `C₁ * n * (n * p n) ^ (α / 2) ≤ mastCost ≤ C₂ * n * spatialMastNu α n * (n * p n) ^ (α / 2)`
   bounds, eventual `Θ(n * (n * p n) ^ (α / 2))` expectation bounds, and conditional `L^2`
-  convergence when `α < 2 / 3` (`\label{cor_example_two}`(b)).
+  convergence when `α < 2 / 3` (Corollary 2(b)).
 - `cor_example_two_b_exp`: exponential-weight counterpart of `cor_example_two_b` for
   `ProbabilityTheory.expMeasure r_exp` (`0 < r_exp`) and `0 < α < 1`.
 
 ## Source correspondence
 
 - `mst_cmb_pap16.tex` (`arXiv:2609.26162v1`):
-  - Section 2, Corollary 2 (`\label{cor_example_two}`, `\label{heav_tail_ccdf}`, lines 357–371):
+  - Section 2, Corollary 2 (eq. `(2.20)`, lines 357–371):
     `cor_example_two_a`, `cor_example_two_a_expectation`, `cor_example_two_b`,
     `cor_example_two_b_exp`.
   - Section 7 (lines 1346–1398): proof of Corollary 2(a) and Corollary 2(b).
@@ -57,12 +64,12 @@ exponential edge weights).
    two-sided high-probability `1 - o(1)` bounds and `L^2` convergence `χ_n / E[χ_n] → 1`. For
    `1 < s ≤ 2`, edge weights need not have finite second moment (`E[W^2] = ∞`), so `χ_n ∉ L^2`
    and `L^2` convergence is undefined (`cor_example_two_a_not_memLp_two`); the Section 7 proof
-   also invokes Theorem 2 (`s > 3`). `cor_example_two_a` repairs the `L^2` and Chebyshev upper-tail
-   hypotheses to `2 < s`, while `cor_example_two_a_expectation` retains `1 < s` for the
-   high-probability lower bound and expectation bounds.
+   also invokes Theorem 2.2 (`s > 3`). `cor_example_two_a` repairs the `L^2` convergence claim
+   to `2 < s`, while `cor_example_two_a_expectation` retains `1 < s` for both the two-sided
+   high-probability bounds and the two-sided expectation bounds.
 2. In Corollary 2(b) (line 368), the displayed expectation inequality omits `\mathbb{E}` and writes
    `C_1 n (np)^{\alpha/2} \leq \chi_n \leq C_2 n (np)^{\alpha/2}` instead of `\mathbb{E}\chi_n`
-   (as confirmed by line 367 having `\nu_n`, Theorem 3(b) eq. `(2.19)`, and Section 7 line 1395;
+   (as confirmed by line 367 having `\nu_n`, Theorem 2.3(b) eq. `(2.19)`, and Section 7 line 1395;
    lines 1395 and 1397 also miswrite `\tau_n` for `\chi_n`).
 3. Section 7 (line 1347) states that `F_c` is continuous for all large `x` "by Corollary
    statement", although `(2.20)` does not assume continuity of `ccdf μW`; `cor_example_two_a` and
@@ -110,8 +117,7 @@ private lemma tendsto_eLpNorm_div_mean_sub_one_of_var_div_sq {Ω : ℕ → Type*
   filter_upwards [hprob, hlp, hmean_pos] with n _ hXn hm_pos
   let m : ℝ := ∫ ω, X n ω ∂(P n)
   have hfn : (fun ω ↦ X n ω / m - 1) = fun ω ↦ m⁻¹ * (X n ω - m) := by
-    ext ω
-    rw [mul_sub, mul_comm m⁻¹ m, mul_inv_cancel₀ hm_pos.ne', inv_mul_eq_div]
+    ext ω; rw [mul_sub, mul_comm m⁻¹ m, mul_inv_cancel₀ hm_pos.ne', inv_mul_eq_div]
   have hY_lp : MemLp (fun ω ↦ m⁻¹ * (X n ω - m)) 2 (P n) :=
     (hXn.sub (memLp_const m)).const_mul m⁻¹
   change ENNReal.ofReal ((variance (X n) (P n) / m ^ 2) ^ (2 : ℝ)⁻¹) =
@@ -121,8 +127,7 @@ private lemma tendsto_eLpNorm_div_mean_sub_one_of_var_div_sq {Ω : ℕ → Type*
   congr 2
   have hint_eq : (fun ω ↦ ‖m⁻¹ * (X n ω - m)‖ ^ (2 : ℝ)) =
       fun ω ↦ m⁻¹ ^ 2 * (X n ω - m) ^ 2 := by
-    ext ω
-    rw [Real.rpow_two, Real.norm_eq_abs, sq_abs, mul_pow]
+    ext ω; rw [Real.rpow_two, Real.norm_eq_abs, sq_abs, mul_pow]
   rw [hint_eq, integral_const_mul, ← variance_eq_integral hXn.aestronglyMeasurable.aemeasurable,
     div_eq_inv_mul, inv_pow]
 
@@ -207,21 +212,18 @@ private lemma tendsto_nat_mul_exp_neg_rpow {θ c : ℝ} (hθ : 0 < θ) (hc : 0 <
     ← Real.rpow_mul hn_nn, mul_one_div_cancel hc.ne', Real.rpow_one, neg_mul]
 
 private lemma rpow_prob_mem_Ioo {β : ℝ} (hβ0 : 0 < β) {n : ℕ} (hn2 : 2 ≤ n) :
-    1 / (n : ℝ) ^ β ∈ Ioo (0 : ℝ) 1 := by
-  have hn_pos : (0 : ℝ) < n := by exact_mod_cast (by omega : 0 < n)
-  exact ⟨by positivity, (div_lt_one (Real.rpow_pos_of_pos hn_pos β)).mpr
+    1 / (n : ℝ) ^ β ∈ Ioo (0 : ℝ) 1 :=
+  ⟨by positivity, (div_lt_one (Real.rpow_pos_of_pos (by exact_mod_cast (by omega : 0 < n)) β)).mpr
     (Real.one_lt_rpow (Nat.one_lt_cast.mpr (by omega)) hβ0)⟩
 
 private lemma rpow_prob_mul_eq {β : ℝ} {n : ℕ} (hn1 : 1 ≤ n) :
     (n : ℝ) * (1 / (n : ℝ) ^ β) = (n : ℝ) ^ (1 - β) := by
-  have hn_pos : (0 : ℝ) < n := by exact_mod_cast hn1
-  rw [mul_one_div, Real.rpow_sub hn_pos, Real.rpow_one]
+  rw [mul_one_div, Real.rpow_sub (by exact_mod_cast hn1), Real.rpow_one]
 
 private lemma tendsto_rpow_prob_zero {β : ℝ} (hβ0 : 0 < β) :
     Tendsto (fun n : ℕ ↦ 1 / (n : ℝ) ^ β) atTop (nhds 0) :=
   ((tendsto_rpow_neg_atTop hβ0).comp tendsto_natCast_atTop_atTop).congr fun n ↦ by
-    dsimp
-    rw [Real.rpow_neg (Nat.cast_nonneg n), one_div]
+    dsimp; rw [Real.rpow_neg (Nat.cast_nonneg n), one_div]
 
 private lemma eventually_isProbabilityMeasure_rpow_graphMeasure (μX : Measure Pt)
     [IsProbabilityMeasure μX] (μW : Measure ℝ) [IsProbabilityMeasure μW]
@@ -249,8 +251,7 @@ private lemma measureReal_inter_ge_of_compl_le {Ω : Type*} [MeasurableSpace Ω]
   have hc12 := measureReal_add_measureReal_compl (h₁.inter h₂) (μ := P)
   rw [probReal_univ] at hc1 hc12
   have hcu : P.real (E₁ ∩ E₂)ᶜ ≤ P.real E₁ᶜ + P.real E₂ᶜ := by
-    rw [compl_inter]
-    exact measureReal_union_le _ _
+    rw [compl_inter]; exact measureReal_union_le _ _
   linarith only [ha, hb, hc1, hc12, hcu]
 
 private lemma mean_sq_pos_of_ccdf_pos {μW : Measure ℝ} [IsProbabilityMeasure μW]
@@ -272,23 +273,20 @@ private def posSpatialMastFactor (α : ℝ) (x y : Pt) : ℝ :=
   if dist x y = 0 then 1 else spatialMastFactor α x y
 
 private lemma posSpatialMastFactor_pos (α : ℝ) (x y : Pt) : 0 < posSpatialMastFactor α x y := by
-  dsimp [posSpatialMastFactor]
-  split_ifs with h
+  dsimp [posSpatialMastFactor]; split_ifs with h
   · exact one_pos
   · rw [spatialMastFactor_def]
     exact Real.rpow_pos_of_pos (lt_of_le_of_ne dist_nonneg (Ne.symm h)) _
 
 private lemma posSpatialMastFactor_symm (α : ℝ) (x y : Pt) :
     posSpatialMastFactor α x y = posSpatialMastFactor α y x := by
-  dsimp [posSpatialMastFactor]
-  rw [dist_comm x y, spatialMastFactor_symm]
+  dsimp [posSpatialMastFactor]; rw [dist_comm x y, spatialMastFactor_symm]
 
 private lemma measurable_posSpatialMastFactor (α : ℝ) :
     Measurable (uncurry (posSpatialMastFactor α)) := by
   have heq : uncurry (posSpatialMastFactor α) =
       fun p : Pt × Pt ↦ if dist p.1 p.2 = 0 then 1 else spatialMastFactor α p.1 p.2 := by
-    ext ⟨x, y⟩
-    rfl
+    ext ⟨x, y⟩; rfl
   rw [heq]
   exact Measurable.ite (measurableSet_eq_fun continuous_dist.measurable measurable_const)
     measurable_const (measurable_spatialMastFactor α)
@@ -303,8 +301,7 @@ private lemma edgeCostMeasure_posSpatialMastFactor_eq {ε₁ ε₂ : ℝ} {f : P
     rw [Measure.prod_prod, ae_iff.mp (ae_dist_pos hμX), zero_mul]
   have hae : ∀ᵐ q : (Pt × Pt) × ℝ ∂((μX.prod μX).prod μW), 0 < dist q.1.1 q.1.2 :=
     ae_iff.mpr (by convert hnull using 2; ext ⟨p, w⟩; simp)
-  refine Measure.map_congr (hae.mono fun q hq ↦ ?_)
-  simp [posSpatialMastFactor, hq.ne']
+  exact Measure.map_congr (hae.mono fun q hq ↦ by simp [posSpatialMastFactor, hq.ne'])
 
 private lemma ae_mastCost_posSpatialMastFactor_eq {n : ℕ} {ε₁ ε₂ : ℝ} {f : Pt → ℝ}
     (μX : Measure Pt) [IsProbabilityMeasure μX] (hμX : HasBoundedUnitSquareDensity μX f ε₁ ε₂)
@@ -313,13 +310,9 @@ private lemma ae_mastCost_posSpatialMastFactor_eq {n : ℕ} {ε₁ ε₂ : ℝ} 
     mastCost (posSpatialMastFactor α) =ᵐ[graphMeasure μX μW pEdge]
       mastCost (spatialMastFactor α) := by
   filter_upwards [ae_distinct_marks_dist_pos μX hμX μW hp] with ω hdist
-  rw [mastCost_def, mastCost_def]
-  congr 1
-  ext e
-  refine Sym2.ind (fun u v ↦ ?_) e
+  rw [mastCost_def, mastCost_def]; congr 1; ext e; refine Sym2.ind (fun u v ↦ ?_) e
   by_cases huv : u = v
-  · subst huv
-    simp
+  · subst huv; simp
   · rw [edgeCostFn_mk (posSpatialMastFactor_symm α) ω huv,
       edgeCostFn_mk (spatialMastFactor_symm α) ω huv]
     simp [posSpatialMastFactor, (hdist u v huv).ne']
@@ -368,9 +361,7 @@ private lemma posSpatialMastFactor_moments {ε₁ ε₂ α : ℝ} {f : Pt → �
     have h2 : (μX.prod μX) (univ ×ˢ unitSquareᶜ) = 0 := by
       rw [Measure.prod_prod, measure_compl_unitSquare_eq_zero hμX, mul_zero]
     refine measure_mono_null (fun p hp ↦ ?_) (measure_union_null h1 h2)
-    rcases not_and_or.mp hp with h | h
-    · exact Or.inl ⟨h, trivial⟩
-    · exact Or.inr ⟨trivial, h⟩
+    rcases not_and_or.mp hp with h | h <;> [exact Or.inl ⟨h, trivial⟩; exact Or.inr ⟨trivial, h⟩]
   have hae_pos : ∀ᵐ q : Pt × Pt ∂(μX.prod μX), 0 < dist q.1 q.2 := ae_dist_pos hμX
   have hrp_int2 : Integrable (fun q : Pt × Pt ↦ (r_pos q.1 q.2) ^ 2) (μX.prod μX) :=
     (integrable_sq_spatialMastFactor hμX hα0 hα1).congr
@@ -669,11 +660,12 @@ private lemma cor_example_two_a_core
     ring
   exact ⟨hcongr_low, hexp_lo, hexp_up, hy_ge', hy_ub, hdyad'⟩
 
-/-- Spatial MAST heavy-tailed lower bound and expectation regime (`1 < s`): on `[0, 1]^2` with
-bounded positive vertex density, heavy-tailed edge weights (`1 < s`,
+/-- Spatial MAST heavy-tailed two-sided asymptotic and expectation regime (`1 < s`): on `[0, 1]^2`
+with bounded positive vertex density, heavy-tailed edge weights (`1 < s`,
 `A₁ / x ^ s ≤ ccdf μW x ≤ A₂ / x ^ s` for large `x`), edge probability `p n = 1 / n ^ β`
 (`0 < β < 1`), and `0 < α < 2 / (s + 1)`, there exist constants `D₁, D₂ > 0` such that
-`randomGraph` is connected and `D₁ * n * (n * p n) ^ (1 / s) ≤ mastCost` with probability tending
+`randomGraph` is connected and
+`D₁ * n * (n * p n) ^ (1 / s) ≤ mastCost ≤ D₂ * n * (n * p n) ^ (1 / s)` with probability tending
 to `1`, and `D₁ * n * (n * p n) ^ (1 / s) ≤ E[mastCost] ≤ D₂ * n * (n * p n) ^ (1 / s)`
 eventually. -/
 theorem cor_example_two_a_expectation
@@ -689,7 +681,8 @@ theorem cor_example_two_a_expectation
     let r := spatialMastFactor α
     ∃ D₁ > 0, ∃ D₂ > 0,
       Filter.Tendsto (fun n : ℕ ↦ (P n).real (eventConn ∅ ∩
-        {ω | D₁ * (n : ℝ) * ((n : ℝ) * p n) ^ (1 / s) ≤ mastCost r ω}))
+        {ω | D₁ * (n : ℝ) * ((n : ℝ) * p n) ^ (1 / s) ≤ mastCost r ω ∧
+          mastCost r ω ≤ D₂ * (n : ℝ) * ((n : ℝ) * p n) ^ (1 / s)}))
         Filter.atTop (nhds 1) ∧
       (∀ᶠ n : ℕ in Filter.atTop,
         D₁ * (n : ℝ) * ((n : ℝ) * p n) ^ (1 / s) ≤ ∫ ω, mastCost r ω ∂(P n) ∧
@@ -697,23 +690,79 @@ theorem cor_example_two_a_expectation
   intro p P r
   obtain ⟨lam, hlam_pos, D₁, hD₁, M_e, hMe, _, _, _, _, _, _, _, _, _, _, _, hcore⟩ :=
     cor_example_two_a_core hμX hW_pos hα0 hβ0 hβ1 hs hα_lt htail
-  refine ⟨D₁, hD₁, M_e, hMe, ?_, hcore.mono fun _ hn ↦ ⟨hn.2.1, hn.2.2.1⟩⟩
+  rcases htail with ⟨_, A₂, x₀, _, hA₂, hx₀, hbd⟩
+  obtain ⟨D₂_up, hD₂_up, C_err, hCerr, N₀, hwhp_up⟩ :=
+    spatialMast_whp_upper_of_heavy_tail hμX hW_pos hα0 hs hα_lt
+      ⟨A₂, x₀, hA₂, hx₀, fun x hx ↦ (hbd x hx).2⟩
+  let D₂ : ℝ := max M_e D₂_up
+  refine ⟨D₁, hD₁, D₂, lt_of_lt_of_le hMe (le_max_left _ _), ?_, hcore.mono fun n hn ↦
+    ⟨hn.2.1, hn.2.2.1.trans (mul_le_mul_of_nonneg_right (mul_le_mul_of_nonneg_right
+      (le_max_left _ _) (Nat.cast_nonneg n)) (by positivity))⟩⟩
   have hprob_ev := eventually_isProbabilityMeasure_rpow_graphMeasure μX μW hβ0
-  have hlo : ∀ᶠ n : ℕ in atTop,
-      1 - lam / (n : ℝ) ≤ (P n).real (eventConn ∅ ∩
-        {ω | D₁ * (n : ℝ) * ((n : ℝ) * p n) ^ (1 / s) ≤ mastCost r ω}) := by
-    filter_upwards [hprob_ev, hcore] with n _ hn
-    have hsub : eventConn (n := n) (S := Pt) ∅ ∩
-          {ω | (2 * D₁) * (n : ℝ) * ((n : ℝ) * p n) ^ (1 / s) ≤ mastCost r ω} ⊆
-        eventConn (n := n) (S := Pt) ∅ ∩
-          {ω | D₁ * (n : ℝ) * ((n : ℝ) * p n) ^ (1 / s) ≤ mastCost r ω} := by
-      rintro ω ⟨hc, hm⟩
-      change (2 * D₁) * (n : ℝ) * ((n : ℝ) * p n) ^ (1 / s) ≤ mastCost r ω at hm
-      refine ⟨hc, (mul_le_mul_of_nonneg_right (mul_le_mul_of_nonneg_right
-        (by linarith : D₁ ≤ 2 * D₁) (Nat.cast_nonneg n)) (by positivity)).trans hm⟩
-    exact hn.1.trans (measureReal_mono hsub)
-  exact tendsto_prob_ge_one_sub_to_one hprob_ev hlo
-    (tendsto_const_nhds.div_atTop tendsto_natCast_atTop_atTop)
+  let err : ℕ → ℝ := fun n ↦
+    lam / (n : ℝ) + C_err * ((n : ℝ) ^ (1 - s) + (Nat.log 2 n + 1 : ℝ) / (n : ℝ))
+  have hm_r (n : ℕ) := measurable_mastCost (measurable_spatialMastFactor α) (n := n)
+  have hlo : ∀ᶠ n : ℕ in atTop, 1 - err n ≤ (P n).real (eventConn ∅ ∩
+      {ω | D₁ * (n : ℝ) * ((n : ℝ) * p n) ^ (1 / s) ≤ mastCost r ω ∧
+        mastCost r ω ≤ D₂ * (n : ℝ) * ((n : ℝ) * p n) ^ (1 / s)}) := by
+    filter_upwards [eventually_ge_atTop (max N₀ 2), hprob_ev, hcore] with n hn _ hcn
+    have hn2 : 2 ≤ n := (le_max_right _ _).trans hn
+    have hn1 : 1 ≤ n := by omega
+    have hp_Ioo : p n ∈ Ioo (0 : ℝ) 1 := rpow_prob_mem_Ioo hβ0 hn2
+    have hnp1 : 1 ≤ (n : ℝ) * p n := (rpow_prob_mul_eq hn1).symm ▸
+      Real.one_le_rpow (Nat.one_le_cast.mpr hn1) (sub_pos.mpr hβ1).le
+    let E₁ : Set (GraphConfig n Pt) :=
+      eventConn ∅ ∩ {ω | D₁ * (n : ℝ) * ((n : ℝ) * p n) ^ (1 / s) ≤ mastCost r ω}
+    let E₂ : Set (GraphConfig n Pt) :=
+      {ω | mastCost r ω ≤ D₂ * (n : ℝ) * ((n : ℝ) * p n) ^ (1 / s)}
+    have hE₁ : 1 - lam / (n : ℝ) ≤ (P n).real E₁ := hcn.1.trans (measureReal_mono fun ω ⟨hc, hm⟩ ↦
+      ⟨hc, (mul_le_mul_of_nonneg_right (mul_le_mul_of_nonneg_right (by linarith : D₁ ≤ 2 * D₁)
+        (Nat.cast_nonneg n)) (by positivity)).trans hm⟩)
+    have hE₂ : 1 - C_err * ((n : ℝ) ^ (1 - s) + (Nat.log 2 n + 1 : ℝ) / (n : ℝ)) ≤
+        (P n).real E₂ := (hwhp_up ((le_max_left _ _).trans hn) hp_Ioo hnp1).trans
+      (measureReal_mono fun ω hω ↦ hω.trans (mul_le_mul_of_nonneg_right
+        (mul_le_mul_of_nonneg_right (le_max_right M_e D₂_up) (Nat.cast_nonneg n)) (by positivity)))
+    have hE₂_m : MeasurableSet E₂ := measurableSet_le (hm_r n) measurable_const
+    have hE₂c : (P n).real E₂ᶜ ≤
+        C_err * ((n : ℝ) ^ (1 - s) + (Nat.log 2 n + 1 : ℝ) / (n : ℝ)) := by
+      have hc := measureReal_add_measureReal_compl hE₂_m (μ := P n)
+      rw [probReal_univ] at hc; linarith
+    have heq : eventConn (n := n) (S := Pt) ∅ ∩
+        {ω | D₁ * (n : ℝ) * ((n : ℝ) * p n) ^ (1 / s) ≤ mastCost r ω ∧
+          mastCost r ω ≤ D₂ * (n : ℝ) * ((n : ℝ) * p n) ^ (1 / s)} = E₁ ∩ E₂ := by
+      ext ω; simp only [E₁, E₂, mem_inter_iff, mem_ofPred_eq]; tauto
+    exact heq ▸ measureReal_inter_ge_of_compl_le
+      ((measurableSet_eventConn ∅).inter (measurableSet_le measurable_const (hm_r n)))
+      hE₂_m hE₁ hE₂c
+  have hlog_div : Tendsto (fun n : ℕ ↦ (Nat.log 2 n + 1 : ℝ) / (n : ℝ)) atTop (nhds 0) := by
+    have hl : Tendsto (fun n : ℕ ↦ Real.log n / (n : ℝ)) atTop (nhds 0) := by
+      simpa only [Function.comp_def, Real.rpow_one] using
+        ((isLittleO_log_rpow_atTop one_pos).tendsto_div_nhds_zero).comp tendsto_natCast_atTop_atTop
+    have hlim : Tendsto (fun n : ℕ ↦ (Real.log 2)⁻¹ * (Real.log n / n) + 1 / (n : ℝ))
+        atTop (nhds 0) := by
+      simpa only [mul_zero, add_zero] using (hl.const_mul (Real.log 2)⁻¹).add
+        ((tendsto_const_nhds (x := (1 : ℝ))).div_atTop tendsto_natCast_atTop_atTop)
+    have hbd : ∀ᶠ n : ℕ in atTop,
+        (Nat.log 2 n + 1 : ℝ) / n ≤ (Real.log 2)⁻¹ * (Real.log n / n) + 1 / (n : ℝ) :=
+      (eventually_ge_atTop 2).mono fun n hn2 ↦ by
+        have hn_pos : (0 : ℝ) < n := by exact_mod_cast (by omega : 0 < n)
+        have hpow : (2 : ℝ) ^ Nat.log 2 n ≤ n := by exact_mod_cast Nat.pow_log_le_self 2 (by omega)
+        have h1 := Real.log_le_log (by positivity) hpow
+        rw [Real.log_pow] at h1
+        have hlog2 : (Nat.log 2 n : ℝ) ≤ Real.log n / Real.log 2 :=
+          (le_div_iff₀ (Real.log_pos one_lt_two)).mpr h1
+        have h_rhs : (Real.log n / Real.log 2 + 1) / n =
+            (Real.log 2)⁻¹ * (Real.log n / n) + 1 / (n : ℝ) := by ring
+        exact (div_le_div_of_nonneg_right (add_le_add hlog2 le_rfl) hn_pos.le).trans_eq h_rhs
+    exact tendsto_of_tendsto_of_tendsto_of_le_of_le' tendsto_const_nhds hlim
+      (Eventually.of_forall fun _ ↦ by positivity) hbd
+  have herr : Tendsto err atTop (nhds 0) := by
+    have h1 := (tendsto_const_nhds (x := lam)).div_atTop tendsto_natCast_atTop_atTop
+    have h2 : Tendsto (fun n : ℕ ↦ (n : ℝ) ^ (1 - s)) atTop (nhds 0) := by
+      simpa only [Function.comp_def, neg_sub] using
+        (tendsto_rpow_neg_atTop (sub_pos.mpr hs)).comp tendsto_natCast_atTop_atTop
+    simpa [err] using h1.add ((h2.add hlog_div).const_mul C_err)
+  exact tendsto_prob_ge_one_sub_to_one hprob_ev hlo herr
 
 /-- Spatial MAST heavy-tailed two-sided asymptotic regime (`2 < s`): on `[0, 1]^2` with bounded
 positive vertex density, heavy-tailed edge weights (`2 < s`,
@@ -826,8 +875,7 @@ theorem cor_example_two_a
           {ω | (2 * D₁) * (n : ℝ) * ((n : ℝ) * p n) ^ (1 / s) ≤ mastCost r ω} ⊆ E₁ := by
         rintro ω ⟨hc, hm⟩
         refine ⟨hc, (mul_le_mul_of_nonneg_right (by linarith : D₁ ≤ 2 * D₁) hBn_pos.le).trans ?_⟩
-        dsimp only [B_n]
-        rwa [← mul_assoc]
+        dsimp only [B_n]; rwa [← mul_assoc]
       exact hlow_c.trans (measureReal_mono hsub)
     have hrp_ne : (((n : ℝ) * p n) ^ (1 / s)) ≠ 0 :=
       (Real.rpow_pos_of_pos (mul_pos hn_pos hp_Ioo.1) _).ne'
@@ -846,16 +894,13 @@ theorem cor_example_two_a
         exact (ENNReal.toReal_mono ENNReal.ofReal_ne_top hcheb).trans_eq
           (ENNReal.toReal_ofReal (div_nonneg (variance_nonneg _ _) (sq_nonneg _)))
       refine hreal.trans ((div_le_div_of_nonneg_right hvar_r (sq_nonneg _)).trans_eq ?_)
-      dsimp [B_n]
-      field_simp [hMe.ne', hn_pos.ne', hrp_ne]
+      dsimp [B_n]; field_simp [hMe.ne', hn_pos.ne', hrp_ne]
     have hwhp_both : (P n).real (eventConn ∅ ∩
         {ω | D₁ * B_n ≤ mastCost r ω ∧ mastCost r ω ≤ D₂ * B_n}) ≥
         1 - (lam / (n : ℝ) + (C_v / M_e ^ 2) * p n) := by
       have heq : eventConn (n := n) (S := Pt) ∅ ∩
           {ω | D₁ * B_n ≤ mastCost r ω ∧ mastCost r ω ≤ D₂ * B_n} = E₁ ∩ E₂ := by
-        ext ω
-        simp only [E₁, E₂, mem_inter_iff, mem_ofPred_eq]
-        tauto
+        ext ω; simp only [E₁, E₂, mem_inter_iff, mem_ofPred_eq]; tauto
       exact heq ▸ measureReal_inter_ge_of_compl_le hE₁_m hE₂_m hE₁_prob hE₂_compl
     have hvar_div : variance (mastCost r) (P n) / (∫ ω, mastCost r ω ∂(P n)) ^ 2 ≤
         (C_v / D₁ ^ 2) * p n := by
@@ -863,10 +908,8 @@ theorem cor_example_two_a
         pow_le_pow_left₀ (mul_nonneg hD₁.le hBn_pos.le) (by dsimp [B_n]; linarith) 2
       refine (div_le_div₀ (by positivity) hvar_r (sq_pos_of_pos (mul_pos hD₁ hBn_pos))
         hm_sq).trans_eq ?_
-      dsimp [B_n]
-      field_simp [hD₁.ne', hn_pos.ne', hrp_ne]
-    dsimp only [B_n] at hwhp_both hexp_d2
-    simp_rw [← mul_assoc] at hwhp_both hexp_d2
+      dsimp [B_n]; field_simp [hD₁.ne', hn_pos.ne', hrp_ne]
+    dsimp only [B_n] at hwhp_both hexp_d2; simp_rw [← mul_assoc] at hwhp_both hexp_d2
     exact ⟨hwhp_both, hexp_lo, hexp_d2, hvar_div⟩
   have hprob_ev := eventually_isProbabilityMeasure_rpow_graphMeasure μX μW hβ0
   have hp_lim : Tendsto p atTop (nhds 0) := tendsto_rpow_prob_zero hβ0
@@ -1044,8 +1087,7 @@ theorem cor_example_two_a_not_memLp_two {α s : ℝ}
     rw [(measurePreserving_eval (fun _ : Edge n ↦ μW) e₀).lintegral_comp hm_e]
     have hmul : (fun w₀ : ℝ ↦ ENNReal.ofReal ((c₀ * w₀) ^ 2)) =
         fun w₀ : ℝ ↦ ENNReal.ofReal (c₀ ^ 2) * ENNReal.ofReal (w₀ ^ 2) := by
-      ext w₀
-      rw [mul_pow, ENNReal.ofReal_mul (sq_nonneg c₀)]
+      ext w₀; rw [mul_pow, ENNReal.ofReal_mul (sq_nonneg c₀)]
     rw [hmul, lintegral_const_mul _ ((continuous_pow 2).measurable.ennreal_ofReal), hW_sq_top,
       ENNReal.mul_top (ENNReal.ofReal_pos.mpr (sq_pos_of_pos hc₀_pos)).ne']
   have hl_top : ∫⁻ ω, ENNReal.ofReal (mastCost (spatialMastFactor α) ω ^ 2) ∂P = ⊤ := by
@@ -1078,22 +1120,18 @@ theorem cor_example_two_a_not_memLp_two {α s : ℝ}
           have hmk : vertexMark ω = x := rfl
           have hwt : edgeWeight ω = w := rfl
           have htop : randomGraph ω = ⊤ := by
-            ext u v
-            simp only [randomGraph_adj, ne_eq, top_adj]
+            ext u v; simp only [randomGraph_adj, ne_eq, top_adj]
             exact ⟨fun ⟨h, _⟩ ↦ h, fun h ↦ ⟨h, by rw [hst]; exact hs _⟩⟩
           have hconn : (randomGraph ω).Connected := by
             rw [htop]
             exact (connected_iff_exists_forall_reachable ⊤).mpr ⟨v₀, fun u ↦ by
               by_cases hu : u = v₀
-              · subst hu
-                exact Reachable.refl _
+              · subst hu; exact Reachable.refl _
               · exact ((SimpleGraph.top_adj _ _).mpr (Ne.symm hu)).reachable⟩
           have hM : IsMatching (randomGraph ω) {s(v₀, v₁)} := by
             rw [isMatching_def]
             refine ⟨fun e he ↦ ?_, fun e₁ he₁ e₂ he₂ hne ↦ ?_⟩
-            · rw [Finset.mem_singleton] at he
-              subst he
-              rw [htop]
+            · rw [Finset.mem_singleton] at he; subst he; rw [htop]
               exact (SimpleGraph.top_adj _ _).mpr h01
             · simp only [Finset.coe_singleton, mem_singleton_iff] at he₁ he₂
               exact absurd (he₁.trans he₂.symm) hne
@@ -1139,8 +1177,7 @@ theorem cor_example_two_a_not_memLp_two {α s : ℝ}
   have hlt : ∫⁻ ω, ENNReal.ofReal (mastCost (spatialMastFactor α) ω ^ 2) ∂P < ⊤ := by
     have heq : (fun ω : GraphConfig n Pt ↦ ENNReal.ofReal (mastCost (spatialMastFactor α) ω ^ 2)) =
         fun ω : GraphConfig n Pt ↦ ‖mastCost (spatialMastFactor α) ω ^ 2‖ₑ := by
-      ext ω
-      rw [Real.eNorm_eq_ofReal_abs, abs_of_nonneg (sq_nonneg _)]
+      ext ω; rw [Real.eNorm_eq_ofReal_abs, abs_of_nonneg (sq_nonneg _)]
     exact heq ▸ hlp.integrable_sq.2
   exact lt_irrefl ⊤ (hl_top ▸ hlt)
 
@@ -1198,8 +1235,7 @@ private lemma spatialMast_cor_two_b_of_moments
     have hfn : (fun x : ℝ ↦ x ^ 2) ∘
         (fun q : (Pt × Pt) × ℝ ↦ spatialMastFactor α q.1.1 q.1.2 * q.2) =
         fun q : (Pt × Pt) × ℝ ↦ (spatialMastFactor α q.1.1 q.1.2) ^ 2 * q.2 ^ 2 := by
-      ext q
-      simp [mul_pow]
+      ext q; simp [mul_pow]
     rw [hfn]
     exact (integrable_sq_spatialMastFactor hμX hα0 hα1).mul_prod hW_sq
   have hlp_ev := eventually_memLp_two_spatialMast μX hμX μW hW_pos hβ0 hrp_int2
@@ -1214,12 +1250,10 @@ private lemma spatialMast_cor_two_b_of_moments
         (((tendsto_rpow_atTop (sub_pos.mpr hβ1)).comp tendsto_natCast_atTop_atTop).const_mul_atTop
           hθ_pos))
     refine hlim.congr' (eventually_ge_atTop 1 |>.mono fun n hn1 ↦ ?_)
-    dsimp only
-    rw [← neg_mul, mul_assoc, rpow_prob_mul_eq hn1]
+    dsimp only; rw [← neg_mul, mul_assoc, rpow_prob_mul_eq hn1]
   have hexp_n_lim : Tendsto (fun n : ℕ ↦ (n : ℝ) * Real.exp (-θ / p n)) atTop (nhds 0) := by
     refine (tendsto_nat_mul_exp_neg_rpow hθ_pos hβ0).congr fun n ↦ ?_
-    dsimp [p]
-    rw [div_div_eq_mul_div, div_one]
+    dsimp [p]; rw [div_div_eq_mul_div, div_one]
   have herr_lim : Tendsto (fun n : ℕ ↦
       Real.exp (-θ * (n : ℝ) * p n) + (n : ℝ) * Real.exp (-θ / p n) +
         (γ / Real.log n + γ * p n)) atTop (nhds 0) := by
@@ -1273,8 +1307,7 @@ private lemma spatialMast_cor_two_b_of_moments
         rintro ω ⟨hc, hm⟩
         refine ⟨hc, (mul_le_mul_of_nonneg_right
           (by dsimp [C₁]; linarith : C₁ ≤ θ) hBn_pos.le).trans ?_⟩
-        dsimp only [B_n]
-        rwa [← mul_assoc]
+        dsimp only [B_n]; rwa [← mul_assoc]
       exact hlow_n.trans (measureReal_mono hsub)
     have hwhp_both : (P n).real (eventConn ∅ ∩
         {ω | C₁ * B_n ≤ mastCost r ω ∧
@@ -1284,13 +1317,10 @@ private lemma spatialMast_cor_two_b_of_moments
       have heq : eventConn (n := n) (S := Pt) ∅ ∩ {ω | C₁ * B_n ≤ mastCost r ω ∧
             mastCost r ω ≤ C₂ * (n : ℝ) * spatialMastNu α n * ((n : ℝ) * p n) ^ (α / 2)} =
           E₁ ∩ E₂ := by
-        ext ω
-        simp only [E₁, E₂, mem_inter_iff, mem_ofPred_eq]
-        tauto
+        ext ω; simp only [E₁, E₂, mem_inter_iff, mem_ofPred_eq]; tauto
       have hE₂_compl : (P n).real E₂ᶜ ≤ γ / Real.log n + γ * p n := by
         have hc2 := measureReal_add_measureReal_compl hE₂_m (μ := P n)
-        rw [probReal_univ] at hc2
-        linarith only [hwhp_up_n, hc2]
+        rw [probReal_univ] at hc2; linarith only [hwhp_up_n, hc2]
       exact heq ▸ measureReal_inter_ge_of_compl_le hE₁_m hE₂_m
         (by linarith only [hE₁_prob]) hE₂_compl
     have hexp_lo : C₁ * B_n ≤ ∫ ω, mastCost r ω ∂(P n) := by
@@ -1306,11 +1336,9 @@ private lemma spatialMast_cor_two_b_of_moments
       have hge := expectation_ge_half_of_prob_ge_half hm_r (hlp_n.integrable one_le_two) hae_nn
         (mul_nonneg (mul_nonneg hθ_pos.le hn_pos.le) (by positivity)) hprob_half
       have hC₁_eq : C₁ * B_n = θ * (n : ℝ) * ((n : ℝ) * p n) ^ (α / 2) / 2 := by
-        dsimp [C₁, B_n]
-        ring
+        dsimp [C₁, B_n]; ring
       exact hC₁_eq.trans_le hge
-    dsimp only [B_n] at hwhp_both hexp_lo
-    simp_rw [← mul_assoc] at hwhp_both hexp_lo
+    dsimp only [B_n] at hwhp_both hexp_lo; simp_rw [← mul_assoc] at hwhp_both hexp_lo
     exact ⟨hwhp_both, ⟨hexp_lo, hexp_up_n⟩, hvar_n⟩
   refine ⟨tendsto_prob_ge_one_sub_to_one hprob_ev (hcore.mono fun _ hn ↦ hn.1) herr_lim,
     hcore.mono fun _ hn ↦ hn.2.1, fun hα23 ↦ ⟨hlp_ev, ?_⟩⟩
@@ -1440,36 +1468,31 @@ theorem cor_example_two_b_exp
   have hexp_poly : ∀ q : ℝ, 0 < q → ∃ D > 0, ∀ x ≥ 1, ccdf μW x ≤ D / x ^ q := fun q hq ↦ by
     refine ⟨(q / r_exp) ^ q, by positivity, fun x hx1 ↦ ?_⟩
     have hx_pos : 0 < x := zero_lt_one.trans_le hx1
-    have h1 : r_exp * x / q ≤ Real.exp (r_exp * x / q) := by
-      linarith [Real.add_one_le_exp (r_exp * x / q)]
     have h2 : (r_exp * x / q) ^ q ≤ Real.exp (r_exp * x) :=
-      (Real.rpow_le_rpow (by positivity) h1 hq.le).trans_eq
-        (by rw [← Real.exp_mul, div_mul_cancel₀ _ hq.ne'])
-    have h3 : x ^ q ≤ (q / r_exp) ^ q * Real.exp (r_exp * x) := by
-      calc x ^ q = (q / r_exp) ^ q * (r_exp * x / q) ^ q := by
-            rw [← Real.mul_rpow (by positivity) (by positivity)]
-            congr 1
-            field_simp [hq.ne', hr_exp.ne']
-        _ ≤ (q / r_exp) ^ q * Real.exp (r_exp * x) :=
-            mul_le_mul_of_nonneg_left h2 (by positivity)
+      (Real.rpow_le_rpow (by positivity)
+        (by linarith [Real.add_one_le_exp (r_exp * x / q)] :
+          r_exp * x / q ≤ Real.exp (r_exp * x / q))
+        hq.le).trans_eq (by rw [← Real.exp_mul, div_mul_cancel₀ _ hq.ne'])
     rw [hccdf_exp x hx_pos.le, neg_mul, Real.exp_neg, ← one_div,
       div_le_div_iff₀ (Real.exp_pos _) (by positivity), one_mul]
-    exact h3
+    calc x ^ q = (q / r_exp) ^ q * (r_exp * x / q) ^ q := by
+          rw [← Real.mul_rpow (by positivity) (by positivity)]; congr 1
+          field_simp [hq.ne', hr_exp.ne']
+      _ ≤ (q / r_exp) ^ q * Real.exp (r_exp * x) := mul_le_mul_of_nonneg_left h2 (by positivity)
   let s' : ℝ := 2 / α + 1
   obtain ⟨D_s, hDs, htail_s⟩ := hexp_poly (s' + 1) (by positivity)
-  have hW_mom : Integrable (fun w : ℝ ↦ w ^ s') μW :=
-    integrable_rpow_of_ccdf_le_rpow μW hW_Iio (by positivity) (by linarith)
-      ⟨D_s, hDs, 1, one_pos, htail_s⟩
   obtain ⟨D_2, hD2, htail_2⟩ := hexp_poly 3 (by norm_num)
-  have hW_sq : Integrable (fun w : ℝ ↦ w ^ 2) μW :=
-    (integrable_rpow_of_ccdf_le_rpow μW hW_Iio zero_lt_two (by norm_num : (2 : ℝ) < 3)
-      ⟨D_2, hD2, 1, one_pos, htail_2⟩).congr (ae_of_all _ fun w ↦ Real.rpow_two w)
-  have hW_id : Integrable id μW :=
-    (integrable_rpow_of_ccdf_le_rpow μW hW_Iio zero_lt_one (by norm_num : (1 : ℝ) < 3)
-      ⟨D_2, hD2, 1, one_pos, htail_2⟩).congr (ae_of_all _ fun w ↦ Real.rpow_one w)
-  have hmean_pos := mean_sq_pos_of_ccdf_pos hW_pos hW_id one_pos
-    (by rw [hccdf_exp 1 zero_le_one, mul_one]) (Real.exp_pos _)
-  exact spatialMast_cor_two_b_of_moments hμX hW_pos hα0 hα1 hβ0 hβ1 le_rfl hW_mom hW_sq hmean_pos
+  have hW_mom : Integrable (fun w : ℝ ↦ w ^ s') μW := integrable_rpow_of_ccdf_le_rpow μW hW_Iio
+    (by positivity) (by linarith) ⟨D_s, hDs, 1, one_pos, htail_s⟩
+  have hW_sq : Integrable (fun w : ℝ ↦ w ^ 2) μW := (integrable_rpow_of_ccdf_le_rpow μW hW_Iio
+    zero_lt_two (by norm_num : (2 : ℝ) < 3) ⟨D_2, hD2, 1, one_pos, htail_2⟩).congr
+    (ae_of_all _ fun w ↦ Real.rpow_two w)
+  have hW_id : Integrable id μW := (integrable_rpow_of_ccdf_le_rpow μW hW_Iio zero_lt_one
+    (by norm_num : (1 : ℝ) < 3) ⟨D_2, hD2, 1, one_pos, htail_2⟩).congr
+    (ae_of_all _ fun w ↦ Real.rpow_one w)
+  exact spatialMast_cor_two_b_of_moments hμX hW_pos hα0 hα1 hβ0 hβ1 le_rfl hW_mom hW_sq
+    (mean_sq_pos_of_ccdf_pos hW_pos hW_id one_pos
+      (by rw [hccdf_exp 1 zero_le_one, mul_one]) (Real.exp_pos _))
 
 end Papers.arxiv_2609_26162
 end

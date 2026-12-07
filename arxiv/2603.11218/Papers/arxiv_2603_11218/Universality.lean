@@ -10,10 +10,11 @@ module
    authors is implied. See README.md.
 -/
 
-public import Mathlib.LinearAlgebra.Basis.VectorSpace
 public import Papers.arxiv_2603_11218.CyclicAndSymmetric
+public import Papers.arxiv_2603_11218.Sl2Structures
 public import TauCeti.Algebra.Lie.Orthogonal.CrossProduct
 
+import Mathlib.LinearAlgebra.Basis.VectorSpace
 import Mathlib.Tactic.Abel
 import Mathlib.Tactic.Ring
 
@@ -34,6 +35,12 @@ Méndez, *Pre-Lie Structures for Semisimple Lie Algebras* (`arXiv:2603.11218v1`)
   `admitsS3AssociativeStructure_soThree`: exclusively $S_3$-associative structure on
   `LieAlgebra.Orthogonal.so (Fin 3) ℝ` obtained by rescaling `s3FamilyMul α β` for `α ≠ β`
   (Example 5.4).
+- `suTwoEquivSoThree`, `suTwoCrossProductLieEquiv`, `suTwoA3Mul`,
+  `admitsA3AssociativeStructure_suTwo`, `suTwoS3FamilyLieEquiv`, `suTwoS3Mul`,
+  `suTwoS3Mul_exclusively_s3`, `admitsS3AssociativeStructure_suTwo`: direct realizations of
+  Examples 5.3 and 5.4 on the genuine real special unitary Lie algebra `suTwo`
+  ($\mathfrak{su}(2)$), together with the explicit Lie algebra isomorphism
+  `suTwo ≃ₗ⁅ℝ⁆ LieAlgebra.Orthogonal.so (Fin 3) ℝ`.
 - `IsPreAlgebraicStructure.isS3Associative`, `halfBracketMul`,
   `admitsS3AssociativeStructure_of_invertible_two`, `hamelTriangularMul`,
   `admitsS3AssociativeStructure_of_field`: universality of $S_3$-associative structures for all
@@ -42,16 +49,20 @@ Méndez, *Pre-Lie Structures for Semisimple Lie Algebras* (`arXiv:2603.11218v1`)
 ## Source correspondence
 
 - `csa1.tex` (`arXiv:2603.11218v1`):
-  - Example 5.3 (lines 826–838) — `crossProduct_basis_products`, `isA3Associative_crossProduct`,
-    `soThreeCrossProductLieEquiv`, `soThreeA3Mul`, `admitsA3AssociativeStructure_soThree`
-  - Example 5.4 (lines 840–842) — `soThreeS3FamilyLieEquiv`, `soThreeS3Mul`,
-    `soThreeS3Mul_exclusively_s3`, `admitsS3AssociativeStructure_soThree`
-  - Theorem 5.1 (lines 845–849) — `IsPreAlgebraicStructure.isS3Associative`, `halfBracketMul`,
-    `admitsS3AssociativeStructure_of_invertible_two`, `hamelTriangularMul`,
+  - Example 5.3 (`csa1.tex:826–838`) — `crossProduct_basis_products`,
+    `isA3Associative_crossProduct`, `soThreeCrossProductLieEquiv`, `soThreeA3Mul`,
+    `admitsA3AssociativeStructure_soThree`, `suTwoCrossProductLieEquiv`, `suTwoA3Mul`,
+    `admitsA3AssociativeStructure_suTwo`
+  - Example 5.4 (`csa1.tex:840–842`) — `soThreeS3FamilyLieEquiv`, `soThreeS3Mul`,
+    `soThreeS3Mul_exclusively_s3`, `admitsS3AssociativeStructure_soThree`,
+    `suTwoS3FamilyLieEquiv`, `suTwoS3Mul`, `suTwoS3Mul_exclusively_s3`,
+    `admitsS3AssociativeStructure_suTwo`
+  - Theorem 5.1 (`csa1.tex:845–849`) — `IsPreAlgebraicStructure.isS3Associative`,
+    `halfBracketMul`, `admitsS3AssociativeStructure_of_invertible_two`, `hamelTriangularMul`,
     `admitsS3AssociativeStructure_of_field`
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2603_11218
 
@@ -191,24 +202,9 @@ noncomputable def soThreeS3FamilyLieEquiv (α β : ℝ) (hne : α ≠ β) :
         rw [TauCeti.lie_soThreeEquiv]
         refine congrArg (TauCeti.soThreeEquiv ℝ) ?_
         ext i
-        fin_cases i
-        · change (α - β) * ((x.val 0 * y.val 0 + α * (x.val 1 * y.val 2) +
-              β * (x.val 2 * y.val 1)) -
-              (y.val 0 * x.val 0 + α * (y.val 1 * x.val 2) + β * (y.val 2 * x.val 1))) =
-            ((α - β) * x.val 1) * ((α - β) * y.val 2) -
-              ((α - β) * x.val 2) * ((α - β) * y.val 1)
-          ring
-        · change (α - β) * ((x.val 1 * y.val 1 + α * (x.val 2 * y.val 0) +
-              β * (x.val 0 * y.val 2)) -
-              (y.val 1 * x.val 1 + α * (y.val 2 * x.val 0) + β * (y.val 0 * x.val 2))) =
-            ((α - β) * x.val 2) * ((α - β) * y.val 0) -
-              ((α - β) * x.val 0) * ((α - β) * y.val 2)
-          ring
-        · change (α - β) * ((x.val 2 * y.val 2 + α * (x.val 0 * y.val 1) +
-              β * (x.val 1 * y.val 0)) -
-              (y.val 2 * x.val 2 + α * (y.val 0 * x.val 1) + β * (y.val 1 * x.val 0))) =
-            ((α - β) * x.val 0) * ((α - β) * y.val 1) -
-              ((α - β) * x.val 1) * ((α - β) * y.val 0)
+        fin_cases i <;>
+          simp [-mul_eq_mul_left_iff, commBracket_apply, s3FamilyMul_apply, crossProduct,
+            Matrix.vecHead, Matrix.vecTail] <;>
           ring }
 
 /-- Explicit exclusively $S_3$-associative structure on `LieAlgebra.Orthogonal.so (Fin 3) ℝ`
@@ -295,6 +291,187 @@ theorem admitsS3AssociativeStructure_soThree :
   ⟨soThreeS3Mul, soThreeS3Mul_exclusively_s3.1⟩
 
 end Example54
+
+/-! ### 2b. Direct Realizations of Examples 5.3–5.4 on Genuine $\mathfrak{su}(2)$ -/
+
+section SuTwoExamples
+
+private lemma suTwoEquivFun_bracket (A B : suTwo) :
+    suTwoEquivFun ⁅A, B⁆ = commBracket (crossProduct (R := ℝ)) (suTwoEquivFun A)
+      (suTwoEquivFun B) := by
+  rw [← suTwoEquivFun.symm_apply_apply A, ← suTwoEquivFun.symm_apply_apply B]
+  set u := suTwoEquivFun A
+  set v := suTwoEquivFun B
+  rw [suTwoEquivFun.apply_symm_apply, suTwoEquivFun.apply_symm_apply]
+  ext i
+  fin_cases i <;>
+    simp [Ring.lie_def, suTwoEquivFun_apply, suTwoEquivFun_symm_val, commBracket_apply,
+      crossProduct] <;>
+    ring
+
+/-- Explicit real Lie algebra isomorphism `suTwo ≃ₗ⁅ℝ⁆ LieAlgebra.Orthogonal.so (Fin 3) ℝ`
+sending `A` to `TauCeti.soThreeEquiv ℝ ((2 : ℝ) • suTwoEquivFun A)`. -/
+noncomputable def suTwoEquivSoThree : suTwo ≃ₗ⁅ℝ⁆ LieAlgebra.Orthogonal.so (Fin 3) ℝ :=
+  { suTwoEquivFun.trans
+      ((LinearEquiv.smulOfNeZero ℝ (Fin 3 → ℝ) (2 : ℝ) (by norm_num)).trans
+        (TauCeti.soThreeEquiv ℝ)) with
+    map_lie' := fun {A B} ↦ by
+      change (TauCeti.soThreeEquiv ℝ) ((2 : ℝ) • suTwoEquivFun ⁅A, B⁆) =
+        ⁅(TauCeti.soThreeEquiv ℝ) ((2 : ℝ) • suTwoEquivFun A),
+          (TauCeti.soThreeEquiv ℝ) ((2 : ℝ) • suTwoEquivFun B)⁆
+      rw [TauCeti.lie_soThreeEquiv, suTwoEquivFun_bracket]
+      congr 1
+      ext i
+      fin_cases i <;>
+        simp [commBracket_apply, crossProduct] <;> ring }
+
+/-- Example 5.3: the Lie algebra `BilinLie (commBracket (crossProduct (R := ℝ)))` is isomorphic
+as a real Lie algebra directly to `suTwo` ($\mathfrak{su}(2)$). -/
+noncomputable def suTwoCrossProductLieEquiv :
+    let hself : ∀ x : Fin 3 → ℝ, commBracket (crossProduct (R := ℝ)) x x = 0 :=
+      fun _ ↦ commBracket_self _ _
+    let hjac : ∀ x y z : Fin 3 → ℝ,
+        commBracket (crossProduct (R := ℝ)) x (commBracket (crossProduct (R := ℝ)) y z) +
+          commBracket (crossProduct (R := ℝ)) y (commBracket (crossProduct (R := ℝ)) z x) +
+          commBracket (crossProduct (R := ℝ)) z (commBracket (crossProduct (R := ℝ)) x y) = 0 :=
+      isA3Associative_crossProduct.isLieAdmissible
+    let : LieRing (BilinLie (commBracket (crossProduct (R := ℝ)))) := BilinLie.lieRing hself hjac
+    let : LieAlgebra ℝ (BilinLie (commBracket (crossProduct (R := ℝ)))) :=
+      BilinLie.lieAlgebra hself hjac
+    BilinLie (commBracket (crossProduct (R := ℝ))) ≃ₗ⁅ℝ⁆ suTwo := by
+  intro hself hjac
+  let _ : LieRing (BilinLie (commBracket (crossProduct (R := ℝ)))) := BilinLie.lieRing hself hjac
+  let _ : LieAlgebra ℝ (BilinLie (commBracket (crossProduct (R := ℝ)))) :=
+    BilinLie.lieAlgebra hself hjac
+  exact soThreeCrossProductLieEquiv.trans suTwoEquivSoThree.symm
+
+/-- Explicit $A_3$-associative structure on genuine `suTwo` ($\mathfrak{su}(2)$) induced by
+transporting `crossProduct` along `suTwoEquivFun`. -/
+noncomputable def suTwoA3Mul : suTwo →ₗ[ℝ] suTwo →ₗ[ℝ] suTwo :=
+  LinearMap.mk₂ ℝ
+    (fun A B ↦ suTwoEquivFun.symm (crossProduct (suTwoEquivFun A) (suTwoEquivFun B)))
+    (fun A₁ A₂ B ↦ by simp only [map_add, LinearMap.add_apply])
+    (fun c A B ↦ by simp only [map_smul, LinearMap.smul_apply])
+    (fun A B₁ B₂ ↦ by simp only [map_add])
+    (fun c A B ↦ by simp only [map_smul])
+
+/-- Example 5.3: `suTwoA3Mul` is an $A_3$-associative structure on `suTwo`. -/
+theorem isA3AssociativeStructure_suTwoA3Mul :
+    IsA3AssociativeStructure suTwoA3Mul := by
+  refine ⟨fun A B C ↦ ?_, fun A B ↦ ?_⟩
+  · simp only [mulAssociator_apply, suTwoA3Mul, LinearMap.mk₂_apply,
+      LinearEquiv.apply_symm_apply, ← map_sub, ← map_add]
+    have h0 := isA3Associative_crossProduct (suTwoEquivFun A) (suTwoEquivFun B) (suTwoEquivFun C)
+    simp only [mulAssociator_apply] at h0
+    exact (congrArg suTwoEquivFun.symm h0).trans (map_zero _)
+  · apply suTwoEquivFun.injective
+    simp only [suTwoA3Mul, LinearMap.mk₂_apply, map_sub, LinearEquiv.apply_symm_apply]
+    rw [suTwoEquivFun_bracket]
+    rfl
+
+/-- Example 5.3: genuine `suTwo` ($\mathfrak{su}(2)$) admits an $A_3$-associative structure. -/
+theorem admitsA3AssociativeStructure_suTwo :
+    AdmitsA3AssociativeStructure ℝ suTwo :=
+  ⟨suTwoA3Mul, isA3AssociativeStructure_suTwoA3Mul⟩
+
+/-- Example 5.4: for `α ≠ β` in `ℝ`, `BilinLie (commBracket (s3FamilyMul α β))` is isomorphic as
+a real Lie algebra directly to `suTwo` ($\mathfrak{su}(2)$). -/
+noncomputable def suTwoS3FamilyLieEquiv (α β : ℝ) (hne : α ≠ β) :
+    let hself : ∀ x : Fin 3 → ℝ, commBracket (s3FamilyMul α β) x x = 0 :=
+      fun _ ↦ commBracket_self _ _
+    let hjac : ∀ x y z : Fin 3 → ℝ,
+        commBracket (s3FamilyMul α β) x (commBracket (s3FamilyMul α β) y z) +
+          commBracket (s3FamilyMul α β) y (commBracket (s3FamilyMul α β) z x) +
+          commBracket (s3FamilyMul α β) z (commBracket (s3FamilyMul α β) x y) = 0 :=
+      (isS3Associative_iff_isLieAdmissible _).mp (isS3Associative_s3FamilyMul α β)
+    let : LieRing (BilinLie (commBracket (s3FamilyMul α β))) := BilinLie.lieRing hself hjac
+    let : LieAlgebra ℝ (BilinLie (commBracket (s3FamilyMul α β))) :=
+      BilinLie.lieAlgebra hself hjac
+    BilinLie (commBracket (s3FamilyMul α β)) ≃ₗ⁅ℝ⁆ suTwo := by
+  intro hself hjac
+  let _ : LieRing (BilinLie (commBracket (s3FamilyMul α β))) := BilinLie.lieRing hself hjac
+  let _ : LieAlgebra ℝ (BilinLie (commBracket (s3FamilyMul α β))) :=
+    BilinLie.lieAlgebra hself hjac
+  exact (soThreeS3FamilyLieEquiv α β hne).trans suTwoEquivSoThree.symm
+
+/-- Explicit exclusively $S_3$-associative structure on genuine `suTwo` ($\mathfrak{su}(2)$)
+obtained by transporting `s3FamilyMul 2 0` along `suTwoEquivFun`. -/
+noncomputable def suTwoS3Mul : suTwo →ₗ[ℝ] suTwo →ₗ[ℝ] suTwo :=
+  LinearMap.mk₂ ℝ
+    (fun A B ↦ suTwoEquivFun.symm
+      (s3FamilyMul (2 : ℝ) (0 : ℝ) (suTwoEquivFun A) (suTwoEquivFun B)))
+    (fun A₁ A₂ B ↦ by simp only [map_add, LinearMap.add_apply])
+    (fun c A B ↦ by simp only [map_smul, LinearMap.smul_apply])
+    (fun A B₁ B₂ ↦ by simp only [map_add])
+    (fun c A B ↦ by simp only [map_smul])
+
+/-- Example 5.4: `suTwoS3Mul` is an exclusively $S_3$-associative structure on genuine `suTwo`
+(neither associative, left-symmetric, right-symmetric, anti-flexible, nor $A_3$-associative). -/
+theorem suTwoS3Mul_exclusively_s3 :
+    IsS3AssociativeStructure suTwoS3Mul ∧
+      ¬ IsAssociative suTwoS3Mul ∧
+      ¬ IsLeftSymmetric suTwoS3Mul ∧
+      ¬ IsRightSymmetric suTwoS3Mul ∧
+      ¬ IsAntiFlexible suTwoS3Mul ∧
+      ¬ IsA3Associative suTwoS3Mul := by
+  have ⟨hs3, hnot_ass, hnot_lsa, hnot_rsa, hnot_afa, hnot_a3⟩ :=
+    exclusively_s3Associative_s3FamilyMul (by norm_num : (2 : ℝ) ≠ 0) (by norm_num : (2 : ℝ) ≠ 0)
+  have hassoc_eq : ∀ A B C : suTwo,
+      mulAssociator suTwoS3Mul A B C =
+        suTwoEquivFun.symm
+          (mulAssociator (s3FamilyMul (2 : ℝ) (0 : ℝ))
+            (suTwoEquivFun A) (suTwoEquivFun B) (suTwoEquivFun C)) := by
+    intro A B C
+    simp only [mulAssociator_apply, suTwoS3Mul, LinearMap.mk₂_apply,
+      LinearEquiv.apply_symm_apply, ← map_sub]
+  refine ⟨⟨fun A B C ↦ ?_, fun A B ↦ ?_⟩, ?_, ?_, ?_, ?_, ?_⟩
+  · simp only [hassoc_eq, ← map_add]
+    exact congrArg suTwoEquivFun.symm (hs3 _ _ _)
+  · apply suTwoEquivFun.injective
+    simp only [suTwoS3Mul, LinearMap.mk₂_apply, map_sub, LinearEquiv.apply_symm_apply]
+    rw [suTwoEquivFun_bracket]
+    ext i
+    fin_cases i <;>
+      simp [commBracket_apply, s3FamilyMul_apply, crossProduct] <;>
+      ring
+  · intro hass
+    apply hnot_ass
+    rw [isAssociative_iff_mulAssociator_eq_zero] at hass ⊢
+    intro x y z
+    have h0 := hass (suTwoEquivFun.symm x) (suTwoEquivFun.symm y) (suTwoEquivFun.symm z)
+    rw [hassoc_eq] at h0
+    simpa using suTwoEquivFun.symm.injective (h0.trans (map_zero _).symm)
+  · intro hlsa
+    apply hnot_lsa
+    intro x y z
+    have h0 := hlsa (suTwoEquivFun.symm x) (suTwoEquivFun.symm y) (suTwoEquivFun.symm z)
+    simp only [hassoc_eq] at h0
+    simpa using suTwoEquivFun.symm.injective h0
+  · intro hrsa
+    apply hnot_rsa
+    intro x y z
+    have h0 := hrsa (suTwoEquivFun.symm x) (suTwoEquivFun.symm y) (suTwoEquivFun.symm z)
+    simp only [hassoc_eq] at h0
+    simpa using suTwoEquivFun.symm.injective h0
+  · intro hafa
+    apply hnot_afa
+    intro x y z
+    have h0 := hafa (suTwoEquivFun.symm x) (suTwoEquivFun.symm y) (suTwoEquivFun.symm z)
+    simp only [hassoc_eq] at h0
+    simpa using suTwoEquivFun.symm.injective h0
+  · intro ha3
+    apply hnot_a3
+    intro x y z
+    have h0 := ha3 (suTwoEquivFun.symm x) (suTwoEquivFun.symm y) (suTwoEquivFun.symm z)
+    simp only [hassoc_eq, ← map_add] at h0
+    simpa using suTwoEquivFun.symm.injective (h0.trans (map_zero _).symm)
+
+/-- Example 5.4: genuine `suTwo` ($\mathfrak{su}(2)$) admits an $S_3$-associative structure. -/
+theorem admitsS3AssociativeStructure_suTwo :
+    AdmitsS3AssociativeStructure ℝ suTwo :=
+  ⟨suTwoS3Mul, suTwoS3Mul_exclusively_s3.1⟩
+
+end SuTwoExamples
 
 /-! ### 3. Theorem 5.1: Universality of $S_3$-Associative Structures -/
 

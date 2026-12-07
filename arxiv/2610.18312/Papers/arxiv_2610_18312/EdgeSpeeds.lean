@@ -69,11 +69,11 @@ site percolation in a random horizontal-line environment, formalized in Lean wit
 ## Source correspondence
 
 Corresponds to `main.tex` (`arXiv:2610.18312`):
-- `\label{sec:speeds}` (lines 256–261): `expectedRightEdge`, `expectedRightEdge_zero`,
+- Section 2 (lines 256–261): `expectedRightEdge`, `expectedRightEdge_zero`,
   `expectedRightEdge_le`.
-- `\label{eq:X}` (lines 281–296): `edgeIncrementArray`, `edgeIncrementArray_zero_left`,
+- Equation (5) (lines 281–296): `edgeIncrementArray`, `edgeIncrementArray_zero_left`,
   `edgeIncrementArray_le`, `ae_edgeIncrementArray_subadditive`.
-- `\label{prop:speeds}` (lines 262–325): `iIndepFun_blocks_edgeIncrementArray`,
+- Proposition 2.1 (lines 262–325): `iIndepFun_blocks_edgeIncrementArray`,
   `isLiggettSubadditiveArray_edgeIncrementArray`, `edgeSpeedEReal`, `edgeSpeed`,
   `edgeSpeedEReal_ne_top`, `edgeSpeedEReal_le_one`, `edgeSpeedEReal_eq_iInf`,
   `tendsto_expectedRightEdge_div_edgeSpeedEReal`, `ae_tendsto_rightEdgeEReal_div`,
@@ -87,7 +87,7 @@ Corresponds to `main.tex` (`arXiv:2610.18312`):
 None.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2610_18312
 
@@ -114,7 +114,7 @@ theorem edgeIncrementArray_def (pG pB : unitInterval) (m n : ℕ) (ω : Coupling
         (maxReachInt (coupledConfig pG pB ω.1 ω.2.1) m n
             (rightEdgeInt (coupledConfig pG pB ω.1 ω.2.1) m) : ℝ) -
           (rightEdgeInt (coupledConfig pG pB ω.1 ω.2.1) m : ℝ)
-      else 0 := rfl
+      else 0 := by rfl
 
 /-- Evaluation of `edgeIncrementArray` for $m \le n$. -/
 theorem edgeIncrementArray_of_le (pG pB : unitInterval) {m n : ℕ} (hmn : m ≤ n)
@@ -185,7 +185,7 @@ noncomputable def expectedRightEdge (pG pB δ : unitInterval) (n : ℕ) : ℝ :=
 /-- Definitional expansion of `expectedRightEdge`. -/
 theorem expectedRightEdge_def (pG pB δ : unitInterval) (n : ℕ) :
     expectedRightEdge pG pB δ n =
-      ∫ ω, (rightEdgeInt (coupledConfig pG pB ω.1 ω.2.1) n : ℝ) ∂couplingMeasure δ := rfl
+      ∫ ω, (rightEdgeInt (coupledConfig pG pB ω.1 ω.2.1) n : ℝ) ∂couplingMeasure δ := by rfl
 
 /-- Initial value $a_0 = 0$ of `expectedRightEdge`. -/
 @[simp, grind =]
@@ -447,7 +447,7 @@ noncomputable def edgeSpeedEReal (pG pB δ : unitInterval) : EReal :=
 /-- Definitional expansion of `edgeSpeedEReal`. -/
 theorem edgeSpeedEReal_def (pG pB δ : unitInterval) :
     edgeSpeedEReal pG pB δ =
-      liggettTimeConstant (edgeIncrementArray pG pB) (couplingMeasure δ) := rfl
+      liggettTimeConstant (edgeIncrementArray pG pB) (couplingMeasure δ) := by rfl
 
 /-- Real-valued asymptotic edge speed `(edgeSpeedEReal pG pB δ).toReal`. -/
 noncomputable def edgeSpeed (pG pB δ : unitInterval) : ℝ :=
@@ -455,7 +455,7 @@ noncomputable def edgeSpeed (pG pB δ : unitInterval) : ℝ :=
 
 /-- Definitional expansion of `edgeSpeed`. -/
 theorem edgeSpeed_def (pG pB δ : unitInterval) :
-    edgeSpeed pG pB δ = (edgeSpeedEReal pG pB δ).toReal := rfl
+    edgeSpeed pG pB δ = (edgeSpeedEReal pG pB δ).toReal := by rfl
 
 /-- `edgeSpeed` coincides with `liggettRealConstant` of `edgeIncrementArray`. -/
 theorem edgeSpeed_eq_liggettRealConstant (pG pB δ : unitInterval) :
@@ -808,12 +808,13 @@ theorem tendsto_l1_rightEdgeInt_div {pG pB : unitInterval} (hpB : 0 < (pB : ℝ)
 
 /-- Extended-real asymptotic edge speed $\alpha(\delta)$ in the critical-bad-line model
 $p_B = \widetilde{p}_c^{\mathrm{site}}$. -/
+@[expose]
 noncomputable def critEdgeSpeedEReal (pG δ : unitInterval) : EReal :=
   edgeSpeedEReal pG orientedSiteCritUnit δ
 
 /-- Definitional expansion of `critEdgeSpeedEReal`. -/
 theorem critEdgeSpeedEReal_def (pG δ : unitInterval) :
-    critEdgeSpeedEReal pG δ = edgeSpeedEReal pG orientedSiteCritUnit δ := rfl
+    critEdgeSpeedEReal pG δ = edgeSpeedEReal pG orientedSiteCritUnit δ := by rfl
 
 /-- Real-valued asymptotic edge speed $\alpha(\delta)$ in the critical-bad-line model
 $p_B = \widetilde{p}_c^{\mathrm{site}}$. -/
@@ -822,11 +823,11 @@ noncomputable def critEdgeSpeed (pG δ : unitInterval) : ℝ :=
 
 /-- Definitional expansion of `critEdgeSpeed`. -/
 theorem critEdgeSpeed_def (pG δ : unitInterval) :
-    critEdgeSpeed pG δ = edgeSpeed pG orientedSiteCritUnit δ := rfl
+    critEdgeSpeed pG δ = edgeSpeed pG orientedSiteCritUnit δ := by rfl
 
 /-- `critEdgeSpeed` equals `(critEdgeSpeedEReal pG δ).toReal`. -/
 theorem critEdgeSpeed_eq_toReal (pG δ : unitInterval) :
-    critEdgeSpeed pG δ = (critEdgeSpeedEReal pG δ).toReal := rfl
+    critEdgeSpeed pG δ = (critEdgeSpeedEReal pG δ).toReal := by rfl
 
 /-- Annealed expected right edge $a_n = \mathbb{E}[r_n]$ in the critical-bad-line model
 $p_B = \widetilde{p}_c^{\mathrm{site}}$. -/
@@ -835,7 +836,7 @@ noncomputable def critExpectedRightEdge (pG δ : unitInterval) (n : ℕ) : ℝ :
 
 /-- Definitional expansion of `critExpectedRightEdge`. -/
 theorem critExpectedRightEdge_def (pG δ : unitInterval) (n : ℕ) :
-    critExpectedRightEdge pG δ n = expectedRightEdge pG orientedSiteCritUnit δ n := rfl
+    critExpectedRightEdge pG δ n = expectedRightEdge pG orientedSiteCritUnit δ n := by rfl
 
 /-- `critEdgeSpeedEReal pG δ` never equals `⊤`. -/
 theorem critEdgeSpeedEReal_ne_top (pG δ : unitInterval) :

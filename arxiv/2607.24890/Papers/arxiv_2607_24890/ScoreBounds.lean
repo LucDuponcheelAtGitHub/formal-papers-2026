@@ -29,7 +29,7 @@ import TauCeti.MeasureTheory.Function.Lp.Norm
 
 Formalization in Lean with standard axioms of Section 4.1 and first-order
 regularity from Section 5.1 of Paul W. Vos, *A New Look at the Classical
-Estimation Problem* (`arXiv:2607.24890v1`); $k$-th-order regularity and subspace inclusions are in
+Estimation Problem* (`arXiv:2607.24890v2`); $k$-th-order regularity and subspace inclusions are in
 `Papers.arxiv_2607_24890.OrderKScoreBounds`.
 
 ## Main declarations

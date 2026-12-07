@@ -43,18 +43,23 @@ Finite-Sample Properties and Inference* by Ilya Archakov and Peter Reinhard Hans
 ## Source correspondence
 
 * `GFTfinitesample.tex` (`arXiv:2606.13864v1`):
-  * Section 4.1 (`\label{thm:spectral}`, lines 607–633) and Appendix A (lines 825–859): spectral
-    bound for $V_\gamma(C)$, radial kurtosis cancellation (`\label{eq:VC}`), symmetric-subspace
-    invariance (`\label{eq:symrange}`), and sharpness at $C = I_n$.
+  * Section 4.1 (Theorem 1, lines 607–633) and Appendix A (lines 825–859): spectral
+    bound for $V_\gamma(C)$, radial kurtosis cancellation (Eq. (6)), symmetric-subspace
+    invariance (Eq. (8)), and sharpness at $C = I_n$.
   * Appendix B (lines 925–932): asymptotic covariance formula
     $V_\gamma(C) = E_l A_C^{-1} V_C A_C^{-1} E_l'$.
 
 ## Formalization notes
 
-None.
+* `GFTfinitesample.tex:628,854–859` (`thm:spectral`, `arXiv:2606.13864v1`): for $n < 2$,
+  `StrictLowerTri n` is empty ($d = 0$), so $\Pi_{I_n} = 0$ and $V_\gamma(I_n) = 0$
+  (`l2_opNorm_piMatrix_one_of_lt_two`). Hence `l2_opNorm_piMatrix_one` ($\|\Pi_{I_n}\|_2 = 1$) and
+  `l2_opNorm_avarGft_one_eq` ($\|V_\gamma(I_n)\|_2 = 1 + \kappa$) require `2 ≤ n`, whereas
+  `l2_opNorm_avarGft_one_eq_bound` ($\|V_\gamma(I_n)\|_2 = (1 + \kappa)\|\Pi_{I_n}\|_2^2$) holds
+  for all $n \in \mathbb{N}$ (both sides vanish for $n < 2$).
 -/
 
-@[expose] public section
+public section
 
 noncomputable section
 
@@ -181,6 +186,7 @@ $(1 + \kappa)(I_{n^2} + K_n)(\Sigma \otimes \Sigma) +
 \kappa\,\mathrm{vec}(\Sigma)\mathrm{vec}(\Sigma)'$ of the vectorized sample covariance matrix
 $\sqrt{T}\,\mathrm{vec}(\hat{\Sigma} - \Sigma)$ under iid elliptical sampling $E(0, \Sigma, \kappa)$
 (Proof of Theorem 1, line 829, Browne and Shapiro 1986). -/
+@[expose]
 def ellipticalCovSampleCov {n : ℕ} (C : Matrix (Fin n) (Fin n) ℝ) (κ : ℝ) :
     Matrix (Fin n × Fin n) (Fin n × Fin n) ℝ :=
   (1 + κ) • ((1 + commMatrix n) * (C ⊗ₖ C)) + κ • Matrix.vecMulVec C.vec C.vec
@@ -263,6 +269,7 @@ theorem symmMatrix_mul_expJacobian_inv_mul_corrJacobian_mul_symmMatrix {n : ℕ}
 $V_\gamma(C) = E_l A_C^{-1} V_C A_C^{-1} E_l'$ of the GFT estimator
 $\sqrt{T}(\hat{\gamma} - \gamma)$ under iid elliptical sampling $E(0, \Sigma, \kappa)$
 (Theorem 1, line 840 and Appendix B, line 931). -/
+@[expose]
 def avarGft {n : ℕ} (C : Matrix (Fin n) (Fin n) ℝ) (κ : ℝ) :
     Matrix (StrictLowerTri n) (StrictLowerTri n) ℝ :=
   elimMatrix n * (expJacobian C)⁻¹ * asymptoticCovCorr C κ * (expJacobian C)⁻¹ * (elimMatrix n)ᵀ
@@ -275,6 +282,7 @@ theorem avarGft_def {n : ℕ} (C : Matrix (Fin n) (Fin n) ℝ) (κ : ℝ) :
 
 /-- The $n^2 \times n^2$ conjugated correlation Jacobian $\Pi_C = A_C^{-1} P_C A_C$ from Theorem 1
 (`thm:spectral`, line 620). -/
+@[expose]
 def piMatrix {n : ℕ} (C : Matrix (Fin n) (Fin n) ℝ) :
     Matrix (Fin n × Fin n) (Fin n × Fin n) ℝ :=
   (expJacobian C)⁻¹ * corrJacobian C * expJacobian C
@@ -285,6 +293,7 @@ theorem piMatrix_def {n : ℕ} (C : Matrix (Fin n) (Fin n) ℝ) :
 
 /-- The $n^2 \times n^2$ half-factor matrix $H_C = P_C N_n (C^{1/2} \otimes C^{1/2})$ from the
 proof of Theorem 1 (line 840). -/
+@[expose]
 def halfFactor {n : ℕ} (C : Matrix (Fin n) (Fin n) ℝ) :
     Matrix (Fin n × Fin n) (Fin n × Fin n) ℝ :=
   corrJacobian C * symmMatrix n * (Matrix.covSqrt C ⊗ₖ Matrix.covSqrt C)
@@ -628,18 +637,42 @@ theorem avarGft_one (n : ℕ) (κ : ℝ) :
   congr 1
   ring
 
+/-- For $n < 2$, $\Pi_{I_n} = 0$ and $\|\Pi_{I_n}\|_2 = 0$. -/
+theorem l2_opNorm_piMatrix_one_of_lt_two {n : ℕ} (hn : n < 2) :
+    ‖piMatrix (1 : Matrix (Fin n) (Fin n) ℝ)‖ = 0 := by
+  have hPi : piMatrix (1 : Matrix (Fin n) (Fin n) ℝ) = 0 := by
+    ext p q
+    have hp : p.1 = p.2 := Fin.ext (by omega)
+    simp only [piMatrix_one, Matrix.sub_apply, Matrix.one_apply, diagSelectMatrix_apply, hp,
+      and_true, Matrix.zero_apply]
+    split_ifs <;> norm_num
+  rw [hPi, norm_zero]
+
 /-- Sharpness of the spectral bound of Theorem 1 at $C = I_n$ (lines 628, 854–859):
-for $n \ge 2$ and $0 \le 1 + \kappa$,
-$\|V_\gamma(I_n)\|_2 = (1 + \kappa)\|\Pi_{I_n}\|_2^2 = 1 + \kappa$. -/
-theorem l2_opNorm_avarGft_one_eq_bound {n : ℕ} (hn : 2 ≤ n) {κ : ℝ} (hκ : 0 ≤ 1 + κ) :
+for all $n \in \mathbb{N}$ and $0 \le 1 + \kappa$,
+$\|V_\gamma(I_n)\|_2 = (1 + \kappa)\|\Pi_{I_n}\|_2^2$. -/
+theorem l2_opNorm_avarGft_one_eq_bound (n : ℕ) {κ : ℝ} (hκ : 0 ≤ 1 + κ) :
     ‖avarGft (1 : Matrix (Fin n) (Fin n) ℝ) κ‖ =
       (1 + κ) * ‖piMatrix (1 : Matrix (Fin n) (Fin n) ℝ)‖ ^ 2 := by
-  have hne : Nonempty (StrictLowerTri n) := nonempty_strictLowerTri_iff.mpr hn
-  obtain ⟨p₀⟩ := hne
-  have h1 : ‖(1 : Matrix (StrictLowerTri n) (StrictLowerTri n) ℝ)‖ = 1 := by
-    refine le_antisymm Matrix.l2_opNorm_one_le ?_
-    simpa using
-      Matrix.norm_apply_le_l2_opNorm (1 : Matrix (StrictLowerTri n) (StrictLowerTri n) ℝ) p₀ p₀
-  rw [avarGft_one, norm_smul, Real.norm_of_nonneg hκ, h1, l2_opNorm_piMatrix_one hn, one_pow]
+  by_cases hn : 2 ≤ n
+  · have hne : Nonempty (StrictLowerTri n) := nonempty_strictLowerTri_iff.mpr hn
+    obtain ⟨p₀⟩ := hne
+    have h1 : ‖(1 : Matrix (StrictLowerTri n) (StrictLowerTri n) ℝ)‖ = 1 := by
+      refine le_antisymm Matrix.l2_opNorm_one_le ?_
+      simpa using
+        Matrix.norm_apply_le_l2_opNorm (1 : Matrix (StrictLowerTri n) (StrictLowerTri n) ℝ) p₀ p₀
+    rw [avarGft_one, norm_smul, Real.norm_of_nonneg hκ, h1, l2_opNorm_piMatrix_one hn, one_pow]
+  · have hlt : n < 2 := by omega
+    have hempty : IsEmpty (StrictLowerTri n) := by
+      rw [← not_nonempty_iff, nonempty_strictLowerTri_iff]
+      exact hn
+    have hAvar : avarGft (1 : Matrix (Fin n) (Fin n) ℝ) κ = 0 := Subsingleton.elim _ _
+    rw [hAvar, norm_zero, l2_opNorm_piMatrix_one_of_lt_two hlt, zero_pow two_ne_zero, mul_zero]
+
+/-- Exact value $\|V_\gamma(I_n)\|_2 = 1 + \kappa$ for $n \ge 2$ and $0 \le 1 + \kappa$
+(Theorem 1, lines 854–859). -/
+theorem l2_opNorm_avarGft_one_eq {n : ℕ} (hn : 2 ≤ n) {κ : ℝ} (hκ : 0 ≤ 1 + κ) :
+    ‖avarGft (1 : Matrix (Fin n) (Fin n) ℝ) κ‖ = 1 + κ := by
+  rw [l2_opNorm_avarGft_one_eq_bound n hκ, l2_opNorm_piMatrix_one hn, one_pow, mul_one]
 
 end Papers.arxiv_2606_13864

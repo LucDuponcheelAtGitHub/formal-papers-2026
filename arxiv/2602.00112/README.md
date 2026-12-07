@@ -1,5 +1,7 @@
 # Torse-forming vector field with certain deformations (`arXiv:2602.00112v1`)
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of *Torse-forming vector field with certain deformations* (`arXiv:2602.00112v1`) by Beldjilali Gherici, Benaoumeur Bayour, and Habib Bouzir, verified under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`).
 
 ## Source & Attribution

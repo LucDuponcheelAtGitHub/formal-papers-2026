@@ -1,5 +1,7 @@
 # Exposing Diversity Bias in Deep Generative Models (`arXiv:2602.14682v1`)
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of the mathematical definitions, propositions, theorems, and algorithmic invariants in Farzan Farnia, Mohammad Jalali, and Azim Ospanov, *"Exposing Diversity Bias in Deep Generative Models: Statistical Origins and Correction of Diversity Error"* (`arXiv:2602.14682v1`).
 
 ## Formalization Notes

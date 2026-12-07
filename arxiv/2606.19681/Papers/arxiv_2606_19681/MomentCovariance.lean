@@ -53,11 +53,10 @@ semidefiniteness, and Itô covariance identification.
 ## Source correspondence
 
 - `moment_based_eulerian_vftle.tex`, Section 3.1
-  (`\label{sec:proposed}`, `\label{eq:small_noise_expansion}`, `\label{eq:linearized_eta}`,
-  `\label{eq:cov_ode}`, `\label{eq:cov_representation}`, lines 240–303).
+  (Eqs. (3.1), (3.2), (3.3), and (3.4), lines 240–303).
 -/
 
-@[expose] public section
+public section
 
 open Filter Function MeasureTheory Metric ProbabilityTheory Set TauCeti TauCeti.Probability Topology
 open scoped ComplexOrder InnerProductSpace Interval Matrix MatrixOrder
@@ -96,6 +95,7 @@ private lemma integral_Ioc_nnvolume_eq_intervalIntegral {f : ℝ≥0 → ℝ} (t
 
 /-- Clamped linearized drift `(τ, y) ↦ A(τ) y` along the deterministic trajectory starting from
 `(t₀, x₀)` on `[a, b]`. -/
+@[expose]
 noncomputable def linearizedDrift
     (u : EuclideanSpace ℝ (Fin d) → ℝ → EuclideanSpace ℝ (Fin d))
     (a b : ℝ) (hab : a ≤ b) (t₀ : ℝ) (x₀ : EuclideanSpace ℝ (Fin d))
@@ -122,6 +122,7 @@ theorem linearizedDrift_apply
 
 /-- Clamped state-independent diffusion `(τ, _) ↦ B(x(projIcc τ), projIcc τ)` along the
 deterministic trajectory starting from `(t₀, x₀)` on `[a, b]`. -/
+@[expose]
 noncomputable def linearizedDiff
     (u : EuclideanSpace ℝ (Fin d) → ℝ → EuclideanSpace ℝ (Fin d))
     (B : EuclideanSpace ℝ (Fin d) → ℝ → Matrix (Fin d) (Fin m) ℝ)
@@ -148,7 +149,8 @@ theorem linearizedDiff_apply
       B (detFlow u a b t₀ x₀ (Set.projIcc a b hab τ)) (Set.projIcc a b hab τ) i k := rfl
 
 /-- Leading-order stochastic displacement `η` solving `dη_t = A(t) η_t dt + B(x(t), t) dW_t` with
-zero initial perturbation `η_0 = 0` (`\label{eq:linearized_eta}`). -/
+zero initial perturbation `η_0 = 0` (Eq. (3.2)). -/
+@[expose]
 def IsLinearizedDisplacement {Ω : Type*} {mΩ : MeasurableSpace Ω}
     (ℱ : Filtration ℝ≥0 mΩ) (W : Fin m → ℝ≥0 → Ω → ℝ) (P : Measure Ω)
     (hW : IsFilteredIndepPreBrownian ℱ W P)
@@ -341,7 +343,7 @@ theorem integral_linearizedDisplacement_eq_zero {Ω : Type*} {mΩ : MeasurableSp
 
 /-- Solution predicate for the characteristic matrix Lyapunov covariance ODE
 `dC/dt = A(t) C(t) + C(t) A(t)ᵀ + D(x(t), t)` on `(a, b)` with `C(t₀) = C₀`
-(`\label{eq:cov_ode}`, Remark lines 288–299). -/
+(Eq. (3.3), Remark 3.1, lines 288–299). -/
 structure IsCharacteristicCovSolution
     (u : EuclideanSpace ℝ (Fin d) → ℝ → EuclideanSpace ℝ (Fin d))
     (B : EuclideanSpace ℝ (Fin d) → ℝ → Matrix (Fin d) (Fin m) ℝ)
@@ -359,7 +361,8 @@ structure IsCharacteristicCovSolution
 
 /-- Duhamel / fundamental-matrix representation of the characteristic covariance matrix
 `C(t; x₀) = F(t, t₀) C₀ F(t, t₀)ᵀ + ∫_{t₀}^t F(t, s) D(x(s), s) F(t, s)ᵀ ds`
-(`\label{eq:cov_representation}`, Remark lines 288–299). -/
+(Eq. (3.4), Remark 3.1, lines 288–299). -/
+@[expose]
 noncomputable def charCovSol
     (u : EuclideanSpace ℝ (Fin d) → ℝ → EuclideanSpace ℝ (Fin d))
     (B : EuclideanSpace ℝ (Fin d) → ℝ → Matrix (Fin d) (Fin m) ℝ)
@@ -504,7 +507,7 @@ theorem charCovSol_init (B : EuclideanSpace ℝ (Fin d) → ℝ → Matrix (Fin 
     add_zero]
 
 /-- **Duhamel representation solves the characteristic covariance ODE**: `charCovSol` satisfies
-`IsCharacteristicCovSolution` on `[a, b]` (`\label{eq:cov_representation}`). -/
+`IsCharacteristicCovSolution` on `[a, b]` (Eq. (3.4)). -/
 theorem isCharacteristicCovSolution_charCovSol
     (hB_cont : ContinuousOn (uncurry B) (univ ×ˢ Icc a b))
     (C₀ : Matrix (Fin d) (Fin d) ℝ) (x₀ : EuclideanSpace ℝ (Fin d)) :
@@ -673,9 +676,8 @@ private lemma continuousOn_secondMoment_linearized {Ω : Type*} {mΩ : Measurabl
       (le_csSup (isCompact_Icc.image hωX.abs).bddAbove ⟨0, ⟨le_rfl, zero_le⟩, rfl⟩))
 
 /-- **Itô covariance identification for the linearized displacement** (Section 3.1,
-`\label{eq:cov_ode}`, `\label{eq:cov_representation}`): for any `IsLinearizedDisplacement` `η` on
-`[0, b]`, its arrival covariance matrix `TauCeti.covMatrix (P.map (η T))` (`(T : ℝ) ≤ b`) equals
-`charCovSol u B 0 b hb 0 0 x₀ T`. -/
+Eqs. (3.3)–(3.4)): for any `IsLinearizedDisplacement` `η` on `[0, b]`, its arrival covariance matrix
+`TauCeti.covMatrix (P.map (η T))` (`(T : ℝ) ≤ b`) equals `charCovSol u B 0 b hb 0 0 x₀ T`. -/
 theorem covMatrix_linearizedDisplacement_eq_charCovSol {Ω : Type*} {mΩ : MeasurableSpace Ω}
     {ℱ : Filtration ℝ≥0 mΩ} {W : Fin m → ℝ≥0 → Ω → ℝ} {P : Measure Ω}
     {hW : IsFilteredIndepPreBrownian ℱ W P}

@@ -1,7 +1,7 @@
 module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Alexander Demin and Fabrice Rouillier,
-   "Fast Rational Univariate Representation via Gaussian Elimination", arXiv:2607.06397 (v1),
+   "Fast Rational Univariate Representation via Gaussian Elimination", arXiv:2607.06397 (v2),
    https://arxiv.org/abs/2607.06397. Original paper copyright (c) 2026 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -22,7 +22,7 @@ This module connects the linear-algebraic Krylov / echelon-reuse outputs of Algo
 (`Papers.arxiv_2607_06397.MinPolyAndBivariate` and `BivariateEchelon`) with the extended ideal
 and bivariate elimination shape-position criterion (`Papers.arxiv_2607_06397.ExtendedIdeal`),
 formalizing Algorithm 1 (Steps 4–8, lines 174–217) of Demin and Rouillier,
-*Fast Rational Univariate Representation via Gaussian Elimination* (`arXiv:2607.06397v1`), in
+*Fast Rational Univariate Representation via Gaussian Elimination* (`arXiv:2607.06397v2`), in
 the shape-position-of-$I_T$ regime (`hCoord : ∀ i, alg2ReducedVec ... (X i) = 0`), under
 standard Lean axioms. This regime covers all radical ideals with a separating linear form (where
 $I_T$ is radical and in shape position) as well as shape-position non-radical ideals, whereas the

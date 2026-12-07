@@ -2,7 +2,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Jens Scholten,
    "Long Time Behaviour of the Two-Component Becker--Döring System",
-   arXiv:2609.29891 (v1), https://arxiv.org/abs/2609.29891v1.
+   arXiv:2609.29891 (v2), https://arxiv.org/abs/2609.29891v2.
    Original paper copyright (c) 2026 Jens Scholten, licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see Section 5 of https://creativecommons.org/licenses/by/4.0/legalcode).
@@ -51,7 +51,7 @@ Lean axioms.
 * Free energy $V(c)$, equilibria $\bar{c}^{z,w}$, region of existence $\mathcal{E}$, and relative
   entropy $H[c \mid \bar{c}^{z,w}]$: `Introduction.tex` §1.3–1.4,
   `definitions/regionOfExistence.tex`, `definitions/relativeEntropy.tex`.
-* Steady-state selection (`steadyStateLimit`, Theorem 1.5, \eqref{steadyStateLimitEq}):
+* Steady-state selection (`steadyStateLimit`, Theorem 1.5, Equation `(1.10)`):
   `Introduction.tex` lines 111–116.
 
 ## Formalization Notes
@@ -59,7 +59,7 @@ Lean axioms.
 None.
 -/
 
-@[expose] public section
+public section
 
 open scoped ENNReal
 open Filter Topology

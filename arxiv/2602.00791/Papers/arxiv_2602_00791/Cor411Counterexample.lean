@@ -26,8 +26,8 @@ lower bound rather than `O(ς_0^(0) / (K + 1))`.
 
 ## Main declarations
 
-* `cor411_S`: horizon- and initialization-indexed `SpodGTProcess` family on `homQuadLoss` and
-  `finTwoSymmMixingGraph` with `η_K = cor411_c0 / √(K + 1)` and `x₀(R) = ![R • e₀, -R • e₀]`.
+* `cor411S`: horizon- and initialization-indexed `SpodGTProcess` family on `homQuadLoss` and
+  `finTwoSymmMixingGraph` with `η_K = cor411C0 / √(K + 1)` and `x₀(R) = ![R • e₀, -R • e₀]`.
 * `corollary411_modelConsensus_rate_counterexample`: proves both the quantitative lower bound
   `(ρ̂_{0,A} / 32) ς_0^(0) / √(K + 1) ≤ (1 / (K + 1)) ∑_{r=0}^K E[‖∇F(x̄^(r))‖²]` for all `K ≥ 63`
   and the impossibility of initialization-independent constants satisfying `Eq. (19)` without the
@@ -40,7 +40,7 @@ Counterexample to `example_paper.tex` (`Corollary 4.11`,
 term of `Lemma C.3` (`README.md#formalization-notes` Item #5).
 -/
 
-@[expose] public section
+public section
 
 open Filter MeasureTheory ProbabilityTheory
 open scoped Matrix NNReal RealInnerProductSpace Topology
@@ -53,41 +53,41 @@ section ErratumCor411
 
 /-- Link communication probability `1 - 10⁻⁸` used in
 `corollary411_modelConsensus_rate_counterexample`. -/
-def cor411_q : ℝ := 1 - 1 / (10 : ℝ) ^ 8
+def cor411Q : ℝ := 1 - 1 / (10 : ℝ) ^ 8
 
-/-- Link communication probability matrix `fun _ _ ↦ cor411_q`. -/
-def cor411_pHat : Fin 2 → Fin 2 → ℝ := fun _ _ ↦ cor411_q
+/-- Link communication probability matrix `fun _ _ ↦ cor411Q`. -/
+def cor411PHat : Fin 2 → Fin 2 → ℝ := fun _ _ ↦ cor411Q
 
-lemma cor411_pHat_pos (i j : Fin 2) : 0 < cor411_pHat i j := by norm_num [cor411_pHat, cor411_q]
-lemma cor411_pHat_le (i j : Fin 2) : cor411_pHat i j ≤ 1 := by norm_num [cor411_pHat, cor411_q]
+lemma cor411_pHat_pos (i j : Fin 2) : 0 < cor411PHat i j := by norm_num [cor411PHat, cor411Q]
+lemma cor411_pHat_le (i j : Fin 2) : cor411PHat i j ≤ 1 := by norm_num [cor411PHat, cor411Q]
 
 /-- Reference `SpodGTProcess` on `homQuadLoss` and `finTwoSymmMixingGraph` used to read off the
 `η`/`x₀`-independent step-size ceiling `lrBoundLossSharp`. -/
-def cor411_S0 : SpodGTProcess homQuadLoss finTwoSymmMixingGraph
-    (prodMeasure lemmaC2_p lemmaC2_p_pos lemmaC2_p_le cor411_pHat cor411_pHat_pos
+def cor411S0 : SpodGTProcess homQuadLoss finTwoSymmMixingGraph
+    (prodMeasure lemmaC2P lemmaC2_p_pos lemmaC2_p_le cor411PHat cor411_pHat_pos
       cor411_pHat_le) :=
   mkInfinitePiSpodGTProcess homQuadLoss finTwoSymmMixingGraph ![1, 1] ![1, 1]
     (fun i ↦ by fin_cases i <;> norm_num) (fun i ↦ by fin_cases i <;> norm_num)
     (fun i ↦ by fin_cases i <;> norm_num) ![1, 1] ![1, 1]
     (fun i ↦ by fin_cases i <;> norm_num) (fun i ↦ by fin_cases i <;> norm_num)
-    lemmaC2_p lemmaC2_p_pos lemmaC2_p_le cor411_pHat cor411_pHat_pos cor411_pHat_le
+    lemmaC2P lemmaC2_p_pos lemmaC2_p_le cor411PHat cor411_pHat_pos cor411_pHat_le
     (fun _ _ ↦ 0) (fun _ _ ↦ le_rfl) (fun _ ↦ 0) ![0, 0] e0Vec
     (fun i ↦ by fin_cases i <;> norm_num)
 
 private lemma cor411_rates {Ω : Type*} [MeasurableSpace Ω] {μ : Measure Ω}
     (S : SpodGTProcess homQuadLoss finTwoSymmMixingGraph μ)
-    (hpH : S.pHat = cor411_pHat) (hp : S.p = lemmaC2_p)
+    (hpH : S.pHat = cor411PHat) (hp : S.p = lemmaC2P)
     (hB : S.B = ![1, 1]) (hD : S.D = ![1, 1]) :
     let R_A := completeDirectedRouting finTwoSymmMixingGraph_A_pos
     let R_B := completeDirectedRouting finTwoSymmMixingGraph_B_pos
     phiHat S = ![(1 / 2 : ℝ), 1 / 2] ∧
       piHat S = ![(1 / 2 : ℝ), 1 / 2] ∧
-      rho0A S = cor411_q * (1 - cor411_q) ∧
+      rho0A S = cor411Q * (1 - cor411Q) ∧
       rhoTildeA S R_A < 1 ∧
       rhoTildeB S R_B < 1 ∧
       (∀ i j, rHatSharpB homQuadDiv S (lossGamma1 S R_B 2) 2 ≤ S.pHat i j) := by
   intro R_A R_B
-  have hq_ij : ∀ i j, S.pHat i j = cor411_q := fun i j ↦ by rw [hpH]; rfl
+  have hq_ij : ∀ i j, S.pHat i j = cor411Q := fun i j ↦ by rw [hpH]; rfl
   obtain ⟨hphi, hpi⟩ := finTwoSymmMixingGraph_statVecs S (by rw [hq_ij 0 1, hq_ij 1 0])
   have hhalf_eq : (![(1 / 2 : ℝ), 1 / 2]) = fun _ : Fin 2 ↦ (1 / 2 : ℝ) := by
     ext i; fin_cases i <;> rfl
@@ -100,7 +100,7 @@ private lemma cor411_rates {Ω : Type*} [MeasurableSpace Ω] {μ : Measure Ω}
   have hD_B := completeDirectedRouting_maxLength le_rfl finTwoSymmMixingGraph_B_pos
   have hK_B := completeDirectedRouting_maxEdgeUtility le_rfl finTwoSymmMixingGraph_B_pos
   have hrow_eq : expectedRowMatrix finTwoSymmMixingGraph S.pHat =
-      Matrix.of ![![1 - cor411_q / 2, cor411_q / 2], ![cor411_q / 2, 1 - cor411_q / 2]] := by
+      Matrix.of ![![1 - cor411Q / 2, cor411Q / 2], ![cor411Q / 2, 1 - cor411Q / 2]] := by
     have hA : finTwoSymmMixingGraph.A = Matrix.of ![![(1 / 2 : ℝ), 1 / 2], ![1 / 2, 1 / 2]] := rfl
     ext i j; by_cases hij : i = j
     · subst hij; rw [expectedRowMatrix_apply_self]
@@ -109,7 +109,7 @@ private lemma cor411_rates {Ω : Type*} [MeasurableSpace Ω] {μ : Measure Ω}
     · rw [expectedRowMatrix_apply_ne _ _ hij, hq_ij, hA]
       fin_cases i <;> fin_cases j <;> simp_all <;> ring
   have hcol_eq : expectedColMatrix finTwoSymmMixingGraph S.pHat =
-      Matrix.of ![![1 - cor411_q / 2, cor411_q / 2], ![cor411_q / 2, 1 - cor411_q / 2]] := by
+      Matrix.of ![![1 - cor411Q / 2, cor411Q / 2], ![cor411Q / 2, 1 - cor411Q / 2]] := by
     have hBm : finTwoSymmMixingGraph.B = Matrix.of ![![(1 / 2 : ℝ), 1 / 2], ![1 / 2, 1 / 2]] := rfl
     ext i j; by_cases hij : i = j
     · subst hij; rw [expectedColMatrix_apply_self]
@@ -118,48 +118,48 @@ private lemma cor411_rates {Ω : Type*} [MeasurableSpace Ω] {μ : Measure Ω}
     · rw [expectedColMatrix_apply_ne _ _ hij, hq_ij, hBm]
       fin_cases i <;> fin_cases j <;> simp_all <;> ring
   have hlpe : Matrix.leastPosEntry
-      (Matrix.of ![![1 - cor411_q / 2, cor411_q / 2], ![cor411_q / 2, 1 - cor411_q / 2]]) =
-      cor411_q / 2 := by
-    refine le_antisymm (Matrix.leastPosEntry_le (i := 0) (j := 1) (by norm_num [cor411_q]))
-      (Matrix.le_leastPosEntry_of_pos ⟨0, 1, by norm_num [cor411_q]⟩ fun i j _ ↦ by
-        fin_cases i <;> fin_cases j <;> norm_num [cor411_q])
-  have hrA : rhoHatA S R_A = 1 - cor411_q ^ 2 / 2 := by
+      (Matrix.of ![![1 - cor411Q / 2, cor411Q / 2], ![cor411Q / 2, 1 - cor411Q / 2]]) =
+      cor411Q / 2 := by
+    refine le_antisymm (Matrix.leastPosEntry_le (i := 0) (j := 1) (by norm_num [cor411Q]))
+      (Matrix.le_leastPosEntry_of_pos ⟨0, 1, by norm_num [cor411Q]⟩ fun i j _ ↦ by
+        fin_cases i <;> fin_cases j <;> norm_num [cor411Q])
+  have hrA : rhoHatA S R_A = 1 - cor411Q ^ 2 / 2 := by
     change 1 - Matrix.minVecEntry (phiHat S) *
         (Matrix.leastPosEntry (expectedRowMatrix finTwoSymmMixingGraph S.pHat)) ^ 2 /
         ((Matrix.maxVecEntry (phiHat S)) ^ 2 * R_A.maxLength * Matrix.maxEdgeUtility R_A) = _
     rw [hphi, hmin, hmax, hrow_eq, hlpe, hD_A, hK_A]; norm_num; ring
-  have hrB : rhoHatB S R_B = 1 - cor411_q ^ 2 / 2 := by
+  have hrB : rhoHatB S R_B = 1 - cor411Q ^ 2 / 2 := by
     change 1 - (Matrix.minVecEntry (piHat S)) ^ 2 *
         (Matrix.leastPosEntry (expectedColMatrix finTwoSymmMixingGraph S.pHat)) ^ 2 /
         ((Matrix.maxVecEntry (piHat S)) ^ 3 * R_B.maxLength * Matrix.maxEdgeUtility R_B) = _
     rw [hpi, hmin, hmax, hcol_eq, hlpe, hD_B, hK_B]; norm_num; ring
   have hsup : (Finset.univ.sup' Finset.univ_nonempty fun e : Fin 2 × Fin 2 ↦
       finTwoSymmMixingGraph.A e.1 e.2 ^ 2 * S.pHat e.1 e.2 * (1 - S.pHat e.1 e.2)) =
-      (1 / 4 : ℝ) * cor411_q * (1 - cor411_q) := by
+      (1 / 4 : ℝ) * cor411Q * (1 - cor411Q) := by
     have hAm : finTwoSymmMixingGraph.A = Matrix.of ![![(1 / 2 : ℝ), 1 / 2], ![1 / 2, 1 / 2]] := rfl
     refine le_antisymm (Finset.sup'_le _ _ fun ⟨a, b⟩ _ ↦ by
-      rw [hq_ij, hAm]; fin_cases a <;> fin_cases b <;> norm_num [cor411_q]) ?_
-    have h00 : (1 / 4 : ℝ) * cor411_q * (1 - cor411_q) =
+      rw [hq_ij, hAm]; fin_cases a <;> fin_cases b <;> norm_num [cor411Q]) ?_
+    have h00 : (1 / 4 : ℝ) * cor411Q * (1 - cor411Q) =
         finTwoSymmMixingGraph.A 0 0 ^ 2 * S.pHat 0 0 * (1 - S.pHat 0 0) := by
-      rw [hq_ij 0 0, hAm]; norm_num [cor411_q]
+      rw [hq_ij 0 0, hAm]; norm_num [cor411Q]
     exact h00.trans_le (Finset.le_sup' (f := fun e : Fin 2 × Fin 2 ↦
       finTwoSymmMixingGraph.A e.1 e.2 ^ 2 * S.pHat e.1 e.2 * (1 - S.pHat e.1 e.2))
       (Finset.mem_univ ((0, 0) : Fin 2 × Fin 2)))
-  have hr0A : rho0A S = cor411_q * (1 - cor411_q) := by
+  have hr0A : rho0A S = cor411Q * (1 - cor411Q) := by
     change 4 * ((2 : ℝ) - 1) * (Matrix.maxVecEntry (phiHat S) / Matrix.minVecEntry (phiHat S)) *
         (Finset.univ.sup' Finset.univ_nonempty fun e : Fin 2 × Fin 2 ↦
           finTwoSymmMixingGraph.A e.1 e.2 ^ 2 * S.pHat e.1 e.2 * (1 - S.pHat e.1 e.2)) = _
     rw [hphi, hmin, hmax, hsup]; ring
-  have hr0B : rho0B S = (1 / 2 : ℝ) * cor411_q * (1 - cor411_q) := by
+  have hr0B : rho0B S = (1 / 2 : ℝ) * cor411Q * (1 - cor411Q) := by
     change 2 * ((2 : ℝ) - 1) * (Matrix.maxVecEntry (piHat S) / Matrix.minVecEntry (piHat S)) *
         (Finset.univ.sup' Finset.univ_nonempty fun e : Fin 2 × Fin 2 ↦
           finTwoSymmMixingGraph.B e.1 e.2 ^ 2 * S.pHat e.1 e.2 * (1 - S.pHat e.1 e.2)) = _
     have hBA : finTwoSymmMixingGraph.B = finTwoSymmMixingGraph.A := rfl
     rw [hpi, hmin, hmax, hBA, hsup]; ring
   have hrtA : rhoTildeA S R_A < 1 := by
-    rw [rhoTildeA_def, hrA, hr0A]; norm_num [cor411_q]
+    rw [rhoTildeA_def, hrA, hr0A]; norm_num [cor411Q]
   have hrtB_le : rhoTildeB S R_B ≤ 3 / 5 := by
-    rw [rhoTildeB_def, hrB, hr0B]; norm_num [cor411_q]
+    rw [rhoTildeB_def, hrB, hr0B]; norm_num [cor411Q]
   have hrtB : rhoTildeB S R_B < 1 := hrtB_le.trans_lt (by norm_num)
   have hrHatS : ∀ i j, rHatSharpB homQuadDiv S (lossGamma1 S R_B 2) 2 ≤ S.pHat i j := by
     intro i j
@@ -220,38 +220,38 @@ private lemma cor411_rates {Ω : Type*} [MeasurableSpace Ω] {μ : Measure Ω}
               ((1 / 4 * (1 / 2)) / (1 / 2 * (1 / 2))) := by
             gcongr
     have hsq_le : Real.sqrt (max 0 (1 - tauHatSharpB homQuadDiv S (lossGamma1 S R_B 2) 2)) ≤
-        2 * cor411_q - 1 := by
-      refine Real.sqrt_le_iff.mpr ⟨by norm_num [cor411_q], max_le (by norm_num [cor411_q]) ?_⟩
-      linarith [show 1 - (1 / (10 : ℝ) ^ 6) ≤ (2 * cor411_q - 1) ^ 2 by norm_num [cor411_q]]
+        2 * cor411Q - 1 := by
+      refine Real.sqrt_le_iff.mpr ⟨by norm_num [cor411Q], max_le (by norm_num [cor411Q]) ?_⟩
+      linarith [show 1 - (1 / (10 : ℝ) ^ 6) ≤ (2 * cor411Q - 1) ^ 2 by norm_num [cor411Q]]
     linarith
   exact ⟨hphi, hpi, hr0A, hrtA, hrtB, hrHatS⟩
 
 /-- Step-size numerator `c₀ = min(1/4, lrBoundLossSharp / 2) > 0` for the `Corollary 4.11`
 counterexample schedule `η_K = c₀ / √(K + 1)`. -/
-def cor411_c0 : ℝ :=
+def cor411C0 : ℝ :=
   min (1 / 4)
-    (lrBoundLossSharp homQuadDiv cor411_S0
+    (lrBoundLossSharp homQuadDiv cor411S0
       (completeDirectedRouting finTwoSymmMixingGraph_A_pos)
       (completeDirectedRouting finTwoSymmMixingGraph_B_pos) 2 2 / 2)
 
-lemma cor411_c0_pos : 0 < cor411_c0 := by
-  obtain ⟨_, _, _, hrtA, hrtB, _⟩ := cor411_rates cor411_S0 rfl rfl rfl rfl
+lemma cor411_c0_pos : 0 < cor411C0 := by
+  obtain ⟨_, _, _, hrtA, hrtB, _⟩ := cor411_rates cor411S0 rfl rfl rfl rfl
   exact lt_min (by norm_num)
-    (half_pos (lrBoundLossSharp_pos homQuadDiv cor411_S0 _ _ hrtA hrtB one_lt_two one_lt_two))
+    (half_pos (lrBoundLossSharp_pos homQuadDiv cor411S0 _ _ hrtA hrtB one_lt_two one_lt_two))
 
-lemma cor411_c0_le_quarter : cor411_c0 ≤ 1 / 4 := min_le_left _ _
+lemma cor411_c0_le_quarter : cor411C0 ≤ 1 / 4 := min_le_left _ _
 
 /-- Horizon- and initialization-indexed `SpodGTProcess` family on `homQuadLoss` and
-`finTwoSymmMixingGraph` with `η_K = cor411_c0 / √(K + 1)` and `x₀(R) = ![R • e₀, -R • e₀]`. -/
-def cor411_S (K : ℕ) (R : ℝ) : SpodGTProcess homQuadLoss finTwoSymmMixingGraph
-    (prodMeasure lemmaC2_p lemmaC2_p_pos lemmaC2_p_le cor411_pHat cor411_pHat_pos
+`finTwoSymmMixingGraph` with `η_K = cor411C0 / √(K + 1)` and `x₀(R) = ![R • e₀, -R • e₀]`. -/
+def cor411S (K : ℕ) (R : ℝ) : SpodGTProcess homQuadLoss finTwoSymmMixingGraph
+    (prodMeasure lemmaC2P lemmaC2_p_pos lemmaC2_p_le cor411PHat cor411_pHat_pos
       cor411_pHat_le) :=
   mkInfinitePiSpodGTProcess homQuadLoss finTwoSymmMixingGraph ![1, 1] ![1, 1]
     (fun i ↦ by fin_cases i <;> norm_num) (fun i ↦ by fin_cases i <;> norm_num)
     (fun i ↦ by fin_cases i <;> norm_num) ![1, 1] ![1, 1]
     (fun i ↦ by fin_cases i <;> norm_num) (fun i ↦ by fin_cases i <;> norm_num)
-    lemmaC2_p lemmaC2_p_pos lemmaC2_p_le cor411_pHat cor411_pHat_pos cor411_pHat_le
-    (fun _ _ ↦ cor411_c0 / Real.sqrt ((K : ℝ) + 1))
+    lemmaC2P lemmaC2_p_pos lemmaC2_p_le cor411PHat cor411_pHat_pos cor411_pHat_le
+    (fun _ _ ↦ cor411C0 / Real.sqrt ((K : ℝ) + 1))
     (fun _ _ ↦ div_nonneg cor411_c0_pos.le (Real.sqrt_nonneg _))
     ![R • e0Vec, -(R • e0Vec)] ![0, 0] e0Vec
     (fun i ↦ by fin_cases i <;> norm_num)
@@ -269,13 +269,13 @@ private lemma one_sub_nsmul_le_pow {x : ℝ} (hx1 : x ≤ 1) (n : ℕ) :
       _ = (1 - x) ^ (n + 1) := (pow_succ _ _).symm
 
 private lemma cor411_xBar_step_norm_sq (K : ℕ) (R : ℝ) (r : ℕ) :
-    let μ := prodMeasure lemmaC2_p lemmaC2_p_pos lemmaC2_p_le cor411_pHat cor411_pHat_pos
+    let μ := prodMeasure lemmaC2P lemmaC2_p_pos lemmaC2_p_le cor411PHat cor411_pHat_pos
       cor411_pHat_le
-    let S := cor411_S K R
-    let ηK := cor411_c0 / Real.sqrt ((K : ℝ) + 1)
+    let S := cor411S K R
+    let ηK := cor411C0 / Real.sqrt ((K : ℝ) + 1)
     ∫ ω, ‖xBar S (r + 1) ω‖ ^ 2 ∂μ =
       (1 - ηK) ^ 2 * ∫ ω, ‖xBar S r ω‖ ^ 2 ∂μ +
-        ∑ e : Fin 2 × Fin 2, cor411_q * (1 - cor411_q) *
+        ∑ e : Fin 2 × Fin 2, cor411Q * (1 - cor411Q) *
           ∫ ω, ‖(if e.1 = e.2 then (0 : EuclideanSpace ℝ (Fin 1))
             else (1 / 4 : ℝ) • (S.X r ω e.2 - S.X r ω e.1))‖ ^ 2 ∂μ := by
   intro μ S ηK
@@ -350,10 +350,10 @@ private lemma cor411_xBar_step_norm_sq (K : ℕ) (R : ℝ) (r : ℕ) :
       ((vHat_stronglyMeasurable S r e.1 e.2).sub stronglyMeasurable_const).aestronglyMeasurable
       (Eventually.of_forall fun ω ↦ by
         have hb := process_vHat_bdd S (k := r) (ω := ω) (i := e.1) (j := e.2)
-        have hp : S.pHat e.1 e.2 = cor411_q := rfl
-        have hv : |S.vHat r ω e.1 e.2 - cor411_q| ≤ 1 :=
-          abs_le.mpr ⟨by norm_num [cor411_q]; linarith [hb.1],
-            by norm_num [cor411_q]; linarith [hb.2]⟩
+        have hp : S.pHat e.1 e.2 = cor411Q := rfl
+        have hv : |S.vHat r ω e.1 e.2 - cor411Q| ≤ 1 :=
+          abs_le.mpr ⟨by norm_num [cor411Q]; linarith [hb.1],
+            by norm_num [cor411Q]; linarith [hb.2]⟩
         simpa only [Real.norm_eq_abs, hp] using hv)
   have hquad_int : ∀ e₁ e₂ : Fin 2 × Fin 2,
       Integrable (fun ω ↦
@@ -366,16 +366,16 @@ private lemma cor411_xBar_step_norm_sq (K : ℕ) (R : ℝ) (r : ℕ) :
       (Eventually.of_forall fun ω ↦ by
         have hb1 := process_vHat_bdd S (k := r) (ω := ω) (i := e₁.1) (j := e₁.2)
         have hb2 := process_vHat_bdd S (k := r) (ω := ω) (i := e₂.1) (j := e₂.2)
-        have hp1 : S.pHat e₁.1 e₁.2 = cor411_q := rfl
-        have hp2 : S.pHat e₂.1 e₂.2 = cor411_q := rfl
+        have hp1 : S.pHat e₁.1 e₁.2 = cor411Q := rfl
+        have hp2 : S.pHat e₂.1 e₂.2 = cor411Q := rfl
         have hv1 : |S.vHat r ω e₁.1 e₁.2 - S.pHat e₁.1 e₁.2| ≤ 1 := by
           rw [hp1]
-          exact abs_le.mpr ⟨by norm_num [cor411_q]; linarith [hb1.1],
-            by norm_num [cor411_q]; linarith [hb1.2]⟩
+          exact abs_le.mpr ⟨by norm_num [cor411Q]; linarith [hb1.1],
+            by norm_num [cor411Q]; linarith [hb1.2]⟩
         have hv2 : |S.vHat r ω e₂.1 e₂.2 - S.pHat e₂.1 e₂.2| ≤ 1 := by
           rw [hp2]
-          exact abs_le.mpr ⟨by norm_num [cor411_q]; linarith [hb2.1],
-            by norm_num [cor411_q]; linarith [hb2.2]⟩
+          exact abs_le.mpr ⟨by norm_num [cor411Q]; linarith [hb2.1],
+            by norm_num [cor411Q]; linarith [hb2.2]⟩
         simpa only [Real.norm_eq_abs, abs_mul] using
           (mul_le_mul hv1 hv2 (abs_nonneg _) zero_le_one).trans_eq (one_mul 1))
   have hu_int : Integrable (fun ω ↦ ‖u ω‖ ^ 2) μ := hu_mem.integrable_norm_pow two_ne_zero
@@ -436,7 +436,7 @@ private lemma cor411_xBar_step_norm_sq (K : ℕ) (R : ℝ) (r : ℕ) :
     integral_finsetSum _ fun e₁ _ ↦ integrable_finsetSum _ fun e₂ _ ↦ hquad_int e₁ e₂]
   have hu_eq : ∫ ω, ‖u ω‖ ^ 2 ∂μ = (1 - ηK) ^ 2 * ∫ ω, ‖xBar S r ω‖ ^ 2 ∂μ := by
     have hv_ae : ∀ᵐ ω ∂μ, ∀ i : Fin 2, S.v r ω i = 1 :=
-      ae_all_fin2 fun i ↦ vFun_ae_one lemmaC2_p lemmaC2_p_pos lemmaC2_p_le cor411_pHat
+      ae_all_fin2 fun i ↦ vFun_ae_one lemmaC2P lemmaC2_p_pos lemmaC2_p_le cor411PHat
         cor411_pHat_pos cor411_pHat_le r (by fin_cases i <;> rfl)
     have hg_det : ∀ ω i, S.g r ω i = S.X r ω i := fun ω i ↦ by
       change homQuadLoss.gradF i (S.X r ω i) +
@@ -460,7 +460,7 @@ private lemma cor411_xBar_step_norm_sq (K : ℕ) (R : ℝ) (r : ℕ) :
   have hdiag : ∀ e₂ : Fin 2 × Fin 2,
       ∫ ω, ((S.vHat r ω e₁.1 e₁.2 - S.pHat e₁.1 e₁.2) *
         (S.vHat r ω e₂.1 e₂.2 - S.pHat e₂.1 e₂.2)) * ⟪w ω e₁, w ω e₂⟫ ∂μ =
-      if e₂ = e₁ then cor411_q * (1 - cor411_q) * ∫ ω, ‖w ω e₁‖ ^ 2 ∂μ
+      if e₂ = e₁ then cor411Q * (1 - cor411Q) * ∫ ω, ‖w ω e₁‖ ^ 2 ∂μ
       else 0 := fun e₂ ↦ by
     have hfm : Measurable fun v : Fin 2 → Fin 2 → ℝ ↦
         (v e₁.1 e₁.2 - S.pHat e₁.1 e₁.2) * (v e₂.1 e₂.2 - S.pHat e₂.1 e₂.2) :=
@@ -474,7 +474,7 @@ private lemma cor411_xBar_step_norm_sq (K : ℕ) (R : ℝ) (r : ℕ) :
       integral_vHat_sub_mul_vHat_sub S r e₁ e₂]
     by_cases he : e₂ = e₁
     · subst he
-      have hp : S.pHat e₂.1 e₂.2 = cor411_q := rfl
+      have hp : S.pHat e₂.1 e₂.2 = cor411Q := rfl
       simp_rw [ite_true, real_inner_self_eq_norm_sq, hp]
       rfl
     · simp [he, Ne.symm he]
@@ -483,57 +483,57 @@ private lemma cor411_xBar_step_norm_sq (K : ℕ) (R : ℝ) (r : ℕ) :
 
 /-- Counterexample to the verbatim `O(ς_0^(0) / (K + 1))` model-consensus denominator in
 `Corollary 4.11` (`example_paper.tex` `Eq. (19)`, lines 595–601): on `homQuadLoss` and
-`finTwoSymmMixingGraph` with sporadic link probability `cor411_q = 1 - 10⁻⁸` (`ρ̂_{0,A} > 0`),
-coordinated step size `η_K = cor411_c0 / √(K + 1)`, and heterogeneous zero-average client
-initializations `x₀(R) = ![R • e₀, -R • e₀]`, every horizon family `K ↦ cor411_S K R` satisfies
+`finTwoSymmMixingGraph` with sporadic link probability `cor411Q = 1 - 10⁻⁸` (`ρ̂_{0,A} > 0`),
+coordinated step size `η_K = cor411C0 / √(K + 1)`, and heterogeneous zero-average client
+initializations `x₀(R) = ![R • e₀, -R • e₀]`, every horizon family `K ↦ cor411S K R` satisfies
 all hypotheses of `Corollary 4.11` (`corollary_vanishing_schedule`) with `F(x̄_{φ̂}^(0)) - F^* = 0`,
 `ς_0^(0) = R²`, and `ς_1^(0) = 4 R²`, yet for all `K ≥ 63` the Cesàro gradient norm obeys the
 lower bound `(ρ̂_{0,A} / 32) ς_0^(0) / √(K + 1)` — so no problem/graph-only constants
 `(K₀, C_opt, C_model, C_init, C_1, C_2)` can satisfy `Eq. (19)` across initializations `R`
 without the `O(ρ̂_{0,A} ς_0^(0) / √(K + 1))` term. -/
 theorem corollary411_modelConsensus_rate_counterexample :
-    let μ := prodMeasure lemmaC2_p lemmaC2_p_pos lemmaC2_p_le cor411_pHat cor411_pHat_pos
+    let μ := prodMeasure lemmaC2P lemmaC2_p_pos lemmaC2_p_le cor411PHat cor411_pHat_pos
       cor411_pHat_le
     let R_A := completeDirectedRouting finTwoSymmMixingGraph_A_pos
     let R_B := completeDirectedRouting finTwoSymmMixingGraph_B_pos
     BddBelow (Set.range (globalF homQuadLoss)) ∧
-      0 < cor411_c0 ∧
-      0 < rho0A (cor411_S 0 0) ∧
-      rhoTildeA (cor411_S 0 0) R_A < 1 ∧
-      rhoTildeB (cor411_S 0 0) R_B < 1 ∧
+      0 < cor411C0 ∧
+      0 < rho0A (cor411S 0 0) ∧
+      rhoTildeA (cor411S 0 0) R_A < 1 ∧
+      rhoTildeB (cor411S 0 0) R_B < 1 ∧
       (∀ (R : ℝ) (K : ℕ) (i j : Fin 2),
-        rHatSharpB homQuadDiv (cor411_S K R) (lossGamma1 (cor411_S K R) R_B 2)
-          (max 2 (cor411_c0 / cor411_c0 + 1)) ≤ (cor411_S K R).pHat i j) ∧
+        rHatSharpB homQuadDiv (cor411S K R) (lossGamma1 (cor411S K R) R_B 2)
+          (max 2 (cor411C0 / cor411C0 + 1)) ≤ (cor411S K R).pHat i j) ∧
       (∀ (R : ℝ) (K : ℕ) (i : Fin 2),
-        cor411_c0 / Real.sqrt ((K : ℝ) + 1) ≤ (cor411_S K R).η 0 i ∧
-          (cor411_S K R).η 0 i ≤ cor411_c0 / Real.sqrt ((K : ℝ) + 1)) ∧
+        cor411C0 / Real.sqrt ((K : ℝ) + 1) ≤ (cor411S K R).η 0 i ∧
+          (cor411S K R).η 0 i ≤ cor411C0 / Real.sqrt ((K : ℝ) + 1)) ∧
       (∀ R : ℝ,
-        globalF homQuadLoss (weightedAvg (phiHat (cor411_S 0 R)) (cor411_S 0 R).x₀) -
+        globalF homQuadLoss (weightedAvg (phiHat (cor411S 0 R)) (cor411S 0 R).x₀) -
           FStar homQuadLoss = 0) ∧
-      (∀ (R : ℝ) (K : ℕ), consensusErrVec (cor411_S K R) 0 0 = R ^ 2 ∧
-        consensusErrVec (cor411_S K R) 0 1 = 4 * R ^ 2) ∧
+      (∀ (R : ℝ) (K : ℕ), consensusErrVec (cor411S K R) 0 0 = R ^ 2 ∧
+        consensusErrVec (cor411S K R) 0 1 = 4 * R ^ 2) ∧
       (∀ (R : ℝ) {K : ℕ}, 63 ≤ K →
-        (rho0A (cor411_S 0 0) / 32) * consensusErrVec (cor411_S K R) 0 0 /
+        (rho0A (cor411S 0 0) / 32) * consensusErrVec (cor411S K R) 0 0 /
             Real.sqrt ((K : ℝ) + 1) ≤
           ((K : ℝ) + 1)⁻¹ * ∑ r ∈ Finset.range (K + 1),
-            ∫ ω, ‖globalGrad homQuadLoss (xBar (cor411_S K R) r ω)‖ ^ 2 ∂μ) ∧
+            ∫ ω, ‖globalGrad homQuadLoss (xBar (cor411S K R) r ω)‖ ^ 2 ∂μ) ∧
       ¬ ∃ (K₀ : ℕ) (C_opt C_model C_init C_1 C_2 : ℝ),
         ∀ (R : ℝ) (K : ℕ), K ≥ K₀ →
           ((K : ℝ) + 1)⁻¹ * ∑ r ∈ Finset.range (K + 1),
-              ∫ ω, ‖globalGrad homQuadLoss (xBar (cor411_S K R) r ω)‖ ^ 2 ∂μ ≤
+              ∫ ω, ‖globalGrad homQuadLoss (xBar (cor411S K R) r ω)‖ ^ 2 ∂μ ≤
             C_opt * (globalF homQuadLoss
-                (weightedAvg (phiHat (cor411_S 0 R)) (cor411_S 0 R).x₀) - FStar homQuadLoss) /
+                (weightedAvg (phiHat (cor411S 0 R)) (cor411S 0 R).x₀) - FStar homQuadLoss) /
                 Real.sqrt ((K : ℝ) + 1) +
-              C_model * consensusErrVec (cor411_S K R) 0 0 / ((K : ℝ) + 1) +
-              C_init * consensusErrVec (cor411_S K R) 0 1 / ((K : ℝ) + 1) +
-              C_1 * (avgFin (fun i ↦ (cor411_S 0 R).σ₀ i ^ 2 * (cor411_S K R).p i) +
+              C_model * consensusErrVec (cor411S K R) 0 0 / ((K : ℝ) + 1) +
+              C_init * consensusErrVec (cor411S K R) 0 1 / ((K : ℝ) + 1) +
+              C_1 * (avgFin (fun i ↦ (cor411S 0 R).σ₀ i ^ 2 * (cor411S K R).p i) +
                   5 * avgFin (fun i ↦ homQuadDiv.δ₀ i ^ 2)) /
                 Real.sqrt ((K : ℝ) + 1) +
-              C_2 * (avgFin (fun i ↦ (cor411_S 0 R).σ₀ i ^ 2 * (cor411_S K R).p i) +
+              C_2 * (avgFin (fun i ↦ (cor411S 0 R).σ₀ i ^ 2 * (cor411S K R).p i) +
                   5 * avgFin (fun i ↦ homQuadDiv.δ₀ i ^ 2)) /
                 ((K : ℝ) + 1) ^ ((3 : ℝ) / 2) := by
   intro μ R_A R_B
-  have _ : IsProbabilityMeasure μ := (cor411_S 0 0).prob
+  have _ : IsProbabilityMeasure μ := (cor411S 0 0).prob
   have hF_eq : ∀ x, globalF homQuadLoss x = ‖x‖ ^ 2 / 2 := fun x ↦ by
     rw [globalF_def, Fin.sum_univ_two]
     change (2 : ℝ)⁻¹ * ((1 / 2) * ‖x - 0‖ ^ 2 + (1 / 2) * ‖x - 0‖ ^ 2) = ‖x‖ ^ 2 / 2
@@ -544,32 +544,32 @@ theorem corollary411_modelConsensus_rate_counterexample :
     refine le_antisymm ?_ (le_csInf (Set.range_nonempty _) fun _ ⟨x, hx⟩ ↦ by
       rw [← hx, hF_eq]; positivity)
     exact (FStar_le homQuadLoss hbdd (0 : EuclideanSpace ℝ (Fin 1))).trans_eq (by rw [hF_eq]; simp)
-  obtain ⟨_, _, hr0A_0, hrtA_0, hrtB_0, _⟩ := cor411_rates (cor411_S 0 0) rfl rfl rfl rfl
-  have hr0A_pos : 0 < rho0A (cor411_S 0 0) := by rw [hr0A_0]; norm_num [cor411_q]
-  have hc0_pos : 0 < cor411_c0 := cor411_c0_pos
-  have hc0_max : max (2 : ℝ) (cor411_c0 / cor411_c0 + 1) = 2 := by
+  obtain ⟨_, _, hr0A_0, hrtA_0, hrtB_0, _⟩ := cor411_rates (cor411S 0 0) rfl rfl rfl rfl
+  have hr0A_pos : 0 < rho0A (cor411S 0 0) := by rw [hr0A_0]; norm_num [cor411Q]
+  have hc0_pos : 0 < cor411C0 := cor411_c0_pos
+  have hc0_max : max (2 : ℝ) (cor411C0 / cor411C0 + 1) = 2 := by
     rw [div_self hc0_pos.ne']; norm_num
   have hrHat_all : ∀ (R : ℝ) (K : ℕ) (i j : Fin 2),
-      rHatSharpB homQuadDiv (cor411_S K R) (lossGamma1 (cor411_S K R) R_B 2)
-        (max 2 (cor411_c0 / cor411_c0 + 1)) ≤ (cor411_S K R).pHat i j := fun R K i j ↦ by
+      rHatSharpB homQuadDiv (cor411S K R) (lossGamma1 (cor411S K R) R_B 2)
+        (max 2 (cor411C0 / cor411C0 + 1)) ≤ (cor411S K R).pHat i j := fun R K i j ↦ by
     rw [hc0_max]
-    exact (cor411_rates (cor411_S K R) rfl rfl rfl rfl).2.2.2.2.2 i j
+    exact (cor411_rates (cor411S K R) rfl rfl rfl rfl).2.2.2.2.2 i j
   have hη_all : ∀ (R : ℝ) (K : ℕ) (i : Fin 2),
-      cor411_c0 / Real.sqrt ((K : ℝ) + 1) ≤ (cor411_S K R).η 0 i ∧
-        (cor411_S K R).η 0 i ≤ cor411_c0 / Real.sqrt ((K : ℝ) + 1) := fun _ _ _ ↦ ⟨le_rfl, le_rfl⟩
+      cor411C0 / Real.sqrt ((K : ℝ) + 1) ≤ (cor411S K R).η 0 i ∧
+        (cor411S K R).η 0 i ≤ cor411C0 / Real.sqrt ((K : ℝ) + 1) := fun _ _ _ ↦ ⟨le_rfl, le_rfl⟩
   have hopt_zero : ∀ R : ℝ,
-      globalF homQuadLoss (weightedAvg (phiHat (cor411_S 0 R)) (cor411_S 0 R).x₀) -
+      globalF homQuadLoss (weightedAvg (phiHat (cor411S 0 R)) (cor411S 0 R).x₀) -
         FStar homQuadLoss = 0 := fun R ↦ by
-    obtain ⟨hphi, _, _, _, _, _⟩ := cor411_rates (cor411_S 0 R) rfl rfl rfl rfl
-    have hw : weightedAvg (phiHat (cor411_S 0 R)) (cor411_S 0 R).x₀ = 0 := by
+    obtain ⟨hphi, _, _, _, _, _⟩ := cor411_rates (cor411S 0 R) rfl rfl rfl rfl
+    have hw : weightedAvg (phiHat (cor411S 0 R)) (cor411S 0 R).x₀ = 0 := by
       rw [weightedAvg_def, hphi, Fin.sum_univ_two]
       change (1 / 2 : ℝ) • (R • e0Vec) + (1 / 2 : ℝ) • (-(R • e0Vec)) = 0
       module
     rw [hw, hF_eq, hFStar]; simp
-  have hce : ∀ (R : ℝ) (K : ℕ), consensusErrVec (cor411_S K R) 0 0 = R ^ 2 ∧
-      consensusErrVec (cor411_S K R) 0 1 = 4 * R ^ 2 := fun R K ↦ by
-    obtain ⟨hphi, hpi, _, _, _, _⟩ := cor411_rates (cor411_S K R) rfl rfl rfl rfl
-    have hX0 : (cor411_S K R).x₀ = ![R • e0Vec, -(R • e0Vec)] := rfl
+  have hce : ∀ (R : ℝ) (K : ℕ), consensusErrVec (cor411S K R) 0 0 = R ^ 2 ∧
+      consensusErrVec (cor411S K R) 0 1 = 4 * R ^ 2 := fun R K ↦ by
+    obtain ⟨hphi, hpi, _, _, _, _⟩ := cor411_rates (cor411S K R) rfl rfl rfl rfl
+    have hX0 : (cor411S K R).x₀ = ![R • e0Vec, -(R • e0Vec)] := rfl
     constructor
     · rw [consensusErrVec_zero_zero_eq, hphi, hX0]
       have hw : weightedAvg (![(1 / 2 : ℝ), 1 / 2]) ![R • e0Vec, -(R • e0Vec)] = 0 := by
@@ -580,21 +580,21 @@ theorem corollary411_modelConsensus_rate_counterexample :
         Real.norm_eq_abs, norm_e0Vec, mul_one, sq_abs]
       ring
     · rw [consensusErrVec_one]
-      have hv0_ae : ∀ᵐ ω ∂μ, ∀ i : Fin 2, (cor411_S K R).v 0 ω i = 1 :=
-        ae_all_fin2 fun i ↦ vFun_ae_one lemmaC2_p lemmaC2_p_pos lemmaC2_p_le cor411_pHat
+      have hv0_ae : ∀ᵐ ω ∂μ, ∀ i : Fin 2, (cor411S K R).v 0 ω i = 1 :=
+        ae_all_fin2 fun i ↦ vFun_ae_one lemmaC2P lemmaC2_p_pos lemmaC2_p_le cor411PHat
           cor411_pHat_pos cor411_pHat_le 0 (by fin_cases i <;> rfl)
-      have hg0 : ∀ ω i, (cor411_S K R).g 0 ω i = (cor411_S K R).X 0 ω i := fun ω i ↦ by
-        change homQuadLoss.gradF i ((cor411_S K R).X 0 ω i) +
-          (radFun 0 ω i * ((![(0 : ℝ), 0]) i * _)) • e0Vec = (cor411_S K R).X 0 ω i
+      have hg0 : ∀ ω i, (cor411S K R).g 0 ω i = (cor411S K R).X 0 ω i := fun ω i ↦ by
+        change homQuadLoss.gradF i ((cor411S K R).X 0 ω i) +
+          (radFun 0 ω i * ((![(0 : ℝ), 0]) i * _)) • e0Vec = (cor411S K R).X 0 ω i
         have h0 : (![(0 : ℝ), 0]) i = 0 := by fin_cases i <;> rfl
         rw [homQuadLoss_gradF, h0, zero_mul, mul_zero, zero_smul, add_zero]
-      have hae : (fun ω ↦ weightedRowNormSq (piHat (cor411_S K R))
-          (fun i ↦ (piHat (cor411_S K R) i)⁻¹ • (cor411_S K R).Y 0 ω i -
-            ((2 : ℕ) : ℝ) • yBar (cor411_S K R) 0 ω)) =ᵐ[μ] fun _ ↦ 4 * R ^ 2 := by
+      have hae : (fun ω ↦ weightedRowNormSq (piHat (cor411S K R))
+          (fun i ↦ (piHat (cor411S K R) i)⁻¹ • (cor411S K R).Y 0 ω i -
+            ((2 : ℕ) : ℝ) • yBar (cor411S K R) 0 ω)) =ᵐ[μ] fun _ ↦ 4 * R ^ 2 := by
         filter_upwards [hv0_ae] with ω hv0
-        have hY0 : ∀ i, (cor411_S K R).Y 0 ω i = (![R • e0Vec, -(R • e0Vec)] : Fin 2 → _) i :=
-          fun i ↦ by rw [(cor411_S K R).Y_zero, hv0 i, one_smul, hg0, (cor411_S K R).X_zero, hX0]
-        have hyb : yBar (cor411_S K R) 0 ω = 0 := by
+        have hY0 : ∀ i, (cor411S K R).Y 0 ω i = (![R • e0Vec, -(R • e0Vec)] : Fin 2 → _) i :=
+          fun i ↦ by rw [(cor411S K R).Y_zero, hv0 i, one_smul, hg0, (cor411S K R).X_zero, hX0]
+        have hyb : yBar (cor411S K R) 0 ω = 0 := by
           rw [yBar_def, Fin.sum_univ_two, hY0 0, hY0 1]
           simp only [Matrix.cons_val_zero, Matrix.cons_val_one]; module
         rw [weightedRowNormSq_def, Fin.sum_univ_two, hpi, hY0 0, hY0 1, hyb]
@@ -603,14 +603,14 @@ theorem corollary411_modelConsensus_rate_counterexample :
         norm_num; ring
       rw [integral_congr_ae hae, integral_const, probReal_univ, one_smul]
   have hlb : ∀ (R : ℝ) {K : ℕ}, 63 ≤ K →
-      (rho0A (cor411_S 0 0) / 32) * consensusErrVec (cor411_S K R) 0 0 /
+      (rho0A (cor411S 0 0) / 32) * consensusErrVec (cor411S K R) 0 0 /
           Real.sqrt ((K : ℝ) + 1) ≤
         ((K : ℝ) + 1)⁻¹ * ∑ r ∈ Finset.range (K + 1),
-          ∫ ω, ‖globalGrad homQuadLoss (xBar (cor411_S K R) r ω)‖ ^ 2 ∂μ := by
+          ∫ ω, ‖globalGrad homQuadLoss (xBar (cor411S K R) r ω)‖ ^ 2 ∂μ := by
     intro R K hK
-    set S := cor411_S K R
+    set S := cor411S K R
     set s := Real.sqrt ((K : ℝ) + 1)
-    set ηK := cor411_c0 / s
+    set ηK := cor411C0 / s
     have hK_pos : 0 < (K : ℝ) + 1 := by positivity
     have hs_pos : 0 < s := Real.sqrt_pos.mpr hK_pos
     have hs_sq : s ^ 2 = (K : ℝ) + 1 := Real.sq_sqrt hK_pos.le
@@ -625,11 +625,11 @@ theorem corollary411_modelConsensus_rate_counterexample :
       have : (1 / 4 : ℝ) / s ≤ (1 / 4 : ℝ) / 8 :=
         div_le_div_of_nonneg_left (by norm_num) (by norm_num) hs8
       linarith)
-    have hstep1 : ∫ ω, ‖xBar S 1 ω‖ ^ 2 ∂μ = (cor411_q * (1 - cor411_q) / 2) * R ^ 2 := by
+    have hstep1 : ∫ ω, ‖xBar S 1 ω‖ ^ 2 ∂μ = (cor411Q * (1 - cor411Q) / 2) * R ^ 2 := by
       obtain ⟨hphi, _, _, _, _, _⟩ := cor411_rates S rfl rfl rfl rfl
       have h0 : ∫ ω, ‖xBar S 1 ω‖ ^ 2 ∂μ =
           (1 - ηK) ^ 2 * ∫ ω, ‖xBar S 0 ω‖ ^ 2 ∂μ +
-            ∑ e : Fin 2 × Fin 2, cor411_q * (1 - cor411_q) *
+            ∑ e : Fin 2 × Fin 2, cor411Q * (1 - cor411Q) *
               ∫ ω, ‖(if e.1 = e.2 then (0 : EuclideanSpace ℝ (Fin 1))
                 else (1 / 4 : ℝ) • (S.X 0 ω e.2 - S.X 0 ω e.1))‖ ^ 2 ∂μ :=
         cor411_xBar_step_norm_sq K R 0
@@ -657,7 +657,7 @@ theorem corollary411_modelConsensus_rate_counterexample :
         mul_zero, zero_add, add_zero, hX00, hX01, hw01, hw10]
       ring
     have hind : ∀ j : ℕ,
-        (1 - ηK) ^ (2 * j) * ((cor411_q * (1 - cor411_q) / 2) * R ^ 2) ≤
+        (1 - ηK) ^ (2 * j) * ((cor411Q * (1 - cor411Q) / 2) * R ^ 2) ≤
           ∫ ω, ‖xBar S (j + 1) ω‖ ^ 2 ∂μ := by
       intro j
       induction j with
@@ -665,14 +665,14 @@ theorem corollary411_modelConsensus_rate_counterexample :
       | succ j ih =>
         have hst := cor411_xBar_step_norm_sq K R (j + 1)
         dsimp only at hst
-        have hrem_nn : 0 ≤ ∑ e : Fin 2 × Fin 2, cor411_q * (1 - cor411_q) *
+        have hrem_nn : 0 ≤ ∑ e : Fin 2 × Fin 2, cor411Q * (1 - cor411Q) *
             ∫ ω, ‖(if e.1 = e.2 then (0 : EuclideanSpace ℝ (Fin 1))
               else (1 / 4 : ℝ) • (S.X (j + 1) ω e.2 - S.X (j + 1) ω e.1))‖ ^ 2 ∂μ :=
-          Finset.sum_nonneg fun e _ ↦ mul_nonneg (by norm_num [cor411_q])
+          Finset.sum_nonneg fun e _ ↦ mul_nonneg (by norm_num [cor411Q])
             (integral_nonneg fun _ ↦ sq_nonneg _)
-        calc (1 - ηK) ^ (2 * (j + 1)) * ((cor411_q * (1 - cor411_q) / 2) * R ^ 2)
+        calc (1 - ηK) ^ (2 * (j + 1)) * ((cor411Q * (1 - cor411Q) / 2) * R ^ 2)
             = (1 - ηK) ^ 2 *
-                ((1 - ηK) ^ (2 * j) * ((cor411_q * (1 - cor411_q) / 2) * R ^ 2)) := by
+                ((1 - ηK) ^ (2 * j) * ((cor411Q * (1 - cor411Q) / 2) * R ^ 2)) := by
               rw [show 2 * (j + 1) = 2 * j + 2 by omega, pow_add]; ring
           _ ≤ (1 - ηK) ^ 2 * ∫ ω, ‖xBar S (j + 1) ω‖ ^ 2 ∂μ :=
               mul_le_mul_of_nonneg_left ih (sq_nonneg _)
@@ -689,7 +689,7 @@ theorem corollary411_modelConsensus_rate_counterexample :
         linarith
       exact_mod_cast hMK_le.trans (h1.trans h2)
     have hterm_ge : ∀ j ∈ Finset.range MK,
-        (cor411_q * (1 - cor411_q) / 4) * R ^ 2 ≤ ∫ ω, ‖xBar S (j + 1) ω‖ ^ 2 ∂μ := by
+        (cor411Q * (1 - cor411Q) / 4) * R ^ 2 ≤ ∫ ω, ‖xBar S (j + 1) ω‖ ^ 2 ∂μ := by
       intro j hj
       have hj_lt : (j : ℝ) ≤ MK := by exact_mod_cast (Finset.mem_range.mp hj).le
       have hpow_ge : (1 / 2 : ℝ) ≤ (1 - ηK) ^ (2 * j) := by
@@ -701,10 +701,10 @@ theorem corollary411_modelConsensus_rate_counterexample :
             _ = 1 / 8 := by field_simp [hs_pos.ne']; ring
             _ ≤ 1 / 2 := by norm_num
         linarith
-      calc (cor411_q * (1 - cor411_q) / 4) * R ^ 2
-          = (1 / 2 : ℝ) * ((cor411_q * (1 - cor411_q) / 2) * R ^ 2) := by ring
-        _ ≤ (1 - ηK) ^ (2 * j) * ((cor411_q * (1 - cor411_q) / 2) * R ^ 2) :=
-            mul_le_mul_of_nonneg_right hpow_ge (mul_nonneg (by norm_num [cor411_q]) (sq_nonneg R))
+      calc (cor411Q * (1 - cor411Q) / 4) * R ^ 2
+          = (1 / 2 : ℝ) * ((cor411Q * (1 - cor411Q) / 2) * R ^ 2) := by ring
+        _ ≤ (1 - ηK) ^ (2 * j) * ((cor411Q * (1 - cor411Q) / 2) * R ^ 2) :=
+            mul_le_mul_of_nonneg_right hpow_ge (mul_nonneg (by norm_num [cor411Q]) (sq_nonneg R))
         _ ≤ ∫ ω, ‖xBar S (j + 1) ω‖ ^ 2 ∂μ := hind j
     let shiftEmb : ℕ ↪ ℕ := ⟨(· + 1), add_left_injective 1⟩
     have hsub_map : (Finset.range MK).map shiftEmb ⊆ Finset.range (K + 1) := by
@@ -713,14 +713,14 @@ theorem corollary411_modelConsensus_rate_counterexample :
       rw [Finset.mem_range] at hj ⊢
       change j + 1 < K + 1
       omega
-    have hsum_ge : (cor411_q * (1 - cor411_q) / 32) * s * R ^ 2 ≤
+    have hsum_ge : (cor411Q * (1 - cor411Q) / 32) * s * R ^ 2 ≤
         ∑ r ∈ Finset.range (K + 1), ∫ ω, ‖globalGrad homQuadLoss (xBar S r ω)‖ ^ 2 ∂μ := by
       simp_rw [homQuadLoss_globalGrad]
-      calc (cor411_q * (1 - cor411_q) / 32) * s * R ^ 2
-          = (s / 8) * ((cor411_q * (1 - cor411_q) / 4) * R ^ 2) := by ring
-        _ ≤ (MK : ℝ) * ((cor411_q * (1 - cor411_q) / 4) * R ^ 2) :=
-            mul_le_mul_of_nonneg_right hMK_ge (mul_nonneg (by norm_num [cor411_q]) (sq_nonneg R))
-        _ = ∑ _ ∈ Finset.range MK, (cor411_q * (1 - cor411_q) / 4) * R ^ 2 := by
+      calc (cor411Q * (1 - cor411Q) / 32) * s * R ^ 2
+          = (s / 8) * ((cor411Q * (1 - cor411Q) / 4) * R ^ 2) := by ring
+        _ ≤ (MK : ℝ) * ((cor411Q * (1 - cor411Q) / 4) * R ^ 2) :=
+            mul_le_mul_of_nonneg_right hMK_ge (mul_nonneg (by norm_num [cor411Q]) (sq_nonneg R))
+        _ = ∑ _ ∈ Finset.range MK, (cor411Q * (1 - cor411Q) / 4) * R ^ 2 := by
             rw [Finset.sum_const, Finset.card_range, nsmul_eq_mul]
         _ ≤ ∑ j ∈ Finset.range MK, ∫ ω, ‖xBar S (j + 1) ω‖ ^ 2 ∂μ :=
             Finset.sum_le_sum hterm_ge
@@ -732,8 +732,8 @@ theorem corollary411_modelConsensus_rate_counterexample :
             Finset.sum_le_sum_of_subset_of_nonneg hsub_map fun _ _ _ ↦
               integral_nonneg fun _ ↦ sq_nonneg _
     rw [hr0A_0, (hce R K).1]
-    calc (cor411_q * (1 - cor411_q) / 32) * R ^ 2 / s
-        = ((K : ℝ) + 1)⁻¹ * ((cor411_q * (1 - cor411_q) / 32) * s * R ^ 2) := by
+    calc (cor411Q * (1 - cor411Q) / 32) * R ^ 2 / s
+        = ((K : ℝ) + 1)⁻¹ * ((cor411Q * (1 - cor411Q) / 32) * s * R ^ 2) := by
           rw [← hs_sq]; field_simp [hs_pos.ne']
       _ ≤ ((K : ℝ) + 1)⁻¹ *
             ∑ r ∈ Finset.range (K + 1), ∫ ω, ‖globalGrad homQuadLoss (xBar S r ω)‖ ^ 2 ∂μ :=
@@ -741,20 +741,20 @@ theorem corollary411_modelConsensus_rate_counterexample :
   have hrefute : ¬ ∃ (K₀ : ℕ) (C_opt C_model C_init C_1 C_2 : ℝ),
       ∀ (R : ℝ) (K : ℕ), K ≥ K₀ →
         ((K : ℝ) + 1)⁻¹ * ∑ r ∈ Finset.range (K + 1),
-            ∫ ω, ‖globalGrad homQuadLoss (xBar (cor411_S K R) r ω)‖ ^ 2 ∂μ ≤
+            ∫ ω, ‖globalGrad homQuadLoss (xBar (cor411S K R) r ω)‖ ^ 2 ∂μ ≤
           C_opt * (globalF homQuadLoss
-              (weightedAvg (phiHat (cor411_S 0 R)) (cor411_S 0 R).x₀) - FStar homQuadLoss) /
+              (weightedAvg (phiHat (cor411S 0 R)) (cor411S 0 R).x₀) - FStar homQuadLoss) /
               Real.sqrt ((K : ℝ) + 1) +
-            C_model * consensusErrVec (cor411_S K R) 0 0 / ((K : ℝ) + 1) +
-            C_init * consensusErrVec (cor411_S K R) 0 1 / ((K : ℝ) + 1) +
-            C_1 * (avgFin (fun i ↦ (cor411_S 0 R).σ₀ i ^ 2 * (cor411_S K R).p i) +
+            C_model * consensusErrVec (cor411S K R) 0 0 / ((K : ℝ) + 1) +
+            C_init * consensusErrVec (cor411S K R) 0 1 / ((K : ℝ) + 1) +
+            C_1 * (avgFin (fun i ↦ (cor411S 0 R).σ₀ i ^ 2 * (cor411S K R).p i) +
                 5 * avgFin (fun i ↦ homQuadDiv.δ₀ i ^ 2)) /
               Real.sqrt ((K : ℝ) + 1) +
-            C_2 * (avgFin (fun i ↦ (cor411_S 0 R).σ₀ i ^ 2 * (cor411_S K R).p i) +
+            C_2 * (avgFin (fun i ↦ (cor411S 0 R).σ₀ i ^ 2 * (cor411S K R).p i) +
                 5 * avgFin (fun i ↦ homQuadDiv.δ₀ i ^ 2)) /
               ((K : ℝ) + 1) ^ ((3 : ℝ) / 2) := by
     rintro ⟨K₀, C_opt, C_model, C_init, C_1, C_2, hbound⟩
-    set α : ℝ := rho0A (cor411_S 0 0) / 32
+    set α : ℝ := rho0A (cor411S 0 0) / 32
     have hα_pos : 0 < α := div_pos hr0A_pos (by norm_num)
     set M_init : ℝ := max 1 (C_model + 4 * C_init)
     have hM_pos : 0 < M_init := zero_lt_one.trans_le (le_max_left _ _)
@@ -785,9 +785,9 @@ theorem corollary411_modelConsensus_rate_counterexample :
             exact div_le_div_of_nonneg_right (hle_M.trans hM_le) hK_pos.le
         _ = (α / 2) / s := by field_simp [hs_pos.ne']
     let noiseConst : ℝ :=
-      C_1 * (avgFin (fun i ↦ (cor411_S 0 0).σ₀ i ^ 2 * (cor411_S K 0).p i) +
+      C_1 * (avgFin (fun i ↦ (cor411S 0 0).σ₀ i ^ 2 * (cor411S K 0).p i) +
           5 * avgFin (fun i ↦ homQuadDiv.δ₀ i ^ 2)) / s +
-        C_2 * (avgFin (fun i ↦ (cor411_S 0 0).σ₀ i ^ 2 * (cor411_S K 0).p i) +
+        C_2 * (avgFin (fun i ↦ (cor411S 0 0).σ₀ i ^ 2 * (cor411S K 0).p i) +
           5 * avgFin (fun i ↦ homQuadDiv.δ₀ i ^ 2)) / ((K : ℝ) + 1) ^ ((3 : ℝ) / 2)
     set R : ℝ := 1 + Real.sqrt (max 0 (2 * s * (noiseConst + 1) / α))
     have hR_sq : 2 * s * (noiseConst + 1) / α < R ^ 2 := by
@@ -798,9 +798,9 @@ theorem corollary411_modelConsensus_rate_counterexample :
         exact le_max_right _ _
       nlinarith
     have hnoise_eq : ∀ r0 : ℝ,
-        C_1 * (avgFin (fun i ↦ (cor411_S 0 r0).σ₀ i ^ 2 * (cor411_S K r0).p i) +
+        C_1 * (avgFin (fun i ↦ (cor411S 0 r0).σ₀ i ^ 2 * (cor411S K r0).p i) +
             5 * avgFin (fun i ↦ homQuadDiv.δ₀ i ^ 2)) / s +
-          C_2 * (avgFin (fun i ↦ (cor411_S 0 r0).σ₀ i ^ 2 * (cor411_S K r0).p i) +
+          C_2 * (avgFin (fun i ↦ (cor411S 0 r0).σ₀ i ^ 2 * (cor411S K r0).p i) +
             5 * avgFin (fun i ↦ homQuadDiv.δ₀ i ^ 2)) / ((K : ℝ) + 1) ^ ((3 : ℝ) / 2) =
         noiseConst := fun _ ↦ rfl
     have hub := hbound R K hK0
@@ -808,7 +808,7 @@ theorem corollary411_modelConsensus_rate_counterexample :
     rw [hopt_zero R, mul_zero, zero_div, zero_add, (hce R K).1, (hce R K).2] at hub
     rw [(hce R K).1] at hlb_R
     have hub' : ((K : ℝ) + 1)⁻¹ * ∑ r ∈ Finset.range (K + 1),
-          ∫ ω, ‖globalGrad homQuadLoss (xBar (cor411_S K R) r ω)‖ ^ 2 ∂μ ≤
+          ∫ ω, ‖globalGrad homQuadLoss (xBar (cor411S K R) r ω)‖ ^ 2 ∂μ ≤
         ((C_model + 4 * C_init) / ((K : ℝ) + 1)) * R ^ 2 + noiseConst := by
       have heq := hnoise_eq R
       dsimp only [s] at heq
@@ -825,7 +825,7 @@ theorem corollary411_modelConsensus_rate_counterexample :
         nlinarith [hs_pos]
       linarith [show α * R ^ 2 / s - ((α / 2) / s) * R ^ 2 = (α / 2) * R ^ 2 / s by ring]
     have hlb_R' : α * R ^ 2 / s ≤ ((K : ℝ) + 1)⁻¹ * ∑ r ∈ Finset.range (K + 1),
-        ∫ ω, ‖globalGrad homQuadLoss (xBar (cor411_S K R) r ω)‖ ^ 2 ∂μ := hlb_R
+        ∫ ω, ‖globalGrad homQuadLoss (xBar (cor411S K R) r ω)‖ ^ 2 ∂μ := hlb_R
     linarith
   exact ⟨hbdd, hc0_pos, hr0A_pos, hrtA_0, hrtB_0, hrHat_all, hη_all, hopt_zero, hce,
     fun R _ hK ↦ hlb R hK, hrefute⟩

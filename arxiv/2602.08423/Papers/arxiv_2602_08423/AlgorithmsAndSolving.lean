@@ -22,7 +22,7 @@ import Mathlib.Data.List.Range
 /-!
 # DSatur Upper Bound, Incremental Solving, and Optimal Solving Algorithms
 
-This module formalizes Section 3.2 (Algorithm 1, `alg:dsatur`, `main.tex:310-326`), Section 3.7
+This module formalizes Section 4.2 (Algorithm 1, `alg:dsatur`, `main.tex:310-326`), Section 4.7
 (incremental SAT assumptions and Algorithm 2, `alg:optimal-solving`, `main.tex:600-633`), and the
 joint intended-domain non-vacuity witness on Figure 1 (`fig:bcp-example`) of Nguyen, Kieu, and To,
 *SAT Encodings for Bandwidth Coloring: A Systematic Design Study* (`arXiv:2602.08423`).
@@ -33,7 +33,7 @@ joint intended-domain non-vacuity witness on Figure 1 (`fig:bcp-example`) of Ngu
   `pickDSaturVertex`, `dsaturColoring`, `dsaturUpperBound`: Algorithm 1 (`alg:dsatur`).
 * `Papers.arxiv_2602_08423.incAssumptions1G`, `incAssumptions1L`, `incAssumptions2GY`,
   `incAssumptions2GX`, `incAssumptions2LY`, `incAssumptions2LX`, `incAssumptionsX`,
-  `incAssumptionsXa`: incremental span-restriction assumptions (Section 3.7).
+  `incAssumptionsXa`: incremental span-restriction assumptions (Section 4.7).
 * `Papers.arxiv_2602_08423.optimalSolveLoop`, `optimalSolveLiteral`, `optimalSolve`: literal
   and repaired versions of Algorithm 2 (`alg:optimal-solving`).
 
@@ -361,7 +361,7 @@ theorem optimalSpan_le_dsaturUpperBound {V : Type*} [Fintype V] [DecidableEq V]
   exact optimalSpan_le_iff.2 (hasValidBCPColoring_iff.2
     ⟨dsaturColoring G d, hvalid, fun v ↦ hspan ▸ le_coloringSpan _ v⟩)
 
-/-! ### Section 3.7: Incremental SAT Assumptions (`main.tex:617, 632`) -/
+/-! ### Section 4.7: Incremental SAT Assumptions (`main.tex:617, 632`) -/
 
 /-- Shared threshold-extraction helper for decreasing (`1G`/`2G`) incremental assignments. -/
 private lemma exists_color_dec_le {k : ℕ} (hk : 1 ≤ k) {f : ℤ → Bool}

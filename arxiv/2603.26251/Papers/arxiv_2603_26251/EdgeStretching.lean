@@ -2,7 +2,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Jiangdong Ai, Yizhe Ji, Xiaopan Lian, Kun
    Yang, "Effect of edge-stretching on Steklov eigenvalues and sharp Steklov eigenvalue bounds
-   on leaf--boundary trees", arXiv:2603.26251v2, https://arxiv.org/abs/2603.26251. Original paper
+   on leaf--boundary trees", arXiv:2603.26251v1, https://arxiv.org/abs/2603.26251. Original paper
    copyright (c) 2026 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -16,7 +16,7 @@ import Mathlib.Combinatorics.SimpleGraph.Acyclic
 /-!
 # Edge Stretching, Steklov Monotonicity, Strict Decrease, and Degree-2 Contraction
 
-Formalizes Section 2.2 (`final2.tex:423-480`) of `arXiv:2603.26251v2`: path quadratic minimization
+Formalizes Section 2.2 (`final2.tex:423-480`) of `arXiv:2603.26251v1`: path quadratic minimization
 (Lemma 2.4), `L`-stretching (Definition 1.1), Steklov monotonicity (Theorem 1.2), strict decrease
 for simple eigenvalues (Proposition 2.6), and interior degree-two contraction on trees
 (Corollary 1.3).

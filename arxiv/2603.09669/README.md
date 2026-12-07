@@ -1,5 +1,7 @@
 # Competition between DEXs through Dynamic Fees (`arXiv:2603.09669v1`)
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of the mathematical model, dynamic Hamilton–Jacobi–Bellman (HJB) equations,
 Cole–Hopf matrix-exponential Nash equilibrium solutions, continuous-time jump-process verification
 theorems, comparative statics, and order-statistics dispersion results of **Leonardo Baggiani,

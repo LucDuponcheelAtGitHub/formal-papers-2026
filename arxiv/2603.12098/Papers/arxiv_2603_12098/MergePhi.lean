@@ -36,29 +36,29 @@ standard Lean axioms.
 
 ## Main declarations
 
-* `Papers.«arxiv-2603.12098».mergeXi_eq_mergePhi`,
-  `Papers.«arxiv-2603.12098».mergeZeta_eq_mul_sum`,
-  `Papers.«arxiv-2603.12098».isOutputStochasticMerge_powScale`: core power-scaled merging
+* `Papers.arxiv_2603_12098.mergeXi_eq_mergePhi`,
+  `Papers.arxiv_2603_12098.mergeZeta_eq_mul_sum`,
+  `Papers.arxiv_2603_12098.isOutputStochasticMerge_powScale`: core power-scaled merging
   marginal and output-stochasticity identities.
-* `Papers.«arxiv-2603.12098».mergePhi_exists_pos_term`,
-  `Papers.«arxiv-2603.12098».mergePhi_hasDerivAt`,
-  `Papers.«arxiv-2603.12098».mergePhi_deriv_pos`,
-  `Papers.«arxiv-2603.12098».mergePhi_continuousOn_Ioi`,
-  `Papers.«arxiv-2603.12098».mergePhi_contDiffOn_Ioi`,
-  `Papers.«arxiv-2603.12098».mergePhi_strictMonoOn_Ioi`,
-  `Papers.«arxiv-2603.12098».mergePhi_pos_of_pos`,
-  `Papers.«arxiv-2603.12098».mergePhi_tendsto_zero`,
-  `Papers.«arxiv-2603.12098».mergePhi_tendsto_atTop`,
-  `Papers.«arxiv-2603.12098».mergePhi_bijOn_Ioi`,
-  `Papers.«arxiv-2603.12098».existsUnique_mergePhi_eq`,
-  `Papers.«arxiv-2603.12098».mergePhiInv_pos`,
-  `Papers.«arxiv-2603.12098».mergePhi_mergePhiInv`,
-  `Papers.«arxiv-2603.12098».mergePhiInv_mergePhi`: well-posedness and unique invertibility of the
+* `Papers.arxiv_2603_12098.mergePhi_exists_pos_term`,
+  `Papers.arxiv_2603_12098.mergePhi_hasDerivAt`,
+  `Papers.arxiv_2603_12098.mergePhi_deriv_pos`,
+  `Papers.arxiv_2603_12098.mergePhi_continuousOn_Ioi`,
+  `Papers.arxiv_2603_12098.mergePhi_contDiffOn_Ioi`,
+  `Papers.arxiv_2603_12098.mergePhi_strictMonoOn_Ioi`,
+  `Papers.arxiv_2603_12098.mergePhi_pos_of_pos`,
+  `Papers.arxiv_2603_12098.mergePhi_tendsto_zero`,
+  `Papers.arxiv_2603_12098.mergePhi_tendsto_atTop`,
+  `Papers.arxiv_2603_12098.mergePhi_bijOn_Ioi`,
+  `Papers.arxiv_2603_12098.existsUnique_mergePhi_eq`,
+  `Papers.arxiv_2603_12098.mergePhiInv_pos`,
+  `Papers.arxiv_2603_12098.mergePhi_mergePhiInv`,
+  `Papers.arxiv_2603_12098.mergePhiInv_mergePhi`: well-posedness and unique invertibility of the
   scalar receiver scaling function `Φ_j : ℝ_{++} → ℝ_{++}`.
-* `Papers.«arxiv-2603.12098».sinkhornMergeStep_pos_symm_zeta_xi`,
-  `Papers.«arxiv-2603.12098».mergePowScale_gauge`,
-  `Papers.«arxiv-2603.12098».sinkhornMergeStep_gauge`,
-  `Papers.«arxiv-2603.12098».sinkhornMergeStep_fixedPoint_iff`: Algorithm 2 one-step invariants,
+* `Papers.arxiv_2603_12098.sinkhornMergeStep_pos_symm_zeta_xi`,
+  `Papers.arxiv_2603_12098.mergePowScale_gauge`,
+  `Papers.arxiv_2603_12098.sinkhornMergeStep_gauge`,
+  `Papers.arxiv_2603_12098.sinkhornMergeStep_fixedPoint_iff`: Algorithm 2 one-step invariants,
   power-weighted projective gauge symmetry, and fixed-point characterization.
 -/
 

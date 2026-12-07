@@ -4,7 +4,7 @@ module
    Adapted (AI-generated Lean 4 formalization) from: Liangzu Peng, Uday Kiran Reddy Tadipatri,
    Ziqing Xu, Eric Eaton, René Vidal, "Recovery Guarantees for Continual Learning of Dependent
    Tasks: Memory, Data-Dependent Regularization, and Data-Dependent Weights", arXiv:2604.17578
-   (v1), https://arxiv.org/abs/2604.17578. Original paper copyright (c) 2026 the author(s),
+   (v2), https://arxiv.org/abs/2604.17578. Original paper copyright (c) 2026 the author(s),
    licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without
    warranties (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications:
    mathematical statements and proofs translated and formalized in Lean 4; no endorsement by the
@@ -31,7 +31,7 @@ import TauCeti.Probability.Moments.SubGaussian.Basic
 Formalizes the high-dimensional probability, sub-Gaussian/sub-exponential concentration,
 conditional noise tail bounds, covering-net size estimates, moment-finiteness criteria, and
 layer-cake expectation identity from Appendix F (`section:basics`, `subsection:HDP`) of
-`CL_AISTATS_2026.tex` (arXiv:2604.17578v1), together with the
+`CL_AISTATS_2026.tex` (arXiv:2604.17578v2), together with the
 conditional noise tail bound used in `prop:final_e_2_n` and `prop:Mf_t`.
 
 ## Main declarations
@@ -62,7 +62,7 @@ conditional noise tail bound used in `prop:final_e_2_n` and `prop:Mf_t`.
 Formalizes `eq:def-subG`, `eq:def-subG-vec`, `lemma:subG-basic`, `lemma:subG->subE`,
 `lemma:Bernstein`, `lemma:norm-concentration`, `lemma:delta_X-radius`, `lemma:|F|<|Theta|`,
 `lemma:epsilon-net-size`, `lemma:E=P`, and valid regimes of `lemma:finite-kappa-M2` from
-`CL_AISTATS_2026.tex` (arXiv:2604.17578v1).
+`CL_AISTATS_2026.tex` (arXiv:2604.17578v2).
 
 ## Formalization notes
 

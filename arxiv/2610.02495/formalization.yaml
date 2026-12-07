@@ -23,7 +23,7 @@ sources:
     url: "https://arxiv.org/abs/2610.02495"
     source_category: "arxiv"
     arxiv: "2610.02495"
-    arxiv_version: "v2"
+    arxiv_version: "v1"
     submitted_date: "2026-10-01"
     updated_date: "2026-10-05"
     # Note: main.tex carries manuscript date "August 2026"; arXiv record submitted 2026-10-01, updated 2026-10-05.
@@ -48,9 +48,9 @@ automation:
 
 status:
   axioms:
-    - "propext"
-    - "Classical.choice"
-    - "Quot.sound"
+    - propext
+    - Classical.choice
+    - Quot.sound
   sorry_count: 0
   sorry_in_definitions: 0
 

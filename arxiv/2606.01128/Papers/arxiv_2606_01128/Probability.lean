@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Tehila Dahan, Bassel Hamoud, Roie Reshef,
    Martin Jaggi, Kfir Y. Levy, "Local MixVR: Breaking the Communication-Sample Dependence in
-   Distributed Learning", arXiv:2606.01128, https://arxiv.org/abs/2606.01128. Original paper
+   Distributed Learning", arXiv:2606.01128v1, https://arxiv.org/abs/2606.01128. Original paper
    copyright (c) 2026 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -23,7 +23,7 @@ import Mathlib.Tactic.Positivity
 import Mathlib.Tactic.Ring
 
 /-!
-# Stochastic error unrolling and martingale variance decomposition (`arXiv:2606.01128`, Lemma E.1)
+# Stochastic error unrolling and martingale variance decomposition (`arXiv:2606.01128v1`, Lemma E.1)
 
 This module proves the algebraic unrolling of `t • ε_t^(i)`, the Mathlib `Martingale` property
 for the partial sums of `ξ_τ^(i) = τ v_τ^(i) - (τ - 1) ṽ_{τ-1}^(i)`, cross-time and

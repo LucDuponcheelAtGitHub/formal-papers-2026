@@ -60,10 +60,10 @@ Lean axioms:
 - Section 6.1 (`lines 941-946`, `980-986`): `centerCard_dihedralGroup`,
   `involutionCount_dihedralGroup`, `isProductDominant_eventually_dihedralGroup_of_tendsto`,
   `isProductDominant_eventually_dihedralGroup`.
-- Section 6.1, `\label{lem:dihedral_PP}`:
+- Section 6.1, Lemma 6.1:
   `card_centralizer_dihedralGroup_sr_le_four`,
   `forbPPDigraph_merrifieldSimmonsIndex_dihedral_le`.
-- Section 6.1, `\label{thm:dihedralgroups}` (`\label{eq:dihedral_Uk}`,
+- Section 6.1, Theorem 6.2 (Equation (6.16),
   `lines 978-1014`): `dihedralUpperBoundU`, `forbPP_add_forbQQ_dihedral_le`,
   `two_pow_sub_balancedCount_dihedral_le`, `momentSum_two_dihedral_le`,
   `momentSum_one_dihedral_ge`, `dihedral_dom_ineq_of_ge_61`,

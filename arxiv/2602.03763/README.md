@@ -1,5 +1,7 @@
 # Optimizing Weighted Hodge Laplacian Flows on Simplicial Complexes
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of *Optimizing Weighted Hodge Laplacian Flows on Simplicial Complexes* by Mathias Hudoba de Badyn and Tyler Summers (`arXiv:2602.03763v1`; 2025 IEEE 64th Conference on Decision and Control (CDC), pp. 5276–5281).
 
 ## Scope

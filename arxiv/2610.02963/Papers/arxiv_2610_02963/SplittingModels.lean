@@ -46,11 +46,11 @@ All declarations below live in namespace `Papers.arxiv_2610_02963`:
 ## Source correspondence
 
 Anchored to `Manuscript.tex` (`arXiv:2610.02963`):
-- `\label{eq:lasso2}` (Section 4.2, lines 539–544): `lassoSplitObj`, `lassoSplitObj_self`,
+- Eq. (4.3) (Section 4.2, lines 539–544): `lassoSplitObj`, `lassoSplitObj_self`,
   `image_lassoSplitObj_diag_eq_range_lassoObj`, `bddBelow_range_lassoObj`,
   `bddBelow_image_lassoSplitObj_diag`, `csInf_lassoSplitObj_diag_eq_csInf_lassoObj`,
   `isMinOn_lassoSplitObj_diag_iff`.
-- `\label{eq:basispursuit}` (Section 4.3, lines 587–595): `basisPursuitObj`,
+- Eq. (4.6) (Section 4.3, lines 587–595): `basisPursuitObj`,
   `basisPursuitSaddleObj`, `bddAbove_range_basisPursuitSaddleObj_iff`,
   `csSup_range_basisPursuitSaddleObj_of_eq`, `iSup_basisPursuitSaddleObj_coe_ereal`,
   `iInf_iSup_basisPursuitSaddleObj_eq`, `IsBasisPursuitSaddlePoint`,
@@ -62,7 +62,7 @@ Anchored to `Manuscript.tex` (`arXiv:2610.02963`):
 None.
 -/
 
-@[expose] public section
+public section
 
 open MonotoneOperator
 open scoped InnerProductSpace
@@ -77,8 +77,8 @@ variable {m n : ℕ}
 
 /-- Split LASSO objective $\frac{1}{2} \|M u - b\|_2^2 + \lambda \|v\|_1$ for ADMM splitting
 over $(u, v) \in \mathbb{R}^n \times \mathbb{R}^n$. -/
-noncomputable def lassoSplitObj (M : Matrix (Fin m) (Fin n) ℝ) (b : EuclideanSpace ℝ (Fin m))
-    (lam : ℝ) (u v : EuclideanSpace ℝ (Fin n)) : ℝ :=
+@[expose] noncomputable def lassoSplitObj (M : Matrix (Fin m) (Fin n) ℝ)
+    (b : EuclideanSpace ℝ (Fin m)) (lam : ℝ) (u v : EuclideanSpace ℝ (Fin n)) : ℝ :=
   1 / 2 * ‖WithLp.toLp 2 (M.mulVec u.ofLp) - b‖ ^ 2 + lam * ∑ i : Fin n, |v i|
 
 /-- Definitional unfolding of `lassoSplitObj`. -/
@@ -183,7 +183,7 @@ variable {m n : ℕ}
 
 /-- Primal Basis Pursuit $\ell_1$ objective $\|u\|_1 = \sum_{i=1}^n |u_i|$ on
 $\mathbb{R}^n$. -/
-noncomputable def basisPursuitObj (u : EuclideanSpace ℝ (Fin n)) : ℝ :=
+@[expose] noncomputable def basisPursuitObj (u : EuclideanSpace ℝ (Fin n)) : ℝ :=
   ∑ i : Fin n, |u i|
 
 /-- Definitional unfolding of `basisPursuitObj`. -/
@@ -209,7 +209,7 @@ theorem basisPursuitObj_eq_zero_iff (u : EuclideanSpace ℝ (Fin n)) :
 
 /-- Lagrangian saddle objective $\|u\|_1 + \langle v, M u - b \rangle$ for the Basis Pursuit
 problem $\min_u \|u\|_1$ subject to $M u = b$. -/
-noncomputable def basisPursuitSaddleObj (M : Matrix (Fin m) (Fin n) ℝ)
+@[expose] noncomputable def basisPursuitSaddleObj (M : Matrix (Fin m) (Fin n) ℝ)
     (b : EuclideanSpace ℝ (Fin m)) (u : EuclideanSpace ℝ (Fin n))
     (v : EuclideanSpace ℝ (Fin m)) : ℝ :=
   basisPursuitObj u + ⟪v, WithLp.toLp 2 (M.mulVec u.ofLp) - b⟫_ℝ
@@ -331,7 +331,8 @@ theorem iInf_iSup_basisPursuitSaddleObj_eq (M : Matrix (Fin m) (Fin n) ℝ)
 /-- Saddle-point optimality predicate for the Basis Pursuit Lagrangian: $(u^*, v^*)$ is a
 saddle point of `basisPursuitSaddleObj M b` if $v^*$ maximizes in $v$ at $u^*$ and $u^*$ minimizes
 in $u$ at $v^*$. -/
-def IsBasisPursuitSaddlePoint (M : Matrix (Fin m) (Fin n) ℝ) (b : EuclideanSpace ℝ (Fin m))
+@[expose] def IsBasisPursuitSaddlePoint (M : Matrix (Fin m) (Fin n) ℝ)
+    (b : EuclideanSpace ℝ (Fin m))
     (uStar : EuclideanSpace ℝ (Fin n)) (vStar : EuclideanSpace ℝ (Fin m)) : Prop :=
   (∀ v : EuclideanSpace ℝ (Fin m),
     basisPursuitSaddleObj M b uStar v ≤ basisPursuitSaddleObj M b uStar vStar) ∧

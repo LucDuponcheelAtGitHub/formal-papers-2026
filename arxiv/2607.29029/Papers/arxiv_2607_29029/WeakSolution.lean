@@ -3,8 +3,8 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Richard De la cruz, Rakib Mondal, Wladimir
    Neves, "Wave interactions and stability of Riemann solutions for a nonautonomous
-   Chromatography-type system of Langmuir isotherm", arXiv:2607.29029,
-   https://arxiv.org/abs/2607.29029. Original paper copyright (c) 2026 the author(s), licensed
+   Chromatography-type system of Langmuir isotherm", arXiv:2607.29029v1,
+   https://arxiv.org/abs/2607.29029v1. Original paper copyright (c) 2026 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
    statements and proofs translated and formalized in Lean 4; no endorsement by the original
@@ -48,8 +48,8 @@ under standard Lean axioms.
 
 ## Source correspondence
 
-* `\label{sys}` — nonautonomous Langmuir chromatography system.
-* `\label{weak_form}`, `\label{wkfm_2}` — distributional and Cauchy weak
+* Eq. (1) — nonautonomous Langmuir chromatography system.
+* Eqs. (30a)–(30b) — distributional and Cauchy weak
   formulations for `(v, w)` with signed Radon measure `w`.
 
 ## Formalization Notes
@@ -57,7 +57,7 @@ under standard Lean axioms.
 None.
 -/
 
-@[expose] public section
+public section
 
 noncomputable section
 
@@ -69,10 +69,10 @@ open scoped ContDiff Topology ENNReal
 /-! ### 1. Spacetime Partial Derivatives and Distributional Weak Formulation -/
 
 /-- Spatial partial derivative `∂_x ψ(x, t)` of `ψ : ℝ × ℝ → ℝ`. -/
-def partialX (ψ : ℝ × ℝ → ℝ) (x t : ℝ) : ℝ := deriv (fun y ↦ ψ (y, t)) x
+@[expose] def partialX (ψ : ℝ × ℝ → ℝ) (x t : ℝ) : ℝ := deriv (fun y ↦ ψ (y, t)) x
 
 /-- Temporal partial derivative `∂_t ψ(x, t)` of `ψ : ℝ × ℝ → ℝ`. -/
-def partialT (ψ : ℝ × ℝ → ℝ) (x t : ℝ) : ℝ := deriv (fun s ↦ ψ (x, s)) t
+@[expose] def partialT (ψ : ℝ × ℝ → ℝ) (x t : ℝ) : ℝ := deriv (fun s ↦ ψ (x, s)) t
 
 theorem partialX_def (ψ : ℝ × ℝ → ℝ) (x t : ℝ) :
     partialX ψ x t = deriv (fun y ↦ ψ (y, t)) x := rfl
@@ -223,7 +223,7 @@ theorem hasDerivAt_comp_curve {ψ : ℝ × ℝ → ℝ} (hψ : ContDiff ℝ ∞ 
 
 /-- Distributional weak solution `(v, μw)` on the open upper half-plane against bundled test
 functions `TestFunction upperHalfPlane ℝ ⊤`. -/
-def IsDistributionalWeakSolution (σ : ℝ → ℝ) (v : ℝ → ℝ → ℝ)
+@[expose] def IsDistributionalWeakSolution (σ : ℝ → ℝ) (v : ℝ → ℝ → ℝ)
     (μw : LocallyFiniteRadonMeasure ClosedUpperHalfPlane) : Prop :=
   IsLocallyBoundedOnHalfPlane v ∧ (∀ x t : ℝ, 0 ≤ t → 0 ≤ v x t) ∧
     ∀ φ : TestFunction upperHalfPlane ℝ ⊤,
@@ -260,7 +260,7 @@ theorem isDistributionalWeakSolution_iff {σ : ℝ → ℝ} {v : ℝ → ℝ →
 
 /-- Global weak solution `(v, μw)` of the Cauchy initial-value problem with data `(v₀, w₀)`
 at `t = 0`, pairing against smooth compactly supported `ψ : ℝ × ℝ → ℝ`. -/
-def IsCauchyWeakSolution (σ : ℝ → ℝ) (v₀ w₀ : ℝ → ℝ) (v : ℝ → ℝ → ℝ)
+@[expose] def IsCauchyWeakSolution (σ : ℝ → ℝ) (v₀ w₀ : ℝ → ℝ) (v : ℝ → ℝ → ℝ)
     (μw : LocallyFiniteRadonMeasure ClosedUpperHalfPlane) : Prop :=
   IsDistributionalWeakSolution σ v μw ∧
     ∀ ψ : ℝ × ℝ → ℝ, ContDiff ℝ ∞ ψ → HasCompactSupport ψ →

@@ -1,5 +1,7 @@
 # Integral magneticity of the level-two K3 packet: CM theta lifts and a 2-isogeny trace contraction
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Formalization in Lean 4 of Alex Shvets, *Integral magneticity of the level-two K3 packet: CM theta lifts and a 2-isogeny trace contraction* (`arXiv:2607.19427v1`, July 20, 2026). All declarations are placed strictly inside `namespace Papers.arxiv_2607_19427`.
 
 ## Source & Attribution

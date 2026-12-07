@@ -15,6 +15,7 @@ public import Papers.arxiv_2601_08801.LaSalleExtinction
 
 import Mathlib.Analysis.Calculus.Deriv.Inv
 import Mathlib.Analysis.Calculus.MeanValue
+import Papers.arxiv_2601_08801.ModifiedIvanovaLimitSet
 
 /-!
 # Example 3.9 & Remark 3.10: The Modified Ivanova Network and Qualitative Dynamics
@@ -23,7 +24,7 @@ Formalization of Example 3.9 and Remark 3.10 in
 Agarwal, Craciun, Deshpande, and Jin (`arXiv:2601.08801`, 2026):
 
 - **Part 1 — Network, equilibria, and planar Bendixson–Dulac exclusion
-  (`lines 633–696`, `\eqref{eq:modified_ivanova}`, `\eqref{eq1:modified_ivanova}`)**:
+  (`lines 633–696`, Eq. (7)–(8))**:
   `modifiedIvanovaNetwork` (`X + Y → 2Y`, `Y + Z → 2Z`, `X + Z → 2X`, `2X + Y + Z → 3X + Y`) with
   unit rate constants, conservation law `x + y + z = 1` on `cl(𝒮_{x₀})` for
   `x₀ = (0.4, 0.3, 0.3)`, compactness of `cl(𝒮_{x₀})`, global forward trajectory
@@ -33,13 +34,13 @@ Agarwal, Craciun, Deshpande, and Jin (`arXiv:2601.08801`, 2026):
   Bendixson–Dulac (`ODE.not_simpleClosed_tangent_of_mul_div_pos`) with multiplier
   `B(x, y) = (x y (1 - x - y))⁻¹` (`div(B F) = 1 > 0`).
 - **Part 2 — Unstable spiral linearization and boundary omega-limit consequences
-  (`lines 697–710`, Remark 3.10)**:
+  (`lines 697–710`, Example 3.9 & Remark 3.10)**:
   exact planar Jacobian computation at `w* = (x*, 1 - 2x*)` showing positive trace
   `a + d = (x*)² (1 - 2x*) > 0`, negative discriminant, and complex-conjugate eigenvalues with
-  positive real part `(x*)² (1 - 2x*) / 2 > 0`; and deduction from the observed boundary
-  omega-limit set `ω(x₀) = ∂𝒮_{x₀}` that all species exhibit weak extinction but not strong
-  extinction, while every `C¹` Lyapunov function `V` on `cl(𝒮_{x₀})` satisfies `V̇(z) = 0` on
-  `∂𝒮_{x₀}` and hence cannot be strict.
+  positive real part `(x*)² (1 - 2x*) / 2 > 0`; unconditional proof of the boundary omega-limit
+  set `ω(x₀) = ∂𝒮_{x₀}` (`modifiedIvanova_omegaLimitSet_eq`); and deduction that all species
+  exhibit weak extinction but not strong extinction, while every `C¹` Lyapunov function `V` on
+  `cl(𝒮_{x₀})` satisfies `V̇(z) = 0` on `∂𝒮_{x₀}` and hence cannot be strict.
 
 ## Main declarations
 
@@ -53,7 +54,8 @@ Agarwal, Craciun, Deshpande, and Jin (`arXiv:2601.08801`, 2026):
 - `Papers.arxiv_2601_08801.modifiedIvanovaPlanar_eq_massActionDrift`,
   `Papers.arxiv_2601_08801.modifiedIvanova_not_simpleClosed_orbit`,
   `Papers.arxiv_2601_08801.modifiedIvanova_interior_unstable_spiral`.
-- `Papers.arxiv_2601_08801.modifiedIvanova_boundary_omega_consequences`.
+- `Papers.arxiv_2601_08801.modifiedIvanova_omegaLimitSet_eq`,
+  `Papers.arxiv_2601_08801.modifiedIvanova_boundary_omega_consequences`.
 
 ## Formalization notes
 
@@ -63,12 +65,13 @@ and the mass-action vector field does not vanish at `(0.32, 0.34, 0.32)`, that t
 rounded numerical coordinate; `modifiedIvanova_equilibria_iff` and
 `modifiedIvanova_exists_unique_interiorEquilibrium` establish the exact interior equilibrium
 `(x*, 1 - 2x*, x*)`, where `x* ∈ (0.31, 0.33)` is the unique root of
-`2(x*)³ - (x*)² - 3x* + 1 = 0` in `[0, 1/2]`.
+`2(x*)³ - (x*)² - 3x* + 1 = 0` in `[0, 1/2]`. Furthermore, `modifiedIvanova_omegaLimitSet_eq`
+proves `ω(x₀) = ∂𝒮_{x₀}` unconditionally, discharging the paper's numerical phase-portrait
+observation.
 
 ## Source correspondence
 
-- `final.tex`, lines 633–710 (`\label{ex:modified_ivanova}` and
-  Remark 3.10).
+- `final.tex`, lines 633–710 (Example 3.9 and Remark 3.10).
 -/
 
 public section
@@ -170,7 +173,7 @@ theorem modifiedIvanova_massActionDrift_apply (x : Fin 3 → ℝ) :
   fin_cases i <;> simp <;> ring
 
 /-- The initial condition `x₀ = (0.4, 0.3, 0.3)` for `modifiedIvanovaNetwork`. -/
-@[expose] noncomputable def modifiedIvanova_x₀ : Fin 3 → ℝ := ![0.4, 0.3, 0.3]
+@[expose] noncomputable def modifiedIvanovaX₀ : Fin 3 → ℝ := ![0.4, 0.3, 0.3]
 
 /-- The stoichiometric subspace of `modifiedIvanovaNetwork` is `{v ∈ ℝ³ | v₀ + v₁ + v₂ = 0}`. -/
 theorem stoichiometricSubspace_modifiedIvanovaNetwork :
@@ -210,12 +213,12 @@ theorem stoichiometricSubspace_modifiedIvanovaNetwork :
 /-- Characterization of the open stoichiometric compatibility class
 `𝒮_{x₀} = {z ∈ ℝ_{>0}^3 | z₀ + z₁ + z₂ = 1}` for `x₀ = (0.4, 0.3, 0.3)`. -/
 theorem modifiedIvanova_stoichiometricCompatibilityClass :
-    ReactionNetwork.stoichiometricCompatibilityClass modifiedIvanovaNetwork modifiedIvanova_x₀ =
+    ReactionNetwork.stoichiometricCompatibilityClass modifiedIvanovaNetwork modifiedIvanovaX₀ =
       {z : Fin 3 → ℝ | (∀ i, 0 < z i) ∧ z 0 + z 1 + z 2 = 1} := by
   ext z
   simp only [ReactionNetwork.stoichiometricCompatibilityClass_def, Set.mem_ofPred_eq]
   rw [← SetLike.mem_coe, stoichiometricSubspace_modifiedIvanovaNetwork]
-  simp only [Set.mem_ofPred_eq, Pi.sub_apply, modifiedIvanova_x₀, Matrix.cons_val]
+  simp only [Set.mem_ofPred_eq, Pi.sub_apply, modifiedIvanovaX₀, Matrix.cons_val]
   constructor
   · rintro ⟨hsub, hpos⟩; exact ⟨hpos, by linarith⟩
   · rintro ⟨hpos, hsum⟩; exact ⟨by linarith, hpos⟩
@@ -224,17 +227,17 @@ theorem modifiedIvanova_stoichiometricCompatibilityClass :
 `cl(𝒮_{x₀}) = {z ∈ ℝ_{≥0}^3 | z₀ + z₁ + z₂ = 1}` for `x₀ = (0.4, 0.3, 0.3)`. -/
 theorem modifiedIvanova_closure_stoichiometricCompatibilityClass :
     closure (ReactionNetwork.stoichiometricCompatibilityClass modifiedIvanovaNetwork
-        modifiedIvanova_x₀) =
+        modifiedIvanovaX₀) =
       {z : Fin 3 → ℝ | (∀ i, 0 ≤ z i) ∧ z 0 + z 1 + z 2 = 1} := by
   ext z
   constructor
   · intro hz
     have hsub := ReactionNetwork.closure_stoichiometricCompatibilityClass_subset
-      modifiedIvanovaNetwork modifiedIvanova_x₀ hz
-    have hsub1 : z - modifiedIvanova_x₀ ∈
+      modifiedIvanovaNetwork modifiedIvanovaX₀ hz
+    have hsub1 : z - modifiedIvanovaX₀ ∈
         (modifiedIvanovaNetwork.stoichiometricSubspace : Set (Fin 3 → ℝ)) := hsub.1
     rw [stoichiometricSubspace_modifiedIvanovaNetwork] at hsub1
-    simp only [Set.mem_ofPred_eq, Pi.sub_apply, modifiedIvanova_x₀, Matrix.cons_val] at hsub1
+    simp only [Set.mem_ofPred_eq, Pi.sub_apply, modifiedIvanovaX₀, Matrix.cons_val] at hsub1
     exact ⟨hsub.2, by linarith⟩
   · rintro ⟨hnn, hsum⟩
     rw [Metric.mem_closure_iff]
@@ -263,9 +266,9 @@ theorem modifiedIvanova_closure_stoichiometricCompatibilityClass :
 /-- Compactness of `cl(𝒮_{x₀})` for `x₀ = (0.4, 0.3, 0.3)`. -/
 theorem modifiedIvanova_closure_isCompact :
     IsCompact (closure (modifiedIvanovaNetwork.stoichiometricCompatibilityClass
-      modifiedIvanova_x₀)) := by
+      modifiedIvanovaX₀)) := by
   have hbdd : Bornology.IsBounded (closure
-      (modifiedIvanovaNetwork.stoichiometricCompatibilityClass modifiedIvanova_x₀)) := by
+      (modifiedIvanovaNetwork.stoichiometricCompatibilityClass modifiedIvanovaX₀)) := by
     rw [Metric.isBounded_iff_subset_closedBall (0 : Fin 3 → ℝ)]
     refine ⟨1, fun z hz ↦ ?_⟩
     rw [modifiedIvanova_closure_stoichiometricCompatibilityClass] at hz
@@ -282,38 +285,38 @@ theorem modifiedIvanova_existsUnique_globalForward :
     ∃ x : ℝ → Fin 3 → ℝ,
       IsGlobalForwardTrajectory
         (ReactionNetwork.massActionDrift modifiedIvanovaNetwork (fun _ ↦ 1))
-        modifiedIvanova_x₀ x ∧
+        modifiedIvanovaX₀ x ∧
       (∀ t ≥ 0,
         x t ∈ ReactionNetwork.stoichiometricCompatibilityClass modifiedIvanovaNetwork
-          modifiedIvanova_x₀) ∧
+          modifiedIvanovaX₀) ∧
       ∀ y : ℝ → Fin 3 → ℝ,
         IsGlobalForwardTrajectory
           (ReactionNetwork.massActionDrift modifiedIvanovaNetwork (fun _ ↦ 1))
-          modifiedIvanova_x₀ y →
+          modifiedIvanovaX₀ y →
         EqOn y x (Ici 0) := by
   have hbdd : Bornology.IsBounded
       (ReactionNetwork.stoichiometricCompatibilityClass modifiedIvanovaNetwork
-        modifiedIvanova_x₀) :=
+        modifiedIvanovaX₀) :=
     modifiedIvanova_closure_isCompact.isBounded.subset subset_closure
-  have hx₀_pos : modifiedIvanova_x₀ ∈ posOrthant := by
-    intro i; fin_cases i <;> simp [modifiedIvanova_x₀] <;> norm_num
-  have hx₀_class : modifiedIvanova_x₀ ∈
+  have hx₀_pos : modifiedIvanovaX₀ ∈ posOrthant := by
+    intro i; fin_cases i <;> simp [modifiedIvanovaX₀] <;> norm_num
+  have hx₀_class : modifiedIvanovaX₀ ∈
       ReactionNetwork.stoichiometricCompatibilityClass modifiedIvanovaNetwork
-        modifiedIvanova_x₀ := by
+        modifiedIvanovaX₀ := by
     rw [modifiedIvanova_stoichiometricCompatibilityClass]
     refine ⟨hx₀_pos, ?_⟩
-    simp [modifiedIvanova_x₀]; norm_num
+    simp [modifiedIvanovaX₀]; norm_num
   obtain ⟨x, hx_traj, hx_pos, hx_uniq⟩ :=
     ReactionNetwork.existsUnique_globalForward_of_bounded_compatibilityClass
       modifiedIvanovaNetwork modifiedIvanova_hasNatComplexes (fun _ ↦ zero_le_one)
       hx₀_class hbdd
   have hx_class : ∀ t ≥ 0,
       x t ∈ ReactionNetwork.stoichiometricCompatibilityClass modifiedIvanovaNetwork
-        modifiedIvanova_x₀ :=
+        modifiedIvanovaX₀ :=
     (isForwardInvariant_iff_forall_trajectory.mp
       (ReactionNetwork.stoichiometricCompatibilityClass_forwardInvariant
         modifiedIvanovaNetwork modifiedIvanova_hasNatComplexes (fun _ ↦ zero_le_one)
-        modifiedIvanova_x₀))
+        modifiedIvanovaX₀))
       x hx_traj.2 (hx_traj.1.symm ▸ hx₀_class)
   exact ⟨x, hx_traj, hx_class, hx_uniq⟩
 
@@ -330,7 +333,7 @@ theorem modifiedIvanova_erratum_counterexample :
     let z : Fin 3 → ℝ := ![0.32, 0.34, 0.32]
     z 0 + z 1 + z 2 ≠ 1 ∧
     z ∉ closure (ReactionNetwork.stoichiometricCompatibilityClass modifiedIvanovaNetwork
-      modifiedIvanova_x₀) ∧
+      modifiedIvanovaX₀) ∧
     ReactionNetwork.massActionDrift modifiedIvanovaNetwork (fun _ ↦ 1) z ≠ 0 := by
   dsimp only
   refine ⟨by simp; norm_num, ?_, ?_⟩
@@ -344,7 +347,7 @@ equilibrium of `modifiedIvanovaNetwork` if and only if `z` is one of the three b
 `0 < x* < 1/2` and `2(x*)³ - (x*)² - 3x* + 1 = 0`. -/
 theorem modifiedIvanova_equilibria_iff (z : Fin 3 → ℝ)
     (hz : z ∈ closure (ReactionNetwork.stoichiometricCompatibilityClass modifiedIvanovaNetwork
-      modifiedIvanova_x₀)) :
+      modifiedIvanovaX₀)) :
     ReactionNetwork.massActionDrift modifiedIvanovaNetwork (fun _ ↦ 1) z = 0 ↔
       z = ![1, 0, 0] ∨ z = ![0, 1, 0] ∨ z = ![0, 0, 1] ∨
       ∃ x_star : ℝ, 0 < x_star ∧ x_star < 1 / 2 ∧
@@ -398,7 +401,7 @@ unique equilibrium of `modifiedIvanovaNetwork` in the open simplex `𝒮_{x₀}`
 theorem modifiedIvanova_exists_unique_interiorEquilibrium :
     ∃! z : Fin 3 → ℝ,
       z ∈ ReactionNetwork.stoichiometricCompatibilityClass modifiedIvanovaNetwork
-        modifiedIvanova_x₀ ∧
+        modifiedIvanovaX₀ ∧
       ReactionNetwork.massActionDrift modifiedIvanovaNetwork (fun _ ↦ 1) z = 0 ∧
       ∃ x_star : ℝ, 0.31 < x_star ∧ x_star < 0.33 ∧
         2 * x_star ^ 3 - x_star ^ 2 - 3 * x_star + 1 = 0 ∧
@@ -423,7 +426,7 @@ theorem modifiedIvanova_exists_unique_interiorEquilibrium :
   let z_star : Fin 3 → ℝ := ![x_star, 1 - 2 * x_star, x_star]
   have hz_class : z_star ∈
       ReactionNetwork.stoichiometricCompatibilityClass modifiedIvanovaNetwork
-        modifiedIvanova_x₀ := by
+        modifiedIvanovaX₀ := by
     rw [modifiedIvanova_stoichiometricCompatibilityClass]
     refine ⟨fun i ↦ ?_, ?_⟩
     · fin_cases i <;> simp [z_star] <;> linarith
@@ -646,9 +649,26 @@ end PlanarQualitativeAnalysis
 
 section BoundaryOmegaConsequences
 
-/-- Boundary omega-limit consequences for `modifiedIvanovaNetwork`: suppose the trajectory `x(t)`
-starting at `x₀ = (0.4, 0.3, 0.3)` has omega-limit set equal to the triangular boundary
-`∂𝒮_{x₀} = cl(𝒮_{x₀}) \ 𝒮_{x₀}`. Then:
+/-- **Unconditional boundary omega-limit set for Example 3.9**: for any global forward trajectory
+`x(t)` of `modifiedIvanovaNetwork` with unit rate constants starting at `x₀ = (0.4, 0.3, 0.3)`,
+`ω(x₀) = ∂𝒮_{x₀} = cl(𝒮_{x₀}) \ 𝒮_{x₀}`. -/
+theorem modifiedIvanova_omegaLimitSet_eq
+    {x : ℝ → Fin 3 → ℝ}
+    (hx : IsGlobalForwardTrajectory
+      (ReactionNetwork.massActionDrift modifiedIvanovaNetwork (fun _ ↦ 1))
+      modifiedIvanovaX₀ x) :
+    omegaLimitSet x =
+      closure (ReactionNetwork.stoichiometricCompatibilityClass modifiedIvanovaNetwork
+        modifiedIvanovaX₀) \
+      ReactionNetwork.stoichiometricCompatibilityClass modifiedIvanovaNetwork
+        modifiedIvanovaX₀ := by
+  rw [modifiedIvanova_closure_stoichiometricCompatibilityClass,
+    modifiedIvanova_stoichiometricCompatibilityClass]
+  exact modifiedIvanova_omegaLimitSet_eq_aux modifiedIvanova_massActionDrift_apply rfl hx
+
+/-- Boundary omega-limit consequences for `modifiedIvanovaNetwork`: for any global forward
+trajectory `x(t)` starting at `x₀ = (0.4, 0.3, 0.3)` with unit rate constants, since
+`ω(x₀) = ∂𝒮_{x₀} = cl(𝒮_{x₀}) \ 𝒮_{x₀}` (`modifiedIvanova_omegaLimitSet_eq`):
 1. Every species `i ∈ {0, 1, 2}` exhibits weak extinction (`liminf_{t → ∞} x_i(t) = 0`,
    `∀ ε > 0, ∃ᶠ t in atTop, x t i < ε`, and `modifiedIvanovaNetwork.ExhibitsWeakExtinctionIn`),
    while no species exhibits strong extinction (`¬ Tendsto (fun t ↦ x t i) atTop (𝓝 0)`).
@@ -658,12 +678,7 @@ theorem modifiedIvanova_boundary_omega_consequences
     {x : ℝ → Fin 3 → ℝ}
     (hx : IsGlobalForwardTrajectory
       (ReactionNetwork.massActionDrift modifiedIvanovaNetwork (fun _ ↦ 1))
-      modifiedIvanova_x₀ x)
-    (homega_eq : omegaLimitSet x =
-      closure (ReactionNetwork.stoichiometricCompatibilityClass modifiedIvanovaNetwork
-        modifiedIvanova_x₀) \
-      ReactionNetwork.stoichiometricCompatibilityClass modifiedIvanovaNetwork
-        modifiedIvanova_x₀) :
+      modifiedIvanovaX₀ x) :
     (∀ i : Fin 3,
       Filter.liminf (fun t ↦ x t i) atTop = 0 ∧ ∀ ε > 0, ∃ᶠ t in atTop, x t i < ε) ∧
     (∀ i : Fin 3, modifiedIvanovaNetwork.ExhibitsWeakExtinctionIn (fun _ ↦ 1) i) ∧
@@ -672,50 +687,51 @@ theorem modifiedIvanova_boundary_omega_consequences
       IsLyapunovFunctionOn
         (ReactionNetwork.massActionDrift modifiedIvanovaNetwork (fun _ ↦ 1))
         (closure (ReactionNetwork.stoichiometricCompatibilityClass modifiedIvanovaNetwork
-          modifiedIvanova_x₀)) V →
+          modifiedIvanovaX₀)) V →
       (∀ z ∈ closure (ReactionNetwork.stoichiometricCompatibilityClass modifiedIvanovaNetwork
-          modifiedIvanova_x₀) \
+          modifiedIvanovaX₀) \
         ReactionNetwork.stoichiometricCompatibilityClass modifiedIvanovaNetwork
-          modifiedIvanova_x₀,
+          modifiedIvanovaX₀,
         lieDeriv (ReactionNetwork.massActionDrift modifiedIvanovaNetwork (fun _ ↦ 1)) V z = 0) ∧
       ¬ IsStrictLyapunovFunctionOn
         (ReactionNetwork.massActionDrift modifiedIvanovaNetwork (fun _ ↦ 1))
         (closure (ReactionNetwork.stoichiometricCompatibilityClass modifiedIvanovaNetwork
-          modifiedIvanova_x₀)) V) := by
+          modifiedIvanovaX₀)) V) := by
+  have homega_eq := modifiedIvanova_omegaLimitSet_eq hx
   let D : Set (Fin 3 → ℝ) :=
     closure (ReactionNetwork.stoichiometricCompatibilityClass modifiedIvanovaNetwork
-      modifiedIvanova_x₀)
+      modifiedIvanovaX₀)
   let S : Set (Fin 3 → ℝ) :=
     ReactionNetwork.stoichiometricCompatibilityClass modifiedIvanovaNetwork
-      modifiedIvanova_x₀
+      modifiedIvanovaX₀
   have hD_comp : IsCompact D := modifiedIvanova_closure_isCompact
-  have hx₀_S : modifiedIvanova_x₀ ∈ S := by
+  have hx₀_S : modifiedIvanovaX₀ ∈ S := by
     rw [show S = ReactionNetwork.stoichiometricCompatibilityClass modifiedIvanovaNetwork
-      modifiedIvanova_x₀ from rfl, modifiedIvanova_stoichiometricCompatibilityClass]
+      modifiedIvanovaX₀ from rfl, modifiedIvanova_stoichiometricCompatibilityClass]
     refine ⟨fun i ↦ ?_, ?_⟩
-    · fin_cases i <;> simp [modifiedIvanova_x₀] <;> norm_num
-    · simp [modifiedIvanova_x₀]; norm_num
-  have hx₀_pos : ∀ j : Fin 3, 0 < modifiedIvanova_x₀ j := by
+    · fin_cases i <;> simp [modifiedIvanovaX₀] <;> norm_num
+    · simp [modifiedIvanovaX₀]; norm_num
+  have hx₀_pos : ∀ j : Fin 3, 0 < modifiedIvanovaX₀ j := by
     rw [show S = ReactionNetwork.stoichiometricCompatibilityClass modifiedIvanovaNetwork
-      modifiedIvanova_x₀ from rfl, modifiedIvanova_stoichiometricCompatibilityClass] at hx₀_S
+      modifiedIvanovaX₀ from rfl, modifiedIvanova_stoichiometricCompatibilityClass] at hx₀_S
     exact hx₀_S.1
   have hx_S : ∀ t ≥ 0, x t ∈ S :=
     (isForwardInvariant_iff_forall_trajectory.mp
       (ReactionNetwork.stoichiometricCompatibilityClass_forwardInvariant
         modifiedIvanovaNetwork modifiedIvanova_hasNatComplexes (fun _ ↦ zero_le_one)
-        modifiedIvanova_x₀))
+        modifiedIvanovaX₀))
       x hx.2 (hx.1.symm ▸ hx₀_S)
   have hx_pos : ∀ t ≥ 0, ∀ j : Fin 3, 0 < x t j := fun t ht ↦ by
     have hmem := hx_S t ht
     rw [show S = ReactionNetwork.stoichiometricCompatibilityClass modifiedIvanovaNetwork
-      modifiedIvanova_x₀ from rfl, modifiedIvanova_stoichiometricCompatibilityClass] at hmem
+      modifiedIvanovaX₀ from rfl, modifiedIvanova_stoichiometricCompatibilityClass] at hmem
     exact hmem.1
   have hx_nonneg : ∀ t ≥ 0, ∀ j, 0 ≤ x t j := fun t ht j ↦ (hx_pos t ht j).le
   have hD_inv : IsForwardInvariant
       (ReactionNetwork.massActionDrift modifiedIvanovaNetwork (fun _ ↦ 1)) D :=
     ReactionNetwork.closure_stoichiometricCompatibilityClass_forwardInvariant
       modifiedIvanovaNetwork modifiedIvanova_hasNatComplexes (fun _ ↦ zero_le_one)
-      modifiedIvanova_x₀
+      modifiedIvanovaX₀
   have hbdd_traj : Bornology.IsBounded (x '' Ici 0) :=
     hD_comp.isBounded.subset (by
       rintro _ ⟨t, ht, rfl⟩
@@ -725,7 +741,7 @@ theorem modifiedIvanova_boundary_omega_consequences
     · rw [show D = closure S from rfl, modifiedIvanova_closure_stoichiometricCompatibilityClass]
       exact ⟨fun i ↦ by fin_cases i <;> simp, by simp⟩
     · rw [show S = ReactionNetwork.stoichiometricCompatibilityClass modifiedIvanovaNetwork
-        modifiedIvanova_x₀ from rfl, modifiedIvanova_stoichiometricCompatibilityClass]
+        modifiedIvanovaX₀ from rfl, modifiedIvanova_stoichiometricCompatibilityClass]
       rintro ⟨hpos, _⟩
       have := hpos 0
       simp at this
@@ -734,7 +750,7 @@ theorem modifiedIvanova_boundary_omega_consequences
     · rw [show D = closure S from rfl, modifiedIvanova_closure_stoichiometricCompatibilityClass]
       exact ⟨fun i ↦ by fin_cases i <;> simp, by simp⟩
     · rw [show S = ReactionNetwork.stoichiometricCompatibilityClass modifiedIvanovaNetwork
-        modifiedIvanova_x₀ from rfl, modifiedIvanova_stoichiometricCompatibilityClass]
+        modifiedIvanovaX₀ from rfl, modifiedIvanova_stoichiometricCompatibilityClass]
       rintro ⟨hpos, _⟩
       have := hpos 1
       simp at this
@@ -743,7 +759,7 @@ theorem modifiedIvanova_boundary_omega_consequences
     · rw [show D = closure S from rfl, modifiedIvanova_closure_stoichiometricCompatibilityClass]
       exact ⟨fun i ↦ by fin_cases i <;> simp, by simp⟩
     · rw [show S = ReactionNetwork.stoichiometricCompatibilityClass modifiedIvanovaNetwork
-        modifiedIvanova_x₀ from rfl, modifiedIvanova_stoichiometricCompatibilityClass]
+        modifiedIvanovaX₀ from rfl, modifiedIvanova_stoichiometricCompatibilityClass]
       rintro ⟨hpos, _⟩
       have := hpos 0
       simp at this
@@ -760,7 +776,7 @@ theorem modifiedIvanova_boundary_omega_consequences
   refine ⟨hweak, ?_, ?_, ?_⟩
   · intro i
     rw [ReactionNetwork.exhibitsWeakExtinctionIn_iff]
-    exact ⟨modifiedIvanova_x₀, hx₀_pos, x, hx, hx_pos, (hweak i).1, (hweak i).2⟩
+    exact ⟨modifiedIvanovaX₀, hx₀_pos, x, hx, hx_pos, (hweak i).1, (hweak i).2⟩
   · intro i hlim
     have hcontra : ∀ (v : Fin 3 → ℝ), v ∈ D \ S → v i = 1 → False := by
       intro v hv hvi
@@ -800,7 +816,7 @@ theorem modifiedIvanova_boundary_omega_consequences
         · fin_cases i <;> simp [p_non_eq]
         · simp [p_non_eq]; norm_num
       · rw [show S = ReactionNetwork.stoichiometricCompatibilityClass modifiedIvanovaNetwork
-          modifiedIvanova_x₀ from rfl, modifiedIvanova_stoichiometricCompatibilityClass]
+          modifiedIvanovaX₀ from rfl, modifiedIvanova_stoichiometricCompatibilityClass]
         rintro ⟨hpos, _⟩
         have := hpos 2
         simp [p_non_eq] at this

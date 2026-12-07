@@ -13,7 +13,6 @@ module
 public import PaperLib.InformationTheory.VectorQuantization.Defs
 public import PaperLib.InformationTheory.VectorQuantization.HypercubeConstant
 public import PaperLib.InformationTheory.VectorQuantization.Pierce
-public import Papers.arxiv_2604_02354.BregmanDefs
 public import Papers.arxiv_2604_02354.VoronoiHessian
 public import Papers.arxiv_2604_02354.ZadorBregman
 public import Papers.arxiv_2604_02354.ZadorBregmanProxy
@@ -26,16 +25,18 @@ public import Papers.arxiv_2604_02354.ZadorMatrixFieldStep5
 import Mathlib.Analysis.SpecialFunctions.Integrals.Basic
 import Mathlib.Analysis.SpecialFunctions.Pow.Continuity
 import Mathlib.MeasureTheory.Measure.Decomposition.Lebesgue
+import Papers.arxiv_2604_02354.BregmanDefs
 
 /-!
 # Zador-Like Theorem for Positive-Definite Matrix Fields (`thm:ZadorFields`, Section 6)
 
 Completes Section 6 (`Zador_Article.tex:2446-2517`) of Boutoille and Pagès (*Zador Theorem for
-optimal quantization with respect to Bregman divergences*, `arXiv:2604.02354`) under the sharp
-uniform lower ellipticity hypothesis `c_ell * ‖v‖^2 ≤ ⟪v, S(x) v⟫` (`c_ell > 0`) on `U` (needed
-because `matrixFieldCost S ξ a = ⟪ξ - a, S(a)(ξ - a)⟫` evaluates `S` solely at the codeword `a ∈ U`;
-see `ErrataCounterexamples.lean` and `README.md#formalization-notes` for counterexamples when
-`λ_min(S)` degenerates):
+optimal quantization with respect to Bregman divergences*, `arXiv:2604.02354`) under minimal
+boundary/infinity escape control (`∀ K compact ⊆ U, ∃ K' compact ⊆ U, ∃ c > 0, ∀ ξ ∈ K,
+∀ x ∈ U \ K', c ≤ matrixFieldCost S ξ x`, which is strictly weaker than uniform lower ellipticity
+on `U` and is needed because `matrixFieldCost S ξ a = ⟪ξ - a, S(a)(ξ - a)⟫` evaluates `S` solely at
+the codeword `a ∈ U`; see `ErrataCounterexamples.lean` and `README.md#formalization-notes` for
+counterexamples when `S` degenerates at `∂U` or `∞`):
 
 1. **`thm:ZadorFields(b)` (Universal Lower Bounds)**:
    - `le_liminf_matrixFieldOptQuantDistortion` & `le_liminf_matrixFieldOptQuantError` (`ℝ≥0∞`).
@@ -81,16 +82,16 @@ private lemma rnDeriv_ae_zero_outside_measurable {W : Set (EuclideanSpace ℝ (F
     ((lintegral_eq_zero_iff (Measure.measurable_rnDeriv P volume)).mp hlint0)
 
 /-- **Universal Lower Bound (`thm:ZadorFields(b)`, Distortion Form in `ℝ≥0∞`)**:
-under uniform lower ellipticity on `U`, for every finite Borel measure `P` supported on `U`
+under boundary/infinity escape control on `U`, for every finite Borel measure `P` supported on `U`
 (`P Uᶜ = 0`), without moment or upper-norm hypotheses,
 `matrixFieldZadorConst S P r ≤ liminf_{n → ∞} n^(r/d) * matrixFieldOptQuantDistortion S P U r n`. -/
 theorem le_liminf_matrixFieldOptQuantDistortion (hd : 1 ≤ d) {r : ℝ} (hr : 0 < r)
     {U : Set (EuclideanSpace ℝ (Fin d))} (hUne : U.Nonempty) (hU : IsOpen U) (hUconv : Convex ℝ U)
     {S : EuclideanSpace ℝ (Fin d) → Matrix (Fin d) (Fin d) ℝ}
     (hS_cont : ContinuousOn S U) (hPos : ∀ x ∈ U, (S x).PosDef)
-    {c_ell : ℝ} (hc_ell : 0 < c_ell)
-    (hellip : ∀ x ∈ U, ∀ v : EuclideanSpace ℝ (Fin d),
-      c_ell * ‖v‖ ^ 2 ≤ ⟪v, (S x).toEuclideanLin v⟫_ℝ)
+    (hesc : ∀ K : Set (EuclideanSpace ℝ (Fin d)), IsCompact K → K ⊆ U →
+      ∃ K' : Set (EuclideanSpace ℝ (Fin d)), IsCompact K' ∧ K' ⊆ U ∧
+        ∃ c : ℝ, 0 < c ∧ ∀ ξ ∈ K, ∀ x ∈ U \ K', c ≤ matrixFieldCost S ξ x)
     (P : Measure (EuclideanSpace ℝ (Fin d))) [IsFiniteMeasure P] (hPU : P Uᶜ = 0) :
     matrixFieldZadorConst S P r ≤
       Filter.liminf (fun n : ℕ ↦ ENNReal.ofReal ((n : ℝ) ^ (r / (d : ℝ))) *
@@ -153,7 +154,7 @@ theorem le_liminf_matrixFieldOptQuantDistortion (hd : 1 ≤ d) {r : ℝ} (hr : 0
           simp [show ξ ∉ K_k from hξ]
       exact hz.trans (by simp)
     have ht_real := tendsto_realMatrixFieldOptQuantDistortion_of_isCompact_support hd hr hUne hU
-      hUconv hS_cont hPos hc_ell hellip ν_k hKk_comp hKk_sub hνk_compl
+      hUconv hS_cont hPos hesc ν_k hKk_comp hKk_sub hνk_compl
     have ht_enn : Tendsto (fun n : ℕ ↦ ENNReal.ofReal
         ((n : ℝ) ^ (r / (d : ℝ)) * realMatrixFieldOptQuantDistortion S ν_k U r n))
         atTop (𝓝 (ENNReal.ofReal (realMatrixFieldZadorConst S ν_k r))) :=
@@ -272,16 +273,16 @@ theorem le_liminf_matrixFieldOptQuantDistortion (hd : 1 ≤ d) {r : ℝ} (hr : 0
   exact le_of_tendsto ht_lhs (Eventually.of_forall hk_le)
 
 /-- **Universal Lower Bound (`thm:ZadorFields(b)`, `L^r`-Error Form in `ℝ≥0∞`)**:
-under uniform lower ellipticity on `U`, for every finite Borel measure `P` supported on `U`,
+under boundary/infinity escape control on `U`, for every finite Borel measure `P` supported on `U`,
 `matrixFieldZadorConst S P r ^ (1/r) ≤ liminf_{n → ∞} n^(1/d) * matrixFieldOptQuantError S P U r n`.
 -/
 theorem le_liminf_matrixFieldOptQuantError (hd : 1 ≤ d) {r : ℝ} (hr : 0 < r)
     {U : Set (EuclideanSpace ℝ (Fin d))} (hUne : U.Nonempty) (hU : IsOpen U) (hUconv : Convex ℝ U)
     {S : EuclideanSpace ℝ (Fin d) → Matrix (Fin d) (Fin d) ℝ}
     (hS_cont : ContinuousOn S U) (hPos : ∀ x ∈ U, (S x).PosDef)
-    {c_ell : ℝ} (hc_ell : 0 < c_ell)
-    (hellip : ∀ x ∈ U, ∀ v : EuclideanSpace ℝ (Fin d),
-      c_ell * ‖v‖ ^ 2 ≤ ⟪v, (S x).toEuclideanLin v⟫_ℝ)
+    (hesc : ∀ K : Set (EuclideanSpace ℝ (Fin d)), IsCompact K → K ⊆ U →
+      ∃ K' : Set (EuclideanSpace ℝ (Fin d)), IsCompact K' ∧ K' ⊆ U ∧
+        ∃ c : ℝ, 0 < c ∧ ∀ ξ ∈ K, ∀ x ∈ U \ K', c ≤ matrixFieldCost S ξ x)
     (P : Measure (EuclideanSpace ℝ (Fin d))) [IsFiniteMeasure P] (hPU : P Uᶜ = 0) :
     matrixFieldZadorConst S P r ^ (1 / r) ≤
       Filter.liminf (fun n : ℕ ↦ ENNReal.ofReal ((n : ℝ) ^ ((1 : ℝ) / (d : ℝ))) *
@@ -296,7 +297,7 @@ theorem le_liminf_matrixFieldOptQuantError (hd : 1 ≤ d) {r : ℝ} (hr : 0 < r)
         dsimp only; rw [← ENNReal.rpow_mul, mul_one_div_cancel hr.ne', ENNReal.rpow_one]
       map_rel_iff' := fun {_ _} ↦ ENNReal.rpow_le_rpow_iff (one_div_pos.mpr hr) }
   have hlow := e.monotone (le_liminf_matrixFieldOptQuantDistortion hd hr hUne hU hUconv hS_cont
-    hPos hc_ell hellip P hPU)
+    hPos hesc P hPU)
   rw [e.liminf_apply] at hlow
   refine hlow.trans_eq (Filter.liminf_congr (Eventually.of_forall fun n ↦ ?_))
   change (ENNReal.ofReal ((n : ℝ) ^ (r / (d : ℝ))) *
@@ -386,15 +387,15 @@ private lemma ofReal_realMatrixFieldZadorConst_eq (hd : 1 ≤ d) {r : ℝ} (hr :
       ENNReal.ofReal_mul hQ_nn, ofReal_hypercubeConstant N hr,
       ← ENNReal.ofReal_rpow_of_nonneg hI_nn hq0.le, hI_eq]
 
-/-- **Real-Valued Universal Lower Bound (`thm:ZadorFields(b)`, Distortion Form)** under uniform
-lower ellipticity on `U`, guarded by `liminf < ⊤`. -/
+/-- **Real-Valued Universal Lower Bound (`thm:ZadorFields(b)`, Distortion Form)** under
+boundary/infinity escape control on `U`, guarded by `liminf < ⊤`. -/
 theorem le_liminf_realMatrixFieldOptQuantDistortion (hd : 1 ≤ d) {r : ℝ} (hr : 0 < r)
     {U : Set (EuclideanSpace ℝ (Fin d))} (hUne : U.Nonempty) (hU : IsOpen U) (hUconv : Convex ℝ U)
     {S : EuclideanSpace ℝ (Fin d) → Matrix (Fin d) (Fin d) ℝ}
     (hS_cont : ContinuousOn S U) (hPos : ∀ x ∈ U, (S x).PosDef)
-    {c_ell : ℝ} (hc_ell : 0 < c_ell)
-    (hellip : ∀ x ∈ U, ∀ v : EuclideanSpace ℝ (Fin d),
-      c_ell * ‖v‖ ^ 2 ≤ ⟪v, (S x).toEuclideanLin v⟫_ℝ)
+    (hesc : ∀ K : Set (EuclideanSpace ℝ (Fin d)), IsCompact K → K ⊆ U →
+      ∃ K' : Set (EuclideanSpace ℝ (Fin d)), IsCompact K' ∧ K' ⊆ U ∧
+        ∃ c : ℝ, 0 < c ∧ ∀ ξ ∈ K, ∀ x ∈ U \ K', c ≤ matrixFieldCost S ξ x)
     (P : Measure (EuclideanSpace ℝ (Fin d))) [IsFiniteMeasure P] (hPU : P Uᶜ = 0)
     (hlim : Filter.liminf (fun n : ℕ ↦ ENNReal.ofReal ((n : ℝ) ^ (r / (d : ℝ))) *
       matrixFieldOptQuantDistortion S P U r n) atTop < ⊤) :
@@ -402,7 +403,7 @@ theorem le_liminf_realMatrixFieldOptQuantDistortion (hd : 1 ≤ d) {r : ℝ} (hr
       Filter.liminf (fun n : ℕ ↦ (n : ℝ) ^ (r / (d : ℝ)) *
         realMatrixFieldOptQuantDistortion S P U r n) atTop := by
   have hlow_enn := le_liminf_matrixFieldOptQuantDistortion hd hr hUne hU hUconv hS_cont hPos
-    hc_ell hellip P hPU
+    hesc P hPU
   obtain ⟨hZ_nn, hZ_eq⟩ := ofReal_realMatrixFieldZadorConst_eq hd hr hU hS_cont hPos P hPU
     (hlow_enn.trans_lt hlim)
   obtain ⟨M, _, hM_lim, _⟩ := ENNReal.lt_iff_exists_real_btwn.mp hlim
@@ -453,15 +454,15 @@ theorem le_liminf_realMatrixFieldOptQuantDistortion (hd : 1 ≤ d) {r : ℝ} (hr
       exact (ENNReal.ofReal_le_ofReal_iff (hu_nn n)).mp hlt.le
     exact (by dsimp [b]; linarith : a < b).trans_le (Filter.le_liminf_of_le hcobdd hev_b)
 
-/-- **Real-Valued Universal Lower Bound (`thm:ZadorFields(b)`, `L^r`-Error Form)** under uniform
-lower ellipticity on `U`, guarded by `liminf < ⊤`. -/
+/-- **Real-Valued Universal Lower Bound (`thm:ZadorFields(b)`, `L^r`-Error Form)** under
+boundary/infinity escape control on `U`, guarded by `liminf < ⊤`. -/
 theorem le_liminf_realMatrixFieldOptQuantError (hd : 1 ≤ d) {r : ℝ} (hr : 0 < r)
     {U : Set (EuclideanSpace ℝ (Fin d))} (hUne : U.Nonempty) (hU : IsOpen U) (hUconv : Convex ℝ U)
     {S : EuclideanSpace ℝ (Fin d) → Matrix (Fin d) (Fin d) ℝ}
     (hS_cont : ContinuousOn S U) (hPos : ∀ x ∈ U, (S x).PosDef)
-    {c_ell : ℝ} (hc_ell : 0 < c_ell)
-    (hellip : ∀ x ∈ U, ∀ v : EuclideanSpace ℝ (Fin d),
-      c_ell * ‖v‖ ^ 2 ≤ ⟪v, (S x).toEuclideanLin v⟫_ℝ)
+    (hesc : ∀ K : Set (EuclideanSpace ℝ (Fin d)), IsCompact K → K ⊆ U →
+      ∃ K' : Set (EuclideanSpace ℝ (Fin d)), IsCompact K' ∧ K' ⊆ U ∧
+        ∃ c : ℝ, 0 < c ∧ ∀ ξ ∈ K, ∀ x ∈ U \ K', c ≤ matrixFieldCost S ξ x)
     (P : Measure (EuclideanSpace ℝ (Fin d))) [IsFiniteMeasure P] (hPU : P Uᶜ = 0)
     (hlim : Filter.liminf (fun n : ℕ ↦ ENNReal.ofReal ((n : ℝ) ^ (r / (d : ℝ))) *
       matrixFieldOptQuantDistortion S P U r n) atTop < ⊤) :
@@ -470,9 +471,9 @@ theorem le_liminf_realMatrixFieldOptQuantError (hd : 1 ≤ d) {r : ℝ} (hr : 0 
         realMatrixFieldOptQuantError S P U r n) atTop := by
   have hd_pos : (0 : ℝ) < d := by exact_mod_cast hd
   have hlow_enn := le_liminf_matrixFieldOptQuantError hd hr hUne hU hUconv hS_cont hPos
-    hc_ell hellip P hPU
+    hesc P hPU
   obtain ⟨hZ_nn, hZ_eq⟩ := ofReal_realMatrixFieldZadorConst_eq hd hr hU hS_cont hPos P hPU
-    ((le_liminf_matrixFieldOptQuantDistortion hd hr hUne hU hUconv hS_cont hPos hc_ell hellip
+    ((le_liminf_matrixFieldOptQuantDistortion hd hr hUne hU hUconv hS_cont hPos hesc
       P hPU).trans_lt hlim)
   obtain ⟨M, _, hM_lim, _⟩ := ENNReal.lt_iff_exists_real_btwn.mp hlim
   have hM_pos : 0 < M := ENNReal.ofReal_pos.mp ((bot_le : (0 : ℝ≥0∞) ≤ _).trans_lt hM_lim)
@@ -586,7 +587,7 @@ theorem abs_det_le_of_norm_toEuclideanCLM_le
       (∑ _σ : Equiv.Perm (Fin d), B ^ d) = (Fintype.card (Equiv.Perm (Fin d)) : ℝ) * B ^ d)
 
 /-- **Shrinking-Domain Upper Bound (`Zador_Article.tex:2508-2512`)**: if `S` is continuous and
-positive definite with uniform lower ellipticity on nonempty open convex `U`, `V ⊆ U` is ANY
+positive definite with boundary/infinity escape control on nonempty open convex `U`, `V ⊆ U` is ANY
 nonempty convex subset (not necessarily open!) with `P (closure V)ᶜ = 0` (`P Uᶜ = 0`) on which
 `‖Matrix.toEuclideanCLM (𝕜 := ℝ) (S x)‖ ≤ M`, and `∫ ‖ξ‖ₑ^(r + δ) ∂P < ⊤` (`δ > 0`), then
 `n^(r/d) * realMatrixFieldOptQuantDistortion S P U r n` is bounded above and its `limsup` is at most
@@ -597,9 +598,9 @@ theorem limsup_realMatrixFieldOptQuantDistortion_le_on_convex_subset (hd : 1 ≤
     (hU : IsOpen U) (hUconv : Convex ℝ U) (hVU : V ⊆ U) (hVconv : Convex ℝ V)
     {S : EuclideanSpace ℝ (Fin d) → Matrix (Fin d) (Fin d) ℝ}
     (hS_cont : ContinuousOn S U) (hPos : ∀ x ∈ U, (S x).PosDef)
-    {c_ell : ℝ} (hc_ell : 0 < c_ell)
-    (hellip : ∀ x ∈ U, ∀ v : EuclideanSpace ℝ (Fin d),
-      c_ell * ‖v‖ ^ 2 ≤ ⟪v, (S x).toEuclideanLin v⟫_ℝ)
+    (hesc : ∀ K : Set (EuclideanSpace ℝ (Fin d)), IsCompact K → K ⊆ U →
+      ∃ K' : Set (EuclideanSpace ℝ (Fin d)), IsCompact K' ∧ K' ⊆ U ∧
+        ∃ c : ℝ, 0 < c ∧ ∀ ξ ∈ K, ∀ x ∈ U \ K', c ≤ matrixFieldCost S ξ x)
     {M : ℝ} (hM : ∀ x ∈ V, ‖Matrix.toEuclideanCLM (𝕜 := ℝ) (S x)‖ ≤ M)
     (P : Measure (EuclideanSpace ℝ (Fin d))) [IsFiniteMeasure P]
     (hPU : P Uᶜ = 0) (hPV_cl : P (closure V)ᶜ = 0)
@@ -803,7 +804,7 @@ theorem limsup_realMatrixFieldOptQuantDistortion_le_on_convex_subset (hd : 1 ≤
     have hτ_mom : ∫⁻ ξ, ‖ξ‖ₑ ^ (r * (1 + δ')) ∂τ_k < ⊤ :=
       (lintegral_mono' hτ_le le_rfl).trans_lt hmom'
     have ht_ν := tendsto_realMatrixFieldOptQuantDistortion_of_isCompact_support hd hr Une hU hUconv
-      hS_cont hPos hc_ell hellip ν_k hKk_comp hKk_sub hν_K
+      hS_cont hPos hesc ν_k hKk_comp hKk_sub hν_K
     have ht_σ := tendsto_realMatrixFieldOptQuantDistortion_compact_singular hd hr Une hU hUconv
       hS_cont σ_k hσ_sing hKk_comp hKk_sub hσ_K
     have hZ_ν_le : realMatrixFieldZadorConst S ν_k r ≤ Z :=
@@ -1068,8 +1069,8 @@ theorem limsup_realMatrixFieldOptQuantDistortion_le_on_convex_subset (hd : 1 ≤
 
 /-- **Shrinking-Domain Sharp Matrix-Field Rate (Distortion Form, `Zador_Article.tex:2508-2512`)**:
 for any nonempty convex subset `V ⊆ U` (not necessarily open!) with `P (closure V)ᶜ = 0`,
-`P Uᶜ = 0`, and bounded `‖Matrix.toEuclideanCLM (𝕜 := ℝ) (S x)‖ ≤ M` on `V`, under uniform lower
-ellipticity on `U` and `∫ ‖ξ‖ₑ^(r + δ) ∂P < ⊤`,
+`P Uᶜ = 0`, and bounded `‖Matrix.toEuclideanCLM (𝕜 := ℝ) (S x)‖ ≤ M` on `V`, under
+boundary/infinity escape control on `U` and `∫ ‖ξ‖ₑ^(r + δ) ∂P < ⊤`,
 `n^(r/d) * realMatrixFieldOptQuantDistortion S P U r n → realMatrixFieldZadorConst S P r`. -/
 theorem tendsto_realMatrixFieldOptQuantDistortion_on_convex_subset (hd : 1 ≤ d)
     {r δ : ℝ} (hr : 0 < r) (hδ : 0 < δ)
@@ -1077,9 +1078,9 @@ theorem tendsto_realMatrixFieldOptQuantDistortion_on_convex_subset (hd : 1 ≤ d
     (hU : IsOpen U) (hUconv : Convex ℝ U) (hVU : V ⊆ U) (hVconv : Convex ℝ V)
     {S : EuclideanSpace ℝ (Fin d) → Matrix (Fin d) (Fin d) ℝ}
     (hS_cont : ContinuousOn S U) (hPos : ∀ x ∈ U, (S x).PosDef)
-    {c_ell : ℝ} (hc_ell : 0 < c_ell)
-    (hellip : ∀ x ∈ U, ∀ v : EuclideanSpace ℝ (Fin d),
-      c_ell * ‖v‖ ^ 2 ≤ ⟪v, (S x).toEuclideanLin v⟫_ℝ)
+    (hesc : ∀ K : Set (EuclideanSpace ℝ (Fin d)), IsCompact K → K ⊆ U →
+      ∃ K' : Set (EuclideanSpace ℝ (Fin d)), IsCompact K' ∧ K' ⊆ U ∧
+        ∃ c : ℝ, 0 < c ∧ ∀ ξ ∈ K, ∀ x ∈ U \ K', c ≤ matrixFieldCost S ξ x)
     {M : ℝ} (hM : ∀ x ∈ V, ‖Matrix.toEuclideanCLM (𝕜 := ℝ) (S x)‖ ≤ M)
     (P : Measure (EuclideanSpace ℝ (Fin d))) [IsFiniteMeasure P]
     (hPU : P Uᶜ = 0) (hPV_cl : P (closure V)ᶜ = 0)
@@ -1087,7 +1088,7 @@ theorem tendsto_realMatrixFieldOptQuantDistortion_on_convex_subset (hd : 1 ≤ d
     Tendsto (fun n : ℕ ↦ (n : ℝ) ^ (r / (d : ℝ)) * realMatrixFieldOptQuantDistortion S P U r n)
       atTop (𝓝 (realMatrixFieldZadorConst S P r)) := by
   obtain ⟨hfin_U, hbdd_u, hlimsup⟩ := limsup_realMatrixFieldOptQuantDistortion_le_on_convex_subset
-    hd hr hδ hVne hU hUconv hVU hVconv hS_cont hPos hc_ell hellip hM P hPU hPV_cl hmom
+    hd hr hδ hVne hU hUconv hVU hVconv hS_cont hPos hesc hM P hPU hPV_cl hmom
   let u := fun n : ℕ ↦ (n : ℝ) ^ (r / (d : ℝ)) * realMatrixFieldOptQuantDistortion S P U r n
   have hlow_u : Filter.IsBoundedUnder (· ≥ ·) atTop u := ⟨0, Filter.eventually_map.mpr
     (Eventually.of_forall fun n ↦ mul_nonneg (Real.rpow_nonneg (Nat.cast_nonneg n) _)
@@ -1105,7 +1106,7 @@ theorem tendsto_realMatrixFieldOptQuantDistortion_on_convex_subset (hd : 1 ≤ d
     exact ((Filter.liminf_le_liminf hev_B).trans_eq
       (liminf_const (ENNReal.ofReal B_u))).trans_lt ENNReal.ofReal_lt_top
   have hliminf := le_liminf_realMatrixFieldOptQuantDistortion hd hr (hVne.mono hVU) hU hUconv
-    hS_cont hPos hc_ell hellip P hPU hlim_enn_lt
+    hS_cont hPos hesc P hPU hlim_enn_lt
   exact tendsto_of_le_liminf_of_limsup_le hliminf hlimsup hbdd_u hlow_u
 
 /-- **Shrinking-Domain Sharp Matrix-Field Rate (`L^r`-Error Form,
@@ -1116,9 +1117,9 @@ theorem tendsto_realMatrixFieldOptQuantError_on_convex_subset (hd : 1 ≤ d)
     (hU : IsOpen U) (hUconv : Convex ℝ U) (hVU : V ⊆ U) (hVconv : Convex ℝ V)
     {S : EuclideanSpace ℝ (Fin d) → Matrix (Fin d) (Fin d) ℝ}
     (hS_cont : ContinuousOn S U) (hPos : ∀ x ∈ U, (S x).PosDef)
-    {c_ell : ℝ} (hc_ell : 0 < c_ell)
-    (hellip : ∀ x ∈ U, ∀ v : EuclideanSpace ℝ (Fin d),
-      c_ell * ‖v‖ ^ 2 ≤ ⟪v, (S x).toEuclideanLin v⟫_ℝ)
+    (hesc : ∀ K : Set (EuclideanSpace ℝ (Fin d)), IsCompact K → K ⊆ U →
+      ∃ K' : Set (EuclideanSpace ℝ (Fin d)), IsCompact K' ∧ K' ⊆ U ∧
+        ∃ c : ℝ, 0 < c ∧ ∀ ξ ∈ K, ∀ x ∈ U \ K', c ≤ matrixFieldCost S ξ x)
     {M : ℝ} (hM : ∀ x ∈ V, ‖Matrix.toEuclideanCLM (𝕜 := ℝ) (S x)‖ ≤ M)
     (P : Measure (EuclideanSpace ℝ (Fin d))) [IsFiniteMeasure P]
     (hPU : P Uᶜ = 0) (hPV_cl : P (closure V)ᶜ = 0)
@@ -1127,7 +1128,7 @@ theorem tendsto_realMatrixFieldOptQuantError_on_convex_subset (hd : 1 ≤ d)
       atTop (𝓝 (realMatrixFieldZadorConst S P r ^ (1 / r))) := by
   have hd_pos : (0 : ℝ) < d := by exact_mod_cast hd
   have hdist := tendsto_realMatrixFieldOptQuantDistortion_on_convex_subset hd hr hδ hVne hU hUconv
-    hVU hVconv hS_cont hPos hc_ell hellip hM P hPU hPV_cl hmom
+    hVU hVconv hS_cont hPos hesc hM P hPU hPV_cl hmom
   have hpow := ((continuous_id.rpow_const fun _ ↦ Or.inr (one_div_nonneg.mpr hr.le)).tendsto
     (realMatrixFieldZadorConst S P r)).comp hdist
   refine hpow.congr' (Eventually.of_forall fun n ↦ ?_)
@@ -1140,7 +1141,7 @@ theorem tendsto_realMatrixFieldOptQuantError_on_convex_subset (hd : 1 ≤ d)
     ← optQuantizationError_def, ← matrixFieldOptQuantError_def, ← realMatrixFieldOptQuantError_def]
 
 /-- **Zador-Like Theorem for Positive-Definite Matrix Fields (`thm:ZadorFields(a)`, Distortion Form,
-`Zador_Article.tex:2466-2496`)**: under uniform lower ellipticity on `U`, finite `(r + δ)`-th
+`Zador_Article.tex:2466-2496`)**: under boundary/infinity escape control on `U`, finite `(r + δ)`-th
 moment, and either `(i)` compact support inside `U` or `(ii)` concentration in `U_η` (`U_0 = U`)
 with bounded operator norm of `S` on `U_η`,
 `n^(r/d) * realMatrixFieldOptQuantDistortion S P U r n → realMatrixFieldZadorConst S P r`. -/
@@ -1149,9 +1150,9 @@ theorem tendsto_realMatrixFieldOptQuantDistortion_zadorFields (hd : 1 ≤ d)
     {U : Set (EuclideanSpace ℝ (Fin d))} (hUne : U.Nonempty) (hU : IsOpen U) (hUconv : Convex ℝ U)
     {S : EuclideanSpace ℝ (Fin d) → Matrix (Fin d) (Fin d) ℝ}
     (hS_cont : ContinuousOn S U) (hPos : ∀ x ∈ U, (S x).PosDef)
-    {c_ell : ℝ} (hc_ell : 0 < c_ell)
-    (hellip : ∀ x ∈ U, ∀ v : EuclideanSpace ℝ (Fin d),
-      c_ell * ‖v‖ ^ 2 ≤ ⟪v, (S x).toEuclideanLin v⟫_ℝ)
+    (hesc : ∀ K : Set (EuclideanSpace ℝ (Fin d)), IsCompact K → K ⊆ U →
+      ∃ K' : Set (EuclideanSpace ℝ (Fin d)), IsCompact K' ∧ K' ⊆ U ∧
+        ∃ c : ℝ, 0 < c ∧ ∀ ξ ∈ K, ∀ x ∈ U \ K', c ≤ matrixFieldCost S ξ x)
     (P : Measure (EuclideanSpace ℝ (Fin d))) [IsProbabilityMeasure P] (hPU : P Uᶜ = 0)
     (hmom : ∫⁻ ξ, ‖ξ‖ₑ ^ (r + δ) ∂P < ⊤)
     (hhyp : (∃ K, IsCompact K ∧ K ⊆ U ∧ P Kᶜ = 0) ∨
@@ -1162,7 +1163,7 @@ theorem tendsto_realMatrixFieldOptQuantDistortion_zadorFields (hd : 1 ≤ d)
       atTop (𝓝 (realMatrixFieldZadorConst S P r)) := by
   rcases hhyp with ⟨K, hKcomp, hKU, hPK⟩ | ⟨η, _, hPη, M, hM⟩
   · exact tendsto_realMatrixFieldOptQuantDistortion_of_isCompact_support hd hr hUne hU hUconv
-      hS_cont hPos hc_ell hellip P hKcomp hKU hPK
+      hS_cont hPos hesc P hKcomp hKU hPK
   · let V := if η = 0 then U else epsInterior U η
     have hVne : V.Nonempty := by
       by_contra hemp; rw [Set.not_nonempty_iff_eq_empty] at hemp
@@ -1175,20 +1176,20 @@ theorem tendsto_realMatrixFieldOptQuantDistortion_zadorFields (hd : 1 ≤ d)
     have hV_conv : Convex ℝ V := by
       by_cases h0 : η = 0 <;> simp [V, h0, hUconv, convex_epsInterior hU hUconv η]
     exact tendsto_realMatrixFieldOptQuantDistortion_on_convex_subset hd hr hδ hVne hU hUconv
-      hV_sub hV_conv hS_cont hPos hc_ell hellip hM P hPU
+      hV_sub hV_conv hS_cont hPos hesc hM P hPU
       (measure_mono_null (Set.compl_subset_compl.mpr subset_closure) hPη) hmom
 
 /-- **Zador-Like Theorem for Positive-Definite Matrix Fields (`thm:ZadorFields(a)`, `L^r`-Error
-Form, `Zador_Article.tex:2466-2496`)**: under uniform lower ellipticity on `U`,
+Form, `Zador_Article.tex:2466-2496`)**: under boundary/infinity escape control on `U`,
 `n^(1/d) * realMatrixFieldOptQuantError S P U r n → realMatrixFieldZadorConst S P r ^ (1 / r)`. -/
 theorem tendsto_realMatrixFieldOptQuantError_zadorFields (hd : 1 ≤ d)
     {r δ : ℝ} (hr : 0 < r) (hδ : 0 < δ)
     {U : Set (EuclideanSpace ℝ (Fin d))} (hUne : U.Nonempty) (hU : IsOpen U) (hUconv : Convex ℝ U)
     {S : EuclideanSpace ℝ (Fin d) → Matrix (Fin d) (Fin d) ℝ}
     (hS_cont : ContinuousOn S U) (hPos : ∀ x ∈ U, (S x).PosDef)
-    {c_ell : ℝ} (hc_ell : 0 < c_ell)
-    (hellip : ∀ x ∈ U, ∀ v : EuclideanSpace ℝ (Fin d),
-      c_ell * ‖v‖ ^ 2 ≤ ⟪v, (S x).toEuclideanLin v⟫_ℝ)
+    (hesc : ∀ K : Set (EuclideanSpace ℝ (Fin d)), IsCompact K → K ⊆ U →
+      ∃ K' : Set (EuclideanSpace ℝ (Fin d)), IsCompact K' ∧ K' ⊆ U ∧
+        ∃ c : ℝ, 0 < c ∧ ∀ ξ ∈ K, ∀ x ∈ U \ K', c ≤ matrixFieldCost S ξ x)
     (P : Measure (EuclideanSpace ℝ (Fin d))) [IsProbabilityMeasure P] (hPU : P Uᶜ = 0)
     (hmom : ∫⁻ ξ, ‖ξ‖ₑ ^ (r + δ) ∂P < ⊤)
     (hhyp : (∃ K, IsCompact K ∧ K ⊆ U ∧ P Kᶜ = 0) ∨
@@ -1199,7 +1200,7 @@ theorem tendsto_realMatrixFieldOptQuantError_zadorFields (hd : 1 ≤ d)
       atTop (𝓝 (realMatrixFieldZadorConst S P r ^ (1 / r))) := by
   have hd_pos : (0 : ℝ) < d := by exact_mod_cast hd
   have hdist := tendsto_realMatrixFieldOptQuantDistortion_zadorFields hd hr hδ hUne hU hUconv
-    hS_cont hPos hc_ell hellip P hPU hmom hhyp
+    hS_cont hPos hesc P hPU hmom hhyp
   have hpow := ((continuous_id.rpow_const fun _ ↦ Or.inr (one_div_nonneg.mpr hr.le)).tendsto
     (realMatrixFieldZadorConst S P r)).comp hdist
   refine hpow.congr' (Eventually.of_forall fun n ↦ ?_)
@@ -1218,9 +1219,9 @@ theorem tendsto_realMatrixFieldOptQuantError_zadorFields_support (hd : 1 ≤ d)
     {U : Set (EuclideanSpace ℝ (Fin d))} (hUne : U.Nonempty) (hU : IsOpen U) (hUconv : Convex ℝ U)
     {S : EuclideanSpace ℝ (Fin d) → Matrix (Fin d) (Fin d) ℝ}
     (hS_cont : ContinuousOn S U) (hPos : ∀ x ∈ U, (S x).PosDef)
-    {c_ell : ℝ} (hc_ell : 0 < c_ell)
-    (hellip : ∀ x ∈ U, ∀ v : EuclideanSpace ℝ (Fin d),
-      c_ell * ‖v‖ ^ 2 ≤ ⟪v, (S x).toEuclideanLin v⟫_ℝ)
+    (hesc : ∀ K : Set (EuclideanSpace ℝ (Fin d)), IsCompact K → K ⊆ U →
+      ∃ K' : Set (EuclideanSpace ℝ (Fin d)), IsCompact K' ∧ K' ⊆ U ∧
+        ∃ c : ℝ, 0 < c ∧ ∀ ξ ∈ K, ∀ x ∈ U \ K', c ≤ matrixFieldCost S ξ x)
     (P : Measure (EuclideanSpace ℝ (Fin d))) [IsProbabilityMeasure P] (hPU : P Uᶜ = 0)
     (hmom : ∫⁻ ξ, ‖ξ‖ₑ ^ (r + δ) ∂P < ⊤)
     (hhyp : (IsCompact P.support ∧ P.support ⊆ U) ∨
@@ -1230,7 +1231,7 @@ theorem tendsto_realMatrixFieldOptQuantError_zadorFields_support (hd : 1 ≤ d)
     Tendsto (fun n : ℕ ↦ (n : ℝ) ^ ((1 : ℝ) / (d : ℝ)) * realMatrixFieldOptQuantError S P U r n)
       atTop (𝓝 (realMatrixFieldZadorConst S P r ^ (1 / r))) := by
   refine tendsto_realMatrixFieldOptQuantError_zadorFields hd hr hδ hUne hU hUconv hS_cont hPos
-    hc_ell hellip P hPU hmom ?_
+    hesc P hPU hmom ?_
   rcases hhyp with ⟨hcomp, hsub⟩ | ⟨η, hη, hsub, M, hM⟩
   · exact Or.inl ⟨P.support, hcomp, hsub, P.measure_compl_support⟩
   · refine Or.inr ⟨η, hη, ?_, M, hM⟩

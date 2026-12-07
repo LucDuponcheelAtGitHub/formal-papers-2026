@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Michael Bücker, "The price of a weak shadow
    variable: inference under nonignorable missingness as relevance vanishes", arXiv:2610.14695
-   (v1), https://arxiv.org/abs/2610.14695. Original paper copyright (c) 2026 the author(s),
+   (v3), https://arxiv.org/abs/2610.14695. Original paper copyright (c) 2026 the author(s),
    licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without
    warranties (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications:
    mathematical statements and proofs translated and formalized in Lean 4; no endorsement by the
@@ -26,9 +26,9 @@ import Mathlib.Probability.Moments.Variance
 /-!
 # Neumann Remainder and Empirical Cross-Term Bounds
 
-This module formalizes Appendix Section `\label{sec-neumann}` (`\label{lem-neumann}`) of Michael
+This module formalizes Appendix C.8 (Appendix Lemma C.3) of Michael
 Bücker's "The price of a weak shadow variable: inference under nonignorable missingness as relevance
-vanishes" (`arXiv:2610.14695v1`):
+vanishes" (`arXiv:2610.14695v3`):
 
 - **Deterministic Neumann expansion**: second-order remainder `neumannRemainder`, exact identities
   `neumann_remainder_identity` and `neumann_cross_term_identity`, and spectral-norm bound
@@ -51,7 +51,7 @@ open scoped Topology ProbabilityTheory ENNReal
 section NeumannRemainder
 
 /-- Second-order Neumann remainder
-`Rem = -A⁻¹ Δ_M A⁻¹ Δ_r + A⁻¹ Δ_M A⁻¹ Δ_M Â⁻¹ r̂` (`\label{lem-neumann}`). -/
+`Rem = -A⁻¹ Δ_M A⁻¹ Δ_r + A⁻¹ Δ_M A⁻¹ Δ_M Â⁻¹ r̂` (Appendix Lemma C.3). -/
 noncomputable def neumannRemainder {ι κ : Type*} [Fintype ι] [DecidableEq ι]
     (A hatA ΔM : Matrix ι ι ℝ) (Δr hatr : Matrix ι κ ℝ) : Matrix ι κ ℝ :=
   -(A⁻¹ * ΔM * A⁻¹ * Δr) + A⁻¹ * ΔM * A⁻¹ * ΔM * hatA⁻¹ * hatr
@@ -67,7 +67,7 @@ theorem neumannRemainder_apply {ι κ : Type*} [Fintype ι] [DecidableEq ι]
     neumannRemainder A hatA ΔM Δr hatr i j =
       (-(A⁻¹ * ΔM * A⁻¹ * Δr) + A⁻¹ * ΔM * A⁻¹ * ΔM * hatA⁻¹ * hatr) i j := by rfl
 
-/-- **Exact second-order Neumann remainder identity** (`\label{lem-neumann}`): for invertible
+/-- **Exact second-order Neumann remainder identity** (Appendix Lemma C.3): for invertible
 `A` and `hatA = A + ΔM` with `hatr = r + Δr`,
 `hatA⁻¹ * hatr - A⁻¹ * r = A⁻¹ * (Δr - ΔM * (A⁻¹ * r)) + Rem`. -/
 theorem neumann_remainder_identity {ι κ : Type*} [Fintype ι] [DecidableEq ι]
@@ -125,7 +125,7 @@ private lemma spectralNorm_mul3_le {m₁ m₂ m₃ m₄ : Type*} [Fintype m₁] 
   (Matrix.spectralNorm_mul_le _ _).trans
     (mul_le_mul_of_nonneg_right (Matrix.spectralNorm_mul_le _ _) (Matrix.spectralNorm_nonneg _))
 
-/-- **Deterministic Neumann remainder bound** (`\label{lem-neumann}`): when `IsUnit M`,
+/-- **Deterministic Neumann remainder bound** (Appendix Lemma C.3): when `IsUnit M`,
 `s = σ_min(M) > 0`, `0 ≤ λ ≤ s / 2`, and `‖Δ_M‖ ≤ s / 4`, both `A = M + λ I` and `Â = A + Δ_M`
 are invertible with `‖A⁻¹‖ ≤ 2 / s`, `‖Â⁻¹‖ ≤ 4 / s`, and
 `‖Rem‖ ≤ 4 s⁻² ‖Δ_M‖ ‖Δ_r‖ + 16 s⁻³ ‖Δ_M‖² ‖r̂‖`. -/
@@ -187,7 +187,7 @@ theorem neumann_remainder_bound {ι κ : Type*} [Fintype ι] [DecidableEq ι] [N
       (Matrix.spectralNorm_nonneg _))).trans_eq (by ring)
   exact (Matrix.spectralNorm_add_le _ _).trans (add_le_add hn1 hn2)
 
-/-- **Neumann cross-term identity** (`\label{lem-neumann}`): for `hatA = A + ΔM`, `hatr = r + Δr`,
+/-- **Neumann cross-term identity** (Appendix Lemma C.3): for `hatA = A + ΔM`, `hatr = r + Δr`,
 `hatv = v + Δv`, `Θ = A⁻¹ * r`, `hatΘ = hatA⁻¹ * hatr`, and `w = A⁻¹ᵀ *ᵥ v`,
 `hatΘᵀ *ᵥ hatv = Θᵀ *ᵥ v + Θᵀ *ᵥ Δv + (Δr - ΔM * Θ)ᵀ *ᵥ w + Remᵀ *ᵥ v + (hatΘ - Θ)ᵀ *ᵥ Δv`. -/
 theorem neumann_cross_term_identity {ι κ : Type*} [Fintype ι] [DecidableEq ι]
@@ -456,7 +456,7 @@ private lemma spectralNorm_empMatrix_le_toLp {Ω ι₁ ι₂ : Type*} [Measurabl
       Pi.smul_apply, smul_eq_mul, Finset.sum_apply]; rfl
   rw [Real.rpow_two, hDrs, WithLp.ofLp_toLp]
 
-/-- **Neumann invertibility event probability tends to 1** (`\label{lem-neumann}`): under i.i.d.
+/-- **Neumann invertibility event probability tends to 1** (Appendix Lemma C.3): under i.i.d.
 fourth-moment assumptions and nonsingular `M = designMatrix P (R 0) (a 0) (b 0)` with smallest
 singular value `s`, `P({‖M̂_n - M‖ ≤ s / 4}) → 1` as `n → ∞`. -/
 theorem tendsto_measureReal_neumann_event {Ω ι : Type*} [MeasurableSpace Ω] [Fintype ι]
@@ -505,7 +505,7 @@ theorem tendsto_measureReal_neumann_event {Ω ι : Type*} [MeasurableSpace Ω] [
   exact tendsto_of_tendsto_of_tendsto_of_le_of_le' (by simpa using tendsto_const_nhds.sub hbad_zero)
     tendsto_const_nhds (Eventually.of_forall hlo) (Eventually.of_forall fun _ ↦ measureReal_le_one)
 
-/-- **Neumann remainder `O_p(n⁻¹)` stochastic bounds** (`\label{lem-neumann}`): under i.i.d.
+/-- **Neumann remainder `O_p(n⁻¹)` stochastic bounds** (Appendix Lemma C.3): under i.i.d.
 fourth-moment assumptions `FourthMomentsFinite`, nonsingular `M`, and `0 ≤ λ_n ≤ s / 2`,
 the event `{‖Δ_M‖ ≤ s / 4}` has probability tending to `1`, and `‖Rem‖`, `‖Remᵀ v‖`, and
 `‖(Θ̂_λ - Θ_λ)ᵀ Δ_v‖` are all `O_p(n⁻¹)`. -/

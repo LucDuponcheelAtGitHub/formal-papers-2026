@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Inês Aniceto, Paolo Arnaudo, Alex
    Ratcliffe, Michał Spaliński, "Analytic approaches to perturbations of strongly coupled
-   Yang-Mills plasma", arXiv:2606.12529 (v1), https://arxiv.org/abs/2606.12529. Original paper
+   Yang-Mills plasma", arXiv:2606.12529 (v2), https://arxiv.org/abs/2606.12529. Original paper
    copyright (c) 2026 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -41,7 +41,7 @@ import Mathlib.Tactic
 
 WKB contour periods (`P(k, m)`, `P(k, m, n, A^2)`, App. D.3), finite Laurent expansion of `α_m`
 (`m ≥ 1`, line 898), and P/NP period symmetry (`β(q) = α(i q)`, lines 800–801, 872–875,
-Section 5.3) for `arXiv:2606.12529v1` under standard Lean axioms.
+Section 5.3) for `arXiv:2606.12529v2` under standard Lean axioms.
 
 ## Formalization notes
 - App. D.3 (line 2411) writes `exp(π i (m + k/2 + 3/2))`; `contourP_eq_paper_trig` uses `+ 1/2`.

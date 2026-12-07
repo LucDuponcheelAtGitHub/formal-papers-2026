@@ -1,5 +1,7 @@
 # Critical Norm Profiles for Finite-Prime Composition Operators on the Hardy Space of Dirichlet Series
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 This directory contains a complete Lean 4 formalization of Xiang Fang, Feng Guo, Aman Mishra, and P. Muthukumar, *"Critical Norm Profiles for Finite-Prime Composition Operators on the Hardy Space of Dirichlet Series"*, `arXiv:2608.26041v1` (`Affine26Aug2026.tex`).
 
 ## Formalization Notes

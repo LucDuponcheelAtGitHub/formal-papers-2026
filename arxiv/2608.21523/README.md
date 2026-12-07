@@ -1,13 +1,15 @@
-# What Neural Network Field Theory Can and Cannot Realise on a Computer (`arXiv:2608.21523v1`)
+# What Neural Network Field Theory Can and Cannot Realise on a Computer (`arXiv:2608.21523v2`)
+
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
 
 * **Author:** Thomas R. Harvey
-* **Source:** [`arXiv:2608.21523v1`](https://arxiv.org/abs/2608.21523) (submitted 2026-08-27, revised 2026-08-31)
+* **Source:** [`arXiv:2608.21523v2`](https://arxiv.org/abs/2608.21523) (submitted 2026-08-27, revised 2026-08-31)
 * **Namespace:** `Papers.arxiv_2608_21523`
 * **Axioms:** Verified under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`)
 
 ## Scope
 
-This formalization covers all definitions, propositions, theorems, and appendix proofs of `arXiv:2608.21523v1` (Sections 2–5 and Appendices A–B):
+This formalization covers all definitions, propositions, theorems, and appendix proofs of `arXiv:2608.21523v2` (Sections 2–5 and Appendices A–B):
 
 1. **Higher-dimensional no-go theorem (`d ≥ 2`, Section 2 & Appendix A):** Every pointwise random-field ensemble `f : Ω → EuclideanSpace ℝ (Fin d) → ℝ` satisfying finite pointwise variance `(R1)`, Euclidean invariance `(R2)`, continuous two-point kernel `(R3)`, and two-point reflection positivity across `{x | x₀ = 0}` `(R4)` in dimension `d ≥ 2` has a constant two-point correlation function `S₂(x, y) = K(0)` and `f ω x = f ω y` almost surely for all `x, y` (`ae_eq_of_reflectionPositive`, Theorem 2.1). Consequently, any non-constant continuous Euclidean-invariant two-point kernel has a strictly positive reflection-positivity defect (`nonconst_twoPoint_reflectionPositivity_fails`).
 2. **QFT vs. EFT regime separation (Section 3):** Consequences of Theorem 2.1 for finite-width neural network ensembles and width-`N` sequences in the exact QFT limit (`qft_finiteWidth_noGo`, `qft_limit_pointwise_noGo`) versus effective field theory (EFT) scale-separated regimes with controlled UV truncation (`eft_finiteWidth_scale_separation`, `eft_limit_truncation_control`).
@@ -32,12 +34,12 @@ This formalization covers all definitions, propositions, theorems, and appendix 
 - **Title**: *What Neural Network Field Theory Can and Cannot Realise on a Computer*
 - **Author(s)**: Thomas R. Harvey
 - **Copyright**: Copyright © 2026 Thomas R. Harvey (retained under CC BY 4.0).
-- **Source**: <https://arxiv.org/abs/2608.21523> (`arXiv:2608.21523v1`); arXiv hep-th (2026)
+- **Source**: <https://arxiv.org/abs/2608.21523> (`arXiv:2608.21523v2`); arXiv hep-th (2026)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (<https://creativecommons.org/licenses/by/4.0/>, legal code: <https://creativecommons.org/licenses/by/4.0/legalcode>)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see <https://creativecommons.org/licenses/by/4.0/legalcode>).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` is an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
 
 ## Formalization Notes
 
-* **Section 3 EFT regime lemmas (`eft_finiteWidth_scale_separation`, `eft_limit_truncation_control`):** Section 3 of `arXiv:2608.21523v1` discusses the physical and computational implications of Theorem 2.1 (`nonconst_twoPoint_reflectionPositivity_fails`) across the four cells of Table 1 without specifying a concrete EFT Lagrangian or UV-regulated interacting QFT. Accordingly, `eft_finiteWidth_scale_separation` and `eft_limit_truncation_control` in `NoGoHigherDim.lean` formalize the conditional Section 3.3 and 3.4 arguments by pairing the unconditional Theorem 2.1 reflection-positivity obstruction (`¬ IsTwoPointReflectionPositive`) with explicit scaling and truncation-error hypotheses on the parameters `(C_int, C_rp, k, α, ε, p, scale)` and `(O_qft, ε_N, ε_reg)`.
+* **Section 3 EFT regime lemmas (`eft_finiteWidth_scale_separation`, `eft_limit_truncation_control`):** Section 3 of `arXiv:2608.21523v2` discusses the physical and computational implications of Theorem 2.1 (`nonconst_twoPoint_reflectionPositivity_fails`) across the four cells of Table 1 without specifying a concrete EFT Lagrangian or UV-regulated interacting QFT. Accordingly, `eft_finiteWidth_scale_separation` and `eft_limit_truncation_control` in `NoGoHigherDim.lean` formalize the conditional Section 3.3 and 3.4 arguments by pairing the unconditional Theorem 2.1 reflection-positivity obstruction (`¬ IsTwoPointReflectionPositive`) with explicit scaling and truncation-error hypotheses on the parameters `(C_int, C_rp, k, α, ε, p, scale)` and `(O_qft, ε_N, ε_reg)`.
 * **Measure normalization:** In `MomentumRepresentation.lean` and `NoGoHigherDim.lean`, `IsPointwiseEnsemble μ f` does not require `[IsProbabilityMeasure μ]`, slightly generalizing Theorem 2.1 to arbitrary measures with finite pointwise second moments; all `cosineNetworkMeasure`, `cauchyMeasure`, `centeredGaussianMeasure`, and `productCosineNetworkMeasure` instances are proven to be probability measures.

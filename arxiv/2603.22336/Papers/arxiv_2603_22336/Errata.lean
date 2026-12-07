@@ -35,11 +35,11 @@ import Mathlib.Tactic.FinCases
 Compiling Lean 4 counterexamples on genuine carriers for every mathematical discrepancy documented
 in `README.md#formalization-notes` for `arXiv:2603.22336v1`:
 
-1. **Section 2.2, Eq. (4) (`\label{eq:conjugation}`, `main_quantum.tex:333-338`)**:
+1. **Section 2.2, Eq. (5) (`main_quantum.tex:332-338`)**:
    `errata_eq_conjugation_counterexample` — over `F = ZMod 3`, `n = 1`, `ω = ![1]`, forward QFT
    conjugation `ℱ_V Z^ω ℱ_V†` equals `bitOp (-ω) ≠ bitOp ω`, whereas inverse conjugation
    `ℱ_V† Z^ω ℱ_V` equals `bitOp ω`.
-2. **Section 4.2, Theorem 4.1 (`\label{thm:strict_separation}`, `main_quantum.tex:721-731`)**:
+2. **Section 4.2, Theorem 4.2 (`main_quantum.tex:721-731`)**:
    `errata_strict_separation_even_distance_counterexample` — at `(F, n, d) = (ZMod 3, 12, 10)`
    (`t = ⌊(10 - 1) / 2⌋ = 4`), `TauCeti.maxLinearCodeCard (ZMod 3) 12 10 = 3 < 4 ≤
    TauCeti.maxHammingCodeCard 3 12 10`, yet for `t = 4` phase-error correction (`2 * t + 1 = 9`)
@@ -55,22 +55,20 @@ in `README.md#formalization-notes` for `arXiv:2603.22336v1`:
    `errata_kerdock_all_nondegenerate_impossible_m2` — on `G = Fin 2 → ZMod 2` (`m = 2`), there do
    not exist `2 = 2 ^ (2 - 1)` quadratic forms `Q₁, Q₂ : G → ZMod 2` such that `Q₁`, `Q₂`, and
    `Q₁ + Q₂` all have nondegenerate polarizations.
-5. **Section 6.2, Theorem 6.2 Proof Step (`\label{thm:separated_packing}`,
-   `main_quantum.tex:1270-1274`)**:
+5. **Section 6.2, Theorem 6.3 Proof Step (`main_quantum.tex:1270-1274`)**:
    `errata_minimal_support_packing_counterexample` — on `Fin 3 → ZMod 2`, the 3-qubit repetition
    code `C = span{|000⟩, |111⟩}` (`dim C = 2`) has unique minimal Fourier support
    `S_Z = Finset.univ` (`|S_Z| = 8`), and exactly corrects `mixedErrorFamily Ω_X Ω_Z` for
    `Ω_X = TauCeti.hammingBall (0 : Fin 3 → ZMod 2) 1` (`|Ω_X| = 4`) and even-weight
    `Ω_Z = {000, 011}` (`|Ω_Z| = 2`), yet for every `S_Z` with `C ≤ fourierSupportCode S_Z` the
    translates `{S_Z + b : b ∈ Ω_Z}` overlap and `|S_Z| * |Ω_Z| = 16 > 8 = 2 ^ 3`.
-6. **Section 6.2, Corollary 6.4 (`\label{cor:strict_dual_penalty}`,
-   `main_quantum.tex:1322-1326, 1342-1349`)**:
+6. **Section 6.2, Corollary 6.5 (`main_quantum.tex:1322-1326, 1342-1349`)**:
    `errata_strict_dual_penalty_equal_rate_counterexample` — when `|Ω_X| ≤ |Ω_Z|` (`γ_X ≤ γ_Z`),
    `1 - (γ_X + γ_Z) / 2 < 1 - γ_Z` fails; on `Fin 3 → ZMod 2`, `C = span{|000⟩, |111⟩}` corrects
    `Ω_X = {000, 100}` (`|Ω_X| = 2`) and even-weight `Ω_Z = {000, 011, 101, 110}` (`|Ω_Z| = 4`)
    with exact rate equality `log_2 K / 3 = 1 / 3 = 1 - log_2 |Ω_Z| / 3`.
-7. **Section 6.3, Theorem 6.5 (`\label{thm:rate_tradeoff}`, `main_quantum.tex:1376-1403`)**:
-   `errata_rate_tradeoff_without_noncollision_counterexample` — without Theorem 6.1's support
+7. **Section 6.3, Theorem 6.6 (`main_quantum.tex:1376-1403`)**:
+   `errata_rate_tradeoff_without_noncollision_counterexample` — without Theorem 6.2's support
    non-collision hypothesis, for `δ_X = δ_Z = 1 / 3 ∈ [0, 1 - 1 / 2]` over `F = ZMod 2`, the
    nontrivial dual-isolated stabilizer family `C n = span{|0⟩}` (`C n ≠ ⊥`, `dim C_n = 1`) corrects
    `mixedErrorFamily (TauCeti.hammingBall 0 ⌊(1 / 3) * n⌋₊)
@@ -78,7 +76,7 @@ in `README.md#formalization-notes` for `arXiv:2603.22336v1`:
    `|S_Z| * |E_{t_Z}| ≤ 2 ^ n` even for its unique minimal Fourier support `S_Z = Finset.univ` as
    soon as `n ≥ 3`, and satisfies
    `1 - H_2(1 / 3) - H_2(1 / 3) < 0 = limsup_{n → ∞} (log_2 K_n / n)`.
-8. **Section 8.4, Remark 8.6 (`\label{rem:regime_transition}`, `main_quantum.tex:1899-1903`)**:
+8. **Section 8.4, Remark 8.6 (`main_quantum.tex:1899-1903`)**:
    `errata_uniform_diff_contains_two_dim_subspace` — for `n = 8` and `t = 1` over `ZMod 2`,
    `noiseDiffSet (TauCeti.hammingBall (0 : Fin 8 → ZMod 2) 1) = E_2 \ {0}` contains all nonzero
    elements of a `2`-dimensional subspace `W = span{e_0, e_1}` (`HasPositiveNoiseSubspace` and
@@ -96,9 +94,9 @@ namespace Papers.arxiv_2603_22336
 
 open scoped BigOperators ComplexConjugate InnerProductSpace Matrix Pointwise Topology
 
-/-! ### 1. Section 2.2, Eq. (4) (`\label{eq:conjugation}`): Forward vs Inverse QFT Conjugation -/
+/-! ### 1. Section 2.2, Eq. (5): Forward vs Inverse QFT Conjugation -/
 
-/-- Counterexample to Eq. (4) (`\label{eq:conjugation}`, `main_quantum.tex:333-338`):
+/-- Counterexample to Eq. (5) (`main_quantum.tex:332-338`):
 over `F = ZMod 3`, `n = 1`, and `ω = ![1]`, forward QFT conjugation `ℱ_V Z^ω ℱ_V†` equals
 `bitOp (-ω)` and is strictly distinct from `bitOp ω`, whereas `ℱ_V† Z^ω ℱ_V = bitOp ω`. -/
 theorem errata_eq_conjugation_counterexample :
@@ -125,7 +123,7 @@ theorem errata_eq_conjugation_counterexample :
   simp only [↓reduceIte] at happ
   exact zero_ne_one happ
 
-/-! ### 2. Section 4.2, Theorem 4.1 (`\label{thm:strict_separation}`): Even Distance `d = 10` -/
+/-! ### 2. Section 4.2, Theorem 4.2: Even Distance `d = 10` -/
 
 section StrictSeparationEvenCounterexample
 
@@ -208,7 +206,7 @@ private lemma ternary_col_diff_pairs_le_66 {S : Finset (Fin 12 → ZMod 3)} (hca
     omega
   omega
 
-/-- Counterexample to `\label{thm:strict_separation}` (`main_quantum.tex:721-731`) for even `d`:
+/-- Counterexample to Theorem 4.2 (`main_quantum.tex:721-731`) for even `d`:
 at `(F, n, d) = (ZMod 3, 12, 10)` (`t = ⌊(10 - 1) / 2⌋ = 4`), `A_3(12, 10) > B_3(12, 10)` holds
 (`B_3(12, 10) = 3 < 4 ≤ A_3(12, 10)`), yet for `t = 4` phase-error correction (`2 * t + 1 = 9`)
 the maximal achievable dimension `maxUniformPhaseCapacity (ZMod 3) 12 4` equals `9` and is matched
@@ -731,12 +729,12 @@ private lemma compSupportCode_isDualIsolated_univ {n : ℕ} (S_X : Finset (Fin n
   rw [fourierBasis_apply]
   exact Submodule.smul_mem _ _ (fourierVec_mem_fourierSupportCode (Finset.mem_univ s))
 
-/-- Counterexample to the intermediate proof claim of Theorem 6.2 (`\label{thm:separated_packing}`,
-`main_quantum.tex:1270-1274`): on `Fin 3 → ZMod 2`, the `2`-dimensional repetition code `repCode3`
+/-- Counterexample to the intermediate proof claim of Theorem 6.3
+(`main_quantum.tex:1270-1274`): on `Fin 3 → ZMod 2`, the `2`-dimensional repetition code `repCode3`
 is dual-isolated and exactly corrects `mixedErrorFamily Ω_X Ω_Z` for `Ω_X = E_1` (`|Ω_X| = 4`) and
 `Ω_Z = {000, 011}` (`|Ω_Z| = 2`), yet for **every** Fourier support `S_Z` satisfying
 `IsDualIsolated repCode3 S_X S_Z` one has `S_Z = Finset.univ` and
-`Ω_Z.card * S_Z.card = 16 > 8 = 2 ^ 3` (even though Theorem 6.2's conclusion
+`Ω_Z.card * S_Z.card = 16 > 8 = 2 ^ 3` (even though Theorem 6.3's conclusion
 `K * Ω_Z.card = 4 ≤ 8` holds). -/
 theorem errata_minimal_support_packing_counterexample :
     ∃ (C : Submodule ℂ (EuclideanSpace ℂ (Fin 3 → ZMod 2)))
@@ -775,8 +773,8 @@ theorem errata_minimal_support_packing_counterexample :
     Fintype.card_fin]
   decide
 
-/-- Counterexample to the strict inequality `R < 1 - γ_Z` claimed in Corollary 6.4
-(`\label{cor:strict_dual_penalty}`, `main_quantum.tex:1322-1326, 1342-1349`) when `|Ω_X| ≤ |Ω_Z|`
+/-- Counterexample to the strict inequality `R < 1 - γ_Z` claimed in Corollary 6.5
+(`main_quantum.tex:1322-1326, 1342-1349`) when `|Ω_X| ≤ |Ω_Z|`
 (`γ_X ≤ γ_Z`): on `Fin 3 → ZMod 2`, `repCode3` (`K = 2`) is dual-isolated, corrects `Ω_X = {0, 100}`
 (`|Ω_X| = 2 > 1`) and `Ω_Z = {000, 011, 101, 110}` (`|Ω_Z| = 4`), and satisfies exact equality
 `log_2 K / 3 = 1 / 3 = 1 - log_2 |Ω_Z| / 3`. -/
@@ -809,8 +807,8 @@ theorem errata_strict_dual_penalty_equal_rate_counterexample :
   rw [hl2, hl4]
   ring
 
-/-- Counterexample to Theorem 6.5 (`\label{thm:rate_tradeoff}`, `main_quantum.tex:1376-1403`)
-without the support non-collision hypothesis of Theorem 6.1: for `δ_X = δ_Z = 1 / 3 ∈ [0, 1 / 2]`
+/-- Counterexample to Theorem 6.6 (`main_quantum.tex:1376-1403`)
+without the support non-collision hypothesis of Theorem 6.2: for `δ_X = δ_Z = 1 / 3 ∈ [0, 1 / 2]`
 over `F = ZMod 2`, the nontrivial dual-isolated family `C n = compSupportCode {0}` (`C n ≠ ⊥`,
 `Module.finrank ℂ (C n) = 1`) exactly corrects uniform `⌊(1 / 3) * n⌋₊`-bit and
 `⌊(1 / 3) * n⌋₊`-phase errors for every `n`, violates `|S_Z| * |E_{t_Z}| ≤ 2 ^ n` even for its
@@ -939,10 +937,10 @@ theorem errata_rate_tradeoff_without_noncollision_counterexample :
 
 end DualDomainErrata
 
-/-! ### 6. Section 8.4, Remark 8.6 (`\label{rem:regime_transition}`): `D_unif` Subspace -/
+/-! ### 6. Section 8.4, Remark 8.6: `D_unif` Subspace -/
 
-/-- Counterexample to the prose claim in Remark 8.6 (`\label{rem:regime_transition}`,
-`main_quantum.tex:1899-1903`) that for `n = 8, t = 1` over `ZMod 2`,
+/-- Counterexample to the prose claim in Remark 8.6
+(`main_quantum.tex:1899-1903`) that for `n = 8, t = 1` over `ZMod 2`,
 `D_unif = E_2 \ {0}` contains no additive subspace of positive dimension: the `2`-dimensional
 subspace `W = span{e_0, e_1} ≤ Fin 8 → ZMod 2` has `Module.finrank (ZMod 2) W = 2` and satisfies
 `(W : Set _) \ {0} ⊆ noiseDiffSet (TauCeti.hammingBall (0 : Fin 8 → ZMod 2) 1)`, so

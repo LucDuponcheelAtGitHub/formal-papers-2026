@@ -21,7 +21,7 @@ import Mathlib.Tactic.Ring
 # Invariant Transformation Groups for Affine Angle Geometry
 
 This module formalizes Section 4 of Masanori Nakazato,
-*Affine Angles via Area Cross Ratio and Isoptic Hyperbolas* (`arXiv:2603.22218v1`), determining
+*Affine Angles via Area Cross Ratio and Isoptic Hyperbolas* (`arXiv:2603.22218v2`), determining
 the linear and affine automorphism groups preserving `(u, v)`-affine angles.
 
 Three nested linear (and corresponding affine semidirect product) stabilizer groups arise:
@@ -67,7 +67,7 @@ Three nested linear (and corresponding affine semidirect product) stabilizer gro
 
 ## Source correspondence
 
-Citing `affine-angles-acr.tex` (`arXiv:2603.22218v1`):
+Citing `affine-angles-acr.tex` (`arXiv:2603.22218v2`):
 
 * Proposition 4 (Determination of the linear part, `affine-angles-acr.tex:919-993`):
   `PreservesAffineAngleOnlyLinear`, `preservesAffineAngleOnlyLinear_iff_exists_smul`,

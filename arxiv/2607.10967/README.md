@@ -1,5 +1,7 @@
 # Stabilized Corrections for Mixed Precision Runge–Kutta Methods (`arXiv:2607.10967`)
 
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization (with standard axioms `propext`, `Classical.choice`, `Quot.sound` and no
 `sorry`) of the mathematical framework, singly diagonally implicit Runge–Kutta (SDIRK) schemes,
 mixed-precision correction analysis, Fourier spectral PDE models, and hardware compute-roof
@@ -36,7 +38,7 @@ Formalization notes:
 - **Title**: *Performance Evaluation of Stabilized Corrections for Mixed Precision Runge--Kutta Methods*
 - **Authors / Creators**: César Herrera, John Driscoll, Sigal Gottlieb, Zachary J. Grant,
   Tej Sai Kakumanu, and Andrew Christlieb
-- **Source**: [`arXiv:2607.10967`](https://arxiv.org/abs/2607.10967) (`math.NA`, 2026-08-25;
+- **Source**: [`arXiv:2607.10967v2`](https://arxiv.org/abs/2607.10967) (`math.NA`, 2026-08-25;
   staged compiled source `conference_101719.tex`)
 - **Copyright**: Copyright © 2026 the authors, retained under the source license.
 - **License**: Creative Commons Attribution 4.0 International

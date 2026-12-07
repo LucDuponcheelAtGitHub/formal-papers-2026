@@ -34,16 +34,18 @@ $\mathrm{GHA}_f$.
 
 ## Source correspondence
 
-Compiled source `TK_Kim_151.tex` (Section 2, eqs. (4)--(7)):
+Compiled source `TK_Kim_151.tex` (Section 2, compiled Eqs. (5)--(8), lines 144--162):
 
-- Degenerate falling factorial $(x)_{n,\lambda}$ (Section 2): `degFallingFactorial` bridges.
-- Defining commutation relations eqs. (4)--(5): `IsGenHeisenbergTriple`.
-- Quantum operator functions eqs. (6)--(7): `quantumOpFirst`, `quantumOpSecond`,
-  `quantumOpSecond_eq_sub`.
+- Degenerate falling factorial $(x)_{n,\lambda}$ (Section 2, line 115): `degFallingFactorial`
+  bridges.
+- Defining commutation relations compiled Eqs. (5)--(6) (lines 144--149): `IsGenHeisenbergTriple`.
+- Quantum operator functions compiled Eqs. (7)--(8) (lines 157--162): `quantumOpFirst`,
+  `quantumOpSecond`, `quantumOpSecond_eq_sub`.
 
 ## Formalization Notes
 
-None in this module; see `README.md#formalization-notes` for Theorem 3.4.
+See `README.md#formalization-notes` for Theorem 3.4 and the algebraic modeling of
+`IsGenHeisenbergTriple`.
 -/
 
 public section

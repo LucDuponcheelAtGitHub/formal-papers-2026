@@ -62,7 +62,7 @@ Herbert Batte, "On Wagstaff primes in the $k$-Lucas number sequence" (`arXiv:260
 None.
 -/
 
-@[expose] public section
+public section
 
 open Polynomial IntermediateField
 
@@ -72,7 +72,7 @@ section CharacteristicPolynomial
 
 /-- The characteristic polynomial $\Psi_k(X) = X^k - \sum_{j=0}^{k-1} X^j$ of the
 $k$-generalized Lucas recurrence over a ring `R`. -/
-noncomputable def charPoly (R : Type*) [Ring R] (k : ℕ) : Polynomial R :=
+@[expose] noncomputable def charPoly (R : Type*) [Ring R] (k : ℕ) : Polynomial R :=
   X ^ k - ∑ j ∈ Finset.range k, X ^ j
 
 /-- Definitional unfolding of `charPoly`. -/
@@ -194,7 +194,7 @@ section DominantRoot
 
 /-- The dominant real root $\alpha(k)$ of $\Psi_k(X)$, defined as the supremum of
 $\{x \in [1, 2] \mid \Psi_k(x) \le 0\}$. -/
-noncomputable def dominantRoot (k : ℕ) : ℝ :=
+@[expose] noncomputable def dominantRoot (k : ℕ) : ℝ :=
   sSup {x ∈ Set.Icc (1 : ℝ) 2 | Polynomial.aeval x (charPoly ℝ k) ≤ 0}
 
 /-- Definitional unfolding of `dominantRoot`. -/

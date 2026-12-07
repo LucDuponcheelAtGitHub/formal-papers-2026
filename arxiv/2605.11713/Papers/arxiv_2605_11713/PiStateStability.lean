@@ -31,22 +31,22 @@ This module formalizes Section III.B.3 ("Stability of the active $\pi$ state", E
 Tchinda Djeudjo, Sar, and Carletti (2026), *"The role of asymmetric time delay and its structure
 in 1D swarmalators"* (`arXiv:2605.11713v1`), proved under standard Lean axioms:
 
-1. **Two-cluster ansatz and nonlinear DDE existence (`\eqref{eq:two_cluster_ansatz}`–
-   `\eqref{eq:two_cluster_existence}`)**: rotating two-cluster trajectories `twoClusterTrajectory`
+1. **Two-cluster ansatz and nonlinear DDE existence (Eqs. (79)–(80))**: rotating two-cluster
+   trajectories `twoClusterTrajectory`
    with $\chi_i \in \{0, \pi\}$, exact evaluation `sineDelayZeroFreqRHS_twoClusterTrajectory`, and
    the global classical DDE solution criterion `twoClusterTrajectory_isGlobalSol_iff`
    ($\omega_1 = -J \sin(\omega_1 \tau)$, $\omega_2 = -K \sin(\omega_2 \tau)$).
 2. **Linearization around the active $\pi$ state**: decoupled linear variational operator
    `piStateLinOp` (and continuous linear map `piStateLinCLM`) and the Fréchet derivative theorem
    `hasFDerivAt_sineDelayZeroFreqRHS_twoCluster`.
-3. **Nonuniform and uniform modal decomposition (`\eqref{eq:nonuniform_modes}`–(67))**:
+3. **Nonuniform and uniform modal decomposition (Eqs. (85)–(89))**:
    eigenvalue reduction `piStateLinOp_nonuniform` ($\mu_m = -J \cos(\omega_1 \tau)$,
    $\lambda_m = -K \cos(\omega_2 \tau)$) and `nonuniform_modes_stable_iff` on zero-mean
    perturbations, uniform scalar delay reduction `piStateLinOp_uniform`, characteristic
    quasipolynomial `piStateUniformCharPoly` ($(\lambda + a)e^{\lambda\tau} = a$), and the Lambert
    $W$ branch characterization `piStateUniformMode_charEq_iff_lambertW`.
-4. **Dimensionless branch existence and $(J, K)$ stability regions (`\eqref{eqqq}`–
-   `\label{eq:JK_stable_region}`)**: dimensionless predicate `IsStablePiBranch1D`, complete
+4. **Dimensionless branch existence and $(J, K)$ stability regions (Eqs. (90)–(95))**:
+   dimensionless predicate `IsStablePiBranch1D`, complete
    existence characterization `exists_isStablePiBranch1D_iff`, higher-order coexisting branches
    `exists_coexisting_isStablePiBranch1D` for $\alpha < -(4n + 1)\pi/2$, dimensional stability
    regions `exists_stable_pi_freqX_iff`, `exists_stable_pi_freqTheta_iff`,
@@ -74,14 +74,14 @@ in 1D swarmalators"* (`arXiv:2605.11713v1`), proved under standard Lean axioms:
 ## Source correspondence
 
 - `TCarlettiEtAl.tex` (`arXiv:2605.11713v1`), Section III.B.3
-  ("Stability of the active $\pi$ state", Eqs. (56)–(74), Remark 1).
+  ("Stability of the active $\pi$ state", Eqs. (79)–(95), Remark 2).
 
 ## Formalization Notes
 
 None.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2605_11713
 
@@ -91,6 +91,7 @@ section TwoClusterExistence
 
 /-- Rotating two-cluster $\pi$-state trajectory
 $(x_i(t), \theta_i(t)) = (x_s + \chi_i + \omega_1 t, \theta_s + \chi_i + \omega_2 t)$. -/
+@[expose]
 def twoClusterTrajectory (N : ℕ) (xs θs : ℝ) (χ : Fin N → ℝ)
     (ω₁ ω₂ t : ℝ) : SwarmState N :=
   twoClusterState N (xs + ω₁ * t) (θs + ω₂ * t) χ
@@ -190,7 +191,7 @@ private lemma hasDerivAt_twoClusterTrajectory (N : ℕ) (xs θs : ℝ) (χ : Fin
       exact hd.hasFDerivAt
   exact (h1.prodMk h2).hasDerivAt.congr_deriv (by ext <;> simp)
 
-/-- **Nonlinear DDE existence condition (`\eqref{eq:two_cluster_existence}`)**: for $N \ge 1$,
+/-- **Nonlinear DDE existence condition (Eq. (80))**: for $N \ge 1$,
 $\tau > 0$, and $\chi_i \in \{0, \pi\}$, `twoClusterTrajectory` is a global classical solution of
 `sineDelayZeroFreqRHS N J K` on $[-\tau, \infty)$ if and only if
 $\omega_1 = -J \sin(\omega_1 \tau)$ and $\omega_2 = -K \sin(\omega_2 \tau)$. -/
@@ -229,10 +230,11 @@ end TwoClusterExistence
 section Linearization
 
 /-- Decoupled linear variational operator around the active $\pi$ state
-(`\eqref{eq:nonuniform_modes}` precursor):
+(Eq. (85) precursor):
 $\dot{\delta x}_i = \frac{J}{N}\cos(\omega_1\tau)\sum_j(\delta x_j(t-\tau) - \delta x_i(t))$ and
 $\dot{\delta\theta}_i = \frac{K}{N}\cos(\omega_2\tau)
 \sum_j(\delta\theta_j(t-\tau) - \delta\theta_i(t))$. -/
+@[expose]
 noncomputable def piStateLinOp (N : ℕ) (J K τ ω₁ ω₂ : ℝ)
     (dcur ddel : SwarmState N) : SwarmState N :=
   (fun i ↦ (J / (N : ℝ)) * Real.cos (ω₁ * τ) * ∑ j : Fin N, (ddel.1 j - dcur.1 i),
@@ -262,6 +264,7 @@ theorem piStateLinOp_def (N : ℕ) (J K τ ω₁ ω₂ : ℝ) (dcur ddel : Swarm
   ext i <;> simp
 
 /-- Continuous linear map packaging `piStateLinOp` on `SwarmState N × SwarmState N`. -/
+@[expose]
 noncomputable def piStateLinCLM (N : ℕ) (J K τ ω₁ ω₂ : ℝ) :
     SwarmState N × SwarmState N →L[ℝ] SwarmState N where
   toFun p := piStateLinOp N J K τ ω₁ ω₂ p.1 p.2
@@ -424,21 +427,23 @@ end Linearization
 section ModalDecomposition
 
 /-- Nonuniform ($m \neq 0$) spatial eigenvalue $\mu_m = -J \cos(\omega_1 \tau)$
-(`\eqref{eq:nonuniform_modes}`). -/
+(Eq. (85)). -/
+@[expose]
 noncomputable def nonuniformEigX (J τ ω₁ : ℝ) : ℝ := -J * Real.cos (ω₁ * τ)
 
 /-- Definitional unfolding of `nonuniformEigX`. -/
 theorem nonuniformEigX_def (J τ ω₁ : ℝ) : nonuniformEigX J τ ω₁ = -J * Real.cos (ω₁ * τ) := rfl
 
 /-- Nonuniform ($m \neq 0$) phase eigenvalue $\lambda_m = -K \cos(\omega_2 \tau)$
-(`\eqref{eq:nonuniform_modes}`). -/
+(Eq. (85)). -/
+@[expose]
 noncomputable def nonuniformEigTheta (K τ ω₂ : ℝ) : ℝ := -K * Real.cos (ω₂ * τ)
 
 /-- Definitional unfolding of `nonuniformEigTheta`. -/
 theorem nonuniformEigTheta_def (K τ ω₂ : ℝ) :
     nonuniformEigTheta K τ ω₂ = -K * Real.cos (ω₂ * τ) := rfl
 
-/-- **Nonuniform modes (`\eqref{eq:nonuniform_modes}`)**: on zero-mean perturbations
+/-- **Nonuniform modes (Eq. (85))**: on zero-mean perturbations
 ($\sum_j \delta x_j = 0$, $\sum_j \delta \theta_j = 0$) with $N \ge 1$, `piStateLinOp` acts
 diagonally by scalar multiplication with $\mu_m = -J \cos(\omega_1 \tau)$ and
 $\lambda_m = -K \cos(\omega_2 \tau)$. -/
@@ -462,7 +467,7 @@ theorem piStateLinOp_nonuniform {N : ℕ} (hN : 1 ≤ N) (J K τ ω₁ ω₂ : �
         = -(((N : ℝ) * K / (N : ℝ)) * Real.cos (ω₂ * τ) * dcur.2 i) := by ring
       _ = -K * Real.cos (ω₂ * τ) * dcur.2 i := by rw [mul_div_cancel_left₀ _ hN_ne]; ring
 
-/-- **Nonuniform stability criterion (`\eqref{eq:nonuniform_stability}`)**: both nonuniform
+/-- **Nonuniform stability criterion (Eq. (86))**: both nonuniform
 eigenvalues $\mu_m, \lambda_m$ are strictly negative if and only if
 $J \cos(\omega_1 \tau) > 0$ and $K \cos(\omega_2 \tau) > 0$. -/
 theorem nonuniform_modes_stable_iff (J K τ ω₁ ω₂ : ℝ) :
@@ -493,6 +498,7 @@ theorem piStateLinOp_uniform {N : ℕ} (hN : 1 ≤ N) (J K τ ω₁ ω₂ δx_cu
 
 /-- Characteristic quasipolynomial $(\lambda + a)e^{\lambda\tau} - a$ of the uniform mode ($m = 0$)
 scalar delay equation $\dot{z}(t) = a(z(t - \tau) - z(t))$. -/
+@[expose]
 noncomputable def piStateUniformCharPoly (a τ : ℝ) (lam : ℂ) : ℂ :=
   (lam + (a : ℂ)) * Complex.exp (lam * (τ : ℂ)) - (a : ℂ)
 
@@ -544,6 +550,7 @@ theorem scalarUniformDelay_exp_ansatz_iff {a τ t : ℝ} {c lam : ℂ} (hc : c �
     linear_combination (c * Complex.exp (lam * (t : ℂ))) * h2
 
 /-- Multivalued complex Lambert $W$ relation $w e^w = z$. -/
+@[expose]
 def IsLambertWValue (z w : ℂ) : Prop :=
   w * Complex.exp w = z
 
@@ -633,8 +640,9 @@ end ModalDecomposition
 section StabilityRegions
 
 /-- Dimensionless 1D active $\pi$-state branch existence and nonuniform stability condition
-(`\eqref{eqqq}`, `\eqref{eq:nonuniform_stability}`): $y + \alpha \sin y = 0$ and
+(Eq. (90), Eq. (86)): $y + \alpha \sin y = 0$ and
 $\alpha \cos y > 0$. -/
+@[expose]
 def IsStablePiBranch1D (α y : ℝ) : Prop :=
   y + α * Real.sin y = 0 ∧ 0 < α * Real.cos y
 
@@ -651,7 +659,7 @@ theorem isStablePiBranch1D_zero_of_pos {α : ℝ} (hα : 0 < α) :
     IsStablePiBranch1D α 0 := by
   simp [IsStablePiBranch1D, hα]
 
-/-- **Higher-order active branches (Remark 1)**: for every $n \in \mathbb{N}$ and
+/-- **Higher-order active branches (Remark 2)**: for every $n \in \mathbb{N}$ and
 $\alpha < -\frac{(4n + 1)\pi}{2}$, there exists a stable branch
 $y \in (2n\pi + \frac{\pi}{2}, 2n\pi + \pi)$. -/
 theorem exists_isStablePiBranch1D_in_interval (n : ℕ) {α : ℝ}
@@ -691,7 +699,7 @@ theorem exists_isStablePiBranch1D_in_interval (n : ℕ) {α : ℝ}
   have hα_neg : α < 0 := by linarith
   exact ⟨y, hy_ioo, hy_zero, mul_pos_of_neg_of_neg hα_neg hcos_neg⟩
 
-/-- **Coexistence of multiple stable branches (Remark 1)**: whenever
+/-- **Coexistence of multiple stable branches (Remark 2)**: whenever
 $\alpha < -\frac{(4n + 1)\pi}{2}$, there exist at least $n + 1$ strictly increasing stable
 branches $y_0 < y_1 < \dots < y_n$. -/
 theorem exists_coexisting_isStablePiBranch1D (n : ℕ) {α : ℝ}
@@ -711,7 +719,7 @@ theorem exists_coexisting_isStablePiBranch1D (n : ℕ) {α : ℝ}
   have hj_lb := (hy_mem j).1
   nlinarith [Real.pi_pos]
 
-/-- **Dimensionless stable branch existence (`\eqref{eqqq}`, `\eqref{eq:J_stable_region}`)**:
+/-- **Dimensionless stable branch existence (Eq. (90), Eq. (93))**:
 a stable 1D branch $y$ satisfying $y + \alpha \sin y = 0$ and $\alpha \cos y > 0$ exists if and
 only if $\alpha < -\frac{\pi}{2}$ or $\alpha > 0$. -/
 theorem exists_isStablePiBranch1D_iff {α : ℝ} :
@@ -745,7 +753,7 @@ theorem exists_isStablePiBranch1D_iff {α : ℝ} :
       exact ⟨y, hy⟩
     · exact ⟨0, isStablePiBranch1D_zero_of_pos hα_pos⟩
 
-/-- **Spatial coupling stability region (`\eqref{eq:J_stable_region}`)**: for $\tau > 0$, there
+/-- **Spatial coupling stability region (Eq. (93))**: for $\tau > 0$, there
 exists a nonuniformly stable spatial frequency $\omega_1$ ($\omega_1 = -J\sin(\omega_1\tau)$ and
 $J\cos(\omega_1\tau) > 0$) if and only if $J < -\frac{\pi}{2\tau}$ or $J > 0$. -/
 theorem exists_stable_pi_freqX_iff {J τ : ℝ} (hτ : 0 < τ) :
@@ -788,7 +796,7 @@ theorem exists_stable_pi_freqX_iff {J τ : ℝ} (hτ : 0 < τ) :
     ⟨fun h ↦ pos_of_mul_pos_left h hτ.le, fun h ↦ mul_pos h hτ⟩
   rw [hlt_iff, hpos_iff]
 
-/-- **Phase coupling stability region (`\eqref{eq:K_stable_region}`)**: for $\tau > 0$, there
+/-- **Phase coupling stability region (Eq. (94))**: for $\tau > 0$, there
 exists a nonuniformly stable phase frequency $\omega_2$ ($\omega_2 = -K\sin(\omega_2\tau)$ and
 $K\cos(\omega_2\tau) > 0$) if and only if $K < -\frac{\pi}{2\tau}$ or $K > 0$. -/
 theorem exists_stable_pi_freqTheta_iff {K τ : ℝ} (hτ : 0 < τ) :
@@ -796,9 +804,9 @@ theorem exists_stable_pi_freqTheta_iff {K τ : ℝ} (hτ : 0 < τ) :
       K < -Real.pi / (2 * τ) ∨ 0 < K :=
   exists_stable_pi_freqX_iff hτ
 
-/-- **Full $(J, K)$ stability region (`\eqref{eq:JK_stable_region}`)**: for $\tau > 0$, a pair
-$(\omega_1, \omega_2)$ satisfying both existence equations (`\eqref{eq:two_cluster_existence}`)
-and nonuniform stability conditions (`\eqref{eq:nonuniform_stability}`) exists if and only if
+/-- **Full $(J, K)$ stability region (Eq. (95))**: for $\tau > 0$, a pair
+$(\omega_1, \omega_2)$ satisfying both existence equations (Eq. (80))
+and nonuniform stability conditions (Eq. (86)) exists if and only if
 $(J, K) \in \big((-\infty, -\frac{\pi}{2\tau}) \cup (0, \infty)\big) \times
 \big((-\infty, -\frac{\pi}{2\tau}) \cup (0, \infty)\big)$. -/
 theorem exists_stable_pi_state_iff {J K τ : ℝ} (hτ : 0 < τ) :

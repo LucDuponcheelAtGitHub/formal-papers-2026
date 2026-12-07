@@ -37,7 +37,7 @@ import TauCeti.Analysis.ODE.Gronwall
 # Linear Stability Analysis of Steady States
 
 Linear stability analysis of steady states for cooperative lattice Brownian bees using
-standard Lean axioms (`arXiv:2605.29958v1`, Sec. 3.2 `eq:eigenvalue`--`eq:mass_pert` and
+standard Lean axioms (`arXiv:2605.29958v2`, Sec. 3.2 `eq:eigenvalue`--`eq:mass_pert` and
 Appendix C `eq:v_sigma_ivp`--`eq:J0_mass_slope`):
 
 * `IsLinearEigenmode`, `IsHalfLineEigenSol`, `boundaryDisplacement_compat`, `evenPart`, `oddPart`

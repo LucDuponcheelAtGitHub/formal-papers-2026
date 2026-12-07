@@ -11,7 +11,7 @@ module
 Source paper attribution (adapted work):
 Authors: Masashi Aiki and Mitsuo Higaki.
 Title: "Lyapunov Unstable Motion Bifurcating from a Circular Vortex Filament",
-arXiv:2604.15655 (v1), https://arxiv.org/abs/2604.15655.
+arXiv:2604.15655 (v2), https://arxiv.org/abs/2604.15655.
 Copyright © 2026 Masashi Aiki and Mitsuo Higaki, retained under CC BY 4.0
 (https://creativecommons.org/licenses/by/4.0/,
 https://creativecommons.org/licenses/by/4.0/legalcode).
@@ -32,7 +32,7 @@ public import TauCeti.Analysis.Calculus.JointImplicitFunction
 
 Formalizes Section 3.2 and Section 3.3 of Masashi
 Aiki and Mitsuo Higaki, *Lyapunov Unstable Motion Bifurcating from a Circular Vortex Filament*
-(`arXiv:2604.15655v1`):
+(`arXiv:2604.15655v2`):
 1. Parity- and mean-constrained Sobolev subspaces $X_{\mathrm{odd}}, Y_{\mathrm{odd}},
    Z_{\mathrm{odd}}, X_{\mathrm{even}}, Y_{\mathrm{even}}, Z_{\mathrm{even}},
    \dot{X}_{\mathrm{even}}, \dot{Y}_{\mathrm{even}}, \dot{Z}_{\mathrm{even}}$ on
@@ -75,7 +75,7 @@ Aiki and Mitsuo Higaki, *Lyapunov Unstable Motion Bifurcating from a Circular Vo
 
 ## Source correspondence
 
-Read against `arXiv_Manuscript.tex` (`arXiv:2604.15655v1`):
+Read against `arXiv_Manuscript.tex` (`arXiv:2604.15655v2`):
 - Parity/zero-mean spaces (`arXiv_Manuscript.tex:912-923`): `XOdd`..`ZEvenDot`.
 - Elimination operator `\label{def.F1}`, `\label{def.F}`: `elimMap`,
   `elimMap_fst_eq`, `elimMap_snd_fst_eq`, `elimMap_snd_snd_eq`, `elimMap_trivial`,

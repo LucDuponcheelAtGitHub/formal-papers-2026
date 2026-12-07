@@ -4,7 +4,7 @@ Source paper attribution (adapted work):
 Adapted (AI-generated Lean 4 formalization) from:
   Alexandre Landry,
   "Chaplygin and Polytropic Kantowski--Sachs Solutions in Teleparallel F(T) Gravity",
-  arXiv:2607.08343 (v1), https://arxiv.org/abs/2607.08343v1.
+  arXiv:2607.08343 (v2), https://arxiv.org/abs/2607.08343v2.
 Original paper copyright (c) 2026 the author(s), licensed under
 Creative Commons Attribution 4.0 International (CC BY 4.0)
 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
@@ -26,7 +26,7 @@ import Mathlib.Analysis.SpecialFunctions.Pow.Deriv
 /-!
 # Power-Law Kantowski--Sachs `F(T)` Field Equations, Disproofs, and Solutions
 
-This module formalizes Subsections 4.2--4.3 and Table 2 of `arXiv:2607.08343v1`.
+This module formalizes Subsections 4.2--4.3 and Table 2 of `arXiv:2607.08343v2`.
 It establishes:
 1. All torsion-parameterized matter densities `ρ(T)` and asymptotic regimes on the analytically
    invertible `c = 1` power-law Kantowski--Sachs branch (Eqs. (46)--(48), (56)--(57), (59),
@@ -39,13 +39,12 @@ It establishes:
    `RHS₁₇ = RHS₁₈` on an open interval `I ⊆ Ioi 0` yields a branch-dependent second-order
    Cauchy--Euler identity with `γ₀ = -(1/2)` (`cauchyEulerOp_powerLaw_one_of_ne_one`,
    `cauchyEulerOp_powerLaw_one_eq_one_of_open`, `cauchyEulerOp_powerLaw_one_of_open`).
-3. Case 2 disproofs showing that `\label{EulerChapPL}` (Eq. (49)) fails over `Ioi 0` when derived
-   solely from the two equations in `\label{generalreduced}` without pressure isotropy
-   (`erratum_powerLaw_generalreduced_two_eq_no_go`), fails even across `Ioi 0` with pressure
-   isotropy and fluid conservation under the `γ₀ = 0` reduction from `\label{generalreduced}`
+3. Universal disproofs showing that Eq. (49) (`chaplygin_polytropic_KS_FTvarxiv.tex:714-717`)
+   fails over `Ioi 0` when derived solely from the two equations in Eq. (20) without pressure
+   isotropy (`erratum_powerLaw_generalreduced_two_eq_no_go`), fails even across `Ioi 0` with
+   pressure isotropy and fluid conservation under the `γ₀ = 0` reduction from Eq. (20)
    (`erratum_powerLaw_reduced_gamma0_zero_no_go`), and admits no generic two-homogeneous-mode
-   solutions `\label{FChapEarly}`--`\label{FbaroPL}` preserving `ksDensityFieldRHS`
-   (`erratum_powerLaw_two_mode_no_go`).
+   solutions (Eqs. (53)--(60)) preserving `ksDensityFieldRHS` (`erratum_powerLaw_two_mode_no_go`).
 4. Sound first-order density reconstructions together with two exact all-3-KS isotropic `c = 1`
    solutions (pure `α = 0` GCG and strictly positive sound-speed `c_s² = 3/5 > 0` MCG, with
    `F_T > 0` and `F_{TT} > 0`).
@@ -77,7 +76,7 @@ It establishes:
 * `Papers.arxiv_2607_08343.erratum_powerLaw_generalreduced_two_eq_no_go`,
   `Papers.arxiv_2607_08343.erratum_powerLaw_reduced_gamma0_zero_no_go`,
   `Papers.arxiv_2607_08343.erratum_powerLaw_two_mode_no_go`: Universal disproofs of the
-  unclosed `\label{generalreduced}` derivation, the `γ₀ = 0` Eq. (20) reduction, and generic
+  unclosed Eq. (20) derivation, the `γ₀ = 0` Eq. (20) reduction, and generic
   two-homogeneous-mode power-law `F(T)` solutions.
 * `Papers.arxiv_2607_08343.powerLawFirstOrderHomExp`,
   `Papers.arxiv_2607_08343.powerLawFirstOrderParticularF`,
@@ -88,35 +87,35 @@ It establishes:
 
 ## Source correspondence
 
-* `\label{sect4}` (Section 4, Subsections 4.2--4.3 & Table 2 `\label{tabPL}`):
-  - `\label{rhoChapT}` (Eq. (46)): `powerLawChaplyginBStar`, `powerLawChaplyginDensityT`,
+* Section 4 (Subsections 4.2--4.3 & Table 2, `chaplygin_polytropic_KS_FTvarxiv.tex:788-804`):
+  - Eq. (46): `powerLawChaplyginBStar`, `powerLawChaplyginDensityT`,
     `chaplyginDensityV_powerLawVolumeOfT`.
-  - `\label{rhoChapEarly}` (Eq. (47)): `powerLawChaplyginEarlyDensityT`,
+  - Eq. (47): `powerLawChaplyginEarlyDensityT`,
     `powerLawChaplyginDensityT_zero_A`, `tendsto_powerLawChaplyginDensityT_early_ratio`.
-  - `\label{rhoChapLate}` (Eq. (48)): `powerLawChaplyginLateDensityT`,
+  - Eq. (48): `powerLawChaplyginLateDensityT`,
     `hasDerivAt_chaplyginLateExpansion`, `isLittleO_chaplyginLateExpansion`,
     `isLittleO_powerLawChaplyginDensityT_sub_late`.
-  - `\label{EulerChapPL}` (Eq. (49)) & `\label{FChapEarly}`, Eq. (54), `\label{FbaroPL}` (Case 1
-    open-interval isotropy repair & Case 2
+  - Eq. (49) & Eqs. (53)--(55), (58), (60) (open-interval isotropy repair & universal
     refutations): `ksDensityFieldRHS_powerLaw_one`, `ksRadialPressureFieldRHS_powerLaw_one`,
     `ksAngularPressureFieldRHS_powerLaw_one`, `ks_reduced_cauchyEuler_powerLaw_one`,
     `cauchyEulerOp_powerLaw_one_of_ne_one`, `cauchyEulerOp_powerLaw_one_eq_one_of_open`,
     `cauchyEulerOp_powerLaw_one_of_open`, `erratum_powerLaw_generalreduced_two_eq_no_go`,
     `erratum_powerLaw_reduced_gamma0_zero_no_go`, `erratum_powerLaw_two_mode_no_go` (broken
     generic two-mode `F(T)` expressions in Eqs. (53)--(55), (58), (60) depend on refuted
-    two-mode homogeneity `\label{homPL}` / `\label{EulerChapPL}` and are omitted).
-  - `\label{rhopolyT}` (Eq. (56)): `powerLawPolytropicCStar`, `powerLawPolytropicDensityT`,
+    two-mode homogeneity Eqs. (49)--(50) and are omitted).
+  - Eq. (56): `powerLawPolytropicCStar`, `powerLawPolytropicDensityT`,
     `polytropicDensityV_powerLawVolumeOfT`, `polytropicDensityV_two_sub_powerLawVolumeOfT`,
     `powerLawPolytropicDensityT_pos`, `powerLawPolytropicDensityT_intCast`.
-  - `\label{rhopolyHigh}` (Eq. (57)): `powerLawPolytropicDominantDensityT`,
+  - Eq. (57): `powerLawPolytropicDominantDensityT`,
     `powerLawPolytropicDensityT_zero_K`,
     `tendsto_powerLawPolytropicDensityT_two_sub_dominant_ratio_atTop`,
     `tendsto_powerLawPolytropicDensityT_two_sub_dominant_ratio_within`.
-  - `\label{baroT}` (Eq. (59)): `powerLawBarotropicRhoStar`, `powerLawBarotropicDensityT`,
+  - Eq. (59): `powerLawBarotropicRhoStar`, `powerLawBarotropicDensityT`,
     `barotropicDensityV_powerLawVolumeOfT`.
-  - `\label{tabPL}` (Table 2, MCG early-volume): `powerLawModChaplyginBStar`,
-    `powerLawModChaplyginDensityT`, `powerLawModChaplyginEarlyDensityT`,
-    `modChaplyginDensityV_powerLawVolumeOfT`, `modChaplyginDensityV_zero_A_powerLawVolumeOfT`,
+  - Table 2 (`chaplygin_polytropic_KS_FTvarxiv.tex:788-804`, MCG early-volume):
+    `powerLawModChaplyginBStar`, `powerLawModChaplyginDensityT`,
+    `powerLawModChaplyginEarlyDensityT`, `modChaplyginDensityV_powerLawVolumeOfT`,
+    `modChaplyginDensityV_zero_A_powerLawVolumeOfT`,
     `tendsto_powerLawModChaplyginDensityT_early_ratio_atTop`,
     `tendsto_powerLawModChaplyginDensityT_early_ratio_within`.
   - Sound coupled KS solutions: `powerLawFirstOrderHomExp`, `powerLawFirstOrderParticularF`,
@@ -612,7 +611,7 @@ theorem barotropicDensityV_powerLawVolumeOfT (ρ₀ K b : ℝ) {VStar T : ℝ}
     show -(b + 2) / 2 * -(1 + K) = (1 + K) * (b + 2) / 2 by ring,
     mul_assoc]
 
-/-! ### Exact `c = 1` Power-Law Kantowski--Sachs Field Equations and Case 2 Disproofs -/
+/-! ### Exact `c = 1` Power-Law Kantowski--Sachs Field Equations and Universal Disproofs -/
 
 /-- Helper computing `(d²/dt² (b₀ t^b)) / (b₀ t^b) = b (b - 1) / t²` for `b₀ ≠ 0` and `t > 0`. -/
 private lemma deriv_deriv_div_powerLawScale {b₀ b t : ℝ} (hb₀ : b₀ ≠ 0) (ht : 0 < t) :
@@ -861,7 +860,7 @@ theorem ksDensityFieldRHS_powerLaw_one_firstOrder
         dsimp [lam]
         rw [div_mul_cancel₀ _ hs]
 
-/-! ### Exact Coupled `c = 1` Chaplygin & MCG All-3-KS Solutions and Case 2 Disproofs -/
+/-! ### Exact Coupled `c = 1` Chaplygin & MCG All-3-KS Solutions and Universal Disproofs -/
 
 /-- Exact all-3-KS isotropic generalized Chaplygin (`α = 0`) solution on the `c = 1` anisotropic
 (`b = 2 ≠ c = 1`) power-law branch: `A₂(t) = t²`, `A₃(t) = t`, `κ = 1`, `A = 1`, `B = 1`,
@@ -1167,8 +1166,8 @@ theorem cauchyEulerOp_powerLaw_one_eq_one_of_open {F : ℝ → ℝ} {I : Set ℝ
   rw [cauchyEulerOp_def, ksDensityFieldRHS_powerLaw_one F hb₀ hc₀ hTStar ht0, hd_val, hdd_val]
   ring
 
-/-- Positive Case 1 open-interval repair of `\label{EulerChapPL}` (Eq. (49)) across all
-`c = 1` power-law KS branches (`b = 1` and `b ≠ 1`): combining `RHS₁₆` with
+/-- Open-interval isotropy repair of Eq. (49) (`chaplygin_polytropic_KS_FTvarxiv.tex:714-717`)
+across all `c = 1` power-law KS branches (`b = 1` and `b ≠ 1`): combining `RHS₁₆` with
 pressure isotropy `RHS₁₇ = RHS₁₈` on an open interval `I ⊆ Ioi 0` yields
 `cauchyEulerOp (γ₁ b₀ c₀ b) (-(1/2)) F T = κ ρ(t)` with branch-dependent
 `γ₁ = if b = 1 then 0 else (b² - 1 - 1/c₀²) / (2(1 - b)) + 2(1 + 2b)/T_*` and `γ₀ = -(1/2)`. -/
@@ -1263,8 +1262,8 @@ private lemma mono_pow_powerLaw_two_eq_witness {m : ℕ} (hm : 2 ≤ m) :
   · dsimp only [p_r]; rw [hρ_eq, hRHS17_eq, one_mul]; field_simp [hcρ_pos.ne']
   · dsimp only [p_t]; rw [hρ_eq, hRHS18_eq, one_mul]; field_simp [hcρ_pos.ne']
 
-/-- Case 2 universal disproof of deriving `\label{EulerChapPL}` (Eq. (49)) from
-`\label{generalreduced}` (Eqs. (16) and (17)) alone without invoking pressure isotropy
+/-- Universal disproof of deriving Eq. (49) (`chaplygin_polytropic_KS_FTvarxiv.tex:714-717`) from
+Eq. (20) (Eqs. (16) and (17)) alone without invoking pressure isotropy
 (`RHS₁₇ = RHS₁₈`): even over all of `Ioi 0`, with arbitrary branch-dependent
 `γ₁, γ₀ : ℝ → ℝ → ℝ → ℝ`, viability (`ρ > 0`, `F_T > 0`, `F_{TT} > 0`), and all three
 anisotropic KS field equations (`RHS₁₆ = κ ρ`, `RHS₁₇ = κ p_r(ρ)`, `RHS₁₈ = κ p_t(ρ)`),
@@ -1323,9 +1322,10 @@ theorem erratum_powerLaw_generalreduced_two_eq_no_go :
   norm_num at h2 h3 h4
   linarith
 
-/-- Case 2 universal disproof of the `γ₀ = 0` reduction from `\label{generalreduced}` (Eq. (20))
-to `\label{EulerChapPL}` (Eq. (49)): even over all of `Ioi 0` with fluid conservation
-`IsKSFluidConservedOn` and arbitrary branch-dependent `γ₁ : ℝ → ℝ → ℝ → ℝ`,
+/-- Universal disproof of the `γ₀ = 0` reduction from Eq. (20)
+(`chaplygin_polytropic_KS_FTvarxiv.tex:438-441`) to Eq. (49)
+(`chaplygin_polytropic_KS_FTvarxiv.tex:714-717`): even over all of `Ioi 0` with fluid
+conservation `IsKSFluidConservedOn` and arbitrary branch-dependent `γ₁ : ℝ → ℝ → ℝ → ℝ`,
 `cauchyEulerOp (γ₁ b₀ c₀ b) 0 F T = κ ρ(t)` fails on the exact `b = 2 ≠ 1` Chaplygin solution
 `ks_powerLaw_chaplygin_exact_solution`. -/
 theorem erratum_powerLaw_reduced_gamma0_zero_no_go :
@@ -1388,8 +1388,8 @@ theorem erratum_powerLaw_reduced_gamma0_zero_no_go :
   norm_num at h1 h2
   linarith
 
-/-- Case 2 universal disproof of generic two-homogeneous-mode power-law `F(T)` solutions
-(`\label{FChapEarly}`--`\label{FbaroPL}`): whenever `1 + 2b ≠ 0`, `T_* > 0`, and `m₁ ≠ m₂`,
+/-- Universal disproof of generic two-homogeneous-mode power-law `F(T)` solutions
+(Eqs. (53)--(55), (58), (60)): whenever `1 + 2b ≠ 0`, `T_* > 0`, and `m₁ ≠ m₂`,
 adding a nonzero two-mode homogeneous Euler term `C₁ T^{m₁} + C₂ T^{m₂}` (`C₁ ≠ 0` and `C₂ ≠ 0`)
 cannot leave `ksDensityFieldRHS` invariant on `t > 0` (nor vanish in vacuum). -/
 theorem erratum_powerLaw_two_mode_no_go {F₀ : ℝ → ℝ} {b₀ c₀ b C₁ C₂ m₁ m₂ : ℝ}

@@ -1,7 +1,7 @@
 module
 /- Source paper attribution (adapted work):
-   Adapted (AI-generated Lean 4 formalization) from: Timothy S. Trudgian, Sebastian Zuniga
-   Alterman, "Low Lying Zeros of Dedekind Zeta Functions", arXiv:2610.16010,
+   Adapted (AI-generated Lean 4 formalization) from: Timothy S. Trudgian, Sebastian
+   Zuniga-Alterman, "Low Lying Zeros of Dedekind Zeta Functions", arXiv:2610.16010,
    https://arxiv.org/abs/2610.16010. Original paper copyright (c) 2026 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -10,6 +10,7 @@ module
 -/
 
 public import Papers.arxiv_2610_16010.IntervalSoundnessBasic
+public import Papers.arxiv_2610_16010.PrimeKernelCalculus
 
 import Mathlib.Analysis.Calculus.MeanValue
 import Mathlib.Analysis.SpecialFunctions.ExpDeriv
@@ -19,7 +20,7 @@ import Mathlib.Analysis.SpecialFunctions.ExpDeriv
 
 This module proves real-analysis soundness theorems under standard Lean axioms for the certified
 interval evaluators and adaptive checkers of $\Delta_{\mathbb{C}}$, $\Delta_{\mathbb{R}}$,
-$W_\theta$, and $S_N(t)$ defined in `Papers.«arxiv-2610.16010».IntervalCertificates`:
+$W_\theta$, and $S_N(t)$ defined in `Papers.arxiv_2610_16010.IntervalCertificates`:
 
 1. Certified positivity of $\Delta_{\mathbb{C}}$ and $\Delta_{\mathbb{R}}$
    (`mem_deltaCUnshiftedTermSI`, `mem_deltaCFiniteSumSI`, `deltaC_pos_of_cert`,
@@ -33,26 +34,26 @@ $W_\theta$, and $S_N(t)$ defined in `Papers.«arxiv-2610.16010».IntervalCertifi
 
 ## Main declarations
 
-* `Papers.«arxiv-2610.16010».mem_deltaCUnshiftedTermSI`,
-  `Papers.«arxiv-2610.16010».mem_deltaCFiniteSumSI`,
-  `Papers.«arxiv-2610.16010».deltaC_pos_of_cert`,
-  `Papers.«arxiv-2610.16010».deltaR_pos_of_cert`.
-* `Papers.«arxiv-2610.16010».mem_wThetaPointSI`,
-  `Papers.«arxiv-2610.16010».wTheta_pos_of_cert`.
-* `Papers.«arxiv-2610.16010».wThetaDeriv1`, `Papers.«arxiv-2610.16010».wThetaDeriv2`,
-  `Papers.«arxiv-2610.16010».partialPrimeSumDeriv1`,
-  `Papers.«arxiv-2610.16010».partialPrimeSumDeriv2`,
-  `Papers.«arxiv-2610.16010».hasDerivAt_partialPrimeSum`,
-  `Papers.«arxiv-2610.16010».hasDerivAt_partialPrimeSumDeriv1`,
-  `Papers.«arxiv-2610.16010».mem_partialPrimeSumPointSI`,
-  `Papers.«arxiv-2610.16010».mem_partialPrimeSumDeriv2SI`,
-  `Papers.«arxiv-2610.16010».secant_lower_bound_of_deriv2_le`,
-  `Papers.«arxiv-2610.16010».partialPrimeSum_nonneg_of_adaptive_cert`.
+* `Papers.arxiv_2610_16010.mem_deltaCUnshiftedTermSI`,
+  `Papers.arxiv_2610_16010.mem_deltaCFiniteSumSI`,
+  `Papers.arxiv_2610_16010.deltaC_pos_of_cert`,
+  `Papers.arxiv_2610_16010.deltaR_pos_of_cert`.
+* `Papers.arxiv_2610_16010.mem_wThetaPointSI`,
+  `Papers.arxiv_2610_16010.wTheta_pos_of_cert`.
+* `Papers.arxiv_2610_16010.wThetaDeriv1`, `Papers.arxiv_2610_16010.wThetaDeriv2`,
+  `Papers.arxiv_2610_16010.partialPrimeSumDeriv1`,
+  `Papers.arxiv_2610_16010.partialPrimeSumDeriv2`,
+  `Papers.arxiv_2610_16010.hasDerivAt_partialPrimeSum`,
+  `Papers.arxiv_2610_16010.hasDerivAt_partialPrimeSumDeriv1`,
+  `Papers.arxiv_2610_16010.mem_partialPrimeSumPointSI`,
+  `Papers.arxiv_2610_16010.mem_partialPrimeSumDeriv2SI`,
+  `Papers.arxiv_2610_16010.secant_lower_bound_of_deriv2_le`,
+  `Papers.arxiv_2610_16010.partialPrimeSum_nonneg_of_adaptive_cert`.
 
 ## Source correspondence
 
-Source: `arXiv:2610.16010v2` (`Trudgian_Zuniga-Alterman_v2.tex`), Section 6 (`\label{outputs}`)
-and Section 7 (`\label{numerics}`): soundness of the interval-arithmetic checkers for
+Source: `arXiv:2610.16010v2` (`Trudgian_Zuniga-Alterman_v5.tex`), Section 6
+and Section 7: soundness of the interval-arithmetic checkers for
 $\Delta_{\mathbb{C}}$, $\Delta_{\mathbb{R}}$, $W_\theta$, and $S_{Kv}$.
 
 ## Formalization notes
@@ -504,6 +505,14 @@ private lemma mem_partialPrimeSumPointAux {S : ℕ} (hS : 0 < S)
     rw [← sum_shift_step (fun m ↦ ppsTerm σ h η m t) v rem j]
     exact hih
 
+private lemma mem_shiftExpBaseSI {S : ℕ} {hI tI : ScaledInterval} {h t : ℝ} (hS : 0 < S)
+    (hhI : hI.mem S h) (htI : tI.mem S t) (hh : 0 ≤ h) (ht : 0 ≤ t) :
+    (if decide (hI.lo = 0 ∧ hI.hi = 0) then ScaledInterval.ofInt S 1
+      else expNegIntervalSI S (hI.mul S tI)).mem S (Real.exp (-(h * t))) := by
+  split_ifs with hz
+  · simpa [eq_zero_of_decide_bounds hhI hz] using ScaledInterval.mem_ofInt hS 1
+  · exact mem_expNegIntervalSI_of_nonneg hS (ScaledInterval.mem_mul hS hhI htI) (mul_nonneg hh ht)
+
 /-- Soundness of `partialPrimeSumPointSI` enclosing `partialPrimeSum σ h η N t` for
 $t \ge 0$ enclosed by `tI`. -/
 theorem mem_partialPrimeSumPointSI {S N : ℕ} {σ₀I σ₁I σ₂I hI ηI tI : ScaledInterval}
@@ -516,19 +525,14 @@ theorem mem_partialPrimeSumPointSI {S N : ℕ} {σ₀I σ₁I σ₂I hI ηI tI :
   have hzero : (ScaledInterval.ofInt S 0).mem S 0 := by simpa using ScaledInterval.mem_ofInt hS 0
   have hdI : (σ₁I.sub σ₀I).mem S (σ.2.1 - σ.1) := ScaledInterval.mem_sub hσ₁I hσ₀I
   have htdI : (σ₂I.sub σ₀I).mem S (σ.2.2 - σ.1) := ScaledInterval.mem_sub hσ₂I hσ₀I
-  have hhZero := eq_zero_of_decide_bounds hhI
   have hea0B := mem_expNegIntervalSI_of_nonneg hS (ScaledInterval.mem_mul hS hσ₀I htI)
     (mul_nonneg h0 ht)
-  have hehB : (if decide (hI.lo = 0 ∧ hI.hi = 0) then ScaledInterval.ofInt S 1
-      else expNegIntervalSI S (hI.mul S tI)).mem S (Real.exp (-(h * t))) := by
-    split_ifs with hz
-    · simpa [hhZero hz] using h1
-    · exact mem_expNegIntervalSI_of_nonneg hS (ScaledInterval.mem_mul hS hhI htI) (mul_nonneg hh ht)
   have hedB := mem_expNegIntervalSI_of_nonneg hS (ScaledInterval.mem_mul hS hdI htI)
     (mul_nonneg (sub_nonneg.mpr h01) ht)
   have hethdB := mem_expNegIntervalSI_of_nonneg hS (ScaledInterval.mem_mul hS htdI htI)
     (mul_nonneg (sub_nonneg.mpr h02) ht)
-  have hmain := mem_partialPrimeSumPointAux hS hdI htI hηI hea0B hehB hedB hethdB hhZero
+  have hmain := mem_partialPrimeSumPointAux hS hdI htI hηI hea0B
+    (mem_shiftExpBaseSI hS hhI htI hh ht) hedB hethdB (eq_zero_of_decide_bounds hhI)
     N 0 _ _ _ _ _ 0 (by simpa using h1) (by simpa using h1) (by simpa using h1)
     (by simpa using h1) hzero
   simp only [zero_add, Nat.add_zero] at hmain
@@ -773,24 +777,19 @@ theorem mem_partialPrimeSumDeriv2SI {S N : ℕ}
   have hzero : (ScaledInterval.ofInt S 0).mem S 0 := by simpa using ScaledInterval.mem_ofInt hS 0
   have hdI : (σ₁I.sub σ₀I).mem S (σ.2.1 - σ.1) := ScaledInterval.mem_sub hσ₁I hσ₀I
   have htdI : (σ₂I.sub σ₀I).mem S (σ.2.2 - σ.1) := ScaledInterval.mem_sub hσ₂I hσ₀I
-  have hhZero := eq_zero_of_decide_bounds hhI
   have hs02I : (σ₀I.sq S).mem S (σ.1 ^ 2) := ScaledInterval.mem_sq hS hσ₀I
   have hetahI : (ηI.mul S hI).mem S (η * h) := ScaledInterval.mem_mul hS hηI hhI
   have htwoS0hI : ((siScaleInt 2 σ₀I).add hI).mem S (2 * σ.1 + h) :=
     ScaledInterval.mem_add (by simpa using mem_siScaleInt hσ₀I 2) hhI
   have hea0B := mem_expNegIntervalSI_of_nonneg hS (ScaledInterval.mem_mul hS hσ₀I htI)
     (mul_nonneg h0 ht)
-  have hehB : (if decide (hI.lo = 0 ∧ hI.hi = 0) then ScaledInterval.ofInt S 1
-      else expNegIntervalSI S (hI.mul S tI)).mem S (Real.exp (-(h * t))) := by
-    split_ifs with hz
-    · simpa [hhZero hz] using h1
-    · exact mem_expNegIntervalSI_of_nonneg hS (ScaledInterval.mem_mul hS hhI htI) (mul_nonneg hh ht)
   have hedB := mem_expNegIntervalSI_of_nonneg hS (ScaledInterval.mem_mul hS hdI htI)
     (mul_nonneg (sub_nonneg.mpr h01.le) ht)
   have hethdB := mem_expNegIntervalSI_of_nonneg hS (ScaledInterval.mem_mul hS htdI htI)
     (mul_nonneg (sub_nonneg.mpr h02) ht)
   have hmain := mem_partialPrimeSumDeriv2Aux hS hdI htI hthetaI hσ₀I hs02I hηI hetahI htwoS0hI
-    hea0B hehB hedB hethdB hhZero (sub_ne_zero.mpr h01.ne') N 0 _ _ _ _ _ 0
+    hea0B (mem_shiftExpBaseSI hS hhI htI hh ht) hedB hethdB (eq_zero_of_decide_bounds hhI)
+    (sub_ne_zero.mpr h01.ne') N 0 _ _ _ _ _ 0
     (by simpa using h1) (by simpa using h1) (by simpa using h1) (by simpa using h1) hzero
   simp only [zero_add, Nat.add_zero] at hmain
   exact hmain
@@ -1213,20 +1212,6 @@ theorem mem_partialPrimeSumDeriv2TaylorSI {S N : ℕ}
     (partialPrimeSumDeriv2TaylorSI S σ₀I σ₁I hI ηI thetaI N tI).mem S
       (partialPrimeSumDeriv2 σ h η N t) := by
   have h1 : (ScaledInterval.ofInt S 1).mem S 1 := by simpa using ScaledInterval.mem_ofInt hS 1
-  have hzero : (ScaledInterval.ofInt S 0).mem S 0 := by simpa using ScaledInterval.mem_ofInt hS 0
-  have hdI : (σ₁I.sub σ₀I).mem S (σ.2.1 - σ.1) := ScaledInterval.mem_sub hσ₁I hσ₀I
-  have hhZero := eq_zero_of_decide_bounds hhI
-  have hs02I : (σ₀I.sq S).mem S (σ.1 ^ 2) := ScaledInterval.mem_sq hS hσ₀I
-  have hetahI : (ηI.mul S hI).mem S (η * h) := ScaledInterval.mem_mul hS hηI hhI
-  have htwoS0hI : ((siScaleInt 2 σ₀I).add hI).mem S (2 * σ.1 + h) :=
-    ScaledInterval.mem_add (by simpa using mem_siScaleInt hσ₀I 2) hhI
-  have hea0B := mem_expNegIntervalSI_of_nonneg hS (ScaledInterval.mem_mul hS hσ₀I htI)
-    (mul_nonneg h0 ht)
-  have hehB : (if decide (hI.lo = 0 ∧ hI.hi = 0) then ScaledInterval.ofInt S 1
-      else expNegIntervalSI S (hI.mul S tI)).mem S (Real.exp (-(h * t))) := by
-    split_ifs with hz
-    · simpa [hhZero hz] using h1
-    · exact mem_expNegIntervalSI_of_nonneg hS (ScaledInterval.mem_mul hS hhI htI) (mul_nonneg hh ht)
   have hth3m1 : ((siScaleInt 3 thetaI).sub (ScaledInterval.ofInt S 1)).mem S
       (3 * thetaParam σ - 1) :=
     ScaledInterval.mem_sub (by simpa using mem_siScaleInt hthetaI 3) h1
@@ -1247,9 +1232,14 @@ theorem mem_partialPrimeSumDeriv2TaylorSI {S N : ℕ}
       (by simpa using mem_siDivNat hS h1 (by decide : 0 < 6))
   have hth0 : 0 ≤ thetaParam σ := by
     rw [thetaParam_def]; exact div_nonneg (sub_nonneg.mpr h02) (sub_nonneg.mpr h01.le)
-  have hmain := mem_partialPrimeSumDeriv2TaylorAux hS hdI htI hthetaI hth3m1 hc1 hc2 hc3
-    hσ₀I hs02I hηI hetahI htwoS0hI hea0B hehB hhZero (sub_nonneg.mpr h01.le) hth0 ht N 0 _ _ _ 0
-    (by simpa using h1) (by simpa using h1) hzero
+  have hmain := mem_partialPrimeSumDeriv2TaylorAux hS (ScaledInterval.mem_sub hσ₁I hσ₀I) htI
+    hthetaI hth3m1 hc1 hc2 hc3 hσ₀I (ScaledInterval.mem_sq hS hσ₀I) hηI
+    (ScaledInterval.mem_mul hS hηI hhI)
+    (ScaledInterval.mem_add (by simpa using mem_siScaleInt hσ₀I 2) hhI)
+    (mem_expNegIntervalSI_of_nonneg hS (ScaledInterval.mem_mul hS hσ₀I htI) (mul_nonneg h0 ht))
+    (mem_shiftExpBaseSI hS hhI htI hh ht) (eq_zero_of_decide_bounds hhI)
+    (sub_nonneg.mpr h01.le) hth0 ht N 0 _ _ _ 0 (by simpa using h1) (by simpa using h1)
+    (by simpa using ScaledInterval.mem_ofInt hS 0)
   simp only [zero_add, Nat.add_zero] at hmain
   exact hmain
 

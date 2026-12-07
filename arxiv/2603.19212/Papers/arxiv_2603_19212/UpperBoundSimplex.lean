@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Jeremy Schlitt, "Multiplication Tables for
-   Integers with Restricted Prime Factors", arXiv:2603.19212v1, https://arxiv.org/abs/2603.19212.
+   Integers with Restricted Prime Factors", arXiv:2603.19212v2, https://arxiv.org/abs/2603.19212.
    Original paper copyright (c) 2026 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -29,7 +29,7 @@ import Papers.arxiv_2603_19212.UpperSimplex
 Formalizes Lemma 4.4 and the three-range upper bound on
 `∑_{a ∈ P(2y) ∩ S_Q} L(a) / a` in terms of `poissonWeightedSum (poissonParam δ y) (thresholdIdx y)`
 from Section 4 of Jeremy Schlitt, *Multiplication tables for integers with restricted prime
-factors* (`arXiv:2603.19212v1`), proved directly under standard Lean axioms.
+factors* (`arXiv:2603.19212v2`), proved directly under standard Lean axioms.
 
 ## Main declarations
 
@@ -42,7 +42,7 @@ factors* (`arXiv:2603.19212v1`), proved directly under standard Lean axioms.
 
 ## Source correspondence
 
-`MTP_arxiv_v1.tex` (`arXiv:2603.19212v1`, Section 4):
+`MTP_arxiv_v1.tex` (`arXiv:2603.19212v2`, Section 4):
 - Definition of `T_Q(k, 2y)`: `restrictedPropinquitySum`
 - Lemma 4.4: `exists_restrictedPropinquitySum_le`
 - Three-range bound (`k > 10 v`, `v < k ≤ 10 v`, `0 ≤ k ≤ v`):

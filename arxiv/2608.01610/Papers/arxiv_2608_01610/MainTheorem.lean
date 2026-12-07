@@ -2,8 +2,8 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Matthew Fried, "Conjugation invariants
-   determine the metacommutation permutation only up to relabelling", arXiv:2608.01610 (v1),
-   https://arxiv.org/abs/2608.01610v1. Original paper copyright (c) 2026 the author(s), licensed
+   determine the metacommutation permutation only up to relabelling", arXiv:2608.01610 (v2),
+   https://arxiv.org/abs/2608.01610v2. Original paper copyright (c) 2026 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
    statements and proofs translated and formalized in Lean 4; no endorsement by the original
@@ -40,7 +40,7 @@ residue), under standard Lean axioms.
 
 ## Source correspondence
 
-* `metacommutation_note.tex` (`arXiv:2608.01610v1`):
+* `metacommutation_note.tex` (`arXiv:2608.01610v2`):
   * Section 1: `theorem_A_tfae`, `theorem_A_not_function_of_conjInvariant`,
     `exists_unit_conj_piQPerm_ne_of_ne_one`.
   * Section 2:

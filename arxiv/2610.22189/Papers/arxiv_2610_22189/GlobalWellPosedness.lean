@@ -50,7 +50,7 @@ axioms.
 See `Papers/arxiv_2610_22189/README.md` (`## Formalization Notes`).
 -/
 
-@[expose] public section
+public section
 
 noncomputable section
 
@@ -136,7 +136,7 @@ namespace KelvinVoigtRheology
 
 /-- Dissipative decay rate
 `α(v, z) = k̄_0(z) (g(v, z) + ∑_i 1 / c̄_{1,i}(z) + ∑_j 1 / c̄_{2,j}(z))`. -/
-def alphaRate {n₁ n₂ : ℕ} (R : KelvinVoigtRheology n₁ n₂) (v z : ℝ) : ℝ :=
+@[expose] def alphaRate {n₁ n₂ : ℕ} (R : KelvinVoigtRheology n₁ n₂) (v z : ℝ) : ℝ :=
   R.k₀ z * (R.gRate v z + (∑ i : Fin n₁, 1 / R.c₁ i z) + ∑ j : Fin n₂, 1 / R.c₂ j z)
 
 /-- Nonnegativity of `α(v, z)` on `[0, 1]` for all `n₁, n₂ : ℕ`. -/

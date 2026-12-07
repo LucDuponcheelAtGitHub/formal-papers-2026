@@ -1,8 +1,10 @@
 # Lean 4 Formalization of `arXiv:2609.13989`
 
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 This directory contains a Lean 4 formalization of Rahul Barthwal and Lilu Sahu (2026),
 *Well-posedness for a class of $n\times n$ hyperbolic systems and shock stability for the viscous
-approximation*, `arXiv:2609.13989v1` (`2026-10-07`).
+approximation*, `arXiv:2609.13989v2` (`2026-10-07`).
 
 **Truthful Scope (Partial Formalization with Counterexamples under Standard Lean Axioms):**
 Every theorem, lemma, definition, and counterexample in this formalization is verified strictly
@@ -10,7 +12,7 @@ under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`), with z
 zero custom axioms. All sound compiled definitions, eigenstructure and decoupling theorems,
 scalar parabolic maximum principles, power-entropy viscous gradient estimates, `L¹_loc`
 precompactness, 1D viscous shock profile existence/uniqueness, and the Kang–Vasseur weighted
-Poincaré inequality are proved in full. However, several key compiled claims in `arXiv:2609.13989v1`
+Poincaré inequality are proved in full. However, several key compiled claims in `arXiv:2609.13989v2`
 (`Proposition 3.2`, `Theorem 4.3`, and `Assumption 5.1`, along with structural conditions inside
 `Lemma 5.5` and `Theorem 5.2`) do not hold as stated under the paper's assumptions; we formalize
 concrete `0`-`sorry` counterexample disproofs for those claims under standard Lean axioms and omit
@@ -21,70 +23,10 @@ the strictly dependent downstream stability theorems (`Lemma 5.5` and `Theorem 5
 - **Title**: *Well-posedness for a class of $n\times n$ hyperbolic systems and shock stability for the viscous approximation*
 - **Author(s)**: Rahul Barthwal, Lilu Sahu
 - **Copyright**: Copyright © 2026 Rahul Barthwal, Lilu Sahu (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2609.13989v1 (`arXiv:2609.13989v1`); arXiv math.AP (2026), publication date 2026-10-07
+- **Source**: https://arxiv.org/abs/2609.13989v2 (`arXiv:2609.13989v2`); arXiv math.AP (2026), publication date 2026-10-07
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion [Formalization Notes](#formalization-notes) are an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
-
-## Refuted Key Results
-
-- **Proposition 3.2 (`lem:global_viscous`, `main.tex:1128-1170`, `arXiv:2609.13989v1`)**:
-  With $n = 2$, $d = 1$, $k = 1$, $c = 1$, $m = 1$, $M = 2$, $\mathcal{G} = (0, 3)$,
-  $\mathcal{K} = [1/2, 2]$, $V(u_1, u_2) = u_2$, and smooth bounded initial datum
-  $\mathbf{U}_0(x) = (1, 3/2 + \tfrac{1}{2}\tanh x) \in C_b^{2+1/2}(\mathbb{R}; [1,2]^2 \subset \mathcal{U})$,
-  every classical solution of `(3.1)-(3.2)` satisfies $\partial_t u_1(0, 0) = -1/2 < 0$ and
-  immediately leaves $\mathcal{U}$ and $\mathcal{I}$ at some $t \in (0, T]$, as disproved by
-  `Papers.arxiv_2609_13989.viscous_firstCoord_deriv_zero_eq_neg_half`,
-  `Papers.arxiv_2609_13989.viscous_exits_of_pde_at_zero`, and
-  `Papers.arxiv_2609_13989.not_exists_viscousCauchySol_counterInit` (with standing-hypothesis
-  witness `Papers.arxiv_2609_13989.isAdmissibleVelocity_counter` and
-  `Papers.arxiv_2609_13989.counterInit_mem_box_and_stateSpaceU`; additionally,
-  `Papers.arxiv_2609_13989.m0_lt_M0_of_box_subset` shows $0 < m_0 < M_0$ in `(3.9)`). See
-  [Formalization Notes](#formalization-notes). Downstream results not formalized (depend on refuted `lem:global_viscous`):
-  `Lemma 5.5` (`lem:forW`, `main.tex:2223-2498`) and `Theorem 5.2` (`main_theorem_2`,
-  `main.tex:2161-2174`), together with the viscous-existence step in `Theorem 4.3` invoking
-  `lem:global_viscous` for arbitrary $BV_{\mathrm{loc}}$ data (the sound scalar invariant interval
-  $[m_0, M_0]$ for `(3.3)` is proved unconditionally in
-  `Papers.arxiv_2609_13989.Vsol_mem_Icc_of_isScalarVelocitySol`, and `Lemma 4.1` and
-  `Lemma 4.2` are proved unconditionally for classical solutions of `(3.3)`).
-
-- **Theorem 4.3 (`main_theorem_1`, `main.tex:2043-2059`, `arXiv:2609.13989v1`)**:
-  Under Definition 1.2 (`weak_soln`, `main.tex:680-690`), weak solutions of `(1.1)-(1.2)` are not
-  unique even for constant initial data $\mathbf{U}_0(x) \equiv (2, 2)^\top \in [1, 3]^2 \subset \mathcal{U}$
-  with $n = 2$, $d = 1$, $k = 1$, $c = 1/2$, $V(\mathbf{U}) = u_1$, and
-  $\int_{\mathbb{R}} |\nabla V_0(x)|\,dx = 0 \le 1$: the constant viscous family
-  $\mathbf{U}^\epsilon \equiv (2, 2)^\top$ converges to the weak solution
-  $\mathbf{U}_1 \equiv (2, 2)^\top$, while a piecewise-constant four-sector fan $\mathbf{U}_2$
-  taking values $(2,2)$, $(1,1)$, $(3,3)$, $(2,2)$ across $x = 3t, 4t, 5t$ is a second
-  $BV_{\mathrm{loc}}(\Omega_T; \mathcal{U})$ weak solution differing from $\mathbf{U}_1$ on a
-  nonempty open wedge, as disproved by `Papers.arxiv_2609_13989.theorem_4_3_nonuniqueness_counterexample`
-  (built from `Papers.arxiv_2609_13989.isViscousCauchySol_const_diagTwo`,
-  `Papers.arxiv_2609_13989.isWeakSolution_counterWeakSol₁`,
-  `Papers.arxiv_2609_13989.isWeakSolution_counterWeakSol₂`,
-  `Papers.arxiv_2609_13989.not_ae_eq_counterWeakSol₂_counterWeakSol₁`, and standing witness
-  `Papers.arxiv_2609_13989.isAdmissibleVelocity_counterexample`). See [Formalization Notes](#formalization-notes).
-  Downstream results not formalized (depend on refuted `main_theorem_1`): none (`Section 6`,
-  `sec: conclusions` at `main.tex:2530`, contains only summary outlook prose).
-
-- **Assumption 5.1 (`assumption2`, `main.tex:2156-2158`, `arXiv:2609.13989v1`), Lemma 5.5 (`lem:forW`, `main.tex:2223-2498`), and Theorem 5.2 (`main_theorem_2`, `main.tex:2151, 2161-2174`)**:
-  Whenever $0 < m < M$ and $[m, M]^n \subset \mathcal{U}$, we have $0 < m_0 < M_0$, so any
-  continuous initial datum with $W_0(x) \to W_- > 0$ as $x_1 \to -\infty$ (on $\mathbb{R}^d$ or
-  $\mathbb{R} \times \mathbb{T}^{d-1}$) satisfies $M_0 \|W_0^{k+1}\|_{L^\infty} > m_0 W_-^{k+1}$
-  (and likewise $M_0 \|f_1''(W_0)\|_{L^\infty} > m_0 f_1''(W_-)$), making `Assumption 5.1`
-  unsatisfiable and forcing $R_2 > 0$ in `(5.27)` (`main.tex:2488-2491`); moreover, the universal
-  quantifier $\forall \delta' \in (0, 1),\, W_+ = W_- - \delta'$ in `Assumption 5.1` is
-  self-contradictory, and the jump relation $u_{i+} = u_{i-} - \delta$ in `Theorem 5.2`
-  (`main.tex:2164`) forces $\gamma_i = 1$ for all $i \ge 2$, as disproved by
-  `Papers.arxiv_2609_13989.m0_lt_M0_of_box_subset`,
-  `Papers.arxiv_2609_13989.not_assumption2_of_farField`,
-  `Papers.arxiv_2609_13989.not_assumption2_of_farField_torus`,
-  `Papers.arxiv_2609_13989.R2_pos_of_m0_lt_M0`,
-  `Papers.arxiv_2609_13989.not_forall_delta_eq_sub`, and
-  `Papers.arxiv_2609_13989.farField_linearDegeneracy_forces_gamma_one`. See [Formalization Notes](#formalization-notes).
-  Downstream results not formalized (depend on refuted `assumption2` and `lem:global_viscous`):
-  `Lemma 5.5` (`lem:forW`, `main.tex:2223-2498`), `Theorem 5.2` (`main_theorem_2`,
-  `main.tex:2161-2174`), and the decay/stability portion of `Remark 5.6` (`rem:forviscousshock`,
-  `main.tex:2499-2501`) referencing `lem:forW`.
 
 ## Module Map & Source Correspondence
 
@@ -116,7 +58,7 @@ lake exe axioms --module Papers.arxiv_2609_13989
 
 Formalization target: Rahul Barthwal and Lilu Sahu (2026), *Well-posedness for a class of
 $n\times n$ hyperbolic systems and shock stability for the viscous approximation*,
-`arXiv:2609.13989v1` (<https://arxiv.org/abs/2609.13989v1>).
+`arXiv:2609.13989v2` (<https://arxiv.org/abs/2609.13989v2>).
 
 Every discrepancy documented below is accompanied by a machine-checked, `0`-`sorry` Lean 4
 counterexample or unsatisfiability theorem proved strictly under standard Lean axioms (`propext`,
@@ -147,7 +89,8 @@ initial datum $\mathbf{U}_0(x) = (1, \tfrac{3}{2} + \tfrac{1}{2}\tanh x) \in C_b
 At $x = 0, t = 0$, $u_1(x, 0) \equiv 1$ has $\partial_x u_1 = 0$ and $\partial_{xx} u_1 = 0$, while
 $\partial_x V(\mathbf{U}_0)(0) = 1/2$, so `(3.1)` forces $\partial_t u_1(0, 0) = -1/2 < 0$. Hence any
 classical solution immediately drops below $u_1 = 1 = c$ and exits both $\mathcal{U}$ and
-$\mathcal{I}$.
+$\mathcal{I}$ at some $t \in (0, T]$. Additionally, `Papers.arxiv_2609_13989.m0_lt_M0_of_box_subset`
+shows $0 < m_0 < M_0$ in `(3.9)`.
 
 ### Lean counterexample and retained sound portion
 
@@ -162,10 +105,12 @@ $\mathcal{I}$.
 - Retained sound portion: the scalar parabolic maximum principle `V^\epsilon(x, t) \in [m_0, M_0]`
   for bounded classical solutions of `(3.3)` is proved unconditionally in
   `Papers.arxiv_2609_13989.Vsol_mem_Icc_of_isScalarVelocitySol` (`VelocityEstimate.lean`).
-- Downstream impact: `Lemma 5.5` (`lem:forW`) and `Theorem 5.2` (`main_theorem_2`) depend on
-  `lem:global_viscous` and are omitted; `Lemma 4.1` (`lemma: L1_compact`) and `Lemma 4.2`
-  (`lem:power_entropy_V`) are proved directly under explicit classical-solution hypotheses on
-  `V^\epsilon`.
+- Downstream results not formalized (depend on `lem:global_viscous`):
+  `Lemma 5.5` (`lem:forW`, `main.tex:2223-2498`) and `Theorem 5.2` (`main_theorem_2`,
+  `main.tex:2161-2174`), together with the viscous-existence step in `Theorem 4.3` invoking
+  `lem:global_viscous` for arbitrary $BV_{\mathrm{loc}}$ data; `Lemma 4.1` (`lemma: L1_compact`)
+  and `Lemma 4.2` (`lem:power_entropy_V`) are proved unconditionally under explicit
+  classical-solution hypotheses on `V^\epsilon`.
 
 ---
 
@@ -215,6 +160,8 @@ Proposition 3.2.)
   `Papers.arxiv_2609_13989.isWeakSolution_counterWeakSol₁`,
   `Papers.arxiv_2609_13989.isWeakSolution_counterWeakSol₂`, and
   `Papers.arxiv_2609_13989.not_ae_eq_counterWeakSol₂_counterWeakSol₁`.
+- Downstream results not formalized (depend on `main_theorem_1`): none (`Section 6`,
+  `sec: conclusions` at `main.tex:2530`, contains only summary outlook prose).
 
 ---
 
@@ -254,10 +201,11 @@ Proposition 3.2.)
   - `Papers.arxiv_2609_13989.R2_pos_of_m0_lt_M0`
   - `Papers.arxiv_2609_13989.not_forall_delta_eq_sub`
   - `Papers.arxiv_2609_13989.farField_linearDegeneracy_forces_gamma_one`
-- Omitted downstream claims: `Lemma 5.5` (`lem:forW`, `main.tex:2223-2498`) and `Theorem 5.2`
-  (`main_theorem_2`, `main.tex:2161-2174`) depend strictly on the unsatisfiable `Assumption 5.1`
-  and refuted `Proposition 3.2`, and are therefore omitted from the formalization without
-  conditional wrappers. Meanwhile, the self-contained 1D viscous shock profile theorem
-  (`Lemma 5.3`, `lem:existenceofviscouswave`, `main.tex:2178-2187`) and the Kang–Vasseur
-  weighted Poincaré inequality (`Lemma 5.4`, `eq: poincare_type_inequality`, citing `[MR4195742]`
-  Lemma 2.9, `main.tex:2192-2197`) are proved in full in `ViscousShock.lean`.
+- Omitted downstream claims: `Lemma 5.5` (`lem:forW`, `main.tex:2223-2498`), `Theorem 5.2`
+  (`main_theorem_2`, `main.tex:2161-2174`), and the decay/stability portion of `Remark 5.6`
+  (`rem:forviscousshock`, `main.tex:2499-2501`) referencing `lem:forW` depend strictly on the
+  unsatisfiable `Assumption 5.1` and `Proposition 3.2`, and are therefore omitted from the
+  formalization without conditional wrappers. Meanwhile, the self-contained 1D viscous shock
+  profile theorem (`Lemma 5.3`, `lem:existenceofviscouswave`, `main.tex:2178-2187`) and the
+  Kang–Vasseur weighted Poincaré inequality (`Lemma 5.4`, `eq: poincare_type_inequality`, citing
+  `[MR4195742]` Lemma 2.9, `main.tex:2192-2197`) are proved in full in `ViscousShock.lean`.

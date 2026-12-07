@@ -1,5 +1,7 @@
 # Support is Search (`arXiv:2603.13018v2`)
 
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of Alexander V. Gheorghiu, *"Support is Search"* (`arXiv:2603.13018v2`), proving the local correspondence between Sandqvist's base-extension semantics and proof-search in hereditary Harrop programs with an atomic quantifier (`Supports B φ ↔ SearchDerives B.clauses (encode φ)` and `OpDerives B.clauses (encode φ)`), the intuitionistic validity corollary (`IntProvable ∅ φ ↔ SearchDerives ∅ (encode φ)`), Sandqvist's global completeness theorem, and the higher-level atomic systems / rules-as-clauses correspondence.
 
 ## Source & Attribution

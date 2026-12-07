@@ -1,26 +1,28 @@
-# Formalization of `arXiv:2603.18978v1`: Affordable High-Order Entropy-Conservative/Stable and Well-Balanced Methods for Nonconservative Hyperbolic Systems
+# Formalization of `arXiv:2603.18978v3`: Affordable High-Order Entropy-Conservative/Stable and Well-Balanced Methods for Nonconservative Hyperbolic Systems
+
+> This formalization is of v3 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
 
 Lean 4 formalization of Marco Artiano and Hendrik Ranocha, *On Affordable High-Order
 Entropy-Conservative/Stable and Well-Balanced Methods for Nonconservative Hyperbolic Systems*
-(`arXiv:2603.18978v1`, v1, submitted 2026-03-25), verified under standard Lean axioms (`propext`,
+(`arXiv:2603.18978v3`, v1, submitted 2026-03-25), verified under standard Lean axioms (`propext`,
 `Classical.choice`, `Quot.sound`) with zero `sorry`s and zero external `megatheorem` axioms.
 
 ## Formalization Notes
 
 The notes below record three statement discrepancies identified in the compiled LaTeX source of
 Marco Artiano and Hendrik Ranocha, *On Affordable High-Order Entropy-Conservative/Stable and
-Well-Balanced Methods for Nonconservative Hyperbolic Systems*, `arXiv:2603.18978v1` (v1, submitted
-2026-03-25; the source archive), together with compiling counterexamples and sharp
-amended theorems verified in Lean 4 under standard Lean axioms.
+Well-Balanced Methods for Nonconservative Hyperbolic Systems*, `arXiv:2603.18978v3` (v1, submitted
+2026-03-25; the source archive), together with compiling counterexamples and sharp amended theorems
+verified in Lean 4 under standard Lean axioms, followed by three convention and scope notes for
+Sections 5–6.
 
 ---
 
 ### 1. Parity Regime for the Monomial Fluctuation Formula (`4_construct_entropy_fluxes.tex`, lines 176–181)
 
-- **Source location (`arXiv:2603.18978v1` v1)**: `4_construct_entropy_fluxes.tex`,
-  Section 4.3, Theorem containing `\label{ec_1_monomial}`
-  (lines 176–181).
-- **Printed statement**: For `m ∈ ℕ` and odd `n`, the semi-discretization `\eqref{eq_poly}` with
+- **Source location (`arXiv:2603.18978v3` v1)**: `4_construct_entropy_fluxes.tex`,
+  Section 4.3, Theorem 4.1 (Eq. (111), lines 176–181).
+- **Printed statement**: For `m ∈ ℕ` and odd `n`, the semi-discretization Eq. (104) with
   `α = (m + 1) / (m + n + 1)` is stated to be entropy-conservative with fluctuation
   ```text
   h^{num} ⟦u^n⟧ = (2 n / (m + 1)) *
@@ -66,15 +68,15 @@ amended theorems verified in Lean 4 under standard Lean axioms.
 
 ### 2. Sign of Entry `(3, 2)` in the Nonconservative Compressible Euler Matrix (`4_construct_entropy_fluxes.tex`, lines 603–608)
 
-- **Source location (`arXiv:2603.18978v1` v1)**: `4_construct_entropy_fluxes.tex`,
-  Section 4.7, eq. `\eqref{euler_noncons_fluxes}` (lines 603–608).
-- **Printed statement**: For the nonconservative compressible Euler system `\eqref{euler_noncons}`
+- **Source location (`arXiv:2603.18978v3` v1)**: `4_construct_entropy_fluxes.tex`,
+  Section 4.7, Eq. (174) (lines 603–608).
+- **Printed statement**: For the nonconservative compressible Euler system Eq. (170)
   (lines 551–556), where the internal energy equation reads
-  `∂_t (ρ e) + ∂_x (ρ e v + p v) - v ∂_x p = 0`, the semi-discretization `\eqref{euler_noncons_semi}`
+  `∂_t (ρ e) + ∂_x (ρ e v + p v) - v ∂_x p = 0`, the semi-discretization Eq. (173)
   uses `+ (H^{num}_{i+1/2} ⟦g⟧_{i+1/2} + H^{num}_{i-1/2} ⟦g⟧_{i-1/2}) / (2 Δx)` with
-  `g = (φ, p)^T`, and eq. `\eqref{euler_noncons_fluxes}` prints entry `(3, 2)` of `H^{num}` as
+  `g = (φ, p)^T`, and Eq. (174) prints entry `(3, 2)` of `H^{num}` as
   `+v^{num}`.
-- **Observed discrepancy**: The PDE `\eqref{euler_noncons}` carries the sign `-v ∂_x p`, and both
+- **Observed discrepancy**: The PDE Eq. (170) carries the sign `-v ∂_x p`, and both
   subsequent entropy-conservation equations in Section 4.7 (line 621 for total energy `ρ E`, with
   `+v^{num} ⟦p⟧` after subtracting `-ω · H^{num} ⟦g⟧`, and line 659 for thermodynamic entropy
   `-ρ s`, with `-{{ρ / (ρ e)}} v^{num} ⟦p⟧`) correspond to entry `(3, 2)` being **`-v^{num}`**.
@@ -100,10 +102,10 @@ amended theorems verified in Lean 4 under standard Lean axioms.
 
 ---
 
-### 3. Missing `-H(u_i) g(u_i)` Term in the Form 2 Row of Table `\ref{table_wb}` (`6_sbp_curvilinear.tex`, line 283)
+### 3. Missing `-H(u_i) g(u_i)` Term in the Form 2 Row of Table 3 (`6_sbp_curvilinear.tex`, line 283)
 
-- **Source location (`arXiv:2603.18978v1` v1)**: `6_sbp_curvilinear.tex`,
-  Section 6.1, Table `\ref{table_wb}` (line 283, Row 2).
+- **Source location (`arXiv:2603.18978v3` v1)**: `6_sbp_curvilinear.tex`,
+  Section 6.1, Table 3 (line 283, Row 2).
 - **Printed statement**: For the second nonconservative finite-volume form
   `∂_t u_i + (f^{num}_{i+1/2} - f^{num}_{i-1/2}) / Δx_i + H_i (g^{num}_{i+1/2} - g^{num}_{i-1/2}) / Δx_i = 0`,
   the right-interface well-balanced condition is printed as
@@ -128,12 +130,65 @@ amended theorems verified in Lean 4 under standard Lean axioms.
     `f^{num}(u_-, u_+) + H(u_-) (g^{num}(u_-, u_+) - g(u_-)) = f(u_-)` and left-interface condition
     `-f^{num}(u_-, u_+) - H(u_+) (g^{num}(u_-, u_+) - g(u_+)) = -f(u_+)`.
 
+---
+
+### 4. Fluctuation Superscript Convention in Table 3, Row 5 (`6_sbp_curvilinear.tex`, line 290)
+
+- **Source location (`arXiv:2603.18978v3` v1)**: `6_sbp_curvilinear.tex`, Section 6.1, Table 3
+  (line 290, Row 5), compared with `1_introduction.tex`, Eq. (4) (lines 43–48) and Section 3.
+- **Convention alignment**: Eq. (4) (`1_introduction.tex:43-48`) and Section 3 define the
+  fluctuation scheme as `(D^+(u_{i-1}, u_i) + D^-(u_i, u_{i+1})) / Δx_i`, placing `D^-` on the
+  right interface `(u_i, u_{i+1})`, whereas Table 3 Row 5 (`6_sbp_curvilinear.tex:290`) swaps
+  the superscripts to `(D^-(u_{i-1}, u_i) + D^+(u_i, u_{i+1})) / Δx_i` with right-interface
+  condition `D^+(u_i, u_{i+1}) = 0`. In `Papers/arxiv_2603_18978/WellBalanced.lean`,
+  `fvFluctuation_isFVWellBalanced_iff` and `fvFluctuation_isFVWellBalanced_iff_right_of_antisymm`
+  follow the Section 1 / Section 3 convention (`DPlus` left, `DMinus` right), yielding the
+  mathematically identical right-interface condition `DMinus uMinus uPlus = 0`.
+
+---
+
+### 5. Volume-Term Design-Order Accuracy in `d` Dimensions and 1D (`5_sbp_cartesian.tex`, lines 191–207)
+
+- **Source location (`arXiv:2603.18978v3` v1)**: `5_sbp_cartesian.tex`, Section 5.2.1, Theorem 5.5
+  (lines 191–207) and Eqs. (199)–(201).
+- **Lean formalization**: Theorem 5.5 states order-`p` accuracy for the `d`-dimensional
+  nonconservative volume discretizations without assuming the SBP property, and its proof at
+  line 195 reduces to the 1D directional case. Both are formalized:
+  - `Papers/arxiv_2603_18978/SBPSplitForms.lean` proves the 1D directional vector-valued theorems
+    `ncVolForm1_accuracy`–`ncVolForm4_accuracy` plus `ncVolForm3_accuracy_scaledTrapezoidal_witness`.
+  - `Papers/arxiv_2603_18978/SBPMultidimAccuracy.lean` proves the full `d`-dimensional
+    sum-over-directions estimates `multidim_ncVolForm1_accuracy`–`multidim_ncVolForm4_accuracy`
+    for `sbpNCVolMultidimForm1`–`sbpNCVolMultidimForm4` directly from `HasMultidimDesignOrder`
+    and `IsMultidimNormBoundedFamily` (together with `hasMultidimDesignOrder_of_isMultidimSBPOperator`,
+    the tensor-product theorem `hasMultidimDesignOrder_tensorProduct`, and the 2D witness
+    `multidim_ncVolForm3_accuracy_scaledTrapezoidal_witness`).
+
+---
+
+### 6. Nodal Boundary Restriction `R = nodalBoundaryMatrix bndNode` (`5_sbp_cartesian.tex`, lines 37, 236, 309–311)
+
+- **Source location (`arXiv:2603.18978v3` v1)**: `5_sbp_cartesian.tex`, Section 5.1 (line 37),
+  Section 5.3 (line 236), and Theorem 5.8 (lines 309–311); `6_sbp_curvilinear.tex`, Sections 6–6.1.
+- **Structural justification**: At `5_sbp_cartesian.tex:37`, the paper assumes nodal bases with
+  boundary nodes (e.g., tensor-product GLL nodes) so that boundary evaluations act directly on
+  nodal values (`5_sbp_cartesian.tex:236`). In Lean, the volume entropy identities
+  (`sbpCartesianVol_entropy_eq` in `SBPCartesian.lean` and `sbpCurvilinearVol_entropy_eq` in
+  `SBPCurvilinearEntropy.lean`) hold for an arbitrary matrix `R`, while the coupled
+  volume-plus-surface entropy balance/stability and well-balancedness theorems
+  (`sbpCartesian_entropy_balance_eq`, `sbpCartesian_entropy_stable`,
+  `sbpCartesian_entropy_conservative`, `sbpCurvilinear_entropy_balance_eq`,
+  `sbpCurvilinear_entropy_stable`, `sbpCurvilinear_entropy_conservative`,
+  `sbpCurvilinear_wellBalanced`, `sbpCurvilinearMulti_wellBalanced`) use
+  `R = nodalBoundaryMatrix bndNode` (`bndNode : Fin Nb → Fin N`) so that `R` commutes with
+  nonlinear fluxes and entropy potentials as required by the boundary cancellation step.
+
+
 ## Source & Attribution
 
 - **Title**: *On Affordable High-Order Entropy-Conservative/Stable and Well-Balanced Methods for Nonconservative Hyperbolic Systems*
 - **Author(s)**: Marco Artiano, Hendrik Ranocha
 - **Copyright**: Copyright © 2026 Marco Artiano, Hendrik Ranocha (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2603.18978 (`arXiv:2603.18978v1`, v1); arXiv math.NA (2026)
+- **Source**: https://arxiv.org/abs/2603.18978 (`arXiv:2603.18978v3`, v1); arXiv math.NA (2026)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` is an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
@@ -141,7 +196,7 @@ amended theorems verified in Lean 4 under standard Lean axioms.
 ## Mathematical Scope
 
 This formalization proves every mathematical definition, lemma, theorem, and structural remark in
-Sections 2–6 of `main.tex` (`arXiv:2603.18978v1` v1) under standard
+Sections 2–6 of `main.tex` (`arXiv:2603.18978v3` v1) under standard
 Lean axioms (`propext`, `Classical.choice`, `Quot.sound`):
 
 - **Section 2 (Hyperbolic conservation laws)**: interface averages, jumps, and product-means; smooth
@@ -186,7 +241,6 @@ and `PaperLib.Analysis.Real.LogarithmicMean`.
 
 | Module | Sections | Key Declarations |
 |:--- |:--- |:--- |
-| [`Papers/arxiv_2603_18978.lean`](Papers/arxiv_2603_18978/) | All | Umbrella re-exporting all 13 paper modules |
 | [`ConservationLaws.lean`](Papers/arxiv_2603_18978/ConservationLaws.lean) | Sec. 2 | `IsFVEntropyStable`, `IsFVEntropyConservative`, `algebraic_lemma_ineq`, `algebraic_lemma_unique_entropyFlux`, `fvCons_isFVEntropyStable_iff`, `fvCons_isFVEntropyConservative_iff`, `pressure_equilibrium_iff` |
 | [`NonconservativeFluctuations.lean`](Papers/arxiv_2603_18978/NonconservativeFluctuations.lean) | Sec. 3.1–3.2 | `algebraic_lemma_fluctuation_ineq`, `fvFluctuation_isFVEntropyConservative_iff`, `fvNCForm1_isFVEntropyStable_iff`–`fvNCForm4_isFVEntropyConservative_iff` |
 | [`NonconservativeSystems.lean`](Papers/arxiv_2603_18978/NonconservativeSystems.lean) | Sec. 3.3 | `fvNCConvexCellRHS`, `th_ec_linear_combination_es`, `th_ec_linear_combination_ec`, `fvNCMultiConvex_isFVEntropyConservative_iff`, `coupledBurgers_fvNCConvex_isFVEntropyConservative` |
@@ -194,6 +248,7 @@ and `PaperLib.Analysis.Real.LogarithmicMean`.
 | [`ShallowWaterAndMHD.lean`](Papers/arxiv_2603_18978/ShallowWaterAndMHD.lean) | Sec. 4.4–4.6 | `sw_fvNCConvex_isFVEntropyConservative`, `sw_fvNCConvex_wellBalanced`, `th_ec_saintmarie`, `lemma_wb_saintemarie`, `fluxPotential_mhd`, `mhdNCMat_transpose_mulVec_mhdEntropyVar` |
 | [`CompressibleEuler.lean`](Papers/arxiv_2603_18978/CompressibleEuler.lean) | Sec. 4.7 | `thm_total_energy_conservation`, `eulerEC_fvNCForm3_isFVEntropyConservative`, `eulerEC_totalEnergy_isFVEntropyConservative`, `eulerES_fvNCForm3_isFVEntropyStable`, `eulerEC_pep`, `eulerShima_pep`, `euler_inducedTotalEnergyFlux_ranocha` |
 | [`SBPSplitForms.lean`](Papers/arxiv_2603_18978/SBPSplitForms.lean) | Sec. 5.1–5.2 | `IsMultidimSBPOperator`, `isMultidimSBPOperator_gll`, `discrete_nc_split_form1`–`3`, `split_form_fourth_form_*`, `ncVolForm1_accuracy`–`ncVolForm4_accuracy` |
+| [`SBPMultidimAccuracy.lean`](Papers/arxiv_2603_18978/SBPMultidimAccuracy.lean) | Sec. 5.2.1 | `sbpNCVolMultidimForm1`–`4`, `IsMultidimNormBoundedFamily`, `HasMultidimDesignOrder`, `hasMultidimDesignOrder_tensorProduct`, `multidim_ncVolForm1_accuracy`–`multidim_ncVolForm4_accuracy` |
 | [`SBPCartesian.lean`](Papers/arxiv_2603_18978/SBPCartesian.lean) | Sec. 5.3–5.4 | `sbpCartesianRHS`, `sbpCartesianRHS_deg0_eq_fvNCConvexCellRHS`, `sbpCartesian_entropy_balance_eq`, `sbpCartesian_entropy_stable`, `sbpCartesian_entropy_conservative`, `sbpModifiedDiff_skew`, `sbpCartesian_gll_coupledBurgers_entropy_conservative` |
 | [`SBPCurvilinear.lean`](Papers/arxiv_2603_18978/SBPCurvilinear.lean) | Sec. 6 | `IsDiscreteMetricIdentity`, `curvilinearMetric2D`, `sbpCurvilinearVol`, `sbpCurvilinearRHS`, `sbpCurvilinearVol_const_eq_zero`, `sbpCurvilinearRHS_cartesianMetric` |
 | [`SBPCurvilinearEntropy.lean`](Papers/arxiv_2603_18978/SBPCurvilinearEntropy.lean) | Sec. 6 | `sbpCurvilinearVol_entropy_eq`, `sbpCurvilinear_entropy_balance_eq`, `sbpCurvilinear_entropy_stable`, `sbpCurvilinear_entropy_conservative`, `sbpCurvilinear_jacobian_entropy_stable` |
@@ -206,6 +261,6 @@ and `PaperLib.Analysis.Real.LogarithmicMean`.
 ```bash
 lake build
 lake exe runLinter --no-build
-lake exe module-system 'Papers.arxiv_2603_18978'
-lake exe axioms --module 'Papers.arxiv_2603_18978'
+lake exe module-system
+lake exe axioms
 ```

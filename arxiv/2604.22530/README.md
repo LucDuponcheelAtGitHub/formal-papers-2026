@@ -1,5 +1,7 @@
 # DEKL 2.0: Trace-Indexed Knowledge Evolution in Dependent Type Theory
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Complete Lean 4 formalization of Chen Peng, *DEKL 2.0: Trace-Indexed Knowledge Evolution in
 Dependent Type Theory* (`arXiv:2604.22530v1`). All 22 formal definitions, lemmas, propositions,
 theorems, and corollaries in `main.tex` are proved unconditionally under standard Lean axioms

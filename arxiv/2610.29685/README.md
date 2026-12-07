@@ -1,5 +1,7 @@
 # Formalization of *Optimally Emulating Smooth Functions for Bayesian Analyses* (`arXiv:2610.29685`)
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 (`module` system) formalization of **Optimally Emulating Smooth Functions for Bayesian Analyses** by Scott Pratt, Oleh Savchuk, Eren Erdogan, Ekaksh Kataria, Christal Martin, Syed Afrid Jahan, and Frederi Viens (`arXiv:2610.29685`, submitted October 21, 2026), placed inside `namespace Papers.arxiv_2610_29685` and proved under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`).
 
 ## Formalization Notes
@@ -90,7 +92,7 @@ The following mathematical statement discrepancies were identified while formali
 - **Title**: *Optimally Emulating Smooth Functions for Bayesian Analyses*
 - **Author(s)**: Scott Pratt, Oleh Savchuk, Eren Erdogan, Ekaksh Kataria, Christal Martin, Syed Afrid Jahan, Frederi Viens
 - **Copyright**: Copyright © 2026 Scott Pratt, Oleh Savchuk, Eren Erdogan, Ekaksh Kataria, Christal Martin, Syed Afrid Jahan, Frederi Viens (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2610.29685 (`arXiv:2610.29685`); arXiv math.ST (2026)
+- **Source**: https://arxiv.org/abs/2610.29685 (`arXiv:2610.29685v1`); arXiv math.ST (2026)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` is an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.

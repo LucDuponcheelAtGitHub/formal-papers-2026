@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Ronald Katende, "What Must Survive? Exact
-   Task-Information--State Frontiers Under Partial Task Revelation", arXiv:2609.21523 (v1),
+   Task-Information--State Frontiers Under Partial Task Revelation", arXiv:2609.21523 (v2),
    https://arxiv.org/abs/2609.21523. Original paper copyright (c) 2026 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -29,7 +29,7 @@ import Mathlib.Tactic.Ring
 Proves the $(1 + 3/s)$-approximation bound `ptasScheduleList_length_and_bound` for
 `ptasScheduleList` and derives the polynomial-time approximation scheme (`prop_ptas`) for
 direct-sum task families in Proposition 2.6 (`prop:ptas`, eq. `eq:ptas`) of Katende
-(arXiv:2609.21523v1) using only standard Lean axioms.
+(arXiv:2609.21523v2) using only standard Lean axioms.
 
 ## Main declarations
 
@@ -37,7 +37,7 @@ direct-sum task families in Proposition 2.6 (`prop:ptas`, eq. `eq:ptas`) of Kate
 
 ## Source correspondence
 
-- `main.tex` (arXiv:2609.21523v1): Proposition 2.6 (`prop:ptas`,
+- `main.tex` (arXiv:2609.21523v2): Proposition 2.6 (`prop:ptas`,
   L239–257), eq. `eq:ptas` (L246–250).
 
 ## Formalization Notes

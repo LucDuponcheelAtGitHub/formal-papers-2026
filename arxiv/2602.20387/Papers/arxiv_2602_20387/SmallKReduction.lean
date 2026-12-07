@@ -56,7 +56,7 @@ solutions with `n > k` are `(n, k, p) = (5, 2, 5)` and `(6, 4, 7)`.
 None.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2602_20387
 

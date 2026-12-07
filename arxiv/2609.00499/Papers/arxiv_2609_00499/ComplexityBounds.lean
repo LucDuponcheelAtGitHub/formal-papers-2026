@@ -22,7 +22,7 @@ import Mathlib.Tactic.Linarith
 Polynomial-time (`Turing.MultiTapeTM.ComputableInPolyTime`) formalization of the uniform
 Furst–Hopcroft–Luks accessible Schreier–Sims lemma from Anatole Dahan,
 *Subgroup Accessibility in Group Order Logic* (`arXiv:2609.00499`, `prelim.tex:206-215`,
-`\label[lemma]{lem:accessible_schreier_sims}`):
+`lem:accessible_schreier_sims`):
 
 - `pointStabChain`, `accessibleSgsConsAlg`, `accessibleSgsConsAlg_computableInPolyTime`,
   `accessibleSgsConsAlg_correct`, `lem_accessible_schreier_sims`.

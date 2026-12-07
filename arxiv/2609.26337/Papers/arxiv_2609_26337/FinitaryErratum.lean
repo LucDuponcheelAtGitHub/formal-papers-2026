@@ -29,17 +29,17 @@ restores both `lem_ind_derivable_in_cyc` and `thm_ind_thm_is_cyc_thm`.
 
 ## Main declarations
 
-- `Papers.«arxiv-2609.26337».UnguardedIndRuleInstance`: Unguarded `(ind)` instance omitting
+- `Papers.arxiv_2609_26337.UnguardedIndRuleInstance`: Unguarded `(ind)` instance omitting
   $\mathrm{IH}_Q$-freshness (`app-relation.tex` line 21).
-- `Papers.«arxiv-2609.26337».UnguardedFinitaryProves`: Finitary provability with unguarded `(ind)`.
-- `Papers.«arxiv-2609.26337».unguarded_ind_not_derivable_in_cyc`: Counterexample refuting cyclic
+- `Papers.arxiv_2609_26337.UnguardedFinitaryProves`: Finitary provability with unguarded `(ind)`.
+- `Papers.arxiv_2609_26337.unguarded_ind_not_derivable_in_cyc`: Counterexample refuting cyclic
   derivability of unguarded `(ind)` instances.
-- `Papers.«arxiv-2609.26337».unguarded_ind_soundness_counterexample`: Soundness counterexample for
+- `Papers.arxiv_2609_26337.unguarded_ind_soundness_counterexample`: Soundness counterexample for
   $\mathrm{SC}_{\mathrm{FO(ID)}}$ with unguarded `(ind)`.
 
 ## Source correspondence
 
-- `app-relation.tex`: `\label{app:relation-calculi}` (line 21).
+- `app-relation.tex`: Appendix E (line 21).
 
 ## Formalization notes
 
@@ -102,7 +102,7 @@ def UnguardedIndRuleInstance.premises (inst : UnguardedIndRuleInstance) : Finset
 
 @[simp] theorem UnguardedIndRuleInstance.majorPremise_mem_premises
     (inst : UnguardedIndRuleInstance) : inst.majorPremise ∈ inst.premises :=
-  Finset.mem_insert_self _ _
+  Finset.mem_insert_self inst.majorPremise _
 
 /-- Provability in $\mathrm{SC}_{\mathrm{FO(ID)}}$ using the unguarded induction rule from
 `app-relation.tex` line 21 without $\mathrm{IH}_Q$-freshness. -/
@@ -286,7 +286,7 @@ private theorem cexInst_not_isWfValid : ¬ cexInst.conclusion.IsWfValid := by
       rcases hφ with rfl | rfl <;> [rfl; simp [M, FOFormula.eval, FOTerm.eval_var, cexD, cexC]]
   exact (FOIDSequent.isCountermodel_iff_not_modelsWf _ M).mp hcm (hval Bool M)
 
-/-- Without $\mathrm{IH}_Q$-freshness in `(ind)`, Lemma 17 (`lem_ind_derivable_in_cyc`) fails:
+/-- Without $\mathrm{IH}_Q$-freshness in `(ind)`, Lemma 8.1 (`lem_ind_derivable_in_cyc`) fails:
 there exists an unguarded `(ind)` instance whose premises are all cyclically provable while its
 conclusion is neither cyclically provable nor well-foundedly valid (`app-relation.tex`
 line 21). -/
@@ -302,7 +302,7 @@ theorem unguarded_ind_not_derivable_in_cyc :
   exacts [cexInst_major_pureFO.cycDerivableFrom, cexInst_minor_pureFO.cycDerivableFrom]
 
 /-- Without $\mathrm{IH}_Q$-freshness in `(ind)`, $\mathrm{SC}_{\mathrm{FO(ID)}}$ is unsound
-(and Theorem 18 fails): there exists an unguardedly provable sequent that is neither
+(and Theorem 8.2 fails): there exists an unguardedly provable sequent that is neither
 well-foundedly valid nor cyclically provable (`app-relation.tex` line 21). -/
 theorem unguarded_ind_soundness_counterexample :
     ∃ S : FOIDSequent, UnguardedFinitaryProves S ∧ ¬ S.IsWfValid ∧ ¬ S.IsCycProvable := by

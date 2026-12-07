@@ -60,13 +60,12 @@ lattice $\widetilde{\mathbb{Z}}^2_+$, formalized in Lean with standard axioms:
 ## Source correspondence
 
 Corresponds to `main.tex` (`arXiv:2610.18312`):
-- `\label{sec:renormZe}`, `\label{lem:ladderpath}` (lines 1277–1337):
+- Section 7.2.2, Lemma 7.5 (lines 1277–1337):
   `exists_isOpenPathInOn_of_mem_ladderEvent`, `mem_vertCrossEvent_rectBox_of_mem_ladderEvent`,
   `ladderEvent_subset_vertCrossEvent_rectBox`,
   `exists_isOpenPathInOn_and_vertCrossEvent_of_odd`,
   `exists_isOpenPathInOn_corridorBox_of_mem_renormVertexOpen`.
-- `\label{prop:reconstruction}`, `\label{eq:induction}`, `\label{fig:pathgoodvertex}`,
-  `\label{fig:pathbadvertex}` (lines 1268–1272, 1339–1515):
+- Proposition 7.4, Equation (26), Figures 3–4 (lines 1268–1272, 1339–1515):
   `exists_isInfiniteOpenPathFrom_of_hasInfiniteRenormOpenPath_beta`,
   `exists_infinite_orientedSiteCluster_of_hasInfiniteRenormOpenPath_beta`,
   `exists_isInfiniteOpenPathFrom_of_hasInfiniteRenormOpenPath`,
@@ -78,7 +77,7 @@ Corresponds to `main.tex` (`arXiv:2610.18312`):
 None.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2610_18312
 

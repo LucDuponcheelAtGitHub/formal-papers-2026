@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Sai Shruthi Srinivasan, Siva Nadarajah, "A
    Kinetic Energy Preserving and Entropy Conserving Two-Point Flux for Multi-species
-   Compressible Flow", arXiv:2609.13503 (v1), https://arxiv.org/abs/2609.13503v1. Original paper
+   Compressible Flow", arXiv:2609.13503 (v2), https://arxiv.org/abs/2609.13503v2. Original paper
    copyright (c) 2026 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -20,7 +20,7 @@ import Mathlib.Analysis.SpecialFunctions.Trigonometric.Basic
 # Numerical Test-Case Initializations and Multi-Species Non-Vacuity Witnesses
 
 This module formalizes the analytical definitions and multi-species initial conditions from
-Section 3 (`results.tex:3-75`) of Srinivasan and Nadarajah (`arXiv:2609.13503v1`), together with
+Section 3 (`results.tex:3-75`) of Srinivasan and Nadarajah (`arXiv:2609.13503v2`), together with
 concrete 2-species (`H_2, O_2`) and 3-species (`H_2, O_2, N_2`) non-vacuity witnesses confirming
 that all standing hypotheses of the CPG, TPG, and conservative-variable EC/KEP theorems are
 jointly satisfied on realistic multi-species gas mixtures.

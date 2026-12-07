@@ -53,9 +53,9 @@ with `A`. All results are proved under standard Lean axioms.
 
 ## Source correspondence
 
-* Section 3 (`sec:sep`), Definition 2 (`def:spectral`), Proposition 5 (`theo:eq_statmnt`),
-  Theorem 1 (`th:weak`, `eq:weak-potentials`, `eq:weak-eom`, `eq:weak-energies`), Theorem 2
-  (`th:strong`, `eq:strong-potentials`, `eq:strong-eom`, `eq:strong-energies`), Remark on
+* Section 3 (`sec:sep`), Definition 3.1 (`def:spectral`), Proposition 3.2 (`theo:eq_statmnt`),
+  Theorem 3.3 (`th:weak`, `eq:weak-potentials`, `eq:weak-eom`, `eq:weak-energies`), Theorem 3.4
+  (`th:strong`, `eq:strong-potentials`, `eq:strong-eom`, `eq:strong-energies`), Remark 3.5 on
   orthogonal symmetries, and Figure 1 (`fig:block-separation`).
 
 ## Formalization Notes
@@ -116,7 +116,7 @@ theorem eigenspace_def (F : SpectralFramework A) (k : Fin F.numBlocks) :
 /-- Membership in `F.eigenspace k` is equivalent to `A *ᵥ q.ofLp = F.eigval k • q.ofLp`. -/
 @[simp] theorem mem_eigenspace_iff (F : SpectralFramework A) (k : Fin F.numBlocks)
     (q : EuclideanSpace ℝ (Fin n)) :
-    q ∈ F.eigenspace k ↔ A *ᵥ q.ofLp = F.eigval k • q.ofLp := by exact Iff.rfl
+    q ∈ F.eigenspace k ↔ A *ᵥ q.ofLp = F.eigval k • q.ofLp := by rfl
 
 /-- Mapping `k`-th block coordinates via `F.Q` lands in `F.eigenspace k`. -/
 theorem mulVec_blockEmbed (F : SpectralFramework A) (k : Fin F.numBlocks)

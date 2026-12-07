@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Krishnan Suresh, "Spectrally Corrected
-   Polynomial Approximation for Quantum Singular Value Transformation", arXiv:2603.03998 (v1),
+   Polynomial Approximation for Quantum Singular Value Transformation", arXiv:2603.03998 (v2),
    https://arxiv.org/abs/2603.03998. Original paper copyright (c) 2026 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -25,7 +25,7 @@ import Mathlib.Tactic.Ring
 # Compiled-Source Discrepancy Counterexamples and Repaired Statements
 
 Formal counterexamples on canonical real polynomial and matrix carriers satisfying all standing
-assumptions of `arXiv:2603.03998v1`, paired with the corresponding sharp repaired theorems,
+assumptions of `arXiv:2603.03998v2`, paired with the corresponding sharp repaired theorems,
 verified under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`).
 
 ## Main declarations
@@ -54,7 +54,7 @@ verified under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`
 
 ## Source correspondence
 
-- `main.tex` (`arXiv:2603.03998v1`) and
+- `main.tex` (`arXiv:2603.03998v2`) and
   `README.md#formalization-notes`:
   - Discrepancy 1 (`main.tex:214–216`): odd minimax polynomials of degree `d = 2n - 1`
     equioscillate at `n + 1 = (d + 3) / 2` points in `[a, 1]`, never at `d + 2` points.

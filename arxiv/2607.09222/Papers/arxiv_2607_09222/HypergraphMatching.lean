@@ -50,18 +50,18 @@ maximum matching problem on `k`-uniform hypergraphs (`TauCeti.UniformHypergraph 
 ## Source correspondence
 
 Formalizes Section 4 (`main/hypergraph_matching.tex`, lines 29–56)
-and `\label{thm:hyper}` (`main/introduction.tex`, lines 96–98,
+and Theorem 2 (`main/introduction.tex`, lines 96–98,
 `arXiv:2607.09222v1`):
 
 - Two-round disjoint clique merging and `2 ⌈log₂ r⌉ ≤ 2 + 2 log₂ r` hitting-set rank bound
   (`hypergraph_matching.tex`, lines 29–55): `valid_union_clique_iteratedCGClosure_two`,
   `valid_clique_iteratedCGClosure_of_isHittingSet`, `two_mul_clog_le_two_add_two_mul_logb`.
-- Main hypergraph matching closure theorem (`\label{thm:hyper}`, `introduction.tex` line 96,
+- Main hypergraph matching closure theorem (Theorem 2, `introduction.tex` line 96,
   `hypergraph_matching.tex` line 18): `iteratedCGClosure_subset_cliqueLP`,
   `hypergraph_matching_cgClosure_integrality_gap`, `sSup_sum_iteratedCGClosure_le`.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2607_09222
 

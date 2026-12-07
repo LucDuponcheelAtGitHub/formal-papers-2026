@@ -76,23 +76,23 @@ of Section 9 ("Discussion and Scope") of `arXiv:2609.27120v1`:
 ## Source correspondence
 
 In `main.tex` (`arXiv:2609.27120v1`):
-- Section `\label{sec:abl}`:
+- Section 3:
   `rankOneProjector`, `rankOneMeasurement`, `isProjectiveMeasurement_rankOneMeasurement`,
   `bornProbBasis`, `ablPureProb`, `phaseState`, `inner_basis_phaseState`,
   `bornProbBasis_phaseState`, `isNormalizedState_phaseState`, `exists_phase_representation`.
-- Proposition `\label{thm:abl-reduction}`:
+- Proposition 7:
   `inner_rankOneProjector`, `norm_sq_inner_rankOneProjector`, `ablPureProb_rankOneMeasurement`,
   `inner_phaseState_rankOneProjector`, `ablPureProb_phaseState`.
 - Density-operator / Lüders past-quantum-state extension:
   `ablLudersProb`, `isProbDist_ablLudersProb`,
   `trace_mul_rankOneProjector_mul_rankOneProjector`, `re_trace_luders_rankOneProjector`,
   `ablLudersProb_rankOneMeasurement`, `ablLudersProb_rankOne_pure`.
-- Remark "Where the reduction fails" & Remark "A case where the restriction bites":
+- Remark 8 & Remark 9:
   `exists_degenerate_coherent_ablPureProb_ne_dbciOperator`, `syndromeMeasurement`,
   `isProjectiveMeasurement_syndromeMeasurement`, `trace_syndromeMeasurement`,
   `exists_syndrome_diagonal_ablLudersProb_ne_dbciOperator`,
   `ablLudersProb_eq_dbciOperator_of_equal_rank_scalar_effect`.
-- Section `\label{sec:discussion}` (Born rule and Bayes' rule ABL limits):
+- Section 9 (Born rule and Bayes' rule ABL limits):
   `ablLudersProb_smul_one`, `sum_luders_basis_eq_bornFinsupp`,
   `ablPureProb_rankOneMeasurement_const_bwd`, `ablLudersProb_eq_bayesianUpdate`.
 
@@ -101,7 +101,7 @@ In `main.tex` (`arXiv:2609.27120v1`):
 None.
 -/
 
-@[expose] public section
+public section
 
 noncomputable section
 
@@ -116,6 +116,7 @@ variable {X H : Type*} [Fintype X] [NormedAddCommGroup H] [InnerProductSpace ℂ
 
 /-- Rank-one projector $\hat P_x = |b_x\rangle\langle b_x| : H \to_{\mathbb{C}} H$ onto the $x$-th
 vector of an orthonormal basis `b`. -/
+@[expose]
 def rankOneProjector (b : OrthonormalBasis X ℂ H) (x : X) : H →ₗ[ℂ] H :=
   (InnerProductSpace.rankOne ℂ (b x) (b x) : H →ₗ[ℂ] H)
 
@@ -156,6 +157,7 @@ lemma sum_rankOneProjector (b : OrthonormalBasis X ℂ H) :
 
 /-- The finitely supported projective measurement family associated with an orthonormal basis
 `b`. -/
+@[expose]
 def rankOneMeasurement (b : OrthonormalBasis X ℂ H) : X →₀ (H →ₗ[ℂ] H) :=
   Finsupp.equivFunOnFinite.symm (rankOneProjector b)
 
@@ -172,6 +174,7 @@ lemma rankOneMeasurement_apply (b : OrthonormalBasis X ℂ H) (x : X) :
 
 /-- Basis Born weight $p_\psi(x) = |\langle b_x, \psi\rangle|^2$ relative to an orthonormal basis
 `b`. -/
+@[expose]
 def bornProbBasis (b : OrthonormalBasis X ℂ H) (ψ : H) (x : X) : ℝ :=
   ‖⟪b x, ψ⟫_ℂ‖ ^ 2
 
@@ -281,6 +284,7 @@ variable {X H : Type*} [NormedAddCommGroup H] [InnerProductSpace ℂ H]
 measurement `P`, pre-selected state $\psi$, and post-selected state $\phi$:
 $P_{\mathrm{ABL}}(u) = |\langle\phi|\hat P_u|\psi\rangle|^2 /
 \sum_j |\langle\phi|\hat P_j|\psi\rangle|^2$. -/
+@[expose]
 def ablPureProb {U : Type*} [Fintype U] (P : U →₀ (H →ₗ[ℂ] H)) (ψ φ : H) (u : U) : ℝ :=
   ‖⟪φ, P u ψ⟫_ℂ‖ ^ 2 / ∑ j : U, ‖⟪φ, P j ψ⟫_ℂ‖ ^ 2
 
@@ -363,6 +367,7 @@ theorem sum_norm_sq_inner_rankOneProjector_pos_iff [Fintype X] (b : OrthonormalB
 
 /-- Quantum state constructed in polar form $|\psi\rangle = \sum_x e^{i \alpha_x}
 \sqrt{p(x)}\,|b_x\rangle$ relative to an orthonormal basis `b`. -/
+@[expose]
 def phaseState [Fintype X] (b : OrthonormalBasis X ℂ H) (α p : X → ℝ) : H :=
   ∑ x : X, (Complex.exp (Complex.I * (α x : ℂ)) * (Real.sqrt (p x) : ℂ)) • b x
 
@@ -459,6 +464,7 @@ variable {X H : Type*} [NormedAddCommGroup H] [InnerProductSpace ℂ H]
 /-- General density-operator and positive-effect Lüders ABL probability:
 $P_{\mathrm{ABL}}(u) = \mathrm{Re}\,\mathrm{Tr}(E P_u \rho P_u) /
 \sum_j \mathrm{Re}\,\mathrm{Tr}(E P_j \rho P_j)$. -/
+@[expose]
 def ablLudersProb {U : Type*} [Fintype U] (P : U →₀ (H →ₗ[ℂ] H)) (ρ E : H →ₗ[ℂ] H)
     (u : U) : ℝ :=
   (LinearMap.trace ℂ H (E * P u * ρ * P u)).re /
@@ -704,6 +710,7 @@ private noncomputable def fin3Basis : OrthonormalBasis (Fin 3) ℂ (EuclideanSpa
 
 /-- Two-outcome projective measurement on $\mathbb{C}^3$ consisting of a rank-$2$ projector on
 `true` and a rank-$1$ projector on `false`. -/
+@[expose]
 def degenerateFin3Measurement :
     Bool →₀ (EuclideanSpace ℂ (Fin 3) →ₗ[ℂ] EuclideanSpace ℂ (Fin 3)) :=
   Finsupp.equivFunOnFinite.symm fun b ↦
@@ -882,6 +889,7 @@ theorem exists_degenerate_coherent_ablPureProb_ne_dbciOperator :
 
 /-- Two-qubit parity stabilizer syndrome projective measurement associated with $Z_0 Z_1$ on
 `QuantumInformation.QubitSpace 2` (projecting onto rank-$2^1 = 2$ parity subspaces). -/
+@[expose]
 def syndromeMeasurement :
     Bool →₀ (QuantumInformation.QubitSpace 2 →ₗ[ℂ] QuantumInformation.QubitSpace 2) :=
   Finsupp.equivFunOnFinite.symm fun s ↦

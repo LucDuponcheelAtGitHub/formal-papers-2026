@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Gaku Omiya, Pierre-Louis Poirion, Akiko
    Takeda, "Convergence Analysis of Randomized Subspace Normalized SGD under Heavy-Tailed
-   Noise", arXiv:2601.20399 (v1), https://arxiv.org/abs/2601.20399. Original paper copyright (c)
+   Noise", arXiv:2601.20399 (v2), https://arxiv.org/abs/2601.20399. Original paper copyright (c)
    2026 the author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/),
    provided without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
    Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
@@ -34,7 +34,7 @@ import TauCeti.Probability.Distributions.Uniform.Sphere.Dirichlet
 
 Wendel's Gamma-ratio bounds, properties (i)–(iv) of the Haar random projection matrix `P`, the
 Beta law of `(r / d) * ‖Pᵀ (x / ‖x‖)‖ ^ 2`, alignment identity `prop:tau`, and probability bounds
-`1 / 12 ≤ μ ≤ 1` for the formalization of `arXiv:2601.20399v1`.
+`1 / 12 ≤ μ ≤ 1` for the formalization of `arXiv:2601.20399v2`.
 
 ## Main declarations
 

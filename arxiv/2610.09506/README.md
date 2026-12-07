@@ -1,6 +1,8 @@
-# Mixing Times of Switch Chains via High-Dimensional Expansion (`arXiv:2610.09506v4`)
+# Mixing Times of Switch Chains via High-Dimensional Expansion (`arXiv:2610.09506v1`)
 
-Lean 4 formalization of Sawyer Jack Robertson, *"Mixing Times of Switch Chains via High-Dimensional Expansion"* (`arXiv:2610.09506v4`, `v4.tex`), verified under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`) with zero custom axioms or `megatheorem` dependencies.
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
+Lean 4 formalization of Sawyer Jack Robertson, *"Mixing Times of Switch Chains via High-Dimensional Expansion"* (`arXiv:2610.09506v1`, `v4.tex`), verified under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`) with zero custom axioms or `megatheorem` dependencies.
 
 ## Formalization Notes
 
@@ -11,14 +13,14 @@ See `## Formalization Notes` (`None.`).
 - **Title**: *Mixing Times of Switch Chains via High-Dimensional Expansion*
 - **Author(s)**: Sawyer Jack Robertson
 - **Copyright**: Copyright © 2026 Sawyer Jack Robertson (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2610.09506 (`arXiv:2610.09506v4`, `v4.tex`); arXiv math.PR (2026)
+- **Source**: https://arxiv.org/abs/2610.09506 (`arXiv:2610.09506v1`, `v4.tex`); arXiv math.PR (2026)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` is an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
 
 ## Mathematical Scope
 
-Every definition, lemma, proposition, theorem, and corollary in `v4.tex` (`arXiv:2610.09506v4`) is proved under standard Lean axioms inside `namespace Papers.arxiv_2610_09506`, including all cited results used in the proofs (the Alev–Rao local-to-global spectral product inequality, the Diaconis–Saloff-Coste / Saloff-Coste–Zúñiga random transposition $L^2$ warm-start bound via symmetric-group representation theory and hook-length formulas, Salez's discrete entropy-gap mixing bound, and Hakimi–Havel two-switch irreducibility).
+Every definition, lemma, proposition, theorem, and corollary in `v4.tex` (`arXiv:2610.09506v1`) is proved under standard Lean axioms inside `namespace Papers.arxiv_2610_09506`, including all cited results used in the proofs (the Alev–Rao local-to-global spectral product inequality, the Diaconis–Saloff-Coste / Saloff-Coste–Zúñiga random transposition $L^2$ warm-start bound via symmetric-group representation theory and hook-length formulas, Salez's discrete entropy-gap mixing bound, and Hakimi–Havel two-switch irreducibility).
 
 ### Main Results
 

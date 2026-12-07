@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Amir Ali Farzin, Yuen-Man Pun, Philipp
    Braun, Iman Shames, "Spherical-Design Oracles for Zeroth-Order Optimisation: Deterministic,
-   Variance-Free Gradient Estimation", arXiv:2610.24373v2, https://arxiv.org/abs/2610.24373v2.
+   Variance-Free Gradient Estimation", arXiv:2610.24373v1, https://arxiv.org/abs/2610.24373v1.
    Original paper copyright (c) 2026 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -24,7 +24,7 @@ import TauCeti.Probability.Distributions.Uniform.Sphere.Moments
 
 Constructive, `sorry`-free counterexamples under standard Lean axioms establishing the three
 source statement refinements recorded in `Papers/arxiv_2610_24373/README.md`
-(`## Formalization Notes`) for `arXiv:2610.24373v2`:
+(`## Formalization Notes`) for `arXiv:2610.24373v1`:
 
 1. **Probe-region excursion (`erratum_probe_region_counterexample`)**: on
    `EuclideanSpace ℝ (Fin 1)` with `p = 5`, `x₀ = 0`, `Δ₀ = 1`, `μ = 1`, a `C^5` smooth objective

@@ -33,7 +33,7 @@ import Papers.arxiv_2605_05388.ProductMultilinearity
 
 Formalizes Theorem 5 of
 `Efron-Stein.tex` (*The Efron-Stein inequality for identically
-distributed pairs*, Jnaneshwar Baslingker and Bálint Virág, `arXiv:2605.05388v2`, lines 159--197).
+distributed pairs*, Jnaneshwar Baslingker and Bálint Virág, `arXiv:2605.05388v1`, lines 159--197).
 
 ## Main declarations
 

@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work): Adapted (AI-generated Lean 4
 formalization) from: Harbir Antil, Alonso J. Bustos, Sean P. Carney,
 Benjamín Venegas, "Risk-averse optimization under distributional
-uncertainty with Rockafellian relaxation", arXiv:2604.00226 (v1),
+uncertainty with Rockafellian relaxation", arXiv:2604.00226 (v2),
 https://arxiv.org/abs/2604.00226. Original paper copyright (c) 2026
 the author(s), licensed under CC BY 4.0
 (https://creativecommons.org/licenses/by/4.0/), provided without
@@ -49,8 +49,8 @@ import Papers.arxiv_2604_00226.CorruptedOptimality
 /-!
 # Counterexample to Joint Fréchet Differentiability Under Separate Partial Differentiability
 
-This module constructs an explicit `L²` counterexample showing that Assumption 4.4
-(`\label{as:on-differentiability}`) of Antil, Bustos, Carney, and Venegas (`arXiv:2604.00226v1`)
+This module constructs an explicit `L²` counterexample showing that Assumption 4.4 of Antil,
+Bustos, Carney, and Venegas (`arXiv:2604.00226v2`)
 does not imply joint Fréchet differentiability of the auxiliary functional `Φ̂_ε^δ`
 (`smoothedCorruptedAuxObj`) on the product space `Z × ℝ × L^q(Ξ) × L^{q'}(Ξ; Ξ)`.
 
@@ -65,16 +65,16 @@ does not imply joint Fréchet differentiability of the auxiliary functional `Φ�
 
 ## Source correspondence
 
-* `Preprint.tex` (`arXiv:2604.00226v1`),
-  `\label{as:on-differentiability}` and `\label{lem:derivatives-of-Rockafellian}`:
+* `Preprint.tex` (`arXiv:2604.00226v2`),
+  Assumption 4.4 and Lemma 4.1:
   `not_differentiableAt_smoothedCorruptedAuxObj_of_differentiabilityAssump`
   (in `Papers.«arxiv-2604.00226»`).
 
 ## Source notes
 
-* In `arXiv:2604.00226v1`, `\label{lem:derivatives-of-Rockafellian}` states that
+* In `arXiv:2604.00226v2`, Lemma 4.1 states that
   `\wh\Phi_\veps^\delta` is Fréchet differentiable on `Z × ℝ × T × 𝐓` under
-  `\label{as:on-differentiability}`. However, items (4)–(5) of `\label{as:on-differentiability}`
+  Assumption 4.4. However, items (4)–(5) of Assumption 4.4
   assume only separate partial Fréchet differentiability of `s` with respect to the perturbation
   variable `ψ` (for fixed `z ∈ Z_ad`) and with respect to `z` (for fixed `ψ`), which guarantees
   existence of the four partial Fréchet derivatives (`CorruptedCalculus.hasFDerivAt_auxObj_*`)
@@ -331,7 +331,7 @@ admissible set, coercivity, lower bound on `g`, solution map continuity, objecti
 linear growth, penalty assumptions, perturbation membership, and `DifferentiabilityAssump`) hold
 simultaneously, yet `smoothedCorruptedAuxObj` is not jointly Fréchet differentiable at
 `(0, 0, 0, 0)` on `ℝ × ℝ × Lp ℝ 2 μ × Lp ℝ 2 μ`. -/
-theorem not_differentiableAt_smoothedCorruptedAuxObj_of_differentiabilityAssump :
+theorem not_differentiableAt_smoothedCorruptedAuxObj_of_differentiabilityAssump : (
     let μ : Measure ℝ := Measure.dirac 0
     let S_set : Set ℝ := univ
     let Z_ad : Set ℝ := univ
@@ -366,7 +366,7 @@ theorem not_differentiableAt_smoothedCorruptedAuxObj_of_differentiabilityAssump 
         (fun x : ℝ × ℝ × Lp ℝ 2 μ × Lp ℝ 2 μ ↦
           smoothedCorruptedAuxObj μ 2 2 S_set chenMangasarianKernel 1 2 1 f₀ g s ρ_ε η_ε H
             x.1 x.2.1 x.2.2.1 x.2.2.2)
-        (0, 0, 0, 0) := by
+        (0, 0, 0, 0)) := by
   dsimp only
   let μ : Measure ℝ := Measure.dirac 0
   let S_set : Set ℝ := univ

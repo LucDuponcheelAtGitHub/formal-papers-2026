@@ -20,7 +20,7 @@ public import Papers.arxiv_2605_16709.PolarCode
 /-!
 # Main Theorems and Operational Corollaries for Covert Multi-bit LLM Watermarking
 
-Top-level assembly of the formalization of `arXiv:2605.16709v1` (`Twocolumn.tex` and
+Top-level assembly of the formalization of `arXiv:2605.16709v2` (`Twocolumn.tex` and
 `appendix.tex`), combining `Achievability` and `Converse` into the coding capacity theorem
 (`covert_watermark_capacity_theorem`), the exact operational `(R, R_K)` rate-key-rate region
 (`isAchievableRatePair_iff_exists_singleLetter`), the operational binary-token result

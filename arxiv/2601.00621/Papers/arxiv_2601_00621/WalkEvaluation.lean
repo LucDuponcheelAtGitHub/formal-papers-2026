@@ -1,7 +1,7 @@
 module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Wenqian Zhang, "Some lemmas on spectral
-   radius of graphs: including an application", arXiv:2601.00621 (v1),
+   radius of graphs: including an application", arXiv:2601.00621 (v3),
    https://arxiv.org/abs/2601.00621. Original paper copyright (c) 2026 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -21,7 +21,7 @@ import Mathlib.Analysis.SpecificLimits.Basic
 This module formalizes the combinatorial walk-shift identities, binomial partial-sum estimates,
 infinite-path reflection inequalities on `SimpleGraph.hasse ℤ`, and generating series upper bounds
 for two-vertex crossing walk counts on finite paths from Section 3 of Wenqian Zhang's
-*Some lemmas on spectral radius of graphs: including an application* (`arXiv:2601.00621v1`).
+*Some lemmas on spectral radius of graphs: including an application* (`arXiv:2601.00621v3`).
 
 ## Main declarations
 
@@ -49,7 +49,7 @@ for two-vertex crossing walk counts on finite paths from Section 3 of Wenqian Zh
 ## Source correspondence
 
 Corresponds to Section 3 (lines 178–294) of
-`Lemmas_on_spectral_radius.tex` (`arXiv:2601.00621v1`):
+`Lemmas_on_spectral_radius.tex` (`arXiv:2601.00621v3`):
 - Lines 182–196 (`\label{w-difference}`): `walkCount_pathGraph_sum_eq_add_crossing` and
   `walkCount_pathGraph_sum_sub`, proved for all `n₂ + 2 ≤ n₁` (including `n₂ = 0`).
 - Lines 203–204 (Fact 1): `sum_choose_le_five_div_four`.

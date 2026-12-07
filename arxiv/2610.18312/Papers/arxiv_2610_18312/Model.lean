@@ -61,13 +61,13 @@ $\widetilde{\mathbb{Z}}^2_+ = \{(x, n) \in \mathbb{Z} \times \mathbb{N} \mid x +
 ## Source correspondence
 
 Corresponds to `main.tex` (`arXiv:2610.18312`):
-- `\label{sec:intro}`, `\label{eq:coupling}`, `\label{eq:sandwich}`, `\label{rem:quenched}`:
+- Section 1, Equations (2)–(3), Remark 1.2:
   `EnvConfig`, `envMeasure`, `lineProb`, `quenchedMeasure`, `CouplingSpace`, `uniformSiteMeasure`,
   `uniformAuxMeasure`, `couplingMeasure`, `coupledConfig`, `critConfig`,
   `map_coupledConfig_uniformSiteMeasure`, `map_critConfig_uniformSiteMeasure`,
   `critConfig_le_coupledConfig`, `percolationTheta`, `percolationTheta_eq_integral_quenched`,
   `ae_quenched_infinite_pos_of_percolationTheta_pos`.
-- `\label{sec:speeds}`, `\label{eq:semigroup}` (lines 222–261):
+- Section 2, Equation (4) (lines 222–261):
   `lineCoords`, `halfLineNeg`, `halfLinePos`, `halfLineLe`, `reachSet`, `reachSetFromZero`,
   `reachSet_comp`, `rightEdgeEReal`, `leftEdgeEReal`, `maxReachInt`, `rightEdgeInt`, `leftEdgeInt`,
   `leftEdgeEReal_reflectEvenSite`, `maxReachInt_sub_eq_rightEdgeInt_shift`.
@@ -77,7 +77,7 @@ Corresponds to `main.tex` (`arXiv:2610.18312`):
 None.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2610_18312
 
@@ -99,7 +99,7 @@ noncomputable def envMeasure (δ : unitInterval) : Measure EnvConfig :=
 
 /-- Definitional expansion of `envMeasure`. -/
 theorem envMeasure_def (δ : unitInterval) :
-    envMeasure δ = bernoulliHomMeasure ℕ δ := rfl
+    envMeasure δ = bernoulliHomMeasure ℕ δ := by rfl
 
 /-- `envMeasure δ` is a probability measure for every $\delta \in [0, 1]$. -/
 scoped instance instIsProbabilityMeasureEnvMeasure (δ : unitInterval) :
@@ -109,13 +109,14 @@ scoped instance instIsProbabilityMeasureEnvMeasure (δ : unitInterval) :
 /-- Site opening probability $p_{\xi_{z_2}} \in [0, 1]$ at $z \in \widetilde{\mathbb{Z}}^2_+$,
 equal to `pB` on bad lines ($\xi_{z_2} = \mathrm{true}$) and `pG` on good lines
 ($\xi_{z_2} = \mathrm{false}$). -/
+@[expose]
 def lineProb (pG pB : unitInterval) (ξ : EnvConfig) (z : EvenLatticeSite) : unitInterval :=
   if ξ z.1.2 then pB else pG
 
 /-- Pointwise evaluation of `lineProb`. -/
 @[simp, grind =]
 theorem lineProb_apply (pG pB : unitInterval) (ξ : EnvConfig) (z : EvenLatticeSite) :
-    lineProb pG pB ξ z = if ξ z.1.2 then pB else pG := rfl
+    lineProb pG pB ξ z = if ξ z.1.2 then pB else pG := by rfl
 
 /-- When $p_B \le p_G$, every site has opening probability at least $p_B$. -/
 theorem le_lineProb_of_le {pG pB : unitInterval} (h : pB ≤ pG) (ξ : EnvConfig)
@@ -125,23 +126,24 @@ theorem le_lineProb_of_le {pG pB : unitInterval} (h : pB ≤ pG) (ξ : EnvConfig
 /-- Spatial reflection preserves `lineProb` because it preserves the time coordinate. -/
 @[simp]
 theorem lineProb_reflectEvenSite (pG pB : unitInterval) (ξ : EnvConfig) (z : EvenLatticeSite) :
-    lineProb pG pB ξ (reflectEvenSite z) = lineProb pG pB ξ z := rfl
+    lineProb pG pB ξ (reflectEvenSite z) = lineProb pG pB ξ z := by rfl
 
 /-- Space-time translation shifts the environment index in `lineProb` by $m$. -/
 @[simp]
 theorem lineProb_shiftEvenSite (pG pB : unitInterval) (ξ : EnvConfig) (b : ℤ) (m : ℕ)
     (hb : Even (b + (m : ℤ))) (z : EvenLatticeSite) :
-    lineProb pG pB ξ (shiftEvenSite b m hb z) = lineProb pG pB (fun i ↦ ξ (i + m)) z := rfl
+    lineProb pG pB ξ (shiftEvenSite b m hb z) = lineProb pG pB (fun i ↦ ξ (i + m)) z := by rfl
 
 /-- Quenched Bernoulli product law $\mathbb{P}^\xi$ on site configurations
 $\widetilde{\mathbb{Z}}^2_+ \to \mathrm{Bool}$ in environment $\xi$. -/
+@[expose]
 noncomputable def quenchedMeasure (pG pB : unitInterval) (ξ : EnvConfig) :
     Measure (EvenLatticeSite → Bool) :=
   bernoulliProdMeasure (lineProb pG pB ξ)
 
 /-- Definitional expansion of `quenchedMeasure`. -/
 theorem quenchedMeasure_def (pG pB : unitInterval) (ξ : EnvConfig) :
-    quenchedMeasure pG pB ξ = bernoulliProdMeasure (lineProb pG pB ξ) := rfl
+    quenchedMeasure pG pB ξ = bernoulliProdMeasure (lineProb pG pB ξ) := by rfl
 
 /-- `quenchedMeasure pG pB ξ` is a probability measure for every environment $\xi$. -/
 scoped instance instIsProbabilityMeasureQuenchedMeasure (pG pB : unitInterval) (ξ : EnvConfig) :
@@ -160,7 +162,7 @@ noncomputable def uniformSiteMeasure : Measure (EvenLatticeSite → unitInterval
 
 /-- Definitional expansion of `uniformSiteMeasure`. -/
 theorem uniformSiteMeasure_def :
-    uniformSiteMeasure = Measure.infinitePi fun _ ↦ (volume : Measure unitInterval) := rfl
+    uniformSiteMeasure = Measure.infinitePi fun _ ↦ (volume : Measure unitInterval) := by rfl
 
 /-- `uniformSiteMeasure` is a probability measure. -/
 scoped instance instIsProbabilityMeasureUniformSiteMeasure :
@@ -173,7 +175,7 @@ noncomputable def uniformAuxMeasure : Measure (ℕ → unitInterval) :=
 
 /-- Definitional expansion of `uniformAuxMeasure`. -/
 theorem uniformAuxMeasure_def :
-    uniformAuxMeasure = Measure.infinitePi fun _ ↦ (volume : Measure unitInterval) := rfl
+    uniformAuxMeasure = Measure.infinitePi fun _ ↦ (volume : Measure unitInterval) := by rfl
 
 /-- `uniformAuxMeasure` is a probability measure. -/
 scoped instance instIsProbabilityMeasureUniformAuxMeasure :
@@ -187,7 +189,7 @@ noncomputable def couplingMeasure (δ : unitInterval) : Measure CouplingSpace :=
 
 /-- Definitional expansion of `couplingMeasure`. -/
 theorem couplingMeasure_def (δ : unitInterval) :
-    couplingMeasure δ = (envMeasure δ).prod (uniformSiteMeasure.prod uniformAuxMeasure) := rfl
+    couplingMeasure δ = (envMeasure δ).prod (uniformSiteMeasure.prod uniformAuxMeasure) := by rfl
 
 /-- `couplingMeasure δ` is a probability measure for every $\delta \in [0, 1]$. -/
 scoped instance instIsProbabilityMeasureCouplingMeasure (δ : unitInterval) :
@@ -209,6 +211,7 @@ theorem map_site_couplingMeasure (δ : unitInterval) :
     Measure.map_snd_prod, measure_univ, one_smul, Measure.map_fst_prod, measure_univ, one_smul]
 
 /-- Coupled site configuration $\eta^\xi_z = \mathbf{1}\{U_z < p_{\xi_{z_2}}\}$. -/
+@[expose]
 noncomputable def coupledConfig (pG pB : unitInterval) (ξ : EnvConfig)
     (U : EvenLatticeSite → unitInterval) (z : EvenLatticeSite) : Bool :=
   decide ((U z : ℝ) < (lineProb pG pB ξ z : ℝ))
@@ -217,7 +220,7 @@ noncomputable def coupledConfig (pG pB : unitInterval) (ξ : EnvConfig)
 @[simp, grind =]
 theorem coupledConfig_apply (pG pB : unitInterval) (ξ : EnvConfig)
     (U : EvenLatticeSite → unitInterval) (z : EvenLatticeSite) :
-    coupledConfig pG pB ξ U z = decide ((U z : ℝ) < (lineProb pG pB ξ z : ℝ)) := rfl
+    coupledConfig pG pB ξ U z = decide ((U z : ℝ) < (lineProb pG pB ξ z : ℝ)) := by rfl
 
 /-- Characterization of open sites in `coupledConfig`. -/
 theorem coupledConfig_eq_true_iff {pG pB : unitInterval} {ξ : EnvConfig}
@@ -233,7 +236,7 @@ noncomputable def critConfig (U : EvenLatticeSite → unitInterval) (z : EvenLat
 /-- Pointwise evaluation of `critConfig`. -/
 @[simp, grind =]
 theorem critConfig_apply (U : EvenLatticeSite → unitInterval) (z : EvenLatticeSite) :
-    critConfig U z = decide ((U z : ℝ) < (orientedSiteCritUnit : ℝ)) := rfl
+    critConfig U z = decide ((U z : ℝ) < (orientedSiteCritUnit : ℝ)) := by rfl
 
 /-- Characterization of open sites in `critConfig`. -/
 theorem critConfig_eq_true_iff {U : EvenLatticeSite → unitInterval} {z : EvenLatticeSite} :
@@ -456,7 +459,8 @@ noncomputable def percolationTheta (pG pB δ : unitInterval) : ℝ :=
 theorem percolationTheta_def (pG pB δ : unitInterval) :
     percolationTheta pG pB δ =
       (couplingMeasure δ).real
-        {ω | (orientedSiteCluster (coupledConfig pG pB ω.1 ω.2.1) originEvenSite).Infinite} := rfl
+        {ω | (orientedSiteCluster (coupledConfig pG pB ω.1 ω.2.1) originEvenSite).Infinite} := by
+  rfl
 
 /-- Annealed percolation probability equals the `envMeasure δ`-expectation of the quenched
 percolation probability. -/
@@ -617,16 +621,17 @@ section LinesReachAndEdges
 
 /-- Set of spatial coordinates $H_n = \{x \in \mathbb{Z} \mid x + n \text{ even}\}$ at height $n$.
 -/
+@[expose]
 def lineCoords (n : ℕ) : Set ℤ :=
   {x : ℤ | Even (x + (n : ℤ))}
 
 /-- Definitional expansion of `lineCoords`. -/
-theorem lineCoords_def (n : ℕ) : lineCoords n = {x : ℤ | Even (x + (n : ℤ))} := rfl
+theorem lineCoords_def (n : ℕ) : lineCoords n = {x : ℤ | Even (x + (n : ℤ))} := by rfl
 
 /-- Membership characterization for `lineCoords`. -/
 @[simp, grind =]
 theorem mem_lineCoords_iff {n : ℕ} {x : ℤ} :
-    x ∈ lineCoords n ↔ Even (x + (n : ℤ)) := Iff.rfl
+    x ∈ lineCoords n ↔ Even (x + (n : ℤ)) := by exact Iff.rfl
 
 /-- $0 \in H_0$. -/
 theorem zero_mem_lineCoords_zero : (0 : ℤ) ∈ lineCoords 0 := by simp
@@ -648,44 +653,47 @@ theorem sub_two_mul_mem_lineCoords_iff {n : ℕ} {x : ℤ} (k : ℤ) :
   · exact ⟨r - k, by omega⟩
 
 /-- Left half-line $H_n^- = \{x \in H_n \mid x \le 0\}$. -/
+@[expose]
 def halfLineNeg (n : ℕ) : Set ℤ :=
   {x ∈ lineCoords n | x ≤ 0}
 
 /-- Definitional expansion of `halfLineNeg`. -/
-theorem halfLineNeg_def (n : ℕ) : halfLineNeg n = {x ∈ lineCoords n | x ≤ 0} := rfl
+theorem halfLineNeg_def (n : ℕ) : halfLineNeg n = {x ∈ lineCoords n | x ≤ 0} := by rfl
 
 /-- Membership characterization for `halfLineNeg`. -/
 @[simp, grind =]
 theorem mem_halfLineNeg_iff {n : ℕ} {x : ℤ} :
-    x ∈ halfLineNeg n ↔ x ∈ lineCoords n ∧ x ≤ 0 := Iff.rfl
+    x ∈ halfLineNeg n ↔ x ∈ lineCoords n ∧ x ≤ 0 := by exact Iff.rfl
 
 /-- Right half-line $H_n^+ = \{x \in H_n \mid x \ge 0\}$. -/
+@[expose]
 def halfLinePos (n : ℕ) : Set ℤ :=
   {x ∈ lineCoords n | 0 ≤ x}
 
 /-- Definitional expansion of `halfLinePos`. -/
-theorem halfLinePos_def (n : ℕ) : halfLinePos n = {x ∈ lineCoords n | 0 ≤ x} := rfl
+theorem halfLinePos_def (n : ℕ) : halfLinePos n = {x ∈ lineCoords n | 0 ≤ x} := by rfl
 
 /-- Membership characterization for `halfLinePos`. -/
 @[simp, grind =]
 theorem mem_halfLinePos_iff {n : ℕ} {x : ℤ} :
-    x ∈ halfLinePos n ↔ x ∈ lineCoords n ∧ 0 ≤ x := Iff.rfl
+    x ∈ halfLinePos n ↔ x ∈ lineCoords n ∧ 0 ≤ x := by exact Iff.rfl
 
 /-- Truncated half-line $H_n^b = \{x \in H_n \mid x \le b\}$. -/
+@[expose]
 def halfLineLe (n : ℕ) (b : ℤ) : Set ℤ :=
   {x ∈ lineCoords n | x ≤ b}
 
 /-- Definitional expansion of `halfLineLe`. -/
-theorem halfLineLe_def (n : ℕ) (b : ℤ) : halfLineLe n b = {x ∈ lineCoords n | x ≤ b} := rfl
+theorem halfLineLe_def (n : ℕ) (b : ℤ) : halfLineLe n b = {x ∈ lineCoords n | x ≤ b} := by rfl
 
 /-- Membership characterization for `halfLineLe`. -/
 @[simp, grind =]
 theorem mem_halfLineLe_iff {n : ℕ} {b x : ℤ} :
-    x ∈ halfLineLe n b ↔ x ∈ lineCoords n ∧ x ≤ b := Iff.rfl
+    x ∈ halfLineLe n b ↔ x ∈ lineCoords n ∧ x ≤ b := by exact Iff.rfl
 
 /-- At $b = 0$, `halfLineLe n 0` is `halfLineNeg n`. -/
 @[simp]
-theorem halfLineLe_zero (n : ℕ) : halfLineLe n 0 = halfLineNeg n := rfl
+theorem halfLineLe_zero (n : ℕ) : halfLineLe n 0 = halfLineNeg n := by rfl
 
 /-- `halfLineLe n b` is a subset of `lineCoords n`. -/
 theorem halfLineLe_subset_lineCoords (n : ℕ) (b : ℤ) : halfLineLe n b ⊆ lineCoords n :=
@@ -761,6 +769,7 @@ theorem image_add_halfLineNeg_zero {m : ℕ} {b : ℤ} (hb : b ∈ lineCoords m)
     exact ⟨k₁ - k₂, by omega⟩
 
 /-- Reachable coordinate set $\zeta_{m, n}(A) = \{x \in H_n \mid (A, m) \to_\eta (x, n)\}$. -/
+@[expose]
 def reachSet (η : EvenLatticeSite → Bool) (m n : ℕ) (A : Set ℤ) : Set ℤ :=
   {x : ℤ | ∃ hx : Even (x + (n : ℤ)), ∃ a ∈ A, ∃ ha : Even (a + (m : ℤ)),
     HasOrientedSitePath η ⟨(a, m), ha⟩ ⟨(x, n), hx⟩}
@@ -769,22 +778,23 @@ def reachSet (η : EvenLatticeSite → Bool) (m n : ℕ) (A : Set ℤ) : Set ℤ
 theorem reachSet_def (η : EvenLatticeSite → Bool) (m n : ℕ) (A : Set ℤ) :
     reachSet η m n A =
       {x : ℤ | ∃ hx : Even (x + (n : ℤ)), ∃ a ∈ A, ∃ ha : Even (a + (m : ℤ)),
-        HasOrientedSitePath η ⟨(a, m), ha⟩ ⟨(x, n), hx⟩} := rfl
+        HasOrientedSitePath η ⟨(a, m), ha⟩ ⟨(x, n), hx⟩} := by rfl
 
 /-- Membership characterization for `reachSet`. -/
 @[simp, grind =]
 theorem mem_reachSet_iff {η : EvenLatticeSite → Bool} {m n : ℕ} {A : Set ℤ} {x : ℤ} :
     x ∈ reachSet η m n A ↔
       ∃ hx : Even (x + (n : ℤ)), ∃ a ∈ A, ∃ ha : Even (a + (m : ℤ)),
-        HasOrientedSitePath η ⟨(a, m), ha⟩ ⟨(x, n), hx⟩ := Iff.rfl
+        HasOrientedSitePath η ⟨(a, m), ha⟩ ⟨(x, n), hx⟩ := by exact Iff.rfl
 
 /-- Reachable coordinate set from height $0$: $\zeta_n(A) = \zeta_{0, n}(A)$. -/
+@[expose]
 def reachSetFromZero (η : EvenLatticeSite → Bool) (n : ℕ) (A : Set ℤ) : Set ℤ :=
   reachSet η 0 n A
 
 /-- Definitional expansion of `reachSetFromZero`. -/
 theorem reachSetFromZero_def (η : EvenLatticeSite → Bool) (n : ℕ) (A : Set ℤ) :
-    reachSetFromZero η n A = reachSet η 0 n A := rfl
+    reachSetFromZero η n A = reachSet η 0 n A := by rfl
 
 /-- Every element of `reachSet η m n A` lies in `lineCoords n`. -/
 theorem reachSet_subset_lineCoords (η : EvenLatticeSite → Bool) (m n : ℕ) (A : Set ℤ) :
@@ -1012,21 +1022,23 @@ theorem image_add_reachSet_shiftEvenSite (η : EvenLatticeSite → Bool) (b : �
 
 /-- Extended-real maximum $\max \zeta_{m, n}(A) \in [-\infty, +\infty]$ with
 $\max \emptyset = \bot = -\infty$. -/
+@[expose]
 noncomputable def maxReachEReal (η : EvenLatticeSite → Bool) (m n : ℕ) (A : Set ℤ) : EReal :=
   sSup ((fun x : ℤ ↦ ((x : ℝ) : EReal)) '' reachSet η m n A)
 
 /-- Definitional expansion of `maxReachEReal`. -/
 theorem maxReachEReal_def (η : EvenLatticeSite → Bool) (m n : ℕ) (A : Set ℤ) :
-    maxReachEReal η m n A = sSup ((fun x : ℤ ↦ ((x : ℝ) : EReal)) '' reachSet η m n A) := rfl
+    maxReachEReal η m n A = sSup ((fun x : ℤ ↦ ((x : ℝ) : EReal)) '' reachSet η m n A) := by rfl
 
 /-- Extended-real right edge $r_n = \max \zeta_n(H_0^-) \in [-\infty, n]$. -/
+@[expose]
 noncomputable def rightEdgeEReal (η : EvenLatticeSite → Bool) (n : ℕ) : EReal :=
   sSup ((fun x : ℤ ↦ ((x : ℝ) : EReal)) '' reachSetFromZero η n (halfLineNeg 0))
 
 /-- Definitional expansion of `rightEdgeEReal`. -/
 theorem rightEdgeEReal_def (η : EvenLatticeSite → Bool) (n : ℕ) :
     rightEdgeEReal η n =
-      sSup ((fun x : ℤ ↦ ((x : ℝ) : EReal)) '' reachSetFromZero η n (halfLineNeg 0)) := rfl
+      sSup ((fun x : ℤ ↦ ((x : ℝ) : EReal)) '' reachSetFromZero η n (halfLineNeg 0)) := by rfl
 
 /-- Extended-real left edge $\ell_n = \min \zeta_n(H_0^+) \in [-n, +\infty]$. -/
 noncomputable def leftEdgeEReal (η : EvenLatticeSite → Bool) (n : ℕ) : EReal :=
@@ -1035,7 +1047,7 @@ noncomputable def leftEdgeEReal (η : EvenLatticeSite → Bool) (n : ℕ) : ERea
 /-- Definitional expansion of `leftEdgeEReal`. -/
 theorem leftEdgeEReal_def (η : EvenLatticeSite → Bool) (n : ℕ) :
     leftEdgeEReal η n =
-      sInf ((fun x : ℤ ↦ ((x : ℝ) : EReal)) '' reachSetFromZero η n (halfLinePos 0)) := rfl
+      sInf ((fun x : ℤ ↦ ((x : ℝ) : EReal)) '' reachSetFromZero η n (halfLinePos 0)) := by rfl
 
 /-- Guarded integer maximum of $\zeta_{m, n}(H_m^b)$, equal to `sSup` when nonempty and falling
 back to $b - (n - m)$ when empty so parity in $H_n$ and cone upper bounds hold unconditionally. -/
@@ -1049,7 +1061,7 @@ theorem maxReachInt_def (η : EvenLatticeSite → Bool) (m n : ℕ) (b : ℤ) :
     maxReachInt η m n b =
       @ite ℤ ((reachSet η m n (halfLineLe m b)).Nonempty ∧
         BddAbove (reachSet η m n (halfLineLe m b))) (Classical.propDecidable _)
-        (sSup (reachSet η m n (halfLineLe m b))) (b - ((n : ℤ) - (m : ℤ))) := rfl
+        (sSup (reachSet η m n (halfLineLe m b))) (b - ((n : ℤ) - (m : ℤ))) := by rfl
 
 /-- When $\zeta_{m, n}(H_m^b)$ is nonempty, `maxReachInt η m n b` equals its `sSup`. -/
 theorem maxReachInt_of_nonempty {η : EvenLatticeSite → Bool} {m n : ℕ} {b : ℤ}
@@ -1070,12 +1082,13 @@ theorem maxReachInt_of_eq_empty {η : EvenLatticeSite → Bool} {m n : ℕ} {b :
   · rfl
 
 /-- Guarded integer right edge $r_n$ starting from $H_0^-$. -/
+@[expose]
 noncomputable def rightEdgeInt (η : EvenLatticeSite → Bool) (n : ℕ) : ℤ :=
   maxReachInt η 0 n 0
 
 /-- Definitional expansion of `rightEdgeInt`. -/
 theorem rightEdgeInt_def (η : EvenLatticeSite → Bool) (n : ℕ) :
-    rightEdgeInt η n = maxReachInt η 0 n 0 := rfl
+    rightEdgeInt η n = maxReachInt η 0 n 0 := by rfl
 
 /-- Guarded integer left edge $\ell_n$ starting from $H_0^+$, equal to `sInf` when nonempty and
 falling back to $n$ when empty. -/
@@ -1089,7 +1102,7 @@ theorem leftEdgeInt_def (η : EvenLatticeSite → Bool) (n : ℕ) :
     leftEdgeInt η n =
       @ite ℤ ((reachSetFromZero η n (halfLinePos 0)).Nonempty ∧
         BddBelow (reachSetFromZero η n (halfLinePos 0))) (Classical.propDecidable _)
-        (sInf (reachSetFromZero η n (halfLinePos 0))) (n : ℤ) := rfl
+        (sInf (reachSetFromZero η n (halfLinePos 0))) (n : ℤ) := by rfl
 
 /-- When $\zeta_n(H_0^+)$ is nonempty, `leftEdgeInt η n` equals its `sInf`. -/
 theorem leftEdgeInt_of_nonempty {η : EvenLatticeSite → Bool} {n : ℕ}

@@ -1,5 +1,7 @@
 # On a Question of Gowers Related to Littlewood's Conjecture (`arXiv:2607.27780v2`)
 
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 This directory contains a Lean 4 formalization of the preprint *"On a question of Gowers related to Littlewood's conjecture"* (`arXiv:2607.27780v2`) by Frederik Broucke, Máté Matolcsi, and Szilárd Gy. Révész, exported via the umbrella module `Papers.arxiv_2607_27780` (`Papers/arxiv_2607_27780.lean`).
 
 ## Formalization Notes

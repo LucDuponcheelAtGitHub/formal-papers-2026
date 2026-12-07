@@ -29,9 +29,10 @@ Figure A1 (lines 661–670) of Yue Wu, *Diagnostic Certificates of Data Quality 
 Identifiability for Koopman Identification* (`main.tex`,
 `arXiv:2605.09545`):
 
-1. **Minimum singular value and active identity** (Eqs. 275–278, Fig. A1): `minSingularValue`
-   bridged to `Real.sqrt ((Aᵀ * A).lambdaMin)`, `activeStdMatrix`, and `regIsotropy`.
-2. **Projection target and repaired decomposition** (Eqs. 262–272):
+1. **Minimum singular value and active identity** (Eq. (18), lines 273–278, Fig. A1):
+   `minSingularValue` bridged to `Real.sqrt ((Aᵀ * A).lambdaMin)`, `activeStdMatrix`, and
+   `regIsotropy`.
+2. **Projection target and repaired decomposition** (Eqs. (16)–(17), lines 260–272):
    `projection_noisy_target_incompatibility`, `Fin 2 × Fin 1` counterexample
    `projection_noisy_target_counterexample`, `olsTarget`, `projResidual`, Pythagorean identity, and
    unique optimality.
@@ -60,15 +61,14 @@ Identifiability for Koopman Identification* (`main.tex`,
 
 ## Source correspondence
 
-* `main.tex`, Section 5.1 (`\label{sec:theory}`, lines 258–278) and
-  Appendix Figure A1 (`\label{fig:a1}`, lines 661–670).
+* `main.tex`, Section 5.1 (lines 258–278) and Appendix Figure A1 (lines 661–670).
 
 ## Formalization Notes
 
-* **Statement discrepancy in Eqs. (262)–(272) (`arXiv:2605.09545`, lines 260–272)**:
+* **Statement discrepancy in Eqs. (16)–(17) (`arXiv:2605.09545`, lines 260–272)**:
   Section 5.1 defines $K_N^\star = \arg\min_K \|\bar{Y} - \bar{\Phi} K\|_F^2$ on the noisy
-  matrix $\bar{Y}$ (Eq. 262) while writing $\bar{Y} = \bar{\Phi} K_N^\star + R_N + E$ with
-  $\bar{\Phi}^\top R_N = 0$ (Eqs. 269–271). First-order optimality forces
+  matrix $\bar{Y}$ (Eq. (16)) while writing $\bar{Y} = \bar{\Phi} K_N^\star + R_N + E$ with
+  $\bar{\Phi}^\top R_N = 0$ (Eq. (17)). First-order optimality forces
   $\bar{\Phi}^\top(R_N + E) = 0$, hence $\bar{\Phi}^\top E = 0$
   (`projection_noisy_target_incompatibility`), failing whenever noise has a nonzero component in
   $\mathrm{col}(\bar{\Phi})$ (`projection_noisy_target_counterexample`). The intended target is

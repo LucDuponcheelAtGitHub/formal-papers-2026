@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work): Adapted (AI-generated Lean 4 formalization) from:
    Hengrui Zhang, Boao Kong, Engao Zhang, and Kun Yuan, "BROS: Bias-Corrected Randomized
-   Subspaces for Memory-Efficient Single-Loop Bilevel Optimization", arXiv:2605.10288 (v1),
+   Subspaces for Memory-Efficient Single-Loop Bilevel Optimization", arXiv:2605.10288 (v2),
    https://arxiv.org/abs/2605.10288. Original paper copyright (c) 2026 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -20,7 +20,7 @@ import Mathlib.Tactic.Positivity
 This module formalizes the conditional second-moment bounds in Lemma 4(ii) for the lower- and
 upper-level stochastic oracles of
 `BrosExecution` from *BROS: Bias-Corrected Randomized Subspaces for Memory-Efficient Single-Loop
-Bilevel Optimization* (`arXiv:2605.10288v1`):
+Bilevel Optimization* (`arXiv:2605.10288v2`):
 
 * general lifted-direction second-moment contraction `condVar_projLift_le`,
 * conditional variance bound for $\widehat{\boldsymbol V}^{k+1}$ (`condVar_VHat_given_F`), and

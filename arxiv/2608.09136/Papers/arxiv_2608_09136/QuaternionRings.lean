@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: A. Telveenus, "Permutation Polynomials over
-   Z_n and T-quaternion Rings", arXiv:2608.09136 (v1), https://arxiv.org/abs/2608.09136.
+   Z_n and T-quaternion Rings", arXiv:2608.09136 (v2), https://arxiv.org/abs/2608.09136.
    Original paper copyright (c) 2026 A. Telveenus, licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/,
    https://creativecommons.org/licenses/by/4.0/legalcode), provided without warranties (Section 5,
@@ -24,7 +24,7 @@ import TauCeti.Algebra.Quaternion.NormForm
 # Quaternions and T-Quaternion Rings over Commutative Rings
 
 This module formalizes Section 1 and Section 2 of A. Telveenus, *"Permutation Polynomials over
-$\mathbb{Z}_n$ and T-quaternion Rings"* (`arXiv:2608.09136v1`, lines 57–158):
+$\mathbb{Z}_n$ and T-quaternion Rings"* (`arXiv:2608.09136v2`, lines 57–158):
 
 1. **Pure unit quaternion powers and invertibility in $\mathbb{H}[R]$**: $u^2 = -1$ and $u^4 = 1$
    for pure imaginary quaternions of norm-square $1$, the unit criterion

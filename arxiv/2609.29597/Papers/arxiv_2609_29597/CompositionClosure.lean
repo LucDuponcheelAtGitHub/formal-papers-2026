@@ -23,7 +23,7 @@ Proofs of partial-function composition closure under domain hypothesis `(H)` (Th
 path, route, and leaf function along with sequential checker fold validity (Proposition 3.4,
 `prop:taxonomy`), for Florian Rascoussier, Romain Billot, Lina Fahed, and Christine Solnon,
 *KAYROS: An Anytime and Exact Solver for the Time-Dependent Vehicle Routing Problem with Time
-Windows - Extended Version* (`arXiv:2609.29597v2`).
+Windows - Extended Version* (`arXiv:2609.29597v3`).
 
 ## Main declarations
 
@@ -42,7 +42,7 @@ Windows - Extended Version* (`arXiv:2609.29597v2`).
 
 ## Source correspondence
 
-- `main.tex` (`arXiv:2609.29597v2`):
+- `main.tex` (`arXiv:2609.29597v3`):
   - `theorem:closure` (`subsec:taxonomy`, proof in `app:taxonomy-proofs`):
     `isNDLCF_comp_of_meetsDomainHyp`, `isNDCPWLF_comp_of_meetsDomainHyp`,
     `comp_eq_emptyPFun_iff_of_meetsDomainHyp`, `domLower_comp_of_meetsDomainHyp`,

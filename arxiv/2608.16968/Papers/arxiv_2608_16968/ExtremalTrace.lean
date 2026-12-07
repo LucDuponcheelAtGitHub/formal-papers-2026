@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Maksim V. Kukushkin, Mikhail S. Arbatskiy,
    Dmitriy E. Balandin, Alexey V. Churov, "Diagonal Multi-omics Integration of Heterogeneous
-   Datasets", arXiv:2608.16968 (v1), https://arxiv.org/abs/2608.16968. Original paper copyright
+   Datasets", arXiv:2608.16968 (v2), https://arxiv.org/abs/2608.16968. Original paper copyright
    (c) 2026 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -54,21 +54,20 @@ axioms.
 
 ## Source correspondence
 
-`Kukushkin.tex` (`arXiv:2608.16968v1`), Section 3
-(`\eqref{3}`–`\eqref{9}`):
-- `\eqref{3}`–`\eqref{4}`: `problemPISet`, `problemPIISet`, `metricGap`,
+`Kukushkin.tex` (`arXiv:2608.16968v2`), Section 3 (`Kukushkin.tex:310–528`):
+- Eq. (3)–(4) (`Kukushkin.tex:311–336`): `problemPISet`, `problemPIISet`, `metricGap`,
   `metricGap_le_two_mul_sqrt_div`.
-- Theorem `\ref{T1}`, `\eqref{5}`–`\eqref{8}`: `exists_mem_problemPISet`,
-  `exists_mem_problemPIISet`, `theorem_one_repaired`, `theorem_one_scalar_connection`,
-  `scaledSectorialPencil`, `finrank_range_scaledSectorialPencil`.
-- Lemma `\ref{L2}`, `\eqref{9}`: `lemma_two_global_analytic_eigenvalues`,
-  `lemma_two_subspace_global_analytic_eigenvalues`, `lemma_two_local_analytic_eigenvector`,
-  `lemma_two_subspace_local_analytic_eigenvector`, `hasDerivAt_sectorial_trace_of_differentiable`,
-  `deriv_sectorial_trace_eq_zero_iff_arg`, `exists_arg_coupledTrace_eq_on_interval`,
-  `subspace_antiSupport_strictConcave_unique_max`.
+- Theorem 1 (`Kukushkin.tex:401–405`) and Eq. (5)–(8) (`Kukushkin.tex:402–417`):
+  `exists_mem_problemPISet`, `exists_mem_problemPIISet`, `theorem_one_repaired`,
+  `theorem_one_scalar_connection`, `scaledSectorialPencil`, `finrank_range_scaledSectorialPencil`.
+- Lemma 2 (`Kukushkin.tex:467–511`) and Eq. (9) (`Kukushkin.tex:469–470`):
+  `lemma_two_global_analytic_eigenvalues`, `lemma_two_subspace_global_analytic_eigenvalues`,
+  `lemma_two_local_analytic_eigenvector`, `lemma_two_subspace_local_analytic_eigenvector`,
+  `hasDerivAt_sectorial_trace_of_differentiable`, `deriv_sectorial_trace_eq_zero_iff_arg`,
+  `exists_arg_coupledTrace_eq_on_interval`, `subspace_antiSupport_strictConcave_unique_max`.
 -/
 
-@[expose] public section
+public section
 
 noncomputable section
 
@@ -90,7 +89,7 @@ def problemPISet {n : ℕ} (W : Matrix (Fin n) (Fin n) ℂ) (ζ : Fin n → ℝ)
 /-- Definitional expansion of `problemPISet`. -/
 theorem problemPISet_def {n : ℕ} (W : Matrix (Fin n) (Fin n) ℂ) (ζ : Fin n → ℝ) (m : ℕ) :
     problemPISet W ζ m = {X₀ ∈ coupledStiefelSet W ζ m |
-      ∀ X ∈ coupledStiefelSet W ζ m, ‖coupledTrace W X₀‖ ≤ ‖coupledTrace W X‖} := rfl
+      ∀ X ∈ coupledStiefelSet W ζ m, ‖coupledTrace W X₀‖ ≤ ‖coupledTrace W X‖} := by rfl
 
 /-- Membership criterion for `problemPISet`. -/
 @[simp, grind =]
@@ -108,7 +107,7 @@ def problemPIISet {n : ℕ} (W : Matrix (Fin n) (Fin n) ℂ) (ζ : Fin n → ℝ
 /-- Definitional expansion of `problemPIISet`. -/
 theorem problemPIISet_def {n : ℕ} (W : Matrix (Fin n) (Fin n) ℂ) (ζ : Fin n → ℝ) (m : ℕ) :
     problemPIISet W ζ m = {X₀ ∈ coupledStiefelSet W ζ m |
-      ∀ X ∈ coupledStiefelSet W ζ m, ‖coupledTrace W X‖ ≤ ‖coupledTrace W X₀‖} := rfl
+      ∀ X ∈ coupledStiefelSet W ζ m, ‖coupledTrace W X‖ ≤ ‖coupledTrace W X₀‖} := by rfl
 
 /-- Membership criterion for `problemPIISet`. -/
 @[simp, grind =]
@@ -136,7 +135,7 @@ def metricGap {n m : ℕ} (X₁ X₂ : Matrix (Fin n) (Fin m) ℂ) : ℝ := ‖(
 open scoped Matrix.Norms.L2Operator in
 /-- Definitional expansion of `metricGap`. -/
 theorem metricGap_def {n m : ℕ} (X₁ X₂ : Matrix (Fin n) (Fin m) ℂ) :
-    metricGap X₁ X₂ = ‖(X₁ - X₂)ᵀ‖ := rfl
+    metricGap X₁ X₂ = ‖(X₁ - X₂)ᵀ‖ := by rfl
 
 /-- `metricGap` is nonnegative. -/
 theorem metricGap_nonneg {n m : ℕ} (X₁ X₂ : Matrix (Fin n) (Fin m) ℂ) : 0 ≤ metricGap X₁ X₂ := by
@@ -191,6 +190,7 @@ theorem metricGap_le_two_mul_sqrt_div_of_mem_ambientStiefelSet {n m : ℕ} (hn :
   have _ : Nonempty (Fin n) := Fin.pos_iff_nonempty.mp hn
   let lam_min : ℝ :=
     hT.isHermitian.eigenvalues₀ ⟨n - 1, by simp [Nat.sub_lt hn zero_lt_one]⟩
+  rw [ambientStiefelSet_def] at hX₁ hX₂
   have h1 : ‖X₁‖ ≤ Real.sqrt ((m : ℝ) / lam_min) := Real.le_sqrt_of_sq_le <| by
     simpa [lam_min] using Matrix.frobenius_norm_sq_le_of_mem_weightedComplexStiefelSet hT hX₁
   have h2 : ‖X₂‖ ≤ Real.sqrt ((m : ℝ) / lam_min) := Real.le_sqrt_of_sq_le <| by
@@ -210,7 +210,8 @@ theorem metricGap_le_two_mul_sqrt_div {n m : ℕ} (hn : 0 < n)
     metricGap X₁ X₂ ≤ 2 * Real.sqrt ((m : ℝ) /
       hT.isHermitian.eigenvalues₀ ⟨n - 1, by simp [Nat.sub_lt hn zero_lt_one]⟩) :=
   metricGap_le_two_mul_sqrt_div_of_mem_ambientStiefelSet hn hT
-    ((mem_coupledStiefelSet_iff.mp hX₁).2) ((mem_coupledStiefelSet_iff.mp hX₂).2)
+    (mem_ambientStiefelSet_iff.mpr (mem_coupledStiefelSet_iff.mp hX₁).2)
+    (mem_ambientStiefelSet_iff.mpr (mem_coupledStiefelSet_iff.mp hX₂).2)
 
 end OptimizationAndMetricGap
 
@@ -219,8 +220,9 @@ end OptimizationAndMetricGap
 section ExistenceStationarityPencil
 
 private lemma continuous_norm_coupledTrace {n m : ℕ} (W : Matrix (Fin n) (Fin n) ℂ) :
-    Continuous (fun X : Matrix (Fin n) (Fin m) ℂ ↦ ‖coupledTrace W X‖) :=
-  (((continuous_id.matrix_conjTranspose.matrix_mul continuous_const).matrix_mul
+    Continuous (fun X : Matrix (Fin n) (Fin m) ℂ ↦ ‖coupledTrace W X‖) := by
+  simp_rw [coupledTrace_def]
+  exact (((continuous_id.matrix_conjTranspose.matrix_mul continuous_const).matrix_mul
     continuous_id).matrix_trace).norm
 
 /-- Existence of a minimizer in `problemPISet W ζ m` under `1 ≤ n` and `m < n`. -/
@@ -261,6 +263,8 @@ theorem theorem_one_repaired {n m : ℕ} (hn : 1 ≤ n) (hm : m < n)
               P * (H * (X₀ * Q) - T * (X₀ * Q) * Matrix.diagonal (fun j ↦ (lam j : ℂ))) = 0 := by
   refine ⟨exists_mem_problemPISet hn hm hW hT, exists_mem_problemPIISet hn hm hW hT, ?_⟩
   intro X₀ hX₀ hextr
+  rw [coupledStiefelSet_def] at hX₀
+  simp_rw [coupledTrace_def, coupledStiefelSet_def] at hextr
   simpa only [coupledTrace_def, eulerHermitian_def, ← coupledStiefelSet_def] using
     Matrix.subspace_weighted_stationarity_of_isLocalExtr hT (coupledLaplacian W) hV hrange
       hX₀ hextr
@@ -383,6 +387,8 @@ theorem ambient_stationarity_of_isLocalExtr {n m : ℕ}
       ∃ Q ∈ Matrix.unitaryGroup (Fin m) ℂ, ∃ lam : Fin m → ℝ,
         X₀ * Q ∈ ambientStiefelSet W ζ m ∧
         H * (X₀ * Q) = T * (X₀ * Q) * Matrix.diagonal (fun j ↦ (lam j : ℂ)) := by
+  rw [ambientStiefelSet_def] at hX₀
+  simp_rw [coupledTrace_def, ambientStiefelSet_def] at hextr
   simpa only [coupledTrace_def, eulerHermitian_def, ← ambientStiefelSet_def] using
     Matrix.weighted_stationarity_of_isLocalExtr hT (coupledLaplacian W) hX₀ hextr
 
@@ -397,7 +403,7 @@ theorem scaledSectorialPencil_def {n : ℕ} (W : Matrix (Fin n) (Fin n) ℂ) (ζ
     (θ : ℝ) :
     scaledSectorialPencil W ζ θ =
       (CFC.sqrt (connectionMatrix W ζ))⁻¹ * sectorialHermitian W θ *
-        (CFC.sqrt (connectionMatrix W ζ))⁻¹ := rfl
+        (CFC.sqrt (connectionMatrix W ζ))⁻¹ := by rfl
 
 /-- `scaledSectorialPencil W ζ θ` is Hermitian for every `θ : ℝ`. -/
 theorem isHermitian_scaledSectorialPencil {n : ℕ} (W : Matrix (Fin n) (Fin n) ℂ) (ζ : Fin n → ℝ)
@@ -461,13 +467,14 @@ theorem subspaceCompressedPencil_def {n d : ℕ} (W : Matrix (Fin n) (Fin n) ℂ
     (V : Matrix (Fin n) (Fin d) ℂ) (θ : ℝ) :
     subspaceCompressedPencil W ζ V θ =
       (CFC.sqrt (Vᴴ * connectionMatrix W ζ * V))⁻¹ * (Vᴴ * sectorialHermitian W θ * V) *
-        (CFC.sqrt (Vᴴ * connectionMatrix W ζ * V))⁻¹ := rfl
+        (CFC.sqrt (Vᴴ * connectionMatrix W ζ * V))⁻¹ := by rfl
 
 /-- `Vᴴ * sectorialHermitian W θ * V` equals the sectorial Hermitian pencil of `Vᴴ * L * V`. -/
 theorem conjTranspose_mul_sectorialHermitian_mul {n d : ℕ} (W : Matrix (Fin n) (Fin n) ℂ)
     (V : Matrix (Fin n) (Fin d) ℂ) (θ : ℝ) :
-    Vᴴ * sectorialHermitian W θ * V = (Vᴴ * coupledLaplacian W * V).sectorialPencilHerm θ :=
-  Matrix.conjTranspose_mul_sectorialPencilHerm_mul V (coupledLaplacian W) θ
+    Vᴴ * sectorialHermitian W θ * V = (Vᴴ * coupledLaplacian W * V).sectorialPencilHerm θ := by
+  rw [sectorialHermitian_def]
+  exact Matrix.conjTranspose_mul_sectorialPencilHerm_mul V (coupledLaplacian W) θ
 
 /-- `subspaceCompressedPencil W ζ V θ` is Hermitian for every `V` and `θ : ℝ`. -/
 theorem isHermitian_subspaceCompressedPencil {n d : ℕ} (W : Matrix (Fin n) (Fin n) ℂ)
@@ -504,7 +511,7 @@ theorem subspaceBottomEnvelope_def {n d : ℕ} (W : Matrix (Fin n) (Fin n) ℂ) 
     (V : Matrix (Fin n) (Fin d) ℂ) (m : ℕ) (hm : m ≤ d) (θ : ℝ) :
     subspaceBottomEnvelope W ζ V m hm θ =
       (1 / 2 : ℝ) * ∑ i : Fin m, (isHermitian_subspaceCompressedPencil W ζ V θ).eigenvalues₀
-        ((Fin.castLE (by simp [hm]) i).rev) := rfl
+        ((Fin.castLE (by simp [hm]) i).rev) := by rfl
 
 /-- Top-`m` subspace Ky Fan envelope `(1 / 2) * ∑ i, λ_i(T_V(θ))`. -/
 def subspaceTopEnvelope {n d : ℕ} (W : Matrix (Fin n) (Fin n) ℂ) (ζ : Fin n → ℝ)
@@ -517,7 +524,7 @@ theorem subspaceTopEnvelope_def {n d : ℕ} (W : Matrix (Fin n) (Fin n) ℂ) (ζ
     (V : Matrix (Fin n) (Fin d) ℂ) (m : ℕ) (hm : m ≤ d) (θ : ℝ) :
     subspaceTopEnvelope W ζ V m hm θ =
       (1 / 2 : ℝ) * ∑ i : Fin m, (isHermitian_subspaceCompressedPencil W ζ V θ).eigenvalues₀
-        (Fin.castLE (by simp [hm]) i) := rfl
+        (Fin.castLE (by simp [hm]) i) := by rfl
 
 private lemma analyticOnNhd_sectorialHermitian_entry {n : ℕ}
     (W : Matrix (Fin n) (Fin n) ℂ) (i j : Fin n) :
@@ -838,10 +845,13 @@ theorem exists_arg_coupledTrace_eq_on_interval {n m : ℕ} (hm : 0 < m)
     (hE_mem : ∀ θ ∈ Icc 0 (Real.pi / 2), E θ ∈ coupledStiefelSet W ζ m) :
     ∃ θ₀ ∈ Ioo 0 (Real.pi / 2), Complex.arg (coupledTrace W (E θ₀)) = θ₀ := by
   let f : ℝ → ℝ := fun θ ↦ Complex.arg (coupledTrace W (E θ)) - θ
-  have hf_cont : ContinuousOn f (Icc 0 (Real.pi / 2)) :=
-    (Complex.continuousOn_arg.comp ((((continuous_id.matrix_conjTranspose.matrix_mul
-      continuous_const).matrix_mul continuous_id).matrix_trace).continuousOn.comp hE_cont
-      (mapsTo_univ _ _)) fun θ hθ ↦ Complex.mem_slitPlane_iff.mpr
+  have hf_cont : ContinuousOn f (Icc 0 (Real.pi / 2)) := by
+    have htr : Continuous fun X : Matrix (Fin n) (Fin m) ℂ ↦ coupledTrace W X := by
+      simp_rw [coupledTrace_def]
+      exact ((continuous_id.matrix_conjTranspose.matrix_mul continuous_const).matrix_mul
+        continuous_id).matrix_trace
+    exact (Complex.continuousOn_arg.comp (htr.continuousOn.comp hE_cont (mapsTo_univ _ _))
+      fun θ hθ ↦ Complex.mem_slitPlane_iff.mpr
       (Or.inl (coupledTrace_pos_re_im_of_mem hW hm (hE_mem θ hθ)).1)).sub continuousOn_id
   have harg_mem : ∀ θ ∈ Icc 0 (Real.pi / 2),
       Complex.arg (coupledTrace W (E θ)) ∈ Ioo 0 (Real.pi / 2) := fun θ hθ ↦ by

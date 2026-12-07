@@ -23,7 +23,7 @@ import Mathlib.Tactic.Ring
 # Compact $L^2(\Omega)$ Identifiability Bridge
 
 This module formalizes the compact $L^2(\Omega)$ dictionary identifiability bridge from Section 5.3
-("Identifiability bridge and Schur-complement condition", lines 356–363, Equations 358–363) of
+("Identifiability bridge and Schur-complement condition", lines 356–363, Equation (29)) of
 `main.tex` (`arXiv:2605.09545`) under standard Lean axioms.
 
 Given a dictionary $\psi_A : E \to \mathbb{R}^d$ whose coordinates are linearly independent modulo
@@ -57,7 +57,7 @@ satisfies a strict Loewner lower bound $\alpha I_d \preceq A_\rho$ for some $\al
 
 ## Source correspondence
 
-* `main.tex`, Section 5.3 (lines 356–363): Equations (358)–(363).
+* `main.tex`, Section 5.3 (lines 356–363): Equation (29).
 
 ## Formalization Notes
 

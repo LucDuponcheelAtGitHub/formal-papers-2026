@@ -60,7 +60,7 @@ building on `Papers.«arxiv-2607.11592».SU2Manifold`:
 ## Source correspondence
 
 * `main.tex` (`arXiv:2607.11592v1`), Section 1
-  (`\label{pr1}`--`\label{pr4}`).
+  (Equations (1)--(4), `main.tex:124--128`).
 
 ## Formalization notes
 

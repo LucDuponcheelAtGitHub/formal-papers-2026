@@ -32,7 +32,7 @@ import PaperLib.Analysis.ODE.LocalStability
 
 This module defines the two-parameter polynomial vector field family
 `Papers.arxiv_2610_09176.hurwitzFamilyField` on
-`EuclideanSpace ℝ (Fin 3)` introduced by Castañeda and Rebollo-Perdomo (`arXiv:2610.09176v2`),
+`EuclideanSpace ℝ (Fin 3)` introduced by Castañeda and Rebollo-Perdomo (`arXiv:2610.09176v1`),
 together with its multivariate polynomial representation, the two invariant periodic circles and
 reduced cylindrical planar vector field, rotational equivariance around the `z`-axis, and the
 explicit cubic characteristic polynomial and Routh–Hurwitz decomposition on the `{y = 0}` half-plane
@@ -89,7 +89,7 @@ slice.
 
 ## Source correspondence
 
-- Source file: `version-final-v2.tex` (`arXiv:2610.09176v2`).
+- Source file: `version-final-v2.tex` (`arXiv:2610.09176v1`).
 - Equation : `Papers.arxiv_2610_09176.hurwitzFamilyField`,
   `Papers.arxiv_2610_09176.hurwitzFamilyMvPoly`,
   `Papers.arxiv_2610_09176.hurwitzFamilyField_eq_mvPoly_eval`,

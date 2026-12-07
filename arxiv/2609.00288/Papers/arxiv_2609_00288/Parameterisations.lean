@@ -42,9 +42,11 @@ Jack Storror Carter, *Parameterising Gaussian Graphical Models* (`arXiv:2609.002
 ## Main declarations
 
 - `IsCorrelationMatrix`, `cov2cor`, `scaleMatrix`, `covToVarCorr`, `varCorrToCov`
-- `varCorrToCov_covToVarCorr`, `covToVarCorr_varCorrToCov`, `cov2cor_scaleMatrix_pos`
+- `varCorrToCov_covToVarCorr`, `covToVarCorr_varCorrToCov`, `cov2cor_scaleMatrix_pos`,
+  `cov2cor_scaleMatrix_ne_zero`, `cov2cor_scaleMatrix_of_mul_pos`, `cov2cor_scaleMatrix_eq_iff`
 - `negPartialCorr`, `precToDiagPartCorr`, `diagPartCorrToPrec`
-- `scaleMatrix_inv`, `negPartialCorr_scaleMatrix_pos`
+- `scaleMatrix_inv`, `negPartialCorr_scaleMatrix_pos`, `negPartialCorr_scaleMatrix_ne_zero`,
+  `negPartialCorr_scaleMatrix_of_mul_pos`, `negPartialCorr_scaleMatrix_eq_iff`
 - `diagPartCorrToPrec_precToDiagPartCorr`, `precToDiagPartCorr_diagPartCorrToPrec`
 - `cov2cor_inv_negPartialCorr_eq_corr`, `cov2cor_inv_corr_eq_negPartialCorr`,
   `IsCorrelationMatrix.cov2cor_inv_cov2cor_inv`
@@ -53,15 +55,17 @@ Jack Storror Carter, *Parameterising Gaussian Graphical Models* (`arXiv:2609.002
 ## Source correspondence
 
 Corresponds to `main.tex` (`arXiv:2609.00288v1`):
-- Table `\label{tab:parameters}` (lines 79–99)
-- Section `\label{sec:CovCor}` (lines 103–127)
-- Section `\label{sec:PrePC}` (lines 128–149)
+- Table 1 (`lines 79–99`)
+- Section 2 (`lines 103–127`)
+- Section 3 (`lines 128–149`)
 
 ## Formalization Notes
 
 All parameterisation and duality identities in Sections 2 and 3 hold as stated once diagonal
-rescaling `b_i` is restricted to uniform sign (`b_i > 0`, as in `cov2cor_scaleMatrix_pos` and
-`negPartialCorr_scaleMatrix_pos`); see `README.md#formalization-notes` (item 2) and
+rescaling `b_i` has uniform sign (`∀ i j, 0 < b_i * b_j`, and in particular `b_i > 0` or
+`b_i < 0`, as in `cov2cor_scaleMatrix_of_mul_pos` and `negPartialCorr_scaleMatrix_of_mul_pos`;
+more generally `cov2cor_scaleMatrix_eq_iff` and `negPartialCorr_scaleMatrix_eq_iff` give exact
+necessary and sufficient conditions); see `README.md#formalization-notes` (item 2) and
 `SingularAndErrata.lean` for `main.tex` lines 112–120 & 140–144.
 -/
 
@@ -354,6 +358,53 @@ theorem cov2cor_scaleMatrix_ne_zero (sigmaMat : Matrix ι ι ℝ) {b : ι → �
   have habs : |b i * b j| ≠ 0 := abs_ne_zero.mpr (mul_ne_zero (hb i) (hb j))
   field_simp [habs]
 
+/-- `cov2cor` is invariant under any uniform-sign diagonal rescaling (`0 < b_i * b_j` for all
+`i, j`, covering both `b_i > 0` and `b_i < 0`). -/
+theorem cov2cor_scaleMatrix_of_mul_pos (sigmaMat : Matrix ι ι ℝ) {b : ι → ℝ}
+    (hb : ∀ i j, 0 < b i * b j) :
+    cov2cor (scaleMatrix b sigmaMat) = cov2cor sigmaMat := by
+  ext i j
+  have hb_ne : ∀ k, b k ≠ 0 := fun k hk ↦ by simpa [hk] using hb k k
+  rw [cov2cor_scaleMatrix_ne_zero sigmaMat hb_ne i j, abs_of_pos (hb i j),
+    div_self (hb i j).ne', one_mul]
+
+/-- Exact characterization of diagonal scaling invariance for `cov2cor`: for a matrix with
+strictly positive diagonal and nonzero scales `b_i ≠ 0`, `cov2cor (scaleMatrix b M) = cov2cor M`
+holds iff `b_i * b_j > 0` whenever `M_{ij} ≠ 0`. -/
+theorem cov2cor_scaleMatrix_eq_iff {sigmaMat : Matrix ι ι ℝ} (hdiag : ∀ i, 0 < sigmaMat i i)
+    {b : ι → ℝ} (hb : ∀ i, b i ≠ 0) :
+    cov2cor (scaleMatrix b sigmaMat) = cov2cor sigmaMat ↔
+      ∀ i j, sigmaMat i j ≠ 0 → 0 < b i * b j := by
+  constructor
+  · intro h i j hij
+    have hij_eq := congrFun (congrFun h i) j
+    rw [cov2cor_scaleMatrix_ne_zero sigmaMat hb i j] at hij_eq
+    have hsqrt_ne : Real.sqrt (sigmaMat i i * sigmaMat j j) ≠ 0 :=
+      (Real.sqrt_pos.mpr (mul_pos (hdiag i) (hdiag j))).ne'
+    have hcor_ne : cov2cor sigmaMat i j ≠ 0 := by
+      rw [cov2cor_apply]
+      exact div_ne_zero hij hsqrt_ne
+    have hfac : b i * b j / |b i * b j| = 1 := by
+      calc
+        b i * b j / |b i * b j| =
+            (b i * b j / |b i * b j| * cov2cor sigmaMat i j) / cov2cor sigmaMat i j := by
+          rw [mul_div_cancel_right₀ _ hcor_ne]
+        _ = cov2cor sigmaMat i j / cov2cor sigmaMat i j := by rw [hij_eq]
+        _ = 1 := div_self hcor_ne
+    have habs_pos : 0 < |b i * b j| := abs_pos.mpr (mul_ne_zero (hb i) (hb j))
+    have hmul_eq : b i * b j = |b i * b j| := by
+      rw [div_eq_one_iff_eq habs_pos.ne'] at hfac
+      exact hfac
+    rw [← hmul_eq] at habs_pos
+    exact habs_pos
+  · intro h
+    ext i j
+    rw [cov2cor_scaleMatrix_ne_zero sigmaMat hb i j]
+    by_cases hij : sigmaMat i j = 0
+    · simp [cov2cor_apply, hij]
+    · have hpos := h i j hij
+      rw [abs_of_pos hpos, div_self hpos.ne', one_mul]
+
 end CovAndCorrProps
 
 end CovAndCorr
@@ -460,6 +511,45 @@ theorem scaleMatrix_inv (sigmaMat : Matrix ι ι ℝ) {b : ι → ℝ} (hb : ∀
 theorem negPartialCorr_scaleMatrix_pos (Θ : Matrix ι ι ℝ) {b : ι → ℝ} (hb : ∀ i, 0 < b i) :
     negPartialCorr (scaleMatrix (fun i ↦ (b i)⁻¹) Θ) = negPartialCorr Θ :=
   cov2cor_scaleMatrix_pos Θ fun i ↦ inv_pos.mpr (hb i)
+
+/-- General signed scaling formula for `\Delta` under arbitrary nonzero diagonal scaling
+`b_i \ne 0`. -/
+theorem negPartialCorr_scaleMatrix_ne_zero (Θ : Matrix ι ι ℝ) {b : ι → ℝ} (hb : ∀ i, b i ≠ 0)
+    (i j : ι) :
+    negPartialCorr (scaleMatrix (fun k ↦ (b k)⁻¹) Θ) i j =
+      (b i * b j / |b i * b j|) * negPartialCorr Θ i j := by
+  have hb_inv : ∀ k, (b k)⁻¹ ≠ 0 := fun k ↦ inv_ne_zero (hb k)
+  rw [negPartialCorr_def, cov2cor_scaleMatrix_ne_zero Θ hb_inv i j, ← negPartialCorr_def]
+  have hfac : (b i)⁻¹ * (b j)⁻¹ / |(b i)⁻¹ * (b j)⁻¹| = b i * b j / |b i * b j| := by
+    rcases lt_or_gt_of_ne (mul_ne_zero (hb i) (hb j)) with hneg | hpos
+    · have hinv : (b i)⁻¹ * (b j)⁻¹ < 0 := by rw [← mul_inv]; exact inv_lt_zero.mpr hneg
+      rw [abs_of_neg hinv, abs_of_neg hneg, div_neg, div_self hinv.ne, div_neg,
+        div_self hneg.ne]
+    · have hinv : 0 < (b i)⁻¹ * (b j)⁻¹ := by rw [← mul_inv]; exact inv_pos.mpr hpos
+      rw [abs_of_pos hinv, abs_of_pos hpos, div_self hinv.ne', div_self hpos.ne']
+  rw [hfac]
+
+/-- Scale invariance of `\Delta` under any uniform-sign diagonal rescaling (`0 < b_i * b_j` for
+all `i, j`, covering both `b_i > 0` and `b_i < 0`). -/
+theorem negPartialCorr_scaleMatrix_of_mul_pos (Θ : Matrix ι ι ℝ) {b : ι → ℝ}
+    (hb : ∀ i j, 0 < b i * b j) :
+    negPartialCorr (scaleMatrix (fun k ↦ (b k)⁻¹) Θ) = negPartialCorr Θ :=
+  cov2cor_scaleMatrix_of_mul_pos Θ fun i j ↦ by
+    rw [← mul_inv]
+    exact inv_pos.mpr (hb i j)
+
+/-- Exact characterization of diagonal scaling invariance for `\Delta`: for `\Theta` with
+strictly positive diagonal and nonzero scales `b_i ≠ 0`,
+`negPartialCorr (scaleMatrix (fun k ↦ (b k)⁻¹) \Theta) = negPartialCorr \Theta` holds iff
+`b_i * b_j > 0` whenever `\Theta_{ij} ≠ 0`. -/
+theorem negPartialCorr_scaleMatrix_eq_iff {Θ : Matrix ι ι ℝ} (hdiag : ∀ i, 0 < Θ i i)
+    {b : ι → ℝ} (hb : ∀ i, b i ≠ 0) :
+    negPartialCorr (scaleMatrix (fun k ↦ (b k)⁻¹) Θ) = negPartialCorr Θ ↔
+      ∀ i j, Θ i j ≠ 0 → 0 < b i * b j := by
+  rw [negPartialCorr_def, negPartialCorr_def,
+    cov2cor_scaleMatrix_eq_iff hdiag (fun k ↦ inv_ne_zero (hb k))]
+  refine forall₃_congr fun i j _ ↦ ?_
+  rw [← mul_inv, inv_pos]
 
 /-- `diagPartCorrToPrec` and `precToDiagPartCorr` are mutual inverses on positive-definite
 precision matrices. -/

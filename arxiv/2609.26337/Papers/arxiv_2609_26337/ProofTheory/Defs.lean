@@ -22,45 +22,42 @@ cycle normalization, trace manifolds, and justification graphs.
 
 ## Main declarations
 
-- `Papers.«arxiv-2609.26337».FOIDSequent`: $\mathrm{FO(ID)}$-sequents $\Phi, \Gamma \vdash \Delta$.
-- `Papers.«arxiv-2609.26337».SCFORule`: Inference rule tags of
+- `Papers.arxiv_2609_26337.FOIDSequent`: $\mathrm{FO(ID)}$-sequents $\Phi, \Gamma \vdash \Delta$.
+- `Papers.arxiv_2609_26337.SCFORule`: Inference rule tags of
   $\mathrm{SC}_{\mathrm{FO(ID)}}^\infty$.
-- `Papers.«arxiv-2609.26337».PremTag`, `Papers.«arxiv-2609.26337».RuleApp`: Premise-branch tags
+- `Papers.arxiv_2609_26337.PremTag`, `Papers.arxiv_2609_26337.RuleApp`: Premise-branch tags
   and concrete inference-rule applications in $\mathrm{SC}_{\mathrm{FO(ID)}}^\infty$.
-- `Papers.«arxiv-2609.26337».InfDerivation`: Infinitary
+- `Papers.arxiv_2609_26337.InfDerivation`: Infinitary
   $\mathrm{SC}_{\mathrm{FO(ID)}}^\infty$-derivations.
-- `Papers.«arxiv-2609.26337».CycPreProof`: Cyclic
+- `Papers.arxiv_2609_26337.CycPreProof`: Cyclic
   $\mathrm{SC}_{\mathrm{FO(ID)}}^\circlearrowleft$-pre-proofs.
-- `Papers.«arxiv-2609.26337».GenericLogic`, `Papers.«arxiv-2609.26337».GenPreProof`,
-  `Papers.«arxiv-2609.26337».GenTraceCriteria`: Brotherston's generic infinitary calculus
+- `Papers.arxiv_2609_26337.GenericLogic`, `Papers.arxiv_2609_26337.GenPreProof`,
+  `Papers.arxiv_2609_26337.GenTraceCriteria`: Brotherston's generic infinitary calculus
   $\mathrm{SC}^\infty$.
-- `Papers.«arxiv-2609.26337».DerivationHom`: Derivation homomorphisms between
+- `Papers.arxiv_2609_26337.DerivationHom`: Derivation homomorphisms between
   $\mathrm{SC}_{\mathrm{FO(ID)}}^\infty$-derivations.
-- `Papers.«arxiv-2609.26337».InductionOrder`, `Papers.«arxiv-2609.26337».TraceManifold`,
-  `Papers.«arxiv-2609.26337».OrderedTraceManifold`: Finitary soundness manifolds for cyclic
+- `Papers.arxiv_2609_26337.InductionOrder`, `Papers.arxiv_2609_26337.TraceManifold`,
+  `Papers.arxiv_2609_26337.OrderedTraceManifold`: Finitary soundness manifolds for cyclic
   pre-proofs in cycle normal form.
-- `Papers.«arxiv-2609.26337».DomTerm`, `Papers.«arxiv-2609.26337».DomFormula`,
-  `Papers.«arxiv-2609.26337».Fact`, `Papers.«arxiv-2609.26337».Justification`: Justification
+- `Papers.arxiv_2609_26337.DomTerm`, `Papers.arxiv_2609_26337.DomFormula`,
+  `Papers.arxiv_2609_26337.Fact`, `Papers.arxiv_2609_26337.Justification`: Justification
   theory over domain-extended vocabularies $\Sigma^{C_D}$.
-- `Papers.«arxiv-2609.26337».IndHyp`, `Papers.«arxiv-2609.26337».IndRuleInstance`,
-  `Papers.«arxiv-2609.26337».FinitaryProves`: Finitary $\mathrm{SC}_{\mathrm{FO(ID)}}$-provability.
+- `Papers.arxiv_2609_26337.IndHyp`, `Papers.arxiv_2609_26337.IndRuleInstance`,
+  `Papers.arxiv_2609_26337.FinitaryProves`: Finitary $\mathrm{SC}_{\mathrm{FO(ID)}}$-provability.
 
 ## Source correspondence
 
-- `infinite-proofs.tex`: `\label{sec:infinite-proofs}`,
-  `\label{fig:scfo}`, `\label{def:inf-derivation}`, `\label{def:trace}`.
-- `cyclic-proofs.tex`: `\label{sec:cyclic-proofs}`.
-- `cut-elimination.tex`: `\label{sec:cut-elimination}`.
-- `app-generic-calculuc.tex`: `\label{app:generic-calculus}`,
-  `\label{def:generalized-trace}`.
-- `app-justifications.tex`: `\label{app:justifications}`,
-  `\label{def:fact}`, `\label{def:just-derives}`, `\label{def:justification}`.
-- `app-relation.tex`: `\label{app:relation-calculi}`.
+- `infinite-proofs.tex`: Section 3, Figure 1, Definitions 3.1 and 3.2.
+- `cyclic-proofs.tex`: Section 4.
+- `cut-elimination.tex`: Section 7.
+- `app-generic-calculuc.tex`: Appendix B, Definition B.1.
+- `app-justifications.tex`: Appendix C, Definitions C.1, C.2, and C.3.
+- `app-relation.tex`: Appendix E.
 
 ## Formalization notes
 
-- In `arXiv:2609.26337v1` (`infinite-proofs.tex` Definitions 4–5 and `app-generic-calculuc.tex`
-  Proposition 20), sequent contexts are finite sets while derivations store only rule names and
+- In `arXiv:2609.26337v1` (`infinite-proofs.tex` Definitions 3.1–3.2 and `app-generic-calculuc.tex`
+  Proposition B.2), sequent contexts are finite sets while derivations store only rule names and
   unindexed child sequent sets, allowing distinct `(case)` premise branches (or `(subst)`
   parameters) to collapse onto the same sequent; `InfDerivation` therefore records concrete
   `RuleApp` applications and `PremTag`-indexed edges (see `README.md#formalization-notes` and
@@ -71,7 +68,7 @@ cycle normalization, trace manifolds, and justification graphs.
   `CalculusRelations.lean`).
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2609_26337
 
@@ -91,41 +88,41 @@ structure FOIDSequent where
   deriving DecidableEq
 
 /-- Free object symbols of an $\mathrm{FO(ID)}$-sequent $\Phi, \Gamma \vdash \Delta$. -/
-def FOIDSequent.freeObjs (S : FOIDSequent) : Finset ObjSym :=
+@[expose] def FOIDSequent.freeObjs (S : FOIDSequent) : Finset ObjSym :=
   S.defn.freeObjs ∪ freeObjsFinset S.lhs ∪ freeObjsFinset S.rhs
 
 /-- Non-logical symbols occurring in an $\mathrm{FO(ID)}$-sequent $\Phi, \Gamma \vdash \Delta$. -/
-def FOIDSequent.syms (S : FOIDSequent) : Finset NonLogicalSym :=
+@[expose] def FOIDSequent.syms (S : FOIDSequent) : Finset NonLogicalSym :=
   S.defn.syms ∪ S.lhs.biUnion FOFormula.voc ∪ S.rhs.biUnion FOFormula.voc
 
 /-- A structure $\mathcal{I}$ satisfies an $\mathrm{FO(ID)}$-sequent $\Phi, \Gamma \vdash \Delta$
 when $\mathcal{I} \models_{\mathrm{wf}} \Phi$ and
 $\forall \varphi \in \Gamma, \mathcal{I} \models \varphi$ implies
 $\exists \psi \in \Delta, \mathcal{I} \models \psi$ (`infinite-proofs.tex` line 14). -/
-def FOIDSequent.ModelsWf {D : Type*} (S : FOIDSequent) (I : TwoValStruct D) : Prop :=
+@[expose] def FOIDSequent.ModelsWf {D : Type*} (S : FOIDSequent) (I : TwoValStruct D) : Prop :=
   I.ModelsWfDef S.defn → (∀ φ ∈ S.lhs, I.ModelsFO φ) → ∃ ψ ∈ S.rhs, I.ModelsFO ψ
 
 /-- A structure $\mathcal{I}$ is a countermodel for an $\mathrm{FO(ID)}$-sequent
 $\Phi, \Gamma \vdash \Delta$ if $\mathcal{I} \models_{\mathrm{wf}} \Phi$,
 $\forall \varphi \in \Gamma, \mathcal{I} \models \varphi$, and
 $\forall \psi \in \Delta, \mathcal{I} \not\models \psi$ (`infinite-proofs.tex` line 234). -/
-def FOIDSequent.IsCountermodel {D : Type*} (S : FOIDSequent) (I : TwoValStruct D) : Prop :=
+@[expose] def FOIDSequent.IsCountermodel {D : Type*} (S : FOIDSequent)
+    (I : TwoValStruct D) : Prop :=
   I.ModelsWfDef S.defn ∧ (∀ φ ∈ S.lhs, I.ModelsFO φ) ∧ (∀ ψ ∈ S.rhs, ¬ I.ModelsFO ψ)
 
-@[simp]
-theorem FOIDSequent.isCountermodel_iff_not_modelsWf {D : Type*} (S : FOIDSequent)
+@[simp] theorem FOIDSequent.isCountermodel_iff_not_modelsWf {D : Type*} (S : FOIDSequent)
     (I : TwoValStruct D) :
     S.IsCountermodel I ↔ ¬ S.ModelsWf I := by
+  cases S; cases I
   simp only [FOIDSequent.IsCountermodel, FOIDSequent.ModelsWf, not_imp, not_exists, not_and]
 
 /-- An $\mathrm{FO(ID)}$-sequent $\mathcal{S}$ is valid under the well-founded semantics if every
 two-valued structure satisfies $\mathcal{S}$. -/
-def FOIDSequent.IsWfValid (S : FOIDSequent) : Prop :=
+@[expose] def FOIDSequent.IsWfValid (S : FOIDSequent) : Prop :=
   ∀ (D : Type) (I : TwoValStruct D), S.ModelsWf I
 
-@[simp]
-theorem FOIDSequent.isWfValid_iff (S : FOIDSequent) :
-    S.IsWfValid ↔ ∀ (D : Type) (I : TwoValStruct D), S.ModelsWf I := Iff.rfl
+@[simp] theorem FOIDSequent.isWfValid_iff (S : FOIDSequent) :
+    S.IsWfValid ↔ ∀ (D : Type) (I : TwoValStruct D), S.ModelsWf I := by rfl
 
 /-- Tags for the inference rules of $\mathrm{SC}_{\mathrm{FO}}$ and
 $\mathrm{SC}_{\mathrm{FO(ID)}}^\infty$ (`infinite-proofs.tex` Figure 1 and lines 162–185). -/
@@ -139,14 +136,14 @@ inductive SCFORule : Type
 
 /-- Auxiliary equality formulas $\bar{v} = \bar{t}[\bar{y}/\bar{x}]$ introduced in the `(case)`
 premise for rule $r$ defining $P$. -/
-def caseAuxEqs {P : PredSym} (vs : Fin P.arity → FOTerm) (r : DefRule) (hr : r.headPred = P)
+@[expose] def caseAuxEqs {P : PredSym} (vs : Fin P.arity → FOTerm) (r : DefRule) (hr : r.headPred =
+    P)
     (ys : List ObjSym) : Finset FOFormula :=
   let σ := substMapOfLists r.vars (ys.map FOTerm.var)
   Finset.univ.image fun i : Fin P.arity ↦
     FOFormula.eq (vs i) ((r.headArgs (i.cast (congrArg PredSym.arity hr).symm)).simulSubst σ)
 
-@[simp]
-theorem mem_caseAuxEqs {P : PredSym} {vs : Fin P.arity → FOTerm} {r : DefRule}
+@[simp] theorem mem_caseAuxEqs {P : PredSym} {vs : Fin P.arity → FOTerm} {r : DefRule}
     {hr : r.headPred = P} {ys : List ObjSym} {φ : FOFormula} :
     φ ∈ caseAuxEqs vs r hr ys ↔ ∃ i : Fin P.arity,
       φ = FOFormula.eq (vs i)
@@ -157,7 +154,7 @@ theorem mem_caseAuxEqs {P : PredSym} {vs : Fin P.arity → FOTerm} {r : DefRule}
 /-- Builds the case-distinction premise
 $\Phi, \Gamma, \bar{v} = \bar{t}[\bar{y}/\bar{x}], \varphi[\bar{y}/\bar{x}] \vdash \Delta$ for a
 definitional rule $r$ defining $P$ and fresh variable tuple `ys`. -/
-def casePremise (Φ : FOIDDef) (Γ Δ : Finset FOFormula) {P : PredSym}
+@[expose] def casePremise (Φ : FOIDDef) (Γ Δ : Finset FOFormula) {P : PredSym}
     (vs : Fin P.arity → FOTerm) (r : DefRule) (hr : r.headPred = P)
     (ys : List ObjSym) : FOIDSequent :=
   ⟨Φ, insert (r.instBody (ys.map FOTerm.var)) (Γ ∪ caseAuxEqs vs r hr ys), Δ⟩
@@ -169,7 +166,14 @@ inductive PremTag : Type
   | left : PremTag
   | right : PremTag
   | caseRule (r : DefRule) : PremTag
-  deriving DecidableEq
+
+instance instDecidableEqPremTag : DecidableEq PremTag
+  | .unary, .unary | .left, .left | .right, .right => isTrue rfl
+  | .caseRule r₁, .caseRule r₂ =>
+    if h : r₁ = r₂ then isTrue (h ▸ rfl) else isFalse (by rintro ⟨⟩; exact h rfl)
+  | .unary, .left | .unary, .right | .unary, .caseRule _ | .left, .unary | .left, .right
+  | .left, .caseRule _ | .right, .unary | .right, .left | .right, .caseRule _
+  | .caseRule _, .unary | .caseRule _, .left | .caseRule _, .right => isFalse (by rintro ⟨⟩)
 
 /-- Concrete application instance of an inference rule of $\mathrm{SC}_{\mathrm{FO(ID)}}^\infty$,
 recording the rule parameters so that its conclusion, premise-indexed child sequents, and one-step
@@ -215,7 +219,7 @@ inductive RuleApp : Type
           (FOFormula.atom P vs).freeObjs) : RuleApp
 
 /-- Underlying inference-rule tag of a concrete `RuleApp`. -/
-def RuleApp.rule : RuleApp → SCFORule
+@[expose] def RuleApp.rule : RuleApp → SCFORule
   | .ax .. => .ax | .wk .. => .wk | .subst .. => .subst | .cut .. => .cut
   | .negL .. => .negL | .negR .. => .negR | .disjL .. => .disjL | .disjR .. => .disjR
   | .conjL .. => .conjL | .conjR .. => .conjR | .impL .. => .impL | .impR .. => .impR
@@ -223,7 +227,7 @@ def RuleApp.rule : RuleApp → SCFORule
   | .eqL .. => .eqL | .eqR .. => .eqR | .defR .. => .defR | .caseL .. => .caseL
 
 /-- Conclusion sequent of a concrete `RuleApp`. -/
-def RuleApp.conclusion : RuleApp → FOIDSequent
+@[expose] def RuleApp.conclusion : RuleApp → FOIDSequent
   | .ax Φ Γ Δ _ | .wk Φ Γ Δ _ _ _ _ | .cut Φ Γ Δ _ => ⟨Φ, Γ, Δ⟩
   | .subst Φ Γ Δ x t _ => ⟨Φ, substFinset Γ x t, substFinset Δ x t⟩
   | .negL Φ Γ Δ φ => ⟨Φ, insert (.neg φ) Γ, Δ⟩
@@ -245,7 +249,7 @@ def RuleApp.conclusion : RuleApp → FOIDSequent
   | .caseL Φ Γ Δ P _ vs _ _ _ _ => ⟨Φ, insert (.atom P vs) Γ, Δ⟩
 
 /-- Finite set of active premise-branch tags of a concrete `RuleApp`. -/
-def RuleApp.premTags : RuleApp → Finset PremTag
+@[expose] def RuleApp.premTags : RuleApp → Finset PremTag
   | .ax .. | .eqR .. => ∅
   | .wk .. | .subst .. | .negL .. | .negR .. | .disjR .. | .conjL .. | .impR ..
   | .allL .. | .allR .. | .exL .. | .exR .. | .eqL .. | .defR .. => {.unary}
@@ -253,7 +257,7 @@ def RuleApp.premTags : RuleApp → Finset PremTag
   | .caseL Φ _ _ P .. => (Φ.filter fun r ↦ r.headPred = P).image PremTag.caseRule
 
 /-- Premise sequent of `app` at premise-branch tag `tag` (`none` if `tag ∉ app.premTags`). -/
-def RuleApp.premSequent : RuleApp → PremTag → Option FOIDSequent
+@[expose] def RuleApp.premSequent : RuleApp → PremTag → Option FOIDSequent
   | .wk Φ _ _ Γ' Δ' _ _, .unary => some ⟨Φ, Γ', Δ'⟩
   | .subst Φ Γ Δ _ _ _, .unary => some ⟨Φ, Γ, Δ⟩
   | .cut Φ Γ Δ φ, .left => some ⟨Φ, Γ, insert φ Δ⟩
@@ -280,8 +284,7 @@ def RuleApp.premSequent : RuleApp → PremTag → Option FOIDSequent
     if hr : r ∈ Φ ∧ r.headPred = P then some (casePremise Φ Γ Δ vs r hr.2 (ysOf r)) else none
   | _, _ => none
 
-@[simp]
-theorem RuleApp.premSequent_isSome_iff (app : RuleApp) (tag : PremTag) :
+@[simp] theorem RuleApp.premSequent_isSome_iff (app : RuleApp) (tag : PremTag) :
     (app.premSequent tag).isSome ↔ tag ∈ app.premTags := by
   cases app <;> cases tag <;> simp [RuleApp.premSequent, RuleApp.premTags]
 
@@ -297,7 +300,7 @@ theorem RuleApp.defn_eq_of_premSequent {app : RuleApp} {tag : PremTag} {S' : FOI
 
 /-- One-step trace relation across branch `tag` of `app` (`def:trace`, `infinite-proofs.tex`
 lines 210–220). -/
-def RuleApp.stepTrace : RuleApp → PremTag → FOFormula → FOFormula → Prop
+@[expose] def RuleApp.stepTrace : RuleApp → PremTag → FOFormula → FOFormula → Prop
   | .wk _ Γ Δ Γ' Δ' _ _, .unary, τ, τ' =>
     τ ∈ Γ ∪ Δ ∧ τ' ∈ Γ' ∪ Δ' ∧ τ = τ'
   | .subst _ Γ Δ x t _, .unary, τ, τ' =>
@@ -354,7 +357,7 @@ def RuleApp.stepTrace : RuleApp → PremTag → FOFormula → FOFormula → Prop
   | .eqL _ Γ Δ x y t s _ _, .unary, τ, τ' =>
     τ ∈ insert (.eq t s) (substPairFinset Γ x t y s) ∪ substPairFinset Δ x t y s ∧
       τ' ∈ substPairFinset Γ x s y t ∪ substPairFinset Δ x s y t ∧
-      ∃ φ : FOFormula, τ = φ.substPair x t y s ∧ τ' = φ.substPair x s y t
+      ∃ (φ : FOFormula) (u v : ObjSym), τ = φ.substPair u t v s ∧ τ' = φ.substPair u s v t
   | .defR _ Γ Δ r _ ss _, .unary, τ, τ' =>
     τ ∈ Γ ∪ insert (r.instHead ss) Δ ∧ τ' ∈ Γ ∪ insert (r.instBody ss) Δ ∧
       ((τ = r.instHead ss ∧ τ' = r.instBody ss) ∨ (τ ∈ Γ ∪ Δ ∧ τ' = τ))
@@ -370,7 +373,7 @@ def RuleApp.stepTrace : RuleApp → PremTag → FOFormula → FOFormula → Prop
 
 /-- One-step progressing trace relation across branch `tag` of `app` (`def:trace`,
 `infinite-proofs.tex` lines 217–218). -/
-def RuleApp.stepProgress : RuleApp → PremTag → FOFormula → FOFormula → Prop
+@[expose] def RuleApp.stepProgress : RuleApp → PremTag → FOFormula → FOFormula → Prop
   | .caseL Φ _ _ P _ vs ysOf _ _ _, .caseRule r, τ, τ' =>
     ∃ hr : r ∈ Φ ∧ r.headPred = P, τ = .atom P vs ∧
       (τ' = r.instBody ((ysOf r).map FOTerm.var) ∨ τ' ∈ caseAuxEqs vs r hr.2 (ysOf r))
@@ -445,17 +448,17 @@ structure InfDerivation (Node : Type*) where
   bud_no_child : ∀ n, ruleApp n = none → ∀ m, edgeTag n m = none
 
 /-- Directed edge relation $E \subseteq N \times N$ of an `InfDerivation`. -/
-def InfDerivation.edge {Node : Type*} (D : InfDerivation Node) (n m : Node) : Prop :=
+@[expose] def InfDerivation.edge {Node : Type*} (D : InfDerivation Node) (n m : Node) : Prop :=
   (D.edgeTag n m).isSome
 
 /-- Partial rule-tag function $\rho : N \rightharpoonup \mathrm{Rules}$ of an `InfDerivation`. -/
-def InfDerivation.rule {Node : Type*} (D : InfDerivation Node) (n : Node) : Option SCFORule :=
+@[expose] def InfDerivation.rule {Node : Type*} (D : InfDerivation Node) (n : Node) : Option
+    SCFORule :=
   (D.ruleApp n).map RuleApp.rule
 
-@[simp]
-theorem InfDerivation.rule_eq_none_iff {Node : Type*} (D : InfDerivation Node) (n : Node) :
+@[simp] theorem InfDerivation.rule_eq_none_iff {Node : Type*} (D : InfDerivation Node) (n : Node) :
     D.rule n = none ↔ D.ruleApp n = none :=
-  Option.map_eq_none_iff
+  Option.map_eq_none_iff (x := D.ruleApp n)
 
 /-- A bud node in `D` has no outgoing edges. -/
 theorem InfDerivation.bud_not_edge {Node : Type*} (D : InfDerivation Node) {n : Node}
@@ -474,35 +477,36 @@ theorem InfDerivation.defn_eq_of_edge {Node : Type*} (D : InfDerivation Node) {n
 
 /-- A node $n$ in an $\mathrm{SC}_{\mathrm{FO(ID)}}^\infty$-derivation is a bud if $\rho(n)$ is
 undefined (`def:inf-derivation`). -/
-def InfDerivation.IsBud {Node : Type*} (D : InfDerivation Node) (n : Node) : Prop :=
+@[expose] def InfDerivation.IsBud {Node : Type*} (D : InfDerivation Node) (n : Node) : Prop :=
   D.rule n = none
 
-@[simp]
-theorem InfDerivation.isBud_iff {Node : Type*} (D : InfDerivation Node) (n : Node) :
-    D.IsBud n ↔ D.rule n = none := Iff.rfl
+@[simp] theorem InfDerivation.isBud_iff {Node : Type*} (D : InfDerivation Node) (n : Node) :
+    D.IsBud n ↔ D.rule n = none := by rfl
 
 /-- An $\mathrm{SC}_{\mathrm{FO(ID)}}^\infty$-pre-proof is a derivation with no buds
 (`def:inf-derivation`, `infinite-proofs.tex` line 198). -/
-def InfDerivation.IsPreProof {Node : Type*} (D : InfDerivation Node) : Prop :=
+@[expose] def InfDerivation.IsPreProof {Node : Type*} (D : InfDerivation Node) : Prop :=
   ∀ n : Node, D.rule n ≠ none
 
 /-- An infinite path $\pi = (n_i)_{i \in \mathbb{N}}$ in a derivation $\mathcal{D}$. -/
-def InfDerivation.IsInfPath {Node : Type*} (D : InfDerivation Node) (π : ℕ → Node) : Prop :=
+@[expose] def InfDerivation.IsInfPath {Node : Type*} (D : InfDerivation Node)
+    (π : ℕ → Node) : Prop :=
   ∀ i : ℕ, D.edge (π i) (π (i + 1))
 
 /-- An infinite branch in $\mathcal{D}$ is an infinite path starting at the root $r$
 (`def:trace`, `infinite-proofs.tex` line 222). -/
-def InfDerivation.IsInfBranch {Node : Type*} (D : InfDerivation Node) (π : ℕ → Node) : Prop :=
+@[expose] def InfDerivation.IsInfBranch {Node : Type*} (D : InfDerivation Node)
+    (π : ℕ → Node) : Prop :=
   π 0 = D.root ∧ D.IsInfPath π
 
 /-- One-step trace relation along directed edge $(n, m)$ in $\mathcal{D}$. -/
-def InfDerivation.IsEdgeTrace {Node : Type*} (D : InfDerivation Node)
+@[expose] def InfDerivation.IsEdgeTrace {Node : Type*} (D : InfDerivation Node)
     (n m : Node) (τ τ' : FOFormula) : Prop :=
   ∃ (app : RuleApp) (tag : PremTag),
     D.ruleApp n = some app ∧ D.edgeTag n m = some tag ∧ app.stepTrace tag τ τ'
 
 /-- One-step progressing trace relation along directed edge $(n, m)$ in $\mathcal{D}$. -/
-def InfDerivation.IsEdgeProgress {Node : Type*} (D : InfDerivation Node)
+@[expose] def InfDerivation.IsEdgeProgress {Node : Type*} (D : InfDerivation Node)
     (n m : Node) (τ τ' : FOFormula) : Prop :=
   ∃ (app : RuleApp) (tag : PremTag),
     D.ruleApp n = some app ∧ D.edgeTag n m = some tag ∧ app.stepProgress tag τ τ'
@@ -516,26 +520,26 @@ theorem InfDerivation.IsEdgeProgress.isEdgeTrace {Node : Type*} {D : InfDerivati
 
 /-- A sequence of formulas $(\tau_i)_{i \in \mathbb{N}}$ is a trace along an infinite path $\pi$
 in $\mathcal{D}$ (`def:trace`, `infinite-proofs.tex` line 207). -/
-def InfDerivation.IsTraceAlong {Node : Type*} (D : InfDerivation Node)
+@[expose] def InfDerivation.IsTraceAlong {Node : Type*} (D : InfDerivation Node)
     (π : ℕ → Node) (τ : ℕ → FOFormula) : Prop :=
   ∀ i : ℕ, D.IsEdgeTrace (π i) (π (i + 1)) (τ i) (τ (i + 1))
 
 /-- Index $i \in \mathbb{N}$ is a progression point of a trace $\tau$ along path $\pi$
 (`def:trace`, `infinite-proofs.tex` line 218). -/
-def InfDerivation.IsProgressionPoint {Node : Type*} (D : InfDerivation Node)
+@[expose] def InfDerivation.IsProgressionPoint {Node : Type*} (D : InfDerivation Node)
     (π : ℕ → Node) (τ : ℕ → FOFormula) (i : ℕ) : Prop :=
   D.IsEdgeProgress (π i) (π (i + 1)) (τ i) (τ (i + 1))
 
 /-- A trace $\tau$ along $\pi$ is infinitely progressing if for every $k \in \mathbb{N}$ there
 exists $i \ge k$ that is a progression point (`def:trace`, `infinite-proofs.tex` line 224). -/
-def InfDerivation.IsInfinitelyProgressingTrace {Node : Type*} (D : InfDerivation Node)
+@[expose] def InfDerivation.IsInfinitelyProgressingTrace {Node : Type*} (D : InfDerivation Node)
     (π : ℕ → Node) (τ : ℕ → FOFormula) : Prop :=
   D.IsTraceAlong π τ ∧ ∀ k : ℕ, ∃ i ≥ k, D.IsProgressionPoint π τ i
 
 /-- A derivation $\mathcal{D}$ satisfies the trace condition if for every infinite branch $\pi$ in
 $\mathcal{D}$, there exists an infinitely progressing trace along some tail of $\pi$
 (`def:trace`, `infinite-proofs.tex` line 223). -/
-def InfDerivation.HasTraceCondition {Node : Type*} (D : InfDerivation Node) : Prop :=
+@[expose] def InfDerivation.HasTraceCondition {Node : Type*} (D : InfDerivation Node) : Prop :=
   ∀ π : ℕ → Node, D.IsInfBranch π →
     ∃ (k : ℕ) (τ : ℕ → FOFormula),
       D.IsInfinitelyProgressingTrace (fun i ↦ π (k + i)) τ
@@ -543,59 +547,57 @@ def InfDerivation.HasTraceCondition {Node : Type*} (D : InfDerivation Node) : Pr
 /-- An $\mathrm{SC}_{\mathrm{FO(ID)}}^\infty$-proof of $\mathcal{S}$ is an
 $\mathrm{SC}_{\mathrm{FO(ID)}}^\infty$-pre-proof with root label $\mathcal{S}$ that satisfies the
 trace condition (`def:trace`, `infinite-proofs.tex` line 225). -/
-def InfDerivation.IsInfProofOf {Node : Type*} (D : InfDerivation Node) (S : FOIDSequent) : Prop :=
+@[expose] def InfDerivation.IsInfProofOf {Node : Type*} (D : InfDerivation Node) (S : FOIDSequent) :
+    Prop :=
   D.label D.root = S ∧ D.IsPreProof ∧ D.HasTraceCondition
 
 /-- A sequent $\mathcal{S}$ is provable in $\mathrm{SC}_{\mathrm{FO(ID)}}^\infty$ (an
 $\mathrm{SC}_{\mathrm{FO(ID)}}^\infty$-theorem) if there exists an
 $\mathrm{SC}_{\mathrm{FO(ID)}}^\infty$-proof of $\mathcal{S}$ (`def:trace`, `infinite-proofs.tex`
 line 226). -/
-def FOIDSequent.IsInfProvable (S : FOIDSequent) : Prop :=
+@[expose] def FOIDSequent.IsInfProvable (S : FOIDSequent) : Prop :=
   ∃ (Node : Type) (D : InfDerivation Node), D.IsInfProofOf S
 
-@[simp]
-theorem FOIDSequent.isInfProvable_iff (S : FOIDSequent) :
-    S.IsInfProvable ↔ ∃ (Node : Type) (D : InfDerivation Node), D.IsInfProofOf S := Iff.rfl
+@[simp] theorem FOIDSequent.isInfProvable_iff (S : FOIDSequent) :
+    S.IsInfProvable ↔ ∃ (Node : Type) (D : InfDerivation Node), D.IsInfProofOf S := by rfl
 
 /-- A derivation $\mathcal{D}$ is cut-free if no node applies the `(cut)` rule
 (`cut-elimination.tex` line 21). -/
-def InfDerivation.IsCutFree {Node : Type*} (D : InfDerivation Node) : Prop :=
+@[expose] def InfDerivation.IsCutFree {Node : Type*} (D : InfDerivation Node) : Prop :=
   ∀ n : Node, D.rule n ≠ some .cut
 
 /-- A sequent $\mathcal{S}$ is cut-free provable in $\mathrm{SC}_{\mathrm{FO(ID)}}^\infty$ if there
 exists a cut-free $\mathrm{SC}_{\mathrm{FO(ID)}}^\infty$-proof of $\mathcal{S}$
 (`cut-elimination.tex` line 23). -/
-def FOIDSequent.IsCutFreeInfProvable (S : FOIDSequent) : Prop :=
+@[expose] def FOIDSequent.IsCutFreeInfProvable (S : FOIDSequent) : Prop :=
   ∃ (Node : Type) (D : InfDerivation Node), D.IsInfProofOf S ∧ D.IsCutFree
 
-@[simp]
-theorem FOIDSequent.isCutFreeInfProvable_iff (S : FOIDSequent) :
+@[simp] theorem FOIDSequent.isCutFreeInfProvable_iff (S : FOIDSequent) :
     S.IsCutFreeInfProvable ↔
-      ∃ (Node : Type) (D : InfDerivation Node), D.IsInfProofOf S ∧ D.IsCutFree := Iff.rfl
+      ∃ (Node : Type) (D : InfDerivation Node), D.IsInfProofOf S ∧ D.IsCutFree := by rfl
 
 /-- Universal closure $\forall y_1 : \dots \forall y_k : \varphi$ over a list of object symbols. -/
-def FOFormula.allList : List ObjSym → FOFormula → FOFormula
+@[expose] def FOFormula.allList : List ObjSym → FOFormula → FOFormula
   | [], φ => φ
   | y :: ys, φ => .all y (FOFormula.allList ys φ)
 
-@[simp]
-theorem FOFormula.allList_nil (φ : FOFormula) : FOFormula.allList [] φ = φ := rfl
+@[simp] theorem FOFormula.allList_nil (φ : FOFormula) : FOFormula.allList [] φ = φ := rfl
 
-@[simp]
-theorem FOFormula.allList_cons (y : ObjSym) (ys : List ObjSym) (φ : FOFormula) :
+@[simp] theorem FOFormula.allList_cons (y : ObjSym) (ys : List ObjSym) (φ : FOFormula) :
     FOFormula.allList (y :: ys) φ = .all y (FOFormula.allList ys φ) := rfl
 
 /-- An elementary cut formula for a definition $\Phi$ is a formula of the form
 $\forall \bar{y} : Q(\bar{y}) \lor \lnot Q(\bar{y})$ where $Q$ appears negatively in the body of
 a rule of $\Phi$ (`cut-elimination.tex` line 45). -/
-def FOIDDef.IsElementaryCutFormula (Φ : FOIDDef) (φ : FOFormula) : Prop :=
+@[expose] def FOIDDef.IsElementaryCutFormula (Φ : FOIDDef) (φ : FOFormula) : Prop :=
   ∃ Q ∈ Φ.negBodyPreds, ∃ ys : Fin Q.arity → ObjSym, Function.Injective ys ∧
     let atomQ := FOFormula.atom Q fun i ↦ FOTerm.var (ys i)
     φ = FOFormula.allList (List.ofFn ys) (.disj atomQ (.neg atomQ))
 
 /-- A derivation $\mathcal{D}$ is an elementary-cut (EC) derivation for $\Phi$ if every `(cut)`
 application uses an elementary cut formula of $\Phi$ (`cut-elimination.tex` line 45). -/
-def InfDerivation.IsECDerivation {Node : Type*} (D : InfDerivation Node) (Φ : FOIDDef) : Prop :=
+@[expose] def InfDerivation.IsECDerivation {Node : Type*} (D : InfDerivation Node) (Φ : FOIDDef) :
+    Prop :=
   ∀ (n : Node) (Φ' : FOIDDef) (Γ Δ : Finset FOFormula) (φ : FOFormula),
     D.ruleApp n = some (.cut Φ' Γ Δ φ) → Φ.IsElementaryCutFormula φ
 
@@ -609,14 +611,13 @@ theorem InfDerivation.IsCutFree.isECDerivation {Node : Type*} {D : InfDerivation
 $\mathrm{SC}_{\mathrm{FO(ID)}}^\infty$ if it admits an $\mathrm{SC}_{\mathrm{FO(ID)}}^\infty$-proof
 in which every cut formula is an elementary cut formula of $\mathcal{S}.\mathrm{defn}$
 (`cut-elimination.tex` line 45). -/
-def FOIDSequent.IsECInfProvable (S : FOIDSequent) : Prop :=
+@[expose] def FOIDSequent.IsECInfProvable (S : FOIDSequent) : Prop :=
   ∃ (Node : Type) (D : InfDerivation Node), D.IsInfProofOf S ∧ D.IsECDerivation S.defn
 
-@[simp]
-theorem FOIDSequent.isECInfProvable_iff (S : FOIDSequent) :
+@[simp] theorem FOIDSequent.isECInfProvable_iff (S : FOIDSequent) :
     S.IsECInfProvable ↔
       ∃ (Node : Type) (D : InfDerivation Node), D.IsInfProofOf S ∧ D.IsECDerivation S.defn :=
-  Iff.rfl
+  by rfl
 
 /-- An $\mathrm{SC}_{\mathrm{FO(ID)}}^\circlearrowleft$-pre-proof
 $\mathcal{P} = (\mathcal{D}, \mathcal{R})$ consists of a finite rooted tree derivation
@@ -645,7 +646,7 @@ structure CycPreProof (Node : Type*) [Fintype Node] [DecidableEq Node] where
 $\mathrm{SC}_{\mathrm{FO(ID)}}^\circlearrowleft$-pre-proof $\mathcal{P}$, obtained by redirecting
 outgoing transitions from every bud $b$ to its companion $\mathcal{R}(b)$
 (`cyclic-proofs.tex` line 13). -/
-def CycPreProof.toGraph {Node : Type*} [Fintype Node] [DecidableEq Node]
+@[expose] def CycPreProof.toGraph {Node : Type*} [Fintype Node] [DecidableEq Node]
     (P : CycPreProof Node) : InfDerivation Node where
   edgeTag n m :=
     let src := if P.deriv.ruleApp n = none then P.repeatFun n else n
@@ -672,7 +673,7 @@ def CycPreProof.toGraph {Node : Type*} [Fintype Node] [DecidableEq Node]
 /-- An $\mathrm{SC}_{\mathrm{FO(ID)}}^\circlearrowleft$-proof of $\mathcal{S}$ is an
 $\mathrm{SC}_{\mathrm{FO(ID)}}^\circlearrowleft$-pre-proof of $\mathcal{S}$ whose graph
 $\mathcal{G}_{\mathcal{P}}$ satisfies the trace condition (`cyclic-proofs.tex` line 14). -/
-def CycPreProof.IsCycProofOf {Node : Type*} [Fintype Node] [DecidableEq Node]
+@[expose] def CycPreProof.IsCycProofOf {Node : Type*} [Fintype Node] [DecidableEq Node]
     (P : CycPreProof Node) (S : FOIDSequent) : Prop :=
   P.deriv.label P.deriv.root = S ∧ P.toGraph.HasTraceCondition
 
@@ -680,15 +681,14 @@ def CycPreProof.IsCycProofOf {Node : Type*} [Fintype Node] [DecidableEq Node]
 $\mathrm{SC}_{\mathrm{FO(ID)}}^\circlearrowleft$-theorem) if there exists an
 $\mathrm{SC}_{\mathrm{FO(ID)}}^\circlearrowleft$-proof of $\mathcal{S}$
 (`cyclic-proofs.tex` line 15). -/
-def FOIDSequent.IsCycProvable (S : FOIDSequent) : Prop :=
+@[expose] def FOIDSequent.IsCycProvable (S : FOIDSequent) : Prop :=
   ∃ (Node : Type) (_ : Fintype Node) (_ : DecidableEq Node) (P : CycPreProof Node),
     P.IsCycProofOf S
 
-@[simp]
-theorem FOIDSequent.isCycProvable_iff (S : FOIDSequent) :
+@[simp] theorem FOIDSequent.isCycProvable_iff (S : FOIDSequent) :
     S.IsCycProvable ↔
       ∃ (Node : Type) (_ : Fintype Node) (_ : DecidableEq Node) (P : CycPreProof Node),
-        P.IsCycProofOf S := Iff.rfl
+        P.IsCycProofOf S := by rfl
 
 /-! ### Section 5 & Appendix B: Generic Infinitary Calculus, Cycle Normalization, and Manifolds -/
 
@@ -701,15 +701,19 @@ structure GenericLogic where
   /-- Type $\mathbb{I}$ of interpretations in $\mathcal{L}$. -/
   Interp : Type 1
   /-- Satisfaction relation $I \models S$ between interpretations and sequents. -/
-  models : Interp → Seqs → Prop
+  modelsSet : Set (Interp × Seqs)
   /-- Type $\mathrm{Rules}$ of inference rule labels in $\mathrm{SC}^\infty$. -/
   Rules : Type
+
+/-- Satisfaction relation $I \models S$ in a generic logic $\mathcal{L}$. -/
+@[expose] def GenericLogic.models (L : GenericLogic) (I : L.Interp) (S : L.Seqs) : Prop :=
+  (I, S) ∈ L.modelsSet
 
 /-- An $\mathrm{SC}^\infty$-pre-proof $\mathcal{D} = (N, E, r, \lambda, \rho)$ in a generic logic
 $\mathcal{L}$ (`def:generalized-trace`, `app-generic-calculuc.tex` line 27). -/
 structure GenPreProof (L : GenericLogic) (Node : Type*) where
   /-- Directed edge relation $E \subseteq N \times N$. -/
-  edge : Node → Node → Prop
+  edgeSet : Set (Node × Node)
   /-- Root node $r \in N$. -/
   root : Node
   /-- Sequent labeling function $\lambda : N \to \mathrm{Seqs}$. -/
@@ -717,8 +721,13 @@ structure GenPreProof (L : GenericLogic) (Node : Type*) where
   /-- Rule labeling function $\rho : N \to \mathrm{Rules}$ (total on pre-proofs). -/
   rule : Node → L.Rules
 
+/-- Directed edge relation in a generic pre-proof $\mathcal{D}$. -/
+@[expose] def GenPreProof.edge {L : GenericLogic} {Node : Type*} (D : GenPreProof L Node)
+    (u v : Node) : Prop :=
+  (u, v) ∈ D.edgeSet
+
 /-- Infinite branch in a generic pre-proof $\mathcal{D}$. -/
-def GenPreProof.IsInfBranch {L : GenericLogic} {Node : Type*}
+@[expose] def GenPreProof.IsInfBranch {L : GenericLogic} {Node : Type*}
     (D : GenPreProof L Node) (π : ℕ → Node) : Prop :=
   π 0 = D.root ∧ ∀ i : ℕ, D.edge (π i) (π (i + 1))
 
@@ -731,17 +740,17 @@ structure GenTraceCriteria (L : GenericLogic)
   /-- Set $\mathcal{T}$ of trace values. -/
   TSet : Type
   /-- Trace value relation $\mathrm{TVal} \subseteq \mathcal{T} \times \mathrm{Seqs}$. -/
-  tval : TSet → L.Seqs → Prop
+  tvalSet : Set (TSet × L.Seqs)
   /-- For every sequent $S \in \mathrm{Seqs}$, only finitely many $\tau \in \mathcal{T}$ satisfy
   $(\tau, S) \in \mathrm{TVal}$. -/
-  tval_finite : ∀ S : L.Seqs, { τ : TSet | tval τ S }.Finite
+  tval_finite : ∀ S : L.Seqs, { τ : TSet | (τ, S) ∈ tvalSet }.Finite
   /-- Trace pair function $\mathrm{TPair} : \mathcal{T} \times \mathcal{T} \to
   (\mathrm{Seqs} \times \mathrm{Rules} \times \mathrm{Seqs} \to \mathrm{Fin}\ 3)$. -/
   tpair : TSet → TSet → L.Seqs → L.Rules → L.Seqs → Fin 3
   /-- If $(\tau, S) \notin \mathrm{TVal}$ or $(\tau', S') \notin \mathrm{TVal}$, then
   $\mathrm{TPair}(\tau, \tau')(S, R, S') = 0$. -/
   tpair_zero_of_not_tval : ∀ (τ τ' : TSet) (S : L.Seqs) (R : L.Rules) (S' : L.Seqs),
-    (¬ tval τ S ∨ ¬ tval τ' S') → tpair τ τ' S R S' = 0
+    ((τ, S) ∉ tvalSet ∨ (τ', S') ∉ tvalSet) → tpair τ τ' S R S' = 0
   /-- Associated ordinal trace function
   $\sigma : \mathcal{T} \times \mathbb{I} \to \mathrm{Ord}$. -/
   otf : TSet → L.Interp → Ordinal.{0}
@@ -754,9 +763,15 @@ structure GenTraceCriteria (L : GenericLogic)
           (tpair τ τ' (D.label n) (D.rule n) (D.label n') = 1 → otf τ' I' ≤ otf τ I) ∧
           (tpair τ τ' (D.label n) (D.rule n) (D.label n') = 2 → otf τ' I' < otf τ I)
 
+/-- Trace value relation $(\tau, S) \in \mathrm{TVal}$ in a trace criteria structure. -/
+@[expose] def GenTraceCriteria.tval {L : GenericLogic}
+    {IsAdmissible : ∀ {Node : Type}, GenPreProof L Node → Prop}
+    (C : GenTraceCriteria L IsAdmissible) (τ : C.TSet) (S : L.Seqs) : Prop :=
+  (τ, S) ∈ C.tvalSet
+
 /-- A pair $(\tau, \tau')$ is a valid trace pair on $(n, n')$ if
 $\mathrm{TPair}(\tau, \tau')(\lambda(n), \rho(n), \lambda(n')) \ne 0$ (`def:generalized-trace`). -/
-def GenTraceCriteria.IsTracePair {L : GenericLogic}
+@[expose] def GenTraceCriteria.IsTracePair {L : GenericLogic}
     {IsAdmissible : ∀ {Node : Type}, GenPreProof L Node → Prop}
     (C : GenTraceCriteria L IsAdmissible) {Node : Type*} (D : GenPreProof L Node)
     (n n' : Node) (τ τ' : C.TSet) : Prop :=
@@ -764,7 +779,7 @@ def GenTraceCriteria.IsTracePair {L : GenericLogic}
 
 /-- A pair $(\tau, \tau')$ is a progressing trace pair on $(n, n')$ if
 $\mathrm{TPair}(\tau, \tau')(\lambda(n), \rho(n), \lambda(n')) = 2$ (`def:generalized-trace`). -/
-def GenTraceCriteria.IsProgressingTracePair {L : GenericLogic}
+@[expose] def GenTraceCriteria.IsProgressingTracePair {L : GenericLogic}
     {IsAdmissible : ∀ {Node : Type}, GenPreProof L Node → Prop}
     (C : GenTraceCriteria L IsAdmissible) {Node : Type*} (D : GenPreProof L Node)
     (n n' : Node) (τ τ' : C.TSet) : Prop :=
@@ -773,7 +788,7 @@ def GenTraceCriteria.IsProgressingTracePair {L : GenericLogic}
 /-- A sequence $(\tau_i)_{i \in \mathbb{N}}$ is a generalized trace along a path
 $(n_i)_{i \in \mathbb{N}}$ if every consecutive pair is a valid trace pair
 (`def:generalized-trace`). -/
-def GenTraceCriteria.IsGenTrace {L : GenericLogic}
+@[expose] def GenTraceCriteria.IsGenTrace {L : GenericLogic}
     {IsAdmissible : ∀ {Node : Type}, GenPreProof L Node → Prop}
     (C : GenTraceCriteria L IsAdmissible) {Node : Type*} (D : GenPreProof L Node)
     (π : ℕ → Node) (τ : ℕ → C.TSet) : Prop :=
@@ -781,7 +796,7 @@ def GenTraceCriteria.IsGenTrace {L : GenericLogic}
 
 /-- A generalized trace $(\tau_i)_{i \in \mathbb{N}}$ along $\pi$ is infinitely progressing if it
 has infinitely many progressing trace pairs (`def:generalized-trace`). -/
-def GenTraceCriteria.IsInfinitelyProgressingGenTrace {L : GenericLogic}
+@[expose] def GenTraceCriteria.IsInfinitelyProgressingGenTrace {L : GenericLogic}
     {IsAdmissible : ∀ {Node : Type}, GenPreProof L Node → Prop}
     (C : GenTraceCriteria L IsAdmissible) {Node : Type*} (D : GenPreProof L Node)
     (π : ℕ → Node) (τ : ℕ → C.TSet) : Prop :=
@@ -791,44 +806,44 @@ def GenTraceCriteria.IsInfinitelyProgressingGenTrace {L : GenericLogic}
 /-- A pre-proof $\mathcal{D}$ satisfies the generalized trace condition w.r.t. $\mathcal{C}$ if
 every infinite branch has an infinitely progressing generalized trace along some tail
 (`def:generalized-trace`). -/
-def GenTraceCriteria.HasGenTraceCondition {L : GenericLogic}
+@[expose] def GenTraceCriteria.HasGenTraceCondition {L : GenericLogic}
     {IsAdmissible : ∀ {Node : Type}, GenPreProof L Node → Prop}
     (C : GenTraceCriteria L IsAdmissible) {Node : Type*} (D : GenPreProof L Node) : Prop :=
   ∀ π : ℕ → Node, D.IsInfBranch π →
     ∃ (k : ℕ) (τ : ℕ → C.TSet),
       C.IsInfinitelyProgressingGenTrace D (fun i ↦ π (k + i)) τ
 
-@[simp]
-theorem GenTraceCriteria.hasGenTraceCondition_iff {L : GenericLogic}
+@[simp] theorem GenTraceCriteria.hasGenTraceCondition_iff {L : GenericLogic}
     {IsAdmissible : ∀ {Node : Type}, GenPreProof L Node → Prop}
     (C : GenTraceCriteria L IsAdmissible) {Node : Type*} (D : GenPreProof L Node) :
     C.HasGenTraceCondition D ↔
       ∀ π : ℕ → Node, D.IsInfBranch π →
         ∃ (k : ℕ) (τ : ℕ → C.TSet),
-          C.IsInfinitelyProgressingGenTrace D (fun i ↦ π (k + i)) τ := Iff.rfl
+          C.IsInfinitelyProgressingGenTrace D (fun i ↦ π (k + i)) τ := by rfl
 
 /-- Ancestor relation in an $\mathrm{SC}_{\mathrm{FO(ID)}}^\infty$-derivation: `m` is an ancestor
 of `n` if there is a directed path of edges in $\mathcal{D}$ from `m` to `n`. -/
-def InfDerivation.IsAncestor {Node : Type*} (D : InfDerivation Node) (m n : Node) : Prop :=
+@[expose] def InfDerivation.IsAncestor {Node : Type*} (D : InfDerivation Node)
+    (m n : Node) : Prop :=
   Relation.ReflTransGen D.edge m n
 
 /-- Strict ancestor relation: there is a non-empty directed path in $\mathcal{D}$ from `m` to
 `n`. -/
-def InfDerivation.IsProperAncestor {Node : Type*} (D : InfDerivation Node) (m n : Node) : Prop :=
+@[expose] def InfDerivation.IsProperAncestor {Node : Type*} (D : InfDerivation Node) (m n : Node) :
+    Prop :=
   Relation.TransGen D.edge m n
 
 /-- An $\mathrm{SC}_{\mathrm{FO(ID)}}^\circlearrowleft$-pre-proof $(\mathcal{D}, \mathcal{R})$ is
 in cycle normal form if for every bud $n$ in $\mathcal{D}$, $\mathcal{R}(n)$ is a proper ancestor
 of $n$ in $\mathcal{D}$ (`app-generic-calculuc.tex` line 295). -/
-def CycPreProof.IsInCycleNormalForm {Node : Type*} [Fintype Node] [DecidableEq Node]
+@[expose] def CycPreProof.IsInCycleNormalForm {Node : Type*} [Fintype Node] [DecidableEq Node]
     (P : CycPreProof Node) : Prop :=
   ∀ b : Node, P.deriv.IsBud b → P.deriv.IsProperAncestor (P.repeatFun b) b
 
-@[simp]
-theorem CycPreProof.isInCycleNormalForm_iff {Node : Type*} [Fintype Node] [DecidableEq Node]
+@[simp] theorem CycPreProof.isInCycleNormalForm_iff {Node : Type*} [Fintype Node] [DecidableEq Node]
     (P : CycPreProof Node) :
     P.IsInCycleNormalForm ↔
-      ∀ b : Node, P.deriv.IsBud b → P.deriv.IsProperAncestor (P.repeatFun b) b := Iff.rfl
+      ∀ b : Node, P.deriv.IsBud b → P.deriv.IsProperAncestor (P.repeatFun b) b := by rfl
 
 /-- A derivation homomorphism from $\mathcal{D}_1$ to $\mathcal{D}_2$ is a function $f : N_1 \to
 N_2$ preserving roots, premise-tagged edges, sequent labels, and partial rule applications
@@ -863,15 +878,14 @@ theorem DerivationHom.map_rule {Node₁ Node₂ : Type*}
 /-- A derivation homomorphism $f : \mathcal{D}_1 \to \mathcal{D}_2$ is invertible if there exists a
 derivation homomorphism $g : \mathcal{D}_2 \to \mathcal{D}_1$ that is a two-sided inverse of $f$
 (`app-generic-calculuc.tex` line 304). -/
-def DerivationHom.IsInvertible {Node₁ Node₂ : Type*}
+@[expose] def DerivationHom.IsInvertible {Node₁ Node₂ : Type*}
     {D₁ : InfDerivation Node₁} {D₂ : InfDerivation Node₂}
     (f : DerivationHom D₁ D₂) : Prop :=
   ∃ g : DerivationHom D₂ D₁,
     (∀ n : Node₁, g.toFun (f.toFun n) = n) ∧
     (∀ n' : Node₂, f.toFun (g.toFun n') = n')
 
-@[simp]
-theorem DerivationHom.isInvertible_iff {Node₁ Node₂ : Type*}
+@[simp] theorem DerivationHom.isInvertible_iff {Node₁ Node₂ : Type*}
     {D₁ : InfDerivation Node₁} {D₂ : InfDerivation Node₂}
     (f : DerivationHom D₁ D₂) :
     f.IsInvertible ↔
@@ -894,7 +908,7 @@ structure GraphBranch {Node : Type*} [Fintype Node] [DecidableEq Node]
   is_chain : path.IsChain P.toGraph.edge
 
 /-- Last node $n_k$ of a finite branch $(n_0, \dots, n_k)$ in $\mathcal{G}_{\mathcal{P}}$. -/
-def GraphBranch.lastNode {Node : Type*} [Fintype Node] [DecidableEq Node]
+@[expose] def GraphBranch.lastNode {Node : Type*} [Fintype Node] [DecidableEq Node]
     {P : CycPreProof Node} (b : GraphBranch P) : Node :=
   b.path.getLast b.ne_nil
 
@@ -906,21 +920,21 @@ theorem GraphBranch.lastNode_def {Node : Type*} [Fintype Node] [DecidableEq Node
 /-- Structural connectivity relation $b_1 \le_{\mathcal{P}} b_2$ on the buds of a cyclic pre-proof
 $\mathcal{P}$: $\mathcal{R}(b_1)$ lies on the basic cycle $\mathcal{C}_{b_2}$, i.e. on the tree
 path from $\mathcal{R}(b_2)$ to $b_2$ in $\mathcal{D}$ (`app-generic-calculuc.tex` line 352). -/
-def CycPreProof.StructLe {Node : Type*} [Fintype Node] [DecidableEq Node]
+@[expose] def CycPreProof.StructLe {Node : Type*} [Fintype Node] [DecidableEq Node]
     (P : CycPreProof Node) (b₁ b₂ : Node) : Prop :=
   P.deriv.IsBud b₁ ∧ P.deriv.IsBud b₂ ∧
     P.deriv.IsAncestor (P.repeatFun b₂) (P.repeatFun b₁) ∧
     P.deriv.IsProperAncestor (P.repeatFun b₁) b₂
 
 /-- Symmetric closure of structural connectivity inside a subset $S$ of buds. -/
-def CycPreProof.StructAdjOn {Node : Type*} [Fintype Node] [DecidableEq Node]
+@[expose] def CycPreProof.StructAdjOn {Node : Type*} [Fintype Node] [DecidableEq Node]
     (P : CycPreProof Node) (S : Set Node) (b₁ b₂ : Node) : Prop :=
   b₁ ∈ S ∧ b₂ ∈ S ∧ (P.StructLe b₁ b₂ ∨ P.StructLe b₂ b₁)
 
 /-- A subset $S$ of buds of $\mathcal{P}$ is weakly $\le_{\mathcal{P}}$-connected if every element
 of $S$ is a bud and any two elements $n, m \in S$ are connected by a finite chain inside $S$ of
 $\le_{\mathcal{P}}$ or $\ge_{\mathcal{P}}$ steps (`app-generic-calculuc.tex` line 359). -/
-def CycPreProof.IsWeaklyStructConnected {Node : Type*} [Fintype Node] [DecidableEq Node]
+@[expose] def CycPreProof.IsWeaklyStructConnected {Node : Type*} [Fintype Node] [DecidableEq Node]
     (P : CycPreProof Node) (S : Set Node) : Prop :=
   (∀ b ∈ S, P.deriv.IsBud b) ∧
     ∀ n ∈ S, ∀ m ∈ S, Relation.ReflTransGen (P.StructAdjOn S) n m
@@ -932,20 +946,26 @@ $\le_{\mathcal{P}}$-connected subset $S$ of buds has a greatest element w.r.t. $
 structure InductionOrder {Node : Type*} [Fintype Node] [DecidableEq Node]
     (P : CycPreProof Node) where
   /-- The partial order relation $n \lhd m$ on buds. -/
-  le : Node → Node → Prop
+  leSet : Set (Node × Node)
   /-- Reflexivity on buds. -/
-  le_refl : ∀ b, P.deriv.IsBud b → le b b
+  le_refl : ∀ b, P.deriv.IsBud b → (b, b) ∈ leSet
   /-- Transitivity on buds. -/
-  le_trans : ∀ b₁ b₂ b₃, le b₁ b₂ → le b₂ b₃ → le b₁ b₃
+  le_trans : ∀ b₁ b₂ b₃, (b₁, b₂) ∈ leSet → (b₂, b₃) ∈ leSet → (b₁, b₃) ∈ leSet
   /-- Antisymmetry on buds. -/
-  le_antisymm : ∀ b₁ b₂, le b₁ b₂ → le b₂ b₁ → b₁ = b₂
+  le_antisymm : ∀ b₁ b₂, (b₁, b₂) ∈ leSet → (b₂, b₁) ∈ leSet → b₁ = b₂
   /-- Forest-like property: if $n \lhd m_1$ and $n \lhd m_2$, then $m_1 = m_2$ or $m_1 \lhd m_2$
   or $m_2 \lhd m_1$. -/
-  forest_like : ∀ n m₁ m₂, le n m₁ → le n m₂ → m₁ = m₂ ∨ le m₁ m₂ ∨ le m₂ m₁
+  forest_like : ∀ n m₁ m₂, (n, m₁) ∈ leSet → (n, m₂) ∈ leSet →
+    m₁ = m₂ ∨ (m₁, m₂) ∈ leSet ∨ (m₂, m₁) ∈ leSet
   /-- Every non-empty weakly $\le_{\mathcal{P}}$-connected subset $S$ of buds has a greatest
   element in $S$ w.r.t. $\lhd$. -/
   exists_greatest : ∀ S : Set Node, S.Nonempty → P.IsWeaklyStructConnected S →
-    ∃ n ∈ S, ∀ m ∈ S, le m n
+    ∃ n ∈ S, ∀ m ∈ S, (m, n) ∈ leSet
+
+/-- Partial order relation $b_1 \lhd b_2$ in an induction order. -/
+@[expose] def InductionOrder.le {Node : Type*} [Fintype Node] [DecidableEq Node]
+    {P : CycPreProof Node} (ord : InductionOrder P) (b₁ b₂ : Node) : Prop :=
+  (b₁, b₂) ∈ ord.leSet
 
 /-- A subgraph-based trace manifold for a cyclic pre-proof $\mathcal{P}$ in cycle normal form
 assigns to each weakly $\le_{\mathcal{P}}$-connected set $S$ of buds and each bud $b \in S$ a
@@ -1019,33 +1039,32 @@ inductive DomTerm (D : Type*) : Type _
   | app (f : FuncSym) (args : Fin f.arity → DomTerm D) : DomTerm D
 
 /-- An object symbol $x$ viewed as a $0$-ary `DomTerm D`. -/
-def DomTerm.var {D : Type*} (x : ObjSym) : DomTerm D :=
+@[expose] def DomTerm.var {D : Type*} (x : ObjSym) : DomTerm D :=
   .app (FuncSym.ofObj x) Fin.elim0
 
 /-- Free object symbols occurring in a `DomTerm D`. -/
-def DomTerm.freeObjs {D : Type*} : DomTerm D → Finset ObjSym
+@[expose] def DomTerm.freeObjs {D : Type*} : DomTerm D → Finset ObjSym
   | .const _ => ∅
   | .app f args =>
     if f.arity = 0 then {f.name} else Finset.univ.biUnion fun i ↦ (args i).freeObjs
 
 /-- Simultaneous substitution on a `DomTerm D`. -/
-def DomTerm.simulSubst {D : Type*} : DomTerm D → (ObjSym → DomTerm D) → DomTerm D
+@[expose] def DomTerm.simulSubst {D : Type*} : DomTerm D → (ObjSym → DomTerm D) → DomTerm D
   | .const a, _ => .const a
   | .app f args, σ =>
     if f.arity = 0 then σ f.name else .app f fun i ↦ (args i).simulSubst σ
 
 /-- Lifts a standard `FOTerm` into `DomTerm D`. -/
-def FOTerm.toDomTerm {D : Type*} : FOTerm → DomTerm D
+@[expose] def FOTerm.toDomTerm {D : Type*} : FOTerm → DomTerm D
   | .app f args => .app f fun i ↦ (args i).toDomTerm
 
 /-- Evaluates a domain-extended term $t$ over $\Sigma^{C_D}$ in a function interpretation. -/
-def DomTerm.eval {D : Type*} (interpFunc : (f : FuncSym) → (Fin f.arity → D) → D) :
+@[expose] def DomTerm.eval {D : Type*} (interpFunc : (f : FuncSym) → (Fin f.arity → D) → D) :
     DomTerm D → D
   | .const a => a
   | .app f args => interpFunc f fun i ↦ (args i).eval interpFunc
 
-@[simp]
-theorem DomTerm.eval_const {D : Type*} (interpFunc : (f : FuncSym) → (Fin f.arity → D) → D)
+@[simp] theorem DomTerm.eval_const {D : Type*} (interpFunc : (f : FuncSym) → (Fin f.arity → D) → D)
     (a : D) : (DomTerm.const a).eval interpFunc = a := rfl
 
 @[simp]
@@ -1064,13 +1083,13 @@ inductive DomFormula (D : Type*) : Type _
   | all (x : ObjSym) (φ : DomFormula D) | ex (x : ObjSym) (φ : DomFormula D)
 
 /-- Connective and quantifier complexity of a `DomFormula D`. -/
-def DomFormula.complexity {D : Type*} : DomFormula D → ℕ
+@[expose] def DomFormula.complexity {D : Type*} : DomFormula D → ℕ
   | .top | .bot | .eq _ _ | .atom _ _ => 0
   | .neg ψ | .all _ ψ | .ex _ ψ => ψ.complexity + 1
   | .conj ψ χ | .disj ψ χ | .imp ψ χ => ψ.complexity + χ.complexity + 1
 
 /-- Free object symbols occurring in a `DomFormula D`. -/
-def DomFormula.freeObjs {D : Type*} : DomFormula D → Finset ObjSym
+@[expose] def DomFormula.freeObjs {D : Type*} : DomFormula D → Finset ObjSym
   | .top | .bot => ∅
   | .eq t s => t.freeObjs ∪ s.freeObjs
   | .atom _ args => Finset.univ.biUnion fun i ↦ (args i).freeObjs
@@ -1079,7 +1098,7 @@ def DomFormula.freeObjs {D : Type*} : DomFormula D → Finset ObjSym
   | .all x φ | .ex x φ => φ.freeObjs.erase x
 
 /-- Capture-avoiding simultaneous substitution on a `DomFormula D`. -/
-def DomFormula.simulSubst {D : Type*} (φ : DomFormula D) (σ : ObjSym → DomTerm D) :
+@[expose] def DomFormula.simulSubst {D : Type*} (φ : DomFormula D) (σ : ObjSym → DomTerm D) :
     DomFormula D :=
   match φ with
   | .top => .top
@@ -1105,16 +1124,17 @@ def DomFormula.simulSubst {D : Type*} (φ : DomFormula D) (σ : ObjSym → DomTe
 
 /-- Substitutes a domain constant $c_a$ for free occurrences of $x$ in a `DomFormula D`
 (note `DomTerm.const a` has no free object symbols, so no variable capture can occur). -/
-def DomFormula.substConst {D : Type*} (φ : DomFormula D) (x : ObjSym) (a : D) : DomFormula D :=
+@[expose] def DomFormula.substConst {D : Type*} (φ : DomFormula D) (x : ObjSym) (a : D) : DomFormula
+    D :=
   φ.simulSubst (Function.update DomTerm.var x (.const a))
 
 /-- Builds a simultaneous domain-constant substitution $[\bar{c}/\bar{x}]$. -/
-def domSubstMapOfLists {D : Type*} : List ObjSym → List D → ObjSym → DomTerm D
+@[expose] def domSubstMapOfLists {D : Type*} : List ObjSym → List D → ObjSym → DomTerm D
   | [], _, z | _, [], z => DomTerm.var z
   | x :: xs, a :: as, z => if z = x then .const a else domSubstMapOfLists xs as z
 
 /-- Lifts a standard `FOFormula` into `DomFormula D`. -/
-def FOFormula.toDomFormula {D : Type*} : FOFormula → DomFormula D
+@[expose] def FOFormula.toDomFormula {D : Type*} : FOFormula → DomFormula D
   | .top => .top
   | .bot => .bot
   | .eq t s => .eq t.toDomTerm s.toDomTerm
@@ -1128,7 +1148,7 @@ def FOFormula.toDomFormula {D : Type*} : FOFormula → DomFormula D
 
 /-- Kleene evaluation of a `DomFormula D` in a three-valued structure $\mathfrak{A}$ (representing
 $\mathfrak{A}^{C_D}$ where each $c_a$ evaluates to $a$). -/
-noncomputable def DomFormula.eval {D : Type*} : ThreeValStruct D → DomFormula D → ThreeVal
+@[expose] noncomputable def DomFormula.eval {D : Type*} : ThreeValStruct D → DomFormula D → ThreeVal
   | _, .top => .t
   | _, .bot => .f
   | A, .eq t s =>
@@ -1143,7 +1163,7 @@ noncomputable def DomFormula.eval {D : Type*} : ThreeValStruct D → DomFormula 
 
 /-- Classical evaluation $\mathcal{O}^{C_D} \models \varphi$ of a `DomFormula D` in a two-valued
 structure. -/
-def TwoValStruct.ModelsDom {D : Type*} (O : TwoValStruct D) (φ : DomFormula D) : Prop :=
+@[expose] def TwoValStruct.ModelsDom {D : Type*} (O : TwoValStruct D) (φ : DomFormula D) : Prop :=
   φ.eval O.toThreeValStruct = .t
 
 /-- A fact $(\varphi, v) \in \mathrm{Facts}(\Sigma, D)$ consists of an $\mathrm{FO}$-formula
@@ -1157,23 +1177,23 @@ structure Fact (D : Type*) where
   sign : Bool
 
 /-- A fact $(\varphi, v)$ is positive if $v = \mathbf{t}$ (`def:fact`). -/
-def Fact.IsPositive {D : Type*} (α : Fact D) : Prop := α.sign = true
+@[expose] def Fact.IsPositive {D : Type*} (α : Fact D) : Prop := α.sign = true
 
 /-- A fact $(\varphi, v)$ is negative if $v = \mathbf{f}$ (`def:fact`). -/
-def Fact.IsNegative {D : Type*} (α : Fact D) : Prop := α.sign = false
+@[expose] def Fact.IsNegative {D : Type*} (α : Fact D) : Prop := α.sign = false
 
 /-- A formula is atomic if it is a predicate atom $P(\bar{t})$, equality $t = s$, $\top$, or
 $\bot$. -/
-def DomFormula.IsAtomic {D : Type*} : DomFormula D → Prop
+@[expose] def DomFormula.IsAtomic {D : Type*} : DomFormula D → Prop
   | .top | .bot | .eq _ _ | .atom _ _ => True
   | _ => False
 
 /-- A fact $(\varphi, v)$ is atomic if $\varphi$ is an atom (`def:fact`). -/
-def Fact.IsAtomic {D : Type*} (α : Fact D) : Prop := α.form.IsAtomic
+@[expose] def Fact.IsAtomic {D : Type*} (α : Fact D) : Prop := α.form.IsAtomic
 
 /-- Formula $\psi$ over $\Sigma^{C_D}$ derives a defined atom $P(\bar{s})$ w.r.t. $\Phi$ and
 $\mathcal{O}$ (`def:just-derives`, `app-justifications.tex` line 23). -/
-def JustDerives {D : Type*} (Φ : FOIDDef) (O : TwoValStruct D)
+@[expose] def JustDerives {D : Type*} (Φ : FOIDDef) (O : TwoValStruct D)
     (ψ : DomFormula D) (P : PredSym) (ss : Fin P.arity → DomTerm D) : Prop :=
   ∃ r ∈ Φ, ∃ hrP : r.headPred = P,
     ∃ cs : List D, cs.length = r.vars.length ∧
@@ -1233,7 +1253,7 @@ inductive IsJustificationStep {D : Type*} (Φ : FOIDDef) (O : TwoValStruct D) :
 
 /-- Predicate characterizing non-defined atomic facts, which cannot be buds in a justification
 (`def:justification`, `app-justifications.tex` lines 39–41). -/
-def Fact.IsParamAtomic {D : Type*} (Φ : FOIDDef) (α : Fact D) : Prop :=
+@[expose] def Fact.IsParamAtomic {D : Type*} (Φ : FOIDDef) (α : Fact D) : Prop :=
   α.form.IsAtomic ∧
     ∀ (P : PredSym) (args : Fin P.arity → DomTerm D), α.form = .atom P args → P ∉ Φ.defPreds
 
@@ -1241,7 +1261,7 @@ def Fact.IsParamAtomic {D : Type*} (Φ : FOIDDef) (α : Fact D) : Prop :=
 defined-atom and compound facts (`def:justification`, `app-justifications.tex` line 33). -/
 structure Justification {D : Type*} (Φ : FOIDDef) (O : TwoValStruct D) (Node : Type*) where
   /-- Directed edge relation $E \subseteq N \times N$. -/
-  edge : Node → Node → Prop
+  edgeSet : Set (Node × Node)
   /-- Root node $r \in N$. -/
   root : Node
   /-- Fact labeling function $\ell : N \to \mathrm{Facts}(\Sigma, D)$. -/
@@ -1249,61 +1269,70 @@ structure Justification {D : Type*} (Φ : FOIDDef) (O : TwoValStruct D) (Node : 
   /-- Indicator of whether a node is an unexpanded bud. -/
   isBud : Node → Bool
   /-- Non-defined atomic facts cannot be buds; buds have no outgoing edges. -/
-  bud_valid : ∀ n : Node, isBud n = true → ¬ (label n).IsParamAtomic Φ ∧ ∀ m, ¬ edge n m
+  bud_valid : ∀ n : Node, isBud n = true → ¬ (label n).IsParamAtomic Φ ∧ ∀ m, (n, m) ∉ edgeSet
   /-- Every non-bud node satisfies the local justification step condition (`def:justification`). -/
   step_valid : ∀ n : Node, isBud n = false →
-    IsJustificationStep Φ O (label n) { α | ∃ m, edge n m ∧ label m = α }
+    IsJustificationStep Φ O (label n) { α | ∃ m, (n, m) ∈ edgeSet ∧ label m = α }
+
+/-- Directed edge relation in a justification $J$. -/
+@[expose] def Justification.edge {D : Type*} {Φ : FOIDDef} {O : TwoValStruct D} {Node : Type*}
+    (J : Justification Φ O Node) (n m : Node) : Prop :=
+  (n, m) ∈ J.edgeSet
 
 /-- A justification $J$ is locally complete if it has no buds (`app-justifications.tex` line 56). -/
-def Justification.IsLocallyComplete {D : Type*} {Φ : FOIDDef} {O : TwoValStruct D} {Node : Type*}
+@[expose] def Justification.IsLocallyComplete {D : Type*} {Φ : FOIDDef} {O : TwoValStruct D} {Node :
+    Type*}
     (J : Justification Φ O Node) : Prop :=
   ∀ n : Node, J.isBud n = false
 
 /-- An infinite branch $(n_i)_{i \in \mathbb{N}}$ in a justification $J$. -/
-def Justification.IsInfBranch {D : Type*} {Φ : FOIDDef} {O : TwoValStruct D} {Node : Type*}
+@[expose] def Justification.IsInfBranch {D : Type*} {Φ : FOIDDef} {O : TwoValStruct D} {Node :
+    Type*}
     (J : Justification Φ O Node) (b : ℕ → Node) : Prop :=
   b 0 = J.root ∧ ∀ i : ℕ, J.edge (b i) (b (i + 1))
 
 /-- An infinite branch $(n_i)_{i \in \mathbb{N}}$ in $J$ is positive if eventually every atomic
 fact $\ell(n_i)$ is positive (`app-justifications.tex` line 131). -/
-def Justification.IsPositiveBranch {D : Type*} {Φ : FOIDDef} {O : TwoValStruct D} {Node : Type*}
+@[expose] def Justification.IsPositiveBranch {D : Type*} {Φ : FOIDDef} {O : TwoValStruct D} {Node :
+    Type*}
     (J : Justification Φ O Node) (b : ℕ → Node) : Prop :=
   ∃ i₀ : ℕ, ∀ i ≥ i₀, (J.label (b i)).IsAtomic → (J.label (b i)).IsPositive
 
 /-- An infinite branch $(n_i)_{i \in \mathbb{N}}$ in $J$ is negative if eventually every atomic
 fact $\ell(n_i)$ is negative (`app-justifications.tex` line 131). -/
-def Justification.IsNegativeBranch {D : Type*} {Φ : FOIDDef} {O : TwoValStruct D} {Node : Type*}
+@[expose] def Justification.IsNegativeBranch {D : Type*} {Φ : FOIDDef} {O : TwoValStruct D} {Node :
+    Type*}
     (J : Justification Φ O Node) (b : ℕ → Node) : Prop :=
   ∃ i₀ : ℕ, ∀ i ≥ i₀, (J.label (b i)).IsAtomic → (J.label (b i)).IsNegative
 
 /-- An infinite branch in $J$ is mixed if it is neither positive nor negative
 (`app-justifications.tex` line 134). -/
-def Justification.IsMixedBranch {D : Type*} {Φ : FOIDDef} {O : TwoValStruct D} {Node : Type*}
+@[expose] def Justification.IsMixedBranch {D : Type*} {Φ : FOIDDef} {O : TwoValStruct D} {Node :
+    Type*}
     (J : Justification Φ O Node) (b : ℕ → Node) : Prop :=
   ¬ J.IsPositiveBranch b ∧ ¬ J.IsNegativeBranch b
 
-@[simp]
-theorem Justification.isMixedBranch_iff {D : Type*} {Φ : FOIDDef} {O : TwoValStruct D}
+@[simp] theorem Justification.isMixedBranch_iff {D : Type*} {Φ : FOIDDef} {O : TwoValStruct D}
     {Node : Type*} (J : Justification Φ O Node) (b : ℕ → Node) :
-    J.IsMixedBranch b ↔ ¬ J.IsPositiveBranch b ∧ ¬ J.IsNegativeBranch b := Iff.rfl
+    J.IsMixedBranch b ↔ ¬ J.IsPositiveBranch b ∧ ¬ J.IsNegativeBranch b := by rfl
 
 /-- A locally complete justification $J$ is good (under the well-founded semantics) if it is
 locally complete and every infinite branch in $J$ is negative (`app-justifications.tex`
 line 138). -/
-def Justification.IsGood {D : Type*} {Φ : FOIDDef} {O : TwoValStruct D} {Node : Type*}
+@[expose] def Justification.IsGood {D : Type*} {Φ : FOIDDef} {O : TwoValStruct D} {Node : Type*}
     (J : Justification Φ O Node) : Prop :=
   J.IsLocallyComplete ∧ ∀ b : ℕ → Node, J.IsInfBranch b → J.IsNegativeBranch b
 
 /-- Existence of a good justification of a fact $\alpha$ w.r.t. $\Phi$ and $\mathcal{O}$. -/
-def HasGoodJustification.{u} {D : Type u} (Φ : FOIDDef) (O : TwoValStruct D) (α : Fact D) :
+@[expose] def HasGoodJustification.{u} {D : Type u} (Φ : FOIDDef) (O : TwoValStruct D) (α : Fact D)
+    :
     Prop :=
   ∃ (Node : Type u) (J : Justification Φ O Node), J.label J.root = α ∧ J.IsGood
 
-@[simp]
-theorem hasGoodJustification_iff.{u} {D : Type u} (Φ : FOIDDef) (O : TwoValStruct D)
+@[simp] theorem hasGoodJustification_iff.{u} {D : Type u} (Φ : FOIDDef) (O : TwoValStruct D)
     (α : Fact D) :
     HasGoodJustification Φ O α ↔
-      ∃ (Node : Type u) (J : Justification Φ O Node), J.label J.root = α ∧ J.IsGood := Iff.rfl
+      ∃ (Node : Type u) (J : Justification Φ O Node), J.label J.root = α ∧ J.IsGood := by rfl
 
 /-! ### Section 8 & Appendix E: Finitary Sequent Calculus $\mathrm{SC}_{\mathrm{FO(ID)}}$ -/
 
@@ -1318,12 +1347,13 @@ structure IndHyp (Q : PredSym) where
   deriving DecidableEq
 
 /-- Free object symbols of an induction hypothesis $\mathrm{IH}_Q = \{\bar{z} \mid \varphi\}$. -/
-def IndHyp.freeObjs {Q : PredSym} (ih : IndHyp Q) : Finset ObjSym :=
+@[expose] def IndHyp.freeObjs {Q : PredSym} (ih : IndHyp Q) : Finset ObjSym :=
   ih.form.freeObjs.filter fun x ↦ x ∉ List.ofFn ih.params
 
 /-- Application $\mathrm{IH}_Q(\bar{s}) = \varphi[\bar{s}/\bar{z}]$ of an induction hypothesis to
 an $\mathsf{ar}(Q)$-tuple of terms $\bar{s}$ (`app-relation.tex` line 17). -/
-def IndHyp.applyTerms {Q : PredSym} (ih : IndHyp Q) (ss : Fin Q.arity → FOTerm) : FOFormula :=
+@[expose] def IndHyp.applyTerms {Q : PredSym} (ih : IndHyp Q) (ss : Fin Q.arity → FOTerm) :
+    FOFormula :=
   ih.form.simulSubst (substMapOfLists (List.ofFn ih.params) (List.ofFn ss))
 
 /-- Unfolding lemma for `IndHyp.applyTerms`. -/
@@ -1336,7 +1366,7 @@ $\psi[\mathrm{IH}_\Pi /^- \Pi]$ (`pol = false`), replacing positive (resp. negat
 atoms $R(\bar{u})$ with $R \in \Pi$ by $\mathrm{IH}_R(\bar{u})$, renaming bound variables if they
 occur free in any induction hypothesis of $\Pi$ (`foid.tex` line 20, `app-relation.tex`
 lines 20 and 81). -/
-def FOFormula.substIHByPolarity (PSet : Finset PredSym) (ihOf : (Q : PredSym) → IndHyp Q)
+@[expose] def FOFormula.substIHByPolarity (PSet : Finset PredSym) (ihOf : (Q : PredSym) → IndHyp Q)
     (pol : Bool) (φ : FOFormula) : FOFormula :=
   let ihFree : Finset ObjSym := PSet.biUnion fun Q ↦ (ihOf Q).freeObjs
   match φ with
@@ -1366,30 +1396,27 @@ termination_by φ.complexity
 
 /-- Positive induction-hypothesis replacement $\psi[\mathrm{IH}_\Pi /^+ \Pi]$
 (`app-relation.tex` line 20). -/
-def FOFormula.substPosIH (φ : FOFormula) (PSet : Finset PredSym)
+@[expose] def FOFormula.substPosIH (φ : FOFormula) (PSet : Finset PredSym)
     (ihOf : (Q : PredSym) → IndHyp Q) : FOFormula :=
   φ.substIHByPolarity PSet ihOf true
 
 /-- Negative induction-hypothesis replacement $\psi[\mathrm{IH}_\Pi /^- \Pi]$
 (`app-relation.tex` line 81). -/
-def FOFormula.substNegIH (φ : FOFormula) (PSet : Finset PredSym)
+@[expose] def FOFormula.substNegIH (φ : FOFormula) (PSet : Finset PredSym)
     (ihOf : (Q : PredSym) → IndHyp Q) : FOFormula :=
   φ.substIHByPolarity PSet ihOf false
 
-@[simp]
-theorem FOFormula.substPosIH_neg (φ : FOFormula) (PSet : Finset PredSym)
+@[simp] theorem FOFormula.substPosIH_neg (φ : FOFormula) (PSet : Finset PredSym)
     (ihOf : (Q : PredSym) → IndHyp Q) :
     (FOFormula.neg φ).substPosIH PSet ihOf = .neg (φ.substNegIH PSet ihOf) := by
   simp [FOFormula.substPosIH, FOFormula.substNegIH, FOFormula.substIHByPolarity]
 
-@[simp]
-theorem FOFormula.substNegIH_neg (φ : FOFormula) (PSet : Finset PredSym)
+@[simp] theorem FOFormula.substNegIH_neg (φ : FOFormula) (PSet : Finset PredSym)
     (ihOf : (Q : PredSym) → IndHyp Q) :
     (FOFormula.neg φ).substNegIH PSet ihOf = .neg (φ.substPosIH PSet ihOf) := by
   simp [FOFormula.substPosIH, FOFormula.substNegIH, FOFormula.substIHByPolarity]
 
-@[simp]
-theorem FOFormula.substNegIH_atom (R : PredSym) (us : Fin R.arity → FOTerm)
+@[simp] theorem FOFormula.substNegIH_atom (R : PredSym) (us : Fin R.arity → FOTerm)
     (PSet : Finset PredSym) (ihOf : (Q : PredSym) → IndHyp Q) :
     (FOFormula.atom R us).substNegIH PSet ihOf = .atom R us := by
   simp [FOFormula.substNegIH, FOFormula.substIHByPolarity]
@@ -1424,53 +1451,46 @@ structure IndRuleInstance where
       indPreds.biUnion fun Q ↦ (ihOf Q).freeObjs
 
 /-- Conclusion sequent $\Phi, \Gamma, P(\bar{t}) \vdash \Delta$ of an instance of `(ind)`. -/
-def IndRuleInstance.conclusion (inst : IndRuleInstance) : FOIDSequent :=
+@[expose] def IndRuleInstance.conclusion (inst : IndRuleInstance) : FOIDSequent :=
   ⟨inst.defn, insert (.atom inst.activePred inst.activeArgs) inst.lhs, inst.rhs⟩
 
 /-- Major premise $\Phi, \Gamma, \mathrm{IH}_P(\bar{t}) \vdash \Delta$ of an instance of `(ind)`
 (`app-relation.tex` line 22). -/
-def IndRuleInstance.majorPremise (inst : IndRuleInstance) : FOIDSequent :=
+@[expose] def IndRuleInstance.majorPremise (inst : IndRuleInstance) : FOIDSequent :=
   ⟨inst.defn, insert ((inst.ihOf inst.activePred).applyTerms inst.activeArgs) inst.lhs, inst.rhs⟩
 
 /-- Minor premise
 $\Phi, \Gamma, \psi[\mathrm{IH}_\Pi /^+ \Pi] \vdash \mathrm{IH}_Q(\bar{s}), \Delta$ associated with
 a rule $r = (\forall \bar{y} : Q(\bar{s}) \leftarrow \psi) \in \Phi$ with $Q \in \Pi$
 (`app-relation.tex` line 19). -/
-def IndRuleInstance.minorPremise (inst : IndRuleInstance) (r : DefRule) : FOIDSequent :=
-  ⟨inst.defn,
-   insert (r.body.substPosIH inst.indPreds inst.ihOf) inst.lhs,
+@[expose] def IndRuleInstance.minorPremise (inst : IndRuleInstance) (r : DefRule) : FOIDSequent :=
+  ⟨inst.defn, insert (r.body.substPosIH inst.indPreds inst.ihOf) inst.lhs,
    insert ((inst.ihOf r.headPred).applyTerms r.headArgs) inst.rhs⟩
 
 /-- The finite set of all premises (minor premises plus major premise) of an instance of `(ind)`. -/
-def IndRuleInstance.premises (inst : IndRuleInstance) : Finset FOIDSequent :=
+@[expose] def IndRuleInstance.premises (inst : IndRuleInstance) : Finset FOIDSequent :=
   insert inst.majorPremise
     ((inst.defn.filter fun r ↦ r.headPred ∈ inst.indPreds).image inst.minorPremise)
 
-@[simp]
-theorem IndRuleInstance.majorPremise_mem_premises (inst : IndRuleInstance) :
-    inst.majorPremise ∈ inst.premises :=
-  Finset.mem_insert_self _ _
+@[simp] theorem IndRuleInstance.majorPremise_mem_premises (inst : IndRuleInstance) :
+    inst.majorPremise ∈ inst.premises := Finset.mem_insert_self inst.majorPremise _
 
 /-- Inductive provability in the finitary sequent calculus $\mathrm{SC}_{\mathrm{FO(ID)}}$
 (`app-relation.tex` lines 4–23): finite derivation trees generated by the rules of
 $\mathrm{SC}_{\mathrm{FO}}$, `(def R)`, and the induction rule `(ind)`. -/
 inductive FinitaryProves : FOIDSequent → Prop
   | step (app : RuleApp) (hR : app.rule ≠ .caseL)
-      (hprems : ∀ (tag : PremTag) (S' : FOIDSequent),
-        app.premSequent tag = some S' → FinitaryProves S') :
+      (hprems : ∀ tag S', app.premSequent tag = some S' → FinitaryProves S') :
       FinitaryProves app.conclusion
-  | ind (inst : IndRuleInstance)
-      (hprems : ∀ S' ∈ inst.premises, FinitaryProves S') :
+  | ind (inst : IndRuleInstance) (hprems : ∀ S' ∈ inst.premises, FinitaryProves S') :
       FinitaryProves inst.conclusion
 
 /-- A sequent $\mathcal{S}$ is provable in $\mathrm{SC}_{\mathrm{FO(ID)}}$ (an
 $\mathrm{SC}_{\mathrm{FO(ID)}}$-theorem) if it has a finitary proof in
 $\mathrm{SC}_{\mathrm{FO(ID)}}$ (`relation-finitary-cyclic.tex` line 12). -/
-def FOIDSequent.IsFinitaryProvable (S : FOIDSequent) : Prop :=
-  FinitaryProves S
+@[expose] def FOIDSequent.IsFinitaryProvable (S : FOIDSequent) : Prop := FinitaryProves S
 
-@[simp]
-theorem FOIDSequent.isFinitaryProvable_iff (S : FOIDSequent) :
-    S.IsFinitaryProvable ↔ FinitaryProves S := Iff.rfl
+@[simp] theorem FOIDSequent.isFinitaryProvable_iff (S : FOIDSequent) :
+    S.IsFinitaryProvable ↔ FinitaryProves S := by rfl
 
 end Papers.arxiv_2609_26337

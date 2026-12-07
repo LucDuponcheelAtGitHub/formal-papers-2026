@@ -35,7 +35,7 @@ embeddings between the four systems.
 
 ## Source correspondence
 
-- `ATrans.tex` (`arXiv:2605.20452v1`, Section 2.1, Remark 2.4,
+- `ATrans.tex` (`arXiv:2605.20452v3`, Section 2.1, Remark 2.4,
   Definition 2.7).
 
 ## Formalization Notes

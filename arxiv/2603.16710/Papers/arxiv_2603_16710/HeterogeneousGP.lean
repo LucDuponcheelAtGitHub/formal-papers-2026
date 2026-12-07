@@ -51,7 +51,7 @@ Continuous Approximation Models via Geometric Programming* (`arXiv:2603.16710v1`
 None.
 -/
 
-@[expose] public section
+public section
 
 open scoped Topology
 
@@ -88,7 +88,7 @@ inductive HetTermIdx (N : ℕ) : Type
   deriving DecidableEq
 
 /-- Equivalence between the 17-block sum type and `HetTermIdx N`. -/
-def hetTermIdxEquiv (N : ℕ) :
+@[expose] def hetTermIdxEquiv (N : ℕ) :
     ((((((((((((((((Fin N ⊕ Fin N) ⊕ (Fin N × Fin N)) ⊕ Fin N) ⊕ Fin N) ⊕ Fin N) ⊕ Fin N) ⊕
       (Fin N × Fin N)) ⊕ (Fin N × Fin N)) ⊕ Fin N) ⊕ Fin N) ⊕ Fin N) ⊕ Fin N) ⊕ Unit) ⊕
       Fin N) ⊕ Fin N) ⊕ Unit) ≃ HetTermIdx N where
@@ -156,7 +156,7 @@ noncomputable instance HetTermIdx.instFintype (N : ℕ) : Fintype (HetTermIdx N)
 
 /-- Coefficients of the candidate monomial terms in the `N × N` cell-discretized heterogeneous
 total system cost `Z = Z_A / \mu + Z_P`. -/
-noncomputable def hetnetTermCoeff {N : ℕ} (p : TransitParams) (g : DiscreteHetGrid N) :
+@[expose] noncomputable def hetnetTermCoeff {N : ℕ} (p : TransitParams) (g : DiscreteHetGrid N) :
     HetTermIdx N → ℝ
   | .lineEW _ => 2 * p.unitLineCost * (N : ℝ) * g.cellWidth ^ 2 / p.vot
   | .lineNS _ => 2 * p.unitLineCost * (N : ℝ) * g.cellWidth ^ 2 / p.vot
@@ -177,7 +177,7 @@ noncomputable def hetnetTermCoeff {N : ℕ} (p : TransitParams) (g : DiscreteHet
   | .transfer => p.transferPenalty * g.totalTr
 
 /-- Exponent vectors in `Fin 4 × Fin N → ℝ` for the candidate monomial terms of `hetnetGP`. -/
-noncomputable def hetnetTermExp {N : ℕ} : HetTermIdx N → Fin 4 × Fin N → ℝ
+@[expose] noncomputable def hetnetTermExp {N : ℕ} : HetTermIdx N → Fin 4 × Fin N → ℝ
   | .lineEW n' => Pi.single (0, n') 1
   | .lineNS n => Pi.single (1, n) 1
   | .stop n' n => Pi.single (0, n') 1 + Pi.single (1, n) 1
@@ -248,20 +248,20 @@ private theorem prod_rpow_add {ι : Type*} [Fintype ι] {x : ι → ℝ} (hx : �
 
 /-- Normalized capacity constraint coefficients `\lambda_{fl}^{EW}(y_{n'}) / C` (`(0, n')`) and
 `\lambda_{fl}^{NS}(x_n) / C` (`(1, n)`). -/
-noncomputable def hetnetCapCoeff {N : ℕ} (p : TransitParams) (g : DiscreteHetGrid N) :
+@[expose] noncomputable def hetnetCapCoeff {N : ℕ} (p : TransitParams) (g : DiscreteHetGrid N) :
     Fin 2 × Fin N → ℝ
   | (0, n') => g.peakFlEW n' / p.vehCapacity
   | (1, n) => g.peakFlNS n / p.vehCapacity
 
 /-- Exponent vectors for the normalized capacity constraints of `hetnetGP`. -/
-noncomputable def hetnetCapExp {N : ℕ} : Fin 2 × Fin N → Fin 4 × Fin N → ℝ
+@[expose] noncomputable def hetnetCapExp {N : ℕ} : Fin 2 × Fin N → Fin 4 × Fin N → ℝ
   | (0, n') => Pi.single (0, n') (-1) + Pi.single (2, n') 1
   | (1, n) => Pi.single (1, n) (-1) + Pi.single (3, n) 1
 
 /-- Standard-form geometric program for the `N × N`
 cell-discretized heterogeneous transit network design problem over `4 N` decision variables
 (`Fin 4 × Fin N`) and active normalized capacity constraints. -/
-noncomputable def hetnetGP {N : ℕ} (p : TransitParams) (g : DiscreteHetGrid N) :
+@[expose] noncomputable def hetnetGP {N : ℕ} (p : TransitParams) (g : DiscreteHetGrid N) :
     GeometricProgram (Fin 4 × Fin N) {t : HetTermIdx N // 0 < hetnetTermCoeff p g t}
       Empty {u : Fin 2 × Fin N // 0 < hetnetCapCoeff p g u} (fun _ ↦ Unit) where
   obj := nonnegPosynomial (hetnetTermCoeff p g) hetnetTermExp
@@ -562,7 +562,7 @@ section BenchmarkWitness
 
 /-- Asymmetric spatially varying demand field on `[0, 10]^2` with higher core density in
 `x < 5` / `y < 5` and distinct east/west vs north/south on-board fluxes. -/
-noncomputable def asymmetricBenchmarkDemand : DemandField where
+@[expose] noncomputable def asymmetricBenchmarkDemand : DemandField where
   bo _ xy := if xy.1 < 5 ∧ xy.2 < 5 then 200 else 80
   al _ xy := if xy.1 < 5 ∧ xy.2 < 5 then 180 else 70
   fl
@@ -595,7 +595,7 @@ noncomputable def asymmetricBenchmarkDemand : DemandField where
 
 /-- Spatially asymmetric `N = 2` heterogeneous transit policy tailored to
 `asymmetricBenchmarkDemand` on `[0, 10]^2` with `\Delta = 5` km. -/
-noncomputable def benchmarkDiscreteHetPolicy : DiscreteHetPolicy 2 where
+@[expose] noncomputable def benchmarkDiscreteHetPolicy : DiscreteHetPolicy 2 where
   deltaEW := ![3, 2]
   deltaNS := ![5 / 2, 3 / 2]
   hEW := ![1 / 12, 1 / 8]

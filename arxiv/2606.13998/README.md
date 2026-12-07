@@ -1,5 +1,7 @@
 # Formalization of *Analytic First Derivatives of SIDER Interpolation* (`arXiv:2606.13998`)
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 This directory contains a Lean 4 formalization of Shingyu Leung's preprint
 *Analytic First Derivatives of SIDER Interpolation* (`arXiv:2606.13998`), verified in Lean with
 standard axioms (`propext`, `Classical.choice`, `Quot.sound`).
@@ -21,8 +23,8 @@ and non-degenerate physical interval lengths `T₀ ≠ Tₙ`).
 - **Title**: Analytic First Derivatives of SIDER Interpolation
 - **Author**: Shingyu Leung (Department of Mathematics, Hong Kong University of Science and
   Technology)
-- **Source**: [https://arxiv.org/abs/2606.13998v2](https://arxiv.org/abs/2606.13998v2)
-  (`arXiv:2606.13998v2`, submitted 2026-06-12, updated 2026-06-15)
+- **Source**: [https://arxiv.org/abs/2606.13998v1](https://arxiv.org/abs/2606.13998v1)
+  (`arXiv:2606.13998v1`, submitted 2026-06-12, updated 2026-06-15)
 - **Copyright**: Copyright © 2026 Shingyu Leung (retained under the Creative Commons license)
 - **Source License**: Creative Commons Attribution 4.0 International (CC BY 4.0) —
   [https://creativecommons.org/licenses/by/4.0/](https://creativecommons.org/licenses/by/4.0/)

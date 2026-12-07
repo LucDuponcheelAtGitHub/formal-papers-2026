@@ -56,7 +56,7 @@ the physical PDEs.
 See `Papers/arxiv_2610_22189/README.md` (`## Formalization Notes`).
 -/
 
-@[expose] public section
+public section
 
 noncomputable section
 
@@ -71,11 +71,11 @@ namespace WellboreGeometry
 variable (G : WellboreGeometry)
 
 /-- Hydraulic characteristic impedance `Z_f = √(β ρ) > 0`. -/
-def Zf : ℝ := Real.sqrt (G.β * G.ρ)
+@[expose] def Zf : ℝ := Real.sqrt (G.β * G.ρ)
 
 /-- Structural drillstring characteristic impedance `Z_s = √(E ρ_s) > 0`.
 -/
-def Zs : ℝ := Real.sqrt (G.E * G.ρs)
+@[expose] def Zs : ℝ := Real.sqrt (G.E * G.ρs)
 
 /-- Strict positivity of hydraulic impedance `Z_f`. -/
 theorem hZf_pos : 0 < G.Zf := Real.sqrt_pos.mpr (mul_pos G.hβ G.hρ)
@@ -85,7 +85,7 @@ theorem hZs_pos : 0 < G.Zs := Real.sqrt_pos.mpr (mul_pos G.hE G.hρs)
 
 /-- Positive transport wave speeds `[c_p, c_a, c_b, c_s]` on the rescaled unit interval `[0, 1]`
 (Eq. (32), line 537). -/
-def waveSpeed : Fin 4 → ℝ
+@[expose] def waveSpeed : Fin 4 → ℝ
   | 0 => Real.sqrt (G.β / G.ρ) / G.Ls
   | 1 => Real.sqrt (G.β / G.ρ) / G.Ls
   | 2 => Real.sqrt (G.β / G.ρ) / G.Lb
@@ -101,14 +101,14 @@ theorem waveSpeed_pos (i : Fin 4) : 0 < G.waveSpeed i := by
 
 /-- Positive-definite `4 × 4` diagonal wave-speed matrix `Λ_0 = diag(c_p, c_a, c_b, c_s)`
 (Eq. (31), line 529). -/
-def lambda0Matrix : Matrix (Fin 4) (Fin 4) ℝ := Matrix.diagonal G.waveSpeed
+@[expose] def lambda0Matrix : Matrix (Fin 4) (Fin 4) ℝ := Matrix.diagonal G.waveSpeed
 
 /-- Signed `8 × 8` characteristic entries `[λ_1, λ_2, λ_3, λ_4, -λ_1, -λ_2, -λ_3, -λ_4]`. -/
-def lambdaDiag : Fin 8 → ℝ := fun m ↦
+@[expose] def lambdaDiag : Fin 8 → ℝ := fun m ↦
   if h : m.1 < 4 then G.waveSpeed ⟨m.1, h⟩ else -G.waveSpeed ⟨m.1 - 4, by omega⟩
 
 /-- Full `8 × 8` diagonal transport matrix `Λ = diag(Λ_0, -Λ_0)` (Eq. (31), line 528). -/
-def lambdaMatrix : Matrix (Fin 8) (Fin 8) ℝ := Matrix.diagonal G.lambdaDiag
+@[expose] def lambdaMatrix : Matrix (Fin 8) (Fin 8) ℝ := Matrix.diagonal G.lambdaDiag
 
 /-- `Λ_0` is strictly positive definite (`Λ_0 ≻ 0`). -/
 theorem posDef_lambda0Matrix : G.lambda0Matrix.PosDef :=
@@ -131,7 +131,7 @@ theorem det_lambdaMatrix_ne_zero : G.lambdaMatrix.det ≠ 0 := by
 
 /-- `2 × 2` hydraulic Riemann matrix `R_k(z) = [[A_k / Z_f, 1], [-A_k / Z_f, 1]]`
 (Eq. (27a), line 492). -/
-def RkMatrix (Ak : ℝ) : Matrix (Fin 2) (Fin 2) ℝ :=
+@[expose] def RkMatrix (Ak : ℝ) : Matrix (Fin 2) (Fin 2) ℝ :=
   Matrix.of fun r c ↦
     match r, c with
     | 0, 0 => Ak / G.Zf
@@ -141,7 +141,7 @@ def RkMatrix (Ak : ℝ) : Matrix (Fin 2) (Fin 2) ℝ :=
 
 /-- Inverse `2 × 2` hydraulic Riemann matrix `L_k(z) = (1/2) [[Z_f / A_k, -Z_f / A_k], [1, 1]]`
 (Eq. (28a), line 499). -/
-def LkMatrix (Ak : ℝ) : Matrix (Fin 2) (Fin 2) ℝ :=
+@[expose] def LkMatrix (Ak : ℝ) : Matrix (Fin 2) (Fin 2) ℝ :=
   Matrix.of fun r c ↦
     match r, c with
     | 0, 0 => G.Zf / (2 * Ak)
@@ -151,7 +151,7 @@ def LkMatrix (Ak : ℝ) : Matrix (Fin 2) (Fin 2) ℝ :=
 
 /-- `2 × 2` structural Riemann matrix `R_s = [[-1 / Z_s, 1], [1 / Z_s, 1]]`.
 -/
-def RsMatrix : Matrix (Fin 2) (Fin 2) ℝ :=
+@[expose] def RsMatrix : Matrix (Fin 2) (Fin 2) ℝ :=
   Matrix.of fun r c ↦
     match r, c with
     | 0, 0 => -(1 / G.Zs)
@@ -160,7 +160,7 @@ def RsMatrix : Matrix (Fin 2) (Fin 2) ℝ :=
     | 1, 1 => 1
 
 /-- Inverse `2 × 2` structural Riemann matrix `L_s = (1/2) [[-Z_s, Z_s], [1, 1]]`. -/
-def LsMatrix : Matrix (Fin 2) (Fin 2) ℝ :=
+@[expose] def LsMatrix : Matrix (Fin 2) (Fin 2) ℝ :=
   Matrix.of fun r c ↦
     match r, c with
     | 0, 0 => -(G.Zs / 2)
@@ -207,7 +207,7 @@ theorem LsMatrix_mul_RsMatrix : G.LsMatrix * G.RsMatrix = 1 := by
 /-- Assembled `8 × 8` forward Riemann matrix `R(z)` mapping
 `u = [p_p, q_p, p_a, q_a, p_b, q_b, σ, v]^T` to
 `w = [w_p^+, w_a^+, w_b^+, w_s^+, w_p^-, w_a^-, w_b^-, w_s^-]^T` (Eq. (29a), line 509). -/
-def RMatrix (z : ℝ) : Matrix (Fin 8) (Fin 8) ℝ :=
+@[expose] def RMatrix (z : ℝ) : Matrix (Fin 8) (Fin 8) ℝ :=
   Matrix.of fun r c ↦
     match r, c with
     | 0, 0 => G.Ap z / G.Zf     | 0, 1 => 1
@@ -222,7 +222,7 @@ def RMatrix (z : ℝ) : Matrix (Fin 8) (Fin 8) ℝ :=
 
 /-- Assembled `8 × 8` inverse Riemann matrix `L(z) = R(z)^{-1}` mapping `w` back to physical
 variables `u = L(z) w` (Eq. (29b), line 514). -/
-def LMatrix (z : ℝ) : Matrix (Fin 8) (Fin 8) ℝ :=
+@[expose] def LMatrix (z : ℝ) : Matrix (Fin 8) (Fin 8) ℝ :=
   Matrix.of fun r c ↦
     match r, c with
     | 0, 0 => G.Zf / (2 * G.Ap z) | 0, 4 => -(G.Zf / (2 * G.Ap z))
@@ -329,7 +329,7 @@ theorem LMatrix_mul_RMatrix {z : ℝ} (hz : z ∈ Icc (0 : ℝ) 1) :
   rw [← mulVec_mulVec, G.LMatrix_mulVec_RMatrix hz, one_mulVec]
 
 /-- Bundled linear equivalence `u ↦ R(z) u` with inverse `w ↦ L(z) w` for `z ∈ [0, 1]`. -/
-def riemannEquiv (z : ℝ) (hz : z ∈ Icc (0 : ℝ) 1) : (Fin 8 → ℝ) ≃ₗ[ℝ] (Fin 8 → ℝ) where
+@[expose] def riemannEquiv (z : ℝ) (hz : z ∈ Icc (0 : ℝ) 1) : (Fin 8 → ℝ) ≃ₗ[ℝ] (Fin 8 → ℝ) where
   toFun := (G.RMatrix z).mulVecLin
   map_add' := map_add _
   map_smul' := map_smul _
@@ -342,13 +342,13 @@ end WellboreGeometry
 /-! ### 3. Characteristic projections, Euclidean pairs, and velocity gain `C_v = 1 / √2` -/
 
 /-- Positive-speed characteristic vector `w^+ = [w_1^+, w_2^+, w_3^+, w_4^+]^T`. -/
-def wPos (w : Fin 8 → ℝ) : Fin 4 → ℝ := fun i ↦ w ⟨i.1, by omega⟩
+@[expose] def wPos (w : Fin 8 → ℝ) : Fin 4 → ℝ := fun i ↦ w ⟨i.1, by omega⟩
 
 /-- Negative-speed characteristic vector `w^- = [w_1^-, w_2^-, w_3^-, w_4^-]^T`. -/
-def wNeg (w : Fin 8 → ℝ) : Fin 4 → ℝ := fun i ↦ w ⟨i.1 + 4, by omega⟩
+@[expose] def wNeg (w : Fin 8 → ℝ) : Fin 4 → ℝ := fun i ↦ w ⟨i.1 + 4, by omega⟩
 
 /-- `2`-vector `w_i = [w_i^+, w_i^-]^T ∈ ℓ^2(ℝ^2)` of the `i`-th hyperbolic subsystem. -/
-def riemannPair (w : Fin 8 → ℝ) (i : Fin 4) : EuclideanSpace ℝ (Fin 2) :=
+@[expose] def riemannPair (w : Fin 8 → ℝ) (i : Fin 4) : EuclideanSpace ℝ (Fin 2) :=
   (WithLp.equiv 2 (Fin 2 → ℝ)).symm ![wPos w i, wNeg w i]
 
 @[simp]
@@ -366,7 +366,7 @@ theorem norm_riemannPair_sq (w : Fin 8 → ℝ) (i : Fin 4) :
   simp [Real.norm_eq_abs, sq_abs]
 
 /-- Structural velocity-to-Riemann gain constant `C_v = 1 / √2` (Section 3.2.2, line 665). -/
-def riemannVelCoeff : ℝ := 1 / Real.sqrt 2
+@[expose] def riemannVelCoeff : ℝ := 1 / Real.sqrt 2
 
 /-- Pointwise bound `|v| = |(w_4^+ + w_4^-) / 2| ≤ C_v ‖w_4‖_{ℓ^2(ℝ^2)}` with `C_v = 1 / √2`
 used in Eq. (45) (, line 659). -/
@@ -387,7 +387,7 @@ theorem abs_vel_le_riemannVelCoeff_mul_norm (G : WellboreGeometry) (z : ℝ) (w 
 /-- Distributed FrBD ODE source `F(X, w, z)` in Riemann coordinates
 (Eqs. (33a)–(33c), lines 542–548), obtained by substituting `v = (w_4^+ + w_4^-) / 2` into
 `KelvinVoigtRheology.odeRHS`. -/
-def frbdRiemannSource {n₁ n₂ : ℕ} (R : KelvinVoigtRheology n₁ n₂)
+@[expose] def frbdRiemannSource {n₁ n₂ : ℕ} (R : KelvinVoigtRheology n₁ n₂)
     (X : FrBDIdx n₁ n₂ → ℝ) (w : Fin 8 → ℝ) (z : ℝ) : FrBDIdx n₁ n₂ → ℝ :=
   R.odeRHS X ((w 3 + w 7) / 2) z
 
@@ -398,7 +398,7 @@ variable (G : WellboreGeometry)
 /-- PDE source `G(X, w, z) = [G^+; G^-] ∈ ℝ^8` in Riemann coordinates
 (Eqs. (34a)–(34d), lines 553–556). Note that `G_i^+ = G_i^-` for each subsystem
 `i ∈ {0, 1, 2, 3}`. -/
-def pdeRiemannSource {n₁ n₂ : ℕ} (Dp Da Db : ℝ → ℝ → ℝ)
+@[expose] def pdeRiemannSource {n₁ n₂ : ℕ} (Dp Da Db : ℝ → ℝ → ℝ)
     (X : FrBDIdx n₁ n₂ → ℝ) (w : Fin 8 → ℝ) (z : ℝ) : Fin 8 → ℝ :=
   let u := G.LMatrix z *ᵥ w
   let g1 := G.sourcePipe Dp u z +
@@ -412,7 +412,7 @@ def pdeRiemannSource {n₁ n₂ : ℕ} (Dp Da Db : ℝ → ℝ → ℝ)
 
 /-- Non-geometric PDE source `g_i(X, w, z) = [f_k, f_k]^T ∈ ℓ^2(ℝ^2)` of Eqs. (47a)–(47d)
 (lines 672–676). -/
-def pdeBaseSource {n₁ n₂ : ℕ} (Dp Da Db : ℝ → ℝ → ℝ)
+@[expose] def pdeBaseSource {n₁ n₂ : ℕ} (Dp Da Db : ℝ → ℝ → ℝ)
     (X : FrBDIdx n₁ n₂ → ℝ) (w : Fin 8 → ℝ) (z : ℝ) (i : Fin 4) : EuclideanSpace ℝ (Fin 2) :=
   let u := G.LMatrix z *ᵥ w
   let fk : ℝ :=
@@ -450,12 +450,15 @@ theorem pdeRiemannSource_eq_pdeBaseSource_of_const_areas {n₁ n₂ : ℕ} (Dp D
 
 /-- Classical pointwise satisfaction of the hyperbolic PDE subsystem in Riemann variables
 `∂_t w + Λ ∂_z w = G(X, w, z)` on `(0, 1) × (0, T)`. -/
-def IsClassicalRiemannPDESolution {n₁ n₂ : ℕ} (Dp Da Db : ℝ → ℝ → ℝ)
+@[expose] def IsClassicalRiemannPDESolution {n₁ n₂ : ℕ} (Dp Da Db : ℝ → ℝ → ℝ)
     (X : ℝ → ℝ → FrBDIdx n₁ n₂ → ℝ) (w : ℝ → ℝ → Fin 8 → ℝ) (T : ℝ) : Prop :=
-  ∀ z ∈ Ioo (0 : ℝ) 1, ∀ t ∈ Ioo (0 : ℝ) T, ∀ m : Fin 8,
-    HasDerivAt (fun s ↦ w z s m)
-      (-G.lambdaDiag m * deriv (fun ζ ↦ w ζ t m) z +
-        G.pdeRiemannSource Dp Da Db (X z t) (w z t) z m) t
+  ∀ z ∈ Ioo (0 : ℝ) 1, ∀ t ∈ Ioo (0 : ℝ) T,
+    (X z t (.inl ()) ≠ 0 → DifferentiableAt ℝ G.θp z) ∧
+    ∀ m : Fin 8,
+      DifferentiableAt ℝ (fun ζ ↦ w ζ t m) z ∧
+      HasDerivAt (fun s ↦ w z s m)
+        (-G.lambdaDiag m * deriv (fun ζ ↦ w ζ t m) z +
+          G.pdeRiemannSource Dp Da Db (X z t) (w z t) z m) t
 
 private theorem hasDerivAt_riemann_hydraulic
     {Ak : ℝ → ℝ} {Lk fk : ℝ} (p q : ℝ → ℝ → ℝ) {z t : ℝ} (sgn : ℝ)
@@ -548,18 +551,17 @@ private theorem hasDerivAt_riemann_structural
       -(deriv (fun ζ ↦ v ζ t) z * G.ρs) * hZs_sq -
       deriv (fun ζ ↦ sig ζ t) z * hρs_mul
 
-/-- Transforming any spatially differentiable classical physical solution `u` via `w = R(z) u`
-yields a classical solution of `∂_t w + Λ ∂_z w = G(X, w, z)`. -/
+/-- Transforming any classical physical solution `u` via `w = R(z) u` yields a classical
+solution of `∂_t w + Λ ∂_z w = G(X, w, z)`. -/
 theorem isClassicalRiemannPDESolution_of_isPhysicalPDESolution {n₁ n₂ : ℕ}
     (Dp Da Db : ℝ → ℝ → ℝ) (X : ℝ → ℝ → FrBDIdx n₁ n₂ → ℝ) (u : ℝ → ℝ → Fin 8 → ℝ) (T : ℝ)
-    (hdiff : ∀ z ∈ Ioo (0 : ℝ) 1, ∀ t ∈ Ioo (0 : ℝ) T, ∀ m : Fin 8,
-      DifferentiableAt ℝ (fun ζ ↦ u ζ t m) z)
     (hphys : G.IsPhysicalPDESolution Dp Da Db X u T) :
     G.IsClassicalRiemannPDESolution Dp Da Db X (fun z t ↦ G.RMatrix z *ᵥ u z t) T := by
-  intro z hz t ht m
+  intro z hz t ht
   have hzIcc : z ∈ Icc (0 : ℝ) 1 := Ioo_subset_Icc_self hz
   have hnhds : Icc (0 : ℝ) 1 ∈ nhds z := Icc_mem_nhds hz.1 hz.2
-  obtain ⟨hp0, hq0, hp2, hq2, hp4, hq4, hσ, hv⟩ := hphys z hz t ht
+  obtain ⟨hdiff, hθdiff, hp0, hq0, hp2, hq2, hp4, hq4, hσ, hv⟩ := hphys z hz t ht
+  refine ⟨hθdiff, fun m ↦ ?_⟩
   have hL : G.LMatrix z *ᵥ (G.RMatrix z *ᵥ u z t) = u z t :=
     G.LMatrix_mulVec_RMatrix hzIcc (u z t)
   have hAp_diff : DifferentiableAt ℝ G.Ap z :=
@@ -583,12 +585,14 @@ theorem isClassicalRiemannPDESolution_of_isPhysicalPDESolution {n₁ n₂ : ℕ}
         fun ζ ↦ 1 * (G.Ap ζ / G.Zf) * u ζ t 0 + u ζ t 1 :=
       funext fun ζ ↦ by rw [(hR_z ζ).1, one_mul]
     have hmain := G.hasDerivAt_riemann_hydraulic (fun ζ s ↦ u ζ s 0) (fun ζ s ↦ u ζ s 1) 1
-      G.hLs (G.hAp_pos hzIcc) hAp_diff (hdiff z hz t ht 0) (hdiff z hz t ht 1) hp0 hq0 (Or.inl rfl)
+      G.hLs (G.hAp_pos hzIcc) hAp_diff (hdiff 0) (hdiff 1) hp0 hq0 (Or.inl rfl)
     rw [← hfun_t, ← hfun_z] at hmain
-    refine hmain.congr_deriv ?_
-    simp only [lambdaDiag, show (0 : ℕ) < 4 by omega, ↓reduceDIte, waveSpeed, pdeRiemannSource,
-      hL, hAp_dw, hRz0, hRz4, one_mul]
-    dsimp; ring
+    refine ⟨?_, hmain.congr_deriv ?_⟩
+    · refine (by rw [hfun_z]; exact (((hAp_diff.div_const G.Zf).const_mul 1).mul
+        (hdiff 0)).add (hdiff 1) : DifferentiableAt ℝ (fun ζ ↦ (G.RMatrix ζ *ᵥ u ζ t) 0) z)
+    · simp only [lambdaDiag, show (0 : ℕ) < 4 by omega, ↓reduceDIte, waveSpeed, pdeRiemannSource,
+        hL, hAp_dw, hRz0, hRz4, one_mul]
+      dsimp; ring
   · -- m = 1 (w_a^+)
     have hfun_t : (fun s ↦ (G.RMatrix z *ᵥ u z s) 1) =
         fun s ↦ 1 * (G.Aa z / G.Zf) * u z s 2 + u z s 3 :=
@@ -597,13 +601,14 @@ theorem isClassicalRiemannPDESolution_of_isPhysicalPDESolution {n₁ n₂ : ℕ}
         fun ζ ↦ 1 * (G.Aa ζ / G.Zf) * u ζ t 2 + u ζ t 3 :=
       funext fun ζ ↦ by rw [(hR_z ζ).2.1, one_mul]
     have hmain := G.hasDerivAt_riemann_hydraulic (fun ζ s ↦ u ζ s 2) (fun ζ s ↦ u ζ s 3) 1
-      G.hLs (G.hAa_pos z hzIcc) hAa_diff (hdiff z hz t ht 2) (hdiff z hz t ht 3) hp2 hq2
-      (Or.inl rfl)
+      G.hLs (G.hAa_pos z hzIcc) hAa_diff (hdiff 2) (hdiff 3) hp2 hq2 (Or.inl rfl)
     rw [← hfun_t, ← hfun_z] at hmain
-    refine hmain.congr_deriv ?_
-    simp only [lambdaDiag, show (1 : ℕ) < 4 by omega, ↓reduceDIte, waveSpeed, pdeRiemannSource,
-      hL, hAa_dw, hRz1, hRz5, one_mul]
-    dsimp; ring
+    refine ⟨?_, hmain.congr_deriv ?_⟩
+    · refine (by rw [hfun_z]; exact (((hAa_diff.div_const G.Zf).const_mul 1).mul
+        (hdiff 2)).add (hdiff 3) : DifferentiableAt ℝ (fun ζ ↦ (G.RMatrix ζ *ᵥ u ζ t) 1) z)
+    · simp only [lambdaDiag, show (1 : ℕ) < 4 by omega, ↓reduceDIte, waveSpeed, pdeRiemannSource,
+        hL, hAa_dw, hRz1, hRz5, one_mul]
+      dsimp; ring
   · -- m = 2 (w_b^+)
     have hfun_t : (fun s ↦ (G.RMatrix z *ᵥ u z s) 2) =
         fun s ↦ 1 * (G.Ab z / G.Zf) * u z s 4 + u z s 5 :=
@@ -612,13 +617,14 @@ theorem isClassicalRiemannPDESolution_of_isPhysicalPDESolution {n₁ n₂ : ℕ}
         fun ζ ↦ 1 * (G.Ab ζ / G.Zf) * u ζ t 4 + u ζ t 5 :=
       funext fun ζ ↦ by rw [(hR_z ζ).2.2.1, one_mul]
     have hmain := G.hasDerivAt_riemann_hydraulic (fun ζ s ↦ u ζ s 4) (fun ζ s ↦ u ζ s 5) 1
-      G.hLb (G.hAb_pos z hzIcc) hAb_diff (hdiff z hz t ht 4) (hdiff z hz t ht 5) hp4 hq4
-      (Or.inl rfl)
+      G.hLb (G.hAb_pos z hzIcc) hAb_diff (hdiff 4) (hdiff 5) hp4 hq4 (Or.inl rfl)
     rw [← hfun_t, ← hfun_z] at hmain
-    refine hmain.congr_deriv ?_
-    simp only [lambdaDiag, show (2 : ℕ) < 4 by omega, ↓reduceDIte, waveSpeed, pdeRiemannSource,
-      hL, hAb_dw, hRz2, hRz6, one_mul]
-    dsimp; ring
+    refine ⟨?_, hmain.congr_deriv ?_⟩
+    · refine (by rw [hfun_z]; exact (((hAb_diff.div_const G.Zf).const_mul 1).mul
+        (hdiff 4)).add (hdiff 5) : DifferentiableAt ℝ (fun ζ ↦ (G.RMatrix ζ *ᵥ u ζ t) 2) z)
+    · simp only [lambdaDiag, show (2 : ℕ) < 4 by omega, ↓reduceDIte, waveSpeed, pdeRiemannSource,
+        hL, hAb_dw, hRz2, hRz6, one_mul]
+      dsimp; ring
   · -- m = 3 (w_s^+)
     have hfun_t : (fun s ↦ (G.RMatrix z *ᵥ u z s) 3) =
         fun s ↦ -(1 / G.Zs) * u z s 6 + u z s 7 :=
@@ -627,12 +633,14 @@ theorem isClassicalRiemannPDESolution_of_isPhysicalPDESolution {n₁ n₂ : ℕ}
         fun ζ ↦ -(1 / G.Zs) * u ζ t 6 + u ζ t 7 :=
       funext fun ζ ↦ (hR_z ζ).2.2.2.1
     have hmain := G.hasDerivAt_riemann_structural (fun ζ s ↦ u ζ s 6) (fun ζ s ↦ u ζ s 7) 1
-      (hdiff z hz t ht 6) (hdiff z hz t ht 7) hσ hv (Or.inl rfl)
+      (hdiff 6) (hdiff 7) hσ hv (Or.inl rfl)
     rw [← hfun_t, ← hfun_z] at hmain
-    refine hmain.congr_deriv ?_
-    simp only [lambdaDiag, show (3 : ℕ) < 4 by omega, ↓reduceDIte, waveSpeed, pdeRiemannSource,
-      hL, one_mul]
-    dsimp
+    refine ⟨?_, hmain.congr_deriv ?_⟩
+    · refine (by rw [hfun_z]; exact ((hdiff 6).const_mul (-(1 / G.Zs))).add (hdiff 7) :
+        DifferentiableAt ℝ (fun ζ ↦ (G.RMatrix ζ *ᵥ u ζ t) 3) z)
+    · simp only [lambdaDiag, show (3 : ℕ) < 4 by omega, ↓reduceDIte, waveSpeed, pdeRiemannSource,
+        hL, one_mul]
+      dsimp
   · -- m = 4 (w_p^-)
     have hfun_t : (fun s ↦ (G.RMatrix z *ᵥ u z s) 4) =
         fun s ↦ (-1) * (G.Ap z / G.Zf) * u z s 0 + u z s 1 :=
@@ -641,13 +649,14 @@ theorem isClassicalRiemannPDESolution_of_isPhysicalPDESolution {n₁ n₂ : ℕ}
         fun ζ ↦ (-1) * (G.Ap ζ / G.Zf) * u ζ t 0 + u ζ t 1 :=
       funext fun ζ ↦ by rw [(hR_z ζ).2.2.2.2.1]; ring
     have hmain := G.hasDerivAt_riemann_hydraulic (fun ζ s ↦ u ζ s 0) (fun ζ s ↦ u ζ s 1) (-1)
-      G.hLs (G.hAp_pos hzIcc) hAp_diff (hdiff z hz t ht 0) (hdiff z hz t ht 1) hp0 hq0
-      (Or.inr rfl)
+      G.hLs (G.hAp_pos hzIcc) hAp_diff (hdiff 0) (hdiff 1) hp0 hq0 (Or.inr rfl)
     rw [← hfun_t, ← hfun_z] at hmain
-    refine hmain.congr_deriv ?_
-    simp only [lambdaDiag, show ¬((4 : ℕ) < 4) by omega, ↓reduceDIte, waveSpeed, pdeRiemannSource,
-      hL, hAp_dw, hRz0, hRz4]
-    dsimp; ring
+    refine ⟨?_, hmain.congr_deriv ?_⟩
+    · refine (by rw [hfun_z]; exact (((hAp_diff.div_const G.Zf).const_mul (-1)).mul
+        (hdiff 0)).add (hdiff 1) : DifferentiableAt ℝ (fun ζ ↦ (G.RMatrix ζ *ᵥ u ζ t) 4) z)
+    · simp only [lambdaDiag, show ¬((4 : ℕ) < 4) by omega, ↓reduceDIte, waveSpeed, pdeRiemannSource,
+        hL, hAp_dw, hRz0, hRz4]
+      dsimp; ring
   · -- m = 5 (w_a^-)
     have hfun_t : (fun s ↦ (G.RMatrix z *ᵥ u z s) 5) =
         fun s ↦ (-1) * (G.Aa z / G.Zf) * u z s 2 + u z s 3 :=
@@ -656,13 +665,14 @@ theorem isClassicalRiemannPDESolution_of_isPhysicalPDESolution {n₁ n₂ : ℕ}
         fun ζ ↦ (-1) * (G.Aa ζ / G.Zf) * u ζ t 2 + u ζ t 3 :=
       funext fun ζ ↦ by rw [(hR_z ζ).2.2.2.2.2.1]; ring
     have hmain := G.hasDerivAt_riemann_hydraulic (fun ζ s ↦ u ζ s 2) (fun ζ s ↦ u ζ s 3) (-1)
-      G.hLs (G.hAa_pos z hzIcc) hAa_diff (hdiff z hz t ht 2) (hdiff z hz t ht 3) hp2 hq2
-      (Or.inr rfl)
+      G.hLs (G.hAa_pos z hzIcc) hAa_diff (hdiff 2) (hdiff 3) hp2 hq2 (Or.inr rfl)
     rw [← hfun_t, ← hfun_z] at hmain
-    refine hmain.congr_deriv ?_
-    simp only [lambdaDiag, show ¬((5 : ℕ) < 4) by omega, ↓reduceDIte, waveSpeed, pdeRiemannSource,
-      hL, hAa_dw, hRz1, hRz5]
-    dsimp; ring
+    refine ⟨?_, hmain.congr_deriv ?_⟩
+    · refine (by rw [hfun_z]; exact (((hAa_diff.div_const G.Zf).const_mul (-1)).mul
+        (hdiff 2)).add (hdiff 3) : DifferentiableAt ℝ (fun ζ ↦ (G.RMatrix ζ *ᵥ u ζ t) 5) z)
+    · simp only [lambdaDiag, show ¬((5 : ℕ) < 4) by omega, ↓reduceDIte, waveSpeed, pdeRiemannSource,
+        hL, hAa_dw, hRz1, hRz5]
+      dsimp; ring
   · -- m = 6 (w_b^-)
     have hfun_t : (fun s ↦ (G.RMatrix z *ᵥ u z s) 6) =
         fun s ↦ (-1) * (G.Ab z / G.Zf) * u z s 4 + u z s 5 :=
@@ -671,13 +681,14 @@ theorem isClassicalRiemannPDESolution_of_isPhysicalPDESolution {n₁ n₂ : ℕ}
         fun ζ ↦ (-1) * (G.Ab ζ / G.Zf) * u ζ t 4 + u ζ t 5 :=
       funext fun ζ ↦ by rw [(hR_z ζ).2.2.2.2.2.2.1]; ring
     have hmain := G.hasDerivAt_riemann_hydraulic (fun ζ s ↦ u ζ s 4) (fun ζ s ↦ u ζ s 5) (-1)
-      G.hLb (G.hAb_pos z hzIcc) hAb_diff (hdiff z hz t ht 4) (hdiff z hz t ht 5) hp4 hq4
-      (Or.inr rfl)
+      G.hLb (G.hAb_pos z hzIcc) hAb_diff (hdiff 4) (hdiff 5) hp4 hq4 (Or.inr rfl)
     rw [← hfun_t, ← hfun_z] at hmain
-    refine hmain.congr_deriv ?_
-    simp only [lambdaDiag, show ¬((6 : ℕ) < 4) by omega, ↓reduceDIte, waveSpeed, pdeRiemannSource,
-      hL, hAb_dw, hRz2, hRz6]
-    dsimp; ring
+    refine ⟨?_, hmain.congr_deriv ?_⟩
+    · refine (by rw [hfun_z]; exact (((hAb_diff.div_const G.Zf).const_mul (-1)).mul
+        (hdiff 4)).add (hdiff 5) : DifferentiableAt ℝ (fun ζ ↦ (G.RMatrix ζ *ᵥ u ζ t) 6) z)
+    · simp only [lambdaDiag, show ¬((6 : ℕ) < 4) by omega, ↓reduceDIte, waveSpeed, pdeRiemannSource,
+        hL, hAb_dw, hRz2, hRz6]
+      dsimp; ring
   · -- m = 7 (w_s^-)
     have hfun_t : (fun s ↦ (G.RMatrix z *ᵥ u z s) 7) =
         fun s ↦ -((-1) / G.Zs) * u z s 6 + u z s 7 :=
@@ -686,12 +697,14 @@ theorem isClassicalRiemannPDESolution_of_isPhysicalPDESolution {n₁ n₂ : ℕ}
         fun ζ ↦ -((-1) / G.Zs) * u ζ t 6 + u ζ t 7 :=
       funext fun ζ ↦ by rw [(hR_z ζ).2.2.2.2.2.2.2]; ring
     have hmain := G.hasDerivAt_riemann_structural (fun ζ s ↦ u ζ s 6) (fun ζ s ↦ u ζ s 7) (-1)
-      (hdiff z hz t ht 6) (hdiff z hz t ht 7) hσ hv (Or.inr rfl)
+      (hdiff 6) (hdiff 7) hσ hv (Or.inr rfl)
     rw [← hfun_t, ← hfun_z] at hmain
-    refine hmain.congr_deriv ?_
-    simp only [lambdaDiag, show ¬((7 : ℕ) < 4) by omega, ↓reduceDIte, waveSpeed, pdeRiemannSource,
-      hL]
-    dsimp; ring
+    refine ⟨?_, hmain.congr_deriv ?_⟩
+    · refine (by rw [hfun_z]; exact ((hdiff 6).const_mul (-((-1) / G.Zs))).add (hdiff 7) :
+        DifferentiableAt ℝ (fun ζ ↦ (G.RMatrix ζ *ᵥ u ζ t) 7) z)
+    · simp only [lambdaDiag, show ¬((7 : ℕ) < 4) by omega, ↓reduceDIte, waveSpeed, pdeRiemannSource,
+        hL]
+      dsimp; ring
 
 end WellboreGeometry
 

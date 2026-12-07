@@ -59,18 +59,18 @@ Formalization of Sections 4.1–4.3 of `arXiv:2603.22336v1` under standard Lean 
 
 ## Source correspondence
 * `main_quantum.tex` (`arXiv:2603.22336v1`):
-  * `\label{subsec:affine_supports}`: `affineSupport_sub_self`, `affineSupport_card`,
+  * Section 4.1: `affineSupport_sub_self`, `affineSupport_card`,
     `affineSupport_corrects_uniform_iff`, `card_le_maxLinearCodeCard_of_isAffineSupport`,
     `maxLinearCodeCard_eq_sup_affine`
-  * `\label{subsec:strict_separation}` (`\label{thm:strict_separation}`):
+  * Section 4.2 (Theorem 4.2):
     `strict_dimensional_separation`
-  * `\label{subsec:nonlinear_constructions}`: `maxLinearCodeCard_zmod2_eight_three`,
+  * Section 4.3: `maxLinearCodeCard_zmod2_eight_three`,
     `julinCode8`, `julinCode8_corrects_phaseErrorFamily`,
     `maxLinearCodeCard_zmod2_sixteen_six`, `nordstromRobinson16`,
     `nordstromRobinson16_corrects_phaseErrorFamily`
 
 ## Formalization notes
-* In `\label{thm:strict_separation}` (`arXiv:2603.22336v1`), the statement quantifies over general
+* In Theorem 4.2 (`arXiv:2603.22336v1`), the statement quantifies over general
   `(n, d)` with `t = ⌊(d - 1) / 2⌋`, whereas the proof uses `d = 2 * t + 1` (odd `d`); for even
   `d = 2 * t + 2`, `t`-error phase correction requires distance `2 * t + 1 = d - 1` rather than
   `d` (for instance at `(q, n, d) = (3, 12, 10)` with `t = 4`, `B_3(12, 10) = 3 < 4 ≤ A_3(12, 10)`,

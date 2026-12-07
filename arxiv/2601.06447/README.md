@@ -1,12 +1,14 @@
 # Error Correction Methods Based on Two-Faced Processes (`arXiv:2601.06447v1`)
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 This directory contains a Lean 4 formalization of Boris Ryabko, *"Error correction methods based on two-faced processes"*, `arXiv:2601.06447v1`.
 
 **Notice on Refuted Claims and Repairs**: Two asymptotic claims in `arXiv:2601.06447v1` are **not holding as written** under the paper's hypotheses and have been formally disproved in Lean 4 under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`):
 1. Section III-A's claim that $BER(Code_{EC}) = \pi \, o(1)$ for all $\gamma \in (0, 1)$ is refuted on $\gamma \in [1/2, 1)$ (`Papers.arxiv_2601_06447.ec_ber_not_isLittleO_pi_of_ge_half`; it holds for $\gamma \in (0, 1/2)$, and $BER(Code_{EC}) \to 0$ holds for all $\gamma \in (0, 1)$).
 2. Section III-B's claim that $BER(Code_{BSC}) = \pi \, o(\pi)$ for $\gamma \in (0, 1)$ is refuted for all $\gamma \in (0, 1)$ (`Papers.arxiv_2601_06447.bsc_ber_not_isLittleO_sq`, and even $\neq o(\pi)$ via `Papers.arxiv_2601_06447.bsc_ber_not_isLittleO_pi`; $BER(Code_{BSC}) \to 0$ holds for $\gamma \in (0, 1/2)$).
 
-See [Refuted Key Results](#refuted-key-results) and `## Formalization Notes` for all refutations and amended statements (including Theorem 3 Eq. (14) and Section I-B Eq. (6)).
+See `## Formalization Notes` for all refutations and amended statements (including Theorem 3 Eq. (14) and Section I-B Eq. (6)).
 
 ## Formalization Notes
 
@@ -70,16 +72,17 @@ The notes below record mathematical discrepancies and refuted claims identified 
 - **Note**:
   1. **Reversed Bernoulli inequality and omitted factors (lines 368–370)**: For $r \in \mathbb{N}$ and $\epsilon \in [0, 1]$, Bernoulli's inequality runs in the opposite direction: $1 - r\epsilon \le (1 - \epsilon)^r$, i.e., $1 - (1 - \pi)^{2l+1} \le (2l + 1)\pi$. In addition, the display on lines 369–370 drops the trailing $l/n$, $/2$, and outer $(l + 1)$ factors from Eq. (11), all of which are retained unconditionally in `ec_ber_hoeffding_bound`.
   2. **Refutation of $BER(Code_{EC}) = \pi \, o(1)$ on $\gamma \in [1/2, 1)$ (lines 371–373)**:
-     - For $\gamma \in (0, 1/2)$, $(2l + 1)\pi = O(\pi^{1 - \gamma}) = o(1)$, so $BER(Code_{EC}) = \pi \, o(1)$ holds (`ec_ber_isLittleO_pi_of_lt_half`), and $BER(Code_{EC}) \to 0$ holds for all $\gamma \in (0, 1)$ (`ec_ber_tendsto_zero_of_lt_one`).
-     - **For $\gamma \in [1/2, 1)$, the claim $BER(Code_{EC}) = \pi \, o(1)$ is false.** Whenever two erasures occur in a window $[m - l, m]$ ($m \ge l$), the decoder falls into case iii) random coin flipping (`ecWindowIntact = false`), forcing coordinate error probability $1/2$ and a finite-block lower bound `ecBER_lower_bound`:
+     - On the sound range $\gamma \in (0, 1/2)$, $(2l + 1)\pi = O(\pi^{1 - \gamma}) = o(1)$, so $BER(Code_{EC}) = \pi \, o(1)$ holds (`Papers.arxiv_2601_06447.ec_ber_isLittleO_pi_of_lt_half`), and $BER(Code_{EC}) \to 0$ holds for all $\gamma \in (0, 1)$ (`Papers.arxiv_2601_06447.ec_ber_tendsto_zero_of_lt_one`).
+     - **For $\gamma \in [1/2, 1)$, the claim $BER(Code_{EC}) = \pi \, o(1)$ is false.** Whenever two erasures occur in a window $[m - l, m]$ ($m \ge l$), the decoder falls into case iii) random coin flipping (`ecWindowIntact = false`), forcing coordinate error probability $1/2$ and a finite-block lower bound `Papers.arxiv_2601_06447.ecBER_lower_bound`:
        $$
        \frac{n - l}{n} \cdot \frac{l(l + 1)}{4} \cdot \pi^2 (1 - \pi)^{l - 1} \le BER(Code_{EC}).
        $$
        Since $l(\pi)^2 \pi \sim \pi^{1 - 2\gamma}$ stays bounded away from $0$ for $\gamma \in [1/2, 1)$, `ecBER (l π) (n π) p π / π` does not converge to $0$ as $\pi \to 0^+$.
 - **Public Standard-Axioms Disproof & Non-Vacuity**:
   In `Papers/arxiv_2601_06447/ErasureChannelAsymptotics.lean`:
-  - `ec_ber_not_isLittleO_pi_of_ge_half` proves $\neg\,\mathrm{Tendsto}(\pi \mapsto \mathrm{ecBER}\,(l\,\pi)\,(n\,\pi)\,p\,\pi / \pi,\, \mathcal{N}_{>0}(0),\, \mathcal{N}(0))$ under all standing and local hypotheses ($p \in (1/2, 1]$, $\gamma \in [1/2, 1)$, $l(\pi) = \lfloor \pi^{-\gamma} \rfloor$, $n(\pi) \ge 1/\pi$).
-  - `ec_ber_not_isLittleO_pi_of_ge_half_nonvacuous` exhibits an explicit non-vacuity witness at $p = 3/4$, $\gamma = 1/2$, $l(\pi) = \lfloor \pi^{-1/2} \rfloor$, $n(\pi) = \lceil 1/\pi \rceil$.
+  - `Papers.arxiv_2601_06447.ec_ber_not_isLittleO_pi_of_ge_half` proves $\neg\,\mathrm{Tendsto}(\pi \mapsto \mathrm{ecBER}\,(l\,\pi)\,(n\,\pi)\,p\,\pi / \pi,\, \mathcal{N}_{>0}(0),\, \mathcal{N}(0))$ under all standing and local hypotheses ($p \in (1/2, 1]$, $\gamma \in [1/2, 1)$, $l(\pi) = \lfloor \pi^{-\gamma} \rfloor$, $n(\pi) \ge 1/\pi$).
+  - `Papers.arxiv_2601_06447.ec_ber_not_isLittleO_pi_of_ge_half_nonvacuous` exhibits an explicit standing-hypothesis non-vacuity witness at $p = 3/4$, $\gamma = 1/2$, $l(\pi) = \lfloor \pi^{-1/2} \rfloor$, $n(\pi) = \lceil 1/\pi \rceil$.
+- **Downstream results not formalized**: No unconditional theorem claiming $BER(Code_{EC}) / \pi \to 0$ on $\gamma \in [1/2, 1)$ is formalized (no further formal theorems in the paper depend on Section III-A lines 371–373).
 
 ---
 
@@ -115,14 +118,15 @@ The notes below record mathematical discrepancies and refuted claims identified 
 - **Source location**: `SelfCorrectBasedTF-D-08-01-26.tex:412-414`, Section III-B (`arXiv:2601.06447v1`).
 - **Printed Statement**: Lines 413–414 state: *"In particular, the asymptotic behavior of $BER(Code_{BSC})$ at a low channel error probability $\pi$, i.e., $\pi \to 0$, and $l = 1/\pi^\gamma$, $\gamma \in (0, 1)$. $BER(Code_{BSC}) = \pi \, o(\pi)$. Thus, the frequency of uncorrected errors tends to 0."*
 - **Note**:
-  - Under the **isolated-window** model (`bscIsolatedBER`), `bsc_isolated_ber_tendsto_zero` proves `bscIsolatedBER → 0` for all $\gamma \in (0, 1)$, and `bsc_isolated_ber_isLittleO_sq_of_fast_n` proves `bscIsolatedBER / π^2 → 0` provided $(l + 1) l / (n \pi) \to 0$ (which already fails at $n = 1/\pi$, where the boundary term $\pi (l/n)(l+1) \sim \pi^{2 - 2\gamma} \gg \pi^2$).
-  - Under the **full i.i.d. BSC** (`bscBER`), `bsc_ber_tendsto_zero_of_lt_half` proves `bscBER → 0` for $\gamma \in (0, 1/2)$. However, for **every** $\gamma \in (0, 1)$ when $p \in (1/2, 1)$, $l(\pi) = \lfloor \pi^{-\gamma} \rfloor$, and $n(\pi) \ge 1/\pi$, an isolated single neighbor flip at position $i \in [m + 2, m + K]$ (with $K = 2$) reduces $\nu'_{m+1}$ below $\Delta$ on high-probability source blocks, forcing $\psi_{l,w}$ to decode inaccurately at position $m$ or $m + 1$ with probability $\Omega(\pi)$. Consequently, both $BER(Code_{BSC}) = \pi \, o(\pi)$ **and even $BER(Code_{BSC}) = o(\pi)$ are false**.
+  - Under the idealized **isolated-window** model (`bscIsolatedBER`), `Papers.arxiv_2601_06447.bsc_isolated_ber_tendsto_zero` proves `bscIsolatedBER → 0` for all $\gamma \in (0, 1)$, and `Papers.arxiv_2601_06447.bsc_isolated_ber_isLittleO_sq_of_fast_n` proves `bscIsolatedBER / π^2 → 0` provided $(l + 1) l / (n \pi) \to 0$ (which already fails at $n = 1/\pi$, where the boundary term $\pi (l/n)(l+1) \sim \pi^{2 - 2\gamma} \gg \pi^2$).
+  - Under the **full i.i.d. BSC** (`bscBER`), `Papers.arxiv_2601_06447.bsc_ber_tendsto_zero_of_lt_half` proves `bscBER → 0` for $\gamma \in (0, 1/2)$. However, for **every** $\gamma \in (0, 1)$ when $p \in (1/2, 1)$, $l(\pi) = \lfloor \pi^{-\gamma} \rfloor$, and $n(\pi) \ge 1/\pi$, an isolated single neighbor flip at position $i \in [m + 2, m + K]$ (with $K = 2$) reduces $\nu'_{m+1}$ below $\Delta$ on high-probability source blocks, forcing $\psi_{l,w}$ to decode inaccurately at position $m$ or $m + 1$ with probability $\Omega(\pi)$. Consequently, both $BER(Code_{BSC}) = \pi \, o(\pi)$ **and even $BER(Code_{BSC}) = o(\pi)$ are false**.
 - **Public Standard-Axioms Disproof & Non-Vacuity**:
   In `Papers/arxiv_2601_06447/BinarySymmetricAsymptotics.lean`:
-  - `bscBERWithDelta_single_flip_lower_bound` proves the finite-block single-flip lower bound of order $\pi (1 - \pi)^{5l}$.
-  - `bsc_ber_not_isLittleO_pi` proves $\neg\,\mathrm{Tendsto}(\pi \mapsto \mathrm{bscBER}\,(l\,\pi)\,(n\,\pi)\,p\,\pi / \pi,\, \mathcal{N}_{>0}(0),\, \mathcal{N}(0))$ for every $\gamma \in (0, 1)$, $p \in (1/2, 1)$, $l(\pi) = \lfloor \pi^{-\gamma} \rfloor$, $n(\pi) \ge 1/\pi$.
-  - `bsc_ber_not_isLittleO_sq` proves $\neg\,\mathrm{Tendsto}(\pi \mapsto \mathrm{bscBER}\,(l\,\pi)\,(n\,\pi)\,p\,\pi / \pi^2,\, \mathcal{N}_{>0}(0),\, \mathcal{N}(0))$ under the exact same assumptions.
-  - `bsc_ber_not_isLittleO_sq_nonvacuous` exhibits an explicit standing-hypothesis non-vacuity witness at $p = 3/4$, $\gamma = 1/2$, $l(\pi) = \lfloor \pi^{-1/2} \rfloor$, $n(\pi) = \lceil 1/\pi \rceil$.
+  - `Papers.arxiv_2601_06447.bscBERWithDelta_single_flip_lower_bound` proves the finite-block single-flip lower bound of order $\pi (1 - \pi)^{5l}$.
+  - `Papers.arxiv_2601_06447.bsc_ber_not_isLittleO_pi` proves $\neg\,\mathrm{Tendsto}(\pi \mapsto \mathrm{bscBER}\,(l\,\pi)\,(n\,\pi)\,p\,\pi / \pi,\, \mathcal{N}_{>0}(0),\, \mathcal{N}(0))$ for every $\gamma \in (0, 1)$, $p \in (1/2, 1)$, $l(\pi) = \lfloor \pi^{-\gamma} \rfloor$, $n(\pi) \ge 1/\pi$.
+  - `Papers.arxiv_2601_06447.bsc_ber_not_isLittleO_sq` proves $\neg\,\mathrm{Tendsto}(\pi \mapsto \mathrm{bscBER}\,(l\,\pi)\,(n\,\pi)\,p\,\pi / \pi^2,\, \mathcal{N}_{>0}(0),\, \mathcal{N}(0))$ under the exact same assumptions.
+  - `Papers.arxiv_2601_06447.bsc_ber_not_isLittleO_sq_nonvacuous` exhibits an explicit standing-hypothesis non-vacuity witness at $p = 3/4$, $\gamma = 1/2$, $l(\pi) = \lfloor \pi^{-1/2} \rfloor$, $n(\pi) = \lceil 1/\pi \rceil$.
+- **Downstream results not formalized**: The unconditional $BER(Code_{BSC}) = \pi \, o(\pi)$ asymptotic claim for the full i.i.d. BSC (Section III-B, lines 413–414) is omitted (Section IV contains qualitative concluding prose only).
 
 ## Source & Attribution
 
@@ -137,13 +141,6 @@ The notes below record mathematical discrepancies and refuted claims identified 
 ## Scope
 
 All sound definitions, constructions, worked examples, intermediate lemmas, and theorems in Sections I–III of `arXiv:2601.06447v1`—together with formal counterexamples, amended bounds, and asymptotic refutations—are formalized inside `namespace Papers.arxiv_2601_06447` using canonical `Mathlib`, `TauCeti`, and `PaperLib` carriers (`PMF`, `InformationTheory.DiscreteChannel`, `InformationTheory.dmcExtend`, `InformationTheory.erasureChannel`, `InformationTheory.binarySymmetricChannel`, `InformationTheory.binEntropy2`, `InformationTheory.pmfEntropyBase`, `InformationTheory.shannonEntropyRVReal`, `InformationTheory.IsDiscreteMarkovChain`, `TauCeti.Probability.markovChainLaw`, `ProbabilityTheory.bernoulliMeasure`, and `hammingDist`). All proofs rely exclusively on standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`), with zero custom axioms and zero external megatheorems. Section IV (`Conclusion`, lines 416–422) consists solely of qualitative remarks on linear-time encoding/decoding complexity and Shannon channel capacity, with no formal mathematical definitions or theorems.
-
-## Refuted Key Results
-
-- **Section III-A Asymptotic Rate $BER(Code_{EC}) = \pi \, o(1)$ for $\gamma \in [1/2, 1)$** (`SelfCorrectBasedTF-D-08-01-26.tex:371-373`, `arXiv:2601.06447v1`): formally refuted by `Papers.arxiv_2601_06447.ec_ber_not_isLittleO_pi_of_ge_half` (backed by finite-block lower bound `Papers.arxiv_2601_06447.ecBER_lower_bound`, with standing-hypothesis non-vacuity witness `Papers.arxiv_2601_06447.ec_ber_not_isLittleO_pi_of_ge_half_nonvacuous`; see `## Formalization Notes`). On the sound range $\gamma \in (0, 1/2)$, `Papers.arxiv_2601_06447.ec_ber_isLittleO_pi_of_lt_half` proves $BER(Code_{EC}) = \pi \, o(1)$, and `Papers.arxiv_2601_06447.ec_ber_tendsto_zero_of_lt_one` proves $BER(Code_{EC}) \to 0$ for all $\gamma \in (0, 1)$. Downstream results not formalized (depend on refuted Section III-A lines 371–373 for $\gamma \in [1/2, 1)$): no unconditional theorem claiming $BER(Code_{EC}) / \pi \to 0$ on $\gamma \in [1/2, 1)$ is formalized (no further formal theorems in the paper depend on this claim).
-- **Section III-B Asymptotic Rate $BER(Code_{BSC}) = \pi \, o(\pi)$ for $\gamma \in (0, 1)$** (`SelfCorrectBasedTF-D-08-01-26.tex:413-414`, `arXiv:2601.06447v1`): formally refuted by `Papers.arxiv_2601_06447.bsc_ber_not_isLittleO_sq` and the strictly stronger `Papers.arxiv_2601_06447.bsc_ber_not_isLittleO_pi` (backed by single-flip lower bound `Papers.arxiv_2601_06447.bscBERWithDelta_single_flip_lower_bound`, with standing-hypothesis non-vacuity witness `Papers.arxiv_2601_06447.bsc_ber_not_isLittleO_sq_nonvacuous`; see `## Formalization Notes`). Under the full i.i.d. BSC, `Papers.arxiv_2601_06447.bsc_ber_tendsto_zero_of_lt_half` proves $BER(Code_{BSC}) \to 0$ for $\gamma \in (0, 1/2)$, while in the idealized isolated-window model `Papers.arxiv_2601_06447.bsc_isolated_ber_tendsto_zero` ($\gamma \in (0, 1)$) and `Papers.arxiv_2601_06447.bsc_isolated_ber_isLittleO_sq_of_fast_n` ($(l+1)l/(n\pi) \to 0$) establish the corresponding asymptotic rates. Downstream results not formalized (depend on refuted Section III-B lines 413–414): the unconditional $BER(Code_{BSC}) = \pi \, o(\pi)$ asymptotic claim for the full i.i.d. BSC is omitted as refuted (Section IV contains qualitative concluding prose only).
-
-In addition, repairable source discrepancies—Section I-B Eq. (6) at $x_3$ (`sec1B_memory2_tenBit_posterior`, `sec1B_memory2_x3_discrepancy`), Section II-A printed entropy sign (`sec2A_printed_entropy_neg`), Section III-A reversed Bernoulli inequality (line 368), and Theorem 3 Eq. (14) (`thm3_literal_eq14_counterexample`, repaired in `thm3_bsc_ber_isolated_bound` and `thm3_bsc_ber_full_bound`)—are documented in `## Formalization Notes`.
 
 ## Section-to-Module Mapping
 

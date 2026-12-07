@@ -56,23 +56,23 @@ colored partitions and establishing the deletion bijection:
 
 - `Character_recurrences_and_level_one_formulas_for_B2.tex`
   (`arXiv:2610.08251v1`, Section 3):
-  - `\label{D:Kminus}`: `weightMinus`, `weightLevel_weightMinus`, `weightMinus_fst_add_thd`,
+  - Definition 3.1: `weightMinus`, `weightLevel_weightMinus`, `weightMinus_fst_add_thd`,
     `admissiblePartitions_weightMinus_subset`.
-  - `\label{E:LHS gen fun}`: `charSeries_sub_weightMinus`.
-  - `\label{P:S(K)}`: `boundaryTriples`, `boundaryTriplesFinset`,
+  - Equation (3.1): `charSeries_sub_weightMinus`.
+  - Proposition 3.2: `boundaryTriples`, `boundaryTriplesFinset`,
     `consTriple_zero_mem_sdiff_of_mem_boundaryTriples`,
     `degOneTriple_mem_boundaryTriples_of_mem_sdiff`,
     `degOneTriple_image_sdiff_eq_boundaryTriples`, `boundaryTriples_thd_image_eq`.
-  - `\label{P:deg2 constraints}`: `degTwoConstraints_iff`,
+  - Proposition 3.3: `degTwoConstraints_iff`,
     `degTwoConstraints_iff_initialCondition`.
-  - `\label{L:deletion bijection}`: `deletion_bijOn`, `deletionEquiv`, `deg_eq_of_degOneTriple`.
+  - Lemma 3.4: `deletion_bijOn`, `deletionEquiv`, `deg_eq_of_degOneTriple`.
 
 ## Formalization Notes
 
 None.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2610_08251
 
@@ -81,6 +81,7 @@ namespace Papers.arxiv_2610_08251
 /-- The lowered highest-weight coefficient triple $K^{-}$: for
 $K = (k_0, k_1, k_2)$, lowers $k_2$ by $1$ and raises $k_1$ by $1$ when $k_2 > 0$, or lowers $k_0$
 by $1$ and raises $k_1$ by $1$ when $k_2 = 0$ and $k_0 > 0$ (returning $K$ when $k_0 = k_2 = 0$). -/
+@[expose]
 def weightMinus (K : ℕ × ℕ × ℕ) : ℕ × ℕ × ℕ :=
   if 0 < K.2.2 then (K.1, K.2.1 + 1, K.2.2 - 1)
   else if 0 < K.1 then (K.1 - 1, K.2.1 + 1, 0)
@@ -166,7 +167,7 @@ theorem charSeries_sub_weightMinus {K : ℕ × ℕ × ℕ} (hK : 0 < K.1 + K.2.2
 
 /-- The set $\mathcal{S}(K)$ of triples $(a_1, b_1, c_1) \in \mathbb{N}^3$
 satisfying the initial conditions for $K$ with at least one of the two upper bounds saturated. -/
-def boundaryTriples (K : ℕ × ℕ × ℕ) : Set (ℕ × ℕ × ℕ) :=
+@[expose] def boundaryTriples (K : ℕ × ℕ × ℕ) : Set (ℕ × ℕ × ℕ) :=
   {t | t.1 ≤ K.1 ∧ t.2.1 + t.1 ≤ K.1 + K.2.2 ∧ t.2.2 + t.2.1 ≤ K.1 + K.2.2 ∧
     (t.2.1 + t.1 = K.1 + K.2.2 ∨ t.2.2 + t.2.1 = K.1 + K.2.2)}
 
@@ -185,7 +186,7 @@ lemma mem_boundaryTriples_iff {K t : ℕ × ℕ × ℕ} :
   Iff.rfl
 
 /-- Computable `Finset` enumeration of `boundaryTriples K`. -/
-def boundaryTriplesFinset (K : ℕ × ℕ × ℕ) : Finset (ℕ × ℕ × ℕ) :=
+@[expose] def boundaryTriplesFinset (K : ℕ × ℕ × ℕ) : Finset (ℕ × ℕ × ℕ) :=
   (Finset.Iic K.1 ×ˢ Finset.Iic (K.1 + K.2.2) ×ˢ Finset.Iic (K.1 + K.2.2)).filter
     fun t ↦
       t.2.1 + t.1 ≤ K.1 + K.2.2 ∧
@@ -430,7 +431,7 @@ theorem deletion_bijOn {K : ℕ × ℕ × ℕ} (hK : 0 < K.1 + K.2.2) {t : ℕ �
 
 /-- Explicit equivalence corresponding to `deletion_bijOn`, sending `π` to `shiftDown π` with
 inverse `consTriple t`. -/
-noncomputable def deletionEquiv {K : ℕ × ℕ × ℕ} (hK : 0 < K.1 + K.2.2) {t : ℕ × ℕ × ℕ}
+@[expose] noncomputable def deletionEquiv {K : ℕ × ℕ × ℕ} (hK : 0 < K.1 + K.2.2) {t : ℕ × ℕ × ℕ}
     (ht : t ∈ boundaryTriples K) :
     {π // π ∈ admissiblePartitions K \ admissiblePartitions (weightMinus K) ∧
         degOneTriple π = t} ≃

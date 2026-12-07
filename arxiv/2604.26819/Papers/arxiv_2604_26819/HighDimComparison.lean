@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted from: Yihan Zhang, "Sharp One-Dimensional Sub-Gaussian Comparison in Convex Order",
-   arXiv:2604.26819 (v1), https://arxiv.org/abs/2604.26819. Copyright (c) 2026 Yihan Zhang,
+   arXiv:2604.26819 (v2), https://arxiv.org/abs/2604.26819. Copyright (c) 2026 Yihan Zhang,
    licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/,
    https://creativecommons.org/licenses/by/4.0/legalcode), provided without warranties (CC BY 4.0
    Section 5). Modifications: AI-generated Lean 4 formalization adapted from the source preprint;
@@ -23,7 +23,7 @@ import TauCeti.Probability.Distributions.Gaussian.Affine
 This module formalizes the high-dimensional sub-Gaussian convex-order comparison lower bound, its
 two-dimensional strict separation from `cmgf`, and its large-dimension asymptotics from Section 2
 and Appendix B of Yihan Zhang, *Sharp One-Dimensional Sub-Gaussian Comparison in Convex Order*
-(`arXiv:2604.26819v1`):
+(`arXiv:2604.26819v2`):
 
 1. **Piecewise-linear simplex support maximum and expectations**: defining
    $f(x) = \max_{i \in \mathrm{Fin}(d + 1)} \langle u_i, x \rangle$ (`simplexMaxFun`), proving its
@@ -78,7 +78,7 @@ and Appendix B of Yihan Zhang, *Sharp One-Dimensional Sub-Gaussian Comparison in
 
 ## Source correspondence
 
-- `cx_mgf.tex` (`arXiv:2604.26819v1`):
+- `cx_mgf.tex` (`arXiv:2604.26819v2`):
   - `\label{thm:highd}` (lines 185–188, 1477–1486): `Papers.arxiv_2604_26819.simplexLowerBound`,
     `Papers.arxiv_2604_26819.simplexLowerBound_pos`,
     `Papers.arxiv_2604_26819.simplexLowerBound_le_of_mem_subgaussianComparisonSet`,

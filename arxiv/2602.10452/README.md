@@ -1,51 +1,53 @@
-# Distributed Online Convex Optimization with Nonseparable Costs and Constraints (`arXiv:2602.10452v1`)
+# Distributed Online Convex Optimization with Nonseparable Costs and Constraints (`arXiv:2602.10452v2`)
 
-Lean 4 formalization of **Distributed Online Convex Optimization with Nonseparable Costs and Constraints** by Zhaoye Pan, Haozhe Lei, Fan Zuo, Zilin Bian, and Tao Li (`arXiv:2602.10452v1`, submitted February 17, 2026).
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
+Lean 4 formalization of **Distributed Online Convex Optimization with Nonseparable Costs and Constraints** by Zhaoye Pan, Haozhe Lei, Fan Zuo, Zilin Bian, and Tao Li (`arXiv:2602.10452v2`, submitted February 17, 2026).
 
 ## Source & Attribution
 
 - **Title**: *Distributed Online Convex Optimization with Nonseparable Costs and Constraints*
 - **Author(s)**: Zhaoye Pan, Haozhe Lei, Fan Zuo, Zilin Bian, Tao Li
 - **Copyright**: Copyright © 2026 Zhaoye Pan, Haozhe Lei, Fan Zuo, Zilin Bian, Tao Li (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2602.10452 (`arXiv:2602.10452v1`); arXiv math.OC (2026)
+- **Source**: https://arxiv.org/abs/2602.10452 (`arXiv:2602.10452v2`); arXiv math.OC (2026)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` are an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
 
 ## Scope
 
-Every definition, regularity and network assumption, algorithm sequence, intermediate lemma, proposition, and theorem in `arXiv:2602.10452v1` is formalized in Lean 4 under standard Lean axioms (`propext`, `Classical.choice`, and `Quot.sound`), with domain-local regularity (`ContinuousOn`, `DifferentiableAt`, and `LipschitzOnWith` on `jointActionSet X`).
+Every definition, regularity and network assumption, algorithm sequence, intermediate lemma, proposition, and theorem in `arXiv:2602.10452v2` is formalized in Lean 4 under standard Lean axioms (`propext`, `Classical.choice`, and `Quot.sound`), with domain-local regularity (`ContinuousOn`, `DifferentiableAt`, and `LipschitzOnWith` on `jointActionSet X`).
 
-Where literal inequalities or proof steps in `arXiv:2602.10452v1` require sharpened multi-constraint or agent-count factors (`√m` in Lemma 1, `N` in Lemma 2 / Theorem 2 / Proposition 1), explicit domain-local `L_f, L_g` gradient-Lipschitz smoothness for nonseparable drift and static regret bounds (Lemma 2 and Theorem 2), feasible comparators (Definition 1 / Theorem 2), or an unclipped dual condition for signed constraint sums (Theorem 1 and Proposition 1), both the sharpened theorems and explicit machine-checked counterexamples on genuine Euclidean and doubly stochastic network carriers are formalized (see `## Formalization Notes` below).
+Where literal inequalities or proof steps in `arXiv:2602.10452v2` require sharpened multi-constraint or agent-count factors (`√m` in Lemma 1, `N` in Lemma 2 / Theorem 2 / Proposition 1), explicit domain-local `L_f, L_g` gradient-Lipschitz smoothness for nonseparable drift and static regret bounds (Lemma 2 and Theorem 2), feasible comparators (Definition 1 / Theorem 2), or an unclipped dual condition for signed constraint sums (Theorem 1 and Proposition 1), both the sharpened theorems and explicit machine-checked counterexamples on genuine Euclidean and doubly stochastic network carriers are formalized (see `## Formalization Notes` below).
 
 ## Formalization Notes
 
-All entries below refer to the compiled source of `arXiv:2602.10452v1` (submitted February 17, 2026). Every counterexample is formalized under standard Lean axioms on genuine Euclidean and doubly stochastic network carriers satisfying all standing regularity, connectivity, positive gradient-bound, step-size, and strict Slater feasibility assumptions of `arXiv:2602.10452v1`.
+All entries below refer to the compiled source of `arXiv:2602.10452v2` (submitted February 17, 2026). Every counterexample is formalized under standard Lean axioms on genuine Euclidean and doubly stochastic network carriers satisfying all standing regularity, connectivity, positive gradient-bound, step-size, and strict Slater feasibility assumptions of `arXiv:2602.10452v2`.
 
 ### 1. Dual Projection Set in Algorithm 1 (Eq. (4)) vs. Assumption 1(3)
 
-- **Source location**: `arXiv:2602.10452v1`, Section 3, Algorithm 1 (Eq. (4)) vs. Assumption 1(3) and Appendix C.
+- **Source location**: `arXiv:2602.10452v2`, Section 3, Algorithm 1 (Eq. (4)) vs. Assumption 1(3) and Appendix C.
 - **Observation**: Eq. (4) in Algorithm 1 writes the local dual update as Euclidean projection onto the unbounded nonnegative orthant `ℝ^m_{≥ 0}`, whereas Assumption 1(3) and Appendix C project onto the compact box `Λ = [0, Λ_max]^m` so that every dual iterate satisfies `‖λ‖ ≤ √m Λ_max`.
 - **Machine-checked counterexample**: `Papers.arxiv_2602_10452.errata_alg1_unclipped_exits_dualBox` ([`ProblemAndAlgorithm.lean`](Papers/arxiv_2602_10452/ProblemAndAlgorithm.lean)) shows on the 3-agent coupled quadratic regular instance (`0` strictly Slater feasible with `g_0(0) = -1 < 0`, `T = 4, c = 1 / 2, α = 1 / 2, Λ_max = 1 / 8`) that starting from `x_init = (1, 1, 1) ∈ jointActionSet X` causes the orthant projection `unclippedDualBeliefUpdate` to produce `1 / 4 > Λ_max`, exiting `Optimization.dualBox 1 Λ_max` and violating `‖λ‖ ≤ √m Λ_max`.
 - **Formalized repair**: `Papers.arxiv_2602_10452.dualBeliefUpdate` ([`ProblemAndAlgorithm.lean`](Papers/arxiv_2602_10452/ProblemAndAlgorithm.lean)) projects onto `Optimization.dualBox m Λ_max` (`[0, Λ_max]^m`) in accordance with Assumption 1(3) and Appendix C, while `unclippedDualBeliefUpdate` formalizes the orthant projection and `dualBeliefUpdate_eq_unclipped_of_le` proves they coincide whenever pre-projection dual coordinates are at most `Λ_max`.
 
 ### 2. Multi-Constraint Factor `√m` in Lemma 1
 
-- **Source location**: `arXiv:2602.10452v1`, Section 3.1, Lemma 1 and Appendix A.
+- **Source location**: `arXiv:2602.10452v2`, Section 3.1, Lemma 1 and Appendix A.
 - **Observation**: Lemma 1 sets `G_d := G_f + Λ_max G_g` when bounding `‖∇_i f_t(x̂_{i,t}) + ∑_{k=1}^m λ̂_{i,t,k} ∇_i g_{k,t}(x̂_{i,t})‖`. Because Assumption 1(3) bounds each dual coordinate `0 ≤ λ̂_{i,t,k} ≤ Λ_max` (so `‖λ̂_{i,t}‖ ≤ √m Λ_max`) and Assumption 1(2) bounds the Frobenius Jacobian norm `∑_{k=1}^m ‖∇ g_{k,t}(x)‖² ≤ G_g²`, Cauchy–Schwarz over `k = 1, ..., m` introduces a factor `√m`, giving `G_d = G_f + √m Λ_max G_g` when `m > 1`.
 - **Machine-checked counterexample**: `Papers.arxiv_2602_10452.errata_lemma1_multi_constraint_gd` ([`ErrataCounterexamples.lean`](Papers/arxiv_2602_10452/ErrataCounterexamples.lean)) constructs a regular online instance with `N = 10` agents on `[-10, 10]`, complete-graph mixing `W = (1 / 10) J` (`σ = 0`), `m = 100` constraints, strict Slater point `(-10, ..., -10)` (`g_k(-10, ..., -10) = 1 - √10 < 0`), `T = 4, c = 1 / 2` (`α = 1 / 2`), `Λ_max = 1 / 2`, `G_f = 1 / 100`, `G_g = 1`, and `β = 1000`, where at step `t = 1` the squared primal consensus dispersion equals `45 / 8`, strictly exceeding `(1 + β) σ² δ_{x,1}² + (1 + 1 / β) α² N (G_f + Λ_max G_g)²`, while satisfying the bound with `G_f + √m Λ_max G_g`.
 - **Formalized repair**: `Papers.arxiv_2602_10452.lemma_consensus_recur` ([`ConsensusRecursion.lean`](Papers/arxiv_2602_10452/ConsensusRecursion.lean)) proves the universal inequality with `G_f + Real.sqrt m * Λ_max * G_g` under `IsRegularOnlineInstance`, and `lemma_consensus_recur_single_constraint` recovers `G_f + Λ_max * G_g` when `m = 1`.
 
 ### 3. Dual Inner-Product Sign and Comparator Term in Lemma 2
 
-- **Source location**: `arXiv:2602.10452v1`, Section 3.1, Lemma 2 and Appendix B.
+- **Source location**: `arXiv:2602.10452v2`, Section 3.1, Lemma 2 and Appendix B.
 - **Observation**: Lemma 2 writes the left-hand side of the one-step saddle-point drift inequality as `f_t(x̂_t) - f_t(x*) + ⟪λ̄_t - λ*, g_t(x̂_t)⟫`, reversing the sign on `λ̄_t - λ*` produced by combining primal descent (`-⟪λ̄_t, g_t(x_t) - g_t(x*)⟫`) with dual ascent (`+⟪λ̄_t - λ*, g_t(x_t)⟫`), and omitting `-⟪λ̄_t, g_t(x*)⟫` (which is nonnegative whenever `x*` is feasible and `λ̄_t ≥ 0`).
 - **Machine-checked counterexample**: `Papers.arxiv_2602_10452.exists_counterexample_lemma_drift_sign` ([`ConsensusAndDrift.lean`](Papers/arxiv_2602_10452/ConsensusAndDrift.lean)) constructs a 2-agent regular online instance on `[-1, 1]` over complete-graph mixing `W = (1 / 2) J` (`σ = 0`) with `G_f = 1`, `G_g = 1`, `Λ_max = 2`, strict Slater-feasible comparator `x* = (-1, -1)` (`g_t(x*) = -√2 < 0`), consensus initialization `x_0 = consensusReplicate x*` (`δ_{x,0} = 0`), and `λ* = 2 ∈ [0, Λ_max]`, proving that for every `(K_c, C_E)` and all sufficiently large `T` with `α = T^{-1/2}`, the literal left-hand side equals `2 √2 > 0` while both the average-norm and network-Lyapunov right-hand sides reduce to `(α / 2) K_c < 2 √2`.
 - **Formalized repair**: `Papers.arxiv_2602_10452.lemma_drift_agentAvg` and `Papers.arxiv_2602_10452.lemma_drift_action` ([`ConsensusAndDrift.lean`](Papers/arxiv_2602_10452/ConsensusAndDrift.lean)) establish the inequality with left-hand side `f_t(·) - f_t(x*) + ⟪λ*, g_t(·)⟫ - ⟪λ̄_t, g_t(x*)⟫`, and `lemma_drift_agentAvg_feasible` / `lemma_drift_action_feasible` drop `-⟪λ̄_t, g_t(x*)⟫ ≤ 0` for feasible comparators `x*`.
 
 ### 4. Gradient Smoothness (`L_f, L_g`), Agent Factor `N` on `D²`, `constraintNormBound`, and Feasible Comparators in Lemma 2 and Theorem 2
 
-- **Source location**: `arXiv:2602.10452v1`, Section 3.1 (Lemma 2 and Theorem 2), Appendix B (Step 1), and Appendix D.
+- **Source location**: `arXiv:2602.10452v2`, Section 3.1 (Lemma 2 and Theorem 2), Appendix B (Step 1), and Appendix D.
 - **Observation**:
   1. In Algorithm 1, agent `i` evaluates its partial gradient `∇_i f_t(x̂_{i,t})` at its own local belief `x̂_{i,t}` rather than at the network average `x̄_t`. Bounding the resulting decentralization gap `∇ f_t(x̄_t) - p̄_t` (Appendix B, Step 1) for nonseparable convex functions requires domain-local Lipschitz continuity of `∇ f_t` and `∇ g_{k,t}` (`L_f, L_g`) on `jointActionSet X`; bounded gradients `(G_f, G_g)` alone do not control cross-agent partial-gradient differences as `δ_{x,t} → 0`.
   2. Summing the `N` agents' primal Lyapunov potentials `∑_{i=1}^N ‖x_{i,0} - x*‖²` over `‖x_{i,0} - x*‖ ≤ D` yields `N D²` rather than `D²`, and the quadratic dual step contributes `‖g_t(x̂_{i,t})‖² ≤ constraintNormBound(T, X, g)²` rather than the Jacobian bound `G_g²`.
@@ -57,7 +59,7 @@ All entries below refer to the compiled source of `arXiv:2602.10452v1` (submitte
 
 ### 5. Unclipped Dual Condition and Signed vs. Positive-Part Violation in Theorem 1
 
-- **Source location**: `arXiv:2602.10452v1`, Section 3.1, Theorem 1 and Appendix C (Eq. (7)).
+- **Source location**: `arXiv:2602.10452v2`, Section 3.1, Theorem 1 and Appendix C (Eq. (7)).
 - **Observation**:
   1. In Appendix C (Eq. (7)), the inequality `λ_{i,t+1}^{(k)} ≥ λ̂_{i,t}^{(k)} + α g_t^{(k)}(x̂_{i,t})` holds for `[0, Λ_max]` box projection only when the upper clamp at `Λ_max` is inactive (`λ̂_{i,t}^{(k)} + α g_t^{(k)}(x̂_{i,t}) ≤ Λ_max`); when upper clipping occurs, cumulative violation can grow linearly `Ω(T)`.
   2. Appendix C bounds the signed constraint sum `∑_{t=1}^T g_t^{(k)}(x_t)` and equates it with the positive-part cumulative violation `∑_{t=1}^T max(g_t^{(k)}(a_t), 0)`; even when no upper clipping ever occurs and strict Slater feasibility holds, primal-dual oscillation can produce `Ω(T)` positive-part cumulative violation while the signed sum remains `O(√T)`.
@@ -68,7 +70,7 @@ All entries below refer to the compiled source of `arXiv:2602.10452v1` (submitte
 
 ### 6. Agent Factor `N` in Eq. (5), `ℓ²` vs. `ℓ¹` Contraction, and Signed Violation in Proposition 1
 
-- **Source location**: `arXiv:2602.10452v1`, Section 3.1, Proposition 1 (including Eq. (5)) and Appendix E (Eqs. (9)–(10)).
+- **Source location**: `arXiv:2602.10452v2`, Section 3.1, Proposition 1 (including Eq. (5)) and Appendix E (Eqs. (9)–(10)).
 - **Observation**:
   1. Summing `‖d_{i,t}‖ ≤ G_f + G_g' ∑_{k=1}^m max(g_{i,t,k}(x_{i,t}), 0)` over `i = 1, ..., N` in Appendix E produces `(N : ℝ) * C_net * G_f * ∑_t α_t` on the objective-gradient term in Eq. (5) rather than `C_net * G_f * ∑_t α_t`.
   2. For `N ≥ 4`, symmetric positive semidefinite doubly stochastic mixing `W` contracts the Euclidean (`ℓ²`) consensus dispersion `√(∑_{i=1}^N ‖x_i - x̄‖²)` by `σ = λ_2(W)`, whereas the mean `ℓ¹` dispersion `(1 / N) ∑_{i=1}^N ‖x_i - x̄‖` need not contract by `σ` in a single step; the cumulative `ℓ¹` bound follows instead from the `ℓ²` recursion via Cauchy–Schwarz.

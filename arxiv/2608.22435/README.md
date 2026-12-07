@@ -1,5 +1,7 @@
 # Marshall Quotients of the Rings $\mathbb Z/n\mathbb Z$ (`arXiv:2608.22435`)
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 (`v4.36.0`, `module` system) formalization of **Lucas Colucci, Mathuzalem Ferreira de Lima, and Kaique Matias de Andrade Roberto, *Marshall Quotients of the Rings $\mathbb Z/n\mathbb Z$*** (`arXiv:2608.22435`).
 
 ## Formalization Notes
@@ -12,7 +14,7 @@ None.
 
 - **Title**: *Marshall Quotients of the Rings $\mathbb Z/n\mathbb Z$*
 - **Authors**: Lucas Colucci, Mathuzalem Ferreira de Lima, and Kaique Matias de Andrade Roberto
-- **Source**: [https://arxiv.org/abs/2608.22435](https://arxiv.org/abs/2608.22435) (`arXiv:2608.22435`, dated `2026-08-23`)
+- **Source**: [https://arxiv.org/abs/2608.22435](https://arxiv.org/abs/2608.22435) (`arXiv:2608.22435v1`, dated `2026-08-23`)
 - **Copyright**: Copyright © 2026 Lucas Colucci, Mathuzalem Ferreira de Lima, and Kaique Matias de Andrade Roberto (retained under the Creative Commons license below).
 - **Source Paper License**: Creative Commons Attribution 4.0 International (`CC BY 4.0`) — [https://creativecommons.org/licenses/by/4.0/](https://creativecommons.org/licenses/by/4.0/) (full legal code: [https://creativecommons.org/licenses/by/4.0/legalcode](https://creativecommons.org/licenses/by/4.0/legalcode))
 - **Disclaimer of Warranties**: Pursuant to Section 5 (*Disclaimer of Warranties and Limitation of Liability*) of `CC BY 4.0`, the original work is provided "as-is" and "as-available", without warranties of any kind.

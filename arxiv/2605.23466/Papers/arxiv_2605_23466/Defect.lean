@@ -11,9 +11,10 @@ module
 -/
 
 public import PaperLib.ModelTheory.Algebra.DefectDefinability
-public import Papers.arxiv_2605_23466.Defs
+public import PaperLib.RingTheory.Perfectoid.TiltField
 
 import PaperLib.ModelTheory.Algebra.FiniteExtensionInterpretation
+import Papers.arxiv_2605_23466.Defs
 import Mathlib.FieldTheory.PrimitiveElement
 
 /-!
@@ -21,11 +22,11 @@ import Mathlib.FieldTheory.PrimitiveElement
 
 Formalization of Section 3.3 of `arXiv:2605.23466v1`: definable Henselian coarsenings from
 independent defect (`exists_coarsening_of_isIndependentDefect`, Theorem 3.9), canonical
-$p$-Henselian refinement (`canonicalPHenselian_le_of_rank_le_one'`, `Claim`), and $\emptyset$-
+$p$-Henselian refinement (`canonicalPHenselian_le_of_rank_le_one'`, Claim 1), and $\emptyset$-
 and parameter-definability of non-defectless rank-one / perfectoid valuations
 (`isZeroDefinable_of_not_isDefectless_rankOne`, `isZeroDefinable_of_perfectoid_not_isDefectless`,
-`isRingDefinable_of_perfectoid_not_isDefectless`, Theorem 3.10 and Corollary 3.8
-`\label{def-from-defect}`), eliminating parameters directly via
+`isRingDefinable_of_perfectoid_not_isDefectless`, Theorem 3.10 and Corollary 3.8),
+eliminating parameters directly via
 `PaperLib.ValuationSubring.isZeroDefinable_of_finiteExt_coarsening`.
 -/
 

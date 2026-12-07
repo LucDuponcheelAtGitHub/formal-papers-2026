@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Ben Gripaios, "Millicharged particles and
-   the degree-3 Prouhet-Tarry-Escott problem", arXiv:2610.26092 (v1),
+   the degree-3 Prouhet-Tarry-Escott problem", arXiv:2610.26092 (v2),
    https://arxiv.org/abs/2610.26092. Original paper copyright (c) 2026 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -39,7 +39,7 @@ concludes that `Ideal.Quotient.mk (coneIdeal K m) (coneRegElem K hm2)` is a nonz
 
 ## Source correspondence
 
-* `millicharge.tex` (`arXiv:2610.26092v1`), lines 265–323.
+* `millicharge.tex` (`arXiv:2610.26092v2`), lines 265–323.
 -/
 
 public section

@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work): Adapted (AI-generated Lean 4 formalization) from:
 Xinghua Cui, Zhifeng Peng, Yutong Song, and Shengbo Zhao, "Extreme values of derivatives of
-Dirichlet L-functions", arXiv:2607.04084v2 (2026-07-07), https://arxiv.org/abs/2607.04084. Original
+Dirichlet L-functions", arXiv:2607.04084v1 (2026-07-07), https://arxiv.org/abs/2607.04084. Original
 paper copyright (c) 2026 the authors, licensed under CC BY 4.0
 (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
 https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical statements and
@@ -21,7 +21,7 @@ import Papers.arxiv_2607_04084.ResonatorMoments
 # Extreme Values of Derivatives of Dirichlet $L$-Functions
 
 This module completes the formalization of Xinghua Cui, Zhifeng Peng, Yutong Song, and Shengbo
-Zhao, *Extreme values of derivatives of Dirichlet $L$-functions* (`arXiv:2607.04084v2`, 2026-07-07),
+Zhao, *Extreme values of derivatives of Dirichlet $L$-functions* (`arXiv:2607.04084v1`, 2026-07-07),
 assembling the main theorem and establishing sharp repairs together with compiling counterexamples
 for two statement discrepancies in the preprint:
 

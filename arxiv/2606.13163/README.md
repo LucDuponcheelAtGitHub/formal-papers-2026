@@ -1,5 +1,7 @@
 # Formalization of `arXiv:2606.13163` — *A Class of Multiparameter Signless Stirling Numbers of the First Kind and their $q$-Analogues*
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Complete, `sorry`-free Lean 4 (`v4.36.0`, `module` system) formalization in Lean with standard
 axioms (`propext`, `Classical.choice`, `Quot.sound`) of Sections 2.1–2.3 of Piperigou and
 Vamvakari, covering all definitions, remarks, lined-cells urn models, chain-composite $q$-Bernoulli
@@ -125,7 +127,7 @@ standing assumptions of the paper and the amended theorem proved in Lean 4.
 - **Authors**: Violetta E. Piperigou and Malvina G. Vamvakari
 - **Copyright**: Copyright © 2026 V. E. Piperigou & M.G. Vamvakari (`\copyright~\copyrightholders`
   retained under the EPTCS Creative Commons license)
-- **Source**: [`https://arxiv.org/abs/2606.13163`](https://arxiv.org/abs/2606.13163) (`arXiv:2606.13163`,
+- **Source**: [`https://arxiv.org/abs/2606.13163`](https://arxiv.org/abs/2606.13163) (`arXiv:2606.13163v1`,
   staged from `GASCOM2026_7_PIPERVAMV.tex`; published in
   *EPTCS* **445**, 2026, pp. 158–163, `doi:10.4204/EPTCS.445.19`)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (`CC BY 4.0`),

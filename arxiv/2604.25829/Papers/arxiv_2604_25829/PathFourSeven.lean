@@ -25,7 +25,7 @@ import TauCeti.Combinatorics.SimpleGraph.PathGraph
 /-!
 # Induced Planar Turán Number of $P_4$: Small Orders, $H_{n,4}$, and $n = 7$
 
-Formalizes the lower-bound constructions and small-order cases of **Theorem `\ref{P_4}`** from
+Formalizes the lower-bound constructions and small-order cases of **Theorem 1.3** from
 `main.tex` (`main.tex:303-310, 602-613`):
 * `inducedPlanarExtremalNumber_pathFour_of_le_six`: for `3 ≤ n ≤ 6`, $K_2 + P_{n-2}$ (`n = 3, 4, 5`)
   and $\overline{K}_2 + C_4$ (`n = 6`) are $P_4^{\mathrm{ind}}$-free planar triangulations, giving
@@ -35,14 +35,14 @@ Formalizes the lower-bound constructions and small-order cases of **Theorem `\re
   subgraph of $K_2 + P_{n-2}$), $P_4^{\mathrm{ind}}$-free, and has `8 * (n - 2) / 3 + 1` edges.
 * `triangulation_seven_not_isInducedSubgraphFree_pathFour`,
   `ncard_edgeSet_pathFour_free_le_seven`, `inducedPlanarExtremalNumber_pathFour_seven`: every
-  7-vertex planar triangulation (`15` edges, `main.tex:613`, `Figure \ref{fig:7trhasP4}`) contains
+  7-vertex planar triangulation (`15` edges, `main.tex:613`, Figure 2) contains
   an induced $P_4$, yielding $\mathrm{ex}_{\mathcal{P}}(7, P_4^{\mathrm{ind}}) = 14$.
 
 ## Source correspondence
 
 Corresponds to `main.tex` (arXiv:2604.25829):
-* Lines 303–310 (`Theorem \ref{P_4}`), 602–605: small orders `3 ≤ n ≤ 6` and $H_{n,4}$ lower bound.
-* Line 613 (`Figure \ref{fig:7trhasP4}`): `n = 7` triangulation obstruction.
+* Lines 303–310 (Theorem 1.3), 602–605: small orders `3 ≤ n ≤ 6` and $H_{n,4}$ lower bound.
+* Line 613 (Figure 2): `n = 7` triangulation obstruction.
 
 ## Formalization notes
 
@@ -66,7 +66,7 @@ theorem isInducedSubgraphFree_pathFour_iff {V : Type*} {G : SimpleGraph V} :
   (isCograph_iff_isInducedSubgraphFree G).symm.trans isCograph_iff_forall_four
 
 /-- Cardinality of `G.neighborSet v` equals `G.degree v`. -/
-theorem ncard_neighborSet_eq_degree {V : Type*} [Fintype V] {G : SimpleGraph V}
+private theorem ncard_neighborSet_eq_degree {V : Type*} [Fintype V] {G : SimpleGraph V}
     [DecidableRel G.Adj] (v : V) : (G.neighborSet v).ncard = G.degree v := by
   rw [← Nat.card_coe_set_eq, Nat.card_eq_fintype_card, card_neighborSet_eq_degree]
 
@@ -266,7 +266,7 @@ theorem isInducedSubgraphFree_pathFour_joinBarK2Cycle_four :
   rw [← isCograph_iff_isInducedSubgraphFree, joinBarK2Cycle_def]
   exact isCograph_bot.join isCograph_cycleGraph_four
 
-/-- Exact value for `3 ≤ n ≤ 6` (`Theorem \ref{P_4}`, `main.tex:307, 602-603`):
+/-- Exact value for `3 ≤ n ≤ 6` (Theorem 1.3, `main.tex:307, 602-603`):
 $\mathrm{ex}_{\mathcal{P}}(n, P_4^{\mathrm{ind}}) = 3n - 6$. -/
 theorem inducedPlanarExtremalNumber_pathFour_of_le_six {n : ℕ} (hn3 : 3 ≤ n) (hn6 : n ≤ 6) :
     inducedPlanarExtremalNumber n (pathGraph 4) = 3 * n - 6 := by
@@ -408,7 +408,7 @@ theorem le_inducedPlanarExtremalNumber_pathFour {n : ℕ} (hn : 2 ≤ n) :
 
 end LowerBounds
 
-/-! ### 2. Seven-Vertex Planar Triangulations (`main.tex:613`, `Figure \ref{fig:7trhasP4}`) -/
+/-! ### 2. Seven-Vertex Planar Triangulations (`main.tex:613`, Figure 2) -/
 
 section SevenVertexTriangulations
 
@@ -671,7 +671,7 @@ private lemma not_planar_cograph_join_of_small {G : SimpleGraph (Fin 7)}
       (((isCograph_iff_isInducedSubgraphFree G).mpr hfree).induce Aᶜ)
   · exact not_k33_of_join hpl hA.ge (by omega) disjoint_compl_right (fun a ha b hb ↦ hall ha hb)
 
-/-- Seven-vertex planar triangulation obstruction (`main.tex:613`, `Figure \ref{fig:7trhasP4}`):
+/-- Seven-vertex planar triangulation obstruction (`main.tex:613`, Figure 2):
 every 7-vertex planar triangulation (`15` edges) contains an induced $P_4$. -/
 theorem triangulation_seven_not_isInducedSubgraphFree_pathFour {V : Type*} [Finite V]
     {G : SimpleGraph V} (hcard : Nat.card V = 7) (hpl : G.IsTopologicallyPlanar)
@@ -766,7 +766,7 @@ theorem ncard_edgeSet_pathFour_free_le_seven {V : Type*} [Finite V] {G : SimpleG
   by_contra hgt
   exact triangulation_seven_not_isInducedSubgraphFree_pathFour hcard hpl (by omega) hfree
 
-/-- Exact extremal number at `n = 7` (`Theorem \ref{P_4}`, `main.tex:308, 613`):
+/-- Exact extremal number at `n = 7` (Theorem 1.3, `main.tex:308, 613`):
 $\mathrm{ex}_{\mathcal{P}}(7, P_4^{\mathrm{ind}}) = 14$. -/
 theorem inducedPlanarExtremalNumber_pathFour_seven :
     inducedPlanarExtremalNumber 7 (pathGraph 4) = 14 := by

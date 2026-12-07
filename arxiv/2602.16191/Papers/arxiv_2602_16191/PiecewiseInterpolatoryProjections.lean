@@ -28,7 +28,7 @@ import TauCeti.MeasureTheory.Function.LpSeminorm.ContinuousOn
 # Piecewise Polynomial Interpolatory Projections on `[0, 1]`
 
 Formalizes Section 3.2 (lines 329--359) of
-`SKS-GR-ASR_v3.tex` (`arXiv:2602.16191v3`): equidistant collocation
+`SKS-GR-ASR_v3.tex` (`arXiv:2602.16191v1`): equidistant collocation
 nodes, nodal polynomials, piecewise Lagrange interpolatory projections $Q_n$ ((11)),
 Hahn--Banach extension to $L^\infty[0, 1]$, divided-difference and Hermite--Genocchi remainder
 identities, and error bounds ((12)).

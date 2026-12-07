@@ -20,10 +20,10 @@ import PaperLib.GroupTheory.GeometricGroupTheory.GraphMinor
 import PaperLib.Topology.JordanCurve.PlanarGraph.Kuratowski
 
 /-!
-# Classification of Small Triangulations and Lemma 4.2 (`\label{>9tr>indP5}`)
+# Classification of Small Triangulations and Lemma 4.2
 
-Formalizes **Lemma 4.2 (`\label{>9tr>indP5}`)** (`main.tex:977-983`) and the completeness of the
-`8`-vertex $P_5^{\mathrm{ind}}$-free planar triangulation list (`Figure \ref{fig:8trnoP5}`) under
+Formalizes **Lemma 4.2** (`main.tex:977-983`) and the completeness of the
+`8`-vertex $P_5^{\mathrm{ind}}$-free planar triangulation list (Figure 4) under
 standard Lean axioms:
 * Reusable Wagner-planarity minor-refutation helpers `not_k33_branch_sets` and
   `not_k5_branch_sets`.
@@ -50,7 +50,7 @@ standard Lean axioms:
 ## Source correspondence
 
 Corresponds to `main.tex` (arXiv:2604.25829, Section 4):
-* Lines 844–983 (`Figure \ref{fig:8trnoP5}`, `Lemma \ref{>9tr>indP5}`):
+* Lines 844–983 (Figure 4, Lemma 4.2):
   `exists_iso_fig4Triangulation_of_eight`,
   `triangulation_ge_nine_not_isInducedSubgraphFree_pathFive`,
   `ncard_edgeSet_le_three_mul_sub_seven_of_ge_nine`.
@@ -1356,7 +1356,7 @@ private lemma step8To9_cert :
 section EightClassification
 universe w
 
-/-- **Completeness of `Figure \ref{fig:8trnoP5}` (`main.tex:844-977`)**: every $8$-vertex
+/-- **Completeness of Figure 4 (`main.tex:844-977`)**: every $8$-vertex
 topologically planar triangulation (`18` edges) that is $P_5^{\mathrm{ind}}$-free is isomorphic to
 `fig4Triangulation i` (`A, C, D, E, F`) for some `i : Fin 5`. -/
 theorem exists_iso_fig4Triangulation_of_eight {V : Type w} [Finite V]
@@ -1394,13 +1394,13 @@ end EightClassification
 
 end FiniteTreeCheck
 
-/-! ### 5. Lemma 4.2 (`\label{>9tr>indP5}`, `main.tex:977-983`) -/
+/-! ### 5. Lemma 4.2 (`main.tex:977-983`) -/
 
 section LemmaGeNineTriangulation
 
 universe u
 
-/-- **Lemma 4.2 (`\label{>9tr>indP5}`)** (`main.tex:977-983`): every finite topologically planar
+/-- **Lemma 4.2** (`main.tex:977-983`): every finite topologically planar
 triangulation on `9 ≤ Nat.card V` vertices (`G.edgeSet.ncard = 3 * Nat.card V - 6`) contains an
 induced $P_5$. -/
 theorem triangulation_ge_nine_not_isInducedSubgraphFree_pathFive {V : Type u} [Finite V]
@@ -1448,7 +1448,7 @@ theorem triangulation_ge_nine_not_isInducedSubgraphFree_pathFive {V : Type u} [F
           operationDFive_isInducedSubgraphFree_pathFive hHfree hN hxy_a hyz_a hzw_a hwv_a hvx_a
         exact ih (k - 1) (by omega) (by omega) hcard' hpl' hedge' hfree'
 
-/-- Immediate edge-bound consequence of `Lemma \ref{>9tr>indP5}`: any finite
+/-- Immediate edge-bound consequence of Lemma 4.2: any finite
 $P_5^{\mathrm{ind}}$-free topologically planar graph on `9 ≤ Nat.card V` vertices has at most
 `3 * Nat.card V - 7` edges. -/
 theorem ncard_edgeSet_le_three_mul_sub_seven_of_ge_nine {V : Type*} [Finite V]

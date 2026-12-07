@@ -2,7 +2,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Aksel Eruysal, S. Kaan Gürbüzer,
    "Asymptotic Bounds for Irredundant Covers of Square Grids by 2 x 2 Cards", arXiv:2609.10063
-   (v1), https://arxiv.org/abs/2609.10063v1. Original paper copyright (c) 2026 the author(s),
+   (v2), https://arxiv.org/abs/2609.10063v2. Original paper copyright (c) 2026 the author(s),
    licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without
    warranties (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications:
    mathematical statements and proofs translated and formalized in Lean 4; no endorsement by the
@@ -27,7 +27,7 @@ import Mathlib.Tactic.Linarith
 
 This module formalizes Appendix A of Aksel Eruysal and S. Kaan Gürbüzer,
 *"Asymptotic Bounds for Irredundant Covers of Square Grids by `2 × 2` Cards"*
-(`arXiv:2609.10063v1`), under standard Lean axioms. Given an irredundant cover `U` of the `m × m`
+(`arXiv:2609.10063v2`), under standard Lean axioms. Given an irredundant cover `U` of the `m × m`
 square grid `G_m` equipped with an arbitrary ordering of its cards, we define the positive
 minimum excluded value `posMex` (`\mathrm{mex}_+`), the recursive card-level assignment `ℓ(C)`
 and level classes `L_i`, the decomposition height `h`, and the overlapping-card neighborhood
@@ -59,11 +59,11 @@ the specialization `F(10) ≤ 62`.
 
 ## Source correspondence
 
-- `\label{app:mex}` (`arXiv:2609.10063v1`, lines 1266–1307, Definition A.1): `posMex`,
+- `\label{app:mex}` (`arXiv:2609.10063v2`, lines 1266–1307, Definition A.1): `posMex`,
   `cardLevelIndex`, `cardLevel`, `levelClass`, `levelHeight`, `overlapNeighbors`.
-- `\label{Local neighborhood bound}` (`arXiv:2609.10063v1`, lines 1309–1339, Lemma A.2 and
+- `\label{Local neighborhood bound}` (`arXiv:2609.10063v2`, lines 1309–1339, Lemma A.2 and
   Theorem A.3): `card_overlapNeighbors_le_four`, `levelHeight_le_five`.
-- `\label{section_6}` (`arXiv:2609.10063v1`, lines 1341–1421, Theorem A.4):
+- `\label{section_6}` (`arXiv:2609.10063v2`, lines 1341–1421, Theorem A.4):
   `sum_card_levelClass_Icc_five`, `card_biUnion_levelClass`,
   `three_mul_card_levelClass_add_card_le_sq`, `card_le_five_mul_sq_div_eight`,
   `maxIrredundantCard_le_floor_five_mul_sq_div_eight`,

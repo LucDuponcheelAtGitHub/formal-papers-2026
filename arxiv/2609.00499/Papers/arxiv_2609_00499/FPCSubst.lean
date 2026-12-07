@@ -12,8 +12,6 @@ module
 
 public import Papers.arxiv_2609_00499.FPC
 
-import all Papers.arxiv_2609_00499.FPC
-
 /-!
 # Context Renaming, Predicate Substitution, and Permutation-Graph Combinators
 
@@ -217,7 +215,7 @@ end FragmentLemmas
 /-! ### Typed Variable Helper and Tuple `HEq` Utilities -/
 
 /-- Typed variable term at index `i` transported along `hi : Γ[i] = s`. -/
-def varAt {sig : TypedRelSig.{v}} {Δ : List (List VarSort)} {Γ : List VarSort}
+@[expose] def varAt {sig : TypedRelSig.{v}} {Δ : List (List VarSort)} {Γ : List VarSort}
     (i : Fin Γ.length) {s : VarSort} (hi : Γ[i] = s) : FPOrdTerm sig Δ Γ s := hi ▸ .var i
 
 lemma varAt_isFrag {a b : Bool} {sig : TypedRelSig.{v}} {Δ : List (List VarSort)}
@@ -290,12 +288,12 @@ section VarRename
 variable {sig : TypedRelSig.{v}} {Δ : List (List VarSort)}
 
 /-- Rename free first-order variables in a term along `ρ : Fin Γ.length → Fin Γ'.length`. -/
-def mapVarTerm {Γ Γ' : List VarSort} (ρ : Fin Γ.length → Fin Γ'.length)
+@[expose] def mapVarTerm {Γ Γ' : List VarSort} (ρ : Fin Γ.length → Fin Γ'.length)
     (hρ : ∀ i, Γ'[ρ i] = Γ[i]) {s : VarSort} (t : FPOrdTerm sig Δ Γ s) : FPOrdTerm sig Δ Γ' s :=
   renameTerm ρ hρ t
 
 /-- Rename free first-order variables in a formula along `ρ : Fin Γ.length → Fin Γ'.length`. -/
-def mapVarFormula {Γ Γ' : List VarSort} (ρ : Fin Γ.length → Fin Γ'.length)
+@[expose] def mapVarFormula {Γ Γ' : List VarSort} (ρ : Fin Γ.length → Fin Γ'.length)
     (hρ : ∀ i, Γ'[ρ i] = Γ[i]) (φ : FPOrdFormula sig Δ Γ) : FPOrdFormula sig Δ Γ' :=
   renameFormula ρ hρ φ
 
@@ -348,8 +346,8 @@ lemma shiftFormula_isFPC (hφ : IsFPC φ) : IsFPC (shiftFormula w φ) := shiftFo
 end
 
 /-- Shift free variables of a term by prepending `w` to the context `Γ`. -/
-def shiftTerm (w : List VarSort) {Γ : List VarSort} {s : VarSort} (t : FPOrdTerm sig Δ Γ s) :
-    FPOrdTerm sig Δ (w ++ Γ) s :=
+@[expose] def shiftTerm (w : List VarSort) {Γ : List VarSort} {s : VarSort}
+    (t : FPOrdTerm sig Δ Γ s) : FPOrdTerm sig Δ (w ++ Γ) s :=
   mapVarTerm (fun i ↦ ⟨w.length + i.val, by rw [List.length_append]; omega⟩)
     (fun i ↦ by simp [List.getElem_append_right (Nat.le_add_right _ _)]) t
 
@@ -365,7 +363,7 @@ lemma shiftTerm_isFrag {a b : Bool} {Γ s} (w : List VarSort) {t : FPOrdTerm sig
     (ht : IsTermFrag a b t) : IsTermFrag a b (shiftTerm w t) := mapVarTerm_isFrag _ _ ht
 
 /-- Transport a formula along a context equality `Γ = Γ'`. -/
-def castCtxFormula {Γ Γ' : List VarSort} (h : Γ = Γ') (φ : FPOrdFormula sig Δ Γ) :
+@[expose] def castCtxFormula {Γ Γ' : List VarSort} (h : Γ = Γ') (φ : FPOrdFormula sig Δ Γ) :
     FPOrdFormula sig Δ Γ' := h ▸ φ
 
 lemma evalFormula_castCtxFormula (A : Type u) [Fintype A] [TypedStructure sig A]
@@ -465,7 +463,7 @@ lemma weakenMidFormula_isFPC (hφ : IsFPC φ) :
 end
 
 /-- Append unused suffix variables `suf` to a formula in context `w`. -/
-def weakenRightFormula (w suf : List VarSort) (φ : FPOrdFormula sig Δ w) :
+@[expose] def weakenRightFormula (w suf : List VarSort) (φ : FPOrdFormula sig Δ w) :
     FPOrdFormula sig Δ (w ++ suf) :=
   mapVarFormula (fun i ↦ ⟨i.val, by simp; omega⟩)
     (fun i ↦ by simp [List.getElem_append_left i.isLt]) φ
@@ -507,8 +505,8 @@ private lemma swapPrefixIdx_sort (w₁ w₂ Γ : List VarSort) (i : Fin (w₁ ++
       List.getElem_append_right (by omega), List.getElem_append_right (by omega)]; congr 1; omega
 
 /-- Swap the two leading context blocks `w₁` and `w₂` in `w₁ ++ (w₂ ++ Γ)`. -/
-def swapPrefixFormula (w₁ w₂ Γ : List VarSort) (φ : FPOrdFormula sig Δ (w₁ ++ (w₂ ++ Γ))) :
-    FPOrdFormula sig Δ (w₂ ++ (w₁ ++ Γ)) :=
+def swapPrefixFormula (w₁ w₂ Γ : List VarSort)
+    (φ : FPOrdFormula sig Δ (w₁ ++ (w₂ ++ Γ))) : FPOrdFormula sig Δ (w₂ ++ (w₁ ++ Γ)) :=
   mapVarFormula (swapPrefixIdx w₁ w₂ Γ) (swapPrefixIdx_sort w₁ w₂ Γ) φ
 
 lemma evalFormula_swapPrefixFormula (A : Type u) [Fintype A] [TypedStructure sig A]
@@ -590,7 +588,7 @@ end VarRename
 /-! ### Second-Order Predicate Renaming and Substitution (`prelim.tex:15-16`) -/
 
 /-- Concatenate two second-order predicate assignments `I₁` and `I₂`. -/
-def appendPredAssign {A : Type u} [Fintype A] {Δ₁ Δ₂ : List (List VarSort)}
+@[expose] def appendPredAssign {A : Type u} [Fintype A] {Δ₁ Δ₂ : List (List VarSort)}
     (I₁ : PredAssign A Δ₁) (I₂ : PredAssign A Δ₂) : PredAssign A (Δ₁ ++ Δ₂) :=
   fun j xs ↦
     if h : j.val < Δ₁.length then
@@ -846,6 +844,7 @@ private def splitPredIdx (w₀ : List VarSort) :
     | .inr ⟨j', hj'⟩ => .inr ⟨j'.succ, hj'⟩
 
 /-- Insert predicate `X` at index `k` in second-order predicate assignment `I`. -/
+@[expose]
 def insertPredAssignCtx {A : Type u} [Fintype A] {w₀ : List VarSort} :
     ∀ (k : ℕ) {Δ : List (List VarSort)},
       (Tuple A w₀ → Prop) → PredAssign A Δ → PredAssign A (insertPredCtx k w₀ Δ)

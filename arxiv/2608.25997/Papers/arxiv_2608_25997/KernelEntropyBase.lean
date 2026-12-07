@@ -17,20 +17,20 @@ public import Papers.arxiv_2608_25997.Model
 /-!
 # Envelope Bound, Repaired Convex-Hull Entropy, and Kernel-Class Metric Entropy
 
-Formalizes the foundational results of Appendix C (`\label{app:rate}`) preceding the empirical
+Formalizes the foundational results of Appendix C preceding the empirical
 $L^2(\hat{P}_X)$ reduction and Hellinger convergence rate theorem in Yifei Xiong, Nianqiao Phyllis
 Ju, and Vinayak Rao, "Statistical Properties of Nonparametric MLE under Laplace Noise"
 (`arXiv:2608.25997`):
 
-1. **Envelope bound (`\label{lem:envelope-bound}`, `\label{eq:envelope-bound}`)**:
+1. **Envelope bound (Appendix C, Lemma C.1, Eq. (31))**:
    `laplaceKernel_eq_proj_mul`, `laplaceKernel_le_proj`,
    `exp_neg_mul_laplaceKernel_proj_le_mixtureDensity`, `envelope_bound`, `mixtureDensity_ratio_le`,
    `kernelRatio`, and `iSup_kernelRatio_le`.
-2. **Convex-hull entropy bound (`\label{lem:convex-hull-entropy}`) and counterexample witnesses**:
+2. **Convex-hull entropy bound (Appendix C, Lemma C.2) and counterexample witnesses**:
    `convex_hull_entropy_bound`, `convex_hull_entropy_bound_of_pos`,
    `convexHullEntropy_counterexample_large_gamma`, `convexHullEntropy_counterexample_lp_one`,
    `not_convex_hull_entropy_normedSpace`.
-3. **Kernel-class metric entropy (`\label{prop:entropy-bound}`, `\label{eq:entropy-bound}`)**:
+3. **Kernel-class metric entropy (Appendix C, Proposition C.3, Eq. (34))**:
    `normalizedKernelClass`, `kernelRatioLp`, `kernelClassLp`, `entropyScale`,
    `coveringNumber_lipschitz_Icc_le`, `kernelClassLp_coveringNumber_le`, `prop_entropy_bound`, and
    `prop_entropy_bound_external` giving uniform
@@ -40,27 +40,26 @@ Ju, and Vinayak Rao, "Statistical Properties of Nonparametric MLE under Laplace 
 ## Source correspondence
 
 * `main.tex` (`arXiv:2608.25997`, `CC BY 4.0`):
-  - `\label{lem:envelope-bound}`, `\label{eq:envelope-bound}`,
-    `\label{eq:max-kernel-projection}`, `\label{eq:p0-factorization}` (L1293–1319):
+  - Appendix C, Lemma C.1, Eq. (31), Eq. (32), Eq. (33) (L1293–1319):
     `laplaceKernel_le_proj`, `envelope_bound`, `mixtureDensity_ratio_le`, `iSup_kernelRatio_le`.
-  - `\label{lem:convex-hull-entropy}` (L1323–1339): `convex_hull_entropy_bound`,
+  - Appendix C, Lemma C.2 (L1323–1339): `convex_hull_entropy_bound`,
     `convex_hull_entropy_bound_of_pos` (repaired to real inner product spaces),
     `convexHullEntropy_counterexample_large_gamma`, `convexHullEntropy_counterexample_lp_one`,
     `not_convex_hull_entropy_normedSpace`.
-  - `\label{prop:entropy-bound}`, `\label{eq:entropy-bound}` (L1349–1395):
+  - Appendix C, Proposition C.3, Eq. (34) (L1349–1395):
     `kernelRatio_lipschitz`, `kernelClassLp_coveringNumber_le`, `prop_entropy_bound`,
     `prop_entropy_bound_external`.
 
 ## Formalization notes
 
-Lemma `\label{lem:convex-hull-entropy}` (`main.tex` L1323–1339) states the convex-hull covering
+Appendix C, Lemma C.2 (`main.tex` L1323–1339) states the convex-hull covering
 bound for arbitrary normed linear spaces and all $\gamma > 0$. Both unguarded aspects fail:
 (1) for $\gamma > A$, the hypothesis $V(\gamma, \mathcal{F}) \le A / \gamma$ fails even on a
 singleton (`convexHullEntropy_counterexample_large_gamma`), and (2) in $\ell^1(\mathbb{N})$ the
 harmonic spike set satisfies the $O(1/\gamma)$ covering bound on $(0, 2]$ while its convex hull
 has $\Omega(1/\gamma)$ metric entropy (`convexHullEntropy_counterexample_lp_one`,
 `not_convex_hull_entropy_normedSpace`). Restricting to real inner product spaces (such as $L^2(Q)$)
-and $\gamma \in (0, A]$ repairs the lemma and preserves Proposition `\label{prop:entropy-bound}`
+and $\gamma \in (0, A]$ repairs the lemma and preserves Appendix C, Proposition C.3
 for all $\gamma > 0$.
 -/
 
@@ -73,7 +72,7 @@ open scoped BigOperators ENNReal MeasureTheory NNReal Topology
 
 namespace Papers.arxiv_2608_25997
 
-/-! ### 1. Uniform envelope bound for Laplace kernels (`lem:envelope-bound`) -/
+/-! ### 1. Uniform envelope bound for Laplace kernels (Appendix C, Lemma C.1) -/
 
 section EnvelopeBound
 
@@ -116,7 +115,7 @@ theorem laplaceKernel_le_proj {a b : ℝ} (ha : 0 ≤ a) (hb : 0 < b) (x : ℝ) 
   exact mul_le_of_le_one_right (laplaceKernel_nonneg b _)
     (Real.exp_le_one_iff.mpr (div_nonpos_of_nonpos_of_nonneg (neg_nonpos.mpr (abs_nonneg _)) hb.le))
 
-/-- Lower bound `e^{-2a/b} f_b(x - π_x) ≤ m_{g₀}(x)` (`\label{eq:p0-factorization}`). -/
+/-- Lower bound `e^{-2a/b} f_b(x - π_x) ≤ m_{g₀}(x)` (Eq. (33)). -/
 theorem exp_neg_mul_laplaceKernel_proj_le_mixtureDensity {a b : ℝ} (ha : 0 ≤ a) (hb : 0 < b)
     (g₀ : MeasureTheory.WassersteinIcc 1 (-a) a) (x : ℝ) :
     Real.exp (-(2 * a / b)) * laplaceKernel b (x - max (-a) (min x a)) ≤
@@ -141,7 +140,7 @@ theorem exp_neg_mul_laplaceKernel_proj_le_mixtureDensity {a b : ℝ} (ha : 0 ≤
     exact div_le_div_of_nonneg_right (neg_le_neg habs) hb.le
   simpa [mixtureDensity_def] using integral_mono_ae (integrable_const _) hint hae
 
-/-- **Envelope bound (`\label{lem:envelope-bound}`, `\label{eq:envelope-bound}`)**:
+/-- **Envelope bound (Appendix C, Lemma C.1, Eq. (31))**:
 for every `x : ℝ` and `θ ∈ [-a, a]`, `f_b(x - θ) / m_{g₀}(x) ≤ exp(2a/b)`. -/
 theorem envelope_bound {a b : ℝ} (ha : 0 ≤ a) (hb : 0 < b)
     (g₀ : MeasureTheory.WassersteinIcc 1 (-a) a) (x : ℝ) {θ : ℝ}
@@ -183,7 +182,7 @@ def kernelRatio {a : ℝ} (b : ℝ) (g₀ : MeasureTheory.WassersteinIcc 1 (-a) 
 theorem kernelRatio_def {a : ℝ} (b : ℝ) (g₀ : MeasureTheory.WassersteinIcc 1 (-a) a) (θ x : ℝ) :
     kernelRatio b g₀ θ x = laplaceKernel b (x - θ) / mixtureDensity b g₀ x := by rfl
 
-/-- Supremum form of the envelope bound (`\label{lem:envelope-bound}`, `\label{eq:envelope-bound}`):
+/-- Supremum form of the envelope bound (Appendix C, Lemma C.1, Eq. (31)):
 `sup_{|\theta| \le a} f_b(x - \theta) / m_{g₀}(x) \le \exp(2a/b)`. -/
 theorem iSup_kernelRatio_le {a b : ℝ} (ha : 0 ≤ a) (hb : 0 < b)
     (g₀ : MeasureTheory.WassersteinIcc 1 (-a) a) (x : ℝ) :
@@ -193,11 +192,11 @@ theorem iSup_kernelRatio_le {a b : ℝ} (ha : 0 ≤ a) (hb : 0 < b)
 
 end EnvelopeBound
 
-/-! ### 2. Repaired convex-hull entropy lemma (`lem:convex-hull-entropy`) and counterexamples -/
+/-! ### 2. Repaired convex-hull entropy lemma (Lemma C.2) and counterexamples -/
 
 section ConvexHullEntropyRepaired
 
-/-- **Convex-hull metric entropy bound (`\label{lem:convex-hull-entropy}`, repaired)**:
+/-- **Convex-hull metric entropy bound (Appendix C, Lemma C.2, repaired)**:
 in a real inner product space `E`, if `F ⊆ E` satisfies `N^{\mathrm{ext}}(γ, F) ≤ ⌊A / γ⌋` for
 every `γ ∈ (0, A]`, then `convexHull ℝ F` has finite external covering numbers and satisfies
 `log N^{\mathrm{ext}}(γ, conv(F)) ≤ 65536 (A / γ)^{2/3}` for all `γ ∈ (0, A]`. -/
@@ -213,7 +212,7 @@ theorem convex_hull_entropy_bound
   ⟨Metric.externalCoveringNumber_convexHull_ne_top hA hF hγ,
     Metric.log_externalCoveringNumber_convexHull_le hA hF hγ⟩
 
-/-- **Convex-hull metric entropy bound (`\label{lem:convex-hull-entropy}`, repaired, all `γ > 0`)**:
+/-- **Convex-hull metric entropy bound (Appendix C, Lemma C.2, repaired, all `γ > 0`)**:
 in a real inner product space `E`, if `F ⊆ E` satisfies `N^{\mathrm{ext}}(δ, F) ≤ ⌊A / δ⌋` for
 every `δ ∈ (0, A]`, then for **every** `γ > 0`, `convexHull ℝ F` has finite external covering
 numbers and satisfies `log N^{\mathrm{ext}}(γ, conv(F)) ≤ 65536 (A / γ)^{2/3}`. -/
@@ -235,7 +234,7 @@ theorem convex_hull_entropy_bound_of_pos
       exact_mod_cast ENat.natCast_le_natCast.mp ((ENat.natCast_toNat hne).symm ▸ h1))).trans
       (mul_nonneg (by norm_num) (Real.rpow_nonneg (div_pos hA hγ).le _))⟩
 
-/-- **Counterexample witness 1 for `\label{lem:convex-hull-entropy}` (large scales `γ > A`)**:
+/-- **Counterexample witness 1 for Appendix C, Lemma C.2 (large scales `γ > A`)**:
 for `F = {(0 : ℝ)}`, `A = 1/2`, and `γ = 1 > A`, the covering hypothesis holds on `(0, A]` while
 `V(γ, conv(F)) = 1 > A / γ` (for both external and internal covering numbers). -/
 theorem convexHullEntropy_counterexample_large_gamma :
@@ -257,7 +256,7 @@ theorem convexHullEntropy_counterexample_large_gamma :
       Nat.floor_eq_zero.mpr (by norm_num : (1 / 2 : ℝ) / 1 < 1)]
     norm_num
 
-/-- **Counterexample witness 2 for `\label{lem:convex-hull-entropy}` (general Banach spaces)**:
+/-- **Counterexample witness 2 for Appendix C, Lemma C.2 (general Banach spaces)**:
 in `ℓ¹(ℕ)`, `Metric.lpOneHarmonicSet` satisfies `N^{\mathrm{ext}}(γ, F) ≤ N(γ, F) ≤ ⌊2 / γ⌋` on
 `(0, 2]`, yet `log N(γ, conv(F))` exceeds `C (2 / γ)^{2/3}` for every constant `C : ℝ`. -/
 theorem convexHullEntropy_counterexample_lp_one :
@@ -277,7 +276,7 @@ theorem convexHullEntropy_counterexample_lp_one :
     Metric.coveringNumber_lpOneHarmonicSet_le hγ⟩,
     Metric.not_log_coveringNumber_convexHull_le_lp_one⟩
 
-/-- Direct negation of the general normed-space version of `\label{lem:convex-hull-entropy}`
+/-- Direct negation of the general normed-space version of Appendix C, Lemma C.2
 (`main.tex` L1323–1339): there is no universal constant `C > 0` such that the `(A / γ)^{2/3}`
 convex-hull log-covering bound holds across all real normed spaces `E` and scales `γ ∈ (0, A]`. -/
 theorem not_convex_hull_entropy_normedSpace :
@@ -295,7 +294,7 @@ theorem not_convex_hull_entropy_normedSpace :
 
 end ConvexHullEntropyRepaired
 
-/-! ### 3. Normalized Laplace kernel class & $L^2$ metric entropy (`prop:entropy-bound`) -/
+/-! ### 3. Normalized Laplace kernel class & $L^2$ metric entropy (Appendix C, Proposition C.3) -/
 
 section KernelClassEntropy
 
@@ -338,7 +337,7 @@ private lemma abs_exp_neg_sub_le_max_mul {u v : ℝ} :
   exact mul_le_mul_of_nonneg_left h1 (Real.exp_nonneg (-u))
 
 /-- Pointwise Lipschitz bound for `θ ↦ kernelRatio b g₀ θ x` on `[-a, a]` with constant
-`b⁻¹ * exp(2a/b)` (`\label{prop:entropy-bound}`, proof L1358–1370). -/
+`b⁻¹ * exp(2a/b)` (Appendix C, Proposition C.3, proof L1358–1370). -/
 theorem kernelRatio_lipschitz {a b : ℝ} (ha : 0 ≤ a) (hb : 0 < b)
     (g₀ : MeasureTheory.WassersteinIcc 1 (-a) a) {θ₁ θ₂ : ℝ}
     (hθ₁ : θ₁ ∈ Set.Icc (-a) a) (hθ₂ : θ₂ ∈ Set.Icc (-a) a) (x : ℝ) :
@@ -463,7 +462,7 @@ theorem dist_kernelRatioLp_le_exp {a b : ℝ} (ha : 0 ≤ a) (hb : 0 < b)
      by linarith [kernelRatio_le ha hb g₀ θ₂.2 x, kernelRatio_nonneg b g₀ θ₁ x]⟩
 
 /-- Scale parameter `A_{a,b} = (1 + a / b) * exp(2 * a / b)` appearing in
-`\label{prop:entropy-bound}` and `\label{thm:direct-rate}`. -/
+Appendix C, Proposition C.3 and Theorem 5.1. -/
 def entropyScale (a b : ℝ) : ℝ := (1 + a / b) * Real.exp (2 * a / b)
 
 /-- Definitional unfolding of `entropyScale`. -/
@@ -625,7 +624,7 @@ theorem kernelClassLp_coveringNumber_le {a b : ℝ} (ha : 0 ≤ a) (hb : 0 < b)
   coveringNumber_lipschitz_Icc_le ha hb (kernelRatioLp ha hb g₀ Q)
     (dist_kernelRatioLp_le ha hb g₀ Q) (dist_kernelRatioLp_le_exp ha hb g₀ Q) hγ
 
-/-- **Proposition (`\label{prop:entropy-bound}`, `\label{eq:entropy-bound}`, internal covering)**:
+/-- **Proposition (Appendix C, Proposition C.3, Eq. (34), internal covering)**:
 there exists a universal constant `C > 0` independent of `a, b, g₀, Q, γ` such that for every
 probability measure `Q` on `ℝ` and every `γ > 0`, `convexHull ℝ (kernelClassLp ha hb g₀ Q)` has
 finite `γ`-covering number and satisfies
@@ -672,7 +671,7 @@ theorem prop_entropy_bound :
     exact hlog0.trans (mul_nonneg (by norm_num)
       (Real.rpow_nonneg (div_pos (entropyScale_pos ha hb) hγ).le _))
 
-/-- External covering-number counterpart of `\label{prop:entropy-bound}` in `L²(Q)`, matching the
+/-- External covering-number counterpart of Appendix C, Proposition C.3 in `L²(Q)`, matching the
 paper's definition of `V(γ, ·, ‖·‖_{2,Q})` with centers in `L²(Q)`. -/
 theorem prop_entropy_bound_external :
     ∃ C : ℝ, 0 < C ∧ ∀ {a b : ℝ} (ha : 0 ≤ a) (hb : 0 < b)

@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Qiaosheng Zhang, Lin Zhou, Xuelong Li,
    "Exact Second-Order Asymptotics for Covert Communication over DMCs with Variational Distance
-   Constraints", arXiv:2609.24675 (v1), https://arxiv.org/abs/2609.24675v1. Public domain
+   Constraints", arXiv:2609.24675 (v2), https://arxiv.org/abs/2609.24675v2. Public domain
    dedication under CC0 1.0 (https://creativecommons.org/publicdomain/zero/1.0/), provided
    without warranties (see https://creativecommons.org/publicdomain/zero/1.0/legalcode).
    Modifications: formalized in Lean 4; no endorsement by the original authors is implied. See
@@ -42,7 +42,7 @@ pulse-position modulation (PPM) warden output distribution under standard Lean a
 
 ## Source correspondence
 
-`latex_0920.tex` (`arXiv:2609.24675v1`):
+`latex_0920.tex` (`arXiv:2609.24675v2`):
 * Section II.D: `theorem1_ppm_tv_approx` (Theorem 1) and `theorem1_ppm_tv_approx_div`.
 * Section III.D–E:
   `proposition2_medLowFreq_bound` (Proposition 2), `proposition3_contraction_bound`

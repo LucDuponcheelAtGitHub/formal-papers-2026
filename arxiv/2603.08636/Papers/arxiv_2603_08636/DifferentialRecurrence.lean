@@ -2,7 +2,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Vitaly M. Khamitov, Dmitriy Dmitrishin,
    Alexander Stokolos, Daniel Gray, "Convolved Numbers of $k$-sections of the Fibonacci
-   Sequence: Properties, Consequences", arXiv:2603.08636v1, https://arxiv.org/abs/2603.08636.
+   Sequence: Properties, Consequences", arXiv:2603.08636v2, https://arxiv.org/abs/2603.08636.
    Original paper copyright (c) 2026 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -29,7 +29,7 @@ This module formalizes the differentiated Chebyshev derivative expansion, the re
 `\eqref{eq19}` for $s$-fold convolved Fibonacci numbers $F_n^{(s)}$ together with its $s = 2$
 specialization, the low-degree Chebyshev derivative evaluations for $U_{2+s}^{(s)}(z)$ and
 $U_{3+s}^{(s)}(z)$, and the convolution and binomial-Fibonacci sum identities of Section 6 of
-`arXiv:2603.08636v1`. All results are proved under standard Lean axioms.
+`arXiv:2603.08636v2`. All results are proved under standard Lean axioms.
 
 ## Main declarations
 
@@ -57,7 +57,7 @@ $U_{3+s}^{(s)}(z)$, and the convolution and binomial-Fibonacci sum identities of
 ## Source correspondence
 
 Formalizes Section 4 lines 340–356 (`\eqref{eq19}`) and Section 6 lines 498–557 of
-`arXiv:2603.08636v1` (`Sequences__1_.tex`).
+`arXiv:2603.08636v2` (`Sequences__1_.tex`).
 -/
 
 public section

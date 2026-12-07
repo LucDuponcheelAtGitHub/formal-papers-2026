@@ -65,25 +65,25 @@ kernel symmetries from Section 2 of Manjit Singh and Radhika (`arXiv:2607.02534`
 ## Source correspondence
 
 * `main.tex` (`arXiv:2607.02534`, Section 2):
-  - `\eqref{thermo:det01}`–`\eqref{thermo:de12}`: `SolvesDeterminingEqs`, `de8Printed`.
-  - `\eqref{thermo:infinitesimal_reduced_form}`–`\eqref{thermo:de5R}`:
+  - Eq. (5a)–(5o): `SolvesDeterminingEqs`, `de8Printed`.
+  - Eq. (6)–(23):
     `det01_03_reduced_form`, `de6_de7_phi_reduced`, `de12_branch_condition`, `de1_linear_eta`,
     `de2_divided`, `de_Kclass`, `de_Eclass`, `de5_reduced_radial`.
-  - `\eqref{thermo:kernel_infinitesimals}`–`\eqref{thermo:kernel_algebra}` and `vecZW`:
+  - Eq. (32)–(33) and `vecZW`:
     `kernel_infinitesimals_on_pos`, `kernel_infinitesimals_classification`,
     `vecT_solvesDeterminingEqs`, `vecW_solvesDeterminingEqs`, `vecZ_solvesDeterminingEqs_nu_zero`,
     `vecZW_solvesDeterminingEqs`.
 
 ## Formalization Notes
 
-* In `\eqref{thermo:de8}` (`arXiv:2607.02534`, Section 2), the coefficient of `w_z` in the second
+* In Eq. (5k) (`arXiv:2607.02534`, Section 2), the coefficient of `w_z` in the second
   prolongation of the elastic wave equation is printed with `-η_u E_u` instead of `-η_z E_u`.
-* In Case 2 (`\eqref{thermo:power_algebra_nu_nonzero}`, `\eqref{thermo:power_algebra_nu_zero}`),
+* In Case 2 (Eq. (55), Eq. (56)),
   the constant-elasticity displacement generator `z ∂_w` is omitted from `g_2^{(1)}` and
   `g_2^{(2)}` (proved in `vecZW_solvesDeterminingEqs`).
 -/
 
-@[expose] public section
+public section
 
 noncomputable section
 
@@ -93,19 +93,19 @@ namespace Papers.arxiv_2607_02534
 section DeterminingEquations
 
 /-- Partial derivative with respect to the first coordinate `z` of a 4-variable function. -/
-def pdZ (f : ℝ → ℝ → ℝ → ℝ → ℝ) (z t u w : ℝ) : ℝ :=
+@[expose] def pdZ (f : ℝ → ℝ → ℝ → ℝ → ℝ) (z t u w : ℝ) : ℝ :=
   deriv (fun z' ↦ f z' t u w) z
 
 /-- Partial derivative with respect to the second coordinate `t` of a 4-variable function. -/
-def pdT (f : ℝ → ℝ → ℝ → ℝ → ℝ) (z t u w : ℝ) : ℝ :=
+@[expose] def pdT (f : ℝ → ℝ → ℝ → ℝ → ℝ) (z t u w : ℝ) : ℝ :=
   deriv (fun t' ↦ f z t' u w) t
 
 /-- Partial derivative with respect to the third coordinate `u` of a 4-variable function. -/
-def pdU (f : ℝ → ℝ → ℝ → ℝ → ℝ) (z t u w : ℝ) : ℝ :=
+@[expose] def pdU (f : ℝ → ℝ → ℝ → ℝ → ℝ) (z t u w : ℝ) : ℝ :=
   deriv (fun u' ↦ f z t u' w) u
 
 /-- Partial derivative with respect to the fourth coordinate `w` of a 4-variable function. -/
-def pdW (f : ℝ → ℝ → ℝ → ℝ → ℝ) (z t u w : ℝ) : ℝ :=
+@[expose] def pdW (f : ℝ → ℝ → ℝ → ℝ → ℝ) (z t u w : ℝ) : ℝ :=
   deriv (fun w' ↦ f z t u w') w
 
 @[simp] theorem pdZ_apply (f : ℝ → ℝ → ℝ → ℝ → ℝ) (z t u w : ℝ) :
@@ -120,7 +120,7 @@ def pdW (f : ℝ → ℝ → ℝ → ℝ → ℝ) (z t u w : ℝ) : ℝ :=
 @[simp] theorem pdW_apply (f : ℝ → ℝ → ℝ → ℝ → ℝ) (z t u w : ℝ) :
     pdW f z t u w = deriv (fun w' ↦ f z t u w') w := rfl
 
-/-- The exact determining equations `\eqref{thermo:det01}`–`\eqref{thermo:de12}` at `(z, t, u, w)`
+/-- The exact determining equations Eq. (5a)–(5o) at `(z, t, u, w)`
 for point-symmetry infinitesimals `(ξ, τ, η, φ)` of `(z, t, u, w)`, constitutive functions
 `(C, K, E)`, and parameters `(ν, γ, ρ, β)`. Equation `(de8)` uses the true second-prolongation
 coefficient `-pdZ η * deriv E u` of `w_z`. -/
@@ -212,7 +212,7 @@ theorem solvesDeterminingEqs_iff (C K E : ℝ → ℝ) (ν γ ρ β : ℝ)
         2 * pdT τ z t u w * β + pdW φ z t u w * β = 0)) :=
   Iff.rfl
 
-/-- Printed version of `\eqref{thermo:de8}` in the source paper, containing `-pdU η * deriv E u`
+/-- Printed version of Eq. (5k) in the source paper, containing `-pdU η * deriv E u`
 instead of the true `-pdZ η * deriv E u`. -/
 def de8Printed (E : ℝ → ℝ) (ξ η φ : ℝ → ℝ → ℝ → ℝ → ℝ) (z t u w : ℝ) : Prop :=
   E u * pdZ (pdZ ξ) z t u w - 2 * E u * pdZ (pdW φ) z t u w -
@@ -232,12 +232,12 @@ theorem de8Printed_iff (E : ℝ → ℝ) (ξ η φ : ℝ → ℝ → ℝ → ℝ
 
 /-- True `w_z`-coefficient expression in the second prolongation of the elastic wave equation:
 `E(u) ξ_{zz} - 2 E(u) φ_{zw} - η_z E'(u)`. -/
-def de8TrueExpr (E : ℝ → ℝ) (ξ η φ : ℝ → ℝ → ℝ → ℝ → ℝ) (z t u w : ℝ) : ℝ :=
+@[expose] def de8TrueExpr (E : ℝ → ℝ) (ξ η φ : ℝ → ℝ → ℝ → ℝ → ℝ) (z t u w : ℝ) : ℝ :=
   E u * pdZ (pdZ ξ) z t u w - 2 * E u * pdZ (pdW φ) z t u w -
     pdZ η z t u w * deriv E u
 
 /-- Printed `de8` left-hand side `E(u) ξ_{zz} - 2 E(u) φ_{zw} - η_u E'(u)` as a real scalar. -/
-def de8PrintedExpr (E : ℝ → ℝ) (ξ η φ : ℝ → ℝ → ℝ → ℝ → ℝ) (z t u w : ℝ) : ℝ :=
+@[expose] def de8PrintedExpr (E : ℝ → ℝ) (ξ η φ : ℝ → ℝ → ℝ → ℝ → ℝ) (z t u w : ℝ) : ℝ :=
   E u * pdZ (pdZ ξ) z t u w - 2 * E u * pdZ (pdW φ) z t u w -
     pdU η z t u w * deriv E u
 
@@ -288,7 +288,7 @@ theorem pr2SecondEq_expanded (E : ℝ → ℝ) (ρ β : ℝ) (ξ τ η φ : ℝ 
       deriv E u * (uz * (pdZ φ z t u w + pdW φ z t u w * wz - pdZ ξ z t u w * wz) +
         wz * (pdZ η z t u w + pdU η z t u w * uz - pdZ ξ z t u w * uz)) -
       β * (pdZ η z t u w + pdU η z t u w * uz - pdZ ξ z t u w * uz) -
-      η z t u w * deriv E u * wzz - η z t u w * deriv (deriv E) u * uz * wz) := rfl
+      η z t u w * deriv E u * wzz - η z t u w * deriv (deriv E) u * uz * wz) := by rfl
 
 /-- On the solution manifold `ρ * wtt = E(u) * wzz + E'(u) * uz * wz + β * uz`, the exact
 second prolongation `pr2SecondEq` splits by jet monomials. The coefficient of `w_z` is
@@ -346,9 +346,9 @@ end DeterminingEquations
 /-! ### 2. General Algebraic Reductions and Kernel Symmetries -/
 section ReductionsAndKernel
 
-/-- From `\eqref{thermo:det01}`–`\eqref{thermo:det03}`, smooth solutions of `SolvesDeterminingEqs`
+/-- From Eq. (5a)–(5c), smooth solutions of `SolvesDeterminingEqs`
 reduce to the coordinate dependencies `ξ = ξ(z)`, `τ = τ(t)`, `η = η(z, t, u)`, `φ = φ(z, t, w)`
-(`\eqref{thermo:infinitesimal_reduced_form}`). -/
+(Eq. (6)). -/
 theorem det01_03_reduced_form {C K E : ℝ → ℝ} {ν γ ρ β : ℝ}
     {ξ τ η φ : ℝ → ℝ → ℝ → ℝ → ℝ}
     (hdet : ∀ z t u w, SolvesDeterminingEqs C K E ν γ ρ β ξ τ η φ z t u w)
@@ -380,9 +380,9 @@ theorem det01_03_reduced_form {C K E : ℝ → ℝ} {ν γ ρ β : ℝ}
   · intro z t u₁ u₂ w
     exact is_const_of_deriv_eq_zero (hφ_u z t w) (fun u' ↦ (hdet z t u' w).2.2.1.2) u₁ u₂
 
-/-- From `\eqref{thermo:de6}` (`φ_{ww} = 0`) and `\eqref{thermo:de7}` (`2 φ_{tw} - τ_{tt} = 0`),
+/-- From Eq. (5i) (`φ_{ww} = 0`) and Eq. (5j) (`2 φ_{tw} - τ_{tt} = 0`),
 the displacement infinitesimal takes the form
-`φ(w) = (1/2 * τ' + a) * w + B` (`\eqref{thermo:phi_reduced}`). -/
+`φ(w) = (1/2 * τ' + a) * w + B` (Eq. (10)). -/
 theorem de6_de7_phi_reduced {φ : ℝ → ℝ} {τ' a B : ℝ}
     (hφ : Differentiable ℝ φ)
     (hφ' : Differentiable ℝ (deriv φ))
@@ -408,8 +408,8 @@ theorem de6_de7_phi_reduced {φ : ℝ → ℝ} {τ' a B : ℝ}
   simp only [mul_zero, sub_zero, hB] at hc
   linarith
 
-/-- Full 4D version of `\eqref{thermo:phi_reduced}`: integrating `\eqref{thermo:de6}` in `w` and
-`\eqref{thermo:de7}` in `t` gives
+/-- Full 4D version of Eq. (10): integrating Eq. (5i) in `w` and
+Eq. (5j) in `t` gives
 `φ(z, t, u, w) = (1/2 * pdT τ z t u 0 + (pdW φ z 0 u 0 - 1/2 * pdT τ z 0 u 0)) * w + φ z t u 0`.
 -/
 theorem de6_de7_phi_reduced_4d {C K E : ℝ → ℝ} {ν γ ρ β : ℝ}
@@ -475,8 +475,8 @@ theorem de6_de7_phi_reduced_4d {C K E : ℝ → ℝ} {ν γ ρ β : ℝ}
   simp only [mul_zero, sub_zero] at hcw
   linarith
 
-/-- Branching condition `\eqref{thermo:branch_condition}`: substituting
-`φ(z, t, u, w) = (1/2 * τ'(t) + a(z)) * w + B(z, t)` into `\eqref{thermo:de12}` yields
+/-- Branching condition Eq. (20): substituting
+`φ(z, t, u, w) = (1/2 * τ'(t) + a(z)) * w + B(z, t)` into Eq. (5o) yields
 `a'(z) * E'(u) = 0`, so either `E'(u) = 0` or `a'(z) = 0`. -/
 theorem de12_branch_condition {C K E : ℝ → ℝ} {ν γ ρ β : ℝ}
     {ξ τ η φ : ℝ → ℝ → ℝ → ℝ → ℝ} {a B : ℝ → ℝ → ℝ}
@@ -514,7 +514,7 @@ theorem de12_branch_condition {C K E : ℝ → ℝ} {ν γ ρ β : ℝ}
   rw [hdiff_w 1, hξ_w z t u, hτ_w z t u, hη_w z t u, ha_w z t u] at h1
   linarith
 
-/-- Reduced determining equation `\eqref{thermo:de1_linear_eta}`: substituting
+/-- Reduced determining equation Eq. (12): substituting
 `φ_w = 1/2 * τ_t + a` into `(de1)` gives `η_u + (C'(u) / C(u)) * η = 1/2 * τ_t + a`. -/
 theorem de1_linear_eta {C K E : ℝ → ℝ} {ν γ ρ β : ℝ} {ξ τ η φ : ℝ → ℝ → ℝ → ℝ → ℝ} {z t u w a : ℝ}
     (hdet : SolvesDeterminingEqs C K E ν γ ρ β ξ τ η φ z t u w)
@@ -523,7 +523,7 @@ theorem de1_linear_eta {C K E : ℝ → ℝ} {ν γ ρ β : ℝ} {ξ τ η φ : 
   have hde1 := hdet.2.2.2.1; rw [hφw] at hde1
   linarith [show η z t u w * deriv C u / C u = deriv C u / C u * η z t u w by ring]
 
-/-- Divided determining equation `\eqref{thermo:de2_divided}`: for `K(u) ≠ 0`, dividing `(de2)`
+/-- Divided determining equation Eq. (15): for `K(u) ≠ 0`, dividing `(de2)`
 by `K(u)` yields `η * (C'(u) / C(u)) + 2 * ξ_z - τ_t - η * (K'(u) / K(u)) = 0`. -/
 theorem de2_divided {C K E : ℝ → ℝ} {ν γ ρ β : ℝ} {ξ τ η φ : ℝ → ℝ → ℝ → ℝ → ℝ} {z t u w : ℝ}
     (hdet : SolvesDeterminingEqs C K E ν γ ρ β ξ τ η φ z t u w) (hK : K u ≠ 0) :
@@ -536,7 +536,7 @@ theorem de2_divided {C K E : ℝ → ℝ} {ν γ ρ β : ℝ} {ξ τ η φ : ℝ
           pdT τ z t u w * K u - η z t u w * (K u * (deriv K u / K u)) := by ring
     _ = 0 := by rw [mul_div_cancel₀ _ hK]; exact hdet.2.2.2.2.1
 
-/-- First main classifying equation `\eqref{thermo:Kclass}` (`K`-class): eliminating `C'(u)/C(u)`
+/-- First main classifying equation Eq. (16) (`K`-class): eliminating `C'(u)/C(u)`
 between `(de1)` and `(de2)` with `φ_w = 1/2 * τ_t + a` and `K(u) ≠ 0` gives
 `η * (K'(u) / K(u)) = a + 2 * ξ_z - 1/2 * τ_t - η_u`. -/
 theorem de_Kclass {C K E : ℝ → ℝ} {ν γ ρ β : ℝ} {ξ τ η φ : ℝ → ℝ → ℝ → ℝ → ℝ} {z t u w a : ℝ}
@@ -547,7 +547,7 @@ theorem de_Kclass {C K E : ℝ → ℝ} {ν γ ρ β : ℝ} {ξ τ η φ : ℝ �
   have h1 := de1_linear_eta hdet hφw; have h2 := de2_divided hdet hK
   linarith [show η z t u w * (deriv C u / C u) = deriv C u / C u * η z t u w by ring]
 
-/-- Second main classifying equation `\eqref{thermo:Eclass}` (`E`-class): for `E(u) ≠ 0`,
+/-- Second main classifying equation Eq. (17) (`E`-class): for `E(u) ≠ 0`,
 dividing `(de9)` by `E(u)` gives `η * (E'(u) / E(u)) = 2 * ξ_z - 2 * τ_t`. -/
 theorem de_Eclass {C K E : ℝ → ℝ} {ν γ ρ β : ℝ} {ξ τ η φ : ℝ → ℝ → ℝ → ℝ → ℝ} {z t u w : ℝ}
     (hdet : SolvesDeterminingEqs C K E ν γ ρ β ξ τ η φ z t u w) (hE : E u ≠ 0) :
@@ -558,7 +558,7 @@ theorem de_Eclass {C K E : ℝ → ℝ} {ν γ ρ β : ℝ} {ξ τ η φ : ℝ �
           (2 * E u * pdZ ξ z t u w - 2 * E u * pdT τ z t u w) := by ring
     _ = 0 := by rw [mul_div_cancel₀ _ hE]; linarith [hdet.2.2.2.2.2.2.2.2.2.2.2.1]
 
-/-- Reduced radial determining equation `\eqref{thermo:de5R}`: eliminating the `(ν / z)` bracket in
+/-- Reduced radial determining equation Eq. (23): eliminating the `(ν / z)` bracket in
 `(de5)` via `(de2)` when `K(u) ≠ 0` and `z ≠ 0` gives
 `ξ_{zz} - 2 * η_{zu} - 2 * η_z * (K'(u) / K(u)) + ν * (ξ - z * ξ_z) / z^2 = 0`. -/
 theorem de5_reduced_radial {C K E : ℝ → ℝ} {ν γ ρ β : ℝ} {ξ τ η φ : ℝ → ℝ → ℝ → ℝ → ℝ}
@@ -606,7 +606,7 @@ theorem eq_const_of_deriv_eq_zero_ne_zero {f : ℝ → ℝ} (hf : Differentiable
   · exact (hpos hz).trans hpos0.symm
 
 /-- Coordinate-wise global differentiability of `f : ℝ → ℝ → ℝ → ℝ → ℝ` in `(z, t, u, w)`. -/
-def CoordDiff4 (f : ℝ → ℝ → ℝ → ℝ → ℝ) : Prop :=
+@[expose] def CoordDiff4 (f : ℝ → ℝ → ℝ → ℝ → ℝ) : Prop :=
   (∀ t u w, Differentiable ℝ fun z' ↦ f z' t u w) ∧
   (∀ z u w, Differentiable ℝ fun t' ↦ f z t' u w) ∧
   (∀ z t w, Differentiable ℝ fun u' ↦ f z t u' w) ∧ (∀ z t u, Differentiable ℝ fun w' ↦ f z t u w')
@@ -702,7 +702,7 @@ private lemma kernel_pointwise_vanishing {Ωz : Set ℝ} (hΩz : IsOpen Ωz)
     (div_eq_zero_iff.mp hde5).resolve_right (pow_ne_zero 2 (hΩz_ne z hz))
   linarith
 
-/-- Generic constitutive kernel classification on `0 < z` (`\eqref{thermo:kernel_infinitesimals}`):
+/-- Generic constitutive kernel classification on `0 < z` (Eq. (32)):
 if `γ ≠ 0` and coordinate-differentiable infinitesimals `(ξ, τ, η, φ)` satisfy
 `SolvesDeterminingEqs` on `0 < z` for all smooth positive constitutive triples `(C, K, E)`, then
 on `0 < z` one has `η = 0`, `τ = c₁`, `φ = c₂`, and `ξ = ξ₀` with `ν * ξ₀ = 0`. -/
@@ -730,7 +730,7 @@ theorem kernel_infinitesimals_on_pos {ν γ ρ β : ℝ} (hγ : γ ≠ 0) {ξ τ
   exact ⟨fun z t u w hz ↦ hη z hz t u w, ⟨τ 1 0 0 0, hc τ hτ hdτ⟩, ⟨φ 1 0 0 0, hc φ hφ hdφ⟩,
     ⟨ξ 1 0 0 0, hc ξ hξ hdξ, hνξ 1 zero_lt_one 0 0 0⟩⟩
 
-/-- Generic constitutive kernel classification (`\eqref{thermo:kernel_infinitesimals}`):
+/-- Generic constitutive kernel classification (Eq. (32)):
 if `γ ≠ 0` and coordinate-differentiable infinitesimals `(ξ, τ, η, φ)` satisfy
 `SolvesDeterminingEqs` on `z ≠ 0` for all smooth positive constitutive triples `(C, K, E)`, then
 globally on `ℝ⁴` one has `η = 0`, `τ = c₁`, `φ = c₂`, and `ξ = ξ₀` with `ν * ξ₀ = 0`. -/
@@ -834,16 +834,8 @@ lemma deriv_second_comp_const_mul_uncond (c : ℝ) (f : ℝ → ℝ) (x : ℝ) :
   ring
 
 lemma deriv_add_const_uncond (a : ℝ) (f : ℝ → ℝ) (x : ℝ) :
-    deriv (fun y ↦ f y + a) x = deriv f x := by
-  by_cases h : DifferentiableAt ℝ f x
-  · exact (h.hasDerivAt.add_const a).deriv
-  · have h' : ¬ DifferentiableAt ℝ (fun y ↦ f y + a) x := by
-      intro hfa
-      apply h
-      have heq : (fun y ↦ (f y + a) - a) = f := by ext y; ring
-      rw [← heq]
-      exact hfa.sub (differentiableAt_const a)
-    rw [deriv_zero_of_not_differentiableAt h, deriv_zero_of_not_differentiableAt h']
+    deriv (fun y ↦ f y + a) x = deriv f x :=
+  deriv_add_const a
 
 lemma pdZ_linear_z (c : ℝ) (z t u w : ℝ) :
     pdZ (fun s _ _ _ ↦ c * s) z t u w = c := by

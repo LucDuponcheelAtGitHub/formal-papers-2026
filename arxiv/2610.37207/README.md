@@ -1,5 +1,7 @@
 # A Nilpotent Version of the First Kac Conjecture (`arXiv:2610.37207v1`)
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of Sections 2–5 and selected Appendix computations (Section 7) of Lydia Gösmann, *"A nilpotent version of the first Kac conjecture"*, `arXiv:2610.37207v1` (2026). All proved results in the paper (Corollary 2.1, Section 2 stack-volume and plethystic-logarithm formulas, Definition 3.1, Remark 3.2, Conjecture 3.3 as a `Prop` predicate, Definition 4.1, Proposition 4.2, Lemma 4.3, Remark 4.4, the unconditional proof of Conjecture 3.3 for quivers with negative-enough Euler form, Theorem 5.1, Remark 5.2, Definition 5.3, and Lemma 5.4) are formalized under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`) with zero megatheorems. Section 6 (Conjecture 6.1, an unproved BPS cohomology interpretation on $H^0(\mathcal{M}_Q, i^!\mathcal{G}_{\mathbf{d}})$ attributed to private communication) is omitted because perverse sheaves and $i^!$ on coarse moduli spaces of preprojective algebras are not constructed in Lean.
 
 ## Source & Attribution

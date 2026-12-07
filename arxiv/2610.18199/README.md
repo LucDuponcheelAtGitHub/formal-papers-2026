@@ -1,5 +1,7 @@
 # Formalization of arXiv:2610.18199v1 — *A counting proof for the smallest critical set in a Latin square*
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 ## Formalization Notes
 
 No substantive divergences from the source paper. Both main theorems and all supporting algebraic,

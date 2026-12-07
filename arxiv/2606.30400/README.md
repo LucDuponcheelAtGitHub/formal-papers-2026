@@ -1,5 +1,7 @@
 # Formalization of *What to Expect When You're Expecting* (`arXiv:2606.30400`)
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of Mark Whitmeyer's paper proving that the marginal degree of sums in dimension
 $n \ge 2$ is $\sigma(n) = \lceil n / 2 \rceil$.
 
@@ -12,7 +14,7 @@ See `## Formalization Notes` (`None.`).
 - **Title:** What to Expect When You're Expecting
 - **Author:** Mark Whitmeyer
 - **Copyright:** Copyright © 2026 Mark Whitmeyer (retained under CC BY 4.0)
-- **Source:** [https://arxiv.org/abs/2606.30400](https://arxiv.org/abs/2606.30400) (`arXiv:2606.30400`, dated 2026-06-29)
+- **Source:** [https://arxiv.org/abs/2606.30400](https://arxiv.org/abs/2606.30400) (`arXiv:2606.30400v1`, dated 2026-06-29)
 - **Source Paper License:** Creative Commons Attribution 4.0 International (`CC BY 4.0`), [https://creativecommons.org/licenses/by/4.0/](https://creativecommons.org/licenses/by/4.0/) ([legalcode](https://creativecommons.org/licenses/by/4.0/legalcode))
 - **Disclaimer of Warranties:** As provided under the CC BY 4.0 license (Section 5, [legalcode](https://creativecommons.org/licenses/by/4.0/legalcode)), the original source work is offered without warranties of any kind.
 - **Modifications & Non-Endorsement:** The Lean 4 modules in `Papers/arxiv_2606_30400/` and `Papers/arxiv_2606_30400.lean`, together with `README.md`, are an AI-generated formalization adapted from the source preprint. Mathematical definitions, theorems, and proofs were translated and formalized in Lean 4; no endorsement by or affiliation with the original author is implied.

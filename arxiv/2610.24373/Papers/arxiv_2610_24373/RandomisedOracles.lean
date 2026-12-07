@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Amir Ali Farzin, Yuen-Man Pun, Philipp
    Braun, Iman Shames, "Spherical-Design Oracles for Zeroth-Order Optimisation: Deterministic,
-   Variance-Free Gradient Estimation", arXiv:2610.24373v2, https://arxiv.org/abs/2610.24373v2.
+   Variance-Free Gradient Estimation", arXiv:2610.24373v1, https://arxiv.org/abs/2610.24373v1.
    Original paper copyright (c) 2026 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -19,7 +19,7 @@ public import TauCeti.Probability.Distributions.Rademacher.Basic
 # Error Analysis of Randomised Gaussian and Unit-Sphere Gradient Oracles
 
 Section 5.1 and Appendix A of
-`arXiv:2610.24373v2`: Gaussian/sphere moments & batch variance reduction, Propositions 7–10
+`arXiv:2610.24373v1`: Gaussian/sphere moments & batch variance reduction, Propositions 7–10
 (`prop_rand_error_G_*`, `prop_rand_error_S_*`), and Remark 4 (`rem_variance_floor_iid`,
 `rademacher_variance_floor` over `TauCeti.Probability.rademacherMeasure`).
 -/

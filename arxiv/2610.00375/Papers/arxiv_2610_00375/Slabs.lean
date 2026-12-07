@@ -22,7 +22,7 @@ import TauCeti.Analysis.Calculus.Gradient
 # Fisher Cost of Intersecting Slabs
 
 This module formalizes Section 2 of Gleb Smirnov, *Optimal discrepancy for
-triangles* (`arXiv:2610.00375`, `arXiv:2610.00375v1`), proved under standard Lean axioms:
+triangles* (`arXiv:2610.00375`, `arXiv:2610.00375v2`), proved under standard Lean axioms:
 
 1. **Quadratic partitions of unity and product additivity** (`IsQuadraticPartitionOfUnity`,
    `IsQuadraticPartitionOfUnity.prod`, `IsQuadraticPartitionOfUnity.tsum_norm_gradient_prod_sq`,
@@ -59,7 +59,7 @@ triangles* (`arXiv:2610.00375`, `arXiv:2610.00375v1`), proved under standard Lea
 ## Source correspondence
 
 Corresponds to Section 2 (`main.tex`, lines 169–385,
-`arXiv:2610.00375v1`):
+`arXiv:2610.00375v2`):
 * Proposition 2.1 (, , `main.tex:181-199, 364-384`):
   `exists_smooth_compactSupport_slabBody_le`, `prop_slabs`.
 * 1D quadratic partition `η_k` and `D(t)` (`main.tex:204-220, 267-274, 343-346`):

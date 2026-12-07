@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work): Adapted (AI-generated Lean 4 formalization) from:
 Zeyi Xu and Long Chen, "Adaptive Accelerated Gradient Descent Methods for Convex Optimization",
-arXiv:2601.19013 (2026-02-08), https://arxiv.org/abs/2601.19013. Original paper copyright (c) 2026
+arXiv:2601.19013v2 (2026-02-08), https://arxiv.org/abs/2601.19013. Original paper copyright (c) 2026
 Zeyi Xu and Long Chen, licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/),
 provided without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
 Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
@@ -33,8 +33,7 @@ convergence (`compA2gd_strongly_convex_linear_rate`), and multi-stage strongly c
 
 ## Source correspondence
 
-- Companion intended-domain non-vacuity witnesses for Appendix C (Algorithm 3
-  `\label{alg:adaptiveHNAGcomposite}` and `\label{thm:conv-ex1-ode-NAG-composite}`) of
+- Companion intended-domain non-vacuity witnesses for Appendix C (Algorithm 3 and Theorem 4.7) of
   `appendix_AGD_identity.tex`.
 
 ## Formalization Notes
@@ -380,7 +379,8 @@ theorem compA2gd_nonsmooth_multistage_witness {tol : ℝ} (htol : 0 < tol) (htol
   have hE₀_ge : (13 / 2 : ℝ) ≤ compositeLyapunov h g 0 (used 0).2 (run 0).x (run 0).y := by
     rw [compositeLyapunov_apply, show (run 0).x = anisoQuadInit by simp [run],
       show (run 0).y = anisoQuadInit by simp [run], sub_zero, anisoQuadInit_norm_sq]
-    have hgap : anisoQuad anisoQuadInit - anisoQuad 0 = 4 := anisoQuad_adGdRun_witness.2.2.2.1
+    have hgap : anisoQuad anisoQuadInit - anisoQuad 0 = 4 := by
+      rw [← objGap_apply]; exact anisoQuad_adGdRun_witness.2.2.2.1
     have h0 : g 0 = 0 := norm_zero; have hnn : 0 ≤ g anisoQuadInit := norm_nonneg _
     have hμ1 : (1 : ℝ) ≤ (used 0).2 := (hinv 0).2.2.2.2.1
     nlinarith

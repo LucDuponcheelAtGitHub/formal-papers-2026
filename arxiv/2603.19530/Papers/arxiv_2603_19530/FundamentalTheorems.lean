@@ -12,6 +12,9 @@ module
 
 public import Papers.arxiv_2603_19530.CombinedModel
 
+import Mathlib.Tactic.Linarith
+import Mathlib.Tactic.Ring
+
 /-!
 # Fundamental Theorems of Two-Layered LME Mechanisms and Carbon Footprint Theorem
 
@@ -69,11 +72,11 @@ electricity market mechanisms:
 ## Source correspondence
 
 - `managment_science_paper.tex` (`arXiv:2603.19530v1`):
-  `\label{sec:dec-eq}`, `\label{eq:carbonfootprint}`.
+  Section 3 (Eq. (36), Theorem 3, Theorem 4, Theorem 5 / Eq. (56)).
 
 ## Formalization Notes
 
-- `\label{thm:fft}`: in the proof of the First Fundamental Theorem of LME Mechanisms, the sign of
+- Theorem 3: in the proof of the First Fundamental Theorem of LME Mechanisms, the sign of
   the nodal incidence identity reverses the orientation of `Δf_l * (p_{π,i} - p_{π,j})`, so the
   excess emissions bound carries nonnegative carbon line-congestion slacks rather than nonpositive
   ones. Without economic and carbon line-congestion complementary slackness, a feasible dispatch
@@ -90,12 +93,12 @@ namespace Papers.arxiv_2603_19530
 
 public section
 
-/-! ### Decentralized Carbon Profit Objective (`eq:gen-dec`) -/
+/-! ### Decentralized Carbon Profit Objective (Eq. (36)) -/
 
 section GenCarbonBestResp
 variable {N G L : Type*}
 
-/-- Decentralized two-tiered generator carbon best response (`eq:gen-dec`): `pg` lies in the
+/-- Decentralized two-tiered generator carbon best response (Eq. (36)): `pg` lies in the
 cost-optimal LMP best-response set `GenLMPBestResp net lmp g` and minimizes the generator's
 carbon account `(σ_g - LME_{bus(g)}) * P^G_g` over that set. -/
 def GenCarbonBestResp (net : GridNetwork N G L) (lmp lme : N → ℝ) (g : G) (pg : ℝ) : Prop :=
@@ -116,7 +119,7 @@ lemma genCarbonBestResp_iff (net : GridNetwork N G L) (lmp lme : N → ℝ) (g :
       (GenLMPBestResp net lmp g pg ∧
         ∀ pg', GenLMPBestResp net lmp g pg' →
           (net.sigma g - lme (net.genBus g)) * pg ≤
-            (net.sigma g - lme (net.genBus g)) * pg') := Iff.rfl
+            (net.sigma g - lme (net.genBus g)) * pg') := by rfl
 
 /-- Every decentralized carbon best response is a primary LMP best response. -/
 lemma GenCarbonBestResp.lmpBestResp {net : GridNetwork N G L} {lmp lme : N → ℝ} {g : G} {pg : ℝ}
@@ -283,7 +286,7 @@ theorem lmp_financial_balance {net : GridNetwork N G L} {load : N → ℝ}
 
 end NetworkBalance
 
-/-! ### First Fundamental Theorem of LME Mechanisms (`thm:fft`) -/
+/-! ### First Fundamental Theorem of LME Mechanisms (`Theorem 3`) -/
 
 section FirstFundamentalTheorem
 variable {N G L : Type*} [Fintype N] [Fintype G] [Fintype L] [DecidableEq N]
@@ -366,7 +369,7 @@ theorem dcopfEmissions_sub_le_carbon_congestion_slack {net : GridNetwork N G L} 
     exact Finset.sum_congr rfl fun l _ ↦ by linear_combination hcsHat.1 l - hcsHat.2.1 l
   linarith
 
-/-- **First Fundamental Theorem of LME Mechanisms (`thm:fft`)**: given an optimal primal–dual
+/-- **First Fundamental Theorem of LME Mechanisms (`Theorem 3`)**: given an optimal primal–dual
 solution `(x̂, d̂, p̂)` of the Combined Model with `LMP = d̂.pi` and `LME = extendedLME d̂ p̂`, any
 feasible dispatch `x` where every generator solves its decentralized carbon profit problem
 `GenCarbonBestResp` and line flows satisfy economic and carbon congestion complementary slackness
@@ -403,8 +406,8 @@ theorem first_fundamental_theorem_lme {net : GridNetwork N G L} {load : N → �
   exact (combinedOptimal_iff net load x dHat).mpr
     ⟨hxd_feas, fun x' d' h' ↦ hem_le.trans (hxHat'.2 x' d' h')⟩
 
-/-- Uncongested special case of the First Fundamental Theorem of LME Mechanisms (`thm:fft`): when
-all economic and carbon transmission congestion multipliers vanish, primal feasibility and
+/-- Uncongested special case of the First Fundamental Theorem of LME Mechanisms (`Theorem 3`):
+when all economic and carbon transmission congestion multipliers vanish, primal feasibility and
 decentralized generator carbon best response alone imply Combined-Model optimality. -/
 theorem first_fundamental_theorem_lme_uncongested {net : GridNetwork N G L} {load : N → ℝ}
     {xHat x : DCOPFPrimal N G L} {dHat : DCOPFDual N G L} {pHat : CombinedDual N G L}
@@ -420,12 +423,12 @@ theorem first_fundamental_theorem_lme_uncongested {net : GridNetwork N G L} {loa
 
 end FirstFundamentalTheorem
 
-/-! ### Second Fundamental Theorem of LME Mechanisms (`thm:sft`) -/
+/-! ### Second Fundamental Theorem of LME Mechanisms (`Theorem 4`) -/
 
 section SecondFundamentalTheorem
 variable {N G L : Type*} [Fintype N] [Fintype G] [Fintype L] [DecidableEq N]
 
-/-- **Second Fundamental Theorem of LME Mechanisms (`thm:sft`)** (unconditional): for any
+/-- **Second Fundamental Theorem of LME Mechanisms (`Theorem 4`)** (unconditional): for any
 primal–dual optimal triple `(x̂, d̂, p̂)` of the Combined Model, every generator's central dispatch
 `x̂.gen g` solves its decentralized two-tiered carbon profit problem `GenCarbonBestResp` under
 `LMP = d̂.pi` and `LME = extendedLME d̂ p̂`. -/
@@ -462,7 +465,7 @@ theorem second_fundamental_theorem_lme {net : GridNetwork N G L} {load : N → �
     rw [hslope]; nlinarith
   · exact genCarbonBestResp_of_cost_ne_lmp (hHat_lmp g) hc
 
-/-- Boundary-dispatch characterization from the Second Fundamental Theorem (`thm:sft`): for any
+/-- Boundary-dispatch characterization from the Second Fundamental Theorem (`Theorem 4`): for any
 economically marginal generator (`c_g = d̂.pi (bus g)`) at a Combined-Model optimal triple,
 `σ_g < LME_{bus(g)}` forces `x̂.gen g = P^{max}_g` and `LME_{bus(g)} < σ_g` forces
 `x̂.gen g = P^{min}_g`. -/
@@ -476,7 +479,7 @@ theorem second_fundamental_theorem_lme_bounds {net : GridNetwork N G L} {load : 
   exact ⟨hbr.eq_pMax_of_cost_eq_lmp_of_sigma_lt_lme hc,
     hbr.eq_pMin_of_cost_eq_lmp_of_lme_lt_sigma hc⟩
 
-/-- **Existence of supporting LMP/LME signals (`thm:sft`)**: every lexicographically optimal
+/-- **Existence of supporting LMP/LME signals (`Theorem 4`)**: every lexicographically optimal
 DC-OPF dispatch `x̂` admits optimal DC-OPF and Combined-Model dual solutions `(d̂, p̂)` with zero
 duality gap such that `(d̂.pi, extendedLME d̂ p̂)` supports `x̂` in decentralized carbon profit
 maximization for every generator. -/
@@ -492,15 +495,15 @@ theorem exists_lme_supporting_dispatch {net : GridNetwork N G L} {load : N → �
 
 end SecondFundamentalTheorem
 
-/-! ### The Carbon Footprint Theorem (`thm:carbonfootprint`, `eq:carbonfootprint`) -/
+/-! ### The Carbon Footprint Theorem (`Theorem 5`, `Eq. (56)`) -/
 
 section CarbonFootprintTheorem
 variable {N G L : Type*} [Fintype N] [Fintype G] [Fintype L] [DecidableEq N]
 
-/-- **The Carbon Footprint Theorem (`thm:carbonfootprint`, `eq:carbonfootprint`)** (unconditional):
-at any Combined-Model primal–dual optimal triple `(x, d, p)`, the sum of nodal load carbon
-accounts, generator carbon accounts, and transmission line carbon accounts equals total system
-carbon emissions `dcopfEmissions net x`. -/
+/-- **The Carbon Footprint Theorem (`Theorem 5`, `Eq. (56)`)** (unconditional): at any
+Combined-Model primal–dual optimal triple `(x, d, p)`, the sum of nodal load carbon accounts,
+generator carbon accounts, and transmission line carbon accounts equals total system carbon
+emissions `dcopfEmissions net x`. -/
 theorem carbon_footprint_theorem {net : GridNetwork N G L} {load : N → ℝ}
     {x : DCOPFPrimal N G L} {d : DCOPFDual N G L} {p : CombinedDual N G L}
     (hx : CombinedOptimal net load x d) (hp : CombinedDualOptimal net load p) :
@@ -551,10 +554,9 @@ theorem carbon_footprint_theorem {net : GridNetwork N G L} {load : N → ℝ}
   rw [hload, hgen, hline, hp_abs]
   linear_combination -hp_bal - p.pO * hfin_zero
 
-/-- Existence form of the Carbon Footprint Theorem (`thm:carbonfootprint`): every
-lexicographically optimal DC-OPF dispatch `x` admits supporting duals `(d, p)` such that `(x, d)`
-is Combined-Model optimal, `p` is Combined-Model dual optimal, and the carbon accounts sum to
-total system carbon emissions. -/
+/-- Existence form of the Carbon Footprint Theorem (`Theorem 5`): every lexicographically optimal
+DC-OPF dispatch `x` admits supporting duals `(d, p)` such that `(x, d)` is Combined-Model optimal,
+`p` is Combined-Model dual optimal, and the carbon accounts sum to total system carbon emissions. -/
 theorem carbon_footprint_theorem_of_lexOptimal {net : GridNetwork N G L} {load : N → ℝ}
     {x : DCOPFPrimal N G L} (hx : LexDCOPFOptimal net load x) :
     ∃ (d : DCOPFDual N G L) (p : CombinedDual N G L),
@@ -567,7 +569,7 @@ theorem carbon_footprint_theorem_of_lexOptimal {net : GridNetwork N G L} {load :
   obtain ⟨p, hp, _⟩ := combined_strong_duality_of_primalOptimal hd
   exact ⟨d, p, hd, hp, carbon_footprint_theorem hd hp⟩
 
-/-- Uncongested-SCI corollary of the Carbon Footprint Theorem (`thm:carbonfootprint`): when every
+/-- Uncongested-SCI corollary of the Carbon Footprint Theorem (`Theorem 5`): when every
 transmission line has zero shadow carbon intensity, total system carbon emissions equal the sum of
 nodal load and generator carbon accounts alone. -/
 theorem carbon_footprint_theorem_uncongested {net : GridNetwork N G L} {load : N → ℝ}

@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Qijun Gu, Minh Quang Nguyên, "An explicit
    power-saving bound for Sárközy's Theorem on shifted primes, assuming GRH",
-   arXiv:2609.14471v4, https://arxiv.org/abs/2609.14471. Original paper copyright (c) 2026 the
+   arXiv:2609.14471v2, https://arxiv.org/abs/2609.14471. Original paper copyright (c) 2026 the
    author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided
    without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
    Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
@@ -25,13 +25,13 @@ import Mathlib.Data.Nat.Squarefree
 import Mathlib.MeasureTheory.Integral.IntervalIntegral.Basic
 
 /-!
-# Core Definitions and Elementary Identities for `arXiv:2609.14471v4`
+# Core Definitions and Elementary Identities for `arXiv:2609.14471v2`
 
 This module introduces the paper-specific arithmetic functions, Fejér weight, major/minor arcs,
 sieve/triple-divisor convolution decompositions, $L^1$ bounds for $\rho_T$ and $\lambda_Q$, and
 Chinese remainder solution parametrizations used throughout the formalization of Qijun Gu and
 Minh Quang Nguyễn's conditional power-saving bound for Sárközy's theorem on shifted primes
-(`arXiv:2609.14471v4`, `conditional_paper_v4.tex`).
+(`arXiv:2609.14471v2`, `conditional_paper_v4.tex`).
 
 ## Main declarations
 
@@ -59,21 +59,21 @@ Minh Quang Nguyễn's conditional power-saving bound for Sárközy's theorem on 
 
 ## Source correspondence
 
-- `conditional_paper_v4.tex` (`sec2`, lines 157–222):
-  Major/minor arcs, `ZMod.intRamanujanSum` (`def:ramanujan sums`), and
-  `def:functions for the proof`.
-- `conditional_paper_v4.tex` (`sec3`, lines 334–339, 544–597):
+- `conditional_paper_v4.tex` (Section 2, lines 157–222):
+  Major/minor arcs, `ZMod.intRamanujanSum` (Definition 2.2), and
+  Definition 2.3.
+- `conditional_paper_v4.tex` (Section 3, lines 334–339, 544–597):
   `majorArcKernel` ($b_R$), `sieveLambda` ($\lambda_Q$), `tripleDivisorRho` ($\rho_T$), and $L^1$
-  estimates \eqref{L1 norm for rho}, \eqref{L1 norm for lambdaQ}.
-- `conditional_paper_v4.tex` (`sec4`, lines 620–640) and (`sec5`, line 735):
-  `\label{def:mathcal G}`, $\mathcal{S}(d_1, d_2, d_3)$, and $n_0(d_1, d_2, d_3)$.
+  estimates (3.4) and (3.5).
+- `conditional_paper_v4.tex` (Section 4, lines 620–640) and (Section 5, line 735):
+  Definition 4.1 ($\mathcal{G}$), $\mathcal{S}(d_1, d_2, d_3)$, and $n_0(d_1, d_2, d_3)$.
 
 ## Formalization Notes
 
 None in the declarations of this module.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2609_14471
 
@@ -83,7 +83,7 @@ open scoped BigOperators Pointwise
 
 /-- The major arc $\mathfrak{M}(R') \subseteq [0, 1]$ of radius $R'/N$ around rationals $a/q$
 with $1 \le q \le R'$, measured modulo $1$ via `Real.distInt`. -/
-def majorArc (N R' : ℝ) : Set ℝ :=
+@[expose] def majorArc (N R' : ℝ) : Set ℝ :=
   {α ∈ Set.Icc (0 : ℝ) 1 |
     ∃ q : ℕ, 1 ≤ q ∧ (q : ℝ) ≤ R' ∧ ∃ a : ℤ, Real.distInt (α - (a : ℝ) / q) ≤ R' / N}
 
@@ -113,7 +113,7 @@ theorem zero_mem_majorArc {N R' : ℝ} (hN : 0 < N) (hR : 1 ≤ R') : (0 : ℝ) 
     positivity
 
 /-- The minor arc $\mathfrak{m}(R') = [0, 1] \setminus \mathfrak{M}(R')$. -/
-def minorArcs (N R' : ℝ) : Set ℝ :=
+@[expose] def minorArcs (N R' : ℝ) : Set ℝ :=
   Set.Icc (0 : ℝ) 1 \ majorArc N R'
 
 /-- Definitional characterization of `minorArcs`. -/
@@ -239,11 +239,11 @@ theorem intervalIntegral_norm_sq_indicator_mul_trigPoly (A : Finset ℕ) (N : �
 /-! ### Arithmetic functions, Fejér weight, major-arc kernel, and sieve convolutions -/
 
 /-- Integer-indexed modified von Mangoldt function $\Lambda'(n)$ (zero for $n \le 0$). -/
-noncomputable def vonMangoldtPrimeInt (n : ℤ) : ℝ :=
+@[expose] noncomputable def vonMangoldtPrimeInt (n : ℤ) : ℝ :=
   if 0 ≤ n then Nat.primeVonMangoldt n.natAbs else 0
 
 /-- Integer-indexed von Mangoldt function $\Lambda(n)$ (zero for $n \le 0$). -/
-noncomputable def vonMangoldtInt (n : ℤ) : ℝ :=
+@[expose] noncomputable def vonMangoldtInt (n : ℤ) : ℝ :=
   if 0 ≤ n then ArithmeticFunction.vonMangoldt n.natAbs else 0
 
 @[simp]
@@ -269,7 +269,7 @@ theorem vonMangoldtInt_of_neg {n : ℤ} (hn : n < 0) :
 /-- The restricted $4$-fold divisor function
 $\tau_{4,T}(n) = \#\{(n_1, n_2, n_3, n_4) \in \mathbb{N}^4 : n_1 n_2 n_3 n_4 = n,\;
 T \le n_1, n_2, n_3 \le 2T\}$. -/
-noncomputable def tauFourT (T : ℝ) (n : ℕ) : ℕ :=
+@[expose] noncomputable def tauFourT (T : ℝ) (n : ℕ) : ℕ :=
   if n = 0 then 0
   else ((Finset.Icc (max 1 ⌈T⌉₊) ⌊2 * T⌋₊ ×ˢ
     (Finset.Icc (max 1 ⌈T⌉₊) ⌊2 * T⌋₊ ×ˢ Finset.Icc (max 1 ⌈T⌉₊) ⌊2 * T⌋₊)).filter
@@ -289,7 +289,7 @@ theorem tauFourT_zero (T : ℝ) : tauFourT T 0 = 0 :=
 
 /-- Heath-Brown's truncated approximant
 $\Lambda_X(n) = \sum_{1 \le \ell \le X} \frac{\mu(\ell)}{\varphi(\ell)} c_\ell(n)$. -/
-noncomputable def heathBrownLambda (X : ℝ) (n : ℤ) : ℝ :=
+@[expose] noncomputable def heathBrownLambda (X : ℝ) (n : ℤ) : ℝ :=
   ∑ ℓ ∈ Finset.Icc 1 ⌊X⌋₊,
     (ArithmeticFunction.moebius ℓ : ℝ) / (ℓ.totient : ℝ) * (ZMod.intRamanujanSum ℓ n : ℝ)
 
@@ -300,7 +300,7 @@ theorem heathBrownLambda_def (X : ℝ) (n : ℤ) :
   rfl
 
 /-- The Fejér cutoff weight $w(n) = 1 - n/N$ for $1 \le n \le N$ and $0$ otherwise. -/
-noncomputable def fejerWeight (N : ℕ) (n : ℤ) : ℝ :=
+@[expose] noncomputable def fejerWeight (N : ℕ) (n : ℤ) : ℝ :=
   if 1 ≤ n ∧ n ≤ (N : ℤ) then 1 - (n : ℝ) / N else 0
 
 /-- Definitional expansion of `fejerWeight`. -/
@@ -338,7 +338,7 @@ theorem fejerWeight_le_one (N : ℕ) (n : ℤ) : fejerWeight N n ≤ 1 := by
 
 /-- The target weight $f(n) = \Lambda'(n-1)\,\tau_{4,T}(n)\,\Lambda_Q(n+1)\,w(n)$ supported on
 shifted primes $p + 1 \in [1, N]$. -/
-noncomputable def proofF (N : ℕ) (Q T : ℝ) (n : ℤ) : ℝ :=
+@[expose] noncomputable def proofF (N : ℕ) (Q T : ℝ) (n : ℤ) : ℝ :=
   vonMangoldtPrimeInt (n - 1) * (tauFourT T n.natAbs : ℝ) * heathBrownLambda Q (n + 1) *
     fejerWeight N n
 
@@ -354,7 +354,7 @@ theorem proofF_eq_zero_of_not_mem {N : ℕ} (Q T : ℝ) {n : ℤ} (h : ¬(1 ≤ 
 
 /-- The sieve-approximant $g(n) = \Lambda_R(n-1)\,\tau_{4,T}(n)\,\Lambda_Q(n+1)$ with support
 cut off to $1 \le n \le N$ per the global truncation convention. -/
-noncomputable def proofG (N : ℕ) (R Q T : ℝ) (n : ℤ) : ℝ :=
+@[expose] noncomputable def proofG (N : ℕ) (R Q T : ℝ) (n : ℤ) : ℝ :=
   if 1 ≤ n ∧ n ≤ (N : ℤ) then
     heathBrownLambda R (n - 1) * (tauFourT T n.natAbs : ℝ) * heathBrownLambda Q (n + 1)
   else 0
@@ -379,7 +379,7 @@ theorem proofG_of_not_mem {N : ℕ} (R Q T : ℝ) {n : ℤ} (h : ¬(1 ≤ n ∧ 
 
 /-- The physical-space major-arc kernel
 $b_R(n) = \frac{R^2}{2N}\,\mathbf{1}_{|n| \le \lfloor N/R^2 \rfloor}\sum_{1 \le r \le R} c_r(n)$. -/
-noncomputable def majorArcKernel (N : ℕ) (R : ℝ) (n : ℤ) : ℝ :=
+@[expose] noncomputable def majorArcKernel (N : ℕ) (R : ℝ) (n : ℤ) : ℝ :=
   if n.natAbs ≤ ⌊(N : ℝ) / R ^ 2⌋₊ then
     (R ^ 2 / (2 * N)) * ∑ r ∈ Finset.Icc 1 ⌊R⌋₊, (ZMod.intRamanujanSum r n : ℝ)
   else 0
@@ -405,7 +405,7 @@ theorem majorArcKernel_eq_zero_of_not_mem (N : ℕ) (R : ℝ) {n : ℤ}
 
 /-- Sieve weights $\lambda_X(d) = d \sum_{1 \le \ell \le X,\, d \mid \ell}
 \frac{\mu(\ell)}{\varphi(\ell)}\mu(\ell / d)$ satisfying $\Lambda_X = 1 \star \lambda_X$. -/
-noncomputable def sieveLambda (X : ℝ) (d : ℕ) : ℝ :=
+@[expose] noncomputable def sieveLambda (X : ℝ) (d : ℕ) : ℝ :=
   if d = 0 then 0
   else (d : ℝ) * ∑ ℓ ∈ (Finset.Icc 1 ⌊X⌋₊).filter (d ∣ ·),
     (ArithmeticFunction.moebius ℓ : ℝ) / (ℓ.totient : ℝ) *
@@ -488,7 +488,7 @@ theorem sieveLambda_support {X : ℝ} {d : ℕ} (h : sieveLambda X d ≠ 0) :
 
 /-- The triple-divisor coefficient
 $\rho_T(d) = \#\{(n_1, n_2, n_3) \in [T, 2T]^3 : n_1 n_2 n_3 = d\}$. -/
-noncomputable def tripleDivisorRho (T : ℝ) (d : ℕ) : ℕ :=
+@[expose] noncomputable def tripleDivisorRho (T : ℝ) (d : ℕ) : ℕ :=
   if d = 0 then 0
   else ((Finset.Icc (max 1 ⌈T⌉₊) ⌊2 * T⌋₊ ×ˢ
     (Finset.Icc (max 1 ⌈T⌉₊) ⌊2 * T⌋₊ ×ˢ Finset.Icc (max 1 ⌈T⌉₊) ⌊2 * T⌋₊)).filter
@@ -902,7 +902,7 @@ theorem sum_abs_sieveLambda_le {X : ℝ} (hX : 1 ≤ X) :
 
 /-- The triple index set $\mathcal{G} = \{(d_1, d_2, d_3) \in [R] \times [Q] \times [8T^3] :
 (d_1, d_3) = (d_2, d_3) = 1,\; (d_1, d_2) \mid 2\}$. -/
-noncomputable def crtTripleSet (R Q T : ℝ) : Finset (ℕ × ℕ × ℕ) :=
+@[expose] noncomputable def crtTripleSet (R Q T : ℝ) : Finset (ℕ × ℕ × ℕ) :=
   (Finset.Icc 1 ⌊R⌋₊ ×ˢ (Finset.Icc 1 ⌊Q⌋₊ ×ˢ Finset.Icc 1 ⌊8 * T ^ 3⌋₊)).filter
     fun p ↦ p.1.Coprime p.2.2 ∧ p.2.1.Coprime p.2.2 ∧ Nat.gcd p.1 p.2.1 ∣ 2
 
@@ -917,14 +917,14 @@ theorem mem_crtTripleSet_iff {R Q T : ℝ} {d₁ d₂ d₃ : ℕ} :
 
 /-- The set $\mathcal{S}(d_1, d_2, d_3) \subseteq [0, d_1 d_2 d_3)$ of residues solving
 $n \equiv 1 \pmod{d_1}$, $n \equiv -1 \pmod{d_2}$, and $n \equiv 0 \pmod{d_3}$. -/
-def crtModSolSet (d₁ d₂ d₃ : ℕ) : Finset ℕ :=
+@[expose] def crtModSolSet (d₁ d₂ d₃ : ℕ) : Finset ℕ :=
   (Finset.range (d₁ * d₂ * d₃)).filter
     fun n : ℕ ↦ ((n : ℤ) ≡ 1 [ZMOD d₁] ∧ (n : ℤ) ≡ -1 [ZMOD d₂] ∧ (n : ℤ) ≡ 0 [ZMOD d₃])
 
 /-- The unique residue $n_0(d_1, d_2, d_3) \in [0, [d_1, d_2, d_3])$ solving the CRT system
 modulo $[d_1, d_2, d_3]$ when $(d_1, d_3) = (d_2, d_3) = 1$ and $(d_1, d_2) \mid 2$ (and $0$
 otherwise). -/
-def crtLcmSol (d₁ d₂ d₃ : ℕ) : ℕ :=
+@[expose] def crtLcmSol (d₁ d₂ d₃ : ℕ) : ℕ :=
   let D := Nat.lcm d₁ (Nat.lcm d₂ d₃)
   let S := (Finset.range D).filter
     fun n : ℕ ↦ ((n : ℤ) ≡ 1 [ZMOD d₁] ∧ (n : ℤ) ≡ -1 [ZMOD d₂] ∧ (n : ℤ) ≡ 0 [ZMOD d₃])

@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Huy Pham, Hoang Ta, "A Fast Hierarchical
-   Splitting Approach for Non-Adaptive Learning of Random Hypergraphs", arXiv:2605.09970 (v1),
+   Splitting Approach for Non-Adaptive Learning of Random Hypergraphs", arXiv:2605.09970 (v2),
    https://arxiv.org/abs/2605.09970. Original paper copyright (c) 2026 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -27,7 +27,7 @@ import Mathlib.Analysis.Complex.ExponentialBounds
 # Candidate Set Size Bound Across All Levels (Lemma 5)
 
 This module formalizes Section 3.3, Lemma 5 (`\label{lem:bounds_size_PD}`) of Pham and Ta
-(arXiv:2605.09970v1), proving that for any typical $3$-uniform hypergraph $H$ and parameters
+(arXiv:2605.09970v2), proving that for any typical $3$-uniform hypergraph $H$ and parameters
 $C_1 \ge 155$, $C_2 = C_1^3$, the possibly defective candidate sets $\mathcal{PD}^{(\ell)}$
 satisfy $|\mathcal{PD}^{(\ell)}| \le 168 E_{\max}$ simultaneously across all levels
 $\ell \in [\ell_{\min}, L]$ with high probability over the full hierarchical test design:

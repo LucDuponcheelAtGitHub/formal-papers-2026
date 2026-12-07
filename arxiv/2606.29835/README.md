@@ -1,5 +1,7 @@
 # A Sieve-Accelerated Quadrature Method for Exact Privacy Accounting in the 2020 U.S. Decennial Census (`arXiv:2606.29835v1`)
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Formalization in Lean 4 (`v4.36.0`, `module` system) of the mathematical definitions, privacy
 accounting reductions, sieve-accelerated trapezoidal quadrature algorithm, and uniform Edgeworth
 error analysis from Buxin Su, Weijie Su, and Chendi Wang, *A Sieve-Accelerated Quadrature Method

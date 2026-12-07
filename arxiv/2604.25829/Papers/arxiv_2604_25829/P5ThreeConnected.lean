@@ -13,10 +13,10 @@ module
 public import Papers.arxiv_2604_25829.P5Subcase22
 
 /-!
-# Proposition 4.4 (`\label{3conP_5ind}`, `main.tex:1053-1201`)
+# Proposition 4.4 (`main.tex:1053-1201`)
 
-Completes **Subcase 2.2** (`main.tex:1189-1196`, Branch B) and **Proposition 4.4
-(`\label{3conP_5ind}`)** (`main.tex:1053-1201`) under standard Lean axioms:
+Completes **Subcase 2.2** (`main.tex:1189-1196`, Branch B) and **Proposition 4.4**
+(`main.tex:1053-1201`) under standard Lean axioms:
 * `subcase22_no_common_neighbor_absurd`: refutes separating triangles without a triple common
   neighbor in `H₂` on `11 ≤ Nat.card V` vertices.
 * `not_three_cut_of_eleven_le` and `isVertexConnected_four_of_three_of_eleven_le`: every finite
@@ -37,7 +37,7 @@ Completes **Subcase 2.2** (`main.tex:1189-1196`, Branch B) and **Proposition 4.4
 
 Corresponds to `main.tex` (arXiv:2604.25829, Section 4):
 * Lines 1164–1196 (Subcase 2.2): `subcase22_no_common_neighbor_absurd`.
-* Lines 1053–1201 (`Proposition \ref{3conP_5ind}`): `not_three_cut_of_eleven_le`,
+* Lines 1053–1201 (Proposition 4.4): `not_three_cut_of_eleven_le`,
   `isVertexConnected_four_of_three_of_eleven_le`,
   `threeConnected_ge_thirteen_not_isInducedSubgraphFree_pathFive`.
 
@@ -956,7 +956,7 @@ private lemma subcase22_core {V : Type*} [Finite V] {G : SimpleGraph V}
       exact subcase22_branchB_directed hV11 hpl h3 hfree hx'_inj hx'_tri hX_eq' hnc hH
         haH2 hbH2 hab hx1a hx0a hnx2a hnx1b hx0b hx2b hf1 (fun K ↦ (hf2_3 K).symm) hK₀_b hK₀_1
 
-/-- **Subcase 2.2 of `Proposition \ref{3conP_5ind}` (`main.tex:1164-1196`)**: on `11 ≤ Nat.card V`
+/-- **Subcase 2.2 of Proposition 4.4 (`main.tex:1164-1196`)**: on `11 ≤ Nat.card V`
 vertices, if `X = {x 0, x 1, x 2}` is a separating triangle with `(cutCompSet G X H₁).ncard ≤ 2`,
 `N(x 0) ∩ N(x 1) ∩ H₂` is nonempty, and no vertex of `H₂` is adjacent to all three of `x 0, x 1,
 x 2`, we obtain a contradiction. -/
@@ -1286,7 +1286,7 @@ private lemma isVertexConnected_succ_of_delete_step.{u} {k m : ℕ} (hkm : k + 2
         exact hstep.reachable.trans ih
     exact hwalk2 p
 
-/-- **Proposition 4.4 (`\label{3conP_5ind}`, `main.tex:1053-1201`)**: every finite $3$-connected
+/-- **Proposition 4.4 (`main.tex:1053-1201`)**: every finite $3$-connected
 topologically planar graph on `13 ≤ Nat.card V` vertices contains an induced $P_5$. -/
 theorem threeConnected_ge_thirteen_not_isInducedSubgraphFree_pathFive.{u} {V : Type u} [Finite V]
     {G : SimpleGraph V} (hV13 : 13 ≤ Nat.card V) (hpl : G.IsTopologicallyPlanar)

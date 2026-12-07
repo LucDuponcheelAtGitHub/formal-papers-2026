@@ -21,7 +21,7 @@ import Mathlib.Algebra.Order.Ring.Pow
 
 This module formalizes the Oveis Gharan–Trevisan $O(\sqrt{|S|})$ Goemans–Linial integrality-gap
 bound for finite Abelian Cayley graphs via $t$-step lazy-walk cancellation and combines it with the
-cyclic-averaging bound $2 \rho(S)$ (`\eqref{eq:combined-picture}`) from `arXiv:2609.05368v1` under
+cyclic-averaging bound $2 \rho(S)$ (Eq. (29)) from `arXiv:2609.05368v1` under
 standard Lean axioms:
 
 1. **Translation-averaged SDP metrics & $t$-step lazy walks**: translation-invariant metric
@@ -33,7 +33,7 @@ standard Lean axioms:
    \mathrm{GL}(G)$), `sparsestCut_le_eight_mul_sqrt_two_mul_sqrt_card_mul_glSDP`
    ($\psi(G) \le 8 \sqrt{2 |S|} \, \mathrm{GL}(G)$), and
    `sparsestCut_div_glSDP_le_eight_mul_sqrt_two_mul_sqrt_card`.
-3. **Combined order-versus-degree guarantee (`\eqref{eq:combined-picture}`)**:
+3. **Combined order-versus-degree guarantee (Eq. (29))**:
    `sparsestCut_le_min_maxAvgCycleDist_and_sqrt_card_mul_glSDP` and
    `sparsestCut_div_glSDP_le_min_maxAvgCycleDist_and_sqrt_card`, establishing
    $\psi(G) / \mathrm{GL}(G) \le \min(2 \rho(S),\, 8 \sqrt{2 |S|})$ for every connected finite
@@ -50,8 +50,7 @@ standard Lean axioms:
 ## Source correspondence
 
 Corresponds to `CayleyCharacterGeometry_Final_4_Sept.tex`:
-- Section 1.1 (l. 122), Section 1.2 (l. 277), & Section 6.4 (`\eqref{eq:combined-picture}`,
-  ll. 1444–1449):
+- Section 1.1 (l. 122), Section 1.2 (l. 277), & Section 6.4 (Eq. (29), ll. 1444–1449):
   `sqrt_lambda2_le_four_mul_sqrt_card_mul_glSDP`,
   `sparsestCut_le_eight_mul_sqrt_two_mul_sqrt_card_mul_glSDP`,
   `sparsestCut_div_glSDP_le_eight_mul_sqrt_two_mul_sqrt_card`,

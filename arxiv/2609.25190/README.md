@@ -1,5 +1,7 @@
 # On the Euler Transform and the Floor Function (`arXiv:2609.25190`)
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of **Robert Frontczak**, *On the Euler transform and the floor function* (`arXiv:2609.25190`). Every theorem, proposition, corollary, remark identity, and generating-function proof step in the compiled paper is formalized inside `namespace Papers.arxiv_2609_25190` under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`), with zero custom axioms or external megatheorems.
 
 ## Formalization Notes

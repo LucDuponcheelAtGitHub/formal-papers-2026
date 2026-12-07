@@ -15,7 +15,7 @@ public import Papers.arxiv_2608_14839.OllivierRicci
 /-!
 # Concrete Non-Vacuity Witness on the 3-Cycle
 
-This module provides a concrete, machine-checked finite graph instance for `arXiv:2608.14839v5`
+This module provides a concrete, machine-checked finite graph instance for `arXiv:2608.14839v1`
 establishing joint non-vacuity of the main definitions, optimal-tree basins, and Ollivier–Ricci
 curvature formulas on a non-tree graph:
 
@@ -34,7 +34,7 @@ curvature formulas on a non-tree graph:
 
 ## Source correspondence
 
-- `version_05.tex` (`arXiv:2608.14839v5`, Sections 1–6):
+- `version_05.tex` (`arXiv:2608.14839v1`, Sections 1–6):
   concrete $C_3$ instantiation of `canonicalTreeFlow`, `treeTransportDist`, `graphTransportDist`,
   `IsBasin`, and `SimpleGraph.ollivierRicci`.
 

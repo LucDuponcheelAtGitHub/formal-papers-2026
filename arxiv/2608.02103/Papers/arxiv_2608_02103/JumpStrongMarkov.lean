@@ -34,7 +34,7 @@ from Theorem 2.1 (`teo:2.1`) of `arXiv:2608.02103v2`, with respect to the natura
 `jumpFiltration` and its right-continuous enlargement `(jumpFiltration x).rightCont`.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2608_02103
 
@@ -56,7 +56,7 @@ noncomputable def jumpFiltration (x : I) :
 theorem jumpFiltration_def (x : I) (t : ℝ≥0) :
     jumpFiltration x t =
       Filtration.natural (fun (u : ℝ≥0) ω ↦ jumpProcess x ω (u : ℝ))
-        (fun u ↦ (measurable_jumpProcess_eval x u).stronglyMeasurable) t := rfl
+        (fun u ↦ (measurable_jumpProcess_eval x u).stronglyMeasurable) t := by rfl
 
 /-- Canonical path map `(ℕ → I) × (ℕ → ℝ) → (ℝ≥0 → I)` agreeing everywhere on the non-explosive
 full-measure event with `fun u ↦ jumpProcess z ω u` for every starting point `z : I`. -/
@@ -65,7 +65,7 @@ noncomputable def canonicalJumpPath (ω : (ℕ → I) × (ℕ → ℝ)) (u : ℝ
 
 /-- Definitional unfolding of `canonicalJumpPath`. -/
 theorem canonicalJumpPath_def (ω : (ℕ → I) × (ℕ → ℝ)) (u : ℝ≥0) :
-    canonicalJumpPath ω u = jumpProcess (0 : I) ω (u : ℝ) := rfl
+    canonicalJumpPath ω u = jumpProcess (0 : I) ω (u : ℝ) := by rfl
 
 /-- `canonicalJumpPath` is Borel measurable into path space `ℝ≥0 → I`. -/
 theorem measurable_canonicalJumpPath : Measurable canonicalJumpPath :=
@@ -124,7 +124,7 @@ theorem jumpPathKernel_def :
     jumpPathKernel hw_nonneg hM hw_bdd hw_meas =
       (((uniformizedKernel hw_nonneg hM hw_bdd hw_meas).markovChainKernel).prod
         (Kernel.const I (Measure.infinitePi fun _ : ℕ ↦ expMeasure M))).map
-        canonicalJumpPath := rfl
+        canonicalJumpPath := by rfl
 
 /-- `jumpPathKernel` is a Markov kernel. -/
 instance isMarkovKernel_jumpPathKernel :

@@ -1,26 +1,28 @@
 # Heath-Brown Identities for Fractional Powers of $\zeta$ (`arXiv:2608.07198`)
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of Nicolas Robles, *"Heath-Brown identities for fractional powers of $\zeta$"* (`arXiv:2608.07198`), establishing fractional Heath-Brown identities for the generalized divisor functions $d_{\pm a/b}$ ($1 \le a < b$, $\gcd(a, b) = 1$) and the Möbius function $\mu = d_{-1}$, Vinogradov-type exponential sum estimates, minor-arc savings, arbitrary-precision major-arc expansions, exact uniform supremum bounds, and $L^s$ moment asymptotics for $s > 2$.
 
 ## Formalization Notes
 
 Source paper: Nicolas Robles, *"Heath-Brown identities for fractional powers of $\zeta$"* (`arXiv:2608.07198`, compiled source `main_HB_fractional.tex`).
 
-### 1. Omitted lower bound $M \ge 1$ in Proposition 
+### 1. Omitted lower bound $M \ge 1$ in Proposition 5.1
 
-- **Source location**: Proposition  (`main_HB_fractional.tex:3053–3076`, proof at lines `3115–3125`, `arXiv:2608.07198`).
-- **Note**: In the proof of Proposition  (lines 3119–3124), the Dirichlet series $F(s) = \sum_{n \ge 1} a_n n^{-s}$ with $|a_n| \le 1$ and property $\mathcal{P}(w; c_0, \delta, M)$ is majorized by $\zeta(s)$, which has property $\mathcal{P}(1; c_0, \delta, 1)$, yielding Tenenbaum's type $\mathcal{T}(w, 1; c_0, \delta, \max(M, 1))$. The final sentence and statement replace $\max(M, 1)$ by $M$, which omits the requirement $M \ge 1$. Without $M \ge 1$, the stated uniform error bound
+- **Source location**: Proposition 5.1 (`main_HB_fractional.tex:3053–3076`, proof at lines `3115–3125`, `arXiv:2608.07198`).
+- **Note**: In the proof of Proposition 5.1 (lines 3119–3124), the Dirichlet series $F(s) = \sum_{n \ge 1} a_n n^{-s}$ with $|a_n| \le 1$ and property $\mathcal{P}(w; c_0, \delta, M)$ is majorized by $\zeta(s)$, which has property $\mathcal{P}(1; c_0, \delta, 1)$, yielding Tenenbaum's type $\mathcal{T}(w, 1; c_0, \delta, \max(M, 1))$. The final sentence and statement replace $\max(M, 1)$ by $M$, which omits the requirement $M \ge 1$. Without $M \ge 1$, the stated uniform error bound
   $$O_{c_0, \delta, J}\big(M\, x\, (\log x)^{\mathrm{Re}\, w - 1 - J}\big)$$
   fails for arbitrarily small $M \in (0, 1)$: taking $w = 0$, $J = 1$, $c_0 = 1/4$, $\delta = 1/2$, and $a_N = 1$, $a_{N+1} = -1$ ($a_n = 0$ otherwise) gives an entire Dirichlet polynomial $G(s) = N^{-s} - (N+1)^{-s}$ satisfying $\mathcal{P}(0; 1/4, 1/2, 4 N^{-5/4})$, while at $x = N$ the partial sum equals $1$ and the main term vanishes, contradicting the $O(M N (\log N)^{-2}) = O(N^{-1/4} (\log N)^{-2})$ bound for large $N$.
 - **Formalized counterexample**: `Papers.arxiv_2608_07198.prop_LSD_false_without_one_le_M` (`Papers/arxiv_2608_07198/SelbergDelangeInput.lean`), proved under standard Lean axioms.
-- **Adjusted formulation and downstream impact**: Adding the hypothesis $M \ge 1$ (equivalently replacing the error factor $M$ by $\max(M, 1)$) restores the theorem in full, formalized as `Papers.arxiv_2608_07198.prop_LSD` (`Papers/arxiv_2608_07198/SelbergDelangeInput.lean`) via `AnalyticNumberTheory.selberg_delange_bounded`. Every application of Proposition  in the paper satisfies $M \ge 1$ automatically (in Lemma , $M = 3^{\omega(q)} \ge 1$ for all $q \ge 1$, including $q = 1$ with $M = 1$), so all downstream propositions, theorems, and corollaries hold as stated without modification.
+- **Adjusted formulation and downstream impact**: Adding the hypothesis $M \ge 1$ (equivalently replacing the error factor $M$ by $\max(M, 1)$) restores the theorem in full, formalized as `Papers.arxiv_2608_07198.prop_LSD` (`Papers/arxiv_2608_07198/SelbergDelangeInput.lean`) via `AnalyticNumberTheory.selberg_delange_bounded`. Every application of Proposition 5.1 in the paper satisfies $M \ge 1$ automatically (in Lemma 5.8, $M = 3^{\omega(q)} \ge 1$ for all $q \ge 1$, including $q = 1$ with $M = 1$), so all downstream propositions, theorems, and corollaries hold as stated without modification.
 
 ## Source & Attribution
 
 - **Title**: *Heath-Brown identities for fractional powers of $\zeta$*
 - **Author(s)**: Nicolas Robles
 - **Copyright**: Copyright © 2026 Nicolas Robles (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2608.07198 (`arXiv:2608.07198`); arXiv math.NT (2026)
+- **Source**: https://arxiv.org/abs/2608.07198 (`arXiv:2608.07198v1`); arXiv math.NT (2026)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` are an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
@@ -29,9 +31,9 @@ Source paper: Nicolas Robles, *"Heath-Brown identities for fractional powers of 
 
 - Every compiled definition, lemma, proposition, theorem, and corollary in `main_HB_fractional.tex` is formalized in `namespace Papers.arxiv_2608_07198` with zero `sorry`s.
 - All declarations in `Papers/arxiv_2608_07198/` and the reusable Selberg–Delange library in `PaperLib/NumberTheory/Analytic/SelbergDelange/` depend only on **standard Lean axioms** (`propext`, `Classical.choice`, `Quot.sound`).
-- The Selberg–Delange method (Tenenbaum, *Introduction to Analytic and Probabilistic Number Theory*, Ch. II.5, Theorem 5.2, cited as Proposition ) is proved in full in the paper-independent modules `PaperLib/NumberTheory/Analytic/SelbergDelange/{HankelGamma,CesaroPerron,ZetaPower,Coefficients,CesaroAsymptotic,Theorem}.lean` and instantiated in `SelbergDelangeInput.lean` via `PropertyP` (which pairs `AnalyticNumberTheory.HasPropertyP` with strict positivity $M > 0$ and explicit Dirichlet-series convergence on $\mathrm{Re}\,s > 1$).
-- The Siegel–Walfisz theorem for character twists $d_z \chi$ (Proposition , Appendix ) is proved directly from Siegel's zero-free region in `TauCeti` via Euler products and the Borel–Carathéodory theorem (`SiegelWalfiszLogBound.lean`, `SiegelWalfiszTwist.lean`).
-- See `## Formalization Notes` for one minor source-paper formalization note (the omitted lower bound $M \ge 1$ in Proposition , disproved without $M \ge 1$ by `prop_LSD_false_without_one_le_M` and repaired in `prop_LSD`; all downstream applications in the paper satisfy $M = 3^{\omega(q)} \ge 1$).
+- The Selberg–Delange method (Tenenbaum, *Introduction to Analytic and Probabilistic Number Theory*, Ch. II.5, Theorem 5.2, cited as Proposition 5.1) is proved in full in the paper-independent modules `PaperLib/NumberTheory/Analytic/SelbergDelange/{HankelGamma,CesaroPerron,ZetaPower,Coefficients,CesaroAsymptotic,Theorem}.lean` and instantiated in `SelbergDelangeInput.lean` via `PropertyP` (which pairs `AnalyticNumberTheory.HasPropertyP` with strict positivity $M > 0$ and explicit Dirichlet-series convergence on $\mathrm{Re}\,s > 1$).
+- The Siegel–Walfisz theorem for character twists $d_z \chi$ (Proposition 5.2, Appendix A) is proved directly from Siegel's zero-free region in `TauCeti` via Euler products and the Borel–Carathéodory theorem (`SiegelWalfiszLogBound.lean`, `SiegelWalfiszTwist.lean`).
+- See `## Formalization Notes` for one minor source-paper formalization note (the omitted lower bound $M \ge 1$ in Proposition 5.1, disproved without $M \ge 1$ by `prop_LSD_false_without_one_le_M` and repaired in `prop_LSD`; all downstream applications in the paper satisfy $M = 3^{\omega(q)} \ge 1$).
 
 ## Module Map
 
@@ -39,7 +41,6 @@ Source paper: Nicolas Robles, *"Heath-Brown identities for fractional powers of 
 
 | Module | Contents |
 |---|---|
-| `Papers/arxiv_2608_07198.lean` | Top-level umbrella re-exporting all 18 paper modules |
 | `DivisorTools.lean` | Divisor functions $\tau_m$, submultiplicativity, maximal order, mean/mean-square bounds, integral domain & $b$-th root uniqueness in $\mathcal{A}$ (Sections 2.2, 2.4) |
 | `FractionalDivisor.lean` | Newton binomial series, generalized divisor functions $d_z$, Dirichlet convolution laws, exponential sums $S_z(x, \alpha)$, and Parseval's identity (Section 2.3) |
 | `ExpSumTools.lean` | Geometric series, Type I, Type II, mean-square min-bound, and Dirichlet approximation estimates (Sections 2.5, 2.6) |

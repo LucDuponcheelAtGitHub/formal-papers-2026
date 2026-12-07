@@ -1,5 +1,7 @@
 # Testing the Independent Set Property in Hypergraphs (`arXiv:2607.13011`)
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 (`v4.36.0`) formalization of Elena Grigorescu, Shreya Nasa, and Cameron Seth, *"Testing the Independent Set Property in Hypergraphs"* (`arXiv:2607.13011`, 2026), proved unconditionally under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`) with zero `sorry`s and zero external megatheorem axioms.
 
 All declarations live in `namespace Papers.arxiv_2607_13011` and reuse canonical upstream carriers from `Mathlib`, `TauCeti`, and `PaperLib` (`TauCeti.UniformHypergraph`, `TauCeti.UniformHypergraph.IsStrongIndep`, `TauCeti.UniformHypergraph.induce`, `TauCeti.UniformHypergraph.degree`, `TauCeti.Probability.hypergeometricMeasure`, and `Finset.map_card_inter_uniformOn_powersetCard`).
@@ -9,7 +11,7 @@ All declarations live in `namespace Papers.arxiv_2607_13011` and reuse canonical
 - **Title**: *Testing the Independent Set Property in Hypergraphs*
 - **Author(s)**: Elena Grigorescu, Shreya Nasa, Cameron Seth
 - **Copyright**: Copyright © 2026 Elena Grigorescu, Shreya Nasa, Cameron Seth (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2607.13011 (`arXiv:2607.13011`)
+- **Source**: https://arxiv.org/abs/2607.13011 (`arXiv:2607.13011v1`)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` are an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.

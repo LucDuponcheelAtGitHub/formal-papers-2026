@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
 Adapted (AI-generated Lean 4 formalization) from: Yuerong Bian, Xu Xu,
 "Combinatorial Yamabe flow on infinitely triangulated hyperbolic surfaces",
-arXiv:2607.25691 (v1), https://arxiv.org/abs/2607.25691v1. Original paper copyright (c) 2026
+arXiv:2607.25691 (v2), https://arxiv.org/abs/2607.25691v2. Original paper copyright (c) 2026
 Yuerong Bian, Xu Xu, licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/),
 provided without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
 Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
@@ -36,7 +36,7 @@ functions, the truncated finite-subcomplex extended hyperbolic
 combinatorial Yamabe flow with its degree-dependent curvature and growth
 estimates, and the global $C^1$ existence theorem of
 Yuerong Bian and Xu Xu, *Combinatorial Yamabe flow on infinitely triangulated hyperbolic surfaces*,
-`arXiv:2607.25691v1`.
+`arXiv:2607.25691v2`.
 
 ## Main declarations
 
@@ -61,7 +61,7 @@ Yuerong Bian and Xu Xu, *Combinatorial Yamabe flow on infinitely triangulated hy
 ## Source correspondence
 
 Corresponds to Yuerong Bian and Xu Xu, *Combinatorial Yamabe flow on infinitely triangulated
-hyperbolic surfaces*, `arXiv:2607.25691v1`:
+hyperbolic surfaces*, `arXiv:2607.25691v2`:
 - Section 1 (`\label{thm:longtime}`, lines 231–239) and Section 5 (lines 891–982):
   `exists_isExtHyperYamabeFlowSol_global`, `contDiffOn_one_of_isExtHyperYamabeFlowGlobalSol`.
 - Section 5 (`\label{lemma: evans}`, lines 901–905):

@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Yuki Nishimura, "Closure Semantics for Weak
    Modal Logics: Completeness and Representations", arXiv:2610.01433,
-   https://arxiv.org/abs/2610.01433v1. Original paper copyright (c) 2026 the author(s), licensed
+   https://arxiv.org/abs/2610.01433v2. Original paper copyright (c) 2026 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
    statements and proofs translated and formalized in Lean 4; no endorsement by the original
@@ -18,7 +18,7 @@ public import Papers.arxiv_2610_01433.Correspondence
 
 This module formalizes Subsections 4.1 and 4.2 (`main.tex:614-839`) of Yuki Nishimura,
 *Closure Semantics for Weak Modal Logics: Completeness and Representations*
-(`arXiv:2610.01433v1`), under standard Lean axioms.
+(`arXiv:2610.01433v2`), under standard Lean axioms.
 
 Subsection 4.1 constructs truth-preserving translations $f_N$ (`nbhdToClosure`) and $g_N$
 (`closureToNbhd`) between Scott–Montague neighborhood models $\mathbf{NM}$ (backed by

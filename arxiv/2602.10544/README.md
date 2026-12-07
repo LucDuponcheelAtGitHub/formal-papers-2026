@@ -1,5 +1,7 @@
 # Bridging the Compression-Precision Paradox (`arXiv:2602.10544v1`)
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 ## Formalization Notes
 
 1. **Theorem 1 (`sections/3_Problem_Formulation.tex`, lines 19–21)**:

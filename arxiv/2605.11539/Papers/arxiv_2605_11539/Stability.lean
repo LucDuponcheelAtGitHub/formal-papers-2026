@@ -1,7 +1,7 @@
 module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Omer Angel, Gourab Ray, Yinon Spinka, "A
-   noisy min-max game on trees", arXiv:2605.11539, https://arxiv.org/abs/2605.11539. Original
+   noisy min-max game on trees", arXiv:2605.11539v1, https://arxiv.org/abs/2605.11539. Original
    paper copyright (c) 2026 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -19,7 +19,7 @@ import Mathlib.Tactic
 # Large-Degree Random Boundary Perturbation Stability
 
 Formalizes the random Bernoulli boundary perturbation theorem (`thm:stability2`) of Section 4.2 of
-Angel, Ray, and Spinka (`arXiv:2605.11539`) under standard Lean axioms, together with the
+Angel, Ray, and Spinka (`arXiv:2605.11539v1`) under standard Lean axioms, together with the
 quantitative stability threshold `stabilityEps` and perturbed defect cluster bounds.
 
 ## Main declarations
@@ -371,19 +371,25 @@ private lemma boundaryGameValueAt_stabilizes_of_pertInfRootComp_subset {d : ℕ}
           have hw_len : w.length ≤ 2 * N₀ - 1 := by
             have := vertexHeight_treeParent hne; rw [vertexHeight_def, vertexHeight_def] at this
             omega
-          have hw_notS : w ∉ pertInfDefectSet N₀ ω y := fun hwS ↦ hwK fun u hu ↦ by
-            obtain ⟨i, hi⟩ := exists_treeChild_treeParent hne
-            exact (prefix_treeChild_or (hi ▸ hu)).elim (hpK u) fun heq ↦
-              (heq.trans hi.symm) ▸ ⟨hwS, fun ⟨_, hge, _⟩ ↦ by omega⟩
+          have hw_notS : w ∉ pertInfDefectSet N₀ ω y := fun hwS ↦ by
+            dsimp only [pertInfRootComp] at hwK hpK
+            rw [rootConnectedComp_def] at hwK hpK
+            exact hwK fun u hu ↦ by
+              obtain ⟨i, hi⟩ := exists_treeChild_treeParent hne
+              exact (prefix_treeChild_or (hi ▸ hu)).elim (hpK u) fun heq ↦
+                (heq.trans hi.symm) ▸ ⟨hwS, fun ⟨_, hge, _⟩ ↦ by omega⟩
           rw [hdefault hw_notS hw_len hn hτ,
             show gameValueAt N₀ ω w = boundaryGameValueAt (fun _ ↦ 0) N₀ ω w by
               rw [gameValueAt_def, boundaryGameValueAt_def],
             hdefault hw_notS hw_len le_rfl hzero]
   by_cases hroot : treeRoot d ∈ pertInfRootComp N₀ ω y
   · simpa [gameValue_def] using hrec _ (treeRoot d) rfl (Or.inl hroot)
-  · have hnotS : treeRoot d ∉ pertInfDefectSet N₀ ω y := fun hS ↦ hroot fun u hu ↦
-      (by simpa [treeRoot_def] using List.prefix_nil.mp (by simpa [treeRoot_def] using hu) :
-        u = treeRoot d) ▸ ⟨hS, fun ⟨_, hge, _⟩ ↦ by simp [treeRoot_def] at hge; omega⟩
+  · have hnotS : treeRoot d ∉ pertInfDefectSet N₀ ω y := fun hS ↦ by
+      dsimp only [pertInfRootComp] at hroot
+      rw [rootConnectedComp_def] at hroot
+      exact hroot fun u hu ↦
+        (by simpa [treeRoot_def] using List.prefix_nil.mp (by simpa [treeRoot_def] using hu) :
+          u = treeRoot d) ▸ ⟨hS, fun ⟨_, hge, _⟩ ↦ by simp [treeRoot_def] at hge; omega⟩
     rw [gameValue_def, gameValueAt_def, ← boundaryGameValueAt_def,
       hdefault hnotS (by simp [treeRoot_def]) hn hτ,
       hdefault hnotS (by simp [treeRoot_def]) le_rfl hzero]
@@ -895,6 +901,8 @@ private lemma ae_stability2_canonical {d : ℕ} (hd : 15 ≤ d) {q : ℝ}
         by_contra hall; push Not at hall; exact hp hall
       have hvlen : 2 * N₀ - 1 ≤ v.length := by
         rw [mem_treeBall_iff, vertexHeight_def, not_le] at hv_out; omega
+      dsimp only [pertInfRootComp] at hvK
+      rw [rootConnectedComp_def] at hvK
       choose fn hfn0 hfn using fun m : Fin (v.length + 1) ↦
         (hvK (v.take m.1) (List.take_prefix m.1 v)).1
       let N : ℕ := (Finset.univ : Finset (Fin (v.length + 1))).sup fn

@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work): Adapted (AI-generated Lean 4
 formalization) from: Harbir Antil, Alonso J. Bustos, Sean P. Carney,
 Benjamín Venegas, "Risk-averse optimization under distributional
-uncertainty with Rockafellian relaxation", arXiv:2604.00226 (v1),
+uncertainty with Rockafellian relaxation", arXiv:2604.00226 (v2),
 https://arxiv.org/abs/2604.00226. Original paper copyright (c) 2026
 the author(s), licensed under CC BY 4.0
 (https://creativecommons.org/licenses/by/4.0/), provided without
@@ -28,7 +28,7 @@ import Mathlib.Topology.Instances.EReal.Lemmas
 This module formalizes the augmented CVaR objective `φ`, reduced random objectives `𝒥`,
 Radon–Nikodym change-of-measure framework `(ℙ ≪ μ, ρ = dℙ / dμ)`, uncorrupted Rockafellian `Φ`,
 and `δ`-smoothed uncorrupted objective `φ^δ` and Rockafellian `Φ^δ` from Section 3 of Antil, Bustos,
-Carney, and Venegas (`arXiv:2604.00226v1`).
+Carney, and Venegas (`arXiv:2604.00226v2`).
 
 ## Main declarations
 
@@ -59,34 +59,34 @@ Carney, and Venegas (`arXiv:2604.00226v1`).
 
 ## Source correspondence
 
-* `Preprint.tex` (`arXiv:2604.00226v1`),
-  `\label{eq:augmented problem}`: `Papers.«arxiv-2604.00226».controlObj`,
+* `Preprint.tex` (`arXiv:2604.00226v2`),
+  eq. (3.1): `Papers.«arxiv-2604.00226».controlObj`,
   `Papers.«arxiv-2604.00226».reducedObj`, `Papers.«arxiv-2604.00226».reducedObjShift`,
   `Papers.«arxiv-2604.00226».posPartReducedObj`,
   `Papers.«arxiv-2604.00226».smoothReducedObj`,
   `Papers.«arxiv-2604.00226».uncorruptedObj`,
   `Papers.«arxiv-2604.00226».uncorruptedObj_eq_bochner`,
   `Papers.«arxiv-2604.00226».uncorruptedObjEReal`.
-* `Preprint.tex` (`arXiv:2604.00226v1`), `\label{as:on P}`:
+* `Preprint.tex` (`arXiv:2604.00226v2`), Assumption 3.1:
   `Papers.«arxiv-2604.00226».MeasureChangeAssump`,
   `Papers.«arxiv-2604.00226».rnDensity`,
   `Papers.«arxiv-2604.00226».lintegral_rnDensity_eq_one`,
   `Papers.«arxiv-2604.00226».uncorruptedObj_eq_rnIntegral`.
-* `Preprint.tex` (`arXiv:2604.00226v1`),
-  `\label{eq:Rockafellian}`: `Papers.«arxiv-2604.00226».uncorruptedRockafellian`,
+* `Preprint.tex` (`arXiv:2604.00226v2`),
+  eq. (3.3): `Papers.«arxiv-2604.00226».uncorruptedRockafellian`,
   `Papers.«arxiv-2604.00226».isRockafellian_uncorruptedRockafellian`,
   `Papers.«arxiv-2604.00226».uncorruptedRockafellianEReal`,
   `Papers.«arxiv-2604.00226».isRockafellian_uncorruptedRockafellianEReal`.
-* `Preprint.tex` (`arXiv:2604.00226v1`),
-  `\label{eq:smoothed objective functional}` and `\label{eq:smoothed Rockafellian}`:
+* `Preprint.tex` (`arXiv:2604.00226v2`),
+  eq. (3.9) and eq. (3.10):
   `Papers.«arxiv-2604.00226».smoothedObj`,
   `Papers.«arxiv-2604.00226».smoothedRockafellian`,
   `Papers.«arxiv-2604.00226».isRockafellian_smoothedRockafellian`.
 
 ## Source notes
 
-* In `arXiv:2604.00226v1`, `\label{eq:smoothed objective functional}` prints `f(z)` where
-  `f(z, γ) = f₀(z) + γ` is intended, matching `\label{eq:smoothed Rockafellian}`.
+* In `arXiv:2604.00226v2`, eq. (3.9) prints `f(z)` where
+  `f(z, γ) = f₀(z) + γ` is intended, matching eq. (3.10).
 -/
 
 public section

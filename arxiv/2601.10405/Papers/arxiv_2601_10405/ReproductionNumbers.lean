@@ -46,7 +46,7 @@ four-regime therapeutic landscape for combined Vaccinia Virus (VV) and Vesicular
   entries (`nextGenMatrix_eq`), trace, determinant, characteristic polynomial
   (`charpoly_nextGenMatrix`), and the dimensional-to-dimensionless equivalence theorems
   (`vvR0_toNondimParams_eq_nextGenMatrix`, `vsvR0_toNondimParams_eq_nextGenMatrix`).
-* `Papers.arxiv_2601_10405.directPlugVV_R0` and `Papers.arxiv_2601_10405.directPlugVSV_R0`:
+* `Papers.arxiv_2601_10405.directPlugVVR0` and `Papers.arxiv_2601_10405.directPlugVSVR0`:
   Direct substitution of calibrated dimensional rate constants into the reproduction number ratio
   and quantitative verification of the supercritical regime ($\mathcal{R}_0^1 > 1$,
   $\mathcal{R}_0^2 > 1$, and $0 < \mathcal{R}_0^2 / \mathcal{R}_0^1 < 1$) for both the HT29 and
@@ -80,40 +80,35 @@ four-regime therapeutic landscape for combined Vaccinia Virus (VV) and Vesicular
 
 ## Source correspondence
 
-* Section 6.1, Section `\label{subsec:reproduction-numbers}`, Equation `\label{eq:R0_both}`,
-  Table `\label{tab:R0_values}`, and Figure `\label{fig:parameter_space_combined}`:
+* Section 6.1, Equation (13), Table 4, and Figure 9:
   `viralR0`, `vvR0`, `vsvR0`, `synergyRatio`, `viralR0_lt_one_iff`, `one_lt_viralR0_iff`,
   `viralR0_eq_one_iff`.
-* Section 6.2, Appendix B.2, Table
-  `\label{tab:sensitivityindices}`, and Appendix E.3 (`\label{app:R0-sensitivity}`, Table
-  `\label{tab:sensitivity_appendix}`):
+* Section 6.2, Appendix B.2, Table 9, and Appendix E.3 (Table 11):
   `elasticity`, `hasDerivAt_viralR0_beta`, `hasDerivAt_viralR0_b`, `hasDerivAt_viralR0_delta`,
   `hasDerivAt_viralR0_a`, `hasDerivAt_viralR0_kappa`, `elasticity_viralR0_beta`,
   `elasticity_viralR0_b`, `elasticity_viralR0_delta`, `elasticity_viralR0_a`,
   `elasticity_viralR0_kappa`.
-* Section 6.3, Equations `\label{eq:b1_critical}` and `\label{eq:b2_critical}`, and Figure
-  `\label{fig:bifurcation_b1b2}`:
+* Section 6.3, Equations (14) and (15), and Figure 10:
   `criticalBurstSize`, `vvCriticalBurstSize`, `vsvCriticalBurstSize`, `dimCriticalBurstSize1`,
   `dimCriticalBurstSize2`, `viralR0_eq_div_criticalBurstSize`,
   `dimCriticalBurstSize1_ht29FullParams`, `dimCriticalBurstSize2_ht29FullParams`,
   `ht29_vv_burstSize_margin`, `ht29_vsv_burstSize_margin`,
   `dimCriticalBurstSize1_lt_dimCriticalBurstSize2_ht29`.
-* Section 6.4 and Figure `\label{fig:phase_diagram}`:
+* Section 6.4 and Figure 12:
   `IsTreatmentFailureRegime`, `IsPartialResponseRegime`, `IsVSVDominantRegime`,
   `IsStrongSynergyRegime`, `isStrongSynergyRegime_baselineNondimParams`.
 * Appendix E.1–E.2 of `arXiv:2601.10405v1`:
   `nextGenF`, `nextGenV`, `nextGenVInv`, `nextGenMatrix`, `nextGenV_mul_nextGenVInv`,
   `nextGenVInv_mul_nextGenV`, `nextGenMatrix_eq`, `trace_nextGenMatrix`, `det_nextGenMatrix`,
   `charpoly_nextGenMatrix`, `vvR0_toNondimParams_eq_nextGenMatrix`,
-  `vsvR0_toNondimParams_eq_nextGenMatrix`, `directPlugVV_R0`, `directPlugVSV_R0`,
+  `vsvR0_toNondimParams_eq_nextGenMatrix`, `directPlugVVR0`, `directPlugVSVR0`,
   `directPlug_synergyRatio_ht29FullParams`, `directPlug_synergyRatio_fourT1FullParams`.
 
 ## Formalization Notes
 
-* In Section 6.2 (`Main_file.tex:765`), Table `\label{tab:sensitivityindices}` (Appendix
-  `\label{app:sensitivity_calculations}`, `Main_file.tex:1071-1097`), and Table
-  `\label{tab:sensitivity_appendix}` (Appendix `\label{app:R0-sensitivity}`,
-  `Main_file.tex:1402-1422`) of `arXiv:2601.10405v1`, the normalized elasticities
+* In Section 6.2 (`Main_file.tex:765`), Table 9 (Appendix B.2, `Main_file.tex:1071-1097`), and
+  Table 11 (Appendix E.3, `Main_file.tex:1402-1422`) of `arXiv:2601.10405v1`, the normalized
+  elasticities
   $S_p = \frac{\partial \mathcal{R}_0^i}{\partial p} \cdot \frac{p}{\mathcal{R}_0^i}$ are tabulated
   as $S_{\beta_i} = 0.45$, $S_{b_i} = 0.40$, and $S_{\delta_i} = -0.35$. Because $\mathcal{R}_0^i$
   is strictly linear in $b_i$ and homogeneous of degree $0$ in $(\beta_i, \delta_i)$, the exact
@@ -122,7 +117,7 @@ four-regime therapeutic landscape for combined Vaccinia Virus (VV) and Vesicular
   parameters, while all qualitative sign and range bounds ($0 < S_{\beta_i} < 1$, $0 < S_{b_i}$,
   $-1 < S_{\delta_i} < 0$) remain valid (`elasticity_viralR0_beta_bounds`,
   `elasticity_viralR0_b_pos`, `elasticity_viralR0_delta_bounds`).
-* In Section 6.1, Table `\label{tab:R0_values}` (`Main_file.tex:725, 736-737`), Section 6.3
+* In Section 6.1, Table 4 (`Main_file.tex:725, 736-737`), Section 6.3
   (`Main_file.tex:779-795, 820`), and Appendix E.2 (`Main_file.tex:1392-1396`), the displayed
   arithmetic evaluations on the HT29 and 4T1 parameters (`ht29FullParams`, `fourT1FullParams`)
   differ numerically from the exact rational values: HT29 gives `800000 / 141 ≈ 5673.76`,
@@ -137,16 +132,15 @@ four-regime therapeutic landscape for combined Vaccinia Virus (VV) and Vesicular
   (`directPlug_supercritical_and_vv_dominates_ht29`,
   `directPlug_supercritical_and_vv_dominates_fourT1`,
   `dimCriticalBurstSize1_lt_dimCriticalBurstSize2_ht29`).
-* In Section 6.4 (`Main_file.tex:830`) and Figure `\label{fig:phase_diagram}` (`PhasePlotForR.png`,
+* In Section 6.4 (`Main_file.tex:830`) and Figure 12 (`PhasePlotForR.png`,
   `Main_file.tex:837`), the prose assigns the optimal point to the Partial Response regime
   ($\mathcal{R}_0^1 > 1, \mathcal{R}_0^2 < 1$), whereas the plotted star `(5.1, 1.0)` lies on
-  the $\mathcal{R}_0^2 = 1$ boundary line. In Appendix A, Table `\label{tab:salient}`
-  (`Main_file.tex:915`) lists VSV tumor lysis rate $l_2 = 1/24 \approx 0.0417$, while Table
-  `\label{tab:estimatedparams}` (`Main_file.tex:995`) lists rounded fitted values $l_2 = 0.04$
-  (HT29) and $l_2 = 0.042$ (4T1).
+  the $\mathcal{R}_0^2 = 1$ boundary line. In Appendix A, Table 5
+  (`Main_file.tex:915`) lists VSV tumor lysis rate $l_2 = 1/24 \approx 0.0417$, while Table 8
+  (`Main_file.tex:995`) lists rounded fitted values $l_2 = 0.04$ (HT29) and $l_2 = 0.042$ (4T1).
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2601_10405
 
@@ -157,6 +151,7 @@ $\mathcal{R}_0 = \frac{b \beta}{a(\delta + \beta + \delta \kappa)}$, expressing 
 replication potential $b \beta$ to the combined loss rate $a(\delta + \beta + \delta \kappa)$ from
 infected cell lysis $a$, viral clearance $\delta$, infection-mediated loss $\beta$, and
 Michaelis-Menten saturation $\delta \kappa$. -/
+@[expose]
 noncomputable def viralR0 (b β a δ κ : ℝ) : ℝ :=
   (b * β) / (a * (δ + β + δ * κ))
 
@@ -223,6 +218,7 @@ theorem viralR0_eq_one_iff {b β a δ κ : ℝ} (hβ : 0 < β) (ha : 0 < a) (hδ
 /-- Vaccinia Virus (VV) basic reproduction number
 $\mathcal{R}_0^1 = \frac{b_1 \beta_1}{a_1(\delta_1 + \beta_1 + \delta_1 \kappa_1)}$ expressed in
 terms of the dimensionless QSSA parameter set `p : NondimParams`. -/
+@[expose]
 noncomputable def vvR0 (p : NondimParams) : ℝ :=
   viralR0 p.b₁ p.β₁ p.a₁ p.δ₁ p.κ₁
 
@@ -253,6 +249,7 @@ theorem vvR0_eq_one_iff {p : NondimParams} (hp : p.IsPositive) :
 /-- Vesicular Stomatitis Virus (VSV) basic reproduction number
 $\mathcal{R}_0^2 = \frac{b_2 \beta_2}{a_2(\delta_2 + \beta_2 + \delta_2 \kappa_2)}$ expressed in
 terms of the dimensionless QSSA parameter set `p : NondimParams`. -/
+@[expose]
 noncomputable def vsvR0 (p : NondimParams) : ℝ :=
   viralR0 p.b₂ p.β₂ p.a₂ p.δ₂ p.κ₂
 
@@ -282,6 +279,7 @@ theorem vsvR0_eq_one_iff {p : NondimParams} (hp : p.IsPositive) :
 
 /-- Replication synergy ratio $\mathcal{R}_0^2 / \mathcal{R}_0^1$ comparing the intrinsic basic
 reproduction number of VSV to that of VV. -/
+@[expose]
 noncomputable def synergyRatio (p : NondimParams) : ℝ :=
   vsvR0 p / vvR0 p
 
@@ -308,6 +306,7 @@ theorem synergyRatio_lt_one_iff {p : NondimParams} (hp : p.IsPositive) :
 $\mathbf{F}_i = \begin{bmatrix} 0 & \beta_i \frac{K}{K_i + K} \\ 0 & 0 \end{bmatrix}$
 obtained by linearizing the infected cell and free virus compartments $(T_i, V_i)$ about the
 disease-free carrying-capacity equilibrium $T_u = K$. -/
+@[expose]
 noncomputable def nextGenF (β K K_i : ℝ) : Matrix (Fin 2) (Fin 2) ℝ :=
   Matrix.of ![![0, β * (K / (K_i + K))], ![0, 0]]
 
@@ -320,6 +319,7 @@ $\mathbf{V}_i =
 \begin{bmatrix} l_i & 0 \\ -b_i l_i & \gamma_i + \beta_i \frac{K}{K_i + K} \end{bmatrix}$
 governing infected cell lysis, viral burst release, viral clearance, and infection-mediated free
 virus removal at the carrying-capacity equilibrium $T_u = K$. -/
+@[expose]
 noncomputable def nextGenV (l b γ β K K_i : ℝ) : Matrix (Fin 2) (Fin 2) ℝ :=
   Matrix.of ![![l, 0], ![-b * l, γ + β * (K / (K_i + K))]]
 
@@ -337,6 +337,7 @@ theorem det_nextGenV (l b γ β K K_i : ℝ) :
 /-- The explicit inverse transition matrix
 $\mathbf{V}_i^{-1} = \begin{bmatrix} 1 / l_i & 0 \\ b_i / d_i & 1 / d_i \end{bmatrix}$,
 where $d_i = \gamma_i + \beta_i \frac{K}{K_i + K}$. -/
+@[expose]
 noncomputable def nextGenVInv (l b γ β K K_i : ℝ) : Matrix (Fin 2) (Fin 2) ℝ :=
   let d := γ + β * (K / (K_i + K))
   Matrix.of ![![1 / l, 0], ![b / d, 1 / d]]
@@ -370,6 +371,7 @@ theorem nextGenVInv_mul_nextGenV {l : ℝ} (b : ℝ) {γ β K K_i : ℝ}
 
 /-- The $2 \times 2$ next-generation matrix $\mathbf{F}_i \mathbf{V}_i^{-1}$ governing secondary
 viral infections per generation at the tumor carrying-capacity equilibrium $T_u = K$. -/
+@[expose]
 noncomputable def nextGenMatrix (l b γ β K K_i : ℝ) : Matrix (Fin 2) (Fin 2) ℝ :=
   nextGenF β K K_i * nextGenVInv l b γ β K K_i
 
@@ -567,90 +569,92 @@ theorem vsvR0_toNondimParams_eq_nextGenMatrix {p : FullParams} (hp : p.IsPositiv
 /-- Direct substitution of dimensional VV parameters $(b_1, \beta_1, l_1, \gamma_1, K_1 / K)$ into
 the algebraic ratio $\frac{b_1 \beta_1}{l_1(\gamma_1 + \beta_1 + \gamma_1 \kappa_1)}$ used for the
 numerical validation calculation. -/
-noncomputable def directPlugVV_R0 (p : FullParams) : ℝ :=
+@[expose]
+noncomputable def directPlugVVR0 (p : FullParams) : ℝ :=
   viralR0 p.b₁ p.β₁ p.l₁ p.γ₁ (p.K₁ / p.K)
 
-/-- Definitional unfolding of `directPlugVV_R0`. -/
+/-- Definitional unfolding of `directPlugVVR0`. -/
 theorem directPlugVV_R0_def (p : FullParams) :
-    directPlugVV_R0 p =
+    directPlugVVR0 p =
       (p.b₁ * p.β₁) / (p.l₁ * (p.γ₁ + p.β₁ + p.γ₁ * (p.K₁ / p.K))) := rfl
 
 /-- Direct substitution of dimensional VSV parameters $(b_2, \beta_2, l_2, \gamma_2, K_2 / K)$ into
 the algebraic ratio $\frac{b_2 \beta_2}{l_2(\gamma_2 + \beta_2 + \gamma_2 \kappa_2)}$ used for the
 numerical validation calculation. -/
-noncomputable def directPlugVSV_R0 (p : FullParams) : ℝ :=
+@[expose]
+noncomputable def directPlugVSVR0 (p : FullParams) : ℝ :=
   viralR0 p.b₂ p.β₂ p.l₂ p.γ₂ (p.K₂ / p.K)
 
-/-- Definitional unfolding of `directPlugVSV_R0`. -/
+/-- Definitional unfolding of `directPlugVSVR0`. -/
 theorem directPlugVSV_R0_def (p : FullParams) :
-    directPlugVSV_R0 p =
+    directPlugVSVR0 p =
       (p.b₂ * p.β₂) / (p.l₂ * (p.γ₂ + p.β₂ + p.γ₂ * (p.K₂ / p.K))) := rfl
 
-/-- Exact evaluation of `directPlugVV_R0` on the calibrated HT29 parameter set:
+/-- Exact evaluation of `directPlugVVR0` on the calibrated HT29 parameter set:
 $\frac{200 \times 0.20}{0.03 \times (0.01 + 0.20 + 0.01 \times 2.5)} = \frac{800000}{141}$. -/
 theorem directPlugVV_R0_ht29FullParams :
-    directPlugVV_R0 ht29FullParams = 800000 / 141 := by
-  unfold directPlugVV_R0 viralR0
+    directPlugVVR0 ht29FullParams = 800000 / 141 := by
+  unfold directPlugVVR0 viralR0
   rw [ht29FullParams_def]
   norm_num
 
-/-- Exact evaluation of `directPlugVSV_R0` on the calibrated HT29 parameter set:
+/-- Exact evaluation of `directPlugVSVR0` on the calibrated HT29 parameter set:
 $\frac{100 \times 0.10}{0.04 \times (0.02 + 0.10 + 0.02 \times 2.5)} = \frac{25000}{17}$. -/
 theorem directPlugVSV_R0_ht29FullParams :
-    directPlugVSV_R0 ht29FullParams = 25000 / 17 := by
-  unfold directPlugVSV_R0 viralR0
+    directPlugVSVR0 ht29FullParams = 25000 / 17 := by
+  unfold directPlugVSVR0 viralR0
   rw [ht29FullParams_def]
   norm_num
 
-/-- For the calibrated HT29 tumor model, both `directPlugVV_R0` and `directPlugVSV_R0` strictly
+/-- For the calibrated HT29 tumor model, both `directPlugVVR0` and `directPlugVSVR0` strictly
 exceed the therapeutic threshold $1$, with VV dominating VSV
 ($0 < \mathcal{R}_0^2 / \mathcal{R}_0^1 < 1$). -/
 theorem directPlug_supercritical_and_vv_dominates_ht29 :
-    1 < directPlugVV_R0 ht29FullParams ∧
-      1 < directPlugVSV_R0 ht29FullParams ∧
-      0 < directPlugVSV_R0 ht29FullParams / directPlugVV_R0 ht29FullParams ∧
-      directPlugVSV_R0 ht29FullParams / directPlugVV_R0 ht29FullParams < 1 := by
+    1 < directPlugVVR0 ht29FullParams ∧
+      1 < directPlugVSVR0 ht29FullParams ∧
+      0 < directPlugVSVR0 ht29FullParams / directPlugVVR0 ht29FullParams ∧
+      directPlugVSVR0 ht29FullParams / directPlugVVR0 ht29FullParams < 1 := by
   rw [directPlugVV_R0_ht29FullParams, directPlugVSV_R0_ht29FullParams]
   norm_num
 
-/-- Exact rational synergy ratio `directPlugVSV_R0 / directPlugVV_R0` on the calibrated HT29
+/-- Exact rational synergy ratio `directPlugVSVR0 / directPlugVVR0` on the calibrated HT29
 parameter set: $(25000 / 17) / (800000 / 141) = 141 / 544 \approx 0.2592$. -/
 theorem directPlug_synergyRatio_ht29FullParams :
-    directPlugVSV_R0 ht29FullParams / directPlugVV_R0 ht29FullParams = 141 / 544 := by
+    directPlugVSVR0 ht29FullParams / directPlugVVR0 ht29FullParams = 141 / 544 := by
   rw [directPlugVV_R0_ht29FullParams, directPlugVSV_R0_ht29FullParams]
   norm_num
 
-/-- Exact evaluation of `directPlugVV_R0` on the calibrated 4T1 parameter set:
+/-- Exact evaluation of `directPlugVVR0` on the calibrated 4T1 parameter set:
 $\frac{200 \times 0.20}{0.03 \times (0.01 + 0.20 + 0.01 \times (5 / 6))} = \frac{800000}{131}$. -/
 theorem directPlugVV_R0_fourT1FullParams :
-    directPlugVV_R0 fourT1FullParams = 800000 / 131 := by
-  unfold directPlugVV_R0 viralR0
+    directPlugVVR0 fourT1FullParams = 800000 / 131 := by
+  unfold directPlugVVR0 viralR0
   rw [fourT1FullParams_def]
   norm_num
 
-/-- Exact evaluation of `directPlugVSV_R0` on the calibrated 4T1 parameter set:
+/-- Exact evaluation of `directPlugVSVR0` on the calibrated 4T1 parameter set:
 $\frac{100 \times 0.10}{0.042 \times (0.02 + 0.10 + 0.02 \times (5 / 6))} = \frac{500000}{287}$. -/
 theorem directPlugVSV_R0_fourT1FullParams :
-    directPlugVSV_R0 fourT1FullParams = 500000 / 287 := by
-  unfold directPlugVSV_R0 viralR0
+    directPlugVSVR0 fourT1FullParams = 500000 / 287 := by
+  unfold directPlugVSVR0 viralR0
   rw [fourT1FullParams_def]
   norm_num
 
-/-- For the calibrated 4T1 tumor model, both `directPlugVV_R0` and `directPlugVSV_R0` strictly
+/-- For the calibrated 4T1 tumor model, both `directPlugVVR0` and `directPlugVSVR0` strictly
 exceed the therapeutic threshold $1$, with VV dominating VSV
 ($0 < \mathcal{R}_0^2 / \mathcal{R}_0^1 < 1$). -/
 theorem directPlug_supercritical_and_vv_dominates_fourT1 :
-    1 < directPlugVV_R0 fourT1FullParams ∧
-      1 < directPlugVSV_R0 fourT1FullParams ∧
-      0 < directPlugVSV_R0 fourT1FullParams / directPlugVV_R0 fourT1FullParams ∧
-      directPlugVSV_R0 fourT1FullParams / directPlugVV_R0 fourT1FullParams < 1 := by
+    1 < directPlugVVR0 fourT1FullParams ∧
+      1 < directPlugVSVR0 fourT1FullParams ∧
+      0 < directPlugVSVR0 fourT1FullParams / directPlugVVR0 fourT1FullParams ∧
+      directPlugVSVR0 fourT1FullParams / directPlugVVR0 fourT1FullParams < 1 := by
   rw [directPlugVV_R0_fourT1FullParams, directPlugVSV_R0_fourT1FullParams]
   norm_num
 
-/-- Exact rational synergy ratio `directPlugVSV_R0 / directPlugVV_R0` on the calibrated 4T1
+/-- Exact rational synergy ratio `directPlugVSVR0 / directPlugVVR0` on the calibrated 4T1
 parameter set: $(500000 / 287) / (800000 / 131) = 655 / 2296 \approx 0.2853$. -/
 theorem directPlug_synergyRatio_fourT1FullParams :
-    directPlugVSV_R0 fourT1FullParams / directPlugVV_R0 fourT1FullParams = 655 / 2296 := by
+    directPlugVSVR0 fourT1FullParams / directPlugVVR0 fourT1FullParams = 655 / 2296 := by
   rw [directPlugVV_R0_fourT1FullParams, directPlugVSV_R0_fourT1FullParams]
   norm_num
 
@@ -691,6 +695,7 @@ theorem baselineNondimParams_supercritical :
 /-- Critical burst size threshold
 $b^{\mathrm{critical}} = \frac{a(\delta + \beta + \delta \kappa)}{\beta}$ at which the viral basic
 reproduction number equals unity ($\mathcal{R}_0 = 1$). -/
+@[expose]
 noncomputable def criticalBurstSize (a δ β κ : ℝ) : ℝ :=
   a * (δ + β + δ * κ) / β
 
@@ -739,6 +744,7 @@ theorem viralR0_eq_one_iff_criticalBurstSize {b β a δ κ : ℝ} (hβ : 0 < β)
 /-- Dimensionless critical burst size
 $b_1^{\mathrm{critical}} = \frac{a_1(\delta_1 + \beta_1 + \delta_1 \kappa_1)}{\beta_1}$ for
 Vaccinia Virus (VV). -/
+@[expose]
 noncomputable def vvCriticalBurstSize (p : NondimParams) : ℝ :=
   criticalBurstSize p.a₁ p.δ₁ p.β₁ p.κ₁
 
@@ -779,6 +785,7 @@ theorem vvR0_lt_one_iff_vvCriticalBurstSize {p : NondimParams} (hp : p.IsPositiv
 /-- Dimensionless critical burst size
 $b_2^{\mathrm{critical}} = \frac{a_2(\delta_2 + \beta_2 + \delta_2 \kappa_2)}{\beta_2}$ for
 Vesicular Stomatitis Virus (VSV). -/
+@[expose]
 noncomputable def vsvCriticalBurstSize (p : NondimParams) : ℝ :=
   criticalBurstSize p.a₂ p.δ₂ p.β₂ p.κ₂
 
@@ -819,6 +826,7 @@ theorem vsvR0_lt_one_iff_vsvCriticalBurstSize {p : NondimParams} (hp : p.IsPosit
 /-- Dimensional critical burst size
 $b_1^{\mathrm{critical}} = \frac{l_1(\gamma_1 + \beta_1 + \gamma_1 \kappa_1)}{\beta_1}$ for
 Vaccinia Virus (VV), with $\kappa_1 = K_1 / K$. -/
+@[expose]
 noncomputable def dimCriticalBurstSize1 (p : FullParams) : ℝ :=
   criticalBurstSize p.l₁ p.γ₁ p.β₁ (p.K₁ / p.K)
 
@@ -830,6 +838,7 @@ theorem dimCriticalBurstSize1_def (p : FullParams) :
 /-- Dimensional critical burst size
 $b_2^{\mathrm{critical}} = \frac{l_2(\gamma_2 + \beta_2 + \gamma_2 \kappa_2)}{\beta_2}$ for
 Vesicular Stomatitis Virus (VSV), with $\kappa_2 = K_2 / K$. -/
+@[expose]
 noncomputable def dimCriticalBurstSize2 (p : FullParams) : ℝ :=
   criticalBurstSize p.l₂ p.γ₂ p.β₂ (p.K₂ / p.K)
 
@@ -1054,6 +1063,7 @@ theorem hasDerivAt_viralR0_kappa (b β : ℝ) {a δ κ : ℝ} (ha : a ≠ 0)
 /-- Normalized elasticity coefficient (relative sensitivity index)
 $S_p = \frac{\partial f}{\partial p} \cdot \frac{p}{f(p)}$ measuring the proportional change in an
 observable $f$ per unit proportional change in parameter $p$. -/
+@[expose]
 noncomputable def elasticity (f : ℝ → ℝ) (p : ℝ) : ℝ :=
   deriv f p * (p / f p)
 
@@ -1178,6 +1188,7 @@ theorem elasticity_viralR0_b_add_a {b β a δ κ : ℝ} (hb : b ≠ 0) (hβ : β
 
 /-- The Treatment Failure therapeutic regime ($\mathcal{R}_0^1 < 1$ and $\mathcal{R}_0^2 < 1$), in
 which neither VV nor VSV achieves sustainable replication. -/
+@[expose]
 def IsTreatmentFailureRegime (p : NondimParams) : Prop :=
   vvR0 p < 1 ∧ vsvR0 p < 1
 
@@ -1192,6 +1203,7 @@ theorem isTreatmentFailureRegime_iff (p : NondimParams) :
 
 /-- The Partial Response therapeutic regime ($1 < \mathcal{R}_0^1$ and $\mathcal{R}_0^2 < 1$), in
 which VV replicates sustainably while intrinsic VSV replication remains subthreshold. -/
+@[expose]
 def IsPartialResponseRegime (p : NondimParams) : Prop :=
   1 < vvR0 p ∧ vsvR0 p < 1
 
@@ -1206,6 +1218,7 @@ theorem isPartialResponseRegime_iff (p : NondimParams) :
 
 /-- The VSV Dominant therapeutic regime ($\mathcal{R}_0^1 < 1$ and $1 < \mathcal{R}_0^2$), in which
 VSV replicates sustainably while VV remains subthreshold. -/
+@[expose]
 def IsVSVDominantRegime (p : NondimParams) : Prop :=
   vvR0 p < 1 ∧ 1 < vsvR0 p
 
@@ -1221,6 +1234,7 @@ theorem isVSVDominantRegime_iff (p : NondimParams) :
 /-- The Strong Synergy therapeutic regime ($1 < \mathcal{R}_0^1$ and $1 < \mathcal{R}_0^2$), in
 which both VV and VSV independently exceed the critical replication threshold and cooperate via the
 B18R-$\mathrm{IFN}$-$\alpha$ ping-pong mechanism. -/
+@[expose]
 def IsStrongSynergyRegime (p : NondimParams) : Prop :=
   1 < vvR0 p ∧ 1 < vsvR0 p
 

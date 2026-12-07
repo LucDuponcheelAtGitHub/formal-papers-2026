@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Arjun Kumar Rathie, Feng Qi, Dongkyu Lim,
    "Extensions of several famous combinatorial identities via hypergeometric functions",
-   arXiv:2608.05192 (v1), https://arxiv.org/abs/2608.05192. Original paper copyright (c) 2026
+   arXiv:2608.05192 (v2), https://arxiv.org/abs/2608.05192. Original paper copyright (c) 2026
    the author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/),
    provided without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
    Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
@@ -22,7 +22,7 @@ import PaperLib.Analysis.SpecialFunctions.Hypergeometric.KummerSpecial
 # Section 1.3 Classical Kummer Identities and Contiguous `₂F₂` / `₃F₂(2)` Relatives
 
 This module formalizes the Section 1.3 cited hypergeometric identities of Rathie, Qi, and Lim
-(`arXiv:2608.05192v1`) on canonical `Mathlib`, `TauCeti`, and `PaperLib` carriers:
+(`arXiv:2608.05192v2`) on canonical `Mathlib`, `TauCeti`, and `PaperLib` carriers:
 
 1. **Kummer's second theorem `(1.4)`** (`kummer_second_theorem`) and terminating `₂F₁(2)` formulas
    `(1.5)`–`(1.6)` (`terminating_2F1_two_even`, `terminating_2F1_two_odd`).

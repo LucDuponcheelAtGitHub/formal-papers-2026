@@ -42,16 +42,17 @@ $\mathrm{vcount}(T_0)$ steps and produces an ordered BTF partition into excessiv
 ## Source correspondence
 
 Corresponds to `GridModelFinal_rev.tex`:
-- Section 3 (, lines 321--323): block triangular form.
-- Section 6.1 (, lines 1284--1332): MPIS-driven `BTF_decomp` algorithm,
-  finiteness/termination proposition, inductive BTF verification, and visibility isotopes.
+- Section 3 (Definition 3.5, lines 321--323): block triangular form.
+- Section 6.1 (Algorithm 1, Proposition 6.1, lines 1284--1332): MPIS-driven `BTF_decomp`
+  algorithm, finiteness/termination proposition, inductive BTF verification, and visibility
+  isotopes.
 
 ## Formalization Notes
 
 None.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2608_20051
 
@@ -61,7 +62,7 @@ variable {V : Type*}
 
 /-- `IsBrickSeqPartition T₀ blocks` states that `blocks` is an ordered partition of the row and
 column sets of `T₀` into pairwise row- and column-disjoint sub-bricks of `T₀`. -/
-def IsBrickSeqPartition (T₀ : Brick V) (blocks : List (Brick V)) : Prop :=
+@[expose] def IsBrickSeqPartition (T₀ : Brick V) (blocks : List (Brick V)) : Prop :=
   (∀ B ∈ blocks, IsSubBrick B T₀) ∧
     blocks.Pairwise (fun B₁ B₂ ↦ Disjoint B₁.row B₂.row ∧ Disjoint B₁.col B₂.col) ∧
     (∀ y, y ∈ T₀.row ↔ ∃ B ∈ blocks, y ∈ B.row) ∧
@@ -74,7 +75,7 @@ theorem isBrickSeqPartition_def (T₀ : Brick V) (blocks : List (Brick V)) :
         (∀ y, y ∈ T₀.row ↔ ∃ B ∈ blocks, y ∈ B.row) ∧
         (∀ x, x ∈ T₀.col ↔ ∃ B ∈ blocks, x ∈ B.col) := Iff.rfl
 
-@[simp, grind =] theorem isBrickSeqPartition_iff {T₀ : Brick V} {blocks : List (Brick V)} :
+@[grind =] theorem isBrickSeqPartition_iff {T₀ : Brick V} {blocks : List (Brick V)} :
     IsBrickSeqPartition T₀ blocks ↔
       (∀ B ∈ blocks, IsSubBrick B T₀) ∧
         blocks.Pairwise (fun B₁ B₂ ↦ Disjoint B₁.row B₂.row ∧ Disjoint B₁.col B₂.col) ∧
@@ -318,7 +319,7 @@ respect to `G`: an ordered brick partition of `T₀` with no dots in `(blocks[j]
 (blocks[i]).col` whenever `i < j` (equivalently, in each block's vertical strip there are no dots
 above the block, so all inter-block edges run forward from `(blocks[i]).row` to
 `(blocks[j]).col`). -/
-def IsBTF (G : SimpleGraph V) (T₀ : Brick V) (blocks : List (Brick V)) : Prop :=
+@[expose] def IsBTF (G : SimpleGraph V) (T₀ : Brick V) (blocks : List (Brick V)) : Prop :=
   IsBrickSeqPartition T₀ blocks ∧
     ∀ ⦃i j : Fin blocks.length⦄, i < j →
       ∀ x ∈ (blocks[i]).col, ∀ y ∈ (blocks[j]).row, ¬ G.Adj x y
@@ -329,7 +330,7 @@ theorem isBTF_def (G : SimpleGraph V) (T₀ : Brick V) (blocks : List (Brick V))
         ∀ ⦃i j : Fin blocks.length⦄, i < j →
           ∀ x ∈ (blocks[i]).col, ∀ y ∈ (blocks[j]).row, ¬ G.Adj x y := Iff.rfl
 
-@[simp, grind =] theorem isBTF_iff {G : SimpleGraph V} {T₀ : Brick V} {blocks : List (Brick V)} :
+@[grind =] theorem isBTF_iff {G : SimpleGraph V} {T₀ : Brick V} {blocks : List (Brick V)} :
     IsBTF G T₀ blocks ↔
       IsBrickSeqPartition T₀ blocks ∧
         ∀ ⦃i j : Fin blocks.length⦄, i < j →
@@ -618,7 +619,7 @@ structure MaxHoleAlg (G : SimpleGraph V) where
 
 /-- Canonical classical maximum-hole oracle, choosing a maximum hole via `exists_isMaxHole` whenever
 a hole exists. -/
-noncomputable def classicalMaxHoleAlg (G : SimpleGraph V) : MaxHoleAlg G where
+@[expose] noncomputable def classicalMaxHoleAlg (G : SimpleGraph V) : MaxHoleAlg G where
   choose T := by
     classical
     exact if h : ∃ V₀ : Brick V, IsHole G T V₀ then
@@ -702,7 +703,7 @@ theorem vertAux_vcount_add_horizAux_vcount (T₀ V₀ : Brick V) (hp : IsProperB
 /-- MPIS-driven `BTF_decomp` recursion with respect to a maximum-hole oracle `𝒜`: returns `[T]` if
 `T` is excessive (`vcount(V₀) < long(T)` or hole-free), and otherwise recursively concatenates the
 decompositions of `vertAux T V₀` and `horizAux T V₀`. -/
-noncomputable def btfDecompWith (G : SimpleGraph V) (𝒜 : MaxHoleAlg G) (T : Brick V) :
+@[expose] noncomputable def btfDecompWith (G : SimpleGraph V) (𝒜 : MaxHoleAlg G) (T : Brick V) :
     List (Brick V) :=
   match 𝒜.choose T with
   | none => [T]
@@ -715,7 +716,7 @@ decreasing_by
   · exact horizAux_vcount_lt T V₀ hmh.1.1
 
 /-- Canonical MPIS-driven `BTF_decomp` using `classicalMaxHoleAlg G`. -/
-noncomputable def btfDecomp (G : SimpleGraph V) (T : Brick V) : List (Brick V) :=
+@[expose] noncomputable def btfDecomp (G : SimpleGraph V) (T : Brick V) : List (Brick V) :=
   btfDecompWith G (classicalMaxHoleAlg G) T
 
 theorem btfDecomp_def (G : SimpleGraph V) (T : Brick V) :
@@ -757,7 +758,7 @@ theorem btfDecompWith_eq_append_of_choose_eq_some {G : SimpleGraph V} (𝒜 : Ma
   exact ite_eq_right_iff.mpr fun hlt ↦ (hstop hlt).elim
 
 /-- Extracts the maximum hole returned by `𝒜` on a non-excessive brick `T`. -/
-def MaxHoleAlg.getOfNotExcessive {G : SimpleGraph V} (𝒜 : MaxHoleAlg G) {T : Brick V}
+@[expose] def MaxHoleAlg.getOfNotExcessive {G : SimpleGraph V} (𝒜 : MaxHoleAlg G) {T : Brick V}
     (hne : ¬ IsExcessive G T) : {V₀ : Brick V // IsMaxHole G T V₀} :=
   (𝒜.choose T).get ((𝒜.choose_some_iff T).mpr
     (let ⟨V₀, hmh⟩ := exists_isMaxHole_of_not_isExcessive hne; ⟨V₀, hmh.1⟩))

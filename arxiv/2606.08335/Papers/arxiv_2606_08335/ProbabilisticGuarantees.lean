@@ -19,32 +19,37 @@ import Mathlib.Tactic.Positivity
 import Mathlib.Tactic.Ring
 import TauCeti.Analysis.SpecialFunctions.Erf.Basic
 import TauCeti.Probability.Distributions.Gaussian.Cdf
+import TauCeti.Probability.Distributions.Gaussian.Quantile
 import TauCeti.Probability.Distributions.Gaussian.Transforms
 
 /-!
 # Probabilistic Guarantees for the Operational Ellipsoidal--Box AARC
 
-This module formalizes Appendix B.1 ("Probabilistic Guarantees") of
+This module formalizes Appendix B.1 ("Probabilistic Guarantees", `main.tex:1130–1218`) of
 *Robust Optimization for Green Ammonia Production*, establishing the Gaussian ellipsoidal robust
-counterpart chance guarantee, the box-truncated conditional Gaussian guarantee, the repaired
-distribution-free Hoeffding sub-Gaussian guarantees over `[-1, 1]` and `[-\overline{v}, 1 -
-\overline{v}]` under Loewner covariance lower bounds, and two genuine-carrier counterexamples
-witnessing the errata in the unconditioned event bound of the truncated Gaussian proof and the
-omitted covariance lower-bound hypothesis in the distribution-free results, all under standard
-Lean axioms (`propext`, `Classical.choice`, `Quot.sound`):
+counterpart chance guarantee (`Lemma B.1`), the box-truncated conditional Gaussian guarantee
+(`Proposition B.2`), the repaired distribution-free Hoeffding sub-Gaussian guarantees over
+`[-1, 1]` (`Lemma B.3`) and `[-\overline{v}, 1 - \overline{v}]` (`Proposition B.4`) under Loewner
+covariance lower bounds, the sharpness of `ε ≤ 1 / 2` in `Lemma B.1`, joint non-vacuity of the
+repaired distribution-free guarantees, and two genuine-carrier counterexamples witnessing the
+discrepancies in the unconditioned event bound of `Proposition B.2`'s proof and the omitted
+covariance lower-bound hypothesis in `Lemma B.3` and `Proposition B.4`, all under standard Lean
+axioms (`propext`, `Classical.choice`, `Quot.sound`):
 
 1. **Standard normal quantile and constraint events**: `stdNormalQuantile`,
    `genericConstraintEvent`, `genericConstraintEventEuclid`, and `operationalBoxEuclid`.
-2. **Gaussian ellipsoidal chance guarantee**: `lemma_1_gaussian_ellipsoidal_rc_guarantee` and
-   `lemma_1_ellipsoidal_rc_iff`.
-3. **Truncated Gaussian conditional chance guarantee**:
+2. **Gaussian ellipsoidal chance guarantee (`Lemma B.1`)**:
+   `lemma_1_gaussian_ellipsoidal_rc_guarantee`, `lemma_1_ellipsoidal_rc_iff`, and
+   `lemma_1_ellipsoidal_rc_iff_false_of_one_half_lt`.
+3. **Truncated Gaussian conditional chance guarantee (`Proposition B.2`)**:
    `proposition_4_truncated_gaussian_guarantee` and
    `proposition_4_truncated_gaussian_guarantee_cond_real`.
-4. **Repaired distribution-free sub-Gaussian guarantees**:
+4. **Repaired distribution-free sub-Gaussian guarantees (`Lemma B.3`, `Proposition B.4`)**:
    `repaired_lemma_2_dist_free_guarantee`, `repaired_lemma_2_dist_free_guarantee_log`,
-   `repaired_proposition_5_dist_free_bounded_guarantee`, and
-   `repaired_proposition_5_dist_free_bounded_guarantee_of_one_le`.
-5. **Errata counterexamples**: `erratum_prop4_unconditioned_event_counterexample` and
+   `repaired_proposition_5_dist_free_bounded_guarantee`,
+   `repaired_proposition_5_dist_free_bounded_guarantee_of_one_le`, and
+   `repaired_lemma2_prop5_nonvacuity_witness`.
+5. **Discrepancy counterexamples**: `erratum_prop4_unconditioned_event_counterexample` and
    `erratum_lemma2_prop5_general_sigma_counterexample`.
 -/
 
@@ -82,7 +87,7 @@ theorem genericConstraintEvent_def {T : ℕ} (D : OperationalData T) (rule : Ful
     (psi : ℝ) (C : GenericConstraint T) :
     genericConstraintEvent D rule psi C =
       {u | genericConstraintLHS D rule psi C u ≤ C.b} := by
-  rw [genericConstraintEvent]
+  exact (by rw [genericConstraintEvent] : genericConstraintEvent D rule psi C = _)
 
 @[simp, grind =]
 theorem mem_genericConstraintEvent_iff {T : ℕ} {D : OperationalData T} {rule : FullAffineRule T}
@@ -100,7 +105,7 @@ theorem genericConstraintEventEuclid_def {T : ℕ} (D : OperationalData T)
     (rule : FullAffineRule T) (psi : ℝ) (C : GenericConstraint T) :
     genericConstraintEventEuclid D rule psi C =
       {u | genericConstraintLHS D rule psi C u.ofLp ≤ C.b} := by
-  rw [genericConstraintEventEuclid]
+  exact (by rw [genericConstraintEventEuclid] : genericConstraintEventEuclid D rule psi C = _)
 
 @[simp, grind =]
 theorem mem_genericConstraintEventEuclid_iff {T : ℕ} {D : OperationalData T}
@@ -119,9 +124,9 @@ def operationalBoxEuclid {T : ℕ} (D : OperationalData T) :
 theorem operationalBoxEuclid_def {T : ℕ} (D : OperationalData T) :
     operationalBoxEuclid D =
       {u | ∀ idx, -forecastVec D idx ≤ u idx ∧ u idx ≤ 1 - forecastVec D idx} := by
-  rw [operationalBoxEuclid]
+  exact (by rw [operationalBoxEuclid] : operationalBoxEuclid D = _)
 
-@[simp, grind =]
+@[grind =]
 theorem mem_operationalBoxEuclid_iff {T : ℕ} {D : OperationalData T}
     {u : EuclideanSpace ℝ (OperationalIndex T)} :
     u ∈ operationalBoxEuclid D ↔
@@ -161,7 +166,7 @@ theorem lemma_1_gaussian_ellipsoidal_rc_guarantee {T : ℕ} {D : OperationalData
       (ProbabilityTheory.multivariateGaussian
         (0 : EuclideanSpace ℝ (OperationalIndex T)) D.sigma).real
         (genericConstraintEventEuclid D rule psi C) := by
-  rw [genericConstraintEventEuclid_eq_halfspace]
+  rw [genericConstraintEventEuclid_eq_halfspace D rule psi C]
   rw [stdNormalQuantile_apply] at hbound
   exact ChanceConstrained.gaussian_halfspace_chance_of_quantile_le hSigma hε0 hε1 hbound
 
@@ -243,7 +248,7 @@ theorem proposition_4_truncated_gaussian_guarantee_cond_real {T : ℕ} {D : Oper
         (genericConstraintEventEuclid D rule psi C) := by
   rw [AARCFeasible_def, hOmega, stdNormalQuantile_apply] at haarc
   rw [operationalBoxEuclid_def] at hpB haarc ⊢
-  rw [genericConstraintEventEuclid_eq_halfspace]
+  rw [genericConstraintEventEuclid_eq_halfspace D rule psi C]
   exact ChanceConstrained.gaussian_cond_ellipsoidalBox_chance_guarantee_cond_real
     hSigma hε0 hε1 hpB haarc
 
@@ -381,7 +386,7 @@ theorem repaired_proposition_5_dist_free_bounded_guarantee_of_one_le {Ω₀ : Ty
   exact repaired_proposition_5_dist_free_bounded_guarantee
     hindep hmeas hmean hbdd hquarter hε hOmega rule psi C haarc
 
-/-! ### Compiling genuine-carrier errata counterexamples -/
+/-! ### Compiling genuine-carrier discrepancy counterexamples -/
 
 private noncomputable def errataUnitWindSigma :
     Matrix (OperationalIndex 1) (OperationalIndex 1) ℝ :=
@@ -425,7 +430,7 @@ private noncomputable def errataOperationalData (vWind : ℝ)
   kB := 0; kH := 0; mGrid := 0
   sigma := sigma; omega := omega
 
-/-- **Erratum counterexample for the unconditioned event bound in the truncated Gaussian proof**:
+/-- **Counterexample for the unconditioned event bound in the truncated Gaussian proof**:
 with `T = 1`, `vBar = (0, 1)`, `Σ = diag(0, 1)`, `ε = 1 / 2`, `p_B = P.real [-\overline{v}, 1 -
 \overline{v}] > 0`, and `Ω = Φ⁻¹(1 - ε p_B)`, `AARCFeasible` holds for `u_w ≤ 0` (via the upper
 box multiplier `β_w = 1`), yet the unconditioned Gaussian probability `P.real {u | u_w ≤ 0}`
@@ -677,18 +682,20 @@ private lemma iIndepFun_solarZero_wind (μ : MeasureTheory.Measure ℝ) [IsProba
     · rw [hemp]; simp
     · rw [hsing]; simp
 
-/-- **Erratum counterexample for the unguarded distribution-free guarantees**: on `(ℝ, μ)` where
+/-- **Counterexample for the unguarded distribution-free guarantees**: on `(ℝ, μ)` where
 `μ` puts mass `1 / 10` at `9 / 10` and `9 / 10` at `-1 / 10`, with `T = 1`, `vBar = (0, 1 / 10)`,
-and `u = (0, ω)`, the random vector `u` has independent zero-mean coordinates supported in both
-`[-\overline{v}, 1 - \overline{v}]` and `[-1, 1]`, and its exact covariance matrix `Σ = diag(0,
-9 / 100)` satisfies `Σ.PosSemidef`. Yet at `ε = 1 / 20` and `Ω = √(2 log(1 / ε))`, both
-`AARCFeasible` and the `[-1, 1]` AARC hold for `u_w ≤ Ω (3 / 10)` while the true satisfaction
-probability is `9 / 10 < 19 / 20 = 1 - ε`. -/
+and `u = (0, ω)`, the random vector `u` has measurable, `MemLp 2`, independent zero-mean
+coordinates supported in both `[-\overline{v}, 1 - \overline{v}]` and `[-1, 1]`, and its exact
+covariance matrix `Σ = diag(0, 9 / 100)` satisfies `Σ.PosSemidef`. Yet at `ε = 1 / 20` and
+`Ω = √(2 log(1 / ε))`, both `AARCFeasible` and the `[-1, 1]` AARC hold for `u_w ≤ Ω (3 / 10)` while
+the true satisfaction probability is `9 / 10 < 19 / 20 = 1 - ε`. -/
 theorem erratum_lemma2_prop5_general_sigma_counterexample :
     ∃ (D : OperationalData 1) (rule : FullAffineRule 1) (C : GenericConstraint 1)
       (μ : MeasureTheory.Measure ℝ) (u : OperationalIndex 1 → ℝ → ℝ),
       IsProbabilityMeasure μ ∧
       ProbabilityTheory.iIndepFun u μ ∧
+      (∀ idx, AEMeasurable (u idx) μ) ∧
+      (∀ idx, MemLp (u idx) 2 μ) ∧
       (∀ idx, μ[u idx] = 0) ∧
       (∀ idx, ∀ᵐ ω ∂μ, u idx ω ∈ Set.Icc (-forecastVec D idx) (1 - forecastVec D idx)) ∧
       (∀ idx, ∀ᵐ ω ∂μ, u idx ω ∈ Set.Icc (-1 : ℝ) 1) ∧
@@ -715,6 +722,11 @@ theorem erratum_lemma2_prop5_general_sigma_counterexample :
   let C := errataSimpleConstraint (omega0 * (3 / 10))
   have hprob : IsProbabilityMeasure μ := inferInstance
   have hindep : ProbabilityTheory.iIndepFun u μ := iIndepFun_solarZero_wind μ
+  have hmeas : ∀ idx, AEMeasurable (u idx) μ := by
+    rintro ⟨s, _⟩
+    cases s
+    · exact aemeasurable_const
+    · exact measurable_id.aemeasurable
   have hmean : ∀ idx, μ[u idx] = 0 := by
     rintro ⟨s, t⟩
     fin_cases t
@@ -744,6 +756,12 @@ theorem erratum_lemma2_prop5_general_sigma_counterexample :
     have hv1' : forecastVec D idx ≤ 1 := hv1 idx
     filter_upwards [hbdd_box idx] with ω hω
     exact ⟨by linarith [hω.1], by linarith [hω.2]⟩
+  have hmemLp : ∀ idx, MemLp (u idx) 2 μ := by
+    intro idx
+    refine MemLp.of_bound (hmeas idx).aestronglyMeasurable 1 ?_
+    filter_upwards [hbdd_unit idx] with ω hω
+    rw [Real.norm_eq_abs, abs_le]
+    exact hω
   have hcov : ∀ i j, cov[u i, u j; μ] = D.sigma i j := by
     rintro ⟨s₁, t₁⟩ ⟨s₂, t₂⟩
     fin_cases t₁; fin_cases t₂
@@ -755,12 +773,8 @@ theorem erratum_lemma2_prop5_general_sigma_counterexample :
       simp [D, errataOperationalData, errataSmallWindSigma]
     · rw [huS, ProbabilityTheory.covariance_zero_right]
       simp [D, errataOperationalData, errataSmallWindSigma]
-    · have hmemLp : MemLp (u (.wind, 0)) 2 μ := by
-        refine MemLp.of_bound (measurable_id.aestronglyMeasurable) 1 ?_
-        filter_upwards [hbdd_unit (.wind, 0)] with ω hω
-        rw [Real.norm_eq_abs, abs_le]
-        exact hω
-      rw [ProbabilityTheory.covariance_eq_sub hmemLp hmemLp, hmean (.wind, 0), mul_zero, sub_zero]
+    · rw [ProbabilityTheory.covariance_eq_sub (hmemLp (.wind, 0)) (hmemLp (.wind, 0)),
+        hmean (.wind, 0), mul_zero, sub_zero]
       have hsq : μ[u (.wind, 0) * u (.wind, 0)] =
           (p0 : ℝ) • ((9 / 10 : ℝ) * (9 / 10)) +
             (1 - (p0 : ℝ)) • ((-(1 / 10 : ℝ)) * -(1 / 10)) :=
@@ -836,9 +850,279 @@ theorem erratum_lemma2_prop5_general_sigma_counterexample :
       (by simp only [Set.mem_Iic, not_le, C, errataSimpleConstraint]; linarith)
       (by simp only [Set.mem_Iic, C, errataSimpleConstraint]; linarith)]
     norm_num [p0]
-  refine ⟨D, rule, C, μ, u, hprob, hindep, hmean, hbdd_box, hbdd_unit, hv0, hv1,
+  refine ⟨D, rule, C, μ, u, hprob, hindep, hmeas, hmemLp, hmean, hbdd_box, hbdd_unit, hv0, hv1,
     errataSmallWindSigma_posSemidef, hcov, rfl, haarc, hcert_unit, hreal_prob, ?_⟩
   linarith
+
+/-! ### Sharpness of `ε ≤ 1 / 2` in `Lemma B.1` and non-vacuity of repaired guarantees -/
+
+/-- **Sharpness of `ε ≤ 1 / 2` in `lemma_1_ellipsoidal_rc_iff`**: for every `ε ∈ (1 / 2, 1)`,
+`stdNormalQuantile (1 - ε) < 0`, so the whitened-ball robust counterpart holds vacuously while
+the standard-quantile margin inequality fails on a positive-semidefinite `T = 1` instance. -/
+theorem lemma_1_ellipsoidal_rc_iff_false_of_one_half_lt {ε : ℝ} (hεHalf : 1 / 2 < ε)
+    (hε1 : ε < 1) :
+    ∃ (D : OperationalData 1) (rule : FullAffineRule 1) (C : GenericConstraint 1),
+      D.sigma.PosSemidef ∧
+      ¬ ((constraintConstTerm D rule 0 C +
+          stdNormalQuantile (1 - ε) *
+            ‖WithLp.toLp 2 (CFC.sqrt D.sigma *ᵥ constraintUncertCoeff D rule C)‖ ≤ C.b) ↔
+        (∀ ξ : OperationalIndex 1 → ℝ,
+          ‖WithLp.toLp 2 ξ‖ ≤ stdNormalQuantile (1 - ε) →
+          genericConstraintLHS D rule 0 C (CFC.sqrt D.sigma *ᵥ ξ) ≤ C.b)) := by
+  let D := errataOperationalData 0 errataUnitWindSigma 0
+  let rule := errataZeroRule
+  let C : GenericConstraint 1 :=
+    { aBar := 0, deltaPsi := 0, deltaE := 0, tEnergy := 0,
+      dX := fun _ _ ↦ 0, dW := fun _ _ ↦ 0, b := -1 }
+  have hu01 : (1 - ε) ∈ Set.Ioo (0 : ℝ) 1 := ⟨by linarith, by linarith⟩
+  have hy : 2 * (1 - ε) - 1 ∈ Set.Ioo (-1 : ℝ) 1 := ⟨by linarith, by linarith⟩
+  have hq_neg : stdNormalQuantile (1 - ε) < 0 := by
+    rw [stdNormalQuantile_apply, TauCeti.Probability.quantile_gaussianReal_zero_one hu01]
+    refine mul_neg_of_pos_of_neg (Real.sqrt_pos.mpr zero_lt_two) ?_
+    rw [Real.erfInv_lt_iff hy, TauCeti.Real.erf_zero]
+    linarith
+  have hconst : constraintConstTerm D rule 0 C = 0 := by
+    simp [rule, C, D, errataZeroRule, errataOperationalData, constraintConstTerm_def]
+  have hcoeff : constraintUncertCoeff D rule C = 0 := by
+    ext ⟨s, t⟩; fin_cases t
+    cases s <;> simp [rule, C, D, errataZeroRule, errataOperationalData,
+      constraintUncertCoeff_apply]
+  refine ⟨D, rule, C, errataUnitWindSigma_posSemidef, fun hiff ↦ ?_⟩
+  have hrhs : ∀ ξ : OperationalIndex 1 → ℝ,
+      ‖WithLp.toLp 2 ξ‖ ≤ stdNormalQuantile (1 - ε) →
+      genericConstraintLHS D rule 0 C (CFC.sqrt D.sigma *ᵥ ξ) ≤ C.b := fun ξ hξ ↦
+    absurd (le_trans (norm_nonneg (WithLp.toLp 2 ξ)) hξ) (not_le_of_gt hq_neg)
+  have hlhs := hiff.mpr hrhs
+  rw [hconst, hcoeff] at hlhs
+  simp only [Matrix.mulVec_zero, WithLp.toLp_zero, norm_zero, mul_zero, add_zero] at hlhs
+  norm_num [C] at hlhs
+
+private lemma cfcSqrt_smul_one {ι : Type*} [Fintype ι] [DecidableEq ι]
+    {a : ℝ} (ha : 0 ≤ a) :
+    CFC.sqrt (a • (1 : Matrix ι ι ℝ)) = √a • (1 : Matrix ι ι ℝ) := by
+  have hnn_a : (0 : Matrix ι ι ℝ) ≤ a • (1 : Matrix ι ι ℝ) :=
+    Matrix.nonneg_iff_posSemidef.mpr (Matrix.PosSemidef.one.smul ha)
+  have hnn_s : (0 : Matrix ι ι ℝ) ≤ √a • (1 : Matrix ι ι ℝ) :=
+    Matrix.nonneg_iff_posSemidef.mpr (Matrix.PosSemidef.one.smul (Real.sqrt_nonneg a))
+  refine (CFC.sqrt_eq_iff (a • (1 : Matrix ι ι ℝ)) (√a • (1 : Matrix ι ι ℝ))
+    hnn_a hnn_s).mpr ?_
+  rw [Matrix.smul_mul, Matrix.mul_smul, Matrix.one_mul, smul_smul, Real.mul_self_sqrt ha]
+
+private lemma pi_bernoulli_stats {r : ℝ} (hr : 0 ≤ r) :
+    let μ₀ : MeasureTheory.Measure ℝ :=
+      ProbabilityTheory.bernoulliMeasure r (-r) ⟨1 / 2, by norm_num⟩
+    let μ : MeasureTheory.Measure (OperationalIndex 1 → ℝ) :=
+      MeasureTheory.Measure.pi (fun _ : OperationalIndex 1 ↦ μ₀)
+    let u : OperationalIndex 1 → (OperationalIndex 1 → ℝ) → ℝ := fun idx ω ↦ ω idx
+    IsProbabilityMeasure μ ∧
+      ProbabilityTheory.iIndepFun u μ ∧
+      (∀ idx, AEMeasurable (u idx) μ) ∧
+      (∀ idx, μ[u idx] = 0) ∧
+      (∀ idx, ∀ᵐ ω ∂μ, u idx ω ∈ Set.Icc (-r) r) ∧
+      (∀ i j, cov[u i, u j; μ] = (r ^ 2 • (1 : Matrix (OperationalIndex 1)
+        (OperationalIndex 1) ℝ)) i j) := by
+  intro μ₀ μ u
+  have hprob0 : IsProbabilityMeasure μ₀ := inferInstance
+  have hprob : IsProbabilityMeasure μ := inferInstance
+  have hindep : ProbabilityTheory.iIndepFun u μ :=
+    ProbabilityTheory.iIndepFun_pi (fun _ ↦ measurable_id.aemeasurable)
+  have hmeas : ∀ idx, AEMeasurable (u idx) μ := fun idx ↦ (measurable_pi_apply idx).aemeasurable
+  have hmp : ∀ idx, MeasureTheory.MeasurePreserving (u idx) μ μ₀ :=
+    fun idx ↦ MeasureTheory.measurePreserving_eval (fun _ : OperationalIndex 1 ↦ μ₀) idx
+  have hmean : ∀ idx, μ[u idx] = 0 := fun idx ↦ by
+    have hint : μ[u idx] = ∫ x : ℝ, x ∂μ₀ := by
+      have h1 : ∫ x : ℝ, x ∂(μ.map (u idx)) = ∫ ω, u idx ω ∂μ :=
+        integral_map (hmeas idx) measurable_id.aestronglyMeasurable
+      rw [(hmp idx).map_eq] at h1
+      exact h1.symm
+    rw [hint, ProbabilityTheory.integral_bernoulliMeasure]
+    norm_num
+  have hbdd0 : ∀ᵐ x ∂μ₀, x ∈ Set.Icc (-r) r := by
+    rw [ae_iff]
+    refine ProbabilityTheory.bernoulliMeasure_apply_of_notMem_of_notMem _
+      measurableSet_Icc.compl ?_ ?_ <;> simp [hr]
+  have hbdd : ∀ idx, ∀ᵐ ω ∂μ, u idx ω ∈ Set.Icc (-r) r := fun idx ↦ by
+    have hmp_ae : ∀ᵐ ω ∂(μ.map (u idx)), ω ∈ Set.Icc (-r) r := by
+      rwa [(hmp idx).map_eq]
+    exact ae_of_ae_map (hmeas idx) hmp_ae
+  have hmemLp : ∀ idx, MemLp (u idx) 2 μ := fun idx ↦ by
+    refine MemLp.of_bound (measurable_pi_apply idx).aestronglyMeasurable r ?_
+    filter_upwards [hbdd idx] with ω hω
+    rw [Real.norm_eq_abs, abs_le]
+    exact hω
+  have hcov : ∀ i j, cov[u i, u j; μ] =
+      (r ^ 2 • (1 : Matrix (OperationalIndex 1) (OperationalIndex 1) ℝ)) i j := by
+    intro i j
+    by_cases hij : i = j
+    · subst hij
+      rw [ProbabilityTheory.covariance_eq_sub (hmemLp i) (hmemLp i), hmean i, mul_zero, sub_zero]
+      have hint2 : μ[u i * u i] = ∫ x : ℝ, x * x ∂μ₀ := by
+        have h1 : ∫ x : ℝ, x * x ∂(μ.map (u i)) = ∫ ω, u i ω * u i ω ∂μ :=
+          integral_map (hmeas i) (measurable_id.mul measurable_id).aestronglyMeasurable
+        rw [(hmp i).map_eq] at h1
+        exact h1.symm
+      rw [hint2, ProbabilityTheory.integral_bernoulliMeasure r (-r) ⟨1 / 2, by norm_num⟩
+        (fun x : ℝ ↦ x * x)]
+      simp only [Matrix.smul_apply, Matrix.one_apply_eq, smul_eq_mul, mul_one]
+      norm_num; ring
+    · rw [(hindep.indepFun hij).covariance_eq_zero (hmemLp i) (hmemLp j)]
+      rw [Matrix.smul_apply, Matrix.one_apply_ne hij, smul_zero]
+  exact ⟨hprob, hindep, hmeas, hmean, hbdd, hcov⟩
+
+/-- **Joint non-vacuity witness for the repaired distribution-free guarantees**:
+1. For independent symmetric `±1/2` perturbations on `OperationalIndex 1 → ℝ`, `vBar = (1/2, 1/2)`,
+   `Σ = (1/4) • 1 = Cov(u)`, and `Ω = √(2 log 20)`, all hypotheses of
+   `repaired_proposition_5_dist_free_bounded_guarantee` (including `(1 / 4 : ℝ) • 1 ≤ D.sigma`,
+   `0 ≤ forecastVec D ≤ 1`, and `AARCFeasible`) hold simultaneously, yielding `1 - 1 / 20 ≤ P`.
+2. For independent symmetric `±1` perturbations and `Σ = 1 = Cov(u)`, all hypotheses of
+   `repaired_lemma_2_dist_free_guarantee` and `repaired_lemma_2_dist_free_guarantee_log`
+   (including `1 ≤ D.sigma` and the `[-1, 1]` AARC certificate) hold simultaneously. -/
+theorem repaired_lemma2_prop5_nonvacuity_witness :
+    (∃ (D : OperationalData 1) (rule : FullAffineRule 1) (C : GenericConstraint 1)
+        (μ : MeasureTheory.Measure (OperationalIndex 1 → ℝ))
+        (u : OperationalIndex 1 → (OperationalIndex 1 → ℝ) → ℝ),
+        IsProbabilityMeasure μ ∧
+        ProbabilityTheory.iIndepFun u μ ∧
+        (∀ idx, AEMeasurable (u idx) μ) ∧
+        (∀ idx, μ[u idx] = 0) ∧
+        (∀ idx, ∀ᵐ ω ∂μ, u idx ω ∈ Set.Icc (-forecastVec D idx) (1 - forecastVec D idx)) ∧
+        0 ≤ forecastVec D ∧ forecastVec D ≤ 1 ∧
+        (1 / 4 : ℝ) • (1 : Matrix (OperationalIndex 1) (OperationalIndex 1) ℝ) ≤ D.sigma ∧
+        (∀ i j, cov[u i, u j; μ] = D.sigma i j) ∧
+        D.omega = √(2 * Real.log ((1 / 20 : ℝ)⁻¹)) ∧
+        AARCFeasible D rule 0 C ∧
+        1 - (1 / 20 : ℝ) ≤
+          μ.real {ω | genericConstraintLHS D rule 0 C (fun idx ↦ u idx ω) ≤ C.b}) ∧
+    (∃ (D : OperationalData 1) (rule : FullAffineRule 1) (C : GenericConstraint 1)
+        (μ : MeasureTheory.Measure (OperationalIndex 1 → ℝ))
+        (u : OperationalIndex 1 → (OperationalIndex 1 → ℝ) → ℝ),
+        IsProbabilityMeasure μ ∧
+        ProbabilityTheory.iIndepFun u μ ∧
+        (∀ idx, AEMeasurable (u idx) μ) ∧
+        (∀ idx, μ[u idx] = 0) ∧
+        (∀ idx, ∀ᵐ ω ∂μ, u idx ω ∈ Set.Icc (-1 : ℝ) 1) ∧
+        (1 : Matrix (OperationalIndex 1) (OperationalIndex 1) ℝ) ≤ D.sigma ∧
+        (∀ i j, cov[u i, u j; μ] = D.sigma i j) ∧
+        D.omega = √(2 * Real.log ((1 / 20 : ℝ)⁻¹)) ∧
+        (∃ α β : OperationalIndex 1 → ℝ, 0 ≤ α ∧ 0 ≤ β ∧
+          constraintConstTerm D rule 0 C + ∑ idx, β idx + ∑ idx, α idx +
+            D.omega *
+              ‖WithLp.toLp 2 (CFC.sqrt D.sigma *ᵥ (constraintUncertCoeff D rule C - β + α))‖ ≤
+              C.b) ∧
+        1 - (1 / 20 : ℝ) ≤
+          μ.real {ω | genericConstraintLHS D rule 0 C (fun idx ↦ u idx ω) ≤ C.b}) := by
+  let omega0 : ℝ := √(2 * Real.log ((1 / 20 : ℝ)⁻¹))
+  have henorm : ‖WithLp.toLp 2 errataEWind‖ = 1 := by
+    rw [← Real.sqrt_sq (norm_nonneg _), EuclideanSpace.norm_sq_eq]
+    simp [Fintype.sum_prod_type, sum_operationalSource, errataEWind]
+  have hq : ∀ (D : OperationalData 1) (b : ℝ),
+      D.K .solar = 0 → D.K .wind = 1 →
+      constraintUncertCoeff D errataZeroRule (errataSimpleConstraint b) = errataEWind := by
+    intro D b hKs hKw
+    ext ⟨s, t⟩; fin_cases t
+    cases s <;> simp [errataZeroRule, errataSimpleConstraint, errataEWind,
+      constraintUncertCoeff_apply, hKs, hKw]
+  have hconst : ∀ (D : OperationalData 1) (b : ℝ),
+      constraintConstTerm D errataZeroRule 0 (errataSimpleConstraint b) = 0 := by
+    intro D b
+    simp [errataZeroRule, errataSimpleConstraint, constraintConstTerm_def]
+  constructor
+  · obtain ⟨hprob, hindep, hmeas, hmean, hbdd, hcov⟩ := pi_bernoulli_stats (r := (1 / 2 : ℝ))
+      (by norm_num)
+    let μ₀ : MeasureTheory.Measure ℝ :=
+      ProbabilityTheory.bernoulliMeasure (1 / 2 : ℝ) (-(1 / 2 : ℝ)) ⟨1 / 2, by norm_num⟩
+    let μ : MeasureTheory.Measure (OperationalIndex 1 → ℝ) :=
+      MeasureTheory.Measure.pi (fun _ : OperationalIndex 1 ↦ μ₀)
+    let u : OperationalIndex 1 → (OperationalIndex 1 → ℝ) → ℝ := fun idx ω ↦ ω idx
+    let D0 := errataOperationalData (1 / 2)
+      ((1 / 4 : ℝ) • (1 : Matrix (OperationalIndex 1) (OperationalIndex 1) ℝ)) omega0
+    let D : OperationalData 1 := { D0 with vBarSolar := fun _ ↦ 1 / 2 }
+    let rule := errataZeroRule
+    let C := errataSimpleConstraint (omega0 * (1 / 2))
+    have hv0 : 0 ≤ forecastVec D := by
+      rintro ⟨s, t⟩; fin_cases t
+      cases s
+      · rw [forecastVec_solar]; norm_num [D]
+      · rw [forecastVec_wind]; norm_num [D, D0, errataOperationalData]
+    have hv1 : forecastVec D ≤ 1 := by
+      rintro ⟨s, t⟩; fin_cases t
+      cases s
+      · rw [forecastVec_solar]; norm_num [D]
+      · rw [forecastVec_wind]; norm_num [D, D0, errataOperationalData]
+    have hbdd_box :
+        ∀ idx, ∀ᵐ ω ∂μ, u idx ω ∈ Set.Icc (-forecastVec D idx) (1 - forecastVec D idx) := by
+      intro idx
+      have hEq : Set.Icc (-forecastVec D idx) (1 - forecastVec D idx) =
+          Set.Icc (-(1 / 2 : ℝ)) (1 / 2) := by
+        rcases idx with ⟨s, t⟩; fin_cases t
+        cases s
+        · rw [forecastVec_solar]; norm_num [D]
+        · rw [forecastVec_wind]; norm_num [D, D0, errataOperationalData]
+      rw [hEq]
+      exact hbdd idx
+    have hcov' : ∀ i j, cov[u i, u j; μ] = D.sigma i j := by
+      intro i j
+      rw [hcov i j]
+      have hr : ((1 / 2 : ℝ) ^ 2) = 1 / 4 := by norm_num
+      rw [hr]
+      rfl
+    have hnorm : ‖WithLp.toLp 2 (CFC.sqrt D.sigma *ᵥ constraintUncertCoeff D rule C)‖ = 1 / 2 := by
+      have hsig : D.sigma = (1 / 4 : ℝ) • (1 : Matrix (OperationalIndex 1)
+          (OperationalIndex 1) ℝ) := rfl
+      rw [hq D _ rfl rfl, hsig, cfcSqrt_smul_one (by norm_num)]
+      have hsqrt14 : √(1 / 4 : ℝ) = 1 / 2 := by
+        rw [show (1 / 4 : ℝ) = (1 / 2) ^ 2 by norm_num, Real.sqrt_sq (by norm_num)]
+      have hmv : ((1 / 2 : ℝ) • (1 : Matrix (OperationalIndex 1) (OperationalIndex 1) ℝ)) *ᵥ
+          errataEWind = (1 / 2 : ℝ) • errataEWind := by
+        rw [Matrix.smul_mulVec, Matrix.one_mulVec]
+      have hvec : WithLp.toLp 2 (((1 / 2 : ℝ) •
+          (1 : Matrix (OperationalIndex 1) (OperationalIndex 1) ℝ)) *ᵥ errataEWind) =
+          (1 / 2 : ℝ) • WithLp.toLp 2 errataEWind := by
+        rw [hmv]; rfl
+      rw [hsqrt14, hvec, norm_smul, Real.norm_of_nonneg (by norm_num), henorm, mul_one]
+    have haarc : AARCFeasible D rule 0 C := by
+      rw [AARCFeasible_def]
+      refine ⟨0, 0, le_rfl, le_rfl, ?_⟩
+      simp only [sub_zero, add_zero, dotProduct_zero]
+      rw [hconst, hnorm]
+      simp [C, errataSimpleConstraint, D, D0, errataOperationalData]
+    have hprob_guar := repaired_proposition_5_dist_free_bounded_guarantee
+      hindep hmeas hmean hbdd_box le_rfl (ε := 1 / 20) ⟨by norm_num, by norm_num⟩ rfl
+      rule 0 C haarc
+    exact ⟨D, rule, C, μ, u, hprob, hindep, hmeas, hmean, hbdd_box, hv0, hv1, le_rfl, hcov', rfl,
+      haarc, hprob_guar⟩
+  · obtain ⟨hprob, hindep, hmeas, hmean, hbdd, hcov⟩ := pi_bernoulli_stats (r := (1 : ℝ))
+      zero_le_one
+    let μ₀ : MeasureTheory.Measure ℝ :=
+      ProbabilityTheory.bernoulliMeasure (1 : ℝ) (-1 : ℝ) ⟨1 / 2, by norm_num⟩
+    let μ : MeasureTheory.Measure (OperationalIndex 1 → ℝ) :=
+      MeasureTheory.Measure.pi (fun _ : OperationalIndex 1 ↦ μ₀)
+    let u : OperationalIndex 1 → (OperationalIndex 1 → ℝ) → ℝ := fun idx ω ↦ ω idx
+    let D := errataOperationalData 0
+      (1 : Matrix (OperationalIndex 1) (OperationalIndex 1) ℝ) omega0
+    let rule := errataZeroRule
+    let C := errataSimpleConstraint omega0
+    have hcov' : ∀ i j, cov[u i, u j; μ] = D.sigma i j := by
+      intro i j
+      rw [hcov i j, one_pow, one_smul]
+      rfl
+    have hnorm : ‖WithLp.toLp 2 (CFC.sqrt D.sigma *ᵥ constraintUncertCoeff D rule C)‖ = 1 := by
+      have hsig : D.sigma = (1 : Matrix (OperationalIndex 1) (OperationalIndex 1) ℝ) := rfl
+      rw [hq D _ rfl rfl, hsig, CFC.sqrt_one, Matrix.one_mulVec, henorm]
+    have hcert : ∃ α β : OperationalIndex 1 → ℝ, 0 ≤ α ∧ 0 ≤ β ∧
+        constraintConstTerm D rule 0 C + ∑ idx, β idx + ∑ idx, α idx +
+          D.omega *
+            ‖WithLp.toLp 2 (CFC.sqrt D.sigma *ᵥ (constraintUncertCoeff D rule C - β + α))‖ ≤
+            C.b := by
+      refine ⟨0, 0, le_rfl, le_rfl, ?_⟩
+      simp only [Pi.zero_apply, Finset.sum_const_zero, add_zero, sub_zero]
+      rw [hconst, hnorm]
+      simp [C, errataSimpleConstraint, D, errataOperationalData]
+    have hprob_guar := repaired_lemma_2_dist_free_guarantee_log
+      hindep hmeas hmean hbdd le_rfl (ε := 1 / 20) ⟨by norm_num, by norm_num⟩ rfl
+      rule 0 C hcert
+    exact ⟨D, rule, C, μ, u, hprob, hindep, hmeas, hmean, hbdd, le_rfl, hcov', rfl, hcert,
+      hprob_guar⟩
 
 end
 

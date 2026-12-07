@@ -13,6 +13,7 @@ module
 
 public import Papers.arxiv_2607_00091.Basic
 
+import Papers.arxiv_2607_00091.EmpiricalMeasure
 import PaperLib.Dynamics.Birkhoff.FlowErgodic.ErgodicTheorem
 import Mathlib.Algebra.MvPolynomial.PDeriv
 import Mathlib.Analysis.Calculus.ContDiff.Basic
@@ -42,9 +43,12 @@ domain $K \subset \mathbb{R}^n$:
    `singularSet_measure_zero`, `tendsto_measure_singularSublevel_zero`): under `(A3)`,
    $\lambda(Z) = 0$, $\mu(Z) = 0$, and $\mu(W_\delta) \to 0$ as $\delta \downarrow 0$.
 4. **Full-measure invariant ergodic set** (`exists_fullMeasure_invariant_ergodicSet`): via the
-   continuous-time Birkhoff ergodic theorem and monotone convergence along $\delta_k = 1 / (k + 1)$,
-   there exists a measurable $\Phi$-invariant subset $X_0 \subseteq K$ with $\mu(X_0) = 1$ on which
-   asymptotic time spent in $W_\delta$ vanishes as $\delta \downarrow 0$.
+   continuous-time Birkhoff ergodic theorem on a countable dense subset of $C(K, \mathbb{R})$,
+   Riesz–Markov–Kakutani empirical limit measures, and the Novikov–Yakovenko identity principle for
+   $Q(\Phi^t x)$, there exists a measurable $\Phi$-invariant subset $X_0 \subseteq K$ with
+   $\mu(X_0) = 1$ on which $b_\delta(x) = \lim_{T \to \infty} \frac{1}{T}\int_0^T
+   \mathbf{1}_{W_\delta}(\Phi^t x)\,\mathrm{d}t$ exists simultaneously for all real $\delta > 0$
+   and satisfies $\lim_{\delta \downarrow 0} b_\delta(x) = 0$.
 
 ## Main declarations
 
@@ -57,20 +61,30 @@ domain $K \subset \mathbb{R}^n$:
   `Papers.arxiv_2607_00091.tendsto_measure_singularSublevel_zero`: Lebesgue and invariant-measure
   nullity of $Z$ and $\mu(W_\delta) \to 0$ as $\delta \downarrow 0$.
 - `Papers.arxiv_2607_00091.exists_fullMeasure_invariant_ergodicSet`: existence of the full-measure
-  invariant set $X_0 \subseteq K$ with vanishing asymptotic visit frequency to $W_\delta$.
+  invariant set $X_0 \subseteq K$ with simultaneous limits $b_\delta(x)$ for all $\delta > 0$ and
+  $\lim_{\delta \downarrow 0} b_\delta(x) = 0$.
 
 ## Source correspondence
 
 Corresponds to `main_34_.tex`:
 
-- `\label{lem:singular}`, `\label{lem:singular_set_2}`:
+- Lemma 7:
   `trajectory_in_hyperplane_subset_singularSet`, `observabilityDet_eq_mvPolynomial_eval`,
   `singularSet_volume_zero`, `singularSet_measure_zero`, `tendsto_measure_singularSublevel_zero`.
-- `\label{prop:step0_X0_2}`, `\label{eq:step0_X0_2}`: `exists_fullMeasure_invariant_ergodicSet`.
+- Proposition 8, Eq. (14): `exists_fullMeasure_invariant_ergodicSet`.
 
 ## Formalization Notes
 
-None.
+- In `main_34_.tex` Proposition 8 (`prop:step0_X0_2`), the proof applies the Birkhoff–Khinchin
+  theorem separately for each $\delta > 0$ and intersects over all uncountably many $\delta > 0$.
+  To obtain the same simultaneous full-measure conclusion rigorously without an uncountable
+  intersection of null sets, `exists_fullMeasure_invariant_ergodicSet` applies Birkhoff–Khinchin
+  to a countable dense family in $C(K, \mathbb{R})$ to obtain empirical limit measures $\nu_x$,
+  shows $\nu_x(\{y \in K : |Q(y)| = \delta\}) = 0$ for all $\delta > 0$ outside the invariant
+  constant-$Q$ locus using the Novikov–Yakovenko identity principle, and concludes that
+  $b_\delta(x) = \lim_{T \to \infty} \frac{1}{T}\int_0^T \mathbf{1}_{W_\delta}(\Phi^t x)\,
+  \mathrm{d}t$ exists simultaneously for all $\delta > 0$ with $\lim_{\delta \downarrow 0}
+  b_\delta(x) = 0$.
 -/
 
 public section
@@ -778,12 +792,14 @@ private lemma ae_tendsto_limsup_sublevelTimeAvg_zero (sys : ConservativePolyODES
   exact hb0_tendsto_all x
 
 /-- **Proposition `prop:step0_X0_2` (`eq:step0_X0_2`)**: there exists a measurable $\Phi$-invariant
-subset $X_0 \subseteq K$ of full measure ($\mu(X_0) = 1$) such that for every $x \in X_0$,
-$\lim_{\delta \downarrow 0} \limsup_{T \to \infty}
-\frac{1}{T}\int_0^T \mathbf{1}_{W_\delta}(\Phi^t x)\,\mathrm{d}t = 0$, and in particular for every
-$\eta > 0$ there exists $\delta > 0$ with
-$\frac{1}{T}\int_0^T \mathbf{1}_{W_\delta}(\Phi^t x)\,\mathrm{d}t < \eta$ for all sufficiently
-large $T$. -/
+subset $X_0 \subseteq K$ of full measure ($\mu(X_0) = 1$) such that for every $x \in X_0$:
+1. For every $\eta > 0$ there exists $\delta > 0$ with
+   $\frac{1}{T}\int_0^T \mathbf{1}_{W_\delta}(\Phi^t x)\,\mathrm{d}t < \eta$ for large $T$.
+2. $\lim_{\delta \downarrow 0} \limsup_{T \to \infty}
+   \frac{1}{T}\int_0^T \mathbf{1}_{W_\delta}(\Phi^t x)\,\mathrm{d}t = 0$.
+3. The genuine limit $b(\delta) = \lim_{T \to \infty} \frac{1}{T}\int_0^T
+   \mathbf{1}_{W_\delta}(\Phi^t x)\,\mathrm{d}t$ exists simultaneously for every real $\delta > 0$,
+   and $\lim_{\delta \downarrow 0} b(\delta) = 0$. -/
 theorem exists_fullMeasure_invariant_ergodicSet (sys : ConservativePolyODESystem n) :
     ∃ X₀ : Set (Fin n → ℝ),
       X₀ ⊆ sys.domain ∧
@@ -797,115 +813,16 @@ theorem exists_fullMeasure_invariant_ergodicSet (sys : ConservativePolyODESystem
       (∀ x ∈ X₀, Tendsto (fun δ : ℝ ↦ Filter.limsup (fun T : ℝ ↦
         T⁻¹ * ∫ t in (0 : ℝ)..T,
           (singularSublevel sys.polyField sys.domain δ).indicator (fun _ ↦ (1 : ℝ))
-            (sys.flow t x)) atTop) (𝓝[>] 0) (𝓝 0)) := by
-  have := sys.isProbabilityMeasure
-  let δ : ℕ → ℝ := fun k ↦ 1 / ((k : ℝ) + 1)
-  let L : ℕ → (Fin n → ℝ) → ℝ := fun k x ↦
-    Filter.limsup (fun T : ℝ ↦ sublevelTimeAvg sys (δ k) T x) atTop
-  let X₀ : Set (Fin n → ℝ) := {x ∈ sys.domain | Tendsto (fun k : ℕ ↦ L k x) atTop (𝓝 0)}
-  have hX₀_meas : MeasurableSet X₀ := by
-    have hconv_meas : MeasurableSet {x : Fin n → ℝ | Tendsto (fun k : ℕ ↦ L k x) atTop (𝓝 0)} := by
-      have heq :
-          {x : Fin n → ℝ | Tendsto (fun k : ℕ ↦ L k x) atTop (𝓝 0)} =
-            ⋂ m : ℕ, ⋃ K : ℕ, ⋂ k : ℕ, ⋂ (_ : K ≤ k),
-              {x : Fin n → ℝ | |L k x| < 1 / ((m : ℝ) + 1)} := by
-        ext x
-        simp only [Metric.tendsto_atTop, Real.dist_eq, sub_zero, mem_ofPred_eq, mem_iInter,
-          mem_iUnion]
-        refine ⟨fun hx m ↦ hx (1 / ((m : ℝ) + 1)) (by positivity), fun hx ε hε ↦ ?_⟩
-        obtain ⟨m, hm⟩ := exists_nat_one_div_lt hε
-        obtain ⟨K, hK⟩ := hx m
-        exact ⟨K, fun k hk ↦ (hK k hk).trans hm⟩
-      rw [heq]
-      exact MeasurableSet.iInter fun _ ↦ MeasurableSet.iUnion fun _ ↦
-        MeasurableSet.iInter fun k ↦ MeasurableSet.iInter fun _ ↦
-          (measurable_limsup_sublevelTimeAvg sys (δ k)).norm measurableSet_Iio
-    exact sys.isCompact_domain.measurableSet.inter hconv_meas
-  refine ⟨X₀, fun _ hx ↦ hx.1, hX₀_meas, ?_, ?_, ?_, ?_⟩
-  · have hae : ∀ᵐ x ∂sys.measure, x ∈ X₀ := by
-      filter_upwards [ae_iff.mpr sys.measure_compl_domain,
-        ae_tendsto_limsup_sublevelTimeAvg_zero sys] with x hxK hxL
-      exact ⟨hxK, hxL⟩
-    exact (prob_compl_eq_zero_iff hX₀_meas).mp (ae_iff.mp hae)
-  · intro t x hx
-    refine ⟨sys.mapsTo_flow t hx.1, ?_⟩
-    have heq_flow : (fun k : ℕ ↦ L k (sys.flow t x)) = fun k : ℕ ↦ L k x :=
-      funext fun k ↦ limsup_sublevelTimeAvg_flow sys (δ k) t x
-    rw [heq_flow]
-    exact hx.2
-  · intro x hx η hη
-    obtain ⟨k, hk⟩ := Metric.tendsto_atTop.mp hx.2 η hη
-    specialize hk k le_rfl
-    have hk_lt : Filter.limsup (fun T : ℝ ↦ sublevelTimeAvg sys (δ k) T x) atTop < η := by
-      have hnonneg : 0 ≤ Filter.limsup (fun T : ℝ ↦ sublevelTimeAvg sys (δ k) T x) atTop := by
-        refine le_csInf ⟨1, eventually_map.mpr ((eventually_gt_atTop (0 : ℝ)).mono fun T hT ↦
-          sublevelTimeAvg_le_one sys (δ k) hT x)⟩ ?_
-        rintro b hb
-        obtain ⟨T, hT1, hTb⟩ :=
-          ((eventually_gt_atTop (0 : ℝ)).and (eventually_map.mp hb)).exists
-        exact (sublevelTimeAvg_nonneg sys (δ k) hT1.le x).trans hTb
-      rw [Real.dist_eq, sub_zero, abs_of_nonneg hnonneg] at hk
-      exact hk
-    refine ⟨δ k, by change 0 < 1 / ((k : ℝ) + 1); positivity, ?_⟩
-    have hbdd_k :
-        IsBoundedUnder (· ≤ ·) atTop (fun T : ℝ ↦ sublevelTimeAvg sys (δ k) T x) :=
-      ⟨1, eventually_map.mpr ((eventually_gt_atTop (0 : ℝ)).mono fun T hT ↦
-        sublevelTimeAvg_le_one sys (δ k) hT x)⟩
-    exact Filter.eventually_lt_of_limsup_lt hk_lt hbdd_k
-  · intro x hx
-    rw [Metric.tendsto_nhdsWithin_nhds]
-    intro ε hε
-    obtain ⟨k, hk⟩ := Metric.tendsto_atTop.mp hx.2 ε hε
-    specialize hk k le_rfl
-    have hk_limsup : Filter.limsup (fun T : ℝ ↦ sublevelTimeAvg sys (δ k) T x) atTop < ε := by
-      have hnonneg : 0 ≤ Filter.limsup (fun T : ℝ ↦ sublevelTimeAvg sys (δ k) T x) atTop := by
-        refine le_csInf ⟨1, eventually_map.mpr ((eventually_gt_atTop (0 : ℝ)).mono fun T hT ↦
-          sublevelTimeAvg_le_one sys (δ k) hT x)⟩ ?_
-        rintro b hb
-        obtain ⟨T, hT1, hTb⟩ :=
-          ((eventually_gt_atTop (0 : ℝ)).and (eventually_map.mp hb)).exists
-        exact (sublevelTimeAvg_nonneg sys (δ k) hT1.le x).trans hTb
-      rw [Real.dist_eq, sub_zero, abs_of_nonneg hnonneg] at hk
-      exact hk
-    refine ⟨δ k, by change 0 < 1 / ((k : ℝ) + 1); positivity, fun {r} hr0 hr_dist ↦ ?_⟩
-    have hr_pos : 0 < r := hr0
-    have hr_lt : r < δ k := by
-      rw [Real.dist_eq, sub_zero, abs_of_pos hr_pos] at hr_dist
-      exact hr_dist
-    have hlimsup_nonneg : 0 ≤ Filter.limsup (fun T : ℝ ↦ sublevelTimeAvg sys r T x) atTop := by
-      refine le_csInf ⟨1, eventually_map.mpr ((eventually_gt_atTop (0 : ℝ)).mono fun T hT ↦
-        sublevelTimeAvg_le_one sys r hT x)⟩ ?_
-      rintro b hb
-      obtain ⟨T, hT1, hTb⟩ :=
-        ((eventually_gt_atTop (0 : ℝ)).and (eventually_map.mp hb)).exists
-      exact (sublevelTimeAvg_nonneg sys r hT1.le x).trans hTb
-    have hlimsup_mono :
-        Filter.limsup (fun T : ℝ ↦ sublevelTimeAvg sys r T x) atTop ≤
-          Filter.limsup (fun T : ℝ ↦ sublevelTimeAvg sys (δ k) T x) atTop := by
-      have hcobdd_r :
-          IsCoboundedUnder (· ≤ ·) atTop (fun T : ℝ ↦ sublevelTimeAvg sys r T x) := by
-        refine ⟨0, fun a ha ↦ ?_⟩
-        obtain ⟨T, hT1, hTa⟩ := ((eventually_gt_atTop (0 : ℝ)).and (eventually_map.mp ha)).exists
-        exact (sublevelTimeAvg_nonneg sys r hT1.le x).trans hTa
-      have hbdd_k :
-          IsBoundedUnder (· ≤ ·) atTop (fun T : ℝ ↦ sublevelTimeAvg sys (δ k) T x) :=
-        ⟨1, eventually_map.mpr ((eventually_gt_atTop (0 : ℝ)).mono fun T hT ↦
-          sublevelTimeAvg_le_one sys (δ k) hT x)⟩
-      refine Filter.limsup_le_limsup
-        ((eventually_gt_atTop (0 : ℝ)).mono fun T hT ↦ ?_) hcobdd_r hbdd_k
-      dsimp only [sublevelTimeAvg]
-      refine mul_le_mul_of_nonneg_left ?_ (inv_nonneg.mpr hT.le)
-      refine intervalIntegral.integral_mono_on hT.le
-        (intervalIntegrable_sublevel_flow sys r 0 T x)
-        (intervalIntegrable_sublevel_flow sys (δ k) 0 T x)
-        fun s _ ↦ indicator_le_indicator_of_subset
-          (fun y hy ↦ (mem_singularSublevel_iff _ _ _ _).mpr
-            ⟨((mem_singularSublevel_iff _ _ _ _).mp hy).1,
-              ((mem_singularSublevel_iff _ _ _ _).mp hy).2.trans hr_lt⟩)
-          (fun _ ↦ zero_le_one) _
-    change |Filter.limsup (fun T : ℝ ↦ sublevelTimeAvg sys r T x) atTop - 0| < ε
-    rw [sub_zero, abs_of_nonneg hlimsup_nonneg]
-    exact hlimsup_mono.trans_lt hk_limsup
+            (sys.flow t x)) atTop) (𝓝[>] 0) (𝓝 0)) ∧
+      (∀ x ∈ X₀, ∃ b : ℝ → ℝ,
+        (∀ δ : ℝ, 0 < δ →
+          Tendsto (fun T : ℝ ↦ T⁻¹ * ∫ t in (0 : ℝ)..T,
+            (singularSublevel sys.polyField sys.domain δ).indicator (fun _ ↦ (1 : ℝ))
+              (sys.flow t x)) atTop (𝓝 (b δ))) ∧
+        Tendsto b (𝓝[>] 0) (𝓝 0)) := by
+  obtain ⟨Qpoly, hQ⟩ := observabilityDet_eq_mvPolynomial_eval sys
+  exact exists_simultaneous_sublevel_ergodicSet sys Qpoly hQ
+    (ae_tendsto_limsup_sublevelTimeAvg_zero sys)
 
 end ErgodicStepZero
 

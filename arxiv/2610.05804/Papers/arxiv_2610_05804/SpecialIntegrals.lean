@@ -66,11 +66,15 @@ moments in `arXiv:2610.05804` (Table 1 and Appendix D), under standard Lean axio
   `integral_Ioi_expIntegralE1_mul_exp`, `laplace_expIntegralE1_sub_mul_exp`,
   `integral_Ioi_expIntegralE1_sub_mul_exp`,
   `laplace_expIntegralE1_sub_mul_exp_self`: Table 1 and combined $E_1$ Laplace transforms.
+- `not_integrableOn_surface_rpow_of_id`: divergence of the unbounded-exponent
+  `λ(u) = u` surface power-kernel integral on `(0, ∞)`.
 
 ## Source correspondence
 
 - `Multitype_branching_paper_ArXiv.tex`:
-  - Table 1 (`\label{LaplaceTransforms}`, caption & rows 1–9):
+  - Section 4.2 (Theorem 1, line 461):
+    `not_integrableOn_surface_rpow_of_id`.
+  - Table 1 (rows 1–9, lines 923–945):
     `expIntegralE1_eq_integral_Ioi_one`, `laplace_linear_exp_neg_sub_one`,
     `laplace_scaled_linear_exp_neg_add_one`, `laplace_neg_mul_exp_sub_one`,
     `exists_laplace_regularized_rpow_exp_neg_sub_log_le`,
@@ -80,15 +84,15 @@ moments in `arXiv:2610.05804` (Table 1 and Appendix D), under standard Lean axio
     `laplace_sub_two_mul_exp_neg_add_one`, `laplace_expIntegralE1_sub_mul_exp`,
     `integral_Ioi_expIntegralE1_sub_mul_exp`, `laplace_expIntegralE1_sub_mul_exp_self`.
   - Appendix D:
-    - `\label{intglunE1}`: `integrableOn_pow_mul_expIntegralE1_Ioi`,
+    - Eq. (51) (line 1065): `integrableOn_pow_mul_expIntegralE1_Ioi`,
       `integral_Ioi_pow_mul_expIntegralE1`.
-    - `\label{intglAsSum}`: `integral_Ioi_pow_mul_exp_mul_expIntegralE1_eq_sum`,
+    - Eq. (54) (lines 1066–1069): `integral_Ioi_pow_mul_exp_mul_expIntegralE1_eq_sum`,
       `integral_Ioi_exp_mul_expIntegralE1_eq`.
-    - `\label{intgl2F1}`: `eulerHypergeomOneNat`,
+    - Eq. (55) (line 1070): `eulerHypergeomOneNat`,
       `eulerHypergeomOneNat_eq_ordinaryHypergeometric`,
       `integral_Ioi_pow_mul_exp_mul_expIntegralE1_eq_eulerHypergeomOneNat`,
       `integral_Ioi_pow_mul_exp_mul_expIntegralE1_eq_ordinaryHypergeometric`.
-    - `\label{uLambdaTheta}`: `exists_integral_Ioi_rpow_sub_one_mul_exp_neg_sub_le`,
+    - Appendix D (lines 1071–1074): `exists_integral_Ioi_rpow_sub_one_mul_exp_neg_sub_le`,
       `exists_integral_Ioi_rpow_add_nat_sub_one_mul_exp_neg_sub_le`,
       `isBigO_integral_Ioi_rpow_mul_theta_sub_one_exp_neg`,
       `isBigO_integral_Ioi_rpow_mul_theta_add_nat_sub_one_exp_neg`.
@@ -993,5 +997,87 @@ theorem laplace_expIntegralE1_sub_mul_exp_self {a : ℝ} (ha : 0 < 1 + a) (ha0 :
     laplace_expIntegralE1_of_gt_neg_one hsa ha0,
     integral_comp_mul_left_Ioi expIntegralE1 0 ha, mul_zero, smul_eq_mul,
     integral_Ioi_expIntegralE1, mul_one, inv_eq_one_div]
+
+/-- Counterexample showing that mere positivity and real analyticity of $\lambda_{ij}$ on
+`(0, ∞)` without an upper bound do not suffice for integrability of the regularized
+surface-profile power kernel: for `lam_fn ui = ui` (positive and real analytic on `(0, ∞)`) and
+any `θ > 0`, the outer integrand
+`ui ↦ (ui * Real.exp (-ui)) * ∫ uj in Set.Ioi (0 : ℝ), uj ^ (ui * θ - 1) * Real.exp (-uj)` fails
+to be integrable on `(0, ∞)`. -/
+theorem not_integrableOn_surface_rpow_of_id {θ : ℝ} (hθ : 0 < θ) :
+    (∀ u : ℝ, 0 < u → 0 < u) ∧
+      AnalyticOnNhd ℝ (id : ℝ → ℝ) (Set.Ioi 0) ∧
+      ¬ IntegrableOn (fun ui : ℝ ↦
+          (ui * Real.exp (-ui)) *
+            ∫ uj in Set.Ioi (0 : ℝ), uj ^ (ui * θ - 1) * Real.exp (-uj))
+        (Set.Ioi 0) := by
+  refine ⟨fun _ hu ↦ hu, fun _ _ ↦ analyticAt_id, fun hint ↦ ?_⟩
+  set T : ℝ := Real.exp (2 / θ)
+  have hT_pos : 0 < T := Real.exp_pos _
+  set M : ℝ := max 1 (max (1 / θ) (2 / θ + T))
+  have hM_ge_1 : 1 ≤ M := le_max_left _ _
+  have hM_ge_inv : 1 / θ ≤ M := (le_max_left _ _).trans (le_max_right _ _)
+  have hM_ge_sum : 2 / θ + T ≤ M := (le_max_right _ _).trans (le_max_right _ _)
+  have hint_Ici : IntegrableOn (fun ui : ℝ ↦
+      (ui * Real.exp (-ui)) *
+        ∫ uj in Set.Ioi (0 : ℝ), uj ^ (ui * θ - 1) * Real.exp (-uj)) (Set.Ici M) :=
+    hint.mono_set (fun _ hx ↦ lt_of_lt_of_le (lt_of_lt_of_le zero_lt_one hM_ge_1) hx)
+  have hconst_int : IntegrableOn (fun _ : ℝ ↦ (1 : ℝ)) (Set.Ici M) := by
+    refine hint_Ici.mono' aestronglyMeasurable_const ?_
+    filter_upwards [ae_restrict_mem measurableSet_Ici] with ui (hui : M ≤ ui)
+    have hui_pos : 0 < ui := lt_of_lt_of_le (lt_of_lt_of_le zero_lt_one hM_ge_1) hui
+    have hexp_ge0 : 0 ≤ ui * θ - 1 := by
+      have h1 : 1 ≤ ui * θ := (div_le_iff₀ hθ).mp (hM_ge_inv.trans hui)
+      linarith
+    have hint_inner : IntegrableOn (fun uj : ℝ ↦ uj ^ (ui * θ - 1) * Real.exp (-uj))
+        (Set.Ioi 0) := by
+      simpa [one_mul] using
+        Real.integrableOn_rpow_mul_exp_neg_mul_Ioi_of_pos (mul_pos hui_pos hθ) one_pos le_rfl
+    have hlow_T : IntegrableOn (fun uj : ℝ ↦ Real.exp (2 * ui - 2 / θ) * Real.exp (-uj))
+        (Set.Ioi T) :=
+      (IntegrableOn.congr_fun (integrableOn_exp_mul_Ioi (by norm_num : (-1 : ℝ) < 0) T)
+        (fun u _ ↦ by simp) measurableSet_Ioi).const_mul _
+    have hmono_set : ∫ uj in Set.Ioi T, uj ^ (ui * θ - 1) * Real.exp (-uj) ≤
+        ∫ uj in Set.Ioi 0, uj ^ (ui * θ - 1) * Real.exp (-uj) :=
+      setIntegral_mono_set hint_inner
+        (ae_restrict_of_forall_mem measurableSet_Ioi fun uj (huj : 0 < uj) ↦
+          mul_nonneg (Real.rpow_nonneg huj.le _) (Real.exp_pos _).le)
+        (Eventually.of_forall fun uj (huj : T < uj) ↦ hT_pos.trans huj)
+    have hmono_fun : ∫ uj in Set.Ioi T, Real.exp (2 * ui - 2 / θ) * Real.exp (-uj) ≤
+        ∫ uj in Set.Ioi T, uj ^ (ui * θ - 1) * Real.exp (-uj) := by
+      refine setIntegral_mono_on hlow_T (hint_inner.mono_set fun _ hx ↦ hT_pos.trans hx)
+        measurableSet_Ioi fun uj (huj : T < uj) ↦ ?_
+      have hpow_eq : T ^ (ui * θ - 1) = Real.exp (2 * ui - 2 / θ) := by
+        rw [Real.rpow_def_of_pos hT_pos, show T = Real.exp (2 / θ) from rfl, Real.log_exp]
+        congr 1; field_simp
+      rw [← hpow_eq]
+      exact mul_le_mul_of_nonneg_right
+        (Real.rpow_le_rpow hT_pos.le huj.le hexp_ge0) (Real.exp_pos _).le
+    have hT_eval : ∫ uj in Set.Ioi T, Real.exp (2 * ui - 2 / θ) * Real.exp (-uj) =
+        Real.exp (2 * ui - 2 / θ - T) := by
+      have hexp_T : ∫ uj in Set.Ioi T, Real.exp (-uj) = Real.exp (-T) := by
+        simpa [neg_one_mul] using integral_exp_mul_Ioi (by norm_num : (-1 : ℝ) < 0) T
+      rw [integral_const_mul, hexp_T, ← Real.exp_add]
+      congr 1
+    have hinner_ge : Real.exp (2 * ui - 2 / θ - T) ≤
+        ∫ uj in Set.Ioi 0, uj ^ (ui * θ - 1) * Real.exp (-uj) :=
+      hT_eval ▸ hmono_fun.trans hmono_set
+    have h1 : ui * Real.exp (-ui) * Real.exp (2 * ui - 2 / θ - T) =
+        ui * Real.exp (ui - 2 / θ - T) := by
+      rw [mul_assoc, ← Real.exp_add]; congr 2; ring
+    have h2 : 1 ≤ ui * Real.exp (ui - 2 / θ - T) := by
+      have hu1 : 1 ≤ ui := hM_ge_1.trans hui
+      have he1 : 1 ≤ Real.exp (ui - 2 / θ - T) :=
+        Real.one_le_exp (by linarith [hM_ge_sum.trans hui])
+      nlinarith
+    rw [norm_one]
+    calc (1 : ℝ) ≤ ui * Real.exp (ui - 2 / θ - T) := h2
+      _ = (ui * Real.exp (-ui)) * Real.exp (2 * ui - 2 / θ - T) := h1.symm
+      _ ≤ (ui * Real.exp (-ui)) *
+          ∫ uj in Set.Ioi 0, uj ^ (ui * θ - 1) * Real.exp (-uj) :=
+        mul_le_mul_of_nonneg_left hinner_ge (by positivity)
+  have hmeas_lt : volume (Set.Ici M) < ⊤ :=
+    ((integrableOn_const_iff (C := (1 : ℝ))).mp hconst_int).resolve_left (by simp)
+  simp [Real.volume_Ici] at hmeas_lt
 
 end Papers.arxiv_2610_05804

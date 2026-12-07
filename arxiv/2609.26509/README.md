@@ -1,5 +1,7 @@
 # Compactness via Consistency Properties
 
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 ## Formalization Notes
 
 Notes on statement and proof discrepancies observed while formalizing `main_1_.tex` (`arXiv:2609.26509`, submitted 2026-09-23). All counterexamples and sharpness disproofs referenced below are proved on canonical carriers in [`ErrataCounterexamples.lean`](Papers/arxiv_2609_26509/ErrataCounterexamples.lean) strictly under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`).
@@ -65,7 +67,7 @@ The statement of Theorem 4 (Compactness, `main_1_.tex:335-342`) omits several si
 - **Title**: *Compactness via Consistency Properties*
 - **Author(s)**: Edgar A. Valenzuela Nuncio
 - **Copyright**: Copyright © 2026 Edgar A. Valenzuela Nuncio (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2609.26509 (`arXiv:2609.26509`); arXiv math.LO
+- **Source**: https://arxiv.org/abs/2609.26509 (`arXiv:2609.26509v2`); arXiv math.LO
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` is an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.

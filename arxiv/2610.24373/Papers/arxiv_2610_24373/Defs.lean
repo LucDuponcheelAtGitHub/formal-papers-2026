@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Amir Ali Farzin, Yuen-Man Pun, Philipp
    Braun, Iman Shames, "Spherical-Design Oracles for Zeroth-Order Optimisation: Deterministic,
-   Variance-Free Gradient Estimation", arXiv:2610.24373v2, https://arxiv.org/abs/2610.24373v2.
+   Variance-Free Gradient Estimation", arXiv:2610.24373v1, https://arxiv.org/abs/2610.24373v1.
    Original paper copyright (c) 2026 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -22,7 +22,7 @@ import TauCeti.Analysis.Calculus.IteratedFDeriv.DirectionList
 /-!
 # Core Definitions, Standing Assumptions, Spherical Designs, and Taylor Remainders
 
-Foundational definitions and analytic infrastructure for `arXiv:2610.24373v2`
+Foundational definitions and analytic infrastructure for `arXiv:2610.24373v1`
 (*"Spherical-Design Oracles for Zeroth-Order Optimisation: Deterministic, Variance-Free
 Gradient Estimation"*):
 

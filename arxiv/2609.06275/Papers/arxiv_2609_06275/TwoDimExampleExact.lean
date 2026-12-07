@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Jeffrey Humpherys, "Riccati Stability
-   Without Auxiliary Matrices", arXiv:2609.06275, https://arxiv.org/abs/2609.06275v1. Public
+   Without Auxiliary Matrices", arXiv:2609.06275, https://arxiv.org/abs/2609.06275v2. Public
    domain dedication under CC0 1.0 (https://creativecommons.org/publicdomain/zero/1.0/),
    provided without warranties (see
    https://creativecommons.org/publicdomain/zero/1.0/legalcode). Modifications: formalized in
@@ -24,7 +24,7 @@ import TauCeti.Analysis.Matrix.Sqrt
 
 Formalizes the first half of Section 4 (`Example 4.1`,
 `Riccati_final.tex`, lines 316–353) of Jeffrey Humpherys, *Riccati Stability Without Auxiliary
-Matrices* (`arXiv:2609.06275v1`):
+Matrices* (`arXiv:2609.06275v2`):
 
 1. Benchmark matrices `exampleA`, `exampleB`, and `exampleQ`, Hurwitz stability of `exampleA`,
    its exact spectrum `{-2 ± 2√2 i}`, and positive definiteness of `exampleQ`.
@@ -44,7 +44,7 @@ Matrices* (`arXiv:2609.06275v1`):
 
 ## Source correspondence & errata
 
-`arXiv:2609.06275v1`, Section 4 (`Riccati_final.tex`:316–353), `\label{ex:2d}` and
+`arXiv:2609.06275v2`, Section 4 (`Riccati_final.tex`:316–353), `\label{ex:2d}` and
 `\label{eq:example_exact}`. Source discrepancies: none.
 -/
 

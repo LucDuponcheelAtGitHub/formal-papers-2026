@@ -1,5 +1,7 @@
 # *On certain fine properties of sequence spaces* (`arXiv:2609.17143`)
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of Hanuš Kameník, *On certain fine properties of sequence spaces* (`arXiv:2609.17143`, staged `2026-09-15`; source metadata title *On Certian Fine Properties of Sequence Spaces*; no `arxiv_metadata.json` version suffix supplied), proved entirely under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`) inside `namespace Papers.arxiv_2609_17143`.
 
 ## Source & Attribution
@@ -7,7 +9,7 @@ Lean 4 formalization of Hanuš Kameník, *On certain fine properties of sequence
 - **Title**: *On certain fine properties of sequence spaces* (source metadata title: *On Certian Fine Properties of Sequence Spaces*)
 - **Author(s)**: Hanuš Kameník
 - **Copyright**: Copyright © 2026 Hanuš Kameník (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2609.17143 (`arXiv:2609.17143`, dated `2026-09-15` in `SOURCE_LICENSE.txt`; no `arxiv_metadata.json` version suffix present); arXiv math.FA (2026)
+- **Source**: https://arxiv.org/abs/2609.17143 (`arXiv:2609.17143v1`, dated `2026-09-15` in `SOURCE_LICENSE.txt`; no `arxiv_metadata.json` version suffix present); arXiv math.FA (2026)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` are an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.

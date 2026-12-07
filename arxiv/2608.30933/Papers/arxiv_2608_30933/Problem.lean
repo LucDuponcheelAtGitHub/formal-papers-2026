@@ -11,7 +11,7 @@ module
    authors is implied. See README.md.
 -/
 
-public import PaperLib.Optimization.NonlinearProgramming.DebreuQuadForm
+import PaperLib.Optimization.NonlinearProgramming.DebreuQuadForm
 public import PaperLib.Optimization.NonlinearProgramming.QuadraticProgram
 
 import Mathlib.Algebra.Order.Star.Real
@@ -69,7 +69,7 @@ Anchored to Section 2 (`sections/s2_problem.tex`):
   complementarity in Proposition 2.3).
 -/
 
-@[expose] public section
+public section
 
 open Matrix Set
 open scoped BigOperators
@@ -105,7 +105,7 @@ convention. -/
 noncomputable def qpObjGI (G : Matrix (Fin n) (Fin n) ℝ) (a x : Fin n → ℝ) : ℝ :=
   (1 / 2 : ℝ) * (x ⬝ᵥ (G *ᵥ x)) - a ⬝ᵥ x
 lemma qpObjGI_def (G : Matrix (Fin n) (Fin n) ℝ) (a x : Fin n → ℝ) :
-    qpObjGI G a x = (1 / 2 : ℝ) * (x ⬝ᵥ (G *ᵥ x)) - a ⬝ᵥ x := rfl
+    qpObjGI G a x = (1 / 2 : ℝ) * (x ⬝ᵥ (G *ᵥ x)) - a ⬝ᵥ x := by rfl
 @[simp, grind =] lemma qpObjGI_zero (G : Matrix (Fin n) (Fin n) ℝ) (a : Fin n → ℝ) :
     qpObjGI G a 0 = 0 := by simp [qpObjGI_def]
 @[simp, grind =] lemma qpObjGI_zero_hessian (a x : Fin n → ℝ) :
@@ -137,12 +137,12 @@ def IsFeasibleGI (mEq : ℕ) (C : Matrix (Fin n) (Fin m) ℝ) (b : Fin m → ℝ
     (∀ i : Fin m, mEq ≤ (i : ℕ) → b i ≤ (Cᵀ *ᵥ x) i)
 lemma isFeasibleGI_def (mEq : ℕ) (C : Matrix (Fin n) (Fin m) ℝ) (b : Fin m → ℝ) (x : Fin n → ℝ) :
     IsFeasibleGI mEq C b x = ((∀ i : Fin m, (i : ℕ) < mEq → (Cᵀ *ᵥ x) i = b i) ∧
-      (∀ i : Fin m, mEq ≤ (i : ℕ) → b i ≤ (Cᵀ *ᵥ x) i)) := rfl
+      (∀ i : Fin m, mEq ≤ (i : ℕ) → b i ≤ (Cᵀ *ᵥ x) i)) := by rfl
 /-- The primal feasible polyhedron `{x | IsFeasibleGI mEq C b x}`. -/
 def feasibleSetGI (mEq : ℕ) (C : Matrix (Fin n) (Fin m) ℝ) (b : Fin m → ℝ) : Set (Fin n → ℝ) :=
   {x | IsFeasibleGI mEq C b x}
 lemma feasibleSetGI_def (mEq : ℕ) (C : Matrix (Fin n) (Fin m) ℝ) (b : Fin m → ℝ) :
-    feasibleSetGI mEq C b = {x | IsFeasibleGI mEq C b x} := rfl
+    feasibleSetGI mEq C b = {x | IsFeasibleGI mEq C b x} := by rfl
 /-- Global optimality predicate for the Goldfarb–Idnani quadratic program. -/
 def IsOptimalGI (G : Matrix (Fin n) (Fin n) ℝ) (a : Fin n → ℝ) (mEq : ℕ)
     (C : Matrix (Fin n) (Fin m) ℝ) (b : Fin m → ℝ) (x : Fin n → ℝ) : Prop :=
@@ -150,15 +150,15 @@ def IsOptimalGI (G : Matrix (Fin n) (Fin n) ℝ) (a : Fin n → ℝ) (mEq : ℕ)
 lemma isOptimalGI_def (G : Matrix (Fin n) (Fin n) ℝ) (a : Fin n → ℝ) (mEq : ℕ)
     (C : Matrix (Fin n) (Fin m) ℝ) (b : Fin m → ℝ) (x : Fin n → ℝ) :
     IsOptimalGI G a mEq C b x = (IsFeasibleGI mEq C b x ∧
-      ∀ y : Fin n → ℝ, IsFeasibleGI mEq C b y → qpObjGI G a x ≤ qpObjGI G a y) := rfl
+      ∀ y : Fin n → ℝ, IsFeasibleGI mEq C b y → qpObjGI G a x ≤ qpObjGI G a y) := by rfl
 
 section FeasibilityAPI
 variable {G : Matrix (Fin n) (Fin n) ℝ} {a : Fin n → ℝ} {mEq : ℕ} {C : Matrix (Fin n) (Fin m) ℝ}
   {b : Fin m → ℝ} {x y : Fin n → ℝ}
 
-@[simp, grind =] lemma isFeasibleGI_iff : IsFeasibleGI mEq C b x ↔
+@[grind =] lemma isFeasibleGI_iff : IsFeasibleGI mEq C b x ↔
     (∀ i : Fin m, (i : ℕ) < mEq → (Cᵀ *ᵥ x) i = b i) ∧
-      (∀ i : Fin m, mEq ≤ (i : ℕ) → b i ≤ (Cᵀ *ᵥ x) i) := Iff.rfl
+      (∀ i : Fin m, mEq ≤ (i : ℕ) → b i ≤ (Cᵀ *ᵥ x) i) := by exact Iff.rfl
 /-- Equality-constraint projection from `IsFeasibleGI`. -/
 theorem IsFeasibleGI.eq_of_lt (h : IsFeasibleGI mEq C b x) {i : Fin m} (hi : (i : ℕ) < mEq) :
     (Cᵀ *ᵥ x) i = b i := h.1 i hi
@@ -171,9 +171,9 @@ theorem IsFeasibleGI.le_all (h : IsFeasibleGI mEq C b x) (i : Fin m) : b i ≤ (
   · exact (h.eq_of_lt hi).ge
   · exact h.le_of_ge (Nat.le_of_not_lt hi)
 @[simp, grind =] lemma mem_feasibleSetGI_iff :
-    x ∈ feasibleSetGI mEq C b ↔ IsFeasibleGI mEq C b x := Iff.rfl
-@[simp, grind =] lemma isOptimalGI_iff : IsOptimalGI G a mEq C b x ↔ IsFeasibleGI mEq C b x ∧
-    ∀ y : Fin n → ℝ, IsFeasibleGI mEq C b y → qpObjGI G a x ≤ qpObjGI G a y := Iff.rfl
+    x ∈ feasibleSetGI mEq C b ↔ IsFeasibleGI mEq C b x := by exact Iff.rfl
+@[grind =] lemma isOptimalGI_iff : IsOptimalGI G a mEq C b x ↔ IsFeasibleGI mEq C b x ∧
+    ∀ y : Fin n → ℝ, IsFeasibleGI mEq C b y → qpObjGI G a x ≤ qpObjGI G a y := by exact Iff.rfl
 /-- Primal feasibility projection from `IsOptimalGI`. -/
 theorem IsOptimalGI.feasible (h : IsOptimalGI G a mEq C b x) : IsFeasibleGI mEq C b x := h.1
 /-- Optimality inequality projection from `IsOptimalGI`. -/
@@ -245,13 +245,13 @@ def IsStationaryGI (G : Matrix (Fin n) (Fin n) ℝ) (a : Fin n → ℝ) (C : Mat
   G *ᵥ x - a = C *ᵥ lam
 lemma isStationaryGI_def (G : Matrix (Fin n) (Fin n) ℝ) (a : Fin n → ℝ)
     (C : Matrix (Fin n) (Fin m) ℝ) (x : Fin n → ℝ) (lam : Fin m → ℝ) :
-    IsStationaryGI G a C x lam = (G *ᵥ x - a = C *ᵥ lam) := rfl
+    IsStationaryGI G a C x lam = (G *ᵥ x - a = C *ᵥ lam) := by rfl
 /-- Dual feasibility $\lambda_i \ge 0$ for inequality indices $i \ge m_{\mathrm{eq}}$;
 equality multipliers ($i < m_{\mathrm{eq}}$) are unrestricted in sign. -/
 def IsDualFeasibleGI (mEq : ℕ) (lam : Fin m → ℝ) : Prop :=
   ∀ i : Fin m, mEq ≤ (i : ℕ) → 0 ≤ lam i
 lemma isDualFeasibleGI_def (mEq : ℕ) (lam : Fin m → ℝ) :
-    IsDualFeasibleGI mEq lam = (∀ i : Fin m, mEq ≤ (i : ℕ) → 0 ≤ lam i) := rfl
+    IsDualFeasibleGI mEq lam = (∀ i : Fin m, mEq ≤ (i : ℕ) → 0 ≤ lam i) := by rfl
 /-- Complementary slackness $\lambda_i ((C^\top x)_i - b_i) = 0$ for inequality indices
 $i \ge m_{\mathrm{eq}}$. -/
 def IsCompSlackGI (mEq : ℕ) (C : Matrix (Fin n) (Fin m) ℝ) (b : Fin m → ℝ)
@@ -260,7 +260,7 @@ def IsCompSlackGI (mEq : ℕ) (C : Matrix (Fin n) (Fin m) ℝ) (b : Fin m → �
 lemma isCompSlackGI_def (mEq : ℕ) (C : Matrix (Fin n) (Fin m) ℝ) (b : Fin m → ℝ)
     (x : Fin n → ℝ) (lam : Fin m → ℝ) :
     IsCompSlackGI mEq C b x lam =
-      (∀ i : Fin m, mEq ≤ (i : ℕ) → lam i * ((Cᵀ *ᵥ x) i - b i) = 0) := rfl
+      (∀ i : Fin m, mEq ≤ (i : ℕ) → lam i * ((Cᵀ *ᵥ x) i - b i) = 0) := by rfl
 /-- Full Karush–Kuhn–Tucker optimality system for the Goldfarb–Idnani QP. -/
 def IsKKTGI (G : Matrix (Fin n) (Fin n) ℝ) (a : Fin n → ℝ) (mEq : ℕ)
     (C : Matrix (Fin n) (Fin m) ℝ) (b : Fin m → ℝ) (x : Fin n → ℝ) (lam : Fin m → ℝ) : Prop :=
@@ -269,20 +269,21 @@ def IsKKTGI (G : Matrix (Fin n) (Fin n) ℝ) (a : Fin n → ℝ) (mEq : ℕ)
 lemma isKKTGI_def (G : Matrix (Fin n) (Fin n) ℝ) (a : Fin n → ℝ) (mEq : ℕ)
     (C : Matrix (Fin n) (Fin m) ℝ) (b : Fin m → ℝ) (x : Fin n → ℝ) (lam : Fin m → ℝ) :
     IsKKTGI G a mEq C b x lam = (IsFeasibleGI mEq C b x ∧ IsStationaryGI G a C x lam ∧
-      IsDualFeasibleGI mEq lam ∧ IsCompSlackGI mEq C b x lam) := rfl
+      IsDualFeasibleGI mEq lam ∧ IsCompSlackGI mEq C b x lam) := by rfl
 
 section KKTAPI
 variable {G : Matrix (Fin n) (Fin n) ℝ} {a : Fin n → ℝ} {mEq : ℕ} {C : Matrix (Fin n) (Fin m) ℝ}
   {b : Fin m → ℝ} {x y : Fin n → ℝ} {lam : Fin m → ℝ}
 
 @[simp, grind =] lemma isStationaryGI_iff :
-    IsStationaryGI G a C x lam ↔ G *ᵥ x - a = C *ᵥ lam := Iff.rfl
-@[simp, grind =] lemma isDualFeasibleGI_iff :
-    IsDualFeasibleGI mEq lam ↔ ∀ i : Fin m, mEq ≤ (i : ℕ) → 0 ≤ lam i := Iff.rfl
-@[simp, grind =] lemma isCompSlackGI_iff : IsCompSlackGI mEq C b x lam ↔
-    ∀ i : Fin m, mEq ≤ (i : ℕ) → lam i * ((Cᵀ *ᵥ x) i - b i) = 0 := Iff.rfl
-@[simp, grind =] lemma isKKTGI_iff : IsKKTGI G a mEq C b x lam ↔ IsFeasibleGI mEq C b x ∧
-    IsStationaryGI G a C x lam ∧ IsDualFeasibleGI mEq lam ∧ IsCompSlackGI mEq C b x lam := Iff.rfl
+    IsStationaryGI G a C x lam ↔ G *ᵥ x - a = C *ᵥ lam := by exact Iff.rfl
+@[grind =] lemma isDualFeasibleGI_iff :
+    IsDualFeasibleGI mEq lam ↔ ∀ i : Fin m, mEq ≤ (i : ℕ) → 0 ≤ lam i := by exact Iff.rfl
+@[grind =] lemma isCompSlackGI_iff : IsCompSlackGI mEq C b x lam ↔
+    ∀ i : Fin m, mEq ≤ (i : ℕ) → lam i * ((Cᵀ *ᵥ x) i - b i) = 0 := by exact Iff.rfl
+@[grind =] lemma isKKTGI_iff : IsKKTGI G a mEq C b x lam ↔ IsFeasibleGI mEq C b x ∧
+    IsStationaryGI G a C x lam ∧ IsDualFeasibleGI mEq lam ∧ IsCompSlackGI mEq C b x lam := by
+  exact Iff.rfl
 /-- Primal feasibility projection from `IsKKTGI`. -/
 theorem IsKKTGI.feasible (h : IsKKTGI G a mEq C b x lam) : IsFeasibleGI mEq C b x := h.1
 /-- Stationarity projection from `IsKKTGI`. -/
@@ -349,12 +350,12 @@ $A \in \mathbb{R}^{n \times k}$. -/
 noncomputable def dualHessian (G : Matrix (Fin n) (Fin n) ℝ) (A : Matrix (Fin n) (Fin k) ℝ) :
     Matrix (Fin k) (Fin k) ℝ := Aᵀ * G⁻¹ * A
 lemma dualHessian_def (G : Matrix (Fin n) (Fin n) ℝ) (A : Matrix (Fin n) (Fin k) ℝ) :
-    dualHessian G A = Aᵀ * G⁻¹ * A := rfl
+    dualHessian G A = Aᵀ * G⁻¹ * A := by rfl
 /-- The unconstrained minimizer $x_u = G^{-1} a$ of `qpObjGI G a`. -/
 noncomputable def unconstrainedMinGI (G : Matrix (Fin n) (Fin n) ℝ) (a : Fin n → ℝ) : Fin n → ℝ :=
   G⁻¹ *ᵥ a
 lemma unconstrainedMinGI_def (G : Matrix (Fin n) (Fin n) ℝ) (a : Fin n → ℝ) :
-    unconstrainedMinGI G a = G⁻¹ *ᵥ a := rfl
+    unconstrainedMinGI G a = G⁻¹ *ᵥ a := by rfl
 @[simp, grind =] lemma unconstrainedMinGI_zero (G : Matrix (Fin n) (Fin n) ℝ) :
     unconstrainedMinGI G 0 = 0 := by simp [unconstrainedMinGI_def]
 /-- Closed-form working-set multipliers
@@ -365,7 +366,7 @@ noncomputable def subproblemMultipliers (G : Matrix (Fin n) (Fin n) ℝ) (a : Fi
 lemma subproblemMultipliers_def (G : Matrix (Fin n) (Fin n) ℝ) (a : Fin n → ℝ)
     (A : Matrix (Fin n) (Fin k) ℝ) (bAct : Fin k → ℝ) :
     subproblemMultipliers G a A bAct =
-      (dualHessian G A)⁻¹ *ᵥ (bAct - Aᵀ *ᵥ unconstrainedMinGI G a) := rfl
+      (dualHessian G A)⁻¹ *ᵥ (bAct - Aᵀ *ᵥ unconstrainedMinGI G a) := by rfl
 /-- Closed-form working-set primal solution $x = x_u + G^{-1} A u$. -/
 noncomputable def subproblemPrimal (G : Matrix (Fin n) (Fin n) ℝ) (a : Fin n → ℝ)
     (A : Matrix (Fin n) (Fin k) ℝ) (bAct : Fin k → ℝ) : Fin n → ℝ :=
@@ -373,7 +374,7 @@ noncomputable def subproblemPrimal (G : Matrix (Fin n) (Fin n) ℝ) (a : Fin n �
 lemma subproblemPrimal_def (G : Matrix (Fin n) (Fin n) ℝ) (a : Fin n → ℝ)
     (A : Matrix (Fin n) (Fin k) ℝ) (bAct : Fin k → ℝ) :
     subproblemPrimal G a A bAct =
-      unconstrainedMinGI G a + G⁻¹ *ᵥ (A *ᵥ subproblemMultipliers G a A bAct) := rfl
+      unconstrainedMinGI G a + G⁻¹ *ᵥ (A *ᵥ subproblemMultipliers G a A bAct) := by rfl
 /-- Equality-constrained working-set subproblem KKT pair predicate:
 $A^\top x = b_{\mathcal{A}}$ and $G x - a = A u$. -/
 def IsSubproblemSol (G : Matrix (Fin n) (Fin n) ℝ) (a : Fin n → ℝ)
@@ -381,14 +382,14 @@ def IsSubproblemSol (G : Matrix (Fin n) (Fin n) ℝ) (a : Fin n → ℝ)
   Aᵀ *ᵥ x = bAct ∧ G *ᵥ x - a = A *ᵥ u
 lemma isSubproblemSol_def (G : Matrix (Fin n) (Fin n) ℝ) (a : Fin n → ℝ)
     (A : Matrix (Fin n) (Fin k) ℝ) (bAct : Fin k → ℝ) (x : Fin n → ℝ) (u : Fin k → ℝ) :
-    IsSubproblemSol G a A bAct x u = (Aᵀ *ᵥ x = bAct ∧ G *ᵥ x - a = A *ᵥ u) := rfl
+    IsSubproblemSol G a A bAct x u = (Aᵀ *ᵥ x = bAct ∧ G *ᵥ x - a = A *ᵥ u) := by rfl
 
 section SubproblemAPI
 variable {G : Matrix (Fin n) (Fin n) ℝ} {a : Fin n → ℝ} {A : Matrix (Fin n) (Fin k) ℝ}
   {bAct : Fin k → ℝ} {x y : Fin n → ℝ} {u : Fin k → ℝ}
 
-@[simp, grind =] lemma isSubproblemSol_iff :
-    IsSubproblemSol G a A bAct x u ↔ Aᵀ *ᵥ x = bAct ∧ G *ᵥ x - a = A *ᵥ u := Iff.rfl
+@[grind =] lemma isSubproblemSol_iff :
+    IsSubproblemSol G a A bAct x u ↔ Aᵀ *ᵥ x = bAct ∧ G *ᵥ x - a = A *ᵥ u := by exact Iff.rfl
 /-- Primal equality projection from `IsSubproblemSol`. -/
 theorem IsSubproblemSol.primal_eq (h : IsSubproblemSol G a A bAct x u) : Aᵀ *ᵥ x = bAct := h.1
 /-- Stationarity projection from `IsSubproblemSol`. -/
@@ -521,7 +522,7 @@ end SubproblemAPI
 def extendMultipliers (act : Fin k → Fin m) (u : Fin k → ℝ) : Fin m → ℝ :=
   fun i ↦ ∑ p : Fin k, if act p = i then u p else 0
 lemma extendMultipliers_def (act : Fin k → Fin m) (u : Fin k → ℝ) :
-    extendMultipliers act u = fun i ↦ ∑ p : Fin k, if act p = i then u p else 0 := rfl
+    extendMultipliers act u = fun i ↦ ∑ p : Fin k, if act p = i then u p else 0 := by rfl
 @[simp, grind =] lemma extendMultipliers_zero (act : Fin k → Fin m) :
     extendMultipliers act 0 = 0 := by ext i; simp [extendMultipliers_def]
 
@@ -586,7 +587,7 @@ noncomputable def lagrangianGI (G : Matrix (Fin n) (Fin n) ℝ) (a : Fin n → �
   qpObjGI G a x - lam ⬝ᵥ (Cᵀ *ᵥ x - b)
 lemma lagrangianGI_def (G : Matrix (Fin n) (Fin n) ℝ) (a : Fin n → ℝ)
     (C : Matrix (Fin n) (Fin m) ℝ) (b : Fin m → ℝ) (x : Fin n → ℝ) (lam : Fin m → ℝ) :
-    lagrangianGI G a C b x lam = qpObjGI G a x - lam ⬝ᵥ (Cᵀ *ᵥ x - b) := rfl
+    lagrangianGI G a C b x lam = qpObjGI G a x - lam ⬝ᵥ (Cᵀ *ᵥ x - b) := by rfl
 @[simp, grind =] lemma lagrangianGI_zero_lam (G : Matrix (Fin n) (Fin n) ℝ) (a : Fin n → ℝ)
     (C : Matrix (Fin n) (Fin m) ℝ) (b : Fin m → ℝ) (x : Fin n → ℝ) :
     lagrangianGI G a C b x 0 = qpObjGI G a x := by simp [lagrangianGI_def]
@@ -597,7 +598,7 @@ noncomputable def dualObjGI (G : Matrix (Fin n) (Fin n) ℝ) (a : Fin n → ℝ)
   -(1 / 2 : ℝ) * ((a + C *ᵥ lam) ⬝ᵥ (G⁻¹ *ᵥ (a + C *ᵥ lam))) + b ⬝ᵥ lam
 lemma dualObjGI_def (G : Matrix (Fin n) (Fin n) ℝ) (a : Fin n → ℝ) (b : Fin m → ℝ)
     (C : Matrix (Fin n) (Fin m) ℝ) (lam : Fin m → ℝ) : dualObjGI G a b C lam =
-      -(1 / 2 : ℝ) * ((a + C *ᵥ lam) ⬝ᵥ (G⁻¹ *ᵥ (a + C *ᵥ lam))) + b ⬝ᵥ lam := rfl
+      -(1 / 2 : ℝ) * ((a + C *ᵥ lam) ⬝ᵥ (G⁻¹ *ᵥ (a + C *ᵥ lam))) + b ⬝ᵥ lam := by rfl
 @[simp, grind =] lemma dualObjGI_zero (G : Matrix (Fin n) (Fin n) ℝ) (a : Fin n → ℝ) (b : Fin m → ℝ)
     (C : Matrix (Fin n) (Fin m) ℝ) :
     dualObjGI G a b C 0 = -(1 / 2 : ℝ) * (a ⬝ᵥ (G⁻¹ *ᵥ a)) := by simp [dualObjGI_def]

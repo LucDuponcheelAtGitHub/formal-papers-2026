@@ -1,5 +1,7 @@
 # Quantum Entanglement Halves the Oblivious Update Bandwidth (`arXiv:2605.19248v2`)
 
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of `arXiv:2605.19248v2` in `namespace Papers.arxiv_2605_19248`, verified entirely under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`) with zero `sorry`s and zero additional axioms. Two implicit regime hypotheses identified during formalization (`2 ≤ k` in the CSS achievability theorems and `α ≤ 2 * t` in the general-`α` classical and quantum converses for `α ≥ 3`) are documented alongside machine-checked counterexamples in `## Formalization Notes`.
 
 ## Formalization Notes

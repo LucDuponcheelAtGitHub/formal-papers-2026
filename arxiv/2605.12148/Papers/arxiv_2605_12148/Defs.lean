@@ -2,7 +2,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Tuvi Etzion, Denis Krotov, Minjia Shi,
    Wenhao Song, "Closed Expressions for the Weight Distributions of Codes Associated with
-   Perfect Codes", arXiv:2605.12148, https://arxiv.org/abs/2605.12148. Original paper copyright
+   Perfect Codes", arXiv:2605.12148v1, https://arxiv.org/abs/2605.12148v1. Original paper copyright
    (c) 2026 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -18,11 +18,11 @@ public import TauCeti.InformationTheory.Coding.Weight.Enumerator
 /-!
 # Definitions and Closed-Form Sequences for Codes Associated with Perfect Codes
 
-This module defines the five families of binary codes studied in `arXiv:2605.12148` on canonical
+This module defines the five families of binary codes studied in `arXiv:2605.12148v1` on canonical
 `Mathlib`, `TauCeti`, and `PaperLib` carriers (`Set (Fin m → ZMod 2)`, `hammingDist`,
 `hammingNorm`, `Set.hammingMinDist`, `Set.weightDistribution`, `TauCeti.coveringRadius`,
-`TauCeti.IsPerfectCode`, `TauCeti.IsCompletelyRegularCode`, and `TauCeti.IsAntipodalCode`) under
-standard Lean axioms:
+`TauCeti.IsPerfectCode`, `PaperLib.InformationTheory.Coding.IsCompletelyRegularCode`, and
+`PaperLib.InformationTheory.Coding.IsAntipodalCode`) under standard Lean axioms:
 
 1. **Translates, complements, zeroed codes, and parity extensions**: `IsZeroedCode`,
    `codeTranslate`, `allOnesWord`, `wordComplement`, `codeComplement`, `wordParity`,
@@ -60,12 +60,12 @@ standard Lean axioms:
 
 ## Source correspondence
 
-* `WD_PC_AR.tex` (`arXiv:2605.12148`):
-  * `\label{sec:Intro}` (lines 145–272): code definitions, translates, extended codes, NP1CCs,
-    Types A/B/C, ENP1CCs, `\label{thm:simpConst}` (`simpConstNP1CC`), zeroed codes.
-  * `\label{sec:midwordsENP}` (lines 290–385): `HasQuotientMatrix`, `diamondQuotientMatrix`,
+* `WD_PC_AR.tex` (`arXiv:2605.12148v1`):
+  * Section 1 (`WD_PC_AR.tex:145–272`): code definitions, translates, extended codes, NP1CCs,
+    Types A/B/C, ENP1CCs, Theorem 1 (`WD_PC_AR.tex:257–265`, `simpConstNP1CC`), zeroed codes.
+  * Section 2 (`WD_PC_AR.tex:290–385`): `HasQuotientMatrix`, `diamondQuotientMatrix`,
     `IsDiamondCode`, `midwordSet`, `IsHypercubeFourCycle`.
-  * `\label{sec:weight_distribute}`: `\label{eq:WD_perfect}`, `\label{eq:non_zeroDelta}`.
+  * Section 3 (`WD_PC_AR.tex:583–618`): Eqs. (6)–(10).
 
 ## Formalization Notes
 
@@ -560,8 +560,8 @@ theorem isHypercubeFourCycle_def {ι : Type*} [Fintype ι] (Q : Set (ι → ZMod
 
 /-! ### 4. Closed-Form Weight-Distribution Sequences -/
 
-/-- Signed binomial sequence `Δ_i = ± C(ν, ⌊i / 2⌋)` from Equation (`\ref{eq:sol_sum_w}`), with
-`+` when `i ≡ 0, 3 (mod 4)` and `-` when `i ≡ 1, 2 (mod 4)`. -/
+/-- Signed binomial sequence `Δ_i = ± C(ν, ⌊i / 2⌋)` from Eq. (7) (`WD_PC_AR.tex:590–595`),
+with `+` when `i ≡ 0, 3 (mod 4)` and `-` when `i ≡ 1, 2 (mod 4)`. -/
 def deltaVal (ν i : ℕ) : ℤ :=
   if i % 4 = 0 ∨ i % 4 = 3 then (ν.choose (i / 2) : ℤ) else -(ν.choose (i / 2) : ℤ)
 
@@ -578,7 +578,7 @@ theorem deltaVal_zero (ν : ℕ) : deltaVal ν 0 = 1 := by
 theorem deltaVal_one (ν : ℕ) : deltaVal ν 1 = -1 := by
   simp [deltaVal_def]
 
-/-- Equation (`\ref{eq:zeroDelta}`): for odd `i`, `Δ_i + Δ_{i - 1} = 0`. -/
+/-- Eq. (9) (`WD_PC_AR.tex:605–608`): for odd `i`, `Δ_i + Δ_{i - 1} = 0`. -/
 theorem deltaVal_add_pred_of_odd (ν : ℕ) {i : ℕ} (hi : Odd i) :
     deltaVal ν i + deltaVal ν (i - 1) = 0 := by
   rcases hi with ⟨k, rfl⟩
@@ -589,7 +589,7 @@ theorem deltaVal_add_pred_of_odd (ν : ℕ) {i : ℕ} (hi : Odd i) :
   · split_ifs <;> omega
   · split_ifs <;> omega
 
-/-- Equation (`\ref{eq:non_zeroDelta}`): for positive even `i`, `Δ_i + Δ_{i - 1}` equals
+/-- Eq. (10) (`WD_PC_AR.tex:611–618`): for positive even `i`, `Δ_i + Δ_{i - 1}` equals
 `+C(ν + 1, i / 2)` when `i ≡ 0 (mod 4)` and `-C(ν + 1, i / 2)` when `i ≡ 2 (mod 4)`. -/
 theorem deltaVal_add_pred_of_even (ν : ℕ) {i : ℕ} (hi_even : Even i) (hi_pos : 0 < i) :
     deltaVal ν i + deltaVal ν (i - 1) =
@@ -607,7 +607,7 @@ theorem deltaVal_add_pred_of_even (ν : ℕ) {i : ℕ} (hi_even : Even i) (hi_po
   · split_ifs <;> omega
 
 /-- Closed-form sequence `α_i = (C(n - 1, i) + (n - 1) Δ_i) / n` (`n = 2 ^ r`,
-`ν = 2 ^ (r - 1) - 1`) from Equation (`\ref{eq:WD_perfect}`). -/
+`ν = 2 ^ (r - 1) - 1`) from Eq. (6) (`WD_PC_AR.tex:583–586`). -/
 def alphaVal (r i : ℕ) : ℚ :=
   (((2 ^ r - 1).choose i : ℚ) +
     ((2 ^ r - 1 : ℕ) : ℚ) * (deltaVal (2 ^ (r - 1) - 1) i : ℚ)) / (2 ^ r : ℚ)
@@ -618,7 +618,7 @@ theorem alphaVal_def (r i : ℕ) :
         ((2 ^ r - 1 : ℕ) : ℚ) * (deltaVal (2 ^ (r - 1) - 1) i : ℚ)) / (2 ^ r : ℚ) := by rfl
 
 /-- Closed-form sequence `β_i = (C(n - 1, i) - Δ_i) / n` (`n = 2 ^ r`, `ν = 2 ^ (r - 1) - 1`)
-from Equation (`\ref{eq:WD_perfect_trans}`). -/
+from Eq. (8) (`WD_PC_AR.tex:598–601`). -/
 def betaVal (r i : ℕ) : ℚ :=
   (((2 ^ r - 1).choose i : ℚ) - (deltaVal (2 ^ (r - 1) - 1) i : ℚ)) / (2 ^ r : ℚ)
 

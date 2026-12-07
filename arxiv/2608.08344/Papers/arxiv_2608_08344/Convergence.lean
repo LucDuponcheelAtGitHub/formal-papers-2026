@@ -17,41 +17,46 @@ public import TauCeti.Probability.Process.MarkovChain
 /-!
 # Operator Portfolios, Reachability, and Almost-Sure Optimum Discovery
 
-Formalizes the identity-move correlation inflation remark (`fig:regime-map-v2`), the
-four-operator mutation portfolio (`sec:landscapes`), the finite-step transposition reachability
-proposition (`prop:reachability-v2`), the almost-sure optimum discovery and elitist fitness
-monotonicity theorem (`thm:convergence-v2`), and best-ever record convergence (`app:theory`)
-from Section 3 and Appendix A of Mambwe (2026).
+Formalizes the identity-move correlation inflation remark (Figure 4), the four-operator
+mutation portfolio (Section 5), the finite-step transposition reachability proposition
+(Proposition A.1), the almost-sure optimum discovery and elitist fitness monotonicity theorem
+(Theorem A.2), and best-ever record convergence (Appendix A) from Section 5 and Appendix A of
+Mambwe (2026).
 
 ## Main declarations
 
 * `Papers.arxiv_2608_08344.oneMoveAutocorr_diag_eq_one`: identity scramble moves yield unit
-  one-move autocorrelation whenever fitness variance is positive (`fig:regime-map-v2`).
+  one-move autocorrelation whenever fitness variance is positive (Figure 4).
 * `Papers.arxiv_2608_08344.fourOperatorPortfolioPMF`: convex mixture portfolio combining swap,
-  insertion, inversion, and scramble mutation kernels (`sec:landscapes`).
+  insertion, inversion, and scramble mutation kernels (Section 5).
 * `Papers.arxiv_2608_08344.elitistKernel_reaches_perm` and
   `Papers.arxiv_2608_08344.elitistKernel_reaches_optima`: every permutation and the global
   optimum set are reachable in finitely many steps with positive probability
-  (`prop:reachability-v2`).
+  (Proposition A.1).
 * `Papers.arxiv_2608_08344.elitist_bestFitness_monotone_ae`,
   `Papers.arxiv_2608_08344.elitist_eventually_hasOptimum_ae`, and
   `Papers.arxiv_2608_08344.elitist_tendsto_prob_hasOptimum_one`: an elitist executor without a
   finite budget never loses its best observed fitness and discovers a global optimum almost surely
-  (`thm:convergence-v2`).
+  (Theorem A.2).
 * `Papers.arxiv_2608_08344.bestRecord` and
   `Papers.arxiv_2608_08344.ae_eventually_bestRecord_eq_maxFitness`: best-ever fitness
-  record monotonicity and almost-sure convergence under reachability (`app:theory`).
+  record monotonicity and almost-sure convergence under reachability (Appendix A).
 
 ## Source correspondence
 
-* `sections/03_landscapes.tex`
-  (`sec:landscapes`, `fig:regime-map-v2`)
-* `sections/a_theory.tex`
-  (`prop:reachability-v2`, `thm:convergence-v2`, `app:theory`)
+* `sections/03_landscapes.tex` (Section 5, Figure 4)
+* `sections/a_theory.tex` (Proposition A.1, Theorem A.2, Appendix A)
 
 ## Formalization Notes
 
-None.
+* `elitistKernel_reaches_perm`, `elitistKernel_reaches_optima`,
+  `elitist_eventually_hasOptimum_ae`, `elitist_tendsto_prob_hasOptimum_one`, and
+  `elitistKernel_pow_tendsto_one` carry the explicit hypothesis `hm : 2 ≤ m`. This condition is
+  implicit in Algorithm 1 (`sections/02_protocol.tex:76`, "replace the worst non-elite member"),
+  which presupposes at least one non-elite slot; when `m = 1`, elitist replacement reduces to
+  non-worsening `(1+1)` hill-climbing and both reachability and almost-sure optimum discovery fail
+  on non-unimodal landscapes (witnessed by `not_reaches_perm_of_m_eq_one` and
+  `not_tendsto_prob_hasOptimum_one_of_m_eq_one`).
 -/
 
 public section
@@ -68,35 +73,32 @@ local instance instMeasurableSpacePermConv {n : ℕ} : MeasurableSpace (Equiv.Pe
 local instance instMeasurableSingletonClassPermConv {n : ℕ} :
     MeasurableSingletonClass (Equiv.Perm (Fin n)) := ⟨fun _ => trivial⟩
 
-/-! ### 1. Identity-Move Correlation Inflation and Four-Operator Portfolio (`sec:landscapes`) -/
+/-! ### 1. Identity-Move Correlation Inflation and Four-Operator Portfolio (Section 3) -/
 
-/-- Evaluating one-move autocorrelation on identity scramble pairs `(π, scrambleMove 1 π)` over
-any sample `S` with positive fitness variance produces correlation `1` (`fig:regime-map-v2`). -/
-theorem oneMoveAutocorr_diag_eq_one {n : ℕ} (F : Equiv.Perm (Fin n) → ℝ)
-    (S : Finset (Equiv.Perm (Fin n)))
-    (hvar : 0 < sampleSS (S.image (fun π => (π, scrambleMove 1 π))) (fun p => F p.1)) :
-    oneMoveAutocorr F (S.image (fun π => (π, scrambleMove 1 π))) = 1 := by
-  classical
-  let pairs := S.image (fun π => (π, scrambleMove 1 π))
-  have hmem_eq : ∀ p ∈ pairs, F p.2 = F p.1 := by
-    intro p hp
-    rcases Finset.mem_image.mp hp with ⟨π, _, rfl⟩
+/-- Evaluating one-move autocorrelation on identity scramble pairs
+`(sample i, scrambleMove 1 (sample i))` over any indexed sample `S` with positive fitness variance
+produces correlation `1`. -/
+theorem oneMoveAutocorr_diag_eq_one {n : ℕ} {ι : Type*} (F : Equiv.Perm (Fin n) → ℝ)
+    (S : Finset ι) (sample : ι → Equiv.Perm (Fin n))
+    (hvar : 0 < sampleSS S (fun i => F (sample i))) :
+    oneMoveAutocorr F S (fun i => (sample i, scrambleMove 1 (sample i))) = 1 := by
+  have heq : (fun i => F (sample i, scrambleMove 1 (sample i)).2) =
+      (fun i => F (sample i)) := by
+    funext i
     simp
-  have hmean : sampleMean pairs (fun p => F p.2) = sampleMean pairs (fun p => F p.1) := by
-    simp only [sampleMean_def]
-    congr 1
-    exact Finset.sum_congr rfl hmem_eq
-  have hcov : sampleCov pairs (fun p => F p.1) (fun p => F p.2) =
-      sampleSS pairs (fun p => F p.1) := by
-    simp only [sampleCov_def, sampleSS_def, hmean]
-    refine Finset.sum_congr rfl fun p hp => ?_
-    rw [hmem_eq p hp, sq]
-  have hss2 : sampleSS pairs (fun p => F p.2) = sampleSS pairs (fun p => F p.1) := by
-    simp only [sampleSS_def, hmean]
-    refine Finset.sum_congr rfl fun p hp => ?_
-    rw [hmem_eq p hp]
-  rw [oneMoveAutocorr_def, pearsonCorr_def, hcov, hss2, Real.sqrt_mul_self hvar.le,
-    div_self hvar.ne']
+  have hcov : sampleCov S (fun i => F (sample i, scrambleMove 1 (sample i)).1)
+      (fun i => F (sample i, scrambleMove 1 (sample i)).2) =
+      sampleSS S (fun i => F (sample i)) := by
+    simp only [sampleCov_def, sampleSS_def, heq]
+    refine Finset.sum_congr rfl fun i _ => ?_
+    rw [sq]
+  have hss2 : sampleSS S (fun i => F (sample i, scrambleMove 1 (sample i)).2) =
+      sampleSS S (fun i => F (sample i)) := by
+    simp only [heq]
+  rw [oneMoveAutocorr_def, pearsonCorr_def, hcov, hss2]
+  change sampleSS S (fun i => F (sample i)) /
+      Real.sqrt (sampleSS S (fun i => F (sample i)) * sampleSS S (fun i => F (sample i))) = 1
+  rw [Real.sqrt_mul_self hvar.le, div_self hvar.ne']
 
 /-- Four-operator mutation portfolio combining swap, insertion, inversion, and scramble proposal
 distributions according to mixture weights `weights : PMF (Fin 4)` (`sec:landscapes`). -/
@@ -490,5 +492,148 @@ theorem concrete_s3_elitist_convergence
     refine ⟨(a, b), ?_, rfl⟩
     rw [PMF.mem_support_iff, PMF.ofFintype_apply]
     exact (ENNReal.inv_pos.2 (ENNReal.natCast_ne_top _)).ne'
+
+/-! ### 6. Sharpness of `m ≥ 2` (`m = 1` Counterexample on `S_3`) -/
+
+/-- Non-unimodal fitness landscape on `S_3` where `1` is a strict local optimum (fitness `1`),
+odd permutations (all transpositions) have fitness `0`, and non-identity even permutations
+(`3`-cycles) attain the global maximum fitness `2`. -/
+def nonUnimodalS3Fitness (π : Equiv.Perm (Fin 3)) : ℝ :=
+  if π = 1 then 1 else if Equiv.Perm.sign π = 1 then 2 else 0
+
+/-- Definitional unfolding lemma for `nonUnimodalS3Fitness`. -/
+theorem nonUnimodalS3Fitness_def (π : Equiv.Perm (Fin 3)) :
+    nonUnimodalS3Fitness π =
+      if π = 1 then 1 else if Equiv.Perm.sign π = 1 then 2 else 0 := by
+  rw [nonUnimodalS3Fitness]
+
+private theorem elitistReplace_nonUnimodalS3_one (a b : Fin 3) :
+    elitistReplace nonUnimodalS3Fitness (fun _ : Fin 1 => 1) (Equiv.swap a b * 1) =
+      (fun _ : Fin 1 => 1) := by
+  rw [elitistReplace_def]
+  split_ifs with hm hle
+  · omega
+  · by_cases hab : a = b
+    · subst hab
+      ext i
+      simp
+    · have hne1 : Equiv.swap a b ≠ 1 := by
+        intro h
+        exact hab (by simpa using (congrArg (fun f => f a) h).symm)
+      have hsign : Equiv.Perm.sign (Equiv.swap a b) = -1 := Equiv.Perm.sign_swap hab
+      have hF0 : nonUnimodalS3Fitness (Equiv.swap a b * 1) = 0 := by
+        simp [nonUnimodalS3Fitness, hne1, hsign]
+      have hF1 : nonUnimodalS3Fitness 1 = 1 := by simp [nonUnimodalS3Fitness]
+      rw [hF0, hF1] at hle
+      norm_num at hle
+  · rfl
+
+private theorem elitistKernel_nonUnimodalS3_pow_singleton (k : ℕ) :
+    ((elitistKernel nonUnimodalS3Fitness (uniformSelection 3 1) (swapOrStayMutation 3)) ^ k)
+      (fun _ : Fin 1 => 1) {(fun _ : Fin 1 => 1)} = 1 := by
+  let κ := elitistKernel nonUnimodalS3Fitness (uniformSelection 3 1) (swapOrStayMutation 3)
+  let P₀ : Population 3 1 := fun _ => 1
+  have hker : κ P₀ {P₀} = 1 := by
+    dsimp only [κ]
+    rw [elitistKernel_def, Kernel.ofPMF_apply,
+      PMF.toMeasure_apply_eq_one_iff _ MeasurableSet.of_discrete]
+    intro Q hQ
+    rw [elitistStepPMF_def, PMF.mem_support_bind_iff] at hQ
+    obtain ⟨i, _, hmap⟩ := hQ
+    rw [PMF.mem_support_map_iff] at hmap
+    obtain ⟨π', hmut, rfl⟩ := hmap
+    rw [swapOrStayMutation, PMF.mem_support_map_iff] at hmut
+    obtain ⟨⟨a, b⟩, _, rfl⟩ := hmut
+    exact elitistReplace_nonUnimodalS3_one a b
+  induction k with
+  | zero =>
+    rw [pow_zero, Kernel.one_def, Kernel.id_apply,
+      Measure.dirac_apply_of_mem (Set.mem_singleton P₀)]
+  | succ k ih =>
+    apply le_antisymm prob_le_one
+    have hmul := ProbabilityTheory.Kernel.pow_apply_singleton_mul_le_pow_add_apply κ k 1 P₀ P₀
+      (s := {P₀})
+    rw [ih, pow_one, hker, mul_one] at hmul
+    exact hmul
+
+private theorem elitistKernel_nonUnimodalS3_pow_eq_zero_of_notMem {k : ℕ}
+    {s : Set (Population 3 1)} (hs : (fun _ : Fin 1 => 1) ∉ s) :
+    ((elitistKernel nonUnimodalS3Fitness (uniformSelection 3 1) (swapOrStayMutation 3)) ^ k)
+      (fun _ : Fin 1 => 1) s = 0 := by
+  have hcompl :
+      ((elitistKernel nonUnimodalS3Fitness (uniformSelection 3 1) (swapOrStayMutation 3)) ^ k)
+        (fun _ : Fin 1 => 1) ({(fun _ : Fin 1 => 1)}ᶜ) = 0 := by
+    rw [prob_compl_eq_zero_iff MeasurableSet.of_discrete]
+    exact elitistKernel_nonUnimodalS3_pow_singleton k
+  refine measure_mono_null (fun Q hQ => ?_) hcompl
+  intro heq
+  rw [Set.mem_singleton_iff] at heq
+  exact hs (heq ▸ hQ)
+
+/-- **Sharpness of `m ≥ 2` for reachability (`Proposition A.1`)**: when `m = 1`, `uniformSelection`
+and `swapOrStayMutation` satisfy positive selection and positive transposition-proposal
+probabilities, yet the `3`-cycle `Equiv.swap 0 1 * Equiv.swap 1 2` is never reached from
+`fun _ => 1` on `nonUnimodalS3Fitness`. -/
+theorem not_reaches_perm_of_m_eq_one :
+    (∀ (P : Population 3 1) (i : Fin 1), 0 < uniformSelection 3 1 P i) ∧
+    (∀ (a b : Fin 3), a ≠ b → ∀ π : Equiv.Perm (Fin 3),
+      0 < swapOrStayMutation 3 π (Equiv.swap a b * π)) ∧
+    ∀ k : ℕ,
+      ((elitistKernel nonUnimodalS3Fitness (uniformSelection 3 1) (swapOrStayMutation 3)) ^ k)
+        (fun _ : Fin 1 => 1)
+          { P | ∃ j : Fin 1, P j = Equiv.swap (0 : Fin 3) 1 * Equiv.swap 1 2 } = 0 := by
+  refine ⟨?_, ?_, ?_⟩
+  · intro P i
+    rw [uniformSelection, PMF.ofFintype_apply]
+    exact ENNReal.inv_pos.2 (ENNReal.natCast_ne_top 1)
+  · intro a b _ π
+    rw [pos_iff_ne_zero, ← PMF.mem_support_iff, swapOrStayMutation, PMF.mem_support_map_iff]
+    refine ⟨(a, b), ?_, rfl⟩
+    rw [PMF.mem_support_iff, PMF.ofFintype_apply]
+    exact (ENNReal.inv_pos.2 (ENNReal.natCast_ne_top _)).ne'
+  · intro k
+    refine elitistKernel_nonUnimodalS3_pow_eq_zero_of_notMem ?_
+    rintro ⟨j, hj⟩
+    have h0 : (1 : Equiv.Perm (Fin 3)) 0 =
+        ((Equiv.swap (0 : Fin 3) 1 * Equiv.swap (1 : Fin 3) 2 : Equiv.Perm (Fin 3)) 0) :=
+      congrArg (fun f : Equiv.Perm (Fin 3) => f 0) hj
+    revert h0
+    decide
+
+/-- **Sharpness of `m ≥ 2` for optimum discovery (`Theorem A.2`)**: when `m = 1`, the elitist
+executor on `nonUnimodalS3Fitness` starting at `fun _ => 1` has probability `0` of containing a
+global optimum at every step `t`, and hence does not converge to `1`. -/
+theorem not_tendsto_prob_hasOptimum_one_of_m_eq_one :
+    ¬ Filter.Tendsto
+      (fun t : ℕ =>
+        ((elitistKernel nonUnimodalS3Fitness (uniformSelection 3 1) (swapOrStayMutation 3)) ^ t)
+          (fun _ : Fin 1 => 1) { P | HasOptimum nonUnimodalS3Fitness P })
+      Filter.atTop (nhds 1) := by
+  have hzero : ∀ t : ℕ,
+      ((elitistKernel nonUnimodalS3Fitness (uniformSelection 3 1) (swapOrStayMutation 3)) ^ t)
+        (fun _ : Fin 1 => 1) { P | HasOptimum nonUnimodalS3Fitness P } = 0 := by
+    intro t
+    refine elitistKernel_nonUnimodalS3_pow_eq_zero_of_notMem ?_
+    rw [Set.mem_ofPred_eq, hasOptimum_def]
+    rintro ⟨j, hj⟩
+    rw [mem_optimaSet_iff] at hj
+    have hle := hj (Equiv.swap (0 : Fin 3) 1 * Equiv.swap 1 2)
+    have h3 : nonUnimodalS3Fitness (Equiv.swap (0 : Fin 3) 1 * Equiv.swap 1 2) = 2 := by
+      have hne1 : Equiv.swap (0 : Fin 3) 1 * Equiv.swap 1 2 ≠ 1 := by decide
+      have hsign : Equiv.Perm.sign (Equiv.swap (0 : Fin 3) 1 * Equiv.swap 1 2) = 1 := by
+        rw [map_mul, Equiv.Perm.sign_swap (by decide), Equiv.Perm.sign_swap (by decide)]
+        norm_num
+      simp [nonUnimodalS3Fitness, hne1, hsign]
+    have h1 : nonUnimodalS3Fitness 1 = 1 := by simp [nonUnimodalS3Fitness]
+    rw [h3, h1] at hle
+    norm_num at hle
+  intro htend
+  have htend0 : Filter.Tendsto
+      (fun t : ℕ =>
+        ((elitistKernel nonUnimodalS3Fitness (uniformSelection 3 1) (swapOrStayMutation 3)) ^ t)
+          (fun _ : Fin 1 => 1) { P | HasOptimum nonUnimodalS3Fitness P })
+      Filter.atTop (nhds 0) :=
+    tendsto_const_nhds.congr fun t => (hzero t).symm
+  exact zero_ne_one (tendsto_nhds_unique htend0 htend)
 
 end Papers.arxiv_2608_08344

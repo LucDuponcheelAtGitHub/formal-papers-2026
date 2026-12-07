@@ -1,5 +1,7 @@
 # An Equality Condition for the Dobrushin Bound on Attention Rollout and How Often It Holds in Trained Transformers
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 ## Source & Attribution
 
 - **Title**: *An equality condition for the Dobrushin bound on attention rollout and how often it holds in trained transformers*

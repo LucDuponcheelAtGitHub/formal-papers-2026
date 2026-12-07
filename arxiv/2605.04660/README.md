@@ -1,5 +1,7 @@
 # A third-order multi-moment cell-centered Lagrangian scheme for hydrodynamics with an accurate 2D nodal solver (`arXiv:2605.04660v1`)
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 ## Formalization Notes
 
 The notes below record mathematical statement discrepancies, missing regularity or positivity hypotheses, and typographical index/sign issues identified while formalizing Zhang, Wang, Shen, and Yang, *"A third-order multi-moment cell-centered Lagrangian scheme for hydrodynamics with an accurate 2D nodal solver"* (`main.tex`, `arXiv:2605.04660v1`, `2026-05-06`). Each discrepancy below has been verified against the compiled LaTeX before `\end{document}` (line 3144).

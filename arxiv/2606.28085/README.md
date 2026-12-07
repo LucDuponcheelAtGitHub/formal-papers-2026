@@ -1,20 +1,22 @@
 # Average Divisibility in Character Tables of $\mathrm{GL}_2(\mathbb{F}_q)$
 
-Lean 4 formalization of `arXiv:2606.28085v3` by **Anwesh Ray** and **Mishty Ray**.
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
+Lean 4 formalization of `arXiv:2606.28085v1` by **Anwesh Ray** and **Mishty Ray**.
 
 ## Source & Attribution
 
 - **Title**: *Average divisibility in character tables of $\mathrm{GL}_2(\mathbb{F}_q)$*
 - **Author(s)**: Anwesh Ray, Mishty Ray
 - **Copyright**: Copyright © 2026 Anwesh Ray, Mishty Ray (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2606.28085 (`arXiv:2606.28085v3`); arXiv math.RT (2026)
+- **Source**: https://arxiv.org/abs/2606.28085 (`arXiv:2606.28085v1`); arXiv math.RT (2026)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` is an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
 
 ## Scope
 
-All definitions, lemmas, propositions, and theorems in Sections 1–5 of `arXiv:2606.28085v3` are formalized and proved under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`), with no custom axioms or unproved assumptions. Questions 1.3 and 1.4 in Section 1 are open research questions for general finite reductive and classical groups rather than theorem statements.
+All definitions, lemmas, propositions, and theorems in Sections 1–5 of `arXiv:2606.28085v1` are formalized and proved under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`), with no custom axioms or unproved assumptions. Questions 1.3 and 1.4 in Section 1 are open research questions for general finite reductive and classical groups rather than theorem statements.
 
 All paper-specific declarations live inside `namespace Papers.arxiv_2606_28085` and build directly on the complex character table `TauCeti.characterTable ℂ (GL (Fin 2) F)`, the isomorphism-class skeleton `TauCeti.SimpleFDRepClasses ℂ (GL (Fin 2) F)`, and the irreducible-character classification `TauCeti.GL2CharacterTable F E`.
 

@@ -31,7 +31,7 @@ and Remark 4.4 of `arXiv:2604.21756`:
 * **Poincaré–Wirtinger inequality on connected bounded $C^{1,1}$ domains**: Canonical sharp
   constant `poincareMeanZeroConst`, positivity (`poincareMeanZeroConst_pos_of_isC11Domain`), and
   the mean-zero $H^1(\Omega)$ bound (`poincare_mean_zero_of_isC11Domain`) proved via Rellich–
-  Kondrachov compactness (`TauCeti.PDE.IsC11Domain.isCompactOperator_valueL`).
+  Kondrachov compactness (`PaperLib.Analysis.EllipticPDE.IsC11Domain.isCompactOperator_valueL`).
 * **Relative energy (`\eqref{eq:energy}`) and Lemma 4.1 (`lem:coercive`)**: Quadratic energy
   equivalence $C_1 (\|u\|_{L^2}^2 + \|v\|_{L^2}^2 + \|w\|_{H^1}^2) \le \mathcal{E}(t) \le
   C_2 (\|u\|_{L^2}^2 + \|v\|_{L^2}^2 + \|w\|_{H^1}^2)$ for $\|w\|_{L^\infty} \le \delta_0$ and
@@ -219,7 +219,7 @@ theorem exists_poincare_mean_zero_bound_of_isC11Domain
         ‖TauCeti.W1p.value u‖ ^ 2 ≤ C_P * ‖TauCeti.W1p.gradient u‖ ^ 2 := by
   have hK : IsCompactOperator
       (TauCeti.W1p.valueL (mu := volume) (Omega := Ω_open) (p := 2)) :=
-    hΩ.isCompactOperator_valueL (Ω := Ω_open) (p := 2)
+    PaperLib.Analysis.EllipticPDE.IsC11Domain.isCompactOperator_valueL hΩ (Ω := Ω_open) (p := 2)
   have hfin : volume (Ω_open : Set (EuclideanSpace ℝ (Fin N))) ≠ ∞ :=
     hΩ.isBounded.measure_lt_top.ne
   have hpos : volume (Ω_open : Set (EuclideanSpace ℝ (Fin N))) ≠ 0 :=

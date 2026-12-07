@@ -60,14 +60,14 @@ for Piecewise-Linear Optimization with SOS2 Constraints* (`arXiv:2608.28988`, Ap
 
 ## Formalization Notes
 
-In Appendix G.3 (`\label{app:resource-alloc-benchmark}`, line 440), setting each right-hand side to
+In Appendix G.3 (line 440), setting each right-hand side to
 $c_i = \min_{x \in [\underline{x}, \overline{x}]} A_{i,:} x + s_i$ ($s_i \sim \mathcal{U}(5, 30)$)
 guarantees per-row feasibility (`singleRow_feasible_of_worstCaseSlack`), whereas rows with opposing
 variable signs can yield an empty joint intersection
 (`resourceAlloc_worstCaseSlack_empty_counterexample`).
 -/
 
-@[expose] public section
+public section
 
 open PaperLib
 open scoped Matrix
@@ -79,6 +79,7 @@ namespace Papers.arxiv_2608_28988
 section Helpers
 
 /-- Reindexes a `Fin J`-indexed vector (`2 ≤ J`) onto `Fin ((J - 1) + 1)` for `IsSos2`. -/
+@[expose]
 def castFinPredSucc {J : ℕ} (hJ : 2 ≤ J) (v : Fin J → ℝ) : Fin ((J - 1) + 1) → ℝ :=
   fun k ↦ v (k.cast (by omega))
 
@@ -92,6 +93,7 @@ lemma castFinPredSucc_apply {J : ℕ} (hJ : 2 ≤ J) (v : Fin J → ℝ) (k : Fi
     castFinPredSucc hJ v k = v (k.cast (by omega)) := rfl
 
 /-- Inverse reindexing from `Fin ((J - 1) + 1)` back to `Fin J`. -/
+@[expose]
 def uncastFinPredSucc {J : ℕ} (hJ : 2 ≤ J) (v : Fin ((J - 1) + 1) → ℝ) : Fin J → ℝ :=
   fun k ↦ v (k.cast (by omega))
 
@@ -100,6 +102,7 @@ private lemma sum_castFinPredSucc {J : ℕ} (hJ : 2 ≤ J) (f : Fin J → ℝ) :
   Fintype.sum_equiv (Fin.castOrderIso (by omega)).toEquiv _ f fun _ ↦ rfl
 
 /-- Evaluates a tabular PWL function `{(d k, phi k)}` at `x` via inverse lookup on `d`. -/
+@[expose]
 noncomputable def pwlTableFunc {J : ℕ} (d phi : Fin J → ℝ) (x : ℝ) : ℝ := by
   classical
   exact if h : ∃ k : Fin J, d k = x then phi h.choose else 0
@@ -153,6 +156,7 @@ private lemma pwlSolution_ext {n J m : ℕ} {P : PwlProblem n J m} {s₁ s₂ : 
 
 /-- Extends an embedding `f : Fin m ↪ Fin n` (`m ≤ n`) to a permutation `Fin n ≃ Fin n` mapping
 each `Fin.castLE h p` to `f p`. -/
+@[expose]
 noncomputable def embeddingExtendEquiv {m n : ℕ} (h : m ≤ n) (f : Fin m ↪ Fin n) :
     Fin n ≃ Fin n := by
   classical
@@ -220,10 +224,10 @@ structure PortfolioInstance (N F S J : ℕ) where
   phi : Fin N → Fin J → ℝ
   /-- Strict monotonicity of the holding breakpoints `d j` for each asset `j`. -/
   hdMono : ∀ j, StrictMono (d j)
-  /-- Left endpoint match `d j 0 = lw j`. -/
-  hdLeft : ∀ j, d j ⟨0, by omega⟩ = lw j
-  /-- Right endpoint match `d j (J - 1) = uw j`. -/
-  hdRight : ∀ j, d j ⟨J - 1, by omega⟩ = uw j
+  /-- Left endpoint containment `d j 0 ≤ lw j`. -/
+  hdLeft : ∀ j, d j ⟨0, by omega⟩ ≤ lw j
+  /-- Right endpoint containment `uw j ≤ d j (J - 1)`. -/
+  hdRight : ∀ j, uw j ≤ d j ⟨J - 1, by omega⟩
 
 /-- Primal variable triple `(w, z, λ)` for a portfolio instance `I`. -/
 @[ext]
@@ -236,6 +240,7 @@ structure PortfolioSolution {N F S J : ℕ} (I : PortfolioInstance N F S J) wher
   lam : Fin N → Fin J → ℝ
 
 /-- Portfolio objective $-\sum_j \mu_j w_j + \gamma \sum_j z_j$. -/
+@[expose]
 def PortfolioInstance.objective {N F S J : ℕ} (I : PortfolioInstance N F S J)
     (sol : PortfolioSolution I) : ℝ :=
   -(∑ j : Fin N, I.mu j * sol.w j) + I.gamma * (∑ j : Fin N, sol.z j)
@@ -252,6 +257,7 @@ lemma PortfolioInstance.objective_apply {N F S J : ℕ} (I : PortfolioInstance N
     I.objective sol = -(∑ j : Fin N, I.mu j * sol.w j) + I.gamma * (∑ j : Fin N, sol.z j) := rfl
 
 /-- Global SOS2 feasibility of `sol` for `I : PortfolioInstance N F S J`. -/
+@[expose]
 def PortfolioInstance.IsFeasible {N F S J : ℕ} (I : PortfolioInstance N F S J)
     (sol : PortfolioSolution I) : Prop :=
   (∑ j, sol.w j) ≤ I.cap ∧ (∀ i, (∑ j, I.sigma i j * sol.w j) ≤ I.riskBudget i) ∧
@@ -272,7 +278,7 @@ lemma PortfolioInstance.isFeasible_def {N F S J : ℕ} (I : PortfolioInstance N 
       Optimization.IsSos2 (castFinPredSucc I.hJ (sol.lam j))) := rfl
 
 /-- Unfolding equivalence for `PortfolioInstance.IsFeasible`. -/
-@[simp, grind =]
+@[grind =]
 lemma PortfolioInstance.isFeasible_iff {N F S J : ℕ} (I : PortfolioInstance N F S J)
     (sol : PortfolioSolution I) : I.IsFeasible sol ↔ (∑ j, sol.w j) ≤ I.cap ∧
     (∀ i, (∑ j, I.sigma i j * sol.w j) ≤ I.riskBudget i) ∧
@@ -280,9 +286,10 @@ lemma PortfolioInstance.isFeasible_iff {N F S J : ℕ} (I : PortfolioInstance N 
     (∀ j, I.lw j ≤ sol.w j ∧ sol.w j ≤ I.uw j) ∧
     ∀ j, (∀ k, 0 ≤ sol.lam j k) ∧ (∑ k, sol.lam j k = 1) ∧
       (∑ k, I.d j k * sol.lam j k = sol.w j) ∧ (∑ k, I.phi j k * sol.lam j k = sol.z j) ∧
-      Optimization.IsSos2 (castFinPredSucc I.hJ (sol.lam j)) := Iff.rfl
+      Optimization.IsSos2 (castFinPredSucc I.hJ (sol.lam j)) := by rfl
 
 /-- Coupling constraint matrix row for `PortfolioInstance.toPwlProblem`. -/
+@[expose]
 def portfolioRow {N F S J : ℕ} (I : PortfolioInstance N F S J)
     (r : Fin (1 + F + S)) (j : Fin N) : ℝ :=
   match finSumFinEquiv.symm r with
@@ -290,6 +297,7 @@ def portfolioRow {N F S J : ℕ} (I : PortfolioInstance N F S J)
   | Sum.inr s => if I.sector j = s then 1 else 0
 
 /-- Coupling constraint right-hand side for `PortfolioInstance.toPwlProblem`. -/
+@[expose]
 def portfolioRhs {N F S J : ℕ} (I : PortfolioInstance N F S J) (r : Fin (1 + F + S)) : ℝ :=
   match finSumFinEquiv.symm r with
   | Sum.inl r1 =>
@@ -297,6 +305,7 @@ def portfolioRhs {N F S J : ℕ} (I : PortfolioInstance N F S J) (r : Fin (1 + F
   | Sum.inr s => I.sectorBudget s
 
 /-- Canonical embedding of a `PortfolioInstance N F S J` into `PwlProblem N N (1 + F + S)`. -/
+@[expose]
 noncomputable def PortfolioInstance.toPwlProblem {N F S J : ℕ}
     (I : PortfolioInstance N F S J) : PwlProblem N N (1 + F + S) where
   hJn := le_rfl; c := fun j ↦ -I.mu j; e := fun _ ↦ I.gamma
@@ -309,11 +318,13 @@ noncomputable def PortfolioInstance.toPwlProblem {N F S J : ℕ}
   hBox := I.hBox; hEndLeft := I.hdLeft; hEndRight := I.hdRight
 
 /-- Maps a `PortfolioSolution I` to a `PwlSolution I.toPwlProblem`. -/
+@[expose]
 def PortfolioSolution.toPwlSolution {N F S J : ℕ} {I : PortfolioInstance N F S J}
     (sol : PortfolioSolution I) : PwlSolution I.toPwlProblem where
   x := sol.w; z := sol.z; lam := fun j ↦ castFinPredSucc I.hJ (sol.lam j)
 
 /-- Maps a `PwlSolution I.toPwlProblem` back to a `PortfolioSolution I`. -/
+@[expose]
 def PortfolioSolution.ofPwlSolution {N F S J : ℕ} {I : PortfolioInstance N F S J}
     (psol : PwlSolution I.toPwlProblem) : PortfolioSolution I where
   w := psol.x; z := psol.z; lam := fun j ↦ uncastFinPredSucc I.hJ (psol.lam j)
@@ -457,6 +468,7 @@ structure WorkforceSolution {W P T J : ℕ} (I : WorkforceInstance W P T J) wher
   lam : Fin W → Fin P → Fin J → ℝ
 
 /-- Workforce objective $\sum_{w,p} z_{w,p}$. -/
+@[expose]
 def WorkforceInstance.objective {W P T J : ℕ} (I : WorkforceInstance W P T J)
     (sol : WorkforceSolution I) : ℝ :=
   ∑ w : Fin W, ∑ p : Fin P, sol.z w p
@@ -473,6 +485,7 @@ lemma WorkforceInstance.objective_apply {W P T J : ℕ} (I : WorkforceInstance W
     I.objective sol = ∑ w : Fin W, ∑ p : Fin P, sol.z w p := rfl
 
 /-- Global SOS2 feasibility of `sol` for `I : WorkforceInstance W P T J`. -/
+@[expose]
 def WorkforceInstance.IsFeasible {W P T J : ℕ} (I : WorkforceInstance W P T J)
     (sol : WorkforceSolution I) : Prop :=
   (∀ t p, I.minHours t p ≤ ∑ w, I.kappa w t * sol.h w p) ∧
@@ -495,7 +508,7 @@ lemma WorkforceInstance.isFeasible_def {W P T J : ℕ} (I : WorkforceInstance W 
       Optimization.IsSos2 (castFinPredSucc I.hJ (sol.lam w p))) := rfl
 
 /-- Unfolding equivalence for `WorkforceInstance.IsFeasible`. -/
-@[simp, grind =]
+@[grind =]
 lemma WorkforceInstance.isFeasible_iff {W P T J : ℕ} (I : WorkforceInstance W P T J)
     (sol : WorkforceSolution I) :
     I.IsFeasible sol ↔ (∀ t p, I.minHours t p ≤ ∑ w, I.kappa w t * sol.h w p) ∧
@@ -504,9 +517,10 @@ lemma WorkforceInstance.isFeasible_iff {W P T J : ℕ} (I : WorkforceInstance W 
     ∀ w p, (∀ k, 0 ≤ sol.lam w p k) ∧ (∑ k, sol.lam w p k = 1) ∧
       (∑ k, I.d w p k * sol.lam w p k = sol.h w p) ∧
       (∑ k, I.phi w p k * sol.lam w p k = sol.z w p) ∧
-      Optimization.IsSos2 (castFinPredSucc I.hJ (sol.lam w p)) := Iff.rfl
+      Optimization.IsSos2 (castFinPredSucc I.hJ (sol.lam w p)) := by rfl
 
 /-- Coupling constraint matrix row for `WorkforceInstance.toPwlProblem`. -/
+@[expose]
 def workforceRowEntry {W P T J : ℕ} (I : WorkforceInstance W P T J)
     (r : Fin (T * P + P)) (wp : Fin (W * P)) : ℝ :=
   let (w, p') := finProdFinEquiv.symm wp
@@ -517,6 +531,7 @@ def workforceRowEntry {W P T J : ℕ} (I : WorkforceInstance W P T J)
 
 /-- Canonical embedding of a `WorkforceInstance W P T J` into
 `PwlProblem (W * P) (W * P) (T * P + P)`. -/
+@[expose]
 noncomputable def WorkforceInstance.toPwlProblem {W P T J : ℕ}
     (I : WorkforceInstance W P T J) : PwlProblem (W * P) (W * P) (T * P + P) where
   hJn := le_rfl; c := 0; e := fun _ ↦ 1; A := Matrix.of (workforceRowEntry I); G := 0
@@ -535,10 +550,11 @@ noncomputable def WorkforceInstance.toPwlProblem {W P T J : ℕ}
   hMono := fun wp a b hab ↦
     I.hdMono (finProdFinEquiv.symm wp).1 (finProdFinEquiv.symm wp).2 hab
   hBox := fun wp ↦ I.hBox (finProdFinEquiv.symm wp).1
-  hEndLeft := fun wp ↦ I.hdLeft (finProdFinEquiv.symm wp).1 (finProdFinEquiv.symm wp).2
-  hEndRight := fun wp ↦ I.hdRight (finProdFinEquiv.symm wp).1 (finProdFinEquiv.symm wp).2
+  hEndLeft := fun wp ↦ (I.hdLeft (finProdFinEquiv.symm wp).1 (finProdFinEquiv.symm wp).2).le
+  hEndRight := fun wp ↦ (I.hdRight (finProdFinEquiv.symm wp).1 (finProdFinEquiv.symm wp).2).ge
 
 /-- Maps a `WorkforceSolution I` to a `PwlSolution I.toPwlProblem`. -/
+@[expose]
 def WorkforceSolution.toPwlSolution {W P T J : ℕ} {I : WorkforceInstance W P T J}
     (sol : WorkforceSolution I) : PwlSolution I.toPwlProblem where
   x := fun wp ↦ sol.h (finProdFinEquiv.symm wp).1 (finProdFinEquiv.symm wp).2
@@ -547,6 +563,7 @@ def WorkforceSolution.toPwlSolution {W P T J : ℕ} {I : WorkforceInstance W P T
     castFinPredSucc I.hJ (sol.lam (finProdFinEquiv.symm wp).1 (finProdFinEquiv.symm wp).2)
 
 /-- Maps a `PwlSolution I.toPwlProblem` back to a `WorkforceSolution I`. -/
+@[expose]
 def WorkforceSolution.ofPwlSolution {W P T J : ℕ} {I : WorkforceInstance W P T J}
     (psol : PwlSolution I.toPwlProblem) : WorkforceSolution I where
   h := fun w p ↦ psol.x (finProdFinEquiv (w, p))
@@ -696,10 +713,10 @@ structure ResourceAllocInstance (G K L M Npwl J : ℕ) where
   phi : Fin Npwl → Fin J → ℝ
   /-- Strict monotonicity of the breakpoints `d p` for each PWL-active product `p`. -/
   hdMono : ∀ p, StrictMono (d p)
-  /-- Left endpoint match `d p 0 = lx (pwlIdx p)`. -/
-  hdLeft : ∀ p, d p ⟨0, by omega⟩ = lx (pwlIdx p)
-  /-- Right endpoint match `d p (J - 1) = ux (pwlIdx p)`. -/
-  hdRight : ∀ p, d p ⟨J - 1, by omega⟩ = ux (pwlIdx p)
+  /-- Left endpoint containment `d p 0 ≤ lx (pwlIdx p)`. -/
+  hdLeft : ∀ p, d p ⟨0, by omega⟩ ≤ lx (pwlIdx p)
+  /-- Right endpoint containment `ux (pwlIdx p) ≤ d p (J - 1)`. -/
+  hdRight : ∀ p, ux (pwlIdx p) ≤ d p ⟨J - 1, by omega⟩
 
 /-- Primal variable triple `(x, z, λ)` for a block-angular resource allocation instance `I`. -/
 @[ext]
@@ -713,6 +730,7 @@ structure ResourceAllocSolution {G K L M Npwl J : ℕ}
   lam : Fin Npwl → Fin J → ℝ
 
 /-- Resource allocation objective $\sum_{p} z_p$. -/
+@[expose]
 def ResourceAllocInstance.objective {G K L M Npwl J : ℕ}
     (I : ResourceAllocInstance G K L M Npwl J) (sol : ResourceAllocSolution I) : ℝ :=
   ∑ p : Fin Npwl, sol.z p
@@ -729,6 +747,7 @@ lemma ResourceAllocInstance.objective_apply {G K L M Npwl J : ℕ}
     I.objective sol = ∑ p : Fin Npwl, sol.z p := rfl
 
 /-- Global SOS2 feasibility of `sol` for `I : ResourceAllocInstance G K L M Npwl J`. -/
+@[expose]
 def ResourceAllocInstance.IsFeasible {G K L M Npwl J : ℕ}
     (I : ResourceAllocInstance G K L M Npwl J) (sol : ResourceAllocSolution I) : Prop :=
   (∀ g r, ((I.aLoc g) *ᵥ (fun k ↦ sol.x (finProdFinEquiv (g, k)))) r ≤ I.cLoc g r) ∧
@@ -751,7 +770,7 @@ lemma ResourceAllocInstance.isFeasible_def {G K L M Npwl J : ℕ}
       Optimization.IsSos2 (castFinPredSucc I.hJ (sol.lam p))) := rfl
 
 /-- Unfolding equivalence for `ResourceAllocInstance.IsFeasible`. -/
-@[simp, grind =]
+@[grind =]
 lemma ResourceAllocInstance.isFeasible_iff {G K L M Npwl J : ℕ}
     (I : ResourceAllocInstance G K L M Npwl J) (sol : ResourceAllocSolution I) :
     I.IsFeasible sol ↔ (∀ g r, ((I.aLoc g) *ᵥ (fun k ↦ sol.x (finProdFinEquiv (g, k)))) r ≤
@@ -760,9 +779,10 @@ lemma ResourceAllocInstance.isFeasible_iff {G K L M Npwl J : ℕ}
     ∀ p, (∀ k, 0 ≤ sol.lam p k) ∧ (∑ k, sol.lam p k = 1) ∧
       (∑ k, I.d p k * sol.lam p k = sol.x (I.pwlIdx p)) ∧
       (∑ k, I.phi p k * sol.lam p k = sol.z p) ∧
-      Optimization.IsSos2 (castFinPredSucc I.hJ (sol.lam p)) := Iff.rfl
+      Optimization.IsSos2 (castFinPredSucc I.hJ (sol.lam p)) := by rfl
 
 /-- Unpermuted coupling matrix entry for `ResourceAllocInstance.toPwlProblem`. -/
+@[expose]
 def resourceAllocUnpermRow {G K L M Npwl J : ℕ} (I : ResourceAllocInstance G K L M Npwl J)
     (row : Fin (G * L + M)) (j : Fin (G * K)) : ℝ :=
   match finSumFinEquiv.symm row with
@@ -775,6 +795,7 @@ def resourceAllocUnpermRow {G K L M Npwl J : ℕ} (I : ResourceAllocInstance G K
 /-- Canonical embedding of a `ResourceAllocInstance G K L M Npwl J` into
 `PwlProblem (G * K) Npwl (G * L + M)`, permuting coordinates so the `Npwl` PWL-active variables
 occupy the prefix `Fin.castLE I.hNpwl`. -/
+@[expose]
 noncomputable def ResourceAllocInstance.toPwlProblem {G K L M Npwl J : ℕ}
     (I : ResourceAllocInstance G K L M Npwl J) : PwlProblem (G * K) Npwl (G * L + M) :=
   let e := embeddingExtendEquiv I.hNpwl I.pwlIdx
@@ -795,13 +816,14 @@ noncomputable def ResourceAllocInstance.toPwlProblem {G K L M Npwl J : ℕ}
     hMono := fun p a b hab ↦ I.hdMono p hab
     hBox := fun i ↦ I.hBox (e i)
     hEndLeft := fun p ↦ by
-      change I.d p ⟨0, by have := I.hJ; omega⟩ = I.lx (e (Fin.castLE I.hNpwl p))
+      change I.d p ⟨0, by have := I.hJ; omega⟩ ≤ I.lx (e (Fin.castLE I.hNpwl p))
       rw [embeddingExtendEquiv_castLE]; exact I.hdLeft p
     hEndRight := fun p ↦ by
-      change I.d p ⟨J - 1, by have := I.hJ; omega⟩ = I.ux (e (Fin.castLE I.hNpwl p))
+      change I.ux (e (Fin.castLE I.hNpwl p)) ≤ I.d p ⟨J - 1, by have := I.hJ; omega⟩
       rw [embeddingExtendEquiv_castLE]; exact I.hdRight p }
 
 /-- Maps a `ResourceAllocSolution I` to a `PwlSolution I.toPwlProblem`. -/
+@[expose]
 noncomputable def ResourceAllocSolution.toPwlSolution {G K L M Npwl J : ℕ}
     {I : ResourceAllocInstance G K L M Npwl J} (sol : ResourceAllocSolution I) :
     PwlSolution I.toPwlProblem where
@@ -810,6 +832,7 @@ noncomputable def ResourceAllocSolution.toPwlSolution {G K L M Npwl J : ℕ}
   lam := fun p ↦ castFinPredSucc I.hJ (sol.lam p)
 
 /-- Maps a `PwlSolution I.toPwlProblem` back to a `ResourceAllocSolution I`. -/
+@[expose]
 noncomputable def ResourceAllocSolution.ofPwlSolution {G K L M Npwl J : ℕ}
     {I : ResourceAllocInstance G K L M Npwl J} (psol : PwlSolution I.toPwlProblem) :
     ResourceAllocSolution I where
@@ -879,7 +902,8 @@ encoding. -/
 theorem resourceAlloc_toPwlProblem_objective_eq {G K L M Npwl J : ℕ}
     (I : ResourceAllocInstance G K L M Npwl J) (sol : ResourceAllocSolution I) :
     I.objective sol = I.toPwlProblem.objective sol.toPwlSolution := by
-  rw [ResourceAllocInstance.objective_apply, PwlProblem.objective_apply, dotProduct, dotProduct]
+  rw [ResourceAllocInstance.objective_apply I sol,
+    PwlProblem.objective_apply I.toPwlProblem sol.toPwlSolution, dotProduct, dotProduct]
   dsimp [ResourceAllocInstance.toPwlProblem, ResourceAllocSolution.toPwlSolution]; simp
 
 /-- Existential feasibility equivalence between `ResourceAllocSolution I` and
@@ -925,6 +949,7 @@ end ResourceAllocBenchmark
 section WorstCaseSlackAnalysis
 
 /-- Row-wise box minimum $\min_{x \in [\ell, u]} \mathrm{row} \cdot x$. -/
+@[expose]
 noncomputable def boxRowMin {N : ℕ} (row lx ux : Fin N → ℝ) : ℝ :=
   ∑ j : Fin N, if 0 ≤ row j then row j * lx j else row j * ux j
 
@@ -938,6 +963,7 @@ lemma boxRowMin_apply {N : ℕ} (row lx ux : Fin N → ℝ) :
     boxRowMin row lx ux = ∑ j : Fin N, if 0 ≤ row j then row j * lx j else row j * ux j := rfl
 
 /-- Row-wise box minimizer attaining `boxRowMin row lx ux`. -/
+@[expose]
 noncomputable def boxRowMinimizer {N : ℕ} (row lx ux : Fin N → ℝ) : Fin N → ℝ :=
   fun j ↦ if 0 ≤ row j then lx j else ux j
 
@@ -985,6 +1011,7 @@ post-processing $c_i = \min_{x \in [\underline{x}, \overline{x}]} A_{i,:} x + s_
 $s_i \in [5, 30]$ and $A_{i,j} \in [-2, 2]$ on the tight box
 $[\underline{x}_0, \overline{x}_0] = [30085/10000, 170015/10000]$ yields nonempty individual rows
 yet an empty joint feasible region. -/
+@[expose]
 noncomputable def counterexampleResourceAllocInstance : ResourceAllocInstance 1 1 2 0 1 2 where
   hNpwl := le_rfl; hJ := le_rfl; pwlIdx := Function.Embedding.refl _
   aLoc := fun _ ↦ ![![2], ![-2]]
@@ -993,11 +1020,11 @@ noncomputable def counterexampleResourceAllocInstance : ResourceAllocInstance 1 
       ![30085 / 10000] ![170015 / 10000] + (![5, 5] : Fin 2 → ℝ) r
   aGlob := 0; cGlob := 0; lx := ![30085 / 10000]; ux := ![170015 / 10000]
   hBox := fun j ↦ by fin_cases j; norm_num
-  d := fun _ ↦ ![30085 / 10000, 170015 / 10000]; phi := fun _ ↦ ![10, 20]
+  d := fun _ ↦ ![1 / 100, 20]; phi := fun _ ↦ ![10, 20]
   hdMono := fun _ i j hij ↦ by
     fin_cases i <;> fin_cases j <;> first | exact absurd hij (by decide) | norm_num
-  hdLeft := fun p ↦ by fin_cases p; rfl
-  hdRight := fun p ↦ by fin_cases p; rfl
+  hdLeft := fun p ↦ by fin_cases p; norm_num
+  hdRight := fun p ↦ by fin_cases p; norm_num
 
 /-- Counterexample to joint feasibility under row-wise worst-case slack post-processing:
 every individual row of `counterexampleResourceAllocInstance` is box-feasible, yet no box-feasible
@@ -1065,8 +1092,8 @@ theorem resourceAlloc_feasible_of_reference_slack {G K L M Npwl J : ℕ}
     have hclip : Optimization.clampToInterval
         (dP p ⟨0, by omega⟩) (dP p ⟨J - 1, by omega⟩) (x₀ (I.pwlIdx p)) = x₀ (I.pwlIdx p) :=
       Optimization.clampToInterval_eq_self
-        ⟨by change I.d p ⟨0, by omega⟩ ≤ _; rw [I.hdLeft p]; exact (hx₀Box (I.pwlIdx p)).1,
-         by change _ ≤ I.d p ⟨J - 1, by omega⟩; rw [I.hdRight p]; exact (hx₀Box (I.pwlIdx p)).2⟩
+        ⟨(I.hdLeft p).trans (hx₀Box (I.pwlIdx p)).1,
+         (hx₀Box (I.pwlIdx p)).2.trans (I.hdRight p)⟩
     rw [hclip] at hs; exact ⟨hs.2.2.1, hs.2.2.2⟩
   let sol : ResourceAllocSolution I :=
     { x := x₀, z := fun p ↦ ∑ k : Fin ((J - 1) + 1), phiP p k * lamP p k
@@ -1189,6 +1216,7 @@ private lemma fin3_pwl_link {d phi : Fin 3 → ℝ} {w z a b c : ℝ} (hac : a =
 /-- Concrete 2-asset, 1-factor, 2-sector, 3-breakpoint portfolio benchmark instance with tight
 boxes `[2, 9]` and `[1, 8]` (width `7 = 0.7 * 10`) and strictly smaller segment widths `3` and
 `4`, forcing multi-segment SOS2 exploration. -/
+@[expose]
 noncomputable def witnessPortfolioInstance : PortfolioInstance 2 1 2 3 where
   hS := by decide
   hJ := by decide
@@ -1209,10 +1237,11 @@ noncomputable def witnessPortfolioInstance : PortfolioInstance 2 1 2 3 where
     fin_cases j
     · exact Fin.strictMono_iff_lt_succ.mpr fun i ↦ by fin_cases i <;> norm_num
     · exact Fin.strictMono_iff_lt_succ.mpr fun i ↦ by fin_cases i <;> norm_num
-  hdLeft := fun j ↦ by fin_cases j <;> rfl
-  hdRight := fun j ↦ by fin_cases j <;> rfl
+  hdLeft := fun j ↦ by fin_cases j <;> exact le_rfl
+  hdRight := fun j ↦ by fin_cases j <;> exact le_rfl
 
 /-- Concrete SOS2-feasible solution for `witnessPortfolioInstance`. -/
+@[expose]
 noncomputable def witnessPortfolioSol : PortfolioSolution witnessPortfolioInstance where
   w := ![7 / 2, 6]
   z := ![2, 3]
@@ -1247,6 +1276,7 @@ theorem witnessPortfolio_feasible_and_tightBox :
       (fun k ↦ by fin_cases j <;> fin_cases k <;> norm_num [witnessPortfolioInstance])
 
 /-- Concrete 2-worker, 2-period, 2-skill, 3-breakpoint workforce scheduling instance. -/
+@[expose]
 noncomputable def witnessWorkforceInstance : WorkforceInstance 2 2 2 3 where
   hJ := by decide
   kappa := ![![1, 1 / 2], ![1 / 2, 1]]
@@ -1263,6 +1293,7 @@ noncomputable def witnessWorkforceInstance : WorkforceInstance 2 2 2 3 where
   hdRight := fun w _ ↦ by fin_cases w <;> rfl
 
 /-- Concrete SOS2-feasible workforce schedule for `witnessWorkforceInstance`. -/
+@[expose]
 noncomputable def witnessWorkforceSol : WorkforceSolution witnessWorkforceInstance where
   h := fun _ _ ↦ 4
   z := fun _ _ ↦ 55
@@ -1286,6 +1317,7 @@ theorem witnessWorkforce_feasible :
 
 /-- Concrete 2-group, 2-product-per-group (`N = 4`), 1-local-row, 1-global-row, 2-PWL-active
 resource allocation instance with non-prefix active subset `{1, 2}` and tight active boxes. -/
+@[expose]
 def witnessResourceAllocInstance : ResourceAllocInstance 2 2 1 1 2 3 where
   hNpwl := by decide
   hJ := by decide
@@ -1300,10 +1332,11 @@ def witnessResourceAllocInstance : ResourceAllocInstance 2 2 1 1 2 3 where
   d := fun _ ↦ ![3, 10, 17]
   phi := fun _ ↦ ![12, 5, 14]
   hdMono := fun _ ↦ Fin.strictMono_iff_lt_succ.mpr fun i ↦ by fin_cases i <;> norm_num
-  hdLeft := fun p ↦ by fin_cases p <;> rfl
-  hdRight := fun p ↦ by fin_cases p <;> rfl
+  hdLeft := fun p ↦ by fin_cases p <;> exact le_rfl
+  hdRight := fun p ↦ by fin_cases p <;> exact le_rfl
 
 /-- Concrete SOS2-feasible production plan for `witnessResourceAllocInstance`. -/
+@[expose]
 noncomputable def witnessResourceAllocSol : ResourceAllocSolution witnessResourceAllocInstance where
   x := ![2, 5, 6, 1]
   z := ![10, 9]

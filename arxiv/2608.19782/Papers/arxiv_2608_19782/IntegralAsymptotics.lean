@@ -69,7 +69,7 @@ None for the declarations in this module (see `ResidueAsymptotics` for the print
 discrepancy in Proposition 2).
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2608_19782
 
@@ -271,6 +271,7 @@ theorem mul_I_segmentIntegral_higher_poles {j : ℕ} (hj : 1 ≤ j) :
 /-! ### Rational linear-form decomposition $I'_n = a_n + b_n \arctan(1/2)$ -/
 
 /-- The real-valued test integral $I'_n = \mathrm{Re}(-i I_n)$ (shown equal to $-i I_n$). -/
+@[expose]
 noncomputable def realTestIntegral (n : ℕ) : ℝ := (-Complex.I * testIntegral n).re
 
 /-- Explicit formula for `realTestIntegral`. -/
@@ -278,6 +279,7 @@ theorem realTestIntegral_def (n : ℕ) :
     realTestIntegral n = (-Complex.I * testIntegral n).re := rfl
 
 /-- The rational coefficient $b_n = 2 A_0(n)$ multiplying $\arctan(1/2)$ in $I'_n$. -/
+@[expose]
 noncomputable def arctanCoeffB (n : ℕ) : ℚ := 2 * coeffA n 0
 
 /-- Explicit formula for `arctanCoeffB`. -/
@@ -290,6 +292,7 @@ theorem arctanCoeffB_zero : arctanCoeffB 0 = 1 / 17 := by
 /-- The rational constant term $a_n \in \mathbb{Q}$ in the linear form
 $I'_n = a_n + b_n \arctan(1/2)$, obtained from $-i$ times the polynomial and higher-pole integrals.
 -/
+@[expose]
 noncomputable def ratPartA (n : ℕ) : ℚ :=
   (∑ m ∈ Finset.range ((quotPoly n).natDegree + 1),
     ((quotPoly n).coeff m : ℚ) / (m + 1 : ℚ) *

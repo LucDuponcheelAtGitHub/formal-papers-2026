@@ -24,11 +24,11 @@ Taylor-remainder / local-trapping bridges for the Taylor Tube method:
 
 1. **Autonomous IVP trajectories, well-posedness, and gluing** (`IsIVPSolution`,
    `IsIVPWellPosed`, `ivpSol`, `gluePath`): solutions of `x' = f (x t)` on `[0, h]`,
-   unique-existence validity (`\label{bfx'}`), canonical trajectory selection, time restriction,
+   unique-existence validity (Section 1), canonical trajectory selection, time restriction,
    shifting, and piecewise trajectory gluing.
 2. **Reachable sets, enclosures, and $\varepsilon$-covers** (`endSet`, `imageSet`,
    `IsEndEnclosure`, `IsFullEnclosure`, `IsEpsCover`): reachable end and image sets
-   (`\label{endImage}`), enclosures, $\varepsilon$-covers (`\label{endbff}`), and cover assembly
+   (Section 1), enclosures, $\varepsilon$-covers (Section 1), and cover assembly
    under $2^n$-box subdivision.
 3. **Closed-convex integral and Taylor remainder bridges** (`closedConvex_integral_mem`,
    `sub_autonomousTaylorStep_mem_of_isIVPSolution`,
@@ -55,12 +55,12 @@ Taylor-remainder / local-trapping bridges for the Taylor Tube method:
 ## Source correspondence
 
 * `inc/1-intro.tex` (`Section 1: Introduction`):
-  * `\label{bfx'}` -> `IsIVPSolution`, `IsIVPWellPosed`
-  * `\label{endImage}` -> `endSet`, `imageSet`, `IsEndEnclosure`, `IsFullEnclosure`
-  * `\label{endbff}` -> `IsEpsCover`
+  * Autonomous IVP equation and validity -> `IsIVPSolution`, `IsIVPWellPosed`
+  * Reachable end and image sets -> `endSet`, `imageSet`, `IsEndEnclosure`, `IsFullEnclosure`
+  * Box $\varepsilon$-cover condition -> `IsEpsCover`
 -/
 
-@[expose] public section
+public section
 
 open Filter MeasureTheory Metric Set Topology
 open scoped ContDiff NNReal Pointwise
@@ -76,7 +76,7 @@ section Glue
 variable {E : Type*}
 
 /-- Piecewise gluing of two trajectories `x₁` on `[0, h₁]` and `x₂` on `[0, h₂]`. -/
-def gluePath (h₁ : ℝ) (x₁ x₂ : ℝ → E) (t : ℝ) : E := by
+@[expose] def gluePath (h₁ : ℝ) (x₁ x₂ : ℝ → E) (t : ℝ) : E := by
   classical exact if t ≤ h₁ then x₁ t else x₂ (t - h₁)
 
 /-- Defining formula for `gluePath`. -/
@@ -116,7 +116,7 @@ section IVP
 variable {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
 
 /-- `x : ℝ → E` is a solution of the autonomous IVP `x' = f(x)` on `[0, h]` starting in `B₀`. -/
-def IsIVPSolution (f : E → E) (B₀ : Set E) (h : ℝ) (x : ℝ → E) : Prop :=
+@[expose] def IsIVPSolution (f : E → E) (B₀ : Set E) (h : ℝ) (x : ℝ → E) : Prop :=
   x 0 ∈ B₀ ∧ ∀ t ∈ Set.Icc 0 h, HasDerivWithinAt x (f (x t)) (Set.Icc 0 h) t
 
 /-- Definitional expansion of `IsIVPSolution`. -/
@@ -249,7 +249,7 @@ theorem eqOn_of_isIVPSolution {f : E → E} (hf : LocallyLipschitz f) {p₀ : E}
   exact hx0.trans hy0.symm
 
 /-- Well-posedness (existence and uniqueness of trajectories) for `(f, B₀, h)`. -/
-def IsIVPWellPosed (f : E → E) (B₀ : Set E) (h : ℝ) : Prop :=
+@[expose] def IsIVPWellPosed (f : E → E) (B₀ : Set E) (h : ℝ) : Prop :=
   0 < h ∧ ∀ p₀ ∈ B₀,
     ∃ x, IsIVPSolution f {p₀} h x ∧ ∀ y, IsIVPSolution f {p₀} h y → Set.EqOn y x (Set.Icc 0 h)
 
@@ -318,11 +318,11 @@ theorem IsIVPWellPosed.mono_time_of_contDiff {f : E → E} {B₀ : Set E} {h h' 
   hw.mono_time hf.locallyLipschitz hh' hle
 
 /-- Reachable end set `End_f(B₀, h) = {x h | x ∈ IVP_f(B₀, h)}`. -/
-def endSet (f : E → E) (B₀ : Set E) (h : ℝ) : Set E :=
+@[expose] def endSet (f : E → E) (B₀ : Set E) (h : ℝ) : Set E :=
   {y | ∃ x, IsIVPSolution f B₀ h x ∧ x h = y}
 
 /-- Reachable image set `Image_f(B₀, h) = {x t | x ∈ IVP_f(B₀, h), t ∈ [0, h]}`. -/
-def imageSet (f : E → E) (B₀ : Set E) (h : ℝ) : Set E :=
+@[expose] def imageSet (f : E → E) (B₀ : Set E) (h : ℝ) : Set E :=
   {y | ∃ x, IsIVPSolution f B₀ h x ∧ ∃ t ∈ Set.Icc 0 h, x t = y}
 
 /-- Definitional expansion of `endSet`. -/
@@ -418,11 +418,11 @@ theorem mem_imageSet_iff_of_isIVPWellPosed {f : E → E} {B₀ : Set E} {h : ℝ
     exact ivpSol_mem_imageSet hw hp₀ ht
 
 /-- `S` is an end-enclosure for `(f, B₀, h)` if `endSet f B₀ h ⊆ S`. -/
-def IsEndEnclosure (f : E → E) (B₀ : Set E) (h : ℝ) (S : Set E) : Prop :=
+@[expose] def IsEndEnclosure (f : E → E) (B₀ : Set E) (h : ℝ) (S : Set E) : Prop :=
   endSet f B₀ h ⊆ S
 
 /-- `F` is a full-enclosure for `(f, B₀, h)` if `imageSet f B₀ h ⊆ F`. -/
-def IsFullEnclosure (f : E → E) (B₀ : Set E) (h : ℝ) (F : Set E) : Prop :=
+@[expose] def IsFullEnclosure (f : E → E) (B₀ : Set E) (h : ℝ) (F : Set E) : Prop :=
   imageSet f B₀ h ⊆ F
 
 /-- Definitional expansion of `IsEndEnclosure`. -/
@@ -486,7 +486,7 @@ theorem IsFullEnclosure.mem_of_isIVPSolution {f : E → E} {B₀ F : Set E} {h t
 
 /-- `C` is an `ε`-cover of `endSet f B₀ h` if
 `endSet f B₀ h ⊆ ⋃ B ∈ C, B ⊆ endSet f B₀ h + [-ε, ε]^n`. -/
-def IsEpsCover {n : ℕ}
+@[expose] def IsEpsCover {n : ℕ}
     (f : EuclideanSpace ℝ (Fin n) → EuclideanSpace ℝ (Fin n))
     (B₀ : Set (EuclideanSpace ℝ (Fin n))) (h ε : ℝ)
     (C : Finset (IntervalBox n)) : Prop :=

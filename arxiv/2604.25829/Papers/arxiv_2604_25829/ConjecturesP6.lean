@@ -20,7 +20,7 @@ import Mathlib.Tactic.NormNum
 /-!
 # Section 5 Conjecture 5.1 ($P_6^{\mathrm{ind}}$), Figure 5 ($19$-Vertex Triangulation), and Bounds
 
-Formalizes `Conjecture \ref{P_6}` and `Figure \ref{fig:9trnoP6}` (`main.tex:1247-1299`) under
+Formalizes Conjecture 5.1 and Figure 5 (`main.tex:1247-1299`) under
 standard Lean axioms (`[propext, Classical.choice, Quot.sound]`):
 * `g19Graph`: the $19$-vertex, $51$-edge $P_6^{\mathrm{ind}}$-free planar triangulation of Figure 5,
   ordered in reverse degree-$3$ peeling order (`0 = a`, `1 = b`), with straight-line planar drawing
@@ -33,16 +33,16 @@ standard Lean axioms (`[propext, Classical.choice, Quot.sound]`):
 * Unconditional exact values `inducedPlanarExtremalNumber_pathSix_of_le_nineteen` for `3 ≤ n ≤ 19`,
   unconditional lower bound `le_inducedPlanarExtremalNumber_pathSix` for all `2 ≤ n`, and the
   equivalence `inducedPathSixPlanarTuranConjecture_iff_upper_bound` reducing
-  `SimpleGraph.InducedPathSixPlanarTuranConjecture` to the upper bound for `20 ≤ n`.
+  `InducedPathSixPlanarTuranConjecture` to the upper bound for `20 ≤ n`.
 
 ## Source correspondence
 
 Corresponds to `main.tex` (arXiv:2604.25829, Section 5):
-* Lines 1248–1255 (`Conjecture \ref{P_6}`): `SimpleGraph.InducedPathSixPlanarTuranConjecture`,
+* Lines 1248–1255 (Conjecture 5.1): `InducedPathSixPlanarTuranConjecture`,
   `inducedPlanarExtremalNumber_pathSix_of_le_nineteen`,
   `le_inducedPlanarExtremalNumber_pathSix`,
   `inducedPathSixPlanarTuranConjecture_iff_upper_bound`.
-* Lines 1257–1299 (`Figure \ref{fig:9trnoP6}` and extremal family): `g19Graph`,
+* Lines 1257–1299 (Figure 5 and extremal family): `g19Graph`,
   `isTopologicallyPlanar_g19Graph`, `isInducedSubgraphFree_pathSix_g19Graph`, `p6ExtremalGraph`,
   `isTopologicallyPlanar_p6ExtremalGraph`, `isInducedSubgraphFree_pathSix_p6ExtremalGraph`.
 -/
@@ -56,7 +56,7 @@ open Computability (intPointToComplex intPointToComplex_injective vertexAvoidsOp
 
 namespace Papers.arxiv_2604_25829
 
-/-! ### 1. The $19$-Vertex $P_6^{\mathrm{ind}}$-Free Triangulation (`Figure \ref{fig:9trnoP6}`) -/
+/-! ### 1. The $19$-Vertex $P_6^{\mathrm{ind}}$-Free Triangulation (Figure 5) -/
 
 section G19Triangulation
 
@@ -83,7 +83,7 @@ private lemma g19AdjB_self (u : Fin 19) : g19AdjB u u = false := by
   have h := (List.all_eq_true.mp hc) u (List.mem_finRange u)
   simpa using h
 
-/-- The $19$-vertex triangulation of `Figure \ref{fig:9trnoP6}` (`main.tex:1259-1299`). -/
+/-- The $19$-vertex triangulation of Figure 5 (`main.tex:1259-1299`). -/
 @[expose] def g19Graph : SimpleGraph (Fin 19) where
   Adj u v := g19AdjB u v = true
   symm := ⟨fun _ _ h ↦ by simpa only [g19AdjB, Bool.or_comm] using h⟩
@@ -360,7 +360,7 @@ theorem isInducedSubgraphFree_pathSix_g19Petal :
         · exact binaryPetalAmalgam_adj_inr_inl_inr_inl g19Petal g19Petal w₁ w₂ }
   exact fun ⟨f⟩ ↦ isInducedSubgraphFree_pathSix_binaryG19Petal ⟨f.trans emb⟩
 
-/-- `g19Graph` is $P_6^{\mathrm{ind}}$-free (`main.tex:1257`, `Figure \ref{fig:9trnoP6}`). -/
+/-- `g19Graph` is $P_6^{\mathrm{ind}}$-free (`main.tex:1257`, Figure 5). -/
 theorem isInducedSubgraphFree_pathSix_g19Graph :
     g19Graph.IsInducedSubgraphFree (pathGraph 6) :=
   (g19PetalIso.isInducedSubgraphFree_iff_left (pathGraph 6)).mp
@@ -502,7 +502,7 @@ theorem isInducedSubgraphFree_pathSix_p6ExtremalGraph (n : ℕ) :
       ⟨f.trans (binaryPetalAmalgamMap (p6PetalToG19 n i₁) (p6PetalToG19_adj n i₁)
         (p6PetalToG19 n i₂) (p6PetalToG19_adj n i₂))⟩
 
-/-- Unconditional lower bound matching `Conjecture \ref{P_6}` for every `2 ≤ n` (`main.tex:1257`):
+/-- Unconditional lower bound matching Conjecture 5.1 for every `2 ≤ n` (`main.tex:1257`):
 `50 * (n - 2) / 17 + 1 ≤ inducedPlanarExtremalNumber n (pathGraph 6)`. -/
 theorem le_inducedPlanarExtremalNumber_pathSix {n : ℕ} (hn : 2 ≤ n) :
     50 * (n - 2) / 17 + 1 ≤ inducedPlanarExtremalNumber n (pathGraph 6) :=
@@ -511,7 +511,7 @@ theorem le_inducedPlanarExtremalNumber_pathSix {n : ℕ} (hn : 2 ≤ n) :
     (isInducedSubgraphFree_pathSix_p6ExtremalGraph n)
     (p6ExtremalGraph_ncard_edgeSet n).ge
 
-/-- **Unconditional exact values for `3 ≤ n ≤ 19` (`Conjecture \ref{P_6}`, `main.tex:1252, 1257`)**:
+/-- **Unconditional exact values for `3 ≤ n ≤ 19` (Conjecture 5.1, `main.tex:1252, 1257`)**:
 $\mathrm{ex}_{\mathcal{P}}(n, P_6^{\mathrm{ind}}) = 3n - 6$ for every `3 ≤ n ≤ 19`. -/
 theorem inducedPlanarExtremalNumber_pathSix_of_le_nineteen {n : ℕ} (hn3 : 3 ≤ n) (hn19 : n ≤ 19) :
     inducedPlanarExtremalNumber n (pathGraph 6) = 3 * n - 6 := by
@@ -520,7 +520,7 @@ theorem inducedPlanarExtremalNumber_pathSix_of_le_nineteen {n : ℕ} (hn3 : 3 �
   have heq : 50 * (n - 2) / 17 + 1 = 3 * n - 6 := by interval_cases n <;> decide
   rwa [heq] at hlo
 
-/-- Equivalence reducing `SimpleGraph.InducedPathSixPlanarTuranConjecture` (`Conjecture \ref{P_6}`,
+/-- Equivalence reducing `InducedPathSixPlanarTuranConjecture` (Conjecture 5.1,
 `main.tex:1248-1255`) to the upper bound for `20 ≤ n`. -/
 theorem inducedPathSixPlanarTuranConjecture_iff_upper_bound :
     InducedPathSixPlanarTuranConjecture ↔

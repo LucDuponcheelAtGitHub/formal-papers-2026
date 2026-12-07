@@ -2,8 +2,8 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Nikita Lvov, "A dynamic point of view on
-   universality for random matrices over finite local rings", arXiv:2609.10894,
-   https://arxiv.org/abs/2609.10894. Original paper copyright (c) 2026 the author(s), licensed
+   universality for random matrices over finite local rings", arXiv:2609.10894v1,
+   https://arxiv.org/abs/2609.10894v1. Original paper copyright (c) 2026 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
    statements and proofs translated and formalized in Lean 4; no endorsement by the original
@@ -24,7 +24,7 @@ import Papers.arxiv_2609_10894.SawinWoodMeasure
 # Counterexample Witnesses for Source Statement Discrepancies
 
 Concrete counterexamples on genuine finite commutative local rings documenting the two statement
-discrepancies recorded in `README.md#formalization-notes` for `arXiv:2609.10894`, proved under
+discrepancies recorded in `README.md#formalization-notes` for `arXiv:2609.10894v1`, proved under
 standard Lean axioms.
 
 ## Main declarations
@@ -45,6 +45,7 @@ standard Lean axioms.
   `dualF2CosetLaw`, `dualF2CosetLaw_ideal_coset_lt_one`, `dualF2CosetLaw_subring_coset_lt_one`,
   `dualF2CosetLaw_nonUnitalSubring_coset_lt_one`,
   `not_notSupportedOnAddSubgroupCoset_dualF2CosetLaw`,
+  `not_notSupportedOnIdealOrUnitSubringCoset_dualF2CosetLaw`,
   `cohenLenstraLocalWeight_dualF2_residueField_pos`,
   `exists_sq_card_matrixCoker_of_entries_in_coset`,
   `not_nonempty_matrixCoker_linearEquiv_residueField_of_entries_in_coset`,
@@ -57,18 +58,18 @@ standard Lean axioms.
 ## Source correspondence
 
 In Nikita Lvov, *A dynamic point of view on universality for random matrices over finite local
-rings* (`arXiv:2609.10894`, `ErgodicUniversalityFinal.tex`):
-* Section 2:
+rings* (`arXiv:2609.10894v1`, `ErgodicUniversalityFinal.tex`):
+* Section 2 (Equations (2.1)–(2.2), lines 223–253):
   unitriangular orbit map $t : \mathrm{Mat} \to T \backslash \mathrm{Mat} / T$ and bordered TV
   bound.
-* Section 1.1 and Section 2.1: non-concentration condition on $\xi$, asymptotic cokernel
-  universality, and almost-sure Cesàro ergodic universality.
+* Section 1.1 (line 177) and Section 2.1: non-concentration condition on $\xi$, asymptotic
+  cokernel universality, and almost-sure Cesàro ergodic universality.
 
 ## Formalization Notes
 
 * Under the literal untransposed upper-unitriangular action $(L, U) \mapsto L M U$, top-left
   corner cokernels fail to be orbit-invariant over `ZMod 2`, and $M_{n, 0}$ is strictly invariant,
-  keeping the TV distance in `\label{eqn:dtvtinequality}` at least $1 / 3$ for all
+  keeping the TV distance in Equation (2.2) (lines 233–253) at least $1 / 3$ for all
   $u, n \in \mathbb{N}$ over `ZMod 3` with $\xi = \tfrac{1}{2}(\delta_0 + \delta_1)$.
 * Over `DualF2 := TrivSqZeroExt (ZMod 2) (ZMod 2)`
   ($\cong \mathbb{F}_2[\varepsilon]/(\varepsilon^2)$), `dualF2CosetLaw` avoids all translates of
@@ -89,7 +90,8 @@ namespace Papers.arxiv_2609_10894
 section UntransposedOrbit
 
 /-- Untransposed two-sided upper-unitriangular action `(L, U) ↦ L * M * U`. -/
-@[expose] def untransposedUnitriangularAction {R : Type*} [CommRing R] {a b : ℕ}
+@[expose]
+def untransposedUnitriangularAction {R : Type*} [CommRing R] {a b : ℕ}
     (L : Matrix (Fin a) (Fin a) R) (U : Matrix (Fin b) (Fin b) R)
     (M : Matrix (Fin a) (Fin b) R) : Matrix (Fin a) (Fin b) R := L * M * U
 
@@ -99,7 +101,8 @@ theorem untransposedUnitriangularAction_def {R : Type*} [CommRing R] {a b : ℕ}
     (M : Matrix (Fin a) (Fin b) R) : untransposedUnitriangularAction L U M = L * M * U := by rfl
 
 /-- Equivalence relation of `T \ Mat / T` orbits under untransposed multiplication `L * M * U`. -/
-@[expose] def untransposedUnitriangularOrbitRel (R : Type*) [CommRing R] (a b : ℕ)
+@[expose]
+def untransposedUnitriangularOrbitRel (R : Type*) [CommRing R] (a b : ℕ)
     (M₁ M₂ : Matrix (Fin a) (Fin b) R) : Prop :=
   ∃ L U, L.IsUpperUnitriangular ∧ U.IsUpperUnitriangular ∧
     M₂ = untransposedUnitriangularAction L U M₁
@@ -112,7 +115,8 @@ theorem untransposedUnitriangularAction_def {R : Type*} [CommRing R] {a b : ℕ}
         M₂ = untransposedUnitriangularAction L U M₁ := by rfl
 
 /-- Setoid of untransposed `T \ Mat / T` orbits on `Matrix (Fin a) (Fin b) R`. -/
-@[expose] def untransposedUnitriangularOrbitSetoid (R : Type*) [CommRing R] (a b : ℕ) :
+@[expose]
+def untransposedUnitriangularOrbitSetoid (R : Type*) [CommRing R] (a b : ℕ) :
     Setoid (Matrix (Fin a) (Fin b) R) where
   r := untransposedUnitriangularOrbitRel R a b
   iseqv :=
@@ -131,7 +135,8 @@ theorem untransposedUnitriangularAction_def {R : Type*} [CommRing R] {a b : ℕ}
           simp only [untransposedUnitriangularAction_def, Matrix.mul_assoc]⟩ }
 
 /-- Quotient space of untransposed `T \ Mat_{a × b}(R) / T` orbits. -/
-@[expose] def UntransposedUnitriangularOrbit (R : Type*) [CommRing R] (a b : ℕ) : Type _ :=
+@[expose]
+def UntransposedUnitriangularOrbit (R : Type*) [CommRing R] (a b : ℕ) : Type _ :=
   Quotient (untransposedUnitriangularOrbitSetoid R a b)
 
 instance instInhabitedUntransposedUnitriangularOrbit (R : Type*) [CommRing R] (a b : ℕ) :
@@ -147,7 +152,8 @@ instance instMeasurableSingletonClassUntransposedUnitriangularOrbit (R : Type*) 
   measurableSet_singleton _ := trivial
 
 /-- Quotient map sending `M : Matrix (Fin a) (Fin b) R` to its untransposed `T \ Mat / T` orbit. -/
-@[expose] def untransposedUnitriangularOrbitMap {R : Type*} [CommRing R] {a b : ℕ}
+@[expose]
+def untransposedUnitriangularOrbitMap {R : Type*} [CommRing R] {a b : ℕ}
     (M : Matrix (Fin a) (Fin b) R) : UntransposedUnitriangularOrbit R a b :=
   Quotient.mk (untransposedUnitriangularOrbitSetoid R a b) M
 
@@ -730,6 +736,51 @@ theorem not_notSupportedOnAddSubgroupCoset_dualF2CosetLaw :
   have hlt := hnot H hH_ne 0
   have himg : ((0 : DualF2) + ·) '' (H : Set DualF2) = {0, u₀} := by
     rw [show (H : Set DualF2) = {0, u₀} from rfl]; ext x; simp
+  have hmeas1 : dualF2CosetLaw {0, u₀} = 1 :=
+    half_dirac_add_dirac_eq_one trivial (Or.inl rfl) (Or.inr rfl)
+  rw [himg, hmeas1] at hlt; exact lt_irrefl 1 hlt
+
+/-- `dualF2CosetLaw` is supported on the `(1 + ε)`-multiple `(1 + ε) * ⊥` of the prime subring
+`⊥ = {0, 1}` of `DualF2`, so it fails `NotSupportedOnIdealOrUnitSubringCoset`. This sharpens the
+counterexample by showing why unit-multiples of proper subrings must be excluded alongside
+translates of proper ideals and proper subrings. -/
+theorem not_notSupportedOnIdealOrUnitSubringCoset_dualF2CosetLaw :
+    ¬ NotSupportedOnIdealOrUnitSubringCoset dualF2CosetLaw := by
+  intro hnot
+  let u₀ : DualF2 := 1 + TrivSqZeroExt.inr 1
+  have hu₀_unit : IsUnit u₀ := by rw [isUnit_dualF2_iff]; simp [u₀]
+  obtain ⟨u, hu_eq⟩ := hu₀_unit
+  have h2_zero : ((2 : ℤ) : DualF2) = 0 := by
+    rw [show (2 : ℤ) = 1 + 1 from rfl, Int.cast_add, Int.cast_one]
+    exact add_self_dualF2 1
+  have hint_01 : ∀ z : ℤ, (z : DualF2) = 0 ∨ (z : DualF2) = 1 := fun z ↦ by
+    have hdiv : (z : DualF2) = ((z % 2 : ℤ) : DualF2) := by
+      have hdecomp : z = 2 * (z / 2) + z % 2 := by omega
+      conv_lhs => rw [hdecomp]
+      rw [Int.cast_add, Int.cast_mul, h2_zero, zero_mul, zero_add]
+    rw [hdiv]
+    rcases Int.emod_two_eq_zero_or_one z with h | h <;> simp [h]
+  have hS : (⊥ : Subring DualF2) ≠ ⊤ := fun htop ↦ by
+    have hmem : TrivSqZeroExt.inr (1 : ZMod 2) ∈ (⊥ : Subring DualF2) := htop ▸ trivial
+    rw [Subring.mem_bot] at hmem
+    rcases hmem with ⟨z, hz⟩
+    rcases hint_01 z with h0 | h1
+    · rw [h0] at hz; simpa using congrArg TrivSqZeroExt.snd hz
+    · rw [h1] at hz; simpa using congrArg TrivSqZeroExt.fst hz
+  have hlt := hnot.2 ⊥ hS u 0
+  have himg : ((0 : DualF2) + ·) '' (((u : DualF2) * ·) '' ((⊥ : Subring DualF2) : Set DualF2)) =
+      {0, u₀} := by
+    ext x
+    simp only [Set.mem_image, SetLike.mem_coe, Subring.mem_bot, Set.mem_insert_iff,
+      Set.mem_singleton_iff, zero_add]
+    constructor
+    · rintro ⟨_, ⟨_, ⟨z, rfl⟩, rfl⟩, rfl⟩
+      rcases hint_01 z with h0 | h1
+      · exact Or.inl (by rw [h0, mul_zero])
+      · exact Or.inr (by rw [h1, mul_one, hu_eq])
+    · rintro (rfl | rfl)
+      · exact ⟨0, ⟨0, ⟨0, rfl⟩, by simp⟩, rfl⟩
+      · exact ⟨u₀, ⟨1, ⟨1, rfl⟩, by simp [hu_eq]⟩, rfl⟩
   have hmeas1 : dualF2CosetLaw {0, u₀} = 1 :=
     half_dirac_add_dirac_eq_one trivial (Or.inl rfl) (Or.inr rfl)
   rw [himg, hmeas1] at hlt; exact lt_irrefl 1 hlt

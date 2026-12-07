@@ -46,7 +46,7 @@ Smarandache, and Mitchell, *Quantum LDPC Codes from Polynomial Minors* (`arXiv:2
   III, and IV: Eqs. (10)–(11).
 -/
 
-@[expose] public section
+public section
 
 open Polynomial Matrix Finset
 open scoped BigOperators
@@ -57,7 +57,7 @@ namespace Papers.arxiv_2610_19459
 
 /-- The `2 × 3` shifted polynomial parity-check matrix `H_X` (Eq. (10)) over `R_N`:
 `[[aᵀ, bᵀ, cᵀ], [(X^t c)ᵀ, aᵀ, bᵀ]]`. -/
-noncomputable def shiftedTwoByThreeHX (N : ℕ) (t : ℕ)
+@[expose] noncomputable def shiftedTwoByThreeHX (N : ℕ) (t : ℕ)
     (a b c : (ZMod 2)[X]) : Matrix (Fin 2) (Fin 3) (PolyQuotRing N) :=
   !![polyTranspose N (polyQuotMk N a),
      polyTranspose N (polyQuotMk N b),
@@ -68,7 +68,7 @@ noncomputable def shiftedTwoByThreeHX (N : ℕ) (t : ℕ)
 
 /-- The `1 × 3` shifted minor parity-check matrix `H_Z` (Eq. (11)) scaled by `q` over
 `R_N`: `[q Δ₁, q Δ₂, q Δ₃]`. -/
-noncomputable def shiftedTwoByThreeHZ (N : ℕ) (t : ℕ)
+@[expose] noncomputable def shiftedTwoByThreeHZ (N : ℕ) (t : ℕ)
     (q a b c : (ZMod 2)[X]) : Matrix (Fin 1) (Fin 3) (PolyQuotRing N) :=
   Matrix.of fun (_ : Fin 1) (j : Fin 3) ↦
     polyQuotMk N q *
@@ -173,12 +173,12 @@ theorem bpoly_one_shiftLeft (k : ℕ) : bpoly (1 <<< k) = (X : (ZMod 2)[X]) ^ k 
   rw [bpoly_shiftLeft, bpoly_one, mul_one]
 
 /-- `k`-step bounded carryless multiplication of bitmasks over `𝔽₂`. -/
-def bmulAux : ℕ → ℕ → ℕ → ℕ
+@[expose] def bmulAux : ℕ → ℕ → ℕ → ℕ
   | 0, _, _ => 0
   | k + 1, a, b => (if a % 2 = 1 then b else 0) ^^^ (bmulAux k (a / 2) b <<< 1)
 
 /-- Carryless multiplication of binary polynomial bitmasks over `𝔽₂`. -/
-def bmul (a b : ℕ) : ℕ := bmulAux (a.log2 + 1) a b
+@[expose] def bmul (a b : ℕ) : ℕ := bmulAux (a.log2 + 1) a b
 
 private lemma bmulAux_zero_left : ∀ (k b : ℕ), bmulAux k 0 b = 0
   | 0, _ => rfl
@@ -272,7 +272,7 @@ theorem natDegree_bpoly_lt_of_lt {N m : ℕ} (hN : 0 < N) (hm : m < 2 ^ N) :
 /-! ### 3. Bitmask reduction modulo `X^N + 1`, transposition, and Hamming weight -/
 
 /-- Single bit-reduction step replacing `X^{k + N}` by `X^k` when bit `k + N` is set. -/
-def bremBit (N acc k : ℕ) : ℕ :=
+@[expose] def bremBit (N acc k : ℕ) : ℕ :=
   if acc.testBit (k + N) then acc ^^^ (1 <<< (k + N)) ^^^ (1 <<< k) else acc
 
 /-- Definitional unfolding of `bremBit`. -/
@@ -281,12 +281,12 @@ theorem bremBit_def (N acc k : ℕ) :
       if acc.testBit (k + N) then acc ^^^ (1 <<< (k + N)) ^^^ (1 <<< k) else acc := rfl
 
 /-- Iterative bit-reduction from bit `k + N` down to bit `N`. -/
-def bremAux (N : ℕ) : ℕ → ℕ → ℕ
+@[expose] def bremAux (N : ℕ) : ℕ → ℕ → ℕ
   | 0, acc => bremBit N acc 0
   | k + 1, acc => bremAux N k (bremBit N acc (k + 1))
 
 /-- Reduce a bitmask `m` modulo `X^N + 1` in `PolyQuotRing N`. -/
-def bremModN (N m : ℕ) : ℕ := bremAux N N m
+@[expose] def bremModN (N m : ℕ) : ℕ := bremAux N N m
 
 private lemma polyQuotMk_bremBit (N acc k : ℕ) :
     polyQuotMk N (bpoly (bremBit N acc k)) = polyQuotMk N (bpoly acc) := by
@@ -348,7 +348,7 @@ private lemma bpoly_eq_sum_range {N m : ℕ} (hm : m < 2 ^ N) :
     · simp only [hbit, Bool.false_eq_true, ↓reduceIte, Polynomial.coeff_zero]
 
 /-- Single bit transposition step mapping bit `i` to bit `(N - i) % N`. -/
-def btransposeStep (N m acc i : ℕ) : ℕ :=
+@[expose] def btransposeStep (N m acc i : ℕ) : ℕ :=
   if m.testBit i then acc ^^^ (1 <<< ((N - i) % N)) else acc
 
 /-- Definitional unfolding of `btransposeStep`. -/
@@ -357,7 +357,7 @@ theorem btransposeStep_def (N m acc i : ℕ) :
       if m.testBit i then acc ^^^ (1 <<< ((N - i) % N)) else acc := rfl
 
 /-- Bitmask representation of polynomial transposition `aᵀ(x) = a(x⁻¹) mod (X^N + 1)`. -/
-def btranspose (N m : ℕ) : ℕ := (List.range N).foldl (btransposeStep N m) 0
+@[expose] def btranspose (N m : ℕ) : ℕ := (List.range N).foldl (btransposeStep N m) 0
 
 private lemma polyQuotMk_foldl_btransposeStep (N m init : ℕ) (L : List ℕ) :
     polyQuotMk N (bpoly (L.foldl (btransposeStep N m) init)) =
@@ -407,7 +407,7 @@ theorem polyTranspose_mk_bpoly {N m : ℕ} [NeZero N] (hm : m < 2 ^ N) :
   · simp
 
 /-- Bit population count (Hamming weight) of a natural number bitmask. -/
-def bpopCount : ℕ → ℕ
+@[expose] def bpopCount : ℕ → ℕ
   | 0 => 0
   | n + 1 => (n + 1) % 2 + bpopCount ((n + 1) / 2)
 

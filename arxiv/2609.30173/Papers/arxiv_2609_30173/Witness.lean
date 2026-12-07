@@ -24,7 +24,7 @@ import Mathlib.Analysis.SpecialFunctions.Trigonometric.Deriv
 # Shared 2-Bus AC-OPF Constructor and Joint Non-Vacuity Witness
 
 Concrete non-degenerate 2-bus, 2-generator, 1-branch AC-OPF testbed and joint satisfaction of all
-main theoretical results in `arXiv:2609.30173v1`:
+main theoretical results in `arXiv:2609.30173v2`:
 
 1. **Two-bus network constructor and Jacobian helpers**: `mkTwoBusGrid` with full `@[simp]`
    projection API, coordinate-wise gradient extraction `grad_coord_eq_of_line`, and uniform
@@ -47,7 +47,7 @@ main theoretical results in `arXiv:2609.30173v1`:
 
 ## Source correspondence
 
-Anchored to `main.tex` (`arXiv:2609.30173v1`), verifying joint
+Anchored to `main.tex` (`arXiv:2609.30173v2`), verifying joint
 consistency of `\label{assumption:main}`, and `\label{eq:pf-residual}`.
 
 ## Formalization Notes

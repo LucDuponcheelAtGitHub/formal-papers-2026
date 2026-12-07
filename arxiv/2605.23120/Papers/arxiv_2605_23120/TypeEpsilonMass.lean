@@ -40,11 +40,11 @@ of Keita Ishizuka, *"The Closure of LCD-to-GI Reductions via Generalized Inner P
 
 ## Source correspondence
 
-* `\label{app:mass_odd}`: `lcdCount_odd_eq`.
-* `\label{app:type_epsilon}`: `typeLCDStratumCount`, `typeLCDCount_eq_add_strata`.
-* `\label{eq:orbit_stab}` and `\label{eq:LB_pm}`: `typeLCDStratumCount_pos_mul`,
+* Appendix A.2: `lcdCount_odd_eq`.
+* Appendix B: `typeLCDStratumCount`, `typeLCDCount_eq_add_strata`.
+* Equations (4) and (5): `typeLCDStratumCount_pos_mul`,
   `typeLCDStratumCount_neg_mul`.
-* `\label{thm:Lepsilon}`: `typeLCDCount_eq`, `typeLCDCount_eq_of_le`.
+* Theorem B.4: `typeLCDCount_eq`, `typeLCDCount_eq_of_le`.
 
 ## Formalization notes
 
@@ -737,7 +737,7 @@ theorem typeLCDCount_eq {F : Type*} [Field F] [Fintype F] [DecidableEq F]
   by_cases hk : Odd k <;> by_cases hn : Even n <;> simp [hk, hn]
 
 /-- Closed-form mass formula for `typeLCDCount F n k γ ε` covering all `0 ≤ k ≤ n`
-(`\label{thm:Lepsilon}` together with the boundary cases `k = 0` and `k = n`). -/
+(Theorem B.4 together with the boundary cases `k = 0` and `k = n`). -/
 theorem typeLCDCount_eq_of_le {F : Type*} [Field F] [Fintype F] [DecidableEq F]
     (hF : ringChar F ≠ 2) {n k : ℕ} (hkn : k ≤ n)
     {γ : F} (hγ : ¬ IsSquare γ) {ε : ℤ} (hε : ε = 1 ∨ ε = -1) :

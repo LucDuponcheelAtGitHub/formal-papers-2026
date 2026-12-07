@@ -1,5 +1,7 @@
 # Lean 4 Formalization of `arXiv:2605.06704v1`
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Formalization of Omar A. Abuloha, Marwan Aloqeili, Ahmad Y. Al-Dweik, and F. M. Mahomed,
 *Linearization Problem for Third-Order ODEs with Four- and Five-Dimensional Lie Symmetry Algebras under Contact Transformations* (`arXiv:2605.06704v1`, 2026).
 

@@ -1,5 +1,7 @@
 # On the Relations Among Algebraic Models for the MinRank Problem
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Formalization in Lean 4 of Peigen Li and Siyong Tao, *"On the relations among algebraic models
 for the MinRank problem"* (`arXiv:2609.07223`), proved completely under standard Lean axioms
 (`propext`, `Classical.choice`, `Quot.sound`).
@@ -63,7 +65,7 @@ MinRank problem"*, `arXiv:2609.07223` (`Reg.tex`).
 - **Title**: *On the relations among algebraic models for the MinRank problem*
 - **Author(s)**: Peigen Li, Siyong Tao
 - **Copyright**: Copyright © 2026 Peigen Li, Siyong Tao (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2609.07223 (`arXiv:2609.07223`); arXiv math.AC (2026)
+- **Source**: https://arxiv.org/abs/2609.07223 (`arXiv:2609.07223v1`); arXiv math.AC (2026)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` is an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.

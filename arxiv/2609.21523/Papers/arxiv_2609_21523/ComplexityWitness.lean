@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Ronald Katende, "What Must Survive? Exact
-   Task-Information--State Frontiers Under Partial Task Revelation", arXiv:2609.21523 (v1),
+   Task-Information--State Frontiers Under Partial Task Revelation", arXiv:2609.21523 (v2),
    https://arxiv.org/abs/2609.21523. Original paper copyright (c) 2026 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -23,7 +23,7 @@ import PaperLib.Computability.Complexity.PolynomialTime.Composition
 
 Provides the polynomial-time witness parser and `LinearTaskFrontierInstance` field extractors
 used to construct the $\mathrm{NP}$ verifier for Corollary 2.5 (`cor:nphard`) of Katende
-(arXiv:2609.21523v1):
+(arXiv:2609.21523v2):
 
 - `readWitnessNat`: polynomial-time reader extracting the `idx`-th binary natural number from an
   arbitrary witness tape `w : List Bool` without validating list formatting, agreeing with
@@ -35,7 +35,7 @@ used to construct the $\mathrm{NP}$ verifier for Corollary 2.5 (`cor:nphard`) of
 
 ## Source correspondence
 
-- `main.tex` (arXiv:2609.21523v1): Corollary 2.5 (`cor:nphard`,
+- `main.tex` (arXiv:2609.21523v2): Corollary 2.5 (`cor:nphard`,
   L225–235).
 
 ## Formalization Notes

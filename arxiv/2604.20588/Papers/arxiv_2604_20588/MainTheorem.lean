@@ -2,8 +2,8 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Ji Ho Bae, "A resolution of Erdős Problem
-   #190 via Erdős-Lovász, BCT, and Baker-Harman-Pintz", arXiv:2604.20588,
-   https://arxiv.org/abs/2604.20588. Original paper copyright (c) 2026 Ji Ho Bae, licensed
+   #190 via Erdős-Lovász, BCT, and Baker-Harman-Pintz", arXiv:2604.20588v1,
+   https://arxiv.org/abs/2604.20588v1. Original paper copyright (c) 2026 Ji Ho Bae, licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
    statements and proofs translated and formalized in Lean 4; no endorsement by the original
@@ -16,8 +16,8 @@ public import Mathlib.Analysis.Asymptotics.Defs
 public import Mathlib.Analysis.SpecialFunctions.Log.Basic
 public import Mathlib.Analysis.SpecialFunctions.Pow.Real
 public import Papers.arxiv_2604_20588.BctRecurrence
-public import Papers.arxiv_2604_20588.LovaszLowerBound
 
+import Papers.arxiv_2604_20588.LovaszLowerBound
 import Mathlib.Analysis.Complex.ExponentialBounds
 import Mathlib.Analysis.SpecialFunctions.Pow.Asymptotics
 import Mathlib.Tactic.Linarith
@@ -27,19 +27,19 @@ import Mathlib.Tactic.Positivity
 /-!
 # Main Asymptotic Lower Bound on `H(k)` and Resolution of Erdős Problem #190
 
-This module completes the formalization of `arXiv:2604.20588` (Sections 1, 3, and 4):
+This module completes the formalization of `arXiv:2604.20588v1` (Sections 1, 3, and 4):
 
-1. **Setup and separation inequality (`subsec:setup`)**: proves `k / log k < k - 1 - k^0.525`
+1. **Setup and separation inequality (Section 3.1)**: proves `k / log k < k - 1 - k^0.525`
    for all `k ≥ 10^4`, sets `k₀ := max k_BHP 10^4` and `r₀ k := ⌊k / log k⌋₊`, and obtains the
    BHP prime `p*` satisfying `2 ≤ r₀ k < p* ≤ k - 1`.
-2. **Combined EL + BCT + BHP chain (`subsec:chain`)**: assembles
+2. **Combined EL + BCT + BHP chain (Section 3.2)**: assembles
    `H(k) ≥ (p*)^(p* - r₀) * r₀^(k - 1) / (16 * k)`.
-3. **Factor bounds, explicit `o(1)` rate, and main theorem (`subsec:asymp`, `subsec:eps-rate`,
-   `thm:main`, `cor:p190`)**: proves
+3. **Factor bounds, explicit `o(1)` rate, and main theorem (Sections 3.3–3.4, Theorem 1.1,
+   Corollary 1.2)**: proves
    `H(k)^(1/k) / k ≥ (1 / e - ε(k)) * (k / log k)` with explicit
    `ε(k) = (4 log k / k + 3 k^(-0.475) log k) / e = O(k^(-0.475) log k) → 0`, and deduces
    `H(k)^(1/k) / k → ∞`.
-4. **Remarks (`subsec:related`, `subsec:hard-limit`, `subsec:non-asymp`)**: proves that fixed
+4. **Remarks (Sections 4.1, 4.2, and 4.4)**: proves that fixed
    `r = k - 1` Erdős–Lovász gives ratio `→ 1` (bounded), establishes the unique optimization of
    `R(r₀) = r₀ exp(-r₀ log k / k)` at `r₀ = k / log k`, and records the effective explicit form.
 
@@ -50,17 +50,16 @@ Lean axioms.
 
 ## Source correspondence
 
-- `erdos_190_proof.tex` (`arXiv:2604.20588`):
-  - `\label{subsec:setup}`: `separation_ineq`, `kZero`, `rZero`, `two_le_rZero`,
+- `erdos_190_proof.tex` (`arXiv:2604.20588v1`):
+  - Section 3.1: `separation_ineq`, `kZero`, `rZero`, `two_le_rZero`,
     `exists_prime_above_rZero`.
-  - `\label{subsec:chain}` (`\label{eq:chain2}`): `canonicalVanDerWaerden_chain_lower`.
-  - `\label{subsec:asymp}`, `\label{subsec:eps-rate}` (`\label{eq:chain3}`,
-    `\label{eq:logpstar}`, `\label{eq:pratiostar}`, `\label{eq:product}`):
+  - Section 3.2, Equation (3.2): `canonicalVanDerWaerden_chain_lower`.
+  - Sections 3.3–3.4, Equations (3.3)–(3.6):
     `mainError`, `mainError_nonneg`, `mainError_isBigO`, `tendsto_mainError`.
-  - `\label{thm:main}`, `\label{eq:main}`: `main_theorem_explicit`, `main_theorem`.
-  - `\label{cor:p190}`: `resolution_erdos_problem_190`.
-  - `\label{subsec:related}`, `\label{subsec:hard-limit}` (`\label{eq:Rr0}`),
-    `\label{subsec:non-asymp}`: `fixed_r_erdos_lovasz_ratio_tendsto`, `rZeroRate`,
+  - Theorem 1.1, Equation (1.1): `main_theorem_explicit`, `main_theorem`.
+  - Corollary 1.2: `resolution_erdos_problem_190`.
+  - Section 4.1, Section 4.2 (Equation (4.1)), and Section 4.4:
+    `fixed_r_erdos_lovasz_ratio_tendsto`, `rZeroRate`,
     `rZeroRate_le_opt`, `rZeroRate_opt`, `rZeroRate_eq_opt_iff`, `effective_main_theorem`.
 -/
 
@@ -70,7 +69,7 @@ namespace Papers.arxiv_2604_20588
 
 open Filter
 
-/-! ### 1. Setup and Separation Inequality (`subsec:setup`) -/
+/-! ### 1. Setup and Separation Inequality (Section 3.1) -/
 
 private lemma real_log_gt_nine {x : ℝ} (hx : 10000 ≤ x) : 9 < Real.log x := by
   have hx_pos : 0 < x := by linarith
@@ -143,7 +142,7 @@ private lemma real_log_lt_div_fifty {x : ℝ} (hx : 10000 ≤ x) : Real.log x < 
     exact le_of_pow_le_pow_left₀ (by norm_num) hx_pos.le hpow2
   linarith
 
-/-- Working threshold `k₀ := max kBHP 10000` (`subsec:setup`). -/
+/-- Working threshold `k₀ := max kBHP 10000` (Section 3.1). -/
 noncomputable def kZero : ℕ := max kBHP 10000
 
 /-- `10000 ≤ kZero`. -/
@@ -155,7 +154,7 @@ theorem two_le_kZero : 2 ≤ kZero := le_trans (by omega) ten_thousand_le_kZero
 /-- `kBHP ≤ kZero`. -/
 theorem kBHP_le_kZero : kBHP ≤ kZero := le_max_left _ _
 
-/-- Growing color count `r₀(k) := ⌊k / log k⌋₊` (`subsec:setup`). -/
+/-- Growing color count `r₀(k) := ⌊k / log k⌋₊` (Section 3.1). -/
 noncomputable def rZero (k : ℕ) : ℕ := ⌊(k : ℝ) / Real.log k⌋₊
 
 /-- Lower bound `2 ≤ rZero k` for all `k ≥ 10000`. -/
@@ -188,9 +187,9 @@ theorem exists_prime_above_rZero {k : ℕ} (hk : kZero ≤ k) :
   have hlt_real : (rZero k : ℝ) < (p : ℝ) := by linarith
   exact_mod_cast hlt_real
 
-/-! ### 2. Combined Inequality Chain (`subsec:chain`) -/
+/-! ### 2. Combined Inequality Chain (Section 3.2) -/
 
-/-- **Combined EL + BCT + Monotonicity + Pigeonhole chain (`eq:chain2`)**: for any `k ≥ 10`,
+/-- **Combined EL + BCT + Monotonicity + Pigeonhole chain (Equation (3.2))**: for any `k ≥ 10`,
 `2 ≤ r ≤ p ≤ k - 1` with `p` prime, `H(k) ≥ p^(p - r) * r^(k - 1) / (16 * k)`. -/
 theorem canonicalVanDerWaerden_chain_lower {k p r : ℕ} (hk : 10 ≤ k) (hr : 2 ≤ r)
     (hrp : r ≤ p) (hp : p.Prime) (hpk : p ≤ k - 1) :
@@ -217,9 +216,9 @@ theorem canonicalVanDerWaerden_chain_lower {k p r : ℕ} (hk : 10 ≤ k) (hr : 2
           mul_le_mul_of_nonneg_left h_el (by positivity)
     _ ≤ (Nat.canonicalVanDerWaerden k : ℝ) := h_cast
 
-/-! ### 3. Factor Bounds and Explicit Error Rate (`subsec:asymp`, `subsec:eps-rate`) -/
+/-! ### 3. Factor Bounds and Explicit Error Rate (Sections 3.3–3.4) -/
 
-/-- Explicit `o(1)` error function in `thm:main`:
+/-- Explicit `o(1)` error function in Theorem 1.1:
 `ε(k) = (4 log k / k + 3 k^(-0.475) log k) / e`. -/
 @[expose] noncomputable def mainError (k : ℕ) : ℝ :=
   (4 * Real.log k / (k : ℝ) + 3 * (k : ℝ) ^ (-0.475 : ℝ) * Real.log k) / Real.exp 1
@@ -538,9 +537,9 @@ private lemma one_sub_three_rpow_log_nonneg {k : ℕ} (hk : 10000 ≤ k) :
         have := mul_le_mul_of_nonneg_left hlog hrpow_nonneg
         linarith
 
-/-! ### 4. Main Theorem and Resolution of Erdős Problem #190 (`thm:main`, `cor:p190`) -/
+/-! ### 4. Main Theorem and Resolution of Erdős Problem #190 (Theorem 1.1, Corollary 1.2) -/
 
-/-- **Main theorem (explicit form, `thm:main`)**: for every `k ≥ kZero = max kBHP 10000`,
+/-- **Main theorem (explicit form, Theorem 1.1)**: for every `k ≥ kZero = max kBHP 10000`,
 `H(k)^(1 / k) / k ≥ (1 / e - mainError k) * (k / log k)`. -/
 theorem main_theorem_explicit {k : ℕ} (hk : kZero ≤ k) :
     (1 / Real.exp 1 - mainError k) * ((k : ℝ) / Real.log k) ≤
@@ -647,8 +646,8 @@ theorem main_theorem_explicit {k : ℕ} (hk : kZero ≤ k) :
   rw [hlhs_eq]
   exact hprod_123.trans (hrhs_decomp ▸ hdiv_root)
 
-/-- **Main theorem (`thm:main`, `eq:main`)**: there exists an absolute constant `k₀ ≥ 2` and an
-error function `ε : ℕ → ℝ` with `ε(k) = O(k^(-0.475) log k)` and `ε(k) → 0` as `k → ∞` such
+/-- **Main theorem (Theorem 1.1, Equation (1.1))**: there exists an absolute constant `k₀ ≥ 2` and
+an error function `ε : ℕ → ℝ` with `ε(k) = O(k^(-0.475) log k)` and `ε(k) → 0` as `k → ∞` such
 that for every `k ≥ k₀`, `H(k)^(1 / k) / k ≥ (1 / e - ε(k)) * (k / log k)`. -/
 theorem main_theorem :
     ∃ k₀ : ℕ, 2 ≤ k₀ ∧ ∃ ε : ℕ → ℝ,
@@ -659,7 +658,7 @@ theorem main_theorem :
   ⟨kZero, two_le_kZero, mainError, fun _ hk ↦ main_theorem_explicit hk,
     mainError_isBigO, tendsto_mainError⟩
 
-/-- **Resolution of Erdős Problem #190 (`cor:p190`)**:
+/-- **Resolution of Erdős Problem #190 (Corollary 1.2)**:
 `lim_{k → ∞} H(k)^(1 / k) / k = ∞`. -/
 theorem resolution_erdos_problem_190 :
     Tendsto (fun k : ℕ ↦
@@ -709,7 +708,7 @@ theorem resolution_erdos_problem_190 :
 
 /-! ### 5. Section 4 Remarks: Fixed-`r` EL Ratio, `R(r₀)` Optimization, and Effective Form -/
 
-/-- **Remark (`subsec:related`)**: directly applying the Erdős–Lovász bound at `r = k - 1`
+/-- **Remark (Section 4.1)**: directly applying the Erdős–Lovász bound at `r = k - 1`
 without BCT iteration yields a bounded ratio converging to `1` as `k → ∞` (hence does not give
 divergence of `H(k)^(1 / k) / k`). -/
 theorem fixed_r_erdos_lovasz_ratio_tendsto :
@@ -841,11 +840,11 @@ theorem fixed_r_erdos_lovasz_ratio_tendsto :
     exact hlhs_eq ▸ div_le_div_of_nonneg_right hroot hk_pos.le
   exact tendsto_of_tendsto_of_tendsto_of_le_of_le' hlower_lim tendsto_const_nhds hev_lower hev_upper
 
-/-- Method-limit function `R(r₀) := r₀ * exp(-r₀ log k / k)` from `subsec:hard-limit` (`eq:Rr0`). -/
+/-- Method-limit function `R(r₀) := r₀ * exp(-r₀ log k / k)` from Section 4.2, Equation (4.1). -/
 noncomputable def rZeroRate (k r₀ : ℝ) : ℝ :=
   r₀ * Real.exp (-r₀ * Real.log k / k)
 
-/-- Global upper bound `R(r₀) ≤ k / (e * log k)` for `1 < k` and `r₀ > 0` (`subsec:hard-limit`). -/
+/-- Global upper bound `R(r₀) ≤ k / (e * log k)` for `1 < k` and `r₀ > 0` (Section 4.2). -/
 theorem rZeroRate_le_opt {k r₀ : ℝ} (hk : 1 < k) (hr₀ : 0 < r₀) :
     rZeroRate k r₀ ≤ k / (Real.exp 1 * Real.log k) := by
   have hk_pos : 0 < k := by linarith
@@ -871,8 +870,7 @@ theorem rZeroRate_le_opt {k r₀ : ℝ} (hk : 1 < k) (hr₀ : 0 < r₀) :
         rw [Real.exp_neg]
         field_simp [hlog_pos.ne', (Real.exp_pos 1).ne']
 
-/-- Optimizer `r₀ = k / log k` attains `R(k / log k) = k / (e * log k)`
-(`subsec:hard-limit`). -/
+/-- Optimizer `r₀ = k / log k` attains `R(k / log k) = k / (e * log k)` (Section 4.2). -/
 theorem rZeroRate_opt {k : ℝ} (hk : 1 < k) :
     rZeroRate k (k / Real.log k) = k / (Real.exp 1 * Real.log k) := by
   have hk_pos : 0 < k := by linarith
@@ -883,7 +881,7 @@ theorem rZeroRate_opt {k : ℝ} (hk : 1 < k) :
   rw [heq, Real.exp_neg]
   field_simp [hlog_pos.ne', (Real.exp_pos 1).ne']
 
-/-- Uniqueness of the optimizer (`subsec:hard-limit`): for `1 < k` and `0 < r₀`,
+/-- Uniqueness of the optimizer (Section 4.2): for `1 < k` and `0 < r₀`,
 `R(r₀) = k / (e * log k)` if and only if `r₀ = k / log k`. -/
 theorem rZeroRate_eq_opt_iff {k r₀ : ℝ} (hk : 1 < k) (hr₀ : 0 < r₀) :
     rZeroRate k r₀ = k / (Real.exp 1 * Real.log k) ↔ r₀ = k / Real.log k := by
@@ -921,7 +919,7 @@ theorem rZeroRate_eq_opt_iff {k r₀ : ℝ} (hk : 1 < k) (hr₀ : 0 < r₀) :
     rwa [div_eq_one_iff_eq hk_pos.ne'] at this
   exact (eq_div_iff hlog_pos.ne').mpr hmul
 
-/-- **Effective explicit-constant form (`subsec:non-asymp`)**: there exist explicit constants
+/-- **Effective explicit-constant form (Section 4.4)**: there exist explicit constants
 `C, C' > 0` and `K ≥ 2` such that for all `k ≥ max kBHP K`,
 `H(k)^(1 / k) / k ≥ (1 / e - C * k^(-0.475) log k - C' * log k / k) * (k / log k)`. -/
 theorem effective_main_theorem :

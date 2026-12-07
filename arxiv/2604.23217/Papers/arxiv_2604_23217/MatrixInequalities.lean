@@ -48,21 +48,19 @@ version]"* (`arXiv:2604.23217v1`):
 
 ## Source correspondence
 
-- `main-v1.tex`, Theorem 1 (`\label{thm:coupled-system}`), equations
-  `\label{eq:simplified-LMI-cond}`–`\label{eq:LMI-cond-2}`, and Appendix A
-  (`\label{eq:Q1}`, `\label{eq:Q2}`, `\label{eq:Q3}`, `\label{eq:V2dot}`,
-  `\label{eq:Q6}`, `\label{eq:Q7}`, `\label{eq:seperate-conditions}`).
-- `\label{eq:simplified-LMI-cond}` prints `(7, 7)` block `+U \bar{\bfE}^{-1}` instead of
+- `main-v1.tex`, Theorem 1 (`main-v1.tex:337-359`), Eqs. `(10)`–`(12)` (`main-v1.tex:367-409`),
+  and Appendix A (Eqs. `(25)`–`(26)`, `(32)`, `(34)`–`(38)`).
+- Eq. `(10)` (`main-v1.tex:376`) prints `(7, 7)` block `+U \bar{\bfE}^{-1}` instead of
   `-U \bar{\bfE}^{-1}` (`lmiCond1Raw` vs `lmiCond1`).
-- `\label{eq:LMI-cond-1}` and `\label{eq:LMI-cond-2}` write `M(\mathbf{L})^T P_2` in row 7 with
+- Eqs. `(11)` and `(12)` write `M(\mathbf{L})^T P_2` in row 7 with
   `\star` in column 7, reversing row 7 and column 7 (`lmiCond2Raw` vs `lmiCond2`, `lmiCond3`).
-- Separated conditions `\eqref{eq:seperate-conditions}` (`R₁ + T̄ R₂ < 0`, `R₁ + T̄ R₃ < 0`) are
+- Separated conditions Eq. `(38)` (`R₁ + T̄ R₂ < 0`, `R₁ + T̄ R₃ < 0`) are
   infeasible when `0 < Tmax`, `P2.PosDef`, `Nonempty ι`; combined LMIs `lmiCombined1` and
   `lmiCombined2` resolve this (counterexamples and combined Schur proofs follow in companion
   modules).
 -/
 
-@[expose] public section
+public section
 
 open Matrix WithLp Set
 open scoped ComplexOrder
@@ -73,9 +71,9 @@ section Theorem1LMIs
 
 variable {ι μ : Type*} [Fintype ι] [Fintype μ]
 
-/-- Literally printed 7×7 block matrix of `\label{eq:simplified-LMI-cond}` (with `+ U * EBar⁻¹`
+/-- Literally printed 7×7 block matrix of Eq. (10) (`main-v1.tex:367`, with `+ U * EBar⁻¹`
 in block `(6, 6)`), included to witness its infeasibility when `Nonempty ι`. -/
-noncomputable def lmiCond1Raw [DecidableEq ι]
+@[expose] noncomputable def lmiCond1Raw [DecidableEq ι]
     (A B C EBar P1 U : Matrix ι ι ℝ) (CStar : Matrix μ ι ℝ)
     (K L : Matrix ι μ ℝ) (ν μd μw : ℝ) : Matrix (Fin 7 × ι) (Fin 7 × ι) ℝ :=
   blockMat ![
@@ -104,9 +102,9 @@ lemma lmiCond1Raw_def [DecidableEq ι]
         ![0, -(U * K * CStar), 0, 0, 0, 0, U * EBar⁻¹]
       ] := rfl
 
-/-- Repaired 7×7 block matrix of `\label{eq:simplified-LMI-cond}` (with `- U * EBar⁻¹` in block
+/-- Repaired 7×7 block matrix of Eq. (10) (`main-v1.tex:367`, with `- U * EBar⁻¹` in block
 `(6, 6)` so its Schur complement yields `Q₁ - Q₂ ≤ 0`). -/
-noncomputable def lmiCond1 [DecidableEq ι]
+@[expose] noncomputable def lmiCond1 [DecidableEq ι]
     (A B C EBar P1 U : Matrix ι ι ℝ) (CStar : Matrix μ ι ℝ)
     (K L : Matrix ι μ ℝ) (ν μd μw : ℝ) : Matrix (Fin 7 × ι) (Fin 7 × ι) ℝ :=
   blockMat ![
@@ -135,8 +133,9 @@ lemma lmiCond1_def [DecidableEq ι]
         ![0, -(U * K * CStar), 0, 0, 0, 0, -(U * EBar⁻¹)]
       ] := rfl
 
-/-- 8×8 block matrix of `\label{eq:LMI-cond-1}` (with row 6 = `P₂ M(L)` and col 6 = `M(L)ᵀ P₂`). -/
-noncomputable def lmiCond2 (A B : Matrix ι ι ℝ) (CStar : Matrix μ ι ℝ) (L : Matrix ι μ ℝ)
+/-- 8×8 block matrix of Eq. (11) (`main-v1.tex:380`, with row 6 = `P₂ M(L)` and col 6 =
+`M(L)ᵀ P₂`). -/
+@[expose] noncomputable def lmiCond2 (A B : Matrix ι ι ℝ) (CStar : Matrix μ ι ℝ) (L : Matrix ι μ ℝ)
     (P2 P3 : Matrix ι ι ℝ) (N : Fin 6 → Matrix ι ι ℝ) (Tmax : ℝ) :
     Matrix (Fin 8 × ι) (Fin 8 × ι) ℝ :=
   blockMat ![
@@ -166,10 +165,10 @@ lemma lmiCond2_def (A B : Matrix ι ι ℝ) (CStar : Matrix μ ι ℝ) (L : Matr
         ![(N 0)ᵀ, (N 1)ᵀ, (N 2)ᵀ, (N 3)ᵀ, (N 4)ᵀ, (N 5)ᵀ, 0, (-Tmax⁻¹) • P2]
       ] := rfl
 
-/-- Literally printed 8×8 block matrix of `\label{eq:LMI-cond-1}` (with row 6 and col 6
+/-- Literally printed 8×8 block matrix of Eq. (11) (`main-v1.tex:380`, with row 6 and col 6
 swapped). -/
-noncomputable def lmiCond2Raw (A B : Matrix ι ι ℝ) (CStar : Matrix μ ι ℝ) (L : Matrix ι μ ℝ)
-    (P2 P3 : Matrix ι ι ℝ) (N : Fin 6 → Matrix ι ι ℝ) (Tmax : ℝ) :
+@[expose] noncomputable def lmiCond2Raw (A B : Matrix ι ι ℝ) (CStar : Matrix μ ι ℝ)
+    (L : Matrix ι μ ℝ) (P2 P3 : Matrix ι ι ℝ) (N : Fin 6 → Matrix ι ι ℝ) (Tmax : ℝ) :
     Matrix (Fin 8 × ι) (Fin 8 × ι) ℝ :=
   blockMat ![
     ![-P3 + N 0 + (N 0)ᵀ, P3 - N 0 + (N 1)ᵀ, (N 2)ᵀ, (N 3)ᵀ, (N 4)ᵀ, (N 5)ᵀ, P2 * A, N 0],
@@ -198,9 +197,9 @@ lemma lmiCond2Raw_def (A B : Matrix ι ι ℝ) (CStar : Matrix μ ι ℝ) (L : M
         ![(N 0)ᵀ, (N 1)ᵀ, (N 2)ᵀ, (N 3)ᵀ, (N 4)ᵀ, (N 5)ᵀ, 0, (-Tmax⁻¹) • P2]
       ] := rfl
 
-/-- 7×7 block matrix of `\label{eq:LMI-cond-2}` (with row 6 = `P₂ M(L)` and col 6 = `M(L)ᵀ P₂`).
--/
-noncomputable def lmiCond3 (A B : Matrix ι ι ℝ) (CStar : Matrix μ ι ℝ) (L : Matrix ι μ ℝ)
+/-- 7×7 block matrix of Eq. (12) (`main-v1.tex:392`, with row 6 = `P₂ M(L)` and col 6 =
+`M(L)ᵀ P₂`). -/
+@[expose] noncomputable def lmiCond3 (A B : Matrix ι ι ℝ) (CStar : Matrix μ ι ℝ) (L : Matrix ι μ ℝ)
     (P2 P3 : Matrix ι ι ℝ) (N : Fin 6 → Matrix ι ι ℝ) (Tmax : ℝ) :
     Matrix (Fin 7 × ι) (Fin 7 × ι) ℝ :=
   blockMat ![
@@ -238,9 +237,9 @@ lemma lmiCond3_def (A B : Matrix ι ι ℝ) (CStar : Matrix μ ι ℝ) (L : Matr
         ![P2 * A, P2 * L * CStar, P2 * B, P2 * B, P2, P2, (-Tmax⁻¹) • P2]
       ] := rfl
 
-/-- Matrix $Q_1(P_1, P_1 \mathbf{L})$ of Appendix A (`\label{eq:Q1}`). -/
-def q1Mat (A B : Matrix ι ι ℝ) (CStar : Matrix μ ι ℝ) (L : Matrix ι μ ℝ) (P1 : Matrix ι ι ℝ) :
-    Matrix (Fin 6 × ι) (Fin 6 × ι) ℝ :=
+/-- Matrix `Q₁(P₁, P₁ L)` of Appendix A (Eq. (25), `main-v1.tex:665`). -/
+@[expose] def q1Mat (A B : Matrix ι ι ℝ) (CStar : Matrix μ ι ℝ) (L : Matrix ι μ ℝ)
+    (P1 : Matrix ι ι ℝ) : Matrix (Fin 6 × ι) (Fin 6 × ι) ℝ :=
   blockMat ![
     ![P1 * A + Aᵀ * P1, P1 * L * CStar, P1 * B, P1 * B, P1, P1],
     ![CStarᵀ * Lᵀ * P1, 0, 0, 0, 0, 0],
@@ -261,9 +260,10 @@ lemma q1Mat_def (A B : Matrix ι ι ℝ) (CStar : Matrix μ ι ℝ) (L : Matrix 
         ![P1, 0, 0, 0, 0, 0]
       ] := rfl
 
-/-- Matrix $Q_2(U, U\mathbf{K}, \nu, \mu_d, \mu_w)$ of Appendix A (`\label{eq:Q2}`). -/
-noncomputable def q2Mat [DecidableEq ι] (C EBar U : Matrix ι ι ℝ) (CStar : Matrix μ ι ℝ)
-    (K : Matrix ι μ ℝ) (ν μd μw : ℝ) : Matrix (Fin 6 × ι) (Fin 6 × ι) ℝ :=
+/-- Matrix `Q₂(U, U K, ν, μd, μw)` of Appendix A (Eq. (26), `main-v1.tex:687`). -/
+@[expose] noncomputable def q2Mat [DecidableEq ι] (C EBar U : Matrix ι ι ℝ)
+    (CStar : Matrix μ ι ℝ) (K : Matrix ι μ ℝ) (ν μd μw : ℝ) :
+    Matrix (Fin 6 × ι) (Fin 6 × ι) ℝ :=
   blockMat ![
     ![(-ν) • 1, 0, -(Cᵀ * U), -(CStarᵀ * Kᵀ * U), 0, 0],
     ![0, -(CStarᵀ * Kᵀ * U * EBar * K * CStar), 0, 0, 0, 0],
@@ -285,8 +285,8 @@ lemma q2Mat_def [DecidableEq ι] (C EBar U : Matrix ι ι ℝ) (CStar : Matrix �
         ![0, 0, 0, 0, 0, μw • 1]
       ] := rfl
 
-/-- Matrix $Q_3(P_2, P_2 \mathbf{L}) = M(\mathbf{L})^T P_2 M(\mathbf{L})$ (`\label{eq:Q3}`). -/
-def q3Mat [DecidableEq ι] (A B : Matrix ι ι ℝ) (CStar : Matrix μ ι ℝ) (L : Matrix ι μ ℝ)
+/-- Matrix `Q₃(P₂, P₂ L) = M(L)ᵀ P₂ M(L)` of Appendix A (Eq. (32), `main-v1.tex:759`). -/
+@[expose] def q3Mat [DecidableEq ι] (A B : Matrix ι ι ℝ) (CStar : Matrix μ ι ℝ) (L : Matrix ι μ ℝ)
     (P2 : Matrix ι ι ℝ) : Matrix (Fin 6 × ι) (Fin 6 × ι) ℝ :=
   let M : Fin 6 → Matrix ι ι ℝ := ![A, L * CStar, B, B, 1, 1]
   blockMat fun a b ↦ (M a)ᵀ * P2 * M b
@@ -298,16 +298,16 @@ lemma q3Mat_def [DecidableEq ι] (A B : Matrix ι ι ℝ) (CStar : Matrix μ ι 
         (![A, L * CStar, B, B, (1 : Matrix ι ι ℝ), 1] a)ᵀ * P2 *
           ![A, L * CStar, B, B, (1 : Matrix ι ι ℝ), 1] b) := rfl
 
-/-- Matrix $Q_4(N, P_2) = N P_2^{-1} N^T$ (`\label{eq:V2dot}`). -/
-noncomputable def q4Mat [DecidableEq ι] (P2 : Matrix ι ι ℝ) (N : Fin 6 → Matrix ι ι ℝ) :
+/-- Matrix `Q₄(N, P₂) = N P₂⁻¹ Nᵀ` of Appendix A (Eq. (34), `main-v1.tex:817`). -/
+@[expose] noncomputable def q4Mat [DecidableEq ι] (P2 : Matrix ι ι ℝ) (N : Fin 6 → Matrix ι ι ℝ) :
     Matrix (Fin 6 × ι) (Fin 6 × ι) ℝ :=
   blockMat fun a b ↦ N a * P2⁻¹ * (N b)ᵀ
 
 lemma q4Mat_def [DecidableEq ι] (P2 : Matrix ι ι ℝ) (N : Fin 6 → Matrix ι ι ℝ) :
     q4Mat P2 N = blockMat (fun a b ↦ N a * P2⁻¹ * (N b)ᵀ) := rfl
 
-/-- Matrix $Q_5(N)$ (`\label{eq:V2dot}`). -/
-def q5Mat (N : Fin 6 → Matrix ι ι ℝ) : Matrix (Fin 6 × ι) (Fin 6 × ι) ℝ :=
+/-- Matrix `Q₅(N)` of Appendix A (Eq. (34), `main-v1.tex:817`). -/
+@[expose] def q5Mat (N : Fin 6 → Matrix ι ι ℝ) : Matrix (Fin 6 × ι) (Fin 6 × ι) ℝ :=
   blockMat ![
     ![N 0 + (N 0)ᵀ, -N 0 + (N 1)ᵀ, (N 2)ᵀ, (N 3)ᵀ, (N 4)ᵀ, (N 5)ᵀ],
     ![N 1 - (N 0)ᵀ, -N 1 - (N 1)ᵀ, -(N 2)ᵀ, -(N 3)ᵀ, -(N 4)ᵀ, -(N 5)ᵀ],
@@ -329,8 +329,8 @@ lemma q5Mat_def (N : Fin 6 → Matrix ι ι ℝ) :
         ![N 5, -N 5, 0, 0, 0, 0]
       ] := rfl
 
-/-- Matrix $Q_6(P_3)$ (`\label{eq:Q6}`). -/
-def q6Mat (P3 : Matrix ι ι ℝ) : Matrix (Fin 6 × ι) (Fin 6 × ι) ℝ :=
+/-- Matrix `Q₆(P₃)` of Appendix A (Eq. (36), `main-v1.tex:847`). -/
+@[expose] def q6Mat (P3 : Matrix ι ι ℝ) : Matrix (Fin 6 × ι) (Fin 6 × ι) ℝ :=
   blockMat ![
     ![-P3, P3, 0, 0, 0, 0],
     ![P3, -P3, 0, 0, 0, 0],
@@ -352,9 +352,9 @@ lemma q6Mat_def (P3 : Matrix ι ι ℝ) :
         ![0, 0, 0, 0, 0, 0]
       ] := rfl
 
-/-- Matrix $Q_7(P_3, P_3 \mathbf{L})$ (`\label{eq:Q7}`). -/
-def q7Mat (A B : Matrix ι ι ℝ) (CStar : Matrix μ ι ℝ) (L : Matrix ι μ ℝ) (P3 : Matrix ι ι ℝ) :
-    Matrix (Fin 6 × ι) (Fin 6 × ι) ℝ :=
+/-- Matrix `Q₇(P₃, P₃ L)` of Appendix A (Eq. (37), `main-v1.tex:851`). -/
+@[expose] def q7Mat (A B : Matrix ι ι ℝ) (CStar : Matrix μ ι ℝ) (L : Matrix ι μ ℝ)
+    (P3 : Matrix ι ι ℝ) : Matrix (Fin 6 × ι) (Fin 6 × ι) ℝ :=
   blockMat ![
     ![P3 * A + Aᵀ * P3, P3 * L * CStar - Aᵀ * P3, P3 * B, P3 * B, P3, P3],
     ![CStarᵀ * Lᵀ * P3 - P3 * A, -(P3 * L * CStar + CStarᵀ * Lᵀ * P3),
@@ -378,7 +378,7 @@ lemma q7Mat_def (A B : Matrix ι ι ℝ) (CStar : Matrix μ ι ℝ) (L : Matrix 
       ] := rfl
 
 /-- $R_1 := \bar{T} Q_3 + Q_5 + Q_6$. -/
-def r1Mat [DecidableEq ι] (A B : Matrix ι ι ℝ) (CStar : Matrix μ ι ℝ) (L : Matrix ι μ ℝ)
+@[expose] def r1Mat [DecidableEq ι] (A B : Matrix ι ι ℝ) (CStar : Matrix μ ι ℝ) (L : Matrix ι μ ℝ)
     (P2 P3 : Matrix ι ι ℝ) (N : Fin 6 → Matrix ι ι ℝ) (Tmax : ℝ) :
     Matrix (Fin 6 × ι) (Fin 6 × ι) ℝ :=
   Tmax • q3Mat A B CStar L P2 + q5Mat N + q6Mat P3
@@ -388,7 +388,7 @@ lemma r1Mat_def [DecidableEq ι] (A B : Matrix ι ι ℝ) (CStar : Matrix μ ι 
     r1Mat A B CStar L P2 P3 N Tmax = Tmax • q3Mat A B CStar L P2 + q5Mat N + q6Mat P3 := rfl
 
 /-- $R_2 := Q_4$. -/
-noncomputable def r2Mat [DecidableEq ι] (P2 : Matrix ι ι ℝ) (N : Fin 6 → Matrix ι ι ℝ) :
+@[expose] noncomputable def r2Mat [DecidableEq ι] (P2 : Matrix ι ι ℝ) (N : Fin 6 → Matrix ι ι ℝ) :
     Matrix (Fin 6 × ι) (Fin 6 × ι) ℝ :=
   q4Mat P2 N
 
@@ -396,8 +396,8 @@ lemma r2Mat_def [DecidableEq ι] (P2 : Matrix ι ι ℝ) (N : Fin 6 → Matrix �
     r2Mat P2 N = q4Mat P2 N := rfl
 
 /-- $R_3 := Q_7$. -/
-def r3Mat (A B : Matrix ι ι ℝ) (CStar : Matrix μ ι ℝ) (L : Matrix ι μ ℝ) (P3 : Matrix ι ι ℝ) :
-    Matrix (Fin 6 × ι) (Fin 6 × ι) ℝ :=
+@[expose] def r3Mat (A B : Matrix ι ι ℝ) (CStar : Matrix μ ι ℝ) (L : Matrix ι μ ℝ)
+    (P3 : Matrix ι ι ℝ) : Matrix (Fin 6 × ι) (Fin 6 × ι) ℝ :=
   q7Mat A B CStar L P3
 
 lemma r3Mat_def (A B : Matrix ι ι ℝ) (CStar : Matrix μ ι ℝ) (L : Matrix ι μ ℝ) (P3 : Matrix ι ι ℝ) :
@@ -406,7 +406,7 @@ lemma r3Mat_def (A B : Matrix ι ι ℝ) (CStar : Matrix μ ι ℝ) (L : Matrix 
 /-- Combined 9×9 LMI condition for Theorem 1 (`lmiCombined1 < 0`), combining `Q₁ - Q₂` and
 `R₁ + T̄ R₂` directly so that its Schur complement is `-(q1Mat - q2Mat + r1Mat + Tmax • r2Mat) > 0`.
 -/
-noncomputable def lmiCombined1 [DecidableEq ι]
+@[expose] noncomputable def lmiCombined1 [DecidableEq ι]
     (A B C EBar P1 P2 P3 U : Matrix ι ι ℝ) (CStar : Matrix μ ι ℝ)
     (K L : Matrix ι μ ℝ) (N : Fin 6 → Matrix ι ι ℝ) (ν μd μw Tmax : ℝ) :
     Matrix (Fin 9 × ι) (Fin 9 × ι) ℝ :=
@@ -450,7 +450,7 @@ lemma lmiCombined1_def [DecidableEq ι]
 /-- Combined 8×8 LMI condition for Theorem 1 (`lmiCombined2 < 0`), combining `Q₁ - Q₂` and
 `R₁ + T̄ R₃` directly so that its Schur complement is `-(q1Mat - q2Mat + r1Mat + Tmax • r3Mat) > 0`.
 -/
-noncomputable def lmiCombined2 [DecidableEq ι]
+@[expose] noncomputable def lmiCombined2 [DecidableEq ι]
     (A B C EBar P1 P2 P3 U : Matrix ι ι ℝ) (CStar : Matrix μ ι ℝ)
     (K L : Matrix ι μ ℝ) (N : Fin 6 → Matrix ι ι ℝ) (ν μd μw Tmax : ℝ) :
     Matrix (Fin 8 × ι) (Fin 8 × ι) ℝ :=
@@ -578,7 +578,7 @@ private lemma blockMat_neg_lmi1_symm [DecidableEq ι]
     simp [hP1t, hUt, hUEt, Matrix.mul_assoc];
     abel
 
-/-- Schur complement of repaired `\eqref{eq:simplified-LMI-cond}`: if `(-lmiCond1 ...).PosSemidef`,
+/-- Schur complement of repaired Eq. (10) (`main-v1.tex:367`): if `(-lmiCond1 ...).PosSemidef`,
 `U = diagonal u` (`u_i > 0`), `EBar = diagonal ζ` (`ζ_i > 0`), and `P1.IsHermitian`, then
 `(-(q1Mat - q2Mat)).PosSemidef`. -/
 theorem q1_sub_q2_negSemidef [DecidableEq ι]
@@ -660,8 +660,8 @@ private lemma blockMat_neg_lmi2_symm
     simp [hP2t, hP3t, Matrix.mul_assoc] <;>
     abel
 
-/-- Schur complement of `\eqref{eq:LMI-cond-1}`: if `(-lmiCond2 ...).PosDef`, `0 < Tmax`, and
-`P2.PosDef`, `P3.IsHermitian`, then `(-(r1Mat + Tmax • r2Mat)).PosDef`. -/
+/-- Schur complement of Eq. (11) (`main-v1.tex:380`): if `(-lmiCond2 ...).PosDef`, `0 < Tmax`,
+and `P2.PosDef`, `P3.IsHermitian`, then `(-(r1Mat + Tmax • r2Mat)).PosDef`. -/
 theorem r1_add_r2_negDef [DecidableEq ι]
     {A B : Matrix ι ι ℝ} {CStar : Matrix μ ι ℝ} {L : Matrix ι μ ℝ}
     {P2 P3 : Matrix ι ι ℝ} {N : Fin 6 → Matrix ι ι ℝ} {Tmax : ℝ}
@@ -768,8 +768,8 @@ private lemma blockMat_neg_lmi3_symm {A B : Matrix ι ι ℝ} {CStar : Matrix μ
     simp [hP2t, hP3t, Matrix.mul_assoc] <;>
     abel
 
-/-- Schur complement of `\eqref{eq:LMI-cond-2}`: if `(-lmiCond3 ...).PosDef`, `0 < Tmax`, and
-`P2.PosDef`, `P3.IsHermitian`, then `(-(r1Mat + Tmax • r3Mat)).PosDef`. -/
+/-- Schur complement of Eq. (12) (`main-v1.tex:392`): if `(-lmiCond3 ...).PosDef`, `0 < Tmax`,
+and `P2.PosDef`, `P3.IsHermitian`, then `(-(r1Mat + Tmax • r3Mat)).PosDef`. -/
 theorem r1_add_r3_negDef [DecidableEq ι]
     {A B : Matrix ι ι ℝ} {CStar : Matrix μ ι ℝ} {L : Matrix ι μ ℝ}
     {P2 P3 : Matrix ι ι ℝ} {N : Fin 6 → Matrix ι ι ℝ} {Tmax : ℝ}

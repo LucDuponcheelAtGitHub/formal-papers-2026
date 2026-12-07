@@ -10,8 +10,10 @@ module
    authors is implied. See README.md.
 -/
 
-public import Papers.arxiv_2607_05345.SubcommutationBound
+public import Papers.arxiv_2607_05345.Defs
 
+import Papers.arxiv_2607_05345.GeneratorDomain
+import Papers.arxiv_2607_05345.SubcommutationBound
 import Mathlib.Analysis.Calculus.MeanValue
 import Mathlib.Analysis.SpecialFunctions.ExpDeriv
 import Mathlib.MeasureTheory.Integral.Bochner.Basic
@@ -24,7 +26,7 @@ import Mathlib.MeasureTheory.Integral.Lebesgue.Basic
 This module formalizes Proposition 1 (controlling the non-equilibrium Poincaré constant
 $\gamma(\mu_t)$ via the sub-commutation profile $\psi(t)$) and the Bakry–Émery curvature
 criterion $\mathrm{CD}(\kappa, \infty) \implies \psi(t) \le e^{-2\kappa t}$ from Francesco
-Pedrotti and Justin Salez, *The local product condition implies cutoff* (`arXiv:2607.05345v1`),
+Pedrotti and Justin Salez, *The local product condition implies cutoff* (`arXiv:2607.05345v2`),
 under standard Lean axioms.
 
 ## Main declarations
@@ -44,19 +46,26 @@ under standard Lean axioms.
 
 ## Source correspondence
 
-In `main.tex` (`arXiv:2607.05345v1`):
-* Section 2, Proposition 1 (`\label{pr:psi}`, lines 258–272) and
+In `main.tex` (`arXiv:2607.05345v2`):
+* Section 2, Proposition 1 (Eqs. (9)–(11), lines 258–272) and
   Section 3, Proof of Proposition 1 (lines 441–486): `inv_poincareConst_comp_le`,
   `one_le_poincareConst_comp_mul`, `toReal_inv_poincareConst_comp_le`,
   `inv_poincareConst_comp_le_of_tendsto_variance`,
   `one_le_poincareConst_comp_mul_of_tendsto_variance`,
   `toReal_inv_poincareConst_comp_le_of_tendsto_variance`.
-* Section 2, Bakry–Émery curvature (`\label{def:kappa}`, lines 275–285):
+* Section 2, Bakry–Émery curvature (Eqs. (12)–(13), lines 275–285):
   `subCommConst_le_exp_of_hasCurvatureBound`.
 
 ## Formalization Notes
 
-None.
+* In Proposition 1, Part 1 (`inv_poincareConst_comp_le`, `one_le_poincareConst_comp_mul`, and
+  `toReal_inv_poincareConst_comp_le`), the hypothesis `0 < poincareConst L A μ₀` excludes the
+  $0 / 0$ degeneracy in $\mathbb{R}_{\ge 0}^\infty$ when $\gamma(\mu_0) = 0$ and $\psi(t) = 0$.
+* In `subCommConst_le_exp_of_hasCurvatureBound`, the $L^2(\pi)$-generator domain hypotheses
+  (`IsGeneratorDomain P L π D` together with `hAD`, `hL_mem`, `hΓ_mem`, and `hAL_mem`) permit
+  iterating $L$ and forming $\Gamma_2 f$ on $\mathcal{A}$ without requiring $L g$, $\Gamma g$, or
+  $a \cdot L g$ to belong to $\mathcal{A}$ or $L^\infty(\pi)$, while $L^1(\pi)$-continuity and
+  differentiability of $s \mapsto P_s \Gamma(P_{t-s} f)$ are proved internally.
 -/
 
 public section
@@ -236,12 +245,12 @@ private lemma inv_le_of_forall_evariance_le {ν : Measure X} {R : ℝ≥0∞}
     exact (ENNReal.inv_le_inv.mpr hR_inv_le).trans_eq (inv_inv R)
 
 /-- **Proposition 1, Part 1** in `ℝ≥0∞`: for any initial
-probability distribution $\mu_0 \ll \pi$ with $0 < \gamma(\mu_0) < \infty$ and any $t > 0$,
+probability distribution $\mu_0 \ll \pi$ with $0 < \gamma(\mu_0)$ and any $t > 0$,
 $\gamma(\mu_t)^{-1} \le \psi(t)\,\gamma(\mu_0)^{-1} + 2 \int_{(0, t]} \psi(s)\,\mathrm{d}s$. -/
 theorem inv_poincareConst_comp_le {P : ℝ → Kernel X X} {L : (X → ℝ) → X → ℝ}
     {π : Measure X} {A : Subalgebra ℝ (X → ℝ)} (h : IsGeneratorAlgebra P L π A)
     {μ₀ : Measure X} [IsProbabilityMeasure μ₀] (hμ₀ : μ₀ ≪ π)
-    (hγ₀_pos : 0 < poincareConst L A μ₀) (hγ₀_ne_top : poincareConst L A μ₀ ≠ ⊤)
+    (hγ₀_pos : 0 < poincareConst L A μ₀)
     {t : ℝ} (ht : 0 < t) :
     (poincareConst L A ((P t) ∘ₘ μ₀))⁻¹ ≤
       subCommConst P L π A t * (poincareConst L A μ₀)⁻¹ +
@@ -258,35 +267,83 @@ theorem inv_poincareConst_comp_le {P : ℝ → Kernel X X} {L : (X → ℝ) → 
     hR_ne_top (by dsimp [R]; rw [htop, ENNReal.mul_top two_ne_zero, add_top])
   have hterm1_ne_top : subCommConst P L π A t * (poincareConst L A μ₀)⁻¹ ≠ ⊤ := fun htop ↦
     hR_ne_top (by dsimp [R]; rw [htop, top_add])
-  have hψ_ne_top : subCommConst P L π A t ≠ ⊤ := fun htop ↦
-    hterm1_ne_top (by rw [htop, ENNReal.top_mul (ENNReal.inv_ne_zero.mpr hγ₀_ne_top)])
   refine inv_le_of_forall_evariance_le fun f hf ↦ ?_
-  have hpoinc : evariance (markovStepOp (P t) f) μ₀ ≤
-      (poincareConst L A μ₀)⁻¹ *
-        ∫⁻ x, ENNReal.ofReal (carreDuChamp L (markovStepOp (P t) f) x) ∂μ₀ := by
-    calc evariance (markovStepOp (P t) f) μ₀
-        = (poincareConst L A μ₀)⁻¹ *
-            (poincareConst L A μ₀ * evariance (markovStepOp (P t) f) μ₀) := by
-          rw [← mul_assoc, ENNReal.inv_mul_cancel hγ₀_pos.ne' hγ₀_ne_top, one_mul]
-      _ ≤ (poincareConst L A μ₀)⁻¹ *
-            ∫⁻ x, ENNReal.ofReal (carreDuChamp L (markovStepOp (P t) f) x) ∂μ₀ :=
-          mul_le_mul_of_nonneg_left
-            (poincareConst_mul_evariance_le L A μ₀ (h.step_mem ht.le hf)) zero_le
-  have hsub : ∫⁻ x, ENNReal.ofReal (carreDuChamp L (markovStepOp (P t) f) x) ∂μ₀ ≤
-      subCommConst P L π A t * ∫⁻ x, ENNReal.ofReal (carreDuChamp L f x) ∂((P t) ∘ₘ μ₀) := by
-    rw [Measure.lintegral_bind (P t).aemeasurable
-      (h.measurable_carreDuChamp hf).ennreal_ofReal.aemeasurable,
-      ← lintegral_const_mul _ ((show Measurable fun p : X × X ↦
-        ENNReal.ofReal (carreDuChamp L f p.2) from
-          (h.measurable_carreDuChamp hf).ennreal_ofReal.comp
-            measurable_snd).lintegral_kernel_prod_right)]
-    exact lintegral_mono_ae
-      (hμ₀.ae_le (carreDuChamp_markovStepOp_le_subCommConst h ht.le hψ_ne_top hf))
+  by_cases hΓf_top_and_pos :
+      ∫⁻ x, ENNReal.ofReal (carreDuChamp L f x) ∂((P t) ∘ₘ μ₀) = ⊤ ∧ R ≠ 0
+  · rw [hΓf_top_and_pos.1, ENNReal.mul_top hΓf_top_and_pos.2]
+    exact le_top
   have h2 : evariance (markovStepOp (P t) f) μ₀ ≤
       (subCommConst P L π A t * (poincareConst L A μ₀)⁻¹) *
-        ∫⁻ x, ENNReal.ofReal (carreDuChamp L f x) ∂((P t) ∘ₘ μ₀) :=
-    (hpoinc.trans (mul_le_mul_of_nonneg_left hsub zero_le)).trans_eq
-      (by rw [← mul_assoc, mul_comm (poincareConst L A μ₀)⁻¹])
+        ∫⁻ x, ENNReal.ofReal (carreDuChamp L f x) ∂((P t) ∘ₘ μ₀) := by
+    rcases eq_or_ne (poincareConst L A μ₀) ⊤ with hγ₀_top | hγ₀_ne_top
+    · have hψ_ne_top : subCommConst P L π A t ≠ ⊤ :=
+        h.subCommConst_ne_top_of_lintegral_ne_top ht hIψ_ne_top
+      have hsub : ∫⁻ x, ENNReal.ofReal (carreDuChamp L (markovStepOp (P t) f) x) ∂μ₀ ≤
+          subCommConst P L π A t *
+            ∫⁻ x, ENNReal.ofReal (carreDuChamp L f x) ∂((P t) ∘ₘ μ₀) := by
+        rw [Measure.lintegral_bind (P t).aemeasurable
+          (h.measurable_carreDuChamp hf).ennreal_ofReal.aemeasurable,
+          ← lintegral_const_mul _ ((show Measurable fun p : X × X ↦
+            ENNReal.ofReal (carreDuChamp L f p.2) from
+              (h.measurable_carreDuChamp hf).ennreal_ofReal.comp
+                measurable_snd).lintegral_kernel_prod_right)]
+        exact lintegral_mono_ae
+          (hμ₀.ae_le (carreDuChamp_markovStepOp_le_subCommConst h ht.le hψ_ne_top hf))
+      have hlint_lt :
+          ∫⁻ x, ENNReal.ofReal (carreDuChamp L (markovStepOp (P t) f) x) ∂μ₀ < ⊤ := by
+        rcases eq_top_or_lt_top (∫⁻ x, ENNReal.ofReal (carreDuChamp L f x) ∂((P t) ∘ₘ μ₀)) with
+          hΓ_top | hΓ_lt
+        · have hR0 : R = 0 := by
+            by_contra hR_ne0
+            exact hΓf_top_and_pos ⟨hΓ_top, hR_ne0⟩
+          have hIψ0 : Iψ = 0 := by
+            have h2I : 2 * Iψ = 0 := by
+              have hle : 2 * Iψ ≤ R := by dsimp [R]; exact le_add_self
+              exact le_zero_iff.mp (hle.trans_eq hR0)
+            rcases mul_eq_zero.mp h2I with h2_0 | hI0
+            · exact absurd h2_0 two_ne_zero
+            · exact hI0
+          have hψ0 : subCommConst P L π A t = 0 :=
+            h.subCommConst_eq_zero_of_lintegral_eq_zero ht hIψ0
+          have hle0 := hsub.trans_eq (by rw [hψ0, zero_mul])
+          exact (le_zero_iff.mp hle0).trans_lt ENNReal.zero_lt_top
+        · exact hsub.trans_lt (ENNReal.mul_lt_top hψ_ne_top.lt_top hΓ_lt)
+      have hmul_lt : ⊤ * evariance (markovStepOp (P t) f) μ₀ < ⊤ := by
+        have hle := poincareConst_mul_evariance_le L A μ₀ (h.step_mem ht.le hf)
+        rw [hγ₀_top] at hle
+        exact hle.trans_lt hlint_lt
+      have hev0 : evariance (markovStepOp (P t) f) μ₀ = 0 := by
+        by_contra hne
+        rw [ENNReal.top_mul hne] at hmul_lt
+        exact lt_irrefl ⊤ hmul_lt
+      rw [hev0]
+      exact zero_le
+    · have hψ_ne_top : subCommConst P L π A t ≠ ⊤ := fun htop ↦
+        hterm1_ne_top (by rw [htop, ENNReal.top_mul (ENNReal.inv_ne_zero.mpr hγ₀_ne_top)])
+      have hpoinc : evariance (markovStepOp (P t) f) μ₀ ≤
+          (poincareConst L A μ₀)⁻¹ *
+            ∫⁻ x, ENNReal.ofReal (carreDuChamp L (markovStepOp (P t) f) x) ∂μ₀ := by
+        calc evariance (markovStepOp (P t) f) μ₀
+            = (poincareConst L A μ₀)⁻¹ *
+                (poincareConst L A μ₀ * evariance (markovStepOp (P t) f) μ₀) := by
+              rw [← mul_assoc, ENNReal.inv_mul_cancel hγ₀_pos.ne' hγ₀_ne_top, one_mul]
+          _ ≤ (poincareConst L A μ₀)⁻¹ *
+                ∫⁻ x, ENNReal.ofReal (carreDuChamp L (markovStepOp (P t) f) x) ∂μ₀ :=
+              mul_le_mul_of_nonneg_left
+                (poincareConst_mul_evariance_le L A μ₀ (h.step_mem ht.le hf)) zero_le
+      have hsub : ∫⁻ x, ENNReal.ofReal (carreDuChamp L (markovStepOp (P t) f) x) ∂μ₀ ≤
+          subCommConst P L π A t *
+            ∫⁻ x, ENNReal.ofReal (carreDuChamp L f x) ∂((P t) ∘ₘ μ₀) := by
+        rw [Measure.lintegral_bind (P t).aemeasurable
+          (h.measurable_carreDuChamp hf).ennreal_ofReal.aemeasurable,
+          ← lintegral_const_mul _ ((show Measurable fun p : X × X ↦
+            ENNReal.ofReal (carreDuChamp L f p.2) from
+              (h.measurable_carreDuChamp hf).ennreal_ofReal.comp
+                measurable_snd).lintegral_kernel_prod_right)]
+        exact lintegral_mono_ae
+          (hμ₀.ae_le (carreDuChamp_markovStepOp_le_subCommConst h ht.le hψ_ne_top hf))
+      exact (hpoinc.trans (mul_le_mul_of_nonneg_left hsub zero_le)).trans_eq
+        (by rw [← mul_assoc, mul_comm (poincareConst L A μ₀)⁻¹])
   rw [evariance_comp_eq_ofReal_integral_add_evariance h hμ₀ hf ht.le]
   exact (add_le_add (ofReal_integral_markovStepOp_sq_sub_le h hμ₀ hf ht hIψ_ne_top) h2).trans_eq
     (by dsimp [R]; rw [add_mul, add_comm])
@@ -295,7 +352,7 @@ theorem inv_poincareConst_comp_le {P : ℝ → Kernel X X} {L : (X → ℝ) → 
 theorem one_le_poincareConst_comp_mul {P : ℝ → Kernel X X} {L : (X → ℝ) → X → ℝ}
     {π : Measure X} {A : Subalgebra ℝ (X → ℝ)} (h : IsGeneratorAlgebra P L π A)
     {μ₀ : Measure X} [IsProbabilityMeasure μ₀] (hμ₀ : μ₀ ≪ π)
-    (hγ₀_pos : 0 < poincareConst L A μ₀) (hγ₀_ne_top : poincareConst L A μ₀ ≠ ⊤)
+    (hγ₀_pos : 0 < poincareConst L A μ₀)
     {t : ℝ} (ht : 0 < t)
     (hγt_pos : 0 < poincareConst L A ((P t) ∘ₘ μ₀))
     (hγt_ne_top : poincareConst L A ((P t) ∘ₘ μ₀) ≠ ⊤) :
@@ -303,13 +360,13 @@ theorem one_le_poincareConst_comp_mul {P : ℝ → Kernel X X} {L : (X → ℝ) 
       (subCommConst P L π A t * (poincareConst L A μ₀)⁻¹ +
         2 * ∫⁻ s in Set.Ioc (0 : ℝ) t, subCommConst P L π A s) :=
   (ENNReal.mul_inv_cancel hγt_pos.ne' hγt_ne_top).symm.trans_le
-    (mul_le_mul_of_nonneg_left (inv_poincareConst_comp_le h hμ₀ hγ₀_pos hγ₀_ne_top ht) zero_le)
+    (mul_le_mul_of_nonneg_left (inv_poincareConst_comp_le h hμ₀ hγ₀_pos ht) zero_le)
 
 /-- **Proposition 1, Part 1** in real-valued reciprocal form. -/
 theorem toReal_inv_poincareConst_comp_le {P : ℝ → Kernel X X} {L : (X → ℝ) → X → ℝ}
     {π : Measure X} {A : Subalgebra ℝ (X → ℝ)} (h : IsGeneratorAlgebra P L π A)
     {μ₀ : Measure X} [IsProbabilityMeasure μ₀] (hμ₀ : μ₀ ≪ π)
-    (hγ₀_pos : 0 < poincareConst L A μ₀) (hγ₀_ne_top : poincareConst L A μ₀ ≠ ⊤)
+    (hγ₀_pos : 0 < poincareConst L A μ₀)
     {t : ℝ} (ht : 0 < t)
     (hψ : subCommConst P L π A t ≠ ⊤)
     (hIψ : (∫⁻ s in Set.Ioc (0 : ℝ) t, subCommConst P L π A s) ≠ ⊤) :
@@ -319,7 +376,7 @@ theorem toReal_inv_poincareConst_comp_le {P : ℝ → Kernel X X} {L : (X → �
   have hreal := ENNReal.toReal_mono
     (ENNReal.add_ne_top.mpr ⟨ENNReal.mul_ne_top hψ (ENNReal.inv_ne_top.mpr hγ₀_pos.ne'),
       ENNReal.mul_ne_top ENNReal.ofNat_ne_top hIψ⟩)
-    (inv_poincareConst_comp_le h hμ₀ hγ₀_pos hγ₀_ne_top ht)
+    (inv_poincareConst_comp_le h hμ₀ hγ₀_pos ht)
   rwa [ENNReal.toReal_inv, ENNReal.toReal_add
       (ENNReal.mul_ne_top hψ (ENNReal.inv_ne_top.mpr hγ₀_pos.ne'))
       (ENNReal.mul_ne_top ENNReal.ofNat_ne_top hIψ),
@@ -640,32 +697,322 @@ private noncomputable def iterGammaPairCurve (P : ℝ → Kernel X X) (L : (X �
   ∫ x, φ x * markovStepOp (P s) (iterCarreDuChamp L (markovStepOp (P (t - s)) f)) x ∂π
 
 private lemma IsGeneratorAlgebra.measurable_iterCarreDuChamp (h : IsGeneratorAlgebra P L π A)
-    (hL_mem : ∀ g ∈ A, L g ∈ A) (hΓ_mem : ∀ g ∈ A, carreDuChamp L g ∈ A)
-    {g : X → ℝ} (hg : g ∈ A) : Measurable (iterCarreDuChamp L g) :=
-  (measurable_const.mul (h.measurable_gen (hΓ_mem g hg))).sub
-    (measurable_const.mul (((h.measurable_gen (A.mul_mem hg (hL_mem g hg))).sub
-      ((h.measurable_of_mem hg).mul (h.measurable_gen (hL_mem g hg)))).sub
+    {D : Submodule ℝ (X → ℝ)} (hD : IsGeneratorDomain P L π D)
+    (hL_mem : ∀ g ∈ A, L g ∈ D) (hΓ_mem : ∀ g ∈ A, carreDuChamp L g ∈ D)
+    (hAL_mem : ∀ a ∈ A, ∀ g ∈ A, a * L g ∈ D)
+    {g : X → ℝ} (hg : g ∈ A) : Measurable (iterCarreDuChamp L g) := by
+  rw [iterCarreDuChamp_def]
+  exact (measurable_const.mul (hD.measurable_gen (hΓ_mem g hg))).sub
+    (measurable_const.mul (((hD.measurable_gen (hAL_mem g hg g hg)).sub
+      ((h.measurable_of_mem hg).mul (hD.measurable_gen (hL_mem g hg)))).sub
       ((h.measurable_gen hg).mul (h.measurable_gen hg))))
 
 private lemma IsGeneratorAlgebra.integrable_iterCarreDuChamp (h : IsGeneratorAlgebra P L π A)
-    (hL_mem : ∀ g ∈ A, L g ∈ A) (hΓ_mem : ∀ g ∈ A, carreDuChamp L g ∈ A)
+    {D : Submodule ℝ (X → ℝ)} (hD : IsGeneratorDomain P L π D)
+    (hL_mem : ∀ g ∈ A, L g ∈ D) (hΓ_mem : ∀ g ∈ A, carreDuChamp L g ∈ D)
+    (hAL_mem : ∀ a ∈ A, ∀ g ∈ A, a * L g ∈ D)
     {g : X → ℝ} (hg : g ∈ A) : Integrable (iterCarreDuChamp L g) π := by
   have : IsProbabilityMeasure π := h.isProbabilityMeasure
   have hi2 : Integrable (bilinearCarreDuChamp L g (L g)) π := by
-    have hsub := ((h.integrable_gen (A.mul_mem hg (hL_mem g hg))).sub
-      (((h.memLp_top hg).fun_mul (h.memLp_gen (hL_mem g hg))).integrable one_le_two)).sub
-      (h.integrable (A.pow_mem (hL_mem g hg) 2))
+    have hsub := ((hD.integrable_gen h (hAL_mem g hg g hg)).sub
+      (((h.memLp_top hg).fun_mul (hD.memLp_gen (hL_mem g hg))).integrable one_le_two)).sub
+      (integrable_sq_of_memLp_two (h.memLp_gen hg))
     refine (hsub.const_mul (1 / 2 : ℝ)).congr (ae_of_all _ fun x ↦ ?_)
     rw [bilinearCarreDuChamp_apply]; simp only [Pi.sub_apply, Pi.mul_apply, sq]
   rw [show iterCarreDuChamp L g =
     (fun x ↦ (1 / 2 : ℝ) * L (carreDuChamp L g) x) - bilinearCarreDuChamp L g (L g) by
       ext x; rw [Pi.sub_apply, iterCarreDuChamp_apply, bilinearCarreDuChamp_apply]]
-  exact ((h.integrable_gen (hΓ_mem g hg)).const_mul (1 / 2 : ℝ)).sub hi2
+  exact ((hD.integrable_gen h (hΓ_mem g hg)).const_mul (1 / 2 : ℝ)).sub hi2
+
+private lemma IsGeneratorAlgebra.tendsto_eLpNorm_one_diff_carreDuChamp
+    (h : IsGeneratorAlgebra P L π A) {D : Submodule ℝ (X → ℝ)} (hD : IsGeneratorDomain P L π D)
+    (hAD : ∀ g ∈ A, g ∈ D) (hL_mem : ∀ g ∈ A, L g ∈ D)
+    (hΓ_mem : ∀ g ∈ A, carreDuChamp L g ∈ D) (hAL_mem : ∀ a ∈ A, ∀ g ∈ A, a * L g ∈ D)
+    {g : X → ℝ} (hg : g ∈ A) {u : ℝ} (hu : 0 < u) :
+    Tendsto (fun δ ↦ eLpNorm
+      (δ⁻¹ • (markovStepOp (P δ) (carreDuChamp L (markovStepOp (P (u - δ)) g)) -
+        carreDuChamp L (markovStepOp (P u) g)) -
+      2 • iterCarreDuChamp L (markovStepOp (P u) g)) 1 π) (𝓝[>] 0) (𝓝 0) := by
+  have : IsProbabilityMeasure π := h.isProbabilityMeasure
+  let h₀ : X → ℝ := markovStepOp (P u) g
+  have hh₀ : h₀ ∈ A := h.step_mem hu.le hg
+  have hIoo : Set.Ioo (0 : ℝ) u ∈ 𝓝[>] (0 : ℝ) := Ioo_mem_nhdsGT hu
+  have h1_tend : Tendsto (fun δ : ℝ ↦
+      eLpNorm (δ⁻¹ • (markovStepOp (P δ) (carreDuChamp L h₀) - carreDuChamp L h₀) -
+        L (carreDuChamp L h₀)) 1 π) (𝓝[>] 0) (𝓝 0) :=
+    tendsto_of_tendsto_of_tendsto_of_le_of_le' tendsto_const_nhds (hD.tendsto_gen (hΓ_mem h₀ hh₀))
+      (Eventually.of_forall fun _ ↦ zero_le)
+      (Eventually.of_forall fun _ ↦ eLpNorm_le_eLpNorm_of_exponent_le one_le_two)
+  let B₀ : X → ℝ := (-2 : ℝ) • bilinearCarreDuChamp L h₀ (L h₀)
+  have hB₀_m : Measurable B₀ := by
+    dsimp [B₀]
+    rw [bilinearCarreDuChamp_def]
+    exact (measurable_const.mul (((hD.measurable_gen (hAL_mem h₀ hh₀ h₀ hh₀)).sub
+      ((h.measurable_of_mem hh₀).mul (hD.measurable_gen (hL_mem h₀ hh₀)))).sub
+      ((h.measurable_gen hh₀).mul (h.measurable_gen hh₀)))).const_smul (-2 : ℝ)
+  have hB₀_int : Integrable B₀ π := by
+    have hsub := ((hD.integrable_gen h (hAL_mem h₀ hh₀ h₀ hh₀)).sub
+      (((h.memLp_top hh₀).fun_mul (hD.memLp_gen (hL_mem h₀ hh₀))).integrable one_le_two)).sub
+      (integrable_sq_of_memLp_two (h.memLp_gen hh₀))
+    refine ((hsub.const_mul (1 / 2 : ℝ)).smul (-2 : ℝ)).congr (ae_of_all _ fun x ↦ ?_)
+    dsimp [B₀]; simp only [sq]
+  have h3_tend : Tendsto (fun δ : ℝ ↦ eLpNorm (markovStepOp (P δ) B₀ - B₀) 1 π)
+      (𝓝[>] 0) (𝓝 0) :=
+    h.tendsto_markovStepOp_zero_one hB₀_m hB₀_int
+  have huδ_tend : Tendsto (fun δ : ℝ ↦ u - δ) (𝓝[>] 0) (𝓝[Ici 0] u) := by
+    have hcont : Tendsto (fun δ : ℝ ↦ u - δ) (𝓝[>] 0) (𝓝 u) := by
+      have hc : Continuous (fun δ : ℝ ↦ u - δ) := continuous_const.sub continuous_id
+      simpa only [sub_zero] using
+        (hc.continuousAt (x := (0 : ℝ))).tendsto.mono_left (nhdsWithin_le_nhds (s := Ioi (0 : ℝ)))
+    exact tendsto_nhdsWithin_of_tendsto_nhds_of_eventually_within _ hcont
+      (Eventually.mono hIoo fun _ hδ ↦ sub_nonneg.mpr hδ.2.le)
+  have hdiff_h_tend : Tendsto
+      (fun δ : ℝ ↦ eLpNorm (h₀ - markovStepOp (P (u - δ)) g) 2 π) (𝓝[>] 0) (𝓝 0) := by
+    have ht := (h.tendsto_markovStepOp_nhdsWithin_Ici hu.le (h.measurable_of_mem hg)
+      (h.memLp_two hg)).comp huδ_tend
+    refine ht.congr fun δ ↦ ?_
+    dsimp only [Function.comp_def]
+    rw [← eLpNorm_neg, neg_sub]
+  have h_dq_step : ∀ {w : X → ℝ}, w ∈ D →
+      Tendsto (fun δ : ℝ ↦ eLpNorm
+        (δ⁻¹ • (markovStepOp (P u) w - markovStepOp (P (u - δ)) w) - L (markovStepOp (P u) w))
+        2 π) (𝓝[>] 0) (𝓝 0) := fun {w} hw ↦ by
+    have ht_rev : Tendsto
+        (fun δ : ℝ ↦ eLpNorm (markovStepOp (P (u - δ)) (L w) - markovStepOp (P u) (L w)) 2 π)
+        (𝓝[>] 0) (𝓝 0) :=
+      (h.tendsto_markovStepOp_nhdsWithin_Ici hu.le (hD.measurable_gen hw)
+        (hD.memLp_gen hw)).comp huδ_tend
+    refine tendsto_of_tendsto_of_tendsto_of_le_of_le' tendsto_const_nhds
+      (by have ha := (hD.tendsto_gen hw).add ht_rev; rwa [add_zero] at ha)
+      (Eventually.of_forall fun _ ↦ zero_le) (Eventually.mono hIoo fun δ hδ ↦ ?_)
+    have huδ : 0 ≤ u - δ := sub_nonneg.mpr hδ.2.le
+    have : IsMarkovKernel (P (u - δ)) := h.isMarkovSemigroup.isMarkovKernel huδ
+    have : IsMarkovKernel (P δ) := h.isMarkovSemigroup.isMarkovKernel hδ.1.le
+    have hadd := h.markovStepOp_add_ae huδ hδ.1.le (hD.measurable_of_mem hw) (hD.integrable h hw)
+    rw [show (u - δ) + δ = u by ring] at hadd
+    have hae_eq : δ⁻¹ • (markovStepOp (P u) w - markovStepOp (P (u - δ)) w) -
+        L (markovStepOp (P u) w) =ᵐ[π]
+        markovStepOp (P (u - δ)) (fun x ↦ δ⁻¹ * (markovStepOp (P δ) w x - w x) - L w x) +
+          (markovStepOp (P (u - δ)) (L w) - markovStepOp (P u) (L w)) := by
+      have hae_Pδw := h.ae_markovStepOp_integrable huδ
+        (hD.measurable_of_mem (hD.step_mem hδ.1.le hw))
+        (hD.integrable h (hD.step_mem hδ.1.le hw))
+      have hae_w := h.ae_markovStepOp_integrable huδ (hD.measurable_of_mem hw) (hD.integrable h hw)
+      have hae_Lw :=
+        h.ae_markovStepOp_integrable huδ (hD.measurable_gen hw) (hD.integrable_gen h hw)
+      filter_upwards [hadd, hae_Pδw, hae_w, hae_Lw, h.gen_markovStepOp_ae_of_domain hD hu.le hw]
+        with x hxadd hx1 hx2 hx3 hxgen
+      simp only [Pi.sub_apply, Pi.add_apply, Pi.smul_apply, smul_eq_mul]
+      rw [hxadd, hxgen, show (fun y ↦ δ⁻¹ * (markovStepOp (P δ) w y - w y) - L w y) =
+          δ⁻¹ • (markovStepOp (P δ) w - w) - L w from rfl,
+        markovStepOp_sub (P (u - δ)) ((hx1.sub hx2).smul δ⁻¹) hx3,
+        markovStepOp_smul (P (u - δ)), markovStepOp_sub (P (u - δ)) hx1 hx2]
+      ring
+    rw [eLpNorm_congr_ae hae_eq]
+    refine (eLpNorm_add_le one_le_two).trans (add_le_add ?_ le_rfl)
+    exact h.eLpNorm_markovStepOp_two_le huδ ((measurable_const.mul
+      ((h.measurable_markovStepOp hδ.1.le (hD.measurable_of_mem hw)).sub
+        (hD.measurable_of_mem hw))).sub (hD.measurable_gen hw))
+  have hbδ_tend : Tendsto (fun δ : ℝ ↦
+      eLpNorm (L h₀ - δ⁻¹ • (h₀ - markovStepOp (P (u - δ)) g)) 2 π) (𝓝[>] 0) (𝓝 0) :=
+    (h_dq_step (hAD g hg)).congr fun δ ↦ by rw [← eLpNorm_neg, neg_sub]
+  have hLbδ_tend : Tendsto (fun δ : ℝ ↦
+      eLpNorm (L (L h₀ - δ⁻¹ • (h₀ - markovStepOp (P (u - δ)) g))) 2 π) (𝓝[>] 0) (𝓝 0) := by
+    refine tendsto_of_tendsto_of_tendsto_of_le_of_le' tendsto_const_nhds
+      (h_dq_step (hL_mem g hg)) (Eventually.of_forall fun _ ↦ zero_le)
+      (Eventually.mono hIoo fun δ hδ ↦ ?_)
+    have huδ : 0 ≤ u - δ := sub_nonneg.mpr hδ.2.le
+    let hδg : X → ℝ := markovStepOp (P (u - δ)) g
+    have hhδg : hδg ∈ A := h.step_mem huδ hg
+    have hb_mem : δ⁻¹ • (h₀ - hδg) ∈ A := A.smul_mem (A.sub_mem hh₀ hhδg) δ⁻¹
+    have hae_L : L (L h₀ - δ⁻¹ • (h₀ - hδg)) =ᵐ[π]
+        -(δ⁻¹ • (markovStepOp (P u) (L g) - markovStepOp (P (u - δ)) (L g)) -
+          L (markovStepOp (P u) (L g))) := by
+      have h1 := h.gen_sub_ae_of_domain hD (hL_mem h₀ hh₀) (hAD _ hb_mem)
+      have h2 := h.gen_smul_ae_of_domain hD δ⁻¹ (D.sub_mem (hAD h₀ hh₀) (hAD hδg hhδg))
+      have h3 := h.gen_sub_ae_of_domain hD (hAD h₀ hh₀) (hAD hδg hhδg)
+      have h4 := h.gen_congr_ae_of_domain hD (hL_mem h₀ hh₀) (hD.step_mem hu.le (hL_mem g hg))
+        (h.gen_markovStepOp_ae hu.le hg)
+      filter_upwards [h1, h2, h3, h4, h.gen_markovStepOp_ae hu.le hg,
+        h.gen_markovStepOp_ae huδ hg] with x hx1 hx2 hx3 hx4 hxu hxuδ
+      simp only [Pi.sub_apply, Pi.smul_apply, smul_eq_mul] at hx1 hx2 hx3 hx4
+      simp only [Pi.sub_apply, Pi.neg_apply, Pi.smul_apply, smul_eq_mul] at hxu hxuδ ⊢
+      rw [hx1, hx2, hx3, hx4, hxu, hxuδ]; ring
+    rw [eLpNorm_congr_ae hae_L, eLpNorm_neg]
+  let K₁ : ℝ≥0∞ :=
+    (2 * eLpNorm (L g) 2 π) ^ (1 / 2 : ℝ) *
+      (eLpNorm (L h₀) 2 π * eLpNorm (L (L h₀)) 2 π) ^ (1 / 2 : ℝ)
+  have hK₁_ne : K₁ ≠ ⊤ := ENNReal.mul_ne_top
+    (ENNReal.rpow_ne_top_of_nonneg (by positivity)
+      (ENNReal.mul_ne_top ENNReal.ofNat_ne_top (h.memLp_gen hg).eLpNorm_lt_top.ne))
+    (ENNReal.rpow_ne_top_of_nonneg (by positivity)
+      (ENNReal.mul_ne_top (h.memLp_gen hh₀).eLpNorm_lt_top.ne
+        (hD.memLp_gen (hL_mem h₀ hh₀)).eLpNorm_lt_top.ne))
+  let K₂ : ℝ≥0∞ := (2 * eLpNorm g 2 π * (2 * eLpNorm (L g) 2 π)) ^ (1 / 2 : ℝ)
+  have hK₂_ne : K₂ ≠ ⊤ := ENNReal.rpow_ne_top_of_nonneg (by positivity)
+    (ENNReal.mul_ne_top (ENNReal.mul_ne_top ENNReal.ofNat_ne_top (h.memLp_two hg).eLpNorm_lt_top.ne)
+      (ENNReal.mul_ne_top ENNReal.ofNat_ne_top (h.memLp_gen hg).eLpNorm_lt_top.ne))
+  have h2a_tend : Tendsto
+      (fun δ : ℝ ↦ (eLpNorm (h₀ - markovStepOp (P (u - δ)) g) 2 π) ^ (1 / 2 : ℝ) * K₁)
+      (𝓝[>] 0) (𝓝 0) := by
+    have hr := ((ENNReal.continuous_rpow_const (y := (1 / 2 : ℝ))).continuousAt.tendsto.comp
+      hdiff_h_tend)
+    simp only [Function.comp_def, ENNReal.zero_rpow_of_pos (by norm_num : (0 : ℝ) < 1 / 2)] at hr
+    have hm := ENNReal.Tendsto.mul_const hr (Or.inr hK₁_ne)
+    rwa [zero_mul] at hm
+  have h2b_tend : Tendsto (fun δ : ℝ ↦ K₂ *
+      (eLpNorm (L h₀ - δ⁻¹ • (h₀ - markovStepOp (P (u - δ)) g)) 2 π *
+        eLpNorm (L (L h₀ - δ⁻¹ • (h₀ - markovStepOp (P (u - δ)) g))) 2 π) ^ (1 / 2 : ℝ))
+      (𝓝[>] 0) (𝓝 0) := by
+    have hmul0 : Tendsto (fun δ : ℝ ↦
+        eLpNorm (L h₀ - δ⁻¹ • (h₀ - markovStepOp (P (u - δ)) g)) 2 π *
+          eLpNorm (L (L h₀ - δ⁻¹ • (h₀ - markovStepOp (P (u - δ)) g))) 2 π) (𝓝[>] 0) (𝓝 0) := by
+      have hm := ENNReal.Tendsto.mul hbδ_tend (Or.inr ENNReal.zero_ne_top) hLbδ_tend
+        (Or.inr ENNReal.zero_ne_top)
+      rwa [mul_zero] at hm
+    have hr := ((ENNReal.continuous_rpow_const (y := (1 / 2 : ℝ))).continuousAt.tendsto.comp hmul0)
+    simp only [Function.comp_def, ENNReal.zero_rpow_of_pos (by norm_num : (0 : ℝ) < 1 / 2)] at hr
+    have hm := ENNReal.Tendsto.const_mul hr (Or.inr hK₂_ne)
+    rwa [mul_zero] at hm
+  have h2_tend : Tendsto (fun δ : ℝ ↦
+      eLpNorm (markovStepOp (P δ) (δ⁻¹ • (carreDuChamp L (markovStepOp (P (u - δ)) g) -
+        carreDuChamp L h₀) - B₀)) 1 π) (𝓝[>] 0) (𝓝 0) := by
+    refine tendsto_of_tendsto_of_tendsto_of_le_of_le' tendsto_const_nhds
+      (by have ha := h2a_tend.add h2b_tend; rwa [add_zero] at ha)
+      (Eventually.of_forall fun _ ↦ zero_le) (Eventually.mono hIoo fun δ hδ ↦ ?_)
+    have huδ : 0 ≤ u - δ := sub_nonneg.mpr hδ.2.le
+    let hδg : X → ℝ := markovStepOp (P (u - δ)) g
+    have hhδg : hδg ∈ A := h.step_mem huδ hg
+    let bδ : X → ℝ := δ⁻¹ • (h₀ - hδg)
+    have hbδ : bδ ∈ A := A.smul_mem (A.sub_mem hh₀ hhδg) δ⁻¹
+    have hstep1 := h.eLpNorm_markovStepOp_one_le hδ.1.le
+      ((((h.measurable_carreDuChamp hhδg).sub (h.measurable_carreDuChamp hh₀)).const_smul δ⁻¹).sub
+        hB₀_m)
+    have hh0_Lh0 : h₀ * L h₀ ∈ D := hAL_mem h₀ hh₀ h₀ hh₀
+    have hδg_Lh0 : hδg * L h₀ ∈ D := hAL_mem hδg hhδg h₀ hh₀
+    have h2h0_Lh0 : ((2 : ℝ) • h₀) * L h₀ ∈ D := by
+      rw [show ((2 : ℝ) • h₀) * L h₀ = (2 : ℝ) • (h₀ * L h₀) by ext x; simp [mul_assoc]]
+      exact D.smul_mem 2 hh0_Lh0
+    have hadd_Lh0 : (h₀ + hδg) * L h₀ ∈ D := by
+      rw [add_mul]; exact D.add_mem hh0_Lh0 hδg_Lh0
+    have hae_id : δ⁻¹ • (carreDuChamp L hδg - carreDuChamp L h₀) - B₀ =ᵐ[π]
+        bilinearCarreDuChamp L (h₀ - hδg) (L h₀) +
+          bilinearCarreDuChamp L (h₀ + hδg) (L h₀ - bδ) := by
+      have hpol := h.bilinearCarreDuChamp_sub_add_ae hh₀ hhδg
+      have hlin_smul := h.bilinearCarreDuChamp_smul_right_ae δ⁻¹ (A.add_mem hh₀ hhδg)
+        (A.sub_mem hh₀ hhδg)
+      have hL_add := h.bilinearCarreDuChamp_sub_left_ae_of_domain hD
+        (hAD _ (A.smul_mem hh₀ (2 : ℝ))) (hAD _ (A.add_mem hh₀ hhδg))
+        h2h0_Lh0 hadd_Lh0
+      have hL_smul := h.bilinearCarreDuChamp_smul_left_ae_of_domain hD (2 : ℝ)
+        (hAD h₀ hh₀) hh0_Lh0
+      have hR_sub := h.bilinearCarreDuChamp_sub_right_ae_of_domain hD
+        (hL_mem h₀ hh₀) (hAD bδ hbδ) hadd_Lh0 (hAD _ (A.mul_mem (A.add_mem hh₀ hhδg) hbδ))
+      have h2sub : (2 : ℝ) • h₀ - (h₀ + hδg) = h₀ - hδg := by
+        ext x; simp only [Pi.sub_apply, Pi.add_apply, Pi.smul_apply, smul_eq_mul]; ring
+      rw [h2sub] at hL_add
+      filter_upwards [hpol, hlin_smul, hL_add, hL_smul, hR_sub] with x hp hs hl h2s hr
+      have hneg_pol : carreDuChamp L hδg x - carreDuChamp L h₀ x =
+          -bilinearCarreDuChamp L (h₀ + hδg) (h₀ - hδg) x := by
+        have hp' : carreDuChamp L h₀ x - carreDuChamp L hδg x =
+            bilinearCarreDuChamp L (h₀ - hδg) (h₀ + hδg) x := hp
+        rw [bilinearCarreDuChamp_symm] at hp'; linarith
+      have hB₀_eq : B₀ x = -(2 * bilinearCarreDuChamp L h₀ (L h₀) x) := by
+        simp only [B₀, Pi.smul_apply, smul_eq_mul]; ring
+      have h2s' : 2 * bilinearCarreDuChamp L h₀ (L h₀) x =
+          bilinearCarreDuChamp L ((2 : ℝ) • h₀) (L h₀) x := by
+        simpa only [Pi.smul_apply, smul_eq_mul] using h2s.symm
+      have hs' : δ⁻¹ * bilinearCarreDuChamp L (h₀ + hδg) (h₀ - hδg) x =
+          bilinearCarreDuChamp L (h₀ + hδg) bδ x := by
+        simpa only [Pi.smul_apply, smul_eq_mul] using hs.symm
+      simp only [Pi.sub_apply, Pi.add_apply, Pi.smul_apply, smul_eq_mul]
+      rw [hneg_pol, hB₀_eq, mul_neg]
+      have hdiff1 : -(δ⁻¹ * bilinearCarreDuChamp L (h₀ + hδg) (h₀ - hδg) x) -
+          -(2 * bilinearCarreDuChamp L h₀ (L h₀) x) =
+          (bilinearCarreDuChamp L ((2 : ℝ) • h₀) (L h₀) x -
+            bilinearCarreDuChamp L (h₀ + hδg) (L h₀) x) +
+          (bilinearCarreDuChamp L (h₀ + hδg) (L h₀) x -
+            bilinearCarreDuChamp L (h₀ + hδg) bδ x) := by
+        rw [← h2s', ← hs']; ring
+      rw [hdiff1, hl, hr]
+      simp only [Pi.sub_apply]
+    refine hstep1.trans ?_
+    rw [eLpNorm_congr_ae hae_id]
+    refine (eLpNorm_add_le le_rfl).trans (add_le_add ?_ ?_)
+    · have hLg_bd : ∀ {w : ℝ}, 0 ≤ w →
+          eLpNorm (L (markovStepOp (P w) g)) 2 π ≤ eLpNorm (L g) 2 π := fun {w} hw ↦
+        (eLpNorm_congr_ae (h.gen_markovStepOp_ae hw hg)).trans_le
+          (h.eLpNorm_markovStepOp_two_le hw (h.measurable_gen hg))
+      have hLsub : eLpNorm (L (h₀ - hδg)) 2 π ≤ 2 * eLpNorm (L g) 2 π := by
+        rw [eLpNorm_congr_ae (h.gen_sub_ae hh₀ hhδg)]
+        exact (eLpNorm_sub_le one_le_two).trans ((add_le_add (hLg_bd hu.le) (hLg_bd huδ)).trans_eq
+          (two_mul _).symm)
+      calc eLpNorm (bilinearCarreDuChamp L (h₀ - hδg) (L h₀)) 1 π
+          ≤ (eLpNorm (h₀ - hδg) 2 π * eLpNorm (L (h₀ - hδg)) 2 π) ^ (1 / 2 : ℝ) *
+              (eLpNorm (L h₀) 2 π * eLpNorm (L (L h₀)) 2 π) ^ (1 / 2 : ℝ) :=
+            h.eLpNorm_one_bilinearCarreDuChamp_le_of_domain hD (A.sub_mem hh₀ hhδg)
+              (hL_mem h₀ hh₀) (by rw [sub_mul]; exact D.sub_mem hh0_Lh0 hδg_Lh0)
+        _ ≤ (eLpNorm (h₀ - hδg) 2 π * (2 * eLpNorm (L g) 2 π)) ^ (1 / 2 : ℝ) *
+              (eLpNorm (L h₀) 2 π * eLpNorm (L (L h₀)) 2 π) ^ (1 / 2 : ℝ) :=
+            mul_le_mul_of_nonneg_right
+              (ENNReal.rpow_le_rpow (mul_le_mul_of_nonneg_left hLsub zero_le) (by norm_num))
+              zero_le
+        _ = (eLpNorm (h₀ - hδg) 2 π) ^ (1 / 2 : ℝ) * K₁ := by
+            rw [ENNReal.mul_rpow_of_nonneg _ _ (by norm_num), mul_assoc]
+    · have hLg_bd : ∀ {w : ℝ}, 0 ≤ w →
+          eLpNorm (L (markovStepOp (P w) g)) 2 π ≤ eLpNorm (L g) 2 π := fun {w} hw ↦
+        (eLpNorm_congr_ae (h.gen_markovStepOp_ae hw hg)).trans_le
+          (h.eLpNorm_markovStepOp_two_le hw (h.measurable_gen hg))
+      have hg_bd : ∀ {w : ℝ}, 0 ≤ w →
+          eLpNorm (markovStepOp (P w) g) 2 π ≤ eLpNorm g 2 π := fun {w} hw ↦
+        h.eLpNorm_markovStepOp_two_le hw (h.measurable_of_mem hg)
+      have hadd : eLpNorm (h₀ + hδg) 2 π ≤ 2 * eLpNorm g 2 π :=
+        (eLpNorm_add_le one_le_two).trans ((add_le_add (hg_bd hu.le) (hg_bd huδ)).trans_eq
+          (two_mul _).symm)
+      have hLadd : eLpNorm (L (h₀ + hδg)) 2 π ≤ 2 * eLpNorm (L g) 2 π := by
+        rw [eLpNorm_congr_ae (h.gen_add_ae hh₀ hhδg)]
+        exact (eLpNorm_add_le one_le_two).trans ((add_le_add (hLg_bd hu.le) (hLg_bd huδ)).trans_eq
+          (two_mul _).symm)
+      have hprod_mem : (h₀ + hδg) * (L h₀ - bδ) ∈ D := by
+        rw [mul_sub]
+        exact D.sub_mem hadd_Lh0 (hAD _ (A.mul_mem (A.add_mem hh₀ hhδg) hbδ))
+      calc eLpNorm (bilinearCarreDuChamp L (h₀ + hδg) (L h₀ - bδ)) 1 π
+          ≤ (eLpNorm (h₀ + hδg) 2 π * eLpNorm (L (h₀ + hδg)) 2 π) ^ (1 / 2 : ℝ) *
+              (eLpNorm (L h₀ - bδ) 2 π * eLpNorm (L (L h₀ - bδ)) 2 π) ^ (1 / 2 : ℝ) :=
+            h.eLpNorm_one_bilinearCarreDuChamp_le_of_domain hD (A.add_mem hh₀ hhδg)
+              (D.sub_mem (hL_mem h₀ hh₀) (hAD bδ hbδ)) hprod_mem
+        _ ≤ K₂ * (eLpNorm (L h₀ - bδ) 2 π * eLpNorm (L (L h₀ - bδ)) 2 π) ^ (1 / 2 : ℝ) :=
+            mul_le_mul_of_nonneg_right
+              (ENNReal.rpow_le_rpow (mul_le_mul' hadd hLadd) (by norm_num)) zero_le
+  refine tendsto_of_tendsto_of_tendsto_of_le_of_le' tendsto_const_nhds
+    (by have ha := (h1_tend.add h2_tend).add h3_tend; rwa [add_zero, add_zero] at ha)
+    (Eventually.of_forall fun _ ↦ zero_le) (Eventually.mono hIoo fun δ hδ ↦ ?_)
+  have huδ : 0 ≤ u - δ := sub_nonneg.mpr hδ.2.le
+  let hδg : X → ℝ := markovStepOp (P (u - δ)) g
+  have hhδg : hδg ∈ A := h.step_mem huδ hg
+  have hae_split : δ⁻¹ • (markovStepOp (P δ) (carreDuChamp L hδg) - carreDuChamp L h₀) -
+      2 • iterCarreDuChamp L h₀ =ᵐ[π]
+      ((δ⁻¹ • (markovStepOp (P δ) (carreDuChamp L h₀) - carreDuChamp L h₀) -
+        L (carreDuChamp L h₀)) +
+        markovStepOp (P δ) (δ⁻¹ • (carreDuChamp L hδg - carreDuChamp L h₀) - B₀)) +
+        (markovStepOp (P δ) B₀ - B₀) := by
+    have hae1 := h.ae_markovStepOp_integrable hδ.1.le (h.measurable_carreDuChamp hhδg)
+      (h.integrable_carreDuChamp hhδg)
+    have hae2 := h.ae_markovStepOp_integrable hδ.1.le (h.measurable_carreDuChamp hh₀)
+      (h.integrable_carreDuChamp hh₀)
+    have hae3 := h.ae_markovStepOp_integrable hδ.1.le hB₀_m hB₀_int
+    filter_upwards [hae1, hae2, hae3] with x hx1 hx2 hx3
+    have h2Γ₂ : 2 * iterCarreDuChamp L h₀ x = L (carreDuChamp L h₀) x + B₀ x := by
+      simp only [iterCarreDuChamp_apply, B₀, Pi.smul_apply, smul_eq_mul]; ring
+    simp only [Pi.sub_apply, Pi.add_apply, Pi.smul_apply, smul_eq_mul]
+    rw [two_nsmul, ← two_mul, h2Γ₂,
+      markovStepOp_sub (P δ) ((hx1.sub hx2).smul δ⁻¹) hx3,
+      markovStepOp_smul (P δ), markovStepOp_sub (P δ) hx1 hx2]
+    ring
+  rw [eLpNorm_congr_ae hae_split]
+  exact (eLpNorm_add_le le_rfl).trans (add_le_add (eLpNorm_add_le le_rfl) le_rfl)
 
 private lemma IsGeneratorAlgebra.continuousOn_gammaPairCurve (h : IsGeneratorAlgebra P L π A)
-    (hΓ_cont : ∀ g ∈ A, ∀ u ≥ 0,
-      Tendsto (fun v ↦ eLpNorm (carreDuChamp L (markovStepOp (P v) g) -
-        carreDuChamp L (markovStepOp (P u) g)) 1 π) (𝓝[Ici 0] u) (𝓝 0))
     {φ f : X → ℝ} (hφ_meas : Measurable φ) {C : ℝ} (hC : 0 ≤ C) (hφ_bd : ∀ x, |φ x| ≤ C)
     (hf : f ∈ A) {t : ℝ} (_ht : 0 ≤ t) :
     ContinuousOn (gammaPairCurve P L π φ f t) (Icc 0 t) := by
@@ -685,7 +1032,8 @@ private lemma IsGeneratorAlgebra.continuousOn_gammaPairCurve (h : IsGeneratorAlg
           Continuous (fun s : ℝ ↦ t - s)).continuousAt.tendsto.mono_left nhdsWithin_le_nhds)
         (Eventually.mono self_mem_nhdsWithin fun _ hs ↦ sub_nonneg.mpr hs.2)
     simpa [mul_assoc] using ((tendsto_const_nhds (x := C)).mul (tendsto_toReal_eLpNorm
-      ((hΓ_cont f hf (t - s₀) (sub_nonneg.mpr hs₀.2)).comp hts_tend))).add
+      ((h.tendsto_eLpNorm_one_carreDuChamp_markovStepOp hf (sub_nonneg.mpr hs₀.2)).comp
+        hts_tend))).add
       ((tendsto_const_nhds (x := C)).mul (tendsto_toReal_eLpNorm
         ((h.tendsto_markovStepOp_nhdsWithin_Ici hs₀.1
           (h.measurable_carreDuChamp hgs₀) (h.memLp_two_carreDuChamp hgs₀)).comp
@@ -740,13 +1088,9 @@ private lemma IsGeneratorAlgebra.continuousOn_gammaPairCurve (h : IsGeneratorAlg
     (habs_mul_two h4_m h4_lp))
 
 private lemma IsGeneratorAlgebra.hasDerivWithinAt_gammaPairCurve_Ici
-    (h : IsGeneratorAlgebra P L π A) (hL_mem : ∀ g ∈ A, L g ∈ A)
-    (hΓ_mem : ∀ g ∈ A, carreDuChamp L g ∈ A)
-    (hΓ_diff : ∀ g ∈ A, ∀ u > 0,
-      Tendsto (fun δ ↦ eLpNorm
-        (δ⁻¹ • (markovStepOp (P δ) (carreDuChamp L (markovStepOp (P (u - δ)) g)) -
-          carreDuChamp L (markovStepOp (P u) g)) -
-        2 • iterCarreDuChamp L (markovStepOp (P u) g)) 1 π) (𝓝[>] 0) (𝓝 0))
+    (h : IsGeneratorAlgebra P L π A) {D : Submodule ℝ (X → ℝ)} (hD : IsGeneratorDomain P L π D)
+    (hAD : ∀ g ∈ A, g ∈ D) (hL_mem : ∀ g ∈ A, L g ∈ D)
+    (hΓ_mem : ∀ g ∈ A, carreDuChamp L g ∈ D) (hAL_mem : ∀ a ∈ A, ∀ g ∈ A, a * L g ∈ D)
     {φ f : X → ℝ} (hφ_meas : Measurable φ) {C : ℝ} (hC : 0 ≤ C) (hφ_bd : ∀ x, |φ x| ≤ C)
     (hf : f ∈ A) {t s : ℝ} (hs0 : 0 ≤ s) (hst : s < t) :
     HasDerivWithinAt (gammaPairCurve P L π φ f t)
@@ -770,7 +1114,9 @@ private lemma IsGeneratorAlgebra.hasDerivWithinAt_gammaPairCurve_Ici
   have hB_tend : Tendsto (fun r : ℝ ↦ C * (eLpNorm (R (r - s)) 1 π).toReal)
       (𝓝[Icc s t \ {s}] s) (𝓝 0) := by
     have ht0 := (tendsto_const_nhds (x := C)).mul
-      (tendsto_toReal_eLpNorm ((hΓ_diff f hf u hu).comp hsub_tend))
+      (tendsto_toReal_eLpNorm
+        ((h.tendsto_eLpNorm_one_diff_carreDuChamp hD hAD hL_mem hΓ_mem hAL_mem hf hu).comp
+          hsub_tend))
     rw [mul_zero] at ht0
     exact ht0.congr fun r ↦ by
       have hR_eq : R (r - s) =
@@ -792,12 +1138,12 @@ private lemma IsGeneratorAlgebra.hasDerivWithinAt_gammaPairCurve_Ici
   have hR_m : Measurable (R δ) :=
     (measurable_const.mul ((h.measurable_markovStepOp hsr.le (h.measurable_carreDuChamp hgr)).sub
       (h.measurable_carreDuChamp hgu))).sub
-      (measurable_const.mul (h.measurable_iterCarreDuChamp hL_mem hΓ_mem hgu))
+      (measurable_const.mul (h.measurable_iterCarreDuChamp hD hL_mem hΓ_mem hAL_mem hgu))
   have hR_int : Integrable (R δ) π :=
     (((h.integrable_markovStepOp hsr.le (h.measurable_carreDuChamp hgr)
         (h.integrable_carreDuChamp hgr)).sub
       (h.integrable_carreDuChamp hgu)).const_mul δ⁻¹).sub
-      ((h.integrable_iterCarreDuChamp hL_mem hΓ_mem hgu).const_mul 2)
+      ((h.integrable_iterCarreDuChamp hD hL_mem hΓ_mem hAL_mem hgu).const_mul 2)
   have h1_int := (h.memLp_two_markovStepOp (hs0.trans hr.1.1)
     (h.measurable_carreDuChamp (h.step_mem htr hf))
     (h.memLp_two_carreDuChamp (h.step_mem htr hf))).integrable one_le_two
@@ -813,8 +1159,9 @@ private lemma IsGeneratorAlgebra.hasDerivWithinAt_gammaPairCurve_Ici
         (((integrable_mul_of_bounded hφ_meas hφ_bd (h1_int.sub h2_int)).const_mul (r - s)⁻¹).congr
           (ae_of_all _ fun a ↦ by dsimp only [gu, Pi.sub_apply]; ring))
         ((integrable_mul_of_bounded hφ_meas hφ_bd
-          (h.integrable_markovStepOp hs0 (h.measurable_iterCarreDuChamp hL_mem hΓ_mem hgu)
-            (h.integrable_iterCarreDuChamp hL_mem hΓ_mem hgu))).const_mul 2)]
+          (h.integrable_markovStepOp hs0
+            (h.measurable_iterCarreDuChamp hD hL_mem hΓ_mem hAL_mem hgu)
+            (h.integrable_iterCarreDuChamp hD hL_mem hΓ_mem hAL_mem hgu))).const_mul 2)]
     refine integral_congr_ae ?_
     have hae_add := h.markovStepOp_add_ae hs0 hsr.le (h.measurable_carreDuChamp hgr)
       (h.integrable_carreDuChamp hgr)
@@ -826,8 +1173,9 @@ private lemma IsGeneratorAlgebra.hasDerivWithinAt_gammaPairCurve_Ici
           (h.integrable_carreDuChamp hgr)),
       h.ae_markovStepOp_integrable hs0
         (h.measurable_carreDuChamp hgu) (h.integrable_carreDuChamp hgu),
-      h.ae_markovStepOp_integrable hs0 (h.measurable_iterCarreDuChamp hL_mem hΓ_mem hgu)
-        (h.integrable_iterCarreDuChamp hL_mem hΓ_mem hgu)] with x hxadd hx1 hx2 hx3
+      h.ae_markovStepOp_integrable hs0
+        (h.measurable_iterCarreDuChamp hD hL_mem hΓ_mem hAL_mem hgu)
+        (h.integrable_iterCarreDuChamp hD hL_mem hΓ_mem hAL_mem hgu)] with x hxadd hx1 hx2 hx3
     have htr_gr : markovStepOp (P (t - r)) f = gr := by dsimp [gr]; rw [hud_eq]
     dsimp only [gu, u] at hx2 hx3 ⊢
     rw [htr_gr, hxadd, ← mul_sub (φ x), mul_left_comm (r - s)⁻¹ (φ x),
@@ -849,16 +1197,9 @@ private lemma IsGeneratorAlgebra.hasDerivWithinAt_gammaPairCurve_Ici
     (mul_le_mul_of_nonneg_left (h.eLpNorm_markovStepOp_one_toReal_le hs0 hR_m hR_int) hC)
 
 private lemma IsGeneratorAlgebra.integral_mul_carreDuChamp_markovStepOp_le_exp
-    (h : IsGeneratorAlgebra P L π A) (hL_mem : ∀ g ∈ A, L g ∈ A)
-    (hΓ_mem : ∀ g ∈ A, carreDuChamp L g ∈ A)
-    (hΓ_cont : ∀ g ∈ A, ∀ u ≥ 0,
-      Tendsto (fun v ↦ eLpNorm (carreDuChamp L (markovStepOp (P v) g) -
-        carreDuChamp L (markovStepOp (P u) g)) 1 π) (𝓝[Ici 0] u) (𝓝 0))
-    (hΓ_diff : ∀ g ∈ A, ∀ u > 0,
-      Tendsto (fun δ ↦ eLpNorm
-        (δ⁻¹ • (markovStepOp (P δ) (carreDuChamp L (markovStepOp (P (u - δ)) g)) -
-          carreDuChamp L (markovStepOp (P u) g)) -
-        2 • iterCarreDuChamp L (markovStepOp (P u) g)) 1 π) (𝓝[>] 0) (𝓝 0))
+    (h : IsGeneratorAlgebra P L π A) {D : Submodule ℝ (X → ℝ)} (hD : IsGeneratorDomain P L π D)
+    (hAD : ∀ g ∈ A, g ∈ D) (hL_mem : ∀ g ∈ A, L g ∈ D)
+    (hΓ_mem : ∀ g ∈ A, carreDuChamp L g ∈ D) (hAL_mem : ∀ a ∈ A, ∀ g ∈ A, a * L g ∈ D)
     {κ : ℝ} (hκ : HasCurvatureBound L π A κ)
     {φ f : X → ℝ} (hφ_meas : Measurable φ) (hφ_nn : ∀ x, 0 ≤ φ x)
     {C : ℝ} (hC : 0 ≤ C) (hφ_bd : ∀ x, |φ x| ≤ C) (hf : f ∈ A) {t : ℝ} (ht : 0 < t) :
@@ -870,10 +1211,10 @@ private lemma IsGeneratorAlgebra.integral_mul_carreDuChamp_markovStepOp_le_exp
     (2 * iterGammaPairCurve P L π φ f t s - 2 * κ * gammaPairCurve P L π φ f t s))
   have hcont_F : ContinuousOn F (Icc 0 t) :=
     ((Real.continuous_exp.comp (continuous_const.mul continuous_id)).continuousOn.mul
-      (h.continuousOn_gammaPairCurve hΓ_cont hφ_meas hC hφ_bd hf ht.le)).neg
+      (h.continuousOn_gammaPairCurve hφ_meas hC hφ_bd hf ht.le)).neg
   have hderiv_F : ∀ s ∈ Ico (0 : ℝ) t, HasDerivWithinAt F (F' s) (Ici s) s := fun s hs ↦ by
-    have hd_γ := (h.hasDerivWithinAt_gammaPairCurve_Ici hL_mem hΓ_mem hΓ_diff hφ_meas hC hφ_bd
-      hf hs.1 hs.2).mono_of_mem_nhdsWithin (Icc_mem_nhdsGE hs.2)
+    have hd_γ := (h.hasDerivWithinAt_gammaPairCurve_Ici hD hAD hL_mem hΓ_mem hAL_mem
+      hφ_meas hC hφ_bd hf hs.1 hs.2).mono_of_mem_nhdsWithin (Icc_mem_nhdsGE hs.2)
     have hlin : HasDerivAt (fun r : ℝ ↦ -2 * κ * r) (-2 * κ) s := by
       simpa only [id_eq, mul_one] using (hasDerivAt_id s).const_mul (-2 * κ)
     convert (((Real.hasDerivAt_exp (-2 * κ * s)).comp s hlin).hasDerivWithinAt.mul hd_γ).neg
@@ -890,13 +1231,14 @@ private lemma IsGeneratorAlgebra.integral_mul_carreDuChamp_markovStepOp_le_exp
           (h.measurable_carreDuChamp hgs) (h.memLp_two_carreDuChamp hgs)).integrable
             one_le_two)).const_mul κ)
         (integrable_mul_of_bounded hφ_meas hφ_bd (h.integrable_markovStepOp hs.1
-          (h.measurable_iterCarreDuChamp hL_mem hΓ_mem hgs)
-          (h.integrable_iterCarreDuChamp hL_mem hΓ_mem hgs))) ?_
-      filter_upwards [h.ae_kernel_of_ae hs.1 (hκ gs hgs),
+          (h.measurable_iterCarreDuChamp hD hL_mem hΓ_mem hAL_mem hgs)
+          (h.integrable_iterCarreDuChamp hD hL_mem hΓ_mem hAL_mem hgs))) ?_
+      filter_upwards [h.ae_kernel_of_ae hs.1 (hasCurvatureBound_iff.mp hκ gs hgs),
         h.ae_markovStepOp_integrable hs.1 (h.measurable_carreDuChamp hgs)
           (h.integrable_carreDuChamp hgs),
-        h.ae_markovStepOp_integrable hs.1 (h.measurable_iterCarreDuChamp hL_mem hΓ_mem hgs)
-          (h.integrable_iterCarreDuChamp hL_mem hΓ_mem hgs)] with x hxκ hx1 hx2
+        h.ae_markovStepOp_integrable hs.1
+          (h.measurable_iterCarreDuChamp hD hL_mem hΓ_mem hAL_mem hgs)
+          (h.integrable_iterCarreDuChamp hD hL_mem hΓ_mem hAL_mem hgs)] with x hxκ hx1 hx2
       have hstep_le : κ * markovStepOp (P s) (carreDuChamp L gs) x ≤
           markovStepOp (P s) (iterCarreDuChamp L gs) x := by
         rw [markovStepOp_apply, markovStepOp_apply, ← integral_const_mul]
@@ -914,22 +1256,15 @@ private lemma IsGeneratorAlgebra.integral_mul_carreDuChamp_markovStepOp_le_exp
   linarith
 
 /-- **Bakry–Émery curvature implies exponential sub-commutation**: under $\mathrm{CD}(\kappa,
-\infty)$
-($\Gamma_2 f \ge \kappa\,\Gamma f$ $\pi$-almost everywhere for all $f \in \mathcal{A}$), together
-with algebra invariance and $L^1(\pi)$ semigroup differentiability of $\Gamma(P_u f)$, the
-sub-commutation profile satisfies $\psi(t) \le e^{-2\kappa t}$ for all $t \ge 0$. -/
+\infty)$ ($\Gamma_2 f \ge \kappa\,\Gamma f$ $\pi$-almost everywhere for all $f \in \mathcal{A}$),
+together with an $L^2(\pi)$-generator domain $D$ containing $\mathcal{A}$, $L(\mathcal{A})$,
+$\Gamma(\mathcal{A})$, and $\mathcal{A} \cdot L(\mathcal{A})$, the sub-commutation profile
+satisfies $\psi(t) \le e^{-2\kappa t}$ for all $t \ge 0$. -/
 theorem subCommConst_le_exp_of_hasCurvatureBound {P : ℝ → Kernel X X}
     {L : (X → ℝ) → X → ℝ} {π : Measure X} {A : Subalgebra ℝ (X → ℝ)}
-    (h : IsGeneratorAlgebra P L π A) (hL_mem : ∀ g ∈ A, L g ∈ A)
-    (hΓ_mem : ∀ g ∈ A, carreDuChamp L g ∈ A)
-    (hΓ_cont : ∀ g ∈ A, ∀ u ≥ 0,
-      Tendsto (fun v ↦ eLpNorm (carreDuChamp L (markovStepOp (P v) g) -
-        carreDuChamp L (markovStepOp (P u) g)) 1 π) (𝓝[Ici 0] u) (𝓝 0))
-    (hΓ_diff : ∀ g ∈ A, ∀ u > 0,
-      Tendsto (fun δ ↦ eLpNorm
-        (δ⁻¹ • (markovStepOp (P δ) (carreDuChamp L (markovStepOp (P (u - δ)) g)) -
-          carreDuChamp L (markovStepOp (P u) g)) -
-        2 • iterCarreDuChamp L (markovStepOp (P u) g)) 1 π) (𝓝[>] 0) (𝓝 0))
+    (h : IsGeneratorAlgebra P L π A) {D : Submodule ℝ (X → ℝ)} (hD : IsGeneratorDomain P L π D)
+    (hAD : ∀ g ∈ A, g ∈ D) (hL_mem : ∀ g ∈ A, L g ∈ D)
+    (hΓ_mem : ∀ g ∈ A, carreDuChamp L g ∈ D) (hAL_mem : ∀ a ∈ A, ∀ g ∈ A, a * L g ∈ D)
     {κ : ℝ} (hκ : HasCurvatureBound L π A κ) {t : ℝ} (ht : 0 ≤ t) :
     subCommConst P L π A t ≤ ENNReal.ofReal (Real.exp (-2 * κ * t)) := by
   have : IsProbabilityMeasure π := h.isProbabilityMeasure
@@ -950,7 +1285,7 @@ theorem subCommConst_le_exp_of_hasCurvatureBound {P : ℝ → Kernel X X}
           c * ∫ x, φ x * markovStepOp (P t) (carreDuChamp L f) x ∂π := by
         rw [← integral_const_mul]; exact integral_congr_ae (ae_of_all _ fun x ↦ by ring)
       rw [hmul]
-      exact h.integral_mul_carreDuChamp_markovStepOp_le_exp hL_mem hΓ_mem hΓ_cont hΓ_diff
+      exact h.integral_mul_carreDuChamp_markovStepOp_le_exp hD hAD hL_mem hΓ_mem hAL_mem
         hκ hφm hφnn zero_le_one hφbd hf ht_pos
     filter_upwards [hae_pt,
       h.ae_markovStepOp_integrable ht_pos.le (h.measurable_carreDuChamp hf)
@@ -965,3 +1300,5 @@ theorem subCommConst_le_exp_of_hasCurvatureBound {P : ℝ → Kernel X X}
 end BakryEmeryCurvature
 
 end Papers.arxiv_2607_05345
+
+end

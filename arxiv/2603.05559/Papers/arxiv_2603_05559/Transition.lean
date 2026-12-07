@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Tomoki Yamagami, Mikio Hasegawa, Takatomo
    Mihana, Ryoichi Horisaki, Atsushi Uchida, "Autocorrelation effects in a stochastic-process
-   model for solving two-armed bandit problems", arXiv:2603.05559 (v1),
+   model for solving two-armed bandit problems", arXiv:2603.05559 (v2),
    https://arxiv.org/abs/2603.05559. Original paper copyright (c) 2026 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -21,7 +21,7 @@ public import TauCeti.Probability.Process.MarkovChain
 This module formalizes Section 2.2 (`\label{modeling:subsec:stochastic}`, Eqs.
 `\label{modeling:eq:cdr2}` and (7)) and Sections 4.2–4.3 (`\label{methods:subsec:details}`, Eqs.
 `\label{methods:eq:transition}`–`\label{methods:eq:mu:pedge}`) of Yamagami et al.
-(`arXiv:2603.05559v1`), establishing:
+(`arXiv:2603.05559v2`), establishing:
 
 1. **One-step transition kernel on $\{\pm x\} \times \{-N, \dots, N\}$**: clamped upward and
    downward threshold indices (`upIndex`, `downIndex`), single-step threshold transition
@@ -56,7 +56,7 @@ This module formalizes Section 2.2 (`\label{modeling:subsec:stochastic}`, Eqs.
 
 ## Source correspondence
 
-* `00_tsdm.tex` (`arXiv:2603.05559v1`):
+* `00_tsdm.tex` (`arXiv:2603.05559v2`):
   * `\label{modeling:eq:cdr2}` & Eq. (7): `initialDist`, `cdrSeq`, `cdrSeq_eq_sum_selectArm`.
   * `\label{methods:subsec:details}` (Eqs. `\label{methods:eq:transition}`):
     `thresholdStepProb`, `jointTransition`, `stateDist`, `blockQ`,

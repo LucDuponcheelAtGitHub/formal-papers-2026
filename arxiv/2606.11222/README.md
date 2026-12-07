@@ -1,13 +1,15 @@
 # A Geometric Profile of Semantic Information in Text: Frame-Conditional Uniqueness and a Trade-Off Triangle for Scalar Summaries
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of **Dmitriy Kompaneets**, *A Geometric Profile of Semantic Information in Text: Frame-Conditional Uniqueness and a Trade-Off Triangle for Scalar Summaries* (`arXiv:2606.11222v1`).
 
-> **Important Notice — Refuted Key Results:** All sound definitions, lemmas, and theorems of `arXiv:2606.11222v1` are formalized and proved under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`), while **three key claims in `arXiv:2606.11222v1` are formally refuted** by completely verified standard-Lean-axioms counterexample theorems on canonical carriers (with accompanying standing-hypothesis non-vacuity witnesses):
+> **Important Notice:** All sound definitions, lemmas, and theorems of `arXiv:2606.11222v1` are formalized and proved under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`), while **three key claims in `arXiv:2606.11222v1` are formally refuted** by completely verified standard-Lean-axioms counterexample theorems on canonical carriers (with accompanying standing-hypothesis non-vacuity witnesses):
 > 1. **Theorem 2** (Section 6, Trade-Off Triangle no-go theorem, lines 188–202);
 > 2. **Theorem 3(iv)** (Section 9, bare-Gram $|S|$-monotonicity and multiplicative $O(\varepsilon)$ error claims, lines 348 and 360–363);
 > 3. **Corollary 4** (Section 9, parameter-free monotonic recovery of breadth from DPP-MAP log-volume, lines 366–372).
 >
-> See **Refuted Key Results** below and [Formalization Notes](#formalization-notes) for full mathematical details, exact theorem names, and minor repairable formalization notes.
+> See [Formalization Notes](#formalization-notes) for full mathematical details, exact theorem names, and minor repairable formalization notes.
 
 ## Formalization Notes
 
@@ -113,6 +115,8 @@ standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`).
     `Papers.arxiv_2606_11222.dppIsoBreadth_strictAnti_corr`,
     `Papers.arxiv_2606_11222.dppIsoBreadth_strictMono_size`, and
     `Papers.arxiv_2606_11222.dppIsoWeightedLogDet_lt_succ_iff`.
+- **Omitted downstream claims**: Corollary 4 is formally refuted below rather than derived from the
+  bare-Gram monotonicity claim.
 
 ---
 
@@ -126,8 +130,8 @@ standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`).
 - **Analysis**: Because $V(T) = \log \det G_{S^*(T)}$ decreases with $|S^*|$ for $c > 0$ (and stays
   constant at $0$ for $c = 0$) whereas breadth $B_{S^*}$ increases with $|S^*|$, $V$ and $B_{S^*}$
   are not co-monotone even at exact isotropy ($\varepsilon = 0$). Explicitly, on three unit-vector
-  clouds in $\mathbb{R}^3$ with baseline $\mu_0 = (-10, 0, 0)$, $P = I$, positive standard deviation
-  $\sigma > 0$, line-324 exponential qualities $q_i > 0$, nonnegative cosines (so
+  clouds in $\mathbb{R}^3$ with baseline `dppBaselineMu0` $\mu_0 = (-10, 0, 0)$, $P = I$, positive
+  standard deviation $\sigma > 0$, line-324 exponential qualities $q_i > 0$, nonnegative cosines (so
   `dppTruncatedKernel = dppQualityKernel`), and global DPP-MAP optimum $S^* = \text{univ}$:
   - $A$: 2 orthonormal vectors ($m = 2, c = 0, \varepsilon = 0$) with $V(A) = 0$ and
     $B_{S^*}(A) = 2 - \sqrt{2} \approx 0.586$;
@@ -149,6 +153,7 @@ standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`).
   - Sound algebraic and invariance identities proved: `dppLogVolume_eq_log_det_gram`,
     `dppLogVolume_comp_perm`, `det_dppGramMatrix_eq_zero_of_eq`,
     `det_dppQualityKernel_eq_zero_of_eq`.
+- **Omitted downstream claims**: None beyond the monotonic-recovery assertion itself.
 
 ---
 
@@ -243,12 +248,6 @@ standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`).
 - **Disclaimer of Warranties**: Pursuant to Section 5 of the CC BY 4.0 legal code (https://creativecommons.org/licenses/by/4.0/legalcode), the original work is provided "as-is" and "as-available", without representations or warranties of any kind.
 - **Modifications / Adaptation Notice**: The Lean 4 modules under `Papers/arxiv_2606_11222/`, the umbrella module `Papers/arxiv_2606_11222.lean`, and the accompanying documentation files `README.md` constitute an AI-generated mathematical formalization adapted from `arXiv:2606.11222v1` that translates the mathematical definitions, theorem statements, proofs, and counterexamples into machine-checked Lean 4 code.
 - **Non-Endorsement Notice**: No endorsement by, or affiliation with, the original author Dmitriy Kompaneets is claimed or implied.
-
-## Refuted Key Results
-
-- **Theorem 2 (Section 6, Trade-Off Triangle No-Go Theorem)** (`geometric_profile_semantic_information.tex:188-202`, `arXiv:2606.11222v1`) — disproved by `Papers.arxiv_2606_11222.refute_tradeOffTriangle_noGo` (with standing-hypothesis non-vacuity witness `Papers.arxiv_2606_11222.tradeOffTriangle_counterexample_nonvacuous` and auxiliary line-195 Lipschitz-uniqueness refutation `Papers.arxiv_2606_11222.exists_nonAffine_strictMono_lipschitz_refNorm`; see [Formalization Notes](#formalization-notes) §1). For any tolerances $\varepsilon_A, \delta_A \in (0, 1/2)$, any bounded base scalar $S_0 \in [0, 1]$ in $\{S(\cdot; \Phi)\}$ on fixed shared reference sets can be post-composed inside $\{S(\cdot; \Phi)\}$ via the strictly increasing affine compression $\Phi_\eta(u, v, w) = (1 - \eta) + \eta\,\Phi_0(u, v, w)$ ($\eta = \min(\varepsilon_A/2, \delta_A)$), unconditionally satisfying `(A)` while preserving both `(O)` (verified with `Statistics.bhCount` at $\alpha = 0.05$) and `(R)` (verified with genuine `linearCKA` and `spearmanCorr`). Downstream dependents of refuted Theorem 2: none (no conditional wrapper asserting the false no-go incompatibility of `(A)`, `(O)`, and `(R)` is introduced); Section 7's two recommended scalars $S_{\mathrm{minmax}}$ and $S_{\mathrm{rank}}$ and their sound analytical/ordinal properties are formalized independently.
-- **Theorem 3(iv) (Section 9, Bare-Gram $|S|$-Monotonicity and Multiplicative $O(\varepsilon)$ Claim)** (`geometric_profile_semantic_information.tex:348,360-363`, `arXiv:2606.11222v1`) — disproved by `Papers.arxiv_2606_11222.refute_dppBreadth_part_iv_mono` (`Papers.arxiv_2606_11222.dppIsoLogDet_one_half_two_lt_one`) and `Papers.arxiv_2606_11222.refute_dppBreadth_part_iv_multError` (on `Papers.arxiv_2606_11222.perturbedTwoCloud`; see [Formalization Notes](#formalization-notes) §2). Here $h(|S|, c) = \log \det G_S^{\mathrm{iso}}$ is constant at $0$ for $c = 0$ and strictly **decreasing** in $|S| \ge 1$ for every $c \in (0, 1)$ (`Papers.arxiv_2606_11222.dppIsoLogDet_strictAnti_size`), while the multiplicative form $\log \det G_S = h(|S|, c) \cdot (1 + O(\varepsilon))$ vanishes identically at $c = 0$ even though $\log \det G_S = \log(1 - \varepsilon^2) < 0$ on `perturbedTwoCloud`. Downstream dependents of refuted Theorem 3(iv): Corollary 4 is formally refuted below rather than derived from the false bare-Gram monotonicity claim; all sound parts of Theorem 3(iv) (`dppIsoBreadth_strictMono_size`, `dppIsoBreadth_strictAnti_corr`, `dppIsoLogDet_strictAnti_corr`, `dppIsoWeightedLogDet_lt_succ_iff`) are proved.
-- **Corollary 4 (Section 9, Parameter-Free Monotonic Recovery of Breadth from DPP-MAP Log-Volume)** (`geometric_profile_semantic_information.tex:366-372`, `arXiv:2606.11222v1`) — disproved by `Papers.arxiv_2606_11222.refute_cor_dpp_monotonic_recovery` (with standing-hypothesis non-vacuity witness `Papers.arxiv_2606_11222.dppVariational_nonvacuity_witness`; see [Formalization Notes](#formalization-notes) §3). On three concrete exact-isotropy ($\varepsilon = 0$) unit-vector clouds `dppCloudA`, `dppCloudB`, `dppCloudC` in $\mathbb{R}^3$ satisfying all standing hypotheses of Section 9 (unit norms, nonnegative cosines so `dppTruncatedKernel = dppQualityKernel`, explicit baseline `dppBaselineMu0`, positive Mahalanobis standard deviation $\sigma > 0$, line-324 exponential qualities $q_i > 0$, and global DPP-MAP optimality `IsDPPMAPOptimal ... Finset.univ`), one has $V(B) < V(A)$ with $B_{S^*}(A) < B_{S^*}(B)$ while $V(C) < V(A)$ with $B_{S^*}(C) < B_{S^*}(A)$, ruling out any monotone, antitone, or $1/50$-approximate monotonic recovery of breadth from $V$. Downstream dependents of refuted Corollary 4: none beyond the refuted monotonic-recovery assertion itself; the sound algebraic identity $V(T) = \log \det G_{S^*(T)}$ (`dppLogVolume_eq_log_det_gram`), permutation invariance (`dppLogVolume_comp_perm`), and duplicate determinant collapse (`det_dppGramMatrix_eq_zero_of_eq`, `det_dppQualityKernel_eq_zero_of_eq`) are proved.
 
 ## Mathematical Scope
 

@@ -2,7 +2,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Jens Scholten,
    "Long Time Behaviour of the Two-Component Becker--Döring System",
-   arXiv:2609.29891 (v1), https://arxiv.org/abs/2609.29891v1.
+   arXiv:2609.29891 (v2), https://arxiv.org/abs/2609.29891v2.
    Original paper copyright (c) 2026 Jens Scholten, licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see Section 5 of https://creativecommons.org/licenses/by/4.0/legalcode).
@@ -27,7 +27,7 @@ import Mathlib.MeasureTheory.Measure.Typeclasses.NullSingletonClass
 # Entropy Dissipation Inequality for the Two-Component Becker--Döring System
 
 This module establishes Theorem 1.3 (`entropyInequality`) of Jens Scholten, *Long Time Behaviour of
-the Two-Component Becker--Döring System* (`arXiv:2609.29891v1`), together with its Bochner
+the Two-Component Becker--Döring System* (`arXiv:2609.29891v2`), together with its Bochner
 interval-integral and relative-entropy corollaries, all under standard Lean axioms:
 
 1. **Exact truncated free-energy dissipation**: for strictly positive initial approximations
@@ -63,16 +63,16 @@ interval-integral and relative-entropy corollaries, all under standard Lean axio
 
 ## Source correspondence
 
-* Theorem 1.3 (`entropyInequality`): `Introduction.tex` lines 91–103 (`arXiv:2609.29891v1`).
+* Theorem 1.3 (`entropyInequality`): `Introduction.tex` lines 91–103 (`arXiv:2609.29891v2`).
 * Monotonicity of $H[c(t) \mid \bar{c}^{z,w}]$ and finite dissipation in Theorem `longtimeMain`:
-  `proofs/longtimeMain.tex` lines 1–16 (`arXiv:2609.29891v1`).
+  `proofs/longtimeMain.tex` lines 1–16 (`arXiv:2609.29891v2`).
 
 ## Formalization Notes
 
 None.
 -/
 
-@[expose] public section
+public section
 
 open scoped ENNReal Interval
 open Filter Topology

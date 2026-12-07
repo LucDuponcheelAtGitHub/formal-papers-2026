@@ -472,7 +472,7 @@ theorem isStutterRateIndependent_totalVariationReal (L : ℕ) :
     IsStutterRateIndependent (totalVariationReal (L := L)) :=
   (isRateIndependent_totalVariationReal L).stutter
 
-/-- Case-2 disproof of the forward direction of Theorem 4.1 and
+/-- Disproof of the forward direction of Theorem 4.1 and
 Proposition 5.1. -/
 theorem not_thm_charact_forward {L : ℕ} (hL : 2 ≤ L) :
     ∃ F : NonemptyWord (PreisachGrid L) → ℝ,
@@ -1374,7 +1374,7 @@ private theorem not_prefixComplexity_bits_le {L : ℕ} (hL : 2 ≤ L) {g : List 
   obtain ⟨b, hb⟩ := hb; have hb1 := h1 b; have hb2 := h2 b
   rw [extremumStack_bitEncodeWord hL b] at hb2; change g b ≤ K₀ + C₂ at hb2; omega
 
-/-- Case-2 disproof of Corollary 5.2 and Theorem 5.7 upper bound. -/
+/-- Disproof of Corollary 5.2 and Theorem 5.7 upper bound. -/
 theorem not_queryComplexityR_le_prefixComplexity_add {L : ℕ} (hL : 2 ≤ L) :
     ∀ C : ℕ, ∃ u : NonemptyWord (PreisachGrid L),
       prefixComplexity (encodeGridStack L (extremumStack u)) + C < queryComplexityR L u := by
@@ -1396,7 +1396,7 @@ theorem not_queryComplexityR_le_prefixComplexity_add {L : ℕ} (hL : 2 ≤ L) :
     exact Part.mem_map decNatRatOut (hp (bitsCode L) (bitsRat L) (isComputableRIRat_bitsCode L))
   simpa [hplen] using hC₁ p b hmem_M
 
-/-- Case-2 disproof of the literal `def:repr` (`IsRMinimalRepr` evaluating every
+/-- Disproof of the literal `def:repr` (`IsRMinimalRepr` evaluating every
 `IsComputableRIRat L c F`). -/
 theorem not_exists_literal_rMinimalRepr {L : ℕ} (hL : 2 ≤ L) :
     ¬ ∃ (σ : Type) (S : NonemptyWord (PreisachGrid L) → σ) (enc : σ → List Bool),

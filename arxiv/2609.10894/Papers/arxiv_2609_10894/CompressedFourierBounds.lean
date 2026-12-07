@@ -2,8 +2,8 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Nikita Lvov, "A dynamic point of view on
-   universality for random matrices over finite local rings", arXiv:2609.10894,
-   https://arxiv.org/abs/2609.10894. Original paper copyright (c) 2026 the author(s), licensed
+   universality for random matrices over finite local rings", arXiv:2609.10894v1,
+   https://arxiv.org/abs/2609.10894v1. Original paper copyright (c) 2026 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
    statements and proofs translated and formalized in Lean 4; no endorsement by the original
@@ -35,10 +35,10 @@ total-variation mixing bound conditioned on a good top-left matrix $M$.
 
 ## Source correspondence
 
-* Supports the conditional Fourier-analytic mixing step in the proof of
-  `\label{eqn:dtvtinequality}` in Section 2 of Nikita Lvov, *A dynamic point of view on
-  universality for random matrices over finite local rings* (`arXiv:2609.10894`), proved under
-  standard Lean axioms.
+* Supports the conditional Fourier-analytic mixing step in the proof of Equation (2.2)
+  (lines 233–253) in Section 2 of Nikita Lvov, *A dynamic point of view on universality for
+  random matrices over finite local rings* (`arXiv:2609.10894v1`), proved under standard Lean
+  axioms.
 -/
 
 public section
@@ -80,7 +80,8 @@ private lemma integral_pi_prod_addChar {R ι : Type*} [Fintype ι] [AddCommGroup
           rw [integral_fintype Integrable.of_finite]
           exact Finset.sum_congr rfl fun r _ ↦ Complex.real_smul.symm
 
-private lemma norm_integral_pi_prod_addChar_le {R : Type*} [AddCommGroup R] [Finite R]
+/-- Product-measure character integral bound in terms of nontrivial character support size. -/
+theorem norm_integral_pi_prod_addChar_le {R : Type*} [AddCommGroup R] [Finite R]
     [MeasurableSpace R] [MeasurableSingletonClass R] (ξ : Measure R) [IsProbabilityMeasure ξ]
     {δ : ℝ} (hδ : ∀ χ : AddChar R ℂ, χ ≠ 1 → ‖∫ r : R, (χ r : ℂ) ∂ξ‖ ≤ 1 - δ)
     {n : ℕ} (φ : Fin n → AddChar R ℂ) :
@@ -115,7 +116,8 @@ section CompressedCharacters
 
 variable {R : Type*} [CommRing R] {n m r : ℕ} (I : Fin r ↪ Fin n) (J : Fin r ↪ Fin m)
 
-private def charLeft
+/-- Left coordinate restriction of a compressed-border character `χ`. -/
+def charLeft
     (χ : AddChar (({i : Fin n // i ∉ Set.range I} → R) ×
       ({j : Fin m // j ∉ Set.range J} → R) × R) ℂ)
     (i : {i : Fin n // i ∉ Set.range I}) : AddChar R ℂ :=
@@ -128,7 +130,8 @@ private def charLeft
           (if k.1 = i.1 then a else 0) + (if k.1 = i.1 then b else 0)
         split_ifs <;> simp }
 
-private def charRight
+/-- Right coordinate restriction of a compressed-border character `χ`. -/
+def charRight
     (χ : AddChar (({i : Fin n // i ∉ Set.range I} → R) ×
       ({j : Fin m // j ∉ Set.range J} → R) × R) ℂ)
     (j : {j : Fin m // j ∉ Set.range J}) : AddChar R ℂ :=
@@ -141,7 +144,8 @@ private def charRight
           (if k.1 = j.1 then a else 0) + (if k.1 = j.1 then b else 0)
         split_ifs <;> simp }
 
-private def charCorner
+/-- Corner coordinate restriction of a compressed-border character `χ`. -/
+def charCorner
     (χ : AddChar (({i : Fin n // i ∉ Set.range I} → R) ×
       ({j : Fin m // j ∉ Set.range J} → R) × R) ℂ) : AddChar R ℂ :=
   χ.compAddMonoidHom
@@ -149,7 +153,8 @@ private def charCorner
       map_zero' := rfl
       map_add' := fun _ _ ↦ by ext <;> simp }
 
-private lemma addChar_compressed_apply
+/-- Factorization of a compressed-border character `χ (v₁, w₁, c₁)`. -/
+theorem addChar_compressed_apply
     (χ : AddChar (({i : Fin n // i ∉ Set.range I} → R) ×
       ({j : Fin m // j ∉ Set.range J} → R) × R) ℂ)
     (v₁ : {i : Fin n // i ∉ Set.range I} → R) (w₁ : {j : Fin m // j ∉ Set.range J} → R)
@@ -186,7 +191,8 @@ private lemma addChar_compressed_apply
       (Finset.prod_congr rfl fun j _ ↦ by
         dsimp only [charRight]; rw [AddChar.compAddMonoidHom_apply, hR]; rfl)
 
-private lemma addChar_compressed_ne_one_cases
+/-- Case split on a nontrivial compressed-border character `χ ≠ 1`. -/
+theorem addChar_compressed_ne_one_cases
     (χ : AddChar (({i : Fin n // i ∉ Set.range I} → R) ×
       ({j : Fin m // j ∉ Set.range J} → R) × R) ℂ) (hχ : χ ≠ 1) :
     charCorner I J χ ≠ 1 ∨
@@ -206,14 +212,18 @@ section DualLift
 
 variable {R : Type*} [CommRing R] {n m r : ℕ}
 
-private noncomputable def schurDualLeftBase (M : Matrix (Fin n) (Fin m) R) (I : Fin r ↪ Fin n)
+/-- Base left dual lift of `charLeft I J χ` onto pivot rows `Fin r`. -/
+@[expose]
+noncomputable def schurDualLeftBase (M : Matrix (Fin n) (Fin m) R) (I : Fin r ↪ Fin n)
     (J : Fin r ↪ Fin m)
     (χ : AddChar (({i : Fin n // i ∉ Set.range I} → R) ×
       ({j : Fin m // j ∉ Set.range J} → R) × R) ℂ) : Fin r → AddChar R ℂ :=
   fun k ↦ ∏ i : {i : Fin n // i ∉ Set.range I},
     smulAddChar (- ∑ l : Fin r, M i.1 (J l) * (M.submatrix I J)⁻¹ l k) (charLeft I J χ i)
 
-private noncomputable def schurDualLeft (M : Matrix (Fin n) (Fin m) R) (I : Fin r ↪ Fin n)
+/-- Full left dual character tuple on `Fin n` induced by `χ` and `wJ : Fin r → R`. -/
+@[expose]
+noncomputable def schurDualLeft (M : Matrix (Fin n) (Fin m) R) (I : Fin r ↪ Fin n)
     (J : Fin r ↪ Fin m)
     (χ : AddChar (({i : Fin n // i ∉ Set.range I} → R) ×
       ({j : Fin m // j ∉ Set.range J} → R) × R) ℂ)
@@ -225,14 +235,18 @@ private noncomputable def schurDualLeft (M : Matrix (Fin n) (Fin m) R) (I : Fin 
         smulAddChar (- (((M.submatrix I J)⁻¹).transpose *ᵥ wJ) k) (charCorner I J χ))
     (fun hi ↦ charLeft I J χ ⟨i, hi⟩)
 
-private noncomputable def schurDualRightBase (M : Matrix (Fin n) (Fin m) R) (I : Fin r ↪ Fin n)
+/-- Base right dual lift of `charRight I J χ` onto pivot columns `Fin r`. -/
+@[expose]
+noncomputable def schurDualRightBase (M : Matrix (Fin n) (Fin m) R) (I : Fin r ↪ Fin n)
     (J : Fin r ↪ Fin m)
     (χ : AddChar (({i : Fin n // i ∉ Set.range I} → R) ×
       ({j : Fin m // j ∉ Set.range J} → R) × R) ℂ) : Fin r → AddChar R ℂ :=
   fun l ↦ ∏ j : {j : Fin m // j ∉ Set.range J},
     smulAddChar (- ∑ k : Fin r, M (I k) j.1 * (M.submatrix I J)⁻¹ l k) (charRight I J χ j)
 
-private noncomputable def schurDualRight (M : Matrix (Fin n) (Fin m) R) (I : Fin r ↪ Fin n)
+/-- Full right dual character tuple on `Fin m` induced by `χ`. -/
+@[expose]
+noncomputable def schurDualRight (M : Matrix (Fin n) (Fin m) R) (I : Fin r ↪ Fin n)
     (J : Fin r ↪ Fin m)
     (χ : AddChar (({i : Fin n // i ∉ Set.range I} → R) ×
       ({j : Fin m // j ∉ Set.range J} → R) × R) ℂ) : Fin m → AddChar R ℂ :=
@@ -240,7 +254,8 @@ private noncomputable def schurDualRight (M : Matrix (Fin n) (Fin m) R) (I : Fin
     (fun hj ↦ schurDualRightBase M I J χ (Classical.choose hj))
     (fun hj ↦ charRight I J χ ⟨j, hj⟩)
 
-private lemma addChar_schurCompress_apply (M : Matrix (Fin n) (Fin m) R) (I : Fin r ↪ Fin n)
+/-- Evaluation of `χ (schurCompress M I J (v, w, c))` via `schurDualLeft`. -/
+theorem addChar_schurCompress_apply (M : Matrix (Fin n) (Fin m) R) (I : Fin r ↪ Fin n)
     (J : Fin r ↪ Fin m)
     (χ : AddChar (({i : Fin n // i ∉ Set.range I} → R) ×
       ({j : Fin m // j ∉ Set.range J} → R) × R) ℂ)
@@ -333,7 +348,8 @@ private lemma addChar_schurCompress_apply (M : Matrix (Fin n) (Fin m) R) (I : Fi
   rw [addChar_compressed_apply, hleft_exp, hcorner, hleft_full]
   simp only [Finset.prod_mul_distrib]; ring
 
-private lemma addChar_schurCompress_apply_corner_one (M : Matrix (Fin n) (Fin m) R)
+/-- Factored evaluation of `χ (schurCompress M I J (v, w, c))` when `charCorner I J χ = 1`. -/
+theorem addChar_schurCompress_apply_corner_one (M : Matrix (Fin n) (Fin m) R)
     (I : Fin r ↪ Fin n) (J : Fin r ↪ Fin m)
     (χ : AddChar (({i : Fin n // i ∉ Set.range I} → R) ×
       ({j : Fin m // j ∉ Set.range J} → R) × R) ℂ)

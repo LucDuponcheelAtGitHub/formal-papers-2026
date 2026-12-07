@@ -15,7 +15,7 @@ public import Papers.arxiv_2602_05790.Perturbation
 # Source Discrepancy Witnesses for Covering-Number Statements
 
 This module records self-contained counterexamples on canonical carriers for three minor statement
-typos in Appendix C.2 (`random_coding_gaussian.tex`, lines 200–223) of `arXiv:2602.05790v1`,
+typos in Appendix C.2 (`random_coding_gaussian.tex`, lines 200–223) of `arXiv:2602.05790v2`,
 paired with the sharp repaired theorems proved in `Papers.arxiv_2602_05790.Covering` under
 standard Lean axioms:
 

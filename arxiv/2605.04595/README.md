@@ -1,5 +1,7 @@
 # Queueing-Theoretic Stability Analysis of LLM Inference with KV Cache Memory Constraints (`arXiv:2605.04595v1`)
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of Chengyi Nie, Nian Si, and Zijie Zhou, *"A Queueing-Theoretic Framework for Stability Analysis of LLM Inference with KV Cache Memory Constraints"* (`arXiv:2605.04595v1`), proved under standard Lean axioms.
 
 ## Formalization Notes

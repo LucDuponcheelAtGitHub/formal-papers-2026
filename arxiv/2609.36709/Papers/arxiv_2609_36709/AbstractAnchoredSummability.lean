@@ -35,7 +35,7 @@ Corresponds to `arXiv_supplement_renamed.tex` (`§A.2`, Lemma
 `lem:abstract-summability-2`).
 -/
 
-@[expose] public section
+public section
 
 open scoped BigOperators ENNReal NNReal Topology
 open Filter MeasureTheory ProbabilityTheory Set

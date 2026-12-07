@@ -1,5 +1,7 @@
 # Formalization of `arXiv:2603.13953v3` (*Random discrete copulas*)
 
+> This formalization is of v3 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of Damjana Kokol Bukovšek, Blaž Mojškerc, and Nik Stopar, *Random discrete copulas* (`arXiv:2603.13953v3`, `Random_discrete_copulas_revision_2.tex`), proved **under standard Lean axioms** (`propext`, `Classical.choice`, `Quot.sound`) strictly inside `namespace Papers.arxiv_2603_13953`.
 
 ## Source & Attribution

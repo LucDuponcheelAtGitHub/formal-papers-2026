@@ -27,7 +27,7 @@ hypotheses `(H1)`–`(H10)` on a connected bounded $C^{1,1}$ domain $\Omega \sub
 * `Papers.arxiv_2604_21756.theorem43_local_asymptotic_stability_false`: On the connected bounded
   $C^{1,1}$ ball $\Omega = B(0, 1) \subset \mathbb{R}^1$ (`TauCeti.PDE.isC11Domain_ball`), with
   $k \equiv 1$, Arrhenius kinetics `arrheniusKd`/`arrheniusKr`, double-well potential `doubleWellF`,
-  $\alpha = \frac{1}{4} < \alpha_0$, $L_c = 0$, $L_\phi = 1$, and interior equilibrium
+  $\alpha = \frac{1}{4} < \alpha_0$, $L_c = 1$, $L_\phi = 1$, and interior equilibrium
   $(\bar\theta, \bar c, \bar\phi) = (1, \frac{17}{125}, \frac{1}{10})$, for **every** $\delta > 0$,
   $\kappa > 0$, and $C > 0$, there exists a global-in-time weak Neumann solution
   $(\theta, c, \phi)$ (`IsThermoReactionPhaseSolution`) on $[0, \mathcal{T}]$ satisfying **all**
@@ -443,13 +443,13 @@ private theorem sub_const_w1p
     Function.const_apply]
 
 /-- Closed-form evaluation of the relative energy $\mathcal{E}$ on spatially constant perturbations
-$(a, 0, b)$ when $|\Omega| = 2$ and $\alpha = \frac{1}{4}$, $L_c = 0$, $L_\phi = 1$. -/
+$(a, 0, b)$ when $|\Omega| = 2$ and $\alpha = \frac{1}{4}$, $L_c = 1$, $L_\phi = 1$. -/
 private theorem relativeEnergy_const_of_vol_two
     {Ω_open : Opens (EuclideanSpace ℝ (Fin 1))}
     [IsFiniteMeasure (volume.restrict (Ω_open : Set (EuclideanSpace ℝ (Fin 1))))]
     (hvol : (volume.restrict (Ω_open : Set (EuclideanSpace ℝ (Fin 1)))).real Set.univ = 2)
     (F : ℝ → ℝ) (φ_bar a b : ℝ) :
-    relativeEnergy Ω_open 1 1 1 1 (1 / 4) 0 1 F φ_bar
+    relativeEnergy Ω_open 1 1 1 1 (1 / 4) 1 1 F φ_bar
       (TauCeti.W1p.const a) (TauCeti.W1p.const 0) (TauCeti.W1p.const b) =
       a ^ 2 + b ^ 2 + 2 * residualPotentialG F φ_bar b - (1 / 2) * (a * b) := by
   let μ := volume.restrict (Ω_open : Set (EuclideanSpace ℝ (Fin 1)))
@@ -477,7 +477,17 @@ private theorem relativeEnergy_const_of_vol_two
       rw [TauCeti.W1p.value_const, TauCeti.W1p.value_const, hx1, hx2,
         Function.const_apply, Function.const_apply]
     rw [integral_congr_ae hae, MeasureTheory.integral_const, smul_eq_mul, hvol]
-  rw [hG_int, hcross]
+  have hcross0 : (∫ x in Ω_open,
+      TauCeti.W1p.value (TauCeti.W1p.const a : TauCeti.W1p volume Ω_open 2) x *
+      TauCeti.W1p.value (TauCeti.W1p.const 0 : TauCeti.W1p volume Ω_open 2) x) = 0 := by
+    have hae : (fun x ↦
+        TauCeti.W1p.value (TauCeti.W1p.const a : TauCeti.W1p volume Ω_open 2) x *
+        TauCeti.W1p.value (TauCeti.W1p.const 0 : TauCeti.W1p volume Ω_open 2) x) =ᵐ[μ]
+        fun _ ↦ (0 : ℝ) := by
+      filter_upwards [Lp.coeFn_const (2 : ℝ≥0∞) μ (0 : ℝ)] with x hx
+      rw [TauCeti.W1p.value_const, TauCeti.W1p.value_const, hx, Function.const_apply, mul_zero]
+    rw [integral_congr_ae hae, integral_zero]
+  rw [hG_int, hcross, hcross0]
   ring
 
 /-- Spatially homogeneous weak Neumann solution witness on any finite-measure open domain
@@ -504,12 +514,12 @@ private theorem refutation_solution_witness
     let dt_c : ℝ → Lp ℝ 2 μ := fun _ ↦ (memLp_const (0 : ℝ)).toLp _
     let dt_φ : ℝ → Lp ℝ 2 μ := fun s ↦ (memLp_const (g_val s)).toLp _
     HasThermalSourceBounds (Ω_open : Set (EuclideanSpace ℝ (Fin 1))) 𝒯
-      (fun t x ↦ (0 : ℝ) + (1 / 4) * 0 * dt_c t x + (1 / 4) * 1 * dt_φ t x) ∧
+      (fun t x ↦ (0 : ℝ) + (1 / 4) * 1 * dt_c t x + (1 / 4) * 1 * dt_φ t x) ∧
     HasAdmissibleInitialData Ω_open (fun _ ↦ θ_val 0) (c 0) (φ 0) ∧
-    HasStabilityHypotheses Ω_open 1 1 1 1 1 1 1 1 (1 / 4) 0 1 1 1
+    HasStabilityHypotheses Ω_open 1 1 1 1 1 1 1 1 (1 / 4) 1 1 1 1
       (doubleWellFSecondDeriv (1 / 10) / 4) K_d K_r doubleWellF (fun _ _ ↦ 0)
       (fun _ ↦ θ_val 0) 1 (17 / 125) (1 / 10) ∧
-    IsThermoReactionPhaseSolution Ω_open 1 1 1 1 1 1 1 1 (1 / 4) 0 1
+    IsThermoReactionPhaseSolution Ω_open 1 1 1 1 1 1 1 1 (1 / 4) 1 1
       (fun _ ↦ 1) K_d K_r doubleWellF (fun _ _ ↦ 0) (fun _ ↦ θ_val 0) (c 0) (φ 0) 𝒯
       θ c φ dt_θ dt_c dt_φ ∧
     (∀ t ∈ Set.Icc 0 𝒯,
@@ -528,7 +538,7 @@ private theorem refutation_solution_witness
     continuousOn_const.add (continuousOn_const.mul (hz_cont_Icc.sub continuousOn_const))
   have hsol_θ : IsWeakNeumannEvolution Ω_open (1 * 1)
       (fun _ _ ↦ (1 : ℝ))
-      (fun t x ↦ (0 : ℝ) + (1 / 4) * 0 * dt_c t x + (1 / 4) * 1 * dt_φ t x)
+      (fun t x ↦ (0 : ℝ) + (1 / 4) * 1 * dt_c t x + (1 / 4) * 1 * dt_φ t x)
       (fun _ ↦ θ_val 0) 𝒯 θ dt_θ := by
     refine isWeakNeumannEvolution_const_nonneg_refute hθ_cont ?_ ?_ ?_
     · intro t ht
@@ -538,8 +548,9 @@ private theorem refutation_solution_witness
       have hz_t := hz_mem t ht.1
       dsimp [θ_val]; linarith only [hz_t.1, hη_le]
     · intro t _
-      filter_upwards [(memLp_const (g_val t)).coeFn_toLp] with x hx
-      rw [hx]; ring
+      filter_upwards [(memLp_const (g_val t)).coeFn_toLp,
+        (memLp_const (0 : ℝ)).coeFn_toLp] with x hx hxc
+      rw [hx, hxc]; ring
   have hsol_c : IsWeakNeumannEvolution Ω_open 1 (fun _ _ ↦ 1)
       (fun t x ↦
         -1 * K_d (TauCeti.W1p.value (θ t) x) * TauCeti.W1p.value (c t) x +
@@ -585,7 +596,8 @@ private theorem refutation_solution_witness
     exact ⟨EventuallyEq.rfl, haux.2⟩
   refine ⟨?_, ?_, ?_, ⟨hsol_θ, hsol_c, hsol_φ⟩, ?_⟩
   · refine ⟨1, 1, zero_le_one, zero_le_one, fun t ht ↦ ?_⟩
-    filter_upwards [(memLp_const (g_val t)).coeFn_toLp] with x hx
+    filter_upwards [(memLp_const (g_val t)).coeFn_toLp,
+      (memLp_const (0 : ℝ)).coeFn_toLp] with x hx hxc
     have hzt := hz_mem t ht.1.le
     have hg_neg : -(2 * η) ≤ g_val t ∧ g_val t ≤ 0 := by
       dsimp [g_val]
@@ -593,10 +605,11 @@ private theorem refutation_solution_witness
       have hpoly_ub : 123 / 100 - 6 / 5 * z t + (z t) ^ 2 ≤ 2 := by
         nlinarith [sq_nonneg (z t), hzt.2, hη_le]
       exact ⟨by nlinarith [hzt.1, hzt.2], by nlinarith [hzt.1]⟩
-    have hval : (0 : ℝ) + (1 / 4) * 0 * dt_c t x + (1 / 4) * 1 * dt_φ t x =
+    have hval : (0 : ℝ) + (1 / 4) * 1 * dt_c t x + (1 / 4) * 1 * dt_φ t x =
         (1 / 4) * g_val t := by
       have hdt : dt_φ t x = g_val t := hx
-      rw [hdt]; ring
+      have hdtc : dt_c t x = 0 := hxc
+      rw [hdt, hdtc]; ring
     rw [hval, abs_le]
     exact ⟨by linarith only [hg_neg.1, hη_le], by linarith only [hg_neg.1, hη_le],
       by linarith only [hg_neg.2]⟩
@@ -657,9 +670,9 @@ private theorem refutation_energy_estimates
     let w𝒯 := φ 𝒯 - (TauCeti.W1p.const (1 / 10 : ℝ) : TauCeti.W1p volume Ω_open 2)
     ‖TauCeti.W1p.value u₀‖ + ‖TauCeti.W1p.value v₀‖ +
       Real.sqrt (‖TauCeti.W1p.value w₀‖ ^ 2 + ‖TauCeti.W1p.gradient w₀‖ ^ 2) ≤ δ ∧
-    relativeEnergy Ω_open 1 1 1 1 (1 / 4) 0 1 doubleWellF (1 / 10) u₀ v₀ w₀ *
+    relativeEnergy Ω_open 1 1 1 1 (1 / 4) 1 1 doubleWellF (1 / 10) u₀ v₀ w₀ *
         Real.exp (-κ * 𝒯) <
-      relativeEnergy Ω_open 1 1 1 1 (1 / 4) 0 1 doubleWellF (1 / 10) u𝒯 v𝒯 w𝒯 ∧
+      relativeEnergy Ω_open 1 1 1 1 (1 / 4) 1 1 doubleWellF (1 / 10) u𝒯 v𝒯 w𝒯 ∧
     C * Real.exp (-κ * 𝒯) <
       ‖TauCeti.W1p.value u𝒯‖ ^ 2 + ‖TauCeti.W1p.value v𝒯‖ ^ 2 +
         (‖TauCeti.W1p.value w𝒯‖ ^ 2 + ‖TauCeti.W1p.gradient w𝒯‖ ^ 2) ∧
@@ -796,12 +809,13 @@ private theorem refutation_energy_estimates
     rw [integral_congr_ae hae, MeasureTheory.integral_const, smul_eq_mul, hvol_eq]
     linarith only [hz_lt]
 
-/-- **Case-2 Formal Refutation of Theorem 4.3 (`\label{thm:stability}`, `english_version_trp.tex`,
+/-- **Formal Refutation of Theorem 4.3 (`\label{thm:stability}`, `english_version_trp.tex`,
 lines 790–807)**: Under **all** standing and local hypotheses `(H1)`–`(H10)` on the connected
 bounded $C^{1,1}$ ball $\Omega = B(0, 1) \subset \mathbb{R}^1$ (`TauCeti.PDE.isC11Domain_ball`)
 with $k \equiv 1$, Arrhenius kinetics `arrheniusKd`/`arrheniusKr`, double-well potential
-`doubleWellF`, $\alpha = \frac{1}{4} < \alpha_0$, $L_c = 0$, $L_\phi = 1$, and interior
-equilibrium $(\bar\theta, \bar c, \bar\phi) = (1, \frac{17}{125}, \frac{1}{10})$, for **every**
+`doubleWellF`, $\alpha = \frac{1}{4} < \alpha_0$ (with literal `alphaThreshold` and strictly
+positive $L_c = 1$, $L_\phi = 1$), and interior equilibrium
+$(\bar\theta, \bar c, \bar\phi) = (1, \frac{17}{125}, \frac{1}{10})$, for **every**
 $\delta > 0$, $\kappa > 0$, and $C > 0$, there exists a horizon $\mathcal{T} > 0$, admissible
 initial data $(\theta_0, c_0, \phi_0)$, and a genuine weak Neumann solution $(\theta, c, \phi)$
 (`IsThermoReactionPhaseSolution`) satisfying `(H5)`–`(H10)`, domain invariance $\mathcal{D}$, and
@@ -826,8 +840,9 @@ theorem theorem43_local_asymptotic_stability_false :
       (∀ s : ℝ, 1 ≤ k s ∧ k s ≤ 1) ∧
       HasKineticRateBounds K_d K_r ∧
       IsDoubleWellPotential F ∧
-      HasPositiveParameters 1 1 1 1 1 1 1 1 (1 / 4) 0 1 ∧
+      HasPositiveParameters 1 1 1 1 1 1 1 1 (1 / 4) 1 1 ∧
       0 < m_F ∧
+      (1 / 4 : ℝ) < alphaThreshold 1 1 1 1 1 1 1 m_F 1 1 ∧
       (∃ δ_F > 0, ∀ z : ℝ, |z| ≤ δ_F →
         m_F * z ^ 2 ≤ residualPotentialG F φ_bar z ∧
           2 * m_F * z ^ 2 ≤ (deriv F (φ_bar + z) - deriv F φ_bar) * z) ∧
@@ -842,11 +857,11 @@ theorem theorem43_local_asymptotic_stability_false :
             ℝ → Lp ℝ 2 (volume.restrict (Ω_open : Set (EuclideanSpace ℝ (Fin 1))))),
           0 < 𝒯 ∧
           HasThermalSourceBounds (Ω_open : Set (EuclideanSpace ℝ (Fin 1))) 𝒯
-            (fun t x ↦ (0 : ℝ) + (1 / 4) * 0 * dt_c t x + (1 / 4) * 1 * dt_φ t x) ∧
+            (fun t x ↦ (0 : ℝ) + (1 / 4) * 1 * dt_c t x + (1 / 4) * 1 * dt_φ t x) ∧
           HasAdmissibleInitialData Ω_open θ₀ c₀ φ₀ ∧
-          HasStabilityHypotheses Ω_open 1 1 1 1 1 1 1 1 (1 / 4) 0 1 1 1 m_F
+          HasStabilityHypotheses Ω_open 1 1 1 1 1 1 1 1 (1 / 4) 1 1 1 1 m_F
             K_d K_r F (fun _ _ ↦ 0) θ₀ θ_bar c_bar φ_bar ∧
-          IsThermoReactionPhaseSolution Ω_open 1 1 1 1 1 1 1 1 (1 / 4) 0 1
+          IsThermoReactionPhaseSolution Ω_open 1 1 1 1 1 1 1 1 (1 / 4) 1 1
             k K_d K_r F (fun _ _ ↦ 0) θ₀ c₀ φ₀ 𝒯 θ c φ dt_θ dt_c dt_φ ∧
           (∀ t ∈ Set.Icc 0 𝒯,
             ∀ᵐ x ∂volume.restrict (Ω_open : Set (EuclideanSpace ℝ (Fin 1))),
@@ -860,8 +875,8 @@ theorem theorem43_local_asymptotic_stability_false :
            let w𝒯 := φ 𝒯 - (TauCeti.W1p.const φ_bar : TauCeti.W1p volume Ω_open 2)
            ‖TauCeti.W1p.value u₀‖ + ‖TauCeti.W1p.value v₀‖ +
              Real.sqrt (‖TauCeti.W1p.value w₀‖ ^ 2 + ‖TauCeti.W1p.gradient w₀‖ ^ 2) ≤ δ ∧
-           relativeEnergy Ω_open 1 1 1 1 (1 / 4) 0 1 F φ_bar u₀ v₀ w₀ * Real.exp (-κ * 𝒯) <
-             relativeEnergy Ω_open 1 1 1 1 (1 / 4) 0 1 F φ_bar u𝒯 v𝒯 w𝒯 ∧
+           relativeEnergy Ω_open 1 1 1 1 (1 / 4) 1 1 F φ_bar u₀ v₀ w₀ * Real.exp (-κ * 𝒯) <
+             relativeEnergy Ω_open 1 1 1 1 (1 / 4) 1 1 F φ_bar u𝒯 v𝒯 w𝒯 ∧
            C * Real.exp (-κ * 𝒯) <
              ‖TauCeti.W1p.value u𝒯‖ ^ 2 + ‖TauCeti.W1p.value v𝒯‖ ^ 2 +
                (‖TauCeti.W1p.value w𝒯‖ ^ 2 + ‖TauCeti.W1p.gradient w𝒯‖ ^ 2) ∧
@@ -874,6 +889,25 @@ theorem theorem43_local_asymptotic_stability_false :
     arrhenius_hasKineticRateBounds (by norm_num) (by norm_num) zero_lt_one zero_lt_one zero_lt_one
   have hmF_pos : 0 < doubleWellFSecondDeriv (1 / 10) / 4 := by
     rw [doubleWellFSecondDeriv_def]; norm_num
+  have hα_lt : (1 / 4 : ℝ) <
+      alphaThreshold 1 1 1 1 1 1 1 (doubleWellFSecondDeriv (1 / 10) / 4) 1 1 := by
+    have hmF_val : doubleWellFSecondDeriv (1 / 10) / 4 = 23 / 400 := by
+      rw [doubleWellFSecondDeriv_def]; norm_num
+    rw [hmF_val, alphaThreshold_def]
+    have hsqrt2_lt : Real.sqrt 2 < 4 := by
+      rw [Real.sqrt_lt' (by norm_num)]; norm_num
+    have h1 : (1 / 4 : ℝ) < Real.sqrt (1 * 1) / (Real.sqrt 2 * 1) := by
+      rw [mul_one, Real.sqrt_one, mul_one, lt_div_iff₀ (Real.sqrt_pos.mpr (by norm_num))]
+      linarith
+    have h2 : (1 / 4 : ℝ) <
+        Real.sqrt (1 * 1 * (2 * (23 / 400) + 1)) / (Real.sqrt 2 * 1) := by
+      rw [mul_one, mul_one, lt_div_iff₀ (Real.sqrt_pos.mpr (by norm_num))]
+      have hsqrt_ge : 1 ≤ Real.sqrt (2 * (23 / 400) + 1) := by
+        rw [Real.le_sqrt (by norm_num) (by norm_num)]; norm_num
+      nlinarith
+    have h3 : (1 / 4 : ℝ) < 1 * 1 * Real.sqrt (1 * 1) / (2 * 1 * 1) := by norm_num
+    have h4 : (1 / 4 : ℝ) < 1 * 1 * 1 * Real.sqrt 1 / (2 * 1 * 1) := by norm_num
+    exact lt_min (lt_min h1 h2) (lt_min h3 h4)
   have hfin_Ω : IsFiniteMeasure (volume.restrict (Ω_open : Set (EuclideanSpace ℝ (Fin 1)))) :=
     ⟨by simp [Ω_open, measure_ball_lt_top]⟩
   refine ⟨Ω_open, (fun _ ↦ 1), arrheniusKd (108 / 125) 1 1, arrheniusKr (17 / 125) 1 1,
@@ -883,7 +917,7 @@ theorem theorem43_local_asymptotic_stability_false :
     hfin_Ω,
     ⟨contDiff_const, 1, 1, zero_lt_one, le_rfl, fun _ ↦ ⟨le_rfl, le_rfl⟩⟩,
     fun _ ↦ ⟨le_rfl, le_rfl⟩, hK, rfl,
-    by rw [hasPositiveParameters_iff]; norm_num, hmF_pos, ?_,
+    by rw [hasPositiveParameters_iff]; norm_num, hmF_pos, hα_lt, ?_,
     by rw [inAdmissibleDomain_iff]; norm_num, ?_⟩
   · refine ⟨1 / 10, by norm_num, fun z hz ↦ ?_⟩
     rw [abs_le] at hz

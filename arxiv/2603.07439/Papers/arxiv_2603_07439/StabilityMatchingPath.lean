@@ -23,7 +23,7 @@ import Papers.arxiv_2603_07439.Forests
 /-!
 # Stability of Matching, Edge-Cover, Adjacency Rank/Nullity, Path-Covering, and Zero-Forcing
 
-This module formalizes Subsections 8.1 and 8.5 of `arXiv:2603.07439v1` (*2-switch: transition
+This module formalizes Subsections 8.1 and 8.5 of `arXiv:2603.07439v3` (*2-switch: transition
 and stability on forests and pseudoforests* by Victor N. Schvöllner, Adrián Pastine, and Daniel A.
 Jaume) on canonical `Mathlib` and `PaperLib` carriers under standard Lean axioms.
 
@@ -45,7 +45,7 @@ Jaume) on canonical `Mathlib` and `PaperLib` carriers under standard Lean axioms
 
 ## Source correspondence
 
-Corresponds to the compiled TeX source of `arXiv:2603.07439v1`:
+Corresponds to the compiled TeX source of `arXiv:2603.07439v3`:
 - Subsection 8.1 (`\label{sectionmatchingnumber}`, L1246–1332): `\label{matchlem1}`, Gallai's
   theorem $\epsilon(G) + \mu(G) = |G|$, matching and edge-cover interval properties,
   Bevis–Gutman rank

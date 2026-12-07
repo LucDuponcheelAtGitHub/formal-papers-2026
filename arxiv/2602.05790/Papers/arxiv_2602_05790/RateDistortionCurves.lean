@@ -16,7 +16,7 @@ public import Papers.arxiv_2602_05790.RandomCodingCurves
 
 This module re-exports the implicit waterfilling and random-coding rate-distortion curves and
 formalizes the optimal encoder scaling parameter $\tau$ and exact semi-flat spectrum optimality from
-`arXiv:2602.05790v1` under standard Lean axioms:
+`arXiv:2602.05790v2` under standard Lean axioms:
 
 * Optimal scaling parameter `tauVec`, basis-independent matrix form `tauMatrix`, clamped form
   `tauClamped`, and orthogonal-diagonalization invariance

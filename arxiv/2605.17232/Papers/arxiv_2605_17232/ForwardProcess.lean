@@ -52,7 +52,7 @@ cancellation for `arXiv:2605.17232v5` under standard Lean axioms.
 
 ## References
 
-* `main.tex` (`arXiv:2605.17232v5`): `\label{eq:KFE}`, `\label{ssec:bound_detail}`.
+* `main.tex` (`arXiv:2605.17232v5`): `Eq. (21)` (`main.tex:602`), `Appendix H.2` (`main.tex:1943`).
 -/
 
 public section

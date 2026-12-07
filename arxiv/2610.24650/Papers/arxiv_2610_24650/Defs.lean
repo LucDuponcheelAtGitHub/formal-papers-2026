@@ -27,7 +27,7 @@ import TauCeti.MeasureTheory.Measure.Measurability
 # Section 2 Definitions, Fubini Disintegration, and Stationarity for Perturbed Lattices
 
 Formalizes Section 2 of Daniela Flimmel, *Void probabilities for perturbed lattices under
-mixing* (`arXiv:2610.24650v3`):
+mixing* (`arXiv:2610.24650v1`):
 
 - **Integer lattice algebraic and modular separation helpers**: `latticePoint_zero`,
   `latticePoint_add`, `latticePoint_neg`, `latticePoint_injective`,
@@ -46,7 +46,7 @@ mixing* (`arXiv:2610.24650v3`):
 
 ## Source correspondence
 
-- `void_probabilities_v3__1_.tex` (`arXiv:2610.24650v3`):
+- `void_probabilities_v3__1_.tex` (`arXiv:2610.24650v1`):
   - Section 2: `IsStationaryField`, `perturbedLattice`,
     `IsPerturbedLattice`, `IsIndepPerturbedLattice`, `IsStationarizedLattice`.
   - Section 2 (void probabilities): `voidProbField`.

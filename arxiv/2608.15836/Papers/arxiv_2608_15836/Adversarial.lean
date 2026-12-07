@@ -31,7 +31,7 @@ Formalizes Lemma 2 and the candidate set `B` of Section 3--4 of
 
 * `IsLemma2YVal` and `IsLemma2BetaVal`.
 * `lemma_vertex_characterization` (Lemma 2): every vertex solution `(y, α, β)`
-  of (`\label{mipa0}`--`\label{mipa10}`) satisfies `y_{ij} ∈ {0, β, 1 - ℓβ}` (`0 ≤ ℓ < m`) and
+  of (Eqs. (15)–(20)) satisfies `y_{ij} ∈ {0, β, 1 - ℓβ}` (`0 ≤ ℓ < m`) and
   `β ∈ {1, 1/2, ..., 1/m, 0}` or `β = (r - l_2) / (l_1 - l_3)`.
 * `betaCandidates`: explicit `O(n^2 m)` list of candidate `β ∈ [0, 1]` values containing every
   vertex `β` (`vertex_beta_mem_betaCandidates` and `betaCandidates_length_le`).
@@ -755,7 +755,7 @@ private theorem lemma2_case_2b {inst : RRRSInstance K} {x : ItemIdx inst → K}
 
 /-- **Lemma 2** of `arXiv:2608.15836`: for any binary first-stage solution
 `x ∈ X` and any vertex solution `(y, α, β)` of the adversarial LP
-(`\label{mipa0}`--`\label{mipa10}`), every `y_{ij}` lies in `{0, β, 1 - ℓβ}` (`0 ≤ ℓ < m`) and
+(Eqs. (15)–(20)), every `y_{ij}` lies in `{0, β, 1 - ℓβ}` (`0 ≤ ℓ < m`) and
 `β` satisfies. -/
 theorem lemma_vertex_characterization {inst : RRRSInstance K} {x : ItemIdx inst → K}
     (hx : x ∈ firstStageSet inst) {z : AdvVar inst → K}
@@ -1090,7 +1090,7 @@ theorem mem_betaCandidates_of_isLemma2BetaVal {n m r : ℕ} (hm : 1 ≤ m) {β :
       have hcast : (((l₁ : ℤ) - (l₃ : ℤ) : ℤ) : K) = (l₁ : K) - (l₃ : K) := by push_cast; rfl
       simp only [hd_ne, ↓reduceIte, hcast, h01.1, h01.2, and_self]
 
-/-- For every vertex solution `z` of LP (`\label{mipa0}`--`\label{mipa10}`), its `β`-coordinate
+/-- For every vertex solution `z` of LP (Eqs. (15)–(20)), its `β`-coordinate
 lies in `betaCandidates inst.n inst.maxGroupSize inst.r`. -/
 theorem vertex_beta_mem_betaCandidates {inst : RRRSInstance K} {x : ItemIdx inst → K}
     (hx : x ∈ firstStageSet inst) {z : AdvVar inst → K}

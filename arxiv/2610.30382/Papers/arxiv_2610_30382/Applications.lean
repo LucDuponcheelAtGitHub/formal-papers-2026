@@ -10,7 +10,7 @@ module
    authors is implied. See README.md.
 -/
 
-public import Papers.arxiv_2610_30382.Defs
+import Papers.arxiv_2610_30382.Defs
 public import Papers.arxiv_2610_30382.ExponentialAndLuce
 public import Papers.arxiv_2610_30382.GrowthRate
 public import Papers.arxiv_2610_30382.GrowthRatePsi

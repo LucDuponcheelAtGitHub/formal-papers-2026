@@ -2,7 +2,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Igor Sokolov, Laurent Condat, Peter
    Richtárik, "SILAGE: Memory-Efficient, Full-Gradient-Free Nonconvex Optimization for Nested
-   Finite Sums", arXiv:2606.15832 (v1), https://arxiv.org/abs/2606.15832v1. Original paper
+   Finite Sums", arXiv:2606.15832 (v2), https://arxiv.org/abs/2606.15832v2. Original paper
    copyright (c) 2026 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -25,7 +25,7 @@ public import Papers.arxiv_2606_15832.Algorithms
 
 Single-step `PMF`s, canonical `Measure.infinitePi` trajectory probability measures, natural
 filtrations (`Filtration.natural`), independent-step conditional expectation evaluation bridges,
-and uniform output laws for `arXiv:2606.15832v1` under standard Lean axioms.
+and uniform output laws for `arXiv:2606.15832v2` under standard Lean axioms.
 
 ## Main declarations
 
@@ -39,7 +39,7 @@ and uniform output laws for `arXiv:2606.15832v1` under standard Lean axioms.
 
 ## Source correspondence
 
-From `arXiv_SILAGE.tex` (`arXiv:2606.15832v1`):
+From `arXiv_SILAGE.tex` (`arXiv:2606.15832v2`):
 * `\label{algsilage1}`, `\label{theo:silage_pl}`: `alg1StepPMF`,
   `alg1TrajMeasure`, `alg1Filtration`, `alg1OutMeasure`, `alg1OutX`, `integral_alg1OutMeasure`,
   `condExp_alg1Step`.

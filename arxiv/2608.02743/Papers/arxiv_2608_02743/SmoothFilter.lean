@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Hong Liu, "Ramp, Plateau, and Wormholes
-   without Averaging, and Hyper-non-perturbative Structures in Gravity", arXiv:2608.02743 (v1),
+   without Averaging, and Hyper-non-perturbative Structures in Gravity", arXiv:2608.02743 (v2),
    https://arxiv.org/abs/2608.02743. Original paper copyright (c) 2026 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -35,7 +35,7 @@ tower, and non-vacuity realizations on `Matrix (Fin 2) (Fin 2) â„‚` and `Fin 3 â
 
 ## Source correspondence
 
-`erratic_draft_revised.tex` (`arXiv:2608.02743v1`), Sec. 1.1 and Sec. 4.2.
+`erratic_draft_revised.tex` (`arXiv:2608.02743v2`), Sec. 1.1 and Sec. 4.2.
 
 ## Formalization Notes
 

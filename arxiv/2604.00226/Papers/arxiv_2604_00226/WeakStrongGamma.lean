@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work): Adapted (AI-generated Lean 4
 formalization) from: Harbir Antil, Alonso J. Bustos, Sean P. Carney,
 Benjamín Venegas, "Risk-averse optimization under distributional
-uncertainty with Rockafellian relaxation", arXiv:2604.00226 (v1),
+uncertainty with Rockafellian relaxation", arXiv:2604.00226 (v2),
 https://arxiv.org/abs/2604.00226. Original paper copyright (c) 2026
 the author(s), licensed under CC BY 4.0
 (https://creativecommons.org/licenses/by/4.0/), provided without
@@ -13,7 +13,6 @@ formalized in Lean 4; no endorsement by the original authors is implied.
 See README.md. -/
 
 public import PaperLib.Analysis.Variational.DirectMethod
-public import PaperLib.Analysis.Variational.MoscoConvergence
 public import Mathlib.MeasureTheory.Function.LpSpace.Basic
 public import Mathlib.MeasureTheory.Measure.Lebesgue.Basic
 public import Papers.arxiv_2604_00226.ConstrainedRockafellians
@@ -24,6 +23,7 @@ public import Papers.arxiv_2604_00226.Smoothing
 public import Papers.arxiv_2604_00226.SmoothingStability
 public import Papers.arxiv_2604_00226.UncorruptedObjectives
 
+import PaperLib.Analysis.Variational.MoscoConvergence
 import Mathlib.MeasureTheory.Constructions.BorelSpace.Order
 import Mathlib.MeasureTheory.Function.L2Space
 import Mathlib.MeasureTheory.Integral.Lebesgue.Add
@@ -37,8 +37,8 @@ import TauCeti.Analysis.Normed.Module.WeakSpace.Bounded
 
 This module formalizes Theorem 4.3 (weak-strong `Γ`-convergence of smoothed-corrupted
 Rockafellians `Φ_ε^δ` to `Φ^δ`) and its corollaries from Section 4.4 of Antil, Bustos, Carney,
-and Venegas (`arXiv:2604.00226v1`). For the explicit `L²` counterexample showing that the sign
-discrepancy in eq. (4.16) breaks weak-strong `Γ`-convergence for non-even penalties, see
+and Venegas (`arXiv:2604.00226v2`). For the explicit `L²` counterexample showing that the sign
+discrepancy in eq. (4.17) breaks weak-strong `Γ`-convergence for non-even penalties, see
 `WeakStrongGammaCounterexample`.
 
 ## Main declarations
@@ -60,8 +60,8 @@ discrepancy in eq. (4.16) breaks weak-strong `Γ`-convergence for non-even penal
 
 ## Source correspondence
 
-* `Preprint.tex` (`arXiv:2604.00226v1`),
-  `\label{thm:weak-strong-gamma-convergence-result}` and `\label{eq:assumption on corruptions}`:
+* `Preprint.tex` (`arXiv:2604.00226v2`),
+  Theorem 4.3 and eq. (4.17):
   `Papers.«arxiv-2604.00226».weakStrongGamma_smoothedCorruptedRockafellian`,
   `Papers.«arxiv-2604.00226».weakStrongGamma_smoothedCorruptedRockafellian_of_even`,
   `Papers.«arxiv-2604.00226».weakStrongGamma_smoothedCorruptedRockafellian_paperDomains`,
@@ -69,9 +69,8 @@ discrepancy in eq. (4.16) breaks weak-strong `Γ`-convergence for non-even penal
 
 ## Source notes
 
-* In `arXiv:2604.00226v1`, `\label{thm:weak-strong-gamma-convergence-result}` (eq. (4.16),
-  `\label{eq:assumption on corruptions}`) assumes `θ_ε * H(ρ - ρ_ε, η_ε - I) → 0`, whereas its
-  proof uses the recovery perturbation `(ρ - ρ_ε, I - η_ε)`, which incurs penalty
+* In `arXiv:2604.00226v2`, Theorem 4.3 (eq. (4.17)) assumes `θ_ε * H(ρ - ρ_ε, η_ε - I) → 0`,
+  whereas its proof uses the recovery perturbation `(ρ - ρ_ε, I - η_ε)`, which incurs penalty
   `θ_ε * H(ρ - ρ_ε, I - η_ε)`. Here `weakStrongGamma_smoothedCorruptedRockafellian` assumes
   `θ_n * H (ρ - ρ_n, idT - η_n) → 0` and `weakStrongGamma_smoothedCorruptedRockafellian_of_even`
   recovers the result from `θ_n * H (ρ - ρ_n, η_n - idT) → 0` when `H (t, -tb) = H (t, tb)`. See
@@ -619,12 +618,12 @@ theorem weakStrongGamma_smoothedCorruptedRockafellian
     (hpen : Tendsto (fun n ↦ θ n * H (ρ - ρ_n n, idT - η_n n)) atTop (𝓝 0))
     {D_t : ℕ → Set (Lp ℝ q μ)} {D_tb : ℕ → Set (Lp Ξ q' μ)}
     (hD_t_sub : ∀ n t, t ∈ D_t n → 0 ≤ᵐ[μ] (ρ_n n + t))
-    (hD_t_mem : ∀ n, ρ - ρ_n n ∈ D_t n) (hD_tb_mem : ∀ n, idT - η_n n ∈ D_tb n) :
+    (hD_t_mem : ∀ n, ρ - ρ_n n ∈ D_t n) (hD_tb_mem : ∀ n, idT - η_n n ∈ D_tb n) : (
     let _ : SigmaFinite μ := hμ.sigmaFinite
     TendstoWeakStrongGamma
       (fun n ↦ smoothedCorruptedRockafellianOn Z_ad μ q q' (finiteMeasureApprox μ Ξtilde n) ζ δ
         κ (θ n) f₀ g s (ρ_n n) (η_n n) H (D_t n) (D_tb n))
-      (smoothedRockafellianOn Z_ad ℙ μ q q' ζ δ κ f₀ g s) := by
+      (smoothedRockafellianOn Z_ad ℙ μ q q' ζ δ κ f₀ g s)) := by
   have : SigmaFinite μ := hμ.sigmaFinite
   have hΞ_meas : ∀ n, MeasurableSet (finiteMeasureApprox μ Ξtilde n) :=
     measurableSet_finiteMeasureApprox hΞ
@@ -672,12 +671,12 @@ theorem weakStrongGamma_smoothedCorruptedRockafellian_of_even
     (hpen : Tendsto (fun n ↦ θ n * H (ρ - ρ_n n, η_n n - idT)) atTop (𝓝 0))
     {D_t : ℕ → Set (Lp ℝ q μ)} {D_tb : ℕ → Set (Lp Ξ q' μ)}
     (hD_t_sub : ∀ n t, t ∈ D_t n → 0 ≤ᵐ[μ] (ρ_n n + t))
-    (hD_t_mem : ∀ n, ρ - ρ_n n ∈ D_t n) (hD_tb_mem : ∀ n, idT - η_n n ∈ D_tb n) :
+    (hD_t_mem : ∀ n, ρ - ρ_n n ∈ D_t n) (hD_tb_mem : ∀ n, idT - η_n n ∈ D_tb n) : (
     let _ : SigmaFinite μ := hμ.sigmaFinite
     TendstoWeakStrongGamma
       (fun n ↦ smoothedCorruptedRockafellianOn Z_ad μ q q' (finiteMeasureApprox μ Ξtilde n) ζ δ
         κ (θ n) f₀ g s (ρ_n n) (η_n n) H (D_t n) (D_tb n))
-      (smoothedRockafellianOn Z_ad ℙ μ q q' ζ δ κ f₀ g s) := by
+      (smoothedRockafellianOn Z_ad ℙ μ q q' ζ δ κ f₀ g s)) := by
   have hpen' : Tendsto (fun n ↦ θ n * H (ρ - ρ_n n, idT - η_n n)) atTop (𝓝 0) := by
     refine hpen.congr fun n ↦ ?_
     rw [← neg_sub (η_n n) idT, hH_even]
@@ -705,14 +704,14 @@ theorem weakStrongGamma_smoothedCorruptedRockafellian_paperDomains
     (hρ_T : ∀ n, ρ ∈ T_n n) (hρn_T : ∀ n, ρ_n n ∈ T_n n)
     (hid_Tb : ∀ n, idT ∈ Tb_n n) (hηn_Tb : ∀ n, η_n n ∈ Tb_n n)
     {H : Lp ℝ q μ × Lp Ξ q' μ → ℝ} (hH : PenaltyAssump H)
-    (hpen : Tendsto (fun n ↦ θ n * H (ρ - ρ_n n, idT - η_n n)) atTop (𝓝 0)) :
+    (hpen : Tendsto (fun n ↦ θ n * H (ρ - ρ_n n, idT - η_n n)) atTop (𝓝 0)) : (
     let _ : SigmaFinite μ := hμ.sigmaFinite
     TendstoWeakStrongGamma
       (fun n ↦ smoothedCorruptedRockafellianOn Z_ad μ q q' (finiteMeasureApprox μ Ξtilde n) ζ δ
         κ (θ n) f₀ g s (ρ_n n) (η_n n) H
         ((T_n n : Set (Lp ℝ q μ)) ∩ {t | ρ_n n + t ∈ probDensitySet μ q})
         (Tb_n n : Set (Lp Ξ q' μ)))
-      (smoothedRockafellianOn Z_ad ℙ μ q q' ζ δ κ f₀ g s) := by
+      (smoothedRockafellianOn Z_ad ℙ μ q q' ζ δ κ f₀ g s)) := by
   refine weakStrongGamma_smoothedCorruptedRockafellian hμ hΞ hζ hδ hκ hZ hZad_closed hZad_conv
     hs hfg hθ hρ_eq hidT_eq hH hpen ?_ ?_ ?_
   · intro n t ht
@@ -806,7 +805,7 @@ private lemma penaltyAssump_prod_norm_sq {X Y : Type*}
 `f₀ z = ((z ^ 2 : ℝ) : EReal)`, `g u = u`, `s ξ z = ξ + z`, `ζ = chenMangasarianKernel`,
 `δ = 1`, `κ = 2`, `θ n = (n : ℝ) + 1`, non-constant perturbations `ρ_n → ρ` and `η_n → idT`,
 and even product penalty `H (t, tb) = ‖t‖ ^ 2 + ‖tb‖ ^ 2`. -/
-theorem witness_weakStrongGamma_smoothedCorruptedRockafellian :
+theorem witness_weakStrongGamma_smoothedCorruptedRockafellian : (
     let μ : Measure ℝ := volume.restrict (Icc (0 : ℝ) 1)
     ∃ (ρ idT : Lp ℝ 2 μ) (ρ_n η_n : ℕ → Lp ℝ 2 μ)
       (T_n Tb_n : ℕ → Submodule ℝ (Lp ℝ 2 μ)),
@@ -839,7 +838,7 @@ theorem witness_weakStrongGamma_smoothedCorruptedRockafellian :
         (fun n ↦ smoothedCorruptedRockafellianOn Z_ad μ 2 2
           (finiteMeasureApprox μ Ξtilde n) chenMangasarianKernel 1 2 (θ n) f₀ g s
           (ρ_n n) (η_n n) H {t | 0 ≤ᵐ[μ] ρ_n n + t} univ)
-        (smoothedRockafellianOn Z_ad μ μ 2 2 chenMangasarianKernel 1 2 f₀ g s) := by
+        (smoothedRockafellianOn Z_ad μ μ 2 2 chenMangasarianKernel 1 2 f₀ g s)) := by
   let μ : Measure ℝ := volume.restrict (Icc (0 : ℝ) 1)
   have hμ_univ : μ univ = 1 := by
     rw [Measure.restrict_apply_univ, Real.volume_Icc]

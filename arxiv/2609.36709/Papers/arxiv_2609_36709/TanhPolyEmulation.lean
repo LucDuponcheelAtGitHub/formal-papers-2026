@@ -50,7 +50,7 @@ namespace Papers.arxiv_2609_36709
 open scoped BigOperators Nat
 open Filter Set NeuralNetwork
 
-@[expose] public section
+public section
 
 /-! ### 1. Architecture Invariants and Scalar Realization on `NeuralNetwork.ANN` -/
 
@@ -59,30 +59,30 @@ section ArchitectureBridges
 /-- Number of hidden layers `M` of a feedforward neural network `Φ` (`= Φ.length - 1`). -/
 def annDepth (Φ : NeuralNetwork.ANN) : ℕ := Φ.hiddenLength
 
-theorem annDepth_def (Φ : NeuralNetwork.ANN) : annDepth Φ = Φ.hiddenLength := rfl
+theorem annDepth_def (Φ : NeuralNetwork.ANN) : annDepth Φ = Φ.hiddenLength := by rfl
 
 /-- Maximum hidden-layer width `max {n₁, ..., n_M}` of `Φ` (`0` if `Φ` has no hidden layers). -/
 def annWidth (Φ : NeuralNetwork.ANN) : ℕ := Φ.hiddenDim.foldr max 0
 
-theorem annWidth_def (Φ : NeuralNetwork.ANN) : annWidth Φ = Φ.hiddenDim.foldr max 0 := rfl
+theorem annWidth_def (Φ : NeuralNetwork.ANN) : annWidth Φ = Φ.hiddenDim.foldr max 0 := by rfl
 
 /-- Projection from `ℕ → ℝ` onto the first `d` coordinates `Fin d → ℝ`. -/
-def truncCoords (d : ℕ) (x : ℕ → ℝ) : Fin d → ℝ := fun i : Fin d ↦ x i
+@[expose] def truncCoords (d : ℕ) (x : ℕ → ℝ) : Fin d → ℝ := fun i : Fin d ↦ x i
 
 theorem truncCoords_def (d : ℕ) (x : ℕ → ℝ) :
-    truncCoords d x = fun i : Fin d ↦ x i := rfl
+    truncCoords d x = fun i : Fin d ↦ x i := by rfl
 
 @[simp]
-theorem truncCoords_apply (d : ℕ) (x : ℕ → ℝ) (i : Fin d) : truncCoords d x i = x i := rfl
+theorem truncCoords_apply (d : ℕ) (x : ℕ → ℝ) (i : Fin d) : truncCoords d x i = x i := by rfl
 
 /-- Scalar `tanh`-activated realization of a neural network `Φ` on `ℕ → ℝ` via `truncCoords`. -/
-noncomputable def annRealizeScalar (Φ : NeuralNetwork.ANN) {d : ℕ}
+@[expose] noncomputable def annRealizeScalar (Φ : NeuralNetwork.ANN) {d : ℕ}
     (hin : Φ.inDim = d) (hout : Φ.outDim = 1) (x : ℕ → ℝ) : ℝ :=
   Φ.realizeAt Real.tanh hin hout (truncCoords d x) 0
 
 theorem annRealizeScalar_def (Φ : NeuralNetwork.ANN) {d : ℕ}
     (hin : Φ.inDim = d) (hout : Φ.outDim = 1) (x : ℕ → ℝ) :
-    annRealizeScalar Φ hin hout x = Φ.realizeAt Real.tanh hin hout (truncCoords d x) 0 := rfl
+    annRealizeScalar Φ hin hout x = Φ.realizeAt Real.tanh hin hout (truncCoords d x) 0 := by rfl
 
 private lemma foldr_max_append (l₁ l₂ : List ℕ) :
     (l₁ ++ l₂).foldr max 0 = max (l₁.foldr max 0) (l₂.foldr max 0) := by
@@ -134,19 +134,19 @@ theorem annWidth_eq_of_dims_eq {Φ₁ Φ₂ : NeuralNetwork.ANN} (h : Φ₁.dims
   simp only [annWidth_def, ANN.hiddenDim_def, h]
 
 /-- Equal dimension tuples preserve `HasPosDims`. -/
-theorem hasPosDims_eq_of_dims_eq {Φ₁ Φ₂ : NeuralNetwork.ANN} (h : Φ₁.dims = Φ₂.dims) :
+private lemma hasPosDims_eq_of_dims_eq {Φ₁ Φ₂ : NeuralNetwork.ANN} (h : Φ₁.dims = Φ₂.dims) :
     Φ₁.HasPosDims ↔ Φ₂.HasPosDims := by
   simp only [ANN.hasPosDims_def, h]
 
 /-- Hidden-layer depth of a single affine layer is `0`. -/
 @[simp]
 theorem annDepth_single {m n : ℕ} (L : NeuralNetwork.AffineLayer m n) :
-    annDepth (NeuralNetwork.ANN.single L) = 0 := rfl
+    annDepth (NeuralNetwork.ANN.single L) = 0 := by rfl
 
 /-- Hidden-layer width of a single affine layer is `0`. -/
 @[simp]
 theorem annWidth_single {m n : ℕ} (L : NeuralNetwork.AffineLayer m n) :
-    annWidth (NeuralNetwork.ANN.single L) = 0 := rfl
+    annWidth (NeuralNetwork.ANN.single L) = 0 := by rfl
 
 /-- Hidden-layer depth of a serial composition is the sum of hidden depths. -/
 @[simp]
@@ -238,7 +238,7 @@ section TanhSquaringAndProdTree
 /-- Second derivative of `Real.tanh` at `1`: `-2 * tanh 1 * (1 - tanh 1 ^ 2)`. -/
 noncomputable def tanhD2AtOne : ℝ := -2 * Real.tanh 1 * (1 - Real.tanh 1 ^ 2)
 
-theorem tanhD2AtOne_def : tanhD2AtOne = -2 * Real.tanh 1 * (1 - Real.tanh 1 ^ 2) := rfl
+theorem tanhD2AtOne_def : tanhD2AtOne = -2 * Real.tanh 1 * (1 - Real.tanh 1 ^ 2) := by rfl
 
 private lemma tanhD2AtOne_lt_zero : tanhD2AtOne < 0 := by
   have ht1 : 0 < Real.tanh 1 := by
@@ -382,12 +382,12 @@ noncomputable def sqNet (h : ℝ) : NeuralNetwork.ANN :=
   NeuralNetwork.ANN.mk 1 1
     (NeuralNetwork.ANNChain.cons (sqNetLayer₁ h) (NeuralNetwork.ANNChain.single (sqNetLayer₂ h)))
 
-@[simp] theorem inDim_sqNet (h : ℝ) : (sqNet h).inDim = 1 := rfl
-@[simp] theorem outDim_sqNet (h : ℝ) : (sqNet h).outDim = 1 := rfl
-@[simp] theorem length_sqNet (h : ℝ) : (sqNet h).length = 2 := rfl
-@[simp] theorem dims_sqNet (h : ℝ) : (sqNet h).dims = [1, 2, 1] := rfl
-@[simp] theorem annDepth_sqNet (h : ℝ) : annDepth (sqNet h) = 1 := rfl
-@[simp] theorem annWidth_sqNet (h : ℝ) : annWidth (sqNet h) = 2 := rfl
+@[simp] theorem inDim_sqNet (h : ℝ) : (sqNet h).inDim = 1 := by rfl
+@[simp] theorem outDim_sqNet (h : ℝ) : (sqNet h).outDim = 1 := by rfl
+@[simp] theorem length_sqNet (h : ℝ) : (sqNet h).length = 2 := by rfl
+@[simp] theorem dims_sqNet (h : ℝ) : (sqNet h).dims = [1, 2, 1] := by rfl
+@[simp] theorem annDepth_sqNet (h : ℝ) : annDepth (sqNet h) = 1 := by rfl
+@[simp] theorem annWidth_sqNet (h : ℝ) : annWidth (sqNet h) = 2 := by rfl
 
 theorem hasPosDims_sqNet (h : ℝ) : (sqNet h).HasPosDims := by
   rw [ANN.hasPosDims_def, dims_sqNet]; decide
@@ -608,8 +608,8 @@ noncomputable def pairMulLayer (m : ℕ) (h : ℝ) : NeuralNetwork.ANN :=
   NeuralNetwork.ANN.parallelizeConstInOut 2 2 1 (fun _ : Fin m ↦ mulNet h)
     (fun _ ↦ length_mulNet h) (fun _ ↦ inDim_mulNet h) (fun _ ↦ outDim_mulNet h)
 
-@[simp] theorem inDim_pairMulLayer (m : ℕ) (h : ℝ) : (pairMulLayer m h).inDim = m * 2 := rfl
-@[simp] theorem outDim_pairMulLayer (m : ℕ) (h : ℝ) : (pairMulLayer m h).outDim = m * 1 := rfl
+@[simp] theorem inDim_pairMulLayer (m : ℕ) (h : ℝ) : (pairMulLayer m h).inDim = m * 2 := by rfl
+@[simp] theorem outDim_pairMulLayer (m : ℕ) (h : ℝ) : (pairMulLayer m h).outDim = m * 1 := by rfl
 
 @[simp]
 theorem length_pairMulLayer (m : ℕ) (h : ℝ) : (pairMulLayer m h).length = 2 :=
@@ -679,8 +679,8 @@ dimension `1`, hidden depth `D`, and hidden width `2 ^ (D + 1)`. -/
 noncomputable def prodTree (D : ℕ) (h : ℝ) : NeuralNetwork.ANN :=
   ⟨2 ^ D, 1, prodTreeChain D h⟩
 
-@[simp] theorem inDim_prodTree (D : ℕ) (h : ℝ) : (prodTree D h).inDim = 2 ^ D := rfl
-@[simp] theorem outDim_prodTree (D : ℕ) (h : ℝ) : (prodTree D h).outDim = 1 := rfl
+@[simp] theorem inDim_prodTree (D : ℕ) (h : ℝ) : (prodTree D h).inDim = 2 ^ D := by rfl
+@[simp] theorem outDim_prodTree (D : ℕ) (h : ℝ) : (prodTree D h).outDim = 1 := by rfl
 
 /-- Hidden-layer count of `prodTree D h` equals `D` for `D ≥ 1`. -/
 theorem length_prodTree {D : ℕ} (hD : 1 ≤ D) (h : ℝ) : (prodTree D h).length = D + 1 := by

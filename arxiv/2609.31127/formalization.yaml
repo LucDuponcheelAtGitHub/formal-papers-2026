@@ -23,7 +23,8 @@ sources:
     year: 2026
     url: "https://arxiv.org/abs/2609.31127v1"
     source_category: "arxiv"
-    arxiv: "2609.31127v1"
+    arxiv: "2609.31127"
+    arxiv_version: "v1"
     venue: "arXiv math.ST (2026)"
 
 related_formalizations:

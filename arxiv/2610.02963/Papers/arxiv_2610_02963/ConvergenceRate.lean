@@ -50,19 +50,19 @@ All declarations below live in namespace `Papers.arxiv_2610_02963`:
 ## Source correspondence
 
 Anchored to `Manuscript.tex` (`arXiv:2610.02963`):
-- `\label{eq:lyapunovdiscrete}`: `asppaLyapunov`, `asppaLyapunov_def`, `asppaLyapunov_zero`.
-- `\label{lem:lyapunovdiscretenonnegative}`: `asppaLyapunov_eq_sum_three_terms`,
+- Eq. (3.2) (Section 3.2): `asppaLyapunov`, `asppaLyapunov_def`, `asppaLyapunov_zero`.
+- Lemma 3.2 (Section 3.2): `asppaLyapunov_eq_sum_three_terms`,
   `asppaLyapunov_nonneg`.
-- `\label{thm:lyapunovdiscrete}` and `\label{eq:differenceestimation}`:
+- Theorem 3.3 and Eq. (3.3) (Section 3.2):
   `asppaLyapunov_succ_sub_eq_stepQuad_sub`, `asppaLyapunov_succ_sub_eq_of_asppaA_succ_ne_zero`,
   `asppaLyapunov_succ_sub_eq_of_notMem_zeroSet`, `asppaLyapunov_succ_sub_le`,
   `asppaLyapunov_succ_sub_nonpos`, `asppaLyapunov_antitone`, `asppaLyapunov_le_init`,
   `exists_tendsto_asppaLyapunov`.
-- `\label{eq:lastiterate}`: `asppaRateDenom_pos`, `norm_asppaA_sq_le`,
+- Eq. (3.4) (Section 3.2): `asppaRateDenom_pos`, `norm_asppaA_sq_le`,
   `asppaPhi_sq_mul_norm_asppaA_sq_le`, `norm_asppaA_sq_le_natCast`, `tendsto_asppaA_zero`.
-- `\label{eq:sumalpha}`: `summable_sub_asppaPhi_mul_norm_asppaA_succ_sq`,
+- Eq. (3.5) (Section 3.2): `summable_sub_asppaPhi_mul_norm_asppaA_succ_sq`,
   `tsum_sub_asppaPhi_mul_norm_asppaA_succ_sq_le`.
-- `\label{coro:1}`: `summable_natCast_mul_norm_asppaA_succ_sq`,
+- Corollary 3.4 (Section 3.2): `summable_natCast_mul_norm_asppaA_succ_sq`,
   `isBoundedUnder_ge_natCast_sq_mul_norm_asppaA_sq`,
   `isBoundedUnder_le_natCast_sq_mul_norm_asppaA_sq`,
   `frequently_natCast_sq_mul_norm_asppaA_sq_lt`,
@@ -73,7 +73,7 @@ Anchored to `Manuscript.tex` (`arXiv:2610.02963`):
 None.
 -/
 
-@[expose] public section
+public section
 
 open MonotoneOperator
 open scoped InnerProductSpace
@@ -89,7 +89,8 @@ variable {H : Type*} [NormedAddCommGroup H] [InnerProductSpace ℝ H]
 /-- Discrete Lyapunov energy $\mathcal{E}(k) = \frac{(\varphi_k + r)\varphi_k}{2 r^2} \|a_k\|^2 +
 \frac{\varphi_k}{r} \langle a_k, x_k - z_k \rangle + \frac{r - 1}{2 c} \|z_k - x^*\|^2$ associated
 with the ASPPA trajectory relative to a reference point $x^* \in H$. -/
-noncomputable def asppaLyapunov (A : H → Set H) (r c α : ℝ) (x₀ xStar : H) (k : ℕ) : ℝ :=
+@[expose] noncomputable def asppaLyapunov (A : H → Set H) (r c α : ℝ) (x₀ xStar : H)
+    (k : ℕ) : ℝ :=
   (asppaPhi A r c α x₀ k + r) * asppaPhi A r c α x₀ k / (2 * r ^ 2) * ‖asppaA A r c α x₀ k‖ ^ 2 +
     asppaPhi A r c α x₀ k / r *
       ⟪asppaA A r c α x₀ k, asppaX A r c α x₀ k - asppaZ A r c α x₀ k⟫_ℝ +

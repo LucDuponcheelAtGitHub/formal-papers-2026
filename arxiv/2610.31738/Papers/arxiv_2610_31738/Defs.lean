@@ -4,7 +4,7 @@ module
    Adapted (AI-generated Lean 4 formalization) from: Sebastiano Cominelli, Régis Cottereau,
    Sergey Gavrilyuk, Bruno Lombard, Fabien Petitpas, "Strongly non-linear continuous model for
    wave propagation in 2D granular media: derivation and hyperbolicity analysis",
-   arXiv:2610.31738 (v1), https://arxiv.org/abs/2610.31738. Original paper copyright (c) 2026
+   arXiv:2610.31738 (v2), https://arxiv.org/abs/2610.31738. Original paper copyright (c) 2026
    the author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/),
    provided without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
    Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
@@ -22,7 +22,7 @@ public import Mathlib.Data.Matrix.Basic
 
 Core definitions on `EuclideanSpace ℝ (Fin 2)` and `Matrix` for the homogenized
 second-gradient granular continuum model, leading-order Eulerian stress, and 2x2 acoustic
-tensor of arXiv:2610.31738v1.
+tensor of arXiv:2610.31738v2.
 
 ## Main declarations
 - `Papers.«arxiv-2610.31738».vec2`, `Papers.«arxiv-2610.31738».matVec2`:
@@ -42,7 +42,7 @@ tensor of arXiv:2610.31738v1.
   `Papers.«arxiv-2610.31738».acousticTensor`: Cauchy stress and 2x2 acoustic tensor.
 
 ## Source correspondence
-- `main_text.tex` (`arXiv:2610.31738v1`), Sections 2–3.
+- `main_text.tex` (`arXiv:2610.31738v2`), Sections 2–3.
 
 ## Formalization notes
 - See `Papers/arxiv-2610.31738/README.md` (`## Formalization Notes`) for minor formula repairs.

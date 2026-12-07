@@ -1,5 +1,7 @@
 # Formalization of `arXiv:2606.15803v1`: Quantum Vortex in a Fluid Flow
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 ## Formalization Notes
 
 This document records three verified algebraic and sign discrepancies identified while formalizing S. V. Talalov, *Quantum vortex in a fluid flow: negative effective mass and a novel mechanism for turbulence formation*, `arXiv:2606.15803v1` (`Talalov_14_June_26.tex`). Each discrepancy is accompanied by a formal witness and an adjusted formulation proved under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`) in `Papers/arxiv_2606_15803/`.

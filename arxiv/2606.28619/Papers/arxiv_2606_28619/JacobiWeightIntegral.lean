@@ -27,7 +27,7 @@ import Papers.arxiv_2606_28619.WronskianIntegral
 # Weighted Jacobi Indefinite Integral Formula via Parametric Wronskian
 
 Formalizes the mixed-partial regularity of `jacobiSchrodingerSol` and the weighted Jacobi
-indefinite integral identity (`\label{inte}`, line 291 of
+indefinite integral identity (Equation (17), line 291 of
 `jac_par.tex`, `arXiv:2606.28619v1`).
 
 ## Main declarations
@@ -39,7 +39,7 @@ indefinite integral identity (`\label{inte}`, line 291 of
 ## Source correspondence
 
 - `jac_par.tex` (`arXiv:2606.28619v1`, Section 3, lines 288–293):
-  - Equation `\label{inte}` (line 291).
+  - Equation (17) (line 291).
 -/
 
 public section
@@ -747,7 +747,7 @@ private lemma jacobiSchrodingerSol_mixed_partials (a b : ℝ)
       ((hF_μ_comp1.differentiableAt.const_mul _).fun_add (hF_μ_comp2.differentiableAt.const_mul _))
   · rw [hu_mu_tt.deriv, hu_tt_mu.deriv]
 
-/-- Weighted Jacobi indefinite integral `\label{inte}` expressed as a difference of parametric
+/-- Weighted Jacobi indefinite integral (Equation (17)) expressed as a difference of parametric
 Wronskians at integer order `n`. -/
 theorem jacobi_weight_integral_eq_wronskian (a b : ℝ) (ha : ∀ m : ℕ, a + 1 ≠ -(m : ℝ))
     (n : ℕ) {x₀ x : ℝ} (hx₀ : x₀ ∈ Set.Ioo (-1 : ℝ) 1) (hx : x ∈ Set.Ioo (-1 : ℝ) 1) :

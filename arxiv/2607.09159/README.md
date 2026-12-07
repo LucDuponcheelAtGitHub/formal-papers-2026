@@ -1,13 +1,15 @@
-# Asymptotic Formula for Multipartitions (`arXiv:2607.09159v4`)
+# Asymptotic Formula for Multipartitions (`arXiv:2607.09159v1`)
 
-Formalization in Lean 4 (`namespace Papers.arxiv_2607_09159`) of Jayanta Barman and Kamalakshya Mahatab's paper *Asymptotic Formula for Multipartitions*, compiled from `VERSION-4.tex` (`arXiv:2607.09159v4`).
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
+Formalization in Lean 4 (`namespace Papers.arxiv_2607_09159`) of Jayanta Barman and Kamalakshya Mahatab's paper *Asymptotic Formula for Multipartitions*, compiled from `VERSION-4.tex` (`arXiv:2607.09159v1`).
 
 ## Source & Attribution
 
 - **Title**: *Asymptotic Formula for Multipartitions*
 - **Author(s)**: Jayanta Barman, Kamalakshya Mahatab
 - **Copyright**: Copyright © 2026 Jayanta Barman, Kamalakshya Mahatab (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2607.09159 (`arXiv:2607.09159v4`, v1 submitted 2026-07-10); arXiv math.NT (2026)
+- **Source**: https://arxiv.org/abs/2607.09159 (`arXiv:2607.09159v1`, v1 submitted 2026-07-10); arXiv math.NT (2026)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` are an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
@@ -15,7 +17,7 @@ Formalization in Lean 4 (`namespace Papers.arxiv_2607_09159`) of Jayanta Barman 
 ## Scope & Coverage
 
 - **Coverage**: Formalizes all compiled mathematical definitions, combinatorial equivalences, generating series, Cauchy contour integral representations, analytic Dedekind eta and moment estimates (Lemmas 3.1–3.6), the effective saddle-point approximation (Proposition 3.7), Theorem 1.1(i)–(ii), Theorem 1.2, Rademacher's asymptotic for $p(N)$ (Corollary 1.3), Murty's asymptotic for fixed $t \ge 1$ (Corollary 1.4), and the comparison with Meinardus's formula determining $\zeta(0)$, $\zeta'(0)$, and $\zeta(2)$.
-- **Proof-step note**: A sign slip in an intermediate derivative formula inside the proof of Theorem 1.1(i) (`VERSION-4.tex:521`, `arXiv:2607.09159v4`) is recorded in [Formalization Notes](#formalization-notes); Theorem 1.1(i) itself holds verbatim via strict monotonicity (`deriv_mul_mu_one_div_sq_pos`).
+- **Proof-step note**: A sign slip in an intermediate derivative formula inside the proof of Theorem 1.1(i) (`VERSION-4.tex:521`, `arXiv:2607.09159v1`) is recorded in [Formalization Notes](#formalization-notes); Theorem 1.1(i) itself holds verbatim via strict monotonicity (`deriv_mul_mu_one_div_sq_pos`).
 - **Prose remarks excluded from claims**: Section 1 introductory remarks noting links to wreath-product character tables, Lie algebras, Ariki–Koike algebras, Hilbert schemes of points on surfaces, and gauge theory are expository context in the preprint rather than numbered statements.
 
 ## Canonical Carriers & Shared Dependencies
@@ -61,7 +63,7 @@ Formalization in Lean 4 (`namespace Papers.arxiv_2607_09159`) of Jayanta Barman 
 
 ## Formalization Notes
 
-Formalization notes for Jayanta Barman and Kamalakshya Mahatab, *Asymptotic Formula for Multipartitions* (`VERSION-4.tex`, `arXiv:2607.09159v4`).
+Formalization notes for Jayanta Barman and Kamalakshya Mahatab, *Asymptotic Formula for Multipartitions* (`VERSION-4.tex`, `arXiv:2607.09159v1`).
 
 ### 1. Proof of Theorem 1.1(i): Sign of $\frac{d}{dy}\left(\frac{t \mu_1(i y)}{y^2}\right)$ (`VERSION-4.tex:521`)
 

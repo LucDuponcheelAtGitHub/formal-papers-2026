@@ -21,7 +21,7 @@ public import Papers.arxiv_2606_08061.Basic
 
 This module formalizes the classical strong Cheeger inequalities, the dual Cheeger inequalities,
 and the characterization and combined Cheeger bounds for the second largest spectral gap from `1`
-of the normalized Laplacian in Beers–Mulas–Petr (`arXiv:2606.08061v1`), all proved under standard
+of the normalized Laplacian in Beers–Mulas–Petr (`arXiv:2606.08061v2`), all proved under standard
 Lean axioms:
 
 1. **Strong Cheeger inequalities (`\eqref{eq:Cheeger}`)**:
@@ -54,7 +54,7 @@ Lean axioms:
 
 ## Source correspondence
 
-Corresponds to Sections 2 and 3 of `Cheeger.tex` (`arXiv:2606.08061v1`):
+Corresponds to Sections 2 and 3 of `Cheeger.tex` (`arXiv:2606.08061v2`):
 - Remark 2.5 (`Cheeger.tex:249-253`): `dualCheegerConstant_eq_one_iff`,
   `Connected.dualCheegerConstant_eq_one_iff`.
 - `\label{eq:Cheeger}`: `normLapEigenvalue_two_le_two_mul_cheegerConstant`,

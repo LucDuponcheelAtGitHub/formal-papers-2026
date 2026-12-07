@@ -12,7 +12,7 @@ sources:
   - title: "Low Lying Zeros of Dedekind Zeta Functions"
     authors:
       - "Timothy S. Trudgian"
-      - "Sebastian Zuniga Alterman"
+      - "Sebastian Zuniga-Alterman"
     id: "https://arxiv.org/abs/2610.16010"
     type: "article"
     relationship: "formalizes"
@@ -23,7 +23,7 @@ sources:
     url: "https://arxiv.org/abs/2610.16010"
     source_category: "arxiv"
     arxiv: "2610.16010"
-    arxiv_version: "v5"
+    arxiv_version: "v2"
     updated_date: "2026-11-10"
     venue: "arXiv math.NT (2026)"
     note: "source_tarball_sha256=0c0ae83545ac0317357bdc40412991a93544bd4dd96622cc0bf895177a219333"

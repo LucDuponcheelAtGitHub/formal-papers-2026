@@ -1,18 +1,20 @@
 # The Maximum Nonlinearity of 8-variable Balanced Boolean Functions is 116
 
-Lean 4 formalization of Yueying Lou, Youle Xu, and Qichun Wang, *"The Maximum Nonlinearity of 8-variable Balanced Boolean Functions is 116"* (`arXiv:2610.17897v1`), proved under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`).
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
+Lean 4 formalization of Yueying Lou, Youle Xu, and Qichun Wang, *"The Maximum Nonlinearity of 8-variable Balanced Boolean Functions is 116"* (`arXiv:2610.17897v2`), proved under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`).
 
 ## Formalization Notes
 
 Two minor background remarks in Section 2 ("Preliminaries") of
 `The_Maximum_Nonlinearity_of_8-variable_Balanced_Boolean_Functions_is_116N.tex`
-(`arXiv:2610.17897v1`) omit side conditions under their literal wording. Both are formalized with
+(`arXiv:2610.17897v2`) omit side conditions under their literal wording. Both are formalized with
 explicit counterexamples under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`)
 and repaired precisely; neither affects Section 3 or Theorem 1.
 
 ### 1. Algebraic degree bound for $2$-variable bent functions (`line 104`)
 
-- **Source location**: Section 2, line 104 (`arXiv:2610.17897v1`).
+- **Source location**: Section 2, line 104 (`arXiv:2610.17897v2`).
 - **Verbatim source text**:
   `"Clearly, bent function only exists for $n$ even, and its algebraic degree is at most $\\frac{n}{2}$"`
 - **Note**: Rothaus's algebraic degree bound $\deg(f) \le n / 2$ requires $n \ge 4$ (as noted in
@@ -30,7 +32,7 @@ and repaired precisely; neither affects Section 3 or Theorem 1.
 
 ### 2. Range of the Fourier–Hadamard transform of a real-valued function (`line 106`)
 
-- **Source location**: Section 2, line 106 (`arXiv:2610.17897v1`).
+- **Source location**: Section 2, line 106 (`arXiv:2610.17897v2`).
 - **Verbatim source text**:
   `"For a real function $f$ on $F_2^n$, the Fourier-Hadamard transform of $f$ is the integer-valued function over $\\mathbb{F}_{2}^n$ defined by $H_nf(\\omega)=\\sum_{x\\in \\mathbb{F}_{2}^n}f(x)(-1)^{\\omega \\cdot x}$."`
 - **Note**: For a general real-valued function $f : \mathbb{F}_2^n \to \mathbb{R}$, the sum
@@ -52,14 +54,14 @@ and repaired precisely; neither affects Section 3 or Theorem 1.
 - **Title**: *The Maximum Nonlinearity of 8-variable Balanced Boolean Functions is 116*
 - **Author(s)**: Yueying Lou, Youle Xu, Qichun Wang
 - **Copyright**: Copyright © 2026 Yueying Lou, Youle Xu, Qichun Wang (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2610.17897 (`arXiv:2610.17897v1`); arXiv cs.IT (2026)
+- **Source**: https://arxiv.org/abs/2610.17897 (`arXiv:2610.17897v2`); arXiv cs.IT (2026)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` is an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
 
 ## Scope & Summary
 
-This directory formalizes the results of `arXiv:2610.17897v1` under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`), proving Theorem 1 ($NLB_8 = 116$), all supporting lemmas and propositions, the covering radius corollary for $\mathrm{RM}(1, 8)$ in $0$-resilient functions, and the open problem statements of Section 4.
+This directory formalizes the results of `arXiv:2610.17897v2` under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`), proving Theorem 1 ($NLB_8 = 116$), all supporting lemmas and propositions, the covering radius corollary for $\mathrm{RM}(1, 8)$ in $0$-resilient functions, and the open problem statements of Section 4.
 
 Two minor background remarks in Section 2 (`line 104` and `line 106` of the source TeX) have side-condition omissions under their literal wording; both are formally refuted and amended in Lean and recorded in `## Formalization Notes` (`errata_andTwoZMod_bent_algDeg_two` and `errata_fourierHadamardReal_not_int_valued`). Neither affects Section 3 or Theorem 1.
 

@@ -2,7 +2,7 @@ module
 /- Source paper attribution (adapted work):
 Adapted (AI-generated Lean 4 formalization) from: Jiaqi Liao, "EKR Results for Cuspidal
 Representations of GL_2(q)" ("EKR Results for Some Cuspidal Representations"),
-arXiv:2610.38472 (v1), https://arxiv.org/abs/2610.38472. Original paper copyright (c) 2026
+arXiv:2610.38472 (v3), https://arxiv.org/abs/2610.38472. Original paper copyright (c) 2026
 Jiaqi Liao, licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided
 without warranties (see Section 5 of https://creativecommons.org/licenses/by/4.0/legalcode).
 Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
@@ -27,7 +27,7 @@ import TauCeti.NumberTheory.LegendreSymbol.AddCharacter
 
 This module formalizes the three intersecting subgroup families (`Lemmas \ref{K1}`, `\ref{K2}`,
 and `\ref{Borel}`) and the matching upper-bound proofs for Cases 1–3 (`Sections 4.1–4.3`) from
-`arXiv:2610.38472v1`:
+`arXiv:2610.38472v3`:
 
 1. **Subgroup `K₁` (`Lemma \ref{K1}`)**: `subgroupK1`, cardinality `|GL₂(q)| / ℓ`, and the
    `1`-intersecting proof when `2 ∤ ℓ` via `3 * o(z F*) ≤ q + 1`.
@@ -65,7 +65,7 @@ and `\ref{Borel}`) and the matching upper-bound proofs for Cases 1–3 (`Section
 
 ## Source correspondence
 
-Corresponds to `EKR06.tex` (`arXiv:2610.38472v1`):
+Corresponds to `EKR06.tex` (`arXiv:2610.38472v3`):
 * Section 3.2 (`Lemmas \ref{K1}`, `\ref{K2}`, `\ref{Borel}`, lines 289–332).
 * Sections 4.1–4.3 (`\label{case1}`–`\label{case3}`, lines 400–413).
 

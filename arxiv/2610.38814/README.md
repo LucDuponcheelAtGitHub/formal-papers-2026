@@ -1,10 +1,12 @@
 # Regional Accuracy of Physics-Informed Neural Networks (PINNs) for Recirculation in a Deep Lid-Driven Cavity
 
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Formalization in Lean 4 of the mathematical formulation, hard-constrained neural streamfunction--pressure representation, regional collocation and optimization protocol, spectral/$hp$ velocity-correction splitting, and regional evaluation framework from:
 
 - **Title**: *Regional accuracy of physics-informed neural networks (PINNs) for recirculation in a deep lid-driven cavity*
 - **Authors**: Ehsan Roohi and Christopher J. McDevitt
-- **Source Version**: `arXiv:2610.38814v1` ([https://arxiv.org/abs/2610.38814](https://arxiv.org/abs/2610.38814))
+- **Source Version**: `arXiv:2610.38814v2` ([https://arxiv.org/abs/2610.38814](https://arxiv.org/abs/2610.38814))
 
 ## Scope
 
@@ -32,7 +34,7 @@ This formalization is verified in **standard Lean axioms** (`propext`, `Classica
 
 ## Formalization Notes
 
-- **Manuscript Version**: This formalization targets `arXiv:2610.38814v1` matching the staged manuscript source (`main.tex`, Sections 1--7 and Appendices A--C; mathematical formulation and quantitative tables in Sections 2--5 and Appendices A--B).
+- **Manuscript Version**: This formalization targets `arXiv:2610.38814v2` matching the staged manuscript source (`main.tex`, Sections 1--7 and Appendices A--C; mathematical formulation and quantitative tables in Sections 2--5 and Appendices A--B).
 - **Quadrature Rate for RMS Depth Amplitudes**: For `C²` horizontal profiles on `[0, W]`, the composite-trapezoidal horizontal mean pressure `discreteHorizontalMeanP` and all three squared RMS amplitudes `A_u²`, `A_p²`, `A_ω²` converge at rate `O(h²)` (`h = W / n`); each square-root amplitude `A_u, A_p, A_ω` converges unconditionally as `n → ∞` (`Tendsto`) and achieves rate `O(h²)` whenever `0 < A(h)` (away from degenerate zero-amplitude cuts where the square root is not Lipschitz).
 - **General Cavity Aspect Ratio**: The lower-corner polar inclusion/exclusion theorems (`lowerLeftCornerMap_mem_interior`, `lowerRightCornerMap_mem_interior`, `lowerLeftCornerMap_upperCornerExcluded`, `lowerRightCornerMap_upperCornerExcluded`) and the regional evaluation masks (`inInteriorMask`, `inUpperLeftMask`, `inCommonFloorMask`, `inDetailedFloorMask`) are parameterized by general cavity width `W` and depth `D` (requiring `0.25 W < D` for open-cavity inclusion and `0.27 W ≤ D` for `0.02 W` upper-corner exclusion), with benchmark `W = 1, D = 5` specializations provided alongside the fixed-grid sample counts.
 
@@ -41,8 +43,8 @@ This formalization is verified in **standard Lean axioms** (`propext`, `Classica
 - **Title**: *Regional accuracy of physics-informed neural networks (PINNs) for recirculation in a deep lid-driven cavity*
 - **Authors**: Ehsan Roohi and Christopher J. McDevitt
 - **Copyright**: Copyright © 2026 Ehsan Roohi, Christopher J. McDevitt
-- **Source**: [https://arxiv.org/abs/2610.38814](https://arxiv.org/abs/2610.38814) (`arXiv:2610.38814v1`, submitted October 31, 2026; updated November 3, 2026)
+- **Source**: [https://arxiv.org/abs/2610.38814](https://arxiv.org/abs/2610.38814) (`arXiv:2610.38814v2`, submitted October 31, 2026; updated November 3, 2026)
 - **License**: Creative Commons Attribution 4.0 International (`CC BY 4.0`) — [https://creativecommons.org/licenses/by/4.0/](https://creativecommons.org/licenses/by/4.0/) (Legal Code: [https://creativecommons.org/licenses/by/4.0/legalcode](https://creativecommons.org/licenses/by/4.0/legalcode))
 - **Disclaimer of Warranties**: The source work and this adapted formalization are provided "as is" without warranties or representations of any kind, express or implied, as set forth in Section 5 of the Creative Commons Attribution 4.0 International Public License ([https://creativecommons.org/licenses/by/4.0/legalcode](https://creativecommons.org/licenses/by/4.0/legalcode)).
-- **Adaptation / Modification Notice**: The Lean 4 modules in `Papers/arxiv_2610_38814/`, together with this `README.md`, constitute an AI-generated Lean 4 formalization adapted from `arXiv:2610.38814v1`, translating and formalizing the paper's mathematical definitions, PDE identities, neural representation properties, discretization schemes, and evaluation metrics in Lean 4.
+- **Adaptation / Modification Notice**: The Lean 4 modules in `Papers/arxiv_2610_38814/`, together with this `README.md`, constitute an AI-generated Lean 4 formalization adapted from `arXiv:2610.38814v2`, translating and formalizing the paper's mathematical definitions, PDE identities, neural representation properties, discretization schemes, and evaluation metrics in Lean 4.
 - **Non-Endorsement Notice**: Neither Ehsan Roohi, Christopher J. McDevitt, nor their affiliated institutions sponsor, endorse, or approve this Lean 4 formalization.

@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Ronald Katende, "What Must Survive? Exact
-   Task-Information--State Frontiers Under Partial Task Revelation", arXiv:2609.21523 (v1),
+   Task-Information--State Frontiers Under Partial Task Revelation", arXiv:2609.21523 (v2),
    https://arxiv.org/abs/2609.21523. Original paper copyright (c) 2026 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -26,7 +26,7 @@ import Mathlib.Tactic.Linarith
 
 Proves unconditional polynomial-time verifiable $\mathrm{NP}$ membership (`InNP`) under the compact
 binary encoding `encodeBinaryTaskFrontier` for Corollary 2.5 (`cor:nphard`) of Katende
-(arXiv:2609.21523v1):
+(arXiv:2609.21523v2):
 
 - `exactTaskFrontierLanguage_inNP`: `InNP encodeBinaryTaskFrontier exactTaskFrontierLanguage`,
   verifying `assign` and cell-wise integer rank certificates $(\Delta_c, D_c, E_c)$ with
@@ -37,7 +37,7 @@ binary encoding `encodeBinaryTaskFrontier` for Corollary 2.5 (`cor:nphard`) of K
 
 ## Source correspondence
 
-- `main.tex` (arXiv:2609.21523v1): Corollary 2.5 (`cor:nphard`,
+- `main.tex` (arXiv:2609.21523v2): Corollary 2.5 (`cor:nphard`,
   L225–235).
 
 ## Formalization Notes

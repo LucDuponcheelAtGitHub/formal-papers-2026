@@ -20,7 +20,7 @@ import Mathlib.Algebra.Order.BigOperators.Ring.Finset
 
 This module formalizes Priority-Aware Sampling (PAS) and optimal variance-minimizing stratum
 allocation (`sec:pas`, `prop:neyman`, `eq:pas-allocation`, `app:linear-proofs`, and `alg:pas`)
-from `arXiv:2610.33262v1`:
+from `arXiv:2610.33262v2`:
 
 - **Exact-prediction conditional variance (`sec:pas`)**: reduction of `ipwObs_condVar_eq` when
   `predStratumError = 0` to `exactPredCondVar N γ π = N⁻² ∑_g γ_g² / π_g` with

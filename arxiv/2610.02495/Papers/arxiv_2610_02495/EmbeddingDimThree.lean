@@ -57,7 +57,7 @@ See `README.md#formalization-notes` Section 3 regarding the claim `E(e, d mod e)
 `E(e, d) ∪ {M - r * e | e * r < M} = E(M, e)` (`subtractiveEuclidSet_M_val_eq`) remains true.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2610_02495
 
@@ -66,49 +66,49 @@ namespace GenArithMonoid
 section EmbeddingDimensionThree
 
 /-- Relation lattice coefficient `c_2 = 2` for `k = 2`. -/
-def dim3C2 : ℕ := 2
+@[expose] def dim3C2 : ℕ := 2
 /-- Definitional unfolding of `GenArithMonoid.dim3C2`. -/
 theorem dim3C2_def : dim3C2 = 2 := rfl
 
 /-- Relation lattice off-diagonal entry `r_{23} = 1` for `k = 2`. -/
-def dim3R23 : ℕ := 1
+@[expose] def dim3R23 : ℕ := 1
 /-- Definitional unfolding of `GenArithMonoid.dim3R23`. -/
 theorem dim3R23_def : dim3R23 = 1 := rfl
 
 variable (M : GenArithMonoid)
 
 /-- Relation lattice coefficient `c_1 = d + h * ⌈a / 2⌉` for `k = 2`. -/
-def dim3C1 : ℕ := M.d + M.h * M.q
+@[expose] def dim3C1 : ℕ := M.d + M.h * M.q
 /-- Definitional unfolding of `GenArithMonoid.dim3C1`. -/
 theorem dim3C1_def : M.dim3C1 = M.d + M.h * M.q := rfl
 
 /-- Relation lattice coefficient `c_3 = ⌈a / 2⌉` for `k = 2`. -/
-def dim3C3 : ℕ := M.q
+@[expose] def dim3C3 : ℕ := M.q
 /-- Definitional unfolding of `GenArithMonoid.dim3C3`. -/
 theorem dim3C3_def : M.dim3C3 = M.q := rfl
 
 /-- Relation lattice off-diagonal entry `r_{12} = a % 2` for `k = 2`. -/
-def dim3R12 : ℕ := M.a % 2
+@[expose] def dim3R12 : ℕ := M.a % 2
 /-- Definitional unfolding of `GenArithMonoid.dim3R12`. -/
 theorem dim3R12_def : M.dim3R12 = M.a % 2 := rfl
 
 /-- Relation lattice off-diagonal entry `r_{13} = ⌊a / 2⌋` for `k = 2`. -/
-def dim3R13 : ℕ := M.a / 2
+@[expose] def dim3R13 : ℕ := M.a / 2
 /-- Definitional unfolding of `GenArithMonoid.dim3R13`. -/
 theorem dim3R13_def : M.dim3R13 = M.a / 2 := rfl
 
 /-- Relation lattice off-diagonal entry `r_{21} = h` for `k = 2`. -/
-def dim3R21 : ℕ := M.h
+@[expose] def dim3R21 : ℕ := M.h
 /-- Definitional unfolding of `GenArithMonoid.dim3R21`. -/
 theorem dim3R21_def : M.dim3R21 = M.h := rfl
 
 /-- Relation lattice off-diagonal entry `r_{31} = h * ⌊a / 2⌋ + d` for `k = 2`. -/
-def dim3R31 : ℕ := M.h * (M.a / 2) + M.d
+@[expose] def dim3R31 : ℕ := M.h * (M.a / 2) + M.d
 /-- Definitional unfolding of `GenArithMonoid.dim3R31`. -/
 theorem dim3R31_def : M.dim3R31 = M.h * (M.a / 2) + M.d := rfl
 
 /-- Relation lattice off-diagonal entry `r_{32} = a % 2` for `k = 2`. -/
-def dim3R32 : ℕ := M.a % 2
+@[expose] def dim3R32 : ℕ := M.a % 2
 /-- Definitional unfolding of `GenArithMonoid.dim3R32`. -/
 theorem dim3R32_def : M.dim3R32 = M.a % 2 := rfl
 
@@ -146,10 +146,10 @@ theorem dim3_syzygy_identities (hk : M.k = 2) :
 `δ₁ = c_1 - r_{12} - r_{13} = M`, `δ₂ = r_{21} + r_{23} - c_2 = e`, and
 `δ₃ = r_{31} + r_{32} - c_3` equals `M` when `M.a` is even and `M - e` when `M.a` is odd. -/
 theorem dim3_glm_invariants (hk : M.k = 2) :
-    M.dim3C1 - M.dim3R12 - M.dim3R13 = M.M_val ∧
+    M.dim3C1 - M.dim3R12 - M.dim3R13 = M.mVal ∧
       M.dim3R21 + dim3R23 - dim3C2 = M.e ∧
-      (Even M.a → M.dim3R31 + M.dim3R32 - M.dim3C3 = M.M_val) ∧
-      (Odd M.a → M.dim3R31 + M.dim3R32 - M.dim3C3 = M.M_val - M.e) := by
+      (Even M.a → M.dim3R31 + M.dim3R32 - M.dim3C3 = M.mVal) ∧
+      (Odd M.a → M.dim3R31 + M.dim3R32 - M.dim3C3 = M.mVal - M.e) := by
   have hq : M.q = M.a / 2 + M.a % 2 := M.dim3_q_eq hk
   have he : M.h = M.e + 1 := M.e_add_one.symm
   rw [dim3C1_def, dim3R12_def, dim3R13_def, dim3R21_def, dim3R23_def, dim3C2_def,
@@ -363,12 +363,12 @@ private lemma sub_mul_mem_subtractiveEuclidSet {e : ℕ} (he : 0 < e) :
     rw [show d - e * (s + 1) = (d - e) - e * s by rw [Nat.mul_add, mul_one]; omega]
     exact sub_mul_mem_subtractiveEuclidSet he (d - e) s hlt'
 
-/-- Decomposition of `Nat.subtractiveEuclidSet M.M_val M.e` into the Euclidean set
+/-- Decomposition of `Nat.subtractiveEuclidSet M.mVal M.e` into the Euclidean set
 `Nat.subtractiveEuclidSet M.e M.d` and the arithmetic progression `{M - e * r | e * r < M}`. -/
 theorem subtractiveEuclidSet_M_val_eq :
-    Nat.subtractiveEuclidSet M.M_val M.e =
+    Nat.subtractiveEuclidSet M.mVal M.e =
       Nat.subtractiveEuclidSet M.e M.d ∪
-        {δ : ℕ | ∃ r : ℕ, M.e * r < M.M_val ∧ δ = M.M_val - M.e * r} := by
+        {δ : ℕ | ∃ r : ℕ, M.e * r < M.mVal ∧ δ = M.mVal - M.e * r} := by
   rw [M.M_val_def, Nat.subtractiveEuclidSet_add_mul M.q M.e M.d M.d_pos M.e_pos,
     Nat.subtractiveEuclidSet_comm M.d M.e]
   ext δ; simp only [Set.mem_union, Set.mem_ofPred_eq]; constructor
@@ -393,15 +393,15 @@ theorem subtractiveEuclidSet_M_val_eq :
 
 /-- The subtractive Euclidean sets of `(M, M - e)` and `(M, e)` coincide. -/
 theorem dim3_odd_euclid_eq :
-    Nat.subtractiveEuclidSet M.M_val (M.M_val - M.e) =
-      Nat.subtractiveEuclidSet M.M_val M.e := by
+    Nat.subtractiveEuclidSet M.mVal (M.mVal - M.e) =
+      Nat.subtractiveEuclidSet M.mVal M.e := by
   have he_pos := M.e_pos; have hd_pos := M.d_pos
-  have h2e_lt : 2 * M.e < M.M_val := by
+  have h2e_lt : 2 * M.e < M.mVal := by
     rw [M.M_val_def]; have := Nat.mul_le_mul_right M.e M.two_le_q; omega
-  rw [Nat.subtractiveEuclidSet_step_left (by omega : 0 < M.M_val - M.e) (by omega),
-    Nat.subtractiveEuclidSet_step_left he_pos (by omega : M.e < M.M_val),
-    show M.M_val - (M.M_val - M.e) = M.e by omega,
-    Nat.subtractiveEuclidSet_comm (M.M_val - M.e) M.e]
+  rw [Nat.subtractiveEuclidSet_step_left (by omega : 0 < M.mVal - M.e) (by omega),
+    Nat.subtractiveEuclidSet_step_left he_pos (by omega : M.e < M.mVal),
+    show M.mVal - (M.mVal - M.e) = M.e by omega,
+    Nat.subtractiveEuclidSet_comm (M.mVal - M.e) M.e]
 
 end EmbeddingDimensionThree
 
@@ -412,9 +412,9 @@ section Dim3Witness
 /-- Arithmetic progression component `{393 - 142 * r | 142 * r < 393} = {109, 251, 393}` for
 `exDim3` (`a = 4, d = 109, k = 2, h = 143`). -/
 theorem exDim3_boundary_eq :
-    {δ : ℕ | ∃ r : ℕ, exDim3.e * r < exDim3.M_val ∧ δ = exDim3.M_val - exDim3.e * r} =
+    {δ : ℕ | ∃ r : ℕ, exDim3.e * r < exDim3.mVal ∧ δ = exDim3.mVal - exDim3.e * r} =
       {109, 251, 393} := by
-  rw [show exDim3.e = 142 from rfl, show exDim3.M_val = 393 from rfl]
+  rw [show exDim3.e = 142 from rfl, show exDim3.mVal = 393 from rfl]
   ext δ; simp only [Set.mem_ofPred_eq, Set.mem_insert_iff, Set.mem_singleton_iff]
   constructor
   · rintro ⟨r, hr, rfl⟩
@@ -454,10 +454,10 @@ private lemma subtractiveEuclidSet_142_109 :
     Set.mem_singleton_iff]
   omega
 
-/-- Full Euclidean evaluation `Nat.subtractiveEuclidSet exDim3.M_val exDim3.e =
+/-- Full Euclidean evaluation `Nat.subtractiveEuclidSet exDim3.mVal exDim3.e =
 {1, 2, 3, 4, 7, 10, 13, 23, 33, 43, 76, 109, 142, 251, 393}` for `exDim3`. -/
 theorem exDim3_deltaSet_eq :
-    Nat.subtractiveEuclidSet exDim3.M_val exDim3.e =
+    Nat.subtractiveEuclidSet exDim3.mVal exDim3.e =
       {1, 2, 3, 4, 7, 10, 13, 23, 33, 43, 76, 109, 142, 251, 393} := by
   rw [exDim3.subtractiveEuclidSet_M_val_eq, exDim3_boundary_eq,
     show exDim3.e = 142 from rfl, show exDim3.d = 109 from rfl, subtractiveEuclidSet_142_109]

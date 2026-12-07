@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Yinan Hu, Esteban G. Tabak, "Constrained
-   Density Estimation via Optimal Transport", arXiv:2601.06830 (v1),
+   Density Estimation via Optimal Transport", arXiv:2601.06830 (v2),
    https://arxiv.org/abs/2601.06830. Original paper copyright (c) 2026 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -17,7 +17,7 @@ import Mathlib.Topology.Order.Monotone
 # Multi-ReLU Constrained Optimal Transport and Global Dual Optimality
 
 Formalization of the multi-ReLU constrained optimal transport theory from
-*Constrained Density Estimation via Optimal Transport* (`arXiv:2601.06830v1`) on canonical
+*Constrained Density Estimation via Optimal Transport* (`arXiv:2601.06830v2`) on canonical
 `Mathlib` and `TauCeti` carriers under standard Lean axioms.
 
 ## Main declarations
@@ -44,7 +44,7 @@ Formalization of the multi-ReLU constrained optimal transport theory from
 
 ## Source correspondence
 
-* `Paper_Yinan.tex` (`arXiv:2601.06830v1`):
+* `Paper_Yinan.tex` (`arXiv:2601.06830v2`):
   * Section 3.3, `func:relu` (lines 360–370): `multiRelu`.
   * Section 3.3 and Appendix C, Proposition 3 (`prop:relu_K`, `opt:K_constraints_separation`,
     `eq:tau_final_solution_case1`, lines 395–451, 1092–1482):

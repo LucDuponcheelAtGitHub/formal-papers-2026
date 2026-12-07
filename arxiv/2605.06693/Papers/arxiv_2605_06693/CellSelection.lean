@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Irshadullah Khan, Bilal Khan, "A
    Quadratic-Form Representation of the Scalar Casimir Trace from Codimension-Three Riesz
-   Reduction", arXiv:2605.06693 (v1), https://arxiv.org/abs/2605.06693. Original paper copyright
+   Reduction", arXiv:2605.06693 (v2), https://arxiv.org/abs/2605.06693. Original paper copyright
    (c) 2026 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -21,7 +21,7 @@ import Mathlib.NumberTheory.LSeries.HurwitzZetaEven
 # Mixed-Cell Heat Trace Asymptotics and Cubical Minimization
 
 Formalization of Section 8.3 (`sec:mixed-cell-heat-trace`, `prop:heat-trace-cube-selection`) of
-`arXiv:2605.06693v1` (*A Quadratic-Form Representation of the Scalar Casimir Trace from
+`arXiv:2605.06693v2` (*A Quadratic-Form Representation of the Scalar Casimir Trace from
 Codimension-Three Riesz Reduction*):
 - Summability and product factorization of the mixed-cell heat trace
   $K_{\ell_1, \ell_2, a}(t) = \Theta_N(\ell_1; t) \Theta_N(\ell_2; t) \Theta_D(a; t)$.
@@ -45,7 +45,7 @@ Codimension-Three Riesz Reduction*):
 
 ## Source correspondence
 
-Corresponds to `brane_reisz_v18__1_.tex` (`arXiv:2605.06693v1`):
+Corresponds to `brane_reisz_v18__1_.tex` (`arXiv:2605.06693v2`):
 - Section 8.3: `prop:heat-trace-cube-selection`
   (mixed-cell Neumann/Dirichlet heat-trace expansion and lateral coefficient).
 

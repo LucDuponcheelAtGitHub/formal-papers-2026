@@ -20,12 +20,12 @@ public import TauCeti.Algebra.Lie.Free.Grading
 
 Formalizes free nilpotent Lie algebras `FreeNilpotentLie k V c`, pronilpotent `k`-Lie algebras
 `IsPronilpotentLieAlg k 𝔲`, the completed free Lie algebra `CompletedFreeLie k E`
-(`\widehat{\mathbb L}(E)`), its universal property (`\ref{lem:universal}`), the prounipotent BCH
-group `ProunipotentExp k 𝔲` in characteristic zero, projective lifting (`\ref{prop:projective}`),
-and finite coproducts on Cartesian power spaces (`\eqref{eq:partition}`).
+(`\widehat{\mathbb L}(E)`), its universal property (Lemma 2.2), the prounipotent BCH
+group `ProunipotentExp k 𝔲` in characteristic zero, projective lifting (Proposition 2.3),
+and finite coproducts on Cartesian power spaces (Equation (1)).
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2609_21513
 
@@ -36,6 +36,7 @@ universe u v w
 section FreeNilpotent
 
 /-- Descend an `R`-Lie homomorphism `f : L →ₗ⁅R⁆ L'` vanishing on `I` to `L ⧸ I →ₗ⁅R⁆ L'`. -/
+@[expose]
 def lieIdealLift {R L L' : Type*} [CommRing R] [LieRing L] [LieAlgebra R L]
     [LieRing L'] [LieAlgebra R L'] (I : LieIdeal R L) (f : L →ₗ⁅R⁆ L')
     (hf : ∀ x ∈ I, f x = 0) : (L ⧸ I) →ₗ⁅R⁆ L' :=
@@ -43,12 +44,14 @@ def lieIdealLift {R L L' : Type*} [CommRing R] [LieRing L] [LieAlgebra R L]
     map_lie' := @fun x y ↦ Quotient.inductionOn₂' x y fun a b ↦ f.map_lie (x := a) (y := b) }
 
 /-- Map `L ⧸ I` to `L' ⧸ J` along `f : L →ₗ⁅R⁆ L'` when `I ≤ J.comap f`. -/
+@[expose]
 def lieIdealMapQ {R L L' : Type*} [CommRing R] [LieRing L] [LieAlgebra R L]
     [LieRing L'] [LieAlgebra R L'] (I : LieIdeal R L) (J : LieIdeal R L') (f : L →ₗ⁅R⁆ L')
     (hf : I ≤ J.comap f) : (L ⧸ I) →ₗ⁅R⁆ (L' ⧸ J) :=
   lieIdealLift I (J.mkQ.comp f) fun _ hx ↦ (LieIdeal.mkQ_eq_zero J).mpr (hf hx)
 
 /-- Lie ideal in `FreeLieAlgebra k V` enforcing `k`-linearity of generators from `V`. -/
+@[expose]
 def freeLieLinearIdeal (k : Type u) [CommRing k] (V : Type v) [AddCommGroup V] [Module k V] :
     LieIdeal k (FreeLieAlgebra k V) :=
   LieSubmodule.lieSpan k (FreeLieAlgebra k V)
@@ -65,12 +68,14 @@ namespace FreeVectLie
 variable (k : Type u) [CommRing k] (V : Type v) [AddCommGroup V] [Module k V]
 
 /-- Canonical `k`-linear inclusion `V →ₗ[k] FreeVectLie k V`. -/
+@[expose]
 def of : V →ₗ[k] FreeVectLie k V where
   toFun v := LieSubmodule.Quotient.mk (FreeLieAlgebra.of k v)
   map_add' x y := (Submodule.Quotient.eq _).mpr (LieSubmodule.subset_lieSpan (Or.inl ⟨x, y, rfl⟩))
   map_smul' r x := (Submodule.Quotient.eq _).mpr (LieSubmodule.subset_lieSpan (Or.inr ⟨r, x, rfl⟩))
 
 /-- Universal extension of `a : V →ₗ[k] L` to `FreeVectLie k V →ₗ⁅k⁆ L`. -/
+@[expose]
 def lift {L : Type*} [LieRing L] [LieAlgebra k L] (a : V →ₗ[k] L) : FreeVectLie k V →ₗ⁅k⁆ L :=
   lieIdealLift (freeLieLinearIdeal k V) (FreeLieAlgebra.lift k a) fun z hz ↦ by
     change z ∈ (FreeLieAlgebra.lift k a).ker
@@ -92,6 +97,7 @@ theorem hom_ext {L : Type*} [LieRing L] [LieAlgebra k L] {f g : FreeVectLie k V 
   exact DFunLike.congr_fun hcomp x
 
 /-- Functorial action of `FreeVectLie` on `f : V →ₗ[k] W`. -/
+@[expose]
 def map {W : Type*} [AddCommGroup W] [Module k W] (f : V →ₗ[k] W) :
     FreeVectLie k V →ₗ⁅k⁆ FreeVectLie k W := lift k V ((of k W).comp f)
 
@@ -129,6 +135,7 @@ namespace FreeNilpotentLie
 variable (k : Type u) [Field k] (V : Type v) [AddCommGroup V] [Module k V]
 
 /-- Canonical `k`-linear inclusion `V →ₗ[k] FreeNilpotentLie k V c`. -/
+@[expose]
 def of (c : ℕ) : V →ₗ[k] FreeNilpotentLie k V c :=
   (LieModule.lowerCentralSeries k (FreeVectLie k V) (FreeVectLie k V) c).mkQ.comp
     (FreeVectLie.of k V)
@@ -143,6 +150,7 @@ instance instIsNilpotent (c : ℕ) : LieRing.IsNilpotent (FreeNilpotentLie k V c
   (LieModule.isNilpotent_iff k _ _).mpr ⟨c, lowerCentralSeries_eq_bot k V c⟩
 
 /-- Universal extension of `a : V →ₗ[k] L` into `L` with `lowerCentralSeries k L L c = ⊥`. -/
+@[expose]
 def lift {L : Type*} [LieRing L] [LieAlgebra k L] {c : ℕ} (a : V →ₗ[k] L)
     (hc : LieModule.lowerCentralSeries k L L c = ⊥) : FreeNilpotentLie k V c →ₗ⁅k⁆ L :=
   lieIdealLift _ (FreeVectLie.lift k V a) fun z hz ↦ by
@@ -156,6 +164,7 @@ theorem lift_of {L : Type*} [LieRing L] [LieAlgebra k L] {c : ℕ} (a : V →ₗ
     lift k V a hc (of k V c v) = a v := FreeVectLie.lift_of k V a v
 
 /-- Quotient transition map `FreeNilpotentLie k V c' →ₗ⁅k⁆ FreeNilpotentLie k V c` for `c ≤ c'`. -/
+@[expose]
 def proj {c c' : ℕ} (h : c ≤ c') : FreeNilpotentLie k V c' →ₗ⁅k⁆ FreeNilpotentLie k V c :=
   lieIdealMapQ _ _ LieHom.id fun _ hz ↦
     LieModule.antitone_lowerCentralSeries k (FreeVectLie k V) (FreeVectLie k V) h hz
@@ -165,6 +174,7 @@ theorem proj_of {c c' : ℕ} (h : c ≤ c') (v : V) :
     proj k V h (of k V c' v) = of k V c v := rfl
 
 /-- Functorial action `FreeNilpotentLie k V c →ₗ⁅k⁆ FreeNilpotentLie k W c` of `f : V →ₗ[k] W`. -/
+@[expose]
 def map {W : Type*} [AddCommGroup W] [Module k W] (f : V →ₗ[k] W) (c : ℕ) :
     FreeNilpotentLie k V c →ₗ⁅k⁆ FreeNilpotentLie k W c :=
   lieIdealMapQ _ _ (FreeVectLie.map k V f) fun _ hz ↦
@@ -319,6 +329,7 @@ theorem OpenNilpotentIdeal.ext {k : Type u} [Field k] {𝔲 : Type w}
   cases J₁; cases J₂; cases h; rfl
 
 /-- Transition Lie homomorphism `(𝔲 ⧸ J₁) →ₗ⁅k⁆ (𝔲 ⧸ J₂)` for `J₁ ≤ J₂`. -/
+@[expose]
 def OpenNilpotentIdeal.transition {k : Type u} [Field k] {𝔲 : Type w}
     [LieRing 𝔲] [LieAlgebra k 𝔲] [TopologicalSpace 𝔲]
     {J₁ J₂ : OpenNilpotentIdeal k 𝔲} (h : J₁.ideal ≤ J₂.ideal) :
@@ -326,6 +337,7 @@ def OpenNilpotentIdeal.transition {k : Type u} [Field k] {𝔲 : Type w}
 
 /-- Inverse limit `\varprojlim_J \mathfrak u / J` over open finite-dimensional nilpotent
 ideals `J`. -/
+@[expose]
 def PronilpotentLimit (k : Type u) [Field k] (𝔲 : Type w)
     [LieRing 𝔲] [LieAlgebra k 𝔲] [TopologicalSpace 𝔲] : Type w :=
   { x : ∀ J : OpenNilpotentIdeal k 𝔲, 𝔲 ⧸ J.ideal //
@@ -378,6 +390,7 @@ instance instTopologicalSpacePronilpotentLimit : TopologicalSpace (PronilpotentL
 end PronilpotentLimitInstances
 
 /-- Canonical `k`-Lie algebra homomorphism `𝔲 →ₗ⁅k⁆ PronilpotentLimit k 𝔲`. -/
+@[expose]
 def toPronilpotentLimit (k : Type u) [Field k] (𝔲 : Type w)
     [LieRing 𝔲] [LieAlgebra k 𝔲] [TopologicalSpace 𝔲] : 𝔲 →ₗ⁅k⁆ PronilpotentLimit k 𝔲 where
   toFun x := ⟨fun _ ↦ LieSubmodule.Quotient.mk x, fun _ _ _ ↦ rfl⟩
@@ -405,6 +418,7 @@ private lemma continuous_toPronilpotentLimit (k : Type u) [Field k] (𝔲 : Type
   exact fun J ↦ continuous_submodule_mkQ_of_isOpen (W := J.ideal.toSubmodule) J.isOpen
 
 /-- Pronilpotent topological `k`-Lie algebras over discrete `k`. -/
+@[expose]
 def IsPronilpotentLieAlg (k : Type u) [Field k] (𝔲 : Type w)
     [LieRing 𝔲] [LieAlgebra k 𝔲] [TopologicalSpace 𝔲] : Prop :=
   IsTopologicalAddGroup 𝔲 ∧ ContinuousConstSMul k 𝔲 ∧ T2Space 𝔲 ∧
@@ -416,12 +430,14 @@ namespace IsPronilpotentLieAlg
 variable {k : Type u} [Field k] {𝔲 : Type w} [LieRing 𝔲] [LieAlgebra k 𝔲] [TopologicalSpace 𝔲]
 
 /-- Canonical topological `k`-Lie algebra isomorphism `𝔲 ≃ₗ⁅k⁆ PronilpotentLimit k 𝔲`. -/
+@[expose]
 def toLimitLieEquiv (h𝔲 : IsPronilpotentLieAlg k 𝔲) : 𝔲 ≃ₗ⁅k⁆ PronilpotentLimit k 𝔲 :=
   { toPronilpotentLimit k 𝔲 with
     invFun := h𝔲.2.2.2.2.homeomorph.symm, left_inv := h𝔲.2.2.2.2.homeomorph.left_inv,
     right_inv := h𝔲.2.2.2.2.homeomorph.right_inv }
 
 /-- Canonical homeomorphism `𝔲 ≃ₜ PronilpotentLimit k 𝔲`. -/
+@[expose]
 def toLimitHomeomorph (h𝔲 : IsPronilpotentLieAlg k 𝔲) : 𝔲 ≃ₜ PronilpotentLimit k 𝔲 :=
   h𝔲.2.2.2.2.homeomorph
 
@@ -527,6 +543,7 @@ abbrev FreeLieFactor (k : Type u) [Field k] (E : Type v)
   FreeNilpotentLie k (E ⧸ i.W.subspace) i.c
 
 /-- Transition Lie homomorphism `FreeLieFactor k E i' →ₗ⁅k⁆ FreeLieFactor k E i`. -/
+@[expose]
 def FreeLieStage.transition {k : Type u} [Field k] {E : Type v}
     [AddCommGroup E] [Module k E] [TopologicalSpace E]
     {i' i : FreeLieStage k E} (hW : i'.W.subspace ≤ i.W.subspace) (hc : i.c ≤ i'.c) :
@@ -548,6 +565,7 @@ theorem FreeLieStage.transition_of {k : Type u} [Field k] {E : Type v}
 
 /-- The completed free Lie algebra
 `\widehat{\mathbb L}(E) = \varprojlim_{W,c} \mathbb L(E/W) / \gamma_{c+1}\mathbb L(E/W)`. -/
+@[expose]
 def CompletedFreeLie (k : Type u) [Field k] (E : Type v)
     [AddCommGroup E] [Module k E] [TopologicalSpace E] : Type max u v :=
   { x : ∀ i : FreeLieStage k E, FreeLieFactor k E i //
@@ -605,6 +623,7 @@ namespace CompletedFreeLie
 variable (k : Type u) [Field k] (E : Type v) [AddCommGroup E] [Module k E] [TopologicalSpace E]
 
 /-- Coordinate projection `CompletedFreeLie k E →ₗ⁅k⁆ FreeLieFactor k E i`. -/
+@[expose]
 def proj (i : FreeLieStage k E) : CompletedFreeLie k E →ₗ⁅k⁆ FreeLieFactor k E i where
   toFun x := x.1 i
   map_add' _ _ := rfl
@@ -617,6 +636,7 @@ lemma continuous_proj (i : FreeLieStage k E) :
   exact (continuous_apply i).comp continuous_induced_dom
 
 /-- Canonical `k`-linear inclusion `of : E →ₗ[k] CompletedFreeLie k E`. -/
+@[expose]
 def of : E →ₗ[k] CompletedFreeLie k E where
   toFun x := ⟨fun i ↦ FreeNilpotentLie.of k (E ⧸ i.W.subspace) i.c (i.W.subspace.mkQ x),
     fun _ _ hW hc ↦ FreeLieStage.transition_of hW hc x⟩
@@ -859,7 +879,7 @@ section UniversalAndFunctoriality
 
 variable {k E} {𝔲 : Type w} [LieRing 𝔲] [LieAlgebra k 𝔲] [TopologicalSpace 𝔲]
 
-/-- **Universal property of `\widehat{\mathbb L}(E)` (`\ref{lem:universal}`).** -/
+/-- **Universal property of `\widehat{\mathbb L}(E)` (Lemma 2.2).** -/
 theorem existsUnique_lift (h𝔲 : IsPronilpotentLieAlg k 𝔲) (a : E →ₗ[k] 𝔲) (ha : Continuous a) :
     ∃! Φ : CompletedFreeLie k E →ₗ⁅k⁆ 𝔲,
       Continuous Φ ∧ ∀ x : E, Φ (of k E x) = a x := by
@@ -922,6 +942,7 @@ theorem existsUnique_lift (h𝔲 : IsPronilpotentLieAlg k 𝔲) (a : E →ₗ[k]
     fun x ↦ (hΨof x).trans (hΦ_of x).symm
 
 /-- Universal continuous Lie extension `CompletedFreeLie k E →ₗ⁅k⁆ 𝔲` of `a : E →ₗ[k] 𝔲`. -/
+@[expose]
 def lift (h𝔲 : IsPronilpotentLieAlg k 𝔲) (a : E →ₗ[k] 𝔲) (ha : Continuous a) :
     CompletedFreeLie k E →ₗ⁅k⁆ 𝔲 := (existsUnique_lift h𝔲 a ha).choose
 
@@ -933,6 +954,7 @@ theorem lift_of (h𝔲 : IsPronilpotentLieAlg k 𝔲) (a : E →ₗ[k] 𝔲) (ha
     lift h𝔲 a ha (of k E x) = a x := (existsUnique_lift h𝔲 a ha).choose_spec.1.2 x
 
 /-- Functorial action `CompletedFreeLie k E →ₗ⁅k⁆ CompletedFreeLie k F` of `T : E →ₗ[k] F`. -/
+@[expose]
 def map {F : Type w} [AddCommGroup F] [Module k F]
     [TopologicalSpace F] [IsTopologicalAddGroup F] (T : E →ₗ[k] F) (hT : Continuous T) :
     CompletedFreeLie k E →ₗ⁅k⁆ CompletedFreeLie k F :=
@@ -963,7 +985,7 @@ end CompletedFreeLieSection
 section ProunipotentAndProjective
 
 /-- Canonical `ℚ`-module structure on `𝔲 ⧸ I` compatible with `LieQuotientLieRing`. -/
-@[instance_reducible]
+@[expose, instance_reducible]
 def ratModuleOfLieIdeal {k : Type u} [Field k] [CharZero k] {𝔲 : Type w}
     [LieRing 𝔲] [LieAlgebra k 𝔲] (I : LieIdeal k 𝔲) : Module ℚ (𝔲 ⧸ I) :=
   let _ : LieRing (𝔲 ⧸ I) := LieSubmodule.Quotient.lieQuotientLieRing I
@@ -983,7 +1005,7 @@ def ratModuleOfLieIdeal {k : Type u} [Field k] [CharZero k] {𝔲 : Type w}
     zero_smul := fun x ↦ show (algebraMap ℚ k 0) • x = 0 by rw [map_zero, zero_smul] }
 
 /-- Canonical BCH group structure on `TauCeti.NilpotentBCHGroup (𝔲 ⧸ I)`. -/
-@[instance_reducible]
+@[expose, instance_reducible]
 def bchGroupOfLieIdeal {k : Type u} [Field k] [CharZero k] {𝔲 : Type w}
     [LieRing 𝔲] [LieAlgebra k 𝔲] (I : LieIdeal k 𝔲)
     (hnil : LieRing.IsNilpotent (𝔲 ⧸ I)) : Group (TauCeti.NilpotentBCHGroup (𝔲 ⧸ I)) :=
@@ -996,6 +1018,7 @@ abbrev NilpotentQuotBCH {k : Type u} [Field k] {𝔲 : Type w}
   TauCeti.NilpotentBCHGroup (𝔲 ⧸ J.ideal)
 
 /-- Transition group homomorphism `NilpotentQuotBCH J →* NilpotentQuotBCH K`. -/
+@[expose]
 def nilpotentQuotBCHMap {k : Type u} [Field k] [CharZero k] {𝔲 𝔳 : Type*}
     [LieRing 𝔲] [LieAlgebra k 𝔲] [TopologicalSpace 𝔲]
     [LieRing 𝔳] [LieAlgebra k 𝔳] [TopologicalSpace 𝔳]
@@ -1032,6 +1055,7 @@ theorem log_nilpotentQuotBCHMap {k : Type u} [Field k] [CharZero k] {𝔲 𝔳 :
 
 /-- The prounipotent group `\exp(\mathfrak u) = \varprojlim_J \mathrm{Exp}(\mathfrak u / J)` over
 a field `k` of characteristic zero. -/
+@[expose]
 def ProunipotentExp (k : Type u) [Field k] [CharZero k] (𝔲 : Type w)
     [LieRing 𝔲] [LieAlgebra k 𝔲] [TopologicalSpace 𝔲] : Type w :=
   { g : ∀ J : OpenNilpotentIdeal k 𝔲, TauCeti.NilpotentBCHGroup (𝔲 ⧸ J.ideal) //
@@ -1065,6 +1089,7 @@ variable (k : Type u) [Field k] [CharZero k] (𝔲 : Type w)
   [LieRing 𝔲] [LieAlgebra k 𝔲] [TopologicalSpace 𝔲]
 
 /-- Canonical homeomorphism `expEquiv : 𝔲 ≃ₜ ProunipotentExp k 𝔲`. -/
+@[expose]
 def expEquiv (h𝔲 : IsPronilpotentLieAlg k 𝔲) : 𝔲 ≃ₜ ProunipotentExp k 𝔲 := by
   let _ : ∀ J : OpenNilpotentIdeal k 𝔲,
       Group (TauCeti.NilpotentBCHGroup (𝔲 ⧸ J.ideal)) :=
@@ -1093,14 +1118,17 @@ def expEquiv (h𝔲 : IsPronilpotentLieAlg k 𝔲) : 𝔲 ≃ₜ ProunipotentExp
                 ∀ J : OpenNilpotentIdeal k 𝔲, TauCeti.NilpotentBCHGroup (𝔲 ⧸ J.ideal))))) }
 
 /-- Exponential map `exp : 𝔲 → ProunipotentExp k 𝔲`. -/
+@[expose]
 def exp (h𝔲 : IsPronilpotentLieAlg k 𝔲) (x : 𝔲) : ProunipotentExp k 𝔲 := expEquiv k 𝔲 h𝔲 x
 
 /-- Logarithm map `log : ProunipotentExp k 𝔲 → 𝔲`. -/
+@[expose]
 def log (h𝔲 : IsPronilpotentLieAlg k 𝔲) (g : ProunipotentExp k 𝔲) : 𝔲 := (expEquiv k 𝔲 h𝔲).symm g
 
 variable {k 𝔲}
 
 /-- Pullback of an open nilpotent ideal along a continuous Lie homomorphism. -/
+@[expose]
 def pullbackIdeal {𝔳 : Type*} [LieRing 𝔳] [LieAlgebra k 𝔳] [TopologicalSpace 𝔳]
     (f : 𝔲 →ₗ⁅k⁆ 𝔳) (hf : Continuous f) (K : OpenNilpotentIdeal k 𝔳) :
     OpenNilpotentIdeal k 𝔲 where
@@ -1128,6 +1156,7 @@ def pullbackIdeal {𝔳 : Type*} [LieRing 𝔳] [LieAlgebra k 𝔳] [Topological
             rw [Submodule.Quotient.mk_sub, sub_eq_zero]; exact hq)
 
 /-- Functorial group homomorphism `ProunipotentExp k 𝔲 →* ProunipotentExp k 𝔳`. -/
+@[expose]
 def map {𝔳 : Type*} [LieRing 𝔳] [LieAlgebra k 𝔳] [TopologicalSpace 𝔳]
     (f : 𝔲 →ₗ⁅k⁆ 𝔳) (hf : Continuous f) : ProunipotentExp k 𝔲 →* ProunipotentExp k 𝔳 := by
   let _ : ∀ J : OpenNilpotentIdeal k 𝔲,
@@ -1209,7 +1238,7 @@ private theorem linearSectionOfSurjective {k : Type u} [Field k]
   rw [← algDualMap_ctsDualMap_evalToBidual k q hq (s w), h1]
   ext ψ; exact congrArg (evalToBidual k W w) (LinearMap.congr_fun hr ψ)
 
-/-- **Projective lifting (`\ref{prop:projective}`, Lie algebra case).** -/
+/-- **Projective lifting (Proposition 2.3, Lie algebra case).** -/
 theorem CompletedFreeLie.exists_lift_of_surjective {k : Type u} [Field k]
     {E : Type v} [AddCommGroup E] [Module k E] [TopologicalSpace E] [IsTopologicalAddGroup E]
     {𝔲 : Type w} [LieRing 𝔲] [LieAlgebra k 𝔲] [TopologicalSpace 𝔲] (h𝔲 : IsPronilpotentLieAlg k 𝔲)
@@ -1231,7 +1260,7 @@ theorem CompletedFreeLie.exists_lift_of_surjective {k : Type u} [Field k]
   rw [LieHom.comp_apply, CompletedFreeLie.lift_of]
   exact hs_sec (f (CompletedFreeLie.of k E x))
 
-/-- **Projective lifting (`\ref{prop:projective}`, prounipotent group case).** -/
+/-- **Projective lifting (Proposition 2.3, prounipotent group case).** -/
 theorem ProunipotentExp.exists_lift_of_surjective {k : Type u} [Field k] [CharZero k]
     {E : Type v} [AddCommGroup E] [Module k E] [TopologicalSpace E] [IsTopologicalAddGroup E]
     {𝔲 : Type w} [LieRing 𝔲] [LieAlgebra k 𝔲] [TopologicalSpace 𝔲] (h𝔲 : IsPronilpotentLieAlg k 𝔲)
@@ -1274,7 +1303,7 @@ section Coproducts
 variable (k : Type u) [Field k]
 
 /-- Finite indexed coproduct of `CompletedFreeLie k (S j → k)` (`[Finite ι]`) in pronilpotent
-`k`-Lie algebras (`\eqref{eq:partition}`). -/
+`k`-Lie algebras (Equation (1)). -/
 theorem CompletedFreeLie.existsUnique_sigma {ι : Type*} [Finite ι] {S : ι → Type v}
     {𝔲 : Type w} [LieRing 𝔲] [LieAlgebra k 𝔲] [TopologicalSpace 𝔲]
     (h𝔲 : IsPronilpotentLieAlg k 𝔲) :
@@ -1357,7 +1386,7 @@ theorem CompletedFreeLie.existsUnique_sigma {ι : Type*} [Finite ι] {S : ι →
         (CompletedFreeLie.lift_of h𝔲 a ha x).symm
 
 /-- Binary coproduct of `CompletedFreeLie k (S₁ → k)` and `CompletedFreeLie k (S₂ → k)` in
-pronilpotent `k`-Lie algebras (`\eqref{eq:partition}`). -/
+pronilpotent `k`-Lie algebras (Equation (1)). -/
 theorem CompletedFreeLie.existsUnique_coprod {S₁ S₂ : Type v}
     {𝔲 : Type w} [LieRing 𝔲] [LieAlgebra k 𝔲] [TopologicalSpace 𝔲]
     (h𝔲 : IsPronilpotentLieAlg k 𝔲) :

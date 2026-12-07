@@ -72,13 +72,13 @@ Interacting Particle System Method for the estimation of Failure Probabilities*
 ## Source correspondence
 
 - `article_arx.tex` (`arXiv:2608.27275v1`):
-  - Section 4.4 (, , lines 762--802):
+  - Section 4.4 (Assumption 18, Lemma 19, lines 762--802):
     `HasTwoSidedThresholdRegularity`,
     `exists_condSurvival_lower_bound_of_twoSided`,
     `subsetCondResampleKernel`,
     `minorized_subsetAcceptRejectKernel_subsetCondResampleKernel`,
     `subsetAcceptRejectKernel_subsetCondResampleKernel_pos`.
-  - Section 5 (, lines 881--886):
+  - Section 5 (lines 881--886):
     `not_minorized_subsetAcceptRejectKernel_of_noAtoms`,
     `symmetricUnitInterval_atomless_acceptReject_not_minorized`.
   - Section 5.1 (lines 887--910 and 1008--1033):
@@ -96,24 +96,23 @@ Interacting Particle System Method for the estimation of Failure Probabilities*
 ## Formalization Notes
 
 - **Atomless accept–reject proposals versus pairwise Doeblin minorization in Section 5
-  (`arXiv:2608.27275v1`, lines 881--886; cf.  and )**: Section 5
+  (`arXiv:2608.27275v1`, lines 881--886; cf. Eq. (25) and Assumption 18)**: Section 5
   chooses each auxiliary proposal $\widetilde{M}_\ell(x, \mathrm{d}y)$ on $\mathcal{P} = [-1, 1]^s$
   as a reflected Gaussian distribution whose Lebesgue density is bounded positively from below and
-  above, and remarks that the hypotheses of Lemma 19 (, which assumes
-  ) are therefore satisfied. While positive upper and lower density bounds minorize
-  the unconstrained proposal $\widetilde{M}_\ell$, the subset accept–reject kernel $M_\ell$ in
-   retains the on-site rejection atom
-  $\widetilde{M}_\ell(x, \mathcal{A}_{\ell - 1}^c)\,\delta_x$. Whenever $\widetilde{M}_\ell$ is
-  atomless ($\widetilde{M}_\ell(x, \{y\}) = 0$) and has positive rejection probability
-  $\widetilde{M}_\ell(y, \mathcal{A}_{\ell - 1}^c) > 0$, evaluating on $B = \{y\}$ for any distinct
-  $x \ne y$ in $\mathcal{A}_{\ell - 1}$ gives $M_\ell(x, \{y\}) = 0$ whereas
+  above, and remarks that the hypotheses of Lemma 19 (via Assumption 18) are therefore satisfied.
+  While positive upper and lower density bounds minorize the unconstrained proposal
+  $\widetilde{M}_\ell$, the subset accept–reject kernel $M_\ell$ in Eq. (25) retains the on-site
+  rejection atom $\widetilde{M}_\ell(x, \mathcal{A}_{\ell - 1}^c)\,\delta_x$. Whenever
+  $\widetilde{M}_\ell$ is atomless ($\widetilde{M}_\ell(x, \{y\}) = 0$) and has positive rejection
+  probability $\widetilde{M}_\ell(y, \mathcal{A}_{\ell - 1}^c) > 0$, evaluating on $B = \{y\}$
+  for any distinct $x \ne y$ in $\mathcal{A}_{\ell - 1}$ gives $M_\ell(x, \{y\}) = 0$ whereas
   $M_\ell(y, \{y\}) \ge \widetilde{M}_\ell(y, \mathcal{A}_{\ell - 1}^c) > 0$, precluding
   $M_\ell(x, B) \ge c\,M_\ell(y, B)$ for every $c > 0$
   (`not_minorized_subsetAcceptRejectKernel_of_noAtoms`, specialized to $[-1, 1]$
   in `symmetricUnitInterval_atomless_acceptReject_not_minorized`). Using a
   subset-supported $\mu$-reversible proposal with zero rejection on $\mathcal{A}_{\ell - 1}$, such
-  as `subsetCondResampleKernel`, satisfies both  invariance and
-   simultaneously
+  as `subsetCondResampleKernel`, satisfies both Eq. (25) invariance and Assumption 18 pairwise
+  Doeblin minorization simultaneously
   (`minorized_subsetAcceptRejectKernel_subsetCondResampleKernel`).
 - **Essential-supremum norm of the radial benchmark perturbation $h_\ell$ in Section 5.1
   (`arXiv:2608.27275v1`, lines 895--902)**: Section 5.1 asserts
@@ -130,7 +129,7 @@ Interacting Particle System Method for the estimation of Failure Probabilities*
   intact.
 -/
 
-@[expose] public section
+public section
 
 open Filter MeasureTheory Set
 open scoped ENNReal ProbabilityTheory Topology
@@ -175,9 +174,10 @@ lemma hasTwoSidedThresholdRegularity_def (μ : Measure P) (G : P → ℝ) (ε₀
     HasTwoSidedThresholdRegularity μ G ε₀ CG =
       (HasThresholdRegularity μ G ε₀ CG ∧
         ∃ creg > 0, ∀ ε : ℝ, 0 < ε → ε < ε₀ →
-          creg * ε ≤ μ.real {y : P | G y ∈ Set.Ioo (-ε) ε}) := rfl
+          creg * ε ≤ μ.real {y : P | G y ∈ Set.Ioo (-ε) ε}) := by
+  rfl
 
-@[simp, grind =]
+@[grind =]
 lemma hasTwoSidedThresholdRegularity_iff {μ : Measure P} {G : P → ℝ} {ε₀ CG : ℝ} :
     HasTwoSidedThresholdRegularity μ G ε₀ CG ↔
       HasThresholdRegularity μ G ε₀ CG ∧
@@ -402,7 +402,7 @@ lemma subsetCondResampleKernel_def (μ : Measure P) (S : Set P) :
         (fun hS ↦
           let _ : DecidablePred (· ∈ S) := Classical.decPred _
           Kernel.piecewise hS (Kernel.const P (μ[|S])) Kernel.id)
-        (fun _ ↦ 0) := rfl
+        (fun _ ↦ 0) := by rfl
 
 /-- Inside a measurable subset $S$, `subsetCondResampleKernel μ S x` evaluates to $\mu[|S]$. -/
 @[simp]
@@ -553,7 +553,8 @@ noncomputable def unitSquareMeasure : Measure UnitSquareParam :=
   symmetricUnitIntervalMeasure.prod symmetricUnitIntervalMeasure
 
 lemma unitSquareMeasure_def :
-    unitSquareMeasure = symmetricUnitIntervalMeasure.prod symmetricUnitIntervalMeasure := rfl
+    unitSquareMeasure = symmetricUnitIntervalMeasure.prod symmetricUnitIntervalMeasure := by
+  rfl
 
 /-- `unitSquareMeasure` is a probability measure on `UnitSquareParam`. -/
 instance instIsProbabilityMeasureUnitSquareMeasure : IsProbabilityMeasure unitSquareMeasure := by
@@ -564,9 +565,11 @@ noncomputable def radialBenchmarkQoI (y : UnitSquareParam) : ℝ :=
   ((y.1 : ℝ) ^ 2 + (y.2 : ℝ) ^ 2) / 4
 
 lemma radialBenchmarkQoI_def :
-    radialBenchmarkQoI = fun y : UnitSquareParam ↦ ((y.1 : ℝ) ^ 2 + (y.2 : ℝ) ^ 2) / 4 := rfl
+    radialBenchmarkQoI = fun y : UnitSquareParam ↦ ((y.1 : ℝ) ^ 2 + (y.2 : ℝ) ^ 2) / 4 := by
+  rfl
 @[simp, grind =] lemma radialBenchmarkQoI_apply (y : UnitSquareParam) :
-    radialBenchmarkQoI y = ((y.1 : ℝ) ^ 2 + (y.2 : ℝ) ^ 2) / 4 := rfl
+    radialBenchmarkQoI y = ((y.1 : ℝ) ^ 2 + (y.2 : ℝ) ^ 2) / 4 := by
+  rfl
 
 /-- Pointwise nonnegativity $0 \le \mathcal{G}(y)$ of `radialBenchmarkQoI`. -/
 lemma radialBenchmarkQoI_nonneg (y : UnitSquareParam) : 0 ≤ radialBenchmarkQoI y := by
@@ -594,9 +597,11 @@ noncomputable def shiftedRadialBenchmarkQoI (ϑ : ℝ) (y : UnitSquareParam) : �
   radialBenchmarkQoI y - ϑ
 
 lemma shiftedRadialBenchmarkQoI_def (ϑ : ℝ) :
-    shiftedRadialBenchmarkQoI ϑ = fun y : UnitSquareParam ↦ radialBenchmarkQoI y - ϑ := rfl
+    shiftedRadialBenchmarkQoI ϑ = fun y : UnitSquareParam ↦ radialBenchmarkQoI y - ϑ := by
+  rfl
 @[simp, grind =] lemma shiftedRadialBenchmarkQoI_apply (ϑ : ℝ) (y : UnitSquareParam) :
-    shiftedRadialBenchmarkQoI ϑ y = radialBenchmarkQoI y - ϑ := rfl
+    shiftedRadialBenchmarkQoI ϑ y = radialBenchmarkQoI y - ϑ := by
+  rfl
 
 /-- Continuity of `shiftedRadialBenchmarkQoI` for any $\vartheta \in \mathbb{R}$. -/
 theorem continuous_shiftedRadialBenchmarkQoI (ϑ : ℝ) :
@@ -614,10 +619,12 @@ noncomputable def radialBenchmarkOperatorEq (ϑ : ℝ) (y : UnitSquareParam) (v 
     StrongDual ℝ ℝ := (v - shiftedRadialBenchmarkQoI ϑ y) • ContinuousLinearMap.id ℝ ℝ
 
 lemma radialBenchmarkOperatorEq_def (ϑ : ℝ) : radialBenchmarkOperatorEq ϑ =
-    fun y v ↦ (v - shiftedRadialBenchmarkQoI ϑ y) • ContinuousLinearMap.id ℝ ℝ := rfl
+    fun y v ↦ (v - shiftedRadialBenchmarkQoI ϑ y) • ContinuousLinearMap.id ℝ ℝ := by
+  rfl
 @[simp, grind =] lemma radialBenchmarkOperatorEq_apply (ϑ : ℝ) (y : UnitSquareParam) (v : ℝ) :
     radialBenchmarkOperatorEq ϑ y v =
-      (v - shiftedRadialBenchmarkQoI ϑ y) • ContinuousLinearMap.id ℝ ℝ := rfl
+      (v - shiftedRadialBenchmarkQoI ϑ y) • ContinuousLinearMap.id ℝ ℝ := by
+  rfl
 
 /-- Unique solvability of `radialBenchmarkOperatorEq` for every $\vartheta \in \mathbb{R}$. -/
 theorem isUniquelySolvableOperatorEq_radialBenchmarkOperatorEq (ϑ : ℝ) :
@@ -676,11 +683,13 @@ noncomputable def radialBenchmarkPerturb (ℓ : ℕ) (y : UnitSquareParam) : ℝ
 
 lemma radialBenchmarkPerturb_def (ℓ : ℕ) : radialBenchmarkPerturb ℓ = fun y ↦
     (Real.sin (Real.pi / ((ℓ : ℝ) + 1) * (y.1 : ℝ)) -
-      Real.cos (Real.pi / ((ℓ : ℝ) + 1) * (y.2 : ℝ))) / 2 := rfl
+      Real.cos (Real.pi / ((ℓ : ℝ) + 1) * (y.2 : ℝ))) / 2 := by
+  rfl
 @[simp, grind =] lemma radialBenchmarkPerturb_apply (ℓ : ℕ) (y : UnitSquareParam) :
     radialBenchmarkPerturb ℓ y =
       (Real.sin (Real.pi / ((ℓ : ℝ) + 1) * (y.1 : ℝ)) -
-        Real.cos (Real.pi / ((ℓ : ℝ) + 1) * (y.2 : ℝ))) / 2 := rfl
+        Real.cos (Real.pi / ((ℓ : ℝ) + 1) * (y.2 : ℝ))) / 2 := by
+  rfl
 
 /-- Continuity of `radialBenchmarkPerturb` at every level $\ell \in \mathbb{N}$. -/
 theorem continuous_radialBenchmarkPerturb (ℓ : ℕ) : Continuous (radialBenchmarkPerturb ℓ) := by
@@ -829,11 +838,13 @@ noncomputable def shiftedRadialBenchmarkApprox (ϑ ε q : ℝ) (ℓ : ℕ) (y : 
 lemma shiftedRadialBenchmarkApprox_def (ϑ ε q : ℝ) (ℓ : ℕ) :
     shiftedRadialBenchmarkApprox ϑ ε q ℓ = fun y : UnitSquareParam ↦
       shiftedRadialBenchmarkQoI ϑ y +
-        ε * (1 / 2 : ℝ) ^ (q * (ℓ : ℝ)) * radialBenchmarkPerturb ℓ y := rfl
+        ε * (1 / 2 : ℝ) ^ (q * (ℓ : ℝ)) * radialBenchmarkPerturb ℓ y := by
+  rfl
 @[simp, grind =]
 lemma shiftedRadialBenchmarkApprox_apply (ϑ ε q : ℝ) (ℓ : ℕ) (y : UnitSquareParam) :
     shiftedRadialBenchmarkApprox ϑ ε q ℓ y = shiftedRadialBenchmarkQoI ϑ y +
-      ε * (1 / 2 : ℝ) ^ (q * (ℓ : ℝ)) * radialBenchmarkPerturb ℓ y := rfl
+      ε * (1 / 2 : ℝ) ^ (q * (ℓ : ℝ)) * radialBenchmarkPerturb ℓ y := by
+  rfl
 
 /-- Continuity of `shiftedRadialBenchmarkApprox` at every level $\ell \in \mathbb{N}$. -/
 theorem continuous_shiftedRadialBenchmarkApprox (ϑ ε q : ℝ) (ℓ : ℕ) :
@@ -850,9 +861,11 @@ theorem measurable_shiftedRadialBenchmarkApprox (ϑ ε q : ℝ) (ℓ : ℕ) :
 noncomputable def dyadicLevelWork (r : ℝ) (ℓ : ℕ) : ℝ := (1 / 2 : ℝ) ^ (-r * (ℓ : ℝ))
 
 lemma dyadicLevelWork_def (r : ℝ) :
-    dyadicLevelWork r = fun ℓ : ℕ ↦ (1 / 2 : ℝ) ^ (-r * (ℓ : ℝ)) := rfl
+    dyadicLevelWork r = fun ℓ : ℕ ↦ (1 / 2 : ℝ) ^ (-r * (ℓ : ℝ)) := by
+  rfl
 @[simp, grind =] lemma dyadicLevelWork_apply (r : ℝ) (ℓ : ℕ) :
-    dyadicLevelWork r ℓ = (1 / 2 : ℝ) ^ (-r * (ℓ : ℝ)) := rfl
+    dyadicLevelWork r ℓ = (1 / 2 : ℝ) ^ (-r * (ℓ : ℝ)) := by
+  rfl
 
 /-- Base-$2$ power representation `dyadicLevelWork r ℓ = 2 ^ (r * ℓ)`. -/
 theorem dyadicLevelWork_eq_two_rpow (r : ℝ) (ℓ : ℕ) :

@@ -649,18 +649,19 @@ noncomputable def advancingSurfaceFromBounds {R : Region} (hfin : R.IsFinite)
   let adj := revEnhancedAdjList R X₁ X₂ E
   let roots := frontierRoots hfin E
   let budget := (cubeBandFinset hfin E).card
-  exact dfsTimed adj budget roots >>= fun st =>
-    TimeM.tick st.visited.card >>= fun _ =>
-      if hok : ∀ c ∈ st.visited, c.1.1.height ≤ E.hMax c.1.1.proj then
-        let bot : Set (RegionCube R) :=
-          {c : RegionCube R | c.1.height ≤ E.hMin c.1.proj} ∪
-          {c : RegionCube R | ∃ x ∈ st.visited, x.1 = c}
-        if hdic : IsDicut (enhancedDigraph R X₁ X₂) bot then
-          pure (some (dicut_yields_tilingSolution hR.connected hX₁ hX₂ hdic).choose)
+  exact TimeM.tick roots.length >>= fun _ =>
+    dfsTimed adj budget roots >>= fun st =>
+      TimeM.tick st.visited.card >>= fun _ =>
+        if hok : ∀ c ∈ st.visited, c.1.1.height ≤ E.hMax c.1.1.proj then
+          let bot : Set (RegionCube R) :=
+            {c : RegionCube R | c.1.height ≤ E.hMin c.1.proj} ∪
+            {c : RegionCube R | ∃ x ∈ st.visited, x.1 = c}
+          if hdic : IsDicut (enhancedDigraph R X₁ X₂) bot then
+            pure (some (dicut_yields_tilingSolution hR.connected hX₁ hX₂ hdic).choose)
+          else
+            pure none
         else
           pure none
-      else
-        pure none
 
 theorem advancingSurfaceFromBounds_isSome_iff {R : Region} (hfin : R.IsFinite)
     (hR : R.IsSimplyConnected) {X₁ X₂ : Set PosEdge}
@@ -795,7 +796,7 @@ theorem advancingSurfaceFromBounds_time_le {R : Region} (hfin : R.IsFinite)
     (hR : R.IsSimplyConnected) {X₁ X₂ : Set PosEdge}
     (hX₁ : X₁ ⊆ R.edges) (hX₂ : X₂ ⊆ R.intEdges) (E : ExtremalHeights R) :
     (advancingSurfaceFromBounds hfin hR hX₁ hX₂ E).time ≤
-      (13 * E.gapBound + 27) * (Region.vertices_finite_of_isFinite hfin).toFinset.card := by
+      (13 * E.gapBound + 28) * (Region.vertices_finite_of_isFinite hfin).toFinset.card := by
   classical
   let adj := revEnhancedAdjList R X₁ X₂ E
   let roots := frontierRoots hfin E
@@ -822,7 +823,7 @@ theorem advancingSurfaceFromBounds_time_le {R : Region} (hfin : R.IsFinite)
   simp only [TimeM.time_bind, TimeM.time_tick, dfsTimed_ret]
   split_ifs <;> simp only [TimeM.time_pure, add_zero] <;> nlinarith
 
-/-- **The Advancing Surface Algorithm (`Theorem \ref{wall}`, `main.tex:332-336, 1013-1075`)**:
+/-- **The Advancing Surface Algorithm (`Theorem wall`, `main.tex:332-336, 1013-1075`)**:
 two-step algorithm for solving `Tiling(R, X₁, X₂)` on any finite simply connected region `R`:
 1. Compute lower and upper extremal dicuts of `ℋ_R^{∅, ∅}` (`computeExtremalHeights`).
 2. Close the lower cut under predecessors in `ℋ_R^{X₁, X₂}` inside `CubeBand R E`
@@ -855,11 +856,11 @@ theorem advancingSurface_isSome_iff {R : Region} (hfin : R.IsFinite) (hR : R.IsS
 
 /-- **Theorem `wall` (Time Complexity `O(|∂R| · |R|)`, `main.tex:332-336, 1065-1075`)**:
 for any finite simply connected region `R`, the running time of `advancingSurface` is at most
-`192 * |∂R| * |R²|`. -/
+`9723 * |∂R| * |R²|`. -/
 theorem advancingSurface_time_bound {R : Region} (hfin : R.IsFinite) (hR : R.IsSimplyConnected)
     {X₁ X₂ : Set PosEdge} (hX₁ : X₁ ⊆ R.edges) (hX₂ : X₂ ⊆ R.intEdges) :
     (advancingSurface hfin hR hX₁ hX₂).time ≤
-      192 * (R.boundaryEdges_finite_of_isFinite hfin).toFinset.card * hfin.toFinset.card := by
+      9723 * (R.boundaryEdges_finite_of_isFinite hfin).toFinset.card * hfin.toFinset.card := by
   have h1 := computeExtremalHeights_time_bound hfin hR
   have hb_pos : 1 ≤ (R.boundaryEdges_finite_of_isFinite hfin).toFinset.card := by
     obtain ⟨e, he⟩ := boundaryEdges_nonempty_of_isFinite hfin hR.nonempty
@@ -879,17 +880,17 @@ theorem advancingSurface_time_bound {R : Region} (hfin : R.IsFinite) (hR : R.IsS
     set B := (R.boundaryEdges_finite_of_isFinite hfin).toFinset.card
     set T := hfin.toFinset.card
     set V := (Region.vertices_finite_of_isFinite hfin).toFinset.card
-    have h2' : (advancingSurfaceFromBounds hfin hR hX₁ hX₂ E).time ≤ 120 * B * T := by
+    have h2' : (advancingSurfaceFromBounds hfin hR hX₁ hX₂ E).time ≤ 123 * B * T := by
       calc (advancingSurfaceFromBounds hfin hR hX₁ hX₂ E).time
-          ≤ (13 * B + 27) * V := h2
-        _ ≤ (13 * B + 27 * B) * (3 * T) :=
+          ≤ (13 * B + 28) * V := h2
+        _ ≤ (13 * B + 28 * B) * (3 * T) :=
             Nat.mul_le_mul (by omega) hv_le
-        _ = 120 * B * T := by ring
+        _ = 123 * B * T := by ring
     dsimp only
     calc (computeExtremalHeights hfin hR).time +
             (advancingSurfaceFromBounds hfin hR hX₁ hX₂ E).time
-        ≤ 72 * B * T + 120 * B * T := Nat.add_le_add h1 h2'
-      _ = 192 * B * T := by ring
+        ≤ 9600 * B * T + 123 * B * T := Nat.add_le_add h1 h2'
+      _ = 9723 * B * T := by ring
 
 /-! ### Corollary `maincalissons`: The Calisson Puzzle in `O(n³)` (`main.tex:340-344, 1076-1081`) -/
 
@@ -1149,10 +1150,10 @@ theorem calissonAdvancingSurface_isSome_iff {n : ℕ} (hn : 1 ≤ n) {X₂ : Set
     (Set.empty_subset _) hX₂ (hexExtremalHeights hn)
 
 /-- **Corollary `maincalissons` (Time Complexity `O(n³)`, `main.tex:340-344, 1080-1081`)**:
-for any `n ≥ 1`, `calissonAdvancingSurface` runs in at most `280 * n³` operations. -/
+for any `n ≥ 1`, `calissonAdvancingSurface` runs in at most `287 * n³` operations. -/
 theorem calissonAdvancingSurface_time_bound {n : ℕ} (hn : 1 ≤ n) {X₂ : Set PosEdge}
     (hX₂ : X₂ ⊆ (hexagon n).intEdges) :
-    (calissonAdvancingSurface hn hX₂).time ≤ 280 * n ^ 3 := by
+    (calissonAdvancingSurface hn hX₂).time ≤ 287 * n ^ 3 := by
   have h1 := advancingSurfaceFromBounds_time_le (hexagon_isFinite n)
     (hexagon_isSimplyConnected hn) (Set.empty_subset _) hX₂ (hexExtremalHeights hn)
   have hcard_eq : (Region.vertices_finite_of_isFinite (hexagon_isFinite n)).toFinset.card =
@@ -1166,7 +1167,7 @@ theorem calissonAdvancingSurface_time_bound {n : ℕ} (hn : 1 ≤ n) {X₂ : Set
   dsimp only [calissonAdvancingSurface, hexExtremalHeights] at h1 ⊢
   rw [hcard_eq] at h1
   have hn1 : 1 ≤ n := hn
-  have hpoly : (13 * n + 27) * (3 * n ^ 2 + 3 * n + 1) ≤ 280 * n ^ 3 := by nlinarith
+  have hpoly : (13 * n + 28) * (3 * n ^ 2 + 3 * n + 1) ≤ 287 * n ^ 3 := by nlinarith
   exact le_trans h1 hpoly
 
 /-! ### Joint Non-Vacuity & Benchmark Witnesses -/

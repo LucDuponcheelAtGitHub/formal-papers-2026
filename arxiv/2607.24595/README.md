@@ -1,5 +1,7 @@
 # Fixed-time stabilization of systems with nilpotent matrices in the presence of large unknown delays (`arXiv:2607.24595v3`)
 
+> This formalization is of v3 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of the mathematical definitions, assumptions, theorems, propositions, remarks, and numerical system examples in:
 
 > Kang-Kang Zhang, Emilia Fridman, and Pengfei Wang, *Fixed-time stabilization of systems with nilpotent matrices in the presence of large unknown delays*, `arXiv:2607.24595v3` (updated November 11, 2026; `arXiv math.OC`).

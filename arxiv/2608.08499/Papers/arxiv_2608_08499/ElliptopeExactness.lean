@@ -11,10 +11,14 @@ module
 -/
 
 public import Papers.arxiv_2608_08499.Defs
+public import PaperLib.Optimization.Conic.Elliptope.NormalCone
 public import PaperLib.Optimization.TrustRegion.ProjectedGradient
 public import Mathlib.Analysis.Convex.Extreme
 
+import Mathlib.Analysis.Convex.Intrinsic
 import Mathlib.Analysis.Matrix.Order
+import PaperLib.LinearAlgebra.Matrix.Elliptope.ExtremePoints
+import TauCeti.Analysis.Matrix.GramFactorization
 
 /-!
 # Max-$k$-Cut via Node Features: Elliptope Geometry and Normal-Cone Exactness
@@ -30,9 +34,14 @@ semidefinite relaxation of Max-$k$-Cut (`arXiv:2608.08499`, Section 3).
 - `cutVal_eq_fjObj_partitionMatrix`, `cutVal_le_fjObj_of_max`, `maxKCutOpt_le_fjObj_of_max`,
   `cutVal_le_fjObj_of_exact`, `isFJSDPExact_and_maxKCutOpt_eq_of_max`: weak duality and SDP
   exactness when an integral $k$-partition matrix attains the SDP optimum.
-- `partitionMatrix_mem_extremePoints`, `partitionMatrix_normalCone_span_eq_top`: every
-  $k$-partition matrix is an extreme point of $\mathcal{L}_{V,k}$ with full-dimensional normal
-  cone (hence a vertex of $\mathcal{L}_{V,k}$).
+- `partitionMatrix_mem_extremePoints`, `partitionMatrix_normalCone_span_eq_top`,
+  `partitionMatrix_isConvexVertex`: every $k$-partition matrix is an extreme point of
+  $\mathcal{L}_{V,k}$ with full-dimensional normal cone (equivalently a geometric vertex
+  `Optimization.IsConvexVertex` of $\mathcal{L}_{V,k}$).
+- `mem_partitionMatrices_two_of_normalCone_span_eq_top`,
+  `kWayElliptope_vertex_iff_mem_partitionMatrices_two`,
+  `kWayElliptope_isConvexVertex_iff_mem_partitionMatrices_two`: for $k = 2$, the converse vertex
+  characterization $\mathrm{Vert}(\mathcal{L}_{V,2}) = \mathcal{Q}_{V,2}$ (Laurent--Poljak 1995).
 - `diagMatrix_sub_posSemidef_mem_normalCone`: membership of $D - M$ in the normal cone
   $\mathcal{N}(\mathcal{L}_{V,k}, Z)$ when $D$ is diagonal, $M \succeq 0$, and
   $\langle M, Z \rangle = 0$.
@@ -41,15 +50,23 @@ semidefinite relaxation of Max-$k$-Cut (`arXiv:2608.08499`, Section 3).
 
 ## Source correspondence
 
-- `main.tex`, Section 2 and Section 3
-  (: Observation on elliptope vertices, , and ).
+- `main.tex`, Section 2 (`main.tex:126--235`) and Section 3
+  (Observation 3 at `main.tex:269--271`, Theorem 4 at `main.tex:276--374`, and
+  Lemma 5 at `main.tex:379--423`).
 
 ## Formalization Notes
 
-None.
+- For Observation 3 (`main.tex:269--271`), the forward inclusion
+  $\mathcal{Q}_{V,k} \subseteq \mathrm{Vert}(\mathcal{L}_{V,k})$ is proved for all $k \ge 2$
+  (`partitionMatrix_mem_extremePoints`, `partitionMatrix_normalCone_span_eq_top`), and the full
+  bidirectional characterization $\mathrm{Vert}(\mathcal{L}_{V,2}) = \mathcal{Q}_{V,2}$ is
+  proved for $k = 2$ (`kWayElliptope_vertex_iff_mem_partitionMatrices_two`). The converse
+  inclusion $\mathrm{Vert}(\mathcal{L}_{V,k}) \subseteq \mathcal{Q}_{V,k}$ fails for $k = 3$,
+  as formally refuted in `ElliptopeCounterexample.lean` via a $58$-vertex rank-$8$ $E_8$
+  counterexample (`exists_isConvexVertex_kWayElliptope_notMem_partitionMatrices_three`).
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2608_08499
 
@@ -679,6 +696,442 @@ theorem partitionMatrix_normalCone_span_eq_top {V : Type*} [Fintype V]
         exact Submodule.smul_mem _ _ (edgeBasis_mem_span_normalCone_partitionMatrix hk c hij)
       · simp [hij]
   exact (symmFrobenius_eq_diagMatrix_add_sum_edgeBasis A).symm ▸ hmem
+
+private noncomputable def symmFrobeniusUpperTriEquiv (d : ℕ) :
+    Matrix.SymmFrobenius (Fin d) ≃ₗ[ℝ] (Matrix.UpperTriIdx d → ℝ) where
+  toFun X := Matrix.upperTriFromMatrix d X.toMatrix
+  map_add' _ _ := by ext p; simp
+  map_smul' _ _ := by ext p; simp
+  invFun v := Matrix.SymmFrobenius.ofIsSymm (Matrix.symmFromUpperTri d v)
+    (Matrix.isSymm_symmFromUpperTri v)
+  left_inv X := Matrix.SymmFrobenius.toMatrix_injective (by
+    rw [Matrix.SymmFrobenius.toMatrix_ofIsSymm,
+      Matrix.symmFromUpperTri_upperTriFromMatrix X.isSymm_toMatrix])
+  right_inv v := by
+    ext p
+    change Matrix.upperTriFromMatrix d
+      (Matrix.SymmFrobenius.ofIsSymm (Matrix.symmFromUpperTri d v)
+        (Matrix.isSymm_symmFromUpperTri v)).toMatrix p = v p
+    rw [Matrix.SymmFrobenius.toMatrix_ofIsSymm, Matrix.upperTriFromMatrix_symmFromUpperTri]
+
+private lemma finrank_symmFrobenius (d : ℕ) :
+    Module.finrank ℝ (Matrix.SymmFrobenius (Fin d)) = d * (d + 1) / 2 := by
+  rw [(symmFrobeniusUpperTriEquiv d).finrank_eq, Module.finrank_pi, Matrix.card_upperTriIdx]
+
+private noncomputable def symmOuter {d : ℕ} (u v : EuclideanSpace ℝ (Fin d)) :
+    Matrix.SymmFrobenius (Fin d) :=
+  Matrix.SymmFrobenius.ofIsSymm
+    (Matrix.of fun i j ↦ u.ofLp i * v.ofLp j + v.ofLp i * u.ofLp j)
+    (by
+      ext i j
+      simp only [Matrix.transpose_apply, Matrix.of_apply]
+      ring)
+
+private lemma toMatrix_symmOuter_apply {d : ℕ} (u v : EuclideanSpace ℝ (Fin d))
+    (i j : Fin d) :
+    (symmOuter u v).toMatrix i j = u.ofLp i * v.ofLp j + v.ofLp i * u.ofLp j := rfl
+
+private lemma symmOuter_comm {d : ℕ} (u v : EuclideanSpace ℝ (Fin d)) :
+    symmOuter u v = symmOuter v u := by
+  ext i j
+  simp only [toMatrix_symmOuter_apply]
+  ring
+
+private lemma outerSelf_sum_eq_sum_symmOuter {d m : ℕ} (w : Fin m → EuclideanSpace ℝ (Fin d))
+    (c : Fin m → ℝ) :
+    Matrix.SymmFrobenius.outerSelf (∑ a : Fin m, c a • w a) =
+      ∑ a : Fin m, ∑ b : Fin m, ((1 / 2 : ℝ) * (c a * c b)) • symmOuter (w a) (w b) := by
+  ext i j
+  simp only [Matrix.SymmFrobenius.toMatrix_outerSelf_apply, WithLp.ofLp_sum,
+    WithLp.ofLp_smul, Finset.sum_apply, Pi.smul_apply, smul_eq_mul,
+    map_sum, map_smul, Matrix.sum_apply, Matrix.smul_apply, toMatrix_symmOuter_apply]
+  have hswap :
+      (∑ a : Fin m, ∑ b : Fin m, c a * c b * ((w b).ofLp i * (w a).ofLp j)) =
+        ∑ a : Fin m, ∑ b : Fin m, c a * c b * ((w a).ofLp i * (w b).ofLp j) := by
+    rw [Finset.sum_comm]
+    refine Finset.sum_congr rfl fun a _ ↦ Finset.sum_congr rfl fun b _ ↦ by ring
+  have hhalf :
+      (∑ a : Fin m, ∑ b : Fin m,
+        (1 / 2 : ℝ) * (c a * c b) *
+          ((w a).ofLp i * (w b).ofLp j + (w b).ofLp i * (w a).ofLp j)) =
+      (1 / 2 : ℝ) * (∑ a : Fin m, ∑ b : Fin m, c a * c b * ((w a).ofLp i * (w b).ofLp j)) +
+      (1 / 2 : ℝ) * (∑ a : Fin m, ∑ b : Fin m, c a * c b * ((w b).ofLp i * (w a).ofLp j)) := by
+    simp_rw [mul_add, Finset.sum_add_distrib]
+    congr 1 <;> rw [Finset.mul_sum] <;> refine Finset.sum_congr rfl fun a _ ↦ by
+      rw [Finset.mul_sum]
+      refine Finset.sum_congr rfl fun b _ ↦ by ring
+  rw [hhalf, hswap, Finset.sum_mul]
+  have hprod :
+      (∑ a : Fin m, c a * (w a).ofLp i * ∑ b : Fin m, c b * (w b).ofLp j) =
+        ∑ a : Fin m, ∑ b : Fin m, c a * c b * ((w a).ofLp i * (w b).ofLp j) := by
+    refine Finset.sum_congr rfl fun a _ ↦ ?_
+    rw [Finset.mul_sum]
+    refine Finset.sum_congr rfl fun b _ ↦ by ring
+  rw [hprod]
+  ring
+
+private lemma diagMatrix_mem_diagBasisSpan {d : ℕ} (g : Fin d → ℝ) :
+    diagMatrix g ∈
+      Submodule.span ℝ (Set.range fun i : Fin d ↦ diagMatrix (Pi.single i (1 : ℝ))) := by
+  classical
+  have hdecomp : diagMatrix g = ∑ i : Fin d, g i • diagMatrix (Pi.single i (1 : ℝ)) := by
+    ext p q
+    simp only [toMatrix_diagMatrix_apply, map_sum, map_smul, Matrix.sum_apply,
+      Matrix.smul_apply, smul_eq_mul]
+    by_cases hpq : p = q
+    · subst hpq
+      simp only [↓reduceIte]
+      symm
+      rw [Finset.sum_eq_single p]
+      · simp
+      · intro i _ hip
+        simp [hip.symm]
+      · intro hp
+        exact False.elim (hp (Finset.mem_univ p))
+    · simp [hpq]
+  rw [hdecomp]
+  exact Submodule.sum_mem _ fun i _ ↦
+    Submodule.smul_mem _ _ (Submodule.subset_span (Set.mem_range_self i))
+
+private noncomputable def finKerSubmodule {d : ℕ} (Z : Matrix.SymmFrobenius (Fin d)) :
+    Submodule ℝ (EuclideanSpace ℝ (Fin d)) where
+  carrier := {w | Matrix.mulVec Z.toMatrix w.ofLp = 0}
+  add_mem' {u v} hu hv := by
+    change Matrix.mulVec Z.toMatrix (u + v).ofLp = 0
+    rw [WithLp.ofLp_add, Matrix.mulVec_add, hu, hv, add_zero]
+  zero_mem' := by
+    change Matrix.mulVec Z.toMatrix (0 : EuclideanSpace ℝ (Fin d)).ofLp = 0
+    simp
+  smul_mem' c {u} hu := by
+    change Matrix.mulVec Z.toMatrix (c • u).ofLp = 0
+    rw [WithLp.ofLp_smul, Matrix.mulVec_smul, hu, smul_zero]
+
+private lemma rank_add_finrank_finKerSubmodule {d : ℕ} (Z : Matrix.SymmFrobenius (Fin d)) :
+    Z.toMatrix.rank + Module.finrank ℝ (finKerSubmodule Z) = d := by
+  let e : finKerSubmodule Z ≃ₗ[ℝ] LinearMap.ker Z.toMatrix.mulVecLin :=
+    { toFun := fun w ↦ ⟨w.1.ofLp, w.2⟩
+      invFun := fun v ↦ ⟨WithLp.toLp 2 v.1, v.2⟩
+      map_add' := fun _ _ ↦ rfl
+      map_smul' := fun _ _ ↦ rfl
+      left_inv := fun w ↦ by ext i; rfl
+      right_inv := fun v ↦ by ext i; rfl }
+  have hkr : Module.finrank ℝ (finKerSubmodule Z) =
+      Module.finrank ℝ (LinearMap.ker Z.toMatrix.mulVecLin) := e.finrank_eq
+  have hrk : Z.toMatrix.rank = Module.finrank ℝ (LinearMap.range Z.toMatrix.mulVecLin) := by
+    rw [Matrix.rank]
+  have hrnk := LinearMap.finrank_range_add_finrank_ker Z.toMatrix.mulVecLin
+  rw [Module.finrank_pi, Fintype.card_fin] at hrnk
+  omega
+
+private lemma rank_le_one_of_normalCone_span_eq_top_two_fin {d : ℕ}
+    {Z : Matrix.SymmFrobenius (Fin d)} (hZ : Z ∈ kWayElliptope (Fin d) 2)
+    (hspan : Submodule.span ℝ (Optimization.normalCone (kWayElliptope (Fin d) 2) Z) = ⊤) :
+    Z.toMatrix.rank ≤ 1 := by
+  classical
+  let K := finKerSubmodule Z
+  let m := Module.finrank ℝ K
+  let B := Module.finBasis ℝ K
+  let diagSpan : Submodule ℝ (Matrix.SymmFrobenius (Fin d)) :=
+    Submodule.span ℝ (Set.range fun i : Fin d ↦ diagMatrix (Pi.single i (1 : ℝ)))
+  let kerSpan : Submodule ℝ (Matrix.SymmFrobenius (Fin d)) :=
+    Submodule.span ℝ
+      (Set.range fun p : Matrix.UpperTriIdx m ↦ symmOuter (B p.1.1 : EuclideanSpace ℝ (Fin d))
+        (B p.1.2 : EuclideanSpace ℝ (Fin d)))
+  have hZ_psd : Z.toMatrix.PosSemidef := hZ.2.2
+  have hsub : Optimization.normalCone (kWayElliptope (Fin d) 2) Z ⊆
+      ((diagSpan ⊔ kerSpan : Submodule ℝ (Matrix.SymmFrobenius (Fin d))) :
+        Set (Matrix.SymmFrobenius (Fin d))) := by
+    intro Y hY
+    have hk2 : kWayElliptope (Fin d) 2 = Matrix.SymmFrobenius.elliptope d := by
+      ext X; exact mem_kWayElliptope_two_iff_mem_elliptope
+    have hY' : Y ∈ VariationalAnalysis.convexNormalCone (Matrix.SymmFrobenius.elliptope d) Z := by
+      rw [← hk2]
+      exact hY
+    obtain ⟨_, g, M, hM_psd, hZM, hYmat⟩ :=
+      Matrix.SymmFrobenius.mem_convexNormalCone_elliptope_iff.mp hY'
+    obtain ⟨p, w, hw, rfl⟩ :=
+      (Matrix.SymmFrobenius.posSemidef_and_inner_eq_zero_iff_exists_outerSelf_ker hZ_psd).mp
+        ⟨hM_psd, hZM⟩
+    have hY_eq : Y = diagMatrix g - ∑ j : Fin p, Matrix.SymmFrobenius.outerSelf (w j) := by
+      ext i j
+      have hij := congrFun₂ hYmat i j
+      simp only [hij, map_sub, Matrix.sub_apply]
+      rw [toMatrix_diagMatrix_apply, Matrix.diagonal_apply]
+      by_cases h : i = j <;> simp [h]
+    rw [SetLike.mem_coe, hY_eq]
+    refine Submodule.sub_mem _ (Submodule.mem_sup_left (diagMatrix_mem_diagBasisSpan g)) ?_
+    refine Submodule.mem_sup_right (Submodule.sum_mem _ fun j _ ↦ ?_)
+    let wj : K := ⟨w j, hw j⟩
+    have hwj : w j = ∑ a : Fin m, B.repr wj a • (B a : EuclideanSpace ℝ (Fin d)) := by
+      calc w j = K.subtype wj := rfl
+        _ = K.subtype (∑ a : Fin m, B.repr wj a • B a) := by rw [B.sum_repr wj]
+        _ = ∑ a : Fin m, B.repr wj a • (B a : EuclideanSpace ℝ (Fin d)) := by
+          simp only [map_sum, map_smul]; rfl
+    rw [hwj, outerSelf_sum_eq_sum_symmOuter]
+    refine Submodule.sum_mem _ fun a _ ↦ Submodule.sum_mem _ fun b _ ↦
+      Submodule.smul_mem _ _ ?_
+    by_cases hab : a ≤ b
+    · exact Submodule.subset_span ⟨⟨(a, b), hab⟩, rfl⟩
+    · rw [symmOuter_comm]
+      exact Submodule.subset_span ⟨⟨(b, a), (not_le.mp hab).le⟩, rfl⟩
+  have hsup_top : diagSpan ⊔ kerSpan = ⊤ := by
+    rw [eq_top_iff, ← hspan]
+    exact Submodule.span_le.mpr hsub
+  have hfin_eq : Module.finrank ℝ (Matrix.SymmFrobenius (Fin d)) ≤
+      Module.finrank ℝ diagSpan + Module.finrank ℝ kerSpan := by
+    have h1 : Module.finrank ℝ (Matrix.SymmFrobenius (Fin d)) =
+        Module.finrank ℝ ↥(diagSpan ⊔ kerSpan) := by
+      rw [hsup_top]
+      exact (finrank_top (R := ℝ) (M := Matrix.SymmFrobenius (Fin d))).symm
+    rw [h1]
+    linarith [Submodule.finrank_sup_add_finrank_inf_eq diagSpan kerSpan]
+  have hdiag_le : Module.finrank ℝ diagSpan ≤ d := by
+    refine (finrank_span_le_card _).trans ?_
+    rw [Set.toFinset_range]
+    exact Finset.card_image_le.trans (by simp)
+  have hker_le : Module.finrank ℝ kerSpan ≤ m * (m + 1) / 2 := by
+    refine (finrank_span_le_card _).trans ?_
+    rw [Set.toFinset_range]
+    exact Finset.card_image_le.trans (by simp [Matrix.card_upperTriIdx])
+  rw [finrank_symmFrobenius d] at hfin_eq
+  have hd_even : 2 * (d * (d + 1) / 2) = d * (d + 1) :=
+    Nat.mul_div_cancel' (Nat.even_mul_succ_self d).two_dvd
+  have hm_even : 2 * (m * (m + 1) / 2) = m * (m + 1) :=
+    Nat.mul_div_cancel' (Nat.even_mul_succ_self m).two_dvd
+  have hquad : d * (d + 1) ≤ 2 * d + m * (m + 1) := by omega
+  have hrk : Z.toMatrix.rank + m = d := rank_add_finrank_finKerSubmodule Z
+  by_contra hgt
+  have hr2 : 2 ≤ Z.toMatrix.rank := by omega
+  have hd2 : 2 ≤ d := by omega
+  have hm_le : m ≤ d - 2 := by omega
+  have hmul_le : m * (m + 1) ≤ (d - 2) * (d - 1) :=
+    Nat.mul_le_mul hm_le (by omega)
+  have hsub2 : d - 2 + 2 = d := Nat.sub_add_cancel hd2
+  have hsub1 : d - 1 + 1 = d := Nat.sub_add_cancel (by omega)
+  nlinarith
+
+private lemma mem_partitionMatrices_two_of_rank_le_one_fin {d : ℕ}
+    {Z : Matrix.SymmFrobenius (Fin d)} (hZ : Z ∈ kWayElliptope (Fin d) 2)
+    (hrank : Z.toMatrix.rank ≤ 1) :
+    Z ∈ partitionMatrices (Fin d) 2 := by
+  obtain ⟨Fmat, hFmat⟩ :=
+    hZ.2.2.exists_eq_conjTranspose_mul_self_of_rank_le (m := Fin 1) hrank
+  let v : Fin d → ℝ := fun i ↦ Fmat 0 i
+  have hv_sq : ∀ i : Fin d, v i * v i = 1 := fun i ↦ by
+    have hii := congrFun₂ hFmat i i
+    rw [hZ.1 i, Matrix.mul_apply] at hii
+    simpa [v, Matrix.conjTranspose_apply] using hii.symm
+  have hv_pm : ∀ i : Fin d, v i = 1 ∨ v i = -1 := fun i ↦ by
+    have h : (v i - 1) * (v i + 1) = 0 := by linarith [hv_sq i]
+    rcases mul_eq_zero.mp h with h1 | h2
+    · exact Or.inl (sub_eq_zero.mp h1)
+    · exact Or.inr (eq_neg_of_add_eq_zero_left h2)
+  let c : Fin d → Fin 2 := fun i ↦ if v i = 1 then 0 else 1
+  refine ⟨c, ?_⟩
+  ext i j
+  have hij := congrFun₂ hFmat i j
+  rw [Matrix.mul_apply] at hij
+  simp only [Fin.sum_univ_one, Matrix.conjTranspose_apply, star_trivial] at hij
+  rw [toMatrix_partitionMatrix_apply, hij]
+  rcases hv_pm i with hi | hi <;> rcases hv_pm j with hj | hj <;>
+    simp [c, v, hi, hj] <;> norm_num
+
+private noncomputable def symmCongr {V W : Type*} (e : V ≃ W) :
+    Matrix.SymmFrobenius V ≃ₗ[ℝ] Matrix.SymmFrobenius W where
+  toFun X := Matrix.SymmFrobenius.ofIsSymm (X.toMatrix.submatrix e.symm e.symm) (by
+    ext i j
+    simp [X.toMatrix_apply_comm])
+  map_add' _ _ := by ext i j; rfl
+  map_smul' _ _ := by ext i j; rfl
+  invFun Y := Matrix.SymmFrobenius.ofIsSymm (Y.toMatrix.submatrix e e) (by
+    ext i j
+    simp [Y.toMatrix_apply_comm])
+  left_inv X := by ext i j; change X.toMatrix (e.symm (e i)) (e.symm (e j)) = _; simp
+  right_inv Y := by ext i j; change Y.toMatrix (e (e.symm i)) (e (e.symm j)) = _; simp
+
+private lemma toMatrix_symmCongr_apply {V W : Type*} (e : V ≃ W)
+    (X : Matrix.SymmFrobenius V) (i j : W) :
+    (symmCongr e X).toMatrix i j = X.toMatrix (e.symm i) (e.symm j) := rfl
+
+private lemma symmCongr_inner {V W : Type*} [Fintype V] [Fintype W] (e : V ≃ W)
+    (X Y : Matrix.SymmFrobenius V) :
+    inner ℝ (symmCongr e X) (symmCongr e Y) = inner ℝ X Y := by
+  rw [Matrix.SymmFrobenius.inner_eq_sum, Matrix.SymmFrobenius.inner_eq_sum]
+  calc ∑ i : W, ∑ j : W, (symmCongr e X).toMatrix i j * (symmCongr e Y).toMatrix i j
+      = ∑ i : W, ∑ j : V, X.toMatrix (e.symm i) j * Y.toMatrix (e.symm i) j := by
+          refine Finset.sum_congr rfl fun i _ ↦ ?_
+          simpa [toMatrix_symmCongr_apply] using
+            Equiv.sum_comp e.symm (fun j : V ↦ X.toMatrix (e.symm i) j * Y.toMatrix (e.symm i) j)
+    _ = ∑ i : V, ∑ j : V, X.toMatrix i j * Y.toMatrix i j := by
+          simpa using Equiv.sum_comp e.symm
+            (fun i : V ↦ ∑ j : V, X.toMatrix i j * Y.toMatrix i j)
+
+private lemma symmCongr_mem_kWayElliptope_iff {V W : Type*} (e : V ≃ W)
+    {k : ℕ} {X : Matrix.SymmFrobenius V} :
+    symmCongr e X ∈ kWayElliptope W k ↔ X ∈ kWayElliptope V k := by
+  constructor
+  · intro ⟨hdiag, hoff, hpsd⟩
+    refine ⟨fun i ↦ ?_, fun i j hij ↦ ?_, ?_⟩
+    · simpa [toMatrix_symmCongr_apply] using hdiag (e i)
+    · have he : e i ≠ e j := fun h ↦ hij (e.injective h)
+      simpa [toMatrix_symmCongr_apply] using hoff (e i) (e j) he
+    · have hsub : (symmCongr e X).toMatrix.submatrix e e = X.toMatrix := by
+        ext i j; simp [toMatrix_symmCongr_apply]
+      rw [← hsub]
+      exact hpsd.submatrix e
+  · intro ⟨hdiag, hoff, hpsd⟩
+    refine ⟨fun i ↦ ?_, fun i j hij ↦ ?_, ?_⟩
+    · simpa [toMatrix_symmCongr_apply] using hdiag (e.symm i)
+    · have he : e.symm i ≠ e.symm j := fun h ↦ hij (e.symm.injective h)
+      simpa [toMatrix_symmCongr_apply] using hoff (e.symm i) (e.symm j) he
+    · have hsub : (symmCongr e X).toMatrix = X.toMatrix.submatrix e.symm e.symm := by
+        ext i j; rfl
+      rw [hsub]
+      exact hpsd.submatrix e.symm
+
+private lemma symmCongr_mem_normalCone_iff {V W : Type*} [Fintype V] [Fintype W] (e : V ≃ W)
+    {k : ℕ} {Z Y : Matrix.SymmFrobenius V} :
+    symmCongr e Y ∈ Optimization.normalCone (kWayElliptope W k) (symmCongr e Z) ↔
+      Y ∈ Optimization.normalCone (kWayElliptope V k) Z := by
+  simp only [Optimization.mem_normalCone_iff, symmCongr_mem_kWayElliptope_iff]
+  constructor
+  · rintro ⟨hZ, hle⟩
+    refine ⟨hZ, fun X hX ↦ ?_⟩
+    have h := hle (symmCongr e X) ((symmCongr_mem_kWayElliptope_iff e).mpr hX)
+    rwa [← map_sub, symmCongr_inner] at h
+  · rintro ⟨hZ, hle⟩
+    refine ⟨hZ, fun X hX ↦ ?_⟩
+    have hX' : (symmCongr e).symm X ∈ kWayElliptope V k := by
+      rw [← symmCongr_mem_kWayElliptope_iff e]
+      simpa using hX
+    have h := hle ((symmCongr e).symm X) hX'
+    have hrew : symmCongr e ((symmCongr e).symm X - Z) = X - symmCongr e Z := by
+      rw [map_sub, LinearEquiv.apply_symm_apply]
+    rwa [← symmCongr_inner e, hrew] at h
+
+/-- Converse of Observation 3 for $k = 2$ (Laurent--Poljak 1995): any matrix
+$Z \in \mathcal{L}_{V,2}$ whose normal cone has full-dimensional span in $\mathbb{S}^V$ is a
+$2$-partition matrix in $\mathcal{Q}_{V,2}$. -/
+theorem mem_partitionMatrices_two_of_normalCone_span_eq_top {V : Type*} [Fintype V]
+    {Z : Matrix.SymmFrobenius V} (hZ : Z ∈ kWayElliptope V 2)
+    (hspan : Submodule.span ℝ (Optimization.normalCone (kWayElliptope V 2) Z) = ⊤) :
+    Z ∈ partitionMatrices V 2 := by
+  let e := Fintype.equivFin V
+  let Z' := symmCongr e Z
+  have hZ' : Z' ∈ kWayElliptope (Fin (Fintype.card V)) 2 :=
+    (symmCongr_mem_kWayElliptope_iff e).mpr hZ
+  have hspan' :
+      Submodule.span ℝ
+        (Optimization.normalCone (kWayElliptope (Fin (Fintype.card V)) 2) Z') = ⊤ := by
+    rw [eq_top_iff]
+    intro Y' _
+    have hY_mem : (symmCongr e).symm Y' ∈
+        Submodule.span ℝ (Optimization.normalCone (kWayElliptope V 2) Z) := by
+      rw [hspan]; trivial
+    have hmap :
+        Submodule.map (symmCongr e).toLinearMap
+          (Submodule.span ℝ (Optimization.normalCone (kWayElliptope V 2) Z)) ≤
+        Submodule.span ℝ
+          (Optimization.normalCone (kWayElliptope (Fin (Fintype.card V)) 2) Z') := by
+      rw [Submodule.map_span, Submodule.span_le]
+      rintro _ ⟨Y, hY, rfl⟩
+      exact Submodule.subset_span ((symmCongr_mem_normalCone_iff e).mpr hY)
+    have hmem_map : Y' ∈ Submodule.map (symmCongr e).toLinearMap
+        (Submodule.span ℝ (Optimization.normalCone (kWayElliptope V 2) Z)) :=
+      ⟨(symmCongr e).symm Y', hY_mem, LinearEquiv.apply_symm_apply _ Y'⟩
+    exact hmap hmem_map
+  have hrank : Z'.toMatrix.rank ≤ 1 :=
+    rank_le_one_of_normalCone_span_eq_top_two_fin hZ' hspan'
+  obtain ⟨c', hc'⟩ := mem_partitionMatrices_two_of_rank_le_one_fin hZ' hrank
+  refine ⟨c' ∘ e, ?_⟩
+  ext i j
+  have hij := congrFun₂ (congrArg Matrix.SymmFrobenius.toMatrix hc') (e i) (e j)
+  simpa [Z', toMatrix_symmCongr_apply, toMatrix_partitionMatrix_apply] using hij
+
+/-- Full bidirectional vertex characterization of $\mathcal{L}_{V,2}$ (Observation 3 for $k = 2$,
+Laurent--Poljak 1995): a matrix $Z \in \mathbb{S}^V$ is an extreme point of $\mathcal{L}_{V,2}$
+with full-dimensional normal cone if and only if $Z \in \mathcal{Q}_{V,2}$. -/
+theorem kWayElliptope_vertex_iff_mem_partitionMatrices_two {V : Type*} [Fintype V]
+    {Z : Matrix.SymmFrobenius V} :
+    (Z ∈ (kWayElliptope V 2).extremePoints ℝ ∧
+      Submodule.span ℝ (Optimization.normalCone (kWayElliptope V 2) Z) = ⊤) ↔
+      Z ∈ partitionMatrices V 2 := by
+  refine ⟨fun ⟨hext, hspan⟩ ↦ ?_, ?_⟩
+  · exact mem_partitionMatrices_two_of_normalCone_span_eq_top hext.1 hspan
+  · rintro ⟨c, rfl⟩
+    exact ⟨partitionMatrix_mem_extremePoints (by decide) c,
+      partitionMatrix_normalCone_span_eq_top (by decide) c⟩
+
+private lemma span_normalCone_eq_direction_affineSpan {V : Type*} [Fintype V] {k : ℕ}
+    {Z : Matrix.SymmFrobenius V} (hZ : Z ∈ kWayElliptope V k) :
+    (affineSpan ℝ (Optimization.normalCone (kWayElliptope V k) Z)).direction =
+      Submodule.span ℝ (Optimization.normalCone (kWayElliptope V k) Z) := by
+  have h0 : (0 : Matrix.SymmFrobenius V) ∈ Optimization.normalCone (kWayElliptope V k) Z :=
+    Optimization.zero_mem_normalCone hZ
+  rw [direction_affineSpan]
+  refine le_antisymm ?_ ?_
+  · rw [vectorSpan_def, Submodule.span_le]
+    rintro _ ⟨a, ha, b, hb, rfl⟩
+    exact Submodule.sub_mem _ (Submodule.subset_span ha) (Submodule.subset_span hb)
+  · rw [Submodule.span_le]
+    intro a ha
+    have hmem : a -ᵥ (0 : Matrix.SymmFrobenius V) ∈
+        vectorSpan ℝ (Optimization.normalCone (kWayElliptope V k) Z) :=
+      vsub_mem_vectorSpan ℝ ha h0
+    simpa using hmem
+
+/-- Equivalence between `Optimization.IsConvexVertex` (nonempty interior of the normal cone) and
+being an extreme point of $\mathcal{L}_{V,k}$ whose normal cone spans $\mathbb{S}^V$
+(`main.tex:199`). -/
+theorem isConvexVertex_kWayElliptope_iff_mem_extremePoints_and_span_eq_top
+    {V : Type*} [Fintype V] {k : ℕ} {Z : Matrix.SymmFrobenius V} :
+    Optimization.IsConvexVertex (kWayElliptope V k) Z ↔
+      Z ∈ (kWayElliptope V k).extremePoints ℝ ∧
+        Submodule.span ℝ (Optimization.normalCone (kWayElliptope V k) Z) = ⊤ := by
+  have hconv : Convex ℝ (Optimization.normalCone (kWayElliptope V k) Z) :=
+    Optimization.convex_normalCone _ _
+  have hcone_eq :
+      VariationalAnalysis.convexNormalCone (kWayElliptope V k) Z =
+        Optimization.normalCone (kWayElliptope V k) Z := rfl
+  constructor
+  · intro hv
+    refine ⟨hv.mem_extremePoints, ?_⟩
+    have haff : affineSpan ℝ (Optimization.normalCone (kWayElliptope V k) Z) = ⊤ :=
+      hconv.interior_nonempty_iff_affineSpan_eq_top.mp (hcone_eq ▸ hv.interior_nonempty)
+    rw [← span_normalCone_eq_direction_affineSpan hv.mem, haff]
+    simp
+  · rintro ⟨hext, hspan⟩
+    have hdir :
+        (affineSpan ℝ (Optimization.normalCone (kWayElliptope V k) Z)).direction = ⊤ := by
+      rw [span_normalCone_eq_direction_affineSpan hext.1, hspan]
+    have haff : affineSpan ℝ (Optimization.normalCone (kWayElliptope V k) Z) = ⊤ := by
+      rw [eq_top_iff]
+      intro x _
+      have h0 : (0 : Matrix.SymmFrobenius V) ∈
+          affineSpan ℝ (Optimization.normalCone (kWayElliptope V k) Z) :=
+        subset_affineSpan ℝ _ (Optimization.zero_mem_normalCone hext.1)
+      have hxdir : x -ᵥ (0 : Matrix.SymmFrobenius V) ∈
+          (affineSpan ℝ (Optimization.normalCone (kWayElliptope V k) Z)).direction := by
+        rw [hdir]; trivial
+      simpa using AffineSubspace.vadd_mem_of_mem_direction hxdir h0
+    exact ⟨hext.1, hcone_eq ▸ hconv.interior_nonempty_iff_affineSpan_eq_top.mpr haff⟩
+
+/-- Every $k$-partition matrix $Z(c)$ ($k \ge 2$) is a geometric vertex
+`Optimization.IsConvexVertex` of $\mathcal{L}_{V,k}$ (forward direction of Observation 3,
+`main.tex:269--271`). -/
+theorem partitionMatrix_isConvexVertex {V : Type*} [Fintype V] {k : ℕ} (hk : 2 ≤ k)
+    (c : V → Fin k) :
+    Optimization.IsConvexVertex (kWayElliptope V k) (partitionMatrix V k c) :=
+  isConvexVertex_kWayElliptope_iff_mem_extremePoints_and_span_eq_top.mpr
+    ⟨partitionMatrix_mem_extremePoints hk c, partitionMatrix_normalCone_span_eq_top hk c⟩
+
+/-- Full bidirectional geometric-vertex characterization of $\mathcal{L}_{V,2}$ via
+`Optimization.IsConvexVertex` (Observation 3 for $k = 2$, Laurent--Poljak 1995). -/
+theorem kWayElliptope_isConvexVertex_iff_mem_partitionMatrices_two {V : Type*} [Fintype V]
+    {Z : Matrix.SymmFrobenius V} :
+    Optimization.IsConvexVertex (kWayElliptope V 2) Z ↔ Z ∈ partitionMatrices V 2 :=
+  isConvexVertex_kWayElliptope_iff_mem_extremePoints_and_span_eq_top.trans
+    kWayElliptope_vertex_iff_mem_partitionMatrices_two
 
 end ElliptopeVertices
 

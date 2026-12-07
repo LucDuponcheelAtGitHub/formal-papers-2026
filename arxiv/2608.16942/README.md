@@ -1,5 +1,7 @@
 # Formalization of *On the Cauchy-Hamel Continuity of Real Functions* (`arXiv:2608.16942v2`)
 
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 This directory contains a complete Lean 4 formalization of Gabriel Istrate's paper *"On the Cauchy-Hamel Continuity of Real Functions"* (`arXiv:2608.16942v2`), inside `namespace Papers.arxiv_2608_16942` under [`Papers/arxiv_2608_16942/`](Papers/arxiv_2608_16942/).
 
 ## Formalization Notes

@@ -2,8 +2,8 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Zavier Li, "Causal Optimizer Interaction
-   Calculus: Hidden Geometric Relaxation and Identifiable Interventions", arXiv:2607.07206 (v1),
-   https://arxiv.org/abs/2607.07206v1. Original paper copyright (c) 2026 the author(s), licensed
+   Calculus: Hidden Geometric Relaxation and Identifiable Interventions", arXiv:2607.07206 (v2),
+   https://arxiv.org/abs/2607.07206v2. Original paper copyright (c) 2026 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
    statements and proofs translated and formalized in Lean 4; no endorsement by the original
@@ -32,7 +32,7 @@ This module formalizes Assumption 1 (`ass:regular-relaxation`), sublevel inf-com
 continuity and $C^r$ smoothness of unique global minimizer sections in normed spaces and on
 boundaryless manifolds, and the hidden-response law from Section 5 and Appendix B.1--B.2 of
 Zavier Li, *Causal Optimizer Interaction Calculus: Hidden Geometric Relaxation and Identifiable
-Interventions* (`arXiv:2607.07206v1`), under standard Lean axioms.
+Interventions* (`arXiv:2607.07206v2`), under standard Lean axioms.
 
 ## Main declarations
 

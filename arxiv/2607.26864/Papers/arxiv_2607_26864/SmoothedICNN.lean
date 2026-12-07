@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Alessandro Benfenati, "A Relaxed Gradient
-   Step Denoiser for Splitting Methods in Poisson Inverse Problems", arXiv:2607.26864 (v1),
+   Step Denoiser for Splitting Methods in Poisson Inverse Problems", arXiv:2607.26864 (v2),
    https://arxiv.org/abs/2607.26864. Original paper copyright (c) 2026 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -27,7 +27,7 @@ import Mathlib.Analysis.Convex.Deriv
 
 Formalizes Section 3 of Alessandro Benfenati,
 *A Relaxed Gradient Step Denoiser for Splitting Methods in Poisson Inverse Problems*,
-`arXiv:2607.26864v1`:
+`arXiv:2607.26864v2`:
 
 - **Custom smoothed LeakyReLU activation** (`\eqref{eq:customAct}`, `L411–429`):
   `Papers.arxiv_2607_26864.logisticSigmoid` (`σ(t) = (1 + exp(-t))⁻¹`),
@@ -80,7 +80,7 @@ Formalizes Section 3 of Alessandro Benfenati,
 
 ## Source correspondence
 
-Read against `ARXIV.tex` (`arXiv:2607.26864v1`):
+Read against `ARXIV.tex` (`arXiv:2607.26864v2`):
 - `\label{eq:customAct}` and derivatives / limit (`L411–429`): `logisticSigmoid`, `leakyRelu`,
   `smoothedLeakyRelu`, `hasDerivAt_smoothedLeakyRelu`, `hasDerivAt_deriv_smoothedLeakyRelu`,
   `monotone_smoothedLeakyRelu`, `convexOn_smoothedLeakyRelu`, `tendsto_smoothedLeakyRelu_atTop`.

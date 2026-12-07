@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Martin Klazar, "Thomassen's proof and
-   Filippov's proof of the Weak Jordan Theorem", arXiv:2604.04296 (v1),
+   Filippov's proof of the Weak Jordan Theorem", arXiv:2604.04296 (v4),
    https://arxiv.org/abs/2604.04296. Original paper copyright (c) 2026 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -22,7 +22,7 @@ import Mathlib.Analysis.Convex.Segment
 # Filippov's Parity Map and Its Topological Invariance
 
 Formalization of Steps 1 and 2 (together with the upper-ray disjointness lemma) of Filippov's
-proof of the Weak Jordan Theorem from Martin Klazar's paper (`arXiv:2604.04296v1`, Section 3):
+proof of the Weak Jordan Theorem from Martin Klazar's paper (`arXiv:2604.04296v4`, Section 3):
 
 - The open vertical strip `openVerticalStrip` between the vertical lines through `f a` and `f b`,
   and the Filippov domain `filippovDomain` on which the parity map is defined and open.

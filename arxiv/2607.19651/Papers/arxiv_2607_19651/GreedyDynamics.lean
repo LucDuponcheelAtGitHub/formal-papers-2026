@@ -11,7 +11,6 @@ module
 -/
 
 public import Papers.arxiv_2607_19651.Process
-import all Papers.arxiv_2607_19651.Defs
 
 import Mathlib.Tactic.Linarith
 import Mathlib.Tactic.Positivity
@@ -20,10 +19,10 @@ import Mathlib.Tactic.Ring
 /-!
 # Unbiased Greedy Dynamics for the Multi-Opinion Social Network Model
 
-This module formalizes the unbiased greedy estimates (`Section \ref{sec:proofs}`, Propositions
-`\ref{prop1}`–`\ref{prop4}`, Remark `\ref{remark:bernoulli}`, Appendix Lemma
-`\ref{appendix_lemma1}`), the concrete counterexample and standard-axioms disproof of Appendix
-Lemma `\ref{appendix_lemma2}`, and the `offColMax` Lyapunov proof of Proposition `\ref{prop3}`.
+This module formalizes the unbiased greedy estimates (Section 5, Propositions
+5–8, Remark 4, Appendix Lemma
+19), the concrete counterexample and standard-axioms disproof of Appendix
+Lemma 20, and the `offColMax` Lyapunov proof of Proposition 7.
 -/
 
 public section
@@ -162,7 +161,7 @@ theorem stepProb_ge_of_witness {S ι : Type*} [Fintype ι] [Nonempty ι]
 
 /-! ### Unbiased `prop1`, `prop2`, `firstRepeatStep`, `appendix_lemma1` -/
 
-/-- Proposition `\ref{prop1}`: among the first `N` jumps of the unbiased process, at least one
+/-- Proposition 5: among the first `N` jumps of the unbiased process, at least one
 expression comes from an actor whose row norm is strictly less than `N`. -/
 theorem prop1 {N M : ℕ} [NeZero N] [NeZero M] (hM : 2 ≤ M) (β : ℝ) (u : UnbiasedState N M)
     (ω : JumpClockSpace (Fin N × Fin M)) :
@@ -196,7 +195,7 @@ theorem prop1 {N M : ℕ} [NeZero N] [NeZero M] (hM : 2 ≤ M) (β : ℝ) (u : U
   rw [Nat.add_sub_cancel' hk₀n] at hle
   exact hle.trans_lt (by exact_mod_cast (by omega : n - k₀ < N))
 
-/-- `ℕ∞`-infimum form of Proposition `\ref{prop1}`. -/
+/-- `ℕ∞`-infimum form of Proposition 5. -/
 theorem prop1_sInf {N M : ℕ} [NeZero N] [NeZero M] (hM : 2 ≤ M) (β : ℝ) (u : UnbiasedState N M)
     (ω : JumpClockSpace (Fin N × Fin M)) :
     sInf {n : ℕ∞ | ∃ m : ℕ, 1 ≤ m ∧ n = (m : ℕ∞) ∧
@@ -206,7 +205,7 @@ theorem prop1_sInf {N M : ℕ} [NeZero N] [NeZero M] (hM : 2 ≤ M) (β : ℝ) (
   exact le_trans (sInf_le ⟨k + 1, by omega, rfl, by simpa using hk⟩)
     (by exact_mod_cast (by omega : k + 1 ≤ N))
 
-/-- Proposition `\ref{prop2}`: after `N` consecutive greedy steps from `u ∈ S`, every entry of
+/-- Proposition 6: after `N` consecutive greedy steps from `u ∈ S`, every entry of
 `U_{T_N}` lies strictly in `(-M * N, N)`. -/
 theorem prop2 {N M : ℕ} [NeZero N] [NeZero M] (hM : 2 ≤ M) (β : ℝ) (u : UnbiasedState N M)
     {ω : JumpClockSpace (Fin N × Fin M)} (hω : ∀ j < N, ω ∈ greedyEvent hM β u j) :
@@ -256,7 +255,7 @@ theorem prop2 {N M : ℕ} [NeZero N] [NeZero M] (hM : 2 ≤ M) (β : ℝ) (u : U
     push_cast [Nat.cast_sub (by omega : 1 ≤ M)]; linarith [Nat.cast_nonneg (α := ℝ) N]
   linarith
 
-/-- Sharp lattice-spacing upper bound `maxEntry ≤ N - 1 / (M - 1)` from Proposition `\ref{prop2}`.
+/-- Sharp lattice-spacing upper bound `maxEntry ≤ N - 1 / (M - 1)` from Proposition 6.
 -/
 theorem prop2_maxEntry_le {N M : ℕ} [NeZero N] [NeZero M] (hM : 2 ≤ M) (β : ℝ)
     (u : UnbiasedState N M) {ω : JumpClockSpace (Fin N × Fin M)}
@@ -344,7 +343,7 @@ private theorem entry_diff_of_unmarked {N M : ℕ} [NeZero N] [NeZero M] (hM : 2
       · simp only [ite_eq_right_iff.mpr fun h ↦ absurd h ho]; linarith [ih (by omega)]
   have hK := hinv (K - (t + 2)) (by omega); rw [Nat.add_sub_cancel' htK] at hK; linarith
 
-/-- Appendix Lemma `\ref{appendix_lemma1}`: on the greedy event at step `firstRepeatStep`, the
+/-- Appendix Lemma 19: on the greedy event at step `firstRepeatStep`, the
 state after the first actor repetition belongs to `⋃ o, stSet N M o`. -/
 theorem appendix_lemma1 {N M : ℕ} [NeZero N] [NeZero M] (hN : 2 ≤ N) (hM : 2 ≤ M) (β : ℝ)
     (u : UnbiasedState N M) {ω : JumpClockSpace (Fin N × Fin M)}
@@ -369,8 +368,8 @@ theorem appendix_lemma1 {N M : ℕ} [NeZero N] [NeZero M] (hN : 2 ≤ N) (hM : 2
     let b₀ : Fin N := ⟨if (A j).1 = 0 then 1 else 0, by split_ifs <;> omega⟩
     have hb₀ : b₀ ≠ A j := fun h ↦ by
       have hv := congrArg Fin.val h; dsimp [b₀] at hv; split_ifs at hv <;> omega
-    refine ⟨0, 1, fun _ ↦ b₀, le_rfl, one_pos, le_rfl, by omega,
-      fun x y _ ↦ Subsingleton.elim x y, fun _ ↦ ?_, fun b p hpo ↦ ?_⟩
+    refine ⟨0, 1, fun _ ↦ b₀, isStSetWitness_iff.mpr ⟨le_rfl, one_pos, le_rfl, by omega,
+      fun x y _ ↦ Subsingleton.elim x y, fun _ ↦ ?_, fun b p hpo ↦ ?_⟩⟩
     · rw [unbiased_stateAtStep_succ, piOp_apply,
         ite_eq_right_iff.mpr fun h ↦ absurd h hb₀, ite_eq_left_iff.mpr fun h ↦ absurd rfl h]
       change v.val b₀ o + 1 ≥ _; rw [hv0]; norm_num
@@ -455,7 +454,8 @@ theorem appendix_lemma1 {N M : ℕ} [NeZero N] [NeZero M] (hN : 2 ≤ N) (hM : 2
         exact ⟨s, hs_lt, hs_spec.2, hlt_top⟩
     choose s hs_lt hs_lo hs_hi using hstep_choice
     let a : Fin k → Fin N := fun ℓ ↦ A (j - 1 - s ℓ)
-    refine ⟨r, k, a, hr0, hr1, hk1, hkN, ?_, fun ℓ ↦ ?_, fun b p hpo ↦ ?_⟩
+    refine ⟨r, k, a, isStSetWitness_iff.mpr
+      ⟨hr0, hr1, hk1, hkN, ?_, fun ℓ ↦ ?_, fun b p hpo ↦ ?_⟩⟩
     · intro ℓ₁ ℓ₂ heq
       have hs_eq : s ℓ₁ = s ℓ₂ := by
         by_contra hne_s; have h1 := hs_lt ℓ₁; have h2 := hs_lt ℓ₂
@@ -483,7 +483,7 @@ theorem appendix_lemma1 {N M : ℕ} [NeZero N] [NeZero M] (hN : 2 ≤ N) (hM : 2
         have hm_eq : m = (k : ℝ) + r := by ring
         dsimp [v, m] at hle hm_eq; linarith
 
-/-! ### Disproof of Appendix Lemma `\ref{appendix_lemma2}` -/
+/-! ### Disproof of Appendix Lemma 20 -/
 
 private noncomputable def markPathEvent {S ι : Type*} [Fintype ι] [Nonempty ι]
     (M : MarkJumpProcess S ι) (u : S) (L : List ι) : Set (JumpClockSpace ι) :=
@@ -577,7 +577,7 @@ private theorem appendixLemma2Counterexample_mem : s0Val ∈ unbiasedStateSpace 
   · fin_cases a <;> simp [s0Val, Fin.sum_univ_four] <;> norm_num
 
 /-- Concrete `3 × 4` counterexample state in `S^0` refuting
-Appendix Lemma `\ref{appendix_lemma2}`. -/
+Appendix Lemma 20. -/
 noncomputable def appendixLemma2Counterexample : UnbiasedState 3 4 :=
   ⟨s0Val, appendixLemma2Counterexample_mem⟩
 
@@ -585,14 +585,14 @@ theorem appendix_lemma2_nonvacuous :
     appendixLemma2Counterexample.val ∈ stSet 3 4 0 ∧
       IsStSetWitness 0 appendixLemma2Counterexample.val (2 / 3) 1 (fun _ ↦ 1) := by
   have hw : IsStSetWitness 0 appendixLemma2Counterexample.val (2 / 3) 1 (fun _ ↦ 1) := by
-    refine ⟨by norm_num, by norm_num, le_rfl, by norm_num,
+    refine isStSetWitness_iff.mpr ⟨by norm_num, by norm_num, le_rfl, by norm_num,
       fun x y _ ↦ Subsingleton.elim x y, fun j ↦ ?_, fun b p hp ↦ ?_⟩
     · fin_cases j; simp [appendixLemma2Counterexample, s0Val]; norm_num
     · fin_cases b <;> fin_cases p <;> simp [appendixLemma2Counterexample, s0Val] at hp ⊢ <;>
         norm_num
   exact ⟨mem_stSet_iff.mpr ⟨appendixLemma2Counterexample.mem, ⟨2 / 3, 1, fun _ ↦ 1, hw⟩⟩, hw⟩
 
-/-- Standard-axioms disproof of Appendix Lemma `\ref{appendix_lemma2}`: starting from
+/-- Standard-axioms disproof of Appendix Lemma 20: starting from
 `appendixLemma2Counterexample ∈ S^0` (`n(u) = 1`), the 5-step greedy event has strictly positive
 probability of reaching `L^1 ⊂ C^1`, which is disjoint from `C^0`. -/
 theorem appendix_lemma2_false (β : ℝ) (r : ℝ) (n : ℕ) (a : Fin n → Fin 3)
@@ -603,7 +603,7 @@ theorem appendix_lemma2_false (β : ℝ) (r : ℝ) (n : ℕ) (a : Fin n → Fin 
         {ω | ((unbiasedProcess 3 4 (by norm_num) β).stateAtStep appendixLemma2Counterexample ω
           ((4 - 1) * (n + 1) - 1)).val ∉ consensusSet 3 4 0}) := by
   have hn1 : n = 1 := by
-    rcases hw with ⟨_, _, hn1, hn2, _, ha_bound, _⟩
+    rcases isStSetWitness_iff.mp hw with ⟨_, _, hn1, hn2, _, ha_bound, _⟩
     by_contra hne; have hn_eq2 : n = 2 := by omega
     subst hn_eq2; have h2 := ha_bound 1; have ha1 := (a 1).2
     have hlt : appendixLemma2Counterexample.val (a 1) 0 < 2 := by
@@ -865,7 +865,7 @@ private theorem unbiased_consensus_to_ladder {N M : ℕ} [NeZero N] [NeZero M] (
     rw [show k₀ + (e.symm b).1 + 1 + (N - 1 - (e.symm b).1) = k₀ + N by omega] at hb_o hb_p
     change S (k₀ + N) b p = -S (k₀ + N) b o / ((M : ℝ) - 1); rw [hb_p p hpo, hb_o]
 
-/-- Proposition `\ref{prop3}`: `(M + 1) * N` consecutive greedy steps from any `u ∈ S` land in
+/-- Proposition 7: `(M + 1) * N` consecutive greedy steps from any `u ∈ S` land in
 the total ladder set `L`. -/
 theorem prop3 {N M : ℕ} [NeZero N] [NeZero M] (hN : 2 ≤ N) (hM : 2 ≤ M) (β : ℝ)
     (u : UnbiasedState N M) {ω : JumpClockSpace (Fin N × Fin M)}
@@ -959,7 +959,7 @@ theorem prop3 {N M : ℕ} [NeZero N] [NeZero M] (hN : 2 ≤ N) (hM : 2 ≤ M) (�
   exact unbiased_consensus_to_ladder hN hM β u ω (M * N) o ho fun j hj ↦
     hω (M * N + j) (by rw [show (M + 1) * N = M * N + N by ring]; omega)
 
-/-- Proposition `\ref{prop4}`: for `0 ≤ β` and any `m : ℕ`, the probability that the first `m`
+/-- Proposition 8: for `0 ≤ β` and any `m : ℕ`, the probability that the first `m`
 steps are greedy is at least `(zetaBeta N M β) ^ m`. -/
 theorem prop4 {N M : ℕ} [NeZero N] [NeZero M] (hM : 2 ≤ M) {β : ℝ} (hβ : 0 ≤ β)
     (u : UnbiasedState N M) (m : ℕ) :
@@ -1016,7 +1016,7 @@ theorem zetaBeta_tendsto_one {N M : ℕ} (hM : 2 ≤ M) :
   have hne : Real.exp (β / ((M : ℝ) - 1)) ≠ 0 := (Real.exp_pos _).ne'
   field_simp [hne]
 
-/-- Remark `\ref{remark:bernoulli}`: Bernoulli lower bound for `(zetaBeta N M β) ^ m`. -/
+/-- Remark 4: Bernoulli lower bound for `(zetaBeta N M β) ^ m`. -/
 theorem remark_bernoulli {N M : ℕ} (hM : 2 ≤ M) (β : ℝ) (m : ℕ) :
     1 - (m : ℝ) * (M : ℝ) * (N : ℝ) * Real.exp (-β / ((M : ℝ) - 1)) ≤ zetaBeta N M β ^ m := by
   let x : ℝ := (M : ℝ) * (N : ℝ) * Real.exp (-β / ((M : ℝ) - 1))

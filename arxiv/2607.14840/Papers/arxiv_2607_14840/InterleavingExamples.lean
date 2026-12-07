@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Tuvi Etzion, "Covering Sequences and
-   Covering-Sequences Codes", arXiv:2607.14840 (v1), https://arxiv.org/abs/2607.14840. Original
+   Covering-Sequences Codes", arXiv:2607.14840 (v2), https://arxiv.org/abs/2607.14840. Original
    paper copyright (c) 2026 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -18,14 +18,14 @@ public import Papers.arxiv_2607_14840.NonBinaryHamming
 /-!
 # Interleaving of Parity-Check Matrices and Covering-Sequences Code Examples
 
-Formalization of Section 5 (`\label{sec:interleaving}`, "Interleaving of parity-Check matrices")
-of Tuvi Etzion, *Covering Sequences and Covering-Sequences Codes* (`arXiv:2607.14840v1`):
+Formalization of Section 5 (`CoverCyclic.tex:575-720`, "Interleaving of parity-Check matrices")
+of Tuvi Etzion, *Covering Sequences and Covering-Sequences Codes* (`arXiv:2607.14840v2`):
 
-1. **Two-fold interleaving of parity-check matrices (Lemma 4, `\label{lem:interP}`)**:
+1. **Two-fold interleaving of parity-check matrices (Lemma 4, `CoverCyclic.tex:583-624`)**:
    `doubleParityCheck` and `doubleInterleaveCode`, proving parity-check preservation, dimension
    doubling, covering-radius doubling, and preservation of cyclicity, constacyclicity, and
    negacyclicity.
-2. **Double binary Hamming codes (Example 1, `\label{ex:doubHamm}`)**:
+2. **Double binary Hamming codes (Example 1, `CoverCyclic.tex:651-677`)**:
    `doubleBinaryHammingCode r α` of length `2 ^ (r + 1) - 2`, dimension `2 ^ (r + 1) - 2 * r - 2`,
    and covering radius `2`, yielding `((2 ^ r - 1) * 2, (2 ^ r - 1) * 2, 2)_2`-CSCs, Construction MC
    `((2 ^ r - 1) * 2, 2)_2`-CSs, and the orbit-count and extended-word length bounds.
@@ -43,9 +43,8 @@ of Tuvi Etzion, *Covering Sequences and Covering-Sequences Codes* (`arXiv:2607.1
 
 ## Source correspondence
 
-* `CoverCyclic.tex`, Section 5 (`\label{sec:interleaving}`, lines
-  575–720): Lemma 4 (`\label{lem:interP}`, lines 583–624), Example 1 (`\label{ex:doubHamm}`,
-  lines 651–677), Examples 2–3 (lines 686–699), Examples 4–5 (lines 701–712), and Example 6
+* `CoverCyclic.tex`, Section 5 (lines 575–720): Lemma 4 (lines 583–624), Example 1
+  (lines 651–677), Examples 2–3 (lines 686–699), Examples 4–5 (lines 701–712), and Example 6
   (lines 714–719).
 
 -/
@@ -97,22 +96,22 @@ theorem mem_doubleInterleaveCode_iff {n : ℕ} {C : LinearCode F (Fin n)} {x : F
     x ∈ doubleInterleaveCode C ↔ ∀ t : Fin 2, deinterleaveSlice 2 x t ∈ C :=
   Iff.rfl
 
-/-- **Lemma 4 (`\label{lem:interP}`, part 1)**: if `H` is a parity-check matrix of `C`, then
+/-- **Lemma 4 (`CoverCyclic.tex:583-624`, part 1)**: if `H` is a parity-check matrix of `C`, then
 `doubleParityCheck H` is a parity-check matrix of `doubleInterleaveCode C`. -/
 theorem isParityCheckMatrix_doubleParityCheck {n : ℕ}
     {C : LinearCode F (Fin n)} {H : Matrix ρ (Fin n) F} (hH : C.IsParityCheckMatrix H) :
     (doubleInterleaveCode C).IsParityCheckMatrix (doubleParityCheck H) :=
   isParityCheckMatrix_interleaveParityCheck 2 hH
 
-/-- **Lemma 4 (`\label{lem:interP}`, part 2)**: `doubleInterleaveCode C` has dimension `2 * k`
+/-- **Lemma 4 (`CoverCyclic.tex:583-624`, part 2)**: `doubleInterleaveCode C` has dimension `2 * k`
 whenever `C` has dimension `k`. -/
 @[simp]
 theorem finrank_doubleInterleaveCode {n : ℕ} (C : LinearCode F (Fin n)) :
     Module.finrank F (doubleInterleaveCode C) = 2 * Module.finrank F C :=
   finrank_interleaveCode 2 C
 
-/-- **Lemma 4 (`\label{lem:interP}`, part 3a)**: over a finite field `F`, the covering radius of
-`doubleInterleaveCode C` is `2 * coveringRadius C`. -/
+/-- **Lemma 4 (`CoverCyclic.tex:583-624`, part 3a)**: over a finite field `F`, the covering radius
+of `doubleInterleaveCode C` is `2 * coveringRadius C`. -/
 @[simp]
 theorem coveringRadius_doubleInterleaveCode [Fintype F] [DecidableEq F]
     {n : ℕ} (C : LinearCode F (Fin n)) :
@@ -120,7 +119,7 @@ theorem coveringRadius_doubleInterleaveCode [Fintype F] [DecidableEq F]
       2 * coveringRadius (C : Set (Fin n → F)) :=
   coveringRadius_interleaveCode C
 
-/-- **Lemma 4 (`\label{lem:interP}`, part 3b)**: if `C` is an `(n, R)_q`-covering code, then
+/-- **Lemma 4 (`CoverCyclic.tex:583-624`, part 3b)**: if `C` is an `(n, R)_q`-covering code, then
 `doubleInterleaveCode C` is a `(2 * n, 2 * R)_q`-covering code. -/
 theorem coveringRadius_doubleInterleaveCode_le [Fintype F] [DecidableEq F]
     {n R : ℕ} {C : LinearCode F (Fin n)} (hR : coveringRadius (C : Set (Fin n → F)) ≤ R) :
@@ -128,20 +127,21 @@ theorem coveringRadius_doubleInterleaveCode_le [Fintype F] [DecidableEq F]
   rw [coveringRadius_doubleInterleaveCode]
   exact Nat.mul_le_mul_left 2 hR
 
-/-- **Lemma 4 (`\label{lem:interP}`, part 4a)**: two-fold interleaving preserves cyclicity. -/
+/-- **Lemma 4 (`CoverCyclic.tex:583-624`, part 4a)**: two-fold interleaving preserves cyclicity. -/
 theorem isCyclicCode_doubleInterleaveCode {n : ℕ}
     {C : LinearCode F (Fin n)} (hcyc : IsCyclicCode C) :
     IsCyclicCode (doubleInterleaveCode C) :=
   isCyclicCode_interleaveCode hcyc
 
-/-- **Lemma 4 (`\label{lem:interP}`, part 4b)**: two-fold interleaving preserves
+/-- **Lemma 4 (`CoverCyclic.tex:583-624`, part 4b)**: two-fold interleaving preserves
 `γ`-constacyclicity for every unit `γ : Fˣ`. -/
 theorem isConstacyclicCode_doubleInterleaveCode {n : ℕ} {γ : Fˣ}
     {C : LinearCode F (Fin n)} (hconst : IsConstacyclicCode γ C) :
     IsConstacyclicCode γ (doubleInterleaveCode C) :=
   isConstacyclicCode_interleaveCode hconst
 
-/-- **Lemma 4 (`\label{lem:interP}`, part 4c)**: two-fold interleaving preserves negacyclicity. -/
+/-- **Lemma 4 (`CoverCyclic.tex:583-624`, part 4c)**: two-fold interleaving preserves
+negacyclicity. -/
 theorem isNegacyclicCode_doubleInterleaveCode {n : ℕ}
     {C : LinearCode F (Fin n)} (hneg : IsNegacyclicCode C) :
     IsNegacyclicCode (doubleInterleaveCode C) := by
@@ -289,7 +289,7 @@ end FullPeriodShiftHelper
 section ExampleOne
 
 /-- The two-fold interleaved binary cyclic Hamming code `doubleInterleaveCode` of
-`binaryCyclicHammingCode r α` (`\label{ex:doubHamm}`). -/
+`binaryCyclicHammingCode r α` (Section 5, Example 1, `CoverCyclic.tex:651-677`). -/
 @[expose] def doubleBinaryHammingCode {K : Type*} [Field K] [CharP K 2]
     (r : ℕ) (α : Kˣ) : LinearCode (ZMod 2) (Fin ((2 ^ r - 1) * 2)) :=
   doubleInterleaveCode (binaryCyclicHammingCode r α)
@@ -339,7 +339,7 @@ theorem isCyclicCode_doubleBinaryHammingCode {K : Type*} [Field K] [CharP K 2]
     IsCyclicCode (doubleBinaryHammingCode r α) :=
   isCyclicCode_doubleInterleaveCode (binaryCyclicHammingCode_isCyclicCode hαn)
 
-/-- **Example 1 (`\label{ex:doubHamm}`, all-codewords CSC)**: for `2 ≤ r`, the codewords of
+/-- **Example 1 (`CoverCyclic.tex:651-677`, all-codewords CSC)**: for `2 ≤ r`, the codewords of
 `doubleBinaryHammingCode r α` form a `(2 * (2 ^ r - 1), 2 * (2 ^ r - 1), 2)_2`-CSC. -/
 theorem isCoveringSequenceCode_doubleBinaryHammingCode {K : Type*} [Field K] [CharP K 2] [Fintype K]
     {r : ℕ} (hr2 : 2 ≤ r) {α : Kˣ} (hcard : Fintype.card K = 2 ^ r)
@@ -353,8 +353,9 @@ theorem isCoveringSequenceCode_doubleBinaryHammingCode {K : Type*} [Field K] [Ch
     (isCyclicCode_doubleBinaryHammingCode (hα ▸ pow_orderOf_eq_one α))
     (le_of_eq (coveringRadius_doubleBinaryHammingCode hr2 hcard hα))
 
-/-- **Example 1 (`\label{ex:doubHamm}`, orbit-transversal CSC)**: any cyclic-orbit transversal `T`
-of `doubleBinaryHammingCode r α` (`2 ≤ r`) forms a `(2 * (2 ^ r - 1), 2 * (2 ^ r - 1), 2)_2`-CSC. -/
+/-- **Example 1 (`CoverCyclic.tex:651-677`, orbit-transversal CSC)**: any cyclic-orbit transversal
+`T` of `doubleBinaryHammingCode r α` (`2 ≤ r`) forms a
+`(2 * (2 ^ r - 1), 2 * (2 ^ r - 1), 2)_2`-CSC. -/
 theorem isCoveringSequenceCode_doubleBinaryHammingCode_orbits
     {K : Type*} [Field K] [CharP K 2] [Fintype K]
     {r : ℕ} (hr2 : 2 ≤ r) {α : Kˣ} (hcard : Fintype.card K = 2 ^ r)
@@ -371,9 +372,9 @@ theorem isCoveringSequenceCode_doubleBinaryHammingCode_orbits
     (le_of_eq (coveringRadius_doubleBinaryHammingCode hr2 hcard hα))
     hTsub hTorb
 
-/-- **Example 1 (`\label{ex:doubHamm}`, Construction MC covering sequence)**: merging a cyclic-orbit
-transversal `T` of `doubleBinaryHammingCode r α` (`2 ≤ r`) via `CycleMergeChain` produces a
-`(2 * (2 ^ r - 1), 2)_2`-covering sequence. -/
+/-- **Example 1 (`CoverCyclic.tex:651-677`, Construction MC covering sequence)**: merging a
+cyclic-orbit transversal `T` of `doubleBinaryHammingCode r α` (`2 ≤ r`) via `CycleMergeChain`
+produces a `(2 * (2 ^ r - 1), 2)_2`-covering sequence. -/
 theorem mergedSequence_doubleBinaryHammingCode_isCoveringSequence
     {K : Type*} [Field K] [CharP K 2] [Fintype K]
     {M r : ℕ} [NeZero M] (hr2 : 2 ≤ r) {α : Kˣ} (hcard : Fintype.card K = 2 ^ r)
@@ -447,10 +448,14 @@ private lemma card_fullPeriod_orbits_doubleBinaryHammingCode_mul_le
     length_doubleBinaryHammingCode (by omega)] at hle
   exact hle
 
-/-- **Example 1 (`\label{ex:doubHamm}`, orbit-count bound, `CoverCyclic.tex:666-667`)**: for any
-finite set `T` of pairwise cyclically inequivalent codewords of `doubleBinaryHammingCode r α`
-(`2 ≤ r`), `T.card ≤ 2 ^ (2 ^ (r + 1) - 2 * r - 2) / (2 ^ (r + 1) - 2) +`
-`2 ^ (2 ^ r - 2 * r + 3) + 2 ^ (2 ^ (r - 1))`. -/
+/-- **Example 1 (`CoverCyclic.tex:666-667`, repaired orbit-count bound)**:
+for any finite set `T` of pairwise cyclically inequivalent codewords of
+`doubleBinaryHammingCode r α` (`2 ≤ r`),
+`T.card ≤ 2 ^ (2 ^ (r + 1) - 2 * r - 2) / (2 ^ (r + 1) - 2) +`
+`2 ^ (2 ^ r - 2 * r + 3) + 2 ^ (2 ^ (r - 1))` (using the repaired degenerated-orbit bound from
+`card_degenerated_orbits_doubleBinaryHammingCode_le`; `CoverCyclic.tex:666-667` writes
+`2 ^ (2 ^ r - 2 * r - 1) + 2 ^ (2 ^ (r - 1))`, which fails for `r ≥ 5` and omits even-period
+degenerated orbits, see `ErrataCounterexamples.lean` and `README.md ## Formalization Notes`). -/
 theorem doubleBinaryHammingCode_orbit_count_le
     {K : Type*} [Field K] [CharP K 2] [Fintype K]
     {r : ℕ} (hr2 : 2 ≤ r) {α : Kˣ} (hcard : Fintype.card K = 2 ^ r)
@@ -488,8 +493,8 @@ theorem doubleBinaryHammingCode_orbit_count_le
     simp only [Finset.sum_const, smul_eq_mul, mul_one] at hsum; exact hsum
   omega
 
-/-- **Example 1 (`\label{ex:doubHamm}`, total added extension bits)**: extending each orbit
-representative in `T` by `(2 ^ (r + 1) - 2) - 1 = 2 ^ (r + 1) - 3` bits adds at most
+/-- **Example 1 (`CoverCyclic.tex:668-671`, repaired total added extension bits)**: extending
+each orbit representative in `T` by `(2 ^ (r + 1) - 2) - 1 = 2 ^ (r + 1) - 3` bits adds at most
 `(2 ^ (2 ^ (r + 1) - 2 * r - 2) / (2 ^ (r + 1) - 2) + 2 ^ (2 ^ r - 2 * r + 3) +`
 `2 ^ (2 ^ (r - 1))) * (2 ^ (r + 1) - 3)` bits. -/
 theorem doubleBinaryHammingCode_extension_bits_le
@@ -504,11 +509,11 @@ theorem doubleBinaryHammingCode_extension_bits_le
         2 ^ (2 ^ r - 2 * r + 3) + 2 ^ (2 ^ (r - 1))) * (2 ^ (r + 1) - 3) :=
   Nat.mul_le_mul_right _ (doubleBinaryHammingCode_orbit_count_le hr2 hcard hα T hTsub hTinj)
 
-/-- **Example 1 (`\label{ex:doubHamm}`, extended-word total length, `CoverCyclic.tex:668-671`)**:
-extending each length-`(2 ^ (r + 1) - 2)` orbit representative by `2 ^ (r + 1) - 3` bits produces
-extended words of length `2 ^ (r + 2) - 5`, with total length at most
+/-- **Example 1 (`CoverCyclic.tex:668-671`, repaired extended-word total length)**: extending
+each length-`(2 ^ (r + 1) - 2)` orbit representative by `2 ^ (r + 1) - 3` bits produces extended
+words of length `2 ^ (r + 2) - 5`, with total length at most
 `(2 ^ (2 ^ (r + 1) - 2 * r - 2) / (2 ^ (r + 1) - 2) + 2 ^ (2 ^ r - 2 * r + 3) +`
-`2 ^ (2 ^ (r - 1))) * (2 ^ (r + 2) - 5)`. -/
+`2 ^ (2 ^ (r - 1))) * (2 ^ (r + 2) - 5)` (see `README.md ## Formalization Notes`). -/
 theorem doubleBinaryHammingCode_extended_length_le
     {K : Type*} [Field K] [CharP K 2] [Fintype K]
     {r : ℕ} (hr2 : 2 ≤ r) {α : Kˣ} (hcard : Fintype.card K = 2 ^ r)

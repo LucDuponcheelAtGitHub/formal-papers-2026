@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Matteo Nerini, Bruno Clerckx, "Capacity of
-   Two-User Wireless Systems Aided by Movable Signals", arXiv:2601.22358 (v1),
+   Two-User Wireless Systems Aided by Movable Signals", arXiv:2601.22358 (v2),
    https://arxiv.org/abs/2601.22358. Original paper copyright (c) 2026 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -23,7 +23,7 @@ import Mathlib.Tactic.Ring
 
 This module formalizes the uplink multiple access channel (MAC), downlink broadcast channel (BC),
 and far-field line-of-sight (LoS) uniform linear array (ULA) channel model of Nerini and Clerckx
-(`arXiv:2601.22358v1`, Section 2).
+(`arXiv:2601.22358v2`, Section 2).
 
 ## Main declarations
 
@@ -44,7 +44,7 @@ and far-field line-of-sight (LoS) uniform linear array (ULA) channel model of Ne
 ## Source correspondence
 
 - `main.tex`, Section `\label{sec:model}` and Figure
-  `\label{fig:system}` (`arXiv:2601.22358v1`).
+  `\label{fig:system}` (`arXiv:2601.22358v2`).
 
 ## Formalization Notes
 

@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Vaibhav Upadhyay, Siddhartha Ganguly,
    Debasish Chatterjee, "Exact Solutions to a Class of Constrained Optimal Control Problems via
-   Lossless Convexification for Digital Control", arXiv:2607.12109,
+   Lossless Convexification for Digital Control", arXiv:2607.12109v1,
    https://arxiv.org/abs/2607.12109, DOI: https://doi.org/10.1016/j.automatica.2026.113169.
    Original paper copyright (c) 2026 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
@@ -26,8 +26,8 @@ import Mathlib.MeasureTheory.Integral.IntervalIntegral.FundThmCalculus
 # Problem Setup for Lossless Convexification and Linear Optimal Control
 
 Formalizes the continuous-time constrained linear optimal control problem, its convexified slack
-relaxation, and Assumption 1 (strongly controllable subspace via feedback friends) from
-`Problem_Setup.tex` (`arXiv:2607.12109`).
+relaxation, and Assumption 2.1 (strongly controllable subspace via feedback friends) from
+`Problem_Setup.tex` (`arXiv:2607.12109v1`).
 
 ## Main declarations
 
@@ -52,12 +52,11 @@ relaxation, and Assumption 1 (strongly controllable subspace via feedback friend
 
 ## Source correspondence
 
-Anchored to `arXiv:2607.12109`:
-- `Problem_Setup.tex` (`\label{sec::prob_form}`, `\label{eq:sys}`–`\label{eq:OCP}`, `(4-a)`–`(4-c)`,
-  `\label{subsec:lossconv}`, `\label{COCP_criteria}`).
+Anchored to `arXiv:2607.12109v1`:
+- `Problem_Setup.tex`: Section 2, Eq. (1)–Eq. (5), `(4-a)`–`(4-c)`, Section 2.1, Assumption 2.1.
 -/
 
-@[expose] public section
+public section
 
 open Filter MeasureTheory Set Topology
 open scoped Matrix
@@ -69,6 +68,7 @@ namespace Papers.arxiv_2607_12109
 section BasicPredicates
 
 /-- A function `f : E → ℝ` is *near-monotone* if `f x → +∞` as `‖x‖ → +∞`. -/
+@[expose]
 def IsNearMonotone {E : Type*} [NormedAddCommGroup E] (f : E → ℝ) : Prop :=
   ∀ M : ℝ, ∃ R : ℝ, ∀ x : E, R ≤ ‖x‖ → M ≤ f x
 
@@ -81,6 +81,7 @@ theorem isNearMonotone_iff {E : Type*} [NormedAddCommGroup E] {f : E → ℝ} :
 
 /-- A map `u : ℝ → E` is *piecewise continuous* on `[a, b]` if its image on `Icc a b` is
 bounded and `u` is continuous on `Icc a b \ F` outside a finite breakpoint set `F : Finset ℝ`. -/
+@[expose]
 def IsPiecewiseContinuousOn {E : Type*} [NormedAddCommGroup E] (u : ℝ → E) (a b : ℝ) : Prop :=
   Bornology.IsBounded (u '' Icc a b) ∧ ∃ F : Finset ℝ, ContinuousOn u (Icc a b \ (F : Set ℝ))
 
@@ -226,6 +227,7 @@ variable {dx du dr m : ℕ}
 
 /-- The annular-polyhedral admissible control value set
 `𝕌 := {u | ρ₁ ≤ κ(u) ≤ ρ₂ ∧ ∀ j, (C *ᵥ u) j ≤ d j}`. -/
+@[expose]
 def controlConstraintSet (P : AnnularLinearOCP dx du dr m) : Set (EuclideanSpace ℝ (Fin du)) :=
   { u | P.rho1 ≤ P.kappa u ∧ P.kappa u ≤ P.rho2 ∧ ∀ j : Fin m, (P.C *ᵥ u.ofLp) j ≤ P.d j }
 
@@ -241,6 +243,7 @@ theorem mem_controlConstraintSet_iff {P : AnnularLinearOCP dx du dr m}
   Iff.rfl
 
 /-- Standing problem data assumptions `(4-a)`–`(4-c)` on `P : AnnularLinearOCP dx du dr m`. -/
+@[expose]
 def IsRegular (P : AnnularLinearOCP dx du dr m) : Prop :=
   (0 < dx ∧ 0 < du ∧ 0 < dr ∧ 0 < m) ∧
   0 < P.T ∧ IsNearMonotone P.kappa ∧ (∃ L : NNReal, LipschitzWith L P.kappa) ∧
@@ -343,6 +346,7 @@ theorem IsRegular.isCompact_controlConstraintSet {P : AnnularLinearOCP dx du dr 
   linarith [hu.2.1]
 
 /-- Continuous-time LTI state trajectory `x(t; x₀, u)` via variation of constants. -/
+@[expose]
 noncomputable def stateTrajectory (P : AnnularLinearOCP dx du dr m)
     (x0 : EuclideanSpace ℝ (Fin dx)) (u : ℝ → EuclideanSpace ℝ (Fin du)) (t : ℝ) :
     EuclideanSpace ℝ (Fin dx) :=
@@ -539,6 +543,7 @@ variable {dx du dr m : ℕ}
 
 /-- Admissible control trajectory class `𝒰`: piecewise continuous on `[0, T]` with values in
 `P.controlConstraintSet` everywhere on `[0, T]`. -/
+@[expose]
 def AnnularLinearOCP.IsAdmissibleControl (P : AnnularLinearOCP dx du dr m)
     (u : ℝ → EuclideanSpace ℝ (Fin du)) : Prop :=
   IsPiecewiseContinuousOn u 0 P.T ∧ ∀ t ∈ Icc 0 P.T, u t ∈ P.controlConstraintSet
@@ -553,6 +558,7 @@ theorem AnnularLinearOCP.isAdmissibleControl_iff {P : AnnularLinearOCP dx du dr 
       IsPiecewiseContinuousOn u 0 P.T ∧ ∀ t ∈ Icc 0 P.T, u t ∈ P.controlConstraintSet := Iff.rfl
 
 /-- Feasible control trajectory for the nonconvex OCP from `x₀`. -/
+@[expose]
 def AnnularLinearOCP.IsFeasibleControl (P : AnnularLinearOCP dx du dr m)
     (x0 : EuclideanSpace ℝ (Fin dx)) (u : ℝ → EuclideanSpace ℝ (Fin du)) : Prop :=
   P.IsAdmissibleControl u ∧ P.rF (P.stateTrajectory x0 u P.T) = 0 ∧
@@ -570,6 +576,7 @@ theorem AnnularLinearOCP.isFeasibleControl_iff {P : AnnularLinearOCP dx du dr m}
       ∀ t ∈ Icc 0 P.T, P.stateTrajectory x0 u t ∈ P.stateSubspace := Iff.rfl
 
 /-- Objective functional `F_◦(x₀, u) = c_F(x(T)) + ∫₀ᵀ c(κ(u(t))) dt` of the nonconvex OCP. -/
+@[expose]
 noncomputable def AnnularLinearOCP.ocpCost (P : AnnularLinearOCP dx du dr m)
     (x0 : EuclideanSpace ℝ (Fin dx)) (u : ℝ → EuclideanSpace ℝ (Fin du)) : ℝ :=
   P.cF (P.stateTrajectory x0 u P.T) + ∫ t in (0 : ℝ)..P.T, P.c (P.kappa (u t))
@@ -579,6 +586,7 @@ theorem AnnularLinearOCP.ocpCost_def (P : AnnularLinearOCP dx du dr m)
       P.cF (P.stateTrajectory x0 u P.T) + ∫ t in (0 : ℝ)..P.T, P.c (P.kappa (u t)) := rfl
 
 /-- Optimal control trajectory for the nonconvex OCP from `x₀`. -/
+@[expose]
 def AnnularLinearOCP.IsOptimalControl (P : AnnularLinearOCP dx du dr m)
     (x0 : EuclideanSpace ℝ (Fin dx)) (u_star : ℝ → EuclideanSpace ℝ (Fin du)) : Prop :=
   P.IsFeasibleControl x0 u_star ∧
@@ -594,6 +602,7 @@ theorem AnnularLinearOCP.isOptimalControl_iff {P : AnnularLinearOCP dx du dr m}
       ∀ u, P.IsFeasibleControl x0 u → P.ocpCost x0 u_star ≤ P.ocpCost x0 u := Iff.rfl
 
 /-- Feasible control–slack pair `(u, s)` for the convexified slack OCP. -/
+@[expose]
 def AnnularLinearOCP.IsRelaxedFeasible (P : AnnularLinearOCP dx du dr m)
     (x0 : EuclideanSpace ℝ (Fin dx)) (u : ℝ → EuclideanSpace ℝ (Fin du)) (s : ℝ → ℝ) : Prop :=
   IsPiecewiseContinuousOn u 0 P.T ∧ IsPiecewiseContinuousOn s 0 P.T ∧
@@ -619,6 +628,7 @@ theorem AnnularLinearOCP.isRelaxedFeasible_iff {P : AnnularLinearOCP dx du dr m}
 
 /-- Objective functional `F̂_◦(x₀, u, s) = c_F(x(T)) + ∫₀ᵀ c(s(t)) dt` of the convexified OCP.
 -/
+@[expose]
 noncomputable def AnnularLinearOCP.relaxedCost (P : AnnularLinearOCP dx du dr m)
     (x0 : EuclideanSpace ℝ (Fin dx)) (u : ℝ → EuclideanSpace ℝ (Fin du)) (s : ℝ → ℝ) : ℝ :=
   P.cF (P.stateTrajectory x0 u P.T) + ∫ t in (0 : ℝ)..P.T, P.c (s t)
@@ -628,6 +638,7 @@ theorem AnnularLinearOCP.relaxedCost_def (P : AnnularLinearOCP dx du dr m)
       P.cF (P.stateTrajectory x0 u P.T) + ∫ t in (0 : ℝ)..P.T, P.c (s t) := rfl
 
 /-- Optimal control–slack pair `(u*, s*)` for the convexified slack OCP. -/
+@[expose]
 def AnnularLinearOCP.IsRelaxedOptimal (P : AnnularLinearOCP dx du dr m)
     (x0 : EuclideanSpace ℝ (Fin dx)) (u_star : ℝ → EuclideanSpace ℝ (Fin du))
     (s_star : ℝ → ℝ) : Prop :=
@@ -688,6 +699,7 @@ theorem AnnularLinearOCP.isOptimalControl_of_isRelaxedOptimal_of_ae_eq
 /-- Feedback friend subspace criterion: there exist friend matrices `(F, G)` such that
 `P.stateSubspace` equals
 `Matrix.stronglyControllableSubspaceEuclidean (P.A + P.B * F) (P.B * G) (P.C * F) (P.C * G)`. -/
+@[expose]
 def AnnularLinearOCP.HasFriendSubspace (P : AnnularLinearOCP dx du dr m) : Prop :=
   ∃ (F : Matrix (Fin du) (Fin dx) ℝ) (G : Matrix (Fin du) (Fin du) ℝ),
     Matrix.stronglyControllableSubspaceEuclidean (P.A + P.B * F) (P.B * G) (P.C * F) (P.C * G) =

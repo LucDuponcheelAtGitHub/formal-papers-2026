@@ -1,7 +1,7 @@
 module
 /- Source paper attribution (adapted work): Adapted (AI-generated Lean 4 formalization) from:
 Diana Vieira Fernandes and Carlos Santos Silva, "Distributed Vector Assembly via Selector-Anchored
-Diffusion with Local Innovation", arXiv:2609.10201 (v1), https://arxiv.org/abs/2609.10201v1.
+Diffusion with Local Innovation", arXiv:2609.10201 (v2), https://arxiv.org/abs/2609.10201v2.
 Original paper copyright (c) 2026 the authors, licensed under CC BY 4.0
 (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see Section 5 of
 https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical statements and
@@ -21,7 +21,7 @@ local block substitution variant (`rem:exact_local_substitution`, Appendix H.3),
 sufficient decrease (`cor:pointwise_descent`, `eq:pointwise_absorb`), the coupled trajectory
 estimator $\ell_2$-gain bound (`lem:l2_gain`, Appendix D), and the finite-horizon summed-absorption
 corollary (`cor:absorption`, `eq:absorb_cond`, `eq:T_min_abs`, Appendix E) from
-`arXiv:2609.10201v1` under standard Lean axioms.
+`arXiv:2609.10201v2` under standard Lean axioms.
 
 ## Main declarations
 
@@ -56,7 +56,7 @@ corollary (`cor:absorption`, `eq:absorb_cond`, `eq:T_min_abs`, Appendix E) from
 
 ## Source correspondence
 
-- `arXiv_version_1.tex` (`arXiv:2609.10201v1`):
+- `arXiv_version_1.tex` (`arXiv:2609.10201v2`):
   - Section V (`eq:eT_deltas_bound`, `eq:Psi_conf`, `thm:suffdec_conf`, `cor:pointwise_descent`,
     `eq:pointwise_absorb`) and Appendix C.1–C.3:
     `norm_pow_stackedSystemMat_mulVec_le_sub_id`, `norm_terminal_error_le_ratio_mul_sub`,

@@ -1,5 +1,7 @@
 # Formalization of `arXiv:2605.30114v3`
 
+> This formalization is of v3 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Complete, `sorry`-free Lean 4 formalization of every definition, lemma, theorem, corollary,
 proposition, and open problem in Thomas Ransford, *"On the coefficient formula for de
 Branges--Rovnyak norms"* (`arXiv:2605.30114v3`, 4 September 2026), verified entirely under

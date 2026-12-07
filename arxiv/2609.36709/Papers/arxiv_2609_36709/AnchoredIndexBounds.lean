@@ -40,7 +40,7 @@ Corresponds to `arXiv_supplement_renamed.tex` (`§A.4`, Eq.
 
 namespace Papers.arxiv_2609_36709
 
-@[expose] public section
+public section
 
 open scoped BigOperators
 open Set
@@ -52,14 +52,14 @@ section PolyLambda
 /-- The finite anchored polynomial index universe
 $\Lambda_k = \{ \bm{n} \in \mathcal{F} : \prod_{j < \lceil k \rceil} (n_j + 1) \le
 \lceil k \rceil,\ n_j = 0 \text{ for all } j \ge \lceil k \rceil \}$ (`eq:Lambda-def`). -/
-def polyLambda (k : ℝ) : Set (ℕ →₀ ℕ) :=
+@[expose] def polyLambda (k : ℝ) : Set (ℕ →₀ ℕ) :=
   {n | (∀ j, Nat.ceil k ≤ j → n j = 0) ∧
     (∏ j ∈ Finset.range (Nat.ceil k), (n j + 1)) ≤ Nat.ceil k}
 
 theorem polyLambda_def (k : ℝ) :
     polyLambda k =
       {n | (∀ j, Nat.ceil k ≤ j → n j = 0) ∧
-        (∏ j ∈ Finset.range (Nat.ceil k), (n j + 1)) ≤ Nat.ceil k} := rfl
+        (∏ j ∈ Finset.range (Nat.ceil k), (n j + 1)) ≤ Nat.ceil k} := by rfl
 
 theorem mem_polyLambda_iff {k : ℝ} {n : ℕ →₀ ℕ} :
     n ∈ polyLambda k ↔
@@ -222,11 +222,11 @@ section ModelIndexFamily
 
 /-- The model index family $\mathcal{S} = \{ S \subseteq \Lambda_k : |S|_{\bm{w}} \le k \}$
 (`eq:S-def`). -/
-def polyCalS (w : (ℕ →₀ ℕ) → ℝ) (k : ℝ) : Set (Finset (ℕ →₀ ℕ)) :=
+@[expose] def polyCalS (w : (ℕ →₀ ℕ) → ℝ) (k : ℝ) : Set (Finset (ℕ →₀ ℕ)) :=
   {S | (∀ n ∈ S, n ∈ polyLambda k) ∧ weightedCard w S ≤ k}
 
 theorem polyCalS_def (w : (ℕ →₀ ℕ) → ℝ) (k : ℝ) :
-    polyCalS w k = {S | (∀ n ∈ S, n ∈ polyLambda k) ∧ weightedCard w S ≤ k} := rfl
+    polyCalS w k = {S | (∀ n ∈ S, n ∈ polyLambda k) ∧ weightedCard w S ≤ k} := by rfl
 
 theorem mem_polyCalS_iff {w : (ℕ →₀ ℕ) → ℝ} {k : ℝ} {S : Finset (ℕ →₀ ℕ)} :
     S ∈ polyCalS w k ↔ (∀ n ∈ S, n ∈ polyLambda k) ∧ weightedCard w S ≤ k := Iff.rfl
@@ -258,7 +258,7 @@ theorem empty_mem_polyCalSFinset {w : (ℕ →₀ ℕ) → ℝ} {k : ℝ} (hk : 
 
 /-- Nonlinear polynomial union $\mathcal{P}_{\mathcal{S}; \hat{\mathcal{Y}}} =
 \bigcup_{S \in \mathcal{S}} \mathcal{P}_{S; \hat{\mathcal{Y}}}$. -/
-def polyCalSSubspace {Y : Type*} [AddCommMonoid Y] [Module ℝ Y] (w : (ℕ →₀ ℕ) → ℝ)
+@[expose] def polyCalSSubspace {Y : Type*} [AddCommMonoid Y] [Module ℝ Y] (w : (ℕ →₀ ℕ) → ℝ)
     (k : ℝ) (Yhat : Set Y) : Set ((ℕ → ℝ) → Y) :=
   {P | ∃ S ∈ polyCalS w k, ∃ c : (ℕ →₀ ℕ) → Y,
     (∀ n ∈ S, c n ∈ Yhat) ∧ P = fun x ↦ ∑ n ∈ S, tensorLegPoly n x • c n}
@@ -267,7 +267,7 @@ theorem polyCalSSubspace_def {Y : Type*} [AddCommMonoid Y] [Module ℝ Y]
     (w : (ℕ →₀ ℕ) → ℝ) (k : ℝ) (Yhat : Set Y) :
     polyCalSSubspace w k Yhat =
       {P | ∃ S ∈ polyCalS w k, ∃ c : (ℕ →₀ ℕ) → Y,
-        (∀ n ∈ S, c n ∈ Yhat) ∧ P = fun x ↦ ∑ n ∈ S, tensorLegPoly n x • c n} := rfl
+        (∀ n ∈ S, c n ∈ Yhat) ∧ P = fun x ↦ ∑ n ∈ S, tensorLegPoly n x • c n} := by rfl
 
 theorem mem_polyCalSSubspace_iff {Y : Type*} [AddCommMonoid Y] [Module ℝ Y]
     {w : (ℕ →₀ ℕ) → ℝ} {k : ℝ} {Yhat : Set Y} {P : (ℕ → ℝ) → Y} :

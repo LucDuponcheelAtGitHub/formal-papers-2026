@@ -1,5 +1,7 @@
 # Deep-Unfolded Wideband ISAC Beamforming for DMA Under Frequency-Selective Lorentzian Model (`arXiv:2607.03389v1`)
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of the mathematical system model, closed-form gradient derivations,
 projected gradient ascent (PGA) updates, deep-unfolded optimization architecture, and
 computational complexity bounds from Gharagezlou et al. (`arXiv:2607.03389v1`).
@@ -9,9 +11,9 @@ computational complexity bounds from Gharagezlou et al. (`arXiv:2607.03389v1`).
 All notes below refer to the compiled LaTeX source `main.tex`
 (`arXiv:2607.03389v1`).
 
-### 1. Kronecker-Factor Kernel in Radar SNR Reformulation and Lorentzian Gradients (Eqs. (34), (17), and (21))
+### 1. Kronecker-Factor Kernel in Radar SNR Reformulation and Lorentzian Gradients (Eqs. (33), (17), and (21))
 
-- **Location**: `main.tex`, lines 687–690 (Appendix A, Eq. (34)), line 728 (Appendix A, radar SNR
+- **Location**: `main.tex`, lines 687–690 (Appendix A, Eq. (33)), line 728 (Appendix A, radar SNR
   gradient derivation), line 311 (Section III-A, Theorem 1, Eq. (17)), and line 347 (Section III-A,
   Theorem 2, Eq. (21)).
 - **Note**: Using the cyclic property of the trace on
@@ -48,6 +50,11 @@ All notes below refer to the compiled LaTeX source `main.tex`
     a complex Hermitian configuration with $N^{\mathsf d} = 2$, $N^{\mathsf e} = 1$ ($N = 2$) where
     the true radar SNR equals $4$, whereas $(\mathbf{B}_m \otimes \mathbf{I}_1) \odot \mathbf{E}_m$
     yields $0 \neq 4$.
+  - `Papers.arxiv_2607_03389.radarSNR_eq28_lorentzian_counterexample` and
+    `Papers.arxiv_2607_03389.radarSNR_eq28_complex_lorentzian_counterexample`
+    (`Reformulations.lean`): Lorentzian-feasible refinements ($F_{i,l} = f_m = f_{i,l}^{\mathsf R}
+    = \kappa_{i,l} = 1$, $\hat{q}_{m,i,l} = j \in \mathcal{Q}_{m,i,l}$) of both counterexamples
+    satisfying Eq. (13c).
   - `Papers.arxiv_2607_03389.gradFR_radarSNRTot_eq30_counterexample` (`LorentzianGradients.lean`):
     shows that at $(N^{\mathsf d}, N^{\mathsf e}, K, M) = (1, 2, 1, 1)$, the true gradient entry
     $(\nabla_{\mathbf{f}^{\mathsf R}} \gamma^{\mathsf r,\mathsf{tot}})_{0,0}$ equals $8$, whereas
@@ -73,7 +80,10 @@ All notes below refer to the compiled LaTeX source `main.tex`
     while the reported `Overall` formula evaluates to $174$.
   - `Papers.arxiv_2607_03389.unfoldedPGA_ops_le_const` (`UnfoldedPGA.lean`) confirms that the
     leading-order asymptotic complexity $\mathcal{O}\big(MI(K^2 N N^{\mathsf d} + K N^2)\big)$
-    stated on line 559 holds unconditionally in the regime $1 \le N^{\mathsf d} \le \min(N, K)$.
+    stated on line 559 holds in the regime $1 \le N^{\mathsf d} \le N$ and
+    $(N^{\mathsf d})^2 \le K N$ (equivalently $N^{\mathsf d} \le K N^{\mathsf e}$ when
+    $N = N^{\mathsf d} N^{\mathsf e}$, covering the Section IV simulation setting
+    $N^{\mathsf d} = 5$, $N^{\mathsf e} = 10$, $N = 50$, $K = 3$).
 
 ## Source & Attribution
 
@@ -83,7 +93,7 @@ All notes below refer to the compiled LaTeX source `main.tex`
 - **Source**: https://arxiv.org/abs/2607.03389 (`arXiv:2607.03389v1`); arXiv cs.IT (2026)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
-- **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` is an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
+- **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` are an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
 
 ## Scope
 
@@ -96,20 +106,20 @@ All notes below refer to the compiled LaTeX source `main.tex`
 - Numerical simulation figures (`Section IV`, `Figs. 4–10`) report Monte Carlo experiments over
   random near-field channel realizations rather than mathematical theorems and are outside the
   deductive theorem scope.
-- Two minor formula discrepancies in `arXiv:2607.03389v1` (the Kronecker kernel in Eqs. (34),
+- Two minor formula discrepancies in `arXiv:2607.03389v1` (the Kronecker kernel in Eqs. (33),
   (17), and (21), and the Table I `Overall` row coefficients) are documented with concrete Lean
   counterexamples and adjusted formulations in `## Formalization Notes`.
 
 ## Module Map
 
-- [`Papers/arxiv_2607_03389.lean`](Papers/arxiv_2607_03389/) — Root umbrella importing all
-  formalized modules.
+- [`Papers/arxiv_2607_03389/`](Papers/arxiv_2607_03389/) — Formalized Lean 4 modules for
+  `arXiv:2607.03389v1`:
 - [`Defs.lean`](Papers/arxiv_2607_03389/Defs.lean) — OFDM subcarrier grid, microstrip propagation (Eq. (1)),
   frequency-selective Lorentzian element responses (Eqs. (2)–(3)), near-field channels
   (Eqs. (4)–(6)), user SINR (Eq. (12)), radar SNR (Eq. (10)), and beamforming problems
   (Problems (13)–(14)).
 - [`Reformulations.lean`](Papers/arxiv_2607_03389/Reformulations.lean) — Vectorized and reduced-support user SINR
-  identities (Appendix A), quadratic-form radar SNR identity (Eq. (34) adjusted formulation and
+  identities (Appendix A), quadratic-form radar SNR identity (Eq. (33) adjusted formulation and
   counterexamples), Lorentzian partial derivatives (Appendices A–B), and Wirtinger calculus lemmas.
 - [`LorentzianGradients.lean`](Papers/arxiv_2607_03389/LorentzianGradients.lean) — Closed-form Fréchet derivatives of
   aggregate user SINR, radar SNR, and the logarithmic QoS barrier with respect to resonance

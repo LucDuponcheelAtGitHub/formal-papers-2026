@@ -24,6 +24,7 @@ sources:
     url: "https://arxiv.org/abs/2603.21870"
     source_category: "arxiv"
     arxiv: "2603.21870"
+    arxiv_version: "v1"
     submitted_date: "2026-03-23"
     updated_date: "2026-03-24"
 
@@ -45,14 +46,14 @@ automation:
 
 status:
   axioms:
-    - "propext"
-    - "Classical.choice"
-    - "Quot.sound"
+    - propext
+    - Classical.choice
+    - Quot.sound
   sorry_count: 0
   sorry_in_definitions: 0
 
 fidelity:
-  divergences: "Definition 2.2 gauge-action sign reconciliation documented in README.md under Formalization Notes"
+  divergences: "Definition 2.2 gauge-action sign reconciliation, explicit Theorems 2.3 and 2.10 non-degeneracy hypotheses, and Section 3 conserved-quantity class definitions documented in README.md under Formalization Notes"
 
 review:
   status: "agent-reviewed"

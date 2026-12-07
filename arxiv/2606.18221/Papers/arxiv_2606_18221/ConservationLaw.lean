@@ -23,7 +23,7 @@ import Mathlib.MeasureTheory.Integral.IntervalIntegral.FundThmCalculus
 
 Mathematical formalization of Section 2 (Sections 2.1 and 2.2) of Hao Wang, Chi-Wang Shu, and Qi
 Tang, *LGNO: A Local--Global Neural Operator for Hyperbolic Conservation Laws*
-(`arXiv:2606.18221v1`):
+(`arXiv:2606.18221v2`):
 
 1. **Classical multidimensional conservation laws (§2.1)**: `IsClassicalConservationSolution` for
    $m$-component systems in $d$ spatial dimensions, constant-state solutions, and temporal/initial

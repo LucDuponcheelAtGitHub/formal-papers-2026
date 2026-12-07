@@ -1,5 +1,7 @@
 # Lean 4 Formalization of `arXiv:2609.34248v1`
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 (`v4.36.0`) formalization of the mathematical content and derivations of Parameshwar R.
 Pasnoori, *"RG Limit Cycles in BKT Flows $\equiv$ Periodic Real-Time Dynamics in the Current-Current
 Perturbed $SU(2)_1$ WZW Model"*, `arXiv:2609.34248v1` (`RGcycle.tex`

@@ -2,7 +2,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Adeel Mahmood, "Joint Source-Channel Coding
    of Gaussian Sources over Block Erasure Channels: Nonasymptotic Bounds and Channel-Uniform
-   Normal Approximations", arXiv:2609.38725 (v1), https://arxiv.org/abs/2609.38725v1. Original
+   Normal Approximations", arXiv:2609.38725 (v2), https://arxiv.org/abs/2609.38725v2. Original
    paper copyright (c) 2026 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -33,7 +33,7 @@ import TauCeti.Probability.Distributions.PoissonBinomial.Basic
 # Channel, Source, and Spherical-Cap Carriers for GMS–BLEC Coding
 
 Foundational probability laws, information densities, rate-distortion quantities, and spherical-cap
-functions for `arXiv:2609.38725v1` under standard Lean axioms:
+functions for `arXiv:2609.38725v2` under standard Lean axioms:
 
 1. **Extended-real logarithms and information densities**: `erealNegLog`, `jointInfoDensity`,
    and `auxInfoDensity` via `ENNReal.log`, `MeasureTheory.erealLog`, and Radon–Nikodym
@@ -62,7 +62,7 @@ functions for `arXiv:2609.38725v1` under standard Lean axioms:
 
 ## Source correspondence
 
-Corresponds to `main.tex` (`arXiv:2609.38725v1`):
+Corresponds to `main.tex` (`arXiv:2609.38725v2`):
 - Section II, Preliminaries (`\label{pyi}`, Table `\label{tab:parameters}`), and
 - Section IV maximal source cap.
 

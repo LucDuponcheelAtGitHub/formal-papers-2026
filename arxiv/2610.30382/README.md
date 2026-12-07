@@ -1,22 +1,24 @@
-# Formalization of *The longest increasing subsequences of Luce permutations and permutons* (`arXiv:2610.30382`)
+# Formalization of *The longest increasing subsequences of Luce permutations and permutons* (`arXiv:2610.30382v2`)
+
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
 
 ## Source & Attribution
 
 - **Title**: *The longest increasing subsequences of Luce permutations and permutons*
 - **Author(s)**: Jacopo Borga, Victor Dubach
 - **Copyright**: Copyright © 2026 Jacopo Borga, Victor Dubach (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2610.30382 (`arXiv:2610.30382`); arXiv math.PR (2026)
+- **Source**: https://arxiv.org/abs/2610.30382v2 (`arXiv:2610.30382v2`, v2 dated 2026-10-29); arXiv math.PR (2026)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion [Formalization Notes](#formalization-notes) files are an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
 
 ## Scope
 
-This formalization covers all compiled definitions, theorems, propositions, lemmas, corollaries, and worked examples of `arXiv:2610.30382` inside `namespace Papers.arxiv_2610_30382` (built via Lake library `Papers_arxiv_2610_30382` covering `Papers/arxiv_2610_30382/*.lean`), including McDiarmid's bounded-differences inequality, the exponential representation of Luce permutations, and all three parts of the Luce permuton limit theorem in `Permuton`.
+This formalization covers all compiled definitions, theorems, propositions, lemmas, corollaries, and worked examples of `arXiv:2610.30382v2` inside `namespace Papers.arxiv_2610_30382` (built via Lake library `Papers_arxiv_2610_30382` covering `Papers/arxiv_2610_30382/*.lean`), including McDiarmid's bounded-differences inequality, the exponential representation of Luce permutations, and all three parts of the Luce permuton limit theorem in `Permuton`.
 
 ## Axioms
 
-All 1,325 declarations in `Papers.arxiv_2610_30382` are proved completely (`sorry_count = 0`) using only the three standard Lean 4 foundational axioms: `propext`, `Classical.choice`, and `Quot.sound` (zero custom axioms and zero `PaperLib` megatheorems, verified by `lake exe axioms --root Papers`).
+All 1,331 declarations in `Papers.arxiv_2610_30382` are proved completely (`sorry_count = 0`) using only the three standard Lean 4 foundational axioms: `propext`, `Classical.choice`, and `Quot.sound` (zero custom axioms and zero `PaperLib` megatheorems, verified by `lake exe axioms --root Papers`).
 
 ## Module Structure & Paper Correspondence
 
@@ -41,6 +43,6 @@ All 1,325 declarations in `Papers.arxiv_2610_30382` are proved completely (`sorr
 
 ## Formalization Notes
 
-Source: Jacopo Borga and Victor Dubach, *The longest increasing subsequences of Luce permutations and permutons* (`arXiv:2610.30382`, 2026).
+Source: Jacopo Borga and Victor Dubach, *The longest increasing subsequences of Luce permutations and permutons* (`arXiv:2610.30382v2`, 2026).
 
 No mathematical errata were found in the compiled text of `main.tex`. Every compiled theorem, proposition, lemma, corollary, and worked example was formalized faithfully with its stated hypotheses.

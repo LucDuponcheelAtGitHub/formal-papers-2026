@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted from: A. I. Komech, E. A. Kopylova, "On single-frequency asymptotics
    for the Maxwell-Bloch equations: pure states", arXiv:2603.17888 (2026-03-30),
-   https://arxiv.org/abs/2603.17888v1. Copyright (c) 2026 A. I. Komech and
+   https://arxiv.org/abs/2603.17888v5. Copyright (c) 2026 A. I. Komech and
    E. A. Kopylova, licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/, legal code:
    https://creativecommons.org/licenses/by/4.0/legalcode), provided without
@@ -27,7 +27,7 @@ Explicit near-identity trigonometric antiderivative correctors `intNorthCorrecto
 `intSphereCorrector` and their continuous spatial Fréchet derivatives, supplying the exact inputs
 needed by `ODE.exists_exp_attracting_averaging_of_isHurwitzStable` in Section 6.2 of
 A. I. Komech and E. A. Kopylova, *On single-frequency asymptotics for the Maxwell--Bloch equations:
-pure states* (`arXiv:2603.17888v1`, 2026-03-30).
+pure states* (`arXiv:2603.17888v5`, 2026-03-30).
 
 ## Main declarations
 

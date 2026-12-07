@@ -16,7 +16,7 @@ public import Papers.arxiv_2609_31811.UpperLocal
 
 This module formalizes Section 5.3 (Local charges and global defect cancellation), Section 5.4
 (Removing leaf weights), and Section 5.5 (Consolidation to one ambient root) of John Fairfax-Ball,
-*"The stacking number of a tree"* (`arXiv:2609.31811v1`, `sections/upper.tex:177–432`).
+*"The stacking number of a tree"* (`arXiv:2609.31811v2`, `sections/upper.tex:177–432`).
 
 ## Main definitions and results
 

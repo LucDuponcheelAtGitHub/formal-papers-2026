@@ -15,10 +15,10 @@ public import Mathlib.Combinatorics.SimpleGraph.Bipartite
 public import Mathlib.Combinatorics.SimpleGraph.CycleGraph
 
 /-!
-# Sequential Matrix Recurrence and Bipartite Analysis (`arXiv:2601.02052v1`)
+# Sequential Matrix Recurrence and Bipartite Analysis (`arXiv:2601.02052v2`)
 
 Formalization of the sequential matrix algorithm in Section 2.2 of Mikhail Tuzhilin,
-*"A series of real networks invariants"* (`arXiv:2601.02052v1`), together with an exact
+*"A series of real networks invariants"* (`arXiv:2601.02052v2`), together with an exact
 correction and characterization of Step 2.
 
 ## Main declarations

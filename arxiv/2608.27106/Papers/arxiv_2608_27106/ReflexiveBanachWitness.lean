@@ -25,7 +25,7 @@ Banach space `PiLp 3 (Fin 2 → ℝ)` with `p = q = 2`, non-identity `K`, non-ze
 `δ = 1 > 0`, and `v† ≠ 0`, under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`).
 -/
 
-@[expose] public section
+public section
 
 open Function Set
 open ContinuousLinearMap (precomp)
@@ -133,15 +133,15 @@ private lemma coord_quad_reference_props {E : Type*} [NormedAddCommGroup E] [Nor
       _ = 2⁻¹ * (L₀ u₁ ^ 2 + L₁ u₁ ^ 2) - 2⁻¹ * (L₀ u₂ ^ 2 + L₁ u₂ ^ 2) -
           (L₀ u₂ * L₀ u₁ + L₁ u₂ * L₁ u₁ - (L₀ u₂ * L₀ u₂ + L₁ u₂ * L₁ u₂)) := by ring⟩
   refine ⟨hsub, hφ_in,
-    ⟨⟨0, by
+    isBanachEssentiallySmooth_of_inGamma0 hφ_in ⟨0, by
       rw [show {x : E | φ x ≠ ⊤} = Set.univ from Set.eq_univ_of_forall fun _ ↦ EReal.coe_ne_top _,
-        interior_univ]; trivial⟩,
-      fun z ↦ by rw [hsub z]; exact Set.subsingleton_singleton⟩,
-    ⟨⟨0, by
+        interior_univ]; trivial⟩
+      (fun z ↦ by rw [hsub z]; exact Set.subsingleton_singleton),
+    isBanachEssentiallyStrictlyConvex_of_inGamma0 hφ_in ⟨0, by
       rw [show {Φ : SD(E) | Conj(E) φ Φ ≠ ⊤} = Set.univ from
         Set.eq_univ_of_forall fun Φ ↦ by rw [hfc]; exact EReal.coe_ne_top _,
-        interior_univ]; trivial⟩,
-      fun Φ ↦ by rw [hsub' Φ]; exact Set.subsingleton_singleton⟩,
+        interior_univ]; trivial⟩
+      (fun Φ ↦ by rw [hsub' Φ]; exact Set.subsingleton_singleton),
     hφ_sc, hφ_uc, fun ψ hψ ↦ ?_⟩
   subst hψ
   let Φ₀ : SD(E) := L₀; let Φ₁ : SD(E) := L₁
@@ -219,26 +219,26 @@ private lemma coord_quad_reference_props {E : Type*} [NormedAddCommGroup E] [Nor
         nlinarith [mul_le_mul_of_nonneg_right h1 hΦ_pos.le]
       exact EReal.coe_le_coe_iff.mpr hge⟩
   refine ⟨hψ_in,
-    ⟨⟨0, by
+    isBanachEssentiallySmooth_of_inGamma0 hψ_in ⟨0, by
       rw [show {Φ : SD(E) | (((2 : ℝ)⁻¹ * ((Φ e₀) ^ 2 + (Φ e₁) ^ 2) : ℝ) : EReal) ≠ ⊤} = Set.univ
-        from Set.eq_univ_of_forall fun _ ↦ EReal.coe_ne_top _, interior_univ]; trivial⟩,
-      fun Φ ↦ by
+        from Set.eq_univ_of_forall fun _ ↦ EReal.coe_ne_top _, interior_univ]; trivial⟩
+      (fun Φ ↦ by
         rw [show (fun Φ : SD(E) ↦ (((2 : ℝ)⁻¹ * ((Φ e₀) ^ 2 + (Φ e₁) ^ 2) : ℝ) : EReal)) =
           fun Φ ↦ (((2 : ℝ)⁻¹ * ((hL0' Φ) ^ 2 + (hL1' Φ) ^ 2) : ℝ) : EReal) from rfl,
           subdifferential_coe_eq_singleton_fderiv (fun w ↦ (hd' w).differentiableAt) hconv' Φ]
-        exact Set.subsingleton_singleton⟩,
-    ⟨⟨0, by
+        exact Set.subsingleton_singleton),
+    isBanachEssentiallyStrictlyConvex_of_inGamma0 hψ_in ⟨0, by
       rw [show {η : SD(SD(E)) |
           Conj(SD(E)) (fun Φ : SD(E) ↦ (((2 : ℝ)⁻¹ * ((Φ e₀) ^ 2 + (Φ e₁) ^ 2) : ℝ) : EReal)) η ≠
             ⊤} = Set.univ from Set.eq_univ_of_forall fun η ↦ by
           rw [show (fun Φ : SD(E) ↦ (((2 : ℝ)⁻¹ * ((Φ e₀) ^ 2 + (Φ e₁) ^ 2) : ℝ) : EReal)) =
             fun Φ ↦ (((2 : ℝ)⁻¹ * ((hL0' Φ) ^ 2 + (hL1' Φ) ^ 2) : ℝ) : EReal) from rfl, hfc']
           exact EReal.coe_ne_top _,
-        interior_univ]; trivial⟩,
-      fun η ↦ by
+        interior_univ]; trivial⟩
+      (fun η ↦ by
         rw [show (fun Φ : SD(E) ↦ (((2 : ℝ)⁻¹ * ((Φ e₀) ^ 2 + (Φ e₁) ^ 2) : ℝ) : EReal)) =
           fun Φ ↦ (((2 : ℝ)⁻¹ * ((hL0' Φ) ^ 2 + (hL1' Φ) ^ 2) : ℝ) : EReal) from rfl]
-        exact hsub'' η⟩,
+        exact hsub'' η),
     hψ_sc, ⟨hcd, fun v₁ v₂ _ ξ hξ ↦ by
       have hξ' : ξ ∈ Sub(SD(E))
           (fun Φ ↦ (((2 : ℝ)⁻¹ * ((hL0' Φ) ^ 2 + (hL1' Φ) ^ 2) : ℝ) : EReal)) v₂ := hξ

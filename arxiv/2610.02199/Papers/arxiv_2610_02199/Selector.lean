@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Jichao Jiang, Cristian McGee, El Houcine
    Bergou, HanQin Cai, Aritra Dutta, "TACO: Ternary Absolute-max Column-wise One-sparse
-   Optimizer for LLM Fine-Tuning", arXiv:2610.02199 (v1), https://arxiv.org/abs/2610.02199.
+   Optimizer for LLM Fine-Tuning", arXiv:2610.02199 (v2), https://arxiv.org/abs/2610.02199.
    Original paper copyright (c) 2026 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -19,7 +19,7 @@ public import Mathlib.Basic.Real.Sign
 
 This module formalizes the columnwise absolute-max selector $\mathcal{S}$, the top-$k$ heavy-hitter
 operator $\mathcal{H}_k$, local steepest-descent optimality in single-matrix and multilayer
-settings, and the multilayer sign discrepancy counterexample (`Erratum 1`) of `arXiv:2610.02199v1`.
+settings, and the multilayer sign discrepancy counterexample (`Erratum 1`) of `arXiv:2610.02199v2`.
 
 ## Main declarations
 
@@ -42,7 +42,7 @@ settings, and the multilayer sign discrepancy counterexample (`Erratum 1`) of `a
 
 ## Formalization Notes
 
-In `Appendix.tex` (line 93 of `arXiv:2610.02199v1`), the minimizer of
+In `Appendix.tex` (line 93 of `arXiv:2610.02199v2`), the minimizer of
 $\min_D \sum_\ell \langle G^{(\ell)}, D^{(\ell)} \rangle_F$ subject to $\mathcal{N}(D) \le 1$ is
 written as $D^{(\ell)} = \frac{m_\ell}{n_\ell} \mathcal{S}(G^{(\ell)})$ without the minus sign,
 which maximizes rather than minimizes the linear objective (witnessed both on `1 × 1` matrices in

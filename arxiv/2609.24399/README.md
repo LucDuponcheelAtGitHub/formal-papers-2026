@@ -1,5 +1,7 @@
 # Completing the Existence Problem for Integer Relative Heffter Arrays $\mathrm{H}_k(n;k)$ (`arXiv:2609.24399`)
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Formalization in Lean 4 of Lorenzo Mella, *Completing the Existence Problem for Integer Relative Heffter Arrays $\mathrm{H}_k(n;k)$* (`arXiv:2609.24399`), resolving the remaining open case $k = 5$, $n \equiv 0 \pmod 4$ ($n \ge 8$) and completing the necessary-and-sufficient existence classification of diagonal integer relative Heffter arrays $\mathrm{H}_k(n;k)$ for all $3 \le k \le n$ under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`).
 
 ## Formalization Notes
@@ -13,7 +15,7 @@ None.
 - **Title**: *Completing the Existence Problem for Integer Relative Heffter Arrays $\mathrm{H}_k(n;k)$*
 - **Author(s)**: Lorenzo Mella
 - **Copyright**: Copyright © 2026 Lorenzo Mella (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2609.24399 (`arXiv:2609.24399`, submitted 2026-09-21); arXiv math.CO (2026)
+- **Source**: https://arxiv.org/abs/2609.24399 (`arXiv:2609.24399v1`, submitted 2026-09-21); arXiv math.CO (2026)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` is an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.

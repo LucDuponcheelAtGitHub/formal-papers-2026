@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Daniel Schadt, Christoph Coijanovic,
-   Thorsten Strufe, "FoSAM: Forward Secret Messaging in Ad-Hoc Networks", arXiv:2603.12871,
+   Thorsten Strufe, "FoSAM: Forward Secret Messaging in Ad-Hoc Networks", arXiv:2603.12871v1,
    https://arxiv.org/abs/2603.12871. Original paper copyright (c) 2026 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -10,8 +10,8 @@ module
    authors is implied. See README.md.
 -/
 
-public import Mathlib.Data.List.Basic
-public import Mathlib.Data.Nat.Basic
+import Mathlib.Data.List.Basic
+import Mathlib.Data.Nat.Basic
 import Mathlib.Data.List.Infix
 import Mathlib.Data.List.Nodup
 import Mathlib.Tactic.Linarith
@@ -20,7 +20,7 @@ import Mathlib.Tactic.Linarith
 # Identity-Epoch Binary Tree for FoSAM's Asymmetric Ratchet
 
 This module formalizes the complete binary identity-epoch tree underlying Canetti's
-HIBE-to-ke-PKE transformation as used in FoSAM (`arXiv:2603.12871`, Section 5.2, Algorithms 2–3,
+HIBE-to-ke-PKE transformation as used in FoSAM (`arXiv:2603.12871v1`, Section 5.2, Algorithms 2–3,
 and Figure 1, `main.tex:497–586`).
 
 A binary tree of depth `D` contains `2^(D + 1) - 1` identities, represented as bit lists
@@ -122,6 +122,14 @@ def expandStack (D : ℕ) (st : List EpochId) : List EpochId :=
 
 /-! ### Basic Properties of `totalEpochs` and `preorderFrom` -/
 
+theorem leftChild_length (id : EpochId) : (leftChild id).length = id.length + 1 := by
+  simp [leftChild]
+
+theorem rightChild_length (id : EpochId) : (rightChild id).length = id.length + 1 := by
+  simp [rightChild]
+
+theorem isLeaf_eq_decide (D : ℕ) (id : EpochId) : isLeaf D id = decide (D ≤ id.length) := rfl
+
 theorem isLeaf_eq_true_iff (D : ℕ) (id : EpochId) :
     isLeaf D id = true ↔ D ≤ id.length := by
   simp only [isLeaf, decide_eq_true_eq]
@@ -129,6 +137,8 @@ theorem isLeaf_eq_true_iff (D : ℕ) (id : EpochId) :
 theorem isLeaf_eq_false_iff (D : ℕ) (id : EpochId) :
     isLeaf D id = false ↔ id.length < D := by
   simp only [isLeaf, decide_eq_false_iff_not, Nat.not_le]
+
+theorem totalEpochs_eq (D : ℕ) : totalEpochs D = 2 ^ (D + 1) - 1 := rfl
 
 @[simp] theorem totalEpochs_zero : totalEpochs 0 = 1 := rfl
 
@@ -647,11 +657,76 @@ private theorem stackStep_iter_sub {p : EpochId} {h : ℕ} :
               rw [← hlenR]
               exact ih (k' - totalEpochs h) hrem
 
+@[simp] theorem fastStackFrom_zero (p : EpochId) (h : ℕ) : fastStackFrom p h 0 = [p] := by
+  cases h <;> rfl
+
+theorem fastStackFrom_succ_succ (p : EpochId) (h k : ℕ) :
+    fastStackFrom p (h + 1) (k + 1) =
+      if k < totalEpochs h then
+        fastStackFrom (leftChild p) h k ++ [rightChild p]
+      else
+        fastStackFrom (rightChild p) h (k - totalEpochs h) := by rfl
+
+theorem fastStackIds_def (D t : ℕ) : fastStackIds D t = fastStackFrom [] D t := by rfl
+
 /-- `fastStackIds D t` agrees with `stackIds D t` for every `t ≤ totalEpochs D`. -/
 theorem fastStackIds_eq_stackIds {D t : ℕ} (ht : t ≤ totalEpochs D) :
     fastStackIds D t = stackIds D t := by
   have h := stackStep_iter_sub (p := []) (h := D) t ht
   simpa only [List.length_nil, Nat.zero_add, fastStackIds, stackIds] using h.symm
+
+/-- Direct `O(D)` computation of `epochId` in the subtree of height `h` rooted at `p`. -/
+def fastEpochIdFrom (p : EpochId) : ℕ → ℕ → EpochId
+  | _, 0 => p
+  | 0, _ + 1 => []
+  | h + 1, k + 1 =>
+    if k < totalEpochs h then
+      fastEpochIdFrom (leftChild p) h k
+    else
+      fastEpochIdFrom (rightChild p) h (k - totalEpochs h)
+
+/-- Direct `O(D)` computation of the identity associated with epoch `t` in a depth-`D` tree. -/
+def fastEpochId (D t : ℕ) : EpochId := fastEpochIdFrom [] D t
+
+theorem fastEpochId_def (D t : ℕ) : fastEpochId D t = fastEpochIdFrom [] D t := by rfl
+
+@[simp] theorem fastEpochIdFrom_zero (p : EpochId) (h : ℕ) :
+    fastEpochIdFrom p h 0 = p := by
+  cases h <;> rfl
+
+@[simp] theorem fastEpochIdFrom_zero_right (p : EpochId) (k : ℕ) :
+    fastEpochIdFrom p 0 (k + 1) = [] := by rfl
+
+theorem fastEpochIdFrom_succ_succ (p : EpochId) (h k : ℕ) :
+    fastEpochIdFrom p (h + 1) (k + 1) =
+      if k < totalEpochs h then
+        fastEpochIdFrom (leftChild p) h k
+      else
+        fastEpochIdFrom (rightChild p) h (k - totalEpochs h) := by rfl
+
+theorem fastEpochIdFrom_eq_getD (p : EpochId) (h k : ℕ) :
+    fastEpochIdFrom p h k = (preorderFrom p h).getD k [] := by
+  induction h generalizing p k with
+  | zero =>
+    cases k <;> simp [fastEpochIdFrom, preorderFrom]
+  | succ h ih =>
+    cases k with
+    | zero =>
+      simp [fastEpochIdFrom, preorderFrom]
+    | succ k =>
+      simp only [fastEpochIdFrom, preorderFrom_succ, List.getD_cons_succ]
+      split_ifs with hk
+      · rw [List.getD_eq_getElem?_getD,
+          List.getElem?_append_left (by simpa [length_preorderFrom] using hk),
+          ← List.getD_eq_getElem?_getD, ih]
+      · have hge : (preorderFrom (leftChild p) h).length ≤ k := by
+          simpa [length_preorderFrom] using Nat.le_of_not_lt hk
+        rw [List.getD_eq_getElem?_getD, List.getElem?_append_right hge,
+          length_preorderFrom, ← List.getD_eq_getElem?_getD, ih]
+
+/-- `fastEpochId D t` agrees with `epochId D t` for every `D` and `t`. -/
+theorem fastEpochId_eq_epochId (D t : ℕ) : fastEpochId D t = epochId D t :=
+  fastEpochIdFrom_eq_getD [] D t
 
 /-! ### Concrete Verification of Figure 1 (`D = 2`, Epochs `0..6`) -/
 

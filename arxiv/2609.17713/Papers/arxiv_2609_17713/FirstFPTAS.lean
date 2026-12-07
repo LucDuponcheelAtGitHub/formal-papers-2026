@@ -11,22 +11,22 @@ module
    authors is implied. See README.md.
 -/
 
-public import Mathlib.Algebra.BigOperators.Ring.Finset
-public import Mathlib.Algebra.Order.Archimedean.Real.Basic
 public import Mathlib.Algebra.Order.Floor.Defs
 public import Mathlib.Algebra.Order.Floor.Ring
-public import Mathlib.Algebra.Order.Floor.Semifield
 public import Mathlib.Algebra.Order.Monoid.WithTop
 public import Mathlib.Basic.Real.Basic
 public import Mathlib.Data.Finset.Interval
 public import Mathlib.Data.Finset.Lattice.Fold
 public import Mathlib.Data.Int.Interval
-public import Mathlib.Order.WithBot
 public import Papers.arxiv_2609_17713.Defs
 public import Papers.arxiv_2609_17713.Structure
 public import Papers.arxiv_2609_17713.LPApprox
 public import Papers.arxiv_2609_17713.FirstDP
 
+import Mathlib.Algebra.BigOperators.Ring.Finset
+import Mathlib.Algebra.Order.Archimedean.Real.Basic
+import Mathlib.Algebra.Order.Floor.Semifield
+import Mathlib.Order.WithBot
 import Mathlib.Tactic.FieldSimp
 import Mathlib.Tactic.Linarith
 import Mathlib.Tactic.Positivity
@@ -48,27 +48,37 @@ guarantee under standard Lean axioms.
   and $\hat p_i = \lfloor p_i / \lambda \rfloor$.
 - `ColoredKnapsack.fptasZMin`, `ColoredKnapsack.fptasZMax`,
   `ColoredKnapsack.firstFPTASDPTable`, `ColoredKnapsack.fptasTerminalProfits`,
+  `ColoredKnapsack.firstFPTASBacktrack`, `ColoredKnapsack.firstFPTASSorted`,
   `ColoredKnapsack.firstFPTAS`: restricted profit window $[z_{\min}, z_{\max}]$, capacity-pruned
-  scaled DP table, and FPTAS solution selection (Algorithm 5.1 `\label{alg:fptas}`).
-- `ColoredKnapsack.firstFPTAS_isFeasible`, `ColoredKnapsack.firstFPTAS_approx_guarantee`:
-  feasibility and $(1 - \varepsilon)\mathrm{OPT}$ approximation guarantee
-  (Proposition 5.1 `\label{thm:guarantee}`).
+  scaled DP table, explicit table backtracking, color-sorting wrapper, and FPTAS solution
+  selection (Algorithm 5.1).
+- `ColoredKnapsack.firstFPTASBacktrack_mem_and_weight`,
+  `ColoredKnapsack.firstFPTASSorted_isFeasible`,
+  `ColoredKnapsack.firstFPTASSorted_approx_guarantee`,
+  `ColoredKnapsack.firstFPTAS_isFeasible`, `ColoredKnapsack.firstFPTAS_approx_guarantee`,
+  `ColoredKnapsack.firstFPTAS_lpLowerBound_approx_guarantee`: backtracking correctness,
+  feasibility, and $(1 - \varepsilon)\mathrm{OPT}$ approximation guarantee (Proposition 5.1).
 
 ## Source correspondence
 
-- `\label{sec:fptas}`, `\label{alg:fptas}` (`manuscript.tex`, lines 720–752):
+- Section 5, Algorithm 5.1 (`manuscript.tex:720-752`):
   `ColoredKnapsack.fptasUB`, `ColoredKnapsack.fptasScaleFactor`,
   `ColoredKnapsack.scaledProfit`, `ColoredKnapsack.fptasZMin`, `ColoredKnapsack.fptasZMax`,
-  `ColoredKnapsack.firstFPTASDPTable`, `ColoredKnapsack.firstFPTAS`.
-- `\label{thm:guarantee}` (`manuscript.tex`, lines 756–841):
-  `ColoredKnapsack.firstFPTAS_isFeasible` and `ColoredKnapsack.firstFPTAS_approx_guarantee`.
+  `ColoredKnapsack.firstFPTASDPTable`, `ColoredKnapsack.firstFPTASBacktrack`,
+  `ColoredKnapsack.firstFPTASSorted`, `ColoredKnapsack.firstFPTAS`.
+- Proposition 5.1 (`manuscript.tex:756-841`):
+  `ColoredKnapsack.firstFPTASBacktrack_mem_and_weight`,
+  `ColoredKnapsack.firstFPTASSorted_isFeasible`,
+  `ColoredKnapsack.firstFPTASSorted_approx_guarantee`,
+  `ColoredKnapsack.firstFPTAS_isFeasible`, `ColoredKnapsack.firstFPTAS_approx_guarantee`, and
+  `ColoredKnapsack.firstFPTAS_lpLowerBound_approx_guarantee`.
 
 ## Formalization Notes
 
 None.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2609_17713
 
@@ -79,17 +89,19 @@ namespace ColoredKnapsack
 variable {n m : ℕ} (I : ColoredKnapsack n m)
 
 /-- Upper bound $\mathrm{UB} = 3 \cdot \mathrm{LB}$. -/
-def fptasUB (LB : ℤ) : ℤ :=
+@[expose] def fptasUB (LB : ℤ) : ℤ :=
   3 * LB
 
-theorem fptasUB_def (LB : ℤ) : fptasUB LB = 3 * LB := rfl
+theorem fptasUB_def (LB : ℤ) : fptasUB LB = 3 * LB := by
+  unfold fptasUB; rfl
 
 /-- Scaling factor $\lambda = \varepsilon \cdot \mathrm{LB} / n$ (Algorithm 5.1, line 3). -/
-noncomputable def fptasScaleFactor (n : ℕ) (LB : ℤ) (ε : ℝ) : ℝ :=
+@[expose] noncomputable def fptasScaleFactor (n : ℕ) (LB : ℤ) (ε : ℝ) : ℝ :=
   ε * (LB : ℝ) / (n : ℝ)
 
 theorem fptasScaleFactor_def (n : ℕ) (LB : ℤ) (ε : ℝ) :
-    fptasScaleFactor n LB ε = ε * (LB : ℝ) / (n : ℝ) := rfl
+    fptasScaleFactor n LB ε = ε * (LB : ℝ) / (n : ℝ) := by
+  unfold fptasScaleFactor; rfl
 
 /-- Positivity of the scaling factor $\lambda = \varepsilon \cdot \mathrm{LB} / n$ when
 $n \ge 1$, $\mathrm{LB} > 0$, and $\varepsilon > 0$. -/
@@ -102,31 +114,39 @@ theorem fptasScaleFactor_pos [NeZero n] {LB : ℤ} {ε : ℝ}
   positivity
 
 /-- Scaled profit $\hat p_i = \lfloor p_i / \lambda \rfloor$ of item $i$. -/
-noncomputable def scaledProfit (LB : ℤ) (ε : ℝ) (i : Fin n) : ℤ :=
+@[expose] noncomputable def scaledProfit (LB : ℤ) (ε : ℝ) (i : Fin n) : ℤ :=
   ⌊(I.profit i : ℝ) / fptasScaleFactor n LB ε⌋
 
 theorem scaledProfit_def (LB : ℤ) (ε : ℝ) (i : Fin n) :
-    I.scaledProfit LB ε i = ⌊(I.profit i : ℝ) / fptasScaleFactor n LB ε⌋ := rfl
+    I.scaledProfit LB ε i = ⌊(I.profit i : ℝ) / fptasScaleFactor n LB ε⌋ := by
+  unfold scaledProfit; rfl
 
 /-- Scaled profit vector $\hat p : \mathrm{Fin}\ n \to \mathbb{Z}$. -/
-noncomputable def scaledProfits (LB : ℤ) (ε : ℝ) : Fin n → ℤ :=
+@[expose] noncomputable def scaledProfits (LB : ℤ) (ε : ℝ) : Fin n → ℤ :=
   fun i ↦ I.scaledProfit LB ε i
 
 @[simp]
 theorem scaledProfits_apply (LB : ℤ) (ε : ℝ) (i : Fin n) :
-    I.scaledProfits LB ε i = I.scaledProfit LB ε i := rfl
+    I.scaledProfits LB ε i = I.scaledProfit LB ε i := by
+  unfold scaledProfits; rfl
 
 /-- Scaled $\mathrm{ColKP}$ instance obtained by replacing $p$ with $\hat p$. -/
-noncomputable def scaledInstance (LB : ℤ) (ε : ℝ) : ColoredKnapsack n m :=
+@[expose] noncomputable def scaledInstance (LB : ℤ) (ε : ℝ) : ColoredKnapsack n m :=
   I.withProfit (I.scaledProfits LB ε)
 
 theorem scaledInstance_def (LB : ℤ) (ε : ℝ) :
-    I.scaledInstance LB ε = I.withProfit (I.scaledProfits LB ε) := rfl
+    I.scaledInstance LB ε = I.withProfit (I.scaledProfits LB ε) := by
+  unfold scaledInstance; rfl
 
 /-- Lower endpoint $z_{\min}$ of the scaled profit window (Algorithm 5.1, lines 4–8). -/
-noncomputable def fptasZMin [NeZero n] (LB : ℤ) (ε : ℝ) : ℤ :=
+@[expose] noncomputable def fptasZMin [NeZero n] (LB : ℤ) (ε : ℝ) : ℤ :=
   if ∀ i : Fin n, 0 ≤ I.profit i then 0
   else ⌊-(n : ℝ) * (I.pMax : ℝ) / fptasScaleFactor n LB ε⌋
+
+theorem fptasZMin_def [NeZero n] (LB : ℤ) (ε : ℝ) :
+    I.fptasZMin LB ε =
+      (if ∀ i : Fin n, 0 ≤ I.profit i then 0
+      else ⌊-(n : ℝ) * (I.pMax : ℝ) / fptasScaleFactor n LB ε⌋) := rfl
 
 theorem fptasZMin_of_forall_nonneg [NeZero n] {LB : ℤ} {ε : ℝ}
     (h : ∀ i : Fin n, 0 ≤ I.profit i) :
@@ -139,11 +159,18 @@ theorem fptasZMin_of_not_forall_nonneg [NeZero n] {LB : ℤ} {ε : ℝ}
   ite_eq_right_iff.mpr fun hall ↦ absurd hall h
 
 /-- Upper endpoint $z_{\max}$ of the scaled profit window (Algorithm 5.1, lines 4–8). -/
-noncomputable def fptasZMax [NeZero n] (LB : ℤ) (ε : ℝ) : ℤ :=
+@[expose] noncomputable def fptasZMax [NeZero n] (LB : ℤ) (ε : ℝ) : ℤ :=
   if ∀ i : Fin n, 0 ≤ I.profit i then
     ⌈(fptasUB LB : ℝ) / fptasScaleFactor n LB ε⌉
   else
     ⌈((fptasUB LB : ℝ) + (n : ℝ) * (I.pMax : ℝ)) / fptasScaleFactor n LB ε⌉
+
+theorem fptasZMax_def [NeZero n] (LB : ℤ) (ε : ℝ) :
+    I.fptasZMax LB ε =
+      (if ∀ i : Fin n, 0 ≤ I.profit i then
+        ⌈(fptasUB LB : ℝ) / fptasScaleFactor n LB ε⌉
+      else
+        ⌈((fptasUB LB : ℝ) + (n : ℝ) * (I.pMax : ℝ)) / fptasScaleFactor n LB ε⌉) := rfl
 
 theorem fptasZMax_of_forall_nonneg [NeZero n] {LB : ℤ} {ε : ℝ}
     (h : ∀ i : Fin n, 0 ≤ I.profit i) :
@@ -159,7 +186,7 @@ theorem fptasZMax_of_not_forall_nonneg [NeZero n] {LB : ℤ} {ε : ℝ}
 /-- Restricted scaled DP table (Algorithm 5.1, line 10): executes `firstDPTable` on the scaled
 profits $\hat p_i$, restricted to profit levels $z \in [z_{\min}, z_{\max}]$ and states with
 $g \le b$. -/
-noncomputable def firstFPTASDPTable (I : ColoredKnapsack n m) [NeZero n] (LB : ℤ) (ε : ℝ)
+@[expose] noncomputable def firstFPTASDPTable (I : ColoredKnapsack n m) [NeZero n] (LB : ℤ) (ε : ℝ)
     (i t d a : ℕ) (z : ℤ) : WithTop ℤ :=
   let zmin := I.fptasZMin LB ε
   let zmax := I.fptasZMax LB ε
@@ -188,60 +215,6 @@ noncomputable def firstFPTASDPTable (I : ColoredKnapsack n m) [NeZero n] (LB : �
       let val := min noPack pack
       if val ≤ (I.capacity : WithTop ℤ) then val else ⊤
     else ⊤
-
-private theorem scaledInstance_firstDPExact_le_firstFPTASDPTable
-    (I : ColoredKnapsack n m) [NeZero n]
-    (hmono : Monotone I.color) (LB : ℤ) (ε : ℝ) :
-    ∀ (i t d a : ℕ) (z : ℤ),
-      (I.scaledInstance LB ε).firstDPExact i t d a z ≤ I.firstFPTASDPTable LB ε i t d a z
-  | 0, t, d, a, z => by
-    simp only [firstFPTASDPTable]
-    split_ifs with h
-    · obtain ⟨_, _, rfl, rfl, rfl, rfl, _⟩ := h
-      rw [← (I.scaledInstance LB ε).firstDPTable_zero_eq_exact, firstDPTable_zero]
-      simp
-    · exact le_top
-  | i + 1, t', d', a', z' => by
-    have ih := I.scaledInstance_firstDPExact_le_firstFPTASDPTable hmono LB ε i
-    have hmono' : Monotone (I.scaledInstance LB ε).color := hmono
-    simp only [firstFPTASDPTable]
-    by_cases h : i < n ∧ I.fptasZMin LB ε ≤ z' ∧ z' ≤ I.fptasZMax LB ε
-    · simp only [h, and_self, ↓reduceDIte]
-      obtain ⟨hi, _, _⟩ := h
-      split_ifs with hcond hcap
-      · apply le_min
-        · apply Finset.le_inf
-          intro a _
-          split_ifs with ha_eq
-          · have ha_eq' : (I.scaledInstance LB ε).resetColorCount i hi a = a' := ha_eq
-            exact le_trans
-              ((I.scaledInstance LB ε).firstDPExact_succ_le_noPack hmono' hi z' ha_eq')
-              (ih t' d' a z')
-          · exact le_top
-        · apply Finset.le_inf
-          intro p _
-          split_ifs with hinner
-          · have ha0' : (I.scaledInstance LB ε).resetColorCount i hi p.2 + 1 = a' := hinner.1
-            have hd0' : p.1 + firstDPSigma
-                ((I.scaledInstance LB ε).resetColorCount i hi p.2) p.1 = d' := hinner.2
-            exact le_trans
-              ((I.scaledInstance LB ε).firstDPExact_succ_le_pack hmono' hi z'
-                hcond.1 ha0' hd0')
-              (add_le_add_left (ih (t' - 1) p.1 p.2 (z' - I.scaledProfit LB ε ⟨i, hi⟩)) _)
-          · exact le_top
-      · exact le_top
-      · apply le_min
-        · apply Finset.le_inf
-          intro a _
-          split_ifs with ha_eq
-          · have ha_eq' : (I.scaledInstance LB ε).resetColorCount i hi a = a' := ha_eq
-            exact le_trans
-              ((I.scaledInstance LB ε).firstDPExact_succ_le_noPack hmono' hi z' ha_eq')
-              (ih t' d' a z')
-          · exact le_top
-        · exact le_top
-      · exact le_top
-    · simp [h]
 
 private theorem firstFPTASDPTable_le_of_prefix_bounds
     (I : ColoredKnapsack n m) [NeZero n]
@@ -426,37 +399,349 @@ private theorem firstFPTASDPTable_le_of_prefix_bounds
       exact hval_le
 
 /-- Feasible scaled profit levels at stage $n$ of `firstFPTASDPTable` (Algorithm 5.1, line 11). -/
-noncomputable def fptasTerminalProfits [NeZero n] (LB : ℤ) (ε : ℝ) : Finset ℤ :=
+@[expose] noncomputable def fptasTerminalProfits [NeZero n] (LB : ℤ) (ε : ℝ) : Finset ℤ :=
   (Finset.Icc (I.fptasZMin LB ε) (I.fptasZMax LB ε)).filter fun z ↦
     ∃ t ≤ n, ∃ d ≤ n, ∃ a ≤ n, 2 * d ≤ t + 1 ∧
       I.firstFPTASDPTable LB ε n t d a z ≤ (I.capacity : WithTop ℤ)
 
-/-- First FPTAS for $\mathrm{ColKP}$ (Algorithm 5.1 `\label{alg:fptas}`): returns a feasible
-subset $\hat S \subseteq \mathcal{I}$ maximizing scaled profit $\hat p(\hat S)$ over the
-terminal states of `firstFPTASDPTable` (or $\emptyset$ if the restricted table has no feasible
-terminal state). -/
-noncomputable def firstFPTAS [NeZero n] (LB : ℤ) (ε : ℝ) : Finset (Fin n) :=
+/-- Explicit backtracking over `firstFPTASDPTable` to recover a subset realizing a finite DP
+state $(i, t, d, a, z)$ (Algorithm 5.1, `manuscript.tex:747-750`). -/
+@[expose] noncomputable def firstFPTASBacktrack (I : ColoredKnapsack n m) [NeZero n]
+    (LB : ℤ) (ε : ℝ) :
+    ℕ → ℕ → ℕ → ℕ → ℤ → Finset (Fin n)
+  | 0, _, _, _, _ => ∅
+  | i + 1, t, d, a, z =>
+    if h : i < n ∧ I.fptasZMin LB ε ≤ z ∧ z ≤ I.fptasZMax LB ε then
+      let hi : i < n := h.1
+      let idx : Fin n := ⟨i, hi⟩
+      let target := I.firstFPTASDPTable LB ε (i + 1) t d a z
+      match (List.range (i + 1)).find? fun a0 ↦
+          decide (I.resetColorCount i hi a0 = a ∧
+            I.firstFPTASDPTable LB ε i t d a0 z = target) with
+      | some a0 => I.firstFPTASBacktrack LB ε i t d a0 z
+      | none =>
+        if 1 ≤ t ∧ 1 ≤ a then
+          match ((List.range (i + 1)).product (List.range (i + 1))).find? fun p ↦
+              let a0 := I.resetColorCount i hi p.2
+              decide (a0 + 1 = a ∧ p.1 + firstDPSigma a0 p.1 = d ∧
+                I.firstFPTASDPTable LB ε i (t - 1) p.1 p.2
+                  (z - I.scaledProfit LB ε idx) + (I.weight idx : WithTop ℤ) = target) with
+          | some p =>
+            insert idx
+              (I.firstFPTASBacktrack LB ε i (t - 1) p.1 p.2 (z - I.scaledProfit LB ε idx))
+          | none => ∅
+        else ∅
+    else ∅
+
+/-- Any finite state in `firstFPTASDPTable` produces a realizing subset via `firstFPTASBacktrack`
+whose total weight is at most the table value. -/
+theorem firstFPTASBacktrack_mem_and_weight (I : ColoredKnapsack n m) [NeZero n]
+    (hmono : Monotone I.color) (LB : ℤ) (ε : ℝ) :
+    ∀ (i t d a : ℕ) (z : ℤ),
+      I.firstFPTASDPTable LB ε i t d a z < ⊤ →
+      I.firstFPTASBacktrack LB ε i t d a z ∈ (I.scaledInstance LB ε).firstDPStates i t d a z ∧
+        (I.totalWeight (I.firstFPTASBacktrack LB ε i t d a z) : WithTop ℤ) ≤
+          I.firstFPTASDPTable LB ε i t d a z
+  | 0, t, d, a, z, hlt => by
+    simp only [firstFPTASDPTable] at hlt ⊢
+    split_ifs at hlt with h0
+    · have h0' := h0
+      obtain ⟨_, _, rfl, rfl, rfl, rfl, _⟩ := h0
+      simp only [firstFPTASBacktrack, mem_firstDPStates_iff, totalWeight_empty]
+      refine ⟨by simp, ?_⟩
+      simp [h0']
+    · exact absurd hlt (lt_irrefl _)
+  | i + 1, t, d, a, z, hlt => by
+    by_cases h : i < n ∧ I.fptasZMin LB ε ≤ z ∧ z ≤ I.fptasZMax LB ε
+    · have hi : i < n := h.1
+      have ih := I.firstFPTASBacktrack_mem_and_weight hmono LB ε i
+      let idx : Fin n := ⟨i, hi⟩
+      let target := I.firstFPTASDPTable LB ε (i + 1) t d a z
+      let noPack : WithTop ℤ :=
+        (Finset.range (i + 1)).inf fun a0 ↦
+          if I.resetColorCount i hi a0 = a then I.firstFPTASDPTable LB ε i t d a0 z else ⊤
+      let pack : WithTop ℤ :=
+        if 1 ≤ t ∧ 1 ≤ a then
+          ((Finset.range (i + 1)) ×ˢ (Finset.range (i + 1))).inf fun p ↦
+            let a0 := I.resetColorCount i hi p.2
+            if a0 + 1 = a ∧ p.1 + firstDPSigma a0 p.1 = d then
+              I.firstFPTASDPTable LB ε i (t - 1) p.1 p.2 (z - I.scaledProfit LB ε idx) +
+                (I.weight idx : WithTop ℤ)
+            else ⊤
+        else ⊤
+      have hval_cap : min noPack pack ≤ (I.capacity : WithTop ℤ) := by
+        by_contra hncap
+        have htop : I.firstFPTASDPTable LB ε (i + 1) t d a z = ⊤ := by
+          simp only [firstFPTASDPTable, h]
+          exact ite_eq_right_iff.mpr fun hle ↦ absurd hle hncap
+        rw [htop] at hlt
+        exact lt_irrefl _ hlt
+      have htarget : target = min noPack pack := by
+        simp only [target, firstFPTASDPTable, h, noPack, pack, idx]
+        exact ite_eq_left_iff.mpr fun hnot ↦ absurd hval_cap hnot
+      let p1 : ℕ → Bool := fun a0 ↦
+        decide (I.resetColorCount i hi a0 = a ∧ I.firstFPTASDPTable LB ε i t d a0 z = target)
+      let p2 : ℕ × ℕ → Bool := fun p ↦
+        let a0 := I.resetColorCount i hi p.2
+        decide (a0 + 1 = a ∧ p.1 + firstDPSigma a0 p.1 = d ∧
+          I.firstFPTASDPTable LB ε i (t - 1) p.1 p.2 (z - I.scaledProfit LB ε idx) +
+            (I.weight idx : WithTop ℤ) = target)
+      cases hfind1 : (List.range (i + 1)).find? p1 with
+      | some a0 =>
+        have hspec := List.find?_some hfind1
+        simp only [p1, decide_eq_true_eq] at hspec
+        obtain ⟨ha0_reset, htab_eq⟩ := hspec
+        have hlt_prev : I.firstFPTASDPTable LB ε i t d a0 z < ⊤ := by
+          dsimp only [target] at htab_eq
+          exact htab_eq ▸ hlt
+        obtain ⟨hS_mem, hS_wt⟩ := ih t d a0 z hlt_prev
+        rw [mem_firstDPStates_iff] at hS_mem
+        obtain ⟨hpref, hcard, hmax, hcur, hprof⟩ := hS_mem
+        have hbt : I.firstFPTASBacktrack LB ε (i + 1) t d a z =
+            I.firstFPTASBacktrack LB ε i t d a0 z := by
+          simp only [firstFPTASBacktrack, h]
+          change (match (List.range (i + 1)).find? p1 with
+            | some a0 => I.firstFPTASBacktrack LB ε i t d a0 z
+            | none => _) = _
+          rw [hfind1]
+        rw [hbt]
+        refine ⟨?_, le_trans hS_wt (le_of_eq htab_eq)⟩
+        rw [mem_firstDPStates_iff]
+        refine ⟨fun j hj ↦ Nat.lt_succ_of_lt (hpref j hj), hcard, hmax, ?_, hprof⟩
+        rw [I.scaledInstance_def, I.withProfit_currentColorCount]
+        rw [I.scaledInstance_def, I.withProfit_currentColorCount] at hcur
+        rw [I.currentColorCount_succ_of_monotone hmono hi hpref]
+        exact ha0_reset ▸ congrArg (I.resetColorCount i hi) hcur
+      | none =>
+        have hno_ne : noPack ≠ target := by
+          intro hno_eq
+          have hne_rng : (Finset.range (i + 1)).Nonempty := ⟨0, Finset.mem_range.mpr (by omega)⟩
+          obtain ⟨a0, ha0_mem, ha0_min⟩ :=
+            Finset.exists_min_image (Finset.range (i + 1))
+              (fun x ↦ if I.resetColorCount i hi x = a then
+                I.firstFPTASDPTable LB ε i t d x z else ⊤)
+              hne_rng
+          have hno_val : noPack =
+              if I.resetColorCount i hi a0 = a then
+                I.firstFPTASDPTable LB ε i t d a0 z else ⊤ :=
+            le_antisymm (Finset.inf_le ha0_mem) (Finset.le_inf ha0_min)
+          rw [hno_eq] at hno_val
+          have hlt_val : (if I.resetColorCount i hi a0 = a then
+              I.firstFPTASDPTable LB ε i t d a0 z else ⊤) < ⊤ := hno_val ▸ hlt
+          by_cases ha0_reset : I.resetColorCount i hi a0 = a
+          · simp only [ha0_reset, ↓reduceIte] at hlt_val hno_val
+            have hmem_list : a0 ∈ List.range (i + 1) :=
+              List.mem_range.mpr (Finset.mem_range.mp ha0_mem)
+            have hfalse := (List.find?_eq_none.mp hfind1) a0 hmem_list
+            simp only [p1, decide_eq_true_eq] at hfalse
+            exact hfalse ⟨ha0_reset, hno_val.symm⟩
+          · simp only [ha0_reset, ↓reduceIte] at hlt_val
+            exact lt_irrefl _ hlt_val
+        have hpack_eq : pack = target := by
+          rcases min_choice noPack pack with hmin | hmin
+          · exact absurd (htarget.trans hmin).symm hno_ne
+          · exact (htarget.trans hmin).symm
+        have hpack_lt : pack < ⊤ := hpack_eq ▸ hlt
+        have hcond : 1 ≤ t ∧ 1 ≤ a := by
+          by_contra hnc
+          simp only [pack, hnc, ↓reduceIte] at hpack_lt
+          exact lt_irrefl _ hpack_lt
+        have hprod_ne : ((Finset.range (i + 1)) ×ˢ (Finset.range (i + 1))).Nonempty :=
+          ⟨(0, 0), Finset.mem_product.mpr
+            ⟨Finset.mem_range.mpr (by omega), Finset.mem_range.mpr (by omega)⟩⟩
+        let f2 : ℕ × ℕ → WithTop ℤ := fun p ↦
+          let a0 := I.resetColorCount i hi p.2
+          if a0 + 1 = a ∧ p.1 + firstDPSigma a0 p.1 = d then
+            I.firstFPTASDPTable LB ε i (t - 1) p.1 p.2 (z - I.scaledProfit LB ε idx) +
+              (I.weight idx : WithTop ℤ)
+          else ⊤
+        obtain ⟨p0, hp0_mem, hp0_min⟩ :=
+          Finset.exists_min_image ((Finset.range (i + 1)) ×ˢ (Finset.range (i + 1))) f2 hprod_ne
+        have hpack_val : pack = f2 p0 := by
+          simp only [pack, hcond, and_self, ↓reduceIte]
+          exact le_antisymm (Finset.inf_le hp0_mem) (Finset.le_inf hp0_min)
+        rw [hpack_eq] at hpack_val
+        have hf2_lt : f2 p0 < ⊤ := hpack_val ▸ hlt
+        have hp0_cond : let a0 := I.resetColorCount i hi p0.2
+            a0 + 1 = a ∧ p0.1 + firstDPSigma a0 p0.1 = d := by
+          by_contra hnc
+          simp only [f2, hnc, ↓reduceIte] at hf2_lt
+          exact lt_irrefl _ hf2_lt
+        have hf2_eq : I.firstFPTASDPTable LB ε i (t - 1) p0.1 p0.2
+              (z - I.scaledProfit LB ε idx) + (I.weight idx : WithTop ℤ) = target := by
+          have := hpack_val.symm
+          dsimp only [f2] at this
+          simpa only [hp0_cond, and_self, ↓reduceIte] using this
+        have hp0_list : p0 ∈ (List.range (i + 1)).product (List.range (i + 1)) := by
+          rw [Finset.mem_product, Finset.mem_range, Finset.mem_range] at hp0_mem
+          exact List.mem_product.mpr ⟨List.mem_range.mpr hp0_mem.1, List.mem_range.mpr hp0_mem.2⟩
+        have hfind2_ne : ((List.range (i + 1)).product (List.range (i + 1))).find? p2 ≠ none := by
+          intro hnone
+          have hfalse := (List.find?_eq_none.mp hnone) p0 hp0_list
+          simp only [p2, decide_eq_true_eq] at hfalse
+          exact hfalse ⟨hp0_cond.1, hp0_cond.2, hf2_eq⟩
+        cases hfind2 : ((List.range (i + 1)).product (List.range (i + 1))).find? p2 with
+        | none => exact absurd hfind2 hfind2_ne
+        | some p =>
+          have hspec2 := List.find?_some hfind2
+          simp only [p2, decide_eq_true_eq] at hspec2
+          obtain ⟨ha0_eq, hd0_eq, htab_eq⟩ := hspec2
+          have hlt_prev : I.firstFPTASDPTable LB ε i (t - 1) p.1 p.2
+              (z - I.scaledProfit LB ε idx) < ⊤ := by
+            by_contra hnot
+            rw [not_lt, top_le_iff] at hnot
+            have htop_eq : I.firstFPTASDPTable LB ε i (t - 1) p.1 p.2
+                (z - I.scaledProfit LB ε idx) + (I.weight idx : WithTop ℤ) = ⊤ := by
+              rw [hnot, WithTop.top_add]
+            rw [htop_eq] at htab_eq
+            exact lt_irrefl _ (htab_eq ▸ hlt)
+          obtain ⟨hS_mem, hS_wt⟩ := ih (t - 1) p.1 p.2 (z - I.scaledProfit LB ε idx) hlt_prev
+          rw [mem_firstDPStates_iff] at hS_mem
+          obtain ⟨hpref, hcard, hmax, hcur, hprof⟩ := hS_mem
+          have hidx_not_S : idx ∉
+              I.firstFPTASBacktrack LB ε i (t - 1) p.1 p.2 (z - I.scaledProfit LB ε idx) := by
+            intro hmem
+            have := hpref idx hmem
+            dsimp only [idx] at this
+            omega
+          let S := I.firstFPTASBacktrack LB ε i (t - 1) p.1 p.2 (z - I.scaledProfit LB ε idx)
+          have ha_cur : I.resetColorCount i hi p.2 = I.colorCount S (I.color idx) := by
+            have hcur' : I.currentColorCount i S = p.2 := by
+              simpa [I.scaledInstance_def] using hcur
+            rw [← hcur', ← I.currentColorCount_succ_of_monotone hmono hi hpref,
+              I.currentColorCount_succ hi]
+          have hbt : I.firstFPTASBacktrack LB ε (i + 1) t d a z = insert idx S := by
+            simp only [firstFPTASBacktrack, h]
+            change (match (List.range (i + 1)).find? p1 with
+              | some a0 => I.firstFPTASBacktrack LB ε i t d a0 z
+              | none =>
+                if 1 ≤ t ∧ 1 ≤ a then
+                  match ((List.range (i + 1)).product (List.range (i + 1))).find? p2 with
+                  | some p => insert idx
+                      (I.firstFPTASBacktrack LB ε i (t - 1) p.1 p.2 (z - I.scaledProfit LB ε idx))
+                  | none => ∅
+                else ∅) = _
+            rw [hfind1, hfind2]
+            simp only [hcond, and_self, ↓reduceIte]
+            rfl
+          rw [hbt]
+          refine ⟨?_, ?_⟩
+          · rw [mem_firstDPStates_iff]
+            refine ⟨?_, ?_, ?_, ?_, ?_⟩
+            · intro j hj
+              rcases Finset.mem_insert.mp hj with rfl | hjS
+              · exact Nat.lt_succ_self i
+              · exact Nat.lt_succ_of_lt (hpref j hjS)
+            · rw [Finset.card_insert_of_notMem hidx_not_S, hcard]
+              omega
+            · change I.maxColorCount (insert idx S) = d
+              change I.maxColorCount S = p.1 at hmax
+              rw [I.maxColorCount_insert_eq hidx_not_S, hmax, ← ha_cur]
+              exact hd0_eq
+            · rw [I.scaledInstance_def, I.withProfit_currentColorCount]
+              rw [I.currentColorCount_succ hi, I.colorCount_insert_of_eq hidx_not_S, ← ha_cur]
+              exact ha0_eq
+            · rw [(I.scaledInstance LB ε).totalProfit_insert hidx_not_S, hprof]
+              simp only [scaledInstance, withProfit_profit, scaledProfits_apply]
+              ring
+          · rw [I.totalWeight_insert hidx_not_S, add_comm, WithTop.coe_add]
+            exact le_trans (add_le_add hS_wt le_rfl) (le_of_eq htab_eq)
+    · simp only [firstFPTASDPTable, h, ↓reduceDIte] at hlt
+      exact absurd hlt (lt_irrefl _)
+
+/-- Sorted-item FPTAS solution recovery (Algorithm 5.1, `manuscript.tex:747-750`):
+searches stage-$n$ states of `firstFPTASDPTable` attaining the maximum feasible scaled profit
+level `zHat` and recovers the subset via explicit backtracking `firstFPTASBacktrack`. -/
+@[expose] noncomputable def firstFPTASSorted [NeZero n] (LB : ℤ) (ε : ℝ) : Finset (Fin n) :=
   if h : (I.fptasTerminalProfits LB ε).Nonempty then
     let zHat := (I.fptasTerminalProfits LB ε).max' h
-    let cands := I.feasibleSubsets.filter fun S ↦ (I.scaledInstance LB ε).totalProfit S = zHat
-    if hc : cands.Nonempty then hc.choose else ∅
+    let rng := List.range (n + 1)
+    let cands := rng.product (rng.product rng)
+    match cands.find? fun s ↦
+        decide (2 * s.2.1 ≤ s.1 + 1 ∧
+          I.firstFPTASDPTable LB ε n s.1 s.2.1 s.2.2 zHat ≤ (I.capacity : WithTop ℤ)) with
+    | some (t, d, a) => I.firstFPTASBacktrack LB ε n t d a zHat
+    | none => ∅
   else ∅
+
+theorem firstFPTASSorted_def [NeZero n] (LB : ℤ) (ε : ℝ) :
+    I.firstFPTASSorted LB ε =
+      (if h : (I.fptasTerminalProfits LB ε).Nonempty then
+        let zHat := (I.fptasTerminalProfits LB ε).max' h
+        let rng := List.range (n + 1)
+        let cands := rng.product (rng.product rng)
+        match cands.find? fun s ↦
+            decide (2 * s.2.1 ≤ s.1 + 1 ∧
+              I.firstFPTASDPTable LB ε n s.1 s.2.1 s.2.2 zHat ≤ (I.capacity : WithTop ℤ)) with
+        | some (t, d, a) => I.firstFPTASBacktrack LB ε n t d a zHat
+        | none => ∅
+      else ∅) := rfl
+
+/-- When items are ordered by nondecreasing color index, `firstFPTASSorted` always returns a
+feasible $\mathrm{ColKP}$ subset. -/
+theorem firstFPTASSorted_isFeasible (hmono : Monotone I.color) [NeZero n] (LB : ℤ) (ε : ℝ) :
+    I.IsFeasible (I.firstFPTASSorted LB ε) := by
+  by_cases h : (I.fptasTerminalProfits LB ε).Nonempty
+  · let zHat := (I.fptasTerminalProfits LB ε).max' h
+    have hzHat_mem : zHat ∈ I.fptasTerminalProfits LB ε := Finset.max'_mem _ h
+    simp only [fptasTerminalProfits, Finset.mem_filter] at hzHat_mem
+    obtain ⟨_, t0, ht0, d0, hd0, a0, ha0, hcf0, hwt0⟩ := hzHat_mem
+    let rng := List.range (n + 1)
+    let cands := rng.product (rng.product rng)
+    let pred : ℕ × ℕ × ℕ → Bool := fun s ↦
+      decide (2 * s.2.1 ≤ s.1 + 1 ∧
+        I.firstFPTASDPTable LB ε n s.1 s.2.1 s.2.2 zHat ≤ (I.capacity : WithTop ℤ))
+    have hc0_mem : (t0, d0, a0) ∈ cands :=
+      List.mem_product.mpr ⟨List.mem_range.mpr (by omega),
+        List.mem_product.mpr ⟨List.mem_range.mpr (by omega), List.mem_range.mpr (by omega)⟩⟩
+    have hfind_ne : cands.find? pred ≠ none := by
+      intro hnone
+      have hfalse := (List.find?_eq_none.mp hnone) (t0, d0, a0) hc0_mem
+      simp only [pred, decide_eq_true_eq] at hfalse
+      exact hfalse ⟨hcf0, hwt0⟩
+    cases hfind : cands.find? pred with
+    | none => exact absurd hfind hfind_ne
+    | some s =>
+      have hspec := List.find?_some hfind
+      simp only [pred, decide_eq_true_eq] at hspec
+      obtain ⟨hcf, hwt⟩ := hspec
+      have hlt : I.firstFPTASDPTable LB ε n s.1 s.2.1 s.2.2 zHat < ⊤ :=
+        lt_of_le_of_lt hwt (WithTop.coe_lt_top _)
+      obtain ⟨hS_mem, hS_wt⟩ :=
+        I.firstFPTASBacktrack_mem_and_weight hmono LB ε n s.1 s.2.1 s.2.2 zHat hlt
+      rw [mem_firstDPStates_iff] at hS_mem
+      obtain ⟨_, hcard, hmax, _, _⟩ := hS_mem
+      change I.maxColorCount _ = s.2.1 at hmax
+      have hsol : I.firstFPTASSorted LB ε =
+          I.firstFPTASBacktrack LB ε n s.1 s.2.1 s.2.2 zHat := by
+        simp only [firstFPTASSorted, h, ↓reduceDIte]
+        change (match cands.find? pred with
+          | some (t, d, a) => I.firstFPTASBacktrack LB ε n t d a zHat
+          | none => ∅) = _
+        rw [hfind]
+      rw [hsol]
+      refine ⟨WithTop.coe_le_coe.mp (le_trans hS_wt hwt), ?_⟩
+      rw [isColorFeasible_iff, hmax, hcard]
+      exact hcf
+  · simp [firstFPTASSorted, h, I.isFeasible_empty]
+
+/-- First FPTAS for $\mathrm{ColKP}$ (Algorithm 5.1, `manuscript.tex:746-750`): sorts items by
+nondecreasing color via `sortByColorEquiv`, executes `firstFPTASSorted`, and maps the recovered
+subset back to the original item indices. -/
+@[expose] noncomputable def firstFPTAS [NeZero n] (LB : ℤ) (ε : ℝ) : Finset (Fin n) :=
+  let σ := I.sortByColorEquiv
+  ((I.permute σ).firstFPTASSorted LB ε).image σ
+
+theorem firstFPTAS_def [NeZero n] (LB : ℤ) (ε : ℝ) :
+    I.firstFPTAS LB ε =
+      ((I.permute I.sortByColorEquiv).firstFPTASSorted LB ε).image I.sortByColorEquiv := rfl
 
 /-- **Proposition 5.1 — feasibility**: `firstFPTAS` always returns a
 feasible $\mathrm{ColKP}$ subset. -/
 theorem firstFPTAS_isFeasible [NeZero n] (LB : ℤ) (ε : ℝ) :
-    I.IsFeasible (I.firstFPTAS LB ε) := by
-  by_cases h : (I.fptasTerminalProfits LB ε).Nonempty
-  · simp only [firstFPTAS, h, ↓reduceDIte]
-    set zHat := (I.fptasTerminalProfits LB ε).max' h
-    set cands := I.feasibleSubsets.filter fun S ↦ (I.scaledInstance LB ε).totalProfit S = zHat
-    by_cases hc : cands.Nonempty
-    · simp only [hc, ↓reduceDIte]
-      have hmem : hc.choose ∈ cands := hc.choose_spec
-      simp only [cands, Finset.mem_filter, I.mem_feasibleSubsets_iff] at hmem
-      exact hmem.1
-    · simp [hc, I.isFeasible_empty]
-  · simp [firstFPTAS, h, I.isFeasible_empty]
+    I.IsFeasible (I.firstFPTAS LB ε) :=
+  (I.permute_isFeasible_iff I.sortByColorEquiv _).mp
+    ((I.permute I.sortByColorEquiv).firstFPTASSorted_isFeasible I.sortByColorEquiv_monotone LB ε)
 
 private theorem fptasScaleFactor_lt_pMax [NeZero n] {LB : ℤ} {ε : ℝ}
     (hp_pos : 0 < I.pMax) (hLB_pos : 0 < LB) (hLB_hi : LB ≤ I.opt)
@@ -712,14 +997,15 @@ private theorem optimal_prefix_in_window [NeZero n]
         linarith
       exact Int.cast_le.mp (le_trans hdiv (Int.le_ceil _))
 
-/-- **Proposition 5.1 — approximation guarantee**:
-for every $\varepsilon \in (0, 1)$, `firstFPTAS` returns a feasible $\mathrm{ColKP}$ solution
-$\hat S$ satisfying $(1 - \varepsilon)\mathrm{OPT} \le p(\hat S)$. -/
-theorem firstFPTAS_approx_guarantee [NeZero n]
+/-- **Proposition 5.1 — sorted-instance approximation guarantee**:
+when items are ordered by nondecreasing color index and $\varepsilon \in (0, 1)$,
+`firstFPTASSorted` returns a feasible $\mathrm{ColKP}$ solution $\hat S$ satisfying
+$(1 - \varepsilon)\mathrm{OPT} \le p(\hat S)$. -/
+theorem firstFPTASSorted_approx_guarantee [NeZero n]
     (hmono : Monotone I.color) (hprof : I.HasBoundedProfitRange) {LB : ℤ} {ε : ℝ}
     (hLB_lo : I.pMax ≤ LB) (hLB_hi : LB ≤ I.opt) (hUB : I.opt ≤ fptasUB LB)
     (hε_pos : 0 < ε) (hε_lt : ε < 1) :
-    (1 - ε) * (I.opt : ℝ) ≤ (I.totalProfit (I.firstFPTAS LB ε) : ℝ) := by
+    (1 - ε) * (I.opt : ℝ) ≤ (I.totalProfit (I.firstFPTASSorted LB ε) : ℝ) := by
   have hp_pos : 0 < I.pMax := hprof.1
   have hLB_pos : 0 < LB := lt_of_lt_of_le hp_pos hLB_lo
   have hlam : 0 < fptasScaleFactor n LB ε := fptasScaleFactor_pos hLB_pos hε_pos
@@ -749,32 +1035,45 @@ theorem firstFPTAS_approx_guarantee [NeZero n]
     Finset.le_max' _ _ hz_star_mem
   have hzHat_mem := Finset.max'_mem (I.fptasTerminalProfits LB ε) hterm_ne
   simp only [fptasTerminalProfits, Finset.mem_filter] at hzHat_mem
-  obtain ⟨_, t, _, d, _, a, _, hcf, hwt_dp⟩ := hzHat_mem
-  have hwt_ex : (I.scaledInstance LB ε).firstDPExact n t d a zHat ≤ (I.capacity : WithTop ℤ) :=
-    le_trans (I.scaledInstance_firstDPExact_le_firstFPTASDPTable hmono LB ε n t d a zHat) hwt_dp
-  obtain ⟨S0, hS0_mem, hS0_wt⟩ :=
-    (I.scaledInstance LB ε).exists_mem_firstDPStates_of_firstDPExact_le hwt_ex
-  rw [mem_firstDPStates_iff] at hS0_mem
-  obtain ⟨_, hS0_card, hS0_max, _, hS0_prof⟩ := hS0_mem
-  change I.maxColorCount S0 = d at hS0_max
-  have hS0_feas : I.IsFeasible S0 := by
-    refine ⟨hS0_wt, ?_⟩
-    rw [isColorFeasible_iff, hS0_max, hS0_card]
-    exact hcf
-  let cands := I.feasibleSubsets.filter fun S ↦ (I.scaledInstance LB ε).totalProfit S = zHat
-  have hcands_ne : cands.Nonempty :=
-    ⟨S0, Finset.mem_filter.mpr ⟨I.mem_feasibleSubsets_iff.mpr hS0_feas, hS0_prof⟩⟩
-  have hfptas_eq : I.firstFPTAS LB ε = hcands_ne.choose := by
-    simp [firstFPTAS, hterm_ne, zHat, cands, hcands_ne]
-  have hSHat_prof : (I.scaledInstance LB ε).totalProfit (I.firstFPTAS LB ε) = zHat := by
-    rw [hfptas_eq]
-    have hmem : hcands_ne.choose ∈
-        I.feasibleSubsets.filter fun S ↦ (I.scaledInstance LB ε).totalProfit S = zHat :=
-      hcands_ne.choose_spec
-    exact (Finset.mem_filter.mp hmem).2
-  have h1 := (I.scaledTotalProfit_bounds hlam (I.firstFPTAS LB ε)).1
+  obtain ⟨_, t0, ht0, d0, hd0, a0, ha0, hcf0, hwt0⟩ := hzHat_mem
+  let rng := List.range (n + 1)
+  let cands := rng.product (rng.product rng)
+  let pred : ℕ × ℕ × ℕ → Bool := fun s ↦
+    decide (2 * s.2.1 ≤ s.1 + 1 ∧
+      I.firstFPTASDPTable LB ε n s.1 s.2.1 s.2.2 zHat ≤ (I.capacity : WithTop ℤ))
+  have hc0_mem : (t0, d0, a0) ∈ cands :=
+    List.mem_product.mpr ⟨List.mem_range.mpr (by omega),
+      List.mem_product.mpr ⟨List.mem_range.mpr (by omega), List.mem_range.mpr (by omega)⟩⟩
+  have hfind_ne : cands.find? pred ≠ none := by
+    intro hnone
+    have hfalse := (List.find?_eq_none.mp hnone) (t0, d0, a0) hc0_mem
+    simp only [pred, decide_eq_true_eq] at hfalse
+    exact hfalse ⟨hcf0, hwt0⟩
+  have hSHat_prof : (I.scaledInstance LB ε).totalProfit (I.firstFPTASSorted LB ε) = zHat := by
+    cases hfind : cands.find? pred with
+    | none => exact absurd hfind hfind_ne
+    | some s =>
+      have hspec := List.find?_some hfind
+      simp only [pred, decide_eq_true_eq] at hspec
+      obtain ⟨_, hwt⟩ := hspec
+      have hlt : I.firstFPTASDPTable LB ε n s.1 s.2.1 s.2.2 zHat < ⊤ :=
+        lt_of_le_of_lt hwt (WithTop.coe_lt_top _)
+      obtain ⟨hS_mem, _⟩ :=
+        I.firstFPTASBacktrack_mem_and_weight hmono LB ε n s.1 s.2.1 s.2.2 zHat hlt
+      rw [mem_firstDPStates_iff] at hS_mem
+      have hsol : I.firstFPTASSorted LB ε =
+          I.firstFPTASBacktrack LB ε n s.1 s.2.1 s.2.2 zHat := by
+        simp only [firstFPTASSorted, hterm_ne, ↓reduceDIte]
+        change (match cands.find? pred with
+          | some (t, d, a) => I.firstFPTASBacktrack LB ε n t d a zHat
+          | none => ∅) = _
+        rw [hfind]
+      rw [hsol]
+      exact hS_mem.2.2.2.2
+  have h1 := (I.scaledTotalProfit_bounds hlam (I.firstFPTASSorted LB ε)).1
   have h2 : fptasScaleFactor n LB ε * ((I.scaledInstance LB ε).totalProfit Sstar : ℝ) ≤
-      fptasScaleFactor n LB ε * ((I.scaledInstance LB ε).totalProfit (I.firstFPTAS LB ε) : ℝ) := by
+      fptasScaleFactor n LB ε *
+        ((I.scaledInstance LB ε).totalProfit (I.firstFPTASSorted LB ε) : ℝ) := by
     rw [hSHat_prof]
     exact mul_le_mul_of_nonneg_left (Int.cast_le.mpr hz_le_zHat) (le_of_lt hlam)
   have h3 := (I.scaledTotalProfit_bounds hlam Sstar).2
@@ -791,16 +1090,39 @@ theorem firstFPTAS_approx_guarantee [NeZero n]
     mul_le_mul_of_nonneg_left (Int.cast_le.mpr hLB_hi) (le_of_lt hε_pos)
   linarith
 
+/-- **Proposition 5.1 — approximation guarantee**:
+for every $\varepsilon \in (0, 1)$, `firstFPTAS` returns a feasible $\mathrm{ColKP}$ solution
+$\hat S$ satisfying $(1 - \varepsilon)\mathrm{OPT} \le p(\hat S)$. -/
+theorem firstFPTAS_approx_guarantee [NeZero n]
+    (hprof : I.HasBoundedProfitRange) {LB : ℤ} {ε : ℝ}
+    (hLB_lo : I.pMax ≤ LB) (hLB_hi : LB ≤ I.opt) (hUB : I.opt ≤ fptasUB LB)
+    (hε_pos : 0 < ε) (hε_lt : ε < 1) :
+    (1 - ε) * (I.opt : ℝ) ≤ (I.totalProfit (I.firstFPTAS LB ε) : ℝ) := by
+  let σ := I.sortByColorEquiv
+  let I' := I.permute σ
+  have hmono' : Monotone I'.color := I.sortByColorEquiv_monotone
+  have hprof' : I'.HasBoundedProfitRange := by
+    refine ⟨?_, fun i ↦ ?_⟩
+    · simpa [I', I.permute_pMax σ] using hprof.1
+    · simpa [I', I.permute_pMax σ, I.permute_profit σ] using hprof.2 (σ i)
+  have hLB_lo' : I'.pMax ≤ LB := by rwa [I.permute_pMax σ]
+  have hLB_hi' : LB ≤ I'.opt := by rwa [I.permute_opt σ]
+  have hUB' : I'.opt ≤ fptasUB LB := by rwa [I.permute_opt σ]
+  have hguar := I'.firstFPTASSorted_approx_guarantee hmono' hprof'
+    hLB_lo' hLB_hi' hUB' hε_pos hε_lt
+  simpa [firstFPTAS, I', σ, I.permute_opt σ, I.permute_totalProfit σ] using hguar
+
 /-- **Proposition 5.1 with $\mathrm{LB} = p(\textsc{LP-Round})$**:
 instantiating Algorithm 5.1 with the lower bound `I.lpLowerBound` from Algorithm 3.1 yields a
 feasible solution with profit at least $(1 - \varepsilon)\mathrm{OPT}$. -/
 theorem firstFPTAS_lpLowerBound_approx_guarantee [NeZero n]
     (hw : ∀ i : Fin n, I.weight i ≤ I.capacity)
-    (hmono : Monotone I.color) (hprof : I.HasBoundedProfitRange)
+    (hprof : I.HasBoundedProfitRange)
     {ε : ℝ} (hε_pos : 0 < ε) (hε_lt : ε < 1) :
     (1 - ε) * (I.opt : ℝ) ≤ (I.totalProfit (I.firstFPTAS I.lpLowerBound ε) : ℝ) :=
-  I.firstFPTAS_approx_guarantee hmono hprof I.pMax_le_lpLowerBound
-    (I.lpLowerBound_le_opt hw) I.opt_le_lpUpperBound hε_pos hε_lt
+  I.firstFPTAS_approx_guarantee hprof I.pMax_le_lpLowerBound
+    (I.lpLowerBound_le_opt hw)
+    (by rw [fptasUB_def, ← lpUpperBound_eq]; exact I.opt_le_lpUpperBound) hε_pos hε_lt
 
 end ColoredKnapsack
 

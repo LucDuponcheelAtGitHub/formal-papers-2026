@@ -2,7 +2,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Jens Scholten,
    "Long Time Behaviour of the Two-Component Becker--Döring System",
-   arXiv:2609.29891 (v1), https://arxiv.org/abs/2609.29891v1.
+   arXiv:2609.29891 (v2), https://arxiv.org/abs/2609.29891v2.
    Original paper copyright (c) 2026 Jens Scholten, licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see Section 5 of https://creativecommons.org/licenses/by/4.0/legalcode).
@@ -24,7 +24,7 @@ This module formalizes the discrete level log-concavity equivalences, threshold-
 level-maximum extremal indices, unimodality lemmas, and the recursive supercritical cut-off
 constructions $\hat{c}_{r,s}$ and $\mathring{c}_{r,s}$ from Section 2.4.1--2.4.2
 (`Supercriticality.tex`) of Jens Scholten, *Long Time Behaviour of the Two-Component
-Becker--Döring System*, `arXiv:2609.29891v1`.
+Becker--Döring System*, `arXiv:2609.29891v2`.
 
 ## Main declarations
 
@@ -44,17 +44,17 @@ Becker--Döring System*, `arXiv:2609.29891v1`.
 
 ## Source correspondence
 
-* Equivalent concavity conditions \eqref{concavityAss:old}, \eqref{concavityAss}, and
-  \eqref{constructionConcave}: `Supercriticality.tex` lines 31--38.
-* Cut-off constructions $\hat{c}_{r,s}$ \eqref{chatConstruction} and $\mathring{c}_{r,s}$
-  \eqref{ccircConstruction}, and swap symmetry: `Supercriticality.tex` lines 39--53, 81--101.
+* Equivalent concavity conditions `(2.6)`, `(2.16)`, and `(2.17)`:
+  `LogSobolevInequality.tex` lines 72--74 and `Supercriticality.tex` lines 31--38.
+* Cut-off constructions $\hat{c}_{r,s}$ `(2.18)` and $\mathring{c}_{r,s}$ `(2.23)`, and swap
+  symmetry: `Supercriticality.tex` lines 39--53, 81--101.
 
 ## Formalization Notes
 
 None.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2609_29891
 
@@ -352,6 +352,7 @@ theorem isLogConcaveLevel_equil_iff {Q : ℕ × ℕ → ℝ} {z w : ℝ} {n : �
 
 /-- Existence on level $n$ of a cluster index $r \le n$ above the exponential threshold
 $e^{-\delta_1 n} \le d_{r,n-r}$. -/
+@[expose]
 def HasSuperThreshold (d : ℕ × ℕ → ℝ) (δ₁ : ℝ) (n : ℕ) : Prop :=
   ∃ r ≤ n, Real.exp (-δ₁ * (n : ℝ)) ≤ d (r, n - r)
 
@@ -369,6 +370,7 @@ lemma hasSuperThreshold_swap_iff {d : ℕ × ℕ → ℝ} {δ₁ : ℝ} {n : ℕ
 
 /-- Lower threshold-crossing index $r_*(n) = \min\{r \le n \mid e^{-\delta_1 n} \le d_{r,n-r}\}$,
 defaulting to $0$ when no such index exists. -/
+@[expose]
 noncomputable def rStarLower (d : ℕ × ℕ → ℝ) (δ₁ : ℝ) (n : ℕ) : ℕ :=
   let s := @Finset.filter ℕ (fun r ↦ Real.exp (-δ₁ * (n : ℝ)) ≤ d (r, n - r))
     (Classical.decPred _) (Finset.range (n + 1))
@@ -384,6 +386,7 @@ lemma rStarLower_def (d : ℕ × ℕ → ℝ) (δ₁ : ℝ) (n : ℕ) :
 
 /-- Upper threshold-crossing index $r^*(n) = \max\{r \le n \mid e^{-\delta_1 n} \le d_{r,n-r}\}$,
 defaulting to $n$ when no such index exists. -/
+@[expose]
 noncomputable def rStarUpper (d : ℕ × ℕ → ℝ) (δ₁ : ℝ) (n : ℕ) : ℕ :=
   let s := @Finset.filter ℕ (fun r ↦ Real.exp (-δ₁ * (n : ℝ)) ≤ d (r, n - r))
     (Classical.decPred _) (Finset.range (n + 1))
@@ -459,6 +462,7 @@ theorem rStarUpper_spec {d : ℕ × ℕ → ℝ} {δ₁ : ℝ} {n : ℕ} (h : Ha
 
 /-- Symmetric lower $s$-threshold index $s^*(n) = \min\{s \le n \mid e^{-\delta_1 n} \le
 d_{n-s,s}\}$, defaulting to $0$ when empty. -/
+@[expose]
 noncomputable def sStarLower (d : ℕ × ℕ → ℝ) (δ₁ : ℝ) (n : ℕ) : ℕ :=
   let s := @Finset.filter ℕ (fun j ↦ Real.exp (-δ₁ * (n : ℝ)) ≤ d (n - j, j))
     (Classical.decPred _) (Finset.range (n + 1))
@@ -529,6 +533,7 @@ private lemma rMaxFilter_nonempty (d : ℕ × ℕ → ℝ) (n : ℕ) :
 
 /-- Rightmost level-maximum index $r^m(n, d) = \max\{r \le n \mid \forall k \le n,\;
 d_{k,n-k} \le d_{r,n-r}\}$. -/
+@[expose]
 noncomputable def rMaxRight (d : ℕ × ℕ → ℝ) (n : ℕ) : ℕ :=
   let s := @Finset.filter ℕ (fun r ↦ ∀ k ≤ n, d (k, n - k) ≤ d (r, n - r))
     (Classical.decPred _) (Finset.range (n + 1))
@@ -544,6 +549,7 @@ lemma rMaxRight_def (d : ℕ × ℕ → ℝ) (n : ℕ) :
 
 /-- Leftmost level-maximum index $r_m(n, d) = \min\{r \le n \mid \forall k \le n,\;
 d_{k,n-k} \le d_{r,n-r}\}$. -/
+@[expose]
 noncomputable def rMaxLeft (d : ℕ × ℕ → ℝ) (n : ℕ) : ℕ :=
   let s := @Finset.filter ℕ (fun r ↦ ∀ k ≤ n, d (k, n - k) ≤ d (r, n - r))
     (Classical.decPred _) (Finset.range (n + 1))
@@ -636,6 +642,7 @@ private lemma sMaxFilter_eq_rMaxFilter_swap (d : ℕ × ℕ → ℝ) (n : ℕ) :
 
 /-- Rightmost $s$-maximum index $s_m(n, d) = \max\{s \le n \mid \forall k \le n,\;
 d_{k,n-k} \le d_{n-s,s}\}$. -/
+@[expose]
 noncomputable def sMaxRight (d : ℕ × ℕ → ℝ) (n : ℕ) : ℕ :=
   let s := @Finset.filter ℕ (fun j ↦ ∀ k ≤ n, d (k, n - k) ≤ d (n - j, j))
     (Classical.decPred _) (Finset.range (n + 1))
@@ -651,6 +658,7 @@ lemma sMaxRight_def (d : ℕ × ℕ → ℝ) (n : ℕ) :
 
 /-- Leftmost $s$-maximum index $s^m(n, d) = \min\{s \le n \mid \forall k \le n,\;
 d_{k,n-k} \le d_{n-s,s}\}$. -/
+@[expose]
 noncomputable def sMaxLeft (d : ℕ × ℕ → ℝ) (n : ℕ) : ℕ :=
   let s := @Finset.filter ℕ (fun j ↦ ∀ k ≤ n, d (k, n - k) ≤ d (n - j, j))
     (Classical.decPred _) (Finset.range (n + 1))
@@ -941,6 +949,7 @@ lemma rMaxLeft_le_of_step_down {d : ℕ × ℕ → ℝ} {m r : ℕ}
 /-- Recursive supercritical cut-off construction $\hat{c}_{r,s}$ starting from
 $\hat{c}_{r,s} = \bar{c}^{z,w}_{r,s}$ on $r + s \le M$ and evolving level-by-level for
 $r + s = n + 1 > M$. -/
+@[expose]
 noncomputable def chat (Q : ℕ × ℕ → ℝ) (z w δ₁ : ℝ) (M : ℕ) (p : ℕ × ℕ) : ℝ :=
   if p.1 + p.2 ≤ M then
     equil Q z w p
@@ -993,6 +1002,7 @@ lemma chat_of_le (Q : ℕ × ℕ → ℝ) (z w δ₁ : ℝ) {M : ℕ} {p : ℕ �
 /-- Dual supercritical cut-off construction $\mathring{c}_{r,s}$ starting from
 $\mathring{c}_{r,s} = \bar{c}^{z,w}_{r,s}$ on $r + s \le M$ and cutting off from the right via
 $s^*(n + 1)$ and $s_m(n)$ for $r + s = n + 1 > M$. -/
+@[expose]
 noncomputable def ccirc (Q : ℕ × ℕ → ℝ) (z w δ₁ : ℝ) (M : ℕ) (p : ℕ × ℕ) : ℝ :=
   if p.1 + p.2 ≤ M then
     equil Q z w p

@@ -39,7 +39,8 @@ via auxiliary INT8 matrix multiplication, and fast mode scaling via the Cauchy�
   `Papers.arxiv_2606_29129.os2CDoublePrime_eq_mul_of_os2Condition`.
 - `Papers.arxiv_2606_29129.accuInt8Left`, `Papers.arxiv_2606_29129.accuInt8Right`,
   `Papers.arxiv_2606_29129.accuInt8Left_bounds`, `Papers.arxiv_2606_29129.accuMu`,
-  `Papers.arxiv_2606_29129.accuNu`, `Papers.arxiv_2606_29129.accuMode_os2Condition`.
+  `Papers.arxiv_2606_29129.accuNu`, `Papers.arxiv_2606_29129.accuMode_os2Condition`,
+  `Papers.arxiv_2606_29129.accuMode_eqs8_9_literal_sign_counterexample`.
 - `Papers.arxiv_2606_29129.pPrimeFast`, `Papers.arxiv_2606_29129.fastModeMu`,
   `Papers.arxiv_2606_29129.fastModeNu`, `Papers.arxiv_2606_29129.algFastModeExp`,
   `Papers.arxiv_2606_29129.algFastModeExp_eq_fastModeExp_of_mul_eq`,
@@ -55,13 +56,13 @@ via auxiliary INT8 matrix multiplication, and fast mode scaling via the Cauchy�
 - Section 2.3:
   - Accurate mode (Equations (4)–(9)): `accuPrimeLeft`,
     `accuPrimeRight`, `accuInt8Left`, `accuInt8Right`, `accuInt8Left_bounds`, `accuMu`, `accuNu`,
-    `accuMode_os2Condition`.
+    `accuMode_os2Condition`, `accuMode_eqs8_9_literal_sign_counterexample`.
   - Fast mode (Equations (10)–(12), Algorithm 1): `pPrimeFast`, `fastModeMu`,
     `fastModeNu`, `algFastModeExp`, `algFastModeExp_eq_fastModeExp_of_mul_eq`,
     `two_mul_sum_abs_mul_le_cauchySchwarz`.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2606_29129
 
@@ -85,9 +86,9 @@ section ChineseRemainder
 variable {ι : Type*} [Fintype ι]
 
 /-- Product of moduli `P := ∏ i, p_i`. -/
-def os2ModulusProduct (p : ι → ℕ) : ℕ := ∏ i : ι, p i
+@[expose] def os2ModulusProduct (p : ι → ℕ) : ℕ := ∏ i : ι, p i
 
-theorem os2ModulusProduct_def (p : ι → ℕ) : os2ModulusProduct p = ∏ i : ι, p i := rfl
+theorem os2ModulusProduct_def (p : ι → ℕ) : os2ModulusProduct p = ∏ i : ι, p i := by rfl
 
 theorem os2ModulusProduct_pos {p : ι → ℕ} (hp : ∀ i, 2 ≤ p i) : 0 < os2ModulusProduct p :=
   Finset.prod_pos (fun i _ ↦ by have := hp i; omega)
@@ -106,7 +107,7 @@ theorem two_le_os2ModulusProduct [Nonempty ι] {p : ι → ℕ} (hp : ∀ i, 2 �
 /-- Cofactor `P_i := P / p_i`. -/
 def os2Cofactor (p : ι → ℕ) (i : ι) : ℕ := os2ModulusProduct p / p i
 
-theorem os2Cofactor_def (p : ι → ℕ) (i : ι) : os2Cofactor p i = os2ModulusProduct p / p i := rfl
+theorem os2Cofactor_def (p : ι → ℕ) (i : ι) : os2Cofactor p i = os2ModulusProduct p / p i := by rfl
 
 theorem os2Cofactor_eq_prod_erase [DecidableEq ι] {p : ι → ℕ} (hp : ∀ i, 2 ≤ p i) (i : ι) :
     os2Cofactor p i = ∏ j ∈ Finset.univ.erase i, p j := by
@@ -133,7 +134,7 @@ def os2ModularInverse (p : ι → ℕ) (i : ι) : ℤ :=
   Nat.gcdA (os2Cofactor p i) (p i)
 
 theorem os2ModularInverse_def (p : ι → ℕ) (i : ι) :
-    os2ModularInverse p i = Nat.gcdA (os2Cofactor p i) (p i) := rfl
+    os2ModularInverse p i = Nat.gcdA (os2Cofactor p i) (p i) := by rfl
 
 theorem os2Cofactor_mul_modularInverse_modEq {p : ι → ℕ} (hp : ∀ i, 2 ≤ p i)
     (hcop : Pairwise (Nat.Coprime on p)) (i : ι) :
@@ -194,31 +195,31 @@ noncomputable def os2ScaleLeft (μ : m → ℝ) (A : Matrix m k ℝ) : Matrix m 
   Matrix.of fun i h ↦ truncTowardZero (μ i * A i h)
 
 theorem os2ScaleLeft_def (μ : m → ℝ) (A : Matrix m k ℝ) :
-    os2ScaleLeft μ A = Matrix.of fun i h ↦ truncTowardZero (μ i * A i h) := rfl
+    os2ScaleLeft μ A = Matrix.of fun i h ↦ truncTowardZero (μ i * A i h) := by rfl
 
 @[simp, grind =] theorem os2ScaleLeft_apply (μ : m → ℝ) (A : Matrix m k ℝ) (i : m) (h : k) :
-    os2ScaleLeft μ A i h = truncTowardZero (μ i * A i h) := rfl
+    os2ScaleLeft μ A i h = truncTowardZero (μ i * A i h) := by rfl
 
 /-- Step 2 right integer scaling: `B'_{h,j} := trunc(ν_j * B_{h,j})`. -/
 noncomputable def os2ScaleRight (ν : n → ℝ) (B : Matrix k n ℝ) : Matrix k n ℤ :=
   Matrix.of fun h j ↦ truncTowardZero (ν j * B h j)
 
 theorem os2ScaleRight_def (ν : n → ℝ) (B : Matrix k n ℝ) :
-    os2ScaleRight ν B = Matrix.of fun h j ↦ truncTowardZero (ν j * B h j) := rfl
+    os2ScaleRight ν B = Matrix.of fun h j ↦ truncTowardZero (ν j * B h j) := by rfl
 
 @[simp, grind =] theorem os2ScaleRight_apply (ν : n → ℝ) (B : Matrix k n ℝ) (h : k) (j : n) :
-    os2ScaleRight ν B h j = truncTowardZero (ν j * B h j) := rfl
+    os2ScaleRight ν B h j = truncTowardZero (ν j * B h j) := by rfl
 
-/-- CRT uniqueness condition (`\label{eq:os2-condition}`):
+/-- CRT uniqueness condition (Equation (1), `main.tex:162`):
 `∑_h |A'_{i,h}| |B'_{h,j}| < P / 2` for all `i, j`, written integer-exactly as
 `2 * ∑_h |A'_{i,h}| |B'_{h,j}| < P`. -/
-def os2Condition [Fintype k] (P : ℕ) (A' : Matrix m k ℤ) (B' : Matrix k n ℤ) : Prop :=
+@[expose] def os2Condition [Fintype k] (P : ℕ) (A' : Matrix m k ℤ) (B' : Matrix k n ℤ) : Prop :=
   ∀ i j, 2 * ∑ h : k, |A' i h| * |B' h j| < (P : ℤ)
 
 theorem os2Condition_def [Fintype k] (P : ℕ) (A' : Matrix m k ℤ) (B' : Matrix k n ℤ) :
-    os2Condition P A' B' = ∀ i j, 2 * ∑ h : k, |A' i h| * |B' h j| < (P : ℤ) := rfl
+    os2Condition P A' B' = ∀ i j, 2 * ∑ h : k, |A' i h| * |B' h j| < (P : ℤ) := by rfl
 
-/-- Step 3 accumulated modular product (`\label{eq:os2-C'}`):
+/-- Step 3 accumulated modular product (Equation (2), `main.tex:167`):
 `C' := ∑_i P_i q_i • (rmod(A', p_i) * rmod(B', p_i))`. -/
 noncomputable def os2CPrime [Fintype ι] [Fintype k]
     (p : ι → ℕ) (q : ι → ℤ) (A' : Matrix m k ℤ) (B' : Matrix k n ℤ) : Matrix m n ℤ :=
@@ -228,16 +229,16 @@ noncomputable def os2CPrime [Fintype ι] [Fintype k]
 theorem os2CPrime_def [Fintype ι] [Fintype k]
     (p : ι → ℕ) (q : ι → ℤ) (A' : Matrix m k ℤ) (B' : Matrix k n ℤ) :
     os2CPrime p q A' B' = ∑ i : ι, ((os2Cofactor p i : ℤ) * q i) •
-      (rmodMatrix A' (p i : ℤ) * rmodMatrix B' (p i : ℤ)) := rfl
+      (rmodMatrix A' (p i : ℤ) * rmodMatrix B' (p i : ℤ)) := by rfl
 
-/-- Step 3 final CRT reconstruction (`\label{eq:os2-C''}`): `C'' := rmod(C', P)`. -/
+/-- Step 3 final CRT reconstruction (Equation (3), `main.tex:168`): `C'' := rmod(C', P)`. -/
 noncomputable def os2CDoublePrime [Fintype ι] [Fintype k]
     (p : ι → ℕ) (q : ι → ℤ) (A' : Matrix m k ℤ) (B' : Matrix k n ℤ) : Matrix m n ℤ :=
   rmodMatrix (os2CPrime p q A' B') (os2ModulusProduct p : ℤ)
 
 theorem os2CDoublePrime_def [Fintype ι] [Fintype k]
     (p : ι → ℕ) (q : ι → ℤ) (A' : Matrix m k ℤ) (B' : Matrix k n ℤ) :
-    os2CDoublePrime p q A' B' = rmodMatrix (os2CPrime p q A' B') (os2ModulusProduct p : ℤ) := rfl
+    os2CDoublePrime p q A' B' = rmodMatrix (os2CPrime p q A' B') (os2ModulusProduct p : ℤ) := by rfl
 
 /-- Step 4 rescaling: `C := diag(μ)⁻¹ * C'' * diag(ν)⁻¹`. -/
 noncomputable def os2Rescale [Fintype ι] [Fintype m] [Fintype k] [Fintype n]
@@ -253,7 +254,7 @@ theorem os2Rescale_def [Fintype ι] [Fintype m] [Fintype k] [Fintype n]
     (A : Matrix m k ℝ) (B : Matrix k n ℝ) :
     os2Rescale p q μ ν A B = @Matrix.diagonal m ℝ (Classical.decEq m) _ (fun i ↦ (μ i)⁻¹) *
       ((os2CDoublePrime p q (os2ScaleLeft μ A) (os2ScaleRight ν B)).map Int.cast) *
-      @Matrix.diagonal n ℝ (Classical.decEq n) _ (fun j ↦ (ν j)⁻¹) := rfl
+      @Matrix.diagonal n ℝ (Classical.decEq n) _ (fun j ↦ (ν j)⁻¹) := by rfl
 
 /-- Each entry of `C'` is congruent to `(A' * B')_{i,j}` modulo `P`. -/
 theorem os2CPrime_entry_modEq [Fintype ι] [Fintype k]
@@ -342,7 +343,7 @@ noncomputable def accuPrimeLeft [Fintype k] (A : Matrix m k ℝ) (i : m) : ℝ :
   (2 : ℝ) ^ (5 - binadeExponent (rowMaxAbs A i))
 
 theorem accuPrimeLeft_def [Fintype k] (A : Matrix m k ℝ) (i : m) :
-    accuPrimeLeft A i = (2 : ℝ) ^ (5 - binadeExponent (rowMaxAbs A i)) := rfl
+    accuPrimeLeft A i = (2 : ℝ) ^ (5 - binadeExponent (rowMaxAbs A i)) := by rfl
 
 theorem accuPrimeLeft_pos [Fintype k] (A : Matrix m k ℝ) (i : m) : 0 < accuPrimeLeft A i := by
   rw [accuPrimeLeft_def]; positivity
@@ -352,7 +353,7 @@ noncomputable def accuPrimeRight [Fintype k] (B : Matrix k n ℝ) (j : n) : ℝ 
   (2 : ℝ) ^ (5 - binadeExponent (colMaxAbs B j))
 
 theorem accuPrimeRight_def [Fintype k] (B : Matrix k n ℝ) (j : n) :
-    accuPrimeRight B j = (2 : ℝ) ^ (5 - binadeExponent (colMaxAbs B j)) := rfl
+    accuPrimeRight B j = (2 : ℝ) ^ (5 - binadeExponent (colMaxAbs B j)) := by rfl
 
 theorem accuPrimeRight_pos [Fintype k] (B : Matrix k n ℝ) (j : n) : 0 < accuPrimeRight B j := by
   rw [accuPrimeRight_def]; positivity
@@ -362,14 +363,14 @@ noncomputable def accuInt8Left [Fintype k] (A : Matrix m k ℝ) : Matrix m k ℤ
   Matrix.of fun i h ↦ ⌈accuPrimeLeft A i * |A i h|⌉
 
 theorem accuInt8Left_def [Fintype k] (A : Matrix m k ℝ) :
-    accuInt8Left A = Matrix.of fun i h ↦ ⌈accuPrimeLeft A i * |A i h|⌉ := rfl
+    accuInt8Left A = Matrix.of fun i h ↦ ⌈accuPrimeLeft A i * |A i h|⌉ := by rfl
 
 /-- Auxiliary INT8 matrix `B̄_{h,j} := ⌈ν'_j |B_{h,j}|⌉` in accurate mode. -/
 noncomputable def accuInt8Right [Fintype k] (B : Matrix k n ℝ) : Matrix k n ℤ :=
   Matrix.of fun h j ↦ ⌈accuPrimeRight B j * |B h j|⌉
 
 theorem accuInt8Right_def [Fintype k] (B : Matrix k n ℝ) :
-    accuInt8Right B = Matrix.of fun h j ↦ ⌈accuPrimeRight B j * |B h j|⌉ := rfl
+    accuInt8Right B = Matrix.of fun h j ↦ ⌈accuPrimeRight B j * |B h j|⌉ := by rfl
 
 /-- Each entry of `Ā` lies in `[0, 2^7 - 1]` (fits in signed INT8). -/
 theorem accuInt8Left_bounds [Fintype k] (A : Matrix m k ℝ) (i : m) (h : k) :
@@ -409,37 +410,65 @@ noncomputable def pPrimeAccu (P : ℕ) : ℝ :=
   singleDown (Real.logb 2 ((P : ℝ) - 1) / 2 - 0.5)
 
 theorem pPrimeAccu_def (P : ℕ) :
-    pPrimeAccu P = singleDown (Real.logb 2 ((P : ℝ) - 1) / 2 - 0.5) := rfl
+    pPrimeAccu P = singleDown (Real.logb 2 ((P : ℝ) - 1) / 2 - 0.5) := by rfl
 
-/-- Accurate mode row scaling factor `μ_i` (`\label{eq:mu_accu}`). -/
+/-- Accurate mode row scaling factor `μ_i` (Equations (4) and (8), `main.tex:206, 231`,
+using the canceling factor `μ'_i` from Equation (4) rather than the sign typo `μ'ᵢ⁻¹` in
+Equation (8)). -/
 noncomputable def accuMu [Fintype k] [Fintype n]
     (log2f : ℝ → ℝ) (P : ℕ) (A : Matrix m k ℝ) (B : Matrix k n ℝ) (i : m) : ℝ :=
   let cBar : Matrix m n ℤ := accuInt8Left A * accuInt8Right B
   let rowMaxC : ℝ := rowMaxAbs (cBar.map Int.cast) i
-  (accuPrimeLeft A i)⁻¹ *
+  accuPrimeLeft A i *
     (2 : ℝ) ^ Int.floor (pPrimeAccu P - deltaConst * flog2 log2f rowMaxC)
 
-/-- Accurate mode column scaling factor `ν_j` (`\label{eq:nu_accu}`). -/
+theorem accuMu_def [Fintype k] [Fintype n]
+    (log2f : ℝ → ℝ) (P : ℕ) (A : Matrix m k ℝ) (B : Matrix k n ℝ) (i : m) :
+    accuMu log2f P A B i =
+      accuPrimeLeft A i *
+        (2 : ℝ) ^ Int.floor (pPrimeAccu P - deltaConst *
+          flog2 log2f (rowMaxAbs ((accuInt8Left A * accuInt8Right B).map Int.cast) i)) := by rfl
+
+theorem accuMu_pos [Fintype k] [Fintype n]
+    (log2f : ℝ → ℝ) (P : ℕ) (A : Matrix m k ℝ) (B : Matrix k n ℝ) (i : m) :
+    0 < accuMu log2f P A B i := by
+  rw [accuMu_def]
+  exact mul_pos (accuPrimeLeft_pos A i) (by positivity)
+
+/-- Accurate mode column scaling factor `ν_j` (Equations (5) and (9), `main.tex:207, 232`,
+using the canceling factor `ν'_j` from Equation (5) rather than the sign typo `ν'ⱼ⁻¹` in
+Equation (9)). -/
 noncomputable def accuNu [Fintype m] [Fintype k]
     (log2f : ℝ → ℝ) (P : ℕ) (A : Matrix m k ℝ) (B : Matrix k n ℝ) (j : n) : ℝ :=
   let cBar : Matrix m n ℤ := accuInt8Left A * accuInt8Right B
   let colMaxC : ℝ := colMaxAbs (cBar.map Int.cast) j
-  (accuPrimeRight B j)⁻¹ *
+  accuPrimeRight B j *
     (2 : ℝ) ^ Int.floor (pPrimeAccu P - deltaConst * flog2 log2f colMaxC)
+
+theorem accuNu_def [Fintype m] [Fintype k]
+    (log2f : ℝ → ℝ) (P : ℕ) (A : Matrix m k ℝ) (B : Matrix k n ℝ) (j : n) :
+    accuNu log2f P A B j =
+      accuPrimeRight B j *
+        (2 : ℝ) ^ Int.floor (pPrimeAccu P - deltaConst *
+          flog2 log2f (colMaxAbs ((accuInt8Left A * accuInt8Right B).map Int.cast) j)) := by rfl
+
+theorem accuNu_pos [Fintype m] [Fintype k]
+    (log2f : ℝ → ℝ) (P : ℕ) (A : Matrix m k ℝ) (B : Matrix k n ℝ) (j : n) :
+    0 < accuNu log2f P A B j := by
+  rw [accuNu_def]
+  exact mul_pos (accuPrimeRight_pos B j) (by positivity)
 
 private lemma zpow_le_rpow_of_floor_le {b x : ℝ} (hb : 1 ≤ b) {z : ℤ} (h : (z : ℝ) ≤ x) :
     b ^ z ≤ b ^ x := by
   rw [← Real.rpow_intCast]
   exact Real.rpow_le_rpow_of_exponent_le hb h
 
-/-- Accurate mode CRT bound (`main.tex` lines 236–239): when `1 ≤ μ'_i`, `1 ≤ ν'_j`, and the
-conservative logarithm estimate bounds `0.5 * log₂(C̄_{i,j})` from above, the scaled integer
-matrices satisfy `os2Condition P A' B'`. -/
+/-- Accurate mode CRT bound (`main.tex:236-239`): when the conservative logarithm estimate bounds
+`0.5 * log₂(C̄_{i,j})` from above, the scaled integer matrices satisfy `os2Condition P A' B'`
+for all matrices `A, B` (with no magnitude restriction on `μ'_i` or `ν'_j`). -/
 theorem accuMode_os2Condition [Fintype m] [Fintype k] [Fintype n]
     {log2f : ℝ → ℝ} {P : ℕ} (hP : 2 ≤ P)
     (A : Matrix m k ℝ) (B : Matrix k n ℝ)
-    (hprimeL : ∀ i, 1 ≤ accuPrimeLeft A i)
-    (hprimeR : ∀ j, 1 ≤ accuPrimeRight B j)
     (hest : ∀ i j,
       let cBar : Matrix m n ℤ := accuInt8Left A * accuInt8Right B
       0 < cBar i j →
@@ -453,12 +482,8 @@ theorem accuMode_os2Condition [Fintype m] [Fintype k] [Fintype n]
   have hP1_pos : (0 : ℝ) < (P : ℝ) - 1 := by
     have : (2 : ℝ) ≤ (P : ℝ) := by exact_mod_cast hP
     linarith
-  have hμ_pos : 0 < accuMu log2f P A B i := by
-    dsimp only [accuMu]
-    exact mul_pos (inv_pos.mpr (accuPrimeLeft_pos A i)) (by positivity)
-  have hν_pos : 0 < accuNu log2f P A B j := by
-    dsimp only [accuNu]
-    exact mul_pos (inv_pos.mpr (accuPrimeRight_pos B j)) (by positivity)
+  have hμ_pos : 0 < accuMu log2f P A B i := accuMu_pos log2f P A B i
+  have hν_pos : 0 < accuNu log2f P A B j := accuNu_pos log2f P A B j
   set cBar : Matrix m n ℤ := accuInt8Left A * accuInt8Right B
   have hsum_bound : ((2 * ∑ h : k, |os2ScaleLeft (accuMu log2f P A B) A i h| *
       |os2ScaleRight (accuNu log2f P A B) B h j| : ℤ) : ℝ) ≤
@@ -547,48 +572,26 @@ theorem accuMode_os2Condition [Fintype m] [Fintype k] [Fintype n]
           Real.logb 2 ((P : ℝ) - 1) / 2 - 0.5 - 0.5 * Real.logb 2 (cBar i j : ℝ) := by
         linarith
       have hbase2 : (1 : ℝ) ≤ 2 := by norm_num
-      have hinvL_le : (accuPrimeLeft A i)⁻¹ * (accuPrimeLeft A i)⁻¹ ≤ 1 := by
-        have h1 : (accuPrimeLeft A i)⁻¹ ≤ 1 := inv_le_one_of_one_le₀ (hprimeL i)
-        nlinarith [inv_nonneg.mpr (accuPrimeLeft_pos A i).le]
-      have hinvR_le : (accuPrimeRight B j)⁻¹ * (accuPrimeRight B j)⁻¹ ≤ 1 := by
-        have h1 : (accuPrimeRight B j)⁻¹ ≤ 1 := inv_le_one_of_one_le₀ (hprimeR j)
-        nlinarith [inv_nonneg.mpr (accuPrimeRight_pos B j).le]
       have hμ_cancel : accuMu log2f P A B i * (accuPrimeLeft A i)⁻¹ ≤
           (2 : ℝ) ^ (Real.logb 2 ((P : ℝ) - 1) / 2 - 0.5 - 0.5 * Real.logb 2 (cBar i j : ℝ)) := by
         have hmul_eq : accuMu log2f P A B i * (accuPrimeLeft A i)⁻¹ =
-            ((accuPrimeLeft A i)⁻¹ * (accuPrimeLeft A i)⁻¹) *
-              (2 : ℝ) ^ Int.floor (pPrimeAccu P - deltaConst *
-                flog2 log2f (rowMaxAbs (cBar.map Int.cast) i)) := by
-          dsimp only [accuMu]; ring
+            (2 : ℝ) ^ Int.floor (pPrimeAccu P - deltaConst *
+              flog2 log2f (rowMaxAbs (cBar.map Int.cast) i)) := by
+          dsimp only [accuMu]
+          rw [mul_comm (accuPrimeLeft A i) _, mul_assoc,
+            mul_inv_cancel₀ (accuPrimeLeft_pos A i).ne', mul_one]
         rw [hmul_eq]
-        calc ((accuPrimeLeft A i)⁻¹ * (accuPrimeLeft A i)⁻¹) *
-              (2 : ℝ) ^ Int.floor (pPrimeAccu P - deltaConst *
-                flog2 log2f (rowMaxAbs (cBar.map Int.cast) i))
-            ≤ 1 * (2 : ℝ) ^ Int.floor (pPrimeAccu P - deltaConst *
-                flog2 log2f (rowMaxAbs (cBar.map Int.cast) i)) :=
-              mul_le_mul_of_nonneg_right hinvL_le (by positivity)
-          _ = (2 : ℝ) ^ Int.floor (pPrimeAccu P - deltaConst *
-                flog2 log2f (rowMaxAbs (cBar.map Int.cast) i)) := one_mul _
-          _ ≤ (2 : ℝ) ^ (Real.logb 2 ((P : ℝ) - 1) / 2 - 0.5 - 0.5 * Real.logb 2 (cBar i j : ℝ)) :=
-              zpow_le_rpow_of_floor_le hbase2 (le_trans (Int.floor_le _) hexpL)
+        exact zpow_le_rpow_of_floor_le hbase2 (le_trans (Int.floor_le _) hexpL)
       have hν_cancel : accuNu log2f P A B j * (accuPrimeRight B j)⁻¹ ≤
           (2 : ℝ) ^ (Real.logb 2 ((P : ℝ) - 1) / 2 - 0.5 - 0.5 * Real.logb 2 (cBar i j : ℝ)) := by
         have hmul_eq : accuNu log2f P A B j * (accuPrimeRight B j)⁻¹ =
-            ((accuPrimeRight B j)⁻¹ * (accuPrimeRight B j)⁻¹) *
-              (2 : ℝ) ^ Int.floor (pPrimeAccu P - deltaConst *
-                flog2 log2f (colMaxAbs (cBar.map Int.cast) j)) := by
-          dsimp only [accuNu]; ring
+            (2 : ℝ) ^ Int.floor (pPrimeAccu P - deltaConst *
+              flog2 log2f (colMaxAbs (cBar.map Int.cast) j)) := by
+          dsimp only [accuNu]
+          rw [mul_comm (accuPrimeRight B j) _, mul_assoc,
+            mul_inv_cancel₀ (accuPrimeRight_pos B j).ne', mul_one]
         rw [hmul_eq]
-        calc ((accuPrimeRight B j)⁻¹ * (accuPrimeRight B j)⁻¹) *
-              (2 : ℝ) ^ Int.floor (pPrimeAccu P - deltaConst *
-                flog2 log2f (colMaxAbs (cBar.map Int.cast) j))
-            ≤ 1 * (2 : ℝ) ^ Int.floor (pPrimeAccu P - deltaConst *
-                flog2 log2f (colMaxAbs (cBar.map Int.cast) j)) :=
-              mul_le_mul_of_nonneg_right hinvR_le (by positivity)
-          _ = (2 : ℝ) ^ Int.floor (pPrimeAccu P - deltaConst *
-                flog2 log2f (colMaxAbs (cBar.map Int.cast) j)) := one_mul _
-          _ ≤ (2 : ℝ) ^ (Real.logb 2 ((P : ℝ) - 1) / 2 - 0.5 - 0.5 * Real.logb 2 (cBar i j : ℝ)) :=
-              zpow_le_rpow_of_floor_le hbase2 (le_trans (Int.floor_le _) hexpR)
+        exact zpow_le_rpow_of_floor_le hbase2 (le_trans (Int.floor_le _) hexpR)
       have hprod_le : (accuMu log2f P A B i * (accuPrimeLeft A i)⁻¹) *
           (accuNu log2f P A B j * (accuPrimeRight B j)⁻¹) ≤
           ((P : ℝ) - 1) / (2 * (cBar i j : ℝ)) := by
@@ -621,6 +624,169 @@ theorem accuMode_os2Condition [Fintype m] [Fintype k] [Fintype n]
       linarith
   exact_mod_cast hreal_lt
 
+/-- **Counterexample to the sign typo in Equations (8)–(9)** (`main.tex:231-232`): using
+`(μ'_i)⁻¹` and `(ν'_j)⁻¹` instead of the canceling factors `μ'_i` and `ν'_j` from Equations
+(4)–(5) (`main.tex:206-207`) violates `os2Condition` when `μ'_i < 1, ν'_j < 1` (entries `≥ 64`),
+whereas the corrected `accuMu` and `accuNu` satisfy `os2Condition` on the same matrices. -/
+theorem accuMode_eqs8_9_literal_sign_counterexample :
+    let P : ℕ := 6
+    let A : Matrix (Fin 1) (Fin 1) ℝ := Matrix.of fun _ _ ↦ (2 : ℝ) ^ (10 : ℤ)
+    let B : Matrix (Fin 1) (Fin 1) ℝ := Matrix.of fun _ _ ↦ (2 : ℝ) ^ (10 : ℤ)
+    let cBar : Matrix (Fin 1) (Fin 1) ℤ := accuInt8Left A * accuInt8Right B
+    let μLit : Fin 1 → ℝ := fun i ↦ (accuPrimeLeft A i)⁻¹ *
+      (2 : ℝ) ^ Int.floor (pPrimeAccu P - deltaConst *
+        flog2 (Real.logb 2) (rowMaxAbs (cBar.map Int.cast) i))
+    let νLit : Fin 1 → ℝ := fun j ↦ (accuPrimeRight B j)⁻¹ *
+      (2 : ℝ) ^ Int.floor (pPrimeAccu P - deltaConst *
+        flog2 (Real.logb 2) (colMaxAbs (cBar.map Int.cast) j))
+    accuPrimeLeft A 0 < 1 ∧ accuPrimeRight B 0 < 1 ∧
+      ¬ os2Condition P (os2ScaleLeft μLit A) (os2ScaleRight νLit B) ∧
+      os2Condition P (os2ScaleLeft (accuMu (Real.logb 2) P A B) A)
+        (os2ScaleRight (accuNu (Real.logb 2) P A B) B) := by
+  intro P A B cBar μLit νLit
+  have hrowMax : rowMaxAbs A 0 = (2 : ℝ) ^ (10 : ℤ) := by
+    rw [rowMaxAbs_def]
+    simp [A]
+  have hcolMax : colMaxAbs B 0 = (2 : ℝ) ^ (10 : ℤ) := by
+    rw [colMaxAbs_def, rowMaxAbs_def]
+    simp [B]
+  have hprimeL : accuPrimeLeft A 0 = (2 : ℝ) ^ (-5 : ℤ) := by
+    rw [accuPrimeLeft_def, hrowMax, binadeExponent_zpow_two]
+    norm_num
+  have hprimeR : accuPrimeRight B 0 = (2 : ℝ) ^ (-5 : ℤ) := by
+    rw [accuPrimeRight_def, hcolMax, binadeExponent_zpow_two]
+    norm_num
+  have hcBar_eq : cBar 0 0 = 1024 := by
+    have ha0 : accuInt8Left A 0 0 = 32 := by
+      rw [accuInt8Left_def, Matrix.of_apply, hprimeL]
+      have hval : (2 : ℝ) ^ (-5 : ℤ) * |(2 : ℝ) ^ (10 : ℤ)| = (32 : ℝ) := by norm_num
+      rw [show A 0 0 = (2 : ℝ) ^ (10 : ℤ) from rfl, hval]
+      exact_mod_cast Int.ceil_intCast (32 : ℤ)
+    have hb0 : accuInt8Right B 0 0 = 32 := by
+      rw [accuInt8Right_def, Matrix.of_apply, hprimeR]
+      have hval : (2 : ℝ) ^ (-5 : ℤ) * |(2 : ℝ) ^ (10 : ℤ)| = (32 : ℝ) := by norm_num
+      rw [show B 0 0 = (2 : ℝ) ^ (10 : ℤ) from rfl, hval]
+      exact_mod_cast Int.ceil_intCast (32 : ℤ)
+    simp [cBar, Matrix.mul_apply, ha0, hb0]
+  have hrowMaxC : rowMaxAbs (cBar.map Int.cast) 0 = (2 : ℝ) ^ (10 : ℤ) := by
+    rw [rowMaxAbs_def]
+    simp [hcBar_eq]
+    norm_num
+  have hcolMaxC : colMaxAbs (cBar.map Int.cast) 0 = (2 : ℝ) ^ (10 : ℤ) := by
+    rw [colMaxAbs_def, rowMaxAbs_def]
+    simp [hcBar_eq]
+    norm_num
+  have hbin10 : IsBinaryFloat 24 10 := by
+    rw [isBinaryFloat_iff]
+    right
+    refine ⟨3, 5 * 2 ^ 21, by decide, by decide, by norm_num⟩
+  have hflog10 : flog2 (Real.logb 2) ((2 : ℝ) ^ (10 : ℤ)) = 10 := by
+    rw [flog2_def, binadeExponent_zpow_two, div_self (by positivity), Real.logb_one, zero_add,
+      singleUp_def]
+    exact ruBinade_eq_self_of_isBinaryFloat (by norm_num) hbin10
+  have hdelta_le_one : deltaConst ≤ 1 := by
+    have hx_pos : (0 : ℝ) < 0.5 / (1 - 4 * u32) := by
+      have := four_mul_u32_lt_one; positivity
+    have hx_lt_one : 0.5 / (1 - 4 * u32) < 1 := by
+      rw [u32_eq_zpow]; norm_num
+    have hx_ge_half : (2 : ℝ) ^ (-1 : ℤ) ≤ 0.5 / (1 - 4 * u32) := by
+      rw [u32_eq_zpow]; norm_num
+    have hexp_neg1 : binadeExponent (0.5 / (1 - 4 * u32)) = -1 := by
+      rw [binadeExponent_eq_iff hx_pos.ne', abs_of_pos hx_pos]
+      exact ⟨hx_ge_half, by simpa using hx_lt_one⟩
+    have hulp : binadeUlp 24 (0.5 / (1 - 4 * u32)) = (2 : ℝ) ^ (-24 : ℤ) := by
+      rw [binadeUlp_of_ne_zero 24 hx_pos.ne', hexp_neg1]
+      norm_num
+    rw [deltaConst_def, singleUp_def, ruBinade_def,
+      ite_eq_right_iff.mpr (fun h ↦ absurd h hx_pos.ne'), hulp]
+    have hdiv_le : (0.5 / (1 - 4 * u32)) / (2 : ℝ) ^ (-24 : ℤ) ≤ ((2 ^ 24 : ℤ) : ℝ) := by
+      rw [div_le_iff₀ (by positivity)]
+      calc 0.5 / (1 - 4 * u32) ≤ 1 := hx_lt_one.le
+        _ = ((2 ^ 24 : ℤ) : ℝ) * (2 : ℝ) ^ (-24 : ℤ) := by norm_num
+    have hceil_le : (⌈(0.5 / (1 - 4 * u32)) / (2 : ℝ) ^ (-24 : ℤ)⌉ : ℝ) ≤ ((2 ^ 24 : ℤ) : ℝ) := by
+      exact_mod_cast Int.ceil_le.mpr hdiv_le
+    calc (⌈(0.5 / (1 - 4 * u32)) / (2 : ℝ) ^ (-24 : ℤ)⌉ : ℝ) * (2 : ℝ) ^ (-24 : ℤ)
+        ≤ ((2 ^ 24 : ℤ) : ℝ) * (2 : ℝ) ^ (-24 : ℤ) :=
+          mul_le_mul_of_nonneg_right hceil_le (by positivity)
+      _ = 1 := by norm_num
+  have hp_nonneg : (0 : ℝ) ≤ pPrimeAccu P := by
+    set L : ℝ := Real.logb 2 ((P : ℝ) - 1)
+    have hlog_ge : (2 : ℝ) ≤ L := by
+      rw [show L = Real.logb 2 ((P : ℝ) - 1) from rfl,
+        Real.le_logb_iff_rpow_le (by norm_num : (1 : ℝ) < 2) (by dsimp [P]; norm_num)]
+      dsimp [P]; norm_num
+    have h1 : (2 : ℝ) ^ (-1 : ℤ) ≤ L / 2 - 0.5 := by
+      have hL : (1 : ℝ) ≤ L / 2 := by linarith
+      norm_num
+      linarith
+    have h2 : (2 : ℝ) ^ (-1 : ℤ) ≤ pPrimeAccu P :=
+      le_singleDown_of_isBinaryFloat (isBinaryFloat_zpow_two (by norm_num) (-1))
+        (by positivity) h1
+    linarith [show (0 : ℝ) < (2 : ℝ) ^ (-1 : ℤ) by positivity]
+  have hfl_ge : (-10 : ℤ) ≤ Int.floor (pPrimeAccu P - deltaConst * 10) := by
+    rw [Int.le_floor]
+    push_cast
+    linarith
+  have hhalf_le_delta : (0.5 : ℝ) ≤ deltaConst := by
+    have h1 := half_le_deltaConst_mul
+    have hu : 0 < 4 * u32 := by have := u32_pos; positivity
+    nlinarith [deltaConst_pos]
+  refine ⟨by rw [hprimeL]; norm_num, by rw [hprimeR]; norm_num, ?_, ?_⟩
+  · intro hcond
+    have h00 := hcond 0 0
+    have hμ_ge : (2 : ℝ) ^ (-5 : ℤ) ≤ μLit 0 := by
+      dsimp only [μLit]
+      rw [hrowMaxC, hflog10, hprimeL]
+      have hzpow : (2 : ℝ) ^ (-10 : ℤ) ≤ (2 : ℝ) ^ Int.floor (pPrimeAccu P - deltaConst * 10) :=
+        zpow_le_zpow_right₀ (by norm_num) hfl_ge
+      calc (2 : ℝ) ^ (-5 : ℤ) = ((2 : ℝ) ^ (-5 : ℤ))⁻¹ * (2 : ℝ) ^ (-10 : ℤ) := by norm_num
+        _ ≤ ((2 : ℝ) ^ (-5 : ℤ))⁻¹ * (2 : ℝ) ^ Int.floor (pPrimeAccu P - deltaConst * 10) :=
+            mul_le_mul_of_nonneg_left hzpow (by positivity)
+    have hν_ge : (2 : ℝ) ^ (-5 : ℤ) ≤ νLit 0 := by
+      dsimp only [νLit]
+      rw [hcolMaxC, hflog10, hprimeR]
+      have hzpow : (2 : ℝ) ^ (-10 : ℤ) ≤ (2 : ℝ) ^ Int.floor (pPrimeAccu P - deltaConst * 10) :=
+        zpow_le_zpow_right₀ (by norm_num) hfl_ge
+      calc (2 : ℝ) ^ (-5 : ℤ) = ((2 : ℝ) ^ (-5 : ℤ))⁻¹ * (2 : ℝ) ^ (-10 : ℤ) := by norm_num
+        _ ≤ ((2 : ℝ) ^ (-5 : ℤ))⁻¹ * (2 : ℝ) ^ Int.floor (pPrimeAccu P - deltaConst * 10) :=
+            mul_le_mul_of_nonneg_left hzpow (by positivity)
+    have hA'_ge : (32 : ℤ) ≤ os2ScaleLeft μLit A 0 0 := by
+      rw [os2ScaleLeft_apply]
+      have harg_ge : (32 : ℝ) ≤ μLit 0 * A 0 0 := by
+        have hA0 : A 0 0 = (2 : ℝ) ^ (10 : ℤ) := by rfl
+        rw [hA0]
+        calc (32 : ℝ) = (2 : ℝ) ^ (-5 : ℤ) * (2 : ℝ) ^ (10 : ℤ) := by norm_num
+          _ ≤ μLit 0 * (2 : ℝ) ^ (10 : ℤ) := mul_le_mul_of_nonneg_right hμ_ge (by positivity)
+      rw [truncTowardZero_eq_floor_of_nonneg (by linarith)]
+      exact Int.le_floor.mpr (by exact_mod_cast harg_ge)
+    have hB'_ge : (32 : ℤ) ≤ os2ScaleRight νLit B 0 0 := by
+      rw [os2ScaleRight_apply]
+      have harg_ge : (32 : ℝ) ≤ νLit 0 * B 0 0 := by
+        have hB0 : B 0 0 = (2 : ℝ) ^ (10 : ℤ) := by rfl
+        rw [hB0]
+        calc (32 : ℝ) = (2 : ℝ) ^ (-5 : ℤ) * (2 : ℝ) ^ (10 : ℤ) := by norm_num
+          _ ≤ νLit 0 * (2 : ℝ) ^ (10 : ℤ) := mul_le_mul_of_nonneg_right hν_ge (by positivity)
+      rw [truncTowardZero_eq_floor_of_nonneg (by linarith)]
+      exact Int.le_floor.mpr (by exact_mod_cast harg_ge)
+    have hprod_ge : (32 : ℤ) * 32 ≤ |os2ScaleLeft μLit A 0 0| * |os2ScaleRight νLit B 0 0| :=
+      mul_le_mul (le_trans hA'_ge (le_abs_self _)) (le_trans hB'_ge (le_abs_self _))
+        (by norm_num) (abs_nonneg _)
+    simp only [Finset.univ_unique, Fin.default_eq_zero, Finset.sum_singleton] at h00
+    simp only [os2ScaleLeft_apply, os2ScaleRight_apply] at hprod_ge h00
+    dsimp [P] at h00
+    omega
+  · refine accuMode_os2Condition (by norm_num : 2 ≤ P) A B ?_
+    intro i j _ _
+    have hi : i = 0 := Subsingleton.elim i 0
+    have hj : j = 0 := Subsingleton.elim j 0
+    subst hi; subst hj
+    have hlog10 : Real.logb 2 (cBar 0 0 : ℝ) = 10 := by
+      rw [hcBar_eq]
+      have hcast : ((1024 : ℤ) : ℝ) = (2 : ℝ) ^ (10 : ℝ) := by norm_num
+      rw [hcast, Real.logb_rpow (by norm_num) (by norm_num)]
+    rw [hrowMaxC, hcolMaxC, hflog10, hlog10]
+    exact ⟨by linarith, by linarith⟩
+
 end AccurateMode
 
 /-! ### Fast Mode Scaling and Algorithm 1 (Section 2.3) -/
@@ -634,42 +800,42 @@ noncomputable def pPrimeFast (P : ℕ) : ℝ :=
   singleDown (Real.logb 2 ((P : ℝ) - 1) / 2 - 1.5)
 
 theorem pPrimeFast_def (P : ℕ) :
-    pPrimeFast P = singleDown (Real.logb 2 ((P : ℝ) - 1) / 2 - 1.5) := rfl
+    pPrimeFast P = singleDown (Real.logb 2 ((P : ℝ) - 1) / 2 - 1.5) := by rfl
 
-/-- Exponent of `μ_i` in original fast mode (`\label{eq:fast-mode-mu}`):
+/-- Exponent of `μ_i` in original fast mode (Equation (11), `main.tex:250`):
 `⌊P'_{fast} - max(1, δ * flog2(aNorm))⌋ - ⌊log₂(aMax)⌋`. -/
 noncomputable def fastModeExp (log2f : ℝ → ℝ) (P : ℕ) (aNorm aMax : ℝ) : ℤ :=
   ⌊pPrimeFast P - max 1 (deltaConst * flog2 log2f aNorm)⌋ - binadeExponent aMax
 
 theorem fastModeExp_def (log2f : ℝ → ℝ) (P : ℕ) (aNorm aMax : ℝ) :
     fastModeExp log2f P aNorm aMax =
-      ⌊pPrimeFast P - max 1 (deltaConst * flog2 log2f aNorm)⌋ - binadeExponent aMax := rfl
+      ⌊pPrimeFast P - max 1 (deltaConst * flog2 log2f aNorm)⌋ - binadeExponent aMax := by rfl
 
-/-- Original fast mode row scaling factor `μ_i` (`\label{eq:fast-mode-mu}`). -/
+/-- Original fast mode row scaling factor `μ_i` (Equation (11), `main.tex:250`). -/
 noncomputable def fastModeMu [Fintype k] (log2f : ℝ → ℝ) (P : ℕ) (A : Matrix m k ℝ) (i : m) : ℝ :=
   (2 : ℝ) ^ fastModeExp log2f P (rowSqNorm A i) (rowMaxAbs A i)
 
 theorem fastModeMu_def [Fintype k] (log2f : ℝ → ℝ) (P : ℕ) (A : Matrix m k ℝ) (i : m) :
     fastModeMu log2f P A i =
-      (2 : ℝ) ^ fastModeExp log2f P (rowSqNorm A i) (rowMaxAbs A i) := rfl
+      (2 : ℝ) ^ fastModeExp log2f P (rowSqNorm A i) (rowMaxAbs A i) := by rfl
 
 theorem fastModeMu_pos [Fintype k] (log2f : ℝ → ℝ) (P : ℕ) (A : Matrix m k ℝ) (i : m) :
     0 < fastModeMu log2f P A i := by
   rw [fastModeMu_def]; positivity
 
-/-- Original fast mode column scaling factor `ν_j` (`\label{eq:fast-mode-nu}`). -/
+/-- Original fast mode column scaling factor `ν_j` (Equation (12), `main.tex:251`). -/
 noncomputable def fastModeNu [Fintype k] (log2f : ℝ → ℝ) (P : ℕ) (B : Matrix k n ℝ) (j : n) : ℝ :=
   (2 : ℝ) ^ fastModeExp log2f P (colSqNorm B j) (colMaxAbs B j)
 
 theorem fastModeNu_def [Fintype k] (log2f : ℝ → ℝ) (P : ℕ) (B : Matrix k n ℝ) (j : n) :
     fastModeNu log2f P B j =
-      (2 : ℝ) ^ fastModeExp log2f P (colSqNorm B j) (colMaxAbs B j) := rfl
+      (2 : ℝ) ^ fastModeExp log2f P (colSqNorm B j) (colMaxAbs B j) := by rfl
 
 theorem fastModeNu_pos [Fintype k] (log2f : ℝ → ℝ) (P : ℕ) (B : Matrix k n ℝ) (j : n) :
     0 < fastModeNu log2f P B j := by
   rw [fastModeNu_def]; positivity
 
-/-- **Algorithm 1** (`\label{alg:fast-mode-mu}`): step-by-step computation of `log₂(μ_i) ∈ ℤ`
+/-- **Algorithm 1** (`main.tex:258-271`): step-by-step computation of `log₂(μ_i) ∈ ℤ`
 in fast mode given `a_norm` and `a_max`. -/
 noncomputable def algFastModeExp (log2f : ℝ → ℝ) (P : ℕ) (aNorm aMax : ℝ) : ℤ :=
   let s : ℤ := binadeExponent aNorm
@@ -680,10 +846,10 @@ theorem algFastModeExp_def (log2f : ℝ → ℝ) (P : ℕ) (aNorm aMax : ℝ) :
     algFastModeExp log2f P aNorm aMax =
       let s : ℤ := binadeExponent aNorm
       let t : ℝ := singleUp (deltaConst * (log2f (aNorm / (2 : ℝ) ^ s) + (s : ℝ)))
-      ⌊pPrimeFast P - max (1.0 : ℝ) t⌋ - binadeExponent aMax := rfl
+      ⌊pPrimeFast P - max (1.0 : ℝ) t⌋ - binadeExponent aMax := by rfl
 
-/-- Algorithm 1 (`\label{alg:fast-mode-mu}`) computes the exact integer exponent of `\mu_i` in
-`\label{eq:fast-mode-mu}` up to evaluating `\delta \cdot \widetilde{\log_2}(a_{\mathrm{norm}})`. -/
+/-- Algorithm 1 (`main.tex:258-271`) computes the exact integer exponent of `μ_i` in
+Equation (11) (`main.tex:250`) up to evaluating `δ * flog2(a_norm)`. -/
 theorem algFastModeExp_eq_fastModeExp_of_mul_eq (log2f : ℝ → ℝ) (P : ℕ) (aNorm aMax : ℝ)
     (hmul : singleUp (deltaConst *
         (log2f (aNorm / (2 : ℝ) ^ binadeExponent aNorm) + (binadeExponent aNorm : ℝ))) =
@@ -694,7 +860,7 @@ theorem algFastModeExp_eq_fastModeExp_of_mul_eq (log2f : ℝ → ℝ) (P : ℕ) 
   rw [hmul]
   norm_num
 
-/-- Cauchy–Schwarz upper bound (`\label{eq:fast-mode-condition}`):
+/-- Cauchy–Schwarz upper bound (Equation (10), `main.tex:246`):
 `2 ∑_h |A'_{i,h}| |B'_{h,j}| ≤ 2 μ_i ‖a_{i,:}‖₂ ‖b_{:,j}‖₂ ν_j` for all non-negative `μ, ν`. -/
 theorem two_mul_sum_abs_mul_le_cauchySchwarz [Fintype k] {μ : m → ℝ} {ν : n → ℝ}
     (hμ : ∀ i, 0 ≤ μ i) (hν : ∀ j, 0 ≤ ν j) (A : Matrix m k ℝ) (B : Matrix k n ℝ)

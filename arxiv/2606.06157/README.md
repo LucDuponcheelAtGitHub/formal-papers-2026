@@ -1,5 +1,7 @@
 # Spectral Radius and Maximum Matching Covered Graphs with Bounded Matching Number (`arXiv:2606.06157v1`)
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Formalization in Lean 4 (`v4.36.0`) of Xinying Tang and Wenqian Zhang, *Spectral radius and maximum matching covered graphs with bounded matching number* (`arXiv:2606.06157v1`, `paper.tex`).
 
 All definitions, lemmas, propositions, and theorems across Sections 1–4 of the paper—including the cited spectral tools, the extremal characterization in $\mathcal{G}_{n,k}$, the Gallai–Edmonds reduction, the main theorem (`theorem_main`), and its specialization to graphs without perfect matchings (`theorem_1`)—are formalized under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`). Three minor discrepancies in Sections 2–3—the omitted nonemptiness hypothesis $W \neq \emptyset$ in Lemma `\label{eigenvector trans}` (`paper.tex:170-172`, `arXiv:2606.06157v1`) and two intermediate proof-step discrepancies in Section 3—are resolved with concrete counterexamples and sharp repairs in [Formalization Notes](#formalization-notes).

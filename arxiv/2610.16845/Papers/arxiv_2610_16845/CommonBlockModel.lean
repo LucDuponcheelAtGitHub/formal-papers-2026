@@ -193,12 +193,13 @@ lemma commonBlockOracleRisk_def {Ω : Type*} [MeasurableSpace Ω] (P : Measure �
       sInf {r : ℝ | ∃ α ≥ 0, ∃ k ≤ M,
         r = commonBlockRareRisk P A α q I J ε ITest JTest βStarCommon βStarRare k} := by rfl
 
-/-- Mean-square-stable oracle rare-subgroup risk over `α ∈ [0, 1]` and `k ≤ M`. -/
+/-- Mean-square-stable oracle rare-subgroup risk over `α ∈ [0, α_stab(m, A, q))` and `k ≤ M`
+(`main.tex:1707-1718`). -/
 noncomputable def commonBlockStableOracleRisk {Ω : Type*} [MeasurableSpace Ω] (P : Measure Ω)
     {m : ℕ} (A : FeatureScaling) (q : ℝ) (I : ℕ → Ω → Fin m → ℝ) (J ε : ℕ → Ω → ℝ)
     (ITest : Ω → Fin m → ℝ) (JTest : Ω → ℝ) (βStarCommon : Fin m → ℝ) (βStarRare : ℝ)
     (M : ℕ) : ℝ :=
-  sInf {r : ℝ | ∃ α ∈ Set.Icc (0 : ℝ) 1, ∃ k ≤ M,
+  sInf {r : ℝ | ∃ α ∈ Set.Ico (0 : ℝ) (commonBlockStabRate m A q), ∃ k ≤ M,
     r = commonBlockRareRisk P A α q I J ε ITest JTest βStarCommon βStarRare k}
 
 lemma commonBlockStableOracleRisk_def {Ω : Type*} [MeasurableSpace Ω] (P : Measure Ω) {m : ℕ}
@@ -206,7 +207,7 @@ lemma commonBlockStableOracleRisk_def {Ω : Type*} [MeasurableSpace Ω] (P : Mea
     (ITest : Ω → Fin m → ℝ) (JTest : Ω → ℝ) (βStarCommon : Fin m → ℝ) (βStarRare : ℝ)
     (M : ℕ) :
     commonBlockStableOracleRisk P A q I J ε ITest JTest βStarCommon βStarRare M =
-      sInf {r : ℝ | ∃ α ∈ Set.Icc (0 : ℝ) 1, ∃ k ≤ M,
+      sInf {r : ℝ | ∃ α ∈ Set.Ico (0 : ℝ) (commonBlockStabRate m A q), ∃ k ≤ M,
         r = commonBlockRareRisk P A α q I J ε ITest JTest βStarCommon βStarRare k} := by rfl
 
 lemma commonBlockOracleRisk_le {Ω : Type*} [MeasurableSpace Ω] (P : Measure Ω) {m : ℕ}
@@ -231,7 +232,8 @@ lemma le_commonBlockOracleRisk {Ω : Type*} [MeasurableSpace Ω] (P : Measure Ω
 lemma commonBlockStableOracleRisk_le {Ω : Type*} [MeasurableSpace Ω] (P : Measure Ω) {m : ℕ}
     (A : FeatureScaling) (q : ℝ) (I : ℕ → Ω → Fin m → ℝ) (J ε : ℕ → Ω → ℝ)
     (ITest : Ω → Fin m → ℝ) (JTest : Ω → ℝ) (βStarCommon : Fin m → ℝ) (βStarRare : ℝ)
-    {M k : ℕ} {α : ℝ} (hα : α ∈ Set.Icc (0 : ℝ) 1) (hk : k ≤ M) :
+    {M k : ℕ} {α : ℝ}
+    (hα : α ∈ Set.Ico (0 : ℝ) (commonBlockStabRate m A q)) (hk : k ≤ M) :
     commonBlockStableOracleRisk P A q I J ε ITest JTest βStarCommon βStarRare M ≤
       commonBlockRareRisk P A α q I J ε ITest JTest βStarCommon βStarRare k :=
   csInf_le ⟨0, by rintro _ ⟨α', -, k', -, rfl⟩; exact commonBlockRareRisk_nonneg ..⟩
@@ -241,10 +243,10 @@ lemma le_commonBlockStableOracleRisk {Ω : Type*} [MeasurableSpace Ω] (P : Meas
     (A : FeatureScaling) (q : ℝ) (I : ℕ → Ω → Fin m → ℝ) (J ε : ℕ → Ω → ℝ)
     (ITest : Ω → Fin m → ℝ) (JTest : Ω → ℝ) (βStarCommon : Fin m → ℝ) (βStarRare : ℝ)
     (M : ℕ) {c : ℝ}
-    (hc : ∀ α ∈ Set.Icc (0 : ℝ) 1, ∀ k ≤ M,
+    (hc : ∀ α ∈ Set.Ico (0 : ℝ) (commonBlockStabRate m A q), ∀ k ≤ M,
       c ≤ commonBlockRareRisk P A α q I J ε ITest JTest βStarCommon βStarRare k) :
     c ≤ commonBlockStableOracleRisk P A q I J ε ITest JTest βStarCommon βStarRare M :=
-  le_csInf ⟨_, 0, ⟨le_rfl, zero_le_one⟩, 0, Nat.zero_le M, rfl⟩
+  le_csInf ⟨_, 0, ⟨le_rfl, commonBlockStabRate_pos_uncond m A q⟩, 0, Nat.zero_le M, rfl⟩
     (by rintro _ ⟨α, hα, k, hk, rfl⟩; exact hc α hα k hk)
 
 /-- Standing probabilistic assumptions for `m ≥ 1` independent balanced common features

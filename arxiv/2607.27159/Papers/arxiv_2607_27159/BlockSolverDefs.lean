@@ -912,6 +912,7 @@ theorem mem_blockFamily_iff {k d : ℕ} {inst : ListColorInstance} {m : ℕ} {c 
 /-- Every `stageCount` entry is bounded by `(2 ^ d - 1) ^ m * 2 ^ r`. -/
 theorem stageCount_le (d : ℕ) (inst : ListColorInstance) (m r t p c : ℕ) (w : List (List Bool)) :
     stageCount d inst m r t p c w ≤ (2 ^ d - 1) ^ m * 2 ^ r := by
+  rcases inst with ⟨G, lists⟩
   dsimp only [stageCount]
   calc _ ≤ (cartProdR (List.replicate m (nonemptyPatterns d) ++
         List.replicate r [[false], [true]])).length := List.length_filter_le _ _

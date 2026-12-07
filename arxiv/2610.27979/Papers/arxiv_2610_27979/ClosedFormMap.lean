@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Lorenzo Bagnasacco, Daniel Burgarth,
    Vittorio Giovannetti, Kazuya Yuasa, "Fer expansion of driven spins: closed-form recursion and
-   no-go theorems for termination", arXiv:2610.27979 (v1), https://arxiv.org/abs/2610.27979.
+   no-go theorems for termination", arXiv:2610.27979 (v2), https://arxiv.org/abs/2610.27979.
    Original paper copyright (c) 2026 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -37,7 +37,7 @@ This module formalizes the closed-form $\mathfrak{su}(2)$ Fer recursion map on c
 $\mathbb{R}^3$, its two independent derivations (via nested-commutator power series resummation
 and via the Rodrigues rotation formula in the Duhamel double integral), its real-analyticity
 preservation, and its time-derivative projection identity (Section III and Appendices B--C of
-Bagnasacco, Burgarth, Giovannetti, and Yuasa, `arXiv:2610.27979v1`).
+Bagnasacco, Burgarth, Giovannetti, and Yuasa, `arXiv:2610.27979v2`).
 
 ## Main declarations
 

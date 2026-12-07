@@ -1,5 +1,7 @@
 # Formalization of *Stalnaker's Logical Problem of Conditionals is Unsolvable* (`arXiv:2608.07387v1`)
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 ## Formalization Notes
 
 1. **Free-variable relativization in the open-formula form of Corollary 3 and Theorem 1 (`nonaxiomatizability.tex:784-818`)**:

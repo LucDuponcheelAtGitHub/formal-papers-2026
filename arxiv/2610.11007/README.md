@@ -1,5 +1,7 @@
 # Formalization of `arXiv:2610.11007v1`
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 ## Formalization Notes
 
 All statements below concern the compiled LaTeX source of Zexuan Liu, Yuning Yang, and Tiancheng Zhao, *"Curating Always-Loaded Context for LLM Agents: A Capacitated Assortment Model with Censored Feedback"* (`arXiv:2610.11007v1`).

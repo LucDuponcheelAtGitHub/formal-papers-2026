@@ -1,7 +1,7 @@
 module
 /- Source paper attribution (adapted work):
    Adapted from: O. O. Pokutnyi, R. R. Salimov, M. V. Stefanchuk,
-   "Extremal problem of area approximation", arXiv:2607.24828 (v1),
+   "Extremal problem of area approximation", arXiv:2607.24828 (v2),
    https://arxiv.org/abs/2607.24828. Copyright (c) 2026 the authors, licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/,
    https://creativecommons.org/licenses/by/4.0/legalcode), provided without
@@ -20,7 +20,7 @@ import Mathlib.Analysis.Calculus.Deriv.Pow
 This module formalizes Section 4 (*"Optimal piecewise linear approximation of a cubic parabola"*)
 together with the Section 1 comparison of $y = x^2$ and $y = x^3$ on $[0, 1]$ of O. O. Pokutnyi,
 R. R. Salimov, and M. V. Stefanchuk, *"Extremal problem of area approximation"*
-(`arXiv:2607.24828v1`):
+(`arXiv:2607.24828v2`):
 
 1. **Optimal two-node coordinates and minimum enclosed area**: exact radical expressions for the
    interior partition nodes `PiecewiseLinear.cubicOptNode1`, `PiecewiseLinear.cubicOptNode2`, the
@@ -74,7 +74,7 @@ R. R. Salimov, and M. V. Stefanchuk, *"Extremal problem of area approximation"*
 ## Source correspondence
 
 - **Theorem 4.1 (`\label{theorem3}`, `arxivPSS.tex:593–607`)** and its proof
-  (`arxivPSS.tex:609–655`, equations `\eqref{pr1th3}`–`\eqref{pr3th3}`) of `arXiv:2607.24828v1`:
+  (`arxivPSS.tex:609–655`, equations `\eqref{pr1th3}`–`\eqref{pr3th3}`) of `arXiv:2607.24828v2`:
   `PiecewiseLinear.cubicOptNode1`, `PiecewiseLinear.cubicOptNode2`, `PiecewiseLinear.cubicOptVec`,
   `PiecewiseLinear.cubicTwoNodeMinArea`, `PiecewiseLinear.cubicOptVec_mem_openPartitionDomain`,
   `PiecewiseLinear.gradient_interiorPolygonalArea_cubic_two_eq_zero_iff`,
@@ -86,12 +86,12 @@ R. R. Salimov, and M. V. Stefanchuk, *"Extremal problem of area approximation"*
   `PiecewiseLinear.polygonalArea_cubic_eq_cubicTwoNodeMinArea_iff`,
   `PiecewiseLinear.isLeast_polygonalArea_cubic_two`, and
   `PiecewiseLinear.sInf_polygonalArea_cubic_two`.
-- **Remark 4.1 (`arxivPSS.tex:657–671`)** of `arXiv:2607.24828v1`:
+- **Remark 4.1 (`arxivPSS.tex:657–671`)** of `arXiv:2607.24828v2`:
   `PiecewiseLinear.interiorPolygonalArea_cubic_uniform_unit`,
   `PiecewiseLinear.cubicTwoNodeMinArea_unit_lt_uniform`, and
   `PiecewiseLinear.cubicTwoNode_relative_reduction_gt`.
 - **Section 1 comparison of $y = x^2$ vs. $y = x^3$ on $[0, 1]$ (`arxivPSS.tex:103`)** of
-  `arXiv:2607.24828v1`:
+  `arXiv:2607.24828v2`:
   `PiecewiseLinear.cubicOptVec_unit_ne_uniformInteriorVec` and
   `PiecewiseLinear.not_exists_common_minOn_sq_and_cube_unit`.
 -/

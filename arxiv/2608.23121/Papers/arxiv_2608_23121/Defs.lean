@@ -4,7 +4,7 @@ module
    Adapted (AI-generated Lean 4 formalization) from: Prateek Prateek, Giuseppe Capobianco, Kai
    Partmann, Kerstin Weinberg, Michael Ortiz, Sigrid Leyendecker, "A variational framework for
    bond-based peridynamics with spatially varying horizons and its asynchronous time
-   integration", arXiv:2608.23121 (v1), https://arxiv.org/abs/2608.23121. Original paper
+   integration", arXiv:2608.23121 (v2), https://arxiv.org/abs/2608.23121. Original paper
    copyright (c) 2026 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -26,7 +26,7 @@ import Mathlib.Tactic.Ring
 
 Core spatial discretisation, horizon and dual-horizon neighbourhood families, bond vectors,
 energies, internal force densities, linear and angular momenta, and the non-uniform 1D bar
-witness from Section 2 of Prateek et al. (`arXiv:2608.23121v1`).
+witness from Section 2 of Prateek et al. (`arXiv:2608.23121v2`).
 
 ## Main declarations
 - Bond geometry and neighbourhoods: `refBond`, `defBond`, `horizonFamily`, `properHorizonFamily`,
@@ -424,7 +424,7 @@ end Momenta
 section NonUniformBarWitness
 
 /-- Concrete 8-point non-uniform 1D bar reference positions embedded along the first axis of
-`EuclideanSpace ℝ (Fin 3)` (Figure 5(B)–(C) of `arXiv:2608.23121v1`):
+`EuclideanSpace ℝ (Fin 3)` (Figure 5(B)–(C) of `arXiv:2608.23121v2`):
 coarse spacing `Δ₁ = 2` for indices `0, 1, 2` (`0, 2, 4`) and fine spacing `Δ₂ = 1` for
 indices `3, 4, 5, 6, 7` (`5, 6, 7, 8, 9`). -/
 def barRefPos (i : Fin 8) : EuclideanSpace ℝ (Fin 3) :=

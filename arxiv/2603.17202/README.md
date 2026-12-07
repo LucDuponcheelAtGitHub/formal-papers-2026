@@ -1,5 +1,7 @@
 # Linear-Quadratic Gaussian Games with Distributed Sparse Estimation
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of Tianyu Qiu, Filippos Fotiadis, Xinjie Liu, Christian Ellis, Jesse Milzman, Wesley Suttle, Ufuk Topcu, and David Fridovich-Keil, *Linear-Quadratic Gaussian Games with Distributed Sparse Estimation* (`arXiv:2603.17202v1`), proved unconditionally under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`).
 
 ## Source & Attribution

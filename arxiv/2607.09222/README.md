@@ -1,5 +1,7 @@
 # Formalization of *Polyhedral extended formulations that approximate the Gomory closure for packing problems* (`arXiv:2607.09222v1`)
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of Friedrich Eisenbrand, Samuel Fiorini, Lars Rohwedder, and Jiaye Wei, *"Polyhedral extended formulations that approximate the Gomory closure for packing problems"* (`arXiv:2607.09222v1`, 2026).
 
 ## Source & Attribution
@@ -15,7 +17,7 @@ Lean 4 formalization of Friedrich Eisenbrand, Samuel Fiorini, Lars Rohwedder, an
 ## Scope & Canonical Carriers
 
 - **Canonical shared carriers**: Packing/covering polyhedra, elementary/iterated Chvátal–Gomory closures, integer hulls, and affine Farkas duality reuse `PaperLib.Optimization.IntegerProgramming.ChvatalRank`; probability simplices reuse Mathlib's `Convexity.StdSimplex` (`Mathlib.Geometry.Convex.ConvexSpace.Defs`); uniform hypergraphs and hypergraph matchings reuse `TauCeti.UniformHypergraph` (`TauCeti.Combinatorics.Hypergraph.Basic`) and `TauCeti.UniformHypergraph.IsMatching` (`PaperLib.Combinatorics.RandomHypergraph.Basic`); deterministic two-party communication protocol trees reuse `CommunicationComplexity.CommTree` (`PaperLib.Computability.CommunicationComplexity.TreeProtocol`).
-- **Normalized matrix & nonempty rows for Lemma 5**: Lemma 5 (`exists_row_prob_of_elementary_cg_cut`, along with `exists_derivationDAG_of_elementary_cg_cut` and `exists_row_prob_of_nonHeavy_derivationDAG`) explicitly takes the paper's WLOG normalized regime `A i j ≤ 1` (`0 ≤ A i j`) and `[Nonempty m]`; general packing matrices with entries `> 1` are reduced to this regime via column pruning upstream in `MainTheorems.lean`.
+- **Normalized matrix & nonempty rows for Lemma 8 (`lem:distribution`)**: Lemma 8 (`exists_row_prob_of_elementary_cg_cut`, along with `exists_derivationDAG_of_elementary_cg_cut` and `exists_row_prob_of_nonHeavy_derivationDAG`) explicitly takes the paper's WLOG normalized regime `A i j ≤ 1` (`0 ≤ A i j`, stated in `main/proof_main_theorem_1.tex:26-27`) and `[Nonempty m]`. Both hypotheses are strictly necessary for Lemma 8 as stated (`m = 0` has an empty probability simplex, and without `A i j ≤ 1`, e.g. `A = 1000 * I` on `Fin 100` with `t = 1`, `ε = 1 / 4`, `τ = 1 / 100`, `c = 1`, `δ = 1`, row coverage can be at most `1 / 100 < ε * (1 - ε) - τ`); general packing matrices with entries `> 1` are reduced to this regime via column pruning upstream in `MainTheorems.lean`.
 - **Source refinements**: Five edge-case, constant, and sign refinements in `arXiv:2607.09222v1` are formalized with explicit counterexample theorems and repaired statements under `## Formalization Notes` below.
 
 ## Source-to-Lean Correspondence (`arXiv:2607.09222v1`)
@@ -40,7 +42,7 @@ Lean 4 formalization of Friedrich Eisenbrand, Samuel Fiorini, Lars Rohwedder, an
 
 ## Module Map
 
-All declarations live strictly in `namespace Papers.arxiv_2607_09222` and are re-exported by [`Papers/arxiv-2607.09222.lean`](Papers/arxiv_2607_09222/).
+All declarations live strictly in `namespace Papers.arxiv_2607_09222` across the 14 modules in [`Papers/arxiv_2607_09222/`](Papers/arxiv_2607_09222/):
 
 1. [`Defs.lean`](Papers/arxiv_2607_09222/Defs.lean) — Packing and covering polyhedra, binary points in `[0, 1]^n`, unit-cube column bounds, zero-fixing for coefficients `> 1`, `Convexity.StdSimplex` constructors.
 2. [`MonotoneClosures.lean`](Papers/arxiv_2607_09222/MonotoneClosures.lean) — Downward/upward monotonicity across `elemCGClosure` and `iteratedCGClosure`, row and tuple neighborhoods, `IsNeighborhoodExact`, binomial prefix-sum bounds.

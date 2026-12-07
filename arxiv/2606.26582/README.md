@@ -1,11 +1,13 @@
-# Formalization of *Time Structure in Infinite Extensive Games* (`arXiv:2606.26582v1`)
+# Formalization of *Time Structure in Infinite Extensive Games* (`arXiv:2606.26582v3`)
+
+> This formalization is of v3 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
 
 ## Source & Attribution
 
 - **Title**: *Time Structure in Infinite Extensive Games*
 - **Author(s)**: Shravan Luckraz
 - **Copyright**: Copyright © 2026 Shravan Luckraz (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2606.26582 (`arXiv:2606.26582v1`, submitted 2026-07-05, updated 2026-07-07)
+- **Source**: https://arxiv.org/abs/2606.26582 (`arXiv:2606.26582v3`, submitted 2026-07-05, updated 2026-07-07)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` are an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
@@ -46,7 +48,7 @@
 
 ## Formalization Notes
 
-Nine compiled-source statements in Shravan Luckraz, *"Time Structure in Infinite Extensive Games"* (`arXiv:2606.26582v1`, `newtreeinfinite.tex`, compiled before `\end{document}` at line 1579) require refined hypotheses or conclusions to hold literally as stated. Each case below records the exact compiled source location, an explicit compiling counterexample on genuine mathematical carriers, and the sharp repaired formalization.
+Nine compiled-source statements in Shravan Luckraz, *"Time Structure in Infinite Extensive Games"* (`arXiv:2606.26582v3`, `newtreeinfinite.tex`, compiled before `\end{document}` at line 1579) require refined hypotheses or conclusions to hold literally as stated. Each case below records the exact compiled source location, an explicit compiling counterexample on genuine mathematical carriers, and the sharp repaired formalization.
 
 ### 1. Section 3 (`\label{sec:quotient}`, Proposition "Well-definedness", `newtreeinfinite.tex:151-164`): Antisymmetry on `SymQuot`
 - **Source statement**: States that the induced reachability relation $\preceq$ on $X := V / {\sim_S}$ (where $\sim_S$ is generated solely by self-loops and symmetric 2-cycles) is well defined and antisymmetric ($x \preceq y$ and $y \preceq x$ implies $x = y$).

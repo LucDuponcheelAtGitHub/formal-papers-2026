@@ -63,19 +63,19 @@ proved under standard Lean axioms:
 
 ## Source correspondence
 
-- Section 5, Equation `\label{markovother}` (lines 743–754): `mongeKantorovichDist`,
+- Section 5, Eq. (10) (lines 743–754): `mongeKantorovichDist`,
   `mongeKantorovichDist_eq_dist`, `exists_isCoupling_dist_eq_integral`,
   `mongeKantorovichDist_eq_sInf_couplings`.
 - Section 5, Markov operator and coupling mixture (lines 755–788): `ifsMarkovMeasure`,
   `ifsMarkovWassersteinOp`, `ifsCouplingPushforward`, `isCoupling_ifsCouplingPushforward`,
   `isRakotchContraction_ifsMarkovWassersteinOp`.
-- Section 5, Theorem 6 (`\label{measureRakotch}`, lines 733–808):
+- Section 5, Theorem 5.1 (lines 733–808):
   `existsUnique_invariantMeasure_compactSupport`, `support_rakotchInvariantMeasure_eq_attractor`,
   `existsUnique_invariantMeasure_weightedGraphSpace`.
 
 ## Formalization Notes
 
-- In Section 5, Theorem 6 (`\label{measureRakotch}`, lines 734 and 801 of `arXiv:2608.17991v1`),
+- In Section 5, Theorem 5.1 (lines 734 and 801 of `arXiv:2608.17991v1`),
   existence and uniqueness of $\mu^*$ hold for every simplex probability vector (`IsSimplexProbVec`)
   with $\mathrm{supp}(\mu^*) \subseteq \mathcal{G}$, whereas $\mathrm{supp}(\mu^*) = \mathcal{G}$
   (line 801) requires strict positivity $P_{i_1,\dots,i_q} > 0$ (`IsPosProbVec`); see
@@ -1240,7 +1240,7 @@ theorem rakotchInvariantCompactSupportMeasure_dyadicBoundary_eq_dirac {θ : ℝ}
       isSimplexProbVec_dyadicBoundaryProbVec
       (isRakotchContraction_dyadicFlatIFS (θ := θ)))).symm
 
-/-- **Erratum Counterexample (Boundary Probability Vector)**: on `WeightedGraphSpace 1 θ`,
+/-- **Sharpness Counterexample (Boundary Probability Vector)**: on `WeightedGraphSpace 1 θ`,
 `dyadicFlatIFS` with `dyadicBoundaryProbVec` satisfies `IsGridPartition`, `IsRakotchContraction`,
 and `IsSimplexProbVec`, yet the support of its unique invariant Borel probability measure is
 strictly smaller than the IFS attractor $\mathcal{G}$, showing the necessity of `IsPosProbVec P`. -/
@@ -1377,10 +1377,10 @@ private lemma dist_escapeCompactSupportSeq_succ_le (q : ℕ) (θ : ℝ) [Fact (0
   rw [ENNReal.toReal_ofReal (mul_nonneg (escapeAtomWeight_pos n).le (by positivity))] at hm
   exact hm.trans hstep_real
 
-/-- **Erratum Counterexample (Non-Completeness of $\mathcal{P}_c(X)$ on $I^q \times \mathbb{R}$)**:
-for every dimension $q \in \mathbb{N}$ and every $\theta > 0$, the space
-`CompactSupportProbabilityMeasure (WeightedGraphSpace q θ)` equipped with the $1$-Wasserstein /
-Monge–Kantorovich metric is not complete. -/
+/-- **Sharpness Counterexample (Non-Completeness of $\mathcal{P}_c(X)$ on
+$I^q \times \mathbb{R}$)**: for every dimension $q \in \mathbb{N}$ and every $\theta > 0$, the
+space `CompactSupportProbabilityMeasure (WeightedGraphSpace q θ)` equipped with the $1$-Wasserstein
+/ Monge–Kantorovich metric is not complete. -/
 theorem not_completeSpace_compactSupportProbabilityMeasure_weightedGraphSpace
     (q : ℕ) (θ : ℝ) [Fact (0 < θ)] :
     ¬ @CompleteSpace (CompactSupportProbabilityMeasure (WeightedGraphSpace q θ))

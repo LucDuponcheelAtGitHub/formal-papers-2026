@@ -14,7 +14,7 @@ module
 Source paper attribution (adapted work):
 Authors: Masashi Aiki and Mitsuo Higaki.
 Title: "Lyapunov Unstable Motion Bifurcating from a Circular Vortex Filament",
-arXiv:2604.15655 (v1), https://arxiv.org/abs/2604.15655.
+arXiv:2604.15655 (v2), https://arxiv.org/abs/2604.15655.
 Copyright © 2026 Masashi Aiki and Mitsuo Higaki, retained under CC BY 4.0
 (https://creativecommons.org/licenses/by/4.0/,
 https://creativecommons.org/licenses/by/4.0/legalcode).
@@ -31,7 +31,7 @@ import Mathlib.Analysis.InnerProductSpace.Calculus
 
 This module formalizes Section 2 and Section 3.1
 of Masashi Aiki and Mitsuo Higaki, *Lyapunov Unstable Motion Bifurcating from a Circular Vortex
-Filament* (`arXiv:2604.15655v1`), including the orbital distance invariance of axial screw motions,
+Filament* (`arXiv:2604.15655v2`), including the orbital distance invariance of axial screw motions,
 the reduction of the Localized Induction Equation to the stationary screw profile equation and the
 unified second-order equation, and the equivalence of the Frenet–Serret perturbation system
 $\mathcal{N} = \mathcal{B} = \mathcal{C} = 0$ (under positive tangential stretch) with genuine
@@ -62,7 +62,7 @@ unit-speed axial screw motions.
 
 ## Source correspondence
 
-Read against `arXiv_Manuscript.tex` (`arXiv:2604.15655v1`):
+Read against `arXiv_Manuscript.tex` (`arXiv:2604.15655v2`):
 - Lemma 2.1: `VortexFilament.distToOrbit_screwMotion`,
   `VortexFilament.distToOrbit_of_eq_screwMotion`,
   `VortexFilament.IsAxialScrewMotion.distToOrbit_eq`.

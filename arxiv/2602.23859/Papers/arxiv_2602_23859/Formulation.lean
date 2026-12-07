@@ -88,28 +88,28 @@ Sections 1 and 2.1 of Liverani and Zuazua (`arXiv:2602.23859`, `2026-05-12`):
 
 From `MAIN.tex` (`arXiv:2602.23859`):
 
-- `\label{sec:intro}`: `weightedTotalLoss`, `playerOneLoss`, `playerTwoLoss`, `HycoPlayers`,
+- Section 1: `weightedTotalLoss`, `playerOneLoss`, `playerTwoLoss`, `HycoPlayers`,
   `hycoEquivProd`, `hycoPlayerCost`, `isExactPotential_neg_hycoPlayerCost`,
   `isCostNashEquilibrium_hyco_iff`, `isCostNashEquilibrium_hyco_of_isMinOn`,
   `isMinOn_totalLoss_of_isCostNashEquilibrium_convex`,
   `exists_nonconvex_hyco_nash_not_globalMin`, `playerOneLoss_zero_beta`,
   `playerTwoLoss_zero_alpha`, `isMinOn_weightedTotalLoss_zero_int_iff`.
-- `\label{l1}`: `playerOneLoss`, `playerOneLoss_zero_beta`, `hycoPlayerCost_zero`.
-- `\label{l2}`: `playerTwoLoss`, `playerTwoLoss_zero_alpha`, `hycoPlayerCost_one`.
-- `\label{sec:methodology}`: overall problem formulation and space-time extension.
-- `\label{eq:loss_phy}`: `phyLoss`, `phyLossMSE`, `phyLossMSE_eq_dataLoss_add`,
+- Section 1, Eq. (1.1): `playerOneLoss`, `playerOneLoss_zero_beta`, `hycoPlayerCost_zero`.
+- Section 1, Eq. (1.2): `playerTwoLoss`, `playerTwoLoss_zero_alpha`, `hycoPlayerCost_one`.
+- Section 2: overall problem formulation and space-time extension.
+- Section 2.1, Eq. (2.1): `phyLoss`, `phyLossMSE`, `phyLossMSE_eq_dataLoss_add`,
   `phyLoss_nonneg`, `phyLoss_eq_zero_iff`.
-- `\label{eq:loss_syn}`: `synLoss`, `synLossMSE`, `synLossMSE_eq_dataLoss_add`,
+- Section 2.1, Eq. (2.2): `synLoss`, `synLossMSE`, `synLossMSE_eq_dataLoss_add`,
   `synLoss_nonneg`, `synLoss_eq_zero_iff`.
-- `\label{eq:loss_int}`: `intLoss`, `intLoss_nonneg`, `intLoss_eq_zero_iff_ae`,
+- Section 2.1, Eq. (2.3): `intLoss`, `intLoss_nonneg`, `intLoss_eq_zero_iff_ae`,
   `intLoss_eq_zero_iff_eqOn_of_continuousOn`, `timeIntLoss`, `timeIntLoss_eq_integral_time`,
   `timeIntLoss_eq_zero_iff_eqOn_of_continuousOn`.
-- `\label{eq:main_objective}`: `weightedTotalLoss`, `totalLoss`, `totalLoss_nonneg`,
+- Section 2.1, Eq. (2.4): `weightedTotalLoss`, `totalLoss`, `totalLoss_nonneg`,
   `totalLoss_eq_zero_iff`, `isMinOn_totalLoss_of_isCostNashEquilibrium_convex`,
   `grad_eq_zero_of_isCostNashEquilibrium_hasLipschitzGrad`, `hyco_euclideanOne_affine_witness`.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2602_23859
 
@@ -132,7 +132,7 @@ noncomputable def phyLoss (uPhy : P → X → Y) (obsX : ι → X) (obsU : ι �
 lemma phyLoss_def (uPhy : P → X → Y) (obsX : ι → X) (obsU : ι → Y)
     (ℓ : Y → Y → ℝ) (regPhy : P → ℝ) (Λ : P) :
     phyLoss uPhy obsX obsU ℓ regPhy Λ =
-      (∑ i : ι, ℓ (uPhy Λ (obsX i)) (obsU i)) / (Fintype.card ι : ℝ) + regPhy Λ :=
+      (∑ i : ι, ℓ (uPhy Λ (obsX i)) (obsU i)) / (Fintype.card ι : ℝ) + regPhy Λ := by
   rfl
 
 /-- Pointwise evaluation of `Papers.arxiv_2602_23859.phyLoss`. -/
@@ -140,7 +140,7 @@ lemma phyLoss_def (uPhy : P → X → Y) (obsX : ι → X) (obsU : ι → Y)
 lemma phyLoss_apply (uPhy : P → X → Y) (obsX : ι → X) (obsU : ι → Y)
     (ℓ : Y → Y → ℝ) (regPhy : P → ℝ) (Λ : P) :
     phyLoss uPhy obsX obsU ℓ regPhy Λ =
-      (∑ i : ι, ℓ (uPhy Λ (obsX i)) (obsU i)) / (Fintype.card ι : ℝ) + regPhy Λ :=
+      (∑ i : ι, ℓ (uPhy Λ (obsX i)) (obsU i)) / (Fintype.card ι : ℝ) + regPhy Λ := by
   rfl
 
 /-- Synthetic-model empirical data loss with optional parameter regularization:
@@ -154,7 +154,7 @@ noncomputable def synLoss (uSyn : S → X → Y) (obsX : ι → X) (obsU : ι �
 lemma synLoss_def (uSyn : S → X → Y) (obsX : ι → X) (obsU : ι → Y)
     (ℓ : Y → Y → ℝ) (regSyn : S → ℝ) (Θ : S) :
     synLoss uSyn obsX obsU ℓ regSyn Θ =
-      (∑ i : ι, ℓ (uSyn Θ (obsX i)) (obsU i)) / (Fintype.card ι : ℝ) + regSyn Θ :=
+      (∑ i : ι, ℓ (uSyn Θ (obsX i)) (obsU i)) / (Fintype.card ι : ℝ) + regSyn Θ := by
   rfl
 
 /-- Pointwise evaluation of `Papers.arxiv_2602_23859.synLoss`. -/
@@ -162,7 +162,7 @@ lemma synLoss_def (uSyn : S → X → Y) (obsX : ι → X) (obsU : ι → Y)
 lemma synLoss_apply (uSyn : S → X → Y) (obsX : ι → X) (obsU : ι → Y)
     (ℓ : Y → Y → ℝ) (regSyn : S → ℝ) (Θ : S) :
     synLoss uSyn obsX obsU ℓ regSyn Θ =
-      (∑ i : ι, ℓ (uSyn Θ (obsX i)) (obsU i)) / (Fintype.card ι : ℝ) + regSyn Θ :=
+      (∑ i : ι, ℓ (uSyn Θ (obsX i)) (obsU i)) / (Fintype.card ι : ℝ) + regSyn Θ := by
   rfl
 
 /-- Nonnegativity of `phyLoss` under a nonnegative pointwise loss and nonnegative regularizer. -/
@@ -216,7 +216,7 @@ noncomputable def phyLossMSE (uPhy : P → X → Y) (obsX : ι → X) (obsU : ι
 lemma phyLossMSE_def (uPhy : P → X → Y) (obsX : ι → X) (obsU : ι → Y)
     (regPhy : P → ℝ) (Λ : P) :
     phyLossMSE uPhy obsX obsU regPhy Λ =
-      phyLoss uPhy obsX obsU (fun y₁ y₂ ↦ ‖y₁ - y₂‖ ^ 2) regPhy Λ :=
+      phyLoss uPhy obsX obsU (fun y₁ y₂ ↦ ‖y₁ - y₂‖ ^ 2) regPhy Λ := by
   rfl
 
 /-- Pointwise evaluation of `Papers.arxiv_2602_23859.phyLossMSE`. -/
@@ -224,7 +224,7 @@ lemma phyLossMSE_def (uPhy : P → X → Y) (obsX : ι → X) (obsU : ι → Y)
 lemma phyLossMSE_apply (uPhy : P → X → Y) (obsX : ι → X) (obsU : ι → Y)
     (regPhy : P → ℝ) (Λ : P) :
     phyLossMSE uPhy obsX obsU regPhy Λ =
-      (∑ i : ι, ‖uPhy Λ (obsX i) - obsU i‖ ^ 2) / (Fintype.card ι : ℝ) + regPhy Λ :=
+      (∑ i : ι, ‖uPhy Λ (obsX i) - obsU i‖ ^ 2) / (Fintype.card ι : ℝ) + regPhy Λ := by
   rfl
 
 /-- Mean-squared-error specialization of `synLoss`. -/
@@ -236,7 +236,7 @@ noncomputable def synLossMSE (uSyn : S → X → Y) (obsX : ι → X) (obsU : ι
 lemma synLossMSE_def (uSyn : S → X → Y) (obsX : ι → X) (obsU : ι → Y)
     (regSyn : S → ℝ) (Θ : S) :
     synLossMSE uSyn obsX obsU regSyn Θ =
-      synLoss uSyn obsX obsU (fun y₁ y₂ ↦ ‖y₁ - y₂‖ ^ 2) regSyn Θ :=
+      synLoss uSyn obsX obsU (fun y₁ y₂ ↦ ‖y₁ - y₂‖ ^ 2) regSyn Θ := by
   rfl
 
 /-- Pointwise evaluation of `Papers.arxiv_2602_23859.synLossMSE`. -/
@@ -244,7 +244,7 @@ lemma synLossMSE_def (uSyn : S → X → Y) (obsX : ι → X) (obsU : ι → Y)
 lemma synLossMSE_apply (uSyn : S → X → Y) (obsX : ι → X) (obsU : ι → Y)
     (regSyn : S → ℝ) (Θ : S) :
     synLossMSE uSyn obsX obsU regSyn Θ =
-      (∑ i : ι, ‖uSyn Θ (obsX i) - obsU i‖ ^ 2) / (Fintype.card ι : ℝ) + regSyn Θ :=
+      (∑ i : ι, ‖uSyn Θ (obsX i) - obsU i‖ ^ 2) / (Fintype.card ι : ℝ) + regSyn Θ := by
   rfl
 
 /-- Bridge expressing `phyLossMSE` directly via `NeuralNetwork.dataLoss` plus regularization. -/
@@ -318,14 +318,14 @@ noncomputable def intLoss (μ : MeasureTheory.Measure X) (Ω : Set X)
 /-- Definitional expansion of `Papers.arxiv_2602_23859.intLoss`. -/
 lemma intLoss_def (μ : MeasureTheory.Measure X) (Ω : Set X)
     (uPhy : P → X → Y) (uSyn : S → X → Y) (Θ : S) (Λ : P) :
-    intLoss μ Ω uPhy uSyn Θ Λ = ∫ x in Ω, ‖uSyn Θ x - uPhy Λ x‖ ^ 2 ∂μ :=
+    intLoss μ Ω uPhy uSyn Θ Λ = ∫ x in Ω, ‖uSyn Θ x - uPhy Λ x‖ ^ 2 ∂μ := by
   rfl
 
 /-- Pointwise evaluation of `Papers.arxiv_2602_23859.intLoss`. -/
 @[simp, grind =]
 lemma intLoss_apply (μ : MeasureTheory.Measure X) (Ω : Set X)
     (uPhy : P → X → Y) (uSyn : S → X → Y) (Θ : S) (Λ : P) :
-    intLoss μ Ω uPhy uSyn Θ Λ = ∫ x in Ω, ‖uSyn Θ x - uPhy Λ x‖ ^ 2 ∂μ :=
+    intLoss μ Ω uPhy uSyn Θ Λ = ∫ x in Ω, ‖uSyn Θ x - uPhy Λ x‖ ^ 2 ∂μ := by
   rfl
 
 /-- `intLoss` is always nonnegative. -/
@@ -385,7 +385,7 @@ lemma weightedTotalLoss_def (α β γ : ℝ) (μ : MeasureTheory.Measure X) (Ω 
     weightedTotalLoss α β γ μ Ω uPhy uSyn obsX obsU ℓ regPhy regSyn p =
       α * synLoss uSyn obsX obsU ℓ regSyn p.2 +
         β * phyLoss uPhy obsX obsU ℓ regPhy p.1 +
-        γ * intLoss μ Ω uPhy uSyn p.2 p.1 :=
+        γ * intLoss μ Ω uPhy uSyn p.2 p.1 := by
   rfl
 
 /-- Expanded pointwise evaluation of `Papers.arxiv_2602_23859.weightedTotalLoss`. -/
@@ -396,7 +396,7 @@ lemma weightedTotalLoss_apply (α β γ : ℝ) (μ : MeasureTheory.Measure X) (�
     weightedTotalLoss α β γ μ Ω uPhy uSyn obsX obsU ℓ regPhy regSyn p =
       α * ((∑ i : ι, ℓ (uSyn p.2 (obsX i)) (obsU i)) / (Fintype.card ι : ℝ) + regSyn p.2) +
         β * ((∑ i : ι, ℓ (uPhy p.1 (obsX i)) (obsU i)) / (Fintype.card ι : ℝ) + regPhy p.1) +
-        γ * ∫ x in Ω, ‖uSyn p.2 x - uPhy p.1 x‖ ^ 2 ∂μ :=
+        γ * ∫ x in Ω, ‖uSyn p.2 x - uPhy p.1 x‖ ^ 2 ∂μ := by
   rfl
 
 /-- HYCO joint objective (`γ = 1`): `α * synLoss + β * phyLoss + intLoss`. -/
@@ -437,7 +437,7 @@ lemma playerOneLoss_def (β : ℝ) (μ : MeasureTheory.Measure X) (Ω : Set X)
     (uPhy : P → X → Y) (uSyn : S → X → Y) (obsX : ι → X) (obsU : ι → Y)
     (ℓ : Y → Y → ℝ) (regPhy : P → ℝ) (Λ : P) (Θ : S) :
     playerOneLoss β μ Ω uPhy uSyn obsX obsU ℓ regPhy Λ Θ =
-      β * phyLoss uPhy obsX obsU ℓ regPhy Λ + intLoss μ Ω uPhy uSyn Θ Λ :=
+      β * phyLoss uPhy obsX obsU ℓ regPhy Λ + intLoss μ Ω uPhy uSyn Θ Λ := by
   rfl
 
 /-- Expanded pointwise evaluation of `Papers.arxiv_2602_23859.playerOneLoss`. -/
@@ -447,7 +447,7 @@ lemma playerOneLoss_apply (β : ℝ) (μ : MeasureTheory.Measure X) (Ω : Set X)
     (ℓ : Y → Y → ℝ) (regPhy : P → ℝ) (Λ : P) (Θ : S) :
     playerOneLoss β μ Ω uPhy uSyn obsX obsU ℓ regPhy Λ Θ =
       β * ((∑ i : ι, ℓ (uPhy Λ (obsX i)) (obsU i)) / (Fintype.card ι : ℝ) + regPhy Λ) +
-        ∫ x in Ω, ‖uSyn Θ x - uPhy Λ x‖ ^ 2 ∂μ :=
+        ∫ x in Ω, ‖uSyn Θ x - uPhy Λ x‖ ^ 2 ∂μ := by
   rfl
 
 /-- Player 2 (synthetic model) objective: `α * synLoss + intLoss`. -/
@@ -461,7 +461,7 @@ lemma playerTwoLoss_def (α : ℝ) (μ : MeasureTheory.Measure X) (Ω : Set X)
     (uPhy : P → X → Y) (uSyn : S → X → Y) (obsX : ι → X) (obsU : ι → Y)
     (ℓ : Y → Y → ℝ) (regSyn : S → ℝ) (Λ : P) (Θ : S) :
     playerTwoLoss α μ Ω uPhy uSyn obsX obsU ℓ regSyn Λ Θ =
-      α * synLoss uSyn obsX obsU ℓ regSyn Θ + intLoss μ Ω uPhy uSyn Θ Λ :=
+      α * synLoss uSyn obsX obsU ℓ regSyn Θ + intLoss μ Ω uPhy uSyn Θ Λ := by
   rfl
 
 /-- Expanded pointwise evaluation of `Papers.arxiv_2602_23859.playerTwoLoss`. -/
@@ -471,7 +471,7 @@ lemma playerTwoLoss_apply (α : ℝ) (μ : MeasureTheory.Measure X) (Ω : Set X)
     (ℓ : Y → Y → ℝ) (regSyn : S → ℝ) (Λ : P) (Θ : S) :
     playerTwoLoss α μ Ω uPhy uSyn obsX obsU ℓ regSyn Λ Θ =
       α * ((∑ i : ι, ℓ (uSyn Θ (obsX i)) (obsU i)) / (Fintype.card ι : ℝ) + regSyn Θ) +
-        ∫ x in Ω, ‖uSyn Θ x - uPhy Λ x‖ ^ 2 ∂μ :=
+        ∫ x in Ω, ‖uSyn Θ x - uPhy Λ x‖ ^ 2 ∂μ := by
   rfl
 
 /-- Expressing `totalLoss` as the sum of `α * synLoss` and `playerOneLoss`. -/
@@ -594,23 +594,23 @@ universe u
 
 /-- Two-player HYCO strategy family indexing physical parameters `P` at player `0` and synthetic
 parameters `S` at player `1`. -/
-def HycoPlayers (P S : Type u) : Fin 2 → Type u :=
+@[expose] def HycoPlayers (P S : Type u) : Fin 2 → Type u :=
   fun i ↦ if i = 0 then P else S
 
 /-- Definitional expansion of `Papers.arxiv_2602_23859.HycoPlayers`. -/
 lemma HycoPlayers_def (P S : Type u) (i : Fin 2) :
-    HycoPlayers P S i = if i = 0 then P else S :=
+    HycoPlayers P S i = if i = 0 then P else S := by
   rfl
 
 /-- Pointwise evaluation of `Papers.arxiv_2602_23859.HycoPlayers`. -/
 @[grind =]
 lemma HycoPlayers_apply (P S : Type u) (i : Fin 2) :
-    HycoPlayers P S i = if i = 0 then P else S :=
+    HycoPlayers P S i = if i = 0 then P else S := by
   rfl
 
 /-- Canonical equivalence between dependent two-player profiles `∀ i, HycoPlayers P S i` and
 product pairs `P × S`. -/
-def hycoEquivProd (P S : Type u) : (∀ i, HycoPlayers P S i) ≃ P × S where
+@[expose] def hycoEquivProd (P S : Type u) : (∀ i, HycoPlayers P S i) ≃ P × S where
   toFun x := (x 0, x 1)
   invFun p := fun i ↦ if h : i = 0 then h ▸ p.1 else (Fin.eq_one_of_ne_zero i h) ▸ p.2
   left_inv x := by
@@ -621,35 +621,35 @@ def hycoEquivProd (P S : Type u) : (∀ i, HycoPlayers P S i) ≃ P × S where
 
 /-- Definitional expansion of `Papers.arxiv_2602_23859.hycoEquivProd`. -/
 lemma hycoEquivProd_def (P S : Type u) (x : ∀ i, HycoPlayers P S i) :
-    hycoEquivProd P S x = (x 0, x 1) :=
+    hycoEquivProd P S x = (x 0, x 1) := by
   rfl
 
 /-- Pointwise evaluation of `Papers.arxiv_2602_23859.hycoEquivProd`. -/
 @[simp, grind =]
 lemma hycoEquivProd_apply (P S : Type u) (x : ∀ i, HycoPlayers P S i) :
-    hycoEquivProd P S x = (x 0, x 1) :=
+    hycoEquivProd P S x = (x 0, x 1) := by
   rfl
 
 /-- Player-0 component of `(hycoEquivProd P S).symm p`. -/
 @[simp, grind =]
 lemma hycoEquivProd_symm_zero (P S : Type u) (p : P × S) :
-    (hycoEquivProd P S).symm p 0 = p.1 :=
+    (hycoEquivProd P S).symm p 0 = p.1 := by
   rfl
 
 /-- Player-1 component of `(hycoEquivProd P S).symm p`. -/
 @[simp, grind =]
 lemma hycoEquivProd_symm_one (P S : Type u) (p : P × S) :
-    (hycoEquivProd P S).symm p 1 = p.2 :=
+    (hycoEquivProd P S).symm p 1 = p.2 := by
   rfl
 
 /-- Updating player `0` maps under `hycoEquivProd` to `(Λ', x 1)`. -/
 lemma hycoEquivProd_update_zero {P S : Type u} (x : ∀ i, HycoPlayers P S i) (Λ' : P) :
-    hycoEquivProd P S (Function.update x 0 Λ') = (Λ', x 1) :=
+    hycoEquivProd P S (Function.update x 0 Λ') = (Λ', x 1) := by
   rfl
 
 /-- Updating player `1` maps under `hycoEquivProd` to `(x 0, Θ')`. -/
 lemma hycoEquivProd_update_one {P S : Type u} (x : ∀ i, HycoPlayers P S i) (Θ' : S) :
-    hycoEquivProd P S (Function.update x 1 Θ') = (x 0, Θ') :=
+    hycoEquivProd P S (Function.update x 1 Θ') = (x 0, Θ') := by
   rfl
 
 /-- Updating player `0` on `(hycoEquivProd P S).symm (Λ, Θ)` yields the image of `(Λ', Θ)`. -/
@@ -709,7 +709,7 @@ lemma hycoPlayerCost_def (α β : ℝ) (μ : MeasureTheory.Measure X) (Ω : Set 
     (i : Fin 2) (x : ∀ j, HycoPlayers P S j) :
     hycoPlayerCost α β μ Ω uPhy uSyn obsX obsU ℓ regPhy regSyn i x =
       if i = 0 then playerOneLoss β μ Ω uPhy uSyn obsX obsU ℓ regPhy (x 0) (x 1)
-      else playerTwoLoss α μ Ω uPhy uSyn obsX obsU ℓ regSyn (x 0) (x 1) :=
+      else playerTwoLoss α μ Ω uPhy uSyn obsX obsU ℓ regSyn (x 0) (x 1) := by
   rfl
 
 /-- Player-0 evaluation of `hycoPlayerCost` equals `playerOneLoss`. -/
@@ -740,7 +740,7 @@ lemma hycoPlayerCost_apply (α β : ℝ) (μ : MeasureTheory.Measure X) (Ω : Se
           ∫ z in Ω, ‖uSyn (x 1) z - uPhy (x 0) z‖ ^ 2 ∂μ
       else
         α * ((∑ k : ι, ℓ (uSyn (x 1) (obsX k)) (obsU k)) / (Fintype.card ι : ℝ) + regSyn (x 1)) +
-          ∫ z in Ω, ‖uSyn (x 1) z - uPhy (x 0) z‖ ^ 2 ∂μ :=
+          ∫ z in Ω, ‖uSyn (x 1) z - uPhy (x 0) z‖ ^ 2 ∂μ := by
   rfl
 
 private lemma update_hyco_zero_eq {x : ∀ j, HycoPlayers P S j} (Λ' : P) :
@@ -1202,7 +1202,7 @@ noncomputable def timeIntLoss (μ : MeasureTheory.Measure X) (Ω : Set X) (T : �
 lemma timeIntLoss_def (μ : MeasureTheory.Measure X) (Ω : Set X) (T : ℝ)
     (uPhy : P → X × ℝ → Y) (uSyn : S → X × ℝ → Y) (Θ : S) (Λ : P) :
     timeIntLoss μ Ω T uPhy uSyn Θ Λ =
-      intLoss (μ.prod MeasureTheory.volume) (Ω ×ˢ Set.Icc (0 : ℝ) T) uPhy uSyn Θ Λ :=
+      intLoss (μ.prod MeasureTheory.volume) (Ω ×ˢ Set.Icc (0 : ℝ) T) uPhy uSyn Θ Λ := by
   rfl
 
 /-- Pointwise evaluation of `Papers.arxiv_2602_23859.timeIntLoss`. -/
@@ -1210,7 +1210,7 @@ lemma timeIntLoss_def (μ : MeasureTheory.Measure X) (Ω : Set X) (T : ℝ)
 lemma timeIntLoss_apply (μ : MeasureTheory.Measure X) (Ω : Set X) (T : ℝ)
     (uPhy : P → X × ℝ → Y) (uSyn : S → X × ℝ → Y) (Θ : S) (Λ : P) :
     timeIntLoss μ Ω T uPhy uSyn Θ Λ =
-      ∫ z in Ω ×ˢ Set.Icc (0 : ℝ) T, ‖uSyn Θ z - uPhy Λ z‖ ^ 2 ∂(μ.prod MeasureTheory.volume) :=
+      ∫ z in Ω ×ˢ Set.Icc (0 : ℝ) T, ‖uSyn Θ z - uPhy Λ z‖ ^ 2 ∂(μ.prod MeasureTheory.volume) := by
   rfl
 
 /-- `timeIntLoss` is always nonnegative. -/

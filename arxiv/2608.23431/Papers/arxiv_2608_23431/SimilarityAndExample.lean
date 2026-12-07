@@ -2,8 +2,8 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Ghislain Fourier, "Makhlin polytopes are
-   Demazure string polytopes", arXiv:2608.23431, https://arxiv.org/abs/2608.23431. Original
-   paper copyright (c) 2026 the author(s), licensed under CC BY 4.0
+   Demazure string polytopes", arXiv:2608.23431v1 (2026-08-24), https://arxiv.org/abs/2608.23431v1.
+   Original paper copyright (c) 2026 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
    statements and proofs translated and formalized in Lean 4; no endorsement by the original
@@ -24,10 +24,9 @@ import TauCeti.RepresentationTheory.LSPath.RootOperator
 /-!
 # Type B/C Similarity, Rank-3 Example, and Projection Counterexample
 
-Formalization of Section 3 (`\label{sec:similarity}`) of Ghislain Fourier,
-*"Makhlin polytopes are Demazure string polytopes"* (`arXiv:2608.23431`), together with the
-rank-2 spin counterexample showing that unconstrained prefix projection of string polytopes does
-not agree with the Demazure string polytope:
+Formalization of Section 3 of Ghislain Fourier, *"Makhlin polytopes are Demazure string polytopes"*
+(`arXiv:2608.23431v1`), together with the rank-2 spin counterexample showing that unconstrained
+prefix projection of string polytopes does not agree with the Demazure string polytope:
 
 1. **Weighted B/C similarity on polytopes and FFLV coordinates
    (`weighted_similarity_stringPolytope`, `weighted_similarity_demazureStringPolytope`,
@@ -60,7 +59,7 @@ namespace Papers.arxiv_2608_23431
 
 section WeightedSimilarity
 
-/-- Weighted B/C similarity of string polytopes (`\label{prop:weighted}`) for any reduced word `ω`
+/-- Weighted B/C similarity of string polytopes (Proposition 3.1) for any reduced word `ω`
 of the longest Weyl element in type `B_m` (standard Lean axioms). -/
 theorem weighted_similarity_stringPolytope (m : ℕ) (ω : List (Fin m))
     (hred : (weylCoxeterSystem (typeBSimplyConnectedRootDatum m)
@@ -76,7 +75,7 @@ theorem weighted_similarity_stringPolytope (m : ℕ) (ω : List (Fin m))
         (typeCWord m ω) (bcSimilarityWeight m η) :=
   bcSimilarityWordEquiv_image_stringPolytope m ω hred hlong η
 
-/-- Weighted B/C similarity of Demazure string polytopes (`\label{prop:weighted}`) for any prefix
+/-- Weighted B/C similarity of Demazure string polytopes (Proposition 3.1) for any prefix
 `ω` of a reduced longest-element extension `ω ++ tail` (standard Lean axioms). -/
 theorem weighted_similarity_demazureStringPolytope (m : ℕ) (ω tail : List (Fin m))
     (hred : (weylCoxeterSystem (typeBSimplyConnectedRootDatum m)
@@ -450,7 +449,7 @@ theorem bcSimilarityMap_cflDemazureWord_three (t : Fin (cflDemazureWord 3).lengt
     (simp only [bcSimilarityMap_apply]; rw [bcSimilarityFactor_word3]; norm_num)
 
 /-- Direct equivalence of the rank-3 highest-weight regions in types `B_5` and `C_5`
-(`\label{ex:weightsB3}`) under `bcSimilarityWordEquiv 5 (cflDemazureWord 3)` (standard Lean
+(Example 3.2) under `bcSimilarityWordEquiv 5 (cflDemazureWord 3)` (standard Lean
 axioms). -/
 theorem bcSimilarityWordEquiv_highestWeightRegion_B5_C5_example (a : Fin 3 → ℤ) :
     bcSimilarityWordEquiv 5 (cflDemazureWord 3) ''

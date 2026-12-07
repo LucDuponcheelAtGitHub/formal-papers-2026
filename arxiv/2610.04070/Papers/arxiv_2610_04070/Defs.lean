@@ -67,7 +67,7 @@ decomposition for bi-objective mixed integer programming" (`arXiv:2610.04070`).
 None.
 -/
 
-@[expose] public section
+public section
 
 open scoped Matrix
 open PaperLib
@@ -81,10 +81,10 @@ section BiobjectiveFormulation
 /-- Embeds a nonnegative integer vector `y : n → ℕ` coordinatewise into `n → ℝ`. -/
 def natToReal {n : Type*} (y : n → ℕ) : n → ℝ := fun j ↦ (y j : ℝ)
 /-- Definitional equality for `natToReal`. -/
-lemma natToReal_def {n : Type*} (y : n → ℕ) : natToReal y = fun j ↦ (y j : ℝ) := rfl
+lemma natToReal_def {n : Type*} (y : n → ℕ) : natToReal y = fun j ↦ (y j : ℝ) := by rfl
 /-- Coordinatewise evaluation of `natToReal`. -/
 @[simp, grind =] lemma natToReal_apply {n : Type*} (y : n → ℕ) (j : n) :
-    natToReal y j = (y j : ℝ) := rfl
+    natToReal y j = (y j : ℝ) := by rfl
 /-- Every coordinate of `natToReal y` is nonnegative. -/
 lemma natToReal_nonneg {n : Type*} (y : n → ℕ) (j : n) : 0 ≤ natToReal y j := Nat.cast_nonneg _
 /-- `natToReal` maps the zero vector in `n → ℕ` to `0 : n → ℝ`. -/
@@ -124,7 +124,7 @@ def IsStandardNonneg (P : BiobjectiveMILP m n l) : Prop :=
 /-- Definitional equality for `BiobjectiveMILP.IsStandardNonneg`. -/
 lemma isStandardNonneg_def (P : BiobjectiveMILP m n l) :
     P.IsStandardNonneg = ((∀ j, 0 ≤ P.f₁ j) ∧ (∀ j, 0 ≤ P.f₂ j) ∧
-      (∀ k, 0 ≤ P.c₁ k) ∧ (∀ k, 0 ≤ P.c₂ k) ∧ (∀ i, 0 ≤ P.d i)) := rfl
+      (∀ k, 0 ≤ P.c₁ k) ∧ (∀ k, 0 ≤ P.c₂ k) ∧ (∀ i, 0 ≤ P.d i)) := by rfl
 /-- Characterization of `BiobjectiveMILP.IsStandardNonneg`. -/
 @[simp, grind =] lemma isStandardNonneg_iff (P : BiobjectiveMILP m n l) :
     P.IsStandardNonneg ↔ (∀ j, 0 ≤ P.f₁ j) ∧ (∀ j, 0 ≤ P.f₂ j) ∧
@@ -154,7 +154,7 @@ def IsLiteralLePrimalFeasible [Fintype n] [Fintype l]
 lemma isLiteralLePrimalFeasible_def [Fintype n] [Fintype l]
     (P : BiobjectiveMILP m n l) (y : n → ℕ) (x : l → ℝ) :
     P.IsLiteralLePrimalFeasible y x =
-      ((∀ i, (P.D *ᵥ natToReal y + P.E *ᵥ x) i ≤ P.d i) ∧ ∀ k, 0 ≤ x k) := rfl
+      ((∀ i, (P.D *ᵥ natToReal y + P.E *ᵥ x) i ≤ P.d i) ∧ ∀ k, 0 ≤ x k) := by rfl
 /-- Characterization of `BiobjectiveMILP.IsLiteralLePrimalFeasible`. -/
 @[simp, grind =] lemma isLiteralLePrimalFeasible_iff [Fintype n] [Fintype l]
     (P : BiobjectiveMILP m n l) (y : n → ℕ) (x : l → ℝ) :
@@ -169,7 +169,7 @@ def IsGePrimalFeasible [Fintype n] [Fintype l]
 lemma isGePrimalFeasible_def [Fintype n] [Fintype l]
     (P : BiobjectiveMILP m n l) (y : n → ℕ) (x : l → ℝ) :
     P.IsGePrimalFeasible y x =
-      ((∀ i, P.d i ≤ (P.D *ᵥ natToReal y + P.E *ᵥ x) i) ∧ ∀ k, 0 ≤ x k) := rfl
+      ((∀ i, P.d i ≤ (P.D *ᵥ natToReal y + P.E *ᵥ x) i) ∧ ∀ k, 0 ≤ x k) := by rfl
 /-- Characterization of `BiobjectiveMILP.IsGePrimalFeasible`. -/
 @[simp, grind =] lemma isGePrimalFeasible_iff [Fintype n] [Fintype l]
     (P : BiobjectiveMILP m n l) (y : n → ℕ) (x : l → ℝ) :
@@ -197,43 +197,43 @@ def obj₁ [Fintype n] [Fintype l] (P : BiobjectiveMILP m n l) (y : n → ℕ) (
   P.f₁ ⬝ᵥ natToReal y + P.c₁ ⬝ᵥ x
 /-- Definitional equality for `BiobjectiveMILP.obj₁`. -/
 lemma obj₁_def [Fintype n] [Fintype l] (P : BiobjectiveMILP m n l) (y : n → ℕ) (x : l → ℝ) :
-    P.obj₁ y x = P.f₁ ⬝ᵥ natToReal y + P.c₁ ⬝ᵥ x := rfl
+    P.obj₁ y x = P.f₁ ⬝ᵥ natToReal y + P.c₁ ⬝ᵥ x := by rfl
 /-- Evaluation lemma for `BiobjectiveMILP.obj₁`. -/
 @[simp, grind =] lemma obj₁_apply [Fintype n] [Fintype l]
     (P : BiobjectiveMILP m n l) (y : n → ℕ) (x : l → ℝ) :
-    P.obj₁ y x = P.f₁ ⬝ᵥ natToReal y + P.c₁ ⬝ᵥ x := rfl
+    P.obj₁ y x = P.f₁ ⬝ᵥ natToReal y + P.c₁ ⬝ᵥ x := by rfl
 /-- Second objective function `f₂ ⬝ᵥ y + c₂ ⬝ᵥ x`. -/
 def obj₂ [Fintype n] [Fintype l] (P : BiobjectiveMILP m n l) (y : n → ℕ) (x : l → ℝ) : ℝ :=
   P.f₂ ⬝ᵥ natToReal y + P.c₂ ⬝ᵥ x
 /-- Definitional equality for `BiobjectiveMILP.obj₂`. -/
 lemma obj₂_def [Fintype n] [Fintype l] (P : BiobjectiveMILP m n l) (y : n → ℕ) (x : l → ℝ) :
-    P.obj₂ y x = P.f₂ ⬝ᵥ natToReal y + P.c₂ ⬝ᵥ x := rfl
+    P.obj₂ y x = P.f₂ ⬝ᵥ natToReal y + P.c₂ ⬝ᵥ x := by rfl
 /-- Evaluation lemma for `BiobjectiveMILP.obj₂`. -/
 @[simp, grind =] lemma obj₂_apply [Fintype n] [Fintype l]
     (P : BiobjectiveMILP m n l) (y : n → ℕ) (x : l → ℝ) :
-    P.obj₂ y x = P.f₂ ⬝ᵥ natToReal y + P.c₂ ⬝ᵥ x := rfl
+    P.obj₂ y x = P.f₂ ⬝ᵥ natToReal y + P.c₂ ⬝ᵥ x := by rfl
 /-- Bi-objective vector `![P.obj₁ y x, P.obj₂ y x]` in `Fin 2 → ℝ`. -/
 def biObj [Fintype n] [Fintype l]
     (P : BiobjectiveMILP m n l) (y : n → ℕ) (x : l → ℝ) : Fin 2 → ℝ :=
   ![P.obj₁ y x, P.obj₂ y x]
 /-- Definitional equality for `BiobjectiveMILP.biObj`. -/
 lemma biObj_def [Fintype n] [Fintype l] (P : BiobjectiveMILP m n l) (y : n → ℕ) (x : l → ℝ) :
-    P.biObj y x = ![P.obj₁ y x, P.obj₂ y x] := rfl
+    P.biObj y x = ![P.obj₁ y x, P.obj₂ y x] := by rfl
 /-- Evaluation lemma for `BiobjectiveMILP.biObj`. -/
 @[simp, grind =] lemma biObj_apply [Fintype n] [Fintype l]
     (P : BiobjectiveMILP m n l) (y : n → ℕ) (x : l → ℝ) :
     P.biObj y x =
-      ![P.f₁ ⬝ᵥ natToReal y + P.c₁ ⬝ᵥ x, P.f₂ ⬝ᵥ natToReal y + P.c₂ ⬝ᵥ x] := rfl
+      ![P.f₁ ⬝ᵥ natToReal y + P.c₁ ⬝ᵥ x, P.f₂ ⬝ᵥ natToReal y + P.c₂ ⬝ᵥ x] := by rfl
 
 /-- Scalarized first-stage cost vector `w • f₁ + (1 - w) • f₂` for weight `w : ℝ`. -/
 def weightedFirstCost (P : BiobjectiveMILP m n l) (w : ℝ) : n → ℝ :=
   w • P.f₁ + (1 - w) • P.f₂
 /-- Definitional equality for `BiobjectiveMILP.weightedFirstCost`. -/
 lemma weightedFirstCost_def (P : BiobjectiveMILP m n l) (w : ℝ) :
-    P.weightedFirstCost w = w • P.f₁ + (1 - w) • P.f₂ := rfl
+    P.weightedFirstCost w = w • P.f₁ + (1 - w) • P.f₂ := by rfl
 /-- Coordinatewise evaluation of `BiobjectiveMILP.weightedFirstCost`. -/
 @[simp, grind =] lemma weightedFirstCost_apply (P : BiobjectiveMILP m n l) (w : ℝ) (j : n) :
-    P.weightedFirstCost w j = w * P.f₁ j + (1 - w) * P.f₂ j := rfl
+    P.weightedFirstCost w j = w * P.f₁ j + (1 - w) * P.f₂ j := by rfl
 /-- Nonnegativity of `P.weightedFirstCost w` when `P.IsStandardNonneg` and `w ∈ [0, 1]`. -/
 lemma weightedFirstCost_nonneg {P : BiobjectiveMILP m n l} (hP : P.IsStandardNonneg)
     {w : ℝ} (hw0 : 0 ≤ w) (hw1 : w ≤ 1) (j : n) : 0 ≤ P.weightedFirstCost w j :=
@@ -244,10 +244,10 @@ def weightedSecondCost (P : BiobjectiveMILP m n l) (w : ℝ) : l → ℝ :=
   w • P.c₁ + (1 - w) • P.c₂
 /-- Definitional equality for `BiobjectiveMILP.weightedSecondCost`. -/
 lemma weightedSecondCost_def (P : BiobjectiveMILP m n l) (w : ℝ) :
-    P.weightedSecondCost w = w • P.c₁ + (1 - w) • P.c₂ := rfl
+    P.weightedSecondCost w = w • P.c₁ + (1 - w) • P.c₂ := by rfl
 /-- Coordinatewise evaluation of `BiobjectiveMILP.weightedSecondCost`. -/
 @[simp, grind =] lemma weightedSecondCost_apply (P : BiobjectiveMILP m n l) (w : ℝ) (k : l) :
-    P.weightedSecondCost w k = w * P.c₁ k + (1 - w) * P.c₂ k := rfl
+    P.weightedSecondCost w k = w * P.c₁ k + (1 - w) * P.c₂ k := by rfl
 /-- Nonnegativity of `P.weightedSecondCost w` when `P.IsStandardNonneg` and `w ∈ [0, 1]`. -/
 lemma weightedSecondCost_nonneg {P : BiobjectiveMILP m n l} (hP : P.IsStandardNonneg)
     {w : ℝ} (hw0 : 0 ≤ w) (hw1 : w ≤ 1) (k : l) : 0 ≤ P.weightedSecondCost w k :=
@@ -261,12 +261,12 @@ def weightedTotalObj [Fintype n] [Fintype l]
 lemma weightedTotalObj_def [Fintype n] [Fintype l]
     (P : BiobjectiveMILP m n l) (w : ℝ) (y : n → ℕ) (x : l → ℝ) :
     P.weightedTotalObj w y x =
-      P.weightedFirstCost w ⬝ᵥ natToReal y + P.weightedSecondCost w ⬝ᵥ x := rfl
+      P.weightedFirstCost w ⬝ᵥ natToReal y + P.weightedSecondCost w ⬝ᵥ x := by rfl
 /-- Evaluation lemma for `BiobjectiveMILP.weightedTotalObj`. -/
 @[simp, grind =] lemma weightedTotalObj_apply [Fintype n] [Fintype l]
     (P : BiobjectiveMILP m n l) (w : ℝ) (y : n → ℕ) (x : l → ℝ) :
     P.weightedTotalObj w y x =
-      P.weightedFirstCost w ⬝ᵥ natToReal y + P.weightedSecondCost w ⬝ᵥ x := rfl
+      P.weightedFirstCost w ⬝ᵥ natToReal y + P.weightedSecondCost w ⬝ᵥ x := by rfl
 /-- Convex combination expansion `P.weightedTotalObj w y x = w * P.obj₁ y x + (1 - w) * P.obj₂ y x`.
 -/
 theorem weightedTotalObj_eq_add [Fintype n] [Fintype l]
@@ -312,7 +312,7 @@ def IsMasterFeasible [Fintype m] [Fintype n] {ιP ιQ : Type*}
 lemma isMasterFeasible_def [Fintype m] [Fintype n] {ιP ιQ : Type*}
     (P : BiobjectiveMILP m n l) (πCut : ιP → m → ℝ) (rCut : ιQ → m → ℝ) (y : n → ℕ) (η : ℝ) :
     P.IsMasterFeasible πCut rCut y η = ((∀ p, (P.d - P.D *ᵥ natToReal y) ⬝ᵥ πCut p ≤ η) ∧
-      (∀ q, (P.d - P.D *ᵥ natToReal y) ⬝ᵥ rCut q ≤ 0)) := rfl
+      (∀ q, (P.d - P.D *ᵥ natToReal y) ⬝ᵥ rCut q ≤ 0)) := by rfl
 /-- Characterization of `BiobjectiveMILP.IsMasterFeasible`. -/
 @[simp, grind =] lemma isMasterFeasible_iff [Fintype m] [Fintype n] {ιP ιQ : Type*}
     (P : BiobjectiveMILP m n l) (πCut : ιP → m → ℝ) (rCut : ιQ → m → ℝ) (y : n → ℕ) (η : ℝ) :
@@ -332,11 +332,11 @@ def masterObj [Fintype n] (P : BiobjectiveMILP m n l) (w : ℝ) (y : n → ℕ) 
   P.weightedFirstCost w ⬝ᵥ natToReal y + η
 /-- Definitional equality for `BiobjectiveMILP.masterObj`. -/
 lemma masterObj_def [Fintype n] (P : BiobjectiveMILP m n l) (w : ℝ) (y : n → ℕ) (η : ℝ) :
-    P.masterObj w y η = P.weightedFirstCost w ⬝ᵥ natToReal y + η := rfl
+    P.masterObj w y η = P.weightedFirstCost w ⬝ᵥ natToReal y + η := by rfl
 /-- Evaluation lemma for `BiobjectiveMILP.masterObj`. -/
 @[simp, grind =] lemma masterObj_apply [Fintype n]
     (P : BiobjectiveMILP m n l) (w : ℝ) (y : n → ℕ) (η : ℝ) :
-    P.masterObj w y η = P.weightedFirstCost w ⬝ᵥ natToReal y + η := rfl
+    P.masterObj w y η = P.weightedFirstCost w ⬝ᵥ natToReal y + η := by rfl
 
 /-- Feasibility of `π : m → ℝ` in the weighted dual subproblem `(DSP^λ(ŷ))`:
 `0 ≤ π i` and `(Eᵀ *ᵥ π) k ≤ weightedSecondCost w k`. -/
@@ -345,7 +345,7 @@ def IsDualSubFeasible [Fintype m] (P : BiobjectiveMILP m n l) (w : ℝ) (π : m 
 /-- Definitional equality for `BiobjectiveMILP.IsDualSubFeasible`. -/
 lemma isDualSubFeasible_def [Fintype m] (P : BiobjectiveMILP m n l) (w : ℝ) (π : m → ℝ) :
     P.IsDualSubFeasible w π =
-      ((∀ i, 0 ≤ π i) ∧ (∀ k, (P.Eᵀ *ᵥ π) k ≤ P.weightedSecondCost w k)) := rfl
+      ((∀ i, 0 ≤ π i) ∧ (∀ k, (P.Eᵀ *ᵥ π) k ≤ P.weightedSecondCost w k)) := by rfl
 /-- Characterization of `BiobjectiveMILP.IsDualSubFeasible`. -/
 @[simp, grind =] lemma isDualSubFeasible_iff [Fintype m]
     (P : BiobjectiveMILP m n l) (w : ℝ) (π : m → ℝ) :
@@ -373,11 +373,11 @@ def dualSubObj [Fintype m] [Fintype n]
 /-- Definitional equality for `BiobjectiveMILP.dualSubObj`. -/
 lemma dualSubObj_def [Fintype m] [Fintype n]
     (P : BiobjectiveMILP m n l) (y : n → ℕ) (π : m → ℝ) :
-    P.dualSubObj y π = (P.d - P.D *ᵥ natToReal y) ⬝ᵥ π := rfl
+    P.dualSubObj y π = (P.d - P.D *ᵥ natToReal y) ⬝ᵥ π := by rfl
 /-- Evaluation lemma for `BiobjectiveMILP.dualSubObj`. -/
 @[simp, grind =] lemma dualSubObj_apply [Fintype m] [Fintype n]
     (P : BiobjectiveMILP m n l) (y : n → ℕ) (π : m → ℝ) :
-    P.dualSubObj y π = (P.d - P.D *ᵥ natToReal y) ⬝ᵥ π := rfl
+    P.dualSubObj y π = (P.d - P.D *ᵥ natToReal y) ⬝ᵥ π := by rfl
 /-- Optimality of `π` in the dual subproblem `(DSP^λ(ŷ))`. -/
 def IsDualSubOptimal [Fintype m] [Fintype n]
     (P : BiobjectiveMILP m n l) (w : ℝ) (y : n → ℕ) (π : m → ℝ) : Prop :=
@@ -387,7 +387,7 @@ def IsDualSubOptimal [Fintype m] [Fintype n]
 lemma isDualSubOptimal_def [Fintype m] [Fintype n]
     (P : BiobjectiveMILP m n l) (w : ℝ) (y : n → ℕ) (π : m → ℝ) :
     P.IsDualSubOptimal w y π = (P.IsDualSubFeasible w π ∧
-      ∀ π', P.IsDualSubFeasible w π' → P.dualSubObj y π' ≤ P.dualSubObj y π) := rfl
+      ∀ π', P.IsDualSubFeasible w π' → P.dualSubObj y π' ≤ P.dualSubObj y π) := by rfl
 /-- Characterization of `BiobjectiveMILP.IsDualSubOptimal`. -/
 @[simp, grind =] lemma isDualSubOptimal_iff [Fintype m] [Fintype n]
     (P : BiobjectiveMILP m n l) (w : ℝ) (y : n → ℕ) (π : m → ℝ) :
@@ -428,7 +428,7 @@ def IsDualRecessionRay [Fintype m] (P : BiobjectiveMILP m n l) (r : m → ℝ) :
   (∀ i, 0 ≤ r i) ∧ (∀ k, (P.Eᵀ *ᵥ r) k ≤ 0)
 /-- Definitional equality for `BiobjectiveMILP.IsDualRecessionRay`. -/
 lemma isDualRecessionRay_def [Fintype m] (P : BiobjectiveMILP m n l) (r : m → ℝ) :
-    P.IsDualRecessionRay r = ((∀ i, 0 ≤ r i) ∧ (∀ k, (P.Eᵀ *ᵥ r) k ≤ 0)) := rfl
+    P.IsDualRecessionRay r = ((∀ i, 0 ≤ r i) ∧ (∀ k, (P.Eᵀ *ᵥ r) k ≤ 0)) := by rfl
 /-- Characterization of `BiobjectiveMILP.IsDualRecessionRay`. -/
 @[simp, grind =] lemma isDualRecessionRay_iff [Fintype m]
     (P : BiobjectiveMILP m n l) (r : m → ℝ) :
@@ -459,25 +459,25 @@ def augDualMatrix {m l : Type*} [DecidableEq l] (E : Matrix m l ℝ) : Matrix l 
 /-- Definitional equality for `augDualMatrix`. -/
 lemma augDualMatrix_def {m l : Type*} [DecidableEq l] (E : Matrix m l ℝ) :
     augDualMatrix E = Matrix.of fun k col ↦
-      Sum.elim (fun i ↦ E i k) (fun k' ↦ if k' = k then (1 : ℝ) else 0) col := rfl
+      Sum.elim (fun i ↦ E i k) (fun k' ↦ if k' = k then (1 : ℝ) else 0) col := by rfl
 /-- Evaluation of `augDualMatrix E` on a dual multiplier column `Sum.inl i`. -/
 @[simp, grind =] lemma augDualMatrix_apply_inl {m l : Type*} [DecidableEq l]
-    (E : Matrix m l ℝ) (k : l) (i : m) : augDualMatrix E k (Sum.inl i) = E i k := rfl
+    (E : Matrix m l ℝ) (k : l) (i : m) : augDualMatrix E k (Sum.inl i) = E i k := by rfl
 /-- Evaluation of `augDualMatrix E` on a dual slack column `Sum.inr k'`. -/
 @[simp, grind =] lemma augDualMatrix_apply_inr {m l : Type*} [DecidableEq l]
     (E : Matrix m l ℝ) (k k' : l) :
-    augDualMatrix E k (Sum.inr k') = if k' = k then (1 : ℝ) else 0 := rfl
+    augDualMatrix E k (Sum.inr k') = if k' = k then (1 : ℝ) else 0 := by rfl
 /-- Square `l × l` basis submatrix of `augDualMatrix E` selected by `cols : l → m ⊕ l`. -/
 def basisMatrix {m l : Type*} [DecidableEq l]
     (E : Matrix m l ℝ) (cols : l → m ⊕ l) : Matrix l l ℝ :=
   Matrix.of fun r c ↦ augDualMatrix E r (cols c)
 /-- Definitional equality for `basisMatrix`. -/
 lemma basisMatrix_def {m l : Type*} [DecidableEq l] (E : Matrix m l ℝ) (cols : l → m ⊕ l) :
-    basisMatrix E cols = Matrix.of fun r c ↦ augDualMatrix E r (cols c) := rfl
+    basisMatrix E cols = Matrix.of fun r c ↦ augDualMatrix E r (cols c) := by rfl
 /-- Entrywise evaluation of `basisMatrix`. -/
 @[simp, grind =] lemma basisMatrix_apply {m l : Type*} [DecidableEq l]
     (E : Matrix m l ℝ) (cols : l → m ⊕ l) (r c : l) :
-    basisMatrix E cols r c = augDualMatrix E r (cols c) := rfl
+    basisMatrix E cols r c = augDualMatrix E r (cols c) := by rfl
 /-- Selecting all slack columns `Sum.inr` produces the identity matrix `1 : Matrix l l ℝ`. -/
 lemma basisMatrix_inr {m l : Type*} [DecidableEq l] (E : Matrix m l ℝ) :
     basisMatrix E Sum.inr = 1 := by
@@ -515,11 +515,11 @@ noncomputable def basicValues {E : Matrix m l ℝ} (B : SimplexBasis E) (rhs : l
   (basisMatrix E B.cols)⁻¹ *ᵥ rhs
 /-- Definitional equality for `SimplexBasis.basicValues`. -/
 lemma basicValues_def {E : Matrix m l ℝ} (B : SimplexBasis E) (rhs : l → ℝ) :
-    B.basicValues rhs = (basisMatrix E B.cols)⁻¹ *ᵥ rhs := rfl
+    B.basicValues rhs = (basisMatrix E B.cols)⁻¹ *ᵥ rhs := by rfl
 /-- Coordinatewise evaluation of `SimplexBasis.basicValues`. -/
 @[simp, grind =] lemma basicValues_apply {E : Matrix m l ℝ}
     (B : SimplexBasis E) (rhs : l → ℝ) (c : l) :
-    B.basicValues rhs c = ((basisMatrix E B.cols)⁻¹ *ᵥ rhs) c := rfl
+    B.basicValues rhs c = ((basisMatrix E B.cols)⁻¹ *ᵥ rhs) c := by rfl
 /-- The basic variable vector `B.basicValues rhs` solves `basisMatrix E B.cols *ᵥ v = rhs`. -/
 @[simp] theorem mulVec_basicValues {E : Matrix m l ℝ} (B : SimplexBasis E) (rhs : l → ℝ) :
     basisMatrix E B.cols *ᵥ B.basicValues rhs = rhs := by
@@ -531,11 +531,11 @@ lemma basicValues_def {E : Matrix m l ℝ} (B : SimplexBasis E) (rhs : l → ℝ
 /-- Additivity of `SimplexBasis.basicValues` in `rhs`. -/
 theorem basicValues_add {E : Matrix m l ℝ} (B : SimplexBasis E) (rhs₁ rhs₂ : l → ℝ) :
     B.basicValues (rhs₁ + rhs₂) = B.basicValues rhs₁ + B.basicValues rhs₂ := by
-  simp [basicValues_def, Matrix.mulVec_add]
+  simp [B.basicValues_def, Matrix.mulVec_add]
 /-- Scalar homogeneity of `SimplexBasis.basicValues` in `rhs`. -/
 theorem basicValues_smul {E : Matrix m l ℝ} (B : SimplexBasis E) (a : ℝ) (rhs : l → ℝ) :
     B.basicValues (a • rhs) = a • B.basicValues rhs := by
-  simp [basicValues_def, Matrix.mulVec_smul]
+  simp [B.basicValues_def, Matrix.mulVec_smul]
 
 /-- Full augmented basic vector in `m ⊕ l → ℝ` placing `B.basicValues rhs c` at each basic
 column `B.cols c` and `0` at all nonbasic columns. -/
@@ -546,12 +546,12 @@ noncomputable def fullBasicVec {E : Matrix m l ℝ}
 /-- Definitional equality for `SimplexBasis.fullBasicVec`. -/
 lemma fullBasicVec_def {E : Matrix m l ℝ} (B : SimplexBasis E) (rhs : l → ℝ) :
     B.fullBasicVec rhs = (by classical
-      exact fun idx ↦ ∑ c : l, if B.cols c = idx then B.basicValues rhs c else 0) := rfl
+      exact fun idx ↦ ∑ c : l, if B.cols c = idx then B.basicValues rhs c else 0) := by rfl
 /-- Coordinatewise evaluation of `SimplexBasis.fullBasicVec`. -/
 @[simp, grind =] lemma fullBasicVec_apply {E : Matrix m l ℝ}
     (B : SimplexBasis E) (rhs : l → ℝ) (idx : m ⊕ l) :
     B.fullBasicVec rhs idx = (by classical
-      exact ∑ c : l, if B.cols c = idx then B.basicValues rhs c else 0) := rfl
+      exact ∑ c : l, if B.cols c = idx then B.basicValues rhs c else 0) := by rfl
 /-- At a basic column `B.cols c₀`, `B.fullBasicVec rhs (B.cols c₀)` recovers
 `B.basicValues rhs c₀`. -/
 theorem fullBasicVec_cols {E : Matrix m l ℝ}
@@ -589,12 +589,12 @@ noncomputable def dualVec {E : Matrix m l ℝ} (B : SimplexBasis E) (rhs : l →
   fun i ↦ B.fullBasicVec rhs (Sum.inl i)
 /-- Definitional equality for `SimplexBasis.dualVec`. -/
 lemma dualVec_def {E : Matrix m l ℝ} (B : SimplexBasis E) (rhs : l → ℝ) :
-    B.dualVec rhs = fun i ↦ B.fullBasicVec rhs (Sum.inl i) := rfl
+    B.dualVec rhs = fun i ↦ B.fullBasicVec rhs (Sum.inl i) := by rfl
 /-- Coordinatewise evaluation of `SimplexBasis.dualVec`. -/
 @[simp, grind =] lemma dualVec_apply {E : Matrix m l ℝ}
     (B : SimplexBasis E) (rhs : l → ℝ) (i : m) :
     B.dualVec rhs i = (by classical
-      exact ∑ c : l, if B.cols c = Sum.inl i then B.basicValues rhs c else 0) := rfl
+      exact ∑ c : l, if B.cols c = Sum.inl i then B.basicValues rhs c else 0) := by rfl
 /-- Additivity of `SimplexBasis.dualVec` in `rhs`. -/
 theorem dualVec_add {E : Matrix m l ℝ} (B : SimplexBasis E) (rhs₁ rhs₂ : l → ℝ) :
     B.dualVec (rhs₁ + rhs₂) = B.dualVec rhs₁ + B.dualVec rhs₂ := by
@@ -610,12 +610,12 @@ noncomputable def slackVec {E : Matrix m l ℝ} (B : SimplexBasis E) (rhs : l �
   fun k ↦ B.fullBasicVec rhs (Sum.inr k)
 /-- Definitional equality for `SimplexBasis.slackVec`. -/
 lemma slackVec_def {E : Matrix m l ℝ} (B : SimplexBasis E) (rhs : l → ℝ) :
-    B.slackVec rhs = fun k ↦ B.fullBasicVec rhs (Sum.inr k) := rfl
+    B.slackVec rhs = fun k ↦ B.fullBasicVec rhs (Sum.inr k) := by rfl
 /-- Coordinatewise evaluation of `SimplexBasis.slackVec`. -/
 @[simp, grind =] lemma slackVec_apply {E : Matrix m l ℝ}
     (B : SimplexBasis E) (rhs : l → ℝ) (k : l) :
     B.slackVec rhs k = (by classical
-      exact ∑ c : l, if B.cols c = Sum.inr k then B.basicValues rhs c else 0) := rfl
+      exact ∑ c : l, if B.cols c = Sum.inr k then B.basicValues rhs c else 0) := by rfl
 /-- Additivity of `SimplexBasis.slackVec` in `rhs`. -/
 theorem slackVec_add {E : Matrix m l ℝ} (B : SimplexBasis E) (rhs₁ rhs₂ : l → ℝ) :
     B.slackVec (rhs₁ + rhs₂) = B.slackVec rhs₁ + B.slackVec rhs₂ := by
@@ -628,11 +628,11 @@ theorem slackVec_smul {E : Matrix m l ℝ} (B : SimplexBasis E) (a : ℝ) (rhs :
 /-- Linearity of `B.dualVec` on weighted second-stage cost vectors. -/
 theorem dualVec_weightedSecondCost (P : BiobjectiveMILP m n l) (B : SimplexBasis P.E) (w : ℝ) :
     B.dualVec (P.weightedSecondCost w) = w • B.dualVec P.c₁ + (1 - w) • B.dualVec P.c₂ := by
-  rw [BiobjectiveMILP.weightedSecondCost_def, dualVec_add, dualVec_smul, dualVec_smul]
+  rw [BiobjectiveMILP.weightedSecondCost_def, B.dualVec_add, B.dualVec_smul, B.dualVec_smul]
 /-- Linearity of `B.slackVec` on weighted second-stage cost vectors. -/
 theorem slackVec_weightedSecondCost (P : BiobjectiveMILP m n l) (B : SimplexBasis P.E) (w : ℝ) :
     B.slackVec (P.weightedSecondCost w) = w • B.slackVec P.c₁ + (1 - w) • B.slackVec P.c₂ := by
-  rw [BiobjectiveMILP.weightedSecondCost_def, slackVec_add, slackVec_smul, slackVec_smul]
+  rw [BiobjectiveMILP.weightedSecondCost_def, B.slackVec_add, B.slackVec_smul, B.slackVec_smul]
 
 /-- The full basic vector `B.fullBasicVec rhs` solves `augDualMatrix E *ᵥ B.fullBasicVec rhs = rhs`.
 -/
@@ -677,10 +677,10 @@ noncomputable def dichotomicWeight (z₁ z₂ : Fin 2 → ℝ) : ℝ :=
   (z₁ 1 - z₂ 1) / ((z₂ 0 - z₁ 0) + (z₁ 1 - z₂ 1))
 /-- Definitional equality for `dichotomicWeight`. -/
 lemma dichotomicWeight_def (z₁ z₂ : Fin 2 → ℝ) :
-    dichotomicWeight z₁ z₂ = (z₁ 1 - z₂ 1) / ((z₂ 0 - z₁ 0) + (z₁ 1 - z₂ 1)) := rfl
+    dichotomicWeight z₁ z₂ = (z₁ 1 - z₂ 1) / ((z₂ 0 - z₁ 0) + (z₁ 1 - z₂ 1)) := by rfl
 /-- Evaluation lemma for `dichotomicWeight`. -/
 @[simp, grind =] lemma dichotomicWeight_apply (z₁ z₂ : Fin 2 → ℝ) :
-    dichotomicWeight z₁ z₂ = (z₁ 1 - z₂ 1) / ((z₂ 0 - z₁ 0) + (z₁ 1 - z₂ 1)) := rfl
+    dichotomicWeight z₁ z₂ = (z₁ 1 - z₂ 1) / ((z₂ 0 - z₁ 0) + (z₁ 1 - z₂ 1)) := by rfl
 /-- Complementary weight identity `1 - dichotomicWeight z₁ z₂` when the denominator is nonzero. -/
 theorem one_sub_dichotomicWeight {z₁ z₂ : Fin 2 → ℝ}
     (hden : (z₂ 0 - z₁ 0) + (z₁ 1 - z₂ 1) ≠ 0) :
@@ -712,7 +712,7 @@ section BenchmarkWitnesses
 
 /-- Concrete two-criterion, two-constraint benchmark `BiobjectiveMILP (Fin 2) (Fin 2) (Fin 2)`
 satisfying `IsStandardNonneg`. -/
-def benchmarkMILP : BiobjectiveMILP (Fin 2) (Fin 2) (Fin 2) where
+@[expose] def benchmarkMILP : BiobjectiveMILP (Fin 2) (Fin 2) (Fin 2) where
   f₁ := ![2, 1]
   f₂ := ![1, 3]
   c₁ := ![3, 2]
@@ -728,7 +728,7 @@ theorem benchmarkMILP_isStandardNonneg : benchmarkMILP.IsStandardNonneg := by
 
 /-- Concrete nontrivial simplex basis for `benchmarkMILP.E` mixing one dual multiplier column
 `Sum.inl 0` and one slack column `Sum.inr 1`. -/
-def benchmarkMixedBasis : SimplexBasis benchmarkMILP.E where
+@[expose] def benchmarkMixedBasis : SimplexBasis benchmarkMILP.E where
   cols := ![Sum.inl 0, Sum.inr 1]
   isUnit_det := by
     have hdet : (basisMatrix benchmarkMILP.E ![Sum.inl 0, Sum.inr 1]).det = 2 := by
@@ -740,7 +740,7 @@ witnesses on `benchmarkMILP`. -/
 theorem benchmarkMILP_witnesses :
     benchmarkMILP.IsDualSubFeasible (1 / 2) ![1, 0] ∧
       benchmarkMILP.IsGePrimalFeasible ![1, 1] ![1, 2] ∧
-      benchmarkMILP.IsMasterFeasible (fun _ : Unit ↦ ![1, 0]) (fun _ : Empty ↦ 0) ![1, 1] 3 ∧
+      benchmarkMILP.IsMasterFeasible (fun _ : Fin 1 ↦ ![1, 0]) (fun _ : Empty ↦ 0) ![1, 1] 3 ∧
       dichotomicWeight (![1, 4] : Fin 2 → ℝ) ![3, 1] = 3 / 5 := by
   rw [BiobjectiveMILP.isDualSubFeasible_iff, BiobjectiveMILP.isGePrimalFeasible_iff,
     BiobjectiveMILP.isMasterFeasible_iff]

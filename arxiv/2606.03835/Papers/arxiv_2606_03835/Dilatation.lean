@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: A. Mayeux, "Formalizing all indexed
    mathematics as a benchmark for general reasoning, with the example of implementing
-   dilatations of categories", arXiv:2606.03835 (v1), https://arxiv.org/abs/2606.03835. Original
+   dilatations of categories", arXiv:2606.03835 (v2), https://arxiv.org/abs/2606.03835. Original
    paper copyright (c) 2026 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -20,7 +20,7 @@ This module formalizes the dilatation category $\calC'$, the canonical functor
 $\Theta : \calC \to \calC'$, the universal elementary fractions $d_i^{-1} \circ n$, and Theorem
 5.9 (the universal property of dilatations of categories) from Subsections 5.1 and 5.5 of
 A. Mayeux, *Formalizing all indexed mathematics as a benchmark for general reasoning, with the
-example of implementing dilatations of categories* (`arXiv:2606.03835v1`).
+example of implementing dilatations of categories* (`arXiv:2606.03835v2`).
 
 ## Main declarations
 

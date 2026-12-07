@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Lan V. Truong, "Asymptotic Signal Subspace
-   Recovery in Softmax Attention Models", arXiv:2606.22406 (v1),
+   Recovery in Softmax Attention Models", arXiv:2606.22406 (v2),
    https://arxiv.org/abs/2606.22406. Original paper copyright (c) 2026 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -31,16 +31,18 @@ import Papers.arxiv_2606_22406.Landscape
 /-!
 # Stochastic Gradient Moments, Taylor Projections, and Cutoff Drift Flow
 
-Formalizes Section 4.2 and the first part of Section 4.3 ( through
-) of Lan V. Truong, *Asymptotic Signal Subspace Recovery in Softmax Attention
-Models* (`arXiv:2606.22406v1`), building on the Gaussian moments and population objective API in
+Formalizes Section 4.2 and the first part of Section 4.3 (Lemmas 5–7) of Lan V. Truong,
+*Asymptotic Signal Subspace Recovery in Softmax Attention Models* (`arXiv:2606.22406v2`),
+building on the Gaussian moments and population objective API in
 `Papers/arxiv_2606_22406/Landscape.lean`. For the martingale-difference convergence and remainder
-summability bounds ( and ), see
-`Papers/arxiv_2606_22406/MartingaleBounds.lean`.
+summability bounds (Lemmas 8–9), see `Papers/arxiv_2606_22406/MartingaleBounds.lean`. For the
+sharp `L`-independent Lemma 5 bound (when `‖q‖ ≤ 1` is independent of `z`) and the refutation
+of Eq. (159)'s `L`-independent max-norm claim, see
+`Papers/arxiv_2606_22406/GradientVarianceUniform.lean`.
 
 1. **Lemma 5**: Sixth-moment integrability of `‖z‖⁶`
    (`IsStdGaussianVec.integrable_norm_pow_six`) and the uniform dimension-dependent second-moment
-   bound `𝔼[‖g(q, X)‖²] ≤ 512 B² (Θ⁶ + 15 L) d⁴`
+   bound `𝔼[‖g(q, X)‖²] ≤ 512 B² (Θ⁶ + 15 L) d⁴` valid for arbitrary measurable `q`
    (`IsTokenNoise.integral_norm_sq_empiricalGradient_le`), using
    `IsStdGaussianVec.integral_norm_pow_six` from `Landscape.lean`.
 2. **Lemma 6**: Second-order spherical projection Taylor expansion
@@ -56,21 +58,31 @@ summability bounds ( and ), see
 ## Source correspondence
 
 * `AttentionLearningv6.tex`:
-  - : `IsStdGaussianVec.integrable_norm_pow_six`,
+  - Section 4.2 & Section 7.5 (Lemma 5, lines 246–251, 1077–1136):
+    `IsStdGaussianVec.integrable_norm_pow_six`,
     `IsTokenNoise.integrable_maxTokenNorm_pow_six`,
     `IsTokenNoise.integral_maxTokenNorm_pow_six_le`,
     `IsTokenNoise.integrable_norm_sq_empiricalGradient`,
-    `IsTokenNoise.integral_norm_sq_empiricalGradient_le`.
-  - : `sgaRemainder`, `sgaStep_eq_add_tangentProj_add_sgaRemainder`,
-    `norm_sgaRemainder_le`.
-  - : `hasGradientAt_populationObjective_of_integrable`,
+    `IsTokenNoise.integral_norm_sq_empiricalGradient_le` (and see
+    `GradientVarianceUniform.lean` for the `L`-independent form and Eq. (159) counterexample).
+  - Section 4.2 & Section 7.6 (Lemma 6, lines 255–261, 1137–1192):
+    `sgaRemainder`, `sgaStep_eq_add_tangentProj_add_sgaRemainder`, `norm_sgaRemainder_le`.
+  - Section 4.3 & Section 7.7 (Lemma 7, lines 267–269, 1195–1229):
+    `hasGradientAt_populationObjective_of_integrable`,
     `lipschitzOnWith_tangentProj_gradient`, `lipschitzWith_driftField_on_sphere`,
     `sphericalCutoffDrift`, `lipschitzWith_sphericalCutoffDrift`, `driftFlowSemiflow`,
     `driftFlowSemiflow_mem_sphere`, `driftFlowSemiflow_driftField_mem_sphere`.
 
 ## Formalization Notes
 
-None in this module.
+In the proof of Lemma 5 (`AttentionLearningv6.tex:1128-1131`, Eq. (159)), the manuscript passes
+to `max_{1 ≤ j ≤ L} ‖x_j‖⁶` and claims `𝔼[max_{1 ≤ j ≤ L} ‖z_j‖⁶] ≤ C* d³` independently of `L`.
+That intermediate max-norm claim is false as `L → ∞`. The theorem
+`IsTokenNoise.integral_norm_sq_empiricalGradient_le` proves the `L`-dependent bound
+`512 B² (Θ⁶ + 15 L) d⁴` for arbitrary measurable `q` (sufficient for all fixed-`(L, d)` SGA
+convergence results), while `Papers/arxiv_2606_22406/GradientVarianceUniform.lean` proves both the
+refutation of Eq. (159) and the true `L`-independent Lemma 5 bound `𝔼[‖g(q, X)‖²] ≤ C(B, Θ) d⁴`
+when `‖q‖ ≤ 1` and `q` is independent of `z`.
 -/
 
 public section
@@ -519,7 +531,7 @@ theorem hasGradientAt_populationObjective_of_integrable [NeZero L] {Ω : Type*} 
   rw [hasGradientAt_iff_hasFDerivAt, hpop, ← hcomm]
   exact hdom
 
-/-- **Lemma 7 (, abstract spherical projection regularity)**: if `J : ℝ^d → ℝ`
+/-- **Lemma 7 (abstract spherical projection regularity)**: if `J : ℝ^d → ℝ`
 has a `K_g`-Lipschitz gradient, then `q ↦ (I_d - q qᵀ) ∇J(q)` is Lipschitz on `S^{d-1}`. -/
 theorem lipschitzOnWith_tangentProj_gradient {J : EuclideanSpace ℝ (Fin d) → ℝ} {K_g : ℝ≥0}
     (hg_lip : LipschitzWith K_g (gradient J)) :
@@ -589,7 +601,7 @@ theorem lipschitzOnWith_tangentProj_gradient {J : EuclideanSpace ℝ (Fin d) →
           linarith
     _ = (K_tot : ℝ) * ‖q₁ - q₂‖ := by change _ = (2 * (K_g : ℝ) + 2 * M_g) * ‖q₁ - q₂‖; ring
 
-/-- **Lemma 7 (, population drift field on `S^{d-1}`)**: if
+/-- **Lemma 7 (population drift field on `S^{d-1}`)**: if
 `gradient (populationObjective P β X)` is globally `K_g`-Lipschitz, then `driftField P β X` is
 Lipschitz on `Metric.sphere 0 1`. -/
 theorem lipschitzWith_driftField_on_sphere {Ω : Type*} [MeasurableSpace Ω] (P : Measure Ω)

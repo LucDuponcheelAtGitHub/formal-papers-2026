@@ -2,8 +2,8 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Mingen Pan, "Strict Optimality of Frequency
-   and Distribution Estimation Under Local Differential Privacy", arXiv:2603.11523 (v1),
-   https://arxiv.org/abs/2603.11523v1. Original paper copyright (c) 2026 the author(s), licensed
+   and Distribution Estimation Under Local Differential Privacy", arXiv:2603.11523 (v2),
+   https://arxiv.org/abs/2603.11523v2. Original paper copyright (c) 2026 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
    statements and proofs translated and formalized in Lean 4; no endorsement by the original
@@ -21,11 +21,11 @@ import Mathlib.Tactic.Positivity
 import Mathlib.Tactic.Ring
 
 /-!
-# Uniformly Random Permutation (URP) Estimators (`arXiv:2603.11523v1`)
+# Uniformly Random Permutation (URP) Estimators (`arXiv:2603.11523v2`)
 
 This module formalizes Section 2.6 (and Eq. `eq:L2_to_QP_norm` of Section 3.1/3.2) of Mingen Pan,
 *"Strict Optimality of Frequency and Distribution Estimation Under Local Differential Privacy"*
-(`arXiv:2603.11523v1`):
+(`arXiv:2603.11523v2`):
 
 ## Main declarations
 - `urpCard`, `urpAlphabetEquiv`, `urpPerturb` (`Definition 2.6`, `usenix.tex:381`), `urpRecon`
@@ -42,7 +42,7 @@ This module formalizes Section 2.6 (and Eq. `eq:L2_to_QP_norm` of Section 3.1/3.
 
 ## Source correspondence
 - `usenix.tex` lines 346–420, 469–477, and 526–530
-  (`arXiv:2603.11523v1`).
+  (`arXiv:2603.11523v2`).
 -/
 
 public section

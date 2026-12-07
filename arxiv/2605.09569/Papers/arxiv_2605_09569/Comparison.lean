@@ -20,7 +20,7 @@ import Mathlib.Analysis.Complex.ExponentialBounds
 # Butucea–Ingster Comparison and Dense-Regime Phase Transition
 
 Formalizes Section 4.1, Appendix A.4, and the Corollary 2 proof in Appendix D.1 of
-`arXiv:2605.09569v1` under standard Lean axioms.
+`arXiv:2605.09569v2` under standard Lean axioms.
 
 ## Main declarations
 

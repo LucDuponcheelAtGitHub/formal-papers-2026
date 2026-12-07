@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Sebastian M. Cioabă, Abhay Jayarajan, M.
    Rajesh Kannan, Rahul Roy, "Maximizing the algebraic connectivity of graphs of given order and
-   size: a proof of a conjecture of Kolokolnikov", arXiv:2608.09879 (v1),
+   size: a proof of a conjecture of Kolokolnikov", arXiv:2608.09879 (v2),
    https://arxiv.org/abs/2608.09879. Original paper copyright (c) 2026 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -16,10 +16,10 @@ public import PaperLib.Combinatorics.SpectralGraph.LaplacianRayleigh
 public import Papers.arxiv_2608_09879.Preliminaries
 
 /-!
-# Variational Bounds, Cut Inequalities, and Degree Observations (`arXiv:2608.09879v1`)
+# Variational Bounds, Cut Inequalities, and Degree Observations (`arXiv:2608.09879v2`)
 
 This module formalizes the variational spectral tools and degree-excess identities used in the
-proof of Kolokolnikov's conjecture (`arXiv:2608.09879v1`):
+proof of Kolokolnikov's conjecture (`arXiv:2608.09879v2`):
 - Fiedler's all-pairs variational characterization (`isLeast_allPairsRayleigh`,
   `algebraicConnectivity_le_allPairsRayleigh`, `algebraicConnectivity_lt_of_allPairs_lt`).
 - The Lin–Miao three-partition bound (`sum_adj_sq_of_three_partition`,

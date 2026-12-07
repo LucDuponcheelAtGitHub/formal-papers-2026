@@ -16,7 +16,7 @@ public import Papers.arxiv_2610_00375.VerticalTriangles
 # Optimal Combinatorial Discrepancy for Planar Triangles
 
 This module completes Section 5 and Section 1 of Gleb Smirnov, *Optimal discrepancy for triangles*
-(`arXiv:2610.00375`, `arXiv:2610.00375v1`), proved under standard Lean axioms:
+(`arXiv:2610.00375`, `arXiv:2610.00375v2`), proved under standard Lean axioms:
 
 1. **Splitting arbitrary planar triangles** (`exists_hasVerticalSide_union`): sorting the three
    vertices of any planar triangle `T` by their first coordinate and slicing along the vertical line
@@ -57,7 +57,7 @@ This module completes Section 5 and Section 1 of Gleb Smirnov, *Optimal discrepa
 Corresponds to §1 (`main.tex:114-126`, ,
 combinatorial discrepancy definition, and halfplane-to-triangle trace reduction) and §5
 (`main.tex:662-667, 768-771`, ) of
-`arXiv:2610.00375v1`.
+`arXiv:2610.00375v2`.
 
 ## Formalization Notes
 

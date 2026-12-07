@@ -41,7 +41,7 @@ $$C_k(q) \ge q^k + c_k \, q^{2/3}.$$
 ## Source correspondence
 
 In `Lonely_Runners_Function_Fields_Xiyu_Hu_v6.tex`
-(`arXiv:2608.18818v6`):
+(`arXiv:2608.18818v2`):
 
 - Section 1.3, Theorem 1.4 and its proof
   in Section 5.3 (lines 1283–1304): `exists_const_coveringMinCard_ge_pow_add_rpow`,

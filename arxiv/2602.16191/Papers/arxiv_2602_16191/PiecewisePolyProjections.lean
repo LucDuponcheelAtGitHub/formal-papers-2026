@@ -29,7 +29,7 @@ import TauCeti.MeasureTheory.Function.LpSeminorm.ContinuousOn
 # Piecewise Polynomial Orthogonal Projections on `[0, 1]`
 
 Formalizes Section 3.1 (lines 258--328) of
-`SKS-GR-ASR_v3.tex` (`arXiv:2602.16191v3`) (interpolatory projections $Q_n$ from Section 3.2
+`SKS-GR-ASR_v3.tex` (`arXiv:2602.16191v1`) (interpolatory projections $Q_n$ from Section 3.2
 are formalized in `PiecewiseInterpolatoryProjections.lean`):
 * Uniform partition $\Delta^{(n)}$ and space $\mathcal{X}_n \le L^\infty[0, 1]$ (`meshStep`,
   `gridPt`, `subInterval`, `piecewisePolySubspace`, `finrank_piecewisePolySubspace`).

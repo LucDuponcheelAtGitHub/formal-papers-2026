@@ -1,5 +1,7 @@
 # John-Type Decompositions for Affinely-Optimal Positions of Convex Bodies
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Formalization in Lean 4 of Florian Grundbacher and Tomasz Kobos, *John-type decompositions for affinely-optimal positions of convex bodies* (`arXiv:2602.14847v1`), proved entirely under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`).
 
 ## Source & Attribution

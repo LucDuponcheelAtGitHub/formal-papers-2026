@@ -10,8 +10,8 @@ module
    authors is implied. See README.md.
 -/
 
-public import Papers.arxiv_2605_19991.Analytic
-public import Papers.arxiv_2605_19991.RandomSum
+public import Papers.arxiv_2605_19991.Defs
+import Papers.arxiv_2605_19991.Analytic
 
 /-!
 # Source Discrepancy Counterexamples for Random Coding on the BSC
@@ -21,16 +21,17 @@ This module proves explicit, machine-checked counterexamples on canonical defini
 using only standard Lean axioms:
 
 1. `errata_branch1_sign_counterexample`: at $p = 1/4$ and $R = 0$, the literal first branch of
-   `\eqref{mainres1a}` (`paperRawExponentFormula`) is strictly negative, whereas the true random
-   coding exponent $E_r(1/4, 0)$ (`randomCodingExponent`) is strictly positive.
+   Eq. (9) (`RandomCod5e.tex:145`, `paperRawExponentFormula`) is strictly negative, whereas the
+   true random coding exponent $E_r(1/4, 0)$ (`randomCodingExponent`) is strictly positive.
 2. `errata_theorem2_M3_counterexample` and `errata_theorem2_z_one_counterexample`: at $n = 10$,
-   $M = 3$, and $z = 2^{20}$, the deviation probability in Theorem 2 (`\eqref{Cor1a}`) exceeds
-   $(n + 1)^{-M} = 11^{-3} = 1/1331$; and at $z = 1$ the non-strict inequality holds with
-   probability $1 > (n + 1)^{-M}$ for every $n \geq 10, M \geq 1$.
+   $M = 3$, and $z = 2^{20}$, the deviation probability in Theorem 2 (Eq. (14),
+   `RandomCod5e.tex:252`) exceeds $(n + 1)^{-M} = 11^{-3} = 1/1331$; and at $z = 1$ the
+   non-strict inequality holds with probability $1 > (n + 1)^{-M}$ for every $n \geq 1$,
+   $M \geq 1$.
 3. `errata_critical_rate_order_counterexample`: at $p = 1/100$, the traditional critical rate
-   satisfies $R_{\mathrm{cr}}(p) < R_{\mathrm{crit}}(p)$ (opposite to `\eqref{mainres3a}`), and
-   at $R = C(p)$ the rate parameter satisfies $\delta_{C(p)} < r_0(p, C(p))$ (opposite to
-   `\eqref{newed4a1}`).
+   satisfies $R_{\mathrm{cr}}(p) < R_{\mathrm{crit}}(p)$ (opposite to Eq. (6),
+   `RandomCod5e.tex:116`), and at $R = C(p)$ the rate parameter satisfies
+   $\delta_{C(p)} < r_0(p, C(p))$ (opposite to Eq. (33), `RandomCod5e.tex:479`).
 4. `errata_max_error_collision_lower_bound`, `errata_max_vs_avg_exponent_gap`, and
    `errata_max_error_not_tendsto_randomCodingExponent`: for $M \geq 2$ and all $n$, non-injective
    codebooks force `expectedMaxMlErrProb` to be at least the birthday collision probability
@@ -45,7 +46,7 @@ namespace Papers.arxiv_2605_19991
 
 open Finset Real
 
-/-! ### Erratum 1: First-Branch Sign in `\eqref{mainres1a}` -/
+/-! ### Erratum 1: First-Branch Sign in Eq. (9) -/
 
 /-- Counterexample to the literal sign of the first branch of the piecewise exponent formula:
 at $p = 1/4$ and $R = 0 \leq R_{\mathrm{crit}}(1/4)$, `paperRawExponentFormula (1 / 4) 0 < 0`
@@ -204,9 +205,10 @@ private lemma card_filter_ge_of_forall_true {n M : ℕ} (hM : 1 ≤ M)
         ((Finset.univ : Finset (Fin (M - 1) → Fin n → Bool)).card : ℝ) := huniv_card.symm
     _ ≤ ((Finset.univ.filter P).card : ℝ) := by exact_mod_cast hcard_nat
 
-/-- Counterexample to the $M$-independent tail bound $(n + 1)^{-M}$ for `randomWeightSum`:
+/-- Counterexample to the $(n + 1)^{-M}$ tail bound in Theorem 2 (Eq. (14)) for `randomWeightSum`:
 at $n = 10$, $M = 3$, and $z = 2^{20}$, the deviation probability is at least
-$2^{-10} = 1/1024 > 1/1331 = (10 + 1)^{-3}$. -/
+$2^{-10} = 1/1024 > 1/1331 = (10 + 1)^{-3}$ (the $2^{-n}$ single-codeword probability is
+independent of $M$). -/
 theorem errata_theorem2_M3_counterexample :
     let n : ℕ := 10
     let M : ℕ := 3

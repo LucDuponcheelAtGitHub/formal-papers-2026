@@ -11,9 +11,11 @@ module
    original authors or copyright holders is implied. See README.md. -/
 
 public import Papers.arxiv_2604_23217.CombinedLmiSchur
-public import Papers.arxiv_2604_23217.LureSystem
+public import PaperLib.Analysis.Matrix.HermitianInverse
 public import Mathlib.MeasureTheory.Integral.IntervalIntegral.FundThmCalculus
 
+import Papers.arxiv_2604_23217.LureSystem
+import PaperLib.Analysis.ODE.ControlBarrier
 import Mathlib.Analysis.Calculus.Deriv.Mul
 import Mathlib.Analysis.InnerProductSpace.Calculus
 import Mathlib.MeasureTheory.Integral.DominatedConvergence
@@ -23,7 +25,7 @@ import Mathlib.MeasureTheory.Integral.DominatedConvergence
 
 This module formalizes the finite-dimensional impulsive Lyapunov-Krasovskii functional
 $U(\xi, \tau) = V_1(\tilde{z}) + V_2(\xi, \tau) + V_3(\xi, \tau)$ of Appendix A
-(`\label{ap:coupled-system-proof}`) in Gootzen and Chong (2026) (`arXiv:2604.23217v1`) for
+(`main-v1.tex:615-914`) in Gootzen and Chong (2026) (`arXiv:2604.23217v1`) for
 general finite index types `(ι, μ)`:
 
 - **Quadratic form calculus**: `Papers.«arxiv-2604.23217».quadForm`,
@@ -50,13 +52,13 @@ general finite index types `(ι, μ)`:
 
 ## Source correspondence
 
-- `main-v1.tex`, Appendix A (`\label{eq:candidate-lyap-U}`–`\label{eq:V2dot}`).
-- Proves the `Q₂` bound directly from `\eqref{eq:Q2}` via `quadForm_q2Mat_le` and handles `V₂`
+- `main-v1.tex`, Appendix A (Eqs. `(22)`–`(34)`).
+- Proves the `Q₂` bound directly from Eq. `(26)` via `quadForm_q2Mat_le` and handles `V₂`
   via the `(1 - ε)`-split integral inequality (`integral_trick_V2_le` and
   `exists_eps_kappa_convex_neg_combined`) without invoking the global `U(ξ, τ) ≤ ā_U |ξ|²` bound.
 -/
 
-@[expose] public section
+public section
 
 open Filter Matrix MeasureTheory Set WithLp
 open scoped Matrix.Norms.L2Operator InnerProductSpace RealInnerProductSpace Topology
@@ -70,7 +72,7 @@ section QuadraticForms
 variable {ι : Type*} [Fintype ι]
 
 /-- Real quadratic form `vᵀ M v` on `EuclideanSpace ℝ ι`. -/
-def quadForm (M : Matrix ι ι ℝ) (v : EuclideanSpace ℝ ι) : ℝ :=
+@[expose] def quadForm (M : Matrix ι ι ℝ) (v : EuclideanSpace ℝ ι) : ℝ :=
   ofLp v ⬝ᵥ (M *ᵥ ofLp v)
 
 lemma quadForm_def (M : Matrix ι ι ℝ) (v : EuclideanSpace ℝ ι) :
@@ -139,7 +141,7 @@ end QuadraticForms
 section AugmentedQuadratic
 
 /-- Six-block stacked vector `X = (z, e, ec, ekc, bd, bw)` in `EuclideanSpace ℝ (Fin 6 × ι)`. -/
-def augVec {ι : Type*} (z e ec ekc bd bw : EuclideanSpace ℝ ι) :
+@[expose] def augVec {ι : Type*} (z e ec ekc bd bw : EuclideanSpace ℝ ι) :
     EuclideanSpace ℝ (Fin 6 × ι) :=
   toLp 2 fun (a, i) ↦ match a with
     | 0 => z i
@@ -266,9 +268,10 @@ private lemma diag_cross_le [DecidableEq ι] {u ε : ι → ℝ}
     mul_nonneg (mul_nonneg (hu i) (hε i)) (sq_nonneg _)
   linarith [hsq]
 
-/-- Bound `\eqref{eq:V1dot}`: evaluates `Xᵀ Q₂ X` at `ec = E C z`, `ekc = E K CStar e` and uses
-componentwise sector monotonicity and Young's inequality to eliminate cross terms in `e` and
-bound the `δ = z - e` term by `‖U * EBar‖ * ‖K * CStar‖² * ‖z - e‖²`. -/
+/-- Bound Eq. `(30)` (`main-v1.tex:746`): evaluates `Xᵀ Q₂ X` at `ec = E C z`,
+`ekc = E K CStar e` and uses componentwise sector monotonicity and Young's inequality to
+eliminate cross terms in `e` and bound the `δ = z - e` term by
+`‖U * EBar‖ * ‖K * CStar‖² * ‖z - e‖²`. -/
 theorem quadForm_q2Mat_le [DecidableEq ι] {C : Matrix ι ι ℝ} {CStar : Matrix μ ι ℝ}
     {K : Matrix ι μ ℝ} {u ζ ε : ι → ℝ} {ν μd μw : ℝ}
     (hu : ∀ i, 0 < u i) (hζ : ∀ i, 0 < ζ i) (hε : ∀ i, 0 ≤ ε i ∧ ε i ≤ ζ i)
@@ -541,7 +544,7 @@ theorem quadForm_q7Mat {A B P3 : Matrix ι ι ℝ} {CStar : Matrix μ ι ℝ}
   ring
 
 omit [Fintype μ] in
-/-- Perturbed integral trick (`\eqref{eq:integral-trick}` with `(1 - ε)` splitting):
+/-- Perturbed integral trick (Eq. `(33)`, `main-v1.tex:767`, with `(1 - ε)` splitting):
 `0 ≤ (1 - ε) ∫_{a}^{s} z'(r)ᵀ P₂ z'(r) dr + Xᵀ Q₅(N) X + ((s - a) / (1 - ε)) Xᵀ Q₄(P₂, N) X`. -/
 theorem integral_trick_V2_le [DecidableEq ι] {P2 : Matrix ι ι ℝ} (hP2 : P2.PosDef)
     (N : Fin 6 → Matrix ι ι ℝ) {ε a s : ℝ} (hε : ε ∈ Ioo (0 : ℝ) 1) (has : a ≤ s)

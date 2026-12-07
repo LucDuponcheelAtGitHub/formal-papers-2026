@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Milan Korda, "Lyapunov stability of
-   polynomial vector fields is undecidable", arXiv:2609.22058 (v1),
+   polynomial vector fields is undecidable", arXiv:2609.22058 (v2),
    https://arxiv.org/abs/2609.22058. Original paper copyright (c) 2026 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -35,7 +35,7 @@ import Mathlib.MeasureTheory.Integral.IntervalIntegral.FundThmCalculus
 # Removing All Nonzero Equilibria by Rotating Frame
 
 Formalization of Section 7 ("Removing all nonzero equilibria") of Milan Korda, *"Lyapunov stability
-of polynomial vector fields is undecidable"* (`arXiv:2609.22058v1`), in Lean with standard
+of polynomial vector fields is undecidable"* (`arXiv:2609.22058v2`), in Lean with standard
 axioms.
 
 ## Main declarations
@@ -56,7 +56,7 @@ axioms.
 
 ## Source correspondence
 
-- `arnold_arxiv_v2.tex` (`arXiv:2609.22058v1`), Section 7:
+- `arnold_arxiv_v2.tex` (`arXiv:2609.22058v2`), Section 7:
   - `N_1 = 2 \lceil N_0 / 2 \rceil + 2`: `evenDim`, `uniqueEqDim`, `uniqueEqDim_eq_of_even`,
     `uniqueEqDim_eq_of_odd`.
   - Construction of `F_e` and `J, A, S`: `extendEvenPoly`, `rotJ`, `rotA`, `rotATranspose`,

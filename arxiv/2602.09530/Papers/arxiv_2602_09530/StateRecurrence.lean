@@ -18,7 +18,7 @@ public import Papers.arxiv_2602_09530.Defs
 # State-Transition Recurrences, Polynomial Bases, and Invariance Properties
 
 This module establishes the algebraic theory of the three-block state-transition parameterization
-in `AutoSpec` (`arXiv:2602.09530v1`, Section 3, Section 4.3, Appendix A.1, and Appendix G):
+in `AutoSpec` (`arXiv:2602.09530v2`, Section 3, Section 4.3, Appendix A.1, and Appendix G):
 
 1. **Block extraction and polynomial evaluation equivalence**:
    component recurrences for `(polyStateA, polyStateB, polyStateC)` and `(blockStateA, blockStateB,

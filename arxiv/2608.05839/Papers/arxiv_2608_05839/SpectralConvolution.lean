@@ -19,12 +19,12 @@ import TauCeti.Analysis.Fourier.Monomial
 /-!
 # Spectral Convolutional Layers, ReLU Band-Limit Failure, and Conversion Formulas
 
-Formalization of Subsection 3.1.2 (`\eqref{aa_eq:spectralConvolution}`–`\eqref{aa_eq:fnoconvlayer}`)
-and the spectral-spatial conversion / identity obstruction results of Subsection 3.1.3
-(`\label{aa_cor:conversion}` and lines 416–420) of Auras, Burger, Kabri, Moeller, and
-Schopf-Kuester (`arXiv:2608.05839v1`):
+Formalization of Subsection 3.1.2 (Eqs. (12)–(13), `aa_eq:spectralConvolution` and
+`aa_eq:fnoconvlayer`) and the spectral-spatial conversion / identity obstruction results of
+Subsection 3.1.3 (Corollary 4, `aa_cor:conversion`, and lines 416–420) of Auras, Burger, Kabri,
+Moeller, and Schopf-Kuester (`arXiv:2608.05839v1`):
 
-1. **Spectral convolutional layer (`\eqref{aa_eq:spectralConvolution}`)**: `spectralConv` with
+1. **Spectral convolutional layer (Eq. (12), `aa_eq:spectralConvolution`)**: `spectralConv` with
    periodicity (`spectralConv_periodic`), linearity, and excess-mode truncation for `m > n`
    (`spectralConv_eq_spectralConv_min`).
 2. **Exact trigonometric-polynomial convolution**:
@@ -33,7 +33,7 @@ Schopf-Kuester (`arXiv:2608.05839v1`):
    `trigInterp_spectralConv_equivariant`, and an explicit `m = 1, n = 2` counterexample
    refuting the literal misprint `\mathcal{F}^{-1}(\hat{\kappa} \mathrm{\hat{\ast}} u^n)`
    at `main.tex` line 366.
-3. **Multi-channel spectral convolutional blocks (`\eqref{aa_eq:fnoconvlayer}`) and ReLU
+3. **Multi-channel spectral convolutional blocks (Eq. (13), `aa_eq:fnoconvlayer`) and ReLU
    band-limit failure**: `multiChannelSpectralConv`, `spectralConvBlock`,
    `spectralConvBlockReal`, non-differentiability of `NeuralNetwork.relu ∘ cos` at `(1/4, 0)`
    (showing `NeuralNetwork.relu` does not preserve trigonometric polynomials), and failure of
@@ -47,12 +47,12 @@ Schopf-Kuester (`arXiv:2608.05839v1`):
 
 ## Formalization Notes
 
-* In Corollary `\label{aa_cor:exacttrigoconv}` (`main.tex` line 366), the display formula writes
+* In Corollary 3 (`aa_cor:exacttrigoconv`, `main.tex` line 366), the display formula writes
   $(\kappa * u)^n = \mathcal{F}^{-1}(\hat{\kappa} \mathrm{\hat{\ast}} u^n)$ with a redundant
   outer $\mathcal{F}^{-1}$ even though $\hat{\kappa} \mathrm{\hat{\ast}} u^n$ already applies
-  $\mathcal{F}^{-1}$ in `\eqref{aa_eq:spectralConvolution}`; for $m = 1, n = 2$ and constant
+  $\mathcal{F}^{-1}$ in Eq. (12) (`aa_eq:spectralConvolution`); for $m = 1, n = 2$ and constant
   polynomials $1$, the misprinted right-hand side evaluates to $4 \neq 1$.
-* In Corollary `\label{aa_cor:conversion}` (`main.tex` line 396), the zero-padding definition
+* In Corollary 4 (`aa_cor:conversion`, `main.tex` line 396), the zero-padding definition
   for $\hat{\kappa}^n$ writes $\hat{\kappa}_k^n := \hat{\kappa}_k$ for $k \in [n]^2 \setminus
   [m]^2$ instead of $0$; for $m = 1, n = 2$ and $\hat{\kappa} \equiv 1$, omitting the
   zero-padding outside $[m]^2$ yields $0 \neq 1/4$ at $j = (-1, 0)$.
@@ -66,11 +66,11 @@ open scoped BigOperators Real
 
 namespace Papers.arxiv_2608_05839
 
-/-! ### 1. Spectral Convolutional Layer (`\eqref{aa_eq:spectralConvolution}`) -/
+/-! ### 1. Spectral Convolutional Layer (Eq. (12), `aa_eq:spectralConvolution`) -/
 
 section SpectralConvolution
 
-/-- Spectral convolutional layer (`\eqref{aa_eq:spectralConvolution}`): for a spectral kernel
+/-- Spectral convolutional layer (Eq. (12), `aa_eq:spectralConvolution`): for a spectral kernel
 `κHat` on `[m]^2` and an input `u` on `[n]^2`, zero-pads `κHat` outside `[m]^2`, multiplies
 pointwise against `dft2D n u` on `[n]^2`, and applies `idft2D n`. -/
 noncomputable def spectralConv (m n : ℕ) (κHat u : (ℤ × ℤ) → ℂ) (j : ℤ × ℤ) : ℂ :=
@@ -183,7 +183,7 @@ theorem spectralConv_sampleTorusGrid_trigPoly2D {m n : ℕ} (hmn : m ≤ n) (hn 
   · intro k _ hkm
     rw [zeroPadGrid_of_notMem m κHat hkm]; simp
 
-/-- Repaired Corollary `\label{aa_cor:exacttrigoconv}` (grid-point form): for `m ≤ n`, `0 < n`,
+/-- Repaired Corollary 3 (`aa_cor:exacttrigoconv`, grid-point form): for `m ≤ n`, `0 < n`,
 and trigonometric polynomials `κ = trigPoly2D m κHat`, `u = trigPoly2D m uHat`, sampling the
 continuous torus convolution `torusConv κ u` on the resolution-`n` grid equals
 `spectralConv m n κHat (sampleTorusGrid u n)`. -/
@@ -249,11 +249,11 @@ theorem exacttrigoconv_misprint_counterexample :
 
 end ExactTrigConv
 
-/-! ### 3. Multi-Channel Spectral Blocks (`\eqref{aa_eq:fnoconvlayer}`) & ReLU Failure -/
+/-! ### 3. Multi-Channel Spectral Blocks (Eq. (13), `aa_eq:fnoconvlayer`) & ReLU Failure -/
 
 section MultiChannelAndReLU
 
-/-- Multi-channel spectral convolutional layer (`\eqref{aa_eq:fnoconvlayer}`):
+/-- Multi-channel spectral convolutional layer (Eq. (13), `aa_eq:fnoconvlayer`):
 `((κHat \hat{*} u)_c)_j = ∑ d : Fin cIn, spectralConv m n (κHat c d) (u d) j`. -/
 noncomputable def multiChannelSpectralConv {cOut cIn : ℕ} (m n : ℕ)
     (κHat : Fin cOut → Fin cIn → (ℤ × ℤ) → ℂ) (u : Fin cIn → (ℤ × ℤ) → ℂ) :
@@ -317,7 +317,7 @@ theorem multiChannelSpectralConv_smul_right {cOut cIn : ℕ} (m n : ℕ) (r : �
     Finset.smul_sum]
 
 /-- Multi-channel spectral convolutional block
-`S_{\hat{\kappa}}(u) = \sigma(\hat{\kappa} \hat{*} u)` (`\eqref{aa_eq:fnoconvlayer}`) with
+`S_{\hat{\kappa}}(u) = \sigma(\hat{\kappa} \hat{*} u)` (Eq. (13), `aa_eq:fnoconvlayer`) with
 complex activation `σ : ℂ → ℂ`. -/
 noncomputable def spectralConvBlock {cOut cIn : ℕ} (m n : ℕ) (σ : ℂ → ℂ)
     (κHat : Fin cOut → Fin cIn → (ℤ × ℤ) → ℂ) (u : Fin cIn → (ℤ × ℤ) → ℂ) :
@@ -346,7 +346,7 @@ theorem spectralConvBlock_periodic {cOut cIn : ℕ} {m n : ℕ} (hn : n ≠ 0) (
     spectralConvBlock m n id κHat u = multiChannelSpectralConv m n κHat u := by rfl
 
 /-- Multi-channel spectral convolutional block with real activation `σ : ℝ → ℝ` applied to the
-real part of the spectral convolution (`\eqref{aa_eq:fnoconvlayer}`, line 370). -/
+real part of the spectral convolution (Eq. (13), `aa_eq:fnoconvlayer`, line 370). -/
 noncomputable def spectralConvBlockReal {cOut cIn : ℕ} (m n : ℕ) (σ : ℝ → ℝ)
     (κHat : Fin cOut → Fin cIn → (ℤ × ℤ) → ℂ) (u : Fin cIn → (ℤ × ℤ) → ℂ) :
     Fin cOut → (ℤ × ℤ) → ℝ :=
@@ -776,7 +776,7 @@ theorem discConvCirc_eq_discConvCirc_zeroPadGrid {R : Type*} [NonUnitalNonAssocS
   · exact Finset.sum_congr rfl fun j hj ↦ by rw [zeroPadGrid_of_mem m κ hj]
   · intro j _ hjm; rw [zeroPadGrid_of_notMem m κ hjm, zero_mul]
 
-/-- Corollary `\label{aa_cor:conversion}`, Part 1 (spatial-to-spectral conversion):
+/-- Corollary 4 (`aa_cor:conversion`), Part 1 (spatial-to-spectral conversion):
 for `m ≤ n`, `discConvCirc m n κ u = n^2 • spectralConv n n (dft2D n (zeroPadGrid m κ)) u`. -/
 theorem discConvCirc_eq_spectralConv_dft2D {m n : ℕ} (hmn : m ≤ n) [NeZero n]
     (κ u : (ℤ × ℤ) → ℂ) :
@@ -793,7 +793,7 @@ theorem discConvCirc_eq_spectralConv_dft2D {m n : ℕ} (hmn : m ≤ n) [NeZero n
     exact Finset.sum_congr rfl fun k hk ↦ by rw [zeroPadGrid_of_mem n _ hk]
   rw [hspec, ← hj]
 
-/-- Corollary `\label{aa_cor:conversion}`, Part 2 (spectral-to-spatial conversion): unconditionally
+/-- Corollary 4 (`aa_cor:conversion`), Part 2 (spectral-to-spatial conversion): unconditionally
 for all `m n : ℕ` with `[NeZero n]`,
 `spectralConv m n κHat u = (1 / n^2) • discConvCirc n n (idft2D n (zeroPadGrid m κHat)) u`. -/
 theorem spectralConv_eq_discConvCirc_idft2D (m n : ℕ) [NeZero n]

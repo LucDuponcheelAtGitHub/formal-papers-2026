@@ -18,6 +18,7 @@ import Mathlib.Probability.BorelCantelli
 import Mathlib.Probability.ConditionalExpectation
 import Mathlib.Probability.Independence.InfinitePi
 import Mathlib.Topology.Algebra.InfiniteSum.ENNReal
+import Papers.arxiv_2601_17175.StoppedExpectation
 
 /-!
 # Section 4 Examples and Theorem 4.1 Counterexample

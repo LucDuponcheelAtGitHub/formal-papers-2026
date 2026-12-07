@@ -1,5 +1,7 @@
 # Intrinsic Decentralized Stochastic Riemannian Optimization on Manifolds with Bounded Sectional Curvature (`arXiv:2603.17096v1`)
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of the Decentralized Riemannian Diffusion (DRD) algorithm with diminishing step sizes and its non-asymptotic consensus and global optimality convergence rates on complete Riemannian manifolds with bounded sectional curvature, following Duc Toan Nguyen and César A. Uribe (`arXiv:2603.17096v1`).
 
 ## Source & Attribution

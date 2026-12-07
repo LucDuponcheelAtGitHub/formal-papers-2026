@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Ben Gripaios, "Millicharged particles and
-   the degree-3 Prouhet-Tarry-Escott problem", arXiv:2610.26092 (v1),
+   the degree-3 Prouhet-Tarry-Escott problem", arXiv:2610.26092 (v2),
    https://arxiv.org/abs/2610.26092. Original paper copyright (c) 2026 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -34,7 +34,7 @@ import TauCeti.RingTheory.MvPolynomial.Homogeneous
 This module formalizes Section 3, the point-stratum classification from Sections 1–2, and the
 cone-base cubic varieties $V(\sum v_i, \sum v_i^3)$ (`m = 4` Clebsch three-line union and
 `m ≥ 5` rational parameterization of `[Allanach:2019gwp]`) of Ben Gripaios, *Millicharged
-particles and the degree-3 Prouhet-Tarry-Escott problem* (`arXiv:2610.26092v1`), under standard
+particles and the degree-3 Prouhet-Tarry-Escott problem* (`arXiv:2610.26092v2`), under standard
 Lean axioms. Euclidean and projective Zariski density of rational points (Footnote 5 and line 277)
 are formalized in `Papers.«arxiv-2610.26092».Density`.
 
@@ -57,7 +57,7 @@ are formalized in `Papers.«arxiv-2610.26092».Density`.
 
 ## Source correspondence
 
-* `millicharge.tex` (`arXiv:2610.26092v1`), Footnote 5
+* `millicharge.tex` (`arXiv:2610.26092v2`), Footnote 5
   (line 246), lines 275–277, lines 298–302, lines 318–323, and Section 3 (lines 325–345).
 
 ## Formalization notes

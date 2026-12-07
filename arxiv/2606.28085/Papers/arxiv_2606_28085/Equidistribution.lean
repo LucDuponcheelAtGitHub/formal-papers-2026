@@ -2,8 +2,8 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Anwesh Ray, Mishty Ray, "Average
-   divisibility in character tables of $\mathrm{GL}_2(\mathbb{F}_q)$", arXiv:2606.28085 (v3),
-   https://arxiv.org/abs/2606.28085v3. Original paper copyright (c) 2026 the author(s), licensed
+   divisibility in character tables of $\mathrm{GL}_2(\mathbb{F}_q)$", arXiv:2606.28085 (v1),
+   https://arxiv.org/abs/2606.28085v1. Original paper copyright (c) 2026 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
    statements and proofs translated and formalized in Lean 4; no endorsement by the original
@@ -57,7 +57,7 @@ character values in $[0, 2\pi]$ as $q \to \infty$ over odd prime powers.
 ## Source correspondence
 
 * Section 1, Theorem 1.2 (`\label{thm:argument-equidistribution}`,
-  `v3.tex`, lines 270–292, `arXiv:2606.28085v3`):
+  `v3.tex`, lines 270–292, `arXiv:2606.28085v1`):
   `tendsto_pArg_Icc`, `tendsto_pArg_Ico`.
 * Section 5, Proposition 5.1 (`\label{prop:weyl-criterion}`, lines 1309–1402):
   `weyl_criterion_oddPrimePow`, `weyl_criterion_oddPrimePow_Ico`.

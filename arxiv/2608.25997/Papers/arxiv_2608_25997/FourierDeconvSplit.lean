@@ -16,12 +16,11 @@ import Mathlib.Analysis.Fourier.FourierTransformDeriv
 import Mathlib.MeasureTheory.Integral.IntegralEqImproper
 
 /-!
-# Frequency-Split Deconvolution Decomposition (`prop:freq-split`)
+# Frequency-Split Deconvolution Decomposition (Proposition 4.1)
 
 Formalizes the unit-rescaled Fourier multipliers, integrability of the frequency-split kernels
-`k₁`, `k₂`, `K₂`, and the frequency-split decomposition identity (`\label{prop:freq-split}`,
-`\label{eq:FGKh-decomp}`, `\label{eq:FG-diff-decomp}`) from Section 4 and Appendix B of
-`arXiv:2608.25997`.
+`k₁`, `k₂`, `K₂`, and the frequency-split decomposition identity (Proposition 4.1, Eq. (6),
+Eq. (7)) from Section 4 and Appendix B of `arXiv:2608.25997`.
 -/
 
 public section
@@ -256,7 +255,8 @@ theorem hasCompactSupport_ψUnit (d : AdmissibleDeconvKernel) {η : ℝ} (hη : 
 /-- Rescaling identity relating `w1` to `w1Unit`. -/
 theorem w1_eq_w1Unit (d : AdmissibleDeconvKernel) (h : ℝ) {b : ℝ} (hb : b ≠ 0) :
     w1 d h b = fun t ↦ w1Unit d (h / b) (b * t) := by
-  ext t; simp only [w1_def, w1Unit]; rw [← mul_assoc, div_mul_cancel₀ _ hb, mul_pow]
+  ext t
+  rw [w1_def d h b t, w1Unit_def d (h / b) (b * t), ← mul_assoc, div_mul_cancel₀ _ hb, mul_pow]
 
 private lemma w2_eq_w2Unit (d : AdmissibleDeconvKernel) (h : ℝ) {b : ℝ} (hb : b ≠ 0) :
     w2 d h b = fun t ↦ w2Unit d (h / b) (b * t) := by
@@ -499,7 +499,7 @@ theorem freq_split_kernel_identity (d : AdmissibleDeconvKernel) {h b : ℝ}
     fun y : ℝ ↦ ((laplaceKernel b (v - y) * (k1 d h b y + k2 d h b y) : ℝ) : ℂ) from
     funext fun _ ↦ by push_cast; rfl, hof, Complex.ofReal_re]
 
-/-- Frequency-split decomposition (`\label{prop:freq-split}`, `\label{eq:FGKh-decomp}`):
+/-- Frequency-split decomposition (Proposition 4.1, Eq. (6)):
 `∫ y, G(x - y) * k_h(y) = ∫ y, M_g(x - y) * k_{1,h,b}(y) + ∫ y, m_g(x - y) * K_{2,h,b}(y)`. -/
 theorem freq_split_decomp (d : AdmissibleDeconvKernel) {a b h : ℝ}
     (hb : 0 < b) (hh : 0 < h) (g : MeasureTheory.WassersteinIcc 1 (-a) a) (x : ℝ) :
@@ -641,7 +641,7 @@ theorem freq_split_decomp (d : AdmissibleDeconvKernel) {a b h : ℝ}
           (∫ y : ℝ, mixtureDensity b g (x - y) * K2 d h b y) := by rw [hT1, hT2]
 
 /-- Frequency-split difference decomposition
-(`\label{prop:freq-split}`, `\label{eq:FG-diff-decomp}`):
+(Proposition 4.1, Eq. (7)):
 `G(x) - G₀(x) = B_{g,h}(x) - B_{g₀,h}(x) + ((M_g - M_{g₀}) ∗ k_{1,h,b})(x) +`
 `((m_g - m_{g₀}) ∗ K_{2,h,b})(x)`. -/
 theorem freq_split_diff_decomp (d : AdmissibleDeconvKernel) {a b h : ℝ}

@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Yuki Nishimura, "Closure Semantics for Weak
    Modal Logics: Completeness and Representations", arXiv:2610.01433,
-   https://arxiv.org/abs/2610.01433v1. Original paper copyright (c) 2026 the author(s), licensed
+   https://arxiv.org/abs/2610.01433v2. Original paper copyright (c) 2026 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
    statements and proofs translated and formalized in Lean 4; no endorsement by the original
@@ -22,7 +22,7 @@ This module formalizes the subformula-bounded closure characterization of $\math
 its finite-stage stabilization, the executable finite-countermodel search algorithm, decidability,
 and primitive recursiveness of $L_\Lambda$ for $\Lambda \subseteq \{\mathsf{M, C, N, K}\}$ from
 Subsection 3.1 (`main.tex:472-503`) of Yuki Nishimura, *Closure Semantics for Weak Modal Logics:
-Completeness and Representations* (`arXiv:2610.01433v1`), under standard Lean axioms.
+Completeness and Representations* (`arXiv:2610.01433v2`), under standard Lean axioms.
 
 ## Main declarations
 

@@ -1,7 +1,7 @@
 module
 /- Source paper attribution (adapted work):
 Adapted (AI-generated Lean 4 formalization) from: Akihiro Munemasa and Guillermo Núñez Ponasso,
-"The Minimal Absolute Value of Sums of Fifth Roots of Unity", arXiv:2607.00825 (v1),
+"The Minimal Absolute Value of Sums of Fifth Roots of Unity", arXiv:2607.00825 (v2),
 https://arxiv.org/abs/2607.00825. Original paper copyright (c) 2026 the authors, licensed under
 CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see Section
 5 of https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical statements
@@ -17,7 +17,7 @@ import Papers.arxiv_2607_00825.Ostrowski
 
 This module formalizes the analytic and Diophantine arguments from Section 4 of Akihiro Munemasa
 and Guillermo Núñez Ponasso, *The Minimal Absolute Value of Sums of Fifth Roots of Unity*
-(`arXiv:2607.00825v1`), establishing the upper bound, reduction to reduced fifth-root sums, and
+(`arXiv:2607.00825v2`), establishing the upper bound, reduction to reduced fifth-root sums, and
 asymptotic lower bound and extremal characterization for weights `n = 5 * k`:
 
 1. **Fibonacci witness sums and general upper bound**: defines `fibFiveWitnessSum`
@@ -60,7 +60,7 @@ asymptotic lower bound and extremal characterization for weights `n = 5 * k`:
 
 ## Source correspondence
 
-* `arXiv:2607.00825v1`, Section 4 (, lines 642–886):
+* `arXiv:2607.00825v2`, Section 4 (, lines 642–886):
   *  (lines 647–680): `fibFiveWitnessSum`, `fibFiveWitnessSum_def`,
     `fibFiveWitnessSum_mem_reducedFifthSums`, `norm_sq_fibFiveWitnessSum`,
     `minRootSumNorm_five_mul_five_sq_le`.

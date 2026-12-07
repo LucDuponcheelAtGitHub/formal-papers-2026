@@ -1,5 +1,7 @@
 # Learning Nearest-Neighbor Maps from Adaptive Queries (`arXiv:2608.07352`)
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of Hadley Black and Geelon So, *"Learning Nearest-Neighbor Maps from Adaptive Queries"* (`arXiv:2608.07352`, August 8, 2026).
 
 All declarations live in `namespace Papers.arxiv_2608_07352` and are proved unconditionally under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`), with zero `sorry`s and zero external megatheorem axioms.

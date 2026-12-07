@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Jonathan Meddaugh, Elyssa Stephens,
-   "Shadowing and inverse shadowing in spaces retractable onto graphs", arXiv:2608.28845 (v1),
+   "Shadowing and inverse shadowing in spaces retractable onto graphs", arXiv:2608.28845 (v2),
    https://arxiv.org/abs/2608.28845. Original paper copyright (c) 2026 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -41,7 +41,7 @@ perturbations exist densely.
 ## Source correspondence
 
 - Compiled source: `Genericity_of_Shadowing_2-UpdatedforArxive.tex`
-  (`arXiv:2608.28845v1`, Section 3):
+  (`arXiv:2608.28845v2`, Section 3):
   - Itinerary realization and open-ball inclusions for shadowing and $\mathcal{T}_S$-inverse
     shadowing: `Papers.arxiv_2608_28845.exists_mem_itinerary_of_perturbation`,
     `Papers.arxiv_2608_28845.shadowingWithSet_ball_subset`,

@@ -21,11 +21,11 @@ import Mathlib.Analysis.SpecialFunctions.Complex.Arg
 /-!
 # Parameter/Phase-Space Symmetries, Canonical Wedges, and Normal-Form Degeneracies
 
-Formalization under standard Lean axioms of Section 2.1 (`\label{sec:scaling}`, lines 174–196)
+Formalization under standard Lean axioms of Section 2.1 (lines 174–196)
 and Section 2.2 (lines 198–228) of `arXiv:2605.03557v1` (`main-new.tex` in
 `arXiv:2605.03557`):
 
-1. **Isotropic rescaling (`\eqref{eq:params}`, lines 177–187)**: `vectorField_rescale`, polar
+1. **Isotropic rescaling (Eq. (7), lines 177–187)**: `vectorField_rescale`, polar
    representation `polar_param_representation`, constant-radius normalization
    `exists_rescale_norm_sq_eq`, trajectory/global-solution equivalences, and scaling of
    `IsEquilibrium`, `jacobian`, `lambdaTr0`, and `muParam`.
@@ -38,10 +38,10 @@ and Section 2.2 (lines 198–228) of `arXiv:2605.03557v1` (`main-new.tex` in
 4. **Canonical parameter wedges (line 195)**: `kleinOrbit`, `paramSymmetryOrbit`, non-strict
    mutualistic/mixed reductions, and `|α| ≠ |β|` characterizations of strict wedges.
 5. **Degeneracies of the normal form (Section 2.2, lines 198–228)**: skew-product decoupling at
-   `α * β = 0`; reversing symmetry `\eqref{eq:reversing}` (`β = -α`, `gam = 0`) via
+   `α * β = 0`; reversing symmetry Eq. (8) (`β = -α`, `gam = 0`) via
    `antiDiagReflect` with resonant saddles, off-line attractor/repellor pairs, neutrally stable
    periodic orbits, and local `C¹` 1-parameter families; diagonal swap symmetry
-   `\eqref{eq:xysymm}` (`β = α`, `gam = 0`) with flow-invariant `x = y` and
+   Eq. (9) (`β = α`, `gam = 0`) with flow-invariant `x = y` and
    `scalarSaddleNodeField` reduction; and cubic symmetry persistence vs. quartic breaking by
    `(x ^ 4, 0)`.
 
@@ -83,9 +83,9 @@ and Section 2.2 (lines 198–228) of `arXiv:2605.03557v1` (`main-new.tex` in
 
 ## Source correspondence
 
-- Section 2.1 (`\label{sec:scaling}`, `\eqref{eq:params}`, `main-new.tex`, lines 174–196):
+- Section 2.1 (Eq. (7), `main-new.tex`, lines 174–196):
   isotropic rescaling, discrete symmetries, stability/criticality reversal, and canonical wedges.
-- Section 2.2 (`\eqref{eq:reversing}`, `\eqref{eq:xysymm}`, `main-new.tex`, lines 198–228):
+- Section 2.2 (Eq. (8), Eq. (9), `main-new.tex`, lines 198–228):
   skew-product decoupling, anti-diagonal reversing symmetry, diagonal swap symmetry, and cubic
   persistence vs. quartic symmetry breaking.
 
@@ -210,21 +210,20 @@ theorem jacobian_rescale_det (ρ α β x y : ℝ) :
     (jacobian (ρ * α) (ρ * β) (ρ * x) (ρ * y)).det = ρ ^ 2 * (jacobian α β x y).det := by
   simp only [jacobian_det]; ring
 
-/-- Quadratic scaling of `lambdaTr0` under `(gam, α, β) ↦ (ρ ^ 2 * gam, ρ * α, ρ * β)`. -/
-theorem lambdaTr0_rescale (ρ gam α β : ℝ) :
+/-- Quadratic scaling of `lambdaTr0` under nonzero rescaling
+`(gam, α, β) ↦ (ρ ^ 2 * gam, ρ * α, ρ * β)` when `α + β ≠ 0`. -/
+theorem lambdaTr0_rescale {ρ : ℝ} (hρ : ρ ≠ 0) (gam : ℝ) {α β : ℝ} (hab : α + β ≠ 0) :
     lambdaTr0 (ρ ^ 2 * gam) (ρ * α) (ρ * β) = ρ ^ 2 * lambdaTr0 gam α β := by
-  by_cases hρ : ρ = 0
-  · simp [hρ, lambdaTr0_def]
-  · rw [lambdaTr0_def, lambdaTr0_def]
-    have hnum : (ρ ^ 2 * gam) * (ρ ^ 2 * gam + (ρ * α) ^ 2 - (ρ * β) ^ 2) =
-        ρ ^ 2 * (ρ ^ 2 * (gam * (gam + α ^ 2 - β ^ 2))) := by ring
-    have hden : (ρ * α + ρ * β) ^ 2 = ρ ^ 2 * (α + β) ^ 2 := by ring
-    rw [hnum, hden, mul_div_mul_left _ _ (pow_ne_zero 2 hρ), mul_div_assoc]
+  rw [lambdaTr0_def, lambdaTr0_def]
+  have hden : (ρ * α + ρ * β) ^ 2 = ρ ^ 2 * (α + β) ^ 2 := by ring
+  rw [hden]
+  field_simp [hρ, hab]
 
-/-- Quadratic scaling of `muParam` under isotropic parameter rescaling. -/
-theorem muParam_rescale (ρ α β lam gam : ℝ) :
+/-- Quadratic scaling of `muParam` under nonzero isotropic parameter rescaling when
+`α + β ≠ 0`. -/
+theorem muParam_rescale {ρ : ℝ} (hρ : ρ ≠ 0) {α β : ℝ} (hab : α + β ≠ 0) (lam gam : ℝ) :
     muParam (ρ * α) (ρ * β) (ρ ^ 2 * lam) (ρ ^ 2 * gam) = ρ ^ 2 * muParam α β lam gam := by
-  rw [muParam_def, muParam_def, lambdaTr0_rescale]; ring
+  rw [muParam_def, muParam_def, lambdaTr0_rescale hρ gam hab]; ring
 
 end Rescaling
 
@@ -539,7 +538,7 @@ theorem paramSymmetryOrbit_def (α β : ℝ) :
     paramSymmetryOrbit α β = {q | ∃ ρ > (0 : ℝ), ∃ p ∈ kleinOrbit α β, q = ρ • p} := by rfl
 
 /-- Membership characterization for `paramSymmetryOrbit`. -/
-@[simp, grind =] theorem mem_paramSymmetryOrbit_iff {α β : ℝ} {q : ℝ × ℝ} :
+@[grind =] theorem mem_paramSymmetryOrbit_iff {α β : ℝ} {q : ℝ × ℝ} :
     q ∈ paramSymmetryOrbit α β ↔ ∃ ρ > (0 : ℝ), ∃ p ∈ kleinOrbit α β, q = ρ • p := by rfl
 
 private lemma kleinOrbit_subset (α β : ℝ) : kleinOrbit α β ⊆ paramSymmetryOrbit α β :=

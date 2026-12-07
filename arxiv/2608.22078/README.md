@@ -1,5 +1,7 @@
 # Positive Logarithmic Hausdorff Measures of Exceptional Sets for the $p$-adic and $t$-adic Littlewood Conjectures
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of `arXiv:2608.22078v1` by Dzmitry Badziahin, Volodymyr Pavlenkov, and
 Evgeniy Zorin.
 

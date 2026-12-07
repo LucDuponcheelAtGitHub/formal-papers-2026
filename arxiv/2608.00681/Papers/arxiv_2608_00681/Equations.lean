@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Colin Rogers, Sandra Carillo,
    "Ermakov-Painleve' II Symmetry Reduction of a Class of Moving Boundary Problems for a
-   Reciprocal Extended mKdV Equation", arXiv:2608.00681 (v1), https://arxiv.org/abs/2608.00681.
+   Reciprocal Extended mKdV Equation", arXiv:2608.00681 (v2), https://arxiv.org/abs/2608.00681.
    Original paper copyright (c) 2026 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -44,7 +44,7 @@ Ermakov–Painlevé II ordinary differential equations.
 
 ## Source correspondence
 
-* `Colin-San-22ago.tex` (`arXiv:2608.00681v1`, Section 2):
+* `Colin-San-22ago.tex` (`arXiv:2608.00681v2`, Section 2):
   * Equation `(2.1)`–`(2.2)`: `sourceTerm`, `IsReciprocalExtendedMKdVSolOn`.
   * Equation `(2.6)`: `IsExtendedMKdVSolOn`, `IsSpecializedExtendedMKdVSolOn`.
   * Equation `(2.9)`: `IsErmakovPainleveIIProfileOn`,

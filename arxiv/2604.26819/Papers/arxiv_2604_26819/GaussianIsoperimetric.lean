@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted from: Yihan Zhang, "Sharp One-Dimensional Sub-Gaussian Comparison in Convex Order",
-   arXiv:2604.26819 (v1), https://arxiv.org/abs/2604.26819. Copyright (c) 2026 Yihan Zhang,
+   arXiv:2604.26819 (v2), https://arxiv.org/abs/2604.26819. Copyright (c) 2026 Yihan Zhang,
    licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/,
    https://creativecommons.org/licenses/by/4.0/legalcode), provided without warranties (CC BY 4.0
    Section 5). Modifications: AI-generated Lean 4 formalization adapted from the source preprint;
@@ -20,7 +20,7 @@ import TauCeti.Analysis.SpecialFunctions.Artanh
 This module formalizes the Gaussian isoperimetric preliminaries, the sharp elementary lower bound
 on the standard Gaussian isoperimetric profile, and the complete hyperbolic-error-function
 calculus of Appendix A from Yihan Zhang, *Sharp One-Dimensional Sub-Gaussian Comparison in Convex
-Order* (`arXiv:2604.26819v1`).
+Order* (`arXiv:2604.26819v2`).
 
 For $p \in (0, 1)$, let $I(p) = \varphi(\Phi^{-1}(p))$ be the Gaussian isoperimetric function
 extended by $0$ at the boundary points $0$ and $1$, and let
@@ -58,7 +58,7 @@ proves that the constant $2 / \sqrt{\pi}$ is optimal.
 
 ## Source correspondence
 
-- `cx_mgf.tex` (`arXiv:2604.26819v1`):
+- `cx_mgf.tex` (`arXiv:2604.26819v2`):
   - Section 2 Preliminaries (lines 222–241):
     `Papers.arxiv_2604_26819.erfc_eq_two_mul_one_sub_cdf_gaussianReal`,
     `Papers.arxiv_2604_26819.gaussianIsoperimetric`,

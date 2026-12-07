@@ -49,16 +49,14 @@ Codes"*, `arXiv:2605.22426v1`, under standard Lean axioms, building on Lemmas 9 
 
 ## Source correspondence
 
-* Section 7.2 (`\label{ssec:algorithm_partitioned}`, Algorithm 2
-  `\label{alg:fragments_distribution_multi-level}`, lines 1282–1417): `FaOutput`, `faGateStep`,
+* Section 7.2 (Algorithm 2, lines 1282–1417): `FaOutput`, `faGateStep`,
   `faAlgorithm`, `faAlgorithm_gate_disjoint_node_formula`, `faAlgorithm_k_pos`,
   `faAlgorithm_nu_pos`, `faAlgorithm_k_le_nu`, `faAlgorithm_sum_h`,
   `faAlgorithm_h_eq_zero_of_not_mem_leaves`, `faAlgorithm_padToDepth`.
-* Section 7.2, Example 5 (`\label{example: general partitioned access structure}`, Figure 4
-  `\label{fig:access_tree_example_algorithm_partitioned}`, lines 1419–1486): `example5Subtree1`,
+* Section 7.2, Example 5 (Figure 5, lines 1419–1486): `example5Subtree1`,
   `example5Subtree2`, `example5Subtree3`, `example5Tree`, `faAlgorithm_example5Tree`,
   `exists_example5_optimal_code`.
-* Section 7.3, Theorem 11 (`\label{theo:optimal_parameters}`, lines 1631–1681):
+* Section 7.3, Theorem 11 (lines 1631–1681):
   `faAlgorithm_depth_one_eq_of_eq`, `faAlgorithm_depth_one_eq_of_lt`, `faRatSol`,
   `isLppOptimal_faRatSol`, `faMdsCode`, `faFieldCode`, `faCode`, `faCode_optimal_parameters`,
   `faFieldCode_optimal_parameters`, `optimal_parameters_fullPartitioned_balanced`.
@@ -739,7 +737,8 @@ theorem faFieldCode_optimal_parameters {F P : Type*} [Field F] [Finite F] [Finty
         (((faAlgorithm T).nu : ℝ) - ((faAlgorithm T).k : ℝ)) / ((faAlgorithm T).k : ℝ) ∧
       ∀ {F' : Type*} [Field F'] {k' m' : ℕ} (C' : LinearMonotoneErasureCode F' P k' m'),
         0 < k' → C'.IsComplete T.toAccessStructure → (faFieldCode hV hF).overhead ≤ C'.overhead :=
-  faMdsCode_optimal_parameters hV hP _
+  let h := faMdsCode_optimal_parameters hV hP _
+  ⟨h.1, h.2.1, h.2.2.1, fun C' hk' hc' ↦ h.2.2.2 C' hk' hc'⟩
 
 /-- Unconditional `[(faAlgorithm T).nu, (faAlgorithm T).k]`-linear monotone erasure code over the
 prime-power finite field `GaloisField 2 (max 1 (faAlgorithm T).nu)` constructed by `faAlgorithm`. -/
@@ -766,7 +765,8 @@ theorem faCode_optimal_parameters {P : Type*} [Fintype P] {T : AccessTree P}
         (((faAlgorithm T).nu : ℝ) - ((faAlgorithm T).k : ℝ)) / ((faAlgorithm T).k : ℝ) ∧
       ∀ {F' : Type*} [Field F'] {k' m' : ℕ} (C' : LinearMonotoneErasureCode F' P k' m'),
         0 < k' → C'.IsComplete T.toAccessStructure → (faCode hV).overhead ≤ C'.overhead :=
-  faMdsCode_optimal_parameters hV hP _
+  let h := faMdsCode_optimal_parameters hV hP _
+  ⟨h.1, h.2.1, h.2.2.1, fun C' hk' hc' ↦ h.2.2.2 C' hk' hc'⟩
 
 /-- Specialization of global parameter optimality to balanced `L`-level full partitioned access
 trees (`IsFullPartitionedTree T`, `T.IsBalanced L`). -/
@@ -786,7 +786,7 @@ theorem optimal_parameters_fullPartitioned_balanced {P : Type*} [Fintype P] {L :
     faAlgorithm_k_pos hFP.isValid, faAlgorithm_k_le_nu hFP.isValid, ?_⟩
   exact faCode_optimal_parameters hFP.isValid hFP.isPartitioned
 
-/-! ### Section 7.2, Example 5: Nine-node two-level partitioned access tree (Figure 4) -/
+/-! ### Section 7.2, Example 5: Nine-node two-level partitioned access tree (Figure 5) -/
 
 /-- First depth-1 child subtree `Θ_3^3(p_1, p_2, p_3)` on `{0, 1, 2} ⊆ Fin 9`. -/
 @[expose] def example5Subtree1 : AccessTree (Fin 9) :=

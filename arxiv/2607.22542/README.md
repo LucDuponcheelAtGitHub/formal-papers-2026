@@ -1,5 +1,7 @@
 # Formalization of *A Hybrid Matheuristic Framework for the Chinese Postman Problem with Load-Dependent Costs* (`arXiv:2607.22542v1`)
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 ## Formalization Notes
 
 The notes below record mathematical discrepancies and formalization choices identified during the Lean 4 formalization of the compiled LaTeX source (`main.tex`, lines 1–845) of Thieu Khang Nguyen, Thu Huong Dang, and Truong-Son Hy, *"A Hybrid Matheuristic Framework for the Chinese Postman Problem with Load-Dependent Costs"* (`arXiv:2607.22542v1`).

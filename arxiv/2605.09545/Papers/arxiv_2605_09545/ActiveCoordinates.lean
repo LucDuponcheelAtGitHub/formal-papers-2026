@@ -190,7 +190,7 @@ theorem centeredSampleCov_isSymm (M : Matrix (Fin N) κ ℝ) : (centeredSampleCo
     Matrix.transpose_transpose]
 
 /-- `centeredSampleCov M` is positive semidefinite. -/
-theorem centeredSampleCov_posSemidef [Finite κ] (M : Matrix (Fin N) κ ℝ) :
+theorem centeredSampleCov_posSemidef (M : Matrix (Fin N) κ ℝ) :
     (centeredSampleCov M).PosSemidef := by
   rw [centeredSampleCov_def]
   have hgram : ((colCentered M)ᵀ * colCentered M).PosSemidef := by

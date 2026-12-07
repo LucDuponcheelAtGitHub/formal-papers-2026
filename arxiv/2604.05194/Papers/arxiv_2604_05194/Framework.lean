@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Daniel Koch, Akhilesh P. Nandan,
    "Generalized saddle-node ghosts and their composite structures in dynamical systems",
-   arXiv:2604.05194 (v1), https://arxiv.org/abs/2604.05194v1. Original paper copyright (c) 2026
+   arXiv:2604.05194 (v3), https://arxiv.org/abs/2604.05194v3. Original paper copyright (c) 2026
    the author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/),
    provided without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
    Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
@@ -29,7 +29,7 @@ import Mathlib.Analysis.SpecialFunctions.Trigonometric.ArctanDeriv
 Formalization of the dynamical-systems framework, hyperbolic fixed-point spectral persistence
 (Supplementary Section 1.5, Theorem 1.1), GhostID trajectory diagnostics, and composite ghost
 structures from D. Koch and A. P. Nandan (*Generalized saddle-node ghosts and their composite
-structures in dynamical systems*, `arXiv:2604.05194v1`):
+structures in dynamical systems*, `arXiv:2604.05194v3`):
 
 1. **Hyperbolic fixed-point classification and scalar normal form**: equilibria (`IsEquilibrium`),
    sinks (`IsSink`), repellers (`IsRepeller`), index-$k$ saddles (`IsHyperbolicSaddle`),
@@ -54,7 +54,7 @@ structures in dynamical systems*, `arXiv:2604.05194v1`):
 ## Source correspondence
 
 * D. Koch and A. P. Nandan, *Generalized saddle-node ghosts and their composite structures in
-  dynamical systems*, `arXiv:2604.05194v1` (2026), Sections 2.1–2.2 and Supplementary Sections
+  dynamical systems*, `arXiv:2604.05194v3` (2026), Sections 2.1–2.2 and Supplementary Sections
   1.1–1.2, 1.5.
 
 ## Formalization Notes

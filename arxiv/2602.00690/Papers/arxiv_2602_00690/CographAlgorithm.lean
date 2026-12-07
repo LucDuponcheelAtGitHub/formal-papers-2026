@@ -3,11 +3,12 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Christian Rosenke, Mark Scheibner,
    "Fanciful Figurines flip Free Flood-It -- Polynomial-Time Miniature Painting on Co-gem-free
-   Graphs", arXiv:2602.00690, https://arxiv.org/abs/2602.00690. Original paper copyright (c)
-   2026 the author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/),
-   provided without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
-   Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
-   endorsement by the original authors is implied. See README.md.
+   Graphs", arXiv:2602.00690 (v1), https://arxiv.org/abs/2602.00690. Original paper copyright
+   (c) 2026 the author(s), licensed under CC BY 4.0
+   (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
+   https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
+   statements and proofs translated and formalized in Lean 4; no endorsement by the original
+   authors is implied. See README.md.
 -/
 
 public import CslibFrontier.Computability.Complexity.Classes.P
@@ -23,10 +24,10 @@ import CslibFrontier.Tactic.PolyTime
 import Papers.arxiv_2602_00690.GraphObservations
 
 /-!
-# Polynomial-Time Miniature Painting on Cographs (`arXiv:2602.00690`, Theorem 8)
+# Polynomial-Time Miniature Painting on Cographs (`arXiv:2602.00690v1`, Theorem 8)
 
 This module formalizes Theorem 8 (`cor:painting_cographs`) of Rosenke and Scheibner
-(`arXiv:2602.00690`): an explicit polynomial-time algorithm computing an optimal painting plan for
+(`arXiv:2602.00690v1`): an explicit polynomial-time algorithm computing an optimal painting plan for
 every cograph (connected or disconnected), together with membership of cograph **Miniature
 Painting** in `Cslib.Complexity.P encPaintingDecisionInstance`.
 

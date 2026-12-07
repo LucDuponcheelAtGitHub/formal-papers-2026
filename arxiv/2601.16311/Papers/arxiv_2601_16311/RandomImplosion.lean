@@ -28,7 +28,7 @@ import Mathlib.Probability.Distributions.Uniform
 
 This module formalizes the repaired concentration proposition `\label{prop:randombigO}`
 (`prop_randombigO_repaired`) and main random implosion theorem `\label{thm:random}`
-(`thm_random_repaired`) in Section 7 of `arXiv:2601.16311v3` in the regime `δ > 1 / 2`.
+(`thm_random_repaired`) in Section 7 of `arXiv:2601.16311v1` in the regime `δ > 1 / 2`.
 Symmetric Rademacher counterexamples for `0 < δ ≤ 1 / 2` are established in
 `Papers.arxiv_2601_16311.RandomCounterexamples`.
 

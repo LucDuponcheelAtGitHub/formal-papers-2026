@@ -3,7 +3,7 @@ version: "v0.4"
 
 project:
   name: "arxiv-2608.13509"
-  description: "Lean 4 formalization of \"The distribution of $k$-free ideals in ray class groups\" (arXiv:2608.13509)."
+  description: "Lean 4 formalization of \"The distribution of $k$-free ideals in ray class groups\" (arXiv:2608.13509v2)."
   authors:
     - "Google DeepMind"
   license: "Apache-2.0"
@@ -27,6 +27,9 @@ sources:
     url: "https://arxiv.org/abs/2608.13509"
     source_category: "arxiv"
     arxiv: "2608.13509"
+    arxiv_version: "v2"
+    submitted_date: "2026-08-13"
+    updated_date: "2026-10-20"
 
 classification:
   arxiv:

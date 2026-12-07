@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work): Adapted (AI-generated Lean 4
 formalization) from: Harbir Antil, Alonso J. Bustos, Sean P. Carney,
 Benjamín Venegas, "Risk-averse optimization under distributional
-uncertainty with Rockafellian relaxation", arXiv:2604.00226 (v1),
+uncertainty with Rockafellian relaxation", arXiv:2604.00226 (v2),
 https://arxiv.org/abs/2604.00226. Original paper copyright (c) 2026
 the author(s), licensed under CC BY 4.0
 (https://creativecommons.org/licenses/by/4.0/), provided without
@@ -37,7 +37,7 @@ import TauCeti.Analysis.Normed.Module.DoubleDual
 
 This module establishes existence of minimizers for the `δ`-smoothed corrupted risk-averse
 objective functional `φ_ε^δ` (`smoothedCorruptedObj`) from Section 4.1 of Antil, Bustos, Carney,
-and Venegas (`arXiv:2604.00226v1`).
+and Venegas (`arXiv:2604.00226v2`).
 
 We identify `φ_ε^δ` with the `δ`-smoothed objective `smoothedObj` under the corrupted probability
 measure `dℙ_ε = ρ_ε d(μ|_{S_set})` (`corruptedProbMeasure`), yielding Bochner integral
@@ -62,9 +62,8 @@ on `Z_ad × ℝ`.
 
 ## Source correspondence
 
-* `Preprint.tex` (`arXiv:2604.00226v1`),
-  `\label{eq:smoothed-corrupted-objective-functional}`, `\label{eq:epsilon-delta problem}`, and
-  `\label{prop:existence for smoothed-corrupted}`:
+* `Preprint.tex` (`arXiv:2604.00226v2`),
+  eq. (4.6), eq. (4.7), and Proposition 4.1:
   `Papers.«arxiv-2604.00226».smoothedCorruptedObj_eq_bochner`,
   `Papers.«arxiv-2604.00226».exists_minimizer_smoothedCorruptedObj_of_isBounded`,
   `Papers.«arxiv-2604.00226».exists_minimizer_smoothedCorruptedObj_of_coercive`,
@@ -72,7 +71,7 @@ on `Z_ad × ℝ`.
 
 ## Source notes
 
-* In `arXiv:2604.00226v1`, `\label{prop:existence for smoothed-corrupted}` states that `φ_ε^δ`
+* In `arXiv:2604.00226v2`, Proposition 4.1 states that `φ_ε^δ`
   admits a minimizer on `Z_ad × ℝ` whenever `Z_ad` is bounded or `f₀` is coercive. When `Z_ad`
   is bounded, no lower bound on `g` is needed for `φ_ε^δ`
   (`Papers.«arxiv-2604.00226».exists_minimizer_smoothedCorruptedObj_of_isBounded`); however, when
@@ -319,7 +318,7 @@ end WithBorel
 `η_ε = id`, `ζ = chenMangasarianKernel`, `δ = 1`, and `κ = 2`, verifying
 `ApproxSubspacesAssump`, `SolutionMapAssump`, `ObjectiveAssump`, `SmoothingKernelAssump`,
 `ρ_ε ∈ probDensityLpSubSet μ 2 S_set`, and existence of a minimizer simultaneously. -/
-theorem witness_exists_minimizer_smoothedCorruptedObj :
+theorem witness_exists_minimizer_smoothedCorruptedObj : (
     let μ : Measure ℝ := volume.restrict (Icc (0 : ℝ) 1)
     let S_set : Set ℝ := Icc (0 : ℝ) (1 / 2)
     let Z_ad : Set ℝ := Icc (-1 : ℝ) 1
@@ -337,7 +336,7 @@ theorem witness_exists_minimizer_smoothedCorruptedObj :
           (Z_ad ×ˢ univ) pStar) ∧
       (∃ pStar ∈ (univ : Set ℝ) ×ˢ univ,
         IsMinOn (smoothedCorruptedObj μ 2 2 S_set chenMangasarianKernel 1 2 f₀ g s ρ_ε η_ε)
-          ((univ : Set ℝ) ×ˢ univ) pStar) := by
+          ((univ : Set ℝ) ×ˢ univ) pStar)) := by
   let μ : Measure ℝ := volume.restrict (Icc (0 : ℝ) 1)
   let S_set : Set ℝ := Icc (0 : ℝ) (1 / 2)
   let Z_ad : Set ℝ := Icc (-1 : ℝ) 1

@@ -52,7 +52,7 @@ two-step Cheeger constants `h̃` together with explicit maximizing subsets:
 ## Source correspondence
 
 Corresponds to Table 1 (`\label{table}`, `Cheeger.tex:726-750`) and Figure 2 (`\label{fig:graphs}`,
-`graphs_table.tex:1-166`) of `arXiv:2606.08061v1`.
+`graphs_table.tex:1-166`) of `arXiv:2606.08061v2`.
 
 ## Formalization Notes
 

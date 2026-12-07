@@ -1,5 +1,7 @@
 # `arxiv-2606.26477`: Algebraic Structures of the Lindblad Equation
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 ## Source & Attribution
 
 - **Title**: *Algebraic structures of the Lindblad equation*

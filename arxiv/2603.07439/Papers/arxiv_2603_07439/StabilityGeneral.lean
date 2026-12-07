@@ -22,7 +22,7 @@ import PaperLib.Combinatorics.Domination.SuperDominationGallai
 
 This module formalizes the general stability framework, interval property theorems, diameter
 counterexample, one-sided stability criteria, and unconstrained graph-parameter stability results
-from Section 8 of `arXiv:2603.07439v1` (*2-switch: transition and stability on forests and
+from Section 8 of `arXiv:2603.07439v3` (*2-switch: transition and stability on forests and
 pseudoforests* by Victor N. Schvöllner, Adrián Pastine, and Daniel A. Jaume) under standard Lean
 axioms.
 
@@ -45,7 +45,7 @@ axioms.
 
 ## Source correspondence
 
-Corresponds to the compiled TeX source of `arXiv:2603.07439v1`:
+Corresponds to the compiled TeX source of `arXiv:2603.07439v3`:
 - Section 8 intro (`\label{sectionIntervalproperty}`, L1125–1243): stability inheritance, metric
   lower bound, Theorem `\label{printparamgeneral}`, Figure 3, Corollary
   `\label{stable_implies_int_prop}`, and Lemma `\label{lemastable}`.

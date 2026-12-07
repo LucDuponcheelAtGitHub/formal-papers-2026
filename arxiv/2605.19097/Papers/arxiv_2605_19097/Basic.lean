@@ -28,7 +28,7 @@ import TauCeti.AlgebraicTopology.Singular.InvarianceOfDomain
 
 Formalization of Section 1 (`main.tex` lines 118–296) of Subhash
 Chandra, *Some topological properties and bi-Lipschitz equivalence of graph-directed attractors*
-(`arXiv:2605.19097v1`):
+(`arXiv:2605.19097v2`):
 - `GraphDirectedIFS`, `GraphDirectedIFS.attractor`, Eq. `(1.1)`, and `gdSet`.
 - `gdWordsBetween`, `IsStronglyConnected`, `InfiniteGDPath`, `InfiniteGDPath.prefix`,
   `GraphDirectedIFS.codingLimit`, seed-point independence, `codingLimit_mem_attractor`, and
@@ -39,10 +39,10 @@ Chandra, *Some topological properties and bi-Lipschitz equivalence of graph-dire
   `GraphDirectedIFS.SatisfiesBDP`.
 - `planarIsometry`, `planarEquiv`, `HasHole`, and `HasInteriorHole`.
 - `remark_1_1`, `lemma_1_1_a` and `lemma_1_1_b`, and
-  `lemma_1_2` (`\label{equaldiem}`, repaired with `IsBiLipschitzGDIFS`).
+  `lemma_1_2` (Lemma 1.3 in `main.tex`, repaired with `IsBiLipschitzGDIFS`).
 -/
 
-@[expose] public section
+public section
 
 open Dynamics Filter Function Metric Set TopologicalSpace
 open scoped ENNReal NNReal Topology
@@ -134,7 +134,7 @@ theorem attractor_eq (i : V) :
     fun ⟨j, e, ⟨hi, hj⟩, hx⟩ ↦ ⟨e, hi, hj ▸ hx⟩⟩
 
 /-- The graph-directed set $\mathbf{A} = \bigcup_{i \in V} A_i$ (`main.tex` line 130). -/
-noncomputable def gdSet : Set (EuclideanSpace ℝ (Fin d)) :=
+@[expose] noncomputable def gdSet : Set (EuclideanSpace ℝ (Fin d)) :=
   ⋃ i : V, 𝒢.attractor i
 
 theorem gdSet_def : 𝒢.gdSet = ⋃ i : V, 𝒢.attractor i := rfl
@@ -169,7 +169,7 @@ variable {V Gamma : Type*}
 
 /-- The set $E_{i,j}$ of all finite admissible edge words from vertex $i$ to vertex $j$
 (`main.tex` lines 133–143). -/
-def gdWordsBetween (I T : Gamma → V) (i j : V) : Set (List Gamma) :=
+@[expose] def gdWordsBetween (I T : Gamma → V) (i j : V) : Set (List Gamma) :=
   {w : List Gamma | IsAdmissibleGDFrom I T i w ∧ gdPathTerm T i w = j}
 
 theorem gdWordsBetween_def (I T : Gamma → V) (i j : V) :
@@ -183,7 +183,7 @@ theorem mem_gdWordsBetween_iff {I T : Gamma → V} {i j : V} {w : List Gamma} :
 
 /-- A directed graph $(V, \Gamma, I, T)$ is *strongly connected* (`main.tex` lines 174–176) if
 every ordered pair of vertices $(i, j)$ is joined by a nonempty finite admissible path. -/
-def IsStronglyConnected (I T : Gamma → V) : Prop :=
+@[expose] def IsStronglyConnected (I T : Gamma → V) : Prop :=
   ∀ i j : V, ∃ w : List Gamma, w ≠ [] ∧ w ∈ gdWordsBetween I T i j
 
 theorem isStronglyConnected_def (I T : Gamma → V) :
@@ -207,7 +207,7 @@ namespace InfiniteGDPath
 variable {I T : Gamma → V} {i : V}
 
 /-- The $m$-th vertex visited along an infinite admissible path (`vertex 0 = i`). -/
-def vertex (σ : InfiniteGDPath I T i) : ℕ → V
+@[expose] def vertex (σ : InfiniteGDPath I T i) : ℕ → V
   | 0 => i
   | m + 1 => T (σ.edge m)
 
@@ -222,7 +222,7 @@ theorem init_edge (σ : InfiniteGDPath I T i) : ∀ m : ℕ, I (σ.edge m) = σ.
   | m + 1 => σ.chain m
 
 /-- The finite prefix $[e_0, \dots, e_{m-1}]$ of length $m$ of an infinite admissible path. -/
-def «prefix» (σ : InfiniteGDPath I T i) (m : ℕ) : List Gamma :=
+@[expose] def «prefix» (σ : InfiniteGDPath I T i) (m : ℕ) : List Gamma :=
   (List.range m).map σ.edge
 
 @[simp]
@@ -420,7 +420,7 @@ variable {V Gamma : Type*} [Fintype V] [DecidableEq V] [Fintype Gamma] [Decidabl
 /-- The *strong separation condition* (SSC, `main.tex` lines 180–182): for every vertex $i \in V$
 and distinct outgoing edges $e \ne e'$ from $i$, $S_e(A_{T(e)})$ and $S_{e'}(A_{T(e')})$ are
 disjoint. -/
-def SatisfiesSSC : Prop :=
+@[expose] def SatisfiesSSC : Prop :=
   ∀ (i : V) (e e' : Gamma), e ∈ gdEdgesFrom 𝒢.I i → e' ∈ gdEdgesFrom 𝒢.I i → e ≠ e' →
     Disjoint (𝒢.S e '' 𝒢.attractor (𝒢.T e)) (𝒢.S e' '' 𝒢.attractor (𝒢.T e'))
 
@@ -428,7 +428,7 @@ def SatisfiesSSC : Prop :=
 $(U_i)_{i \in V}$ of nonempty bounded open sets such that for every $i \in V$,
 $S_e(U_{T(e)}) \subseteq U_i$ for all $e \in \Gamma(i)$, and
 $S_e(U_{T(e)}) \cap S_{e'}(U_{T(e')}) = \emptyset$ for distinct $e, e' \in \Gamma(i)$. -/
-def SatisfiesOSC : Prop :=
+@[expose] def SatisfiesOSC : Prop :=
   ∃ U : V → Set (EuclideanSpace ℝ (Fin d)),
     (∀ i : V, IsOpen (U i) ∧ Bornology.IsBounded (U i) ∧ (U i).Nonempty) ∧
     (∀ i : V, ∀ e ∈ gdEdgesFrom 𝒢.I i, 𝒢.S e '' U (𝒢.T e) ⊆ U i) ∧
@@ -571,7 +571,7 @@ theorem SatisfiesSSC.satisfiesOSC (hssc : 𝒢.SatisfiesSSC) : 𝒢.SatisfiesOSC
 
 /-- A GDIFS is *bi-Lipschitz* if every edge contraction $S_e$ has a strictly positive lower
 Lipschitz constant $\mathrm{Lip}^-(S_e) > 0$. -/
-def IsBiLipschitzGDIFS : Prop :=
+@[expose] def IsBiLipschitzGDIFS : Prop :=
   ∀ e : Gamma, 0 < Metric.lowerLipschitzConst (𝒢.S e)
 
 theorem IsBiLipschitzGDIFS.biLipschitzWith (hbi : 𝒢.IsBiLipschitzGDIFS) (e : Gamma) :
@@ -587,7 +587,7 @@ theorem IsBiLipschitzGDIFS.biLipschitzWith (hbi : 𝒢.IsBiLipschitzGDIFS) (e : 
 /-- The *bounded distortion property* (BDP, `main.tex` lines 231–233): there exists $K > 0$ such
 that $\mathrm{Lip}^+(S_w) \le K \mathrm{Lip}^-(S_w)$ for all $i, j \in V$ and all
 finite admissible paths $w \in E_{i,j}$. -/
-def SatisfiesBDP : Prop :=
+@[expose] def SatisfiesBDP : Prop :=
   ∃ K : ℝ, 0 < K ∧ ∀ (i j : V) (w : List Gamma), w ∈ gdWordsBetween 𝒢.I 𝒢.T i j →
     Metric.lipschitzSeminorm (gdWordMap 𝒢.S w) ≤
       K * Metric.lowerLipschitzConst (gdWordMap 𝒢.S w)
@@ -599,7 +599,7 @@ end GraphDirectedIFS
 /-! ### Planar Equivalence and Holes in `ℝ²` -/
 
 /-- Canonical linear isometry identifying `EuclideanSpace ℝ (Fin 2)` with `ℂ`. -/
-noncomputable def planarIsometry : EuclideanSpace ℝ (Fin 2) ≃ₗᵢ[ℝ] ℂ where
+@[expose] noncomputable def planarIsometry : EuclideanSpace ℝ (Fin 2) ≃ₗᵢ[ℝ] ℂ where
   toLinearEquiv :=
     ((WithLp.linearEquiv 2 ℝ (Fin 2 → ℝ)).trans (LinearEquiv.finTwoArrow ℝ ℝ)).trans
       Complex.equivRealProdCLM.symm.toLinearEquiv
@@ -608,7 +608,7 @@ noncomputable def planarIsometry : EuclideanSpace ℝ (Fin 2) ≃ₗᵢ[ℝ] ℂ
     simp [EuclideanSpace.norm_eq, Fin.sum_univ_two, sq]
 
 /-- Canonical homeomorphism identifying `EuclideanSpace ℝ (Fin 2)` with `ℂ`. -/
-noncomputable def planarEquiv : EuclideanSpace ℝ (Fin 2) ≃ₜ ℂ :=
+@[expose] noncomputable def planarEquiv : EuclideanSpace ℝ (Fin 2) ≃ₜ ℂ :=
   planarIsometry.toHomeomorph
 
 @[simp]
@@ -623,7 +623,7 @@ theorem planarEquiv_symm_apply (z : ℂ) (i : Fin 2) :
 
 /-- A planar subset $X \subseteq \mathbb{R}^2$ has a *hole* (`main.tex` line 292) if there exists a
 Jordan curve $J \subseteq X$ whose bounded interior component $J^0$ is disjoint from $X$. -/
-def HasHole (X : Set (EuclideanSpace ℝ (Fin 2))) : Prop :=
+@[expose] def HasHole (X : Set (EuclideanSpace ℝ (Fin 2))) : Prop :=
   ∃ J : Set (EuclideanSpace ℝ (Fin 2)),
     TauCeti.IsJordanCurve (planarEquiv '' J) ∧
     J ⊆ X ∧
@@ -638,7 +638,7 @@ theorem hasHole_def (X : Set (EuclideanSpace ℝ (Fin 2))) :
 
 /-- A planar subset $X \subseteq \mathbb{R}^2$ has an *interior hole* if there exists a Jordan
 curve $J \subseteq X^\circ$ whose bounded interior component is not contained in $X$. -/
-def HasInteriorHole (X : Set (EuclideanSpace ℝ (Fin 2))) : Prop :=
+@[expose] def HasInteriorHole (X : Set (EuclideanSpace ℝ (Fin 2))) : Prop :=
   ∃ J : Set (EuclideanSpace ℝ (Fin 2)),
     TauCeti.IsJordanCurve (planarEquiv '' J) ∧
     J ⊆ interior X ∧

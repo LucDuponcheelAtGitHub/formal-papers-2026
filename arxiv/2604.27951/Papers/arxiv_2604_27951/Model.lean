@@ -14,11 +14,11 @@ public import Mathlib.Analysis.Fourier.FourierTransform
 public import Mathlib.Analysis.Fourier.Notation
 public import Mathlib.Analysis.SpecialFunctions.Trigonometric.Arctan
 public import Mathlib.LinearAlgebra.Matrix.PosDef
-public import Mathlib.MeasureTheory.Function.Jacobian
 public import Mathlib.MeasureTheory.Measure.Lebesgue.Basic
 
 import Mathlib.Analysis.SpecialFunctions.Trigonometric.ArctanDeriv
 import Mathlib.LinearAlgebra.Matrix.Determinant.Basic
+import Mathlib.MeasureTheory.Function.Jacobian
 import Mathlib.MeasureTheory.Measure.CharacteristicFunction.Basic
 
 /-!
@@ -26,7 +26,7 @@ import Mathlib.MeasureTheory.Measure.CharacteristicFunction.Basic
 
 This module formalizes Section 1 of Jules Flin,
 *Stationary Distribution of Brownian Motion in the Half-Plane with Two-sided Reflections*
-(`arXiv:2604.27951`), establishing the geometric domains, reflection angles, Varadhan--Williams
+(`arXiv:2604.27951v2`), establishing the geometric domains, reflection angles, Varadhan--Williams
 parameter, recurrence conditions, vertical-coordinate reflection identity, and the unique
 upper-half-plane-preserving whitening transformation.
 
@@ -52,19 +52,19 @@ upper-half-plane-preserving whitening transformation.
 
 Corresponds to `main.tex` (Section 1):
 
-* `\label{eq:trajectoires}`: `HalfPlaneRBMParams`, `upperHalfPlane2D`, `reflVecPos`, `reflVecNeg`.
-* `\label{rem:1D}`: `vertical_coord_reflection_identity`.
-* `\label{eq:alpha}`, `\label{eq:alphabis}`: `deltaPos`, `deltaNeg`, `vwAlpha`,
+* Equation (1) (lines 63--68): `HalfPlaneRBMParams`, `upperHalfPlane2D`, `reflVecPos`, `reflVecNeg`.
+* Remark 1.1 (lines 72--78): `vertical_coord_reflection_identity`.
+* Equations (3)--(4) (lines 81--89): `deltaPos`, `deltaNeg`, `vwAlpha`,
   `vwAlpha_eq_angles`, `vwAlpha_mem_Ioo`.
-* `\label{eq:rec}`, `\label{eq:valeuralpha}`: `IsRecurrent`, `IsRecurrent.vwAlpha_mem_Ioo`,
+* Equations (5)--(6) (lines 103--109): `IsRecurrent`, `IsRecurrent.vwAlpha_mem_Ioo`,
   `exists_recurrent_drift_iff`.
-* `\label{prop:whitening}`: `whiteningMatrix`, `whiteningApply`,
+* Proposition 1.3 (lines 119--130): `whiteningMatrix`, `whiteningApply`,
   `whiteningMatrix_mul_sigma_mul_transpose`, `whiteningMatrix_unique`,
   `whitening_pushforward_density`.
 
 ## Formalization Notes
 
-In Proposition `prop:whitening` (`main.tex`, lines 121--124), the $(2,2)$ entry inside the
+In Proposition 1.3 (`main.tex`, lines 121--124), the $(2,2)$ entry inside the
 displayed whitening matrix $T$ was printed as $\det\Sigma$ rather than $\sqrt{\det\Sigma}$,
 whereas the pushforward density formula on line 124 uses the second coordinate
 $v / \sqrt{\sigma_{22}}$ and Jacobian $(\det\Sigma)^{-1/2}$ corresponding to
@@ -73,7 +73,7 @@ concrete counterexample `printedWhiteningMatrix_two_mul_one_ne` for the printed 
 formalized here; see `README.md#formalization-notes`.
 -/
 
-@[expose] public section
+public section
 
 noncomputable section
 
@@ -87,16 +87,16 @@ open scoped Matrix Real ENNReal
 section DomainsAndParams
 
 /-- The closed upper half-plane $\mathbb{H}_+ = \{(u, v) \in \mathbb{R}^2 : v \ge 0\}$. -/
-def upperHalfPlane2D : Set (ℝ × ℝ) := {p : ℝ × ℝ | 0 ≤ p.2}
+@[expose] def upperHalfPlane2D : Set (ℝ × ℝ) := {p : ℝ × ℝ | 0 ≤ p.2}
 
 /-- The open upper half-plane $\{(u, v) \in \mathbb{R}^2 : v > 0\}$. -/
-def openUpperHalfPlane2D : Set (ℝ × ℝ) := {p : ℝ × ℝ | 0 < p.2}
+@[expose] def openUpperHalfPlane2D : Set (ℝ × ℝ) := {p : ℝ × ℝ | 0 < p.2}
 
 /-- The nonnegative horizontal half-axis $\mathbb{R}_+ = [0, \infty)$. -/
-def posAxis : Set ℝ := Ici (0 : ℝ)
+@[expose] def posAxis : Set ℝ := Ici (0 : ℝ)
 
 /-- The nonpositive horizontal half-axis $\mathbb{R}_- = (-\infty, 0]$. -/
-def negAxis : Set ℝ := Iic (0 : ℝ)
+@[expose] def negAxis : Set ℝ := Iic (0 : ℝ)
 
 lemma posAxis_def : posAxis = Ici (0 : ℝ) := rfl
 
@@ -124,13 +124,13 @@ structure HalfPlaneRBMParams where
   mu2 : ℝ
 
 /-- Right-boundary reflection vector $R_+ = (r_+, 1)^\intercal$. -/
-def reflVecPos (rPos : ℝ) : Fin 2 → ℝ := ![rPos, 1]
+@[expose] def reflVecPos (rPos : ℝ) : Fin 2 → ℝ := ![rPos, 1]
 
 /-- Left-boundary reflection vector $R_- = (r_-, 1)^\intercal$. -/
-def reflVecNeg (rNeg : ℝ) : Fin 2 → ℝ := ![rNeg, 1]
+@[expose] def reflVecNeg (rNeg : ℝ) : Fin 2 → ℝ := ![rNeg, 1]
 
 /-- Drift vector $\mu = (\mu_1, \mu_2)^\intercal$. -/
-def driftVec (mu1 mu2 : ℝ) : Fin 2 → ℝ := ![mu1, mu2]
+@[expose] def driftVec (mu1 mu2 : ℝ) : Fin 2 → ℝ := ![mu1, mu2]
 
 @[simp] lemma reflVecPos_zero (rPos : ℝ) : reflVecPos rPos 0 = rPos := rfl
 @[simp] lemma reflVecPos_one (rPos : ℝ) : reflVecPos rPos 1 = 1 := rfl
@@ -139,7 +139,7 @@ def driftVec (mu1 mu2 : ℝ) : Fin 2 → ℝ := ![mu1, mu2]
 @[simp] lemma driftVec_zero (mu1 mu2 : ℝ) : driftVec mu1 mu2 0 = mu1 := rfl
 @[simp] lemma driftVec_one (mu1 mu2 : ℝ) : driftVec mu1 mu2 1 = mu2 := rfl
 
-/-- Remark `rem:1D`: for a two-dimensional reflected trajectory
+/-- Remark 1.1: for a two-dimensional reflected trajectory
 $Z_t = Z_0 + W_t + \mu t + R_+ \ell_+(t) + R_- \ell_-(t)$ with $R_\pm = (r_\pm, 1)^\intercal$,
 the vertical coordinate evolves as a one-dimensional reflected process with drift $\mu_2$ and
 combined boundary regulator $\ell_+(t) + \ell_-(t)$. -/
@@ -161,15 +161,15 @@ section AnglesAndRecurrence
 
 /-- Angle $\delta_+ = \frac{\pi}{2} - \arctan(r_+) \in (0, \pi)$ between the positive horizontal
 axis and the reflection vector $R_+ = (r_+, 1)^\intercal$. -/
-def deltaPos (rPos : ℝ) : ℝ := Real.pi / 2 - Real.arctan rPos
+@[expose] def deltaPos (rPos : ℝ) : ℝ := Real.pi / 2 - Real.arctan rPos
 
 /-- Angle $\delta_- = \frac{\pi}{2} + \arctan(r_-) \in (0, \pi)$ between the negative horizontal
 axis and the reflection vector $R_- = (r_-, 1)^\intercal$. -/
-def deltaNeg (rNeg : ℝ) : ℝ := Real.pi / 2 + Real.arctan rNeg
+@[expose] def deltaNeg (rNeg : ℝ) : ℝ := Real.pi / 2 + Real.arctan rNeg
 
 /-- The Varadhan--Williams parameter
 $\alpha = \frac{\arctan(r_-) - \arctan(r_+)}{\pi} = \frac{\delta_+ + \delta_- - \pi}{\pi}$. -/
-def vwAlpha (rPos rNeg : ℝ) : ℝ := (Real.arctan rNeg - Real.arctan rPos) / Real.pi
+@[expose] def vwAlpha (rPos rNeg : ℝ) : ℝ := (Real.arctan rNeg - Real.arctan rPos) / Real.pi
 
 lemma deltaPos_def (rPos : ℝ) : deltaPos rPos = Real.pi / 2 - Real.arctan rPos := rfl
 
@@ -235,7 +235,7 @@ theorem cos_deltaNeg (rNeg : ℝ) :
 
 /-- Positive recurrence condition:
 $\mu_2 < 0$ and $r_+ < \mu_1 / \mu_2 < r_-$. -/
-def IsRecurrent (rPos rNeg mu1 mu2 : ℝ) : Prop :=
+@[expose] def IsRecurrent (rPos rNeg mu1 mu2 : ℝ) : Prop :=
   mu2 < 0 ∧ rPos < mu1 / mu2 ∧ mu1 / mu2 < rNeg
 
 theorem IsRecurrent_iff (rPos rNeg mu1 mu2 : ℝ) :
@@ -287,7 +287,7 @@ theorem exists_recurrent_drift_iff (rPos rNeg : ℝ) :
 
 end AnglesAndRecurrence
 
-/-! ### 3. Whitening Transformation (Proposition `prop:whitening`) -/
+/-! ### 3. Whitening Transformation (Proposition 1.3) -/
 
 section Whitening
 
@@ -333,12 +333,13 @@ lemma posDef_fin_two_props {Sigma : Matrix (Fin 2) (Fin 2) ℝ} (hSigma : Sigma.
 $$T(\Sigma) = \frac{1}{\sqrt{\sigma_{22}\det\Sigma}}
 \begin{pmatrix} \sigma_{22} & -\sigma_{12} \\ 0 & \sqrt{\det\Sigma} \end{pmatrix}$$
 satisfying $T \Sigma T^\intercal = I_2$. -/
-def whiteningMatrix (Sigma : Matrix (Fin 2) (Fin 2) ℝ) : Matrix (Fin 2) (Fin 2) ℝ :=
+@[expose] def whiteningMatrix (Sigma : Matrix (Fin 2) (Fin 2) ℝ) : Matrix (Fin 2) (Fin 2) ℝ :=
   (Real.sqrt (Sigma 1 1 * Sigma.det))⁻¹ • !![Sigma 1 1, -Sigma 0 1; 0, Real.sqrt Sigma.det]
 
-/-- The matrix formula printed in Proposition `prop:whitening` (`main.tex`, line 121) with
+/-- The matrix formula printed in Proposition 1.3 (`main.tex`, line 121) with
 $\det\Sigma$ instead of $\sqrt{\det\Sigma}$ in the $(2,2)$ entry. -/
-def printedWhiteningMatrix (Sigma : Matrix (Fin 2) (Fin 2) ℝ) : Matrix (Fin 2) (Fin 2) ℝ :=
+@[expose] def printedWhiteningMatrix (Sigma : Matrix (Fin 2) (Fin 2) ℝ) :
+    Matrix (Fin 2) (Fin 2) ℝ :=
   (Real.sqrt (Sigma 1 1 * Sigma.det))⁻¹ • !![Sigma 1 1, -Sigma 0 1; 0, Sigma.det]
 
 /-- Counterexample showing that the literal matrix printed on line 121 of `main.tex` does not
@@ -380,7 +381,7 @@ theorem whiteningMatrix_one_one (Sigma : Matrix (Fin 2) (Fin 2) ℝ) :
     whiteningMatrix Sigma 1 1 = (Real.sqrt (Sigma 1 1 * Sigma.det))⁻¹ * Real.sqrt Sigma.det := by
   simp [whiteningMatrix]
 
-/-- Proposition `prop:whitening` (whitening identity):
+/-- Proposition 1.3 (whitening identity):
 $T(\Sigma) \Sigma T(\Sigma)^\intercal = I_2$. -/
 theorem whiteningMatrix_mul_sigma_mul_transpose {Sigma : Matrix (Fin 2) (Fin 2) ℝ}
     (hSigma : Sigma.PosDef) :
@@ -430,7 +431,7 @@ theorem det_whiteningMatrix {Sigma : Matrix (Fin 2) (Fin 2) ℝ} (hSigma : Sigma
 
 /-- Planar linear map $(u, v) \mapsto T(\Sigma)(u, v)^\intercal$ associated with the whitening
 matrix. -/
-def whiteningApply (Sigma : Matrix (Fin 2) (Fin 2) ℝ) (p : ℝ × ℝ) : ℝ × ℝ :=
+@[expose] def whiteningApply (Sigma : Matrix (Fin 2) (Fin 2) ℝ) (p : ℝ × ℝ) : ℝ × ℝ :=
   (whiteningMatrix Sigma 0 0 * p.1 + whiteningMatrix Sigma 0 1 * p.2,
    whiteningMatrix Sigma 1 0 * p.1 + whiteningMatrix Sigma 1 1 * p.2)
 
@@ -465,7 +466,7 @@ theorem whiteningApply_mem_upperHalfPlane2D_iff {Sigma : Matrix (Fin 2) (Fin 2) 
     · intro hv
       exact Or.inl ⟨hv, hsq.le⟩)
 
-/-- Proposition `prop:whitening` (uniqueness): $T(\Sigma)$ is the unique $2 \times 2$ real matrix
+/-- Proposition 1.3 (uniqueness): $T(\Sigma)$ is the unique $2 \times 2$ real matrix
 $S$ satisfying $S \Sigma S^\intercal = I_2$, $\det S > 0$, and $S(\mathbb{H}_+) = \mathbb{H}_+$. -/
 theorem whiteningMatrix_unique {Sigma S : Matrix (Fin 2) (Fin 2) ℝ} (hSigma : Sigma.PosDef)
     (hS_white : S * Sigma * Sᵀ = 1) (hS_det : 0 < S.det)
@@ -540,7 +541,7 @@ theorem whiteningMatrix_unique {Sigma S : Matrix (Fin 2) (Fin 2) ℝ} (hSigma : 
 
 /-- Transformed reflection slope
 $\widetilde{r} = \frac{\sigma_{22} r - \sigma_{12}}{\sqrt{\det\Sigma}}$ under $T(\Sigma)$. -/
-def whitenedReflSlope (Sigma : Matrix (Fin 2) (Fin 2) ℝ) (r : ℝ) : ℝ :=
+@[expose] def whitenedReflSlope (Sigma : Matrix (Fin 2) (Fin 2) ℝ) (r : ℝ) : ℝ :=
   (Sigma 1 1 * r - Sigma 0 1) / Real.sqrt Sigma.det
 
 /-- Transformation of a reflection vector $R = (r, 1)^\intercal$ under $T(\Sigma)$:
@@ -632,6 +633,11 @@ def whiteningLinearEquiv {Sigma : Matrix (Fin 2) (Fin 2) ℝ} (hSigma : Sigma.Po
       · field_simp [h22.ne', hsqprod]; ring
       · field_simp [hsq22]⟩
 
+@[simp]
+lemma whiteningLinearEquiv_apply {Sigma : Matrix (Fin 2) (Fin 2) ℝ} (hSigma : Sigma.PosDef)
+    (p : ℝ × ℝ) :
+    whiteningLinearEquiv hSigma p = whiteningApply Sigma p := by rfl
+
 private lemma map_mul_left_volume_of_pos {a : ℝ} (ha : 0 < a) :
     Measure.map (fun u : ℝ ↦ a * u) volume = ENNReal.ofReal a⁻¹ • volume := by
   have : IsLocallyFiniteMeasure (ENNReal.ofReal a⁻¹ • (volume : Measure ℝ)) :=
@@ -647,7 +653,7 @@ private lemma map_mul_left_volume_of_pos {a : ℝ} (ha : 0 < a) :
   congr 1
   field_simp [ha.ne']
 
-/-- Proposition `prop:whitening` (pushforward density formula): if
+/-- Proposition 1.3 (pushforward density formula): if
 $\widetilde{\boldsymbol{\pi}} = T_* \boldsymbol{\pi}$ has density $\widetilde{\pi}$ with respect
 to Lebesgue measure on $\mathbb{R}^2$, then $\boldsymbol{\pi}$ has density
 $$\pi(u, v) = \frac{1}{\sqrt{\det\Sigma}}

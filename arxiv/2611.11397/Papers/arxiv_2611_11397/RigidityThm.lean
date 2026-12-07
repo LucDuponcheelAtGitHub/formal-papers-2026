@@ -563,7 +563,7 @@ private lemma shiftTensor_equivFun {C : Type*} [Field C] {m : ℕ}
     Module.Basis.baseChange_repr_tmul, Module.Basis.repr_self, Finsupp.single_apply,
     ite_smul, one_smul, zero_smul, Finset.sum_ite_eq', Finset.mem_univ, ↓reduceIte]
 
-/-- **Theorem 2.5** (`\label{result_original_3_1,rigidity}`): Under the rigidity hypothesis
+/-- **Theorem 2.5**: Under the rigidity hypothesis
 $A(x) = h + O(x^{-2})$ with $h \in G(C)$ semisimple and
 $1 \notin \mathrm{span}_{\mathbb{Q}} \mathcal{P}(A)$, every rational difference-invariant $K$-line
 $L \subseteq K \otimes_C V$ in any finite-dimensional algebraic representation is the scalar
@@ -1378,7 +1378,7 @@ theorem example_glTwo_nonconstant_line {C : Type u} [Field C] [CharZero C] :
     rw [← hval] at hc_le
     exact absurd hc_le (not_le_of_gt (WithZero.coe_lt_coe.mpr (by decide)))
 
-/-- **Remark 2.7** (`\label{result_original_3_3}`): When $\mathcal{P}$ is nonempty and
+/-- **Remark 2.7**: When $\mathcal{P}$ is nonempty and
 $s_0 \in \mathcal{P}$, the non-containment $1 \notin \mathrm{span}_{\mathbb{Q}}
 \{s - s_0 : s \in \mathcal{P}\}$ is equivalent to
 $\bigl\{\sum_{s \in \mathcal{P}} k_s s :

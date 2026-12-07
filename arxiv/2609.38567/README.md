@@ -1,5 +1,7 @@
 # On $c$-Polynomial Factorisations (`arXiv:2609.38567v2`)
 
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of the mathematical definitions, lemmas, theorems, corollaries, and remarks in
 Harry Hylock, Matthew C. Lettington, and Karl Michael Schmidt, *"On c-polynomial factorisations"*,
 `arXiv:2609.38567` (`arXiv:2609.38567v2`, staged TeX source `cPFJOF_arXiv.tex`).

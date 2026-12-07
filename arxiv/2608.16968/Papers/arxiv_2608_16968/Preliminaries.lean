@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Maksim V. Kukushkin, Mikhail S. Arbatskiy,
    Dmitriy E. Balandin, Alexey V. Churov, "Diagonal Multi-omics Integration of Heterogeneous
-   Datasets", arXiv:2608.16968 (v1), https://arxiv.org/abs/2608.16968. Original paper copyright
+   Datasets", arXiv:2608.16968 (v2), https://arxiv.org/abs/2608.16968. Original paper copyright
    (c) 2026 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -54,20 +54,20 @@ of heterogeneous datasets under standard Lean axioms.
 
 ## Source correspondence
 
-`Kukushkin.tex` (`arXiv:2608.16968v1`), Section 2 (`Preliminaries`):
+`Kukushkin.tex` (`arXiv:2608.16968v2`), Section 2 (`Preliminaries`):
 - Coupled weight matrix `W`, degree matrix `D`, coupled Laplacian `L = D - W`, symmetry
   `L* = \bar{L}`, kernel `N(L) = span{1}`, orthogonal decomposition `ℂⁿ = N(L) ⊕ R(L)`, and
   invariance of `R(L)`: `IsCoupledWeight`, `degreeDiag`, `coupledLaplacian`,
   `ker_coupledLaplacian_eq_span_ones`, `range_coupledLaplacian_eq_ker_orthogonal`,
   `isCompl_ker_range_coupledLaplacian`, `finrank_range_coupledLaplacian`,
   `coupledLaplacian_mapsTo_range`.
-- Equation `\eqref{1}`: `trace_coupledLaplacian_eq_half_sum_sq`,
+- Eq. (1) (`Kukushkin.tex:256–258`): `trace_coupledLaplacian_eq_half_sum_sq`,
   `inner_coupledLaplacian_self_eq_half_sum_sq`.
-- Equation `\eqref{2}` and sets `\mathfrak{M}_m^n`, `\psi`, `H`, `\Psi(\theta)`:
+- Eq. (2) (`Kukushkin.tex:260–267`) and sets `\mathfrak{M}_m^n`, `\psi`, `H`, `\Psi(\theta)`:
   `connectionMatrix`, `ambientStiefelSet`, `coupledStiefelSet`, `coupledTrace`,
   `eulerHermitian`, `sectorialHermitian`, `coupledNumericalRange`, and the manifold theorems.
-- Lemma `\ref{L1}`: `ker_sectorialHermitian_eq_ker_coupledLaplacian_Ioo` (proved as a corollary
-  of `ker_sectorialHermitian_eq_ker_coupledLaplacian` on `[0, π / 2]`).
+- Lemma 1 (`Kukushkin.tex:277–281`): `ker_sectorialHermitian_eq_ker_coupledLaplacian_Ioo`
+  (proved as a corollary of `ker_sectorialHermitian_eq_ker_coupledLaplacian` on `[0, π / 2]`).
 - Argument interval `\mathbb{J} ⊂ (0, π / 2)`:
   `coupledNumericalRange_subset_openFirstQuadrant`, `exists_arg_image_coupledNumericalRange_eq_Icc`.
 
@@ -76,7 +76,7 @@ of heterogeneous datasets under standard Lean axioms.
 None.
 -/
 
-@[expose] public section
+public section
 
 noncomputable section
 
@@ -96,7 +96,7 @@ def IsCoupledWeight {n : ℕ} (W : Matrix (Fin n) (Fin n) ℂ) : Prop :=
 
 /-- Definitional expansion of `IsCoupledWeight`. -/
 theorem isCoupledWeight_def {n : ℕ} (W : Matrix (Fin n) (Fin n) ℂ) :
-    IsCoupledWeight W = (W.IsSymm ∧ ∀ s j : Fin n, 0 < (W s j).re ∧ 0 < (W s j).im) := rfl
+    IsCoupledWeight W = (W.IsSymm ∧ ∀ s j : Fin n, 0 < (W s j).re ∧ 0 < (W s j).im) := by rfl
 
 /-- Characterization of `IsCoupledWeight`. -/
 @[simp, grind =]
@@ -141,7 +141,7 @@ def degreeDiag {n : ℕ} (W : Matrix (Fin n) (Fin n) ℂ) : Matrix (Fin n) (Fin 
 
 /-- Definitional expansion of `degreeDiag`. -/
 theorem degreeDiag_def {n : ℕ} (W : Matrix (Fin n) (Fin n) ℂ) :
-    degreeDiag W = Matrix.diagonal fun j ↦ ∑ k : Fin n, W k j := rfl
+    degreeDiag W = Matrix.diagonal fun j ↦ ∑ k : Fin n, W k j := by rfl
 
 /-- Entrywise expansion of `degreeDiag`. -/
 @[simp, grind =]
@@ -181,7 +181,7 @@ def coupledLaplacian {n : ℕ} (W : Matrix (Fin n) (Fin n) ℂ) : Matrix (Fin n)
 
 /-- Definitional expansion of `coupledLaplacian`. -/
 theorem coupledLaplacian_def {n : ℕ} (W : Matrix (Fin n) (Fin n) ℂ) :
-    coupledLaplacian W = degreeDiag W - W := rfl
+    coupledLaplacian W = degreeDiag W - W := by rfl
 
 /-- Entrywise expansion of `coupledLaplacian`. -/
 @[simp, grind =]
@@ -237,7 +237,7 @@ def connectionMatrix {n : ℕ} (W : Matrix (Fin n) (Fin n) ℂ) (ζ : Fin n → 
 theorem connectionMatrix_def {n : ℕ} (W : Matrix (Fin n) (Fin n) ℂ) (ζ : Fin n → ℝ) :
     connectionMatrix W ζ =
       Matrix.diagonal fun j ↦
-        (((degreeDiag W j j * Complex.exp ((ζ j : ℂ) * Complex.I)).re : ℝ) : ℂ) := rfl
+        (((degreeDiag W j j * Complex.exp ((ζ j : ℂ) * Complex.I)).re : ℝ) : ℂ) := by rfl
 
 /-- Entrywise expansion of `connectionMatrix`. -/
 @[simp, grind =]
@@ -333,7 +333,7 @@ def coupledTrace {n m : ℕ} (W : Matrix (Fin n) (Fin n) ℂ) (X : Matrix (Fin n
 /-- Definitional expansion of `coupledTrace`. -/
 theorem coupledTrace_def {n m : ℕ} (W : Matrix (Fin n) (Fin n) ℂ)
     (X : Matrix (Fin n) (Fin m) ℂ) :
-    coupledTrace W X = (Xᴴ * coupledLaplacian W * X).trace := rfl
+    coupledTrace W X = (Xᴴ * coupledLaplacian W * X).trace := by rfl
 
 /-- The Euler–Lagrange Hermitian matrix
 `H(X) = \overline{ψ(X)} L + ψ(X) Lᴴ`. -/
@@ -346,7 +346,7 @@ theorem eulerHermitian_def {n m : ℕ} (W : Matrix (Fin n) (Fin n) ℂ)
     (X : Matrix (Fin n) (Fin m) ℂ) :
     eulerHermitian W X =
       star (coupledTrace W X) • coupledLaplacian W +
-        coupledTrace W X • (coupledLaplacian W)ᴴ := rfl
+        coupledTrace W X • (coupledLaplacian W)ᴴ := by rfl
 
 /-- Entrywise expansion of `eulerHermitian`. -/
 @[simp, grind =]
@@ -371,7 +371,7 @@ def sectorialHermitian {n : ℕ} (W : Matrix (Fin n) (Fin n) ℂ) (θ : ℝ) :
 
 /-- Definitional expansion of `sectorialHermitian`. -/
 theorem sectorialHermitian_def {n : ℕ} (W : Matrix (Fin n) (Fin n) ℂ) (θ : ℝ) :
-    sectorialHermitian W θ = (coupledLaplacian W).sectorialPencilHerm θ := rfl
+    sectorialHermitian W θ = (coupledLaplacian W).sectorialPencilHerm θ := by rfl
 
 /-- Entrywise expansion of `sectorialHermitian`. -/
 @[simp, grind =]
@@ -395,7 +395,7 @@ def ambientStiefelSet {n : ℕ} (W : Matrix (Fin n) (Fin n) ℂ) (ζ : Fin n →
 /-- Definitional expansion of `ambientStiefelSet`. -/
 theorem ambientStiefelSet_def {n : ℕ} (W : Matrix (Fin n) (Fin n) ℂ) (ζ : Fin n → ℝ) (m : ℕ) :
     ambientStiefelSet W ζ m =
-      Matrix.weightedComplexStiefelSet (connectionMatrix W ζ) (Fin m) := rfl
+      Matrix.weightedComplexStiefelSet (connectionMatrix W ζ) (Fin m) := by rfl
 
 /-- Membership criterion for `ambientStiefelSet`. -/
 @[simp, grind =]
@@ -415,7 +415,7 @@ def coupledStiefelSet {n : ℕ} (W : Matrix (Fin n) (Fin n) ℂ) (ζ : Fin n →
 theorem coupledStiefelSet_def {n : ℕ} (W : Matrix (Fin n) (Fin n) ℂ) (ζ : Fin n → ℝ) (m : ℕ) :
     coupledStiefelSet W ζ m =
       Matrix.subspaceWeightedStiefelSet (LinearMap.range (coupledLaplacian W).toEuclideanLin)
-        (connectionMatrix W ζ) (Fin m) := rfl
+        (connectionMatrix W ζ) (Fin m) := by rfl
 
 /-- Membership criterion for `coupledStiefelSet`. -/
 @[simp, grind =]
@@ -437,7 +437,7 @@ theorem coupledNumericalRange_def {n : ℕ} (W : Matrix (Fin n) (Fin n) ℂ) (ζ
     (m : ℕ) :
     coupledNumericalRange W ζ m =
       Matrix.subspaceWeightedKNumericalRange (LinearMap.range (coupledLaplacian W).toEuclideanLin)
-        (coupledLaplacian W) (connectionMatrix W ζ) m := rfl
+        (coupledLaplacian W) (connectionMatrix W ζ) m := by rfl
 
 /-- Membership criterion for `coupledNumericalRange`. -/
 @[simp, grind =]

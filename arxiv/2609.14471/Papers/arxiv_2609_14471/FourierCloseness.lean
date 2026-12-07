@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Qijun Gu, Minh Quang Nguyên, "An explicit
    power-saving bound for Sárközy's Theorem on shifted primes, assuming GRH",
-   arXiv:2609.14471v4, https://arxiv.org/abs/2609.14471. Original paper copyright (c) 2026 the
+   arXiv:2609.14471v2, https://arxiv.org/abs/2609.14471. Original paper copyright (c) 2026 the
    author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided
    without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
    Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
@@ -25,7 +25,7 @@ import Papers.arxiv_2609_14471.FejerKernel
 import Papers.arxiv_2609_14471.MajorArcKernel
 
 /-!
-# Fourier Closeness of the Shifted-Prime and Sieve Weights for `arXiv:2609.14471v4`
+# Fourier Closeness of the Shifted-Prime and Sieve Weights for `arXiv:2609.14471v2`
 
 This module completes Section 3 and proves Proposition 2.1
 of `conditional_paper_v4.tex`, passing from the prime-supported weight
@@ -57,8 +57,8 @@ Fourier side under `GeneralizedRiemannHypothesis`, together with Dirichlet-GRH h
 
 ## Source correspondence
 
-- `conditional_paper_v4.tex`, Section 2
-  `\label{fourier closeness lemma}` (lines 225–230) and Section 3 (lines 445–598).
+- `conditional_paper_v4.tex`, Section 2,
+  Proposition 2.1 (lines 225–230) and Section 3 (lines 445–598).
 
 ## Formalization Notes
 

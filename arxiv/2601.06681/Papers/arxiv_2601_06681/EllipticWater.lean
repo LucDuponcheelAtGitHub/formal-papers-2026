@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Maciej Tadej, Ricardo Martinez-Garcia,
    Michael Hecht, "Extinction and persistence criteria in non-local Klausmeier model of
-   vegetation dynamics on flat landscapes", arXiv:2601.06681 (v1),
+   vegetation dynamics on flat landscapes", arXiv:2601.06681 (v2),
    https://arxiv.org/abs/2601.06681. Original paper copyright (c) 2026 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -30,11 +30,11 @@ import TauCeti.Analysis.Sobolev.Wkp.Laplacian
 import TauCeti.MeasureTheory.Function.L2Space
 
 /-!
-# Elliptic Water Resolvent, Profile $W(v)$, and Lipschitz Continuity (`arXiv:2601.06681v1`)
+# Elliptic Water Resolvent, Profile $W(v)$, and Lipschitz Continuity (`arXiv:2601.06681v2`)
 
 This module formalizes the elliptic water resolvent, existence/uniqueness, maximum principle, and
 local Lipschitz continuity from Section 3.1 of Tadej, Martinez-Garcia, and Hecht
-(`arXiv:2601.06681v1`), proved under standard Lean axioms:
+(`arXiv:2601.06681v2`), proved under standard Lean axioms:
 
 - **Elliptic water resolvent and profile $W(v)$**: for any bounded $C^{1,1}$ domain
   $\Omega \subset \mathbb{R}^n$ ($n \ge 1$), $d_w > 0$, $A \in \mathbb{R}$, and

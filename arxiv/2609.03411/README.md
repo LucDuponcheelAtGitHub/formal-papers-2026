@@ -1,9 +1,11 @@
 # Adjacent Vertex Distinguishing Total Chromatic Number of Graph Products (`arXiv:2609.03411`)
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 - **Authors**: Amitayu Banerjee, J. Geetha, and K. Somasundaram
 - **Title**: *Adjacent vertex distinguishing total chromatic number of graph products*
 - **Source**: `arXiv:2609.03411v1` (`AVD_total_coloring_of_Product.tex`, CC-BY 4.0)
-- **Umbrella module**: [`Papers/arxiv-2609.03411.lean`](Papers/arxiv_2609_03411/)
+- **Formalization modules**: [`Papers/arxiv_2609_03411/`](Papers/arxiv_2609_03411/)
 
 ## Scope and Foundations
 
@@ -23,7 +25,7 @@ This directory formalizes `arXiv:2609.03411` under standard Lean axioms (`propex
 | **Section 4** (Direct product $G \times H$ & lexicographic product $G \circ H$) | `Theorem 4.1`, `Theorem 4.2`, `Claim 3`, `Theorem 4.3` | [`DirectAndLexProduct.lean`](Papers/arxiv_2609_03411/DirectAndLexProduct.lean) | `Papers.arxiv_2609_03411.IsBipartite.avdTotalChromaticNumber_tensorProd_le`, `Papers.arxiv_2609_03411.avdTotalChromaticNumber_tensorProd_le_of_connected_card_ge_three`, `Papers.arxiv_2609_03411.lexProdAvdColoring`, `Papers.arxiv_2609_03411.isAvdTotalColoring_lexProdAvdColoring`, `Papers.arxiv_2609_03411.satisfiesAvdTotalColoringConjecture_lexProd`, witnesses on $K_2 \times K_3$ and $K_2 \circ P_3$ |
 | **Section 5** (Skew product $G \Delta H$) | `Claim 4`, `Theorem 5.1` | [`SkewProduct.lean`](Papers/arxiv_2609_03411/SkewProduct.lean) | `Papers.arxiv_2609_03411.skewProdAvdColoring`, `Papers.arxiv_2609_03411.claim4_skewProd_avd_total_coloring`, `Papers.arxiv_2609_03411.IsClassOne.avdTotalChromaticNumber_skewProd_le_of_mem_one_two_three`, `Papers.arxiv_2609_03411.IsClassOne.isAvdTotalType_one_skewProd`, witness on $K_2 \Delta P_3$ |
 | **Section 6** (Comb product $G \triangleright_o H$) | `Claim 5`, `Theorem 6.1`, `Theorem 6.2` | [`CombProduct.lean`](Papers/arxiv_2609_03411/CombProduct.lean) | `Papers.arxiv_2609_03411.combProdColoring`, `Papers.arxiv_2609_03411.claim5_combProd_avd_total_coloring`, `Papers.arxiv_2609_03411.satisfiesAvdTotalColoringConjecture_combProd_of_connected`, `Papers.arxiv_2609_03411.IsAvdTotalType.satisfiesAvdTotalColoringConjecture_combProd`, witnesses on $K_2 \triangleright_0 K_2$ and $C_4 \triangleright_0 K_2$ |
-| **Section 7** (Cover product $G \circledast H$) | `Claim 6`, `Claim 7`, `Theorem 7.1` | [`CoverProduct.lean`](Papers/arxiv_2609_03411/CoverProduct.lean) | `Papers.arxiv_2609_03411.claim6_not_maxDegree_outside_cover`, `Papers.arxiv_2609_03411.maxDegree_coverProd_eq_max`, `Papers.arxiv_2609_03411.claim7_coverProd_isAvdTotalColoring`, `Papers.arxiv_2609_03411.avdTotalChromaticNumber_coverProd_le_max_add_three`, `Papers.arxiv_2609_03411.satisfiesAvdTotalColoringConjecture_coverProd`, counterexample on $S(K_{1, 3}) \circledast P_{10}$, positive witness on $K_{1, 3} \circledast P_6$ |
+| **Section 7** (Cover product $G \circledast H$) | `Claim 6`, `Claim 7`, `Theorem 7.1` | [`CoverProduct.lean`](Papers/arxiv_2609_03411/CoverProduct.lean) | `Papers.arxiv_2609_03411.claim6_not_maxDegree_outside_cover`, `Papers.arxiv_2609_03411.maxDegree_coverProd_eq_max`, `Papers.arxiv_2609_03411.claim7_coverProd_isAvdTotalColoring`, `Papers.arxiv_2609_03411.avdTotalChromaticNumber_coverProd_le_max_add_three`, `Papers.arxiv_2609_03411.satisfiesAvdTotalColoringConjecture_coverProd`, `Papers.arxiv_2609_03411.isBipartite_coverProd_of_indep`, counterexample on $S(K_{1, 3}) \circledast P_{10}$ (including `Papers.arxiv_2609_03411.satisfiesAvdTotalColoringConjecture_subdividedClawGraph_coverProd_pathGraph_ten`), positive witness on $K_{1, 3} \circledast P_6$ |
 | **Section 8** (Indu–Bala product $G_1 \blacktriangledown G_2$) | `Claim 8`, `Claim 9`, `Claim 10`, `Theorem 8.1` | [`InduBalaProduct.lean`](Papers/arxiv_2609_03411/InduBalaProduct.lean) | `Papers.arxiv_2609_03411.induBalaProdColoring`, `Papers.arxiv_2609_03411.claim8_bipartite_subcoloring_properties`, `Papers.arxiv_2609_03411.claim9_cross_copy_edgeColorSet_ne`, `Papers.arxiv_2609_03411.claim10_induBalaProd_avd_total_coloring`, `Papers.arxiv_2609_03411.satisfiesAvdTotalColoringConjecture_induBalaProd`, witness on $P_5 \blacktriangledown P_3$ |
 
 ## Formalization Notes
@@ -66,16 +68,17 @@ In [`CoverProduct.lean`](Papers/arxiv_2609_03411/CoverProduct.lean), we construc
   \[
     \Delta(G \circledast H) = 7 < 8 = \max\{\Delta(G) + k_2,\; \Delta(H) + k_1\}
   \]
-  (`Papers.arxiv_2609_03411.maxDegree_coverProd_subdividedClawGraph_pathGraph_ten_lt`), so the palette $C \cup D$ of Claim 7 has size $\Delta(G) + k_2 + 3 = 11 = \Delta(G \circledast H) + 4$.
+  (`Papers.arxiv_2609_03411.maxDegree_coverProd_subdividedClawGraph_pathGraph_ten_lt`), so the palette $C \cup D$ of Claim 7 has size $\Delta(G) + k_2 + 3 = 11 = \Delta(G \circledast H) + 4$. (Note that $S(K_{1, 3}) \circledast P_{10}$ itself still satisfies the AVD-TCC because its minimum vertex covers are independent sets, making the cover product bipartite; see `Papers.arxiv_2609_03411.satisfiesAvdTotalColoringConjecture_subdividedClawGraph_coverProd_pathGraph_ten`.)
 
 #### Sharp Amended Statements Formalized
-In [`CoverProduct.lean`](Papers/arxiv_2609_03411/CoverProduct.lean), we formalize both the unconditional chromatic bound proved by the paper's construction and the sharp repaired AVD-TCC theorem:
+In [`CoverProduct.lean`](Papers/arxiv_2609_03411/CoverProduct.lean), we formalize the unconditional chromatic bound proved by the paper's construction, the sharp repaired AVD-TCC theorem, and the independent-cover bipartite case:
 1. **Unconditional Claim 7 construction and chromatic bound**: Claim 7 holds without modification (`Papers.arxiv_2609_03411.claim7_coverProd_isAvdTotalColoring`) and yields the unconditional upper bound
    \[
      \chi''_a(G \circledast H) \le \max\{\Delta(G) + k_2,\; \Delta(H) + k_1\} + 3
    \]
    under Theorem 7.1's original hypotheses (`Papers.arxiv_2609_03411.avdTotalChromaticNumber_coverProd_le_max_add_three` and `Papers.arxiv_2609_03411.avdTotalChromaticNumber_coverProd_le_of_minVertexCover`).
-2. **Amended maximum-degree identity and Theorem 7.1**: When the dominant factor's vertex cover contains at least one vertex achieving its maximum degree ($\exists v \in VC(G),\; \deg_G(v) = \Delta(G)$ in the $\Delta(H) \le \Delta(G),\; k_1 + 1 < k_2$ branch, or symmetrically for $H$), equality $\Delta(G \circledast H) = \max\{\Delta(G) + k_2,\; \Delta(H) + k_1\}$ holds (`Papers.arxiv_2609_03411.maxDegree_coverProd_eq_max`) and $G \circledast H$ satisfies the AVD Total Coloring Conjecture (`Papers.arxiv_2609_03411.satisfiesAvdTotalColoringConjecture_coverProd` and `Papers.arxiv_2609_03411.satisfiesAvdTotalColoringConjecture_coverProd_of_minVertexCover`), verified on the non-degenerate tree witness $K_{1, 3} \circledast P_6$ (`Papers.arxiv_2609_03411.satisfiesAvdTotalColoringConjecture_starGraph_four_coverProd_pathGraph_six`).
+2. **Amended maximum-degree identity and Theorem 7.1**: When the dominant factor's vertex cover contains at least one vertex achieving its maximum degree ($\exists v \in VC(G),\; \deg_G(v) = \Delta(G)$ in the $\Delta(H) \le \Delta(G),\; k_1 + 1 < k_2$ branch, or symmetrically for $H$—which is both necessary and sufficient for Claim 7's palette size to be at most $\Delta(G \circledast H) + 3$), equality $\Delta(G \circledast H) = \max\{\Delta(G) + k_2,\; \Delta(H) + k_1\}$ holds (`Papers.arxiv_2609_03411.maxDegree_coverProd_eq_max`) and $G \circledast H$ satisfies the AVD Total Coloring Conjecture (`Papers.arxiv_2609_03411.satisfiesAvdTotalColoringConjecture_coverProd` and `Papers.arxiv_2609_03411.satisfiesAvdTotalColoringConjecture_coverProd_of_minVertexCover`), verified on the non-degenerate tree witness $K_{1, 3} \circledast P_6$ (`Papers.arxiv_2609_03411.satisfiesAvdTotalColoringConjecture_starGraph_four_coverProd_pathGraph_six`).
+3. **Independent vertex covers**: When $VC(G)$ and $VC(H)$ are independent sets in $G$ and $H$, $G \circledast H$ is bipartite (`Papers.arxiv_2609_03411.isBipartite_coverProd_of_indep`) and therefore satisfies the AVD Total Coloring Conjecture via the Tian–Wang bound regardless of whether maximum-degree vertices lie in the covers.
 
 ---
 
@@ -93,4 +96,4 @@ For completeness, two minor display-level conventions inside proof bodies do not
 - **Source**: https://arxiv.org/abs/2609.03411v1 (`arXiv:2609.03411v1`); arXiv math.CO (2026)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
-- **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` is an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
+- **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` are an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.

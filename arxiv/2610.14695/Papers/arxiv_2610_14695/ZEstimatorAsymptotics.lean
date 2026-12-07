@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Michael Bücker, "The price of a weak shadow
    variable: inference under nonignorable missingness as relevance vanishes", arXiv:2610.14695
-   (v1), https://arxiv.org/abs/2610.14695. Original paper copyright (c) 2026 the author(s),
+   (v3), https://arxiv.org/abs/2610.14695. Original paper copyright (c) 2026 the author(s),
    licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without
    warranties (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications:
    mathematical statements and proofs translated and formalized in Lean 4; no endorsement by the
@@ -33,18 +33,18 @@ import TauCeti.Analysis.Matrix.MeasurableSpace
 import TauCeti.Probability.Distributions.Gaussian.Affine
 
 /-!
-# Z-Estimator Linearization and Asymptotic Normality (`\label{sec-zest}`, `\label{thm-if}`)
+# Z-Estimator Linearization and Asymptotic Normality (Appendix C.9, Theorem 5.2)
 
-This module formalizes Theorem `\label{thm-if}` (`\label{eq-if}`) and Appendix Section
-`\label{sec-zest}` of Michael Bücker's "The price of a weak shadow variable: inference under
-nonignorable missingness as relevance vanishes" (`arXiv:2610.14695v1`):
+This module formalizes Theorem 5.2 (eq. (18)) and Appendix C.9 of Michael Bücker's "The price
+of a weak shadow variable: inference under nonignorable missingness as relevance vanishes"
+(`arXiv:2610.14695v3`):
 
-- **Complete-data & empirical Jacobians (`\label{sec-zest}`)**: `completeDataJacobian`,
+- **Complete-data & empirical Jacobians (Appendix C.9)**: `completeDataJacobian`,
   `empEstimatingFnJacobian`, identification `integral_completeDataJacobian_eq` under
   `DerivativeRepresenterInSieve` and `ShadowExclusion`, componentwise mean-value linearization on a
   compact neighborhood of `β₀`, and a countable-modulus uniform law of large numbers on
   `Metric.closedBall β₀ r`.
-- **Asymptotic normality of the Z-estimator (`\label{thm-if}`, `\label{eq-if}`)**:
+- **Asymptotic normality of the Z-estimator (Theorem 5.2, eq. (18))**:
   `tendstoInDistribution_zEstimator`, proving
   `√n • (β̂_n - β₀) ⇒ N(0, H⁻¹ Σ_IF H⁻¹ᵀ)` under i.i.d. sampling, standing regularity conditions,
   `0 ≤ λ_n`, `√n λ_n → 0`, and `P{Ĝ_{λ_n}(β̂_n) ≠ 0} → 0`.
@@ -61,11 +61,11 @@ namespace Papers.arxiv_2610_14695
 open Filter Matrix MeasureTheory ProbabilityTheory Real Set
 open scoped Topology ProbabilityTheory ENNReal
 
-/-! ### 1. Complete-Data and Empirical Jacobians (`\label{sec-zest}`) -/
+/-! ### 1. Complete-Data and Empirical Jacobians (Appendix C.9) -/
 
 section Jacobians
 
-/-- Complete-data Jacobian `H = E[∂ψ(β₀)/∂βᵀ]` (`\label{def-diff}`, `\label{sec-zest}`). -/
+/-- Complete-data Jacobian `H = E[∂ψ(β₀)/∂βᵀ]` (Appendix Condition B.5, Appendix C.9). -/
 noncomputable def completeDataJacobian {Ω : Type*} {p : ℕ} [MeasurableSpace Ω] (P : Measure Ω)
     (ψ : Ω → (Fin p → ℝ) → (Fin p → ℝ)) (β₀ : Fin p → ℝ) : Matrix (Fin p) (Fin p) ℝ :=
   Matrix.of fun j k ↦ ∫ ω, fderiv ℝ (fun β' ↦ ψ ω β' j) β₀ (Pi.single k 1) ∂P
@@ -82,7 +82,7 @@ theorem completeDataJacobian_apply {Ω : Type*} {p : ℕ} [MeasurableSpace Ω] (
       ∫ ω, fderiv ℝ (fun β' ↦ ψ ω β' j) β₀ (Pi.single k 1) ∂P := by rfl
 
 /-- Empirical estimating-function Jacobian evaluated rowwise at `βTilde : Fin p → Fin p → ℝ`
-(`\label{sec-zest}`). -/
+(Appendix C.9). -/
 noncomputable def empEstimatingFnJacobian {Ω ι : Type*} {p : ℕ} [Fintype ι] [DecidableEq ι]
     (R : ℕ → Ω → ℝ) (a b : ℕ → Ω → ι → ℝ) (ψ : ℕ → Ω → (Fin p → ℝ) → (Fin p → ℝ))
     (lam : ℝ) (n : ℕ) (ω : Ω) (βTilde : Fin p → (Fin p → ℝ)) : Matrix (Fin p) (Fin p) ℝ :=
@@ -237,7 +237,7 @@ private lemma spectralNorm_empMatrix_le_toLp_ze {Ω ι₁ ι₂ : Type*} [Measur
       Pi.smul_apply, smul_eq_mul, Finset.sum_apply]; rfl
   rw [Real.rpow_two, hDrs, WithLp.ofLp_toLp]
 
-/-- **Complete-data Jacobian identity** (`\label{sec-zest}`): under `DerivativeRepresenterInSieve`,
+/-- **Complete-data Jacobian identity** (Appendix C.9): under `DerivativeRepresenterInSieve`,
 `ShadowExclusion`, `0 < π₀` a.s., `NonSingularDesign`, `(Y, X)`-measurability, and $L^4$ bounds,
 `E[R ∂_k ψ(β₀)_j] + q₀ ⬝ᵥ E[R a ∂_k ψ(β₀)_j] = completeDataJacobian P ψ β₀ j k`. -/
 theorem integral_completeDataJacobian_eq {Ω 𝓨 𝓧 𝓩 ι : Type*} {p : ℕ} [MeasurableSpace Ω]
@@ -379,7 +379,7 @@ private lemma hasFDerivAt_empEstimatingFn {Ω ι : Type*} {p : ℕ} [Fintype ι]
   simpa only [smul_eq_mul, Finset.smul_sum] using
     ((HasFDerivAt.fun_sum fun i _ ↦ (hψ_fderiv i).const_mul _).const_mul (n : ℝ)⁻¹)
 
-/-- **Componentwise mean-value linearization** (`\label{sec-zest}`): for `β ∈ closedBall β₀ r ⊆
+/-- **Componentwise mean-value linearization** (Appendix C.9): for `β ∈ closedBall β₀ r ⊆
 interior N`, there exist coordinate-wise intermediate points `βTilde : Fin p → (Fin p → ℝ)` in
 `closedBall β₀ r` satisfying `Ĝ_λ(β) - Ĝ_λ(β₀) = Ĥ_λ(βTilde) *ᵥ (β - β₀)`. -/
 theorem empEstimatingFn_sub_eq_empEstimatingFnJacobian_mulVec {Ω ι : Type*} {p : ℕ} [Fintype ι]
@@ -468,7 +468,7 @@ private lemma tendsto_measureReal_empMean_abs_sub_gt {Ω : Type*} [MeasurableSpa
     simp [Y, g, empMean_apply]
   rw [Set.mem_ofPred, hnorm]; linarith [Set.mem_ofPred.mp hω]
 
-/-- **Uniform law of large numbers on compact balls** (`\label{sec-zest}`): for i.i.d. observations
+/-- **Uniform law of large numbers on compact balls** (Appendix C.9): for i.i.d. observations
 `O : ℕ → Ω → Ξ` and `g : Ξ → (Fin p → ℝ) → ℝ` continuous in `β` on `K = closedBall β₀ r`,
 measurable in `ξ` at each `β ∈ K`, and dominated by `Env` with `MemLp (Env ∘ O 0) 2 P`,
 `sup_{β ∈ K} |empMean n (g · β) - E[g · β]| → 0` in probability. -/
@@ -634,7 +634,7 @@ theorem tendsto_measureReal_uniform_empMean_closedBall {Ω Ξ : Type*} {p : ℕ}
 
 end UniformLLN
 
-/-! ### 3. Z-Estimator Linearization and Asymptotic Normality (`\label{thm-if}`) -/
+/-! ### 3. Z-Estimator Linearization and Asymptotic Normality (Theorem 5.2) -/
 
 section ZEstimatorCLT
 
@@ -1121,8 +1121,8 @@ private lemma zest_linearization_norm_bound {Ω ι : Type*} {p : ℕ} [Fintype �
     (mul_nonneg (Matrix.spectralNorm_nonneg _) hδ_H.le))).trans
     hH_err).trans_lt (half_lt_self hε)
 
-/-- **Asymptotic normality of the regularized representer Z-estimator** (`\label{thm-if}`,
-`\label{eq-if}`, `\label{sec-zest}`): under i.i.d. sampling, `ShadowExclusion`, `0 < π₀` a.s.,
+/-- **Asymptotic normality of the regularized representer Z-estimator** (Theorem 5.2,
+eq. (18), Appendix C.9): under i.i.d. sampling, `ShadowExclusion`, `0 < π₀` a.s.,
 standing regularity conditions (`NonSingularDesign`, `RepresenterInSieve`,
 `DerivativeRepresenterInSieve`, `FourthMomentsFinite`, `EstimatingFnDifferentiable`,
 `EstimatorConsistent`), `E[ψ(β₀)] = 0`, `0 ≤ λ_n`, `√n λ_n → 0`, and high-probability

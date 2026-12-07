@@ -22,14 +22,14 @@ import Mathlib.MeasureTheory.Integral.IntervalIntegral.FundThmCalculus
 
 This module establishes the lack of uniform exponential stability for the memoryless
 ($\delta = 0$) thermoelastic suspension bridge semigroup $\{e^{t\mathcal{A}_1}\}_{t \ge 0}$ on
-$\mathcal{H}_1$ (`arXiv:2606.12786`, Section 2.3 and Theorem `\label{Non-exponential Stability}`):
+$\mathcal{H}_1$ (`arXiv:2606.12786`, Section 2.3 and `Theorem 2.3`):
 
 1. **Trigonometric eigenmodes (`cosMode`, `sinMode`)**: constructs the Fourier modes
    $x \mapsto \cos(k_n x) \in H_*^1(0, L; \mathbb{C})$ and
    $x \mapsto \sin(k_n x) \in H_0^1(0, L; \mathbb{C})$ at
    $k_n = \frac{(n + 1)\pi}{L} = \omega \lambda_n$ ($\omega = \sqrt{\rho_2 / b}$), with exact
    Sobolev derivatives and $L^2$-norm $\|\sin(k_n \cdot)\|_{L^2}^2 = L / 2$.
-2. **Algebraic resolvent matrix $M$ and exact factorization (`\eqref{j5}`--`\eqref{C}`)**:
+2. **Algebraic resolvent matrix $M$ and exact factorization (`eq. (114)`--`eq. (131)`)**:
    constructs the $3 \times 3$ complex mode matrix $M(\lambda)$ and proves the exact factorization
    $\det M(\lambda) = (i m^2 + \kappa q_3(\lambda)) P(\lambda) \neq 0$ for all $\lambda > 0$,
    together with explicit Cramer's-rule coefficients $(A, B, C, D, E)$ yielding exact solutions
@@ -57,14 +57,14 @@ $\mathcal{H}_1$ (`arXiv:2606.12786`, Section 2.3 and Theorem `\label{Non-exponen
 ## Source correspondence
 
 * `Suspension-Bridge-Cattaneo-Heat3.tex` (`arXiv:2606.12786v2`):
-  - `\label{Non-exponential Stability}` (L235–242, L875–1017):
+  - `Theorem 2.3` (L235–242, L875–1017):
     `tendsto_norm_resolvent_memorylessOp_atTop`,
     `not_isUniformlyExponentiallyStable_memoryless_of_chi0_ne_zero`,
     `nonExponentialStability_memoryless`.
 
 ## Formalization notes
 
-As noted in `Defs.lean`, Case 3 (`χ₀ = 0 ∧ χ₁ = 0`) in Theorem `\label{Non-exponential Stability}`
+As noted in `Defs.lean`, Case 3 (`χ₀ = 0 ∧ χ₁ = 0`) in `Theorem 2.3`
 cannot occur under the standing parameter assumptions because
 `χ₀ + χ₁ (ρ₂ / b - ρ₁ / κ) = m² ρ₁ / κ > 0`, so the stated disjunction
 `χ₀ ≠ 0 ∨ (χ₀ = 0 ∧ χ₁ = 0)` is mathematically equivalent to `χ₀ ≠ 0`.

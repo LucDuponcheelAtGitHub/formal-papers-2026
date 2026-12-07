@@ -1,8 +1,8 @@
 module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Jinglong Zhao, "Optimal Control Variates
-   for Survey Sampling and Causal Inference", arXiv:2608.15333 (v1),
-   https://arxiv.org/abs/2608.15333v1. Original paper copyright (c) 2026 the author(s), licensed
+   for Survey Sampling and Causal Inference", arXiv:2608.15333 (v2),
+   https://arxiv.org/abs/2608.15333v2. Original paper copyright (c) 2026 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
    statements and proofs translated and formalized in Lean 4; no endorsement by the original
@@ -25,7 +25,7 @@ spectral `1/2`-approximation guarantee (Theorem 5), the alternating local
 search heuristic (Algorithm 1), its monotone convergence
 guarantee (Theorem 6), and the self-normalized plug-in
 coefficients from Sections 3.6 and 4.2 of Jinglong
-Zhao, *"Optimal Control Variates for Survey Sampling and Causal Inference"* (`arXiv:2608.15333v1`),
+Zhao, *"Optimal Control Variates for Survey Sampling and Causal Inference"* (`arXiv:2608.15333v2`),
 under standard Lean axioms.
 
 ## Main declarations
@@ -45,13 +45,12 @@ under standard Lean axioms.
 
 ## Source correspondence
 
-Corresponds to `main.tex` (`arXiv:2608.15333v1`):
-- Section 3.6 (`\label{sec:OPTComputations}`, lines 1268–1353): feasible rank-1 split
-  (`\label{eqn:FeasibleSolution}`, lines 1290–1294), Theorem 5 (`\label{thm:1/2approx}`,
-  lines 1299–1305; proof lines 3739–3809), Algorithm 1 (`\label{alg:AlternatingHeuristic}`,
-  lines 1323–1337), and Theorem 6 (`\label{thm:AlternatingLocalSearch}`, lines 1346–1353; proof
-  lines 3812–3841).
-- Section 4.2 (`\label{eqn:selfnormalized:estimatedgammas}`, lines 1418–1427):
+Corresponds to `main.tex` (`arXiv:2608.15333v2`):
+- Section 3.6 (`main.tex:1268–1353`): feasible rank-1 split
+  (Eq. (11), `main.tex:1290–1294`), Theorem 5 (`main.tex:1299–1305`; proof `main.tex:3739–3809`),
+  Algorithm 1 (`main.tex:1323–1337`), and Theorem 6 (`main.tex:1346–1353`; proof
+  `main.tex:3812–3841`).
+- Section 4.2 (Eq. (12), `main.tex:1418–1427`):
   `netSelfNormalizedGammaHat`.
 -/
 
@@ -814,7 +813,7 @@ theorem alternatingLocalSearchSeq_convergence {n : ℕ} (hn : 0 < n)
 
 end Computation
 
-/-! ### 3. Self-Normalized Plug-In Coefficients (Section 4.2, eq. `selfnormalized:estimatedgammas`)
+/-! ### 3. Self-Normalized Plug-In Coefficients (Section 4.2, Eq. (12), `main.tex:1418–1427`)
 -/
 
 section SelfNormalized

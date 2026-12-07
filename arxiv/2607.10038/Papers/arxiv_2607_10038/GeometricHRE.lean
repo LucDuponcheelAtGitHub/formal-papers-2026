@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Konrad Kułakowski, Kamil Pustelnik, Jacek
    Szybowski, "Geometric mean-based pairwise comparison method with the reference values --
-   statistical approach", arXiv:2607.10038 (v1), https://arxiv.org/abs/2607.10038v1. Original
+   statistical approach", arXiv:2607.10038 (v3), https://arxiv.org/abs/2607.10038v3. Original
    paper copyright (c) 2026 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -21,7 +21,7 @@ import Mathlib.Analysis.SpecialFunctions.Log.Basic
 # Incomplete Geometric Heuristic Rating Estimation as Linear Regression
 
 Formalizes Section 2.2 (`sec:Preliminaries`) and Section 3 (`sec:Incomplete-geometric-HRE`) of
-Kułakowski, Pustelnik, and Szybowski (`arXiv:2607.10038v1`): the partition of alternatives into
+Kułakowski, Pustelnik, and Szybowski (`arXiv:2607.10038v3`): the partition of alternatives into
 reference ($I_K$) and non-reference ($I_U$) sets, the arithmetic and geometric HRE linear
 systems, the observation sets $O(C)$ and $O_<(C)$, the design matrices $X, X_U, X_K$, the
 normal equations $\hat{\theta}_U = L_U^{-1} X_U^\top (y - X_K \theta_K)$, global optimality

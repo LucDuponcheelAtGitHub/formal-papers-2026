@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Alexandru F. Radu, "Uniqueness in Lorentz
-   Spaces of the 2d Navier-Stokes equation", arXiv:2603.02354v2, https://arxiv.org/abs/2603.02354.
+   Spaces of the 2d Navier-Stokes equation", arXiv:2603.02354v1, https://arxiv.org/abs/2603.02354.
    Original paper copyright (c) 2026 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -19,30 +19,30 @@ import Mathlib.Analysis.SpecialFunctions.Gamma.Beta
 # Beta Integral Closure, Main Uniqueness Theorem, and Applications (Sections 3–4)
 
 This module completes the formalization of Alexandru F. Radu's paper
-*Uniqueness in Lorentz Spaces of the 2d Navier-Stokes Equations* (`arXiv:2603.02354v2`) on the
+*Uniqueness in Lorentz Spaces of the 2d Navier-Stokes Equations* (`arXiv:2603.02354v1`) on the
 canonical Lorentz Banach carrier
 `Lorentz2q q = MeasureTheory.Lorentz Vec2 2 (ENNReal.ofReal q) μT2`:
 
 1. **Explicit Beta-function computation** (`intervalIntegral_rpow_neg_half_mul_eq_pi`,
    `lines 542–548`, `729–734`):
    `∫_{T₀}^t (t - s)^{-1/2} (s - T₀)^{-1/2} ds = B(1/2, 1/2) = π` for `T₀ < t`.
-2. **Corollary 4.4 (`\label{cor:B}`, repaired divided form with `κ < 1`, unconditional
-rearranged form, and counterexample)**:
+2. **Corollary 4.4 (`cor:B`, repaired divided form with `κ < 1`, unconditional
+   rearranged form, and counterexample)**:
    * `short_time_L2_stability_rearranged_of_kernel_bound`, `short_time_L2_stability_rearranged`:
      unconditional rearranged inequality
      `(1 - κ) * sup_{t ∈ [T₀, T₀ + δ]} ‖w(t)‖_{L²} ≤ ‖w(T₀)‖_{L²}`
      holding for all `m ≥ 0` (`line 746`).
    * `short_time_L2_stability_of_kernel_bound`, `short_time_L2_stability`:
      sharp bound `sup_{t ∈ [T₀, T₀ + δ]} ‖w(t)‖_{L²} ≤ ‖w(T₀)‖_{L²} / (1 - κ)` under
-     `κ := C π m < 1` (`line 748`, `\label{eq:stability-est}`).
+     `κ := C π m < 1` (`line 748`, `Eq. (32)` / `eq:stability-est`).
    * `short_time_L2_stability_counterexample`: explicit nonzero constant-flow counterexample showing
-     that `\label{eq:stability-est}` fails when `κ > 1`.
-3. **Theorem 3.1 (`\label{main}`, `uniqueness_lorentz_2q_of_restart_smoothing`)**: main uniqueness
+     that `Eq. (32)` (`eq:stability-est`) fails when `κ > 1`.
+3. **Theorem 3.1 (`main`, `uniqueness_lorentz_2q_of_restart_smoothing`)**: main uniqueness
    theorem in `C([0, T), L^{2,q}(𝕋²))` (`1 < q < 2`) under the short-time restart-vanishing
-   `L∞` smoothing condition `\label{eq:S}`, proved via maximal-time continuation and local `L²`
-   contraction.
-4. **Corollary 4.2 (`\label{cor:A}`, `uniqueness_in_restartSmoothingClass`)**: uniqueness in the
-   Koch–Tataru / Kato-type restart-smoothing path class `𝒳₀([0, T))` (`\label{def:X0}`).
+   `L∞` smoothing condition `Eq. (16)` (`eq:S`), proved via maximal-time continuation and local
+   `L²` contraction.
+4. **Corollary 4.2 (`cor:A`, `uniqueness_in_restartSmoothingClass`)**: uniqueness in the
+   Koch–Tataru / Kato-type restart-smoothing path class `𝒳₀([0, T))` (Definition 4.1, `def:X0`).
 5. **Nonzero non-vacuity witness (`const_unit_isMildNavierStokesT2_and_in_restartSmoothingClass`)**:
    explicit verification that the nonzero constant mild solution `v ≡ constLorentz2q q e₀` on
    `[0, ∞) × 𝕋²` jointly satisfies every hypothesis of Theorem 3.1, Corollary 4.2, and
@@ -57,40 +57,41 @@ rearranged form, and counterexample)**:
   `Papers.arxiv_2603_02354.short_time_L2_stability_of_kernel_bound`,
   `Papers.arxiv_2603_02354.short_time_L2_stability`,
   `Papers.arxiv_2603_02354.short_time_L2_stability_counterexample`:
-  Corollary 4.4 (`\label{cor:B}`), its unconditional rearranged form, and counterexample
+  Corollary 4.4 (`cor:B`), its unconditional rearranged form, and counterexample
   for `κ > 1`.
 * `Papers.arxiv_2603_02354.const_isMildNavierStokesT2_and_in_restartSmoothingClass`:
   constant periodic velocity fields belong to `𝒳₀([0, T))` for all `T` and `1 ≤ q ≤ 2`.
 * `Papers.arxiv_2603_02354.uniqueness_lorentz_2q_of_restart_smoothing`:
-  Theorem 3.1 (`\label{main}`).
+  Theorem 3.1 (`main`).
 * `Papers.arxiv_2603_02354.uniqueness_in_restartSmoothingClass`:
-  Corollary 4.2 (`\label{cor:A}`).
+  Corollary 4.2 (`cor:A`).
 * `Papers.arxiv_2603_02354.const_unit_isMildNavierStokesT2_and_in_restartSmoothingClass`:
   nonzero joint intended-domain non-vacuity witness.
 
 ## Source correspondence
 
 * `Uniqueness_in_Lorentz_Spaces_of_the_2d_NSE_tex_file.tex`
-  (`arXiv:2603.02354v2`, Sections 3 and 4):
+  (`arXiv:2603.02354v1`, Sections 3 and 4):
   * Beta integral (`lines 542–548`, `729–734`): `intervalIntegral_rpow_neg_half_mul_eq_pi`.
-  * Theorem 3.1 (`\label{main}`): `uniqueness_lorentz_2q_of_restart_smoothing`.
-  * Corollary 4.2 (`\label{cor:A}`): `uniqueness_in_restartSmoothingClass`.
-  * Corollary 4.4 (`\label{cor:B}`): `short_time_L2_stability_rearranged_of_kernel_bound`,
+  * Theorem 3.1 (`main`): `uniqueness_lorentz_2q_of_restart_smoothing`.
+  * Corollary 4.2 (`cor:A`): `uniqueness_in_restartSmoothingClass`.
+  * Corollary 4.4 (`cor:B`): `short_time_L2_stability_rearranged_of_kernel_bound`,
     `short_time_L2_stability_rearranged`, `short_time_L2_stability_of_kernel_bound`,
     `short_time_L2_stability`, `short_time_L2_stability_counterexample`,
     `exists_oseenKernel_const_and_short_time_L2_stability_counterexample`.
 
 ## Formalization notes
 
-* In Corollary 4.4 (`\label{cor:B}`, `arXiv:2603.02354v2`, lines 644–668), the stated bound
-  `\eqref{eq:stability-est}`, `sup_{t ∈ [T₀, T₀ + δ]} ‖w(t)‖_{L²} ≤ ‖w(T₀)‖_{L²} / (1 - κ)`,
+* In Corollary 4.4 (`cor:B`, `arXiv:2603.02354v1`, lines 644–668), the stated bound
+  `Eq. (32)` (`eq:stability-est`), `sup_{t ∈ [T₀, T₀ + δ]} ‖w(t)‖_{L²} ≤ ‖w(T₀)‖_{L²} / (1 - κ)`,
   is stated before the condition `κ < 1` is introduced in the final sentence (`line 667`) and
   in the proof (`line 748`). Without `κ < 1`, division by `1 - κ < 0` flips the sign when
   `‖w(T₀)‖ > 0` (`short_time_L2_stability_counterexample`,
   `exists_oseenKernel_const_and_short_time_L2_stability_counterexample`). We formalize both the
   unconditional rearranged inequality `(1 - κ) ‖w‖_{L^2_δ} ≤ ‖w(T₀)‖₂` (`line 746`,
   `short_time_L2_stability_rearranged`) and the repaired sharp bound assuming `κ < 1` (`line 748`,
-  `short_time_L2_stability`).
+  `short_time_L2_stability`), with the universal Oseen kernel constant `∃ C > 0` quantified
+  outside all `T, q, v₁, v₂, T₀, δ, m`.
 -/
 
 public section
@@ -169,11 +170,11 @@ theorem intervalIntegral_rpow_neg_half_mul_eq_pi {T₀ t : ℝ} (hT₀t : T₀ <
 
 /-! ### Section 4.2: Short-time `L²` stability under restart smoothing (Corollary 4.4) -/
 
-/-- **Corollary 4.4 (`\label{cor:B}`, unconditional rearranged form, `line 746`)**:
-for any constant `C > 0` witnessing `‖K_{per}(r) * F‖₂ ≤ C r⁻¹/² ‖F‖₂` (`\label{eq:Kper-L1}`), if
-`v₁, v₂ ∈ C([0, T), L^{2,q}(𝕋²))` (`1 < q < 2`) are periodic mild solutions on `[0, T) × 𝕋²`
-satisfying `eJointRestartLinftyRate v₁ v₂ T₀ δ ≤ ENNReal.ofReal m` (`\label{eq:Md-small}`) with
-`m ≥ 0`, then `(1 - κ) sup_{t ∈ [T₀, T₀ + δ]} ‖w(t)‖_{L²} ≤ ‖w(T₀)‖_{L²}` for `κ := C π m`,
+/-- **Corollary 4.4 (`cor:B`, unconditional rearranged form, `line 746`)**:
+for any constant `C > 0` witnessing `‖K_{per}(r) * F‖₂ ≤ C r⁻¹/² ‖F‖₂` (`Eq. (11)` / `eq:Kper-L1`),
+if `v₁, v₂ ∈ C([0, T), L^{2,q}(𝕋²))` (`1 < q < 2`) are periodic mild solutions on `[0, T) × 𝕋²`
+satisfying `eJointRestartLinftyRate v₁ v₂ T₀ δ ≤ ENNReal.ofReal m` (`Eq. (31)` / `eq:Md-small`)
+with `m ≥ 0`, then `(1 - κ) sup_{t ∈ [T₀, T₀ + δ]} ‖w(t)‖_{L²} ≤ ‖w(T₀)‖_{L²}` for `κ := C π m`,
 without assuming `κ < 1`. -/
 theorem short_time_L2_stability_rearranged_of_kernel_bound {T : ℝ≥0∞} (q : ℝ)
     [Fact (1 ≤ ENNReal.ofReal q)] (hq1 : 1 < q) (hq2 : q < 2)
@@ -233,38 +234,43 @@ theorem short_time_L2_stability_rearranged_of_kernel_bound {T : ℝ≥0∞} (q :
   · exact (mul_nonpos_of_nonpos_of_nonneg (not_le.1 h1κ).le (norm_nonneg (w t))).trans
       (norm_nonneg (w T₀))
 
-/-- **Corollary 4.4 (`\label{cor:B}`, existential Oseen constant, rearranged form)**:
-there exists a universal constant `C > 0` such that for every `T₀ ∈ [0, T)`, `δ > 0` with
-`T₀ + δ ∈ [0, T)`, and `m ≥ 0` satisfying `eJointRestartLinftyRate v₁ v₂ T₀ δ ≤ ENNReal.ofReal m`,
+/-- **Corollary 4.4 (`cor:B`, universal Oseen constant, rearranged form)**:
+there exists a universal Oseen kernel constant `C > 0` (from Lemma 2.1, `Eq. (11)` / `eq:Kper-L1`)
+such that for all `T ∈ (0, ∞]`, `1 < q < 2`, periodic mild solutions
+`v₁, v₂ ∈ C([0, T), L^{2,q}(𝕋²))`, `T₀ ∈ [0, T)`, `δ > 0` with `T₀ + δ ∈ [0, T)`, and `m ≥ 0`
+satisfying `eJointRestartLinftyRate v₁ v₂ T₀ δ ≤ ENNReal.ofReal m`,
 `(1 - C π m) sup_{t ∈ [T₀, T₀ + δ]} ‖w(t)‖_{L²} ≤ ‖w(T₀)‖_{L²}`. -/
-theorem short_time_L2_stability_rearranged {T : ℝ≥0∞} (q : ℝ)
-    [Fact (1 ≤ ENNReal.ofReal q)] (hq1 : 1 < q) (hq2 : q < 2)
-    {v₀₁ v₀₂ : Lp Vec2 2 μT2} {v₁ v₂ : ℝ → Lorentz2q q}
-    (hv₁ : IsMildNavierStokesT2 T v₀₁ (fun t ↦ lorentz2qToL2 q hq1.le hq2.le (v₁ t)))
-    (hv₂ : IsMildNavierStokesT2 T v₀₂ (fun t ↦ lorentz2qToL2 q hq1.le hq2.le (v₂ t)))
-    (hcont₁ : ContinuousOn v₁ {t : ℝ | InTimeInterval T t})
-    (hcont₂ : ContinuousOn v₂ {t : ℝ | InTimeInterval T t}) :
-    ∃ C > 0, ∀ {T₀ δ m : ℝ}, InTimeInterval T T₀ → 0 < δ →
-      InTimeInterval T (T₀ + δ) → 0 ≤ m →
-      eJointRestartLinftyRate
-        (fun t ↦ lorentz2qToL2 q hq1.le hq2.le (v₁ t))
-        (fun t ↦ lorentz2qToL2 q hq1.le hq2.le (v₂ t)) T₀ δ ≤ ENNReal.ofReal m →
-      let w : ℝ → Lp Vec2 2 μT2 := fun s ↦
-        lorentz2qToL2 q hq1.le hq2.le (v₁ s) - lorentz2qToL2 q hq1.le hq2.le (v₂ s)
-      let κ : ℝ := C * Real.pi * m
-      (1 - κ) * sSup ((fun t : ℝ ↦ ‖w t‖) '' Icc T₀ (T₀ + δ)) ≤ ‖w T₀‖ ∧
-      ∀ t ∈ Icc T₀ (T₀ + δ), (1 - κ) * ‖w t‖ ≤ ‖w T₀‖ := by
+theorem short_time_L2_stability_rearranged :
+    ∃ C > 0,
+      (∀ {r : ℝ}, 0 < r → ∀ F : Lp Mat2 2 μT2,
+        ‖oseenConvT2 r F‖ ≤ C * r ^ (-1 / 2 : ℝ) * ‖F‖) ∧
+      ∀ {T : ℝ≥0∞} (q : ℝ) [Fact (1 ≤ ENNReal.ofReal q)] (hq1 : 1 < q) (hq2 : q < 2)
+        {v₀₁ v₀₂ : Lp Vec2 2 μT2} {v₁ v₂ : ℝ → Lorentz2q q},
+        IsMildNavierStokesT2 T v₀₁ (fun t ↦ lorentz2qToL2 q hq1.le hq2.le (v₁ t)) →
+        IsMildNavierStokesT2 T v₀₂ (fun t ↦ lorentz2qToL2 q hq1.le hq2.le (v₂ t)) →
+        ContinuousOn v₁ {t : ℝ | InTimeInterval T t} →
+        ContinuousOn v₂ {t : ℝ | InTimeInterval T t} →
+        ∀ {T₀ δ m : ℝ}, InTimeInterval T T₀ → 0 < δ →
+          InTimeInterval T (T₀ + δ) → 0 ≤ m →
+          eJointRestartLinftyRate
+            (fun t ↦ lorentz2qToL2 q hq1.le hq2.le (v₁ t))
+            (fun t ↦ lorentz2qToL2 q hq1.le hq2.le (v₂ t)) T₀ δ ≤ ENNReal.ofReal m →
+          let w : ℝ → Lp Vec2 2 μT2 := fun s ↦
+            lorentz2qToL2 q hq1.le hq2.le (v₁ s) - lorentz2qToL2 q hq1.le hq2.le (v₂ s)
+          let κ : ℝ := C * Real.pi * m
+          (1 - κ) * sSup ((fun t : ℝ ↦ ‖w t‖) '' Icc T₀ (T₀ + δ)) ≤ ‖w T₀‖ ∧
+          ∀ t ∈ Icc T₀ (T₀ + δ), (1 - κ) * ‖w t‖ ≤ ‖w T₀‖ := by
   obtain ⟨C, hC, hK⟩ := exists_norm_oseenConvT2_apply_le
-  exact ⟨C, hC, fun hT₀ hδ hT₀δ hm_nonneg hm ↦
-    short_time_L2_stability_rearranged_of_kernel_bound q hq1 hq2 hv₁ hv₂ hcont₁ hcont₂
-      hC hK hT₀ hδ hT₀δ hm_nonneg hm⟩
+  refine ⟨C, hC, hK, ?_⟩
+  intro T q _ hq1 hq2 v₀₁ v₀₂ v₁ v₂ hv₁ hv₂ hcont₁ hcont₂ T₀ δ m hT₀ hδ hT₀δ hm_nonneg hm
+  exact short_time_L2_stability_rearranged_of_kernel_bound q hq1 hq2 hv₁ hv₂ hcont₁ hcont₂
+    hC hK hT₀ hδ hT₀δ hm_nonneg hm
 
-/-- **Corollary 4.4 (`\label{cor:B}`, quantitative form with explicit Oseen constant `C` and
-`κ < 1`)**:
-for any constant `C > 0` witnessing `‖K_{per}(r) * F‖₂ ≤ C r⁻¹/² ‖F‖₂` (`\label{eq:Kper-L1}`), if
-`v₁, v₂ ∈ C([0, T), L^{2,q}(𝕋²))` (`1 < q < 2`) are periodic mild solutions on `[0, T) × 𝕋²`
-satisfying `eJointRestartLinftyRate v₁ v₂ T₀ δ ≤ ENNReal.ofReal m` (`\label{eq:Md-small}`) with
-`κ := C π m < 1`, then on `[T₀, T₀ + δ]` (`\label{eq:stability-est}`):
+/-- **Corollary 4.4 (`cor:B`, quantitative form with explicit Oseen constant `C` and `κ < 1`)**:
+for any constant `C > 0` witnessing `‖K_{per}(r) * F‖₂ ≤ C r⁻¹/² ‖F‖₂` (`Eq. (11)` / `eq:Kper-L1`),
+if `v₁, v₂ ∈ C([0, T), L^{2,q}(𝕋²))` (`1 < q < 2`) are periodic mild solutions on `[0, T) × 𝕋²`
+satisfying `eJointRestartLinftyRate v₁ v₂ T₀ δ ≤ ENNReal.ofReal m` (`Eq. (31)` / `eq:Md-small`)
+with `κ := C π m < 1`, then on `[T₀, T₀ + δ]` (`Eq. (32)` / `eq:stability-est`):
 `sup_{t ∈ [T₀, T₀ + δ]} ‖v₁(t) - v₂(t)‖_{L²} ≤ ‖v₁(T₀) - v₂(T₀)‖_{L²} / (1 - κ)`,
 and in particular `v₁(t) = v₂(t)` in `L^{2,q}(𝕋²)` for all `t ∈ [T₀, T₀ + δ]` whenever
 `v₁(T₀) = v₂(T₀)`. -/
@@ -308,35 +314,41 @@ theorem short_time_L2_stability_of_kernel_bound {T : ℝ≥0∞} (q : ℝ)
   have hwt_zero : w t = 0 := norm_le_zero_iff.1 hwt_le
   exact lorentz2qToL2_injective q hq1.le hq2.le (sub_eq_zero.1 hwt_zero)
 
-/-- **Corollary 4.4 (`\label{cor:B}`, existential Oseen constant form, repaired with `κ < 1`)**:
-there exists a universal constant `C > 0` (from Lemma 2.1, `\label{eq:Kper-L1}`) such that for
-every restart time `T₀ ∈ [0, T)`, window `δ > 0` with `T₀ + δ ∈ [0, T)`, and bound `m ≥ 0`
-satisfying `eJointRestartLinftyRate v₁ v₂ T₀ δ ≤ ENNReal.ofReal m` and `κ := C π m < 1`,
+/-- **Corollary 4.4 (`cor:B`, universal Oseen constant form, repaired with `κ < 1`)**:
+there exists a universal Oseen kernel constant `C > 0` (from Lemma 2.1, `Eq. (11)` / `eq:Kper-L1`)
+such that for all `T ∈ (0, ∞]`, `1 < q < 2`, periodic mild solutions
+`v₁, v₂ ∈ C([0, T), L^{2,q}(𝕋²))`, restart time `T₀ ∈ [0, T)`, window `δ > 0` with
+`T₀ + δ ∈ [0, T)`, and bound `m ≥ 0` satisfying
+`eJointRestartLinftyRate v₁ v₂ T₀ δ ≤ ENNReal.ofReal m` and `κ := C π m < 1`,
 `sup_{t ∈ [T₀, T₀ + δ]} ‖v₁(t) - v₂(t)‖_{L²} ≤ ‖v₁(T₀) - v₂(T₀)‖_{L²} / (1 - κ)`,
 and `v₁(T₀) = v₂(T₀)` implies `v₁(t) = v₂(t)` in `L^{2,q}(𝕋²)` on `[T₀, T₀ + δ]`. -/
-theorem short_time_L2_stability {T : ℝ≥0∞} (q : ℝ)
-    [Fact (1 ≤ ENNReal.ofReal q)] (hq1 : 1 < q) (hq2 : q < 2)
-    {v₀₁ v₀₂ : Lp Vec2 2 μT2} {v₁ v₂ : ℝ → Lorentz2q q}
-    (hv₁ : IsMildNavierStokesT2 T v₀₁ (fun t ↦ lorentz2qToL2 q hq1.le hq2.le (v₁ t)))
-    (hv₂ : IsMildNavierStokesT2 T v₀₂ (fun t ↦ lorentz2qToL2 q hq1.le hq2.le (v₂ t)))
-    (hcont₁ : ContinuousOn v₁ {t : ℝ | InTimeInterval T t})
-    (hcont₂ : ContinuousOn v₂ {t : ℝ | InTimeInterval T t}) :
-    ∃ C > 0, ∀ {T₀ δ m : ℝ}, InTimeInterval T T₀ → 0 < δ →
-      InTimeInterval T (T₀ + δ) → 0 ≤ m →
-      eJointRestartLinftyRate
-        (fun t ↦ lorentz2qToL2 q hq1.le hq2.le (v₁ t))
-        (fun t ↦ lorentz2qToL2 q hq1.le hq2.le (v₂ t)) T₀ δ ≤ ENNReal.ofReal m →
-      C * Real.pi * m < 1 →
-      let w : ℝ → Lp Vec2 2 μT2 := fun s ↦
-        lorentz2qToL2 q hq1.le hq2.le (v₁ s) - lorentz2qToL2 q hq1.le hq2.le (v₂ s)
-      let κ : ℝ := C * Real.pi * m
-      sSup ((fun t : ℝ ↦ ‖w t‖) '' Icc T₀ (T₀ + δ)) ≤ ‖w T₀‖ / (1 - κ) ∧
-      (∀ t ∈ Icc T₀ (T₀ + δ), ‖w t‖ ≤ ‖w T₀‖ / (1 - κ)) ∧
-      (v₁ T₀ = v₂ T₀ → ∀ t ∈ Icc T₀ (T₀ + δ), v₁ t = v₂ t) := by
+theorem short_time_L2_stability :
+    ∃ C > 0,
+      (∀ {r : ℝ}, 0 < r → ∀ F : Lp Mat2 2 μT2,
+        ‖oseenConvT2 r F‖ ≤ C * r ^ (-1 / 2 : ℝ) * ‖F‖) ∧
+      ∀ {T : ℝ≥0∞} (q : ℝ) [Fact (1 ≤ ENNReal.ofReal q)] (hq1 : 1 < q) (hq2 : q < 2)
+        {v₀₁ v₀₂ : Lp Vec2 2 μT2} {v₁ v₂ : ℝ → Lorentz2q q},
+        IsMildNavierStokesT2 T v₀₁ (fun t ↦ lorentz2qToL2 q hq1.le hq2.le (v₁ t)) →
+        IsMildNavierStokesT2 T v₀₂ (fun t ↦ lorentz2qToL2 q hq1.le hq2.le (v₂ t)) →
+        ContinuousOn v₁ {t : ℝ | InTimeInterval T t} →
+        ContinuousOn v₂ {t : ℝ | InTimeInterval T t} →
+        ∀ {T₀ δ m : ℝ}, InTimeInterval T T₀ → 0 < δ →
+          InTimeInterval T (T₀ + δ) → 0 ≤ m →
+          eJointRestartLinftyRate
+            (fun t ↦ lorentz2qToL2 q hq1.le hq2.le (v₁ t))
+            (fun t ↦ lorentz2qToL2 q hq1.le hq2.le (v₂ t)) T₀ δ ≤ ENNReal.ofReal m →
+          C * Real.pi * m < 1 →
+          let w : ℝ → Lp Vec2 2 μT2 := fun s ↦
+            lorentz2qToL2 q hq1.le hq2.le (v₁ s) - lorentz2qToL2 q hq1.le hq2.le (v₂ s)
+          let κ : ℝ := C * Real.pi * m
+          sSup ((fun t : ℝ ↦ ‖w t‖) '' Icc T₀ (T₀ + δ)) ≤ ‖w T₀‖ / (1 - κ) ∧
+          (∀ t ∈ Icc T₀ (T₀ + δ), ‖w t‖ ≤ ‖w T₀‖ / (1 - κ)) ∧
+          (v₁ T₀ = v₂ T₀ → ∀ t ∈ Icc T₀ (T₀ + δ), v₁ t = v₂ t) := by
   obtain ⟨C, hC, hK⟩ := exists_norm_oseenConvT2_apply_le
-  exact ⟨C, hC, fun hT₀ hδ hT₀δ hm_nonneg hm hκ ↦
-    short_time_L2_stability_of_kernel_bound q hq1 hq2 hv₁ hv₂ hcont₁ hcont₂
-      hC hK hT₀ hδ hT₀δ hm_nonneg hm hκ⟩
+  refine ⟨C, hC, hK, ?_⟩
+  intro T q _ hq1 hq2 v₀₁ v₀₂ v₁ v₂ hv₁ hv₂ hcont₁ hcont₂ T₀ δ m hT₀ hδ hT₀δ hm_nonneg hm hκ
+  exact short_time_L2_stability_of_kernel_bound q hq1 hq2 hv₁ hv₂ hcont₁ hcont₂
+    hC hK hT₀ hδ hT₀δ hm_nonneg hm hκ
 
 /-- **Constant periodic velocity fields are mild solutions in `𝒳₀([0, T))`**:
 for every `T : ℝ≥0∞`, `1 ≤ q ≤ 2`, and constant vector `c : Vec2`, the constant trajectory
@@ -408,7 +420,7 @@ theorem const_isMildNavierStokesT2_and_in_restartSmoothingClass
           (ENNReal.ofReal_mul (Real.sqrt_nonneg δ)).symm
   exact ⟨hmild, continuousOn_const, hsmooth, ⟨hmild, hsmooth⟩⟩
 
-/-- **Counterexample showing Corollary 4.4 (`\label{cor:B}`, `\eqref{eq:stability-est}`) fails
+/-- **Counterexample showing Corollary 4.4 (`cor:B`, `Eq. (32)` / `eq:stability-est`) fails
 without `κ < 1`**: for any `T > 0`, `1 < q < 2`, and `C > 0`, taking `T₀ = 0`,
 `m = 2 / (C π)` (so `κ = C π m = 2 > 1`), `v₁ ≡ constLorentz2q q (m • e₀)`, and `v₂ ≡ 0`
 gives mild solutions satisfying every hypothesis of Corollary 4.4 (including `0 < δ < 1`,
@@ -522,10 +534,10 @@ theorem short_time_L2_stability_counterexample {T : ℝ≥0∞} (hT : 0 < T) {q 
   have hneg : m / (1 - (2 : ℝ)) = -m := by ring
   linarith [hm_pos, hneg]
 
-/-- **Counterexample to unguarded Corollary 4.4 (`\label{cor:B}`, `\eqref{eq:stability-est}`) for
+/-- **Counterexample to unguarded Corollary 4.4 (`cor:B`, `Eq. (32)` / `eq:stability-est`) for
 a genuine Oseen kernel bound constant `C > 0`**: instantiates `C` directly from
 `exists_norm_oseenConvT2_apply_le` alongside the explicit constant-flow counterexample showing
-`\eqref{eq:stability-est}` fails without `κ < 1`. -/
+`Eq. (32)` (`eq:stability-est`) fails without `κ < 1`. -/
 theorem exists_oseenKernel_const_and_short_time_L2_stability_counterexample
     {T : ℝ≥0∞} (hT : 0 < T) (q : ℝ) [Fact (1 ≤ ENNReal.ofReal q)] (hq1 : 1 < q) (hq2 : q < 2) :
     ∃ C > 0,
@@ -555,13 +567,13 @@ theorem exists_oseenKernel_const_and_short_time_L2_stability_counterexample
 
 /-! ### Section 3: Main Uniqueness Theorem in `C([0, T), L^{2,q}(𝕋²))` (Theorem 3.1) -/
 
-/-- **Theorem 3.1 (`\label{main}`, Main Result)**:
+/-- **Theorem 3.1 (`main`, Main Result)**:
 let `T ∈ (0, ∞]` and `1 < q < 2`. Let `v₁, v₂` be periodic mild solutions of the 2D incompressible
 Navier–Stokes equations on `[0, T) × 𝕋²` with the same initial data
 `v₁(0) = v₂(0) = v₀ ∈ L^{2,q}(𝕋²)` such that:
 1. `v_j ∈ C([0, T), L^{2,q}(𝕋²))` for `j = 1, 2`;
 2. for every restart time `T₀ ∈ [0, T)`,
-   `lim_{δ ↓ 0} sup_{t ∈ (T₀, T₀ + δ]} √(t - T₀) ‖v_j(t)‖_{L∞(𝕋²)} = 0` (`\label{eq:S}`).
+   `lim_{δ ↓ 0} sup_{t ∈ (T₀, T₀ + δ]} √(t - T₀) ‖v_j(t)‖_{L∞(𝕋²)} = 0` (`Eq. (16)` / `eq:S`).
 
 Then `v₁(t) = v₂(t)` in `L^{2,q}(𝕋²)` for all `t ∈ [0, T)`. -/
 theorem uniqueness_lorentz_2q_of_restart_smoothing {T : ℝ≥0∞} (q : ℝ)
@@ -609,7 +621,7 @@ theorem uniqueness_lorentz_2q_of_restart_smoothing {T : ℝ≥0∞} (q : ℝ)
     have htStar_ofReal : ENNReal.ofReal tStar = TStar := ENNReal.ofReal_toReal hTStar_ne_top
     have htStar_int : InTimeInterval T tStar :=
       And.intro htStar_nonneg (by rw [htStar_ofReal]; exact hTStar_lt)
-    -- Continuity at T* yields v₁(T*) = v₂(T*) (`\label{eq:wTstar}`)
+    -- Continuity at T* yields v₁(T*) = v₂(T*) (`Eq. (17)` / `eq:wTstar`)
     have hw_tStar : v₁ tStar = v₂ tStar := by
       rcases eq_or_lt_of_le htStar_nonneg with ht0 | htpos
       · rw [← ht0]; exact h0
@@ -678,12 +690,14 @@ theorem uniqueness_lorentz_2q_of_restart_smoothing {T : ℝ≥0∞} (q : ℝ)
       refine (eJointRestartLinftyRate_le_add v₁L2 v₂L2 tStar δ).trans ?_
       have hr1 : eRestartLinftyRate v₁L2 tStar δ ≤ ENNReal.ofReal (1 / (4 * C * Real.pi)) := by
         rw [eRestartLinftyRate_def]
+        rw [eRestartLinftyRate_def] at hδ₁_rate
         refine (iSup₂_le fun s hs ↦ ?_).trans hδ₁_rate
         exact le_biSup (fun t : ℝ ↦
           ENNReal.ofReal (Real.sqrt (t - tStar)) * eLpNormEssSup (v₁L2 t) μT2)
           (Ioc_subset_Ioc_right (by linarith : tStar + δ ≤ tStar + δ₁) hs)
       have hr2 : eRestartLinftyRate v₂L2 tStar δ ≤ ENNReal.ofReal (1 / (4 * C * Real.pi)) := by
         rw [eRestartLinftyRate_def]
+        rw [eRestartLinftyRate_def] at hδ₂_rate
         refine (iSup₂_le fun s hs ↦ ?_).trans hδ₂_rate
         exact le_biSup (fun t : ℝ ↦
           ENNReal.ofReal (Real.sqrt (t - tStar)) * eLpNormEssSup (v₂L2 t) μT2)
@@ -714,7 +728,7 @@ theorem uniqueness_lorentz_2q_of_restart_smoothing {T : ℝ≥0∞} (q : ℝ)
 
 /-! ### Section 4.1: Uniqueness in the restart-smoothing path class `𝒳₀([0, T))` (Corollary 4.2) -/
 
-/-- **Corollary 4.2 (`\label{cor:A}`, Uniqueness in `C_t L_x^{2,q}` within `𝒳₀([0, T))`)**:
+/-- **Corollary 4.2 (`cor:A`, Uniqueness in `C_t L_x^{2,q}` within `𝒳₀([0, T))`)**:
 let `T ∈ (0, ∞]`, `1 < q < 2`, and `v₁, v₂ ∈ C([0, T), L^{2,q}(𝕋²)) ∩ 𝒳₀([0, T))`
 (`restartSmoothingClass`). If `v₁(0) = v₂(0)` in `L^{2,q}(𝕋²)`, then `v₁(t) = v₂(t)` in
 `L^{2,q}(𝕋²)` for all `t ∈ [0, T)`. -/
@@ -742,8 +756,8 @@ theorem uniqueness_in_restartSmoothingClass {T : ℝ≥0∞} (q : ℝ)
 
 /-- **Nonzero non-vacuity witness**: for `1 < q < 2`, the nonzero constant velocity field
 `v(t) ≡ constLorentz2q q (EuclideanSpace.single 0 1)` on `[0, ∞) × 𝕋²` satisfies `v(0) ≠ 0` and
-jointly inhabits every hypothesis of Theorem 3.1 (`\label{main}`), Corollary 4.2 (`\label{cor:A}`),
-and Corollary 4.4 (`\label{cor:B}`). -/
+jointly inhabits every hypothesis of Theorem 3.1 (`main`), Corollary 4.2 (`cor:A`),
+and Corollary 4.4 (`cor:B`). -/
 theorem const_unit_isMildNavierStokesT2_and_in_restartSmoothingClass
     (q : ℝ) [Fact (1 ≤ ENNReal.ofReal q)] (hq1 : 1 < q) (hq2 : q < 2) :
     let c : Vec2 := EuclideanSpace.single 0 (1 : ℝ)

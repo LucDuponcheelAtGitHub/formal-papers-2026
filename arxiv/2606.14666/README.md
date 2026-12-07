@@ -1,12 +1,14 @@
-# An Exposition of Five Candidates Suffice for a Majority (`arXiv:2606.14666v1`)
+# An Exposition of Five Candidates Suffice for a Majority (`arXiv:2606.14666v2`)
+
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
 
 Lean 4 formalization under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`) of
 Moses Charikar, Prasanna Ramakrishnan, and Kangning Wang, *An Exposition of Five Candidates Suffice
-for a Majority* (`arXiv:2606.14666v1`).
+for a Majority* (`arXiv:2606.14666v2`).
 
 ## Formalization Notes
 
-1. **Section 3 proof sketch (`main.tex`, `arXiv:2606.14666v1`, line 414) — truncated constant in the recurrence supremum**:
+1. **Section 3 proof sketch (`main.tex`, `arXiv:2606.14666v2`, line 414) — truncated constant in the recurrence supremum**:
    - **Compiled source claim**: In the proof sketch of Theorem `thm:apx-stable` (line 414), after
      establishing the recurrence $\alpha(k) \le \min_{1 \le \ell \le k,\, t \in [0, 1]} (1 - t +
      \alpha(k - \ell) \cdot t^\ell)$ with $\alpha(0) = 1$ (line 410), the source states that
@@ -41,7 +43,7 @@ for a Majority* (`arXiv:2606.14666v1`).
 - **Author(s)**: Moses Charikar, Prasanna Ramakrishnan, Kangning Wang
 - **Copyright**: Copyright © 2026 Moses Charikar, Prasanna Ramakrishnan, Kangning Wang (retained
   under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2606.14666 (`arXiv:2606.14666v1`); arXiv cs.GT (2026)
+- **Source**: https://arxiv.org/abs/2606.14666 (`arXiv:2606.14666v2`); arXiv cs.GT (2026)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0)
   (https://creativecommons.org/licenses/by/4.0/, legal code:
   https://creativecommons.org/licenses/by/4.0/legalcode)

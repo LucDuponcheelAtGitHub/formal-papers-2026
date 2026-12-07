@@ -24,22 +24,21 @@ quantitative node bound $n^{2^{n/2}}$.
 
 ## Main declarations
 
-- `Papers.«arxiv-2609.26337».CycPreProof.treeUnraveling`,
-  `Papers.«arxiv-2609.26337».prop_treeUnraveling_isInfProof_iff`,
-  `Papers.«arxiv-2609.26337».prop_treeUnraveling_isInfProof`,
-  `Papers.«arxiv-2609.26337».FOIDSequent.IsCycProvable.isInfProvable`: Tree unraveling of a cyclic
+- `Papers.arxiv_2609_26337.CycPreProof.treeUnraveling`,
+  `Papers.arxiv_2609_26337.prop_treeUnraveling_isInfProof_iff`,
+  `Papers.arxiv_2609_26337.prop_treeUnraveling_isInfProof`,
+  `Papers.arxiv_2609_26337.FOIDSequent.IsCycProvable.isInfProvable`: Tree unraveling of a cyclic
   pre-proof into an infinitary derivation preserving the trace condition and provability.
-- `Papers.«arxiv-2609.26337».CycPreProof.Equiv`: Equivalence of cyclic pre-proofs via invertible
+- `Papers.arxiv_2609_26337.CycPreProof.Equiv`: Equivalence of cyclic pre-proofs via invertible
   derivation homomorphisms between their tree unravelings.
-- `Papers.«arxiv-2609.26337».thm_cycle_normalization`: Cycle normalization theorem producing an
+- `Papers.arxiv_2609_26337.thm_cycle_normalization`: Cycle normalization theorem producing an
   equivalent cyclic pre-proof in cycle normal form with at most $n^{2^{n/2}}$ nodes.
 
 ## Source correspondence
 
-- `cyclic-proofs.tex`: `\label{sec:cyclic-proofs}`.
-- `generic-calculus.tex`: `\label{sec:generic-calculus}`
-  (lines 39–45: cycle normal form and cycle normalization).
-- `app-generic-calculuc.tex`: `\label{app:generic-calculus}`
+- `cyclic-proofs.tex`: Section 4.
+- `generic-calculus.tex`: Section 5 (lines 39–45: cycle normal form and cycle normalization).
+- `app-generic-calculuc.tex`: Appendix B.2
   (lines 295–335: cycle normal form, derivation homomorphisms, tree unraveling, equivalence,
   and cycle normalization with node bound $n^{2^{n/2}}$).
 -/
@@ -88,13 +87,13 @@ def GraphBranch.snoc {P : CycPreProof Node} (b : GraphBranch P) (m : Node)
 @[simp]
 theorem GraphBranch.lastNode_rootBranch (P : CycPreProof Node) :
     (GraphBranch.rootBranch P).lastNode = P.toGraph.root := by
-  simp [GraphBranch.lastNode_def, GraphBranch.rootBranch]
+  cases P; simp [GraphBranch.lastNode_def, GraphBranch.rootBranch]
 
 @[simp]
 theorem GraphBranch.lastNode_snoc {P : CycPreProof Node} (b : GraphBranch P) (m : Node)
     (he : P.toGraph.edge b.lastNode m) :
     (b.snoc m he).lastNode = m := by
-  simp [GraphBranch.lastNode_def, GraphBranch.snoc]
+  cases b; simp [GraphBranch.lastNode_def, GraphBranch.snoc]
 
 private def unravelEdgeTag (P : CycPreProof Node) (b₁ b₂ : GraphBranch P) : Option PremTag :=
   if b₂.path = b₁.path ++ [b₂.lastNode] then P.toGraph.edgeTag b₁.lastNode b₂.lastNode else none

@@ -21,7 +21,7 @@ expansion for the ratio"), Section 6 ("`Uniformly Strict Cauchy-Schwarz` propert
 ("Rationale for the conjecture: initial steps"), Section 8 ("Rationale for the conjecture:
 induction step"), Section 9 ("Proof simplification: the condensation phase"), and Section 11
 ("Relevance of log concavity") of Sophia Li and Shannon Starr, *About the Cramér Large Deviation
-Property for Bell Polynomials* (`arXiv:2609.06281v1`).
+Property for Bell Polynomials* (`arXiv:2609.06281v2`).
 
 ## Main declarations
 

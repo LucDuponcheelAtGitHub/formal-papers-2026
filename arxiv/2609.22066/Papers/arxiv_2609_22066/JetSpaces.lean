@@ -64,12 +64,13 @@ the calculus of variations underlying Section 2 of Pazarci, Ghazanfari, and Gahr
 ## Source correspondence
 
 Formalizes the jet, reflection, integration-by-parts, and variational test foundations of
-Section 2 (`\label{NL formalism}`, lines 96–160) of
+Section 2 (lines 96–160) of
 `article_arxiv.tex` (`arXiv:2609.22066v1`):
 
-* `\label{eq:generalLagrangian}`: `SpatialJet`, `FieldJet`, `spaceTimeJet`, `spaceTimeJetPair`,
+* Eq. (2): `SpatialJet`, `FieldJet`, `spaceTimeJet`, `spaceTimeJetPair`,
   `spatialJet`, `spatialJetPair`.
-* Eqs. (118)–(121): `timeDeriv_reflect`, `spaceIterDeriv_reflect`, `spatialIterDeriv_reflect`.
+* Eqs. (4)–(7) (lines 118–121): `timeDeriv_reflect`, `spaceIterDeriv_reflect`,
+  `spatialIterDeriv_reflect`.
 * Lines 124–159: `integral_mul_iteratedDeriv_eq_of_compactSupport`,
   `integral_mul_iteratedDeriv_reflect_eq_of_compactSupport`, `integral_mul_comp_neg_eq`,
   `eq_zero_of_integral_contDiff_compactSupport_mul_eq_zero`,

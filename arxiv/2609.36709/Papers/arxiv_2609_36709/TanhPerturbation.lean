@@ -43,17 +43,18 @@ minimizers over `tanhDNOClass` under standard Lean axioms.
 
 ## Source correspondence
 
-Corresponds to `arXiv_supplement_renamed.tex` (`§A.5.2`,
-`lem:closeness-polys-dnns`, `lem:poly-dnn-minimizers`, `eq:sigma-tau-prime`, and Steps 1–3 of
-`thm:opl-ood-app`) in `arXiv:2609.36709v2`.
+Corresponds to `arXiv_supplement_renamed.tex` (Section SM1.5.2,
+Lemma SM1.11, Lemma SM1.12, Eq. (SM1.39), and Steps 1–3 of
+Theorem SM1.13) in `arXiv:2609.36709v2`.
 
 ## Formalization notes
 
-None. (In `lem:poly-dnn-minimizers`, the proof establishes the root-mean-square bound
-$\sqrt{J(\hat{P})} \le \sigma' \sqrt{J(P)} + \tau'$ verbatim with $(\sigma', \tau')$ of
-`eq:sigma-tau-prime`; squaring into `IsApproxMinimizer` $J(\hat{P}) \le \tilde{\sigma}^2 J(P) +
-\tilde{\tau}^2$ introduces at most a universal $\sqrt{2}$ factor via $(a + b)^2 \le 2 a^2 + 2 b^2$,
-which is absorbed into the universal constant in `thm:opl-ood-app`.)
+In Lemma SM1.12 (`poly_approx_minimizer_of_dnn_approx_minimizer`), the proof establishes the
+root-mean-square bound $\sqrt{J(\hat{P})} \le \sigma' \sqrt{J(P)} + \tau'$ verbatim with
+$(\sigma', \tau')$ from Eq. (SM1.39); squaring into `IsApproxMinimizer`
+$J(\hat{P}) \le \tilde{\sigma}^2 J(P) + \tilde{\tau}^2$ introduces at most a universal
+$\sqrt{2}$ factor via $(a + b)^2 \le 2 a^2 + 2 b^2$, which is absorbed into the universal
+constant in Theorem SM1.13 (`opl_ood_approx`). See `README.md#formalization-notes`.
 -/
 
 public section

@@ -59,13 +59,13 @@ Section 12 (`sections/integers_B.tex`) of Shisheng Li and Yong Su,
 ## Source correspondence
 
 * `sections/integers_B.tex`:
-  * `\label{IB:def:strategy}` (lines 636–651): `IsBCStrategy`, `IsOplusStrategy`, `IsPlusStrategy`.
-  * `\label{IB:thm:strategy}` (lines 653–657, 756–782): `thm_strategy`, `thm_strategy_ae`.
-  * `\label{IB:thm:strategy2}` (lines 659–663, 784–794): `thm_strategy2`, `thm_strategy2_oplus`,
+  * Definition 12.4 (lines 636–651): `IsBCStrategy`, `IsOplusStrategy`, `IsPlusStrategy`.
+  * Theorem 12.5 (lines 653–657, 756–782): `thm_strategy`, `thm_strategy_ae`.
+  * Theorem 12.6 (lines 659–663, 784–794): `thm_strategy2`, `thm_strategy2_oplus`,
     `thm_strategy2_plus`.
   * Deterministic case (lines 665–668, 796–801): `strategy_deterministic`,
     `strategy_deterministic_oplus`, `strategy_deterministic_plus`.
-  * `\label{IB:ex:oplus}` (lines 803–812): `twoBitSumSet`, `ex_oplus`.
+  * Example 12.10 (lines 803–812): `twoBitSumSet`, `ex_oplus`.
 
 ## Formalization Notes
 
@@ -598,7 +598,7 @@ theorem thm_strategy (p : ℕ → unitInterval) :
   have hdich' : (∀ᵐ ω ∂bernoulliProdMeasure p, ω ∉ eventBC) ∨
       (∀ᵐ ω ∂bernoulliProdMeasure p, ω ∈ eventBC) :=
     hdich.symm.imp (fun h ↦ h.mono fun _ ↦ by simp) (fun h ↦ h.mono fun _ ↦ by simp)
-  refine ⟨(prob_mem_zero_one_iff_ae hm).mpr hdich', ?_⟩
+  refine ⟨hdich'.imp prob_eq_zero_iff_ae.mpr (prob_eq_one_iff_ae hm).mpr, ?_⟩
   rw [prob_eq_one_iff_ae hm, ← hiff]
   exact Filter.eventually_congr (ae_of_all _ fun _ ↦ mem_eventBC_iff)
 
@@ -772,7 +772,7 @@ theorem thm_strategy2_oplus (p : ℕ → unitInterval) :
   have hdich' : (∀ᵐ ω ∂bernoulliProdMeasure p, ω ∉ eventOplus) ∨
       (∀ᵐ ω ∂bernoulliProdMeasure p, ω ∈ eventOplus) :=
     hdich.symm.imp (fun h ↦ h.mono fun _ ↦ by simp) (fun h ↦ h.mono fun _ ↦ by simp)
-  refine ⟨(prob_mem_zero_one_iff_ae hm).mpr hdich', ?_⟩
+  refine ⟨hdich'.imp prob_eq_zero_iff_ae.mpr (prob_eq_one_iff_ae hm).mpr, ?_⟩
   rw [prob_eq_one_iff_ae hm, ← hiff]
   exact Filter.eventually_congr (ae_of_all _ fun _ ↦ mem_eventOplus_iff)
 
@@ -786,7 +786,7 @@ theorem thm_strategy2_plus (p : ℕ → unitInterval) :
   have hdich' : (∀ᵐ ω ∂bernoulliProdMeasure p, ω ∉ eventPlus) ∨
       (∀ᵐ ω ∂bernoulliProdMeasure p, ω ∈ eventPlus) :=
     hdich.symm.imp (fun h ↦ h.mono fun _ ↦ by simp) (fun h ↦ h.mono fun _ ↦ by simp)
-  refine ⟨(prob_mem_zero_one_iff_ae hm).mpr hdich', ?_⟩
+  refine ⟨hdich'.imp prob_eq_zero_iff_ae.mpr (prob_eq_one_iff_ae hm).mpr, ?_⟩
   rw [prob_eq_one_iff_ae hm, ← hiff]
   exact Filter.eventually_congr (ae_of_all _ fun _ ↦ mem_eventPlus_iff)
 

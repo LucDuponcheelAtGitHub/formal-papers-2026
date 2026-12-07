@@ -2,7 +2,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Jens Scholten,
    "Long Time Behaviour of the Two-Component Becker--Döring System",
-   arXiv:2609.29891 (v1), https://arxiv.org/abs/2609.29891v1.
+   arXiv:2609.29891 (v2), https://arxiv.org/abs/2609.29891v2.
    Original paper copyright (c) 2026 Jens Scholten, licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see Section 5 of https://creativecommons.org/licenses/by/4.0/legalcode).
@@ -54,7 +54,7 @@ respect to quasi-steady states $\bar{c}$, all under standard Lean axioms.
 None.
 -/
 
-@[expose] public section
+public section
 
 open scoped ENNReal
 open Filter Topology
@@ -282,6 +282,7 @@ theorem existsUnique_equilOn_params {Q : ℕ × ℕ → ℝ} {Γ : Finset (ℕ �
 
 /-- Positive parameters $(z^\Gamma, w^\Gamma)$ of the finite-volume Gibbs state on $\Gamma$ with
 masses $(\rho_0, \sigma_0)$ (defaulting to $(1, 1)$ when the hypotheses fail). -/
+@[expose]
 noncomputable def equilOnParams (Q : ℕ × ℕ → ℝ) (Γ : Finset (ℕ × ℕ)) (ρ₀ σ₀ : ℝ) : ℝ × ℝ :=
   @dite _ ((1, 0) ∈ Γ ∧ (0, 1) ∈ Γ ∧ (∀ p ∈ Γ, 0 < Q p) ∧ 0 < ρ₀ ∧ 0 < σ₀)
     (Classical.propDecidable _)
@@ -297,6 +298,7 @@ lemma equilOnParams_def (Q : ℕ × ℕ → ℝ) (Γ : Finset (ℕ × ℕ)) (ρ�
 
 /-- Finite-volume Gibbs state $\bar{c}^\Gamma(\rho_0, \sigma_0)$ on $\Gamma$ matching masses
 $(\rho_0, \sigma_0)$. -/
+@[expose]
 noncomputable def equilOn (Q : ℕ × ℕ → ℝ) (Γ : Finset (ℕ × ℕ)) (ρ₀ σ₀ : ℝ) : ℕ × ℕ → ℝ :=
   equil Q (equilOnParams Q Γ ρ₀ σ₀).1 (equilOnParams Q Γ ρ₀ σ₀).2
 
@@ -1050,6 +1052,7 @@ theorem steadyStateMinimising {Q : ℕ × ℕ → ℝ} (hQ : HasRootBounds Q) {�
 /-- Subcritical truncation set
 $\Gamma(Q, c, M, N, \delta_1) = \{(r, s) \in \Omega \mid r + s \le M \text{ or } (r + s \le N
 \text{ and } \ln(\bar{c}_{r,s}^{1/(r+s)}) < -\delta_1)\}$. -/
+@[expose]
 noncomputable def semicontGamma (Q c : ℕ × ℕ → ℝ) (M N : ℕ) (δ₁ : ℝ) : Finset (ℕ × ℕ) :=
   @Finset.filter _ (fun p ↦ p.1 + p.2 ≤ M ∨
     (p.1 + p.2 ≤ N ∧ Real.log (cbar Q c p ^ (1 / ((p.1 + p.2 : ℕ) : ℝ))) < -δ₁))

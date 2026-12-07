@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Sebastian M. Cioabă, Abhay Jayarajan, M.
    Rajesh Kannan, Rahul Roy, "Maximizing the algebraic connectivity of graphs of given order and
-   size: a proof of a conjecture of Kolokolnikov", arXiv:2608.09879 (v1),
+   size: a proof of a conjecture of Kolokolnikov", arXiv:2608.09879 (v2),
    https://arxiv.org/abs/2608.09879. Original paper copyright (c) 2026 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -16,10 +16,10 @@ public import Papers.arxiv_2608_09879.VariationalBounds
 public import Papers.arxiv_2608_09879.MatrixInertia
 
 /-!
-# Schur-Complement Inertia Analysis and Final Residual Case (`arXiv:2608.09879v1`)
+# Schur-Complement Inertia Analysis and Final Residual Case (`arXiv:2608.09879v2`)
 
 This module formalizes the Schur-complement, Cauchy-interlacing, and double-counting proof of the
-final residual case (`algebraicConnectivity_le_two_of_schur_case`) in `arXiv:2608.09879v1`, showing
+final residual case (`algebraicConnectivity_le_two_of_schur_case`) in `arXiv:2608.09879v2`, showing
 that every simple graph $G$ on $n \ge 32$ vertices with $2n - 4$ edges (the standing edge-count
 assumption of Sections 4 and 5) whose degree-$3$ vertex set $T$ is independent, whose degree-$4$
 vertices in $T^c$ each have at most one neighbor in $T$, whose subset

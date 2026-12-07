@@ -31,9 +31,9 @@ the rational perturbation machinery for the twisted discrepancy `S_{θ, 1/6}(M)`
   (`lem_TD3`), and uniform logarithmic lower-bound transfer (`lem_TD4`) under standard Lean axioms.
 
 ## Source correspondence
-* `sections/integers_A.tex` (`\label{IA:ssec:TD}`, lines 231–404):
-  `\label{IA:lem:TD0}` (`lem_TD0`), `\label{IA:lem:TD1}` (`lem_TD1`), `\label{IA:lem:TD2}`
-  (`lem_TD2`), `\label{IA:lem:TD3}` (`lem_TD3`), `\label{IA:lem:TD4}` (`lem_TD4`).
+* `sections/integers_A.tex` (Subsection 6.3, lines 231–404):
+  Lemma 6.8 (`lem_TD0`), Lemma 6.9 (`lem_TD1`), Lemma 6.10
+  (`lem_TD2`), Lemma 6.11 (`lem_TD3`), Lemma 6.12 (`lem_TD4`).
 
 ## Formalization Notes
 None.

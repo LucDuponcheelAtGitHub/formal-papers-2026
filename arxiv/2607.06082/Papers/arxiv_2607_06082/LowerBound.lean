@@ -10,15 +10,16 @@ proofs translated and formalized in Lean 4; no endorsement by the original autho
 See README.md. -/
 
 public import Mathlib.Analysis.Asymptotics.Defs
-public import Papers.arxiv_2607_06082.ExtremalBounds
+public import Papers.arxiv_2607_06082.Defs
 public import Papers.arxiv_2607_06082.RandomHypergraph
 
 import Papers.arxiv_2607_06082.BalancedTrianglePacking
+import Papers.arxiv_2607_06082.ExtremalBounds
 
 /-!
 # General Lower Bound on $\mathcal{F}$-Coloring of Uniform Hypergraphs
 
-This module formalizes Lemma `\label{lem_linearpath}` and Theorem 2 of
+This module formalizes Lemma 8 and Theorem 2 of
 Özkahya and Sarıyerli, *"Star Coloring of Hypergraphs"* (`arXiv:2607.06082v1`):
 
 1. **Random-hypergraph balanced-triangle threshold**: for uniformity
@@ -35,13 +36,12 @@ This module formalizes Lemma `\label{lem_linearpath}` and Theorem 2 of
 
 ## Main declarations
 
-- `Papers.arxiv_2607_06082.lemmaEightThreshold`: edge-probability threshold in Lemma
-  `\label{lem_linearpath}`.
+- `Papers.arxiv_2607_06082.lemmaEightThreshold`: edge-probability threshold in Lemma 8.
 - `Papers.arxiv_2607_06082.binomialRandomUniform_real_badBalancedTriangle_le`,
   `Papers.arxiv_2607_06082.binomialRandomUniform_real_forall_coloring_exists_balancedTriangle_ge`,
   `Papers.arxiv_2607_06082.tendsto_binomialRandomUniform_forall_coloring_exists_balancedTriangle`,
   `Papers.arxiv_2607_06082.tendsto_binomialRandomUniform_forall_proper_exists_bicolored`:
-  non-asymptotic and asymptotic probability bounds for Lemma `\label{lem_linearpath}`.
+  non-asymptotic and asymptotic probability bounds for Lemma 8.
 - `Papers.arxiv_2607_06082.lowerBoundConst`,
   `Papers.arxiv_2607_06082.exists_maxFamilyChromaticNumber_ge_lowerBound`,
   `Papers.arxiv_2607_06082.maxFamilyChromaticNumber_isBigO_lowerBound`: explicit and asymptotic
@@ -49,20 +49,20 @@ This module formalizes Lemma `\label{lem_linearpath}` and Theorem 2 of
 
 ## Source correspondence
 
-- `\label{lem_linearpath}` (`submission_arxiv2026.tex`, Sec. 3.2):
+- Lemma 8 (`submission_arxiv2026.tex:298-303`, Sec. 3.2):
   `lemmaEightThreshold`, `binomialRandomUniform_real_badBalancedTriangle_le`,
   `binomialRandomUniform_real_forall_coloring_exists_balancedTriangle_ge`,
   `tendsto_binomialRandomUniform_forall_coloring_exists_balancedTriangle`,
   `tendsto_binomialRandomUniform_forall_proper_exists_bicolored`.
-- `\label{thm:lwrbnd}` (`submission_arxiv2026.tex`, Sec. 1 & 3.2):
+- Theorem 2 (`submission_arxiv2026.tex:112-115`, Sec. 1 & 3.2):
   `lowerBoundConst`, `exists_maxFamilyChromaticNumber_ge_lowerBound`,
   `maxFamilyChromaticNumber_isBigO_lowerBound`.
 
 ## Formalization Notes
 
-In `\label{thm:lwrbnd}` and `\label{lem_linearpath}`, the uniformity condition is stated as
-`r ≥ 2`; as proved in `BoundaryCounterexamples.lean`, at `r = 2` the balanced triangle is $K_3$
-(which is not properly `2`-colorable), giving $\chi_{\{K_3\}}^2(d) = d + 1$ and asymptotic
+In Theorem 2 and Lemma 8 (`submission_arxiv2026.tex:112-115, 298-303`), the uniformity condition is
+stated as `r ≥ 2`; as proved in `BoundaryCounterexamples.lean`, at `r = 2` the balanced triangle is
+$K_3$ (which is not properly `2`-colorable), giving $\chi_{\{K_3\}}^2(d) = d + 1$ and asymptotic
 probability `1` for avoiding bicolored triangles at the threshold. Both results are formalized here
 under the valid uniformity assumption `r ≥ 3`.
 -/

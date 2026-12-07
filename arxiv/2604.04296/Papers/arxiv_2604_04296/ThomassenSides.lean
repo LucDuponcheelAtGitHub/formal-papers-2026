@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Martin Klazar, "Thomassen's proof and
-   Filippov's proof of the Weak Jordan Theorem", arXiv:2604.04296 (v1),
+   Filippov's proof of the Weak Jordan Theorem", arXiv:2604.04296 (v4),
    https://arxiv.org/abs/2604.04296. Original paper copyright (c) 2026 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -24,7 +24,7 @@ import Papers.arxiv_2604_04296.Auxiliary
 
 Completion of the elementary proof of Claim 1 and the local-side orientation transfer lemmas for
 Claim 2 in Martin Klazar's *"Thomassen's proof and Filippov's proof of the Weak Jordan Theorem"*
-(`arXiv:2604.04296v1`, Section 2, lines 623–721), under standard Lean axioms:
+(`arXiv:2604.04296v4`, Section 2, lines 623–721), under standard Lean axioms:
 
 - Connectedness and nonemptiness of `LeftRegion` and `RightRegion` via the miter-offset collar
   `exists_miter_collar_left`.

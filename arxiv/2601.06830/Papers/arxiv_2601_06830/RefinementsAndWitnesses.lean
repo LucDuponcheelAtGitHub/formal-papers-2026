@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Yinan Hu, Esteban G. Tabak, "Constrained
-   Density Estimation via Optimal Transport", arXiv:2601.06830 (v1),
+   Density Estimation via Optimal Transport", arXiv:2601.06830 (v2),
    https://arxiv.org/abs/2601.06830. Original paper copyright (c) 2026 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -25,7 +25,7 @@ import TauCeti.Probability.Distributions.LogNormal.Basic
 
 This module proves refinements of the constrained optimal transport and Kullback–Leibler
 density estimation results from *Constrained Density Estimation via Optimal Transport*
-(`arXiv:2601.06830v1`), together with concrete intended-domain joint non-vacuity witnesses on
+(`arXiv:2601.06830v2`), together with concrete intended-domain joint non-vacuity witnesses on
 non-degenerate Gaussian and Lebesgue priors, under standard Lean axioms.
 
 ## Main declarations
@@ -53,7 +53,7 @@ non-degenerate Gaussian and Lebesgue priors, under standard Lean axioms.
 
 ## Source correspondence
 
-* `Paper_Yinan.tex` (`arXiv:2601.06830v1`):
+* `Paper_Yinan.tex` (`arXiv:2601.06830v2`):
   * Section 3.2, `sol:lambda` (lines 299–303): `klSingleRelu_gamma_unique`.
   * Appendix B, Remark 1 on bounded support `(a, b]` (lines 1077–1078):
     `singleReluUpMap_boundedSupport_optimal`.

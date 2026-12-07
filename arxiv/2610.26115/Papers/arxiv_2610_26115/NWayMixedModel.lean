@@ -12,8 +12,12 @@ module
 -/
 
 public import Papers.arxiv_2610_26115.Defs
-public import Papers.arxiv_2610_26115.SecondMoments
 public import Papers.arxiv_2610_26115.ConditionalReduction
+public import PaperLib.Statistics.Dependence.Correlation
+public import Mathlib.Probability.Moments.Variance
+public import Mathlib.Probability.Moments.Covariance
+import Papers.arxiv_2610_26115.SecondMoments
+import Papers.arxiv_2610_26115.RangeAndBounds
 import Mathlib.Analysis.Convex.Integral
 import Mathlib.Analysis.Convex.Mul
 import Mathlib.Analysis.SpecialFunctions.Gaussian.GaussianIntegral
@@ -34,9 +38,9 @@ Formalizes Section 3 (`sec:nway`, `sec:nway-marg`, `sec:mm-twoway`) of `arXiv:26
 * Marginal contrast correlations `1/2` on between-subjects factors (via `prop_common`) and on
   within-subjects factors under compound symmetry after canceling common random effects (via
   `prop_cs`).
-* Probabilistic block-integral reductions `eq:mm-blocks` (two-sided and one-sided) for `K`
-  independent equicorrelated slices sharing a single studentizing scale `s`, collapse at `K = 1`,
-  and known-variance (`ν = ∞`) power laws.
+* Probabilistic block-integral reductions `eq:mm-blocks` (two-sided and one-sided) and
+  `eq:tukey-blocks` (`prob_nWayTukeyBlock`) for `K` independent slices sharing a single
+  studentizing scale `s`, collapse at `K = 1`, and known-variance (`ν = ∞`) power laws.
 * Jensen/Hölder inequalities comparing block-diagonal coverage against a single equicorrelated
   family of size `K * q` (`d'' ≥ d_{aq}`) and showing positive association from the shared scale
   `s` (`(P_1)^K ≤ P_K`).
@@ -190,6 +194,46 @@ theorem pearsonCorr_withinMarginalContrast {p : ℕ} (hp : 1 ≤ p)
     i k hi0 hk0 hik).2
 
 end MarginalComparisons
+
+/-- Integrability of the root-chi-square scale density `chiSqScalePDF ν` on `(0, ∞)` for
+every `0 ≤ ν`. -/
+theorem integrableOn_chiSqScalePDF_Ioi {ν : ℝ} (hν : 0 ≤ ν) :
+    IntegrableOn (chiSqScalePDF ν) (Ioi (0 : ℝ)) := by
+  rcases eq_or_lt_of_le hν with rfl | hν_pos
+  · exact integrableOn_zero.congr_fun
+      (fun w hw ↦ by rw [chiSqScalePDF_of_pos hw]; simp) measurableSet_Ioi
+  · have hconst : IntegrableOn (fun w : ℝ ↦ (ν ^ (ν / 2) / (2 ^ (ν / 2 - 1) *
+        Real.Gamma (ν / 2))) * (w ^ (ν - 1) * Real.exp (-(ν / 2) * w ^ 2))) (Ioi (0 : ℝ)) :=
+      (integrableOn_rpow_mul_exp_neg_mul_sq (half_pos hν_pos) (by linarith)).const_mul _
+    refine hconst.congr_fun (fun w hw ↦ ?_) measurableSet_Ioi
+    rw [chiSqScalePDF_of_pos hw]; dsimp only
+    rw [show -(ν / 2) * w ^ 2 = -ν * w ^ 2 / 2 by ring]; ring
+
+/-- Normalization `∫₀^∞ f_ν(w) dw = 1` of the standardized chi-square scale density
+(`eq:wdensity`) for every `0 < ν`. -/
+theorem integral_chiSqScalePDF_eq_one {ν : ℝ} (hν : 0 < ν) :
+    ∫ w in Ioi (0 : ℝ), chiSqScalePDF ν w = 1 := by
+  have heq : EqOn (chiSqScalePDF ν) (fun w : ℝ ↦ (ν ^ (ν / 2) / (2 ^ (ν / 2 - 1) *
+      Real.Gamma (ν / 2))) * (w ^ (ν - 1) * Real.exp (-(ν / 2) * w ^ (2 : ℝ)))) (Ioi (0 : ℝ)) :=
+    fun w hw ↦ by rw [chiSqScalePDF_of_pos hw]; dsimp only; rw [Real.rpow_two]; ring
+  rw [setIntegral_congr_fun measurableSet_Ioi heq, integral_const_mul,
+    integral_rpow_mul_exp_neg_mul_rpow zero_lt_two (by linarith : -1 < ν - 1) (half_pos hν),
+    show ((ν - 1) + 1) / 2 = ν / 2 by ring, show -((ν - 1) + 1) / 2 = -(ν / 2) by ring,
+    Real.div_rpow hν.le (by norm_num : (0 : ℝ) ≤ 2)]
+  have h1 : (2 : ℝ) ^ (ν / 2 - 1) * (2 : ℝ) ^ (1 : ℝ) = (2 : ℝ) ^ (ν / 2) := by
+    rw [← Real.rpow_add (by norm_num : (0 : ℝ) < 2)]; congr 1; ring
+  rw [Real.rpow_one] at h1
+  have hnu : ν ^ (ν / 2) * ν ^ (-(ν / 2)) = 1 := by
+    rw [← Real.rpow_add hν, add_neg_cancel, Real.rpow_zero]
+  have h2 : (2 : ℝ) ^ (ν / 2 - 1) * 2 * (2 : ℝ) ^ (-(ν / 2)) = 1 := by
+    rw [h1, ← Real.rpow_add (by norm_num : (0 : ℝ) < 2), add_neg_cancel, Real.rpow_zero]
+  have hG : Real.Gamma (ν / 2) ≠ 0 := (Real.Gamma_pos_of_pos (half_pos hν)).ne'
+  calc
+    ν ^ (ν / 2) / (2 ^ (ν / 2 - 1) * Real.Gamma (ν / 2)) *
+        (ν ^ (-(ν / 2)) / (2 : ℝ) ^ (-(ν / 2)) * (1 / 2) * Real.Gamma (ν / 2)) =
+        (ν ^ (ν / 2) * ν ^ (-(ν / 2))) * (Real.Gamma (ν / 2) / Real.Gamma (ν / 2)) /
+          ((2 : ℝ) ^ (ν / 2 - 1) * 2 * (2 : ℝ) ^ (-(ν / 2))) := by ring
+    _ = 1 := by rw [hnu, h2, div_self hG]; norm_num
 
 /-! ### 3. Block Integral Probabilistic Reductions (`sec:mm-twoway`, `eq:mm-blocks`) -/
 
@@ -464,6 +508,155 @@ theorem prob_nWayDunnettBlock_twoSided
       V (finProdFinEquiv.symm idx).1 0 ω - d'' * (s ω / σ) * √2 := by field_simp [h2]; ring
   dsimp only; rw [h1, h2']
 
+/-- **Section 3.2 (`sec:mm-twoway`, `eq:tukey-blocks`)**:
+Given `K` independent slices `s' : Fin K` of `k ≥ 1` i.i.d. standard normal variables `Z s' i`
+and an independent shared scale `s` such that `w = s / σ` has density `chiSqScalePDF ν`, the
+simultaneous pairwise-range probability `P(∀ s' i j, Z s' i - Z s' j ≤ d_T (s / σ) √2)` reduces
+to the `N`-way Tukey studentized-range block integral (`nWayTukeyBlockIntegral K k ν dT`). -/
+theorem prob_nWayTukeyBlock
+    {Ω : Type*} {mΩ : MeasurableSpace Ω} {P : Measure Ω} [IsProbabilityMeasure P]
+    {K k : ℕ} (hk : 1 ≤ k) {σ ν dT : ℝ} (_hσ : 0 < σ) (hν : 0 < ν) (hdT : 0 ≤ dT)
+    {Z : Fin K → Fin k → Ω → ℝ} (hZ : ∀ s' i, Measurable (Z s' i))
+    (hZ_indep : iIndepFun (fun p : Fin K × Fin k ↦ Z p.1 p.2) P)
+    (hZ_law : ∀ s' i, HasLaw (Z s' i) (gaussianReal 0 1) P)
+    {s : Ω → ℝ} (hs : Measurable s)
+    (hsZ : IndepFun s (fun (ω : Ω) (p : Fin K × Fin k) ↦ Z p.1 p.2 ω) P)
+    (hw_law : HasLaw (fun ω ↦ s ω / σ)
+      (volume.withDensity fun r ↦ ENNReal.ofReal (chiSqScalePDF ν r)) P) :
+    P.real {ω | ∀ (s' : Fin K) (i j : Fin k),
+        Z s' i ω - Z s' j ω ≤ dT * (s ω / σ) * √2} =
+      ∫ w in Ioi (0 : ℝ),
+        ((k : ℝ) *
+          ∫ x : ℝ,
+            stdNormalPDF x * (stdNormalCDF (x + dT * w * √2) - stdNormalCDF x) ^ (k - 1)) ^ K *
+          chiSqScalePDF ν w := by
+  rcases Nat.eq_zero_or_pos K with rfl | hK_pos
+  · simp [integral_chiSqScalePDF_eq_one hν]
+  · let μZ : Measure (Fin k → ℝ) := Measure.pi fun _ : Fin k ↦ gaussianReal 0 1
+    let μK : Measure (Fin K → Fin k → ℝ) := Measure.pi fun _ : Fin K ↦ μZ
+    let μAll : Measure (Fin K × Fin k → ℝ) := Measure.pi fun _ : Fin K × Fin k ↦ gaussianReal 0 1
+    let μw : Measure ℝ := volume.withDensity fun r ↦ ENNReal.ofReal (chiSqScalePDF ν r)
+    let Zvec : Ω → (Fin K × Fin k → ℝ) := fun ω p ↦ Z p.1 p.2 ω
+    have hZvec_meas : Measurable Zvec := Measurable.of_eval fun p ↦ hZ p.1 p.2
+    have hZvec_law : HasLaw Zvec μAll P := hZ_indep.hasLaw_pi fun p ↦ hZ_law p.1 p.2
+    have hw_meas : Measurable (fun ω ↦ s ω / σ) := hs.div_const σ
+    have : IsFiniteMeasure μw := by
+      change IsFiniteMeasure (volume.withDensity fun r ↦ ENNReal.ofReal (chiSqScalePDF ν r))
+      rw [← hw_law.map_eq]; infer_instance
+    have hmap : P.map (fun ω ↦ (s ω / σ, Zvec ω)) = μw.prod μAll := by
+      rw [(indepFun_iff_map_prod_eq_prod_map_map hw_meas.aemeasurable hZvec_meas.aemeasurable).mp
+        (hsZ.comp (measurable_id.div_const σ) measurable_id), hw_law.map_eq, hZvec_law.map_eq]
+    let E : Set (ℝ × (Fin K × Fin k → ℝ)) :=
+      {q | ∀ (s' : Fin K) (i j : Fin k), q.2 (s', i) - q.2 (s', j) ≤ dT * q.1 * √2}
+    have hE_meas : MeasurableSet E := by
+      have heq : E = ⋂ s' : Fin K, ⋂ i : Fin k, ⋂ j : Fin k,
+          {q : ℝ × (Fin K × Fin k → ℝ) | q.2 (s', i) - q.2 (s', j) ≤ dT * q.1 * √2} := by
+        ext q; simp [E]
+      rw [heq]; exact MeasurableSet.iInter fun s' ↦ MeasurableSet.iInter fun i ↦
+        MeasurableSet.iInter fun j ↦ measurableSet_le
+          (((measurable_pi_apply (s', i)).comp measurable_snd).sub
+            ((measurable_pi_apply (s', j)).comp measurable_snd))
+          ((measurable_fst.const_mul dT).mul_const √2)
+    have hpre : {ω | ∀ (s' : Fin K) (i j : Fin k), Z s' i ω - Z s' j ω ≤ dT * (s ω / σ) * √2} =
+        (fun ω ↦ (s ω / σ, Zvec ω)) ⁻¹' E := by ext ω; simp [E, Zvec]
+    have hE_int : Integrable (E.indicator (1 : ℝ × (Fin K × Fin k → ℝ) → ℝ)) (μw.prod μAll) :=
+      Integrable.of_bound (measurable_const.indicator hE_meas).aestronglyMeasurable 1
+        (Filter.Eventually.of_forall fun q ↦ by by_cases hq : q ∈ E <;> simp [hq])
+    rw [hpre, measureReal_def, ← Measure.map_apply (hw_meas.prodMk hZvec_meas) hE_meas,
+      hmap, ← measureReal_def, ← integral_indicator_one hE_meas, integral_prod _ hE_int]
+    have h_nn : 0 ≤ᵐ[volume] chiSqScalePDF ν :=
+      Filter.Eventually.of_forall (chiSqScalePDF_nonneg hν.le)
+    rw [TauCeti.Probability.integral_withDensity_ofReal
+      (measurable_chiSqScalePDF ν).aemeasurable h_nn]
+    simp_rw [smul_eq_mul, mul_comm (chiSqScalePDF ν _)]
+    have hint_outer : Integrable (fun r : ℝ ↦
+        (∫ z : Fin K × Fin k → ℝ, E.indicator (1 : ℝ × (Fin K × Fin k → ℝ) → ℝ) (r, z) ∂μAll) *
+          chiSqScalePDF ν r) :=
+      ((TauCeti.Probability.integrable_withDensity_ofReal_iff
+        (g := fun r ↦ ∫ z, E.indicator (1 : ℝ × (Fin K × Fin k → ℝ) → ℝ) (r, z) ∂μAll)
+        (measurable_chiSqScalePDF ν).aemeasurable h_nn).mp hE_int.integral_prod_left).congr
+        (Filter.Eventually.of_forall fun r ↦ by simp [smul_eq_mul, mul_comm])
+    rw [← setIntegral_univ, ← Iic_union_Ioi (a := 0),
+      setIntegral_union (Iic_disjoint_Ioi le_rfl) measurableSet_Ioi
+        hint_outer.integrableOn hint_outer.integrableOn,
+      setIntegral_eq_zero_of_ae_eq_zero
+        (Filter.Eventually.of_forall fun r hr ↦ by simp [chiSqScalePDF_of_nonpos hr]), zero_add]
+    let unc : (Fin K → Fin k → ℝ) → (Fin K × Fin k → ℝ) := fun f p ↦ f p.1 p.2
+    have hunc_meas : Measurable unc :=
+      Measurable.of_eval fun p ↦ (measurable_pi_apply p.2).comp (measurable_pi_apply p.1)
+    have hunc_map : μK.map unc = μAll := by
+      refine (Measure.pi_eq fun S hS ↦ ?_).symm
+      rw [Measure.map_apply hunc_meas (MeasurableSet.univ_pi hS)]
+      have hpre_pi : unc ⁻¹' Set.pi Set.univ S =
+          Set.pi Set.univ (fun s' : Fin K ↦ Set.pi Set.univ fun i : Fin k ↦ S (s', i)) := by
+        ext f; simp [unc]
+      rw [hpre_pi, Measure.pi_pi]
+      simp_rw [μZ, Measure.pi_pi]
+      rw [Fintype.prod_prod_type]
+    let s'₀ : Fin K := ⟨0, hK_pos⟩
+    have hs'₀_law : HasLaw (fun ω i ↦ Z s'₀ i ω) μZ P :=
+      (hZ_indep.precomp (g := fun i : Fin k ↦ (s'₀, i))
+        fun _ _ h ↦ (Prod.mk.inj h).2).hasLaw_pi fun i ↦ hZ_law s'₀ i
+    refine setIntegral_congr_fun measurableSet_Ioi fun w hw ↦ ?_
+    congr 1
+    let Bw : Set (Fin k → ℝ) := {y | ∀ i j : Fin k, y i - y j ≤ dT * w * √2}
+    have hBw_meas : MeasurableSet Bw := by
+      have heq : Bw = ⋂ i : Fin k, ⋂ j : Fin k, {y : Fin k → ℝ | y i - y j ≤ dT * w * √2} := by
+        ext y; simp [Bw]
+      rw [heq]; exact MeasurableSet.iInter fun i ↦ MeasurableSet.iInter fun j ↦
+        measurableSet_le ((measurable_pi_apply i).sub (measurable_pi_apply j)) measurable_const
+    have h_ind_prod : ∀ f : Fin K → Fin k → ℝ,
+        E.indicator (1 : ℝ × (Fin K × Fin k → ℝ) → ℝ) (w, unc f) =
+          ∏ s' : Fin K, Bw.indicator (1 : (Fin k → ℝ) → ℝ) (f s') := fun f ↦ by
+      by_cases hf : ∀ s', f s' ∈ Bw
+      · have hE : (w, unc f) ∈ E := fun s' i j ↦ hf s' i j
+        rw [Set.indicator_of_mem hE,
+          Finset.prod_eq_one fun s' _ ↦ Set.indicator_of_mem (hf s') 1]
+        rfl
+      · push Not at hf
+        rcases hf with ⟨s', hs'⟩
+        have hE : (w, unc f) ∉ E := fun h ↦ hs' fun i j ↦ h s' i j
+        have hzero : ∏ t : Fin K, Bw.indicator (1 : (Fin k → ℝ) → ℝ) (f t) = 0 :=
+          Finset.prod_eq_zero (Finset.mem_univ s') (Set.indicator_of_notMem hs' _)
+        rw [Set.indicator_of_notMem hE, hzero]
+    have h_meas_slice :
+        Measurable (fun z : Fin K × Fin k → ℝ ↦
+          E.indicator (1 : ℝ × (Fin K × Fin k → ℝ) → ℝ) (w, z)) :=
+      (measurable_const.indicator hE_meas).comp (measurable_const.prodMk measurable_id)
+    rw [← hunc_map, integral_map hunc_meas.aemeasurable h_meas_slice.aestronglyMeasurable]
+    simp_rw [h_ind_prod]
+    rw [integral_fintype_prod_eq_prod
+        (fun (_ : Fin K) (y : Fin k → ℝ) ↦ Bw.indicator (1 : (Fin k → ℝ) → ℝ) y),
+      Finset.prod_const, Finset.card_univ, Fintype.card_fin,
+      integral_indicator_one hBw_meas, measureReal_def, ← hs'₀_law.map_eq,
+      Measure.map_apply (Measurable.of_eval fun i ↦ hZ s'₀ i) hBw_meas, ← measureReal_def]
+    have hset0 : (fun ω i ↦ Z s'₀ i ω) ⁻¹' Bw =
+        {ω | ∀ i j : Fin k, Z s'₀ i ω - Z s'₀ j ω ≤ dT * w * √2} := rfl
+    rw [hset0]
+    congr 1
+    exact pearsonHartleyIntegral_eq_prob hk (fun i ↦ hZ s'₀ i)
+      (hZ_indep.precomp (g := fun i : Fin k ↦ (s'₀, i)) fun _ _ h ↦ (Prod.mk.inj h).2)
+      (fun i ↦ hZ_law s'₀ i) (mul_nonneg (mul_nonneg hdT hw.le) (Real.sqrt_nonneg 2))
+
+/-- Equivalence of `prob_nWayTukeyBlock` with `nWayTukeyBlockIntegral K k ν dT`
+(`eq:tukey-blocks`). -/
+theorem prob_nWayTukeyBlock_eq_nWayTukeyBlockIntegral
+    {Ω : Type*} {mΩ : MeasurableSpace Ω} {P : Measure Ω} [IsProbabilityMeasure P]
+    {K k : ℕ} (hk : 1 ≤ k) {σ ν dT : ℝ} (hσ : 0 < σ) (hν : 0 < ν) (hdT : 0 ≤ dT)
+    {Z : Fin K → Fin k → Ω → ℝ} (hZ : ∀ s' i, Measurable (Z s' i))
+    (hZ_indep : iIndepFun (fun p : Fin K × Fin k ↦ Z p.1 p.2) P)
+    (hZ_law : ∀ s' i, HasLaw (Z s' i) (gaussianReal 0 1) P)
+    {s : Ω → ℝ} (hs : Measurable s)
+    (hsZ : IndepFun s (fun (ω : Ω) (p : Fin K × Fin k) ↦ Z p.1 p.2 ω) P)
+    (hw_law : HasLaw (fun ω ↦ s ω / σ)
+      (volume.withDensity fun r ↦ ENNReal.ofReal (chiSqScalePDF ν r)) P) :
+    P.real {ω | ∀ (s' : Fin K) (i j : Fin k),
+        Z s' i ω - Z s' j ω ≤ dT * (s ω / σ) * √2} =
+      nWayTukeyBlockIntegral K k ν dT := by
+  rw [prob_nWayTukeyBlock hk hσ hν hdT hZ hZ_indep hZ_law hs hsZ hw_law,
+    nWayTukeyBlockIntegral_def]
+  simp_rw [pearsonHartleyIntegral_def]
+
 /-- Collapse of the two-sided Dunnett block integral (`eq:mm-blocks`) at `K = 1` to the
 single-slice mixed-model integral (`eq:mm-two`). -/
 theorem nWayDunnettBlockIntegral_one (q : ℕ) (ν d'' : ℝ) :
@@ -567,46 +760,6 @@ private lemma integral_stdNormalPDF_mul_cdfSubPow_bounds
     (Filter.Eventually.of_forall fun v ↦ mul_nonneg (pow_nonneg (hb v).1 m) (stdNormalPDF_nonneg v))
     integrable_stdNormalPDF (Filter.Eventually.of_forall fun v ↦ ?_)
   simpa using mul_le_mul_of_nonneg_right (pow_le_one₀ (hb v).1 (hb v).2) (stdNormalPDF_nonneg v)
-
-/-- Integrability of the root-chi-square scale density `chiSqScalePDF ν` on `(0, ∞)` for
-every `0 ≤ ν`. -/
-theorem integrableOn_chiSqScalePDF_Ioi {ν : ℝ} (hν : 0 ≤ ν) :
-    IntegrableOn (chiSqScalePDF ν) (Ioi (0 : ℝ)) := by
-  rcases eq_or_lt_of_le hν with rfl | hν_pos
-  · exact integrableOn_zero.congr_fun
-      (fun w hw ↦ by rw [chiSqScalePDF_of_pos hw]; simp) measurableSet_Ioi
-  · have hconst : IntegrableOn (fun w : ℝ ↦ (ν ^ (ν / 2) / (2 ^ (ν / 2 - 1) *
-        Real.Gamma (ν / 2))) * (w ^ (ν - 1) * Real.exp (-(ν / 2) * w ^ 2))) (Ioi (0 : ℝ)) :=
-      (integrableOn_rpow_mul_exp_neg_mul_sq (half_pos hν_pos) (by linarith)).const_mul _
-    refine hconst.congr_fun (fun w hw ↦ ?_) measurableSet_Ioi
-    rw [chiSqScalePDF_of_pos hw]; dsimp only
-    rw [show -(ν / 2) * w ^ 2 = -ν * w ^ 2 / 2 by ring]; ring
-
-/-- Normalization `∫₀^∞ f_ν(w) dw = 1` of the standardized chi-square scale density
-(`eq:wdensity`) for every `0 < ν`. -/
-theorem integral_chiSqScalePDF_eq_one {ν : ℝ} (hν : 0 < ν) :
-    ∫ w in Ioi (0 : ℝ), chiSqScalePDF ν w = 1 := by
-  have heq : EqOn (chiSqScalePDF ν) (fun w : ℝ ↦ (ν ^ (ν / 2) / (2 ^ (ν / 2 - 1) *
-      Real.Gamma (ν / 2))) * (w ^ (ν - 1) * Real.exp (-(ν / 2) * w ^ (2 : ℝ)))) (Ioi (0 : ℝ)) :=
-    fun w hw ↦ by rw [chiSqScalePDF_of_pos hw]; dsimp only; rw [Real.rpow_two]; ring
-  rw [setIntegral_congr_fun measurableSet_Ioi heq, integral_const_mul,
-    integral_rpow_mul_exp_neg_mul_rpow zero_lt_two (by linarith : -1 < ν - 1) (half_pos hν),
-    show ((ν - 1) + 1) / 2 = ν / 2 by ring, show -((ν - 1) + 1) / 2 = -(ν / 2) by ring,
-    Real.div_rpow hν.le (by norm_num : (0 : ℝ) ≤ 2)]
-  have h1 : (2 : ℝ) ^ (ν / 2 - 1) * (2 : ℝ) ^ (1 : ℝ) = (2 : ℝ) ^ (ν / 2) := by
-    rw [← Real.rpow_add (by norm_num : (0 : ℝ) < 2)]; congr 1; ring
-  rw [Real.rpow_one] at h1
-  have hnu : ν ^ (ν / 2) * ν ^ (-(ν / 2)) = 1 := by
-    rw [← Real.rpow_add hν, add_neg_cancel, Real.rpow_zero]
-  have h2 : (2 : ℝ) ^ (ν / 2 - 1) * 2 * (2 : ℝ) ^ (-(ν / 2)) = 1 := by
-    rw [h1, ← Real.rpow_add (by norm_num : (0 : ℝ) < 2), add_neg_cancel, Real.rpow_zero]
-  have hG : Real.Gamma (ν / 2) ≠ 0 := (Real.Gamma_pos_of_pos (half_pos hν)).ne'
-  calc
-    ν ^ (ν / 2) / (2 ^ (ν / 2 - 1) * Real.Gamma (ν / 2)) *
-        (ν ^ (-(ν / 2)) / (2 : ℝ) ^ (-(ν / 2)) * (1 / 2) * Real.Gamma (ν / 2)) =
-        (ν ^ (ν / 2) * ν ^ (-(ν / 2))) * (Real.Gamma (ν / 2) / Real.Gamma (ν / 2)) /
-          ((2 : ℝ) ^ (ν / 2 - 1) * 2 * (2 : ℝ) ^ (-(ν / 2))) := by ring
-    _ = 1 := by rw [hnu, h2, div_self hG]; norm_num
 
 /-- **Section 3.2 (`sec:mm-twoway`, lines 2363–2371, known variance)**:
 By Jensen's inequality (`x ↦ x ^ K` on `[0, ∞)` under the standard normal measure `φ(v) dv`),

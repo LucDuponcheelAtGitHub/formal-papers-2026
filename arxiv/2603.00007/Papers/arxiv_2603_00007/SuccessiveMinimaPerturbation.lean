@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Chao Wang, "Local Stability and
    Quantitative Bounds for the Betke-Henk-Wills Conjecture", arXiv:2603.00007,
-   https://arxiv.org/abs/2603.00007v1. Original paper copyright (c) 2026 the author(s), licensed
+   https://arxiv.org/abs/2603.00007v2. Original paper copyright (c) 2026 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
    statements and proofs translated and formalized in Lean 4; no endorsement by the original
@@ -16,7 +16,7 @@ public import Papers.arxiv_2603_00007.Defs
 # Continuity of Successive Minima under Linear Perturbations
 
 This module formalizes Section 2 of Chao Wang's preprint
-*Quantitative Stability of the Betke-Henk-Wills Conjecture* (`arXiv:2603.00007v1`, March 2026),
+*Quantitative Stability of the Betke-Henk-Wills Conjecture* (`arXiv:2603.00007v2`, March 2026),
 establishing sharp two-sided multiplicative bounds for Minkowski's successive minima under an
 invertible linear transformation `T`, together with counterexamples demonstrating why the
 perturbation parameters `ε = ‖T - I‖_{op_K}` and `ε' = ‖T⁻¹ - I‖_{op_K}` appear in the
@@ -192,7 +192,7 @@ theorem successiveMin_stdLattice_map_bounds {d : ℕ}
 
 /-- Explicit 1-dimensional counterexample (`d = 1`, `K = [-1, 1]`, `T = 2I`) showing that `K`
 satisfies the standing hypotheses (`0 ∈ interior K` and central symmetry) while the transposed
-lower bound `(1 + ε')⁻¹ λ_0(K, ℤ) ≤ λ_0(T K, ℤ)` printed in Eq. (2) of `arXiv:2603.00007v1`
+lower bound `(1 + ε')⁻¹ λ_0(K, ℤ) ≤ λ_0(T K, ℤ)` printed in Eq. (2) of `arXiv:2603.00007v2`
 fails (`2 / 3 > 1 / 2`). -/
 theorem lemma2_transposed_counterexample :
     let α : Fin 1 → ℝ := fun _ ↦ 1

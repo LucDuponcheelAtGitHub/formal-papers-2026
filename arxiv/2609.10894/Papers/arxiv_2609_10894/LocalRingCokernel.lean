@@ -2,8 +2,8 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Nikita Lvov, "A dynamic point of view on
-   universality for random matrices over finite local rings", arXiv:2609.10894,
-   https://arxiv.org/abs/2609.10894. Original paper copyright (c) 2026 the author(s), licensed
+   universality for random matrices over finite local rings", arXiv:2609.10894v1,
+   https://arxiv.org/abs/2609.10894v1. Original paper copyright (c) 2026 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
    statements and proofs translated and formalized in Lean 4; no endorsement by the original
@@ -62,30 +62,41 @@ and additive-character contraction bounds from subgroup-coset non-concentration.
   `Papers.arxiv_2609_10894.cornerMatrix_modClass_invariant_of_unitriangularOrbit`: orbit space
   for $(L, U) \cdot M = L^{\mathsf{T}} M U$ and corner-cokernel invariance across orbits.
 * `Papers.arxiv_2609_10894.NotSupportedOnAddSubgroupCoset`,
-  `Papers.arxiv_2609_10894.notSupportedOnAddSubgroupCoset_imp_ideal`,
-  `Papers.arxiv_2609_10894.notSupportedOnAddSubgroupCoset_imp_subring`,
+  `Papers.arxiv_2609_10894.NotSupportedOnIdealOrUnitSubringCoset`,
+  `Papers.arxiv_2609_10894.notSupportedOnAddSubgroupCoset_imp_idealOrUnitSubring`,
+  `Papers.arxiv_2609_10894.notSupportedOnIdealOrUnitSubringCoset_imp_ideal`,
+  `Papers.arxiv_2609_10894.notSupportedOnIdealOrUnitSubringCoset_imp_unit_subring`,
+  `Papers.arxiv_2609_10894.notSupportedOnIdealOrUnitSubringCoset_imp_unit_nonUnitalSubring`,
   `Papers.arxiv_2609_10894.exists_character_bound_of_notSupportedOnAddSubgroupCoset`:
-  non-concentration on proper additive subgroup cosets, implications for ideals and subrings, and
-  uniform spectral contraction of nontrivial additive characters.
+  non-concentration on proper additive subgroup cosets and the sharp ideal/unit-subring coset
+  condition (`NotSupportedOnIdealOrUnitSubringCoset`), together with uniform spectral contraction
+  of nontrivial additive characters.
 
 ## Source correspondence
 
 In Nikita Lvov, *A dynamic point of view on universality for random matrices over finite local
-rings* (`arXiv:2609.10894`):
+rings* (`arXiv:2609.10894v1`, `ErgodicUniversalityFinal.tex`):
 
-* Section 1: local Cohen–Lenstra weights $\mu_u(A)$ and presentation index $d(A)$, with $q$ the
-  residue field cardinality and $d(R^k) = k$.
-* Section 1.1: non-concentration hypotheses on the entry distribution $\xi$.
-* Section 2: unitriangular orbit quotient map $t$ and corner cokernels $\mathrm{coker}(M_{i,j})$.
+* Section 1 (lines 149–158): local Cohen–Lenstra weights $\mu_u(A)$ and presentation index
+  $d(A)$, with $q$ the residue field cardinality and $d(R^k) = k$.
+* Section 1.1 (line 177): non-concentration hypotheses on the entry distribution $\xi$.
+* Section 2 (lines 223–253): unitriangular orbit quotient map $t$ and corner cokernels
+  $\mathrm{coker}(M_{i,j})$.
 
 ## Formalization Notes
 
+* We make explicit the paper's standing commutativity hypothesis `[CommRing R]` (matching the
+  paper's reference to the residue field of $R$ and Sawin–Wood weights).
 * For top-left corner cokernels to remain invariant under the unitriangular quotient $t$, the left
   factor $L \in T$ must act by $L^{\mathsf{T}}$ (so $L^{\mathsf{T}} M U$ rather than $L M U$).
-* The non-concentration condition excluding translates of proper subrings or ideals does not rule
-  out measures supported on proper additive subgroup cosets (e.g. over $\mathbb{F}_4$ or
-  $\mathbb{F}_2[X]/(X^2)$); `NotSupportedOnAddSubgroupCoset` supplies the sharp hypothesis
-  implying both proper-ideal/subring non-concentration and uniform character decay.
+* The naive condition excluding translates of proper ideals or proper unital/non-unital subrings
+  fails over $\mathbb{F}_2[\varepsilon]/(\varepsilon^2)$ for the law $\tfrac{1}{2}(\delta_0 +
+  \delta_{1+\varepsilon})$ supported on the unit-multiple $(1+\varepsilon)\cdot\mathbb{F}_2$
+  (see `ErrataCounterexamples.lean`). We formalize the sharp non-concentration hypothesis
+  `NotSupportedOnIdealOrUnitSubringCoset`, requiring $\xi$ to avoid every coset of a proper
+  ideal and every coset of a unit-multiple $u S$ of a proper unital subring (which also implies
+  non-concentration on cosets of unit-multiples of proper non-unital subrings over finite local
+  rings). Over $\mathbb{F}_8$, this is strictly weaker than `NotSupportedOnAddSubgroupCoset`.
 -/
 
 public section
@@ -940,6 +951,27 @@ theorem notSupportedOnAddSubgroupCoset_imp_subring {R : Type*} [CommRing R] [Mea
     trivial
   exact hξ S.toAddSubgroup hH c
 
+/-- Non-concentration on proper additive subgroup cosets implies non-concentration on any coset
+of a unit-multiple of a proper unital subring. -/
+theorem notSupportedOnAddSubgroupCoset_imp_unit_subring {R : Type*} [CommRing R]
+    [MeasurableSpace R] {ξ : MeasureTheory.Measure R} (hξ : NotSupportedOnAddSubgroupCoset ξ)
+    (S : Subring R) (hS : S ≠ ⊤) (u : Rˣ) (c : R) :
+    ξ ((c + ·) '' (((u : R) * ·) '' (S : Set R))) < 1 := by
+  let H : AddSubgroup R := S.toAddSubgroup.map (AddMonoidHom.mulLeft (u : R))
+  have hH : H ≠ ⊤ := fun htop ↦ hS <| by
+    ext x
+    refine ⟨fun _ ↦ trivial, fun _ ↦ ?_⟩
+    have hmem : (u : R) * x ∈ H := by
+      rw [htop]
+      trivial
+    rcases hmem with ⟨y, hy, hyx⟩
+    have hmul := congrArg ((↑u⁻¹ : R) * ·) hyx
+    simp only [AddMonoidHom.coe_mulLeft, ← mul_assoc, Units.inv_mul, one_mul] at hmul
+    exact hmul ▸ hy
+  have himg : ((u : R) * ·) '' (S : Set R) = (H : Set R) := rfl
+  rw [himg]
+  exact hξ H hH c
+
 /-- Non-concentration on proper additive subgroup cosets implies non-concentration on any proper
 non-unital subring coset. -/
 theorem notSupportedOnAddSubgroupCoset_imp_nonUnitalSubring {R : Type*} [CommRing R]
@@ -954,123 +986,240 @@ theorem notSupportedOnAddSubgroupCoset_imp_nonUnitalSubring {R : Type*} [CommRin
     trivial
   exact hξ S.toAddSubgroup hH c
 
+/-- A measure `ξ` on `R` is not supported on any coset of a proper ideal or on any coset of a
+unit-multiple of a proper unital subring of `R`. -/
+@[expose]
+def NotSupportedOnIdealOrUnitSubringCoset {R : Type*} [CommRing R] [MeasurableSpace R]
+    (ξ : MeasureTheory.Measure R) : Prop :=
+  (∀ (I : Ideal R), I ≠ ⊤ → ∀ c : R, ξ ((c + ·) '' (I : Set R)) < 1) ∧
+  (∀ (S : Subring R), S ≠ ⊤ → ∀ (u : Rˣ) (c : R),
+    ξ ((c + ·) '' (((u : R) * ·) '' (S : Set R))) < 1)
+
+/-- Definitional unfolding of `NotSupportedOnIdealOrUnitSubringCoset`. -/
+theorem notSupportedOnIdealOrUnitSubringCoset_def {R : Type*} [CommRing R] [MeasurableSpace R]
+    (ξ : MeasureTheory.Measure R) :
+    NotSupportedOnIdealOrUnitSubringCoset ξ ↔
+      (∀ (I : Ideal R), I ≠ ⊤ → ∀ c : R, ξ ((c + ·) '' (I : Set R)) < 1) ∧
+      (∀ (S : Subring R), S ≠ ⊤ → ∀ (u : Rˣ) (c : R),
+        ξ ((c + ·) '' (((u : R) * ·) '' (S : Set R))) < 1) :=
+  Iff.rfl
+
+/-- Non-concentration on proper additive subgroup cosets implies
+`NotSupportedOnIdealOrUnitSubringCoset`. -/
+theorem notSupportedOnAddSubgroupCoset_imp_idealOrUnitSubring {R : Type*} [CommRing R]
+    [MeasurableSpace R] {ξ : MeasureTheory.Measure R}
+    (hξ : NotSupportedOnAddSubgroupCoset ξ) :
+    NotSupportedOnIdealOrUnitSubringCoset ξ :=
+  ⟨notSupportedOnAddSubgroupCoset_imp_ideal hξ,
+    notSupportedOnAddSubgroupCoset_imp_unit_subring hξ⟩
+
+/-- `NotSupportedOnIdealOrUnitSubringCoset` implies non-concentration on proper ideal cosets. -/
+theorem notSupportedOnIdealOrUnitSubringCoset_imp_ideal {R : Type*} [CommRing R]
+    [MeasurableSpace R] {ξ : MeasureTheory.Measure R}
+    (hξ : NotSupportedOnIdealOrUnitSubringCoset ξ) (I : Ideal R) (hI : I ≠ ⊤) (c : R) :
+    ξ ((c + ·) '' (I : Set R)) < 1 :=
+  hξ.1 I hI c
+
+/-- `NotSupportedOnIdealOrUnitSubringCoset` implies non-concentration on cosets of unit-multiples
+of proper unital subrings. -/
+theorem notSupportedOnIdealOrUnitSubringCoset_imp_unit_subring {R : Type*} [CommRing R]
+    [MeasurableSpace R] {ξ : MeasureTheory.Measure R}
+    (hξ : NotSupportedOnIdealOrUnitSubringCoset ξ) (S : Subring R) (hS : S ≠ ⊤) (u : Rˣ)
+    (c : R) :
+    ξ ((c + ·) '' (((u : R) * ·) '' (S : Set R))) < 1 :=
+  hξ.2 S hS u c
+
+/-- `NotSupportedOnIdealOrUnitSubringCoset` implies non-concentration on cosets of proper unital
+subrings. -/
+theorem notSupportedOnIdealOrUnitSubringCoset_imp_subring {R : Type*} [CommRing R]
+    [MeasurableSpace R] {ξ : MeasureTheory.Measure R}
+    (hξ : NotSupportedOnIdealOrUnitSubringCoset ξ) (S : Subring R) (hS : S ≠ ⊤) (c : R) :
+    ξ ((c + ·) '' (S : Set R)) < 1 := by
+  simpa using hξ.2 S hS 1 c
+
+/-- Over a finite commutative local ring, `NotSupportedOnIdealOrUnitSubringCoset` also implies
+non-concentration on cosets of unit-multiples of proper non-unital subrings. -/
+theorem notSupportedOnIdealOrUnitSubringCoset_imp_unit_nonUnitalSubring {R : Type*} [CommRing R]
+    [IsLocalRing R] [Finite R] [MeasurableSpace R] {ξ : MeasureTheory.Measure R}
+    (hξ : NotSupportedOnIdealOrUnitSubringCoset ξ) (S : NonUnitalSubring R) (hS : S ≠ ⊤)
+    (u : Rˣ) (c : R) :
+    ξ ((c + ·) '' (((u : R) * ·) '' (S : Set R))) < 1 := by
+  by_cases hunit : ∃ x ∈ S, IsUnit x
+  · obtain ⟨x, hxS, hx_unit⟩ := hunit
+    have hfin : ∃ a b : ℕ, a < b ∧ x ^ (a + 1) = x ^ (b + 1) := by
+      have hnot_inj : ¬ Function.Injective (fun n : ℕ ↦ x ^ (n + 1)) :=
+        not_injective_infinite_finite _
+      rw [Function.Injective] at hnot_inj
+      push Not at hnot_inj
+      obtain ⟨a, b, heq, hab⟩ := hnot_inj
+      rcases lt_or_gt_of_ne hab with h | h
+      · exact ⟨a, b, h, heq⟩
+      · exact ⟨b, a, h, heq.symm⟩
+    obtain ⟨a, b, hab, heq⟩ := hfin
+    have hpow : x ^ (b - a) = 1 := by
+      have hmul : x ^ (a + 1) * x ^ (b - a) = x ^ (a + 1) * 1 := by
+        rw [← pow_add, show a + 1 + (b - a) = b + 1 by omega, ← heq, mul_one]
+      exact (hx_unit.pow (a + 1)).mul_left_cancel hmul
+    have h1_mem : (1 : R) ∈ S := by
+      have hk : 1 ≤ b - a := by omega
+      have hpow_mem : ∀ k : ℕ, 1 ≤ k → x ^ k ∈ S := by
+        intro k
+        induction k with
+        | zero => omega
+        | succ k ih =>
+          intro _
+          rcases Nat.eq_zero_or_pos k with rfl | hk_pos
+          · simpa using hxS
+          · rw [pow_succ]
+            exact S.mul_mem (ih hk_pos) hxS
+      exact hpow ▸ hpow_mem (b - a) hk
+    let S' : Subring R :=
+      { carrier := S
+        mul_mem' := S.mul_mem
+        one_mem' := h1_mem
+        add_mem' := S.add_mem
+        zero_mem' := S.zero_mem
+        neg_mem' := S.neg_mem }
+    have hS' : S' ≠ ⊤ := fun htop ↦ hS <| by
+      ext y
+      refine ⟨fun _ ↦ trivial, fun _ ↦ ?_⟩
+      change y ∈ S'
+      rw [htop]
+      trivial
+    exact hξ.2 S' hS' u c
+  · push Not at hunit
+    have hsub : (c + ·) '' (((u : R) * ·) '' (S : Set R)) ⊆
+        (c + ·) '' ((IsLocalRing.maximalIdeal R : Ideal R) : Set R) := by
+      rintro _ ⟨_, ⟨x, hxS, rfl⟩, rfl⟩
+      refine ⟨(u : R) * x, ?_, rfl⟩
+      have hx_nonunit : x ∈ IsLocalRing.maximalIdeal R :=
+        (IsLocalRing.mem_maximalIdeal x).mpr (hunit x hxS)
+      exact (IsLocalRing.maximalIdeal R).mul_mem_left (u : R) hx_nonunit
+    exact (MeasureTheory.measure_mono hsub).trans_lt
+      (hξ.1 (IsLocalRing.maximalIdeal R) (IsLocalRing.maximalIdeal.isMaximal R).ne_top c)
+
+/-- Over a finite commutative local ring, `NotSupportedOnIdealOrUnitSubringCoset` implies
+non-concentration on cosets of proper non-unital subrings. -/
+theorem notSupportedOnIdealOrUnitSubringCoset_imp_nonUnitalSubring {R : Type*} [CommRing R]
+    [IsLocalRing R] [Finite R] [MeasurableSpace R] {ξ : MeasureTheory.Measure R}
+    (hξ : NotSupportedOnIdealOrUnitSubringCoset ξ) (S : NonUnitalSubring R) (hS : S ≠ ⊤)
+    (c : R) :
+    ξ ((c + ·) '' (S : Set R)) < 1 := by
+  simpa using notSupportedOnIdealOrUnitSubringCoset_imp_unit_nonUnitalSubring hξ S hS 1 c
+
 private theorem norm_integral_addChar_lt_one {R : Type*} [AddCommGroup R] [Finite R]
-    [MeasurableSpace R] {ξ : MeasureTheory.Measure R} [MeasureTheory.IsProbabilityMeasure ξ]
-    (hξ : NotSupportedOnAddSubgroupCoset ξ) {χ : AddChar R ℂ} (hχ : χ ≠ 1) :
+    [MeasurableSpace R] [MeasurableSingletonClass R] {ξ : MeasureTheory.Measure R}
+    [MeasureTheory.IsProbabilityMeasure ξ] (hξ : NotSupportedOnAddSubgroupCoset ξ)
+    {χ : AddChar R ℂ} (hχ : χ ≠ 1) :
     ‖∫ x, χ x ∂ξ‖ < 1 := by
-  by_cases hmeas : MeasureTheory.AEStronglyMeasurable χ ξ
-  · have hint : MeasureTheory.Integrable χ ξ :=
-      MeasureTheory.Integrable.of_bound hmeas 1 (Filter.Eventually.of_forall fun x ↦ by simp)
-    have hle : ‖∫ x, χ x ∂ξ‖ ≤ 1 := by
+  have hint : MeasureTheory.Integrable χ ξ := MeasureTheory.Integrable.of_finite
+  have hle : ‖∫ x, χ x ∂ξ‖ ≤ 1 := by
+    calc
+      ‖∫ x, χ x ∂ξ‖ ≤ ∫ x, ‖χ x‖ ∂ξ := MeasureTheory.norm_integral_le_integral_norm χ
+      _ = ∫ _ : R, (1 : ℝ) ∂ξ := by simp
+      _ = 1 := by simp
+  by_contra hlt
+  have hnorm : ‖∫ x, χ x ∂ξ‖ = 1 := le_antisymm hle (not_lt.mp hlt)
+  set z : ℂ := ∫ x, χ x ∂ξ
+  let zbar : ℂ := starRingEnd ℂ z
+  let g : R → ℝ := fun x ↦ 1 - (zbar * χ x).re
+  have hzbar_norm : ‖zbar‖ = 1 := by simp [zbar, hnorm]
+  have hg_nonneg : ∀ x, 0 ≤ g x := fun x ↦ by
+    have hre : (zbar * χ x).re ≤ ‖zbar * χ x‖ := Complex.re_le_norm _
+    have hn : ‖zbar * χ x‖ = 1 := by rw [norm_mul, hzbar_norm, AddChar.norm_apply, one_mul]
+    dsimp only [g]
+    linarith
+  have hg_int : MeasureTheory.Integrable g ξ :=
+    (MeasureTheory.integrable_const (1 : ℝ)).sub (hint.const_mul zbar).re
+  have hg_integral : ∫ x, g x ∂ξ = 0 := by
+    have hre_int : ∫ x, (zbar * χ x).re ∂ξ = (zbar * z).re := by
       calc
-        ‖∫ x, χ x ∂ξ‖ ≤ ∫ x, ‖χ x‖ ∂ξ := MeasureTheory.norm_integral_le_integral_norm χ
-        _ = ∫ _ : R, (1 : ℝ) ∂ξ := by simp
-        _ = 1 := by simp
-    by_contra hlt
-    have hnorm : ‖∫ x, χ x ∂ξ‖ = 1 := le_antisymm hle (not_lt.mp hlt)
-    set z : ℂ := ∫ x, χ x ∂ξ
-    let zbar : ℂ := starRingEnd ℂ z
-    let g : R → ℝ := fun x ↦ 1 - (zbar * χ x).re
-    have hzbar_norm : ‖zbar‖ = 1 := by simp [zbar, hnorm]
-    have hg_nonneg : ∀ x, 0 ≤ g x := fun x ↦ by
-      have hre : (zbar * χ x).re ≤ ‖zbar * χ x‖ := Complex.re_le_norm _
-      have hn : ‖zbar * χ x‖ = 1 := by rw [norm_mul, hzbar_norm, AddChar.norm_apply, one_mul]
-      dsimp only [g]
-      linarith
-    have hg_int : MeasureTheory.Integrable g ξ :=
-      (MeasureTheory.integrable_const (1 : ℝ)).sub (hint.const_mul zbar).re
-    have hg_integral : ∫ x, g x ∂ξ = 0 := by
-      have hre_int : ∫ x, (zbar * χ x).re ∂ξ = (zbar * z).re := by
-        calc
-          ∫ x, (zbar * χ x).re ∂ξ = RCLike.re (∫ x, zbar * χ x ∂ξ) :=
-            integral_re (hint.const_mul zbar)
-          _ = (zbar * z).re := by
-            rw [MeasureTheory.integral_const_mul]
-            rfl
-      calc
-        ∫ x, g x ∂ξ = ∫ _ : R, (1 : ℝ) ∂ξ - ∫ x, (zbar * χ x).re ∂ξ :=
-          MeasureTheory.integral_sub (MeasureTheory.integrable_const _) (hint.const_mul zbar).re
-        _ = 1 - (zbar * z).re := by
-          rw [MeasureTheory.integral_const, MeasureTheory.probReal_univ, smul_eq_mul, one_mul,
-            hre_int]
-        _ = 0 := by
-          have hmul : zbar * z = ((‖z‖ : ℂ) ^ 2) := RCLike.conj_mul z
-          rw [hmul, hnorm]
-          simp
-    have hae : ∀ᵐ x ∂ξ, g x = 0 :=
-      (MeasureTheory.integral_eq_zero_iff_of_nonneg hg_nonneg hg_int).mp hg_integral
-    have hae_eq : ∀ᵐ x ∂ξ, χ x = z := by
-      filter_upwards [hae] with x hx
-      have hre1 : (zbar * χ x).re = 1 := by
-        dsimp only [g] at hx
-        linarith
-      have hn1 : ‖zbar * χ x‖ = 1 := by rw [norm_mul, hzbar_norm, AddChar.norm_apply, one_mul]
-      have him0 : (zbar * χ x).im = 0 :=
-        Complex.abs_re_eq_norm.mp (by rw [hre1, abs_one, hn1])
-      have hw1 : zbar * χ x = 1 := Complex.ext hre1 him0
-      have hz_mul : z * zbar = 1 := by
-        have hconj : z * zbar = ((‖z‖ : ℂ) ^ 2) := RCLike.mul_conj z
-        rw [hconj, hnorm]
+        ∫ x, (zbar * χ x).re ∂ξ = RCLike.re (∫ x, zbar * χ x ∂ξ) :=
+          integral_re (hint.const_mul zbar)
+        _ = (zbar * z).re := by
+          rw [MeasureTheory.integral_const_mul]
+          rfl
+    calc
+      ∫ x, g x ∂ξ = ∫ _ : R, (1 : ℝ) ∂ξ - ∫ x, (zbar * χ x).re ∂ξ :=
+        MeasureTheory.integral_sub (MeasureTheory.integrable_const _) (hint.const_mul zbar).re
+      _ = 1 - (zbar * z).re := by
+        rw [MeasureTheory.integral_const, MeasureTheory.probReal_univ, smul_eq_mul, one_mul,
+          hre_int]
+      _ = 0 := by
+        have hmul : zbar * z = ((‖z‖ : ℂ) ^ 2) := RCLike.conj_mul z
+        rw [hmul, hnorm]
         simp
-      calc
-        χ x = (z * zbar) * χ x := by rw [hz_mul, one_mul]
-        _ = z * (zbar * χ x) := mul_assoc _ _ _
-        _ = z := by rw [hw1, mul_one]
-    let S : Set R := {x | χ x = z}
-    have hSc : ξ Sᶜ = 0 := MeasureTheory.ae_iff.mp hae_eq
-    have hS1 : ξ S = 1 := by
-      refine le_antisymm ?_ ?_
-      · exact (MeasureTheory.measure_mono (Set.subset_univ S)).trans_eq
-          MeasureTheory.measure_univ
-      · calc
-          1 = ξ Set.univ := MeasureTheory.measure_univ.symm
-          _ = ξ (S ∪ Sᶜ) := by rw [Set.union_compl_self]
-          _ ≤ ξ S + ξ Sᶜ := MeasureTheory.measure_union_le S Sᶜ
-          _ = ξ S := by rw [hSc, add_zero]
-    have hSne : S.Nonempty := by
-      by_contra hempty
-      rw [Set.not_nonempty_iff_eq_empty.mp hempty, MeasureTheory.measure_empty] at hS1
-      exact zero_ne_one hS1
-    obtain ⟨c, hc⟩ := hSne
-    let H : AddSubgroup R :=
-      { carrier := {x | χ x = 1}
-        zero_mem' := χ.map_zero_eq_one
-        add_mem' := fun hx hy ↦ by
-          change χ (_ + _) = 1
-          rw [χ.map_add_eq_mul, hx, hy, mul_one]
-        neg_mem' := fun hx ↦ by
-          change χ (-_) = 1
-          rw [χ.map_neg_eq_inv, hx, inv_one] }
-    have hH : H ≠ ⊤ := by
-      obtain ⟨y, hy⟩ := AddChar.ne_one_iff.mp hχ
-      intro htop
-      have hyH : y ∈ H := htop ▸ trivial
-      exact hy hyH
-    have hSet : (c + ·) '' (H : Set R) = S := by
-      ext x
-      constructor
-      · rintro ⟨h, hh, rfl⟩
-        change χ (c + h) = z
-        rw [χ.map_add_eq_mul, hc, show χ h = 1 from hh, mul_one]
-      · intro hx
-        refine ⟨x - c, ?_, add_sub_cancel c x⟩
-        change χ (x - c) = 1
-        rw [χ.map_sub_eq_div, hx, hc, div_self]
-        intro hz0
-        rw [hz0, norm_zero] at hnorm
-        exact zero_ne_one hnorm
-    have hcontr := hξ H hH c
-    rw [hSet, hS1] at hcontr
-    exact lt_irrefl _ hcontr
-  · rw [MeasureTheory.integral_undef (mt MeasureTheory.Integrable.aestronglyMeasurable hmeas),
-      norm_zero]
-    exact zero_lt_one
+  have hae : ∀ᵐ x ∂ξ, g x = 0 :=
+    (MeasureTheory.integral_eq_zero_iff_of_nonneg hg_nonneg hg_int).mp hg_integral
+  have hae_eq : ∀ᵐ x ∂ξ, χ x = z := by
+    filter_upwards [hae] with x hx
+    have hre1 : (zbar * χ x).re = 1 := by
+      dsimp only [g] at hx
+      linarith
+    have hn1 : ‖zbar * χ x‖ = 1 := by rw [norm_mul, hzbar_norm, AddChar.norm_apply, one_mul]
+    have him0 : (zbar * χ x).im = 0 :=
+      Complex.abs_re_eq_norm.mp (by rw [hre1, abs_one, hn1])
+    have hw1 : zbar * χ x = 1 := Complex.ext hre1 him0
+    have hz_mul : z * zbar = 1 := by
+      have hconj : z * zbar = ((‖z‖ : ℂ) ^ 2) := RCLike.mul_conj z
+      rw [hconj, hnorm]
+      simp
+    calc
+      χ x = (z * zbar) * χ x := by rw [hz_mul, one_mul]
+      _ = z * (zbar * χ x) := mul_assoc _ _ _
+      _ = z := by rw [hw1, mul_one]
+  let S : Set R := {x | χ x = z}
+  have hSc : ξ Sᶜ = 0 := MeasureTheory.ae_iff.mp hae_eq
+  have hS1 : ξ S = 1 := by
+    refine le_antisymm ?_ ?_
+    · exact (MeasureTheory.measure_mono (Set.subset_univ S)).trans_eq
+        MeasureTheory.measure_univ
+    · calc
+        1 = ξ Set.univ := MeasureTheory.measure_univ.symm
+        _ = ξ (S ∪ Sᶜ) := by rw [Set.union_compl_self]
+        _ ≤ ξ S + ξ Sᶜ := MeasureTheory.measure_union_le S Sᶜ
+        _ = ξ S := by rw [hSc, add_zero]
+  have hSne : S.Nonempty := by
+    by_contra hempty
+    rw [Set.not_nonempty_iff_eq_empty.mp hempty, MeasureTheory.measure_empty] at hS1
+    exact zero_ne_one hS1
+  obtain ⟨c, hc⟩ := hSne
+  let H : AddSubgroup R :=
+    { carrier := {x | χ x = 1}
+      zero_mem' := χ.map_zero_eq_one
+      add_mem' := fun hx hy ↦ by
+        change χ (_ + _) = 1
+        rw [χ.map_add_eq_mul, hx, hy, mul_one]
+      neg_mem' := fun hx ↦ by
+        change χ (-_) = 1
+        rw [χ.map_neg_eq_inv, hx, inv_one] }
+  have hH : H ≠ ⊤ := by
+    obtain ⟨y, hy⟩ := AddChar.ne_one_iff.mp hχ
+    intro htop
+    have hyH : y ∈ H := htop ▸ trivial
+    exact hy hyH
+  have hSet : (c + ·) '' (H : Set R) = S := by
+    ext x
+    constructor
+    · rintro ⟨h, hh, rfl⟩
+      change χ (c + h) = z
+      rw [χ.map_add_eq_mul, hc, show χ h = 1 from hh, mul_one]
+    · intro hx
+      refine ⟨x - c, ?_, add_sub_cancel c x⟩
+      change χ (x - c) = 1
+      rw [χ.map_sub_eq_div, hx, hc, div_self]
+      intro hz0
+      rw [hz0, norm_zero] at hnorm
+      exact zero_ne_one hnorm
+  have hcontr := hξ H hH c
+  rw [hSet, hS1] at hcontr
+  exact lt_irrefl _ hcontr
 
 /-- **Uniform spectral contraction**: if a probability measure `ξ` on a finite additive abelian
 group `R` is not supported on any proper additive subgroup coset, there exists `δ ∈ (0, 1)` such
 that `‖∫ x, χ x ∂ξ‖ ≤ 1 - δ` for every nontrivial additive character `χ : AddChar R ℂ`. -/
 theorem exists_character_bound_of_notSupportedOnAddSubgroupCoset {R : Type*} [AddCommGroup R]
-    [Finite R] [MeasurableSpace R] {ξ : MeasureTheory.Measure R}
+    [Finite R] [MeasurableSpace R] [MeasurableSingletonClass R] {ξ : MeasureTheory.Measure R}
     [MeasureTheory.IsProbabilityMeasure ξ] (hξ : NotSupportedOnAddSubgroupCoset ξ) :
     ∃ δ ∈ Set.Ioo (0 : ℝ) 1, ∀ (χ : AddChar R ℂ), χ ≠ 1 → ‖∫ x, χ x ∂ξ‖ ≤ 1 - δ := by
   classical

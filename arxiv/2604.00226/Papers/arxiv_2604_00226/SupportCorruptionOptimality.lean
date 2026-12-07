@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work): Adapted (AI-generated Lean 4
 formalization) from: Harbir Antil, Alonso J. Bustos, Sean P. Carney,
 Benjamín Venegas, "Risk-averse optimization under distributional
-uncertainty with Rockafellian relaxation", arXiv:2604.00226 (v1),
+uncertainty with Rockafellian relaxation", arXiv:2604.00226 (v2),
 https://arxiv.org/abs/2604.00226. Original paper copyright (c) 2026
 the author(s), licensed under CC BY 4.0
 (https://creativecommons.org/licenses/by/4.0/), provided without
@@ -12,13 +12,10 @@ Modifications: mathematical statements and proofs translated and
 formalized in Lean 4; no endorsement by the original authors is implied.
 See README.md. -/
 
-public import PaperLib.Analysis.Variational.DirectMethod
-public import PaperLib.Analysis.Variational.MoscoConvergence
 public import Mathlib.Analysis.Calculus.FDeriv.Basic
 public import Mathlib.Analysis.Normed.Operator.Compact.Basic
 public import Mathlib.MeasureTheory.Function.LpSpace.Basic
 public import Mathlib.MeasureTheory.Measure.Dirac.Def
-public import Papers.arxiv_2604_00226.ConstrainedRockafellians
 public import Papers.arxiv_2604_00226.CorruptedCalculus
 public import Papers.arxiv_2604_00226.CorruptedFormulation
 public import Papers.arxiv_2604_00226.PerturbationSpaces
@@ -26,9 +23,10 @@ public import Papers.arxiv_2604_00226.Preliminaries
 public import Papers.arxiv_2604_00226.Smoothing
 public import Papers.arxiv_2604_00226.SmoothingStability
 public import Papers.arxiv_2604_00226.SupportCorruption
-public import Papers.arxiv_2604_00226.SupportCorruptionGamma
 public import Papers.arxiv_2604_00226.UncorruptedObjectives
 
+import PaperLib.Analysis.Variational.DirectMethod
+import PaperLib.Analysis.Variational.MoscoConvergence
 import PaperLib.Optimization.VariationalAnalysis.NormalCone
 import Mathlib.Analysis.Calculus.FDeriv.Add
 import Mathlib.Analysis.Calculus.FDeriv.Comp
@@ -39,6 +37,8 @@ import Mathlib.Analysis.InnerProductSpace.Calculus
 import Mathlib.MeasureTheory.Function.L2Space
 import Mathlib.MeasureTheory.Measure.Dirac.Basic
 import Mathlib.Topology.Instances.EReal.Lemmas
+import Papers.arxiv_2604_00226.ConstrainedRockafellians
+import Papers.arxiv_2604_00226.SupportCorruptionGamma
 import TauCeti.Analysis.Normed.Module.Dual.Reflexive.Basic
 import TauCeti.MeasureTheory.Function.Lp.Restriction
 import TauCeti.Topology.Algebra.Module.WeakSpace
@@ -48,7 +48,7 @@ import TauCeti.Topology.Algebra.Module.WeakSpace
 
 This module formalizes the Fréchet differentiability assumptions and first-order necessary
 optimality conditions (Theorem 5.5) for support-only corruptions in Section 5.3 of Antil, Bustos,
-Carney, and Venegas (`arXiv:2604.00226v1`, `Preprint.tex`, lines 1878–1900), together with an
+Carney, and Venegas (`arXiv:2604.00226v2`, `Preprint.tex`, lines 1878–1900), together with an
 unconditional non-degenerate joint-hypothesis non-vacuity witness covering existence, optimality,
 and weak-strong `Γ`-convergence on both `S_set` and `Set.univ`.
 
@@ -73,8 +73,8 @@ and weak-strong `Γ`-convergence on both `S_set` and `Set.univ`.
 
 ## Source correspondence
 
-* `Preprint.tex` (`arXiv:2604.00226v1`),
-  `\label{subsec:corruption to support}` (lines 1878–1900): Theorem 5.5 and its specialization to
+* `Preprint.tex` (`arXiv:2604.00226v2`),
+  Section 5.3 (lines 1878–1900): Theorem 5.5 and its specialization to
   `S_set = univ` without `[IsFiniteMeasure μ]` (`Preprint.tex`, lines 1856–1860).
 -/
 
@@ -438,7 +438,7 @@ theorem optimality_conditions_smoothedSupportCorruptedRockafellian_paperDomains
     {H_bT : Lp Ξ q' μ → ℝ} {f₀ : Z → ℝ} {f₀_ereal : Z → EReal}
     {g : U → ℝ} {s : Ξ → Z → U} {ρ : Lp ℝ q μ} {η_ε : Lp Ξ q' μ}
     (hdiff : SupportDiffAssump μ q' p H_bT f₀ g s η_ε Z_ad V)
-    (hρ_nn : 0 ≤ᵐ[μ.restrict S_set] ρ) (hρ_int : IntegrableOn ρ S_set μ) :
+    (hρ_nn : 0 ≤ᵐ[μ.restrict S_set] ρ) (hρ_int : IntegrableOn ρ S_set μ) : (
     let D_tb := (Tb_ε : Set (Lp Ξ q' μ))
     ∀ {zStar : Z} {γStar : ℝ} {tbStar : Lp Ξ q' μ},
       zStar ∈ Z_ad → tbStar ∈ D_tb →
@@ -461,7 +461,8 @@ theorem optimality_conditions_smoothedSupportCorruptedRockafellian_paperDomains
             ρ ξ * smoothingDeriv ζ δ (g (s ((η_ε + tbStar) ξ) zStar) - γStar) *
               ((clmAdjoint (fderivStateTb μ p s η_ε tbStar zStar)
                 (fderivQoi μ p q' g
-                  (stateLp μ p (fun ξ ↦ s ((η_ε + tbStar) ξ) zStar)))) (tb - tbStar)) ξ ∂μ) := by
+                  (stateLp μ p (fun ξ ↦ s ((η_ε + tbStar) ξ) zStar)))) (tb - tbStar)) ξ ∂μ)) :=
+  by
   intro D_tb zStar γStar tbStar hzStar htbStar hf₀ hmin
   exact optimality_conditions_smoothedSupportCorruptedRockafellian hq hζ hδ hκ hZ_conv
     Tb_ε.convex hdiff hzStar htbStar hf₀ hρ_nn hρ_int hmin
@@ -510,7 +511,7 @@ theorem optimality_conditions_smoothedSupportCorruptedRockafellian_univ_paperDom
     {Z_ad V : Set Z} (hZ_conv : Convex ℝ Z_ad) (Tb_ε : Submodule ℝ (Lp Ξ q' μ))
     {H_bT : Lp Ξ q' μ → ℝ} {f₀ : Z → ℝ} {f₀_ereal : Z → EReal}
     {g : U → ℝ} {s : Ξ → Z → U} {ρ : Lp ℝ q μ} (hρ : ρ ∈ probDensitySet μ q)
-    (η_ε : Lp Ξ q' μ) (hdiff : SupportDiffAssump μ q' p H_bT f₀ g s η_ε Z_ad V) :
+    (η_ε : Lp Ξ q' μ) (hdiff : SupportDiffAssump μ q' p H_bT f₀ g s η_ε Z_ad V) : (
     let D_tb := (Tb_ε : Set (Lp Ξ q' μ))
     ∀ {zStar : Z} {γStar : ℝ} {tbStar : Lp Ξ q' μ},
       zStar ∈ Z_ad → tbStar ∈ D_tb →
@@ -533,7 +534,8 @@ theorem optimality_conditions_smoothedSupportCorruptedRockafellian_univ_paperDom
             ρ ξ * smoothingDeriv ζ δ (g (s ((η_ε + tbStar) ξ) zStar) - γStar) *
               ((clmAdjoint (fderivStateTb μ p s η_ε tbStar zStar)
                 (fderivQoi μ p q' g
-                  (stateLp μ p (fun ξ ↦ s ((η_ε + tbStar) ξ) zStar)))) (tb - tbStar)) ξ ∂μ) := by
+                  (stateLp μ p (fun ξ ↦ s ((η_ε + tbStar) ξ) zStar)))) (tb - tbStar)) ξ ∂μ)) :=
+  by
   intro D_tb zStar γStar tbStar hzStar htbStar hf₀ hmin
   exact optimality_conditions_smoothedSupportCorruptedRockafellian_univ hq hζ hδ hκ hZ_conv
     Tb_ε.convex hρ η_ε hdiff hzStar htbStar hf₀ hmin
@@ -1228,7 +1230,7 @@ Theorem 5.5 (`optimality_conditions_smoothedSupportCorruptedRockafellian_paperDo
 (`weakStrongGamma_smoothedSupportCorruptedRockafellian_paperDomains` and `_univ`) on
 `μ = δ₀ + δ₁ + δ₂ + δ₃`, `S_set = Icc (0 : ℝ) 2`, `ρ = (1 / 3) • 1_{[0, 2]}`, and unified
 `g u = u ^ 2`. -/
-theorem witness_supportCorruption :
+theorem witness_supportCorruption : (
     let μ : Measure ℝ :=
       Measure.dirac (0 : ℝ) + Measure.dirac 1 + Measure.dirac 2 + Measure.dirac 3
     let S_set : Set ℝ := Icc (0 : ℝ) 2
@@ -1330,7 +1332,7 @@ theorem witness_supportCorruption :
          (fun n ↦ smoothedSupportCorruptedRockafellianOn Z_ad μ 2 2
            univ chenMangasarianKernel 1 2 (θ n) f₀ g s
            ρ (η_n n) H_bT (Tb_n n : Set (Lp ℝ 2 μ)))
-         (smoothedSupportRockafellianOn Z_ad ℙ μ 2 chenMangasarianKernel 1 2 f₀ g s)) := by
+         (smoothedSupportRockafellianOn Z_ad ℙ μ 2 chenMangasarianKernel 1 2 f₀ g s))) := by
   dsimp only
   let μ : Measure ℝ :=
     Measure.dirac (0 : ℝ) + Measure.dirac 1 + Measure.dirac 2 + Measure.dirac 3

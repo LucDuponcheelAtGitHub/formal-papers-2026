@@ -38,10 +38,10 @@ sumset configurations* (`arXiv:2610.39637v1`):
 All proofs in this module rely only on standard Lean axioms.
 
 ## Source correspondence
-* `sections/integers_A2.tex` (`\label{IA:sec:q320}`, lines 283–456):
-  `\label{IA:lem:floor}` (`lem_floor`), `\label{IA:lem:asym}` (`lem_asym`),
-  `\label{IA:prop:320A}` (`prop_320A`), `\label{IA:prop:320B}` (`prop_320B`),
-  `\label{IA:lem:nested}` (`lem_nested`).
+* `sections/integers_A2.tex` (Subsection 9.1, lines 283–456):
+  Lemma 9.6 (`lem_floor`), Lemma 9.7 (`lem_asym`),
+  Proposition 9.8 (`prop_320A`), Proposition 9.9 (`prop_320B`),
+  Lemma 9.10 (`lem_nested`).
 
 ## Formalization Notes
 None.

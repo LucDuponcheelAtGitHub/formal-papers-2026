@@ -1,5 +1,7 @@
 # Local Interaction of Two Systems with Saddle-Node Bifurcations: Mutualistic and Mixed Cases (`arXiv:2605.03557v1`)
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of the analytical normal-form theory, parameter symmetries and degeneracies,
 equilibrium structure, local codimension-one and codimension-two bifurcations, periodic-orbit
 branches, transient phase-plane geometry, and Appendix A boundary-value defining systems from
@@ -8,16 +10,18 @@ branches, transient phase-plane geometry, and Appendix A boundary-value defining
 ## Formalization Notes
 
 The notes below record mathematical boundary conditions, missing normalization factors, interval-sign
-conventions, and typographical slips identified during the Lean 4 formalization of
+conventions, typographical slips, and real cube-root power encodings identified during the Lean 4
+formalization of
 
 - Peter Ashwin, Claire Postlethwaite, and Jan Sieber, *"Local interaction of two systems with
   saddle-node bifurcations: mutualistic and mixed cases"*, `arXiv:2605.03557v1`
   (<https://arxiv.org/abs/2605.03557>, DOI: <https://doi.org/10.1088/1361-6544/ae788a>).
 
-Every item below cites the compiled location in `arXiv:2605.03557v1` (`main-new.tex`), explains the
-mathematical discrepancy on the paper's domain, points to a counterexample proved under standard
-Lean axioms in `Papers/arxiv_2605_03557/Errata.lean`, and lists the corresponding repaired
-statements.
+Items 1–8 below cite the compiled location in `arXiv:2605.03557v1` (`main-new.tex`), explain the
+mathematical discrepancy on the paper's domain, point to a counterexample proved under standard Lean
+axioms in `Papers/arxiv_2605_03557/Errata.lean`, and list the corresponding repaired statements;
+Item 9 documents the Lean `Real.rpow` encoding preserving the real cube-root-squared formula Eq. (13)
+for negative $\beta$.
 
 ---
 
@@ -119,8 +123,10 @@ statements.
    $(\alpha, \beta, \gamma) = (31/10, -13/10, 1)$ inside the canonical mixed wedge
    ($\alpha + \beta = 9/5 \ne 1$), the trace-zero equilibrium $p_0 = (-5/9, 5/9)$ has
    $\omega_{\mathrm{true}} = \sqrt{30143}/45 \ne \sqrt{30143}/25 = \omega_{\mathrm{paper}}$, and
-   `ODE.firstLyapunovKuznetsov` (matching $2\omega_{\mathrm{true}}^{-1}\mathrm{Re}(c_1)$ in the
-   $(\omega_{\mathrm{true}}, 0)$ basis) equals $4\beta\gamma / \omega_{\mathrm{true}}^3$, differing
+   `ODE.firstLyapunovKuznetsov` evaluated at `(1, 0)` (defined as
+   $2\omega_{\mathrm{true}}\,\mathrm{Re}(c_1)$ in the `(1, 0)` basis, matching
+   $2\omega_{\mathrm{true}}^{-1}\mathrm{Re}(c_1)$ in the rescaled $(\omega_{\mathrm{true}}, 0)$
+   basis) equals $4\beta\gamma / \omega_{\mathrm{true}}^3$, differing
    from $4\beta\gamma / \omega_{\mathrm{paper}}^3$ by $|\alpha + \beta|^3 = 729 / 125$ while
    preserving the sign of $\ell_1$ (and thus the criticality characterization in line 262).
 
@@ -167,6 +173,7 @@ statements.
      `Papers.arxiv_2605_03557.gammaTB_ordering_of_add_neg`, and
      `Papers.arxiv_2605_03557.abs_lt_gammaTB_iff_sq_lt`
    - `Papers.arxiv_2605_03557.isHopfLinear_traceZeroEq_iff`,
+     `Papers.arxiv_2605_03557.bautin_at_zero`,
      `Papers.arxiv_2605_03557.bautin_traceZeroEq_at_zero`, and
      `Papers.arxiv_2605_03557.bautinSecondLyapunov_ne_zero_iff`
    - `Papers.arxiv_2605_03557.exists_hopf_periodic_branch_vectorFieldMu`,
@@ -302,6 +309,35 @@ statements.
    - `Papers.arxiv_2605_03557.isNeutralSaddle_traceZeroEq_iff`
    - `Papers.arxiv_2605_03557.isHopfLinear_traceZeroEq_iff`
 
+---
+
+### 9. Real cube-root-squared encoding $|\alpha|^{2/3}, |\beta|^{2/3}$ in the cusp locus Eq. (13) (Section 2.4, line 285)
+
+1. **Compiled location** (`arXiv:2605.03557v1`, Section 2.4, Eq. (13), lines 284–286):
+   > $$(\lambda_C,\gamma_C)=\left(\frac{3}{2}\alpha^{2/3}\beta^{2/3}(\alpha^{2/3}+\beta^{2/3}),\, \frac{3}{2}\alpha^{2/3}\beta^{2/3}(\alpha^{2/3}-\beta^{2/3})\right).$$
+
+2. **Mathematical explanation**:
+   In the mixed regime ($\alpha > 0 > \beta$), $\alpha^{2/3}$ and $\beta^{2/3}$ denote the squared real
+   cube roots $(\sqrt[3]{\alpha})^2$ and $(\sqrt[3]{\beta})^2$, which are positive for both signs
+   of $\alpha$ and $\beta$ and solve the cusp condition $x^3 = \alpha^2 \beta$ via
+   $x_C = \mathrm{sgn}(\beta)\,|\alpha|^{2/3}|\beta|^{1/3}$ and
+   $y_C = \alpha\beta / x_C = \mathrm{sgn}(\alpha)\,|\alpha|^{1/3}|\beta|^{2/3}$. In Mathlib,
+   `Real.rpow r (2 / 3 : ℝ)` evaluates negative bases $r < 0$ via the principal complex branch
+   $\cos(2\pi/3)|r|^{2/3} = -\tfrac{1}{2}|r|^{2/3}$ rather than $(\sqrt[3]{r})^2$. Encoding
+   $(\sqrt[3]{\alpha})^2$ and $(\sqrt[3]{\beta})^2$ as `|α| ^ (2 / 3 : ℝ)` and `|β| ^ (2 / 3 : ℝ)`
+   preserves the real cube-root-squared semantics across the entire mixed regime $\beta < 0$ while
+   coinciding with `α ^ (2 / 3 : ℝ)` and `β ^ (2 / 3 : ℝ)` for $\alpha, \beta \ge 0$.
+
+3. **Formalized definitions and theorems** (`Papers/arxiv_2605_03557/SaddleNodeAndCusp.lean`):
+   - `Papers.arxiv_2605_03557.cuspX`, `Papers.arxiv_2605_03557.cuspLambda`, and
+     `Papers.arxiv_2605_03557.cuspGamma`
+   - `Papers.arxiv_2605_03557.cuspLambda_of_nonneg` and
+     `Papers.arxiv_2605_03557.cuspGamma_of_nonneg`
+   - `Papers.arxiv_2605_03557.cuspX_pow_three`,
+     `Papers.arxiv_2605_03557.snParam_cuspX`,
+     `Papers.arxiv_2605_03557.deriv_snParam_eq_zero_iff_cuspX`, and
+     `Papers.arxiv_2605_03557.eqQuarticX_triple_root_iff_cusp`
+
 ## Source & Attribution
 
 - **Title**: *Local interaction of two systems with saddle-node bifurcations: mutualistic and mixed cases*
@@ -317,9 +353,9 @@ statements.
 - **Axioms**: Every declaration in `Papers.arxiv_2605_03557` and in the supporting planar normal-form modules under `PaperLib/Analysis/ODE/PlanarNormalForm/` is proved under **standard Lean axioms** (`propext`, `Classical.choice`, `Quot.sound`), with no external megatheorems and no unproved conjecture hypotheses.
 - **Formalized content**:
   - **Section 1 & Section 2 (Normal Form, Symmetries, & Degeneracies)**: scalar saddle-node (`\dot x = x^2 + \lambda`, Eq. (1)) and circle SNIC (`\dot x = (\cos x + 1) + \lambda`, Eq. (2)) normal forms; geometric-multiplicity dichotomy for `2 \times 2` Jacobians with double eigenvalue zero; full perturbed normal form Eq. (3), quadratic normal form Eq. (4), and trace-shifted form Eq. (6); mutualistic (`\alpha\beta > 0`), mixed (`\alpha\beta < 0`), and degenerate (`\alpha\beta = 0`) regimes; polar/isotropic rescaling Eq. (7), space-time negation, coordinate swap conjugacy, and canonical parameter wedges; skew-product decoupling (`\alpha\beta = 0`), anti-diagonal reversing symmetry Eq. (8) (resonant saddles, symmetric attractor/repellor pairs, neutrally stable periodic-orbit families), and diagonal swap symmetry Eq. (9) (including cubic symmetry persistence vs. quartic breaking).
-  - **Sections 2.3–2.4, Section 3, & Section 4 (Equilibria & Local Codimension-1/2 Bifurcations)**: degree-four polynomial reduction `eqQuarticX` / `eqQuarticY`, equilibrium bound `\le 4` and even parity `\{0, 2, 4\}` away from saddle-node curves, concrete `0`-, `2`-, and `4`-equilibrium witnesses across mutualistic and mixed regimes; mutualistic exclusion of Hopf and Takens–Bogdanov bifurcations; Takens–Bogdanov locus Eq. (10) with rank-one nilpotent Jordan blocks and tangency of the saddle-node curve to `\mu = 0`; saddle-node locus parametrization `(snLambda, snGamma, snY)` on `x \ne 0` with global injectivity and strict disjointness of the `x > 0` and `x < 0` curves; cusp locus Eq. (13) (encoding real cube-root-squared powers as `|\alpha|^{2/3}, |\beta|^{2/3}`) characterizing singular points of the saddle-node curve and non-degenerate triple roots of `eqQuarticX`; repaired Hopf frequency `\omega` and first Lyapunov coefficient Eq. (11), crossing speed `-2(\alpha + \beta)/\omega^2`, supercritical (`\gamma > 0 \implies \mu(r) < 0`, `0 < \det M(r) < 1`) and subcritical (`\gamma < 0 \implies \mu(r) > 0`, `\det M(r) > 1`) periodic-orbit branches via the general-coordinate planar Poincaré–Andronov–Hopf theorem, and exact Bautin second Lyapunov coefficient `-(\alpha + \beta) / (64 \alpha^3 \beta)` at `\gamma = \mu = 0` (nonzero iff `\beta \ne \pm\alpha`).
+  - **Sections 2.3–2.4, Section 3, & Section 4 (Equilibria & Local Codimension-1/2 Bifurcations)**: degree-four polynomial reduction `eqQuarticX` / `eqQuarticY`, equilibrium bound `\le 4` and even parity `\{0, 2, 4\}` away from saddle-node curves, concrete `0`-, `2`-, and `4`-equilibrium witnesses across mutualistic and mixed regimes; mutualistic exclusion of Hopf and Takens–Bogdanov bifurcations; Takens–Bogdanov locus Eq. (10) with rank-one nilpotent Jordan blocks and tangency of the saddle-node curve to `\mu = 0`; saddle-node locus parametrization `(snLambda, snGamma, snY)` on `x \ne 0` with global injectivity and strict disjointness of the `x > 0` and `x < 0` curves; cusp locus Eq. (13) (encoding real cube-root-squared powers as `|\alpha|^{2/3}, |\beta|^{2/3}`) characterizing singular points of the saddle-node curve and non-degenerate triple roots of `eqQuarticX`; repaired Hopf frequency `\omega` and first Lyapunov coefficient Eq. (11), crossing speed `-2(\alpha + \beta)/\omega^2`, supercritical (`\gamma > 0 \implies \mu(r) < 0`, `0 < \det M(r) < 1`) and subcritical (`\gamma < 0 \implies \mu(r) > 0`, `\det M(r) > 1`) periodic-orbit branches via the general-coordinate planar Poincaré–Andronov–Hopf theorem, and exact Bautin second Lyapunov coefficient `-(\alpha + \beta) / (64 \alpha^3 \beta)` at `\gamma = \lambda = 0` (coinciding with `\gamma = \mu = 0` when `\alpha + \beta \ne 0`; nonzero for `\alpha\beta < 0` iff `\beta \ne \pm\alpha`, i.e., `\alpha + \beta \ne 0`).
   - **Section 5 (Phase-Plane Geometry & Transients)**: Bendixson obstruction showing every periodic orbit crosses `x + y = 0`; strict outward flux along the left/bottom vs. top/right faces of `[-10, 10]^2` forcing escape trajectories to exit through the top or right edges; departure-angle geometry and strict monotonicity on both exit faces; local Hurwitz trapping neighborhoods inside `[-10, 10]^2`; and explicit finite-time Riccati blow-up above the threshold `x + y`.
-  - **Section 4.3 & Appendix A (Defining BVP Systems)**: autonomous `[0, 1]` orbit segments Eq. (15) and flow/physical-time equivalences; existence and uniqueness of the oriented right/left saddle-node nullvectors Eq. (22) (plus sharpness of transversal non-degeneracy `\mathrm{Tr}(J) \ne 0` against Takens–Bogdanov points); existence and uniqueness of the oriented stable saddle eigenvector in Appendix A; integration-by-parts identity and time-shift transversality for the derivative-weighted reference phase conditions (Appendix A, Eq. (21) and its SNICeroclinic counterpart); structural properties of the non-central SNIC (`s_- > 0`, `s_+ = 0 \iff u_+ - u_{\mathrm{sn}} \in \mathrm{range}(J)`, endpoint distance `|s_-| + \|u_+ - u_{\mathrm{sn}}\|_2`) and SNICeroclinic (`s_\pm > 0`, endpoint distance `s_- + s_+`) defining systems; and mixed-regime coexistence and defining-system witnesses at `(\alpha, \beta) = (31/10, -13/10)`.
+  - **Section 4.3 & Appendix A (Defining BVP Systems)**: autonomous `[0, 1]` orbit segments Eq. (15) and flow/physical-time equivalences; existence and uniqueness of the oriented right/left saddle-node nullvectors Eq. (22) (plus sharpness of transversal non-degeneracy `\mathrm{Tr}(J) \ne 0` against Takens–Bogdanov points); existence and uniqueness of the oriented stable saddle eigenvector in Appendix A; integration-by-parts identity and time-shift transversality for the derivative-weighted reference phase conditions (Appendix A, Eq. (21) and its SNICeroclinic counterpart); structural properties of the non-central SNIC (`s_- > 0`, `s_+ = 0 \iff u_+ - u_{\mathrm{sn}} \in \mathrm{range}(J)`, endpoint distance `|s_-| + \|u_+ - u_{\mathrm{sn}}\|_2`) and SNICeroclinic (`s_\pm > 0`, endpoint distance `s_- + s_+`) defining systems; and mixed-regime coexistence, SNIC, and SNICeroclinic defining-system witnesses at `(\alpha, \beta) = (31/10, -13/10)`.
 - **Numerical continuation & empirical figures**: Global homoclinic, SNIC, and saddle-node-of-periodic-orbits (SNPO) curves in Figures 1–7 are explicitly described in `arXiv:2605.03557v1` (Sections 4–5 and Appendix A) as numerical `COCO` continuation branches and grid integrations without closed-form analytical expressions (including the informal numerical observation in Section 4.1 regarding termination of the SNPO branch at the SNICeroclinic point); their mathematical boundary-value defining equations (`Appendix A`) and qualitative phase-plane constraints (`Section 5`) are formalized in `DefiningBVP.lean` and `PhasePlaneDynamics.lean`.
 - **Statement discrepancies**: Minor missing hypotheses, normalization factors, interval-sign conventions, and typographical slips in `arXiv:2605.03557v1` are documented with counterexamples and amended statements in `## Formalization Notes` and `Papers/arxiv_2605_03557/Errata.lean`.
 
@@ -327,16 +363,15 @@ statements.
 
 | Module | Contents |
 |:--- |:--- |
-| `Papers/arxiv_2605_03557.lean` | Top-level umbrella importing all modules of `Papers.arxiv_2605_03557`. |
 | `Papers/arxiv_2605_03557/NormalForm.lean` | Scalar/circle motivating normal forms (Eqs. (1)–(2)), double-zero eigenvalue dichotomy, planar vector fields Eqs. (3)–(6), regime predicates, smoothness, Jacobian, and trace-zero curve Eq. (5). |
 | `Papers/arxiv_2605_03557/Equilibria.lean` | Quartic equilibrium reduction, `≤ 4` bound and even count `{0, 2, 4}`, Hurwitz stability vs. saddle instability, and concrete mutualistic/mixed regime witnesses. |
 | `Papers/arxiv_2605_03557/SymmetryAndDegeneracy.lean` | Rescaling Eq. (7), discrete space-time negation and coordinate swap symmetries, canonical parameter wedges, skew-product `αβ = 0`, reversing symmetry Eq. (8), and swap symmetry Eq. (9). |
 | `Papers/arxiv_2605_03557/SaddleNodeAndCusp.lean` | Mutualistic no-Hopf/no-TB theorem, Takens–Bogdanov locus Eq. (10) & nilpotent Jordan blocks, saddle-node locus injectivity & branch disjointness, TB tangency, and cusp locus Eq. (13). |
-| `Papers/arxiv_2605_03557/HopfAndBautin.lean` | Hopf vs. neutral-saddle classification, repaired `ω` and Eq. (11), basis-scaling sign invariance, crossing speed, equilibrium stability transition, and Bautin second Lyapunov coefficient at `γ = μ = 0`. |
+| `Papers/arxiv_2605_03557/HopfAndBautin.lean` | Hopf vs. neutral-saddle classification, repaired `ω` and Eq. (11), basis-scaling sign invariance, crossing speed, equilibrium stability transition, and Bautin second Lyapunov coefficient at `γ = λ = 0` (and `γ = μ = 0` when `α + β ≠ 0`). |
 | `Papers/arxiv_2605_03557/HopfPeriodicOrbits.lean` | General mixed-regime Hopf periodic-orbit branch theorem, canonical-wedge supercritical (`γ > 0`) and subcritical (`γ < 0`) Floquet stability theorems, and `(31/10, -13/10, ±1)` witnesses. |
 | `Papers/arxiv_2605_03557/PhasePlaneDynamics.lean` | Bendixson `x + y = 0` crossing, `[-10, 10]^2` boundary flux and top/right exit faces, departure angle monotonicity, local trapping balls, and finite-time Riccati blow-up. |
-| `Papers/arxiv_2605_03557/DefiningBVP.lean` | Appendix A orbit segments Eq. (15), unique saddle-node nullvectors Eq. (22) and saddle stable eigenvector, integration-by-parts phase condition (Eq. (21)), and non-central SNIC / SNICeroclinic defining systems. |
-| `Papers/arxiv_2605_03557/Errata.lean` | Counterexamples under standard Lean axioms for the eight items recorded in `## Formalization Notes`. |
+| `Papers/arxiv_2605_03557/DefiningBVP.lean` | Appendix A orbit segments Eq. (15), unique saddle-node nullvectors Eq. (22) and saddle stable eigenvector, integration-by-parts phase condition (Eq. (21)), non-central SNIC / SNICeroclinic defining systems, and mixed-case witnesses. |
+| `Papers/arxiv_2605_03557/Errata.lean` | Counterexamples under standard Lean axioms for Items 1–8 recorded in `## Formalization Notes`. |
 
 ### Supporting `PaperLib` Modules
 

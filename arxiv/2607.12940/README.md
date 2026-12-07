@@ -1,6 +1,8 @@
 # The symplectic Hadamard question (`arXiv:2607.12940`)
 
-A complete, `sorry`-free Lean 4 formalization of Dan Cristofaro-Gardiner's *The symplectic Hadamard question* (`arXiv:2607.12940`, single staged version, 2026-07-14), proving the affirmative answer to McDuff–Salamon's Symplectic Hadamard Question entirely under **standard Lean axioms** (`propext`, `Classical.choice`, `Quot.sound`), with zero megatheorems and zero external assumptions.
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
+A complete, `sorry`-free Lean 4 formalization of Dan Cristofaro-Gardiner's *The symplectic Hadamard question* (`arXiv:2607.12940v1`, single staged version, 2026-07-14), proving the affirmative answer to McDuff–Salamon's Symplectic Hadamard Question entirely under **standard Lean axioms** (`propext`, `Classical.choice`, `Quot.sound`), with zero megatheorems and zero external assumptions.
 
 ## Formalization Notes
 

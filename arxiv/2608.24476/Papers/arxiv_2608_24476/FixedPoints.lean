@@ -18,7 +18,7 @@ import Mathlib.Tactic.FinCases
 /-!
 # Fixed Points of $\Theta$: Preimage Fiber and Value-Saturation Characterization
 
-Formalization of Section 4.1 of `arXiv:2608.24476v1`:
+Formalization of Section 4.1 of `arXiv:2608.24476v2`:
 
 1. **Saturated entries and preimage characterization**: saturated coordinates
    `Papers.arxiv_2608_24476.IsSaturatedAt`, the leftmost-maximum to rightmost-saturated

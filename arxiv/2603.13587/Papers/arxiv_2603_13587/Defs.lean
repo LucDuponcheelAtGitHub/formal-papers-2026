@@ -1,7 +1,7 @@
 module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Ye Feng, Jianfeng Lu, "State-space models
-   through the lens of ensemble control", arXiv:2603.13587, https://arxiv.org/abs/2603.13587.
+   through the lens of ensemble control", arXiv:2603.13587v1, https://arxiv.org/abs/2603.13587.
    Original paper copyright (c) 2026 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -69,23 +69,21 @@ Anchored to `main.tex` (`arXiv:2603.13587v1`):
 
 * Notation (`main.tex:131-133`): `EuclideanSpace ℝ (Fin n)`, `Matrix.Norms.L2Operator`, `matVecLI`,
   `matVec`, `ContinuousMap` supremum norm.
-* Section 2.1 (`\label{sec:form}`,
-  `main.tex:139-196`): `EnsembleProblem`, `IsAdmissibleControl`, `IsEnsembleSolution`,
+* Section 2.1 (`main.tex:139-196`): `EnsembleProblem`, `IsAdmissibleControl`, `IsEnsembleSolution`,
   `IsAdmissiblePair`, `avgRunningCost`, `avgTerminalCost`, `ensembleCost`,
   `ensembleCost_eq_avg`, `IsOptimalPair`.
-* Section 2.2 (`\label{eq:ssm_dyn}`, `main.tex:198-267`): `SSMProblem`, `ssmDrift`, `ssmReadout`,
+* Section 2.2 (Eq. (2.4), `main.tex:198-267`): `SSMProblem`, `ssmDrift`, `ssmReadout`,
   `ssmRunningCost`, `SSMProblem.toEnsembleProblem`, `ssmCost`, `ssmCost_eq_split`,
   `ssmHamiltonian`, `IsSSMStateTrajectory`, `IsSSMAdjointTrajectory`.
-* Assumption 2.1 (`\label{asp:main_asp}`, `main.tex:269-305`): `SSMMainAssumption`, `constGA`,
+* Assumption 2.1 (`main.tex:269-305`): `SSMMainAssumption`, `constGA`,
   `constGB`, `constHA`, `constHB`.
-* Remark 2.1 (`\label{rmk:op_norm_AB}`, `main.tex:307-355`):
+* Remark 2.1 (`main.tex:307-355`):
   `norm_clm_le_sqrt_mul_of_basis_bound`, `norm_fderiv_le_sqrt_mul`,
   `norm_cmmap_two_le_mul_of_basis_bound`, `norm_iteratedFDeriv_two_le_mul`,
   `constGA_le_sqrt_mul`, `constHA_le_mul`, `constGB_le_sqrt_mul`, `constHB_le_mul`.
 * Definition 3.1 (`main.tex:494-503`): `w11Norm`, `IsW11LocalMinimizer`.
-* Constants in Lemma 4.1 (`\label{lmm:a_priori}`, `main.tex:598-602`) and Theorem 4.2
-  (`\label{thm:conv_max_prin}`, `main.tex:671-675`): `supNormX0`, `constMX`, `constMP`, `constCX`,
-  `constCE`, `constBeta0`.
+* Constants in Lemma 4.1 (`main.tex:598-602`) and Theorem 4.1 (`main.tex:671-675`):
+  `supNormX0`, `constMX`, `constMP`, `constCX`, `constCE`, `constBeta0`.
 
 ## Formalization Notes
 
@@ -246,7 +244,7 @@ theorem isModulusOfContinuity_def (θ : ℝ → ℝ) :
     IsModulusOfContinuity θ ↔ (∀ r, 0 ≤ r → 0 ≤ θ r) ∧ Tendsto θ (𝓝[≥] (0 : ℝ)) (𝓝 0) := by
   rfl
 
-@[simp, grind =]
+@[grind =]
 theorem isModulusOfContinuity_iff {θ : ℝ → ℝ} :
     IsModulusOfContinuity θ ↔ (∀ r, 0 ≤ r → 0 ≤ θ r) ∧ Tendsto θ (𝓝[≥] (0 : ℝ)) (𝓝 0) := by
   rfl
@@ -522,7 +520,7 @@ theorem isAdmissibleControl_def {n m : ℕ} {Ω : Type*} [MeasurableSpace Ω]
       Measurable (Set.domRestrict (Icc 0 P.T) u) ∧ ∀ t ∈ Icc 0 P.T, u t ∈ P.U := by
   rfl
 
-@[simp, grind =]
+@[grind =]
 theorem isAdmissibleControl_iff {n m : ℕ} {Ω : Type*} [MeasurableSpace Ω]
     {P : EnsembleProblem n m Ω} {u : ℝ → EuclideanSpace ℝ (Fin m)} :
     IsAdmissibleControl P u ↔
@@ -550,7 +548,7 @@ theorem isEnsembleSolution_def {n m : ℕ} {Ω : Type*} [MeasurableSpace Ω]
           HasDerivAt (fun s ↦ x s ω) (P.b t (x t ω) (u t) ω) t) := by
   rfl
 
-@[simp, grind =]
+@[grind =]
 theorem isEnsembleSolution_iff {n m : ℕ} {Ω : Type*} [MeasurableSpace Ω]
     {P : EnsembleProblem n m Ω} {u : ℝ → EuclideanSpace ℝ (Fin m)}
     {x : ℝ → Ω → EuclideanSpace ℝ (Fin n)} :
@@ -589,7 +587,7 @@ theorem isAdmissiblePair_def {n m : ℕ} {Ω : Type*} [MeasurableSpace Ω]
           EqOn y (fun t ↦ x t ω) (Icc 0 P.T)) := by
   rfl
 
-@[simp, grind =]
+@[grind =]
 theorem isAdmissiblePair_iff {n m : ℕ} {Ω : Type*} [MeasurableSpace Ω]
     {P : EnsembleProblem n m Ω} {u : ℝ → EuclideanSpace ℝ (Fin m)}
     {x : ℝ → Ω → EuclideanSpace ℝ (Fin n)} :
@@ -669,7 +667,7 @@ theorem isOptimalPair_def {n m : ℕ} {Ω : Type*} [MeasurableSpace Ω]
         ∀ u x, IsAdmissiblePair P u x → ensembleCost P u_star x_star ≤ ensembleCost P u x := by
   rfl
 
-@[simp, grind =]
+@[grind =]
 theorem isOptimalPair_iff {n m : ℕ} {Ω : Type*} [MeasurableSpace Ω]
     {P : EnsembleProblem n m Ω} {u_star : ℝ → EuclideanSpace ℝ (Fin m)}
     {x_star : ℝ → Ω → EuclideanSpace ℝ (Fin n)} :
@@ -700,7 +698,7 @@ theorem isW11LocalMinimizer_def {n m : ℕ} {Ω : Type*} [MeasurableSpace Ω]
           ensembleCost P u_star x_star ≤ ensembleCost P u x := by
   rfl
 
-@[simp, grind =]
+@[grind =]
 theorem isW11LocalMinimizer_iff {n m : ℕ} {Ω : Type*} [MeasurableSpace Ω]
     {P : EnsembleProblem n m Ω} {u_star : ℝ → EuclideanSpace ℝ (Fin m)}
     {x_star : ℝ → Ω → EuclideanSpace ℝ (Fin n)} :
@@ -764,7 +762,7 @@ theorem isEnsembleAdjoint_def {n m : ℕ} {Ω : Type*} [MeasurableSpace Ω]
               gradient (fun y ↦ P.L t y (u_star t) ω) (x_star t ω)) t) := by
   rfl
 
-@[simp, grind =]
+@[grind =]
 theorem isEnsembleAdjoint_iff {n m : ℕ} {Ω : Type*} [MeasurableSpace Ω]
     {P : EnsembleProblem n m Ω} {u_star : ℝ → EuclideanSpace ℝ (Fin m)}
     {x_star p : ℝ → Ω → EuclideanSpace ℝ (Fin n)} :
@@ -798,26 +796,26 @@ structure SSMProblem (n m d d' : ℕ) where
   /-- Positivity of $\beta > 0$. -/
   hβ : 0 < β
   /-- Ambient bounded open input neighborhood $\tilde{\Omega} \subseteq C([0, T]; \mathbb{R}^d)$. -/
-  Ω_tilde : Set C(Icc (0 : ℝ) T, EuclideanSpace ℝ (Fin d))
+  ΩTilde : Set C(Icc (0 : ℝ) T, EuclideanSpace ℝ (Fin d))
   /-- Ensemble input set $\Omega \subseteq \tilde{\Omega}$. -/
-  Ω_set : Set C(Icc (0 : ℝ) T, EuclideanSpace ℝ (Fin d))
+  ΩSet : Set C(Icc (0 : ℝ) T, EuclideanSpace ℝ (Fin d))
   /-- Inclusion $\Omega \subseteq \tilde{\Omega}$. -/
-  hΩ_sub : Ω_set ⊆ Ω_tilde
+  hΩ_sub : ΩSet ⊆ ΩTilde
   /-- Borel probability measure $\mu$ on $\Omega$. -/
-  μ : Measure ↥Ω_set
+  μ : Measure ↥ΩSet
   /-- Witness that $\mu$ is a probability measure on $\Omega$. -/
   isProb : IsProbabilityMeasure μ
   /-- Target output set $\Omega' \subseteq C([0, T]; \mathbb{R}^{d'})$. -/
-  Ω_out : Set C(Icc (0 : ℝ) T, EuclideanSpace ℝ (Fin d'))
+  ΩOut : Set C(Icc (0 : ℝ) T, EuclideanSpace ℝ (Fin d'))
   /-- Target input-output operator $\mathcal{F} : \tilde{\Omega} \to \Omega'$. -/
-  F_target : C(Icc (0 : ℝ) T, EuclideanSpace ℝ (Fin d)) →
+  FTarget : C(Icc (0 : ℝ) T, EuclideanSpace ℝ (Fin d)) →
     C(Icc (0 : ℝ) T, EuclideanSpace ℝ (Fin d'))
   /-- Mapping property $\mathcal{F}(\tilde{\Omega}) \subseteq \Omega'$. -/
-  hF_maps : MapsTo F_target Ω_tilde Ω_out
+  hF_maps : MapsTo FTarget ΩTilde ΩOut
   /-- Initial hidden-state map $x_0 : \tilde{\Omega} \to \mathbb{R}^n$. -/
   x₀ : C(Icc (0 : ℝ) T, EuclideanSpace ℝ (Fin d)) → EuclideanSpace ℝ (Fin n)
   /-- Continuity of $x_0$ on $\Omega$ (implied by $C^1$ regularity on $\tilde{\Omega}$). -/
-  hx₀_cont : ContinuousOn x₀ Ω_set
+  hx₀_cont : ContinuousOn x₀ ΩSet
   /-- Control parameter space $U \subseteq \mathbb{R}^m$. -/
   U : Set (EuclideanSpace ℝ (Fin m))
   /-- Parameterized state transition matrix $A(t, \omega; u) \in \mathbb{R}^{n \times n}$. -/
@@ -833,19 +831,18 @@ structure SSMProblem (n m d d' : ℕ) where
 $[0, T]$ (agreeing with $\mathcal{F}(\omega)(t)$ for all $t \in [0, T]$). -/
 noncomputable def ssmTargetAt {n m d d' : ℕ} (S : SSMProblem n m d d')
     (ω : C(Icc (0 : ℝ) S.T, EuclideanSpace ℝ (Fin d))) (t : ℝ) : EuclideanSpace ℝ (Fin d') :=
-  S.F_target ω (Set.projIcc 0 S.T S.hT.le t)
+  S.FTarget ω (Set.projIcc 0 S.T S.hT.le t)
 
 /-- Definitional formula for `ssmTargetAt`. -/
 theorem ssmTargetAt_def {n m d d' : ℕ} (S : SSMProblem n m d d')
     (ω : C(Icc (0 : ℝ) S.T, EuclideanSpace ℝ (Fin d))) (t : ℝ) :
-    ssmTargetAt S ω t = S.F_target ω (Set.projIcc 0 S.T S.hT.le t) := by
-  rfl
+    ssmTargetAt S ω t = S.FTarget ω (Set.projIcc 0 S.T S.hT.le t) := by rfl
 
 @[simp]
 theorem ssmTargetAt_of_mem {n m d d' : ℕ} (S : SSMProblem n m d d')
     (ω : C(Icc (0 : ℝ) S.T, EuclideanSpace ℝ (Fin d))) {t : ℝ} (ht : t ∈ Icc 0 S.T) :
-    ssmTargetAt S ω t = S.F_target ω ⟨t, ht⟩ := by
-  change S.F_target ω (Set.projIcc 0 S.T S.hT.le t) = S.F_target ω ⟨t, ht⟩
+    ssmTargetAt S ω t = S.FTarget ω ⟨t, ht⟩ := by
+  change S.FTarget ω (Set.projIcc 0 S.T S.hT.le t) = S.FTarget ω ⟨t, ht⟩
   rw [Set.projIcc_of_mem S.hT.le ht]
 
 /-- Linear-in-state SSM drift $b(t, x, u, \omega) := A(t, \omega; u) x + B(t, \omega; u)$. -/
@@ -858,8 +855,7 @@ noncomputable def ssmDrift {n m d d' : ℕ} (S : SSMProblem n m d d') (t : ℝ)
 theorem ssmDrift_apply {n m d d' : ℕ} (S : SSMProblem n m d d') (t : ℝ)
     (x : EuclideanSpace ℝ (Fin n)) (u : EuclideanSpace ℝ (Fin m))
     (ω : C(Icc (0 : ℝ) S.T, EuclideanSpace ℝ (Fin d))) :
-    ssmDrift S t x u ω = matVec (S.A t ω u) x + S.B t ω u := by
-  rfl
+    ssmDrift S t x u ω = matVec (S.A t ω u) x + S.B t ω u := by rfl
 
 /-- Linear readout $y = C x \in \mathbb{R}^{d'}$ from hidden state $x \in \mathbb{R}^n$. -/
 noncomputable def ssmReadout {n m d d' : ℕ} (S : SSMProblem n m d d')
@@ -869,8 +865,7 @@ noncomputable def ssmReadout {n m d d' : ℕ} (S : SSMProblem n m d d')
 @[simp]
 theorem ssmReadout_apply {n m d d' : ℕ} (S : SSMProblem n m d d')
     (x : EuclideanSpace ℝ (Fin n)) :
-    ssmReadout S x = matVec S.C x := by
-  rfl
+    ssmReadout S x = matVec S.C x := by rfl
 
 /-- Running cost $L(t, x, u, \omega) := \alpha |C x - \mathcal{F}(\omega)(t)|^2 + \beta |u|^2$ of
 problem $(\mathbf{PS})$. -/
@@ -884,13 +879,12 @@ theorem ssmRunningCost_apply {n m d d' : ℕ} (S : SSMProblem n m d d') (t : ℝ
     (x : EuclideanSpace ℝ (Fin n)) (u : EuclideanSpace ℝ (Fin m))
     (ω : C(Icc (0 : ℝ) S.T, EuclideanSpace ℝ (Fin d))) :
     ssmRunningCost S t x u ω =
-      S.α * ‖matVec S.C x - ssmTargetAt S ω t‖ ^ 2 + S.β * ‖u‖ ^ 2 := by
-  rfl
+      S.α * ‖matVec S.C x - ssmTargetAt S ω t‖ ^ 2 + S.β * ‖u‖ ^ 2 := by rfl
 
 /-- Canonical embedding realizing problem $(\mathbf{PS})$ as a special instance of the general
 ensemble optimal control problem $(\mathbf{P})$ with $g \equiv 0$. -/
 noncomputable def SSMProblem.toEnsembleProblem {n m d d' : ℕ} (S : SSMProblem n m d d') :
-    EnsembleProblem n m ↥S.Ω_set where
+    EnsembleProblem n m ↥S.ΩSet where
   T := S.T
   hT := S.hT
   μ := S.μ
@@ -904,79 +898,71 @@ noncomputable def SSMProblem.toEnsembleProblem {n m d d' : ℕ} (S : SSMProblem 
 
 @[simp]
 theorem SSMProblem.toEnsembleProblem_T {n m d d' : ℕ} (S : SSMProblem n m d d') :
-    S.toEnsembleProblem.T = S.T := by
-  rfl
+    S.toEnsembleProblem.T = S.T := by rfl
 
 @[simp]
 theorem SSMProblem.toEnsembleProblem_U {n m d d' : ℕ} (S : SSMProblem n m d d') :
-    S.toEnsembleProblem.U = S.U := by
-  rfl
+    S.toEnsembleProblem.U = S.U := by rfl
 
 @[simp]
 theorem SSMProblem.toEnsembleProblem_μ {n m d d' : ℕ} (S : SSMProblem n m d d') :
-    S.toEnsembleProblem.μ = S.μ := by
-  rfl
+    S.toEnsembleProblem.μ = S.μ := by rfl
 
 @[simp]
 theorem SSMProblem.toEnsembleProblem_b {n m d d' : ℕ} (S : SSMProblem n m d d') (t : ℝ)
-    (x : EuclideanSpace ℝ (Fin n)) (u : EuclideanSpace ℝ (Fin m)) (ω : ↥S.Ω_set) :
-    S.toEnsembleProblem.b t x u ω = ssmDrift S t x u ω.val := by
-  rfl
+    (x : EuclideanSpace ℝ (Fin n)) (u : EuclideanSpace ℝ (Fin m)) (ω : ↥S.ΩSet) :
+    S.toEnsembleProblem.b t x u ω = ssmDrift S t x u ω.val := by rfl
 
 @[simp]
 theorem SSMProblem.toEnsembleProblem_x₀ {n m d d' : ℕ} (S : SSMProblem n m d d')
-    (ω : ↥S.Ω_set) :
-    S.toEnsembleProblem.x₀ ω = S.x₀ ω.val := by
-  rfl
+    (ω : ↥S.ΩSet) :
+    S.toEnsembleProblem.x₀ ω = S.x₀ ω.val := by rfl
 
 @[simp]
 theorem SSMProblem.toEnsembleProblem_L {n m d d' : ℕ} (S : SSMProblem n m d d') (t : ℝ)
-    (x : EuclideanSpace ℝ (Fin n)) (u : EuclideanSpace ℝ (Fin m)) (ω : ↥S.Ω_set) :
-    S.toEnsembleProblem.L t x u ω = ssmRunningCost S t x u ω.val := by
-  rfl
+    (x : EuclideanSpace ℝ (Fin n)) (u : EuclideanSpace ℝ (Fin m)) (ω : ↥S.ΩSet) :
+    S.toEnsembleProblem.L t x u ω = ssmRunningCost S t x u ω.val := by rfl
 
 @[simp]
 theorem SSMProblem.toEnsembleProblem_g {n m d d' : ℕ} (S : SSMProblem n m d d')
-    (x : EuclideanSpace ℝ (Fin n)) (ω : ↥S.Ω_set) :
-    S.toEnsembleProblem.g x ω = 0 := by
-  rfl
+    (x : EuclideanSpace ℝ (Fin n)) (ω : ↥S.ΩSet) :
+    S.toEnsembleProblem.g x ω = 0 := by rfl
 
 /-- Expected cost functional $J(u)$ of problem $(\mathbf{PS})$. -/
 noncomputable def ssmCost {n m d d' : ℕ} (S : SSMProblem n m d d')
     (u : ℝ → EuclideanSpace ℝ (Fin m))
-    (x : ℝ → ↥S.Ω_set → EuclideanSpace ℝ (Fin n)) : ℝ :=
+    (x : ℝ → ↥S.ΩSet → EuclideanSpace ℝ (Fin n)) : ℝ :=
   ensembleCost S.toEnsembleProblem u x
 
 /-- Definitional formula for `ssmCost`. -/
 theorem ssmCost_def {n m d d' : ℕ} (S : SSMProblem n m d d')
     (u : ℝ → EuclideanSpace ℝ (Fin m))
-    (x : ℝ → ↥S.Ω_set → EuclideanSpace ℝ (Fin n)) :
-    ssmCost S u x = ensembleCost S.toEnsembleProblem u x := by
-  rfl
+    (x : ℝ → ↥S.ΩSet → EuclideanSpace ℝ (Fin n)) :
+    ssmCost S u x = ensembleCost S.toEnsembleProblem u x := by rfl
 
 /-- Equivalence of the combined and split forms of the $(\mathbf{PS})$ cost functional:
 $\int_0^T \mathbb{E}_\omega[\alpha |C x - \mathcal{F}(\omega)(t)|^2 + \beta |u(t)|^2]\,dt =
 \alpha \int_0^T \mathbb{E}_\omega |C x - \mathcal{F}(\omega)(t)|^2\,dt +
 \beta \int_0^T |u(t)|^2\,dt$. -/
 theorem ssmCost_eq_split {n m d d' : ℕ} (S : SSMProblem n m d d')
-    (u : ℝ → EuclideanSpace ℝ (Fin m)) (x : ℝ → ↥S.Ω_set → EuclideanSpace ℝ (Fin n))
+    (u : ℝ → EuclideanSpace ℝ (Fin m)) (x : ℝ → ↥S.ΩSet → EuclideanSpace ℝ (Fin n))
     (hfit_int : ∀ t ∈ Icc 0 S.T,
-      Integrable (fun ω : ↥S.Ω_set ↦ ‖matVec S.C (x t ω) - ssmTargetAt S ω.val t‖ ^ 2) S.μ)
+      Integrable (fun ω : ↥S.ΩSet ↦ ‖matVec S.C (x t ω) - ssmTargetAt S ω.val t‖ ^ 2) S.μ)
     (hfit_time : IntervalIntegrable
-      (fun t ↦ ∫ ω : ↥S.Ω_set, ‖matVec S.C (x t ω) - ssmTargetAt S ω.val t‖ ^ 2 ∂S.μ)
+      (fun t ↦ ∫ ω : ↥S.ΩSet, ‖matVec S.C (x t ω) - ssmTargetAt S ω.val t‖ ^ 2 ∂S.μ)
       volume 0 S.T)
     (hu_time : IntervalIntegrable (fun t ↦ ‖u t‖ ^ 2) volume 0 S.T) :
     ssmCost S u x =
       S.α * (∫ t in (0 : ℝ)..S.T,
-        ∫ ω : ↥S.Ω_set, ‖matVec S.C (x t ω) - ssmTargetAt S ω.val t‖ ^ 2 ∂S.μ) +
+        ∫ ω : ↥S.ΩSet, ‖matVec S.C (x t ω) - ssmTargetAt S ω.val t‖ ^ 2 ∂S.μ) +
       S.β * ∫ t in (0 : ℝ)..S.T, ‖u t‖ ^ 2 := by
   have : IsProbabilityMeasure S.μ := S.isProb
   rw [ssmCost, ensembleCost_def]
   simp only [SSMProblem.toEnsembleProblem, ssmRunningCost_apply, integral_zero, add_zero]
   have hcongr : EqOn
-      (fun t ↦ ∫ ω : ↥S.Ω_set,
+      (fun t ↦ ∫ ω : ↥S.ΩSet,
         (S.α * ‖matVec S.C (x t ω) - ssmTargetAt S ω.val t‖ ^ 2 + S.β * ‖u t‖ ^ 2) ∂S.μ)
-      (fun t ↦ S.α * (∫ ω : ↥S.Ω_set, ‖matVec S.C (x t ω) - ssmTargetAt S ω.val t‖ ^ 2 ∂S.μ) +
+      (fun t ↦ S.α * (∫ ω : ↥S.ΩSet, ‖matVec S.C (x t ω) - ssmTargetAt S ω.val t‖ ^ 2 ∂S.μ) +
         S.β * ‖u t‖ ^ 2)
       (uIcc 0 S.T) := by
     intro t ht
@@ -990,7 +976,7 @@ theorem ssmCost_eq_split {n m d d' : ℕ} (S : SSMProblem n m d d')
 
 /-- Nonnegativity of `ssmCost` for every control-trajectory pair. -/
 theorem ssmCost_nonneg {n m d d' : ℕ} (S : SSMProblem n m d d')
-    (u : ℝ → EuclideanSpace ℝ (Fin m)) (x : ℝ → ↥S.Ω_set → EuclideanSpace ℝ (Fin n)) :
+    (u : ℝ → EuclideanSpace ℝ (Fin m)) (x : ℝ → ↥S.ΩSet → EuclideanSpace ℝ (Fin n)) :
     0 ≤ ssmCost S u x := by
   rw [ssmCost, ensembleCost_def]
   simp only [SSMProblem.toEnsembleProblem, ssmRunningCost_apply, integral_zero, add_zero]
@@ -999,25 +985,24 @@ theorem ssmCost_nonneg {n m d d' : ℕ} (S : SSMProblem n m d d')
 
 /-- Pontryagin Hamiltonian functional $H(x_t, p_t, u, t)$ for problem $(\mathbf{PS})$. -/
 noncomputable def ssmHamiltonian {n m d d' : ℕ} (S : SSMProblem n m d d')
-    (x_t p_t : ↥S.Ω_set → EuclideanSpace ℝ (Fin n)) (u : EuclideanSpace ℝ (Fin m)) (t : ℝ) : ℝ :=
-  ∫ ω : ↥S.Ω_set,
+    (x_t p_t : ↥S.ΩSet → EuclideanSpace ℝ (Fin n)) (u : EuclideanSpace ℝ (Fin m)) (t : ℝ) : ℝ :=
+  ∫ ω : ↥S.ΩSet,
     (⟪p_t ω, matVec (S.A t ω.val u) (x_t ω) + S.B t ω.val u⟫_ℝ -
       S.α * ‖matVec S.C (x_t ω) - ssmTargetAt S ω.val t‖ ^ 2 -
       S.β * ‖u‖ ^ 2) ∂S.μ
 
 @[simp]
 theorem ssmHamiltonian_apply {n m d d' : ℕ} (S : SSMProblem n m d d')
-    (x_t p_t : ↥S.Ω_set → EuclideanSpace ℝ (Fin n)) (u : EuclideanSpace ℝ (Fin m)) (t : ℝ) :
+    (x_t p_t : ↥S.ΩSet → EuclideanSpace ℝ (Fin n)) (u : EuclideanSpace ℝ (Fin m)) (t : ℝ) :
     ssmHamiltonian S x_t p_t u t =
-      ∫ ω : ↥S.Ω_set,
+      ∫ ω : ↥S.ΩSet,
         (⟪p_t ω, matVec (S.A t ω.val u) (x_t ω) + S.B t ω.val u⟫_ℝ -
           S.α * ‖matVec S.C (x_t ω) - ssmTargetAt S ω.val t‖ ^ 2 -
-          S.β * ‖u‖ ^ 2) ∂S.μ := by
-  rfl
+          S.β * ‖u‖ ^ 2) ∂S.μ := by rfl
 
 /-- Agreement between `ssmHamiltonian` and `ensembleHamiltonian S.toEnsembleProblem`. -/
 theorem ssmHamiltonian_eq_ensembleHamiltonian {n m d d' : ℕ} (S : SSMProblem n m d d')
-    (x_t p_t : ↥S.Ω_set → EuclideanSpace ℝ (Fin n)) (u : EuclideanSpace ℝ (Fin m)) (t : ℝ) :
+    (x_t p_t : ↥S.ΩSet → EuclideanSpace ℝ (Fin n)) (u : EuclideanSpace ℝ (Fin m)) (t : ℝ) :
     ssmHamiltonian S x_t p_t u t = ensembleHamiltonian S.toEnsembleProblem x_t p_t u t := by
   rw [ssmHamiltonian_apply, ensembleHamiltonian_apply]
   refine integral_congr_ae (Filter.Eventually.of_forall fun ω ↦ ?_)
@@ -1036,7 +1021,7 @@ def IsSSMStateTrajectory {n m d d' : ℕ} (S : SSMProblem n m d d')
     ∀ᵐ t ∂volume.restrict (Icc 0 S.T),
       HasDerivAt x_ω (matVec (S.A t ω (u t)) (x_ω t) + S.B t ω (u t)) t
 
-@[simp, grind =]
+@[grind =]
 theorem isSSMStateTrajectory_iff {n m d d' : ℕ} {S : SSMProblem n m d d'}
     {u : ℝ → EuclideanSpace ℝ (Fin m)}
     {ω : C(Icc (0 : ℝ) S.T, EuclideanSpace ℝ (Fin d))}
@@ -1063,7 +1048,7 @@ def IsSSMAdjointTrajectory {n m d d' : ℕ} (S : SSMProblem n m d d')
         (-matVec (S.A t ω (u t))ᵀ (p_ω t) +
           (2 * S.α) • matVec S.Cᵀ (matVec S.C (x_ω t) - ssmTargetAt S ω t)) t
 
-@[simp, grind =]
+@[grind =]
 theorem isSSMAdjointTrajectory_iff {n m d d' : ℕ} {S : SSMProblem n m d d'}
     {u : ℝ → EuclideanSpace ℝ (Fin m)}
     {ω : C(Icc (0 : ℝ) S.T, EuclideanSpace ℝ (Fin d))}
@@ -1081,62 +1066,57 @@ theorem isSSMAdjointTrajectory_iff {n m d d' : ℕ} {S : SSMProblem n m d d'}
 and $B$ over $[0, T] \times \tilde{\Omega} \times U$. -/
 noncomputable def constGA {n m d d' : ℕ} (S : SSMProblem n m d d') : ℝ :=
   sSup ((fun p : ℝ × C(Icc (0 : ℝ) S.T, EuclideanSpace ℝ (Fin d)) × EuclideanSpace ℝ (Fin m) ↦
-    ‖fderiv ℝ (fun u ↦ S.A p.1 p.2.1 u) p.2.2‖) '' (Icc 0 S.T ×ˢ S.Ω_tilde ×ˢ S.U))
+    ‖fderiv ℝ (fun u ↦ S.A p.1 p.2.1 u) p.2.2‖) '' (Icc 0 S.T ×ˢ S.ΩTilde ×ˢ S.U))
 
 /-- Definitional formula for `constGA`. -/
 theorem constGA_def {n m d d' : ℕ} (S : SSMProblem n m d d') :
     constGA S =
       sSup ((fun p : ℝ × C(Icc (0 : ℝ) S.T, EuclideanSpace ℝ (Fin d)) × EuclideanSpace ℝ (Fin m) ↦
-        ‖fderiv ℝ (fun u ↦ S.A p.1 p.2.1 u) p.2.2‖) '' (Icc 0 S.T ×ˢ S.Ω_tilde ×ˢ S.U)) := by
-  rfl
+        ‖fderiv ℝ (fun u ↦ S.A p.1 p.2.1 u) p.2.2‖) '' (Icc 0 S.T ×ˢ S.ΩTilde ×ˢ S.U)) := by rfl
 
 /-- Supremum constant $G_B := \sup_{(t, \omega, u)} \|D_u B(t, \omega; u)\|_{\mathrm{op}}$. -/
 noncomputable def constGB {n m d d' : ℕ} (S : SSMProblem n m d d') : ℝ :=
   sSup ((fun p : ℝ × C(Icc (0 : ℝ) S.T, EuclideanSpace ℝ (Fin d)) × EuclideanSpace ℝ (Fin m) ↦
-    ‖fderiv ℝ (fun u ↦ S.B p.1 p.2.1 u) p.2.2‖) '' (Icc 0 S.T ×ˢ S.Ω_tilde ×ˢ S.U))
+    ‖fderiv ℝ (fun u ↦ S.B p.1 p.2.1 u) p.2.2‖) '' (Icc 0 S.T ×ˢ S.ΩTilde ×ˢ S.U))
 
 /-- Definitional formula for `constGB`. -/
 theorem constGB_def {n m d d' : ℕ} (S : SSMProblem n m d d') :
     constGB S =
       sSup ((fun p : ℝ × C(Icc (0 : ℝ) S.T, EuclideanSpace ℝ (Fin d)) × EuclideanSpace ℝ (Fin m) ↦
-        ‖fderiv ℝ (fun u ↦ S.B p.1 p.2.1 u) p.2.2‖) '' (Icc 0 S.T ×ˢ S.Ω_tilde ×ˢ S.U)) := by
-  rfl
+        ‖fderiv ℝ (fun u ↦ S.B p.1 p.2.1 u) p.2.2‖) '' (Icc 0 S.T ×ˢ S.ΩTilde ×ˢ S.U)) := by rfl
 
 /-- Supremum constant $H_A := \sup_{(t, \omega, u)} \|D_u^2 A(t, \omega; u)\|_{\mathrm{op}}$. -/
 noncomputable def constHA {n m d d' : ℕ} (S : SSMProblem n m d d') : ℝ :=
   sSup ((fun p : ℝ × C(Icc (0 : ℝ) S.T, EuclideanSpace ℝ (Fin d)) × EuclideanSpace ℝ (Fin m) ↦
-    ‖iteratedFDeriv ℝ 2 (fun u ↦ S.A p.1 p.2.1 u) p.2.2‖) '' (Icc 0 S.T ×ˢ S.Ω_tilde ×ˢ S.U))
+    ‖iteratedFDeriv ℝ 2 (fun u ↦ S.A p.1 p.2.1 u) p.2.2‖) '' (Icc 0 S.T ×ˢ S.ΩTilde ×ˢ S.U))
 
 /-- Definitional formula for `constHA`. -/
 theorem constHA_def {n m d d' : ℕ} (S : SSMProblem n m d d') :
     constHA S =
       sSup ((fun p : ℝ × C(Icc (0 : ℝ) S.T, EuclideanSpace ℝ (Fin d)) × EuclideanSpace ℝ (Fin m) ↦
         ‖iteratedFDeriv ℝ 2 (fun u ↦ S.A p.1 p.2.1 u) p.2.2‖) ''
-        (Icc 0 S.T ×ˢ S.Ω_tilde ×ˢ S.U)) := by
-  rfl
+        (Icc 0 S.T ×ˢ S.ΩTilde ×ˢ S.U)) := by rfl
 
 /-- Supremum constant $H_B := \sup_{(t, \omega, u)} \|D_u^2 B(t, \omega; u)\|_{\mathrm{op}}$. -/
 noncomputable def constHB {n m d d' : ℕ} (S : SSMProblem n m d d') : ℝ :=
   sSup ((fun p : ℝ × C(Icc (0 : ℝ) S.T, EuclideanSpace ℝ (Fin d)) × EuclideanSpace ℝ (Fin m) ↦
-    ‖iteratedFDeriv ℝ 2 (fun u ↦ S.B p.1 p.2.1 u) p.2.2‖) '' (Icc 0 S.T ×ˢ S.Ω_tilde ×ˢ S.U))
+    ‖iteratedFDeriv ℝ 2 (fun u ↦ S.B p.1 p.2.1 u) p.2.2‖) '' (Icc 0 S.T ×ˢ S.ΩTilde ×ˢ S.U))
 
 /-- Definitional formula for `constHB`. -/
 theorem constHB_def {n m d d' : ℕ} (S : SSMProblem n m d d') :
     constHB S =
       sSup ((fun p : ℝ × C(Icc (0 : ℝ) S.T, EuclideanSpace ℝ (Fin d)) × EuclideanSpace ℝ (Fin m) ↦
         ‖iteratedFDeriv ℝ 2 (fun u ↦ S.B p.1 p.2.1 u) p.2.2‖) ''
-        (Icc 0 S.T ×ˢ S.Ω_tilde ×ˢ S.U)) := by
-  rfl
+        (Icc 0 S.T ×ˢ S.ΩTilde ×ˢ S.U)) := by rfl
 
 /-- Supremum norm $\|x_0\| := \sup_{\omega \in \Omega} |x_0(\omega)|$ of the continuous initial
 condition restricted to the compact ensemble set $\Omega$. -/
 noncomputable def supNormX0 {n m d d' : ℕ} (S : SSMProblem n m d d') : ℝ :=
-  sSup ((fun ω : ↥S.Ω_set ↦ ‖S.x₀ ω.val‖) '' Set.univ)
+  sSup ((fun ω : ↥S.ΩSet ↦ ‖S.x₀ ω.val‖) '' Set.univ)
 
 /-- Definitional formula for `supNormX0`. -/
 theorem supNormX0_def {n m d d' : ℕ} (S : SSMProblem n m d d') :
-    supNormX0 S = sSup ((fun ω : ↥S.Ω_set ↦ ‖S.x₀ ω.val‖) '' Set.univ) := by
-  rfl
+    supNormX0 S = sSup ((fun ω : ↥S.ΩSet ↦ ‖S.x₀ ω.val‖) '' Set.univ) := by rfl
 
 /-- State uniform bound constant $M_X := (\|x_0\| + T M_B) e^{T M_A}$. -/
 noncomputable def constMX {n m d d' : ℕ} (S : SSMProblem n m d d') (M_A M_B : ℝ) : ℝ :=
@@ -1144,8 +1124,7 @@ noncomputable def constMX {n m d d' : ℕ} (S : SSMProblem n m d d') (M_A M_B : 
 
 /-- Definitional formula for `constMX`. -/
 theorem constMX_def {n m d d' : ℕ} (S : SSMProblem n m d d') (M_A M_B : ℝ) :
-    constMX S M_A M_B = (supNormX0 S + S.T * M_B) * Real.exp (S.T * M_A) := by
-  rfl
+    constMX S M_A M_B = (supNormX0 S + S.T * M_B) * Real.exp (S.T * M_A) := by rfl
 
 /-- Adjoint uniform bound constant $M_P := 2 \alpha T |C| (|C| M_X + M_{\Omega'}) e^{T M_A}$. -/
 noncomputable def constMP {n m d d' : ℕ} (S : SSMProblem n m d d')
@@ -1155,8 +1134,7 @@ noncomputable def constMP {n m d d' : ℕ} (S : SSMProblem n m d d')
 /-- Definitional formula for `constMP`. -/
 theorem constMP_def {n m d d' : ℕ} (S : SSMProblem n m d d') (M_out M_A M_B : ℝ) :
     constMP S M_out M_A M_B =
-      2 * S.α * S.T * ‖S.C‖ * (‖S.C‖ * constMX S M_A M_B + M_out) * Real.exp (S.T * M_A) := by
-  rfl
+      2 * S.α * S.T * ‖S.C‖ * (‖S.C‖ * constMX S M_A M_B + M_out) * Real.exp (S.T * M_A) := by rfl
 
 /-- State sensitivity constant $C_X := (G_A M_X + G_B) e^{M_A T}$. -/
 noncomputable def constCX {n m d d' : ℕ} (S : SSMProblem n m d d') (M_A M_B : ℝ) : ℝ :=
@@ -1165,8 +1143,7 @@ noncomputable def constCX {n m d d' : ℕ} (S : SSMProblem n m d d') (M_A M_B : 
 /-- Definitional formula for `constCX`. -/
 theorem constCX_def {n m d d' : ℕ} (S : SSMProblem n m d d') (M_A M_B : ℝ) :
     constCX S M_A M_B =
-      (constGA S * constMX S M_A M_B + constGB S) * Real.exp (M_A * S.T) := by
-  rfl
+      (constGA S * constMX S M_A M_B + constGB S) * Real.exp (M_A * S.T) := by rfl
 
 /-- Second-order error constant $C_E := \frac{1}{2} C_X T (M_P G_A + \alpha |C|^2 C_X T)$. -/
 noncomputable def constCE {n m d d' : ℕ} (S : SSMProblem n m d d')
@@ -1178,8 +1155,8 @@ noncomputable def constCE {n m d d' : ℕ} (S : SSMProblem n m d d')
 theorem constCE_def {n m d d' : ℕ} (S : SSMProblem n m d d') (M_out M_A M_B : ℝ) :
     constCE S M_out M_A M_B =
       (1 / 2) * constCX S M_A M_B * S.T *
-        (constMP S M_out M_A M_B * constGA S + S.α * ‖S.C‖ ^ 2 * constCX S M_A M_B * S.T) := by
-  rfl
+        (constMP S M_out M_A M_B * constGA S +
+          S.α * ‖S.C‖ ^ 2 * constCX S M_A M_B * S.T) := by rfl
 
 /-- Critical regularization threshold $\beta_0 := \frac{1}{2} M_P (H_A M_X + H_B) + C_E$. -/
 noncomputable def constBeta0 {n m d d' : ℕ} (S : SSMProblem n m d d')
@@ -1191,25 +1168,24 @@ noncomputable def constBeta0 {n m d d' : ℕ} (S : SSMProblem n m d d')
 theorem constBeta0_def {n m d d' : ℕ} (S : SSMProblem n m d d') (M_out M_A M_B : ℝ) :
     constBeta0 S M_out M_A M_B =
       (1 / 2) * constMP S M_out M_A M_B * (constHA S * constMX S M_A M_B + constHB S) +
-        constCE S M_out M_A M_B := by
-  rfl
+        constCE S M_out M_A M_B := by rfl
 
 /-- Standing structural and regularity assumptions (1)–(8) on problem $(\mathbf{PS})$ with explicit
 positive upper bounds $M_{\Omega'}, M_A, M_B > 0$. -/
 structure SSMMainAssumption {n m d d' : ℕ} (S : SSMProblem n m d d')
     (M_out M_A M_B : ℝ) : Prop where
   /-- (1) $\tilde{\Omega}$ is bounded and open, and $\Omega$ is compact and convex. -/
-  isOpen_tilde : IsOpen S.Ω_tilde
-  isBounded_tilde : Bornology.IsBounded S.Ω_tilde
-  isCompact_omega : IsCompact S.Ω_set
-  convex_omega : Convex ℝ S.Ω_set
+  isOpen_tilde : IsOpen S.ΩTilde
+  isBounded_tilde : Bornology.IsBounded S.ΩTilde
+  isCompact_omega : IsCompact S.ΩSet
+  convex_omega : Convex ℝ S.ΩSet
   /-- (2) $\Omega'$ is compact and bounded by $M_{\Omega'} > 0$. -/
-  isCompact_out : IsCompact S.Ω_out
+  isCompact_out : IsCompact S.ΩOut
   hM_out_pos : 0 < M_out
-  bound_out : ∀ ω' ∈ S.Ω_out, ‖ω'‖ ≤ M_out
+  bound_out : ∀ ω' ∈ S.ΩOut, ‖ω'‖ ≤ M_out
   /-- (3) $\mathcal{F}$ and $x_0$ are $C^1$ Fréchet differentiable on $\tilde{\Omega}$. -/
-  contDiff_F : ContDiffOn ℝ 1 S.F_target S.Ω_tilde
-  contDiff_x0 : ContDiffOn ℝ 1 S.x₀ S.Ω_tilde
+  contDiff_F : ContDiffOn ℝ 1 S.FTarget S.ΩTilde
+  contDiff_x0 : ContDiffOn ℝ 1 S.x₀ S.ΩTilde
   /-- (4) $U$ is nonempty, convex, and compact in $\mathbb{R}^m$. -/
   nonempty_U : S.U.Nonempty
   convex_U : Convex ℝ S.U
@@ -1219,73 +1195,73 @@ structure SSMMainAssumption {n m d d' : ℕ} (S : SSMProblem n m d d')
   continuous_A : ContinuousOn
     (fun p : ℝ × C(Icc (0 : ℝ) S.T, EuclideanSpace ℝ (Fin d)) × EuclideanSpace ℝ (Fin m) ↦
       S.A p.1 p.2.1 p.2.2)
-    (Icc 0 S.T ×ˢ S.Ω_tilde ×ˢ S.U)
+    (Icc 0 S.T ×ˢ S.ΩTilde ×ˢ S.U)
   continuous_B : ContinuousOn
     (fun p : ℝ × C(Icc (0 : ℝ) S.T, EuclideanSpace ℝ (Fin d)) × EuclideanSpace ℝ (Fin m) ↦
       S.B p.1 p.2.1 p.2.2)
-    (Icc 0 S.T ×ˢ S.Ω_tilde ×ˢ S.U)
+    (Icc 0 S.T ×ˢ S.ΩTilde ×ˢ S.U)
   hM_A_pos : 0 < M_A
   hM_B_pos : 0 < M_B
-  bound_A : ∀ t ∈ Icc 0 S.T, ∀ ω ∈ S.Ω_tilde, ∀ u ∈ S.U, ‖S.A t ω u‖ ≤ M_A
-  bound_B : ∀ t ∈ Icc 0 S.T, ∀ ω ∈ S.Ω_tilde, ∀ u ∈ S.U, ‖S.B t ω u‖ ≤ M_B
+  bound_A : ∀ t ∈ Icc 0 S.T, ∀ ω ∈ S.ΩTilde, ∀ u ∈ S.U, ‖S.A t ω u‖ ≤ M_A
+  bound_B : ∀ t ∈ Icc 0 S.T, ∀ ω ∈ S.ΩTilde, ∀ u ∈ S.U, ‖S.B t ω u‖ ≤ M_B
   /-- (6a) $A(t, \omega; \cdot)$ and $B(t, \omega; \cdot)$ are $C^2$ on an open neighborhood of $U$
   with jointly continuous first and second $u$-derivatives on $[0, T] \times \tilde{\Omega} \times
   U$. -/
   exists_open_contDiff_u : ∃ V_U : Set (EuclideanSpace ℝ (Fin m)),
     IsOpen V_U ∧ S.U ⊆ V_U ∧
-      ∀ t ∈ Icc 0 S.T, ∀ ω ∈ S.Ω_tilde,
+      ∀ t ∈ Icc 0 S.T, ∀ ω ∈ S.ΩTilde,
         ContDiffOn ℝ 2 (fun u ↦ S.A t ω u) V_U ∧ ContDiffOn ℝ 2 (fun u ↦ S.B t ω u) V_U
   continuous_duA : ContinuousOn
     (fun p : ℝ × C(Icc (0 : ℝ) S.T, EuclideanSpace ℝ (Fin d)) × EuclideanSpace ℝ (Fin m) ↦
       fderiv ℝ (fun u ↦ S.A p.1 p.2.1 u) p.2.2)
-    (Icc 0 S.T ×ˢ S.Ω_tilde ×ˢ S.U)
+    (Icc 0 S.T ×ˢ S.ΩTilde ×ˢ S.U)
   continuous_duB : ContinuousOn
     (fun p : ℝ × C(Icc (0 : ℝ) S.T, EuclideanSpace ℝ (Fin d)) × EuclideanSpace ℝ (Fin m) ↦
       fderiv ℝ (fun u ↦ S.B p.1 p.2.1 u) p.2.2)
-    (Icc 0 S.T ×ˢ S.Ω_tilde ×ˢ S.U)
+    (Icc 0 S.T ×ˢ S.ΩTilde ×ˢ S.U)
   continuous_d2uA : ContinuousOn
     (fun p : ℝ × C(Icc (0 : ℝ) S.T, EuclideanSpace ℝ (Fin d)) × EuclideanSpace ℝ (Fin m) ↦
       iteratedFDeriv ℝ 2 (fun u ↦ S.A p.1 p.2.1 u) p.2.2)
-    (Icc 0 S.T ×ˢ S.Ω_tilde ×ˢ S.U)
+    (Icc 0 S.T ×ˢ S.ΩTilde ×ˢ S.U)
   continuous_d2uB : ContinuousOn
     (fun p : ℝ × C(Icc (0 : ℝ) S.T, EuclideanSpace ℝ (Fin d)) × EuclideanSpace ℝ (Fin m) ↦
       iteratedFDeriv ℝ 2 (fun u ↦ S.B p.1 p.2.1 u) p.2.2)
-    (Icc 0 S.T ×ˢ S.Ω_tilde ×ˢ S.U)
+    (Icc 0 S.T ×ˢ S.ΩTilde ×ˢ S.U)
   /-- (6b) Finiteness of the operator-norm suprema $G_A, G_B, H_A, H_B$. -/
   bddAbove_duA : BddAbove
     ((fun p : ℝ × C(Icc (0 : ℝ) S.T, EuclideanSpace ℝ (Fin d)) × EuclideanSpace ℝ (Fin m) ↦
-      ‖fderiv ℝ (fun u ↦ S.A p.1 p.2.1 u) p.2.2‖) '' (Icc 0 S.T ×ˢ S.Ω_tilde ×ˢ S.U))
+      ‖fderiv ℝ (fun u ↦ S.A p.1 p.2.1 u) p.2.2‖) '' (Icc 0 S.T ×ˢ S.ΩTilde ×ˢ S.U))
   bddAbove_duB : BddAbove
     ((fun p : ℝ × C(Icc (0 : ℝ) S.T, EuclideanSpace ℝ (Fin d)) × EuclideanSpace ℝ (Fin m) ↦
-      ‖fderiv ℝ (fun u ↦ S.B p.1 p.2.1 u) p.2.2‖) '' (Icc 0 S.T ×ˢ S.Ω_tilde ×ˢ S.U))
+      ‖fderiv ℝ (fun u ↦ S.B p.1 p.2.1 u) p.2.2‖) '' (Icc 0 S.T ×ˢ S.ΩTilde ×ˢ S.U))
   bddAbove_d2uA : BddAbove
     ((fun p : ℝ × C(Icc (0 : ℝ) S.T, EuclideanSpace ℝ (Fin d)) × EuclideanSpace ℝ (Fin m) ↦
-      ‖iteratedFDeriv ℝ 2 (fun u ↦ S.A p.1 p.2.1 u) p.2.2‖) '' (Icc 0 S.T ×ˢ S.Ω_tilde ×ˢ S.U))
+      ‖iteratedFDeriv ℝ 2 (fun u ↦ S.A p.1 p.2.1 u) p.2.2‖) '' (Icc 0 S.T ×ˢ S.ΩTilde ×ˢ S.U))
   bddAbove_d2uB : BddAbove
     ((fun p : ℝ × C(Icc (0 : ℝ) S.T, EuclideanSpace ℝ (Fin d)) × EuclideanSpace ℝ (Fin m) ↦
-      ‖iteratedFDeriv ℝ 2 (fun u ↦ S.B p.1 p.2.1 u) p.2.2‖) '' (Icc 0 S.T ×ˢ S.Ω_tilde ×ˢ S.U))
+      ‖iteratedFDeriv ℝ 2 (fun u ↦ S.B p.1 p.2.1 u) p.2.2‖) '' (Icc 0 S.T ×ˢ S.ΩTilde ×ˢ S.U))
   /-- (6c) Equicontinuity of $D_u A$ and $D_u B$ in $t \in [0, T]$ uniformly over
   $\tilde{\Omega} \times U$. -/
   equicont_du : ∃ θ_A θ_B : ℝ → ℝ,
     IsModulusOfContinuity θ_A ∧ IsModulusOfContinuity θ_B ∧
-      (∀ t ∈ Icc 0 S.T, ∀ s ∈ Icc 0 S.T, ∀ ω ∈ S.Ω_tilde, ∀ u ∈ S.U,
+      (∀ t ∈ Icc 0 S.T, ∀ s ∈ Icc 0 S.T, ∀ ω ∈ S.ΩTilde, ∀ u ∈ S.U,
         ‖fderiv ℝ (fun v ↦ S.A t ω v) u - fderiv ℝ (fun v ↦ S.A s ω v) u‖ ≤ θ_A |t - s|) ∧
-      (∀ t ∈ Icc 0 S.T, ∀ s ∈ Icc 0 S.T, ∀ ω ∈ S.Ω_tilde, ∀ u ∈ S.U,
+      (∀ t ∈ Icc 0 S.T, ∀ s ∈ Icc 0 S.T, ∀ ω ∈ S.ΩTilde, ∀ u ∈ S.U,
         ‖fderiv ℝ (fun v ↦ S.B t ω v) u - fderiv ℝ (fun v ↦ S.B s ω v) u‖ ≤ θ_B |t - s|)
   /-- (7) Fréchet differentiability of $A$ and $B$ in $\omega \in \tilde{\Omega}$ with jointly
   continuous Fréchet derivatives $\partial_\omega A$ and $\partial_\omega B$. -/
-  differentiable_omega_A : ∀ t ∈ Icc 0 S.T, ∀ ω ∈ S.Ω_tilde, ∀ u ∈ S.U,
+  differentiable_omega_A : ∀ t ∈ Icc 0 S.T, ∀ ω ∈ S.ΩTilde, ∀ u ∈ S.U,
     DifferentiableAt ℝ (fun ω' ↦ S.A t ω' u) ω
-  differentiable_omega_B : ∀ t ∈ Icc 0 S.T, ∀ ω ∈ S.Ω_tilde, ∀ u ∈ S.U,
+  differentiable_omega_B : ∀ t ∈ Icc 0 S.T, ∀ ω ∈ S.ΩTilde, ∀ u ∈ S.U,
     DifferentiableAt ℝ (fun ω' ↦ S.B t ω' u) ω
   continuous_domega_A : ContinuousOn
     (fun p : ℝ × C(Icc (0 : ℝ) S.T, EuclideanSpace ℝ (Fin d)) × EuclideanSpace ℝ (Fin m) ↦
       fderiv ℝ (fun ω' ↦ S.A p.1 ω' p.2.2) p.2.1)
-    (Icc 0 S.T ×ˢ S.Ω_tilde ×ˢ S.U)
+    (Icc 0 S.T ×ˢ S.ΩTilde ×ˢ S.U)
   continuous_domega_B : ContinuousOn
     (fun p : ℝ × C(Icc (0 : ℝ) S.T, EuclideanSpace ℝ (Fin d)) × EuclideanSpace ℝ (Fin m) ↦
       fderiv ℝ (fun ω' ↦ S.B p.1 ω' p.2.2) p.2.1)
-    (Icc 0 S.T ×ˢ S.Ω_tilde ×ˢ S.U)
+    (Icc 0 S.T ×ˢ S.ΩTilde ×ˢ S.U)
   /-- (8) Full column rank of the readout matrix $C \in \mathbb{R}^{d' \times n}$ ($d' \ge n$). -/
   dim_le_out : n ≤ d'
   injective_C : Function.Injective (Matrix.toEuclideanLin S.C)
@@ -1296,15 +1272,15 @@ section AssumptionBounds
 
 variable {n m d d' : ℕ} {S : SSMProblem n m d d'} {M_out M_A M_B : ℝ}
 
-/-- Every `SSMProblem` has a nonempty ensemble space `↥S.Ω_set` because `S.μ` is a probability
+/-- Every `SSMProblem` has a nonempty ensemble space `↥S.ΩSet` because `S.μ` is a probability
 measure. -/
-theorem SSMProblem.nonempty_omega (S : SSMProblem n m d d') : Nonempty ↥S.Ω_set := by
+theorem SSMProblem.nonempty_omega (S : SSMProblem n m d d') : Nonempty ↥S.ΩSet := by
   have : IsProbabilityMeasure S.μ := S.isProb
   exact nonempty_of_isProbabilityMeasure S.μ
 
-/-- Under `SSMMainAssumption`, the product domain `[0, T] × Ω_tilde × U` is nonempty. -/
+/-- Under `SSMMainAssumption`, the product domain `[0, T] × ΩTilde × U` is nonempty. -/
 theorem SSMMainAssumption.nonempty_domain (h : SSMMainAssumption S M_out M_A M_B) :
-    (Icc 0 S.T ×ˢ S.Ω_tilde ×ˢ S.U).Nonempty := by
+    (Icc 0 S.T ×ˢ S.ΩTilde ×ˢ S.U).Nonempty := by
   obtain ⟨ω⟩ := S.nonempty_omega
   obtain ⟨u, hu⟩ := h.nonempty_U
   exact ⟨(0, ω.val, u), left_mem_Icc.mpr S.hT.le, S.hΩ_sub ω.prop, hu⟩
@@ -1312,7 +1288,7 @@ theorem SSMMainAssumption.nonempty_domain (h : SSMMainAssumption S M_out M_A M_B
 /-- Pointwise bound `‖D_u A(t, ω; u)‖ ≤ constGA S`. -/
 theorem SSMMainAssumption.norm_fderiv_A_le (h : SSMMainAssumption S M_out M_A M_B)
     {t : ℝ} (ht : t ∈ Icc 0 S.T)
-    {ω : C(Icc (0 : ℝ) S.T, EuclideanSpace ℝ (Fin d))} (hω : ω ∈ S.Ω_tilde)
+    {ω : C(Icc (0 : ℝ) S.T, EuclideanSpace ℝ (Fin d))} (hω : ω ∈ S.ΩTilde)
     {u : EuclideanSpace ℝ (Fin m)} (hu : u ∈ S.U) :
     ‖fderiv ℝ (fun v ↦ S.A t ω v) u‖ ≤ constGA S :=
   le_csSup h.bddAbove_duA ⟨(t, ω, u), ⟨ht, hω, hu⟩, rfl⟩
@@ -1320,7 +1296,7 @@ theorem SSMMainAssumption.norm_fderiv_A_le (h : SSMMainAssumption S M_out M_A M_
 /-- Pointwise bound `‖D_u B(t, ω; u)‖ ≤ constGB S`. -/
 theorem SSMMainAssumption.norm_fderiv_B_le (h : SSMMainAssumption S M_out M_A M_B)
     {t : ℝ} (ht : t ∈ Icc 0 S.T)
-    {ω : C(Icc (0 : ℝ) S.T, EuclideanSpace ℝ (Fin d))} (hω : ω ∈ S.Ω_tilde)
+    {ω : C(Icc (0 : ℝ) S.T, EuclideanSpace ℝ (Fin d))} (hω : ω ∈ S.ΩTilde)
     {u : EuclideanSpace ℝ (Fin m)} (hu : u ∈ S.U) :
     ‖fderiv ℝ (fun v ↦ S.B t ω v) u‖ ≤ constGB S :=
   le_csSup h.bddAbove_duB ⟨(t, ω, u), ⟨ht, hω, hu⟩, rfl⟩
@@ -1328,7 +1304,7 @@ theorem SSMMainAssumption.norm_fderiv_B_le (h : SSMMainAssumption S M_out M_A M_
 /-- Pointwise bound `‖D_u² A(t, ω; u)‖ ≤ constHA S`. -/
 theorem SSMMainAssumption.norm_iteratedFDeriv_two_A_le (h : SSMMainAssumption S M_out M_A M_B)
     {t : ℝ} (ht : t ∈ Icc 0 S.T)
-    {ω : C(Icc (0 : ℝ) S.T, EuclideanSpace ℝ (Fin d))} (hω : ω ∈ S.Ω_tilde)
+    {ω : C(Icc (0 : ℝ) S.T, EuclideanSpace ℝ (Fin d))} (hω : ω ∈ S.ΩTilde)
     {u : EuclideanSpace ℝ (Fin m)} (hu : u ∈ S.U) :
     ‖iteratedFDeriv ℝ 2 (fun v ↦ S.A t ω v) u‖ ≤ constHA S :=
   le_csSup h.bddAbove_d2uA ⟨(t, ω, u), ⟨ht, hω, hu⟩, rfl⟩
@@ -1336,7 +1312,7 @@ theorem SSMMainAssumption.norm_iteratedFDeriv_two_A_le (h : SSMMainAssumption S 
 /-- Pointwise bound `‖D_u² B(t, ω; u)‖ ≤ constHB S`. -/
 theorem SSMMainAssumption.norm_iteratedFDeriv_two_B_le (h : SSMMainAssumption S M_out M_A M_B)
     {t : ℝ} (ht : t ∈ Icc 0 S.T)
-    {ω : C(Icc (0 : ℝ) S.T, EuclideanSpace ℝ (Fin d))} (hω : ω ∈ S.Ω_tilde)
+    {ω : C(Icc (0 : ℝ) S.T, EuclideanSpace ℝ (Fin d))} (hω : ω ∈ S.ΩTilde)
     {u : EuclideanSpace ℝ (Fin m)} (hu : u ∈ S.U) :
     ‖iteratedFDeriv ℝ 2 (fun v ↦ S.B t ω v) u‖ ≤ constHB S :=
   le_csSup h.bddAbove_d2uB ⟨(t, ω, u), ⟨ht, hω, hu⟩, rfl⟩
@@ -1362,10 +1338,10 @@ theorem SSMMainAssumption.constHB_nonneg (h : SSMMainAssumption S M_out M_A M_B)
   exact (norm_nonneg _).trans (h.norm_iteratedFDeriv_two_B_le ht hω hu)
 
 /-- Pointwise bound `‖x₀(ω)‖ ≤ supNormX0 S` for every `ω ∈ Ω`. -/
-theorem SSMMainAssumption.norm_x0_le (h : SSMMainAssumption S M_out M_A M_B) (ω : ↥S.Ω_set) :
+theorem SSMMainAssumption.norm_x0_le (h : SSMMainAssumption S M_out M_A M_B) (ω : ↥S.ΩSet) :
     ‖S.x₀ ω.val‖ ≤ supNormX0 S := by
-  have : CompactSpace ↥S.Ω_set := isCompact_iff_compactSpace.mp h.isCompact_omega
-  have hcont : Continuous fun q : ↥S.Ω_set ↦ ‖S.x₀ q.val‖ :=
+  have : CompactSpace ↥S.ΩSet := isCompact_iff_compactSpace.mp h.isCompact_omega
+  have hcont : Continuous fun q : ↥S.ΩSet ↦ ‖S.x₀ q.val‖ :=
     continuous_norm.comp S.hx₀_cont.domRestrict
   exact le_csSup (isCompact_univ.image hcont).bddAbove ⟨ω, trivial, rfl⟩
 
@@ -1413,7 +1389,7 @@ theorem SSMMainAssumption.constCE_nonneg (h : SSMMainAssumption S M_out M_A M_B)
 
 /-- Supremum corollary $G_A \le \sqrt{m}\,\bar{G}_A$ from uniform coordinate partial bounds. -/
 theorem constGA_le_sqrt_mul (h : SSMMainAssumption S M_out M_A M_B) {G_bar : ℝ} (hG : 0 ≤ G_bar)
-    (hpart : ∀ t ∈ Icc 0 S.T, ∀ ω ∈ S.Ω_tilde, ∀ u ∈ S.U, ∀ i : Fin m,
+    (hpart : ∀ t ∈ Icc 0 S.T, ∀ ω ∈ S.ΩTilde, ∀ u ∈ S.U, ∀ i : Fin m,
       ‖fderiv ℝ (fun v ↦ S.A t ω v) u (EuclideanSpace.single i 1)‖ ≤ G_bar) :
     constGA S ≤ Real.sqrt m * G_bar := by
   rw [constGA]
@@ -1423,7 +1399,7 @@ theorem constGA_le_sqrt_mul (h : SSMMainAssumption S M_out M_A M_B) {G_bar : ℝ
 
 /-- Supremum corollary $H_A \le m\,\bar{H}_A$ from uniform second coordinate partial bounds. -/
 theorem constHA_le_mul (h : SSMMainAssumption S M_out M_A M_B) {H_bar : ℝ} (hH : 0 ≤ H_bar)
-    (hpart : ∀ t ∈ Icc 0 S.T, ∀ ω ∈ S.Ω_tilde, ∀ u ∈ S.U, ∀ i j : Fin m,
+    (hpart : ∀ t ∈ Icc 0 S.T, ∀ ω ∈ S.ΩTilde, ∀ u ∈ S.U, ∀ i j : Fin m,
       ‖iteratedFDeriv ℝ 2 (fun v ↦ S.A t ω v) u
         ![EuclideanSpace.single i 1, EuclideanSpace.single j 1]‖ ≤ H_bar) :
     constHA S ≤ (m : ℝ) * H_bar := by
@@ -1434,7 +1410,7 @@ theorem constHA_le_mul (h : SSMMainAssumption S M_out M_A M_B) {H_bar : ℝ} (hH
 
 /-- Supremum corollary $G_B \le \sqrt{m}\,\bar{G}_B$ from uniform coordinate partial bounds. -/
 theorem constGB_le_sqrt_mul (h : SSMMainAssumption S M_out M_A M_B) {G_bar : ℝ} (hG : 0 ≤ G_bar)
-    (hpart : ∀ t ∈ Icc 0 S.T, ∀ ω ∈ S.Ω_tilde, ∀ u ∈ S.U, ∀ i : Fin m,
+    (hpart : ∀ t ∈ Icc 0 S.T, ∀ ω ∈ S.ΩTilde, ∀ u ∈ S.U, ∀ i : Fin m,
       ‖fderiv ℝ (fun v ↦ S.B t ω v) u (EuclideanSpace.single i 1)‖ ≤ G_bar) :
     constGB S ≤ Real.sqrt m * G_bar := by
   rw [constGB]
@@ -1444,7 +1420,7 @@ theorem constGB_le_sqrt_mul (h : SSMMainAssumption S M_out M_A M_B) {G_bar : ℝ
 
 /-- Supremum corollary $H_B \le m\,\bar{H}_B$ from uniform second coordinate partial bounds. -/
 theorem constHB_le_mul (h : SSMMainAssumption S M_out M_A M_B) {H_bar : ℝ} (hH : 0 ≤ H_bar)
-    (hpart : ∀ t ∈ Icc 0 S.T, ∀ ω ∈ S.Ω_tilde, ∀ u ∈ S.U, ∀ i j : Fin m,
+    (hpart : ∀ t ∈ Icc 0 S.T, ∀ ω ∈ S.ΩTilde, ∀ u ∈ S.U, ∀ i j : Fin m,
       ‖iteratedFDeriv ℝ 2 (fun v ↦ S.B t ω v) u
         ![EuclideanSpace.single i 1, EuclideanSpace.single j 1]‖ ≤ H_bar) :
     constHB S ≤ (m : ℝ) * H_bar := by

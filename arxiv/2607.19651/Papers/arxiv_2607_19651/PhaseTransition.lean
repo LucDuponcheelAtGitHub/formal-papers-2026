@@ -23,11 +23,11 @@ import Mathlib.Tactic.Ring
 This module formalizes the negative-bias phase-transition branch (`Theorem 4` Part 1) and its
 supporting results from Section 3 and Section 5.4 of Penafiel and Laxa (`arXiv:2607.19651`):
 non-invariance of the literal set `\mathcal{S}^\alpha` together with the repaired
-`Remark \ref{rem:Salphaproperties}`, almost-sure non-explosivity
-(`Theorem \ref{Theorem 1_alpha}`), finite-step entry into `B_N^\alpha`
-(`Proposition \ref{prop1_teo4}`), positive probability of permanent single-actor fixation
-(`Proposition \ref{prop2_teo4}`), and almost-sure eventual single-actor fixation
-(`Theorem \ref{Theorem 4}`, Part 1).
+Remark 1, almost-sure non-explosivity
+(Theorem 16), finite-step entry into `B_N^\alpha`
+(Proposition 17), positive probability of permanent single-actor fixation
+(Proposition 18), and almost-sure eventual single-actor fixation
+(Theorem 4, Part 1).
 
 All proofs are established under the standard Lean axioms.
 -/
@@ -41,7 +41,7 @@ open scoped ENNReal Topology
 
 /-! ### State-space repair and Remark 1 -/
 
-/-- The literal communication-biased set `\mathcal{S}^\alpha` (`\eqref{biased_set_S}`) is not
+/-- The literal communication-biased set `\mathcal{S}^\alpha` (Eq. (6)) is not
 invariant under `biasOp` whenever `α ≠ 0`. -/
 theorem literalBiasedStateSpace_not_invariant {α : ℝ} (hα : α ≠ 0) :
     ∃ u ∈ literalBiasedStateSpace 3 2 α,
@@ -87,7 +87,7 @@ theorem zero_mem_literalBiasedStateSpace_zero :
   biasedStateSpace_subset_literal 0 zero_mem_biasedStateSpace_zero
 
 /-- Properties of the repaired communication-biased state space `\mathcal{S}^\alpha`
-(`Remark \ref{rem:Salphaproperties}`). -/
+(Remark 1). -/
 theorem rem_Salphaproperties {N M : ℕ} [NeZero M] (hN : 2 ≤ N) (hM : 2 ≤ M) (α : ℝ) :
     (∀ u ∈ biasedStateSpace N M α, ∀ a o, biasOp α a o u ∈ biasedStateSpace N M α) ∧
     (∀ u ∈ biasedStateSpace N M α, ∃ n : Fin N → ℕ,
@@ -206,7 +206,7 @@ private lemma biasedProcess_block_entry_lt {N M : ℕ} [NeZero N] [NeZero M] (hM
   have hcard := Fintype.card_le_of_injective f hinj
   simp only [Fintype.card_fin] at hcard; omega
 
-/-- Non-explosivity for negative communication bias (`Theorem \ref{Theorem 1_alpha}`): for `α < 0`
+/-- Non-explosivity for negative communication bias (Theorem 16): for `α < 0`
 and `β ≥ 0`, the biased jump process has infinite explosion time almost surely. -/
 theorem theorem_1_alpha {N M : ℕ} [NeZero N] [NeZero M] (hN : 3 ≤ N) (hM : 2 ≤ M)
     {α β : ℝ} (hα : α < 0) (hβ : 0 ≤ β) (u : BiasedState N M α) :
@@ -256,7 +256,7 @@ private lemma biasedProcess_greedy_mem_BNSet {N M : ℕ} [NeZero N] [NeZero M] (
       hall_j₂ N j₂.isLt.le o
     exact hN_le.trans (by exact_mod_cast (by omega : j₂.1 - (j₁.1 + 1) + (N - j₂.1) ≤ N))
 
-/-- Finite-step entry into `B_N^\alpha` (`Proposition \ref{prop1_teo4}`): starting from any
+/-- Finite-step entry into `B_N^\alpha` (Proposition 17): starting from any
 `u ∈ \mathcal{S}^\alpha`, the biased process hits `B_N^\alpha` at jump step `N` with probability
 at least `(N * M)^{-N}`. -/
 theorem prop1_teo4 {N M : ℕ} [NeZero N] [NeZero M] (hN : 3 ≤ N) (hM : 2 ≤ M)
@@ -664,7 +664,7 @@ private lemma sllnGoodEvent_sum_lambda_le {N M : ℕ} (hN : 1 ≤ N) (hM : 2 ≤
     fun _ _ _ ↦ pow_nonneg hr_pos.le _).trans hgeom) (by positivity)
 
 /-- Positive probability of permanent single-actor fixation from `B_N^\alpha`
-(`Proposition \ref{prop2_teo4}`). -/
+(Proposition 18). -/
 theorem prop2_teo4 {N M : ℕ} [NeZero N] [NeZero M] (hN : 3 ≤ N) (hM : 2 ≤ M)
     {α β : ℝ} (hα : α < 0) (hβ : 0 < β) :
     ∃ c : ℝ, 0 < c ∧ ∀ u : BiasedState N M α, u.val ∈ BNSet N M α →

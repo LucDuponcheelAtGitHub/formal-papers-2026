@@ -1,5 +1,7 @@
 # Formalization of *Data-driven accelerated multigrid method for Riesz space fractional diffusion equations* (`arXiv:2610.27017v1`)
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 ## Formalization Notes
 
 The notes below record one minor index-order statement discrepancy identified while formalizing Yang Hu and Juan Zhang, *Data-driven accelerated multigrid method for Riesz space fractional diffusion equations* (`arXiv:2610.27017v1`, `Fde_arxiv.tex`). All counterexamples and adjusted formulations referenced below are compiled under standard Lean axioms in [`Papers/arxiv_2610_27017/GeneratingSymbol.lean`](Papers/arxiv_2610_27017/GeneratingSymbol.lean) and propagated cleanly through [`Papers/arxiv_2610_27017/TwoGridZeroDiffusion.lean`](Papers/arxiv_2610_27017/TwoGridZeroDiffusion.lean).

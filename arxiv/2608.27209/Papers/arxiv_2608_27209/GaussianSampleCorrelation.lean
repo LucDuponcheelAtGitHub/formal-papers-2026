@@ -15,7 +15,7 @@ module
    authors is implied. See README.md.
 -/
 
-public import Papers.arxiv_2608_27209.JennrichIdentity
+public import PaperLib.Geometry.Riemannian.QuotientAffineDistance
 public import PaperLib.Probability.CentralLimitTheorem.MultivariateDelta
 public import PaperLib.Probability.CentralLimitTheorem.PolyaSlutsky
 public import TauCeti.Probability.Distributions.Gaussian.Affine
@@ -60,7 +60,7 @@ Matrices"*, `arXiv:2608.27209v1` (`paper.tex`, lines 252–289).
   multivariate central limit theorem and Fréchet delta method.
 -/
 
-@[expose] public section
+public section
 
 noncomputable section
 
@@ -76,24 +76,24 @@ section SampleCorrelation
 variable {n Ω : Type*}
 
 /-- Empirical sample mean $\bar X_N = N^{-1} \sum_{k=0}^{N-1} X_k$ in `EuclideanSpace ℝ n`. -/
-def sampleMean (X : ℕ → Ω → EuclideanSpace ℝ n) (N : ℕ) (ω : Ω) :
+@[expose] def sampleMean (X : ℕ → Ω → EuclideanSpace ℝ n) (N : ℕ) (ω : Ω) :
     EuclideanSpace ℝ n :=
   (N : ℝ)⁻¹ • ∑ k ∈ Finset.range N, X k ω
 
 /-- Empirical sample covariance matrix
 $\hat\Sigma_N = N^{-1} \sum_{k=0}^{N-1} (X_k - \bar X_N)(X_k - \bar X_N)^\top$. -/
-def sampleCovMatrix (X : ℕ → Ω → EuclideanSpace ℝ n) (N : ℕ) (ω : Ω) :
+@[expose] def sampleCovMatrix (X : ℕ → Ω → EuclideanSpace ℝ n) (N : ℕ) (ω : Ω) :
     Matrix n n ℝ :=
   Matrix.of fun i j ↦ (N : ℝ)⁻¹ * ∑ k ∈ Finset.range N,
     (X k ω i - sampleMean X N ω i) * (X k ω j - sampleMean X N ω j)
 
 /-- Correlation normalization operator
 $\Phi(\Sigma)_{ij} = \Sigma_{ij} / (\sqrt{\Sigma_{ii}} \sqrt{\Sigma_{jj}})$. -/
-def corrNormalize (S : Matrix n n ℝ) : Matrix n n ℝ :=
+@[expose] def corrNormalize (S : Matrix n n ℝ) : Matrix n n ℝ :=
   Matrix.of fun i j ↦ S i j / (Real.sqrt (S i i) * Real.sqrt (S j j))
 
 /-- Empirical sample correlation matrix $R_N = \Phi(\hat\Sigma_N)$. -/
-def sampleCorrMatrix (X : ℕ → Ω → EuclideanSpace ℝ n) (N : ℕ) (ω : Ω) :
+@[expose] def sampleCorrMatrix (X : ℕ → Ω → EuclideanSpace ℝ n) (N : ℕ) (ω : Ω) :
     Matrix n n ℝ :=
   corrNormalize (sampleCovMatrix X N ω)
 
@@ -239,11 +239,11 @@ section MatrixEuclideanWishart
 variable {n : Type*}
 
 /-- Flatten an `n × n` real matrix into `EuclideanSpace ℝ (n × n)`. -/
-def matToVec (A : Matrix n n ℝ) : EuclideanSpace ℝ (n × n) :=
+@[expose] def matToVec (A : Matrix n n ℝ) : EuclideanSpace ℝ (n × n) :=
   toLp 2 fun p : n × n ↦ A p.1 p.2
 
 /-- Reshape a vector in `EuclideanSpace ℝ (n × n)` back into an `n × n` real matrix. -/
-def vecToMat (v : EuclideanSpace ℝ (n × n)) : Matrix n n ℝ :=
+@[expose] def vecToMat (v : EuclideanSpace ℝ (n × n)) : Matrix n n ℝ :=
   Matrix.of fun i j ↦ v (i, j)
 
 @[simp]
@@ -288,14 +288,14 @@ theorem norm_matToVec_eq_frobNorm [Fintype n] (A : Matrix n n ℝ) :
   simp only [Real.norm_eq_abs, sq_abs, matToVec_apply]
 
 /-- Continuous linear map flattening `Matrix n n ℝ` into `EuclideanSpace ℝ (n × n)`. -/
-def matToVecCLM [Fintype n] : Matrix n n ℝ →L[ℝ] EuclideanSpace ℝ (n × n) :=
+@[expose] def matToVecCLM [Fintype n] : Matrix n n ℝ →L[ℝ] EuclideanSpace ℝ (n × n) :=
   LinearMap.toContinuousLinearMap
     { toFun := matToVec
       map_add' := matToVec_add
       map_smul' := matToVec_smul }
 
 /-- Continuous linear map reshaping `EuclideanSpace ℝ (n × n)` into `Matrix n n ℝ`. -/
-def vecToMatCLM [Fintype n] : EuclideanSpace ℝ (n × n) →L[ℝ] Matrix n n ℝ :=
+@[expose] def vecToMatCLM [Fintype n] : EuclideanSpace ℝ (n × n) →L[ℝ] Matrix n n ℝ :=
   LinearMap.toContinuousLinearMap
     { toFun := vecToMat
       map_add' := vecToMat_add
@@ -309,7 +309,7 @@ theorem vecToMatCLM_apply [Fintype n] (v : EuclideanSpace ℝ (n × n)) :
     vecToMatCLM v = vecToMat v := rfl
 
 /-- Outer-product vector `matToVec (x xᵀ)` in `EuclideanSpace ℝ (n × n)`. -/
-def outerVec (x : EuclideanSpace ℝ n) : EuclideanSpace ℝ (n × n) :=
+@[expose] def outerVec (x : EuclideanSpace ℝ n) : EuclideanSpace ℝ (n × n) :=
   matToVec (Matrix.of fun i j ↦ x i * x j)
 
 @[simp]
@@ -318,7 +318,7 @@ theorem outerVec_apply (x : EuclideanSpace ℝ n) (p : n × n) :
 
 /-- Asymptotic Wishart covariance matrix $\Gamma(C)_{(i,j),(u,v)} = C_{iu} C_{jv} + C_{iv} C_{ju}$
 on `n × n`. -/
-def wishartCovMatrix (C : Matrix n n ℝ) : Matrix (n × n) (n × n) ℝ :=
+@[expose] def wishartCovMatrix (C : Matrix n n ℝ) : Matrix (n × n) (n × n) ℝ :=
   Matrix.of fun p q ↦ C p.1 q.1 * C p.2 q.2 + C p.1 q.2 * C p.2 q.1
 
 @[simp]
@@ -449,7 +449,7 @@ variable {n : Type*} [Fintype n] [DecidableEq n]
 /-- Differential
 $D\Phi(C)(H) = H - \frac{1}{2}(\mathrm{diag}(H) C + C \mathrm{diag}(H))$
 of correlation normalization at $C$. -/
-def corrNormalizeFDeriv (C H : Matrix n n ℝ) : Matrix n n ℝ :=
+@[expose] def corrNormalizeFDeriv (C H : Matrix n n ℝ) : Matrix n n ℝ :=
   H - (1 / 2 : ℝ) • (Matrix.diagonal (Matrix.diag H) * C + C * Matrix.diagonal (Matrix.diag H))
 
 @[simp]
@@ -461,7 +461,7 @@ theorem corrNormalizeFDeriv_apply (C H : Matrix n n ℝ) (i j : n) :
   ring
 
 /-- Linear map $H \mapsto D\Phi(C)(H)$ on `Matrix n n ℝ`. -/
-def corrNormalizeFDerivLin (C : Matrix n n ℝ) : Matrix n n ℝ →ₗ[ℝ] Matrix n n ℝ where
+@[expose] def corrNormalizeFDerivLin (C : Matrix n n ℝ) : Matrix n n ℝ →ₗ[ℝ] Matrix n n ℝ where
   toFun := corrNormalizeFDeriv C
   map_add' H₁ H₂ := by
     ext i j; simp only [corrNormalizeFDeriv_apply, Matrix.add_apply]; ring
@@ -471,7 +471,7 @@ def corrNormalizeFDerivLin (C : Matrix n n ℝ) : Matrix n n ℝ →ₗ[ℝ] Mat
 
 /-- Continuous linear map on `EuclideanSpace ℝ (n × n)` representing $D\Phi(C)$ in matrix
 coordinates. -/
-def corrNormalizeFDerivCLM (C : Matrix n n ℝ) :
+@[expose] def corrNormalizeFDerivCLM (C : Matrix n n ℝ) :
     EuclideanSpace ℝ (n × n) →L[ℝ] EuclideanSpace ℝ (n × n) :=
   matToVecCLM.comp ((LinearMap.toContinuousLinearMap (corrNormalizeFDerivLin C)).comp vecToMatCLM)
 
@@ -1057,5 +1057,386 @@ theorem tendstoInDistribution_sampleCorrMatrix_multivariateGaussian
   simpa only [g, vecToMat_matToVec, sampleCorrMatrix, hgC] using hdelta
 
 end SampleCorrelationCLT
+
+/-! ### 5. Almost-Sure Positive Definiteness of Gaussian Sample Covariance & Correlation Matrices -/
+
+section SamplePosDef
+
+private lemma multivariateGaussian_mem_affine_eq_zero
+    {n : Type*} [Fintype n] [DecidableEq n]
+    {C : Matrix n n ℝ} (hC : C.PosDef) (a : EuclideanSpace ℝ n)
+    {W : Submodule ℝ (EuclideanSpace ℝ n)} (hW : W ≠ ⊤) :
+    multivariateGaussian (0 : EuclideanSpace ℝ n) C {x | x - a ∈ W} = 0 := by
+  have hW_orth : Wᗮ ≠ ⊥ := by
+    intro hbot
+    apply hW
+    rw [← W.orthogonal_orthogonal, hbot, Submodule.bot_orthogonal_eq_top]
+  obtain ⟨u, hu_mem, hu_ne⟩ := Submodule.exists_mem_ne_zero_of_ne_bot hW_orth
+  have hsub : {x : EuclideanSpace ℝ n | x - a ∈ W} ⊆ {x | ⟪x, u⟫ = ⟪a, u⟫} := by
+    intro x hx
+    have h0 : ⟪x - a, u⟫ = 0 := (Submodule.mem_orthogonal W u).mp hu_mem (x - a) hx
+    rw [inner_sub_left, sub_eq_zero] at h0
+    exact h0
+  have hu_vec_ne : u.ofLp ≠ 0 := fun h ↦ hu_ne (by ext i; exact congrFun h i)
+  have hv_pos : 0 < u.ofLp ⬝ᵥ C *ᵥ u.ofLp := hC.dotProduct_mulVec_pos hu_vec_ne
+  let v : ℝ≥0 := ⟨u.ofLp ⬝ᵥ C *ᵥ u.ofLp, hv_pos.le⟩
+  have hv_ne : v ≠ 0 := by
+    intro hv0
+    have : (v : ℝ) = 0 := congrArg NNReal.toReal hv0
+    exact hv_pos.ne' this
+  have hmap : (multivariateGaussian (0 : EuclideanSpace ℝ n) C).map (fun x ↦ ⟪x, u⟫) =
+      gaussianReal 0 v := by
+    refine Measure.ext_of_charFun (funext fun t ↦ ?_)
+    have hcont : Continuous (fun x : EuclideanSpace ℝ n ↦ ⟪x, u⟫) :=
+      continuous_id.inner continuous_const
+    have hcf_lhs : charFun ((multivariateGaussian (0 : EuclideanSpace ℝ n) C).map
+        (fun x ↦ ⟪x, u⟫)) t =
+        charFun (multivariateGaussian (0 : EuclideanSpace ℝ n) C) (t • u) := by
+      rw [charFun_apply_real, integral_map hcont.measurable.aemeasurable (by fun_prop),
+        charFun_apply]
+      congr 1
+      ext x
+      simp [real_inner_smul_right, mul_comm]
+    rw [hcf_lhs, charFun_multivariateGaussian hC.posSemidef, charFun_gaussianReal]
+    have hquad : (t • u).ofLp ⬝ᵥ C *ᵥ (t • u).ofLp = t ^ 2 * (u.ofLp ⬝ᵥ C *ᵥ u.ofLp) := by
+      simp only [WithLp.ofLp_smul, mulVec_smul, smul_dotProduct, dotProduct_smul, smul_eq_mul]
+      ring
+    simp only [inner_zero_right, Complex.ofReal_zero, zero_mul]
+    rw [hquad]
+    congr 1
+    have hco : ((v : ℝ) : ℂ) = ↑(u.ofLp ⬝ᵥ C *ᵥ u.ofLp) := rfl
+    rw [hco]
+    push_cast
+    ring
+  have hnull_sing : (gaussianReal 0 v) {⟪a, u⟫} = 0 := by
+    have := nullSingletonClass_gaussianReal (μ := 0) hv_ne
+    exact measure_singleton _
+  have hmeas_inner : Measurable (fun x : EuclideanSpace ℝ n ↦ ⟪x, u⟫) :=
+    (continuous_id.inner continuous_const).measurable
+  have hnull_eq : multivariateGaussian (0 : EuclideanSpace ℝ n) C {x | ⟪x, u⟫ = ⟪a, u⟫} = 0 := by
+    have hpre : {x : EuclideanSpace ℝ n | ⟪x, u⟫ = ⟪a, u⟫} =
+        (fun x ↦ ⟪x, u⟫) ⁻¹' {⟪a, u⟫} := rfl
+    rw [hpre, ← Measure.map_apply hmeas_inner (measurableSet_singleton _), hmap, hnull_sing]
+  exact measure_mono_null hsub hnull_eq
+
+private noncomputable def gramMatrix {n : Type*} [Fintype n] (k : ℕ)
+    (w : Fin k → EuclideanSpace ℝ n) : Matrix (Fin k) (Fin k) ℝ :=
+  Matrix.of fun i j ↦ ⟪w i, w j⟫
+
+private lemma continuous_gramDet {n : Type*} [Fintype n] (k : ℕ) :
+    Continuous (fun w : Fin k → EuclideanSpace ℝ n ↦ (gramMatrix k w).det) := by
+  refine Continuous.matrix_det (continuous_matrix fun i j ↦ ?_)
+  exact Continuous.inner (f := fun w : Fin k → EuclideanSpace ℝ n ↦ w i)
+    (continuous_apply i) (continuous_apply j)
+
+private lemma linearIndependent_of_gramDet_ne_zero {n : Type*} [Fintype n] {k : ℕ}
+    {w : Fin k → EuclideanSpace ℝ n} (hdet : (gramMatrix k w).det ≠ 0) :
+    LinearIndependent ℝ w := by
+  rw [Fintype.linearIndependent_iff]
+  intro c hc
+  by_contra hc_ne
+  have hmul : gramMatrix k w *ᵥ c = 0 := by
+    ext i
+    simp only [gramMatrix, Matrix.mulVec, dotProduct, Matrix.of_apply, Pi.zero_apply]
+    have h0 : ⟪w i, ∑ j : Fin k, c j • w j⟫ = 0 := by rw [hc, inner_zero_right]
+    simpa only [inner_sum, real_inner_smul_right, mul_comm] using h0
+  push Not at hc_ne
+  obtain ⟨j, hj⟩ := hc_ne
+  exact hdet (Matrix.det_eq_zero_of_mulVec_eq_zero_of_mem_nonZeroDivisors hmul
+    (mem_nonZeroDivisors_of_ne_zero hj))
+
+private lemma gramDet_ne_zero_of_linearIndependent {n : Type*} [Fintype n] {k : ℕ}
+    {w : Fin k → EuclideanSpace ℝ n} (hw : LinearIndependent ℝ w) :
+    (gramMatrix k w).det ≠ 0 := by
+  intro hdet
+  obtain ⟨c, hc_ne, hmul⟩ := Matrix.exists_mulVec_eq_zero_iff.mpr hdet
+  have hnorm : ‖∑ i : Fin k, c i • w i‖ ^ 2 = 0 := by
+    rw [← real_inner_self_eq_norm_sq]
+    simp only [sum_inner, inner_sum, real_inner_smul_left, real_inner_smul_right]
+    have hcalc : (∑ x : Fin k, ∑ x_1 : Fin k, c x * (c x_1 * ⟪w x_1, w x⟫)) =
+        ∑ i : Fin k, c i * (gramMatrix k w *ᵥ c) i := by
+      refine Finset.sum_congr rfl fun i _ ↦ ?_
+      simp only [gramMatrix, Matrix.mulVec, dotProduct, Matrix.of_apply, Finset.mul_sum]
+      refine Finset.sum_congr rfl fun j _ ↦ ?_
+      rw [real_inner_comm]
+      ring
+    calc
+      ∑ x : Fin k, ∑ x_1 : Fin k, c x * (c x_1 * ⟪w x_1, w x⟫)
+          = ∑ i : Fin k, c i * (gramMatrix k w *ᵥ c) i := hcalc
+      _ = 0 := by simp [hmul]
+  have hsum0 : ∑ i : Fin k, c i • w i = 0 := norm_eq_zero.mp (sq_eq_zero_iff.mp hnorm)
+  exact hc_ne (funext ((Fintype.linearIndependent_iff.mp hw) c hsum0))
+
+private lemma mem_span_of_gramDet_snoc_eq_zero {n : Type*} [Fintype n] {k : ℕ}
+    {w : Fin k → EuclideanSpace ℝ n} {v : EuclideanSpace ℝ n}
+    (hw : (gramMatrix k w).det ≠ 0)
+    (hsnoc : (gramMatrix (k + 1)
+      (Fin.snoc (α := fun _ ↦ EuclideanSpace ℝ n) w v)).det = 0) :
+    v ∈ Submodule.span ℝ (Set.range w) := by
+  have hli := linearIndependent_of_gramDet_ne_zero hw
+  have hnot : ¬LinearIndependent ℝ (Fin.snoc (α := fun _ ↦ EuclideanSpace ℝ n) w v) :=
+    fun h ↦ absurd hsnoc (gramDet_ne_zero_of_linearIndependent h)
+  rw [Fintype.linearIndependent_iff] at hnot
+  push Not at hnot
+  obtain ⟨c, hc_sum, hc_ne⟩ := hnot
+  have hlast_ne : c (Fin.last k) ≠ 0 := by
+    intro h0
+    have hsub : ∑ i : Fin k, c i.castSucc • w i = 0 := by
+      have := Fin.sum_univ_castSucc
+        (fun i : Fin (k + 1) ↦ c i • Fin.snoc (α := fun _ ↦ EuclideanSpace ℝ n) w v i)
+      simp only [Fin.snoc_castSucc, Fin.snoc_last, h0, zero_smul, add_zero] at this
+      exact this.symm.trans hc_sum
+    have hc_sub : ∀ i : Fin k, c i.castSucc = 0 := (Fintype.linearIndependent_iff.mp hli) _ hsub
+    obtain ⟨i, hi⟩ := hc_ne
+    exact hi (Fin.lastCases h0 hc_sub i)
+  have hv_eq : v = ∑ i : Fin k, (-(c i.castSucc) / c (Fin.last k)) • w i := by
+    have hsplit : (∑ i : Fin k, c i.castSucc • w i) + c (Fin.last k) • v = 0 := by
+      have := Fin.sum_univ_castSucc
+        (fun i : Fin (k + 1) ↦ c i • Fin.snoc (α := fun _ ↦ EuclideanSpace ℝ n) w v i)
+      simp only [Fin.snoc_castSucc, Fin.snoc_last] at this
+      exact this.symm.trans hc_sum
+    have hcv : c (Fin.last k) • v = -(∑ i : Fin k, c i.castSucc • w i) :=
+      eq_neg_of_add_eq_zero_right hsplit
+    calc
+      v = (c (Fin.last k))⁻¹ • (c (Fin.last k) • v) := by
+          rw [smul_smul, inv_mul_cancel₀ hlast_ne, one_smul]
+      _ = (c (Fin.last k))⁻¹ • (-(∑ i : Fin k, c i.castSucc • w i)) := by rw [hcv]
+      _ = ∑ i : Fin k, (-(c i.castSucc) / c (Fin.last k)) • w i := by
+          rw [smul_neg, Finset.smul_sum, ← Finset.sum_neg_distrib]
+          refine Finset.sum_congr rfl fun i _ ↦ ?_
+          rw [smul_smul, ← neg_smul]
+          congr 1
+          ring
+  rw [hv_eq]
+  exact Submodule.sum_mem _ fun i _ ↦ Submodule.smul_mem _ _ (Submodule.subset_span ⟨i, rfl⟩)
+
+private lemma ae_gramDet_diffTuple_ne_zero
+    {n Ω : Type*} [Fintype n] [DecidableEq n] [MeasurableSpace Ω] {P : Measure Ω}
+    [IsProbabilityMeasure P]
+    {C : Matrix n n ℝ} (hC : C.PosDef) {X : ℕ → Ω → EuclideanSpace ℝ n}
+    (hindep : iIndepFun X P) (hident : ∀ k, HasLaw (X k) (multivariateGaussian 0 C) P)
+    (k : ℕ) (hk : k ≤ Fintype.card n) :
+    ∀ᵐ ω ∂P, (gramMatrix k (fun j : Fin k ↦ X (j.1 + 1) ω - X 0 ω)).det ≠ 0 := by
+  induction k with
+  | zero =>
+    refine .of_forall fun ω ↦ ?_
+    simp [gramMatrix]
+  | succ k ih =>
+    have hk_le : k ≤ Fintype.card n := Nat.le_of_succ_le hk
+    have hk_lt : k < Fintype.card n := hk
+    have ih' := ih hk_le
+    let Y : Ω → (Fin (k + 1) → EuclideanSpace ℝ n) := fun ω j ↦ X j.1 ω
+    have hX_meas (m : ℕ) : AEMeasurable (X m) P := (hident m).aemeasurable
+    have hY_meas : AEMeasurable Y P := aemeasurable_pi_iff.mpr fun j ↦ hX_meas j.1
+    have hXY_indep : IndepFun (X (k + 1)) Y P := by
+      have hind := hindep.indepFun_finset₀ {k + 1} (Finset.range (k + 1))
+        (Finset.disjoint_singleton_left.mpr Finset.notMem_range_self) hX_meas
+      let f₁ : (({k + 1} : Finset ℕ) → EuclideanSpace ℝ n) → EuclideanSpace ℝ n :=
+        fun g ↦ g ⟨k + 1, Finset.mem_singleton_self _⟩
+      let f₂ : ((Finset.range (k + 1) : Finset ℕ) → EuclideanSpace ℝ n) →
+          (Fin (k + 1) → EuclideanSpace ℝ n) :=
+        fun g j ↦ g ⟨j.1, Finset.mem_range.mpr j.2⟩
+      have hf₁ : Measurable f₁ := measurable_pi_apply _
+      have hf₂ : Measurable f₂ := measurable_pi_iff.mpr fun j ↦ measurable_pi_apply _
+      exact hind.comp hf₁ hf₂
+    let wFun : (Fin (k + 1) → EuclideanSpace ℝ n) → Fin k → EuclideanSpace ℝ n :=
+      fun y j ↦ y ⟨j.1 + 1, by omega⟩ - y 0
+    let E : Set (EuclideanSpace ℝ n × (Fin (k + 1) → EuclideanSpace ℝ n)) :=
+      {q | (gramMatrix k (wFun q.2)).det ≠ 0 ∧
+        (gramMatrix (k + 1)
+          (Fin.snoc (α := fun _ ↦ EuclideanSpace ℝ n) (wFun q.2) (q.1 - q.2 0))).det = 0}
+    have hw_cont : Continuous wFun :=
+      continuous_pi fun j ↦ (continuous_apply _).sub (continuous_apply _)
+    have hsnoc_cont : Continuous (fun q : EuclideanSpace ℝ n × (Fin (k + 1) → EuclideanSpace ℝ n) ↦
+        Fin.snoc (α := fun _ ↦ EuclideanSpace ℝ n) (wFun q.2) (q.1 - q.2 0)) := by
+      refine continuous_pi fun i ↦ ?_
+      refine Fin.lastCases ?_ (fun j ↦ ?_) i
+      · simp only [Fin.snoc_last]
+        exact continuous_fst.sub ((continuous_apply 0).comp continuous_snd)
+      · simp only [Fin.snoc_castSucc]
+        exact (continuous_apply j).comp (hw_cont.comp continuous_snd)
+    have hE_meas : MeasurableSet E := by
+      have h1 : IsOpen {q : EuclideanSpace ℝ n × (Fin (k + 1) → EuclideanSpace ℝ n) |
+          (gramMatrix k (wFun q.2)).det ≠ 0} :=
+        isOpen_ne.preimage ((continuous_gramDet k).comp (hw_cont.comp continuous_snd))
+      have h2 : IsClosed {q : EuclideanSpace ℝ n × (Fin (k + 1) → EuclideanSpace ℝ n) |
+          (gramMatrix (k + 1)
+            (Fin.snoc (α := fun _ ↦ EuclideanSpace ℝ n) (wFun q.2) (q.1 - q.2 0))).det = 0} :=
+        isClosed_singleton.preimage ((continuous_gramDet (k + 1)).comp hsnoc_cont)
+      exact h1.measurableSet.inter h2.measurableSet
+    have hprod_law : P.map (fun ω ↦ (X (k + 1) ω, Y ω)) =
+        (multivariateGaussian (0 : EuclideanSpace ℝ n) C).prod (P.map Y) := by
+      rw [hXY_indep.map_prod_eq_prod_map_map (hX_meas (k + 1)) hY_meas, (hident (k + 1)).map_eq]
+    have hE_null : P {ω | (X (k + 1) ω, Y ω) ∈ E} = 0 := by
+      have hpre : {ω | (X (k + 1) ω, Y ω) ∈ E} = (fun ω ↦ (X (k + 1) ω, Y ω)) ⁻¹' E := rfl
+      rw [hpre, ← Measure.map_apply_of_aemeasurable ((hX_meas (k + 1)).prodMk hY_meas) hE_meas,
+        hprod_law, Measure.prod_apply_symm hE_meas]
+      have hzero (y : Fin (k + 1) → EuclideanSpace ℝ n) :
+          (multivariateGaussian (0 : EuclideanSpace ℝ n) C) ((fun x ↦ (x, y)) ⁻¹' E) = 0 := by
+        by_cases hw0 : (gramMatrix k (wFun y)).det = 0
+        · have hempty : (fun x ↦ (x, y)) ⁻¹' E = ∅ := by
+            ext x
+            simp [E, hw0]
+          rw [hempty, measure_empty]
+        · let W : Submodule ℝ (EuclideanSpace ℝ n) := Submodule.span ℝ (Set.range (wFun y))
+          have hW_ne_top : W ≠ ⊤ := by
+            intro htop
+            have hfin : Module.finrank ℝ W ≤ k := calc
+              Module.finrank ℝ W ≤ (Set.range (wFun y)).toFinset.card := finrank_span_le_card _
+              _ = (Finset.image (wFun y) Finset.univ).card := by rw [Set.toFinset_range]
+              _ ≤ Finset.univ.card := Finset.card_image_le
+              _ = k := Fintype.card_fin k
+            have htop_fin : Module.finrank ℝ W = Fintype.card n := by
+              rw [htop, finrank_top, finrank_euclideanSpace]
+            omega
+          have hsub : (fun x ↦ (x, y)) ⁻¹' E ⊆ {x | x - y 0 ∈ W} := by
+            intro x hx
+            exact mem_span_of_gramDet_snoc_eq_zero hx.1 hx.2
+          exact measure_mono_null hsub (multivariateGaussian_mem_affine_eq_zero hC (y 0) hW_ne_top)
+      simp_rw [hzero]
+      simp
+    have hE_ae : ∀ᵐ ω ∂P, (X (k + 1) ω, Y ω) ∉ E := ae_iff.mpr (by simpa using hE_null)
+    filter_upwards [ih', hE_ae] with ω hdet_k hnotE
+    have hsnoc_eq : Fin.snoc (α := fun _ ↦ EuclideanSpace ℝ n) (wFun (Y ω))
+        (X (k + 1) ω - (Y ω) 0) =
+        fun j : Fin (k + 1) ↦ X (j.1 + 1) ω - X 0 ω := by
+      ext j i
+      refine Fin.lastCases ?_ (fun j' ↦ ?_) j
+      · simp [Y]
+      · simp [wFun, Y]
+    intro hzero
+    apply hnotE
+    refine ⟨by simpa [wFun, Y] using hdet_k, ?_⟩
+    simpa [hsnoc_eq] using hzero
+
+/-- **Almost-sure positive definiteness of the Gaussian sample covariance matrix**:
+for i.i.d. observations `X_k ~ N(0, C)` with `C ≻ 0` and sample size `N > p = Fintype.card n`,
+`sampleCovMatrix X N ω` is positive definite almost surely. -/
+theorem ae_posDef_sampleCovMatrix
+    {n Ω : Type*} [Fintype n] [DecidableEq n] [MeasurableSpace Ω] {P : Measure Ω}
+    [IsProbabilityMeasure P]
+    {C : Matrix n n ℝ} (hC : C.PosDef) {X : ℕ → Ω → EuclideanSpace ℝ n}
+    (hindep : iIndepFun X P) (hident : ∀ k, HasLaw (X k) (multivariateGaussian 0 C) P)
+    {N : ℕ} (hN : Fintype.card n < N) :
+    ∀ᵐ ω ∂P, (sampleCovMatrix X N ω).PosDef := by
+  have hae := ae_gramDet_diffTuple_ne_zero hC hindep hident (Fintype.card n) le_rfl
+  filter_upwards [hae] with ω hdet
+  have hli := linearIndependent_of_gramDet_ne_zero hdet
+  have hspan_top : Submodule.span ℝ
+      (Set.range fun j : Fin (Fintype.card n) ↦ X (j.1 + 1) ω - X 0 ω) = ⊤ := by
+    apply Submodule.eq_top_of_finrank_eq
+    rw [finrank_span_eq_card hli, Fintype.card_fin, finrank_euclideanSpace]
+  have hsymm : (sampleCovMatrix X N ω).IsHermitian := by
+    rw [Matrix.IsHermitian, conjTranspose_eq_transpose_of_trivial]
+    ext i j
+    simp only [Matrix.transpose_apply, sampleCovMatrix_apply]
+    congr 1
+    refine Finset.sum_congr rfl fun k _ ↦ mul_comm _ _
+  refine ⟨hsymm, fun v hv ↦ ?_⟩
+  have hv_fun : (v : n → ℝ) ≠ 0 := fun h ↦ hv (Finsupp.ext (congrFun h))
+  have hN_pos : 0 < (N : ℝ) := Nat.cast_pos.mpr (by omega)
+  have hsum_fintype : (v.sum fun i xi ↦ v.sum fun j xj ↦
+      star xi * sampleCovMatrix X N ω i j * xj) =
+      ∑ i : n, ∑ j : n, star (v i) * sampleCovMatrix X N ω i j * v j := by
+    rw [Finsupp.sum_fintype _ _ (fun _ ↦ by simp)]
+    refine Finset.sum_congr rfl fun i _ ↦ ?_
+    exact Finsupp.sum_fintype _ _ (fun _ ↦ by simp)
+  have hquad_finsupp : (v.sum fun i xi ↦ v.sum fun j xj ↦
+      star xi * sampleCovMatrix X N ω i j * xj) =
+      (N : ℝ)⁻¹ * ∑ k ∈ Finset.range N,
+        ⟪X k ω - sampleMean X N ω, WithLp.toLp 2 (v : n → ℝ)⟫ ^ 2 := by
+    rw [hsum_fintype]
+    have hinner_eq : ∀ k ∈ Finset.range N,
+        ⟪X k ω - sampleMean X N ω, WithLp.toLp 2 (v : n → ℝ)⟫ ^ 2 =
+        ∑ i : n, ∑ j : n, v i * ((X k ω i - sampleMean X N ω i) *
+          (X k ω j - sampleMean X N ω j)) * v j := fun k _ ↦ by
+      have hi : ⟪X k ω - sampleMean X N ω, WithLp.toLp 2 (v : n → ℝ)⟫ =
+          ∑ i : n, (X k ω i - sampleMean X N ω i) * v i := by
+        simp only [PiLp.inner_apply, PiLp.sub_apply, RCLike.inner_apply, conj_trivial]
+        refine Finset.sum_congr rfl fun i _ ↦ mul_comm _ _
+      rw [hi, sq, Finset.sum_mul]
+      refine Finset.sum_congr rfl fun i _ ↦ ?_
+      rw [Finset.mul_sum]
+      refine Finset.sum_congr rfl fun j _ ↦ by ring
+    rw [Finset.sum_congr rfl hinner_eq]
+    simp_rw [Finset.mul_sum]
+    rw [Finset.sum_comm (s := Finset.range N) (t := Finset.univ)]
+    refine Finset.sum_congr rfl fun i _ ↦ ?_
+    rw [Finset.sum_comm (s := Finset.range N) (t := Finset.univ)]
+    refine Finset.sum_congr rfl fun j _ ↦ ?_
+    simp only [star_trivial, sampleCovMatrix_apply, Finset.mul_sum, Finset.sum_mul]
+    refine Finset.sum_congr rfl fun k _ ↦ by ring
+  rw [hquad_finsupp]
+  have hsum_nn : 0 ≤ ∑ k ∈ Finset.range N,
+      ⟪X k ω - sampleMean X N ω, WithLp.toLp 2 (v : n → ℝ)⟫ ^ 2 :=
+    Finset.sum_nonneg fun k _ ↦ sq_nonneg _
+  refine lt_of_le_of_ne (mul_nonneg (inv_nonneg.mpr hN_pos.le) hsum_nn) (fun h0 ↦ ?_)
+  have hsum_zero : ∑ k ∈ Finset.range N,
+      ⟪X k ω - sampleMean X N ω, WithLp.toLp 2 (v : n → ℝ)⟫ ^ 2 = 0 :=
+    (mul_eq_zero.mp h0.symm).resolve_left (inv_ne_zero hN_pos.ne')
+  have hterm_zero : ∀ k ∈ Finset.range N,
+      ⟪X k ω - sampleMean X N ω, WithLp.toLp 2 (v : n → ℝ)⟫ = 0 := fun k hk ↦
+    sq_eq_zero_iff.mp ((Finset.sum_eq_zero_iff_of_nonneg fun j _ ↦ sq_nonneg _).mp hsum_zero k hk)
+  have horth : ∀ j : Fin (Fintype.card n),
+      ⟪X (j.1 + 1) ω - X 0 ω, WithLp.toLp 2 (v : n → ℝ)⟫ = 0 := fun j ↦ by
+    have hdiff : X (j.1 + 1) ω - X 0 ω =
+        (X (j.1 + 1) ω - sampleMean X N ω) - (X 0 ω - sampleMean X N ω) := by abel
+    rw [hdiff, inner_sub_left,
+      hterm_zero (j.1 + 1) (Finset.mem_range.mpr (by omega)),
+      hterm_zero 0 (Finset.mem_range.mpr (by omega)), sub_zero]
+  have hv_mem : WithLp.toLp 2 (v : n → ℝ) ∈
+      (Submodule.span ℝ (Set.range fun j : Fin (Fintype.card n) ↦ X (j.1 + 1) ω - X 0 ω))ᗮ := by
+    rw [Submodule.mem_orthogonal]
+    intro z hz
+    induction hz using Submodule.span_induction with
+    | mem _ h =>
+      obtain ⟨j, rfl⟩ := h
+      exact horth j
+    | zero => simp
+    | add _ _ _ _ hx hy => rw [inner_add_left, hx, hy, add_zero]
+    | smul c _ _ hx => rw [inner_smul_left, hx, mul_zero]
+  rw [hspan_top, Submodule.top_orthogonal_eq_bot, Submodule.mem_bot] at hv_mem
+  apply hv_fun
+  ext i
+  exact congrArg (fun x : EuclideanSpace ℝ n ↦ x i) hv_mem
+
+/-- **Almost-sure positive definiteness of the Gaussian sample correlation matrix**:
+for i.i.d. observations `X_k ~ N(0, C)` with `C ≻ 0` and sample size `N > p = Fintype.card n`,
+`sampleCorrMatrix X N ω` is symmetric positive definite with unit diagonal almost surely. -/
+theorem ae_posDef_sampleCorrMatrix
+    {n Ω : Type*} [Fintype n] [DecidableEq n] [MeasurableSpace Ω] {P : Measure Ω}
+    [IsProbabilityMeasure P]
+    {C : Matrix n n ℝ} (hC : C.PosDef) {X : ℕ → Ω → EuclideanSpace ℝ n}
+    (hindep : iIndepFun X P) (hident : ∀ k, HasLaw (X k) (multivariateGaussian 0 C) P)
+    {N : ℕ} (hN : Fintype.card n < N) :
+    ∀ᵐ ω ∂P, (sampleCorrMatrix X N ω).PosDef ∧
+      ∀ i : n, sampleCorrMatrix X N ω i i = 1 := by
+  filter_upwards [ae_posDef_sampleCovMatrix hC hindep hident hN] with ω hcov
+  refine ⟨corrNormalize_posDef hcov, fun i ↦ ?_⟩
+  refine corrNormalize_diag_eq_one (fun j ↦ ?_) i
+  have hpos := hcov.2 (x := Finsupp.single j (1 : ℝ)) (Finsupp.single_ne_zero.mpr one_ne_zero)
+  simpa [Finsupp.sum_single_index] using hpos
+
+/-- For a `2 × 2` positive-definite correlation matrix `R`, its off-diagonal entry `R 0 1` lies
+in `(-1, 1)` and `Matrix.PosDefCorrMatrix.bivariate (R 0 1)` equals `R`. -/
+lemma posDefCorrMatrix_bivariate_eq_of_posDef
+    {R : Matrix (Fin 2) (Fin 2) ℝ} (hR : R.PosDef)
+    (hdiag0 : R 0 0 = 1) (hdiag1 : R 1 1 = 1) :
+    ∃ h : R 0 1 ∈ Set.Ioo (-1 : ℝ) 1,
+      (Matrix.PosDefCorrMatrix.bivariate (R 0 1) h : Matrix (Fin 2) (Fin 2) ℝ) = R := by
+  have hsym : R 1 0 = R 0 1 := by
+    have h01 := hR.isHermitian.apply 1 0
+    simpa using h01.symm
+  have hdet_pos : 0 < R.det := hR.det_pos
+  rw [Matrix.det_fin_two, hdiag0, hdiag1, hsym] at hdet_pos
+  have hsq : R 0 1 ^ 2 < 1 := by nlinarith
+  have hmem : R 0 1 ∈ Set.Ioo (-1 : ℝ) 1 := by
+    rw [Set.mem_Ioo]
+    exact ⟨by nlinarith, by nlinarith⟩
+  refine ⟨hmem, ?_⟩
+  ext i j
+  fin_cases i <;> fin_cases j <;> simp [Matrix.PosDefCorrMatrix.bivariate, hdiag0, hdiag1, hsym]
+
+end SamplePosDef
 
 end Papers.arxiv_2608_27209

@@ -17,7 +17,6 @@ import Mathlib.Analysis.Complex.ExponentialBounds
 import Mathlib.Data.Nat.Choose.Sum
 import Mathlib.Data.Nat.Factorial.Basic
 import Mathlib.RingTheory.Polynomial.UniqueFactorization
-import Papers.arxiv_2609_18452.NearCentralDefs
 
 /-!
 # Sharp Uniform Lower Bound for $S_\sigma$ and Repaired Proposition 3.1 (All $\kappa \ge 0$)
@@ -207,7 +206,7 @@ theorem galSumSigma_galResonatorSet_eq_prod (N : ℕ) (c γ σ : ℝ) :
       hfk.1 hfk.2.1 hfk.2.2 hgk.1 hgk.2.1 hgk.2.2 σ]
     exact Finset.prod_congr rfl fun P hP ↦ by
       rw [dvd_prod_galBlock_iff' hf k.2 hP, dvd_prod_galBlock_iff' hg k.2 hP]
-  rw [galSumSigma_def, galResonatorSet, Finset.sum_image (prod_galBlock_injOn' N c γ)]
+  rw [galSumSigma_def, galResonatorSet_eq_image, Finset.sum_image (prod_galBlock_injOn' N c γ)]
   have hlhs : ∑ f ∈ s.pi (galBlockSet F N c), ∑ B ∈ (s.pi (galBlockSet F N c)).image Φ, w (Φ f) B =
       ∑ f ∈ s.pi (galBlockSet F N c), ∑ g ∈ s.pi (galBlockSet F N c),
         ∏ k ∈ s.attach, w (f k.1 k.2) (g k.1 k.2) := Finset.sum_congr rfl fun f hf ↦ by
@@ -417,7 +416,7 @@ private lemma galSumSigma_galBlockSet_lower {N k j : ℕ} {c σ : ℝ}
     exact Nat.mul_le_mul_right _ (Nat.mul_le_mul_left _
       (Nat.choose_le_choose j (by omega : P - J ≤ P - (J - j))))
   rw [show galSumSigma σ (galBlockSet F N c k) = ∑ p ∈ F_J ×ˢ F_J, K p by
-    rw [galSumSigma_def, galBlockSet, Finset.sum_image hprod_inj, Finset.sum_product]
+    rw [galSumSigma_def, galBlockSet_eq_image, Finset.sum_image hprod_inj, Finset.sum_product]
     exact Finset.sum_congr rfl fun _ _ ↦ Finset.sum_image hprod_inj]
   calc (P.choose (J - j) : ℝ) * (((P - J).choose j : ℝ) ^ 2) *
         ((((Nat.card F : ℝ) ^ m) ^ (2 * σ))⁻¹ ^ j)
@@ -580,8 +579,7 @@ private lemma block_deg_and_density {F : Type*} [Field F] [Finite F] {N k K : �
         (Nat.card F : ℝ) ^ m := by
       rw [← Real.rpow_add (by linarith), show (m : ℝ) / 2 + (m : ℝ) / 2 = (m : ℝ) by ring,
         Real.rpow_natCast]
-    rw [galBlockPrimes, Polynomial.card_monicIrreduciblesFinset,
-      le_div_iff₀ (pow_pos (by linarith) m)]
+    rw [card_galBlockPrimes, le_div_iff₀ (pow_pos (by linarith) m)]
     have hrew : (Nat.card F : ℝ) ^ m / (m : ℝ) * (1 - 2 / (Nat.card F : ℝ) ^ ((m : ℝ) / 2)) =
         (Nat.card F : ℝ) ^ m / (m : ℝ) - 2 * (Nat.card F : ℝ) ^ ((m : ℝ) / 2) / (m : ℝ) := by
       field_simp [hm_pos.ne', (Real.rpow_pos_of_pos (by linarith : (0 : ℝ) < Nat.card F) _).ne']
@@ -616,7 +614,7 @@ private lemma galBlockPrimes_card_lower' {F : Type*} [Field F] [Finite F] {N k K
     linarith [show (2 / Real.log (Nat.card F) + 2) * L₂ =
       2 * L₂ / Real.log (Nat.card F) + 2 * L₂ by ring]
   have hM_low : (Nat.card F : ℝ) ^ m / (2 * (m : ℝ)) ≤ ((galBlockPrimes F N k).card : ℝ) := by
-    rw [galBlockPrimes, Polynomial.card_monicIrreduciblesFinset, div_le_iff₀ (by positivity)]
+    rw [card_galBlockPrimes, div_le_iff₀ (by positivity)]
     have : (Nat.card F : ℝ) ^ m ≤ 2 * (m : ℝ) * (Polynomial.monicIrreducibleCount F m : ℝ) := by
       exact_mod_cast Polynomial.natCard_pow_le_two_mul_monicIrreducibleCount F (by omega)
     linarith

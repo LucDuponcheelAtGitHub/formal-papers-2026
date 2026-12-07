@@ -1,5 +1,7 @@
 # Supercritical Tradeoff Between Size and Depth for Resolution over Parities
 
+> This formalization is of the published version of the paper (DOI `10.4230/LIPIcs.ITCS.2026.81`) — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then, e.g. in a subsequent revision or extended publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of `lipics-itcs-2026-81` (*Supercritical Tradeoff Between Size and Depth for Resolution over Parities* by Dmitry Itsykson and Alexander Knop, ITCS 2026), proved **under standard Lean axioms** (`propext`, `Classical.choice`, `Quot.sound`) inside `namespace Papers.lipics_itcs_2026_81`.
 
 ## Source & Attribution
@@ -14,7 +16,7 @@ Lean 4 formalization of `lipics-itcs-2026-81` (*Supercritical Tradeoff Between S
 
 ## Formalized Results
 
-All modules live under [`Papers/lipics_itcs_2026_81.lean`](Papers/lipics_itcs_2026_81/):
+All modules live under [`Papers/lipics_itcs_2026_81/`](Papers/lipics_itcs_2026_81/):
 
 - [`ResXor.lean`](Papers/lipics_itcs_2026_81/ResXor.lean): DAG Resolution proofs (`ResProof`) bridged to `Cslib.Logic.PL.CNF.IsProof` (`CslibFrontier.Logics.Propositional.Resolution.Proof`), $\mathbb{F}_2$-linear forms and linear clauses, DAG `Res(⊕)` refutations (`ResXorProof`), Remark 5 embedding (`ResProof.toResXor_isRefutation`, `ResProof.toResXor_depth`), and `DepthResXorRefutable`.
 - [`LiftedCNF.lean`](Papers/lipics_itcs_2026_81/LiftedCNF.lean): Lifted CNFs `cnfLift` (`allBoolTuples`, `clauseLift`, `cnfLift`, `liftAssign`) and Lemma 6 (`lemma6_lifted_resolution`).
@@ -52,4 +54,3 @@ All modules live under [`Papers/lipics_itcs_2026_81.lean`](Papers/lipics_itcs_20
 3. **Game distance formulation in Claim 26 / Theorem 25 (`Tradeoff.lean`)**: In `claim26_clause_count`, the distance condition for $S_{t-r}(C_0)$ is relaxed from the paper's $\Delta(\rho_0, \rho) \le t - r$ to $\Delta(\rho_0, \rho) \le t$. This matches `theorem24_random_walk_nat`, which when run for $t - r$ steps establishes `gameDistance ≤ t - assignCard ρ₀ ≤ t`, whereas `proposition23_part2` takes `gameDistance ≤ h - w` as a hypothesis to conclude `IsWinningFrom`.
 4. **General width-tradeoff lifting size factor `2^{6 K c₀}` (`Tradeoff.lean`)**: Because each base clause in `ψ.map List.dedup` has at most `c₀` distinct literals, lifting by `⊕_K` produces clauses of length `≤ c₀ * K`, and lifting again by `maj5` produces `(5 K c₀)`-clauses of total formula count `≤ ψ.length * 2^{6 K c₀}` while preserving Resolution size/width upper bounds `(S, u)` up to `(S * 2^{6(u+1)K + 7}, 5(u+1)K + 5)` (`theorem29_general_width_tradeoff`).
 5. **Atserias–Dalmau width side condition in Remark 16 (`Games.lean`)**: In the forward direction `remark16_adversary_of_not_refutableInWidth`, we include the standard Atserias–Dalmau side condition `hclause : ∀ c ∈ φ, c.width ≠ w`. Without this hypothesis, a formula containing a clause of exact width `w` (for example `φ = [[x], [¬x]]` at `w = 1`) has no width-`w` refutation in the strict sense of never exceeding width `w` while also admitting no proper adversary set of size `≤ w`.
-6. **Remark 17 Delayer move order (`Games.lean`)**: In `remark17_tree_size_ge_of_delayer_advantage` (unused downstream), the auxiliary predicate `DelayerNetAdvantage` currently requires Delayer to choose between starring and paying before seeing Prover's queried variable `x`, which is a slightly stronger hypothesis than the per-query choice in Section 3 / Remark 17 of the paper.

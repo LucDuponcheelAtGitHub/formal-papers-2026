@@ -18,6 +18,7 @@ import CslibFrontier.Computability.Machines.Turing.MultiTape.Complexity.PolyTime
 import CslibFrontier.Computability.Machines.Turing.MultiTape.Complexity.PolyTime.Nat
 import CslibFrontier.Computability.Machines.Turing.MultiTape.Complexity.PolyTime.Nat.Div
 import CslibFrontier.Computability.Machines.Turing.MultiTape.Complexity.WordTransducers
+import CslibFrontier.Computability.Machines.Turing.MultiTape.Internal.EqualityPrimitives
 import CslibFrontier.Computability.Machines.Turing.MultiTape.Internal.OPrimitives
 import Mathlib.Data.List.GetD
 import Mathlib.Data.Nat.Choose.Sum
@@ -46,8 +47,9 @@ theorem live in `Forcing.lean`.
 ## Main results
 
 * `Papers.arxiv_2607_27159.mem_preprocessForcing_iff`,
-  `Papers.arxiv_2607_27159.computableInO_preprocessForcing`: exact membership and
-  multi-tape TM complexity of preprocessing.
+  `Papers.arxiv_2607_27159.computableInO_preprocessForcing`,
+  `Papers.arxiv_2607_27159.computableInO_lookupForcingHits`: exact membership and
+  multi-tape TM complexity of preprocessing and linear table lookup.
 * `Papers.arxiv_2607_27159.queryForcingFromHits_correct`,
   `Papers.arxiv_2607_27159.queryForcing_correct`,
   `Papers.arxiv_2607_27159.queryForcing_sound`: exact query correctness and unconditional
@@ -1312,5 +1314,174 @@ theorem computableInO_listBoolAny :
     omega) (fun l => by
     simp only [length_encPair, encUnit_apply, List.length_nil]
     omega)
+
+theorem length_encForcingQueryInput_poly (k : ℕ) (x : ForcingQueryInput k) :
+    (encForcingQueryInput k x).length + 1 ≤ (5 * k + 32) * (x.G.n + 1) ^ 2 := by
+  have h1 := length_encForcingQueryInput_le x
+  have hsq : (x.G.n + 1) ^ 2 = x.G.n ^ 2 + 2 * x.G.n + 1 := by ring
+  have hprod : (5 * k + 32) * (x.G.n + 1) ^ 2 =
+      (5 * k + 32) * x.G.n ^ 2 + (10 * k + 64) * x.G.n + (5 * k + 32) := by ring
+  have hm1 : 4 * x.G.n ^ 2 ≤ (5 * k + 32) * x.G.n ^ 2 := Nat.mul_le_mul_right _ (by omega)
+  have hm2 : (4 * k + 12) * x.G.n ≤ (10 * k + 64) * x.G.n := Nat.mul_le_mul_right _ (by omega)
+  omega
+
+theorem computableInPolyTime_query_G (k : ℕ) :
+    ComputableInPolyTime (fun x : ForcingQueryInput k => x.G)
+      (encForcingQueryInput k) AdjGraph.encAdjGraph := by
+  have h1 : ComputableInPolyTime (fun x : ForcingQueryInput k => (⟨x.G, x.p⟩ : ProfileInput k))
+      (encForcingQueryInput k) (encProfileInput k) :=
+    (fst _ _).comp (ComputableInPolyTime.of_eq fun x => (encForcingQueryInput_apply x).symm)
+  exact (fst AdjGraph.encAdjGraph (encList encUnary)).comp
+    (h1.of_enc_eq fun x => by rw [encProfileInput_apply])
+
+theorem computableInPolyTime_query_A (k : ℕ) :
+    ComputableInPolyTime (fun x : ForcingQueryInput k => bitsOfFinset x.A)
+      (encForcingQueryInput k) encBits :=
+  (fst _ _).comp ((snd _ _).comp
+    (ComputableInPolyTime.of_eq fun x => (encForcingQueryInput_apply x).symm))
+
+theorem computableInPolyTime_query_R (k : ℕ) :
+    ComputableInPolyTime (fun x : ForcingQueryInput k => paletteBits k x.R)
+      (encForcingQueryInput k) encBits :=
+  (snd _ _).comp ((snd _ _).comp
+    (ComputableInPolyTime.of_eq fun x => (encForcingQueryInput_apply x).symm))
+
+/-- Multi-tape TM complexity of `lookupForcingHits`: scans `H` linearly in time and space
+`O((|H| + 1) * (n + maxWidth(H) + 1) ^ d)`. -/
+theorem computableInO_lookupForcingHits (k : ℕ) :
+    ∃ d, ComputableInO
+      (fun p : ForcingTable × ForcingQueryInput k => lookupForcingHits k p.1 p.2)
+      (encPair encForcingTable (encForcingQueryInput k)) (encList encBits)
+      (fun p => (p.1.length + 1) *
+        (p.2.G.n + listMax (fun e => e.1.length + e.2.length) p.1 + 1) ^ d)
+      (fun p => (p.1.length + 1) *
+        (p.2.G.n + listMax (fun e => e.1.length + e.2.length) p.1 + 1) ^ d) := by
+  let encE := encPair encBits encBits
+  let encIn := encPair encForcingTable (encForcingQueryInput k)
+  let encFlip := encPair (encForcingQueryInput k) (encList encE)
+  have hcb : ComputableInPolyTime
+      (fun q : ForcingQueryInput k × (List Bool × List Bool) =>
+        if (q.2.1 == paletteBits k q.1.R) &&
+            ((List.range q.1.G.n).all fun u =>
+              !(bitsOfFinset q.1.A).getD u false || q.2.2.getD u false) then
+          [projectMask q.1.G.n (bitsOfFinset q.1.A) q.2.2]
+        else [])
+      (encPair (encForcingQueryInput k) encE) (encList encBits) := by
+    have hx : ComputableInPolyTime (fun q : ForcingQueryInput k × (List Bool × List Bool) => q.1)
+        (encPair (encForcingQueryInput k) encE) (encForcingQueryInput k) := fst _ _
+    have he1 : ComputableInPolyTime (fun q : ForcingQueryInput k × (List Bool × List Bool) => q.2.1)
+        (encPair (encForcingQueryInput k) encE) encBits := (fst _ _).comp (snd _ _)
+    have he2 : ComputableInPolyTime (fun q : ForcingQueryInput k × (List Bool × List Bool) => q.2.2)
+        (encPair (encForcingQueryInput k) encE) encBits := (snd _ _).comp (snd _ _)
+    have hG := (computableInPolyTime_query_G k).comp hx
+    have hn := computableInPolyTime_adjGraph_n_unary.comp hG
+    have hA := (computableInPolyTime_query_A k).comp hx
+    have hR := (computableInPolyTime_query_R k).comp hx
+    have heqR : ComputableInPolyTime
+        (fun q : ForcingQueryInput k × (List Bool × List Bool) =>
+          q.2.1 == paletteBits k q.1.R)
+        (encPair (encForcingQueryInput k) encE) encBool :=
+      ComputableInPolyTime.beq he1 hR
+    have hall : ComputableInPolyTime
+        (fun q : ForcingQueryInput k × (List Bool × List Bool) =>
+          (List.range q.1.G.n).all fun u =>
+            !(bitsOfFinset q.1.A).getD u false || q.2.2.getD u false)
+        (encPair (encForcingQueryInput k) encE) encBool :=
+      allWithInput (unary_range' hn)
+        ((bool_or'
+          (bool_not.comp (bitsGetDWithInput (hA.comp (fst _ _)) (snd _ _) false))
+          (bitsGetDWithInput (he2.comp (fst _ _)) (snd _ _) false)).of_enc_eq fun _ => rfl)
+    have hproj : ComputableInPolyTime
+        (fun q : ForcingQueryInput k × (List Bool × List Bool) =>
+          [projectMask q.1.G.n (bitsOfFinset q.1.A) q.2.2])
+        (encPair (encForcingQueryInput k) encE) (encList encBits) :=
+      (computableInPolyTime_projectMask.comp ((hn.prod hA).prod he2)).cons' (const [])
+    exact ((bool_and' heqR hall).ite' hproj (const [])).of_enc_eq fun _ => rfl
+  obtain ⟨d_f, hf⟩ := computableInO_streamFlatMap hcb
+  have hflip : ComputableInO
+      (fun p : ForcingTable × ForcingQueryInput k => (p.2, p.1)) encIn encFlip
+      (fun p => (encIn p).length + (encIn p).length)
+      (fun p => (encIn p).length + (encIn p).length) :=
+    (ComputableInO.snd encForcingTable (encForcingQueryInput k)).prod
+      ((ComputableInO.fst encForcingTable (encForcingQueryInput k)).of_enc_eq fun p =>
+        (encForcingTable_apply p.1).symm)
+  have hraw : ComputableInO
+      (fun p : ForcingTable × ForcingQueryInput k => lookupForcingHits k p.1 p.2)
+      encIn (encList encBits) _ _ :=
+    (hf.comp hflip).of_enc_eq fun p => congrArg (encList encBits) (by
+      dsimp only [Function.comp_apply]
+      rw [lookupForcingHits_eq])
+  let d := max (2 * d_f + 2) 3
+  let K := (5 * k + 40) ^ (d_f + 2) * 32 + 64
+  refine ⟨d, hraw.mono K (fun p => ?_) (fun p => ?_)⟩
+  all_goals
+    set W := p.2.G.n + listMax (fun e => e.1.length + e.2.length) p.1 + 1
+    set B := (p.1.length + 1) * W ^ d
+    have hW1 : 1 ≤ W := by omega
+    have h1B : 1 ≤ B := Nat.mul_pos (by omega) (Nat.one_le_pow _ _ hW1)
+    have hlm_enc : listMax (fun e => (encE e).length) p.1 ≤ 2 * W := by
+      refine listMax_le fun e he => ?_
+      rw [length_encPair, encBits_apply, encBits_apply]
+      have h1 : e.1.length + e.2.length ≤ listMax (fun e => e.1.length + e.2.length) p.1 :=
+        le_listMax (f := fun e : List Bool × List Bool => e.1.length + e.2.length) he
+      dsimp only [W]; omega
+    have hH_enc : (encForcingTable p.1).length ≤ p.1.length * (4 * W + 1) := by
+      rw [encForcingTable_apply]
+      have h1 := length_encList_le encE p.1 (b := 2 * W) fun e he =>
+        (le_listMax (f := fun e => (encE e).length) he).trans hlm_enc
+      exact h1.trans (Nat.mul_le_mul_left _ (by omega))
+    have hx_enc : (encForcingQueryInput k p.2).length + 1 ≤ (5 * k + 32) * W ^ 2 :=
+      (length_encForcingQueryInput_poly k p.2).trans
+        (Nat.mul_le_mul_left _ (Nat.pow_le_pow_left (by dsimp only [W]; omega) 2))
+    have hW2 : W ^ 2 ≤ W ^ d := Nat.pow_le_pow_right hW1 (by omega)
+    have hH_bd : (encForcingTable p.1).length ≤ 5 * B := by
+      have h1 : 4 * W + 1 ≤ 5 * W ^ d := by
+        have : W ≤ W ^ d := Nat.le_self_pow (by omega) W
+        omega
+      calc (encForcingTable p.1).length ≤ p.1.length * (4 * W + 1) := hH_enc
+        _ ≤ (p.1.length + 1) * (5 * W ^ d) := Nat.mul_le_mul (Nat.le_succ _) h1
+        _ = 5 * B := by dsimp only [B]; ring
+    have hx_bd : (encForcingQueryInput k p.2).length ≤ (5 * k + 32) * B := by
+      have h1 : (encForcingQueryInput k p.2).length ≤ (5 * k + 32) * W ^ d :=
+        (Nat.le_succ _).trans (hx_enc.trans (Nat.mul_le_mul_left _ hW2))
+      exact h1.trans (Nat.mul_le_mul_left _ (Nat.le_mul_of_pos_left _ (by omega)))
+    have hin_bd : (encIn p).length ≤ (5 * k + 43) * B := by
+      dsimp only [encIn]; rw [length_encPair]
+      have hdist : (5 * k + 43) * B = (5 * k + 32) * B + 11 * B := by ring
+      omega
+    have hflip_bd : (encFlip (p.2, p.1)).length ≤ (10 * k + 70) * B := by
+      dsimp only [encFlip]; rw [length_encPair]; dsimp only
+      rw [← encForcingTable_apply]
+      have hdist : (10 * k + 70) * B = 2 * ((5 * k + 32) * B) + 6 * B := by ring
+      omega
+    have harg : (encForcingQueryInput k p.2).length +
+        listMax (fun e => (encE e).length) p.1 + 1 ≤ (5 * k + 40) * W ^ 2 := by
+      have hW_sq : W ≤ W ^ 2 := Nat.le_self_pow (by decide) W
+      have hdist : (5 * k + 40) * W ^ 2 = (5 * k + 32) * W ^ 2 + 8 * W ^ 2 := by ring
+      omega
+    have hsf_bd : (p.1.length + 1) *
+        ((encForcingQueryInput k p.2).length +
+          listMax (fun e => (encE e).length) p.1 + 1) ^ d_f ≤
+        (5 * k + 40) ^ d_f * B := by
+      have hp : ((encForcingQueryInput k p.2).length +
+          listMax (fun e => (encE e).length) p.1 + 1) ^ d_f ≤ (5 * k + 40) ^ d_f * W ^ d := by
+        calc _ ≤ ((5 * k + 40) * W ^ 2) ^ d_f := Nat.pow_le_pow_left harg d_f
+          _ = (5 * k + 40) ^ d_f * W ^ (2 * d_f) := by rw [Nat.mul_pow, ← pow_mul]
+          _ ≤ (5 * k + 40) ^ d_f * W ^ d :=
+              Nat.mul_le_mul_left _ (Nat.pow_le_pow_right hW1 (by omega))
+      calc (p.1.length + 1) * _ ≤ (p.1.length + 1) * ((5 * k + 40) ^ d_f * W ^ d) :=
+            Nat.mul_le_mul_left _ hp
+        _ = (5 * k + 40) ^ d_f * B := by dsimp only [B]; ring
+    have hpow_le : (5 * k + 40) ^ d_f ≤ (5 * k + 40) ^ (d_f + 2) :=
+      Nat.pow_le_pow_right (by omega) (by omega)
+    have hlin_le : 5 * k + 40 ≤ (5 * k + 40) ^ (d_f + 2) := Nat.le_self_pow (by omega) _
+    have hK_ge : (5 * k + 40) ^ d_f + 3 * (5 * k + 43) + (10 * k + 70) ≤ K := by
+      dsimp only [K]; omega
+    have hM : ((5 * k + 40) ^ d_f + 3 * (5 * k + 43) + (10 * k + 70)) * B ≤ K * (B + 1) :=
+      (Nat.mul_le_mul_right B hK_ge).trans (Nat.mul_le_mul_left K (Nat.le_succ B))
+    have hM_exp : ((5 * k + 40) ^ d_f + 3 * (5 * k + 43) + (10 * k + 70)) * B =
+        (5 * k + 40) ^ d_f * B + 3 * ((5 * k + 43) * B) + (10 * k + 70) * B := by ring
+    dsimp only [Function.comp_apply, encIn, encFlip] at hin_bd hflip_bd ⊢
+    omega
 
 end Papers.arxiv_2607_27159

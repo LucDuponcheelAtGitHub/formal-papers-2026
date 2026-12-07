@@ -2,8 +2,8 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Daniel Shiu, "Admissible sets of integers
-   in imaginary quadratic fields of class number 1", arXiv:2610.34556,
-   https://arxiv.org/abs/2610.34556. Original paper copyright (c) 2026 the author(s), licensed
+   in imaginary quadratic fields of class number 1", arXiv:2610.34556v2,
+   https://arxiv.org/abs/2610.34556v2. Original paper copyright (c) 2026 Daniel Shiu, licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
    statements and proofs translated and formalized in Lean 4; no endorsement by the original
@@ -20,7 +20,7 @@ import Mathlib.RingTheory.PrincipalIdealDomain
 
 This module formalizes the number-field second Hardy–Littlewood results and small-disc
 admissible-set verifications and obstructions from Sections 1 and 4 of Daniel Shiu's *Admissible
-sets of integers in imaginary quadratic fields of class number 1* (`arXiv:2610.34556`), strictly
+sets of integers in imaginary quadratic fields of class number 1* (`arXiv:2610.34556v2`), strictly
 under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`):
 * **Extended second Hardy–Littlewood conjecture and Hensley–Richards bridge**: defines
   `ExtendedSecondHardyLittlewood K` asserting that whenever $\pi(0, A) > 0$, every closed norm disc
@@ -70,8 +70,8 @@ under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`):
 
 ## Source correspondence
 
-* Section 1 (`admissible_gauss.tex`, lines 102--123): Equation `(3)` (`\label{eq:ghl2}`,
-  `ExtendedSecondHardyLittlewood`), Hensley–Richards incompatibility
+* Section 1 (`admissible_gauss.tex`, lines 102--123): Equation (3)
+  (`ExtendedSecondHardyLittlewood`), Hensley–Richards incompatibility
   (`not_extendedSecondHardyLittlewood_of_isIdealAdmissible_of_firstHL`), and Theorem 3
   (`theorem_three`).
 * Section 4 (`admissible_gauss.tex`, lines 288--306): explicit admissible sets and prime-capturing

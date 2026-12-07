@@ -48,7 +48,7 @@ exercising the full GridSFM architecture and physics-informed fine-tuning pipeli
 
 ## Source correspondence
 
-Anchored to `main.tex` (`arXiv:2609.30173v1`): Section III
+Anchored to `main.tex` (`arXiv:2609.30173v2`): Section III
 (`sec:graph-encoding`, `sec:nn-design`, `sec:output`, Appendix B), Section IV (`alg:finetune-step`,
 `eq:pf-residual`, `eq:newton`, `eq:finetune-loss`, `eq:grad-routes`).
 

@@ -81,30 +81,29 @@ and `cwLink`.
 
 ## Source correspondence
 
-Corresponds to Section 5 (`\label{sec:inclusion-exclusion}`, lines 1131–1284) of
-`p19_grmat_17d.tex` (`arXiv:2608.06372`):
-* Principal submatrix and indicator vector definition (`p19_grmat_17d.tex:1139-1145`):
+Corresponds to Section 5 (lines 1131–1284) of `p19_grmat_17d.tex` (`arXiv:2608.06372`):
+* Definition 5.1 (principal submatrix and indicator vector, lines 1139–1145):
   `principalSubmatrix`, `principalSubmatrix_weightedAdjMatrix`, `principalSubmatrix_adjMatrix`,
   `trace_principalSubmatrix_empty_pow`, `indicatorVec`, `eval_indicatorVec`.
-* Lemma `\label{lem:restriction}` (`p19_grmat_17d.tex:1147-1160`):
+* Lemma 5.2 (lines 1147–1160):
   `eval_indicatorVec_trace_vertexVarMatrix_mul_pow`.
-* Lemma `\label{lem:mobius}` (`p19_grmat_17d.tex:1162-1186`):
+* Lemma 5.3 (lines 1162–1186):
   `coeff_prod_X_eq_sum_eval_indicatorVec`, `squarefreeExtract_eq_double_sum_eval_indicatorVec`,
   `squarefreeExtract_eq_binomial_sum_eval_indicatorVec`.
-* Theorem `\label{thm:incl-excl}` (`p19_grmat_17d.tex:1188-1218`):
+* Theorem 5.4 (lines 1188–1218):
   `two_mul_cycleWeightSum_eq_double_sum_trace`, `two_mul_cycleWeightSum_eq_binomial_sum_trace`,
   `cycleWeightSum_eq_div_double_sum_trace`, `cycleWeightSum_eq_div_binomial_sum_trace`,
   `cwr_eq_double_sum_inclExcl_of_presents`, `cwrRat_eq_double_sum_inclExcl_of_presents`,
   `cwr_eq_inclExcl_of_presents`, `cwrRat_eq_inclExcl_of_presents`,
   `cwrRat_eq_inclExcl_map_of_presents`.
-* Corollary `\label{cor:incl-excl-det}` (`p19_grmat_17d.tex:1220-1234`):
+* Corollary 5.5 (lines 1220–1234):
   `coeff_neg_logOf_charpolyRev_principalSubmatrix`,
   `two_mul_cycleWeightSum_eq_binomial_sum_logDet`,
   `cycleWeightSum_eq_half_binomial_sum_logDet`,
   `cbLinkRat_eq_half_binomial_sum_logDet_of_presents`,
   `cwLinkRat_eq_half_binomial_sum_logDet_of_presents`,
   `cwrRat_eq_half_binomial_sum_logDet_of_presents`, `trefoil_inclExcl_three_witness`.
-* Remark `\label{rem:hamiltonian}` (`p19_grmat_17d.tex:1236-1255`):
+* Remark 5.6 (lines 1236–1255):
   `subsetTraceAltSum`, `coeff_prod_X_trace_eq_subsetTraceAltSum`,
   `subsetTraceAltSum_weightedAdjMatrix`, `cycleWeightSum_induce_eq_div_subsetTraceAltSum`,
   `subsetTraceAltSum_adjMatrix`, `subsetTraceAltSum_completeGraph_fin_three`.

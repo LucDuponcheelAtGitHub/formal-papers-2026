@@ -22,10 +22,10 @@ import Mathlib.Analysis.SpecialFunctions.Pow.Deriv
 /-!
 # The Role of the Shear Tensor, Current Alignment, and Construction Flowchart (Sections 3.3--3.4)
 
-This module formalizes, under standard Lean axioms, Sections 3.3--3.4 and Figure 2
-(`\label{fig:flowchart}`) of Govind Menon and Rakshak Adhikari, *Further Results on Null and
-Force-free Electromagnetic Fields*, `arXiv:2603.14046v1`, together with a genuine cylindrical
-Minkowski counterexample witnessing the tacit equipartition hypothesis of Theorem 6:
+This module formalizes, under standard Lean axioms, Sections 3.3--3.4 and Figure 2 of Govind
+Menon and Rakshak Adhikari, *Further Results on Null and Force-free Electromagnetic Fields*,
+`arXiv:2603.14046v1`, together with a genuine cylindrical Minkowski counterexample witnessing the
+tacit equipartition hypothesis of Theorem 6:
 * **Corollary 2** (`corollary2_equipartition_iff_shear_pullback_zero`,
   `corollary2_equipartition_iff_foliation_shear_zero`), **Theorem 5**
   (`theorem5_shearFree_of_tetrad`, `theorem5_shearFree_of_congruence_any_local_tetrad`,
@@ -40,9 +40,9 @@ Minkowski counterexample witnessing the tacit equipartition hypothesis of Theore
   `flowchart_no_nullFieldSheetFoliation_of_neither_involutive`).
 
 ## Source correspondence
-* `Arxiv_macro.tex`: Section 3.3 (Corollary 2, lines 545--550;
-  Theorem 5, lines 555--557; Theorem 6, lines 561--575) and Section 3.4 (Theorem 7 and eq. (11),
-  lines 621--638; Figure 2 `\label{fig:flowchart}`, lines 662--731).
+* `Arxiv_macro.tex`: Section 3.3 (Eq. (11), lines 538--541; Corollary 2, lines 545--550;
+  Theorem 5, lines 555--557; Theorem 6, lines 561--575) and Section 3.4 (Theorem 7, lines 621--638;
+  Figure 2, lines 662--731).
 -/
 
 public section

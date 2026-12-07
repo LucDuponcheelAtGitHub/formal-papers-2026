@@ -18,11 +18,11 @@ public import Papers.arxiv_2606_02841.CoherentMatrices
 # Main Vietoris--Rips Interleaving Theorem, Remark 3.13 Analysis, and Witnesses
 
 This module formalizes under standard Lean axioms the main Vietoris--Rips interleaving theorem for
-coherent matrices, the complete formal analysis (counterexample and
+coherent matrices, the complete formal analysis (counterexamples and
 sharp repairs) of Remark 3.13 (`main.tex`, lines 328--330), and concrete non-degenerate matrix
 witnesses satisfying all joint hypotheses of Theorem 3.12 and Proposition E.1:
 
-1. **Main Vietoris--Rips Interleaving Theorem** (Theorem 3.12 `\label{thm:interleaving}`): for any
+1. **Main Vietoris--Rips Interleaving Theorem** (Theorem 3.12): for any
    admissible $\epsilon$-coherent matrix $M \in \mathbb{R}_+^{m \times n}$ whose barycentric maps
    $\phi, \psi$ admit $1$-Lipschitz affine extensions (`IsBarycentricOneLipschitz`, equivalently
    genuine `LipschitzOnWith 1` affine extensions on `rowConvexHull M` and `colConvexHull M`), any
@@ -30,12 +30,18 @@ witnesses satisfying all joint hypotheses of Theorem 3.12 and Proposition E.1:
    $\epsilon^{1/2}$-interleaving between $\mathrm{VR}(\mathcal{R}, d_2)$ and
    $\mathrm{VR}(\mathcal{C}, d_2)$.
 2. **Remark 3.13 Disproof and Sharp Repairs** (`main.tex`, lines 328--330):
-   - *Counterexample* (`counterexample_remark_kLipschitz_interleaving`): the admissible $2 \times 4$
-     matrix `remarkCounterexampleMatrix = ![![1, 1, 0, 0], ![0, 0, 1, 1]]` is $0$-coherent
-     ($\epsilon = 0$) and has $\sqrt{2}$-Lipschitz (hence $2$-Lipschitz) affine barycentric
-     extensions under $L^1$ normalization, yet its row and column Vietoris--Rips filtrations admit
-     no $\delta$-interleaving for any $\delta < 1 - \sqrt{2}/2$ (in particular, not for
-     $\delta = K \epsilon^{1/2} = 0$).
+   - *Counterexamples*:
+     - For $K > 1$ (`counterexample_remark_kLipschitz_interleaving`): the admissible $2 \times 4$
+       matrix `remarkCounterexampleMatrix = ![![1, 1, 0, 0], ![0, 0, 1, 1]]` is $0$-coherent
+       ($\epsilon = 0$) and has $\sqrt{2}$-Lipschitz (hence $2$-Lipschitz) affine barycentric
+       extensions under $L^1$ normalization, yet its row and column Vietoris--Rips filtrations admit
+       no $\delta$-interleaving for any $\delta < 1 - \sqrt{2}/2$ (in particular, not for
+       $\delta = K \epsilon^{1/2} = 0$).
+     - For $0 \le K < 1$ (`counterexample_remark_kLipschitz_zero_interleaving`): the admissible
+       $2 \times 2$ matrix `remarkZeroLipschitzCounterexampleMatrix = ![![1, 1], ![2, 2]]` is
+       $(8/9)$-coherent and $0$-Lipschitz under $L^1$ normalization, so $K \epsilon^{1/2} = 0$,
+       yet its row and column Vietoris--Rips filtrations admit no $\delta$-interleaving for any
+       $\delta < \sqrt{2}/4$ (in particular, not for $\delta = 0$).
    - *Sharp repairs*: for $0 \le K \le 1$, $K$-Lipschitz barycentric maps yield an
      $\epsilon^{1/2}$-interleaving (`coherent_vietorisRips_areInterleaved_of_kLipschitz_le_one`);
      for $K \ge 1$, they yield an affine $(K, \epsilon^{1/2})$-interleaving on non-negative scales
@@ -56,6 +62,8 @@ witnesses satisfying all joint hypotheses of Theorem 3.12 and Proposition E.1:
   `Papers.arxiv_2606_02841.coherent_vietorisRips_areInterleaved_of_affineExt`
 * `Papers.arxiv_2606_02841.remarkCounterexampleMatrix`,
   `Papers.arxiv_2606_02841.counterexample_remark_kLipschitz_interleaving`,
+  `Papers.arxiv_2606_02841.remarkZeroLipschitzCounterexampleMatrix`,
+  `Papers.arxiv_2606_02841.counterexample_remark_kLipschitz_zero_interleaving`,
   `Papers.arxiv_2606_02841.coherent_vietorisRips_areInterleaved_of_kLipschitz_le_one`,
   `Papers.arxiv_2606_02841.coherent_vietorisRips_areAffineInterleaved_of_kLipschitz`
 * `Papers.arxiv_2606_02841.coherentWitnessMatrix`,
@@ -66,13 +74,12 @@ witnesses satisfying all joint hypotheses of Theorem 3.12 and Proposition E.1:
 ## Source correspondence
 
 * `main.tex`, Section 3 & Appendix D:
-  - Definition 3.8 (`\label{def:snapping}`, lines 279--291) and Theorem 3.12
-    (`\label{thm:interleaving}`, lines 320--326, proof lines 1298--1330).
+  - Definition 3.8 (lines 279--291) and Theorem 3.12 (lines 320--326, proof lines 1298--1330).
   - Remark 3.13 (lines 328--330): counterexample and sharp $K \le 1$ / $K \ge 1$ repairs.
 
 ## Formalization Notes
 
-See `README.md#formalization-notes` for the counterexample and sharp repair of Remark 3.13
+See `README.md#formalization-notes` for the counterexamples and sharp repairs of Remark 3.13
 (`main.tex`, lines 328--330).
 -/
 
@@ -782,6 +789,277 @@ theorem areAffineInterleaved_remarkCounterexampleMatrix :
   simpa using coherent_vietorisRips_areAffineInterleaved_of_kLipschitz
     isAdmissibleMatrix_remarkCounterexampleMatrix isEpsCoherent_remarkCounterexampleMatrix
     isBarycentricLipschitz_remarkCounterexampleMatrix hsqrt2
+
+private theorem not_areInterleaved_of_collapse {M : Matrix (Fin m) (Fin n) ℝ}
+    {δ t : ℝ} (ht : 0 ≤ t) (r₀ r₁ : rowFinset M) (hr_ne : r₀ ≠ r₁)
+    (hcoll : ∀ D : InterleavingData (finsetVietorisRipsFiltration (rowFinset M))
+      (finsetVietorisRipsFiltration (colFinset M)) δ,
+      D.g (t + δ) (D.f t r₀) = D.g (t + δ) (D.f t r₁))
+    (hsep : ∀ x y : rowFinset M,
+      dist (x : EuclideanSpace ℝ (Fin n)) (y : EuclideanSpace ℝ (Fin n)) ≤
+        2 * ((t + δ) + δ) → x = y) :
+    ¬ AreInterleaved
+      (finsetVietorisRipsFiltration (rowFinset M))
+      (finsetVietorisRipsFiltration (colFinset M)) δ := by
+  rintro ⟨D⟩
+  have hδ_nonneg : 0 ≤ δ := D.nonneg_δ
+  have hgf_eq : D.g (t + δ) (D.f t r₀) = D.g (t + δ) (D.f t r₁) := hcoll D
+  let rstar : rowFinset M := D.g (t + δ) (D.f t r₀)
+  have hv_exists :
+      ∃ v : rowFinset M, v ≠ rstar ∧ D.g (t + δ) (D.f t v) = rstar := by
+    by_cases h0 : r₀ = rstar
+    · exact ⟨r₁, fun h ↦ hr_ne (h0.trans h.symm), hgf_eq.symm⟩
+    · exact ⟨r₀, h0, rfl⟩
+  obtain ⟨v, hv_ne, hgv⟩ := hv_exists
+  let R := rowFinset M
+  have hv_mem_t : v ∈ ((finsetVietorisRipsFiltration R).complex t).vertices := by
+    rw [finsetVietorisRipsFiltration_complex, vertices_vietorisRipsComplexAt_of_nonneg ht]
+    exact Set.mem_univ v
+  have hv_mem_t2 : v ∈ ((finsetVietorisRipsFiltration R).complex ((t + δ) + δ)).vertices := by
+    rw [finsetVietorisRipsFiltration_complex,
+      vertices_vietorisRipsComplexAt_of_nonneg (by linarith)]
+    exact Set.mem_univ v
+  have hrstar_mem_t2 :
+      rstar ∈ ((finsetVietorisRipsFiltration R).complex ((t + δ) + δ)).vertices := by
+    rw [finsetVietorisRipsFiltration_complex,
+      vertices_vietorisRipsComplexAt_of_nonneg (by linarith)]
+    exact Set.mem_univ rstar
+  let vt : ((finsetVietorisRipsFiltration R).complex t).vertices := ⟨v, hv_mem_t⟩
+  let vt2 : ((finsetVietorisRipsFiltration R).complex ((t + δ) + δ)).vertices := ⟨v, hv_mem_t2⟩
+  let rstar2 : ((finsetVietorisRipsFiltration R).complex ((t + δ) + δ)).vertices :=
+    ⟨rstar, hrstar_mem_t2⟩
+  obtain ⟨H⟩ := D.tri_K t
+  let K2 := ((finsetVietorisRipsFiltration R).complex ((t + δ) + δ)).vertexComplex
+  let γ : unitInterval → ℝ := fun s ↦
+    (H (s, AbstractSimplicialComplex.vertex
+      ((finsetVietorisRipsFiltration R).complex t).vertexComplex vt)).1 vt2
+  have hγ_cont : Continuous γ :=
+    (continuous_apply vt2).comp
+      ((AbstractSimplicialComplex.continuous_realization_coe K2).comp
+        (H.continuous.comp (Continuous.prodMk_left _)))
+  have hγ_zero : γ 0 = 0 := by
+    have h0 := H.map_zero_left (AbstractSimplicialComplex.vertex
+      ((finsetVietorisRipsFiltration R).complex t).vertexComplex vt)
+    change (H.toFun (0, _)).1 vt2 = 0
+    rw [h0, PreAbstractSimplicialComplex.SimplicialMap.realizationMap_vertex]
+    have hgv2 : ((D.g (t + δ)).comp (D.f t)).onVertexComplex vt = rstar2 := by
+      apply Subtype.ext
+      simpa [PreAbstractSimplicialComplex.SimplicialMap.onVertexComplex_apply] using hgv
+    rw [hgv2, AbstractSimplicialComplex.vertex_val, Finsupp.single_apply]
+    have hne : rstar2 ≠ vt2 := fun h ↦ hv_ne (congr_arg Subtype.val h.symm)
+    simp [hne]
+  have hγ_one : γ 1 = 1 := by
+    have h1 := H.map_one_left (AbstractSimplicialComplex.vertex
+      ((finsetVietorisRipsFiltration R).complex t).vertexComplex vt)
+    change (H.toFun (1, _)).1 vt2 = 1
+    rw [h1, PreAbstractSimplicialComplex.SimplicialMap.realizationMap_vertex]
+    have hinc : ((finsetVietorisRipsFiltration R).inclusion
+        (by linarith : t ≤ (t + δ) + δ)).onVertexComplex vt = vt2 := by
+      apply Subtype.ext
+      simp [PreAbstractSimplicialComplex.SimplicialMap.onVertexComplex_apply, vt, vt2]
+    rw [hinc, AbstractSimplicialComplex.vertex_val, Finsupp.single_apply]
+    simp
+  have hγ_range : Set.Icc (0 : ℝ) 1 ⊆ Set.range γ := by
+    have hconn : IsPreconnected (Set.range γ) := by
+      rw [← Set.image_univ]
+      exact isPreconnected_univ.image γ hγ_cont.continuousOn
+    exact hconn.Icc_subset ⟨0, hγ_zero⟩ ⟨1, hγ_one⟩
+  have hhalf : (1 / 2 : ℝ) ∈ Set.Icc (0 : ℝ) 1 := ⟨by norm_num, by norm_num⟩
+  obtain ⟨s, hs⟩ := hγ_range hhalf
+  let z : AbstractSimplicialComplex.Realization K2 :=
+    H (s, AbstractSimplicialComplex.vertex
+      ((finsetVietorisRipsFiltration R).complex t).vertexComplex vt)
+  have hsupp_mem : z.1.support.image Subtype.val ∈ vietorisRipsComplexAt R ((t + δ) + δ) :=
+    PreAbstractSimplicialComplex.mem_vertexComplex.mp (AbstractSimplicialComplex.support_mem K2 z)
+  rw [mem_vietorisRipsComplexAt_iff] at hsupp_mem
+  obtain ⟨u, hu⟩ := hsupp_mem.1
+  obtain ⟨u', hu', rfl⟩ := Finset.mem_image.mp hu
+  have hsupp_eq : z.1.support = {u'} := by
+    ext w
+    simp only [Finset.mem_singleton]
+    refine ⟨fun hw ↦ ?_, fun hw ↦ hw ▸ hu'⟩
+    exact Subtype.ext (hsep w.1 u'.1 (hsupp_mem.2 w.1 (Finset.mem_image_of_mem _ hw) u'.1
+      (Finset.mem_image_of_mem _ hu')))
+  have hz_eq : z = AbstractSimplicialComplex.vertex K2 u' :=
+    AbstractSimplicialComplex.Realization.eq_vertex_of_support_eq K2 z hsupp_eq
+  have hval : γ s = if u' = vt2 then 1 else 0 := by
+    change z.1 vt2 = _
+    rw [hz_eq, AbstractSimplicialComplex.vertex_val, Finsupp.single_apply]
+  rw [hval] at hs
+  split_ifs at hs <;> norm_num at hs
+
+/-- Counterexample matrix $M = \begin{pmatrix} 1 & 1 \\ 2 & 2 \end{pmatrix}$ showing that the
+literal $K \epsilon^{1/2}$-interleaving formula in Remark 3.13 also fails for $0 \le K < 1$:
+under $L^1$ normalization, $M$ is admissible, $(8/9)$-coherent, and $0$-Lipschitz (constant
+barycenters), so $K \epsilon^{1/2} = 0$, yet $\mathrm{VR}(\mathcal{R}, d_2)$ and
+$\mathrm{VR}(\mathcal{C}, d_2)$ admit no $\delta$-interleaving for $\delta < \sqrt{2}/4$
+(in particular not for $\delta = 0$). -/
+def remarkZeroLipschitzCounterexampleMatrix : Matrix (Fin 2) (Fin 2) ℝ :=
+  ![![1, 1], ![2, 2]]
+
+/-- `remarkZeroLipschitzCounterexampleMatrix` satisfies all standing admissibility assumptions. -/
+theorem isAdmissibleMatrix_remarkZeroLipschitzCounterexampleMatrix :
+    IsAdmissibleMatrix remarkZeroLipschitzCounterexampleMatrix := by
+  refine ⟨fun i j ↦ ?_, ?_, ?_⟩
+  · fin_cases i <;> fin_cases j <;> norm_num [remarkZeroLipschitzCounterexampleMatrix]
+  · rw [hasNoZeroRows_iff]
+    intro i; fin_cases i <;> exact ⟨0, by norm_num [remarkZeroLipschitzCounterexampleMatrix]⟩
+  · rw [hasNoZeroCols_iff]
+    intro j; fin_cases j <;> exact ⟨0, by norm_num [remarkZeroLipschitzCounterexampleMatrix]⟩
+
+private theorem colVec_remarkZero_eq (j : Fin 2) :
+    colVec remarkZeroLipschitzCounterexampleMatrix j =
+      colVec remarkZeroLipschitzCounterexampleMatrix 0 := by
+  ext i
+  change colVec remarkZeroLipschitzCounterexampleMatrix j i =
+    colVec remarkZeroLipschitzCounterexampleMatrix 0 i
+  rw [colVec_apply, colVec_apply]
+  fin_cases j <;> fin_cases i <;> norm_num [remarkZeroLipschitzCounterexampleMatrix]
+
+private theorem rowWeight_remarkZero (i j : Fin 2) :
+    rowWeightMatrix remarkZeroLipschitzCounterexampleMatrix (l1NormalizationKernel 2) i j =
+      1 / 2 := by
+  rw [rowWeightMatrix_apply, l1NormalizationKernel_apply, Fin.sum_univ_two]
+  simp only [rowVec_apply]
+  fin_cases i <;> fin_cases j <;> norm_num [remarkZeroLipschitzCounterexampleMatrix]
+
+private theorem colWeight_remarkZero (j i : Fin 2) :
+    colWeightMatrix remarkZeroLipschitzCounterexampleMatrix (l1NormalizationKernel 2) j i =
+      if i = 0 then 1 / 3 else 2 / 3 := by
+  rw [colWeightMatrix_apply, l1NormalizationKernel_apply, Fin.sum_univ_two]
+  simp only [colVec_apply]
+  fin_cases j <;> fin_cases i <;> norm_num [remarkZeroLipschitzCounterexampleMatrix]
+
+private theorem rowBarycenter_remarkZero (i : Fin 2) :
+    rowBarycenter remarkZeroLipschitzCounterexampleMatrix (l1NormalizationKernel 2) i =
+      colVec remarkZeroLipschitzCounterexampleMatrix 0 := by
+  ext k
+  rw [rowBarycenter_apply, colVec_apply, Matrix.mul_apply, Fin.sum_univ_two]
+  simp only [rowWeight_remarkZero, Matrix.transpose_apply]
+  fin_cases k <;> norm_num [remarkZeroLipschitzCounterexampleMatrix]
+
+private theorem colBarycenter_remarkZero (j : Fin 2) :
+    colBarycenter remarkZeroLipschitzCounterexampleMatrix (l1NormalizationKernel 2) j =
+      WithLp.toLp 2 (fun _ : Fin 2 ↦ (5 / 3 : ℝ)) := by
+  ext k
+  change colBarycenter remarkZeroLipschitzCounterexampleMatrix (l1NormalizationKernel 2) j k = 5 / 3
+  rw [colBarycenter_apply, Matrix.mul_apply, Fin.sum_univ_two]
+  simp only [colWeight_remarkZero]
+  fin_cases k <;> norm_num [remarkZeroLipschitzCounterexampleMatrix]
+
+/-- `remarkZeroLipschitzCounterexampleMatrix` is $(8/9)$-coherent under $L^1$ normalization. -/
+theorem isEpsCoherent_remarkZeroLipschitzCounterexampleMatrix :
+    IsEpsCoherent remarkZeroLipschitzCounterexampleMatrix
+      (l1NormalizationKernel 2) (l1NormalizationKernel 2) (8 / 9) := by
+  have hsq0 : ‖WithLp.toLp 2 (fun _ : Fin 2 ↦ (5 / 3 : ℝ)) -
+      rowVec remarkZeroLipschitzCounterexampleMatrix 0‖ ^ 2 = 8 / 9 := by
+    rw [EuclideanSpace.norm_eq, Real.sq_sqrt (Finset.sum_nonneg fun _ _ ↦ sq_nonneg _),
+      Fin.sum_univ_two]
+    change |((5 / 3 : ℝ) - rowVec remarkZeroLipschitzCounterexampleMatrix 0 0)| ^ 2 +
+      |((5 / 3 : ℝ) - rowVec remarkZeroLipschitzCounterexampleMatrix 0 1)| ^ 2 = 8 / 9
+    simp only [rowVec_apply]; norm_num [remarkZeroLipschitzCounterexampleMatrix]
+  have hsq1 : ‖WithLp.toLp 2 (fun _ : Fin 2 ↦ (5 / 3 : ℝ)) -
+      rowVec remarkZeroLipschitzCounterexampleMatrix 1‖ ^ 2 = 2 / 9 := by
+    rw [EuclideanSpace.norm_eq, Real.sq_sqrt (Finset.sum_nonneg fun _ _ ↦ sq_nonneg _),
+      Fin.sum_univ_two]
+    change |((5 / 3 : ℝ) - rowVec remarkZeroLipschitzCounterexampleMatrix 1 0)| ^ 2 +
+      |((5 / 3 : ℝ) - rowVec remarkZeroLipschitzCounterexampleMatrix 1 1)| ^ 2 = 2 / 9
+    simp only [rowVec_apply]; norm_num [remarkZeroLipschitzCounterexampleMatrix]
+  have hsq0' : ‖rowVec remarkZeroLipschitzCounterexampleMatrix 0 -
+      WithLp.toLp 2 (fun _ : Fin 2 ↦ (5 / 3 : ℝ))‖ ^ 2 = 8 / 9 := by
+    rw [norm_sub_rev, hsq0]
+  have hsq1' : ‖rowVec remarkZeroLipschitzCounterexampleMatrix 1 -
+      WithLp.toLp 2 (fun _ : Fin 2 ↦ (5 / 3 : ℝ))‖ ^ 2 = 2 / 9 := by
+    rw [norm_sub_rev, hsq1]
+  refine ⟨⟨fun i ↦ ?_, fun j ↦ ?_⟩, ⟨fun i ↦ ?_, fun j ↦ ?_⟩⟩
+  · rw [rowFrechetVar_def, Fin.sum_univ_two]
+    simp only [rowBarycenter_remarkZero, colVec_remarkZero_eq, sub_self, norm_zero]
+    norm_num
+  · rw [colFrechetVar_def, Fin.sum_univ_two]
+    simp only [colWeight_remarkZero, colBarycenter_remarkZero]
+    fin_cases j <;> simp [hsq0, hsq1] <;> norm_num
+  · rw [rowCovering_def, Fin.sum_univ_two]
+    simp only [rowWeight_remarkZero, colBarycenter_remarkZero]
+    fin_cases i <;> simp [hsq0', hsq1'] <;> norm_num
+  · rw [colCovering_def, Fin.sum_univ_two]
+    simp only [rowBarycenter_remarkZero, colVec_remarkZero_eq, sub_self, norm_zero]
+    norm_num
+
+/-- Under $L^1$ normalization, the linearly extended barycentric maps of
+`remarkZeroLipschitzCounterexampleMatrix` are $0$-Lipschitz (constant). -/
+theorem isBarycentricLipschitz_zero_remarkZeroLipschitzCounterexampleMatrix :
+    IsBarycentricLipschitz remarkZeroLipschitzCounterexampleMatrix
+      (l1NormalizationKernel 2) (l1NormalizationKernel 2) 0 := by
+  refine ⟨fun α₁ hα₁ α₂ hα₂ ↦ ?_, fun β₁ hβ₁ β₂ hβ₂ ↦ ?_⟩
+  · have hsum1 : ∑ i : Fin 2, α₁ i = 1 := hα₁.2
+    have hsum2 : ∑ i : Fin 2, α₂ i = 1 := hα₂.2
+    have hphi : phiLinearExt remarkZeroLipschitzCounterexampleMatrix
+        (l1NormalizationKernel 2) α₁ =
+        phiLinearExt remarkZeroLipschitzCounterexampleMatrix (l1NormalizationKernel 2) α₂ := by
+      simp_rw [phiLinearExt_def, rowBarycenter_remarkZero, ← Finset.sum_smul, hsum1, hsum2]
+    rw [hphi, sub_self, norm_zero, zero_mul]
+  · have hsum1 : ∑ j : Fin 2, β₁ j = 1 := hβ₁.2
+    have hsum2 : ∑ j : Fin 2, β₂ j = 1 := hβ₂.2
+    have hpsi : psiLinearExt remarkZeroLipschitzCounterexampleMatrix
+        (l1NormalizationKernel 2) β₁ =
+        psiLinearExt remarkZeroLipschitzCounterexampleMatrix (l1NormalizationKernel 2) β₂ := by
+      simp_rw [psiLinearExt_def, colBarycenter_remarkZero, ← Finset.sum_smul, hsum1, hsum2]
+    rw [hpsi, sub_self, norm_zero, zero_mul]
+
+/-- Disproof of the literal $K \epsilon^{1/2}$-interleaving formula in Remark 3.13 for
+$0 \le K < 1$: for `remarkZeroLipschitzCounterexampleMatrix` ($K = 0$, $\epsilon = 8/9$, so
+$K \epsilon^{1/2} = 0$), there is no $\delta$-interleaving for any $\delta < \sqrt{2}/4$
+(in particular not for $\delta = 0$). -/
+theorem counterexample_remark_kLipschitz_zero_interleaving {δ : ℝ} (hδ : δ < Real.sqrt 2 / 4) :
+    ¬ AreInterleaved
+      (finsetVietorisRipsFiltration (rowFinset remarkZeroLipschitzCounterexampleMatrix))
+      (finsetVietorisRipsFiltration (colFinset remarkZeroLipschitzCounterexampleMatrix)) δ := by
+  let r₀ : rowFinset remarkZeroLipschitzCounterexampleMatrix :=
+    ⟨rowVec remarkZeroLipschitzCounterexampleMatrix 0, rowVec_mem_rowFinset _ 0⟩
+  let r₁ : rowFinset remarkZeroLipschitzCounterexampleMatrix :=
+    ⟨rowVec remarkZeroLipschitzCounterexampleMatrix 1, rowVec_mem_rowFinset _ 1⟩
+  have hr_ne : r₀ ≠ r₁ := by
+    intro h
+    have h0 := congr_arg (fun x : rowFinset remarkZeroLipschitzCounterexampleMatrix ↦ x.1 0) h
+    rw [rowVec_apply, rowVec_apply] at h0
+    norm_num [remarkZeroLipschitzCounterexampleMatrix] at h0
+  have hC_subsingleton : ∀ x y : colFinset remarkZeroLipschitzCounterexampleMatrix, x = y := by
+    intro x y
+    obtain ⟨jx, hjx⟩ := (mem_colFinset_iff remarkZeroLipschitzCounterexampleMatrix x.1).mp x.2
+    obtain ⟨jy, hjy⟩ := (mem_colFinset_iff remarkZeroLipschitzCounterexampleMatrix y.1).mp y.2
+    apply Subtype.ext
+    rw [← hjx, ← hjy, colVec_remarkZero_eq jx, colVec_remarkZero_eq jy]
+  have hnorm_row : ‖rowVec remarkZeroLipschitzCounterexampleMatrix 0 -
+      rowVec remarkZeroLipschitzCounterexampleMatrix 1‖ = Real.sqrt 2 := by
+    rw [EuclideanSpace.norm_eq, Fin.sum_univ_two]
+    have h0 : ‖(rowVec remarkZeroLipschitzCounterexampleMatrix 0 -
+        rowVec remarkZeroLipschitzCounterexampleMatrix 1) 0‖ ^ 2 = 1 := by
+      change |rowVec remarkZeroLipschitzCounterexampleMatrix 0 0 -
+        rowVec remarkZeroLipschitzCounterexampleMatrix 1 0| ^ 2 = 1
+      simp only [rowVec_apply]; norm_num [remarkZeroLipschitzCounterexampleMatrix]
+    have h1 : ‖(rowVec remarkZeroLipschitzCounterexampleMatrix 0 -
+        rowVec remarkZeroLipschitzCounterexampleMatrix 1) 1‖ ^ 2 = 1 := by
+      change |rowVec remarkZeroLipschitzCounterexampleMatrix 0 1 -
+        rowVec remarkZeroLipschitzCounterexampleMatrix 1 1| ^ 2 = 1
+      simp only [rowVec_apply]; norm_num [remarkZeroLipschitzCounterexampleMatrix]
+    rw [h0, h1]; norm_num
+  refine not_areInterleaved_of_collapse le_rfl r₀ r₁ hr_ne
+    (fun D ↦ congr_arg (D.g (0 + δ)) (hC_subsingleton _ _)) (fun x y hxy ↦ ?_)
+  obtain ⟨ix, hix⟩ := (mem_rowFinset_iff remarkZeroLipschitzCounterexampleMatrix x.1).mp x.2
+  obtain ⟨iy, hiy⟩ := (mem_rowFinset_iff remarkZeroLipschitzCounterexampleMatrix y.1).mp y.2
+  apply Subtype.ext
+  rw [← hix, ← hiy] at hxy ⊢
+  fin_cases ix <;> fin_cases iy
+  · rfl
+  · exfalso; rw [dist_eq_norm] at hxy
+    change ‖rowVec remarkZeroLipschitzCounterexampleMatrix 0 -
+      rowVec remarkZeroLipschitzCounterexampleMatrix 1‖ ≤ 2 * ((0 + δ) + δ) at hxy
+    rw [hnorm_row] at hxy; linarith
+  · exfalso; rw [dist_comm, dist_eq_norm] at hxy
+    change ‖rowVec remarkZeroLipschitzCounterexampleMatrix 0 -
+      rowVec remarkZeroLipschitzCounterexampleMatrix 1‖ ≤ 2 * ((0 + δ) + δ) at hxy
+    rw [hnorm_row] at hxy; linarith
+  · rfl
 
 /-! ### 3. Concrete Non-Degenerate Intended-Domain Witnesses -/
 

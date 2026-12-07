@@ -17,7 +17,7 @@ import TauCeti.Analysis.Convex.FenchelMoreau
 # Weak Convexity Jensen Inequality and Ergodic Primal-Dual Rate
 
 Formalization of Section 3 (lines 753–805) of Bednarczuk and Tran, *Primal-Dual algorithms for
-Abstract convex functions with respect to quadratic functions* (`arXiv:2601.07076v2`), covering
+Abstract convex functions with respect to quadratic functions* (`arXiv:2601.07076v1`), covering
 generalized Jensen's inequality for `ρ`-weakly convex functions (Proposition 3.6) and the ergodic
 Lagrangian primal-dual gap estimate for Algorithm 1 (Theorem 3.7).
 

@@ -2,7 +2,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Swati Gupta, Tianjiao Li, "When is a better
    LLM worth paying for? Stochastic Optimization with Switching Mixed-Fidelity Oracles",
-   arXiv:2610.21139, https://arxiv.org/abs/2610.21139. Original paper copyright (c) 2026 the
+   arXiv:2610.21139v1, https://arxiv.org/abs/2610.21139. Original paper copyright (c) 2026 the
    author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided
    without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
    Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
@@ -19,8 +19,8 @@ import TauCeti.Probability.Independence.InfinitePi
 /-!
 # Stochastic Biased SGE Trajectories on Product Probability Spaces
 
-Product-space stochastic trajectories for Algorithm 2 (`\label{alg:sge}`) of Gupta & Li,
-`arXiv:2610.21139` (`main_arXiv.tex`), driven by i.i.d. oracle
+Product-space stochastic trajectories for Algorithm 2 of Gupta & Li,
+`arXiv:2610.21139v1` (`main_arXiv.tex`), driven by i.i.d. oracle
 seeds on `Measure.infinitePi`, together with joint measurability, feasibility, `L²` integrability,
 conditional variance bounds, zero-mean martingale identities, and a Fubini bridge for random warm
 starts, verified under standard Lean axioms.
@@ -127,55 +127,56 @@ theorem sgeTrajXPrev_def (so : StochasticOracle d Ξ) (m : ℕ) (x₀ : Euclidea
 /-- Initial single-oracle iterate `sgeSingleX ... 0 ω = x₀`. -/
 @[simp] theorem sgeSingleX_zero (so : StochasticOracle d Ξ) (x₀ : EuclideanSpace ℝ (Fin d))
     (ω : ℕ → Ξ) : sgeSingleX X hXne hXclosed hXconv μ η₀ so x₀ 0 ω = x₀ := by
-  rw [sgeSingleX_def, sgeX_zero]
+  rw [sgeSingleX_def (so := so), sgeX_zero]
 
 /-- Initial single-oracle proximal iterate `sgeSingleZ ... 0 ω = x₀`. -/
 @[simp] theorem sgeSingleZ_zero (so : StochasticOracle d Ξ) (x₀ : EuclideanSpace ℝ (Fin d))
     (ω : ℕ → Ξ) : sgeSingleZ X hXne hXclosed hXconv μ η₀ so x₀ 0 ω = x₀ := by
-  rw [sgeSingleZ_def, sgeZ_zero]
+  rw [sgeSingleZ_def (so := so), sgeZ_zero]
 
 /-- Initial single-oracle previous iterate `sgeSingleXPrev ... 0 ω = x₀`. -/
 @[simp] theorem sgeSingleXPrev_zero (so : StochasticOracle d Ξ) (x₀ : EuclideanSpace ℝ (Fin d))
     (ω : ℕ → Ξ) : sgeSingleXPrev X hXne hXclosed hXconv μ η₀ so x₀ 0 ω = x₀ := by
-  rw [sgeSingleXPrev_def, sgeXPrev_zero]
+  rw [sgeSingleXPrev_def (so := so), sgeXPrev_zero]
 
 /-- Previous single-oracle iterate at `t + 1` equals `sgeSingleX ... t`. -/
 @[simp] theorem sgeSingleXPrev_succ (so : StochasticOracle d Ξ) (x₀ : EuclideanSpace ℝ (Fin d))
     (t : ℕ) (ω : ℕ → Ξ) :
     sgeSingleXPrev X hXne hXclosed hXconv μ η₀ so x₀ (t + 1) ω =
       sgeSingleX X hXne hXclosed hXconv μ η₀ so x₀ t ω := by
-  rw [sgeSingleXPrev_def, sgeSingleX_def, sgeXPrev_succ]
+  rw [sgeSingleXPrev_def (so := so), sgeSingleX_def (so := so), sgeXPrev_succ]
 
 /-- Initial mini-batch iterate `sgeTrajX ... 0 ω = x₀`. -/
 @[simp] theorem sgeTrajX_zero (so : StochasticOracle d Ξ) (m : ℕ) (x₀ : EuclideanSpace ℝ (Fin d))
     (ω : ℕ → (Fin m → Ξ)) : sgeTrajX X hXne hXclosed hXconv μ η₀ so m x₀ 0 ω = x₀ := by
-  rw [sgeTrajX_def, sgeSingleX_zero]
+  rw [sgeTrajX_def (so := so), sgeSingleX_zero]
 
 /-- Initial mini-batch proximal iterate `sgeTrajZ ... 0 ω = x₀`. -/
 @[simp] theorem sgeTrajZ_zero (so : StochasticOracle d Ξ) (m : ℕ) (x₀ : EuclideanSpace ℝ (Fin d))
     (ω : ℕ → (Fin m → Ξ)) : sgeTrajZ X hXne hXclosed hXconv μ η₀ so m x₀ 0 ω = x₀ := by
-  rw [sgeTrajZ_def, sgeSingleZ_zero]
+  rw [sgeTrajZ_def (so := so), sgeSingleZ_zero]
 
 /-- Feasibility of single-oracle iterates `sgeSingleX ... t ω ∈ X` when `x₀ ∈ X`. -/
 theorem sgeSingleX_mem (so : StochasticOracle d Ξ) {x₀ : EuclideanSpace ℝ (Fin d)} (hx₀ : x₀ ∈ X)
     (t : ℕ) (ω : ℕ → Ξ) : sgeSingleX X hXne hXclosed hXconv μ η₀ so x₀ t ω ∈ X := by
   rw [sgeSingleX_def]
-  exact sgeX_mem X hXne hXclosed hXconv μ sgeAlpha (sgeEta μ η₀) sgeTau _ x₀ hx₀ t
-    fun _ hj _ ↦ sgeTau_nonneg hj
+  exact sgeX_mem X hXne hXclosed hXconv μ sgeAlpha (sgeEta μ η₀) sgeTau
+    (fun s x ↦ so.query x (ω s)) x₀ hx₀ t fun _ hj _ ↦ sgeTau_nonneg hj
 
 /-- Feasibility of single-oracle proximal iterates `sgeSingleZ ... t ω ∈ X` when `x₀ ∈ X`. -/
 theorem sgeSingleZ_mem (so : StochasticOracle d Ξ) {x₀ : EuclideanSpace ℝ (Fin d)} (hx₀ : x₀ ∈ X)
     (t : ℕ) (ω : ℕ → Ξ) : sgeSingleZ X hXne hXclosed hXconv μ η₀ so x₀ t ω ∈ X := by
   rw [sgeSingleZ_def]
-  exact sgeZ_mem X hXne hXclosed hXconv μ sgeAlpha (sgeEta μ η₀) sgeTau _ x₀ hx₀ t
+  exact sgeZ_mem X hXne hXclosed hXconv μ sgeAlpha (sgeEta μ η₀) sgeTau
+    (fun s x ↦ so.query x (ω s)) x₀ hx₀ t
 
 /-- Feasibility of single-oracle previous iterates `sgeSingleXPrev ... t ω ∈ X` when `x₀ ∈ X`. -/
 theorem sgeSingleXPrev_mem (so : StochasticOracle d Ξ) {x₀ : EuclideanSpace ℝ (Fin d)}
     (hx₀ : x₀ ∈ X) (t : ℕ) (ω : ℕ → Ξ) :
     sgeSingleXPrev X hXne hXclosed hXconv μ η₀ so x₀ t ω ∈ X := by
   rw [sgeSingleXPrev_def]
-  exact sgeXPrev_mem X hXne hXclosed hXconv μ sgeAlpha (sgeEta μ η₀) sgeTau _ x₀ hx₀ t
-    fun _ hj _ ↦ sgeTau_nonneg hj
+  exact sgeXPrev_mem X hXne hXclosed hXconv μ sgeAlpha (sgeEta μ η₀) sgeTau
+    (fun s x ↦ so.query x (ω s)) x₀ hx₀ t fun _ hj _ ↦ sgeTau_nonneg hj
 
 /-- Feasibility of mini-batch iterates `sgeTrajX ... t ω ∈ X` when `x₀ ∈ X`. -/
 theorem sgeTrajX_mem (so : StochasticOracle d Ξ) (m : ℕ) {x₀ : EuclideanSpace ℝ (Fin d)}

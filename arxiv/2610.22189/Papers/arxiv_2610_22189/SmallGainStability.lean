@@ -12,6 +12,7 @@ module
 
 public import Papers.arxiv_2610_22189.SmallGainTrajectory
 
+import Mathlib.Analysis.Calculus.Deriv.MeanValue
 import Mathlib.Analysis.SpecialFunctions.ExpDeriv
 
 /-!
@@ -47,6 +48,141 @@ private theorem repairedK_and_thetaMatrix_nonneg {n₁ n₂ : ℕ} (R : KelvinVo
     fin_cases j <;> simp [sqrt_nonneg, inv_nonneg.mpr (hlam i).le]
   exact ⟨hη_pos, hK_nn, thetaMatrix_nonneg hK_nn hψ_nn hφ_nn hφf_nn
     (fun i j ↦ (hη_pos i j).le) (R.constCf2_pos hμ₂_cont).le⟩
+
+private theorem smallGain_matrices_nonneg {n₁ n₂ : ℕ} (R : KelvinVoigtRheology n₁ n₂)
+    {lam : Fin 4 → ℝ} (hlam : ∀ i, 0 < lam i)
+    {μ₂ : ℝ → ℝ} (hμ₂_cont : ContinuousOn μ₂ (Icc 0 1))
+    {ψ0 φ0 φf : Fin 4 → ℝ} {ψ φ : Fin 4 → Fin 4 → ℝ} {η : Fin 4 → Fin 3 → ℝ}
+    (hψ0_nn : ∀ i, 0 ≤ ψ0 i) (hψ_nn : ∀ i j, 0 ≤ ψ i j)
+    (hφ0_nn : ∀ i, 0 ≤ φ0 i) (hφ_nn : ∀ i j, 0 ≤ φ i j) (hφf_nn : ∀ i, 0 ≤ φf i)
+    (hη : IsEtaPartition η) :
+    (∀ i j, 0 < η i j) ∧ (∀ i j, 0 ≤ repairedK lam i j) ∧
+      (∀ i j, 0 ≤ thetaMatrix (repairedK lam) ψ φ φf η (R.constCf2 μ₂) i j) ∧
+      (∀ j c, 0 ≤ bGainMatrix (repairedK lam) ψ0 φ0 φf η j c) := by
+  obtain ⟨hη_pos, hK_nn, hΘ_nn⟩ :=
+    repairedK_and_thetaMatrix_nonneg R hlam hμ₂_cont hψ_nn hφ_nn hφf_nn hη
+  exact ⟨hη_pos, hK_nn, hΘ_nn, fun j c ↦ by
+    fin_cases c <;> simp only [bGainMatrix_apply]
+    · exact mul_nonneg (mul_nonneg (hη_pos j 2).le (hK_nn j 2)) (hφf_nn j)
+    · exact mul_nonneg (mul_nonneg (hη_pos j 1).le (hK_nn j 2)) (hφ0_nn j)
+    · exact mul_nonneg (mul_nonneg (hη_pos j 0).le (hK_nn j 1)) (hψ0_nn j)⟩
+
+private lemma sol_friction_l1_bound {n₁ n₂ nU : ℕ} (R : KelvinVoigtRheology n₁ n₂)
+    {lam : Fin 4 → ℝ} (hlam : ∀ i, 0 < lam i)
+    {μ₁ μ₂ : ℝ → ℝ} (hμ₁_cont : ContinuousOn μ₁ (Icc 0 1))
+    (hμ₂_cont : ContinuousOn μ₂ (Icc 0 1))
+    (hμ₁_nonneg : ∀ z ∈ Icc (0 : ℝ) 1, 0 ≤ μ₁ z)
+    (hgrowth : ∀ val, ∀ z ∈ Icc (0 : ℝ) 1, R.μ val z ≤ μ₁ z + μ₂ z * regAbs R.ε val)
+    {Gsrc : (FrBDIdx n₁ n₂ → ℝ) → (Fin 8 → ℝ) → ℝ → (Fin 8 → ℝ)}
+    {H : (Fin 4 → ℝ) → (Fin 4 → ℝ) → (Fin nU → ℝ) → (Fin 8 → ℝ)}
+    {U : ℝ → Fin nU → ℝ} {X₀ : ℝ → FrBDIdx n₁ n₂ → ℝ} {w₀ : ℝ → Fin 8 → ℝ}
+    {X : ℝ → ℝ → FrBDIdx n₁ n₂ → ℝ} {w : ℝ → ℝ → Fin 8 → ℝ} {T t z : ℝ} (hT : 0 ≤ T)
+    (hX₀_cont : ∀ k, ContinuousOn (fun ζ ↦ X₀ ζ k) (Icc 0 1))
+    (hsol : IsGeneralisedSolutionOn lam (frbdRiemannSource R) Gsrc H U X₀ w₀ X w T)
+    (ht : t ∈ Icc (0 : ℝ) T) (hz : z ∈ Icc (0 : ℝ) 1) :
+    (∑ k : FrBDIdx n₁ n₂, |X z t k|) ≤ R.constCX1 μ₁ μ₂ X₀ + R.constCX2 μ₂ *
+      sSup ((fun p : ℝ × ℝ ↦ |(w p.1 p.2 3 + w p.1 p.2 7) / 2|) ''
+        (Icc (0 : ℝ) 1 ×ˢ Icc 0 t)) := by
+  have hX0_eq : ∀ ζ ∈ Icc (0 : ℝ) 1, X ζ 0 = X₀ ζ := fun ζ hζ ↦ (hsol.init_eq hlam hT hζ).1
+  have hCX1_eq : R.constCX1 μ₁ μ₂ (fun ζ ↦ X ζ 0) = R.constCX1 μ₁ μ₂ X₀ :=
+    congrArg (sSup (R.stateNormFactor '' Icc 0 1) * ·)
+      (congrArg sSup (Set.image_congr fun ζ hζ ↦ by dsimp only; rw [hX0_eq ζ hζ]))
+  have hX0_cont' : ∀ k, ContinuousOn (fun ζ ↦ X ζ 0 k) (Icc 0 1) := fun k ↦
+    (hX₀_cont k).congr fun ζ hζ ↦ congr_fun (hX0_eq ζ hζ) k
+  have hv_cont : ContinuousOn (Function.uncurry fun ζ s ↦ (w ζ s 3 + w ζ s 7) / 2)
+      (Icc 0 1 ×ˢ Icc 0 T) := ((hsol.cont_w 3).add (hsol.cont_w 7)).div_const 2
+  obtain ⟨_, _, hX_l1⟩ := R.lemma_friction_stability hμ₁_cont hμ₂_cont hμ₁_nonneg hgrowth
+    hX0_cont' hv_cont (R.isFrBDODESolution_of_isGeneralisedSolutionOn hsol) ht
+  simpa only [hCX1_eq] using hX_l1 z hz
+
+private lemma input_bounds_nonneg {n₁ n₂ nU : ℕ}
+    {Gsrc : (FrBDIdx n₁ n₂ → ℝ) → (Fin 8 → ℝ) → ℝ → (Fin 8 → ℝ)}
+    {H : (Fin 4 → ℝ) → (Fin 4 → ℝ) → (Fin nU → ℝ) → (Fin 8 → ℝ)}
+    {U : ℝ → Fin nU → ℝ} {t : ℝ}
+    (hG0_cont : ContinuousOn (fun z ↦ Gsrc 0 0 z) (Icc 0 1))
+    (hH0_bdd : BddAbove ((fun s ↦ ‖WithLp.toLp 2 (H 0 0 (U s))‖) '' Ici (0 : ℝ)))
+    (ht0 : 0 ≤ t) :
+    0 ≤ riemannFullL2Norm (fun z ↦ Gsrc 0 0 z) ∧
+      BddAbove ((fun s ↦ ‖WithLp.toLp 2 (H 0 0 (U s))‖) '' Icc (0 : ℝ) t) ∧
+      0 ≤ sSup ((fun s ↦ ‖WithLp.toLp 2 (H 0 0 (U s))‖) '' Icc (0 : ℝ) t) := by
+  have hG0_nn : 0 ≤ riemannFullL2Norm (fun z ↦ Gsrc 0 0 z) :=
+    (norm_nonneg _).trans (norm_toLp_le_riemannFullL2Norm hG0_cont ⟨le_rfl, zero_le_one⟩)
+  obtain ⟨MH, hMH⟩ := hH0_bdd
+  have hH_sub_bdd : BddAbove ((fun s ↦ ‖WithLp.toLp 2 (H 0 0 (U s))‖) '' Icc (0 : ℝ) t) :=
+    ⟨MH, fun _ ⟨s, hs, hse⟩ ↦ hse ▸ hMH ⟨s, hs.1, rfl⟩⟩
+  exact ⟨hG0_nn, hH_sub_bdd, (norm_nonneg _).trans (le_csSup hH_sub_bdd ⟨0, ⟨le_rfl, ht0⟩, rfl⟩)⟩
+
+private lemma bw_causalInputVec_le {n₁ n₂ nU : ℕ} (R : KelvinVoigtRheology n₁ n₂)
+    {lam ψ0 φ0 φf : Fin 4 → ℝ} {η : Fin 4 → Fin 3 → ℝ}
+    {μ₁ μ₂ : ℝ → ℝ} {Gsrc : (FrBDIdx n₁ n₂ → ℝ) → (Fin 8 → ℝ) → ℝ → (Fin 8 → ℝ)}
+    {H : (Fin 4 → ℝ) → (Fin 4 → ℝ) → (Fin nU → ℝ) → (Fin 8 → ℝ)}
+    {U : ℝ → Fin nU → ℝ} {X₀ : ℝ → FrBDIdx n₁ n₂ → ℝ} {s t : ℝ} (j : Fin 4)
+    (hBw_nn : ∀ r c, 0 ≤ bGainMatrix (repairedK lam) ψ0 φ0 φf η r c)
+    (hCf1_nn : 0 ≤ R.constCf1 μ₁ μ₂ X₀)
+    (hG0_nn : 0 ≤ riemannFullL2Norm (fun z ↦ Gsrc 0 0 z))
+    (hH_sub_bdd : BddAbove ((fun u ↦ ‖WithLp.toLp 2 (H 0 0 (U u))‖) '' Icc (0 : ℝ) t))
+    (hHt_nn : 0 ≤ sSup ((fun u ↦ ‖WithLp.toLp 2 (H 0 0 (U u))‖) '' Icc (0 : ℝ) t))
+    (hs : s ∈ Icc (0 : ℝ) t) :
+    (bGainMatrix (repairedK lam) ψ0 φ0 φf η *ᵥ causalInputVec R μ₁ μ₂ Gsrc H U X₀ s) j ≤
+      (∑ c : Fin 3, bGainMatrix (repairedK lam) ψ0 φ0 φf η j c) *
+        (R.constCf1 μ₁ μ₂ X₀ + riemannFullL2Norm (fun z ↦ Gsrc 0 0 z) +
+          sSup ((fun u ↦ ‖WithLp.toLp 2 (H 0 0 (U u))‖) '' Icc (0 : ℝ) t)) := by
+  rw [mulVec, dotProduct, Finset.sum_mul]
+  refine Finset.sum_le_sum fun c _ ↦ mul_le_mul_of_nonneg_left ?_ (hBw_nn j c)
+  fin_cases c
+  · simp; linarith
+  · simp; linarith
+  · simp only [Fin.reduceFinMk, causalInputVec_two]
+    have hle_s : sSup ((fun u ↦ ‖WithLp.toLp 2 (H 0 0 (U u))‖) '' Icc (0 : ℝ) s) ≤
+        sSup ((fun u ↦ ‖WithLp.toLp 2 (H 0 0 (U u))‖) '' Icc (0 : ℝ) t) :=
+      csSup_le_csSup hH_sub_bdd ⟨_, ⟨0, ⟨le_rfl, hs.1⟩, rfl⟩⟩
+        (image_mono (Icc_subset_Icc_right hs.2))
+    linarith
+
+private lemma jointStateL1Norm_le_of_w_bound {n₁ n₂ nU : ℕ} (R : KelvinVoigtRheology n₁ n₂)
+    {lam : Fin 4 → ℝ} (hlam : ∀ i, 0 < lam i)
+    {μ₁ μ₂ : ℝ → ℝ} (hμ₁_cont : ContinuousOn μ₁ (Icc 0 1))
+    (hμ₂_cont : ContinuousOn μ₂ (Icc 0 1))
+    (hμ₁_nonneg : ∀ z ∈ Icc (0 : ℝ) 1, 0 ≤ μ₁ z)
+    (hgrowth : ∀ val, ∀ z ∈ Icc (0 : ℝ) 1, R.μ val z ≤ μ₁ z + μ₂ z * regAbs R.ε val)
+    {Gsrc : (FrBDIdx n₁ n₂ → ℝ) → (Fin 8 → ℝ) → ℝ → (Fin 8 → ℝ)}
+    {H : (Fin 4 → ℝ) → (Fin 4 → ℝ) → (Fin nU → ℝ) → (Fin 8 → ℝ)}
+    {U : ℝ → Fin nU → ℝ} {X₀ : ℝ → FrBDIdx n₁ n₂ → ℝ} {w₀ : ℝ → Fin 8 → ℝ}
+    {X : ℝ → ℝ → FrBDIdx n₁ n₂ → ℝ} {w : ℝ → ℝ → Fin 8 → ℝ} {T t : ℝ} (hT : 0 ≤ T)
+    (hX₀_cont : ∀ k, ContinuousOn (fun ζ ↦ X₀ ζ k) (Icc 0 1))
+    (hsol : IsGeneralisedSolutionOn lam (frbdRiemannSource R) Gsrc H U X₀ w₀ X w T)
+    (ht : t ∈ Icc (0 : ℝ) T)
+    (hslice : ∀ s ∈ Icc (0 : ℝ) t, ContinuousOn (fun z ↦ w z s) (Icc 0 1))
+    {M3 Mw : ℝ}
+    (hSub3 : ∀ s ∈ Icc (0 : ℝ) t, riemannSubsysNorm (fun z ↦ w z s) 3 ≤ M3)
+    (hL2_wt : riemannFullL2Norm (fun z ↦ w z t) ≤ Mw) :
+    jointStateL1Norm (fun z ↦ X z t) (fun z ↦ w z t) ≤
+      R.constCX1 μ₁ μ₂ X₀ + R.constCX2 μ₂ * riemannVelCoeff * M3 + 2 * √2 * Mw := by
+  have h0_Icc : (0 : ℝ) ∈ Icc (0 : ℝ) 1 := ⟨le_rfl, zero_le_one⟩
+  have hCX2_nn := (R.consts_nonneg hμ₁_cont hμ₂_cont hX₀_cont).2.2.2.2.2
+  have hCv_nn : 0 ≤ riemannVelCoeff := div_nonneg zero_le_one (sqrt_nonneg 2)
+  have hvSup_le : sSup ((fun p : ℝ × ℝ ↦ |(w p.1 p.2 3 + w p.1 p.2 7) / 2|) ''
+      (Icc 0 1 ×ˢ Icc 0 t)) ≤ riemannVelCoeff * M3 :=
+    csSup_le ⟨_, ⟨(0, 0), ⟨h0_Icc, ⟨le_rfl, ht.1⟩⟩, rfl⟩⟩ fun _ ⟨p, hp, hpe⟩ ↦ hpe ▸
+      (abs_vel_le_riemannVelCoeff_mul_pair (w p.1 p.2)).trans (mul_le_mul_of_nonneg_left
+        ((norm_riemannPair_le_riemannSubsysNorm (hslice p.2 hp.2) 3 hp.1).trans
+          (hSub3 p.2 hp.2)) hCv_nn)
+  have hwt_cont := hslice t ⟨ht.1, le_rfl⟩
+  rw [jointStateL1Norm_def]
+  refine csSup_le ⟨_, ⟨0, h0_Icc, rfl⟩⟩ fun _ ⟨z, hz, hze⟩ ↦ hze ▸ ?_
+  have hXz : (∑ k : FrBDIdx n₁ n₂, |X z t k|) ≤
+      R.constCX1 μ₁ μ₂ X₀ + R.constCX2 μ₂ * riemannVelCoeff * M3 := by
+    have hX := sol_friction_l1_bound R hlam hμ₁_cont hμ₂_cont hμ₁_nonneg hgrowth hT hX₀_cont hsol
+      ht hz
+    nlinarith [mul_le_mul_of_nonneg_left hvSup_le hCX2_nn]
+  have hwz : (∑ m : Fin 8, |w z t m|) ≤ 2 * √2 * Mw := by
+    have hl1 : (∑ m : Fin 8, |w z t m|) ≤ riemannFullL1Norm (fun ζ ↦ w ζ t) := by
+      rw [riemannFullL1Norm_def]
+      exact le_csSup (isCompact_Icc.image_of_continuousOn (continuousOn_finsetSum _ fun m _ ↦
+        (continuousOn_pi.mp hwt_cont m).abs)).bddAbove ⟨z, hz, rfl⟩
+    exact hl1.trans ((riemannNorms_equiv hwt_cont).2.2.2.trans
+      (mul_le_mul_of_nonneg_left hL2_wt (by positivity)))
+  exact add_le_add hXz hwz
 
 /-- **Trajectory-level small-gain bootstrap and box invariance**: for **every** `R.ε ≥ 0`, along
 any generalised solution on `[0, tMax)`
@@ -107,12 +243,11 @@ theorem thm_smallGain_bootstrap_and_box_invariance {n₁ n₂ nU : ℕ}
         jointStateL1Norm (fun z ↦ X z t) (fun z ↦ w z t) ≤
           R.constCX1 μ₁ μ₂ X₀ + R.constCX2 μ₂ * riemannVelCoeff * wBar 3 +
             2 * √2 * ∑ i : Fin 4, wBar i := by
+  obtain ⟨hη_pos, hK_nn, hΘ_nn⟩ :=
+    repairedK_and_thetaMatrix_nonneg R hlam hμ₂_cont hψ_nn hφ_nn hφf_nn hη
   set K := repairedK lam
   set Θ := thetaMatrix K ψ φ φf η (R.constCf2 μ₂)
   set Bw := bGainMatrix K ψ0 φ0 φf η
-  obtain ⟨hη_pos, hK_nn, hΘ_nn⟩ :
-      (∀ i j, 0 < η i j) ∧ (∀ i j, 0 ≤ K i j) ∧ (∀ i j, 0 ≤ Θ i j) :=
-    repairedK_and_thetaMatrix_nonneg R hlam hμ₂_cont hψ_nn hφ_nn hφf_nn hη
   obtain ⟨_, _, ϱ₀, hϱ₀, ε₁, ⟨hε₁_pos, _⟩, ν, hν_pos, hpert⟩ :=
     exists_strict_margin_perturbation hΘ_nn hρ hmargin
   obtain ⟨hUnit0, hRes0_nn, hν_le⟩ := hpert 0 ⟨le_rfl, hϱ₀.le⟩ 0 ⟨le_rfl, hε₁_pos.le⟩
@@ -380,12 +515,10 @@ theorem thm_smallGain_uniform_iss {n₁ n₂ nU : ℕ}
               γ * (R.constCX1 μ₁ μ₂ X₀ + R.constCf1 μ₁ μ₂ X₀ +
                 riemannFullL2Norm (fun z ↦ Gsrc 0 0 z) +
                 sSup ((fun s ↦ ‖WithLp.toLp 2 (H 0 0 (U s))‖) '' Icc (0 : ℝ) t)) := by
-  set K := repairedK lam
-  set Θ := thetaMatrix K ψ φ φf η (R.constCf2 μ₂)
-  set Bw := bGainMatrix K ψ0 φ0 φf η
-  obtain ⟨hη_pos, hK_nn, hΘ_nn⟩ :
-      (∀ i j, 0 < η i j) ∧ (∀ i j, 0 ≤ K i j) ∧ (∀ i j, 0 ≤ Θ i j) :=
-    repairedK_and_thetaMatrix_nonneg R hlam hμ₂_cont hψ_nn hφ_nn hφf_nn hη
+  obtain ⟨hη_pos, hK_nn, hΘ_nn, hBw_nn⟩ :=
+    smallGain_matrices_nonneg R hlam hμ₂_cont hψ0_nn hψ_nn hφ0_nn hφ_nn hφf_nn hη
+  let K := repairedK lam; let Θ := thetaMatrix K ψ φ φf η (R.constCf2 μ₂)
+  let Bw := bGainMatrix K ψ0 φ0 φf η
   obtain ⟨_, hRes0⟩ :=
     (exists_neumann_resolvent_of_spectralRadius_lt_one hΘ_nn hρ).choose_spec.2.1 0
       ⟨le_rfl, (exists_neumann_resolvent_of_spectralRadius_lt_one hΘ_nn hρ).choose_spec.1.le⟩
@@ -397,11 +530,6 @@ theorem thm_smallGain_uniform_iss {n₁ n₂ nU : ℕ}
     dsimp [cCf1]; positivity
   set Ci : Fin 4 → ℝ := fun i ↦
     ∑ j : Fin 4, ((1 - Θ)⁻¹) i j * (√2 * (max (wBar j) 0 / cCf1) + ∑ c : Fin 3, Bw j c)
-  have hBw_nn : ∀ j c, 0 ≤ Bw j c := fun j c ↦ by
-    fin_cases c <;> simp only [Bw, bGainMatrix_apply]
-    · exact mul_nonneg (mul_nonneg (hη_pos j 2).le (hK_nn j 2)) (hφf_nn j)
-    · exact mul_nonneg (mul_nonneg (hη_pos j 1).le (hK_nn j 2)) (hφ0_nn j)
-    · exact mul_nonneg (mul_nonneg (hη_pos j 0).le (hK_nn j 1)) (hψ0_nn j)
   have hCi_nn : ∀ i, 0 ≤ Ci i := fun i ↦ Finset.sum_nonneg fun j _ ↦
     mul_nonneg (hRes_nn i j) (add_nonneg (by positivity) (Finset.sum_nonneg fun c _ ↦ hBw_nn j c))
   have hCX2_nn := (R.consts_nonneg hμ₁_cont hμ₂_cont (X₀ := fun _ _ ↦ 0)
@@ -424,13 +552,7 @@ theorem thm_smallGain_uniform_iss {n₁ n₂ nU : ℕ}
   have hCf1_ge := (R.constCf1_pos_universal hμ₁_cont hμ₂_cont hgrowth hX₀_cont).2
   set Sin := R.constCf1 μ₁ μ₂ X₀ + riemannFullL2Norm (fun z ↦ Gsrc 0 0 z) +
     sSup ((fun s ↦ ‖WithLp.toLp 2 (H 0 0 (U s))‖) '' Icc (0 : ℝ) t)
-  have hG0_nn : 0 ≤ riemannFullL2Norm (fun z ↦ Gsrc 0 0 z) :=
-    (norm_nonneg _).trans (norm_toLp_le_riemannFullL2Norm hG0_cont h0_Icc)
-  obtain ⟨MH, hMH⟩ := hH0_bdd
-  have hH_sub_bdd : BddAbove ((fun s ↦ ‖WithLp.toLp 2 (H 0 0 (U s))‖) '' Icc (0 : ℝ) t) :=
-    ⟨MH, fun _ ⟨s, hs, hse⟩ ↦ hse ▸ hMH ⟨s, hs.1, rfl⟩⟩
-  have hHt_nn : 0 ≤ sSup ((fun s ↦ ‖WithLp.toLp 2 (H 0 0 (U s))‖) '' Icc (0 : ℝ) t) :=
-    (norm_nonneg _).trans (le_csSup hH_sub_bdd ⟨0, ⟨le_rfl, ht.1⟩, rfl⟩)
+  obtain ⟨hG0_nn, hH_sub_bdd, hHt_nn⟩ := input_bounds_nonneg hG0_cont hH0_bdd ht.1
   have hSin_nn : 0 ≤ Sin := by dsimp [Sin]; linarith [hcCf1_pos, hCf1_ge]
   have hW0_le_wBar : ∀ j : Fin 4, initSubsysNormVec w₀ j ≤ max (wBar j) 0 := fun j ↦ by
     have hw0_eq : ∀ z ∈ Icc (0 : ℝ) 1, w z 0 = w₀ z := fun z hz ↦ (hsol.init_eq hlam hT hz).2
@@ -457,18 +579,8 @@ theorem thm_smallGain_uniform_iss {n₁ n₂ nU : ℕ}
         rw [div_mul_cancel₀ _ hcCf1_pos.ne'] at this
         exact (hW0_le_wBar j).trans this
       simpa [K, mul_assoc] using mul_le_mul_of_nonneg_left hwj (sqrt_nonneg 2)
-    have h2 : (Bw *ᵥ causalInputVec R μ₁ μ₂ Gsrc H U X₀ s) j ≤ (∑ c : Fin 3, Bw j c) * Sin := by
-      rw [mulVec, dotProduct, Finset.sum_mul]
-      refine Finset.sum_le_sum fun c _ ↦ mul_le_mul_of_nonneg_left ?_ (hBw_nn j c)
-      fin_cases c
-      · dsimp [Sin]; simp; linarith
-      · dsimp [Sin]; simp; linarith
-      · dsimp [Sin]; simp only [causalInputVec_two]
-        have hle_s : sSup ((fun u ↦ ‖WithLp.toLp 2 (H 0 0 (U u))‖) '' Icc (0 : ℝ) s) ≤
-            sSup ((fun u ↦ ‖WithLp.toLp 2 (H 0 0 (U u))‖) '' Icc (0 : ℝ) t) :=
-          csSup_le_csSup hH_sub_bdd ⟨_, ⟨0, ⟨le_rfl, hs.1⟩, rfl⟩⟩
-            (image_mono (Icc_subset_Icc_right hs.2))
-        linarith [hcCf1_pos, hCf1_ge, hle_s]
+    have h2 : (Bw *ᵥ causalInputVec R μ₁ μ₂ Gsrc H U X₀ s) j ≤ (∑ c : Fin 3, Bw j c) * Sin :=
+      bw_causalInputVec_le R j hBw_nn (hcCf1_pos.le.trans hCf1_ge) hG0_nn hH_sub_bdd hHt_nn hs
     exact add_le_add h1 h2
   have hwt_cont := (mem_riemannBox_iff.mp (hboot T hT hT_lt t ht).2.1).1
   have hL2_wt : riemannFullL2Norm (fun z ↦ w z t) ≤ (∑ i : Fin 4, Ci i) * Sin := by
@@ -487,59 +599,225 @@ theorem thm_smallGain_uniform_iss {n₁ n₂ nU : ℕ}
     have hmul := mul_le_mul_of_nonneg_right hγ_ge hSin_nn
     have hexp_nn : 0 ≤ 1 * riemannFullL2Norm w₀ * Real.exp (-1 * t) := by positivity
     linarith
-  · have hX0_eq : ∀ z ∈ Icc (0 : ℝ) 1, X z 0 = X₀ z := fun z hz ↦ (hsol.init_eq hlam hT hz).1
-    have hCX1_eq : R.constCX1 μ₁ μ₂ (fun ζ ↦ X ζ 0) = R.constCX1 μ₁ μ₂ X₀ :=
-      congrArg (sSup (R.stateNormFactor '' Icc 0 1) * ·)
-        (congrArg sSup (Set.image_congr fun z hz ↦ by dsimp only; rw [hX0_eq z hz]))
-    have hX0_cont' : ∀ k, ContinuousOn (fun z ↦ X z 0 k) (Icc 0 1) := fun k ↦
-      (hX₀_cont k).congr fun z hz ↦ congr_fun (hX0_eq z hz) k
-    have hv_cont : ContinuousOn (Function.uncurry fun z s ↦ (w z s 3 + w z s 7) / 2)
-        (Icc 0 1 ×ˢ Icc 0 T) := ((hsol.cont_w 3).add (hsol.cont_w 7)).div_const 2
-    obtain ⟨_, _, hX_l1⟩ := R.lemma_friction_stability hμ₁_cont hμ₂_cont hμ₁_nonneg hgrowth
-      hX0_cont' hv_cont (R.isFrBDODESolution_of_isGeneralisedSolutionOn hsol) ht
-    have hvSup_le : sSup ((fun p : ℝ × ℝ ↦ |(w p.1 p.2 3 + w p.1 p.2 7) / 2|) ''
-        (Icc 0 1 ×ˢ Icc 0 t)) ≤ riemannVelCoeff * (Ci 3 * Sin) :=
-      csSup_le ⟨_, ⟨(0, 0), ⟨h0_Icc, ⟨le_rfl, ht.1⟩⟩, rfl⟩⟩ fun _ ⟨p, hp, hpe⟩ ↦ hpe ▸
-        (abs_vel_le_riemannVelCoeff_mul_pair (w p.1 p.2)).trans (mul_le_mul_of_nonneg_left
-          ((norm_riemannPair_le_riemannSubsysNorm (mem_riemannBox_iff.mp
-            (hboot T hT hT_lt p.2 ⟨hp.2.1, hp.2.2.trans ht.2⟩).2.1).1 3 hp.1).trans
-            (hWi_le p.2 hp.2 3)) hCv_nn)
-    have hCX1_nn := (R.consts_nonneg hμ₁_cont hμ₂_cont hX₀_cont).2.2.2.2.1
-    have hjoint : jointStateL1Norm (fun z ↦ X z t) (fun z ↦ w z t) ≤
-        R.constCX1 μ₁ μ₂ X₀ + (R.constCX2 μ₂ * riemannVelCoeff * Ci 3 +
-          2 * √2 * ∑ i : Fin 4, Ci i) * Sin := by
-      rw [jointStateL1Norm_def]
-      refine csSup_le ⟨_, ⟨0, h0_Icc, rfl⟩⟩ fun _ ⟨z, hz, hze⟩ ↦ hze ▸ ?_
-      have hXz : (∑ k : FrBDIdx n₁ n₂, |X z t k|) ≤
-          R.constCX1 μ₁ μ₂ X₀ + R.constCX2 μ₂ * (riemannVelCoeff * (Ci 3 * Sin)) := by
-        rw [← hCX1_eq]
-        exact (hX_l1 z hz).trans (add_le_add le_rfl (mul_le_mul_of_nonneg_left hvSup_le hCX2_nn))
-      have hwz : (∑ m : Fin 8, |w z t m|) ≤ 2 * √2 * ((∑ i : Fin 4, Ci i) * Sin) := by
-        have hl1 : (∑ m : Fin 8, |w z t m|) ≤ riemannFullL1Norm (fun ζ ↦ w ζ t) := by
-          rw [riemannFullL1Norm_def]
-          exact le_csSup (isCompact_Icc.image_of_continuousOn (continuousOn_finsetSum _ fun m _ ↦
-            (continuousOn_pi.mp hwt_cont m).abs)).bddAbove ⟨z, hz, rfl⟩
-        exact hl1.trans ((riemannNorms_equiv hwt_cont).2.2.2.trans
-          (mul_le_mul_of_nonneg_left hL2_wt (by positivity)))
-      linarith [show R.constCX2 μ₂ * (riemannVelCoeff * (Ci 3 * Sin)) +
-        2 * √2 * ((∑ i : Fin 4, Ci i) * Sin) =
-        (R.constCX2 μ₂ * riemannVelCoeff * Ci 3 + 2 * √2 * ∑ i : Fin 4, Ci i) * Sin by ring]
+  · have hCX1_nn := (R.consts_nonneg hμ₁_cont hμ₂_cont hX₀_cont).2.2.2.2.1
+    have hjoint := jointStateL1Norm_le_of_w_bound R hlam hμ₁_cont hμ₂_cont hμ₁_nonneg hgrowth hT
+      hX₀_cont hsol ht (fun s hs ↦ (mem_riemannBox_iff.mp
+        (hboot T hT hT_lt s ⟨hs.1, hs.2.trans ht.2⟩).2.1).1)
+      (fun s hs ↦ hWi_le s hs 3) hL2_wt
     have hγ_ge1 : 1 ≤ γ := by
       dsimp [γ]
       linarith [mul_nonneg (mul_nonneg hCX2_nn hCv_nn) (hCi_nn 3),
         mul_nonneg (by positivity : (0 : ℝ) ≤ 2 * √2)
           (Finset.sum_nonneg fun i (_ : i ∈ Finset.univ) ↦ hCi_nn i)]
-    have hRHS : R.constCX1 μ₁ μ₂ X₀ + (R.constCX2 μ₂ * riemannVelCoeff * Ci 3 +
-          2 * √2 * ∑ i : Fin 4, Ci i) * Sin ≤
+    have hRHS : R.constCX1 μ₁ μ₂ X₀ + R.constCX2 μ₂ * riemannVelCoeff * (Ci 3 * Sin) +
+          2 * √2 * ((∑ i : Fin 4, Ci i) * Sin) ≤
         γ * (R.constCX1 μ₁ μ₂ X₀ + Sin) := by
       dsimp [γ]; nlinarith
-    dsimp [Sin] at hjoint hRHS
-    linarith [show R.constCX1 μ₁ μ₂ X₀ + (R.constCf1 μ₁ μ₂ X₀ +
-      riemannFullL2Norm (fun z ↦ Gsrc 0 0 z) +
-      sSup ((fun s ↦ ‖WithLp.toLp 2 (H 0 0 (U s))‖) '' Icc (0 : ℝ) t)) =
-      R.constCX1 μ₁ μ₂ X₀ + R.constCf1 μ₁ μ₂ X₀ +
-      riemannFullL2Norm (fun z ↦ Gsrc 0 0 z) +
-      sSup ((fun s ↦ ‖WithLp.toLp 2 (H 0 0 (U s))‖) '' Icc (0 : ℝ) t) by ring]
+    dsimp [Sin] at hRHS
+    have : (0 : ℝ) ≤ 1 * riemannFullL2Norm w₀ := mul_nonneg zero_le_one hw0_nn
+    linarith [hjoint, hRHS]
+
+/-- **Uniform sharp matrix exponential ISS estimate for `0 < R.ε`**: when `0 < R.ε`, there exist
+`ε₀ > 0`, `ε ∈ (0, ε₀)`, `ϱ > 0`, and `δ > 0` (completely independent of `wBar, Gsrc, H, U, X₀, w₀,
+X, w, tMax`) such that the exact componentwise Neumann-resolvent exponential ISS inequality holds on
+`[0, tMax)`. -/
+private theorem thm_smallGain_sharp_matrix_iss_of_eps_pos_core {n₁ n₂ nU : ℕ}
+    (R : KelvinVoigtRheology n₁ n₂) (hε_pos : 0 < R.ε)
+    {lam : Fin 4 → ℝ} (hlam : ∀ i, 0 < lam i)
+    {μ₁ μ₂ : ℝ → ℝ} (hμ₁_cont : ContinuousOn μ₁ (Icc 0 1))
+    (hμ₂_cont : ContinuousOn μ₂ (Icc 0 1))
+    (hμ₁_nonneg : ∀ z ∈ Icc (0 : ℝ) 1, 0 ≤ μ₁ z)
+    (hgrowth : ∀ val, ∀ z ∈ Icc (0 : ℝ) 1, R.μ val z ≤ μ₁ z + μ₂ z * regAbs R.ε val)
+    {ψ0 φ0 φf : Fin 4 → ℝ} {ψ φ : Fin 4 → Fin 4 → ℝ} {η : Fin 4 → Fin 3 → ℝ}
+    (hψ0_nn : ∀ i, 0 ≤ ψ0 i) (hψ_nn : ∀ i j, 0 ≤ ψ i j)
+    (hφ0_nn : ∀ i, 0 ≤ φ0 i) (hφ_nn : ∀ i j, 0 ≤ φ i j) (hφf_nn : ∀ i, 0 ≤ φf i)
+    (hη : IsEtaPartition η)
+    (hρ : spectralRadius ℂ
+      ((thetaMatrix (repairedK lam) ψ φ φf η (R.constCf2 μ₂)).map Complex.ofRealHom) < 1) :
+    ∃ ε₀ > 0, ∃ ε ∈ Ioo (0 : ℝ) ε₀, ∃ ϱ > 0, ∃ δ > 0,
+      (∀ i j, 0 ≤ ((1 - (1 + ε) •
+        thetaMatrix (repairedK lam) ψ φ φf η (R.constCf2 μ₂))⁻¹) i j) ∧
+      ∀ {wBar : Fin 4 → ℝ}
+        {Gsrc : (FrBDIdx n₁ n₂ → ℝ) → (Fin 8 → ℝ) → ℝ → (Fin 8 → ℝ)}
+        {H : (Fin 4 → ℝ) → (Fin 4 → ℝ) → (Fin nU → ℝ) → (Fin 8 → ℝ)}
+        {U : ℝ → Fin nU → ℝ} {X₀ : ℝ → FrBDIdx n₁ n₂ → ℝ} {w₀ : ℝ → Fin 8 → ℝ}
+        {X : ℝ → ℝ → FrBDIdx n₁ n₂ → ℝ} {w : ℝ → ℝ → Fin 8 → ℝ} {tMax : ℝ≥0∞},
+        (∀ Xv wv, ∀ z ∈ Icc (0 : ℝ) 1, ∀ i : Fin 4,
+          wPos (Gsrc Xv wv z) i = wNeg (Gsrc Xv wv z) i) →
+        ContinuousOn (fun z ↦ Gsrc 0 0 z) (Icc 0 1) →
+        (∀ (Xp : ℝ → FrBDIdx n₁ n₂ → ℝ) (wp : ℝ → Fin 8 → ℝ),
+          (∀ k, ContinuousOn (fun z ↦ Xp z k) (Icc 0 1)) →
+          wp ∈ riemannBox wBar → ∀ z ∈ Icc (0 : ℝ) 1, ∀ i : Fin 4,
+            ‖riemannPair (Gsrc (Xp z) (wp z) z) i‖ ≤
+              φ0 i * riemannFullL2Norm (fun ζ ↦ Gsrc 0 0 ζ) +
+              (∑ j : Fin 4, φ i j * riemannSubsysNorm wp j) +
+              φf i * sSup ((fun ζ ↦ |Xp ζ (.inl ())|) '' Icc (0 : ℝ) 1)) →
+        BddAbove ((fun s ↦ ‖WithLp.toLp 2 (H 0 0 (U s))‖) '' Ici (0 : ℝ)) →
+        (∀ (wp : ℝ → Fin 8 → ℝ) (u : Fin nU → ℝ),
+          wp ∈ riemannBox wBar → ∀ i : Fin 4,
+            ‖riemannPair (H (wPos (wp 1)) (wNeg (wp 0)) u) i‖ ≤
+              ψ0 i * ‖WithLp.toLp 2 (H 0 0 u)‖ + ∑ j : Fin 4, ψ i j * riemannSubsysNorm wp j) →
+        (∀ k, ContinuousOn (fun z ↦ X₀ z k) (Icc 0 1)) →
+        ContinuousOn w₀ (Icc 0 1) →
+        (∀ i : Fin 4,
+          (aDecayMatrix (fun j ↦ repairedK lam j 0) lam 0 *ᵥ initSubsysNormVec w₀ +
+            bGainMatrix (repairedK lam) ψ0 φ0 φf η *ᵥ
+              globalInputVec R μ₁ μ₂ Gsrc H U X₀) i <
+          ((1 - thetaMatrix (repairedK lam) ψ φ φf η (R.constCf2 μ₂)) *ᵥ wBar) i) →
+        0 < tMax →
+        IsGeneralisedSolutionBefore lam (frbdRiemannSource R) Gsrc H U X₀ w₀ X w tMax →
+        ∀ T : ℝ, 0 ≤ T → ENNReal.ofReal T < tMax → ∀ t ∈ Icc (0 : ℝ) T, ∀ i : Fin 4,
+          riemannSubsysNorm (fun z ↦ w z t) i ≤
+            (((1 - (1 + ε) • thetaMatrix (repairedK lam) ψ φ φf η (R.constCf2 μ₂))⁻¹) *ᵥ
+              (Real.exp (-δ * t) •
+                  (aDecayMatrix (fun j ↦ repairedK lam j 0) lam ϱ *ᵥ initSubsysNormVec w₀) +
+                (1 + ε) • (bGainMatrix (repairedK lam) ψ0 φ0 φf η *ᵥ
+                  causalInputVec R μ₁ μ₂ Gsrc H U X₀ t))) i := by
+  set K := repairedK lam
+  set Θ := thetaMatrix K ψ φ φf η (R.constCf2 μ₂)
+  obtain ⟨_, _, hΘ_nn⟩ :
+      (∀ i j, 0 < η i j) ∧ (∀ i j, 0 ≤ K i j) ∧ (∀ i j, 0 ≤ Θ i j) :=
+    repairedK_and_thetaMatrix_nonneg R hlam hμ₂_cont hψ_nn hφ_nn hφf_nn hη
+  obtain ⟨ε₀, hε₀, hRes, _⟩ := exists_neumann_resolvent_of_spectralRadius_lt_one hΘ_nn hρ
+  set ε := ε₀ / 2
+  have hε_gt : 0 < ε := half_pos hε₀
+  have hε_lt : ε < ε₀ := half_lt_self hε₀
+  obtain ⟨hUnit_ε, _, hRes_nn, _⟩ := hRes ε ⟨hε_gt.le, hε_lt.le⟩
+  set εSub := Real.sqrt (1 + ε) - 1
+  have hεSub_pos : 0 < εSub := sub_pos.mpr (Real.lt_sqrt_of_sq_lt (by linarith))
+  have hprod_ε : (1 + εSub) * (1 + εSub) = 1 + ε := by
+    dsimp [εSub]; ring_nf; rw [Real.sq_sqrt (by linarith)]
+  obtain ⟨κf, hκf_pos, hsharp⟩ := R.lemma_friction_sharp_fading_memory_of_eps_pos_global
+    hε_pos hεSub_pos hμ₁_cont hμ₂_cont hμ₁_nonneg hgrowth
+  set δChar := Finset.univ.inf' Finset.univ_nonempty fun i : Fin 4 ↦ lam i * Real.log (1 + εSub)
+  have hδChar_pos : 0 < δChar := (Finset.lt_inf'_iff Finset.univ_nonempty).mpr fun i _ ↦
+    mul_pos (hlam i) (Real.log_pos (by linarith))
+  set δ := min (1 : ℝ) (min κf δChar)
+  have hδ_pos : 0 < δ := lt_min one_pos (lt_min hκf_pos hδChar_pos)
+  refine ⟨ε₀, hε₀, ε, ⟨hε_gt, hε_lt⟩, 1, one_pos, δ, hδ_pos, hRes_nn, ?_⟩
+  intro wBar Gsrc H U X₀ w₀ X w tMax hG_symm hG0_cont hG_bound hH0_bdd hH_bound hX₀_cont hw₀_cont
+    hmargin htMax hsol_before T hT hT_lt t ht i
+  obtain ⟨_, _, hboot⟩ := thm_smallGain_bootstrap_and_box_invariance R hlam hμ₁_cont hμ₂_cont
+    hμ₁_nonneg hgrowth hψ0_nn hψ_nn hφ0_nn hφ_nn hφf_nn hη hρ hG_symm hG0_cont hG_bound hH0_bdd
+    hH_bound hX₀_cont hw₀_cont hmargin htMax hsol_before
+  have hsol := hsol_before T hT hT_lt
+  have hbox_T : ∀ s ∈ Icc (0 : ℝ) T, (fun z ↦ w z s) ∈ riemannBox wBar := fun s hs ↦
+    (hboot T hT hT_lt s hs).2.1
+  have hX0_eq : ∀ z ∈ Icc (0 : ℝ) 1, X z 0 = X₀ z := fun z hz ↦ (hsol.init_eq hlam hT hz).1
+  have hCf1_eq : R.constCf1 μ₁ μ₂ (fun ζ ↦ X ζ 0) = R.constCf1 μ₁ μ₂ X₀ :=
+    congrArg sSup (Set.image_congr fun z hz ↦ by dsimp only; rw [hX0_eq z hz])
+  have hX0_cont' : ∀ k, ContinuousOn (fun z ↦ X z 0 k) (Icc 0 1) := fun k ↦
+    (hX₀_cont k).congr fun z hz ↦ congr_fun (hX0_eq z hz) k
+  have hexp_c : ∀ j : Fin 4, Real.exp (δ / lam j) ≤ 1 + εSub := fun j ↦ by
+    have hd : δ ≤ lam j * Real.log (1 + εSub) :=
+      (min_le_right _ _).trans ((min_le_right _ _).trans (Finset.inf'_le _ (Finset.mem_univ j)))
+    exact (Real.exp_le_exp.mpr ((div_le_iff₀ (hlam j)).mpr (by linarith))).trans_eq
+      (Real.exp_log (by linarith))
+  exact smallGain_resolvent_bound_on_box R hlam hμ₁_cont hμ₂_cont hψ0_nn hψ_nn hφ0_nn hφ_nn
+    hφf_nn hη hG_symm hG0_cont hG_bound hH0_bdd hH_bound hX₀_cont hw₀_cont hsol ht
+    (fun s hs ↦ hbox_T s ⟨hs.1, hs.2.trans ht.2⟩) hδ_pos.le (min_le_left _ _) hεSub_pos.le
+    hεSub_pos.le hprod_ε hexp_c hUnit_ε hRes_nn
+    (fun z hz s hs ↦ by
+      have hsol_s := hsol.mono (hs.2.trans ht.2)
+      have hv_cont_s : ContinuousOn (Function.uncurry fun ζ u ↦ (w ζ u 3 + w ζ u 7) / 2)
+          (Icc 0 1 ×ˢ Icc 0 s) := ((hsol_s.cont_w 3).add (hsol_s.cont_w 7)).div_const 2
+      have hfs := hsharp ⟨hδ_pos, (min_le_right _ _).trans (min_le_left _ _)⟩ hX0_cont' hv_cont_s
+        (R.isFrBDODESolution_of_isGeneralisedSolutionOn hsol_s) z hz s ⟨hs.1, le_rfl⟩
+      have hW3_bdd :
+          BddAbove ((fun u ↦ Real.exp (δ * u) * riemannSubsysNorm (fun ζ ↦ w ζ u) 3) '' Icc 0 t) :=
+        ⟨Real.exp (δ * t) * max (wBar 3) 0, fun _ ⟨u, hu, hue⟩ ↦ hue ▸ mul_le_mul
+          (Real.exp_le_exp.mpr (mul_le_mul_of_nonneg_left hu.2 hδ_pos.le))
+          (((mem_riemannBox_iff.mp (hbox_T u ⟨hu.1, hu.2.trans ht.2⟩)).2 3).trans
+            (le_max_left _ _))
+          (riemannSubsysNorm_nonneg _ _) (Real.exp_nonneg _)⟩
+      have hv_exp_sup : sSup ((fun p : ℝ × ℝ ↦
+            Real.exp (δ * p.2) * |(w p.1 p.2 3 + w p.1 p.2 7) / 2|) ''
+            (Icc (0 : ℝ) 1 ×ˢ Icc 0 s)) ≤
+          riemannVelCoeff * sSup ((fun u ↦
+            Real.exp (δ * u) * riemannSubsysNorm (fun ζ ↦ w ζ u) 3) '' Icc 0 t) :=
+        csSup_le ⟨_, ⟨(0, 0), ⟨⟨le_rfl, zero_le_one⟩, ⟨le_rfl, hs.1⟩⟩, rfl⟩⟩
+          fun _ ⟨p, hp, hpe⟩ ↦ hpe ▸ by
+            have hut : p.2 ∈ Icc (0 : ℝ) t := ⟨hp.2.1, hp.2.2.trans hs.2⟩
+            have huT : p.2 ∈ Icc (0 : ℝ) T := ⟨hut.1, hut.2.trans ht.2⟩
+            have h1 := mul_le_mul_of_nonneg_left (abs_vel_le_riemannVelCoeff_mul_pair (w p.1 p.2))
+              (Real.exp_nonneg (δ * p.2))
+            have h2 : Real.exp (δ * p.2) * (riemannVelCoeff * ‖riemannPair (w p.1 p.2) 3‖) =
+                riemannVelCoeff * (Real.exp (δ * p.2) * ‖riemannPair (w p.1 p.2) 3‖) := by ring
+            have h3 := mul_le_mul_of_nonneg_left
+              (norm_riemannPair_le_riemannSubsysNorm
+                (mem_riemannBox_iff.mp (hbox_T p.2 huT)).1 3 hp.1)
+              (Real.exp_nonneg (δ * p.2))
+            have h4 := h3.trans (le_csSup hW3_bdd ⟨p.2, hut, rfl⟩)
+            have hCv_nn : 0 ≤ riemannVelCoeff := div_nonneg zero_le_one (sqrt_nonneg 2)
+            have h5 := mul_le_mul_of_nonneg_left h4 hCv_nn
+            exact h1.trans (h2.trans_le h5)
+      have hexp_st : Real.exp (δ * s) ≤ Real.exp (δ * t) :=
+        Real.exp_le_exp.mpr (mul_le_mul_of_nonneg_left hs.2 hδ_pos.le)
+      have hCf1_nn := (R.consts_nonneg hμ₁_cont hμ₂_cont hX₀_cont).2.2.1
+      have hCf2_nn := (R.constCf2_pos hμ₂_cont).le
+      rw [hCf1_eq] at hfs
+      exact hfs.trans (add_le_add
+        (mul_le_mul_of_nonneg_left hexp_st (by positivity))
+        ((mul_le_mul_of_nonneg_left hv_exp_sup (by positivity)).trans_eq (by ring)))) i
+
+/-- **Uniform sharp matrix exponential ISS estimate for `0 < R.ε`**: when `0 < R.ε`, there exist
+`ε₀ > 0`, `ε ∈ (0, ε₀)`, `ϱ > 0`, and `δ > 0` (completely independent of `wBar, Gsrc, H, U, X₀, w₀,
+X, w, tMax`) such that the exact componentwise Neumann-resolvent exponential ISS inequality holds on
+`[0, tMax)`. -/
+theorem thm_smallGain_sharp_matrix_iss_of_eps_pos_uniform {n₁ n₂ nU : ℕ}
+    (R : KelvinVoigtRheology n₁ n₂) (hε_pos : 0 < R.ε)
+    {lam : Fin 4 → ℝ} (hlam : ∀ i, 0 < lam i)
+    {μ₁ μ₂ : ℝ → ℝ} (hμ₁_cont : ContinuousOn μ₁ (Icc 0 1))
+    (hμ₂_cont : ContinuousOn μ₂ (Icc 0 1))
+    (hμ₁_nonneg : ∀ z ∈ Icc (0 : ℝ) 1, 0 ≤ μ₁ z)
+    (hgrowth : ∀ val, ∀ z ∈ Icc (0 : ℝ) 1, R.μ val z ≤ μ₁ z + μ₂ z * regAbs R.ε val)
+    {ψ0 φ0 φf : Fin 4 → ℝ} {ψ φ : Fin 4 → Fin 4 → ℝ} {η : Fin 4 → Fin 3 → ℝ}
+    (hψ0_nn : ∀ i, 0 ≤ ψ0 i) (hψ_nn : ∀ i j, 0 ≤ ψ i j)
+    (hφ0_nn : ∀ i, 0 ≤ φ0 i) (hφ_nn : ∀ i j, 0 ≤ φ i j) (hφf_nn : ∀ i, 0 ≤ φf i)
+    (hη : IsEtaPartition η)
+    (hρ : spectralRadius ℂ
+      ((thetaMatrix (repairedK lam) ψ φ φf η (R.constCf2 μ₂)).map Complex.ofRealHom) < 1) :
+    ∃ ε₀ > 0, ∃ ε ∈ Ioo (0 : ℝ) ε₀, ∃ ϱ > 0, ∃ δ > 0,
+      ∀ {wBar : Fin 4 → ℝ}
+        {Gsrc : (FrBDIdx n₁ n₂ → ℝ) → (Fin 8 → ℝ) → ℝ → (Fin 8 → ℝ)}
+        {H : (Fin 4 → ℝ) → (Fin 4 → ℝ) → (Fin nU → ℝ) → (Fin 8 → ℝ)}
+        {U : ℝ → Fin nU → ℝ} {X₀ : ℝ → FrBDIdx n₁ n₂ → ℝ} {w₀ : ℝ → Fin 8 → ℝ}
+        {X : ℝ → ℝ → FrBDIdx n₁ n₂ → ℝ} {w : ℝ → ℝ → Fin 8 → ℝ} {tMax : ℝ≥0∞},
+        (∀ Xv wv, ∀ z ∈ Icc (0 : ℝ) 1, ∀ i : Fin 4,
+          wPos (Gsrc Xv wv z) i = wNeg (Gsrc Xv wv z) i) →
+        ContinuousOn (fun z ↦ Gsrc 0 0 z) (Icc 0 1) →
+        (∀ (Xp : ℝ → FrBDIdx n₁ n₂ → ℝ) (wp : ℝ → Fin 8 → ℝ),
+          (∀ k, ContinuousOn (fun z ↦ Xp z k) (Icc 0 1)) →
+          wp ∈ riemannBox wBar → ∀ z ∈ Icc (0 : ℝ) 1, ∀ i : Fin 4,
+            ‖riemannPair (Gsrc (Xp z) (wp z) z) i‖ ≤
+              φ0 i * riemannFullL2Norm (fun ζ ↦ Gsrc 0 0 ζ) +
+              (∑ j : Fin 4, φ i j * riemannSubsysNorm wp j) +
+              φf i * sSup ((fun ζ ↦ |Xp ζ (.inl ())|) '' Icc (0 : ℝ) 1)) →
+        BddAbove ((fun s ↦ ‖WithLp.toLp 2 (H 0 0 (U s))‖) '' Ici (0 : ℝ)) →
+        (∀ (wp : ℝ → Fin 8 → ℝ) (u : Fin nU → ℝ),
+          wp ∈ riemannBox wBar → ∀ i : Fin 4,
+            ‖riemannPair (H (wPos (wp 1)) (wNeg (wp 0)) u) i‖ ≤
+              ψ0 i * ‖WithLp.toLp 2 (H 0 0 u)‖ + ∑ j : Fin 4, ψ i j * riemannSubsysNorm wp j) →
+        (∀ k, ContinuousOn (fun z ↦ X₀ z k) (Icc 0 1)) →
+        ContinuousOn w₀ (Icc 0 1) →
+        (∀ i : Fin 4,
+          (aDecayMatrix (fun j ↦ repairedK lam j 0) lam 0 *ᵥ initSubsysNormVec w₀ +
+            bGainMatrix (repairedK lam) ψ0 φ0 φf η *ᵥ
+              globalInputVec R μ₁ μ₂ Gsrc H U X₀) i <
+          ((1 - thetaMatrix (repairedK lam) ψ φ φf η (R.constCf2 μ₂)) *ᵥ wBar) i) →
+        0 < tMax →
+        IsGeneralisedSolutionBefore lam (frbdRiemannSource R) Gsrc H U X₀ w₀ X w tMax →
+        ∀ T : ℝ, 0 ≤ T → ENNReal.ofReal T < tMax → ∀ t ∈ Icc (0 : ℝ) T, ∀ i : Fin 4,
+          riemannSubsysNorm (fun z ↦ w z t) i ≤
+            (((1 - (1 + ε) • thetaMatrix (repairedK lam) ψ φ φf η (R.constCf2 μ₂))⁻¹) *ᵥ
+              (Real.exp (-δ * t) •
+                  (aDecayMatrix (fun j ↦ repairedK lam j 0) lam ϱ *ᵥ initSubsysNormVec w₀) +
+                (1 + ε) • (bGainMatrix (repairedK lam) ψ0 φ0 φf η *ᵥ
+                  causalInputVec R μ₁ μ₂ Gsrc H U X₀ t))) i := by
+  obtain ⟨ε₀, hε₀, ε, hε, ϱ, hϱ, δ, hδ, _, hunif⟩ :=
+    thm_smallGain_sharp_matrix_iss_of_eps_pos_core R hε_pos hlam hμ₁_cont hμ₂_cont hμ₁_nonneg
+      hgrowth hψ0_nn hψ_nn hφ0_nn hφ_nn hφf_nn hη hρ
+  exact ⟨ε₀, hε₀, ε, hε, ϱ, hϱ, δ, hδ, hunif⟩
 
 /-- **Sharp matrix exponential ISS estimate for `0 < R.ε`**: when
 `0 < R.ε`, there exist `ε₀ > 0`, `ε ∈ (0, ε₀)`, `ϱ > 0`, and `δ > 0` (independent of `tMax`) such
@@ -593,98 +871,375 @@ theorem thm_smallGain_sharp_matrix_iss_of_eps_pos {n₁ n₂ nU : ℕ}
                 (aDecayMatrix (fun j ↦ repairedK lam j 0) lam ϱ *ᵥ initSubsysNormVec w₀) +
               (1 + ε) • (bGainMatrix (repairedK lam) ψ0 φ0 φf η *ᵥ
                 causalInputVec R μ₁ μ₂ Gsrc H U X₀ t))) i := by
-  set K := repairedK lam
-  set Θ := thetaMatrix K ψ φ φf η (R.constCf2 μ₂)
-  obtain ⟨hη_pos, hK_nn, hΘ_nn⟩ :
-      (∀ i j, 0 < η i j) ∧ (∀ i j, 0 ≤ K i j) ∧ (∀ i j, 0 ≤ Θ i j) :=
-    repairedK_and_thetaMatrix_nonneg R hlam hμ₂_cont hψ_nn hφ_nn hφf_nn hη
-  obtain ⟨ε₀, hε₀, ϱ₀, hϱ₀, ε₁, ⟨hε₁_pos, hε₁_le⟩, _, _, hpert⟩ :=
-    exists_strict_margin_perturbation hΘ_nn hρ hmargin
-  set ε := ε₁ / 2
-  have hε_gt : 0 < ε := half_pos hε₁_pos
-  have hε_lt : ε < ε₀ := (half_lt_self hε₁_pos).trans_le hε₁_le
-  obtain ⟨hUnit_ε, hRes_nn, _⟩ := hpert ϱ₀ ⟨hϱ₀.le, le_rfl⟩ ε ⟨hε_gt.le, (half_lt_self hε₁_pos).le⟩
-  set εSub := Real.sqrt (1 + ε) - 1
-  have hεSub_pos : 0 < εSub := sub_pos.mpr (Real.lt_sqrt_of_sq_lt (by linarith))
-  have hprod_ε : (1 + εSub) * (1 + εSub) = 1 + ε := by
-    dsimp [εSub]; ring_nf; rw [Real.sq_sqrt (by linarith)]
-  obtain ⟨κf, hκf_pos, hsharp⟩ := R.lemma_friction_sharp_fading_memory_of_eps_pos
-    (vBar := riemannVelCoeff * wBar 3) hε_pos hεSub_pos hμ₁_cont hμ₂_cont hμ₁_nonneg hgrowth
-  set δChar := Finset.univ.inf' Finset.univ_nonempty fun i : Fin 4 ↦ lam i * Real.log (1 + εSub)
-  have hδChar_pos : 0 < δChar := (Finset.lt_inf'_iff Finset.univ_nonempty).mpr fun i _ ↦
-    mul_pos (hlam i) (Real.log_pos (by linarith))
-  set δ := min ϱ₀ (min κf δChar)
-  have hδ_pos : 0 < δ := lt_min hϱ₀ (lt_min hκf_pos hδChar_pos)
+  obtain ⟨ε₀, hε₀, ε, hε, ϱ, hϱ, δ, hδ, hunif⟩ :=
+    thm_smallGain_sharp_matrix_iss_of_eps_pos_uniform R hε_pos hlam hμ₁_cont hμ₂_cont hμ₁_nonneg
+      hgrowth hψ0_nn hψ_nn hφ0_nn hφ_nn hφf_nn hη hρ
+  exact ⟨ε₀, hε₀, ε, hε, ϱ, hϱ, δ, hδ,
+    hunif hG_symm hG0_cont hG_bound hH0_bdd hH_bound hX₀_cont hw₀_cont hmargin htMax hsol_before⟩
+
+/-- **Box-independent global ISS estimate for `0 < R.ε`**: when `0 < R.ε`, there exist uniform
+constants `Θ_X, Θ_w, γ, δ > 0` (independent of `wBar, Gsrc, H, U, X₀, w₀, X, w, tMax`) establishing
+both Eqs. (57a) and (57b). -/
+theorem thm_smallGain_uniform_iss_of_eps_pos {n₁ n₂ nU : ℕ}
+    (R : KelvinVoigtRheology n₁ n₂) (hε_pos : 0 < R.ε)
+    {lam : Fin 4 → ℝ} (hlam : ∀ i, 0 < lam i)
+    {μ₁ μ₂ : ℝ → ℝ} (hμ₁_cont : ContinuousOn μ₁ (Icc 0 1))
+    (hμ₂_cont : ContinuousOn μ₂ (Icc 0 1))
+    (hμ₁_nonneg : ∀ z ∈ Icc (0 : ℝ) 1, 0 ≤ μ₁ z)
+    (hgrowth : ∀ val, ∀ z ∈ Icc (0 : ℝ) 1, R.μ val z ≤ μ₁ z + μ₂ z * regAbs R.ε val)
+    {ψ0 φ0 φf : Fin 4 → ℝ} {ψ φ : Fin 4 → Fin 4 → ℝ} {η : Fin 4 → Fin 3 → ℝ}
+    (hψ0_nn : ∀ i, 0 ≤ ψ0 i) (hψ_nn : ∀ i j, 0 ≤ ψ i j)
+    (hφ0_nn : ∀ i, 0 ≤ φ0 i) (hφ_nn : ∀ i j, 0 ≤ φ i j) (hφf_nn : ∀ i, 0 ≤ φf i)
+    (hη : IsEtaPartition η)
+    (hρ : spectralRadius ℂ
+      ((thetaMatrix (repairedK lam) ψ φ φf η (R.constCf2 μ₂)).map Complex.ofRealHom) < 1) :
+    ∃ Θ_X > 0, ∃ Θ_w > 0, ∃ γ > 0, ∃ δ > 0,
+      ∀ {wBar : Fin 4 → ℝ}
+        {Gsrc : (FrBDIdx n₁ n₂ → ℝ) → (Fin 8 → ℝ) → ℝ → (Fin 8 → ℝ)}
+        {H : (Fin 4 → ℝ) → (Fin 4 → ℝ) → (Fin nU → ℝ) → (Fin 8 → ℝ)}
+        {U : ℝ → Fin nU → ℝ} {X₀ : ℝ → FrBDIdx n₁ n₂ → ℝ} {w₀ : ℝ → Fin 8 → ℝ}
+        {X : ℝ → ℝ → FrBDIdx n₁ n₂ → ℝ} {w : ℝ → ℝ → Fin 8 → ℝ} {tMax : ℝ≥0∞},
+        (∀ Xv wv, ∀ z ∈ Icc (0 : ℝ) 1, ∀ i : Fin 4,
+          wPos (Gsrc Xv wv z) i = wNeg (Gsrc Xv wv z) i) →
+        ContinuousOn (fun z ↦ Gsrc 0 0 z) (Icc 0 1) →
+        (∀ (Xp : ℝ → FrBDIdx n₁ n₂ → ℝ) (wp : ℝ → Fin 8 → ℝ),
+          (∀ k, ContinuousOn (fun z ↦ Xp z k) (Icc 0 1)) →
+          wp ∈ riemannBox wBar → ∀ z ∈ Icc (0 : ℝ) 1, ∀ i : Fin 4,
+            ‖riemannPair (Gsrc (Xp z) (wp z) z) i‖ ≤
+              φ0 i * riemannFullL2Norm (fun ζ ↦ Gsrc 0 0 ζ) +
+              (∑ j : Fin 4, φ i j * riemannSubsysNorm wp j) +
+              φf i * sSup ((fun ζ ↦ |Xp ζ (.inl ())|) '' Icc (0 : ℝ) 1)) →
+        BddAbove ((fun s ↦ ‖WithLp.toLp 2 (H 0 0 (U s))‖) '' Ici (0 : ℝ)) →
+        (∀ (wp : ℝ → Fin 8 → ℝ) (u : Fin nU → ℝ),
+          wp ∈ riemannBox wBar → ∀ i : Fin 4,
+            ‖riemannPair (H (wPos (wp 1)) (wNeg (wp 0)) u) i‖ ≤
+              ψ0 i * ‖WithLp.toLp 2 (H 0 0 u)‖ + ∑ j : Fin 4, ψ i j * riemannSubsysNorm wp j) →
+        (∀ k, ContinuousOn (fun z ↦ X₀ z k) (Icc 0 1)) →
+        ContinuousOn w₀ (Icc 0 1) →
+        (∀ i : Fin 4,
+          (aDecayMatrix (fun j ↦ repairedK lam j 0) lam 0 *ᵥ initSubsysNormVec w₀ +
+            bGainMatrix (repairedK lam) ψ0 φ0 φf η *ᵥ
+              globalInputVec R μ₁ μ₂ Gsrc H U X₀) i <
+          ((1 - thetaMatrix (repairedK lam) ψ φ φf η (R.constCf2 μ₂)) *ᵥ wBar) i) →
+        0 < tMax →
+        IsGeneralisedSolutionBefore lam (frbdRiemannSource R) Gsrc H U X₀ w₀ X w tMax →
+        ∀ T : ℝ, 0 ≤ T → ENNReal.ofReal T < tMax → ∀ t ∈ Icc (0 : ℝ) T,
+          riemannFullL2Norm (fun z ↦ w z t) ≤
+            Θ_w * riemannFullL2Norm w₀ * Real.exp (-δ * t) +
+              γ * (R.constCf1 μ₁ μ₂ X₀ + riemannFullL2Norm (fun z ↦ Gsrc 0 0 z) +
+                sSup ((fun s ↦ ‖WithLp.toLp 2 (H 0 0 (U s))‖) '' Icc (0 : ℝ) t)) ∧
+          jointStateL1Norm (fun z ↦ X z t) (fun z ↦ w z t) ≤
+            Θ_X * riemannFullL2Norm w₀ +
+              γ * (R.constCX1 μ₁ μ₂ X₀ + R.constCf1 μ₁ μ₂ X₀ +
+                riemannFullL2Norm (fun z ↦ Gsrc 0 0 z) +
+                sSup ((fun s ↦ ‖WithLp.toLp 2 (H 0 0 (U s))‖) '' Icc (0 : ℝ) t)) := by
+  obtain ⟨hη_pos, hK_nn, hΘ_nn, hBw_nn⟩ :=
+    smallGain_matrices_nonneg R hlam hμ₂_cont hψ0_nn hψ_nn hφ0_nn hφ_nn hφf_nn hη
+  let K := repairedK lam; let Θ := thetaMatrix K ψ φ φf η (R.constCf2 μ₂)
+  let Bw := bGainMatrix K ψ0 φ0 φf η
+  obtain ⟨ε₀, hε₀, ε, hε_Ioo, ϱ, hϱ, δ, hδ_pos, hRes_nn, hsharp_unif⟩ :=
+    thm_smallGain_sharp_matrix_iss_of_eps_pos_core R hε_pos hlam hμ₁_cont hμ₂_cont hμ₁_nonneg
+      hgrowth hψ0_nn hψ_nn hφ0_nn hφ_nn hφf_nn hη hρ
+  set cInit : Fin 4 → ℝ := fun i ↦
+    ∑ j : Fin 4, ((1 - (1 + ε) • Θ)⁻¹) i j * (√2 * Real.exp (ϱ / lam j))
+  set cIn : Fin 4 → ℝ := fun i ↦
+    (1 + ε) * ∑ j : Fin 4, ((1 - (1 + ε) • Θ)⁻¹) i j * ∑ c : Fin 3, Bw j c
+  have hcInit_nn : ∀ i, 0 ≤ cInit i := fun i ↦
+    Finset.sum_nonneg fun j _ ↦ mul_nonneg (hRes_nn i j) (by positivity)
+  have hcIn_nn : ∀ i, 0 ≤ cIn i := fun i ↦ mul_nonneg (by linarith [hε_Ioo.1]) <|
+    Finset.sum_nonneg fun j _ ↦ mul_nonneg (hRes_nn i j)
+      (Finset.sum_nonneg fun c _ ↦ hBw_nn j c)
+  set Θ_w : ℝ := 1 + ∑ i : Fin 4, cInit i
+  set γ_w : ℝ := ∑ i : Fin 4, cIn i
+  have hΘw_pos : 0 < Θ_w := by
+    have : 0 ≤ ∑ i : Fin 4, cInit i := Finset.sum_nonneg fun i _ ↦ hcInit_nn i
+    dsimp [Θ_w]; linarith
+  have hγw_nn : 0 ≤ γ_w := Finset.sum_nonneg fun i _ ↦ hcIn_nn i
+  have hCX2_nn := (R.consts_nonneg hμ₁_cont hμ₂_cont (X₀ := fun _ _ ↦ 0)
+    fun _ ↦ continuousOn_const).2.2.2.2.2
+  have hCv_nn : 0 ≤ riemannVelCoeff := div_nonneg zero_le_one (sqrt_nonneg 2)
+  set Θ_X : ℝ := 1 + R.constCX2 μ₂ * riemannVelCoeff * cInit 3 + 2 * √2 * Θ_w
+  set γ : ℝ := 1 + γ_w + R.constCX2 μ₂ * riemannVelCoeff * cIn 3 + 2 * √2 * γ_w
+  have hΘX_pos : 0 < Θ_X := by
+    have : 0 ≤ R.constCX2 μ₂ * riemannVelCoeff * cInit 3 + 2 * √2 * Θ_w :=
+      add_nonneg (mul_nonneg (mul_nonneg hCX2_nn hCv_nn) (hcInit_nn 3)) (by positivity)
+    dsimp [Θ_X]; linarith
+  have hγ_pos : 0 < γ := by
+    have : 0 ≤ γ_w + R.constCX2 μ₂ * riemannVelCoeff * cIn 3 + 2 * √2 * γ_w :=
+      add_nonneg (add_nonneg hγw_nn (mul_nonneg (mul_nonneg hCX2_nn hCv_nn) (hcIn_nn 3)))
+        (by positivity)
+    dsimp [γ]; linarith
+  refine ⟨Θ_X, hΘX_pos, Θ_w, hΘw_pos, γ, hγ_pos, δ, hδ_pos, ?_⟩
+  intro wBar Gsrc H U X₀ w₀ X w tMax hG_symm hG0_cont hG_bound hH0_bdd hH_bound hX₀_cont hw₀_cont
+    hmargin htMax hsol_before T hT hT_lt t ht
   obtain ⟨_, _, hboot⟩ := thm_smallGain_bootstrap_and_box_invariance R hlam hμ₁_cont hμ₂_cont
     hμ₁_nonneg hgrowth hψ0_nn hψ_nn hφ0_nn hφ_nn hφf_nn hη hρ hG_symm hG0_cont hG_bound hH0_bdd
     hH_bound hX₀_cont hw₀_cont hmargin htMax hsol_before
-  refine ⟨ε₀, hε₀, ε, ⟨hε_gt, hε_lt⟩, ϱ₀, hϱ₀, δ, hδ_pos, fun T hT hT_lt t ht i ↦ ?_⟩
   have hsol := hsol_before T hT hT_lt
-  have hbox_T : ∀ s ∈ Icc (0 : ℝ) T, (fun z ↦ w z s) ∈ riemannBox wBar := fun s hs ↦
-    (hboot T hT hT_lt s hs).2.1
-  have hX0_eq : ∀ z ∈ Icc (0 : ℝ) 1, X z 0 = X₀ z := fun z hz ↦ (hsol.init_eq hlam hT hz).1
-  have hCf1_eq : R.constCf1 μ₁ μ₂ (fun ζ ↦ X ζ 0) = R.constCf1 μ₁ μ₂ X₀ :=
-    congrArg sSup (Set.image_congr fun z hz ↦ by dsimp only; rw [hX0_eq z hz])
-  have hX0_cont' : ∀ k, ContinuousOn (fun z ↦ X z 0 k) (Icc 0 1) := fun k ↦
-    (hX₀_cont k).congr fun z hz ↦ congr_fun (hX0_eq z hz) k
-  have hexp_c : ∀ j : Fin 4, Real.exp (δ / lam j) ≤ 1 + εSub := fun j ↦ by
-    have hd : δ ≤ lam j * Real.log (1 + εSub) :=
-      (min_le_right _ _).trans ((min_le_right _ _).trans (Finset.inf'_le _ (Finset.mem_univ j)))
-    exact (Real.exp_le_exp.mpr ((div_le_iff₀ (hlam j)).mpr (by linarith))).trans_eq
-      (Real.exp_log (by linarith))
-  exact smallGain_resolvent_bound_on_box R hlam hμ₁_cont hμ₂_cont hψ0_nn hψ_nn hφ0_nn hφ_nn
-    hφf_nn hη hG_symm hG0_cont hG_bound hH0_bdd hH_bound hX₀_cont hw₀_cont hsol ht
-    (fun s hs ↦ hbox_T s ⟨hs.1, hs.2.trans ht.2⟩) hδ_pos.le (min_le_left _ _) hεSub_pos.le
-    hεSub_pos.le hprod_ε hexp_c hUnit_ε hRes_nn
-    (fun z hz s hs ↦ by
-      have hsol_s := hsol.mono (hs.2.trans ht.2)
-      have hv_cont_s : ContinuousOn (Function.uncurry fun ζ u ↦ (w ζ u 3 + w ζ u 7) / 2)
-          (Icc 0 1 ×ˢ Icc 0 s) := ((hsol_s.cont_w 3).add (hsol_s.cont_w 7)).div_const 2
-      have hv_bdd_s : ∀ ζ ∈ Icc (0 : ℝ) 1, ∀ u ∈ Icc (0 : ℝ) s,
-          |(w ζ u 3 + w ζ u 7) / 2| ≤ riemannVelCoeff * wBar 3 := fun ζ hζ u hu ↦ by
-        have huT : u ∈ Icc (0 : ℝ) T := ⟨hu.1, hu.2.trans (hs.2.trans ht.2)⟩
-        exact (abs_vel_le_riemannVelCoeff_mul_pair (w ζ u)).trans (mul_le_mul_of_nonneg_left
-          ((norm_riemannPair_le_riemannSubsysNorm (mem_riemannBox_iff.mp (hbox_T u huT)).1 3
-              hζ).trans ((mem_riemannBox_iff.mp (hbox_T u huT)).2 3))
-          (div_nonneg zero_le_one (sqrt_nonneg 2)))
-      have hfs := hsharp ⟨hδ_pos, (min_le_right _ _).trans (min_le_left _ _)⟩ hX0_cont' hv_cont_s
-        hv_bdd_s (R.isFrBDODESolution_of_isGeneralisedSolutionOn hsol_s) z hz s ⟨hs.1, le_rfl⟩
-      have hW3_bdd :
-          BddAbove ((fun u ↦ Real.exp (δ * u) * riemannSubsysNorm (fun ζ ↦ w ζ u) 3) '' Icc 0 t) :=
-        ⟨Real.exp (δ * t) * max (wBar 3) 0, fun _ ⟨u, hu, hue⟩ ↦ hue ▸ mul_le_mul
-          (Real.exp_le_exp.mpr (mul_le_mul_of_nonneg_left hu.2 hδ_pos.le))
-          (((mem_riemannBox_iff.mp (hbox_T u ⟨hu.1, hu.2.trans ht.2⟩)).2 3).trans
-            (le_max_left _ _))
-          (riemannSubsysNorm_nonneg _ _) (Real.exp_nonneg _)⟩
-      have hv_exp_sup : sSup ((fun p : ℝ × ℝ ↦
-            Real.exp (δ * p.2) * |(w p.1 p.2 3 + w p.1 p.2 7) / 2|) ''
-            (Icc (0 : ℝ) 1 ×ˢ Icc 0 s)) ≤
-          riemannVelCoeff * sSup ((fun u ↦
-            Real.exp (δ * u) * riemannSubsysNorm (fun ζ ↦ w ζ u) 3) '' Icc 0 t) :=
-        csSup_le ⟨_, ⟨(0, 0), ⟨⟨le_rfl, zero_le_one⟩, ⟨le_rfl, hs.1⟩⟩, rfl⟩⟩
-          fun _ ⟨p, hp, hpe⟩ ↦ hpe ▸ by
-            have hut : p.2 ∈ Icc (0 : ℝ) t := ⟨hp.2.1, hp.2.2.trans hs.2⟩
-            have huT : p.2 ∈ Icc (0 : ℝ) T := ⟨hut.1, hut.2.trans ht.2⟩
-            have h1 := mul_le_mul_of_nonneg_left (abs_vel_le_riemannVelCoeff_mul_pair (w p.1 p.2))
-              (Real.exp_nonneg (δ * p.2))
-            have h2 : Real.exp (δ * p.2) * (riemannVelCoeff * ‖riemannPair (w p.1 p.2) 3‖) =
-                riemannVelCoeff * (Real.exp (δ * p.2) * ‖riemannPair (w p.1 p.2) 3‖) := by ring
-            have h3 := mul_le_mul_of_nonneg_left
-              (norm_riemannPair_le_riemannSubsysNorm
-                (mem_riemannBox_iff.mp (hbox_T p.2 huT)).1 3 hp.1)
-              (Real.exp_nonneg (δ * p.2))
-            have h4 := h3.trans (le_csSup hW3_bdd ⟨p.2, hut, rfl⟩)
-            have hCv_nn : 0 ≤ riemannVelCoeff := div_nonneg zero_le_one (sqrt_nonneg 2)
-            have h5 := mul_le_mul_of_nonneg_left h4 hCv_nn
-            exact h1.trans (h2.trans_le h5)
-      have hexp_st : Real.exp (δ * s) ≤ Real.exp (δ * t) :=
-        Real.exp_le_exp.mpr (mul_le_mul_of_nonneg_left hs.2 hδ_pos.le)
-      have hCf1_nn := (R.consts_nonneg hμ₁_cont hμ₂_cont hX₀_cont).2.2.1
-      have hCf2_nn := (R.constCf2_pos hμ₂_cont).le
-      rw [hCf1_eq] at hfs
-      exact hfs.trans (add_le_add
-        (mul_le_mul_of_nonneg_left hexp_st (by positivity))
-        ((mul_le_mul_of_nonneg_left hv_exp_sup (by positivity)).trans_eq (by ring)))) i
+  have h0_Icc : (0 : ℝ) ∈ Icc (0 : ℝ) 1 := ⟨le_rfl, zero_le_one⟩
+  have hCf1_nn := (R.consts_nonneg hμ₁_cont hμ₂_cont hX₀_cont).2.2.1
+  obtain ⟨hG0_nn, hH_sub_bdd, hHt_nn⟩ := input_bounds_nonneg hG0_cont hH0_bdd ht.1
+  set Sin := R.constCf1 μ₁ μ₂ X₀ + riemannFullL2Norm (fun z ↦ Gsrc 0 0 z) +
+    sSup ((fun s ↦ ‖WithLp.toLp 2 (H 0 0 (U s))‖) '' Icc (0 : ℝ) t)
+  have hSin_nn : 0 ≤ Sin := add_nonneg (add_nonneg hCf1_nn hG0_nn) hHt_nn
+  have hw0_equiv := riemannNorms_equiv hw₀_cont
+  have hw0_nn : 0 ≤ riemannFullL2Norm w₀ :=
+    (norm_nonneg _).trans (norm_toLp_le_riemannFullL2Norm hw₀_cont h0_Icc)
+  have hSub_le : ∀ s ∈ Icc (0 : ℝ) t, ∀ i : Fin 4,
+      riemannSubsysNorm (fun z ↦ w z s) i ≤
+        cInit i * riemannFullL2Norm w₀ * Real.exp (-δ * s) + cIn i * Sin := by
+    intro s hs i
+    have hmat := hsharp_unif hG_symm hG0_cont hG_bound hH0_bdd hH_bound hX₀_cont hw₀_cont hmargin
+      htMax hsol_before T hT hT_lt s ⟨hs.1, hs.2.trans ht.2⟩ i
+    refine hmat.trans ?_
+    rw [mulVec, dotProduct]
+    have hsplit : ∀ j : Fin 4,
+        ((1 - (1 + ε) • Θ)⁻¹) i j *
+          (Real.exp (-δ * s) • (aDecayMatrix (fun l ↦ K l 0) lam ϱ *ᵥ initSubsysNormVec w₀) +
+            (1 + ε) • (Bw *ᵥ causalInputVec R μ₁ μ₂ Gsrc H U X₀ s)) j ≤
+        ((1 - (1 + ε) • Θ)⁻¹) i j * (√2 * Real.exp (ϱ / lam j)) * riemannFullL2Norm w₀ *
+          Real.exp (-δ * s) +
+        (1 + ε) * (((1 - (1 + ε) • Θ)⁻¹) i j * ∑ c : Fin 3, Bw j c) * Sin := by
+      intro j
+      simp only [Pi.add_apply, Pi.smul_apply, smul_eq_mul, aDecayMatrix_mulVec_apply, K,
+        repairedK_zero, initSubsysNormVec_apply]
+      have hW0_j := hw0_equiv.1 j
+      have hA_le : Real.exp (-δ * s) * (√2 * Real.exp (ϱ / lam j) * riemannSubsysNorm w₀ j) ≤
+          √2 * Real.exp (ϱ / lam j) * riemannFullL2Norm w₀ * Real.exp (-δ * s) := by
+        have := mul_le_mul_of_nonneg_left hW0_j (by positivity : 0 ≤ √2 * Real.exp (ϱ / lam j))
+        nlinarith [Real.exp_nonneg (-δ * s)]
+      have hB_le : (Bw *ᵥ causalInputVec R μ₁ μ₂ Gsrc H U X₀ s) j ≤
+          (∑ c : Fin 3, Bw j c) * Sin :=
+        bw_causalInputVec_le R j hBw_nn hCf1_nn hG0_nn hH_sub_bdd hHt_nn hs
+      have hcomb := mul_le_mul_of_nonneg_left
+        (add_le_add hA_le (mul_le_mul_of_nonneg_left hB_le (add_nonneg zero_le_one hε_Ioo.1.le)))
+        (hRes_nn i j)
+      exact hcomb.trans_eq (by ring)
+    have hsum := Finset.sum_le_sum fun j (_ : j ∈ Finset.univ) ↦ hsplit j
+    rw [Finset.sum_add_distrib, ← Finset.sum_mul, ← Finset.sum_mul, ← Finset.sum_mul,
+      ← Finset.mul_sum] at hsum
+    exact hsum
+  have hwt_cont := (mem_riemannBox_iff.mp (hboot T hT hT_lt t ht).2.1).1
+  have hL2_wt : riemannFullL2Norm (fun z ↦ w z t) ≤
+      Θ_w * riemannFullL2Norm w₀ * Real.exp (-δ * t) + γ_w * Sin := by
+    have hsum_w := Finset.sum_le_sum fun i (_ : i ∈ Finset.univ) ↦
+      hSub_le t ⟨ht.1, le_rfl⟩ i
+    rw [Finset.sum_add_distrib, ← Finset.sum_mul, ← Finset.sum_mul, ← Finset.sum_mul] at hsum_w
+    have hbase := (riemannNorms_equiv hwt_cont).2.1.trans hsum_w
+    have hΘ_le : (∑ i : Fin 4, cInit i) ≤ Θ_w := by dsimp [Θ_w]; linarith
+    have hmul := mul_le_mul_of_nonneg_right
+      (mul_le_mul_of_nonneg_right hΘ_le hw0_nn) (Real.exp_nonneg (-δ * t))
+    linarith
+  have hγw_le : γ_w ≤ γ := by
+    have : 0 ≤ R.constCX2 μ₂ * riemannVelCoeff * cIn 3 + 2 * √2 * γ_w :=
+      add_nonneg (mul_nonneg (mul_nonneg hCX2_nn hCv_nn) (hcIn_nn 3)) (by positivity)
+    dsimp [γ]; linarith
+  constructor
+  · exact hL2_wt.trans (add_le_add le_rfl (mul_le_mul_of_nonneg_right hγw_le hSin_nn))
+  · have hSub3 : ∀ s ∈ Icc (0 : ℝ) t, riemannSubsysNorm (fun z ↦ w z s) 3 ≤
+        cInit 3 * riemannFullL2Norm w₀ + cIn 3 * Sin := fun s hs ↦ by
+      have hwp := hSub_le s hs 3
+      have hexp_le : Real.exp (-δ * s) ≤ 1 := Real.exp_le_one_iff.mpr (by nlinarith [hs.1])
+      nlinarith [mul_nonneg (hcInit_nn 3) hw0_nn]
+    have hL2_wt_noexp : riemannFullL2Norm (fun z ↦ w z t) ≤
+        Θ_w * riemannFullL2Norm w₀ + γ_w * Sin := by
+      have hexp_le : Real.exp (-δ * t) ≤ 1 := Real.exp_le_one_iff.mpr (by nlinarith [ht.1])
+      nlinarith [mul_nonneg hΘw_pos.le hw0_nn]
+    have hCX1_nn := (R.consts_nonneg hμ₁_cont hμ₂_cont hX₀_cont).2.2.2.2.1
+    have hjoint := jointStateL1Norm_le_of_w_bound R hlam hμ₁_cont hμ₂_cont hμ₁_nonneg hgrowth hT
+      hX₀_cont hsol ht (fun s hs ↦ (mem_riemannBox_iff.mp
+        (hboot T hT hT_lt s ⟨hs.1, hs.2.trans ht.2⟩).2.1).1)
+      hSub3 hL2_wt_noexp
+    have hγ_ge1 : 1 ≤ γ := by
+      have : 0 ≤ γ_w + R.constCX2 μ₂ * riemannVelCoeff * cIn 3 + 2 * √2 * γ_w :=
+        add_nonneg (add_nonneg hγw_nn (mul_nonneg (mul_nonneg hCX2_nn hCv_nn) (hcIn_nn 3)))
+          (by positivity)
+      dsimp [γ]; linarith
+    have hγ_ge_c : R.constCX2 μ₂ * riemannVelCoeff * cIn 3 + 2 * √2 * γ_w ≤ γ := by
+      have : 0 ≤ 1 + γ_w := by linarith
+      dsimp [γ]; linarith
+    have hRHS : R.constCX1 μ₁ μ₂ X₀ +
+          R.constCX2 μ₂ * riemannVelCoeff * (cInit 3 * riemannFullL2Norm w₀ + cIn 3 * Sin) +
+          2 * √2 * (Θ_w * riemannFullL2Norm w₀ + γ_w * Sin) ≤
+        Θ_X * riemannFullL2Norm w₀ + γ * (R.constCX1 μ₁ μ₂ X₀ + Sin) := by
+      have h1 : R.constCX2 μ₂ * riemannVelCoeff * cInit 3 + 2 * √2 * Θ_w ≤ Θ_X := by
+        dsimp [Θ_X]; linarith
+      nlinarith [mul_le_mul_of_nonneg_right h1 hw0_nn, mul_le_mul_of_nonneg_right hγ_ge1 hCX1_nn,
+        mul_le_mul_of_nonneg_right hγ_ge_c hSin_nn]
+    exact hjoint.trans (hRHS.trans_eq (by dsimp [Sin]; ring))
+
+/-- **Box-independent global boundedness estimate for all `R.ε ≥ 0`**: without requiring
+`0 < R.ε`, there exist uniform constants `Θ_X, Θ_w, γ > 0` (independent of `wBar, Gsrc, H, U,
+X₀, w₀, X, w, tMax`) bounding both `‖w(·, t)‖` and `‖(X(·, t), w(·, t))‖` (Eq. (57b))
+linearly in `‖w₀‖` and the exogenous inputs. -/
+theorem thm_smallGain_uniform_boundedness {n₁ n₂ nU : ℕ}
+    (R : KelvinVoigtRheology n₁ n₂) {lam : Fin 4 → ℝ} (hlam : ∀ i, 0 < lam i)
+    {μ₁ μ₂ : ℝ → ℝ} (hμ₁_cont : ContinuousOn μ₁ (Icc 0 1))
+    (hμ₂_cont : ContinuousOn μ₂ (Icc 0 1))
+    (hμ₁_nonneg : ∀ z ∈ Icc (0 : ℝ) 1, 0 ≤ μ₁ z)
+    (hgrowth : ∀ val, ∀ z ∈ Icc (0 : ℝ) 1, R.μ val z ≤ μ₁ z + μ₂ z * regAbs R.ε val)
+    {ψ0 φ0 φf : Fin 4 → ℝ} {ψ φ : Fin 4 → Fin 4 → ℝ} {η : Fin 4 → Fin 3 → ℝ}
+    (hψ0_nn : ∀ i, 0 ≤ ψ0 i) (hψ_nn : ∀ i j, 0 ≤ ψ i j)
+    (hφ0_nn : ∀ i, 0 ≤ φ0 i) (hφ_nn : ∀ i j, 0 ≤ φ i j) (hφf_nn : ∀ i, 0 ≤ φf i)
+    (hη : IsEtaPartition η)
+    (hρ : spectralRadius ℂ
+      ((thetaMatrix (repairedK lam) ψ φ φf η (R.constCf2 μ₂)).map Complex.ofRealHom) < 1) :
+    ∃ Θ_X > 0, ∃ Θ_w > 0, ∃ γ > 0,
+      ∀ {wBar : Fin 4 → ℝ}
+        {Gsrc : (FrBDIdx n₁ n₂ → ℝ) → (Fin 8 → ℝ) → ℝ → (Fin 8 → ℝ)}
+        {H : (Fin 4 → ℝ) → (Fin 4 → ℝ) → (Fin nU → ℝ) → (Fin 8 → ℝ)}
+        {U : ℝ → Fin nU → ℝ} {X₀ : ℝ → FrBDIdx n₁ n₂ → ℝ} {w₀ : ℝ → Fin 8 → ℝ}
+        {X : ℝ → ℝ → FrBDIdx n₁ n₂ → ℝ} {w : ℝ → ℝ → Fin 8 → ℝ} {tMax : ℝ≥0∞},
+        (∀ Xv wv, ∀ z ∈ Icc (0 : ℝ) 1, ∀ i : Fin 4,
+          wPos (Gsrc Xv wv z) i = wNeg (Gsrc Xv wv z) i) →
+        ContinuousOn (fun z ↦ Gsrc 0 0 z) (Icc 0 1) →
+        (∀ (Xp : ℝ → FrBDIdx n₁ n₂ → ℝ) (wp : ℝ → Fin 8 → ℝ),
+          (∀ k, ContinuousOn (fun z ↦ Xp z k) (Icc 0 1)) →
+          wp ∈ riemannBox wBar → ∀ z ∈ Icc (0 : ℝ) 1, ∀ i : Fin 4,
+            ‖riemannPair (Gsrc (Xp z) (wp z) z) i‖ ≤
+              φ0 i * riemannFullL2Norm (fun ζ ↦ Gsrc 0 0 ζ) +
+              (∑ j : Fin 4, φ i j * riemannSubsysNorm wp j) +
+              φf i * sSup ((fun ζ ↦ |Xp ζ (.inl ())|) '' Icc (0 : ℝ) 1)) →
+        BddAbove ((fun s ↦ ‖WithLp.toLp 2 (H 0 0 (U s))‖) '' Ici (0 : ℝ)) →
+        (∀ (wp : ℝ → Fin 8 → ℝ) (u : Fin nU → ℝ),
+          wp ∈ riemannBox wBar → ∀ i : Fin 4,
+            ‖riemannPair (H (wPos (wp 1)) (wNeg (wp 0)) u) i‖ ≤
+              ψ0 i * ‖WithLp.toLp 2 (H 0 0 u)‖ + ∑ j : Fin 4, ψ i j * riemannSubsysNorm wp j) →
+        (∀ k, ContinuousOn (fun z ↦ X₀ z k) (Icc 0 1)) →
+        ContinuousOn w₀ (Icc 0 1) →
+        (∀ i : Fin 4,
+          (aDecayMatrix (fun j ↦ repairedK lam j 0) lam 0 *ᵥ initSubsysNormVec w₀ +
+            bGainMatrix (repairedK lam) ψ0 φ0 φf η *ᵥ
+              globalInputVec R μ₁ μ₂ Gsrc H U X₀) i <
+          ((1 - thetaMatrix (repairedK lam) ψ φ φf η (R.constCf2 μ₂)) *ᵥ wBar) i) →
+        0 < tMax →
+        IsGeneralisedSolutionBefore lam (frbdRiemannSource R) Gsrc H U X₀ w₀ X w tMax →
+        ∀ T : ℝ, 0 ≤ T → ENNReal.ofReal T < tMax → ∀ t ∈ Icc (0 : ℝ) T,
+          riemannFullL2Norm (fun z ↦ w z t) ≤
+            Θ_w * riemannFullL2Norm w₀ +
+              γ * (R.constCf1 μ₁ μ₂ X₀ + riemannFullL2Norm (fun z ↦ Gsrc 0 0 z) +
+                sSup ((fun s ↦ ‖WithLp.toLp 2 (H 0 0 (U s))‖) '' Icc (0 : ℝ) t)) ∧
+          jointStateL1Norm (fun z ↦ X z t) (fun z ↦ w z t) ≤
+            Θ_X * riemannFullL2Norm w₀ +
+              γ * (R.constCX1 μ₁ μ₂ X₀ + R.constCf1 μ₁ μ₂ X₀ +
+                riemannFullL2Norm (fun z ↦ Gsrc 0 0 z) +
+                sSup ((fun s ↦ ‖WithLp.toLp 2 (H 0 0 (U s))‖) '' Icc (0 : ℝ) t)) := by
+  obtain ⟨hη_pos, hK_nn, hΘ_nn, hBw_nn⟩ :=
+    smallGain_matrices_nonneg R hlam hμ₂_cont hψ0_nn hψ_nn hφ0_nn hφ_nn hφf_nn hη
+  let K := repairedK lam; let Θ := thetaMatrix K ψ φ φf η (R.constCf2 μ₂)
+  let Bw := bGainMatrix K ψ0 φ0 φf η
+  obtain ⟨ε₀, hε₀, hRes_all, _⟩ := exists_neumann_resolvent_of_spectralRadius_lt_one hΘ_nn hρ
+  obtain ⟨_, _, hRes_nn, _⟩ := hRes_all 0 ⟨le_rfl, hε₀.le⟩
+  simp only [add_zero, one_smul] at hRes_nn
+  set cInit : Fin 4 → ℝ := fun i ↦ ∑ j : Fin 4, ((1 - Θ)⁻¹) i j * √2
+  set cIn : Fin 4 → ℝ := fun i ↦ ∑ j : Fin 4, ((1 - Θ)⁻¹) i j * ∑ c : Fin 3, Bw j c
+  have hcInit_nn : ∀ i, 0 ≤ cInit i := fun i ↦
+    Finset.sum_nonneg fun j _ ↦ mul_nonneg (hRes_nn i j) (sqrt_nonneg 2)
+  have hcIn_nn : ∀ i, 0 ≤ cIn i := fun i ↦
+    Finset.sum_nonneg fun j _ ↦ mul_nonneg (hRes_nn i j)
+      (Finset.sum_nonneg fun c _ ↦ hBw_nn j c)
+  set Θ_w : ℝ := 1 + ∑ i : Fin 4, cInit i
+  set γ_w : ℝ := ∑ i : Fin 4, cIn i
+  have hΘw_pos : 0 < Θ_w := by
+    have : 0 ≤ ∑ i : Fin 4, cInit i := Finset.sum_nonneg fun i _ ↦ hcInit_nn i
+    dsimp [Θ_w]; linarith
+  have hγw_nn : 0 ≤ γ_w := Finset.sum_nonneg fun i _ ↦ hcIn_nn i
+  have hCX2_nn := (R.consts_nonneg hμ₁_cont hμ₂_cont (X₀ := fun _ _ ↦ 0)
+    fun _ ↦ continuousOn_const).2.2.2.2.2
+  have hCv_nn : 0 ≤ riemannVelCoeff := div_nonneg zero_le_one (sqrt_nonneg 2)
+  set Θ_X : ℝ := 1 + R.constCX2 μ₂ * riemannVelCoeff * cInit 3 + 2 * √2 * Θ_w
+  set γ : ℝ := 1 + γ_w + R.constCX2 μ₂ * riemannVelCoeff * cIn 3 + 2 * √2 * γ_w
+  have hΘX_pos : 0 < Θ_X := by
+    have : 0 ≤ R.constCX2 μ₂ * riemannVelCoeff * cInit 3 + 2 * √2 * Θ_w :=
+      add_nonneg (mul_nonneg (mul_nonneg hCX2_nn hCv_nn) (hcInit_nn 3)) (by positivity)
+    dsimp [Θ_X]; linarith
+  have hγ_pos : 0 < γ := by
+    have : 0 ≤ γ_w + R.constCX2 μ₂ * riemannVelCoeff * cIn 3 + 2 * √2 * γ_w :=
+      add_nonneg (add_nonneg hγw_nn (mul_nonneg (mul_nonneg hCX2_nn hCv_nn) (hcIn_nn 3)))
+        (by positivity)
+    dsimp [γ]; linarith
+  refine ⟨Θ_X, hΘX_pos, Θ_w, hΘw_pos, γ, hγ_pos, ?_⟩
+  intro wBar Gsrc H U X₀ w₀ X w tMax hG_symm hG0_cont hG_bound hH0_bdd hH_bound hX₀_cont hw₀_cont
+    hmargin htMax hsol_before T hT hT_lt t ht
+  obtain ⟨_, _, hboot⟩ := thm_smallGain_bootstrap_and_box_invariance R hlam hμ₁_cont hμ₂_cont
+    hμ₁_nonneg hgrowth hψ0_nn hψ_nn hφ0_nn hφ_nn hφf_nn hη hρ hG_symm hG0_cont hG_bound hH0_bdd
+    hH_bound hX₀_cont hw₀_cont hmargin htMax hsol_before
+  have hsol := hsol_before T hT hT_lt
+  have h0_Icc : (0 : ℝ) ∈ Icc (0 : ℝ) 1 := ⟨le_rfl, zero_le_one⟩
+  have hCf1_nn := (R.consts_nonneg hμ₁_cont hμ₂_cont hX₀_cont).2.2.1
+  obtain ⟨hG0_nn, hH_sub_bdd, hHt_nn⟩ := input_bounds_nonneg hG0_cont hH0_bdd ht.1
+  set Sin := R.constCf1 μ₁ μ₂ X₀ + riemannFullL2Norm (fun z ↦ Gsrc 0 0 z) +
+    sSup ((fun s ↦ ‖WithLp.toLp 2 (H 0 0 (U s))‖) '' Icc (0 : ℝ) t)
+  have hSin_nn : 0 ≤ Sin := add_nonneg (add_nonneg hCf1_nn hG0_nn) hHt_nn
+  have hw0_equiv := riemannNorms_equiv hw₀_cont
+  have hw0_nn : 0 ≤ riemannFullL2Norm w₀ :=
+    (norm_nonneg _).trans (norm_toLp_le_riemannFullL2Norm hw₀_cont h0_Icc)
+  have hSub_le : ∀ s ∈ Icc (0 : ℝ) t, ∀ i : Fin 4,
+      riemannSubsysNorm (fun z ↦ w z s) i ≤ cInit i * riemannFullL2Norm w₀ + cIn i * Sin := by
+    intro s hs i
+    have hcausal := (hboot T hT hT_lt s ⟨hs.1, hs.2.trans ht.2⟩).2.2.2.1 i
+    refine hcausal.trans ?_
+    rw [mulVec, dotProduct]
+    have hsplit : ∀ j : Fin 4,
+        ((1 - Θ)⁻¹) i j *
+          (aDecayMatrix (fun l ↦ K l 0) lam 0 *ᵥ initSubsysNormVec w₀ +
+            Bw *ᵥ causalInputVec R μ₁ μ₂ Gsrc H U X₀ s) j ≤
+        ((1 - Θ)⁻¹) i j * √2 * riemannFullL2Norm w₀ +
+          ((1 - Θ)⁻¹) i j * (∑ c : Fin 3, Bw j c) * Sin := by
+      intro j
+      simp only [Pi.add_apply, aDecayMatrix_mulVec_apply, zero_div, Real.exp_zero, mul_one,
+        K, repairedK_zero, initSubsysNormVec_apply]
+      have hA_le : √2 * riemannSubsysNorm w₀ j ≤ √2 * riemannFullL2Norm w₀ :=
+        mul_le_mul_of_nonneg_left (hw0_equiv.1 j) (sqrt_nonneg 2)
+      have hB_le : (Bw *ᵥ causalInputVec R μ₁ μ₂ Gsrc H U X₀ s) j ≤
+          (∑ c : Fin 3, Bw j c) * Sin :=
+        bw_causalInputVec_le R j hBw_nn hCf1_nn hG0_nn hH_sub_bdd hHt_nn hs
+      exact (mul_le_mul_of_nonneg_left (add_le_add hA_le hB_le) (hRes_nn i j)).trans_eq
+        (by ring)
+    have hsum := Finset.sum_le_sum fun j (_ : j ∈ Finset.univ) ↦ hsplit j
+    rw [Finset.sum_add_distrib] at hsum
+    rw [← Finset.sum_mul (s := Finset.univ) (f := fun j ↦ ((1 - Θ)⁻¹) i j * √2)
+      (a := riemannFullL2Norm w₀)] at hsum
+    rw [← Finset.sum_mul (s := Finset.univ)
+      (f := fun j ↦ ((1 - Θ)⁻¹) i j * ∑ c : Fin 3, Bw j c) (a := Sin)] at hsum
+    exact hsum
+  have hwt_cont := (mem_riemannBox_iff.mp (hboot T hT hT_lt t ht).2.1).1
+  have hL2_wt : riemannFullL2Norm (fun z ↦ w z t) ≤
+      Θ_w * riemannFullL2Norm w₀ + γ_w * Sin := by
+    have hsum_w := Finset.sum_le_sum fun i (_ : i ∈ Finset.univ) ↦
+      hSub_le t ⟨ht.1, le_rfl⟩ i
+    rw [Finset.sum_add_distrib, ← Finset.sum_mul, ← Finset.sum_mul] at hsum_w
+    have hbase := (riemannNorms_equiv hwt_cont).2.1.trans hsum_w
+    have hΘ_le : (∑ i : Fin 4, cInit i) ≤ Θ_w := by dsimp [Θ_w]; linarith
+    linarith [mul_le_mul_of_nonneg_right hΘ_le hw0_nn]
+  have hγw_le : γ_w ≤ γ := by
+    have : 0 ≤ R.constCX2 μ₂ * riemannVelCoeff * cIn 3 + 2 * √2 * γ_w :=
+      add_nonneg (mul_nonneg (mul_nonneg hCX2_nn hCv_nn) (hcIn_nn 3)) (by positivity)
+    dsimp [γ]; linarith
+  constructor
+  · exact hL2_wt.trans (add_le_add le_rfl (mul_le_mul_of_nonneg_right hγw_le hSin_nn))
+  · have hCX1_nn := (R.consts_nonneg hμ₁_cont hμ₂_cont hX₀_cont).2.2.2.2.1
+    have hjoint := jointStateL1Norm_le_of_w_bound R hlam hμ₁_cont hμ₂_cont hμ₁_nonneg hgrowth hT
+      hX₀_cont hsol ht (fun s hs ↦ (mem_riemannBox_iff.mp
+        (hboot T hT hT_lt s ⟨hs.1, hs.2.trans ht.2⟩).2.1).1)
+      (fun s hs ↦ hSub_le s hs 3) hL2_wt
+    have hγ_ge1 : 1 ≤ γ := by
+      have : 0 ≤ γ_w + R.constCX2 μ₂ * riemannVelCoeff * cIn 3 + 2 * √2 * γ_w :=
+        add_nonneg (add_nonneg hγw_nn (mul_nonneg (mul_nonneg hCX2_nn hCv_nn) (hcIn_nn 3)))
+          (by positivity)
+      dsimp [γ]; linarith
+    have hγ_ge_c : R.constCX2 μ₂ * riemannVelCoeff * cIn 3 + 2 * √2 * γ_w ≤ γ := by
+      have : 0 ≤ 1 + γ_w := by linarith
+      dsimp [γ]; linarith
+    have hRHS : R.constCX1 μ₁ μ₂ X₀ +
+          R.constCX2 μ₂ * riemannVelCoeff * (cInit 3 * riemannFullL2Norm w₀ + cIn 3 * Sin) +
+          2 * √2 * (Θ_w * riemannFullL2Norm w₀ + γ_w * Sin) ≤
+        Θ_X * riemannFullL2Norm w₀ + γ * (R.constCX1 μ₁ μ₂ X₀ + Sin) := by
+      have h1 : R.constCX2 μ₂ * riemannVelCoeff * cInit 3 + 2 * √2 * Θ_w ≤ Θ_X := by
+        dsimp [Θ_X]; linarith
+      nlinarith [mul_le_mul_of_nonneg_right h1 hw0_nn, mul_le_mul_of_nonneg_right hγ_ge1 hCX1_nn,
+        mul_le_mul_of_nonneg_right hγ_ge_c hSin_nn]
+    exact hjoint.trans (hRHS.trans_eq (by dsimp [Sin]; ring))
 
 /-- Bridge to spatially constant hydraulic cross-sectional areas (`derivWithin = 0` on `[0, 1]`):
 `G.pdeRiemannSource` has symmetric outgoing/ingoing pairs coinciding with `G.pdeBaseSource`, and

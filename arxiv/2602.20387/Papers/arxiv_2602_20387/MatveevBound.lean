@@ -10,7 +10,7 @@ module
    authors is implied. See README.md.
 -/
 
-public import Papers.arxiv_2602_20387.AnalyticLemmas
+import Papers.arxiv_2602_20387.AnalyticLemmas
 public import Papers.arxiv_2602_20387.CharacteristicPoly
 public import Papers.arxiv_2602_20387.GrowthAndBinet
 public import Papers.arxiv_2602_20387.KLucas

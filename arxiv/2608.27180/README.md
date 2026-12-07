@@ -1,5 +1,7 @@
 # Formalization of *You may implement this later: Cofunctors as partial implementations*
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 This package formalizes Vincent Wang-Maścianica, *You may implement this later: Cofunctors as partial implementations* (`arXiv:2608.27180`), in Lean 4 (`v4.36.0`) using Mathlib's category theory library (`CategoryTheory.Category`, `CategoryTheory.Functor`, `CategoryTheory.Functor.Elements`, `CategoryTheory.Discrete`, `CategoryTheory.Products`, `CategoryTheory.FiberedCategory.{HomLift,Cocartesian,Fiber}`, and `CategoryTheory.Functor.FullyFaithful`). All definitions, equations, categorical equivalences, factorizations, and worked examples in `main.tex` are proved unconditionally under standard Lean axioms.
 
 ## Source & Attribution

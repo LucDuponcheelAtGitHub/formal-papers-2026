@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Run Zheng, Yaoran Yang, Yutong Zhang, Haode
    Yan, Maosheng Xiong, "Counterexamples to Charpin's Conjecture on BCH codes", arXiv:2607.28741
-   (v1), https://arxiv.org/abs/2607.28741v1. Original paper copyright (c) 2026 the author(s),
+   (v3), https://arxiv.org/abs/2607.28741v3. Original paper copyright (c) 2026 the author(s),
    licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without
    warranties (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications:
    mathematical statements and proofs translated and formalized in Lean 4; no endorsement by the
@@ -21,7 +21,7 @@ import Mathlib.Tactic.Ring
 /-!
 # Cyclotomic Cosets, Coset Leaders, $q$-adic Vectors, and Proposition 1
 
-Formalizes Section II-B ("Cyclotomic cosets") of arXiv:2607.28741v1:
+Formalizes Section II-B ("Cyclotomic cosets") of arXiv:2607.28741v3:
 - $q$-cyclotomic cosets $C_a = \{a q^k \bmod n : k = 0, 1, \dots, m - 1\}$ modulo $n = q^m - 1$
   (`cyclotomicCosetNat`) and their bridge to `ZMod.cyclotomicCoset`.
 - Coset leaders $\mathrm{cl}(a) = \min C_a$ (`cosetLeader`).
@@ -48,7 +48,7 @@ Formalizes Section II-B ("Cyclotomic cosets") of arXiv:2607.28741v1:
 
 ## Source correspondence
 
-* Section II-B and Proposition 1 of `arXiv:2607.28741v1`.
+* Section II-B and Proposition 1 of `arXiv:2607.28741v3`.
 
 ## Formalization Notes
 

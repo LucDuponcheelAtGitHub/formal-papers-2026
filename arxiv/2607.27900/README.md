@@ -1,5 +1,7 @@
 # The Existence and Stability of Generalized Multi-Source Weber Problems
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of the mathematical definitions, propositions, and theorems in:
 
 - **Title**: *The Existence and Stability of Generalized Multi-Source Weber Problems*
@@ -33,7 +35,7 @@ ambient Euclidean dimension $d \ge 1$ is recorded explicitly via `[NeZero d]`.
 
 - **Title**: *The Existence and Stability of Generalized Multi-Source Weber Problems*
 - **Authors**: V. S. T. Long, N. M. Nam, T. H. Tai, C. Tammer
-- **Source**: [`arXiv:2607.27900`](https://arxiv.org/abs/2607.27900)
+- **Source**: [`arXiv:2607.27900v1`](https://arxiv.org/abs/2607.27900)
 - **Copyright**: Copyright (c) 2026 the author(s)
 - **License**: Creative Commons Attribution 4.0 International
   ([CC BY 4.0](https://creativecommons.org/licenses/by/4.0/),

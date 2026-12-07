@@ -1,5 +1,7 @@
 # A Reciprocity Theorem of Robinson–Benson–Webb for Finite-Dimensional Symmetric Algebras
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Formalization in Lean 4 of Shigeo Koshitani, *"A reciprocity theorem of Robinson-Benson-Webb for
 finite-dimensional symmetric algebras"* (`arXiv:2605.09380v1`, *Archiv der Mathematik*,
 DOI `10.1007/s00013-026-02281-8`).

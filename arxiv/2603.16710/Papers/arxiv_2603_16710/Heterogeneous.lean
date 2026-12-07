@@ -59,7 +59,7 @@ None (see `Papers/arxiv_2603_16710/Homogeneous.lean` and `Papers/arxiv_2603_1671
 errata in Section 2.4 homogeneous vehicle time and Appendix B demand formulas).
 -/
 
-@[expose] public section
+public section
 
 open scoped Topology
 
@@ -89,14 +89,14 @@ namespace HetPolicy
 
 /-- Strict positivity constraint `\delta_{EW}(y), h_{EW}(y) > 0` for `y ∈ [0, R]` and
 `\delta_{NS}(x), h_{NS}(x) > 0` for `x ∈ [0, R]`. -/
-def IsPositiveOn (pol : HetPolicy) (R : ℝ) : Prop :=
+@[expose] def IsPositiveOn (pol : HetPolicy) (R : ℝ) : Prop :=
   (∀ y ∈ Set.Icc 0 R, 0 < pol.deltaEW y ∧ 0 < pol.hEW y) ∧
     (∀ x ∈ Set.Icc 0 R, 0 < pol.deltaNS x ∧ 0 < pol.hNS x)
 
 theorem isPositiveOn_def (pol : HetPolicy) (R : ℝ) :
     pol.IsPositiveOn R ↔
       (∀ y ∈ Set.Icc 0 R, 0 < pol.deltaEW y ∧ 0 < pol.hEW y) ∧
-        (∀ x ∈ Set.Icc 0 R, 0 < pol.deltaNS x ∧ 0 < pol.hNS x) := Iff.rfl
+        (∀ x ∈ Set.Icc 0 R, 0 < pol.deltaNS x ∧ 0 < pol.hNS x) := by rfl
 
 @[simp, grind =] theorem isPositiveOn_iff (pol : HetPolicy) (R : ℝ) :
     pol.IsPositiveOn R ↔
@@ -115,10 +115,10 @@ theorem hNS_pos {pol : HetPolicy} {R : ℝ} (hpol : pol.IsPositiveOn R)
 end IsPositiveOn
 
 /-- East/west vehicle flow `q_{EW}(y) = \delta_{EW}(y) / h_{EW}(y)`. -/
-noncomputable def qEW (pol : HetPolicy) (y : ℝ) : ℝ := pol.deltaEW y / pol.hEW y
+@[expose] noncomputable def qEW (pol : HetPolicy) (y : ℝ) : ℝ := pol.deltaEW y / pol.hEW y
 
 /-- North/south vehicle flow `q_{NS}(x) = \delta_{NS}(x) / h_{NS}(x)`. -/
-noncomputable def qNS (pol : HetPolicy) (x : ℝ) : ℝ := pol.deltaNS x / pol.hNS x
+@[expose] noncomputable def qNS (pol : HetPolicy) (x : ℝ) : ℝ := pol.deltaNS x / pol.hNS x
 
 theorem qEW_def (pol : HetPolicy) (y : ℝ) : pol.qEW y = pol.deltaEW y / pol.hEW y := rfl
 theorem qNS_def (pol : HetPolicy) (x : ℝ) : pol.qNS x = pol.deltaNS x / pol.hNS x := rfl
@@ -132,7 +132,7 @@ theorem qNS_pos {pol : HetPolicy} {R : ℝ} (hpol : pol.IsPositiveOn R)
   div_pos (hpol.deltaNS_pos hx) (hpol.hNS_pos hx)
 
 /-- Embed a heterogeneous policy `pol` as a bidirectional-symmetric `TransitPolicy`. -/
-def toTransitPolicy (pol : HetPolicy) : TransitPolicy where
+@[expose] def toTransitPolicy (pol : HetPolicy) : TransitPolicy where
   density i xy := if i.isEW then pol.deltaEW xy.2 else pol.deltaNS xy.1
   headway i xy := if i.isEW then pol.hEW xy.2 else pol.hNS xy.1
 
@@ -156,7 +156,7 @@ theorem toTransitPolicy_density_fun (pol : HetPolicy) (i : Direction) :
 @[simp] theorem toTransitPolicy_vehicleFlow (pol : HetPolicy) (i : Direction) (xy : ℝ × ℝ) :
     pol.toTransitPolicy.vehicleFlow i xy =
       if i.isEW then pol.qEW xy.2 else pol.qNS xy.1 := by
-  rw [TransitPolicy.vehicleFlow_def, qEW_def, qNS_def]; cases i <;> simp
+  rw [TransitPolicy.vehicleFlow_def, qEW_def pol, qNS_def pol]; cases i <;> simp
 
 theorem toTransitPolicy_vehicleFlow_fun (pol : HetPolicy) (i : Direction) :
     pol.toTransitPolicy.vehicleFlow i =
@@ -232,7 +232,7 @@ theorem lineLength_hetPolicy (p : TransitParams) (pol : HetPolicy) :
     lineLength p pol.toTransitPolicy =
       2 * p.sideLen * (∫ y in (0 : ℝ)..p.sideLen, pol.deltaEW y) +
       2 * p.sideLen * (∫ x in (0 : ℝ)..p.sideLen, pol.deltaNS x) := by
-  rw [lineLength_def, sum_direction_eq]
+  rw [lineLength_def p pol.toTransitPolicy, sum_direction_eq]
   simp only [HetPolicy.toTransitPolicy_density_fun, Direction.isEW_east, Direction.isEW_west,
     Direction.isEW_north, Direction.isEW_south, ↓reduceIte, Bool.false_eq_true,
     rectIntegral_snd, rectIntegral_fst]
@@ -260,7 +260,7 @@ theorem vehDist_hetPolicy (p : TransitParams) (pol : HetPolicy) :
     vehDist p pol.toTransitPolicy =
       2 * p.sideLen * (∫ y in (0 : ℝ)..p.sideLen, pol.qEW y) +
       2 * p.sideLen * (∫ x in (0 : ℝ)..p.sideLen, pol.qNS x) := by
-  rw [vehDist_def, sum_direction_eq]
+  rw [vehDist_def p pol.toTransitPolicy, sum_direction_eq]
   simp only [HetPolicy.toTransitPolicy_vehicleFlow_fun, Direction.isEW_east, Direction.isEW_west,
     Direction.isEW_north, Direction.isEW_south, ↓reduceIte, Bool.false_eq_true,
     rectIntegral_snd, rectIntegral_fst]
@@ -647,12 +647,12 @@ end HetObjective
 section HetCapacity
 
 /-- Slice peak east/west on-board passenger flux `\lambda_{fl}^{EW}(y)` at latitude `y`. -/
-noncomputable def maxFluxHetEW (R : ℝ) (lam : DemandField) (y : ℝ) : ℝ :=
+@[expose] noncomputable def maxFluxHetEW (R : ℝ) (lam : DemandField) (y : ℝ) : ℝ :=
   max (sSup ((fun x ↦ lam.fl .east (x, y)) '' Set.Icc 0 R))
     (sSup ((fun x ↦ lam.fl .west (x, y)) '' Set.Icc 0 R))
 
 /-- Slice peak north/south on-board passenger flux `\lambda_{fl}^{NS}(x)` at longitude `x`. -/
-noncomputable def maxFluxHetNS (R : ℝ) (lam : DemandField) (x : ℝ) : ℝ :=
+@[expose] noncomputable def maxFluxHetNS (R : ℝ) (lam : DemandField) (x : ℝ) : ℝ :=
   max (sSup ((fun y ↦ lam.fl .north (x, y)) '' Set.Icc 0 R))
     (sSup ((fun y ↦ lam.fl .south (x, y)) '' Set.Icc 0 R))
 
@@ -763,7 +763,7 @@ end HetCapacity
 section DiscreteHet
 
 /-- Cell center coordinate `(n + 1/2) * Δ` for cell index `n : Fin N` and cell width `Δ`. -/
-noncomputable def cellCenter (N : ℕ) (Δ : ℝ) (n : Fin N) : ℝ := ((n : ℝ) + 1 / 2) * Δ
+@[expose] noncomputable def cellCenter (N : ℕ) (Δ : ℝ) (n : Fin N) : ℝ := ((n : ℝ) + 1 / 2) * Δ
 
 theorem cellCenter_def (N : ℕ) (Δ : ℝ) (n : Fin N) :
     cellCenter N Δ n = ((n : ℝ) + 1 / 2) * Δ := rfl
@@ -805,7 +805,7 @@ structure DiscreteHetGrid (N : ℕ) where
 namespace DiscreteHetGrid
 
 /-- Positivity of cell width and nonnegativity of all aggregated discrete demand quantities. -/
-def IsNonneg {N : ℕ} (g : DiscreteHetGrid N) : Prop :=
+@[expose] def IsNonneg {N : ℕ} (g : DiscreteHetGrid N) : Prop :=
   0 < g.cellWidth ∧ (∀ n', 0 ≤ g.boAlEW n') ∧ (∀ n, 0 ≤ g.boAlNS n) ∧
     (∀ n', 0 ≤ g.boTrEW n') ∧ (∀ n, 0 ≤ g.boTrNS n) ∧
     (∀ n', 0 ≤ g.flEW n') ∧ (∀ n, 0 ≤ g.flNS n) ∧ 0 ≤ g.totalFl ∧ 0 ≤ g.totalTr ∧
@@ -815,7 +815,7 @@ theorem isNonneg_def {N : ℕ} (g : DiscreteHetGrid N) :
     g.IsNonneg ↔ 0 < g.cellWidth ∧ (∀ n', 0 ≤ g.boAlEW n') ∧ (∀ n, 0 ≤ g.boAlNS n) ∧
       (∀ n', 0 ≤ g.boTrEW n') ∧ (∀ n, 0 ≤ g.boTrNS n) ∧
       (∀ n', 0 ≤ g.flEW n') ∧ (∀ n, 0 ≤ g.flNS n) ∧ 0 ≤ g.totalFl ∧ 0 ≤ g.totalTr ∧
-      (∀ n', 0 ≤ g.peakFlEW n') ∧ (∀ n, 0 ≤ g.peakFlNS n) := Iff.rfl
+      (∀ n', 0 ≤ g.peakFlEW n') ∧ (∀ n, 0 ≤ g.peakFlNS n) := by rfl
 
 @[simp, grind =] theorem isNonneg_iff {N : ℕ} (g : DiscreteHetGrid N) :
     g.IsNonneg ↔ 0 < g.cellWidth ∧ (∀ n', 0 ≤ g.boAlEW n') ∧ (∀ n, 0 ≤ g.boAlNS n) ∧
@@ -825,6 +825,7 @@ theorem isNonneg_def {N : ℕ} (g : DiscreteHetGrid N) :
 
 /-- Construct a `DiscreteHetGrid N` from a continuous `DemandField` by evaluating at cell centers
 `(x_n, y_{n'})` with cell area `Δ^2`. -/
+@[expose]
 noncomputable def ofDemandField (N : ℕ) (Δ : ℝ) (lam : DemandField) : DiscreteHetGrid N where
   cellWidth := Δ
   boAlEW n' := Δ ^ 2 * ∑ n : Fin N, ∑ i : Direction,
@@ -968,23 +969,26 @@ structure DiscreteHetPolicy (N : ℕ) where
 namespace DiscreteHetPolicy
 
 /-- Strict positivity of all `4 N` cell-discretized decision variables. -/
+@[expose]
 def IsPos {N : ℕ} (pol : DiscreteHetPolicy N) : Prop :=
   (∀ n', 0 < pol.deltaEW n') ∧ (∀ n, 0 < pol.deltaNS n) ∧
     (∀ n', 0 < pol.hEW n') ∧ (∀ n, 0 < pol.hNS n)
 
 theorem isPos_def {N : ℕ} (pol : DiscreteHetPolicy N) :
     pol.IsPos ↔ (∀ n', 0 < pol.deltaEW n') ∧ (∀ n, 0 < pol.deltaNS n) ∧
-      (∀ n', 0 < pol.hEW n') ∧ (∀ n, 0 < pol.hNS n) := Iff.rfl
+      (∀ n', 0 < pol.hEW n') ∧ (∀ n, 0 < pol.hNS n) := by rfl
 
 @[simp, grind =] theorem isPos_iff {N : ℕ} (pol : DiscreteHetPolicy N) :
     pol.IsPos ↔ (∀ n', 0 < pol.deltaEW n') ∧ (∀ n, 0 < pol.deltaNS n) ∧
-      (∀ n', 0 < pol.hEW n') ∧ (∀ n, 0 < pol.hNS n) := Iff.rfl
+      (∀ n', 0 < pol.hEW n') ∧ (∀ n, 0 < pol.hNS n) := by rfl
 
 /-- Discrete east/west vehicle flow `q_{EW}(n') = \delta_{EW}(n') / h_{EW}(n')`. -/
+@[expose]
 noncomputable def qEW {N : ℕ} (pol : DiscreteHetPolicy N) (n' : Fin N) : ℝ :=
   pol.deltaEW n' / pol.hEW n'
 
 /-- Discrete north/south vehicle flow `q_{NS}(n) = \delta_{NS}(n) / h_{NS}(n)`. -/
+@[expose]
 noncomputable def qNS {N : ℕ} (pol : DiscreteHetPolicy N) (n : Fin N) : ℝ :=
   pol.deltaNS n / pol.hNS n
 
@@ -998,6 +1002,7 @@ theorem qNS_pos {N : ℕ} {pol : DiscreteHetPolicy N} (hpol : pol.IsPos) (n : Fi
     0 < pol.qNS n := div_pos (hpol.2.1 n) (hpol.2.2.2 n)
 
 /-- Embed `DiscreteHetPolicy N` into `Fin 4 × Fin N → ℝ`. -/
+@[expose]
 def toVec {N : ℕ} (pol : DiscreteHetPolicy N) : Fin 4 × Fin N → ℝ
   | (0, k) => pol.deltaEW k
   | (1, k) => pol.deltaNS k
@@ -1005,6 +1010,7 @@ def toVec {N : ℕ} (pol : DiscreteHetPolicy N) : Fin 4 × Fin N → ℝ
   | (3, k) => pol.hNS k
 
 /-- Reconstruct a `DiscreteHetPolicy N` from a coordinate vector in `Fin 4 × Fin N → ℝ`. -/
+@[expose]
 def ofVec {N : ℕ} (r : Fin 4 × Fin N → ℝ) : DiscreteHetPolicy N where
   deltaEW k := r (0, k)
   deltaNS k := r (1, k)
@@ -1020,7 +1026,7 @@ def ofVec {N : ℕ} (r : Fin 4 × Fin N → ℝ) : DiscreteHetPolicy N where
 @[simp] theorem toVec_three {N : ℕ} (pol : DiscreteHetPolicy N) (k : Fin N) :
     pol.toVec (3, k) = pol.hNS k := rfl
 @[simp] theorem ofVec_toVec {N : ℕ} (pol : DiscreteHetPolicy N) : ofVec pol.toVec = pol := by
-  ext k <;> rfl
+  cases pol; rfl
 @[simp] theorem toVec_ofVec {N : ℕ} (r : Fin 4 × Fin N → ℝ) : (ofVec r).toVec = r := by
   ext ⟨i, k⟩; fin_cases i <;> rfl
 
@@ -1049,6 +1055,7 @@ theorem continuous_ofVec {N : ℕ} : Continuous (DiscreteHetPolicy.ofVec (N := N
   exact continuous_id
 
 /-- Homeomorphism between `DiscreteHetPolicy N` and `Fin 4 × Fin N → ℝ`. -/
+@[expose]
 def toVecHomeomorph (N : ℕ) : DiscreteHetPolicy N ≃ₜ (Fin 4 × Fin N → ℝ) where
   toFun := toVec; invFun := ofVec; left_inv := ofVec_toVec; right_inv := toVec_ofVec
   continuous_toFun := continuous_toVec; continuous_invFun := continuous_ofVec
@@ -1061,6 +1068,7 @@ def toVecHomeomorph (N : ℕ) : DiscreteHetPolicy N ≃ₜ (Fin 4 × Fin N → �
 end DiscreteHetPolicy
 
 /-- Cell-discretized agency cost `Z_A` on an `N × N` grid. -/
+@[expose]
 noncomputable def discreteHetAgencyCost {N : ℕ} (p : TransitParams) (g : DiscreteHetGrid N)
     (pol : DiscreteHetPolicy N) : ℝ :=
   p.unitLineCost *
@@ -1086,6 +1094,7 @@ theorem discreteHetAgencyCost_def {N : ℕ} (p : TransitParams) (g : DiscreteHet
   rfl
 
 /-- Cell-discretized passenger cost `Z_P` on an `N × N` grid. -/
+@[expose]
 noncomputable def discreteHetPassengerCost {N : ℕ} (p : TransitParams) (g : DiscreteHetGrid N)
     (pol : DiscreteHetPolicy N) : ℝ :=
   p.walkFactor *
@@ -1108,6 +1117,7 @@ theorem discreteHetPassengerCost_def {N : ℕ} (p : TransitParams) (g : Discrete
       p.transferPenalty * g.totalTr := rfl
 
 /-- Cell-discretized total system cost `Z = Z_A / \mu + Z_P` on an `N × N` grid. -/
+@[expose]
 noncomputable def discreteHetTotalCost {N : ℕ} (p : TransitParams) (g : DiscreteHetGrid N)
     (pol : DiscreteHetPolicy N) : ℝ :=
   discreteHetAgencyCost p g pol / p.vot + discreteHetPassengerCost p g pol
@@ -1148,6 +1158,7 @@ theorem discreteHetPassengerCost_nonneg {N : ℕ} {p : TransitParams} {g : Discr
 
 /-- Discrete slice capacity constraint `\lambda_{fl}^{EW}(y_{n'}) / q_{EW}(n') ≤ C` and
 `\lambda_{fl}^{NS}(x_n) / q_{NS}(n) ≤ C`. -/
+@[expose]
 def discreteHetSatisfiesCapacity {N : ℕ} (p : TransitParams) (g : DiscreteHetGrid N)
     (pol : DiscreteHetPolicy N) : Prop :=
   (∀ n' : Fin N, g.peakFlEW n' / pol.qEW n' ≤ p.vehCapacity) ∧
@@ -1157,13 +1168,13 @@ theorem discreteHetSatisfiesCapacity_def {N : ℕ} (p : TransitParams) (g : Disc
     (pol : DiscreteHetPolicy N) :
     discreteHetSatisfiesCapacity p g pol ↔
       (∀ n' : Fin N, g.peakFlEW n' / pol.qEW n' ≤ p.vehCapacity) ∧
-        (∀ n : Fin N, g.peakFlNS n / pol.qNS n ≤ p.vehCapacity) := Iff.rfl
+        (∀ n : Fin N, g.peakFlNS n / pol.qNS n ≤ p.vehCapacity) := by rfl
 
 @[simp, grind =] theorem discreteHetSatisfiesCapacity_iff {N : ℕ} (p : TransitParams)
     (g : DiscreteHetGrid N) (pol : DiscreteHetPolicy N) :
     discreteHetSatisfiesCapacity p g pol ↔
       (∀ n' : Fin N, g.peakFlEW n' / pol.qEW n' ≤ p.vehCapacity) ∧
-        (∀ n : Fin N, g.peakFlNS n / pol.qNS n ≤ p.vehCapacity) := Iff.rfl
+        (∀ n : Fin N, g.peakFlNS n / pol.qNS n ≤ p.vehCapacity) := by rfl
 
 /-- Equivalence between `discreteHetSatisfiesCapacity` on `DiscreteHetGrid.ofDemandField` and
 cell-center capacity satisfaction across all four directions. -/

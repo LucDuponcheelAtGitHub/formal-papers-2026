@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Daniel Koch, Akhilesh P. Nandan,
    "Generalized saddle-node ghosts and their composite structures in dynamical systems",
-   arXiv:2604.05194 (v1), https://arxiv.org/abs/2604.05194v1. Original paper copyright (c) 2026
+   arXiv:2604.05194 (v3), https://arxiv.org/abs/2604.05194v3. Original paper copyright (c) 2026
    the author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/),
    provided without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
    Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
@@ -28,7 +28,7 @@ import Mathlib.LinearAlgebra.Charpoly.ToMatrix
 Formalization of Section 2.4.1 and Supplementary Section 1.6 (Theorem 1.2: type $(2, 0)$
 saddle-node equilibrium, 2D attracting ghost, unconditional 2D eigenvalue crossing, and asymmetric
 1D slowness bottlenecks) of D. Koch and A. P. Nandan, *Generalized saddle-node ghosts and their
-composite structures in dynamical systems*, `arXiv:2604.05194v1`.
+composite structures in dynamical systems*, `arXiv:2604.05194v3`.
 ## Main declarations
 * `thetaNeuronField`, `thetaNeuronFixedKappaField`, `contDiff_omega_thetaNeuronField`,
   `contDiff_omega_thetaNeuronFixedKappaField`, `fderiv_thetaNeuronField`,
@@ -39,7 +39,7 @@ composite structures in dynamical systems*, `arXiv:2604.05194v1`.
   `thetaNeuronFixedKappa_eigenvalueCrossing`, `thetaNeuronFixedKappa_nullcline_bottlenecks`,
   `thetaNeuronFixedKappa_asymmetric_slowness_minima`.
 ## Source correspondence & errata
-D. Koch and A. P. Nandan, `arXiv:2604.05194v1` (2026), Section 2.4.1 (Eq. 6, Fig. 6) and
+D. Koch and A. P. Nandan, `arXiv:2604.05194v3` (2026), Section 2.4.1 (Eq. 6, Fig. 6) and
 Supplementary Section 1.6 (`\label{theorem_jKSNinThetaNeurons}`, Theorem 1.2). Source
 discrepancies: None.
 -/

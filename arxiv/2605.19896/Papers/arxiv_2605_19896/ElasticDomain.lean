@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Benedikt Klein, Mario Ohlberger, Thomas
    Schuster, "Adaptive Reduced-Basis Trust-Region Methods for Defect Identification in Elastic
-   Materials", arXiv:2605.19896 (v1), https://arxiv.org/abs/2605.19896. Original paper copyright
+   Materials", arXiv:2605.19896 (v2), https://arxiv.org/abs/2605.19896. Original paper copyright
    (c) 2026 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -21,14 +21,14 @@ import Mathlib.Analysis.Convex.Basic
 import TauCeti.Analysis.Sobolev.W1p.Zero
 
 /-!
-# Clamped 3D Elastic Domain, Admissible Parameter Box, and Frobenius Calculus (`arXiv:2605.19896v1`)
+# Clamped 3D Elastic Domain, Admissible Parameter Box, and Frobenius Calculus (`arXiv:2605.19896v2`)
 
 Formalization of the spatial domain, mixed-Dirichlet Sobolev spaces
 $V = H^1_{\Gamma_D}(\Omega; \mathbb{R}^3)$, pivot Hilbert space $H = L^2(\Omega; \mathbb{R}^3)$,
 Gelfand triple embedding, Korn and mixed Poincaré inequalities, box-constrained parameter set
 $\mathscr{Q}_{\mathrm{ad}}$, and $3 \times 3$
 matrix Frobenius inner-product calculus from Section 2.1 of *Adaptive Reduced-Basis Trust-Region
-Methods for Defect Identification in Elastic Materials* (`arXiv:2605.19896v1`) under standard Lean
+Methods for Defect Identification in Elastic Materials* (`arXiv:2605.19896v2`) under standard Lean
 axioms.
 
 ## Main declarations
@@ -50,7 +50,7 @@ axioms.
 
 ## Source correspondence
 
-Corresponds to `main.tex` (`arXiv:2605.19896v1`), Section 2.1: domain assumptions, Gelfand triple
+Corresponds to `main.tex` (`arXiv:2605.19896v2`), Section 2.1: domain assumptions, Gelfand triple
 $V \hookrightarrow H \hookrightarrow V^*$, Korn/Poincaré inequalities, and admissible set
 `\eqref{eq:ad_param_set}`.
 

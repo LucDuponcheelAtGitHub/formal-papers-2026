@@ -44,11 +44,11 @@ Keita Ishizuka, *"The Closure of LCD-to-GI Reductions via Generalized Inner Prod
 ## Source correspondence
 
 * Section 2.2:
-  * `\label{thm:witt_decomp}`: `hyperbolicPlaneMatrix`, `wittBlockEquiv`,
+  * Theorem 2.10: `hyperbolicPlaneMatrix`, `wittBlockEquiv`,
     `exists_witt_decomposition`, `witt_decomposition_unique`.
-  * `\label{thm:weil_lidl_niederreiter}`: `card_quadForm_eq_zero`, `natCard_quadForm_eq_zero`.
+  * Theorem 2.11: `card_quadForm_eq_zero`, `natCard_quadForm_eq_zero`.
 * Appendix B.3:
-  * `\label{thm:witt_extension}`: `witt_extension_matrix`.
+  * Theorem B.2: `witt_extension_matrix`.
 
 ## Formalization notes
 

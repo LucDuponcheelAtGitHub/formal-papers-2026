@@ -112,13 +112,16 @@ def EdgeValid (idx : DynamicGraphIndex V bVer) (e : VersionedEdge V bVer) : Prop
 
 /-- Characterization of `EdgeValid`. -/
 theorem edgeValid_iff (idx : DynamicGraphIndex V bVer) (e : VersionedEdge V bVer) :
-    idx.EdgeValid e ↔ e.version = idx.version e.target ∧ idx.invalid e.target = false := by
-  rfl
+    idx.EdgeValid e ↔ e.version = idx.version e.target ∧ idx.invalid e.target = false := by rfl
 
 /-- Boolean `isEdgeValid` reflects propositional `EdgeValid`. -/
 theorem isEdgeValid_eq_true_iff (idx : DynamicGraphIndex V bVer) (e : VersionedEdge V bVer) :
     idx.isEdgeValid e = true ↔ idx.EdgeValid e := by
-  simp [isEdgeValid, EdgeValid]
+  rw [show idx.isEdgeValid e = ((e.version == idx.version e.target) && !idx.invalid e.target)
+      from rfl,
+    show idx.EdgeValid e = (e.version = idx.version e.target ∧ idx.invalid e.target = false)
+      from rfl]
+  simp
 
 /-- Propositional `EdgeValid` implies `isEdgeValid = true`. -/
 theorem isEdgeValid_of_edgeValid {idx : DynamicGraphIndex V bVer} {e : VersionedEdge V bVer}
@@ -128,7 +131,7 @@ theorem isEdgeValid_of_edgeValid {idx : DynamicGraphIndex V bVer} {e : Versioned
 /-- Negation of `isEdgeValid` corresponds to `¬ EdgeValid`. -/
 theorem isEdgeValid_eq_false_iff (idx : DynamicGraphIndex V bVer) (e : VersionedEdge V bVer) :
     idx.isEdgeValid e = false ↔ ¬ idx.EdgeValid e := by
-  rw [← Bool.not_eq_true, idx.isEdgeValid_eq_true_iff]
+  rw [← Bool.not_eq_true, idx.isEdgeValid_eq_true_iff e]
 
 /-- Every stored adjacency list satisfies the configured maximum out-degree bound `M`
 (`main.tex:263, 318, 682`). -/
@@ -137,8 +140,7 @@ def DegreeBounded (idx : DynamicGraphIndex V bVer) : Prop :=
 
 /-- Characterization of `DegreeBounded`. -/
 theorem degreeBounded_iff (idx : DynamicGraphIndex V bVer) :
-    idx.DegreeBounded ↔ ∀ u : V, (idx.outAdj u).card ≤ idx.maxDeg := by
-  rfl
+    idx.DegreeBounded ↔ ∀ u : V, (idx.outAdj u).card ≤ idx.maxDeg := by rfl
 
 /-- Raw outgoing neighbor set `N(u)` stored in `u`'s adjacency list, before version filtering
 (`main.tex:259, 318`). -/
@@ -148,7 +150,8 @@ def rawOutNeighbors [DecidableEq V] (idx : DynamicGraphIndex V bVer) (u : V) : F
 /-- Membership in `rawOutNeighbors`. -/
 theorem mem_rawOutNeighbors_iff [DecidableEq V] (idx : DynamicGraphIndex V bVer) (u v : V) :
     v ∈ idx.rawOutNeighbors u ↔ ∃ e ∈ idx.outAdj u, e.target = v := by
-  simp [rawOutNeighbors]
+  rw [show idx.rawOutNeighbors u = (idx.outAdj u).image VersionedEdge.target from rfl,
+    Finset.mem_image]
 
 /-- Filtered valid outgoing neighbor set of `u`: targets of stored edges passing version and
 logical-validity checks (`main.tex:670-672`). -/
@@ -158,7 +161,11 @@ def validOutNeighbors [DecidableEq V] (idx : DynamicGraphIndex V bVer) (u : V) :
 /-- Membership in `validOutNeighbors`. -/
 theorem mem_validOutNeighbors_iff [DecidableEq V] (idx : DynamicGraphIndex V bVer) (u v : V) :
     v ∈ idx.validOutNeighbors u ↔ ∃ e ∈ idx.outAdj u, idx.EdgeValid e ∧ e.target = v := by
-  simp [validOutNeighbors, isEdgeValid_eq_true_iff, and_assoc]
+  rw [show idx.validOutNeighbors u =
+      ((idx.outAdj u).filter fun e ↦ idx.isEdgeValid e = true).image VersionedEdge.target
+      from rfl,
+    Finset.mem_image]
+  simp [idx.isEdgeValid_eq_true_iff, and_assoc]
 
 /-- Every valid outgoing neighbor is a raw outgoing neighbor. -/
 theorem validOutNeighbors_subset_raw [DecidableEq V] (idx : DynamicGraphIndex V bVer) (u : V) :
@@ -180,7 +187,7 @@ theorem invalid_eq_false_of_mem_validOutNeighbors [DecidableEq V]
 /-- Cardinality of `rawOutNeighbors` is bounded by the stored adjacency list size. -/
 theorem card_rawOutNeighbors_le (idx : DynamicGraphIndex V bVer) [DecidableEq V] (u : V) :
     (idx.rawOutNeighbors u).card ≤ (idx.outAdj u).card :=
-  Finset.card_image_le
+  Finset.card_image_le (s := idx.outAdj u)
 
 /-- Cardinality of `validOutNeighbors` is bounded by the stored adjacency list size. -/
 theorem card_validOutNeighbors_le (idx : DynamicGraphIndex V bVer) [DecidableEq V] (u : V) :
@@ -193,8 +200,7 @@ def toRawDigraph (idx : DynamicGraphIndex V bVer) : Digraph V where
 
 /-- Adjacency in `toRawDigraph`. -/
 theorem toRawDigraph_adj_iff (idx : DynamicGraphIndex V bVer) (u v : V) :
-    idx.toRawDigraph.Adj u v ↔ ∃ e ∈ idx.outAdj u, e.target = v := by
-  rfl
+    idx.toRawDigraph.Adj u v ↔ ∃ e ∈ idx.outAdj u, e.target = v := by rfl
 
 /-- Induced directed graph of currently valid edges in `idx` (`Mathlib`'s `Digraph V`, matching
 the filtered graph view in Section 4.3, `main.tex:670-672`). -/
@@ -203,8 +209,7 @@ def toValidDigraph (idx : DynamicGraphIndex V bVer) : Digraph V where
 
 /-- Adjacency in `toValidDigraph`. -/
 theorem toValidDigraph_adj_iff (idx : DynamicGraphIndex V bVer) (u v : V) :
-    idx.toValidDigraph.Adj u v ↔ ∃ e ∈ idx.outAdj u, idx.EdgeValid e ∧ e.target = v := by
-  rfl
+    idx.toValidDigraph.Adj u v ↔ ∃ e ∈ idx.outAdj u, idx.EdgeValid e ∧ e.target = v := by rfl
 
 /-- Adjacency in `toValidDigraph` agrees with membership in `validOutNeighbors`. -/
 theorem toValidDigraph_adj_iff_mem [DecidableEq V] (idx : DynamicGraphIndex V bVer) (u v : V) :
@@ -241,8 +246,7 @@ theorem digraphReachable_of_adj {G : Digraph V} {u v : V} (h : G.Adj u v) :
 
 /-- Characterization of `DigraphReachable` in terms of `Relation.ReflTransGen`. -/
 theorem digraphReachable_iff (G : Digraph V) (u v : V) :
-    DigraphReachable G u v ↔ Relation.ReflTransGen G.Adj u v := by
-  rfl
+    DigraphReachable G u v ↔ Relation.ReflTransGen G.Adj u v := by rfl
 
 /-- Exact incoming-neighbor set `I(v_d) = {u ∈ V | v_d ∈ N(u)}` over a finite vertex type
 (`main.tex:430`). -/
@@ -253,7 +257,8 @@ def inNeighbors [Fintype V] [DecidableEq V] (idx : DynamicGraphIndex V bVer) (vd
 theorem mem_inNeighbors_iff [Fintype V] [DecidableEq V]
     (idx : DynamicGraphIndex V bVer) (vd u : V) :
     u ∈ idx.inNeighbors vd ↔ vd ∈ idx.rawOutNeighbors u := by
-  simp [inNeighbors]
+  rw [show idx.inNeighbors vd = Finset.univ.filter fun u ↦ vd ∈ idx.rawOutNeighbors u from rfl]
+  simp
 
 /-- Live (logically valid) incoming-neighbor set of `vd`. -/
 def liveInNeighbors [Fintype V] [DecidableEq V] (idx : DynamicGraphIndex V bVer) (vd : V) :
@@ -264,7 +269,9 @@ def liveInNeighbors [Fintype V] [DecidableEq V] (idx : DynamicGraphIndex V bVer)
 theorem mem_liveInNeighbors_iff [Fintype V] [DecidableEq V]
     (idx : DynamicGraphIndex V bVer) (vd u : V) :
     u ∈ idx.liveInNeighbors vd ↔ vd ∈ idx.rawOutNeighbors u ∧ idx.invalid u = false := by
-  simp [liveInNeighbors, inNeighbors]
+  rw [show idx.liveInNeighbors vd = (idx.inNeighbors vd).filter fun u ↦ idx.invalid u = false
+      from rfl]
+  simp [idx.mem_inNeighbors_iff]
 
 /-! ### Atomic index transitions (Algorithm 2 & Section 4.3, `main.tex:525-542, 670-672`) -/
 
@@ -275,13 +282,11 @@ def stampEdge (idx : DynamicGraphIndex V bVer) (v : V) : VersionedEdge V bVer :=
 
 /-- The target of `stampEdge idx v` is `v`. -/
 @[simp] theorem stampEdge_target (idx : DynamicGraphIndex V bVer) (v : V) :
-    (idx.stampEdge v).target = v := by
-  rfl
+    (idx.stampEdge v).target = v := by rfl
 
 /-- The version of `stampEdge idx v` is `idx.version v`. -/
 @[simp] theorem stampEdge_version (idx : DynamicGraphIndex V bVer) (v : V) :
-    (idx.stampEdge v).version = idx.version v := by
-  rfl
+    (idx.stampEdge v).version = idx.version v := by rfl
 
 /-- Stage 1a (Algorithm 2, Line 5): mark vertex `vd` logically invalid (`main.tex:535`). -/
 def markInvalid [DecidableEq V] (idx : DynamicGraphIndex V bVer) (vd : V) :
@@ -293,30 +298,29 @@ def markInvalid [DecidableEq V] (idx : DynamicGraphIndex V bVer) (vd : V) :
 
 /-- Adjacency lists are unchanged by `markInvalid`. -/
 @[simp] theorem markInvalid_outAdj [DecidableEq V] (idx : DynamicGraphIndex V bVer) (vd u : V) :
-    (idx.markInvalid vd).outAdj u = idx.outAdj u := by
-  rfl
+    (idx.markInvalid vd).outAdj u = idx.outAdj u := by rfl
 
 /-- Version table is unchanged by `markInvalid`. -/
 @[simp] theorem markInvalid_version [DecidableEq V] (idx : DynamicGraphIndex V bVer) (vd u : V) :
-    (idx.markInvalid vd).version u = idx.version u := by
-  rfl
+    (idx.markInvalid vd).version u = idx.version u := by rfl
 
 /-- Maximum degree is unchanged by `markInvalid`. -/
 @[simp] theorem markInvalid_maxDeg [DecidableEq V] (idx : DynamicGraphIndex V bVer) (vd : V) :
-    (idx.markInvalid vd).maxDeg = idx.maxDeg := by
-  rfl
+    (idx.markInvalid vd).maxDeg = idx.maxDeg := by rfl
 
 /-- `markInvalid` sets `invalid vd = true`. -/
 @[simp] theorem markInvalid_invalid_self [DecidableEq V]
     (idx : DynamicGraphIndex V bVer) (vd : V) :
     (idx.markInvalid vd).invalid vd = true := by
-  simp [markInvalid]
+  change (if vd = vd then true else idx.invalid vd) = true
+  simp
 
 /-- `markInvalid` leaves `invalid u` unchanged for `u ≠ vd`. -/
 theorem markInvalid_invalid_ne [DecidableEq V] (idx : DynamicGraphIndex V bVer)
     {vd u : V} (h : u ≠ vd) :
     (idx.markInvalid vd).invalid u = idx.invalid u := by
-  simp [markInvalid, h]
+  change (if u = vd then true else idx.invalid u) = idx.invalid u
+  simp [h]
 
 /-- Stage 1b (Algorithm 2, Line 6): snapshot outgoing neighbors `N(vd)` before removal
 (`main.tex:536`). -/
@@ -325,8 +329,7 @@ def snapshotOutNeighbors [DecidableEq V] (idx : DynamicGraphIndex V bVer) (vd : 
 
 /-- `snapshotOutNeighbors` returns `rawOutNeighbors`. -/
 theorem snapshotOutNeighbors_eq [DecidableEq V] (idx : DynamicGraphIndex V bVer) (vd : V) :
-    idx.snapshotOutNeighbors vd = idx.rawOutNeighbors vd := by
-  rfl
+    idx.snapshotOutNeighbors vd = idx.rawOutNeighbors vd := by rfl
 
 /-- Stage 3a (Algorithm 2, Line 8): increment the target version counter `V[vd]` modulo `2^bVer`
 (`main.tex:538, 670`). -/
@@ -339,30 +342,29 @@ def bumpVersion [DecidableEq V] (idx : DynamicGraphIndex V bVer) (vd : V) :
 
 /-- Adjacency lists are unchanged by `bumpVersion`. -/
 @[simp] theorem bumpVersion_outAdj [DecidableEq V] (idx : DynamicGraphIndex V bVer) (vd u : V) :
-    (idx.bumpVersion vd).outAdj u = idx.outAdj u := by
-  rfl
+    (idx.bumpVersion vd).outAdj u = idx.outAdj u := by rfl
 
 /-- Logical invalidation bitmap is unchanged by `bumpVersion`. -/
 @[simp] theorem bumpVersion_invalid [DecidableEq V] (idx : DynamicGraphIndex V bVer) (vd u : V) :
-    (idx.bumpVersion vd).invalid u = idx.invalid u := by
-  rfl
+    (idx.bumpVersion vd).invalid u = idx.invalid u := by rfl
 
 /-- Maximum degree is unchanged by `bumpVersion`. -/
 @[simp] theorem bumpVersion_maxDeg [DecidableEq V] (idx : DynamicGraphIndex V bVer) (vd : V) :
-    (idx.bumpVersion vd).maxDeg = idx.maxDeg := by
-  rfl
+    (idx.bumpVersion vd).maxDeg = idx.maxDeg := by rfl
 
 /-- `bumpVersion` increments `version vd` by `1` modulo `2^bVer`. -/
 @[simp] theorem bumpVersion_version_self [DecidableEq V]
     (idx : DynamicGraphIndex V bVer) (vd : V) :
     (idx.bumpVersion vd).version vd = idx.version vd + 1 := by
-  simp [bumpVersion]
+  change (if vd = vd then idx.version vd + 1 else idx.version vd) = idx.version vd + 1
+  simp
 
 /-- `bumpVersion` leaves `version u` unchanged for `u ≠ vd`. -/
 theorem bumpVersion_version_ne [DecidableEq V] (idx : DynamicGraphIndex V bVer)
     {vd u : V} (h : u ≠ vd) :
     (idx.bumpVersion vd).version u = idx.version u := by
-  simp [bumpVersion, h]
+  change (if u = vd then idx.version u + 1 else idx.version u) = idx.version u
+  simp [h]
 
 /-- Stage 3b (Algorithm 2, Line 9): physically remove all outgoing edges of `vd`
 (`main.tex:539`). -/
@@ -377,25 +379,30 @@ def clearOutEdges [DecidableEq V] (idx : DynamicGraphIndex V bVer) (vd : V) :
 @[simp] theorem clearOutEdges_outAdj_self [DecidableEq V]
     (idx : DynamicGraphIndex V bVer) (vd : V) :
     (idx.clearOutEdges vd).outAdj vd = ∅ := by
-  simp [clearOutEdges]
+  change (if vd = vd then (∅ : Finset (VersionedEdge V bVer)) else idx.outAdj vd) = ∅
+  simp
 
 /-- `clearOutEdges` leaves `outAdj u` unchanged for `u ≠ vd`. -/
 theorem clearOutEdges_outAdj_ne [DecidableEq V] (idx : DynamicGraphIndex V bVer)
     {vd u : V} (h : u ≠ vd) :
     (idx.clearOutEdges vd).outAdj u = idx.outAdj u := by
-  simp [clearOutEdges, h]
+  change (if u = vd then (∅ : Finset (VersionedEdge V bVer)) else idx.outAdj u) = idx.outAdj u
+  simp [h]
 
 /-- `clearOutEdges` leaves `invalid` unchanged. -/
 @[simp] theorem clearOutEdges_invalid [DecidableEq V]
     (idx : DynamicGraphIndex V bVer) (vd u : V) :
-    (idx.clearOutEdges vd).invalid u = idx.invalid u := by
-  rfl
+    (idx.clearOutEdges vd).invalid u = idx.invalid u := by rfl
 
 /-- `clearOutEdges` leaves `version` unchanged. -/
 @[simp] theorem clearOutEdges_version [DecidableEq V]
     (idx : DynamicGraphIndex V bVer) (vd u : V) :
-    (idx.clearOutEdges vd).version u = idx.version u := by
-  rfl
+    (idx.clearOutEdges vd).version u = idx.version u := by rfl
+
+/-- `clearOutEdges` leaves `maxDeg` unchanged. -/
+@[simp] theorem clearOutEdges_maxDeg [DecidableEq V]
+    (idx : DynamicGraphIndex V bVer) (vd : V) :
+    (idx.clearOutEdges vd).maxDeg = idx.maxDeg := by rfl
 
 /-- Reuse a previously deleted physical vertex slot `v` by clearing `invalid v` while retaining
 its bumped version `version v` (Section 4.3, `main.tex:670`). -/
@@ -408,24 +415,24 @@ def reuseSlot [DecidableEq V] (idx : DynamicGraphIndex V bVer) (v : V) :
 
 /-- `reuseSlot` leaves `outAdj` unchanged. -/
 @[simp] theorem reuseSlot_outAdj [DecidableEq V] (idx : DynamicGraphIndex V bVer) (v u : V) :
-    (idx.reuseSlot v).outAdj u = idx.outAdj u := by
-  rfl
+    (idx.reuseSlot v).outAdj u = idx.outAdj u := by rfl
 
 /-- `reuseSlot` leaves `version` unchanged. -/
 @[simp] theorem reuseSlot_version [DecidableEq V] (idx : DynamicGraphIndex V bVer) (v u : V) :
-    (idx.reuseSlot v).version u = idx.version u := by
-  rfl
+    (idx.reuseSlot v).version u = idx.version u := by rfl
 
 /-- `reuseSlot` marks `v` valid again. -/
 @[simp] theorem reuseSlot_invalid_self [DecidableEq V] (idx : DynamicGraphIndex V bVer) (v : V) :
     (idx.reuseSlot v).invalid v = false := by
-  simp [reuseSlot]
+  change (if v = v then false else idx.invalid v) = false
+  simp
 
 /-- `reuseSlot` leaves `invalid u` unchanged for `u ≠ v`. -/
 theorem reuseSlot_invalid_ne [DecidableEq V] (idx : DynamicGraphIndex V bVer)
     {v u : V} (h : u ≠ v) :
     (idx.reuseSlot v).invalid u = idx.invalid u := by
-  simp [reuseSlot, h]
+  change (if u = v then false else idx.invalid u) = idx.invalid u
+  simp [h]
 
 /-- Progressive adjacency-list compaction during an update to vertex `u`: retain only currently
 valid entries from `u`'s list and add newly stamped valid targets from `added`
@@ -445,14 +452,12 @@ def compactAdjList [DecidableEq V] (idx : DynamicGraphIndex V bVer) (u : V) (add
 /-- `compactAdjList` preserves the logical invalidation bitmap. -/
 @[simp] theorem compactAdjList_invalid [DecidableEq V]
     (idx : DynamicGraphIndex V bVer) (u : V) (added : Finset V) (x : V) :
-    (idx.compactAdjList u added).invalid x = idx.invalid x := by
-  rfl
+    (idx.compactAdjList u added).invalid x = idx.invalid x := by rfl
 
 /-- `compactAdjList` preserves the global version table. -/
 @[simp] theorem compactAdjList_version [DecidableEq V]
     (idx : DynamicGraphIndex V bVer) (u : V) (added : Finset V) (x : V) :
-    (idx.compactAdjList u added).version x = idx.version x := by
-  rfl
+    (idx.compactAdjList u added).version x = idx.version x := by rfl
 
 /-- Updated adjacency list of `u` after `compactAdjList`. -/
 @[simp] theorem compactAdjList_outAdj_self [DecidableEq V]
@@ -460,19 +465,26 @@ def compactAdjList [DecidableEq V] (idx : DynamicGraphIndex V bVer) (u : V) (add
     (idx.compactAdjList u added).outAdj u =
       (idx.outAdj u).filter (fun e ↦ idx.isEdgeValid e = true) ∪
         (added.filter fun v ↦ idx.invalid v = false).image idx.stampEdge := by
-  simp [compactAdjList]
+  change (if u = u then
+      (idx.outAdj u).filter (fun e ↦ idx.isEdgeValid e = true) ∪
+        (added.filter fun v ↦ idx.invalid v = false).image idx.stampEdge
+    else idx.outAdj u) = _
+  simp
 
 /-- `compactAdjList` leaves other vertices' adjacency lists untouched. -/
 theorem compactAdjList_outAdj_ne [DecidableEq V]
     (idx : DynamicGraphIndex V bVer) {u x : V} (added : Finset V) (h : x ≠ u) :
     (idx.compactAdjList u added).outAdj x = idx.outAdj x := by
-  simp [compactAdjList, h]
+  change (if x = u then
+      (idx.outAdj u).filter (fun e ↦ idx.isEdgeValid e = true) ∪
+        (added.filter fun v ↦ idx.invalid v = false).image idx.stampEdge
+    else idx.outAdj x) = idx.outAdj x
+  simp [h]
 
 /-- `compactAdjList` preserves the `EdgeValid` predicate pointwise. -/
 theorem compactAdjList_edgeValid_iff [DecidableEq V]
     (idx : DynamicGraphIndex V bVer) (u : V) (added : Finset V) (e : VersionedEdge V bVer) :
-    (idx.compactAdjList u added).EdgeValid e ↔ idx.EdgeValid e := by
-  rfl
+    (idx.compactAdjList u added).EdgeValid e ↔ idx.EdgeValid e := by rfl
 
 end DynamicGraphIndex
 

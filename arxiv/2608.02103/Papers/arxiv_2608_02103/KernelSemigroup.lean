@@ -28,6 +28,7 @@ import Mathlib.MeasureTheory.Integral.Bochner.SumMeasure
 import Mathlib.Probability.Independence.InfinitePi
 import Mathlib.Probability.Independence.Integration
 import Mathlib.Probability.Kernel.MeasurableIntegral
+import Papers.arxiv_2608_02103.CauchyUniqueness
 import TauCeti.Analysis.Normed.Algebra.Exponential
 import TauCeti.Analysis.Normed.Operator.Exponential
 import TauCeti.Analysis.SpecialFunctions.IncompleteGamma.Basic
@@ -46,7 +47,7 @@ import TauCeti.Probability.Kernel.Composition.Power
 Formalizes Section 2 (`boundedOp`, `OurOperator`, Remark on $L^2([0, 1])$, `CauchyProblem`,
 Theorem `teo:2.1`) of Bradley, Halwas, Nitsche, and Morán Ledezma,
 *"$p$-Adic Diffusion and Random Walks on $[0, 1]$"* (`arXiv:2608.02103v2`), under standard Lean
-axioms. Main declarations: `kernelOp`, `kernelOpℂ`, `kernelOpCLM`, `kernelOpCLM_of_continuous`,
+axioms. Main declarations: `kernelOp`, `kernelOpℂ`, `kernelOpCLM`, `kernelOpCLMOfContinuous`,
 `kernelOpLpCLM`, `kernelOp_posMaxPrinciple`, `fellerOpSemigroup`, `fellerOpSemigroup_nonneg`,
 `hasDerivAt_fellerOpSemigroup`, `cauchyProblem_unique`, `transitionProb`, `transitionKernel`,
 `isFellerSemigroup_transitionKernel`, `uniformizedKernel`, `transitionProbMeas`,
@@ -55,7 +56,7 @@ axioms. Main declarations: `kernelOp`, `kernelOpℂ`, `kernelOpCLM`, `kernelOpCL
 `exp_kernelOpLpCLM_ae_eq_transitionProbMeas`, and `strongMarkov_jumpChain`.
 -/
 
-@[expose] public section
+public section
 namespace Papers.arxiv_2608_02103
 open Filter MeasureTheory ProbabilityTheory Set TauCeti TauCeti.Probability Topology
 open scoped ENNReal NNReal unitInterval CompactlySupported BoundedContinuousFunction
@@ -68,19 +69,19 @@ noncomputable def kernelOp (w : I × I → ℝ) (u : I → ℝ) (x : I) : ℝ :=
   ∫ y : I, w (x, y) * (u y - u x)
 /-- Definitional unfolding of `kernelOp`. -/
 theorem kernelOp_def (w : I × I → ℝ) (u : I → ℝ) :
-    kernelOp w u = fun x ↦ ∫ y : I, w (x, y) * (u y - u x) := rfl
+    kernelOp w u = fun x ↦ ∫ y : I, w (x, y) * (u y - u x) := by rfl
 /-- Pointwise evaluation of `kernelOp`. -/
 @[simp, grind =] theorem kernelOp_apply (w : I × I → ℝ) (u : I → ℝ) (x : I) :
-    kernelOp w u x = ∫ y : I, w (x, y) * (u y - u x) := rfl
+    kernelOp w u x = ∫ y : I, w (x, y) * (u y - u x) := by rfl
 /-- Complex integral kernel operator `(𝒲 u) x = ∫ y : I, (w (x, y) : ℂ) * (u y - u x)`. -/
 noncomputable def kernelOpℂ (w : I × I → ℝ) (u : I → ℂ) (x : I) : ℂ :=
   ∫ y : I, (w (x, y) : ℂ) * (u y - u x)
 /-- Definitional unfolding of `kernelOpℂ`. -/
 theorem kernelOpℂ_def (w : I × I → ℝ) (u : I → ℂ) :
-    kernelOpℂ w u = fun x ↦ ∫ y : I, (w (x, y) : ℂ) * (u y - u x) := rfl
+    kernelOpℂ w u = fun x ↦ ∫ y : I, (w (x, y) : ℂ) * (u y - u x) := by rfl
 /-- Pointwise evaluation of `kernelOpℂ`. -/
 @[simp, grind =] theorem kernelOpℂ_apply (w : I × I → ℝ) (u : I → ℂ) (x : I) :
-    kernelOpℂ w u x = ∫ y : I, (w (x, y) : ℂ) * (u y - u x) := rfl
+    kernelOpℂ w u x = ∫ y : I, (w (x, y) : ℂ) * (u y - u x) := by rfl
 
 private lemma int_mul_cont {w : I × I → ℝ} (hw : ∀ x, Integrable (fun y ↦ w (x, y)))
     (φ : C(I, ℝ)) (x : I) : Integrable (fun y ↦ w (x, y) * φ y) := by
@@ -131,7 +132,7 @@ noncomputable def kernelOpCLM : C(I, ℝ) →L[ℝ] C(I, ℝ) :=
 
 /-- Pointwise evaluation of `kernelOpCLM`. -/
 @[simp, grind =] theorem kernelOpCLM_apply (u : C(I, ℝ)) (x : I) :
-    kernelOpCLM w hw_bdd hw_int hw_cont u x = kernelOp w u x := rfl
+    kernelOpCLM w hw_bdd hw_int hw_cont u x = kernelOp w u x := by rfl
 /-- Operator norm bound `‖kernelOpCLM w ...‖ ≤ 2 * M`. -/
 theorem norm_kernelOpCLM_le : ‖kernelOpCLM w hw_bdd hw_int hw_cont‖ ≤ 2 * M :=
   LinearMap.mkContinuous_norm_le _ (by have := (abs_nonneg _).trans (hw_bdd 0 0); positivity) _
@@ -141,7 +142,7 @@ theorem norm_kernelOpCLM_le : ‖kernelOpCLM w hw_bdd hw_int hw_cont‖ ≤ 2 * 
 end KernelCLM
 
 /-- Convenience constructor of `kernelOpCLM` for a continuous kernel `w : I × I → ℝ`. -/
-noncomputable def kernelOpCLM_of_continuous {w : I × I → ℝ} (hw : Continuous w) :
+noncomputable def kernelOpCLMOfContinuous {w : I × I → ℝ} (hw : Continuous w) :
     C(I, ℝ) →L[ℝ] C(I, ℝ) :=
   let wf : C(I × I, ℝ) := ⟨w, hw⟩
   kernelOpCLM w (M := ‖wf‖) (fun x y ↦ wf.norm_coe_le_norm (x, y))
@@ -155,6 +156,12 @@ noncomputable def kernelOpCLM_of_continuous {w : I × I → ℝ} (hw : Continuou
         (mul_le_mul (wf.norm_coe_le_norm (x, y)) (φ.norm_coe_le_norm y) (abs_nonneg _)
           (norm_nonneg wf))) (integrable_const _) (.of_forall fun _ ↦
         ((hw.comp (continuous_id.prodMk continuous_const)).mul continuous_const).continuousAt)
+
+/-- Pointwise evaluation of `kernelOpCLMOfContinuous`. -/
+@[simp] theorem kernelOpCLMOfContinuous_apply {w : I × I → ℝ} (hw : Continuous w)
+    (u : C(I, ℝ)) (x : I) :
+    kernelOpCLMOfContinuous hw u x = kernelOp w u x := by
+  dsimp [kernelOpCLMOfContinuous]; exact kernelOpCLM_apply w _ _ _ u x
 
 /-- `kernelOpℂ w u` belongs to `L^2([0, 1])` with operator norm bound `2 * M`. -/
 lemma memLp_kernelOpℂ (w : I × I → ℝ) {M : ℝ} (hw_meas : Measurable w)
@@ -259,41 +266,6 @@ end KernelOperator
 
 /-! ### 2. Positive Maximum Principle, Feller Semigroup $e^{t \mathcal{W}}$, and Cauchy Problem -/
 section FellerSemigroupAndCauchy
-section CLMExpHelpers
-variable {X : Type*} [NormedAddCommGroup X] [NormedSpace ℝ X] [CompleteSpace X]
-private lemma clmExp_shift_tsum (A : X →L[ℝ] X) (M t : ℝ) (ev : (X →L[ℝ] X) →L[ℝ] ℝ) :
-    ev (NormedSpace.exp (t • A)) =
-      Real.exp (-(t * M)) * ∑' n : ℕ, ev ((n.factorial : ℝ)⁻¹ • (t • (A + M • 1)) ^ n) := by
-  let +nondep : NormedAlgebra ℚ (X →L[ℝ] X) := .restrictScalars ℚ ℝ _
-  have hshift :
-      Real.exp (-(t * M)) • NormedSpace.exp (t • (A + M • 1)) = NormedSpace.exp (t • A) := by
-    rw [← smul_one_mul (Real.exp (-(t * M))) (NormedSpace.exp _), ← NormedSpace.exp_real_smul_one,
-      ← NormedSpace.exp_add_of_commute ((Commute.one_left _).smul_left _)]
-    congr 1; ext v; simp only [add_apply, smul_apply, ContinuousLinearMap.one_def,
-      ContinuousLinearMap.id_apply]; module
-  rw [← hshift, map_smul, smul_eq_mul, ← ((NormedSpace.exp_series_hasSum_exp' (𝕂 := ℝ)
-    (t • (A + M • 1))).map ev ev.continuous).tsum_eq]; rfl
-private lemma clmExp_shift_uniformized (A : X →L[ℝ] X) {M : ℝ} (hM : M ≠ 0) (t : ℝ)
-    (ev : (X →L[ℝ] X) →L[ℝ] ℝ) : ev (NormedSpace.exp (t • A)) = ∑' n : ℕ,
-      Real.exp (-(M * t)) * ((M * t) ^ n / (n.factorial : ℝ)) * ev ((1 + M⁻¹ • A) ^ n) := by
-  rw [clmExp_shift_tsum A M t ev, ← tsum_mul_left]; refine tsum_congr fun n ↦ ?_
-  have hsm : t • (A + M • (1 : X →L[ℝ] X)) = (M * t) • (1 + M⁻¹ • A) := by
-    ext v; simp only [add_apply, smul_apply, ContinuousLinearMap.one_def,
-      ContinuousLinearMap.id_apply, smul_add, smul_smul]
-    rw [show M * t * M⁻¹ = t by field_simp [hM], mul_comm t M, add_comm]
-  rw [hsm, smul_pow, smul_smul, map_smul, smul_eq_mul, mul_comm t M, div_eq_inv_mul]; ring
-private lemma clmExp_hasDerivAt (A : X →L[ℝ] X) (u : X) (t : ℝ) :
-    HasDerivAt (fun s : ℝ ↦ NormedSpace.exp (s • A) u) (A (NormedSpace.exp (t • A) u)) t := by
-  simpa [Function.comp_def, ContinuousLinearMap.mul_def] using
-    (ContinuousLinearMap.apply ℝ X u).hasFDerivAt.comp_hasDerivAt t
-      (hasDerivAt_exp_smul_const' (𝕂 := ℝ) A t)
-private lemma clmExp_eq_of_deriv (A : X →L[ℝ] X) {u₀ : X} {u : ℝ → X}
-    (hu0 : u 0 = u₀) (hudiff : ∀ t ≥ 0, HasDerivAt u (A (u t)) t) {t : ℝ} (ht : 0 ≤ t) :
-    u t = NormedSpace.exp (t • A) u₀ := by
-  simpa [hu0] using ContinuousLinearMap.eq_exp_smul_apply_of_hasDerivWithinAt
-    (fun s hs ↦ (hudiff s hs).continuousAt.continuousWithinAt)
-    (fun s hs ↦ (hudiff s hs).hasDerivWithinAt) ht
-end CLMExpHelpers
 
 /-- **Positive maximum principle**: if `w ≥ 0` and `u ∈ C(I, ℝ)` attains a non-negative global
 maximum at `x₀ ∈ I`, then `(kernelOp w u) x₀ ≤ 0`. -/
@@ -314,7 +286,7 @@ noncomputable def fellerOpSemigroup (t : ℝ) : C(I, ℝ) →L[ℝ] C(I, ℝ) :=
 /-- Definitional unfolding of `fellerOpSemigroup`. -/
 theorem fellerOpSemigroup_def (t : ℝ) :
     fellerOpSemigroup w hw_bdd hw_int hw_cont t =
-      NormedSpace.exp (t • kernelOpCLM w hw_bdd hw_int hw_cont) := rfl
+      NormedSpace.exp (t • kernelOpCLM w hw_bdd hw_int hw_cont) := by rfl
 /-- At `t = 0`, `fellerOpSemigroup` is the identity operator on `C(I, ℝ)`. -/
 @[simp] theorem fellerOpSemigroup_zero :
     fellerOpSemigroup w hw_bdd hw_int hw_cont 0 = ContinuousLinearMap.id ℝ C(I, ℝ) := by
@@ -334,13 +306,35 @@ theorem hasDerivAt_fellerOpSemigroup (u₀ : C(I, ℝ)) (t : ℝ) :
     HasDerivAt (fun s : ℝ ↦ fellerOpSemigroup w hw_bdd hw_int hw_cont s u₀)
       (kernelOpCLM w hw_bdd hw_int hw_cont (fellerOpSemigroup w hw_bdd hw_int hw_cont t u₀)) t :=
   clmExp_hasDerivAt (kernelOpCLM w hw_bdd hw_int hw_cont) u₀ t
-/-- **Uniqueness for the Cauchy problem (`CauchyProblem`)**: any differentiable path
-`u : ℝ → C(I, ℝ)` with `u 0 = u₀` and `u'(t) = 𝒲(u t)` for `t ≥ 0` agrees with
-`fellerOpSemigroup ... t u₀`. -/
+/-- **Uniqueness for the Cauchy problem (`CauchyProblem`)**: any path `u : ℝ → C(I, ℝ)`
+with `u 0 = u₀` that is pointwise-in-`x` differentiable on `[0, ∞)` with
+`∂_t u(t, x) = (𝒲 u(t))(x)` agrees with `fellerOpSemigroup ... t u₀`. -/
 theorem cauchyProblem_unique {u₀ : C(I, ℝ)} {u : ℝ → C(I, ℝ)} (hu0 : u 0 = u₀)
-    (hudiff : ∀ t ≥ 0, HasDerivAt u (kernelOpCLM w hw_bdd hw_int hw_cont (u t)) t)
+    (hudiff : ∀ t ≥ 0, ∀ x : I,
+      HasDerivWithinAt (fun s ↦ u s x) (kernelOp w (u t) x) (Set.Ici 0) t)
     {t : ℝ} (ht : 0 ≤ t) : u t = fellerOpSemigroup w hw_bdd hw_int hw_cont t u₀ :=
-  clmExp_eq_of_deriv (kernelOpCLM w hw_bdd hw_int hw_cont) hu0 hudiff ht
+  exp_eq_of_pointwise_deriv (kernelOpCLM w hw_bdd hw_int hw_cont) hu0 hudiff ht
+
+/-- Pointwise-in-`x` Cauchy problem uniqueness for `u : ℝ → I → ℝ` with `u(·, t) ∈ C([0, 1])`
+and `u(x, ·)` differentiable on `[0, ∞)`. -/
+theorem cauchyProblem_unique_fun {u₀ : C(I, ℝ)} {u : ℝ → I → ℝ}
+    (hu0 : ∀ x : I, u 0 x = u₀ x) (hu_cont : ∀ t ≥ 0, Continuous (u t))
+    (hudiff : ∀ t ≥ 0, ∀ x : I,
+      HasDerivWithinAt (fun s ↦ u s x) (kernelOp w (u t) x) (Set.Ici 0) t)
+    {t : ℝ} (ht : 0 ≤ t) (x : I) :
+    u t x = fellerOpSemigroup w hw_bdd hw_int hw_cont t u₀ x := by
+  let v : ℝ → C(I, ℝ) := fun s ↦ if hs : 0 ≤ s then ⟨u s, hu_cont s hs⟩ else u₀
+  have hv0 : v 0 = u₀ := by ext y; simp [v, hu0]
+  have hvdiff : ∀ s ≥ 0, ∀ y : I,
+      HasDerivWithinAt (fun r ↦ v r y) (kernelOp w (v s) y) (Set.Ici 0) s := by
+    intro s hs y
+    have hker : kernelOp w (v s) y = kernelOp w (u s) y :=
+      congrArg (fun (φ : I → ℝ) ↦ kernelOp w φ y) (funext fun z ↦ by simp [v, hs])
+    rw [hker]
+    exact HasDerivWithinAt.congr_of_mem (hudiff s hs y)
+      (fun r hr ↦ by simp [v, show (0 : ℝ) ≤ r from hr]) hs
+  have hv_eq := cauchyProblem_unique w hw_bdd hw_int hw_cont hv0 hvdiff ht
+  simpa [v, ht] using congrArg (fun (φ : C(I, ℝ)) ↦ φ x) hv_eq
 end FellerOps
 
 section FellerPos
@@ -507,10 +501,10 @@ private lemma row_integral_le {w : I × I → ℝ} {M : ℝ} (hw_bdd : ∀ x y, 
     (le_abs_self _).trans (hw_bdd x y)).trans (by simp)
 
 /-- `n`-th jump time `S_n ω = ∑ k ∈ Finset.range n, ω.2 k`. -/
-def jumpTime (ω : (ℕ → I) × (ℕ → ℝ)) (n : ℕ) : ℝ := ∑ k ∈ Finset.range n, ω.2 k
+@[expose] def jumpTime (ω : (ℕ → I) × (ℕ → ℝ)) (n : ℕ) : ℝ := ∑ k ∈ Finset.range n, ω.2 k
 /-- Definitional unfolding of `jumpTime`. -/
 theorem jumpTime_def (ω : (ℕ → I) × (ℕ → ℝ)) (n : ℕ) :
-    jumpTime ω n = ∑ k ∈ Finset.range n, ω.2 k := rfl
+    jumpTime ω n = ∑ k ∈ Finset.range n, ω.2 k := by rfl
 /-- At index `0`, the jump time vanishes. -/
 @[simp] theorem jumpTime_zero (ω : (ℕ → I) × (ℕ → ℝ)) : jumpTime ω 0 = 0 := by simp [jumpTime]
 /-- Recurrence `jumpTime ω (n + 1) = jumpTime ω n + ω.2 n`. -/
@@ -520,10 +514,10 @@ theorem measurable_jumpTime (n : ℕ) :
     Measurable (fun ω : (ℕ → I) × (ℕ → ℝ) ↦ jumpTime ω n) :=
   Finset.measurable_sum _ fun k _ ↦ (measurable_pi_apply k).comp measurable_snd
 /-- Jump count before or at time `t`: `sInf {n | t < jumpTime ω (n + 1)}`. -/
-noncomputable def jumpCount (ω : (ℕ → I) × (ℕ → ℝ)) (t : ℝ) : ℕ :=
+@[expose] noncomputable def jumpCount (ω : (ℕ → I) × (ℕ → ℝ)) (t : ℝ) : ℕ :=
   sInf {n : ℕ | t < jumpTime ω (n + 1)}
 /-- Uniformized pure-jump process `X_t` on `[0, 1]` starting at `x`. -/
-noncomputable def jumpProcess (x : I) (ω : (ℕ → I) × (ℕ → ℝ)) (t : ℝ) : I := by
+@[expose] noncomputable def jumpProcess (x : I) (ω : (ℕ → I) × (ℕ → ℝ)) (t : ℝ) : I := by
   classical
   exact if (∀ k, 0 < ω.2 k) ∧ (∀ T : ℕ, ∃ n, (T : ℝ) < jumpTime ω n) then
     ω.1 (jumpCount ω t) else x
@@ -532,7 +526,7 @@ theorem jumpProcess_def (x : I) (ω : (ℕ → I) × (ℕ → ℝ)) (t : ℝ) :
     jumpProcess x ω t = by
       classical
       exact if (∀ k, 0 < ω.2 k) ∧ (∀ T : ℕ, ∃ n, (T : ℝ) < jumpTime ω n) then
-        ω.1 (jumpCount ω t) else x := rfl
+        ω.1 (jumpCount ω t) else x := by rfl
 theorem jumpTime_strictMono {ω : (ℕ → I) × (ℕ → ℝ)} (hpos : ∀ k, 0 < ω.2 k) :
     StrictMono (jumpTime ω) :=
   strictMono_nat_of_lt_succ fun n ↦ by rw [jumpTime_succ]; exact lt_add_of_pos_right _ (hpos n)
@@ -694,7 +688,7 @@ theorem uniformizedKernel_def (hw_nonneg : ∀ x y, 0 ≤ w (x, y)) (hM : 0 < M)
     (hw_bdd : ∀ x y, |w (x, y)| ≤ M) (hw_meas : Measurable w) (x : I) :
     uniformizedKernel hw_nonneg hM hw_bdd hw_meas x =
       ENNReal.ofReal M⁻¹ • volume.withDensity (fun y ↦ ENNReal.ofReal (w (x, y))) +
-        ENNReal.ofReal (1 - (∫ y : I, w (x, y)) / M) • Measure.dirac x := rfl
+        ENNReal.ofReal (1 - (∫ y : I, w (x, y)) / M) • Measure.dirac x := by rfl
 
 /-- `uniformizedKernel` is a Markov kernel whenever `0 ≤ w ≤ M`, `0 < M`, and `w` is
 measurable. -/
@@ -769,7 +763,7 @@ theorem integral_uniformizedKernel_pow
 /-- Uniformized Borel transition probability measure
 `∑' n, exp(-(M*t)) ((M*t)^n / n!) (K ^ n) x` for `t ≥ 0` (and `δ_x` for `t < 0`), requiring
 only non-negativity, boundedness, and Borel measurability of `w`. -/
-noncomputable def transitionProbMeas (hw_nonneg : ∀ x y, 0 ≤ w (x, y)) (hM : 0 < M)
+@[expose] noncomputable def transitionProbMeas (hw_nonneg : ∀ x y, 0 ≤ w (x, y)) (hM : 0 < M)
     (hw_bdd : ∀ x y, |w (x, y)| ≤ M) (hw_meas : Measurable w) (t : ℝ) (x : I) : Measure I :=
   if 0 ≤ t then
     Measure.sum fun n : ℕ ↦
@@ -785,7 +779,7 @@ theorem transitionProbMeas_def (hw_nonneg : ∀ x y, 0 ≤ w (x, y)) (hM : 0 < M
         Measure.sum fun n : ℕ ↦
           ENNReal.ofReal (Real.exp (-(M * t)) * ((M * t) ^ n / (n.factorial : ℝ))) •
             ((uniformizedKernel hw_nonneg hM hw_bdd hw_meas ^ n) x)
-      else Measure.dirac x := rfl
+      else Measure.dirac x := by rfl
 
 private lemma transitionProbMeas_of_nonneg (hw_nonneg : ∀ x y, 0 ≤ w (x, y)) (hM : 0 < M)
     (hw_bdd : ∀ x y, |w (x, y)| ≤ M) (hw_meas : Measurable w) {t : ℝ} (ht : 0 ≤ t) (x : I) :
@@ -823,7 +817,7 @@ instance isProbabilityMeasure_transitionProbMeas (t : ℝ) (x : I) :
 
 /-- Uniformized Markov transition kernel `transitionKernelMeas ... t : Kernel I I` requiring only
 measurability and boundedness of `0 ≤ w ≤ M`. -/
-noncomputable def transitionKernelMeas (hw_nonneg : ∀ x y, 0 ≤ w (x, y)) (hM : 0 < M)
+@[expose] noncomputable def transitionKernelMeas (hw_nonneg : ∀ x y, 0 ≤ w (x, y)) (hM : 0 < M)
     (hw_bdd : ∀ x y, |w (x, y)| ≤ M) (hw_meas : Measurable w) (t : ℝ) : Kernel I I where
   toFun := transitionProbMeas hw_nonneg hM hw_bdd hw_meas t
   measurable' := by
@@ -840,7 +834,7 @@ noncomputable def transitionKernelMeas (hw_nonneg : ∀ x y, 0 ≤ w (x, y)) (hM
 theorem transitionKernelMeas_def (hw_nonneg : ∀ x y, 0 ≤ w (x, y)) (hM : 0 < M)
     (hw_bdd : ∀ x y, |w (x, y)| ≤ M) (hw_meas : Measurable w) (t : ℝ) (x : I) :
     transitionKernelMeas hw_nonneg hM hw_bdd hw_meas t x =
-      transitionProbMeas hw_nonneg hM hw_bdd hw_meas t x := rfl
+      transitionProbMeas hw_nonneg hM hw_bdd hw_meas t x := by rfl
 
 /-- `transitionKernelMeas ... t` is a Markov kernel for every `t : ℝ`. -/
 instance isMarkovKernel_transitionKernelMeas (t : ℝ) :
@@ -1007,7 +1001,7 @@ theorem transitionProbMeas_eq_transitionProb
 
 /-- Path law of the uniformized Markov chain `((X_n)_{n ≥ 0}, (τ_k)_{k ≥ 0})` on
 `(ℕ → I) × (ℕ → ℝ)` with i.i.d. `Exp(M)` interarrival times. -/
-noncomputable def jumpLaw (hw_nonneg : ∀ x y, 0 ≤ w (x, y)) (hM : 0 < M)
+@[expose] noncomputable def jumpLaw (hw_nonneg : ∀ x y, 0 ≤ w (x, y)) (hM : 0 < M)
     (hw_bdd : ∀ x y, |w (x, y)| ≤ M) (hw_meas : Measurable w) (x : I) :
     Measure ((ℕ → I) × (ℕ → ℝ)) :=
   (markovChainLaw (Measure.dirac x) (uniformizedKernel hw_nonneg hM hw_bdd hw_meas)).prod
@@ -1018,7 +1012,7 @@ theorem jumpLaw_def (hw_nonneg : ∀ x y, 0 ≤ w (x, y)) (hM : 0 < M)
     (hw_bdd : ∀ x y, |w (x, y)| ≤ M) (hw_meas : Measurable w) (x : I) :
     jumpLaw hw_nonneg hM hw_bdd hw_meas x =
       (markovChainLaw (Measure.dirac x) (uniformizedKernel hw_nonneg hM hw_bdd hw_meas)).prod
-        (Measure.infinitePi fun _ : ℕ ↦ expMeasure M) := rfl
+        (Measure.infinitePi fun _ : ℕ ↦ expMeasure M) := by rfl
 
 /-- `jumpLaw ... x` is a probability measure. -/
 instance isProbabilityMeasure_jumpLaw (x : I) :

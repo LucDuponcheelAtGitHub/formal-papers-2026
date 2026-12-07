@@ -28,11 +28,11 @@ import Mathlib.Tactic.Ring
 # Recurrence Relations from the $2j-k$ Riemann--Hilbert Formulation
 
 Polynomial evaluation of the comparison matrix `matrixPsi`, derivation of the four-term pure-degree
-recurrence `\eqref{rec rel from RHP}` and auxiliary equation `\eqref{aux eqn}` from
-`\eqref{a source of equations}`, the repaired ratio identity `\eqref{g-ratio}`, the explicit
-identifications `\eqref{Delta21}`, `\eqref{Delta22}`, and `\eqref{y23}`, full term-by-term
-equivalence with Theorem `\ref{THM degree rec 2j-k}`, and the Section 8
-$\overset{\circ}{D}_n^{(r)}$-to-$Q'_n(0; r-4)$ derivation of `\eqref{P2m-2Coeff}`, following
+recurrence Eq. (273) and auxiliary equation Eq. (287) from
+Eq. (272), the repaired ratio identity Eq. (274), the explicit
+identifications Eq. (276), Eq. (279), and Eq. (281), full term-by-term
+equivalence with Theorem 8, and the Section 8
+$\overset{\circ}{D}_n^{(r)}$-to-$Q'_n(0; r-4)$ derivation of Eq. (284), following
 Gharakhloo and Witte (`arXiv:2607.00231v1`, Section 8). All results are proved under standard
 Lean axioms.
 
@@ -41,28 +41,28 @@ Lean axioms.
 * `matrixPsiPoly`, `matrixPsi_eq_matrixPsiPoly`: explicit quadratic matrix polynomial
   representation of $\boldsymbol{\Psi}_m(z)$ via Liouville's theorem.
 * `matrixY_succ_eq_matrixPsiPoly_mul`, `matrixXi_succ_eq_mul_matrixPsiPoly`,
-  `rhp_four_term_recurrence`: `\eqref{a source of equations}` and the $(2, 1)$-entry four-term
-  recurrence `\eqref{rec rel from RHP}` in `Polynomial ℂ`.
+  `rhp_four_term_recurrence`: Eq. (272) and the $(2, 1)$-entry four-term
+  recurrence Eq. (273) in `Polynomial ℂ`.
 * `rhp_aux_equation`, `matrixY2Exact_succ_20`, `matrixY2Exact_succ_21`,
-  `rhp_aux_equation_coeff_match`: Remark `\eqref{aux eqn}` and coefficient matching from the
+  `rhp_aux_equation_coeff_match`: Remark 4 (Eq. (287)) and coefficient matching from the
   $(3, 1)$ entry.
 * `gCoeff_div_gCoeff_eq_delta_add_eta`, `gCoeff_div_gCoeff_two_mul_sub_two`,
   `delta21_eq_recCoeffDelta_sub_recCoeffEta`, `gCoeff_div_add_delta21`,
   `delta22_eq_subLeadP_mul_delta21_sub`, `subLeadP_mul_delta21_sub_delta22`,
   `section8_y23_eq_zero`, `rhp_four_term_lhs_eq_pure_recurrence_lhs`,
-  `polyP_pure_recurrence_even_of_rhp`: repaired `\eqref{g-ratio}`, coefficient identifications
-  `\eqref{Delta21}`--`\eqref{y23}`, and equivalence with `polyP_pure_recurrence`.
+  `polyP_pure_recurrence_even_of_rhp`: repaired Eq. (274), coefficient identifications
+  Eqs. (276)--(281), and equivalence with `polyP_pure_recurrence`.
 * `section8_circDetD_eq_mul_polyQ_deriv`, `section8_sixTerm_of_polyQ_deriv`,
   `section8_circDetD_dodgson_from_polyQ_deriv`: Section 8 relation between
-  $\overset{\circ}{D}_n^{(r)}$ and $Q'_n(0; r-4)$ and derivation of `\eqref{P2m-2Coeff}`.
+  $\overset{\circ}{D}_n^{(r)}$ and $Q'_n(0; r-4)$ and derivation of Eq. (284).
 
 ## Source correspondence
 
-* Section 8 (`GW2.tex:4289--4623`): `\eqref{P pure n rec 1}`--`\eqref{aux eqn}`.
+* Section 8 (`GW2.tex:4289--4623`): Eqs. (260)--(287).
 
 ## Formalization notes
 
-* Section 8 `\eqref{g-ratio}` (`GW2.tex:4513`): the printed right-hand side writes
+* Section 8 Eq. (274) (`GW2.tex:4513`): the printed right-hand side writes
   $\delta_{2m}^{(r)} + \eta_{2m}^{(r-2)}$ instead of
   $\delta_{2m-2}^{(r)} + \eta_{2m-2}^{(r-2)}$ for $\mathfrak{g}_{2m-1}^{(r)} /
   \mathfrak{g}_{2m-2}^{(r)}$ (`gCoeff_div_gCoeff_two_mul_sub_two`); the misprint is refuted on an
@@ -435,7 +435,7 @@ private lemma matrixPsiPoly_lead_asymptotic (Y2_1 Y2_0 : Matrix (Fin 3) (Fin 3) 
   simp only [Matrix.add_apply, Matrix.smul_apply, smul_eq_mul] at he
   rw [he]; ring
 
-/-- Polynomial form `\eqref{Psi def}` (`GW2.tex:4465--4470`): for any core solutions `Y0` (at
+/-- Polynomial form Eq. (262) (`GW2.tex:4465--4470`): for any core solutions `Y0` (at
 degree index `m`) and `Y1` (at `m + 1`) having `O(z^{-3})` infinity expansions with subleading
 matrices `Y2_0` and `Y2_1`, `matrixPsi Y1 Y0 z = matrixPsiPoly Y2_1 Y2_0 z` for all
 `z ∉ Metric.sphere 0 1`. -/
@@ -678,7 +678,7 @@ theorem matrixPsi_eq_matrixPsiPoly {w : ℂ → ℂ} {m : ℕ} {r : ℤ}
 
 end MatrixPsiPolynomial
 
-/-! ### Source Equation, Four-Term Recurrence, and Remark `\eqref{aux eqn}` -/
+/-! ### Source Equation, Four-Term Recurrence, and Remark 4 (Eq. (287)) -/
 
 section SourceEqnAndRHPFourTerm
 
@@ -689,7 +689,7 @@ private lemma diagZ4Inv_mul (z : ℂ) (hz : z ≠ 0) :
   ext i j; fin_cases i <;> fin_cases j <;>
     simp [Matrix.mul_apply, mul_inv_cancel₀ (pow_ne_zero 4 hz)]
 
-/-- Source equation `\eqref{a source of equations}` (`GW2.tex:4480--4495`) in `matrixY` form:
+/-- Source equation Eq. (272) (`GW2.tex:4480--4495`) in `matrixY` form:
 $\boldsymbol{A}_{m+1}^{-1}(r) \boldsymbol{\Xi}_{m+1}(z; r) = \boldsymbol{\Psi}_m(z)
 \boldsymbol{A}_m^{-1}(r) \boldsymbol{\Xi}_m(z; r) \mathrm{diag}(1, 1, z^{-4})$ for
 $z \notin \mathbb{T}$, $z \neq 0$. -/
@@ -744,7 +744,7 @@ theorem matrixY_succ_eq_matrixPsiPoly_mul {w : ℂ → ℂ} {r : ℤ} {m : ℕ} 
             if i = j then (if i = 2 then z ^ (-4 : ℤ) else 1) else 0) := by
         rw [hPsi, matrixY_def]; simp only [Matrix.mul_assoc]
 
-/-- Unnormalized form of `\eqref{a source of equations}` (`GW2.tex:4480--4495`):
+/-- Unnormalized form of Eq. (272) (`GW2.tex:4480--4495`):
 $\boldsymbol{\Xi}_{m+1}(z; r) = \boldsymbol{A}_{m+1}(r) \boldsymbol{\Psi}_m(z)
 \boldsymbol{A}_m(r)^{-1} \boldsymbol{\Xi}_m(z; r) \mathrm{diag}(1, 1, z^{-4})$ for
 $z \notin \mathbb{T}$, $z \neq 0$. -/
@@ -774,8 +774,8 @@ theorem matrixXi_succ_eq_mul_matrixPsiPoly {w : ℂ → ℂ} {r : ℤ} {m : ℕ}
   rw [← Matrix.mul_assoc, hAm1, Matrix.one_mul] at hmul
   simpa only [Matrix.mul_assoc] using hmul
 
-/-- Four-term recurrence relation `\eqref{rec rel from RHP}` (`GW2.tex:4498--4506`) extracted
-from the `(1, 0)` (1-indexed `(2, 1)`) entry of `\eqref{a source of equations}`. -/
+/-- Four-term recurrence relation Eq. (273) (`GW2.tex:4498--4506`) extracted
+from the `(1, 0)` (1-indexed `(2, 1)`) entry of Eq. (272). -/
 theorem rhp_four_term_recurrence {w : ℂ → ℂ} {r : ℤ} {m : ℕ} (hm : 1 ≤ m)
     {α H : ℝ} (hα : 0 < α) (hα1 : α < 1)
     (hwH : ∀ ζ ∈ sphere (0 : ℂ) 1, ∀ η ∈ sphere (0 : ℂ) 1, ‖w ζ - w η‖ ≤ H * ‖ζ - η‖ ^ α)
@@ -830,8 +830,8 @@ theorem rhp_four_term_recurrence {w : ℂ → ℂ} {r : ℤ} {m : ℕ} (hm : 1 �
   dsimp only [mw, Y2_0, Y2_1, d21, d22, y23] at hfac ⊢
   linear_combination hsrc + (polyP (circleMoment w) r (2 * m - 2)).eval z * hfac
 
-/-- Remark `\eqref{aux eqn}` (`GW2.tex:4605--4613`): extracting the `(2, 0)` (1-indexed `(3, 1)`)
-entry of `\eqref{a source of equations}`. -/
+/-- Remark 4 (Eq. (287)) (`GW2.tex:4605--4613`): extracting the `(2, 0)` (1-indexed `(3, 1)`)
+entry of Eq. (272). -/
 theorem rhp_aux_equation {w : ℂ → ℂ} {r : ℤ} {m : ℕ} (hm : 1 ≤ m)
     {α H : ℝ} (hα : 0 < α) (hα1 : α < 1)
     (hwH : ∀ ζ ∈ sphere (0 : ℂ) 1, ∀ η ∈ sphere (0 : ℂ) 1, ‖w ζ - w η‖ ≤ H * ‖ζ - η‖ ^ α)
@@ -875,21 +875,21 @@ theorem rhp_aux_equation {w : ℂ → ℂ} {r : ℤ} {m : ℕ} (hm : 1 ≤ m)
   dsimp only [mw, Y2_1] at hfac ⊢
   linear_combination hsrc + (polyP (circleMoment w) r (2 * m - 2)).eval z * hfac
 
-/-- Remark `\eqref{aux eqn}` (`GW2.tex:4616`): explicit formula for
+/-- Remark 4 (Eq. (287)) (`GW2.tex:4616`): explicit formula for
 `matrixY2Exact w r (m + 1) 2 0`. -/
 theorem matrixY2Exact_succ_20 (w : ℂ → ℂ) (r : ℤ) (m : ℕ) :
     matrixY2Exact w r (m + 1) 2 0 = (gCoeff (circleMoment w) r (2 * m))⁻¹ := by
   simp [matrixY2Exact_apply, show 2 * (m + 1) - 2 = 2 * m by omega]
 
-/-- Remark `\eqref{aux eqn}` (`GW2.tex:4617`): explicit formula for
+/-- Remark 4 (Eq. (287)) (`GW2.tex:4617`): explicit formula for
 `matrixY2Exact w r (m + 1) 2 1`. -/
 theorem matrixY2Exact_succ_21 (w : ℂ → ℂ) (r : ℤ) (m : ℕ) :
     matrixY2Exact w r (m + 1) 2 1 =
       subLeadP (circleMoment w) r (2 * m) 1 / gCoeff (circleMoment w) r (2 * m) := by
   simp [matrixY2Exact_apply, show 2 * (m + 1) - 2 = 2 * m by omega]
 
-/-- Remark `\eqref{aux eqn}` (`GW2.tex:4614--4622`): matching the leading `z^(2m)` and
-`z^(2m-1)` coefficients in `\eqref{aux eqn}` recovers `Y2_1 2 0 = (gCoeff ... (2*m))⁻¹`,
+/-- Remark 4 (Eq. (287)) (`GW2.tex:4614--4622`): matching the leading `z^(2m)` and
+`z^(2m-1)` coefficients in Eq. (287) recovers `Y2_1 2 0 = (gCoeff ... (2*m))⁻¹`,
 `Y2_1 2 1 = subLeadP ... (2*m) 1 / gCoeff ... (2*m)`, and forces the `P_{2m-2}` coefficient to
 vanish. -/
 theorem rhp_aux_equation_coeff_match {w : ℂ → ℂ} {r : ℤ} {m : ℕ} (hm : 1 ≤ m)
@@ -942,11 +942,11 @@ theorem rhp_aux_equation_coeff_match {w : ℂ → ℂ} {r : ℤ} {m : ℕ} (hm :
 
 end SourceEqnAndRHPFourTerm
 
-/-! ### Coefficient Identifications, Repaired `\eqref{g-ratio}`, and `\eqref{P2m-2Coeff}` -/
+/-! ### Coefficient Identifications, Repaired Eq. (274), and Eq. (284) -/
 
 section CoefficientIdentifications
 
-/-- Repaired ratio identity `\eqref{g-ratio}` (`GW2.tex:4513`, general `n : ℕ`):
+/-- Repaired ratio identity Eq. (274) (`GW2.tex:4513`, general `n : ℕ`):
 $\mathfrak{g}_{n+1}^{(r)} / \mathfrak{g}_n^{(r)} = \delta_n^{(r)} + \eta_n^{(r-2)}$. -/
 theorem gCoeff_div_gCoeff_eq_delta_add_eta {K : Type*} [Field K] [CharZero K] (w : ℤ → K)
     (r : ℤ) (n : ℕ) (hDm1n : detD w (r - 1) n ≠ 0) (hDr1 : detD w r (n + 1) ≠ 0)
@@ -957,7 +957,7 @@ theorem gCoeff_div_gCoeff_eq_delta_add_eta {K : Type*} [Field K] [CharZero K] (w
   have hh : detD w r (n + 1) / detD w r n ≠ 0 := div_ne_zero hDr1 hDr0
   field_simp [hDm1n, hDr1, hDm21, hDr0, hh]
 
-/-- Repaired Section 8 `\eqref{g-ratio}` (`GW2.tex:4513`, `1 ≤ m`):
+/-- Repaired Section 8 Eq. (274) (`GW2.tex:4513`, `1 ≤ m`):
 $\mathfrak{g}_{2m-1}^{(r)} / \mathfrak{g}_{2m-2}^{(r)} =
 \delta_{2m-2}^{(r)} + \eta_{2m-2}^{(r-2)}$ (correcting the printed index `2m` in `GW2.tex:4513`).
 -/
@@ -975,7 +975,7 @@ theorem gCoeff_div_gCoeff_two_mul_sub_two {K : Type*} [Field K] [CharZero K] (w 
       (by simpa [show 2 * (k + 1) - 1 = 2 * k + 1 by omega] using hDm2)
       (by simpa [show 2 * (k + 1) - 2 = 2 * k by omega] using hDr0)
 
-/-- Identification `\eqref{Delta21}` (`GW2.tex:4524`):
+/-- Identification Eq. (276) (`GW2.tex:4524`):
 $\triangle_{21}(m) = \delta_{2m-1}^{(r-1)} - \eta_{2m}^{(r-2)}$. -/
 theorem delta21_eq_recCoeffDelta_sub_recCoeffEta (w : ℂ → ℂ) (r : ℤ) {m : ℕ} (hm : 1 ≤ m)
     (hDr0 : detD (circleMoment w) r (2 * m - 2) ≠ 0)
@@ -1007,7 +1007,7 @@ theorem delta21_eq_recCoeffDelta_sub_recCoeffEta (w : ℂ → ℂ) (r : ℤ) {m 
     show 2 * (k + 1 + 1) - 1 = 2 * k + 3 by omega, he1, he2]
   linear_combination hsub - hg_hi + hg_lo
 
-/-- Coefficient of $P_{2m}(z; r)$ in `\eqref{rec rel from RHP}` (`GW2.tex:4528`):
+/-- Coefficient of $P_{2m}(z; r)$ in Eq. (273) (`GW2.tex:4528`):
 $\mathfrak{g}_{2m+1}^{(r)} / \mathfrak{g}_{2m}^{(r)} + \triangle_{21}(m) =
 \delta_{2m}^{(r)} + \delta_{2m-1}^{(r-1)}$. -/
 theorem gCoeff_div_add_delta21 (w : ℂ → ℂ) (r : ℤ) {m : ℕ} (hm : 1 ≤ m)
@@ -1029,7 +1029,7 @@ theorem gCoeff_div_add_delta21 (w : ℂ → ℂ) (r : ℤ) {m : ℕ} (hm : 1 ≤
   have hg := gCoeff_div_gCoeff_eq_delta_add_eta (circleMoment w) r (2 * m) hDm12 hDr3 hDm23 hDr2
   linear_combination hg + hd21
 
-/-- Identification `\eqref{Delta22}` (`GW2.tex:4538`):
+/-- Identification Eq. (279) (`GW2.tex:4538`):
 $\triangle_{22}(m) = p_{2m,1}^{(r)} (\delta_{2m-1}^{(r-1)} - \eta_{2m}^{(r-2)}) -
 \delta_{2m-1}^{(r-1)} \delta_{2m-1}^{(r)}$. -/
 theorem delta22_eq_subLeadP_mul_delta21_sub (w : ℂ → ℂ) (r : ℤ) {m : ℕ} (hm : 1 ≤ m)
@@ -1066,7 +1066,7 @@ theorem delta22_eq_subLeadP_mul_delta21_sub (w : ℂ → ℂ) (r : ℤ) {m : ℕ
   linear_combination hsub - subLeadP (circleMoment w) r (2 * k + 2) 1 * hg_hi +
     subLeadP (circleMoment w) r (2 * k) 1 * hg_lo
 
-/-- Coefficient of $P_{2m-1}(z; r)$ in `\eqref{rec rel from RHP}` (`GW2.tex:4542`):
+/-- Coefficient of $P_{2m-1}(z; r)$ in Eq. (273) (`GW2.tex:4542`):
 $p_{2m,1}^{(r)} \triangle_{21}(m) - \triangle_{22}(m) =
 \delta_{2m-1}^{(r-1)} \delta_{2m-1}^{(r)}$. -/
 theorem subLeadP_mul_delta21_sub_delta22 (w : ℂ → ℂ) (r : ℤ) {m : ℕ} (hm : 1 ≤ m)
@@ -1090,7 +1090,7 @@ theorem subLeadP_mul_delta21_sub_delta22 (w : ℂ → ℂ) (r : ℤ) {m : ℕ} (
     hDr0 hDr1 hDr2 hDr3 hDm10 hDm11 hDm12 hDm21 hDm23
   linear_combination subLeadP (circleMoment w) r (2 * m) 1 * hd21 - hd22
 
-/-- Vanishing of the $P_{2m-2}(z; r)$ numerator in `\eqref{rec rel from RHP}` (`\eqref{y23}`,
+/-- Vanishing of the $P_{2m-2}(z; r)$ numerator in Eq. (273) (Eq. (281),
 `GW2.tex:4548--4568`). -/
 theorem section8_y23_eq_zero (w : ℂ → ℂ) (r : ℤ) {m : ℕ} (hm : 1 ≤ m)
     (hDr0 : detD (circleMoment w) r (2 * m - 2) ≠ 0)
@@ -1171,8 +1171,8 @@ theorem section8_y23_eq_zero (w : ℂ → ℂ) (r : ℤ) {m : ℕ} (hm : 1 ≤ m
     ring
   rw [hRHS, hfive, mul_zero]
 
-/-- Term-by-term algebraic equality between the polynomial LHS of `\eqref{rec rel from RHP}`
-(`GW2.tex:4498--4506`) and `polyP_pure_recurrence` (`\eqref{P pure n rec 1}`) at `n = 2 * m - 2`.
+/-- Term-by-term algebraic equality between the polynomial LHS of Eq. (273)
+(`GW2.tex:4498--4506`) and `polyP_pure_recurrence` (Eq. (260)) at `n = 2 * m - 2`.
 -/
 theorem rhp_four_term_lhs_eq_pure_recurrence_lhs (w : ℂ → ℂ) (r : ℤ) {m : ℕ} (hm : 1 ≤ m)
     (hDr0 : detD (circleMoment w) r (2 * m - 2) ≠ 0)
@@ -1221,7 +1221,7 @@ theorem rhp_four_term_lhs_eq_pure_recurrence_lhs (w : ℂ → ℂ) (r : ℤ) {m 
     show 2 * m - 2 + 3 = 2 * m + 1 by omega, show 2 * m - 2 + 2 = 2 * m by omega,
     show 2 * m - 2 + 1 = 2 * m - 1 by omega]
 
-/-- Derivation of Theorem `\ref{THM degree rec 2j-k}` (`\eqref{P pure n rec 1}`) at `n = 2*m - 2`
+/-- Derivation of Theorem 8 (Eq. (260)) at `n = 2*m - 2`
 directly from the Riemann--Hilbert recurrence `rhp_four_term_recurrence`. -/
 theorem polyP_pure_recurrence_even_of_rhp (w : ℂ → ℂ) (r : ℤ) {m : ℕ} (hm : 1 ≤ m)
     {α H : ℝ} (hα : 0 < α) (hα1 : α < 1)
@@ -1366,7 +1366,7 @@ theorem section8_sixTerm_of_polyQ_deriv {K : Type*} [Field K] (w : ℤ → K) (r
     ring
   rw [hratio, hno_k, sub_self, mul_zero]
 
-/-- Section 8 (`GW2.tex:4571--4600`): deriving `\eqref{P2m-2Coeff}` from `Q'`-recurrence and
+/-- Section 8 (`GW2.tex:4571--4600`): deriving Eq. (284) from `Q'`-recurrence and
 three-variation Dodgson condensation. -/
 theorem section8_circDetD_dodgson_from_polyQ_deriv {K : Type*} [Field K] (w : ℤ → K) (r : ℤ)
     {n : ℕ} (hn : 3 ≤ n)

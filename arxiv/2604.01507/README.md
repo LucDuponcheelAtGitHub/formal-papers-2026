@@ -1,5 +1,7 @@
 # Formalization of *"The Quantum Walk Characteristic Polynomial Distinguishes All Strongly Regular Graphs of Prime Order"* (`arXiv:2604.01507v1`)
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 (`v4.36.0`, `module` system) formalization of Diego Gerardo Roldán's preprint `arXiv:2604.01507v1`, proved strictly under **standard Lean axioms** (`propext`, `Classical.choice`, `Quot.sound`) with zero external megatheorems.
 
 **Important scope note (refuted main theorem & amended result):** The literal statement of **Theorem 1.1** (`qwalkRoldan.tex:128–134`) and the **Section 2.1** claim that every prime-order strongly regular graph is circulant (`qwalkRoldan.tex:172–175`) do not hold for non-vertex-transitive graphs: at prime order $p = 29$, the Paley graph `paley29Graph` and a non-vertex-transitive strongly regular graph `nonVT29Graph` with the same parameters $\mathrm{srg}(29, 14, 6, 7)$ have equal Grover quantum walk characteristic polynomials despite being non-isomorphic. Accordingly, this formalization proves all sound definitions, Sections 2–4 and Section 6 results, formal **refutations** of Theorem 1.1 and Section 2.1 under standard Lean axioms (`not_quantumWalkCharPoly_distinguishes_srg_prime`, `counterexample_thm_main`, `not_forall_srg_prime_iso_circulant`, `counterexample_preliminaries_circulant`) alongside counterexamples and repairs for local discrepancies in Section 4 and Section 5, and the sharp **amended Theorem 1.1** under the additional hypothesis of vertex-transitivity (`repaired_thm_main`, `vertexTransitive_iso_iff_quantumWalkCharPoly_eq`), while omitting conditional proofs of claims that depend on the refuted unconditioned Theorem 1.1.
@@ -10,7 +12,7 @@ The notes below record the discrepancies observed between compiled claims in Die
 
 ---
 
-### 1. Refuted Key Result: Theorem 1.1 (`qwalkRoldan.tex:128–134`) and Section 2.1 Circulant Claim (`qwalkRoldan.tex:172–175`)
+### 1. Theorem 1.1 (`qwalkRoldan.tex:128–134`) and Section 2.1 Circulant Claim (`qwalkRoldan.tex:172–175`)
 
 - **Compiled claims (`arXiv:2604.01507v1`)**:
   - Section 2.1 (`qwalkRoldan.tex:172–175`): *"Every vertex-transitive graph of prime order is a circulant graph [Turner1967]. In particular, every $\mathrm{srg}(p,k,\lambda,\mu)$ with $p$ prime is isomorphic to $\mathrm{Cay}(\mathbb{Z}_p,S)$ for some connection set $S$ with $|S|=k$."*
@@ -22,7 +24,7 @@ The notes below record the discrepancies observed between compiled claims in Die
   - `Papers.arxiv_2604_01507.counterexample_thm_main` (`Counterexample.lean:519`) and `Papers.arxiv_2604_01507.not_quantumWalkCharPoly_distinguishes_srg_prime` (`MainTheorem.lean:180`): refute the literal statement of Theorem 1.1 under all standing hypotheses (`Nat.Prime p`, `6 ≤ k`, `0 < μ`, `k + 1 < p`, common vertex type `V`, common SRG parameters `(p, k, ℓ, μ)`).
   - `Papers.arxiv_2604_01507.exists_nondegenerate_srg_prime_pair` (`MainTheorem.lean:224`): proves joint satisfiability of all standing hypotheses on `ULift (Fin 29)`.
 - **Downstream status & adjusted formulation**:
-  - Literal Theorem 1.1 (without vertex-transitivity) and the abstract/Section 7 polynomial-time graph-isomorphism claim for *all* prime-order SRGs (`qwalkRoldan.tex:82–85, 604–606, 619–621`) are omitted rather than proved conditionally.
+  - Literal Theorem 1.1 (without vertex-transitivity) and the abstract/Section 7 polynomial-time graph-isomorphism claim for *all* prime-order SRGs with $k \ge 6$ (`Abstract`, `qwalkRoldan.tex:82–85`; Section 7, `qwalkRoldan.tex:604–606, 619–621`) are omitted rather than proved conditionally (zero conditional `(hFalse : ...) → ...` wrappers are included).
   - Under the missing hypothesis that both graphs are vertex-transitive (or circulant), Theorem 1.1 holds in full (even without strong regularity or `k ≥ 6`): proved in `Papers.arxiv_2604_01507.circulant_iso_iff_quantumWalkCharPoly_eq` (`MainTheorem.lean:804`), `Papers.arxiv_2604_01507.vertexTransitive_iso_iff_quantumWalkCharPoly_eq` (`MainTheorem.lean:820`), and `Papers.arxiv_2604_01507.repaired_thm_main` (`MainTheorem.lean:840`), with non-vacuity witness `Papers.arxiv_2604_01507.exists_nondegenerate_repaired_thm_main` (`MainTheorem.lean:853`).
 
 ---
@@ -88,13 +90,6 @@ Section 5's proof of Theorem 1.1 (including Remark 5.1 at `qwalkRoldan.tex:507�
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` are an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
 
-## Refuted Key Results
-
-- **Theorem 1.1** (`qwalkRoldan.tex:128–134`, `arXiv:2604.01507v1`): formally refuted by `Papers.arxiv_2604_01507.not_quantumWalkCharPoly_distinguishes_srg_prime` (`MainTheorem.lean`) and `Papers.arxiv_2604_01507.counterexample_thm_main` (`Counterexample.lean`), under all standing hypotheses ($p$ prime, $k \ge 6$, $\mu > 0$, $k + 1 < p$, common vertex type $V$, equal SRG parameters $(p, k, \ell, \mu)$), paired with the standing-hypothesis non-vacuity witness `Papers.arxiv_2604_01507.exists_nondegenerate_srg_prime_pair` (`MainTheorem.lean`); see `## Formalization Notes`.
-- **Section 2.1 prime-order SRG circulant claim** (`qwalkRoldan.tex:172–175`, `arXiv:2604.01507v1`): formally refuted by `Papers.arxiv_2604_01507.not_forall_srg_prime_iso_circulant` (`MainTheorem.lean`) and `Papers.arxiv_2604_01507.counterexample_preliminaries_circulant` (`Counterexample.lean`); see `## Formalization Notes`.
-
-Downstream results not formalized (depend on refuted Theorem 1.1): the literal unconditioned isomorphism equivalence of Theorem 1.1 (`qwalkRoldan.tex:128–134`) for arbitrary (possibly non-vertex-transitive) prime-order SRGs and the unnumbered polynomial-time graph-isomorphism claim for all prime-order SRGs with $k \ge 6$ (`Abstract`, `qwalkRoldan.tex:82–85`; Section 7, `qwalkRoldan.tex:604–606, 619–621`). Zero conditional `(hFalse : ...) → ...` wrappers are included; instead, the sound theorem for prime-order circulants and vertex-transitive graphs is proved in `Papers.arxiv_2604_01507.repaired_thm_main`, `Papers.arxiv_2604_01507.vertexTransitive_iso_iff_quantumWalkCharPoly_eq`, and `Papers.arxiv_2604_01507.circulant_iso_iff_quantumWalkCharPoly_eq`.
-
 ## Module Architecture
 
 All declarations sit in `namespace Papers.arxiv_2604_01507`, re-exported via `Papers/arxiv_2604_01507.lean`:
@@ -112,4 +107,4 @@ All declarations sit in `namespace Papers.arxiv_2604_01507`, re-exported via `Pa
 
 ## Scope
 
-Section 7 consists of prose discussion and open questions (no standalone theorem statements outside the polynomial-time discussion covered under `## Refuted Key Results`).
+Section 7 consists of prose discussion and open questions (no standalone theorem statements outside the polynomial-time discussion covered under `## Formalization Notes`).

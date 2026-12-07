@@ -22,8 +22,8 @@ import TauCeti.Probability.Kernel.Invariance
 /-!
 # Parametric Transition Kernel with Discontinuous Ergodic Regime: `θ ≠ 0` Escape Regime
 
-Formalizes the second bullet of Proposition 1.1 (`\label{prop:no-continuity}`) in
-`arXiv:2610.04069v1`: for every `θ ≠ 0`, `paramEscapeKernel θ` on `ℤ` escapes monotonically to
+Formalizes the second bullet of Proposition 1.1 (`prop:no-continuity`, `sec-introduction.tex:151`)
+in `arXiv:2610.04069v1`: for every `θ ≠ 0`, `paramEscapeKernel θ` on `ℤ` escapes monotonically to
 `+∞` or `-∞` with strictly positive probability (`hasProd_paramEscapeKernel_avoid_zero`,
 `markovChainLaw_paramEscapeKernel_avoid_zero_eq_tprod`,
 `markovChainLaw_paramEscapeKernel_escape_atTop_pos`,

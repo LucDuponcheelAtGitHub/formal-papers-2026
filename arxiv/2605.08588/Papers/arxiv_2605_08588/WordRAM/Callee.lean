@@ -84,6 +84,14 @@ theorem fits_of_two_mul_clog_le {w m v : ℕ}
   have h3 : 2 ^ (2 * Nat.clog 2 m) ≤ 2 ^ w := Nat.pow_le_pow_right (by decide) hw
   exact fits_iff.mpr (hv.trans_le (h2.trans h3))
 
+/-- Witness pair `(xVal, zVal)` represents vertices `x, z : Fin n` connected by `G.Adj x z`
+that can be completed by some middle vertex `y : Fin n` to a target-`S` triangle `(x, y, z)` in
+`(G, wt')`. -/
+@[expose] def IsValidTargetXZ {n : ℕ} (G : SimpleGraph (Fin n)) (wt' : Fin n → ℕ)
+    (S xVal zVal : ℕ) : Prop :=
+  ∃ (x z : Fin n), xVal = x.val ∧ zVal = z.val ∧ G.Adj x z ∧
+    ∃ y : Fin n, G.Adj x y ∧ G.Adj y z ∧ wt' x + wt' y + wt' z = S
+
 /-! ### Square Matrix-Multiplication Callees -/
 
 /-- Protocol register `k : Fin 5` inside a `SquareMMCallee r`'s register file `Fin (r + 5)`:
@@ -735,9 +743,22 @@ def naiveSquareIntMMCallee : SquareIntMMCallee 10 where
   exec _ _ _ _ _ _ x A B hs hAB hBC hCF hw hr0 hr1 hr2 hr3 _ hA hB hmA hmB :=
     NaiveSquareMM.exec_naive x A B hs hAB hBC hCF hw hr0 hr1 hr2 hr3 hA hB hmA hmB
 
+theorem SquareIntMMCallee.one_le_time {r : ℕ} (mm : SquareIntMMCallee r) {s : ℕ} (hs : 1 ≤ s) :
+    1 ≤ mm.time s :=
+  mm.toSquareMMCallee.one_le_time hs
+
+theorem SquareIntMMCallee.sq_le_time {r : ℕ} (mm : SquareIntMMCallee r)
+    (hMM : IsMMMonotone mm.time) {n : ℕ} (hn : 1 ≤ n) : n ^ 2 ≤ mm.time n :=
+  mm.toSquareMMCallee.sq_le_time hMM hn
+
 /-- Concrete verified `O(s^3)` `SquareMMCallee` witness satisfying Assumption 2 (`IsMMMonotone`). -/
 def naiveSquareMMCallee : SquareMMCallee 10 :=
   naiveSquareIntMMCallee.toSquareMMCallee
+
+theorem naiveSquareIntMMCallee_isMMMonotone : IsMMMonotone naiveSquareIntMMCallee.time := by
+  exact NaiveSquareMM.timeBound_isMMMonotone
+
+theorem naiveSquareIntMMCallee_widthCoeff : naiveSquareIntMMCallee.widthCoeff = 2 := by rfl
 
 theorem naiveSquareMMCallee_isMMMonotone : IsMMMonotone naiveSquareMMCallee.time := by
   exact NaiveSquareMM.timeBound_isMMMonotone

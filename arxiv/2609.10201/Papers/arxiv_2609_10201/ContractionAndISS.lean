@@ -1,7 +1,7 @@
 module
 /- Source paper attribution (adapted work): Adapted (AI-generated Lean 4 formalization) from:
 Diana Vieira Fernandes and Carlos Santos Silva, "Distributed Vector Assembly via Selector-Anchored
-Diffusion with Local Innovation", arXiv:2609.10201 (v1), https://arxiv.org/abs/2609.10201v1.
+Diffusion with Local Innovation", arXiv:2609.10201 (v2), https://arxiv.org/abs/2609.10201v2.
 Original paper copyright (c) 2026 the authors, licensed under CC BY 4.0
 (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see Section 5 of
 https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical statements and
@@ -22,7 +22,7 @@ source averaging without selector anchoring (`prop:no_avg`), coordinate-subspace
 grounded diffusion spectral characterization (`rem:subspace`), global inner-loop contraction
 (`lem:contraction`), finite-$T$ contraction and outer-step input-to-state stability
 (`thm:iss_2ts`), and ultimate tracking under bounded outer variation (`cor:tracking`) from
-Section IV and Appendix B of `arXiv:2609.10201v1` under standard Lean axioms.
+Section IV and Appendix B of `arXiv:2609.10201v2` under standard Lean axioms.
 
 ## Main declarations
 
@@ -55,7 +55,7 @@ Section IV and Appendix B of `arXiv:2609.10201v1` under standard Lean axioms.
 
 ## Source correspondence
 
-- `arXiv_version_1.tex` (`arXiv:2609.10201v1`):
+- `arXiv_version_1.tex` (`arXiv:2609.10201v2`):
   - Section IV.B (`lem:contraction`, `prop:no_avg`, `rem:subspace`) and Appendix B.1–B.3:
     `dliContractionFactor`, `groundedDiffusionMat`,
     `no_fixed_point_additive_averaging_of_ne_zero`,

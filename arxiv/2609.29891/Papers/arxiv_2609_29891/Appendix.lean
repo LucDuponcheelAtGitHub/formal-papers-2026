@@ -2,7 +2,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Jens Scholten,
    "Long Time Behaviour of the Two-Component Becker--Döring System",
-   arXiv:2609.29891 (v1), https://arxiv.org/abs/2609.29891v1.
+   arXiv:2609.29891 (v2), https://arxiv.org/abs/2609.29891v2.
    Original paper copyright (c) 2026 Jens Scholten, licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see Section 5 of https://creativecommons.org/licenses/by/4.0/legalcode).
@@ -27,7 +27,7 @@ import Mathlib.Topology.UniformSpace.HeineCantor
 # Appendix: Straight-Line Tree-Weight Failure and Path Transition Kernel
 
 This module formalizes the Appendix of Jens Scholten, *Long Time Behaviour of the Two-Component
-Becker--Döring System*, `arXiv:2609.29891v1` (`appendix.tex`, `remarks/straightLineIsNotGood.tex`,
+Becker--Döring System*, `arXiv:2609.29891v2` (`appendix.tex`, `remarks/straightLineIsNotGood.tex`,
 `remarks/eresContinuous.tex`), under standard Lean axioms:
 * `linearEdgeRate`, `hasDerivAt_linearEdgeRate`, `linearEdgeDeriv_formula`,
   `linearEdgeRate_sign_change_of_crit`, `concaveCounterexamplePhi`,
@@ -40,13 +40,14 @@ Becker--Döring System*, `arXiv:2609.29891v1` (`appendix.tex`, `remarks/straight
   `sum_omegaEq_pathVisitProb`, `pathVisitProb_adjoint_identity`.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2609_29891
 
 /-! ### Continuous Straight-Line Growth Rate and Concave Counterexample -/
 
 /-- Continuous straight-line growth rate $H(\xi)$ associated with $e(\xi) = \xi$. -/
+@[expose]
 noncomputable def linearEdgeRate (Φ : ℝ → ℝ) (z w ξ : ℝ) : ℝ :=
   ξ * Real.exp (bindingEnergy Φ z w ξ + (1 - ξ) * deriv (bindingEnergy Φ z w) ξ) +
     (1 - ξ) * Real.exp (bindingEnergy Φ z w ξ - ξ * deriv (bindingEnergy Φ z w) ξ)
@@ -164,6 +165,7 @@ theorem linearEdgeRate_sign_change_of_crit {Φ : ℝ → ℝ} (hΦ : ContDiffOn 
       (fun t ht ↦ hright t (by simpa [interior_Ico] using ht)) ⟨le_rfl, by linarith⟩ ⟨hgt.le, hξ.2⟩
       hgt
 /-- Smooth strictly concave potential $-1 - \xi\ln\xi - (1-\xi)\ln(1-\xi) - 100(\xi - 1/2)^2$. -/
+@[expose]
 noncomputable def concaveCounterexamplePhi (ξ : ℝ) : ℝ :=
   -1 - ξ * Real.log ξ - (1 - ξ) * Real.log (1 - ξ) - 100 * (ξ - 1 / 2) ^ 2
 lemma concaveCounterexamplePhi_def (ξ : ℝ) : concaveCounterexamplePhi ξ =
@@ -266,6 +268,7 @@ theorem exists_concave_linearEdgeRate_gt_one :
       Real.add_one_lt_exp (by norm_num : (10 : ℝ) ≠ 0)) (Real.exp_le_exp.mpr (by nlinarith [hξ.1]))
   linarith
 /-- Continuum level-adapted edge weight solving the asymptotic ratio equation for $e(\xi)$. -/
+@[expose]
 noncomputable def continuousCanonicalEdge (Φ : ℝ → ℝ) (z w gMax ξ : ℝ) : ℝ :=
   (Real.exp gMax - Real.exp (bindingEnergy Φ z w ξ - ξ * deriv (bindingEnergy Φ z w) ξ)) /
     (Real.exp (bindingEnergy Φ z w ξ + (1 - ξ) * deriv (bindingEnergy Φ z w) ξ) -
@@ -334,6 +337,7 @@ theorem continuousCanonicalEdge_mem_Icc_of_concave {Φ : ℝ → ℝ}
 /-! ### Discrete Blowup for Straight-Line Edge Weights $e_{r,s} = r / (r + s)$ -/
 
 /-- Straight-line spanning-tree edge weight assigning $r$ (horizontal) and $s$ (vertical). -/
+@[expose]
 def linearTreeEdge (N : ℕ) (f : TreeEdge N) : ℝ :=
   if f.2 = (f.1.1 + 1, f.1.2) then (f.2.1 : ℝ) else (f.2.2 : ℝ)
 lemma linearTreeEdge_def (N : ℕ) (f : TreeEdge N) :
@@ -376,6 +380,7 @@ theorem ees_linearTreeEdge {N : ℕ} {p : ℕ × ℕ} (hp : p ∈ omegaLe N) (h2
     ite_eq_right_iff.mpr fun h ↦ absurd h hpos.ne']
 /-- Scaled subtriangle $\omega_N(\xi_1, \xi_2) = \{p \in \Omega_{\le N} \mid \xi_1 N \le p_1
 \wedge (1 - \xi_2) N \le p_2\}$. -/
+@[expose]
 noncomputable def omegaTri (N : ℕ) (ξ₁ ξ₂ : ℝ) : Finset (ℕ × ℕ) :=
   (omegaLe N).filter (fun p ↦ ξ₁ * (N : ℝ) ≤ (p.1 : ℝ) ∧ (1 - ξ₂) * (N : ℝ) ≤ (p.2 : ℝ))
 lemma omegaTri_def (N : ℕ) (ξ₁ ξ₂ : ℝ) : omegaTri N ξ₁ ξ₂ = (omegaLe N).filter
@@ -470,6 +475,7 @@ private lemma subtreeVertexSum_ge_geom_on_omegaTri {N : ℕ} {e : TreeEdge N →
             ees e (p.1, p.2 + 1) * (d (p.1, p.2 + 1) * S)) := by rw [← hcomb]
       _ ≤ treeExpect e (subtreeVertexSum d p) := by linarith
 /-- Pure exponential Gibbs partition function $Q_{r,s} = \exp((r + s) \Phi(r / (r + s)))$. -/
+@[expose]
 noncomputable def gibbsExpQ (Φ : ℝ → ℝ) (p : ℕ × ℕ) : ℝ :=
   Real.exp (((p.1 + p.2 : ℕ) : ℝ) * Φ ((p.1 : ℝ) / ((p.1 + p.2 : ℕ) : ℝ)))
 lemma gibbsExpQ_def (Φ : ℝ → ℝ) (p : ℕ × ℕ) : gibbsExpQ Φ p =
@@ -623,6 +629,7 @@ theorem exists_concave_straightLine_blowup :
 /-! ### Discrete Path Transition Kernel $q^{r,s}_{u,v}$ and Weak-Transport Identity -/
 
 /-- Expected visit count $q^{r,s}_{u,v} = \mathbb{E}[P^{r,s} \delta_{(k,l)=(u,v)}]$. -/
+@[expose]
 noncomputable def pathVisitProb (N : ℕ) (e : TreeEdge N → ℝ) (p q : ℕ × ℕ) : ℝ :=
   treeExpect e (pathVertexSum (fun x ↦ if x = q then (1 : ℝ) else 0) p)
 lemma pathVisitProb_def (N : ℕ) (e : TreeEdge N → ℝ) (p q : ℕ × ℕ) : pathVisitProb N e p q =

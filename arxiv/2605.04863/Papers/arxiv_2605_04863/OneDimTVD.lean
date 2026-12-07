@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Justo E. Karell, "Update-Magnitude State
    Redistribution (UM-SRD): A Shut-off Extension of Weighted SRD for Cut-Cell Methods",
-   arXiv:2605.04863, https://arxiv.org/abs/2605.04863v1. Original paper copyright (c) 2026 the
+   arXiv:2605.04863, https://arxiv.org/abs/2605.04863v2. Original paper copyright (c) 2026 the
    author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided
    without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
    Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
@@ -14,7 +14,7 @@ module
 Source paper attribution (adapted work):
 Adapted (AI-generated Lean 4 formalization) from: Justo E. Karell,
 "Update-Magnitude State Redistribution (UM-SRD): A Shut-off Extension of Weighted SRD for
-Cut-Cell Methods", arXiv:2605.04863 (v1), https://arxiv.org/abs/2605.04863v1.
+Cut-Cell Methods", arXiv:2605.04863 (v2), https://arxiv.org/abs/2605.04863v2.
 Original paper copyright (c) 2026 Justo E. Karell, licensed under CC BY 4.0
 (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see Section 5 of
 https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical statements
@@ -30,7 +30,7 @@ public import Papers.arxiv_2605_04863.Framework
 
 Total-variation-diminishing (TVD) analysis of Update-Magnitude State Redistribution (UM-SRD) for
 scalar one-dimensional linear advection $u_t + a u_x = 0$ ($a > 0$) with a single small cut cell
-merged to the left (`arXiv:2605.04863v1`, Section 4.1), formalized on both finite periodic grids
+merged to the left (`arXiv:2605.04863v2`, Section 4.1), formalized on both finite periodic grids
 `ZMod N → ℝ` (`[NeZero N]`) and bi-infinite meshes `ℤ → ℝ`:
 
 1. **Periodic first-difference operator and total variation**: linear backward-difference map

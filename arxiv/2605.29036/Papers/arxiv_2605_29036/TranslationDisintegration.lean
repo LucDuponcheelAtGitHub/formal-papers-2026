@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Jules Pitcho, "On the existence of
-   Markovian measures on continuous paths", arXiv:2605.29036v4 (v4),
+   Markovian measures on continuous paths", arXiv:2605.29036v2 (v4),
    https://arxiv.org/abs/2605.29036. Original paper copyright (c) 2026 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -22,7 +22,7 @@ Formalization of Sections 7.1 and 7.2, the Lipschitz
 path-space invariance example from Sections 1.1 and 7, `\label{lem_transl_inv_comp}` of Section 7.3,
 and Step 1 of `\label{them_main_transl_inv}` (`markovOp` / `markovOpFinset` invariance preservation)
 of Jules Pitcho, *On the existence of Markovian measures on continuous paths*
-(`arXiv:2605.29036v4`).
+(`arXiv:2605.29036v2`).
 
 ## Main declarations
 
@@ -51,13 +51,13 @@ of Jules Pitcho, *On the existence of Markovian measures on continuous paths*
 
 ## Source correspondence
 
-Source: `markov_measure_v4.tex` (`arXiv:2605.29036v4`), lines 381–388
+Source: `markov_measure_v4.tex` (`arXiv:2605.29036v2`), lines 381–388
 and Section `\label{sec_translation_inv}` (`\label{lem_cont_ly}`, and Step 1
 of `\label{them_main_transl_inv}`, lines 2302–2443).
 
 ## Formalization Notes
 
-- In `markov_measure_v4.tex` (`arXiv:2605.29036v4`, lines 381–384 and 2306–2311), `Γ` is assumed to
+- In `markov_measure_v4.tex` (`arXiv:2605.29036v2`, lines 381–384 and 2306–2311), `Γ` is assumed to
   carry a transitive action `(y, γ) ↦ y · γ` of `Y`, citing `L`-Lipschitz paths on `ℝ^d` (`L > 0`).
   On `Y = ℝ`, `lipschitzPathSpace L` is invariant under additive translations
   (`isAddLeftInvariant_lipschitzPathSpace`), whereas the action of `ℝ` on `lipschitzPathSpace L` is

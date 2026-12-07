@@ -25,23 +25,21 @@ justifications.
 
 ## Main declarations
 
-- `Papers.«arxiv-2609.26337».FOFormula.eval_toDomFormula`,
-  `Papers.«arxiv-2609.26337».DomFormula.eval_substConst`,
-  `Papers.«arxiv-2609.26337».DefRule.eval_body_toDomFormula_simulSubst`: Kleene evaluation and
+- `Papers.arxiv_2609_26337.FOFormula.eval_toDomFormula`,
+  `Papers.arxiv_2609_26337.DomFormula.eval_substConst`,
+  `Papers.arxiv_2609_26337.DefRule.eval_body_toDomFormula_simulSubst`: Kleene evaluation and
   domain-constant substitution API for `DomFormula`.
-- `Papers.«arxiv-2609.26337».Justification.infBranch_infinitely_many_atomic`: Every infinite branch
+- `Papers.arxiv_2609_26337.Justification.infBranch_infinitely_many_atomic`: Every infinite branch
   in a locally complete justification visits atomic facts infinitely often.
-- `Papers.«arxiv-2609.26337».evenTwoJust`, `Papers.«arxiv-2609.26337».reachNegJust`,
-  `Papers.«arxiv-2609.26337».reachPosJust`: Concrete justifications for evenness and reachability.
-- `Papers.«arxiv-2609.26337».prop_wf_sem_just`: Characterization of
+- `Papers.arxiv_2609_26337.evenTwoJust`, `Papers.arxiv_2609_26337.reachNegJust`,
+  `Papers.arxiv_2609_26337.reachPosJust`: Concrete justifications for evenness and reachability.
+- `Papers.arxiv_2609_26337.prop_wf_sem_just`: Characterization of
   $\mathcal{I} \models_{\mathrm{wf}} \Phi$ via good justifications of defined atoms.
 
 ## Source correspondence
 
-- `app-justifications.tex`: `\label{app:justifications}`,
-  `\label{def:fact}`, `\label{def:just-derives}`, `\label{def:justification}`,
-  `\label{ex:just-even}`, `\label{fig:just-two-even}`, `\label{ex:just-reachable}`,
-  `\label{fig:just-b-not-reachable}`, `\label{fig:just-b-reachable}`, `\label{prop:wf-sem-just}`.
+- `app-justifications.tex`: Appendix C, Definitions C.1, C.2, and C.3, Examples C.4 and C.5
+  (Figures 2–4), and Proposition C.9.
 
 ## Formalization notes
 
@@ -434,12 +432,14 @@ private theorem justDerives_even_one_iff (ψ : DomFormula ℕ) :
 /-- The finite 9-node justification tree of $(\mathit{Even}(2), \mathbf{t})$ with respect to
 `evenDef` and `natEvenContext` (`ex:just-even`, `fig:just-two-even`). -/
 def evenTwoJust : Justification evenDef natEvenContext (Fin 9) where
-  edge n m := evenTwoEdgeB n m = true
+  edgeSet := { p | evenTwoEdgeB p.1 p.2 = true }
   root := 0
   label := evenTwoLabel
   isBud _ := false
   bud_valid _ h := by cases h
   step_valid n _ := by
+    change IsJustificationStep evenDef natEvenContext (evenTwoLabel n)
+      { α | ∃ m, evenTwoEdgeB n m = true ∧ evenTwoLabel m = α }
     fin_cases n
     · rw [children_eq_singleton evenTwoEdgeB evenTwoLabel (m₀ := 1) (by decide)]
       exact .defAtomTrue evenPred_mem_evenDef (justDerives_even_succ 1)
@@ -564,12 +564,14 @@ private def reachNegEdgeB : Fin 4 → Fin 4 → Bool
 /-- The 4-node cyclic justification graph of $(\mathit{Reachable}(b), \mathbf{f})$ with a negative
 infinite branch (`ex:just-reachable`, `fig:just-b-not-reachable`). -/
 def reachNegJust : Justification reachableDef reachableContext (Fin 4) where
-  edge n m := reachNegEdgeB n m = true
+  edgeSet := { p | reachNegEdgeB p.1 p.2 = true }
   root := 0
   label := reachNegLabel
   isBud _ := false
   bud_valid _ h := by cases h
   step_valid n _ := by
+    change IsJustificationStep reachableDef reachableContext (reachNegLabel n)
+      { α | ∃ m, reachNegEdgeB n m = true ∧ reachNegLabel m = α }
     fin_cases n
     · rw [children_eq_pair reachNegEdgeB reachNegLabel (m₁ := 1) (m₂ := 2) (by decide)]
       have hset : ({reachNegLabel 1, reachNegLabel 2} : Set (Fact Bool)) =
@@ -609,12 +611,14 @@ private def reachPosEdgeB : Fin 3 → Fin 3 → Bool
 /-- The 3-node cyclic justification graph of $(\mathit{Reachable}(b), \mathbf{t})$ with a positive
 infinite branch (`ex:just-reachable`, `fig:just-b-reachable`). -/
 def reachPosJust : Justification reachableDef reachableContext (Fin 3) where
-  edge n m := reachPosEdgeB n m = true
+  edgeSet := { p | reachPosEdgeB p.1 p.2 = true }
   root := 0
   label := reachPosLabel
   isBud _ := false
   bud_valid _ h := by cases h
   step_valid n _ := by
+    change IsJustificationStep reachableDef reachableContext (reachPosLabel n)
+      { α | ∃ m, reachPosEdgeB n m = true ∧ reachPosLabel m = α }
     fin_cases n
     · rw [children_eq_singleton reachPosEdgeB reachPosLabel (m₀ := 1) (by decide)]
       exact .defAtomTrue reachablePred_mem_reachableDef
@@ -937,11 +941,12 @@ theorem hasGoodJustification_of_eval_wfModel {D : Type u} {Φ : FOIDDef} {O : Tw
     rcases hleOf n _ hγ with ⟨i, hi, hev⟩
     exact DomFormula.eval_eq_of_leP (hA.leP_of_le (hi.trans (hord_spec n).1) le_rfl) hev
   let J : Justification Φ O ValidNode :=
-    { edge := fun n m ↦ m.1 ∈ chOf n, root := ⟨α, heval⟩, label := Subtype.val
+    { edgeSet := { p | p.2.1 ∈ chOf p.1 }, root := ⟨α, heval⟩, label := Subtype.val
       isBud := fun _ ↦ false, bud_valid := fun _ h ↦ by cases h
       step_valid := fun n _ ↦ by
         have hset : { γ | ∃ m : ValidNode, m.1 ∈ chOf n ∧ m.1 = γ } = chOf n := by
           ext γ; exact ⟨fun ⟨_, hm, h⟩ ↦ h ▸ hm, fun hγ ↦ ⟨⟨γ, hvalid_child n hγ⟩, hγ, rfl⟩⟩
+        change IsJustificationStep Φ O n.1 { γ | ∃ m : ValidNode, m.1 ∈ chOf n ∧ m.1 = γ }
         rw [hset]; exact hstepOf n }
   refine ⟨ValidNode, J, rfl, fun _ ↦ rfl, fun b hb ↦ ?_⟩
   have hanti (k : ℕ) : ordStage (b (k + 1)) ≤ ordStage (b k) := by
@@ -961,7 +966,7 @@ theorem hasGoodJustification_of_eval_wfModel {D : Type u} {Φ : FOIDDef} {O : Tw
 
 private def Justification.reroot {D : Type*} {Φ : FOIDDef} {O : TwoValStruct D} {Node : Type*}
     (J : Justification Φ O Node) (r' : Node) : Justification Φ O Node :=
-  ⟨J.edge, r', J.label, J.isBud, J.bud_valid, J.step_valid⟩
+  ⟨J.edgeSet, r', J.label, J.isBud, J.bud_valid, J.step_valid⟩
 
 private theorem Justification.isGood_reroot {D : Type*} {Φ : FOIDDef} {O : TwoValStruct D}
     {Node : Type*} {J : Justification Φ O Node} (hgood : J.IsGood) {r' : Node}

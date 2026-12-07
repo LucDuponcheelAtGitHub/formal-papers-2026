@@ -26,12 +26,16 @@ This module constructs an explicit absolutely continuous probability distributio
 (`RIHRG-final-14072026.tex`, Section 1.4 L414–430) with `α = 1 / 2 < β = 1`, `A = 1 / 2`,
 `B = C = K^{≠} = K^{=} = 1`, and invariant product intensities `g^{≠}(x, y) = x * y` and
 `g^{=}(x) = x`, yet lacks polynomial lower-tail regularity near `0` and causes the expected
-specific relative entropy in `thm2` (as well as `lem:approx1` and `lem:approx2`) to diverge to
-`⊤` uniformly over all couplings:
+specific relative entropy in `thm2` and `lem:approx2` to diverge to `⊤` uniformly over all
+couplings:
 for every block size `m ≥ 2`, every renormalisation scale `ℓ : ℕ`, every `δ > 0`, `η ≥ 0`, and
 every family of probability-space couplings `(X, Y)` between i.i.d. `logCuspHeavyMeasure`
 microscopic weights and i.i.d. `stdPosStableMeasure (1 / 2)` block weights,
 `⨆ (L : ℕ) (_ : ℓ ≤ L), ∫⁻ ω, totalSpecificKLENNReal ... ∂P = ⊤`.
+(For these exact product intensities `g^{≠}(x, y) = x * y` and `g^{=}(x) = x`, the renormalised
+and block-power models coincide identically, so the `lem:approx1` discrepancy is identically `0` on
+this witness; unrepaired `lem:approx1` fails similarly on `logCuspHeavyMeasure` for nonzero bounded
+perturbations such as `g^{≠}(x, y) = x * y + 1`.)
 
 ## Main declarations
 
@@ -53,14 +57,15 @@ microscopic weights and i.i.d. `stdPosStableMeasure (1 / 2)` block weights,
 
 ## Source correspondence
 
-* `RIHRG-final-14072026.tex` Theorem `thm2` (L414–430), Lemma `lem:approx1` (L1039–1053), and
-  Lemma `lem:approx2` (L1324–1339).
+* `RIHRG-final-14072026.tex` Theorem `thm2` (L414–430) and Lemma `lem:approx2` (L1324–1339).
 
 ## Formalization Notes
 
-Documents the genuine mathematical counterexample to the unrepaired heavy-tailed theorem `thm2`
-(and intermediate lemmas `lem:approx1` and `lem:approx2`) in `arXiv:2607.12459v1` when no lower
-tail condition near `0` is imposed on `X_1`; see `README.md#formalization-notes`.
+Documents `thm2_unrepaired_counterexample`, a genuine mathematical counterexample that directly
+refutes the unrepaired heavy-tailed theorem `thm2` and intermediate lemma `lem:approx2` in
+`arXiv:2607.12459v1` when no lower-tail condition near `0` is imposed on `X_1` (on exact product
+intensities `g^{≠}(x, y) = x * y`, `g^{=}(x) = x`, the `lem:approx1` discrepancy vanishes
+identically); see `README.md#formalization-notes`.
 -/
 
 public section

@@ -27,11 +27,11 @@ Constructs compiling genuine-carrier counterexamples (`lem_ub_ada_max_shape_coun
 `not_lem_ub_ada_max_literal`, and `lem_ub_ada_linear_literal_S2_counterexample_three`) on the
 paper's canonical matrix-normal model (`Matrix`, `obsLaw`, `submatrixClass`, `testRisk`,
 `adaMaxTruncChiSqTest₁`, `adaTruncChiSqTest₁Literal`) documenting two statement discrepancies in
-Appendix B.6 of `arXiv:2605.09569v1`:
+Appendix B.6 of `arXiv:2605.09569v2`:
 
-1. Lemma 17 (`\label{lem_ub_ada_max}`, lines 2206–2213 of `arXiv:2605.09569v1`) does not hold under
+1. Lemma 17 (`\label{lem_ub_ada_max}`, lines 2206–2213 of `arXiv:2605.09569v2`) does not hold under
    the literal additive shape hypothesis $s_2^* + \log \log d_1 \ge C' \log \log d_2$.
-2. Lemma 16 (`\label{lem_ub_ada_linear}`, lines 2138–2149 of `arXiv:2605.09569v1`) restricts
+2. Lemma 16 (`\label{lem_ub_ada_linear}`, lines 2138–2149 of `arXiv:2605.09569v2`) restricts
    $S_2 = \{s_2 : c s_2^2 \le d_2, s_2 \ge 3\}$, leaving $\Omega_2$ empty even when
    $d_1, d_2 \ge 8$, $s_1^*, s_2^* \ge 3$, and $d_1 / s_1^*, d_2 / s_2^* \ge e$.
 
@@ -63,9 +63,9 @@ $d_2 = 4 s_2^2 = 4 \cdot 2^{14m}$ for large $m \in \mathbb{N}$. Then:
 
 ## Source correspondence
 
-* Appendix B.6.2, Lemma 16 (`\label{lem_ub_ada_linear}`, lines 2138–2149 of `arXiv:2605.09569v1`).
-* Appendix B.6.3, Lemma 17 (`\label{lem_ub_ada_max}`, lines 2206–2252 of `arXiv:2605.09569v1`).
-* Section 3.1, Proposition 2 (`\label{prop_ada_ub}`, lines 450–455 of `arXiv:2605.09569v1`).
+* Appendix B.6.2, Lemma 16 (`\label{lem_ub_ada_linear}`, lines 2138–2149 of `arXiv:2605.09569v2`).
+* Appendix B.6.3, Lemma 17 (`\label{lem_ub_ada_max}`, lines 2206–2252 of `arXiv:2605.09569v2`).
+* Section 3.1, Proposition 2 (`\label{prop_ada_ub}`, lines 450–455 of `arXiv:2605.09569v2`).
 
 ## Formalization Notes
 

@@ -28,8 +28,7 @@ import TauCeti.Algebra.Polynomial.Roots
 # Carathéodory–Toeplitz ULA Sparsity and Dual Algorithmic Specializations
 
 This module formalizes the ULA Carathéodory–Toeplitz $K \le M$ sharpening of Section III-C
-(`\label{thm:sparsity}` lines 1620–1623) and the Section IV-A/B/C
-dual-specialization bridges
+(Theorem 2 / Remark 3, lines 1620–1623) and the Section IV-A/B/C dual-specialization bridges
 of `arXiv:2607.10764v1` under standard Lean axioms.
 
 ## Main declarations
@@ -48,13 +47,13 @@ of `arXiv:2607.10764v1` under standard Lean axioms.
 ## Source correspondence
 
 Anchored to `_used_paper_TWC_FULL.tex`:
-- `\label{rem:sparsity-tight}` (Section III-C, lines 1620–1623 & 1740):
+- Remark 3 (Section III-C, lines 1620–1623 & 1740):
   `ulaSteeringVec`, `isToeplitz_steeringOuterProd_ulaSteeringVec`,
   `isToeplitz_steeringMomentMatrix_ulaSteeringVec`,
   `exists_ula_atomic_eq_of_posSemidef_isToeplitz`, `exists_ula_sparse_atomic_dual_optimal`,
   `ula_three_point_subset_requires_three_atoms`.
-- `\label{sec:algo-roadmap}`, `\label{sec:lcmv}` (Sections IV-A/B/C,
-  lines 2486–2598): `effectiveCovariance_normalized_zero_eq_spatialCovarianceMatrix`,
+- Sections IV-A/B/C (lines 2486–2598):
+  `effectiveCovariance_normalized_zero_eq_spatialCovarianceMatrix`,
   `isMax_beamLagrangian_normalized_zero_iff_mvdrWeight`,
   `effectiveCovariance_add_atomic_eq_atomicPenalizedCovariance`,
   `tendsto_effectiveCovariance_beamformer_lcmvWeight`.
@@ -69,7 +68,7 @@ $M \times M$ positive semidefinite Toeplitz matrices
 ($M = 2$) why full-torus / connected-arc structure is required when restricting the active domain.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2607_10764
 
@@ -82,11 +81,11 @@ spatial-frequency phase $z \in \mathbb{T}$ (`Circle`). -/
 def ulaSteeringVec (M : ℕ) (z : Circle) : Fin M → ℂ := fun m ↦ (z : ℂ) ^ (m : ℕ)
 
 theorem ulaSteeringVec_def (M : ℕ) (z : Circle) :
-    ulaSteeringVec M z = fun m : Fin M ↦ (z : ℂ) ^ (m : ℕ) := rfl
+    ulaSteeringVec M z = fun m : Fin M ↦ (z : ℂ) ^ (m : ℕ) := by rfl
 
 @[simp, grind =]
 theorem ulaSteeringVec_apply (M : ℕ) (z : Circle) (m : Fin M) :
-    ulaSteeringVec M z m = (z : ℂ) ^ (m : ℕ) := rfl
+    ulaSteeringVec M z m = (z : ℂ) ^ (m : ℕ) := by rfl
 
 /-- `ulaSteeringVec M` is continuous on `Circle`. -/
 theorem continuous_ulaSteeringVec (M : ℕ) : Continuous (ulaSteeringVec M) :=
@@ -112,7 +111,8 @@ theorem isToeplitz_steeringMomentMatrix_ulaSteeringVec (M : ℕ) (μ : Measure C
       (steeringMomentMatrix (ulaSteeringVec M) μ).PosSemidef := by
   refine ⟨fun i₁ j₁ i₂ j₂ hdiag ↦ ?_, posSemidef_steeringMomentMatrix fun i j ↦ ?_⟩
   · simp only [steeringMomentMatrix_apply]; congr 1; ext z
-    exact isToeplitz_steeringOuterProd_ulaSteeringVec M z i₁ j₁ i₂ j₂ hdiag
+    simpa only [steeringOuterProd_apply] using
+      isToeplitz_steeringOuterProd_ulaSteeringVec M z i₁ j₁ i₂ j₂ hdiag
   · have hcont : Continuous (fun z : Circle ↦ ulaSteeringVec M z i * star (ulaSteeringVec M z j)) :=
       ((continuous_apply i).comp (continuous_ulaSteeringVec M)).mul
         (continuous_star.comp ((continuous_apply j).comp (continuous_ulaSteeringVec M)))
@@ -600,7 +600,8 @@ private theorem finite_and_card_ula_activeLeakageSet_le {d : ℕ} {τ : ℝ}
     exact (mul_ne_zero (pow_ne_zero d z₀.coe_ne_zero)
       (Complex.ofReal_ne_zero.mpr (by linarith))) hev.symm
   have hmult : ∀ z ∈ activeLeakageSet (ulaSteeringVec (d + 1)) univ τ w,
-      2 ≤ Q.rootMultiplicity (z : ℂ) := fun z ⟨_, hz_act⟩ ↦ by
+      2 ≤ Q.rootMultiplicity (z : ℂ) := fun z hz ↦ by
+    have hz_act := (mem_activeLeakageSet_iff.mp hz).2
     have hroot : Q.IsRoot (z : ℂ) := by
       rw [IsRoot.def, heval_Q z, hz_act, sub_self, Complex.ofReal_zero, mul_zero]
     let g : ℝ → ℝ := fun θ ↦ τ - ‖star (ulaSteeringVec (d + 1) (Circle.exp θ)) ⬝ᵥ w‖ ^ 2

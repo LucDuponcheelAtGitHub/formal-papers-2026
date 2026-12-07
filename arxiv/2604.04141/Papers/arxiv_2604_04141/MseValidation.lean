@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Sho Kawano, Paul A. Parker, and
    Zehang Richard Li, "On Data Thinning for Model Validation in Small Area Estimation",
-   arXiv:2604.04141 (v1), https://arxiv.org/abs/2604.04141. Original paper copyright (c) 2026 the
+   arXiv:2604.04141 (v3), https://arxiv.org/abs/2604.04141. Original paper copyright (c) 2026 the
    authors, licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided
    without warranties (see Section 5 of https://creativecommons.org/licenses/by/4.0/legalcode).
    Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
@@ -20,7 +20,7 @@ import Mathlib.Probability.Independence.Integration
 
 Formalization of Sections 2.2, 3.1--3.2, and 3.4 (squared-Gaussian moments and variance of the
 thinned MSE estimator) of Sho Kawano, Paul A. Parker, and Zehang Richard Li, *On Data Thinning for
-Model Validation in Small Area Estimation* (`arXiv:2604.04141v1`).
+Model Validation in Small Area Estimation* (`arXiv:2604.04141v3`).
 
 ## Main declarations
 

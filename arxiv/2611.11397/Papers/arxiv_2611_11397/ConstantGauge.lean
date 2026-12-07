@@ -27,9 +27,9 @@ import TauCeti.Algebra.AlgebraicGroup.GeneralLinear.StandardComodule
 
 This module formalizes Section 4.8 of Ruyong Feng's
 *Inverse problem in difference Galois theory*:
-- **Lemma 4.1** (`\label{result_original_9_1}`): For any nonconstant $f \in C(x)^*$, the finite
+- **Lemma 4.1**: For any nonconstant $f \in C(x)^*$, the finite
   zero--pole support of $\sigma(f)/f$ contains two distinct points differing by a positive integer;
-- **Constant-gauge consequence** (`\label{sub_original_9_5}`): If $A \in \mathrm{GL}_n(C(x))$
+- **Constant-gauge consequence (§4.8)**: If $A \in \mathrm{GL}_n(C(x))$
   satisfies the rigidity hypothesis (`IsRigidityHypothesis ⊥ A`) and $A = \sigma(P) D P^{-1}$ for
   some $P \in \mathrm{GL}_n(C(x))$ and constant semisimple $D \in \mathrm{GL}_n(C)$, then $P$ is
   constant ($P \in \mathrm{GL}_n(C)$).
@@ -182,7 +182,7 @@ private lemma orderAt_shiftHom {C : Type*} [Field C] (a : C) (f : RatFunc C) :
   simp only [RatFunc.num_algebraMap, RatFunc.denom_algebraMap, hr1, Nat.cast_zero, sub_zero,
     shiftEquiv_rootMultiplicity]
 
-/-- **Lemma 4.1** (`\label{result_original_9_1}`): If $f \in C(x)^*$ is nonconstant, then the
+/-- **Lemma 4.1**: If $f \in C(x)^*$ is nonconstant, then the
 finite zero--pole support of $\sigma(f)/f$ contains two distinct points differing by a positive
 integer. -/
 theorem lemma_4_1_scalar_coboundary_resonance {C : Type*} [Field C] [IsAlgClosed C] [CharZero C]
@@ -319,7 +319,7 @@ private lemma exists_eigenvector_basis {C : Type*} [Field C] [IsAlgClosed C] {n 
   choose μ hμ using hw_eig
   exact ⟨w, μ, hw_ind, hw_span, hμ⟩
 
-/-- **§4.8** (`\label{sub_original_9_5}`): Suppose $A \in \mathrm{GL}_n(C(x))$ satisfies the
+/-- **§4.8**: Suppose $A \in \mathrm{GL}_n(C(x))$ satisfies the
 rigidity hypothesis (`IsRigidityHypothesis ⊥ A`) and $A = \sigma(P) D P^{-1}$ for some
 $P \in \mathrm{GL}_n(C(x))$ and constant semisimple $D \in \mathrm{GL}_n(C)$. Then $P$ is constant
 ($P \in \mathrm{GL}_n(C)$). -/

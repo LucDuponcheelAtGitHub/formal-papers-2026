@@ -48,12 +48,12 @@ from Section 2 of Anatole Dahan, *Subgroup Accessibility in Group Order Logic*
   order product formula.
 - `prelim.tex:127-148`: `SiftResult`, `siftFrom`, `sift`,
   `sift_loop_invariant`, `sift_accepted_iff`, `sift_failed_spec`.
-- `prelim.tex:150-158` (`\label[definition]{def:adequacy}`): `IsKAdequateChain`.
-- `prelim.tex:161-196` (`\label{alg:sgs_cons}`, `eqn:stab_adequate_chain`): `sgsCons`,
-  `sgsCons_isSGS`, `stabilizerChain_isSGS`.
-- `prelim.tex:199-205` (`\label[definition]{def:accessibility}`): `IsKAccessibleChain`,
+- `prelim.tex:150-158` (`def:adequacy`): `IsKAdequateChain`.
+- `prelim.tex:161-196` (Algorithm 2 / `alg:sgs_cons`, Eq. (1) / `eqn:stab_adequate_chain`):
+  `sgsCons`, `sgsCons_isSGS`, `stabilizerChain_isSGS`.
+- `prelim.tex:199-205` (`def:accessibility`): `IsKAccessibleChain`,
   `concatChain`, `accessible_chain_concat`, `isSGS_closure_tail_eq`.
-- `prelim.tex:219-232` (`\label[definition]{def:witnessed_accessibility}`):
+- `prelim.tex:219-232` (`def:witnessed_accessibility`):
   `WitnessesAccessibility`, `witnessedAccessibility_chain`,
   `witnessedAccessibility_implies_isKAccessibleChain`.
 -/
@@ -68,6 +68,7 @@ universe u v s
 
 /-- `T` is a left-coset transversal of `K` in `L`: `T ⊆ L` and every `g ∈ L` admits a unique
 `σ ∈ T` with `σ⁻¹ * g ∈ K` (`prelim.tex:122`). -/
+@[expose]
 def IsLeftTransversal {G : Type u} [Group G] (L K : Subgroup G) (T : Set G) : Prop :=
   T ⊆ L ∧ ∀ g ∈ L, ∃! σ ∈ T, σ⁻¹ * g ∈ K
 
@@ -75,6 +76,7 @@ lemma isLeftTransversal_def {G : Type u} [Group G] (L K : Subgroup G) (T : Set G
     IsLeftTransversal L K T = (T ⊆ L ∧ ∀ g ∈ L, ∃! σ ∈ T, σ⁻¹ * g ∈ K) := by rfl
 
 /-- A left-coset transversal containing the identity element `1`. -/
+@[expose]
 def IsNormalizedLeftTransversal {G : Type u} [Group G] (L K : Subgroup G) (T : Set G) : Prop :=
   IsLeftTransversal L K T ∧ (1 : G) ∈ T
 
@@ -148,6 +150,7 @@ theorem isLeftTransversal_of_isPredecessorTransversal {G : Type u} [Group G]
 
 /-- A Strong Generating Set (SGS) relative to a descending subgroup chain
 `H 0 ≥ H 1 ≥ ... ≥ H m = ⊥` (`prelim.tex:121-122`). -/
+@[expose]
 def IsSGS {G : Type u} [Group G] {m : ℕ}
     (H : Fin (m + 1) → Subgroup G) (T : Fin m → Set G) : Prop :=
   Antitone H ∧ H ⟨m, Nat.lt_succ_self m⟩ = ⊥ ∧
@@ -293,6 +296,7 @@ inductive SiftResult (G : Type u) : Type u
 
 /-- A partial SGS relative to a descending chain `H`: each `T i ⊆ H i` contains `1` and has
 pairwise distinct `H (i + 1)`-cosets. -/
+@[expose]
 def IsPartialSGS {G : Type u} [Group G] {m : ℕ}
     (H : Fin (m + 1) → Subgroup G) (T : Fin m → Finset G) : Prop :=
   Antitone H ∧
@@ -308,6 +312,7 @@ lemma isPartialSGS_def {G : Type u} [Group G] {m : ℕ}
       (∀ i : Fin m, ∀ σ₁ ∈ T i, ∀ σ₂ ∈ T i, σ₁⁻¹ * σ₂ ∈ H i.succ → σ₁ = σ₂)) := by rfl
 
 /-- Ordered suffix product `T_k · T_{k + 1} · ... · T_{m - 1}` (with `SuffixProdSet T m = {1}`). -/
+@[expose]
 def SuffixProdSet {G : Type u} [Group G] {m : ℕ}
     (T : Fin m → Finset G) (k : ℕ) : Set G :=
   if h : k < m then
@@ -445,6 +450,7 @@ lemma siftFrom_of_not_lt {G : Type u} [Group G] [DecidableEq G] {m : ℕ}
 /-- **Sifting procedure (`alg:sift`, `prelim.tex:127-148`)**: iteratively strips off the unique
 matching coset representative `σ ∈ T_λ` with `σ⁻¹ * g ∈ H_{λ + 1}` for `λ = 0, ..., m - 1`,
 returning `.accepted` iff the final residue is `1`, and `.failed g λ` otherwise. -/
+@[expose]
 def sift {G : Type u} [Group G] [DecidableEq G] {m : ℕ}
     (T : Fin m → Finset G) (inH : Fin m → G → Bool) (τ : G) : SiftResult G :=
   siftFrom T inH 0 (Nat.zero_le m) τ
@@ -618,6 +624,7 @@ theorem sift_failed_spec {G : Type u} [Group G] [DecidableEq G] {m : ℕ}
 
 /-- Structural part of **Definition (`def:adequacy`, `prelim.tex:150-158`)**: a descending chain
 `H_0 ≥ H_1 ≥ ... ≥ H_m` with `m < n^k` and `[H_i : H_{i + 1}] ≤ n^k` for all `i < m`. -/
+@[expose]
 def IsKAdequateChain {G : Type u} [Group G] (n k : ℕ) {m : ℕ}
     (H : Fin (m + 1) → Subgroup G) : Prop :=
   Antitone H ∧ m < n ^ k ∧ ∀ i : Fin m, (H i.succ).relIndex (H i.castSucc) ≤ n ^ k
@@ -984,6 +991,7 @@ theorem sgsCons_isSGS {G : Type u} [Group G] [DecidableEq G] {m : ℕ}
 
 /-- **Definition (`def:accessibility`, `prelim.tex:199-201`)**: `K` is `k`-accessible from `G₀`
 (for parameter `n`) if there exists a `k`-adequate chain from `G₀` down to `K`. -/
+@[expose]
 def IsKAccessibleChain {G : Type u} [Group G] (n k : ℕ) (G₀ K : Subgroup G) : Prop :=
   ∃ (m : ℕ) (H : Fin (m + 1) → Subgroup G),
     H 0 = G₀ ∧ H ⟨m, Nat.lt_succ_self m⟩ = K ∧ IsKAdequateChain n k H
@@ -995,6 +1003,7 @@ lemma isKAccessibleChain_def {G : Type u} [Group G] (n k : ℕ) (G₀ K : Subgro
 
 /-- Concatenating a chain `K_0 ≥ ... ≥ K_l = K` with `H_1 ⊓ K ≥ ... ≥ H_m ⊓ K = ⊥`
 (`prelim.tex:203-204`). -/
+@[expose]
 def concatChain {G : Type u} [Group G] {l m : ℕ}
     (Kc : Fin (l + 1) → Subgroup G) (Hc : Fin (m + 1) → Subgroup G) :
     Fin (l + m + 1) → Subgroup G :=
@@ -1172,6 +1181,7 @@ the `k`-accessibility of `H` from `G` on class `K` if there is a formula `φ_∈
 `sigExtendRel sig (wt ++ wt)` with `k` numerical variables such that on every `A ∈ K` of size
 `n = |A|`, the subsets `G_0 = G(A)`, `G_{i + 1} = {σ ∈ G_i | (A, i, graph(σ)) ⊨ φ_∈}` form a
 subgroup chain of length `n^k` ending at `H(A)` with `[G_i : G_{i + 1}] ≤ n^k`. -/
+@[expose]
 def WitnessesAccessibility (ℒ : TypedLogic.{v, u, s}) {sig : TypedRelSig.{v}}
     (K : ∀ (A : Type u) [Fintype A] [TypedStructure sig A], Prop)
     (k : ℕ) (wt : List VarSort)

@@ -2,7 +2,7 @@ module
 /- Source paper attribution (adapted work):
 Adapted (AI-generated Lean 4 formalization) from: Pablo Herrera, Jamie M. Taylor, Carlos Uriarte,
 Ignacio Muga, David Pardo, and Kristoffer G. van der Zee, "RUNNs: Ritz-Uzawa Neural Networks for
-Solving Variational Problems", arXiv:2603.12982 (v1), https://arxiv.org/abs/2603.12982.
+Solving Variational Problems", arXiv:2603.12982 (v2), https://arxiv.org/abs/2603.12982.
 Original paper copyright (c) 2026 the author(s), licensed under CC BY 4.0
 (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see Section 5 of
 https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical statements
@@ -23,7 +23,7 @@ import TauCeti.MeasureTheory.Function.Lp.Norm
 Formalization of the ultra-weak 1D boundary value problem $-u'' = \delta'$ with $u(\pm 1) = 0$
 on $\Omega = (-1, 1) \subset \mathbb{R}$, its discontinuous $L^2(-1, 1) \setminus H^1(-1, 1)$
 exact solution, Adjoint Ritz initialization, Equation (29) sign-discrepancy counterexamples, and
-repaired step functional studied in Section 5.2 of `arXiv:2603.12982v1`:
+repaired step functional studied in Section 5.2 of `arXiv:2603.12982v2`:
 
 - Hilbert test space `H2DirichletUnitInterval` ($H^2(-1, 1) \cap H^1_0(-1, 1)$) with inner
   product $(v, w)_V = (-v'', -w'')_{L^2(-1, 1)}$, two-sided `Wkp` norm equivalence, and linear
@@ -59,7 +59,7 @@ repaired step functional studied in Section 5.2 of `arXiv:2603.12982v1`:
 
 ## Source correspondence
 
-* `main.tex` (`arXiv:2603.12982v1`):
+* `main.tex` (`arXiv:2603.12982v2`):
   * `\label{eq:Elliptic-ode-ultraweak}` (Section 5.2, Equations (28)--(29), lines 863--943):
     `H2DirichletUnitInterval`, `negSecondDerivIso`, `ultraWeakPoissonBilin`,
     `negDiracDerivPairing`, `ultraWeakExactSol`, `not_exists_w1p_ae_eq_ultraWeakExactFun`,
@@ -68,7 +68,7 @@ repaired step functional studied in Section 5.2 of `arXiv:2603.12982v1`:
 
 ## Formalization Notes
 
-* In `arXiv:2603.12982v1`, Section 5.2, Equation (29) (`main.tex`, line 884), the Uzawa step
+* In `arXiv:2603.12982v2`, Section 5.2, Equation (29) (`main.tex`, line 884), the Uzawa step
   functional for the ultra-weak problem is printed with `+ u^k(x) r_\theta''(x)` inside the
   integral:
   $\int_\Omega \bigl[\tfrac{1}{2}(r_\theta''(x))^2 + u^k(x) r_\theta''(x)\bigr]\,dx + r_\theta'(0)$.

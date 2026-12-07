@@ -50,7 +50,7 @@ standard Lean axioms.
 See `Papers/arxiv_2610_22189/README.md` (`## Formalization Notes`).
 -/
 
-@[expose] public section
+public section
 
 noncomputable section
 
@@ -61,17 +61,17 @@ open Set Real MeasureTheory
 /-! ### 1. Canonical `ℓ^1` fibre norms and `C^0([0, 1]; ℓ^1)` state norm -/
 
 /-- Canonical `ℓ^1(ℝ^{n_X})` norm on the distributed FrBD internal state `X`. -/
-def l1NormX {n₁ n₂ : ℕ} (X : FrBDIdx n₁ n₂ → ℝ) : ℝ := ‖WithLp.toLp 1 X‖
+@[expose] def l1NormX {n₁ n₂ : ℕ} (X : FrBDIdx n₁ n₂ → ℝ) : ℝ := ‖WithLp.toLp 1 X‖
 
 /-- Canonical `ℓ^1(ℝ^8)` norm on the Riemann characteristic state `w`. -/
-def l1NormW (w : Fin 8 → ℝ) : ℝ := ‖WithLp.toLp 1 w‖
+@[expose] def l1NormW (w : Fin 8 → ℝ) : ℝ := ‖WithLp.toLp 1 w‖
 
 /-- Combined `ℓ^1(ℝ^{n_X + 8})` norm on `(X, w)`. -/
-def l1NormState {n₁ n₂ : ℕ} (X : FrBDIdx n₁ n₂ → ℝ) (w : Fin 8 → ℝ) : ℝ :=
+@[expose] def l1NormState {n₁ n₂ : ℕ} (X : FrBDIdx n₁ n₂ → ℝ) (w : Fin 8 → ℝ) : ℝ :=
   l1NormX X + l1NormW w
 
 /-- Spatial `C^0([0, 1]; ℓ^1(ℝ^{n_X + 8}))` supremum norm of `(X, w)`. -/
-def c0NormState {n₁ n₂ : ℕ} (X : ℝ → FrBDIdx n₁ n₂ → ℝ) (w : ℝ → Fin 8 → ℝ) : ℝ :=
+@[expose] def c0NormState {n₁ n₂ : ℕ} (X : ℝ → FrBDIdx n₁ n₂ → ℝ) (w : ℝ → Fin 8 → ℝ) : ℝ :=
   sSup ((fun z ↦ l1NormState (X z) (w z)) '' Icc (0 : ℝ) 1)
 
 /-- `l1NormX X` equals the coordinate sum `∑ k, |X k|`. -/
@@ -212,11 +212,11 @@ private lemma int_clamp_eq {a b c d : ℝ} {g : ℝ → ℝ} (hca : c ≤ a) (ha
 
 /-- Unified `Fin 8` backward characteristic curve combining `charPos` (`m < 4`) and `charNeg`
 (`m ≥ 4`). -/
-def charM (lam : Fin 4 → ℝ) (m : Fin 8) (z t s : ℝ) : ℝ :=
+@[expose] def charM (lam : Fin 4 → ℝ) (m : Fin 8) (z t s : ℝ) : ℝ :=
   if hm : m.1 < 4 then charPos lam ⟨m.1, hm⟩ z t s else charNeg lam ⟨m.1 - 4, by omega⟩ z t s
 
 /-- Unified `Fin 8` boundary hitting time combining `hitPos` (`m < 4`) and `hitNeg` (`m ≥ 4`). -/
-def hitM (lam : Fin 4 → ℝ) (m : Fin 8) (z t : ℝ) : ℝ :=
+@[expose] def hitM (lam : Fin 4 → ℝ) (m : Fin 8) (z t : ℝ) : ℝ :=
   if hm : m.1 < 4 then hitPos lam ⟨m.1, hm⟩ z t else hitNeg lam ⟨m.1 - 4, by omega⟩ z t
 
 private def lamM (lam : Fin 4 → ℝ) (m : Fin 8) : ℝ :=
@@ -387,14 +387,14 @@ theorem cont_along {n₁ n₂ : ℕ}
 
 /-- Exponentially rescaled Riemann vector `w̃(z)` with `w̃^+ = e^{γ z} w^+` and
 `w̃^- = e^{γ (1 - z)} w^-`. -/
-def expRescale (γ z : ℝ) (w : Fin 8 → ℝ) : Fin 8 → ℝ := fun m ↦
+@[expose] def expRescale (γ z : ℝ) (w : Fin 8 → ℝ) : Fin 8 → ℝ := fun m ↦
   Real.exp (γ * if m.1 < 4 then z else 1 - z) * w m
 
 private lemma expRescale_apply (γ z : ℝ) (w : Fin 8 → ℝ) (m : Fin 8) :
     expRescale γ z w m = Real.exp (γ * expArg m z) * w m := rfl
 
 /-- Inverse exponential rescaling `\mathcal{E}_γ(z) w̃ = [e^{-γ z} w̃^+; e^{-γ (1 - z)} w̃^-]`. -/
-def expUnscale (γ z : ℝ) (wTilde : Fin 8 → ℝ) : Fin 8 → ℝ := expRescale (-γ) z wTilde
+@[expose] def expUnscale (γ z : ℝ) (wTilde : Fin 8 → ℝ) : Fin 8 → ℝ := expRescale (-γ) z wTilde
 
 /-- Left-inverse identity `\mathcal{E}_γ(z) (expRescale γ z w) = w`. -/
 @[simp]
@@ -446,14 +446,14 @@ theorem expRescale_c0Norm_bounds {n₁ n₂ : ℕ} {γ : ℝ} (hγ : 0 ≤ γ)
     nlinarith [(l1W_expRescale hγ hz (w z)).2, Real.one_le_exp hγ, l1X_nn (X z)]
 
 /-- Exponentially rescaled FrBD ODE source `F̃(X, w̃, z) = F(X, \mathcal{E}_γ(z) w̃, z)`. -/
-def rescaledF {n₁ n₂ : ℕ} (γ : ℝ)
+@[expose] def rescaledF {n₁ n₂ : ℕ} (γ : ℝ)
     (F : (FrBDIdx n₁ n₂ → ℝ) → (Fin 8 → ℝ) → ℝ → (FrBDIdx n₁ n₂ → ℝ))
     (X : FrBDIdx n₁ n₂ → ℝ) (wT : Fin 8 → ℝ) (z : ℝ) : FrBDIdx n₁ n₂ → ℝ :=
   F X (expUnscale γ z wT) z
 
 /-- Exponentially rescaled PDE characteristic source `G̃(X, w̃, z)` with transport damping
 `γ λ_m w̃_m`. -/
-def rescaledG {n₁ n₂ : ℕ} (lam : Fin 4 → ℝ) (γ : ℝ)
+@[expose] def rescaledG {n₁ n₂ : ℕ} (lam : Fin 4 → ℝ) (γ : ℝ)
     (Gsrc : (FrBDIdx n₁ n₂ → ℝ) → (Fin 8 → ℝ) → ℝ → (Fin 8 → ℝ))
     (X : FrBDIdx n₁ n₂ → ℝ) (wT : Fin 8 → ℝ) (z : ℝ) : Fin 8 → ℝ := fun m ↦
   γ * (if hm : m.1 < 4 then lam ⟨m.1, hm⟩ else lam ⟨m.1 - 4, by omega⟩) * wT m +
@@ -466,7 +466,7 @@ private lemma rescaledG_apply {n₁ n₂ : ℕ} (lam : Fin 4 → ℝ) (γ : ℝ)
       γ * lamM lam m * wT m + Real.exp (γ * expArg m z) * Gsrc X (expUnscale γ z wT) z m := rfl
 
 /-- Exponentially rescaled boundary map `H̃(ã, b̃, u) = H(e^{-γ} ã, e^{-γ} b̃, u)`. -/
-def rescaledH {nU : ℕ} (γ : ℝ)
+@[expose] def rescaledH {nU : ℕ} (γ : ℝ)
     (H : (Fin 4 → ℝ) → (Fin 4 → ℝ) → (Fin nU → ℝ) → (Fin 8 → ℝ))
     (aT bT : Fin 4 → ℝ) (u : Fin nU → ℝ) : Fin 8 → ℝ :=
   H (Real.exp (-γ) • aT) (Real.exp (-γ) • bT) u

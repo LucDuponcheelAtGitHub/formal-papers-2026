@@ -28,8 +28,9 @@ standard Lean axioms.
 
 * `Papers.arxiv_2603_00747.splitCubeBox`, `splitCubeBox_eq_dyadicBox`: split dyadic
   parallelepiped `Δ^* × Δ^{(k)}(ξ)` matching `splitBoxRank` / `splitBoxIdx`.
-* `Papers.arxiv_2603_00747.th_2_1_fintype`, `th_2_1`, `th_2_1_subseq`: Theorem 1 (`th-2-1`)
-  and Remark 4 establishing nonlocal chessboard continuity along coordinate slices.
+* `Papers.arxiv_2603_00747.th_2_1_fintype`, `th_2_1`, `th_2_1_fintype_subseq`,
+  `th_2_1_subseq`: Theorem 1 (`th-2-1`) and Remark 4 establishing nonlocal chessboard continuity
+  along coordinate slices.
 * `Papers.arxiv_2603_00747.dyadicSetCoset_isClosed`, `dyadicPlaneP_isClosed`,
   `dyadicPlaneD_isClosed`, `dyadicPlaneQ_isClosed`: closedness of dyadic planes and cosets.
 * `Papers.arxiv_2603_00747.dyadicPlaneP_slice_pos`, `dyadicPlaneD_slice_pos`,
@@ -561,22 +562,24 @@ private theorem th_2_1_fintype_type0 :
       (_hcard : Fintype.card ι₂ = N)
       (e : Fin d ≃ ι₁ ⊕ ι₂) (c : WalshSeries d)
       {A : Set (DyadicVec d)} (_hA_meas : MeasurableSet A)
+      (k : ℕ → ℕ) (_hk : Tendsto k atTop atTop)
       (_hconv : ∀ g ∈ A, ∃ L : ℂ,
-        Tendsto (fun k : ℕ ↦ cubicPartialSum c (2 ^ k) g) atTop (𝓝 L) ∧
-        ∀ s : ℕ, Tendsto (fun k : ℕ ↦ cubicPartialSum c (2 ^ k + 2 ^ s) g) atTop (𝓝 L))
+        Tendsto (fun i : ℕ ↦ cubicPartialSum c (2 ^ k i) g) atTop (𝓝 L) ∧
+        ∀ s : ℕ, Tendsto (fun i : ℕ ↦ cubicPartialSum c (2 ^ k i + 2 ^ s) g) atTop (𝓝 L))
       (sΔ : ℕ) (mΔ : ι₁ → Fin (2 ^ sΔ)) (ξ : ι₂ → CantorDyadicGroup)
       (_hslice : ∀ J : Finset ι₂,
         0 < Measure.pi (fun _ : ι₁ ⊕ J ↦ CantorDyadicGroup.haar) (sliceSet e sΔ mΔ ξ A J)),
-    Tendsto (fun k : ℕ ↦
-      (2 : ℂ) ^ (Fintype.card ι₂ * k) *
-        quasimeasureStepIntegral (generatedQuasimeasure c) (max sΔ (k + 1))
-          ((splitCubeBox e sΔ mΔ k ξ).indicator
-            (fun g ↦ ∏ a : ι₁, (CantorDyadicGroup.rademacher k (g (e.symm (.inl a))) : ℂ))))
+    Tendsto (fun i : ℕ ↦
+      (2 : ℂ) ^ (Fintype.card ι₂ * k i) *
+        quasimeasureStepIntegral (generatedQuasimeasure c) (max sΔ (k i + 1))
+          ((splitCubeBox e sΔ mΔ (k i) ξ).indicator
+            (fun g ↦ ∏ a : ι₁,
+              (CantorDyadicGroup.rademacher (k i) (g (e.symm (.inl a))) : ℂ))))
       atTop (𝓝 0) := by
   intro N
   induction N using Nat.strong_induction_on with
   | ind N ih =>
-    intro d ι₁ ι₂ _ _ _ _ hcard e c A hA_meas hconv sΔ mΔ ξ hslice
+    intro d ι₁ ι₂ _ _ _ _ hcard e c A hA_meas k hk hconv sΔ mΔ ξ hslice
     classical
     let μ₁ := Measure.pi (fun _ : ι₁ ↦ CantorDyadicGroup.haar)
     let Δ_star : Set (ι₁ → CantorDyadicGroup) :=
@@ -622,13 +625,13 @@ private theorem th_2_1_fintype_type0 :
       rw [← hpre, hmp.measure_preimage
         (measurableSet_sliceSet e hA_meas sΔ mΔ ξ ∅).nullMeasurableSet]
       exact hslice ∅
-    let f : ℕ → (ι₁ → CantorDyadicGroup) → ℂ := fun k x ↦
-      cubicPartialSum c (2 ^ k + 2 ^ sΔ) (combine e x ξ) -
-        cubicPartialSum c (2 ^ k) (combine e x ξ)
-    have hf_meas : ∀ k : ℕ, StronglyMeasurable (f k) := fun k ↦
+    let f : ℕ → (ι₁ → CantorDyadicGroup) → ℂ := fun i x ↦
+      cubicPartialSum c (2 ^ k i + 2 ^ sΔ) (combine e x ξ) -
+        cubicPartialSum c (2 ^ k i) (combine e x ξ)
+    have hf_meas : ∀ i : ℕ, StronglyMeasurable (f i) := fun i ↦
       (((continuous_cubicPartialSum c _).comp hφ_cont).sub
         ((continuous_cubicPartialSum c _).comp hφ_cont)).stronglyMeasurable
-    have hf_tend : ∀ᵐ x ∂μ₁, x ∈ A_star → Tendsto (fun k ↦ f k x) atTop (𝓝 (0 : ℂ)) :=
+    have hf_tend : ∀ᵐ x ∂μ₁, x ∈ A_star → Tendsto (fun i ↦ f i x) atTop (𝓝 (0 : ℂ)) :=
       Filter.Eventually.of_forall fun x hx ↦ by
         obtain ⟨L, hL1, hL2⟩ := hconv (combine e x ξ) hx.2
         simpa [f] using (hL2 sΔ).sub hL1
@@ -646,53 +649,55 @@ private theorem th_2_1_fintype_type0 :
     obtain ⟨k₁, hk₁_sΔ, hk₁⟩ :=
       lem_2_fintype sΔ mΔ (fun _ (hx : _ ∈ E) a _ ↦ hx.1.1 a)
         (hA_star_meas.diff ht_meas) hE_pos 1
-    let δ : ℕ → (ι₁ → ZMod 2) → (ι₁ → CantorDyadicGroup) := fun k σ a ↦
-      if σ a = 0 then 0 else dyadicGen k
-    have hη_ex : ∀ k ≥ k₁, ∃ η ∈ Δ_star, ∀ σ : ι₁ → ZMod 2, η + δ k σ ∈ E := fun k hk ↦ by
-      obtain ⟨η, hη_mem, hη_E⟩ := hk₁ (fun _ ↦ k) (fun _ ↦ hk)
+    obtain ⟨i₁, hi₁⟩ := Filter.eventually_atTop.mp (Filter.tendsto_atTop.mp hk k₁)
+    let δ : ℕ → (ι₁ → ZMod 2) → (ι₁ → CantorDyadicGroup) := fun r σ a ↦
+      if σ a = 0 then 0 else dyadicGen r
+    have hη_ex : ∀ r ≥ k₁, ∃ η ∈ Δ_star, ∀ σ : ι₁ → ZMod 2, η + δ r σ ∈ E := fun r hr ↦ by
+      obtain ⟨η, hη_mem, hη_E⟩ := hk₁ (fun _ ↦ r) (fun _ ↦ hr)
       refine ⟨η, hη_mem, fun σ ↦ ?_⟩
       have hσ := hη_E (fun _ ↦ σ)
       rw [Fin.sum_univ_one] at hσ; exact hσ
-    let η : ℕ → ι₁ → CantorDyadicGroup := fun k ↦
-      if hk : k ≥ k₁ then Classical.choose (hη_ex k hk) else fun _ ↦ 0
-    have hη_Δ : ∀ k ≥ k₁, ∀ a : ι₁, η k a ∈ CantorDyadicGroup.dyadicEnumCoset sΔ (mΔ a) :=
-      fun k hk a ↦ by
-        dsimp only [η]; split_ifs
-        exact (Classical.choose_spec (hη_ex k hk)).1 a (Set.mem_univ a)
-    have hη_E : ∀ k ≥ k₁, ∀ σ : ι₁ → ZMod 2, η k + δ k σ ∈ E := fun k hk σ ↦ by
-      dsimp only [η]; split_ifs
-      exact (Classical.choose_spec (hη_ex k hk)).2 σ
-    let T : ℕ → ℂ := fun k ↦
-      ∑ σ : ι₁ → ZMod 2, (-1 : ℂ) ^ (∑ a : ι₁, (σ a).val) * f k (η k + δ k σ)
+    let η : ℕ → ι₁ → CantorDyadicGroup := fun i ↦
+      if hi : k₁ ≤ k i then Classical.choose (hη_ex (k i) hi) else fun _ ↦ 0
+    have hη_Δ : ∀ i ≥ i₁, ∀ a : ι₁, η i a ∈ CantorDyadicGroup.dyadicEnumCoset sΔ (mΔ a) :=
+      fun i hi a ↦ by
+        dsimp only [η]; simp only [hi₁ i hi, ↓reduceDIte]
+        exact (Classical.choose_spec (hη_ex (k i) (hi₁ i hi))).1 a (Set.mem_univ a)
+    have hη_E : ∀ i ≥ i₁, ∀ σ : ι₁ → ZMod 2, η i + δ (k i) σ ∈ E := fun i hi σ ↦ by
+      dsimp only [η]; simp only [hi₁ i hi, ↓reduceDIte]
+      exact (Classical.choose_spec (hη_ex (k i) (hi₁ i hi))).2 σ
+    let T : ℕ → ℂ := fun i ↦
+      ∑ σ : ι₁ → ZMod 2, (-1 : ℂ) ^ (∑ a : ι₁, (σ a).val) * f i (η i + δ (k i) σ)
     have hT_zero : Tendsto T atTop (𝓝 0) := by
       rw [Metric.tendsto_atTop]; intro ε hε_pos
       have hcard_pos : (0 : ℝ) < (2 : ℝ) ^ (Fintype.card ι₁) := by positivity
-      obtain ⟨k₂, hk₂⟩ := Filter.eventually_atTop.mp ((Metric.tendstoUniformlyOn_iff.mp ht_unif)
+      obtain ⟨i₂, hi₂⟩ := Filter.eventually_atTop.mp ((Metric.tendstoUniformlyOn_iff.mp ht_unif)
         (ε / (2 : ℝ) ^ (Fintype.card ι₁)) (div_pos hε_pos hcard_pos))
-      refine ⟨max k₁ k₂, fun k hk ↦ ?_⟩
+      refine ⟨max i₁ i₂, fun i hi ↦ ?_⟩
       rw [dist_zero_right]
-      have hnorm_le : ‖T k‖ ≤ ∑ σ : ι₁ → ZMod 2, ‖f k (η k + δ k σ)‖ :=
+      have hnorm_le : ‖T i‖ ≤ ∑ σ : ι₁ → ZMod 2, ‖f i (η i + δ (k i) σ)‖ :=
         (norm_sum_le _ _).trans (Finset.sum_le_sum fun σ _ ↦ by
           rw [norm_mul, norm_pow, norm_neg, norm_one, one_pow, one_mul])
       have hlt := Finset.sum_lt_sum_of_nonempty Finset.univ_nonempty (fun σ (_ : σ ∈ Finset.univ) ↦
         by simpa [dist_zero_left] using
-          hk₂ k (le_trans (le_max_right _ _) hk) (η k + δ k σ)
-            (hη_E k (le_trans (le_max_left _ _) hk) σ))
+          hi₂ i (le_trans (le_max_right _ _) hi) (η i + δ (k i) σ)
+            (hη_E i (le_trans (le_max_left _ _) hi) σ))
       rw [Finset.sum_const, Finset.card_univ, Fintype.card_fun, ZMod.card, nsmul_eq_mul,
         Nat.cast_pow, Nat.cast_ofNat, mul_div_cancel₀ _ hcard_pos.ne'] at hlt
       exact hnorm_le.trans_lt hlt
-    let Q : ℕ → ℂ := fun k ↦
-      (2 : ℂ) ^ (Fintype.card ι₂ * k) *
-        quasimeasureStepIntegral (generatedQuasimeasure c) (max sΔ (k + 1))
-          ((splitCubeBox e sΔ mΔ k ξ).indicator
-            (fun g ↦ ∏ a : ι₁, (CantorDyadicGroup.rademacher k (g (e.symm (.inl a))) : ℂ)))
-    let QJ : Finset ι₂ → ℕ → ℂ := fun J k ↦
-      (2 : ℂ) ^ (Fintype.card {b : ι₂ // b ∉ J} * k) *
-        quasimeasureStepIntegral (generatedQuasimeasure c) (max sΔ (k + 1))
+    let Q : ℕ → ℂ := fun i ↦
+      (2 : ℂ) ^ (Fintype.card ι₂ * k i) *
+        quasimeasureStepIntegral (generatedQuasimeasure c) (max sΔ (k i + 1))
+          ((splitCubeBox e sΔ mΔ (k i) ξ).indicator
+            (fun g ↦ ∏ a : ι₁,
+              (CantorDyadicGroup.rademacher (k i) (g (e.symm (.inl a))) : ℂ)))
+    let QJ : Finset ι₂ → ℕ → ℂ := fun J i ↦
+      (2 : ℂ) ^ (Fintype.card {b : ι₂ // b ∉ J} * k i) *
+        quasimeasureStepIntegral (generatedQuasimeasure c) (max sΔ (k i + 1))
           ((splitCubeBox (splitSubEquiv e J) sΔ
-            (Sum.elim mΔ (fun b : ↥J ↦ dyadicCosetIdx sΔ (ξ b.1))) k
+            (Sum.elim mΔ (fun b : ↥J ↦ dyadicCosetIdx sΔ (ξ b.1))) (k i)
             (fun b : {b : ι₂ // b ∉ J} ↦ ξ b.1)).indicator
-            (fun g ↦ ∏ z : ι₁ ⊕ ↥J, (CantorDyadicGroup.rademacher k
+            (fun g ↦ ∏ z : ι₁ ⊕ ↥J, (CantorDyadicGroup.rademacher (k i)
               (g ((splitSubEquiv e J).symm (.inl z))) : ℂ)))
     have hQJ_zero : ∀ J ∈ Finset.univ.erase (∅ : Finset ι₂), Tendsto (QJ J) atTop (𝓝 0) := by
       intro J hJ
@@ -700,7 +705,7 @@ private theorem th_2_1_fintype_type0 :
         Finset.card_pos.mpr (Finset.nonempty_iff_ne_empty.mpr (Finset.ne_of_mem_erase hJ))
       have hcard' : Fintype.card {b : ι₂ // b ∉ J} < N := by
         rw [Fintype.card_subtype_compl, Fintype.card_coe]; have := Finset.card_le_univ J; omega
-      refine ih _ hcard' rfl (splitSubEquiv e J) c hA_meas hconv sΔ
+      refine ih _ hcard' rfl (splitSubEquiv e J) c hA_meas k hk hconv sΔ
         (Sum.elim mΔ (fun b : ↥J ↦ dyadicCosetIdx sΔ (ξ b.1))) (fun b ↦ ξ b.1) fun J' ↦ ?_
       let K : Finset ι₂ := J ∪ J'.map ⟨Subtype.val, Subtype.val_injective⟩
       let p : ι₁ ⊕ ↥K ≃ (ι₁ ⊕ ↥J) ⊕ ↥J' :=
@@ -763,75 +768,80 @@ private theorem th_2_1_fintype_type0 :
             exact hb' ⟨⟨b, hbJ⟩, hbJ'⟩
     let C₀ : ℂ := (2 : ℂ) ^ (Fintype.card ι₁) * (2 : ℂ) ^ (Fintype.card ι₁ * sΔ)
     have hC₀_ne : C₀ ≠ 0 := mul_ne_zero (pow_ne_zero _ (by norm_num)) (pow_ne_zero _ (by norm_num))
-    have hQ_eventually : ∀ᶠ k in atTop,
-        Q k = C₀⁻¹ * (∏ a : ι₁, (CantorDyadicGroup.rademacher k (η k a) : ℂ)) * T k -
+    have hQ_eventually : ∀ᶠ i in atTop,
+        Q i = C₀⁻¹ * (∏ a : ι₁, (CantorDyadicGroup.rademacher (k i) (η i a) : ℂ)) * T i -
           ∑ J ∈ Finset.univ.erase (∅ : Finset ι₂),
             (2 : ℂ) ^ (J.card * sΔ) *
-              (∏ b ∈ J, (CantorDyadicGroup.rademacher k (ξ b) : ℂ)) * QJ J k := by
-      refine eventually_atTop.mpr ⟨k₁, fun k hk ↦ ?_⟩
-      have hstep := th_2_1_step4_eq e c sΔ mΔ ξ (hk₁_sΔ.trans hk) (hη_Δ k hk)
-      change T k = C₀ * (∏ a : ι₁, (CantorDyadicGroup.rademacher k (η k a) : ℂ)) *
-        (Q k + ∑ J ∈ Finset.univ.erase (∅ : Finset ι₂),
+              (∏ b ∈ J, (CantorDyadicGroup.rademacher (k i) (ξ b) : ℂ)) * QJ J i := by
+      refine eventually_atTop.mpr ⟨i₁, fun i hi ↦ ?_⟩
+      have hstep := th_2_1_step4_eq e c sΔ mΔ ξ (hk₁_sΔ.trans (hi₁ i hi)) (hη_Δ i hi)
+      change T i = C₀ * (∏ a : ι₁, (CantorDyadicGroup.rademacher (k i) (η i a) : ℂ)) *
+        (Q i + ∑ J ∈ Finset.univ.erase (∅ : Finset ι₂),
           (2 : ℂ) ^ (J.card * sΔ) *
-            (∏ b ∈ J, (CantorDyadicGroup.rademacher k (ξ b) : ℂ)) * QJ J k) at hstep
-      have hrad_sq : (∏ a : ι₁, (CantorDyadicGroup.rademacher k (η k a) : ℂ)) *
-          (∏ a : ι₁, (CantorDyadicGroup.rademacher k (η k a) : ℂ)) = 1 := by
+            (∏ b ∈ J, (CantorDyadicGroup.rademacher (k i) (ξ b) : ℂ)) * QJ J i) at hstep
+      have hrad_sq : (∏ a : ι₁, (CantorDyadicGroup.rademacher (k i) (η i a) : ℂ)) *
+          (∏ a : ι₁, (CantorDyadicGroup.rademacher (k i) (η i a) : ℂ)) = 1 := by
         rw [← Finset.prod_mul_distrib]
         exact Finset.prod_eq_one fun a _ ↦
-          by exact_mod_cast CantorDyadicGroup.rademacher_mul_self k (η k a)
-      have hmul := congrArg (C₀⁻¹ * (∏ a : ι₁, (CantorDyadicGroup.rademacher k (η k a) : ℂ)) * ·)
-        hstep
-      have hsimp : C₀⁻¹ * (∏ a : ι₁, (CantorDyadicGroup.rademacher k (η k a) : ℂ)) *
-          (C₀ * (∏ a : ι₁, (CantorDyadicGroup.rademacher k (η k a) : ℂ)) *
-            (Q k + ∑ J ∈ Finset.univ.erase (∅ : Finset ι₂),
+          by exact_mod_cast CantorDyadicGroup.rademacher_mul_self (k i) (η i a)
+      have hmul := congrArg
+        (C₀⁻¹ * (∏ a : ι₁, (CantorDyadicGroup.rademacher (k i) (η i a) : ℂ)) * ·) hstep
+      have hsimp : C₀⁻¹ * (∏ a : ι₁, (CantorDyadicGroup.rademacher (k i) (η i a) : ℂ)) *
+          (C₀ * (∏ a : ι₁, (CantorDyadicGroup.rademacher (k i) (η i a) : ℂ)) *
+            (Q i + ∑ J ∈ Finset.univ.erase (∅ : Finset ι₂),
               (2 : ℂ) ^ (J.card * sΔ) *
-                (∏ b ∈ J, (CantorDyadicGroup.rademacher k (ξ b) : ℂ)) * QJ J k)) =
-          Q k + ∑ J ∈ Finset.univ.erase (∅ : Finset ι₂),
+                (∏ b ∈ J, (CantorDyadicGroup.rademacher (k i) (ξ b) : ℂ)) * QJ J i)) =
+          Q i + ∑ J ∈ Finset.univ.erase (∅ : Finset ι₂),
             (2 : ℂ) ^ (J.card * sΔ) *
-              (∏ b ∈ J, (CantorDyadicGroup.rademacher k (ξ b) : ℂ)) * QJ J k := by
-        calc _ = (C₀⁻¹ * C₀) * ((∏ a : ι₁, (CantorDyadicGroup.rademacher k (η k a) : ℂ)) *
-                (∏ a : ι₁, (CantorDyadicGroup.rademacher k (η k a) : ℂ))) *
-                (Q k + ∑ J ∈ Finset.univ.erase (∅ : Finset ι₂),
+              (∏ b ∈ J, (CantorDyadicGroup.rademacher (k i) (ξ b) : ℂ)) * QJ J i := by
+        calc _ = (C₀⁻¹ * C₀) *
+                ((∏ a : ι₁, (CantorDyadicGroup.rademacher (k i) (η i a) : ℂ)) *
+                 (∏ a : ι₁, (CantorDyadicGroup.rademacher (k i) (η i a) : ℂ))) *
+                (Q i + ∑ J ∈ Finset.univ.erase (∅ : Finset ι₂),
                   (2 : ℂ) ^ (J.card * sΔ) *
-                    (∏ b ∈ J, (CantorDyadicGroup.rademacher k (ξ b) : ℂ)) * QJ J k) := by ring
+                    (∏ b ∈ J, (CantorDyadicGroup.rademacher (k i) (ξ b) : ℂ)) * QJ J i) := by
+              ring
           _ = _ := by rw [inv_mul_cancel₀ hC₀_ne, hrad_sq, one_mul, one_mul]
       rw [hsimp] at hmul; exact eq_sub_of_add_eq hmul.symm
     have hT_part : Tendsto
-        (fun k ↦ C₀⁻¹ * (∏ a : ι₁, (CantorDyadicGroup.rademacher k (η k a) : ℂ)) * T k)
+        (fun i ↦ C₀⁻¹ * (∏ a : ι₁, (CantorDyadicGroup.rademacher (k i) (η i a) : ℂ)) * T i)
         atTop (𝓝 0) := by
       rw [tendsto_zero_iff_norm_tendsto_zero]
-      have hnorm : (fun k ↦ ‖C₀⁻¹ * (∏ a : ι₁, (CantorDyadicGroup.rademacher k (η k a) : ℂ)) *
-          T k‖) = fun k ↦ ‖C₀⁻¹‖ * ‖T k‖ := funext fun k ↦ by
+      have hnorm :
+          (fun i ↦ ‖C₀⁻¹ * (∏ a : ι₁, (CantorDyadicGroup.rademacher (k i) (η i a) : ℂ)) *
+            T i‖) = fun i ↦ ‖C₀⁻¹‖ * ‖T i‖ := funext fun i ↦ by
         rw [norm_mul, norm_mul, norm_prod, Finset.prod_eq_one fun a _ ↦ by
           rw [Complex.norm_real, Real.norm_eq_abs, CantorDyadicGroup.abs_rademacher], mul_one]
       rw [hnorm]
       simpa using (tendsto_const_nhds.mul (tendsto_zero_iff_norm_tendsto_zero.mp hT_zero))
     have hJ_part : Tendsto
-        (fun k ↦ ∑ J ∈ Finset.univ.erase (∅ : Finset ι₂),
+        (fun i ↦ ∑ J ∈ Finset.univ.erase (∅ : Finset ι₂),
           (2 : ℂ) ^ (J.card * sΔ) *
-            (∏ b ∈ J, (CantorDyadicGroup.rademacher k (ξ b) : ℂ)) * QJ J k)
+            (∏ b ∈ J, (CantorDyadicGroup.rademacher (k i) (ξ b) : ℂ)) * QJ J i)
         atTop (𝓝 0) := by
       rw [show (0 : ℂ) = ∑ _J ∈ Finset.univ.erase (∅ : Finset ι₂), (0 : ℂ) from by simp]
       refine tendsto_finsetSum _ fun J hJ ↦ ?_
       rw [tendsto_zero_iff_norm_tendsto_zero]
-      have hnorm : (fun k ↦ ‖(2 : ℂ) ^ (J.card * sΔ) *
-          (∏ b ∈ J, (CantorDyadicGroup.rademacher k (ξ b) : ℂ)) * QJ J k‖) =
-          fun k ↦ (2 : ℝ) ^ (J.card * sΔ) * ‖QJ J k‖ := funext fun k ↦ by
+      have hnorm : (fun i ↦ ‖(2 : ℂ) ^ (J.card * sΔ) *
+          (∏ b ∈ J, (CantorDyadicGroup.rademacher (k i) (ξ b) : ℂ)) * QJ J i‖) =
+          fun i ↦ (2 : ℝ) ^ (J.card * sΔ) * ‖QJ J i‖ := funext fun i ↦ by
         rw [norm_mul, norm_mul, norm_pow, norm_prod, Finset.prod_eq_one fun b _ ↦ by
           rw [Complex.norm_real, Real.norm_eq_abs, CantorDyadicGroup.abs_rademacher], mul_one]
         norm_num
       rw [hnorm]
       simpa using (tendsto_const_nhds.mul (tendsto_zero_iff_norm_tendsto_zero.mp (hQJ_zero J hJ)))
-    simpa using (hT_part.sub hJ_part).congr' (hQ_eventually.mono fun k hk ↦ hk.symm)
+    simpa using (hT_part.sub hJ_part).congr' (hQ_eventually.mono fun i hi ↦ hi.symm)
 
-/-- `Fintype`-generalized nonlocal chessboard continuity along coordinate slices (`th-2-1`). -/
-theorem th_2_1_fintype {d : ℕ} {ι₁ ι₂ : Type*} [Fintype ι₁] [Fintype ι₂]
+/-- `Fintype`-generalized subsequence version of nonlocal chessboard continuity along coordinate
+slices (Remark 4 of `th-2-1`). -/
+theorem th_2_1_fintype_subseq {d : ℕ} {ι₁ ι₂ : Type*} [Fintype ι₁] [Fintype ι₂]
     [DecidableEq ι₂] [Nonempty ι₁]
     (e : Fin d ≃ ι₁ ⊕ ι₂) (c : WalshSeries d)
     {A : Set (DyadicVec d)} (hA_meas : MeasurableSet A)
+    (k : ℕ → ℕ) (hk : Tendsto k atTop atTop)
     (hconv : ∀ g ∈ A, ∃ L : ℂ,
-      Tendsto (fun k : ℕ ↦ cubicPartialSum c (2 ^ k) g) atTop (𝓝 L) ∧
-      ∀ s : ℕ, Tendsto (fun k : ℕ ↦ cubicPartialSum c (2 ^ k + 2 ^ s) g) atTop (𝓝 L))
+      Tendsto (fun i : ℕ ↦ cubicPartialSum c (2 ^ k i) g) atTop (𝓝 L) ∧
+      ∀ s : ℕ, Tendsto (fun i : ℕ ↦ cubicPartialSum c (2 ^ k i + 2 ^ s) g) atTop (𝓝 L))
     (sΔ : ℕ) (mΔ : ι₁ → Fin (2 ^ sΔ)) (ξ : ι₂ → CantorDyadicGroup)
     (hslice : ∀ J : Finset ι₂,
       0 < Measure.pi (fun _ : ι₁ ⊕ J ↦ CantorDyadicGroup.haar)
@@ -840,11 +850,12 @@ theorem th_2_1_fintype {d : ℕ} {ι₁ ι₂ : Type*} [Fintype ι₁] [Fintype 
           (∀ b : J, y (.inr b) ∈ CantorDyadicGroup.dyadicCoset sΔ (ξ b.1)) ∧
           combine e (fun a ↦ y (.inl a))
             (fun b ↦ if hb : b ∈ J then y (.inr ⟨b, hb⟩) else ξ b) ∈ A}) :
-    Tendsto (fun k : ℕ ↦
-      (2 : ℂ) ^ (Fintype.card ι₂ * k) *
-        quasimeasureStepIntegral (generatedQuasimeasure c) (max sΔ (k + 1))
-          ((splitCubeBox e sΔ mΔ k ξ).indicator
-            (fun g ↦ ∏ a : ι₁, (CantorDyadicGroup.rademacher k (g (e.symm (.inl a))) : ℂ))))
+    Tendsto (fun i : ℕ ↦
+      (2 : ℂ) ^ (Fintype.card ι₂ * k i) *
+        quasimeasureStepIntegral (generatedQuasimeasure c) (max sΔ (k i + 1))
+          ((splitCubeBox e sΔ mΔ (k i) ξ).indicator
+            (fun g ↦ ∏ a : ι₁,
+              (CantorDyadicGroup.rademacher (k i) (g (e.symm (.inl a))) : ℂ))))
       atTop (𝓝 0) := by
   classical
   let p₁ : ι₁ ≃ Fin (Fintype.card ι₁) := Fintype.equivFin ι₁
@@ -854,8 +865,8 @@ theorem th_2_1_fintype {d : ℕ} {ι₁ ι₂ : Type*} [Fintype ι₁] [Fintype 
     e.trans (Equiv.sumCongr p₁ p₂)
   let mΔ₀ : Fin (Fintype.card ι₁) → Fin (2 ^ sΔ) := mΔ ∘ p₁.symm
   let ξ₀ : Fin (Fintype.card ι₂) → CantorDyadicGroup := ξ ∘ p₂.symm
-  have hgoal := th_2_1_fintype_type0 (Fintype.card ι₂) (Fintype.card_fin _) e₀ c hA_meas hconv
-      sΔ mΔ₀ ξ₀ fun J₀ ↦ by
+  have hgoal := th_2_1_fintype_type0 (Fintype.card ι₂) (Fintype.card_fin _) e₀ c hA_meas k hk
+      hconv sΔ mΔ₀ ξ₀ fun J₀ ↦ by
     let J : Finset ι₂ := J₀.map p₂.symm.toEmbedding
     let p : ι₁ ⊕ ↥J ≃ Fin (Fintype.card ι₁) ⊕ ↥J₀ :=
       { toFun := fun z ↦ match z with
@@ -886,16 +897,17 @@ theorem th_2_1_fintype {d : ℕ} {ι₁ ι₂ : Type*} [Fintype ι₁] [Fintype 
         obtain ⟨b₀, hb₀', rfl⟩ := Finset.mem_map.mp hb
         simpa [ξ₀, p] using hb₀ ⟨b₀, hb₀'⟩
   have heq :
-      (fun k : ℕ ↦ (2 : ℂ) ^ (Fintype.card (Fin (Fintype.card ι₂)) * k) *
-        quasimeasureStepIntegral (generatedQuasimeasure c) (max sΔ (k + 1))
-          ((splitCubeBox e₀ sΔ mΔ₀ k ξ₀).indicator (fun g ↦ ∏ a₀ : Fin (Fintype.card ι₁),
-            (CantorDyadicGroup.rademacher k (g (e₀.symm (.inl a₀))) : ℂ)))) =
-      (fun k : ℕ ↦ (2 : ℂ) ^ (Fintype.card ι₂ * k) *
-        quasimeasureStepIntegral (generatedQuasimeasure c) (max sΔ (k + 1))
-          ((splitCubeBox e sΔ mΔ k ξ).indicator
-            (fun g ↦ ∏ a : ι₁, (CantorDyadicGroup.rademacher k (g (e.symm (.inl a))) : ℂ)))) := by
-    funext k
-    have hbox : splitCubeBox e₀ sΔ mΔ₀ k ξ₀ = splitCubeBox e sΔ mΔ k ξ := by
+      (fun i : ℕ ↦ (2 : ℂ) ^ (Fintype.card (Fin (Fintype.card ι₂)) * k i) *
+        quasimeasureStepIntegral (generatedQuasimeasure c) (max sΔ (k i + 1))
+          ((splitCubeBox e₀ sΔ mΔ₀ (k i) ξ₀).indicator (fun g ↦ ∏ a₀ : Fin (Fintype.card ι₁),
+            (CantorDyadicGroup.rademacher (k i) (g (e₀.symm (.inl a₀))) : ℂ)))) =
+      (fun i : ℕ ↦ (2 : ℂ) ^ (Fintype.card ι₂ * k i) *
+        quasimeasureStepIntegral (generatedQuasimeasure c) (max sΔ (k i + 1))
+          ((splitCubeBox e sΔ mΔ (k i) ξ).indicator
+            (fun g ↦ ∏ a : ι₁,
+              (CantorDyadicGroup.rademacher (k i) (g (e.symm (.inl a))) : ℂ)))) := by
+    funext i
+    have hbox : splitCubeBox e₀ sΔ mΔ₀ (k i) ξ₀ = splitCubeBox e sΔ mΔ (k i) ξ := by
       ext g; simp only [mem_splitCubeBox]
       exact and_congr
         ⟨fun h a ↦ by simpa [e₀, mΔ₀] using h (p₁ a),
@@ -904,11 +916,35 @@ theorem th_2_1_fintype {d : ℕ} {ι₁ ι₂ : Type*} [Fintype ι₁] [Fintype 
          fun h b₀ ↦ by simpa [e₀, ξ₀] using h (p₂.symm b₀)⟩
     have hprod : ∀ g : DyadicVec d,
         (∏ a₀ : Fin (Fintype.card ι₁),
-          (CantorDyadicGroup.rademacher k (g (e₀.symm (.inl a₀))) : ℂ)) =
-        ∏ a : ι₁, (CantorDyadicGroup.rademacher k (g (e.symm (.inl a))) : ℂ) := fun g ↦
+          (CantorDyadicGroup.rademacher (k i) (g (e₀.symm (.inl a₀))) : ℂ)) =
+        ∏ a : ι₁, (CantorDyadicGroup.rademacher (k i) (g (e.symm (.inl a))) : ℂ) := fun g ↦
       Fintype.prod_equiv p₁.symm _ _ fun a₀ ↦ by simp [e₀]
     simp_rw [hbox, hprod, Fintype.card_fin]
   exact heq ▸ hgoal
+
+/-- `Fintype`-generalized nonlocal chessboard continuity along coordinate slices (`th-2-1`). -/
+theorem th_2_1_fintype {d : ℕ} {ι₁ ι₂ : Type*} [Fintype ι₁] [Fintype ι₂]
+    [DecidableEq ι₂] [Nonempty ι₁]
+    (e : Fin d ≃ ι₁ ⊕ ι₂) (c : WalshSeries d)
+    {A : Set (DyadicVec d)} (hA_meas : MeasurableSet A)
+    (hconv : ∀ g ∈ A, ∃ L : ℂ,
+      Tendsto (fun k : ℕ ↦ cubicPartialSum c (2 ^ k) g) atTop (𝓝 L) ∧
+      ∀ s : ℕ, Tendsto (fun k : ℕ ↦ cubicPartialSum c (2 ^ k + 2 ^ s) g) atTop (𝓝 L))
+    (sΔ : ℕ) (mΔ : ι₁ → Fin (2 ^ sΔ)) (ξ : ι₂ → CantorDyadicGroup)
+    (hslice : ∀ J : Finset ι₂,
+      0 < Measure.pi (fun _ : ι₁ ⊕ J ↦ CantorDyadicGroup.haar)
+        {y : ι₁ ⊕ J → CantorDyadicGroup |
+          (∀ a : ι₁, y (.inl a) ∈ CantorDyadicGroup.dyadicEnumCoset sΔ (mΔ a)) ∧
+          (∀ b : J, y (.inr b) ∈ CantorDyadicGroup.dyadicCoset sΔ (ξ b.1)) ∧
+          combine e (fun a ↦ y (.inl a))
+            (fun b ↦ if hb : b ∈ J then y (.inr ⟨b, hb⟩) else ξ b) ∈ A}) :
+    Tendsto (fun k : ℕ ↦
+      (2 : ℂ) ^ (Fintype.card ι₂ * k) *
+        quasimeasureStepIntegral (generatedQuasimeasure c) (max sΔ (k + 1))
+          ((splitCubeBox e sΔ mΔ k ξ).indicator
+            (fun g ↦ ∏ a : ι₁, (CantorDyadicGroup.rademacher k (g (e.symm (.inl a))) : ℂ))))
+      atTop (𝓝 0) :=
+  th_2_1_fintype_subseq e c hA_meas id tendsto_id hconv sΔ mΔ ξ hslice
 
 /-- Nonlocal chessboard continuity of `generatedQuasimeasure c` along slices of a Borel set `A`
 on which the `2^k + 2^s` and `2^k` cubic partial sums converge to the same limit (`th-2-1`). -/
@@ -936,13 +972,16 @@ theorem th_2_1 {d m : ℕ} (hm : m < d) (e : Fin d ≃ Fin (d - m) ⊕ Fin m)
   have : Nonempty (Fin (d - m)) := ⟨⟨0, Nat.sub_pos_of_lt hm⟩⟩
   simpa only [Fintype.card_fin] using th_2_1_fintype e c hA_meas hconv sΔ mΔ ξ hslice
 
-/-- Subsequence variant of `th_2_1` for any `k : ℕ → ℕ` with `Tendsto k atTop atTop`. -/
+/-- Remark 4 (`Kazakova.tex:808–812`): subsequence variant of `th_2_1` for any `k : ℕ → ℕ` with
+`Tendsto k atTop atTop`, assuming convergence along the subsequence `k i` in both the hypothesis
+and conclusion. -/
 theorem th_2_1_subseq {d m : ℕ} (hm : m < d) (e : Fin d ≃ Fin (d - m) ⊕ Fin m)
     (c : WalshSeries d) {A : Set (DyadicVec d)} (hA_meas : MeasurableSet A)
     (hA_pos : 0 < dyadicVecHaar d A)
+    (k : ℕ → ℕ) (hk : Tendsto k atTop atTop)
     (hconv : ∀ g ∈ A, ∃ L : ℂ,
-      Tendsto (fun k : ℕ ↦ cubicPartialSum c (2 ^ k) g) atTop (𝓝 L) ∧
-      ∀ s : ℕ, Tendsto (fun k : ℕ ↦ cubicPartialSum c (2 ^ k + 2 ^ s) g) atTop (𝓝 L))
+      Tendsto (fun i : ℕ ↦ cubicPartialSum c (2 ^ k i) g) atTop (𝓝 L) ∧
+      ∀ s : ℕ, Tendsto (fun i : ℕ ↦ cubicPartialSum c (2 ^ k i + 2 ^ s) g) atTop (𝓝 L))
     (sΔ : ℕ) (mΔ : Fin (d - m) → Fin (2 ^ sΔ)) (ξ : Fin m → CantorDyadicGroup)
     (hslice : ∀ J : Finset (Fin m),
       0 < Measure.pi (fun _ : Fin (d - m) ⊕ J ↦ CantorDyadicGroup.haar)
@@ -950,16 +989,18 @@ theorem th_2_1_subseq {d m : ℕ} (hm : m < d) (e : Fin d ≃ Fin (d - m) ⊕ Fi
           (∀ a : Fin (d - m), y (.inl a) ∈ CantorDyadicGroup.dyadicEnumCoset sΔ (mΔ a)) ∧
           (∀ b : J, y (.inr b) ∈ CantorDyadicGroup.dyadicCoset sΔ (ξ b.1)) ∧
           combine e (fun a ↦ y (.inl a))
-            (fun b ↦ if hb : b ∈ J then y (.inr ⟨b, hb⟩) else ξ b) ∈ A})
-    (k : ℕ → ℕ) (hk : Tendsto k atTop atTop) :
+            (fun b ↦ if hb : b ∈ J then y (.inr ⟨b, hb⟩) else ξ b) ∈ A}) :
     Tendsto (fun i : ℕ ↦
       (2 : ℂ) ^ (m * k i) *
         quasimeasureStepIntegral (generatedQuasimeasure c) (max sΔ (k i + 1))
           ((splitCubeBox e sΔ mΔ (k i) ξ).indicator
             (fun g ↦ ∏ a : Fin (d - m),
               (CantorDyadicGroup.rademacher (k i) (g (e.symm (.inl a))) : ℂ))))
-      atTop (𝓝 0) :=
-  (th_2_1 hm e c hA_meas hA_pos hconv sΔ mΔ ξ hslice).comp hk
+      atTop (𝓝 0) := by
+  let _ := hA_pos
+  have : Nonempty (Fin (d - m)) := ⟨⟨0, Nat.sub_pos_of_lt hm⟩⟩
+  simpa only [Fintype.card_fin] using
+    th_2_1_fintype_subseq e c hA_meas k hk hconv sΔ mΔ ξ hslice
 
 /-! ### Plane closedness and slice-positivity (`exmpl`) -/
 

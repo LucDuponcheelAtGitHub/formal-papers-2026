@@ -58,7 +58,7 @@ repairs for Example 1, Example 3, Lemma 7, and Lemma 8. Examples 4–6 of Sectio
   `exists_isAsymptoticallyRegular_not_convergent`).
 -/
 
-@[expose] public section
+public section
 
 open Filter Function Set PaperLib
 open scoped Topology
@@ -70,6 +70,7 @@ namespace Papers.arxiv_2603_10556
 section Example1
 
 /-- Piecewise distance on $W = [0, \infty)$ in Example 1 (`sn-article.tex:334-339`). -/
+@[expose]
 noncomputable def ex1Dist (x y : Set.Ici (0 : ℝ)) : ℝ :=
   if x = y then 0
   else if x.1 ≠ 0 ∧ y.1 ≠ 0 then (x.1 + y.1) / (1 + x.1 + y.1)
@@ -188,6 +189,7 @@ section Example2
 
 /-- Sequence $\xi_{n+1} = \sum_{k=1}^{n+1} k^3 = \left(\frac{(n+1)(n+2)}{2}\right)^2$ in
 Example 2 (`sn-article.tex:406`). -/
+@[expose]
 noncomputable def ex2Seq (n : ℕ) : ℝ :=
   (((n : ℝ) + 1) * ((n : ℝ) + 2) / 2) ^ 2
 
@@ -221,6 +223,7 @@ private lemma ex2Seq_succ_sub (n : ℕ) : ex2Seq (n + 1) - ex2Seq n = ((n : ℝ)
 noncomputable abbrev Ex2Carrier := Set.range ex2Seq
 
 /-- The $n$-th sequence element as a point of `Ex2Carrier`. -/
+@[expose]
 noncomputable def ex2Elem (n : ℕ) : Ex2Carrier := ⟨ex2Seq n, ⟨n, rfl⟩⟩
 
 private lemma ex2Elem_injective : Injective ex2Elem := by
@@ -234,10 +237,12 @@ private lemma choose_ex2Elem (n : ℕ) : (ex2Elem n).2.choose = n :=
   ex2Elem_injective (ex2Elem_choose (ex2Elem n))
 
 /-- Constant auxiliary function $S(\xi, \zeta) = 1$ in Example 2 (`sn-article.tex:417`). -/
+@[expose]
 noncomputable def ex2S (_ _ : Ex2Carrier) : Ex2Carrier := ex2Elem 0
 
 /-- Backward shift $\Upsilon(\xi_1) = \xi_1$, $\Upsilon(\xi_{n+1}) = \xi_n$ in Example 2
 (`sn-article.tex:420-421`). -/
+@[expose]
 noncomputable def ex2T (x : Ex2Carrier) : Ex2Carrier :=
   ex2Elem (x.2.choose - 1)
 
@@ -352,6 +357,7 @@ abbrev Ex3Carrier := Set.Icc (0 : ℝ) 1
 
 /-- Piecewise distance $\eth$ on $[0, 1]$ in Example 3 (`sn-article.tex:641-647`), symmetrized
 off the diagonal. -/
+@[expose]
 noncomputable def ex3Dist (x y : Ex3Carrier) : ℝ :=
   if x = y then 0
   else if x.1 = 0 then y.1
@@ -408,17 +414,20 @@ private lemma ex3Dist_open {x y : Ex3Carrier} (hxy : x ≠ y)
 
 /-- Self-map $\Upsilon(\xi) = \xi / 4$ on $[0, 1)$, $\Upsilon(1) = 1 / 8$ in Example 3
 (`sn-article.tex:653-655`). -/
+@[expose]
 noncomputable def ex3T (x : Ex3Carrier) : Ex3Carrier :=
   if x.1 < 1 then ⟨x.1 / 4, by linarith [x.2.1], by linarith [x.2.2]⟩
   else ⟨1 / 8, by norm_num, by norm_num⟩
 
 /-- Midpoint auxiliary function $S(\xi, \zeta) = (\xi + \zeta) / 2$ in Example 3
 (`sn-article.tex:659`). -/
+@[expose]
 noncomputable def ex3S (x y : Ex3Carrier) : Ex3Carrier :=
   ⟨(x.1 + y.1) / 2, by linarith [x.2.1, y.2.1], by linarith [x.2.2, y.2.2]⟩
 
 /-- Contraction margin $\omega_0 = \frac{4\sqrt{2}}{\sqrt{5}} - 1$ in Example 3
 (`sn-article.tex:782`). -/
+@[expose]
 noncomputable def ex3Omega : ℝ := 4 * Real.sqrt 2 / Real.sqrt 5 - 1
 
 /-- Positivity of $\omega_0 = \frac{4\sqrt{2}}{\sqrt{5}} - 1$. -/
@@ -846,7 +855,7 @@ theorem ex3_iterate_tendsto_zero (u : Ex3Carrier) :
 
 end Example3
 
-/-! ### Errata Counterexamples for Lemmas `\ref{asym lemma}` and `\ref{convergent lemma}` -/
+/-! ### Errata Counterexamples for Lemmas 7 and 8 -/
 
 section ErrataCounterexamples
 
@@ -1115,7 +1124,7 @@ private lemma asym_auxSum_odd {x y : ℕ} (hxy : x ≠ y) (hnot : ¬ (x % 2 = 0 
     asymDist_eq_one_of_ne (by simp only [asymPt]; omega) hy_not]
   norm_num
 
-/-- Erratum counterexample for Lemma `\ref{asym lemma}` (`sn-article.tex:506-546`): there exists
+/-- Erratum counterexample for Lemma 7 (`sn-article.tex:506-546`): there exists
 a non-uniform super-metric space $(\mathbb{N}, d, 1)$ and an $S^F$-contraction $T : \mathbb{N} \to
 \mathbb{N}$ that is not asymptotically regular. -/
 theorem exists_isSFContraction_not_isAsymptoticallyRegular :
@@ -1270,7 +1279,7 @@ private lemma sqrtNatDist_isComplete : SuperMetric.IsComplete sqrtNatDist := by
   dsimp only
   rw [heq, (sqrtNatDist_eq_zero_iff _ _).mpr rfl]
 
-/-- Erratum counterexample for Lemma `\ref{convergent lemma}` (`sn-article.tex:547-595`): there
+/-- Erratum counterexample for Lemma 8 (`sn-article.tex:547-595`): there
 exists a complete super-metric space $(\mathbb{N}, d, 1)$ and an asymptotically regular map
 $T : \mathbb{N} \to \mathbb{N}$ whose Picard orbit diverges. -/
 theorem exists_isAsymptoticallyRegular_not_convergent :

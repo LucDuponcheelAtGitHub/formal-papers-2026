@@ -18,7 +18,7 @@ import Mathlib.Data.Fintype.Card
 /-!
 # The Six-Letter Isoterm Criterion for Test Words $\\mathbf{w}_n$
 
-Formalizes Proposition `\\label{wns}` (`GRY.tex:571-617`) of Zidong Gao, Miaomiao Ren,
+Formalizes Proposition 3.5 (`GRY.tex:571-617`) of Zidong Gao, Miaomiao Ren,
 and Mengya Yue (`arXiv:2601.07116`): if $S$ is a unital ai-semiring with $M_2 \\in \\mathsf{V}(S)$
 and $xyxztz$ is an isoterm for $S$, then every test word $\\mathbf{w}_n$ ($n : \\mathbb{N}+$) is an
 isoterm for $S$.
@@ -29,7 +29,7 @@ isoterm for $S$.
 
 ## Source correspondence
 
-- `GRY.tex` (`arXiv:2601.07116`): Section 3 (`\\label{wns}`,
+- `GRY.tex` (`arXiv:2601.07116`): Section 3 (Proposition 3.5,
   `GRY.tex:571-617`).
 -/
 
@@ -43,7 +43,7 @@ open CategoryTheory (Bundled)
 private lemma xVar_eq (i : ℕ) : xVar i = 2 * i := rfl
 private lemma yVar_eq (i : ℕ) : yVar i = 2 * i + 1 := rfl
 
-/-! ### The Word `xyxztz` and Proposition `\label{wns}` -/
+/-! ### The Word `xyxztz` and Proposition 3.5 -/
 
 section TestWordCriterion
 
@@ -567,7 +567,7 @@ private lemma filter_three_from_two_pairs {l : List ℕ} {y x₁ x₂ : ℕ}
        | simp [hy1, hy2, h12, hy1.symm, hy2.symm, h12.symm] at hm1 hm2 hm12)
   | [] | [_] | [_, _] | [_, _, _] | _ :: _ :: _ :: _ :: _ :: _ => simp at hlen
 
-/-- **Proposition `\label{wns}`**: if `S` is a unital ai-semiring with `M_2 ∈ V(S)` and
+/-- **Proposition 3.5**: if `S` is a unital ai-semiring with `M_2 ∈ V(S)` and
 `xyxztz` is an isoterm for `S`, then every test word `w_n` (`n : ℕ+`) is an isoterm for `S`. -/
 theorem isIsoterm_wWord_of_xyxztz {S : Type} [AddIdempSemiring S] [One S]
     [Std.LawfulIdentity (· * ·) (1 : S)]

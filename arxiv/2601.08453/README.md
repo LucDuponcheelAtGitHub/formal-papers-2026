@@ -1,5 +1,7 @@
 # Beta Distribution and Associated Stirling Numbers of the Second Kind
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of Jakub Gismatullin and Patrick Tardivel, *"Beta distribution and associated Stirling numbers of the second kind"* (`arXiv:2601.08453v1`). All declarations are proved under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`) inside `namespace Papers.arxiv_2601_08453`.
 
 ## Source & Attribution

@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Benedikt Klein, Mario Ohlberger, Thomas
    Schuster, "Adaptive Reduced-Basis Trust-Region Methods for Defect Identification in Elastic
-   Materials", arXiv:2605.19896 (v1), https://arxiv.org/abs/2605.19896. Original paper copyright
+   Materials", arXiv:2605.19896 (v2), https://arxiv.org/abs/2605.19896. Original paper copyright
    (c) 2026 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -19,14 +19,14 @@ import Mathlib.LinearAlgebra.Matrix.NonsingularInverse
 
 /-!
 # Discrete Bochner Inner Products, $\zeta$-Time-Stepping, and FOM Primal Solver
-(`arXiv:2605.19896v1`)
+(`arXiv:2605.19896v2`)
 
 Formalization of the finite-element space-time discretization framework, Gram-matrix inner products,
 trapezoidal and $\zeta$-weighted discrete Bochner inner products (`\eqref{eq:disc_bochner_prods}`),
 generalized $\zeta$-scheme primal evolution (`\eqref{eq:FOM_primal_PDE_system}`), repaired
 block-step equivalence (Remark 3.1 with $\Delta t^2$ forcing scaling), explicit time-stepping
 solver, and discrete energy dissipation from Section 3.1 of *Adaptive Reduced-Basis Trust-Region
-Methods for Defect Identification in Elastic Materials* (`arXiv:2605.19896v1`) under standard Lean
+Methods for Defect Identification in Elastic Materials* (`arXiv:2605.19896v2`) under standard Lean
 axioms.
 
 ## Main declarations
@@ -56,7 +56,7 @@ axioms.
 
 ## Source correspondence
 
-Corresponds to `main.tex` (`arXiv:2605.19896v1`), Section 3.1: `\eqref{eq:disc_bochner_prods}`,
+Corresponds to `main.tex` (`arXiv:2605.19896v2`), Section 3.1: `\eqref{eq:disc_bochner_prods}`,
 `\eqref{eq:FOM_primal_PDE_system}`, and Remark 3.1.
 
 ## Formalization Notes

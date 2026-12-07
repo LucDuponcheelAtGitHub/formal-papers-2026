@@ -21,19 +21,19 @@ import TauCeti.MeasureTheory.Function.Lp.Norm
 
 This module establishes the shared component-equation resolvent estimates derived solely from
 equations (1)–(5) and (7)–(8) of the imaginary-axis resolvent system (`arXiv:2606.12786`,
-Section 2.2 `\eqref{Resolvent equations}` and Section 3.2 `\eqref{Resolvent equations-2}`),
+Section 2.2 `eq. (47)` and Section 3.2 `eq. (187)`),
 which are identical for the memoryless operator $\mathcal{A}_1$ and the viscoelastic operator
 $\mathcal{A}_2$:
 
-1. **Cable slope (`shared_estimate_ux_1`)**: `\label{lemma-ux}` (`1 ≤ |lam|`).
-2. **Temperature (`shared_estimate_theta_1`, `shared_estimate_theta_2`)**: `\label{lemma-theta}`
+1. **Cable slope (`shared_estimate_ux_1`)**: `Lemma 2.10` (`1 ≤ |lam|`).
+2. **Temperature (`shared_estimate_theta_1`, `shared_estimate_theta_2`)**: `Lemma 2.11`
    (valid for all `lam : ℝ`).
 3. **Shear strain (`shared_estimate_varphix_1`, `shared_estimate_varphix_eps_UF`)**:
-   `\label{lemma-varphix}`, repaired with `|lam|⁻¹` for all `lam ≠ 0`, plus the explicit
+   `Lemma 2.12`, repaired with `|lam|⁻¹` for all `lam ≠ 0`, plus the explicit
    `δ`-weighted `NU * NF` remainder form for `1 ≤ |lam|`.
-4. **Relative displacement (`shared_estimate_varphi_sub_u_1`)**: `\label{lemma-varphi-u}`
+4. **Relative displacement (`shared_estimate_varphi_sub_u_1`)**: `Lemma 2.13`
    (valid for all `lam : ℝ`).
-5. **Deck velocity (`shared_estimate_Phi_1`)**: `\label{lemma-Phi}` (valid for all `lam : ℝ`).
+5. **Deck velocity (`shared_estimate_Phi_1`)**: `Lemma 2.14` (valid for all `lam : ℝ`).
 6. **Combined five-estimate engine (`shared_five_resolvent_estimates`)**: simultaneously bounds
    `‖u_x‖²`, `‖θ‖²`, `‖φ_x + ψ‖²`, `‖φ - u‖²`, and `‖Φ‖²` by `ε * NU² + C * NF²` for `1 ≤ |lam|`
    with `C > 0` independent of `lam, U, F`.
@@ -41,11 +41,11 @@ $\mathcal{A}_2$:
 ## Source correspondence
 
 * `Suspension-Bridge-Cattaneo-Heat3.tex` (`arXiv:2606.12786v2`):
-  - `\label{lemma-ux}`–`\label{lemma-Phi}` (L522–741) and `\label{boundedness:ux}` (L1451–1457).
+  - Lemma 2.10–Lemma 2.14 (L522–741) and `Lemma 3.14` (L1451–1457).
 
 ## Formalization notes
 
-* Equation `\eqref{estimate-varphix-1}` in Lemma `\label{lemma-varphix}` (L631) writes `1 / λ`
+* `eq. (69)` in `Lemma 2.12` (L631) writes `1 / λ`
   instead of `1 / |λ|`, which becomes negative for `λ < 0`. `shared_estimate_varphix_1` states
   and proves the sharp repaired estimate with `|lam|⁻¹` for all `lam ≠ 0`.
 -/
@@ -300,7 +300,7 @@ private lemma eq_zero_of_deriv_eq_zero_and_rep_zero {L : ℝ} (hL : 0 < L) (W : 
   exact hftc.symm.trans hint0
 
 /-- Averaged boundary-term estimate for `B = conj(∫₀^L q) * (q(L) + m Φ(L))` used in
-`\label{lemma-theta}`. -/
+`Lemma 2.11`. -/
 private lemma theta_boundary_norm_le (p : BridgeParameters) (lam : ℝ)
     (ΦH1 : H1ZeroMeanGrad p.L) (θH1 ΨH1 : H1ZeroGrad p.L) (qW : H1Interval p.L)
     (f₇ f₈ : L2Interval p.L)
@@ -458,7 +458,7 @@ end CoreHelpers
 
 section SharedCoreEstimates
 
-/-- Shared cable-slope resolvent estimate (`\label{lemma-ux}`, eq. `\eqref{estimate-ux-1}`),
+/-- Shared cable-slope resolvent estimate (`Lemma 2.10`, `eq. (57)`),
 derived purely from resolvent equations (1)–(2) and the cable-dissipation bound for `1 ≤ |lam|`. -/
 theorem shared_estimate_ux_1 (p : BridgeParameters) {K : ℝ} (hK : 0 < K) :
     ∃ C > 0,
@@ -565,7 +565,7 @@ theorem shared_estimate_ux_1 (p : BridgeParameters) {K : ℝ} (hK : 0 < K) :
   exact le_of_mul_le_mul_left (by nlinarith only [h_id, ht1, ht2, ht3, ht4, ht5, ht6, hαC,
     hnn1, hnn2, hc1, p.hβ.le]) p.hα
 
-/-- Shared temperature resolvent estimate (`\label{lemma-theta}`, eq. `\eqref{estimate-thete-1}`),
+/-- Shared temperature resolvent estimate (`Lemma 2.11`, `eq. (62)`),
 derived purely from resolvent equations (7)–(8) and the heat-flux dissipation bound; valid for
 every `lam : ℝ`. -/
 theorem shared_estimate_theta_1 (p : BridgeParameters) {K : ℝ} (hK : 0 < K) :
@@ -757,7 +757,7 @@ theorem shared_estimate_theta_1 (p : BridgeParameters) {K : ℝ} (hK : 0 < K) :
   dsimp only [C]
   nlinarith only [hhalf, hnn_uf, hnn_qΨ, hnn_qΦ, ha1, ha2, ha3]
 
-/-- Shared second temperature estimate (`\label{lemma-theta}`, eq. `\eqref{estimate-theta-2}`):
+/-- Shared second temperature estimate (`Lemma 2.11`, `eq. (63)`):
 for every `ε > 0` there exists `C > 0` (independent of `lam, U, F`) such that
 `‖θ‖² ≤ ε * NU² + C * NF²` for every `lam : ℝ`. -/
 theorem shared_estimate_theta_2 (p : BridgeParameters) {K : ℝ} (hK : 0 < K)
@@ -794,8 +794,8 @@ theorem shared_estimate_theta_2 (p : BridgeParameters) {K : ℝ} (hK : 0 < K)
   have h3 := absorb_diss_prod hCθ.le hε3 (norm_nonneg _) hq_sq hΦ_le
   dsimp only [C]; linarith only [hb, h1, h2, h3]
 
-/-- Shared shear-strain resolvent estimate (`\label{lemma-varphix}`, repaired
-`\eqref{estimate-varphix-1}` with `|lam|⁻¹`), derived purely from resolvent equations (3), (4),
+/-- Shared shear-strain resolvent estimate (`Lemma 2.12`, repaired
+`eq. (69)` with `|lam|⁻¹`), derived purely from resolvent equations (3), (4),
 (5), (7), (8) and the heat-flux dissipation bound for every `lam ≠ 0`. -/
 theorem shared_estimate_varphix_1 (p : BridgeParameters) {K : ℝ} (hK : 0 < K) :
     ∃ C > 0,
@@ -1028,8 +1028,8 @@ theorem shared_estimate_varphix_1 (p : BridgeParameters) {K : ℝ} (hK : 0 < K) 
   dsimp only [C]
   nlinarith only [hhalf, hnn1, hnn2, hnn3, hnn4, hnn5, hc1, hc2, hc3, hc4, hc5]
 
-/-- Shared relative-displacement resolvent estimate (`\label{lemma-varphi-u}`,
-`\eqref{estimate-varphi-u-1}`), derived purely from resolvent equations (1)–(3) and the
+/-- Shared relative-displacement resolvent estimate (`Lemma 2.13`,
+`eq. (76)`), derived purely from resolvent equations (1)–(3) and the
 cable-dissipation bound; valid for every `lam : ℝ`. -/
 theorem shared_estimate_varphi_sub_u_1 (p : BridgeParameters) {K : ℝ} (hK : 0 < K) :
     ∃ C > 0,
@@ -1118,7 +1118,7 @@ theorem shared_estimate_varphi_sub_u_1 (p : BridgeParameters) {K : ℝ} (hK : 0 
     nlinarith only [h_id, ht1, ht2, ht3, ht4, ht5, ht6, hnn_u, hnn1, hnn2, hnn3, hnn4,
       hc1, p.hρ.le, p.hα.le]) (by have := p.hβ; positivity)
 
-/-- Shared deck-velocity resolvent estimate (`\label{lemma-Phi}`, eq. `\eqref{estimate-Phi-1}`),
+/-- Shared deck-velocity resolvent estimate (`Lemma 2.14`, `eq. (79)`),
 derived purely from resolvent equations (3)–(4); valid for every `lam : ℝ`. -/
 theorem shared_estimate_Phi_1 (p : BridgeParameters) {K : ℝ} (hK : 0 < K) :
     ∃ C > 0,
@@ -1263,8 +1263,8 @@ theorem shared_estimate_varphix_eps_UF (p : BridgeParameters) {K : ℝ} (hK : 0 
     dsimp only [C]; nlinarith only [h1, h2, h3]
   linarith only [hbase', hp1, hp2, hp3, hsum_coeff, hC_ge]
 
-/-- Shared five-estimate resolvent engine (`\label{lemma-ux}`–`\label{lemma-Phi}` and
-`\label{boundedness:ux}`): for every `ε > 0` there exists `C > 0` (independent of `lam, U, F`)
+/-- Shared five-estimate resolvent engine (Lemma 2.10–Lemma 2.14 and
+`Lemma 3.14`): for every `ε > 0` there exists `C > 0` (independent of `lam, U, F`)
 simultaneously bounding `‖u_x‖²`, `‖θ‖²`, `‖φ_x + ψ‖²`, `‖φ - u‖²`, and `‖Φ‖²` by
 `ε * NU² + C * NF²` whenever `1 ≤ |lam|`. -/
 theorem shared_five_resolvent_estimates (p : BridgeParameters) {K : ℝ} (hK : 0 < K)

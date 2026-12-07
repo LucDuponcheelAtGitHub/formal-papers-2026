@@ -49,28 +49,26 @@ singular $\lambda_k = 0$ blocks under standard Lean axioms.
 
 ## Source correspondence
 
-* `\label{eqn_secSpctrAnalKroneckr_2by2SclrBlck_ExplDiagonaliztn}`: `scalarWaveBlockTwo`,
+* Eq. (13): `scalarWaveBlockTwo`,
   `scalarDiagTwo`, `modeTransformTwo_mul_scalarWaveBlockTwo_mul_inv`,
   `scalarWaveBlockTwo_eq_inv_mul_scalarDiagTwo_mul`.
-* `\label{eqn_secAnal_BlckDiagOf_tildeZlambdak}`: `stageModeTransform`, `redBlackEquiv`,
+* Eq. (14): `stageModeTransform`, `redBlackEquiv`,
   `redBlackPermMatrix`, `modePlusMinusMatrix`, `tildeZBlock_conj_eq_fromBlocks`,
   `tildeZBlock_eq_mul_fromBlocks_mul`, `exists_tildeZBlock_printed_orientation_ne`.
-* `\label{eqn_secAnal_ZinvZ_BlockDiagonalized_w_2by2DiagBlcks}`,
-  `\label{eqn_secAnal_ParamEigPrblmFor_Xtheta}`: `globalBlockEquiv`, `localModeSimilarity`,
+* Eq. (15), Eq. (16): `globalBlockEquiv`, `localModeSimilarity`,
   `globalSimilarityMatrix`, `isUnit_globalSimilarityMatrix`, `kroneckerWaveBlock_inv_mul_eq_conj`,
   `isUnit_irkPreconditioner_iff`, `irkPreconditioner_inv_mul_irkStageMatrix_eq_conj`.
-* `\label{eqn_secAnal_CalcOfDiagonalizabilityForLambdaeq0_Atild_m_A}`,
-  `\label{eqn_secCondOfEigBasis_PinvT_eq_BlckDiag}`: `singularModeBlock`, `modePrecondBlock`,
+* Eq. (17), Eq. (21): `singularModeBlock`, `modePrecondBlock`,
   `redBlackPermMatrix_transpose_mul_tildeZBlock_zero`, `fromBlocks_precond_inv_mul_stage`,
   `irkPreconditioner_inv_mul_irkStageMatrix_mixed_eq_conj`.
 
 ## Formalization Notes
 
-* In `\label{eqn_secAnal_BlckDiagOf_tildeZlambdak}` (`arXiv:2609.34620v1`, Section 2, lines 298 and
-  310, and $\mathcal{F}$ on line 333), the conjugation writes
+* In the unnumbered display (line 298), Eq. (14) (line 310), and $\mathcal{F}$ (line 333) of
+  Section 2 (`arXiv:2609.34620v1`), the conjugation writes
   $\tilde{F}_{\lambda_k}^{-1} \tilde{Z}_{\lambda_k} \tilde{F}_{\lambda_k}$ and
   $(\tilde{F}_{\lambda_k} \tilde{\Pi})^{-1} \tilde{Z}_{\lambda_k} \tilde{F}_{\lambda_k}
-  \tilde{\Pi}$; consistent with `\label{eqn_secSpctrAnalKroneckr_2by2SclrBlck_ExplDiagonaliztn}`,
+  \tilde{\Pi}$; consistent with Eq. (13),
   the block-diagonalizing conjugation is
   $\tilde{\Pi}^\top (\tilde{F}_{\lambda_k} \tilde{Z}_{\lambda_k} \tilde{F}_{\lambda_k}^{-1})
   \tilde{\Pi} = \mathrm{diag}(Z_{\lambda_k,+}, Z_{\lambda_k,-})$, i.e. similarity by

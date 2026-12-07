@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Daniel Schadt, Christoph Coijanovic,
-   Thorsten Strufe, "FoSAM: Forward Secret Messaging in Ad-Hoc Networks", arXiv:2603.12871,
+   Thorsten Strufe, "FoSAM: Forward Secret Messaging in Ad-Hoc Networks", arXiv:2603.12871v1,
    https://arxiv.org/abs/2603.12871. Original paper copyright (c) 2026 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -10,50 +10,36 @@ module
    authors is implied. See README.md.
 -/
 
-public import Papers.arxiv_2603_12871.FSAnon
+public import Papers.arxiv_2603_12871.RMLHybrid
 import CslibFrontier.Computability.Machines.Turing.MultiTape.Complexity.PolyTime.BitString
 import CslibFrontier.Computability.Machines.Turing.MultiTape.Complexity.PolyTime.List
+import CslibFrontier.Computability.Machines.Turing.MultiTape.Complexity.PolyTime.Nat
 import CslibFrontier.Computability.Machines.Turing.MultiTape.Complexity.PolyTime.Nat.Binary
+import CslibFrontier.Computability.Machines.Turing.MultiTape.Complexity.PolyTime.Option
 import CslibFrontier.Computability.Machines.Turing.MultiTape.Complexity.PolyTime.Plain
 import CslibFrontier.Computability.Probabilistic.Oracle.Composition
 import CslibFrontier.Languages.Probabilistic.Norm
 import CslibFrontier.Languages.Probabilistic.Oracle.Norm
 import CslibFrontier.Probability.PMF.Bind
-import CslibFrontier.Tactic.PMFSwap
 import CslibFrontier.Tactic.PPT
+import CslibFrontier.Tactic.PolyTime
 
 /-!
 # Receiver-Message Unlinkability (`RM\bar{L}`) in Kuhn's Privacy Game
 
-This module formalizes the bridge between FoSAM's asymmetric ratchet (`FS-ANON` / `PR-HID-CPA`
-HIBE) and **Kuhn's Privacy Game for Receiver-Message Unlinkability (`RM\bar{L}`)** from
-Section 4.3 (`main.tex:322–348`), Section 5.3 (`main.tex:589–598`), and Section 6.2
-(`main.tex:696–707`) of *FoSAM: Forward Secret Messaging in Ad-Hoc Networks* (`arXiv:2603.12871`).
+This module completes the Section 6.2 `RM\bar{L}` unlinkability proof built on
+`Papers.arxiv_2603_12871.RMLHybrid`:
 
-In FoSAM's broadcast/flooding model with implicit addressing (`main.tex:380–383, 700`), there is
-no routing metadata or explicit destination address on flooded payloads: a global active
-adversary observing a conversation scenario in epoch `tChal` together with all users' public
-keys and post-epoch corrupted secret keys at `tBreak > tChal` sees `(pks, sk's, floodedMsgs)`,
-where each flooded entry records `(sender, epoch, FS.Encrypt(tChal, pk_recipient, payload))`.
-
-## Main definitions
-
-* `Papers.arxiv_2603_12871.FloodObservation`: network observation `(pks, sk's, floodedMsgs)`
-  and its canonical bitstring encoding `encFloodObservation`.
-* `Papers.arxiv_2603_12871.rmlValidAt`: `rmlValid` specialized to a network of `U` users,
-  epoch `tChal`, and scenario length at most `q`.
-* `Papers.arxiv_2603_12871.fosamFloodProto`: FoSAM's implicit-addressing flooding protocol.
-* `Papers.arxiv_2603_12871.fosamFloodProtoIdeal`: ideal protocol replacing every HIBE
-  encapsulation with `H.sampleKC`.
-
-## Main results
-
-* `Papers.arxiv_2603_12871.eval_fosamFloodProtoIdeal_eq_of_rmlValid`: under `rmlValid`, the
-  ideal protocol produces the exact same observation distribution on `r₀` and `r₁`.
+* `Papers.arxiv_2603_12871.computableInPolyTime_rmlValid` and
+  `Papers.arxiv_2603_12871.computableInPolyTime_rmlValidAt`: polynomial-time computability of the
+  `RM\bar{L}` scenario-pair admissibility predicates.
+* `Papers.arxiv_2603_12871.isPPT_rmlHybridToPRHIDAdv`: uniform strict oracle-PPT certificate for
+  `rmlHybridToPRHIDAdv`.
 * `Papers.arxiv_2603_12871.fosamFloodProto_satisfies_rml`: **Forward-secret `RM\bar{L}`
   privacy** — given a `PR-HID-CPA` secure, delegation-invariant, PPT HIBE `H` and a PPT
-  symmetric cipher `E`, FoSAM's flooding protocol fulfills Kuhn's `RM\bar{L}` privacy game for
-  every `tChal < tBreak ≤ totalEpochs D`, user count `U`, and scenario length bound `q`.
+  symmetric cipher `E`, FoSAM's flooding protocol fulfills Kuhn's `RM\bar{L}` privacy game
+  (`SatisfiesPrivacyNotion`) for `rmlValidAt U tChal q` for every `tChal < tBreak ≤ totalEpochs D`,
+  user count `U`, and scenario length bound `q`.
 -/
 
 public section
@@ -63,808 +49,883 @@ namespace Papers.arxiv_2603_12871
 open Cslib Cslib.Crypto Cslib.Probability Turing.MultiTapeTM
 open scoped NNReal
 
-/-! ### Flooded Network Observation and `RM\bar{L}` Validity -/
+/-! ### Polynomial-Time Validity Predicates -/
 
-/-- A single flooded message observed by a global eavesdropper under implicit addressing
-(`main.tex:380–383, 593–598, 700`): sender, epoch, and encrypted payload (no recipient). -/
-abbrev FloodedPacket : Type := (ℕ × ℕ) × List Bool
+/-- Scenario-pair validity `rmlValid` is computable in polynomial time. -/
+theorem computableInPolyTime_rmlValid :
+    ComputableInPolyTime (fun p : Scenario × Scenario => rmlValid p.1 p.2)
+      (encPair encScenario encScenario) encBool := by
+  let e := encPair encScenario encScenario
+  let hr0 : ComputableInPolyTime (fun p : Scenario × Scenario => p.1) e encScenario :=
+    ComputableInPolyTime.id'.fst'
+  let hr1 : ComputableInPolyTime (fun p : Scenario × Scenario => p.2) e encScenario :=
+    ComputableInPolyTime.id'.snd'
+  have hne0 := ComputableInPolyTime.ite
+    ((ComputableInPolyTime.listIsEmpty' encConversationMessage).comp hr0)
+    (ComputableInPolyTime.const (encOut := encBool) false) (ComputableInPolyTime.const true)
+  have hne1 := ComputableInPolyTime.ite
+    ((ComputableInPolyTime.listIsEmpty' encConversationMessage).comp hr1)
+    (ComputableInPolyTime.const (encOut := encBool) false) (ComputableInPolyTime.const true)
+  have hlenEq := ComputableInPolyTime.unary_beq
+    ((ComputableInPolyTime.length_list encConversationMessage).comp hr0)
+    ((ComputableInPolyTime.length_list encConversationMessage).comp hr1)
+  have hzipList := (ComputableInPolyTime.zip encConversationMessage encConversationMessage).comp
+    (hr0.prod hr1)
+  let ez := encPair encBool (encPair encConversationMessage encConversationMessage)
+  let hq21 : ComputableInPolyTime
+      (fun q : Bool × (ConversationMessage × ConversationMessage) => q.2.1) ez
+      encConversationMessage := ComputableInPolyTime.id'.snd'.fst'
+  let hq22 : ComputableInPolyTime
+      (fun q : Bool × (ConversationMessage × ConversationMessage) => q.2.2) ez
+      encConversationMessage := ComputableInPolyTime.id'.snd'.snd'
+  have hzipTest : ComputableInPolyTime
+      (fun q : Bool × (ConversationMessage × ConversationMessage) =>
+        (q.2.1.sender == q.2.2.sender) && (q.2.1.epoch == q.2.2.epoch) &&
+        (q.2.1.payload == q.2.2.payload)) ez encBool :=
+    ComputableInPolyTime.bool_and'
+      (ComputableInPolyTime.bool_and'
+        (ComputableInPolyTime.beq
+          (computableInPolyTime_conversationMessage_sender.comp hq21)
+          (computableInPolyTime_conversationMessage_sender.comp hq22))
+        (ComputableInPolyTime.beq
+          (computableInPolyTime_conversationMessage_epoch.comp hq21)
+          (computableInPolyTime_conversationMessage_epoch.comp hq22)))
+      (ComputableInPolyTime.beq
+        (computableInPolyTime_conversationMessage_payload.comp hq21)
+        (computableInPolyTime_conversationMessage_payload.comp hq22))
+  have hzipAll := ComputableInPolyTime.allWith hzipTest (ComputableInPolyTime.const true) hzipList
+  let hrecFn : ComputableInPolyTime (fun q : Bool × ConversationMessage => q.2.recipient)
+      (encPair encBool encConversationMessage) encNat :=
+    computableInPolyTime_conversationMessage_recipient.comp ComputableInPolyTime.id'.snd'
+  have hrecList := (ComputableInPolyTime.listAppend encNat).comp
+    ((ComputableInPolyTime.mapWith hrecFn (ComputableInPolyTime.const true) hr0).prod
+      (ComputableInPolyTime.mapWith hrecFn (ComputableInPolyTime.const true) hr1))
+  let er := encPair e encNat
+  have hmatch : ComputableInPolyTime
+      (fun z : ((Scenario × Scenario) × ℕ) × ConversationMessage => z.2.recipient == z.1.2)
+      (encPair er encConversationMessage) encBool :=
+    ComputableInPolyTime.beq
+      (computableInPolyTime_conversationMessage_recipient.comp ComputableInPolyTime.id'.snd')
+      ComputableInPolyTime.id'.fst'.snd'
+  have hrecTest : ComputableInPolyTime
+      (fun q : (Scenario × Scenario) × ℕ =>
+        (q.1.1.filter (fun m => m.recipient == q.2)).length ==
+          (q.1.2.filter (fun m => m.recipient == q.2)).length) er encBool :=
+    ComputableInPolyTime.unary_beq
+      ((ComputableInPolyTime.length_list encConversationMessage).comp
+        (ComputableInPolyTime.filterWithInput ComputableInPolyTime.id'.fst'.fst' hmatch))
+      ((ComputableInPolyTime.length_list encConversationMessage).comp
+        (ComputableInPolyTime.filterWithInput ComputableInPolyTime.id'.fst'.snd' hmatch))
+  have hrecAll := ComputableInPolyTime.allWith hrecTest ComputableInPolyTime.id' hrecList
+  have h : ComputableInPolyTime
+      (fun p : Scenario × Scenario =>
+        (if p.1.isEmpty then false else true) &&
+        (if p.2.isEmpty then false else true) &&
+        (p.1.length == p.2.length) &&
+        ((p.1.zip p.2).all fun q =>
+          (q.1.sender == q.2.sender) &&
+          (q.1.epoch == q.2.epoch) &&
+          (q.1.payload == q.2.payload)) &&
+        ((p.1.map (fun q : ConversationMessage => q.recipient) ++
+          p.2.map (fun q : ConversationMessage => q.recipient)).all fun u =>
+          (p.1.filter (fun m => m.recipient == u)).length ==
+          (p.2.filter (fun m => m.recipient == u)).length))
+      (encPair encScenario encScenario) encBool :=
+    ComputableInPolyTime.bool_and'
+      (ComputableInPolyTime.bool_and'
+        (ComputableInPolyTime.bool_and'
+          (ComputableInPolyTime.bool_and' hne0 hne1) hlenEq) hzipAll) hrecAll
+  have heq : (fun p : Scenario × Scenario => rmlValid p.1 p.2) =
+      (fun p : Scenario × Scenario =>
+        (if p.1.isEmpty then false else true) &&
+        (if p.2.isEmpty then false else true) &&
+        (p.1.length == p.2.length) &&
+        ((p.1.zip p.2).all fun q =>
+          (q.1.sender == q.2.sender) &&
+          (q.1.epoch == q.2.epoch) &&
+          (q.1.payload == q.2.payload)) &&
+        ((p.1.map (fun q : ConversationMessage => q.recipient) ++
+          p.2.map (fun q : ConversationMessage => q.recipient)).all fun u =>
+          (p.1.filter (fun m => m.recipient == u)).length ==
+          (p.2.filter (fun m => m.recipient == u)).length)) := by
+    funext p
+    rw [rmlValid_eq]
+    cases p.1.isEmpty <;> cases p.2.isEmpty <;> rfl
+  rw [heq]
+  exact h
 
-/-- Encoding of a `FloodedPacket`. -/
-abbrev encFloodedPacket : FloodedPacket ↪ List Bool :=
-  encPair (encPair encNat encNat) encBits
+/-- Fixed-parameter `RM\bar{L}` validity `rmlValidAt U tChal q` is computable in polynomial
+time. -/
+theorem computableInPolyTime_rmlValidAt (U tChal q : ℕ) :
+    ComputableInPolyTime (fun p : Scenario × Scenario => rmlValidAt U tChal q p.1 p.2)
+      (encPair encScenario encScenario) encBool := by
+  let hr0 : ComputableInPolyTime (fun p : Scenario × Scenario => p.1)
+      (encPair encScenario encScenario) encScenario := ComputableInPolyTime.id'.fst'
+  let hr1 : ComputableInPolyTime (fun p : Scenario × Scenario => p.2)
+      (encPair encScenario encScenario) encScenario := ComputableInPolyTime.id'.snd'
+  have hqLe := ComputableInPolyTime.unary_le'
+    ((ComputableInPolyTime.length_list encConversationMessage).comp hr0)
+    (ComputableInPolyTime.const q)
+  have hmsgTest : ComputableInPolyTime
+      (fun z : Bool × ConversationMessage => decide (z.2.recipient < U) && (z.2.epoch == tChal))
+      (encPair encBool encConversationMessage) encBool :=
+    ComputableInPolyTime.bool_and'
+      (ComputableInPolyTime.binary_lt'
+        (computableInPolyTime_conversationMessage_recipient.comp ComputableInPolyTime.id'.snd')
+        (ComputableInPolyTime.const U))
+      (ComputableInPolyTime.beq
+        (computableInPolyTime_conversationMessage_epoch.comp ComputableInPolyTime.id'.snd')
+        (ComputableInPolyTime.const tChal))
+  have h := ComputableInPolyTime.bool_and'
+    (ComputableInPolyTime.bool_and'
+      (ComputableInPolyTime.bool_and' computableInPolyTime_rmlValid hqLe)
+      (ComputableInPolyTime.allWith hmsgTest (ComputableInPolyTime.const true) hr0))
+    (ComputableInPolyTime.allWith hmsgTest (ComputableInPolyTime.const true) hr1)
+  have heq : (fun p : Scenario × Scenario => rmlValidAt U tChal q p.1 p.2) =
+      (fun p : Scenario × Scenario =>
+        rmlValid p.1 p.2 &&
+        decide (p.1.length ≤ q) &&
+        p.1.all (fun m => decide (m.recipient < U) && (m.epoch == tChal)) &&
+        p.2.all (fun m => decide (m.recipient < U) && (m.epoch == tChal))) := by
+    funext p
+    rw [rmlValidAt_eq]
+  rw [heq]
+  exact h
 
-/-- Global network observation of a FoSAM scenario with post-epoch secret-key compromise:
-`(publicKeys, updatedSecretKeys, floodedPackets)`. -/
-abbrev FloodObservation : Type :=
-  (List (List Bool) × List (List Bool)) × List FloodedPacket
+/-! ### PPT Certificate for `rmlHybridToPRHIDAdv` -/
 
-/-- Canonical encoding of a `FloodObservation`. -/
-abbrev encFloodObservation : FloodObservation ↪ List Bool :=
-  encPair (encPair (encList encBits) (encList encBits)) (encList encFloodedPacket)
+private theorem isPPTOn_genUserKeysSim {H : HIBE} (hH : H.IsPPT) (ids : List EpochId) :
+    ∀ U : ℕ, IsPPTOn encUnary (encPair (encList encBits) (encList encBits))
+      (fun n => genUserKeysSim H ids n U)
+  | 0 => ((ComputableInPolyTime.const
+      (([], []) : List (List Bool) × List (List Bool))).isPPTOn).congr
+      fun _ => by rw [genUserKeysSim_zero]
+  | u + 1 => by
+    let e1 := encPair encUnary (encPair encBits encBits)
+    let e2 := encPair e1 encBits
+    let e3 := encPair e2 (encPair (encList encBits) (encList encBits))
+    have hsk : IsPPTOn e1 encBits (fun p => encKeyStack <$> skGenStack H p.1 p.2.2 ids) :=
+      (isPPTOn_skGenStack_list hH).preprocess
+        (ComputableInPolyTime.id'.fst'.prod
+          (ComputableInPolyTime.id'.snd'.snd'.prod (ComputableInPolyTime.const ids)))
+    have hrest := (isPPTOn_genUserKeysSim hH ids u).preprocess
+      (ComputableInPolyTime.id'.fst'.fst' :
+        ComputableInPolyTime (fun p : (ℕ × (List Bool × List Bool)) × List Bool => p.1.1)
+          e2 encUnary)
+    have hcomb : IsPPTOn encUnary e3
+        (fun n => do
+          let keys ← H.keyGen n
+          let sk' ← encKeyStack <$> skGenStack H n keys.2 ids
+          let rest ← genUserKeysSim H ids n u
+          return (((n, keys), sk'), rest)) :=
+      (hH.keyGen.bind_with (second := fun n keys => do
+        let sk' ← encKeyStack <$> skGenStack H n keys.2 ids
+        (fun rest => (((n, keys), sk'), rest)) <$> genUserKeysSim H ids n u)
+        (hsk.bind_with (second := fun p sk' =>
+          (fun rest => ((p, sk'), rest)) <$> genUserKeysSim H ids p.1 u)
+          hrest.keep_input)).congr fun n => by
+        simp only [ProbComp.eval_bind, ProbComp.eval_map, ProbComp.eval_pure, PMF.map,
+          PMF.bind_bind, PMF.pure_bind, Function.comp_def]
+    have hpost : ComputableInPolyTime
+        (fun q : ((ℕ × (List Bool × List Bool)) × List Bool) ×
+            (List (List Bool) × List (List Bool)) => (q.1.1.2.1 :: q.2.1, q.1.2 :: q.2.2))
+        e3 (encPair (encList encBits) (encList encBits)) :=
+      ((ComputableInPolyTime.cons encBits).comp
+        (ComputableInPolyTime.id'.fst'.fst'.snd'.fst'.prod ComputableInPolyTime.id'.snd'.fst')).prod
+        ((ComputableInPolyTime.cons encBits).comp
+          (ComputableInPolyTime.id'.fst'.snd'.prod ComputableInPolyTime.id'.snd'.snd'))
+    exact (hcomb.map hpost).congr fun n => by
+      rw [genUserKeysSim_succ]
+      simp only [ProbComp.eval_map, ProbComp.eval_bind, ProbComp.eval_pure, PMF.map,
+        PMF.bind_bind, PMF.pure_bind, Function.comp_def]
 
-/-- `RM\bar{L}` scenario-pair admissibility (`main.tex:348`) scoped to a `U`-user network in
-epoch `tChal` with at most `q` messages. -/
-def rmlValidAt (U tChal q : ℕ) (r₀ r₁ : Scenario) : Bool :=
-  rmlValid r₀ r₁ &&
-  decide (r₀.length ≤ q) &&
-  r₀.all (fun m => decide (m.recipient < U) && (m.epoch == tChal)) &&
-  r₁.all (fun m => decide (m.recipient < U) && (m.epoch == tChal))
+private theorem isPPTOn_genUserKeysWithTarget {H : HIBE} (hH : H.IsPPT) (ids : List EpochId) :
+    ∀ U : ℕ, IsPPTOn (encPair encUnary (encPair encBits (encPair encBits encNat)))
+      (encPair (encList encBits) (encList encBits))
+      (fun p : ℕ × List Bool × List Bool × ℕ =>
+        genUserKeysWithTarget H ids p.1 p.2.1 p.2.2.1 p.2.2.2 U)
+  | 0 => ((ComputableInPolyTime.const
+      (([], []) : List (List Bool) × List (List Bool))).isPPTOn).congr
+      fun _ => by rw [genUserKeysWithTarget_zero]
+  | u + 1 => by
+    let e0 := encPair encUnary (encPair encBits (encPair encBits encNat))
+    have ih := isPPTOn_genUserKeysWithTarget hH ids u
+    have hid0 : ComputableInPolyTime (fun p : ℕ × List Bool × List Bool × ℕ => p) e0 e0 :=
+      ComputableInPolyTime.id'
+    have hcond : ComputableInPolyTime
+        (fun p : ℕ × List Bool × List Bool × ℕ => p.2.2.2 == 0) e0 encBool :=
+      ComputableInPolyTime.beq hid0.snd'.snd'.snd' (ComputableInPolyTime.const 0)
+    have hYes : IsPPTOn e0 (encPair (encList encBits) (encList encBits))
+        (fun p => do
+          let rest ← genUserKeysSim H ids p.1 u
+          return (p.2.1 :: rest.1, p.2.2.1 :: rest.2)) := by
+      have hrest := (isPPTOn_genUserKeysSim hH ids u).preprocess
+        (hid0.fst' :
+          ComputableInPolyTime (fun p : ℕ × List Bool × List Bool × ℕ => p.1) e0 encUnary)
+      let e1 := encPair e0 (encPair (encList encBits) (encList encBits))
+      have hid1 : ComputableInPolyTime
+          (fun q : (ℕ × List Bool × List Bool × ℕ) × (List (List Bool) × List (List Bool)) => q)
+          e1 e1 :=
+        ComputableInPolyTime.id'
+      have hpost : ComputableInPolyTime
+          (fun q : (ℕ × List Bool × List Bool × ℕ) ×
+              (List (List Bool) × List (List Bool)) =>
+            (q.1.2.1 :: q.2.1, q.1.2.2.1 :: q.2.2))
+          e1 (encPair (encList encBits) (encList encBits)) :=
+        ((ComputableInPolyTime.cons encBits).comp
+          (hid1.fst'.snd'.fst'.prod hid1.snd'.fst')).prod
+          ((ComputableInPolyTime.cons encBits).comp
+            (hid1.fst'.snd'.snd'.fst'.prod hid1.snd'.snd'))
+      exact (hrest.keep_input.map hpost).congr fun p => by
+        simp only [ProbComp.eval_map, ProbComp.eval_bind, ProbComp.eval_pure, PMF.map,
+          PMF.bind_bind, PMF.pure_bind, Function.comp_def]
+    have hNo : IsPPTOn e0 (encPair (encList encBits) (encList encBits))
+        (fun p => do
+          let keys ← H.keyGen p.1
+          let st ← skGenStack H p.1 keys.2 ids
+          let rest ← genUserKeysWithTarget H ids p.1 p.2.1 p.2.2.1 (p.2.2.2 - 1) u
+          return (keys.1 :: rest.1, encKeyStack st :: rest.2)) := by
+      let e1 := encPair e0 (encPair encBits encBits)
+      let e2 := encPair e1 encBits
+      let e3 := encPair e2 (encPair (encList encBits) (encList encBits))
+      have hid1 : ComputableInPolyTime
+          (fun p : (ℕ × List Bool × List Bool × ℕ) × (List Bool × List Bool) => p) e1 e1 :=
+        ComputableInPolyTime.id'
+      have hid2 : ComputableInPolyTime
+          (fun p : ((ℕ × List Bool × List Bool × ℕ) × (List Bool × List Bool)) × List Bool => p)
+          e2 e2 :=
+        ComputableInPolyTime.id'
+      have hid3 : ComputableInPolyTime
+          (fun q : (((ℕ × List Bool × List Bool × ℕ) × (List Bool × List Bool)) × List Bool) ×
+              (List (List Bool) × List (List Bool)) => q)
+          e3 e3 :=
+        ComputableInPolyTime.id'
+      have hkg : IsPPTOn e0 (encPair encBits encBits) (fun p => H.keyGen p.1) :=
+        hH.keyGen.preprocess hid0.fst'
+      have hsk : IsPPTOn e1 encBits (fun p => encKeyStack <$> skGenStack H p.1.1 p.2.2 ids) :=
+        (isPPTOn_skGenStack_list hH).preprocess
+          (hid1.fst'.fst'.prod
+            (hid1.snd'.snd'.prod (ComputableInPolyTime.const ids)))
+      have hsub := ComputableInPolyTime.binary_sub'
+        hid2.fst'.fst'.snd'.snd'.snd' (ComputableInPolyTime.const 1)
+      have hrest := ih.preprocess
+        (hid2.fst'.fst'.fst'.prod
+          (hid2.fst'.fst'.snd'.fst'.prod
+            (hid2.fst'.fst'.snd'.snd'.fst'.prod hsub)))
+      have hcomb : IsPPTOn e0 e3
+          (fun p => do
+            let keys ← H.keyGen p.1
+            let sk' ← encKeyStack <$> skGenStack H p.1 keys.2 ids
+            let rest ← genUserKeysWithTarget H ids p.1 p.2.1 p.2.2.1 (p.2.2.2 - 1) u
+            return (((p, keys), sk'), rest)) :=
+        (hkg.bind_with (second := fun p keys => do
+          let sk' ← encKeyStack <$> skGenStack H p.1 keys.2 ids
+          (fun rest => (((p, keys), sk'), rest)) <$>
+            genUserKeysWithTarget H ids p.1 p.2.1 p.2.2.1 (p.2.2.2 - 1) u)
+          (hsk.bind_with (second := fun p sk' =>
+            (fun rest => ((p, sk'), rest)) <$>
+              genUserKeysWithTarget H ids p.1.1 p.1.2.1 p.1.2.2.1 (p.1.2.2.2 - 1) u)
+            hrest.keep_input)).congr fun p => by
+          simp only [ProbComp.eval_bind, ProbComp.eval_map, ProbComp.eval_pure, PMF.map,
+            PMF.bind_bind, PMF.pure_bind, Function.comp_def]
+      have hpost : ComputableInPolyTime
+          (fun q : (((ℕ × List Bool × List Bool × ℕ) × (List Bool × List Bool)) × List Bool) ×
+              (List (List Bool) × List (List Bool)) => (q.1.1.2.1 :: q.2.1, q.1.2 :: q.2.2))
+          e3 (encPair (encList encBits) (encList encBits)) :=
+        ((ComputableInPolyTime.cons encBits).comp
+          (hid3.fst'.fst'.snd'.fst'.prod hid3.snd'.fst')).prod
+          ((ComputableInPolyTime.cons encBits).comp
+            (hid3.fst'.snd'.prod hid3.snd'.snd'))
+      exact (hcomb.map hpost).congr fun p => by
+        simp only [ProbComp.eval_map, ProbComp.eval_bind, ProbComp.eval_pure, PMF.map,
+          PMF.bind_bind, PMF.pure_bind, Function.comp_def]
+    exact (IsPPTOn.cond hcond hYes hNo).congr fun p => by
+      rw [genUserKeysWithTarget_succ]
 
-/-- Logical characterization of `rmlValidAt`. -/
-theorem rmlValidAt_eq_true_iff (U tChal q : ℕ) (r₀ r₁ : Scenario) :
-    rmlValidAt U tChal q r₀ r₁ = true ↔
-      rmlValid r₀ r₁ = true ∧ r₀.length ≤ q ∧
-      (∀ m ∈ r₀, m.recipient < U ∧ m.epoch = tChal) ∧
-      (∀ m ∈ r₁, m.recipient < U ∧ m.epoch = tChal) := by
-  simp only [rmlValidAt, Bool.and_eq_true, decide_eq_true_eq, List.all_eq_true, beq_iff_eq,
-    and_assoc]
+private theorem isPPTOn_floodStep_enc {E : SymCipher} (hE : E.IsPPT) {α : Type} {e : α ↪ List Bool}
+    {getN : α → ℕ} (hn : ComputableInPolyTime getN e encUnary)
+    {getScen : α → Scenario} (hr : ComputableInPolyTime getScen e encScenario) :
+    IsPPTOn (encPair e (encPair encBits encBits)) encBits
+      (fun p : α × (List Bool × List Bool) =>
+        E.encrypt (getN p.1) (E.kdf (getN p.1) p.2.1)
+          ((getScen p.1).headD ⟨0, 0, 0, []⟩).payload) := by
+  have hm := ComputableInPolyTime.listHeadDWithInput hr
+    (ComputableInPolyTime.const (⟨0, 0, 0, []⟩ : ConversationMessage))
+  have hid1 : ComputableInPolyTime (fun p : α × (List Bool × List Bool) => p)
+      (encPair e (encPair encBits encBits)) (encPair e (encPair encBits encBits)) :=
+    ComputableInPolyTime.id'
+  have hn1 := hn.comp hid1.fst'
+  have hk1 := hE.kdf.comp (hn1.prod hid1.snd'.fst')
+  have hp1 := computableInPolyTime_conversationMessage_payload.comp (hm.comp hid1.fst')
+  exact hE.encrypt.preprocess (hn1.prod (hk1.prod hp1))
 
-/-- Generate `U` independent FoSAM `(pk, sk_{tBreak})` pairs via `FS.KeyGen` and `FS.Update`. -/
-def genUserKeys (H : HIBE) (E : SymCipher) (D tBreak : ℕ) (n : ℕ) :
-    ℕ → ProbComp (List (List Bool) × List (List Bool))
-  | 0 => pure ([], [])
-  | u + 1 => do
-    let keys ← (fosamKePKE H E (fun _ => D)).keyGen n
-    let sk' ← (fosamKePKE H E (fun _ => D)).updateIter n tBreak keys.2
-    let rest ← genUserKeys H E D tBreak n u
-    return (keys.1 :: rest.1, sk' :: rest.2)
+private theorem computableInPolyTime_floodConsAux :
+    ComputableInPolyTime
+      (fun p : (Scenario × List Bool × List Bool) × List FloodedPacket =>
+        ((((p.1.1.headD ⟨0, 0, 0, []⟩).sender,
+          (p.1.1.headD ⟨0, 0, 0, []⟩).epoch),
+          encPair encBits encBits (p.1.2.1, p.1.2.2)) :: p.2))
+      (encPair (encPair encScenario (encPair encBits encBits)) (encList encFloodedPacket))
+      (encList encFloodedPacket) := by
+  have hid0 : ComputableInPolyTime
+      (fun p : (Scenario × List Bool × List Bool) × List FloodedPacket => p)
+      (encPair (encPair encScenario (encPair encBits encBits)) (encList encFloodedPacket))
+      (encPair (encPair encScenario (encPair encBits encBits)) (encList encFloodedPacket)) :=
+    ComputableInPolyTime.id'
+  have hm : ComputableInPolyTime
+      (fun p : (Scenario × List Bool × List Bool) × List FloodedPacket =>
+        p.1.1.headD ⟨0, 0, 0, []⟩)
+      (encPair (encPair encScenario (encPair encBits encBits)) (encList encFloodedPacket))
+      encConversationMessage :=
+    ComputableInPolyTime.listHeadDWithInput hid0.fst'.fst'
+      (ComputableInPolyTime.const (⟨0, 0, 0, []⟩ : ConversationMessage))
+  have hs : ComputableInPolyTime
+      (fun p : (Scenario × List Bool × List Bool) × List FloodedPacket =>
+        (p.1.1.headD ⟨0, 0, 0, []⟩).sender)
+      (encPair (encPair encScenario (encPair encBits encBits)) (encList encFloodedPacket))
+      encNat :=
+    computableInPolyTime_conversationMessage_sender.comp hm
+  have he : ComputableInPolyTime
+      (fun p : (Scenario × List Bool × List Bool) × List FloodedPacket =>
+        (p.1.1.headD ⟨0, 0, 0, []⟩).epoch)
+      (encPair (encPair encScenario (encPair encBits encBits)) (encList encFloodedPacket))
+      encNat :=
+    computableInPolyTime_conversationMessage_epoch.comp hm
+  have hc : ComputableInPolyTime
+      (fun p : (Scenario × List Bool × List Bool) × List FloodedPacket =>
+        encPair encBits encBits p.1.2)
+      (encPair (encPair encScenario (encPair encBits encBits)) (encList encFloodedPacket))
+      encBits :=
+    hid0.fst'.snd'.encoding_comp
+  have hpair : ComputableInPolyTime
+      (fun p : (Scenario × List Bool × List Bool) × List FloodedPacket =>
+        ((((p.1.1.headD ⟨0, 0, 0, []⟩).sender,
+          (p.1.1.headD ⟨0, 0, 0, []⟩).epoch),
+          encPair encBits encBits p.1.2), p.2))
+      (encPair (encPair encScenario (encPair encBits encBits)) (encList encFloodedPacket))
+      (encPair encFloodedPacket (encList encFloodedPacket)) :=
+    ((hs.prod he).prod hc).prod hid0.snd'
+  have hcomp := (ComputableInPolyTime.cons encFloodedPacket).comp hpair
+  have heq :
+      ((fun q : FloodedPacket × List FloodedPacket => q.1 :: q.2) ∘
+        fun p : (Scenario × List Bool × List Bool) × List FloodedPacket =>
+          ((((p.1.1.headD ⟨0, 0, 0, []⟩).sender,
+            (p.1.1.headD ⟨0, 0, 0, []⟩).epoch),
+            encPair encBits encBits p.1.2), p.2)) =
+      (fun p : (Scenario × List Bool × List Bool) × List FloodedPacket =>
+        ((((p.1.1.headD ⟨0, 0, 0, []⟩).sender,
+          (p.1.1.headD ⟨0, 0, 0, []⟩).epoch),
+          encPair encBits encBits (p.1.2.1, p.1.2.2)) :: p.2)) := by
+    funext ⟨⟨sc, k, c⟩, tl⟩
+    rfl
+  rw [← heq]
+  exact hcomp
 
-/-- Generate `U` independent `(pk, encKeyStack st)` pairs directly via `H.keyGen` and
-`skGenStack` (identical in distribution to `genUserKeys` under `DelegationInvariant`). -/
-def genUserKeysSim (H : HIBE) (ids : List EpochId) (n : ℕ) :
-    ℕ → ProbComp (List (List Bool) × List (List Bool))
-  | 0 => pure ([], [])
-  | u + 1 => do
-    let keys ← H.keyGen n
-    let st ← skGenStack H n keys.2 ids
-    let rest ← genUserKeysSim H ids n u
-    return (keys.1 :: rest.1, encKeyStack st :: rest.2)
+private theorem computableInPolyTime_floodStep_cons {α : Type} {e : α ↪ List Bool}
+    {getScen : α → Scenario} (hr : ComputableInPolyTime getScen e encScenario) :
+    ComputableInPolyTime
+      (fun q : ((α × (List Bool × List Bool)) × List Bool) × List FloodedPacket =>
+        ((((getScen q.1.1.1).headD ⟨0, 0, 0, []⟩).sender,
+          ((getScen q.1.1.1).headD ⟨0, 0, 0, []⟩).epoch),
+          encPair encBits encBits (q.1.1.2.2, q.1.2)) :: q.2)
+      (encPair (encPair (encPair e (encPair encBits encBits)) encBits)
+        (encList encFloodedPacket))
+      (encList encFloodedPacket) := by
+  have hid3 : ComputableInPolyTime
+      (fun q : ((α × (List Bool × List Bool)) × List Bool) × List FloodedPacket => q)
+      (encPair (encPair (encPair e (encPair encBits encBits)) encBits)
+        (encList encFloodedPacket))
+      (encPair (encPair (encPair e (encPair encBits encBits)) encBits)
+        (encList encFloodedPacket)) :=
+    ComputableInPolyTime.id'
+  have hprep : ComputableInPolyTime
+      (fun q : ((α × (List Bool × List Bool)) × List Bool) × List FloodedPacket =>
+        ((getScen q.1.1.1, (q.1.1.2.2, q.1.2)), q.2))
+      (encPair (encPair (encPair e (encPair encBits encBits)) encBits)
+        (encList encFloodedPacket))
+      (encPair (encPair encScenario (encPair encBits encBits)) (encList encFloodedPacket)) :=
+    ((hr.comp hid3.fst'.fst'.fst').prod
+      (hid3.fst'.fst'.snd'.snd'.prod hid3.fst'.snd')).prod hid3.snd'
+  have hcomp := computableInPolyTime_floodConsAux.comp hprep
+  have heq :
+      ((fun p : (Scenario × List Bool × List Bool) × List FloodedPacket =>
+          ((((p.1.1.headD ⟨0, 0, 0, []⟩).sender,
+            (p.1.1.headD ⟨0, 0, 0, []⟩).epoch),
+            encPair encBits encBits (p.1.2.1, p.1.2.2)) :: p.2)) ∘
+        fun q : ((α × (List Bool × List Bool)) × List Bool) × List FloodedPacket =>
+          ((getScen q.1.1.1, (q.1.1.2.2, q.1.2)), q.2)) =
+      (fun q : ((α × (List Bool × List Bool)) × List Bool) × List FloodedPacket =>
+        ((((getScen q.1.1.1).headD ⟨0, 0, 0, []⟩).sender,
+          ((getScen q.1.1.1).headD ⟨0, 0, 0, []⟩).epoch),
+          encPair encBits encBits (q.1.1.2.2, q.1.2)) :: q.2) := by
+    funext ⟨⟨⟨a, k, b⟩, c⟩, tl⟩
+    rfl
+  rw [← heq]
+  exact hcomp
 
-/-- Hybrid encryption of a scenario `r`: messages at position `< h` use ideal `H.sampleKC`,
-while messages at position `≥ h` use real `H.enc` under `pks.getD m.recipient []`. -/
-def encryptScenarioHybrid (H : HIBE) (E : SymCipher) (idChal : EpochId) (n : ℕ)
-    (pks : List (List Bool)) : ℕ → Scenario → ProbComp (List FloodedPacket)
-  | _, [] => pure []
-  | 0, m :: rest => do
-    let kc ← H.enc n (pks.getD m.recipient []) idChal
-    let c' ← E.encrypt n (E.kdf n kc.1) m.payload
-    let tl ← encryptScenarioHybrid H E idChal n pks 0 rest
-    return ((m.sender, m.epoch), encPair encBits encBits (kc.2, c')) :: tl
-  | h + 1, m :: rest => do
-    let kc ← H.sampleKC n
-    let c' ← E.encrypt n (E.kdf n kc.1) m.payload
-    let tl ← encryptScenarioHybrid H E idChal n pks h rest
-    return ((m.sender, m.epoch), encPair encBits encBits (kc.2, c')) :: tl
+private theorem isPPTOn_floodStep_tail {α : Type} {e : α ↪ List Bool}
+    {getScen : α → Scenario} (hr : ComputableInPolyTime getScen e encScenario)
+    {genTail : α → ProbComp (List FloodedPacket)}
+    (hTail : IsPPTOn e (encList encFloodedPacket) genTail) :
+    IsPPTOn (encPair (encPair e (encPair encBits encBits)) encBits)
+      (encList encFloodedPacket)
+      (fun p : (α × (List Bool × List Bool)) × List Bool =>
+        (fun tl => ((((getScen p.1.1).headD ⟨0, 0, 0, []⟩).sender,
+          ((getScen p.1.1).headD ⟨0, 0, 0, []⟩).epoch),
+          encPair encBits encBits (p.1.2.2, p.2)) :: tl) <$> genTail p.1.1) := by
+  have hid2 : ComputableInPolyTime (fun p : (α × (List Bool × List Bool)) × List Bool => p)
+      (encPair (encPair e (encPair encBits encBits)) encBits)
+      (encPair (encPair e (encPair encBits encBits)) encBits) :=
+    ComputableInPolyTime.id'
+  have hTail2 : IsPPTOn (encPair (encPair e (encPair encBits encBits)) encBits)
+      (encList encFloodedPacket)
+      (fun p : (α × (List Bool × List Bool)) × List Bool => genTail p.1.1) :=
+    hTail.preprocess hid2.fst'.fst'
+  exact hTail2.map_with (computableInPolyTime_floodStep_cons hr)
 
-/-- FoSAM's broadcast/flooding implicit-addressing protocol (`main.tex:593–598, 698–707`):
-generates `U` users' keys and post-epoch break-in keys at `tBreak`, then encrypts every message
-in scenario `r` for its recipient at epoch `tChal` without attaching recipient addresses. -/
-def fosamFloodProto (H : HIBE) (E : SymCipher) (D tChal tBreak U : ℕ)
-    (n : ℕ) (r : Scenario) : ProbComp FloodObservation := do
-  let userKeys ← genUserKeys H E D tBreak n U
-  let packets ← encryptScenarioHybrid H E (epochId D tChal) n userKeys.1 0 r
-  return (userKeys, packets)
-
-/-- Hybrid-`h` flooding observation using `genUserKeysSim` and `encryptScenarioHybrid ... h`. -/
-def fosamFloodHybrid (H : HIBE) (E : SymCipher) (D tChal tBreak U h : ℕ)
-    (n : ℕ) (r : Scenario) : ProbComp FloodObservation := do
-  let userKeys ← genUserKeysSim H (stackIds D tBreak) n U
-  let packets ← encryptScenarioHybrid H E (epochId D tChal) n userKeys.1 h r
-  return (userKeys, packets)
-
-/-- Ideal flooding observation replacing every message's HIBE encapsulation with `H.sampleKC`. -/
-def fosamFloodProtoIdeal (H : HIBE) (E : SymCipher) (D tChal tBreak U q : ℕ)
-    (n : ℕ) (r : Scenario) : ProbComp FloodObservation :=
-  fosamFloodHybrid H E D tChal tBreak U q n r
-
-/-! ### Exact Distribution Identities -/
-
-private theorem eval_genUserKeys_eq_sim
-    {H : HIBE} {E : SymCipher} {D tBreak : ℕ}
-    (hDel : H.DelegationInvariant (fun _ => D))
-    (htBreak : tBreak ≤ totalEpochs D) (n U : ℕ) :
-    ProbComp.eval (genUserKeys H E D tBreak n U) =
-      ProbComp.eval (genUserKeysSim H (stackIds D tBreak) n U) := by
-  induction U with
-  | zero => rfl
-  | succ u ih =>
-    have hSim := eval_fosamKeyGen_updateIter (E := E) hDel n tBreak htBreak
-    have hLHS : ProbComp.eval (genUserKeys H E D tBreak n (u + 1)) =
-        ((ProbComp.eval ((fosamKePKE H E (fun _ => D)).keyGen n)).bind fun keys =>
-          (ProbComp.eval ((fosamKePKE H E (fun _ => D)).updateIter n tBreak keys.2)).map fun sk' =>
-            (keys.1, sk')).bind fun p =>
-          (ProbComp.eval (genUserKeys H E D tBreak n u)).map fun rest =>
-            (p.1 :: rest.1, p.2 :: rest.2) := by
-      simp only [genUserKeys, ProbComp.eval_bind, ProbComp.eval_pure, PMF.bind_bind, PMF.bind_map,
-        Function.comp_def]
+private theorem isPPTOn_floodStep_aux {E : SymCipher} (hE : E.IsPPT) {α : Type} {e : α ↪ List Bool}
+    {getN : α → ℕ} (hn : ComputableInPolyTime getN e encUnary)
+    {getScen : α → Scenario} (hr : ComputableInPolyTime getScen e encScenario)
+    {genKC : α → ProbComp (List Bool × List Bool)}
+    (hKC : IsPPTOn e (encPair encBits encBits) genKC)
+    {genTail : α → ProbComp (List FloodedPacket)}
+    (hTail : IsPPTOn e (encList encFloodedPacket) genTail) :
+    IsPPTOn e (encList encFloodedPacket) fun a =>
+      if (getScen a).isEmpty then pure [] else do
+        let kc ← genKC a
+        let c' ← E.encrypt (getN a) (E.kdf (getN a) kc.1)
+          ((getScen a).headD ⟨0, 0, 0, []⟩).payload
+        let tl ← genTail a
+        return ((((getScen a).headD ⟨0, 0, 0, []⟩).sender,
+          ((getScen a).headD ⟨0, 0, 0, []⟩).epoch),
+          encPair encBits encBits (kc.2, c')) :: tl := by
+  have hcond := (ComputableInPolyTime.listIsEmpty' encConversationMessage).comp hr
+  have hnil : IsPPTOn e (encList encFloodedPacket) (fun _ => pure []) :=
+    (ComputableInPolyTime.const ([] : List FloodedPacket)).isPPTOn
+  have hc' := isPPTOn_floodStep_enc hE hn hr
+  have hTailMap := isPPTOn_floodStep_tail hr hTail
+  have hElse : IsPPTOn e (encList encFloodedPacket)
+      (fun a => do
+        let kc ← genKC a
+        let c' ← E.encrypt (getN a) (E.kdf (getN a) kc.1)
+          ((getScen a).headD ⟨0, 0, 0, []⟩).payload
+        (fun tl => ((((getScen a).headD ⟨0, 0, 0, []⟩).sender,
+          ((getScen a).headD ⟨0, 0, 0, []⟩).epoch),
+          encPair encBits encBits (kc.2, c')) :: tl) <$> genTail a) :=
+    hKC.bind_with (hc'.bind_with hTailMap)
+  exact (IsPPTOn.cond hcond hnil hElse).congr fun a => by
+    dsimp only [Function.comp_def]
+    by_cases hem : (getScen a).isEmpty = true
+    · simp only [hem, ↓reduceIte]
+    · simp only [hem, Bool.false_eq_true, ↓reduceIte, ProbComp.eval_bind, ProbComp.eval_map,
+        ProbComp.eval_pure]
       rfl
-    have hRHS : ProbComp.eval (genUserKeysSim H (stackIds D tBreak) n (u + 1)) =
-        ((ProbComp.eval (H.keyGen n)).bind fun keys =>
-          (ProbComp.eval (skGenStack H n keys.2 (stackIds D tBreak))).map fun st =>
-            (keys.1, encKeyStack st)).bind fun p =>
-          (ProbComp.eval (genUserKeysSim H (stackIds D tBreak) n u)).map fun rest =>
-            (p.1 :: rest.1, p.2 :: rest.2) := by
-      simp only [genUserKeysSim, ProbComp.eval_bind, ProbComp.eval_pure, PMF.bind_bind,
-        PMF.bind_map, Function.comp_def]
-      rfl
-    rw [hLHS, hRHS, hSim, ih]
 
-/-- Real `fosamFloodProto` has the exact same distribution as `fosamFloodHybrid ... 0`. -/
-theorem eval_fosamFloodProto_eq_hybrid_zero
-    {H : HIBE} {E : SymCipher} {D tChal tBreak U : ℕ}
-    (hDel : H.DelegationInvariant (fun _ => D))
-    (htBreak : tBreak ≤ totalEpochs D) (n : ℕ) (r : Scenario) :
-    ProbComp.eval (fosamFloodProto H E D tChal tBreak U n r) =
-      ProbComp.eval (fosamFloodHybrid H E D tChal tBreak U 0 n r) := by
-  simp only [fosamFloodProto, fosamFloodHybrid, ProbComp.eval_bind,
-    eval_genUserKeys_eq_sim hDel htBreak n U]
+private theorem isPPTOn_encryptScenarioHybridFuel {H : HIBE} {E : SymCipher}
+    (hH : H.IsPPT) (hE : E.IsPPT) (idChal : EpochId) :
+    ∀ (k h : ℕ), IsPPTOn (encPair encUnary (encPair (encList encBits) encScenario))
+      (encList encFloodedPacket)
+      (fun p : ℕ × List (List Bool) × Scenario =>
+        encryptScenarioHybridFuel H E idChal p.1 p.2.1 k h p.2.2)
+  | 0, _ => ((ComputableInPolyTime.const ([] : List FloodedPacket)).isPPTOn).congr
+      fun _ => by rw [encryptScenarioHybridFuel_zero]
+  | k + 1, h => by
+    let e0 := encPair encUnary (encPair (encList encBits) encScenario)
+    have hid0 : ComputableInPolyTime (fun p : ℕ × List (List Bool) × Scenario => p) e0 e0 :=
+      ComputableInPolyTime.id'
+    let hn : ComputableInPolyTime (fun p : ℕ × List (List Bool) × Scenario => p.1) e0 encUnary :=
+      hid0.fst'
+    let hr : ComputableInPolyTime (fun p : ℕ × List (List Bool) × Scenario => p.2.2)
+        e0 encScenario := hid0.snd'.snd'
+    have htlPrep : ComputableInPolyTime
+        (fun p : ℕ × List (List Bool) × Scenario => (p.1, (p.2.1, p.2.2.tail))) e0 e0 :=
+      hn.prod (hid0.snd'.fst'.prod
+        ((ComputableInPolyTime.listTail encConversationMessage).comp hr))
+    cases h with
+    | zero =>
+      have henc0 := hH.enc.preprocess (hn.prod ((ComputableInPolyTime.listGetD_binary
+        ([] : List Bool) hid0.snd'.fst'
+        (computableInPolyTime_conversationMessage_recipient.comp
+          (ComputableInPolyTime.listHeadDWithInput hr
+            (ComputableInPolyTime.const (⟨0, 0, 0, []⟩ : ConversationMessage))))).prod
+        (ComputableInPolyTime.const idChal)))
+      have henc : IsPPTOn e0 (encPair encBits encBits)
+          (fun p => H.enc p.1 (p.2.1.getD (p.2.2.headD ⟨0, 0, 0, []⟩).recipient []) idChal) :=
+        henc0.congr fun _ => rfl
+      exact (isPPTOn_floodStep_aux hE hn hr henc
+        ((isPPTOn_encryptScenarioHybridFuel hH hE idChal k 0).preprocess htlPrep)).congr fun p =>
+        by
+        rcases p with ⟨n, pks, sc⟩
+        cases sc with
+        | nil => simp [encryptScenarioHybridFuel_succ_zero_nil]
+        | cons m rest => simp [encryptScenarioHybridFuel_succ_zero_cons]
+    | succ h' =>
+      exact (isPPTOn_floodStep_aux hE hn hr (hH.sampleKC.preprocess hn)
+        ((isPPTOn_encryptScenarioHybridFuel hH hE idChal k h').preprocess htlPrep)).congr fun p =>
+        by
+        rcases p with ⟨n, pks, sc⟩
+        cases sc with
+        | nil => simp [encryptScenarioHybridFuel_succ_succ_nil]
+        | cons m rest => simp [encryptScenarioHybridFuel_succ_succ_cons]
 
-private theorem encryptScenarioHybrid_ge_eq
-    (H : HIBE) (E : SymCipher) (idChal : EpochId) (n : ℕ)
-    (pks : List (List Bool)) :
-    ∀ {h : ℕ} {r₀ r₁ : Scenario},
-      r₀.length ≤ h →
-      r₀.length = r₁.length →
-      (∀ p ∈ r₀.zip r₁, p.1.sender = p.2.sender ∧ p.1.epoch = p.2.epoch ∧
-        p.1.payload = p.2.payload) →
-      encryptScenarioHybrid H E idChal n pks h r₀ =
-        encryptScenarioHybrid H E idChal n pks h r₁
-  | _, [], [], _, _, _ => rfl
-  | _, [], _ :: _, _, hlen, _ => by simp at hlen
-  | _, _ :: _, [], _, hlen, _ => by simp at hlen
-  | 0, _ :: _, _ :: _, hle, _, _ => by simp at hle
-  | h + 1, m₀ :: r₀, m₁ :: r₁, hle, hlen, hzip => by
-    have hhead := hzip (m₀, m₁) (by simp)
-    rcases hhead with ⟨hs, he, hp⟩
-    dsimp only at hs he hp
-    have htl : encryptScenarioHybrid H E idChal n pks h r₀ =
-        encryptScenarioHybrid H E idChal n pks h r₁ :=
-      encryptScenarioHybrid_ge_eq H E idChal n pks
-        (by simp only [List.length_cons] at hle; omega)
-        (by simp only [List.length_cons, Nat.succ.injEq] at hlen; exact hlen)
-        (fun p hp' => hzip p (by simp [hp']))
-    simp only [encryptScenarioHybrid, hs, he, hp, htl]
+private theorem isPPTOn_encryptScenarioAtStepFuel {H : HIBE} {E : SymCipher}
+    (hH : H.IsPPT) (hE : E.IsPPT) (idChal : EpochId) :
+    ∀ (k h : ℕ),
+      IsPPTOn (encPair encUnary (encPair (encList encBits)
+        (encPair encBits (encPair encBits encScenario))))
+        (encList encFloodedPacket)
+        (fun p : ℕ × List (List Bool) × List Bool × List Bool × Scenario =>
+          encryptScenarioAtStepFuel H E idChal p.1 p.2.1 p.2.2.1 p.2.2.2.1 k h p.2.2.2.2)
+  | 0, _ => ((ComputableInPolyTime.const ([] : List FloodedPacket)).isPPTOn).congr
+      fun _ => by rw [encryptScenarioAtStepFuel_zero]
+  | k + 1, h => by
+    let e0 := encPair encUnary (encPair (encList encBits)
+      (encPair encBits (encPair encBits encScenario)))
+    have hid0 : ComputableInPolyTime
+        (fun p : ℕ × List (List Bool) × List Bool × List Bool × Scenario => p) e0 e0 :=
+      ComputableInPolyTime.id'
+    let hn : ComputableInPolyTime
+        (fun p : ℕ × List (List Bool) × List Bool × List Bool × Scenario => p.1) e0 encUnary :=
+      hid0.fst'
+    let hr : ComputableInPolyTime
+        (fun p : ℕ × List (List Bool) × List Bool × List Bool × Scenario => p.2.2.2.2)
+        e0 encScenario := hid0.snd'.snd'.snd'.snd'
+    have htail := (ComputableInPolyTime.listTail encConversationMessage).comp hr
+    cases h with
+    | zero =>
+      have hkc : IsPPTOn e0 (encPair encBits encBits) (fun p => pure (p.2.2.1, p.2.2.2.1)) :=
+        (hid0.snd'.snd'.fst'.prod hid0.snd'.snd'.snd'.fst').isPPTOn
+      have htl := (isPPTOn_encryptScenarioHybridFuel hH hE idChal k 0).preprocess
+        (hn.prod (hid0.snd'.fst'.prod htail))
+      exact (isPPTOn_floodStep_aux hE hn hr hkc htl).congr fun p => by
+        rcases p with ⟨n, pks, kStar, cStar, sc⟩
+        cases sc with
+        | nil => simp [encryptScenarioAtStepFuel_succ_zero_nil]
+        | cons m rest => simp [encryptScenarioAtStepFuel_succ_zero_cons, ProbComp.eval_bind]
+    | succ h' =>
+      have htl := (isPPTOn_encryptScenarioAtStepFuel hH hE idChal k h').preprocess
+        (hn.prod (hid0.snd'.fst'.prod
+          (hid0.snd'.snd'.fst'.prod
+            (hid0.snd'.snd'.snd'.fst'.prod htail))))
+      exact (isPPTOn_floodStep_aux hE hn hr (hH.sampleKC.preprocess hn) htl).congr fun p => by
+        rcases p with ⟨n, pks, kStar, cStar, sc⟩
+        cases sc with
+        | nil => simp [encryptScenarioAtStepFuel_succ_succ_nil]
+        | cons m rest => simp [encryptScenarioAtStepFuel_succ_succ_cons]
 
-/-- Under `rmlValidAt U tChal q r₀ r₁`, the ideal flooding protocol `fosamFloodProtoIdeal`
-produces the **exact same distribution** on `r₀` and `r₁`. -/
-theorem eval_fosamFloodProtoIdeal_eq_of_rmlValidAt
-    (H : HIBE) (E : SymCipher) (D tChal tBreak U q n : ℕ)
-    {r₀ r₁ : Scenario} (hval : rmlValidAt U tChal q r₀ r₁ = true) :
-    ProbComp.eval (fosamFloodProtoIdeal H E D tChal tBreak U q n r₀) =
-      ProbComp.eval (fosamFloodProtoIdeal H E D tChal tBreak U q n r₁) := by
-  simp only [rmlValidAt, Bool.and_eq_true, decide_eq_true_eq] at hval
-  rcases hval with ⟨⟨⟨hrml, hq⟩, _⟩, _⟩
-  rw [rmlValid_eq_true_iff] at hrml
-  rcases hrml with ⟨_, _, hlen, hzip, _⟩
-  simp only [fosamFloodProtoIdeal, fosamFloodHybrid, ProbComp.eval_bind]
-  congr 1; funext userKeys
-  rw [encryptScenarioHybrid_ge_eq H E (epochId D tChal) n userKeys.1 hq hlen hzip]
-
-/-! ### Hybrid-Step `PR-HID-CPA` Reduction -/
-
-/-- Generate `U` users' `(pk, sk')` pairs, placing `(pkChal, skChal)` at slot `target` and
-generating all other slots freshly via `H.keyGen` and `skGenStack`. -/
-def genUserKeysWithTarget (H : HIBE) (ids : List EpochId) (n : ℕ)
-    (pkChal skChal : List Bool) (target : ℕ) :
-    ℕ → ProbComp (List (List Bool) × List (List Bool))
-  | 0 => pure ([], [])
-  | u + 1 =>
-    if target == 0 then do
-      let rest ← genUserKeysSim H ids n u
-      return (pkChal :: rest.1, skChal :: rest.2)
-    else do
-      let keys ← H.keyGen n
-      let st ← skGenStack H n keys.2 ids
-      let rest ← genUserKeysWithTarget H ids n pkChal skChal (target - 1) u
-      return (keys.1 :: rest.1, encKeyStack st :: rest.2)
-
-/-- Encrypt scenario `r` in hybrid step `h`: positions `< h` use `H.sampleKC`, position `h`
-uses the provided challenge tuple `(kStar, cStar)`, and positions `> h` use real `H.enc`. -/
-def encryptScenarioAtStep (H : HIBE) (E : SymCipher) (idChal : EpochId) (n : ℕ)
-    (pks : List (List Bool)) (kStar cStar : List Bool) :
-    ℕ → Scenario → ProbComp (List FloodedPacket)
-  | _, [] => pure []
-  | 0, m :: rest => do
-    let c' ← E.encrypt n (E.kdf n kStar) m.payload
-    let tl ← encryptScenarioHybrid H E idChal n pks 0 rest
-    return ((m.sender, m.epoch), encPair encBits encBits (cStar, c')) :: tl
-  | h + 1, m :: rest => do
-    let kc ← H.sampleKC n
-    let c' ← E.encrypt n (E.kdf n kc.1) m.payload
-    let tl ← encryptScenarioAtStep H E idChal n pks kStar cStar h rest
-    return ((m.sender, m.epoch), encPair encBits encBits (kc.2, c')) :: tl
-
-/-- Oracle-PPT `PR-HID-CPA` reduction distinguishing hybrid `h` from hybrid `h + 1` in Kuhn's
-`RM\bar{L}` game for fixed side `side : Bool`. -/
-def rmlHybridToPRHIDRun (H : HIBE) (E : SymCipher)
-    (A : KuhnAdversary Scenario FloodObservation)
+/-- The `RM\bar{L}`-to-`PR-HID-CPA` reduction adversary `rmlHybridToPRHIDAdv` is uniform
+strict oracle PPT (`PRHIDAdversary.IsPPT`) whenever `H`, `E`, `A`, `skLimit`, and `encLimit`
+are PPT / polynomial-time. -/
+theorem isPPT_rmlHybridToPRHIDAdv {H : HIBE} {E : SymCipher} (hH : H.IsPPT) (hE : E.IsPPT)
+    {A : KuhnAdversary Scenario FloodObservation}
+    (hA : A.IsPPT encScenario encFloodObservation)
     (D tChal tBreak U q h : ℕ) (side : Bool)
-    (skLimit encLimit : ℕ → ℕ) (n : ℕ) (pkChal : List Bool) :
-    WordOracleComp PRHIDOp Bool := do
-  let choice ← ProbOracleComp.sample (A.choose n)
-  let r₀ := choice.1.1
-  let r₁ := choice.1.2
-  let r := if side then r₁ else r₀
+    {skLimit encLimit : ℕ → ℕ}
+    (hskLim : ComputableInPolyTime skLimit encUnary encUnary)
+    (hencLim : ComputableInPolyTime encLimit encUnary encUnary) :
+    (rmlHybridToPRHIDAdv H E A D tChal tBreak U q h side skLimit encLimit).IsPPT := by
   let idChal := epochId D tChal
   let ids := stackIds D tBreak
-  if rmlValidAt U tChal q r₀ r₁ then
-    match r[h]? with
-    | none =>
-      let _ ← List.take (encLimit n) <$>
-        ProbOracleComp.query (spec := fun _ : PRHIDOp × List Bool => List Bool)
-          (PRHIDOp.enc, idChal)
-      let userKeys ← ProbOracleComp.sample (genUserKeysSim H ids n U)
-      let packets ← ProbOracleComp.sample (encryptScenarioHybrid H E idChal n userKeys.1 h r)
-      ProbOracleComp.sample (A.guess n choice.2 (userKeys, packets))
-    | some msgH =>
-      let skChal ← queryStackOracle (skLimit n) ids
-      let kcEnc ← List.take (encLimit n) <$>
-        ProbOracleComp.query (spec := fun _ : PRHIDOp × List Bool => List Bool)
-          (PRHIDOp.enc, idChal)
-      let userKeys ← ProbOracleComp.sample
-        (genUserKeysWithTarget H ids n pkChal skChal msgH.recipient U)
-      let packets ← ProbOracleComp.sample
-        (encryptScenarioAtStep H E idChal n userKeys.1 (unframe kcEnc) (dropFrame kcEnc) h r)
-      ProbOracleComp.sample (A.guess n choice.2 (userKeys, packets))
-  else
-    let _ ← List.take (encLimit n) <$>
-      ProbOracleComp.query (spec := fun _ : PRHIDOp × List Bool => List Bool)
-        (PRHIDOp.enc, idChal)
-    return false
-
-/-- Assembled `PRHIDAdversary` for hybrid step `h` of Kuhn's `RM\bar{L}` privacy proof. -/
-def rmlHybridToPRHIDAdv (H : HIBE) (E : SymCipher)
-    (A : KuhnAdversary Scenario FloodObservation)
-    (D tChal tBreak U q h : ℕ) (side : Bool)
-    (skLimit encLimit : ℕ → ℕ) : PRHIDAdversary where
-  run := rmlHybridToPRHIDRun H E A D tChal tBreak U q h side skLimit encLimit
-
-/-! ### Distribution Equivalence of `rmlHybridToPRHIDAdv` -/
-
-private theorem pmf_bind_congr_support_rml {α β : Type*} {p : PMF α} {f g : α → PMF β}
-    (h : ∀ a ∈ p.support, f a = g a) : p.bind f = p.bind g := by
-  ext b
-  simp only [PMF.bind_apply]
-  refine tsum_congr fun a => ?_
-  by_cases ha : p a = 0
-  · simp [ha]
-  · have hs : a ∈ p.support := by simpa [PMF.mem_support_iff] using ha
-    rw [h a hs]
-
-private theorem eval_genUserKeysWithTarget_eq_sim
-    (H : HIBE) (ids : List EpochId) (n target U : ℕ) (htarget : target < U) :
-    ((ProbComp.eval (H.keyGen n)).bind fun chalKeys =>
-      (ProbComp.eval (skGenStack H n chalKeys.2 ids)).bind fun chalSt =>
-        (ProbComp.eval (genUserKeysWithTarget H ids n chalKeys.1 (encKeyStack chalSt) target U)).map
-          fun userKeys => (chalKeys.1, userKeys)) =
-    (ProbComp.eval (genUserKeysSim H ids n U)).map fun userKeys =>
-      (userKeys.1.getD target [], userKeys) := by
-  induction U generalizing target with
-  | zero => omega
-  | succ u ih =>
-    cases target with
-    | zero =>
-      simp only [genUserKeysWithTarget, beq_self_eq_true, ↓reduceIte, genUserKeysSim,
-        ProbComp.eval_bind, ProbComp.eval_pure, PMF.map_bind, PMF.pure_map, List.getD_cons_zero]
-    | succ t =>
-      have ht : t < u := Nat.lt_of_succ_lt_succ htarget
-      have ih' := ih t ht
-      simp only [genUserKeysWithTarget, Nat.succ_ne_zero, beq_iff_eq, ↓reduceIte,
-        Nat.add_sub_cancel, genUserKeysSim, ProbComp.eval_bind, ProbComp.eval_pure, PMF.map_bind,
-        PMF.pure_map]
-      have hcomm :
-          ((ProbComp.eval (H.keyGen n)).bind fun chalKeys =>
-            (ProbComp.eval (skGenStack H n chalKeys.2 ids)).bind fun chalSt =>
-              (ProbComp.eval (H.keyGen n)).bind fun headKeys =>
-                (ProbComp.eval (skGenStack H n headKeys.2 ids)).bind fun headSt =>
-                  (ProbComp.eval (genUserKeysWithTarget H ids n chalKeys.1
-                    (encKeyStack chalSt) t u)).bind fun rest =>
-                    PMF.pure (chalKeys.1, (headKeys.1 :: rest.1, encKeyStack headSt :: rest.2))) =
-          (ProbComp.eval (H.keyGen n)).bind fun headKeys =>
-            (ProbComp.eval (skGenStack H n headKeys.2 ids)).bind fun headSt =>
-              ((ProbComp.eval (H.keyGen n)).bind fun chalKeys =>
-                (ProbComp.eval (skGenStack H n chalKeys.2 ids)).bind fun chalSt =>
-                  (ProbComp.eval (genUserKeysWithTarget H ids n chalKeys.1
-                    (encKeyStack chalSt) t u)).map fun rest => (chalKeys.1, rest)).bind fun q =>
-                PMF.pure (q.1, (headKeys.1 :: q.2.1, encKeyStack headSt :: q.2.2)) := by
-        simp only [PMF.bind_map, PMF.bind_bind, Function.comp_def]
-        pmf_swap
-      rw [hcomm, ih']
-      simp only [PMF.bind_map, Function.comp_def, List.getD_cons_succ]
-
-private theorem eval_encryptScenarioAtStep_real
-    (H : HIBE) (E : SymCipher) (idChal : EpochId) (n : ℕ)
-    (pks : List (List Bool)) :
-    ∀ {h : ℕ} {r : Scenario} {msgH : ConversationMessage},
-      r[h]? = some msgH →
-      ((ProbComp.eval (H.enc n (pks.getD msgH.recipient []) idChal)).bind fun kc =>
-        ProbComp.eval (encryptScenarioAtStep H E idChal n pks kc.1 kc.2 h r)) =
-      ProbComp.eval (encryptScenarioHybrid H E idChal n pks h r)
-  | _, [], _, hget => by simp at hget
-  | 0, m :: rest, msgH, hget => by
-    simp only [List.getElem?_cons_zero, Option.some.injEq] at hget
-    subst hget
-    simp only [encryptScenarioAtStep, encryptScenarioHybrid, ProbComp.eval_bind]
-  | h + 1, m :: rest, msgH, hget => by
-    simp only [List.getElem?_cons_succ] at hget
-    have ih := eval_encryptScenarioAtStep_real H E idChal n pks hget
-    simp only [encryptScenarioAtStep, encryptScenarioHybrid, ProbComp.eval_bind]
-    rw [← ih]
-    simp only [PMF.bind_bind]
-    pmf_swap
-
-private theorem eval_encryptScenarioAtStep_rand
-    (H : HIBE) (E : SymCipher) (idChal : EpochId) (n : ℕ)
-    (pks : List (List Bool)) :
-    ∀ {h : ℕ} {r : Scenario} {msgH : ConversationMessage},
-      r[h]? = some msgH →
-      ((ProbComp.eval (H.sampleKC n)).bind fun kc =>
-        ProbComp.eval (encryptScenarioAtStep H E idChal n pks kc.1 kc.2 h r)) =
-      ProbComp.eval (encryptScenarioHybrid H E idChal n pks (h + 1) r)
-  | _, [], _, hget => by simp at hget
-  | 0, m :: rest, msgH, hget => by
-    simp only [List.getElem?_cons_zero, Option.some.injEq] at hget
-    subst hget
-    simp only [encryptScenarioAtStep, encryptScenarioHybrid, ProbComp.eval_bind]
-  | h + 1, m :: rest, msgH, hget => by
-    simp only [List.getElem?_cons_succ] at hget
-    have ih := eval_encryptScenarioAtStep_rand H E idChal n pks hget
-    simp only [encryptScenarioAtStep, encryptScenarioHybrid, ProbComp.eval_bind]
-    rw [← ih]
-    simp only [PMF.bind_bind]
-    pmf_swap
-
-private theorem encryptScenarioHybrid_eq_of_length_le
-    (H : HIBE) (E : SymCipher) (idChal : EpochId) (n : ℕ)
-    (pks : List (List Bool)) :
-    ∀ {h : ℕ} {r : Scenario}, r.length ≤ h →
-      encryptScenarioHybrid H E idChal n pks h r =
-        encryptScenarioHybrid H E idChal n pks (h + 1) r
-  | _, [], _ => rfl
-  | 0, _ :: _, hle => by simp at hle
-  | h + 1, m :: rest, hle => by
-    have ih := encryptScenarioHybrid_eq_of_length_le H E idChal n pks
-      (h := h) (r := rest) (by simp at hle; omega)
-    simp only [encryptScenarioHybrid, ih]
-
-private theorem unframe_encPair_rml (a b : List Bool) :
-    unframe (encPair encBits encBits (a, b)) = a := by
-  simp only [encPair_apply, encBits_apply, unframe_frame_append]
-
-private theorem dropFrame_encPair_rml (a b : List Bool) :
-    dropFrame (encPair encBits encBits (a, b)) = b := by
-  simp only [encPair_apply, encBits_apply, dropFrame_frame_append]
-
-/-- Exact hybrid simulation lemma: running `rmlHybridToPRHIDAdv` against real (`bit = false`)
-or random (`bit = true`) `PR-HID-CPA` produces the exact same distribution as Kuhn's privacy
-trial using `fosamFloodHybrid ... h` (`bit = false`) or `fosamFloodHybrid ... (h + 1)`
-(`bit = true`). -/
-theorem eval_prHIDCPAGame_rmlHybridToPRHIDAdv
-    {H : HIBE} {E : SymCipher}
-    (A : KuhnAdversary Scenario FloodObservation)
-    {D tChal tBreak U q h n : ℕ} (side : Bool)
-    (hlt : tChal < tBreak)
-    {skLimit encLimit : ℕ → ℕ}
-    (hskLim : ∀ pk msk, (pk, msk) ∈ (ProbComp.eval (H.keyGen n)).support →
-      ∀ eid ∈ stackIds D tBreak, ∀ key ∈ (ProbComp.eval (H.skGen n msk eid)).support,
-        (encPair encBits encBits key).length ≤ skLimit n)
-    (hencLim : ∀ pk msk, (pk, msk) ∈ (ProbComp.eval (H.keyGen n)).support →
-      (∀ kc ∈ (ProbComp.eval (H.enc n pk (epochId D tChal))).support,
-        (encPair encBits encBits kc).length ≤ encLimit n) ∧
-      (∀ kc ∈ (ProbComp.eval (H.sampleKC n)).support,
-        (encPair encBits encBits kc).length ≤ encLimit n))
-    (bit : Bool) :
-    ProbComp.eval (prHIDCPAGame H
-      (rmlHybridToPRHIDAdv H E A D tChal tBreak U q h side skLimit encLimit) bit n) =
-    ProbComp.eval (kuhnPrivacyTrial (fun _ => rmlValidAt U tChal q)
-      (fosamFloodHybrid H E D tChal tBreak U (if bit then h + 1 else h)) A side n) := by
-  set idChal := epochId D tChal
-  set ids := stackIds D tBreak
-  have hAdmSome : PRHIDState.admissible
-      { queriedIds := ids.reverse, challengeId := some idChal } = true := by
-    rw [PRHIDState.admissible_eq_true_iff]
-    exact ⟨idChal, rfl, fun q' hq' => not_prefix_of_mem_stackIds hlt (List.mem_reverse.mp hq')⟩
-  have hAdmEmpty : PRHIDState.admissible
-      { queriedIds := [], challengeId := some idChal } = true := by
-    rw [PRHIDState.admissible_eq_true_iff]
-    exact ⟨idChal, rfl, fun _ hq' => by cases hq'⟩
-  rw [eval_prHIDCPAGame, eval_kuhnPrivacyTrial]
-  -- Hoist `A.choose n` to the outside by commutativity of independent `PMF.bind`s.
-  have hPull :
-      ((ProbComp.eval (H.keyGen n)).bind fun keys =>
-        (ProbOracleComp.runWith
-          (fun req st => ProbComp.eval (prHIDOracle H bit n keys.1 keys.2 req st))
-          ((rmlHybridToPRHIDAdv H E A D tChal tBreak U q h side skLimit encLimit).run n keys.1)
-          { queriedIds := [], challengeId := none }).map
-          (fun res => if res.2.admissible then res.1 else false)) =
-      (ProbComp.eval (A.choose n)).bind fun choice =>
-        (ProbComp.eval (H.keyGen n)).bind fun keys =>
-          (ProbOracleComp.runWith
-            (fun req st => ProbComp.eval (prHIDOracle H bit n keys.1 keys.2 req st))
-            (if rmlValidAt U tChal q choice.1.1 choice.1.2 then
-              match (if side then choice.1.2 else choice.1.1)[h]? with
-              | none => do
-                let _ ← List.take (encLimit n) <$>
-                  ProbOracleComp.query (spec := fun _ : PRHIDOp × List Bool => List Bool)
-                    (PRHIDOp.enc, idChal)
-                let userKeys ← ProbOracleComp.sample (genUserKeysSim H ids n U)
-                let packets ← ProbOracleComp.sample
-                  (encryptScenarioHybrid H E idChal n userKeys.1 h
-                    (if side then choice.1.2 else choice.1.1))
-                ProbOracleComp.sample (A.guess n choice.2 (userKeys, packets))
-              | some msgH => do
-                let skChal ← queryStackOracle (skLimit n) ids
-                let kcEnc ← List.take (encLimit n) <$>
-                  ProbOracleComp.query (spec := fun _ : PRHIDOp × List Bool => List Bool)
-                    (PRHIDOp.enc, idChal)
-                let userKeys ← ProbOracleComp.sample
-                  (genUserKeysWithTarget H ids n keys.1 skChal msgH.recipient U)
-                let packets ← ProbOracleComp.sample
-                  (encryptScenarioAtStep H E idChal n userKeys.1
-                    (unframe kcEnc) (dropFrame kcEnc) h
-                    (if side then choice.1.2 else choice.1.1))
-                ProbOracleComp.sample (A.guess n choice.2 (userKeys, packets))
-            else do
-              let _ ← List.take (encLimit n) <$>
-                ProbOracleComp.query (spec := fun _ : PRHIDOp × List Bool => List Bool)
-                  (PRHIDOp.enc, idChal)
-              return false)
-            { queriedIds := [], challengeId := none }).map
-            (fun res => if res.2.admissible then res.1 else false) := by
-    simp only [rmlHybridToPRHIDAdv, rmlHybridToPRHIDRun, ProbOracleComp.runWith_bind,
-      ProbOracleComp.runWith_sample, PMF.bind_map, PMF.map_bind, Function.comp_def]
-    pmf_swap
-  rw [hPull]
-  congr 1; funext choice
-  set r := if side then choice.1.2 else choice.1.1
-  by_cases hval : rmlValidAt U tChal q choice.1.1 choice.1.2 = true
-  · simp only [hval, ↓reduceIte]
-    cases hget : r[h]? with
-    | none =>
-      have hlen_le : r.length ≤ h := List.getElem?_eq_none_iff.mp hget
-      have hstep : ∀ keys : List Bool × List Bool,
-          (ProbOracleComp.runWith
-            (fun req st => ProbComp.eval (prHIDOracle H bit n keys.1 keys.2 req st))
-            (do
-              let _ ← List.take (encLimit n) <$>
-                ProbOracleComp.query (spec := fun _ : PRHIDOp × List Bool => List Bool)
-                  (PRHIDOp.enc, idChal)
-              let userKeys ← ProbOracleComp.sample (genUserKeysSim H ids n U)
-              let packets ← ProbOracleComp.sample
-                (encryptScenarioHybrid H E idChal n userKeys.1 h r)
-              ProbOracleComp.sample (A.guess n choice.2 (userKeys, packets)))
-            { queriedIds := [], challengeId := none }).map
-            (fun res => if res.2.admissible then res.1 else false) =
-          (ProbComp.eval (fosamFloodHybrid H E D tChal tBreak U
-            (if bit then h + 1 else h) n r)).bind fun out =>
-            ProbComp.eval (A.guess n choice.2 out) := by
-        intro keys
-        simp only [ProbOracleComp.runWith_bind, ProbOracleComp.runWith_map,
-          ProbOracleComp.runWith_query, prHIDOracle_enc_none, ProbOracleComp.runWith_sample,
-          PMF.bind_map, PMF.map_bind, PMF.map_comp, Function.comp_def, fosamFloodHybrid]
-        cases bit
-        · simp only [Bool.false_eq_true, ↓reduceIte, ProbComp.eval_bind, ProbComp.eval_pure,
-            PMF.bind_bind, PMF.pure_bind, Prod.map_apply, id_eq, hAdmEmpty, PMF.map_id',
-            PMF.bind_const]
-          rfl
-        · simp only [↓reduceIte, ProbComp.eval_bind, ProbComp.eval_pure, PMF.bind_bind,
-            PMF.pure_bind, Prod.map_apply, id_eq, hAdmEmpty, PMF.map_id', PMF.bind_const]
-          congr 1; funext userKeys
-          rw [encryptScenarioHybrid_eq_of_length_le H E idChal n userKeys.1 hlen_le]
-      simp only [hstep, PMF.bind_const]
-    | some msgH =>
-      -- Extract `msgH.recipient < U` from `hval`.
-      have hmem : msgH ∈ r := List.mem_of_getElem? hget
-      have hrec : msgH.recipient < U := by
-        have hv := hval
-        simp only [rmlValidAt, Bool.and_eq_true, List.all_eq_true, decide_eq_true_eq] at hv
-        cases side
-        · exact (hv.1.2 msgH hmem).1
-        · exact (hv.2 msgH hmem).1
-      -- Simplify the oracle execution on supported `keys`.
-      have hbody : ∀ keys ∈ (ProbComp.eval (H.keyGen n)).support,
-          (ProbOracleComp.runWith
-            (fun req st => ProbComp.eval (prHIDOracle H bit n keys.1 keys.2 req st))
-            (do
-              let skChal ← queryStackOracle (skLimit n) ids
-              let kcEnc ← List.take (encLimit n) <$>
-                ProbOracleComp.query (spec := fun _ : PRHIDOp × List Bool => List Bool)
-                  (PRHIDOp.enc, idChal)
-              let userKeys ← ProbOracleComp.sample
-                (genUserKeysWithTarget H ids n keys.1 skChal msgH.recipient U)
-              let packets ← ProbOracleComp.sample
-                (encryptScenarioAtStep H E idChal n userKeys.1
-                  (unframe kcEnc) (dropFrame kcEnc) h r)
-              ProbOracleComp.sample (A.guess n choice.2 (userKeys, packets)))
-            { queriedIds := [], challengeId := none }).map
-            (fun res => if res.2.admissible then res.1 else false) =
-          (ProbComp.eval (skGenStack H n keys.2 ids)).bind fun chalSt =>
-            (ProbComp.eval (genUserKeysWithTarget H ids n keys.1 (encKeyStack chalSt)
-              msgH.recipient U)).bind fun userKeys =>
-              (ProbComp.eval (if bit then H.sampleKC n else H.enc n keys.1 idChal)).bind fun kc =>
-                (ProbComp.eval (encryptScenarioAtStep H E idChal n userKeys.1 kc.1 kc.2 h r)).bind
-                  fun pkts => ProbComp.eval (A.guess n choice.2 (userKeys, pkts)) := by
-        rintro ⟨pkChal, mskChal⟩ hkm
-        simp only [ProbOracleComp.runWith_bind, PMF.map_bind]
-        rw [runWith_queryStackOracle H bit n pkChal mskChal (skLimit n) ids
-          { queriedIds := [], challengeId := none } (hskLim pkChal mskChal hkm)]
-        simp only [List.append_nil, PMF.bind_map, ProbOracleComp.runWith_map,
-          ProbOracleComp.runWith_query, prHIDOracle_enc_none, ProbOracleComp.runWith_sample,
-          Function.comp_def]
-        congr 1; funext chalSt
-        cases bit
-        · simp only [Bool.false_eq_true, ↓reduceIte, ProbComp.eval_bind, ProbComp.eval_pure,
-            PMF.bind_bind, PMF.pure_bind, Prod.map_apply, id_eq, PMF.map_comp, Function.comp_def,
-            hAdmSome, PMF.map_id']
-          have hswap :
-              ((ProbComp.eval (H.enc n pkChal idChal)).bind fun kc =>
-                (ProbComp.eval (genUserKeysWithTarget H ids n pkChal (encKeyStack chalSt)
-                  msgH.recipient U)).bind fun userKeys =>
-                  (ProbComp.eval (encryptScenarioAtStep H E idChal n userKeys.1
-                    (unframe (List.take (encLimit n) (encPair encBits encBits kc)))
-                    (dropFrame (List.take (encLimit n) (encPair encBits encBits kc))) h r)).bind
-                    fun pkts => ProbComp.eval (A.guess n choice.2 (userKeys, pkts))) =
-              (ProbComp.eval (H.enc n pkChal idChal)).bind fun kc =>
-                (ProbComp.eval (genUserKeysWithTarget H ids n pkChal (encKeyStack chalSt)
-                  msgH.recipient U)).bind fun userKeys =>
-                  (ProbComp.eval (encryptScenarioAtStep H E idChal n userKeys.1
-                    kc.1 kc.2 h r)).bind fun pkts =>
-                      ProbComp.eval (A.guess n choice.2 (userKeys, pkts)) := by
-            refine pmf_bind_congr_support_rml ?_
-            rintro ⟨k, c⟩ hkc
-            have htake : List.take (encLimit n) (encPair encBits encBits (k, c)) =
-                encPair encBits encBits (k, c) :=
-              List.take_of_length_le ((hencLim pkChal mskChal hkm).1 (k, c) hkc)
-            simp only [htake, unframe_encPair_rml, dropFrame_encPair_rml]
-          rw [hswap]
-          pmf_swap
-        · simp only [↓reduceIte, ProbComp.eval_bind, ProbComp.eval_pure, PMF.bind_bind,
-            PMF.pure_bind, Prod.map_apply, id_eq, PMF.map_comp, Function.comp_def, hAdmSome,
-            PMF.map_id']
-          have hswap :
-              ((ProbComp.eval (H.sampleKC n)).bind fun kc =>
-                (ProbComp.eval (genUserKeysWithTarget H ids n pkChal (encKeyStack chalSt)
-                  msgH.recipient U)).bind fun userKeys =>
-                  (ProbComp.eval (encryptScenarioAtStep H E idChal n userKeys.1
-                    (unframe (List.take (encLimit n) (encPair encBits encBits kc)))
-                    (dropFrame (List.take (encLimit n) (encPair encBits encBits kc))) h r)).bind
-                    fun pkts => ProbComp.eval (A.guess n choice.2 (userKeys, pkts))) =
-              (ProbComp.eval (H.sampleKC n)).bind fun kc =>
-                (ProbComp.eval (genUserKeysWithTarget H ids n pkChal (encKeyStack chalSt)
-                  msgH.recipient U)).bind fun userKeys =>
-                  (ProbComp.eval (encryptScenarioAtStep H E idChal n userKeys.1
-                    kc.1 kc.2 h r)).bind fun pkts =>
-                      ProbComp.eval (A.guess n choice.2 (userKeys, pkts)) := by
-            refine pmf_bind_congr_support_rml ?_
-            rintro ⟨k, c⟩ hkc
-            have htake : List.take (encLimit n) (encPair encBits encBits (k, c)) =
-                encPair encBits encBits (k, c) :=
-              List.take_of_length_le ((hencLim pkChal mskChal hkm).2 (k, c) hkc)
-            simp only [htake, unframe_encPair_rml, dropFrame_encPair_rml]
-          rw [hswap]
-          pmf_swap
-      rw [pmf_bind_congr_support_rml hbody]
-      -- Collapse `genUserKeysWithTarget` via `eval_genUserKeysWithTarget_eq_sim`.
-      have hSimU := eval_genUserKeysWithTarget_eq_sim H ids n msgH.recipient U hrec
-      have hRefold :
-          ((ProbComp.eval (H.keyGen n)).bind fun keys =>
-            (ProbComp.eval (skGenStack H n keys.2 ids)).bind fun chalSt =>
-              (ProbComp.eval (genUserKeysWithTarget H ids n keys.1 (encKeyStack chalSt)
-                msgH.recipient U)).bind fun userKeys =>
-                (ProbComp.eval (if bit then H.sampleKC n else H.enc n keys.1 idChal)).bind fun kc =>
-                  (ProbComp.eval (encryptScenarioAtStep H E idChal n userKeys.1 kc.1 kc.2 h r)).bind
-                    fun pkts => ProbComp.eval (A.guess n choice.2 (userKeys, pkts))) =
-          ((ProbComp.eval (H.keyGen n)).bind fun chalKeys =>
-            (ProbComp.eval (skGenStack H n chalKeys.2 ids)).bind fun chalSt =>
-              (ProbComp.eval (genUserKeysWithTarget H ids n chalKeys.1 (encKeyStack chalSt)
-                msgH.recipient U)).map fun userKeys => (chalKeys.1, userKeys)).bind fun q =>
-            (ProbComp.eval (if bit then H.sampleKC n else H.enc n q.1 idChal)).bind fun kc =>
-              (ProbComp.eval (encryptScenarioAtStep H E idChal n q.2.1 kc.1 kc.2 h r)).bind
-                fun pkts => ProbComp.eval (A.guess n choice.2 (q.2, pkts)) := by
-        simp only [PMF.bind_bind, PMF.bind_map, Function.comp_def]
-      rw [hRefold, hSimU]
-      simp only [PMF.bind_map, Function.comp_def, fosamFloodHybrid, ProbComp.eval_bind,
-        ProbComp.eval_pure, PMF.bind_bind, PMF.pure_bind]
-      congr 1; funext userKeys
-      cases bit
-      · simp only [Bool.false_eq_true, ↓reduceIte]
-        rw [← PMF.bind_bind, eval_encryptScenarioAtStep_real H E idChal n userKeys.1 hget]
-      · simp only [↓reduceIte]
-        rw [← PMF.bind_bind, eval_encryptScenarioAtStep_rand H E idChal n userKeys.1 hget]
-  · -- Invalid query: both sides output `PMF.pure false`.
-    simp only [hval, Bool.false_eq_true, ↓reduceIte]
-    have hconst : ∀ keys : List Bool × List Bool,
-        (ProbOracleComp.runWith
-          (fun req st => ProbComp.eval (prHIDOracle H bit n keys.1 keys.2 req st))
-          (do
-            let _ ← List.take (encLimit n) <$>
+  let e0 := encPair encUnary encBits
+  let eChoice := encPair (encPair encScenario encScenario) encBits
+  let e1 := encPair e0 eChoice
+  have hid0 : ComputableInPolyTime (fun p : ℕ × List Bool => p) e0 e0 :=
+    ComputableInPolyTime.id'
+  have hid1 : ComputableInPolyTime
+      (fun p : (ℕ × List Bool) × ((Scenario × Scenario) × List Bool) => p) e1 e1 :=
+    ComputableInPolyTime.id'
+  have hStep1 : IsOraclePPTOn (Operation := PRHIDOp) e0 eChoice
+      (fun p => ProbOracleComp.sample (A.choose p.1)) :=
+    (hA.choose.preprocess hid0.fst').isOraclePPTOn
+  have hCond1 : ComputableInPolyTime
+      (fun p : (ℕ × List Bool) × ((Scenario × Scenario) × List Bool) =>
+        rmlValidAt U tChal q p.2.1.1 p.2.1.2) e1 encBool :=
+    (computableInPolyTime_rmlValidAt U tChal q).comp hid1.snd'.fst'
+  have hNo1 : IsOraclePPTOn (Operation := PRHIDOp) e1 encBool
+      (fun p => do
+        let _ ← List.take (encLimit p.1.1) <$>
+          ProbOracleComp.query (spec := fun _ : PRHIDOp × List Bool => List Bool)
+            (PRHIDOp.enc, idChal)
+        return false) :=
+    (IsOraclePPTOn.query_take PRHIDOp.enc (ComputableInPolyTime.const idChal)
+      (hencLim.comp hid1.fst'.fst')).bind_with
+      ((ComputableInPolyTime.const false).isOraclePPTOn (Operation := PRHIDOp))
+  have hr1 : ComputableInPolyTime
+      (fun p : (ℕ × List Bool) × ((Scenario × Scenario) × List Bool) =>
+        if side then p.2.1.2 else p.2.1.1) e1 encScenario := by
+    cases side
+    · exact hid1.snd'.fst'.fst'
+    · exact hid1.snd'.fst'.snd'
+  have hCond2 : ComputableInPolyTime
+      (fun p : (ℕ × List Bool) × ((Scenario × Scenario) × List Bool) =>
+        decide (h < (if side then p.2.1.2 else p.2.1.1).length)) e1 encBool :=
+    ComputableInPolyTime.unary_lt' (ComputableInPolyTime.const h)
+      ((ComputableInPolyTime.length_list encConversationMessage).comp hr1)
+  have hTrue : IsOraclePPTOn (Operation := PRHIDOp) e1 encBool
+      (fun p => do
+        let msgH := (if side then p.2.1.2 else p.2.1.1).getD h ⟨0, 0, 0, []⟩
+        let skChal ← queryStackOracle (skLimit p.1.1) ids
+        let kcEnc ← List.take (encLimit p.1.1) <$>
+          ProbOracleComp.query (spec := fun _ : PRHIDOp × List Bool => List Bool)
+            (PRHIDOp.enc, idChal)
+        let userKeys ← ProbOracleComp.sample
+          (genUserKeysWithTarget H ids p.1.1 p.1.2 skChal msgH.recipient U)
+        let packets ← ProbOracleComp.sample
+          (encryptScenarioAtStepFuel H E idChal p.1.1 userKeys.1
+            (unframe kcEnc) (dropFrame kcEnc) q h (if side then p.2.1.2 else p.2.1.1))
+        ProbOracleComp.sample (A.guess p.1.1 p.2.2 (userKeys, packets))) := by
+    let e2 := encPair e1 encBits
+    let e3 := encPair e2 encBits
+    let e4 := encPair e3 (encPair (encList encBits) (encList encBits))
+    let e5 := encPair e4 (encList encFloodedPacket)
+    have hid2 : ComputableInPolyTime
+        (fun p : ((ℕ × List Bool) × ((Scenario × Scenario) × List Bool)) × List Bool => p)
+        e2 e2 :=
+      ComputableInPolyTime.id'
+    have hid3 : ComputableInPolyTime
+        (fun p : (((ℕ × List Bool) × ((Scenario × Scenario) × List Bool)) × List Bool) ×
+            List Bool => p) e3 e3 :=
+      ComputableInPolyTime.id'
+    have hid4 : ComputableInPolyTime
+        (fun p : ((((ℕ × List Bool) × ((Scenario × Scenario) × List Bool)) × List Bool) ×
+            List Bool) × (List (List Bool) × List (List Bool)) => p) e4 e4 :=
+      ComputableInPolyTime.id'
+    have hid5 : ComputableInPolyTime
+        (fun p : (((((ℕ × List Bool) × ((Scenario × Scenario) × List Bool)) × List Bool) ×
+            List Bool) × (List (List Bool) × List (List Bool))) × List FloodedPacket => p)
+        e5 e5 :=
+      ComputableInPolyTime.id'
+    have hqSk : IsOraclePPTOn (Operation := PRHIDOp) e1 encBits
+        (fun p => queryStackOracle (skLimit p.1.1) ids) :=
+      isOraclePPTOn_queryStackOracle_list
+        (hskLim.comp hid1.fst'.fst') (ComputableInPolyTime.const ids)
+    have hqEnc : IsOraclePPTOn (Operation := PRHIDOp) e2 encBits
+        (fun p => List.take (encLimit p.1.1.1) <$>
+          ProbOracleComp.query (spec := fun _ : PRHIDOp × List Bool => List Bool)
+            (PRHIDOp.enc, idChal)) :=
+      IsOraclePPTOn.query_take PRHIDOp.enc (ComputableInPolyTime.const idChal)
+        (hencLim.comp hid2.fst'.fst'.fst')
+    have hKeys0 : IsPPTOn e3 (encPair (encList encBits) (encList encBits))
+        (fun p => genUserKeysWithTarget H ids p.1.1.1.1 p.1.1.1.2 p.1.2
+          ((if side then p.1.1.2.1.2 else p.1.1.2.1.1).getD h ⟨0, 0, 0, []⟩).recipient U) :=
+      ((isPPTOn_genUserKeysWithTarget hH ids U).preprocess
+        (hid3.fst'.fst'.fst'.fst'.prod
+          (hid3.fst'.fst'.fst'.snd'.prod
+            (hid3.fst'.snd'.prod
+              (computableInPolyTime_conversationMessage_recipient.comp
+                (ComputableInPolyTime.listGetDWithInput
+                  (hr1.comp hid3.fst'.fst')
+                  (ComputableInPolyTime.const h)
+                  (⟨0, 0, 0, []⟩ : ConversationMessage))))))).congr fun _ => by
+        dsimp only
+        rfl
+    have hKeys : IsOraclePPTOn (Operation := PRHIDOp) e3
+        (encPair (encList encBits) (encList encBits))
+        (fun p => ProbOracleComp.sample
+          (genUserKeysWithTarget H ids p.1.1.1.1 p.1.1.1.2 p.1.2
+            ((if side then p.1.1.2.1.2 else p.1.1.2.1.1).getD h ⟨0, 0, 0, []⟩).recipient U)) :=
+      hKeys0.isOraclePPTOn
+    have hPkts : IsOraclePPTOn (Operation := PRHIDOp) e4 (encList encFloodedPacket)
+        (fun p => ProbOracleComp.sample
+          (encryptScenarioAtStepFuel H E idChal p.1.1.1.1.1 p.2.1
+            (unframe p.1.2) (dropFrame p.1.2) q h
+            (if side then p.1.1.1.2.1.2 else p.1.1.1.2.1.1))) := by
+      have hunf : ComputableInPolyTime
+          (fun p : ((((ℕ × List Bool) × ((Scenario × Scenario) × List Bool)) × List Bool) ×
+              List Bool) × (List (List Bool) × List (List Bool)) => unframe p.1.2)
+          e4 encBits := by
+        polytime
+      have hdrop : ComputableInPolyTime
+          (fun p : ((((ℕ × List Bool) × ((Scenario × Scenario) × List Bool)) × List Bool) ×
+              List Bool) × (List (List Bool) × List (List Bool)) => dropFrame p.1.2)
+          e4 encBits := by
+        polytime
+      exact (((isPPTOn_encryptScenarioAtStepFuel hH hE idChal q h).preprocess
+        (hid4.fst'.fst'.fst'.fst'.fst'.prod
+          (hid4.snd'.fst'.prod (hunf.prod (hdrop.prod
+            (hr1.comp hid4.fst'.fst'.fst')))))).congr fun _ => by
+        dsimp only; rfl).isOraclePPTOn
+    have hGuess : IsOraclePPTOn (Operation := PRHIDOp) e5 encBool
+        (fun p => ProbOracleComp.sample (A.guess p.1.1.1.1.1.1 p.1.1.1.1.2.2 (p.1.2, p.2))) :=
+      ((hA.guess.preprocess
+        (hid5.fst'.fst'.fst'.fst'.fst'.fst'.prod
+          (hid5.fst'.fst'.fst'.fst'.snd'.snd'.prod
+            (hid5.fst'.snd'.prod hid5.snd')))).congr fun _ => by
+        dsimp only).isOraclePPTOn
+    exact hqSk.bind_with <| hqEnc.bind_with <| hKeys.bind_with <| hPkts.bind_with hGuess
+  have hFalse : IsOraclePPTOn (Operation := PRHIDOp) e1 encBool
+      (fun p => do
+        let _ ← List.take (encLimit p.1.1) <$>
+          ProbOracleComp.query (spec := fun _ : PRHIDOp × List Bool => List Bool)
+            (PRHIDOp.enc, idChal)
+        let userKeys ← ProbOracleComp.sample (genUserKeysSim H ids p.1.1 U)
+        let packets ← ProbOracleComp.sample
+          (encryptScenarioHybridFuel H E idChal p.1.1 userKeys.1 q h
+            (if side then p.2.1.2 else p.2.1.1))
+        ProbOracleComp.sample (A.guess p.1.1 p.2.2 (userKeys, packets))) := by
+    let e2 := encPair e1 encBits
+    let e3 := encPair e2 (encPair (encList encBits) (encList encBits))
+    let e4 := encPair e3 (encList encFloodedPacket)
+    have hid2 : ComputableInPolyTime
+        (fun p : ((ℕ × List Bool) × ((Scenario × Scenario) × List Bool)) × List Bool => p)
+        e2 e2 :=
+      ComputableInPolyTime.id'
+    have hid3 : ComputableInPolyTime
+        (fun p : (((ℕ × List Bool) × ((Scenario × Scenario) × List Bool)) × List Bool) ×
+            (List (List Bool) × List (List Bool)) => p) e3 e3 :=
+      ComputableInPolyTime.id'
+    have hid4 : ComputableInPolyTime
+        (fun p : ((((ℕ × List Bool) × ((Scenario × Scenario) × List Bool)) × List Bool) ×
+            (List (List Bool) × List (List Bool))) × List FloodedPacket => p) e4 e4 :=
+      ComputableInPolyTime.id'
+    have hqEnc : IsOraclePPTOn (Operation := PRHIDOp) e1 encBits
+        (fun p => List.take (encLimit p.1.1) <$>
+          ProbOracleComp.query (spec := fun _ : PRHIDOp × List Bool => List Bool)
+            (PRHIDOp.enc, idChal)) :=
+      IsOraclePPTOn.query_take PRHIDOp.enc (ComputableInPolyTime.const idChal)
+        (hencLim.comp hid1.fst'.fst')
+    have hKeys : IsOraclePPTOn (Operation := PRHIDOp) e2
+        (encPair (encList encBits) (encList encBits))
+        (fun p => ProbOracleComp.sample (genUserKeysSim H ids p.1.1.1 U)) :=
+      ((isPPTOn_genUserKeysSim hH ids U).preprocess hid2.fst'.fst'.fst').isOraclePPTOn
+    have hPkts : IsOraclePPTOn (Operation := PRHIDOp) e3 (encList encFloodedPacket)
+        (fun p => ProbOracleComp.sample
+          (encryptScenarioHybridFuel H E idChal p.1.1.1.1 p.2.1 q h
+            (if side then p.1.1.2.1.2 else p.1.1.2.1.1))) :=
+      (((isPPTOn_encryptScenarioHybridFuel hH hE idChal q h).preprocess
+        (hid3.fst'.fst'.fst'.fst'.prod
+          (hid3.snd'.fst'.prod
+            (hr1.comp hid3.fst'.fst')))).congr fun _ => by
+        dsimp only; rfl).isOraclePPTOn
+    have hGuess : IsOraclePPTOn (Operation := PRHIDOp) e4 encBool
+        (fun p => ProbOracleComp.sample (A.guess p.1.1.1.1.1 p.1.1.1.2.2 (p.1.2, p.2))) :=
+      ((hA.guess.preprocess
+        (hid4.fst'.fst'.fst'.fst'.fst'.prod
+          (hid4.fst'.fst'.fst'.snd'.snd'.prod
+            (hid4.fst'.snd'.prod hid4.snd')))).congr fun _ => by
+        dsimp only).isOraclePPTOn
+    exact hqEnc.bind_with <| hKeys.bind_with <| hPkts.bind_with hGuess
+  rw [PRHIDAdversary.isPPT_iff]
+  have hBody : IsOraclePPTOn (Operation := PRHIDOp) e1 encBool
+      (fun p =>
+        if rmlValidAt U tChal q p.2.1.1 p.2.1.2 then
+          if decide (h < (if side then p.2.1.2 else p.2.1.1).length) then do
+            let msgH := (if side then p.2.1.2 else p.2.1.1).getD h ⟨0, 0, 0, []⟩
+            let skChal ← queryStackOracle (skLimit p.1.1) ids
+            let kcEnc ← List.take (encLimit p.1.1) <$>
               ProbOracleComp.query (spec := fun _ : PRHIDOp × List Bool => List Bool)
                 (PRHIDOp.enc, idChal)
-            return false)
-          { queriedIds := [], challengeId := none }).map
-          (fun res => if res.2.admissible then res.1 else false) =
-        PMF.pure false := by
-      intro keys
-      simp only [ProbOracleComp.runWith_bind, ProbOracleComp.runWith_map,
-        ProbOracleComp.runWith_query, prHIDOracle_enc_none, ProbOracleComp.runWith_pure,
-        PMF.map_bind, PMF.bind_map, PMF.pure_map, Function.comp_def]
-      cases bit <;>
-        simp only [Bool.false_eq_true, ↓reduceIte, ProbComp.eval_bind, ProbComp.eval_pure,
-          PMF.bind_bind, PMF.pure_bind, Prod.map_apply, id_eq, hAdmEmpty, PMF.bind_const]
-    simp only [hconst, PMF.bind_const]
+            let userKeys ← ProbOracleComp.sample
+              (genUserKeysWithTarget H ids p.1.1 p.1.2 skChal msgH.recipient U)
+            let packets ← ProbOracleComp.sample
+              (encryptScenarioAtStepFuel H E idChal p.1.1 userKeys.1
+                (unframe kcEnc) (dropFrame kcEnc) q h (if side then p.2.1.2 else p.2.1.1))
+            ProbOracleComp.sample (A.guess p.1.1 p.2.2 (userKeys, packets))
+          else do
+            let _ ← List.take (encLimit p.1.1) <$>
+              ProbOracleComp.query (spec := fun _ : PRHIDOp × List Bool => List Bool)
+                (PRHIDOp.enc, idChal)
+            let userKeys ← ProbOracleComp.sample (genUserKeysSim H ids p.1.1 U)
+            let packets ← ProbOracleComp.sample
+              (encryptScenarioHybridFuel H E idChal p.1.1 userKeys.1 q h
+                (if side then p.2.1.2 else p.2.1.1))
+            ProbOracleComp.sample (A.guess p.1.1 p.2.2 (userKeys, packets))
+        else do
+          let _ ← List.take (encLimit p.1.1) <$>
+            ProbOracleComp.query (spec := fun _ : PRHIDOp × List Bool => List Bool)
+              (PRHIDOp.enc, idChal)
+          return false) :=
+    IsOraclePPTOn.cond hCond1 (IsOraclePPTOn.cond hCond2 hTrue hFalse) hNo1
+  have hRun : IsOraclePPTOn (Operation := PRHIDOp) e0 encBool
+      (fun a =>
+        (rmlHybridToPRHIDAdv H E A D tChal tBreak U q h side skLimit encLimit).run a.1 a.2) := by
+    refine (hStep1.bind_with
+      (second := fun p choice =>
+        if rmlValidAt U tChal q choice.1.1 choice.1.2 then
+          if decide (h < (if side then choice.1.2 else choice.1.1).length) then do
+            let msgH := (if side then choice.1.2 else choice.1.1).getD h ⟨0, 0, 0, []⟩
+            let skChal ← queryStackOracle (skLimit p.1) ids
+            let kcEnc ← List.take (encLimit p.1) <$>
+              ProbOracleComp.query (spec := fun _ : PRHIDOp × List Bool => List Bool)
+                (PRHIDOp.enc, idChal)
+            let userKeys ← ProbOracleComp.sample
+              (genUserKeysWithTarget H ids p.1 p.2 skChal msgH.recipient U)
+            let packets ← ProbOracleComp.sample
+              (encryptScenarioAtStepFuel H E idChal p.1 userKeys.1
+                (unframe kcEnc) (dropFrame kcEnc) q h (if side then choice.1.2 else choice.1.1))
+            ProbOracleComp.sample (A.guess p.1 choice.2 (userKeys, packets))
+          else do
+            let _ ← List.take (encLimit p.1) <$>
+              ProbOracleComp.query (spec := fun _ : PRHIDOp × List Bool => List Bool)
+                (PRHIDOp.enc, idChal)
+            let userKeys ← ProbOracleComp.sample (genUserKeysSim H ids p.1 U)
+            let packets ← ProbOracleComp.sample
+              (encryptScenarioHybridFuel H E idChal p.1 userKeys.1 q h
+                (if side then choice.1.2 else choice.1.1))
+            ProbOracleComp.sample (A.guess p.1 choice.2 (userKeys, packets))
+        else do
+          let _ ← List.take (encLimit p.1) <$>
+            ProbOracleComp.query (spec := fun _ : PRHIDOp × List Bool => List Bool)
+              (PRHIDOp.enc, idChal)
+          return false)
+      hBody).congr fun ⟨n, pkChal⟩ State oracle s => ?_
+    rw [rmlHybridToPRHIDAdv_run, rmlHybridToPRHIDRun_eq]
+  exact hRun.isOraclePPT
 
-/-! ### Concrete Multi-Message `RM\bar{L}` Advantage Bound -/
+/-! ### End-to-End `RM\bar{L}` Privacy Theorem -/
 
-/-- **Forward-Secret Receiver-Message Unlinkability (`RM\bar{L}`)** (`main.tex:322–348, 696–707`):
-for any delegation-invariant PPT HIBE `H`, symmetric cipher `E`, tree depth `D`, epochs
-`tChal < tBreak ≤ totalEpochs D`, user count `U`, scenario length bound `q`, and ANY Kuhn
-adversary `A`, twice the `RM\bar{L}` guessing advantage of `A` against FoSAM's broadcast/flooding
-implicit-addressing protocol is bounded by the sum of `2 * q` `PR-HID-CPA` advantages of the
-explicit hybrid reductions `rmlHybridToPRHIDAdv`. -/
-theorem advantage_fosamFloodProto_le_sum_prHIDCPA
+private theorem negligible_finset_sum_range {f : ℕ → ℕ → ℝ≥0} :
+    ∀ k : ℕ, (∀ i < k, Negligible (fun n => f i n)) →
+      Negligible (fun n => ∑ i ∈ Finset.range k, f i n)
+  | 0, _ => by
+    simpa only [Finset.range_zero, Finset.sum_empty] using negligible_zero
+  | k + 1, hf => by
+    have hprev := negligible_finset_sum_range k (fun i hi => hf i (Nat.lt_succ_of_lt hi))
+    have hlast := hf k (Nat.lt_succ_self k)
+    have hsum : (fun n => ∑ i ∈ Finset.range (k + 1), f i n) =
+        (fun n => (∑ i ∈ Finset.range k, f i n) + f k n) := by
+      funext n
+      rw [Finset.sum_range_succ]
+    rw [hsum]
+    exact hprev.add hlast
+
+/-- **Section 6.2 Forward-Secret Receiver-Message Unlinkability (`RM\bar{L}`)**:
+assuming the underlying HIBE `H` is `PR-HID-CPA` secure, delegation-invariant, and PPT, and the
+symmetric cipher `E` is PPT, FoSAM's implicit-addressing flooding protocol `fosamFloodProto`
+satisfies Kuhn's privacy game (`SatisfiesPrivacyNotion`) for `rmlValidAt U tChal q` for every
+`tChal < tBreak ≤ totalEpochs D`, user count `U`, and scenario length bound `q`. -/
+theorem fosamFloodProto_satisfies_rml
     {H : HIBE} {E : SymCipher} {D tChal tBreak U q : ℕ}
+    (hPR : H.IsPRHIDCPA)
     (hDel : H.DelegationInvariant (fun _ => D))
-    (hH : H.IsPPT)
-    (A : KuhnAdversary Scenario FloodObservation)
+    (hH : H.IsPPT) (hE : E.IsPPT)
     (hlt : tChal < tBreak) (htBreak : tBreak ≤ totalEpochs D) :
-    ∃ (skLimit encLimit : ℕ → ℕ),
-      ComputableInPolyTime skLimit encUnary encUnary ∧
-      ComputableInPolyTime encLimit encUnary encUnary ∧
-      ∀ n,
-        2 * Game.guessingAdvantage
-          (ProbComp.eval (kuhnPrivacyGame (fun _ => rmlValidAt U tChal q)
-            (fosamFloodProto H E D tChal tBreak U) A n)) ≤
-        (∑ h ∈ Finset.range q,
-          Game.advantage
-            (ProbComp.eval (prHIDCPAGame H
-              (rmlHybridToPRHIDAdv H E A D tChal tBreak U q h false skLimit encLimit) false n))
-            (ProbComp.eval (prHIDCPAGame H
-              (rmlHybridToPRHIDAdv H E A D tChal tBreak U q h false skLimit encLimit) true n))) +
-        (∑ h ∈ Finset.range q,
-          Game.advantage
-            (ProbComp.eval (prHIDCPAGame H
-              (rmlHybridToPRHIDAdv H E A D tChal tBreak U q h true skLimit encLimit) false n))
-            (ProbComp.eval (prHIDCPAGame H
-              (rmlHybridToPRHIDAdv H E A D tChal tBreak U q h true skLimit encLimit) true n))) := by
-  obtain ⟨skLimit, encLimit, hskPPT, hencPPT, hskLim, hencLim⟩ :=
-    exists_oracle_reply_limits hH (epochId D tChal) (stackIds D tBreak)
-  refine ⟨skLimit, encLimit, hskPPT, hencPPT, fun n => ?_⟩
-  have hGuessEq :
-      Game.advantage
-        (ProbComp.eval (kuhnPrivacyTrial (fun _ => rmlValidAt U tChal q)
-          (fosamFloodProto H E D tChal tBreak U) A false n))
-        (ProbComp.eval (kuhnPrivacyTrial (fun _ => rmlValidAt U tChal q)
-          (fosamFloodProto H E D tChal tBreak U) A true n)) =
-      2 * Game.guessingAdvantage
-        (ProbComp.eval (kuhnPrivacyGame (fun _ => rmlValidAt U tChal q)
-          (fosamFloodProto H E D tChal tBreak U) A n)) := by
-    rw [eval_kuhnPrivacyGame]
-    exact Game.advantage_eq_two_mul_guessingAdvantage_uniform_bool_beq
-      (fun b => ProbComp.eval (kuhnPrivacyTrial (fun _ => rmlValidAt U tChal q)
-        (fosamFloodProto H E D tChal tBreak U) A b n))
-  rw [← hGuessEq]
-  -- Step 1: rewrite both real endpoints to `fosamFloodHybrid ... 0`.
-  have hRealEq : ∀ b : Bool,
-      ProbComp.eval (kuhnPrivacyTrial (fun _ => rmlValidAt U tChal q)
-        (fosamFloodProto H E D tChal tBreak U) A b n) =
-      ProbComp.eval (kuhnPrivacyTrial (fun _ => rmlValidAt U tChal q)
-        (fosamFloodHybrid H E D tChal tBreak U 0) A b n) := by
-    intro b
-    simp only [eval_kuhnPrivacyTrial]
-    congr 1; funext choice
-    by_cases hval : rmlValidAt U tChal q choice.1.1 choice.1.2 = true
-    · simp only [hval, ↓reduceIte, eval_fosamFloodProto_eq_hybrid_zero hDel htBreak]
-    · simp only [hval, Bool.false_eq_true, ↓reduceIte]
-  -- Step 2: ideal (`h = q`) trials for `false` and `true` are identical!
-  have hIdealEq :
-      ProbComp.eval (kuhnPrivacyTrial (fun _ => rmlValidAt U tChal q)
-        (fosamFloodHybrid H E D tChal tBreak U q) A false n) =
-      ProbComp.eval (kuhnPrivacyTrial (fun _ => rmlValidAt U tChal q)
-        (fosamFloodHybrid H E D tChal tBreak U q) A true n) := by
-    simp only [eval_kuhnPrivacyTrial, Bool.false_eq_true, ↓reduceIte]
-    congr 1; funext choice
-    by_cases hval : rmlValidAt U tChal q choice.1.1 choice.1.2 = true
-    · simp only [hval, ↓reduceIte]
-      rw [← fosamFloodProtoIdeal, ← fosamFloodProtoIdeal,
-        eval_fosamFloodProtoIdeal_eq_of_rmlValidAt H E D tChal tBreak U q n hval]
-    · simp only [hval, Bool.false_eq_true, ↓reduceIte]
-  -- Step 3: telescoping hybrid bound on each side `side : Bool`.
-  have hTele : ∀ (side : Bool) (k : ℕ),
-      Game.advantage
-        (ProbComp.eval (kuhnPrivacyTrial (fun _ => rmlValidAt U tChal q)
-          (fosamFloodHybrid H E D tChal tBreak U 0) A side n))
-        (ProbComp.eval (kuhnPrivacyTrial (fun _ => rmlValidAt U tChal q)
-          (fosamFloodHybrid H E D tChal tBreak U k) A side n)) ≤
-      ∑ h ∈ Finset.range k,
+    SatisfiesPrivacyNotion encScenario encFloodObservation
+      (fun _ => rmlValidAt U tChal q) (fosamFloodProto H E D tChal tBreak U) := by
+  rw [satisfiesPrivacyNotion_iff]
+  intro A hA
+  obtain ⟨skLimit, encLimit, hskPPT, hencPPT, hbound⟩ :=
+    advantage_fosamFloodProto_le_sum_prHIDCPA hDel hH A hlt htBreak
+  have hSide : ∀ side : Bool,
+      Negligible (fun n => ∑ h ∈ Finset.range q,
         Game.advantage
           (ProbComp.eval (prHIDCPAGame H
             (rmlHybridToPRHIDAdv H E A D tChal tBreak U q h side skLimit encLimit) false n))
           (ProbComp.eval (prHIDCPAGame H
-            (rmlHybridToPRHIDAdv H E A D tChal tBreak U q h side skLimit encLimit) true n)) := by
-    intro side k
-    induction k with
-    | zero =>
-      simp
-    | succ k ih =>
-      rw [Finset.sum_range_succ]
-      have hstep0 := eval_prHIDCPAGame_rmlHybridToPRHIDAdv (E := E) A side hlt
-        (hskLim n) (hencLim n) (h := k) (q := q) (U := U) false
-      have hstep1 := eval_prHIDCPAGame_rmlHybridToPRHIDAdv (E := E) A side hlt
-        (hskLim n) (hencLim n) (h := k) (q := q) (U := U) true
-      simp only [Bool.false_eq_true, ↓reduceIte] at hstep0 hstep1
-      calc Game.advantage
-            (ProbComp.eval (kuhnPrivacyTrial (fun _ => rmlValidAt U tChal q)
-              (fosamFloodHybrid H E D tChal tBreak U 0) A side n))
-            (ProbComp.eval (kuhnPrivacyTrial (fun _ => rmlValidAt U tChal q)
-              (fosamFloodHybrid H E D tChal tBreak U (k + 1)) A side n))
-          ≤ Game.advantage
-              (ProbComp.eval (kuhnPrivacyTrial (fun _ => rmlValidAt U tChal q)
-                (fosamFloodHybrid H E D tChal tBreak U 0) A side n))
-              (ProbComp.eval (kuhnPrivacyTrial (fun _ => rmlValidAt U tChal q)
-                (fosamFloodHybrid H E D tChal tBreak U k) A side n)) +
-            Game.advantage
-              (ProbComp.eval (kuhnPrivacyTrial (fun _ => rmlValidAt U tChal q)
-                (fosamFloodHybrid H E D tChal tBreak U k) A side n))
-              (ProbComp.eval (kuhnPrivacyTrial (fun _ => rmlValidAt U tChal q)
-                (fosamFloodHybrid H E D tChal tBreak U (k + 1)) A side n)) :=
-            Game.advantage_triangle _ _ _
-        _ = Game.advantage
-              (ProbComp.eval (kuhnPrivacyTrial (fun _ => rmlValidAt U tChal q)
-                (fosamFloodHybrid H E D tChal tBreak U 0) A side n))
-              (ProbComp.eval (kuhnPrivacyTrial (fun _ => rmlValidAt U tChal q)
-                (fosamFloodHybrid H E D tChal tBreak U k) A side n)) +
-            Game.advantage
-              (ProbComp.eval (prHIDCPAGame H
-                (rmlHybridToPRHIDAdv H E A D tChal tBreak U q k side skLimit encLimit) false n))
-              (ProbComp.eval (prHIDCPAGame H
-                (rmlHybridToPRHIDAdv H E A D tChal tBreak U q k side skLimit encLimit)
-                true n)) := by
-            rw [hstep0, hstep1]
-        _ ≤ (∑ h ∈ Finset.range k,
-              Game.advantage
-                (ProbComp.eval (prHIDCPAGame H
-                  (rmlHybridToPRHIDAdv H E A D tChal tBreak U q h side skLimit encLimit)
-                  false n))
-                (ProbComp.eval (prHIDCPAGame H
-                  (rmlHybridToPRHIDAdv H E A D tChal tBreak U q h side skLimit encLimit)
-                  true n))) +
-            Game.advantage
-              (ProbComp.eval (prHIDCPAGame H
-                (rmlHybridToPRHIDAdv H E A D tChal tBreak U q k side skLimit encLimit) false n))
-              (ProbComp.eval (prHIDCPAGame H
-                (rmlHybridToPRHIDAdv H E A D tChal tBreak U q k side skLimit encLimit) true n)) :=
-            add_le_add_left ih _
-  -- Combine `false → ideal = ideal ← true` via triangle inequality.
-  rw [hRealEq false, hRealEq true]
-  calc Game.advantage
-        (ProbComp.eval (kuhnPrivacyTrial (fun _ => rmlValidAt U tChal q)
-          (fosamFloodHybrid H E D tChal tBreak U 0) A false n))
-        (ProbComp.eval (kuhnPrivacyTrial (fun _ => rmlValidAt U tChal q)
-          (fosamFloodHybrid H E D tChal tBreak U 0) A true n))
-      ≤ Game.advantage
-          (ProbComp.eval (kuhnPrivacyTrial (fun _ => rmlValidAt U tChal q)
-            (fosamFloodHybrid H E D tChal tBreak U 0) A false n))
-          (ProbComp.eval (kuhnPrivacyTrial (fun _ => rmlValidAt U tChal q)
-            (fosamFloodHybrid H E D tChal tBreak U q) A false n)) +
-        Game.advantage
-          (ProbComp.eval (kuhnPrivacyTrial (fun _ => rmlValidAt U tChal q)
-            (fosamFloodHybrid H E D tChal tBreak U q) A false n))
-          (ProbComp.eval (kuhnPrivacyTrial (fun _ => rmlValidAt U tChal q)
-            (fosamFloodHybrid H E D tChal tBreak U 0) A true n)) :=
-        Game.advantage_triangle _ _ _
-    _ = Game.advantage
-          (ProbComp.eval (kuhnPrivacyTrial (fun _ => rmlValidAt U tChal q)
-            (fosamFloodHybrid H E D tChal tBreak U 0) A false n))
-          (ProbComp.eval (kuhnPrivacyTrial (fun _ => rmlValidAt U tChal q)
-            (fosamFloodHybrid H E D tChal tBreak U q) A false n)) +
-        Game.advantage
-          (ProbComp.eval (kuhnPrivacyTrial (fun _ => rmlValidAt U tChal q)
-            (fosamFloodHybrid H E D tChal tBreak U 0) A true n))
-          (ProbComp.eval (kuhnPrivacyTrial (fun _ => rmlValidAt U tChal q)
-            (fosamFloodHybrid H E D tChal tBreak U q) A true n)) := by
-        rw [hIdealEq, Game.advantage_comm
-          (ProbComp.eval (kuhnPrivacyTrial (fun _ => rmlValidAt U tChal q)
-            (fosamFloodHybrid H E D tChal tBreak U q) A true n))]
-    _ ≤ _ := add_le_add (hTele false q) (hTele true q)
+            (rmlHybridToPRHIDAdv H E A D tChal tBreak U q h side skLimit encLimit) true n))) := by
+    intro side
+    refine negligible_finset_sum_range q fun h _ => ?_
+    exact (H.isPRHIDCPA_iff.mp hPR) _
+      (isPPT_rmlHybridToPRHIDAdv hH hE hA D tChal tBreak U q h side hskPPT hencPPT)
+  refine negligible_of_le ((hSide false).add (hSide true)) fun n => ?_
+  calc
+    Game.guessingAdvantage
+        (ProbComp.eval (kuhnPrivacyGame (fun _ => rmlValidAt U tChal q)
+          (fosamFloodProto H E D tChal tBreak U) A n))
+      ≤ 2 * Game.guessingAdvantage
+          (ProbComp.eval (kuhnPrivacyGame (fun _ => rmlValidAt U tChal q)
+            (fosamFloodProto H E D tChal tBreak U) A n)) :=
+        le_mul_of_one_le_left zero_le (by norm_num)
+    _ ≤ _ := hbound n
 
 end Papers.arxiv_2603_12871

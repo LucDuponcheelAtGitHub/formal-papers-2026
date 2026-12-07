@@ -13,13 +13,13 @@ public import Papers.arxiv_2609_21513.FreeSimplicial
 /-!
 # Simplicial Cylinder and Relative Freeness
 
-This module formalizes the simplicial cylinder construction (`\eqref{eq:cylinder}`) and its
-relative freeness property (`\label{lem:cylinder}`) from Section 4 of `arXiv:2609.21513v2`:
+This module formalizes the simplicial cylinder construction (Equation (5)) and its
+relative freeness property (Lemma 4.1) from Section 4 of `arXiv:2609.21513v2`:
 
-* The simplicial cylinder `C(X)_n = ∐_{τ : [n] → [1]} X_n` (`\eqref{eq:cylinder}`), its endpoint
+* The simplicial cylinder `C(X)_n = ∐_{τ : [n] → [1]} X_n` (Equation (5)), its endpoint
   inclusions `i_0, i_1 : X ⟶ C(X)`, degreewise binary coproduct `X ⨿ Y`, endpoint inclusion
   `X ⨿ X ⟶ C(X)`, folding map `C(X) ⟶ X`, and induced augmentation `cylinderAug`.
-* Lemma `\ref{lem:cylinder}` (`cylinder_relative_free_extension`): for any based free simplicial
+* Lemma 4.1 (`cylinderRelativeFreeExtension`): for any based free simplicial
   object `X`, the endpoint inclusion `X ⨿ X ⟶ C(X)` is a relative free extension, proved via the
   unique block-collapsing epi-mono factorization of pairs `(σ, τ) : [n] → [m] × [1]`.
 
@@ -27,7 +27,7 @@ relative freeness property (`\label{lem:cylinder}`) from Section 4 of `arXiv:260
 
 * `Papers.arxiv_2609_21513.CylinderIdx`, `Papers.arxiv_2609_21513.constZeroHom`,
   `Papers.arxiv_2609_21513.constOneHom`, and `Papers.arxiv_2609_21513.cylinderObj`: the
-  simplicial cylinder `C(X)` (`\eqref{eq:cylinder}`).
+  simplicial cylinder `C(X)` (Equation (5)).
 * `Papers.arxiv_2609_21513.cylinderInl`, `Papers.arxiv_2609_21513.cylinderInr`,
   `Papers.arxiv_2609_21513.coprodSimplicial`, `Papers.arxiv_2609_21513.coprodSimplicialInl`,
   `Papers.arxiv_2609_21513.coprodSimplicialInr`, `Papers.arxiv_2609_21513.coprodSimplicialDesc`,
@@ -41,19 +41,19 @@ relative freeness property (`\label{lem:cylinder}`) from Section 4 of `arXiv:260
 
 ## Main results
 
-* `Papers.arxiv_2609_21513.cylinder_relative_free_extension`: `X ⨿ X ⟶ C(X)` is a relative
-  free extension when `X` is based free (`\label{lem:cylinder}`).
+* `Papers.arxiv_2609_21513.cylinderRelativeFreeExtension`: `X ⨿ X ⟶ C(X)` is a relative
+  free extension when `X` is based free (Lemma 4.1).
 
 ## Source correspondence
 
 * `Continuous_Comparison_revised4.tex` (`arXiv:2609.21513v2`):
-  - Section 4 (`\eqref{eq:cylinder}`, `\label{lem:cylinder}`):
+  - Section 4 (Equation (5), Lemma 4.1):
     `cylinderObj`, `cylinderInl`, `cylinderInr`, `cylinderEndpoints`, `cylinderFold`,
     `cylinderAug`, `CylinderRelGen`, `factorPair`, `cylinderBasisEquiv`, `cylinderRelBasisIso`,
-    `cylinder_relative_free_extension`.
+    `cylinderRelativeFreeExtension`.
 -/
 
-@[expose] public section
+public section
 
 open CategoryTheory Simplicial Opposite
 
@@ -66,7 +66,7 @@ section Cylinder
 variable {C : Type u} [Category.{v, u} C] (CStr : ContinuousResolutionCat C)
 
 /-- The finite indexing type `Hom_Δ([n], [1])` (of cardinality `n + 2`) for the cylinder
-`C(X)_n = ∐_{τ : [n] → [1]} X_n` (`\eqref{eq:cylinder}`). -/
+`C(X)_n = ∐_{τ : [n] → [1]} X_n` (Equation (5)). -/
 @[ext]
 structure CylinderIdx (n : ℕ) : Type u where
   /-- The underlying order-preserving map `[n] → [1]`. -/
@@ -76,10 +76,12 @@ instance instFiniteCylinderIdx (n : ℕ) : Finite (CylinderIdx.{u} n) :=
   Finite.of_injective CylinderIdx.down fun _ _ h ↦ CylinderIdx.ext h
 
 /-- The constant simplicial map `[n] → [1]` taking value `0`. -/
+@[expose]
 def constZeroHom (n : ℕ) : ⦋n⦌ ⟶ ⦋1⦌ :=
   SimplexCategory.const ⦋n⦌ ⦋1⦌ 0
 
 /-- The constant simplicial map `[n] → [1]` taking value `1`. -/
+@[expose]
 def constOneHom (n : ℕ) : ⦋n⦌ ⟶ ⦋1⦌ :=
   SimplexCategory.const ⦋n⦌ ⦋1⦌ 1
 
@@ -99,7 +101,7 @@ lemma comp_constOneHom {m n : ℕ} (θ : ⦋m⦌ ⟶ ⦋n⦌) :
     θ ≫ constOneHom n = constOneHom m := by
   apply SimplexCategory.Hom.ext; apply DFunLike.ext; intro i; rfl
 
-/-- The simplicial cylinder `C(X)_n = ∐_{τ : [n] → [1]} X_n` (`\eqref{eq:cylinder}`), where
+/-- The simplicial cylinder `C(X)_n = ∐_{τ : [n] → [1]} X_n` (Equation (5)), where
 `C(X)(θ)` maps the `τ`-summand via `X(θ)` into the `(τ ∘ θ)`-summand. -/
 abbrev cylinderObj (X : SimplicialObject C) : SimplicialObject C where
   obj n := CStr.finCoprodObj (fun _ : CylinderIdx n.unop.len ↦ X.obj n)
@@ -117,6 +119,7 @@ abbrev cylinderObj (X : SimplicialObject C) : SimplicialObject C where
     simp
 
 /-- Left endpoint inclusion `i_0 : X ⟶ C(X)` indexed by the constant map `0 : [n] → [1]`. -/
+@[expose]
 def cylinderInl (X : SimplicialObject C) : X ⟶ cylinderObj CStr X where
   app n :=
     CStr.finCoprodι (fun _ : CylinderIdx n.unop.len ↦ X.obj n)
@@ -127,6 +130,7 @@ def cylinderInl (X : SimplicialObject C) : X ⟶ cylinderObj CStr X where
     congr 2
 
 /-- Right endpoint inclusion `i_1 : X ⟶ C(X)` indexed by the constant map `1 : [n] → [1]`. -/
+@[expose]
 def cylinderInr (X : SimplicialObject C) : X ⟶ cylinderObj CStr X where
   app n :=
     CStr.finCoprodι (fun _ : CylinderIdx n.unop.len ↦ X.obj n)
@@ -153,6 +157,7 @@ abbrev coprodSimplicial (X Y : SimplicialObject C) : SimplicialObject C where
       CStr.coprodInr_desc, Y.map_comp, Category.assoc])
 
 /-- Left inclusion `X ⟶ coprodSimplicial CStr X Y`. -/
+@[expose]
 def coprodSimplicialInl (X Y : SimplicialObject C) : X ⟶ coprodSimplicial CStr X Y where
   app n := CStr.coprodInl (X.obj n) (Y.obj n)
   naturality {m n} f := by
@@ -160,6 +165,7 @@ def coprodSimplicialInl (X Y : SimplicialObject C) : X ⟶ coprodSimplicial CStr
     exact (CStr.coprodInl_desc _ _).symm
 
 /-- Right inclusion `Y ⟶ coprodSimplicial CStr X Y`. -/
+@[expose]
 def coprodSimplicialInr (X Y : SimplicialObject C) : Y ⟶ coprodSimplicial CStr X Y where
   app n := CStr.coprodInr (X.obj n) (Y.obj n)
   naturality {m n} f := by
@@ -168,6 +174,7 @@ def coprodSimplicialInr (X Y : SimplicialObject C) : Y ⟶ coprodSimplicial CStr
 
 /-- Copairing `coprodSimplicial CStr X Y ⟶ Z` of two simplicial morphisms `f : X ⟶ Z` and
 `g : Y ⟶ Z`. -/
+@[expose]
 def coprodSimplicialDesc {X Y Z : SimplicialObject C} (f : X ⟶ Z) (g : Y ⟶ Z) :
     coprodSimplicial CStr X Y ⟶ Z where
   app n := CStr.coprodDesc (f.app n) (g.app n)
@@ -216,6 +223,7 @@ lemma coprodSimplicialInr_desc {X Y Z : SimplicialObject C} (f : X ⟶ Z) (g : Y
   ext n; exact CStr.coprodInr_desc _ _
 
 /-- Endpoint inclusion morphism `(i_0, i_1) : X ⨿ X ⟶ C(X)`. -/
+@[expose]
 def cylinderEndpoints (X : SimplicialObject C) :
     coprodSimplicial CStr X X ⟶ cylinderObj CStr X :=
   coprodSimplicialDesc CStr (cylinderInl CStr X) (cylinderInr CStr X)
@@ -231,6 +239,7 @@ lemma coprodSimplicialInr_comp_cylinderEndpoints (X : SimplicialObject C) :
   coprodSimplicialInr_desc _ _ _
 
 /-- Folding morphism `C(X) ⟶ X` collapsing all `τ`-summands to `X` via `𝟙 X_n`. -/
+@[expose]
 def cylinderFold (X : SimplicialObject C) : cylinderObj CStr X ⟶ X where
   app n := CStr.finCoprodDesc fun _ : CylinderIdx n.unop.len ↦ 𝟙 (X.obj n)
   naturality {m n} f := CStr.finCoprod_hom_ext fun τ ↦ by
@@ -257,6 +266,7 @@ lemma cylinderInr_comp_cylinderFold (X : SimplicialObject C) :
 
 /-- Induced augmentation `C(X) ⟶ X.right` on the simplicial cylinder of an augmented simplicial
 object `X`. -/
+@[expose]
 def cylinderAug (X : SimplicialObject.Augmented C) : SimplicialObject.Augmented C where
   left := cylinderObj CStr X.left
   right := X.right
@@ -588,6 +598,7 @@ def cylinderBasisEquiv (S : ℕ → Type u) (n : ℕ) :
       exact hcong _ _ (factorPair_unique ⟨r, hr, ρ, σBar, τBar.1, hinj⟩) _ τBar.2
 
 /-- Functorial isomorphism of finite coproducts induced by a family of isomorphisms. -/
+@[expose]
 def finCoprodCongr {C : Type u} [Category.{v, u} C] (CStr : ContinuousResolutionCat.{u, v, w} C)
     {ι : Type w} [Finite ι] {F G : ι → C} (e : ∀ j : ι, F j ≅ G j) :
     CStr.finCoprodObj F ≅ CStr.finCoprodObj G where
@@ -602,6 +613,7 @@ def finCoprodCongr {C : Type u} [Category.{v, u} C] (CStr : ContinuousResolution
 
 /-- Canonical degree-`n` relative-basis isomorphism `C(X)_n ≅ (X ⨿ X)_n ⨿ F(B_n(CylinderRelGen))`
 for a based free simplicial object `X`. -/
+@[expose]
 def cylinderRelBasisIso {C : Type u} [Category.{v, u} C]
     (CStr : ContinuousResolutionCat.{u, v, w} C)
     {X : SimplicialObject C} (hX : BasedFreeSimplicialObj CStr X) (n : ℕ) :
@@ -811,9 +823,10 @@ private lemma cylinderRelBasisIso_inv_inr_gen {C : Type u} [Category.{v, u} C]
     ⟨CylinderIdx.mk (ρ.1 ≫ τBar.1), ⟨⟨m, le_trans σBar.le hr⟩, ρ.comp σBar, e⟩⟩
     rfl
 
-/-- **Lemma `\ref{lem:cylinder}`:** For any based free simplicial object `X`, the endpoint
+/-- **Lemma 4.1:** For any based free simplicial object `X`, the endpoint
 inclusion `X ⨿ X ⟶ C(X)` is a relative free extension. -/
-def cylinder_relative_free_extension {C : Type u} [Category.{v, u} C]
+@[expose]
+def cylinderRelativeFreeExtension {C : Type u} [Category.{v, u} C]
     (CStr : ContinuousResolutionCat.{u, v, w} C) {X : SimplicialObject C}
     (hX : BasedFreeSimplicialObj CStr X) :
     RelativeFreeExtension CStr (cylinderEndpoints CStr X) where

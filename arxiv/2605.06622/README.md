@@ -1,5 +1,7 @@
 # On the Plasticity of the Unit Spheres of $\ell_1$, $\ell_{\infty}$, $c$, and Hilbert Spaces
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 ## Formalization Notes
 
 The notes below record minor notation and proof-boundary discrepancies encountered while formalizing Section 4 of Maksym Levchenko and Olesia Zavarzina, *On the plasticity of the unit spheres of $\ell_1$, $\ell_{\infty}$, $c$, and Hilbert spaces* (`arXiv:2605.06622`, `SpheresPlasticity.tex`), together with the adjustments used in the formalization and the corresponding counterexamples verified in `Papers/arxiv_2605_06622/Errata.lean` under standard Lean axioms. None of these items affect the validity of the paper's main theorems (Theorem 4.1 on the plasticity of $S_{\ell_\infty}$ and $S_c$, Theorem 3.1 on $S_{\ell_1}$, and Section 2 on Hilbert spheres), all of which hold as stated.
@@ -61,7 +63,7 @@ The notes below record minor notation and proof-boundary discrepancies encounter
 - **Title**: *On the plasticity of the unit spheres of $\ell_1$, $\ell_{\infty}$, $c$, and Hilbert spaces*
 - **Author(s)**: Maksym Levchenko, Olesia Zavarzina
 - **Copyright**: Copyright © 2026 Maksym Levchenko, Olesia Zavarzina (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2605.06622 (`arXiv:2605.06622`); arXiv math.FA (2026)
+- **Source**: https://arxiv.org/abs/2605.06622 (`arXiv:2605.06622v1`); arXiv math.FA (2026)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` is an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.

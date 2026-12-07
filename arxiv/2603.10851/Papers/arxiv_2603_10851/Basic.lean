@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Luis Boza, "New Upper Bounds for the
    Classical Ramsey Numbers $R(4,4,4)$, $R(3,4,5)$ and $R(3,3,6)$", arXiv:2603.10851,
-   https://arxiv.org/abs/2603.10851v1. Original paper copyright (c) 2026 the author(s), licensed
+   https://arxiv.org/abs/2603.10851v2. Original paper copyright (c) 2026 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
    statements and proofs translated and formalized in Lean 4; no endorsement by the original
@@ -22,7 +22,7 @@ import Mathlib.Tactic.FinCases
 # Basic Ramsey Sum Bounds, Neighborhood Color Pullbacks, and Parity Refinements
 
 This module formalizes Section 1 of Luis Boza's paper on upper bounds for classical multicolor
-Ramsey numbers (`arXiv:2603.10851v1`), proved under standard Lean axioms on top of
+Ramsey numbers (`arXiv:2603.10851v2`), proved under standard Lean axioms on top of
 `SimpleGraph.multicolorCliqueRamsey` and `SimpleGraph.TopEdgeLabeling`:
 
 1. **The multicolor sum bound `ramseySumBound`**: defines
@@ -43,7 +43,9 @@ Ramsey numbers (`arXiv:2603.10851v1`), proved under standard Lean axioms on top 
 ## Main declarations
 
 - `Papers.arxiv_2603_10851.ramseySumBound`: the multicolor Greenwood–Gleason sum bound $P(k)$,
-  with tuple update/bridging helpers `update_fin_three_zero`, `update_fin_three_one`,
+  with tuple update/bridging helpers `multicolorCliqueRamsey_fin_one`,
+  `multicolorCliqueRamsey_fin_two_vec`, `multicolorCliqueRamsey_fin_three_two_left`,
+  `multicolorCliqueRamsey_fin_three_two_mid`, `update_fin_three_zero`, `update_fin_three_one`,
   `update_fin_three_two`, `update_snoc_last`, `snoc_const_three_four_two`, and
   `snoc_const_three_four_three`.
 - `Papers.arxiv_2603_10851.cliqueFree_pullback_neighborSet`: neighborhood pullback preserving
@@ -61,13 +63,13 @@ Ramsey numbers (`arXiv:2603.10851v1`), proved under standard Lean axioms on top 
 ## Source correspondence
 
 Corresponds to Section 1 of `UpperBoundsClassicalRamsey.tex`
-(`arXiv:2603.10851v1`):
+(`arXiv:2603.10851v2`):
 - Definition of $P(k_1, \dots, k_r)$ (lines 88–92): `ramseySumBound`.
-- `\label{or}` (Theorem 1.1, lines 94–97 & 150–152):
+- Theorem 1.1 (lines 94–97 & 150–152):
   `multicolorCliqueRamsey_le_ramseySumBound`,
   `multicolorCliqueRamsey_le_ramseySumBound_sub_one_of_even`,
   `multicolorCliqueRamsey_lt_ramseySumBound_of_even`.
-- `\label{ti}` (Lemma 1.2, lines 114–148):
+- Lemma 1.2 (lines 114–148):
   `degree_labelGraph_le`,
   `degree_labelGraph_eq_of_card_eq_ramseySumBound_sub_one`,
   `degree_labelGraph_eq_of_eq_ramseySumBound_sub_one`,

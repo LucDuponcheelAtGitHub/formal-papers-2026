@@ -10,7 +10,6 @@ module
    authors is implied. See README.md.
 -/
 
-public import Mathlib.Analysis.SpecialFunctions.Trigonometric.Basic
 public import Papers.arxiv_2609_16081.Defs
 public import Papers.arxiv_2609_16081.VolumeBounds
 public import Papers.arxiv_2609_16081.Perturbation
@@ -19,14 +18,14 @@ public import Papers.arxiv_2609_16081.MainTheorems
 /-!
 # Planar Fundamental Triangle Reduction and Base Case $n = 1$
 
-This module formalizes Section 3.1 (Lemma `\label{lem:inDelta}`) and the base case $n = 1$ of
+This module formalizes Section 3.1 (Lemma 5) and the base case $n = 1$ of
 Jianqiang Zhao, *"Largest Circle Enclosing Exactly $n$ Interior Lattice Points. II"*
 (`arXiv:2609.16081v1`):
 
 - **Equivalence relation on spheres** (`latticeEquivSphere_refl`, `latticeEquivSphere_trans`):
   reflexivity and transitivity of lattice-isometry equivalence of spheres.
 - **Fundamental triangle reduction** (`existsUnique_latticeEquivCircle_mem_fundamentalTriangle`,
-  Lemma `\label{lem:inDelta}`): every planar circle is lattice-equivalent to a unique circle
+  Lemma 5): every planar circle is lattice-equivalent to a unique circle
   whose center lies in the fundamental triangle $\Delta = \{(x, y) \mid 0 \le y \le x \le 1/2\}$.
 - **Base case $n = 1$** (`isMAC_one`): $1$ is a MAC number with $R_1 = 1$, realized at $(0, 0)$.
 
@@ -38,21 +37,20 @@ Jianqiang Zhao, *"Largest Circle Enclosing Exactly $n$ Interior Lattice Points. 
 
 ## Source correspondence
 
-- `arxiv2.tex` (`arXiv:2609.16081v1`), Section 3.1,
-  Lemma `\label{lem:inDelta}`.
+- `arxiv2.tex` (`arXiv:2609.16081v1`), Section 3.1, Lemma 5.
 
 ## Formalization Notes
 
 None.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2609_16081
 
 open Metric
 
-/-! ### 1. Fundamental triangle and lattice equivalence (Lemma `\label{lem:inDelta}`) -/
+/-! ### 1. Fundamental triangle and lattice equivalence (Lemma 5) -/
 
 /-- Reflexivity of `LatticeEquivSphere`. -/
 lemma latticeEquivSphere_refl (d : ℕ) (c : EuclideanSpace ℝ (Fin d)) (r : ℝ) :
@@ -72,11 +70,11 @@ lemma latticeEquivSphere_trans {d : ℕ} {c₁ c₂ c₃ : EuclideanSpace ℝ (F
   · simp [hc12, hc23]
 
 /-- Lattice translation by `-z` (`z : Fin 2 → ℤ`) as an `IsometryEquiv`. -/
-noncomputable def latticeTranslate2Equiv (z : Fin 2 → ℤ) :
+private noncomputable def latticeTranslate2Equiv (z : Fin 2 → ℤ) :
     EuclideanSpace ℝ (Fin 2) ≃ᵢ EuclideanSpace ℝ (Fin 2) :=
   IsometryEquiv.vaddConst (-latticePoint 2 z)
 
-lemma isLatticeIsometry_latticeTranslate2Equiv (z : Fin 2 → ℤ) :
+private lemma isLatticeIsometry_latticeTranslate2Equiv (z : Fin 2 → ℤ) :
     IsLatticeIsometry 2 (latticeTranslate2Equiv z) := by
   rw [IsLatticeIsometry_def]
   dsimp [latticeTranslate2Equiv]
@@ -91,14 +89,14 @@ lemma isLatticeIsometry_latticeTranslate2Equiv (z : Fin 2 → ℤ) :
     ext i; fin_cases i <;> simp [latticePoint_apply]
 
 /-- Reflection across the vertical line `x = 1/2`: `(x, y) ↦ (1 - x, y)`. -/
-def reflectXFun (p : EuclideanSpace ℝ (Fin 2)) : EuclideanSpace ℝ (Fin 2) :=
+private def reflectXFun (p : EuclideanSpace ℝ (Fin 2)) : EuclideanSpace ℝ (Fin 2) :=
   WithLp.toLp 2 ![1 - p 0, p 1]
 
-lemma reflectXFun_involutive (p : EuclideanSpace ℝ (Fin 2)) :
+private lemma reflectXFun_involutive (p : EuclideanSpace ℝ (Fin 2)) :
     reflectXFun (reflectXFun p) = p := by
   ext i; fin_cases i <;> simp [reflectXFun]
 
-lemma isometry_reflectXFun : Isometry reflectXFun := by
+private lemma isometry_reflectXFun : Isometry reflectXFun := by
   rw [isometry_iff_dist_eq]
   intro p q
   rw [dist_eq_norm, dist_eq_norm, ← sq_eq_sq₀ (norm_nonneg _) (norm_nonneg _),
@@ -108,14 +106,15 @@ lemma isometry_reflectXFun : Isometry reflectXFun := by
   ring
 
 /-- Reflection `(x, y) ↦ (1 - x, y)` as an `IsometryEquiv`. -/
-def latticeReflectXEquiv : EuclideanSpace ℝ (Fin 2) ≃ᵢ EuclideanSpace ℝ (Fin 2) where
+private def latticeReflectXEquiv : EuclideanSpace ℝ (Fin 2) ≃ᵢ EuclideanSpace ℝ (Fin 2) where
   toFun := reflectXFun
   invFun := reflectXFun
   left_inv := reflectXFun_involutive
   right_inv := reflectXFun_involutive
   isometry_toFun := isometry_reflectXFun
 
-lemma isLatticeIsometry_latticeReflectXEquiv : IsLatticeIsometry 2 latticeReflectXEquiv := by
+private lemma isLatticeIsometry_latticeReflectXEquiv :
+    IsLatticeIsometry 2 latticeReflectXEquiv := by
   rw [IsLatticeIsometry_def]
   ext p
   simp only [Set.mem_range, Function.comp_apply]
@@ -128,14 +127,14 @@ lemma isLatticeIsometry_latticeReflectXEquiv : IsLatticeIsometry 2 latticeReflec
     ext i; fin_cases i <;> simp [latticeReflectXEquiv, reflectXFun, latticePoint_apply]
 
 /-- Reflection across the horizontal line `y = 1/2`: `(x, y) ↦ (x, 1 - y)`. -/
-def reflectYFun (p : EuclideanSpace ℝ (Fin 2)) : EuclideanSpace ℝ (Fin 2) :=
+private def reflectYFun (p : EuclideanSpace ℝ (Fin 2)) : EuclideanSpace ℝ (Fin 2) :=
   WithLp.toLp 2 ![p 0, 1 - p 1]
 
-lemma reflectYFun_involutive (p : EuclideanSpace ℝ (Fin 2)) :
+private lemma reflectYFun_involutive (p : EuclideanSpace ℝ (Fin 2)) :
     reflectYFun (reflectYFun p) = p := by
   ext i; fin_cases i <;> simp [reflectYFun]
 
-lemma isometry_reflectYFun : Isometry reflectYFun := by
+private lemma isometry_reflectYFun : Isometry reflectYFun := by
   rw [isometry_iff_dist_eq]
   intro p q
   rw [dist_eq_norm, dist_eq_norm, ← sq_eq_sq₀ (norm_nonneg _) (norm_nonneg _),
@@ -145,14 +144,15 @@ lemma isometry_reflectYFun : Isometry reflectYFun := by
   ring
 
 /-- Reflection `(x, y) ↦ (x, 1 - y)` as an `IsometryEquiv`. -/
-def latticeReflectYEquiv : EuclideanSpace ℝ (Fin 2) ≃ᵢ EuclideanSpace ℝ (Fin 2) where
+private def latticeReflectYEquiv : EuclideanSpace ℝ (Fin 2) ≃ᵢ EuclideanSpace ℝ (Fin 2) where
   toFun := reflectYFun
   invFun := reflectYFun
   left_inv := reflectYFun_involutive
   right_inv := reflectYFun_involutive
   isometry_toFun := isometry_reflectYFun
 
-lemma isLatticeIsometry_latticeReflectYEquiv : IsLatticeIsometry 2 latticeReflectYEquiv := by
+private lemma isLatticeIsometry_latticeReflectYEquiv :
+    IsLatticeIsometry 2 latticeReflectYEquiv := by
   rw [IsLatticeIsometry_def]
   ext p
   simp only [Set.mem_range, Function.comp_apply]
@@ -165,14 +165,14 @@ lemma isLatticeIsometry_latticeReflectYEquiv : IsLatticeIsometry 2 latticeReflec
     ext i; fin_cases i <;> simp [latticeReflectYEquiv, reflectYFun, latticePoint_apply]
 
 /-- Diagonal reflection `(x, y) ↦ (y, x)` across the line `y = x`. -/
-def swapXYFun (p : EuclideanSpace ℝ (Fin 2)) : EuclideanSpace ℝ (Fin 2) :=
+private def swapXYFun (p : EuclideanSpace ℝ (Fin 2)) : EuclideanSpace ℝ (Fin 2) :=
   WithLp.toLp 2 ![p 1, p 0]
 
-lemma swapXYFun_involutive (p : EuclideanSpace ℝ (Fin 2)) :
+private lemma swapXYFun_involutive (p : EuclideanSpace ℝ (Fin 2)) :
     swapXYFun (swapXYFun p) = p := by
   ext i; fin_cases i <;> simp [swapXYFun]
 
-lemma isometry_swapXYFun : Isometry swapXYFun := by
+private lemma isometry_swapXYFun : Isometry swapXYFun := by
   rw [isometry_iff_dist_eq]
   intro p q
   rw [dist_eq_norm, dist_eq_norm, ← sq_eq_sq₀ (norm_nonneg _) (norm_nonneg _),
@@ -182,14 +182,15 @@ lemma isometry_swapXYFun : Isometry swapXYFun := by
   ring
 
 /-- Diagonal reflection `(x, y) ↦ (y, x)` as an `IsometryEquiv`. -/
-def latticeSwapXYEquiv : EuclideanSpace ℝ (Fin 2) ≃ᵢ EuclideanSpace ℝ (Fin 2) where
+private def latticeSwapXYEquiv : EuclideanSpace ℝ (Fin 2) ≃ᵢ EuclideanSpace ℝ (Fin 2) where
   toFun := swapXYFun
   invFun := swapXYFun
   left_inv := swapXYFun_involutive
   right_inv := swapXYFun_involutive
   isometry_toFun := isometry_swapXYFun
 
-lemma isLatticeIsometry_latticeSwapXYEquiv : IsLatticeIsometry 2 latticeSwapXYEquiv := by
+private lemma isLatticeIsometry_latticeSwapXYEquiv :
+    IsLatticeIsometry 2 latticeSwapXYEquiv := by
   rw [IsLatticeIsometry_def]
   ext p
   simp only [Set.mem_range, Function.comp_apply]
@@ -287,7 +288,7 @@ lemma eq_of_mem_Icc_half_int_shift {c₁ c₂ : ℝ} (hc₁ : 0 ≤ c₁ ∧ c�
 
 /-- Canonical representative in the fundamental triangle `Δ` obtained by floor translation
 and reflections across `x = 1/2`, `y = 1/2`, and `y = x`. -/
-noncomputable def reduceToFundamentalTriangle
+private noncomputable def reduceToFundamentalTriangle
     (c : EuclideanSpace ℝ (Fin 2)) : EuclideanSpace ℝ (Fin 2) :=
   let z : Fin 2 → ℤ := fun i ↦ ⌊c i⌋
   let c₁ := latticeTranslate2Equiv z c
@@ -295,7 +296,7 @@ noncomputable def reduceToFundamentalTriangle
   let c₃ := if c₂ 1 ≤ 1 / 2 then c₂ else latticeReflectYEquiv c₂
   if c₃ 1 ≤ c₃ 0 then c₃ else latticeSwapXYEquiv c₃
 
-lemma reduceToFundamentalTriangle_mem (c : EuclideanSpace ℝ (Fin 2)) :
+private lemma reduceToFundamentalTriangle_mem (c : EuclideanSpace ℝ (Fin 2)) :
     reduceToFundamentalTriangle c ∈ fundamentalTriangle := by
   let z : Fin 2 → ℤ := fun i ↦ ⌊c i⌋
   let c₁ := latticeTranslate2Equiv z c
@@ -328,7 +329,7 @@ lemma reduceToFundamentalTriangle_mem (c : EuclideanSpace ℝ (Fin 2)) :
       · simp [latticeSwapXYEquiv, swapXYFun]; linarith [hc₃_bounds.2.2]
   exact hgoal
 
-lemma latticeEquivSphere_reduceToFundamentalTriangle
+private lemma latticeEquivSphere_reduceToFundamentalTriangle
     (c : EuclideanSpace ℝ (Fin 2)) (r : ℝ) :
     LatticeEquivSphere 2 c r (reduceToFundamentalTriangle c) r := by
   let z : Fin 2 → ℤ := fun i ↦ ⌊c i⌋

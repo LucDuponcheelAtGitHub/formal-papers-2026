@@ -1,6 +1,8 @@
 # Spectral theory for Markov chains with transition matrix admitting a stochastic bidiagonal factorization (`arXiv:2601.10890`)
 
-Lean 4 formalization of Amílcar Branquinho, Ana Foulquié-Moreno, and Manuel Mañas, *Spectral theory for Markov chains with transition matrix admitting a stochastic bidiagonal factorization*, [`arXiv:2601.10890`](https://arxiv.org/abs/2601.10890) (`math.PR`, 2026-01-25).
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
+Lean 4 formalization of Amílcar Branquinho, Ana Foulquié-Moreno, and Manuel Mañas, *Spectral theory for Markov chains with transition matrix admitting a stochastic bidiagonal factorization*, [`arXiv:2601.10890v2`](https://arxiv.org/abs/2601.10890) (`math.PR`, 2026-01-25).
 
 ## Scope & Architecture
 

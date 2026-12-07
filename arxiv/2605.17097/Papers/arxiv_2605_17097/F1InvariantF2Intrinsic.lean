@@ -14,6 +14,7 @@ public import Papers.arxiv_2605_17097.InvariantCurvature
 public import PaperLib.Analysis.SpecialFunctions.ExpLogIntegral.Basic
 import Mathlib.Analysis.Calculus.Deriv.Inverse
 import Mathlib.Analysis.Calculus.MeanValue
+import Mathlib.Analysis.Calculus.ParametricIntervalIntegral
 import Mathlib.Analysis.SpecialFunctions.Log.Deriv
 import Mathlib.Analysis.SpecialFunctions.Pow.Asymptotics
 import Mathlib.Analysis.SpecialFunctions.Trigonometric.InverseDeriv
@@ -27,18 +28,18 @@ This module formalizes the intrinsic `F₂`-soliton classification on `F₁`-inv
 the sharp repaired global existence and asymptotic description:
 
 * `thm_f1_inv_f2_intrinsic_ode_iff`: equivalence between `IsIntrinsicSoliton (psiF1 y z) F₂`
-  and the second-order height ODE `z'' + z'² - z' e^{-z} = 0` (`\eqref{eq27}`).
+  and the second-order height ODE `z'' + z'² - z' e^{-z} = 0` (Eq. (23)).
 * `thm_f1_inv_f2_intrinsic_first_integral`: exact first integral `z'(s) = (z(s) + C) e^{-z(s)}`
-  (`\eqref{v2}`) on any connected open interval `I`.
+  (Eq. (25)) on any connected open interval `I`.
 * `thm_f1_inv_f2_intrinsic_crit_is_horizontal`: any critical point `z'(s₀) = 0` forces the
   generating curve to be a horizontal line and the surface to be a horizontal plane.
 * `thm_f1_inv_f2_intrinsic_ei_formula`: dichotomy between horizontal planes and non-horizontal
-  solutions determined implicitly by `s = e^{-C} Ei(z(s) + C) + A` (`\eqref{eq24}`).
+  solutions determined implicitly by `s = e^{-C} Ei(z(s) + C) + A` (Eq. (24)).
 * `thm_f1_inv_f2_intrinsic_global_criterion`: sharp admissibility bound
   `(∀ z > -C, |(z + C) e^{-z}| ≤ 1) ↔ C ≤ 1`.
 * `thm_f1_inv_f2_intrinsic_height_exists`, `thm_f1_inv_f2_intrinsic_global_existence`, and
   `thm_f1_inv_f2_intrinsic_global_asymptotics`: properties of `Real.cauchyExpIntegral` on
-  `(0, ∞)`, existence of global solutions for `C < 1`, and sharp asymptotics (`C ≤ 1`,
+  `(0, ∞)`, existence of global solutions for `C ≤ 1`, and sharp asymptotics (`C ≤ 1`,
   `z(s) > -C`, `z(s) → -C` as `s → -∞`, `z(s) → +∞` and `z'(s) → 0` as `s → +∞`) for every
   globally defined non-horizontal `F₁`-invariant intrinsic `F₂`-soliton.
 
@@ -56,8 +57,8 @@ namespace Papers.arxiv_2605_17097
 
 /-! ### Part 1: Height ODE equivalence and exact first integral -/
 
-/-- **Theorem 5.7 (1)** (`\label{t57}`, eq. `\eqref{eq27}`): Under arc-length parametrization
-`\eqref{1pp}` on an open set `I`, an `F₁`-invariant surface is an intrinsic `F₂`-soliton if and
+/-- **Theorem 5.7 (1)** (Eq. (23)): Under arc-length parametrization
+Eq. (8) on an open set `I`, an `F₁`-invariant surface is an intrinsic `F₂`-soliton if and
 only if its height function satisfies `z'' + z'² - z' e^{-z} = 0` on `I`. -/
 theorem thm_f1_inv_f2_intrinsic_ode_iff {I : Set ℝ} {y z θ : ℝ → ℝ}
     (h : IsF1ArcLengthOn I y z θ) :
@@ -100,7 +101,7 @@ private theorem eq_of_hasDerivAt_zero {I : Set ℝ} {f : ℝ → ℝ} {s₀ s : 
       simp)
     hs hs₀
 
-/-- Exact first integral `\eqref{v2}` of the height ODE `z'' + z'² - z' e^{-z} = 0`: on any
+/-- Exact first integral Eq. (25) of the height ODE `z'' + z'² - z' e^{-z} = 0`: on any
 convex open set `I`, `(z' e^z - z)' = 0`, so `z'(s) = (z(s) + C) e^{-z(s)}` for a constant
 `C ∈ ℝ`. -/
 theorem thm_f1_inv_f2_intrinsic_first_integral {I : Set ℝ} {y z θ : ℝ → ℝ}
@@ -287,9 +288,9 @@ theorem thm_f1_inv_f2_intrinsic_crit_is_horizontal {I : Set ℝ} {y z θ : ℝ �
     dsimp only [q] at hq_eq
     linarith
 
-/-! ### Part 3: Implicit `Ei` formula `\eqref{eq24}` -/
+/-! ### Part 3: Implicit `Ei` formula Eq. (24) -/
 
-/-- **Theorem 5.7 (3)** (`\label{t57}`, eqs. `\eqref{v2}` and `\eqref{eq24}`): On a nonempty
+/-- **Theorem 5.7 (3)** (Eqs. (25) and (24)): On a nonempty
 connected open interval `I`, an `F₁`-invariant intrinsic `F₂`-soliton is either a horizontal
 plane (`z` constant), or satisfies `z(s) + C ≠ 0`, `z'(s) = (z(s) + C) e^{-z(s)}`, and the
 implicit relation `s = e^{-C} Ei(z(s) + C) + A` on `I` for some constants `C, A ∈ ℝ`. -/
@@ -615,11 +616,76 @@ theorem thm_f1_inv_f2_intrinsic_height_exists (C A : ℝ) :
     exact (tendsto_add_mul_exp_neg_atTop C).comp htop
   exact ⟨z, hz_gt, hinv, hderiv, hstrict, hbot, htop, hdz_top⟩
 
-/-- **Theorem 5.7 (5b)** (global soliton existence for `C < 1`): Whenever `C < 1` and `A ∈ ℝ`,
-there exists a globally defined `F₁`-invariant intrinsic `F₂`-soliton `(y, z, θ)` on `ℝ`
+private def c1Kernel (w : ℝ) : ℝ :=
+  ∫ u in (0 : ℝ)..1, u * exp (-w * u)
+
+private theorem c1Kernel_pos (w : ℝ) : 0 < c1Kernel w := by
+  have hcont : ContinuousOn (fun u : ℝ ↦ u * exp (-w * u)) (Icc 0 1) :=
+    (continuous_id.mul (continuous_exp.comp (continuous_const.mul continuous_id))).continuousOn
+  refine intervalIntegral.integral_pos (by norm_num : (0 : ℝ) < 1) hcont ?_ ⟨1, ?_, ?_⟩
+  · intro u hu
+    exact mul_nonneg hu.1.le (exp_pos _).le
+  · exact ⟨by norm_num, by norm_num⟩
+  · simp [exp_pos]
+
+private theorem sq_mul_c1Kernel (w : ℝ) :
+    w ^ 2 * c1Kernel w = 1 - (w + 1) * exp (-w) := by
+  by_cases hw : w = 0
+  · subst hw; simp [c1Kernel]
+  · let F : ℝ → ℝ := fun u ↦ -(u / w + 1 / w ^ 2) * exp (-w * u)
+    have hF : ∀ u : ℝ, HasDerivAt F (u * exp (-w * u)) u := by
+      intro u
+      have h1 : HasDerivAt (fun x : ℝ ↦ -(x / w + 1 / w ^ 2)) (-(1 / w)) u :=
+        (((hasDerivAt_id u).div_const w).add_const (1 / w ^ 2)).neg
+      have h2 : HasDerivAt (fun x : ℝ ↦ exp (-w * x)) (-w * exp (-w * u)) u := by
+        simpa [mul_comm] using ((hasDerivAt_id u).const_mul (-w)).exp
+      have hprod := h1.mul h2
+      have hval : -(1 / w) * exp (-w * u) + -(u / w + 1 / w ^ 2) * (-w * exp (-w * u)) =
+          u * exp (-w * u) := by
+        field_simp
+        ring
+      exact hval ▸ hprod
+    have hint : IntervalIntegrable (fun u : ℝ ↦ u * exp (-w * u)) MeasureTheory.volume 0 1 :=
+      (continuous_id.mul
+        (continuous_exp.comp (continuous_const.mul continuous_id))).intervalIntegrable 0 1
+    have hFTC : c1Kernel w = F 1 - F 0 :=
+      intervalIntegral.integral_eq_sub_of_hasDerivAt (fun u _ ↦ hF u) hint
+    rw [hFTC]
+    simp only [F, mul_zero, exp_zero, mul_one, zero_div, zero_add]
+    field_simp
+    ring
+
+private theorem differentiable_c1Kernel : Differentiable ℝ c1Kernel := by
+  have hcd : ContDiff ℝ 1 (fun p : ℝ × ℝ ↦ p.2 * exp (-p.1 * p.2)) :=
+    contDiff_snd.mul ((contDiff_fst.neg.mul contDiff_snd).exp)
+  exact (hcd.parametric_intervalIntegral (a := (0 : ℝ)) (b := 1)).differentiable (by simp)
+
+private def c1Profile (w : ℝ) : ℝ :=
+  w * Real.sqrt (c1Kernel w / 2)
+
+private theorem differentiable_c1Profile : Differentiable ℝ c1Profile := by
+  intro w
+  have hsq : DifferentiableAt ℝ (fun x ↦ Real.sqrt (c1Kernel x / 2)) w :=
+    ((differentiable_c1Kernel w).div_const 2).sqrt (div_pos (c1Kernel_pos w) two_pos).ne'
+  exact (differentiableAt_id).mul hsq
+
+private theorem sq_c1Profile (w : ℝ) :
+    c1Profile w ^ 2 = (1 - (w + 1) * exp (-w)) / 2 := by
+  rw [c1Profile, mul_pow, Real.sq_sqrt (div_nonneg (c1Kernel_pos w).le (by norm_num))]
+  rw [← mul_div_assoc, sq_mul_c1Kernel]
+
+private theorem abs_c1Profile_lt_one {w : ℝ} (hw : -1 < w) : |c1Profile w| < 1 := by
+  have hpos : 0 < (w + 1) * exp (-w) := mul_pos (by linarith) (exp_pos _)
+  have hsq : c1Profile w ^ 2 < 1 := by
+    rw [sq_c1Profile w]
+    linarith
+  rwa [sq_lt_one_iff_abs_lt_one] at hsq
+
+/-- **Theorem 5.7 (5b)** (sharp global soliton existence for `C ≤ 1`): Whenever `C ≤ 1` and
+`A ∈ ℝ`, there exists a globally defined `F₁`-invariant intrinsic `F₂`-soliton `(y, z, θ)` on `ℝ`
 satisfying `z(s) > -C`, `s = e^{-C} Ei(z(s) + C) + A`, `z(s) → -C` as `s → -∞`, `z(s) → +∞` as
 `s → +∞`, and `z'(s) → 0` as `s → +∞`. -/
-theorem thm_f1_inv_f2_intrinsic_global_existence {C : ℝ} (hC : C < 1) (A : ℝ) :
+theorem thm_f1_inv_f2_intrinsic_global_existence {C : ℝ} (hC : C ≤ 1) (A : ℝ) :
     ∃ y z θ : ℝ → ℝ,
       IsF1ArcLengthOn univ y z θ ∧
       IsIntrinsicSoliton (psiF1 y z) F₂ (univ ×ˢ univ) ∧
@@ -629,18 +695,8 @@ theorem thm_f1_inv_f2_intrinsic_global_existence {C : ℝ} (hC : C < 1) (A : ℝ
       Tendsto (deriv z) atTop (𝓝 0) := by
   obtain ⟨z, hz_gt, hinv, hderiv, _, hbot, htop, hdz_top⟩ :=
     thm_f1_inv_f2_intrinsic_height_exists C A
-  let θ : ℝ → ℝ := fun s ↦ Real.arcsin (deriv z s)
-  let y : ℝ → ℝ := fun s ↦ ∫ τ in (0 : ℝ)..s, exp (z τ) * cos (θ τ)
   have hdz_eq : deriv z = fun s ↦ (z s + C) * exp (-z s) := by
     funext s; exact (hderiv s).deriv
-  have hdz_pos : ∀ s : ℝ, 0 < deriv z s := fun s ↦ by
-    rw [hdz_eq]; exact mul_pos (by linarith [hz_gt s]) (exp_pos _)
-  have hdz_lt_one : ∀ s : ℝ, deriv z s < 1 := fun s ↦ by
-    rw [hdz_eq]
-    have hlt1 : exp (C - 1) < 1 := by
-      have : C - 1 < 0 := by linarith
-      simpa using exp_lt_exp.mpr this
-    exact (add_mul_exp_neg_le (z s) C).trans_lt hlt1
   have hdz_deriv : ∀ s : ℝ,
       HasDerivAt (deriv z) (deriv z s * exp (-z s) - deriv z s ^ 2) s := by
     intro s
@@ -650,33 +706,81 @@ theorem thm_f1_inv_f2_intrinsic_global_existence {C : ℝ} (hC : C < 1) (A : ℝ
         (z s + C) * (exp (-z s) * -((z s + C) * exp (-z s))) =
         (z s + C) * exp (-z s) * exp (-z s) - ((z s + C) * exp (-z s)) ^ 2 := by ring
     exact hval ▸ h1
-  have hθ_diff : ∀ s : ℝ, DifferentiableAt ℝ θ s := by
-    intro s
-    have hne1 : deriv z s ≠ -1 := by linarith [hdz_pos s]
-    have hne2 : deriv z s ≠ 1 := (hdz_lt_one s).ne
-    exact ((Real.hasDerivAt_arcsin hne1 hne2).comp s (hdz_deriv s)).differentiableAt
-  have hθ_cont : Continuous θ := continuous_iff_continuousAt.mpr fun s ↦ (hθ_diff s).continuousAt
   have hz_cont : Continuous z := continuous_iff_continuousAt.mpr fun s ↦
     (hderiv s).continuousAt
-  have hy_deriv : ∀ s : ℝ, HasDerivAt y (exp (z s) * cos (θ s)) s := by
-    intro s
-    have hint : Continuous (fun τ ↦ exp (z τ) * cos (θ τ)) :=
-      (continuous_exp.comp hz_cont).mul (continuous_cos.comp hθ_cont)
-    exact intervalIntegral.integral_hasDerivAt_right
-      (hint.intervalIntegrable 0 s)
-      (hint.stronglyMeasurableAtFilter MeasureTheory.volume (𝓝 s)) hint.continuousAt
-  have hz_sin : ∀ s : ℝ, HasDerivAt z (sin (θ s)) s := by
-    intro s
-    have hsin : sin (θ s) = deriv z s :=
-      Real.sin_arcsin (by linarith [hdz_pos s]) (hdz_lt_one s).le
-    rw [hsin, hdz_eq]
-    exact hderiv s
-  have harc : IsF1ArcLengthOn univ y z θ :=
-    (isF1ArcLengthOn_iff _ _ _ _).mpr
-      ⟨isOpen_univ, fun s _ ↦ hy_deriv s, fun s _ ↦ hz_sin s, fun s _ ↦ hθ_diff s⟩
-  have hsol : IsIntrinsicSoliton (psiF1 y z) F₂ (univ ×ˢ univ) :=
-    (thm_f1_inv_f2_intrinsic_ode_iff harc).mpr fun s _ ↦ hdz_deriv s
-  exact ⟨y, z, θ, harc, hsol, hz_gt, hinv, hbot, htop, hdz_top⟩
+  rcases eq_or_lt_of_le hC with rfl | hClt
+  · let θ : ℝ → ℝ := fun s ↦ Real.pi / 2 - 2 * Real.arcsin (c1Profile (z s))
+    let y : ℝ → ℝ := fun s ↦ ∫ τ in (0 : ℝ)..s, exp (z τ) * cos (θ τ)
+    have hθ_diff : ∀ s : ℝ, DifferentiableAt ℝ θ s := by
+      intro s
+      have habs : |c1Profile (z s)| < 1 := abs_c1Profile_lt_one (hz_gt s)
+      have hne1 : c1Profile (z s) ≠ -1 := by linarith [abs_lt.mp habs]
+      have hne2 : c1Profile (z s) ≠ 1 := by linarith [abs_lt.mp habs]
+      have harcsin : DifferentiableAt ℝ (fun t ↦ Real.arcsin (c1Profile (z t))) s := by
+        simpa [Function.comp_def] using
+          (Real.hasDerivAt_arcsin hne1 hne2).differentiableAt.comp s
+            ((differentiable_c1Profile (z s)).comp s (hderiv s).differentiableAt)
+      exact ((harcsin.const_mul 2).const_sub (Real.pi / 2))
+    have hθ_cont : Continuous θ :=
+      continuous_iff_continuousAt.mpr fun s ↦ (hθ_diff s).continuousAt
+    have hy_deriv : ∀ s : ℝ, HasDerivAt y (exp (z s) * cos (θ s)) s := by
+      intro s
+      have hint : Continuous (fun τ ↦ exp (z τ) * cos (θ τ)) :=
+        (continuous_exp.comp hz_cont).mul (continuous_cos.comp hθ_cont)
+      exact intervalIntegral.integral_hasDerivAt_right
+        (hint.intervalIntegrable 0 s)
+        (hint.stronglyMeasurableAtFilter MeasureTheory.volume (𝓝 s)) hint.continuousAt
+    have hz_sin : ∀ s : ℝ, HasDerivAt z (sin (θ s)) s := by
+      intro s
+      have habs := abs_lt.mp (abs_c1Profile_lt_one (hz_gt s))
+      have hsin : sin (θ s) = (z s + 1) * exp (-z s) := by
+        simp only [θ, Real.sin_pi_div_two_sub, Real.cos_two_mul_eq_one_sub]
+        rw [Real.sin_arcsin habs.1.le habs.2.le, sq_c1Profile]
+        ring
+      rw [hsin]
+      exact hderiv s
+    have harc : IsF1ArcLengthOn univ y z θ :=
+      (isF1ArcLengthOn_iff _ _ _ _).mpr
+        ⟨isOpen_univ, fun s _ ↦ hy_deriv s, fun s _ ↦ hz_sin s, fun s _ ↦ hθ_diff s⟩
+    have hsol : IsIntrinsicSoliton (psiF1 y z) F₂ (univ ×ˢ univ) :=
+      (thm_f1_inv_f2_intrinsic_ode_iff harc).mpr fun s _ ↦ hdz_deriv s
+    exact ⟨y, z, θ, harc, hsol, hz_gt, hinv, hbot, htop, hdz_top⟩
+  · let θ : ℝ → ℝ := fun s ↦ Real.arcsin (deriv z s)
+    let y : ℝ → ℝ := fun s ↦ ∫ τ in (0 : ℝ)..s, exp (z τ) * cos (θ τ)
+    have hdz_pos : ∀ s : ℝ, 0 < deriv z s := fun s ↦ by
+      rw [hdz_eq]; exact mul_pos (by linarith [hz_gt s]) (exp_pos _)
+    have hdz_lt_one : ∀ s : ℝ, deriv z s < 1 := fun s ↦ by
+      rw [hdz_eq]
+      have hlt1 : exp (C - 1) < 1 := by
+        have : C - 1 < 0 := by linarith
+        simpa using exp_lt_exp.mpr this
+      exact (add_mul_exp_neg_le (z s) C).trans_lt hlt1
+    have hθ_diff : ∀ s : ℝ, DifferentiableAt ℝ θ s := by
+      intro s
+      have hne1 : deriv z s ≠ -1 := by linarith [hdz_pos s]
+      have hne2 : deriv z s ≠ 1 := (hdz_lt_one s).ne
+      exact ((Real.hasDerivAt_arcsin hne1 hne2).comp s (hdz_deriv s)).differentiableAt
+    have hθ_cont : Continuous θ :=
+      continuous_iff_continuousAt.mpr fun s ↦ (hθ_diff s).continuousAt
+    have hy_deriv : ∀ s : ℝ, HasDerivAt y (exp (z s) * cos (θ s)) s := by
+      intro s
+      have hint : Continuous (fun τ ↦ exp (z τ) * cos (θ τ)) :=
+        (continuous_exp.comp hz_cont).mul (continuous_cos.comp hθ_cont)
+      exact intervalIntegral.integral_hasDerivAt_right
+        (hint.intervalIntegrable 0 s)
+        (hint.stronglyMeasurableAtFilter MeasureTheory.volume (𝓝 s)) hint.continuousAt
+    have hz_sin : ∀ s : ℝ, HasDerivAt z (sin (θ s)) s := by
+      intro s
+      have hsin : sin (θ s) = deriv z s :=
+        Real.sin_arcsin (by linarith [hdz_pos s]) (hdz_lt_one s).le
+      rw [hsin, hdz_eq]
+      exact hderiv s
+    have harc : IsF1ArcLengthOn univ y z θ :=
+      (isF1ArcLengthOn_iff _ _ _ _).mpr
+        ⟨isOpen_univ, fun s _ ↦ hy_deriv s, fun s _ ↦ hz_sin s, fun s _ ↦ hθ_diff s⟩
+    have hsol : IsIntrinsicSoliton (psiF1 y z) F₂ (univ ×ˢ univ) :=
+      (thm_f1_inv_f2_intrinsic_ode_iff harc).mpr fun s _ ↦ hdz_deriv s
+    exact ⟨y, z, θ, harc, hsol, hz_gt, hinv, hbot, htop, hdz_top⟩
 
 /-- **Theorem 5.7 (5c)** (sharp global asymptotics): Every globally defined non-horizontal
 `F₁`-invariant intrinsic `F₂`-soliton on `ℝ` automatically satisfies `C ≤ 1` and `z(s) > -C`

@@ -1,5 +1,7 @@
 # A note on an inequality involving the sides and medians in a triangle (`arXiv:2602.15054v2`)
 
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of Peter Vassilev, *A note on an inequality involving the sides and medians in a triangle* (`arXiv:2602.15054v2`, `math.GM`).
 
 Every definition, identity, lemma, theorem, corollary, remark, counterexample, and open problem in the compiled source preprint (`mediansinequalityv2.tex`) is formalized and proved in Lean 4 under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`), with zero `sorry`s and zero additional axioms. Open Problem 1 is resolved constructively both via an explicit interior point on `(2, 5, 6)` (`openProblemCevianInequality_concurrent_fails_both`, `openProblemCevianInequality_holds`) and via the `v2` Remark's Nagel splitters on the obtuse `(4, 16, 18)` triangle (`exists_splitter_openProblem_counterexample`, `openProblemCevianInequality_of_splitters`), and one minor repairable sign typo in the printed intermediate display at `mediansinequalityv2.tex:336–337` is formally addressed and repaired under `## Formalization Notes`.

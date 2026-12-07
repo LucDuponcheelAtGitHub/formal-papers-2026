@@ -37,11 +37,11 @@ This module formalizes Subsection 4.4 of Blackwood, Nik, and Nik
 - **Proposition 4.5**: For `1 < δ < 2`:
   - **(a)** At most three interior equilibria exist, each a stable node if `L'(y⋆) > 0` and a
     saddle if `L'(y⋆) < 0`.
-  - **(b)** For `g > g₁`, at most two interior equilibria exist, and when two simple interior
+  - **(b)** For `g > g₁`, at most two interior equilibria exist, and when two interior
     equilibria `0 < y₁ < y₂ < y_C` exist, `(K(y₁), y₁)` is a stable node and `(K(y₂), y₂)` is a
     saddle.
   - **(c)** Parity of simple interior equilibria: even for `g < g₀`, odd for `g₀ < g < g₁`, and
-    even for `g₁ < g < γ - n`.
+    even for `g₁ < g`.
 - **Remark 4.6**: When `g̃` is monotone on `[0, y_C]`, it is
   necessarily antitone, `g⋆ = g₁`, and `L` has at most one root in `(0, y_C)`.
 -/
@@ -112,7 +112,6 @@ theorem tildeGSecondDeriv_def (p : ModelParams) (y : ℝ) :
     tildeGSecondDeriv p y = (1 - y) * reducedLSecondDeriv p y - 2 * reducedLDeriv p y :=
   rfl
 
-@[simp]
 theorem tildeGSecondDeriv_apply (p : ModelParams) (y : ℝ) :
     tildeGSecondDeriv p y = (1 - y) * reducedLSecondDeriv p y - 2 * reducedLDeriv p y :=
   rfl
@@ -129,7 +128,6 @@ theorem tildeGThirdDeriv_def (p : ModelParams) (y : ℝ) :
         ((p.δ - 2) - (p.δ + 1) * y) :=
   rfl
 
-@[simp]
 theorem tildeGThirdDeriv_apply (p : ModelParams) (y : ℝ) :
     tildeGThirdDeriv p y =
       p.γ * p.δ * (p.δ - 1) * p.d / (p.a + p.b) * y ^ (p.δ - 3) *
@@ -190,7 +188,7 @@ theorem hasDerivAt_secondDeriv_tildeG {p : ModelParams} {y : ℝ} (hy0 : 0 < y) 
   filter_upwards [(isOpen_Ioi.inter isOpen_ne).mem_nhds ⟨hy0, hy1⟩] with t ht
   exact (hasDerivAt_deriv_tildeG (p := p) ht.1 ht.2).deriv
 
-/-- **Lemma 4.4 (`\label{lem:shape-nonconcave}`, third derivatives)**: Under `(GA)` and
+/-- **Lemma 4.4 (third derivatives)**: Under `(GA)` and
 `1 < δ < 2`, both `L'''(y) < 0` and `g̃'''(y) < 0` hold for every `y ∈ (0, y_C)`. -/
 theorem thirdDerivs_neg_of_Ioo_one_two {p : ModelParams} (h : GeneralAssumptions p)
     (hδ1 : 1 < p.δ) (hδ2 : p.δ < 2) {y : ℝ} (hy : y ∈ Ioo (0 : ℝ) (yC p)) :
@@ -621,7 +619,7 @@ theorem prop_nonconcave_atMostThree {p : ModelParams} (h : GeneralAssumptions p)
     (lt_trans hc₁.2 hc₂.1) (lt_trans hc₂.2 hc₃.1) hd₁ hd₂ hd₃
 
 /-- **Proposition 4.5(b)**: Under `(GA)`, `1 < δ < 2`, and
-`g₁ < g` (`< γ - n`), `L` has at most two roots in `(0, y_C)`, and when two simple roots
+`g₁ < g` (`< γ - n`), `L` has at most two roots in `(0, y_C)`, and when two roots
 `0 < y₁ < y₂ < y_C` exist, `(K(y₁), y₁)` is a stable node and `(K(y₂), y₂)` is a saddle. -/
 theorem prop_nonconcave_highGrazing {p : ModelParams} (h : GeneralAssumptions p)
     (hδ1 : 1 < p.δ) (hδ2 : p.δ < 2) (hg1 : g1 p < p.g) :
@@ -631,7 +629,6 @@ theorem prop_nonconcave_highGrazing {p : ModelParams} (h : GeneralAssumptions p)
     (∀ y₁ y₂ : ℝ,
       0 < y₁ → y₁ < y₂ → y₂ < yC p →
       reducedL p y₁ = 0 → reducedL p y₂ = 0 →
-      reducedLDeriv p y₁ ≠ 0 → reducedLDeriv p y₂ ≠ 0 →
       IsStableNode p (coralNullcline p y₁, y₁) ∧
         ODE.IsLocallyAsymptoticallyStable (planarField p) (coralNullcline p y₁, y₁) ∧
         IsSaddle p (coralNullcline p y₂, y₂) ∧
@@ -683,37 +680,257 @@ theorem prop_nonconcave_highGrazing {p : ModelParams} (h : GeneralAssumptions p)
       rw [hξ_eq, hL₁, zero_sub, sub_zero]
       exact div_pos (neg_pos.mpr hL0) hy₁
     linarith
-  refine ⟨hatMostTwo, fun y₁ y₂ hy₁ h12 hy₂ hL₁ hL₂ hL'₁ hL'₂ ↦ ?_⟩
-  have hno₁ : ∀ t ∈ Ioo (0 : ℝ) y₁, reducedL p t ≠ 0 := fun t ht hLt ↦
-    hatMostTwo t y₁ y₂ ht.1 ht.2 h12 hy₂ hLt hL₁ hL₂
-  obtain ⟨hpos₁, ⟨z₁, hz₁, hLz₁⟩⟩ :=
-    (simple_root_sign_change h le_rfl (by linarith) ⟨hy₁, h12⟩ hL₁ hL'₁ hno₁).2 hL0
-  have hno₂ : ∀ t ∈ Ioo z₁ y₂, reducedL p t ≠ 0 := fun t ht hLt ↦
-    hatMostTwo y₁ t y₂ hy₁ (lt_trans hz₁.1 ht.1) ht.2 hy₂ hL₁ hLt hL₂
-  obtain ⟨hneg₂, _⟩ :=
-    (simple_root_sign_change h (by linarith [hy₁, hz₁.1]) le_rfl ⟨hz₁.2, hy₂⟩ hL₂ hL'₂ hno₂).1 hLz₁
+  refine ⟨hatMostTwo, fun y₁ y₂ hy₁ h12 hy₂ hL₁ hL₂ ↦ ?_⟩
+  obtain ⟨ξ, hξ, hξ_eq⟩ := exists_hasDerivAt_eq_slope (reducedL p) (reducedLDeriv p) hy₁
+    (hcont.mono (Icc_subset_Icc_right (by linarith)))
+    (fun z hz ↦ hasDerivAt_reducedL (by linarith [hz.1]) (by linarith [hz.2, hy₂, hyC_lt1]))
+  have hξ_pos : 0 < reducedLDeriv p ξ := by
+    rw [hξ_eq, hL₁, zero_sub, sub_zero]
+    exact div_pos (neg_pos.mpr hL0) hy₁
+  obtain ⟨c, hc, hc_eq⟩ := exists_hasDerivAt_eq_slope (reducedL p) (reducedLDeriv p) h12
+    (hcont.mono (Icc_subset_Icc hy₁.le hy₂.le))
+    (fun z hz ↦ hasDerivAt_reducedL (by linarith [hz.1]) (by linarith [hz.2, hy₂, hyC_lt1]))
+  have hc_zero : reducedLDeriv p c = 0 := by rw [hc_eq, hL₁, hL₂, sub_self, zero_div]
+  have hpos₁ : 0 < reducedLDeriv p y₁ := by
+    let θ : ℝ := (y₁ - ξ) / (c - ξ)
+    have hcξ : 0 < c - ξ := sub_pos.mpr (lt_trans hξ.2 hc.1)
+    have hθ_pos : 0 < θ := div_pos (sub_pos.mpr hξ.2) hcξ
+    have h1θ_pos : 0 < 1 - θ := sub_pos.mpr ((div_lt_one hcξ).mpr (sub_lt_sub_right hc.1 ξ))
+    have hcomb : (1 - θ) * ξ + θ * c = y₁ := by
+      dsimp [θ]; field_simp [hcξ.ne']; ring
+    have hineq := hconc_L'.2 ⟨hξ.1, by linarith [hξ.2, h12, hy₂]⟩
+      ⟨lt_trans hy₁ hc.1, lt_trans hc.2 hy₂⟩ (lt_trans hξ.2 hc.1).ne h1θ_pos hθ_pos (by ring)
+    simp only [smul_eq_mul] at hineq
+    rw [hcomb, hc_zero, mul_zero, add_zero] at hineq
+    exact lt_trans (mul_pos h1θ_pos hξ_pos) hineq
+  have hneg₂ : reducedLDeriv p y₂ < 0 := by
+    by_contra hge
+    push Not at hge
+    let θ : ℝ := (c - y₁) / (y₂ - y₁)
+    have h21 : 0 < y₂ - y₁ := sub_pos.mpr h12
+    have hθ_pos : 0 < θ := div_pos (sub_pos.mpr hc.1) h21
+    have h1θ_pos : 0 < 1 - θ := sub_pos.mpr ((div_lt_one h21).mpr (sub_lt_sub_right hc.2 y₁))
+    have hcomb : (1 - θ) * y₁ + θ * y₂ = c := by
+      dsimp [θ]; field_simp [h21.ne']; ring
+    have hineq := hconc_L'.2 ⟨hy₁, lt_trans h12 hy₂⟩ ⟨lt_trans hy₁ h12, hy₂⟩ h12.ne
+      h1θ_pos hθ_pos (by ring)
+    simp only [smul_eq_mul] at hineq
+    rw [hcomb, hc_zero] at hineq
+    nlinarith
   obtain ⟨hnode₁, hlas₁⟩ :=
     interior_stableNode_of_reducedLDeriv_pos h ⟨hy₁, by linarith⟩ hL₁ hpos₁
   obtain ⟨hsad₂, hnotlyap₂⟩ :=
     interior_saddle_of_reducedLDeriv_neg h ⟨by linarith, hy₂⟩ hL₂ hneg₂
   exact ⟨hnode₁, hlas₁, hsad₂, hnotlyap₂⟩
 
-/-- **Proposition 4.5(c)**: Under `(GA)` and `1 < δ < 2`, when all
-roots of `L` in `(0, y_C)` are simple, the set of interior roots `{y ∈ (0, y_C) | L(y) = 0}` is
-finite and its cardinality is even for `g < g₀`, odd for `g₀ < g < g₁`, and even for
-`g₁ < g < γ - n`. -/
-theorem prop_nonconcave_parity {p : ModelParams} (h : GeneralAssumptions p)
+private theorem reducedL_sign_near_quad_tangent {p : ModelParams} (h : GeneralAssumptions p)
+    {a b y : ℝ} (ha0 : 0 ≤ a) (hbC : b ≤ yC p) (hy : y ∈ Ioo a b) (hLy : reducedL p y = 0)
+    (hL' : reducedLDeriv p y = 0) :
+    (0 < reducedLSecondDeriv p y →
+      (∃ z₁ ∈ Ioo a y, 0 < reducedL p z₁) ∧ (∃ z₂ ∈ Ioo y b, 0 < reducedL p z₂)) ∧
+    (reducedLSecondDeriv p y < 0 →
+      (∃ z₁ ∈ Ioo a y, reducedL p z₁ < 0) ∧ (∃ z₂ ∈ Ioo y b, reducedL p z₂ < 0)) := by
+  have hy0 : 0 < y := lt_of_le_of_lt ha0 hy.1
+  have hy1 : y < 1 := lt_trans (lt_of_lt_of_le hy.2 hbC) (yC_lt_one h)
+  have hcont₂ : ContinuousAt (reducedLSecondDeriv p) y :=
+    (hasDerivAt_reducedLSecondDeriv (p := p) hy0 hy1.ne).continuousAt
+  have hcontL : ContinuousOn (reducedL p) (Icc a b) :=
+    (continuousOn_reducedL_Icc h).mono (Icc_subset_Icc ha0 hbC)
+  have hstep : ∀ {s : ℝ}, 0 < s * reducedLSecondDeriv p y →
+      (∃ z₁ ∈ Ioo a y, 0 < s * reducedL p z₁) ∧
+      (∃ z₂ ∈ Ioo y b, 0 < s * reducedL p z₂) := by
+    intro s hs_pos
+    have hcont_s : ContinuousAt (fun t ↦ s * reducedLSecondDeriv p t) y :=
+      continuousAt_const.mul hcont₂
+    obtain ⟨ε, hε, hball⟩ := Metric.mem_nhds_iff.mp (hcont_s.eventually (lt_mem_nhds hs_pos))
+    let t₁ : ℝ := min (ε / 2) ((y - a) / 2)
+    let t₂ : ℝ := min (ε / 2) ((b - y) / 2)
+    have ht₁ : 0 < t₁ := lt_min (half_pos hε) (half_pos (sub_pos.mpr hy.1))
+    have ht₂ : 0 < t₂ := lt_min (half_pos hε) (half_pos (sub_pos.mpr hy.2))
+    have hz₁_mem : y - t₁ ∈ Ioo a y :=
+      ⟨by linarith [min_le_right (ε / 2) ((y - a) / 2)], by linarith⟩
+    have hz₂_mem : y + t₂ ∈ Ioo y b :=
+      ⟨by linarith, by linarith [min_le_right (ε / 2) ((b - y) / 2)]⟩
+    have hderiv_pos_R : ∀ t ∈ Ioo y (y + t₂), 0 < s * reducedLDeriv p t := by
+      intro t ht
+      have ht_sub : Icc y t ⊆ Ioo (0 : ℝ) (yC p) := fun u hu ↦
+        ⟨lt_of_lt_of_le hy0 hu.1,
+         lt_of_lt_of_le (lt_of_le_of_lt hu.2 (lt_trans ht.2 hz₂_mem.2)) hbC⟩
+      obtain ⟨c, hc, hc_eq⟩ := exists_hasDerivAt_eq_slope (reducedLDeriv p)
+        (reducedLSecondDeriv p) ht.1
+        (fun u hu ↦ (hasDerivAt_reducedLDeriv (p := p) (ht_sub hu).1
+          (lt_trans (ht_sub hu).2 (yC_lt_one h)).ne).continuousAt.continuousWithinAt)
+        (fun u hu ↦ hasDerivAt_reducedLDeriv (p := p) (ht_sub ⟨hu.1.le, hu.2.le⟩).1
+          (lt_trans (ht_sub ⟨hu.1.le, hu.2.le⟩).2 (yC_lt_one h)).ne)
+      rw [hL', sub_zero] at hc_eq
+      have hc_ball : s * reducedLSecondDeriv p c > 0 := by
+        apply hball
+        rw [Metric.mem_ball, Real.dist_eq, abs_of_pos (sub_pos.mpr hc.1)]
+        have : c - y < t₂ := by linarith [hc.2, ht.2]
+        linarith [min_le_left (ε / 2) ((b - y) / 2)]
+      have hmul : s * reducedLDeriv p t = (t - y) * (s * reducedLSecondDeriv p c) := by
+        rw [hc_eq]
+        field_simp [(sub_pos.mpr ht.1).ne']
+      rw [hmul]
+      exact mul_pos (sub_pos.mpr ht.1) hc_ball
+    have hderiv_neg_L : ∀ t ∈ Ioo (y - t₁) y, s * reducedLDeriv p t < 0 := by
+      intro t ht
+      have ht_sub : Icc t y ⊆ Ioo (0 : ℝ) (yC p) := fun u hu ↦
+        ⟨lt_of_le_of_lt ha0 (lt_of_lt_of_le hz₁_mem.1 (le_trans ht.1.le hu.1)),
+         lt_of_lt_of_le (lt_of_le_of_lt hu.2 hy.2) hbC⟩
+      obtain ⟨c, hc, hc_eq⟩ := exists_hasDerivAt_eq_slope (reducedLDeriv p)
+        (reducedLSecondDeriv p) ht.2
+        (fun u hu ↦ (hasDerivAt_reducedLDeriv (p := p) (ht_sub hu).1
+          (lt_trans (ht_sub hu).2 (yC_lt_one h)).ne).continuousAt.continuousWithinAt)
+        (fun u hu ↦ hasDerivAt_reducedLDeriv (p := p) (ht_sub ⟨hu.1.le, hu.2.le⟩).1
+          (lt_trans (ht_sub ⟨hu.1.le, hu.2.le⟩).2 (yC_lt_one h)).ne)
+      rw [hL', zero_sub] at hc_eq
+      have hc_ball : s * reducedLSecondDeriv p c > 0 := by
+        apply hball
+        rw [Metric.mem_ball, Real.dist_eq, abs_of_neg (sub_neg.mpr hc.2), neg_sub]
+        have : y - c < t₁ := by linarith [hc.1, ht.1]
+        linarith [min_le_left (ε / 2) ((y - a) / 2)]
+      have hmul : s * reducedLDeriv p t = -((y - t) * (s * reducedLSecondDeriv p c)) := by
+        have := congrArg (fun x ↦ s * x) hc_eq
+        have hty : y - t ≠ 0 := (sub_pos.mpr ht.2).ne'
+        field_simp [hty] at this
+        linarith
+      rw [hmul, neg_lt_zero]
+      exact mul_pos (sub_pos.mpr ht.2) hc_ball
+    have hL₁ : 0 < s * reducedL p (y - t₁) := by
+      obtain ⟨c, hc, hc_eq⟩ := exists_hasDerivAt_eq_slope (reducedL p) (reducedLDeriv p)
+        (sub_lt_self y ht₁)
+        (hcontL.mono (Icc_subset_Icc hz₁_mem.1.le hy.2.le))
+        (fun u hu ↦ hasDerivAt_reducedL (p := p)
+          (lt_of_le_of_lt ha0 (lt_of_lt_of_le hz₁_mem.1 hu.1.le))
+          (lt_trans (lt_of_lt_of_le (lt_of_le_of_lt hu.2.le hy.2) hbC) (yC_lt_one h)).ne)
+      rw [hLy, zero_sub] at hc_eq
+      have hmul : s * reducedL p (y - t₁) = -(t₁ * (s * reducedLDeriv p c)) := by
+        have := congrArg (fun x ↦ s * x) hc_eq
+        have hsub : y - (y - t₁) = t₁ := by ring
+        rw [hsub] at this
+        field_simp [ht₁.ne'] at this
+        linarith
+      rw [hmul, neg_pos]
+      exact mul_neg_of_pos_of_neg ht₁ (hderiv_neg_L c hc)
+    have hL₂ : 0 < s * reducedL p (y + t₂) := by
+      obtain ⟨c, hc, hc_eq⟩ := exists_hasDerivAt_eq_slope (reducedL p) (reducedLDeriv p)
+        (lt_add_of_pos_right y ht₂)
+        (hcontL.mono (Icc_subset_Icc hy.1.le hz₂_mem.2.le))
+        (fun u hu ↦ hasDerivAt_reducedL (p := p)
+          (lt_of_le_of_lt ha0 (lt_of_lt_of_le hy.1 hu.1.le))
+          (lt_trans (lt_of_lt_of_le (lt_of_le_of_lt hu.2.le hz₂_mem.2) hbC) (yC_lt_one h)).ne)
+      rw [hLy, sub_zero] at hc_eq
+      have hmul : s * reducedL p (y + t₂) = t₂ * (s * reducedLDeriv p c) := by
+        have := congrArg (fun x ↦ s * x) hc_eq
+        have hsub : y + t₂ - y = t₂ := by ring
+        rw [hsub] at this
+        field_simp [ht₂.ne'] at this
+        linarith
+      rw [hmul]
+      exact mul_pos ht₂ (hderiv_pos_R c hc)
+    exact ⟨⟨y - t₁, hz₁_mem, hL₁⟩, ⟨y + t₂, hz₂_mem, hL₂⟩⟩
+  refine ⟨fun hpos ↦ ?_, fun hneg ↦ ?_⟩
+  · simpa using hstep (s := 1) (by simpa using hpos)
+  · simpa [neg_pos] using hstep (s := -1) (by linarith)
+
+private theorem same_sign_of_no_roots {p : ModelParams} (h : GeneralAssumptions p)
+    {a b : ℝ} (ha0 : 0 ≤ a) (hbC : b ≤ yC p) (hab : a ≤ b)
+    (hno : ∀ t ∈ Ioo a b, reducedL p t ≠ 0) (hLa : reducedL p a ≠ 0) (hLb : reducedL p b ≠ 0) :
+    0 < reducedL p a * reducedL p b := by
+  have hcont : ContinuousOn (reducedL p) (Icc a b) :=
+    (continuousOn_reducedL_Icc h).mono (Icc_subset_Icc ha0 hbC)
+  by_contra hle
+  push Not at hle
+  rcases lt_or_gt_of_ne hLa with hLa_neg | hLa_pos
+  · have hLb_pos : 0 < reducedL p b := by
+      rcases lt_or_gt_of_ne hLb with hLb_neg | hLb_pos
+      · exfalso; linarith [mul_pos_of_neg_of_neg hLa_neg hLb_neg]
+      · exact hLb_pos
+    obtain ⟨r, hr, hLr⟩ := intermediate_value_Icc hab hcont ⟨hLa_neg.le, hLb_pos.le⟩
+    exact hno r ⟨lt_of_le_of_ne hr.1 (by rintro rfl; exact hLa hLr),
+      lt_of_le_of_ne hr.2 (by rintro rfl; exact hLb hLr)⟩ hLr
+  · have hLb_neg : reducedL p b < 0 := by
+      rcases lt_or_gt_of_ne hLb with hLb_neg | hLb_pos
+      · exact hLb_neg
+      · exfalso; linarith [mul_pos hLa_pos hLb_pos]
+    obtain ⟨r, hr, hLr⟩ := intermediate_value_Icc' hab hcont ⟨hLb_neg.le, hLa_pos.le⟩
+    exact hno r ⟨lt_of_le_of_ne hr.1 (by rintro rfl; exact hLa hLr),
+      lt_of_le_of_ne hr.2 (by rintro rfl; exact hLb hLr)⟩ hLr
+
+private theorem sign_mul_across_single_root {p : ModelParams} (h : GeneralAssumptions p)
+    {a r b : ℝ} (ha0 : 0 ≤ a) (hbC : b ≤ yC p) (har : a < r) (hrb : r < b)
+    (hLr : reducedL p r = 0) (hLa : reducedL p a ≠ 0) (hLb : reducedL p b ≠ 0)
+    (honly : ∀ t ∈ Ioo a b, reducedL p t = 0 → t = r)
+    (hnondeg : reducedLDeriv p r ≠ 0 ∨ reducedLSecondDeriv p r ≠ 0) :
+    (reducedLDeriv p r ≠ 0 → reducedL p a * reducedL p b < 0) ∧
+    (reducedLDeriv p r = 0 → 0 < reducedL p a * reducedL p b) := by
+  have hnoL : ∀ t ∈ Ioo a r, reducedL p t ≠ 0 := fun t ht hLt ↦ by
+    have := honly t ⟨ht.1, lt_trans ht.2 hrb⟩ hLt; linarith [ht.2]
+  have hnoR : ∀ t ∈ Ioo r b, reducedL p t ≠ 0 := fun t ht hLt ↦ by
+    have := honly t ⟨lt_trans har ht.1, ht.2⟩ hLt; linarith [ht.1]
+  have hnear₁ := reducedL_sign_near_simple_root h ha0 hbC ⟨har, hrb⟩ hLr
+  constructor
+  · intro hL'
+    rcases lt_or_gt_of_ne hL' with hL'_neg | hL'_pos
+    · obtain ⟨⟨z₁, hz₁, hLz₁⟩, ⟨z₂, hz₂, hLz₂⟩⟩ := hnear₁.2 hL'_neg
+      have hs₁ := same_sign_of_no_roots h ha0 ((hz₁.2.trans hrb).le.trans hbC) hz₁.1.le
+        (fun t ht ↦ hnoL t ⟨ht.1, lt_trans ht.2 hz₁.2⟩) hLa hLz₁.ne'
+      have hs₂ := same_sign_of_no_roots h (ha0.trans (har.trans hz₂.1).le) hbC hz₂.2.le
+        (fun t ht ↦ hnoR t ⟨lt_trans hz₂.1 ht.1, ht.2⟩) hLz₂.ne hLb
+      have hprod : (reducedL p a * reducedL p z₁) * (reducedL p z₂ * reducedL p b) > 0 :=
+        mul_pos hs₁ hs₂
+      have hz12 : reducedL p z₁ * reducedL p z₂ < 0 := mul_neg_of_pos_of_neg hLz₁ hLz₂
+      nlinarith
+    · obtain ⟨⟨z₁, hz₁, hLz₁⟩, ⟨z₂, hz₂, hLz₂⟩⟩ := hnear₁.1 hL'_pos
+      have hs₁ := same_sign_of_no_roots h ha0 ((hz₁.2.trans hrb).le.trans hbC) hz₁.1.le
+        (fun t ht ↦ hnoL t ⟨ht.1, lt_trans ht.2 hz₁.2⟩) hLa hLz₁.ne
+      have hs₂ := same_sign_of_no_roots h (ha0.trans (har.trans hz₂.1).le) hbC hz₂.2.le
+        (fun t ht ↦ hnoR t ⟨lt_trans hz₂.1 ht.1, ht.2⟩) hLz₂.ne' hLb
+      have hprod : (reducedL p a * reducedL p z₁) * (reducedL p z₂ * reducedL p b) > 0 :=
+        mul_pos hs₁ hs₂
+      have hz12 : reducedL p z₁ * reducedL p z₂ < 0 := mul_neg_of_neg_of_pos hLz₁ hLz₂
+      nlinarith
+  · intro hL'
+    have hL'' : reducedLSecondDeriv p r ≠ 0 := hnondeg.resolve_left (not_not.mpr hL')
+    have hnear₂ := reducedL_sign_near_quad_tangent h ha0 hbC ⟨har, hrb⟩ hLr hL'
+    rcases lt_or_gt_of_ne hL'' with hL''_neg | hL''_pos
+    · obtain ⟨⟨z₁, hz₁, hLz₁⟩, ⟨z₂, hz₂, hLz₂⟩⟩ := hnear₂.2 hL''_neg
+      have hs₁ := same_sign_of_no_roots h ha0 ((hz₁.2.trans hrb).le.trans hbC) hz₁.1.le
+        (fun t ht ↦ hnoL t ⟨ht.1, lt_trans ht.2 hz₁.2⟩) hLa hLz₁.ne
+      have hs₂ := same_sign_of_no_roots h (ha0.trans (har.trans hz₂.1).le) hbC hz₂.2.le
+        (fun t ht ↦ hnoR t ⟨lt_trans hz₂.1 ht.1, ht.2⟩) hLz₂.ne hLb
+      have hprod : (reducedL p a * reducedL p z₁) * (reducedL p z₂ * reducedL p b) > 0 :=
+        mul_pos hs₁ hs₂
+      have hz12 : 0 < reducedL p z₁ * reducedL p z₂ := mul_pos_of_neg_of_neg hLz₁ hLz₂
+      nlinarith
+    · obtain ⟨⟨z₁, hz₁, hLz₁⟩, ⟨z₂, hz₂, hLz₂⟩⟩ := hnear₂.1 hL''_pos
+      have hs₁ := same_sign_of_no_roots h ha0 ((hz₁.2.trans hrb).le.trans hbC) hz₁.1.le
+        (fun t ht ↦ hnoL t ⟨ht.1, lt_trans ht.2 hz₁.2⟩) hLa hLz₁.ne'
+      have hs₂ := same_sign_of_no_roots h (ha0.trans (har.trans hz₂.1).le) hbC hz₂.2.le
+        (fun t ht ↦ hnoR t ⟨lt_trans hz₂.1 ht.1, ht.2⟩) hLz₂.ne' hLb
+      have hprod : (reducedL p a * reducedL p z₁) * (reducedL p z₂ * reducedL p b) > 0 :=
+        mul_pos hs₁ hs₂
+      have hz12 : 0 < reducedL p z₁ * reducedL p z₂ := mul_pos hLz₁ hLz₂
+      nlinarith
+
+/-- **Proposition 4.5(c) (sharp simple-root parity)**: Under `(GA)` and `1 < δ < 2`, provided `L`
+has no codimension-1 cubic inflection root in `(0, y_C)` (`L(y) = L'(y) = L''(y) = 0`), the set of
+simple interior roots `{y ∈ (0, y_C) | L(y) = 0 ∧ L'(y) ≠ 0}` is finite and its cardinality is
+even for `g < g₀`, odd for `g₀ < g < g₁`, and even for `g₁ < g`. -/
+theorem prop_nonconcave_simple_parity {p : ModelParams} (h : GeneralAssumptions p)
     (hδ1 : 1 < p.δ) (hδ2 : p.δ < 2)
-    (hsimple : ∀ y ∈ Ioo (0 : ℝ) (yC p), reducedL p y = 0 → reducedLDeriv p y ≠ 0) :
-    ∃ hfin : {y ∈ Ioo (0 : ℝ) (yC p) | reducedL p y = 0}.Finite,
+    (hno_inflect : ¬ ∃ y ∈ Ioo (0 : ℝ) (yC p),
+      reducedL p y = 0 ∧ reducedLDeriv p y = 0 ∧ reducedLSecondDeriv p y = 0) :
+    ∃ hfin : {y ∈ Ioo (0 : ℝ) (yC p) | reducedL p y = 0 ∧ reducedLDeriv p y ≠ 0}.Finite,
       (p.g < g0 p → Even hfin.toFinset.card) ∧
       (g0 p < p.g → p.g < g1 p → Odd hfin.toFinset.card) ∧
-      (g1 p < p.g → p.g < p.γ - p.n → Even hfin.toFinset.card) := by
+      (g1 p < p.g → Even hfin.toFinset.card) := by
   let S : Set ℝ := {y ∈ Ioo (0 : ℝ) (yC p) | reducedL p y = 0}
+  let S_sim : Set ℝ := {y ∈ Ioo (0 : ℝ) (yC p) | reducedL p y = 0 ∧ reducedLDeriv p y ≠ 0}
   have hyC_pos : 0 < yC p := yC_pos h
   have hyC_lt1 : yC p < 1 := yC_lt_one h
   have hord := thresholds_ordering h
-  have hcont := continuousOn_reducedL_Icc h
   have hatMostThree := (prop_nonconcave_atMostThree h hδ1 hδ2).1
   have hcard_le : ∀ F : Finset ℝ, (↑F : Set ℝ) ⊆ S → F.card ≤ 3 := by
     intro F hF
@@ -725,168 +942,377 @@ theorem prop_nonconcave_parity {p : ModelParams} (h : GeneralAssumptions p)
     exact hatMostThree (e 0).1 (e 1).1 (e 2).1 (e 3).1 (hm 0).1.1
       (e.strictMono (by decide)) (e.strictMono (by decide)) (e.strictMono (by decide))
       (hm 3).1.2 (hm 0).2 (hm 1).2 (hm 2).2 (hm 3).2
-  have hfin : S.Finite := by
+  have hfin_all : S.Finite := by
     by_contra hinf
     obtain ⟨F, hF_sub, hF_card⟩ := (Set.not_finite.mp hinf).exists_subset_card_eq 4
     have := hcard_le F hF_sub
     omega
-  have hk_le : hfin.toFinset.card ≤ 3 := hcard_le hfin.toFinset (by simp)
-  have hsort1 : hfin.toFinset.card = 1 → ∃ y₁ ∈ S, ∀ y ∈ S, y = y₁ := by
-    intro hk1
-    let e := hfin.toFinset.orderIsoOfFin hk1
-    refine ⟨(e 0).1, (hfin.mem_toFinset).mp (e 0).2, fun y hy ↦ ?_⟩
-    have hyF : y ∈ hfin.toFinset := (hfin.mem_toFinset).mpr hy
-    have hi := e.apply_symm_apply ⟨y, hyF⟩
-    have hidx : e.symm ⟨y, hyF⟩ = 0 := Subsingleton.elim _ _
-    rw [hidx] at hi
-    exact congrArg Subtype.val hi.symm
-  have hsort2 : hfin.toFinset.card = 2 →
-      ∃ y₁ y₂ : ℝ, y₁ ∈ S ∧ y₂ ∈ S ∧ y₁ < y₂ ∧ ∀ y ∈ S, y = y₁ ∨ y = y₂ := by
-    intro hk2
-    let e := hfin.toFinset.orderIsoOfFin hk2
-    refine ⟨(e 0).1, (e 1).1, (hfin.mem_toFinset).mp (e 0).2, (hfin.mem_toFinset).mp (e 1).2,
-      e.strictMono (by decide), fun y hy ↦ ?_⟩
-    have hyF : y ∈ hfin.toFinset := (hfin.mem_toFinset).mpr hy
-    have hi := e.apply_symm_apply ⟨y, hyF⟩
-    obtain ⟨idx, hidx⟩ : ∃ idx : Fin 2, e.symm ⟨y, hyF⟩ = idx := ⟨_, rfl⟩
-    fin_cases idx <;> rw [hidx] at hi
-    · exact Or.inl (congrArg Subtype.val hi.symm)
-    · exact Or.inr (congrArg Subtype.val hi.symm)
-  have hsort3 : hfin.toFinset.card = 3 →
-      ∃ y₁ y₂ y₃ : ℝ, y₁ ∈ S ∧ y₂ ∈ S ∧ y₃ ∈ S ∧ y₁ < y₂ ∧ y₂ < y₃ ∧
-        ∀ y ∈ S, y = y₁ ∨ y = y₂ ∨ y = y₃ := by
-    intro hk3
-    let e := hfin.toFinset.orderIsoOfFin hk3
-    refine ⟨(e 0).1, (e 1).1, (e 2).1, (hfin.mem_toFinset).mp (e 0).2,
-      (hfin.mem_toFinset).mp (e 1).2, (hfin.mem_toFinset).mp (e 2).2,
-      e.strictMono (by decide), e.strictMono (by decide), fun y hy ↦ ?_⟩
-    have hyF : y ∈ hfin.toFinset := (hfin.mem_toFinset).mpr hy
-    have hi := e.apply_symm_apply ⟨y, hyF⟩
-    obtain ⟨idx, hidx⟩ : ∃ idx : Fin 3, e.symm ⟨y, hyF⟩ = idx := ⟨_, rfl⟩
-    fin_cases idx <;> rw [hidx] at hi
-    · exact Or.inl (congrArg Subtype.val hi.symm)
-    · exact Or.inr (Or.inl (congrArg Subtype.val hi.symm))
-    · exact Or.inr (Or.inr (congrArg Subtype.val hi.symm))
+  have hfin : S_sim.Finite := hfin_all.subset fun _ hy ↦ ⟨hy.1, hy.2.1⟩
+  have hnondeg : ∀ r ∈ S, reducedLDeriv p r ≠ 0 ∨ reducedLSecondDeriv p r ≠ 0 := by
+    intro r hr
+    by_cases hr' : reducedLDeriv p r = 0
+    · right
+      intro hr''
+      exact hno_inflect ⟨r, hr.1, hr.2, hr', hr''⟩
+    · exact Or.inl hr'
+  have hparity_prod :
+      reducedL p 0 ≠ 0 → reducedL p (yC p) ≠ 0 →
+      ((0 < reducedL p 0 * reducedL p (yC p) → Even hfin.toFinset.card) ∧
+       (reducedL p 0 * reducedL p (yC p) < 0 → Odd hfin.toFinset.card)) := by
+    intro hL0_ne hLyC_ne
+    let sgn : ℝ → ℝ := fun r ↦ if reducedLDeriv p r = 0 then 1 else -1
+    have hstep_sgn : ∀ {a r b : ℝ}, 0 ≤ a → b ≤ yC p → a < r → r < b →
+        reducedL p r = 0 → reducedL p a ≠ 0 → reducedL p b ≠ 0 →
+        (∀ t ∈ Ioo a b, reducedL p t = 0 → t = r) →
+        r ∈ S → 0 < sgn r * (reducedL p a * reducedL p b) := by
+      intro a r b ha0 hbC har hrb hLr hLa hLb honly hr
+      have hs := sign_mul_across_single_root h ha0 hbC har hrb hLr hLa hLb honly (hnondeg r hr)
+      dsimp only [sgn]
+      split_ifs with h'
+      · rw [one_mul]; exact hs.2 h'
+      · linarith [hs.1 h']
+    have hsgn_prod : ∀ (s : Finset ℝ),
+        (∏ r ∈ s, sgn r) = (-1 : ℝ) ^ (s.filter (fun r ↦ reducedLDeriv p r ≠ 0)).card := by
+      intro s
+      induction s using Finset.induction_on with
+      | empty => simp only [Finset.prod_empty, Finset.filter_empty, Finset.card_empty, pow_zero]
+      | @insert x s hx ih =>
+        rw [Finset.prod_insert hx, Finset.filter_insert]
+        dsimp only [sgn]
+        have hx_not : x ∉ s.filter (fun r ↦ reducedLDeriv p r ≠ 0) :=
+          fun hm ↦ hx (Finset.mem_filter.mp hm).1
+        let s_filt := s.filter fun r ↦ reducedLDeriv p r ≠ 0
+        by_cases h1 : reducedLDeriv p x = 0
+        · have heq1 : (if reducedLDeriv p x = 0 then (1 : ℝ) else -1) = 1 := by
+            split_ifs; rfl
+          have heq2 : (if reducedLDeriv p x ≠ 0 then insert x s_filt else s_filt) = s_filt := by
+            split_ifs
+            · contradiction
+            · rfl
+          rw [heq1, heq2, one_mul, ih]
+        · have heq1 : (if reducedLDeriv p x = 0 then (1 : ℝ) else -1) = -1 := by
+            split_ifs; rfl
+          have heq2 :
+              (if reducedLDeriv p x ≠ 0 then insert x s_filt else s_filt) = insert x s_filt := by
+            split_ifs with h'
+            · rfl
+            · exact absurd (not_not.mp h') h1
+          rw [heq1, heq2, Finset.card_insert_of_notMem hx_not, pow_succ', ih]
+    have hfilter_eq :
+        hfin.toFinset = hfin_all.toFinset.filter (fun y ↦ reducedLDeriv p y ≠ 0) := by
+      ext y
+      simp only [Set.Finite.mem_toFinset, Finset.mem_filter]
+      exact ⟨fun hy ↦ ⟨⟨hy.1, hy.2.1⟩, hy.2.2⟩, fun hy ↦ ⟨hy.1.1, hy.1.2, hy.2⟩⟩
+    have hprod_pos :
+        0 < (-1 : ℝ) ^ hfin.toFinset.card * (reducedL p 0 * reducedL p (yC p)) := by
+      rw [hfilter_eq, ← hsgn_prod]
+      have hgen : ∀ (k : ℕ) (F : Finset ℝ) (a b : ℝ), F.card = k →
+          0 ≤ a → a < b → b ≤ yC p →
+          reducedL p a ≠ 0 → reducedL p b ≠ 0 →
+          (∀ r ∈ F, r ∈ Ioo a b ∧ reducedL p r = 0) →
+          (∀ t ∈ Ioo a b, reducedL p t = 0 → t ∈ F) →
+          0 < (∏ r ∈ F, sgn r) * (reducedL p a * reducedL p b) := by
+        intro k
+        induction k with
+        | zero =>
+          intro F a b hk ha0 hab hbC hLa hLb _ honly
+          have hFe : F = ∅ := Finset.card_eq_zero.mp hk
+          rw [hFe, Finset.prod_empty, one_mul]
+          exact same_sign_of_no_roots h ha0 hbC hab.le
+            (fun t ht hLt ↦ by simpa [hFe] using honly t ht hLt) hLa hLb
+        | succ n ih =>
+          intro F a b hk ha0 hab hbC hLa hLb hF_mem honly
+          have hF_ne : F.Nonempty := Finset.card_pos.mp (hk ▸ Nat.succ_pos n)
+          let r := F.min' hF_ne
+          have hrF : r ∈ F := F.min'_mem hF_ne
+          have hr_ab : r ∈ Ioo a b := (hF_mem r hrF).1
+          have hLr : reducedL p r = 0 := (hF_mem r hrF).2
+          have hrS : r ∈ S := ⟨⟨lt_of_le_of_lt ha0 hr_ab.1, lt_of_lt_of_le hr_ab.2 hbC⟩, hLr⟩
+          let F' := F.erase r
+          have hF'card : F'.card = n := by
+            dsimp [F']
+            rw [Finset.card_erase_of_mem hrF, hk, Nat.add_sub_cancel]
+          by_cases hF'_empty : F' = ∅
+          · have hFe : F = {r} := Finset.eq_singleton_iff_unique_mem.mpr ⟨hrF, fun y hy ↦ by
+              by_contra hne
+              have : y ∈ F' := Finset.mem_erase.mpr ⟨hne, hy⟩
+              simp [hF'_empty] at this⟩
+            rw [hFe, Finset.prod_singleton]
+            exact hstep_sgn ha0 hbC hr_ab.1 hr_ab.2 hLr hLa hLb
+              (fun t ht hLt ↦ by simpa [hFe] using honly t ht hLt) hrS
+          · have hF'_ne : F'.Nonempty := Finset.nonempty_iff_ne_empty.mpr hF'_empty
+            let r₁ := F'.min' hF'_ne
+            have hr₁F' : r₁ ∈ F' := F'.min'_mem hF'_ne
+            have hr_lt : r < r₁ := lt_of_le_of_ne
+              (F.min'_le r₁ (Finset.mem_erase.mp hr₁F').2) (Finset.mem_erase.mp hr₁F').1.symm
+            have hr₁_ab : r₁ ∈ Ioo a b := (hF_mem r₁ (Finset.mem_erase.mp hr₁F').2).1
+            let m := (r + r₁) / 2
+            have hm_r : r < m := by dsimp [m]; linarith
+            have hm_r₁ : m < r₁ := by dsimp [m]; linarith
+            have hm_ab : m ∈ Ioo a b := ⟨lt_trans hr_ab.1 hm_r, lt_trans hm_r₁ hr₁_ab.2⟩
+            have hLm : reducedL p m ≠ 0 := fun hL ↦ by
+              have hmF : m ∈ F := honly m hm_ab hL
+              by_cases hne : m = r
+              · linarith [hm_r]
+              · exact absurd (F'.min'_le m (Finset.mem_erase.mpr ⟨hne, hmF⟩)) (not_le.mpr hm_r₁)
+            have hsL : 0 < sgn r * (reducedL p a * reducedL p m) :=
+              hstep_sgn ha0 (hm_ab.2.le.trans hbC) hr_ab.1 hm_r hLr hLa hLm
+                (fun t ht hLt ↦ by
+                  have htF : t ∈ F := honly t ⟨ht.1, lt_trans ht.2 hm_ab.2⟩ hLt
+                  by_contra hne
+                  have := F'.min'_le t (Finset.mem_erase.mpr ⟨hne, htF⟩)
+                  linarith [ht.2]) hrS
+            have hsR : 0 < (∏ x ∈ F', sgn x) * (reducedL p m * reducedL p b) :=
+              ih F' m b hF'card (lt_of_le_of_lt ha0 hm_ab.1).le hm_ab.2 hbC hLm hLb
+                (fun x hx ↦ by
+                  have hx_ab := (hF_mem x (Finset.mem_erase.mp hx).2).1
+                  exact ⟨⟨lt_of_lt_of_le hm_r₁ (F'.min'_le x hx), hx_ab.2⟩,
+                    (hF_mem x (Finset.mem_erase.mp hx).2).2⟩)
+                (fun t ht hLt ↦ Finset.mem_erase.mpr ⟨by linarith [hm_r, ht.1],
+                  honly t ⟨lt_trans hm_ab.1 ht.1, ht.2⟩ hLt⟩)
+            have hprod_eq : (∏ x ∈ F, sgn x) = sgn r * ∏ x ∈ F', sgn x :=
+              (Finset.mul_prod_erase F sgn hrF).symm
+            have hmm : 0 < reducedL p m * reducedL p m := mul_self_pos.mpr hLm
+            have hmul : (sgn r * (reducedL p a * reducedL p m)) *
+                ((∏ x ∈ F', sgn x) * (reducedL p m * reducedL p b)) =
+                ((∏ x ∈ F, sgn x) * (reducedL p a * reducedL p b)) *
+                  (reducedL p m * reducedL p m) := by
+              rw [hprod_eq]; ring
+            exact (mul_pos_iff_of_pos_right hmm).mp (hmul ▸ mul_pos hsL hsR)
+      exact hgen hfin_all.toFinset.card hfin_all.toFinset 0 (yC p) rfl le_rfl (yC_pos h) le_rfl
+        hL0_ne hLyC_ne
+        (fun r hr ↦ (hfin_all.mem_toFinset).mp hr)
+        (fun t ht hLt ↦ (hfin_all.mem_toFinset).mpr ⟨ht, hLt⟩)
+    refine ⟨fun hpos ↦ ?_, fun hneg ↦ ?_⟩
+    · rcases Nat.even_or_odd hfin.toFinset.card with he | ho
+      · exact he
+      · rw [ho.neg_one_pow] at hprod_pos
+        linarith
+    · rcases Nat.even_or_odd hfin.toFinset.card with he | ho
+      · rw [he.neg_one_pow] at hprod_pos
+        linarith
+      · exact ho
   refine ⟨hfin, ?_, ?_, ?_⟩
   · intro hg_low
     have hL0 : 0 < reducedL p 0 := by rw [reducedL_zero h]; linarith
     have hLyC : 0 < reducedL p (yC p) := by
       rw [reducedL_yC h]; exact div_pos (sub_pos.mpr hg_low) (sub_pos.mpr hyC_lt1)
-    have hne1 : hfin.toFinset.card ≠ 1 := by
-      intro hk1
-      obtain ⟨y₁, hy₁, hall⟩ := hsort1 hk1
-      have hno₁ : ∀ t ∈ Ioo (0 : ℝ) y₁, reducedL p t ≠ 0 := fun t ht hLt ↦ by
-        have := hall t ⟨⟨ht.1, lt_trans ht.2 hy₁.1.2⟩, hLt⟩; linarith [ht.2]
-      obtain ⟨_, ⟨z₁, hz₁, hLz₁⟩⟩ :=
-        (simple_root_sign_change h le_rfl le_rfl hy₁.1 hy₁.2 (hsimple y₁ hy₁.1 hy₁.2) hno₁).1 hL0
-      obtain ⟨r, hr, hLr⟩ := intermediate_value_Icc hz₁.2.le
-        (hcont.mono (Icc_subset_Icc_left (lt_trans hy₁.1.1 hz₁.1).le)) ⟨hLz₁.le, hLyC.le⟩
-      have hr_ioo : r ∈ Ioo (0 : ℝ) (yC p) :=
-        ⟨lt_trans (lt_trans hy₁.1.1 hz₁.1) (lt_of_le_of_ne hr.1 (by rintro rfl; linarith)),
-         lt_of_le_of_ne hr.2 (by rintro rfl; linarith)⟩
-      have := hall r ⟨hr_ioo, hLr⟩; linarith [hz₁.1, hr.1]
-    have hne3 : hfin.toFinset.card ≠ 3 := by
-      intro hk3
-      obtain ⟨y₁, y₂, y₃, hy₁, hy₂, hy₃, h12, h23, hall⟩ := hsort3 hk3
-      have hno₁ : ∀ t ∈ Ioo (0 : ℝ) y₁, reducedL p t ≠ 0 := fun t ht hLt ↦ by
-        rcases hall t ⟨⟨ht.1, lt_trans ht.2 hy₁.1.2⟩, hLt⟩ with rfl | rfl | rfl <;> linarith [ht.2]
-      obtain ⟨_, ⟨z₁, hz₁, hLz₁⟩⟩ :=
-        (simple_root_sign_change h le_rfl hy₂.1.2.le ⟨hy₁.1.1, h12⟩
-          hy₁.2 (hsimple y₁ hy₁.1 hy₁.2) hno₁).1 hL0
-      have hno₂ : ∀ t ∈ Ioo z₁ y₂, reducedL p t ≠ 0 := fun t ht hLt ↦ by
-        have ht_mem : t ∈ S :=
-          ⟨⟨lt_trans (lt_trans hy₁.1.1 hz₁.1) ht.1, lt_trans ht.2 hy₂.1.2⟩, hLt⟩
-        rcases hall t ht_mem with rfl | rfl | rfl <;> linarith [hz₁.1, ht.1, ht.2, h23]
-      obtain ⟨_, ⟨z₂, hz₂, hLz₂⟩⟩ :=
-        (simple_root_sign_change h (lt_trans hy₁.1.1 hz₁.1).le hy₃.1.2.le
-          ⟨hz₁.2, h23⟩ hy₂.2 (hsimple y₂ hy₂.1 hy₂.2) hno₂).2 hLz₁
-      have hno₃ : ∀ t ∈ Ioo z₂ y₃, reducedL p t ≠ 0 := fun t ht hLt ↦ by
-        have ht_mem : t ∈ S :=
-          ⟨⟨lt_trans (lt_trans hy₂.1.1 hz₂.1) ht.1, lt_trans ht.2 hy₃.1.2⟩, hLt⟩
-        rcases hall t ht_mem with rfl | rfl | rfl <;> linarith [hz₂.1, ht.1, ht.2]
-      obtain ⟨_, ⟨z₃, hz₃, hLz₃⟩⟩ :=
-        (simple_root_sign_change h (lt_trans hy₂.1.1 hz₂.1).le le_rfl
-          ⟨hz₂.2, hy₃.1.2⟩ hy₃.2 (hsimple y₃ hy₃.1 hy₃.2) hno₃).1 hLz₂
-      obtain ⟨r, hr, hLr⟩ := intermediate_value_Icc hz₃.2.le
-        (hcont.mono (Icc_subset_Icc_left (lt_trans hy₃.1.1 hz₃.1).le)) ⟨hLz₃.le, hLyC.le⟩
-      have hr_mem : r ∈ S :=
-        ⟨⟨lt_trans (lt_trans hy₃.1.1 hz₃.1) (lt_of_le_of_ne hr.1 (by rintro rfl; linarith)),
-          lt_of_le_of_ne hr.2 (by rintro rfl; linarith)⟩, hLr⟩
-      rcases hall r hr_mem with rfl | rfl | rfl <;> linarith [hz₃.1, hr.1, h12, h23]
-    interval_cases hk : hfin.toFinset.card
-    · exact ⟨0, rfl⟩
-    · exact False.elim (hne1 rfl)
-    · exact ⟨1, rfl⟩
-    · exact False.elim (hne3 rfl)
+    exact (hparity_prod hL0.ne' hLyC.ne').1 (mul_pos hL0 hLyC)
   · intro hg0 hg1
     have hL0 : 0 < reducedL p 0 := by rw [reducedL_zero h]; linarith
     have hLyC : reducedL p (yC p) < 0 := by
       rw [reducedL_yC h]; exact div_neg_of_neg_of_pos (sub_neg.mpr hg0) (sub_pos.mpr hyC_lt1)
-    have hne0 : hfin.toFinset.card ≠ 0 := by
-      intro hk0
-      obtain ⟨r, hr, hLr⟩ := intermediate_value_Icc' hyC_pos.le hcont ⟨hLyC.le, hL0.le⟩
-      have hr_ioo : r ∈ Ioo (0 : ℝ) (yC p) :=
-        ⟨lt_of_le_of_ne hr.1 (by rintro rfl; linarith),
-         lt_of_le_of_ne hr.2 (by rintro rfl; linarith)⟩
-      have hr_in : r ∈ hfin.toFinset := (hfin.mem_toFinset).mpr ⟨hr_ioo, hLr⟩
-      rw [Finset.card_eq_zero.mp hk0] at hr_in
-      exact Finset.notMem_empty r hr_in
-    have hne2 : hfin.toFinset.card ≠ 2 := by
-      intro hk2
-      obtain ⟨y₁, y₂, hy₁, hy₂, h12, hall⟩ := hsort2 hk2
-      have hno₁ : ∀ t ∈ Ioo (0 : ℝ) y₁, reducedL p t ≠ 0 := fun t ht hLt ↦ by
-        rcases hall t ⟨⟨ht.1, lt_trans ht.2 hy₁.1.2⟩, hLt⟩ with rfl | rfl <;> linarith [ht.2]
-      obtain ⟨_, ⟨z₁, hz₁, hLz₁⟩⟩ :=
-        (simple_root_sign_change h le_rfl hy₂.1.2.le ⟨hy₁.1.1, h12⟩
-          hy₁.2 (hsimple y₁ hy₁.1 hy₁.2) hno₁).1 hL0
-      have hno₂ : ∀ t ∈ Ioo z₁ y₂, reducedL p t ≠ 0 := fun t ht hLt ↦ by
-        have ht_mem : t ∈ S :=
-          ⟨⟨lt_trans (lt_trans hy₁.1.1 hz₁.1) ht.1, lt_trans ht.2 hy₂.1.2⟩, hLt⟩
-        rcases hall t ht_mem with rfl | rfl <;> linarith [hz₁.1, ht.1, ht.2]
-      obtain ⟨_, ⟨z₂, hz₂, hLz₂⟩⟩ :=
-        (simple_root_sign_change h (lt_trans hy₁.1.1 hz₁.1).le le_rfl
-          ⟨hz₁.2, hy₂.1.2⟩ hy₂.2 (hsimple y₂ hy₂.1 hy₂.2) hno₂).2 hLz₁
-      obtain ⟨r, hr, hLr⟩ := intermediate_value_Icc' hz₂.2.le
-        (hcont.mono (Icc_subset_Icc_left (lt_trans hy₂.1.1 hz₂.1).le)) ⟨hLyC.le, hLz₂.le⟩
-      have hr_mem : r ∈ S :=
-        ⟨⟨lt_trans (lt_trans hy₂.1.1 hz₂.1) (lt_of_le_of_ne hr.1 (by rintro rfl; linarith)),
-          lt_of_le_of_ne hr.2 (by rintro rfl; linarith)⟩, hLr⟩
-      rcases hall r hr_mem with rfl | rfl <;> linarith [hz₂.1, hr.1, h12]
-    interval_cases hk : hfin.toFinset.card
-    · exact False.elim (hne0 rfl)
-    · exact ⟨0, rfl⟩
-    · exact False.elim (hne2 rfl)
-    · exact ⟨1, rfl⟩
-  · intro hg1 _
+    exact (hparity_prod hL0.ne' hLyC.ne).2 (mul_neg_of_pos_of_neg hL0 hLyC)
+  · intro hg1
     have hL0 : reducedL p 0 < 0 := by rw [reducedL_zero h]; linarith
     have hLyC : reducedL p (yC p) < 0 := by
       rw [reducedL_yC h]
       exact div_neg_of_neg_of_pos (sub_neg.mpr (lt_trans hord.2.1 hg1)) (sub_pos.mpr hyC_lt1)
-    have hatMostTwo := (prop_nonconcave_highGrazing h hδ1 hδ2 hg1).1
-    have hne3 : hfin.toFinset.card ≠ 3 := by
-      intro hk3
-      obtain ⟨y₁, y₂, y₃, hy₁, hy₂, hy₃, h12, h23, _⟩ := hsort3 hk3
-      exact hatMostTwo y₁ y₂ y₃ hy₁.1.1 h12 h23 hy₃.1.2 hy₁.2 hy₂.2 hy₃.2
-    have hne1 : hfin.toFinset.card ≠ 1 := by
-      intro hk1
-      obtain ⟨y₁, hy₁, hall⟩ := hsort1 hk1
-      have hno₁ : ∀ t ∈ Ioo (0 : ℝ) y₁, reducedL p t ≠ 0 := fun t ht hLt ↦ by
-        have := hall t ⟨⟨ht.1, lt_trans ht.2 hy₁.1.2⟩, hLt⟩; linarith [ht.2]
-      obtain ⟨_, ⟨z₁, hz₁, hLz₁⟩⟩ :=
-        (simple_root_sign_change h le_rfl le_rfl hy₁.1 hy₁.2 (hsimple y₁ hy₁.1 hy₁.2) hno₁).2 hL0
-      obtain ⟨r, hr, hLr⟩ := intermediate_value_Icc' hz₁.2.le
-        (hcont.mono (Icc_subset_Icc_left (lt_trans hy₁.1.1 hz₁.1).le)) ⟨hLyC.le, hLz₁.le⟩
-      have hr_ioo : r ∈ Ioo (0 : ℝ) (yC p) :=
-        ⟨lt_trans (lt_trans hy₁.1.1 hz₁.1) (lt_of_le_of_ne hr.1 (by rintro rfl; linarith)),
-         lt_of_le_of_ne hr.2 (by rintro rfl; linarith)⟩
-      have := hall r ⟨hr_ioo, hLr⟩; linarith [hz₁.1, hr.1]
-    interval_cases hk : hfin.toFinset.card
-    · exact ⟨0, rfl⟩
-    · exact False.elim (hne1 rfl)
-    · exact ⟨1, rfl⟩
-    · exact False.elim (hne3 rfl)
+    exact (hparity_prod hL0.ne hLyC.ne).1 (mul_pos_of_neg_of_neg hL0 hLyC)
 
-/-- **Proposition 4.5 (`\label{prop:nonconcave}`, bundled statement)**: Combines parts (a), (b),
+/-- **Proposition 4.5(c)**: Under `(GA)` and `1 < δ < 2`, when all
+roots of `L` in `(0, y_C)` are simple, the set of interior roots `{y ∈ (0, y_C) | L(y) = 0}` is
+finite and its cardinality is even for `g < g₀`, odd for `g₀ < g < g₁`, and even for `g₁ < g`. -/
+theorem prop_nonconcave_parity {p : ModelParams} (h : GeneralAssumptions p)
+    (hδ1 : 1 < p.δ) (hδ2 : p.δ < 2)
+    (hsimple : ∀ y ∈ Ioo (0 : ℝ) (yC p), reducedL p y = 0 → reducedLDeriv p y ≠ 0) :
+    ∃ hfin : {y ∈ Ioo (0 : ℝ) (yC p) | reducedL p y = 0}.Finite,
+      (p.g < g0 p → Even hfin.toFinset.card) ∧
+      (g0 p < p.g → p.g < g1 p → Odd hfin.toFinset.card) ∧
+      (g1 p < p.g → Even hfin.toFinset.card) := by
+  have hno_inflect : ¬ ∃ y ∈ Ioo (0 : ℝ) (yC p),
+      reducedL p y = 0 ∧ reducedLDeriv p y = 0 ∧ reducedLSecondDeriv p y = 0 := by
+    rintro ⟨y, hy, hLy, hL'y, _⟩
+    exact hsimple y hy hLy hL'y
+  obtain ⟨hfin_sim, hlow, hmid, hhigh⟩ :=
+    prop_nonconcave_simple_parity h hδ1 hδ2 hno_inflect
+  have hset : {y ∈ Ioo (0 : ℝ) (yC p) | reducedL p y = 0} =
+      {y ∈ Ioo (0 : ℝ) (yC p) | reducedL p y = 0 ∧ reducedLDeriv p y ≠ 0} := by
+    ext y
+    exact ⟨fun hy ↦ ⟨hy.1, hy.2, hsimple y hy.1 hy.2⟩, fun hy ↦ ⟨hy.1, hy.2.1⟩⟩
+  have hfin : {y ∈ Ioo (0 : ℝ) (yC p) | reducedL p y = 0}.Finite := by rwa [hset]
+  have hcard : hfin.toFinset.card = hfin_sim.toFinset.card := by
+    congr 1
+    ext y
+    rw [Set.Finite.mem_toFinset, Set.Finite.mem_toFinset, hset]
+  refine ⟨hfin, fun hg0 ↦ ?_, fun hg0 hg1 ↦ ?_, fun hg1 ↦ ?_⟩
+  · rw [hcard]; exact hlow hg0
+  · rw [hcard]; exact hmid hg0 hg1
+  · rw [hcard]; exact hhigh hg1
+
+/-- **Counterexample to unguarded Proposition 4.5(c) (`june.tex`, lines 710--732)**: Under
+`(GA)` and `1 < δ < 2`, a codimension-1 cubic inflection root `L(y₀) = L'(y₀) = L''(y₀) = 0`
+can occur in the intermediate regime `g₀ < g < g₁` (explicitly at `δ = 3/2`, `y₀ = 1/9`),
+where `L` changes sign across the single non-simple root `y₀`, leaving `0` (an even number of)
+simple interior equilibria rather than an odd number. -/
+theorem prop_nonconcave_parity_counterexample_inflection :
+    ∃ p : ModelParams,
+      GeneralAssumptions p ∧ 1 < p.δ ∧ p.δ < 2 ∧ g0 p < p.g ∧ p.g < g1 p ∧
+      (1 / 9 : ℝ) ∈ Ioo (0 : ℝ) (yC p) ∧
+      reducedL p (1 / 9) = 0 ∧
+      reducedLDeriv p (1 / 9) = 0 ∧
+      reducedLSecondDeriv p (1 / 9) = 0 ∧
+      {y ∈ Ioo (0 : ℝ) (yC p) | reducedL p y = 0 ∧ reducedLDeriv p y ≠ 0} = ∅ := by
+  let p : ModelParams :=
+    { a := 1 / 2
+      b := 31 / 100
+      γ := 4 / 5
+      g := 64 / 6561
+      n := 53033 / 109350
+      m₀ := 1 / 1000
+      d := 1 / 80
+      δ := 3 / 2 }
+  have hGA : GeneralAssumptions p := by
+    refine ⟨by norm_num, by norm_num, by norm_num, by norm_num, by norm_num, by norm_num,
+      by norm_num, by norm_num, by norm_num, by norm_num, by norm_num [p], ?_⟩
+    rw [lt_min_iff]
+    refine ⟨by norm_num [p], ?_⟩
+    have hden_pos : 0 < Real.sqrt (2 * (p.γ - p.a)) :=
+      Real.sqrt_pos.mpr (by norm_num [p])
+    rw [div_mul_eq_mul_div, lt_div_iff₀ hden_pos]
+    have h1 : (p.m₀ + p.d) * Real.sqrt (2 * (p.γ - p.a)) =
+        Real.sqrt ((p.m₀ + p.d) ^ 2 * (2 * (p.γ - p.a))) := by
+      conv_lhs => rw [← Real.sqrt_sq (by norm_num [p] : (0 : ℝ) ≤ p.m₀ + p.d)]
+      exact (Real.sqrt_mul (by positivity) _).symm
+    have h2 : p.b * Real.sqrt (p.γ * (p.a + p.m₀) / (p.a + p.b) - p.n) =
+        Real.sqrt (p.b ^ 2 * (p.γ * (p.a + p.m₀) / (p.a + p.b) - p.n)) := by
+      conv_lhs => arg 1; rw [← Real.sqrt_sq (by norm_num [p] : (0 : ℝ) ≤ p.b)]
+      exact (Real.sqrt_mul (by norm_num [p]) _).symm
+    rw [h1, h2]
+    exact Real.sqrt_lt_sqrt (by norm_num [p]) (by norm_num [p])
+  have hrpow12 : (1 / 9 : ℝ) ^ (1 / 2 : ℝ) = 1 / 3 := by
+    rw [← Real.sqrt_eq_rpow, show (1 / 9 : ℝ) = (1 / 3) ^ 2 by norm_num,
+      Real.sqrt_sq (by norm_num)]
+  have hrpow32 : (1 / 9 : ℝ) ^ (3 / 2 : ℝ) = 1 / 27 := by
+    rw [show (3 / 2 : ℝ) = 1 + 1 / 2 by norm_num, Real.rpow_add (by norm_num),
+      Real.rpow_one, hrpow12]
+    norm_num
+  have hrpowm12 : (1 / 9 : ℝ) ^ (3 / 2 - 2 : ℝ) = 3 := by
+    rw [show (3 / 2 - 2 : ℝ) = -(1 / 2 : ℝ) by norm_num, Real.rpow_neg (by norm_num),
+      hrpow12]
+    norm_num
+  have hyC_gt : (1 / 9 : ℝ) < yC p := by
+    have hH_lt : coralSlopeAux p (1 / 9) < coralSlopeAux p (yC p) := by
+      rw [yC_spec hGA]
+      simp only [coralSlopeAux_apply, p]
+      rw [hrpow32]
+      norm_num
+    by_contra hle
+    push Not at hle
+    have hge := (strictMonoOn_coralSlopeAux hGA.b_pos hGA.d_pos hGA.δ_pos).monotoneOn
+      (yC_pos hGA).le (by norm_num) hle
+    linarith
+  have hy₀_mem : (1 / 9 : ℝ) ∈ Ioo (0 : ℝ) (yC p) := ⟨by norm_num, hyC_gt⟩
+  have hL0_eq : reducedL p (1 / 9) = 0 := by
+    simp only [reducedL_apply, p]
+    rw [hrpow32]
+    norm_num
+  have hL'0_eq : reducedLDeriv p (1 / 9) = 0 := by
+    simp only [reducedLDeriv_apply, p]
+    rw [show (3 / 2 - 1 : ℝ) = 1 / 2 by norm_num, hrpow12]
+    norm_num
+  have hL''0_eq : reducedLSecondDeriv p (1 / 9) = 0 := by
+    simp only [reducedLSecondDeriv_apply, p]
+    rw [hrpowm12]
+    norm_num
+  have htG'0 : deriv (tildeG p) (1 / 9) = 0 := by
+    rw [(hasDerivAt_tildeG (p := p) hy₀_mem.1 (lt_trans hy₀_mem.2 (yC_lt_one hGA)).ne).deriv,
+      hL'0_eq, hL0_eq, mul_zero, sub_zero]
+  have htG''0 : tildeGSecondDeriv p (1 / 9) = 0 := by
+    rw [tildeGSecondDeriv_apply, hL''0_eq, hL'0_eq]
+    ring
+  have hshape := lem_shape_nonconcave hGA (by norm_num [p]) (by norm_num [p])
+  have hyC_lt1 : yC p < 1 := yC_lt_one hGA
+  have htG''_anti : StrictAntiOn (tildeGSecondDeriv p) (Ioo (0 : ℝ) (yC p)) := by
+    refine strictAntiOn_of_deriv_neg (convex_Ioo 0 (yC p)) ?_ ?_
+    · intro y hy
+      exact (hasDerivAt_tildeGSecondDeriv (p := p) hy.1
+        (lt_trans hy.2 hyC_lt1).ne).continuousAt.continuousWithinAt
+    · intro y hy
+      rw [interior_Ioo] at hy
+      rw [(hasDerivAt_tildeGSecondDeriv (p := p) hy.1 (lt_trans hy.2 hyC_lt1).ne).deriv]
+      exact (hshape.1 y hy).2
+  have htG'_neg :
+      ∀ y ∈ Ioo (0 : ℝ) (yC p), y ≠ (1 / 9 : ℝ) → deriv (tildeG p) y < 0 := by
+    intro y hy hne
+    rcases lt_or_gt_of_ne hne with hlt | hgt
+    · have hmono : StrictMonoOn (deriv (tildeG p)) (Icc y (1 / 9)) := by
+        refine strictMonoOn_of_deriv_pos (convex_Icc _ _) ?_ ?_
+        · intro z hz
+          have hz_ioo : z ∈ Ioo (0 : ℝ) (yC p) :=
+            ⟨lt_of_lt_of_le hy.1 hz.1, lt_of_le_of_lt hz.2 hy₀_mem.2⟩
+          exact (hasDerivAt_deriv_tildeG (p := p) hz_ioo.1
+            (lt_trans hz_ioo.2 hyC_lt1).ne).continuousAt.continuousWithinAt
+        · intro z hz
+          rw [interior_Icc] at hz
+          have hz_ioo : z ∈ Ioo (0 : ℝ) (yC p) :=
+            ⟨lt_trans hy.1 hz.1, lt_trans hz.2 hy₀_mem.2⟩
+          rw [(hasDerivAt_deriv_tildeG (p := p) hz_ioo.1 (lt_trans hz_ioo.2 hyC_lt1).ne).deriv,
+            ← htG''0]
+          exact htG''_anti hz_ioo hy₀_mem hz.2
+      rw [← htG'0]
+      exact hmono (left_mem_Icc.mpr hlt.le) (right_mem_Icc.mpr hlt.le) hlt
+    · have hanti : StrictAntiOn (deriv (tildeG p)) (Icc (1 / 9) y) := by
+        refine strictAntiOn_of_deriv_neg (convex_Icc _ _) ?_ ?_
+        · intro z hz
+          have hz_ioo : z ∈ Ioo (0 : ℝ) (yC p) :=
+            ⟨lt_of_lt_of_le hy₀_mem.1 hz.1, lt_of_le_of_lt hz.2 hy.2⟩
+          exact (hasDerivAt_deriv_tildeG (p := p) hz_ioo.1
+            (lt_trans hz_ioo.2 hyC_lt1).ne).continuousAt.continuousWithinAt
+        · intro z hz
+          rw [interior_Icc] at hz
+          have hz_ioo : z ∈ Ioo (0 : ℝ) (yC p) :=
+            ⟨lt_trans hy₀_mem.1 hz.1, lt_trans hz.2 hy.2⟩
+          rw [(hasDerivAt_deriv_tildeG (p := p) hz_ioo.1 (lt_trans hz_ioo.2 hyC_lt1).ne).deriv,
+            ← htG''0]
+          exact htG''_anti hy₀_mem hz_ioo hz.1
+      rw [← htG'0]
+      exact hanti (left_mem_Icc.mpr hgt.le) (right_mem_Icc.mpr hgt.le) hgt
+  have htG_antiL : StrictAntiOn (tildeG p) (Icc (0 : ℝ) (1 / 9)) := by
+    refine strictAntiOn_of_deriv_neg (convex_Icc _ _)
+      ((continuousOn_tildeG_Icc hGA).mono (Icc_subset_Icc_right hy₀_mem.2.le)) fun y hy ↦ ?_
+    rw [interior_Icc] at hy
+    exact htG'_neg y ⟨hy.1, lt_trans hy.2 hy₀_mem.2⟩ hy.2.ne
+  have htG_antiR : StrictAntiOn (tildeG p) (Icc (1 / 9 : ℝ) (yC p)) := by
+    refine strictAntiOn_of_deriv_neg (convex_Icc _ _)
+      ((continuousOn_tildeG_Icc hGA).mono (Icc_subset_Icc_left hy₀_mem.1.le)) fun y hy ↦ ?_
+    rw [interior_Icc] at hy
+    exact htG'_neg y ⟨lt_trans hy₀_mem.1 hy.1, hy.2⟩ hy.1.ne'
+  have htG_anti : StrictAntiOn (tildeG p) (Icc (0 : ℝ) (yC p)) := by
+    intro a ha b hb hab
+    rcases le_or_gt b (1 / 9 : ℝ) with hb_le | hb_gt
+    · exact htG_antiL ⟨ha.1, le_trans hab.le hb_le⟩ ⟨hb.1, hb_le⟩ hab
+    · rcases le_or_gt (1 / 9 : ℝ) a with ha_ge | ha_lt
+      · exact htG_antiR ⟨ha_ge, ha.2⟩ ⟨le_trans ha_ge hab.le, hb.2⟩ hab
+      · exact lt_trans
+          (htG_antiR ⟨le_rfl, hy₀_mem.2.le⟩ ⟨hb_gt.le, hb.2⟩ hb_gt)
+          (htG_antiL ⟨ha.1, ha_lt.le⟩ ⟨hy₀_mem.1.le, le_rfl⟩ ha_lt)
+  have htG_at : tildeG p (1 / 9) = p.g := by
+    have hdiv := hL0_eq
+    rw [reducedL_eq_tildeG_div p (by norm_num), div_eq_zero_iff] at hdiv
+    exact sub_eq_zero.mp (hdiv.resolve_right (by norm_num))
+  have hg0_lt : g0 p < p.g := by
+    rw [← tildeG_yC hGA, ← htG_at]
+    exact htG_anti ⟨hy₀_mem.1.le, hy₀_mem.2.le⟩
+      (right_mem_Icc.mpr (yC_pos hGA).le) hy₀_mem.2
+  have hg_lt_g1 : p.g < g1 p := by
+    rw [← tildeG_zero hGA, ← htG_at]
+    exact htG_anti (left_mem_Icc.mpr (yC_pos hGA).le)
+      ⟨hy₀_mem.1.le, hy₀_mem.2.le⟩ hy₀_mem.1
+  refine ⟨p, hGA, by norm_num [p], by norm_num [p], hg0_lt, hg_lt_g1, hy₀_mem, hL0_eq, hL'0_eq,
+    hL''0_eq, ?_⟩
+  ext y
+  simp only [mem_sep_iff, mem_empty_iff_false, iff_false, not_and, not_not]
+  intro hy hLy
+  have h1y : 1 - y ≠ 0 := (sub_pos.mpr (lt_trans hy.2 hyC_lt1)).ne'
+  rw [reducedL_eq_tildeG_div p (lt_trans hy.2 hyC_lt1).ne, div_eq_zero_iff] at hLy
+  have htG_eq : tildeG p y = tildeG p (1 / 9) := by
+    rw [htG_at]; exact sub_eq_zero.mp (hLy.resolve_right h1y)
+  have heq : y = 1 / 9 :=
+    htG_anti.injOn ⟨hy.1.le, hy.2.le⟩ ⟨hy₀_mem.1.le, hy₀_mem.2.le⟩ htG_eq
+  rw [heq, hL'0_eq]
+
+/-- **Proposition 4.5 (bundled statement)**: Combines parts (a), (b),
 and (c) for the non-concave regime `1 < δ < 2`. -/
 theorem prop_nonconcave {p : ModelParams} (h : GeneralAssumptions p)
     (hδ1 : 1 < p.δ) (hδ2 : p.δ < 2) :
@@ -907,19 +1333,19 @@ theorem prop_nonconcave {p : ModelParams} (h : GeneralAssumptions p)
       (∀ y₁ y₂ : ℝ,
         0 < y₁ → y₁ < y₂ → y₂ < yC p →
         reducedL p y₁ = 0 → reducedL p y₂ = 0 →
-        reducedLDeriv p y₁ ≠ 0 → reducedLDeriv p y₂ ≠ 0 →
         IsStableNode p (coralNullcline p y₁, y₁) ∧
           ODE.IsLocallyAsymptoticallyStable (planarField p) (coralNullcline p y₁, y₁) ∧
           IsSaddle p (coralNullcline p y₂, y₂) ∧
           ¬ ODE.IsLyapunovStable (planarField p) (coralNullcline p y₂, y₂))) ∧
-    ((∀ y ∈ Ioo (0 : ℝ) (yC p), reducedL p y = 0 → reducedLDeriv p y ≠ 0) →
-      ∃ hfin : {y ∈ Ioo (0 : ℝ) (yC p) | reducedL p y = 0}.Finite,
+    ((¬ ∃ y ∈ Ioo (0 : ℝ) (yC p),
+        reducedL p y = 0 ∧ reducedLDeriv p y = 0 ∧ reducedLSecondDeriv p y = 0) →
+      ∃ hfin : {y ∈ Ioo (0 : ℝ) (yC p) | reducedL p y = 0 ∧ reducedLDeriv p y ≠ 0}.Finite,
         (p.g < g0 p → Even hfin.toFinset.card) ∧
         (g0 p < p.g → p.g < g1 p → Odd hfin.toFinset.card) ∧
-        (g1 p < p.g → p.g < p.γ - p.n → Even hfin.toFinset.card)) :=
+        (g1 p < p.g → Even hfin.toFinset.card)) :=
   ⟨prop_nonconcave_atMostThree h hδ1 hδ2,
    prop_nonconcave_highGrazing h hδ1 hδ2,
-   prop_nonconcave_parity h hδ1 hδ2⟩
+   prop_nonconcave_simple_parity h hδ1 hδ2⟩
 
 /-! ### 3. Monotone Profile Remark (Remark 4.6) -/
 

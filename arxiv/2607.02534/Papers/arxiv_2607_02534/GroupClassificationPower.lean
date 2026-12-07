@@ -34,7 +34,7 @@ Manjit Singh and Radhika (`arXiv:2607.02534v1`), together with the explicit `de8
 * `Papers.arxiv_2607_02534.vfX2Gen`, `vfX2Gen_toFun`, `vfX2Gen_two_mul`
 * `Papers.arxiv_2607_02534.power_solvesDetSystemOn_classification`,
   `Papers.arxiv_2607_02534.power_de8Printed_forces_r_zero`
-* `Papers.arxiv_2607_02534.algG1_2WithZW`, `algG2_2WithZW`,
+* `Papers.arxiv_2607_02534.algG12WithZW`, `algG22WithZW`,
   `Papers.arxiv_2607_02534.power_r_zero_solvesDetSystemOn_nu_nonzero_iff`,
   `Papers.arxiv_2607_02534.power_r_zero_solvesDetSystemOn_nu_zero_iff`,
   `Papers.arxiv_2607_02534.vfZW_not_eq_on_power_algG1_2`
@@ -43,14 +43,14 @@ Manjit Singh and Radhika (`arXiv:2607.02534v1`), together with the explicit `de8
   `Papers.arxiv_2607_02534.shiftedPower_solvesDetSystemOn_nu_zero_iff`
 -/
 
-@[expose] public section
+public section
 
 noncomputable section
 
 namespace Papers.arxiv_2607_02534
 
 /-! ### 1. Case 2: Power-Law Class
-(`\eqref{thermo:power_ansatz}`–`\eqref{thermo:power_algebra_nu_zero}`) -/
+(Eq. (47)–(56)) -/
 section PowerLawClassification
 
 private def clmX2Gen (p q : ℝ) : (Fin 4 → ℝ) →L[ℝ] (Fin 4 → ℝ) :=
@@ -68,7 +68,7 @@ private lemma contDiff_vecX2Gen (p q : ℝ) :
 
 /-- Smooth vector field realization `vfX2Gen p q` of the repaired two-parameter power-law scaling
 generator `vecX2Gen ((2*q - p)/3) ((p + q)/3) p` in `SmoothVecField4`. -/
-def vfX2Gen (p q : ℝ) : SmoothVecField4 :=
+@[expose] def vfX2Gen (p q : ℝ) : SmoothVecField4 :=
   ⟨vecX2Gen ((2 * q - p) / 3) ((p + q) / 3) p, by exact contDiff_vecX2Gen p q⟩
 
 @[simp] theorem vfX2Gen_toFun (p q : ℝ) :
@@ -232,9 +232,9 @@ theorem power_solvesDetSystemOn_classification
     have hde12_c := (mul_eq_zero.mp h12).resolve_right hβ
     exact ⟨by linarith, ξ₀, τ 0, b₁, b₀, hνξ₀, finish b₁ hde12_c hB_aff⟩
 
-/-- Algebraic proof that the printed `\eqref{thermo:de8}` (`de8Printed`) forces constant elasticity
+/-- Algebraic proof that the printed Eq. (5k) (`de8Printed`) forces constant elasticity
 `r = 0` under the power-law ansatz `η = u` (`V x 2 = x 2`, `V x 0 = ξ(x 0)`), explaining
-`\eqref{thermo:power_constant_elasticity}` (`main.tex:640-650`). -/
+Eq. (48) (`main.tex:640-650`). -/
 theorem power_de8Printed_forces_r_zero {E₀ r z t u w : ℝ} (hE₀ : E₀ ≠ 0) (hu : 0 < u)
     {ξ φ : ℝ → ℝ → ℝ → ℝ → ℝ}
     (hξ_zz : pdZ (pdZ ξ) z t u w = 0) (hφ_zw : pdZ (pdW φ) z t u w = 0)
@@ -248,12 +248,12 @@ theorem power_de8Printed_forces_r_zero {E₀ r z t u w : ℝ} (hE₀ : E₀ ≠ 
 
 /-- Admitted `r = 0` power-law Lie algebra `⟨∂_t, ∂_w, z ∂_w, X^(2)⟩` (`ν ≠ 0`) including the
 omitted generator `z ∂_w` (`algG1_2 p` extended by `vfZW`). -/
-def algG1_2WithZW (p : ℝ) : LieSubalgebra ℝ SmoothVecField4 :=
+def algG12WithZW (p : ℝ) : LieSubalgebra ℝ SmoothVecField4 :=
   LieSubalgebra.lieSpan ℝ SmoothVecField4 {vfT, vfW, vfZW, vfX2 p}
 
 /-- Admitted `r = 0` planar power-law Lie algebra `⟨∂_t, ∂_z, ∂_w, z ∂_w, X^(2)⟩` (`ν = 0`)
 including the omitted generator `z ∂_w` (`algG2_2 p` extended by `vfZW`). -/
-def algG2_2WithZW (p : ℝ) : LieSubalgebra ℝ SmoothVecField4 :=
+def algG22WithZW (p : ℝ) : LieSubalgebra ℝ SmoothVecField4 :=
   LieSubalgebra.lieSpan ℝ SmoothVecField4 {vfT, vfZ, vfW, vfZW, vfX2 p}
 
 private lemma closed_G1_2WithZW (p : ℝ) : ∀ i j : Fin 4,
@@ -297,14 +297,14 @@ private lemma closed_G2_2WithZW (p : ℝ) : ∀ i j : Fin 5,
 /-- Bidirectional Case 2 (`r = 0, q = 2p`) classification (`ν ≠ 0`): under `V x 2 = c_η * x 2`
 on `Ω_pow := {x | 0 < x 0 ∧ 0 < x 2}`, `V` satisfies `SolvesDetSystemOn (powerConstitutive C₀ p)
 (powerConstitutive K₀ (2 * p)) (fun _ ↦ E₀) ν γ ρ β Ω_pow` (`C₀, K₀, E₀, β, γ, ν ≠ 0`) iff
-`V` agrees on `Ω_pow` with some `W ∈ algG1_2WithZW p` (the extension of `algG1_2 p` by `z ∂_w`). -/
+`V` agrees on `Ω_pow` with some `W ∈ algG12WithZW p` (the extension of `algG1_2 p` by `z ∂_w`). -/
 theorem power_r_zero_solvesDetSystemOn_nu_nonzero_iff
     {C₀ K₀ E₀ ν γ ρ β p c_η : ℝ} (hC₀ : C₀ ≠ 0) (hK₀ : K₀ ≠ 0) (hE₀ : E₀ ≠ 0)
     (hβ : β ≠ 0) (hγ : γ ≠ 0) (hν : ν ≠ 0) {V : SmoothVecField4}
     (hη_ansatz : ∀ x : Fin 4 → ℝ, 0 < x 0 → 0 < x 2 → V x 2 = c_η * x 2) :
     SolvesDetSystemOn (powerConstitutive C₀ p) (powerConstitutive K₀ (2 * p)) (fun _ ↦ E₀)
       ν γ ρ β {x : Fin 4 → ℝ | 0 < x 0 ∧ 0 < x 2} V ↔
-    ∃ W ∈ algG1_2WithZW p, ∀ x : Fin 4 → ℝ, 0 < x 0 → 0 < x 2 → V x = W x := by
+    ∃ W ∈ algG12WithZW p, ∀ x : Fin 4 → ℝ, 0 < x 0 → 0 < x 2 → V x = W x := by
   have hE_eq : (fun _ : ℝ ↦ E₀) = powerConstitutive E₀ 0 := by ext u; simp [powerConstitutive_apply]
   constructor
   · intro hdet; rw [hE_eq] at hdet
@@ -328,7 +328,7 @@ theorem power_r_zero_solvesDetSystemOn_nu_nonzero_iff
 /-- Bidirectional planar Case 2 (`r = 0, q = 2p`) classification (`ν = 0`): under `V x 2 =
 c_η * x 2` on `Ω_pow := {x | 0 < x 0 ∧ 0 < x 2}`, `V` satisfies `SolvesDetSystemOn
 (powerConstitutive C₀ p) (powerConstitutive K₀ (2 * p)) (fun _ ↦ E₀) 0 γ ρ β Ω_pow`
-(`C₀, K₀, E₀, β, γ ≠ 0`) iff `V` agrees on `Ω_pow` with some `W ∈ algG2_2WithZW p` (the extension
+(`C₀, K₀, E₀, β, γ ≠ 0`) iff `V` agrees on `Ω_pow` with some `W ∈ algG22WithZW p` (the extension
 of `algG2_2 p` by `z ∂_w`). -/
 theorem power_r_zero_solvesDetSystemOn_nu_zero_iff
     {C₀ K₀ E₀ γ ρ β p c_η : ℝ} (hC₀ : C₀ ≠ 0) (hK₀ : K₀ ≠ 0) (hE₀ : E₀ ≠ 0)
@@ -336,7 +336,7 @@ theorem power_r_zero_solvesDetSystemOn_nu_zero_iff
     (hη_ansatz : ∀ x : Fin 4 → ℝ, 0 < x 0 → 0 < x 2 → V x 2 = c_η * x 2) :
     SolvesDetSystemOn (powerConstitutive C₀ p) (powerConstitutive K₀ (2 * p)) (fun _ ↦ E₀)
       0 γ ρ β {x : Fin 4 → ℝ | 0 < x 0 ∧ 0 < x 2} V ↔
-    ∃ W ∈ algG2_2WithZW p, ∀ x : Fin 4 → ℝ, 0 < x 0 → 0 < x 2 → V x = W x := by
+    ∃ W ∈ algG22WithZW p, ∀ x : Fin 4 → ℝ, 0 < x 0 → 0 < x 2 → V x = W x := by
   have hE_eq : (fun _ : ℝ ↦ E₀) = powerConstitutive E₀ 0 := by ext u; simp [powerConstitutive_apply]
   constructor
   · intro hdet; rw [hE_eq] at hdet
@@ -357,9 +357,9 @@ theorem power_r_zero_solvesDetSystemOn_nu_zero_iff
               | exact vecW_solvesDeterminingEqs _ _ _ 0 γ ρ β z t u w
               | exact vecZW_solvesDeterminingEqs _ _ E₀ 0 γ ρ β z t u w) hW
 
-/-- Explicit Case 2 erratum witness: `vfZW` (`z ∂_w`) satisfies `SolvesDetSystemOn` for Case 2
-(`E = E₀`) everywhere, yet does not agree on `Ω_pow := {x | 0 < x 0 ∧ 0 < x 2}` with any
-element of `algG1_2 p`. -/
+/-- Constant-elasticity symmetry witness: `vfZW` (`z ∂_w`) satisfies `SolvesDetSystemOn` for the
+power-law `E = E₀` branch everywhere, yet does not agree on `Ω_pow := {x | 0 < x 0 ∧ 0 < x 2}`
+with any element of `algG1_2 p`. -/
 theorem vfZW_not_eq_on_power_algG1_2 (C₀ K₀ E₀ ν γ ρ β p : ℝ) :
     SolvesDetSystemOn (powerConstitutive C₀ p) (powerConstitutive K₀ (2 * p)) (fun _ ↦ E₀)
       ν γ ρ β {x : Fin 4 → ℝ | 0 < x 0 ∧ 0 < x 2} vfZW ∧
@@ -376,11 +376,11 @@ theorem vfZW_not_eq_on_power_algG1_2 (C₀ K₀ E₀ ν γ ρ β p : ℝ) :
 end PowerLawClassification
 
 /-! ### 2. Case 3: Constant Elasticity & Shifted Power-Law Class
-(`\eqref{thermo:general_constant_E_class}`–`\eqref{thermo:general_algebra_nu_zero}`) -/
+(Eq. (57)–(68)) -/
 section ConstantElasticityAndShiftedPower
 
-/-- General constant-elasticity (`E = E₀`) classification (`\eqref{thermo:general_constant_E_class}`
-through `\eqref{thermo:general_radial_condition}`, `main.tex:715-786`): on an open connected product
+/-- General constant-elasticity (`E = E₀`) classification (Eq. (57)
+through Eq. (65), `main.tex:715-786`): on an open connected product
 `Ω_C := {x | 0 < x 0 ∧ x 2 ∈ I}` with `C` differentiable on `I`, `C ≠ 0`, `C' ≠ 0`, `K = K₀ C²`,
 `E = E₀` (`E₀, K₀, γ ≠ 0`), any `SolvesDetSystemOn` solution `V` forces `ξ(z) = p * z + ξ₀`,
 `τ(t) = p * t + τ₀`, `η(u) = q * u + n`, `φ(z, t, w) = (p + q) * w + b₁ * z + b₀`,
@@ -587,10 +587,10 @@ private lemma shiftedPower_reduced_from_constE
     (simp [vecZ_apply, vecX3_apply, vecT_apply, vecW_apply, vecZW_apply, hps_eq, hqs_eq, hns_eq];
       ring)
 
-/-- Bidirectional Case 3 (`ν ≠ 0`, `\eqref{thermo:general_algebra_nu_nonzero}`): on
+/-- Bidirectional Case 3 (`ν ≠ 0`, Eq. (67)): on
 `Ω_sp := {x | 0 < x 0 ∧ 0 < q * x 2 + n}`, `V : SmoothVecField4` satisfies `SolvesDetSystemOn`
 for `C = C₀ (q u + n)^{p/q}`, `K = K₀ C(u)²`, `E = E₀` (`C₀, K₀, E₀, γ, p, q, ν ≠ 0`) iff
-`V` agrees on `Ω_sp` with some `W ∈ algG1_3 p q n`. -/
+`V` agrees on `Ω_sp` with some `W ∈ algG13 p q n`. -/
 theorem shiftedPower_solvesDetSystemOn_nu_nonzero_iff
     {C₀ K₀ E₀ ν γ ρ β p q n : ℝ} (hC₀ : C₀ ≠ 0) (hK₀ : K₀ ≠ 0) (hE₀ : E₀ ≠ 0)
     (hγ : γ ≠ 0) (hν : ν ≠ 0) (hp : p ≠ 0) (hq : q ≠ 0)
@@ -598,7 +598,7 @@ theorem shiftedPower_solvesDetSystemOn_nu_nonzero_iff
     SolvesDetSystemOn (shiftedPowerConstitutive C₀ p q n)
       (fun u ↦ K₀ * (shiftedPowerConstitutive C₀ p q n u) ^ 2) (fun _ ↦ E₀) ν γ ρ β
       {x : Fin 4 → ℝ | 0 < x 0 ∧ 0 < q * x 2 + n} V ↔
-    ∃ W ∈ algG1_3 p q n, ∀ x : Fin 4 → ℝ, 0 < x 0 → 0 < q * x 2 + n → V x = W x := by
+    ∃ W ∈ algG13 p q n, ∀ x : Fin 4 → ℝ, 0 < x 0 → 0 < q * x 2 + n → V x = W x := by
   constructor
   · intro hdet
     obtain ⟨c_η, ξ₀, τ₀, b₁, b₀, hνξ, hV⟩ :=
@@ -617,10 +617,10 @@ theorem shiftedPower_solvesDetSystemOn_nu_nonzero_iff
               | exact vecW_solvesDeterminingEqs _ _ _ ν γ ρ β z t u w
               | exact vecZW_solvesDeterminingEqs _ _ E₀ ν γ ρ β z t u w) hW
 
-/-- Bidirectional planar Case 3 (`ν = 0`, `\eqref{thermo:general_algebra_nu_zero}`): on
+/-- Bidirectional planar Case 3 (`ν = 0`, Eq. (68)): on
 `Ω_sp := {x | 0 < x 0 ∧ 0 < q * x 2 + n}`, `V : SmoothVecField4` satisfies `SolvesDetSystemOn`
 for `ν = 0`, `C = C₀ (q u + n)^{p/q}`, `K = K₀ C(u)²`, `E = E₀` (`C₀, K₀, E₀, γ, p, q ≠ 0`)
-iff `V` agrees on `Ω_sp` with some `W ∈ algG2_3 p q n`. -/
+iff `V` agrees on `Ω_sp` with some `W ∈ algG23 p q n`. -/
 theorem shiftedPower_solvesDetSystemOn_nu_zero_iff
     {C₀ K₀ E₀ γ ρ β p q n : ℝ} (hC₀ : C₀ ≠ 0) (hK₀ : K₀ ≠ 0) (hE₀ : E₀ ≠ 0)
     (hγ : γ ≠ 0) (hp : p ≠ 0) (hq : q ≠ 0)
@@ -628,7 +628,7 @@ theorem shiftedPower_solvesDetSystemOn_nu_zero_iff
     SolvesDetSystemOn (shiftedPowerConstitutive C₀ p q n)
       (fun u ↦ K₀ * (shiftedPowerConstitutive C₀ p q n u) ^ 2) (fun _ ↦ E₀) 0 γ ρ β
       {x : Fin 4 → ℝ | 0 < x 0 ∧ 0 < q * x 2 + n} V ↔
-    ∃ W ∈ algG2_3 p q n, ∀ x : Fin 4 → ℝ, 0 < x 0 → 0 < q * x 2 + n → V x = W x := by
+    ∃ W ∈ algG23 p q n, ∀ x : Fin 4 → ℝ, 0 < x 0 → 0 < q * x 2 + n → V x = W x := by
   constructor
   · intro hdet
     obtain ⟨c_η, ξ₀, τ₀, b₁, b₀, _, hV⟩ :=

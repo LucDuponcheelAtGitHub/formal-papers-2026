@@ -1,6 +1,8 @@
 # Environment-Sensitive Lexicographic Disambiguation for Contextual Parsing
 
-Lean 4 formalization of Alejandro Luis Vaz Mayato, *"Environment-Sensitive Lexicographic Disambiguation for Contextual Parsing"* (`arXiv:2607.07728`). All definitions, theorems, complexity bounds, case-study walkthroughs, parametric nested-ambiguity bounds, and formalization-note witnesses are proved unconditionally under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`) with zero `sorry`.
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
+Lean 4 formalization of Alejandro Luis Vaz Mayato, *"Environment-Sensitive Lexicographic Disambiguation for Contextual Parsing"* (`arXiv:2607.07728v1`). All definitions, theorems, complexity bounds, case-study walkthroughs, parametric nested-ambiguity bounds, and formalization-note witnesses are proved unconditionally under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`) with zero `sorry`.
 
 ## Source & Attribution
 

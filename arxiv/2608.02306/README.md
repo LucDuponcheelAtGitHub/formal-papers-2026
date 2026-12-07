@@ -1,5 +1,7 @@
 # The Push-Forward Transform for Continuous and Robust Comparison of Dynamic Shapes
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of Roua Rouatbi, Juan-Esteban Suarez Cardona, and Ivo F. Sbalzarini,
 *"The Push-Forward Transform for Continuous and Robust Comparison of Dynamic Shapes"*,
 `arXiv:2608.02306v1` (2026).

@@ -30,7 +30,7 @@ import TauCeti.LinearAlgebra.Matrix.SchurComplement
 
 This module formalizes Section 4, the conditional-variance and
 partial-correlation interpretations of Sections 3–4, and the precision-matrix decomposition
-`\label{eq:decomposition}` from Jack Storror Carter, *Parameterising Gaussian Graphical Models*
+Eq. (3) from Jack Storror Carter, *Parameterising Gaussian Graphical Models*
 (`arXiv:2609.00288v1`):
 
 1. **Variance inflation factors (VIFs)**: `\psi_i(\Delta) := (\Delta^{-1})_{ii}` (`vif`),
@@ -65,8 +65,8 @@ partial-correlation interpretations of Sections 3–4, and the precision-matrix 
 ## Source correspondence
 
 Corresponds to `main.tex` (`arXiv:2609.00288v1`):
-- Precision conditional variance & correlation remarks (lines 134–144)
-- Section `\label{sec:VRF}` (lines 150–169) and equation `\label{eq:decomposition}` (lines 173–175)
+- Precision conditional variance & correlation remarks (`lines 134–144`)
+- Section 4 (`lines 150–169`) and Eq. (3) (`lines 173–175`)
 
 ## Formalization Notes
 
@@ -671,7 +671,7 @@ theorem varPartCorrToPrec_posDef {σSq : ι → ℝ} (hσ : ∀ i, 0 < σSq i) {
   exact posDef_diagonal_congr (fun i ↦ inv_ne_zero (Real.sqrt_pos.mpr (hσ i)).ne')
     (invCorrOfPartCorr_posDef hΔ)
 
-/-- **Entrywise decomposition of precision matrix entries** (equation `\ref{eq:decomposition}`):
+/-- **Entrywise decomposition of precision matrix entries** (Eq. (3), `main.tex:173–175`):
 `\Theta_{ij} = \Delta_{ij} \sqrt{\psi_i \psi_j} / (\sigma_i \sigma_j)` when `\Delta` is
 positive definite. -/
 theorem prec_offDiag_decomposition (σSq : ι → ℝ) {Δ : Matrix ι ι ℝ} (hΔ : Δ.PosDef) (i j : ι) :

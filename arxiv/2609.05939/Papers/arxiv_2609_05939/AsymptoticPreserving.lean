@@ -19,33 +19,44 @@ import Mathlib.Topology.Order.IsLUB
 /-!
 # Asymptotic-Preserving Property of the IMEX Relaxation Scheme (`arXiv:2609.05939`)
 
-This module formalizes discrete gradient propagation and
-the headline asymptotic-preserving theorem (Theorem [AP property]) from `\label{sec:AP}` of
-Barthwal and Ghorai, *"A structure-preserving implicit-explicit method for a hyperbolic
-approximation of fourth-order PDEs"* (`arXiv:2609.05939`), under standard Lean axioms.
+This module formalizes intermediate-state expansion recovery, discrete gradient propagation, and
+the headline asymptotic-preserving theorem (Theorem 3.3, `main.tex:936-1040`) from Section 3.2
+(`main.tex:931-1040`) of Barthwal and Ghorai, *"A structure-preserving implicit-explicit method for
+a hyperbolic approximation of fourth-order PDEs"* (`arXiv:2609.05939`), under standard Lean axioms.
 
 ## Main declarations
 
+* `Papers.arxiv_2609_05939.apUstar0`,
+  `Papers.arxiv_2609_05939.asymptoticExpansion_star`: derivation of the intermediate-state
+  asymptotic expansion $\mathbf{U}^* = \mathbf{U}^{*,(0)} + \mathcal{O}(\epsilon)$ directly from
+  `ImexStep`, `AsymptoticExpansion` of $\mathbf{U}^n, \mathbf{U}^{n+1}$, and Lipschitz pressure.
 * `Papers.arxiv_2609_05939.wellPrepared_leading_p_eq_grad_u`,
   `Papers.arxiv_2609_05939.leading_p_sub_grad_u_preserved`: leading-order well-preparedness and
   one-step preservation of $\mathbf{p}^{n,(0)} - \nabla_h^+ u^{n,(0)}$.
 * `Papers.arxiv_2609_05939.limit_p_sub_grad_u_one_step`,
   `Papers.arxiv_2609_05939.limit_p_sub_grad_u_multistep`: one-step and multi-step discrete
   gradient propagation.
-* `asymptotic_preserving_property`: Theorem [AP property], assembling the consistent
-  fourth-order limit scheme and inverse flux
-  representation across all timesteps $n \in \mathbb{N}$.
+* `Papers.arxiv_2609_05939.asymptotic_preserving_property`: Theorem 3.3 (AP property,
+  `main.tex:936-1040`), deriving the intermediate-state limit $\mathbf{U}^{*,(0)}$ and assembling
+  the consistent fourth-order limit scheme and inverse flux representation across all timesteps
+  $n \in \mathbb{N}$.
 
 ## Source correspondence
 
 * `main.tex` (`arXiv:2609.05939`):
-  * `\label{eq:q_updt_tog-lim_p_grdu}` (L1032–1037): `limit_p_sub_grad_u_one_step`,
+  * Eq. (3.20) (`main.tex:1032-1037`): `limit_p_sub_grad_u_one_step`,
     `limit_p_sub_grad_u_multistep`
-  * Theorem [AP property] (L936–1040): `asymptotic_preserving_property`
+  * Theorem 3.3 (`main.tex:936-1040`): `asymptotic_preserving_property`
 
 ## Formalization Notes
 
-None.
+Theorem 3.3 (`main.tex:936-1040`) assumes well-preparedness, the asymptotic expansion Eq. (3.12) for
+$\mathbf{U}^n$, and (`main.tex:1023`) that higher discrete derivatives of the unknowns remain
+$\mathcal{O}(1)$. `asymptotic_preserving_property` requires `WellPreparedDiscreteFamily` only at
+$n = 0$, derives the intermediate-state expansion `AsymptoticExpansion` for $\mathbf{U}^*$ via
+`asymptoticExpansion_star`, and makes explicit the standing nonnegativity $0 \le u^{n,\epsilon}$ and
+$\mathcal{O}(1)$ discrete derivative bounds on $\Delta_h \mathbf{q}^{*,n}$ and
+$\nabla_h^+ \Delta_h (\nabla_h^- \cdot \mathbf{q}^{*,n})$.
 -/
 
 public section
@@ -211,9 +222,9 @@ theorem leading_p_sub_grad_u_preserved {P : ModelParams} {S : SchemeParams d N}
       ((add_le_add h1 h2).trans_eq (by simp only [K]; ring))
   exact sub_eq_zero.mp (norm_eq_zero.mp hnorm0)
 
-/-- One-step discrete gradient propagation (`\label{eq:q_updt_tog-lim_p_grdu}`, L1032–1037):
-both the $\Delta t$-scaled residual identity from `\label{eq:p_updt_tog1}` and preservation of
-any $\mathcal{O}(\Delta t \Delta x) + \mathcal{O}(\epsilon)$ bound. -/
+/-- One-step discrete gradient propagation (Eq. (3.20), `main.tex:1032-1037`):
+both the $\Delta t$-scaled residual identity from Eq. (3.17b) (`main.tex:1012`) and
+preservation of any $\mathcal{O}(\Delta t \Delta x) + \mathcal{O}(\epsilon)$ bound. -/
 theorem limit_p_sub_grad_u_one_step {P : ModelParams} {S : SchemeParams d N}
     {Un Ustar Unext : ℝ → GridState d N} {Un0 Ustar0 Unext0 : GridState d N}
     {C eps0 C_dx C_eps : ℝ}
@@ -253,7 +264,7 @@ theorem limit_p_sub_grad_u_one_step {P : ModelParams} {S : SchemeParams d N}
   · rw [leading_p_sub_grad_u_preserved heps0_le hP_cont hStep hUn hUstar hUnext j]
     exact hprev hpos hle j
 
-/-- Multi-step discrete gradient propagation (`\label{eq:q_updt_tog-lim_p_grdu}`, L1032–1037):
+/-- Multi-step discrete gradient propagation (Eq. (3.20), `main.tex:1032-1037`):
 starting from well-prepared discrete data `U 0`, every leading-order iterate satisfies
 $\mathbf{p}^{n,(0)}_{\mathbf{j}} = (\nabla_h^+ u^{n,(0)})_{\mathbf{j}}$, and the full
 $\epsilon$-solution satisfies $\mathbf{p}^{n+1,\epsilon}_{\mathbf{j}} -
@@ -293,22 +304,221 @@ theorem limit_p_sub_grad_u_multistep {P : ModelParams} {S : SchemeParams d N}
       (fun k ↦ (hExp (n + 1)).u_bound hpos hle k) j).trans_eq (by ring)
   exact (norm_sub_le _ _).trans (by linarith)
 
-/-- **Theorem (AP property)** (`\label{sec:AP}`, L936–1040):
-Under `AssumptionA`, well-prepared initial data `WellPreparedDiscreteFamily`, nonnegative discrete
-heights `u^{n,\epsilon} ≥ 0`, asymptotic expansions `U^n = U^{n,(0)} + \mathcal{O}(\epsilon)` and
-`U^* = U^{*,(0)} + \mathcal{O}(\epsilon)`, and $\mathcal{O}(1)$ higher discrete derivatives of
-$\mathbf{q}^{*,n}$, the IMEX scheme reduces as $\epsilon \to 0$ to a consistent discretization of
+/-- Canonical leading-order intermediate state $\mathbf{U}^{*,(0)}$ determined by `Un0` and
+`Unext0` via the corrector equations Eq. (3.2c)–(3.2d) (`main.tex:816-818`) and combined
+$w$-equation Eq. (3.15d) (`main.tex:991-994`). -/
+@[expose] noncomputable def apUstar0 (P : ModelParams) (S : SchemeParams d N)
+    (Un0 Unext0 : GridState d N) : GridState d N where
+  u := Un0.u
+  ψ j := -(S.gamma * divBwd S.dx Un0.p j +
+    S.s * laplacian S.dx (fun k ↦ Unext0.w k - S.dt * S.gamma * divBwd S.dx Un0.p k) j)
+  q j := Unext0.q j + S.dt • gradFwd S.dx (fun k ↦ P.pressure (Un0.u k) -
+    (S.gamma * divBwd S.dx Un0.p k +
+      S.s * laplacian S.dx (fun m ↦ Unext0.w m - S.dt * S.gamma * divBwd S.dx Un0.p m) k)) j
+  w j := Unext0.w j - S.dt * S.gamma * divBwd S.dx Un0.p j
+  p := Un0.p
+
+/-- Any one-step IMEX sequence whose endpoints admit `AsymptoticExpansion`s with Lipschitz
+pressure automatically satisfies `AsymptoticExpansion` at the intermediate state `Ustar` with
+leading-order limit `apUstar0 P S Un0 Unext0`. -/
+theorem asymptoticExpansion_star {P : ModelParams} {S : SchemeParams d N}
+    {Un Ustar Unext : ℝ → GridState d N} {Un0 Unext0 : GridState d N}
+    {Cn Cnext eps0 L_P : ℝ} (heps0_le : eps0 ≤ 1)
+    (hLP : 0 ≤ L_P) (hP_lip : ∀ a b : ℝ, |P.pressure a - P.pressure b| ≤ L_P * |a - b|)
+    (hStep : ∀ {eps : ℝ} (hpos : 0 < eps) (hle : eps ≤ eps0),
+      ImexStep P (S.withEps eps hpos (hle.trans heps0_le)) (Un eps) (Ustar eps) (Unext eps))
+    (hUn : AsymptoticExpansion Un Un0 Cn eps0)
+    (hUnext : AsymptoticExpansion Unext Unext0 Cnext eps0) :
+    ∃ Cstar : ℝ, AsymptoticExpansion Ustar (apUstar0 P S Un0 Unext0) Cstar eps0 := by
+  let _ := S.neZeroN
+  have hCn := hUn.C_nonneg; have hCnext := hUnext.C_nonneg
+  have hdt := S.dt_pos; have hdx := S.dx_pos; have hg := S.gamma_pos; have hs := S.s_pos
+  let Ustar0 := apUstar0 P S Un0 Unext0
+  let Cw := Cnext + S.dt * S.gamma * (2 * (d : ℝ) / S.dx) * Cn
+  let Bw_diff :=
+    (discreteLinftyNorm Unext0.w + discreteLinftyNorm Un0.w + (Cnext + Cn) * eps0) / S.dt
+  let Cψ :=
+    S.gamma * (2 * (d : ℝ) / S.dx) * Cn + S.s * (4 * (d : ℝ) / S.dx ^ 2) * Cw + Bw_diff
+  let Cq := Cnext + S.dt * (2 * Real.sqrt (d : ℝ) / S.dx) * (L_P * Cn + Cψ)
+  let Cstar := max Cn (max Cw (max Cψ Cq))
+  have hCw_nn : 0 ≤ Cw := by positivity
+  have hBw_nn : 0 ≤ Bw_diff := by
+    have := discreteLinftyNorm_nonneg Unext0.w
+    have := discreteLinftyNorm_nonneg Un0.w
+    have := hUn.eps0_pos.le
+    positivity
+  have hCψ_nn : 0 ≤ Cψ := by positivity
+  have hCq_nn : 0 ≤ Cq := by positivity
+  have hw_bnd : ∀ {eps : ℝ} (hpos : 0 < eps) (hle : eps ≤ eps0) (j : Fin d → ZMod N),
+      |(Ustar eps).w j - Ustar0.w j| ≤ Cw * eps := fun {eps} hpos hle j ↦ by
+    have hcorr := (hStep hpos hle).corrector.w_eq j
+    simp only [SchemeParams.withEps_dt, SchemeParams.withEps_gamma, SchemeParams.withEps_dx]
+      at hcorr
+    have hp_eq : (Ustar eps).p = (Un eps).p := funext (hStep hpos hle).predictor.p_eq_vec
+    have hw_eq : (Ustar eps).w j =
+        (Unext eps).w j - S.dt * S.gamma * divBwd S.dx (Un eps).p j := by
+      rw [hp_eq] at hcorr; field_simp [hdt.ne'] at hcorr; linarith
+    have hsub : (Ustar eps).w j - Ustar0.w j =
+        ((Unext eps).w j - Unext0.w j) -
+          S.dt * S.gamma * divBwd S.dx ((Un eps).p - Un0.p) j := by
+      rw [hw_eq, show Ustar0.w j = Unext0.w j - S.dt * S.gamma * divBwd S.dx Un0.p j from rfl,
+        divBwd_sub]; ring
+    have hdiv : |divBwd S.dx ((Un eps).p - Un0.p) j| ≤ (2 * (d : ℝ) / S.dx) * (Cn * eps) :=
+      abs_divBwd_le hdx (fun k ↦ hUn.p_bound hpos hle k) j
+    have hdiv_mul : S.dt * S.gamma * |divBwd S.dx ((Un eps).p - Un0.p) j| ≤
+        (S.dt * S.gamma * (2 * (d : ℝ) / S.dx) * Cn) * eps :=
+      (mul_le_mul_of_nonneg_left hdiv (by positivity)).trans_eq (by ring)
+    rw [hsub]
+    calc |((Unext eps).w j - Unext0.w j) -
+            S.dt * S.gamma * divBwd S.dx ((Un eps).p - Un0.p) j|
+        ≤ |(Unext eps).w j - Unext0.w j| +
+            |S.dt * S.gamma * divBwd S.dx ((Un eps).p - Un0.p) j| := abs_sub _ _
+      _ = |(Unext eps).w j - Unext0.w j| +
+            S.dt * S.gamma * |divBwd S.dx ((Un eps).p - Un0.p) j| := by
+          rw [abs_mul, abs_of_pos (mul_pos hdt hg)]
+      _ ≤ Cnext * eps + (S.dt * S.gamma * (2 * (d : ℝ) / S.dx) * Cn) * eps :=
+          add_le_add (hUnext.w_bound hpos hle j) hdiv_mul
+      _ = Cw * eps := by simp only [Cw]; ring
+  have hψ_bnd : ∀ {eps : ℝ} (hpos : 0 < eps) (hle : eps ≤ eps0) (j : Fin d → ZMod N),
+      |(Ustar eps).ψ j - Ustar0.ψ j| ≤ Cψ * eps := fun {eps} hpos hle j ↦ by
+    have hcomb := (hStep hpos hle).combined_w j
+    simp only [SchemeParams.withEps_dt, SchemeParams.withEps_eps, SchemeParams.withEps_dx,
+      SchemeParams.withEps_gamma, SchemeParams.withEps_s] at hcomb
+    have hp_eq : (Ustar eps).p = (Un eps).p := funext (hStep hpos hle).predictor.p_eq_vec
+    have hψ_eq : (Ustar eps).ψ j =
+        -(S.gamma * divBwd S.dx (Un eps).p j + S.s * laplacian S.dx (Ustar eps).w j) +
+          eps * (((Unext eps).w j - (Un eps).w j) / S.dt) := by
+      rw [hp_eq] at hcomb
+      have h1 : (Ustar eps).ψ j + S.gamma * divBwd S.dx (Un eps).p j +
+          S.s * laplacian S.dx (Ustar eps).w j =
+          eps * (((Unext eps).w j - (Un eps).w j) / S.dt) := by
+        field_simp [hpos.ne'] at hcomb ⊢; linarith
+      linarith
+    have hsub : (Ustar eps).ψ j - Ustar0.ψ j =
+        -S.gamma * divBwd S.dx ((Un eps).p - Un0.p) j -
+          S.s * laplacian S.dx ((Ustar eps).w - Ustar0.w) j +
+          eps * (((Unext eps).w j - (Un eps).w j) / S.dt) := by
+      rw [hψ_eq, show Ustar0.ψ j = -(S.gamma * divBwd S.dx Un0.p j +
+          S.s * laplacian S.dx Ustar0.w j) from rfl, divBwd_sub, laplacian_sub]; ring
+    have hdiv : |S.gamma * divBwd S.dx ((Un eps).p - Un0.p) j| ≤
+        (S.gamma * (2 * (d : ℝ) / S.dx) * Cn) * eps := by
+      rw [abs_mul, abs_of_pos hg]
+      exact (mul_le_mul_of_nonneg_left
+        (abs_divBwd_le hdx (fun k ↦ hUn.p_bound hpos hle k) j) hg.le).trans_eq (by ring)
+    have hlap : |S.s * laplacian S.dx ((Ustar eps).w - Ustar0.w) j| ≤
+        (S.s * (4 * (d : ℝ) / S.dx ^ 2) * Cw) * eps := by
+      rw [abs_mul, abs_of_pos hs]
+      exact (mul_le_mul_of_nonneg_left
+        (abs_laplacian_le hdx (fun k ↦ hw_bnd hpos hle k) j) hs.le).trans_eq (by ring)
+    have hw_diff : |((Unext eps).w j - (Un eps).w j) / S.dt| ≤ Bw_diff := by
+      have h1 : |(Unext eps).w j - (Un eps).w j| ≤
+          discreteLinftyNorm Unext0.w + discreteLinftyNorm Un0.w + (Cnext + Cn) * eps0 := by
+        have htri1 := abs_sub ((Unext eps).w j) ((Un eps).w j)
+        have htri2 := abs_add_le ((Unext eps).w j - Unext0.w j) (Unext0.w j)
+        have htri3 := abs_add_le ((Un eps).w j - Un0.w j) (Un0.w j)
+        rw [sub_add_cancel] at htri2 htri3
+        have hn1 := hUnext.w_bound hpos hle j
+        have hn2 := hUn.w_bound hpos hle j
+        have hm1 : Cnext * eps ≤ Cnext * eps0 := mul_le_mul_of_nonneg_left hle hCnext
+        have hm2 : Cn * eps ≤ Cn * eps0 := mul_le_mul_of_nonneg_left hle hCn
+        linarith [abs_le_discreteLinftyNorm Unext0.w j, abs_le_discreteLinftyNorm Un0.w j]
+      rw [abs_div, abs_of_pos hdt]
+      exact (div_le_div_of_nonneg_right h1 hdt.le).trans_eq (by simp only [Bw_diff])
+    have heps_diff : |eps * (((Unext eps).w j - (Un eps).w j) / S.dt)| ≤ Bw_diff * eps := by
+      rw [abs_mul, abs_of_pos hpos]
+      exact (mul_le_mul_of_nonneg_left hw_diff hpos.le).trans_eq (mul_comm _ _)
+    have ht1 := abs_add_le
+      (-S.gamma * divBwd S.dx ((Un eps).p - Un0.p) j -
+        S.s * laplacian S.dx ((Ustar eps).w - Ustar0.w) j)
+      (eps * (((Unext eps).w j - (Un eps).w j) / S.dt))
+    have ht2 := abs_sub
+      (-S.gamma * divBwd S.dx ((Un eps).p - Un0.p) j)
+      (S.s * laplacian S.dx ((Ustar eps).w - Ustar0.w) j)
+    have hneg_g : |-S.gamma * divBwd S.dx ((Un eps).p - Un0.p) j| =
+        |S.gamma * divBwd S.dx ((Un eps).p - Un0.p) j| := by
+      rw [neg_mul, abs_neg]
+    rw [hsub]
+    calc _ ≤ (S.gamma * (2 * (d : ℝ) / S.dx) * Cn) * eps +
+            (S.s * (4 * (d : ℝ) / S.dx ^ 2) * Cw) * eps + Bw_diff * eps := by linarith
+      _ = Cψ * eps := by simp only [Cψ]; ring
+  have hq_bnd : ∀ {eps : ℝ} (hpos : 0 < eps) (hle : eps ≤ eps0) (j : Fin d → ZMod N),
+      ‖(Ustar eps).q j - Ustar0.q j‖ ≤ Cq * eps := fun {eps} hpos hle j ↦ by
+    have hcorr := (hStep hpos hle).corrector.q_eq j
+    simp only [SchemeParams.withEps_dt, SchemeParams.withEps_dx] at hcorr
+    have hu_eq : (Ustar eps).u = (Un eps).u := funext (hStep hpos hle).predictor.u_eq
+    have hq_eq : (Ustar eps).q j = (Unext eps).q j +
+        S.dt • gradFwd S.dx (fun k ↦ P.pressure ((Un eps).u k) + (Ustar eps).ψ k) j := by
+      rw [hu_eq] at hcorr
+      have h1 := eq_neg_of_add_eq_zero_left hcorr
+      have h2 := congrArg (fun v : EuclideanSpace ℝ (Fin d) ↦ (-S.dt) • v) h1
+      rw [smul_smul, show (-S.dt) * (1 / S.dt) = -1 by field_simp [hdt.ne'],
+        neg_one_smul, neg_sub, neg_smul, smul_neg, neg_neg] at h2
+      exact eq_add_of_sub_eq' h2
+    let d_f : (Fin d → ZMod N) → ℝ := fun k ↦
+      (P.pressure ((Un eps).u k) - P.pressure (Un0.u k)) + ((Ustar eps).ψ k - Ustar0.ψ k)
+    have hd_f_bnd : ∀ k : Fin d → ZMod N, |d_f k| ≤ (L_P * Cn + Cψ) * eps := fun k ↦ by
+      have hp_lip : |P.pressure ((Un eps).u k) - P.pressure (Un0.u k)| ≤ L_P * (Cn * eps) :=
+        (hP_lip _ _).trans (mul_le_mul_of_nonneg_left (hUn.u_bound hpos hle k) hLP)
+      exact (abs_add_le _ _).trans (by linarith [hψ_bnd hpos hle k])
+    have hgrad_eq : gradFwd S.dx (fun k ↦ P.pressure ((Un eps).u k) + (Ustar eps).ψ k) j -
+        gradFwd S.dx (fun k ↦ P.pressure (Un0.u k) + Ustar0.ψ k) j =
+        gradFwd S.dx d_f j := by
+      rw [← gradFwd_sub]; congr 1; ext k; simp only [d_f, Pi.sub_apply]; ring
+    have hsub : (Ustar eps).q j - Ustar0.q j =
+        ((Unext eps).q j - Unext0.q j) + S.dt • gradFwd S.dx d_f j := by
+      rw [hq_eq, show Ustar0.q j = Unext0.q j +
+          S.dt • gradFwd S.dx (fun k ↦ P.pressure (Un0.u k) + Ustar0.ψ k) j from rfl,
+        ← hgrad_eq, smul_sub]
+      abel
+    have hgrad_norm : ‖S.dt • gradFwd S.dx d_f j‖ ≤
+        (S.dt * (2 * Real.sqrt (d : ℝ) / S.dx) * (L_P * Cn + Cψ)) * eps := by
+      rw [norm_smul, Real.norm_eq_abs, abs_of_pos hdt]
+      have hg0 := norm_gradFwd_le hdx (by positivity) hd_f_bnd j
+      exact (mul_le_mul_of_nonneg_left hg0 hdt.le).trans_eq (by ring)
+    rw [hsub]
+    calc ‖((Unext eps).q j - Unext0.q j) + S.dt • gradFwd S.dx d_f j‖
+        ≤ ‖(Unext eps).q j - Unext0.q j‖ + ‖S.dt • gradFwd S.dx d_f j‖ := norm_add_le _ _
+      _ ≤ Cnext * eps + (S.dt * (2 * Real.sqrt (d : ℝ) / S.dx) * (L_P * Cn + Cψ)) * eps :=
+          add_le_add (hUnext.q_bound hpos hle j) hgrad_norm
+      _ = Cq * eps := by simp only [Cq]; ring
+  refine ⟨Cstar, ?_⟩
+  refine ⟨le_trans hCn (le_max_left _ _), hUn.eps0_pos, ?_, ?_, ?_, ?_, ?_⟩
+  · intro eps hpos hle j
+    rw [(hStep hpos hle).predictor.u_eq j]
+    exact (hUn.u_bound hpos hle j).trans
+      (mul_le_mul_of_nonneg_right (le_max_left _ _) hpos.le)
+  · intro eps hpos hle j
+    exact (hψ_bnd hpos hle j).trans
+      (mul_le_mul_of_nonneg_right
+        ((le_max_left _ _).trans ((le_max_right _ _).trans (le_max_right _ _))) hpos.le)
+  · intro eps hpos hle j
+    exact (hq_bnd hpos hle j).trans
+      (mul_le_mul_of_nonneg_right
+        ((le_max_right _ _).trans ((le_max_right _ _).trans (le_max_right _ _))) hpos.le)
+  · intro eps hpos hle j
+    exact (hw_bnd hpos hle j).trans
+      (mul_le_mul_of_nonneg_right ((le_max_left _ _).trans (le_max_right _ _)) hpos.le)
+  · intro eps hpos hle j
+    rw [(hStep hpos hle).predictor.p_eq_vec j]
+    exact (hUn.p_bound hpos hle j).trans
+      (mul_le_mul_of_nonneg_right (le_max_left _ _) hpos.le)
+
+/-- **Theorem 3.3 (AP property)** (Section 3.2, `main.tex:936-1040`):
+Under `AssumptionA`, well-prepared initial data `WellPreparedDiscreteFamily` at $n = 0$,
+nonnegative discrete heights `u^{n,\epsilon} ≥ 0`, asymptotic expansions
+`U^n = U^{n,(0)} + \mathcal{O}(\epsilon)` (Eq. (3.12), `main.tex:938-947`), and $\mathcal{O}(1)$
+higher discrete derivatives of $\mathbf{q}^{*,n}$ (`main.tex:1023`), the intermediate state
+`Ustar n` admits a leading-order limit `Ustar0 n` (`Ustar n = Ustar0 n + \mathcal{O}(\epsilon)`)
+and the IMEX scheme reduces as $\epsilon \to 0$ to a consistent discretization of
 $u_t + \nabla \cdot (\mathcal{M}(u) \nabla(\gamma \Delta u - \Pi(u))) = 0$. -/
 theorem asymptotic_preserving_property {P : ModelParams} {S : SchemeParams d N}
-    {L m0 delta C_wp eps0 M_high K_der : ℝ}
+    {L m0 delta C_wp eps0 K_der : ℝ}
     (hA : AssumptionA P L m0 delta) (heps0_le : eps0 ≤ 1)
-    {U Ustar : ℕ → ℝ → GridState d N} {U0 Ustar0 : ℕ → GridState d N} {C_n : ℕ → ℝ}
+    {U Ustar : ℕ → ℝ → GridState d N} {U0 : ℕ → GridState d N} {C_n : ℕ → ℝ}
     (hWP : WellPreparedDiscreteFamily P S.G (U 0) C_wp eps0)
     (hExp : ∀ n : ℕ, AsymptoticExpansion (U n) (U0 n) (C_n n) eps0)
-    (hExpStar : ∀ n : ℕ, AsymptoticExpansion (Ustar n) (Ustar0 n) (C_n n) eps0)
     (hu_nonneg : ∀ n : ℕ, ∀ {eps : ℝ}, 0 < eps → eps ≤ eps0 → ∀ j : Fin d → ZMod N,
       0 ≤ (U n eps).u j)
-    (hM_hi : ∀ n : ℕ, ∀ j : Fin d → ZMod N, P.M ((U0 n).u j) ≤ M_high)
     (hStep : ∀ n : ℕ, ∀ {eps : ℝ} (hpos : 0 < eps) (hle : eps ≤ eps0),
       ImexStep P (S.withEps eps hpos (hle.trans heps0_le))
         (U n eps) (Ustar n eps) (U (n + 1) eps))
@@ -317,60 +527,95 @@ theorem asymptotic_preserving_property {P : ModelParams} {S : SchemeParams d N}
     (hGradLapDiv_q : ∀ n : ℕ, ∀ {eps : ℝ}, 0 < eps → eps ≤ eps0 → ∀ j : Fin d → ZMod N,
       ‖gradFwd S.dx (laplacian S.dx (divBwd S.dx (Ustar n eps).q)) j‖ ≤ K_der) :
     let _ := S.neZeroN
-    (∀ n : ℕ, ∀ j : Fin d → ZMod N,
-      ((U0 (n + 1)).u j - (U0 n).u j) / S.dt + divBwd S.dx (Ustar0 n).q j = 0) ∧
-    (∀ n : ℕ, ∀ {eps : ℝ} (hpos : 0 < eps) (hle : eps ≤ eps0) (j : Fin d → ZMod N),
-      |((U0 (n + 1)).u j - (U0 n).u j) / S.dt + divBwd S.dx (Ustar n eps).q j -
-          (S.withEps eps hpos (hle.trans heps0_le)).r1 *
-            laplacian S.dx (fun k ↦ P.pressure ((Ustar n eps).u k)) j| ≤
-        (2 * max (C_n n) (C_n (n + 1)) / S.dt) * eps) ∧
-    (∀ n : ℕ, ∀ j : Fin d → ZMod N,
-      let hM0_pos : ∀ k, 0 < P.M ((U0 n).u k) := fun k ↦
-        hA.M_pos (u_nonneg_of_exp (hExp n) (hu_nonneg n) k)
-      (Ustar0 n).q j =
-        (apFluxEquiv (fun k ↦ P.M ((U0 n).u k)) S.dx S.r S.s S.dx_pos hM0_pos
-          S.r_pos.le S.s_pos.le).symm
-          (fun k ↦ -P.M ((U0 n).u k) • gradFwd S.dx (fun m ↦ P.pressure ((U0 n).u m) -
-            P.gamma * laplacian S.dx (U0 n).u m) k) j) ∧
-    (∀ n : ℕ, ∃ C_eps : ℝ, 0 ≤ C_eps ∧
-      ∀ {eps : ℝ}, 0 < eps → eps ≤ eps0 → ∀ j : Fin d → ZMod N,
-        ‖(Ustar n eps).q j -
-            (-P.M ((U0 n).u j) • gradFwd S.dx (fun k ↦ P.pressure ((U0 n).u k) -
-                P.gamma * laplacian S.dx (U0 n).u k) j)‖ ≤
-          ((S.cq + S.cw) * M_high * K_der) * S.dx + C_eps * eps) ∧
-    (∀ n : ℕ, ∀ j : Fin d → ZMod N, (U0 n).p j = gradFwd S.dx (U0 n).u j) ∧
-    (∀ n : ℕ, ∀ {eps : ℝ}, 0 < eps → eps ≤ eps0 → ∀ j : Fin d → ZMod N,
-      ‖(U (n + 1) eps).p j - gradFwd S.dx (U (n + 1) eps).u j‖ ≤
-        ((1 + 2 * Real.sqrt (d : ℝ) / S.dx) * C_n (n + 1)) * eps) := by
+    ∃ Ustar0 : ℕ → GridState d N,
+      (∀ n : ℕ, ∃ Cstar : ℝ, AsymptoticExpansion (Ustar n) (Ustar0 n) Cstar eps0) ∧
+      (∀ n : ℕ, ∀ j : Fin d → ZMod N,
+        ((U0 (n + 1)).u j - (U0 n).u j) / S.dt + divBwd S.dx (Ustar0 n).q j = 0) ∧
+      (∀ n : ℕ, ∀ {eps : ℝ} (hpos : 0 < eps) (hle : eps ≤ eps0) (j : Fin d → ZMod N),
+        |((U0 (n + 1)).u j - (U0 n).u j) / S.dt + divBwd S.dx (Ustar n eps).q j -
+            (S.withEps eps hpos (hle.trans heps0_le)).r1 *
+              laplacian S.dx (fun k ↦ P.pressure ((Ustar n eps).u k)) j| ≤
+          (2 * max (C_n n) (C_n (n + 1)) / S.dt) * eps) ∧
+      (∀ n : ℕ, ∀ j : Fin d → ZMod N,
+        let hM0_pos : ∀ k, 0 < P.M ((U0 n).u k) := fun k ↦
+          hA.M_pos (u_nonneg_of_exp (hExp n) (hu_nonneg n) k)
+        (Ustar0 n).q j =
+          (apFluxEquiv (fun k ↦ P.M ((U0 n).u k)) S.dx S.r S.s S.dx_pos hM0_pos
+            S.r_pos.le S.s_pos.le).symm
+            (fun k ↦ -P.M ((U0 n).u k) • gradFwd S.dx (fun m ↦ P.pressure ((U0 n).u m) -
+              P.gamma * laplacian S.dx (U0 n).u m) k) j) ∧
+      (∀ n : ℕ, ∃ C_eps : ℝ, 0 ≤ C_eps ∧
+        ∀ {eps : ℝ}, 0 < eps → eps ≤ eps0 → ∀ j : Fin d → ZMod N,
+          let M_max := Finset.univ.sup' ⟨fun _ ↦ 0, Finset.mem_univ _⟩
+            (fun k ↦ P.M ((U0 n).u k))
+          ‖(Ustar n eps).q j -
+              (-P.M ((U0 n).u j) • gradFwd S.dx (fun k ↦ P.pressure ((U0 n).u k) -
+                  P.gamma * laplacian S.dx (U0 n).u k) j)‖ ≤
+            ((S.cq + S.cw) * M_max * K_der) * S.dx + C_eps * eps) ∧
+      (∀ n : ℕ, ∀ j : Fin d → ZMod N, (U0 n).p j = gradFwd S.dx (U0 n).u j) ∧
+      (∀ n : ℕ, ∀ {eps : ℝ}, 0 < eps → eps ≤ eps0 → ∀ j : Fin d → ZMod N,
+        ‖(U (n + 1) eps).p j - gradFwd S.dx (U (n + 1) eps).u j‖ ≤
+          ((1 + 2 * Real.sqrt (d : ℝ) / S.dx) * C_n (n + 1)) * eps) := by
+  let _ := S.neZeroN
   have hgam : S.gamma = P.gamma := (hStep 0 hWP.eps0_pos le_rfl).gamma_eq
   have hP_cont : Continuous P.pressure := hA.pressure_smooth.continuous
-  obtain ⟨hlead_grad, heps_grad⟩ :=
-    limit_p_sub_grad_u_multistep heps0_le hP_cont hWP hExp hExpStar hStep
+  let Ustar0 : ℕ → GridState d N := fun n ↦ apUstar0 P S (U0 n) (U0 (n + 1))
+  have hstar_exists : ∀ n : ℕ, ∃ Cstar : ℝ,
+      AsymptoticExpansion (Ustar n) (Ustar0 n) Cstar eps0 := fun n ↦
+    asymptoticExpansion_star heps0_le hA.L_pos.le hA.pressure_lipschitz (hStep n)
+      (hExp n) (hExp (n + 1))
+  let C_star : ℕ → ℝ := fun n ↦ Classical.choose (hstar_exists n)
+  have hExpStar : ∀ n : ℕ, AsymptoticExpansion (Ustar n) (Ustar0 n) (C_star n) eps0 :=
+    fun n ↦ Classical.choose_spec (hstar_exists n)
+  let C_eff : ℕ → ℝ := fun n ↦ max (C_n n) (C_star n)
+  obtain ⟨hlead_grad, -⟩ :=
+    limit_p_sub_grad_u_multistep heps0_le hP_cont hWP
+      (fun n ↦ (hExp n).weaken (le_max_left _ _))
+      (fun n ↦ (hExpStar n).weaken (le_max_right _ _)) hStep
   have hu0_nn : ∀ n k, 0 ≤ (U0 n).u k := fun n ↦ u_nonneg_of_exp (hExp n) (hu_nonneg n)
   have hdiv_p : ∀ n : ℕ, divBwd S.dx (U0 n).p = laplacian S.dx (U0 n).u := fun n ↦ by
     rw [show (U0 n).p = gradFwd S.dx (U0 n).u from funext (hlead_grad n)]; rfl
   have hM_low : 0 < 1 / m0 := one_div_pos.mpr hA.m0_pos
-  refine ⟨fun n j ↦ ?_, fun n eps hpos hle j ↦ ?_, fun n j ↦ ?_, fun n ↦ ?_,
-    hlead_grad, heps_grad⟩
-  · exact limit_scheme_u_leading heps0_le hP_cont (hStep n)
-      ((hExp n).weaken (le_max_left _ _)) ((hExpStar n).weaken (le_max_left _ _))
-      ((hExp (n + 1)).weaken (le_max_right _ _)) j
+  refine ⟨Ustar0, hstar_exists, fun n j ↦ ?_, fun n eps hpos hle j ↦ ?_, fun n j ↦ ?_,
+    fun n ↦ ?_, hlead_grad, fun n {eps} hpos hle j ↦ ?_⟩
+  · let C_loc := max (max (C_n n) (C_n (n + 1))) (C_star n)
+    exact limit_scheme_u_leading heps0_le hP_cont (hStep n)
+      ((hExp n).weaken ((le_max_left _ _).trans (le_max_left _ _)))
+      ((hExpStar n).weaken (le_max_right _ _))
+      ((hExp (n + 1)).weaken ((le_max_right _ _).trans (le_max_left _ _))) j
   · exact limit_scheme_u heps0_le (hStep n) ((hExp n).weaken (le_max_left _ _))
       ((hExp (n + 1)).weaken (le_max_right _ _)) hpos hle j
-  · have hinv := limit_flux_inverse_leading heps0_le hA.L_pos.le hA.L_pos.le hM_low
+  · let C_loc := max (max (C_n n) (C_n (n + 1))) (C_star n)
+    have hinv := limit_flux_inverse_leading heps0_le hA.L_pos.le hA.L_pos.le hM_low
       hA.M_lipschitz hA.pressure_lipschitz (fun k ↦ (hA.M_pos_on _ (hu0_nn n k)).le)
       (fun {eps} hp hl k ↦ (hA.M_pos_on _ (hu_nonneg n hp hl k)).le) (hStep n)
-      ((hExp n).weaken (le_max_left _ _)) ((hExpStar n).weaken (le_max_left _ _))
-      ((hExp (n + 1)).weaken (le_max_right _ _)) j
+      ((hExp n).weaken ((le_max_left _ _).trans (le_max_left _ _)))
+      ((hExpStar n).weaken (le_max_right _ _))
+      ((hExp (n + 1)).weaken ((le_max_right _ _).trans (le_max_left _ _))) j
     dsimp only at hinv ⊢; simpa only [hdiv_p n, hgam] using hinv
-  · obtain ⟨C_eps, hC_eps_nn, hcons⟩ := limit_flux_consistency_O_dx_eps heps0_le
+  · let M_max := Finset.univ.sup' ⟨fun _ ↦ 0, Finset.mem_univ _⟩ (fun k ↦ P.M ((U0 n).u k))
+    have hM_hi : ∀ k : Fin d → ZMod N, P.M ((U0 n).u k) ≤ M_max := fun k ↦
+      Finset.le_sup' (fun m ↦ P.M ((U0 n).u m)) (Finset.mem_univ k)
+    obtain ⟨C_eps, hC_eps_nn, hcons⟩ := limit_flux_consistency_O_dx_eps heps0_le
       hA.L_pos.le hA.L_pos.le hM_low hA.M_lipschitz hA.pressure_lipschitz
-      (fun k ↦ (hA.M_pos_on _ (hu0_nn n k)).le) (hM_hi n)
+      (fun k ↦ (hA.M_pos_on _ (hu0_nn n k)).le) hM_hi
       (fun {eps} hp hl k ↦ (hA.M_pos_on _ (hu_nonneg n hp hl k)).le) (hStep n)
-      ((hExp n).weaken (le_max_left _ _)) ((hExpStar n).weaken (le_max_left _ _))
-      ((hExp (n + 1)).weaken (le_max_right _ _)) (hLap_q n) (hGradLapDiv_q n)
+      ((hExp n).weaken ((le_max_left _ _).trans (le_max_left _ _)))
+      ((hExpStar n).weaken (le_max_right _ _))
+      ((hExp (n + 1)).weaken ((le_max_right _ _).trans (le_max_left _ _)))
+      (hLap_q n) (hGradLapDiv_q n)
     exact ⟨C_eps, hC_eps_nn, fun {eps} hp hl j ↦ by
       simpa only [hdiv_p n, laplacian_def, hgam] using hcons hp hl j⟩
+  · rw [show (U (n + 1) eps).p j - gradFwd S.dx (U (n + 1) eps).u j =
+        ((U (n + 1) eps).p j - (U0 (n + 1)).p j) -
+          gradFwd S.dx ((U (n + 1) eps).u - (U0 (n + 1)).u) j by
+      rw [gradFwd_sub, hlead_grad (n + 1) j]; abel]
+    have h1 := (hExp (n + 1)).p_bound hpos hle j
+    have h2 : ‖gradFwd S.dx ((U (n + 1) eps).u - (U0 (n + 1)).u) j‖ ≤
+        ((2 * Real.sqrt (d : ℝ) / S.dx) * C_n (n + 1)) * eps :=
+      (norm_gradFwd_le S.dx_pos (mul_nonneg (hExp (n + 1)).C_nonneg hpos.le)
+        (fun k ↦ (hExp (n + 1)).u_bound hpos hle k) j).trans_eq (by ring)
+    exact (norm_sub_le _ _).trans (by linarith)
 
 end GradientPropagationAndAP
 

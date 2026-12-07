@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Konrad Kułakowski, Kamil Pustelnik, Jacek
    Szybowski, "Geometric mean-based pairwise comparison method with the reference values --
-   statistical approach", arXiv:2607.10038 (v1), https://arxiv.org/abs/2607.10038v1. Original
+   statistical approach", arXiv:2607.10038 (v3), https://arxiv.org/abs/2607.10038v3. Original
    paper copyright (c) 2026 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -23,7 +23,7 @@ import Mathlib.Tactic.Ring
 # Worked Illustrative and Multi-Expert Examples
 
 Formalizes the worked numerical examples, erratum counterexample, and group-decision reachability
-construction from Kułakowski, Pustelnik, and Szybowski (`arXiv:2607.10038v1`):
+construction from Kułakowski, Pustelnik, and Szybowski (`arXiv:2607.10038v3`):
 
 1. **Illustrative Example (`exa:illustrative-example`, Section 3, lines 582–740)**: the $7 \times 7$
    incomplete reciprocal pairwise comparison matrix $C$ with non-reference alternatives

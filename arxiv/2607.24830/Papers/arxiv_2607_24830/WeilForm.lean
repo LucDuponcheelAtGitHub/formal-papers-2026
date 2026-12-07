@@ -73,7 +73,7 @@ and Kim (`arXiv:2607.24830v3`, Sections 2.1–2.2).
   `weilBilinearForm_zetaScrewKernel_eq_arch_add_pole`.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2607_24830
 
@@ -90,11 +90,11 @@ noncomputable def lambdaL (ν t : ℝ) : ℝ :=
   ∑' n : ℕ, (1 - Real.exp (-2 * ((n : ℝ) + ν) * |t|)) / ((n : ℝ) + ν) ^ 2
 /-- Definitional unfolding of `lambdaL`. -/
 theorem lambdaL_def (ν t : ℝ) : lambdaL ν t =
-    ∑' n : ℕ, (1 - Real.exp (-2 * ((n : ℝ) + ν) * |t|)) / ((n : ℝ) + ν) ^ 2 := rfl
+    ∑' n : ℕ, (1 - Real.exp (-2 * ((n : ℝ) + ν) * |t|)) / ((n : ℝ) + ν) ^ 2 := by rfl
 /-- Pointwise evaluation of `lambdaL`. -/
 @[simp, grind =]
 theorem lambdaL_apply (ν t : ℝ) : lambdaL ν t =
-    ∑' n : ℕ, (1 - Real.exp (-2 * ((n : ℝ) + ν) * |t|)) / ((n : ℝ) + ν) ^ 2 := rfl
+    ∑' n : ℕ, (1 - Real.exp (-2 * ((n : ℝ) + ν) * |t|)) / ((n : ℝ) + ν) ^ 2 := by rfl
 
 private lemma inv_add_pos_sq_summable {ν : ℝ} (hν : 0 < ν) :
     Summable fun n : ℕ ↦ 1 / ((n : ℝ) + ν) ^ 2 := by
@@ -146,11 +146,13 @@ noncomputable def archScrewKernel (ν q t : ℝ) : ℝ :=
   -(1 / 4 : ℝ) * lambdaL ν t - ((Real.digamma ν - Real.log Real.pi + Real.log q) / 2) * |t|
 /-- Definitional unfolding of `archScrewKernel`. -/
 theorem archScrewKernel_def (ν q t : ℝ) : archScrewKernel ν q t =
-    -(1 / 4 : ℝ) * lambdaL ν t - ((Real.digamma ν - Real.log Real.pi + Real.log q) / 2) * |t| := rfl
+    -(1 / 4 : ℝ) * lambdaL ν t -
+      ((Real.digamma ν - Real.log Real.pi + Real.log q) / 2) * |t| := by rfl
 /-- Pointwise evaluation of `archScrewKernel`. -/
 @[simp, grind =]
 theorem archScrewKernel_apply (ν q t : ℝ) : archScrewKernel ν q t =
-    -(1 / 4 : ℝ) * lambdaL ν t - ((Real.digamma ν - Real.log Real.pi + Real.log q) / 2) * |t| := rfl
+    -(1 / 4 : ℝ) * lambdaL ν t -
+      ((Real.digamma ν - Real.log Real.pi + Real.log q) / 2) * |t| := by rfl
 /-- `archScrewKernel ν q` is an even function of `t`. -/
 theorem archScrewKernel_neg (ν q t : ℝ) :
     archScrewKernel ν q (-t) = archScrewKernel ν q t := by
@@ -169,11 +171,11 @@ noncomputable def poleScrewKernel (t : ℝ) : ℝ :=
   -4 * (Real.exp (|t| / 2) + Real.exp (-|t| / 2) - 2)
 /-- Definitional unfolding of `poleScrewKernel`. -/
 theorem poleScrewKernel_def (t : ℝ) : poleScrewKernel t =
-    -4 * (Real.exp (|t| / 2) + Real.exp (-|t| / 2) - 2) := rfl
+    -4 * (Real.exp (|t| / 2) + Real.exp (-|t| / 2) - 2) := by rfl
 /-- Pointwise evaluation of `poleScrewKernel`. -/
 @[simp, grind =]
 theorem poleScrewKernel_apply (t : ℝ) : poleScrewKernel t =
-    -4 * (Real.exp (|t| / 2) + Real.exp (-|t| / 2) - 2) := rfl
+    -4 * (Real.exp (|t| / 2) + Real.exp (-|t| / 2) - 2) := by rfl
 /-- `poleScrewKernel` is an even function of `t`. -/
 theorem poleScrewKernel_neg (t : ℝ) : poleScrewKernel (-t) = poleScrewKernel t := by
   simp only [poleScrewKernel_apply, abs_neg]
@@ -240,12 +242,12 @@ noncomputable def primeScrewKernel (t : ℝ) : ℝ :=
 
 /-- Definitional unfolding of `primeScrewKernel`. -/
 theorem primeScrewKernel_def (t : ℝ) : primeScrewKernel t = ∑' n : ℕ, if 2 ≤ n then
-    (ArithmeticFunction.vonMangoldt n / Real.sqrt n) * max 0 (|t| - Real.log n) else 0 := rfl
+    (ArithmeticFunction.vonMangoldt n / Real.sqrt n) * max 0 (|t| - Real.log n) else 0 := by rfl
 
 /-- Pointwise evaluation of `primeScrewKernel`. -/
 @[simp, grind =]
 theorem primeScrewKernel_apply (t : ℝ) : primeScrewKernel t = ∑' n : ℕ, if 2 ≤ n then
-    (ArithmeticFunction.vonMangoldt n / Real.sqrt n) * max 0 (|t| - Real.log n) else 0 := rfl
+    (ArithmeticFunction.vonMangoldt n / Real.sqrt n) * max 0 (|t| - Real.log n) else 0 := by rfl
 
 /-- Every summand of `primeScrewKernel t` with `n > ⌊Real.exp |t|⌋₊` vanishes identically. -/
 theorem primeScrewKernel_term_eq_zero_of_floor_lt {t : ℝ} {n : ℕ} (hn : ⌊Real.exp |t|⌋₊ < n) :
@@ -345,12 +347,12 @@ noncomputable def zetaScrewKernel (t : ℝ) : ℝ :=
 
 /-- Definitional unfolding of `zetaScrewKernel`. -/
 theorem zetaScrewKernel_def (t : ℝ) : zetaScrewKernel t =
-    archScrewKernel (1 / 4) 1 t + poleScrewKernel t + primeScrewKernel t := rfl
+    archScrewKernel (1 / 4) 1 t + poleScrewKernel t + primeScrewKernel t := by rfl
 
 /-- Pointwise evaluation of `zetaScrewKernel`. -/
 @[simp, grind =]
 theorem zetaScrewKernel_apply (t : ℝ) : zetaScrewKernel t =
-    archScrewKernel (1 / 4) 1 t + poleScrewKernel t + primeScrewKernel t := rfl
+    archScrewKernel (1 / 4) 1 t + poleScrewKernel t + primeScrewKernel t := by rfl
 
 /-- `zetaScrewKernel` is an even function of `t`. -/
 theorem zetaScrewKernel_neg (t : ℝ) : zetaScrewKernel (-t) = zetaScrewKernel t := by
@@ -437,12 +439,12 @@ noncomputable def headLinearCoeff (ν : ℝ) : ℝ :=
 
 /-- Definitional unfolding of `headLinearCoeff`. -/
 theorem headLinearCoeff_def (ν : ℝ) : headLinearCoeff ν =
-    2 - 2 * Real.eulerMascheroniConstant - 2 * Real.digamma ν - 2 * Real.log 2 := rfl
+    2 - 2 * Real.eulerMascheroniConstant - 2 * Real.digamma ν - 2 * Real.log 2 := by rfl
 
 /-- Pointwise evaluation of `headLinearCoeff`. -/
 @[simp, grind =]
 theorem headLinearCoeff_apply (ν : ℝ) : headLinearCoeff ν =
-    2 - 2 * Real.eulerMascheroniConstant - 2 * Real.digamma ν - 2 * Real.log 2 := rfl
+    2 - 2 * Real.eulerMascheroniConstant - 2 * Real.digamma ν - 2 * Real.log 2 := by rfl
 
 /-- The linear coefficient `(γ + log (2π) - 1) / 2` in the small-`t` expansion of
 `zetaScrewKernel`. -/
@@ -451,13 +453,13 @@ noncomputable def zetaLinearCoeff : ℝ :=
 
 /-- Definitional unfolding of `zetaLinearCoeff`. -/
 theorem zetaLinearCoeff_def :
-    zetaLinearCoeff = (Real.eulerMascheroniConstant + Real.log (2 * Real.pi) - 1) / 2 := rfl
+    zetaLinearCoeff = (Real.eulerMascheroniConstant + Real.log (2 * Real.pi) - 1) / 2 := by rfl
 
 /-- The quadratic coefficient `-7 / 8` in the small-`t` expansion of `zetaScrewKernel`. -/
 noncomputable def zetaQuadCoeff : ℝ := -7 / 8
 
 /-- Definitional unfolding of `zetaQuadCoeff`. -/
-theorem zetaQuadCoeff_def : zetaQuadCoeff = -7 / 8 := rfl
+theorem zetaQuadCoeff_def : zetaQuadCoeff = -7 / 8 := by rfl
 
 private lemma norm_le_of_hasDerivAt_Ioo {f f' : ℝ → ℝ} {δ C : ℝ} {k : ℕ}
     (hC : 0 ≤ C) (hf_cont : ContinuousOn f (Set.Ici 0)) (hf0 : f 0 = 0)
@@ -1014,12 +1016,12 @@ noncomputable def weilBilinearForm (g : ℝ → ℝ) (a : ℝ) (u v : ℝ → �
 
 /-- Definitional unfolding of `weilBilinearForm`. -/
 theorem weilBilinearForm_def (g : ℝ → ℝ) (a : ℝ) (u v : ℝ → ℂ) : weilBilinearForm g a u v =
-    ∫ x in (-a)..a, ∫ y in (-a)..a, (g (x - y) : ℂ) * deriv u x * star (deriv v y) := rfl
+    ∫ x in (-a)..a, ∫ y in (-a)..a, (g (x - y) : ℂ) * deriv u x * star (deriv v y) := by rfl
 
 /-- Pointwise evaluation of `weilBilinearForm`. -/
 @[simp, grind =]
 theorem weilBilinearForm_apply (g : ℝ → ℝ) (a : ℝ) (u v : ℝ → ℂ) : weilBilinearForm g a u v =
-    ∫ x in (-a)..a, ∫ y in (-a)..a, (g (x - y) : ℂ) * deriv u x * star (deriv v y) := rfl
+    ∫ x in (-a)..a, ∫ y in (-a)..a, (g (x - y) : ℂ) * deriv u x * star (deriv v y) := by rfl
 
 /-- The real Weil quadratic form `Q_W^a(v) = Re Q_W^a(v, v)` attached to `g` on `(-a, a)`. -/
 noncomputable def weilQuadraticForm (g : ℝ → ℝ) (a : ℝ) (v : ℝ → ℂ) : ℝ :=
@@ -1027,12 +1029,12 @@ noncomputable def weilQuadraticForm (g : ℝ → ℝ) (a : ℝ) (v : ℝ → ℂ
 
 /-- Definitional unfolding of `weilQuadraticForm`. -/
 theorem weilQuadraticForm_def (g : ℝ → ℝ) (a : ℝ) (v : ℝ → ℂ) :
-    weilQuadraticForm g a v = (weilBilinearForm g a v v).re := rfl
+    weilQuadraticForm g a v = (weilBilinearForm g a v v).re := by rfl
 
 /-- Pointwise evaluation of `weilQuadraticForm`. -/
 @[simp, grind =]
 theorem weilQuadraticForm_apply (g : ℝ → ℝ) (a : ℝ) (v : ℝ → ℂ) :
-    weilQuadraticForm g a v = (weilBilinearForm g a v v).re := rfl
+    weilQuadraticForm g a v = (weilBilinearForm g a v v).re := by rfl
 
 /-- Membership predicate for the real homogeneous Sobolev space `H₀¹(-a, a; ℝ)`. -/
 def IsInRealH1Zero (a : ℝ) (u : ℝ → ℝ) : Prop :=
@@ -1040,7 +1042,7 @@ def IsInRealH1Zero (a : ℝ) (u : ℝ → ℝ) : Prop :=
 
 /-- Definitional unfolding of `IsInRealH1Zero`. -/
 theorem isInRealH1Zero_def (a : ℝ) (u : ℝ → ℝ) :
-    IsInRealH1Zero a u = TauCeti.IsInH1ZeroInterval (-a) a (fun x ↦ (u x : ℂ)) := rfl
+    IsInRealH1Zero a u = TauCeti.IsInH1ZeroInterval (-a) a (fun x ↦ (u x : ℂ)) := by rfl
 
 /-- Equivalence characterization of `IsInRealH1Zero`. -/
 @[simp, grind =]
@@ -1054,13 +1056,13 @@ noncomputable def realWeilBilinearForm (g : ℝ → ℝ) (a : ℝ) (u v : ℝ �
 /-- Definitional unfolding of `realWeilBilinearForm`. -/
 theorem realWeilBilinearForm_def (g : ℝ → ℝ) (a : ℝ) (u v : ℝ → ℝ) :
     realWeilBilinearForm g a u v =
-      ∫ x in (-a)..a, ∫ y in (-a)..a, g (x - y) * deriv u x * deriv v y := rfl
+      ∫ x in (-a)..a, ∫ y in (-a)..a, g (x - y) * deriv u x * deriv v y := by rfl
 
 /-- Pointwise evaluation of `realWeilBilinearForm`. -/
 @[simp, grind =]
 theorem realWeilBilinearForm_apply (g : ℝ → ℝ) (a : ℝ) (u v : ℝ → ℝ) :
     realWeilBilinearForm g a u v =
-      ∫ x in (-a)..a, ∫ y in (-a)..a, g (x - y) * deriv u x * deriv v y := rfl
+      ∫ x in (-a)..a, ∫ y in (-a)..a, g (x - y) * deriv u x * deriv v y := by rfl
 
 /-- Compatibility between `realWeilBilinearForm` and `weilBilinearForm` on real-valued functions.
 -/
@@ -1374,12 +1376,12 @@ noncomputable def realQuarticBump (a t : ℝ) : ℝ :=
 
 /-- Definitional unfolding of `realQuarticBump`. -/
 theorem realQuarticBump_def (a t : ℝ) : realQuarticBump a t =
-    if t ∈ Set.Icc (-a) a then ((t - -a) * (a - t)) ^ 2 else 0 := rfl
+    if t ∈ Set.Icc (-a) a then ((t - -a) * (a - t)) ^ 2 else 0 := by rfl
 
 /-- Pointwise evaluation of `realQuarticBump`. -/
 @[simp, grind =]
 theorem realQuarticBump_apply (a t : ℝ) : realQuarticBump a t =
-    if t ∈ Set.Icc (-a) a then ((t - -a) * (a - t)) ^ 2 else 0 := rfl
+    if t ∈ Set.Icc (-a) a then ((t - -a) * (a - t)) ^ 2 else 0 := by rfl
 
 /-- For every `a ≥ 0`, `realQuarticBump a` belongs to `IsInRealH1Zero a`. -/
 theorem isInRealH1Zero_realQuarticBump {a : ℝ} (ha : 0 ≤ a) :

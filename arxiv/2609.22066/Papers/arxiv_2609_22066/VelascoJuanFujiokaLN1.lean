@@ -31,12 +31,12 @@ import Mathlib.MeasureTheory.Integral.Bochner.ContinuousLinearMap
 /-!
 # Hamiltonian Formalism of the LN1 Nonlocal NLS Equation
 
-Formalizes Section 4 (`\label{LN1 formalism}`, lines 387–475) of Pazarci, Ghazanfari, and
+Formalizes Section 4 (lines 387–475) of Pazarci, Ghazanfari, and
 Gahramanov (`arXiv:2609.22066v1`) under standard Lean axioms.
 
 ## Source correspondence
 
-Section 4 (`\label{LN1 formalism}`, lines 387–475) of
+Section 4 (lines 387–475) of
 `article_arxiv.tex` (`arXiv:2609.22066v1`).
 
 ## Formalization Notes
@@ -97,7 +97,7 @@ private lemma diffAt_sid1 {N : ℕ} (φ : ℝ → Fin N → ℝ) (hφ : ContDiff
 
 /-! ### 1. LN1 Complex Equation and Real Decomposition -/
 
-/-- The LN1 nonlocal NLS PDE operator (`\label{LN1 equation}`, line 390). -/
+/-- The LN1 nonlocal NLS PDE operator (Eq. (59), line 390). -/
 def ln1ComplexPDE (u : ℝ → ℝ → ℂ) (x t : ℝ) : ℂ :=
   Complex.I * deriv (fun s ↦ u x s) t - iteratedDeriv 2 (fun y ↦ u y t) x -
     (1 / 2 : ℂ) * u x t ^ 2 * star (u (-x) t) -
@@ -107,7 +107,7 @@ theorem ln1ComplexPDE_def (u : ℝ → ℝ → ℂ) (x t : ℝ) : ln1ComplexPDE 
       (1 / 2 : ℂ) * u x t ^ 2 * star (u (-x) t) -
       (((‖u x t‖ ^ 2 + 1 / 2 * ‖u (-x) t‖ ^ 2 : ℝ) : ℂ) * u (-x) t) := (rfl)
 
-/-- First coupled real LN1 equation of motion (`\label{EL1-LN1}`, line 414). -/
+/-- First coupled real LN1 equation of motion (Eq. (63), line 414). -/
 def ln1Eom1 (u : ℝ → ℝ → Fin 2 → ℝ) (x t : ℝ) : ℝ :=
   2 * timeDeriv u 0 x t - 2 * spaceIterDeriv 2 u 1 x t - u x t 0 ^ 2 * u (-x) t 1 -
     2 * u x t 0 * u x t 1 * u (-x) t 0 - 3 * u x t 1 ^ 2 * u (-x) t 1 -
@@ -117,7 +117,7 @@ theorem ln1Eom1_def (u : ℝ → ℝ → Fin 2 → ℝ) (x t : ℝ) : ln1Eom1 u 
       2 * u x t 0 * u x t 1 * u (-x) t 0 - 3 * u x t 1 ^ 2 * u (-x) t 1 -
       u (-x) t 0 ^ 2 * u (-x) t 1 - u (-x) t 1 ^ 3 := (rfl)
 
-/-- Second coupled real LN1 equation of motion (`\label{EL2-LN1}`, line 416). -/
+/-- Second coupled real LN1 equation of motion (Eq. (64), line 416). -/
 def ln1Eom2 (u : ℝ → ℝ → Fin 2 → ℝ) (x t : ℝ) : ℝ :=
   2 * timeDeriv u 1 x t + 2 * spaceIterDeriv 2 u 0 x t + 3 * u x t 0 ^ 2 * u (-x) t 0 +
     2 * u x t 0 * u x t 1 * u (-x) t 1 + u x t 1 ^ 2 * u (-x) t 0 +
@@ -193,7 +193,7 @@ theorem ln1ComplexPDE_eq_zero_iff {u : ℝ → ℝ → ℂ} {x t : ℝ}
 
 /-! ### 2. Complex and Real Nonlocal Lagrangians -/
 
-/-- Complex Lagrangian density `ℒ_LN1` (`\label{LN1_Lagrangian}`, lines 394–395). -/
+/-- Complex Lagrangian density `ℒ_LN1` (Eq. (60), lines 394–395). -/
 def ln1ComplexLag (p : (ℂ × ComplexSpatialJet 1) × (ℂ × ComplexSpatialJet 1)) : ℝ :=
   -(star (p.1.2 0) * p.1.1).im + ‖p.1.2 1‖ ^ 2 - ‖p.1.2 0‖ ^ 2 * (p.1.2 0 * star (p.2.2 0)).re
 theorem ln1ComplexLag_def (p : (ℂ × ComplexSpatialJet 1) × (ℂ × ComplexSpatialJet 1)) :
@@ -292,11 +292,11 @@ private lemma el_ln1RealLag_both {u : ℝ → ℝ → Fin 2 → ℝ} (hu : ContD
     first | (rw [h2 0, ← timeDeriv_def, ln1Eom2_def]; ring) |
       (rw [h2 1, ht, ln1Eom1_def]; ring)
 
-/-- Generalized Euler–Lagrange equation wrt `φ(x)` reproduces `-ln1Eom2` (`\eqref{EL2-LN1}`). -/
+/-- Generalized Euler–Lagrange equation wrt `φ(x)` reproduces `-ln1Eom2` (Eq. (64)). -/
 theorem generalizedEulerLagrange_ln1RealLag_zero {u : ℝ → ℝ → Fin 2 → ℝ}
     (hu : ContDiff ℝ 2 (Function.uncurry u)) (x t : ℝ) :
     generalizedEulerLagrange ln1RealLag u x t 0 = -ln1Eom2 u x t := (el_ln1RealLag_both hu x t).1
-/-- Generalized Euler–Lagrange equation wrt `ψ(x)` reproduces `ln1Eom1` (`\eqref{EL1-LN1}`). -/
+/-- Generalized Euler–Lagrange equation wrt `ψ(x)` reproduces `ln1Eom1` (Eq. (63)). -/
 theorem generalizedEulerLagrange_ln1RealLag_one {u : ℝ → ℝ → Fin 2 → ℝ}
     (hu : ContDiff ℝ 2 (Function.uncurry u)) (x t : ℝ) :
     generalizedEulerLagrange ln1RealLag u x t 1 = ln1Eom1 u x t := (el_ln1RealLag_both hu x t).2
@@ -312,7 +312,7 @@ theorem generalizedEulerLagrangeRefl_ln1RealLag_one {u : ℝ → ℝ → Fin 2 �
   rw [generalizedEulerLagrangeRefl_eq_neg, generalizedEulerLagrange_ln1RealLag_one hu (-x) t]
 
 /-- Equivalence of generalized Euler–Lagrange equations for `ln1RealLag` with
-`\eqref{EL1-LN1}`–`\eqref{EL2-LN1}` and their reflected counterparts (lines 412–419). -/
+Eqs. (63)–(64) and their reflected counterparts (lines 412–419). -/
 theorem generalizedEulerLagrange_ln1RealLag_iff {u : ℝ → ℝ → Fin 2 → ℝ}
     (hu : ContDiff ℝ 2 (Function.uncurry u)) (t : ℝ) :
     ((∀ x : ℝ, generalizedEulerLagrange ln1RealLag u x t 0 = 0 ∧
@@ -328,27 +328,44 @@ theorem generalizedEulerLagrange_ln1RealLag_iff {u : ℝ → ℝ → Fin 2 → �
 
 /-! ### 4. Velocity Hessian, Momenta, Constraints, and Total Hamiltonian -/
 
-/-- The velocity Hessian of `ln1RealLag` vanishes identically (line 421). -/
-@[simp] theorem velocityHessian_ln1RealLag (p : FieldJet 2 1 × FieldJet 2 1) (i j : Fin 2) :
-    velocityHessian ln1RealLag p i j = 0 := by
-  refine velocityHessian_eq_zero_of_affineVel
-    (A := fun s₁ s₂ ↦ s₁ 0 1 ^ 2 + s₁ 1 1 ^ 2 -
-      (s₁ 0 0 ^ 2 + s₁ 1 0 ^ 2) * (s₁ 0 0 * s₂ 0 0 + s₁ 1 0 * s₂ 1 0))
-    (B₁ := fun α s₁ _ ↦ if α = 0 then s₁ 1 0 else -s₁ 0 0)
-    (B₂ := fun _ _ _ ↦ 0) (fun v₁ v₂ s₁ s₂ ↦ ?_) p i j
+private lemma ln1RealLag_affineVel (v₁ v₂ : Fin 2 → ℝ) (s₁ s₂ : SpatialJet 2 1) :
+    ln1RealLag ((v₁, s₁), (v₂, s₂)) =
+      (s₁ 0 1 ^ 2 + s₁ 1 1 ^ 2 -
+        (s₁ 0 0 ^ 2 + s₁ 1 0 ^ 2) * (s₁ 0 0 * s₂ 0 0 + s₁ 1 0 * s₂ 1 0)) +
+      (∑ α : Fin 2, (if α = 0 then s₁ 1 0 else -s₁ 0 0) * v₁ α) +
+      (∑ α : Fin 2, (0 : ℝ) * v₂ α) := by
   rw [ln1RealLag_def, Fin.sum_univ_two, Fin.sum_univ_two]; simp [zero_mul, add_zero]; ring
 
-/-- Canonical momentum `π_φ = ψ` (`\label{pi_phi-ln1}`, line 423). -/
+/-- The local velocity Hessian of `ln1RealLag` vanishes identically (line 421). -/
+@[simp] theorem velocityHessian_ln1RealLag (p : FieldJet 2 1 × FieldJet 2 1) (i j : Fin 2) :
+    velocityHessian ln1RealLag p i j = 0 :=
+  velocityHessian_eq_zero_of_affineVel ln1RealLag_affineVel p i j
+
+/-- All four local, cross, and reflected blocks of `genVelocityHessian` vanish for `ln1RealLag`
+(line 421). -/
+@[simp] theorem genVelocityHessian_ln1RealLag (p : FieldJet 2 1 × FieldJet 2 1)
+    (a b i j : Fin 2) : genVelocityHessian ln1RealLag p a b i j = 0 :=
+  genVelocityHessian_eq_zero_of_affineVel ln1RealLag_affineVel p a b i j
+
+@[simp] theorem genVelocityHessianDiag_ln1RealLag (u : ℝ → ℝ → Fin 2 → ℝ)
+    (x t : ℝ) (i j : Fin 2) : genVelocityHessianDiag ln1RealLag u x t i j = 0 :=
+  genVelocityHessianDiag_eq_zero_of_affineVel ln1RealLag_affineVel u x t i j
+
+@[simp] theorem genVelocityHessianRefl_ln1RealLag (u : ℝ → ℝ → Fin 2 → ℝ)
+    (x t : ℝ) (i j : Fin 2) : genVelocityHessianRefl ln1RealLag u x t i j = 0 :=
+  genVelocityHessianRefl_eq_zero_of_affineVel ln1RealLag_affineVel u x t i j
+
+/-- Canonical momentum `π_φ = ψ` (Eq. (65), line 423). -/
 @[simp] theorem genVelocityMomentum_ln1RealLag_zero (u : ℝ → ℝ → Fin 2 → ℝ) (x t : ℝ) :
     genVelocityMomentum ln1RealLag u x t 0 = u x t 1 := by
   rw [genVelocityMomentum_def, partialVelLoc_ln1RealLag, partialVelRefl_ln1RealLag]; simp
-/-- Canonical momentum `π_ψ = -φ` (`\label{pi_psi-ln1}`, line 425). -/
+/-- Canonical momentum `π_ψ = -φ` (Eq. (66), line 425). -/
 @[simp] theorem genVelocityMomentum_ln1RealLag_one (u : ℝ → ℝ → Fin 2 → ℝ) (x t : ℝ) :
     genVelocityMomentum ln1RealLag u x t 1 = -u x t 0 := by
   rw [genVelocityMomentum_def, partialVelLoc_ln1RealLag, partialVelRefl_ln1RealLag]; simp
 
 /-- Primary Dirac–Bergmann constraints `c₁ = π_φ - ψ` and `c₂ = π_ψ + φ`
-(`\label{chiln2}`, lines 430–433). -/
+(Eqs. (67)–(68), lines 430–433). -/
 def ln1Constraints : Fin 2 → ℝ → SpatialJet (2 + 2) 1 × SpatialJet (2 + 2) 1 → ℝ
   | 0 => linearMomentumConstraint 0 (fun _ φ _ ↦ φ 1)
   | 1 => linearMomentumConstraint 1 (fun _ φ _ ↦ -φ 0)
@@ -403,7 +420,7 @@ theorem legendreHamSym_ln1RealLag_eq {φ π φ_t : ℝ → Fin 2 → ℝ}
   rw [integral_legendreHamSym_eq_std ln1RealLag φ π φ_t hπ hL]
   exact integral_congr_ae (.of_forall fun x ↦ legendreHamStd_ln1RealLag_eq hc x)
 
-/-- Total Hamiltonian density `ℋ_LN1` with multipliers (`\label{HT_1}`, lines 441–444). -/
+/-- Total Hamiltonian density `ℋ_LN1` with multipliers (Eq. (70), lines 441–444). -/
 def ln1TotalHamWithMultipliers (lam1 lam2 : ℝ → ℝ) (x : ℝ)
     (p : SpatialJet (2 + 2) 1 × SpatialJet (2 + 2) 1) : ℝ :=
   ln1BaseHamDensity p + smearConstraintDensity lam1 (ln1Constraints 0) x p +
@@ -815,7 +832,7 @@ theorem neg_genFuncDerivPhi_ln1HamWithMomenta_onConstraintSurface {φ π : ℝ �
   constructor <;> ring
 
 /-- On the primary constraint surface, the Hamilton equations for `ln1HamWithMomenta` reproduce
-`\eqref{EL1-LN1}` and `\eqref{EL2-LN1}` (line 462). -/
+Eqs. (63) and (64) (line 462). -/
 theorem hamilton_eqs_ln1HamWithMomenta_iff (u π : ℝ → ℝ → Fin 2 → ℝ)
     (hc : ∀ s : ℝ, OnConstraintSurface ln1Constraints (fun y ↦ u y s) (fun y ↦ π y s))
     (x t : ℝ) :
@@ -840,7 +857,7 @@ theorem hamilton_eqs_ln1HamWithMomenta_iff (u π : ℝ → ℝ → Fin 2 → ℝ
     first | exact ⟨by linarith, by linarith⟩ |
       exact ⟨by linarith, by linarith, by linarith, by linarith⟩
 
-/-- Reduced real LN1 Hamiltonian density (`\label{HT_reduced_factorized}`, line 466). -/
+/-- Reduced real LN1 Hamiltonian density (Eq. (75), line 466). -/
 def ln1ReducedHamReal (p : SpatialJet 2 1 × SpatialJet 2 1) : ℝ :=
   -(p.1 0 1 ^ 2) - p.1 1 1 ^ 2 +
     (p.1 0 0 ^ 2 + p.1 1 0 ^ 2) * (p.1 0 0 * p.2 0 0 + p.1 1 0 * p.2 1 0)
@@ -848,7 +865,7 @@ theorem ln1ReducedHamReal_def (p : SpatialJet 2 1 × SpatialJet 2 1) : ln1Reduce
     -(p.1 0 1 ^ 2) - p.1 1 1 ^ 2 +
       (p.1 0 0 ^ 2 + p.1 1 0 ^ 2) * (p.1 0 0 * p.2 0 0 + p.1 1 0 * p.2 1 0) := (rfl)
 
-/-- Reduced complex LN1 Hamiltonian density (`\label{ln1_complex}`, lines 471–472). -/
+/-- Reduced complex LN1 Hamiltonian density (Eq. (76), lines 471–472). -/
 def ln1ReducedHamComplex (p : ComplexSpatialJet 1 × ComplexSpatialJet 1) : ℂ :=
   -((‖p.1 1‖ ^ 2 : ℝ) : ℂ) +
     (1 / 2 : ℂ) * ((‖p.1 0‖ ^ 2 : ℝ) : ℂ) * (p.1 0 * star (p.2 0) + star (p.1 0) * p.2 0)
@@ -873,7 +890,7 @@ theorem ln1ReducedHamComplex_eq_ln1ReducedHamReal
        ring⟩
 
 /-- On the primary constraint surface, `ln1TotalHamWithMultipliers` simplifies to
-`ln1ReducedHamReal` (`\eqref{HT_reduced_factorized}`, line 466). -/
+`ln1ReducedHamReal` (Eq. (75), line 466). -/
 theorem ln1TotalHamWithMultipliers_onConstraintSurface (lam1 lam2 : ℝ → ℝ) {φ π : ℝ → Fin 2 → ℝ}
     (hc : OnConstraintSurface ln1Constraints φ π) (x : ℝ) :
     ln1TotalHamWithMultipliers lam1 lam2 x (spatialJetPair (2 + 2) 1 (packPhase φ π) x) =

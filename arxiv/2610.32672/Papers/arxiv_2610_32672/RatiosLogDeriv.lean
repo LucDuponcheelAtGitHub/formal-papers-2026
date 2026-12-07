@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: SeungJu Lee, "The Hardy-Littlewood
    asymptotic for prime pairs of fixed even difference from a uniform zeta-ratios conjecture",
-   arXiv:2610.32672, https://arxiv.org/abs/2610.32672. Original paper copyright (c) 2026 the
+   arXiv:2610.32672v2, https://arxiv.org/abs/2610.32672v2. Original paper copyright (c) 2026 the
    author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided
    without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
    Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
@@ -26,28 +26,28 @@ import Mathlib.NumberTheory.LSeries.Nonvanishing
 import TauCeti.NumberTheory.LSeries.RiemannZeta
 
 /-!
-# Differentiated Zeta-Ratios Mean (`Lemma \ref{lem:logderivative}`, `(2.11)`--`(2.13)`)
+# Differentiated Zeta-Ratios Mean (`Lemma 2.3`, `(2.11)`--`(2.13)`)
 
-Formalization of Section 2 (`\label{sec:ratios}`, equations `(2.11)`--`(2.13)`) of SeungJu Lee,
+Formalization of Section 2 (equations `(2.11)`--`(2.13)`) of SeungJu Lee,
 *The Hardy--Littlewood asymptotic for prime pairs of fixed even difference from a uniform
-zeta-ratios conjecture* (`arXiv:2610.32672`):
+zeta-ratios conjecture* (`arXiv:2610.32672v2`):
 
 1. **Arithmetic Dirichlet series & Euler product (`(2.11)`--`(2.12)`)**:
    `vonMangoldtSqDirichletSeries` (`D(z)`), `primePairEulerProduct` (`A(z)`), and
    `ratiosConstantFactor` (`C(z) = ζ(1 + z) ζ(1 - z) A(z)`), together with the shifted
-   von Mangoldt Dirichlet series expansion (`(2.13)`).
-2. **Differentiated zeta-ratios mean (`Lemma \ref{lem:logderivative}`, `(2.11)`)**:
+   von Mangoldt Dirichlet series expansion (`(2.11)`).
+2. **Differentiated zeta-ratios mean (`Lemma 2.3`, `(2.13)`)**:
    `exists_norm_logDeriv_mean_sub_le`, bounding
    `∫_0^U (ζ'/ζ)(1/2 + a + i t) (ζ'/ζ)(1/2 + b - i t) dt - U (D(a + b) + C(a + b))` by
    `C U^{ϑ + ε}` uniformly for `|a - η|, |b - η| ≤ 1/128`.
 
 ## Main definitions and theorems
 
-- `Papers.«arxiv-2610.32672».vonMangoldtSqDirichletSeries`: `D(z) = ∑_{n ≥ 1} Λ(n)^2 / n^{1 + z}`.
-- `Papers.«arxiv-2610.32672».primePairEulerProduct`: `A(z) = ∏_p (1 - (p^{-z} - 1)^2 / (p - 1)^2)`.
-- `Papers.«arxiv-2610.32672».ratiosConstantFactor`: `C(z) = ζ(1 + z) ζ(1 - z) A(z)`.
-- `Papers.«arxiv-2610.32672».exists_norm_logDeriv_mean_sub_le`:
-  `Lemma \ref{lem:logderivative}` (`(2.11)`).
+- `Papers.arxiv_2610_32672.vonMangoldtSqDirichletSeries`: `D(z) = ∑_{n ≥ 1} Λ(n)^2 / n^{1 + z}`.
+- `Papers.arxiv_2610_32672.primePairEulerProduct`: `A(z) = ∏_p (1 - (p^{-z} - 1)^2 / (p - 1)^2)`.
+- `Papers.arxiv_2610_32672.ratiosConstantFactor`: `C(z) = ζ(1 + z) ζ(1 - z) A(z)`.
+- `Papers.arxiv_2610_32672.exists_norm_logDeriv_mean_sub_le`:
+  `Lemma 2.3` (`(2.13)`).
 
 ## Formalization notes
 
@@ -990,7 +990,7 @@ private lemma norm_mixedDeriv_le_of_bound {E : ℂ → ℂ → ℂ} {a b : ℂ} 
       hE_bd α (sphere_subset_closedBall hα) β (sphere_subset_closedBall hβ))
   rw [(evEq_ball hR_pos hg).deriv_eq] at hc; exact hc.trans_eq (by ring)
 
-/-- **`Lemma \ref{lem:logderivative}`, `(2.13)`**: Differentiated two-over-two
+/-- **`Lemma 2.3`, `(2.13)`**: Differentiated two-over-two
 logarithmic-derivative mean formula on `Re a = Re b = η` with `|Im a|, |Im b| ≤ U^{ν / 2}`. -/
 theorem exists_norm_logDeriv_mean_sub_le {ϑ ν : ℝ} (hν : 0 < ν)
     (hrat : ZetaRatiosHypothesis ϑ ν) {ε : ℝ} (hε : 0 < ε) :

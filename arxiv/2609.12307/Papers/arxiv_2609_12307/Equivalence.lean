@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: James Demmel, Greg Henry, Igor Kozachenko,
    Julien Langou, Xiaoye Sherry Li, Jason Riedy, Jackson Vanover, "How to grade the accuracy of
-   the BLAS", arXiv:2609.12307 (v3), https://arxiv.org/abs/2609.12307. Original paper copyright (c)
+   the BLAS", arXiv:2609.12307 (v1), https://arxiv.org/abs/2609.12307. Original paper copyright (c)
    2026 the author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/),
    provided without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
    Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
@@ -26,7 +26,7 @@ import Mathlib.Tactic.Ring
 # TRSM/GEMM Grade Equivalence and BLAS-3 Reductions
 
 Formalization of Sections 6 and 7 of Demmel et al., "How to grade the accuracy of the BLAS"
-(`arXiv:2609.12307v3`), proved under standard Lean axioms.
+(`arXiv:2609.12307v1`), proved under standard Lean axioms.
 
 ## Main declarations
 
@@ -43,13 +43,13 @@ Formalization of Sections 6 and 7 of Demmel et al., "How to grade the accuracy o
 
 ## Source correspondence
 
-`main_v3_long-version.tex` (`arXiv:2609.12307v3`): Table 1 and
+`main_v3_long-version.tex` (`arXiv:2609.12307v1`): Table 1 and
 Sections 6 (`\label{sec:trsm-residual-gemm}`), 6.1, 6.2.1 (`\label{sec:gemm-to-trsm}`),
 6.2.2 (`\label{sec:trsm-grade-to-gemm}`), and 7 (`\label{sec:otherBLAS}`).
 
 ## Formalization notes
 
-Section 6.2.2 (`arXiv:2609.12307v3`): literal Grade `C`/`B`/`A` bounds omit factors from `\hat{X}_1`
+Section 6.2.2 (`arXiv:2609.12307v1`): literal Grade `C`/`B`/`A` bounds omit factors from `\hat{X}_1`
 inside `\|\hat{X}\|`, `\colmax(|\hat{X}|)`, and `|\hat{X}_1| + |A||B|`
 (refuted by `exists_trsmToGemm{C,B,A}_literal_bound_fails`).
 -/

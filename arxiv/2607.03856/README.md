@@ -1,5 +1,7 @@
 # The exact generalized Turán number for $C_6$ in $C_8$-free graphs
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of Zian Chen and Jinghua Deng, *"The exact generalized Turán number for $C_6$ in $C_8$-free graphs"* (`arXiv:2607.03856`).
 
 ## Source & Attribution
@@ -7,7 +9,7 @@ Lean 4 formalization of Zian Chen and Jinghua Deng, *"The exact generalized Tur�
 - **Title**: *The exact generalized Turán number for \(C_6\) in \(C_8\)-free graphs*
 - **Author(s)**: Zian Chen, Jinghua Deng
 - **Copyright**: Copyright © 2026 Zian Chen, Jinghua Deng (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2607.03856 (`arXiv:2607.03856`, compiled source `Count_C6_full_rewrite_v8.tex`); arXiv math.CO (2026)
+- **Source**: https://arxiv.org/abs/2607.03856 (`arXiv:2607.03856v1`, compiled source `Count_C6_full_rewrite_v8.tex`); arXiv math.CO (2026)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` is an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
@@ -24,7 +26,6 @@ All definitions, intermediate lemmas, propositions, theorems, and proofs from `C
 
 ### Paper Modules (`Papers/arxiv_2607_03856/`)
 
-- [`Papers/arxiv_2607_03856.lean`](Papers/arxiv_2607_03856/): Root export module importing all formalization modules.
 - [`ExtremalGraph.lean`](Papers/arxiv_2607_03856/ExtremalGraph.lean): Extremal host graph $H_n = K_3 \vee (K_2 \cup I_{n - 5})$ (`extremalC6Graph`, `extremalC6FinGraph`), benchmark count $R(n) = 6\binom{n - 3}{3} + 12(n - 5)$ (`benchmarkC6Count`), degree/edge counts, and proof that $H_n$ is $C_8$-free (`free_cycleGraph_eight_extremalC6Graph`).
 - [`CodegreeDecomposition.lean`](Papers/arxiv_2607_03856/CodegreeDecomposition.lean): Pair codegrees $d(u, v)$, threshold codegree graphs $\tilde{G}_L$, unconditional basic $C_8$-free estimates (`lem:basic`: `card_edgeFinset_le_of_free_cycleGraph_eight`, `exists_sum_sq_pairCodegree_le_of_free_cycleGraph_eight`, `exists_sum_lt_sq_pairCodegree_le_of_free_cycleGraph_eight`, `exists_copyCount_cycleGraph_six_le_of_free_cycleGraph_eight`, `free_cycleGraph_four_fatGraph_of_eight_le`, `exists_free_cycleGraph_four_fatGraph_linear`, `exists_card_edgeFinset_fatGraph_linear_le`, `card_commonNeighbors_four_le_three`), canonical charging of six-cycles to alternating triples (`eq:charge`), and $i$-fat triple classification ($i \in \{0, 1, 2, 3\}$).
 - [`FatTriangles.lean`](Papers/arxiv_2607_03856/FatTriangles.lean): Common-neighborhood packing bound for fat triangles (`lem:packing`, `exists_sum_card_trianglePairNeighborhood_le`) and cubic upper bound for $3$-fat triples (`eq:fat-triangles`, `exists_sum_three_fat_chargedCount_le`).

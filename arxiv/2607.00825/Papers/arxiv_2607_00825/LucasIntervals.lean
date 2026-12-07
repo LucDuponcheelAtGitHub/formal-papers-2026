@@ -1,7 +1,7 @@
 module
 /- Source paper attribution (adapted work):
 Adapted (AI-generated Lean 4 formalization) from: Akihiro Munemasa and Guillermo Núñez Ponasso,
-"The Minimal Absolute Value of Sums of Fifth Roots of Unity", arXiv:2607.00825 (v1),
+"The Minimal Absolute Value of Sums of Fifth Roots of Unity", arXiv:2607.00825 (v2),
 https://arxiv.org/abs/2607.00825. Original paper copyright (c) 2026 the authors, licensed under
 CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see Section
 5 of https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical statements
@@ -16,7 +16,7 @@ import Papers.arxiv_2607_00825.Ostrowski
 # Witness Sums, Phase Reduction, and Lucas-Interval Bounds for Fifth Roots of Unity
 
 This module formalizes Section 3 of Akihiro Munemasa and Guillermo Núñez
-Ponasso, *The Minimal Absolute Value of Sums of Fifth Roots of Unity* (`arXiv:2607.00825v1`),
+Ponasso, *The Minimal Absolute Value of Sums of Fifth Roots of Unity* (`arXiv:2607.00825v2`),
 covering the upper-bound witnesses, phase reduction to $\Sigma_5^0(n)$, rounding intervals,
 Ostrowski uniqueness lemmas, and exact minimal-norm characterizations on the asymptotic Lucas
 intervals $[L_m, 2 L_{m + 1})$ ($m \ge 7$) and $[2 L_m, L_{m + 3})$ ($m \ge 6$):

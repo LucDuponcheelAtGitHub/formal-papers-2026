@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: M. N. Mooij, M. Baudena, A. S. von der
    Heydt, L. Miele, I. Kryven, "A dynamic mechanism for prevalence of triangles in competitive
-   networks", arXiv:2603.17584 (v1), https://arxiv.org/abs/2603.17584. Original paper copyright
+   networks", arXiv:2603.17584 (v2), https://arxiv.org/abs/2603.17584. Original paper copyright
    (c) 2026 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -31,7 +31,7 @@ import Mathlib.Topology.Instances.Matrix
 
 This module formalizes the computational and empirical methodology of Section 4, the compiled-source
 errata counterexamples, the 14-vertex disjoint-clique witness, and a 5-species ecological
-degree-matched witness from `arXiv:2603.17584v1` under standard Lean axioms.
+degree-matched witness from `arXiv:2603.17584v2` under standard Lean axioms.
 
 ## Main declarations
 
@@ -69,7 +69,7 @@ overlap, and thresholded interaction networks), the counterexamples for Lemma 3
 the degree-matched clustering and stability comparison of Section 2.3
 (`\label{sec:real_world_networks}`) of M. N. Mooij, M. Baudena, A. S. von der Heydt, L. Miele,
 and I. Kryven, "A dynamic mechanism for prevalence of triangles in competitive networks",
-`arXiv:2603.17584v1`.
+`arXiv:2603.17584v2`.
 -/
 
 @[expose] public section

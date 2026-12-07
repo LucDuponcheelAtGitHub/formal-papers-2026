@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Jeremy Schlitt, "Multiplication Tables for
-   Integers with Restricted Prime Factors", arXiv:2603.19212v1, https://arxiv.org/abs/2603.19212.
+   Integers with Restricted Prime Factors", arXiv:2603.19212v2, https://arxiv.org/abs/2603.19212.
    Original paper copyright (c) 2026 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -24,7 +24,7 @@ import Papers.arxiv_2603_19212.PrimeDensity
 # Sieve Count for Restricted Integers with Large Least Prime Factor (Lemma 2.3)
 
 Formalization under standard Lean axioms of Lemma 2.3 of Jeremy Schlitt,
-*Multiplication tables for integers with restricted prime factors* (`arXiv:2603.19212v1`, lines
+*Multiplication tables for integers with restricted prime factors* (`arXiv:2603.19212v2`, lines
 378–415), together with its specialization to `|S_Q(N)| = restrictedIntsCount Q N`.
 
 ## Main declarations
@@ -36,7 +36,7 @@ Formalization under standard Lean axioms of Lemma 2.3 of Jeremy Schlitt,
 
 ## Source correspondence
 
-`MTP_arxiv_v1.tex` (`arXiv:2603.19212v1`, Section 2, Lemma 2.3): `sieveRestrictedCount`,
+`MTP_arxiv_v1.tex` (`arXiv:2603.19212v2`, Section 2, Lemma 2.3): `sieveRestrictedCount`,
 `sieveRestrictedCount_asymp`,
 `restrictedIntsCount_asymp`.
 

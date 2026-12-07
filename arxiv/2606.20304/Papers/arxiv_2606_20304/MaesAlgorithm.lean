@@ -21,15 +21,13 @@ import Mathlib.Probability.Distributions.Gaussian.Fernique
 /-!
 # Diagonal Conjugacy-Based Mutation Scaling and Full MAES Algorithm
 
-Formalization of Section 3 (`\label{MAES}`) of Morteza Kimiaei and Saman Babaie-Kafaki,
-*Diagonal Hessian Approximation Based on Conjugacy Condition for Noisy Derivative-Free Optimization
-Problems in High Dimensions* (`arXiv:2606.20304`): cross-model consistency of quadratic, cubic, and
-general diagonal updates (`\eqref{rawpchoice}`), diagonal inverse-square-root scaling
-(`\eqref{DkdefMAES}`), Gaussian mutation laws (`\eqref{standardMAESmutation}`,
-`\eqref{mutationdirectionMAES}`, `\eqref{offspringMAESdiagonal}`), rank-based selection,
-recombination, direction recovery, cumulative step-size adaptation (`\eqref{meanupdateMAES}`–
-`\eqref{sigmasafeguard}`), the complete Algorithm 1 step (`\label{a.DMADFO}`), linear `O(n)`
-per-iteration complexity, and concrete non-degenerate `Fin 2` witnesses.
+Formalization of Section 3 of Morteza Kimiaei and Saman Babaie-Kafaki, *Diagonal Hessian
+Approximation Based on Conjugacy Condition for Noisy Derivative-Free Optimization Problems in
+High Dimensions* (`arXiv:2606.20304`): cross-model consistency of quadratic, cubic, and general
+diagonal updates (Eq. (3.12)), diagonal inverse-square-root scaling (Eq. (3.2)), Gaussian
+mutation laws (Eq. (3.1), Eq. (3.3), Eq. (3.4)), rank-based selection, recombination, direction
+recovery, cumulative step-size adaptation (Eq. (3.5)–Eq. (3.11)), the complete Algorithm 1 step
+and time-varying multi-step trajectory, and concrete non-degenerate `Fin 2` witnesses.
 
 ## Main declarations
 
@@ -74,49 +72,49 @@ per-iteration complexity, and concrete non-degenerate `Fin 2` witnesses.
   `Papers.arxiv_2606_20304.sigmaRawUpdate_lt_iff`, `Papers.arxiv_2606_20304.sigmaRawUpdate_eq_iff`,
   `Papers.arxiv_2606_20304.sigmaSafeUpdate`, `Papers.arxiv_2606_20304.sigmaSafeUpdate_def`,
   `Papers.arxiv_2606_20304.sigmaSafeUpdate_mem_Icc`.
-* **Algorithm 1 & linear complexity**: `dmadfoStep`, `dmadfoStep_def`,
-  `dmadfoStep_isInvariant`, `dmadfoStep_iter_isInvariant`,
+* **Algorithm 1 & time-varying trajectories**: `dmadfoStep`, `dmadfoStep_def`,
+  `dmadfoStep_isInvariant`, `dmadfoTraj`, `dmadfoTraj_isInvariant`,
+  `dmadfoTraj_dPrev_eq_diagMutationDir`, `dmadfoTraj_rawDiag_isUniqueMin`,
+  `dmadfoTraj_offspring_law`, `dmadfoStep_iter_isInvariant`,
   `Papers.arxiv_2606_20304.dmadfoStep_dPrev_eq_diagMutationDir`,
-  `dmadfoStep_rawDiag_isUniqueMin`, `dmadfoStep_selected_sorted`,
-  `Papers.arxiv_2606_20304.dmadfoStepArithOps`, `Papers.arxiv_2606_20304.dmadfoStepArithOps_def`,
-  `dmadfoStepArithOps_eq_affine`, `dmadfoStepArithOps_isBigO`,
-  `Papers.arxiv_2606_20304.dmadfoStepStorage`, `Papers.arxiv_2606_20304.dmadfoStepStorage_def`,
-  `dmadfoStepStorage_eq_affine`, `dmadfoStepStorage_isBigO`.
+  `dmadfoStep_rawDiag_isUniqueMin`, `dmadfoStep_selected_sorted`
+  (operational complexity via `dmadfoStepBisectProg` lives in `AlgorithmComplexity.lean`).
 * **Concrete `Fin 2` witnesses**: `finTwo_maesStateWitness_dmadfoStep_isInvariant`,
-  `finTwoMaesStepState`, `finTwo_dmadfoStep_concrete_witness`.
+  `finTwoMaesStepState`, `finTwo_dmadfoStep_concrete_witness`,
+  `finTwo_dmadfoTraj_witness`.
 
 ## Source correspondence
 
-* `DMADFO.tex`, Section 3 (`\label{MAES}`, lines 823–1065):
-  - `\eqref{standardMAESmutation}` -> `Papers.arxiv_2606_20304.standardMaesMutation`,
+* `DMADFO.tex`, Section 3 (lines 823–1065):
+  - Eq. (3.1) -> `Papers.arxiv_2606_20304.standardMaesMutation`,
     `Papers.arxiv_2606_20304.law_standardMaesMutation`
-  - `\eqref{DkdefMAES}` -> `diagInvSqrtVec`, `diagInvSqrtMat`,
+  - Eq. (3.2) -> `diagInvSqrtVec`, `diagInvSqrtMat`,
     `diagInvSqrtMat_posDef`, `diagInvSqrtMat_mul_self`,
     `diagInvSqrtMat_diag_antitone`, `diagInvSqrtMat_safeguard_bounds`,
     `Papers.arxiv_2606_20304.diagInvSqrtMat_cond_le`
-  - `\eqref{mutationdirectionMAES}` -> `Papers.arxiv_2606_20304.diagMutationDir`,
+  - Eq. (3.3) -> `Papers.arxiv_2606_20304.diagMutationDir`,
     `law_diagMutationDir`, `variance_diagMutationDir_coord`
-  - `\eqref{offspringMAESdiagonal}` -> `Papers.arxiv_2606_20304.diagOffspring`,
+  - Eq. (3.4) -> `Papers.arxiv_2606_20304.diagOffspring`,
     `diagOffspring_eq_standardMaesMutation`, `law_diagOffspring`
-  - `\eqref{meanupdateMAES}`, `\eqref{dkMAES}` -> `Papers.arxiv_2606_20304.selectSortPerm`,
+  - Eq. (3.5), Eq. (3.6) -> `Papers.arxiv_2606_20304.selectSortPerm`,
     `selectedCandidates`, `recombPoint`, `recombDir`,
     `recombPoint_diagOffspring_eq`, `recombDir_diagOffspring_eq`
-  - `\eqref{zrecombMAES}`, `\eqref{psigmaupdateMAES}`, `\eqref{sigmaupdate}`,
-    `\eqref{sigmasafeguard}` -> `zRecomb`, `pSigmaUpdate`,
+  - Eq. (3.8), Eq. (3.9), Eq. (3.10), Eq. (3.11) -> `zRecomb`, `pSigmaUpdate`,
     `Papers.arxiv_2606_20304.expectedStdGaussianNorm`, `Papers.arxiv_2606_20304.sigmaRawUpdate`,
     `Papers.arxiv_2606_20304.sigmaSafeUpdate`
-  - `\eqref{rawpchoice}` -> `Papers.arxiv_2606_20304.generalUpdateVec_quad_eq`,
+  - Eq. (3.12) -> `Papers.arxiv_2606_20304.generalUpdateVec_quad_eq`,
     `Papers.arxiv_2606_20304.generalUpdateVec_cubic_eq`, `Papers.arxiv_2606_20304.rawAlgDiagVec`,
     `rawAlgDiagMat`, `rawAlgDiagMat_eq_generalUpdateMat`,
     `Papers.arxiv_2606_20304.isMinOn_matrixPenaltyObj_diag_rawAlgDiagMat`
-  - Algorithm 1 (`\label{a.DMADFO}`) -> `Papers.arxiv_2606_20304.dmadfoStep`,
-    `dmadfoStep_isInvariant`, `dmadfoStep_iter_isInvariant`,
+  - Algorithm 1 (lines 1032–1064) -> `Papers.arxiv_2606_20304.dmadfoStep`,
+    `dmadfoStep_isInvariant`, `dmadfoTraj`, `dmadfoTraj_isInvariant`,
+    `dmadfoTraj_offspring_law`, `dmadfoStep_iter_isInvariant`,
     `Papers.arxiv_2606_20304.dmadfoStep_dPrev_eq_diagMutationDir`,
-    `dmadfoStep_rawDiag_isUniqueMin`, `dmadfoStep_selected_sorted`,
-    `Papers.arxiv_2606_20304.dmadfoStepArithOps`, `Papers.arxiv_2606_20304.dmadfoStepStorage`
+    `dmadfoStep_rawDiag_isUniqueMin`, `dmadfoStep_selected_sorted`
+    (with operational `OpProg` cost in `AlgorithmComplexity.lean`).
 -/
 
-@[expose] public section
+public section
 
 open scoped InnerProductSpace Matrix
 
@@ -162,7 +160,7 @@ theorem generalUpdateMat_cubic_eq [DecidableEq ι] {rho mu : ℝ} (hrho : 0 ≤ 
 
 /-- Candidate raw diagonal vector update `p_{k+1}^{\mathrm{alg}}` dispatching across the
 quadratic, cubic, and general conjugacy rules. -/
-noncomputable def rawAlgDiagVec (prm : PenaltyParams) (pCurr tau : EuclideanSpace ℝ ι) :
+@[expose] noncomputable def rawAlgDiagVec (prm : PenaltyParams) (pCurr tau : EuclideanSpace ℝ ι) :
     ConjugacyRule → EuclideanSpace ℝ ι
   | .quad => quadUpdateVec prm.rho prm.mu pCurr tau
   | .cubic => cubicUpdateVec prm.rho prm.mu pCurr tau
@@ -176,6 +174,7 @@ theorem rawAlgDiagVec_def (prm : PenaltyParams) (pCurr tau : EuclideanSpace ℝ 
       | .quad => quadUpdateVec prm.rho prm.mu pCurr tau
       | .cubic => cubicUpdateVec prm.rho prm.mu pCurr tau
       | .general _ _ => generalUpdateVec prm pCurr tau := by
+  cases prm
   cases rule <;> rfl
 
 /-- Evaluates `rawAlgDiagVec` on `ConjugacyRule.quad`. -/
@@ -199,7 +198,7 @@ theorem rawAlgDiagVec_general (prm : PenaltyParams) (pCurr tau : EuclideanSpace 
 
 /-- Candidate raw diagonal matrix update `P_{k+1}^{\mathrm{alg}}` dispatching across the
 quadratic, cubic, and general conjugacy rules. -/
-noncomputable def rawAlgDiagMat [DecidableEq ι] (prm : PenaltyParams)
+@[expose] noncomputable def rawAlgDiagMat [DecidableEq ι] (prm : PenaltyParams)
     (pCurr tau : EuclideanSpace ℝ ι) : ConjugacyRule → Matrix ι ι ℝ
   | .quad => quadUpdateMat prm.rho prm.mu pCurr tau
   | .cubic => cubicUpdateMat prm.rho prm.mu pCurr tau
@@ -213,6 +212,7 @@ theorem rawAlgDiagMat_def [DecidableEq ι] (prm : PenaltyParams)
       | .quad => quadUpdateMat prm.rho prm.mu pCurr tau
       | .cubic => cubicUpdateMat prm.rho prm.mu pCurr tau
       | .general _ _ => generalUpdateMat prm pCurr tau := by
+  cases prm
   cases rule <;> rfl
 
 /-- Evaluates `rawAlgDiagMat` on `ConjugacyRule.quad`. -/
@@ -251,7 +251,7 @@ theorem rawAlgDiagMat_eq_diagonal [DecidableEq ι] (prm : PenaltyParams)
 theorem isDiag_rawAlgDiagMat [DecidableEq ι] (prm : PenaltyParams)
     (pCurr tau : EuclideanSpace ℝ ι) (rule : ConjugacyRule) :
     (rawAlgDiagMat prm pCurr tau rule).IsDiag := by
-  rw [rawAlgDiagMat_eq_diagonal]
+  rw [rawAlgDiagMat_eq_diagonal prm pCurr tau rule]
   exact Matrix.isDiag_diagonal _
 
 /-- When `rule.toPenaltyParams rho mu` is admissible, `rawAlgDiagVec` agrees with
@@ -312,7 +312,7 @@ variable {ι : Type*}
 
 /-- Coordinatewise inverse-square-root vector `(Real.sqrt (pVec i))⁻¹` on
 `EuclideanSpace ℝ ι`. -/
-noncomputable def diagInvSqrtVec (pVec : EuclideanSpace ℝ ι) : EuclideanSpace ℝ ι :=
+@[expose] noncomputable def diagInvSqrtVec (pVec : EuclideanSpace ℝ ι) : EuclideanSpace ℝ ι :=
   WithLp.toLp 2 fun i ↦ (Real.sqrt (pVec i))⁻¹
 
 /-- Definitional unfolding of `diagInvSqrtVec`. -/
@@ -330,7 +330,7 @@ variable [DecidableEq ι]
 
 /-- Diagonal inverse-square-root scaling matrix
 `D_k = \mathrm{diag}(1 / \sqrt{p_{1_k}}, \dots, 1 / \sqrt{p_{n_k}})`. -/
-noncomputable def diagInvSqrtMat (pVec : EuclideanSpace ℝ ι) : Matrix ι ι ℝ :=
+@[expose] noncomputable def diagInvSqrtMat (pVec : EuclideanSpace ℝ ι) : Matrix ι ι ℝ :=
   Matrix.diagonal (fun i ↦ (Real.sqrt (pVec i))⁻¹)
 
 /-- Definitional unfolding of `diagInvSqrtMat`. -/
@@ -460,7 +460,7 @@ variable {ι : Type*} [Fintype ι] [DecidableEq ι]
 
 /-- Standard `MAES` affine mutation point
 `x_k^{(r)} = x_k^{\mathrm{rec}} + \sigma_k A_k z_k^{(r)}`. -/
-noncomputable def standardMaesMutation (xRec : EuclideanSpace ℝ ι) (sigma : ℝ)
+@[expose] noncomputable def standardMaesMutation (xRec : EuclideanSpace ℝ ι) (sigma : ℝ)
     (A : Matrix ι ι ℝ) (z : EuclideanSpace ℝ ι) : EuclideanSpace ℝ ι :=
   xRec + sigma • A.toEuclideanLin z
 
@@ -471,7 +471,7 @@ theorem standardMaesMutation_def (xRec : EuclideanSpace ℝ ι) (sigma : ℝ)
   rfl
 
 /-- Diagonal conjugacy-scaled mutation direction `y_k^{(r)} = D_k z_k^{(r)}`. -/
-noncomputable def diagMutationDir (pVec z : EuclideanSpace ℝ ι) : EuclideanSpace ℝ ι :=
+@[expose] noncomputable def diagMutationDir (pVec z : EuclideanSpace ℝ ι) : EuclideanSpace ℝ ι :=
   (diagInvSqrtMat pVec).toEuclideanLin z
 
 /-- Definitional unfolding of `diagMutationDir`. -/
@@ -488,7 +488,7 @@ theorem diagMutationDir_apply (pVec z : EuclideanSpace ℝ ι) (i : ι) :
   rw [diagInvSqrtMat_def, Matrix.mulVec_diagonal]
 
 /-- Diagonal `MAES` offspring `x_k^{(r)} = x_k^{\mathrm{rec}} + \sigma_k y_k^{(r)}`. -/
-noncomputable def diagOffspring (xRec : EuclideanSpace ℝ ι) (sigma : ℝ)
+@[expose] noncomputable def diagOffspring (xRec : EuclideanSpace ℝ ι) (sigma : ℝ)
     (pVec z : EuclideanSpace ℝ ι) : EuclideanSpace ℝ ι :=
   xRec + sigma • diagMutationDir pVec z
 
@@ -576,7 +576,7 @@ variable {ι : Type*}
 
 /-- Permutation of `Fin lam` sorting candidate offspring `x : Fin lam → EuclideanSpace ℝ ι` in
 monotone nondecreasing order of `fNoisy`. -/
-noncomputable def selectSortPerm {lam : ℕ} (fNoisy : EuclideanSpace ℝ ι → ℝ)
+@[expose] noncomputable def selectSortPerm {lam : ℕ} (fNoisy : EuclideanSpace ℝ ι → ℝ)
     (x : Fin lam → EuclideanSpace ℝ ι) : Equiv.Perm (Fin lam) :=
   Tuple.sort (fun r ↦ fNoisy (x r))
 
@@ -602,7 +602,7 @@ theorem fNoisy_selected_le_unselected {lam mSel : ℕ} (fNoisy : EuclideanSpace 
   monotone_fNoisy_selectSortPerm fNoisy x (Fin.le_def.mpr (hr.trans_le hs).le)
 
 /-- Extracts the first `mSel` candidates under ranking permutation `perm : Equiv.Perm (Fin lam)`. -/
-def selectedCandidates {mSel lam : ℕ} {α : Type*} (hmSel : mSel ≤ lam)
+@[expose] def selectedCandidates {mSel lam : ℕ} {α : Type*} (hmSel : mSel ≤ lam)
     (perm : Equiv.Perm (Fin lam)) (x : Fin lam → α) (r : Fin mSel) : α :=
   x (perm (Fin.castLE hmSel r))
 
@@ -614,7 +614,7 @@ theorem selectedCandidates_def {mSel lam : ℕ} {α : Type*} (hmSel : mSel ≤ l
 
 /-- Weighted recombination point `x_{k+1}^{\mathrm{rec}} = \sum_{r=1}^{\mu_{\mathrm{sel}}}
 w_r x_k^{(r:\lambda)}`. -/
-noncomputable def recombPoint {mSel : ℕ} (weights : Fin mSel → ℝ)
+@[expose] noncomputable def recombPoint {mSel : ℕ} (weights : Fin mSel → ℝ)
     (xSel : Fin mSel → EuclideanSpace ℝ ι) : EuclideanSpace ℝ ι :=
   ∑ r : Fin mSel, weights r • xSel r
 
@@ -635,7 +635,7 @@ theorem recombPoint_apply {mSel : ℕ} (weights : Fin mSel → ℝ)
 
 /-- Normalized recombination displacement direction
 `d_k = \sigma_k^{-1} (x_{k+1}^{\mathrm{rec}} - x_k^{\mathrm{rec}})`. -/
-noncomputable def recombDir (xRecNext xRec : EuclideanSpace ℝ ι) (sigma : ℝ) :
+@[expose] noncomputable def recombDir (xRecNext xRec : EuclideanSpace ℝ ι) (sigma : ℝ) :
     EuclideanSpace ℝ ι :=
   sigma⁻¹ • (xRecNext - xRec)
 
@@ -652,7 +652,7 @@ theorem recombDir_apply (xRecNext xRec : EuclideanSpace ℝ ι) (sigma : ℝ) (i
 
 /-- Recombination distribution direction `z_k^{\mathrm{rec}} = \sum_{r=1}^{\mu_{\mathrm{sel}}}
 w_r z_k^{(r:\lambda)}`. -/
-noncomputable def zRecomb {mSel : ℕ} (weights : Fin mSel → ℝ)
+@[expose] noncomputable def zRecomb {mSel : ℕ} (weights : Fin mSel → ℝ)
     (zSel : Fin mSel → EuclideanSpace ℝ ι) : EuclideanSpace ℝ ι :=
   ∑ r : Fin mSel, weights r • zSel r
 
@@ -709,7 +709,7 @@ theorem recombDir_diagOffspring_eq [Fintype ι] [DecidableEq ι] {mSel : ℕ}
 
 /-- Evolution path update
 `p_{\sigma, k+1} = (1 - c_\sigma) p_{\sigma, k} + c_\sigma z_k^{\mathrm{rec}}`. -/
-noncomputable def pSigmaUpdate (cSigma : ℝ) (pSigma zRec : EuclideanSpace ℝ ι) :
+@[expose] noncomputable def pSigmaUpdate (cSigma : ℝ) (pSigma zRec : EuclideanSpace ℝ ι) :
     EuclideanSpace ℝ ι :=
   (1 - cSigma) • pSigma + cSigma • zRec
 
@@ -730,7 +730,7 @@ section StepSizeUpdate
 
 /-- Expected Euclidean norm `\mathbb{E} \|u\|` of a standard Gaussian vector
 `u \sim \mathcal{N}(0, I)` in `EuclideanSpace ℝ ι`. -/
-noncomputable def expectedStdGaussianNorm (ι : Type*) [Fintype ι] : ℝ :=
+@[expose] noncomputable def expectedStdGaussianNorm (ι : Type*) [Fintype ι] : ℝ :=
   ∫ u : EuclideanSpace ℝ ι, ‖u‖ ∂(ProbabilityTheory.stdGaussian (EuclideanSpace ℝ ι))
 
 /-- Definitional unfolding of `expectedStdGaussianNorm`. -/
@@ -781,7 +781,7 @@ theorem expectedStdGaussianNorm_pos (ι : Type*) [Fintype ι] [Nonempty ι] :
 
 /-- Unsafeguarded cumulative step-size update
 `\sigma_k \exp((c_\sigma / d_\sigma) (\|p_{\sigma, k+1}\| / e_\sigma - 1))`. -/
-noncomputable def sigmaRawUpdate {ι : Type*} [Fintype ι] (sigma cSigma dSigma eSigma : ℝ)
+@[expose] noncomputable def sigmaRawUpdate {ι : Type*} [Fintype ι] (sigma cSigma dSigma eSigma : ℝ)
     (pSigmaNext : EuclideanSpace ℝ ι) : ℝ :=
   sigma * Real.exp ((cSigma / dSigma) * (‖pSigmaNext‖ / eSigma - 1))
 
@@ -834,7 +834,7 @@ theorem sigmaRawUpdate_eq_iff {ι : Type*} [Fintype ι] {sigma cSigma dSigma eSi
 
 /-- Safeguarded global step-size update projecting `sigmaRawUpdate` onto
 `[cfg.sigmaMin, cfg.sigmaMax]`. -/
-noncomputable def sigmaSafeUpdate {ι : Type*} [Fintype ι] {mSel lam : ℕ}
+@[expose] noncomputable def sigmaSafeUpdate {ι : Type*} [Fintype ι] {mSel lam : ℕ}
     (cfg : MaesParams mSel lam) (sigma : ℝ) (pSigmaNext : EuclideanSpace ℝ ι) : ℝ :=
   safeguardEntry cfg.sigmaMin cfg.sigmaMax
     (sigmaRawUpdate sigma cfg.cSigma cfg.dSigma cfg.eSigma pSigmaNext)
@@ -857,7 +857,7 @@ theorem sigmaSafeUpdate_mem_Icc {ι : Type*} [Fintype ι] {mSel lam : ℕ}
 
 end StepSizeUpdate
 
-/-! ### Full Algorithm 1 (`\label{a.DMADFO}`) and linear `O(n)` complexity -/
+/-! ### Full Algorithm 1 and time-varying multi-step trajectories -/
 
 section AlgorithmOne
 
@@ -867,6 +867,7 @@ variable {ι : Type*} [Fintype ι] [DecidableEq ι]
 inverse-square-root mutation scaling, offspring generation, objective-value ranking and selection,
 recombination, normalized direction computation, raw diagonal conjugacy update and safeguarding,
 evolution-path update, and safeguarded step-size adaptation. -/
+@[expose]
 noncomputable def dmadfoStep {mSel lam : ℕ} (cfg : MaesParams mSel lam) (hmSel : mSel ≤ lam)
     (st : MaesState ι) (fNoisy : EuclideanSpace ℝ ι → ℝ)
     (z : Fin lam → EuclideanSpace ℝ ι) : MaesState ι :=
@@ -925,17 +926,62 @@ theorem dmadfoStep_isInvariant {mSel lam : ℕ} {cfg : MaesParams mSel lam} (hmS
   rw [sigmaSafeUpdate_def]
   exact MaesState.isInvariant_mk_of_safeguard hcfg _ _ _ _ _
 
-/-- Iterating `dmadfoStep` `k` times preserves `MaesState.IsInvariant`. -/
+/-- Time-varying multi-step `MAES` (`DMADFO`) trajectory generated by Algorithm 1 when step `t`
+evaluates the noisy oracle `fNoisy t` on independent sample batch `z t`. -/
+@[expose]
+noncomputable def dmadfoTraj {mSel lam : ℕ} (cfg : MaesParams mSel lam) (hmSel : mSel ≤ lam)
+    (st₀ : MaesState ι) (fNoisy : ℕ → EuclideanSpace ℝ ι → ℝ)
+    (z : ℕ → Fin lam → EuclideanSpace ℝ ι) : ℕ → MaesState ι
+  | 0 => st₀
+  | t + 1 => dmadfoStep cfg hmSel (dmadfoTraj cfg hmSel st₀ fNoisy z t) (fNoisy t) (z t)
+
+/-- Base case of `dmadfoTraj` at step `0`. -/
+@[simp, grind =]
+theorem dmadfoTraj_zero {mSel lam : ℕ} (cfg : MaesParams mSel lam) (hmSel : mSel ≤ lam)
+    (st₀ : MaesState ι) (fNoisy : ℕ → EuclideanSpace ℝ ι → ℝ)
+    (z : ℕ → Fin lam → EuclideanSpace ℝ ι) :
+    dmadfoTraj cfg hmSel st₀ fNoisy z 0 = st₀ :=
+  rfl
+
+/-- Recursive step equation of `dmadfoTraj` at step `t + 1`. -/
+@[simp, grind =]
+theorem dmadfoTraj_succ {mSel lam : ℕ} (cfg : MaesParams mSel lam) (hmSel : mSel ≤ lam)
+    (st₀ : MaesState ι) (fNoisy : ℕ → EuclideanSpace ℝ ι → ℝ)
+    (z : ℕ → Fin lam → EuclideanSpace ℝ ι) (t : ℕ) :
+    dmadfoTraj cfg hmSel st₀ fNoisy z (t + 1) =
+      dmadfoStep cfg hmSel (dmadfoTraj cfg hmSel st₀ fNoisy z t) (fNoisy t) (z t) :=
+  rfl
+
+/-- Every state along `dmadfoTraj` preserves `MaesState.IsInvariant cfg` for arbitrary
+time-varying noisy oracle evaluations `fNoisy : ℕ → _ → ℝ` and sample batches `z : ℕ → _`. -/
+theorem dmadfoTraj_isInvariant {mSel lam : ℕ} {cfg : MaesParams mSel lam} (hmSel : mSel ≤ lam)
+    {st₀ : MaesState ι} (hcfg : cfg.IsAdmissible) (hst₀ : st₀.IsInvariant cfg)
+    (fNoisy : ℕ → EuclideanSpace ℝ ι → ℝ) (z : ℕ → Fin lam → EuclideanSpace ℝ ι) (t : ℕ) :
+    (dmadfoTraj cfg hmSel st₀ fNoisy z t).IsInvariant cfg := by
+  induction t with
+  | zero => exact hst₀
+  | succ t ih => exact dmadfoStep_isInvariant hmSel hcfg ih (fNoisy t) (z t)
+
+/-- Constant-oracle, constant-batch specialization of `dmadfoTraj` agrees with `Function.iterate`
+of `dmadfoStep`. -/
+theorem dmadfoTraj_const_eq_iterate {mSel lam : ℕ} (cfg : MaesParams mSel lam)
+    (hmSel : mSel ≤ lam) (st₀ : MaesState ι) (fNoisy : EuclideanSpace ℝ ι → ℝ)
+    (z : Fin lam → EuclideanSpace ℝ ι) (k : ℕ) :
+    dmadfoTraj cfg hmSel st₀ (fun _ ↦ fNoisy) (fun _ ↦ z) k =
+      (fun s ↦ dmadfoStep cfg hmSel s fNoisy z)^[k] st₀ := by
+  induction k with
+  | zero => rfl
+  | succ k ih => rw [dmadfoTraj_succ cfg hmSel, ih, Function.iterate_succ_apply']
+
+/-- Iterating `dmadfoStep` `k` times with a fixed oracle and sample batch preserves
+`MaesState.IsInvariant` (special case of `dmadfoTraj_isInvariant`). -/
 theorem dmadfoStep_iter_isInvariant {mSel lam : ℕ} {cfg : MaesParams mSel lam}
     (hmSel : mSel ≤ lam) {st : MaesState ι} (hcfg : cfg.IsAdmissible)
     (hst : st.IsInvariant cfg) (fNoisy : EuclideanSpace ℝ ι → ℝ)
     (z : Fin lam → EuclideanSpace ℝ ι) (k : ℕ) :
     ((fun s ↦ dmadfoStep cfg hmSel s fNoisy z)^[k] st).IsInvariant cfg := by
-  induction k generalizing st with
-  | zero => simpa using hst
-  | succ k ih =>
-    rw [Function.iterate_succ_apply']
-    exact dmadfoStep_isInvariant hmSel hcfg (ih hst) fNoisy z
+  rw [← dmadfoTraj_const_eq_iterate]
+  exact dmadfoTraj_isInvariant hmSel hcfg hst _ _ k
 
 /-- Under admissible `cfg` and invariant `st`, the generated displacement direction `d_k` stored
 in `(dmadfoStep cfg hmSel st fNoisy z).dPrev` equals `D_k z_k^{\mathrm{rec}}`. -/
@@ -962,6 +1008,22 @@ theorem dmadfoStep_dPrev_eq_diagMutationDir {mSel lam : ℕ} {cfg : MaesParams m
   rw [hsel]
   exact recombDir_diagOffspring_eq hcfg.sum_weights_eq_one st.xRec
     (hst.sigma_ne_zero hcfg) st.pVec _
+
+/-- Along `dmadfoTraj`, the displacement direction generated at step `t` equals
+`D_t z_t^{\mathrm{rec}}`. -/
+theorem dmadfoTraj_dPrev_eq_diagMutationDir {mSel lam : ℕ} {cfg : MaesParams mSel lam}
+    (hmSel : mSel ≤ lam) {st₀ : MaesState ι} (hcfg : cfg.IsAdmissible) (hst₀ : st₀.IsInvariant cfg)
+    (fNoisy : ℕ → EuclideanSpace ℝ ι → ℝ) (z : ℕ → Fin lam → EuclideanSpace ℝ ι) (t : ℕ) :
+    let st := dmadfoTraj cfg hmSel st₀ fNoisy z t
+    (dmadfoTraj cfg hmSel st₀ fNoisy z (t + 1)).dPrev =
+      diagMutationDir st.pVec
+        (zRecomb cfg.weights
+          (selectedCandidates hmSel
+            (selectSortPerm (fNoisy t)
+              (fun r ↦ diagOffspring st.xRec st.sigma st.pVec (z t r)))
+            (z t))) :=
+  dmadfoStep_dPrev_eq_diagMutationDir hmSel hcfg
+    (dmadfoTraj_isInvariant hmSel hcfg hst₀ fNoisy z t) (fNoisy t) (z t)
 
 /-- Under admissible `cfg` and invariant `st`, the pre-safeguard matrix computed at step `k`
 via `rawAlgDiagMat` is the unique diagonal global minimizer of `matrixPenaltyObj`. -/
@@ -994,6 +1056,37 @@ theorem dmadfoStep_rawDiag_isUniqueMin {mSel lam : ℕ} {cfg : MaesParams mSel l
     simpa only [PAlg, MaesParams.penaltyParams_def] using
       eq_rawAlgDiagMat_of_isDiag_isMinOn hprm hp hQ_diag hQ_min'
 
+/-- At every step `t` along `dmadfoTraj`, the pre-safeguard matrix computed via `rawAlgDiagMat`
+is the unique diagonal global minimizer of `matrixPenaltyObj`. -/
+theorem dmadfoTraj_rawDiag_isUniqueMin {mSel lam : ℕ} {cfg : MaesParams mSel lam}
+    (hmSel : mSel ≤ lam) {st₀ : MaesState ι} (hcfg : cfg.IsAdmissible) (hst₀ : st₀.IsInvariant cfg)
+    (fNoisy : ℕ → EuclideanSpace ℝ ι → ℝ) (z : ℕ → Fin lam → EuclideanSpace ℝ ι) (t : ℕ) :
+    let st := dmadfoTraj cfg hmSel st₀ fNoisy z t
+    let stNext := dmadfoTraj cfg hmSel st₀ fNoisy z (t + 1)
+    let PAlg :=
+      rawAlgDiagMat cfg.penaltyParams st.pVec (hadamardProd st.dPrev stNext.dPrev) cfg.rule
+    PAlg.IsDiag ∧
+      IsMinOn (matrixPenaltyObj cfg.penaltyParams st.pVec st.dPrev stNext.dPrev)
+        {Q : Matrix ι ι ℝ | Q.IsDiag} PAlg ∧
+      (∀ Q : Matrix ι ι ℝ, Q.IsDiag →
+        IsMinOn (matrixPenaltyObj cfg.penaltyParams st.pVec st.dPrev stNext.dPrev)
+          {R : Matrix ι ι ℝ | R.IsDiag} Q →
+        Q = PAlg) :=
+  dmadfoStep_rawDiag_isUniqueMin hmSel hcfg
+    (dmadfoTraj_isInvariant hmSel hcfg hst₀ fNoisy z t) (fNoisy t) (z t)
+
+/-- At every step `t` along `dmadfoTraj`, pushing forward the standard Gaussian by the step-`t`
+diagonal offspring map yields `multivariateGaussian st.xRec ((st.sigma ^ 2) • diag(st.pVec)⁻¹)`. -/
+theorem dmadfoTraj_offspring_law {mSel lam : ℕ} {cfg : MaesParams mSel lam}
+    (hmSel : mSel ≤ lam) {st₀ : MaesState ι} (hcfg : cfg.IsAdmissible) (hst₀ : st₀.IsInvariant cfg)
+    (fNoisy : ℕ → EuclideanSpace ℝ ι → ℝ) (z : ℕ → Fin lam → EuclideanSpace ℝ ι) (t : ℕ) :
+    let st := dmadfoTraj cfg hmSel st₀ fNoisy z t
+    (ProbabilityTheory.stdGaussian (EuclideanSpace ℝ ι)).map
+        (diagOffspring st.xRec st.sigma st.pVec) =
+      ProbabilityTheory.multivariateGaussian st.xRec
+        ((st.sigma ^ 2) • (Matrix.diagonal (fun i ↦ st.pVec i))⁻¹) :=
+  law_diagOffspring _ _ ((dmadfoTraj_isInvariant hmSel hcfg hst₀ fNoisy z t).pVec_pos hcfg)
+
 /-- Under rank-based selection via `selectSortPerm`, the selected offspring have monotone
 nondecreasing `fNoisy` values and every selected offspring has `fNoisy` value `≤` every unselected
 offspring. -/
@@ -1014,87 +1107,6 @@ theorem dmadfoStep_selected_sorted {mSel lam : ℕ} (hmSel : mSel ≤ lam)
 
 end AlgorithmOne
 
-section LinearCost
-
-/-- Arithmetic operation count for one `dmadfoStep` iteration in dimension `n` with `lam`
-offspring, `mSel` selected candidates, and `k` scalar bisection steps: `2n` for `D_k`, `3*lam*n`
-for generating `y_k^{(r)}` and `x_k^{(r)}`, `lam^2` comparisons for ranking, `4*mSel*n` for
-recombining `x_{k+1}^{\mathrm{rec}}` and `z_k^{\mathrm{rec}}`, `2n + 1` for `d_k`,
-`generalUpdateArithOps n k` (`10n + 4k + 8`) for the diagonal conjugacy update, `2n` for
-safeguarding `p_{k+1}`, `3n + 1` for `p_{\sigma,k+1}`, and `2n + 9` for `‖p_{\sigma,k+1}‖` and
-safeguarded `\sigma_{k+1}`. -/
-def dmadfoStepArithOps (lam mSel n k : ℕ) : ℕ :=
-  (3 * lam + 4 * mSel + 11) * n + generalUpdateArithOps n k + lam ^ 2 + 11
-
-/-- Definitional unfolding of `dmadfoStepArithOps`. -/
-theorem dmadfoStepArithOps_def (lam mSel n k : ℕ) :
-    dmadfoStepArithOps lam mSel n k =
-      (3 * lam + 4 * mSel + 11) * n + generalUpdateArithOps n k + lam ^ 2 + 11 :=
-  rfl
-
-/-- Exact affine-in-`n` formula for `(dmadfoStepArithOps lam mSel n k : ℝ)`. -/
-theorem dmadfoStepArithOps_eq_affine (lam mSel n k : ℕ) :
-    (dmadfoStepArithOps lam mSel n k : ℝ) =
-      (3 * (lam : ℝ) + 4 * (mSel : ℝ) + 21) * (n : ℝ) +
-        (4 * (k : ℝ) + (lam : ℝ) ^ 2 + 19) := by
-  rw [dmadfoStepArithOps_def]
-  push_cast
-  rw [generalUpdateArithOps_eq_affine]
-  ring
-
-/-- Linear `O(n)` arithmetic complexity of `dmadfoStepArithOps lam mSel n k` for fixed
-`(lam, mSel, k)`. -/
-theorem dmadfoStepArithOps_isBigO (lam mSel k : ℕ) :
-    (fun n : ℕ ↦ (dmadfoStepArithOps lam mSel n k : ℝ)) =O[Filter.atTop]
-      (fun n : ℕ ↦ (n : ℝ)) := by
-  rw [Asymptotics.isBigO_iff]
-  refine ⟨3 * (lam : ℝ) + 4 * (mSel : ℝ) + 21 + (4 * (k : ℝ) + (lam : ℝ) ^ 2 + 19),
-    Filter.eventually_atTop.mpr ⟨1, fun n hn ↦ ?_⟩⟩
-  have hn1 : (1 : ℝ) ≤ (n : ℝ) := by exact_mod_cast hn
-  have hconst_nn : (0 : ℝ) ≤ 4 * (k : ℝ) + (lam : ℝ) ^ 2 + 19 := by positivity
-  rw [dmadfoStepArithOps_eq_affine, Real.norm_of_nonneg (by positivity),
-    Real.norm_of_nonneg (by positivity)]
-  nlinarith
-
-/-- Scalar-entry storage count for one `dmadfoStep` iteration in dimension `n` with `lam`
-offspring and `mSel` selected candidates: `generalUpdateStorage n` (`6n + 8`) plus `6n` for
-`(x_k^{\mathrm{rec}}, x_{k+1}^{\mathrm{rec}}, D_k, z_k^{\mathrm{rec}}, p_{\sigma,k},
-p_{\sigma,k+1})`, `2 * lam * n` for `(z_k^{(r)}, x_k^{(r)})`, and `lam + mSel + 8` scalar
-values/weights/hyperparameters. -/
-def dmadfoStepStorage (lam mSel n : ℕ) : ℕ :=
-  generalUpdateStorage n + (2 * lam + 6) * n + lam + mSel + 8
-
-/-- Definitional unfolding of `dmadfoStepStorage`. -/
-theorem dmadfoStepStorage_def (lam mSel n : ℕ) :
-    dmadfoStepStorage lam mSel n =
-      generalUpdateStorage n + (2 * lam + 6) * n + lam + mSel + 8 :=
-  rfl
-
-/-- Exact affine-in-`n` formula for `(dmadfoStepStorage lam mSel n : ℝ)`. -/
-theorem dmadfoStepStorage_eq_affine (lam mSel n : ℕ) :
-    (dmadfoStepStorage lam mSel n : ℝ) =
-      (2 * (lam : ℝ) + 12) * (n : ℝ) + ((lam : ℝ) + (mSel : ℝ) + 16) := by
-  rw [dmadfoStepStorage_def]
-  push_cast
-  rw [generalUpdateStorage_eq_affine]
-  ring
-
-/-- Linear `O(n)` storage complexity of `dmadfoStepStorage lam mSel n` for fixed
-`(lam, mSel)`. -/
-theorem dmadfoStepStorage_isBigO (lam mSel : ℕ) :
-    (fun n : ℕ ↦ (dmadfoStepStorage lam mSel n : ℝ)) =O[Filter.atTop]
-      (fun n : ℕ ↦ (n : ℝ)) := by
-  rw [Asymptotics.isBigO_iff]
-  refine ⟨2 * (lam : ℝ) + 12 + ((lam : ℝ) + (mSel : ℝ) + 16),
-    Filter.eventually_atTop.mpr ⟨1, fun n hn ↦ ?_⟩⟩
-  have hn1 : (1 : ℝ) ≤ (n : ℝ) := by exact_mod_cast hn
-  have hconst_nn : (0 : ℝ) ≤ (lam : ℝ) + (mSel : ℝ) + 16 := by positivity
-  rw [dmadfoStepStorage_eq_affine, Real.norm_of_nonneg (by positivity),
-    Real.norm_of_nonneg (by positivity)]
-  nlinarith
-
-end LinearCost
-
 /-! ### Concrete non-degenerate `Fin 2` witnesses -/
 
 section Witnesses
@@ -1110,7 +1122,7 @@ theorem finTwo_maesStateWitness_dmadfoStep_isInvariant
 
 /-- Concrete `Fin 2` `MAES` state for `dmadfoStep` evaluation: `xRec = 0`, `sigma = 2`,
 `pVec = ![1, 4]`, `dPrev = ![1, 1]`, and `pSigma = 0`. -/
-noncomputable def finTwoMaesStepState : MaesState (Fin 2) where
+@[expose] noncomputable def finTwoMaesStepState : MaesState (Fin 2) where
   xRec := 0
   sigma := 2
   pVec := WithLp.toLp 2 ![1, 4]
@@ -1302,6 +1314,52 @@ theorem finTwo_dmadfoStep_concrete_witness :
   exact ⟨hst_inv, hfx0, hfx1, hfx2, hfx3, by linarith, by linarith, by linarith,
     hxRecNext, hdCurr, hpSigmaNext, hsigmaNext_lt, hd_dir, hPAlg_diag, hPAlg_min, hPAlg_uniq,
     hstNext_inv⟩
+
+/-- Concrete non-degenerate `Fin 2` witness exercising two steps of the time-varying trajectory
+`dmadfoTraj` with genuinely distinct noisy objectives (`fNoisy 0 ≠ fNoisy 1`) and distinct sample
+batches (`z 0 ≠ z 1`): verifies step-wise invariance, displacement identity, and unique diagonal
+optimality at `t = 0, 1, 2`. -/
+theorem finTwo_dmadfoTraj_witness :
+    let cfg := finTwoMaesParamsWitness
+    let st₀ := finTwoMaesStepState
+    let f0 : EuclideanSpace ℝ (Fin 2) → ℝ := fun x ↦ ‖x‖ ^ 2
+    let f1 : EuclideanSpace ℝ (Fin 2) → ℝ := fun x ↦ ‖x‖ ^ 2 + 1
+    let fNoisy : ℕ → EuclideanSpace ℝ (Fin 2) → ℝ := fun t ↦ if t = 0 then f0 else f1
+    let z0 : Fin 4 → EuclideanSpace ℝ (Fin 2) :=
+      ![WithLp.toLp 2 ![3, 0], WithLp.toLp 2 ![1, 0],
+        WithLp.toLp 2 ![0, 4], WithLp.toLp 2 ![2, 2]]
+    let z1 : Fin 4 → EuclideanSpace ℝ (Fin 2) :=
+      ![WithLp.toLp 2 ![1, 0], WithLp.toLp 2 ![0, 1],
+        WithLp.toLp 2 ![2, 1], WithLp.toLp 2 ![1, 2]]
+    let z : ℕ → Fin 4 → EuclideanSpace ℝ (Fin 2) := fun t ↦ if t = 0 then z0 else z1
+    let traj := dmadfoTraj cfg (by decide) st₀ fNoisy z
+    fNoisy 0 ≠ fNoisy 1 ∧
+      z 0 ≠ z 1 ∧
+      (∀ t ≤ 2, (traj t).IsInvariant cfg) ∧
+      (traj 1).xRec = WithLp.toLp 2 ![4 / 3, 4 / 3] ∧
+      (traj 2).dPrev = diagMutationDir (traj 1).pVec
+        (zRecomb cfg.weights (selectedCandidates (by decide)
+          (selectSortPerm (fNoisy 1)
+            (fun r ↦ diagOffspring (traj 1).xRec (traj 1).sigma (traj 1).pVec (z 1 r)))
+          (z 1))) := by
+  intro cfg st₀ f0 f1 fNoisy z0 z1 z traj
+  have hfn : fNoisy 0 ≠ fNoisy 1 := by
+    intro h
+    have h0 : fNoisy 0 0 = fNoisy 1 0 := congrFun h 0
+    simp [fNoisy, f0, f1] at h0
+  have hz : z 0 ≠ z 1 := by
+    intro h
+    have h0 : (z 0 0) 0 = (z 1 0) 0 := congrArg (fun fn ↦ fn 0 0) h
+    norm_num [z, z0, z1] at h0
+  have hinv : ∀ t ≤ 2, (traj t).IsInvariant cfg := fun t _ ↦
+    dmadfoTraj_isInvariant (by decide) finTwoMaesParamsWitness_isAdmissible
+      finTwoMaesStepState_isInvariant fNoisy z t
+  have hx1 : (traj 1).xRec = WithLp.toLp 2 ![4 / 3, 4 / 3] := by
+    simpa [traj, dmadfoTraj, fNoisy, f0, z, z0] using
+      finTwo_dmadfoStep_concrete_witness.2.2.2.2.2.2.2.2.1
+  have hd2 := dmadfoTraj_dPrev_eq_diagMutationDir (by decide)
+    finTwoMaesParamsWitness_isAdmissible finTwoMaesStepState_isInvariant fNoisy z 1
+  exact ⟨hfn, hz, hinv, hx1, hd2⟩
 
 end Witnesses
 

@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Feng Dai and Andriy Prymak,
    "Sampling discretization of the uniform norm for hyperbolic-cross trigonometric polynomials",
-   arXiv:2610.07679v2 (Uniform_discretization_version2.tex), https://arxiv.org/abs/2610.07679v2.
+   arXiv:2610.07679v1 (Uniform_discretization_version2.tex), https://arxiv.org/abs/2610.07679v1.
    Original paper copyright (c) 2026 Feng Dai and Andriy Prymak, licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (Section 5 of
    CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications:

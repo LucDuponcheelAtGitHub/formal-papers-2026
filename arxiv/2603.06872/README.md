@@ -1,5 +1,7 @@
 # Kernel Methods for Transport Equations and Koopman Eigenfunctions (`arXiv:2603.06872v1`)
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of the mathematical theory, concrete analytical benchmarks, and statement
 refinements of Boumediene Hamzi, Houman Owhadi, and Umesh Vaidya, *"Kernel Methods for Some
 Transport Equations with Application to Learning Kernels for the Approximation of Koopman

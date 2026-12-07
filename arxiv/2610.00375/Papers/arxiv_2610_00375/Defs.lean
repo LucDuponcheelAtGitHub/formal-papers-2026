@@ -25,7 +25,7 @@ import Mathlib.Topology.Compactness.Compact
 # Geometric Discrepancy Carriers, Halfplane Bodies, Slab Intersections, and Gradient Energy
 
 This module establishes the shared geometric and analytic definitions for the formalization of
-Gleb Smirnov, *Optimal discrepancy for triangles* (`arXiv:2610.00375`, `arXiv:2610.00375v1`),
+Gleb Smirnov, *Optimal discrepancy for triangles* (`arXiv:2610.00375`, `arXiv:2610.00375v2`),
 proved under standard Lean axioms:
 
 1. **Planar halfplanes and triangles** (`IsHalfplane`, `IsTriangle`): open and closed affine
@@ -61,7 +61,7 @@ proved under standard Lean axioms:
 ## Source correspondence
 
 Corresponds to the standing definitions in `main.tex`
-(`arXiv:2610.00375v1`):
+(`arXiv:2610.00375v2`):
 * §1 (`main.tex:110-131`): colorings `χ ∈ {-1, 1}ⁿ` (`Discrepancy.IsSignVector`), `χ(F)`,
   planar triangles `IsTriangle`, halfplane traces `ℋ(X)` (`halfplaneTraces`), prefixes `X_k`
   (`prefixPointSet`).

@@ -41,20 +41,21 @@ for the momentum-free ABNK sequence (`abnkSeq`).
 ## Source correspondence
 
 - `ex_article.tex` (`arXiv:2603.26381v1`):
-  - `\label{le:estimate1}`: `NonlinearKaczmarz.abnkamIdealStep_norm_sq_sub_le`,
+  - `Lemma 3.8` (`ex_article.tex:535–548`): `NonlinearKaczmarz.abnkamIdealStep_norm_sq_sub_le`,
     `NonlinearKaczmarz.abnkamIdealStep_norm_sq_sub_le_sin`.
-  - `\label{le:case2}`: `NonlinearKaczmarz.abnkStep_norm_sq_sub_le_full`,
+  - `Lemma 3.11` (`ex_article.tex:819–835`): `NonlinearKaczmarz.abnkStep_norm_sq_sub_le_full`,
     `NonlinearKaczmarz.abnkStep_norm_sq_sub_le_blockKer`,
     `NonlinearKaczmarz.abnkSeq_converges`,
     `NonlinearKaczmarz.abnkSeq_converges_of_blockKer`.
 
 ## Formalization notes
 
-- `\label{le:estimate1}` omits the sign hypothesis `0 ≤ β_k` used when bounding `I_2 + I_{3,1}`;
-  `abnkamIdealStep_norm_sq_sub_le` includes `0 ≤ abnkamBeta F θ x_prev x`.
-- `\label{le:case2}` applies the factor `1 / (1 + η^2)` from `\label{le:cy}` together with
-  `κ(F'_{J_k}(x_k))` under `ker(F'(x_*)) ⊆ ker(F'(x))`. Full-Jacobian versions assume
-  `ker(F'(x_*)) = ker(F'(x))` with block-scale factor `fullBlockScale m θ η`, while
+- `Lemma 3.8` (`ex_article.tex:535–548`) omits the sign hypothesis `0 ≤ β_k` used when bounding
+  `I_2 + I_{3,1}` (`ex_article.tex:608–610`); `abnkamIdealStep_norm_sq_sub_le` includes
+  `0 ≤ abnkamBeta F θ x_prev x`.
+- `Lemma 3.11` (`ex_article.tex:819–835`) applies the factor `1 / (1 + η^2)` from `Lemma 3.1`
+  together with `κ(F'_{J_k}(x_k))` under `ker(F'(x_*)) ⊆ ker(F'(x))`. Full-Jacobian versions
+  assume `ker(F'(x_*)) = ker(F'(x))` with block-scale factor `fullBlockScale m θ η`, while
   block-kernel versions assume `x_k - x_* ∈ (ker F'_{J_k}(x_k))ᗮ` with `(1 + η)^2`.
 -/
 

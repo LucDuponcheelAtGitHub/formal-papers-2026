@@ -1,5 +1,7 @@
 # A Canonical Characterization of Normal Functions
 
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of Peter V. Dovbush and Steven G. Krantz, *A Canonical Characterization of Normal Functions* (`arXiv:2601.20603v2`), proving every sound definition, proposition, lemma, theorem (including both the global and local versions of Alexander's Theorem 3.1), and corollary in Sections 1–4 alongside a formal disproof of the converse of Theorem 3.3(a) for all dimensions $n \ge 2$ (`Papers.arxiv_2601_20603.exists_not_isNormalOnUnitBall_forall_sphere_isNormalMeromorphic`) and sharp repaired characterizations.
 
 ## Source & Attribution
@@ -17,18 +19,12 @@ Lean 4 formalization of Peter V. Dovbush and Steven G. Krantz, *A Canonical Char
 - **Formalized source**: `separate-normality.tex` (`arXiv:2601.20603v2`, Sections 1–4).
 - **Namespace**: All declarations live inside `namespace Papers.arxiv_2601_20603` and are exported from `Papers/arxiv_2601_20603.lean`.
 
-## Refuted Key Results
-
-- **Theorem 3.3(a) converse** (, `separate-normality.tex:376–384, 386–401`, `arXiv:2601.20603v2`): Disproved for every integer $n \ge 2$ under all standing and local hypotheses via the holomorphic function $f(z) = z_1 / (1 - z_0)$ on $\mathbb{B}^n$ (`Papers.arxiv_2601_20603.radialNormalCounterexample`), proved in `Papers.arxiv_2601_20603.exists_not_isNormalOnUnitBall_forall_sphere_isNormalMeromorphic`, `Papers.arxiv_2601_20603.not_isNormalOnUnitBall_radialNormalCounterexample`, and `Papers.arxiv_2601_20603.not_isNormalOnDomain_radialNormalCounterexample` (with standing-hypothesis witnesses `Papers.arxiv_2601_20603.differentiableOn_radialNormalCounterexample` and `Papers.arxiv_2601_20603.isNormalOnUnitBall_proj_zero_fin_two`, all under standard Lean axioms).
-
-All remaining results in the paper (including both the global and local assertions of Theorem 3.1, Theorem 3.3(b), Corollary 3.5 which relies on the local version of Theorem 3.1, and Theorem 4.3 which relies on Theorems 1.3 and 2.1) are independent of the refuted converse of Theorem 3.3(a) and are proved in full.
-
 ## Formalization Notes
 
 ### Converse of Theorem 3.3(a) in Dimension $n \ge 2$
 
-- **Source location**: `separate-normality.tex:380` and `separate-normality.tex:386–401` (`arXiv:2601.20603v2`, Section 3, Theorem 3.3  part (a)).
-- **Discrepancy**: Part (a) of Theorem 3.3 states that a holomorphic function $f$ on the unit ball $\mathbb{B} \subset \mathbb{C}^n$ is normal if and only if its restriction to every complex line through the origin is normal on $\mathbb{D}$. While the forward implication holds in every dimension and the equivalence holds for $n \le 1$, the converse fails for every $n \ge 2$. In the proof of part (a) (lines 387–401), applying Theorem 3.1 to the one-element family $\mathcal{F} = \{f\}$ conflates Montel normality of the singleton family $\{f\}$—which holds trivially for every holomorphic function—with normality of $f$ in the sense of Definition 2.2, which requires Montel normality of the full automorphism orbit $\{f \circ g \mid g \in \operatorname{Aut}(\mathbb{B})\}$. No downstream result in the paper depends on the converse of Theorem 3.3(a): Corollary 3.5 (Hartogs) relies on the local version of Theorem 3.1 for families, and Theorem 4.3 relies on Theorems 1.3 and 2.1.
+- **Source location**: `separate-normality.tex:376–384, 386–401` (`arXiv:2601.20603v2`, Section 3, Theorem 3.3 part (a)).
+- **Discrepancy**: Part (a) of Theorem 3.3 states that a holomorphic function $f$ on the unit ball $\mathbb{B} \subset \mathbb{C}^n$ is normal if and only if its restriction to every complex line through the origin is normal on $\mathbb{D}$. While the forward implication holds in every dimension and the equivalence holds for $n \le 1$, the converse fails for every $n \ge 2$. In the proof of part (a) (lines 387–401), applying Theorem 3.1 to the one-element family $\mathcal{F} = \{f\}$ conflates Montel normality of the singleton family $\{f\}$—which holds trivially for every holomorphic function—with normality of $f$ in the sense of Definition 2.2, which requires Montel normality of the full automorphism orbit $\{f \circ g \mid g \in \operatorname{Aut}(\mathbb{B})\}$. All remaining results in the paper (including both the global and local assertions of Theorem 3.1, Theorem 3.3(b), Corollary 3.5 which relies on the local version of Theorem 3.1 for families, and Theorem 4.3 which relies on Theorems 1.3 and 2.1) are independent of the converse of Theorem 3.3(a) and are proved in full.
 - **Counterexample**: For every integer $n \ge 2$, define $f : \mathbb{B}^n \to \mathbb{C}$ by
   $$f(z) = \frac{z_1}{1 - z_0}$$
   (with zero-indexed coordinates $z_0, z_1$). Then:
@@ -39,7 +35,8 @@ All remaining results in the paper (including both the global and local assertio
      contradicting the Bergman-metric criterion of Theorem 2.5 (and equivalently Definition 4.2 / Theorem 4.3).
   - **Lean disproof declarations** (`Papers/arxiv_2601_20603/RadialNormalFunctions.lean`, proved under standard Lean axioms):
     - `Papers.arxiv_2601_20603.radialNormalCounterexample`
-    - `Papers.arxiv_2601_20603.differentiableOn_radialNormalCounterexample`
+    - `Papers.arxiv_2601_20603.differentiableOn_radialNormalCounterexample` (standing-hypothesis witness)
+    - `Papers.arxiv_2601_20603.isNormalOnUnitBall_proj_zero_fin_two` (standing-hypothesis witness)
     - `Papers.arxiv_2601_20603.bounded_restrictOriginLine_radialNormalCounterexample`
     - `Papers.arxiv_2601_20603.isNormalMeromorphic_restrictOriginLine_radialNormalCounterexample`
     - `Papers.arxiv_2601_20603.not_isNormalOnUnitBall_radialNormalCounterexample`

@@ -1,5 +1,7 @@
 # Formalization of `arXiv:2602.04733v2`: Comparison of Hyperbolic Metric and Triangular Ratio Metric in a Square
 
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 ## Formalization Notes
 
 All notes below refer to the compiled source `Kushaeva_Nasyrov_25_05_2026arx.tex` (`arXiv:2602.04733v2`). Each discrepancy is accompanied by a compiling counterexample on the genuine mathematical objects in [`ErrataCounterexamples.lean`](Papers/arxiv_2602_04733/ErrataCounterexamples.lean) or [`MaximumPrinciple.lean`](Papers/arxiv_2602_04733/MaximumPrinciple.lean), together with the verified correction used in the formalization under standard Lean axioms.

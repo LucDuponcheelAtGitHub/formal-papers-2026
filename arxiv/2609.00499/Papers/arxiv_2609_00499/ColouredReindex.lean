@@ -12,20 +12,6 @@ module
 
 public import Papers.arxiv_2609_00499.ColouredGraphs
 
-import all Papers.arxiv_2609_00499.ColouredGraphs
-import all Papers.arxiv_2609_00499.OrderedSchreierSims
-import all Papers.arxiv_2609_00499.PSGSProto
-import all Papers.arxiv_2609_00499.PSGSInsert
-import all Papers.arxiv_2609_00499.PSGSSift
-import all Papers.arxiv_2609_00499.PSGS
-import all Papers.arxiv_2609_00499.FPCArithmetic
-import all Papers.arxiv_2609_00499.FPCSifp
-import all Papers.arxiv_2609_00499.FPCSubst
-import all Papers.arxiv_2609_00499.FPC
-import all Papers.arxiv_2609_00499.TupleEncoding
-import all Papers.arxiv_2609_00499.Logics
-import all Papers.arxiv_2609_00499.SchreierSims
-
 /-!
 # `FPC` Parameter-Reindexing Reduction `oPBCG_{k₁, k₂} → oPBCG_{k₁}` (`rem:pcbgkk`)
 
@@ -893,19 +879,47 @@ theorem rem_pcbgkk (k₁ k₂ : ℕ) :
         exact heqv
   exact ⟨hwf₁, haut_eq⟩
 
-private def colourRankAt {k : ℕ} {Δ : List (List VarSort)} {Γ : List VarSort}
+/-- Without `phi_well_formed`, a `pbcgSig k₂`-structure with `k₁ = 1`, `k₂ = 3`, and
+`|Γ_i| = 1 < |A|^{k₁}` (on `A = Fin 3`) can carry `5 > (|A| + 1)^{k₁} = 4` distinct non-empty
+non-permutation slices in `Φ`, which cannot be reindexed into `k₁` numerical parameters without
+dropping slices and altering `Φ`-automorphisms (`rem:pcbgkk`, `appendix.tex:274-281`). -/
+lemma opbcgTwo_nonperm_slices_exceed_k1 :
+    ∃ (Φ_slices : Fin 5 → Fin 3 → Fin 3 → Prop),
+      Function.Injective Φ_slices ∧
+      (∀ (idx : Fin 5) (γ : Equiv.Perm (Fin 3)), ¬ (∀ a b, Φ_slices idx a b ↔ γ a = b)) ∧
+      (Fintype.card (Fin 3) + 1) ^ 1 < 5 := by
+  let Φ_slices : Fin 5 → Fin 3 → Fin 3 → Prop := fun idx a b ↦
+    match idx.val with
+    | 0 => a = 0 ∧ b = 0
+    | 1 => a = 0 ∧ b = 1
+    | 2 => a = 0 ∧ b = 2
+    | 3 => a = 1 ∧ b = 0
+    | _ => a = 1 ∧ b = 1
+  refine ⟨Φ_slices, fun i j hij ↦ ?_, fun idx γ h ↦ ?_, by decide⟩
+  · fin_cases i <;> fin_cases j
+    all_goals first | rfl | {
+      have h00 := congrFun (congrFun hij 0) 0
+      have h01 := congrFun (congrFun hij 0) 1
+      have h02 := congrFun (congrFun hij 0) 2
+      have h10 := congrFun (congrFun hij 1) 0
+      simp [Φ_slices] at h00 h01 h02 h10 }
+  · have h2 := (h 2 (γ 2)).mpr rfl
+    fin_cases idx <;> simp [Φ_slices] at h2
+
+/-- Place `colourRankFormula k` at variable positions `i_μ`, `i_x` in context `Γ`. -/
+def colourRankAt {k : ℕ} {Δ : List (List VarSort)} {Γ : List VarSort}
     (i_μ i_x : Fin Γ.length) (h_μ : Γ[i_μ] = VarSort.numb) (h_x : Γ[i_x] = VarSort.elem) :
     FPOrdFormula (pbcgSig k) Δ Γ :=
   mapVarFormula (fun ⟨j, _⟩ ↦ match j with | 0 => i_μ | 1 => i_x)
     (fun ⟨j, _⟩ ↦ by match j with | 0 => exact h_μ | 1 => exact h_x)
     (colourRankFormula k)
 
-private lemma colourRankAt_isFPC {k : ℕ} {Δ : List (List VarSort)} {Γ : List VarSort}
+lemma colourRankAt_isFPC {k : ℕ} {Δ : List (List VarSort)} {Γ : List VarSort}
     (i_μ i_x : Fin Γ.length) (h_μ : Γ[i_μ] = VarSort.numb) (h_x : Γ[i_x] = VarSort.elem) :
     IsFPC (colourRankAt (k := k) (Δ := Δ) i_μ i_x h_μ h_x) :=
   mapVarFormula_isFPC _ _ (colourRankFormula_isFPC k)
 
-private lemma eval_colourRankAt {k : ℕ} {A : Type u} [Fintype A] [TypedStructure (pbcgSig k) A]
+lemma eval_colourRankAt {k : ℕ} {A : Type u} [Fintype A] [TypedStructure (pbcgSig k) A]
     {Δ : List (List VarSort)} {Γ : List VarSort} (I : PredAssign A Δ)
     (hR : IsTotalPreorder (pbcgPreord k A))
     (i_μ i_x : Fin Γ.length) (h_μ : Γ[i_μ] = VarSort.numb) (h_x : Γ[i_x] = VarSort.elem)
@@ -1044,7 +1058,7 @@ private lemma repIdx_val_eq {k : ℕ} {Γ : List VarSort} (o : ℕ) (ho : o + k 
     (j : Fin (List.replicate k VarSort.numb).length) :
     (repIdx o ho j).val = o + j.val := rfl
 
-private lemma eval_phiExtFormula_of_on_colour {k : ℕ} {A : Type u} [Fintype A]
+lemma eval_phiExtFormula_of_on_colour {k : ℕ} {A : Type u} [Fintype A]
     [TypedStructure (pbcgSig k) A] {Δ : List (List VarSort)} (I : PredAssign A Δ)
     (hR : IsTotalPreorder (pbcgPreord k A))
     (μ : SortVal A VarSort.numb) (p : Tuple A (List.replicate k VarSort.numb))

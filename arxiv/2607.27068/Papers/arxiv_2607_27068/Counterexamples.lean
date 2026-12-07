@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Miroslav Bačák, "The Kaplan-Meier estimator
-   as a limit function of Efron's self-consistency iterations", arXiv:2607.27068v1,
+   as a limit function of Efron's self-consistency iterations", arXiv:2607.27068v2,
    https://arxiv.org/abs/2607.27068v1. Original paper copyright (c) 2026 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -50,7 +50,7 @@ beyond the last observed time on two-point right-censored samples `Fin 2`.
 
 ## Source correspondence
 
-Cited from `selfconsistency.tex` (`arXiv:2607.27068v1`):
+Cited from `selfconsistency.tex` (`arXiv:2607.27068v2`):
 - Example 3.1 (`\label{exa:counterex}`, lines 193–195):
   `isSelfConsistentEstimator_dirac_snd`, `isSelfConsistentEstimator_of_eq_one_on_Iic`,
   `exists_ne_selfConsistentEstimator_fin_two`.
@@ -71,7 +71,7 @@ Cited from `selfconsistency.tex` (`arXiv:2607.27068v1`):
 
 ## Formalization notes
 
-In Example 3.3 (`selfconsistency.tex`, lines 291–295, `arXiv:2607.27068v1`),
+In Example 3.3 (`selfconsistency.tex`, lines 291–295, `arXiv:2607.27068v2`),
 for $m = 2$, $t_1 < t_2$, and $(\delta_1, \delta_2) = (1, 0)$, the evaluations $e(t) = 0$ and
 $\widehat{S}^{\mathrm{KM}}(t) = 1/2$ on $[t_2, \infty)$ hold as stated, whereas the closed-form
 formulas $\widehat{S}_k(t_2) = 2^{-(k-1)} \to 0$ and $\widehat{S}_k(t) = \widehat{S}_1(t) / 2^{k-1}

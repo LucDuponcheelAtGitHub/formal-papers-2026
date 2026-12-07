@@ -1,5 +1,7 @@
 # Formalization of `arXiv:2603.17553v1`: Damped Driven Jaynes–Cummings Semigroups
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 ## Formalization Notes
 
 The notes below record mathematical discrepancies identified during formalization of A. I. Komech and E. A. Kopylova, *On dynamical semigroup for damped driven Jaynes--Cummings equations* (`arXiv:2603.17553v1`, `Klas-QQ-60-Ex-S-aa.tex`), together with verified Lean 4 counterexamples and amended statements in `Papers/arxiv_2603_17553/` proved under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`).

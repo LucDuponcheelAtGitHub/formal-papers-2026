@@ -17,11 +17,11 @@ import Mathlib.Tactic.Abel
 import Mathlib.Tactic.FinCases
 
 /-!
-# Hom-Triassociative Algebras and Six-Dendriform Quotients (`arXiv:2601.00040v1`, Section 3)
+# Hom-Triassociative Algebras and Six-Dendriform Quotients (`arXiv:2601.00040v2`, Section 3)
 
 Second half of Section 3 of Abdelkader Hamdouni, Imed Basdouri, Mariem Jendoubi, and Ahmed Zahari
 Abdou Damdji, *Splitting of operations for Hom-diassociative and Hom-triassociative Algebras*
-(`arXiv:2601.00040v1`, `Homquadri_six_dendriformVersion2.tex`):
+(`arXiv:2601.00040v2`, `Homquadri_six_dendriformVersion2.tex`):
 Hom-triassociative algebras and their splitting by Hom-six-dendriform algebras, induced
 Hom-six-dendriform structures from homomorphic (relative) averaging operators, and the quotient
 action and relative averaging theorem.

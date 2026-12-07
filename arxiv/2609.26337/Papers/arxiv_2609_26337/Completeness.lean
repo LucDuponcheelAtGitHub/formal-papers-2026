@@ -19,7 +19,7 @@ import Mathlib.Data.Nat.Pairing
 
 This module proves completeness of the infinitary sequent calculus
 $\mathrm{SC}_{\mathrm{FO(ID)}}^\infty$ with respect to the well-founded semantics of
-$\mathrm{FO(ID)}$ (`completeness.tex` Theorem 10 and `app-completeness.tex` Appendix D). Given a
+$\mathrm{FO(ID)}$ (`completeness.tex` Theorem 6.1 and `app-completeness.tex` Appendix D). Given a
 valid sequent $\mathcal{S} = (\Phi, \Gamma \vdash \Delta)$, we inspect its exhaustive search tree
 $\mathcal{D}_\omega$ under a fair schedule with unrestricted cuts (`AllowCut := fun _ ↦ True`). If
 $\mathcal{D}_\omega$ had an untraceable infinite branch $\pi$, the limit sequent
@@ -29,31 +29,29 @@ $\Gamma_\omega$, refutes $\Delta_\omega$, and models $\Phi$ under the well-found
 good limit justifications $J_\omega$ whose positive or mixed infinite branches would produce
 infinitely progressing traces along tails of $\pi$. We also formalize a concrete counterexample
 showing that indexing definitional schedule elements solely by syntactic rule instances in
-Definition 26 fails to expand defined antecedent atoms whose arguments are not syntactic
+Definition D.2 fails to expand defined antecedent atoms whose arguments are not syntactic
 rule-head instances.
 
 ## Main declarations
 
-- `Papers.«arxiv-2609.26337».prop_limit_sequent_partition`: Limit-sequent partition of all
+- `Papers.arxiv_2609_26337.prop_limit_sequent_partition`: Limit-sequent partition of all
   $\mathrm{FO}$-formulas along any infinite branch of $\mathcal{D}_\omega$ (`AllowCut := True`).
-- `Papers.«arxiv-2609.26337».termEqRel`, `Papers.«arxiv-2609.26337».prop_equiv_relation`,
-  `Papers.«arxiv-2609.26337».termSetoid`, `Papers.«arxiv-2609.26337».CountermodelDom`: Term
+- `Papers.arxiv_2609_26337.termEqRel`, `Papers.arxiv_2609_26337.prop_equiv_relation`,
+  `Papers.arxiv_2609_26337.termSetoid`, `Papers.arxiv_2609_26337.CountermodelDom`: Term
   congruence $t \sim s \iff (t = s) \in \Gamma_\omega$ and quotient domain of $\mathcal{I}_\omega$.
-- `Papers.«arxiv-2609.26337».countermodel`, `Papers.«arxiv-2609.26337».prop_eval_term_eq_quot`,
-  `Papers.«arxiv-2609.26337».prop_cnt_fo_forms`,
-  `Papers.«arxiv-2609.26337».lem_interchange_equivalent_terms`: Quotient countermodel
+- `Papers.arxiv_2609_26337.countermodel`, `Papers.arxiv_2609_26337.prop_eval_term_eq_quot`,
+  `Papers.arxiv_2609_26337.prop_cnt_fo_forms`,
+  `Papers.arxiv_2609_26337.lem_interchange_equivalent_terms`: Quotient countermodel
   $\mathcal{I}_\omega$, term evaluation $t^{\mathcal{I}_\omega} = [t]$, first-order truth lemma, and
   unrestricted equivalent-term interchange in $(\Gamma_\omega, \Delta_\omega)$.
-- `Papers.«arxiv-2609.26337».Justification.Extends`,
-  `Papers.«arxiv-2609.26337».DomFOCorr`: Extension relation on justifications and domain-formula
+- `Papers.arxiv_2609_26337.Justification.Extends`,
+  `Papers.arxiv_2609_26337.DomFOCorr`: Extension relation on justifications and domain-formula
   correspondence machinery supporting `CompletenessTheorems.lean`.
 
 ## Source correspondence
 
-- `app-completeness.tex`: `\label{app:completeness}`,
-  `\label{prop:limit-sequent-partition}`, `\label{def:eqrel}`,
-  `\label{lem:interchange-equivalent-terms}`, `\label{prop:equiv-relation}`,
-  `\label{def:countermodel}`, `\label{prop:t^I=[t]}`, `\label{prop:cnt-FO-forms}`.
+- `app-completeness.tex`: Appendix D, Proposition D.3, Definition D.4, Lemma D.5,
+  Proposition D.6, Definition D.7, Proposition D.8, and Proposition D.9.
 -/
 
 public section
@@ -522,7 +520,7 @@ theorem branchRhs_atom_tuple_eqL_seg {sched : ℕ → ScheduleElem S.defn (fun _
     exact ⟨r + 1, by omega, hmem₂,
       hseg₁.trans (branch_active_trace_seg hbr he₁r (Finset.mem_union_right _ hmem₁) htr₂)⟩
 
-/-- Proposition 30 (`prop:equiv-relation`, `app-completeness.tex` line 210): `termEqRel π` is
+/-- Proposition D.6 (`app-completeness.tex` line 210): `termEqRel π` is
 reflexive, symmetric, transitive, and a congruence with respect to all function symbols. -/
 theorem prop_equiv_relation {sched : ℕ → ScheduleElem S.defn (fun _ ↦ True)}
     {π : ℕ → SearchNode S (fun _ ↦ True) sched} (hfair : IsFairSchedule sched)
@@ -551,7 +549,7 @@ theorem quotient_mk_eq_iff_termEqRel {sched : ℕ → ScheduleElem S.defn (fun _
   Quotient.eq
 
 /-- Quotient domain $\mathrm{dom}(\mathcal{I}_\omega) = \{[t] \mid t \in \mathrm{Terms}\}$ of the
-countermodel (`def:countermodel`, `app-completeness.tex` line 248). -/
+countermodel (Definition D.7, `app-completeness.tex` line 248). -/
 abbrev CountermodelDom {sched : ℕ → ScheduleElem S.defn (fun _ ↦ True)}
     {π : ℕ → SearchNode S (fun _ ↦ True) sched} (hfair : IsFairSchedule sched)
     (hbr : (searchTree S (fun _ ↦ True) sched).IsInfBranch π) : Type :=
@@ -559,7 +557,7 @@ abbrev CountermodelDom {sched : ℕ → ScheduleElem S.defn (fun _ ↦ True)}
 
 /-! ### Section 2: Quotient Countermodel, First-Order Satisfaction, and Term Interchange -/
 
-/-- Definition 31 (`def:countermodel`, `app-completeness.tex` line 247): the two-valued quotient
+/-- Definition D.7 (`app-completeness.tex` line 247): the two-valued quotient
 structure $\mathcal{I}_\omega$ constructed from the limit sequent $(\Gamma_\omega, \Delta_\omega)$
 along `π`. -/
 noncomputable def countermodel {sched : ℕ → ScheduleElem S.defn (fun _ ↦ True)}
@@ -598,7 +596,7 @@ theorem countermodel_interpPred_mk {sched : ℕ → ScheduleElem S.defn (fun _ �
     (fun i ↦ @Quotient.exact _ (termSetoid hfair hbr) _ _ (hss i)) hmem,
     fun hmem ↦ ⟨ts, fun _ ↦ rfl, hmem⟩⟩
 
-/-- Proposition 32 (`prop:t^I=[t]`, `app-completeness.tex` line 261): in the quotient structure
+/-- Proposition D.8 (`app-completeness.tex` line 261): in the quotient structure
 $\mathcal{I}_\omega$, every $\mathrm{FO}$-term $t$ evaluates to its equivalence class $[t]$. -/
 theorem prop_eval_term_eq_quot {sched : ℕ → ScheduleElem S.defn (fun _ ↦ True)}
     {π : ℕ → SearchNode S (fun _ ↦ True) sched} (hfair : IsFairSchedule sched)
@@ -707,7 +705,7 @@ private theorem modelsFO_subst_iff {D : Type*} {I : TwoValStruct D} {φ : FOForm
   rw [TwoValStruct.modelsFO_iff, FOFormula.eval_subst, TwoValStruct.modelsFO_iff,
     TwoValStruct.toThreeValStruct_updateObj, TwoValStruct.toThreeValStruct_interpFunc]
 
-/-- Proposition 33 (`prop:cnt-FO-forms`, `app-completeness.tex` line 274): for every
+/-- Proposition D.9 (`app-completeness.tex` line 274): for every
 $\mathrm{FO}$-formula $\varphi$, $\varphi \in \Gamma_\omega$ implies $\mathcal{I}_\omega \models
 \varphi$, and $\varphi \in \Delta_\omega$ implies $\mathcal{I}_\omega \not\models \varphi$. -/
 theorem prop_cnt_fo_forms {sched : ℕ → ScheduleElem S.defn (fun _ ↦ True)}
@@ -805,10 +803,10 @@ theorem prop_cnt_fo_forms {sched : ℕ → ScheduleElem S.defn (fun _ ↦ True)}
         rw [modelsFO_subst_iff, prop_eval_term_eq_quot] at hsub
         exact hsub ha
 
-/-- Lemma 29 (`lem:interchange-equivalent-terms`, `app-completeness.tex` line 188): for any
+/-- Lemma D.5 (`app-completeness.tex` line 188): for any
 object symbols `x, y`, any $\mathrm{FO}$-formula `φ`, and any `t, s` with `termEqRel π t s`,
 membership in $\Gamma_\omega$ and $\Delta_\omega$ is preserved under swapping
-`φ[t/x, s/y]` with `φ[s/x, t/y]` (generalizing Lemma 29 by dropping the unnecessary `x ≠ y`
+`φ[t/x, s/y]` with `φ[s/x, t/y]` (generalizing Lemma D.5 by dropping the unnecessary `x ≠ y`
 condition). -/
 theorem lem_interchange_equivalent_terms {sched : ℕ → ScheduleElem S.defn (fun _ ↦ True)}
     {π : ℕ → SearchNode S (fun _ ↦ True) sched} (hfair : IsFairSchedule sched)

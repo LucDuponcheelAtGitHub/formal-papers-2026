@@ -23,7 +23,7 @@ import Mathlib.Tactic.Ring
 Chain-rule elimination of the algebraic root $w(t, V_0)$ from the first- and second-order
 $v$- and $t$-derivatives of $G(V_0) - G(w) = P(V_0, w)$, `Q`-divisibility invariance for the
 linear differential forms $L_1(G)$ and $L_2(G)$, exact divisibility by $X^2 (X - 1)$, and
-$X$-independence of the quotients (supporting Section 5 of `arXiv:2608.24476v1`).
+$X$-independence of the quotients (supporting Section 5 of `arXiv:2608.24476v2`).
 
 ## Main declarations
 

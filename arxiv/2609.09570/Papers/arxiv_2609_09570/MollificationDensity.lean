@@ -26,7 +26,7 @@ import TauCeti.MeasureTheory.Measure.Haar.InnerProductSpace
 # Mollification Density of Smooth Inactive Displacements
 
 Formalizes Part `(vi)` of Paolo Piersanti's *On the feasible set of a membrane shell under
-confinement. Smooth inactive admissible displacements are dense* (`arXiv:2609.09570v1`):
+confinement. Smooth inactive admissible displacements are dense* (`arXiv:2609.09570v2`):
 the set $\bm{U}_M^{(3)}(\omega) := \bm{\mathcal{D}}(\omega) \cap \bm{U}_M^{(2)}(\omega)$
 is dense in $\bm{U}_M^{(2)}(\omega)$ with respect to the
 $H^1_0(\omega) \times H^1_0(\omega) \times L^2(\omega)$ norm.
@@ -55,7 +55,7 @@ yields the uniform strict confinement margin for sufficiently large $k$.
 ## Source correspondence
 
 Corresponds to Part `(vi)`, mollification estimates and interior density (lines 303--384 of
-`paper.tex`, `arXiv:2609.09570v1`).
+`paper.tex`, `arXiv:2609.09570v2`).
 -/
 
 @[expose] public section

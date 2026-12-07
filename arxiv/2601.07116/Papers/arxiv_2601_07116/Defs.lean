@@ -13,10 +13,10 @@ module
 
 public import PaperLib.Algebra.Semiring.Flat
 public import PaperLib.Algebra.Semiring.TwoElementIdempotent
+public import PaperLib.ModelTheory.UniversalAlgebra.TermEquivalence
 public import Mathlib.Algebra.FreeMonoid.FreeSemigroup
 public import Mathlib.Data.Matrix.Mul
 public import Mathlib.Data.PNat.Basic
-public import Mathlib.ModelTheory.Encoding
 public import Mathlib.SetTheory.Cardinal.Continuum
 
 /-!
@@ -55,7 +55,7 @@ Semiring Varieties Has the Cardinality of the Continuum* (`arXiv:2601.07116`, co
   `w_n'`, `w(L)`, `u_x`).
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2601_07116
 
@@ -85,7 +85,8 @@ theorem Subvariety.carrier_inj {L : Language.{0, 0}} {V : Set (Bundled.{w} L.Str
   fun _ _ h ↦ Subvariety.ext h
 
 /-- Partial order on `Subvariety L V` by class inclusion. -/
-instance instPartialOrderSubvariety (L : Language.{0, 0}) (V : Set (Bundled.{w} L.Structure)) :
+instance instPartialOrderSubvariety (L : Language.{0, 0})
+    (V : Set (Bundled.{w} L.Structure)) :
     PartialOrder (Subvariety L V) where
   le U₁ U₂ := U₁.carrier ⊆ U₂.carrier
   le_refl _ := Set.Subset.rfl
@@ -96,7 +97,8 @@ instance instPartialOrderSubvariety (L : Language.{0, 0}) (V : Set (Bundled.{w} 
     {U₁ U₂ : Subvariety L V} : U₁ ≤ U₂ ↔ U₁.carrier ⊆ U₂.carrier := Iff.rfl
 
 /-- Join of two subvarieties inside an equational variety `V`, given by `classHSP (U₁ ∪ U₂)`. -/
-def Subvariety.join {L : Language.{0, 0}} [L.IsAlgebraic] {V : Set (Bundled.{w} L.Structure)}
+@[expose] def Subvariety.join {L : Language.{0, 0}} [L.IsAlgebraic]
+    {V : Set (Bundled.{w} L.Structure)}
     (hV : IsEquationalVariety V) (U₁ U₂ : Subvariety L V) : Subvariety L V where
   carrier := classHSP (U₁.carrier ∪ U₂.carrier)
   isEquationalVariety := isEquationalVariety_classHSP _
@@ -109,7 +111,7 @@ theorem Subvariety.join_def {L : Language.{0, 0}} [L.IsAlgebraic]
     (U₁.join hV U₂).carrier = classHSP (U₁.carrier ∪ U₂.carrier) := rfl
 
 /-- Indexed supremum of subvarieties inside an equational variety `V`. -/
-def Subvariety.sSupFam {L : Language.{0, 0}} [L.IsAlgebraic]
+@[expose] def Subvariety.sSupFam {L : Language.{0, 0}} [L.IsAlgebraic]
     {V : Set (Bundled.{w} L.Structure)} (hV : IsEquationalVariety V) {ι : Type*}
     (U : ι → Subvariety L V) : Subvariety L V where
   carrier := classHSP (⋃ i, (U i).carrier)
@@ -136,7 +138,7 @@ theorem Subvariety.sSupFam_le {L : Language.{0, 0}} [L.IsAlgebraic]
   exact (classHSP_subset_iff hcl.1 hcl.2.1 hcl.2.2).mpr (Set.iUnion_subset fun i ↦ hW i)
 
 /-- Meet of two subvarieties inside `V`, given by set intersection `U₁ ∩ U₂`. -/
-def Subvariety.meet {L : Language.{0, 0}} {V : Set (Bundled.{w} L.Structure)}
+@[expose] def Subvariety.meet {L : Language.{0, 0}} {V : Set (Bundled.{w} L.Structure)}
     (U₁ U₂ : Subvariety L V) : Subvariety L V where
   carrier := U₁.carrier ∩ U₂.carrier
   isEquationalVariety := by
@@ -150,6 +152,53 @@ def Subvariety.meet {L : Language.{0, 0}} {V : Set (Bundled.{w} L.Structure)}
 
 @[simp] theorem Subvariety.meet_carrier {L : Language.{0, 0}} {V : Set (Bundled.{w} L.Structure)}
     (U₁ U₂ : Subvariety L V) : (U₁.meet U₂).carrier = U₁.carrier ∩ U₂.carrier := rfl
+
+/-- Order isomorphism between `Subvariety L V` and `PaperLib`'s `FirstOrder.Language.Subvariety V`.
+-/
+@[expose] def Subvariety.orderIsoPaperLib (L : Language.{0, 0})
+    (V : Set (Bundled.{w} L.Structure)) :
+    Subvariety L V ≃o FirstOrder.Language.Subvariety V where
+  toFun U := ⟨U.carrier, U.isEquationalVariety, U.subset⟩
+  invFun U := ⟨U.1, U.2.1, U.2.2⟩
+  left_inv _ := rfl
+  right_inv _ := rfl
+  map_rel_iff' := Iff.rfl
+
+/-- Complete lattice structure on `Subvariety L V` when `V` is an equational variety, with
+binary join `Subvariety.join hV` and binary meet `Subvariety.meet`. -/
+@[instance_reducible]
+def Subvariety.completeLattice {L : Language.{0, 0}} [L.IsAlgebraic]
+    {V : Set (Bundled.{w} L.Structure)} (hV : IsEquationalVariety V) :
+    CompleteLattice (Subvariety L V) :=
+  let _ : InfSet (Subvariety L V) :=
+    ⟨fun 𝒮 ↦
+      ⟨V ∩ ⋂ U ∈ 𝒮, U.carrier,
+        hV.inter (isEquationalVariety_iInter fun U ↦ isEquationalVariety_iInter fun _ ↦
+          U.isEquationalVariety),
+        Set.inter_subset_left⟩⟩
+  { completeLatticeOfInf (Subvariety L V) fun 𝒮 ↦
+      ⟨fun U hU _ hx ↦ (Set.mem_iInter₂.mp hx.2) U hU,
+       fun W hW _ hx ↦ ⟨W.subset hx, Set.mem_iInter₂.mpr fun U hU ↦ hW hU hx⟩⟩ with
+    top := ⟨V, hV, Set.Subset.rfl⟩
+    le_top := fun U ↦ U.subset
+    bot := ⟨modelsFinEquations Set.univ, isEquationalVariety_modelsFinEquations Set.univ, by
+      obtain ⟨E, rfl⟩ := isEquationalVariety_iff.mp hV
+      exact modelsFinEquations_anti (Set.subset_univ E)⟩
+    bot_le := fun U ↦ by
+      obtain ⟨E, hE⟩ := isEquationalVariety_iff.mp U.isEquationalVariety
+      change modelsFinEquations Set.univ ⊆ U.carrier
+      rw [hE]
+      exact modelsFinEquations_anti (Set.subset_univ E)
+    sup := Subvariety.join hV
+    le_sup_left := fun _ _ ↦ Set.subset_union_left.trans (subset_classHSP _)
+    le_sup_right := fun _ _ ↦ Set.subset_union_right.trans (subset_classHSP _)
+    sup_le := fun _ _ W h₁ h₂ ↦ by
+      have hcl := isEquationalVariety_iff_closed.mp W.isEquationalVariety
+      exact (classHSP_subset_iff hcl.1 hcl.2.1 hcl.2.2).mpr (Set.union_subset h₁ h₂)
+    inf := Subvariety.meet
+    inf_le_left := fun _ _ ↦ Set.inter_subset_left
+    inf_le_right := fun _ _ ↦ Set.inter_subset_right
+    le_inf := fun _ _ _ ↦ Set.subset_inter }
 
 /-- Upper bound `#(Subvariety L V) ≤ 𝔠` whenever `L` has countably many function symbols. -/
 theorem Subvariety.card_le_continuum (L : Language.{0, 0})
@@ -175,6 +224,7 @@ theorem Subvariety.card_le_continuum (L : Language.{0, 0})
   exact hle.trans (by simpa [Cardinal.lift_continuum] using Cardinal.lift_le.{w + 1, 0}.mpr hset)
 
 /-- The interval `[W, V]` of equational varieties satisfying `W ⊆ U ⊆ V`. -/
+@[expose]
 def VarietyInterval (L : Language.{0, 0}) (W V : Set (Bundled.{w} L.Structure)) : Type (w + 1) :=
   {U : Set (Bundled.{w} L.Structure) // IsEquationalVariety U ∧ W ⊆ U ∧ U ⊆ V}
 
@@ -199,7 +249,7 @@ inductive SemigroupFunc : ℕ → Type
   deriving DecidableEq
 
 /-- First-order algebraic language of semigroups in signature `(· * ·)`. -/
-def semigroupLang : Language.{0, 0} :=
+@[expose] def semigroupLang : Language.{0, 0} :=
   { Functions := SemigroupFunc, Relations := fun _ ↦ Empty }
 
 theorem semigroupLang_def :
@@ -223,7 +273,7 @@ class CompatibleSemigroup (S : Type*) [Mul S] [semigroupLang.Structure S] : Prop
   funMap_mul (x : Fin 2 → S) : Structure.funMap semigroupMulFunc x = x 0 * x 1
 
 /-- Canonical `semigroupLang.Structure` on any `[Mul S]` (scoped inside the paper namespace). -/
-@[instance_reducible]
+@[expose, instance_reducible]
 def toSemigroupStructure (S : Type*) [Mul S] : semigroupLang.Structure S where
   funMap | .mul, x => x 0 * x 1
   RelMap r _ := r.elim
@@ -236,7 +286,8 @@ instance (priority := 100) instCompatibleToSemigroupStructure (S : Type*) [Mul S
   ⟨fun _ ↦ rfl⟩
 
 /-- Binary multiplication term constructor in `semigroupLang`. -/
-def semigroupMulTerm {α : Type*} (t₁ t₂ : semigroupLang.Term α) : semigroupLang.Term α :=
+@[expose] def semigroupMulTerm {α : Type*} (t₁ t₂ : semigroupLang.Term α) :
+    semigroupLang.Term α :=
   Term.func semigroupMulFunc ![t₁, t₂]
 
 theorem semigroupMulTerm_def {α : Type*} (t₁ t₂ : semigroupLang.Term α) :
@@ -248,7 +299,7 @@ theorem semigroupMulTerm_def {α : Type*} (t₁ t₂ : semigroupLang.Term α) :
   simp [semigroupMulTerm_def, CompatibleSemigroup.funMap_mul]
 
 /-- Bundled `semigroupLang`-structure of a semigroup `S`. -/
-def bundledSemigroup (S : Type u) [Semigroup S] : Bundled.{u} semigroupLang.Structure :=
+@[expose] def bundledSemigroup (S : Type u) [Semigroup S] : Bundled.{u} semigroupLang.Structure :=
   ⟨S, toSemigroupStructure S⟩
 
 theorem bundledSemigroup_def (S : Type u) [Semigroup S] :
@@ -256,7 +307,8 @@ theorem bundledSemigroup_def (S : Type u) [Semigroup S] :
 
 /-- Semigroup variety `V_s(S) := HSP({(S, ·)})` generated by the multiplicative semigroup reduct
 of `S`. -/
-def semigroupVariety (S : Type u) [Semigroup S] : Set (Bundled.{u} semigroupLang.Structure) :=
+@[expose] def semigroupVariety (S : Type u) [Semigroup S] :
+    Set (Bundled.{u} semigroupLang.Structure) :=
   classHSP.{0, 0, u} {bundledSemigroup S}
 
 theorem semigroupVariety_def (S : Type u) [Semigroup S] :
@@ -267,7 +319,7 @@ theorem isEquationalVariety_semigroupVariety (S : Type u) [Semigroup S] :
   isEquationalVariety_classHSP _
 
 /-- Left-associated `semigroupLang`-term corresponding to a nonempty word `w : FreeSemigroup α`. -/
-def semigroupWordTerm {α : Type*} (w : FreeSemigroup α) : semigroupLang.Term α :=
+@[expose] def semigroupWordTerm {α : Type*} (w : FreeSemigroup α) : semigroupLang.Term α :=
   w.tail.foldl (fun acc a ↦ semigroupMulTerm acc (.var a)) (.var w.head)
 
 theorem semigroupWordTerm_def {α : Type*} (w : FreeSemigroup α) :
@@ -307,7 +359,8 @@ def mkSemigroupEmbedding {S : Type u} {T : Type v} [Semigroup S] [Semigroup T] (
 
 /-- A word `w` is a semigroup isoterm for `[Semigroup S]` if `S` satisfies no nontrivial
 semigroup identity `w ≈ q` for any word `q`. -/
-def SemigroupIsIsoterm (S : Type*) [Semigroup S] {α : Type*} (w : FreeSemigroup α) : Prop :=
+@[expose] def SemigroupIsIsoterm (S : Type*) [Semigroup S] {α : Type*}
+    (w : FreeSemigroup α) : Prop :=
   ∀ q : FreeSemigroup α,
     SatisfiesEquation S (semigroupWordTerm w) (semigroupWordTerm q) → q = w
 
@@ -467,7 +520,7 @@ theorem toMatrix_mul (x y : B21) : toMatrix (x * y) = toMatrix x * toMatrix y :=
 end B21
 
 /-- Canonical `addIdempSemiring`-embedding `S7 ↪ B21` sending `0 ↦ 0`, `a ↦ a`, `1 ↦ 1`. -/
-def s7EmbB21 : S7 ↪[addIdempSemiring] B21 where
+@[expose] def s7EmbB21 : S7 ↪[addIdempSemiring] B21 where
   toFun
     | .zero => .zero
     | .a => .a
@@ -484,7 +537,7 @@ def s7EmbB21 : S7 ↪[addIdempSemiring] B21 where
 @[simp] theorem s7EmbB21_apply_one : s7EmbB21 S7.one = B21.one := rfl
 
 /-- Canonical `addIdempSemiring`-embedding `M2 ↪ S7` (`M2.zero ↦ S7.one`, `M2.one ↦ S7.zero`). -/
-def m2EmbS7 : AddIdempSemiring.M2 ↪[addIdempSemiring] S7 where
+@[expose] def m2EmbS7 : AddIdempSemiring.M2 ↪[addIdempSemiring] S7 where
   toFun
     | .zero => .one
     | .one => .zero
@@ -496,7 +549,7 @@ def m2EmbS7 : AddIdempSemiring.M2 ↪[addIdempSemiring] S7 where
   map_rel' := fun {_} r _ ↦ r.elim
 
 /-- Canonical `addIdempSemiring`-embedding `M2 ↪ B21` (`M2.zero ↦ B21.one`, `M2.one ↦ B21.zero`). -/
-def m2EmbB21 : AddIdempSemiring.M2 ↪[addIdempSemiring] B21 :=
+@[expose] def m2EmbB21 : AddIdempSemiring.M2 ↪[addIdempSemiring] B21 :=
   s7EmbB21.comp m2EmbS7
 
 @[simp] theorem m2EmbS7_apply_zero : m2EmbS7 AddIdempSemiring.M2.zero = S7.one := rfl
@@ -512,7 +565,8 @@ section WordRelations
 
 /-- A word `w : FreeSemigroup α` is *minimal* for an ai-semiring `S` if `u ≼_S w` implies `u = w`
 for every word `u : FreeSemigroup α`. -/
-def IsMinimalWord (S : Type*) [AddIdempSemiring S] {α : Type*} (w : FreeSemigroup α) : Prop :=
+@[expose] def IsMinimalWord (S : Type*) [AddIdempSemiring S] {α : Type*}
+    (w : FreeSemigroup α) : Prop :=
   ∀ u : FreeSemigroup α,
     SatisfiesEquation S (AddIdempSemiring.addTerm u.toTerm w.toTerm) w.toTerm → u = w
 
@@ -524,7 +578,7 @@ theorem isMinimalWord_def (S : Type*) [AddIdempSemiring S] {α : Type*} (w : Fre
 
 /-- A word `w : FreeSemigroup α` is an *isoterm* for an ai-semiring `S` if `S` satisfies no
 nontrivial ai-semiring identity `w ≈ t`, i.e., `S ⊨ w ≈ t` forces `t.wordSupport = {w}`. -/
-def IsIsoterm (S : Type*) [AddIdempSemiring S] {α : Type*} [DecidableEq α]
+@[expose] def IsIsoterm (S : Type*) [AddIdempSemiring S] {α : Type*} [DecidableEq α]
     (w : FreeSemigroup α) : Prop :=
   ∀ t : addIdempSemiring.Term α, SatisfiesEquation S w.toTerm t → t.wordSupport = {w}
 
@@ -563,12 +617,12 @@ theorem isWordFree_iff {α : Type*} {u v : FreeSemigroup α} :
   simp [IsWordFree, ContainsValueOf]
 
 /-- A family of words `{w_i}_{i ∈ I}` is *pairwise free* if `w_i` is `w_j`-free for all `i ≠ j`. -/
-def PairwiseWordFree {ι α : Type*} (w : ι → FreeSemigroup α) : Prop :=
+@[expose] def PairwiseWordFree {ι α : Type*} (w : ι → FreeSemigroup α) : Prop :=
   ∀ i j : ι, i ≠ j → IsWordFree (w j) (w i)
 
 /-- Constant-free abbreviation `u ≈ 0` (`ux ≈ u`, `xu ≈ u`, `u + x ≈ u` for fresh `x = none`) in
 an ai-semiring `S`, matching `FirstOrder.Language.aiZeroFinEquations`. -/
-def SatisfiesAiZero (S : Type*) [AddIdempSemiring S] {α : Type*}
+@[expose] def SatisfiesAiZero (S : Type*) [AddIdempSemiring S] {α : Type*}
     (u : FreeSemigroup α) : Prop :=
   SatisfiesEquation S (AddIdempSemiring.mulTerm (u.map Option.some).toTerm (.var none))
       (u.map Option.some).toTerm ∧
@@ -726,10 +780,10 @@ theorem deleteVars_def {α : Type*} (L : Set α) (w : FreeSemigroup α) :
   classical simp [deleteVars]
 
 /-- Variable encoding for `x_i` (`2 * i`). -/
-def xVar (i : ℕ) : ℕ := 2 * i
+@[expose] def xVar (i : ℕ) : ℕ := 2 * i
 
 /-- Variable encoding for `y_i` (`2 * i + 1`). -/
-def yVar (i : ℕ) : ℕ := 2 * i + 1
+@[expose] def yVar (i : ℕ) : ℕ := 2 * i + 1
 
 @[simp] theorem xVar_inj (i j : ℕ) : xVar i = xVar j ↔ i = j := by simp [xVar]
 @[simp] theorem yVar_inj (i j : ℕ) : yVar i = yVar j ↔ i = j := by simp [yVar]
@@ -737,25 +791,25 @@ def yVar (i : ℕ) : ℕ := 2 * i + 1
 @[simp] theorem yVar_ne_xVar (i j : ℕ) : yVar i ≠ xVar j := by simp [xVar, yVar]; omega
 
 /-- Recursive auxiliary constructor for Zimin words `z_{k+1}`. -/
-def ziminWordAux : ℕ → FreeSemigroup ℕ
+@[expose] def ziminWordAux : ℕ → FreeSemigroup ℕ
   | 0 => FreeSemigroup.of (xVar 1)
   | n + 1 => ziminWordAux n * FreeSemigroup.of (xVar (n + 2)) * ziminWordAux n
 
 /-- Zimin words `z_n` (`n : ℕ+`): `z_1 = x_1` and `z_{n+1} = z_n x_{n+1} z_n`. -/
-def ziminWord (n : ℕ+) : FreeSemigroup ℕ :=
+@[expose] def ziminWord (n : ℕ+) : FreeSemigroup ℕ :=
   ziminWordAux (n.1 - 1)
 
 /-- Middle subblock `[y_i, x_{i+2}, y_i]` of `w_n`. -/
-def midBlockList (i : ℕ) : List ℕ :=
+@[expose] def midBlockList (i : ℕ) : List ℕ :=
   [yVar i, xVar (i + 2), yVar i]
 
 /-- Concatenated middle subblocks `∏_{i=1}^k y_i x_{i+2} y_i`. -/
-def midBlocksList : ℕ → List ℕ
+@[expose] def midBlocksList : ℕ → List ℕ
   | 0 => []
   | k + 1 => midBlocksList k ++ midBlockList (k + 1)
 
 /-- Explicit letter list of the test word `w_n` (`n : ℕ+`). -/
-def wWordList (n : ℕ+) : List ℕ :=
+@[expose] def wWordList (n : ℕ+) : List ℕ :=
   [yVar 0, xVar 1, xVar 2, yVar 0] ++ midBlocksList n.1 ++
     [yVar (n.1 + 1), xVar (n.1 + 3), xVar (n.1 + 4), yVar (n.1 + 1)]
 
@@ -763,7 +817,7 @@ theorem wWordList_ne_nil (n : ℕ+) : wWordList n ≠ [] := by
   simp [wWordList]
 
 /-- Explicit letter list of the swapped test word `w_n'` (`n : ℕ+`). -/
-def wWordList' (n : ℕ+) : List ℕ :=
+@[expose] def wWordList' (n : ℕ+) : List ℕ :=
   [yVar 0, xVar 2, xVar 1, yVar 0] ++ midBlocksList n.1 ++
     [yVar (n.1 + 1), xVar (n.1 + 3), xVar (n.1 + 4), yVar (n.1 + 1)]
 

@@ -23,6 +23,7 @@ sources:
     url: "https://arxiv.org/abs/2609.09198"
     source_category: "arxiv"
     arxiv: "2609.09198"
+    arxiv_version: "v1"
     submitted_date: "2026-09-04"
     updated_date: "2026-09-10"
     venue: "Israel J. Math., 2026"

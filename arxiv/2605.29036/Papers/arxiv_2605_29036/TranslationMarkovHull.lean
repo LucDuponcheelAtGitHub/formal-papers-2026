@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Jules Pitcho, "On the existence of
-   Markovian measures on continuous paths", arXiv:2605.29036v4 (v4),
+   Markovian measures on continuous paths", arXiv:2605.29036v2 (v4),
    https://arxiv.org/abs/2605.29036. Original paper copyright (c) 2026 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -25,7 +25,7 @@ Formalization of Corollary 1.5, Example 1.3 on `Y = ℝ^d`
 intended domain `(ℝ, volume, lipschitzPathSpace 1)` for Theorems 1.2 & 1.4 and Corollary 1.5, and
 a counterexample demonstrating the necessity of the exhaustion condition `⋃ n, D_n = D` in subset
 orderings of Jules Pitcho, *On the existence of Markovian measures on continuous paths*
-(`arXiv:2605.29036v4`), proved under standard Lean axioms.
+(`arXiv:2605.29036v2`), proved under standard Lean axioms.
 
 ## Main declarations
 
@@ -52,13 +52,13 @@ orderings of Jules Pitcho, *On the existence of Markovian measures on continuous
 
 ## Source correspondence
 
-Source: `markov_measure_v4.tex` (`arXiv:2605.29036v4`),
+Source: `markov_measure_v4.tex` (`arXiv:2605.29036v2`),
 Section 1.3.6 (line 364), Section 1.3.9 (`\label{cor_inv}`, lines 390–392, and Example 1.3,
 lines 382–384), and Section 6.5 (`\label{def_markov_D-hull}`, lines 2126–2129).
 
 ## Formalization Notes
 
-- In `markov_measure_v4.tex` (`arXiv:2605.29036v4`, Example 1.3, lines 382–384, and Section 7.1,
+- In `markov_measure_v4.tex` (`arXiv:2605.29036v2`, Example 1.3, lines 382–384, and Section 7.1,
   lines 2306–2311), the additive translation action of `Y = ℝ^d` on `L`-Lipschitz paths (`L > 0`)
   is stated to be transitive. For every `d > 0` and `L > 0`, `euclideanLipschitzPathSpace d L` is
   setwise translation-invariant (`isAddLeftInvariant_euclideanLipschitzPathSpace`) while additive
@@ -66,7 +66,7 @@ lines 382–384), and Section 6.5 (`\label{def_markov_D-hull}`, lines 2126–212
   (`not_pretransitive_addLeftTranslatePath_euclideanLipschitzPathSpace`); setwise invariance
   suffices for Markov regularity (`isMarkovRegular_euclideanLipschitzPathSpace`) and strong-Markov
   hull existence (`markovHull_nonempty_and_strongMarkov_euclideanLipschitzPathSpace`).
-- In `markov_measure_v4.tex` (`arXiv:2605.29036v4`, Section 1.3.6, line 364, and Definition
+- In `markov_measure_v4.tex` (`arXiv:2605.29036v2`, Section 1.3.6, line 364, and Definition
   `\label{def_markov_D-hull}`, lines 2126–2129), sequences `(D_N)` in a countable dense subset
   `D ⊆ ℝ` are specified by cardinality and monotonicity without explicitly stating exhaustion
   `⋃ N, D_N = D` (used in Step 2 of `\label{lem_markov_all_times}`, lines 2186–2197). Without

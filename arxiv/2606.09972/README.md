@@ -1,13 +1,15 @@
 # Maximal Transcendentality of the Double-Scaled PCM
 
-Lean 4 formalization of Evgeny Sobko, *Maximal Transcendentality of the Double-Scaled PCM* (`arXiv:2606.09972v1`). All declarations live inside `namespace Papers.arxiv_2606_09972` and all theorems are proved **under standard Lean axioms** (`propext`, `Classical.choice`, `Quot.sound`) with zero `sorry`s and no additional axioms or conjectures.
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
+Lean 4 formalization of Evgeny Sobko, *Maximal Transcendentality of the Double-Scaled PCM* (`arXiv:2606.09972v2`). All declarations live inside `namespace Papers.arxiv_2606_09972` and all theorems are proved **under standard Lean axioms** (`propext`, `Classical.choice`, `Quot.sound`) with zero `sorry`s and no additional axioms or conjectures.
 
 ## Source & Attribution
 
 - **Title**: *Maximal Transcendentality of the Double-Scaled PCM*
 - **Author(s)**: Evgeny Sobko
 - **Copyright**: Copyright © 2026 Evgeny Sobko (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2606.09972 (`arXiv:2606.09972v1`); arXiv hep-th (2026)
+- **Source**: https://arxiv.org/abs/2606.09972 (`arXiv:2606.09972v2`); arXiv hep-th (2026)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` are an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
@@ -54,11 +56,11 @@ lake exe axioms --module 'Papers.arxiv_2606_09972'
 
 ## Formalization Notes
 
-This document records mathematical discrepancies identified and repaired while formalizing Evgeny Sobko, *Maximal Transcendentality of the Double-Scaled PCM* (`arXiv:2606.09972v1`, `MTDSPCM.tex`).
+This document records mathematical discrepancies identified and repaired while formalizing Evgeny Sobko, *Maximal Transcendentality of the Double-Scaled PCM* (`arXiv:2606.09972v2`, `MTDSPCM.tex`).
 
 ### 1. Inverse Wiener–Hopf Matrix $(A^{(N)})^{-1}$ (`MTDSPCM.tex:442-458`)
 
-- **Source statement**: In Appendix B (`\eqref{InverseA}`, `MTDSPCM.tex:442-458` of `arXiv:2606.09972v1`), the printed formula for $(A^{(N)})^{-1}_{j,s}$ contains $2^{N + \frac{1}{2} - j}$ in both the diagonal branch ($s = j$) and the strict lower-triangular branch ($s < j$):
+- **Source statement**: In Appendix B (`\eqref{InverseA}`, `MTDSPCM.tex:442-458` of `arXiv:2606.09972v2`), the printed formula for $(A^{(N)})^{-1}_{j,s}$ contains $2^{N + \frac{1}{2} - j}$ in both the diagonal branch ($s = j$) and the strict lower-triangular branch ($s < j$):
   $$(A^{(N)})^{-1}_{j,j} = (-1)^{j-N}\, 2^{N+\frac{1}{2}-j}, \qquad (A^{(N)})^{-1}_{j,s} = \frac{2^{N+\frac{1}{2}-j}\bigl(N+\frac{1}{2}-s\bigr)\binom{N-j-\frac{1}{2}}{j-s-1}}{(j-s)\,2^{j-s}\,(-1)^{N-j}} \quad (s < j).$$
   Meanwhile, Eq. `\eqref{WH_iteration}` (`MTDSPCM.tex:230-235`) defines
   $$A^{(N)}_{s,j} = \frac{(-1)^{N-s}\bigl(N+\frac{1}{2}-j\bigr)_{s-j}}{(s-j)!\,2^{N+s+1-2j}} \quad (j \le s),$$
@@ -68,7 +70,7 @@ This document records mathematical discrepancies identified and repaired while f
 
 ### 2. Wiener–Hopf Factorization of $\mathcal{K}(p) = \coth(\frac{\pi |p|}{2})$ (`MTDSPCM.tex:161-165`)
 
-- **Source statement**: In Section 1 (`MTDSPCM.tex:161-165` of `arXiv:2606.09972v1`), the text defines
+- **Source statement**: In Section 1 (`MTDSPCM.tex:161-165` of `arXiv:2606.09972v2`), the text defines
   $$G_+(p) = \frac{1}{\sqrt{\pi}\,p^{\frac{1}{2}}} \frac{\Gamma\bigl(\frac{1}{2} - i\frac{p}{2}\bigr)}{\Gamma\bigl(1 - i\frac{p}{2}\bigr)}$$
   and describes $G_\pm(p)$ as the Wiener–Hopf factorization of the kernel $\mathcal{K}(p) = \coth\frac{\pi |p|}{2} = (G_+(p) G_-(p))^{-1}$ (with conjugate factor $G_-(p) = \overline{G_+(p)}$ for $p > 0$).
 - **Discrepancy and counterexample**: Evaluating `whFactorPlus` ($G_+(p) = p^{-1/2} R_+(p)$) for $p > 0$ using Legendre/Euler identities gives $R_+(p) R_+(-p) = \frac{2}{\pi p} \tanh(\frac{\pi p}{2})$ ([`whRegularPlus_mul_neg`](Papers/arxiv_2606_09972/Factorization.lean)), so

@@ -11,6 +11,9 @@ See README.md. -/
 
 public import Papers.arxiv_2603_26381.OneStepEstimates
 
+import TauCeti.Analysis.InnerProductSpace.SingularValues
+import TauCeti.Analysis.Matrix.EuclideanLin
+
 /-!
 # Formalization Notes Counterexamples
 
@@ -23,19 +26,25 @@ demonstrating why the repairs in `Parameters.lean`, `TangentialCone.lean`, and
 ## Main declarations
 
 - `Papers.arxiv_2603_26381.NonlinearKaczmarz.counterexample_lemma_estimate1_neg_beta`: refutes
-  Lemma 3.8 (`\label{le:estimate1}`) when `β_k < 0` on the identity system in `ℝ²`.
+  `Lemma 3.8` (`ex_article.tex:535–548`) when `β_k < 0` on the identity system in `ℝ²`.
 - `Papers.arxiv_2603_26381.NonlinearKaczmarz.counterexample_paperEpsZero_gt_one`: refutes
-  `\varepsilon_0 \in (0, 1)` on line 628 of `ex_article.tex` (`paperEpsZero (1 / 4) > 3 / 2 > 1`).
+  `\varepsilon_0 \in (0, 1)` on `ex_article.tex:628` (`paperEpsZero (1 / 4) > 3 / 2 > 1`).
 - `Papers.arxiv_2603_26381.NonlinearKaczmarz.counterexample_paperBoundC4_b3_add_xi_ge_one`:
   refutes `b_3 + \xi < 1` under the literal bound `\beta_{\max} < C_4(\eta, \gamma)` of
-  Theorem 3.12 (`\label{thm:them2}`, lines 849–850 and 934).
+  `Theorem 3.12` (`ex_article.tex:849–850, 874, 933–934`).
+- `Papers.arxiv_2603_26381.NonlinearKaczmarz.counterexample_lemma_case2_submatrix_cond`:
+  refutes the submatrix-conditioned contraction bound of `Lemma 3.11` (`ex_article.tex:819–835`)
+  on a diagonal system in `ℝ²` satisfying `StandingAssumptions` and `ker F'(x_*) = ker F'(x)`.
 
 ## Source correspondence
 
 - `ex_article.tex` (`arXiv:2603.26381v1`):
-  - Lemma 3.8 (`\label{le:estimate1}`, lines 535–548, proof lines 605–611).
-  - Section 3.1 (`\varepsilon_0`, lines 627–628) and Section 3.2 (`\varepsilon_1`, lines 842–844).
-  - Section 3.2 & Theorem 3.12 (`C_4(\eta, \gamma)` and `b_3 + \xi < 1`, lines 848–850, 874, 933).
+  - `Lemma 3.8` (`ex_article.tex:535–548`, proof lines 605–611).
+  - Section 3.1 (`\varepsilon_0`, `ex_article.tex:627–628`) and Section 3.2 (`\varepsilon_1`,
+    `ex_article.tex:842–844`).
+  - Section 3.2 & `Theorem 3.12` (`C_4(\eta, \gamma)` and `b_3 + \xi < 1`,
+    `ex_article.tex:848–850, 874, 933`).
+  - `Lemma 3.11` (`ex_article.tex:819–835`).
 -/
 
 public section
@@ -46,12 +55,12 @@ namespace Papers.arxiv_2603_26381
 
 namespace NonlinearKaczmarz
 
-/-! ### 1. Counterexample to Lemma 3.8 (`\label{le:estimate1}`) when `\beta_k < 0` -/
+/-! ### 1. Counterexample to Lemma 3.8 (`ex_article.tex:535–548`) when `\beta_k < 0` -/
 
 /-- On `ℝ²` with `F(x) = x`, `D = Metric.closedBall 0 2`, `x₀ = 0`, `δ₀ = 2`, `η = 1 / 4`,
 `θ = 1`, `x_prev = (1, 1)`, and `x = (1 / 2, 0)`, all standing assumptions hold and
 `abnkamDelta F 1 x_prev x = 1 / 4 ≠ 0` with `abnkamBeta F 1 x_prev x = -1 / 4 < 0`, yet the
-upper bound of Lemma 3.8 (`\label{le:estimate1}`) fails (`RHS < 0 < 1 / 16 = LHS`). -/
+upper bound of `Lemma 3.8` (`ex_article.tex:535–548`) fails (`RHS < 0 < 1 / 16 = LHS`). -/
 theorem counterexample_lemma_estimate1_neg_beta :
     let F : EuclideanSpace ℝ (Fin 2) → EuclideanSpace ℝ (Fin 2) := fun z ↦ z
     let D : Set (EuclideanSpace ℝ (Fin 2)) := Metric.closedBall 0 2
@@ -72,7 +81,8 @@ theorem counterexample_lemma_estimate1_neg_beta :
       F x_star = 0 ∧
       abnkamDelta F θ x_prev x ≠ 0 ∧
       β < 0 ∧
-      (1 + 3 * β + 2 * β ^ 2) * ‖x - x_star‖ ^ 2 + (2 * β ^ 2 + β) * ‖x_prev - x_star‖ ^ 2 -
+      (1 + 3 * β + 2 * β ^ 2) * ‖x - x_star‖ ^ 2 +
+        (2 * β ^ 2 + β) * ‖x_prev - x_star‖ ^ 2 -
         (1 - 2 * η + (Real.cos θ_k / Real.sin θ_k) ^ 2) *
           (blockResidualNormSq F J x /
             (‖restrictRows (jacobianMatrix F x) J‖ ^ 2 * Real.sin θ_k ^ 2)) <
@@ -186,7 +196,8 @@ theorem counterexample_lemma_estimate1_neg_beta :
     rw [div_pow, hcos_eq, hsin_eq]
     norm_num
   have hAJ_le : ‖restrictRows (jacobianMatrix F x) (greedyBlock F 1 x)‖ ^ 2 ≤ 1 := by
-    have h1 : ‖restrictRows (jacobianMatrix F x) (greedyBlock F 1 x)‖ ≤ ‖jacobianMatrix F x‖ :=
+    have h1 :
+        ‖restrictRows (jacobianMatrix F x) (greedyBlock F 1 x)‖ ≤ ‖jacobianMatrix F x‖ :=
       l2_opNorm_restrictRows_le _ _
     have h2 : ‖jacobianMatrix F x‖ ≤ 1 := by
       rw [Matrix.l2_opNorm_def]
@@ -214,10 +225,11 @@ theorem counterexample_lemma_estimate1_neg_beta :
     have hden_le :
         ‖restrictRows (jacobianMatrix F x) (greedyBlock F 1 x)‖ ^ 2 * (4 / 5) ≤ 4 / 5 := by
       nlinarith
-    have hden_pos : 0 < ‖restrictRows (jacobianMatrix F x) (greedyBlock F 1 x)‖ ^ 2 * (4 / 5) := by
+    have hden_pos :
+        0 < ‖restrictRows (jacobianMatrix F x) (greedyBlock F 1 x)‖ ^ 2 * (4 / 5) := by
       positivity
-    have hdiv : (1 / 4 : ℝ) / (4 / 5) ≤
-        (1 / 4 : ℝ) / (‖restrictRows (jacobianMatrix F x) (greedyBlock F 1 x)‖ ^ 2 * (4 / 5)) :=
+    have hdiv : (1 / 4 : ℝ) / (4 / 5) ≤ (1 / 4 : ℝ) /
+        (‖restrictRows (jacobianMatrix F x) (greedyBlock F 1 x)‖ ^ 2 * (4 / 5)) :=
       div_le_div_of_nonneg_left (by norm_num) hden_pos hden_le
     nlinarith
   refine ⟨h_sa, hxp_ball, hx_ball, rfl, by rw [hΔ_eq]; norm_num, by rw [hβ_eq]; norm_num, ?_⟩
@@ -251,11 +263,12 @@ theorem counterexample_paperEpsZero_gt_one :
     rw [lt_div_iff₀ (by norm_num)]
     linarith
 
-/-! ### 3. Counterexample to `b_3 + \xi < 1` under `paperBoundC4` (`\label{thm:them2}`) -/
+/-! ### 3. Counterexample to `b_3 + \xi < 1` under `paperBoundC4` (`Theorem 3.12`) -/
 
 /-- At `η = 1 / 10`, `γ = 3 / 5`, `K = 1`, and `β_max = 1 / 25`, all threshold inequalities of
-Theorem 3.12 (`\label{thm:them2}`) hold with the literal bound `β_max < paperBoundC4 η γ K`, yet
-`1 ≤ b₃ + ξ` (in fact `3 / 2 ≤ b₃ + ξ`), refuting `b_3 + \xi < 1`. -/
+`Theorem 3.12` (`ex_article.tex:849–850, 874, 933–934`) hold with the literal bound
+`β_max < paperBoundC4 η γ K`, yet `1 ≤ b₃ + ξ` (in fact `3 / 2 ≤ b₃ + ξ`), refuting
+`b_3 + \xi < 1`. -/
 theorem counterexample_paperBoundC4_b3_add_xi_ge_one :
     let η : ℝ := 1 / 10
     let R : ℝ := 1 + η ^ 2
@@ -364,6 +377,192 @@ theorem counterexample_paperBoundC4_b3_add_xi_ge_one :
           add_le_add_right hξ_ge _
   exact ⟨by norm_num [η], hη, hγ_gt, hγ_lt, le_rfl, hK_lt, by norm_num [β_max], hβ_lt_c4,
     hsum, hsum.trans' (by norm_num)⟩
+
+/-! ### 4. Counterexample to submatrix-conditioned `Lemma 3.11` (`ex_article.tex:819–835`) -/
+
+/-- On `ℝ²` with `F(x) = (x₀, x₁ / 10)`, `D = Metric.closedBall 0 10`, `x₀ = (1, 1)`,
+`x_* = 0`, `δ₀ = 8`, `η = 1 / 10`, and `θ = 1`, all standing assumptions hold and
+`ker(F'(x_*)) = ker(F'(x)) = ⊥` everywhere, `greedyBlock F 1 x₀ = {0}`, and
+`κ(F'_{J₀}(x₀)) = 1`, yet the literal `Lemma 3.11` contraction bound (`ex_article.tex:833`)
+with `κ(F'_{J₀}(x₀))` and `1 + η^2` fails
+(`‖x₁ - x_*‖² = 1 > (1 - (1 - 2η) / (1 + η^2)) ‖x₀ - x_*‖²`). -/
+theorem counterexample_lemma_case2_submatrix_cond :
+    let F : EuclideanSpace ℝ (Fin 2) → EuclideanSpace ℝ (Fin 2) :=
+      fun z ↦ WithLp.toLp 2 ![z 0, (1 / 10 : ℝ) * z 1]
+    let D : Set (EuclideanSpace ℝ (Fin 2)) := Metric.closedBall 0 10
+    let x₀ : EuclideanSpace ℝ (Fin 2) := WithLp.toLp 2 ![1, 1]
+    let x_star : EuclideanSpace ℝ (Fin 2) := 0
+    let δ₀ : ℝ := 8
+    let η : ℝ := 1 / 10
+    let θ : ℝ := 1
+    let J := greedyBlock F θ x₀
+    let κ_J := rectCondNumber (restrictRows (jacobianMatrix F x₀) J)
+    StandingAssumptions F D x₀ δ₀ η ∧
+      x_star ∈ Metric.ball x₀ δ₀ ∧ F x_star = 0 ∧
+      (∀ z ∈ Metric.ball x₀ δ₀, F z = 0 → ‖x_star - x₀‖ ≤ ‖z - x₀‖) ∧
+      (∀ x : EuclideanSpace ℝ (Fin 2),
+        LinearMap.ker (fderiv ℝ F x_star).toLinearMap =
+          LinearMap.ker (fderiv ℝ F x).toLinearMap) ∧
+      F x₀ ≠ 0 ∧ κ_J = 1 ∧
+      (1 - (1 - 2 * η) / ((1 + η ^ 2) * κ_J ^ 2)) * ‖x₀ - x_star‖ ^ 2 <
+        ‖abnkStep F θ x₀ - x_star‖ ^ 2 := by
+  dsimp only
+  set A : Matrix (Fin 2) (Fin 2) ℝ := !![1, 0; 0, (1 / 10 : ℝ)]
+  let L : EuclideanSpace ℝ (Fin 2) →L[ℝ] EuclideanSpace ℝ (Fin 2) :=
+    A.toEuclideanLin.toContinuousLinearMap
+  set F : EuclideanSpace ℝ (Fin 2) → EuclideanSpace ℝ (Fin 2) :=
+    fun z ↦ WithLp.toLp 2 ![z 0, (1 / 10 : ℝ) * z 1]
+  have hFL : F = fun z ↦ L z := by
+    ext z i
+    fin_cases i <;> simp [F, L, A, Matrix.toLpLin_apply, dotProduct, Fin.sum_univ_two]
+  have hfderiv : ∀ z, fderiv ℝ F z = L := by
+    intro z
+    rw [hFL]
+    exact L.hasFDerivAt.fderiv
+  set D : Set (EuclideanSpace ℝ (Fin 2)) := Metric.closedBall 0 10
+  set x₀ : EuclideanSpace ℝ (Fin 2) := WithLp.toLp 2 ![1, 1]
+  have hx₀_sq : ‖x₀‖ ^ 2 = 2 := by
+    rw [EuclideanSpace.norm_sq_eq]
+    simp [x₀, Fin.sum_univ_two]
+    norm_num
+  have hx₀_lt2 : ‖x₀‖ < 2 := by
+    nlinarith [norm_nonneg x₀]
+  have h_sa : StandingAssumptions F D x₀ 8 (1 / 10) :=
+    { isClosed_D := Metric.isClosed_closedBall
+      isBounded_D := Metric.isBounded_closedBall
+      x₀_mem_D := by
+        rw [Metric.mem_closedBall, dist_zero_right]
+        linarith
+      differentiableOn_D := by
+        rw [hFL]
+        exact L.differentiable.differentiableOn
+      δ₀_pos := by norm_num
+      ball_subset_D := fun z hz ↦ by
+        rw [Metric.mem_ball, dist_eq_norm] at hz
+        rw [Metric.mem_closedBall, dist_zero_right]
+        calc
+          ‖z‖ = ‖(z - x₀) + x₀‖ := by rw [sub_add_cancel]
+          _ ≤ ‖z - x₀‖ + ‖x₀‖ := norm_add_le _ _
+          _ ≤ 10 := by linarith
+      η_nonneg := by norm_num
+      η_lt_half := by norm_num
+      tangentialCone := fun i ↦ ⟨0, le_rfl, by norm_num, fun u _ y _ ↦ by
+        rw [hfderiv u]
+        have hlin : F u i - F y i - (L (u - y)) i = 0 := by
+          have hu' : L u = F u := (congr_fun hFL u).symm
+          have hy' : L y = F y := (congr_fun hFL y).symm
+          rw [map_sub, PiLp.sub_apply, hu', hy']
+          ring
+        rw [hlin, abs_zero]
+        positivity⟩
+      exists_zero := ⟨0, by
+        rw [Metric.mem_ball, dist_zero_left]
+        linarith, by ext i; fin_cases i <;> simp [F]⟩
+      exists_nonzero_grad := ⟨0, by rw [Metric.mem_ball, dist_zero_left]; linarith,
+        fun i hzero ↦ by
+          have h1 := inner_compGrad_eq_fderiv F 0 i (EuclideanSpace.single i 1)
+          rw [hzero, inner_zero_left, hfderiv 0] at h1
+          have h2 : L (EuclideanSpace.single i 1) i = if i = 0 then 1 else (1 / 10 : ℝ) := by
+            rw [← congr_fun hFL (EuclideanSpace.single i 1)]
+            fin_cases i <;> simp [F]
+          fin_cases i <;> simp_all⟩ }
+  have hker_eq : ∀ x : EuclideanSpace ℝ (Fin 2),
+      LinearMap.ker (fderiv ℝ F 0).toLinearMap = LinearMap.ker (fderiv ℝ F x).toLinearMap := by
+    intro x
+    rw [hfderiv 0, hfderiv x]
+  have hFx₀_ne : F x₀ ≠ 0 := by
+    intro h0
+    have h1 := congr_arg (fun w : EuclideanSpace ℝ (Fin 2) ↦ w 0) h0
+    simp [F, x₀] at h1
+  have hJ : greedyBlock F 1 x₀ = {0} := by
+    ext i
+    rw [mem_greedyBlock_iff, Finset.mem_singleton]
+    fin_cases i
+    · constructor
+      · intro _; rfl
+      · intro _ j
+        fin_cases j
+        · simp [F, x₀]
+        · simp [F, x₀]; norm_num
+    · constructor
+      · intro h
+        have h0 := h 0
+        simp [F, x₀] at h0
+        norm_num at h0
+      · intro h
+        exact absurd h (by decide)
+  have hAJ_eq : restrictRows (jacobianMatrix F x₀) {0} ≠ 0 := by
+    intro h0
+    have h1 :
+        restrictRows (jacobianMatrix F x₀) {0} ⟨0, Finset.mem_singleton_self 0⟩ 0 = 0 := by
+      rw [h0]; rfl
+    have h2 : restrictRows (jacobianMatrix F x₀) {0} ⟨0, Finset.mem_singleton_self 0⟩ 0 =
+        (fderiv ℝ F x₀ (EuclideanSpace.single 0 1)) 0 := by
+      rw [restrictRows_apply, ← toEuclideanLin_jacobianMatrix]
+      simp [Matrix.toLpLin_apply]
+    rw [h2, hfderiv x₀, ← congr_fun hFL (EuclideanSpace.single 0 1)] at h1
+    simp [F] at h1
+  have hrank : (restrictRows (jacobianMatrix F x₀) {0}).rank = 1 := by
+    set AJ := restrictRows (jacobianMatrix F x₀) {0}
+    have hpos : 0 < AJ.rank := by
+      by_contra hle
+      have h0 : AJ.rank = 0 := Nat.eq_zero_of_not_pos hle
+      have hlin0 : AJ.toEuclideanLin = 0 := by
+        rw [Matrix.rank_eq_finrank_range_toEuclideanLin] at h0
+        exact LinearMap.range_eq_bot.mp (Submodule.finrank_eq_zero.mp h0)
+      apply hAJ_eq
+      ext i j
+      have hv := congr_arg (fun w : EuclideanSpace ℝ ({0} : Finset (Fin 2)) ↦ w i)
+        (congr_fun (congr_arg DFunLike.coe hlin0) (EuclideanSpace.single j 1))
+      simpa [Matrix.toLpLin_apply, Matrix.mulVec, dotProduct] using hv
+    have hle : AJ.rank ≤ 1 := by
+      rw [Matrix.rank_eq_finrank_range_toEuclideanLin]
+      have hsub := Submodule.finrank_le (LinearMap.range AJ.toEuclideanLin)
+      have hdim : Module.finrank ℝ (EuclideanSpace ℝ ({0} : Finset (Fin 2))) = 1 := by
+        simp [finrank_euclideanSpace]
+      linarith
+    omega
+  have hκ : rectCondNumber (restrictRows (jacobianMatrix F x₀) (greedyBlock F 1 x₀)) = 1 := by
+    rw [hJ, rectCondNumber_def, Matrix.minPosSingularValue_def, hrank, Nat.sub_self,
+      ← Matrix.l2_opNorm_eq_singularValues_zero]
+    exact div_self (norm_ne_zero_iff.mpr hAJ_eq)
+  have hg_eq : blockGrad F {0} x₀ = WithLp.toLp 2 ![1, 0] := by
+    rw [blockGrad_def, Finset.sum_singleton]
+    apply ext_inner_right ℝ
+    intro v
+    rw [inner_smul_left, inner_compGrad_eq_fderiv, hfderiv x₀, ← congr_fun hFL v]
+    rw [EuclideanSpace.inner_eq_star_dotProduct]
+    simp [F, x₀, Fin.sum_univ_two, dotProduct]
+  have hR_eq : blockResidualNormSq F {0} x₀ = 1 := by
+    rw [blockResidualNormSq_def, Finset.sum_singleton]
+    simp [F, x₀]
+  have hstep_eq : abnkStep F 1 x₀ = WithLp.toLp 2 ![0, 1] := by
+    rw [abnkStep_def, hJ, hR_eq, hg_eq]
+    have hgn : ‖(WithLp.toLp 2 ![1, 0] : EuclideanSpace ℝ (Fin 2))‖ ^ 2 = 1 := by
+      rw [EuclideanSpace.norm_sq_eq]
+      simp [Fin.sum_univ_two]
+    rw [hgn, div_one, one_smul]
+    ext i
+    fin_cases i <;> simp [x₀]
+  have hstep_sq : ‖abnkStep F 1 x₀ - 0‖ ^ 2 = 1 := by
+    rw [sub_zero, hstep_eq, EuclideanSpace.norm_sq_eq]
+    simp [Fin.sum_univ_two]
+  refine ⟨h_sa, ?_, by ext i; fin_cases i <;> simp,
+    fun z _ hz ↦ by
+      have h0 : z 0 = 0 := by
+        have h := congr_arg (fun w : EuclideanSpace ℝ (Fin 2) ↦ w 0) hz
+        simpa [F] using h
+      have h1 : z 1 = 0 := by
+        have h : (F z) 1 = 0 := congr_arg (fun w : EuclideanSpace ℝ (Fin 2) ↦ w 1) hz
+        have h1' : (1 / 10 : ℝ) * z 1 = 0 := h
+        linarith
+      have hz0 : z = 0 := by ext i; fin_cases i <;> [exact h0; exact h1]
+      rw [hz0],
+    hker_eq, hFx₀_ne, hκ, ?_⟩
+  · rw [Metric.mem_ball, dist_zero_left]
+    linarith
+  · rw [hκ, sub_zero, hx₀_sq, hstep_sq]
+    norm_num
 
 end NonlinearKaczmarz
 

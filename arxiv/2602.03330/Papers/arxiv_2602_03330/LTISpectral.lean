@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Philip Kennerberg, "An Extremal
-   Reconstruction Principle under Covariance Domination", arXiv:2602.03330v1,
+   Reconstruction Principle under Covariance Domination", arXiv:2602.03330v2,
    https://arxiv.org/abs/2602.03330. Original paper copyright (c) 2026 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -23,8 +23,8 @@ import TauCeti.MeasureTheory.Function.Lp.Translation
 
 /-!
 # Spectral Block Factorization and Filtered Wide-Sense Stationary Processes
-Formalizes the wide-sense stationary frequency-domain and filtered-kernel part of Example 3.5
-(`\label{ex:LTI}`, `PLMS__2_.tex` lines 1813–1860) of `arXiv:2602.03330v1` under standard Lean
+Formalizes the wide-sense stationary frequency-domain and filtered-kernel part of Example 3.3
+(`ex:LTI`, `SIMA__11_.tex` lines 1233–1285) of `arXiv:2602.03330v2` under standard Lean
 axioms:
 1. **Automatic continuity, Cramér PSD, and spectral integrability of `WSSProcess`**
    (`WSSProcess.continuous_K`, `WSSProcess.isPosDefKernel`,
@@ -38,8 +38,8 @@ axioms:
    `memLp_two_filtered_spectralYX`).
 
 Plancherel symbol minimization and the source conjugation witness live in
-`Papers.«arxiv-2602.03330».LTISymbolMinimizer`; full-line non-Hilbert–Schmidt results and the
-connected end-to-end LTI/WSS witness live in `Papers.«arxiv-2602.03330».LTINonHilbertSchmidt`.
+`Papers.arxiv_2602_03330.LTISymbolMinimizer`; full-line non-Hilbert–Schmidt results and the
+connected end-to-end LTI/WSS witness live in `Papers.arxiv_2602_03330.LTINonHilbertSchmidt`.
 -/
 
 public section
@@ -617,7 +617,7 @@ theorem scalarFourier_ltiKernelXX {K : ℝ → Matrix (Fin 2) (Fin 2) ℝ}
     scalarFourier_convolution hφ hφ.comp_neg, scalarFourier_comp_neg, scalarFourier_neg,
     Complex.mul_conj', ← Complex.ofReal_pow, scalarFourier_matrixFourierTransform_entry]
 
-/-- **Spectral-domain baseline additivity and cancellation** (`PLMS__2_.tex` lines 1849–1859):
+/-- **Spectral-domain baseline additivity and cancellation** (`SIMA__11_.tex` lines 1258–1260):
 adding a fixed baseline covariance kernel $K_\xi$ shifts $\widehat{K}^{YY}, \widehat{K}^{YX},
 \widehat{K}^{XX}$ additively and cancels identically in source differences. -/
 theorem lti_baseline_spectral_cancellation
@@ -1146,7 +1146,7 @@ def filteredWSSProcess [IsFiniteMeasure μ] (Z : WSSProcess Ω μ 2)
     (filteredWSSProcess Z h hh φ hφ).proc ω t 0 = ∫ u : ℝ, h u * Z.proc ω (t - u) 0 ∂volume := by
   dsimp only [filteredWSSProcess]
   split_ifs with h0
-  · rfl
+  · exact congrArg (fun p ↦ ∫ u : ℝ, h u * p ω (t - u) 0 ∂volume) (rfl : Z.proc = Z.proc)
   · exact absurd rfl h0
 
 @[simp] theorem filteredWSSProcess_proc_one [IsFiniteMeasure μ] (Z : WSSProcess Ω μ 2)
@@ -1156,7 +1156,7 @@ def filteredWSSProcess [IsFiniteMeasure μ] (Z : WSSProcess Ω μ 2)
   dsimp only [filteredWSSProcess]
   split_ifs with h0
   · exact absurd h0 (by decide)
-  · rfl
+  · exact congrArg (fun p ↦ ∫ u : ℝ, φ u * p ω (t - u) 1 ∂volume) (rfl : Z.proc = Z.proc)
 
 theorem filteredWSSProcess_matrixFourierTransform [IsFiniteMeasure μ] (Z : WSSProcess Ω μ 2)
     (h : ℝ → ℝ) (hh : Integrable h volume) (φ : ℝ → ℝ) (hφ : Integrable φ volume) (ω : ℝ) :

@@ -41,8 +41,8 @@ Section 5 (`main.tex:564--570`) for the unbounded RR-RS problem (`Δ_{ij} = ∞`
 * `unboundedLayeredDigraph`: reduced layered digraph `G_u^\beta` (`Cslib.LayeredDigraph`) with
   `O(n^2)` vertices per layer, `O(n^3)` total vertices, out-degree `≤ 3`, and `O(n^3)` total arcs
   (`main.tex:567--568`).
-* `ulsp_iff_exists_beta`: sharp global equivalence between unbounded MIP (`\label{mipfu0}`--
-  `\label{mipfu1}`) and `s-t` paths across `β ∈ unboundedBetaCandidates`.
+* `ulsp_iff_exists_beta`: sharp global equivalence between unbounded MIP (Eqs. (43)–(49))
+  and `s-t` paths across `β ∈ unboundedBetaCandidates`.
 -/
 
 public section
@@ -206,9 +206,17 @@ def ugroupSubproblemCost (inst : RRRSInstance K) (i : Fin inst.n) (β : K)
   inst.cNom i p * γ + greedyCost ((ugroupOtherPieces inst i β p).map (·.piece)) (1 - γ)
 
 omit [IsStrictOrderedRing K] in
+/-- Unfolding `ugroupSubproblemCost`. -/
+theorem ugroupSubproblemCost_eq (inst : RRRSInstance K) (i : Fin inst.n) (β : K)
+    (p : Fin (inst.m i)) (γ : K) :
+    ugroupSubproblemCost inst i β p γ =
+      inst.cNom i p * γ + greedyCost ((ugroupOtherPieces inst i β p).map (·.piece)) (1 - γ) := by
+  unfold ugroupSubproblemCost; rfl
+
+omit [IsStrictOrderedRing K] in
 /-- Permutation between `ugroupOtherPieces` and mapping `⟨j, false, ⟨cNom i j, β⟩⟩` over
 `(List.finRange (inst.m i)).filter (· ≠ p)`. -/
-private theorem ugroupOtherPieces_perm (inst : RRRSInstance K) (i : Fin inst.n) (β : K)
+theorem ugroupOtherPieces_perm (inst : RRRSInstance K) (i : Fin inst.n) (β : K)
     (p : Fin (inst.m i)) :
     (ugroupOtherPieces inst i β p).Perm
       (((List.finRange (inst.m i)).filter (fun j ↦ j ≠ p)).map
@@ -219,6 +227,14 @@ private theorem ugroupOtherPieces_perm (inst : RRRSInstance K) (i : Fin inst.n) 
   unfold ugroupRawPieces
   rw [List.filter_map]
   exact List.Perm.refl _
+
+omit [IsStrictOrderedRing K] in
+/-- Sortedness of `(ugroupOtherPieces inst i β p).map (·.piece)` by cost. -/
+theorem ugroupOtherPieces_sorted (inst : RRRSInstance K) (i : Fin inst.n) (β : K)
+    (p : Fin (inst.m i)) :
+    ((ugroupOtherPieces inst i β p).map (·.piece)).Pairwise (fun a b ↦ a.cost ≤ b.cost) := by
+  have hs := sortPiecesTime_sorted (ugroupRawPieces inst i β)
+  exact List.pairwise_map.mpr (hs.filter _)
 
 /-- Total capacity of `ugroupOtherPieces` equals `(m_i - 1) * β`. -/
 private theorem ugroupOtherPieces_cap_sum (inst : RRRSInstance K) (i : Fin inst.n) (β : K)
@@ -451,15 +467,15 @@ def UGroupArcTable.lookup {m_i : ℕ} (tab : UGroupArcTable K m_i) : UGammaTag �
 
 omit [Field K] [LinearOrder K] [IsStrictOrderedRing K] in
 @[simp] theorem UGroupArcTable.lookup_zero {m_i : ℕ} (tab : UGroupArcTable K m_i) :
-    tab.lookup UGammaTag.zero = tab.atZero := by unfold UGroupArcTable.lookup; rfl
+    tab.lookup UGammaTag.zero = tab.atZero := by rfl
 
 omit [Field K] [LinearOrder K] [IsStrictOrderedRing K] in
 @[simp] theorem UGroupArcTable.lookup_beta {m_i : ℕ} (tab : UGroupArcTable K m_i) :
-    tab.lookup UGammaTag.beta = tab.atBeta := by unfold UGroupArcTable.lookup; rfl
+    tab.lookup UGammaTag.beta = tab.atBeta := by rfl
 
 omit [Field K] [LinearOrder K] [IsStrictOrderedRing K] in
 @[simp] theorem UGroupArcTable.lookup_rem {m_i : ℕ} (tab : UGroupArcTable K m_i) :
-    tab.lookup UGammaTag.rem = tab.atRem := by unfold UGroupArcTable.lookup; rfl
+    tab.lookup UGammaTag.rem = tab.atRem := by rfl
 
 /-- Evaluate `C_{ip} + d_{ip}^\gamma` for one item `p` across all 3 `UGammaTag` values in
 `O(m_i)` time. -/
@@ -611,6 +627,31 @@ theorem computeUGroupArcCostsTime_time_le [FloorSemiring K] (inst : RRRSInstance
   rw [List.length_finRange] at h2
   have hm := inst.le_maxGroupSize i
   nlinarith
+
+omit [IsStrictOrderedRing K] in
+private theorem ufoldGroupItemsTime_time_ge [FloorSemiring K] (inst : RRRSInstance K)
+    (i : Fin inst.n) (β : K) (sorted : List (IndexedPiece K (inst.m i)))
+    (ps : List (Fin (inst.m i))) (acc : UGroupArcTable K (inst.m i)) :
+    ps.length ≤ (ufoldGroupItemsTime inst i β sorted ps acc).time := by
+  induction ps generalizing acc with
+  | nil => simp [ufoldGroupItemsTime]
+  | cons p ps ih =>
+    simp only [ufoldGroupItemsTime, TimeM.time_bind, List.length_cons]
+    have hge1 : 1 ≤ (uevalItemTime inst i β sorted p).time := by
+      simp only [uevalItemTime, TimeM.time_bind]
+      omega
+    rw [Nat.add_comm ps.length 1]
+    exact Nat.add_le_add hge1 (ih _)
+
+omit [IsStrictOrderedRing K] in
+/-- Lower bound on the time of `computeUGroupArcCostsTime`: at least `m_i` operations. -/
+theorem computeUGroupArcCostsTime_time_ge [FloorSemiring K] (inst : RRRSInstance K)
+    (i : Fin inst.n) (β : K) : inst.m i ≤ (computeUGroupArcCostsTime inst i β).time := by
+  simp only [computeUGroupArcCostsTime, TimeM.time_bind]
+  refine Nat.le_trans ?_ (Nat.le_add_left _ _)
+  refine Nat.le_trans ?_ (Nat.le_add_left _ _)
+  simpa only [List.length_finRange] using
+    ufoldGroupItemsTime_time_ge inst i β _ (List.finRange (inst.m i)) _
 
 end UnboundedSubproblem
 

@@ -1,5 +1,7 @@
 # Positive Lower Density for Hofstadter's $ab-1$ Problem (`arXiv:2608.07910`)
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of Samuel Korsky, *Positive Lower Density for Hofstadter's $ab-1$ Problem* (`arXiv:2608.07910v1`), proving that Hofstadter's $ab - 1$ set $A$ has positive lower asymptotic density (Theorem 1, Erdős Problem #424 / OEIS A005244).
 
 ## Formalization Notes

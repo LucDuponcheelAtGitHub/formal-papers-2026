@@ -19,7 +19,7 @@ import Mathlib.Analysis.Complex.ExponentialBounds
 # End-to-End Algorithm 1 (`alg:wStar`) and Core Parameter Schedules
 
 Formalization of Algorithm 1 (`alg:wStar`, `main.tex` L392--509) and basic parameter bounds for
-*Linear Regression with Unknown Truncation Beyond Gaussian Features* (`arXiv:2602.12534v1`), proved
+*Linear Regression with Unknown Truncation Beyond Gaussian Features* (`arXiv:2602.12534v2`), proved
 under standard Lean axioms:
 
 1. **Algorithm 1 schedules**: `mainSetError`, `mainClipRadius`, `mainSetNumRemoved`,

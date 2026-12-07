@@ -27,7 +27,7 @@ import Mathlib.Tactic.Ring
 
 Formalization of structural matrix-conditioning controls and Rump polynomial cancellation
 benchmarks from Xinye Chen, *Automated Numerical Stability Analysis of Deep Learning Operators*
-(`arXiv:2607.25494v1`), proved under standard Lean axioms:
+(`arXiv:2607.25494v4`), proved under standard Lean axioms:
 1. **Orthogonal `2 × 2` rotation (`rotMatrix θ`)**: orthogonal group membership, unit determinant,
    `‖rotMatrix θ‖ = 1`, `κ₂(Q(θ)) = 1`, Euclidean isometry, `relConditionMeasure = 1`, `θ = π / 4`.
 2. **`12 × 12` Hilbert linear system (`hilbert12`)**: positive definiteness, invertibility,
@@ -53,7 +53,7 @@ benchmarks from Xinye Chen, *Automated Numerical Stability Analysis of Deep Lear
   `rumpPoly_cancellationRatio_contrast`, `rumpPoly_bad_fp32_collapse`,
   `rumpPoly_bad_fp64_collapse`, `rumpPoly_benign_accurate`.
 
-## Source correspondence (`main.tex`, `arXiv:2607.25494v1`)
+## Source correspondence (`main.tex`, `arXiv:2607.25494v4`)
 
 - Section 4.2 (`\label{eq:control-orthogonal}`–`\label{eq:control-rump}`): `rotMatrix*`,
   `hilbert12*`, `clusteredVandermonde*`,

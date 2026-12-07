@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work): Adapted (AI-generated Lean 4
 formalization) from: Harbir Antil, Alonso J. Bustos, Sean P. Carney,
 Benjamín Venegas, "Risk-averse optimization under distributional
-uncertainty with Rockafellian relaxation", arXiv:2604.00226 (v1),
+uncertainty with Rockafellian relaxation", arXiv:2604.00226 (v2),
 https://arxiv.org/abs/2604.00226. Original paper copyright (c) 2026
 the author(s), licensed under CC BY 4.0
 (https://creativecommons.org/licenses/by/4.0/), provided without
@@ -14,26 +14,26 @@ See README.md. -/
 
 public import Mathlib.Analysis.Normed.Operator.Compact.Basic
 public import Mathlib.MeasureTheory.Function.LpSpace.Basic
-public import Papers.arxiv_2604_00226.ConstrainedRockafellians
 public import Papers.arxiv_2604_00226.CorruptedFormulation
 public import Papers.arxiv_2604_00226.PerturbationSpaces
 public import Papers.arxiv_2604_00226.Smoothing
 public import Papers.arxiv_2604_00226.UncorruptedObjectives
-public import Papers.arxiv_2604_00226.WeakStrongGamma
 
 import Mathlib.Analysis.Normed.Module.FiniteDimension
 import Mathlib.Analysis.SpecialFunctions.Integrability.Basic
 import Mathlib.MeasureTheory.Function.L2Space
 import Mathlib.MeasureTheory.Function.LpSeminorm.CompareExp
 import Mathlib.MeasureTheory.Measure.Lebesgue.Basic
+import Papers.arxiv_2604_00226.ConstrainedRockafellians
+import Papers.arxiv_2604_00226.WeakStrongGamma
 import TauCeti.MeasureTheory.Function.Lp.FiniteDimensional
 
 /-!
 # Section 5.1: Finite-Measure Simplifications and Finite-Dimensional `L^r` Embeddings
 
 This module formalizes the foundational space simplifications and finite-dimensional `L^r`
-embeddings for Section 5.1 of Antil, Bustos, Carney, and Venegas (`arXiv:2604.00226v1`,
-`Preprint.tex`, `\label{subsec:finite-dimensional case}`): when the sample space `Ξ` is finite-
+embeddings for Section 5.1 of Antil, Bustos, Carney, and Venegas (`arXiv:2604.00226v2`,
+`Preprint.tex`, Section 5.1): when the sample space `Ξ` is finite-
 dimensional and `μ Ξ < ⊤`, taking `Ξtilde n = univ` and `Ξ_n n = univ` collapses
 `probDensitySubSet μ q univ` to `probDensitySet μ q` and `corruptionMapSubSet μ q' univ` to
 `univ`, identifies `L^r(μ.restrict univ)` with `L^r(μ)` and `(ι → L^r(μ))` with `L^r(μ; Ξ)`,
@@ -63,13 +63,12 @@ counterexample to the lower-to-higher `L^p` inclusion claimed in eq. (5.2).
 
 ## Source correspondence
 
-* `Preprint.tex` (`arXiv:2604.00226v1`),
-  `\label{subsec:finite-dimensional case}`: simplified spaces
-  (`eq:simplifications-compact-embeddings-1`, eq. (5.2), eq. (5.3)).
+* `Preprint.tex` (`arXiv:2604.00226v2`),
+  Section 5.1: simplified spaces (eq. (5.1), eq. (5.2), and direct-sum display at L1747).
 
 ## Source notes
 
-* In `arXiv:2604.00226v1`, Section 5.1 (`Preprint.tex`, lines 1737–1745, eq. (5.2)) claims that
+* In `arXiv:2604.00226v2`, Section 5.1 (`Preprint.tex`, lines 1737–1745, eq. (5.2)) claims that
   when `q' ≥ q`, a compact inclusion `W̃ ↪ L^q(Ξ)` yields `W̃^n ↪ [L^q(Ξ)]^n ≃ L^q(Ξ; Ξ)` and hence
   satisfies Assumption 4.2 via `L^{q'}(Ξ) ↪ L^q(Ξ)`. However, when `q' > q`, the continuous
   inclusion goes from the higher exponent `L^{q'}` into `L^q`, not from `L^q` into `L^{q'}`;
@@ -256,7 +255,7 @@ theorem simpleEnrichedEmbedCLM_apply [NormedAddCommGroup E] [NormedSpace ℝ E]
     simpleEnrichedEmbedCLM μ r ιW S_sub (w, v) = ιW w + (v : Lp E r μ) := by rfl
 
 /-- For `S_set = univ`, the range of `enrichedEmbedCLM` equals `W ⊔ S_sub` (`T_ε = W ⊕ span{ρ_ε}`
-and `𝐓_ε = 𝐖 ⊕ span{I, η_ε}` in eq. (5.3)). -/
+and `𝐓_ε = 𝐖 ⊕ span{I, η_ε}`, following eq. (5.2) at `Preprint.tex:1747`). -/
 theorem enrichedRange_univ_eq_sup [NormedAddCommGroup E] [NormedSpace ℝ E]
     [NormedAddCommGroup W] [NormedSpace ℝ W]
     (μ : Measure Ξ) (r : ℝ≥0∞) [Fact (1 ≤ r)]

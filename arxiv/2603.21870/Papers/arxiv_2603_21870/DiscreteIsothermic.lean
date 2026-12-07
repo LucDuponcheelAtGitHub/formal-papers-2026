@@ -140,7 +140,7 @@ structure DiscreteIsothermicSurface (B : LinearMap.BilinForm ℝ V) (D : Set (�
 /-- **Definition 2.7 (Discrete polynomial conserved quantity)**: a polynomial
 `P(t)_p = ∑_{ι=0}^d t^ι P^{(ι)}_p` of degree at most `d` with pointwise nonzero coefficients
 (`∃ ι, P^{(ι)}_p ≠ 0`) satisfying the **degree `d` edge property** `Γ(t)_{ji} P(t)_i = P(t)_j`
-(Equation `(2.3)` / `\eqref{eqn:edge}`) on every horizontal and vertical edge of `D²`. -/
+(Equation `(2.2)`, `discPrinciple-new.tex:453`) on every horizontal and vertical edge of `D²`. -/
 structure DiscretePolynomialConservedQuantity (B : LinearMap.BilinForm ℝ V)
     (D : Set (ℤ × ℤ)) (F : ℤ × ℤ → Projectivization ℝ V)
     (edgeLabel : (ℤ × ℤ) → (ℤ × ℤ) → ℝ) (d : ℕ) where
@@ -189,11 +189,11 @@ def IsDiscreteSpecialIsothermic (B : LinearMap.BilinForm ℝ V)
 theorem isDiscreteSpecialIsothermic_def (B : LinearMap.BilinForm ℝ V)
     (D : Set (ℤ × ℤ)) (F : DiscreteIsothermicSurface B D) (d : ℕ) :
     IsDiscreteSpecialIsothermic B D F d ↔
-      Nonempty (DiscretePolynomialConservedQuantity B D F.F F.edgeLabel d) := Iff.rfl
+      Nonempty (DiscretePolynomialConservedQuantity B D F.F F.edgeLabel d) := by rfl
 
-/-- **Degree `d` edge property** (Equation `(2.3)` / `\eqref{eqn:edge}`) on a single edge `(ij)`
-with label `m_ij ≠ 0` between non-orthogonal null lines `L_i, L_j`: both `P_i(t)` and `P_j(t)`
-are pointwise nonzero polynomials of degree at most `d` satisfying
+/-- **Degree `d` edge property** (Equation `(2.2)`, `discPrinciple-new.tex:453`) on a single edge
+`(ij)` with label `m_ij ≠ 0` between non-orthogonal null lines `L_i, L_j`: both `P_i(t)` and
+`P_j(t)` are pointwise nonzero polynomials of degree at most `d` satisfying
 `Γ_{L_i}^{L_j}(1 - t / m_ij) P_i(t) = P_j(t)` for all `t ≠ m_ij`. -/
 def HasDegreeDEdgeProperty (B : LinearMap.BilinForm ℝ V)
     (L_i L_j : Projectivization ℝ V) (m_ij : ℝ) (d : ℕ)
@@ -214,9 +214,9 @@ variable {E H M V : Type*}
   [TopologicalSpace M] [ChartedSpace H M] [IsManifold I 2 M]
   [NormedAddCommGroup V] [NormedSpace ℝ V] [FiniteDimensional ℝ V]
 
-/-- **Lemma 2.9 (`\label{onlylem}`, witnessed form)**: for a Darboux pair `(S, SHat)` with
-parameter `μ` and a pointwise nonzero degree-`d` polynomial conserved quantity `p` of `S`,
-`IsBacklundTransformWith hB S SHat μ p` holds if and only if there exists a degree-`d`
+/-- **Lemma 2.9 (`discPrinciple-new.tex:468-470`, witnessed form)**: for a Darboux pair
+`(S, SHat)` with parameter `μ` and a pointwise nonzero degree-`d` polynomial conserved quantity
+`p` of `S`, `IsBacklundTransformWith hB S SHat μ p` holds if and only if there exists a degree-`d`
 polynomial conserved quantity `pHat` of `SHat` satisfying the degree-`d` edge property between
 `S.f x` and `SHat.f x` at every point `x ∈ M`. -/
 theorem backlundTransformWith_iff_degreeDEdgeProperty {B : LinearMap.BilinForm ℝ V}
@@ -240,8 +240,8 @@ theorem backlundTransformWith_iff_degreeDEdgeProperty {B : LinearMap.BilinForm �
     simpa [pHatRaw_apply, PolynomialConservedQuantity.eval_apply] using (hedge x).2.2.2.2 t ht
 
 omit [FiniteDimensional ℝ V] in
-/-- **Lemma 2.9 (`\label{onlylem}`, paired form)**: a Darboux transform `SHat` of a smooth
-special isothermic surface `S` of type `d` with spectral parameter `μ` (carrying pointwise
+/-- **Lemma 2.9 (`discPrinciple-new.tex:468-470`, paired form)**: a Darboux transform `SHat` of a
+smooth special isothermic surface `S` of type `d` with spectral parameter `μ` (carrying pointwise
 nonzero polynomial conserved quantities `p` of `S` and `pHat` of `SHat`) satisfies the Bäcklund
 orthogonality and transport relations if and only if it satisfies the degree-`d` edge property
 between `S.f x` and `SHat.f x` for all `x ∈ M`. -/
@@ -267,10 +267,10 @@ theorem backlundTransform_iff_degreeDEdgeProperty {B : LinearMap.BilinForm ℝ V
     · simpa [pHatRaw_apply, PolynomialConservedQuantity.eval_apply] using (hedge x).2.2.2.2 t ht
     · simpa [PolynomialConservedQuantity.eval_apply] using ((hedge x).2.2.2.2 t ht).symm
 
-/-- **Lemma 2.9 (`\label{onlylem}`, existential form)**: for a Darboux pair `(S, SHat)` with
-parameter `μ`, `IsBacklundTransform hB S SHat μ d` holds if and only if `S` and `SHat` admit
-degree-`d` polynomial conserved quantities `p, pHat` satisfying the degree-`d` edge property
-pointwise on `M`. -/
+/-- **Lemma 2.9 (`discPrinciple-new.tex:468-470`, existential form)**: for a Darboux pair
+`(S, SHat)` with parameter `μ`, `IsBacklundTransform hB S SHat μ d` holds if and only if `S` and
+`SHat` admit degree-`d` polynomial conserved quantities `p, pHat` satisfying the degree-`d` edge
+property pointwise on `M`. -/
 theorem isBacklundTransform_iff_exists_degreeDEdgeProperty
     {B : LinearMap.BilinForm ℝ V} (hB : B.IsSymm)
     {S SHat : SmoothIsothermicSurface B I M} {μ : ℝ}
@@ -935,11 +935,11 @@ def BacklundBoundaryData.p {B : LinearMap.BilinForm ℝ V} {hB : B.IsSymm}
 
 @[simp] theorem BacklundBoundaryData.p_zero_zero {B : LinearMap.BilinForm ℝ V} {hB : B.IsSymm}
     {L : DarbouxBianchiLattice hB I M} {d : ℕ} (bd : BacklundBoundaryData L d) :
-    bd.p 0 0 = bd.pRow 0 := by simp only [BacklundBoundaryData.p, buildLatticeRow]
+    bd.p 0 0 = bd.pRow 0 := by rfl
 
 theorem BacklundBoundaryData.p_row {B : LinearMap.BilinForm ℝ V} {hB : B.IsSymm}
     {L : DarbouxBianchiLattice hB I M} {d : ℕ} (bd : BacklundBoundaryData L d) (m : ℕ) :
-    bd.p m 0 = bd.pRow m := by simp only [BacklundBoundaryData.p, buildLatticeRow]
+    bd.p m 0 = bd.pRow m := by rfl
 
 theorem BacklundBoundaryData.p_col {B : LinearMap.BilinForm ℝ V} {hB : B.IsSymm}
     {L : DarbouxBianchiLattice hB I M} {d : ℕ} (bd : BacklundBoundaryData L d) (n : ℕ) :
@@ -1024,9 +1024,10 @@ inductively constructed conserved quantities `bd.p m n` at `x ∈ M`. -/
     (bd : BacklundBoundaryData L d) (x : M) (ι : Fin (d + 1)) (q : ℤ × ℤ) :
     (bd.sampleConservedQuantity x).coeff ι q = (bd.p q.1.toNat q.2.toNat).coeff ι x := rfl
 
-/-- **Theorem 2.10 (`\label{mainthm}`, boundary-data form)**: for a smooth special isothermic
-surface of type `d`, evaluating a `DarbouxBianchiLattice` equipped with `BacklundBoundaryData` at
-a single point `x ∈ M` yields a discrete special isothermic surface of type `d`. -/
+/-- **Theorem 2.10 (`discPrinciple-new.tex:488-490`, boundary-data form)**: for a smooth special
+isothermic surface of type `d`, evaluating a `DarbouxBianchiLattice` equipped with
+`BacklundBoundaryData` at a single point `x ∈ M` yields a discrete special isothermic surface of
+type `d`. -/
 theorem BacklundBoundaryData.discreteSpecialIsothermic {B : LinearMap.BilinForm ℝ V}
     {hB : B.IsSymm} {L : DarbouxBianchiLattice hB I M} {d : ℕ}
     (bd : BacklundBoundaryData L d) (x : M) :

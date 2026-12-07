@@ -115,18 +115,24 @@ theorem castTy_castTy_eq {Ω : List Ty} {U V₁ V₂ W : Ty}
 
 /-- **Definition 1** (`main.tex:965-971`): a term transformer of signature `(U₁, ..., Uₙ, V)` maps
 typed `L⁺`-terms `u₁ : U₁, ..., uₙ : Uₙ` (in any `λ`-context `Δ`) to a term of type `V` while
-introducing no new free individual variables and respecting `Conv`. -/
+introducing no new free individual or `λ`-bound variables and respecting `Conv`. -/
 @[ext]
 structure TermTransformer (L : FirstOrder.Language.{u, v}) {n : ℕ}
     (Us : Fin n → Ty) (V : Ty) where
   /-- Underlying term mapping in every `λ`-context `Δ`. -/
   toFun : ∀ {Δ : List Ty}, (∀ i : Fin n, Term L Δ (Us i)) → Term L Δ V
-  /-- Condition (1): every free individual variable of `F u` occurs free in some `uᵢ`. -/
+  /-- Condition (1) on individual variables: every free individual variable of `F u` occurs free
+  in some `uᵢ`. -/
   freeIndVars_subset : ∀ {Δ : List Ty} (u : ∀ i : Fin n, Term L Δ (Us i)),
     (toFun u).freeIndVars ⊆ Finset.univ.biUnion (fun i ↦ (u i).freeIndVars)
   /-- Condition (2): pointwise convertible inputs yield convertible outputs. -/
   conv_congr : ∀ {Δ : List Ty} {u v : ∀ i : Fin n, Term L Δ (Us i)},
     (∀ i, Conv (u i) (v i)) → Conv (toFun u) (toFun v)
+  /-- Condition (1) on `λ`-variables (renaming naturality): `F` commutes with de Bruijn context
+  renamings `ρ`, ruling out unused free `λ`-variables when `Δ ≠ []`. -/
+  ren_nat : ∀ {Δ₁ Δ₂ : List Ty} (ρ : ∀ {W}, Var Δ₁ W → Var Δ₂ W)
+    (u : ∀ i : Fin n, Term L Δ₁ (Us i)),
+    (toFun u).ren ρ = toFun (fun i ↦ (u i).ren ρ)
 
 /-- Consequence of Definition 1(1) (`main.tex:968`): closed inputs yield a closed output. -/
 theorem TermTransformer.isClosed {n : ℕ} {Us : Fin n → Ty} {V : Ty}
@@ -138,6 +144,18 @@ theorem TermTransformer.isClosed {n : ℕ} {Us : Fin n → Ty} {V : Ty}
   rcases hmem with ⟨i, _, hi⟩
   have hci : (u i).freeIndVars = ∅ := Term.isClosed_iff.mp (hu i)
   simp [hci] at hi
+
+/-- Naturality of a `TermTransformer` under context weakening `Term.weaken`. -/
+theorem TermTransformer.weaken {n : ℕ} {Us : Fin n → Ty} {V W : Ty}
+    (F : TermTransformer L Us V) {Δ : List Ty} (u : ∀ i : Fin n, Term L Δ (Us i)) :
+    (F.toFun u).weaken (W := W) = F.toFun (fun i ↦ (u i).weaken (W := W)) :=
+  F.ren_nat (fun x ↦ .vs x) u
+
+/-- Naturality of a `TermTransformer` under lifting from the empty `λ`-context `Term.liftClosed`. -/
+theorem TermTransformer.liftClosed {n : ℕ} {Us : Fin n → Ty} {V : Ty}
+    (F : TermTransformer L Us V) {Δ : List Ty} (u : ∀ i : Fin n, Term L [] (Us i)) :
+    (F.toFun u).liftClosed (Δ := Δ) = F.toFun (fun i ↦ (u i).liftClosed (Δ := Δ)) :=
+  F.ren_nat (fun x ↦ x.elim0) u
 
 /-! ### Argument-Tuple Combinators for List Sequents -/
 

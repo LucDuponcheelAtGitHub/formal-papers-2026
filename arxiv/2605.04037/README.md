@@ -1,5 +1,7 @@
 # Lean 4 Formalization of `arXiv:2605.04037v1`
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 ## Formalization Notes
 
 This document records statement discrepancies and formalization notes encountered while translating Giulia Sambataro and Virginie Ehrlacher, *"Model order reduction for parametrized variational inequalities: application to crowd motion"* (`arXiv:2605.04037v1`, https://arxiv.org/abs/2605.04037, licensed under CC BY 4.0; see `## Source & Attribution` for full attribution), into Lean 4 under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`).

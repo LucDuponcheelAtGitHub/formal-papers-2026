@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Witold Bednorz, Rafał Martynek, Rafał
    Meller, "Operator-norm Sudakov minoration for Gaussian chaos of order two",
-   arXiv:2609.23558 (v1), https://arxiv.org/abs/2609.23558. Original paper copyright (c) 2026
+   arXiv:2609.23558 (v2), https://arxiv.org/abs/2609.23558. Original paper copyright (c) 2026
    the author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/),
    provided without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
    Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
@@ -32,7 +32,7 @@ import TauCeti.Topology.Algebra.Module.FiniteDimension
 # Gaussian Shift Inequality and Gaussian Cross-Term Bounds (Lemma 4.1)
 
 This module formalizes the Section 4 Gaussian shift inequality,
-support-seminorm setup, and Gaussian cross-term bounds (Lemma 4.1) of `arXiv:2609.23558v1`
+support-seminorm setup, and Gaussian cross-term bounds (Lemma 4.1) of `arXiv:2609.23558v2`
 under standard Lean axioms:
 
 1. **Gaussian shift Cauchy–Schwarz inequality and Section 4 setup**:

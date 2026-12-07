@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Run Zheng, Yaoran Yang, Yutong Zhang, Haode
    Yan, Maosheng Xiong, "Counterexamples to Charpin's Conjecture on BCH codes", arXiv:2607.28741
-   (v1), https://arxiv.org/abs/2607.28741v1. Original paper copyright (c) 2026 the author(s),
+   (v3), https://arxiv.org/abs/2607.28741v3. Original paper copyright (c) 2026 the author(s),
    licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without
    warranties (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications:
    mathematical statements and proofs translated and formalized in Lean 4; no endorsement by the
@@ -28,14 +28,14 @@ import TauCeti.Algebra.Polynomial.AdditivePolynomial
 
 Reusable finite-field quadratic-form and subspace-polynomial helpers over a binary field $F$
 ($|F| = 2$) and degree-$m$ extensions $K / F$ for Section III, Lemma 2 (`\label{kl}`, Kasami and
-Lin 1972) of `arXiv:2607.28741v1` (`eq_zero_or_eq_one_of_card_two`, `two_eq_zero_of_card_two`,
+Lin 1972) of `arXiv:2607.28741v3` (`eq_zero_or_eq_one_of_card_two`, `two_eq_zero_of_card_two`,
 `add_self_eq_zero_of_card_two`, `eq_zero_or_eq_one_of_sq_eq`, `mkLinearMapOfAdd`,
 `exists_subspace_additivePoly`, `exists_linear_shift_two_mul_card`, `trPoly`, `trLinearPoly`,
 `quadLagSubmodule`, `polarEval`, `radSubmodule`, `polarBilinMap`).
 
 ## Source correspondence
 Supporting binary quadratic-form and linearized-polynomial machinery for Section III, Lemma 2 of
-`arXiv:2607.28741v1`.
+`arXiv:2607.28741v3`.
 
 ## Formalization Notes
 None.

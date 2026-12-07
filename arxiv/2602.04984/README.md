@@ -1,5 +1,7 @@
 # Formalization of *Branch-and-price strikes back for the $k$-vertex cut problem* (`arXiv:2602.04984v2`)
 
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of the mathematical definitions, integer and linear programming formulations,
 polyhedral relaxations, pricing and branching algorithms, symmetry-breaking results, valid
 inequalities, primal heuristic, and complexity reductions of `arXiv:2602.04984v2` (`PREPRINT_V2.tex`),

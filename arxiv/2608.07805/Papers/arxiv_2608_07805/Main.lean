@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Rupert L. Frank, Paata Ivanisvili, "A
-   counterexample to the Kato conjecture for positive commutators", arXiv:2608.07805 (v4),
+   counterexample to the Kato conjecture for positive commutators", arXiv:2608.07805 (v1),
    https://arxiv.org/abs/2608.07805. Original paper copyright (c) 2026 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -23,7 +23,7 @@ import Mathlib.MeasureTheory.Measure.OpenPos
 
 This module proves the two headline results from Section 1 of Rupert L. Frank and Paata
 Ivanisvili, *A counterexample to the Kato conjecture for positive commutators*
-(`arXiv:2608.07805v4`):
+(`arXiv:2608.07805v1`):
 
 1. **Theorem 1 (`\label{thm:main}`, `mainCommutator_pos_and_trace`)**: the operator
    $C := i[\arctan(P), \arctan(Q)]$ on $L^2(\mathbb{R})$ is nonnegative, trace class, and satisfies
@@ -46,7 +46,7 @@ Ivanisvili, *A counterexample to the Kato conjecture for positive commutators*
 
 ## Source correspondence
 
-Corresponds to `main_v4.tex` (`arXiv:2608.07805v4`), Section 1:
+Corresponds to `main_v4.tex` (`arXiv:2608.07805v1`), Section 1:
 * Theorem 1 (`\label{thm:main}`, `\label{eq:main-positive}`, `\label{eq:trace-main}`):
   `mainCommutator_pos_and_trace`, `mainCommutator_ne_zero`.
 * Line 211 (simpler proof via `lem:k-bound`): `mainCommutator_pos_and_trace_of_schur`.

@@ -868,7 +868,8 @@ theorem th_frustrated_cycle_converse_counterexample :
     have h0 : pairCost c6Cost hadj.ne true true = 0 := by rw [c6Cost_pair]; simp
     rw [c6Cost_pair] at h0
     linarith
-  · exact ⟨{0, 1, 2}, Finset.mem_image.mpr ⟨⟨1, by decide⟩, by decide, by decide⟩⟩
+  · exact ⟨{0, 1, 2}, Finset.mem_filter.mpr
+      ⟨Finset.mem_image.mpr ⟨⟨1, by decide⟩, by decide, by decide⟩, by decide⟩⟩
   · exact th_strict_tightening (fun _ h ↦ nonempty_of_mem_graphFactors h)
       Finset.Subset.rfl (by norm_num) c6Seq
 

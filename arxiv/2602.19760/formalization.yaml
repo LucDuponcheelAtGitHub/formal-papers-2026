@@ -23,8 +23,8 @@ sources:
     url: "https://arxiv.org/abs/2602.19760"
     source_category: "arxiv"
     arxiv: "2602.19760"
-    arxiv_version: "v7"
-    updated_date: "2026-04-01"
+    arxiv_version: "v3"
+    updated_date: "2026-05-29"
     venue: "arXiv math.NA"
     note: "source_tarball_sha256=34423cb48d49859edf89c51f7ae45691a1e09bc2b824573c8922be785aaec4f0"
 

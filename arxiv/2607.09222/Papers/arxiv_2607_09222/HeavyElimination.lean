@@ -38,9 +38,9 @@ rank-wise loss-control estimates:
 
 ## Source correspondence
 
-Formalizes heavy-node elimination and `\label{lem:loss_control}` from
+Formalizes heavy-node elimination and Lemma 10 from
 `main/sampling_distributions.tex` (lines 89–242,
-`\label{subsec:derivation-DAG}`) of `arXiv:2607.09222v1`.
+Section 3.3) of `arXiv:2607.09222v1`.
 -/
 
 public section
@@ -66,7 +66,7 @@ lemma isHeavy_def (D : DerivationDAG A t) (ε : ℝ) (v : D.V) :
 
 @[simp]
 lemma isHeavy_iff (D : DerivationDAG A t) {ε : ℝ} {v : D.V} :
-    D.IsHeavy ε v ↔ 1 / ε ≤ (D.δ v : ℝ) := Iff.rfl
+    D.IsHeavy ε v ↔ 1 / ε ≤ (D.δ v : ℝ) := by rfl
 
 /-- Sinks of a derivation DAG are never heavy when the root is non-heavy. -/
 lemma not_isHeavy_sink (D : DerivationDAG A t) {ε : ℝ}
@@ -702,7 +702,7 @@ theorem not_isHeavy_reducedDAG (D : DerivationDAG A t) (hA : ∀ i j, 0 ≤ A i 
     {ε : ℝ} (hε : 0 < ε) (hroot : (D.δ D.root : ℝ) < 1 / ε)
     (v : (D.reducedDAG hA hε hroot).V) :
     ¬ (D.reducedDAG hA hε hroot).IsHeavy ε v :=
-  v.2
+  (v.2 : ¬ (D.reducedDAG hA hε hroot).IsHeavy ε v)
 
 /-- Eliminating heavy nodes leaves `δ v` unchanged on every surviving vertex `v`. -/
 @[simp]

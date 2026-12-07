@@ -74,7 +74,7 @@ verified under standard Lean axioms.
 
 ## Source correspondence
 - `arXiv:2604.10613v1` (`NCFE.tex`):
-  - Error metrics and EOC (`\label{sec:5}`, display equations for $L^p$, $L^1$, $L^2$, $H^1$,
+  - Error metrics and EOC (Section 5, display equations for $L^p$, $L^1$, $L^2$, $H^1$,
     nodal $L^\infty$, $\mathrm{RelError}_{L^\infty}$, $\mathrm{EOC}$, and
     $\mathrm{RelError}_{\mathcal{M}}$).
   - Test Case 1: 1D product kernel + binary breakage exact solution and moments $1 + t$, $1$.
@@ -415,6 +415,24 @@ theorem relEssSupError_eq_zero_of_ae_eq {d : ℕ} {xMax : Fin d → ℝ} {u u_h 
     filter_upwards [h] with x hx; simp [hx]
   rw [relEssSupError_apply, eLpNorm_congr_ae h0, eLpNorm_zero, ENNReal.toReal_zero, zero_div]
 
+/-- Nonzero evaluation witness `relEssSupError xMax (fun _ ↦ 2) (fun _ ↦ 1) = 1 / 2` on
+$\mathcal{D}$ with positive hypervolume. -/
+theorem relEssSupError_const_witness {d : ℕ} {xMax : Fin d → ℝ} (hx : ∀ i, 0 < xMax i) :
+    relEssSupError xMax (fun _ ↦ 2) (fun _ ↦ 1) = 1 / 2 := by
+  have hNe0 : truncMeasure xMax ≠ 0 := by
+    intro h0
+    have hReal : (truncMeasure xMax).real univ = 0 := by rw [h0]; simp [Measure.real_def]
+    rw [truncMeasure_real_univ (fun i ↦ (hx i).le)] at hReal
+    exact (truncVol_pos hx).ne' hReal
+  have hDiff : eLpNorm (fun _ : Euc[d] ↦ (2 : ℝ) - 1) ⊤ (truncMeasure xMax) = (1 : ENNReal) := by
+    rw [eLpNorm_const _ ENNReal.top_ne_zero hNe0]
+    simp [Real.eNorm_eq_ofReal_abs]; norm_num
+  have hU : eLpNorm (fun _ : Euc[d] ↦ (2 : ℝ)) ⊤ (truncMeasure xMax) = (2 : ENNReal) := by
+    rw [eLpNorm_const _ ENNReal.top_ne_zero hNe0]
+    simp [Real.eNorm_eq_ofReal_abs]
+  rw [relEssSupError_apply, Pi.sub_def, hDiff, hU]
+  norm_num
+
 /-- Experimental order of convergence
 $\mathrm{EOC} = \ln(\mathcal{E}_1 / \mathcal{E}_2) / \ln(h_1 / h_2)$ across two mesh sizes. -/
 def expOrderOfConv (err₁ err₂ h₁ h₂ : ℝ) : ℝ :=
@@ -551,12 +569,33 @@ private lemma setIntegral_lowerBox1 (y : Euc[1]) (g : ℝ → ℝ) :
   exact measurePreserving_euc1MeasEquiv.setIntegral_preimage_emb
     euc1MeasEquiv.measurableEmbedding g (Ioc 0 (y 0))
 
+private lemma integrableOn_posOrthant1 {g : ℝ → ℝ} (hg : IntegrableOn g (Ioi (0 : ℝ))) :
+    IntegrableOn (fun x : Euc[1] ↦ g (x 0)) (posOrthant 1) := by
+  rw [← preimage_euc1_Ioi_zero]
+  exact (measurePreserving_euc1MeasEquiv.integrableOn_comp_preimage
+    euc1MeasEquiv.measurableEmbedding).mpr hg
+
+private lemma integrableOn_upperRay1 (x : Euc[1]) {g : ℝ → ℝ}
+    (hg : IntegrableOn g (Ioi (x 0))) :
+    IntegrableOn (fun y : Euc[1] ↦ g (y 0)) (upperRay x) := by
+  rw [← preimage_euc1_Ici x]
+  refine (measurePreserving_euc1MeasEquiv.integrableOn_comp_preimage
+    euc1MeasEquiv.measurableEmbedding).mpr ?_
+  rwa [IntegrableOn, ← MeasureTheory.restrict_Ioi_eq_restrict_Ici]
+
 private lemma integrableOn_lowerBox1 (y : Euc[1]) {g : ℝ → ℝ}
     (hg : IntegrableOn g (Ioc 0 (y 0))) :
     IntegrableOn (fun x : Euc[1] ↦ g (x 0)) (lowerBox y) := by
   rw [← preimage_euc1_Ioc y]
   exact (measurePreserving_euc1MeasEquiv.integrableOn_comp_preimage
     euc1MeasEquiv.measurableEmbedding).mpr hg
+
+private lemma integrableOn_exp_neg_mul_Ioi {a : ℝ} (ha : 0 < a) (c : ℝ) :
+    IntegrableOn (fun r : ℝ ↦ Real.exp (-r * a)) (Ioi c) := by
+  have hEq : (fun r : ℝ ↦ Real.exp (-r * a)) = fun r ↦ Real.exp ((-a) * r) :=
+    funext fun r ↦ by ring_nf
+  rw [hEq]
+  exact integrableOn_exp_mul_Ioi (neg_lt_zero.mpr ha) c
 
 private lemma integral_exp_neg_mul_Ioi {a : ℝ} (ha : 0 < a) (c : ℝ) :
     (∫ r in Ioi c, Real.exp (-r * a)) = Real.exp (-c * a) / a := by
@@ -566,6 +605,30 @@ private lemma integral_exp_neg_mul_Ioi {a : ℝ} (ha : 0 < a) (c : ℝ) :
   have hne : a ≠ 0 := ha.ne'
   have hc : (-a) * c = -c * a := by ring
   rw [hc]; field_simp [hne]
+
+private lemma integrableOn_mul_exp_neg_mul_Ioi_zero {a : ℝ} (ha : 0 < a) :
+    IntegrableOn (fun r : ℝ ↦ r * Real.exp (-r * a)) (Ioi 0) := by
+  let F : ℝ → ℝ := fun r ↦ -((a * r + 1) / a ^ 2) * Real.exp (-r * a)
+  have hDer : ∀ r : ℝ, HasDerivAt F (r * Real.exp (-r * a)) r := fun r ↦ by
+    have h1 : HasDerivAt (fun s : ℝ ↦ -((a * s + 1) / a ^ 2)) (-a / a ^ 2) r :=
+      ((((hasDerivAt_id r).const_mul a).add_const 1).div_const (a ^ 2)).neg.congr_deriv (by ring)
+    have h2 : HasDerivAt (fun s : ℝ ↦ Real.exp (-s * a)) (-a * Real.exp (-r * a)) r :=
+      (((hasDerivAt_id r).neg.mul_const a).exp).congr_deriv (by simp; ring)
+    refine (h1.mul h2).congr_deriv ?_
+    field_simp [ha.ne']; ring
+  have hTendsto : Tendsto F atTop (𝓝 0) := by
+    have hScale : Tendsto (fun r : ℝ ↦ a * r) atTop atTop := tendsto_id.const_mul_atTop ha
+    have hT1 : Tendsto (fun r : ℝ ↦ (a * r) * Real.exp (-(a * r))) atTop (𝓝 0) :=
+      ((Real.tendsto_pow_mul_exp_neg_atTop_nhds_zero 1).comp hScale).congr fun r ↦ by simp
+    have hT2 : Tendsto (fun r : ℝ ↦ Real.exp (-(a * r))) atTop (𝓝 0) :=
+      Real.tendsto_exp_neg_atTop_nhds_zero.comp hScale
+    have h0 := (hT1.add hT2).const_mul (-(1 / a ^ 2))
+    simp only [add_zero, mul_zero] at h0
+    refine h0.congr fun r ↦ ?_
+    dsimp only [F]
+    rw [show -(a * r) = -r * a by ring]; ring
+  exact integrableOn_Ioi_deriv_of_nonneg' (fun r _ ↦ hDer r)
+    (fun r hr ↦ mul_nonneg hr.le (Real.exp_pos _).le) hTendsto
 
 private lemma integral_mul_exp_neg_mul_Ioi_zero {a : ℝ} (ha : 0 < a) :
     (∫ r in Ioi (0 : ℝ), r * Real.exp (-r * a)) = 1 / a ^ 2 := by
@@ -588,10 +651,8 @@ private lemma integral_mul_exp_neg_mul_Ioi_zero {a : ℝ} (ha : 0 < a) :
     refine h0.congr fun r ↦ ?_
     dsimp only [F]
     rw [show -(a * r) = -r * a by ring]; ring
-  have hInt : IntegrableOn (fun r : ℝ ↦ r * Real.exp (-r * a)) (Ioi 0) :=
-    integrableOn_Ioi_deriv_of_nonneg' (fun r _ ↦ hDer r)
-      (fun r hr ↦ mul_nonneg hr.le (Real.exp_pos _).le) hTendsto
-  rw [integral_Ioi_of_hasDerivAt_of_tendsto' (fun r _ ↦ hDer r) hInt hTendsto]
+  rw [integral_Ioi_of_hasDerivAt_of_tendsto' (fun r _ ↦ hDer r)
+    (integrableOn_mul_exp_neg_mul_Ioi_zero ha) hTendsto]
   simp [F]
 
 /-- Binary fragment multiplicity $\nu = 2$ for `binaryBreakage1D` on $\mathbb{R}_+^1$. -/
@@ -671,34 +732,37 @@ theorem contLoss_kostoglouExact1D {t : ℝ} (ht : 0 ≤ t) {x : Euc[1]} (_hx : x
     integral_const_mul, integral_mul_exp_neg_mul_Ioi_zero ha]
   field_simp [ha.ne']
 
+private lemma integral_upperRay_kostoglouExact1D {t : ℝ} (ht : 0 ≤ t) {x : Euc[1]}
+    (hx : x ∈ posOrthant 1) (z : Euc[1]) :
+    (∫ y in upperRay x, binaryBreakage1D x y z * productCollision1D y z *
+      kostoglouExact1D t y * kostoglouExact1D t z) =
+      (2 * (1 + t) ^ 3 * Real.exp (-x 0 * (1 + t))) *
+        (z 0 * Real.exp (-z 0 * (1 + t))) := by
+  have ha : 0 < 1 + t := by linarith
+  have hx0 : 0 < x 0 := mem_posOrthant_iff.mp hx 0
+  have hInner : ∀ y ∈ upperRay x,
+      binaryBreakage1D x y z * productCollision1D y z *
+        kostoglouExact1D t y * kostoglouExact1D t z =
+      (2 * z 0 * (1 + t) ^ 4 * Real.exp (-z 0 * (1 + t))) *
+        Real.exp (-y 0 * (1 + t)) := fun y hy ↦ by
+    have hyx : x 0 ≤ y 0 := mem_upperRay_iff.mp hy 0
+    have hy0 : 0 < y 0 := hx0.trans_le hyx
+    rw [binaryBreakage1D_apply, ite_eq_left_iff.mpr (fun h ↦ absurd ⟨hx0, hyx⟩ h),
+      productCollision1D_apply, kostoglouExact1D_apply, kostoglouExact1D_apply]
+    field_simp [hy0.ne']
+  rw [setIntegral_congr_fun (measurableSet_upperRay x) hInner,
+    setIntegral_upperRay1 x (fun r ↦ (2 * z 0 * (1 + t) ^ 4 * Real.exp (-z 0 * (1 + t))) *
+      Real.exp (-r * (1 + t))),
+    integral_const_mul, integral_exp_neg_mul_Ioi ha (x 0)]
+  field_simp [ha.ne']
+
 /-- Exact breakage gain evaluation for `kostoglouExact1D` on $\mathbb{R}_+^1$. -/
 theorem contGain_kostoglouExact1D {t : ℝ} (ht : 0 ≤ t) {x : Euc[1]} (hx : x ∈ posOrthant 1) :
     contGain binaryBreakage1D productCollision1D (kostoglouExact1D t) x =
       2 * (1 + t) * Real.exp (-x 0 * (1 + t)) := by
   have ha : 0 < 1 + t := by linarith
-  have hx0 : 0 < x 0 := mem_posOrthant_iff.mp hx 0
-  rw [contGain_apply]
-  have hOuter : ∀ z ∈ posOrthant 1,
-      (∫ y in upperRay x, binaryBreakage1D x y z * productCollision1D y z *
-        kostoglouExact1D t y * kostoglouExact1D t z) =
-      (2 * (1 + t) ^ 3 * Real.exp (-x 0 * (1 + t))) *
-        (z 0 * Real.exp (-z 0 * (1 + t))) := fun z _ ↦ by
-    have hInner : ∀ y ∈ upperRay x,
-        binaryBreakage1D x y z * productCollision1D y z *
-          kostoglouExact1D t y * kostoglouExact1D t z =
-        (2 * z 0 * (1 + t) ^ 4 * Real.exp (-z 0 * (1 + t))) *
-          Real.exp (-y 0 * (1 + t)) := fun y hy ↦ by
-      have hyx : x 0 ≤ y 0 := mem_upperRay_iff.mp hy 0
-      have hy0 : 0 < y 0 := hx0.trans_le hyx
-      rw [binaryBreakage1D_apply, ite_eq_left_iff.mpr (fun h ↦ absurd ⟨hx0, hyx⟩ h),
-        productCollision1D_apply, kostoglouExact1D_apply, kostoglouExact1D_apply]
-      field_simp [hy0.ne']
-    rw [setIntegral_congr_fun (measurableSet_upperRay x) hInner,
-      setIntegral_upperRay1 x (fun r ↦ (2 * z 0 * (1 + t) ^ 4 * Real.exp (-z 0 * (1 + t))) *
-        Real.exp (-r * (1 + t))),
-      integral_const_mul, integral_exp_neg_mul_Ioi ha (x 0)]
-    field_simp [ha.ne']
-  rw [setIntegral_congr_fun (measurableSet_posOrthant 1) hOuter,
+  rw [contGain_apply, setIntegral_congr_fun (measurableSet_posOrthant 1)
+    (fun z _ ↦ integral_upperRay_kostoglouExact1D ht hx z),
     setIntegral_posOrthant1 (fun r ↦ (2 * (1 + t) ^ 3 * Real.exp (-x 0 * (1 + t))) *
       (r * Real.exp (-r * (1 + t)))),
     integral_const_mul, integral_mul_exp_neg_mul_Ioi_zero ha]
@@ -711,14 +775,37 @@ theorem isContNCBESolution_kostoglouExact1D (T : ℝ) :
       kostoglouExact1D T := by
   rw [isContNCBESolution_iff]
   refine ⟨fun x _ ↦ kostoglouExact1D_zero x,
-    fun t _ x _ ↦ mul_nonneg (sq_nonneg _) (Real.exp_pos _).le, fun t ht x hx ↦ ?_⟩
-  rw [contGain_kostoglouExact1D ht.1 hx, contLoss_kostoglouExact1D ht.1 hx]
-  have h1 : HasDerivAt (fun s : ℝ ↦ (1 + s) ^ 2) (2 * (1 + t)) t :=
-    (((hasDerivAt_id t).const_add 1).pow 2).congr_deriv (by simp)
-  have h2 : HasDerivAt (fun s : ℝ ↦ Real.exp (-x 0 * (1 + s)))
-      (-x 0 * Real.exp (-x 0 * (1 + t))) t :=
-    ((((hasDerivAt_id t).const_add 1).const_mul (-x 0)).exp).congr_deriv (by simp; ring)
-  exact (h1.mul h2).congr_deriv (by ring)
+    fun t _ x _ ↦ mul_nonneg (sq_nonneg _) (Real.exp_pos _).le,
+    fun t ht x hx z _ ↦ ?_, fun t ht x hx ↦ ?_, fun t ht x _ ↦ ?_, fun t ht x hx ↦ ?_⟩
+  · have ha : 0 < 1 + t := by linarith [ht.1]
+    have hx0 : 0 < x 0 := mem_posOrthant_iff.mp hx 0
+    refine (integrableOn_upperRay1 x ((integrableOn_exp_neg_mul_Ioi ha (x 0)).const_mul
+      (2 * z 0 * (1 + t) ^ 4 * Real.exp (-z 0 * (1 + t))))).congr_fun
+      (fun y hy ↦ ?_) (measurableSet_upperRay x)
+    have hyx : x 0 ≤ y 0 := mem_upperRay_iff.mp hy 0
+    have hy0 : 0 < y 0 := hx0.trans_le hyx
+    symm
+    rw [binaryBreakage1D_apply, ite_eq_left_iff.mpr (fun h ↦ absurd ⟨hx0, hyx⟩ h),
+      productCollision1D_apply, kostoglouExact1D_apply, kostoglouExact1D_apply]
+    field_simp [hy0.ne']
+  · have ha : 0 < 1 + t := by linarith [ht.1]
+    exact (integrableOn_posOrthant1 ((integrableOn_mul_exp_neg_mul_Ioi_zero ha).const_mul
+      (2 * (1 + t) ^ 3 * Real.exp (-x 0 * (1 + t))))).congr_fun
+      (fun z _ ↦ (integral_upperRay_kostoglouExact1D ht.1 hx z).symm)
+      (measurableSet_posOrthant 1)
+  · have ha : 0 < 1 + t := by linarith [ht.1]
+    exact (integrableOn_posOrthant1 ((integrableOn_mul_exp_neg_mul_Ioi_zero ha).const_mul
+      (x 0 * (1 + t) ^ 4 * Real.exp (-x 0 * (1 + t))))).congr_fun
+      (fun y _ ↦ by
+        rw [productCollision1D_apply, kostoglouExact1D_apply, kostoglouExact1D_apply]; ring)
+      (measurableSet_posOrthant 1)
+  · rw [contGain_kostoglouExact1D ht.1 hx, contLoss_kostoglouExact1D ht.1 hx]
+    have h1 : HasDerivAt (fun s : ℝ ↦ (1 + s) ^ 2) (2 * (1 + t)) t :=
+      (((hasDerivAt_id t).const_add 1).pow 2).congr_deriv (by simp)
+    have h2 : HasDerivAt (fun s : ℝ ↦ Real.exp (-x 0 * (1 + s)))
+        (-x 0 * Real.exp (-x 0 * (1 + t))) t :=
+      ((((hasDerivAt_id t).const_add 1).const_mul (-x 0)).exp).congr_deriv (by simp; ring)
+    exact (h1.mul h2).congr_deriv (by ring)
 
 end KostoglouKarabelas1D
 

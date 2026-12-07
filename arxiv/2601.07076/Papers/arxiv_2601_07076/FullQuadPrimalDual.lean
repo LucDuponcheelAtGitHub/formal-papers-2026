@@ -20,7 +20,7 @@ import TauCeti.Analysis.Convex.FenchelMoreau
 Full quadratic Lagrangian, KKT optimality equivalences via `primalSubdifferential` and `quadLift`,
 literal and coupled operator-form `\Phi_{lsc}^\mathbb{R}`-Chambolle-Pock algorithms (Algorithm 2),
 finite-sum Lagrangian lower bounds, and iterate boundedness (Theorem 4.1(i)–(ii)) for
-Bednarczuk–Tran (`arXiv:2601.07076v2`, Section 4.1, lines 806–1046).
+Bednarczuk–Tran (`arXiv:2601.07076v1`, Section 4.1, lines 806–1046).
 
 ## Main declarations
 

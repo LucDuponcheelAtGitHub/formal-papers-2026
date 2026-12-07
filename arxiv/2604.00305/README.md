@@ -1,5 +1,7 @@
 # Set-Based Value Function Characterization and Neural Approximation of Stabilization Domains for Input-Constrained Discrete-Time Systems
 
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 - **Authors**: Mohamed Serry, S. Sivaranjani, and Jun Liu
 - **Source**: `arXiv:2604.00305v2` (https://arxiv.org/abs/2604.00305)
 - **Umbrella Module**: `Papers.arxiv_2604_00305` (`Papers/arxiv_2604_00305.lean`)

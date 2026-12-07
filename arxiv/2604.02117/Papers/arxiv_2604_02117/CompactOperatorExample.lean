@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work): Adapted (AI-generated Lean 4 formalization) from:
 Konrad Aguilar, Karina Behera, Katrine von Bornemann Hjelmborg, Tron Omland, Gregory Wickham,
 Nicole Wu, Adam M. Yassine, "The Bures metric and the quantum metric on the density space of a
-C*-algebra: the non-unital case", arXiv:2604.02117 (v1), https://arxiv.org/abs/2604.02117.
+C*-algebra: the non-unital case", arXiv:2604.02117 (v2), https://arxiv.org/abs/2604.02117.
 Original paper copyright (c) 2026 the author(s), licensed under CC BY 4.0
 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
 (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -23,7 +23,7 @@ public import TauCeti.Analysis.Normed.Operator.Compact.HilbertAdjoint
 /-!
 # Noncommutative Quantum Locally Compact Metric Space Counterexample on $\mathcal{K}(\ell^2)$
 
-This module formalizes the noncommutative counterexample from Section 4 of `arXiv:2604.02117v1`
+This module formalizes the noncommutative counterexample from Section 4 of `arXiv:2604.02117v2`
 built on Latrémolière's truncation Lip-seminorms on the C⋆-algebra of compact operators
 $\mathcal{K}(\ell^2(\mathbb{N}, \mathbb{C}))$:
 
@@ -57,7 +57,7 @@ trace (`not_exists_faithful_trace_compact`).
 
 ## Source correspondence
 
-Cites `main2.tex` (`arXiv:2604.02117v1`):
+Cites `main2.tex` (`arXiv:2604.02117v2`):
 * `\label{e:non-qlt-noncomm}`: `l2NatComplex`, `compactOperatorsSubalgebra`, `truncProj`,
   `compactTruncLipSeminorm`, `compactTruncLipSeminorm_le`, `compactDiagSubalgebra`,
   `isLipschitzTriple_compactTrunc`, `isLocalMultiplier_compactDiagSubalgebra_iff`,

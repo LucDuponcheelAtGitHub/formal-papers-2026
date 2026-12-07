@@ -52,30 +52,30 @@ and $i(\mathcal{F}_{PP}(g,h))$ (both central and general) for $g \neq h$.
 ## Source correspondence
 
 `main.tex` (`arXiv:2610.12912v1`), Section 4:
-- `\label{rmk:two_elm_indep}`:
+- Remark 4.2:
   `forbPPDigraph_merrifieldSimmonsIndex_eq`,
   `forbQQDigraph_merrifieldSimmonsIndex_eq`,
   `forbPQDigraph_merrifieldSimmonsIndex_eq`.
-- `\label{lem:2nd_mom}`, `\label{eq:binomvar}`–`\label{eq:M2_final}`:
+- Lemma 4.3, Equations (4.8)–(4.18):
   `momentSum_two_eq`.
-- `\label{eq:M2_singles}`–`\label{eq:M2_less_doubles}`:
+- Equations (4.19)–(4.22):
   `forbPPDigraph_self`, `forbQQDigraph_self`, `momentSum_two_eq_split`,
   `momentSum_two_le`, `momentSum_two_le_erase`, `momentSum_two_le_offDiag`.
-- `\label{thm:zhao_strong_indep}`, `\label{eq:cor_zhao}`:
+- Theorem 4.4, Corollary 4.5, Equation (4.24):
   formalized in `PaperLib.Combinatorics.SimpleGraph.IrregularIndepSet` as
   `SimpleGraph.merrifieldSimmonsIndex_le_prod_edge_of_forall_degree_pos` and
   `SimpleGraph.merrifieldSimmonsIndex_le_rpow_nineteen_div_six`, applied directly in
   `forbQQDigraph_merrifieldSimmonsIndex_le`.
-- `\label{lem:path_bound}`, `\label{eq:path_bound}`:
+- Lemma 4.6, Equation (4.31):
   `pathGraph_merrifieldSimmonsIndex_le`.
-- `\label{lem:double_bound}`:
-  - `\label{eq:PP_le_P}`: `forbPPDigraph_merrifieldSimmonsIndex_le_min`.
-  - `\label{eq:FQQ_bound}`: `forbQQDigraph_merrifieldSimmonsIndex_le`,
+- Lemma 4.7:
+  - Equation (4.36): `forbPPDigraph_merrifieldSimmonsIndex_le_min`.
+  - Equation (4.33): `forbQQDigraph_merrifieldSimmonsIndex_le`,
     `forbQQDigraph_merrifieldSimmonsIndex_lt`.
-  - `\label{eq:FPP_central}`, `\label{eq:central_PP_chain}`:
+  - Equations (4.35) and (4.38):
     `forbPPDigraph_merrifieldSimmonsIndex_le_of_mem_center`,
     `forbPPDigraph_merrifieldSimmonsIndex_le_of_commGroup`.
-  - `\label{eq:FPP_bound}`: `forbPPDigraph_merrifieldSimmonsIndex_le`,
+  - Equation (4.34): `forbPPDigraph_merrifieldSimmonsIndex_le`,
     `forbPPDigraph_merrifieldSimmonsIndex_lt`.
 
 ## Formalization Notes
@@ -83,7 +83,7 @@ and $i(\mathcal{F}_{PP}(g,h))$ (both central and general) for $g \neq h$.
 None.
 -/
 
-@[expose] public section
+public section
 
 
 namespace Papers.arxiv_2610_12912

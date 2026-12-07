@@ -2,7 +2,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Pravesh K. Kothari, Andrew D. Lin, "An
    Approximate Cauchy-Schwarz Inequality and Improved Bounds for Sherali-Adams Refutation of
-   Semirandom CSPs", arXiv:2608.18048, https://arxiv.org/abs/2608.18048. Original paper
+   Semirandom CSPs", arXiv:2608.18048v1, https://arxiv.org/abs/2608.18048. Original paper
    copyright (c) 2026 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -15,18 +15,18 @@ public import Papers.arxiv_2608_18048.OS19TensorRefutation
 /-!
 # Spectral Refutation of Random, Semirandom, and Induced $k$-XOR Instances
 
-This module formalizes the four Sherali–Adams spectral refutation reductions of `arXiv:2608.18048`
+This module formalizes the four Sherali–Adams spectral refutation reductions of `arXiv:2608.18048v1`
 under standard Lean axioms, building on `Papers.arxiv_2608_18048.OS19TensorRefutation`:
 
-1. **Random odd $k$-XOR refutation from a $\delta$-spectral certificate** (Lemma 3.7):
+1. **Random odd $k$-XOR refutation from a $\delta$-spectral certificate** (Lemma 3.10):
 `randomRefutationRounds`,
    `random_xor_refutation_of_certificate`.
 2. **Semirandom odd $k$-XOR refutation from a $(\gamma, \delta)$-spectral certificate** (Lemma
-4.6): `semirandomOddRefutationRounds`,
+4.7): `semirandomOddRefutationRounds`,
    `semirandom_odd_xor_refutation_of_certificate`.
-3. **Induced $2$-XOR pullback** (Lemma 4.8):
+3. **Induced $2$-XOR pullback** (Lemma 4.10):
    `induced_two_xor_to_orig`.
-4. **Refutation from an induced $(\gamma, \delta)$-spectral certificate** (Lemma 4.9):
+4. **Refutation from an induced $(\gamma, \delta)$-spectral certificate** (Lemma 4.11):
 `inducedRefutationRounds`,
    `refute_of_induced_spectral_certificate`.
 
@@ -44,14 +44,14 @@ satisfies the asymptotic threshold condition.
 
 ## Source correspondence
 
-- `main.tex` (`arXiv:2608.18048`):
-  - Section 3, Lemma 3.7 (`\label{theorem:randomrefutation}`, lines 464–480):
+- `main.tex` (`arXiv:2608.18048v1`):
+  - Section 3, Lemma 3.10 (lines 464–480):
     `randomRefutationRounds`, `random_xor_refutation_of_certificate`.
-  - Section 4, Lemma 4.6 (`\label{theorem:semirandomrefutation}`, lines 528–547):
+  - Section 4, Lemma 4.7 (lines 528–547):
     `semirandomOddRefutationRounds`, `semirandom_odd_xor_refutation_of_certificate`.
-  - Section 4.1 & Appendix A, Lemma 4.8 (`\label{lem:inducedtoorig}`, lines 581–584, 737–744):
+  - Section 4.1 & Appendix A, Lemma 4.10 (lines 581–584, 737–744):
     `induced_two_xor_to_orig`.
-  - Section 4.1, Lemma 4.9 (`\label{lem:refuteinduced}`, lines 586–598):
+  - Section 4.1, Lemma 4.11 (lines 586–598):
     `inducedRefutationRounds`, `refute_of_induced_spectral_certificate`.
 -/
 
@@ -132,16 +132,16 @@ private lemma sum_sqrt_le_sqrt_card_mul_sum {ι : Type*} (s : Finset ι) (a : ι
   rw [hsq, ← Real.sqrt_mul (Nat.cast_nonneg s.card)] at hcs
   exact hcs
 
-/-! ### 2. Lemma 3.7: Random Odd $k$-XOR Refutation from a $\delta$-Spectral Certificate -/
+/-! ### 2. Lemma 3.10: Random Odd $k$-XOR Refutation from a $\delta$-Spectral Certificate -/
 
 /-- Sherali–Adams locality parameter $R = \max(R(A(\psi), \gamma^2/2),
-k \cdot \lceil 9 (1 + \gamma)^2 / \gamma^2 \rceil_+)$ for Lemma 3.7. -/
+k \cdot \lceil 9 (1 + \gamma)^2 / \gamma^2 \rceil_+)$ for Lemma 3.10. -/
 @[expose] def randomRefutationRounds {n k : ℕ} (hk : Odd k) (H : Finset (Fin k → Fin n))
     (b : (Fin k → Fin n) → ℝ) (γ : ℝ) : ℕ :=
   let A := Matrix.reindex (pairIdxEquivTuple hk) (pairIdxEquivTuple hk) (kikuchiMatrix H b)
   max (os19TensorPosLocality (k - 1) A (γ ^ 2 / 2)) (k * ⌈9 * (1 + γ) ^ 2 / γ ^ 2⌉₊)
 
-/-- Lemma 3.7: any odd $k$-XOR instance with
+/-- Lemma 3.10: any odd $k$-XOR instance with
 $|\mathcal{H}| \ge 36 n / \gamma^2$, balanced slices $|\mathcal{H}_i| \le (1 + \gamma)
 |\mathcal{H}| / n$, and a $\delta$-spectral certificate $A(\psi)$ with $5 n^{-\delta} < \gamma^2$
 is certified to have $|\tilde{\mathbb{E}}_D[\psi(x)]| \le 2 \gamma |\mathcal{H}|$ by
@@ -340,10 +340,10 @@ theorem random_xor_refutation_of_certificate {n k : ℕ} [NeZero k] (hk : Odd k)
     _ ≤ Real.sqrt ((2 * γ * (H.card : ℝ)) ^ 2) := Real.sqrt_le_sqrt htotal
     _ = 2 * γ * (H.card : ℝ) := Real.sqrt_sq (by positivity)
 
-/-! ### 3. Lemma 4.6: Semirandom Odd $k$-XOR Refutation from a $(\gamma, \delta)$-Certificate -/
+/-! ### 3. Lemma 4.7: Semirandom Odd $k$-XOR Refutation from a $(\gamma, \delta)$-Certificate -/
 
 /-- Sherali–Adams locality parameter $R = \max(R(A(\psi), \gamma^2/2),
-k \cdot \lceil 4 / \gamma^2 \rceil_+)$ for Lemma 4.6. -/
+k \cdot \lceil 4 / \gamma^2 \rceil_+)$ for Lemma 4.7. -/
 @[expose] def semirandomOddRefutationRounds {n k : ℕ} [NeZero k] (hk : Odd k)
     (H : Finset (Fin k → Fin n)) (P : RegularPartition H) (b : (Fin k → Fin n) → ℝ)
     (keep : Finset (PairIdx n k)) (γ : ℝ) : ℕ :=
@@ -351,7 +351,7 @@ k \cdot \lceil 4 / \gamma^2 \rceil_+)$ for Lemma 4.6. -/
     (zeroPadSubmatrix keep (partKikuchiMatrix H P b))
   max (os19TensorPosLocality (k - 1) A (γ ^ 2 / 2)) (k * ⌈4 / γ ^ 2⌉₊)
 
-/-- Lemma 4.6: any odd $k$-XOR instance with
+/-- Lemma 4.7: any odd $k$-XOR instance with
 $|\mathcal{H}| \ge 4 n / \gamma^2$ admitting a $(\gamma, \delta)$-spectral certificate with respect
 to a regular partition $P$ and satisfying $5 n^{-\delta/2} < \gamma^2$ is certified to have
 $|\tilde{\mathbb{E}}_D[\psi(x)]| \le 2 \gamma |\mathcal{H}|$ by
@@ -618,9 +618,9 @@ theorem semirandom_odd_xor_refutation_of_certificate {n k : ℕ} [NeZero k] (hk 
     _ ≤ Real.sqrt ((2 * γ * (H.card : ℝ)) ^ 2) := Real.sqrt_le_sqrt htotal
     _ = 2 * γ * (H.card : ℝ) := Real.sqrt_sq (by positivity)
 
-/-! ### 4. Lemmas 4.8 & 4.9: Induced $2$-XOR Pullback and Refutation -/
+/-! ### 4. Lemmas 4.10 & 4.11: Induced $2$-XOR Pullback and Refutation -/
 
-/-- Lemma 4.8: an $R$-round Sherali–Adams upper bound on an
+/-- Lemma 4.10: an $R$-round Sherali–Adams upper bound on an
 $f$-induced $2$-XOR instance $\phi$ pulls back to a $(k R)$-round Sherali–Adams upper bound on
 the parent $k$-XOR instance $\psi$. -/
 theorem induced_two_xor_to_orig {n k R : ℕ} {H : Finset (Fin k → Fin n)}
@@ -654,13 +654,13 @@ theorem induced_two_xor_to_orig {n k R : ℕ} {H : Finset (Fin k → Fin n)}
   exact hφ D' hD'
 
 /-- Sherali–Adams locality parameter $R = k \cdot R_{\mathrm{pos}}(A(\phi), \gamma)$ for
-Lemma 4.9. -/
+Lemma 4.11. -/
 @[expose] def inducedRefutationRounds {n k : ℕ} {H : Finset (Fin k → Fin n)}
     (φ : InducedTwoXOR H) (b : (Fin k → Fin n) → ℝ)
     (keep : Finset ↥φ.vars) (γ : ℝ) : ℕ :=
   k * os19PosLocality (zeroPadSubmatrix keep (inducedAdjMatrix φ b)) γ
 
-/-- Lemma 4.9: any $k$-XOR instance admitting an induced
+/-- Lemma 4.11: any $k$-XOR instance admitting an induced
 $(\gamma, \delta)$-spectral certificate with $5 n^{-\delta} < 2 \gamma$ is certified to have
 $|\tilde{\mathbb{E}}_D[\psi(x)]| \le 2 \gamma |\mathcal{H}|$ by `inducedRefutationRounds`
 rounds of Sherali–Adams. -/

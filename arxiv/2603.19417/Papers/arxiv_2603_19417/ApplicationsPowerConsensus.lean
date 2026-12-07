@@ -12,9 +12,9 @@ module
 public import Mathlib.Combinatorics.SimpleGraph.Acyclic
 public import Mathlib.Combinatorics.SimpleGraph.Connectivity.Connected
 public import Papers.arxiv_2603_19417.EdgeSubdivision
-public import Papers.arxiv_2603_19417.MilpBipartization
-public import Papers.arxiv_2603_19417.ParallelSplitting
+public import Papers.arxiv_2603_19417.MilpNormBounds
 import Mathlib.Analysis.InnerProductSpace.Adjoint
+import Papers.arxiv_2603_19417.ParallelSplitting
 
 /-!
 # Applications: Distributed DC OPF and Decentralized Consensus Optimization
@@ -49,7 +49,7 @@ open scoped InnerProductSpace Matrix NNReal
 
 section DcOpf
 
-/-- Centralized DC OPF data (`\eqref{eq: dc_opf}`, `main.tex` lines 1060--1075). -/
+/-- Centralized DC OPF data (Eq. (25), `main.tex` lines 1060--1075). -/
 structure DcOpfProblem (N G E : Type*) where
   /-- Bus hosting generator $g \in G$. -/ genBus : G → N
   /-- Default source bus $i$ of line $e = (i, j) \in E$. -/ lineSrc : E → N
@@ -69,7 +69,7 @@ variable {N G E : Type*} (prob : DcOpfProblem N G E)
 def DcOpfProblem.signedFlow [DecidableEq N] (f : E → ℝ) (i : N) (e : E) : ℝ :=
   (if prob.lineSrc e = i then f e else 0) - (if prob.lineDst e = i then f e else 0)
 
-/-- Primal feasibility of `(P, θ, f)` in centralized DC OPF `\eqref{eq: dc_opf}`. -/
+/-- Primal feasibility of `(P, θ, f)` in centralized DC OPF Eq. (25). -/
 def DcOpfProblem.IsFeasible [Fintype G] [Fintype E] [DecidableEq N]
     (P : G → ℝ) (θ : N → ℝ) (f : E → ℝ) : Prop :=
   (∀ i : N, (∑ g : G, if prob.genBus g = i then P g else 0) - prob.PD i =
@@ -86,7 +86,7 @@ theorem DcOpfProblem.isFeasible_iff [Fintype G] [Fintype E] [DecidableEq N]
         (∀ g : G, prob.Pmin g ≤ P g ∧ P g ≤ prob.Pmax g) ∧
         (∀ e : E, prob.fmin e ≤ f e ∧ f e ≤ prob.fmax e) := by rfl
 
-/-- Total generation cost $\sum_{g \in G} c_g(P_g)$ in `\eqref{eq: dc_opf_obj}`. -/
+/-- Total generation cost $\sum_{g \in G} c_g(P_g)$ in Eq. (25a). -/
 def DcOpfProblem.objective [Fintype G] (P : G → ℝ) : ℝ := ∑ g : G, prob.cost g (P g)
 @[simp] theorem DcOpfProblem.objective_apply [Fintype G] (P : G → ℝ) :
     prob.objective P = ∑ g : G, prob.cost g (P g) := by rfl
@@ -111,7 +111,7 @@ def tieLines (prob : DcOpfProblem N G E) (zone : N → Zone) : Set E :=
 def neighborBuses (prob : DcOpfProblem N G E) (zone : N → Zone) (p : Zone) : Set N :=
   { i | zone i ≠ p ∧ ∃ e : E, (prob.lineSrc e = i ∧ zone (prob.lineDst e) = p) ∨
       (prob.lineDst e = i ∧ zone (prob.lineSrc e) = p) }
-@[simp] theorem mem_neighborBuses_iff (prob : DcOpfProblem N G E) (zone : N → Zone)
+theorem mem_neighborBuses_iff (prob : DcOpfProblem N G E) (zone : N → Zone)
     (p : Zone) (i : N) : i ∈ neighborBuses prob zone p ↔
       zone i ≠ p ∧ ∃ e : E, (prob.lineSrc e = i ∧ zone (prob.lineDst e) = p) ∨
         (prob.lineDst e = i ∧ zone (prob.lineSrc e) = p) := by rfl
@@ -163,7 +163,7 @@ noncomputable instance instModuleDcOpfZoneVar (prob : DcOpfProblem N G E)
   AddEquiv.module ℝ ⟨⟨fun x ↦ (x.genPower, x.angle, x.flow), fun t ↦ ⟨t.1, t.2.1, t.2.2⟩,
     fun _ ↦ rfl, fun _ ↦ rfl⟩, fun _ _ ↦ rfl⟩
 
-/-- Tie-line consensus equations `\eqref{eq: theta_i_consensus}`--`\eqref{eq: flow_consensus}`. -/
+/-- Tie-line consensus equations Eq. (28b)--Eq. (28d). -/
 def IsTieConsensus (prob : DcOpfProblem N G E) (zone : N → Zone)
     (x : ∀ p : Zone, DcOpfZoneVar prob zone p) : Prop :=
   ∀ e : E, ∀ he : e ∈ tieLines prob zone,
@@ -224,7 +224,7 @@ theorem dcOpfZoneLift_distributedObjective (prob : DcOpfProblem N G E) [Fintype 
     [Fintype Zone] [DecidableEq Zone] (zone : N → Zone) (P : G → ℝ) (θ : N → ℝ) (f : E → ℝ) :
     prob.distributedObjective zone (dcOpfZoneLift prob zone P θ f) = prob.objective P := by
   classical
-  rw [DcOpfProblem.distributedObjective, DcOpfProblem.objective_apply, Finset.sum_comm]
+  rw [DcOpfProblem.distributedObjective, prob.objective_apply, Finset.sum_comm]
   exact Finset.sum_congr rfl fun g _ ↦ by simp [dcOpfZoneLift]
 
 private noncomputable def tieConsensusLinearMap (prob : DcOpfProblem N G E) [DecidableEq Zone]
@@ -248,7 +248,7 @@ section WithFiniteZone
 variable (prob : DcOpfProblem N G E) [Fintype G] [Fintype E] [DecidableEq N] [DecidableEq Zone]
   (zone : N → Zone)
 
-/-- Local constraint set $X_p$ (`\eqref{eq: dc_opf_local}`, `main.tex` lines 1147--1153),
+/-- Local constraint set $X_p$ (Eq. (28e), `main.tex` lines 1147--1153),
 enforcing DC flow and thermal limits on $E \cap (Z_p \times (Z_p \cup \mathrm{NB}_p))$. -/
 def DcOpfProblem.IsZoneFeasible (p : Zone) (xp : DcOpfZoneVar prob zone p) : Prop :=
   (∀ i : N, zone i = p →
@@ -265,12 +265,12 @@ def DcOpfProblem.IsZoneFeasible (p : Zone) (xp : DcOpfZoneVar prob zone p) : Pro
        xp.angle ⟨prob.lineDst e.1, lineDst_mem_zoneClosedBuses e.2⟩) ∧
     prob.fmin e.1 ≤ xp.flow e ∧ xp.flow e ≤ prob.fmax e.1)
 
-/-- Full primal feasibility of the distributed DC OPF `\eqref{eq: distributed_dc_opf}`. -/
+/-- Full primal feasibility of the distributed DC OPF Eq. (28). -/
 def DcOpfProblem.IsDistributedFeasible (x : ∀ p : Zone, DcOpfZoneVar prob zone p) : Prop :=
   IsTieConsensus prob zone x ∧ ∀ p : Zone, prob.IsZoneFeasible zone p (x p)
 
-/-- Exact feasibility equivalence between `\eqref{eq: dc_opf}` and
-`\eqref{eq: distributed_dc_opf}`. -/
+/-- Exact feasibility equivalence between Eq. (25) and
+Eq. (28). -/
 theorem dcOpfZoneLift_isDistributedFeasible_iff (P : G → ℝ) (θ : N → ℝ) (f : E → ℝ) :
     prob.IsDistributedFeasible zone (dcOpfZoneLift prob zone P θ f) ↔ prob.IsFeasible P θ f := by
   have hgs (p : Zone) (i : N) (hi : zone i = p) : (∑ g : G, if h : zone (prob.genBus g) = p then
@@ -292,7 +292,7 @@ theorem dcOpfZoneLift_isDistributedFeasible_iff (P : G → ℝ) (θ : N → ℝ)
     rwa [hgs _ i rfl, hes _ i rfl] at hb
   · simp only [dcOpfZoneLift]; rw [hgs p i hi, hes p i hi]; exact hb i
 
-/-- Zone-level `MultiblockProblem` embedding of `\eqref{eq: distributed_dc_opf}`
+/-- Zone-level `MultiblockProblem` embedding of Eq. (28)
 (`main.tex`:1173). -/
 noncomputable def dcOpfToMBP : MultiblockProblem Zone { e : E // e ∈ tieLines prob zone }
     (DcOpfZoneVar prob zone) (fun _ ↦ ℝ × ℝ × ℝ) where
@@ -325,7 +325,7 @@ theorem dcOpfToMBP_isFeasible_iff (P : G → ℝ) (θ : N → ℝ) (f : E → �
 section WithZoneFintype
 variable [Fintype Zone]
 
-/-- Global optimality for the distributed DC OPF `\eqref{eq: distributed_dc_opf}`. -/
+/-- Global optimality for the distributed DC OPF Eq. (28). -/
 def DcOpfProblem.IsDistributedOptimal (x : ∀ p : Zone, DcOpfZoneVar prob zone p) : Prop :=
   prob.IsDistributedFeasible zone x ∧
     ∀ x', prob.IsDistributedFeasible zone x' →
@@ -448,7 +448,7 @@ end DcOpf
 /-! ### Section 3.4: Decentralized Consensus Optimization -/
 
 section DecentralizedConsensus
-/-- Feasibility predicate for `\eqref{eq: standard_consensus}` (`main.tex` lines 1226--1230). -/
+/-- Feasibility predicate for Eq. (30) (`main.tex` lines 1226--1230). -/
 def IsConsensusFeasible {V : Type*} (G : SimpleGraph V) {E : Type*}
     (x : V → E) (z : G.edgeSet → E) : Prop :=
   ∀ (e : G.edgeSet) (i j : V), (e : Sym2 V) = s(i, j) → x i = z e ∧ x j = z e
@@ -465,8 +465,8 @@ theorem isConsensusFeasible_iff_const_of_connected {V : Type*} {G : SimpleGraph 
   | @cons a b _ hab _ ih =>
     have h := hz ⟨s(a, b), G.mem_edgeSet.mpr hab⟩ a b rfl; exact (h.1.trans h.2.symm).trans ih
 
-/-- Exact objective and optimality equivalence between `\eqref{eq: decentralized_nlp}` and
-`\eqref{eq: standard_consensus}` on a connected graph. -/
+/-- Exact objective and optimality equivalence between Eq. (29) and
+Eq. (30) on a connected graph. -/
 theorem consensus_isOptimal_iff_of_connected {V : Type*} [Fintype V] {G : SimpleGraph V}
     (hG : G.Connected) {E : Type*} (f : V → E → ℝ) (x₀ : E) :
     (IsConsensusFeasible G (fun _ ↦ x₀) (fun _ ↦ x₀) ∧

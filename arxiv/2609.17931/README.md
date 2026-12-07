@@ -1,5 +1,7 @@
 # Parallel Radical and Screen Distributions on Lightlike Hypersurfaces of Indefinite Statistical Manifolds
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of **Burçin Doğan**, *Parallel Radical and Screen Distributions on Lightlike Hypersurfaces of Indefinite Statistical Manifolds* (`arXiv:2609.17931v1`, 2026). All definitions, structure equations, theorems, corollaries, and examples of the paper are formalized on smooth manifold and semi-Riemannian lightlike hypersurface carriers in `namespace Papers.arxiv_2609_17931` and proved under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`).
 
 ## Source & Attribution

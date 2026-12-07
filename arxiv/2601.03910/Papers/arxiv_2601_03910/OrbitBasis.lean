@@ -19,7 +19,7 @@ import Mathlib.Data.Fintype.BigOperators
 
 Formalization of Proposition `\ref{prop:convexity}` and Corollary `\ref{cor:convexity}` from
 Section 6 of Francesco Conti, Patrizio Frosini, and Nicola Quercioli, *An Algebraic Representation
-Theorem for Linear GENEOs in Machine Learning* (`arXiv:2601.03910v1`):
+Theorem for Linear GENEOs in Machine Learning* (`arXiv:2601.03910v3`):
 
 1. **Permutant measure subspace $\Gamma$ and orbit quotient**:
    the `ℝ`-submodule `permutantMeasureSubmodule T` of generalized $T$-permutant signed measures
@@ -55,7 +55,7 @@ Theorem for Linear GENEOs in Machine Learning* (`arXiv:2601.03910v1`):
 
 ## Source correspondence
 
-- `main.tex` (`arXiv:2601.03910v1`), Section 6:
+- `main.tex` (`arXiv:2601.03910v3`), Section 6:
   - `\label{prop:convexity}`: `Papers.arxiv_2601_03910.permutantMeasureSubmodule`,
     `Papers.arxiv_2601_03910.orbitIndicatorMeasure_linearIndependent`,
     `Papers.arxiv_2601_03910.permutantMeasure_eq_sum_orbitIndicator`,

@@ -1,5 +1,7 @@
 # Sheaves as a Means of Maintaining Consistency in Model-based Systems Engineering
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 ## Formalization Notes
 
 Formalization target: Josh Gibson, *"Sheaves as a Means of Maintaining Consistency in Model-based Systems Engineering"* (`arXiv:2605.08609v1`; the accompanying LaTeX source file `sheaves_paper__1_.tex` uses the title *"Sheaves as a Means to Maintaining Consistency in Model-based Systems Engineering"*).

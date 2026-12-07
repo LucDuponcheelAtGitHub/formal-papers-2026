@@ -2,16 +2,18 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Regina S. Burachik, Bethany I. Caldwell, C.
    Yalçın Kaya, Walaa M. Moursi, "Best Approximation Optimal Control for Infeasible Double
-   Integrator and Douglas--Rachford Algorithm", arXiv:2602.07851,
-   https://arxiv.org/abs/2602.07851. Original paper copyright (c) 2026 the author(s), licensed
+   Integrator and Douglas--Rachford Algorithm", arXiv:2602.07851v2,
+   https://arxiv.org/abs/2602.07851v2. Original paper copyright (c) 2026 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
    statements and proofs translated and formalized in Lean 4; no endorsement by the original
    authors is implied. See README.md.
 -/
 
-public import Papers.arxiv_2602_07851.ProximalOperators
+public import PaperLib.Analysis.FormalizedPaper.FirmlyNonexpansive
+public import PaperLib.Geometry.Euclidean.MedialAxis
 
+import Papers.arxiv_2602_07851.ProximalOperators
 import PaperLib.Optimization.MonotoneOperator.ResolventCalculus
 import TauCeti.Analysis.Convex.EffectiveDomain
 
@@ -20,9 +22,9 @@ import TauCeti.Analysis.Convex.EffectiveDomain
 
 General Hilbert-space convergence engine for the regularized Douglas–Rachford iteration
 $u^{k+1} = u^k + 2\lambda (P_{\mathcal{A}}(2 P_{\mathcal{B}}(\gamma u^k) - u^k) -
-P_{\mathcal{B}}(\gamma u^k))$ (`\label{algo:DR}`, lines 831 and 890–906) of
+P_{\mathcal{B}}(\gamma u^k))$ (Algorithm 1, lines 762 and 833–849) of
 Burachik--Caldwell--Kaya--Moursi (*Best Approximation Optimal Control for Infeasible Double
-Integrator and Douglas--Rachford Algorithm*, `arXiv:2602.07851`):
+Integrator and Douglas--Rachford Algorithm*, `arXiv:2602.07851v2`):
 
 1. `regDRShadowDiff`, `regDRStep`, `regDRReflectedOp`, and `regDRStep_eq_convexCombo`.
 2. Firm nonexpansiveness of `u ↦ P_B(γ • u)` (`isFirmlyNonexpansive_nearestPointProj_smul`) and
@@ -34,21 +36,21 @@ Integrator and Douglas--Rachford Algorithm*, `arXiv:2602.07851`):
 
 ## Main declarations
 
-* `Papers.«arxiv-2602.07851».regDRShadowDiff`, `Papers.«arxiv-2602.07851».regDRStep`,
-  `Papers.«arxiv-2602.07851».regDRReflectedOp`,
-  `Papers.«arxiv-2602.07851».regDRStep_eq_convexCombo`
-* `Papers.«arxiv-2602.07851».isFirmlyNonexpansive_nearestPointProj_smul`,
-  `Papers.«arxiv-2602.07851».lipschitzWith_one_regDRReflectedOp`,
-  `Papers.«arxiv-2602.07851».lipschitzWith_one_regDRStep`
-* `Papers.«arxiv-2602.07851».tendsto_regularizedDR_shadow_sub`
+* `Papers.arxiv_2602_07851.regDRShadowDiff`, `Papers.arxiv_2602_07851.regDRStep`,
+  `Papers.arxiv_2602_07851.regDRReflectedOp`,
+  `Papers.arxiv_2602_07851.regDRStep_eq_convexCombo`
+* `Papers.arxiv_2602_07851.isFirmlyNonexpansive_nearestPointProj_smul`,
+  `Papers.arxiv_2602_07851.lipschitzWith_one_regDRReflectedOp`,
+  `Papers.arxiv_2602_07851.lipschitzWith_one_regDRStep`
+* `Papers.arxiv_2602_07851.tendsto_regularizedDR_shadow_sub`
 
 ## Source correspondence
 
-* `infeasible_DI.tex`, Section `\label{sec:DR}` (lines 831, 890–906):
+* `infeasible_DI.tex`, Section 4 (lines 762, 833–849):
   Algorithm 1 update step and shadow-difference convergence.
 -/
 
-@[expose] public section
+public section
 
 open Filter Set Topology VariationalAnalysis
 open scoped ENNReal NNReal InnerProductSpace Pointwise
@@ -71,13 +73,15 @@ noncomputable def regDRShadowDiff (A_set B_set : Set X) (γ : ℝ) (u : X) : X :
 theorem regDRShadowDiff_def (A_set B_set : Set X) (γ : ℝ) (u : X) :
     regDRShadowDiff A_set B_set γ u =
       Metric.nearestPointProj A_set ((2 : ℝ) • Metric.nearestPointProj B_set (γ • u) - u) -
-        Metric.nearestPointProj B_set (γ • u) := rfl
+        Metric.nearestPointProj B_set (γ • u) := by
+  unfold regDRShadowDiff; rfl
 
 /-- Pointwise evaluation formula for `regDRShadowDiff`. -/
 @[simp, grind =] theorem regDRShadowDiff_apply (A_set B_set : Set X) (γ : ℝ) (u : X) :
     regDRShadowDiff A_set B_set γ u =
       Metric.nearestPointProj A_set ((2 : ℝ) • Metric.nearestPointProj B_set (γ • u) - u) -
-        Metric.nearestPointProj B_set (γ • u) := rfl
+        Metric.nearestPointProj B_set (γ • u) := by
+  unfold regDRShadowDiff; rfl
 
 /-- Single update step `u + (2 * lam) • regDRShadowDiff A_set B_set γ u` of regularized
 Douglas–Rachford splitting. -/
@@ -86,11 +90,13 @@ noncomputable def regDRStep (A_set B_set : Set X) (γ lam : ℝ) (u : X) : X :=
 
 /-- Definitional unfolding of `regDRStep`. -/
 theorem regDRStep_def (A_set B_set : Set X) (γ lam : ℝ) (u : X) :
-    regDRStep A_set B_set γ lam u = u + (2 * lam) • regDRShadowDiff A_set B_set γ u := rfl
+    regDRStep A_set B_set γ lam u = u + (2 * lam) • regDRShadowDiff A_set B_set γ u := by
+  unfold regDRStep; rfl
 
 /-- Pointwise evaluation formula for `regDRStep`. -/
 @[simp, grind =] theorem regDRStep_apply (A_set B_set : Set X) (γ lam : ℝ) (u : X) :
-    regDRStep A_set B_set γ lam u = u + (2 * lam) • regDRShadowDiff A_set B_set γ u := rfl
+    regDRStep A_set B_set γ lam u = u + (2 * lam) • regDRShadowDiff A_set B_set γ u := by
+  unfold regDRStep; rfl
 
 /-- The underlying reflected composition operator `R_A ∘ R_{B, γ}` whose convex combination with
 `id` gives `regDRStep`. -/
@@ -103,14 +109,16 @@ theorem regDRReflectedOp_def (A_set B_set : Set X) (γ : ℝ) (u : X) :
     regDRReflectedOp A_set B_set γ u =
       (2 : ℝ) • Metric.nearestPointProj A_set
           ((2 : ℝ) • Metric.nearestPointProj B_set (γ • u) - u) -
-        ((2 : ℝ) • Metric.nearestPointProj B_set (γ • u) - u) := rfl
+        ((2 : ℝ) • Metric.nearestPointProj B_set (γ • u) - u) := by
+  unfold regDRReflectedOp; rfl
 
 /-- Pointwise evaluation formula for `regDRReflectedOp`. -/
 @[simp, grind =] theorem regDRReflectedOp_apply (A_set B_set : Set X) (γ : ℝ) (u : X) :
     regDRReflectedOp A_set B_set γ u =
       (2 : ℝ) • Metric.nearestPointProj A_set
           ((2 : ℝ) • Metric.nearestPointProj B_set (γ • u) - u) -
-        ((2 : ℝ) • Metric.nearestPointProj B_set (γ • u) - u) := rfl
+        ((2 : ℝ) • Metric.nearestPointProj B_set (γ • u) - u) := by
+  unfold regDRReflectedOp; rfl
 
 /-- Convex-combination representation `regDRStep = (1 - lam) • id + lam • regDRReflectedOp`. -/
 theorem regDRStep_eq_convexCombo (A_set B_set : Set X) (γ lam : ℝ) (u : X) :

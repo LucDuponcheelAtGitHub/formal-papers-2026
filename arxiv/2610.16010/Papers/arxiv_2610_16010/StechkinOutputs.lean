@@ -1,7 +1,7 @@
 module
 /- Source paper attribution (adapted work):
-   Adapted (AI-generated Lean 4 formalization) from: Timothy S. Trudgian, Sebastian Zuniga
-   Alterman, "Low Lying Zeros of Dedekind Zeta Functions", arXiv:2610.16010,
+   Adapted (AI-generated Lean 4 formalization) from: Timothy S. Trudgian, Sebastian
+   Zuniga-Alterman, "Low Lying Zeros of Dedekind Zeta Functions", arXiv:2610.16010,
    https://arxiv.org/abs/2610.16010. Original paper copyright (c) 2026 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -24,7 +24,7 @@ import Papers.arxiv_2610_16010.StechkinOmegaHigh
 
 This module formalizes Section 6.3 (An improvement via Stechkin's trick — Proof of Theorem 1.1,
 $T = 0.58$) and Section 6.4 (Proof of Theorem 1.2) of Trudgian and Zuniga-Alterman
-(`arXiv:2610.16010v5`), together with a cyclotomic non-vacuity witness producing number fields of
+(`arXiv:2610.16010v2`), together with a cyclotomic non-vacuity witness producing number fields of
 arbitrarily large degree satisfying $h(K) < 0.58$, using kernel-verified interval arithmetic
 (`decide +kernel`) under standard Lean axioms.
 
@@ -49,7 +49,7 @@ arbitrarily large degree satisfying $h(K) < 0.58$, using kernel-verified interva
 
 ## Source correspondence
 
-Source: `arXiv:2610.16010v5` (`Trudgian_Zuniga-Alterman_v5.tex`).
+Source: `arXiv:2610.16010v2` (`Trudgian_Zuniga-Alterman_v5.tex`).
 
 * §1 (Theorem 1.1 and Theorem 1.2): `theorem_main`, `theorem_main_strict`,
   `theorem_main_quantitative`.

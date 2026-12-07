@@ -22,7 +22,7 @@ import Mathlib.Probability.Independence.InfinitePi
 # Proof of Theorem 1.1: Weak Inhomogeneous PPC Does Not Imply Strong Inhomogeneous PPC
 
 This module formalizes the remaining steps of Section 2 (Lemmas 2.3 and 2.4) and the proof of
-Theorem 1.1 (`\label{thm1}`) of Tang and Zhou (`arXiv:2607.10773v1`), proved under standard Lean
+Theorem 1.1 (`\label{thm1}`) of Tang and Zhou (`arXiv:2607.10773v2`), proved under standard Lean
 axioms:
 
 - **Closed-ball grid sandwich**: approximates every closed ball `Metric.closedBall t (s / (2 N^δ))`

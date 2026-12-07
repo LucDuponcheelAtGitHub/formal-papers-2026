@@ -14,10 +14,10 @@ module
 public import Papers.arxiv_2610_22880.FormatTwoBounds
 
 /-!
-# Critical Format 2 (`\eqref{dang2}`) Analysis: Lemma 4, Theorem 4, and Corollary 1
+# Critical Format 2 (Eq. (22)) Analysis: Lemma 4, Theorem 4, and Corollary 1
 
 Formalizes the critical boundary case `\lambda_{\min}(\bar{H}, \bar{M}) = \lambda_{\min}(W_3, M_3)`
-of `\eqref{dang2}` in Section 3 of *Solving the Tikhonov Regularization of the Total Least Squares
+of Eq. (22) in Section 3 of *Solving the Tikhonov Regularization of the Total Least Squares
 Problem by matrix simultaneous diagonalization via congruence* (`arXiv:2610.22880`), together with
 the spectral Schur-gap nondegeneracy predicate `IsZeroSliceStrictlyAboveMin` and the sharp
 repaired statements of Lemma 4, Theorem 4, and Corollary 1.
@@ -221,7 +221,7 @@ theorem isZeroSliceStrictlyAboveMin_iff_schurGap_pos {s : ℕ} (hs : 0 < s)
       exact mul_nonneg hpos_i.le (sq_nonneg _)
     linarith
 
-/-- **Repaired Lemma 4 (`\label{B2}`, line 585)**: when
+/-- **Repaired Lemma 4 (`13-03-26.tex:585`)**: when
 `\lambda_{\min}(\bar{H}, \bar{M}) = \lambda_{\min}(W_3, M_3)`, the zero-`u` fractional slice has
 infimum equal to `\lambda_{\min}(\bar{H}, \bar{M})`, and under `IsZeroSliceStrictlyAboveMin`
 (equivalently positive spectral Schur gap) this infimum is not attained. -/
@@ -274,9 +274,9 @@ theorem lemma4_zero_slice_optVal_and_not_attained {s : ℕ} (hs : 0 < s)
   have hlt := hstrict v₀
   linarith
 
-/-- **Repaired Theorem 4 (`\label{main}`, line 619)**: suppose
+/-- **Repaired Theorem 4 (`13-03-26.tex:619`)**: suppose
 `\lambda_{\min}(\bar{H}, \bar{M}) = \lambda_{\min}(W_3, M_3)` and `IsZeroSliceStrictlyAboveMin`.
-If `\eqref{dang2}` is attained at `(u^*, v^*)`, then `u^* \ne 0` and
+If Eq. (22) is attained at `(u^*, v^*)`, then `u^* \ne 0` and
 `\lambda_{\min}(\hat{H}, \hat{M}) < \lambda^* \le \lambda_{\min}(\bar{H}, \bar{M})`. -/
 theorem theorem4_attained_properties {k s : ℕ} (hs : 0 < s)
     {A₁ D₁ : Matrix (Fin k) (Fin k) ℝ} (hA₁ : A₁.IsSymm) (hD₁ : D₁.PosDef)
@@ -336,9 +336,9 @@ theorem theorem4_attained_properties {k s : ℕ} (hs : 0 < s)
     rw [hlamStar_eq]; dsimp only [f]; rw [format2Obj_def]; linarith
   exact ⟨hu_ne, hlower, hupper⟩
 
-/-- **Repaired Corollary 1 (line 671)**: under `IsZeroSliceStrictlyAboveMin`, if
+/-- **Repaired Corollary 1 (`13-03-26.tex:671`)**: under `IsZeroSliceStrictlyAboveMin`, if
 `\lambda_{\min}(\hat{H}, \hat{M}) = \lambda_{\min}(\bar{H}, \bar{M}) = \lambda_{\min}(W_3, M_3)`,
-then `\eqref{dang2}` is not attained. -/
+then Eq. (22) is not attained. -/
 theorem corollary1_not_attained_of_pencils_eq {k s : ℕ} (hs : 0 < s)
     {A₁ D₁ : Matrix (Fin k) (Fin k) ℝ} (hA₁ : A₁.IsSymm) (hD₁ : D₁.PosDef)
     {W₃ : Matrix (Fin s) (Fin s) ℝ} (hW₃ : W₃.IsSymm) (p : Fin k → ℝ) (q : Fin s → ℝ) (α : ℝ)

@@ -32,7 +32,7 @@ Takens–Bogdanov points, and the real cube-root cusp locus from Sections 1, 2.3
    that when `IsMutualistic α β`, every trace-zero point satisfies
    `det J = -4 * (x ^ 2 + α * β) < 0`, ruling out Hopf (`det > 0`) and Takens–Bogdanov (`det = 0`)
    equilibria in both `vectorField` and `vectorFieldMu`.
-2. **Takens–Bogdanov locus `\eqref{eq:TB}` and nilpotent Jordan block (Section 1, line 112;
+2. **Takens–Bogdanov locus Eq. (10) and nilpotent Jordan block (Section 1, line 112;
    Section 2.3, lines 247–253)**: `gammaTBPos`, `gammaTBNeg`, sign/interval dichotomies across
    `0 < α + β` vs. `α + β < 0`, exact characterizations `isTakensBogdanov_iff` and
    `isTakensBogdanov_mu_iff`, and rank-1 nilpotent Jordan structure
@@ -42,7 +42,7 @@ Takens–Bogdanov points, and the real cube-root cusp locus from Sections 1, 2.3
    (`snParam_isEquilibrium_and_det_zero`, `isEquilibrium_and_det_zero_iff_snParam`), global
    injectivity `snParam_injective_of_mul_ne_zero`, and disjointness `disjoint_snParam_pos_neg` of
    the `x > 0` and `x < 0` curves in `(lam, gam)`- and `(mu, gam)`-spaces.
-4. **Saddle-node derivatives, Takens–Bogdanov tangency, and cusp locus `\eqref{eq:cusp}`
+4. **Saddle-node derivatives, Takens–Bogdanov tangency, and cusp locus Eq. (13)
    (Section 2.4, lines 284–288; Section 4, lines 393, 475, 487)**: derivatives
    `hasDerivAt_snLambda` and `hasDerivAt_snGamma`, horizontal `μ = 0` tangency
    `snCurve_tangent_to_hopf_at_TB`, real cube-root cusp definitions `cuspX`, `cuspLambda`,
@@ -79,20 +79,26 @@ Takens–Bogdanov points, and the real cube-root cusp locus from Sections 1, 2.3
 
 ## Source correspondence
 
-- Section 1 (`main-new.tex`, line 112) & Section 2.3 (`\label{sec:hopf}`, `\eqref{eq:TB}`,
+- Section 1 (`main-new.tex`, line 112) & Section 2.3 (Eq. (10),
   lines 245–253): mutualistic neutral-saddle bound, Takens–Bogdanov locus, and rank-1 Jordan
   block.
-- Section 2.4 (`\eqref{eq:cusp}`, `main-new.tex`, lines 276–288): saddle-node rational
+- Section 2.4 (Eq. (13), `main-new.tex`, lines 276–288): saddle-node rational
   parametrization, disjoint `x > 0` and `x < 0` curves, and cusp bifurcation locus.
 - Section 4 & Section 4.3 (`main-new.tex`, lines 390–393, 475, 487): tangency of the saddle-node
   curve to the Hopf line `μ = 0` at Takens–Bogdanov points and codimension-two loci.
 
 ## Formalization Notes
 
-- Section 2.3, lines 250–253 & 272 (`\eqref{eq:TB}`): when `α * β < 0` and `α + β < 0`,
+- Section 2.3, lines 250–253 & 272 (Eq. (10)): when `α * β < 0` and `α + β < 0`,
   `gammaTBPos α β < 0 < gammaTBNeg α β`, making `(gammaTBNeg α β, gammaTBPos α β)` empty; the
   sign-invariant Hopf locus is `|γ| < √(-α * β) * |α + β|` (`gammaTB_ordering_of_add_neg`,
   `abs_lt_gammaTB_iff_sq_lt`; see `README.md#formalization-notes`, Item 4).
+- Section 2.4, lines 285–286 (Eq. (13)): `cuspLambda` and `cuspGamma` formalize the real
+  cube-root-squared powers `α ^ (2 / 3)` and `β ^ (2 / 3)` as `|α| ^ (2 / 3 : ℝ)` and
+  `|β| ^ (2 / 3 : ℝ)` so that negative `β` in the mixed regime evaluates to `(∛β)^2 > 0` rather
+  than Lean's complex-branch `Real.rpow` value (coinciding verbatim with `α ^ (2 / 3 : ℝ)` and
+  `β ^ (2 / 3 : ℝ)` on `0 ≤ α, 0 ≤ β` via `cuspLambda_of_nonneg` and `cuspGamma_of_nonneg`; see
+  `README.md#formalization-notes`, Item 9).
 -/
 
 public section
@@ -206,7 +212,7 @@ theorem abs_lt_gammaTB_iff_sq_lt {α β : ℝ} (hmix : IsMixed α β) (gam : ℝ
   refine ⟨hiff1, fun hadd ↦ ?_⟩
   rw [← hiff1, abs_of_pos hadd, abs_lt, ← gammaTBPos_apply, ← gammaTBNeg_eq_neg_gammaTBPos]
 
-/-- Exact Takens–Bogdanov equilibrium characterization (`\eqref{eq:TB}`): when `IsMixed α β` and
+/-- Exact Takens–Bogdanov equilibrium characterization (Eq. (10)): when `IsMixed α β` and
 `α + β ≠ 0`, `p` is an equilibrium of `vectorField α β lam gam` with `trace = 0` and `det = 0` iff
 `lam = lambdaTr0 gam α β` and `(gam, p)` is one of the two Takens–Bogdanov pairs. -/
 theorem isTakensBogdanov_iff {α β : ℝ} (hmix : IsMixed α β) (hab : α + β ≠ 0)
@@ -447,9 +453,10 @@ shifted `(mu, gam)`-space (`Section 2.4`, line 281). -/
 theorem disjoint_snParam_pos_neg {α β : ℝ} (hab : α * β ≠ 0) :
     Disjoint ((fun x : ℝ ↦ (snLambda α β x, snGamma α β x)) '' Ioi 0)
       ((fun x : ℝ ↦ (snLambda α β x, snGamma α β x)) '' Iio 0) ∧
-    Disjoint ((fun x : ℝ ↦ (snMu α β x, snGamma α β x)) '' Ioi 0)
-      ((fun x : ℝ ↦ (snMu α β x, snGamma α β x)) '' Iio 0) := by
-  refine ⟨Set.disjoint_left.mpr ?_, Set.disjoint_left.mpr ?_⟩
+    (α + β ≠ 0 →
+      Disjoint ((fun x : ℝ ↦ (snMu α β x, snGamma α β x)) '' Ioi 0)
+        ((fun x : ℝ ↦ (snMu α β x, snGamma α β x)) '' Iio 0)) := by
+  refine ⟨Set.disjoint_left.mpr ?_, fun _ ↦ Set.disjoint_left.mpr ?_⟩
   · rintro _ ⟨x₁, hx₁, rfl⟩ ⟨x₂, hx₂, heq⟩
     rw [Prod.mk.injEq] at heq
     linarith [snParam_injective_of_mul_ne_zero hab hx₁.ne' hx₂.ne heq.1.symm heq.2.symm,
@@ -596,7 +603,7 @@ theorem cuspX_def (α : ℝ) :
     cuspX α β = (if 0 ≤ β then 1 else -1) * |α| ^ (2 / 3 : ℝ) * |β| ^ (1 / 3 : ℝ) := by rfl
 
 /-- Real cube-root cusp parameter `λ_C = (3 / 2) * |α| ^ (2 / 3) * |β| ^ (2 / 3) *
-(|α| ^ (2 / 3) + |β| ^ (2 / 3))` (`\eqref{eq:cusp}`). -/
+(|α| ^ (2 / 3) + |β| ^ (2 / 3))` (Eq. (13)). -/
 noncomputable def cuspLambda (α β : ℝ) : ℝ :=
   (3 / 2 : ℝ) * |α| ^ (2 / 3 : ℝ) * |β| ^ (2 / 3 : ℝ) *
     (|α| ^ (2 / 3 : ℝ) + |β| ^ (2 / 3 : ℝ))
@@ -614,7 +621,7 @@ theorem cuspLambda_def (α : ℝ) :
         (|α| ^ (2 / 3 : ℝ) + |β| ^ (2 / 3 : ℝ)) := by rfl
 
 /-- Real cube-root cusp parameter `γ_C = (3 / 2) * |α| ^ (2 / 3) * |β| ^ (2 / 3) *
-(|α| ^ (2 / 3) - |β| ^ (2 / 3))` (`\eqref{eq:cusp}`). -/
+(|α| ^ (2 / 3) - |β| ^ (2 / 3))` (Eq. (13)). -/
 noncomputable def cuspGamma (α β : ℝ) : ℝ :=
   (3 / 2 : ℝ) * |α| ^ (2 / 3 : ℝ) * |β| ^ (2 / 3 : ℝ) *
     (|α| ^ (2 / 3 : ℝ) - |β| ^ (2 / 3 : ℝ))
@@ -631,14 +638,14 @@ theorem cuspGamma_def (α : ℝ) :
       (3 / 2 : ℝ) * |α| ^ (2 / 3 : ℝ) * |β| ^ (2 / 3 : ℝ) *
         (|α| ^ (2 / 3 : ℝ) - |β| ^ (2 / 3 : ℝ)) := by rfl
 
-/-- On `0 ≤ α` and `0 ≤ β`, `cuspLambda α β` coincides verbatim with `\eqref{eq:cusp}`. -/
+/-- On `0 ≤ α` and `0 ≤ β`, `cuspLambda α β` coincides verbatim with Eq. (13). -/
 theorem cuspLambda_of_nonneg {α β : ℝ} (hα : 0 ≤ α) (hβ : 0 ≤ β) :
     cuspLambda α β =
       (3 / 2 : ℝ) * α ^ (2 / 3 : ℝ) * β ^ (2 / 3 : ℝ) *
         (α ^ (2 / 3 : ℝ) + β ^ (2 / 3 : ℝ)) := by
   rw [cuspLambda_apply, abs_of_nonneg hα, abs_of_nonneg hβ]
 
-/-- On `0 ≤ α` and `0 ≤ β`, `cuspGamma α β` coincides verbatim with `\eqref{eq:cusp}`. -/
+/-- On `0 ≤ α` and `0 ≤ β`, `cuspGamma α β` coincides verbatim with Eq. (13). -/
 theorem cuspGamma_of_nonneg {α β : ℝ} (hα : 0 ≤ α) (hβ : 0 ≤ β) :
     cuspGamma α β =
       (3 / 2 : ℝ) * α ^ (2 / 3 : ℝ) * β ^ (2 / 3 : ℝ) *
@@ -733,7 +740,7 @@ theorem deriv_snParam_eq_zero_iff_cuspX {α β x : ℝ} (hab : α * β ≠ 0) (h
     linarith
   · intro hc; rw [hc, sub_self, mul_zero, mul_zero]; exact ⟨rfl, rfl⟩
 
-/-- Non-degenerate triple-root characterization of the cusp locus (`\eqref{eq:cusp}`): for
+/-- Non-degenerate triple-root characterization of the cusp locus (Eq. (13)): for
 `α * β ≠ 0` and `P := eqQuarticX α β lam gam`, `P` has a triple root iff
 `(lam, gam) = (cuspLambda α β, cuspGamma α β)`, in which case `cuspX α β` is the unique triple
 root and has nonzero third derivative `24 * cuspX α β ≠ 0`. -/

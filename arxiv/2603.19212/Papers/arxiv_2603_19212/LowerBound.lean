@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Jeremy Schlitt, "Multiplication Tables for
-   Integers with Restricted Prime Factors", arXiv:2603.19212v1, https://arxiv.org/abs/2603.19212.
+   Integers with Restricted Prime Factors", arXiv:2603.19212v2, https://arxiv.org/abs/2603.19212.
    Original paper copyright (c) 2026 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -23,7 +23,7 @@ import Papers.arxiv_2603_19212.Propinquity
 
 Formalization under standard Lean axioms of the lower bound of Proposition 1.4
 of Jeremy Schlitt, *Multiplication tables for integers with restricted prime factors*
-(`arXiv:2603.19212v1`).
+(`arXiv:2603.19212v2`).
 
 ## Main declarations
 
@@ -31,7 +31,7 @@ of Jeremy Schlitt, *Multiplication tables for integers with restricted prime fac
 
 ## Source correspondence
 
-`MTP_arxiv_v1.tex` (`arXiv:2603.19212v1`):
+`MTP_arxiv_v1.tex` (`arXiv:2603.19212v2`):
 - Section 3, eq., lower bound of Proposition 1.4:
   `exists_divisorCountIn_lower_poisson`
 

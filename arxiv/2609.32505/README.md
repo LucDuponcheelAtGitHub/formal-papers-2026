@@ -1,5 +1,7 @@
 # Fast Differentiable SVD on GPU via Polar Decomposition (`arXiv:2609.32505v1`)
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of the mathematical definitions, algorithms, perturbation bounds, and differentiation theorems in *Fast Differentiable SVD on GPU via Polar Decomposition* (`arXiv:2609.32505v1`). Every declaration lives inside `namespace Papers.arxiv_2609_32505` (building on canonical `PaperLib` carriers such as `Matrix.IsRightPolarDecomp`, `Matrix.polarSymmFactor`, `Matrix.tikhonovMatrix`, `Matrix.CompactSVD`, and `Matrix.lyapunovSolve`) and is proved with zero `sorry`s strictly under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`), with no external megatheorems or additional axioms.
 
 ## Source & Attribution

@@ -1,5 +1,7 @@
 # Pareto-Type Finite-Block Optimality for Source Codes: A Constrained Markov Example
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of Stefano Della Fiore, *"Pareto-type finite-block optimality for source codes: a constrained Markov example"* (`arXiv:2605.03552v1`).
 
 ## Formalization Notes

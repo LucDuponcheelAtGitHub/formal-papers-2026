@@ -1362,22 +1362,24 @@ theorem spectrum_volumePotential1D_im_pos {k L : ℝ} (hk : 0 < k) (hL : 0 < L)
     linarith
 
 /-- Unconditional 1D convergence of the modified Born series: for every wavenumber `k > 0`,
-admissible medium `q` (`IsAdmissibleMedium1D L q`), and source `f ∈ L^∞(0, L)`, the 1D
+admissible medium `q` (`IsAdmissibleMedium1D L q`), and source `f ∈ L^2(0, L)`, the 1D
 Lippmann--Schwinger equation has a unique solution `u ∈ L^2(0, L)`, and there exists a
 first-quadrant over-relaxation parameter `γ` (`0 < γ.re ∧ 0 < γ.im`) such that
 `spectralRadius ℂ (mbsOperator γ T) < 1` and the modified Born series `mbsSeries γ T ψ` converges
 in `L^2(0, L)` to `u`. -/
 theorem exists_mbs_convergence_1D {k L : ℝ} (hk : 0 < k) (hL : 0 < L)
     {q : ℝ → ℝ} (hq_adm : IsAdmissibleMedium1D L q) (hq : MemLp q ⊤ (measure1D L))
-    {f : ℝ → ℂ} (hf : MemLp f ⊤ (measure1D L)) :
-    let T := (k : ℂ) ^ 2 • volumePotential1D k L hk hL (fun x ↦ (q x : ℂ)) hq.ofReal
-    let ψ := volumePotential1D k L hk hL (fun _ ↦ 1) (memLp_top_const 1)
-      ((hf.mono_exponent le_top).toLp f)
+    {f : ℝ → ℂ} (hf : MemLp f 2 (measure1D L)) :
     (∃! u : Lp ℂ 2 (measure1D L), LippmannSchwinger1D k L hk hL q hq f hf u) ∧
-      ∃ γ : ℂ, 0 < γ.re ∧ 0 < γ.im ∧ spectralRadius ℂ (mbsOperator γ T) < 1 ∧
+      ∃ γ : ℂ, 0 < γ.re ∧ 0 < γ.im ∧
+        spectralRadius ℂ (mbsOperator γ
+          ((k : ℂ) ^ 2 • volumePotential1D k L hk hL (fun x ↦ (q x : ℂ)) hq.ofReal)) < 1 ∧
         ∀ u : Lp ℂ 2 (measure1D L), LippmannSchwinger1D k L hk hL q hq f hf u →
-          mbsSeries γ T ψ = u := by
-  intro T ψ
+          mbsSeries γ
+            ((k : ℂ) ^ 2 • volumePotential1D k L hk hL (fun x ↦ (q x : ℂ)) hq.ofReal)
+            (volumePotential1D k L hk hL (fun _ ↦ 1) (memLp_top_const 1) (hf.toLp f)) = u := by
+  let T := (k : ℂ) ^ 2 • volumePotential1D k L hk hL (fun x ↦ (q x : ℂ)) hq.ofReal
+  let ψ := volumePotential1D k L hk hL (fun _ ↦ 1) (memLp_top_const 1) (hf.toLp f)
   have hspec := spectrum_volumePotential1D_im_pos hk hL hq_adm hq
   obtain ⟨γ, hγ_re, hγ_im, hρ⟩ := exists_overrelaxation_of_spectrum_im_pos hspec
   have hγ_ne : γ ≠ 0 := fun h0 ↦ by simp [h0] at hγ_re

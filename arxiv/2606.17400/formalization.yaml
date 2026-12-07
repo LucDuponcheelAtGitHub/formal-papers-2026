@@ -47,48 +47,51 @@ automation:
 status:
   scope: "All formalizable definitions, lemmas, propositions, corollaries, and theorems in Sections 2-5, Section 6.1, Section 7, and Appendices B-C of arXiv:2606.17400v1 under binding capacity, plus analytical baseline primitives, non-vacuity witnesses, and counterexamples/repairs for four source statement refinements."
   axioms:
-    - "propext"
-    - "Classical.choice"
-    - "Quot.sound"
+    - propext
+    - Classical.choice
+    - Quot.sound
   sorry_count: 0
   sorry_in_definitions: 0
   main_results:
     - declaration: "Papers.arxiv_2606_17400.SlotGrid.sortedFlow_isOptimal"
-      file: "Papers/arxiv-2606.17400/Mechanism.lean"
+      file: "Papers/arxiv_2606_17400/Mechanism.lean"
       sorry_count: 0
     - declaration: "Papers.arxiv_2606_17400.SlotGrid.optimal_flow_sorted_ae"
-      file: "Papers/arxiv-2606.17400/Mechanism.lean"
+      file: "Papers/arxiv_2606_17400/Mechanism.lean"
+      sorry_count: 0
+    - declaration: "Papers.arxiv_2606_17400.SlotGrid.optimal_flow_sorted_ae_window"
+      file: "Papers/arxiv_2606_17400/Mechanism.lean"
       sorry_count: 0
     - declaration: "Papers.arxiv_2606_17400.SlotGrid.toll_lipschitz_window"
-      file: "Papers/arxiv-2606.17400/DecisionCost.lean"
+      file: "Papers/arxiv_2606_17400/DecisionCost.lean"
       sorry_count: 0
     - declaration: "Papers.arxiv_2606_17400.SlotGrid.within_slot_mean_error_delta_sq"
-      file: "Papers/arxiv-2606.17400/DecisionCost.lean"
+      file: "Papers/arxiv_2606_17400/DecisionCost.lean"
       sorry_count: 0
     - declaration: "Papers.arxiv_2606_17400.SlotGrid.toll_slotOptStart_end"
-      file: "Papers/arxiv-2606.17400/StartTime.lean"
+      file: "Papers/arxiv_2606_17400/StartTime.lean"
       sorry_count: 0
     - declaration: "Papers.arxiv_2606_17400.contDecisionCost_le"
-      file: "Papers/arxiv-2606.17400/ContinuousLimit.lean"
+      file: "Papers/arxiv_2606_17400/ContinuousLimit.lean"
       sorry_count: 0
     - declaration: "Papers.arxiv_2606_17400.contDecisionCost_lt_of_nu_pos"
-      file: "Papers/arxiv-2606.17400/ContinuousLimit.lean"
+      file: "Papers/arxiv_2606_17400/ContinuousLimit.lean"
       sorry_count: 0
     - declaration: "Papers.arxiv_2606_17400.SlotGrid.epsStrategyproofParam_le_quarter_quadratic"
-      file: "Papers/arxiv-2606.17400/Strategyproofness.lean"
+      file: "Papers/arxiv_2606_17400/Strategyproofness.lean"
       sorry_count: 0
     - declaration: "Papers.arxiv_2606_17400.SlotGrid.epsStrategyproofParam_le_quadratic"
-      file: "Papers/arxiv-2606.17400/DiscreteConcavity.lean"
+      file: "Papers/arxiv_2606_17400/DiscreteConcavity.lean"
       sorry_count: 0
     - declaration: "Papers.arxiv_2606_17400.SlotGrid.efficiencyLoss_quadratic"
-      file: "Papers/arxiv-2606.17400/Efficiency.lean"
+      file: "Papers/arxiv_2606_17400/Efficiency.lean"
       sorry_count: 0
     - declaration: "Papers.arxiv_2606_17400.SlotGrid.noTollEpsParam_lower_bound_of_peakRate_gt_mu"
-      file: "Papers/arxiv-2606.17400/NoTolling.lean"
+      file: "Papers/arxiv_2606_17400/NoTolling.lean"
       sorry_count: 0
 
 fidelity:
-  divergences: "Four minor source statement refinements documented in Papers/arxiv-2606.17400/README.md (Formalization Notes): lem:FIFW sorting uniqueness requires strict convexity; prop:continuous_SP strict inequality requires positive interior density or distinct arrival times; lem:width_smoothness holds on interior slots away from support boundary jumps; lem:g_concavity positivity requires congested slots W >= Delta."
+  divergences: "Four minor source statement refinements documented in README.md (Formalization Notes): Lemma 1 sorting uniqueness requires strict convexity on [-T, T]; Proposition 1 strict inequality requires positive interior density or distinct arrival times; Lemma 5 holds on interior slots away from support boundary jumps; Lemma 6 and Corollary 1 positivity/concavity require congested slots (W >= Delta) on [0, T] (and (C3)-(C4)-dependent bounds over [0, T] evaluate at t0 = 0 matching the assignment window T = [0, T])."
 
 review:
   status: "agent-reviewed"

@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Marco Artiano, Hendrik Ranocha, "On
    Affordable High-Order Entropy-Conservative/Stable and Well-Balanced Methods for
-   Nonconservative Hyperbolic Systems", arXiv:2603.18978, https://arxiv.org/abs/2603.18978v1.
+   Nonconservative Hyperbolic Systems", arXiv:2603.18978, https://arxiv.org/abs/2603.18978v3.
    Original paper copyright (c) 2026 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -15,7 +15,7 @@ module
 Source paper attribution (adapted work):
 Adapted (AI-generated Lean 4 formalization) from: Marco Artiano, Hendrik Ranocha,
 "On Affordable High-Order Entropy-Conservative/Stable and Well-Balanced Methods for
-Nonconservative Hyperbolic Systems", arXiv:2603.18978 (v1), https://arxiv.org/abs/2603.18978v1.
+Nonconservative Hyperbolic Systems", arXiv:2603.18978 (v3), https://arxiv.org/abs/2603.18978v3.
 Original paper copyright (c) 2026 Marco Artiano, Hendrik Ranocha, licensed under CC BY 4.0
 (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see Section 5 of
 https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical statements
@@ -57,15 +57,14 @@ Formalization of Section 4.7 of Artiano–Ranocha (`arXiv:2603.18978`) under sta
 
 ## Formalization Notes
 
-In `arXiv:2603.18978v1` (`\eqref{euler_noncons_fluxes}`), the printed entry `(3, 2)` of
-`\vec{H}^{\mathrm{num}}` appears as `+v^{\mathrm{num}}` rather than `-v^{\mathrm{num}}`, whereas
-the PDE `\eqref{euler_noncons}` has `-v \partial_x p` and both entropy-conservation derivations
-use `-v^{\mathrm{num}}`. Theorems `not_eulerNCNumMatPaper_totalEnergy_ec` and
-`not_eulerNCNumMatPaper_entropy_ec` verify that the printed `+v^{\mathrm{num}}` sign fails both
+In `arXiv:2603.18978v3` (Eq. (174)), the printed entry `(3, 2)` of `H^{num}` appears as
+`+v^{num}` rather than `-v^{num}`, whereas the PDE Eq. (170) has `-v ∂_x p` and both
+entropy-conservation derivations use `-v^{num}`. Theorems `not_eulerNCNumMatPaper_totalEnergy_ec`
+and `not_eulerNCNumMatPaper_entropy_ec` verify that the printed `+v^{num}` sign fails both
 conservation conditions on `eulerDomain`, while `eulerNCNumMat` satisfies all claimed results.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2603_18978
 
@@ -77,23 +76,23 @@ open scoped Matrix
 section SystemDefinition
 
 /-- Velocity `v = (ρ v) / ρ` for the augmented compressible Euler state `u = (ρ, ρ v, ρ e, φ)`. -/
-noncomputable def eulerVel (u : Fin 4 → ℝ) : ℝ := u 1 / u 0
+@[expose] noncomputable def eulerVel (u : Fin 4 → ℝ) : ℝ := u 1 / u 0
 theorem eulerVel_def : eulerVel = fun u ↦ u 1 / u 0 := rfl
 @[simp, grind =] theorem eulerVel_apply (u : Fin 4 → ℝ) : eulerVel u = u 1 / u 0 := rfl
 
 /-- Specific internal energy `e = (ρ e) / ρ` for `u = (ρ, ρ v, ρ e, φ)`. -/
-noncomputable def eulerIntEnergy (u : Fin 4 → ℝ) : ℝ := u 2 / u 0
+@[expose] noncomputable def eulerIntEnergy (u : Fin 4 → ℝ) : ℝ := u 2 / u 0
 theorem eulerIntEnergy_def : eulerIntEnergy = fun u ↦ u 2 / u 0 := rfl
 @[simp, grind =] theorem eulerIntEnergy_apply (u : Fin 4 → ℝ) : eulerIntEnergy u = u 2 / u 0 := rfl
 
 /-- Ideal-gas pressure `p = (γ - 1) (ρ e)` with adiabatic index `γ`. -/
-def eulerPress (γ : ℝ) (u : Fin 4 → ℝ) : ℝ := (γ - 1) * u 2
+@[expose] def eulerPress (γ : ℝ) (u : Fin 4 → ℝ) : ℝ := (γ - 1) * u 2
 theorem eulerPress_def (γ : ℝ) : eulerPress γ = fun u ↦ (γ - 1) * u 2 := rfl
 @[simp, grind =] theorem eulerPress_apply (γ : ℝ) (u : Fin 4 → ℝ) :
     eulerPress γ u = (γ - 1) * u 2 := rfl
 
 /-- Admissible state set `{u : Fin 4 → ℝ | 0 < u 0 ∧ 0 < u 2}` (`ρ > 0` and `ρ e > 0`). -/
-def eulerDomain : Set (Fin 4 → ℝ) := {u | 0 < u 0 ∧ 0 < u 2}
+@[expose] def eulerDomain : Set (Fin 4 → ℝ) := {u | 0 < u 0 ∧ 0 < u 2}
 theorem eulerDomain_def : eulerDomain = {u : Fin 4 → ℝ | 0 < u 0 ∧ 0 < u 2} := rfl
 @[simp, grind =] theorem mem_eulerDomain {u : Fin 4 → ℝ} :
     u ∈ eulerDomain ↔ 0 < u 0 ∧ 0 < u 2 := Iff.rfl
@@ -103,7 +102,7 @@ theorem eulerPress_pos {γ : ℝ} (hγ : 1 < γ) {u : Fin 4 → ℝ} (hu : u ∈
     0 < eulerPress γ u := mul_pos (sub_pos.mpr hγ) hu.2
 
 /-- Physical conservative flux `(ρ v, ρ v² + p, ρ e v + p v, 0)` of the augmented Euler system. -/
-noncomputable def eulerFlux (γ : ℝ) (u : Fin 4 → ℝ) : Fin 4 → ℝ :=
+@[expose] noncomputable def eulerFlux (γ : ℝ) (u : Fin 4 → ℝ) : Fin 4 → ℝ :=
   ![u 1, u 1 * eulerVel u + eulerPress γ u, u 2 * eulerVel u + eulerPress γ u * eulerVel u, 0]
 theorem eulerFlux_def (γ : ℝ) : eulerFlux γ = fun u ↦
     ![u 1, u 1 * eulerVel u + eulerPress γ u,
@@ -113,7 +112,7 @@ theorem eulerFlux_def (γ : ℝ) : eulerFlux γ = fun u ↦
       u 2 * eulerVel u + eulerPress γ u * eulerVel u, 0] := rfl
 
 /-- Four-component numerical flux `(f^ρ, f^{ρv}, f^{ρe}, 0)` for static gravity (`∂_t φ = 0`). -/
-def eulerNumFlux (fRho fRhoV fRhoE : (Fin 4 → ℝ) → (Fin 4 → ℝ) → ℝ)
+@[expose] def eulerNumFlux (fRho fRhoV fRhoE : (Fin 4 → ℝ) → (Fin 4 → ℝ) → ℝ)
     (uM uP : Fin 4 → ℝ) : Fin 4 → ℝ := ![fRho uM uP, fRhoV uM uP, fRhoE uM uP, 0]
 theorem eulerNumFlux_def (fRho fRhoV fRhoE : (Fin 4 → ℝ) → (Fin 4 → ℝ) → ℝ) :
     eulerNumFlux fRho fRhoV fRhoE = fun uM uP ↦ ![fRho uM uP, fRhoV uM uP, fRhoE uM uP, 0] := rfl
@@ -122,20 +121,20 @@ theorem eulerNumFlux_def (fRho fRhoV fRhoE : (Fin 4 → ℝ) → (Fin 4 → ℝ)
     eulerNumFlux fRho fRhoV fRhoE uM uP = ![fRho uM uP, fRhoV uM uP, fRhoE uM uP, 0] := rfl
 
 /-- Nonconservative differential variable `g(u) = (φ, p)` for the augmented Euler system. -/
-def eulerNCVar (γ : ℝ) (u : Fin 4 → ℝ) : Fin 2 → ℝ := ![u 3, eulerPress γ u]
+@[expose] def eulerNCVar (γ : ℝ) (u : Fin 4 → ℝ) : Fin 2 → ℝ := ![u 3, eulerPress γ u]
 theorem eulerNCVar_def (γ : ℝ) : eulerNCVar γ = fun u ↦ ![u 3, eulerPress γ u] := rfl
 @[simp, grind =] theorem eulerNCVar_apply (γ : ℝ) (u : Fin 4 → ℝ) :
     eulerNCVar γ u = ![u 3, eulerPress γ u] := rfl
 
 /-- Continuous nonconservative coupling matrix `H(u)` with `+ρ` on `∂_x φ` and `-v` on `∂_x p`. -/
-noncomputable def eulerNCMat (u : Fin 4 → ℝ) : Matrix (Fin 4) (Fin 2) ℝ :=
+@[expose] noncomputable def eulerNCMat (u : Fin 4 → ℝ) : Matrix (Fin 4) (Fin 2) ℝ :=
   !![0, 0; u 0, 0; 0, -eulerVel u; 0, 0]
 theorem eulerNCMat_def : eulerNCMat = fun u ↦ !![0, 0; u 0, 0; 0, -eulerVel u; 0, 0] := rfl
 @[simp, grind =] theorem eulerNCMat_apply (u : Fin 4 → ℝ) :
     eulerNCMat u = !![0, 0; u 0, 0; 0, -eulerVel u; 0, 0] := rfl
 
 /-- Two-point nonconservative matrix `H^num` with entries `(1, 0) ↦ ρNum` and `(2, 1) ↦ -vNum`. -/
-def eulerNCNumMat (ρNum vNum : (Fin 4 → ℝ) → (Fin 4 → ℝ) → ℝ)
+@[expose] def eulerNCNumMat (ρNum vNum : (Fin 4 → ℝ) → (Fin 4 → ℝ) → ℝ)
     (uM uP : Fin 4 → ℝ) : Matrix (Fin 4) (Fin 2) ℝ :=
   !![0, 0; ρNum uM uP, 0; 0, -vNum uM uP; 0, 0]
 theorem eulerNCNumMat_def (ρNum vNum : (Fin 4 → ℝ) → (Fin 4 → ℝ) → ℝ) :
@@ -161,7 +160,7 @@ theorem isSymmetricFlux_eulerNCNumMat {ρNum vNum : (Fin 4 → ℝ) → (Fin 4 �
 
 /-- Two-point nonconservative matrix with the printed `+vNum` sign in entry `(2, 1)`, used for
 sign-discrepancy counterexamples. -/
-def eulerNCNumMatPaper (ρNum vNum : (Fin 4 → ℝ) → (Fin 4 → ℝ) → ℝ)
+@[expose] def eulerNCNumMatPaper (ρNum vNum : (Fin 4 → ℝ) → (Fin 4 → ℝ) → ℝ)
     (uM uP : Fin 4 → ℝ) : Matrix (Fin 4) (Fin 2) ℝ :=
   !![0, 0; ρNum uM uP, 0; 0, vNum uM uP; 0, 0]
 theorem eulerNCNumMatPaper_def (ρNum vNum : (Fin 4 → ℝ) → (Fin 4 → ℝ) → ℝ) :
@@ -214,7 +213,7 @@ end SystemDefinition
 section TotalEnergyConservation
 
 /-- Total energy `U_{ρE} = ρ e + (1 / 2) ρ v² + ρ φ` for the augmented Euler system. -/
-noncomputable def eulerTotalEnergy (u : Fin 4 → ℝ) : ℝ :=
+@[expose] noncomputable def eulerTotalEnergy (u : Fin 4 → ℝ) : ℝ :=
   u 2 + (1 / 2) * u 0 * (eulerVel u) ^ 2 + u 0 * u 3
 theorem eulerTotalEnergy_def : eulerTotalEnergy = fun u ↦
     u 2 + (1 / 2) * u 0 * (eulerVel u) ^ 2 + u 0 * u 3 := rfl
@@ -222,7 +221,7 @@ theorem eulerTotalEnergy_def : eulerTotalEnergy = fun u ↦
     u 2 + (1 / 2) * u 0 * (eulerVel u) ^ 2 + u 0 * u 3 := rfl
 
 /-- Total energy flux `F_{ρE} = (ρ E + p) v` associated with `eulerTotalEnergy`. -/
-noncomputable def eulerTotalEnergyFlux (γ : ℝ) (u : Fin 4 → ℝ) : ℝ :=
+@[expose] noncomputable def eulerTotalEnergyFlux (γ : ℝ) (u : Fin 4 → ℝ) : ℝ :=
   (eulerTotalEnergy u + eulerPress γ u) * eulerVel u
 theorem eulerTotalEnergyFlux_def (γ : ℝ) : eulerTotalEnergyFlux γ = fun u ↦
     (eulerTotalEnergy u + eulerPress γ u) * eulerVel u := rfl
@@ -230,7 +229,7 @@ theorem eulerTotalEnergyFlux_def (γ : ℝ) : eulerTotalEnergyFlux γ = fun u �
     eulerTotalEnergyFlux γ u = (eulerTotalEnergy u + eulerPress γ u) * eulerVel u := rfl
 
 /-- Entropy variables `ω_{ρE} = (-(1 / 2) v² + φ, v, 1, ρ)` for the total energy functional. -/
-noncomputable def eulerTotalEnergyVar (u : Fin 4 → ℝ) : Fin 4 → ℝ :=
+@[expose] noncomputable def eulerTotalEnergyVar (u : Fin 4 → ℝ) : Fin 4 → ℝ :=
   ![-(1 / 2) * (eulerVel u) ^ 2 + u 3, eulerVel u, 1, u 0]
 theorem eulerTotalEnergyVar_def : eulerTotalEnergyVar = fun u ↦
     ![-(1 / 2) * (eulerVel u) ^ 2 + u 3, eulerVel u, 1, u 0] := rfl
@@ -250,7 +249,7 @@ theorem fluxPotential_eulerTotalEnergy (γ : ℝ) {u : Fin 4 → ℝ} (hu : u �
 
 /-- Kinetic-energy-preserving (KEP) algebraic conditions: `f^{ρv} = {{v}} f^ρ + {{p}}`,
 `f^ρ = ρ^num {{v}}`, and `v^num = {{v}}` on `eulerDomain`. -/
-def IsEulerKEP (γ : ℝ) (fRho fRhoV ρNum vNum : (Fin 4 → ℝ) → (Fin 4 → ℝ) → ℝ) : Prop :=
+@[expose] def IsEulerKEP (γ : ℝ) (fRho fRhoV ρNum vNum : (Fin 4 → ℝ) → (Fin 4 → ℝ) → ℝ) : Prop :=
   ∀ uM ∈ eulerDomain, ∀ uP ∈ eulerDomain,
     fRhoV uM uP = scalarMean (eulerVel uM) (eulerVel uP) * fRho uM uP +
         scalarMean (eulerPress γ uM) (eulerPress γ uP) ∧
@@ -340,7 +339,7 @@ end TotalEnergyConservation
 section EntropyConservation
 
 /-- Specific thermodynamic entropy `s = log (p / ρ^γ)` for the ideal-gas Euler system. -/
-noncomputable def eulerSpecEntropy (γ : ℝ) (u : Fin 4 → ℝ) : ℝ :=
+@[expose] noncomputable def eulerSpecEntropy (γ : ℝ) (u : Fin 4 → ℝ) : ℝ :=
   Real.log (eulerPress γ u / (u 0) ^ γ)
 theorem eulerSpecEntropy_def (γ : ℝ) : eulerSpecEntropy γ = fun u ↦
     Real.log (eulerPress γ u / (u 0) ^ γ) := rfl
@@ -348,13 +347,13 @@ theorem eulerSpecEntropy_def (γ : ℝ) : eulerSpecEntropy γ = fun u ↦
     eulerSpecEntropy γ u = Real.log (eulerPress γ u / (u 0) ^ γ) := rfl
 
 /-- Convex mathematical entropy `U_{ρs} = -ρ s` for the compressible Euler system. -/
-noncomputable def eulerEntropy (γ : ℝ) (u : Fin 4 → ℝ) : ℝ := -u 0 * eulerSpecEntropy γ u
+@[expose] noncomputable def eulerEntropy (γ : ℝ) (u : Fin 4 → ℝ) : ℝ := -u 0 * eulerSpecEntropy γ u
 theorem eulerEntropy_def (γ : ℝ) : eulerEntropy γ = fun u ↦ -u 0 * eulerSpecEntropy γ u := rfl
 @[simp, grind =] theorem eulerEntropy_apply (γ : ℝ) (u : Fin 4 → ℝ) :
     eulerEntropy γ u = -u 0 * eulerSpecEntropy γ u := rfl
 
 /-- Thermodynamic entropy flux `F_{ρs} = -ρ s v` associated with `eulerEntropy`. -/
-noncomputable def eulerEntropyFlux (γ : ℝ) (u : Fin 4 → ℝ) : ℝ :=
+@[expose] noncomputable def eulerEntropyFlux (γ : ℝ) (u : Fin 4 → ℝ) : ℝ :=
   -u 0 * eulerSpecEntropy γ u * eulerVel u
 theorem eulerEntropyFlux_def (γ : ℝ) : eulerEntropyFlux γ = fun u ↦
     -u 0 * eulerSpecEntropy γ u * eulerVel u := rfl
@@ -362,7 +361,7 @@ theorem eulerEntropyFlux_def (γ : ℝ) : eulerEntropyFlux γ = fun u ↦
     eulerEntropyFlux γ u = -u 0 * eulerSpecEntropy γ u * eulerVel u := rfl
 
 /-- Entropy variables `ω_{ρs} = (-s + γ, 0, -ρ / (ρ e), 0)` for thermodynamic entropy. -/
-noncomputable def eulerEntropyVar (γ : ℝ) (u : Fin 4 → ℝ) : Fin 4 → ℝ :=
+@[expose] noncomputable def eulerEntropyVar (γ : ℝ) (u : Fin 4 → ℝ) : Fin 4 → ℝ :=
   ![-eulerSpecEntropy γ u + γ, 0, -u 0 / u 2, 0]
 theorem eulerEntropyVar_def (γ : ℝ) : eulerEntropyVar γ = fun u ↦
     ![-eulerSpecEntropy γ u + γ, 0, -u 0 / u 2, 0] := rfl
@@ -463,7 +462,7 @@ private lemma eulerEntropy_form3_inner_collapse {γ : ℝ} (hγ : 1 < γ)
   linarith
 
 /-- Density component `f^ρ = {{ρ}}_log {{v}}` of the EC and KEP compressible Euler flux. -/
-noncomputable def eulerECRhoFlux (uM uP : Fin 4 → ℝ) : ℝ :=
+@[expose] noncomputable def eulerECRhoFlux (uM uP : Fin 4 → ℝ) : ℝ :=
   Real.logarithmicMean (uM 0) (uP 0) * scalarMean (eulerVel uM) (eulerVel uP)
 theorem eulerECRhoFlux_def : eulerECRhoFlux = fun uM uP ↦
     Real.logarithmicMean (uM 0) (uP 0) * scalarMean (eulerVel uM) (eulerVel uP) := rfl
@@ -471,7 +470,7 @@ theorem eulerECRhoFlux_def : eulerECRhoFlux = fun uM uP ↦
     Real.logarithmicMean (uM 0) (uP 0) * scalarMean (eulerVel uM) (eulerVel uP) := rfl
 
 /-- Momentum component `f^{ρv} = {{v}} f^ρ + {{p}}` of the EC and KEP Euler flux. -/
-noncomputable def eulerECRhoVFlux (γ : ℝ) (uM uP : Fin 4 → ℝ) : ℝ :=
+@[expose] noncomputable def eulerECRhoVFlux (γ : ℝ) (uM uP : Fin 4 → ℝ) : ℝ :=
   scalarMean (eulerVel uM) (eulerVel uP) * eulerECRhoFlux uM uP +
     scalarMean (eulerPress γ uM) (eulerPress γ uP)
 theorem eulerECRhoVFlux_def (γ : ℝ) : eulerECRhoVFlux γ = fun uM uP ↦
@@ -483,7 +482,7 @@ theorem eulerECRhoVFlux_def (γ : ℝ) : eulerECRhoVFlux γ = fun uM uP ↦
 
 /-- Internal-energy component `(1 / (γ - 1)) (f^ρ / {{ρ / p}}_log) + {{v}} {{p}}` of the EC+KEP
 compressible Euler flux. -/
-noncomputable def eulerECRhoEFlux (γ : ℝ) (uM uP : Fin 4 → ℝ) : ℝ :=
+@[expose] noncomputable def eulerECRhoEFlux (γ : ℝ) (uM uP : Fin 4 → ℝ) : ℝ :=
   (1 / (γ - 1)) * (eulerECRhoFlux uM uP /
       Real.logarithmicMean (uM 0 / eulerPress γ uM) (uP 0 / eulerPress γ uP)) +
     scalarMean (eulerVel uM) (eulerVel uP) * scalarMean (eulerPress γ uM) (eulerPress γ uP)
@@ -497,7 +496,7 @@ theorem eulerECRhoEFlux_def (γ : ℝ) : eulerECRhoEFlux γ = fun uM uP ↦
       scalarMean (eulerVel uM) (eulerVel uP) * scalarMean (eulerPress γ uM) (eulerPress γ uP) := rfl
 
 /-- Entropy-conservative and KEP numerical flux for the augmented compressible Euler system. -/
-noncomputable def eulerECFlux (γ : ℝ) (uM uP : Fin 4 → ℝ) : Fin 4 → ℝ :=
+@[expose] noncomputable def eulerECFlux (γ : ℝ) (uM uP : Fin 4 → ℝ) : Fin 4 → ℝ :=
   ![eulerECRhoFlux uM uP, eulerECRhoVFlux γ uM uP, eulerECRhoEFlux γ uM uP, 0]
 theorem eulerECFlux_def (γ : ℝ) : eulerECFlux γ = fun uM uP ↦
     ![eulerECRhoFlux uM uP, eulerECRhoVFlux γ uM uP, eulerECRhoEFlux γ uM uP, 0] := rfl
@@ -628,7 +627,7 @@ end EntropyConservation
 section EntropyStability
 
 /-- Real sign function returning `1` for `x > 0`, `-1` for `x < 0`, and `0` for `x = 0`. -/
-noncomputable def realSign (x : ℝ) : ℝ := if 0 < x then 1 else if x < 0 then -1 else 0
+@[expose] noncomputable def realSign (x : ℝ) : ℝ := if 0 < x then 1 else if x < 0 then -1 else 0
 theorem realSign_def : realSign = fun x : ℝ ↦ if 0 < x then 1 else if x < 0 then -1 else 0 := rfl
 @[simp, grind =] theorem realSign_apply (x : ℝ) :
     realSign x = if 0 < x then 1 else if x < 0 then -1 else 0 := rfl
@@ -652,7 +651,7 @@ theorem realSign_mul_self (x : ℝ) : realSign x * x = |x| := by
   · simp [realSign_apply, hx, abs_of_pos hx]
 
 /-- Interface velocity `V_int = {{v}} - β ⟦p⟧` with pressure-dissipation parameter `β`. -/
-noncomputable def eulerInterfaceVel (γ β : ℝ) (uM uP : Fin 4 → ℝ) : ℝ :=
+@[expose] noncomputable def eulerInterfaceVel (γ β : ℝ) (uM uP : Fin 4 → ℝ) : ℝ :=
   scalarMean (eulerVel uM) (eulerVel uP) - β * scalarJump (eulerPress γ uM) (eulerPress γ uP)
 theorem eulerInterfaceVel_def (γ β : ℝ) : eulerInterfaceVel γ β = fun uM uP ↦
     scalarMean (eulerVel uM) (eulerVel uP) -
@@ -662,7 +661,7 @@ theorem eulerInterfaceVel_def (γ β : ℝ) : eulerInterfaceVel γ β = fun uM u
       β * scalarJump (eulerPress γ uM) (eulerPress γ uP) := rfl
 
 /-- Entropy-stable density flux `({{ρ}}_log - (⟦ρ⟧ / 2) sign(V_int)) V_int`. -/
-noncomputable def eulerESRhoFlux (γ β : ℝ) (uM uP : Fin 4 → ℝ) : ℝ :=
+@[expose] noncomputable def eulerESRhoFlux (γ β : ℝ) (uM uP : Fin 4 → ℝ) : ℝ :=
   (Real.logarithmicMean (uM 0) (uP 0) -
       (scalarJump (uM 0) (uP 0) / 2) * realSign (eulerInterfaceVel γ β uM uP)) *
     eulerInterfaceVel γ β uM uP
@@ -676,7 +675,7 @@ theorem eulerESRhoFlux_def (γ β : ℝ) : eulerESRhoFlux γ β = fun uM uP ↦
       eulerInterfaceVel γ β uM uP := rfl
 
 /-- Entropy-stable internal-energy flux `(1 / (γ - 1)) (f^ρ / {{ρ / p}}_log) + {{p}} V_int`. -/
-noncomputable def eulerESRhoEFlux (γ β : ℝ) (uM uP : Fin 4 → ℝ) : ℝ :=
+@[expose] noncomputable def eulerESRhoEFlux (γ β : ℝ) (uM uP : Fin 4 → ℝ) : ℝ :=
   (1 / (γ - 1)) * (eulerESRhoFlux γ β uM uP /
       Real.logarithmicMean (uM 0 / eulerPress γ uM) (uP 0 / eulerPress γ uP)) +
     scalarMean (eulerPress γ uM) (eulerPress γ uP) * eulerInterfaceVel γ β uM uP
@@ -690,7 +689,7 @@ theorem eulerESRhoEFlux_def (γ β : ℝ) : eulerESRhoEFlux γ β = fun uM uP �
       scalarMean (eulerPress γ uM) (eulerPress γ uP) * eulerInterfaceVel γ β uM uP := rfl
 
 /-- Entropy-stable numerical flux parameterized by an arbitrary momentum flux `fRhoV`. -/
-noncomputable def eulerESFlux (γ β : ℝ) (fRhoV : (Fin 4 → ℝ) → (Fin 4 → ℝ) → ℝ)
+@[expose] noncomputable def eulerESFlux (γ β : ℝ) (fRhoV : (Fin 4 → ℝ) → (Fin 4 → ℝ) → ℝ)
     (uM uP : Fin 4 → ℝ) : Fin 4 → ℝ :=
   ![eulerESRhoFlux γ β uM uP, fRhoV uM uP, eulerESRhoEFlux γ β uM uP, 0]
 theorem eulerESFlux_def (γ β : ℝ) (fRhoV : (Fin 4 → ℝ) → (Fin 4 → ℝ) → ℝ) :
@@ -789,7 +788,7 @@ theorem eulerES_fvNCForm3_isFVEntropyStable {γ : ℝ} (hγ : 1 < γ) (β : ℝ)
     (eulerES_isNCConvexEntropyStable hγ β fRhoV ρNum)
 
 /-- KEP momentum flux `f^ρ {{v}} + {{p}}` paired with `eulerESRhoFlux`. -/
-noncomputable def eulerESKEPRhoVFlux (γ β : ℝ) (uM uP : Fin 4 → ℝ) : ℝ :=
+@[expose] noncomputable def eulerESKEPRhoVFlux (γ β : ℝ) (uM uP : Fin 4 → ℝ) : ℝ :=
   eulerESRhoFlux γ β uM uP * scalarMean (eulerVel uM) (eulerVel uP) +
     scalarMean (eulerPress γ uM) (eulerPress γ uP)
 theorem eulerESKEPRhoVFlux_def (γ β : ℝ) : eulerESKEPRhoVFlux γ β = fun uM uP ↦
@@ -802,7 +801,7 @@ theorem eulerESKEPRhoVFlux_def (γ β : ℝ) : eulerESKEPRhoVFlux γ β = fun uM
 
 /-- Upwinded density flux `{{ρ}}_log - (⟦ρ⟧ / 2) sign({{v}})` matching `eulerESRhoFlux` at
 `β = 0`. -/
-noncomputable def eulerESKEPRhoNum (uM uP : Fin 4 → ℝ) : ℝ :=
+@[expose] noncomputable def eulerESKEPRhoNum (uM uP : Fin 4 → ℝ) : ℝ :=
   Real.logarithmicMean (uM 0) (uP 0) -
     (scalarJump (uM 0) (uP 0) / 2) * realSign (scalarMean (eulerVel uM) (eulerVel uP))
 theorem eulerESKEPRhoNum_def : eulerESKEPRhoNum = fun uM uP ↦
@@ -858,7 +857,7 @@ end EntropyStability
 section KEPAndPEP
 
 /-- Density component `{{ρ}} {{v}}` of the Shima KEP and PEP numerical flux. -/
-noncomputable def eulerShimaRhoFlux (uM uP : Fin 4 → ℝ) : ℝ :=
+@[expose] noncomputable def eulerShimaRhoFlux (uM uP : Fin 4 → ℝ) : ℝ :=
   scalarMean (uM 0) (uP 0) * scalarMean (eulerVel uM) (eulerVel uP)
 theorem eulerShimaRhoFlux_def : eulerShimaRhoFlux = fun uM uP ↦
     scalarMean (uM 0) (uP 0) * scalarMean (eulerVel uM) (eulerVel uP) := rfl
@@ -866,7 +865,7 @@ theorem eulerShimaRhoFlux_def : eulerShimaRhoFlux = fun uM uP ↦
     scalarMean (uM 0) (uP 0) * scalarMean (eulerVel uM) (eulerVel uP) := rfl
 
 /-- Momentum component `{{v}} f^ρ + {{p}}` of the Shima KEP and PEP numerical flux. -/
-noncomputable def eulerShimaRhoVFlux (γ : ℝ) (uM uP : Fin 4 → ℝ) : ℝ :=
+@[expose] noncomputable def eulerShimaRhoVFlux (γ : ℝ) (uM uP : Fin 4 → ℝ) : ℝ :=
   scalarMean (eulerVel uM) (eulerVel uP) * eulerShimaRhoFlux uM uP +
     scalarMean (eulerPress γ uM) (eulerPress γ uP)
 theorem eulerShimaRhoVFlux_def (γ : ℝ) : eulerShimaRhoVFlux γ = fun uM uP ↦
@@ -877,7 +876,7 @@ theorem eulerShimaRhoVFlux_def (γ : ℝ) : eulerShimaRhoVFlux γ = fun uM uP �
       scalarMean (eulerPress γ uM) (eulerPress γ uP) := rfl
 
 /-- Internal-energy component `{{ρ e}} {{v}} + {{p}} {{v}}` of the Shima numerical flux. -/
-noncomputable def eulerShimaRhoEFlux (γ : ℝ) (uM uP : Fin 4 → ℝ) : ℝ :=
+@[expose] noncomputable def eulerShimaRhoEFlux (γ : ℝ) (uM uP : Fin 4 → ℝ) : ℝ :=
   scalarMean (uM 2) (uP 2) * scalarMean (eulerVel uM) (eulerVel uP) +
     scalarMean (eulerPress γ uM) (eulerPress γ uP) * scalarMean (eulerVel uM) (eulerVel uP)
 theorem eulerShimaRhoEFlux_def (γ : ℝ) : eulerShimaRhoEFlux γ = fun uM uP ↦
@@ -888,7 +887,7 @@ theorem eulerShimaRhoEFlux_def (γ : ℝ) : eulerShimaRhoEFlux γ = fun uM uP �
       scalarMean (eulerPress γ uM) (eulerPress γ uP) * scalarMean (eulerVel uM) (eulerVel uP) := rfl
 
 /-- Four-component Shima KEP and PEP numerical flux for the augmented Euler system. -/
-noncomputable def eulerShimaFlux (γ : ℝ) (uM uP : Fin 4 → ℝ) : Fin 4 → ℝ :=
+@[expose] noncomputable def eulerShimaFlux (γ : ℝ) (uM uP : Fin 4 → ℝ) : Fin 4 → ℝ :=
   ![eulerShimaRhoFlux uM uP, eulerShimaRhoVFlux γ uM uP, eulerShimaRhoEFlux γ uM uP, 0]
 theorem eulerShimaFlux_def (γ : ℝ) : eulerShimaFlux γ = fun uM uP ↦
     ![eulerShimaRhoFlux uM uP, eulerShimaRhoVFlux γ uM uP, eulerShimaRhoEFlux γ uM uP, 0] := rfl

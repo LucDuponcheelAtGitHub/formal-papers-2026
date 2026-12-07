@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Konrad Kułakowski, Kamil Pustelnik, Jacek
    Szybowski, "Geometric mean-based pairwise comparison method with the reference values --
-   statistical approach", arXiv:2607.10038 (v1), https://arxiv.org/abs/2607.10038v1. Original
+   statistical approach", arXiv:2607.10038 (v3), https://arxiv.org/abs/2607.10038v3. Original
    paper copyright (c) 2026 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -19,7 +19,7 @@ import Mathlib.Analysis.SpecialFunctions.Log.Basic
 # Pairwise Comparisons, Geometric Mean Method, and Comparison Graphs
 
 Formalizes Section 2.1 (`sec:Preliminaries`) of Kułakowski, Pustelnik, and Szybowski
-(`arXiv:2607.10038v1`): incomplete pairwise comparison matrices (`PCMatrix`), reciprocity,
+(`arXiv:2607.10038v3`): incomplete pairwise comparison matrices (`PCMatrix`), reciprocity,
 positive priority weight vectors and induced preference relations, consistency/inconsistency,
 the Geometric Mean Method (GMM) and its equivalence to logarithmic least squares (LLSM),
 the directed preference graph $T_C = (V, E, L)$, and the undirected comparison graph $G(C)$

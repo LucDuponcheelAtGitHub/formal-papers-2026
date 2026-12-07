@@ -27,44 +27,46 @@ Formalization of Section 3 of Xerxes D. Arsiwalla and Fernando Olivie Méndez M�
 - `structConstMul`, `isPreAlgebraicStructure_structConstMul_iff`: finite-dimensional bilinear
   product specified by structure constants `d : Fin n → Fin n → Fin n → R` and the
   pre-algebraic structure-constant relation `d i j k - d j i k = c i j k` (Definition 3.1,
-  Eq. (17)).
+  Eq. (13)).
 - `l0Norm`, `basisProjectionOrder`, `structConstProjectionOrder`: $\ell_0$-norm and
   basis-dependent projection order $p$ (Definition 3.2).
-- `akivisAlgebra_commutatorAkivis_bilinAlg`, `isLieAdmissible_of_akivis_vanishing`: canonical
+- `akivisAlgebraCommutatorAkivisBilinAlg`, `isLieAdmissible_of_akivis_vanishing`: canonical
   bridge between pre-algebraic bilinear multiplications and PaperLib's `AkivisAlgebra`
   (Definition 3.3).
 - `isAntiFlexible_iff_basis_eqs`, `structConst_afa_eq`, `classI_assoc_solution`,
   `classII_quadratic_iff`, `classIII_associator_formula`, `classIV_equation_iff`: basis
-  criteria (Eqs. (19)–(22)) and $p = 1$ Solution Classes I–IV.
+  criteria (Eqs. (15)–(18)) and $p = 1$ Solution Classes I–IV.
 - `ex31RepairedMul`, `ex32Mul`, `ex33FamilyMul`, `ex33RepairedMul`: $p = 1$ solvable AFA
   constructions in Solution Classes II, III, and IV (Examples 3.1–3.3).
 
 ## Source correspondence
 
 - `csa1.tex` (`arXiv:2603.11218v1`):
-  - Definition 3.1 `\label{preal}` & Eq. (17) `\label{3.1.1}` — `structConstMul`,
+  - Definition 3.1 (`csa1.tex:336–348`) & Eq. (13) (`csa1.tex:351–354`) — `structConstMul`,
     `isPreAlgebraicStructure_structConstMul_iff`
-  - Definition 3.2 `\label{porderdef}` — `l0Norm`, `basisProjectionOrder`,
+  - Definition 3.2 (`csa1.tex:359–366`) — `l0Norm`, `basisProjectionOrder`,
     `structConstProjectionOrder`
-  - Definition 3.3 `\label{akivis}` — `akivisAlgebra_commutatorAkivis_bilinAlg`,
+  - Definition 3.3 (`csa1.tex:372–379`) — `akivisAlgebraCommutatorAkivisBilinAlg`,
     `isLieAdmissible_of_akivis_vanishing`
-  - Eqs. (19)–(22) `\label{3.1.2}`–`\label{3.1.5}` — `isAntiFlexible_iff_basis_eqs`,
+  - Eqs. (15)–(18) (`csa1.tex:386–412`) — `isAntiFlexible_iff_basis_eqs`,
     `structConst_afa_eq`
-  - Solution Classes I–IV (Eqs. (23)–(34)) — `classI_assoc_solution`, `classII_quadratic_iff`,
-    `classIII_associator_formula`, `classIV_equation_iff`
-  - Examples 3.1–3.3 — `ex31RepairedMul`, `ex32Mul`, `ex33FamilyMul`, `ex33RepairedMul`
+  - Solution Classes I–IV (Eqs. (19)–(32), `csa1.tex:429–505`) — `classI_assoc_solution`,
+    `classII_quadratic_iff`, `classIII_associator_formula`, `classIV_equation_iff`
+  - Examples 3.1–3.3 (`csa1.tex:590–654`) — `ex31RepairedMul`, `ex32Mul`, `ex33FamilyMul`,
+    `ex33RepairedMul`
 
 ## Formalization notes
 
-- Example 3.1: `d(1,2,2)` and `d(2,1,2)` are printed swapped in the table on lines 600–601;
-  matching `c_{122} = 1` requires `d(1,2,2) = δ` and `d(2,1,2) = i δ` with `δ = (1 + i)/2`
-  (or `d(1,2,2) = (1 - i)/2`, `d(2,1,2) = -i (1 - i)/2`).
-- Example 3.3: setting `d(1,1,1) = a`, `d(2,2,1) = b`, `d(1,2,1) = 1/2`, `d(2,1,1) = -1/2`
-  yields an AFA if and only if `a * b = 1/4`; the printed values `a = 1, b = 1` fail
-  `(e₁, e₂, e₂) = (e₂, e₂, e₁)` (`-(3/4) e₁ ≠ (3/4) e₁`).
+- Example 3.1 (`csa1.tex:590–605`): `d(1,2,2)` and `d(2,1,2)` are printed swapped on
+  `csa1.tex:600`; matching `c_{122} = 1` requires `d(1,2,2) = δ` and `d(2,1,2) = i δ` with
+  `δ = (1 + i)/2` (or `d(1,2,2) = (1 - i)/2`, `d(2,1,2) = -i (1 - i)/2`), whereas
+  `d(3,1,3) = δ`, `d(1,3,3) = ±i δ` on `csa1.tex:601` already satisfies `[e₃, e₁] = e₃`.
+- Example 3.3 (`csa1.tex:627–654`): setting `d(1,1,1) = a`, `d(2,2,1) = b`, `d(1,2,1) = 1/2`,
+  `d(2,1,1) = -1/2` yields an AFA if and only if `a * b = 1/4`; the printed values `a = 1, b = 1`
+  fail `(e₁, e₂, e₂) = (e₂, e₂, e₁)` (`-(3/4) e₁ ≠ (3/4) e₁`).
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2603_11218
 
@@ -102,7 +104,7 @@ theorem structConstMul_single_single {n : ℕ} (d : Fin n → Fin n → Fin n �
     structConstMul d (Pi.single i 1) (Pi.single j 1) k = d i j k := by
   simp [structConstMul, Pi.single_apply]
 
-/-- Eq. (17) (`\label{3.1.1}`): `structConstMul d` has commutator bracket given by structure
+/-- Eq. (13) (`csa1.tex:351–354`): `structConstMul d` has commutator bracket given by structure
 constants `c` if and only if `d i j k - d j i k = c i j k` for all `i, j, k`. -/
 theorem isPreAlgebraicStructure_structConstMul_iff {n : ℕ}
     (d c : Fin n → Fin n → Fin n → R) :
@@ -127,20 +129,26 @@ theorem isPreAlgebraicStructure_structConstMul_iff {n : ℕ}
     rw [← h i j k]
     ring
 
-/-- Definition 3.2 (`\label{porderdef}`): $\ell_0$-norm `|v|₀` counting the number of non-zero
+/-- Definition 3.2 (`csa1.tex:359–366`): $\ell_0$-norm `|v|₀` counting the number of non-zero
 entries of a coordinate vector `v : ι → R`. -/
 def l0Norm {ι : Type*} [Fintype ι] [DecidableEq R] (v : ι → R) : ℕ :=
   (Finset.univ.filter (fun k ↦ v k ≠ 0)).card
 
 @[simp]
 theorem l0Norm_apply {ι : Type*} [Fintype ι] [DecidableEq R] (v : ι → R) :
-    l0Norm v = (Finset.univ.filter (fun k ↦ v k ≠ 0)).card := rfl
+    l0Norm v = (Finset.univ.filter (fun k ↦ v k ≠ 0)).card := by rfl
 
 /-- Definition 3.2: basis-dependent projection order `p` of an `R`-bilinear product `mul` with
 respect to a finite basis `b : Module.Basis ι R U`. -/
 noncomputable def basisProjectionOrder {ι U : Type*} [Fintype ι] [DecidableEq R]
     [AddCommGroup U] [Module R U] (b : Module.Basis ι R U) (mul : U →ₗ[R] U →ₗ[R] U) : ℕ :=
   Finset.univ.sup (fun p : ι × ι ↦ l0Norm (b.repr (mul (b p.1) (b p.2))))
+
+/-- Definitional unfolding of `basisProjectionOrder`. -/
+theorem basisProjectionOrder_def {ι U : Type*} [Fintype ι] [DecidableEq R]
+    [AddCommGroup U] [Module R U] (b : Module.Basis ι R U) (mul : U →ₗ[R] U →ₗ[R] U) :
+    basisProjectionOrder b mul =
+      Finset.univ.sup (fun p : ι × ι ↦ l0Norm (b.repr (mul (b p.1) (b p.2)))) := by rfl
 
 /-- Projection order of `structConstMul d` in the standard coordinate basis of `Fin n → R`. -/
 def structConstProjectionOrder {n : ℕ} [DecidableEq R]
@@ -163,10 +171,10 @@ section AkivisBridge
 
 variable {R U : Type*} [CommRing R] [AddCommGroup U] [Module R U]
 
-/-- Definition 3.3 (`\label{akivis}`): every `R`-bilinear multiplication `mul` equips
+/-- Definition 3.3 (`csa1.tex:372–379`): every `R`-bilinear multiplication `mul` equips
 `CommutatorAkivis (BilinAlg mul)` with a canonical `AkivisAlgebra R` structure whose bracket is
 the commutator and whose ternary operation `akivisAssoc` is the associator of `mul`. -/
-abbrev akivisAlgebra_commutatorAkivis_bilinAlg (mul : U →ₗ[R] U →ₗ[R] U) :
+abbrev akivisAlgebraCommutatorAkivisBilinAlg (mul : U →ₗ[R] U →ₗ[R] U) :
     AkivisAlgebra R (CommutatorAkivis (BilinAlg mul)) :=
   inferInstance
 
@@ -196,13 +204,13 @@ theorem isLieAdmissible_of_akivis_vanishing (mul : U →ₗ[R] U →ₗ[R] U)
 
 end AkivisBridge
 
-/-! ### 3. Basis Criteria (Eqs. (19)–(22)) and $p = 1$ Solution Classes I–IV -/
+/-! ### 3. Basis Criteria (Eqs. (15)–(18)) and $p = 1$ Solution Classes I–IV -/
 
 section SolutionClasses
 
 variable {R : Type*} [CommRing R]
 
-/-- Eqs. (19)–(20) (`\label{3.1.2}`, `\label{3.1.3}`): an `R`-bilinear multiplication `mul` on
+/-- Eqs. (15)–(16) (`csa1.tex:386–389`): an `R`-bilinear multiplication `mul` on
 `Fin n → R` is anti-flexible if and only if `(eᵢ, eⱼ, eⱼ) = (eⱼ, eⱼ, eᵢ)` for all `i ≠ j` and
 `(eᵢ, eⱼ, eₘ) = (eₘ, eⱼ, eᵢ)` for all pairwise distinct `i, j, m`. -/
 theorem isAntiFlexible_iff_basis_eqs {n : ℕ}
@@ -277,7 +285,7 @@ theorem structConst_associator_apply {n : ℕ} (d : Fin n → Fin n → Fin n �
   simp only [Finset.sum_ite_eq', Finset.mem_univ, ↓reduceIte]
   exact Finset.sum_congr rfl fun k _ ↦ mul_comm (d j m k) (d i k l)
 
-/-- Eqs. (21)–(22) (`\label{3.1.4}`, `\label{3.1.5}`): structure-constant condition for
+/-- Eqs. (17)–(18) (`csa1.tex:404–412`): structure-constant condition for
 `(eᵢ, eⱼ, eₘ) = (eₘ, eⱼ, eᵢ)`. -/
 theorem structConst_afa_eq {n : ℕ} (d : Fin n → Fin n → Fin n → R) (i j m l : Fin n) :
     mulAssociator (structConstMul d) (Pi.single i 1) (Pi.single j 1) (Pi.single m 1) l =
@@ -286,7 +294,7 @@ theorem structConst_afa_eq {n : ℕ} (d : Fin n → Fin n → Fin n → R) (i j 
       ∑ k : Fin n, (d m j k * d k i l - d m k l * d j i k) := by
   rw [structConst_associator_apply, structConst_associator_apply]
 
-/-- Solution Class I (Eq. (23) `\label{3.1.6}`): when the associative structure-constant
+/-- Solution Class I (Eq. (19), `csa1.tex:430–432`): when the associative structure-constant
 vanishing condition `∑ k, (d i j k * d k m l - d i k l * d j m k) = 0` holds, `structConstMul d`
 is associative (hence a trivial AFA). -/
 theorem classI_assoc_solution {n : ℕ} (d : Fin n → Fin n → Fin n → R)
@@ -330,7 +338,7 @@ theorem classI_assoc_solution {n : ℕ} (d : Fin n → Fin n → Fin n → R)
       simp only [mulAssociator_apply, Pi.sub_apply] at h0
       rw [h0, mul_zero]
 
-/-- Solution Class II (Eqs. (24)–(26) `\label{3.1.61}`–`\label{3.1.7III}`): over `ℂ`,
+/-- Solution Class II (Eqs. (20)–(22), `csa1.tex:443–454`): over `ℂ`,
 `d_iji ^ 2 = -(d_iji - c_iji) ^ 2` holds if and only if `d_iji = ((1 + I) / 2) * c_iji` or
 `d_iji = ((1 - I) / 2) * c_iji`. -/
 theorem classII_quadratic_iff (d c : ℂ) :
@@ -370,8 +378,9 @@ theorem classII_quadratic_iff (d c : ℂ) :
               ((1 + 2 * Complex.I + Complex.I ^ 2) / 4) * c ^ 2 := by ring
           rw [this, Complex.I_sq]; ring
 
-/-- Solution Class III (Eq. (29)): when `d i j k = 0` for `k ≠ i`, `d j i k = 0`, and
-`d i i k = 0` for `k ≠ l`, the associator `(eᵢ, eⱼ, eᵢ)` evaluates to `d i i l * d i j i • e_l`. -/
+/-- Solution Class III (Eq. (27), `csa1.tex:474–476`): when `d i j k = 0` for `k ≠ i`,
+`d j i k = 0`, and `d i i k = 0` for `k ≠ l`, the associator `(eᵢ, eⱼ, eᵢ)` evaluates to
+`d i i l * d i j i • e_l`. -/
 theorem classIII_associator_formula {n : ℕ} (d : Fin n → Fin n → Fin n → R) (i j l : Fin n)
     (hij : ∀ k : Fin n, d i j k = if k = i then d i j i else 0)
     (hji : ∀ k : Fin n, d j i k = 0)
@@ -389,7 +398,7 @@ theorem classIII_associator_formula {n : ℕ} (d : Fin n → Fin n → Fin n →
     · exact zero_mul _
   simp only [hterm, Finset.sum_ite_eq', Finset.mem_univ, ite_true]
 
-/-- Solution Class IV (Eqs. (31)–(32) `\label{cII1}`, `\label{cII2}`): when `d j j l ≠ 0` in
+/-- Solution Class IV (Eqs. (29)–(30), `csa1.tex:488–495`): when `d j j l ≠ 0` in
 an integral domain of characteristic `≠ 2`, `d i j j * d j j l = -d j i j * d j j l` with
 `d i j j - d j i j = c i j j` forces `2 * d i j j = c i j j` and `d j i j = -d i j j`. -/
 theorem classIV_equation_iff {D : Type*} [CommRing D] [IsDomain D]
@@ -482,7 +491,7 @@ noncomputable def ex33FamilyMul (a b : ℂ) :
 theorem ex33FamilyMul_apply (a b : ℂ) (x y : Fin 3 → ℂ) :
     ex33FamilyMul a b x y =
       ![a * x 0 * y 0 + b * x 1 * y 1 + (1 / 2 : ℂ) * x 0 * y 1 -
-        (1 / 2 : ℂ) * x 1 * y 0, 0, 0] := rfl
+        (1 / 2 : ℂ) * x 1 * y 0, 0, 0] := by rfl
 
 /-- Sharp characterization of Example 3.3: `ex33FamilyMul a b` has commutator `[e₁, e₂] = e₁` for
 all `a, b : ℂ`, and is anti-flexible if and only if `a * b = 1 / 4`. -/

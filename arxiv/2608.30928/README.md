@@ -1,6 +1,8 @@
 # Further Remarks on Separating Words
 
-Lean 4 formalization of John W. Nicol, *"Further Remarks on Separating Words"* (`arXiv:2608.30928`).
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
+Lean 4 formalization of John W. Nicol, *"Further Remarks on Separating Words"* (`arXiv:2608.30928v1`).
 
 All 13 numbered results (Theorems 1, 2, 6, 7; Propositions 3, 4, 5; Lemmas 8–13) together with the
 unnumbered corollaries and extremal-function bounds in Sections 2–5 are formally proved without

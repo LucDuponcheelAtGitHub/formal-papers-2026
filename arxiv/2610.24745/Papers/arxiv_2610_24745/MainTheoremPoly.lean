@@ -19,7 +19,7 @@ import Papers.arxiv_2610_24745.StructuralCalculus
 # Interior Gradient Estimates: Polynomial, Super-Logarithmic, and Log-Modulus Regimes
 
 Proofs of parts (i), (ii), and (iii) of the main interior gradient estimate for prescribed mean
-curvature equations on complete Riemannian manifolds in `arXiv:2610.24745v1` (*Interior gradient
+curvature equations on complete Riemannian manifolds in `arXiv:2610.24745v2` (*Interior gradient
 estimates for mean curvature equations on Riemannian manifolds*, by Weiyang Li and Fanheng Xu),
 formalized under standard Lean axioms on canonical `Mathlib`, `TauCeti`, and `PaperLib`
 Riemannian carriers.
@@ -41,7 +41,7 @@ All declarations live in `Papers.«arxiv-2610.24745»`:
 
 ## Source correspondence
 
-- `mean_curvature_equation.tex` (`arXiv:2610.24745v1`):
+- `mean_curvature_equation.tex` (`arXiv:2610.24745v2`):
   - Theorem 1.4(i) and Section 3.1 (L455–465, L2292–2408, L3480–3494).
   - Theorem 1.4(ii) and Section 3.2 (L467–480, L2409–2566, L3480–3494).
   - Theorem 1.4(iii) and Section 3.3 (L482–500, L2567–2903, L3480–3494).

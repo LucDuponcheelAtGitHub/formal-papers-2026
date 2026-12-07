@@ -44,19 +44,19 @@ attaining the maximum Hall deficiency $\delta$ in Lean with standard axioms.
 ## Source correspondence
 
 Corresponds to `GridModelFinal_rev.tex`, Section 8
-(--, lines 1602--1638, and
-geometric reordering remark at lines 1794--1798).
+(Lemma 8.4, Definition 8.5, Remark 8.6, lines 1602--1638, and geometric reordering remark,
+Remark 8.13, lines 1794--1798).
 
 ## Formalization Notes
 
-- Section 8 ( Step 4 and ,
-  `arXiv:2608.20051` lines 1625, 1629): the text writes that green edges between $C$-blocks in BTF
-  run "from $\mathrm{col}(C_i)$ to $\mathrm{row}(C_j)$ for some $i < j$". Since `IsBTF` forbids
-  dots in $C_j.\mathrm{row} \times C_i.\mathrm{col}$ for $i < j$, forward green edges with $i < j$
-  actually lie in $C_i.\mathrm{row} \times C_j.\mathrm{col}$.
-- Section 8 ( geometric remark, `arXiv:2608.20051` lines
-  1796--1797): swapping non-adjacent $C_i, C_j$ directly can fail to remain a BTF, while some BTF
-  permutation puts $C_q$ before $C_p$ iff $\neg (p \le q)$ (`btf_swap_cBlocks_iff`).
+- Section 8 (Lemma 8.4 Step 4 and Definition 8.5, `arXiv:2608.20051` lines 1625, 1629): the text
+  writes that green edges between $C$-blocks in BTF run "from $\mathrm{col}(C_i)$ to
+  $\mathrm{row}(C_j)$ for some $i < j$". Since `IsBTF` forbids dots in
+  $C_j.\mathrm{row} \times C_i.\mathrm{col}$ for $i < j$, forward green edges with $i < j$ actually
+  lie in $C_i.\mathrm{row} \times C_j.\mathrm{col}$.
+- Section 8 (Remark 8.13, `arXiv:2608.20051` lines 1796--1797): swapping non-adjacent $C_i, C_j$
+  directly can fail to remain a BTF, while some BTF permutation puts $C_q$ before $C_p$ iff
+  $\neg (p \le q)$ (`btf_swap_cBlocks_iff`).
 -/
 
 public section
@@ -98,7 +98,7 @@ theorem ExcessiveDecomp.dBlock_mem_toList {G : SimpleGraph V} {T₀ D : Brick V}
 theorem ExcessiveDecomp.cBlock_mem_toList {G : SimpleGraph V} {T₀ : Brick V}
     (dec : ExcessiveDecomp G T₀) (i : Fin dec.cBlocks.length) :
     dec.cBlocks[i.1] ∈ dec.toList := by
-  rw [ExcessiveDecomp.toList_def]; simp [List.getElem_mem i.2]
+  rw [dec.toList_def]; simp [List.getElem_mem i.2]
 
 /-- Membership helper for `dec.eBlock` inside `dec.toList`. -/
 theorem ExcessiveDecomp.eBlock_mem_toList {G : SimpleGraph V} {T₀ E : Brick V}
@@ -195,9 +195,9 @@ def GreenEdge {G : SimpleGraph V} {T₀ : Brick V} (dec : ExcessiveDecomp G T₀
 theorem greenEdge_def {G : SimpleGraph V} {T₀ : Brick V} (dec : ExcessiveDecomp G T₀)
     (p q : CBlockPoset dec) :
     GreenEdge dec p q ↔ p.val < q.val ∧
-      ∃ y ∈ (dec.cBlocks[p.val.1]).row, ∃ x ∈ (dec.cBlocks[q.val.1]).col, G.Adj x y := Iff.rfl
+      ∃ y ∈ (dec.cBlocks[p.val.1]).row, ∃ x ∈ (dec.cBlocks[q.val.1]).col, G.Adj x y := by rfl
 
-@[simp, grind =] theorem greenEdge_iff {G : SimpleGraph V} {T₀ : Brick V}
+@[grind =] theorem greenEdge_iff {G : SimpleGraph V} {T₀ : Brick V}
     {dec : ExcessiveDecomp G T₀} {p q : CBlockPoset dec} :
     GreenEdge dec p q ↔ p.val < q.val ∧
       ∃ y ∈ (dec.cBlocks[p.val.1]).row, ∃ x ∈ (dec.cBlocks[q.val.1]).col, G.Adj x y := Iff.rfl
@@ -524,7 +524,7 @@ private lemma excessive_block_diff_le [DecidableEq V] {G : SimpleGraph V} {T₀ 
         (Finset.ssubset_iff_subset_ne.mpr ⟨Finset.inter_subset_right, hfull⟩)
       omega
 
-/-- Lemma : if `X ⊆ T₀.col` attains deficiency
+/-- Lemma 8.4 (`GridModelFinal_rev.tex:1602-1609`): if `X ⊆ T₀.col` attains deficiency
 `deficit G T₀` in a non-excessive vertically oriented brick whose blocks are isolated-free, then
 `X` avoids `E.col`, splits trivially on each `C_i.col`, contains `D.col`, and the selected
 `C`-block indices form a lower set in `CBlockPoset dec`. -/
@@ -625,7 +625,7 @@ theorem idealColSet_def {G : SimpleGraph V} {T₀ : Brick V}
     idealColSet dec J = @Finset.filter V (fun x ↦
       (∃ D, dec.dBlock = some D ∧ x ∈ D.col) ∨
         ∃ i : CBlockPoset dec, i ∈ J ∧ x ∈ (dec.cBlocks[i.val.1]).col) hp T₀.col := by
-  classical ext x; simp only [idealColSet, Finset.mem_filter]
+  classical have _ := dec; ext x; simp only [idealColSet, Finset.mem_filter]
 
 @[simp, grind =] theorem mem_idealColSet {G : SimpleGraph V} {T₀ : Brick V}
     {dec : ExcessiveDecomp G T₀} {J : LowerSet (CBlockPoset dec)} {x : V} :
@@ -652,7 +652,7 @@ theorem mem_idealColSet_of_cBlock_col {G : SimpleGraph V} {T₀ : Brick V}
 
 theorem idealColSet_subset {G : SimpleGraph V} {T₀ : Brick V} (dec : ExcessiveDecomp G T₀)
     (J : LowerSet (CBlockPoset dec)) : idealColSet dec J ⊆ T₀.col := by
-  classical rw [idealColSet]; exact Finset.filter_subset _ _
+  classical have _ := dec; rw [idealColSet]; exact Finset.filter_subset _ _
 
 theorem idealColSet_mono {G : SimpleGraph V} {T₀ : Brick V} {dec : ExcessiveDecomp G T₀}
     {J₁ J₂ : LowerSet (CBlockPoset dec)} (h : J₁ ≤ J₂) :

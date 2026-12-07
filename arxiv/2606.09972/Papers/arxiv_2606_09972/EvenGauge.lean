@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Evgeny Sobko, "Maximal Transcendentality of
-   the Double-Scaled PCM", arXiv:2606.09972 (v1), https://arxiv.org/abs/2606.09972v1. Original
+   the Double-Scaled PCM", arXiv:2606.09972 (v2), https://arxiv.org/abs/2606.09972v2. Original
    paper copyright (c) 2026 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -28,7 +28,7 @@ action `evenAct`, Proposition 2 (`piDeg (symBeta l j) ≤ min (2 * (l - 1)) (2 *
 and the even gauge groups $\mathcal{G}_{\mathrm{even}}$, $\mathcal{G}_{\mathrm{even}}^{(m)}$,
 $\mathcal{G}_{\mathrm{even}}^t$, and $\mathcal{G}_{\mathrm{even}}^{(m),t}$ with density of
 $\mathcal{G}_{\mathrm{even}}^t$ in $\mathcal{G}_{\mathrm{even}}(\mathbb{R})$, from Evgeny Sobko,
-*Maximal Transcendentality of the Double-Scaled PCM* (`arXiv:2606.09972v1`,
+*Maximal Transcendentality of the Double-Scaled PCM* (`arXiv:2606.09972v2`,
 `MTDSPCM.tex:259-301, 327-329`), under standard Lean axioms.
 
 ## Formalization Notes

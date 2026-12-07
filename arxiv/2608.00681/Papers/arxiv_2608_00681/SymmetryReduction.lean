@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Colin Rogers, Sandra Carillo,
    "Ermakov-Painleve' II Symmetry Reduction of a Class of Moving Boundary Problems for a
-   Reciprocal Extended mKdV Equation", arXiv:2608.00681 (v1), https://arxiv.org/abs/2608.00681.
+   Reciprocal Extended mKdV Equation", arXiv:2608.00681 (v2), https://arxiv.org/abs/2608.00681.
    Original paper copyright (c) 2026 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -48,7 +48,7 @@ differential equations `(2.9)` and `(2.10)`. All results are proved under standa
 
 ## Source correspondence
 
-* `Colin-San-22ago.tex` (`arXiv:2608.00681v1`):
+* `Colin-San-22ago.tex` (`arXiv:2608.00681v2`):
   * Section 2, Equation `(2.7)`: `similarityVar`, `similarityAnsatz`.
   * Section 2, Equation `(2.8)`: `general_similarity_reduction_identity`.
   * Section 2, Equation `(2.9)`: `third_order_similarity_ode`,
@@ -61,7 +61,7 @@ differential equations `(2.9)` and `(2.10)`. All results are proved under standa
 
 ## Formalization Notes
 
-Equation `(2.8)` in `arXiv:2608.00681v1` omits the nonlinear source contribution
+Equation `(2.8)` in `arXiv:2608.00681v2` omits the nonlinear source contribution
 `+ λ * (t + a) ^ (-4 * m - n - 1) * Ψ ^ (-4) * Ψ'` when `λ ≠ 0` (which reduces to
 `+ λ * Ψ ^ (-4) * Ψ'` at `m = -1/3, n = 1/3`, matching `(2.9)`). See
 `README.md#formalization-notes`.

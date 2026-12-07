@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Kai Bergermann, Francesco Gravili, Valeria
    Simoncini, Martin Stoll, "Edge-based Katz centralities for spatio-temporal multiplex
-   networks", arXiv:2609.24638 (v1), https://arxiv.org/abs/2609.24638. Original paper copyright
+   networks", arXiv:2609.24638 (v2), https://arxiv.org/abs/2609.24638. Original paper copyright
    (c) 2026 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -20,7 +20,7 @@ This module collects graph-walk power vanishing lemmas, eigenbasis representatio
 real Hermitian matrices and their resolvents, diagonal resolvent estimates, and Hermitian
 column-norm bounds supporting Proposition 4.7 (`prop:block_decay`) of Bergermann, Gravili,
 Simoncini, and Stoll (*Edge-based Katz centralities for spatio-temporal multiplex networks*,
-`arXiv:2609.24638v1`), verified under standard Lean axioms.
+`arXiv:2609.24638v2`), verified under standard Lean axioms.
 
 ## Main declarations
 

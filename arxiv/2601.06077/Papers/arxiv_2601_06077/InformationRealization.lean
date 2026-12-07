@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Aolin Xu, "One if by Land, Two if by Sea,
    Three if by Four Seas, and More to Come -- Values of Perception, Prediction, Communication,
-   and Common Sense in Decision Making", arXiv:2601.06077 (v1),
+   and Common Sense in Decision Making", arXiv:2601.06077 (v2),
    https://arxiv.org/abs/2601.06077. Original paper copyright (c) 2026 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -22,7 +22,7 @@ example where the value of perception without prediction is strictly negative, F
 Section 3 (information-theoretic realizations and interpretations under logarithmic loss,
 Figure 2) of Aolin Xu, *"One if by Land, Two if by Sea, Three if by Four Seas, and More to Come —
 Values of Perception, Prediction, Communication, and Common Sense in Decision Making"*
-(`arXiv:2601.06077v1`).
+(`arXiv:2601.06077v2`).
 
 ## Main definitions
 
@@ -58,7 +58,7 @@ Values of Perception, Prediction, Communication, and Common Sense in Decision Ma
 
 ## Source correspondence
 
-- `arxiv.tex` (`arXiv:2601.06077v1`):
+- `arxiv.tex` (`arXiv:2601.06077v2`):
   - Section 2.3 (`\label{fig:voperception_ex}`, Fig. 1): `drivingLoss`, `drivingJointDist`,
     `drivingOptAction`, `drivingPercepPolicy`, `drivingPredPolicy`,
     `valueOfPerceptionPolicy_driving_neg`, `exists_valueOfPerceptionPolicy_neg`,

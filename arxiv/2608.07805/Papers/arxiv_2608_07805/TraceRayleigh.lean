@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Rupert L. Frank, Paata Ivanisvili, "A
-   counterexample to the Kato conjecture for positive commutators", arXiv:2608.07805 (v4),
+   counterexample to the Kato conjecture for positive commutators", arXiv:2608.07805 (v1),
    https://arxiv.org/abs/2608.07805. Original paper copyright (c) 2026 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -28,7 +28,7 @@ its exact trace $\tau = \mathrm{Tr}\, T_{\mathrm{even}} = \frac{\pi}{12} + \frac
 numerical estimates $\tau < 0.725$, $0.6232 < a_0 < 0.6234$, and $0.62 \le \|T_{\mathrm{even}}\|$
 from Section 1 (line 209) and Section 4 (`lem:trace-and-rayleigh`) of Rupert L. Frank and Paata
 Ivanisvili, *A counterexample to the Kato conjecture for positive commutators*
-(`arXiv:2608.07805v4`).
+(`arXiv:2608.07805v1`).
 
 ## Main declarations
 
@@ -47,7 +47,7 @@ Ivanisvili, *A counterexample to the Kato conjecture for positive commutators*
 
 ## Source correspondence
 
-Corresponds to `main_v4.tex` (`arXiv:2608.07805v4`):
+Corresponds to `main_v4.tex` (`arXiv:2608.07805v1`):
 * Section 1 (line 209): `ge_norm_katoTeven`.
 * Section 4 (`\label{lem:trace-and-rayleigh}`, `\label{eq:tau-exact}`, `\label{eq:a0-exact}`,
   `\label{eq:tau-a0-numerical}`, `\label{eq:a0-convolution}`, `\label{eq:W-prime}`):

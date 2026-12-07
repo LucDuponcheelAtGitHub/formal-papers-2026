@@ -1,5 +1,7 @@
 # The Inverse Reduction Map in the Quantum Littlewood-Richardson Bijection
 
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of Olga Azenhas, *"The inverse reduction map in the quantum Littlewood-Richardson bijection"* (`arXiv:2606.24840v2`).
 
 ## Formalization Notes

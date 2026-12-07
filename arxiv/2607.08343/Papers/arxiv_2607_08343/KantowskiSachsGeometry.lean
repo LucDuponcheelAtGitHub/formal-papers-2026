@@ -4,7 +4,7 @@ Source paper attribution (adapted work):
 Adapted (AI-generated Lean 4 formalization) from:
   Alexandre Landry,
   "Chaplygin and Polytropic Kantowski--Sachs Solutions in Teleparallel F(T) Gravity",
-  arXiv:2607.08343 (v1), https://arxiv.org/abs/2607.08343v1.
+  arXiv:2607.08343 (v2), https://arxiv.org/abs/2607.08343v2.
 Original paper copyright (c) 2026 the author(s), licensed under
 Creative Commons Attribution 4.0 International (CC BY 4.0)
 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
@@ -25,12 +25,12 @@ import Mathlib.Analysis.SpecialFunctions.Trigonometric.Deriv
 /-!
 # Kantowski--Sachs Coframe, Flat Spin Connection, and Torsion Scalar
 
-This module formalizes Subsection 2.2 (`\label{KScoframe}`–`\label{torsionKS}`, Eqs. (1) and
-(10)–(14)) of `arXiv:2607.08343v1`, constructing the anisotropic Kantowski--Sachs (KS) volume
-scale factor, diagonal coframe and inverse coframe, compatible inertial spin connection (`δ = ±1`),
-explicit proof of spin-connection flatness `R^a_{bμν}(ω) = 0`, directional Hubble rates, and the
-first-principles derivation of the KS torsion scalar `T = 2 H₃ (H₃ + 2 H₂) - 2 / A₃²` from the
-tensorial contraction of `ksSuperpotential` and `ksTorsion`.
+This module formalizes Subsection 2.2 (Eqs. (1) and (10)–(14)) of `arXiv:2607.08343v2`,
+constructing the anisotropic Kantowski--Sachs (KS) volume scale factor, diagonal coframe and
+inverse coframe, compatible inertial spin connection (`δ = ±1`), explicit proof of spin-connection
+flatness `R^a_{bμν}(ω) = 0`, directional Hubble rates, and the first-principles derivation of the
+KS torsion scalar `T = 2 H₃ (H₃ + 2 H₂) - 2 / A₃²` from the tensorial contraction of
+`ksSuperpotential` and `ksTorsion`.
 
 ## Main declarations
 
@@ -49,16 +49,27 @@ tensorial contraction of `ksSuperpotential` and `ksTorsion`.
 
 ## Source correspondence
 
-* `\label{sect2}` (Section 2, Eq. (1) & Subsection 2.2, Eqs. (10)--(14)):
-  - Eq. (1) & `\label{CLV}`: `ksVolume`, `hasDerivAt_ksVolume`, `hubbleRate_ksVolume`,
+* Section 1 (Eq. (1)) & Section 2 (Subsection 2.2, Eqs. (10)--(14)):
+  - Eq. (1) & Eq. (23): `ksVolume`, `hasDerivAt_ksVolume`, `hubbleRate_ksVolume`,
     `hasDerivAt_log_ksVolume`.
-  - `\label{KScoframe}` (Eqs. (10)--(11)): `ksCoframe`, `ksInvCoframe`, `det_ksCoframe`,
-    `teleparallelActionIntegrand_ksCoframe`, `spacetimeMetric_ksCoframe`.
-  - `\label{spinconnection}` (Eq. (12)): `ksSpinConn234`, `ksSpinConn243`, `ksSpinConn344`,
-    `ksSpinConn`, `ksSpinConnDeriv`, `spinConnCurvature_ksSpinConn`.
+  - Eqs. (10)--(11) (`chaplygin_polytropic_KS_FTvarxiv.tex:357-364`): `ksCoframe`, `ksInvCoframe`,
+    `det_ksCoframe`, `teleparallelActionIntegrand_ksCoframe`, `spacetimeMetric_ksCoframe`.
+  - Eq. (12) (`chaplygin_polytropic_KS_FTvarxiv.tex:374-378`): `ksSpinConn234`, `ksSpinConn243`,
+    `ksSpinConn344`, `ksSpinConn`, `ksSpinConnDeriv`, `spinConnCurvature_ksSpinConn`.
   - Eq. (13): `hubbleRate`.
-  - `\label{torsionKS}` (Eq. (14)): `ksTorsion`, `ksSuperpotential`, `ksTorsionScalar`,
-    `ksTorsionScalar_eq_deriv`, `torsionScalarContraction_ksCoframe`.
+  - Eq. (14) (`chaplygin_polytropic_KS_FTvarxiv.tex:392-395`): `ksTorsion`, `ksSuperpotential`,
+    `ksTorsionScalar`, `ksTorsionScalar_eq_deriv`, `torsionScalarContraction_ksCoframe`.
+
+## Formalization Notes
+
+* **Contraction factor `-(1/2)` (Eq. (5) vs. Eq. (14))**: Because `teleparallelCoordSuperpotential`
+  uses the unhalved Krššák--Saridakis normalization (`2 S_AP`) and Eq. (14) uses the positive
+  torsion scalar convention `T = -T_cov` under `η_{ab} = diag(1, -1, -1, -1)`,
+  `torsionScalarContraction_ksCoframe` establishes `-(1 / 2) * torsionScalarContraction =
+  ksTorsionScalar`.
+* **Spin-connection coordinate indexing (Eq. (12))**: `ksSpinConn` converts the 1-based spatial
+  components `(2,3,4)` of Eq. (12) into 0-based `Fin 4` coordinate one-form components
+  `(0=t, 1=r, 2=θ, 3=φ)` (`ksSpinConn_eq_components`). See `README.md#formalization-notes`.
 -/
 
 public section
@@ -811,7 +822,9 @@ theorem ksTorsionScalar_eq_deriv (A₂ A₃ : ℝ → ℝ) (t : ℝ) :
 /-- First-principles derivation of Eq. (14): away from coordinate
 singularities (`A₂ t ≠ 0`, `A₃ t ≠ 0`, `sin θ ≠ 0`), for either orientation `δ = ±1` (`δ² = 1`),
 the tensorial torsion scalar contraction of `ksSuperpotential` and `ksTorsion` equals
-`-2 * ksTorsionScalar A₂ A₃ t`, i.e., `-(1 / 2) * S_a^{μν} T^a_{μν} = 2 H₃(H₃ + 2 H₂) - 2/A₃²`. -/
+`-2 * ksTorsionScalar A₂ A₃ t`, i.e., `-(1 / 2) * S_a^{μν} T^a_{μν} = 2 H₃(H₃ + 2 H₂) - 2/A₃²`,
+reconciling the unhalved superpotential of `teleparallelCoordSuperpotential` and the positive-`T`
+sign of Eq. (14) (`T = -T_cov`) with Eq. (5). -/
 theorem torsionScalarContraction_ksCoframe {A₂ A₃ : ℝ → ℝ} {t θ δ : ℝ}
     (hA₂ : A₂ t ≠ 0) (hA₃ : A₃ t ≠ 0) (hsin : Real.sin θ ≠ 0) (hδ : δ ^ 2 = 1) :
     -(1 / 2 : ℝ) *

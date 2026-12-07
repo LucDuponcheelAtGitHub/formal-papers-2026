@@ -35,13 +35,13 @@ $\mathbf{K}\mathbf{P} = -\mathbf{Q}$, the interface propagator $\mathbf{P}^\top 
 
 ## Source notes
 
-* In `\label{lem:invJ}` (`arXiv:2604.21101v1`), $\mathbf{h}_1$, $\mathbf{h}_2$, and the $(3,3)$
-  block of $\mathbf{J}^{-1}$ are printed with $-\frac{h}{6}\mathbf{1}$ and $1 + \frac{2}{3}h$;
-  exact inversion of $\mathbf{J}$ uses $-\frac{h}{2}\mathbf{1}$ and $M h$ (counterexample in
-  `Counterexamples.lean`).
+* In Lemma 6 (`arXiv:2604.21101v1`, `main_ncs.tex:487–564`), $\mathbf{h}_1$, $\mathbf{h}_2$, and
+  the $(3,3)$ block of $\mathbf{J}^{-1}$ are printed with $-\frac{h}{6}\mathbf{1}$ and
+  $1 + \frac{2}{3}h$; exact inversion of $\mathbf{J}$ uses $-\frac{h}{2}\mathbf{1}$ and $M h$
+  (counterexample in `Counterexamples.lean`).
 -/
 
-@[expose] public section
+public section
 
 noncomputable section
 
@@ -63,7 +63,7 @@ open FiniteElement.WhitneyDeRham (
 )
 
 /-- Column vector of all ones of length `n`. -/
-def onesCol (n : ℕ) : Matrix (Fin n) Unit ℝ := Matrix.of fun _ _ ↦ 1
+@[expose] def onesCol (n : ℕ) : Matrix (Fin n) Unit ℝ := Matrix.of fun _ _ ↦ 1
 
 @[simp]
 theorem onesCol_apply (n : ℕ) (r : Fin n) (j : Unit) : onesCol n r j = 1 := rfl
@@ -74,7 +74,8 @@ def firstNodeVec (M : ℕ) : Matrix (Fin (M + 1)) Unit ℝ :=
 
 @[simp]
 theorem firstNodeVec_apply (M : ℕ) (r : Fin (M + 1)) (j : Unit) :
-    firstNodeVec M r j = if (r : ℕ) = 0 then 1 else 0 := rfl
+    firstNodeVec M r j = if (r : ℕ) = 0 then 1 else 0 := by
+  unfold firstNodeVec; rfl
 
 /-- Column basis vector `e_{M+1} = (0, ..., 0, 1)^T` in `ℝ^{(M+1) × 1}`. -/
 def lastNodeVec (M : ℕ) : Matrix (Fin (M + 1)) Unit ℝ :=
@@ -82,23 +83,24 @@ def lastNodeVec (M : ℕ) : Matrix (Fin (M + 1)) Unit ℝ :=
 
 @[simp]
 theorem lastNodeVec_apply (M : ℕ) (r : Fin (M + 1)) (j : Unit) :
-    lastNodeVec M r j = if (r : ℕ) = M then 1 else 0 := rfl
+    lastNodeVec M r j = if (r : ℕ) = M then 1 else 0 := by
+  unfold lastNodeVec; rfl
 
 /-- Lower-triangular negative cumulative sum matrix `L_2` of size `M × (M + 1)`. -/
-def negPrefixSum (M : ℕ) : Matrix (Fin M) (Fin (M + 1)) ℝ :=
+@[expose] def negPrefixSum (M : ℕ) : Matrix (Fin M) (Fin (M + 1)) ℝ :=
   Matrix.of fun a c ↦ if (c : ℕ) ≤ (a : ℕ) then -1 else 0
 
 /-- Lower-triangular step matrix `L_3` of size `M × M` (`h / 6` diag, `(a - c) * h` subdiag). -/
-def lowerStepMat (M : ℕ) (h : ℝ) : Matrix (Fin M) (Fin M) ℝ :=
+@[expose] def lowerStepMat (M : ℕ) (h : ℝ) : Matrix (Fin M) (Fin M) ℝ :=
   Matrix.of fun a c ↦ if (a : ℕ) < (c : ℕ) then 0 else if a = c then h / 6
     else (((a : ℕ) - (c : ℕ) : ℕ) : ℝ) * h
 
 /-- Column vector `h_1` of length `M` with entries `(a + 1) * h - h / 2`. -/
-def vecH1 (M : ℕ) (h : ℝ) : Matrix (Fin M) Unit ℝ :=
+@[expose] def vecH1 (M : ℕ) (h : ℝ) : Matrix (Fin M) Unit ℝ :=
   Matrix.of fun a _ ↦ (((a : ℕ) + 1 : ℕ) : ℝ) * h - h / 2
 
 /-- Column vector `h_2` of length `M` with entries `(M - c) * h - h / 2`. -/
-def vecH2 (M : ℕ) (h : ℝ) : Matrix (Fin M) Unit ℝ :=
+@[expose] def vecH2 (M : ℕ) (h : ℝ) : Matrix (Fin M) Unit ℝ :=
   Matrix.of fun c _ ↦ ((M - (c : ℕ) : ℕ) : ℝ) * h - h / 2
 
 /-! ### Unperturbed Rollout Jacobian, Explicit Inverse, and Interface Operators -/
@@ -115,10 +117,11 @@ theorem jacobianBase_def (M : ℕ) (h : ℝ) :
       (Matrix.fromBlocks (massVMatrix M h) (incidenceMatrix M)ᵀ (incidenceMatrix M) 0)
       (Matrix.fromBlocks (-lastNodeVec M) (firstNodeVec M) 0 0)
       (Matrix.fromBlocks (firstNodeVec M)ᵀ 0 0 0)
-      (Matrix.fromBlocks 0 0 0 (1 : Matrix Unit Unit ℝ)) := rfl
+      (Matrix.fromBlocks 0 0 0 (1 : Matrix Unit Unit ℝ)) := by
+  unfold jacobianBase; rfl
 
 /-- Exact $4 \times 4$ block inverse $\mathbf{J}^{-1}$ of `jacobianBase M h`. -/
-def jacobianBaseInv (M : ℕ) (h : ℝ) : Matrix (BlockIdx M) (BlockIdx M) ℝ :=
+@[expose] def jacobianBaseInv (M : ℕ) (h : ℝ) : Matrix (BlockIdx M) (BlockIdx M) ℝ :=
   Matrix.fromBlocks
     (Matrix.fromBlocks 0 (lowerCumSum M) (negPrefixSum M) (lowerStepMat M h))
     (Matrix.fromBlocks (onesCol (M + 1)) 0 (vecH1 M h) (onesCol M))
@@ -135,7 +138,8 @@ def interfaceProj (M : ℕ) : Matrix (BlockIdx M) InterfaceIdx ℝ :=
 theorem interfaceProj_def (M : ℕ) :
     interfaceProj M = Matrix.fromBlocks
       (Matrix.of fun r j ↦ match r with | Sum.inl r => lastNodeVec M r j | Sum.inr _ => 0)
-      0 0 (Matrix.of fun r _ ↦ match r with | Sum.inl _ => (1 : ℝ) | Sum.inr _ => 0) := rfl
+      0 0 (Matrix.of fun r _ ↦ match r with | Sum.inl _ => (1 : ℝ) | Sum.inr _ => 0) := by
+  unfold interfaceProj; rfl
 
 /-- Mortar lift matrix $\mathbf{Q} \in \mathbb{R}^{(2M + 3) \times 2}$. -/
 def mortarLift (M : ℕ) : Matrix (BlockIdx M) InterfaceIdx ℝ :=
@@ -146,7 +150,8 @@ def mortarLift (M : ℕ) : Matrix (BlockIdx M) InterfaceIdx ℝ :=
 theorem mortarLift_def (M : ℕ) :
     mortarLift M = Matrix.fromBlocks 0 0
       (Matrix.of fun r _ ↦ match r with | Sum.inl _ => (1 : ℝ) | Sum.inr _ => 0)
-      (Matrix.of fun r _ ↦ match r with | Sum.inl _ => (0 : ℝ) | Sum.inr _ => 1) := rfl
+      (Matrix.of fun r _ ↦ match r with | Sum.inl _ => (0 : ℝ) | Sum.inr _ => 1) := by
+  unfold mortarLift; rfl
 
 /-- Coupling Jacobian $\mathbf{K} = \partial H / \partial Z$ relating consecutive states. -/
 def couplingMat (M : ℕ) : Matrix (BlockIdx M) (BlockIdx M) ℝ :=
@@ -155,7 +160,8 @@ def couplingMat (M : ℕ) : Matrix (BlockIdx M) (BlockIdx M) ℝ :=
 
 theorem couplingMat_def (M : ℕ) :
     couplingMat M = Matrix.fromBlocks 0 0 (Matrix.fromBlocks (-lastNodeVec M)ᵀ 0 0 0)
-      (Matrix.fromBlocks 0 0 (-(1 : Matrix Unit Unit ℝ)) 0) := rfl
+      (Matrix.fromBlocks 0 0 (-(1 : Matrix Unit Unit ℝ)) 0) := by
+  unfold couplingMat; rfl
 
 /-! ### Sub-Block Algebraic Identities -/
 
@@ -348,7 +354,7 @@ private lemma massVMatrix_mul_lowerCumSum_identity (M : ℕ) (h : ℝ) :
               ite_eq_right (by omega : (r : ℕ) - 1 ≠ (c : ℕ)), ite_eq_right hlt, ite_eq_right hrc,
               ← hcast]; ring
 
-/-! ### Main Block Inverse and Interface Propagator Theorems (`lem:invJ`) -/
+/-! ### Main Block Inverse and Interface Propagator Theorems (Lemma 6) -/
 
 /-- Coupling identity $\mathbf{K} \mathbf{P} = -\mathbf{Q}$ (Appendix C.1). -/
 theorem couplingMat_mul_interfaceProj (M : ℕ) :
@@ -365,7 +371,7 @@ theorem couplingMat_mul_interfaceProj (M : ℕ) :
     rw [ite_eq_right (fun h0 ↦ hr (Fin.ext h0)), zero_mul, neg_zero])]
   simp
 
-/-- Exact right-inverse verification $\mathbf{J} \mathbf{J}^{-1} = \mathbf{I}$ (`lem:invJ`). -/
+/-- Exact right-inverse verification $\mathbf{J} \mathbf{J}^{-1} = \mathbf{I}$ (Lemma 6). -/
 theorem jacobianBase_mul_inv (M : ℕ) (h : ℝ) :
     jacobianBase M h * jacobianBaseInv M h = 1 := by
   have hf1 : (firstNodeVec M)ᵀ * lowerCumSum M = 0 := by

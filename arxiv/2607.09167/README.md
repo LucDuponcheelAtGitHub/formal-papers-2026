@@ -1,5 +1,7 @@
 # Understanding Schedule-Free Methods in Nonconvex Optimization: Rate Guarantees and Escaping Saddles
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 (`v4.36.0`) formalization of Jiseok Chae and Donghwan Kim, *Understanding Schedule-Free Methods in Nonconvex Optimization: Rate Guarantees and Escaping Saddles* (`arXiv:2607.09167v1`). All paper-specific declarations are scoped inside `namespace Papers.arxiv_2607_09167`.
 
 ## Source & Attribution

@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Jeremy Schlitt, "Multiplication Tables for
-   Integers with Restricted Prime Factors", arXiv:2603.19212v1, https://arxiv.org/abs/2603.19212.
+   Integers with Restricted Prime Factors", arXiv:2603.19212v2, https://arxiv.org/abs/2603.19212.
    Original paper copyright (c) 2026 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -22,7 +22,7 @@ import Papers.arxiv_2603_19212.SmirnovStats
 Formalizes Lemma 4.5 and its two cited prerequisites — Koukoulopoulos (2010)
 Lemma 3.3.3 (`Vol(T(k, v, γ))`) and Ford (2006) Lemma 3.6 (`U_k(v)` for `v ≤ k ≤ 10 v`) — from
 Jeremy Schlitt, *Multiplication tables for integers with restricted prime factors*
-(`arXiv:2603.19212v1`), proved directly under standard Lean axioms.
+(`arXiv:2603.19212v2`), proved directly under standard Lean axioms.
 
 ## Main declarations
 
@@ -37,7 +37,7 @@ Jeremy Schlitt, *Multiplication tables for integers with restricted prime factor
 
 ## Source correspondence
 
-`MTP_arxiv_v1.tex` (`arXiv:2603.19212v1`):
+`MTP_arxiv_v1.tex` (`arXiv:2603.19212v2`):
 - Proof of Lemma 4.5 (Koukoulopoulos 2010 Lemma 3.3.3, eq. `\label{Dimitris T bound}`):
   `exists_volume_upperBarrierRegion_le`
 - Eq. `\label{U bound Dimitris}` (`1 ≤ k ≤ v`): `exists_upperSimplexIntegral_le_of_le`

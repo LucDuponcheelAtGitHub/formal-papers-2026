@@ -1,18 +1,20 @@
-# Formalization of Pan–Skandera–Wang (`arXiv:2610.04809v1`)
+# Formalization of Pan–Skandera–Wang (`arXiv:2610.04809v2`)
+
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
 
 ## Source & Attribution
 
 - **Title**: *From Unit Interval Orders to Totally Nonnegative Matrices: Permanental Inequalities and Bruhat-Increasing Bijections*
 - **Author(s)**: Sihong Pan, Mark Skandera, Jiayuan Wang
 - **Copyright**: Copyright © 2026 Sihong Pan, Mark Skandera, Jiayuan Wang (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2610.04809 (`arXiv:2610.04809v1`); arXiv math.CO (2026)
+- **Source**: https://arxiv.org/abs/2610.04809 (`arXiv:2610.04809v2`); arXiv math.CO (2026)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` (`## Formalization Notes`) are an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
 
 ## Scope
 
-This directory formalizes the mathematical content of Sihong Pan, Mark Skandera, and Jiayuan Wang, *From Unit Interval Orders to Totally Nonnegative Matrices: Permanental Inequalities and Bruhat-Increasing Bijections* (`arXiv:2610.04809v1`, `main.tex`, 2026-10-08, `math.CO`), covering Sections 2–9 and Conjecture 10.1 (`ThreeBlockModThreeConjecture`, formalized strictly as a `Prop` predicate rather than an axiom).
+This directory formalizes the mathematical content of Sihong Pan, Mark Skandera, and Jiayuan Wang, *From Unit Interval Orders to Totally Nonnegative Matrices: Permanental Inequalities and Bruhat-Increasing Bijections* (`arXiv:2610.04809v2`, `main.tex`, 2026-10-08, `math.CO`), covering Sections 2–9 and Conjecture 10.1 (`ThreeBlockModThreeConjecture`, formalized strictly as a `Prop` predicate rather than an axiom).
 
 - **Proofs & External Theorems**: Every theorem and example is proved **under standard Lean axioms** (`propext`, `Classical.choice`, `Quot.sound`) with zero `sorry` and zero extra axioms. The cited Drake–Gerrish–Skandera Bruhat pairing theorem (Theorem 7.1), Ehresmann–Björner–Brenti tableau criterion (Theorem 7.23), and rank-matrix criterion (Theorem 8.6) are proved unconditionally in `PaperLib.Analysis.TotalPositivity.BruhatPairing`, `PaperLib.GroupTheory.Perm.BruhatTableau`, and `Papers.arxiv_2610_04809.BalancedRank`.
 - **Open Problems & Appendix**: In Section 10, Conjecture 10.1 is formalized as `Papers.arxiv_2610_04809.ThreeBlockModThreeConjecture : Prop` (open), and Problems 10.2–10.5 (`main.tex:6384-6430`) are open research questions. Section 11 (`main.tex:6436-6439`) links an external MATLAB script for testing balanced TNN examples and contains no formal mathematical claims.
@@ -49,7 +51,7 @@ All declarations live strictly in `namespace Papers.arxiv_2610_04809` and are re
 
 ## Formalization Notes
 
-### Overlap Denominator Adjustment in Lemma 3.19 (`main.tex:2470-2478`, `arXiv:2610.04809v1`) and Corollary 3.20 (`main.tex:2502-2507`)
+### Overlap Denominator Adjustment in Lemma 3.19 (`main.tex:2470-2478`, `arXiv:2610.04809v2`) and Corollary 3.20 (`main.tex:2502-2507`)
 
 For a descending star network $F = F_{[c_1, d_1]} \bullet \cdots \bullet F_{[c_r, d_r]} \in \mathcal{D}_n$ of star sizes $m_t = d_t - c_t + 1$ and overlaps $k_t = \max(0, d_{t+1} - c_t + 1)$, suppose a unique star $p \in [r]$ intersects the cut $[h, h + 1]$ ($c_p \le h < h + 1 \le d_p$). Setting $I = [1, h]$ and $\bar I = [h + 1, n]$, the printed statement of Lemma 3.19 (`main.tex:2470-2478`) writes the denominator as $\prod_{t = 1}^{p - 1} k_t! \prod_{t = p + 1}^{r - 1} k_t!$, omitting the $p$-th overlap factorial $k_p!$ when $p < r$; the proof of Corollary 3.20 (`main.tex:2502-2507`) correspondingly omits $k_p!$ when splitting $\lfloor k_t / 2 \rfloor! \lceil k_t / 2 \rceil!$.
 

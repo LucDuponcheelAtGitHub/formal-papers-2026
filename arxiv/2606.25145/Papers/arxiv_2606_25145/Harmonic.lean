@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: A. M. Escobar-Ruiz, R. Azuaje, "Nonlinear
-   Lissajous orbits and particular superintegrability", arXiv:2606.25145 (v1),
+   Lissajous orbits and particular superintegrability", arXiv:2606.25145 (v2),
    https://arxiv.org/abs/2606.25145. Original paper copyright (c) 2026 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -35,7 +35,7 @@ import Mathlib.Topology.Instances.AddCircle.DenseSubgroup
 /-!
 # Case N = 1: 2D Anisotropic Harmonic Oscillator
 
-Formalization of Section 2 (`N = 1`, 2D anisotropic harmonic oscillator) of `arXiv:2606.25145v1`
+Formalization of Section 2 (`N = 1`, 2D anisotropic harmonic oscillator) of `arXiv:2606.25145v2`
 under standard Lean axioms.
 
 ## Main declarations
@@ -55,7 +55,7 @@ under standard Lean axioms.
 
 ## Source correspondence
 
-From `arXiv:2606.25145v1` (`main.tex`, Section 2):
+From `arXiv:2606.25145v2` (`main.tex`, Section 2):
 - `\label{eq:Hharm}`, `\label{eq:ratioharm}`:
   `anisoPowerHamiltonian_one_eq`, `secondDeriv_posX_harm`, `secondDeriv_posY_harm`,
   `harmFreqX`, `harmFreqY`, `harmFreqX_div_harmFreqY`.
@@ -605,7 +605,7 @@ theorem closure_range_pos_eq_Icc_prod_of_irrational {m A : ℝ} (hm : 0 < m) (hA
 
 /-! ### 4. Lissajous Orbit Relation, Source Erratum, and Explicit Algebraic Curves -/
 
-/-- Counterexample refuting Eq. `(eq:lissajous_orbit_general)` in `arXiv:2606.25145v1`:
+/-- Counterexample refuting Eq. `(eq:lissajous_orbit_general)` in `arXiv:2606.25145v2`:
 for `m = 1, A = 1, p = q = 1` and initial data `(0, 1, 1, 0)` (`R_x = R_y = 1`), at `t = 3π/2`
 the identity `cos(q arccos(x(t)/R_x)) = cos(p arccos(y(t)/R_y) - Δ)` fails for every `(δ_x, δ_y)`
 representing the amplitude-phase form (`-1 ≠ 1`), and specifically for `δ_x = π/2, δ_y = 0`. -/

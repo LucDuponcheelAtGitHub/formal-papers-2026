@@ -26,7 +26,7 @@ import Mathlib.Analysis.Calculus.Deriv.Pow
 # Section 3: Categories of Nonholonomic Constraints and Intended-Domain Witnesses
 
 Formalization of the constraint classification and transpositional commutation theory in Lean with
-standard axioms:
+standard Lean axioms:
 
 1. **Linear kinematic and explicit linear constraints**: transpositional rule for affine/linear
    kinematic constraints (`section3_linear_transpositionalRule`), exact transpositional identity for
@@ -104,7 +104,7 @@ From `IMtransprid.tex` (Section 3):
    dependent-velocity non-singularity (`section3_erratum_velOnly_commutation_counterexample`).
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2601_00032
 
@@ -154,12 +154,12 @@ noncomputable def nfHamelBoltzmann
 theorem nfHamelBoltzmann_def
     (ξ : Fin κ → Fin m → (Fin (m + κ) → ℝ) → ℝ → ℝ)
     (ν : Fin κ) (s r : Fin m) (q : Fin (m + κ) → ℝ) (t : ℝ) :
-    nfHamelBoltzmann ξ ν s r q t = -hamelBoltzmannCoeff ξ ν s r q t := rfl
+    nfHamelBoltzmann ξ ν s r q t = -hamelBoltzmannCoeff ξ ν s r q t := by rfl
 
 @[simp, grind =] theorem nfHamelBoltzmann_apply
     (ξ : Fin κ → Fin m → (Fin (m + κ) → ℝ) → ℝ → ℝ)
     (ν : Fin κ) (s r : Fin m) (q : Fin (m + κ) → ℝ) (t : ℝ) :
-    nfHamelBoltzmann ξ ν s r q t = -hamelBoltzmannCoeff ξ ν s r q t := rfl
+    nfHamelBoltzmann ξ ν s r q t = -hamelBoltzmannCoeff ξ ν s r q t := by rfl
 
 /-- Time-dependent transpositional coefficient $\gamma_r^\nu$ for an explicit linear
 constraint $\dot{q}_{m+\nu} = \sum_{s=1}^m \xi_{\nu, s}(q, t)\,\dot{q}_s + \eta_\nu(q, t)$. -/
@@ -173,13 +173,13 @@ theorem nfTimeCoeff_def
     (ξ : Fin κ → Fin m → (Fin (m + κ) → ℝ) → ℝ → ℝ)
     (η : Fin κ → (Fin (m + κ) → ℝ) → ℝ → ℝ)
     (ν : Fin κ) (r : Fin m) (q : Fin (m + κ) → ℝ) (t : ℝ) :
-    nfTimeCoeff ξ η ν r q t = -explicitLinearTimeCoeff ξ η ν r q t := rfl
+    nfTimeCoeff ξ η ν r q t = -explicitLinearTimeCoeff ξ η ν r q t := by rfl
 
 @[simp, grind =] theorem nfTimeCoeff_apply
     (ξ : Fin κ → Fin m → (Fin (m + κ) → ℝ) → ℝ → ℝ)
     (η : Fin κ → (Fin (m + κ) → ℝ) → ℝ → ℝ)
     (ν : Fin κ) (r : Fin m) (q : Fin (m + κ) → ℝ) (t : ℝ) :
-    nfTimeCoeff ξ η ν r q t = -explicitLinearTimeCoeff ξ η ν r q t := rfl
+    nfTimeCoeff ξ η ν r q t = -explicitLinearTimeCoeff ξ η ν r q t := by rfl
 
 /-- Transpositional rule for linear/affine kinematic constraints
 $g_\nu(q, \dot{q}, t) = \sum_{j=1}^n a_{\nu, j}(q, t)\,\dot{q}_j + b_\nu(q, t)$. -/
@@ -309,6 +309,13 @@ theorem section3_erratum_trlinexpl_counterexample :
       (q dq ddq : ℝ → Fin (1 + 1) → ℝ) (t : ℝ),
       let α : Fin 1 → (Fin (1 + 1) → ℝ) → (Fin 1 → ℝ) → ℝ → ℝ :=
         fun μ q' v_m τ ↦ ∑ s : Fin 1, ξ μ s q' τ * v_m s + η μ q' τ
+      (∀ μ : Fin 1, ∀ s : Fin 1, ContDiffAt ℝ 2
+        (fun p : (Fin (1 + 1) → ℝ) × ℝ ↦ ξ μ s p.1 p.2) (q t, t)) ∧
+      (∀ μ : Fin 1, ContDiffAt ℝ 2
+        (fun p : (Fin (1 + 1) → ℝ) × ℝ ↦ η μ p.1 p.2) (q t, t)) ∧
+      DifferentiableAt ℝ q t ∧
+      DifferentiableAt ℝ (deriv q) t ∧
+      DifferentiableAt ℝ dq t ∧
       explicitConstraint α 0 (q t) (deriv q t) t = 0 ∧
       IsRegularConstraint (explicitConstraint α) (q t) (deriv q t) t ∧
       SatisfiesCommutation dq ddq t ∧
@@ -421,7 +428,8 @@ theorem section3_erratum_trlinexpl_counterexample :
       totalVar (explicitConstraint α 0) q dq ddq 0 -
         deriv (fun τ ↦ cetaevVar (explicitConstraint α 0) q dq τ) 0 = -1 := by
     rw [hgen, hrep]
-  exact ⟨ξ, η, q, dq, ddq, 0, hconstr, hreg, hcomm, hdq0, hlhs, hrhs0, hrep⟩
+  exact ⟨ξ, η, q, dq, ddq, 0,
+    hξ_c2, hη_c2, hq_all 0, hdq_q, hdq, hconstr, hreg, hcomm, hdq0, hlhs, hrhs0, hrep⟩
 
 end LinearKinematicConstraints
 
@@ -484,6 +492,7 @@ $\sum_{j=0}^2 (\mathcal{D}_j g)\,\delta q_j$ are nonzero. -/
 theorem section3_linearHomog_fin_three_nonvanishing :
     ∃ (a : Fin 3 → (Fin 3 → ℝ) → ℝ) (q : ℝ → Fin 3 → ℝ) (dq : Fin 3 → ℝ) (t : ℝ),
       (∀ k : Fin 3, ContDiff ℝ 2 (a k)) ∧
+      DifferentiableAt ℝ q t ∧
       (a 0 (q t) ≠ 0 ∨ a 1 (q t) ≠ 0 ∨ a 2 (q t) ≠ 0) ∧
       linearHomogConstraint a (q t) (deriv q t) t = 0 ∧
       cetaevVar (linearHomogConstraint a) q (fun _ ↦ dq) t = 0 ∧
@@ -535,7 +544,7 @@ theorem section3_linearHomog_fin_three_nonvanishing :
   have hdot : dotProduct (deriv q 0) ((nonholonomicitySkewMatrix a (q 0)).mulVec dq) ≠ 0 := by
     rw [← sum_lagrangianDeriv_linearHomogConstraint_eq_dotProduct_mulVec ha_diff (hq_all 0) dq]
     exact hsum
-  exact ⟨a, q, dq, 0, ha_cd, ha_nz, hg0, hcet, hdot, hsum⟩
+  exact ⟨a, q, dq, 0, ha_cd, hq_all 0, ha_nz, hg0, hcet, hdot, hsum⟩
 
 end LinearHomogeneousConstraints
 
@@ -1134,6 +1143,11 @@ closure condition holds, global commutation $(C_0)$ can still fail when $(C_1)$ 
 theorem section3_erratum_velOnly_commutation_counterexample :
     ∃ (h : Fin 1 → (Fin 2 → ℝ) → ℝ → ℝ) (q dq ddq : ℝ → Fin 2 → ℝ) (t : ℝ)
       (ϱ : Fin 1 → Fin 1 → ℝ),
+      (∀ ν : Fin 1, ContDiffAt ℝ 2
+        (fun p : (Fin 2 → ℝ) × ℝ ↦ h ν p.1 p.2) (deriv q t, t)) ∧
+      DifferentiableAt ℝ q t ∧
+      DifferentiableAt ℝ (deriv q) t ∧
+      DifferentiableAt ℝ dq t ∧
       (∀ s, h 0 (deriv q s) s = 0) ∧
       IsRegularConstraint (velOnlyConstraint h) (q t) (deriv q t) t ∧
       (∀ᶠ s in 𝓝 t, SatisfiesCetaev (velOnlyConstraint h) q dq s) ∧
@@ -1155,6 +1169,10 @@ theorem section3_erratum_velOnly_commutation_counterexample :
     ext i; rw [← deriv_pi_apply (hq_all s) i]; fin_cases i <;> simp [q]
   have hdq_q : DifferentiableAt ℝ (deriv q) 0 := by rw [hderiv_q]; exact differentiableAt_const _
   have hdq : DifferentiableAt ℝ dq 0 := differentiableAt_const _
+  have hh_c2 : ∀ ν : Fin 1, ContDiffAt ℝ 2
+      (fun p : (Fin 2 → ℝ) × ℝ ↦ circleVelConstraint ν p.1 p.2) (deriv q 0, 0) := fun ν ↦ by
+    obtain rfl := Subsingleton.elim ν 0
+    exact contDiff_circleVelConstraint.contDiffAt
   have hconstr : ∀ s, circleVelConstraint 0 (deriv q s) s = 0 := fun s ↦ by
     rw [hderiv_q]; norm_num [circleVelConstraint]
   have hreg : IsRegularConstraint (velOnlyConstraint circleVelConstraint) (q 0) (deriv q 0) 0 := by
@@ -1188,15 +1206,15 @@ theorem section3_erratum_velOnly_commutation_counterexample :
       rw [partialDeriv_circleVelConstraint, hderiv_q]; fin_cases i <;> norm_num
     rw [hconst, deriv_const]; simp [ϱ]
   have hmem := commutationError_mem_cetaevSubspace_velOnlyConstraint circleVelConstraint
-    (fun ν ↦ by obtain rfl := Subsingleton.elim ν 0; exact contDiff_circleVelConstraint.contDiffAt)
-    (hq_all 0) hdq_q hdq hcet htot ⟨ϱ, hmult⟩
+    hh_c2 (hq_all 0) hdq_q hdq hcet htot ⟨ϱ, hmult⟩
   have hncomm : ¬ SatisfiesCommutation dq ddq 0 := by
     intro hcomm
     have h1 := (satisfiesCommutation_iff.mp hcomm) 1
     have hdq1 : (fun s : ℝ ↦ dq s 1) = fun _ ↦ (1 : ℝ) := rfl
     rw [hdq1, deriv_const] at h1
     norm_num [ddq] at h1
-  exact ⟨circleVelConstraint, q, dq, ddq, 0, ϱ, hconstr, hreg, hcet, htot, hmult, hmem, hncomm⟩
+  exact ⟨circleVelConstraint, q, dq, ddq, 0, ϱ,
+    hh_c2, hq_all 0, hdq_q, hdq, hconstr, hreg, hcet, htot, hmult, hmem, hncomm⟩
 
 end VelOnlyConstraintsSection
 
@@ -1272,6 +1290,9 @@ theorem section3_intended_domain_nonvacuity_witness :
     ∃ (q dq ddq : ℝ → Fin 3 → ℝ) (W : Matrix (Fin 3) (Fin 3) ℝ)
       (μ : Fin 1 → ℝ) (lam : ℝ → Fin 1 → ℝ) (t : ℝ),
       (1 : ℕ) < 3 ∧
+      ContDiff ℝ 2 q ∧
+      ContDiff ℝ 1 dq ∧
+      ContDiff ℝ 1 lam ∧
       IsRegularConstraint g (q t) (deriv q t) t ∧
       (∀ s, g 0 (q s) (deriv q s) s = 0) ∧
       (∀ s, SatisfiesCetaev g q dq s) ∧
@@ -1293,6 +1314,13 @@ theorem section3_intended_domain_nonvacuity_witness :
     Matrix.of ![![1, -5 / 2, 3 / 2], ![-1, 0, 0], ![0, 0, 0]]
   let μ : Fin 1 → ℝ := fun _ ↦ 1 / 2
   let lam : ℝ → Fin 1 → ℝ := fun s _ ↦ 1 + s
+  have hq_cd : ContDiff ℝ 2 q := contDiff_pi.mpr fun i ↦ by
+    fin_cases i
+    · exact contDiff_const.add contDiff_id
+    · exact contDiff_id.sub ((contDiff_id.pow 2).div_const 4)
+    · exact (contDiff_id.add ((contDiff_id.pow 2).div_const 4)).sub
+        ((contDiff_id.pow 3).div_const 6)
+  have hlam_cd : ContDiff ℝ 1 lam := contDiff_pi.mpr fun _ ↦ contDiff_const.add contDiff_id
   have hq_all : ∀ s : ℝ, DifferentiableAt ℝ q s := fun s ↦ differentiableAt_pi.mpr fun i ↦ by
     fin_cases i
     · exact (differentiableAt_const 1).add differentiableAt_id
@@ -1455,7 +1483,8 @@ theorem section3_intended_domain_nonvacuity_witness :
     intro hzero
     have h00 := congrFun (congrFun hzero 0) 0
     norm_num [W] at h00
-  exact ⟨q, dq, ddq, W, μ, lam, 0, by decide, hreg, hg0, hcet, htot, hC, hdal_mult, hdal, hmv,
+  exact ⟨q, dq, ddq, W, μ, lam, 0, by decide, hq_cd, contDiff_const, hlam_cd,
+    hreg, hg0, hcet, htot, hC, hdal_mult, hdal, hmv,
     by norm_num [μ], by norm_num [lam], hW_ne⟩
 
 end IntendedDomainWitness

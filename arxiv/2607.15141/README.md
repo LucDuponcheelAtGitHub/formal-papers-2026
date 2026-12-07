@@ -1,5 +1,7 @@
 # Perfectly Equidistributed Quasi-Monte Carlo Sequences from Artin-Schreier Polynomials (`arXiv:2607.15141v1`)
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of the mathematical definitions, lemmas, propositions, and theorems of
 Nicolas Bonneel, David Coeurjolly, and Victor Ostromoukhov,
 *"Perfectly equidistributed Quasi-Monte Carlo sequences from Artin-Schreier polynomials"*

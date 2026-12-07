@@ -18,9 +18,9 @@ public import Papers.arxiv_2602_08423.OrderEncodings
 import Mathlib.Data.List.Range
 
 /-!
-# Symmetry Breaking Validity and Equisatisfiability (Section 3.6 & Appendix B)
+# Symmetry Breaking Validity and Equisatisfiability (Section 4.6 & Appendix B)
 
-This module formalizes Section 3.6 (`main.tex:586-599`) and Appendix B (Proposition B.1,
+This module formalizes Section 4.6 (`main.tex:586-599`) and Appendix B (Proposition B.1,
 `prop:symmetry`, `main.tex:1118-1133`) of Nguyen, Kieu, and To, *SAT Encodings for Bandwidth
 Coloring: A Systematic Design Study* (`arXiv:2602.08423`).
 
@@ -53,7 +53,7 @@ namespace Papers.arxiv_2602_08423
 
 open Cslib.Logic.PL
 
-/-! ### Reflection Symmetry Breaking (Section 3.6 & Appendix B, `prop:symmetry`) -/
+/-! ### Reflection Symmetry Breaking (Section 4.6 & Appendix B, `prop:symmetry`) -/
 
 /-- The color reflection `c'(v) = k + 1 - c(v)` mapping `{1, …, k}` onto itself
 (`main.tex:589, 1126`). -/

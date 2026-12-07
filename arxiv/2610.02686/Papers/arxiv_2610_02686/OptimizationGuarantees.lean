@@ -43,22 +43,24 @@ and Neumann-series inverse perturbation bounds from Section 5 of Newey and White
 
 ## Source correspondence
 
-Anchored to `main.tex` (`arXiv:2610.02686`):
-- Eqs. (973)–(989): `lossGrad`, `norm_lossGrad_sub_asympLossGrad_le`,
+Anchored to `main.tex` (`arXiv:2610.02686`, Section 5):
+- Section 5 intro (`main.tex` lines 973–989): `lossGrad`, `norm_lossGrad_sub_asympLossGrad_le`,
   `norm_lossGrad_sub_asympLossGrad_sq_le`.
-- , : `approx_polyak_lojasiewicz_of_asympBound`,
+- Theorem 5.1 (`thm:PL_approx`): `approx_polyak_lojasiewicz_of_asympBound`,
   `approx_polyak_lojasiewicz`.
-- , :
+- Theorem 5.2 (`thm:gradDescentConv`):
   `asymp_grad_descent_one_step`, `asymp_grad_descent_iterate_le`, `asymp_grad_descent_limsup`.
-- , Eqs. (1229), (1254)–(1260): `inline_epoch_sensitivity_transition`,
-  `opNorm_inv_sub_id_le_of_opNorm_sub_id_lt_one`, `opNorm_epoch_param_inv_sub_id_le`.
+- Section 5.3 (`sec:inline`, `main.tex` lines 1229, 1254–1260):
+  `inline_epoch_sensitivity_transition`, `opNorm_inv_sub_id_le_of_opNorm_sub_id_lt_one`,
+  `opNorm_epoch_param_inv_sub_id_le`.
 
 ## Formalization Notes
 
-None.
+- `asymp_grad_descent_one_step`, `asymp_grad_descent_iterate_le`, and `asymp_grad_descent_limsup`
+  allow `γ_k ≤ 1 / L_d` rather than strict `γ_k < 1 / L_d` (`main.tex` line 1129).
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2610_02686
 
@@ -72,7 +74,7 @@ variable {Θ : Type*} [NormedAddCommGroup Θ] [InnerProductSpace ℝ Θ] [Comple
 
 /-- Exact Riesz gradient `(I_h ∘ W_T)† (I_h (v(b, T) - u(T)))` of the terminal observable $L^2$
 loss `assimilationLoss` with respect to the parameter `b`. -/
-noncomputable def lossGrad (I_h : E →L[ℝ] E) (u : ℝ → E) (v : Θ → ℝ → E) (T : ℝ)
+@[expose] noncomputable def lossGrad (I_h : E →L[ℝ] E) (u : ℝ → E) (v : Θ → ℝ → E) (T : ℝ)
     (W_T : Θ →L[ℝ] E) (b : Θ) : Θ :=
   (I_h.comp W_T).adjoint (I_h (v b T - u T))
 
@@ -96,6 +98,7 @@ theorem norm_lossGrad_sub_asympLossGrad_le {I_h : E →L[ℝ] E}
   set ΔW : Θ →L[ℝ] E := I_h.comp W_T - asympObsSensitivity I_h D_bF μ (v b T) b
   have hdiff : lossGrad I_h u v T W_T b - asympLossGrad I_h D_bF μ u v T b = ΔW.adjoint r := by
     dsimp [lossGrad, ΔW, r]
+    rw [asympLossGrad_def, asympObsSensitivity_def]
     change ((I_h.comp W_T).adjoint - (-(1 / μ) • I_h.comp (D_bF (v b T) b)).adjoint) r = _
     rw [← map_sub]
   rw [hdiff]
@@ -154,6 +157,7 @@ theorem approx_polyak_lojasiewicz_of_asympBound {I_h : E →L[ℝ] E}
   set G : Θ →L[ℝ] E := -I_h.comp (D_bF (v b T) b)
   have hg_asymp_eq : g_asymp = (1 / μ) • G.adjoint r := by
     dsimp [g_asymp, G, r]
+    rw [asympLossGrad_def, asympObsSensitivity_def]
     have hsmul : -(1 / μ) • I_h.comp (D_bF (v b T) b) = (1 / μ) • (-I_h.comp (D_bF (v b T) b)) := by
       rw [neg_smul, smul_neg]
     rw [hsmul, map_smul, smul_apply]
@@ -203,49 +207,48 @@ theorem approx_polyak_lojasiewicz_of_asympBound {I_h : E →L[ℝ] E}
   linarith
 
 /-- **Theorem 5.1 (`thm:PL_approx`) — Coupled approximate Polyak–Łojasiewicz inequality**:
-combining Assumptions 2.1–2.5 (`μ > max μ₀ 2`, `T > (2 / μ) ln μ`) with the observable
-identifiability condition at `b` yields the explicit approximate PL inequality with
+combining Assumptions 2.1–2.5 (`μ > max μ₀ 2`, `T > (2 / μ) ln μ`), `‖W(0)‖ ≤ C_0 / μ`, and the
+observable identifiability condition at `b` yields the explicit approximate PL inequality with
 `C_ζ = C_0 + C_F + L_F C_w + L_Fb (C_v + E_0)`. -/
 theorem approx_polyak_lojasiewicz
     {F : E → Θ → E} {D_vF : E → Θ → E →L[ℝ] E}
     {D_bF : E → Θ → Θ →L[ℝ] E} {D_bvF : E → Θ → E →L[ℝ] (Θ →L[ℝ] E)}
-    {I_h J_h : E →L[ℝ] E} {B : Set Θ} {μ₀ R L_F C_F L_Fb C_0 C_v E_0 C_w χ : ℝ}
-    {u : ℝ → E} {v : Θ → ℝ → E} {v' : ℝ → E} {a b bStar : Θ} {μ T : ℝ}
-    {W : ℝ → Θ →L[ℝ] E}
-    (hb : b ∈ B) (hμ : max μ₀ 2 < μ) (hχ : 0 < χ)
+    {I_h J_h P : E →L[ℝ] E} {B : Set Θ} {μ₀ R L_F C_F L_Fb α lamMin lamMax C_0 χ : ℝ}
+    {u : ℝ → E} {v : Θ → ℝ → E} {a b bStar : Θ} {μ T : ℝ}
+    {Φ : ℝ → ℝ → E →L[ℝ] E} {W : ℝ → Θ →L[ℝ] E}
+    (ha : a ∈ B) (hb : b ∈ B) (hμ : max μ₀ 2 < μ) (hχ : 0 < χ)
     (hproj : IsOrthogonalObsProj I_h J_h)
     (hobs : IsObservableParam D_bF J_h (Metric.closedBall (0 : E) R) B)
     (hu_sol : IsDriveSolution F a u)
     (hv_sol : IsNudgedSolution F I_h μ u b (v b))
-    (hv'_eq : ∀ s : ℝ, 0 ≤ s → HasDerivAt (v b) (v' s) s)
     (hball : HasAbsorbingBall u v B μ₀ R)
     (htech : HasTechnicalBounds F D_vF D_bF D_bvF (Metric.closedBall (0 : E) R) B L_F C_F L_Fb)
-    (hDbv_cont : ContinuousOn (fun w ↦ D_bvF w b) (Metric.closedBall (0 : E) R))
+    (hdiss : HasJacobianDissipation D_vF I_h (Metric.closedBall (0 : E) R) B μ₀ α P lamMin lamMax)
+    (hΦ : IsStateTransitionOp D_vF I_h μ (v b) b Φ)
     (hW : IsSensitivitySolution D_vF D_bF I_h μ (v b) b W)
-    (hC0 : 0 ≤ C_0) (hCv : 0 ≤ C_v) (hE0 : 0 ≤ E_0) (hCw : 0 ≤ C_w)
-    (hW0 : ‖W 0‖ ≤ C_0 / μ)
-    (hW_bound : ∀ s : ℝ, 0 ≤ s → ‖W s‖ ≤ C_w / μ)
-    (hv'_bound : ∀ s : ℝ, 0 ≤ s → ‖v' s‖ ≤ C_v + μ * E_0 * Real.exp (-μ * s))
+    (hC0 : 0 ≤ C_0) (hW0 : ‖W 0‖ ≤ C_0 / μ)
     (hT : (2 / μ) * Real.log μ < T)
     (hident : 2 * χ * (assimilationLoss I_h u v T b - assimilationLoss I_h u v T bStar) ≤
       ‖((-I_h.comp (D_bF (v b T) b)).adjoint (I_h (v b T - u T)))‖ ^ 2) :
-    let C_ζ := C_0 + C_F + L_F * C_w + L_Fb * (C_v + E_0)
+    let C_φ : ℝ := Real.sqrt (lamMax / lamMin)
+    let γ_φ : ℝ := α / (2 * lamMax)
+    let M_F : ℝ := ‖F 0 b‖ + L_F * R
+    let E_0 : ℝ := ‖I_h (v b 0 - u 0)‖
+    let C_v : ℝ := M_F + L_F * (2 * R) + C_F * ‖b - a‖
+    let C_w : ℝ := C_φ * C_0 + (1 + C_φ) * C_F +
+      C_φ * L_Fb * (C_v / γ_φ + E_0) + C_φ * L_F * C_F / γ_φ
+    let C_ζ : ℝ := C_0 + C_F + L_F * C_w + L_Fb * (C_v + E_0)
     (χ / (2 * μ ^ 2) - C_ζ ^ 2 / μ ^ 4) *
         (assimilationLoss I_h u v T b - assimilationLoss I_h u v T bStar) ≤
       (1 / 2 : ℝ) * ‖lossGrad I_h u v T (W T) b‖ ^ 2 +
         (C_ζ ^ 2 / μ ^ 4) * assimilationLoss I_h u v T bStar := by
-  intro C_ζ
+  intro C_φ γ_φ M_F E_0 C_v C_w C_ζ
+  have hμ₀ : μ₀ ≤ μ := (le_max_left μ₀ 2).trans hμ.le
   have hμ_gt2 : 2 < μ := (le_max_right μ₀ 2).trans_lt hμ
   have hμ_pos : 0 < μ := by linarith
-  have hLF_nn := htech.L_F_nonneg
-  have hCF_nn := htech.C_F_nonneg
-  have hLFb_nn := htech.L_Fb_nonneg
-  have hCζ_nn : 0 ≤ C_ζ := by
-    dsimp [C_ζ]
-    positivity
-  have hWasymp : ‖I_h.comp (W T) - asympObsSensitivity I_h D_bF μ (v b T) b‖ ≤ C_ζ / μ ^ 2 :=
-    opNorm_obs_sensitivity_sub_asymp_le hb hμ hproj hobs hu_sol hv_sol hv'_eq hball htech
-      hDbv_cont hW hC0 hCv hE0 hCw hW0 hW_bound hv'_bound hT
+  have ⟨hCζ_nn, hWasymp⟩ :=
+    opNorm_obs_sensitivity_sub_asymp_le ha hb hμ₀ hμ_gt2 hproj hobs hu_sol hv_sol
+      hball htech hdiss hΦ hW hC0 hW0 hT
   exact approx_polyak_lojasiewicz_of_asympBound hμ_pos hCζ_nn hχ hWasymp hident
 
 omit [CompleteSpace E] [InnerProductSpace ℝ Θ] [CompleteSpace Θ] in
@@ -549,7 +552,6 @@ theorem asymp_grad_descent_limsup {I_h : E →L[ℝ] E}
     obtain ⟨k, hk⟩ := (eventually_map.1 ha).exists
     have hnn := assimilationLoss_nonneg I_h u v T (b k)
     dsimp [d] at hk hnn
-    rw [assimilationLoss_def]
     linarith
   have hbdd : IsBoundedUnder (· ≤ ·) atTop (fun k : ℕ ↦ M + (1 - γ_min * c) ^ k * B₀) :=
     htend.isBoundedUnder_le

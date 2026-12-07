@@ -1,7 +1,9 @@
 # A bandwidth refinement of the Erdős distinct subset sums bound
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Formalization in Lean 4 (`v4.36.0`) of Simone Costa and Stefano Della Fiore's paper
-*"A bandwidth refinement of the Erdős distinct subset sums bound"* (`arXiv:2609.27941`).
+*"A bandwidth refinement of the Erdős distinct subset sums bound"* (`arXiv:2609.27941v1`).
 
 ## Formalization Notes
 

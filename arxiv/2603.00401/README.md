@@ -1,8 +1,10 @@
-# Genuine Certifiable Randomness from a Black-Box (`arXiv:2603.00401v1`)
+# Genuine Certifiable Randomness from a Black-Box (`arXiv:2603.00401v3`)
+
+> This formalization is of v3 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
 
 This directory contains a Lean 4 formalization of the mathematical definitions, examples, remarks,
 propositions, and theorems of **Liam P. McGuinness**, *"Genuine certifiable randomness from a
-black-box"* (`arXiv:2603.00401v1`), proved under standard Lean axioms (`propext`,
+black-box"* (`arXiv:2603.00401v3`), proved under standard Lean axioms (`propext`,
 `Classical.choice`, `Quot.sound`).
 
 ## Source & Attribution
@@ -10,7 +12,7 @@ black-box"* (`arXiv:2603.00401v1`), proved under standard Lean axioms (`propext`
 - **Title**: *Genuine certifiable randomness from a black-box*
 - **Author(s)**: Liam P. McGuinness
 - **Copyright**: Copyright © 2026 Liam P. McGuinness (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2603.00401 (`arXiv:2603.00401v1`); arXiv quant-ph (2026)
+- **Source**: https://arxiv.org/abs/2603.00401 (`arXiv:2603.00401v3`); arXiv quant-ph (2026)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion documentation are an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
@@ -18,7 +20,7 @@ black-box"* (`arXiv:2603.00401v1`), proved under standard Lean axioms (`propext`
 ## Mathematical Scope
 
 All mathematical definitions, examples, remarks, propositions, and theorems from the compiled
-source (`Certifiable_randomness_10.tex`, `arXiv:2603.00401v1`) are formalized in Lean 4 under
+source (`Certifiable_randomness_10.tex`, `arXiv:2603.00401v3`) are formalized in Lean 4 under
 standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`), building on canonical
 `Mathlib`, `TauCeti`, and `PaperLib` carriers, together with six minor source qualifications,
 repairs, and verified counterexamples documented in `## Formalization Notes` below:
@@ -198,7 +200,7 @@ repairs, and verified counterexamples documented in `## Formalization Notes` bel
 ## Formalization Notes
 
 1. **Circular arc-length vs. chordal antipodal metric**
-   (`Certifiable_randomness_10.tex:308, 353` & Fig. 1c vs. `Certifiable_randomness_10.tex:365, 720–724`, `arXiv:2603.00401v1`):
+   (`Certifiable_randomness_10.tex:308, 353` & Fig. 1c vs. `Certifiable_randomness_10.tex:365, 720–724`, `arXiv:2603.00401v3`):
    - Figure 1c caption (line 308) and the prose discussion (line 353) describe the antipodal
      distance $\mathrm{d}^\circ(\theta_1, \theta_2)$ on the circle as the shortest circular arc length
      (giving $\mathrm{d}^\circ(\theta_1, \theta_2) = \pi r$ for antipodal points), whereas line 365
@@ -212,7 +214,7 @@ repairs, and verified counterexamples documented in `## Formalization Notes` bel
      (`isAntipodalSpace_phaseCircle`, `diam_phaseCircle`).
 
 2. **Projective measurement hypothesis in the non-eigenstate randomness equivalence `(M2)`**
-   (`Certifiable_randomness_10.tex:265, 276`, `arXiv:2603.00401v1`):
+   (`Certifiable_randomness_10.tex:265, 276`, `arXiv:2603.00401v3`):
    - Line 265 states that if $|\psi\rangle$ is not an eigenstate of any measurement operator
      $\mathbf{X}_x$, then $p_{|\psi\rangle}(x) < 1$ for all $x$, and Remark 1 (line 276) asserts the
      converse that $\mathbf{X}_x |\psi\rangle = \lambda |\psi\rangle$ implies outcome $x$ occurs with
@@ -224,7 +226,7 @@ repairs, and verified counterexamples documented in `## Formalization Notes` bel
      provide Hermitian non-projective counterexamples to both directions.
 
 3. **Phase dependence of extra outcomes in general multi-outcome qubit POVMs**
-   (`Certifiable_randomness_10.tex:536–537`, Appendix, `arXiv:2603.00401v1`):
+   (`Certifiable_randomness_10.tex:536–537`, Appendix, `arXiv:2603.00401v3`):
    - Appendix lines 536–537 remark that any general quantum measurement (POVM) on $|\theta\rangle$
      with more than two outcomes has a two-outcome phase-modulated part of the form given in the
      Appendix measurement-probability equation while every extra outcome $y \in Y$ has a constant
@@ -237,7 +239,7 @@ repairs, and verified counterexamples documented in `## Formalization Notes` bel
      Kraus/POVM operator in arbitrary dimension.
 
 4. **Antipodal-closure hypothesis and odd-$N$ second-harmonic balanced phase sets**
-   (`Certifiable_randomness_10.tex:417, 645`, Appendix, `arXiv:2603.00401v1`):
+   (`Certifiable_randomness_10.tex:417, 645`, Appendix, `arXiv:2603.00401v3`):
    - Theorem 2 (line 413) is stated for the unit antipodal estimation problem
      (Definition 3, requiring an antipodal prior), so even for even $N > 2$ the antipodal-closure
      hypothesis `IsDiscreteAntipodalPrior` in `quarter_le_krausDiscreteRandEMSE_of_secondHarmonic` is
@@ -259,7 +261,7 @@ repairs, and verified counterexamples documented in `## Formalization Notes` bel
      and obey the $1/4$ lower bound (`quarter_le_gridQuantumEMSE_regularPhaseGrid_of_three_le`).
 
 5. **First-harmonic condition for strict $< 1/2$ post-processing in Proposition 2**
-   (`Certifiable_randomness_10.tex:586`, Appendix, `arXiv:2603.00401v1`):
+   (`Certifiable_randomness_10.tex:586`, Appendix, `arXiv:2603.00401v3`):
    - Following the proof of Proposition 2, line 586 remarks that one might
      expect any $\theta$-dependent measurement outcome distribution to admit a mapping achieving
      expected mean squared error strictly less than $1/2$.
@@ -271,7 +273,7 @@ repairs, and verified counterexamples documented in `## Formalization Notes` bel
      which every estimator achieves expected mean squared error identically equal to $1/2$.
 
 6. **Minor notation typos in sequential selection and Figure 2a caption**
-   (`Certifiable_randomness_10.tex:382, 424`, `arXiv:2603.00401v1`):
+   (`Certifiable_randomness_10.tex:382, 424`, `arXiv:2603.00401v3`):
    - In Discussion (line 424), the deterministic $n$-round selection condition is printed as
      $k_i \theta_i / n = \pi^\circ[\theta_i]$ where $k_i$ is the number of times $\theta_i$ is
      selected; this is a minor typo for the empirical selection frequency $k_i / n = \pi^\circ[\theta_i]$

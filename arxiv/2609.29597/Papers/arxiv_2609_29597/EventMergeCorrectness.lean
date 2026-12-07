@@ -22,7 +22,7 @@ and otherwise returns a valid breakpoint chain representing `f.comp g` with at m
 `βf.length + βg.length` breakpoints in at most `βf.length + βg.length` sweep events, together with
 its jump-free continuous specialization, for Florian Rascoussier, Romain Billot, Lina Fahed, and
 Christine Solnon, *KAYROS: An Anytime and Exact Solver for the Time-Dependent Vehicle Routing
-Problem with Time Windows - Extended Version* (`arXiv:2609.29597v2`).
+Problem with Time Windows - Extended Version* (`arXiv:2609.29597v3`).
 
 ## Main declarations
 
@@ -37,7 +37,7 @@ Problem with Time Windows - Extended Version* (`arXiv:2609.29597v2`).
 
 ## Source correspondence
 
-- `main.tex` (`arXiv:2609.29597v2`):
+- `main.tex` (`arXiv:2609.29597v3`):
   - `theorem:merge` (`subsec:taxonomy`, proof in `app:taxonomy-proofs`):
     `composeChain_eq_nil_iff_dom_comp_eq_empty`, `selectedFun_composeChain`,
     `representsChain_composeChain`, `composeChain_eq_nil_iff`,

@@ -51,10 +51,10 @@ In `main.tex` (`arXiv:2610.00291v1`):
 
 - Section 3: `jointTriplePMF`, `decoderRisk`, `bayesRisk`, `targetMI`,
   `taskFeasible`, `infoFeasible`, `minTargetInfo`, `taskFeasible_subset_infoFeasible`,
-  `SectorState`, `resetSectorMeasure`, `terminalSectorMeasure`, and `\eqref{eq:data-transport}`
+  `SectorState`, `resetSectorMeasure`, `terminalSectorMeasure`, and Eq. (4)
   (`wassersteinEDist_resetSectorMeasure_terminalSectorMeasure`).
 - Section 4.1: `inducedSourceChannel`,
-  `bayesRisk_eq_half_sub_abs_encoderContrast`, `\eqref{eq:IA}` (`targetMI_eq`,
+  `bayesRisk_eq_half_sub_abs_encoderContrast`, Eq. (10) (`targetMI_eq`,
   `targetMI_encoderChannel`), and conditional independence $M \perp Y \mid D$
   (`condMutualInfoRVReal_jointTriplePMF`).
 
@@ -63,7 +63,7 @@ In `main.tex` (`arXiv:2610.00291v1`):
 None.
 -/
 
-@[expose] public section
+public section
 
 noncomputable section
 
@@ -95,7 +95,7 @@ def jointTriplePMF (W : DiscreteChannel Bool D) (K : DiscreteChannel D Bool) :
 /-- Definitional expansion of `jointTriplePMF`. -/
 lemma jointTriplePMF_def (W : DiscreteChannel Bool D) (K : DiscreteChannel D Bool) :
     jointTriplePMF W K =
-      (PMF.uniformFintype Bool).bind fun y ↦ (W y).bind fun d ↦ (K d).map fun m ↦ (y, d, m) :=
+      (PMF.uniformFintype Bool).bind fun y ↦ (W y).bind fun d ↦ (K d).map fun m ↦ (y, d, m) := by
   rfl
 
 private lemma map_triple_apply [DecidableEq D] (K : DiscreteChannel D Bool) (y' y : Bool)
@@ -153,11 +153,11 @@ def inducedSourceChannel (W : DiscreteChannel Bool D) (K : DiscreteChannel D Boo
 
 /-- Definitional expansion of `inducedSourceChannel`. -/
 lemma inducedSourceChannel_def (W : DiscreteChannel Bool D) (K : DiscreteChannel D Bool) :
-    inducedSourceChannel W K = fun y ↦ channelOutputPMF (W y) K := rfl
+    inducedSourceChannel W K = fun y ↦ channelOutputPMF (W y) K := by rfl
 
 @[simp, grind =]
 theorem inducedSourceChannel_apply (W : DiscreteChannel Bool D) (K : DiscreteChannel D Bool)
-    (y : Bool) : inducedSourceChannel W K y = channelOutputPMF (W y) K := rfl
+    (y : Bool) : inducedSourceChannel W K y = channelOutputPMF (W y) K := by rfl
 
 /-- Real-valued transition probability of `inducedSourceChannel W K` on finite `D`. -/
 theorem toReal_inducedSourceChannel_apply [Fintype D] (W : DiscreteChannel Bool D)
@@ -170,14 +170,16 @@ theorem toReal_inducedSourceChannel_false_true [Fintype D] (W : DiscreteChannel 
     (K : DiscreteChannel D Bool) :
     (inducedSourceChannel W K false true).toReal =
       encoderMass W (encoderProb K) - encoderContrast W (encoderProb K) := by
-  rw [toReal_inducedSourceChannel_apply, encoderMass_sub_encoderContrast_eq]; rfl
+  rw [toReal_inducedSourceChannel_apply, encoderMass_sub_encoderContrast_eq]
+  simp [encoderProb_def]
 
 /-- Induced true-to-true probability $b = P(M = 1 \mid Y = 1) = q + A$. -/
 theorem toReal_inducedSourceChannel_true_true [Fintype D] (W : DiscreteChannel Bool D)
     (K : DiscreteChannel D Bool) :
     (inducedSourceChannel W K true true).toReal =
       encoderMass W (encoderProb K) + encoderContrast W (encoderProb K) := by
-  rw [toReal_inducedSourceChannel_apply, encoderMass_add_encoderContrast_eq]; rfl
+  rw [toReal_inducedSourceChannel_apply, encoderMass_add_encoderContrast_eq]
+  simp [encoderProb_def]
 
 /-- Marginalizing `jointTriplePMF W K` onto `(Y, M)` yields
 `channelJointPMF (PMF.uniformFintype Bool) (inducedSourceChannel W K)`. -/
@@ -216,7 +218,7 @@ lemma decoderRisk_def (W : DiscreteChannel Bool D) (K : DiscreteChannel D Bool)
     (g : Bool → Bool) :
     decoderRisk W K g =
       let _ : MeasurableSpace D := ⊤
-      (jointTriplePMF W K).toMeasure.real {z : Bool × D × Bool | g z.2.2 ≠ z.1} := rfl
+      (jointTriplePMF W K).toMeasure.real {z : Bool × D × Bool | g z.2.2 ≠ z.1} := by rfl
 
 private lemma jointTriplePMF_real_preimage (instD : MeasurableSpace D) (W : DiscreteChannel Bool D)
     (K : DiscreteChannel D Bool) (g : Bool → Bool) :
@@ -226,7 +228,7 @@ private lemma jointTriplePMF_real_preimage (instD : MeasurableSpace D) (W : Disc
   let π : Bool × D × Bool → Bool × Bool := fun z ↦ (z.1, z.2.2)
   have hπ : Measurable π := measurable_fst.prodMk (measurable_snd.comp measurable_snd)
   have hpre : {z : Bool × D × Bool | g z.2.2 ≠ z.1} =
-      π ⁻¹' {p : Bool × Bool | g p.2 ≠ p.1} := rfl
+      π ⁻¹' {p : Bool × Bool | g p.2 ≠ p.1} := by rfl
   rw [hpre, Measure.real, Measure.real, ← Measure.map_apply hπ MeasurableSet.of_discrete,
     PMF.toMeasure_map _ _ hπ, map_fst_snd_snd_jointTriplePMF]
 
@@ -342,11 +344,11 @@ def bayesRisk (W : DiscreteChannel Bool D) (K : DiscreteChannel D Bool) : ℝ :=
 
 /-- Definitional expansion of `bayesRisk`. -/
 lemma bayesRisk_def (W : DiscreteChannel Bool D) (K : DiscreteChannel D Bool) :
-    bayesRisk W K = ⨅ g : Bool → Bool, decoderRisk W K g := rfl
+    bayesRisk W K = ⨅ g : Bool → Bool, decoderRisk W K g := by rfl
 
 /-- `bayesRisk` equals `sInf (Set.range (decoderRisk W K))`. -/
 theorem bayesRisk_eq_sInf (W : DiscreteChannel Bool D) (K : DiscreteChannel D Bool) :
-    bayesRisk W K = sInf (Set.range (decoderRisk W K)) := rfl
+    bayesRisk W K = sInf (Set.range (decoderRisk W K)) := by rfl
 
 /-- `bayesRisk W K` is bounded below by every decoder's risk. -/
 theorem bayesRisk_le_decoderRisk (W : DiscreteChannel Bool D) (K : DiscreteChannel D Bool)
@@ -423,7 +425,7 @@ def bayesRiskKernel [Fintype D] (W : DiscreteChannel Bool D) (k : D → ℝ) : �
 
 /-- Definitional expansion of `bayesRiskKernel`. -/
 lemma bayesRiskKernel_def [Fintype D] (W : DiscreteChannel Bool D) (k : D → ℝ) :
-    bayesRiskKernel W k = 1 / 2 - |encoderContrast W k| := rfl
+    bayesRiskKernel W k = 1 / 2 - |encoderContrast W k| := by rfl
 
 /-- Exact agreement between `bayesRisk` of `encoderChannel k hk` and `bayesRiskKernel W k`. -/
 theorem bayesRisk_encoderChannel [Fintype D] (W : DiscreteChannel Bool D) {k : D → ℝ}
@@ -478,7 +480,7 @@ lemma targetMI_def (W : DiscreteChannel Bool D) (K : DiscreteChannel D Bool) :
     targetMI W K =
       let _ : MeasurableSpace D := ⊤
       (mutualInfoRV (fun z : Bool × D × Bool ↦ z.1) (fun z ↦ z.2.2)
-        (jointTriplePMF W K).toMeasure).toReal := rfl
+        (jointTriplePMF W K).toMeasure).toReal := by rfl
 
 private lemma mutualInfoRV_jointTriplePMF_eq (instD : MeasurableSpace D)
     (W : DiscreteChannel Bool D) (K : DiscreteChannel D Bool) :
@@ -784,7 +786,7 @@ instance instEMetricSpaceSectorState : EMetricSpace (SectorState D) where
     · simp [hd] at h
 
 /-- Definitional expansion of `edist` on `SectorState D`. -/
-lemma sectorState_edist_def (x y : SectorState D) : edist x y = sectorEdist x y := rfl
+lemma sectorState_edist_def (x y : SectorState D) : edist x y = sectorEdist x y := by rfl
 
 /-- Distance between states in distinct data sectors is `⊤`. -/
 theorem sectorState_edist_of_data_ne {x y : SectorState D} (h : x.data ≠ y.data) :
@@ -818,7 +820,7 @@ def resetSectorPMF (W : DiscreteChannel Bool D) : PMF (SectorState D) :=
 
 /-- Definitional expansion of `resetSectorPMF`. -/
 lemma resetSectorPMF_def (W : DiscreteChannel Bool D) :
-    resetSectorPMF W = (channelOutputPMF (PMF.uniformFintype Bool) W).map fun d ↦ ⟨d, false⟩ :=
+    resetSectorPMF W = (channelOutputPMF (PMF.uniformFintype Bool) W).map fun d ↦ ⟨d, false⟩ := by
   rfl
 
 @[simp, grind =]
@@ -847,7 +849,7 @@ def resetSectorMeasure (W : DiscreteChannel Bool D) : Measure (SectorState D) :=
 
 /-- Definitional expansion of `resetSectorMeasure`. -/
 lemma resetSectorMeasure_def (W : DiscreteChannel Bool D) :
-    resetSectorMeasure W = (resetSectorPMF W).toMeasure := rfl
+    resetSectorMeasure W = (resetSectorPMF W).toMeasure := by rfl
 
 /-- `resetSectorMeasure W` is a probability measure. -/
 instance instIsProbabilityMeasureResetSectorMeasure (W : DiscreteChannel Bool D) :
@@ -863,7 +865,7 @@ def terminalSectorPMF (W : DiscreteChannel Bool D) (K : DiscreteChannel D Bool) 
 lemma terminalSectorPMF_def (W : DiscreteChannel Bool D) (K : DiscreteChannel D Bool) :
     terminalSectorPMF W K =
       (channelJointPMF (channelOutputPMF (PMF.uniformFintype Bool) W) K).map
-        fun p ↦ ⟨p.1, p.2⟩ := rfl
+        fun p ↦ ⟨p.1, p.2⟩ := by rfl
 
 @[simp, grind =]
 theorem terminalSectorPMF_apply (W : DiscreteChannel Bool D) (K : DiscreteChannel D Bool)
@@ -884,7 +886,7 @@ def terminalSectorMeasure (W : DiscreteChannel Bool D) (K : DiscreteChannel D Bo
 
 /-- Definitional expansion of `terminalSectorMeasure`. -/
 lemma terminalSectorMeasure_def (W : DiscreteChannel Bool D) (K : DiscreteChannel D Bool) :
-    terminalSectorMeasure W K = (terminalSectorPMF W K).toMeasure := rfl
+    terminalSectorMeasure W K = (terminalSectorPMF W K).toMeasure := by rfl
 
 /-- `terminalSectorMeasure W K` is a probability measure. -/
 instance instIsProbabilityMeasureTerminalSectorMeasure (W : DiscreteChannel Bool D)
@@ -977,7 +979,7 @@ theorem wassersteinEDist_resetSectorMeasure_terminalSectorMeasure [Fintype D]
   · refine TauCeti.le_transportCost fun π hπ ↦ ?_
     have hnull : π {z : SectorState D × SectorState D | z.1.mem = true} = 0 := by
       have hpre : {z : SectorState D × SectorState D | z.1.mem = true} =
-          Prod.fst ⁻¹' {x : SectorState D | x.mem = true} := rfl
+          Prod.fst ⁻¹' {x : SectorState D | x.mem = true} := by rfl
       rw [hpre, ← Measure.fst_apply MeasurableSet.of_discrete, hπ.fst_eq, resetSectorMeasure_def,
         PMF.toMeasure_apply_fintype]
       refine Finset.sum_eq_zero fun x _ ↦ ?_
@@ -1020,7 +1022,7 @@ def taskFeasible (W : DiscreteChannel Bool D) (ε : ℝ) : Set (DiscreteChannel 
 
 /-- Definitional expansion of `taskFeasible`. -/
 lemma taskFeasible_def (W : DiscreteChannel Bool D) (ε : ℝ) :
-    taskFeasible W ε = {K | bayesRisk W K ≤ ε} := rfl
+    taskFeasible W ε = {K | bayesRisk W K ≤ ε} := by rfl
 
 @[simp, grind =]
 theorem mem_taskFeasible_iff {W : DiscreteChannel Bool D} {ε : ℝ} {K : DiscreteChannel D Bool} :
@@ -1032,7 +1034,7 @@ def infoFeasible (W : DiscreteChannel Bool D) (R : ℝ) : Set (DiscreteChannel D
 
 /-- Definitional expansion of `infoFeasible`. -/
 lemma infoFeasible_def (W : DiscreteChannel Bool D) (R : ℝ) :
-    infoFeasible W R = {K | R ≤ targetMI W K} := rfl
+    infoFeasible W R = {K | R ≤ targetMI W K} := by rfl
 
 @[simp, grind =]
 theorem mem_infoFeasible_iff {W : DiscreteChannel Bool D} {R : ℝ} {K : DiscreteChannel D Bool} :
@@ -1045,7 +1047,7 @@ def minTargetInfo (W : DiscreteChannel Bool D) (ε : ℝ) : ℝ :=
 
 /-- Definitional expansion of `minTargetInfo`. -/
 lemma minTargetInfo_def (W : DiscreteChannel Bool D) (ε : ℝ) :
-    minTargetInfo W ε = sInf (targetMI W '' taskFeasible W ε) := rfl
+    minTargetInfo W ε = sInf (targetMI W '' taskFeasible W ε) := by rfl
 
 /-- The image of any encoder set under `targetMI W` is bounded below by `0`. -/
 theorem bddBelow_targetMI_image (W : DiscreteChannel Bool D) (S : Set (DiscreteChannel D Bool)) :

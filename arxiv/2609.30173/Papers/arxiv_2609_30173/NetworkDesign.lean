@@ -16,7 +16,7 @@ import Mathlib.Data.Multiset.Sort
 /-!
 # Multi-Head Linear Attention, Signed Message Passing, Pretraining Loss, and Power-Flow Restoration
 
-Architectural components and closed-state restoration for `arXiv:2609.30173v1`:
+Architectural components and closed-state restoration for `arXiv:2609.30173v2`:
 
 1. **Multi-head linear self-attention**: `multiHeadLinearSelfAttention`, canonical single-head
    projection `singleHeadIdentityMatrix`, exact reduction to `linearSelfAttention` at `H = 1`
@@ -55,7 +55,7 @@ Architectural components and closed-state restoration for `arXiv:2609.30173v1`:
 
 ## Source correspondence
 
-Anchored to `main.tex` (`arXiv:2609.30173v1`):
+Anchored to `main.tex` (`arXiv:2609.30173v2`):
 
 - `\label{eq:attn}` (`main.tex:771-781`), `\label{eq:attention-layer-design}`
   (`main.tex:2250-2278`): `singleHeadEquiv`, `singleHeadIdentityMatrix`,

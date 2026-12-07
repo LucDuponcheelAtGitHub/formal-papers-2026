@@ -2,7 +2,7 @@ module
 /- Source paper attribution (adapted work):
 Adapted (AI-generated Lean 4 formalization) from: Jiaqi Liao, "EKR Results for Cuspidal
 Representations of GL_2(q)" ("EKR Results for Some Cuspidal Representations"),
-arXiv:2610.38472 (v1), https://arxiv.org/abs/2610.38472. Original paper copyright (c) 2026
+arXiv:2610.38472 (v3), https://arxiv.org/abs/2610.38472. Original paper copyright (c) 2026
 Jiaqi Liao, licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided
 without warranties (see Section 5 of https://creativecommons.org/licenses/by/4.0/legalcode).
 Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
@@ -19,7 +19,7 @@ import TauCeti.GroupTheory.SpecificGroups.Cyclic.PowMonoidHom
 # Cuspidal Character Parameters, Parity, and Discrete-Log Divisibility
 
 This module formalizes the cuspidal character parameters `(ℓ, m)`, parity conditions (Remark 1.2),
-and discrete-logarithm divisibility criteria of `arXiv:2610.38472v1`:
+and discrete-logarithm divisibility criteria of `arXiv:2610.38472v3`:
 
 1. **Character parameters `charImgCard` (`ℓ`), `charKerCard` (`m`), `IsCuspidalChar`**:
    definitions, `ℓ * m = q - 1`, `ℓ ∣ q - 1`, `IsCuspidalChar ↔ χ ^ q ≠ χ`, and the lower bound
@@ -44,7 +44,7 @@ and discrete-logarithm divisibility criteria of `arXiv:2610.38472v1`:
 
 ## Source correspondence
 
-Corresponds to `EKR06.tex` (`arXiv:2610.38472v1`):
+Corresponds to `EKR06.tex` (`arXiv:2610.38472v3`):
 * Section 1, Remark 1.2: `even_charImgCard_of_apply_neg_one`, `odd_charKerCard_of_apply_neg_one`.
 * Section 3.3, `\label{division}`: `mem_ker_iff_dvd_cyclicLog`,
   `two_mul_dvd_cyclicLog_of_pow_cosetOrder_eq_one`.

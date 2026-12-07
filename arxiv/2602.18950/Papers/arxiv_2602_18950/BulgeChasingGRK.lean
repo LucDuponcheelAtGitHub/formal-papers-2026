@@ -10,6 +10,7 @@ module
 -/
 
 public import Papers.arxiv_2602_18950.Bidiagonalization
+public import Papers.arxiv_2602_18950.GRKDeflation
 import Mathlib.Tactic.FieldSimp
 import Mathlib.Tactic.LinearCombination
 import Mathlib.Tactic.Linarith
@@ -21,7 +22,10 @@ import Mathlib.Tactic.Ring
 
 Formalizes the Golub–Kahan implicit-shift bulge-chasing sweeps and full bidiagonalization-to-SVD
 pipelines of digital GRK-SVD (Algorithm 4) and photonics-accelerated hybrid GRK-SVD H
-(Algorithm 7) of Maly, Neuner, and Vadia (`arXiv:2602.18950v2`) under standard Lean axioms.
+(Algorithm 7) of Maly, Neuner, and Vadia (`arXiv:2602.18950v2`) under standard Lean axioms,
+integrating both the zero-diagonal Givens deflation pass (`deflateZeroDiag`) and the
+zero-superdiagonal independent sub-matrix decoupling (`grkSweepStepDigital` / `grkSweepStepHybrid`)
+directly inside `grkDigitalSweeps` and `grkHybridSweeps`.
 
 ## Main declarations
 
@@ -33,7 +37,9 @@ pipelines of digital GRK-SVD (Algorithm 4) and photonics-accelerated hybrid GRK-
   `Papers.arxiv_2602_18950.bulgeChaseUpdateV`, `Papers.arxiv_2602_18950.BulgeChaseValidPivots`,
   `Papers.arxiv_2602_18950.bulgeChaseSweep_orth_and_reconstruct`,
   `Papers.arxiv_2602_18950.bulgeChaseSweep_isUpperBidiagonal`.
-* `Papers.arxiv_2602_18950.grkDigitalSweeps`, `Papers.arxiv_2602_18950.grkHybridSweeps`,
+* `Papers.arxiv_2602_18950.grkSweepStepDigital`, `Papers.arxiv_2602_18950.grkSweepStepHybrid`,
+  `Papers.arxiv_2602_18950.BulgeChaseBlockValidPivots`,
+  `Papers.arxiv_2602_18950.grkDigitalSweeps`, `Papers.arxiv_2602_18950.grkHybridSweeps`,
   `Papers.arxiv_2602_18950.algGRKSVDSeq`, `Papers.arxiv_2602_18950.algPhotonicGRKSVDSeq`,
   `Papers.arxiv_2602_18950.grkHybridSweeps_eq_grkDigitalSweeps`,
   `Papers.arxiv_2602_18950.stoppingCriterion_approxSVD`,
@@ -41,14 +47,9 @@ pipelines of digital GRK-SVD (Algorithm 4) and photonics-accelerated hybrid GRK-
   `Papers.arxiv_2602_18950.stoppingCriterion_approxSVD_of_isUpperBidiagonal`,
   `Papers.arxiv_2602_18950.algGRKSVDSeq_approxSVD`,
   `Papers.arxiv_2602_18950.algPhotonicGRKSVDSeq_approxSVD`.
-* `Papers.arxiv_2602_18950.isUpperBidiagonal_block_decouple_of_superdiag_zero`,
-  `Papers.arxiv_2602_18950.zeroDiagRowSweep`, `Papers.arxiv_2602_18950.zeroDiagRowSweep_spec`,
-  `Papers.arxiv_2602_18950.zeroDiagLastColSweep`,
-  `Papers.arxiv_2602_18950.zeroDiagLastColSweep_col_zero`,
-  `Papers.arxiv_2602_18950.zeroDiagLastColSweep_spec`: Golub–Reinsch Section 1.4 deflation
-  branches for zero superdiagonal and zero diagonal entries.
 * `Papers.arxiv_2602_18950.bulgeChaseExampleB0`,
   `Papers.arxiv_2602_18950.bulgeChaseValidPivots_bulgeChaseExampleB0`,
+  `Papers.arxiv_2602_18950.algGRKSVDSeq_deflation_example`,
   `Papers.arxiv_2602_18950.unrepairedFinalRatio_counterexample`,
   `Papers.arxiv_2602_18950.unrepairedHybridLeftEncoding_counterexample`,
   `Papers.arxiv_2602_18950.algGRKSVD_ensure_swap_counterexample`.
@@ -534,35 +535,207 @@ theorem hybridGRKSweep_orth_and_reconstruct {m n : ℕ} {A B : Matrix (Fin m) (F
   dsimp only; rw [hybridGRKUpdateU_eq_bulgeChaseUpdateU, hybridGRKUpdateV_eq_bulgeChaseUpdateV]
   exact bulgeChaseSweep_orth_and_reconstruct s hQ hP hA
 
-/-- Multi-sweep digital Golub–Kahan iteration using shift `s = algGRKShift B`. -/
+/-- Single-step digital Golub–Kahan sweep with recursive superdiagonal block decoupling: if
+`findDecoupleSplit B = some p`, sweeps `topLeftBlock p B` and `bottomRightBlock p B`
+independently; otherwise runs `bulgeChaseSweep B (algGRKShift B)`. -/
+noncomputable def grkSweepStepDigital {m n : ℕ} (B : Matrix (Fin m) (Fin n) ℝ) :
+    BidiagResult m n :=
+  match findDecoupleSplit B with
+  | some p =>
+      if hp : 1 ≤ p ∧ p < n then
+        have _hlt1 : p < n := hp.2
+        have _hlt2 : n - p < n := by omega
+        let r₁ := grkSweepStepDigital (topLeftBlock p B)
+        let r₂ := grkSweepStepDigital (bottomRightBlock p B)
+        ⟨blockDiagRect m m p r₁.P r₂.P,
+         blockDiagRect m n p r₁.B r₂.B,
+         blockDiagRect n n p r₁.Q r₂.Q⟩
+      else ⟨1, B, 1⟩
+  | none =>
+      let s := algGRKShift B
+      ⟨bulgeChaseUpdateU B s 1, bulgeChaseSweep B s, bulgeChaseUpdateV B s 1⟩
+termination_by n
+
+/-- Single-step hybrid photonic Golub–Kahan sweep with recursive superdiagonal block decoupling,
+using `ocFlippedCascade` on each unreduced block. -/
+noncomputable def grkSweepStepHybrid {m n : ℕ} (B : Matrix (Fin m) (Fin n) ℝ) :
+    BidiagResult m n :=
+  match findDecoupleSplit B with
+  | some p =>
+      if hp : 1 ≤ p ∧ p < n then
+        have _hlt1 : p < n := hp.2
+        have _hlt2 : n - p < n := by omega
+        let r₁ := grkSweepStepHybrid (topLeftBlock p B)
+        let r₂ := grkSweepStepHybrid (bottomRightBlock p B)
+        ⟨blockDiagRect m m p r₁.P r₂.P,
+         blockDiagRect m n p r₁.B r₂.B,
+         blockDiagRect n n p r₁.Q r₂.Q⟩
+      else ⟨1, B, 1⟩
+  | none =>
+      let s := algGRKShift B
+      ⟨(ocFlippedCascade (bulgeChaseL B s) (n - 1))ᵀ, bulgeChaseSweep B s,
+       ocFlippedCascade (fun t ↦ (bulgeChaseR B s t)ᵀ) (n - 1)⟩
+termination_by n
+
+/-- Hybrid single-step sweep agrees identically with digital single-step sweep on every matrix. -/
+theorem grkSweepStepHybrid_eq_grkSweepStepDigital {m n : ℕ} (B : Matrix (Fin m) (Fin n) ℝ) :
+    grkSweepStepHybrid B = grkSweepStepDigital B := by
+  induction n using Nat.strong_induction_on generalizing m with
+  | ind n ih =>
+    rw [grkSweepStepHybrid, grkSweepStepDigital]
+    cases hsplit : findDecoupleSplit B with
+    | some p =>
+      have hp := findDecoupleSplit_spec hsplit
+      have hcond : 1 ≤ p ∧ p < n := ⟨hp.1, hp.2.1⟩
+      dsimp only
+      rw [dite_eq_left hcond, dite_eq_left hcond]
+      have ih1 := ih p hp.2.1 (topLeftBlock p B)
+      have ih2 := ih (n - p) (by omega) (bottomRightBlock p B)
+      rw [ih1, ih2]
+    | none =>
+      dsimp only
+      have hU := hybridGRKUpdateU_eq_bulgeChaseUpdateU B (algGRKShift B) 1
+      have hV := hybridGRKUpdateV_eq_bulgeChaseUpdateV B (algGRKShift B) 1
+      simp only [Matrix.transpose_one, Matrix.mul_one] at hU hV
+      rw [hU, hV]
+
+/-- When `findDecoupleSplit B = none`, `grkSweepStepDigital B` performs a single full-matrix
+`bulgeChaseSweep B (algGRKShift B)`. -/
+theorem grkSweepStepDigital_of_findDecoupleSplit_none {m n : ℕ} {B : Matrix (Fin m) (Fin n) ℝ}
+    (hnone : findDecoupleSplit B = none) :
+    grkSweepStepDigital B =
+      ⟨bulgeChaseUpdateU B (algGRKShift B) 1, bulgeChaseSweep B (algGRKShift B),
+       bulgeChaseUpdateV B (algGRKShift B) 1⟩ := by
+  rw [grkSweepStepDigital, hnone]
+
+/-- Unconditional orthogonality and reconstruction `P * B' * Q = B` for `grkSweepStepDigital`. -/
+theorem grkSweepStepDigital_orth_and_reconstruct {m n : ℕ} (B : Matrix (Fin m) (Fin n) ℝ) :
+    let res := grkSweepStepDigital B
+    res.P ∈ Matrix.orthogonalGroup (Fin m) ℝ ∧
+      res.Q ∈ Matrix.orthogonalGroup (Fin n) ℝ ∧
+      res.P * res.B * res.Q = B := by
+  induction n using Nat.strong_induction_on generalizing m with
+  | ind n ih =>
+    rw [grkSweepStepDigital]
+    cases hsplit : findDecoupleSplit B with
+    | some p =>
+      have hp := findDecoupleSplit_spec hsplit
+      have hcond : 1 ≤ p ∧ p < n := ⟨hp.1, hp.2.1⟩
+      dsimp only
+      rw [dite_eq_left hcond]
+      have ih1 := ih p hp.2.1 (topLeftBlock p B)
+      have ih2 := ih (n - p) (by omega) (bottomRightBlock p B)
+      dsimp only
+      refine ⟨blockDiagRect_mem_orthogonalGroup hp.2.2.1 ih1.1 ih2.1,
+        blockDiagRect_mem_orthogonalGroup hp.2.1.le ih1.2.1 ih2.2.1, ?_⟩
+      rw [blockDiagRect_mul hp.2.2.1 hp.2.2.1 hp.2.1.le,
+        blockDiagRect_mul hp.2.2.1 hp.2.1.le hp.2.1.le,
+        ih1.2.2, ih2.2.2, blockDiagRect_topLeft_bottomRight hp.2.2.1 hp.2.1.le hp.2.2.2]
+    | none =>
+      exact bulgeChaseSweep_orth_and_reconstruct (A := B) (B := B) (algGRKShift B)
+        (Submonoid.one_mem _) (Submonoid.one_mem _) (by simp)
+
+/-- Recursive nonzero-pivot condition across decoupled upper-bidiagonal blocks for one GRK
+sweep step. -/
+noncomputable def BulgeChaseBlockValidPivots {m n : ℕ} (B : Matrix (Fin m) (Fin n) ℝ) : Prop :=
+  match findDecoupleSplit B with
+  | some p =>
+      if hp : 1 ≤ p ∧ p < n then
+        have _hlt1 : p < n := hp.2
+        have _hlt2 : n - p < n := by omega
+        BulgeChaseBlockValidPivots (topLeftBlock p B) ∧
+          BulgeChaseBlockValidPivots (bottomRightBlock p B)
+      else True
+  | none => 2 ≤ n → BulgeChaseValidPivots B (algGRKShift B)
+termination_by n
+
+/-- When `findDecoupleSplit B = none`, `BulgeChaseBlockValidPivots B` reduces to
+`2 ≤ n → BulgeChaseValidPivots B (algGRKShift B)`. -/
+theorem bulgeChaseBlockValidPivots_of_findDecoupleSplit_none {m n : ℕ}
+    {B : Matrix (Fin m) (Fin n) ℝ} (hnone : findDecoupleSplit B = none)
+    (hpiv : 2 ≤ n → BulgeChaseValidPivots B (algGRKShift B)) :
+    BulgeChaseBlockValidPivots B := by
+  rw [BulgeChaseBlockValidPivots, hnone]
+  exact hpiv
+
+/-- When every superdiagonal entry `(q, q + 1)` (`q + 1 < n`) of `B` is nonzero (`n ≤ m`),
+`2 ≤ n → BulgeChaseValidPivots B (algGRKShift B)` implies `BulgeChaseBlockValidPivots B`. -/
+theorem bulgeChaseBlockValidPivots_of_superdiag_ne_zero {m n : ℕ} (hnm : n ≤ m)
+    {B : Matrix (Fin m) (Fin n) ℝ}
+    (hsup : ∀ q : ℕ, (hq : q + 1 < n) → B ⟨q, by omega⟩ ⟨q + 1, hq⟩ ≠ 0)
+    (hpiv : 2 ≤ n → BulgeChaseValidPivots B (algGRKShift B)) :
+    BulgeChaseBlockValidPivots B :=
+  bulgeChaseBlockValidPivots_of_findDecoupleSplit_none
+    (findDecoupleSplit_eq_none_of_superdiag_ne_zero hnm hsup) hpiv
+
+/-- Upper-bidiagonal invariance of `grkSweepStepDigital` under `BulgeChaseBlockValidPivots`. -/
+theorem grkSweepStepDigital_isUpperBidiagonal {m n : ℕ} (hnm : n ≤ m)
+    {B : Matrix (Fin m) (Fin n) ℝ} (hB : B.IsUpperBidiagonal)
+    (hpiv : BulgeChaseBlockValidPivots B) :
+    (grkSweepStepDigital B).B.IsUpperBidiagonal := by
+  induction n using Nat.strong_induction_on generalizing m with
+  | ind n ih =>
+    rw [grkSweepStepDigital]
+    rw [BulgeChaseBlockValidPivots] at hpiv
+    cases hsplit : findDecoupleSplit B with
+    | some p =>
+      have hp := findDecoupleSplit_spec hsplit
+      have hcond : 1 ≤ p ∧ p < n := ⟨hp.1, hp.2.1⟩
+      rw [hsplit] at hpiv
+      dsimp only at hpiv ⊢
+      rw [dite_eq_left hcond] at hpiv ⊢
+      have ih1 := ih p hp.2.1 le_rfl (isUpperBidiagonal_topLeftBlock hB) hpiv.1
+      have ih2 := ih (n - p) (by omega) (Nat.sub_le_sub_right hnm p)
+        (isUpperBidiagonal_bottomRightBlock hB) hpiv.2
+      exact isUpperBidiagonal_blockDiagRect ih1 ih2
+    | none =>
+      rw [hsplit] at hpiv
+      by_cases hn2 : 2 ≤ n
+      · exact bulgeChaseSweep_isUpperBidiagonal hn2 hnm hB (hpiv hn2)
+      · dsimp only; rw [bulgeChaseSweep_def, ite_eq_right hn2]; exact hB
+
+/-- Multi-sweep digital Golub–Kahan iteration integrating superdiagonal block decoupling
+(`grkSweepStepDigital`) and Golub–Reinsch zero-diagonal Givens deflation (`deflateZeroDiag`). -/
 noncomputable def grkDigitalSweeps {m n : ℕ} (init : BidiagResult m n) : ℕ → BidiagResult m n
   | 0 => init
-  | k + 1 => let st := grkDigitalSweeps init k; let s := algGRKShift st.B
-      ⟨bulgeChaseUpdateU st.B s st.P, bulgeChaseSweep st.B s, bulgeChaseUpdateV st.B s st.Q⟩
-/-- Multi-sweep hybrid photonic Golub–Kahan iteration using flipped optical-chip cascades and
-shift `s = algGRKShift B`. -/
+  | k + 1 =>
+      let st := grkDigitalSweeps init k
+      let step := grkSweepStepDigital st.B
+      deflateZeroDiag ⟨st.P * step.P, step.B, step.Q * st.Q⟩
+
+/-- Multi-sweep hybrid photonic Golub–Kahan iteration integrating flipped optical-chip cascades
+(`grkSweepStepHybrid` via `ocPassTranspose`) and Golub–Reinsch zero-diagonal deflation
+(`deflateZeroDiag`). -/
 noncomputable def grkHybridSweeps {m n : ℕ} (init : BidiagResult m n) : ℕ → BidiagResult m n
   | 0 => init
-  | k + 1 => let st := grkHybridSweeps init k; let s := algGRKShift st.B
-      ⟨(ocFlippedCascade (bulgeChaseL st.B s) (n - 1) * st.Pᵀ)ᵀ, bulgeChaseSweep st.B s,
-        ocFlippedCascade (fun t ↦ (bulgeChaseR st.B s t)ᵀ) (n - 1) * st.Q⟩
+  | k + 1 =>
+      let st := grkHybridSweeps init k
+      let step := grkSweepStepHybrid st.B
+      deflateZeroDiag ⟨(step.Pᵀ * st.Pᵀ)ᵀ, step.B, step.Q * st.Q⟩
+
 /-- Full digital GRK-SVD sequence initialized from `algGRKBidiag A`. -/
 noncomputable def algGRKSVDSeq {m n : ℕ} (A : Matrix (Fin m) (Fin n) ℝ) : ℕ → BidiagResult m n :=
   grkDigitalSweeps (algGRKBidiag A)
+
 /-- Full hybrid photonic GRK-SVD H sequence initialized from `algPhotonicBidiag A`. -/
 noncomputable def algPhotonicGRKSVDSeq {m n : ℕ} (A : Matrix (Fin m) (Fin n) ℝ) :
     ℕ → BidiagResult m n := grkHybridSweeps (algPhotonicBidiag A)
+
 @[simp] theorem grkHybridSweeps_zero {m n : ℕ} (init : BidiagResult m n) :
     grkHybridSweeps init 0 = init := by rfl
+
 @[simp] theorem grkDigitalSweeps_zero {m n : ℕ} (init : BidiagResult m n) :
     grkDigitalSweeps init 0 = init := by rfl
+
 /-- Hybrid optical-chip GRK-SVD sweeps agree identically at every step `k` with digital
 bulge-chasing sweeps from the same initial bidiagonal factorization. -/
 theorem grkHybridSweeps_eq_grkDigitalSweeps {m n : ℕ} (init : BidiagResult m n) (k : ℕ) :
     grkHybridSweeps init k = grkDigitalSweeps init k := by
+  cases init
   induction k with | zero => rfl | succ k ih =>
-    simp only [grkHybridSweeps, grkDigitalSweeps, ih]
-    rw [hybridGRKUpdateU_eq_bulgeChaseUpdateU, hybridGRKUpdateV_eq_bulgeChaseUpdateV]
+    simp only [grkHybridSweeps, grkDigitalSweeps, ih, grkSweepStepHybrid_eq_grkSweepStepDigital,
+      Matrix.transpose_mul, Matrix.transpose_transpose]
+
 /-- Unconditional orthogonality, exact reconstruction `P * B * Q = A`, and singular-value
 preservation across all sweeps of digital GRK-SVD. -/
 theorem algGRKSVDSeq_orth_and_reconstruct {m n : ℕ} (A : Matrix (Fin m) (Fin n) ℝ) (k : ℕ) :
@@ -575,9 +748,23 @@ theorem algGRKSVDSeq_orth_and_reconstruct {m n : ℕ} (A : Matrix (Fin m) (Fin n
     intro k; induction k with
     | zero => exact ⟨algGRKBidiag_P_mem_orthogonalGroup A, algGRKBidiag_Q_mem_orthogonalGroup A,
         algGRKBidiag_reconstruct A⟩
-    | succ k ih => exact bulgeChaseSweep_orth_and_reconstruct _ ih.1 ih.2.1 ih.2.2.symm
+    | succ k ih =>
+      have hstep := grkSweepStepDigital_orth_and_reconstruct (algGRKSVDSeq A k).B
+      refine deflateZeroDiag_orth_and_reconstruct (Submonoid.mul_mem _ ih.1 hstep.1)
+        (Submonoid.mul_mem _ hstep.2.1 ih.2.1) ?_
+      dsimp only
+      calc ((algGRKSVDSeq A k).P * (grkSweepStepDigital (algGRKSVDSeq A k).B).P) *
+            (grkSweepStepDigital (algGRKSVDSeq A k).B).B *
+            ((grkSweepStepDigital (algGRKSVDSeq A k).B).Q * (algGRKSVDSeq A k).Q)
+          = (algGRKSVDSeq A k).P *
+              ((grkSweepStepDigital (algGRKSVDSeq A k).B).P *
+                (grkSweepStepDigital (algGRKSVDSeq A k).B).B *
+                (grkSweepStepDigital (algGRKSVDSeq A k).B).Q) *
+              (algGRKSVDSeq A k).Q := by simp only [Matrix.mul_assoc]
+        _ = A := by rw [hstep.2.2, ih.2.2]
   exact ⟨(hinv k).1, (hinv k).2.1, (hinv k).2.2,
     singularValue_eq_of_orthogonal_mul (hinv k).1 (hinv k).2.1 (hinv k).2.2⟩
+
 /-- Unconditional orthogonality, exact reconstruction `P * B * Q = A`, and singular-value
 preservation across all sweeps of hybrid photonic GRK-SVD H. -/
 theorem algPhotonicGRKSVDSeq_orth_and_reconstruct {m n : ℕ} (A : Matrix (Fin m) (Fin n) ℝ)
@@ -591,38 +778,53 @@ theorem algPhotonicGRKSVDSeq_orth_and_reconstruct {m n : ℕ} (A : Matrix (Fin m
     intro k; induction k with
     | zero => exact ⟨algPhotonicBidiag_P_mem_orthogonalGroup A,
         algPhotonicBidiag_Q_mem_orthogonalGroup A, algPhotonicBidiag_reconstruct A⟩
-    | succ k ih => exact hybridGRKSweep_orth_and_reconstruct _ ih.1 ih.2.1 ih.2.2.symm
+    | succ k ih =>
+      dsimp only [algPhotonicGRKSVDSeq, grkHybridSweeps]
+      rw [grkSweepStepHybrid_eq_grkSweepStepDigital, ocPassTranspose]
+      have hstep := grkSweepStepDigital_orth_and_reconstruct (algPhotonicGRKSVDSeq A k).B
+      refine deflateZeroDiag_orth_and_reconstruct (Submonoid.mul_mem _ ih.1 hstep.1)
+        (Submonoid.mul_mem _ hstep.2.1 ih.2.1) ?_
+      dsimp only
+      calc ((algPhotonicGRKSVDSeq A k).P *
+              (grkSweepStepDigital (algPhotonicGRKSVDSeq A k).B).P) *
+            (grkSweepStepDigital (algPhotonicGRKSVDSeq A k).B).B *
+            ((grkSweepStepDigital (algPhotonicGRKSVDSeq A k).B).Q *
+              (algPhotonicGRKSVDSeq A k).Q)
+          = (algPhotonicGRKSVDSeq A k).P *
+              ((grkSweepStepDigital (algPhotonicGRKSVDSeq A k).B).P *
+                (grkSweepStepDigital (algPhotonicGRKSVDSeq A k).B).B *
+                (grkSweepStepDigital (algPhotonicGRKSVDSeq A k).B).Q) *
+              (algPhotonicGRKSVDSeq A k).Q := by simp only [Matrix.mul_assoc]
+        _ = A := by rw [hstep.2.2, ih.2.2]
   exact ⟨(hinv k).1, (hinv k).2.1, (hinv k).2.2,
     singularValue_eq_of_orthogonal_mul (hinv k).1 (hinv k).2.1 (hinv k).2.2⟩
+
 /-- Upper-bidiagonal invariance across `k` sweeps of digital GRK-SVD (`n ≤ m`) under nonzero
-sweep pivots. -/
+block sweep pivots. -/
 theorem algGRKSVDSeq_isUpperBidiagonal {m n : ℕ} (hnm : n ≤ m) (A : Matrix (Fin m) (Fin n) ℝ)
-    (k : ℕ) (hpiv : 2 ≤ n → ∀ j < k,
-      BulgeChaseValidPivots (algGRKSVDSeq A j).B (algGRKShift (algGRKSVDSeq A j).B)) :
+    (k : ℕ) (hpiv : ∀ j < k, BulgeChaseBlockValidPivots (algGRKSVDSeq A j).B) :
     (algGRKSVDSeq A k).B.IsUpperBidiagonal := by
   induction k with
   | zero => exact algGRKBidiag_isUpperBidiagonal A
   | succ k ih =>
-    have hkB := ih (fun hn2 j hj ↦ hpiv hn2 j (Nat.lt_succ_of_lt hj))
-    by_cases hn2 : 2 ≤ n
-    · exact bulgeChaseSweep_isUpperBidiagonal hn2 hnm hkB (hpiv hn2 k (Nat.lt_succ_self k))
-    · change (bulgeChaseSweep (algGRKSVDSeq A k).B _).IsUpperBidiagonal
-      simpa [bulgeChaseSweep_def, hn2] using hkB
+    have hkB := ih (fun j hj ↦ hpiv j (Nat.lt_succ_of_lt hj))
+    exact deflateZeroDiag_isUpperBidiagonal hnm
+      (grkSweepStepDigital_isUpperBidiagonal hnm hkB (hpiv k (Nat.lt_succ_self k)))
+
 /-- Upper-bidiagonal invariance across `k` sweeps of hybrid photonic GRK-SVD H (`n ≤ m`) under
-valid bidiagonalization and sweep pivots. -/
+valid bidiagonalization and block sweep pivots. -/
 theorem algPhotonicGRKSVDSeq_isUpperBidiagonal {m n : ℕ} (hnm : n ≤ m)
     {A : Matrix (Fin m) (Fin n) ℝ} (hbid : PhotonicBidiagValidPivots A) (k : ℕ)
-    (hpiv : 2 ≤ n → ∀ j < k, BulgeChaseValidPivots (algPhotonicGRKSVDSeq A j).B
-      (algGRKShift (algPhotonicGRKSVDSeq A j).B)) :
+    (hpiv : ∀ j < k, BulgeChaseBlockValidPivots (algPhotonicGRKSVDSeq A j).B) :
     (algPhotonicGRKSVDSeq A k).B.IsUpperBidiagonal := by
   induction k with
   | zero => exact algPhotonicBidiag_isUpperBidiagonal hbid
   | succ k ih =>
-    have hkB := ih (fun hn2 j hj ↦ hpiv hn2 j (Nat.lt_succ_of_lt hj))
-    by_cases hn2 : 2 ≤ n
-    · exact bulgeChaseSweep_isUpperBidiagonal hn2 hnm hkB (hpiv hn2 k (Nat.lt_succ_self k))
-    · change (bulgeChaseSweep (algPhotonicGRKSVDSeq A k).B _).IsUpperBidiagonal
-      simpa [bulgeChaseSweep_def, hn2] using hkB
+    have hkB := ih (fun j hj ↦ hpiv j (Nat.lt_succ_of_lt hj))
+    dsimp only [algPhotonicGRKSVDSeq, grkHybridSweeps]
+    rw [grkSweepStepHybrid_eq_grkSweepStepDigital, ocPassTranspose]
+    exact deflateZeroDiag_isUpperBidiagonal hnm
+      (grkSweepStepDigital_isUpperBidiagonal hnm hkB (hpiv k (Nat.lt_succ_self k)))
 /-- Dimension-free off-diagonal truncation bound for upper-bidiagonal matrices. -/
 theorem isUpperBidiagonal_spectralNorm_sub_diagPart_le {m n : ℕ} {B : Matrix (Fin m) (Fin n) ℝ}
     (hB : B.IsUpperBidiagonal) : (B - diagPart B).spectralNorm ≤ offDiagMaxNorm B := by
@@ -765,9 +967,7 @@ theorem stoppingCriterion_approxSVD_of_isUpperBidiagonal_of_diag_nonneg {m n : �
 /-- End-to-end approximate SVD guarantee for digital GRK-SVD at sweep `k` when the stopping
 criterion `offDiagMaxNorm B ≤ δ` holds. -/
 theorem algGRKSVDSeq_approxSVD {m n : ℕ} (hnm : n ≤ m) (A : Matrix (Fin m) (Fin n) ℝ) (k : ℕ)
-    {δ : ℝ}
-    (hpiv : 2 ≤ n → ∀ j < k,
-      BulgeChaseValidPivots (algGRKSVDSeq A j).B (algGRKShift (algGRKSVDSeq A j).B))
+    {δ : ℝ} (hpiv : ∀ j < k, BulgeChaseBlockValidPivots (algGRKSVDSeq A j).B)
     (hstop : offDiagMaxNorm (algGRKSVDSeq A k).B ≤ δ) :
     let st := algGRKSVDSeq A k
     let U := st.P * signFlipDiag st.B; let S := absDiagPart st.B; let V := st.Qᵀ
@@ -782,8 +982,7 @@ theorem algGRKSVDSeq_approxSVD {m n : ℕ} (hnm : n ≤ m) (A : Matrix (Fin m) (
 stopping criterion `offDiagMaxNorm B ≤ δ` holds. -/
 theorem algPhotonicGRKSVDSeq_approxSVD {m n : ℕ} (hnm : n ≤ m) {A : Matrix (Fin m) (Fin n) ℝ}
     (hbid : PhotonicBidiagValidPivots A) (k : ℕ) {δ : ℝ}
-    (hpiv : 2 ≤ n → ∀ j < k, BulgeChaseValidPivots (algPhotonicGRKSVDSeq A j).B
-      (algGRKShift (algPhotonicGRKSVDSeq A j).B))
+    (hpiv : ∀ j < k, BulgeChaseBlockValidPivots (algPhotonicGRKSVDSeq A j).B)
     (hstop : offDiagMaxNorm (algPhotonicGRKSVDSeq A k).B ≤ δ) :
     let st := algPhotonicGRKSVDSeq A k
     let U := st.P * signFlipDiag st.B; let S := absDiagPart st.B; let V := st.Qᵀ
@@ -794,332 +993,7 @@ theorem algPhotonicGRKSVDSeq_approxSVD {m n : ℕ} (hnm : n ≤ m) {A : Matrix (
     (algPhotonicGRKSVDSeq_isUpperBidiagonal hnm hbid k hpiv) hrec.symm hstop
   exact ⟨hrep, hδ, hsv⟩
 
-/-! ### 4. Deflation branches for zero superdiagonal and zero diagonal entries -/
-
-/-- When superdiagonal entry `(p, p + 1)` of an upper-bidiagonal matrix `B` vanishes, `B`
-decouples into two independent upper-bidiagonal blocks (`0 ≤ i, j ≤ p` and `p + 1 ≤ i, j`). -/
-theorem isUpperBidiagonal_block_decouple_of_superdiag_zero {m n : ℕ}
-    {B : Matrix (Fin m) (Fin n) ℝ} (hB : B.IsUpperBidiagonal)
-    {p : ℕ} (hpm : p < m) (hpn : p + 1 < n)
-    (hzero : B ⟨p, hpm⟩ ⟨p + 1, hpn⟩ = 0)
-    (i : Fin m) (j : Fin n)
-    (hij : ((i : ℕ) ≤ p ∧ p + 1 ≤ (j : ℕ)) ∨ (p + 1 ≤ (i : ℕ) ∧ (j : ℕ) ≤ p)) :
-    B i j = 0 := by
-  rcases hij with ⟨hip, hpj⟩ | ⟨hpi, hjp⟩
-  · by_cases hcorner : (i : ℕ) = p ∧ (j : ℕ) = p + 1
-    · rw [show i = ⟨p, hpm⟩ from Fin.ext hcorner.1,
-        show j = ⟨p + 1, hpn⟩ from Fin.ext hcorner.2]
-      exact hzero
-    · exact hB i j ⟨by omega, by omega⟩
-  · exact hB i j ⟨by omega, by omega⟩
-
-private lemma givensRot_annihilate_left_mul_ne {m n : ℕ} {i j : Fin m}
-    (a b : ℝ) (M : Matrix (Fin m) (Fin n) ℝ) {r : Fin m} (hri : r ≠ i) (hrj : r ≠ j)
-    (q : Fin n) :
-    (givensRot m i j (givensAngleAnnihilate a b) * M) r q = M r q := by
-  rw [givensRot_givensAngleAnnihilate_eq, Matrix.mul_apply, Finset.sum_eq_single r]
-  · rw [Matrix.givensMatrix_apply_of_ne_row hri hrj, ite_eq_left rfl, one_mul]
-  · intro k _ hkr
-    rw [Matrix.givensMatrix_apply_of_ne_row hri hrj, ite_eq_right hkr.symm, zero_mul]
-  · intro hc; exact absurd (Finset.mem_univ r) hc
-
-private lemma givensRot_annihilate_left_mul_fst {m n : ℕ} {i j : Fin m} (hij : i ≠ j)
-    (a b : ℝ) (M : Matrix (Fin m) (Fin n) ℝ) (q : Fin n) :
-    (givensRot m i j (givensAngleAnnihilate a b) * M) i q =
-      Matrix.givensCos a b * M i q + Matrix.givensSin a b * M j q := by
-  rw [givensRot_givensAngleAnnihilate_eq, Matrix.mul_apply,
-    ← Finset.add_sum_erase _ _ (Finset.mem_univ i),
-    ← Finset.add_sum_erase _ _ (Finset.mem_erase.mpr ⟨hij.symm, Finset.mem_univ j⟩)]
-  have hrest : ∑ k ∈ (Finset.univ.erase i).erase j,
-      Matrix.givensMatrix i j (Matrix.givensCos a b) (Matrix.givensSin a b) i k * M k q = 0 := by
-    refine Finset.sum_eq_zero fun k hk ↦ ?_
-    have hkj : k ≠ j := (Finset.mem_erase.mp hk).1
-    have hki : k ≠ i := (Finset.mem_erase.mp (Finset.mem_erase.mp hk).2).1
-    rw [Matrix.givensMatrix_apply_of_ne_col hki hkj, ite_eq_right hki.symm, zero_mul]
-  rw [hrest, add_zero, Matrix.givensMatrix_apply_pp, Matrix.givensMatrix_apply_pq hij]
-
-private lemma givensRot_annihilate_left_mul_snd {m n : ℕ} {i j : Fin m} (hij : i ≠ j)
-    (a b : ℝ) (M : Matrix (Fin m) (Fin n) ℝ) (q : Fin n) :
-    (givensRot m i j (givensAngleAnnihilate a b) * M) j q =
-      -Matrix.givensSin a b * M i q + Matrix.givensCos a b * M j q := by
-  rw [givensRot_givensAngleAnnihilate_eq, Matrix.mul_apply,
-    ← Finset.add_sum_erase _ _ (Finset.mem_univ i),
-    ← Finset.add_sum_erase _ _ (Finset.mem_erase.mpr ⟨hij.symm, Finset.mem_univ j⟩)]
-  have hrest : ∑ k ∈ (Finset.univ.erase i).erase j,
-      Matrix.givensMatrix i j (Matrix.givensCos a b) (Matrix.givensSin a b) j k * M k q = 0 := by
-    refine Finset.sum_eq_zero fun k hk ↦ ?_
-    have hkj : k ≠ j := (Finset.mem_erase.mp hk).1
-    have hki : k ≠ i := (Finset.mem_erase.mp (Finset.mem_erase.mp hk).2).1
-    rw [Matrix.givensMatrix_apply_of_ne_col hki hkj, ite_eq_right hkj.symm, zero_mul]
-  rw [hrest, add_zero, Matrix.givensMatrix_apply_qp hij, Matrix.givensMatrix_apply_qq hij,
-    star_trivial, star_trivial]
-
-private lemma givensRot_annihilate_left_mul_snd_self {m n : ℕ} {i j : Fin m} (hij : i ≠ j)
-    (M : Matrix (Fin m) (Fin n) ℝ) (c : Fin n) :
-    (givensRot m i j (givensAngleAnnihilate (M i c) (M j c)) * M) j c = 0 := by
-  rw [givensRot_annihilate_left_mul_snd hij]
-  simpa using Matrix.neg_star_givensSin_mul_add_star_givensCos_mul (M i c) (M j c)
-
-private noncomputable def zeroDiagRowSweepAux {m n : ℕ} (B : Matrix (Fin m) (Fin n) ℝ)
-    (p : ℕ) : ℕ → Matrix (Fin m) (Fin m) ℝ
-  | 0 => 1
-  | k + 1 =>
-      let Q := zeroDiagRowSweepAux B p k
-      let l := p + 1 + k
-      if h : p < m ∧ l < m ∧ l < n then
-        let M := Q * B
-        let G := givensRot m ⟨l, h.2.1⟩ ⟨p, h.1⟩
-          (givensAngleAnnihilate (M ⟨l, h.2.1⟩ ⟨l, h.2.2⟩) (M ⟨p, h.1⟩ ⟨l, h.2.2⟩))
-        G * Q
-      else Q
-
-/-- Left orthogonal Givens sweep chasing out the superdiagonal entry `(p, p + 1)` of an
-upper-bidiagonal matrix `B` when diagonal entry `(p, p)` is zero (`p + 1 < n ≤ m`). -/
-noncomputable def zeroDiagRowSweep {m n : ℕ} (B : Matrix (Fin m) (Fin n) ℝ) (p : ℕ) :
-    Matrix (Fin m) (Fin m) ℝ :=
-  zeroDiagRowSweepAux B p (n - 1 - p)
-
-private lemma zeroDiagRowSweepAux_invariants {m n : ℕ} (hnm : n ≤ m)
-    {B : Matrix (Fin m) (Fin n) ℝ} (hB : B.IsUpperBidiagonal)
-    {p : ℕ} (hpm : p < m) (hpn : p + 1 < n)
-    (hzero : B ⟨p, hpm⟩ ⟨p, Nat.lt_of_succ_lt hpn⟩ = 0)
-    (k : ℕ) (hk : k ≤ n - 1 - p) :
-    let Q := zeroDiagRowSweepAux B p k
-    let M := Q * B
-    Q ∈ Matrix.orthogonalGroup (Fin m) ℝ ∧
-      (∀ j : Fin n, (j : ℕ) ≤ p + k → M ⟨p, hpm⟩ j = 0) ∧
-      (∀ j : Fin n, p + k + 1 < (j : ℕ) → M ⟨p, hpm⟩ j = 0) ∧
-      (∀ (i : Fin m) (j : Fin n),
-        (i : ℕ) ≠ p → (j : ℕ) ≠ (i : ℕ) → (j : ℕ) ≠ (i : ℕ) + 1 → M i j = 0) := by
-  induction k with
-  | zero =>
-    refine ⟨Submonoid.one_mem _, fun j hj ↦ ?_, fun j hj ↦ ?_, fun i j hip hj1 hj2 ↦ ?_⟩
-    · rw [zeroDiagRowSweepAux, Matrix.one_mul]
-      rcases Nat.lt_or_eq_of_le (Nat.add_zero p ▸ hj) with hlt | heq
-      · exact hB ⟨p, hpm⟩ j ⟨by dsimp; omega, by dsimp; omega⟩
-      · rw [show j = ⟨p, Nat.lt_of_succ_lt hpn⟩ from Fin.ext heq]
-        exact hzero
-    · rw [zeroDiagRowSweepAux, Matrix.one_mul]
-      exact hB ⟨p, hpm⟩ j ⟨by dsimp; omega, by dsimp; omega⟩
-    · rw [zeroDiagRowSweepAux, Matrix.one_mul]
-      exact hB i j ⟨hj1, hj2⟩
-  | succ k ih =>
-    rcases ih (Nat.le_of_succ_le hk) with ⟨hQ, hrow_le, hrow_gt, hrest_bi⟩
-    set Q := zeroDiagRowSweepAux B p k
-    set M := Q * B
-    set l := p + 1 + k
-    have hln : l < n := by dsimp [l]; omega
-    have hlm : l < m := lt_of_lt_of_le hln hnm
-    have hcond : p < m ∧ l < m ∧ l < n := ⟨hpm, hlm, hln⟩
-    set ip : Fin m := ⟨p, hpm⟩
-    set il : Fin m := ⟨l, hlm⟩
-    set jl : Fin n := ⟨l, hln⟩
-    have hilp : il ≠ ip := fun heq ↦ by
-      have hv := congrArg Fin.val heq
-      dsimp [il, ip, l] at hv; omega
-    set G := givensRot m il ip (givensAngleAnnihilate (M il jl) (M ip jl))
-    have hstep : zeroDiagRowSweepAux B p (k + 1) = G * Q := by
-      dsimp only [zeroDiagRowSweepAux]
-      rw [dite_eq_left hcond]
-    rw [hstep]
-    refine ⟨Submonoid.mul_mem _ (givensRot_mem_orthogonalGroup hilp _) hQ,
-      fun j hj ↦ ?_, fun j hj ↦ ?_, fun i j hip hj1 hj2 ↦ ?_⟩
-    · rw [Matrix.mul_assoc, ← show M = Q * B from rfl]
-      rcases Nat.lt_or_eq_of_le hj with hlt | heq
-      · have hle_prev : (j : ℕ) ≤ p + k := by omega
-        rw [givensRot_annihilate_left_mul_snd hilp, hrow_le j hle_prev,
-          hrest_bi il j (by dsimp [il, l]; omega) (by dsimp [il, l]; omega)
-            (by dsimp [il, l]; omega)]
-        ring
-      · have hj_eq : j = jl := Fin.ext (by dsimp [jl, l]; omega)
-        subst hj_eq
-        exact givensRot_annihilate_left_mul_snd_self hilp M jl
-    · rw [Matrix.mul_assoc, ← show M = Q * B from rfl,
-        givensRot_annihilate_left_mul_snd hilp,
-        hrow_gt j (by omega),
-        hrest_bi il j (by dsimp [il, l]; omega) (by dsimp [il, l]; omega)
-          (by dsimp [il, l]; omega)]
-      ring
-    · rw [Matrix.mul_assoc, ← show M = Q * B from rfl]
-      have hip_ne : i ≠ ip := fun heq ↦ hip (congrArg Fin.val heq)
-      by_cases hil_eq : i = il
-      · subst hil_eq
-        have hj_cases : (j : ℕ) ≤ p + k ∨ p + k + 1 < (j : ℕ) := by
-          dsimp [il, l] at hj1 hj2; omega
-        have hMip : M ip j = 0 := hj_cases.elim (hrow_le j) (hrow_gt j)
-        rw [givensRot_annihilate_left_mul_fst hilp, hrest_bi il j hip hj1 hj2, hMip]
-        ring
-      · rw [givensRot_annihilate_left_mul_ne _ _ M hil_eq hip_ne,
-          hrest_bi i j hip hj1 hj2]
-
-/-- Chasing out a zero diagonal entry `(p, p)` (`p + 1 < n ≤ m`) via `zeroDiagRowSweep B p`
-annihilates the entire `p`-th row of `zeroDiagRowSweep B p * B`. -/
-theorem zeroDiagRowSweep_row_zero {m n : ℕ} (hnm : n ≤ m)
-    {B : Matrix (Fin m) (Fin n) ℝ} (hB : B.IsUpperBidiagonal)
-    {p : ℕ} (hpm : p < m) (hpn : p + 1 < n)
-    (hzero : B ⟨p, hpm⟩ ⟨p, Nat.lt_of_succ_lt hpn⟩ = 0) (j : Fin n) :
-    (zeroDiagRowSweep B p * B) ⟨p, hpm⟩ j = 0 := by
-  have ⟨_, hrow_le, _, _⟩ := zeroDiagRowSweepAux_invariants hnm hB hpm hpn hzero (n - 1 - p) le_rfl
-  exact hrow_le j (by have := j.2; omega)
-
-/-- Golub–Kahan / Golub–Reinsch zero-diagonal deflation sweep: when `B` (`n ≤ m`) is upper
-bidiagonal with `B ⟨p, hpm⟩ ⟨p, _⟩ = 0` (`p + 1 < n`), `Q_left := zeroDiagRowSweep B p` is
-orthogonal, `Q_left * B` remains upper bidiagonal, and `(Q_left * B) ⟨p, hpm⟩ ⟨p + 1, hpn⟩ = 0`.
--/
-theorem zeroDiagRowSweep_spec {m n : ℕ} (hnm : n ≤ m)
-    {B : Matrix (Fin m) (Fin n) ℝ} (hB : B.IsUpperBidiagonal)
-    {p : ℕ} (hpm : p < m) (hpn : p + 1 < n)
-    (hzero : B ⟨p, hpm⟩ ⟨p, Nat.lt_of_succ_lt hpn⟩ = 0) :
-    let Q_left := zeroDiagRowSweep B p
-    Q_left ∈ Matrix.orthogonalGroup (Fin m) ℝ ∧
-      (Q_left * B).IsUpperBidiagonal ∧
-      (Q_left * B) ⟨p, hpm⟩ ⟨p + 1, hpn⟩ = 0 := by
-  have ⟨hQ, _, _, hrest⟩ := zeroDiagRowSweepAux_invariants hnm hB hpm hpn hzero (n - 1 - p) le_rfl
-  refine ⟨hQ, fun i j ⟨hj1, hj2⟩ ↦ ?_, zeroDiagRowSweep_row_zero hnm hB hpm hpn hzero ⟨p + 1, hpn⟩⟩
-  by_cases hip : (i : ℕ) = p
-  · rw [show i = ⟨p, hpm⟩ from Fin.ext hip]
-    exact zeroDiagRowSweep_row_zero hnm hB hpm hpn hzero j
-  · exact hrest i j hip hj1 hj2
-
-private lemma mul_transpose_givensRot_apply {m n : ℕ} (M : Matrix (Fin m) (Fin n) ℝ)
-    (G : Matrix (Fin n) (Fin n) ℝ) (r : Fin m) (q : Fin n) :
-    (M * Gᵀ) r q = (G * Mᵀ) q r := by
-  rw [← Matrix.transpose_apply (M * Gᵀ) q r, Matrix.transpose_mul, Matrix.transpose_transpose]
-
-private lemma givensRot_annihilate_right_mul_ne {m n : ℕ} {i j : Fin n}
-    (a b : ℝ) (M : Matrix (Fin m) (Fin n) ℝ) (r : Fin m) {q : Fin n}
-    (hqi : q ≠ i) (hqj : q ≠ j) :
-    (M * (givensRot n i j (givensAngleAnnihilate a b))ᵀ) r q = M r q := by
-  rw [mul_transpose_givensRot_apply, givensRot_annihilate_left_mul_ne a b Mᵀ hqi hqj r,
-    Matrix.transpose_apply]
-
-private lemma givensRot_annihilate_right_mul_fst {m n : ℕ} {i j : Fin n} (hij : i ≠ j)
-    (a b : ℝ) (M : Matrix (Fin m) (Fin n) ℝ) (r : Fin m) :
-    (M * (givensRot n i j (givensAngleAnnihilate a b))ᵀ) r i =
-      Matrix.givensCos a b * M r i + Matrix.givensSin a b * M r j := by
-  rw [mul_transpose_givensRot_apply, givensRot_annihilate_left_mul_fst hij a b Mᵀ r,
-    Matrix.transpose_apply, Matrix.transpose_apply]
-
-private lemma givensRot_annihilate_right_mul_snd {m n : ℕ} {i j : Fin n} (hij : i ≠ j)
-    (a b : ℝ) (M : Matrix (Fin m) (Fin n) ℝ) (r : Fin m) :
-    (M * (givensRot n i j (givensAngleAnnihilate a b))ᵀ) r j =
-      -Matrix.givensSin a b * M r i + Matrix.givensCos a b * M r j := by
-  rw [mul_transpose_givensRot_apply, givensRot_annihilate_left_mul_snd hij a b Mᵀ r,
-    Matrix.transpose_apply, Matrix.transpose_apply]
-
-private lemma givensRot_annihilate_right_mul_snd_self {m n : ℕ} {i j : Fin n} (hij : i ≠ j)
-    (M : Matrix (Fin m) (Fin n) ℝ) (r : Fin m) :
-    (M * (givensRot n i j (givensAngleAnnihilate (M r i) (M r j)))ᵀ) r j = 0 := by
-  simpa [mul_transpose_givensRot_apply] using
-    givensRot_annihilate_left_mul_snd_self hij Mᵀ r
-
-private noncomputable def zeroDiagLastColSweepAux {m n : ℕ} (B : Matrix (Fin m) (Fin n) ℝ) :
-    ℕ → Matrix (Fin n) (Fin n) ℝ
-  | 0 => 1
-  | k + 1 =>
-      let Q := zeroDiagLastColSweepAux B k
-      let l := n - 2 - k
-      if h : 2 ≤ n ∧ k + 1 < n ∧ l < m then
-        let M := B * Q
-        let G := givensRot n ⟨l, by omega⟩ ⟨n - 1, by omega⟩
-          (givensAngleAnnihilate (M ⟨l, h.2.2⟩ ⟨l, by omega⟩) (M ⟨l, h.2.2⟩ ⟨n - 1, by omega⟩))
-        Q * Gᵀ
-      else Q
-
-/-- Right orthogonal Givens sweep chasing out the superdiagonal entry `(n - 2, n - 1)` of an
-upper-bidiagonal matrix `B` when the last diagonal entry `(n - 1, n - 1)` is zero (`2 ≤ n ≤ m`). -/
-noncomputable def zeroDiagLastColSweep {m n : ℕ} (B : Matrix (Fin m) (Fin n) ℝ) :
-    Matrix (Fin n) (Fin n) ℝ :=
-  zeroDiagLastColSweepAux B (n - 1)
-
-private lemma zeroDiagLastColSweepAux_invariants {m n : ℕ} (hn2 : 2 ≤ n) (hnm : n ≤ m)
-    {B : Matrix (Fin m) (Fin n) ℝ} (hB : B.IsUpperBidiagonal)
-    (hzero : B ⟨n - 1, by omega⟩ ⟨n - 1, by omega⟩ = 0)
-    (k : ℕ) (hk : k ≤ n - 1) :
-    let Q := zeroDiagLastColSweepAux B k
-    let M := B * Q
-    Q ∈ Matrix.orthogonalGroup (Fin n) ℝ ∧
-      (∀ i : Fin m, (i : ℕ) + 1 + k ≠ n - 1 → M i ⟨n - 1, by omega⟩ = 0) ∧
-      (∀ (i : Fin m) (j : Fin n),
-        (j : ℕ) ≠ n - 1 → (j : ℕ) ≠ (i : ℕ) → (j : ℕ) ≠ (i : ℕ) + 1 → M i j = 0) := by
-  induction k with
-  | zero =>
-    refine ⟨Submonoid.one_mem _, fun i hi ↦ ?_, fun i j _ hj1 hj2 ↦ ?_⟩
-    · rw [zeroDiagLastColSweepAux, Matrix.mul_one]
-      by_cases hin : (i : ℕ) = n - 1
-      · rw [show i = ⟨n - 1, by omega⟩ from Fin.ext hin]
-        exact hzero
-      · exact hB i ⟨n - 1, by omega⟩ ⟨by dsimp; omega, by dsimp; omega⟩
-    · rw [zeroDiagLastColSweepAux, Matrix.mul_one]
-      exact hB i j ⟨hj1, hj2⟩
-  | succ k ih =>
-    rcases ih (Nat.le_of_succ_le hk) with ⟨hQ, hcol_last, hrest_bi⟩
-    set Q := zeroDiagLastColSweepAux B k
-    set M := B * Q
-    set l := n - 2 - k
-    have hcond : 2 ≤ n ∧ k + 1 < n ∧ l < m := ⟨hn2, by omega, by dsimp [l]; omega⟩
-    set il : Fin m := ⟨l, hcond.2.2⟩
-    set jl : Fin n := ⟨l, by dsimp [l]; omega⟩
-    set jn : Fin n := ⟨n - 1, by omega⟩
-    have hjln : jl ≠ jn := fun heq ↦ by
-      have hv := congrArg Fin.val heq
-      dsimp [jl, jn, l] at hv; omega
-    set G := givensRot n jl jn (givensAngleAnnihilate (M il jl) (M il jn))
-    have hstep : zeroDiagLastColSweepAux B (k + 1) = Q * Gᵀ := by
-      dsimp only [zeroDiagLastColSweepAux]
-      rw [dite_eq_left hcond]
-    rw [hstep]
-    refine ⟨Submonoid.mul_mem _ hQ
-        (transpose_mem_orthogonalGroup (givensRot_mem_orthogonalGroup hjln _)),
-      fun i hi ↦ ?_, fun i j hjn_ne hj1 hj2 ↦ ?_⟩
-    · rw [← Matrix.mul_assoc, ← show M = B * Q from rfl]
-      by_cases hil : (i : ℕ) = l
-      · rw [show i = il from Fin.ext hil]
-        exact givensRot_annihilate_right_mul_snd_self hjln M il
-      · have hik : (i : ℕ) + 1 + k ≠ n - 1 := by dsimp [l] at hil; omega
-        rw [givensRot_annihilate_right_mul_snd hjln, hcol_last i hik,
-          hrest_bi i jl (by dsimp [jl, l]; omega) (by dsimp [jl]; omega)
-            (by dsimp [jl, l]; omega)]
-        ring
-    · rw [← Matrix.mul_assoc, ← show M = B * Q from rfl]
-      have hjjn : j ≠ jn := fun heq ↦ hjn_ne (congrArg Fin.val heq)
-      by_cases hjl : j = jl
-      · subst hjl
-        have hik : (i : ℕ) + 1 + k ≠ n - 1 := by dsimp [jl, l] at hj1; omega
-        rw [givensRot_annihilate_right_mul_fst hjln, hrest_bi i jl hjn_ne hj1 hj2,
-          hcol_last i hik]
-        ring
-      · rw [givensRot_annihilate_right_mul_ne _ _ M i hjl hjjn,
-          hrest_bi i j hjn_ne hj1 hj2]
-
-/-- Chasing out a zero trailing diagonal entry `(n - 1, n - 1)` (`2 ≤ n ≤ m`) via
-`zeroDiagLastColSweep B` annihilates the entire last column of `B * zeroDiagLastColSweep B`. -/
-theorem zeroDiagLastColSweep_col_zero {m n : ℕ} (hn2 : 2 ≤ n) (hnm : n ≤ m)
-    {B : Matrix (Fin m) (Fin n) ℝ} (hB : B.IsUpperBidiagonal)
-    (hzero : B ⟨n - 1, by omega⟩ ⟨n - 1, by omega⟩ = 0) (i : Fin m) :
-    (B * zeroDiagLastColSweep B) i ⟨n - 1, by omega⟩ = 0 := by
-  have ⟨_, hcol_last, _⟩ := zeroDiagLastColSweepAux_invariants hn2 hnm hB hzero (n - 1) le_rfl
-  exact hcol_last i (by omega)
-
-/-- Golub–Reinsch Section 1.4 boundary zero-diagonal deflation sweep: when `B` (`2 ≤ n ≤ m`) is
-upper bidiagonal with `B ⟨n - 1, _⟩ ⟨n - 1, _⟩ = 0`, `Q_right := zeroDiagLastColSweep B` is
-orthogonal, `B * Q_right` remains upper bidiagonal, and every entry in the last column
-`(B * Q_right) i ⟨n - 1, _⟩` vanishes. -/
-theorem zeroDiagLastColSweep_spec {m n : ℕ} (hn2 : 2 ≤ n) (hnm : n ≤ m)
-    {B : Matrix (Fin m) (Fin n) ℝ} (hB : B.IsUpperBidiagonal)
-    (hzero : B ⟨n - 1, by omega⟩ ⟨n - 1, by omega⟩ = 0) :
-    let Q_right := zeroDiagLastColSweep B
-    Q_right ∈ Matrix.orthogonalGroup (Fin n) ℝ ∧
-      (B * Q_right).IsUpperBidiagonal ∧
-      (∀ i : Fin m, (B * Q_right) i ⟨n - 1, by omega⟩ = 0) := by
-  have ⟨hQ, _, hrest⟩ := zeroDiagLastColSweepAux_invariants hn2 hnm hB hzero (n - 1) le_rfl
-  refine ⟨hQ, fun i j ⟨hj1, hj2⟩ ↦ ?_, zeroDiagLastColSweep_col_zero hn2 hnm hB hzero⟩
-  by_cases hjn : (j : ℕ) = n - 1
-  · rw [show j = ⟨n - 1, by omega⟩ from Fin.ext hjn]
-    exact zeroDiagLastColSweep_col_zero hn2 hnm hB hzero i
-  · exact hrest i j hjn hj1 hj2
-
-/-! ### 5. Concrete `2 × 2` counterexamples and non-vacuity on `B₀ = !![3, 1; 0, 2]` -/
+/-! ### 4. Concrete counterexamples, non-vacuity, and deflation witness -/
 
 /-- Non-degenerate `2 × 2` upper-bidiagonal benchmark matrix `B₀ = [[3, 1], [0, 2]]`. -/
 def bulgeChaseExampleB0 : Matrix (Fin 2) (Fin 2) ℝ := !![3, 1; 0, 2]
@@ -1186,14 +1060,20 @@ theorem bulgeChaseValidPivots_bulgeChaseExampleB0 :
     rw [h10]; exact div_ne_zero (mul_ne_zero two_ne_zero hr₁_neg.ne) hα.ne'
   have hpiv : BulgeChaseValidPivots B₀ s₀ :=
     ⟨fun t ht _ ↦ (show t = 0 by omega) ▸ h00_ne, fun t ht _ ↦ by omega⟩
+  have hblk_piv : BulgeChaseBlockValidPivots B₀ :=
+    bulgeChaseBlockValidPivots_of_superdiag_ne_zero le_rfl
+      (fun q hq ↦ by
+        rcases show q = 0 by omega with rfl
+        norm_num [B₀, bulgeChaseExampleB0])
+      fun _ ↦ hpiv
   have hdig1 : (algGRKSVDSeq B₀ 1).B.IsUpperBidiagonal := algGRKSVDSeq_isUpperBidiagonal le_rfl B₀ 1
-    fun _ j hj ↦ by
+    fun j hj ↦ by
       rcases show j = 0 by omega with rfl
-      rw [algGRKSVDSeq, grkDigitalSweeps_zero, hgrk]; exact hpiv
+      rw [algGRKSVDSeq, grkDigitalSweeps_zero, hgrk]; exact hblk_piv
   have hhyb1 : (algPhotonicGRKSVDSeq B₀ 1).B.IsUpperBidiagonal :=
-    algPhotonicGRKSVDSeq_isUpperBidiagonal le_rfl hpho.1 1 fun _ j hj ↦ by
+    algPhotonicGRKSVDSeq_isUpperBidiagonal le_rfl hpho.1 1 fun j hj ↦ by
       rcases show j = 0 by omega with rfl
-      rw [algPhotonicGRKSVDSeq, grkHybridSweeps_zero, hpho.2]; exact hpiv
+      rw [algPhotonicGRKSVDSeq, grkHybridSweeps_zero, hpho.2]; exact hblk_piv
   exact ⟨hgrk, hpho, hpiv, h10_ne,
     bulgeChaseSweep_isUpperBidiagonal le_rfl le_rfl isUpperBidiagonal_bulgeChaseExampleB0 hpiv,
     hdig1, hhyb1⟩
@@ -1268,7 +1148,7 @@ theorem algGRKSVD_ensure_swap_counterexample :
       st₀.Q * st.B * (st₀.Pᵀ)ᵀ ≠ B₀ ∧ st₀.Q * st.B * st₀.Pᵀ ≠ B₀ ∧
       st.P * st.B * st.Q = B₀ := by
   intro B₀ st₀ st
-  have ⟨hgrk, _, _, _, _, _, _⟩ := bulgeChaseValidPivots_bulgeChaseExampleB0
+  have ⟨hgrk, _, _, _, hrep, _, _⟩ := bulgeChaseValidPivots_bulgeChaseExampleB0
   have hst0P : st₀.P = 1 := congrArg BidiagResult.P hgrk
   have hst0Q : st₀.Q = 1 := congrArg BidiagResult.Q hgrk
   set s₀ := algGRKShift B₀
@@ -1280,11 +1160,36 @@ theorem algGRKSVD_ensure_swap_counterexample :
   change tildeD 1 0 = (2 * r₁) / α at h10
   let l₀ := -tildeD 1 0 / tildeD 0 0
   let β := Real.sqrt (1 + l₀ ^ 2)
+  have hsplit_none : findDecoupleSplit B₀ = none :=
+    findDecoupleSplit_eq_none_of_superdiag_ne_zero le_rfl fun q hq ↦ by
+      rcases show q = 0 by omega with rfl
+      norm_num [B₀, bulgeChaseExampleB0]
+  have hstep_eq := grkSweepStepDigital_of_findDecoupleSplit_none hsplit_none
+  have hdet_ne : (bulgeChaseSweep B₀ s₀).det ≠ 0 := by
+    have hrec := (grkSweepStepDigital_orth_and_reconstruct B₀).2.2
+    rw [hstep_eq] at hrec
+    have hdet_eq := congrArg Matrix.det hrec
+    rw [Matrix.det_mul, Matrix.det_mul] at hdet_eq
+    have hB0_det : B₀.det ≠ 0 := by
+      rw [Matrix.det_fin_two]; norm_num [B₀, bulgeChaseExampleB0]
+    rw [← hdet_eq] at hB0_det
+    exact right_ne_zero_of_mul (left_ne_zero_of_mul hB0_det)
+  have hdiag_mul_ne : bulgeChaseSweep B₀ s₀ 0 0 * bulgeChaseSweep B₀ s₀ 1 1 ≠ 0 := by
+    have h10_zero : bulgeChaseSweep B₀ s₀ 1 0 = 0 := hrep 1 0 ⟨by decide, by decide⟩
+    rwa [Matrix.det_fin_two, h10_zero, mul_zero, sub_zero] at hdet_ne
+  have hdiag00_ne : bulgeChaseSweep B₀ s₀ 0 0 ≠ 0 := left_ne_zero_of_mul hdiag_mul_ne
+  have hdiag11_ne : bulgeChaseSweep B₀ s₀ 1 1 ≠ 0 := right_ne_zero_of_mul hdiag_mul_ne
   have hstB : st.B = givensHat 2 0 1 l₀ * tildeD := by
     have hseq : st = grkDigitalSweeps ⟨1, B₀, 1⟩ 1 := by
       rw [show st = grkDigitalSweeps (algGRKBidiag B₀) 1 from rfl, hgrk]
-    rw [hseq, grkDigitalSweeps, grkDigitalSweeps_zero, bulgeChaseSweep_of_two_le le_rfl,
-      bulgeChaseD_def, bulgeChaseL_def, bulgeLeftStep_def]
+    rw [hseq, grkDigitalSweeps, grkDigitalSweeps_zero, hstep_eq]
+    dsimp only
+    rw [deflateZeroDiag_eq_self
+      (fun p hp hzero ↦ by
+        rcases show p = 0 by omega with rfl
+        exact absurd hzero hdiag00_ne)
+      (fun _ _ hzero ↦ absurd hzero hdiag11_ne)]
+    rw [bulgeChaseSweep_of_two_le le_rfl, bulgeChaseD_def, bulgeChaseL_def, bulgeLeftStep_def]
     simp only [show 0 + 1 < 2 ∧ 0 < 2 by decide, s₀, tildeD, l₀]
     rfl
   have hstB00 : st.B 0 0 = (tildeD 0 0 - l₀ * tildeD 1 0) / β := by
@@ -1317,5 +1222,108 @@ theorem algGRKSVD_ensure_swap_counterexample :
   refine ⟨hst0P, hst0Q, hstB_ne, ?_, ?_, (algGRKSVDSeq_orth_and_reconstruct B₀ 1).2.2.1⟩
   · simpa [hst0P, hst0Q] using hstB_ne
   · simpa [hst0P, hst0Q] using hstB_ne
+
+/-- Concrete `3 × 3` witness exercising both integrated deflation branches of `algGRKSVDSeq`:
+on `A = !![0, 1, 0; 0, 2, 1; 0, 0, 3]`, `algGRKBidiag A = ⟨1, A, 1⟩`, sweep 1 executes the full
+bulge-chasing branch (`findDecoupleSplit A = none`) followed by `deflateZeroDiag` which annihilates
+the entire `0`-th row (`st₁.B 0 1 = 0`), decoupling the matrix (`IsBlockDecoupled st₁.B 1`,
+`∃ p, findDecoupleSplit st₁.B = some p ∧ IsBlockDecoupled st₁.B p`) so sweep 2 enters the
+recursive block-decoupling branch while preserving upper bidiagonality (through sweep 1) and exact
+orthogonal reconstruction `st₂.P * st₂.B * st₂.Q = A`. -/
+theorem algGRKSVDSeq_deflation_example :
+    let A : Matrix (Fin 3) (Fin 3) ℝ := !![0, 1, 0; 0, 2, 1; 0, 0, 3]
+    let st₁ := algGRKSVDSeq A 1
+    let st₂ := algGRKSVDSeq A 2
+    algGRKBidiag A = ⟨1, A, 1⟩ ∧
+      findDecoupleSplit A = none ∧
+      st₁.B.IsUpperBidiagonal ∧
+      (∀ j : Fin 3, st₁.B 0 j = 0) ∧
+      IsBlockDecoupled st₁.B 1 ∧
+      (∃ p, findDecoupleSplit st₁.B = some p ∧ IsBlockDecoupled st₁.B p) ∧
+      st₂.P ∈ Matrix.orthogonalGroup (Fin 3) ℝ ∧
+      st₂.Q ∈ Matrix.orthogonalGroup (Fin 3) ℝ ∧
+      st₂.P * st₂.B * st₂.Q = A := by
+  intro A st₁ st₂
+  have hA_bi : A.IsUpperBidiagonal := by
+    intro i j hij; fin_cases i <;> fin_cases j <;> simp_all [A]
+  have hgrk : algGRKBidiag A = ⟨1, A, 1⟩ := algGRKBidiag_eq_self_of_isUpperBidiagonal_nonneg hA_bi
+    (fun i j _ ↦ by fin_cases i <;> fin_cases j <;> norm_num [A])
+    (fun i j _ ↦ by fin_cases i <;> fin_cases j <;> norm_num [A])
+  have hsplit_none : findDecoupleSplit A = none :=
+    findDecoupleSplit_eq_none_of_superdiag_ne_zero le_rfl fun q hq ↦ by
+      rcases show q = 0 ∨ q = 1 by omega with rfl | rfl <;> norm_num [A]
+  set s₀ := algGRKShift A
+  have hr1 : firstShiftRatio A s₀ = 0 := by
+    rw [firstShiftRatio_of_dims (by decide : 2 ≤ 3) le_rfl]
+    simp [A]
+  have hR0 : bulgeChaseR A s₀ 0 = 1 := by
+    rw [bulgeChaseR_zero_def, dite_eq_left (by decide : 1 < 3), hr1]
+    exact givensHat_zero (by decide)
+  have hTD0 : bulgeChaseTildeD A s₀ 0 = A := by
+    rw [bulgeChaseTildeD_zero, hR0, Matrix.mul_one]
+  have hL0 : bulgeChaseL A s₀ 0 = 1 := by
+    rw [bulgeChaseL_def, bulgeLeftStep_def, dite_eq_left (by decide : 0 + 1 < 3 ∧ 0 < 3), hTD0]
+    have hA10 : A 1 0 = 0 := by simp [A]
+    rw [show -A ⟨0 + 1, _⟩ ⟨0, _⟩ / A ⟨0, _⟩ ⟨0, _⟩ = 0 by simp [hA10]]
+    exact givensHat_zero (by decide)
+  have hD0 : bulgeChaseD A s₀ 0 = A := by
+    rw [bulgeChaseD_def, hL0, hTD0, Matrix.one_mul]
+  have hR1 : bulgeChaseR A s₀ 1 = 1 := by
+    rw [bulgeChaseR_succ, hD0, bulgeRightStep_def, dite_eq_left (by decide : 0 < 3 ∧ 0 + 2 < 3)]
+    have hA02 : A 0 2 = 0 := by simp [A]
+    rw [show A ⟨0, _⟩ ⟨0 + 2, _⟩ / A ⟨0, _⟩ ⟨0 + 1, _⟩ = 0 by simp [hA02]]
+    exact givensHat_zero (by decide)
+  have hTD1 : bulgeChaseTildeD A s₀ 1 = A := by
+    rw [bulgeChaseTildeD_succ, hD0, hR1, Matrix.mul_one]
+  have hL1 : bulgeChaseL A s₀ 1 = 1 := by
+    rw [bulgeChaseL_def, bulgeLeftStep_def, dite_eq_left (by decide : 1 + 1 < 3 ∧ 1 < 3), hTD1]
+    have hA21 : A 2 1 = 0 := by simp [A]
+    rw [show -A ⟨1 + 1, _⟩ ⟨1, _⟩ / A ⟨1, _⟩ ⟨1, _⟩ = 0 by simp [hA21]]
+    exact givensHat_zero (by decide)
+  have hpiv_A : BulgeChaseValidPivots A s₀ := by
+    refine ⟨fun t ht hne ↦ ?_, fun t ht hne ↦ ?_⟩
+    · rcases show t = 0 ∨ t = 1 by omega with rfl | rfl
+      · rw [hTD0] at hne; exact absurd (by simp [A]) hne
+      · rw [hTD1] at hne; exact absurd (by simp [A]) hne
+    · rcases show t = 0 by omega with rfl
+      rw [hD0] at hne; exact absurd (by simp [A]) hne
+  have hblk_A : BulgeChaseBlockValidPivots A :=
+    bulgeChaseBlockValidPivots_of_findDecoupleSplit_none hsplit_none fun _ ↦ hpiv_A
+  have hst1_bi : st₁.B.IsUpperBidiagonal :=
+    algGRKSVDSeq_isUpperBidiagonal le_rfl A 1 fun j hj ↦ by
+      rcases show j = 0 by omega with rfl
+      rw [algGRKSVDSeq, grkDigitalSweeps_zero, hgrk]; exact hblk_A
+  have hsweep_B : (grkSweepStepDigital A).B = A := by
+    rw [grkSweepStepDigital_of_findDecoupleSplit_none hsplit_none]
+    dsimp only
+    rw [bulgeChaseSweep_of_two_le (by decide : 2 ≤ 3), show 3 - 2 = 1 by rfl,
+      bulgeChaseD_def, hL1, hTD1, Matrix.one_mul]
+  have hst1_eq : st₁ = deflateZeroDiag
+      ⟨(1 : Matrix (Fin 3) (Fin 3) ℝ) * (grkSweepStepDigital A).P,
+       (grkSweepStepDigital A).B,
+       (grkSweepStepDigital A).Q * (1 : Matrix (Fin 3) (Fin 3) ℝ)⟩ := by
+    change grkDigitalSweeps (algGRKBidiag A) 1 = _
+    rw [hgrk, grkDigitalSweeps, grkDigitalSweeps_zero]
+  have hst1_row0 : ∀ j : Fin 3, st₁.B 0 j = 0 := by
+    intro j
+    rw [hst1_eq]
+    exact deflateZeroDiag_row_zero_of_zero_zero (by decide) le_rfl
+      (by dsimp only; rw [hsweep_B]; exact hA_bi)
+      (by dsimp only; rw [hsweep_B]; simp [A]) j
+  have hdec1 : IsBlockDecoupled st₁.B 1 := by
+    rw [isBlockDecoupled_iff]
+    intro i j hij
+    rcases hij with ⟨hi, _⟩ | ⟨_, hj⟩
+    · have hi0 : i = 0 := Fin.ext (by omega)
+      rw [hi0]; exact hst1_row0 j
+    · have hj0 : j = 0 := Fin.ext (by omega)
+      rw [hj0]; exact hst1_bi i 0 ⟨by dsimp; omega, by dsimp; omega⟩
+  have hsplit1 : ∃ p, findDecoupleSplit st₁.B = some p ∧ IsBlockDecoupled st₁.B p :=
+    let ⟨p, hp, _, _, _, hdec⟩ :=
+      exists_findDecoupleSplit_of_isBlockDecoupled le_rfl (by decide) (by decide) hdec1
+    ⟨p, hp, hdec⟩
+  have hst2_orth := algGRKSVDSeq_orth_and_reconstruct A 2
+  exact ⟨hgrk, hsplit_none, hst1_bi, hst1_row0, hdec1, hsplit1,
+    hst2_orth.1, hst2_orth.2.1, hst2_orth.2.2.1⟩
 
 end Papers.arxiv_2602_18950

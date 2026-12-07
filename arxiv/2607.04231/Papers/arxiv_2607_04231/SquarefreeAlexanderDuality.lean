@@ -30,7 +30,9 @@ indicator multidegrees for graph cover and edge ideals, proved in Lean with stan
 
 - **Cone-point exactness**: `multidegKoszulStrand_homology_subsingleton_of_cone`,
   `multidegKoszulStrand_bot_homology_subsingleton`.
-- **Squarefree vanishing**:
+- **Squarefree vanishing and cover ideal properties**:
+  `isSquarefreeMonomialIdeal_coverIdeal`, `isMonomialIdeal_coverIdeal`,
+  `isHomogeneous_coverIdeal`,
   `multidegKoszulStrand_coverIdeal_homology_subsingleton_of_not_squarefree`,
   `multidegKoszulStrand_edgeIdeal_homology_subsingleton_of_not_squarefree`,
   `multidegKoszulStrand_coverIdeal_indicator_homology_subsingleton_of_not_isVertexCover`.
@@ -45,7 +47,7 @@ Supports Section 2.1 and Section 2.4 of
 None.
 -/
 
-@[expose] public section
+public section
 
 open scoped BigOperators DirectSum
 

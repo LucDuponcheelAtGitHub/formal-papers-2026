@@ -25,7 +25,7 @@ Defines the discrete-time Susceptible–Infected–Susceptible (SIS) network mod
 assumptions, edge-deletion operators, cumulative infection metrics, and linearized transition
 matrices from Section 2 of Hoang Phi Dung and Duong Khanh Ly, *"Minimizing
 cumulative infections in SIS epidemic models over networks via an edge deletion algorithm"*
-(`arXiv:2606.30142v1`):
+(`arXiv:2606.30142v2`):
 
 1. **Stochastic, mean-field, and deterministic SIS (D-SIS) recurrences (Section 2.1)**:
    - Susceptible-infected partition $S_i(t) = 1 - I_i(t)$ (`susceptibleState`), stochastic SIS

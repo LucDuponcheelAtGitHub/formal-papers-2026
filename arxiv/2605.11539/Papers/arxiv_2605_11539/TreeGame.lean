@@ -1,7 +1,7 @@
 module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Omer Angel, Gourab Ray, Yinon Spinka, "A
-   noisy min-max game on trees", arXiv:2605.11539, https://arxiv.org/abs/2605.11539. Original
+   noisy min-max game on trees", arXiv:2605.11539v1, https://arxiv.org/abs/2605.11539. Original
    paper copyright (c) 2026 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -14,12 +14,12 @@ public import Mathlib.Combinatorics.SimpleGraph.Acyclic
 public import Mathlib.Combinatorics.SimpleGraph.Connectivity.Connected
 public import Mathlib.Data.Finset.Powerset
 public import Mathlib.Data.Finset.Sort
-public import Mathlib.Data.List.Lex
 public import Mathlib.Probability.Distributions.Bernoulli
 public import Mathlib.Probability.IdentDistrib
 public import Mathlib.Probability.Independence.InfinitePi
 public import Mathlib.Probability.Independence.Process.Basic
 
+import Mathlib.Data.List.Lex
 import Mathlib.Data.Nat.Choose.Bounds
 import Mathlib.Tactic
 
@@ -27,22 +27,22 @@ import Mathlib.Tactic
 # The $d$-ary Tree, Parity Isoperimetry, and Rooted Animal Bounds
 
 This module formalizes the combinatorial tree foundations of the noisy min-max game on the
-infinite $d$-ary tree $\mathbb{T}_d$ studied by Angel, Ray, and Spinka (`arXiv:2605.11539`),
+infinite $d$-ary tree $\mathbb{T}_d$ studied by Angel, Ray, and Spinka (`arXiv:2605.11539v1`),
 under standard Lean axioms.
 
 ## Main declarations
 
-* `Papers.«arxiv-2605.11539».TreeVertex`, `treeRoot`, `vertexHeight`, `treeChild`, `treeChildren`,
+* `Papers.arxiv_2605_11539.TreeVertex`, `treeRoot`, `vertexHeight`, `treeChild`, `treeChildren`,
   `IsEvenVertex`, `IsOddVertex`, `treeLevel`, `treeBall`, `dAryTreeGraph`, `isTree_dAryTreeGraph`:
   the infinite $d$-ary tree $\mathbb{T}_d$ as a `SimpleGraph` and its tree structure.
-* `Papers.«arxiv-2605.11539».childBoundary`, `extVertexBoundary`, `compTopmost`,
+* `Papers.arxiv_2605_11539.childBoundary`, `extVertexBoundary`, `compTopmost`,
   `evenTopCompCount`, `oddTopCompCount`: child boundary $\partial^* A$, external vertex boundary
   $\partial A$, and component topmost-vertex parity counts $k_{\mathrm{e}}, k_{\mathrm{o}}$.
-* `Papers.«arxiv-2605.11539».card_childBoundary_even`, `card_childBoundary_odd`,
+* `Papers.arxiv_2605_11539.card_childBoundary_even`, `card_childBoundary_odd`,
   `card_extVertexBoundary_even_of_connected`, `card_extVertexBoundary_odd_of_connected`,
   `card_childBoundary_even_ge`, `card_childBoundary_odd_ge`: parity-isoperimetric identities and
   inequalities on $\mathbb{T}_d$.
-* `Papers.«arxiv-2605.11539».rootedConnectedFinsets`, `card_rootedConnectedFinsets_le`:
+* `Papers.arxiv_2605_11539.rootedConnectedFinsets`, `card_rootedConnectedFinsets_le`:
   rooted connected subsets of $\mathbb{T}_d$ of size $k$ and the $(e d)^k$ counting bound.
 
 ## Source correspondence

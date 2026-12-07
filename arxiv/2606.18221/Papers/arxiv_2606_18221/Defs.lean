@@ -19,7 +19,7 @@ public import PaperLib.NumericalAnalysis.NeuralNetwork.Defs
 Defines the shared carrier structures, coordinate/admissibility equivalences, and canonical
 `PaperLib` bridges used across `Papers.arxiv_2606_18221` for Hao Wang, Chi-Wang Shu, and Qi
 Tang, *LGNO: A Local--Global Neural Operator for Hyperbolic Conservation Laws*
-(`arXiv:2606.18221v1`):
+(`arXiv:2606.18221v2`):
 
 1. **Euler carriers (`Papers.arxiv_2606_18221.Euler`)**: `idealGasGamma` ($\gamma = 7/5$),
    `EulerPrim1D/2D`, `EulerCons1D/2D`, `primConsEquiv1D/2D`, `flux1D`, `fluxF2D`, `fluxG2D`, and

@@ -11,13 +11,13 @@ module
 -/
 
 public import PaperLib.Statistics.HighDimensional.CenteredSampleCovariance
-public import Papers.arxiv_2605_09471.MEstimation
 public import Papers.arxiv_2605_09471.OracleRate
 
 import PaperLib.InformationTheory.KullbackLeibler.BinaryJeffreys
 import PaperLib.InformationTheory.KullbackLeibler.MultivariateGaussian
 import PaperLib.Probability.GaussianTail.MillsRatio
 import PaperLib.Statistics.HighDimensional.MetricAssouad
+import Papers.arxiv_2605_09471.MEstimation
 import TauCeti.Analysis.Matrix.Eigenvalues.OperatorNorm
 import TauCeti.Probability.Distributions.Gaussian.Affine
 import TauCeti.Probability.Distributions.Gaussian.Transforms
@@ -41,11 +41,11 @@ Formalizes two complementary pieces of the parametric multi-source transfer lear
    - M-estimation: empirical Hessian `mEstimationEmpHessian`, empirical score covariance
      `mEstimationEmpScoreCov`, sandwich covariance `mEstimationSandwichMatrix`, and multi-domain
      sandwich scale proxy `mEstimationTauSqProxy`.
-2. **Isotropic Gaussian raw-sample minimax rate (`\label{remark:oracle-rate-comparison}`, part 3)**:
+2. **Isotropic Gaussian raw-sample minimax rate (Remark 4, part 3)**:
    - Raw i.i.d. isotropic Gaussian multi-source law `isotropicGaussianRawLaw` and raw-sample
      minimax risk `isotropicGaussianRawMinimaxRisk` over `uniformBiasBall d m h (A : Set (Fin m))`.
    - Matching upper and lower bounds proving two-sided equivalence up to universal constants with
-     `\eqref{eq:oracle-rate-same-bias}` and `oracleRate` (recovering the isotropic specialization
+     Eq. (2.4) and `oracleRate` (recovering the isotropic specialization
      of Blanchard et al., 2024).
 
 ## Main declarations
@@ -77,12 +77,12 @@ Formalizes two complementary pieces of the parametric multi-source transfer lear
 ## Source correspondence
 
 - `JMLR-supp/supp-sec-4.tex`:
-  - `\label{supp:tau-proxy}`: `normalMeanSampleCov`, `normalMeanTauSqProxy`,
+  - Appendix C.1: `normalMeanSampleCov`, `normalMeanTauSqProxy`,
     `linearRegressionGramMatrix`, `linearRegressionResidualVar`, `linearRegressionTauSq`,
     `linearRegressionTauSqProxy`, `mEstimationEmpHessian`, `mEstimationEmpScoreCov`,
     `mEstimationSandwichMatrix`, `mEstimationTauSqProxy`.
 - `JMLR-sections/setup_v3.tex`:
-  - `\label{remark:oracle-rate-comparison}` (part 3) and `\label{eq:oracle-rate-same-bias}`:
+  - Remark 4 (part 3) and Eq. (2.4):
     `isotropicGaussianRawLaw`, `isotropicGaussianRawMinimaxRisk`,
     `isotropicGaussianRawMinimaxRisk_le_upper`, `isotropicGaussianRawMinimaxRisk_ge_lower`,
     `isotropicGaussianRawMinimaxRisk_two_sided`,
@@ -409,7 +409,7 @@ theorem linearRegressionGramMatrix_apply_eq {n d : ℕ} (X : Matrix (Fin n) (Fin
     linearRegressionGramMatrix X = (n : ℝ)⁻¹ • (Xᵀ * X) := by rfl
 
 /-- Row-outer-product representation $\widehat{\Sigma} = n^{-1} \sum_{i=0}^{n-1} X_i X_i^\top$
-matching the display in `\label{supp:tau-proxy}`. -/
+matching the display in Appendix C.1. -/
 theorem linearRegressionGramMatrix_eq_sum_vecMulVec {n d : ℕ} (X : Matrix (Fin n) (Fin d) ℝ) :
     linearRegressionGramMatrix X = (n : ℝ)⁻¹ • ∑ i : Fin n, Matrix.vecMulVec (X i) (X i) := by
   ext r s
@@ -568,8 +568,8 @@ private lemma gaussianReal_tail_half_le {m v c : ℝ} (hv : 0 ≤ v) (hvc : v �
     have hrew : t ^ 2 / v / 2 = t ^ 2 / (2 * v) := by field_simp [hv_pos.ne']
     linarith
 
-/-- **Bridge from `linearRegressionTauSq` to `transferClass`** (`\label{supp:tau-proxy}` and
-`\label{example:linear-regression}`): when `1 ≤ d`, each scaled Gram matrix is positive definite,
+/-- **Bridge from `linearRegressionTauSq` to `transferClass`** (Appendix C.1 and
+Example 2): when `1 ≤ d`, each scaled Gram matrix is positive definite,
 and `0 < σ 0`, the joint OLS distribution with scale `τ = √(linearRegressionTauSq hd X σ)` belongs
 to `transferClass d m h n τ (1 / 2)` (and hence to `transferClass d m h n τ Cτ` for all
 `1 / 2 ≤ Cτ`). -/
@@ -813,7 +813,7 @@ section BlanchardComparison
 
 /-- Product distribution of raw i.i.d. isotropic Gaussian observations
 $Z_{k,i} \sim \mathcal{N}(\theta_k, \tau^2 I_d)$ ($k = 0, \dots, m$, $i = 0, \dots, n_k - 1$)
-(`\label{remark:oracle-rate-comparison}`, part 3). -/
+(Remark 4, part 3). -/
 def isotropicGaussianRawLaw {d m : ℕ} (n : Fin (m + 1) → ℕ) (τ : ℝ)
     (θ : Fin (m + 1) → EuclideanSpace ℝ (Fin d)) :
     Measure ((k : Fin (m + 1)) → Fin (n k) → EuclideanSpace ℝ (Fin d)) :=
@@ -847,7 +847,7 @@ theorem isotropicGaussianRawSqRisk_def {d m : ℕ} (n : Fin (m + 1) → ℕ) (τ
       ∫⁻ Z, ENNReal.ofReal (‖est Z - θ 0‖ ^ 2) ∂(isotropicGaussianRawLaw n τ θ) := by rfl
 
 /-- Raw-sample minimax squared-error risk over all measurable raw-data estimators and all parameter
-tuples $\theta \in \Theta_0(h, A, \|\cdot\|_2)$ (`\label{remark:oracle-rate-comparison}`, part 3).
+tuples $\theta \in \Theta_0(h, A, \|\cdot\|_2)$ (Remark 4, part 3).
 -/
 def isotropicGaussianRawMinimaxRisk (d m : ℕ) (h : ℝ) (A : Finset (Fin m))
     (n : Fin (m + 1) → ℕ) (τ : ℝ) : ℝ≥0∞ :=
@@ -980,7 +980,7 @@ private lemma isotropicGaussianRawSqRisk_subset_le {d m : ℕ} {n : Fin (m + 1) 
     pow_le_pow_left₀ hsup_nn hsup_le 2
   linarith
 
-/-- **Isotropic Gaussian raw-sample minimax upper bound** (`\label{remark:oracle-rate-comparison}`,
+/-- **Isotropic Gaussian raw-sample minimax upper bound** (Remark 4,
 part 3): choosing between the target-only sample mean and the `{0} ∪ A` pooled sample mean achieves
 `isotropicGaussianRawMinimaxRisk d m h A n τ ≤ ENNReal.ofReal (2 * (d * τ ^ 2 / (n 0 + ∑ k ∈ A,
 n k.succ) + min (d * τ ^ 2 / n 0) (h ^ 2)))`. -/
@@ -1143,7 +1143,7 @@ private lemma rawAssouad_subset_lower {d m : ℕ} (hd : 1 ≤ d) {h : ℝ} {A : 
       (fun θ : uniformBiasBall d m h (A : Set (Fin m)) ↦ isotropicGaussianRawSqRisk n τ est θ.1)
       ⟨θFn u, hball u⟩
 
-/-- **Isotropic Gaussian raw-sample minimax lower bound** (`\label{remark:oracle-rate-comparison}`,
+/-- **Isotropic Gaussian raw-sample minimax lower bound** (Remark 4,
 part 3): Assouad hypercube constructions on `{0} ∪ A` (zero source bias) and on `{0}` (fixing
 sources at `0`) establish
 `ENNReal.ofReal ((1 / 32) * (d * τ ^ 2 / (n 0 + ∑ k ∈ A, n k.succ) + min (d * τ ^ 2 / n 0)
@@ -1237,8 +1237,8 @@ theorem isotropicGaussianRawMinimaxRisk_ge_lower {d m : ℕ} (hd : 1 ≤ d) {h :
       linarith)).trans hlow₁
 
 /-- **Two-sided isotropic Gaussian raw-sample minimax rate**
-(`\label{remark:oracle-rate-comparison}`, part 3): `isotropicGaussianRawMinimaxRisk d m h A n τ`
-matches `\eqref{eq:oracle-rate-same-bias}` within universal constants `1 / 32` and `2`. -/
+(Remark 4, part 3): `isotropicGaussianRawMinimaxRisk d m h A n τ`
+matches Eq. (2.4) within universal constants `1 / 32` and `2`. -/
 theorem isotropicGaussianRawMinimaxRisk_two_sided {d m : ℕ} (hd : 1 ≤ d) {h : ℝ} (hh : 0 ≤ h)
     (A : Finset (Fin m)) {n : Fin (m + 1) → ℕ} (hn : ∀ k, 1 ≤ n k) {τ : ℝ} (hτ : 0 < τ) :
     ENNReal.ofReal ((1 / 32 : ℝ) *
@@ -1252,7 +1252,7 @@ theorem isotropicGaussianRawMinimaxRisk_two_sided {d m : ℕ} (hd : 1 ≤ d) {h 
     isotropicGaussianRawMinimaxRisk_le_upper hh A hn hτ⟩
 
 /-- **Equivalence with `oracleRate` on the uniform-bias embedding**
-(`\label{remark:oracle-rate-comparison}`, parts 2 and 3): when `d * τ ^ 2 / n 0 ≤ 1`,
+(Remark 4, parts 2 and 3): when `d * τ ^ 2 / n 0 ≤ 1`,
 `isotropicGaussianRawMinimaxRisk d m h A n τ` matches
 `oracleRate d m (fun k ↦ if k ∈ A then h else 1) n τ` up to universal constants `1 / 32` and `4`.
 -/

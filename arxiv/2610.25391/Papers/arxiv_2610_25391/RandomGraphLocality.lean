@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Zhidan Li, Kuan Yang, "Rapid Mixing for
    Sampling Colorings of Random Graphs up to Tree Uniqueness Threshold", arXiv:2610.25391,
-   https://arxiv.org/abs/2610.25391v1. Original paper copyright (c) 2026 the author(s), licensed
+   https://arxiv.org/abs/2610.25391v2. Original paper copyright (c) 2026 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
    statements and proofs translated and formalized in Lean 4; no endorsement by the original
@@ -28,7 +28,7 @@ import Mathlib.Data.Sym.Card
 # Locality and Joint Degree Bounds for Sparse Binomial Random Graphs
 
 Formalizes the random-graph locality and conditional degree-tail estimates for `G(Fin n, d / n)`
-from `arXiv:2610.25391v1` (`section/random-graph-property.tex` and `section/rapid-mixing.tex`).
+from `arXiv:2610.25391v2` (`section/random-graph-property.tex` and `section/rapid-mixing.tex`).
 
 ## Main declarations
 
@@ -184,7 +184,7 @@ private lemma eventTwoSurplus_subset_biUnion (n m : ℕ) :
   simpa only [Set.mem_iUnion, Finset.mem_Icc, Finset.mem_powersetCard, Finset.subset_univ,
     true_and, Set.mem_ofPred_eq] using ⟨S.card, ⟨hS1, hSm⟩, S, rfl, H₀, hH₀_mem, hH₀_le⟩
 
-/-- **Two-surplus subgraph probability** (`arXiv:2610.25391v1`,
+/-- **Two-surplus subgraph probability** (`arXiv:2610.25391v2`,
 Lemma `lem:two-surplus-tree-probability`). -/
 theorem two_surplus_tree_probability {n m : ℕ} {d : ℝ} (hd : 1 < d) (hn : 1 ≤ n) (hdn : d ≤ n) :
     (G(Fin n, erEdgeProb d n)).real (EventTwoSurplus n m) ≤
@@ -293,7 +293,7 @@ private lemma card_four_union_erase_le {V : Type*} [DecidableEq V] (v₀ : V)
   have := Finset.card_union_le (a.erase v₀ ∪ b.erase v₀) (c.erase v₀)
   have := Finset.card_union_le (a.erase v₀) (b.erase v₀); have := Finset.card_le_card hsub; omega
 
-/-- **Deterministic locality certificate** (`arXiv:2610.25391v1`, Proof of Lemma
+/-- **Deterministic locality certificate** (`arXiv:2610.25391v2`, Proof of Lemma
 `lem:locally-tree-or-unicyclic`):
 `(EventLocalTreeOrUnicyclic n ℓ)ᶜ ⊆ EventTwoSurplus n (4 * ℓ + 1)`. -/
 theorem compl_eventLocalTreeOrUnicyclic_subset (n ℓ : ℕ) :
@@ -372,7 +372,7 @@ theorem compl_eventLocalTreeOrUnicyclic_subset (n ℓ : ℕ) :
   · simpa using ((hTSconn.mono hTSle) (gIso x) (gIso y)).map gIso.symm.toHom
   · rw [iso_ncard_edgeSet gIso, hScard]; exact hGBSedges
 
-/-- **Quantitative local tree-or-unicyclic probability bound** (`arXiv:2610.25391v1`, Proof of
+/-- **Quantitative local tree-or-unicyclic probability bound** (`arXiv:2610.25391v2`, Proof of
 Lemma `lem:locally-tree-or-unicyclic`). -/
 theorem prob_compl_eventLocalTreeOrUnicyclic_le {n : ℕ} {d : ℝ}
     (hd : 1 < d) (hn : 1 ≤ n) (hdn : d ≤ n) :
@@ -414,7 +414,7 @@ theorem prob_compl_eventLocalTreeOrUnicyclic_le {n : ℕ} {d : ℝ}
   rw [← hnrpow]; have hden : Real.exp 1 * d - 1 ≠ 0 := (sub_pos.mpr hed1).ne'
   field_simp [hn0.ne', hden]
 
-/-- **Asymptotic local tree-or-unicyclic property** (`arXiv:2610.25391v1`, Lemma
+/-- **Asymptotic local tree-or-unicyclic property** (`arXiv:2610.25391v2`, Lemma
 `lem:locally-tree-or-unicyclic`): for `d > 1`, `EventLocalTreeOrUnicyclic n (5 * erL d n)` holds
 with probability tending to `1` as `n → ∞`. -/
 theorem locally_tree_or_unicyclic_tendsto {d : ℝ} (hd : 1 < d) :
@@ -510,7 +510,7 @@ private lemma measureReal_eq_sum_singleton_filter {α : Type*} [Fintype α] [Mea
   exact measureReal_biUnion_finset (fun _ _ _ _ h ↦ Set.disjoint_singleton.mpr h)
     (fun _ _ ↦ measurableSet_singleton _)
 
-/-- **Edge-product MGF bound** (`arXiv:2610.25391v1`, Lemma `lem:joint-degree-bound` and
+/-- **Edge-product MGF bound** (`arXiv:2610.25391v2`, Lemma `lem:joint-degree-bound` and
 `section/rapid-mixing.tex`). -/
 theorem binomialRandom_cond_mgf_edgeWeight_le {n : ℕ} {d s : ℝ} (hd : 0 ≤ d) (hdn : d ≤ n)
     (hs : 0 ≤ s) (J : SimpleGraph (Fin n)) [DecidableRel J.Adj] (W : Finset (Fin n)) :
@@ -639,7 +639,7 @@ private lemma prob_sum_degree_ge_le {n : ℕ} {d s C : ℝ} (hd : 0 ≤ d) (hdn 
     (binomialRandom_cond_mgf_edgeWeight_le hd hdn hs J W) (Real.exp_nonneg _))).trans_eq ?_
   rw [← mul_assoc, mul_comm (Real.exp (-s * C)), mul_assoc, ← Real.exp_add]; ring_nf
 
-/-- **Joint high-degree bound** (`arXiv:2610.25391v1`, Lemma `lem:joint-degree-bound`). -/
+/-- **Joint high-degree bound** (`arXiv:2610.25391v2`, Lemma `lem:joint-degree-bound`). -/
 theorem joint_degree_bound {n : ℕ} {d D z : ℝ} (hd : 0 < d) (hdn : d ≤ n) (hz : 0 < z)
     (J : SimpleGraph (Fin n)) [DecidableRel J.Adj] (S : Finset (Fin n)) :
     (G(Fin n, erEdgeProb d n)).real
@@ -660,7 +660,7 @@ private lemma cond_prob_eq_div {n : ℕ} (p : unitInterval) (J : SimpleGraph (Fi
     ENNReal.toReal_mul, ENNReal.toReal_inv, Set.inter_comm, ← measureReal_def, ← measureReal_def,
     binomialRandom_real_le p (Set.toFinite _), ← card_edgeFinset_eq_ncard J, div_eq_inv_mul]
 
-/-- **Conditional joint high-degree bound** (`arXiv:2610.25391v1`,
+/-- **Conditional joint high-degree bound** (`arXiv:2610.25391v2`,
 Lemma `lem:joint-degree-bound`). -/
 theorem cond_joint_degree_bound {n : ℕ} {d D z : ℝ} (hd : 0 < d) (hdn : d ≤ n) (hz : 0 < z)
     (J : SimpleGraph (Fin n)) [DecidableRel J.Adj] (S : Finset (Fin n)) :
@@ -686,7 +686,7 @@ theorem cond_joint_highDegVerts_bound {n D : ℕ} {d z : ℝ} (hd : 0 < d) (hdn 
     fun G hG v hv ↦ by exact_mod_cast mem_highDegVerts.mp (hG hv)
   exact (measureReal_mono hsub (measure_ne_top _ _)).trans (cond_joint_degree_bound hd hdn hz J S)
 
-/-- **Conditional MGF of vertex-degree sum** (`arXiv:2610.25391v1`, `section/rapid-mixing.tex`). -/
+/-- **Conditional MGF of vertex-degree sum** (`arXiv:2610.25391v2`, `section/rapid-mixing.tex`). -/
 theorem mgf_sum_degree_cond_le {n : ℕ} {d s : ℝ} (hd : 0 < d) (hdn : d ≤ n) (hs : 0 ≤ s)
     (J : SimpleGraph (Fin n)) [DecidableRel J.Adj] (W : Finset (Fin n)) :
     ∫ G, Real.exp (s * ∑ v ∈ W, ((G.neighborSet v).ncard : ℝ))
@@ -717,7 +717,7 @@ theorem mgf_sum_degree_cond_le {n : ℕ} {d s : ℝ} (hd : 0 < d) (hdn : d ≤ n
     inv_mul_le_iff₀ (pow_pos hp J.edgeFinset.card)]
   exact binomialRandom_cond_mgf_edgeWeight_le hd.le hdn hs J W
 
-/-- **Subgraph degree-sum tail bound** (`arXiv:2610.25391v1`, `section/rapid-mixing.tex`). -/
+/-- **Subgraph degree-sum tail bound** (`arXiv:2610.25391v2`, `section/rapid-mixing.tex`). -/
 theorem prob_sum_degree_gt_le {n : ℕ} {d s M : ℝ} (hd : 0 < d) (hdn : d ≤ n) (hs : 0 ≤ s)
     (J : SimpleGraph (Fin n)) [DecidableRel J.Adj] (W : Finset (Fin n)) :
     (G(Fin n, erEdgeProb d n)).real
@@ -734,7 +734,7 @@ theorem prob_sum_degree_gt_le {n : ℕ} {d s M : ℝ} (hd : 0 < d) (hdn : d ≤ 
       Real.exp (Real.log n * (-s * M)) * Real.exp (2 * s * J.edgeFinset.card +
         (W.card * d / 2) * (Real.exp (2 * s) - 1)) by rw [← Real.exp_add]; congr 1; ring]; ring
 
-/-- **Tree degree-sum tail bound** (`arXiv:2610.25391v1`, `section/rapid-mixing.tex`). -/
+/-- **Tree degree-sum tail bound** (`arXiv:2610.25391v2`, `section/rapid-mixing.tex`). -/
 theorem prob_tree_sum_degree_gt_le {n : ℕ} {d s M : ℝ} (hd : 0 < d) (hdn : d ≤ n) (hs : 0 ≤ s)
     (W : Finset (Fin n)) (F : SimpleGraph (W : Set (Fin n))) (hF : F.IsTree) :
     (G(Fin n, erEdgeProb d n)).real

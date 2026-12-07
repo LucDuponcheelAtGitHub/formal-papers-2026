@@ -1,5 +1,7 @@
 # Private Embedding Lookup with Encrypted Compact Queries under Fully Homomorphic Encryption
 
+> This formalization is of v3 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of Jung Hee Cheon, Daehyun Jang, Jaehee Kang, and Hanee Rhee,
 *Private Embedding Lookup with Encrypted Compact Queries under Fully Homomorphic Encryption*
 (`arXiv:2606.03191`), proved unconditionally under standard Lean axioms
@@ -10,7 +12,7 @@ Lean 4 formalization of Jung Hee Cheon, Daehyun Jang, Jaehee Kang, and Hanee Rhe
 - **Title**: *Private Embedding Lookup with Encrypted Compact Queries under Fully Homomorphic Encryption*
 - **Author(s)**: Jung Hee Cheon, Daehyun Jang, Jaehee Kang, Hanee Rhee
 - **Copyright**: Copyright © 2026 Jung Hee Cheon, Daehyun Jang, Jaehee Kang, Hanee Rhee (`\copyrightyear{2027}`)
-- **Source**: https://arxiv.org/abs/2606.03191 (`arXiv:2606.03191v1`)
+- **Source**: https://arxiv.org/abs/2606.03191 (`arXiv:2606.03191v3`)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` are an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.

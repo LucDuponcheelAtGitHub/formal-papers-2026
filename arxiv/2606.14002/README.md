@@ -1,5 +1,7 @@
 # The Structure of Optimal Dual Frames for Probabilistic Erasures under Hilbert--Schmidt Norm
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of Shankhadeep Mondal, R. N. Mohapatra, and Jen-Chih Yao, *"The structure of optimal dual frames for probabilistic erasures under Hilbert--Schmidt norm"* (`arXiv:2606.14002v1`), verified under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`) and zero `sorry`s.
 
 ## Formalization Notes

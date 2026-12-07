@@ -1,16 +1,18 @@
 # An Information Theoretic Proof of the Radon–Nikodym Theorem
 
-Formalization in Lean 4 (`v4.36.0`) of Peter Harremoës, *An Information Theoretic Proof of the Radon-Nikodym Theorem* (`arXiv:2601.09308v1`), verified under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`) and zero `sorry`s.
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
+Formalization in Lean 4 (`v4.36.0`) of Peter Harremoës, *An Information Theoretic Proof of the Radon-Nikodym Theorem* (`arXiv:2601.09308v2`), verified under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`) and zero `sorry`s.
 
 All paper-specific definitions, lemmas, theorems, and local instances are encapsulated inside `namespace Papers.arxiv_2601_09308` and exported through [`Papers/arxiv_2601_09308.lean`](Papers/arxiv_2601_09308/).
 
 ## Formalization Notes
 
-Source: Peter Harremoës, *An Information Theoretic Proof of the Radon-Nikodym Theorem*, `arXiv:2601.09308v1` (`RadonArXiv.tex`).
+Source: Peter Harremoës, *An Information Theoretic Proof of the Radon-Nikodym Theorem*, `arXiv:2601.09308v2` (`RadonArXiv.tex`).
 
 ### 1. Reversed Event Inequality in Doob's Minimal Inequality (Section IV-A, Lemma 15)
 
-- **Source location**: `RadonArXiv.tex` line 612 (`arXiv:2601.09308v1`, Section IV-A, Lemma 15).
+- **Source location**: `RadonArXiv.tex` line 612 (`arXiv:2601.09308v2`, Section IV-A, Lemma 15).
 - **Note**: For a non-negative martingale $(X_1, F_1), \dots, (X_n, F_n)$ with respect to a probability measure $Q$ and $X^{\min} = \min_{j=1,\dots,n} X_j$, the second display in Lemma 15 is printed as
   $$\lambda \cdot Q(X^{\min} \ge \lambda) \ge E\bigl(X_n \cdot 1_{X^{\min} \ge \lambda}\bigr),$$
   using the upper-tail event $\{X^{\min} \ge \lambda\}$ rather than the lower-tail event $\{X^{\min} \le \lambda\}$. For any non-constant non-negative martingale, the upper-tail direction can fail strictly, whereas Doob's minimal inequality holds on $\{X^{\min} \le \lambda\}$:
@@ -21,33 +23,33 @@ Source: Peter Harremoës, *An Information Theoretic Proof of the Radon-Nikodym T
 
 ### 2. Finiteness Hypothesis for Maximal-Chain Divergence Invariance (Section III, Propositions 7 and 9)
 
-- **Source location**: `RadonArXiv.tex` lines 389–394 and 409–447 (`arXiv:2601.09308v1`, Section III, Proposition 7 and Proposition 9).
+- **Source location**: `RadonArXiv.tex` lines 389–394 and 409–447 (`arXiv:2601.09308v2`, Section III, Proposition 7 and Proposition 9).
 - **Note**: Valuations are introduced in Section II-C (`RadonArXiv.tex` line 234) as functions $\mu : L \to [0, \infty]$, and Propositions 7 and 9 assert that $D(\mu \Vert \nu)$ agrees along all maximal chains of a finite lattice without assuming $\mu(\top) < \infty$ and $\nu(\top) < \infty$. When $\mu$ and $\nu$ attain $\infty$, extended-real subtraction $\infty - \infty = 0$ causes chain increments along a chain reaching $\infty$ early to vanish.
 - **Lean counterexample**: `Papers.arxiv_2601_09308.exists_boolProd_chainKLDiv_ne_of_top` in [`LatticeDivergence.lean`](Papers/arxiv_2601_09308/LatticeDivergence.lean) constructs $[0, \infty]$-valued valuations $\mu, \nu$ on $\mathrm{Bool} \times \mathrm{Bool}$ with $\mu(0,0) = \nu(0,0) = 0$, $\mu(1,0) = \nu(1,0) = \mu(1,1) = \nu(1,1) = \infty$, $\mu(0,1) = 1$, and $\nu(0,1) = 2$: the maximal chain $(0,0) \lessdot (1,0) \lessdot (1,1)$ has chain divergence $0$, whereas $(0,0) \lessdot (0,1) \lessdot (1,1)$ has chain divergence $1 - \ln 2 > 0$.
 - **Amended formalization**: `Papers.arxiv_2601_09308.finDistribLatticeKLDiv_eq_chain` and `Papers.arxiv_2601_09308.finLattice_chainKLDiv_invariant` in [`LatticeDivergence.lean`](Papers/arxiv_2601_09308/LatticeDivergence.lean) include the explicit finiteness hypotheses $\mu(\top) \ne \top$ and $\nu(\top) \ne \top$.
 
 ### 3. General-Measure Divergence Carrier, Corollary 8, and Trimmed-Density $\sigma$-Finiteness
 
-- **Source location**: `RadonArXiv.tex` lines 405–407 (`arXiv:2601.09308v1`, Section III, Corollary 8) and Sections III–IV.
+- **Source location**: `RadonArXiv.tex` lines 405–407 (`arXiv:2601.09308v2`, Section III, Corollary 8) and Sections III–IV.
 - **Note**: Mathlib's `InformationTheory.klDiv μ ν` is finite-measure oriented (on infinite measures `ν.real Set.univ = 0` and `(μ.rnDeriv ν).toReal = 0` on `⊤`-atoms), whereas the paper's general divergence is `measureLatticeKLDiv μ ν`. For an abstract finite distributive lattice $L$ with extended valuations $\mu, \nu : L \to [0, \infty]$, `exists_measure_extension_finDistribLatticeKLDiv_eq_measureLatticeKLDiv` in [`MeasureLatticeKLDiv.lean`](Papers/arxiv_2601_09308/MeasureLatticeKLDiv.lean) proves equality with `measureLatticeKLDiv` unconditionally; when $\mu, \nu$ are finite-valued (`∀ x, μ x ≠ ⊤` and `∀ x, ν x ≠ ⊤`), `exists_measure_extension_finDistribLatticeKLDiv_eq_klDiv` in [`LatticeDivergence.lean`](Papers/arxiv_2601_09308/LatticeDivergence.lean) proves equality with Mathlib's `InformationTheory.klDiv` (and `exists_boolProd_finDistribLatticeKLDiv_ne_klDiv_of_top` in [`MeasureLatticeKLDiv.lean`](Papers/arxiv_2601_09308/MeasureLatticeKLDiv.lean) shows `klDiv` can diverge from `finDistribLatticeKLDiv` when valuations attain $\infty$). Similarly, Corollary 11, Proposition 12, Lemma 14, Theorem 19, and Corollary 20 are formalized using `measureLatticeKLDiv`, while trimmed-density versions (`tendsto_infoProjMeasure_apply`, `klDiv_trim_finsetMeasureSup_le`, `klDiv_trim_finsetMeasureInf_le`, `ae_tendsto_trimDensity_of_tendsto_klDiv`) assume `@SigmaFinite Ω (F m) (ν.trim (hF m))` (or `F 0`) and finite-sublattice formulations (`tendsto_sublatticeInfoProj_apply`, `ae_tendsto_sublatticeDensity_of_tendsto_klDiv`, `exists_radonNikodym_of_measureLatticeKLDiv_ne_top`) hold without finiteness or $\sigma$-finiteness assumptions.
 
 ### 4. Finite-Valuation and Finite-Lattice Scope for Co-Closed Modularity (Section II-C, Proposition 1)
 
-- **Source location**: `RadonArXiv.tex` lines 234–239 (`arXiv:2601.09308v1`, Section II-C, Proposition 1).
+- **Source location**: `RadonArXiv.tex` lines 234–239 (`arXiv:2601.09308v2`, Section II-C, Proposition 1).
 - **Note**: Section II-C introduces valuations $\mu : L \to [0, \infty]$ without repeating the finite-lattice (`line 220`) or finite-value assumption in Proposition 1. When $\mu$ attains $\infty$, co-closed elements (`IsCoClosed`) need not form a lattice.
 - **Lean counterexample**: `Papers.arxiv_2601_09308.exists_boolProd_coClosed_not_lattice_of_top` in [`LatticeValuations.lean`](Papers/arxiv_2601_09308/LatticeValuations.lean) constructs the extended valuation $\mu$ on $\mathrm{Bool} \times \mathrm{Bool}$ with $\mu(\bot) = 0$ and $\mu(x) = \infty$ otherwise: both $(\mathrm{true}, \mathrm{false})$ and $(\mathrm{false}, \mathrm{true})$ are co-closed whereas $(\mathrm{true}, \mathrm{true})$ is not, so no co-closed element lies above both atoms.
 - **Amended formalization**: `Papers.arxiv_2601_09308.instModularLatticeCoClosedElements` (`ℝ`-valued `IsLatticeValuation` on finite $L$) and `Papers.arxiv_2601_09308.instModularLatticeCoClosedElements_ennreal` (`[0, \infty]`-valued valuations with `∀ x, μ x ≠ ⊤` on finite $L$) in [`LatticeValuations.lean`](Papers/arxiv_2601_09308/LatticeValuations.lean).
 
 ### 5. Finite Object Set Requirement in Concept Lattice Distributivity (Section II-C, Proposition 2)
 
-- **Source location**: `RadonArXiv.tex` lines 274–278 (`arXiv:2601.09308v1`, Section II-C, Proposition 2).
+- **Source location**: `RadonArXiv.tex` lines 274–278 (`arXiv:2601.09308v2`, Section II-C, Proposition 2).
 - **Note**: Proposition 2 states that if object-extent cardinality is a valuation on a concept lattice $\mathrm{Concept}\,G\,M\,r$, then the lattice is distributive, without assuming $G$ is finite. For infinite $G$, the finite-cardinal subtraction in the proof does not apply: $[0, \infty]$-valued extent cardinality (`Set.encard`) can satisfy monotonicity and modularity $\mu(X_1) + \mu(X_2) = \mu(X_1 \sqcap X_2) + \mu(X_1 \sqcup X_2)$ while $\mathrm{Concept}\,G\,M\,r$ is non-distributive.
 - **Lean counterexample**: `Papers.arxiv_2601_09308.exists_infinite_concept_encard_valuation_not_distrib` in [`LatticeValuations.lean`](Papers/arxiv_2601_09308/LatticeValuations.lean) exhibits $G = \mathbb{N} \times \mathrm{Fin}\,3$, $M = \mathrm{Fin}\,3$, and $r((n, i), j) \iff i = j$: both `Set.encard` ($[0, \infty]$-valued) and `conceptCard` satisfy the valuation identity on $\mathrm{Concept}\,G\,M\,r \cong M_3$, yet distributivity fails strictly.
 - **Amended formalization**: `Papers.arxiv_2601_09308.concept_sup_extent_eq_union_of_card_valuation` and `Papers.arxiv_2601_09308.distribLattice_concept_of_card_valuation` in [`LatticeValuations.lean`](Papers/arxiv_2601_09308/LatticeValuations.lean) assume `[Finite G]`.
 
 ### 6. Metric-Space Regularity in Continuous Valuation Extensions (Section II-C, Example 6)
 
-- **Source location**: `RadonArXiv.tex` lines 347–350 (`arXiv:2601.09308v1`, Section II-C, Example 6).
+- **Source location**: `RadonArXiv.tex` lines 347–350 (`arXiv:2601.09308v2`, Section II-C, Example 6).
 - **Note**: On a general (not necessarily locally compact or complete) metric space, a locally finite continuous valuation extends uniquely to a $\tau$-smooth Borel measure that is weakly regular (`MeasureTheory.Measure.WeaklyRegular`: outer regular by open sets and inner regular on finite-measure Borel sets by closed sets, `existsUnique_weaklyRegular_tauSmooth_measure_of_isLocallyFinite_metric` in [`ContinuousValuations.lean`](Papers/arxiv_2601_09308/ContinuousValuations.lean)), strengthening to compact-inner `MeasureTheory.Measure.Regular` when `[LocallyCompactSpace X]` holds (`existsUnique_regular_tauSmooth_measure_of_isLocallyFinite_metric_locallyCompact`).
 
 ## Source & Attribution
@@ -55,14 +57,14 @@ Source: Peter Harremoës, *An Information Theoretic Proof of the Radon-Nikodym T
 - **Title**: *An Information Theoretic Proof of the Radon-Nikodym Theorem*
 - **Author(s)**: Peter Harremoës
 - **Copyright**: Copyright © 2026 Peter Harremoës (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2601.09308 (`arXiv:2601.09308v1`); arXiv cs.IT (2026)
+- **Source**: https://arxiv.org/abs/2601.09308 (`arXiv:2601.09308v2`); arXiv cs.IT (2026)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` are an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
 
 ## Scope & Overview
 
-This formalization covers all mathematical definitions, propositions, lemmas, theorems, examples, and corollaries in Sections II–IV of `arXiv:2601.09308v1` (`RadonArXiv.tex`, lines 105–852):
+This formalization covers all mathematical definitions, propositions, lemmas, theorems, examples, and corollaries in Sections II–IV of `arXiv:2601.09308v2` (`RadonArXiv.tex`, lines 105–852):
 
 1. **Lattices, Concept Lattices, Valuations, and Continuous Borel Extensions (Section II)**:
    - Shannon submodular entropy functions and functional dependency closure lattices (`IsShannonSubmodular`, `funcDepClosure`, `FuncDepClosed`).

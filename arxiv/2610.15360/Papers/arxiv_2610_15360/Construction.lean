@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work): Adapted (AI-generated Lean 4 formalization) from:
 V. S. Atabekyan, "Regular automorphisms of periodic p'-groups need not be splitting",
-arXiv:2610.15360v1 (2026-10-31), https://arxiv.org/abs/2610.15360v1. Original paper copyright (c)
+arXiv:2610.15360v2 (2026-10-31), https://arxiv.org/abs/2610.15360v2. Original paper copyright (c)
 2026 the author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/),
 provided without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
 Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
@@ -11,11 +11,11 @@ endorsement by the original authors is implied. See README.md. -/
 public import PaperLib.GroupTheory.StrictlyBurnside.Defs
 
 /-!
-# Construction of the Strictly Burnside Product of Two Cyclic Groups (`arXiv:2610.15360v1`, §2)
+# Construction of the Strictly Burnside Product of Two Cyclic Groups (`arXiv:2610.15360v2`, §2)
 
 This module constructs the group $\langle a \rangle_p \bigcirc^q \langle b \rangle_q = F / N$
-from Section 2 (`\label{p2}`) of V. S. Atabekyan, *Regular automorphisms of periodic $p'$-groups
-need not be splitting* (`arXiv:2610.15360v1`, 2026-10-31), building directly on the binary
+from Section 2 of V. S. Atabekyan, *Regular automorphisms of periodic $p'$-groups
+need not be splitting* (`arXiv:2610.15360v2`, 2026-10-31), building directly on the binary
 strictly Burnside $q$-product `Monoid.Coprod.StrictlyBurnsideProduct` in
 `PaperLib.GroupTheory.StrictlyBurnside.Defs`.
 
@@ -31,18 +31,18 @@ strictly Burnside $q$-product `Monoid.Coprod.StrictlyBurnsideProduct` in
   `Papers.arxiv_2610_15360.gamma`, `Papers.arxiv_2610_15360.quotientCartesianMulEquiv`:
   the free product $F = \langle a \rangle_p \ast \langle b \rangle_q$, its Cartesian subgroup $C$,
   and the canonical projection $\gamma : F \twoheadrightarrow \langle a \rangle_p \times
-  \langle b \rangle_q \cong F/C$ (`\eqref{gamma}`).
+  \langle b \rangle_q \cong F/C$ (Equation (1)).
 - `Papers.arxiv_2610_15360.burnsideRelSubgroup`,
   `Papers.arxiv_2610_15360.burnsideRelSubgroup_eq_closure`,
   `Papers.arxiv_2610_15360.burnsideRelSubgroup_le_cartesianSubgroup`,
   `Papers.arxiv_2610_15360.burnsideRelSubgroup_le_pow_closure`,
   `Papers.arxiv_2610_15360.pow_mem_burnsideRelSubgroup_iff`: the normal subgroup
-  $N = \langle x^q \mid x \in F,\; x^q \in C \rangle \subset C \cap F^q$ (`\eqref{N}`).
+  $N = \langle x^q \mid x \in F,\; x^q \in C \rangle \subset C \cap F^q$ (Equation (2)).
 - `Papers.arxiv_2610_15360.StrictlyBurnsidePair`, `Papers.arxiv_2610_15360.alpha`,
   `Papers.arxiv_2610_15360.beta`, `Papers.arxiv_2610_15360.betaQuot`,
   `Papers.arxiv_2610_15360.beta_comp_alpha`, `Papers.arxiv_2610_15360.delta`: the strictly
   Burnside product $\langle a \rangle_p \bigcirc^q \langle b \rangle_q = F/N$, natural epimorphisms
-  $F \xrightarrow{\alpha} F/N \xrightarrow{\beta} F/C$ (`\eqref{alphabeta}`), and coordinate
+  $F \xrightarrow{\alpha} F/N \xrightarrow{\beta} F/C$ (Equation (3)), and coordinate
   projection $\delta : \langle a \rangle_p \times \langle b \rangle_q \to \langle a \rangle_p$.
 - `Papers.arxiv_2610_15360.elemA`, `Papers.arxiv_2610_15360.elemB`,
   `Papers.arxiv_2610_15360.closure_elemA_elemB`, `Papers.arxiv_2610_15360.normalClosureB`,
@@ -52,17 +52,17 @@ strictly Burnside $q$-product `Monoid.Coprod.StrictlyBurnsideProduct` in
 
 ## Source correspondence
 
-- `arXiv:2610.15360v1` (2026-10-31):
-  - Section 2 (`\label{p2}`): `StrictlyBurnsidePair`, `freeProdCyclic`, `cartesianSubgroup`,
+- `arXiv:2610.15360v2` (2026-10-31):
+  - Section 2: `StrictlyBurnsidePair`, `freeProdCyclic`, `cartesianSubgroup`,
     `burnsideRelSubgroup`, `elemA`, `elemB`, `normalClosureB`.
-  - Equation `\eqref{gamma}`: `gamma`, `gamma_surjective`, `ker_gamma`,
+  - Equation (1): `gamma`, `gamma_surjective`, `ker_gamma`,
     `quotientCartesianMulEquiv`.
-  - Equation `\eqref{N}`: `burnsideRelSubgroup_eq_closure`,
+  - Equation (2): `burnsideRelSubgroup_eq_closure`,
     `burnsideRelSubgroup_le_cartesianSubgroup`, `burnsideRelSubgroup_le_pow_closure`,
     `pow_mem_burnsideRelSubgroup_iff`.
-  - Equation `\eqref{alphabeta}`: `alpha`, `beta`, `alpha_surjective`, `beta_surjective`,
+  - Equation (3): `alpha`, `beta`, `alpha_surjective`, `beta_surjective`,
     `beta_alpha`, `beta_comp_alpha`, `betaQuot`.
-  - Section 3 (`\label{acap}`): `delta`, `delta_surjective`.
+  - Section 3 (Lemma 3.4): `delta`, `delta_surjective`.
   - Sections 1 & 5: `innerA`, `innerARestrict`, `closure_elemA_elemB`.
 
 ## Formalization notes
@@ -70,7 +70,7 @@ strictly Burnside $q$-product `Monoid.Coprod.StrictlyBurnsideProduct` in
 None.
 -/
 
-@[expose] public section
+public section
 
 open scoped Monoid.Coprod
 
@@ -85,7 +85,7 @@ section CyclicGenerators
 
 /-- Canonical generator of the cyclic group $\mathbb{Z}/n\mathbb{Z}$ modeled by
 `Multiplicative (ZMod n)`. -/
-def cyclicGen (n : ℕ) : Multiplicative (ZMod n) := Multiplicative.ofAdd 1
+@[expose] def cyclicGen (n : ℕ) : Multiplicative (ZMod n) := Multiplicative.ofAdd 1
 
 /-- Definitional unfolding of `Papers.arxiv_2610_15360.cyclicGen`. -/
 theorem cyclicGen_def (n : ℕ) : cyclicGen n = Multiplicative.ofAdd (1 : ZMod n) := rfl
@@ -121,7 +121,7 @@ abbrev freeProdCyclic (p q : ℕ) : Type :=
   Multiplicative (ZMod p) ∗ Multiplicative (ZMod q)
 
 /-- Generator $a$ inside the free product $F = \langle a \rangle_p \ast \langle b \rangle_q$. -/
-def freeA (p q : ℕ) : freeProdCyclic p q :=
+@[expose] def freeA (p q : ℕ) : freeProdCyclic p q :=
   Monoid.Coprod.inl (cyclicGen p)
 
 /-- Definitional unfolding of `Papers.arxiv_2610_15360.freeA`. -/
@@ -130,7 +130,7 @@ theorem freeA_def (p q : ℕ) :
   rfl
 
 /-- Generator $b$ inside the free product $F = \langle a \rangle_p \ast \langle b \rangle_q$. -/
-def freeB (p q : ℕ) : freeProdCyclic p q :=
+@[expose] def freeB (p q : ℕ) : freeProdCyclic p q :=
   Monoid.Coprod.inr (cyclicGen q)
 
 /-- Definitional unfolding of `Papers.arxiv_2610_15360.freeB`. -/
@@ -159,7 +159,7 @@ theorem closure_freeA_freeB (p q : ℕ) :
 
 /-- The Cartesian subgroup $C \trianglelefteq F$ of the free product
 $F = \langle a \rangle_p \ast \langle b \rangle_q$. -/
-def cartesianSubgroup (p q : ℕ) : Subgroup (freeProdCyclic p q) :=
+@[expose] def cartesianSubgroup (p q : ℕ) : Subgroup (freeProdCyclic p q) :=
   Monoid.Coprod.cartesianSubgroup (Multiplicative (ZMod p)) (Multiplicative (ZMod q))
 
 /-- Definitional unfolding of `Papers.arxiv_2610_15360.cartesianSubgroup`. -/
@@ -174,6 +174,7 @@ scoped instance instNormalCartesianSubgroup (p q : ℕ) : (cartesianSubgroup p q
 
 /-- Canonical homomorphism from $F = \langle a \rangle_p \ast \langle b \rangle_q$ onto the
 direct product $\langle a \rangle_p \times \langle b \rangle_q$. -/
+@[expose]
 def gamma (p q : ℕ) : freeProdCyclic p q →* Multiplicative (ZMod p) × Multiplicative (ZMod q) :=
   Monoid.Coprod.toProd
 
@@ -209,7 +210,7 @@ theorem mem_cartesianSubgroup_iff {p q : ℕ} {x : freeProdCyclic p q} :
 
 /-- Canonical isomorphism $F/C \xrightarrow{\sim} \langle a \rangle_p \times \langle b \rangle_q$
 identifying the quotient by the Cartesian subgroup with the target of `gamma`. -/
-def quotientCartesianMulEquiv (p q : ℕ) :
+@[expose] def quotientCartesianMulEquiv (p q : ℕ) :
     (freeProdCyclic p q ⧸ cartesianSubgroup p q) ≃*
       Multiplicative (ZMod p) × Multiplicative (ZMod q) :=
   Monoid.Coprod.quotientCartesianMulEquivProd (Multiplicative (ZMod p)) (Multiplicative (ZMod q))
@@ -226,7 +227,7 @@ section StrictlyBurnsideQuotient
 
 /-- Normal relation subgroup $N = \langle x^q \mid x \in F,\; x^q \in C \rangle$ of the free
 product $F = \langle a \rangle_p \ast \langle b \rangle_q$. -/
-def burnsideRelSubgroup (p q : ℕ) : Subgroup (freeProdCyclic p q) :=
+@[expose] def burnsideRelSubgroup (p q : ℕ) : Subgroup (freeProdCyclic p q) :=
   Monoid.Coprod.strictlyBurnsideRelSubgroup (Multiplicative (ZMod p)) (Multiplicative (ZMod q)) q
 
 /-- Definitional unfolding of `Papers.arxiv_2610_15360.burnsideRelSubgroup`. -/
@@ -268,7 +269,7 @@ theorem pow_mem_burnsideRelSubgroup_iff {p q : ℕ} {x : freeProdCyclic p q} :
   Monoid.Coprod.pow_mem_strictlyBurnsideRelSubgroup_iff
 
 /-- Canonical epimorphism $\alpha : F \twoheadrightarrow F/N$. -/
-def alpha (p q : ℕ) : freeProdCyclic p q →* StrictlyBurnsidePair p q :=
+@[expose] def alpha (p q : ℕ) : freeProdCyclic p q →* StrictlyBurnsidePair p q :=
   Monoid.Coprod.StrictlyBurnsideProduct.mk
 
 /-- Definitional unfolding of `Papers.arxiv_2610_15360.alpha`. -/
@@ -293,7 +294,7 @@ theorem alpha_eq_one_iff {p q : ℕ} (x : freeProdCyclic p q) :
 
 /-- Canonical epimorphism $\beta : F/N \twoheadrightarrow \langle a \rangle_p \times
 \langle b \rangle_q$. -/
-def beta (p q : ℕ) :
+@[expose] def beta (p q : ℕ) :
     StrictlyBurnsidePair p q →* Multiplicative (ZMod p) × Multiplicative (ZMod q) :=
   Monoid.Coprod.StrictlyBurnsideProduct.toProd
 
@@ -318,7 +319,7 @@ theorem beta_comp_alpha (p q : ℕ) : (beta p q).comp (alpha p q) = gamma p q :=
 
 /-- Quotient epimorphism $F/N \twoheadrightarrow F/C$ factoring the projection directly through
 the quotient `F/C`. -/
-def betaQuot (p q : ℕ) :
+@[expose] def betaQuot (p q : ℕ) :
     StrictlyBurnsidePair p q →* (freeProdCyclic p q ⧸ cartesianSubgroup p q) :=
   QuotientGroup.lift (burnsideRelSubgroup p q) (QuotientGroup.mk' (cartesianSubgroup p q))
     fun x hx ↦ (QuotientGroup.eq_one_iff x).mpr (burnsideRelSubgroup_le_cartesianSubgroup p q hx)
@@ -352,7 +353,7 @@ theorem quotientCartesianMulEquiv_betaQuot (p q : ℕ) :
 
 /-- Coordinate projection $\delta : \langle a \rangle_p \times \langle b \rangle_q
 \twoheadrightarrow \langle a \rangle_p$ used in the intersection proof. -/
-def delta (p q : ℕ) :
+@[expose] def delta (p q : ℕ) :
     Multiplicative (ZMod p) × Multiplicative (ZMod q) →* Multiplicative (ZMod p) :=
   MonoidHom.fst (Multiplicative (ZMod p)) (Multiplicative (ZMod q))
 
@@ -376,7 +377,7 @@ end StrictlyBurnsideQuotient
 section GroupGeneratorsAndInnerAut
 
 /-- The image of generator $a$ inside $F/N = \langle a \rangle_p \bigcirc^q \langle b \rangle_q$. -/
-def elemA (p q : ℕ) : StrictlyBurnsidePair p q :=
+@[expose] def elemA (p q : ℕ) : StrictlyBurnsidePair p q :=
   Monoid.Coprod.StrictlyBurnsideProduct.inl (cyclicGen p)
 
 /-- Definitional unfolding of `Papers.arxiv_2610_15360.elemA`. -/
@@ -386,7 +387,7 @@ theorem elemA_def (p q : ℕ) :
   rfl
 
 /-- The image of generator $b$ inside $F/N = \langle a \rangle_p \bigcirc^q \langle b \rangle_q$. -/
-def elemB (p q : ℕ) : StrictlyBurnsidePair p q :=
+@[expose] def elemB (p q : ℕ) : StrictlyBurnsidePair p q :=
   Monoid.Coprod.StrictlyBurnsideProduct.inr (cyclicGen q)
 
 /-- Definitional unfolding of `Papers.arxiv_2610_15360.elemB`. -/
@@ -435,7 +436,7 @@ theorem closure_elemA_elemB (p q : ℕ) :
 
 /-- The normal closure $\langle b \rangle^{F/N}$ of `elemB p q` inside
 `StrictlyBurnsidePair p q`. -/
-def normalClosureB (p q : ℕ) : Subgroup (StrictlyBurnsidePair p q) :=
+@[expose] def normalClosureB (p q : ℕ) : Subgroup (StrictlyBurnsidePair p q) :=
   Subgroup.normalClosure {elemB p q}
 
 /-- Definitional unfolding of `Papers.arxiv_2610_15360.normalClosureB`. -/
@@ -452,7 +453,7 @@ scoped instance instNormalNormalClosureB (p q : ℕ) : (normalClosureB p q).Norm
   Subgroup.normalClosure_normal
 
 /-- The inner automorphism $i_a(x) = a^{-1} x a$ of `StrictlyBurnsidePair p q`. -/
-def innerA (p q : ℕ) : MulAut (StrictlyBurnsidePair p q) :=
+@[expose] def innerA (p q : ℕ) : MulAut (StrictlyBurnsidePair p q) :=
   MulAut.conj (elemA p q)⁻¹
 
 /-- Definitional unfolding of `Papers.arxiv_2610_15360.innerA`. -/
@@ -466,7 +467,7 @@ theorem innerA_apply (p q : ℕ) (x : StrictlyBurnsidePair p q) :
   simp [innerA_def]
 
 /-- Restriction of the inner automorphism $i_a$ to the normal subgroup `normalClosureB p q`. -/
-def innerARestrict (p q : ℕ) : MulAut (normalClosureB p q) :=
+@[expose] def innerARestrict (p q : ℕ) : MulAut (normalClosureB p q) :=
   MulAut.conjNormal (elemA p q)⁻¹
 
 /-- Definitional unfolding of `Papers.arxiv_2610_15360.innerARestrict`. -/

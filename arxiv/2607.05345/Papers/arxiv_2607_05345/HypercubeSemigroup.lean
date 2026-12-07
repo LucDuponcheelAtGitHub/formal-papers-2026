@@ -11,8 +11,8 @@ module
 -/
 
 public import Papers.arxiv_2607_05345.BoolFlipWitness
-public import Papers.arxiv_2607_05345.DivergenceAndInterpolation
 
+import Papers.arxiv_2607_05345.DivergenceAndInterpolation
 import Mathlib.Probability.ProductMeasure
 import TauCeti.MeasureTheory.Measure.AbsolutelyContinuous
 import TauCeti.Probability.Concentration.EfronStein
@@ -22,7 +22,7 @@ import TauCeti.Probability.Concentration.EfronStein
 
 This module formalizes the continuous-time random walk on the discrete hypercube `Fin n → Bool`
 (Example 1 in Francesco Pedrotti and Justin Salez, *The local product condition implies cutoff*,
-`arXiv:2607.05345v1`), establishing its generator-algebra regularity, exact Bakry–Émery curvature,
+`arXiv:2607.05345v2`), establishing its generator-algebra regularity, exact Bakry–Émery curvature,
 product-law preservation, and Efron–Stein local Poincaré constant $\gamma_\star = \gamma = 2$, in
 standard Lean axioms.
 
@@ -54,8 +54,8 @@ standard Lean axioms.
 
 ## Source correspondence
 
-In `main.tex` (`arXiv:2607.05345v1`):
-* Section 2, Example 1 (`\label{ex:cube}`, lines 231–248): `flipCoord`, `hypercubeGenerator`,
+In `main.tex` (`arXiv:2607.05345v2`):
+* Section 2, Example 1 (lines 231–248): `flipCoord`, `hypercubeGenerator`,
   `carreDuChamp_hypercubeGenerator`, `hypercubeUniform`, `hypercubeSemigroup`,
   `comp_hypercubeSemigroup_pi`, `comp_hypercubeSemigroup_dirac`,
   `isGeneratorAlgebra_hypercubeSemigroup`,
@@ -63,7 +63,7 @@ In `main.tex` (`arXiv:2607.05345v1`):
   `poincareConst_hypercubeUniform`, `localPoincareConst_hypercube_pi`,
   `localPoincareConst_hypercube_dirac`.
 * Section 2, Proposition 1 and Corollary 1 hypotheses on the hypercube
-  (`\label{eq:ass-det-init}`, lines 265, 283–285): `iterCarreDuChamp_hypercubeGenerator`,
+  (Eq. (10), lines 265, 283–285): `iterCarreDuChamp_hypercubeGenerator`,
   `hasCurvatureBound_hypercubeGenerator`, `bakryEmeryCurvature_hypercubeGenerator`,
   `tendsto_variance_hypercubeSemigroup_dirac_zero`.
 
@@ -72,7 +72,7 @@ In `main.tex` (`arXiv:2607.05345v1`):
 None.
 -/
 
-@[expose] public section
+public section
 
 open Filter MeasureTheory ProbabilityTheory Set
 open scoped ENNReal Topology ProbabilityTheory
@@ -89,7 +89,7 @@ def flipCoord {n : ℕ} (x : Fin n → Bool) (i : Fin n) : Fin n → Bool :=
   Function.update x i (!x i)
 
 lemma flipCoord_def {n : ℕ} (x : Fin n → Bool) (i : Fin n) :
-    flipCoord x i = Function.update x i (!x i) := rfl
+    flipCoord x i = Function.update x i (!x i) := by rfl
 
 @[simp, grind =] lemma flipCoord_same {n : ℕ} (x : Fin n → Bool) (i : Fin n) :
     flipCoord x i i = !x i := by rw [flipCoord_def, Function.update_self]
@@ -120,11 +120,11 @@ def hypercubeGenerator (n : ℕ) (f : (Fin n → Bool) → ℝ) (x : Fin n → B
   ∑ i : Fin n, (f (flipCoord x i) - f x)
 
 lemma hypercubeGenerator_def (n : ℕ) (f : (Fin n → Bool) → ℝ) :
-    hypercubeGenerator n f = fun x ↦ ∑ i : Fin n, (f (flipCoord x i) - f x) := rfl
+    hypercubeGenerator n f = fun x ↦ ∑ i : Fin n, (f (flipCoord x i) - f x) := by rfl
 
 @[simp, grind =] lemma hypercubeGenerator_apply (n : ℕ) (f : (Fin n → Bool) → ℝ)
     (x : Fin n → Bool) :
-    hypercubeGenerator n f x = ∑ i : Fin n, (f (flipCoord x i) - f x) := rfl
+    hypercubeGenerator n f x = ∑ i : Fin n, (f (flipCoord x i) - f x) := by rfl
 
 /-- Closed-form bilinear carré du champ of `hypercubeGenerator`:
 $\Gamma(f, g)(x) = \frac{1}{2} \sum_{i=1}^n (f(x^i) - f(x))(g(x^i) - g(x))$. -/
@@ -262,7 +262,7 @@ noncomputable def hypercubeUniform (n : ℕ) : Measure (Fin n → Bool) :=
   Measure.pi fun _ : Fin n ↦ boolUniformMeasure
 
 lemma hypercubeUniform_def (n : ℕ) :
-    hypercubeUniform n = Measure.pi fun _ : Fin n ↦ boolUniformMeasure := rfl
+    hypercubeUniform n = Measure.pi fun _ : Fin n ↦ boolUniformMeasure := by rfl
 
 /-- `ProbabilityTheory.hypercubeUniform n` is a probability measure on `Fin n → Bool`. -/
 instance instIsProbabilityMeasureHypercubeUniform (n : ℕ) :
@@ -372,10 +372,11 @@ noncomputable def hypercubeSemigroup (n : ℕ) (t : ℝ) :
 
 lemma hypercubeSemigroup_def (n : ℕ) (t : ℝ) :
     hypercubeSemigroup n t =
-      Kernel.ofFunOfCountable fun x ↦ Measure.pi fun i : Fin n ↦ boolFlipSemigroup t (x i) := rfl
+      Kernel.ofFunOfCountable fun x ↦ Measure.pi fun i : Fin n ↦ boolFlipSemigroup t (x i) := by
+  rfl
 
 @[simp, grind =] lemma hypercubeSemigroup_apply (n : ℕ) (t : ℝ) (x : Fin n → Bool) :
-    hypercubeSemigroup n t x = Measure.pi fun i : Fin n ↦ boolFlipSemigroup t (x i) := rfl
+    hypercubeSemigroup n t x = Measure.pi fun i : Fin n ↦ boolFlipSemigroup t (x i) := by rfl
 
 private lemma isMarkovKernel_boolFlipSemigroup_all (t : ℝ) :
     IsMarkovKernel (boolFlipSemigroup t) := by
@@ -625,8 +626,7 @@ theorem isGeneratorAlgebra_hypercubeSemigroup (n : ℕ) :
       fun f _ ↦ ⟨Measurable.of_discrete,
         (memLp_top_of_fintype _ (hypercubeGenerator n f)).mono_exponent le_top, ?_⟩,
       fun _ _ _ _ ↦ Algebra.mem_top,
-      fun g _ ε hε ↦ ⟨g, Algebra.mem_top, by simp [ENNReal.ofReal_pos.mpr hε]⟩,
-      fun f _ ↦ memLp_top_of_fintype _ (carreDuChamp (hypercubeGenerator n) f)⟩
+      fun g _ ε hε ↦ ⟨g, Algebra.mem_top, by simp [ENNReal.ofReal_pos.mpr hε]⟩⟩
   let Δ : ℝ → (Fin n → Bool) → ℝ := fun t x ↦
     t⁻¹ * (markovStepOp (hypercubeSemigroup n t) f x - f x) - hypercubeGenerator n f x
   have hpt : ∀ x : Fin n → Bool, Tendsto (fun t ↦ ENNReal.ofReal |Δ t x|) (𝓝[>] 0) (𝓝 0) :=

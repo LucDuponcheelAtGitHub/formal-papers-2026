@@ -1,5 +1,7 @@
 # A Uniqueness Result for Finite-State Mean Field Games with Non-Separable Hamiltonian
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Formalization in Lean 4 of Alekos Cecchin, Luca Di Persio, and Nicola Fraccarolo,
 *A uniqueness result for finite-state mean field games with non-separable Hamiltonian*
 (`arXiv:2607.22537v1`, `Submission_arXiv.tex`, dated April 18, 2026).

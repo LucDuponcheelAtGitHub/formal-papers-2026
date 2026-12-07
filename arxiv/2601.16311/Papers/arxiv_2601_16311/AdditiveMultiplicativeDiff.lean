@@ -18,7 +18,7 @@ import Mathlib.Analysis.Complex.ExponentialBounds
 /-!
 # Difference Between Additive and Multiplicative Parabolic Implosion (Theorem C)
 
-Section 5 and Introduction (`L189–196`, `L916–999`) formalization for `arXiv:2601.16311v3`
+Section 5 and Introduction (`L189–196`, `L916–999`) formalization for `arXiv:2601.16311v1`
 (*A Non-Autonomous Model for Parabolic Implosion*, by Katelynn Huneycutt, Samantha
 Sandberg-Clark, and Liz Vivas), proved under standard Lean axioms.
 

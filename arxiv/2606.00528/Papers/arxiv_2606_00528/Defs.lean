@@ -21,7 +21,7 @@ import Mathlib.Analysis.Normed.Lp.lpSpace
 
 This module introduces the paper-level definitions and basic API lemmas for Markjoe O. Uba's
 *Perturbation-resilient inertial Krasnosel'skii-type hybrid retractions for generalized nonexpansive
-mappings* (`arXiv:2606.00528v2`).
+mappings* (`arXiv:2606.00528v3`).
 
 ## Main declarations
 
@@ -44,7 +44,7 @@ mappings* (`arXiv:2606.00528v2`).
 
 ## Source correspondence
 
-- `Inertial_Bregman-Fejer__Arxiv_v2.tex` (`arXiv:2606.00528v2`):
+- `Inertial_Bregman-Fejer__Arxiv_v2.tex` (`arXiv:2606.00528v3`):
   Section 2,
   Section 3,
   Section 4.

@@ -20,7 +20,7 @@ import Mathlib.Tactic.Ring
 /-!
 # D-Finite Recurrence for `|I_{n,1}|` (Semi-Baxter Numbers)
 
-Formalization of the Section 5 Corollary of `arXiv:2608.24476v1` (lines 420–428):
+Formalization of the Section 5 Corollary of `arXiv:2608.24476v2` (lines 420–428):
 
 1. **Boundary jet equations at $v = 1$** (`jet_eq_E1`, `jet_eq_E3`, `jet_eq_E4`): evaluating the
    boundary-divisibility identities for $L_1(G)$ and $L_2(G)$ along the annihilating differential

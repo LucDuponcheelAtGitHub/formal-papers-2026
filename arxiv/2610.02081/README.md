@@ -1,5 +1,7 @@
 # Wasserstein Gradient Flows and Forward-Only Diffusion Are Not Enough for Multimodal Sampling
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of Daniel McBride, Pratik Khandagale, Cristina Garcia-Cardona, and Yen Ting
 Lin, *"Wasserstein Gradient Flows and Forward-Only Diffusion Are Not Enough for Multimodal
 Sampling"*, `arXiv:2610.02081v1` (2026).

@@ -1,5 +1,7 @@
 # Fairness Scheduling for Coded Caching in Multi-AP Wireless Local Area Networks
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of the mathematical system model, coded caching construction, fairness optimization theory, dynamic Drift-Plus-Penalty (DPP) scheduling algorithms, and worked examples from Kagan Akcay, MohammadJavad Salehi, and Giuseppe Caire, *Fairness Scheduling for Coded Caching in Multi-AP Wireless Local Area Networks* (`arXiv:2603.28372v1`).
 
 ## Source & Attribution

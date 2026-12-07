@@ -2,8 +2,8 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Nikita Lvov, "A dynamic point of view on
-   universality for random matrices over finite local rings", arXiv:2609.10894,
-   https://arxiv.org/abs/2609.10894. Original paper copyright (c) 2026 the author(s), licensed
+   universality for random matrices over finite local rings", arXiv:2609.10894v1,
+   https://arxiv.org/abs/2609.10894v1. Original paper copyright (c) 2026 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
    statements and proofs translated and formalized in Lean 4; no endorsement by the original
@@ -41,18 +41,20 @@ concentration for i.i.d. random matrices over finite local rings, and lifting in
 * Mod-`𝔪` rank concentration:
   `Papers.arxiv_2609_10894.rowSpan`, `Papers.arxiv_2609_10894.failSet`,
   `Papers.arxiv_2609_10894.prob_residue_comp_mem_submodule_le`,
+  `Papers.arxiv_2609_10894.prob_finrank_rowSpan_lt_le_of_maximalIdeal`,
   `Papers.arxiv_2609_10894.prob_finrank_rowSpan_lt_le`.
 
 ## Source correspondence
 
-* Supports the pivot-extraction and high-rank concentration bounds underlying
-  `\label{eqn:dtvtinequality}` in Section 2 of Nikita Lvov, *A dynamic point of view on universality
-  for random matrices over finite local rings* (`arXiv:2609.10894`).
+* Supports the pivot-extraction and high-rank concentration bounds underlying Equation (2.2)
+  (lines 233–253) in Section 2 of Nikita Lvov, *A dynamic point of view on universality for
+  random matrices over finite local rings* (`arXiv:2609.10894v1`).
 
 ## Formalization Notes
 
-* Requires non-concentration on all proper additive subgroup cosets (`xi`-coset bound `1 - η`),
-  which is verified for `NotSupportedOnAddSubgroupCoset` in `LocalRingCokernel.lean`.
+* `prob_finrank_rowSpan_lt_le_of_maximalIdeal` requires non-concentration only on cosets of the
+  maximal ideal $\mathfrak{m}$; `prob_finrank_rowSpan_lt_le` specializes this to the stronger
+  additive-subgroup coset bound.
 -/
 
 public section
@@ -377,13 +379,11 @@ theorem exists_isUnit_submatrix_of_le_finrank_span {R : Type*} [CommRing R] [IsL
 
 private lemma prob_residue_eq_singleton_le {R : Type*} [CommRing R] [IsLocalRing R]
     [MeasurableSpace R] (ξ : Measure R) {η : ℝ}
-    (hη : ∀ (H : AddSubgroup R), H ≠ ⊤ → ∀ c : R, ξ.real ((c + ·) '' (H : Set R)) ≤ 1 - η)
+    (hη : ∀ c : R, ξ.real ((c + ·) '' ((IsLocalRing.maximalIdeal R : Ideal R) : Set R)) ≤ 1 - η)
     (c : IsLocalRing.ResidueField R) :
     ξ.real {r : R | IsLocalRing.residue R r = c} ≤ 1 - η := by
   obtain ⟨r₀, rfl⟩ := IsLocalRing.residue_surjective c
   let H : AddSubgroup R := (IsLocalRing.maximalIdeal R).toAddSubgroup
-  have hH : H ≠ ⊤ := fun htop ↦ IsLocalRing.maximalIdeal.isMaximal R |>.ne_top <| by
-    rw [Ideal.eq_top_iff_one]; change (1 : R) ∈ H; rw [htop]; trivial
   have hset : {r : R | IsLocalRing.residue R r = IsLocalRing.residue R r₀} =
       (r₀ + ·) '' (H : Set R) := by
     ext r; simp only [Set.mem_ofPred_eq, Set.mem_image, SetLike.mem_coe, H]
@@ -391,14 +391,14 @@ private lemma prob_residue_eq_singleton_le {R : Type*} [CommRing R] [IsLocalRing
     · change r - r₀ ∈ IsLocalRing.maximalIdeal R
       rw [← IsLocalRing.residue_eq_zero_iff, map_sub, h, sub_self]
     · rw [← hadd, map_add, (IsLocalRing.residue_eq_zero_iff h).mpr hh, add_zero]
-  rw [hset]; exact hη H hH r₀
+  rw [hset]; exact hη r₀
 
 /-- Probability that an i.i.d. random row `v : Fin m → R` maps modulo `𝔪` into a fixed subspace
 `W ≤ (Fin m → k)` is at most `(1 - η) ^ (m - finrank k W)`. -/
 theorem prob_residue_comp_mem_submodule_le {R : Type*} [CommRing R] [IsLocalRing R]
     [Finite R] [MeasurableSpace R] [MeasurableSingletonClass R] (ξ : Measure R)
     [IsProbabilityMeasure ξ] {η : ℝ} (hη0 : 0 ≤ η) (hη1 : η ≤ 1)
-    (hη : ∀ (H : AddSubgroup R), H ≠ ⊤ → ∀ c : R, ξ.real ((c + ·) '' (H : Set R)) ≤ 1 - η)
+    (hη : ∀ c : R, ξ.real ((c + ·) '' ((IsLocalRing.maximalIdeal R : Ideal R) : Set R)) ≤ 1 - η)
     {m : ℕ} (W : Submodule (IsLocalRing.ResidueField R) (Fin m → IsLocalRing.ResidueField R)) :
     (Measure.pi fun _ : Fin m ↦ ξ).real
         {v : Fin m → R | (fun j ↦ IsLocalRing.residue R (v j)) ∈ W} ≤
@@ -533,7 +533,7 @@ private lemma le_finrank_rowSpan_add_card_failSet {R : Type*} [CommRing R] [IsLo
 private lemma prob_failSet_sub_le {R : Type*} [CommRing R] [IsLocalRing R]
     [Finite R] [MeasurableSpace R] [MeasurableSingletonClass R] (ξ : Measure R)
     [IsProbabilityMeasure ξ] {η : ℝ} (hη0 : 0 ≤ η) (hη1 : η ≤ 1)
-    (hη : ∀ (H : AddSubgroup R), H ≠ ⊤ → ∀ c : R, ξ.real ((c + ·) '' (H : Set R)) ≤ 1 - η)
+    (hη : ∀ c : R, ξ.real ((c + ·) '' ((IsLocalRing.maximalIdeal R : Ideal R) : Set R)) ≤ 1 - η)
     {n m r : ℕ} (F : Finset (Fin n)) (t : ℕ) (ht : t ≤ n) :
     (iidMatMeasure ξ n m).real
         {x | ∀ i : Fin n, i.1 < t → i ∈ F →
@@ -665,13 +665,11 @@ private lemma prob_failSet_sub_le {R : Type*} [CommRing R] [IsLocalRing R]
       intro x hx i hilt hiF
       exact hx i (Nat.lt_succ_of_lt hilt) hiF
 
-/-- Mod-`𝔪` rank concentration: for any `n m r : ℕ`, the probability that
-`M ~ ξ^{\otimes (n × m)}` has mod-`𝔪` row-span dimension `< r` is at most
-`2 ^ n * (1 - η) ^ ((m + 1 - r) * (n + 1 - r))`. -/
-theorem prob_finrank_rowSpan_lt_le {R : Type*} [CommRing R] [IsLocalRing R]
+/-- Mod-`𝔪` rank concentration assuming only maximal-ideal coset non-concentration. -/
+theorem prob_finrank_rowSpan_lt_le_of_maximalIdeal {R : Type*} [CommRing R] [IsLocalRing R]
     [Finite R] [MeasurableSpace R] [MeasurableSingletonClass R] (ξ : Measure R)
     [IsProbabilityMeasure ξ] {η : ℝ} (hη0 : 0 ≤ η) (hη1 : η ≤ 1)
-    (hη : ∀ (H : AddSubgroup R), H ≠ ⊤ → ∀ c : R, ξ.real ((c + ·) '' (H : Set R)) ≤ 1 - η)
+    (hη : ∀ c : R, ξ.real ((c + ·) '' ((IsLocalRing.maximalIdeal R : Ideal R) : Set R)) ≤ 1 - η)
     (n m r : ℕ) :
     (iidMatMeasure ξ n m).real
         {x | Module.finrank (IsLocalRing.ResidueField R)
@@ -724,6 +722,24 @@ theorem prob_finrank_rowSpan_lt_le {R : Type*} [CommRing R] [IsLocalRing R]
           Finset.card_le_card (Finset.filter_subset _ _)
         rw [Finset.card_univ, Fintype.card_finset, Fintype.card_fin] at hcard_le
         exact_mod_cast hcard_le
+
+/-- Mod-`𝔪` rank concentration: for any `n m r : ℕ`, the probability that
+`M ~ ξ^{\otimes (n × m)}` has mod-`𝔪` row-span dimension `< r` is at most
+`2 ^ n * (1 - η) ^ ((m + 1 - r) * (n + 1 - r))`. -/
+theorem prob_finrank_rowSpan_lt_le {R : Type*} [CommRing R] [IsLocalRing R]
+    [Finite R] [MeasurableSpace R] [MeasurableSingletonClass R] (ξ : Measure R)
+    [IsProbabilityMeasure ξ] {η : ℝ} (hη0 : 0 ≤ η) (hη1 : η ≤ 1)
+    (hη : ∀ (H : AddSubgroup R), H ≠ ⊤ → ∀ c : R, ξ.real ((c + ·) '' (H : Set R)) ≤ 1 - η)
+    (n m r : ℕ) :
+    (iidMatMeasure ξ n m).real
+        {x | Module.finrank (IsLocalRing.ResidueField R)
+          (rowSpan (matOfPair x) n) < r} ≤
+      (2 : ℝ) ^ n * (1 - η) ^ ((m + 1 - r) * (n + 1 - r)) :=
+  prob_finrank_rowSpan_lt_le_of_maximalIdeal ξ hη0 hη1
+    (fun c ↦ hη (IsLocalRing.maximalIdeal R).toAddSubgroup
+      (fun htop ↦ (IsLocalRing.maximalIdeal.isMaximal R).ne_top <| by
+        rw [Ideal.eq_top_iff_one]; change (1 : R) ∈ (IsLocalRing.maximalIdeal R).toAddSubgroup
+        rw [htop]; trivial) c) n m r
 
 end RankConcentration
 

@@ -4,7 +4,7 @@ version: "v0.4"
 
 project:
   name: "arxiv-2601.00040"
-  description: "Lean 4 formalization of \"Splitting of operations for Hom-diassociative Algebras and Hom-triassociative Algebras\" (arXiv:2601.00040v1)."
+  description: "Lean 4 formalization of \"Splitting of operations for Hom-diassociative Algebras and Hom-triassociative Algebras\" (arXiv:2601.00040v2)."
   authors:
     - "Google DeepMind"
   license: "Apache-2.0"
@@ -26,7 +26,7 @@ sources:
     url: "https://arxiv.org/abs/2601.00040"
     source_category: "arxiv"
     arxiv: "2601.00040"
-    arxiv_version: "v1"
+    arxiv_version: "v2"
     submitted_date: "2026-01-08"
     updated_date: "2026-01-12"
 

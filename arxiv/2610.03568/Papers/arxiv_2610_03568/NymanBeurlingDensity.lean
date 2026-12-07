@@ -10,7 +10,7 @@ module
 -/
 
 public import Mathlib.NumberTheory.LSeries.RiemannZeta
-public import Papers.arxiv_2610_03568.NymanBeurlingKernels
+public import PaperLib.NumberTheory.RiemannZeta.NymanBeurling.NoorLog
 
 import PaperLib.Analysis.MellinTransform.Inversion
 import PaperLib.NumberTheory.ExplicitPrimeAbundancy.RosserZetaLog
@@ -20,6 +20,7 @@ import Mathlib.Analysis.Analytic.IsolatedZeros
 import Mathlib.Analysis.InnerProductSpace.Projection.Submodule
 import Mathlib.NumberTheory.LSeries.Dirichlet
 import Papers.arxiv_2610_03568.DirichletApproxInvZeta
+import Papers.arxiv_2610_03568.NymanBeurlingKernels
 import Papers.arxiv_2610_03568.NymanBeurlingMellin
 import Papers.arxiv_2610_03568.ZetaGrowthUnderRH
 import TauCeti.Analysis.SpecialFunctions.Beta.Basic
@@ -775,10 +776,12 @@ theorem noorSpan_closure_eq_top_of_riemannHypothesis (hRH : RiemannHypothesis) :
         simp_rw [hseq_eq] at hlim_tendsto
         exact tendsto_nhds_unique hlim_tendsto tendsto_const_nhds
     have horth_succ : ∀ m : ℕ, ⟪TauCeti.hardyBasis (m + 1), g⟫_ℂ = 0 := by
+      have hmellin_half : mellinMeasure (1 / 2) = volume.restrict (Set.Ioi 0) := by
+        rw [mellinMeasure_def]; norm_num [withDensity_one]
       intro m
       let fn_m : ℝ → ℂ := Set.indicator (Set.Ioc 0 1) (stepBasisFn (m + 1))
       have hmem_m : MemLp fn_m 2 (mellinMeasure (1 / 2)) := by
-        rw [mellinMeasure_half,
+        rw [hmellin_half,
           memLp_indicator_iff_restrict
             (measurableSet_Ioc : MeasurableSet (Set.Ioc (0 : ℝ) 1)).nullMeasurableSet,
           Measure.restrict_restrict_of_subset Set.Ioc_subset_Ioi_self]
@@ -790,7 +793,7 @@ theorem noorSpan_closure_eq_top_of_riemannHypothesis (hRH : RiemannHypothesis) :
           (intervalIntegral.intervalIntegrable_rpow'
             (by norm_num : (-1 : ℝ) < -1 / 2)).1.const_mul B_m
         have hmem_vol : MemLp fn_m 2 (volume.restrict (Set.Ioi (0 : ℝ))) :=
-          mellinMeasure_half ▸ hmem_m
+          hmellin_half ▸ hmem_m
         have hmeas : AEStronglyMeasurable
             (fun t : ℝ ↦ (t : ℂ) ^ (((1 / 2 : ℝ) : ℂ) - 1) • fn_m t)
             (volume.restrict (Set.Ioi (0 : ℝ))) :=
@@ -828,7 +831,7 @@ theorem noorSpan_closure_eq_top_of_riemannHypothesis (hRH : RiemannHypothesis) :
         have hae_unit : ∀ᵐ t ∂volume, t ∈ Set.Ioc (0 : ℝ) 1 →
             (stepBasis (m + 1) : ℝ → ℂ) t = stepBasisFn (m + 1) t :=
           (ae_restrict_iff' measurableSet_Ioc).mp (coeFn_stepBasis (m + 1))
-        have hle : mellinMeasure (1 / 2) ≤ volume := mellinMeasure_half ▸ Measure.restrict_le_self
+        have hle : mellinMeasure (1 / 2) ≤ volume := hmellin_half ▸ Measure.restrict_le_self
         filter_upwards [coeFn_embedUnitL2 (stepBasis (m + 1)), hmem_m.coeFn_toLp,
           ae_mono hle hae_unit] with t h1 h2 h3
         rw [h1, h2]

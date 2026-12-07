@@ -13,8 +13,8 @@ module
 
 public import Papers.arxiv_2604_00411.Preliminaries
 public import Mathlib.Data.Nat.Log
-public import Mathlib.Data.Nat.Totient
 
+import Mathlib.Data.Nat.Totient
 import Mathlib.Tactic.Linarith
 import Mathlib.Tactic.Positivity
 import Mathlib.Tactic.Ring
@@ -59,11 +59,11 @@ This module formalizes Section 3 of Ke, Zhang, Wang, and Wang
 
 ## Source correspondence
 
-- `arxiv_ver.tex` (`\label{sec:pirrv}`, and communication complexity theorem at lines 734–742).
+- `arxiv_ver.tex` (Section 3, Theorems 1–4, Lemma 1, Fig. 3).
 
 ## Formalization Notes
 
-- For `thm:verifiable`, the paper states `(t, |R*|⁻¹)`-verifiability
+- For Theorem 3 (`arxiv_ver.tex:725-727`), the paper states `(t, |R*|⁻¹)`-verifiability
   assuming `Π` is `t`-private without distinguishing perfect from statistical `t`-privacy. When `Π`
   is perfectly `t`-private, `ringEDPIR_isVerifiable_of_perfectPrivate` achieves exact bound
   `|R*|⁻¹`; when `Π` is only statistically `t`-private with distance `δ(λ)`,
@@ -71,7 +71,7 @@ This module formalizes Section 3 of Ke, Zhang, Wang, and Wang
   `README.md#formalization-notes`).
 -/
 
-@[expose] public section
+public section
 
 open scoped ENNReal BigOperators
 
@@ -81,10 +81,20 @@ namespace Papers.arxiv_2604_00411
 
 section Construction
 
+private lemma mem_dpf_support_of_mem_bind_pure {ℓ n : ℕ} {G Key Aux : Type*}
+    {μ : PMF Aux} {f : Aux → Fin n → G} {dpf : ItDPFScheme ℓ n G Key} {lam : ℕ}
+    {p : (Fin ℓ → Key) × Aux}
+    (hp : p ∈ (μ.bind fun β ↦ (dpf.gen lam (f β)).bind fun k ↦ PMF.pure (k, β)).support) :
+    p.1 ∈ (dpf.gen lam (f p.2)).support := by
+  simp only [PMF.mem_support_bind_iff, PMF.mem_support_pure_iff] at hp
+  obtain ⟨β, _, k, hk, rfl⟩ := hp
+  exact hk
+
 /-- Single-key `ℓ`-server itED-PIR scheme `Γ = (Que, Ans, Rec)` over the residue ring
 `ZMod (p ^ τ)` constructed from an itDPF scheme `dpf` with output group `(ZMod (p ^ τ), +)`
-(Fig. 3). Each query consists of a single itDPF key for `f_{α, β}` with `β ← (ZMod (p ^ τ))ˣ`. -/
-noncomputable def ringEDPIR {ℓ n p τ : ℕ} [Fact p.Prime] {Key : Type*}
+(Fig. 3). Each query consists of a single itDPF key for `f_{α, β}` with `β ← (ZMod (p ^ τ))ˣ`,
+and answers are concretely encoded as `Nat.clog 2 (p ^ τ)`-bit strings via `zmodEncode`. -/
+@[expose] noncomputable def ringEDPIR {ℓ n p τ : ℕ} [Fact p.Prime] {Key : Type*}
     (dpf : ItDPFScheme ℓ n (ZMod (p ^ τ)) Key) :
     ItEDPIRScheme ℓ n Bool Key (ZMod (p ^ τ)) (ZMod (p ^ τ))ˣ where
   que lam α :=
@@ -97,8 +107,20 @@ noncomputable def ringEDPIR {ℓ n p τ : ℕ} [Fact p.Prime] {Key : Type*}
     let rAgg : ZMod (p ^ τ) := ∑ j : Fin ℓ, a j
     let u : ZMod (p ^ τ) := (β⁻¹ : (ZMod (p ^ τ))ˣ) * rAgg
     if u = 0 then some false else if u = 1 then some true else none
-  queryBitLen lam _ _ _ := dpf.keyBitLen lam
-  ansBitLen _ _ _ _ := Nat.clog 2 (p ^ τ)
+  encodeQuery := dpf.encodeKey
+  encodeQuery_injective := dpf.encodeKey_injective
+  encodeAns := zmodEncode (p ^ τ)
+  encodeAns_injective := zmodEncode_injective (p ^ τ)
+  queryBitLen_bdd lam := by
+    rcases dpf.keyBitLen_bdd lam with ⟨B, hB⟩
+    refine ⟨B, ?_⟩
+    rintro m ⟨α, q, j, hq, rfl⟩
+    exact hB ⟨pointFunction n α (q.2 : ZMod (p ^ τ)), q.1, j,
+      mem_dpf_support_of_mem_bind_pure hq, rfl⟩
+  ansBitLen_bdd lam := by
+    refine ⟨Nat.clog 2 (p ^ τ), ?_⟩
+    rintro m ⟨x, α, q, j, _, rfl⟩
+    simp [zmodEncode_length]
 
 /-- Unfolding lemma for `(ringEDPIR dpf).que`. -/
 @[simp]
@@ -122,23 +144,64 @@ theorem ringEDPIR_reconstruct {ℓ n p τ : ℕ} [Fact p.Prime] {Key : Type*}
     (dpf : ItDPFScheme ℓ n (ZMod (p ^ τ)) Key) (a : Fin ℓ → ZMod (p ^ τ))
     (β : (ZMod (p ^ τ))ˣ) :
     (ringEDPIR dpf).reconstruct a β =
-      let rAgg : ZMod (p ^ τ) := ∑ j : Fin ℓ, a j
-      let u : ZMod (p ^ τ) := (β⁻¹ : (ZMod (p ^ τ))ˣ) * rAgg
-      if u = 0 then some false else if u = 1 then some true else none := rfl
+      if (((β⁻¹ : (ZMod (p ^ τ))ˣ) : ZMod (p ^ τ)) * ∑ j : Fin ℓ, a j) = 0 then some false
+      else if (((β⁻¹ : (ZMod (p ^ τ))ˣ) : ZMod (p ^ τ)) * ∑ j : Fin ℓ, a j) = 1 then some true
+      else none := rfl
 
-/-- Query bit-length per server in `ringEDPIR dpf`. -/
+/-- Unfolding lemma for `(ringEDPIR dpf).encodeQuery`. -/
 @[simp]
-theorem ringEDPIR_queryBitLen {ℓ n p τ : ℕ} [Fact p.Prime] {Key : Type*}
-    (dpf : ItDPFScheme ℓ n (ZMod (p ^ τ)) Key) (lam : ℕ) (x : Fin n → Bool) (α : Fin n)
-    (j : Fin ℓ) :
-    (ringEDPIR dpf).queryBitLen lam x α j = dpf.keyBitLen lam := rfl
+theorem ringEDPIR_encodeQuery {ℓ n p τ : ℕ} [Fact p.Prime] {Key : Type*}
+    (dpf : ItDPFScheme ℓ n (ZMod (p ^ τ)) Key) (q : Key) :
+    (ringEDPIR dpf).encodeQuery q = dpf.encodeKey q := rfl
 
-/-- Answer bit-length per server in `ringEDPIR dpf`. -/
+/-- Unfolding lemma for `(ringEDPIR dpf).encodeAns`. -/
+@[simp]
+theorem ringEDPIR_encodeAns {ℓ n p τ : ℕ} [Fact p.Prime] {Key : Type*}
+    (dpf : ItDPFScheme ℓ n (ZMod (p ^ τ)) Key) (a : ZMod (p ^ τ)) :
+    (ringEDPIR dpf).encodeAns a = zmodEncode (p ^ τ) a := rfl
+
+/-- Per-server query bit-length in `ringEDPIR dpf` is bounded by `dpf.keyBitLen lam`. -/
+theorem ringEDPIR_queryBitLen_le {ℓ n p τ : ℕ} [Fact p.Prime] {Key : Type*}
+    (dpf : ItDPFScheme ℓ n (ZMod (p ^ τ)) Key) (lam : ℕ) (α : Fin n) (j : Fin ℓ) :
+    (ringEDPIR dpf).queryBitLen lam α j ≤ dpf.keyBitLen lam := by
+  apply csSup_le'
+  rintro m ⟨q, hq, rfl⟩
+  exact dpf.encodeKey_length_le_keyBitLen lam α (q.2 : ZMod (p ^ τ)) q.1 j
+    (mem_dpf_support_of_mem_bind_pure hq)
+
+/-- Per-server query bit-length in `ringEDPIR dpf` equals `dpf.keyBitLen lam` when every key
+generated for `(lam, α, j)` has constant encoded bit-length `dpf.keyBitLen lam`. -/
+theorem ringEDPIR_queryBitLen {ℓ n p τ : ℕ} [Fact p.Prime] {Key : Type*}
+    (dpf : ItDPFScheme ℓ n (ZMod (p ^ τ)) Key) (lam : ℕ) (α : Fin n) (j : Fin ℓ)
+    (hconst : ∀ (β : (ZMod (p ^ τ))ˣ) (k : Fin ℓ → Key),
+      k ∈ (dpf.gen lam (pointFunction n α (β : ZMod (p ^ τ)))).support →
+        (dpf.encodeKey (k j)).length = dpf.keyBitLen lam) :
+    (ringEDPIR dpf).queryBitLen lam α j = dpf.keyBitLen lam := by
+  rcases ((ringEDPIR dpf).que lam α).support_nonempty with ⟨q₀, hq₀⟩
+  have hk₀ := mem_dpf_support_of_mem_bind_pure hq₀
+  have hmem : dpf.keyBitLen lam ∈
+      { m : ℕ | ∃ q ∈ ((ringEDPIR dpf).que lam α).support,
+        m = ((ringEDPIR dpf).encodeQuery (q.1 j)).length } :=
+    ⟨q₀, hq₀, (hconst q₀.2 q₀.1 hk₀).symm⟩
+  exact le_antisymm (ringEDPIR_queryBitLen_le dpf lam α j)
+    (le_csSup ((ringEDPIR dpf).queryBitLen_local_bdd lam α j) hmem)
+
+/-- Per-server answer bit-length in `ringEDPIR dpf` equals `Nat.clog 2 (p ^ τ)`. -/
 @[simp]
 theorem ringEDPIR_ansBitLen {ℓ n p τ : ℕ} [Fact p.Prime] {Key : Type*}
     (dpf : ItDPFScheme ℓ n (ZMod (p ^ τ)) Key) (lam : ℕ) (x : Fin n → Bool) (α : Fin n)
     (j : Fin ℓ) :
-    (ringEDPIR dpf).ansBitLen lam x α j = Nat.clog 2 (p ^ τ) := rfl
+    (ringEDPIR dpf).ansBitLen lam x α j = Nat.clog 2 (p ^ τ) := by
+  rcases ((ringEDPIR dpf).que lam α).support_nonempty with ⟨q₀, hq₀⟩
+  have hmem : Nat.clog 2 (p ^ τ) ∈
+      { m : ℕ | ∃ q ∈ (ringEDPIR dpf).que lam α |>.support,
+        m = ((ringEDPIR dpf).encodeAns ((ringEDPIR dpf).ans x (q.1 j) j)).length } :=
+    ⟨q₀, hq₀, by simp only [ringEDPIR_encodeAns, zmodEncode_length]⟩
+  refine le_antisymm ?_ (le_csSup ((ringEDPIR dpf).ansBitLen_local_bdd lam x α j) hmem)
+  apply csSup_le'
+  rintro m ⟨q, _, rfl⟩
+  simp only [ringEDPIR_encodeAns, zmodEncode_length]
+  exact le_refl _
 
 end Construction
 
@@ -217,7 +280,7 @@ theorem ringEDPIR_queMarginal_eq_genMarginal {ℓ n p τ : ℕ} [Fact p.Prime] {
     PMF.bind_bind, PMF.pure_bind]
   rfl
 
-/-- **Theorem 2 (`\label{thm:privacy}`, perfect privacy)**: `ringEDPIR dpf` is perfectly
+/-- **Theorem 2 (perfect privacy)**: `ringEDPIR dpf` is perfectly
 `t`-private whenever `dpf` is perfectly `t`-private. -/
 theorem ringEDPIR_isPerfectPrivate {ℓ n p τ t : ℕ} [Fact p.Prime] {Key : Type*}
     {dpf : ItDPFScheme ℓ n (ZMod (p ^ τ)) Key} (hpriv : dpf.IsPerfectPrivate t) :
@@ -228,77 +291,29 @@ theorem ringEDPIR_isPerfectPrivate {ℓ n p τ t : ℕ} [Fact p.Prime] {Key : Ty
   funext β
   exact hpriv lam α₀ α₁ (β : ZMod (p ^ τ)) (β : ZMod (p ^ τ)) T hT
 
-/-- **Theorem 2 (`\label{thm:privacy}`, quantitative statistical privacy)**: if `dpf` is
+/-- **Theorem 2 (quantitative statistical privacy)**: if `dpf` is
 statistically `t`-private with statistical distance bound `δ`, then `ringEDPIR dpf` is
 statistically `t`-private with the same bound `δ`. -/
 theorem ringEDPIR_isStatisticallyPrivateWith {ℓ n p τ t : ℕ} [Fact p.Prime] {Key : Type*}
-    [Fintype Key] {dpf : ItDPFScheme ℓ n (ZMod (p ^ τ)) Key} {δ : ℕ → ℝ}
+    {dpf : ItDPFScheme ℓ n (ZMod (p ^ τ)) Key} {δ : ℕ → ℝ}
     (hpriv : dpf.IsStatisticallyPrivateWith t δ) :
     (ringEDPIR dpf).IsStatisticallyPrivateWith t δ := by
   intro lam α₀ α₁ T hT
   rw [ringEDPIR_queMarginal_eq_genMarginal, ringEDPIR_queMarginal_eq_genMarginal]
-  have h1 : Computability.statisticalDistance
+  have h1 : pmfStatDist
       ((PMF.uniformFintype (ZMod (p ^ τ))ˣ).bind fun β ↦
         dpf.genMarginal T lam (pointFunction n α₀ (β : ZMod (p ^ τ))))
       ((PMF.uniformFintype (ZMod (p ^ τ))ˣ).bind fun β ↦
         dpf.genMarginal T lam (pointFunction n α₁ (β : ZMod (p ^ τ)))) ≤
       ∑ β : (ZMod (p ^ τ))ˣ,
         ((PMF.uniformFintype (ZMod (p ^ τ))ˣ) β).toReal *
-          Computability.statisticalDistance
+          pmfStatDist
             (dpf.genMarginal T lam (pointFunction n α₀ (β : ZMod (p ^ τ))))
-            (dpf.genMarginal T lam (pointFunction n α₁ (β : ZMod (p ^ τ)))) := by
-    rw [Computability.statisticalDistance_def]
-    have hbind : ∀ (f : (ZMod (p ^ τ))ˣ → PMF (T → Key)) (qT : T → Key),
-        (((PMF.uniformFintype (ZMod (p ^ τ))ˣ).bind f) qT).toReal =
-          ∑ β : (ZMod (p ^ τ))ˣ,
-            ((PMF.uniformFintype (ZMod (p ^ τ))ˣ) β).toReal * (f β qT).toReal := by
-      intro f qT
-      rw [PMF.bind_apply, tsum_fintype, ENNReal.toReal_sum]
-      · exact Finset.sum_congr rfl fun _ _ ↦ ENNReal.toReal_mul
-      · intro β _
-        exact ENNReal.mul_ne_top (PMF.apply_ne_top _ _) (PMF.apply_ne_top _ _)
-    have habs : ∑ qT : T → Key,
-        |(((PMF.uniformFintype (ZMod (p ^ τ))ˣ).bind fun β ↦
-            dpf.genMarginal T lam (pointFunction n α₀ (β : ZMod (p ^ τ)))) qT).toReal -
-          (((PMF.uniformFintype (ZMod (p ^ τ))ˣ).bind fun β ↦
-            dpf.genMarginal T lam (pointFunction n α₁ (β : ZMod (p ^ τ)))) qT).toReal| ≤
-        ∑ β : (ZMod (p ^ τ))ˣ, ((PMF.uniformFintype (ZMod (p ^ τ))ˣ) β).toReal *
-          ∑ qT : T → Key,
-            |(dpf.genMarginal T lam (pointFunction n α₀ (β : ZMod (p ^ τ))) qT).toReal -
-              (dpf.genMarginal T lam (pointFunction n α₁ (β : ZMod (p ^ τ))) qT).toReal| := by
-      calc ∑ qT : T → Key, _
-          = ∑ qT : T → Key,
-              |∑ β : (ZMod (p ^ τ))ˣ, ((PMF.uniformFintype (ZMod (p ^ τ))ˣ) β).toReal *
-                ((dpf.genMarginal T lam (pointFunction n α₀ (β : ZMod (p ^ τ))) qT).toReal -
-                 (dpf.genMarginal T lam (pointFunction n α₁ (β : ZMod (p ^ τ))) qT).toReal)| := by
-            refine Finset.sum_congr rfl fun qT _ ↦ ?_
-            rw [hbind _ qT, hbind _ qT, ← Finset.sum_sub_distrib]
-            congr 1
-            exact Finset.sum_congr rfl fun _ _ ↦ by ring
-        _ ≤ ∑ qT : T → Key, ∑ β : (ZMod (p ^ τ))ˣ,
-              ((PMF.uniformFintype (ZMod (p ^ τ))ˣ) β).toReal *
-                |(dpf.genMarginal T lam (pointFunction n α₀ (β : ZMod (p ^ τ))) qT).toReal -
-                 (dpf.genMarginal T lam (pointFunction n α₁ (β : ZMod (p ^ τ))) qT).toReal| := by
-            refine Finset.sum_le_sum fun qT _ ↦ ?_
-            calc |∑ β, _| ≤ ∑ β, |_ * _| := Finset.abs_sum_le_sum_abs _ _
-              _ = _ := by
-                refine Finset.sum_congr rfl fun β _ ↦ ?_
-                rw [abs_mul, abs_of_nonneg ENNReal.toReal_nonneg]
-        _ = _ := by
-            rw [Finset.sum_comm]
-            refine Finset.sum_congr rfl fun β _ ↦ ?_
-            rw [← Finset.mul_sum]
-    calc (1 / 2 : ℝ) * ∑ qT : T → Key, _
-        ≤ (1 / 2 : ℝ) * ∑ β : (ZMod (p ^ τ))ˣ, ((PMF.uniformFintype (ZMod (p ^ τ))ˣ) β).toReal *
-            ∑ qT : T → Key, _ := mul_le_mul_of_nonneg_left habs (by positivity)
-      _ = _ := by
-          rw [Finset.mul_sum]
-          refine Finset.sum_congr rfl fun β _ ↦ ?_
-          rw [Computability.statisticalDistance_def]
-          ring
+            (dpf.genMarginal T lam (pointFunction n α₁ (β : ZMod (p ^ τ)))) :=
+    pmfStatDist_bind_fintype_le _ _ _
   have h2 : ∑ β : (ZMod (p ^ τ))ˣ,
       ((PMF.uniformFintype (ZMod (p ^ τ))ˣ) β).toReal *
-        Computability.statisticalDistance
+        pmfStatDist
           (dpf.genMarginal T lam (pointFunction n α₀ (β : ZMod (p ^ τ))))
           (dpf.genMarginal T lam (pointFunction n α₁ (β : ZMod (p ^ τ)))) ≤
       ∑ β : (ZMod (p ^ τ))ˣ, ((PMF.uniformFintype (ZMod (p ^ τ))ˣ) β).toReal * δ lam := by
@@ -307,17 +322,17 @@ theorem ringEDPIR_isStatisticallyPrivateWith {ℓ n p τ t : ℕ} [Fact p.Prime]
       (hpriv lam α₀ α₁ (β : ZMod (p ^ τ)) (β : ZMod (p ^ τ)) T hT) ENNReal.toReal_nonneg
   have hsum1 : ∑ β : (ZMod (p ^ τ))ˣ, ((PMF.uniformFintype (ZMod (p ^ τ))ˣ) β).toReal = 1 :=
     (PMF.uniformFintype (ZMod (p ^ τ))ˣ).isProbDist_toProbDist.sum_eq_one
-  calc Computability.statisticalDistance _ _
+  calc pmfStatDist _ _
       ≤ ∑ β : (ZMod (p ^ τ))ˣ, ((PMF.uniformFintype (ZMod (p ^ τ))ˣ) β).toReal * δ lam :=
         h1.trans h2
     _ = (∑ β : (ZMod (p ^ τ))ˣ, ((PMF.uniformFintype (ZMod (p ^ τ))ˣ) β).toReal) * δ lam :=
         (Finset.sum_mul _ _ _).symm
     _ = δ lam := by rw [hsum1, one_mul]
 
-/-- **Theorem 2 (`\label{thm:privacy}`, statistical privacy)**: `ringEDPIR dpf` is statistically
+/-- **Theorem 2 (statistical privacy)**: `ringEDPIR dpf` is statistically
 `t`-private whenever `dpf` is statistically `t`-private. -/
 theorem ringEDPIR_isStatisticallyPrivate {ℓ n p τ t : ℕ} [Fact p.Prime] {Key : Type*}
-    [Fintype Key] {dpf : ItDPFScheme ℓ n (ZMod (p ^ τ)) Key}
+    {dpf : ItDPFScheme ℓ n (ZMod (p ^ τ)) Key}
     (hpriv : dpf.IsStatisticallyPrivate t) :
     (ringEDPIR dpf).IsStatisticallyPrivate t := by
   obtain ⟨δ, hneg, hstat⟩ := hpriv
@@ -747,7 +762,7 @@ private theorem prob_marginal_uniform_unit_le {ℓ n p τ : ℕ} [Fact p.Prime] 
         dsimp only [invCard]
         rw [ENNReal.toReal_inv, ENNReal.toReal_natCast, card_units_zmod_prime_pow p τ hτ]
 
-/-- **Theorem 3 (`\label{thm:verifiable}`, perfect privacy)**: For `τ ≥ 1`, if `dpf` is correct
+/-- **Theorem 3 (perfect privacy)**: For `τ ≥ 1`, if `dpf` is correct
 and perfectly `t`-private, then `ringEDPIR dpf` is `(t, (p ^ τ - p ^ (τ - 1))⁻¹)`-verifiable. -/
 theorem ringEDPIR_isVerifiable_of_perfectPrivate {ℓ n p τ t : ℕ} [Fact p.Prime] {Key : Type*}
     {dpf : ItDPFScheme ℓ n (ZMod (p ^ τ)) Key} (hτ : 1 ≤ τ) (hcorr : dpf.IsCorrect)
@@ -774,11 +789,11 @@ theorem ringEDPIR_isVerifiable_of_perfectPrivate {ℓ n p τ t : ℕ} [Fact p.Pr
   exact prob_marginal_uniform_unit_le dpf hτ x α V adv
     (dpf.genMarginal V lam (pointFunction n α 0))
 
-/-- **Theorem 3 (`\label{thm:verifiable}`, statistical privacy with explicit slack)**: For `τ ≥ 1`,
+/-- **Theorem 3 (statistical privacy with explicit slack)**: For `τ ≥ 1`,
 if `dpf` is correct and statistically `t`-private with statistical distance bound `δ`, then
 `ringEDPIR dpf` is `(t, (p ^ τ - p ^ (τ - 1))⁻¹ + δ lam)`-verifiable. -/
 theorem ringEDPIR_isVerifiable_of_statisticallyPrivateWith {ℓ n p τ t : ℕ} [Fact p.Prime]
-    {Key : Type*} [Fintype Key] {dpf : ItDPFScheme ℓ n (ZMod (p ^ τ)) Key} {δ : ℕ → ℝ}
+    {Key : Type*} {dpf : ItDPFScheme ℓ n (ZMod (p ^ τ)) Key} {δ : ℕ → ℝ}
     (hτ : 1 ≤ τ) (hcorr : dpf.IsCorrect) (hpriv : dpf.IsStatisticallyPrivateWith t δ) :
     (ringEDPIR dpf).IsStatisticallyVerifiable t
       (fun lam ↦ ((p ^ τ - p ^ (τ - 1) : ℕ) : ℝ)⁻¹ + δ lam) := by
@@ -794,7 +809,7 @@ theorem ringEDPIR_isVerifiable_of_statisticallyPrivateWith {ℓ n p τ t : ℕ} 
       (((dpf.genMarginal V lam (pointFunction n α (β : ZMod (p ^ τ)))).bind
         (badAt β)) true).toReal ≤ ((μ₀.bind (badAt β)) true).toReal + δ lam := by
     intro β
-    have hdist := Computability.distinguishing_advantage_le_statisticalDistance
+    have hdist := distinguishing_advantage_le_pmfStatDist
       (dpf.genMarginal V lam (pointFunction n α (β : ZMod (p ^ τ)))) μ₀ (badAt β) true
     have hstat := hpriv lam α α (β : ZMod (p ^ τ)) 0 V hV
     linarith [(abs_le.mp hdist).2]
@@ -837,26 +852,41 @@ end Verifiability
 
 section Complexity
 
-/-- **Theorem 4 (query complexity)**: The total query bit-length across all `ℓ` servers in
+/-- Upper bound on total query bit-length across all `ℓ` servers in `ringEDPIR dpf`. -/
+theorem ringEDPIR_queryComplexity_le {ℓ n p τ : ℕ} [Fact p.Prime] {Key : Type*}
+    (dpf : ItDPFScheme ℓ n (ZMod (p ^ τ)) Key) (lam : ℕ) (α : Fin n) :
+    ∑ j : Fin ℓ, (ringEDPIR dpf).queryBitLen lam α j ≤ ℓ * dpf.keyBitLen lam := by
+  calc ∑ j : Fin ℓ, (ringEDPIR dpf).queryBitLen lam α j
+      ≤ ∑ _j : Fin ℓ, dpf.keyBitLen lam :=
+        Finset.sum_le_sum fun j _ ↦ ringEDPIR_queryBitLen_le dpf lam α j
+    _ = ℓ * dpf.keyBitLen lam := by simp [Finset.sum_const, smul_eq_mul]
+
+/-- **Theorem 4 (query complexity)**: When every server key generated at `lam` has constant encoded
+bit-length `dpf.keyBitLen lam`, the total query bit-length across all `ℓ` servers in
 `ringEDPIR dpf` is `ℓ * dpf.keyBitLen lam`. -/
 theorem ringEDPIR_queryComplexity {ℓ n p τ : ℕ} [Fact p.Prime] {Key : Type*}
-    (dpf : ItDPFScheme ℓ n (ZMod (p ^ τ)) Key) (lam : ℕ) (x : Fin n → Bool) (α : Fin n) :
-    ∑ j : Fin ℓ, (ringEDPIR dpf).queryBitLen lam x α j = ℓ * dpf.keyBitLen lam := by
-  simp [Finset.sum_const, smul_eq_mul]
+    (dpf : ItDPFScheme ℓ n (ZMod (p ^ τ)) Key) (lam : ℕ) (α : Fin n)
+    (hconst : ∀ (α' : Fin n) (β : ZMod (p ^ τ)) (k : Fin ℓ → Key) (j : Fin ℓ),
+      k ∈ (dpf.gen lam (pointFunction n α' β)).support →
+        (dpf.encodeKey (k j)).length = dpf.keyBitLen lam) :
+    ∑ j : Fin ℓ, (ringEDPIR dpf).queryBitLen lam α j = ℓ * dpf.keyBitLen lam := by
+  have hper : ∀ j : Fin ℓ, (ringEDPIR dpf).queryBitLen lam α j = dpf.keyBitLen lam :=
+    fun j ↦ ringEDPIR_queryBitLen dpf lam α j (fun β k hk ↦ hconst α (β : ZMod (p ^ τ)) k j hk)
+  simp [hper, Finset.sum_const, smul_eq_mul]
 
 /-- **Theorem 4 (answer complexity)**: The total answer bit-length across all `ℓ` servers in
 `ringEDPIR dpf` is `ℓ * Nat.clog 2 (p ^ τ)`. -/
 theorem ringEDPIR_ansComplexity {ℓ n p τ : ℕ} [Fact p.Prime] {Key : Type*}
     (dpf : ItDPFScheme ℓ n (ZMod (p ^ τ)) Key) (lam : ℕ) (x : Fin n → Bool) (α : Fin n) :
     ∑ j : Fin ℓ, (ringEDPIR dpf).ansBitLen lam x α j = ℓ * Nat.clog 2 (p ^ τ) := by
-  simp [Finset.sum_const, smul_eq_mul]
+  simp [ringEDPIR_ansBitLen dpf, Finset.sum_const, smul_eq_mul]
 
 /-- The per-answer bit-length of `ringEDPIR dpf` is at most `τ * Nat.clog 2 p`. -/
 theorem ringEDPIR_ansBitLen_le {ℓ n p τ : ℕ} [Fact p.Prime] {Key : Type*}
     (dpf : ItDPFScheme ℓ n (ZMod (p ^ τ)) Key) (lam : ℕ) (x : Fin n → Bool) (α : Fin n)
     (j : Fin ℓ) :
     (ringEDPIR dpf).ansBitLen lam x α j ≤ τ * Nat.clog 2 p := by
-  rw [ringEDPIR_ansBitLen, Nat.clog_le_iff_le_pow (by norm_num)]
+  rw [ringEDPIR_ansBitLen dpf, Nat.clog_le_iff_le_pow (by norm_num)]
   calc p ^ τ ≤ (2 ^ Nat.clog 2 p) ^ τ :=
         Nat.pow_le_pow_left (Nat.le_pow_clog (by norm_num) p) τ
     _ = 2 ^ (Nat.clog 2 p * τ) := (pow_mul 2 _ τ).symm
@@ -867,15 +897,39 @@ theorem ringEDPIR_ansBitLen_two {ℓ n τ : ℕ} {Key : Type*}
     (dpf : ItDPFScheme ℓ n (ZMod (2 ^ τ)) Key) (lam : ℕ) (x : Fin n → Bool) (α : Fin n)
     (j : Fin ℓ) :
     (ringEDPIR dpf).ansBitLen lam x α j = τ := by
-  rw [ringEDPIR_ansBitLen, Nat.clog_pow 2 τ (by norm_num)]
+  rw [ringEDPIR_ansBitLen dpf, Nat.clog_pow 2 τ (by norm_num)]
 
-/-- **Theorem 4 (total communication complexity)**: For `0 < n`, the worst-case communication
-complexity of `ringEDPIR dpf` is `ℓ * (dpf.keyBitLen lam + Nat.clog 2 (p ^ τ))`. -/
+/-- Upper bound on worst-case communication complexity of `ringEDPIR dpf`. -/
+theorem ringEDPIR_commComplexity_le {ℓ n p τ : ℕ} [Fact p.Prime] {Key : Type*}
+    (dpf : ItDPFScheme ℓ n (ZMod (p ^ τ)) Key) (lam : ℕ) :
+    (ringEDPIR dpf).commComplexity lam ≤ ℓ * (dpf.keyBitLen lam + Nat.clog 2 (p ^ τ)) := by
+  refine ItEDPIRScheme.commComplexity_le_of_bounds (ringEDPIR dpf) lam
+    (dpf.keyBitLen lam) (Nat.clog 2 (p ^ τ)) ?_ ?_
+  · intro α q j hq
+    exact dpf.encodeKey_length_le_keyBitLen lam α (q.2 : ZMod (p ^ τ)) q.1 j
+      (mem_dpf_support_of_mem_bind_pure hq)
+  · intro x α q j _
+    simp only [ringEDPIR_encodeAns, zmodEncode_length]
+    exact le_refl _
+
+/-- **Theorem 4 (total communication complexity)**: For `0 < n`, when every key generated at `lam`
+has constant encoded bit-length `dpf.keyBitLen lam`, the worst-case communication complexity of
+`ringEDPIR dpf` is `ℓ * (dpf.keyBitLen lam + Nat.clog 2 (p ^ τ))`. -/
 theorem ringEDPIR_commComplexity {ℓ n p τ : ℕ} [Fact p.Prime] {Key : Type*}
-    (dpf : ItDPFScheme ℓ n (ZMod (p ^ τ)) Key) (hn : 0 < n) (lam : ℕ) :
+    (dpf : ItDPFScheme ℓ n (ZMod (p ^ τ)) Key) (hn : 0 < n) (lam : ℕ)
+    (hconst : ∀ (α : Fin n) (β : ZMod (p ^ τ)) (k : Fin ℓ → Key) (j : Fin ℓ),
+      k ∈ (dpf.gen lam (pointFunction n α β)).support →
+        (dpf.encodeKey (k j)).length = dpf.keyBitLen lam) :
     (ringEDPIR dpf).commComplexity lam = ℓ * (dpf.keyBitLen lam + Nat.clog 2 (p ^ τ)) := by
-  refine ItEDPIRScheme.commComplexity_eq_of_const hn (ringEDPIR dpf) lam _ fun x α ↦ ?_
-  simp [Finset.sum_const, smul_eq_mul]
+  refine ItEDPIRScheme.commComplexity_eq_of_const hn (ringEDPIR dpf) lam _ fun x α q hq ↦ ?_
+  have hk := mem_dpf_support_of_mem_bind_pure hq
+  calc ∑ j : Fin ℓ, (((ringEDPIR dpf).encodeQuery (q.1 j)).length +
+          ((ringEDPIR dpf).encodeAns ((ringEDPIR dpf).ans x (q.1 j) j)).length)
+      = ∑ j : Fin ℓ, (dpf.keyBitLen lam + Nat.clog 2 (p ^ τ)) := by
+        refine Finset.sum_congr rfl fun j _ ↦ ?_
+        simp only [ringEDPIR_encodeQuery, ringEDPIR_encodeAns, zmodEncode_length]
+        rw [hconst α (q.2 : ZMod (p ^ τ)) q.1 j hk]
+    _ = ℓ * (dpf.keyBitLen lam + Nat.clog 2 (p ^ τ)) := by simp [Finset.sum_const, smul_eq_mul]
 
 end Complexity
 

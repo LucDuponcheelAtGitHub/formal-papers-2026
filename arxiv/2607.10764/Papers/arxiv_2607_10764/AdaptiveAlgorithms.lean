@@ -33,24 +33,32 @@ This module formalizes Sections IV-A through IV-D and Section V-D of
   `eq_lcmvWeight_of_constraint_and_quadForm_eq`, `atomicPenalizedCovariance`,
   `atomicPenalizedBeamformer`, `tendsto_atomicPenalizedBeamformer`,
   `tendsto_uniformAtomicPenalizedBeamformer`, `lcmv_target_collapse_of_correlated_null`.
-- Cutting-plane SOCP: `IsCuttingPlaneBeamSeq`, `isCuttingPlaneBeamSeq_iff_isLocalReductionSeq`,
-  `cuttingPlaneValue`, `cuttingPlaneValue_antitone`,
-  `canonicalBeamOptimalValue_le_cuttingPlaneValue`, `tendsto_cuttingPlaneValue`,
-  `exists_finite_eps_termination_cuttingPlane`.
+- Cutting-plane SOCP (canonical SIP): `IsCuttingPlaneBeamSeq`,
+  `isCuttingPlaneBeamSeq_iff_isLocalReductionSeq`, `cuttingPlaneValue`,
+  `cuttingPlaneValue_antitone`, `canonicalBeamOptimalValue_le_cuttingPlaneValue`,
+  `tendsto_cuttingPlaneValue`, `exists_finite_eps_termination_cuttingPlane`.
+- Cutting-plane SOCP (soft-penalty reference SOCP): `referenceSOCPOptimalValue`,
+  `IsCuttingPlaneSOCPSeq`, `cuttingPlaneSOCPValue`, `exists_isReferenceSOCPOptimal`,
+  `isCuttingPlaneSOCPSeq_iff_isLocalReductionSeq`, `cuttingPlaneSOCPValue_antitone`,
+  `referenceSOCPOptimalValue_le_cuttingPlaneSOCPValue`, `exists_isCuttingPlaneSOCPSeq`,
+  `tendsto_cuttingPlaneSOCPValue`, `exists_finite_eps_termination_cuttingPlaneSOCP`.
 
 ## Source correspondence
 
-- `\label{sec:mvdr}`, `\label{alg:mvdr}` (Section IV-B, lines 2539–2575).
-- `\label{sec:lcmv}`,
-  `\label{sec:lcmv-failure}` (Section IV-C, lines 2577–2606; Section V-D, lines 2981–2991).
-- `\label{sec:socp}`, `\label{prop:cp-conv}` (Section IV-D, lines 2634–2707).
+- Section IV-B / Algorithm 1 (lines 2539–2575): MVDR declarations.
+- Section IV-C / Algorithm 2 and Remark 7 (lines 2577–2606; Section V-D, lines 2981–2991):
+  LCMV and target-collapse declarations.
+- Section IV-D / Algorithm 3 and Proposition 6 (lines 2634–2707): canonical SIP and soft-penalty
+  reference SOCP cutting-plane convergence declarations.
 
 ## Formalization Notes
 
-None.
+Formalizes cutting-plane monotonicity, asymptotic value convergence, and finite
+$\varepsilon$-termination both for the v1 canonical hard-constrained SIP (`IsCuttingPlaneBeamSeq`)
+and for the soft-penalty reference SOCP (`IsCuttingPlaneSOCPSeq`).
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2607_10764
 
@@ -67,7 +75,7 @@ variable {N M : ℕ}
 noncomputable def mvdrWeight (Rg : Matrix (Fin M) (Fin M) ℂ) (a_t : Fin M → ℂ) : Fin M → ℂ :=
   Rg⁻¹ *ᵥ a_t
 theorem mvdrWeight_def (Rg : Matrix (Fin M) (Fin M) ℂ) (a_t : Fin M → ℂ) :
-    mvdrWeight Rg a_t = Rg⁻¹ *ᵥ a_t := rfl
+    mvdrWeight Rg a_t = Rg⁻¹ *ᵥ a_t := by rfl
 
 private theorem mulVec_inv_mulVec_of_posDef {Rg : Matrix (Fin M) (Fin M) ℂ}
     (hRg : Rg.PosDef) (v : Fin M → ℂ) : Rg *ᵥ (Rg⁻¹ *ᵥ v) = v := by
@@ -160,7 +168,7 @@ theorem meanSIR_le_meanSIR_mvdrWeight {Rg : Matrix (Fin M) (Fin M) ℂ} (hRg : R
 noncomputable def sampleCovarianceMatrix (A_g : Matrix (Fin N) (Fin M) ℂ) :
     Matrix (Fin M) (Fin M) ℂ := ((N : ℝ)⁻¹ : ℂ) • (A_gᴴ * A_g)
 theorem sampleCovarianceMatrix_def (A_g : Matrix (Fin N) (Fin M) ℂ) :
-    sampleCovarianceMatrix A_g = ((N : ℝ)⁻¹ : ℂ) • (A_gᴴ * A_g) := rfl
+    sampleCovarianceMatrix A_g = ((N : ℝ)⁻¹ : ℂ) • (A_gᴴ * A_g) := by rfl
 
 /-- `sampleCovarianceMatrix A_g` is positive semidefinite. -/
 theorem posSemidef_sampleCovarianceMatrix (A_g : Matrix (Fin N) (Fin M) ℂ) :
@@ -179,7 +187,7 @@ $R_g + (\varepsilon\, \mathrm{Re}(\mathrm{tr}(R_g)) / M) I_M \in \mathbb{C}^{M \
 noncomputable def diagonallyLoadedCovariance (Rg : Matrix (Fin M) (Fin M) ℂ) (ε : ℝ) :
     Matrix (Fin M) (Fin M) ℂ := Rg + ((ε * (Rg.trace).re / (M : ℝ)) : ℂ) • 1
 theorem diagonallyLoadedCovariance_def (Rg : Matrix (Fin M) (Fin M) ℂ) (ε : ℝ) :
-    diagonallyLoadedCovariance Rg ε = Rg + ((ε * (Rg.trace).re / (M : ℝ)) : ℂ) • 1 := rfl
+    diagonallyLoadedCovariance Rg ε = Rg + ((ε * (Rg.trace).re / (M : ℝ)) : ℂ) • 1 := by rfl
 
 /-- Strict positive definiteness of `diagonallyLoadedCovariance Rg ε` when $M > 0$, $R_g$ is
 positive semidefinite with $\mathrm{Re}(\mathrm{tr}(R_g)) > 0$, and $\varepsilon > 0$. -/
@@ -201,7 +209,7 @@ theorem posDef_diagonallyLoadedCovariance [NeZero M] {Rg : Matrix (Fin M) (Fin M
 noncomputable def powerNormalizedWeight (P_tot : ℝ) (w : Fin M → ℂ) : Fin M → ℂ :=
   (Real.sqrt (P_tot / vecNormSq w) : ℂ) • w
 theorem powerNormalizedWeight_def (P_tot : ℝ) (w : Fin M → ℂ) :
-    powerNormalizedWeight P_tot w = (Real.sqrt (P_tot / vecNormSq w) : ℂ) • w := rfl
+    powerNormalizedWeight P_tot w = (Real.sqrt (P_tot / vecNormSq w) : ℂ) • w := by rfl
 
 /-- `powerNormalizedWeight P_tot w` has squared $\ell_2$ norm $P_{\mathrm{tot}}$ whenever
 $P_{\mathrm{tot}} \ge 0$ and $w \neq 0$. -/
@@ -237,13 +245,13 @@ noncomputable def lcmvWeight (Rg : Matrix (Fin M) (Fin M) ℂ)
     (C : Matrix (Fin M) (Fin K) ℂ) (f : Fin K → ℂ) : Fin M → ℂ :=
   Rg⁻¹ *ᵥ (C *ᵥ ((Cᴴ * Rg⁻¹ * C)⁻¹ *ᵥ f))
 theorem lcmvWeight_def (Rg : Matrix (Fin M) (Fin M) ℂ) (C : Matrix (Fin M) (Fin K) ℂ)
-    (f : Fin K → ℂ) : lcmvWeight Rg C f = Rg⁻¹ *ᵥ (C *ᵥ ((Cᴴ * Rg⁻¹ * C)⁻¹ *ᵥ f)) := rfl
+    (f : Fin K → ℂ) : lcmvWeight Rg C f = Rg⁻¹ *ᵥ (C *ᵥ ((Cᴴ * Rg⁻¹ * C)⁻¹ *ᵥ f)) := by rfl
 
 /-- Canonical LCMV response vector $f = [1, 0, \dots, 0]^T \in \mathbb{C}^{K+1}$. -/
 def lcmvResponseVec (K : ℕ) : Fin (K + 1) → ℂ := Fin.cases 1 (fun _ ↦ 0)
-theorem lcmvResponseVec_def (K : ℕ) : lcmvResponseVec K = Fin.cases 1 (fun _ ↦ 0) := rfl
-@[simp, grind =] theorem lcmvResponseVec_zero (K : ℕ) : lcmvResponseVec K 0 = 1 := rfl
-@[simp, grind =] theorem lcmvResponseVec_succ (i : Fin K) : lcmvResponseVec K i.succ = 0 := rfl
+theorem lcmvResponseVec_def (K : ℕ) : lcmvResponseVec K = Fin.cases 1 (fun _ ↦ 0) := by rfl
+@[simp, grind =] theorem lcmvResponseVec_zero (K : ℕ) : lcmvResponseVec K 0 = 1 := by rfl
+@[simp, grind =] theorem lcmvResponseVec_succ (i : Fin K) : lcmvResponseVec K i.succ = 0 := by rfl
 
 /-- LCMV constraint matrix $C = [a_t, a(q_1), \dots, a(q_K)] \in \mathbb{C}^{M \times (K+1)}$. -/
 def lcmvConstraintMatrix (a_t : Fin M → ℂ) (a : Q → Fin M → ℂ)
@@ -251,23 +259,23 @@ def lcmvConstraintMatrix (a_t : Fin M → ℂ) (a : Q → Fin M → ℂ)
   Matrix.of fun m j ↦ Fin.cases (a_t m) (fun i ↦ a (q_atom i) m) j
 theorem lcmvConstraintMatrix_def (a_t : Fin M → ℂ) (a : Q → Fin M → ℂ) (q_atom : Fin K → Q) :
     lcmvConstraintMatrix a_t a q_atom =
-      Matrix.of fun m j ↦ Fin.cases (a_t m) (fun i ↦ a (q_atom i) m) j := rfl
+      Matrix.of fun m j ↦ Fin.cases (a_t m) (fun i ↦ a (q_atom i) m) j := by rfl
 @[simp, grind =]
 theorem lcmvConstraintMatrix_apply_zero (a_t : Fin M → ℂ) (a : Q → Fin M → ℂ)
-    (q_atom : Fin K → Q) (m : Fin M) : lcmvConstraintMatrix a_t a q_atom m 0 = a_t m := rfl
+    (q_atom : Fin K → Q) (m : Fin M) : lcmvConstraintMatrix a_t a q_atom m 0 = a_t m := by rfl
 @[simp, grind =]
 theorem lcmvConstraintMatrix_apply_succ (a_t : Fin M → ℂ) (a : Q → Fin M → ℂ)
     (q_atom : Fin K → Q) (m : Fin M) (i : Fin K) :
-    lcmvConstraintMatrix a_t a q_atom m i.succ = a (q_atom i) m := rfl
+    lcmvConstraintMatrix a_t a q_atom m i.succ = a (q_atom i) m := by rfl
 
 /-- Null-atom steering matrix $B = [a(q_1), \dots, a(q_K)] \in \mathbb{C}^{M \times K}$. -/
 def lcmvNullMatrix (a : Q → Fin M → ℂ) (q_atom : Fin K → Q) : Matrix (Fin M) (Fin K) ℂ :=
   Matrix.of fun m i ↦ a (q_atom i) m
 theorem lcmvNullMatrix_def (a : Q → Fin M → ℂ) (q_atom : Fin K → Q) :
-    lcmvNullMatrix a q_atom = Matrix.of fun m i ↦ a (q_atom i) m := rfl
+    lcmvNullMatrix a q_atom = Matrix.of fun m i ↦ a (q_atom i) m := by rfl
 @[simp, grind =]
 theorem lcmvNullMatrix_apply (a : Q → Fin M → ℂ) (q_atom : Fin K → Q) (m : Fin M) (i : Fin K) :
-    lcmvNullMatrix a q_atom m i = a (q_atom i) m := rfl
+    lcmvNullMatrix a q_atom m i = a (q_atom i) m := by rfl
 
 /-- The Gram product $B B^H$ of `lcmvNullMatrix a q_atom` equals $\sum_{i=1}^K a(q_i) a(q_i)^H$. -/
 theorem lcmvNullMatrix_mul_conjTranspose (a : Q → Fin M → ℂ) (q_atom : Fin K → Q) :
@@ -283,7 +291,7 @@ noncomputable def atomicPenalizedCovariance (Rg : Matrix (Fin M) (Fin M) ℂ)
 theorem atomicPenalizedCovariance_def (Rg : Matrix (Fin M) (Fin M) ℂ)
     (a : Q → Fin M → ℂ) (q_atom : Fin K → Q) (μ : Fin K → ℝ) :
     atomicPenalizedCovariance Rg a q_atom μ =
-      Rg + ∑ i : Fin K, (μ i : ℂ) • steeringOuterProd (a (q_atom i)) := rfl
+      Rg + ∑ i : Fin K, (μ i : ℂ) • steeringOuterProd (a (q_atom i)) := by rfl
 
 /-- Target-normalized dual beamformer
 $w_{\mathrm{pen}}(\mu) = (a_t^H R_g(\mu)^{-1} a_t)^{-1} R_g(\mu)^{-1} a_t \in \mathbb{C}^M$. -/
@@ -295,7 +303,7 @@ theorem atomicPenalizedBeamformer_def (Rg : Matrix (Fin M) (Fin M) ℂ)
     (a_t : Fin M → ℂ) (a : Q → Fin M → ℂ) (q_atom : Fin K → Q) (μ : Fin K → ℝ) :
     atomicPenalizedBeamformer Rg a_t a q_atom μ =
       (star a_t ⬝ᵥ ((atomicPenalizedCovariance Rg a q_atom μ)⁻¹ *ᵥ a_t))⁻¹ •
-        ((atomicPenalizedCovariance Rg a q_atom μ)⁻¹ *ᵥ a_t) := rfl
+        ((atomicPenalizedCovariance Rg a q_atom μ)⁻¹ *ᵥ a_t) := by rfl
 
 section LCMVProps
 
@@ -608,7 +616,7 @@ structure IsCuttingPlaneBeamSeq (a_t : Fin M → ℂ) (a : Q → Fin M → ℂ) 
 def cuttingPlaneValue (a_t : Fin M → ℂ) (w_seq : ℕ → Fin M → ℂ) (k : ℕ) : ℝ :=
   (star a_t ⬝ᵥ w_seq k).re
 theorem cuttingPlaneValue_def (a_t : Fin M → ℂ) (w_seq : ℕ → Fin M → ℂ) (k : ℕ) :
-    cuttingPlaneValue a_t w_seq k = (star a_t ⬝ᵥ w_seq k).re := rfl
+    cuttingPlaneValue a_t w_seq k = (star a_t ⬝ᵥ w_seq k).re := by rfl
 
 section CuttingPlaneProps
 
@@ -624,11 +632,11 @@ theorem isCuttingPlaneBeamSeq_iff_isLocalReductionSeq :
    fun h ↦ ⟨h.S_mono, h.S_subset, h.x_opt, h.u_worst, h.u_mem_of_pos⟩⟩
 
 private theorem canonicalBeamSIP_obj (w : Fin M → ℂ) :
-    (canonicalBeamSIP a_t a G τ P_tot).obj w = -(star a_t ⬝ᵥ w).re := rfl
+    (canonicalBeamSIP a_t a G τ P_tot).obj w = -(star a_t ⬝ᵥ w).re := by rfl
 private theorem canonicalBeamSIP_baseSet :
-    (canonicalBeamSIP a_t a G τ P_tot).baseSet = {w | vecNormSq w ≤ P_tot} := rfl
+    (canonicalBeamSIP a_t a G τ P_tot).baseSet = {w | vecNormSq w ≤ P_tot} := by rfl
 private theorem canonicalBeamSIP_constraint :
-    (canonicalBeamSIP a_t a G τ P_tot).constraint = fun w q ↦ ‖star (a q) ⬝ᵥ w‖ ^ 2 - τ := rfl
+    (canonicalBeamSIP a_t a G τ P_tot).constraint = fun w q ↦ ‖star (a q) ⬝ᵥ w‖ ^ 2 - τ := by rfl
 private theorem zero_mem_canonicalBeamFeasible (hτ : 0 ≤ τ) (hP : 0 ≤ P_tot) :
     IsCanonicalBeamFeasible a G τ P_tot 0 :=
   ⟨fun _ _ ↦ by simpa using hτ, by simpa [vecNormSq_eq_zero_iff.mpr rfl] using hP⟩
@@ -824,6 +832,429 @@ theorem exists_finite_eps_termination_cuttingPlane
 
 end CuttingPlaneTopology
 end CuttingPlaneProps
+
+/-- Optimal value
+$J_{\mathrm{SOCP}}^\star = \sup\{\mathrm{Re}(a_t^H w) - \beta t_g \mid (w, t_g) \text{ feasible}\}$
+of the soft-penalty reference SOCP. -/
+noncomputable def referenceSOCPOptimalValue (a_t : Fin M → ℂ) (a : Q → Fin M → ℂ) (G : Set Q)
+    (P_tot β : ℝ) : ℝ :=
+  sSup ((fun p : (Fin M → ℂ) × ℝ ↦ referenceSOCPObj a_t β p.1 p.2) ''
+    {p | IsReferenceSOCPFeasible a_t a G P_tot p.1 p.2})
+
+theorem referenceSOCPOptimalValue_def (a_t : Fin M → ℂ) (a : Q → Fin M → ℂ) (G : Set Q)
+    (P_tot β : ℝ) :
+    referenceSOCPOptimalValue a_t a G P_tot β =
+      sSup ((fun p : (Fin M → ℂ) × ℝ ↦ referenceSOCPObj a_t β p.1 p.2) ''
+        {p | IsReferenceSOCPFeasible a_t a G P_tot p.1 p.2}) := by
+  rfl
+
+/-- Exact 0-indexed cutting-plane sequence `(G_seq, w_seq, t_seq, q_seq)` for the soft-penalty
+reference SOCP (Algorithm 3, `_used_paper_TWC_FULL.tex:2643-2657`), where `(w_seq k, t_seq k)`
+solves the `G_seq k`-relaxed SOCP, `q_seq k ∈ G` maximizes $|a(q)^H w_k|$ over $q \in G$, and
+`q_seq k` is adjoined to `G_seq (k + 1)` whenever $|a(q_k)^H w_k| - t_{g,k} > 0$. -/
+structure IsCuttingPlaneSOCPSeq (a_t : Fin M → ℂ) (a : Q → Fin M → ℂ) (G : Set Q)
+    (P_tot β : ℝ) (G_seq : ℕ → Set Q) (w_seq : ℕ → Fin M → ℂ) (t_seq : ℕ → ℝ)
+    (q_seq : ℕ → Q) : Prop where
+  /-- Monotonicity of the active working sets `G_seq k₁ ⊆ G_seq k₂` for `k₁ ≤ k₂`. -/
+  G_mono : Monotone G_seq
+  /-- Containment of every active working set in the protection region `G`. -/
+  G_subset : ∀ k, G_seq k ⊆ G
+  /-- Subproblem optimality of `(w_seq k, t_seq k)` on the `G_seq k`-relaxed reference SOCP. -/
+  wt_opt : ∀ k, IsReferenceSOCPOptimal a_t a (G_seq k) P_tot β (w_seq k) (t_seq k)
+  /-- Worst-violator oracle maximality of `q_seq k ∈ G` at iterate `w_seq k`. -/
+  q_worst : ∀ k, q_seq k ∈ G ∧ IsMaxOn (fun q ↦ ‖star (a q) ⬝ᵥ w_seq k‖) G (q_seq k)
+  /-- Cut insertion `q_seq k ∈ G_seq (k + 1)` whenever `|a(q_k)^H w_k| - t_{g,k} > 0`. -/
+  q_mem_of_pos : ∀ k, 0 < ‖star (a (q_seq k)) ⬝ᵥ w_seq k‖ - t_seq k → q_seq k ∈ G_seq (k + 1)
+
+/-- Outer-iteration soft-penalty SOCP value $J_k = \mathrm{Re}(a_t^H w_k) - \beta t_{g,k}$ along
+`(w_seq, t_seq)`. -/
+def cuttingPlaneSOCPValue (a_t : Fin M → ℂ) (β : ℝ) (w_seq : ℕ → Fin M → ℂ) (t_seq : ℕ → ℝ)
+    (k : ℕ) : ℝ :=
+  referenceSOCPObj a_t β (w_seq k) (t_seq k)
+
+theorem cuttingPlaneSOCPValue_def (a_t : Fin M → ℂ) (β : ℝ) (w_seq : ℕ → Fin M → ℂ)
+    (t_seq : ℕ → ℝ) (k : ℕ) :
+    cuttingPlaneSOCPValue a_t β w_seq t_seq k = (star a_t ⬝ᵥ w_seq k).re - β * t_seq k := by
+  rfl
+
+section CuttingPlaneSOCPProps
+
+variable {a_t : Fin M → ℂ} {a : Q → Fin M → ℂ} {G : Set Q} {P_tot β : ℝ}
+variable {G_seq : ℕ → Set Q} {w_seq : ℕ → Fin M → ℂ} {t_seq : ℕ → ℝ} {q_seq : ℕ → Q}
+
+private theorem norm_dotProduct_le_sqrt_vecNormSq_mul (u v : Fin M → ℂ) :
+    ‖star u ⬝ᵥ v‖ ≤ Real.sqrt (vecNormSq u * vecNormSq v) := by
+  refine Real.le_sqrt_of_sq_le ?_
+  calc ‖star u ⬝ᵥ v‖ ^ 2
+      ≤ (∑ m : Fin M, ‖star (u m) * v m‖) ^ 2 := by
+        rw [dotProduct]; exact pow_le_pow_left₀ (norm_nonneg _) (norm_sum_le _ _) 2
+    _ = (∑ m : Fin M, ‖u m‖ * ‖v m‖) ^ 2 := by simp
+    _ ≤ (∑ m : Fin M, ‖u m‖ ^ 2) * ∑ m : Fin M, ‖v m‖ ^ 2 :=
+        Finset.sum_mul_sq_le_sq_mul_sq Finset.univ _ _
+    _ = vecNormSq u * vecNormSq v := by rw [vecNormSq_def, vecNormSq_def]
+
+/-- Representation of the soft-penalty reference SOCP on `[0, \sqrt{\|a_t\|_2^2 P_{\mathrm{tot}}} /
+\beta]` as an `Optimization.SemiInfiniteProgram`. -/
+@[expose]
+noncomputable def referenceBeamSOCPSIP (a_t : Fin M → ℂ) (a : Q → Fin M → ℂ)
+    (G : Set Q) (P_tot β : ℝ) : SemiInfiniteProgram ((Fin M → ℂ) × ℝ) Q where
+  baseSet := {p | vecNormSq p.1 ≤ P_tot ∧ (star a_t ⬝ᵥ p.1).im = 0 ∧
+    0 ≤ p.2 ∧ p.2 ≤ Real.sqrt (vecNormSq a_t * P_tot) / β}
+  indexSet := G
+  obj := fun p ↦ -referenceSOCPObj a_t β p.1 p.2
+  constraint := fun p q ↦ ‖star (a q) ⬝ᵥ p.1‖ - p.2
+
+theorem referenceBeamSOCPSIP_def (a_t : Fin M → ℂ) (a : Q → Fin M → ℂ)
+    (G : Set Q) (P_tot β : ℝ) :
+    referenceBeamSOCPSIP a_t a G P_tot β =
+      { baseSet := {p | vecNormSq p.1 ≤ P_tot ∧ (star a_t ⬝ᵥ p.1).im = 0 ∧
+          0 ≤ p.2 ∧ p.2 ≤ Real.sqrt (vecNormSq a_t * P_tot) / β}
+        indexSet := G
+        obj := fun p ↦ -referenceSOCPObj a_t β p.1 p.2
+        constraint := fun p q ↦ ‖star (a q) ⬝ᵥ p.1‖ - p.2 } := by
+  rfl
+
+private theorem zero_mem_referenceSOCPFeasible (a_t : Fin M → ℂ) (a : Q → Fin M → ℂ) (S : Set Q)
+    (hP : 0 ≤ P_tot) : IsReferenceSOCPFeasible a_t a S P_tot 0 0 :=
+  ⟨le_rfl, by simp, fun _ _ ↦ by simp, by simpa [vecNormSq_eq_zero_iff.mpr rfl] using hP⟩
+
+private theorem zero_mem_referenceBeamSOCPSIP_feasibleOn (a_t : Fin M → ℂ) (a : Q → Fin M → ℂ)
+    (G S : Set Q) (hP : 0 ≤ P_tot) (hβ : 0 < β) :
+    ((0 : Fin M → ℂ), (0 : ℝ)) ∈ (referenceBeamSOCPSIP a_t a G P_tot β).feasibleOn S := by
+  rw [SemiInfiniteProgram.mem_feasibleOn_iff]
+  dsimp only [referenceBeamSOCPSIP]
+  refine ⟨⟨by simpa [vecNormSq_eq_zero_iff.mpr rfl] using hP, by simp, le_rfl,
+    div_nonneg (Real.sqrt_nonneg _) hβ.le⟩, fun _ _ ↦ by simp⟩
+
+private theorem isCompact_baseSet_referenceBeamSOCPSIP (a_t : Fin M → ℂ) (a : Q → Fin M → ℂ)
+    (G : Set Q) (P_tot β : ℝ) :
+    IsCompact (referenceBeamSOCPSIP a_t a G P_tot β).baseSet := by
+  have hpow : IsCompact {w : Fin M → ℂ | vecNormSq w ≤ P_tot} := by
+    rw [show {w : Fin M → ℂ | vecNormSq w ≤ P_tot} =
+      {w | IsCanonicalBeamFeasible a ∅ 0 P_tot w} by ext w; simp [isCanonicalBeamFeasible_iff]]
+    exact isCompact_canonicalBeamFeasibleSet a ∅ 0 P_tot
+  have him : IsClosed {w : Fin M → ℂ | (star a_t ⬝ᵥ w).im = 0} :=
+    isClosed_eq (by
+      have hdot : Continuous fun w : Fin M → ℂ ↦ star a_t ⬝ᵥ w := by
+        simp_rw [dotProduct]; fun_prop
+      exact Complex.continuous_im.comp hdot) continuous_const
+  have heq : (referenceBeamSOCPSIP a_t a G P_tot β).baseSet =
+      ({w : Fin M → ℂ | vecNormSq w ≤ P_tot} ∩ {w | (star a_t ⬝ᵥ w).im = 0}) ×ˢ
+        Set.Icc 0 (Real.sqrt (vecNormSq a_t * P_tot) / β) := by
+    ext ⟨w, t⟩
+    simp [referenceBeamSOCPSIP, Set.mem_prod, Set.mem_Icc, and_assoc]
+  rw [heq]
+  exact (hpow.inter_right him).prod isCompact_Icc
+
+private theorem isOptimalOn_referenceBeamSOCPSIP_iff (hP : 0 ≤ P_tot) (hβ : 0 < β)
+    (S : Set Q) (w_star : Fin M → ℂ) (t_star : ℝ) :
+    (referenceBeamSOCPSIP a_t a G P_tot β).IsOptimalOn S (w_star, t_star) ↔
+      IsReferenceSOCPOptimal a_t a S P_tot β w_star t_star := by
+  constructor
+  · intro hopt
+    obtain ⟨hmem, hmin⟩ := SemiInfiniteProgram.isOptimalOn_iff.mp hopt
+    rw [SemiInfiniteProgram.mem_feasibleOn_iff] at hmem
+    dsimp only [referenceBeamSOCPSIP] at hmem
+    refine ⟨⟨hmem.1.2.2.1, hmem.1.2.1, fun q hq ↦ sub_nonpos.mp (hmem.2 q hq), hmem.1.1⟩,
+      fun w t hw ↦ ?_⟩
+    by_cases ht : t ≤ Real.sqrt (vecNormSq a_t * P_tot) / β
+    · have hw_mem : (w, t) ∈ (referenceBeamSOCPSIP a_t a G P_tot β).feasibleOn S :=
+        SemiInfiniteProgram.mem_feasibleOn_iff.mpr
+          ⟨⟨hw.2.2.2, hw.2.1, hw.1, ht⟩, fun q hq ↦ sub_nonpos.mpr (hw.2.2.1 q hq)⟩
+      have hle := isMinOn_iff.mp hmin (w, t) hw_mem
+      dsimp only [referenceBeamSOCPSIP] at hle
+      linarith
+    · push Not at ht
+      have h0 := isMinOn_iff.mp hmin (0, 0)
+        (zero_mem_referenceBeamSOCPSIP_feasibleOn a_t a G S hP hβ)
+      dsimp only [referenceBeamSOCPSIP] at h0
+      have h0' : 0 ≤ referenceSOCPObj a_t β w_star t_star := by
+        simpa [referenceSOCPObj_def] using h0
+      have hre : (star a_t ⬝ᵥ w).re ≤ Real.sqrt (vecNormSq a_t * P_tot) := by
+        calc (star a_t ⬝ᵥ w).re ≤ ‖star a_t ⬝ᵥ w‖ := Complex.re_le_norm _
+          _ ≤ Real.sqrt (vecNormSq a_t * vecNormSq w) :=
+              norm_dotProduct_le_sqrt_vecNormSq_mul a_t w
+          _ ≤ Real.sqrt (vecNormSq a_t * P_tot) :=
+              Real.sqrt_le_sqrt (mul_le_mul_of_nonneg_left hw.2.2.2 (vecNormSq_nonneg _))
+      have hbt : Real.sqrt (vecNormSq a_t * P_tot) < β * t := (div_lt_iff₀' hβ).mp ht
+      rw [referenceSOCPObj_def]
+      linarith
+  · intro hopt
+    have h0 := hopt.2 0 0 (zero_mem_referenceSOCPFeasible a_t a S hP)
+    rw [referenceSOCPObj_def, dotProduct_zero, Complex.zero_re, mul_zero, sub_zero,
+      referenceSOCPObj_def] at h0
+    have hre : (star a_t ⬝ᵥ w_star).re ≤ Real.sqrt (vecNormSq a_t * P_tot) := by
+      calc (star a_t ⬝ᵥ w_star).re ≤ ‖star a_t ⬝ᵥ w_star‖ := Complex.re_le_norm _
+        _ ≤ Real.sqrt (vecNormSq a_t * vecNormSq w_star) :=
+            norm_dotProduct_le_sqrt_vecNormSq_mul a_t w_star
+        _ ≤ Real.sqrt (vecNormSq a_t * P_tot) :=
+            Real.sqrt_le_sqrt (mul_le_mul_of_nonneg_left hopt.1.2.2.2 (vecNormSq_nonneg _))
+    have ht_le : t_star ≤ Real.sqrt (vecNormSq a_t * P_tot) / β :=
+      (le_div_iff₀' hβ).mpr (by linarith)
+    refine SemiInfiniteProgram.isOptimalOn_iff.mpr
+      ⟨SemiInfiniteProgram.mem_feasibleOn_iff.mpr
+        ⟨⟨hopt.1.2.2.2, hopt.1.2.1, hopt.1.1, ht_le⟩,
+          fun q hq ↦ sub_nonpos.mpr (hopt.1.2.2.1 q hq)⟩, fun p hp ↦ ?_⟩
+    rw [SemiInfiniteProgram.mem_feasibleOn_iff] at hp
+    dsimp only [referenceBeamSOCPSIP] at hp ⊢
+    have hle := hopt.2 p.1 p.2 ⟨hp.1.2.2.1, hp.1.2.1,
+      fun q hq ↦ sub_nonpos.mp (hp.2 q hq), hp.1.1⟩
+    exact neg_le_neg hle
+
+/-- Attainment of global optimality for the soft-penalty reference SOCP on any index set $S$ when
+$P_{\mathrm{tot}} \ge 0$ and $\beta > 0$. -/
+theorem exists_isReferenceSOCPOptimal (a_t : Fin M → ℂ) (a : Q → Fin M → ℂ) (S : Set Q)
+    (hP : 0 ≤ P_tot) (hβ : 0 < β) :
+    ∃ w_star t_star, IsReferenceSOCPOptimal a_t a S P_tot β w_star t_star := by
+  have hcomp_base := isCompact_baseSet_referenceBeamSOCPSIP a_t a S P_tot β
+  have hcl_con : IsClosed {p : (Fin M → ℂ) × ℝ | ∀ q ∈ S, ‖star (a q) ⬝ᵥ p.1‖ - p.2 ≤ 0} := by
+    rw [show {p : (Fin M → ℂ) × ℝ | ∀ q ∈ S, ‖star (a q) ⬝ᵥ p.1‖ - p.2 ≤ 0} =
+        ⋂ q ∈ S, {p : (Fin M → ℂ) × ℝ | ‖star (a q) ⬝ᵥ p.1‖ - p.2 ≤ 0} by ext p; simp]
+    refine isClosed_biInter fun q _ ↦ isClosed_le ?_ continuous_const
+    have hdot : Continuous fun p : (Fin M → ℂ) × ℝ ↦ star (a q) ⬝ᵥ p.1 := by
+      simp_rw [dotProduct]; fun_prop
+    exact hdot.norm.sub continuous_snd
+  have hfeas_eq : (referenceBeamSOCPSIP a_t a S P_tot β).feasibleOn S =
+      (referenceBeamSOCPSIP a_t a S P_tot β).baseSet ∩
+        {p : (Fin M → ℂ) × ℝ | ∀ q ∈ S, ‖star (a q) ⬝ᵥ p.1‖ - p.2 ≤ 0} := by
+    ext p; rw [SemiInfiniteProgram.mem_feasibleOn_iff]; simp [referenceBeamSOCPSIP]
+  have hcomp : IsCompact ((referenceBeamSOCPSIP a_t a S P_tot β).feasibleOn S) := by
+    rw [hfeas_eq]; exact hcomp_base.inter_right hcl_con
+  have hcont : Continuous (referenceBeamSOCPSIP a_t a S P_tot β).obj := by
+    change Continuous fun p : (Fin M → ℂ) × ℝ ↦ -((star a_t ⬝ᵥ p.1).re - β * p.2)
+    have hdot : Continuous fun p : (Fin M → ℂ) × ℝ ↦ star a_t ⬝ᵥ p.1 := by
+      simp_rw [dotProduct]; fun_prop
+    exact ((Complex.continuous_re.comp hdot).sub (continuous_const.mul continuous_snd)).neg
+  obtain ⟨⟨w_star, t_star⟩, hmem, hmin⟩ := hcomp.exists_isMinOn
+    ⟨((0 : Fin M → ℂ), (0 : ℝ)), zero_mem_referenceBeamSOCPSIP_feasibleOn a_t a S S hP hβ⟩
+    hcont.continuousOn
+  refine ⟨w_star, t_star,
+    (isOptimalOn_referenceBeamSOCPSIP_iff (G := S) hP hβ S w_star t_star).mp ?_⟩
+  exact SemiInfiniteProgram.isOptimalOn_iff.mpr ⟨hmem, fun p hp ↦ isMinOn_iff.mp hmin p hp⟩
+
+/-- Every global optimizer $(w^\star, t^\star)$ of the soft-penalty reference SOCP achieves
+`referenceSOCPObj a_t β w_star t_star = referenceSOCPOptimalValue a_t a G P_tot β`. -/
+theorem referenceSOCPObj_eq_optimalValue_of_isReferenceSOCPOptimal {w_star : Fin M → ℂ} {t_star : ℝ}
+    (hopt : IsReferenceSOCPOptimal a_t a G P_tot β w_star t_star) :
+    referenceSOCPObj a_t β w_star t_star = referenceSOCPOptimalValue a_t a G P_tot β := by
+  rw [referenceSOCPOptimalValue_def]
+  have hbdd : BddAbove ((fun p : (Fin M → ℂ) × ℝ ↦ referenceSOCPObj a_t β p.1 p.2) ''
+      {p | IsReferenceSOCPFeasible a_t a G P_tot p.1 p.2}) := by
+    refine ⟨referenceSOCPObj a_t β w_star t_star, ?_⟩
+    rintro _ ⟨p, hp, rfl⟩
+    exact hopt.2 p.1 p.2 hp
+  refine le_antisymm (le_csSup hbdd ⟨(w_star, t_star), hopt.1, rfl⟩) ?_
+  refine csSup_le ⟨referenceSOCPObj a_t β w_star t_star, ⟨(w_star, t_star), hopt.1, rfl⟩⟩ ?_
+  rintro _ ⟨p, hp, rfl⟩
+  exact hopt.2 p.1 p.2 hp
+
+/-- Equivalence between `IsCuttingPlaneSOCPSeq` and `SemiInfiniteProgram.IsLocalReductionSeq` for
+`referenceBeamSOCPSIP` when $P_{\mathrm{tot}} \ge 0$ and $\beta > 0$. -/
+theorem isCuttingPlaneSOCPSeq_iff_isLocalReductionSeq (hP : 0 ≤ P_tot) (hβ : 0 < β) :
+    IsCuttingPlaneSOCPSeq a_t a G P_tot β G_seq w_seq t_seq q_seq ↔
+      (referenceBeamSOCPSIP a_t a G P_tot β).IsLocalReductionSeq G_seq
+        (fun k ↦ (w_seq k, t_seq k)) (fun k ↦ Nat.casesOn k (q_seq 0) q_seq) := by
+  constructor
+  · intro h
+    refine ⟨h.G_mono, h.G_subset,
+      fun k ↦ (isOptimalOn_referenceBeamSOCPSIP_iff hP hβ (G_seq k) (w_seq k) (t_seq k)).mpr
+        (h.wt_opt k),
+      fun k ↦ ?_, h.q_mem_of_pos⟩
+    obtain ⟨hqG, hmax⟩ := h.q_worst k
+    refine SemiInfiniteProgram.isWorstCaseIndex_iff.mpr ⟨hqG, isMaxOn_iff.mpr fun q hq ↦ ?_⟩
+    exact sub_le_sub_right (isMaxOn_iff.mp hmax q hq) (t_seq k)
+  · intro h
+    refine ⟨h.S_mono, h.S_subset,
+      fun k ↦ (isOptimalOn_referenceBeamSOCPSIP_iff hP hβ (G_seq k) (w_seq k) (t_seq k)).mp
+        (h.x_opt k),
+      fun k ↦ ?_, h.u_mem_of_pos⟩
+    obtain ⟨hqG, hmax⟩ := SemiInfiniteProgram.isWorstCaseIndex_iff.mp (h.u_worst k)
+    refine ⟨hqG, isMaxOn_iff.mpr fun q hq ↦ ?_⟩
+    exact (sub_le_sub_iff_right (t_seq k)).mp (isMaxOn_iff.mp hmax q hq)
+
+/-- Monotonicity of soft-penalty cutting-plane SOCP values (Algorithm 3 / Proposition 6(a),
+`_used_paper_TWC_FULL.tex:2643-2672`): $J_{k+1} \le J_k$ (`Antitone`). -/
+theorem cuttingPlaneSOCPValue_antitone
+    (hseq : IsCuttingPlaneSOCPSeq a_t a G P_tot β G_seq w_seq t_seq q_seq) :
+    Antitone (cuttingPlaneSOCPValue a_t β w_seq t_seq) := fun i j hij ↦
+  (hseq.wt_opt i).2 (w_seq j) (t_seq j)
+    ⟨(hseq.wt_opt j).1.1, (hseq.wt_opt j).1.2.1,
+      fun q hq ↦ (hseq.wt_opt j).1.2.2.1 q (hseq.G_mono hij hq), (hseq.wt_opt j).1.2.2.2⟩
+
+/-- Every soft-penalty SOCP cutting-plane iterate value $J_k$ upper-bounds
+`referenceSOCPObj a_t β w_star t_star` for any globally feasible `(w_star, t_star)`. -/
+theorem le_cuttingPlaneSOCPValue_of_isReferenceSOCPFeasible
+    (hseq : IsCuttingPlaneSOCPSeq a_t a G P_tot β G_seq w_seq t_seq q_seq) (k : ℕ)
+    {w_star : Fin M → ℂ} {t_star : ℝ}
+    (hfeas : IsReferenceSOCPFeasible a_t a G P_tot w_star t_star) :
+    referenceSOCPObj a_t β w_star t_star ≤ cuttingPlaneSOCPValue a_t β w_seq t_seq k :=
+  (hseq.wt_opt k).2 w_star t_star
+    ⟨hfeas.1, hfeas.2.1, fun q hq ↦ hfeas.2.2.1 q (hseq.G_subset k hq), hfeas.2.2.2⟩
+
+/-- When $P_{\mathrm{tot}} \ge 0$ and $\beta > 0$, every soft-penalty cutting-plane iterate value
+$J_k$ upper-bounds `referenceSOCPOptimalValue a_t a G P_tot β`. -/
+theorem referenceSOCPOptimalValue_le_cuttingPlaneSOCPValue
+    (hseq : IsCuttingPlaneSOCPSeq a_t a G P_tot β G_seq w_seq t_seq q_seq)
+    (hP : 0 ≤ P_tot) (hβ : 0 < β) (k : ℕ) :
+    referenceSOCPOptimalValue a_t a G P_tot β ≤ cuttingPlaneSOCPValue a_t β w_seq t_seq k := by
+  obtain ⟨w_star, t_star, hopt⟩ := exists_isReferenceSOCPOptimal a_t a G hP hβ
+  rw [← referenceSOCPObj_eq_optimalValue_of_isReferenceSOCPOptimal hopt]
+  exact le_cuttingPlaneSOCPValue_of_isReferenceSOCPFeasible hseq k hopt.1
+
+private noncomputable def imageReferenceBeamSOCPSIP (a_t : Fin M → ℂ) (a : Q → Fin M → ℂ)
+    (G : Set Q) (P_tot β : ℝ) : SemiInfiniteProgram ((Fin M → ℂ) × ℝ) (Fin M → ℂ) where
+  baseSet := (referenceBeamSOCPSIP a_t a G P_tot β).baseSet
+  indexSet := a '' G
+  obj := fun p ↦ -referenceSOCPObj a_t β p.1 p.2
+  constraint := fun p v ↦ ‖star v ⬝ᵥ p.1‖ - p.2
+
+private theorem continuous_uncurry_imageReferenceBeamSOCPSIP_constraint (a_t : Fin M → ℂ)
+    (a : Q → Fin M → ℂ) (G : Set Q) (P_tot β : ℝ) :
+    Continuous
+      (Function.uncurry (imageReferenceBeamSOCPSIP a_t a G P_tot β).constraint) := by
+  have hdot : Continuous fun x : ((Fin M → ℂ) × ℝ) × (Fin M → ℂ) ↦ star x.2 ⬝ᵥ x.1.1 := by
+    simp_rw [dotProduct]; fun_prop
+  exact hdot.norm.sub continuous_fst.snd
+
+private theorem isLocalReductionSeq_imageReferenceBeamSOCPSIP {u_seq : ℕ → Q}
+    (hseq : (referenceBeamSOCPSIP a_t a G P_tot β).IsLocalReductionSeq
+      G_seq (fun k ↦ (w_seq k, t_seq k)) u_seq) :
+    (imageReferenceBeamSOCPSIP a_t a G P_tot β).IsLocalReductionSeq
+      (fun k ↦ a '' G_seq k) (fun k ↦ (w_seq k, t_seq k)) (fun k ↦ a (u_seq k)) where
+  S_mono _ _ hij := image_mono (hseq.S_mono hij)
+  S_subset k := image_mono (hseq.S_subset k)
+  x_opt k := by
+    have hfeas_eq : (imageReferenceBeamSOCPSIP a_t a G P_tot β).feasibleOn (a '' G_seq k) =
+        (referenceBeamSOCPSIP a_t a G P_tot β).feasibleOn (G_seq k) := by
+      ext p
+      simp [SemiInfiniteProgram.mem_feasibleOn_iff, imageReferenceBeamSOCPSIP,
+        referenceBeamSOCPSIP]
+    rw [SemiInfiniteProgram.isOptimalOn_iff, hfeas_eq]
+    exact SemiInfiniteProgram.isOptimalOn_iff.mp (hseq.x_opt k)
+  u_worst k := by
+    obtain ⟨hq_mem, hmax⟩ := SemiInfiniteProgram.isWorstCaseIndex_iff.mp (hseq.u_worst k)
+    refine SemiInfiniteProgram.isWorstCaseIndex_iff.mpr ⟨mem_image_of_mem a hq_mem,
+      isMaxOn_iff.mpr ?_⟩
+    rintro _ ⟨q, hqG, rfl⟩; exact isMaxOn_iff.mp hmax q hqG
+  u_mem_of_pos k hpos := mem_image_of_mem a (hseq.u_mem_of_pos k hpos)
+
+section CuttingPlaneSOCPTopology
+
+variable [TopologicalSpace Q]
+
+/-- Existence of an exact soft-penalty cutting-plane SOCP sequence (Algorithm 3,
+`_used_paper_TWC_FULL.tex:2643-2657`) starting from any initial working set $G_0 \subseteq
+\mathcal{G}$ when $\mathcal{G}$ is nonempty and compact, $a$ is continuous on $\mathcal{G}$,
+$P_{\mathrm{tot}} \ge 0$, and $\beta > 0$. -/
+theorem exists_isCuttingPlaneSOCPSeq (a_t : Fin M → ℂ) {a : Q → Fin M → ℂ} {G G₀ : Set Q}
+    {P_tot β : ℝ} (hG_ne : G.Nonempty) (hG : IsCompact G) (ha : ContinuousOn a G)
+    (hG₀ : G₀ ⊆ G) (hP : 0 ≤ P_tot) (hβ : 0 < β) :
+    ∃ (G_seq : ℕ → Set Q) (w_seq : ℕ → Fin M → ℂ) (t_seq : ℕ → ℝ) (q_seq : ℕ → Q),
+      G_seq 0 = G₀ ∧ IsCuttingPlaneSOCPSeq a_t a G P_tot β G_seq w_seq t_seq q_seq := by
+  classical
+  have hex_wt : ∀ S : Set Q, ∃ wt : (Fin M → ℂ) × ℝ,
+      IsReferenceSOCPOptimal a_t a S P_tot β wt.1 wt.2 := fun S ↦ by
+    obtain ⟨w, t, hwt⟩ := exists_isReferenceSOCPOptimal a_t a S hP hβ
+    exact ⟨(w, t), hwt⟩
+  have hex_q : ∀ w : Fin M → ℂ,
+      ∃ q, q ∈ G ∧ IsMaxOn (fun q' ↦ ‖star (a q') ⬝ᵥ w‖) G q := fun w ↦ by
+    have hlin : Continuous fun v : Fin M → ℂ ↦ star v ⬝ᵥ w := by simp_rw [dotProduct]; fun_prop
+    exact hG.exists_isMaxOn hG_ne (hlin.norm.comp_continuousOn ha)
+  let chooseWT : Set Q → (Fin M → ℂ) × ℝ := fun S ↦ Classical.choose (hex_wt S)
+  let chooseQ : (Fin M → ℂ) → Q := fun w ↦ Classical.choose (hex_q w)
+  let step : Set Q → Set Q := fun S ↦
+    let wt := chooseWT S; let q := chooseQ wt.1
+    if 0 < ‖star (a q) ⬝ᵥ wt.1‖ - wt.2 then insert q S else S
+  let G_seq : ℕ → Set Q := fun k ↦ step^[k] G₀
+  let w_seq : ℕ → Fin M → ℂ := fun k ↦ (chooseWT (G_seq k)).1
+  let t_seq : ℕ → ℝ := fun k ↦ (chooseWT (G_seq k)).2
+  let q_seq : ℕ → Q := fun k ↦ chooseQ (w_seq k)
+  have hG_succ : ∀ k, G_seq (k + 1) =
+      if 0 < ‖star (a (q_seq k)) ⬝ᵥ w_seq k‖ - t_seq k then insert (q_seq k) (G_seq k)
+      else G_seq k := fun k ↦ Function.iterate_succ_apply' step k G₀
+  refine ⟨G_seq, w_seq, t_seq, q_seq, rfl, ?_, ?_,
+    fun k ↦ Classical.choose_spec (hex_wt (G_seq k)),
+    fun k ↦ Classical.choose_spec (hex_q (w_seq k)), ?_⟩
+  · refine monotone_nat_of_le_succ fun k ↦ ?_
+    rw [hG_succ k]; split_ifs
+    · exact subset_insert _ _
+    · exact Subset.rfl
+  · intro k; induction k with
+    | zero => exact hG₀
+    | succ k ih =>
+      rw [hG_succ k]; split_ifs
+      · exact insert_subset (Classical.choose_spec (hex_q (w_seq k))).1 ih
+      · exact ih
+  · intro k hpos; rw [hG_succ k]; split_ifs; exact mem_insert _ _
+
+/-- Asymptotic cutting-plane convergence for the soft-penalty reference SOCP: when $\mathcal{G}$ is
+compact, $a$ is continuous on $\mathcal{G}$, $P_{\mathrm{tot}} \ge 0$, and $\beta > 0$,
+$J_k \to J_{\mathrm{SOCP}}^\star$ as $k \to \infty$ (Proposition 6(b),
+`_used_paper_TWC_FULL.tex:2665-2674`). -/
+theorem tendsto_cuttingPlaneSOCPValue
+    (hseq : IsCuttingPlaneSOCPSeq a_t a G P_tot β G_seq w_seq t_seq q_seq)
+    (hG : IsCompact G) (ha : ContinuousOn a G) (hP : 0 ≤ P_tot) (hβ : 0 < β) :
+    Tendsto (cuttingPlaneSOCPValue a_t β w_seq t_seq) atTop
+      (𝓝 (referenceSOCPOptimalValue a_t a G P_tot β)) := by
+  obtain ⟨w_star, t_star, hw_star⟩ := exists_isReferenceSOCPOptimal a_t a G hP hβ
+  rw [← referenceSOCPObj_eq_optimalValue_of_isReferenceSOCPOptimal hw_star]
+  have hC := isCompact_baseSet_referenceBeamSOCPSIP a_t a G P_tot β
+  have hequi_img :=
+    (imageReferenceBeamSOCPSIP a_t a G P_tot β).isEquicontinuousFamilyOn_of_isCompact_prod hC
+      (hG.image_of_continuousOn ha)
+      (continuous_uncurry_imageReferenceBeamSOCPSIP_constraint a_t a G P_tot β).continuousOn
+  have hequi : VariationalAnalysis.IsEquicontinuousFamilyOn
+      (fun q p ↦ (referenceBeamSOCPSIP a_t a G P_tot β).constraint p q)
+      (referenceBeamSOCPSIP a_t a G P_tot β).indexSet
+      (referenceBeamSOCPSIP a_t a G P_tot β).baseSet := by
+    rw [VariationalAnalysis.isEquicontinuousFamilyOn_iff] at hequi_img ⊢
+    intro p hp ε hε; obtain ⟨δ, hδ, hball⟩ := hequi_img p hp ε hε
+    exact ⟨δ, hδ, fun p' hp' hdist q hq ↦ hball p' hp' hdist (a q) (mem_image_of_mem a hq)⟩
+  have hobj_cont : Continuous (referenceBeamSOCPSIP a_t a G P_tot β).obj := by
+    change Continuous fun p : (Fin M → ℂ) × ℝ ↦ -((star a_t ⬝ᵥ p.1).re - β * p.2)
+    have hdot : Continuous fun p : (Fin M → ℂ) × ℝ ↦ star a_t ⬝ᵥ p.1 := by
+      simp_rw [dotProduct]; fun_prop
+    exact ((Complex.continuous_re.comp hdot).sub (continuous_const.mul continuous_snd)).neg
+  have hopt_sip : (referenceBeamSOCPSIP a_t a G P_tot β).IsOptimal (w_star, t_star) := by
+    rw [SemiInfiniteProgram.isOptimal_def]
+    exact (isOptimalOn_referenceBeamSOCPSIP_iff (a := a) (G := G) hP hβ G w_star t_star).mpr
+      hw_star
+  have hneg := ((isCuttingPlaneSOCPSeq_iff_isLocalReductionSeq hP hβ).mp hseq).tendsto_obj hC hequi
+    hobj_cont.continuousOn hopt_sip |>.neg
+  change Tendsto (fun k ↦ referenceSOCPObj a_t β (w_seq k) (t_seq k)) atTop
+    (𝓝 (referenceSOCPObj a_t β w_star t_star))
+  simpa [referenceBeamSOCPSIP] using hneg
+
+/-- Finite $\varepsilon$-termination of the soft-penalty cutting-plane SOCP (Algorithm 3 /
+Proposition 6(c), `_used_paper_TWC_FULL.tex:2643-2680`): when $\mathcal{G}$ is nonempty and
+compact, $a$ is continuous on $\mathcal{G}$, $P_{\mathrm{tot}} \ge 0$, and $\beta > 0$, for every
+$\varepsilon > 0$ there exists $K_\varepsilon \in \mathbb{N}$ such that
+$|a(q_k)^H w_k| - t_{g,k} \le \varepsilon$ for all $k \ge K_\varepsilon$. -/
+theorem exists_finite_eps_termination_cuttingPlaneSOCP
+    (hseq : IsCuttingPlaneSOCPSeq a_t a G P_tot β G_seq w_seq t_seq q_seq)
+    (hP : 0 ≤ P_tot) (hβ : 0 < β) (hG_ne : G.Nonempty) (hG : IsCompact G)
+    (ha : ContinuousOn a G) {ε : ℝ} (hε : 0 < ε) :
+    ∃ K_ε : ℕ, ∀ k ≥ K_ε, ‖star (a (q_seq k)) ⬝ᵥ w_seq k‖ - t_seq k ≤ ε := by
+  have hLR_img := isLocalReductionSeq_imageReferenceBeamSOCPSIP
+    ((isCuttingPlaneSOCPSeq_iff_isLocalReductionSeq hP hβ).mp hseq)
+  have hlim := hLR_img.tendsto_max_zero_maxViolation
+    (isCompact_baseSet_referenceBeamSOCPSIP a_t a G P_tot β) (hG_ne.image a)
+    (hG.image_of_continuousOn ha)
+    (continuous_uncurry_imageReferenceBeamSOCPSIP_constraint a_t a G P_tot β).continuousOn
+  obtain ⟨K_ε, hK⟩ := (Metric.tendsto_atTop.mp hlim) ε hε
+  refine ⟨K_ε, fun k hk ↦ ?_⟩
+  have hdist := hK k hk; rw [Real.dist_eq, sub_zero] at hdist
+  have hmax_eq : (imageReferenceBeamSOCPSIP a_t a G P_tot β).maxViolation (w_seq k, t_seq k) =
+      ‖star (a (q_seq k)) ⬝ᵥ w_seq k‖ - t_seq k :=
+    (imageReferenceBeamSOCPSIP a_t a G P_tot β).maxViolation_eq_of_isWorstCaseIndex
+      (hLR_img.u_worst k)
+  have hle_max : ‖star (a (q_seq k)) ⬝ᵥ w_seq k‖ - t_seq k ≤
+      max 0 ((imageReferenceBeamSOCPSIP a_t a G P_tot β).maxViolation (w_seq k, t_seq k)) := by
+    rw [hmax_eq]; exact le_max_right 0 _
+  exact hle_max.trans ((le_abs_self _).trans hdist.le)
+
+end CuttingPlaneSOCPTopology
+end CuttingPlaneSOCPProps
 end CuttingPlane
 
 end Papers.arxiv_2607_10764

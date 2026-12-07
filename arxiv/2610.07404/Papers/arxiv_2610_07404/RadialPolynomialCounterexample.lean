@@ -21,7 +21,7 @@ import Mathlib.MeasureTheory.Integral.IntervalIntegral.IntegrationByParts
 /-!
 # Radial Counterexample via a Polynomial Perturbation
 
-This module formalizes Proposition 8 (`\label{prop:radial-polynomial}`) of Olivier Guéant,
+This module formalizes Proposition 8 of Olivier Guéant,
 *Convex Order Beyond Dimension One: Projection Tests, Counterexamples and Gaussian Mixtures*
 (`arXiv:2610.07404`), building on `Papers.«arxiv-2610.07404».RadialPolynomialDensity`:
 
@@ -55,7 +55,7 @@ This module formalizes Proposition 8 (`\label{prop:radial-polynomial}`) of Olivi
 
 ## Source correspondence
 
-* Section 2.3.3, Proposition 8 (`\label{prop:radial-polynomial}`):
+* Section 2.3.3, Proposition 8:
   `stopLoss_planar_radialPolynomial_sub_uniform`,
   `increasingConvexOrderRV_planar_uniform_radialPolynomial`,
   `prob_gt_radialPolynomialRadiusMeasure_sub_uniform`,
@@ -428,7 +428,7 @@ private lemma integral_poly_sqrt_sq_sub_eq {t : ℝ} (ht0 : 0 ≤ t) (ht1 : t �
   dsimp only [c0, c1, c2, a, b]
   ring
 
-/-- **Proposition 8 (`prop:radial-polynomial`), exact planar stop-loss identity**:
+/-- **Proposition 8, exact planar stop-loss identity**:
 for every $t \in [0, 1]$,
 $$\mathbb{E}[(S|V_2| - t)_+] - \mathbb{E}[(R|V_2| - t)_+] =
   \frac{32}{315\pi}(1 - t^2)^{5/2}\left(t^2 - \frac{1}{4}\right)^2 \ge 0.$$ -/
@@ -447,8 +447,9 @@ theorem stopLoss_planar_radialPolynomial_sub_uniform {t : ℝ} (ht0 : 0 ≤ t) (
     refine (integrable_const (1 + |u|)).mono'
       ((((continuous_fst.mul (continuous_abs.comp continuous_snd)).sub continuous_const).max
         continuous_const).aestronglyMeasurable) ?_
-    filter_upwards [ae_prod_fst hμ_ae,
-      ae_prod_snd (ae_abs_lt_one_firstCoordSphereLaw (by omega : 2 ≤ 2))] with p hs hv
+    filter_upwards [Measure.quasiMeasurePreserving_fst.ae hμ_ae,
+      Measure.quasiMeasurePreserving_snd.ae
+        (ae_abs_lt_one_firstCoordSphereLaw (by omega : 2 ≤ 2))] with p hs hv
     rw [Real.norm_of_nonneg (le_max_right _ _)]
     have hmul : p.1 * |p.2| ≤ 1 :=
       (mul_le_mul hs.2.le hv.le (abs_nonneg p.2) zero_le_one).trans_eq (mul_one 1)
@@ -658,14 +659,15 @@ theorem increasingConvexOrderRV_planar_uniform_radialPolynomial :
     intro μ _ hμ_ae
     refine (integrable_const (1 : ℝ)).mono'
       ((continuous_fst.mul (continuous_abs.comp continuous_snd)).aestronglyMeasurable) ?_
-    filter_upwards [ae_prod_fst hμ_ae,
-      ae_prod_snd (ae_abs_lt_one_firstCoordSphereLaw (by omega : 2 ≤ 2))] with p hs hv
+    filter_upwards [Measure.quasiMeasurePreserving_fst.ae hμ_ae,
+      Measure.quasiMeasurePreserving_snd.ae
+        (ae_abs_lt_one_firstCoordSphereLaw (by omega : 2 ≤ 2))] with p hs hv
     rw [Real.norm_eq_abs, abs_mul, abs_abs, abs_of_pos hs.1]
     exact (mul_le_mul hs.2.le hv.le (abs_nonneg p.2) zero_le_one).trans_eq (mul_one 1)
   have hnn_prod : ∀ {μ : Measure ℝ} [IsProbabilityMeasure μ],
       (∀ᵐ s ∂μ, s ∈ Set.Ioo (0 : ℝ) 1) →
       ∀ᵐ p ∂(μ.prod (firstCoordSphereLaw 2 (by omega))), 0 ≤ p.1 * |p.2| := fun hμ_ae ↦
-    (ae_prod_fst hμ_ae).mono fun _ hs ↦ mul_nonneg hs.1.le (abs_nonneg _)
+    (Measure.quasiMeasurePreserving_fst.ae hμ_ae).mono fun _ hs ↦ mul_nonneg hs.1.le (abs_nonneg _)
   rw [increasingConvexOrderRV_iff_stopLoss_nonneg
     (hint_prod ae_mem_Ioo_uniformUnitIntervalMeasure)
     (hint_prod ae_mem_Ioo_radialPolynomialRadiusMeasure)
@@ -686,8 +688,9 @@ theorem increasingConvexOrderRV_planar_uniform_radialPolynomial :
           ∂(μ.prod (firstCoordSphereLaw 2 (by omega)))) = 0 := by
       intro μ _ hμ_ae
       refine integral_eq_zero_of_ae ?_
-      filter_upwards [ae_prod_fst hμ_ae,
-        ae_prod_snd (ae_abs_lt_one_firstCoordSphereLaw (by omega : 2 ≤ 2))] with p hs hv
+      filter_upwards [Measure.quasiMeasurePreserving_fst.ae hμ_ae,
+        Measure.quasiMeasurePreserving_snd.ae
+          (ae_abs_lt_one_firstCoordSphereLaw (by omega : 2 ≤ 2))] with p hs hv
       have hmul : p.1 * |p.2| ≤ 1 :=
         (mul_le_mul hs.2.le hv.le (abs_nonneg p.2) zero_le_one).trans_eq (mul_one 1)
       exact max_eq_right (by linarith)
@@ -742,7 +745,7 @@ theorem prob_gt_radialPolynomialRadiusMeasure_sub_uniform {s : ℝ} (hs0 : 0 ≤
   rw [hS_real, hS_val, hR_real]
   ring
 
-/-- **Proposition 8 (`prop:radial-polynomial`), stop-loss failure at $t = 1/2$**:
+/-- **Proposition 8, stop-loss failure at $t = 1/2$**:
 $$\mathbb{E}[(S - 1/2)_+] - \mathbb{E}[(R - 1/2)_+] = -\frac{29}{161280} < 0.$$ -/
 theorem stopLoss_half_radialPolynomialRadiusMeasure_sub_uniform :
     (∫ s : ℝ, max (s - 1 / 2) 0 ∂radialPolynomialRadiusMeasure) -
@@ -818,7 +821,7 @@ theorem stopLoss_half_radialPolynomialRadiusMeasure_sub_uniform :
     dsimp only [A]; norm_num
   rw [hsplit, hibp, hint_P]
 
-/-- **Proposition 8 (`\label{prop:radial-polynomial}`)**: in every dimension $d \ge 2$, if
+/-- **Proposition 8**: in every dimension $d \ge 2$, if
 $R \sim \mathrm{Unif}[0, 1]$ (`uniformUnitIntervalMeasure`) and $S$ has density
 $f_S(s) = (1 - P'(s))\mathbf{1}_{(0,1)}(s)$ (`radialPolynomialRadiusMeasure`), independent of
 $U_d \sim \mathrm{Unif}(\mathbb{S}^{d-1})$, then
@@ -882,10 +885,12 @@ theorem radial_polynomial_counterexample {d : ℕ} (hd : 2 ≤ d)
     · exact increasingConvexOrderRV_planar_uniform_radialPolynomial
     · exact radial_angular_factor_reduction hd_gt2
         (hR_id_int.comp_fst _)
-        (ae_prod_fst (ae_mem_Ioo_uniformUnitIntervalMeasure.mono fun _ h ↦ h.1.le))
+        (Measure.quasiMeasurePreserving_fst.ae
+          (ae_mem_Ioo_uniformUnitIntervalMeasure.mono fun _ h ↦ h.1.le))
         hindep_prod (by simp [Measure.map_snd_prod])
         (hS_id_int.comp_fst _)
-        (ae_prod_fst (ae_mem_Ioo_radialPolynomialRadiusMeasure.mono fun _ h ↦ h.1.le))
+        (Measure.quasiMeasurePreserving_fst.ae
+          (ae_mem_Ioo_radialPolynomialRadiusMeasure.mono fun _ h ↦ h.1.le))
         hindep_prod (by simp [Measure.map_snd_prod])
         hfst_ident hindep_prod (by simp [Measure.map_snd_prod])
         hfst_ident hindep_prod (by simp [Measure.map_snd_prod])

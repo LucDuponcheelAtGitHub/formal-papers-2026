@@ -32,28 +32,27 @@ Problem by matrix simultaneous diagonalization via congruence* (`arXiv:2610.2288
   `x ↦ xᵀ W x - 2 aᵀ x + α` for symmetric `W` implies `a ∈ range(W)`.
 - `Papers.arxiv_2610_22880.lemma1_simultaneous_congruence_formats`: Lemma 1,
   simultaneous congruence diagonalization of positive semidefinite `B` (singular) and `W` into
-  the three canonical block forms `\eqref{a}`, `\eqref{c}`, and `\eqref{b}`.
+  the three canonical block forms Eq. (9), Eq. (10), and Eq. (11).
 - `Papers.arxiv_2610_22880.genTrls_format1_congruence_bridge`,
   `Papers.arxiv_2610_22880.genTrls_format3_congruence_bridge`,
   `Papers.arxiv_2610_22880.genTrls_format2_congruence_bridge`: explicit change-of-variables
   bridges for the three diagonal congruence formats.
 - `Papers.arxiv_2610_22880.genTrls_congruence_reduction`: Section 2 reformulation of `(P)`
-  under `x = P y` into one of the three reduced problems `\eqref{dang1}`, `\eqref{dang3}`, or
-  `\eqref{dang2}`.
+  under `x = P y` into one of the three reduced problems Eq. (20), Eq. (21), or Eq. (22).
 
 ## Source correspondence
 
 Corresponds to `13-03-26.tex`:
-- Section 1 (`\label{sec:intro}`, line 169): `range_of_quad_linear_nonneg`.
-- Section 2 (`\label{sec02}`, Lemma 1 `\label{B1}`, lines 197–274):
+- Section 1 (line 169): `range_of_quad_linear_nonneg`.
+- Section 2 (Lemma 1, lines 197–274):
   `lemma1_simultaneous_congruence_formats`.
-- Section 2 (`\label{sec02}`, equations `\eqref{dang1}`, `\eqref{dang3}`, `\eqref{dang2}`,
+- Section 2 (equations Eq. (20), Eq. (21), Eq. (22),
   lines 276–315): `genTrls_congruence_reduction`.
 
 ## Formalization Notes
 
 None in this module; see `README.md#formalization-notes` for Section 3 notes on
-`\label{B2}`, Corollary 1, and the `(TRTLS)` two-format reduction.
+Lemma 4, Corollary 1, and the `(TRTLS)` two-format reduction.
 -/
 
 public section
@@ -271,8 +270,8 @@ private lemma eq_zero_of_diagonal_submatrix_range {m n : Type*} [Fintype n]
 /-- **Simultaneous congruence diagonalization formats** (Lemma 1, lines 197–210):
 for positive semidefinite `B` and `W` with `B` singular, there exist `k < Fintype.card n`, an
 invertible matrix `P`, and vectors `α, β : Fin k → ℝ` (`α_i > 0`, `β_i ≥ 0`) putting `Pᵀ B P`
-into `diag(α, 0)` and `Pᵀ W P` into one of the three canonical diagonal forms `\eqref{a}`,
-`\eqref{c}`, or `\eqref{b}`. -/
+into `diag(α, 0)` and `Pᵀ W P` into one of the three canonical diagonal forms Eq. (9),
+Eq. (10), or Eq. (11). -/
 theorem lemma1_simultaneous_congruence_formats {n : Type*} [Fintype n] [DecidableEq n]
     {B W : Matrix n n ℝ} (hB : B.PosSemidef) (hW : W.PosSemidef) (hB_sing : ¬ IsUnit B) :
     ∃ (k : ℕ) (P : Matrix n n ℝ) (α β : Fin k → ℝ),
@@ -382,7 +381,7 @@ theorem lemma1_simultaneous_congruence_formats {n : Type*} [Fintype n] [Decidabl
 
 /-- **Format 1 congruence bridge**: constructs `p`, `M ≻ 0`, and `Φ : (Fin k → ℝ) × (Fin r → ℝ) ≃
 (n → ℝ)` reducing `genTrlsObj W B a α` to `format1Obj (diagonal β) (diagonal δ) p α M` under a
-Format 1 simultaneous congruence `\eqref{a}`. -/
+Format 1 simultaneous congruence Eq. (9). -/
 theorem genTrls_format1_congruence_bridge {n : Type*} [Fintype n] [DecidableEq n]
     {W B : Matrix n n ℝ} (a : n → ℝ) (α : ℝ)
     (hg : ∀ x : n → ℝ, 0 ≤ x ⬝ᵥ W *ᵥ x - 2 * (a ⬝ᵥ x) + α)
@@ -454,7 +453,7 @@ theorem genTrls_format1_congruence_bridge {n : Type*} [Fintype n] [DecidableEq n
 /-- **Format 3 congruence bridge**: constructs `p`, `q`, `M ≻ 0`, and
 `Φ : (Fin k → ℝ) × (Fin s → ℝ) × (Fin r → ℝ) ≃ (n → ℝ)` reducing `genTrlsObj W B a α` to
 `format3Obj (diagonal β) (diagonal δ) (diagonal γ) p q α M` under a Format 3 congruence
-`\eqref{c}`. -/
+Eq. (10). -/
 theorem genTrls_format3_congruence_bridge {n : Type*} [Fintype n] [DecidableEq n]
     {W B : Matrix n n ℝ} (a : n → ℝ) (α : ℝ)
     (hg : ∀ x : n → ℝ, 0 ≤ x ⬝ᵥ W *ᵥ x - 2 * (a ⬝ᵥ x) + α)
@@ -551,7 +550,7 @@ theorem genTrls_format3_congruence_bridge {n : Type*} [Fintype n] [DecidableEq n
 /-- **Format 2 congruence bridge**: constructs `p`, `q`, `M ≻ 0`, and
 `Φ : (Fin k → ℝ) × (Fin s → ℝ) ≃ (n → ℝ)` reducing `genTrlsObj W B a α` to
 `format2Obj (diagonal β) (diagonal δ) (diagonal γ) p q α M` under a Format 2 congruence
-`\eqref{b}`. -/
+Eq. (11). -/
 theorem genTrls_format2_congruence_bridge {n : Type*} [Fintype n] [DecidableEq n]
     {W B : Matrix n n ℝ} (a : n → ℝ) (α : ℝ)
     (hg : ∀ x : n → ℝ, 0 ≤ x ⬝ᵥ W *ᵥ x - 2 * (a ⬝ᵥ x) + α)
@@ -623,8 +622,8 @@ theorem genTrls_format2_congruence_bridge {n : Type*} [Fintype n] [DecidableEq n
 /-- **Simultaneous congruence reduction of `(P)`** (Section 2, lines 276–315):
 under the invertible linear change of variables `x = P *ᵥ y`, problem `(P)` (`genTrlsObj W B a α`)
 transforms via an explicit bijection `Φ` preserving `probOptVal` and `IsProbAttained` into one
-of the three reduced problems `\eqref{dang1}` (`format1Obj`), `\eqref{dang3}` (`format3Obj`), or
-`\eqref{dang2}` (`format2Obj`), with diagonal `A₁ = diagonal β`, `D₁ = diagonal δ`, and
+of the three reduced problems Eq. (20) (`format1Obj`), Eq. (21) (`format3Obj`), or
+Eq. (22) (`format2Obj`), with diagonal `A₁ = diagonal β`, `D₁ = diagonal δ`, and
 `W₃ = diagonal γ` (in Formats 2 and 3), `D₁.PosDef`, `A₁.PosSemidef`, `M.PosDef`, `W₃.PosDef`,
 and global nonnegativity of the reduced numerator. -/
 theorem genTrls_congruence_reduction {n : Type*} [Fintype n] [DecidableEq n]

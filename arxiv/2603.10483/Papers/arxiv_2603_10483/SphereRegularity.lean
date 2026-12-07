@@ -66,13 +66,13 @@ Euclidean space together with polar disintegration of Lebesgue measure onto
 ## Source correspondence
 
 - `manuscript.tex` (`arXiv:2603.10483v1`):
-  - Section 3.1–3.3 and Section 4.2 (`\label{rem4.3}`, `\label{prop4.2}`, `\label{lem4.1}`): almost
+  - Section 3.1–3.3 and Section 4.2 (`Remark 4.3`, `Proposition 4.2`, `Lemma 4.1`): almost
     everywhere differentiability of Lipschitz refractor profiles on `S^{n-1}` and uniqueness of
     the refractor normal outside the singular null set via supporting ovals
     (`ae_differentiableAt_sphereRadialExt`, `fderiv_eq_on_orthocomplement_of_le_on_closure`,
     `fderiv_eq_on_orthocomplement_of_ge_on_closure`,
     `unit_normal_unique_of_tangent_orthogonality`).
-  - Section 5 (`\label{def5.1}`) and Section 6.1 (`\label{thm6.1}`): spherical surface measure
+  - Section 5 (`Definition 5.1`) and Section 6.1 (`Theorem 6.1`): spherical surface measure
     `volume.toSphere`, positivity on nonempty open subsets, and nullity of hyperplane level sets
     `{x ∈ S^{n-1} | x · (P₁ / |P₁|) = cⱼ}` for `n ≥ 2` (`toSphere_hyperplane_eq_zero`,
     `toSphere_mem_finite_inner_eq_zero`, `toSphere_pos_of_isOpen_nonempty`).

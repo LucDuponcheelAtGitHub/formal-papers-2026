@@ -532,14 +532,14 @@ theorem omegaContactElement_mem_plus
     {SPlus SNeg : SmoothIsothermicSurface (pseudoMetric 3 1) I M}
     (h : IsSmoothOmegaSurface SPlus SNeg) (x : M) :
     (SPlus.f x).submodule ≤ (omegaContactElement h x).1.submodule :=
-  le_sup_left
+  (le_sup_left : (SPlus.f x).submodule ≤ (omegaContactElement h x).1.submodule)
 
 /-- The minus sphere line `SNeg.f x` lies in `omegaContactElement h x`. -/
 theorem omegaContactElement_mem_neg
     {SPlus SNeg : SmoothIsothermicSurface (pseudoMetric 3 1) I M}
     (h : IsSmoothOmegaSurface SPlus SNeg) (x : M) :
     (SNeg.f x).submodule ≤ (omegaContactElement h x).1.submodule :=
-  le_sup_right
+  (le_sup_right : (SNeg.f x).submodule ≤ (omegaContactElement h x).1.submodule)
 
 /-- **Section 3.2 (Legendre map `Λ : M → Z`)**: `Λ` admits local smooth spanning sections
 `u₁, u₂` on an open neighborhood of every point satisfying the contact condition

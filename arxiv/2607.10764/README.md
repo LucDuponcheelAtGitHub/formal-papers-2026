@@ -1,5 +1,7 @@
 # Lean 4 Formalization of `arXiv:2607.10764v1`
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 ## Formalization Notes
 
 All notes below pertain strictly to the compiled source
@@ -10,7 +12,7 @@ Sparse-Array Near-Field Beam Focusing With Spatial Interference Suppression"*,
 
 ---
 
-### 1. Section III-B, Theorem 1 (`\label{thm:structure}`, lines 1490–1578 of `arXiv:2607.10764v1`)
+### 1. Section III-B, Theorem 1 (lines 1490–1578 of `arXiv:2607.10764v1`)
 
 - **Source location**: `_used_paper_TWC_FULL.tex`,
   lines 1490–1497 (statement of Theorem 1) and lines 1560–1578 (proof sketch) in
@@ -55,7 +57,7 @@ Sparse-Array Near-Field Beam Focusing With Spatial Interference Suppression"*,
 
 ---
 
-### 2. Section III-E, Proposition 5 (`\label{prop:asymp}`, lines 1892–1953 of `arXiv:2607.10764v1`)
+### 2. Section III-E, Proposition 5 (lines 1892–1953 of `arXiv:2607.10764v1`)
 
 - **Source location**: `_used_paper_TWC_FULL.tex`,
   lines 1892–1906 (statement of Proposition 5) and lines 1929–1953 (proof) in
@@ -103,6 +105,58 @@ Sparse-Array Near-Field Beam Focusing With Spatial Interference Suppression"*,
     $M / (1 - h_t / h_s)^2$ for general $0 \le h_t < h_s$ and around $M$ when
     $h_t / h_s = \mathcal{O}(\varepsilon^2)$ and
     $h_s / (k d_{\min} L) = \mathcal{O}(\varepsilon^2)$.
+  - *Harmonic-number refinement*: `Papers.arxiv_2607_10764.harmonicOffDiagSum`,
+    `Papers.arxiv_2607_10764.harmonicOffDiagSum_le`,
+    `Papers.arxiv_2607_10764.nearCollinear_spatialCovarianceMatrix_expansion_harmonic`,
+    `Papers.arxiv_2607_10764.nearCollinear_optimalMeanSIR_harmonic_sandwich`, and
+    `Papers.arxiv_2607_10764.nearCollinear_optimalMeanSIR_sub_card_harmonic_le` tighten the
+    off-diagonal factor $M$ to $S_M = 2 H_{M - 1} \le 2 (1 + \ln M)$ and provide the explicit
+    two-sided sandwich bound around $M / (1 - h_t / h_s)^2$.
+
+---
+
+### 3. Section III-C, Theorem 2 ($K \le M^2$ and Tightened $K \le 2M - 1$ Sparsity)
+
+- **Lean formalization** (`Papers/arxiv_2607_10764/SupportSparsity.lean`):
+  - Retains the full moment-matrix preservation theorem
+    `Papers.arxiv_2607_10764.exists_sparse_atomic_dual_optimal` and
+    `Papers.arxiv_2607_10764.exists_atomic_dual_optimal_le_sq` ($K \le M^2$), together with
+    `Papers.arxiv_2607_10764.exists_finite_working_set_le_sq_eq_optimalValue`.
+  - Additionally proves the tightened Carathéodory bound $K \le 2M - 1$ preserving the KKT
+    action $R_{\mathrm{eff}}(\mu^\star, \nu^\star) w^\star = \frac{1}{2} a_t$ and the dual
+    optimum via orthogonality inside $\ker(\langle w^\star, -\rangle) \subset \mathbb{C}^M$ of
+    real dimension $2M - 2$: `Papers.arxiv_2607_10764.exists_sparse_atomic_dual_optimal_le_two_mul_sub_one`,
+    `Papers.arxiv_2607_10764.exists_atomic_dual_optimal_le_two_mul_sub_one`, and
+    `Papers.arxiv_2607_10764.exists_finite_working_set_le_two_mul_sub_one_eq_optimalValue`.
+
+---
+
+### 4. Section IV-D, Proposition 6 (Canonical SIP and Soft-Penalty Reference SOCP Cutting Planes)
+
+- **Lean formalization** (`Papers/arxiv_2607_10764/AdaptiveAlgorithms.lean`):
+  - Formalizes outer-iteration cutting-plane monotonicity, asymptotic value convergence
+    $J_k \downarrow J^\star$, and finite $\varepsilon$-termination both for v1's canonical
+    hard-constrained SIP (`IsCuttingPlaneBeamSeq`, `tendsto_cuttingPlaneValue`,
+    `exists_finite_eps_termination_cuttingPlane`) and for the soft-penalty reference SOCP
+    (`referenceSOCPOptimalValue`, `IsCuttingPlaneSOCPSeq`, `cuttingPlaneSOCPValue_antitone`,
+    `referenceSOCPOptimalValue_le_cuttingPlaneSOCPValue`, `exists_isCuttingPlaneSOCPSeq`,
+    `tendsto_cuttingPlaneSOCPValue`, `exists_finite_eps_termination_cuttingPlaneSOCP` with
+    $|a(q_k)^H w_k| - t_{g,k} \le \varepsilon$).
+
+---
+
+### 5. Parameter Conventions (Sections II-A and III-F)
+
+- **Main-lobe radius** (`Papers/arxiv_2607_10764/GeometryChannel.lean`): provides both
+  `mainLobeRadius lam h_t D = lam * h_t / D` and the standoff separation form
+  `mainLobeRadiusStandoff lam h_s h_t D = lam * (h_s - h_t) / D` with
+  `mainLobeRadiusStandoff_eq_mainLobeRadius`.
+- **Gaussian position perturbation variance** (`Papers/arxiv_2607_10764/MeanSIRBound.lean`):
+  formalizes both the total-displacement convention $\mathbb{E}[\|\xi\|^2] = \sigma_p^2$
+  (`effectivePhaseVar k σ_p = (k * σ_p)^2 / 3`, `integral_sum_sq_isotropicGaussian3`,
+  `integral_exp_los_isotropicGaussian3`) and the per-axis convention
+  $\mathbb{E}[\xi \xi^T] = \sigma_p^2 I_3$ (`perAxisEffectivePhaseVar k σ_p = (k * σ_p)^2`,
+  `integral_sum_sq_perAxisGaussian3`, `integral_exp_los_perAxisGaussian3`).
 
 ## Source & Attribution
 
@@ -112,7 +166,7 @@ Sparse-Array Near-Field Beam Focusing With Spatial Interference Suppression"*,
 - **Source**: https://arxiv.org/abs/2607.10764 (`arXiv:2607.10764v1`); arXiv cs.IT (2026)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
-- **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` is an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
+- **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` are an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
 
 ---
 
@@ -141,10 +195,10 @@ algorithms, and analytical remarks of `arXiv:2607.10764v1` under standard Lean a
   - *Section III-C*:
     complementary-slackness support confinement to the compact active set $\mathcal{G}^\star$,
     real dimension $M^2$ of $M \times M$ Hermitian matrices, conic Tchakaloff theorem, Theorem 2
-    optimal atomic dual sparsity ($K \le M^2$), Remark 2 finite-working-set optimality certificate,
-    and Remark 3 uniform linear array (ULA) $K \le M$ sharpening via the finite-dimensional
-    Carathéodory–Toeplitz Vandermonde decomposition together with a proper-subset 3-atom sharpness
-    example on `Circle`.
+    optimal atomic dual sparsity ($K \le M^2$ and tightened $K \le 2M - 1$), Remark 2
+    finite-working-set optimality certificates, and Remark 3 uniform linear array (ULA)
+    $K \le M$ sharpening via the finite-dimensional Carathéodory–Toeplitz Vandermonde
+    decomposition together with a proper-subset 3-atom sharpness example on `Circle`.
   - *Section III-D*: Theorem 3 positive definiteness
     of $R_g$ under full steering span and Rayleigh-quotient mean-SIR upper bound
     $\mathrm{SIR}_{\mathrm{mean}}(w) \le \rho^\star = \mathrm{Re}(a_t^H R_g^{-1} a_t)$ with
@@ -152,22 +206,23 @@ algorithms, and analytical remarks of `arXiv:2607.10764v1` under standard Lean a
     eigenvalue harmonic-mean form.
   - *Section III-E*: counterexamples to unqualified fixed-wavenumber / target-altitude
     asymptotics (`## Formalization Notes` §2), quantitative high-frequency near-collinear covariance and
-    $\rho^\star$ expansions (`IsBigO` and explicit non-asymptotic bounds), per-platform separable
-    multiplicative / dB array-factor scaling, and hierarchical-versus-joint $MN$-element SIR
-    dominance.
+    $\rho^\star$ expansions (`IsBigO`, linear-$M$, and harmonic $S_M = 2 H_{M-1}$ sandwich bounds),
+    per-platform separable multiplicative / dB array-factor scaling, and hierarchical-versus-joint
+    $MN$-element SIR dominance.
   - *Section III-F*: isotropic 3D Gaussian
-    position perturbations, quadratic range-perturbation remainder bound, line-of-sight
-    characteristic-function evaluation, Cox's exact phase-perturbation matrix expectation identity,
-    and conservative expected-SIR ratio lower bound.
+    position perturbations (both total-variance and per-axis conventions), quadratic
+    range-perturbation remainder bound, line-of-sight characteristic-function evaluation, Cox's exact
+    phase-perturbation matrix expectation identity, and conservative expected-SIR ratio lower bound.
 - **Section IV**: dual-specialization bridges from
   $R_{\mathrm{eff}}(\mu, \nu)$ to MVDR and atomic-penalized LCMV, Algorithm 1 (MVDR with empirical
   sample covariance, diagonal loading, and power normalization), Algorithm 2 (LCMV/Frost closed
   form, Woodbury penalty-limit convergence as $\mu_i \to +\infty$, and Remark 7 target collapse
   under correlated nulls), Algorithm 3 & Proposition 6 (Kelley cutting-plane SOCP monotonicity,
-  asymptotic value convergence $J_k \downarrow J^\star$, and finite $\varepsilon$-termination), and
-  Algorithm 4 & Remark 9 (constant-modulus tangent projection, directional derivatives of
-  $\mathrm{SIR}_{\mathrm{mean}}$, element-wise retraction tangency, MRT stationarity under
-  symmetric geometries, and MVDR-projected Riemannian iteration).
+  asymptotic value convergence $J_k \downarrow J^\star$, and finite $\varepsilon$-termination for
+  both the canonical SIP and soft-penalty reference SOCP), and Algorithm 4 & Remark 9
+  (constant-modulus tangent projection, directional derivatives of $\mathrm{SIR}_{\mathrm{mean}}$,
+  element-wise retraction tangency, MRT stationarity under symmetric geometries, and
+  MVDR-projected Riemannian iteration).
 - **Section V**: analytical validation on a concrete 3D spherical-wave LEO
   satellite formation benchmark (reflection-symmetric MRT stationarity, full steering span,
   $R_g \succ 0$, strict Slater interiority, and constant-modulus MVDR initialization feasibility).
@@ -180,15 +235,14 @@ algorithms, and analytical remarks of `arXiv:2607.10764v1` under standard Lean a
 
 | Module | Paper Section(s) | Key Contents |
 |:--- |:--- |:--- |
-| `Papers/arxiv_2607_10764/GeometryChannel.lean` | Section II-A | Protection regions, aperture span, spherical-wave steering vector `nearFieldSteeringVec`, hierarchical array factor, constant-modulus torus & `Fin M → Circle` homeomorphism |
+| `Papers/arxiv_2607_10764/GeometryChannel.lean` | Section II-A | Protection regions, aperture span, main-lobe radius conventions (`mainLobeRadius`, `mainLobeRadiusStandoff`), spherical-wave steering vector `nearFieldSteeringVec`, hierarchical array factor, constant-modulus torus & `Fin M → Circle` homeomorphism |
 | `Papers/arxiv_2607_10764/MetricsProgram.lean` | Sections II-B, II-C | `steeringMomentMatrix`, `spatialCovarianceMatrix`, `meanSIR`, `peakSIR`, $U(1)$ phase invariance, reference SOCP, canonical SIP `canonicalBeamOptimalValue`, SOCP-to-canonical scalarization |
 | `Papers/arxiv_2607_10764/EffectiveCovariance.lean` | Sections III-A, III-B | `effectiveCovariance`, positive-definiteness criteria, `HasSlaterBeamCondition`, `beamLagrangian`, Wirtinger stationarity, closed-form `beamDualFunction` |
 | `Papers/arxiv_2607_10764/OptimalStructure.lean` | Sections II-C, III-B | Weak & strong semi-infinite duality, KKT & complementary slackness, unconditional canonical-to-SOCP Pareto scalarization, repaired primal uniqueness under $R_{\mathrm{eff}} \succ 0$, 3D LEO non-uniqueness counterexample |
-| `Papers/arxiv_2607_10764/SupportSparsity.lean` | Section III-C | `activeLeakageSet`, complementary-slackness support confinement, Hermitian real dimension $M^2$, conic Tchakaloff theorem, Theorem 2 atomic dual sparsity ($K \le M^2$), finite-working-set optimality certificate |
+| `Papers/arxiv_2607_10764/SupportSparsity.lean` | Section III-C | `activeLeakageSet`, complementary-slackness support confinement, Hermitian real dimension $M^2$, conic Tchakaloff theorem, Theorem 2 atomic dual sparsity ($K \le M^2$ and $K \le 2M - 1$), finite-working-set optimality certificates |
 | `Papers/arxiv_2607_10764/ToeplitzSparsity.lean` | Sections III-C, IV-A–C | `ulaSteeringVec`, finite-dimensional Carathéodory–Toeplitz Vandermonde decomposition, ULA $K \le M$ dual sparsity on `Circle`, proper-subset 3-atom sharpness, dual-specialization bridges to MVDR & LCMV |
-| `Papers/arxiv_2607_10764/MeanSIRBound.lean` | Sections III-D, III-E, III-F | Theorem 3 `meanSIR` upper bound & equality iff collinear with $R_g^{-1} a_t$, Corollary 4 spectral harmonic mean, per-platform & hierarchical-vs-joint scaling, Gaussian Cox perturbation identities |
+| `Papers/arxiv_2607_10764/MeanSIRBound.lean` | Sections III-D, III-E, III-F | Theorem 3 `meanSIR` upper bound & equality iff collinear with $R_g^{-1} a_t$, Corollary 4 spectral harmonic mean, per-platform & hierarchical-vs-joint scaling, Gaussian Cox perturbation identities (isotropic and per-axis) |
 | `Papers/arxiv_2607_10764/CollinearGeometry.lean` | Section III-E | 1D near-collinear ground-segment geometry, interval-integral covariance representation, Proposition 5 counterexamples (`## Formalization Notes` §2) |
-| `Papers/arxiv_2607_10764/NearCollinearAsymptotics.lean` | Section III-E | Quantitative high-frequency near-collinear $R_g$ and $\rho^\star$ expansions & `IsBigO` asymptotics |
-| `Papers/arxiv_2607_10764/AdaptiveAlgorithms.lean` | Sections IV-B, IV-C, IV-D, V-D | MVDR (Alg. 1), LCMV (Alg. 2), Woodbury penalty limit, correlated-null target collapse, Kelley cutting-plane SOCP (Alg. 3) & Proposition 6 convergence |
+| `Papers/arxiv_2607_10764/NearCollinearAsymptotics.lean` | Section III-E | Quantitative high-frequency near-collinear $R_g$ and $\rho^\star$ expansions, harmonic-number $S_M = 2 H_{M-1}$ sandwich bounds & `IsBigO` asymptotics |
+| `Papers/arxiv_2607_10764/AdaptiveAlgorithms.lean` | Sections IV-B, IV-C, IV-D, V-D | MVDR (Alg. 1), LCMV (Alg. 2), Woodbury penalty limit, correlated-null target collapse, Kelley cutting-plane SOCP (Alg. 3) & Proposition 6 convergence (canonical SIP and soft-penalty reference SOCP) |
 | `Papers/arxiv_2607_10764/ManifoldOptimization.lean` | Sections IV-E, V-A | Constant-modulus tangent space, Wirtinger & Riemannian gradients, retraction tangency, MRT stationarity under symmetry, Alg. 4 iteration, 3D LEO formation benchmark witness |
-| `Papers/arxiv_2607_10764.lean` | Umbrella | Re-exports all eleven `Papers.arxiv_2607_10764` modules |

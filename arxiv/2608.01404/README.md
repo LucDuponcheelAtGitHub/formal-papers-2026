@@ -1,18 +1,20 @@
-# Formalization of *A Proof of the Szegő Conjecture on Jacobi Extrema* (`arXiv:2608.01404v2`)
+# Formalization of *A Proof of the Szegő Conjecture on Jacobi Extrema* (`arXiv:2608.01404v1`)
+
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
 
 ## Source & Attribution
 
 - **Title**: *A Proof of the Szegő Conjecture on Jacobi Extrema*
 - **Author(s)**: K. Castillo
 - **Copyright**: Dedicated to the public domain under CC0 1.0 Universal (CC0 1.0) Public Domain Dedication.
-- **Source**: https://arxiv.org/abs/2608.01404 (`arXiv:2608.01404v2`); arXiv math.CA (2026)
+- **Source**: https://arxiv.org/abs/2608.01404 (`arXiv:2608.01404v1`); arXiv math.CA (2026)
 - **Source Paper License**: CC0 1.0 Universal (CC0 1.0) Public Domain Dedication (https://creativecommons.org/publicdomain/zero/1.0/, legal code: https://creativecommons.org/publicdomain/zero/1.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 4(b) of CC0 1.0; see https://creativecommons.org/publicdomain/zero/1.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` constitute an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
 
 ## Overview & Scope
 
-This formalization covers the complete mathematical content of `SzegoConj.tex` (`arXiv:2608.01404v2`), including Sections 1–3, Figure 1 (equal-phase schematic comparison), Remark 2.1, Proposition 3.1, and Corollary 3.1 (including an unconditional proof of the existence of the limit `lim_{t ↑ 1} ϑ(G(S^{d-1}, t))` for every `d ≥ 4`). Every definition, lemma, proposition, theorem, and corollary is proved unconditionally under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`), with all declarations scoped inside `namespace Papers.arxiv_2608_01404`.
+This formalization covers the complete mathematical content of `SzegoConj.tex` (`arXiv:2608.01404v1`), including Sections 1–3, Figure 1 (equal-phase schematic comparison), Remark 2.1, Proposition 3.1, and Corollary 3.1 (including an unconditional proof of the existence of the limit `lim_{t ↑ 1} ϑ(G(S^{d-1}, t))` for every `d ≥ 4`). Every definition, lemma, proposition, theorem, and corollary is proved unconditionally under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`), with all declarations scoped inside `namespace Papers.arxiv_2608_01404`.
 
 ## Section-to-Module Mapping
 

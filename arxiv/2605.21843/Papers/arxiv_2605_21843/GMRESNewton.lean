@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Debojjal Bagchi, Stephen D. Boyles,
    "Spectral analysis of the logit mapping and implications for stochastic user equilibrium
-   algorithms", arXiv:2605.21843 (v1), https://arxiv.org/abs/2605.21843v1. Original paper
+   algorithms", arXiv:2605.21843 (v2), https://arxiv.org/abs/2605.21843v2. Original paper
    copyright (c) 2026 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -16,7 +16,7 @@ public import Papers.arxiv_2605_21843.NewtonMethod
 /-!
 # Matrix-Free GMRES Inexact Newton and Globalized BB-Newton for Logit SUE
 
-Formalizes Section 6.3 and Section 7.2 of Bagchi and Boyles (`arXiv:2605.21843v1`): the
+Formalizes Section 6.3 and Section 7.2 of Bagchi and Boyles (`arXiv:2605.21843v2`): the
 matrix-free product factorization of `I - K(h)`, demand conservation of zero-initialized `GMRES`
 on `(I - K(h)) δ = F(h)`, local Q-quadratic and Q-superlinear
 convergence under the adaptive forcing schedule `η_k = min η_tol (ν₂ * ‖F(h_k)‖)`, the trial
@@ -41,7 +41,7 @@ under standard Lean axioms.
 
 ## Source correspondence
 
-- `assignment_paper.tex` (`arXiv:2605.21843v1`):
+- `assignment_paper.tex` (`arXiv:2605.21843v2`):
   - `\label{subsec:4_computation}`, `\eqref{eq:4_matvec}`, `\eqref{eq:forcing}`:
     `one_sub_reducedJac_mulVec_eq`, `gmresReducedNewtonStep`,
     `gmresReducedNewtonStep_residual_le`, `gmresReducedNewtonStep_residual_div_le`.

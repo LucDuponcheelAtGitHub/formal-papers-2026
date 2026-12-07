@@ -1,7 +1,7 @@
 module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Talitha Nauta, Richard Pates, "Computing
-   Scaled Relative Graphs of Discrete-time LTI Systems from Data", arXiv:2603.05239 (v1),
+   Scaled Relative Graphs of Discrete-time LTI Systems from Data", arXiv:2603.05239 (v2),
    https://arxiv.org/abs/2603.05239, DOI: https://doi.org/10.1109/LCSYS.2026.3700680. Original
    paper copyright (c) 2026 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
@@ -49,14 +49,14 @@ in Lean with standard Lean axioms, reusing canonical carriers from
 ## Source correspondence
 
 Corresponds to Sections III and IV of Talitha Nauta and Richard Pates, "Computing Scaled Relative
-Graphs of Discrete-time LTI Systems from Data" (`arXiv:2603.05239v1`).
+Graphs of Discrete-time LTI Systems from Data" (`arXiv:2603.05239v2`).
 
 ## Formalization Notes
 
 None.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2603_05239
 
@@ -72,7 +72,8 @@ def blockHankelMat {m : ℕ} (u : ℕ → Fin m → ℝ) (N L : ℕ) :
   Dynamics.hankelMatrixNat u 0 L (N + 1 - L)
 
 theorem blockHankelMat_def {m : ℕ} (u : ℕ → Fin m → ℝ) (N L : ℕ) :
-    blockHankelMat u N L = Dynamics.hankelMatrixNat u 0 L (N + 1 - L) := rfl
+    blockHankelMat u N L = Dynamics.hankelMatrixNat u 0 L (N + 1 - L) := by
+  rw [blockHankelMat]
 
 @[simp, grind =] lemma blockHankelMat_apply {m : ℕ} (u : ℕ → Fin m → ℝ) (N L : ℕ)
     (p : Fin L × Fin m) (j : Fin (N + 1 - L)) :
@@ -98,9 +99,10 @@ def IsPersistentlyExciting {m : ℕ} (u : ℕ → Fin m → ℝ) (N L : ℕ) : P
   Dynamics.IsPersistentlyExciting u N L
 
 theorem isPersistentlyExciting_def {m : ℕ} (u : ℕ → Fin m → ℝ) (N L : ℕ) :
-    IsPersistentlyExciting u N L = Dynamics.IsPersistentlyExciting u N L := rfl
+    IsPersistentlyExciting u N L = Dynamics.IsPersistentlyExciting u N L := by
+  rw [IsPersistentlyExciting]
 
-@[simp, grind =] lemma isPersistentlyExciting_iff {m : ℕ} (u : ℕ → Fin m → ℝ) (N L : ℕ) :
+@[grind =] lemma isPersistentlyExciting_iff {m : ℕ} (u : ℕ → Fin m → ℝ) (N L : ℕ) :
     IsPersistentlyExciting u N L ↔ L ≤ N + 1 ∧ Matrix.rank (blockHankelMat u N L) = L * m := by
   rw [isPersistentlyExciting_def, Dynamics.isPersistentlyExciting_iff, blockHankelMat_def,
     Fintype.card_fin, Nat.mul_comm]
@@ -173,17 +175,19 @@ def observabilityBlockMat {n m : ℕ} (A : Matrix (Fin n) (Fin n) ℝ)
 
 theorem observabilityBlockMat_def {n m : ℕ} (A : Matrix (Fin n) (Fin n) ℝ)
     (C : Matrix (Fin m) (Fin n) ℝ) (l : ℕ) :
-    observabilityBlockMat A C l = Matrix.observabilityMatrixUpTo A C l := rfl
+    observabilityBlockMat A C l = Matrix.observabilityMatrixUpTo A C l := by
+  rw [observabilityBlockMat]
 
 @[simp, grind =] lemma observabilityBlockMat_apply {n m : ℕ} (A : Matrix (Fin n) (Fin n) ℝ)
     (C : Matrix (Fin m) (Fin n) ℝ) (l : ℕ) (p : Fin l × Fin m) (j : Fin n) :
-    observabilityBlockMat A C l p j = (C * A ^ p.1.1) p.2 j :=
-  Matrix.observabilityMatrixUpTo_apply A C l p j
+    observabilityBlockMat A C l p j = (C * A ^ p.1.1) p.2 j := by
+  rw [observabilityBlockMat_def, Matrix.observabilityMatrixUpTo_apply]
 
 theorem observabilityBlockMat_mulVec_apply {n m : ℕ} (A : Matrix (Fin n) (Fin n) ℝ)
     (C : Matrix (Fin m) (Fin n) ℝ) (l : ℕ) (x : Fin n → ℝ) (p : Fin l × Fin m) :
-    (observabilityBlockMat A C l *ᵥ x) p = ((C * A ^ p.1.1) *ᵥ x) p.2 :=
-  Matrix.observabilityMatrixUpTo_mulVec_apply A C l x p
+    (observabilityBlockMat A C l *ᵥ x) p = ((C * A ^ p.1.1) *ᵥ x) p.2 := by
+  rw [observabilityBlockMat_def]
+  exact Matrix.observabilityMatrixUpTo_mulVec_apply A C l x p
 
 /-- Predicate stating `1 ≤ l` and `observabilityBlockMat A C l` has full column rank `n`. -/
 def IsLagUpperBound {n m : ℕ} (A : Matrix (Fin n) (Fin n) ℝ)
@@ -192,11 +196,13 @@ def IsLagUpperBound {n m : ℕ} (A : Matrix (Fin n) (Fin n) ℝ)
 
 theorem isLagUpperBound_def {n m : ℕ} (A : Matrix (Fin n) (Fin n) ℝ)
     (C : Matrix (Fin m) (Fin n) ℝ) (l : ℕ) :
-    IsLagUpperBound A C l = (1 ≤ l ∧ Matrix.rank (observabilityBlockMat A C l) = n) := rfl
+    IsLagUpperBound A C l = (1 ≤ l ∧ Matrix.rank (observabilityBlockMat A C l) = n) := by
+  rw [IsLagUpperBound]
 
-@[simp, grind =] lemma isLagUpperBound_iff {n m : ℕ} (A : Matrix (Fin n) (Fin n) ℝ)
+@[grind =] lemma isLagUpperBound_iff {n m : ℕ} (A : Matrix (Fin n) (Fin n) ℝ)
     (C : Matrix (Fin m) (Fin n) ℝ) (l : ℕ) :
-    IsLagUpperBound A C l ↔ 1 ≤ l ∧ Matrix.rank (observabilityBlockMat A C l) = n := Iff.rfl
+    IsLagUpperBound A C l ↔ 1 ≤ l ∧ Matrix.rank (observabilityBlockMat A C l) = n := by
+  rw [isLagUpperBound_def]
 
 /-- The lag of `(A, C)`: smallest `l ≥ 1` such that `observabilityBlockMat A C l` has rank `n`. -/
 noncomputable def systemLag {n m : ℕ} (A : Matrix (Fin n) (Fin n) ℝ)
@@ -204,7 +210,8 @@ noncomputable def systemLag {n m : ℕ} (A : Matrix (Fin n) (Fin n) ℝ)
   sInf {l : ℕ | IsLagUpperBound A C l}
 
 theorem systemLag_def {n m : ℕ} (A : Matrix (Fin n) (Fin n) ℝ) (C : Matrix (Fin m) (Fin n) ℝ) :
-    systemLag A C = sInf {l : ℕ | IsLagUpperBound A C l} := rfl
+    systemLag A C = sInf {l : ℕ | IsLagUpperBound A C l} := by
+  rw [systemLag]
 
 /-- Any lag upper bound implies Kalman observability of `(A, C)`. -/
 theorem isObservable_of_isLagUpperBound {n m l : ℕ} {A : Matrix (Fin n) (Fin n) ℝ}
@@ -346,6 +353,14 @@ def extendedStateVec {m : ℕ} (u y : ℕ → Fin m → ℝ) (l k : ℕ) :
   | Sum.inl p => laggedSlice u l k p.1 p.2
   | Sum.inr p => laggedSlice y l k p.1 p.2
 
+@[grind =] lemma extendedStateVec_inl {m : ℕ} (u y : ℕ → Fin m → ℝ) (l k : ℕ)
+    (p : Fin l × Fin m) : extendedStateVec u y l k (Sum.inl p) = laggedSlice u l k p.1 p.2 := by
+  rw [extendedStateVec]
+
+@[grind =] lemma extendedStateVec_inr {m : ℕ} (u y : ℕ → Fin m → ℝ) (l k : ℕ)
+    (p : Fin l × Fin m) : extendedStateVec u y l k (Sum.inr p) = laggedSlice y l k p.1 p.2 := by
+  rw [extendedStateVec]
+
 @[simp, grind =] lemma extendedStateVec_add_inl {m : ℕ} (u y : ℕ → Fin m → ℝ) (l k : ℕ)
     (p : Fin l × Fin m) : extendedStateVec u y l (k + l) (Sum.inl p) = u (k + p.1.1) p.2 := by
   simp [extendedStateVec]
@@ -402,17 +417,21 @@ def dataYXi {m : ℕ} (y : ℕ → Fin m → ℝ) (l N : ℕ) : Matrix (Fin m) (
 
 @[simp, grind =] lemma dataXi_apply {m : ℕ} (u y : ℕ → Fin m → ℝ) (l N : ℕ)
     (r : (Fin l × Fin m) ⊕ (Fin l × Fin m)) (j : Fin (N - l)) :
-    dataXi u y l N r j = extendedStateVec u y l (l + j.1) r := rfl
+    dataXi u y l N r j = extendedStateVec u y l (l + j.1) r := by
+  rw [dataXi]; rfl
 
 @[simp, grind =] lemma dataXiPlus_apply {m : ℕ} (u y : ℕ → Fin m → ℝ) (l N : ℕ)
     (r : (Fin l × Fin m) ⊕ (Fin l × Fin m)) (j : Fin (N - l)) :
-    dataXiPlus u y l N r j = extendedStateVec u y l (l + 1 + j.1) r := rfl
+    dataXiPlus u y l N r j = extendedStateVec u y l (l + 1 + j.1) r := by
+  rw [dataXiPlus]; rfl
 
 @[simp, grind =] lemma dataUXi_apply {m : ℕ} (u : ℕ → Fin m → ℝ) (l N : ℕ)
-    (i : Fin m) (j : Fin (N - l)) : dataUXi u l N i j = u (l + j.1) i := rfl
+    (i : Fin m) (j : Fin (N - l)) : dataUXi u l N i j = u (l + j.1) i := by
+  rw [dataUXi]; rfl
 
 @[simp, grind =] lemma dataYXi_apply {m : ℕ} (y : ℕ → Fin m → ℝ) (l N : ℕ)
-    (i : Fin m) (j : Fin (N - l)) : dataYXi y l N i j = y (l + j.1) i := rfl
+    (i : Fin m) (j : Fin (N - l)) : dataYXi y l N i j = y (l + j.1) i := by
+  rw [dataYXi]; rfl
 
 /-- Congruence of `dataXi` on trajectories agreeing on `0 ≤ k < N`. -/
 theorem dataXi_congr {m : ℕ} {u₁ u₂ y₁ y₂ : ℕ → Fin m → ℝ} {l N : ℕ}
@@ -443,39 +462,40 @@ section ARXRealization
 @[ext]
 structure ARXCoefficients (m l : ℕ) where
   /-- Autoregressive output feedback matrices `A_1, ..., A_l` indexed by `i : Fin l`. -/
-  A_coeff : Fin l → Matrix (Fin m) (Fin m) ℝ
+  coeffA : Fin l → Matrix (Fin m) (Fin m) ℝ
   /-- Moving-average input matrices `B_1, ..., B_l` indexed by `i : Fin l`. -/
-  B_coeff : Fin l → Matrix (Fin m) (Fin m) ℝ
+  coeffB : Fin l → Matrix (Fin m) (Fin m) ℝ
   /-- Direct feedthrough matrix `D`. -/
-  D_coeff : Matrix (Fin m) (Fin m) ℝ
+  coeffD : Matrix (Fin m) (Fin m) ℝ
 
 /-- Output generated at step `k` by an `ARXCoefficients m l` model with zero-padded history. -/
 def arxOutputMap {m l : ℕ} (arx : ARXCoefficients m l) (u y : ℕ → Fin m → ℝ)
     (k : ℕ) : Fin m → ℝ :=
-  arx.D_coeff *ᵥ u k +
-    ∑ i : Fin l, (arx.B_coeff i *ᵥ laggedSlice u l k i - arx.A_coeff i *ᵥ laggedSlice y l k i)
+  arx.coeffD *ᵥ u k +
+    ∑ i : Fin l, (arx.coeffB i *ᵥ laggedSlice u l k i - arx.coeffA i *ᵥ laggedSlice y l k i)
 
 theorem arxOutputMap_def {m l : ℕ} (arx : ARXCoefficients m l) (u y : ℕ → Fin m → ℝ) (k : ℕ) :
-    arxOutputMap arx u y k = arx.D_coeff *ᵥ u k +
+    arxOutputMap arx u y k = arx.coeffD *ᵥ u k +
       ∑ i : Fin l,
-        (arx.B_coeff i *ᵥ laggedSlice u l k i - arx.A_coeff i *ᵥ laggedSlice y l k i) := rfl
+        (arx.coeffB i *ᵥ laggedSlice u l k i - arx.coeffA i *ᵥ laggedSlice y l k i) := by
+  show arxOutputMap arx u y k = _; rw [arxOutputMap]
 
 @[simp, grind =] lemma arxOutputMap_add {m l : ℕ} (arx : ARXCoefficients m l)
-    (u y : ℕ → Fin m → ℝ) (k : ℕ) : arxOutputMap arx u y (k + l) = arx.D_coeff *ᵥ u (k + l) +
-      ∑ i : Fin l, (arx.B_coeff i *ᵥ u (k + i.1) - arx.A_coeff i *ᵥ y (k + i.1)) := by
-  simp [arxOutputMap]
+    (u y : ℕ → Fin m → ℝ) (k : ℕ) : arxOutputMap arx u y (k + l) = arx.coeffD *ᵥ u (k + l) +
+      ∑ i : Fin l, (arx.coeffB i *ᵥ u (k + i.1) - arx.coeffA i *ᵥ y (k + i.1)) := by
+  rw [arxOutputMap_def arx]; simp
 
 theorem arxOutputMap_of_le {m l : ℕ} (arx : ARXCoefficients m l) (u y : ℕ → Fin m → ℝ)
-    {k : ℕ} (hk : l ≤ k) : arxOutputMap arx u y k = arx.D_coeff *ᵥ u k +
+    {k : ℕ} (hk : l ≤ k) : arxOutputMap arx u y k = arx.coeffD *ᵥ u k +
       ∑ i : Fin l,
-        (arx.B_coeff i *ᵥ u (k - l + i.1) - arx.A_coeff i *ᵥ y (k - l + i.1)) := by
-  simp [arxOutputMap, laggedSlice_of_le _ hk]
+        (arx.coeffB i *ᵥ u (k - l + i.1) - arx.coeffA i *ᵥ y (k - l + i.1)) := by
+  rw [arxOutputMap_def arx]; simp [laggedSlice_of_le _ hk]
 
 theorem arxOutputMap_eq_zeroPad {m l : ℕ} (arx : ARXCoefficients m l) (u y : ℕ → Fin m → ℝ)
-    (k : ℕ) : arxOutputMap arx u y k = arx.D_coeff *ᵥ zeroPadSeq u k +
-      ∑ i : Fin l, (arx.B_coeff i *ᵥ zeroPadSeq u ((k : ℤ) - l + i.1) -
-        arx.A_coeff i *ᵥ zeroPadSeq y ((k : ℤ) - l + i.1)) := by
-  rw [arxOutputMap_def, zeroPadSeq_ofNat]
+    (k : ℕ) : arxOutputMap arx u y k = arx.coeffD *ᵥ zeroPadSeq u k +
+      ∑ i : Fin l, (arx.coeffB i *ᵥ zeroPadSeq u ((k : ℤ) - l + i.1) -
+        arx.coeffA i *ᵥ zeroPadSeq y ((k : ℤ) - l + i.1)) := by
+  rw [arxOutputMap_def arx, zeroPadSeq_ofNat]
   exact congrArg _ (Finset.sum_congr rfl fun i _ ↦ by
     rw [laggedSlice_eq_zeroPadSeq u l k i, laggedSlice_eq_zeroPadSeq y l k i])
 
@@ -529,7 +549,7 @@ theorem exists_arxCoefficients_causal_of_isLagUpperBound {n m l : ℕ}
     (hlag : IsLagUpperBound A C l) :
     ∃ (arx : ARXCoefficients m l)
       (M : Matrix (Fin n) ((Fin l × Fin m) ⊕ (Fin l × Fin m)) ℝ),
-      arx.D_coeff = D ∧
+      arx.coeffD = D ∧
       ∀ (K : ℕ) (x : ℕ → Fin n → ℝ) (u y : ℕ → Fin m → ℝ),
         x 0 = 0 → (∀ t < K, x (t + 1) = A *ᵥ x t + B *ᵥ u t) →
         (∀ t < K, y t = C *ᵥ x t + D *ᵥ u t) →
@@ -554,9 +574,9 @@ theorem exists_arxCoefficients_causal_of_isLagUpperBound {n m l : ℕ}
   let My : Matrix (Fin n) (Fin l × Fin m) ℝ := A ^ l * L
   let M : Matrix (Fin n) ((Fin l × Fin m) ⊕ (Fin l × Fin m)) ℝ := Matrix.fromCols Mu My
   let arx : ARXCoefficients m l :=
-    { A_coeff := fun i ↦ Matrix.of fun r c ↦ -(C * My) r (i, c)
-      B_coeff := fun i ↦ Matrix.of fun r c ↦ (C * Mu) r (i, c)
-      D_coeff := D }
+    { coeffA := fun i ↦ Matrix.of fun r c ↦ -(C * My) r (i, c)
+      coeffB := fun i ↦ Matrix.of fun r c ↦ (C * Mu) r (i, c)
+      coeffD := D }
   refine ⟨arx, M, rfl, fun K x u y hx0 hx hy ↦ ?_⟩
   have hx_state : ∀ k ≤ K, x k = M *ᵥ extendedStateVec u y l k := fun k hk ↦ by
     let t₀ : ℤ := (k : ℤ) - l
@@ -608,9 +628,9 @@ theorem exists_arxCoefficients_causal_of_isLagUpperBound {n m l : ℕ}
   rw [hyk, hx_state k hk, arxOutputMap_def]
   let uLag : Fin l × Fin m → ℝ := fun p ↦ laggedSlice u l k p.1 p.2
   let yLag : Fin l × Fin m → ℝ := fun p ↦ laggedSlice y l k p.1 p.2
-  have hMu : (C * Mu) *ᵥ uLag = ∑ i : Fin l, arx.B_coeff i *ᵥ laggedSlice u l k i := by
+  have hMu : (C * Mu) *ᵥ uLag = ∑ i : Fin l, arx.coeffB i *ᵥ laggedSlice u l k i := by
     ext r; simp [arx, uLag, Matrix.mulVec, dotProduct, Fintype.sum_prod_type, Finset.sum_apply]
-  have hMy : (C * My) *ᵥ yLag = -∑ i : Fin l, arx.A_coeff i *ᵥ laggedSlice y l k i := by
+  have hMy : (C * My) *ᵥ yLag = -∑ i : Fin l, arx.coeffA i *ᵥ laggedSlice y l k i := by
     ext r; simp [arx, yLag, Matrix.mulVec, dotProduct, Fintype.sum_prod_type, Finset.sum_apply,
       Finset.sum_neg_distrib]
   have hM_split : M *ᵥ extendedStateVec u y l k = Mu *ᵥ uLag + My *ᵥ yLag := by
@@ -625,7 +645,7 @@ theorem exists_arxCoefficients_of_isLagUpperBound {n m l : ℕ}
     (C : Matrix (Fin m) (Fin n) ℝ) (D : Matrix (Fin m) (Fin m) ℝ)
     (hlag : IsLagUpperBound A C l) :
     ∃ (arx : ARXCoefficients m l) (M : Matrix (Fin n) ((Fin l × Fin m) ⊕ (Fin l × Fin m)) ℝ),
-      arx.D_coeff = D ∧
+      arx.coeffD = D ∧
       ∀ (x : ℕ → Fin n → ℝ) (u y : ℕ → Fin m → ℝ),
         x 0 = 0 → (∀ k, x (k + 1) = A *ᵥ x k + B *ᵥ u k) → (∀ k, y k = C *ᵥ x k + D *ᵥ u k) →
         (∀ k, x (k + l) = M *ᵥ extendedStateVec u y l (k + l) ∧
@@ -649,7 +669,8 @@ def dataStateXi {n : ℕ} (x : ℕ → Fin n → ℝ) (l N : ℕ) : Matrix (Fin 
   Matrix.of fun i j ↦ x (l + j.1) i
 
 @[simp, grind =] lemma dataStateXi_apply {n : ℕ} (x : ℕ → Fin n → ℝ) (l N : ℕ)
-    (i : Fin n) (j : Fin (N - l)) : dataStateXi x l N i j = x (l + j.1) i := rfl
+    (i : Fin n) (j : Fin (N - l)) : dataStateXi x l N i j = x (l + j.1) i := by
+  rw [dataStateXi]; rfl
 
 /-- Stacked state-input data matrix `[X_Ξ ; U_Ξ]` of size `(n + m) × (N - l)`. -/
 def dataStateInput {n m : ℕ} (x : ℕ → Fin n → ℝ) (u : ℕ → Fin m → ℝ) (l N : ℕ) :
@@ -657,15 +678,16 @@ def dataStateInput {n m : ℕ} (x : ℕ → Fin n → ℝ) (u : ℕ → Fin m �
   Matrix.fromRows (dataStateXi x l N) (dataUXi u l N)
 
 theorem dataStateInput_def {n m : ℕ} (x : ℕ → Fin n → ℝ) (u : ℕ → Fin m → ℝ) (l N : ℕ) :
-    dataStateInput x u l N = Matrix.fromRows (dataStateXi x l N) (dataUXi u l N) := rfl
+    dataStateInput x u l N = Matrix.fromRows (dataStateXi x l N) (dataUXi u l N) := by
+  rw [dataStateInput]
 
 @[simp, grind =] lemma dataStateInput_apply_inl {n m : ℕ} (x : ℕ → Fin n → ℝ) (u : ℕ → Fin m → ℝ)
     (l N : ℕ) (i : Fin n) (j : Fin (N - l)) :
-    dataStateInput x u l N (Sum.inl i) j = x (l + j.1) i := rfl
+    dataStateInput x u l N (Sum.inl i) j = x (l + j.1) i := by rw [dataStateInput_def]; rfl
 
 @[simp, grind =] lemma dataStateInput_apply_inr {n m : ℕ} (x : ℕ → Fin n → ℝ) (u : ℕ → Fin m → ℝ)
     (l N : ℕ) (i : Fin m) (j : Fin (N - l)) :
-    dataStateInput x u l N (Sum.inr i) j = u (l + j.1) i := rfl
+    dataStateInput x u l N (Sum.inr i) j = u (l + j.1) i := by rw [dataStateInput_def]; rfl
 
 /-- Factorization `X_Ξ = M * Ξ` from state reconstruction. -/
 theorem dataStateXi_eq_mul_dataXi {n m l N : ℕ}

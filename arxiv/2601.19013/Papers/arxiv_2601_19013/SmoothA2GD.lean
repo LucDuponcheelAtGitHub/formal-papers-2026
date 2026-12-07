@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work): Adapted (AI-generated Lean 4 formalization) from:
 Zeyi Xu and Long Chen, "Adaptive Accelerated Gradient Descent Methods for Convex Optimization",
-arXiv:2601.19013 (2026-02-08), https://arxiv.org/abs/2601.19013. Original paper copyright (c) 2026
+arXiv:2601.19013v2 (2026-02-08), https://arxiv.org/abs/2601.19013. Original paper copyright (c) 2026
 Zeyi Xu and Long Chen, licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/),
 provided without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
 Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
@@ -18,7 +18,7 @@ public import Mathlib.Analysis.SpecialFunctions.Pow.Real
 
 Formalizes smooth adaptive accelerated gradient descent (`A²GD`) from Section 3 and Appendix B of
 Zeyi Xu and Long Chen, *Adaptive Accelerated Gradient Descent Methods for Convex Optimization*
-(`arXiv:2601.19013`, 2026-02-08): perturbations and adaptive `μ_k` scaling, one-step convex and
+(`arXiv:2601.19013v2`, 2026-02-08): perturbations and adaptive `μ_k` scaling, one-step convex and
 strongly convex Lyapunov bounds, single-inner-stage convergence, multi-stage `O(1 / k_s^2)`,
 `O(√(1 / tol))`, and `O(√(L / μ) ln(1 / tol))` complexity, an executable inner-stage algorithm
 with provably terminating backtracking, and non-degenerate 2D benchmarks on
@@ -45,13 +45,13 @@ with provably terminating backtracking, and non-degenerate 2D benchmarks on
 ## Source correspondence
 
 - `section_HNAG.tex`: lines 151–176 (`a2gdRadiusSq`, `a2gdPerturbOne`, `a2gdPerturbTwo`,
-  `a2gdMuCandidate`), Algorithm 1 `\label{alg:adaptiveHNAG}` (`A2gdState`, `a2gdBacktrack`,
-  `a2gdInnerStep`, `a2gdInnerRun`), and Theorem 3.2 `\label{thm:conv-ex1-ode-NAG}`
+  `a2gdMuCandidate`), Algorithm 1 (`A2gdState`, `a2gdBacktrack`,
+  `a2gdInnerStep`, `a2gdInnerRun`), and Theorem 3.2
   (`a2gd_convex_sublinear_rate_general`, `a2gd_convex_sublinear_rate`,
   `a2gd_convex_complexity_sqrt_inv_tol`, `a2gd_strongly_convex_linear_rate`,
   `a2gd_strongly_convex_multistage_complexity`).
 - `appendix_AGD_identity.tex`: Appendix B single-inner-stage lemma
-  `\label{lem:single_inner_iter_conv}` (`a2gd_single_inner_iter_conv`,
+  (Lemma 4.4; `a2gd_single_inner_iter_conv`,
   `a2gd_single_inner_iter_conv_fixed_mu`) and lines 178–214.
 
 ## Formalization Notes
@@ -64,8 +64,13 @@ with provably terminating backtracking, and non-degenerate 2D benchmarks on
   so `0 < μ_k < μ` does not violate the one-step Lyapunov bound.
 - In Theorem 3.2(1), the normalized `(R ^ 2 + 1)` numerator requires `1 ≤ s` and `1 ≤ E₀`
   (`a2gd_convex_sublinear_rate`); for general `0 < E₀`, the scale-invariant numerator
-  `R ^ 2 / E₀ + 1` holds (`a2gd_convex_sublinear_rate_general`). See `ErrataWitnesses` and
-  `README.md#formalization-notes`.
+  `R ^ 2 / E₀ + 1` holds (`a2gd_convex_sublinear_rate_general`). Both Theorem 3.2(1) and
+  Theorem 3.2(2) (`a2gd_strongly_convex_multistage_complexity`) explicitly state the `m₀`
+  stage-budget lower bound, and Theorem 3.2(2) assumes `μ ≤ ε₀` for pre-terminal halving.
+- The executable helper `a2gdBacktrackIter` uses `min (cur.2 / 2) ...` for finite termination,
+  and `a2gdInnerStep` guards `secantCurvature` and `a2gdMuCandidate` against zero/nonpositive
+  denominators; none of the main convergence theorems depend on these helpers. See
+  `ErrataWitnesses` and `README.md#formalization-notes`.
 -/
 
 public section
@@ -352,7 +357,7 @@ def a2gdInnerStageCond (L r ε R : ℝ) (f : E → ℝ) (g : E → E) (xStar : E
       a2gdPerturbTwo (L_seq (k₀ + i)) (μ_seq (k₀ + i)) (a2gdRadiusSq ε (μ_seq (k₀ + i)) R)
         g (x (k₀ + i)) (x (k₀ + i + 1)) (y (k₀ + i + 1))) 0 m ≤ 0
 
-@[simp, grind =] theorem a2gdInnerStageCond_iff (L r ε R : ℝ) (f : E → ℝ) (g : E → E) (xStar : E)
+@[grind =] theorem a2gdInnerStageCond_iff (L r ε R : ℝ) (f : E → ℝ) (g : E → E) (xStar : E)
     (x y : ℕ → E) (L_seq μ_seq : ℕ → ℝ) (k₀ m : ℕ) :
     a2gdInnerStageCond L r ε R f g xStar x y L_seq μ_seq k₀ m ↔
       ((∀ i < m, x (k₀ + i + 1) = hnagStepX (Real.sqrt (μ_seq (k₀ + i) / L_seq (k₀ + i)))
@@ -1119,7 +1124,8 @@ theorem anisoQuad_a2gd_witness :
     le_antisymm ((hinv k).2.2.2.2.2.2.2.2.1.trans (hinv k).2.2.2.1) (hinv k).2.2.2.2.2.2.2.1
   have hE0 : hnagLyapunov anisoQuad 0 (bt 0).2 anisoQuadInit anisoQuadInit = 13 / 2 := by
     rw [hμ_eq 0, hnagLyapunov_apply, sub_zero, plane_norm_sq']
-    have : anisoQuad anisoQuadInit - anisoQuad 0 = 4 := hgap
+    have : anisoQuad anisoQuadInit - anisoQuad 0 = 4 := by
+      rw [← objGap_apply]; exact hgap
     simp only [anisoQuadInit_def, anisoQuad_apply, PiLp.zero_apply, Fin.isValue,
       Matrix.cons_val_zero, Matrix.cons_val_one, Matrix.cons_val_fin_one] at this ⊢; norm_num
   have hEk : ∀ k, hnagLyapunov anisoQuad 0 (bt k).2 (s k).x (s k).y ≤ 13 / 2 := fun k ↦
@@ -1172,7 +1178,8 @@ theorem anisoQuad_a2gd_multistage_witness {tol : ℝ} (htol : 0 < tol) (htol1 : 
   have hE0 : hnagLyapunov anisoQuad 0 (bt 0).2 (s 0).x (s 0).y = 13 / 2 := by
     rw [show (s 0).x = anisoQuadInit from rfl, show (s 0).y = anisoQuadInit from rfl, hμ_eq 0,
       hnagLyapunov_apply, sub_zero, plane_norm_sq']
-    have hgap : anisoQuad anisoQuadInit - anisoQuad 0 = 4 := anisoQuad_adGdRun_witness.2.2.2.1
+    have hgap : anisoQuad anisoQuadInit - anisoQuad 0 = 4 := by
+      rw [← objGap_apply]; exact anisoQuad_adGdRun_witness.2.2.2.1
     simp only [anisoQuadInit_def, anisoQuad_apply, PiLp.zero_apply, Fin.isValue,
       Matrix.cons_val_zero, Matrix.cons_val_one, Matrix.cons_val_fin_one] at hgap ⊢; norm_num
   have hR_bd : ∀ k, ‖(s k).x - 0‖ ≤ 4 := fun k ↦ by

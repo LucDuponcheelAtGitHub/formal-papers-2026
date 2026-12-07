@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Masakazu Kato, Hiroyuki Takamura, Kyouhei
    Wakasa, "A revisit via slicing method on a quadratic semilinear wave equation in two space
-   dimensions", arXiv:2605.07290 (v1), https://arxiv.org/abs/2605.07290. Original paper copyright
+   dimensions", arXiv:2605.07290 (v2), https://arxiv.org/abs/2605.07290. Original paper copyright
    (c) 2026 the author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/),
    provided without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
    Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
@@ -25,7 +25,7 @@ This module formalizes the Section 2 finite propagation speed property, Duhamel 
 formulation, Agemi's spherical mean inequality, the Hörmander–Lindblad–IKTW linear wave estimate
 and spherical-mean lower bound, and the sliced characteristic iteration frame from
 Kato–Takamura–Wakasa, "A revisit via slicing method on a quadratic semilinear wave equation in
-two space dimensions" (`arXiv:2605.07290v1`), under standard Lean axioms (`propext`,
+two space dimensions" (`arXiv:2605.07290v2`), under standard Lean axioms (`propext`,
 `Classical.choice`, `Quot.sound`).
 
 ## Main declarations
@@ -49,7 +49,7 @@ two space dimensions" (`arXiv:2605.07290v1`), under standard Lean axioms (`prope
 
 ## Source correspondence
 
-* `Japan-Spain_KTW_arxiv_revised.tex` (`arXiv:2605.07290v1`):
+* `Japan-Spain_KTW_arxiv_revised.tex` (`arXiv:2605.07290v2`):
   `\label{supp_initial}`, `\label{frame}`.
 -/
 

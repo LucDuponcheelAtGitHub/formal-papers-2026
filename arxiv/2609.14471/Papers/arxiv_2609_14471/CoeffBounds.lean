@@ -29,9 +29,9 @@ import Papers.arxiv_2609_14471.ShortIntervalExpSum
 /-!
 # Tail-Truncation Error Bounds for `arXiv:2609.14471`
 
-This module formalizes Proposition 6.11 from Section 6C of Qijun Gu and
+This module formalizes Proposition 6.4 from Section 6 of Qijun Gu and
 Minh Quang Nguyễn's conditional power-saving bound for Sárközy's theorem on shifted primes
-(`arXiv:2609.14471v4`, `conditional_paper_v4.tex`, lines 1243–1309), under standard Lean axioms.
+(`arXiv:2609.14471v2`, `conditional_paper_v4.tex`, lines 1243–1309), under standard Lean axioms.
 
 ## Main declarations
 
@@ -39,19 +39,19 @@ Minh Quang Nguyễn's conditional power-saving bound for Sárközy's theorem on 
   `Papers.arxiv_2609_14471.abs_coeffSErrTwo_le_of_le`,
   `Papers.arxiv_2609_14471.abs_coeffSErrTwoTwo_le`,
   `Papers.arxiv_2609_14471.abs_coeffSErrTwoTwo_le_of_le`:
-  Repaired Proposition 6.11 upper bounds replacing $q_3^\varepsilon$ with $q^\varepsilon$, giving
+  Repaired Proposition 6.4 upper bounds replacing $q_3^\varepsilon$ with $q^\varepsilon$, giving
   $|E_2^{(i)}(q_1, q_2, q_3)| \ll_{\theta, \varepsilon} \frac{q^\varepsilon}{q}
   \left(\left(\frac{q_1}{R}\right)^\theta + \left(\frac{q_2}{Q}\right)^\theta\right)
   \ll \frac{q^\varepsilon}{q} \left(\frac{q}{Q}\right)^\theta$.
 
 ## Source correspondence
 
-- `conditional_paper_v4.tex`, Section 6C (lines 1243–1309):
-  `\label{bound on E(2)}`.
+- `conditional_paper_v4.tex`, Section 6 (lines 1243–1309):
+  Proposition 6.4.
 
 ## Formalization Notes
 
-- Proposition 6.11 (`\label{bound on E(2)}`, lines 1246 and 1250) claims
+- Proposition 6.4 (lines 1246 and 1250) claims
   $|E_2^{(i)}(q_1, q_2, q_3)| \ll_{\theta, \varepsilon} \frac{q_3^\varepsilon}{q}
   ((q_1/R)^\theta + (q_2/Q)^\theta)$. Explicit counterexamples to the $q_3^\varepsilon$ bound
   when $q_3 = 1$ are formalized in `CoeffErrTwoCounterexample.lean`. Replacing $q_3^\varepsilon$
@@ -1119,7 +1119,7 @@ private lemma summable_and_tsum_abs_mainTermOne_mul_lcm_right_le {q₁ q₂ q₃
   rw [← heq_tsum, show q₂ * q₁ * q₃ = q₁ * q₂ * q₃ by ring] at hb
   exact ⟨hsumm, hb⟩
 
-/-! ### Proposition 6.11: repaired upper bounds -/
+/-! ### Proposition 6.4: repaired upper bounds -/
 
 private lemma abs_tsum_le_tsum_abs {ι : Type*} {f : ι → ℝ} (hf : Summable (fun x ↦ |f x|)) :
     |∑' x, f x| ≤ ∑' x, |f x| := by
@@ -1160,7 +1160,7 @@ private lemma coeffSErrTwo_pt_le {R Q θ : ℝ} (hR : 0 < R) (hQ : 0 < Q) (hθ0 
       _ = (|mainTermOne q₁ q₂ q₃ p| * (natLcm3 q₁ p.1 p.2.1 : ℝ) ^ θ) / R ^ θ +
             (|mainTermOne q₁ q₂ q₃ p| * (natLcm3 q₂ p.1 p.2.2 : ℝ) ^ θ) / Q ^ θ := by ring
 
-/-- Repaired Proposition 6.11 (`\label{bound on E(2)}`, first part):
+/-- Repaired Proposition 6.4 (first part):
 for any $0 < \theta < 1$, $\varepsilon > 0$, there exists $C = C(\theta, \varepsilon) > 0$ such
 that for all $R, Q > 0$ and pairwise coprime $q_1, q_2, q_3 \ge 1$ with $q_1, q_2$ squarefree,
 $|E_2^{(1)}(q_1, q_2, q_3)| \le C \frac{q^\varepsilon}{q}
@@ -1211,7 +1211,7 @@ theorem abs_coeffSErrTwo_le {θ ε : ℝ} (hθ0 : 0 < θ) (hθ1 : θ < 1) (hε :
         rw [Real.div_rpow (Nat.cast_nonneg q₁) hR.le, Real.div_rpow (Nat.cast_nonneg q₂) hQ.le]
         ring
 
-/-- Repaired Proposition 6.11 (`\label{bound on E(2)}`, first-part $Q \ll R$ corollary):
+/-- Repaired Proposition 6.4 (first-part $Q \ll R$ corollary):
 for any $0 < \theta < 1$, $\varepsilon > 0$, $C_0 > 0$, there exists $C > 0$ such that
 whenever $0 < Q \le C_0 R$, $|E_2^{(1)}(q_1, q_2, q_3)| \le C \frac{q^\varepsilon}{q}
 \left(\frac{q}{Q}\right)^\theta$. -/
@@ -1341,7 +1341,7 @@ private lemma coeffSErrTwoTwo_pt_le {R Q θ : ℝ} (hR : 0 < R) (hQ : 0 < Q)
         (div_nonneg (mul_nonneg (abs_nonneg _) (Real.rpow_nonneg (Nat.cast_nonneg _) θ))
           (Real.rpow_nonneg hQ.le θ)))
 
-/-- Repaired Proposition 6.11 (`\label{bound on E(2)}`, second part):
+/-- Repaired Proposition 6.4 (second part):
 for any $0 < \theta < 1$, $\varepsilon > 0$, there exists $C = C(\theta, \varepsilon) > 0$ such
 that for all $R, Q > 0$ and odd pairwise coprime $q_1, q_2, q_3 \ge 1$ with $q_1, q_2$
 squarefree, $|E_2^{(2)}(q_1, q_2, q_3)| \le C \frac{q^\varepsilon}{q}
@@ -1396,7 +1396,7 @@ theorem abs_coeffSErrTwoTwo_le {θ ε : ℝ} (hθ0 : 0 < θ) (hθ1 : θ < 1) (h�
         rw [Real.div_rpow (Nat.cast_nonneg q₁) hR.le, Real.div_rpow (Nat.cast_nonneg q₂) hQ.le]
         ring
 
-/-- Repaired Proposition 6.11 (`\label{bound on E(2)}`, second-part $Q \ll R$ corollary):
+/-- Repaired Proposition 6.4 (second-part $Q \ll R$ corollary):
 for any $0 < \theta < 1$, $\varepsilon > 0$, $C_0 > 0$, there exists $C > 0$ such that
 whenever $0 < Q \le C_0 R$ and $q_1, q_2, q_3$ are odd pairwise coprime with $q_1, q_2$
 squarefree, $|E_2^{(2)}(q_1, q_2, q_3)| \le C \frac{q^\varepsilon}{q}

@@ -20,7 +20,7 @@ public import Papers.arxiv_2608_00601.Defs
 This module formalizes Theorem 1 and Corollary 1 of `arXiv:2608.00601v1` under standard Lean
 axioms:
 
-1. **Symplectic Integrality (`\label{thm:main}`, Theorem 1)**:
+1. **Symplectic Integrality (Theorem 1)**:
    - Explicit block recursion for the normalized overlap matrix
      $K_m = G_m^T \Omega_{2^m} G_m$ in terms of $K_m$ and the symmetric Gram matrix
      $S_m = G_m^T G_m$:
@@ -33,7 +33,7 @@ axioms:
      $\tilde{M}_m = \sqrt{2\pi}\, G_m$ and vanishing of the Weyl displacement commutation phase
      $\exp(-i \mathbf{u}^T \Omega_{2^m} \mathbf{v}) = 1$ for all lattice displacements
      $\mathbf{u}, \mathbf{v} \in \tilde{M}_m \mathbb{Z}^{2^m}$.
-2. **Encoding Rate and Logical Dimension (`\label{cor:distance}`, Corollary 1)**:
+2. **Encoding Rate and Logical Dimension (Corollary 1)**:
    - Logical Hilbert-space dimension $\mathcal{D}_m = \sqrt{\det K_m} = \det(G_m) = 2^{k_m}$
      with $k_m = (m - 1) 2^{m - 2}$.
    - Logarithmic encoding rate $R_m = k_m / N_m = (m - 1) / 2 = \frac{1}{2} \log_2 N_m$ for
@@ -64,13 +64,13 @@ axioms:
 ## Source correspondence
 
 Corresponds to `sbw_gkp_arxiv_merged.tex` (`arXiv:2608.00601v1`):
-- Theorem 1 (`\label{thm:main}`, lines 169–204) and `\label{eq:k-recursive}` (line 199):
+- Theorem 1 (lines 169–204) and Eq. (5) (line 199):
   `sbwOverlap_succ`, `transpose_sbwOverlap`, `det_sbwGenerator_succ`, `det_sbwGenerator`,
   `det_sbwGenerator_ne_zero`, `isUnit_sbwGeneratorReal`, `det_sbwOverlap`,
   `det_sbwOverlap_ne_zero`, `isUnit_sbwOverlapReal`, `isUnit_gkpGenerator`,
   `gkpGenerator_symplectic_overlap`, `weylPhase_gkpGenerator_eq_one`,
   `theorem_symplectic_integrality`.
-- Corollary 1 (`\label{cor:distance}`, lines 206–210) and text benchmarks (lines 326–328, Fig. 3):
+- Corollary 1 (lines 206–210) and text benchmarks (lines 326–328, Fig. 3):
   `logicalQubits`, `logicalDimension`, `logicalDimension_eq_det_sbwGenerator`,
   `logicalDimension_eq_two_pow`, `numModes`, `encodingRate`, `encodingRate_eq_half_depth`,
   `encodingRate_eq_half_logb`, `one_lt_encodingRate`, `benchmark_m4_bw16`, `benchmark_m8_bw256`.
@@ -80,7 +80,7 @@ Corresponds to `sbw_gkp_arxiv_merged.tex` (`arXiv:2608.00601v1`):
 None.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2608_00601
 
@@ -90,7 +90,7 @@ open scoped Real
 /-! ## 1. Theorem 1: Symplectic Integrality and Block Recursion -/
 
 /-- Block recursion for the normalized symplectic overlap matrix $K_{m+1}$
-(`\label{eq:k-recursive}`, Theorem 1 proof, line 199):
+(Eq. (5), Theorem 1 proof, line 199):
 $$K_{m+1} = \begin{pmatrix} 2 K_m & K_m - S_m \\ K_m + S_m & 2 K_m \end{pmatrix}.$$ -/
 theorem sbwOverlap_succ (n : ℕ) :
     sbwOverlap (n + 1) =
@@ -146,11 +146,11 @@ def logicalQubits (n : ℕ) : ℕ :=
   n * 2 ^ (n - 1)
 
 /-- Definitional unfolding of `logicalQubits`. -/
-theorem logicalQubits_def (n : ℕ) : logicalQubits n = n * 2 ^ (n - 1) := rfl
+theorem logicalQubits_def (n : ℕ) : logicalQubits n = n * 2 ^ (n - 1) := by rfl
 
 /-- Base case $k_1 = 0$ at recursion depth `0` ($m = 1$). -/
 @[simp]
-theorem logicalQubits_zero : logicalQubits 0 = 0 := rfl
+theorem logicalQubits_zero : logicalQubits 0 = 0 := by rfl
 
 /-- At recursion depth `n + 1` ($m = n + 2 \ge 2$), $k_{n+2} = (n + 1) 2^n$. -/
 theorem logicalQubits_succ_eq (n : ℕ) : logicalQubits (n + 1) = (n + 1) * 2 ^ n := by
@@ -169,7 +169,7 @@ theorem logicalQubits_succ (n : ℕ) :
 @[simp]
 theorem det_sbwGenerator (n : ℕ) : (sbwGenerator n).det = 2 ^ logicalQubits n := by
   induction n with
-  | zero => rfl
+  | zero => simp [sbwGenerator_zero, logicalQubits_def]
   | succ n ih =>
     rw [det_sbwGenerator_succ, ih, det_sympRotation, logicalQubits_succ,
       pow_add, pow_mul', sq]
@@ -355,7 +355,7 @@ theorem weylPhase_gkpGenerator_eq_one (n : ℕ) (z₁ z₂ : PhaseIdx n → ℤ)
     ring
   rw [harg, Complex.exp_int_mul_two_pi_mul_I]
 
-/-- **Theorem 1: Symplectic Integrality (`\label{thm:main}`, lines 169–176)**: at every recursion
+/-- **Theorem 1: Symplectic Integrality (`sbw_gkp_arxiv_merged.tex:169-176`)**: at every recursion
 depth $n \ge 0$ ($m = n + 1 \ge 1$), the Barnes--Wall generator $G_m$ is invertible over
 $\mathbb{R}$, the integer overlap matrix $K_m$ is antisymmetric and invertible over $\mathbb{R}$,
 the physical GKP generator $\tilde{M}_m = \sqrt{2\pi}\, G_m$ is invertible and satisfies
@@ -382,7 +382,7 @@ noncomputable def logicalDimension (n : ℕ) : ℝ :=
 
 /-- Definitional unfolding of `logicalDimension`. -/
 theorem logicalDimension_def (n : ℕ) :
-    logicalDimension n = Real.sqrt ((sbwOverlap n).det : ℝ) := rfl
+    logicalDimension n = Real.sqrt ((sbwOverlap n).det : ℝ) := by rfl
 
 /-- The logical Hilbert-space dimension equals $\det(G_m)$:
 $\mathcal{D}_m = \sqrt{\det K_m} = \det(G_m)$ (Corollary 1, line 207). -/
@@ -406,7 +406,7 @@ def numModes (n : ℕ) : ℕ :=
   2 ^ n
 
 /-- Definitional unfolding of `numModes`. -/
-theorem numModes_def (n : ℕ) : numModes n = 2 ^ n := rfl
+theorem numModes_def (n : ℕ) : numModes n = 2 ^ n := by rfl
 
 /-- Strict positivity of the mode count $N_m = 2^n$. -/
 theorem numModes_pos (n : ℕ) : 0 < numModes n := by
@@ -420,7 +420,7 @@ noncomputable def encodingRate (n : ℕ) : ℝ :=
 
 /-- Definitional unfolding of `encodingRate`. -/
 theorem encodingRate_def (n : ℕ) :
-    encodingRate n = (logicalQubits n : ℝ) / (numModes n : ℝ) := rfl
+    encodingRate n = (logicalQubits n : ℝ) / (numModes n : ℝ) := by rfl
 
 /-- Exact linear evaluation of the encoding rate in recursion depth $n = m - 1$:
 $R_m = (m - 1) / 2 = n / 2$ for all $m \ge 1$ (Corollary 1, line 207). -/

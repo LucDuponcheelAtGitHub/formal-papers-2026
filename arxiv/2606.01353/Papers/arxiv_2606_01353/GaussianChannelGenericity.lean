@@ -29,7 +29,7 @@ import TauCeti.Probability.Distributions.Gaussian.ProperComplex.Moments
 
 This module formalizes the independent and identically distributed (i.i.d.) unit-variance
 circularly symmetric complex Gaussian MIMO broadcast channel and receiver noise laws of Section II
-in `arXiv:2606.01353v1` on canonical `TauCeti` (`TauCeti.Probability.properComplexGaussianMeasure`)
+in `arXiv:2606.01353v2` on canonical `TauCeti` (`TauCeti.Probability.properComplexGaussianMeasure`)
 and `PaperLib` (`ProbabilityTheory.stdComplexGaussianMeasure`) carriers, and proves that channel
 realizations satisfy `IsGenericMimoChannel` almost surely, so every `LinearMimoCachingScheme`
 achieves exact simultaneous linear stream decodability with probability one.

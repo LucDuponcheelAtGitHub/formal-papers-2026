@@ -26,7 +26,7 @@ spaces, ladder sets, consensus sets, extended consensus sets, auxiliary inductio
 `\mathcal{S}^o`, and macroscopic observables (public opinion and actor trust) from Penafiel and
 Laxa (`arXiv:2607.19651`).
 
-For the communication-biased state space `\eqref{biased_set_S}`, we include both the literal
+For the communication-biased state space Eq. (6), we include both the literal
 definition `literalBiasedStateSpace` (used to demonstrate its non-invariance under
 `biasOp` in `PhaseTransition.lean`) and the sharp invariant repair `biasedStateSpace`
 requiring pairwise distinct expression-count totals `n_a` (with a zero-row actor).
@@ -53,7 +53,7 @@ theorem gammaParam_zero (M : ℕ) : gammaParam M 0 = 1 / ((M : ℝ) - 1) := by
   simp [gammaParam]
 
 /-- Social pressure update operator `pi^{a,o}(u)` without communication bias
-(`\eqref{modelmap}`). -/
+(Eq. (1)). -/
 noncomputable def piOp {N M : ℕ} (a : Fin N) (o : Fin M) (u : Matrix (Fin N) (Fin M) ℝ) :
     Matrix (Fin N) (Fin M) ℝ :=
   fun b p ↦
@@ -74,7 +74,7 @@ theorem piOp_apply {N M : ℕ} (a : Fin N) (o : Fin M) (u : Matrix (Fin N) (Fin 
   unfold piOp; rfl
 
 /-- Social pressure update operator `pi_alpha^{a,o}(u)` with communication bias `alpha`
-(`\eqref{biasmap}`). -/
+(Eq. (5)). -/
 noncomputable def biasOp {N M : ℕ} (α : ℝ) (a : Fin N) (o : Fin M)
     (u : Matrix (Fin N) (Fin M) ℝ) : Matrix (Fin N) (Fin M) ℝ :=
   fun b p ↦
@@ -226,7 +226,7 @@ theorem actorTrust_apply {N M : ℕ} (a : Fin N) (u : Matrix (Fin N) (Fin M) ℝ
 
 /-! ### Unbiased and biased state spaces -/
 
-/-- Unbiased state space `\mathcal{S}` (`\eqref{set_S}`): entries in `ℤ + (1/(M-1))ℤ`,
+/-- Unbiased state space `\mathcal{S}` (Eq. (2)): entries in `ℤ + (1/(M-1))ℤ`,
 at least one zero row (`min_a ‖u(a,·)‖_∞ = 0`), and row sums equal to zero (`T_a(u) = 0`). -/
 def unbiasedStateSpace (N M : ℕ) [NeZero N] [NeZero M] : Set (Matrix (Fin N) (Fin M) ℝ) :=
   {u | (∀ a o, ∃ z₁ z₂ : ℤ, u a o = (z₁ : ℝ) + (1 / ((M : ℝ) - 1)) * (z₂ : ℝ)) ∧
@@ -333,7 +333,7 @@ theorem sum_biasedRow {M : ℕ} (hM : 2 ≤ M) (α : ℝ) (c : Fin M → ℕ) :
   field_simp [hMne]
   ring
 
-/-- Literal communication-biased state space `\eqref{biased_set_S}` as written in the paper.
+/-- Literal communication-biased state space Eq. (6) as written in the paper.
 Note: this literal set is not invariant under `biasOp` for `alpha ≠ 0` (`PhaseTransition.lean`). -/
 def literalBiasedStateSpace (N M : ℕ) [NeZero N] [NeZero M] (α : ℝ) :
     Set (Matrix (Fin N) (Fin M) ℝ) :=
@@ -493,7 +493,7 @@ theorem biasOp_mem_biasedStateSpace {N M : ℕ} (hM : 2 ≤ M) (α : ℝ) (a : F
 
 /-! ### Ladder sets, consensus sets, and auxiliary sets -/
 
-/-- Ladder set `\mathcal{L}^o` supporting opinion `o` (Definition `\ref{newL}`). -/
+/-- Ladder set `\mathcal{L}^o` supporting opinion `o` (Definition 1). -/
 def ladderSet (N M : ℕ) [NeZero N] [NeZero M] (o : Fin M) :
     Set (Matrix (Fin N) (Fin M) ℝ) :=
   {u | u ∈ unbiasedStateSpace N M ∧
@@ -524,7 +524,7 @@ theorem mem_totalLadderSet_iff {N M : ℕ} [NeZero N] [NeZero M] {u : Matrix (Fi
     u ∈ totalLadderSet N M ↔ ∃ o : Fin M, u ∈ ladderSet N M o := by
   unfold totalLadderSet; simp
 
-/-- Consensus set `\mathcal{C}^o` for opinion `o` (Definition `\ref{newCminus}`, `\eqref{C}`). -/
+/-- Consensus set `\mathcal{C}^o` for opinion `o` (Definition 2, Eq. (4)). -/
 def consensusSet (N M : ℕ) [NeZero N] [NeZero M] (o : Fin M) :
     Set (Matrix (Fin N) (Fin M) ℝ) :=
   {u | u ∈ unbiasedStateSpace N M ∧ u ≠ 0 ∧
@@ -548,7 +548,7 @@ theorem mem_otherConsensusSet_iff {N M : ℕ} [NeZero N] [NeZero M] {o : Fin M}
     u ∈ otherConsensusSet N M o ↔ ∃ p : Fin M, p ≠ o ∧ u ∈ consensusSet N M p := by
   unfold otherConsensusSet; simp only [Set.mem_iUnion, exists_prop]
 
-/-- Steep ladder set `\hat{\mathcal{L}}^o` (Definition `\ref{def:hatladder}`). -/
+/-- Steep ladder set `\hat{\mathcal{L}}^o` (Definition 4). -/
 def hatLadderSet (N M : ℕ) [NeZero N] [NeZero M] (o : Fin M) :
     Set (Matrix (Fin N) (Fin M) ℝ) :=
   {u | u ∈ unbiasedStateSpace N M ∧
@@ -577,7 +577,7 @@ theorem mem_totalHatLadderSet_iff {N M : ℕ} [NeZero N] [NeZero M]
     u ∈ totalHatLadderSet N M ↔ ∃ o : Fin M, u ∈ hatLadderSet N M o := by
   unfold totalHatLadderSet; simp
 
-/-- Extended consensus set `\hat{\mathcal{C}}^o` (Appendix `\ref{appendixB}`). -/
+/-- Extended consensus set `\hat{\mathcal{C}}^o` (Appendix B). -/
 def extendedConsensusSet (N M : ℕ) [NeZero N] [NeZero M] (o : Fin M) :
     Set (Matrix (Fin N) (Fin M) ℝ) :=
   {u | u ∈ unbiasedStateSpace N M ∧
@@ -594,7 +594,7 @@ theorem mem_extendedConsensusSet_iff {N M : ℕ} [NeZero N] [NeZero M] {o : Fin 
       (∀ b : Fin N, ∀ p : Fin M, p ≠ o → u b p < 1) := by
   unfold extendedConsensusSet; rfl
 
-/-- Witness predicate `(r, n, a)` for membership in the Appendix `\ref{appendix1}` set
+/-- Witness predicate `(r, n, a)` for membership in the Appendix A set
 `\mathcal{S}^o`. -/
 def IsStSetWitness {N M : ℕ} (o : Fin M) (u : Matrix (Fin N) (Fin M) ℝ) (r : ℝ)
     (n : ℕ) (a : Fin n → Fin N) : Prop :=
@@ -602,7 +602,15 @@ def IsStSetWitness {N M : ℕ} (o : Fin M) (u : Matrix (Fin N) (Fin M) ℝ) (r :
     (∀ j : Fin n, ((j.1 : ℝ) + 1) + r ≤ u (a j) o) ∧
     (∀ (b : Fin N) (p : Fin M), p ≠ o → u b p ≤ (n : ℝ) + r - 1 / ((M : ℝ) - 1))
 
-/-- Auxiliary Appendix `\ref{appendix1}` set `\mathcal{S}^o`. -/
+theorem isStSetWitness_iff {N M : ℕ} {o : Fin M} {u : Matrix (Fin N) (Fin M) ℝ} {r : ℝ}
+    {n : ℕ} {a : Fin n → Fin N} :
+    IsStSetWitness o u r n a ↔
+      0 ≤ r ∧ r < 1 ∧ 1 ≤ n ∧ n ≤ N - 1 ∧ Function.Injective a ∧
+        (∀ j : Fin n, ((j.1 : ℝ) + 1) + r ≤ u (a j) o) ∧
+        (∀ (b : Fin N) (p : Fin M), p ≠ o → u b p ≤ (n : ℝ) + r - 1 / ((M : ℝ) - 1)) := by
+  unfold IsStSetWitness; rfl
+
+/-- Auxiliary Appendix A set `\mathcal{S}^o`. -/
 def stSet (N M : ℕ) [NeZero N] [NeZero M] (o : Fin M) : Set (Matrix (Fin N) (Fin M) ℝ) :=
   {u | u ∈ unbiasedStateSpace N M ∧
     ∃ (r : ℝ) (n : ℕ) (a : Fin n → Fin N), IsStSetWitness o u r n a}
@@ -614,7 +622,7 @@ theorem mem_stSet_iff {N M : ℕ} [NeZero N] [NeZero M] {o : Fin M}
       ∃ (r : ℝ) (n : ℕ) (a : Fin n → Fin N), IsStSetWitness o u r n a := by
   unfold stSet; rfl
 
-/-- Communication-biased consensus set `\mathcal{C}_\alpha^o` (`\eqref{def:consensussetalpha}`). -/
+/-- Communication-biased consensus set `\mathcal{C}_\alpha^o` (Eq. (8)). -/
 def biasedConsensusSet (N M : ℕ) (α : ℝ) (o : Fin M) : Set (Matrix (Fin N) (Fin M) ℝ) :=
   {u | u ∈ biasedStateSpace N M α ∧ u ≠ 0 ∧
     (∀ a : Fin N, 0 ≤ u a o) ∧ (∀ a : Fin N, ∀ p : Fin M, p ≠ o → u a p ≤ 0)}
@@ -637,7 +645,7 @@ theorem mem_otherBiasedConsensusSet_iff {N M : ℕ} {α : ℝ} {o : Fin M}
       ∃ p : Fin M, p ≠ o ∧ u ∈ biasedConsensusSet N M α p := by
   unfold otherBiasedConsensusSet; simp only [Set.mem_iUnion, exists_prop]
 
-/-- Communication-biased ladder set `\mathcal{L}_\alpha^o` (`\eqref{def:laddersetalpha}`). -/
+/-- Communication-biased ladder set `\mathcal{L}_\alpha^o` (Eq. (9)). -/
 def biasedLadderSet (N M : ℕ) (α : ℝ) (o : Fin M) : Set (Matrix (Fin N) (Fin M) ℝ) :=
   {u | u ∈ biasedStateSpace N M α ∧
     (∃ f : Fin N ≃ Fin N, ∀ a : Fin N, u a o = (f a : ℝ)) ∧
@@ -660,7 +668,7 @@ theorem mem_totalBiasedLadderSet_iff {N M : ℕ} {α : ℝ} {u : Matrix (Fin N) 
     u ∈ totalBiasedLadderSet N M α ↔ ∃ o : Fin M, u ∈ biasedLadderSet N M α o := by
   unfold totalBiasedLadderSet; simp
 
-/-- Biased steep ladder set `\hat{\mathcal{L}}_\alpha^o` (Appendix `\ref{ap:part2theorem4}`). -/
+/-- Biased steep ladder set `\hat{\mathcal{L}}_\alpha^o` (Appendix C). -/
 def biasedHatLadderSet (N M : ℕ) (α : ℝ) (o : Fin M) : Set (Matrix (Fin N) (Fin M) ℝ) :=
   {u | u ∈ biasedStateSpace N M α ∧
     (∀ a : Fin N, ∃ k : ℕ, u a o = (k : ℝ)) ∧

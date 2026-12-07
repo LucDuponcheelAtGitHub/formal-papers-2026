@@ -1,8 +1,8 @@
 module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Muskan Khaneja, Prasant Singh, "Minimum
-   Schubert Codewords and Second-Minimum Grassmann Codewords", arXiv:2609.04916 (v1),
-   https://arxiv.org/abs/2609.04916v1. Public domain dedication under CC0 1.0
+   Schubert Codewords and Second-Minimum Grassmann Codewords", arXiv:2609.04916 (v2),
+   https://arxiv.org/abs/2609.04916v2. Public domain dedication under CC0 1.0
    (https://creativecommons.org/publicdomain/zero/1.0/), provided without warranties (see
    https://creativecommons.org/publicdomain/zero/1.0/legalcode). Modifications: formalized in
    Lean 4; no endorsement by the original authors is implied. See
@@ -17,7 +17,7 @@ import TauCeti.LinearAlgebra.ExteriorAlgebra.Contraction
 # Minimum Distance of Schubert Codes and Minimum-Weight Codeword Properties
 
 This module formalizes Section 2 (Theorem 2.5 and Remark 2.6) of Muskan Khaneja and Prasant Singh,
-*Minimum Schubert Codewords and Second-Minimum Grassmann Codewords* (`arXiv:2609.04916v1`),
+*Minimum Schubert Codewords and Second-Minimum Grassmann Codewords* (`arXiv:2609.04916v2`),
 originally due to Xiang and Ghorpade–Singh:
 
 1. **Minimum distance of Schubert codes** (`minimumDistance_schubertCode`, Theorem 2.5):
@@ -1214,7 +1214,7 @@ theorem minimum_weight_schubertEval_properties [Fintype F] [DecidableEq F]
     rw [Nat.card_eq_fintype_card, Fintype.card_subtype]
     exact Nat.eq_of_mul_eq_mul_left (by omega : 0 < q - 1) h_diff
 
-/-- **Theorem 2.5 (equality in the weight inequality (4))** (`minimum_weight_codewords`):
+/-- **Theorem 2.5 (equality in the weight inequality (5))** (`minimum_weight_codewords`):
 if $\ell + 1 \ge 2$ and $c_f \in C_\alpha(\ell + 1, m)$ has minimum weight $q^{\delta(\alpha)}$,
 then equality holds in Lemma 2.4 (`hammingNorm_schubertEval_ineq`). -/
 theorem hammingNorm_schubertEval_ineq_eq_of_minimum_weight [Fintype F] [DecidableEq F]

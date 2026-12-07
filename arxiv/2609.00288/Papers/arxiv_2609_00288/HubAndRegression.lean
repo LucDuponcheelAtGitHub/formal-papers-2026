@@ -69,8 +69,8 @@ Graphical Models* (`arXiv:2609.00288v1`) under standard Lean axioms:
 ## Source correspondence
 
 Corresponds to `main.tex` (`arXiv:2609.00288v1`): Section 1
-(`lines 68, 73`), Section `\label{sec:ModelSelec}` (`lines 173–195`), Section 6.3
-(`lines 232–238`), Section `\label{sec:Singular}` (`lines 244, 254, 257`), Section 8
+(`lines 68, 73`), Section 5 (`lines 173–195`), Section 6.3
+(`lines 232–238`), Section 7 (`lines 244, 254, 257`), Section 8
 (`lines 270–274`).
 
 ## Formalization Notes

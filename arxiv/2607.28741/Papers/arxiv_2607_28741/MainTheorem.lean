@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Run Zheng, Yaoran Yang, Yutong Zhang, Haode
    Yan, Maosheng Xiong, "Counterexamples to Charpin's Conjecture on BCH codes", arXiv:2607.28741
-   (v1), https://arxiv.org/abs/2607.28741v1. Original paper copyright (c) 2026 the author(s),
+   (v3), https://arxiv.org/abs/2607.28741v3. Original paper copyright (c) 2026 the author(s),
    licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without
    warranties (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications:
    mathematical statements and proofs translated and formalized in Lean 4; no endorsement by the
@@ -26,7 +26,7 @@ This module completes the formalization of Section I (Theorem 1 `\label{mainth}`
 `\label{1:gapb}`, and the disproof of Charpin's conjecture), Section IV Steps 2–4 (Eqs. 14–18,
 including the exact binary minimum distance `\label{maineq3}`), and Section V
 of Run Zheng, Yaoran Yang, Yutong Zhang, Haode Yan, and Maosheng Xiong, *Counterexamples to
-Charpin's Conjecture on BCH codes* (`arXiv:2607.28741v1`):
+Charpin's Conjecture on BCH codes* (`arXiv:2607.28741v3`):
 
 1. **Embedding in $\mathrm{PGRM}_q(3, m)$ (Section IV, Step 2)**:
    * `pgrmDefiningSet_subset_bchDefiningSet`, `bchCode_le_pgrmCyclicCode`,
@@ -64,7 +64,7 @@ Charpin's Conjecture on BCH codes* (`arXiv:2607.28741v1`):
 
 * Section I (Theorem 1 `\label{mainth}`, Equation (1) `\label{1:gapb}`), Section IV Steps 2–4
   (Equations (14)–(18)), and Section V
-  of `arXiv:2607.28741v1`.
+  of `arXiv:2607.28741v3`.
 
 ## Formalization Notes
 

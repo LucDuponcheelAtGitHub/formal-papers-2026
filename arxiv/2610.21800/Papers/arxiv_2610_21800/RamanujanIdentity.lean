@@ -44,14 +44,13 @@ Lean axioms:
 
 ## Source correspondence
 
-* `Number_field_extension_of_Ramanujan_id._Bansal.tex`:
-  - Eq. `\eqref{line integral 1 to delta}`: `summable_numberFieldG_series`,
+* `Number_field_extension_of_Ramanujan_id._Bansal.tex` (`arXiv:2610.21800v2`):
+  - Eq. (4.3) (`...:568`): `summable_numberFieldG_series`,
     `verticalLineIntegral_integrandG_eq_tsum`
-  - Eqs. `\eqref{CRT 1}` and `\eqref{G(x) for no field}`: `residueTermG_eq_iteratedDeriv`,
+  - Eq. (4.2) (`...:554`) and Eq. (2.1) (`...:303`): `residueTermG_eq_iteratedDeriv`,
     `verticalLineIntegral_integrandG_half_eq`
-  - Theorem `\ref{Theorem Number field analogue Id 220}` (eq.
-    `\eqref{Number field analogue of transformation formula}`): `numberField_ramanujan_identity`
-  - Corollary `\ref{Recovery of main id}` (eq. `\eqref{Id 220}`): `numberFieldG_rat_eq`,
+  - Theorem 2.1 (`...:301–315`): `numberField_ramanujan_identity`
+  - Corollary 2.2 (`...:317–319`), Eq. (1.2) (`...:115`): `numberFieldG_rat_eq`,
     `ramanujan_lost_notebook_identity`
 -/
 
@@ -153,8 +152,8 @@ private lemma ofReal_div_cpow_pos {a b : ℝ} (ha : 0 < a) (hb : 0 < b) (z : ℂ
     ← Complex.ofReal_log hb.le, Real.log_mul ha.ne' (inv_pos.mpr hb).ne', Real.log_inv]
   push_cast; ring_nf
 
-/-- Term-by-term integral interchange on $\mathrm{Re}(s) = 1 + \delta$ (eq.
-`\eqref{line integral 1 to delta}`): for $0 < \delta < 1$ and $y > 0$,
+/-- Term-by-term integral interchange on $\mathrm{Re}(s) = 1 + \delta$ (Eq. (4.3),
+`Number_field_extension_of_Ramanujan_id._Bansal.tex:568`): for $0 < \delta < 1$ and $y > 0$,
 $$\frac{1}{2\pi i} \int_{(1+\delta)} \frac{\zeta_K(s)\zeta_K(1-s)}{\sin^d(\pi s)} y^s\,ds =
 \sum_{m=1}^{\infty} \mathtt{a}_K(m) \lambda_K(m / y).$$ -/
 theorem verticalLineIntegral_integrandG_eq_tsum (K : Type*) [Field K] [NumberField K]
@@ -426,8 +425,8 @@ theorem residueTermG_eq_iteratedDeriv (K : Type*) [Field K] [NumberField K]
 
 /-- Contour shift of the $G_K$-integrand from $\mathrm{Re}(s) = 1/2$ to
 $\mathrm{Re}(s) = 1 + \delta$ across the pole of order $r_2 + 2$ at $s = 1$, together with
-vertical integrability on $\mathrm{Re}(s) = 1/2$ (eqs. `\eqref{CRT 1}` and
-`\eqref{line integral 1 to delta}`). -/
+vertical integrability on $\mathrm{Re}(s) = 1/2$ (Eq. (4.2) and Eq. (4.3),
+`Number_field_extension_of_Ramanujan_id._Bansal.tex:554–570`). -/
 theorem verticalLineIntegral_integrandG_half_eq (K : Type*) [Field K] [NumberField K]
     {y δ : ℝ} (hδ0 : 0 < δ) (hδ1 : δ < 1) (hy : 0 < y) :
     Integrable (fun t : ℝ ↦
@@ -987,9 +986,9 @@ private lemma numberField_ramanujan_identity_aux (K : Type*) [Field K] [NumberFi
   rw [← htitch, ← mul_assoc, ← hpref, ← Complex.ofReal_mul (2 * Real.pi * C_K),
     mul_div_cancel₀ _ hden_pos.ne']
 
-/-- **Theorem 2.1** (`\label{Theorem Number field analogue Id 220}`, eq.
-`\eqref{Number field analogue of transformation formula}`): for any number field $K$,
-$0 < \delta < 1$, and positive reals $\alpha, \beta$ with $\alpha\beta = 1$,
+/-- **Theorem 2.1** (`Number_field_extension_of_Ramanujan_id._Bansal.tex:301–315`, Eq. (2.2)):
+for any number field $K$, $0 < \delta < 1$, and positive reals $\alpha, \beta$ with
+$\alpha\beta = 1$,
 $$G_K(\alpha) = G_K(\beta) =
 \frac{2^{5 - 5r_1 - r_2}}{\sqrt{D}\pi^{\frac{3r_1}{2} + r_2 + 1}}
 \int_0^{\infty} \left|\Xi_K\!\left(\frac{t}{2}\right)
@@ -1066,9 +1065,9 @@ theorem numberFieldG_rat_eq {x δ : ℝ} (hδ0 : 0 < δ) (hδ1 : δ < 1) (hx : 0
   rw [hsqrt, hsum, hres]
   ring
 
-/-- **Corollary 2.2** (`\label{Recovery of main id}`, eq. `\eqref{Id 220}`): Ramanujan's Lost
-Notebook transformation identity recovered as the $K = \mathbb{Q}$ specialization of Theorem 2.1.
-For positive reals $\alpha, \beta$ with $\alpha\beta = 1$,
+/-- **Corollary 2.2** (`Number_field_extension_of_Ramanujan_id._Bansal.tex:317–319`, Eq. (1.2) at
+`...:115–117`): Ramanujan's Lost Notebook transformation identity recovered as the $K = \mathbb{Q}$
+specialization of Theorem 2.1. For positive reals $\alpha, \beta$ with $\alpha\beta = 1$,
 $$G(\alpha) = G(\beta) = -\frac{1}{\pi^{3/2}} \int_0^{\infty}
 \left|\Xi\!\left(\frac{t}{2}\right)\Gamma\!\left(\frac{-1+it}{4}\right)\right|^2
 \frac{\cos\!\left(\frac{t}{2}\log\alpha\right)}{1+t^2}\,dt.$$ -/

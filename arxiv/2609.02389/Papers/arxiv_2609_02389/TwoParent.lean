@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Sergey Ivanov, "The Class
-   Edge-Reconstruction Number of a Maximal Planar Graph Is One or Two", arXiv:2609.02389 (v2),
+   Edge-Reconstruction Number of a Maximal Planar Graph Is One or Two", arXiv:2609.02389 (v1),
    https://arxiv.org/abs/2609.02389. Original paper copyright (c) 2026 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -18,7 +18,7 @@ public import Papers.arxiv_2609_02389.FlipSurgery
 
 This module formalizes the two-parent lemma, the degree changes under
 a diagonal flip, and the one-card / two-card identification reductions for maximal planar graphs
-(`arXiv:2609.02389v2`, under standard Lean axioms):
+(`arXiv:2609.02389v1`, under standard Lean axioms):
 
 * Deleting any flippable edge `d.edge` from a maximal planar graph `G` yields a
   `3`-vertex-connected graph `G.deleteEdges {d.edge}`
@@ -49,7 +49,7 @@ a diagonal flip, and the one-card / two-card identification reductions for maxim
 ## Source correspondence
 
 Formalizes  (Section 3) and its full proof in  of
-`maximal_planar_edge_reconstruction_v2.tex` (`arXiv:2609.02389v2`),
+`maximal_planar_edge_reconstruction_v2.tex` (`arXiv:2609.02389v1`),
 together with the two-candidate reduction and flip degree formulas used in Sections 4--5 and
 Appendices D--E.
 

@@ -62,7 +62,7 @@ Section 4.3–4.4 of `arXiv:2604.22055v1`.
 ## Source correspondence
 
 - `Journal_of_Computational_and_Graphical_Statistics_template.tex`
-  (`arXiv:2604.22055v1`), and `\label{thm:pt_full}` (reversibility/invariance steps).
+  (`arXiv:2604.22055v1`), Theorem 4.4 (reversibility/invariance steps).
 
 ## Formalization Notes
 
@@ -96,29 +96,6 @@ private lemma measurable_stateToAmbient
     Measurable (fun z : StateSpace ξ ↦ (z.1.1, z.2)) :=
   ((measurable_subtype_coe : Measurable (Subtype.val : ↥(implicitManifold ξ) → _)).comp
     measurable_fst).prodMk measurable_snd
-
-/-- Target probability measure `μ` pulled back onto the manifold subtype `↥(implicitManifold ξ)`. -/
-noncomputable def manifoldTargetMeasure
-    (V : EuclideanSpace ℝ (Fin n) → ℝ)
-    (ξ : EuclideanSpace ℝ (Fin n) → EuclideanSpace ℝ (Fin m)) :
-    Measure (↥(implicitManifold ξ)) :=
-  Measure.comap Subtype.val (targetMeasure V ξ)
-
-lemma manifoldTargetMeasure_def
-    (V : EuclideanSpace ℝ (Fin n) → ℝ)
-    (ξ : EuclideanSpace ℝ (Fin n) → EuclideanSpace ℝ (Fin m)) :
-    manifoldTargetMeasure V ξ = Measure.comap Subtype.val (targetMeasure V ξ) := by
-  rfl
-
-theorem manifoldTargetMeasure_apply
-    {V : EuclideanSpace ℝ (Fin n) → ℝ}
-    {ξ : EuclideanSpace ℝ (Fin n) → EuclideanSpace ℝ (Fin m)}
-    (hξ : Continuous ξ) (S : Set (↥(implicitManifold ξ))) :
-    manifoldTargetMeasure V ξ S = targetMeasure V ξ (Subtype.val '' S) := by
-  have hemb : MeasurableEmbedding
-      (Subtype.val : ↥(implicitManifold ξ) → EuclideanSpace ℝ (Fin n)) :=
-    MeasurableEmbedding.subtype_coe (isClosed_implicitManifold hξ).measurableSet
-  rw [manifoldTargetMeasure_def, hemb.comap_apply]
 
 /-- `targetMeasure V ξ` assigns zero mass to the complement of `implicitManifold ξ`. -/
 theorem targetMeasure_compl_eq_zero
@@ -184,14 +161,33 @@ theorem map_coe_manifoldTargetMeasure
         (measure_union hdisj (hs.inter hM_meas.compl)).symm
     _ = targetMeasure V ξ s := by rw [hunion]
 
-theorem isProbabilityMeasure_manifoldTargetMeasure
+theorem integrable_exp_neg_of_isCompact
     {V : EuclideanSpace ℝ (Fin n) → ℝ}
     {ξ : EuclideanSpace ℝ (Fin n) → EuclideanSpace ℝ (Fin m)}
     (hξ : ConstraintAssumptions ξ) (hM : (implicitManifold ξ).Nonempty)
     (hM_comp : IsCompact (implicitManifold ξ)) (hV : Continuous V) :
+    Integrable (fun q ↦ Real.exp (-V q)) (surfaceMeasure n m (implicitManifold ξ)) := by
+  have : IsFiniteMeasure (surfaceMeasure n m (implicitManifold ξ)) :=
+    isFiniteMeasure_surfaceMeasure_of_isCompact hξ hM_comp
+  obtain ⟨q_min, _, hq_min⟩ := hM_comp.exists_isMinOn hM hV.continuousOn
+  have hexp_meas : Measurable (fun q ↦ Real.exp (-V q)) :=
+    Real.measurable_exp.comp hV.neg.measurable
+  refine (integrable_const (Real.exp (-V q_min))).mono' hexp_meas.aestronglyMeasurable ?_
+  rw [surfaceMeasure_def]
+  refine (ae_restrict_iff' (isClosed_implicitManifold hξ.smooth.continuous).measurableSet).mpr
+    (Filter.Eventually.of_forall fun q hq ↦ ?_)
+  rw [Real.norm_eq_abs, abs_of_pos (Real.exp_pos _)]
+  exact Real.exp_le_exp.mpr (neg_le_neg (hq_min hq))
+
+theorem isProbabilityMeasure_manifoldTargetMeasure
+    {V : EuclideanSpace ℝ (Fin n) → ℝ}
+    {ξ : EuclideanSpace ℝ (Fin n) → EuclideanSpace ℝ (Fin m)}
+    (hξ : ConstraintAssumptions ξ) (hM : (implicitManifold ξ).Nonempty)
+    (hV : Continuous V)
+    (hint : Integrable (fun q ↦ Real.exp (-V q)) (surfaceMeasure n m (implicitManifold ξ))) :
     IsProbabilityMeasure (manifoldTargetMeasure V ξ) := by
   have : IsProbabilityMeasure (targetMeasure V ξ) :=
-    isProbabilityMeasure_targetMeasure hξ hM hM_comp hV
+    isProbabilityMeasure_targetMeasure_of_integrable hξ hM hV hint
   refine ⟨?_⟩
   have hmap := map_coe_manifoldTargetMeasure (V := V) hξ.smooth.continuous
   calc manifoldTargetMeasure V ξ univ
@@ -199,6 +195,15 @@ theorem isProbabilityMeasure_manifoldTargetMeasure
         rw [Measure.map_apply measurable_subtype_coe MeasurableSet.univ, preimage_univ]
     _ = targetMeasure V ξ univ := by rw [hmap]
     _ = 1 := measure_univ
+
+theorem isProbabilityMeasure_manifoldTargetMeasure_of_isCompact
+    {V : EuclideanSpace ℝ (Fin n) → ℝ}
+    {ξ : EuclideanSpace ℝ (Fin n) → EuclideanSpace ℝ (Fin m)}
+    (hξ : ConstraintAssumptions ξ) (hM : (implicitManifold ξ).Nonempty)
+    (hM_comp : IsCompact (implicitManifold ξ)) (hV : Continuous V) :
+    IsProbabilityMeasure (manifoldTargetMeasure V ξ) :=
+  isProbabilityMeasure_manifoldTargetMeasure hξ hM hV
+    (integrable_exp_neg_of_isCompact hξ hM hM_comp hV)
 
 theorem lintegral_manifoldTargetMeasure
     {V : EuclideanSpace ℝ (Fin n) → ℝ}
@@ -236,27 +241,39 @@ theorem isProbabilityMeasure_jointTargetMeasure
     {V : EuclideanSpace ℝ (Fin n) → ℝ}
     {ξ : EuclideanSpace ℝ (Fin n) → EuclideanSpace ℝ (Fin m)}
     (hξ : ConstraintAssumptions ξ) (hM : (implicitManifold ξ).Nonempty)
-    (hM_comp : IsCompact (implicitManifold ξ)) (hV : PotentialAssumptions V)
+    (hV : PotentialAssumptions V)
+    (hint : Integrable (fun q ↦ Real.exp (-V q)) (surfaceMeasure n m (implicitManifold ξ)))
     {ε : ℝ} (hε : 0 < ε) :
     IsProbabilityMeasure (jointTargetMeasure V ξ ε) := by
   have : IsProbabilityMeasure (manifoldTargetMeasure V ξ) :=
-    isProbabilityMeasure_manifoldTargetMeasure hξ hM hM_comp hV.smooth.continuous
+    isProbabilityMeasure_manifoldTargetMeasure hξ hM hV.smooth.continuous hint
   have : IsProbabilityMeasure (relaxedMeasure V ξ ε) :=
     isProbabilityMeasure_relaxedMeasure hV hξ.smooth.continuous hε
   rw [jointTargetMeasure_def]
   infer_instance
 
-theorem measurePreserving_prodMap_coe_id
+theorem isProbabilityMeasure_jointTargetMeasure_of_isCompact
     {V : EuclideanSpace ℝ (Fin n) → ℝ}
     {ξ : EuclideanSpace ℝ (Fin n) → EuclideanSpace ℝ (Fin m)}
     (hξ : ConstraintAssumptions ξ) (hM : (implicitManifold ξ).Nonempty)
     (hM_comp : IsCompact (implicitManifold ξ)) (hV : PotentialAssumptions V)
     {ε : ℝ} (hε : 0 < ε) :
+    IsProbabilityMeasure (jointTargetMeasure V ξ ε) :=
+  isProbabilityMeasure_jointTargetMeasure hξ hM hV
+    (integrable_exp_neg_of_isCompact hξ hM hM_comp hV.smooth.continuous) hε
+
+theorem measurePreserving_prodMap_coe_id
+    {V : EuclideanSpace ℝ (Fin n) → ℝ}
+    {ξ : EuclideanSpace ℝ (Fin n) → EuclideanSpace ℝ (Fin m)}
+    (hξ : ConstraintAssumptions ξ) (hM : (implicitManifold ξ).Nonempty)
+    (hV : PotentialAssumptions V)
+    (hint : Integrable (fun q ↦ Real.exp (-V q)) (surfaceMeasure n m (implicitManifold ξ)))
+    {ε : ℝ} (hε : 0 < ε) :
     MeasurePreserving
       (Prod.map (Subtype.val : ↥(implicitManifold ξ) → EuclideanSpace ℝ (Fin n)) id)
       (jointTargetMeasure V ξ ε) ((targetMeasure V ξ).prod (relaxedMeasure V ξ ε)) := by
   have : IsProbabilityMeasure (manifoldTargetMeasure V ξ) :=
-    isProbabilityMeasure_manifoldTargetMeasure hξ hM hM_comp hV.smooth.continuous
+    isProbabilityMeasure_manifoldTargetMeasure hξ hM hV.smooth.continuous hint
   have : IsProbabilityMeasure (relaxedMeasure V ξ ε) :=
     isProbabilityMeasure_relaxedMeasure hV hξ.smooth.continuous hε
   have h1 : MeasurePreserving (Subtype.val : ↥(implicitManifold ξ) → EuclideanSpace ℝ (Fin n))
@@ -448,7 +465,8 @@ theorem lintegral_comp_manifoldExchangeMap_jointTargetMeasure
     {V : EuclideanSpace ℝ (Fin n) → ℝ}
     {ξ : EuclideanSpace ℝ (Fin n) → EuclideanSpace ℝ (Fin m)}
     (hξ : ConstraintAssumptions ξ) (hM : (implicitManifold ξ).Nonempty)
-    (hM_comp : IsCompact (implicitManifold ξ)) (hV : PotentialAssumptions V)
+    (hV : PotentialAssumptions V)
+    (hint : Integrable (fun q ↦ Real.exp (-V q)) (surfaceMeasure n m (implicitManifold ξ)))
     {ε : ℝ} (hε : 0 < ε)
     {τ : ℝ} (hτ : 0 < τ) (hreach : ENNReal.ofReal τ ≤ federerReachEdist (implicitManifold ξ))
     (hjac : ∀ q ∈ implicitManifold ξ, ∀ v : EuclideanSpace ℝ (Fin m),
@@ -464,7 +482,7 @@ theorem lintegral_comp_manifoldExchangeMap_jointTargetMeasure
   let μ_S := surfaceMeasure n m (implicitManifold ξ)
   let π_ε := relaxedMeasure V ξ ε
   have : IsProbabilityMeasure μ_T :=
-    isProbabilityMeasure_targetMeasure hξ hM hM_comp hV.smooth.continuous
+    isProbabilityMeasure_targetMeasure_of_integrable hξ hM hV.smooth.continuous hint
   have : IsProbabilityMeasure π_ε := isProbabilityMeasure_relaxedMeasure hV hξ.smooth.continuous hε
   have : SigmaFinite μ_S := sigmaFinite_surfaceMeasure_implicitManifold hξ
   let Z_M : ℝ≥0∞ := ∫⁻ q, targetWeight V q ∂μ_S
@@ -484,7 +502,7 @@ theorem lintegral_comp_manifoldExchangeMap_jointTargetMeasure
     @dite _ (w.1 ∈ implicitManifold ξ) (Classical.propDecidable _)
       (fun h ↦ G (⟨w.1, h⟩, w.2)) (fun _ ↦ 0)
   have hG₀ : Measurable G₀ := measurable_extendStateFun hξ.smooth.continuous hG
-  have hmp := measurePreserving_prodMap_coe_id (V := V) hξ hM hM_comp hV hε
+  have hmp := measurePreserving_prodMap_coe_id (V := V) hξ hM hV hint hε
   have hlift : ∀ H : EuclideanSpace ℝ (Fin n) × EuclideanSpace ℝ (Fin n) → ℝ≥0∞,
       Measurable H →
       ∫⁻ z in D_M, H (z.1.1, z.2) ∂(jointTargetMeasure V ξ ε) =
@@ -922,7 +940,8 @@ theorem exactExchangeKernel_isReversible
     {V : EuclideanSpace ℝ (Fin n) → ℝ}
     {ξ : EuclideanSpace ℝ (Fin n) → EuclideanSpace ℝ (Fin m)}
     (hξ : ConstraintAssumptions ξ) (hM : (implicitManifold ξ).Nonempty)
-    (hM_comp : IsCompact (implicitManifold ξ)) (hV : PotentialAssumptions V)
+    (hV : PotentialAssumptions V)
+    (hint : Integrable (fun q ↦ Real.exp (-V q)) (surfaceMeasure n m (implicitManifold ξ)))
     {ε : ℝ} (hε : 0 < ε)
     {τ : ℝ} (hτ : 0 < τ) (hreach : ENNReal.ofReal τ ≤ federerReachEdist (implicitManifold ξ))
     (hjac : ∀ q ∈ implicitManifold ξ, ∀ v : EuclideanSpace ℝ (Fin m),
@@ -964,7 +983,7 @@ theorem exactExchangeKernel_isReversible
   have hG : Measurable G :=
     (measurable_ind_mul_ind hA hB hS_M measurable_id).mul (hα_meas.comp hS_M)
   have hcov := lintegral_comp_manifoldExchangeMap_jointTargetMeasure
-    hξ hM hM_comp hV hε hτ hreach hjac hG
+    hξ hM hV hint hε hτ hreach hjac hG
   have hlhs_eq : ∫⁻ z in manifoldInvolutiveTube ξ τ,
         A.indicator 1 z * B.indicator 1 (manifoldExchangeMap ξ τ z) *
           exactExchangeAcceptProb V ξ τ ε z ∂(jointTargetMeasure V ξ ε) =
@@ -1031,7 +1050,8 @@ theorem exactExchangeKernel_invariant
     {V : EuclideanSpace ℝ (Fin n) → ℝ}
     {ξ : EuclideanSpace ℝ (Fin n) → EuclideanSpace ℝ (Fin m)}
     (hξ : ConstraintAssumptions ξ) (hM : (implicitManifold ξ).Nonempty)
-    (hM_comp : IsCompact (implicitManifold ξ)) (hV : PotentialAssumptions V)
+    (hV : PotentialAssumptions V)
+    (hint : Integrable (fun q ↦ Real.exp (-V q)) (surfaceMeasure n m (implicitManifold ξ)))
     {ε : ℝ} (hε : 0 < ε)
     {τ : ℝ} (hτ : 0 < τ) (hreach : ENNReal.ofReal τ ≤ federerReachEdist (implicitManifold ξ))
     (hjac : ∀ q ∈ implicitManifold ξ, ∀ v : EuclideanSpace ℝ (Fin m),
@@ -1039,7 +1059,7 @@ theorem exactExchangeKernel_invariant
     (exactExchangeKernel V ξ τ ε).Invariant (jointTargetMeasure V ξ ε) := by
   have : IsMarkovKernel (exactExchangeKernel V ξ τ ε) :=
     isMarkovKernel_exactExchangeKernel hξ hM hV.smooth.continuous ε hτ hreach hjac
-  exact (exactExchangeKernel_isReversible hξ hM hM_comp hV hε hτ hreach hjac).invariant
+  exact (exactExchangeKernel_isReversible hξ hM hV hint hε hτ hreach hjac).invariant
 
 /-- Gram-approximated Metropolis–Hastings exchange transition kernel `\widehat{P}_ε`. -/
 noncomputable def gramExchangeKernel
@@ -1297,7 +1317,6 @@ theorem indepEvolutionKernel_invariant
     {P_hot : Kernel (EuclideanSpace ℝ (Fin n)) (EuclideanSpace ℝ (Fin n))}
     [IsSFiniteKernel P_cold] [IsSFiniteKernel P_hot]
     {μ : Measure (↥(implicitManifold ξ))} {π : Measure (EuclideanSpace ℝ (Fin n))}
-    [SFinite μ] [SFinite π]
     (h_cold : P_cold.Invariant μ) (h_hot : P_hot.Invariant π) (K : ℕ) :
     (indepEvolutionKernel P_cold P_hot K).Invariant (μ.prod π) := by
   rw [indepEvolutionKernel_def]
@@ -1408,7 +1427,8 @@ theorem replicaExchangeKernel_invariant
     {V : EuclideanSpace ℝ (Fin n) → ℝ}
     {ξ : EuclideanSpace ℝ (Fin n) → EuclideanSpace ℝ (Fin m)}
     (hξ : ConstraintAssumptions ξ) (hM : (implicitManifold ξ).Nonempty)
-    (hM_comp : IsCompact (implicitManifold ξ)) (hV : PotentialAssumptions V)
+    (hV : PotentialAssumptions V)
+    (hint : Integrable (fun q ↦ Real.exp (-V q)) (surfaceMeasure n m (implicitManifold ξ)))
     {ε : ℝ} (hε : 0 < ε)
     {τ : ℝ} (hτ : 0 < τ) (hreach : ENNReal.ofReal τ ≤ federerReachEdist (implicitManifold ξ))
     (hjac : ∀ q ∈ implicitManifold ξ, ∀ v : EuclideanSpace ℝ (Fin m),
@@ -1420,10 +1440,10 @@ theorem replicaExchangeKernel_invariant
     (h_hot : P_hot.Invariant (relaxedMeasure V ξ ε)) :
     (replicaExchangeKernel V ξ τ ε P_cold P_hot K).Invariant (jointTargetMeasure V ξ ε) := by
   have : IsProbabilityMeasure (manifoldTargetMeasure V ξ) :=
-    isProbabilityMeasure_manifoldTargetMeasure hξ hM hM_comp hV.smooth.continuous
+    isProbabilityMeasure_manifoldTargetMeasure hξ hM hV.smooth.continuous hint
   have : IsProbabilityMeasure (relaxedMeasure V ξ ε) :=
     isProbabilityMeasure_relaxedMeasure hV hξ.smooth.continuous hε
-  exact (exactExchangeKernel_invariant hξ hM hM_comp hV hε hτ hreach hjac).comp
+  exact (exactExchangeKernel_invariant hξ hM hV hint hε hτ hreach hjac).comp
     (indepEvolutionKernel_invariant h_cold h_hot K)
 
 end ExchangeKernelsAndSymmetrization

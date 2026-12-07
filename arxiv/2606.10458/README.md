@@ -1,5 +1,7 @@
 # Minimum Distortion Quantization with Specified Output Distribution (`arXiv:2606.10458v1`)
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of Aolin Xu, *Minimum Distortion Quantization with Specified Output
 Distribution* (`arXiv:2606.10458v1`, `quantization.tex`),
 verified under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`).
@@ -20,13 +22,18 @@ Notes on minor domain and hypothesis clarifications made when translating Aolin 
    all $u \in (0, 1)$ (`Measure.cdf_quantile_of_noAtoms`) and $Q_W(F_W(w)) = w$ $P_W$-a.e.
    (`Measure.quantile_cdf_ae`), which suffices for Lemma 1 and Theorem 1.
 
-2. **Positivity of target probabilities in conditional-mean ordering (`Lemmas 2 and 4`, `quantization.tex`, lines 306–377 and 432–434)**:
-   The definitions $m_i = p_i^{-1} \int_{\mathsf{S}_i} Q_W(u) \, \mathrm{d}u$ divide by $p_i$,
-   implicitly assuming $p_i > 0$ for each output symbol $i \in \{1, \dots, k\}$. If some
-   $p_{\sigma(i)} = 0$ with $m^*_{\sigma(i)}$ defaulted to $0$ while neighboring positive-mass
-   intervals have negative conditional means, the ordering $m^*_{\sigma(1)} \le \dots \le m^*_{\sigma(k)}$
-   need not hold. The formalization states Lemmas 2 and 4 and Theorem 1 with the explicit hypothesis
-   `∀ i, 0 < (p i).toReal`.
+2. **Zero-mass target symbols in conditional-mean ordering (`Lemma 2`, `quantization.tex`, lines 306–330)**:
+   The definitions $m_i = p_i^{-1} \int_{\mathsf{S}_i} Q_W(u) \, \mathrm{d}u$ divide by $p_i$.
+   In Lean, `partitionCondMean` uses the standard totalization $0^{-1} \cdot 0 = 0$ when $p_i = 0$,
+   so $(p_i \cdot m_i) = 0$ and $(p_i \cdot m_i^2) = 0$ on null cells. If some $p_{\sigma(i)} = 0$
+   with $m^*_{\sigma(i)}$ defaulted to $0$ while neighboring positive-mass intervals have negative
+   conditional means, the global ordering $m^*_{\sigma(1)} \le \dots \le m^*_{\sigma(k)}$ need not
+   hold. Accordingly, `contiguousPartition_monotone_condMean` retains `∀ i, 0 < (p i).toReal`,
+   whereas `contiguousPartition_monotone_condMean_of_pos`, Lemmas 2 and 4
+   (`contiguousPartition_prefixSum_le`, `contiguousPartition_totalSum_eq`,
+   `contiguousPartition_isMax_in_category`), and Theorem 1 (`exists_optimal_perm_contiguousPartition`,
+   `exists_optimal_perm_and_quantizer`, `exists_optimal_quantizer_rv`) hold unconditionally for any
+   target distribution `p : PMF (Fin k)`.
 
 3. **Equal conditional means in the weighted Karamata proof (`Lemma 3`, `quantization.tex`, line 410)**:
    The proof defines $c_i \triangleq (\varphi(m_i) - \varphi(m^*_i)) / (m_i - m^*_i)$, which is
@@ -82,7 +89,12 @@ axioms:
   - *Section IV.B (Uniform input)*: exact permutation-invariant MMSE
     $\frac{(b-a)^2}{12}\sum_{i=1}^k p_i^3 \ge \frac{(b-a)^2}{12k^2}$
     (`uniformMeasure_contiguousPartition_mmse_eq`, `uniformMeasure_mmse_ge_uniform`,
-    `uniformMeasure_mmse_uniformFintype_eq`).
+    `uniformMeasure_mmse_uniformFintype_eq`), packaged MMSE optimality of the simple inverse-CDF
+    quantizer $f^*(w) = F_X^{-1}(F_W(w))$ (`uniformMeasure_optimalQuantizer_lawMmse_eq`,
+    `uniformMeasure_optimalQuantizer_refl_isMin_lawMmse`,
+    `uniformMeasure_optimalQuantizer_refl_isMin_mmse`), and global optimality of the uniform output
+    distribution among all measurable $k$-level quantizers
+    (`uniformMeasure_uniformFintype_isMin_lawMmse_all`).
   - *Section IV.C (Uniform output)*: permutation invariance (`uniformFintype_partitionObjective_perm_invariant`),
     maximum output entropy $H(X) = \log k$ (`uniformFintype_shannonEntropyRVReal_eq_log`),
     mutual information identity $I(W; X) = H(X) - H(X \mid W) = H(X) = \log k$
@@ -100,10 +112,8 @@ Numerical threshold approximations in Section IV.A (`(-1.2816, -0.2533, 0.8416)`
 
 | Module | Contents |
 |:--- |:--- |
-| `Papers/arxiv_2606_10458.lean` | Root re-export module |
 | `Papers/arxiv_2606_10458/Defs.lean` | `mmse`, `lawMmse`, `condMean`, `IsAdmissiblePartition`, `contiguousPartition`, `discreteInvCdf`, `optimalQuantizer` |
 | `Papers/arxiv_2606_10458/ProblemConversion.lean` | Orthogonal MSE decomposition (Eq. 4) and Lemma 1 (`lm:convert_f_S`) |
 | `Papers/arxiv_2606_10458/Majorization.lean` | Lemma 2 (`lm:major`), Lemma 3 (`lm:wkata`), and Lemma 4 (`lm:in-catagory`) |
 | `Papers/arxiv_2606_10458/MainTheorem.lean` | Theorem 1 (`th:main`), discrete quantile bridge, and Gaussian non-vacuity check |
 | `Papers/arxiv_2606_10458/Examples.lean` | Section IV.A–IV.D analytical formulas, uniform bounds, and entropy/mutual-information results |
-| `## Formalization Notes` | Formalization notes on minor hypothesis/domain clarifications in `arXiv:2606.10458v1` |

@@ -53,7 +53,7 @@ of $\arctan(1/2)$ is at most $8.585166$* (`arXiv:2608.19782v1`).
   `tendsto_log_abs_arctanCoeffB_div` converge to the exact value `saddleExtremum3`.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2608_19782
 

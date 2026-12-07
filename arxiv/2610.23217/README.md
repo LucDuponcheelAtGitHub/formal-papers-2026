@@ -1,5 +1,7 @@
 # Formalization of *Emergence of Correlations Between Records and Maximum in Random Time Series* (`arXiv:2610.23217v1`)
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 This directory contains the Lean 4 formalization of Satya N. Majumdar, Sanjib Sabhapandit, and Grégory Schehr, *Emergence of Correlations Between Records and Maximum in Random Time Series* (`arXiv:2610.23217v1`, compiled source `Draft_prl_sub.tex`, including the Letter and End Matter).
 
 All formalized definitions and theorems are proved unconditionally under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`), with no external axioms or open-conjecture hypotheses.

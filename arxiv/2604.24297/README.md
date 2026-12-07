@@ -1,5 +1,7 @@
 # Exhaustive and Feasible Parametrisation with Applications to the Travelling Salesperson Problem
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of the mathematical definitions, theorems, lemmas, corollaries, and quantum
 circuit constructions from Marvin Schwiering, Timo Ziegler, Lennart Binkowski, and Benjamin
 Sambale, *"Exhaustive and feasible parametrisation with applications to the travelling salesperson
@@ -10,7 +12,7 @@ problem"* (`arXiv:2604.24297`).
 - **Title**: *Exhaustive and feasible parametrisation with applications to the travelling salesperson problem*
 - **Author(s)**: Marvin Schwiering, Timo Ziegler, Lennart Binkowski, Benjamin Sambale
 - **Copyright**: Copyright © 2026 Marvin Schwiering, Timo Ziegler, Lennart Binkowski, Benjamin Sambale (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2604.24297 (`arXiv:2604.24297`)
+- **Source**: https://arxiv.org/abs/2604.24297 (`arXiv:2604.24297v1`)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` are an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.

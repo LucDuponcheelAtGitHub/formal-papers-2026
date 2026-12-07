@@ -29,7 +29,7 @@ from Section II and Section III-C of
    $v^\top J v = 0$ for skew-symmetric matrices $J^\top = -J$, structure-preserving skew-symmetric
    decomposition $J = T_J - T_J^\top$, and dissipative Gram decomposition
    $R = T_R T_R^\top \succeq 0$.
-2. **Nonlinear Port-Hamiltonian Systems (Equations (1)--(3))**: controlled state dynamics
+2. **Nonlinear Port-Hamiltonian Systems (Equations (1)--(4))**: controlled state dynamics
    $\dot{\mathbf{x}} = (J(\mathbf{x}) - R(\mathbf{x})) \nabla_{\mathbf{x}} H(\mathbf{x})
    + G(\mathbf{x})\mathbf{u}$, output map
    $\mathbf{y} = G^\top(\mathbf{x}) \nabla_{\mathbf{x}} H(\mathbf{x})$, autonomous dynamics
@@ -42,7 +42,7 @@ from Section II and Section III-C of
    asymptotic stability (`IsAsymptoticallyStable`, aliasing `ODE.IsLocallyAsymptoticallyStable`)
    along continuous-time forward trajectories, together with exact equivalences to the interval
    formulations on $[t_0, T]$ and $[t_0, \infty)$.
-4. **Learned PHS model and regularized trajectory loss (Equations (9)--(10))**: parameterized
+4. **Learned PHS model and regularized trajectory loss (Equations (13)--(14))**: parameterized
    port-Hamiltonian models and the $L_2$-regularized multi-step prediction loss.
 
 ## Main declarations
@@ -77,25 +77,27 @@ from Section II and Section III-C of
 
 In `2-ProblemStatement.tex` and
 `3-Data-drivenModelReduction.tex` (`arXiv:2604.13297v1`):
-- `\label{eq:PHS}` (Equation (1)): `PortHamiltonianSystem`, `PortHamiltonianSystem.stateField`,
-  `PortHamiltonianSystem.outputMap`, `PortHamiltonianSystem.IsTrajectoryOn`.
-- `\label{eq:energy}` (Equation (2)): `dotProduct_mulVec_eq_zero_of_skewSymmetric`,
+- Equation (1) (`2-ProblemStatement.tex:6-15`): `PortHamiltonianSystem`,
+  `PortHamiltonianSystem.stateField`, `PortHamiltonianSystem.outputMap`,
+  `PortHamiltonianSystem.IsTrajectoryOn`.
+- Equation (3) (`2-ProblemStatement.tex:23-33`): `dotProduct_mulVec_eq_zero_of_skewSymmetric`,
   `PortHamiltonianSystem.inner_gradient_stateField_eq`,
   `PortHamiltonianSystem.IsTrajectoryOn.hasDerivWithinAt_hamiltonian`,
   `PortHamiltonianSystem.IsTrajectoryOn.derivWithin_hamiltonian_le_supplyRate`.
-- `\label{eq:aPHS}` (Equation (3)): `PortHamiltonianSystem.autonomousField`,
+- Equation (4) (`2-ProblemStatement.tex:43-52`): `PortHamiltonianSystem.autonomousField`,
   `PortHamiltonianSystem.IsAutonomousTrajectoryOn`,
   `PortHamiltonianSystem.IsAutonomousTrajectoryOn.hasDerivWithinAt_hamiltonian`,
   `PortHamiltonianSystem.IsAutonomousTrajectoryOn.antitoneOn_hamiltonian`.
-- `\label{def:equilibria}` (Definition 1): `PortHamiltonianSystem.IsEquilibrium`,
+- Definition 1 (`2-ProblemStatement.tex:55-58`): `PortHamiltonianSystem.IsEquilibrium`,
   `PortHamiltonianSystem.isEquilibrium_iff_mulVec_eq_zero`,
   `PortHamiltonianSystem.isEquilibrium_of_gradient_eq_zero`.
-- `\label{def}` (Definition 2): `PortHamiltonianSystem.IsLyapunovStable`,
+- Definition 2 (`2-ProblemStatement.tex:59-68`): `PortHamiltonianSystem.IsLyapunovStable`,
   `PortHamiltonianSystem.isLyapunovStable_iff`,
   `PortHamiltonianSystem.IsAsymptoticallyStable`,
   `PortHamiltonianSystem.isAsymptoticallyStable_iff`.
-- `\label{eq:lPHS}` (Equation (9)): `skewSymmetricParam`, `dissipativeParam`, `learnedPHS`.
-- `\label{eq:loss-general}` (Equation (10)): `trainingLoss`, `trainingLoss_nonneg`.
+- Equation (13) (`3-Data-drivenModelReduction.tex:174`): `skewSymmetricParam`,
+  `dissipativeParam`, `learnedPHS`.
+- Equation (14) (`3-Data-drivenModelReduction.tex:195`): `trainingLoss`, `trainingLoss_nonneg`.
 -/
 
 public section
@@ -273,7 +275,7 @@ theorem ofLp_outputMap (x : EuclideanSpace ℝ n) :
   rfl
 
 /-- Autonomous state vector field of the PHS obtained by setting $\mathbf{u} = \mathbf{0}$
-(Equation (3)):
+(Equation (4)):
 $\dot{\mathbf{x}} = (J(\mathbf{x}) - R(\mathbf{x})) \nabla_{\mathbf{x}} H(\mathbf{x})$. -/
 @[expose]
 def autonomousField (x : EuclideanSpace ℝ n) : EuclideanSpace ℝ n :=
@@ -350,7 +352,7 @@ theorem inner_gradient_port_eq_supplyRate (x : EuclideanSpace ℝ n) (u : Euclid
   rw [supplyRate, EuclideanSpace.inner_eq_star_dotProduct, star_trivial, ofLp_outputMap,
     dotProduct_mulVec, ← mulVec_transpose]
 
-/-- Pointwise energy balance identity (Equation (2)):
+/-- Pointwise energy balance identity (Equation (3)):
 $$
 \nabla_{\mathbf{x}}^\top H(\mathbf{x}) \bigl((J(\mathbf{x}) - R(\mathbf{x}))
   \nabla_{\mathbf{x}} H(\mathbf{x}) + G(\mathbf{x})\mathbf{u}\bigr)
@@ -398,7 +400,7 @@ def IsTrajectoryOn (x : ℝ → EuclideanSpace ℝ n) (u : ℝ → EuclideanSpac
   ∀ t ∈ s, HasDerivWithinAt x (S.stateField (x t) (u t)) s t
 
 /-- Predicate stating that $\mathbf{x} : \mathbb{R} \to \mathbb{R}^n$ is a solution trajectory of
-the autonomous PHS (Equation (3), $\mathbf{u} = \mathbf{0}$) on $s \subseteq \mathbb{R}$. -/
+the autonomous PHS (Equation (4), $\mathbf{u} = \mathbf{0}$) on $s \subseteq \mathbb{R}$. -/
 @[expose]
 def IsAutonomousTrajectoryOn (x : ℝ → EuclideanSpace ℝ n) (s : Set ℝ) : Prop :=
   ∀ t ∈ s, HasDerivWithinAt x (S.autonomousField (x t)) s t
@@ -430,7 +432,7 @@ theorem IsAutonomousTrajectoryOn.mono {S : PortHamiltonianSystem n m}
     S.IsAutonomousTrajectoryOn x s' :=
   fun t ht ↦ (hx t (hss' ht)).mono hss'
 
-/-- Energy balance equation (Equation (2)) along a trajectory of the
+/-- Energy balance equation (Equation (3)) along a trajectory of the
 controlled PHS on $s \subseteq \mathbb{R}$:
 $\frac{d}{dt} H(\mathbf{x}(t)) = -\nabla_{\mathbf{x}}^\top H(\mathbf{x}(t)) R(\mathbf{x}(t))
 \nabla_{\mathbf{x}} H(\mathbf{x}(t)) + \mathbf{u}(t)^\top \mathbf{y}(t)$. -/
@@ -454,7 +456,7 @@ theorem IsTrajectoryOn.derivWithin_hamiltonian_le_supplyRate {S : PortHamiltonia
   rw [(hx.hasDerivWithinAt_hamiltonian ht hH).derivWithin hs]
   linarith [S.dissipationRate_nonneg (x t)]
 
-/-- Autonomous energy dissipation identity along a trajectory of Equation (3) on
+/-- Autonomous energy dissipation identity along a trajectory of Equation (4) on
 $s \subseteq \mathbb{R}$:
 $\frac{d}{dt} H(\mathbf{x}(t)) = -\nabla_{\mathbf{x}}^\top H(\mathbf{x}(t)) R(\mathbf{x}(t))
 \nabla_{\mathbf{x}} H(\mathbf{x}(t))$. -/
@@ -467,7 +469,7 @@ theorem IsAutonomousTrajectoryOn.hasDerivWithinAt_hamiltonian {S : PortHamiltoni
   simpa using htr.hasDerivWithinAt_hamiltonian ht hH
 
 /-- Autonomous dissipation inequality $\dot{H}(\mathbf{x}(t)) \le 0$ along any trajectory of the
-autonomous PHS (Equation (3)) on $s \subseteq \mathbb{R}$. -/
+autonomous PHS (Equation (4)) on $s \subseteq \mathbb{R}$. -/
 theorem IsAutonomousTrajectoryOn.derivWithin_hamiltonian_nonpos {S : PortHamiltonianSystem n m}
     {x : ℝ → EuclideanSpace ℝ n} {s : Set ℝ}
     (hx : S.IsAutonomousTrajectoryOn x s) {t : ℝ} (ht : t ∈ s) (hs : UniqueDiffWithinAt ℝ s t)
@@ -500,7 +502,7 @@ theorem IsAutonomousTrajectoryOn.antitoneOn_hamiltonian {S : PortHamiltonianSyst
 /-! ### 3. Equilibria and Lyapunov Stability (Definitions 1 and 2) -/
 
 /-- Definition 1: $\mathbf{x}_{\mathrm{eq}}$ is an equilibrium point of
-the autonomous PHS (Equation (3)) if
+the autonomous PHS (Equation (4)) if
 $(J(\mathbf{x}_{\mathrm{eq}}) - R(\mathbf{x}_{\mathrm{eq}})) \nabla_{\mathbf{x}}
 H(\mathbf{x}_{\mathrm{eq}}) = \mathbf{0}$. -/
 @[expose]
@@ -561,9 +563,9 @@ private theorem IsAutonomousTrajectoryOn.to_globalForwardODESol {S : PortHamilto
   simpa only [one_smul, Function.comp_def] using
     (hx (s + t₀) (hmaps hs)).scomp s ((hasDerivAt_id' s).add_const t₀).hasDerivWithinAt hmaps
 
-/-- Definition 2 (`\label{def}`, first part): The autonomous PHS (Equation (3)) has a (uniformly)
-Lyapunov-stable equilibrium at $\mathbf{x}_{\mathrm{eq}}$ in the canonical forward-ODE sense
-(`ODE.IsLyapunovStable`). -/
+/-- Definition 2 (`2-ProblemStatement.tex:59-68`, first part): The autonomous PHS (Equation (4)) has
+a (uniformly) Lyapunov-stable equilibrium at $\mathbf{x}_{\mathrm{eq}}$ in the canonical forward-ODE
+sense (`ODE.IsLyapunovStable`). -/
 abbrev IsLyapunovStable (x_eq : EuclideanSpace ℝ n) : Prop :=
   ODE.IsLyapunovStable S.autonomousField x_eq
 
@@ -623,9 +625,9 @@ theorem IsLyapunovStable.forall_ge_of_lt {S : PortHamiltonianSystem n m}
   refine ⟨δ, hδ, fun t₀ x hx ht₀ t ht ↦ ?_⟩
   exact hstab t₀ t ht x (hx.mono fun _ hτ ↦ hτ.1) ht₀ t ⟨ht, le_rfl⟩
 
-/-- Definition 2 (`\label{def}`, second part): An equilibrium $\mathbf{x}_{\mathrm{eq}}$ of the
-autonomous PHS (Equation (3)) is (locally) asymptotically stable in the canonical forward-ODE
-sense (`ODE.IsLocallyAsymptoticallyStable`). -/
+/-- Definition 2 (`2-ProblemStatement.tex:59-68`, second part): An equilibrium
+$\mathbf{x}_{\mathrm{eq}}$ of the autonomous PHS (Equation (4)) is (locally) asymptotically stable
+in the canonical forward-ODE sense (`ODE.IsLocallyAsymptoticallyStable`). -/
 abbrev IsAsymptoticallyStable (x_eq : EuclideanSpace ℝ n) : Prop :=
   ODE.IsLocallyAsymptoticallyStable S.autonomousField x_eq
 
@@ -638,11 +640,11 @@ theorem IsAsymptoticallyStable.isEquilibrium {S : PortHamiltonianSystem n m}
   h.1.1
 
 /-- Equivalence between canonical `ODE.IsLocallyAsymptoticallyStable` and the Definition 2
-(`\label{def}`, second part) forward-trajectory formulation on $[t_0, \infty)$: an equilibrium
-$\mathbf{x}_{\mathrm{eq}}$ is asymptotically stable if and only if it is Lyapunov-stable and there
-exists an attraction radius $\delta_0 > 0$ such that every forward autonomous trajectory on
-$[t_0, \infty)$ starting within $\delta_0$ of $\mathbf{x}_{\mathrm{eq}}$ satisfies
-$\lim_{t \to \infty} \|\mathbf{x}(t) - \mathbf{x}_{\mathrm{eq}}\|_2 = 0$. -/
+(`2-ProblemStatement.tex:59-68`, second part) forward-trajectory formulation on $[t_0, \infty)$:
+an equilibrium $\mathbf{x}_{\mathrm{eq}}$ is asymptotically stable if and only if it is
+Lyapunov-stable and there exists an attraction radius $\delta_0 > 0$ such that every forward
+autonomous trajectory on $[t_0, \infty)$ starting within $\delta_0$ of $\mathbf{x}_{\mathrm{eq}}$
+satisfies $\lim_{t \to \infty} \|\mathbf{x}(t) - \mathbf{x}_{\mathrm{eq}}\|_2 = 0$. -/
 theorem isAsymptoticallyStable_iff (x_eq : EuclideanSpace ℝ n) :
     S.IsAsymptoticallyStable x_eq ↔
       S.IsLyapunovStable x_eq ∧
@@ -676,7 +678,7 @@ section LearnedModel
 
 variable {n m k p : Type*} [Fintype n] [Fintype m] [Fintype k] [Fintype p]
 
-/-- Structure-preserving learned port-Hamiltonian model (Equation (9)) built from
+/-- Structure-preserving learned port-Hamiltonian model (Equation (13)) built from
 a nonnegative neural Hamiltonian $\hat{H}$, skew-symmetric factor matrix field $T_J(\mathbf{x})$
 producing $\hat{J}(\mathbf{x}) = T_J(\mathbf{x}) - T_J^\top(\mathbf{x})$, dissipative factor matrix
 field $T_R(\mathbf{x})$ producing $\hat{R}(\mathbf{x}) = T_R(\mathbf{x}) T_R^\top(\mathbf{x})$, and
@@ -727,7 +729,7 @@ theorem learnedPHS_G (H_hat : EuclideanSpace ℝ n → ℝ) (hH : ∀ x, 0 ≤ H
     (learnedPHS H_hat hH T_J T_R G_hat).G = G_hat :=
   rfl
 
-/-- The regularized trajectory training loss (Equation (10)):
+/-- The regularized trajectory training loss (Equation (14)):
 $$
 \mathcal{L} = \frac{1}{N_d} \sum_{k=0}^{N_d - 1} \|\hat{\mathbf{x}}_{k+1} - \mathbf{x}_{k+1}\|_2^2
   + \lambda \|\boldsymbol{\theta}\|_2^2.

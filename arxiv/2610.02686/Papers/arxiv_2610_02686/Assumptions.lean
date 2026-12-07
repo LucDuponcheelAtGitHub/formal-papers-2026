@@ -43,23 +43,23 @@ Newey and Whitehead (`arXiv:2610.02686`).
 
 ## Source correspondence
 
-Anchored to `main.tex` (`arXiv:2610.02686`):
-- , , , ,
-  : `IsDriveSolution`, `IsNudgedSolution`, `assimilationLoss`,
-  `IsSensitivitySolution`, `asympObsSensitivity`, `asympLossGrad`.
-- : `IsOrthogonalObsProj`.
-- : `IsObservableParam`.
-- : `HasAbsorbingBall`.
-- : `HasTechnicalBounds`.
-- : `HasJacobianDissipation`.
-- : `hasJacobianDissipation_of_unobserved`.
+Anchored to `main.tex` (`arXiv:2610.02686`, Sections 1–2):
+- Setup (`eq:truth`, `eq:nudge`, `eq:error_func`, `eq:sensitivity`, `eq:asymptotic`):
+  `IsDriveSolution`, `IsNudgedSolution`, `assimilationLoss`, `IsSensitivitySolution`,
+  `asympObsSensitivity`, `asympLossGrad`.
+- Assumption 2.1 (`assumption:projection_obs`): `IsOrthogonalObsProj`.
+- Assumption 2.2 (`assumption:observable_parameters`): `IsObservableParam`.
+- Assumption 2.3 (`assumption:absorbing_ball`): `HasAbsorbingBall`.
+- Assumption 2.4 (`assumption:technical`): `HasTechnicalBounds`.
+- Assumption 2.5 (`assumption:jacobian_dissipation`): `HasJacobianDissipation`.
+- Lemma 2.1 (`lem:jacobian_dissipation`): `hasJacobianDissipation_of_unobserved`.
 
 ## Formalization Notes
 
 None.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2610_02686
 
@@ -71,22 +71,21 @@ variable {E : Type*} [NormedAddCommGroup E] [InnerProductSpace ℝ E]
 
 /-- A trajectory `u : ℝ → E` solves the reference (drive) system `u'(t) + F(u(t); a) = 0` for
 all `t ≥ 0`. -/
-def IsDriveSolution {Θ : Type*} (F : E → Θ → E) (a : Θ) (u : ℝ → E) : Prop :=
+@[expose] def IsDriveSolution {Θ : Type*} (F : E → Θ → E) (a : Θ) (u : ℝ → E) : Prop :=
   ∀ t : ℝ, 0 ≤ t → HasDerivAt u (-F (u t) a) t
 
 /-- A trajectory `v : ℝ → E` solves the nudged (response) system
 `v'(t) + F(v(t); b) + μ I_h (v(t) - u(t)) = 0` for all `t ≥ 0`. -/
-def IsNudgedSolution {Θ : Type*} (F : E → Θ → E) (I_h : E →L[ℝ] E) (μ : ℝ)
+@[expose] def IsNudgedSolution {Θ : Type*} (F : E → Θ → E) (I_h : E →L[ℝ] E) (μ : ℝ)
     (u : ℝ → E) (b : Θ) (v : ℝ → E) : Prop :=
   ∀ t : ℝ, 0 ≤ t → HasDerivAt v (-F (v t) b - μ • I_h (v t - u t)) t
 
 /-- Terminal observable $L^2$ error functional `E(b) = (1 / 2) ‖I_h (v(b, T) - u(T))‖²`. -/
-noncomputable def assimilationLoss {Θ : Type*} (I_h : E →L[ℝ] E) (u : ℝ → E)
+@[expose] noncomputable def assimilationLoss {Θ : Type*} (I_h : E →L[ℝ] E) (u : ℝ → E)
     (v : Θ → ℝ → E) (T : ℝ) (b : Θ) : ℝ :=
   (1 / 2 : ℝ) * ‖I_h (v b T - u T)‖ ^ 2
 
 /-- Definitional unfolding of `assimilationLoss`. -/
-@[simp]
 theorem assimilationLoss_def {Θ : Type*} (I_h : E →L[ℝ] E) (u : ℝ → E)
     (v : Θ → ℝ → E) (T : ℝ) (b : Θ) :
     assimilationLoss I_h u v T b = (1 / 2 : ℝ) * ‖I_h (v b T - u T)‖ ^ 2 :=
@@ -121,7 +120,7 @@ theorem hasFDerivAt_assimilationLoss [CompleteSpace E]
 
 /-- A matrix/operator trajectory `W : ℝ → Θ →L[ℝ] E` solves the forward sensitivity ODE
 `W'(t) + D_v F(v(t); b) W(t) + D_b F(v(t); b) + μ I_h W(t) = 0` for all `t ≥ 0`. -/
-def IsSensitivitySolution {Θ : Type*} [NormedAddCommGroup Θ] [InnerProductSpace ℝ Θ]
+@[expose] def IsSensitivitySolution {Θ : Type*} [NormedAddCommGroup Θ] [InnerProductSpace ℝ Θ]
     (D_vF : E → Θ → E →L[ℝ] E) (D_bF : E → Θ → Θ →L[ℝ] E)
     (I_h : E →L[ℝ] E) (μ : ℝ) (v : ℝ → E) (b : Θ) (W : ℝ → Θ →L[ℝ] E) : Prop :=
   ∀ t : ℝ, 0 ≤ t →
@@ -129,13 +128,12 @@ def IsSensitivitySolution {Θ : Type*} [NormedAddCommGroup Θ] [InnerProductSpac
 
 /-- Large-$\mu$ asymptotic approximation `I_h W_asymp = -(1 / μ) I_h D_b F(v; b)` to the
 observable sensitivity operator. -/
-noncomputable def asympObsSensitivity {Θ : Type*} [NormedAddCommGroup Θ] [InnerProductSpace ℝ Θ]
-    (I_h : E →L[ℝ] E) (D_bF : E → Θ → Θ →L[ℝ] E)
+@[expose] noncomputable def asympObsSensitivity {Θ : Type*} [NormedAddCommGroup Θ]
+    [InnerProductSpace ℝ Θ] (I_h : E →L[ℝ] E) (D_bF : E → Θ → Θ →L[ℝ] E)
     (μ : ℝ) (v : E) (b : Θ) : Θ →L[ℝ] E :=
   -(1 / μ) • I_h.comp (D_bF v b)
 
 /-- Definitional unfolding of `asympObsSensitivity`. -/
-@[simp]
 theorem asympObsSensitivity_def {Θ : Type*} [NormedAddCommGroup Θ] [InnerProductSpace ℝ Θ]
     (I_h : E →L[ℝ] E) (D_bF : E → Θ → Θ →L[ℝ] E)
     (μ : ℝ) (v : E) (b : Θ) :
@@ -143,14 +141,13 @@ theorem asympObsSensitivity_def {Θ : Type*} [NormedAddCommGroup Θ] [InnerProdu
   rfl
 
 /-- Approximate loss gradient induced by replacing `I_h W` with `asympObsSensitivity`. -/
-noncomputable def asympLossGrad [CompleteSpace E]
+@[expose] noncomputable def asympLossGrad [CompleteSpace E]
     {Θ : Type*} [NormedAddCommGroup Θ] [InnerProductSpace ℝ Θ] [CompleteSpace Θ]
     (I_h : E →L[ℝ] E) (D_bF : E → Θ → Θ →L[ℝ] E)
     (μ : ℝ) (u : ℝ → E) (v : Θ → ℝ → E) (T : ℝ) (b : Θ) : Θ :=
   (asympObsSensitivity I_h D_bF μ (v b T) b).adjoint (I_h (v b T - u T))
 
 /-- Definitional unfolding of `asympLossGrad`. -/
-@[simp]
 theorem asympLossGrad_def [CompleteSpace E]
     {Θ : Type*} [NormedAddCommGroup Θ] [InnerProductSpace ℝ Θ] [CompleteSpace Θ]
     (I_h : E →L[ℝ] E) (D_bF : E → Θ → Θ →L[ℝ] E)
@@ -300,7 +297,7 @@ variable {Θ : Type*} [NormedAddCommGroup Θ] [InnerProductSpace ℝ Θ]
 
 /-- **Observable parameter restriction**: unknown parameters affect only the observed subspace,
 expressed by `J_h ∘ D_b F(v; b) = 0` on `B_v × B`. -/
-def IsObservableParam (D_bF : E → Θ → Θ →L[ℝ] E) (J_h : E →L[ℝ] E)
+@[expose] def IsObservableParam (D_bF : E → Θ → Θ →L[ℝ] E) (J_h : E →L[ℝ] E)
     (B_v : Set E) (B : Set Θ) : Prop :=
   ∀ v ∈ B_v, ∀ b ∈ B, J_h.comp (D_bF v b) = 0
 

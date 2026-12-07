@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Yoshiki Fukusumi, Shuma Nakashiba,
    "Difference between pair creation and anomaly matching: Nontrivial aspects of invertible
-   symmetries and defects in $SU(N)$ models", arXiv:2610.21478 (v1),
+   symmetries and defects in $SU(N)$ models", arXiv:2610.21478 (v2),
    https://arxiv.org/abs/2610.21478. Original paper copyright (c) 2026 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -40,7 +40,7 @@ $SU(N)_2$ to $SU(N)_1$ and $\overline{SU(N)_1}$ for odd $N$, covering:
 
 ## Source correspondence
 
-- `anomaly_pairing_v5.tex` (`arXiv:2610.21478v1`):
+- `anomaly_pairing_v5.tex` (`arXiv:2610.21478v2`):
   - Sec. 5 (`\label{section_conclusion}`, L456--477, Eqs. (58)--(69), footnote at L466): odd-`N`
     anomaly matching for $SU(N)_2 \to SU(N)_1$, explicit pairing classification for odd
     `3 ≤ N ≤ 23`, coexistence series `N ∈ {17, 41, 73, 89, 97}`, and the general quadratic

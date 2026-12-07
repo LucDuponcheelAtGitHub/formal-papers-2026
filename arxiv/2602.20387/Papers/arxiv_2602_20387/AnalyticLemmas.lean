@@ -80,7 +80,7 @@ Section 2.3 and Section 3 of Herbert Batte, "On Wagstaff primes in the $k$-Lucas
   bound (`smart_inhomogeneous_reduction_floor`) with $2 T$.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2602_20387
 
@@ -327,7 +327,7 @@ end LogBounds
 section SmartShortestDistance
 
 /-- Distance from a real number $t$ to its nearest integer `round t`. -/
-noncomputable def nearestIntDist (t : ℝ) : ℝ :=
+@[expose] noncomputable def nearestIntDist (t : ℝ) : ℝ :=
   |t - round t|
 
 /-- Definitional expansion of `nearestIntDist`. -/
@@ -554,7 +554,7 @@ section SmartSquareLattice
 /-- The $i$-th generator column of Smart's $k \times k$ integer approximation matrix for
 $m : \mathrm{Fin}\,k \to \mathbb{Z}$: entries are $\delta_{j,i}$ for $j < k - 1$ and $m_i$ at
 row $k - 1$. -/
-noncomputable def smartSquareLatticeGen {k : ℕ} (m : Fin k → ℤ) (i : Fin k) :
+@[expose] noncomputable def smartSquareLatticeGen {k : ℕ} (m : Fin k → ℤ) (i : Fin k) :
     EuclideanSpace ℝ (Fin k) :=
   WithLp.toLp 2 (fun j : Fin k ↦ if j.1 < k - 1 then (if j = i then (1 : ℝ) else 0) else (m i : ℝ))
 
@@ -579,7 +579,7 @@ lemma smartSquareLatticeGen_ofLp_last {k : ℕ} (hk : 0 < k) (m : Fin k → ℤ)
 
 /-- Target vector $y = (0, \dots, 0, -m_0) \in \mathbb{R}^k$ for Smart's $k \times k$
 approximation lattice. -/
-noncomputable def smartSquareTargetVec {k : ℕ} (m₀ : ℤ) : EuclideanSpace ℝ (Fin k) :=
+@[expose] noncomputable def smartSquareTargetVec {k : ℕ} (m₀ : ℤ) : EuclideanSpace ℝ (Fin k) :=
   WithLp.toLp 2 (fun j : Fin k ↦ if j.1 < k - 1 then (0 : ℝ) else -(m₀ : ℝ))
 
 /-- Definitional expansion of `smartSquareTargetVec`. -/

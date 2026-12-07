@@ -965,7 +965,7 @@ theorem lemma32_bounded_step_limsup_counterexample :
     hsuff ⟨1, fun k ↦ (hdist_y k).le⟩
   have hsup_dir : limsup (fun k ↦ dirSubderiv (ofRealFn f) (ce2X k)
       (CenteredGeodesic.ofEndpoint (ce2X k) (ce2Y k))) atTop = 0 := by
-    rcases hlem32.2 with ⟨xBar, _, hconv, _⟩ | ⟨h1, _⟩
+    rcases hlem32.2 with ⟨xBar, _, hconv, _⟩ | ⟨h1, _, _⟩
     · exact absurd ⟨xBar, hconv⟩ hnot_conv
     · exact h1
   have hsup_norm : limsup (fun k ↦ normDirSubderiv (ofRealFn f) (ce2X k)

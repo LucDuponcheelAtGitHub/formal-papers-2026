@@ -27,7 +27,7 @@ Formalization of the interior-equilibrium linearization, exact determinant ident
 monotone subsolutions and supersolutions under standard Lean axioms, and complete existence,
 uniqueness, and global convergence theorems for general quadratic-Hill (`mᵢ = 2`, `k₁ = k₂`)
 families and the paper's reference and murine intestinal crypt parameterizations
-(`arXiv:2603.12713v2`), inside `namespace Papers.arxiv_2603_12713`.
+(`arXiv:2603.12713v1`), inside `namespace Papers.arxiv_2603_12713`.
 
 ## Main declarations
 
@@ -58,13 +58,13 @@ families and the paper's reference and murine intestinal crypt parameterizations
 
 ## Source correspondence
 
-* `subsec:comp_feedback_global` (`thm:global_convergence`, `arXiv:2603.12713v2`):
+* `subsec:comp_feedback_global` (`thm:global_convergence`, `arXiv:2603.12713v1`):
   `interiorJacobian`, `interiorJacobian_det_at_equilibrium`,
   `interiorEquilibrium_saddle_of_slopeDominance`, `thm_global_convergence_counterexample`,
   `global_convergence_of_growth_regime`, `global_convergence_of_deriv_pos`,
   `global_convergence_bounded_of_growth_regime`.
 * `tab:params`, `subsubsec:scaling` (`tab:scaling`, `W* ≈ 3.3753`), and `sec:case_study`
-  (`arXiv:2603.12713v2`): `quadHill_existsUnique_and_global_convergence`,
+  (`arXiv:2603.12713v1`): `quadHill_existsUnique_and_global_convergence`,
   `refHillCoeffs_existsUnique_and_global_convergence`,
   `cryptHillCoeffs_existsUnique_and_global_convergence`.
 -/

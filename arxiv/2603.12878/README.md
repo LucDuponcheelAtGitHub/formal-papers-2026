@@ -1,5 +1,7 @@
 # Formalization of *Pulse desynchronization of neural populations by targeting the centroid of the limit cycle in phase space* (`arXiv:2603.12878v1`)
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 ## Formalization Notes
 
 Two minor statement discrepancies were identified in Appendix A of `main_2026_03_05.tex` (`arXiv:2603.12878v1`, Section `app`: *Propagation of chaos*). Both counterexamples and the amended statements are formalized in [Errata.lean](Papers/arxiv_2603_12878/Errata.lean).

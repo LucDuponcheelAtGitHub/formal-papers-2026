@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
 Adapted (AI-generated Lean 4 formalization) from: Zak Sattar, "Geometric desingularisation of
-the sharp-to-smooth travelling wave transition", arXiv:2608.23489 (v1),
+the sharp-to-smooth travelling wave transition", arXiv:2608.23489 (v2),
 https://arxiv.org/abs/2608.23489. Original paper copyright (c) 2026 Zak Sattar, licensed under
 CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
 Section 5 of https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -25,7 +25,7 @@ $$\mathcal{R} = \{(U, W) : 0 < U < 1,\ c_{\min} U^n < W < c_{\min}\}$$
 under the perturbed desingularised flow `pertPhaseField2D n ε` for $\varepsilon > 0$, together with
 componentwise derivative lemmas and the proof that every forward trajectory starting in
 $\mathcal{R}$ converges to $Q^+ = (0, c_{\min})$ as $\xi \to +\infty$
-(`arXiv:2608.23489v1`, Section 2.5, Proposition 12).
+(`arXiv:2608.23489v2`, Section 2.5, Proposition 12).
 
 ## Main declarations
 

@@ -1,5 +1,7 @@
 # Energy-Performance Tradeoffs in Server Farms with Batch Services and Setup Times
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of the mathematical models, quasi-skip-free (QSF) generator matrices,
 homogeneous and non-homogeneous rate-matrix equations, Rouché zero-count and fixed-point
 convergence proofs, matrix-geometric stationary distributions, and steady-state performance and

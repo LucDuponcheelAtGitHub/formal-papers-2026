@@ -20,10 +20,9 @@ import Mathlib.Topology.MetricSpace.Thickening
 /-!
 # Cube Data and the Cube Criterion
 
-This module formalizes Subsection 2.7 (`\label{K:ssec:criterion}`,
-`sections/thmK.tex`, lines 925–1085) of Shisheng Li and Yong Su,
-*Solutions to several problems on infinite sumset configurations* (`arXiv:2610.39637v1`), proved
-unconditionally under standard Lean axioms:
+This module formalizes Subsection 2.7 (`sections/thmK.tex`, lines 925–1085) of Shisheng Li and
+Yong Su, *Solutions to several problems on infinite sumset configurations* (`arXiv:2610.39637v1`),
+proved unconditionally under standard Lean axioms:
 
 1. Cube spaces `CubeSpace X m = (Fin m → Bool) → X`, codimension-`1` face maps `dimLowerFace` and
    `dimUpperFace` (matching `cubeLowerFace` and `cubeUpperFace` from `ThmKCube` for `m ≥ 1`), and
@@ -31,7 +30,7 @@ unconditionally under standard Lean axioms:
 2. `IsCubeDatum`, capturing all four conditions `(D1)`–`(D4)` — including
    `(D2)` for *every* vertex marginal `ε : Fin m → Bool` — together with the `0`-dimensional base
    case `isCubeDatum_zero`.
-3. `claimB` (directions `i ≤ m` in the proof of `\label{K:prop:criterion}`), proved unconditionally
+3. `claimB` (directions `i ≤ m` in the proof of Proposition 2.22), proved unconditionally
    via Halmos–von Neumann (`exists_isAbelianKroneckerMap`), Kronecker expectation splitting,
    translation continuity on `AbelianKroneckerGroup`, phase returns (`phase_returns`), and
    Wiener's lemma (`IsWeaklyMixingFunction.tendsto_corr_bounded`).
@@ -50,10 +49,10 @@ unconditionally under standard Lean axioms:
 ## Source correspondence
 
 * `sections/thmK.tex`:
-  * Definition `\label{K:def:datum}` (lines 930–944): `IsCubeDatum`, `isCubeDatum_zero`.
-  * Claim B in Proposition `\label{K:prop:criterion}` (lines 981–1049):
+  * Definition 2.21 (lines 930–944): `IsCubeDatum`, `isCubeDatum_zero`.
+  * Claim B in Proposition 2.22 (lines 981–1049):
     `pos_integral_fiberMeasureReal`, `kronecker_face_estimate`, `claimB`.
-  * Proposition `\label{K:prop:criterion}` (lines 959–980, 1051–1085): `nested_step`,
+  * Proposition 2.22 (lines 959–980, 1051–1085): `nested_step`,
     `cube_criterion_abstract`, `prop_criterion`.
 
 ## Formalization Notes
@@ -222,7 +221,7 @@ theorem cubeUpperFace_castSucc_cubeMerge {X : Type*} {k : ℕ} (j : Fin (k + 1))
   simp only [cubeUpperFace_apply, cubeMerge_def, insertNth_castSucc_apply_last,
     fin_init_insertNth_castSucc]
 
-/-- Definition `\label{K:def:datum}`: an `m`-dimensional cube datum `(w, λ, Ψ)` for `(X, μ)` and
+/-- Definition 2.21: an `m`-dimensional cube datum `(w, λ, Ψ)` for `(X, μ)` and
 base point `a ∈ X`, satisfying:
 * `(D1)` `λ` is an ergodic probability measure on `X^{[m]}`, `Ψ` is a Følner sequence,
   `w ∈ gen(λ, Ψ)`, and `w_{\vec 0} = a`;
@@ -265,7 +264,7 @@ def emb0 {X : Type*} (x : X) : CubeSpace X 0 := fun _ ↦ x
 theorem continuous_emb0 {X : Type*} [TopologicalSpace X] : Continuous (emb0 (X := X)) :=
   continuous_pi fun _ ↦ continuous_id
 
-/-- Base case (`m = 0`) of Definition `\label{K:def:datum}`: if `a ∈ gen(μ, Ψ)`, then
+/-- Base case (`m = 0`) of Definition 2.21: if `a ∈ gen(μ, Ψ)`, then
 `(emb0 a, μ.map emb0, Ψ)` is a `0`-dimensional cube datum for `(X, μ)` and `a`. -/
 theorem isCubeDatum_zero {Γ X : Type*} [AddCommGroup Γ] [TopologicalSpace X]
     [MeasurableSpace X] [BorelSpace X] [AddAction Γ X] [ContinuousConstVAdd Γ X]
@@ -284,7 +283,7 @@ theorem isCubeDatum_zero {Γ X : Type*} [AddCommGroup Γ] [TopologicalSpace X]
 
 end CubeSpacesAndDatum
 
-/-! ### 2. Claim B of Proposition `\label{K:prop:criterion}` -/
+/-! ### 2. Claim B of Proposition 2.22 -/
 
 section ClaimB
 
@@ -449,7 +448,7 @@ private lemma isWeaklyMixingFunction_faceWM {Γ Y Z : Type*} [AddCommGroup Γ]
     (v := fun z ↦ S.indicator (fun _ ↦ (1 : ℂ)) z - g (ι z))
     hL.measurable hL.ae_equivariant hv (by rw [hL.map_eq]; exact hwmν)
 
-/-- Unconditional Claim B in the proof of Proposition `\label{K:prop:criterion}`: for an open set
+/-- Unconditional Claim B in the proof of Proposition 2.22: for an open set
 `V ⊆ Y` with `0 < μ V`, open `S ⊆ Z` with `U(V) ⊆ S`, open `V' ∋ U w`, and finite forbidden set
 `F ⊆ Γ`, there exists `β ∉ F` such that `β +ᵥ L w ∈ V'` and `0 < μ (V ∩ {x | β +ᵥ L x ∈ S})`. -/
 theorem claimB {Γ Y Z : Type*} [AddCommGroup Γ] [Countable Γ] [Infinite Γ]
@@ -587,7 +586,7 @@ theorem claimB {Γ Y Z : Type*} [AddCommGroup Γ] [Countable Γ] [Infinite Γ]
 
 end ClaimB
 
-/-! ### 3. Nested boxes / balls and Proposition `\label{K:prop:criterion}` -/
+/-! ### 3. Nested boxes / balls and Proposition 2.22 -/
 
 section NestedAndCriterion
 
@@ -793,7 +792,7 @@ theorem cube_criterion_abstract {Γ Y Z : Type*} [AddCommGroup Γ] [Countable Γ
       have hb := hxball (n + 1); rwa [hcc, hrr] at hb
     exact (hfaceP n (dir n) (cc n) (rr n) (seq n).2 (used n) i (hdir _ _)).2 x hxn |>.le
 
-/-- Proposition `\label{K:prop:criterion}` (Cube criterion): if `(w, λ, Ψ)` is an `m`-dimensional
+/-- Proposition 2.22 (Cube criterion): if `(w, λ, Ψ)` is an `m`-dimensional
 cube datum for `(X, μ)` and `a ∈ X`, and `E ⊆ X` is open with `0 < μ E`, then there exists
 `x ∈ X^{[m]}` such that `y = cubeMerge (w, x) ∈ X^{[m+1]}` is an `(m + 1)`-dimensional Erdős cube
 with `y_{\vec 0} = a` and `y_{\vec 1} = x_{\vec 1} ∈ E`. -/

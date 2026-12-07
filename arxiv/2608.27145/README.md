@@ -1,5 +1,7 @@
 # Counting Successor-Closed Subsets of Functional Digraphs (`arXiv:2608.27145`)
 
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Formalization of Mathias Marty, *Counting Successor-Closed Subsets of Functional Digraphs*
 (`arXiv:2608.27145`, 2026), in Lean 4 with standard Lean axioms (`propext`, `Classical.choice`,
 `Quot.sound`).
@@ -34,7 +36,7 @@ Formalization of Mathias Marty, *Counting Successor-Closed Subsets of Functional
 - **Title**: *Counting Successor-Closed Subsets of Functional Digraphs*
 - **Author(s)**: Mathias Marty
 - **Copyright**: Copyright © 2026 Mathias Marty (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2608.27145 (`arXiv:2608.27145`); arXiv math.CO (2026)
+- **Source**: https://arxiv.org/abs/2608.27145 (`arXiv:2608.27145v2`); arXiv math.CO (2026)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0)
   (https://creativecommons.org/licenses/by/4.0/, legal code:
   https://creativecommons.org/licenses/by/4.0/legalcode)

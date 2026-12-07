@@ -22,7 +22,7 @@ import Mathlib.Topology.Order.IntermediateValue
 
 This module formalizes the Section 1 introductory results (`main.tex` lines 58–94) of Dmitrishin,
 Gray, and Stokolos, *Reciprocal Polynomials with Zeros on the Unit Circle and Derivatives of
-Chebyshev Polynomials of the Second Kind* (`arXiv:2602.19132v1`), in Lean with standard axioms:
+Chebyshev Polynomials of the Second Kind* (`arXiv:2602.19132v2`), in Lean with standard axioms:
 
 1. **Exact unit-circle parameter ranges for $p(z)$ and $q(z)$**: for $3 \le N$,
    `allRootsOnUnitCircle_quadrinomialQ_iff` proves that
@@ -49,7 +49,7 @@ Chebyshev Polynomials of the Second Kind* (`arXiv:2602.19132v1`), in Lean with s
 
 ## Source correspondence
 
-* `main.tex` (`arXiv:2602.19132v1`), Section 1 (lines 58–94):
+* `main.tex` (`arXiv:2602.19132v2`), Section 1 (lines 58–94):
   - Quadrinomial unit-circle root range for $p(z)$ (lines 62–66):
     `allRootsOnUnitCircle_quadrinomialP_iff`.
   - Quadrinomial unit-circle root range for $q(z)$ (lines 67–71):
@@ -63,7 +63,7 @@ Chebyshev Polynomials of the Second Kind* (`arXiv:2602.19132v1`), in Lean with s
 ## Formalization Notes
 
 * **Section 1, factorization (iii) of $q(z)$ for even $N$ and $\kappa = \frac{N}{N - 2}$
-  (`main.tex` line 87, `arXiv:2602.19132v1`)**: line 87 writes
+  (`main.tex` line 87, `arXiv:2602.19132v2`)**: line 87 writes
   $q(z) = (1 - z)(1 + z)^3 \prod_{j = 1}^{(N - 4) / 2} (1 + z^2 + 2z\gamma_j)$ with
   $\gamma_j = 1 - 2(\nu_j^{(1)})^2$. Because $N$ is even, $q_\kappa(z) = q_{-\kappa}(-z)$, so
   substituting $z \mapsto -z$ into case (ii) flips the linear coefficient inside each quadratic

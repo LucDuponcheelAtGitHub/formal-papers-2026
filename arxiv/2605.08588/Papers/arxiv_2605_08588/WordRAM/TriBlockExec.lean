@@ -94,7 +94,7 @@ theorem exec_oneSubTri
     (hmZ : ∀ k : Fin c', u.mem (zCur + k.val) = (Z' k).val) :
     ∃ y : Data (totalRegs r),
       ExecWithin w (oneSubTri tri) u y (tri.time (a' + b' + c') + 125 * (s * s)) ∧
-      (∀ k : Fin (totalRegs r), k.val < 26 → k ≠ rOut → y.regs k = u.regs k) ∧
+      (∀ k : Fin (totalRegs r), k.val < 28 → k ≠ rOut → y.regs k = u.regs k) ∧
       y.regs rOut ≤ 1 ∧
       (y.regs rOut = 1 ↔ u.regs rOut = 1 ∨
         ∃ (i : Fin a') (j : Fin b') (k : Fin c'),
@@ -105,7 +105,7 @@ theorem exec_oneSubTri
   have hm_sq : m * m ≤ s * s := Nat.mul_le_mul hm_le hm_le
   have hfit_m : Fits w (matBase + m * m + 1) := hfit_mat.of_le (by omega)
   have hsub : ∃ u0, ExecWithin w subSetup u u0 5 ∧
-      (∀ k : Fin (totalRegs r), k.val < 26 → u0.regs k = u.regs k) ∧
+      (∀ k : Fin (totalRegs r), k.val < 28 → u0.regs k = u.regs k) ∧
       u0.regs rAB = a' + b' ∧ u0.regs rM = m ∧ u0.regs rMM = m * m ∧
       u0.regs rFree = matBase + m * m ∧ u0.regs rI = 0 ∧ u0.mem = u.mem := by
     refine WP.exists_execWithin ?_
@@ -120,7 +120,7 @@ theorem exec_oneSubTri
     wram_exec [huAP, huBP, huCP, hProto.hrMat, hfitAB, hfitM, hfitMM, hfitFr]
     refine ⟨fun k hk => ?_, by wram_simp, by wram_simp [hm_def], by wram_simp [hm_def],
       by wram_simp [hm_def], by wram_simp, rfl⟩
-    have hne : ∀ t : Fin (totalRegs r), 26 ≤ t.val → k ≠ t := fun t ht heq => by subst heq; omega
+    have hne : ∀ t : Fin (totalRegs r), 28 ≤ t.val → k ≠ t := fun t ht heq => by subst heq; omega
     simp only [Data.set_regs,
       Function.update_of_ne (hne rI (by simp)),
       Function.update_of_ne (hne rFree (by simp)),
@@ -185,7 +185,7 @@ theorem exec_oneSubTri
     simp only [hnp, hnq, ↓reduceDIte]
     rw [h2Mat p q]
     simp only [hnp, hnq, ↓reduceDIte]
-  have h3Reg_u0 : ∀ k : Fin (totalRegs r), k.val < 30 → u3.regs k = u0.regs k := fun k hk => by
+  have h3Reg_u0 : ∀ k : Fin (totalRegs r), k.val < 32 → u3.regs k = u0.regs k := fun k hk => by
     rw [h3Reg k hk, h2Reg k hk, h1Reg k hk]
   obtain ⟨u4, eu4, h4Reg, h4Pres, h4Mat⟩ := exec_fillYZ u3 G wt' Y' Z' hm_def hadj_lt hwt_lt
     hy_lt hz_lt hwt_le hwVal_le hfit_m hfit_wt
@@ -214,7 +214,7 @@ theorem exec_oneSubTri
     h3YZ0
   have h4Pres_u : ∀ a < matBase, u4.mem a = u.mem a := fun a ha => by
     rw [h4Pres a ha, h3Pres_u a ha]
-  have h4Reg_u0 : ∀ k : Fin (totalRegs r), k.val < 30 → u4.regs k = u0.regs k := fun k hk => by
+  have h4Reg_u0 : ∀ k : Fin (totalRegs r), k.val < 32 → u4.regs k = u0.regs k := fun k hk => by
     rw [h4Reg k hk, h3Reg_u0 k hk]
   have h4Graph : ∀ p q : Fin m, u4.mem (matBase + p.val * m + q.val) =
       let _ := Classical.decRel (tripartiteFilteredGraph G wt' wVal S X' Y' Z').Adj
@@ -368,14 +368,14 @@ theorem exec_oneSubTri
     have h := h6MemPres a ha
     change u6.mem a = u5.mem a at h
     rw [h, h5Mem, h4Pres_u a ha]
-  have h6Reg_u : ∀ k : Fin (totalRegs r), k.val < 26 → u6.regs k = u.regs k := fun k hk => by
+  have h6Reg_u : ∀ k : Fin (totalRegs r), k.val < 28 → u6.regs k = u.regs k := fun k hk => by
     rw [h6Frame k (caller_ne_triBank k (by rw [callerRegs_eq]; omega)),
       h5Frame k (by rw [callerRegs_eq]; omega), h4Reg_u0 k (by omega), h0Reg k hk]
   have h60 : u6.regs rZero = 0 := by rw [h6Reg_u _ (by simp), hProto.hr0]
   have h61 : u6.regs rOne = 1 := by rw [h6Reg_u _ (by simp), hProto.hr1]
   have h6Out_u : u6.regs rOut = u.regs rOut := h6Reg_u rOut (by simp)
   have hpost : ∃ y, ExecWithin w postTriCall u6 y 4 ∧
-      (∀ k : Fin (totalRegs r), k.val < 26 → k ≠ rOut → y.regs k = u.regs k) ∧
+      (∀ k : Fin (totalRegs r), k.val < 28 → k ≠ rOut → y.regs k = u.regs k) ∧
       y.regs rOut ≤ 1 ∧
       (y.regs rOut = 1 ↔
         u.regs rOut = 1 ∨ HasTriangle (tripartiteFilteredGraph G wt' wVal S X' Y' Z')) ∧

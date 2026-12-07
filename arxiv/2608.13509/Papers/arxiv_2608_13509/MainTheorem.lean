@@ -2,7 +2,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Adrian Barquero-Sanchez, Jack Heimrath,
    Bernd Sing, Nicolás Sirolli, Caylee Spivey, Michael Wijaya, "The distribution of $k$-free
-   ideals in ray class groups", arXiv:2608.13509, https://arxiv.org/abs/2608.13509. Original
+   ideals in ray class groups", arXiv:2608.13509v2, https://arxiv.org/abs/2608.13509v2. Original
    paper copyright (c) 2026 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -24,7 +24,7 @@ $Q_K^{k,r}(X; \boldsymbol{\mathfrak{A}})$ of relatively $k$-free $r$-tuples of i
 lying in prescribed ray classes modulo $\mathfrak{m}$ in a number field $K$, together with its
 three error-term regimes, the simplification of the error term for $r \ge 2$ when
 $[K : \mathbb{Q}] \ge 2$, equidistribution among ray class tuples and individual ray/ideal
-classes, and Sittinger's asymptotic density formula (`arXiv:2608.13509`).
+classes, and Sittinger's asymptotic density formula (`arXiv:2608.13509v2`).
 
 To separate unconditional elementary-analytic inputs from deep analytic ideal-counting bounds, we
 first prove a general $\delta$-parameterized asymptotic engine
@@ -64,19 +64,18 @@ axioms.
 
 ## Source correspondence
 
-* `ideals-in-ray-classes.tex` (`arXiv:2608.13509`):
-  * Section 1.2, Theorem 1.1 (`\label{thm:main-theorem}`, `\label{eqn:main-asymptotic-formula}`,
-    `\label{eqn:main-error-term}`) & Section 3.1 (Proof of the main theorem, lines 2028--2228):
-    `isBigO_relKFreeRayClassTupleCount_of_delta`,
+* `ideals-in-ray-classes.tex` (`arXiv:2608.13509v2`):
+  * Section 1.2, Theorem 1.1 (Equations (1.8)--(1.9)) & Section 3.1 (Proof of the main theorem,
+    lines 2028--2228): `isBigO_relKFreeRayClassTupleCount_of_delta`,
     `isBigO_relKFreeRayClassTupleCount_inv_finrank`, `thm_main_theorem`,
     `thm_main_theorem_lt_one`, `thm_main_theorem_eq_one`, `thm_main_theorem_gt_one`,
     `thm_main_theorem_tuples`.
   * Section 1.2, Remark 1.2 (lines 465--479): `tendsto_relKFreeRayClassTupleCount_div_pow`,
     `rem_equidistribution_tuples`, `rem_equidistribution_rayClass`,
     `rem_equidistribution_classGroup`.
-  * Section 1.2, Remark 1.3 (lines 482--484) & Section 2.3, Remark 2.8
-    (`\label{rem:sittinger-comparison}`, lines 1505--1590): `rem_sittinger_limit`.
-  * Section 3.1, Remark 3.7 (`\label{rem:error-r-at-least-two}`, lines 2232--2247):
+  * Section 1.2, Remark 1.3 (lines 482--484) & Section 2.3, Remark 2.8 (lines 1505--1590):
+    `rem_sittinger_limit`.
+  * Section 3.1, Remark 3.7 (lines 2232--2247):
     `one_lt_mul_sub_deltaModulus_of_two_le`, `rem_error_r_at_least_two`.
 
 ## Formalization notes

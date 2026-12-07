@@ -41,7 +41,7 @@ This module formalizes the foundational objects of Sections 1 and 2 of Artur Kaw
   logarithmic main integral $A_m(T)$ (Eq. 13).
 -/
 
-@[expose] public section
+public section
 
 open Asymptotics Complex Filter MeasureTheory Real Set Topology
 open scoped BigOperators Interval
@@ -53,7 +53,7 @@ namespace Papers.arxiv_2603_21555
 /-- The $k$-th positive imaginary part $\gamma_k > 0$ of the nontrivial zeros of `riemannZeta`
 (0-indexed, counted with multiplicity in nondecreasing order), formalizing $\gamma_n$ in
 Section 1 (`secondary_zeta_stieljes_paper_22mar26_final_update2.tex:L40`). -/
-noncomputable def zetaOrd (k : ℕ) : ℝ :=
+@[expose] noncomputable def zetaOrd (k : ℕ) : ℝ :=
   Complex.zetaZeroPosOrd k
 
 /-- Definitional unfolding of `zetaOrd`. -/
@@ -161,7 +161,7 @@ theorem zetaZeroVal_im_ne_of_ne_zetaOrd {T : ℝ} (hT : 0 < T)
 
 /-- The zero-counting function $N(T) = \sum_{0 < \gamma < T} 1$ up to height $T$
 (`secondary_zeta_stieljes_paper_22mar26_final_update2.tex:L67-L69`). -/
-noncomputable def zeroCountN (T : ℝ) : ℕ :=
+@[expose] noncomputable def zeroCountN (T : ℝ) : ℕ :=
   Complex.zetaZeroCount T
 
 /-- Definitional unfolding of `zeroCountN`. -/
@@ -209,7 +209,7 @@ theorem zeroCountN_mono : Monotone zeroCountN :=
 /-- Dominant main term $L(T) = \frac{7}{8} + \frac{T}{2\pi}\log\left(\frac{T}{2\pi}\right) -
 \frac{T}{2\pi}$ in the Riemann–von Mangoldt formula
 (`secondary_zeta_stieljes_paper_22mar26_final_update2.tex:L82-L84`). -/
-noncomputable def rvmMainL (T : ℝ) : ℝ :=
+@[expose] noncomputable def rvmMainL (T : ℝ) : ℝ :=
   7 / 8 + (T / (2 * Real.pi)) * Real.log (T / (2 * Real.pi)) - T / (2 * Real.pi)
 
 /-- Definitional formula for `rvmMainL`. -/
@@ -269,7 +269,7 @@ theorem hasDerivAt_rvmMainL {t : ℝ} (ht : 0 < t) :
 
 /-- Remainder term $Q(T) = N(T) - L(T)$ in the Riemann–von Mangoldt formula
 (`secondary_zeta_stieljes_paper_22mar26_final_update2.tex:L77-L88`). -/
-noncomputable def zeroCountQ (T : ℝ) : ℝ :=
+@[expose] noncomputable def zeroCountQ (T : ℝ) : ℝ :=
   (zeroCountN T : ℝ) - rvmMainL T
 
 /-- Definitional formula for `zeroCountQ`. -/
@@ -300,7 +300,7 @@ theorem intervalIntegrable_zeroCountQ {a b : ℝ} (ha : 0 < a) (hb : 0 < b) :
 
 /-- Argument-variation term $S(T) = \frac{1}{\pi}\arg \zeta(\frac{1}{2} + iT)$
 (`secondary_zeta_stieljes_paper_22mar26_final_update2.tex:L91-L93`). -/
-noncomputable def rvmArgS (T : ℝ) : ℝ :=
+@[expose] noncomputable def rvmArgS (T : ℝ) : ℝ :=
   Complex.backlundS T
 
 /-- Definitional formula for `rvmArgS`. -/
@@ -311,7 +311,7 @@ theorem rvmArgS_def (T : ℝ) : rvmArgS T = Complex.backlundS T :=
 $f(T) = \frac{1}{\pi}\left(\theta(T) - \left(\frac{T}{2}\log\frac{T}{2\pi} - \frac{T}{2} -
 \frac{\pi}{8}\right)\right)$ in $Q(T) = S(T) + f(T)$
 (`secondary_zeta_stieljes_paper_22mar26_final_update2.tex:L86-L97`). -/
-noncomputable def rvmSmoothF (T : ℝ) : ℝ :=
+@[expose] noncomputable def rvmSmoothF (T : ℝ) : ℝ :=
   (ExplicitPrimeAbundancy.riemannSiegelTheta T -
     ((T / 2) * Real.log (T / (2 * Real.pi)) - T / 2 - Real.pi / 8)) / Real.pi
 
@@ -644,7 +644,7 @@ theorem neg_zeroCountQ_one_bounds :
 
 /-- Lower integration boundary constant $B_m = -Q(1)$ if $m = 0$ and $0$ if $m > 0$
 (`secondary_zeta_stieljes_paper_22mar26_final_update2.tex:L113-L119`). -/
-noncomputable def lowerConstB (m : ℕ) : ℝ :=
+@[expose] noncomputable def lowerConstB (m : ℕ) : ℝ :=
   if m = 0 then -zeroCountQ 1 else 0
 
 /-- Evaluation of `lowerConstB` at $m = 0$. -/
@@ -659,7 +659,7 @@ theorem lowerConstB_succ (m : ℕ) : lowerConstB (m + 1) = 0 :=
 
 /-- Truncated logarithmic zero-ordinate sum $\sum_{\gamma < T} \frac{\log^m(\gamma)}{\gamma}$
 (`secondary_zeta_stieljes_paper_22mar26_final_update2.tex:L55,L105`). -/
-noncomputable def truncZeroLogSum (m : ℕ) (T : ℝ) : ℝ :=
+@[expose] noncomputable def truncZeroLogSum (m : ℕ) (T : ℝ) : ℝ :=
   ∑ k ∈ zetaOrdFinsetLt T, (Real.log (zetaOrd k)) ^ m / zetaOrd k
 
 /-- Definitional formula for `truncZeroLogSum`. -/
@@ -680,7 +680,7 @@ theorem truncZeroLogSum_one (m : ℕ) : truncZeroLogSum m 1 = 0 :=
 /-- Closed-form logarithmic main term
 $A_m(T) = \frac{1}{2\pi(m+1)(m+2)} \log^{m+1}(T) \log\left(\frac{T^{m+1}}{(2\pi)^{m+2}}\right)$
 (`secondary_zeta_stieljes_paper_22mar26_final_update2.tex:L55,L122-L127`). -/
-noncomputable def asympMainTermA (m : ℕ) (T : ℝ) : ℝ :=
+@[expose] noncomputable def asympMainTermA (m : ℕ) (T : ℝ) : ℝ :=
   (1 / (2 * Real.pi * ((m + 1 : ℕ) : ℝ) * ((m + 2 : ℕ) : ℝ))) *
     (Real.log T) ^ (m + 1) *
     Real.log (T ^ (m + 1) / (2 * Real.pi) ^ (m + 2))

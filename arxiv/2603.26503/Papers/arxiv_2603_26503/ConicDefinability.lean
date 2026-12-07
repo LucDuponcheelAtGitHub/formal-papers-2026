@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Jérôme Bolte, Edouard Pauwels, Cheik
    Traoré, "The adjoint state method for parametric definable optimization without smoothness or
-   uniqueness", arXiv:2603.26503v1, https://arxiv.org/abs/2603.26503v1. Original paper copyright (c)
+   uniqueness", arXiv:2603.26503, https://arxiv.org/abs/2603.26503. Original paper copyright (c)
    2026 the author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/),
    provided without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
    Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
@@ -25,8 +25,8 @@ import Papers.arxiv_2603_26503.DefinableToolkit
 Establishes o-minimal definability of the feasible set, optimal value function, primal solution
 map, partial conservative field projection, polar cone, conic KKT multiplier map, primal-dual
 solution map, and adjoint state method (ASM) output set, together with the definable Castaing
-representation of the primal-dual solution map (`lem:edlem9`, `[Pauwels 2023, Lemma 9]`) for
-`arXiv:2603.26503` (2026-04-22 snapshot) under standard Lean axioms.
+representation of the primal-dual solution map (Lemma A.5, `paper.tex:1103–1110`,
+`[Pauwels 2023, Lemma 9]`) for `arXiv:2603.26503` (2026-04-22 snapshot) under standard Lean axioms.
 
 ## Main declarations
 
@@ -39,14 +39,14 @@ representation of the primal-dual solution map (`lem:edlem9`, `[Pauwels 2023, Le
 - `isDefinableSetValuedIn_primalDualSol`: definability of `P.primalDualSol D_F`.
 - `isDefinableSetValuedIn_asmOutputSet`: definability of `P.asmOutputSet D_F`.
 - `exists_definable_castaing_primalDualSol`: definable Castaing representation of primal-dual
-  solutions recovering the ASM output set (`lem:edlem9`, `[Pauwels 2023, Lemma 9]`).
+  solutions recovering the ASM output set (Lemma A.5, `paper.tex:1103–1110`).
 
 ## Source correspondence
 
 - `paper.tex` (`arXiv:2603.26503`, 2026-04-22 snapshot):
-  - `\label{def:definable}`, `\label{theo:main}` (first-order definability of `solp`, `solpd`,
-    `kkt`, and `D_f`).
-  - `\label{lem:edlem9}` (`[Pauwels 2023, Lemma 9]`).
+  - Definition 3.4 (`paper.tex:639–643`), Theorem 4.9 (`paper.tex:833–845`, first-order
+    definability of `Sol_p`, `Sol_{pd}`, `Mult`, and `D_f`).
+  - Lemma A.5 (`paper.tex:1103–1110`, `[Pauwels 2023, Lemma 9]`).
 -/
 
 public section
@@ -610,10 +610,10 @@ theorem isDefinableSetValuedIn_asmOutputSet {n q m : ℕ} {P : ParamConicProgram
     · simpa only [ContinuousLinearEquiv.symm_apply_apply, toJoint_def] using hpd
     · simpa only [ContinuousLinearEquiv.symm_apply_apply, toJoint_fst, toJoint_snd] using hu
 
-/-- Definable Castaing representation of primal-dual KKT solutions (`lem:edlem9`,
-`[Pauwels 2023, Lemma 9]`): under `StandingAssumptions`, there exists a sequence of definable
-primal-dual selections `(xSeq ℓ, lamSeq ℓ)` into `P.primalDualSol D_F` whose ASM outputs are
-pointwise dense in `P.asmOutputSet D_F θ` for every parameter `θ`. -/
+/-- Definable Castaing representation of primal-dual KKT solutions (Lemma A.5,
+`paper.tex:1103–1110`, `[Pauwels 2023, Lemma 9]`): under `StandingAssumptions`, there exists a
+sequence of definable primal-dual selections `(xSeq ℓ, lamSeq ℓ)` into `P.primalDualSol D_F`
+whose ASM outputs are pointwise dense in `P.asmOutputSet D_F θ` for every parameter `θ`. -/
 theorem exists_definable_castaing_primalDualSol {n q m : ℕ}
     {P : ParamConicProgram n q m} {O : Real.OMinimalStructure}
     {D_F : JointSpace n q → Set (JointSpace n q)}

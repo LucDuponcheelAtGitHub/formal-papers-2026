@@ -31,7 +31,7 @@ import TauCeti.Analysis.Convex.Polyhedron.Extreme
 # Unbounded Adversarial Vertex Characterization and Lemma 4 (Section 5, Part 1)
 
 Formalizes the structural vertex characterization of the unbounded adversarial LP
-(`\label{mipau0}`--`\label{mipau1}`, Section 5, `main.tex:465--562`), where `Δ_{ij} = ∞`:
+(Eqs. (50)–(55), Section 5, `main.tex:465--562`), where `Δ_{ij} = ∞`:
 
 * `unbounded_vertex_beta_bounds`: every vertex `(y, β)` satisfies `1 / m_min ≤ β ≤ 1` (`β > 0`).
 * `unbounded_lemma_rank`: rank / square-nonsingular tight-system characterization (`L = ∅`).
@@ -51,8 +51,8 @@ section UnboundedRank
 
 variable {K : Type*} [Field K] [LinearOrder K] [IsStrictOrderedRing K]
 
-/-- Every vertex `(y, β)` of the unbounded adversarial LP polyhedron (`\label{mipau0}`--
-`\label{mipau1}`) satisfies `1 / m_min ≤ β ≤ 1` (in particular, `0 < β`). -/
+/-- Every vertex `(y, β)` of the unbounded adversarial LP polyhedron (Eqs. (50)–(55))
+satisfies `1 / m_min ≤ β ≤ 1` (in particular, `0 < β`). -/
 theorem unbounded_vertex_beta_bounds {inst : RRRSInstance K} {x : ItemIdx inst → K}
     {z : UnboundedAdvVar inst → K}
     (hz : z ∈ Set.extremePoints K (unboundedAdvPolyhedron inst x)) :
@@ -264,7 +264,7 @@ private noncomputable def ufixedYSet (inst : RRRSInstance K) (z : UnboundedAdvVa
   classical exact (uposYSet inst z).filter (fun p ↦ UAdvIneqCon.bound p ∈ W')
 
 /-- Unbounded Lemma 1 analogue: square, nonsingular tight linear system `E` for any vertex of
-the unbounded adversarial LP (`\label{mipau0}`--`\label{mipau1}`). -/
+the unbounded adversarial LP (Eqs. (50)–(55)). -/
 private theorem unbounded_lemma_rank {inst : RRRSInstance K} {x : ItemIdx inst → K}
     {z : UnboundedAdvVar inst → K}
     (hz : z ∈ Set.extremePoints K (unboundedAdvPolyhedron inst x)) :
@@ -1158,8 +1158,8 @@ private theorem u_case2b {inst : RRRSInstance K} {x : ItemIdx inst → K}
     · exact Or.inl h0
     · exact Or.inr (Or.inl hB)
 
-/-- **Lemma 4 (`\label{lemvaru}`, `main.tex:478--562`)**: Every vertex `(y, β)` of the unbounded
-adversarial LP (`\label{mipau0}`--`\label{mipau1}`) satisfies:
+/-- **Lemma 4 (`main.tex:478--562`)**: Every vertex `(y, β)` of the unbounded
+adversarial LP (Eqs. (50)–(55)) satisfies:
 1. `y_{ij} ∈ {0, β, 1 - ⌊β⁻¹⌋₊ β}`, and
 2. `β ∈ {0, 1, 1/2, ..., 1/m_min}` or `β = (r - l₂) / (l₁ - l₃)` with `l₁, l₂ ≤ n`,
    `l₁ + l₂ ≤ n`, `l₃ ≤ l₂ * m_min`. -/
@@ -1345,7 +1345,7 @@ section UnboundedBetaCandidates
 variable {K : Type*} [Field K] [LinearOrder K] [IsStrictOrderedRing K]
 
 /-- Explicit `O(n^2 m_min)` candidate list `B_u` of values for `β ∈ [1 / m_min, 1]` from Lemma 4
-(`\label{betau}`, `main.tex:566--569`). -/
+(Eq. (57), `main.tex:566--569`). -/
 def unboundedBetaCandidates (n mMin r : ℕ) : List K :=
   let recips : List K :=
     (List.range mMin).map (fun k : ℕ ↦ ((k + 1 : ℕ) : K)⁻¹)
@@ -1359,6 +1359,31 @@ def unboundedBetaCandidates (n mMin r : ℕ) : List K :=
           let q : K := ((r : K) - (l₂ : K)) / (d : K)
           if (mMin : K)⁻¹ ≤ q ∧ q ≤ 1 then some q else none
   recips ++ fracs
+
+omit [IsStrictOrderedRing K] in
+/-- Membership characterization for `unboundedBetaCandidates`. -/
+theorem mem_unboundedBetaCandidates_iff {n mMin r : ℕ} {β : K} :
+    β ∈ unboundedBetaCandidates n mMin r ↔
+      (∃ k < mMin, β = ((k + 1 : ℕ) : K)⁻¹) ∨
+      ∃ l₂ < n + 1, ∃ t < n * (mMin + 1) + 1,
+        let d : ℤ := (t : ℤ) - ((n * mMin : ℕ) : ℤ)
+        d ≠ 0 ∧ β = ((r : K) - (l₂ : K)) / (d : K) ∧ (mMin : K)⁻¹ ≤ β ∧ β ≤ 1 := by
+  unfold unboundedBetaCandidates
+  simp only [List.mem_append, List.mem_map, List.mem_range, List.mem_flatMap,
+    List.mem_filterMap]
+  constructor
+  · rintro (⟨k, hk, rfl⟩ | ⟨l₂, hl₂, d, ⟨t, ht, rfl⟩, hd⟩)
+    · exact Or.inl ⟨k, hk, rfl⟩
+    · split_ifs at hd with h0 h01
+      cases hd
+      exact Or.inr ⟨l₂, hl₂, t, ht, h0, rfl, h01.1, h01.2⟩
+  · rintro (⟨k, hk, rfl⟩ | ⟨l₂, hl₂, t, ht, hd0, rfl, hlow, h1⟩)
+    · exact Or.inl ⟨k, hk, rfl⟩
+    · refine Or.inr ⟨l₂, hl₂, (t : ℤ) - ((n * mMin : ℕ) : ℤ), ⟨t, ht, rfl⟩, ?_⟩
+      split_ifs with h0 h01
+      · exact False.elim (hd0 h0)
+      · rfl
+      · exact False.elim (h01 ⟨hlow, h1⟩)
 
 /-- Every element of `unboundedBetaCandidates n mMin r` satisfies `1 / mMin ≤ β ≤ 1` (and hence
 `0 < β ≤ 1` whenever `1 ≤ mMin`). -/
@@ -1421,9 +1446,8 @@ theorem mem_unboundedBetaCandidates_of_isLemma4BetaVal {n mMin r : ℕ} (hm : 1 
       have hcast : (((l₁ : ℤ) - (l₃ : ℤ) : ℤ) : K) = (l₁ : K) - (l₃ : K) := by push_cast; rfl
       simp only [hd_ne, ↓reduceIte, hcast, hbounds.1, hbounds.2, and_self]
 
-/-- For every vertex solution `z` of the unbounded adversarial LP (`\label{mipau0}`--
-`\label{mipau1}`), its `β`-coordinate lies in `unboundedBetaCandidates inst.n inst.minGroupSize
-inst.r`. -/
+/-- For every vertex solution `z` of the unbounded adversarial LP (Eqs. (50)–(55)),
+its `β`-coordinate lies in `unboundedBetaCandidates inst.n inst.minGroupSize inst.r`. -/
 theorem unbounded_vertex_beta_mem_candidates [FloorSemiring K] {inst : RRRSInstance K}
     {x : ItemIdx inst → K} (hx : x ∈ firstStageSet inst) {z : UnboundedAdvVar inst → K}
     (hz : z ∈ Set.extremePoints K (unboundedAdvPolyhedron inst x)) :

@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Pratibha Bhandari, Soumyendu Raha,
    "Community Detection using the Edge Laplacian Dynamics vis-a-vis Ricci Flow",
-   arXiv:2609.38988, https://arxiv.org/abs/2609.38988. Original paper copyright (c) 2026 the
+   arXiv:2609.38988v1, https://arxiv.org/abs/2609.38988v1. Original paper copyright (c) 2026 the
    author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided
    without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
    Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
@@ -33,7 +33,7 @@ import TauCeti.MeasureTheory.OptimalTransport.Wasserstein.KantorovichRubinstein
 Formalization under standard Lean axioms of the discrete graph calculus, generalized
 $(\beta, q)$-lazy Ollivier–Ricci curvature and Ricci flow update, weighted Forman–Ricci
 curvature, and Hodge $1$-Laplacian from Sections 2.1.4, 2.2, 2.3, and 4.1 of Bhandari–Raha
-(`arXiv:2609.38988`).
+(`arXiv:2609.38988v1`).
 
 ## Main declarations
 
@@ -75,7 +75,7 @@ curvature, and Hodge $1$-Laplacian from Sections 2.1.4, 2.2, 2.3, and 4.1 of Bha
 None.
 -/
 
-@[expose] public section
+public section
 
 open MeasureTheory
 open scoped BigOperators ENNReal InnerProductSpace Matrix
@@ -95,7 +95,7 @@ def vertexInner [Fintype V] (a f g : V → ℝ) : ℝ :=
 
 /-- Definitional equation for `vertexInner`. -/
 theorem vertexInner_def [Fintype V] (a f g : V → ℝ) :
-    vertexInner a f g = ∑ m : V, a m * f m * g m := rfl
+    vertexInner a f g = ∑ m : V, a m * f m * g m := by rw [vertexInner]
 
 /-- Weighted edge inner product
 $\langle F, G \rangle_{\ell_h^2(E)} = \frac{1}{2} \sum_{m, n \in V} w_{m n} F_{m n} G_{m n}$
@@ -105,21 +105,22 @@ noncomputable def edgeWeightInner [Fintype V] (w F G : V → V → ℝ) : ℝ :=
 
 /-- Definitional equation for `edgeWeightInner`. -/
 theorem edgeWeightInner_def [Fintype V] (w F G : V → V → ℝ) :
-    edgeWeightInner w F G = (1 / 2 : ℝ) * ∑ m : V, ∑ n : V, w m n * F m n * G m n := rfl
+    edgeWeightInner w F G = (1 / 2 : ℝ) * ∑ m : V, ∑ n : V, w m n * F m n * G m n := by
+  rw [edgeWeightInner]
 
 /-- Discrete graph gradient $(\nabla f)_{m n} = f_m - f_n$. -/
 def discreteGrad (f : V → ℝ) (m n : V) : ℝ := f m - f n
 
 /-- Definitional equation for `discreteGrad`. -/
-theorem discreteGrad_def (f : V → ℝ) (m n : V) : discreteGrad f m n = f m - f n := rfl
+theorem discreteGrad_def (f : V → ℝ) (m n : V) : discreteGrad f m n = f m - f n := by
+  rw [discreteGrad]
 
 /-- Evaluation of `discreteGrad`. -/
-@[simp, grind =]
-theorem discreteGrad_apply (f : V → ℝ) (m n : V) : discreteGrad f m n = f m - f n := rfl
+@[simp, grind =] theorem discreteGrad_apply (f : V → ℝ) (m n : V) :
+    discreteGrad f m n = f m - f n := by rw [discreteGrad]
 
 /-- Constant functions have zero discrete gradient. -/
-@[simp]
-theorem discreteGrad_const (c : ℝ) : discreteGrad (fun _ : V ↦ c) = 0 := by ext m n; simp
+@[simp] theorem discreteGrad_const (c : ℝ) : discreteGrad (fun _ : V ↦ c) = 0 := by ext m n; simp
 
 /-- The discrete gradient of any vertex function is a skew-symmetric edge field. -/
 theorem isSkewEdgeField_discreteGrad (f : V → ℝ) :
@@ -133,12 +134,11 @@ noncomputable def discreteDiv [Fintype V] (a : V → ℝ) (w F : V → V → ℝ
 
 /-- Definitional equation for `discreteDiv`. -/
 theorem discreteDiv_def [Fintype V] (a : V → ℝ) (w F : V → V → ℝ) (m : V) :
-    discreteDiv a w F m = (a m)⁻¹ * ∑ n : V, w m n * F m n := rfl
+    discreteDiv a w F m = (a m)⁻¹ * ∑ n : V, w m n * F m n := by rw [discreteDiv]
 
 /-- Evaluation of `discreteDiv`. -/
-@[simp, grind =]
-theorem discreteDiv_apply [Fintype V] (a : V → ℝ) (w F : V → V → ℝ) (m : V) :
-    discreteDiv a w F m = (a m)⁻¹ * ∑ n : V, w m n * F m n := rfl
+@[simp, grind =] theorem discreteDiv_apply [Fintype V] (a : V → ℝ) (w F : V → V → ℝ) (m : V) :
+    discreteDiv a w F m = (a m)⁻¹ * ∑ n : V, w m n * F m n := by rw [discreteDiv]
 
 /-- Weighted discrete Laplacian
 $(\Delta f)_m = a_m^{-1} \sum_{n \in V} w_{m n} (f_m - f_n)$. -/
@@ -148,12 +148,12 @@ noncomputable def discreteLaplacian [Fintype V] (a : V → ℝ) (w : V → V →
 
 /-- Definitional equation for `discreteLaplacian`. -/
 theorem discreteLaplacian_def [Fintype V] (a : V → ℝ) (w : V → V → ℝ) (f : V → ℝ) (m : V) :
-    discreteLaplacian a w f m = (a m)⁻¹ * ∑ n : V, w m n * (f m - f n) := rfl
+    discreteLaplacian a w f m = (a m)⁻¹ * ∑ n : V, w m n * (f m - f n) := by rw [discreteLaplacian]
 
 /-- Evaluation of `discreteLaplacian`. -/
-@[simp, grind =]
-theorem discreteLaplacian_apply [Fintype V] (a : V → ℝ) (w : V → V → ℝ) (f : V → ℝ) (m : V) :
-    discreteLaplacian a w f m = (a m)⁻¹ * ∑ n : V, w m n * (f m - f n) := rfl
+@[simp, grind =] theorem discreteLaplacian_apply [Fintype V] (a : V → ℝ) (w : V → V → ℝ)
+    (f : V → ℝ) (m : V) :
+    discreteLaplacian a w f m = (a m)⁻¹ * ∑ n : V, w m n * (f m - f n) := by rw [discreteLaplacian]
 
 section FiniteProperties
 
@@ -202,7 +202,8 @@ theorem discreteLaplacian_const (a : V → ℝ) (w : V → V → ℝ) (c : ℝ) 
 
 /-- Factorization of the weighted discrete Laplacian as $\Delta f = \mathrm{div}(\nabla f)$. -/
 theorem discreteLaplacian_eq_discreteDiv_discreteGrad (a : V → ℝ) (w : V → V → ℝ) (f : V → ℝ) :
-    discreteLaplacian a w f = discreteDiv a w (discreteGrad f) := rfl
+    discreteLaplacian a w f = discreteDiv a w (discreteGrad f) := by
+  ext m; rw [discreteLaplacian_apply, discreteDiv_apply]; simp [discreteGrad_apply]
 
 /-- Discrete adjointness between gradient and divergence: for symmetric weights `w`, nonvanishing
 vertex weights `a`, and skew-symmetric edge fields `G`,
@@ -325,7 +326,8 @@ noncomputable def lazyWalkNorm (q : ℝ) (x : V) : ℝ :=
 
 /-- Definitional equation for `lazyWalkNorm`. -/
 theorem lazyWalkNorm_def (q : ℝ) (x : V) :
-    lazyWalkNorm G q x = ∑ z ∈ G.neighborFinset x, Real.exp (-((G.dist x z : ℝ) ^ q)) := rfl
+    lazyWalkNorm G q x = ∑ z ∈ G.neighborFinset x, Real.exp (-((G.dist x z : ℝ) ^ q)) := by
+  rw [lazyWalkNorm]
 
 /-- On an unweighted simple graph, every neighbor `z` of `x` satisfies `G.dist x z = 1`, so
 `lazyWalkNorm G q x = (G.degree x : ℝ) * Real.exp (-1)`. -/
@@ -339,8 +341,7 @@ theorem lazyWalkNorm_eq_degree_mul_exp_neg_one (q : ℝ) (x : V) :
   rw [Finset.sum_congr rfl hterm, Finset.sum_const, G.card_neighborFinset_eq_degree, nsmul_eq_mul]
 
 /-- Positivity of `lazyWalkNorm G q x` whenever `0 < G.degree x`. -/
-theorem lazyWalkNorm_pos {q : ℝ} {x : V} (hx : 0 < G.degree x) :
-    0 < lazyWalkNorm G q x := by
+theorem lazyWalkNorm_pos {q : ℝ} {x : V} (hx : 0 < G.degree x) : 0 < lazyWalkNorm G q x := by
   rw [lazyWalkNorm_eq_degree_mul_exp_neg_one]
   exact mul_pos (Nat.cast_pos.mpr hx) (Real.exp_pos (-1))
 
@@ -349,6 +350,14 @@ the neighbor `y.1`, viewed in `SimpleGraph.WithGraphMetric G`. -/
 def lazyWalkSupport (x : V) : Option (G.neighborFinset x) → SimpleGraph.WithGraphMetric G
   | none => SimpleGraph.toGraphMetric G x
   | some y => SimpleGraph.toGraphMetric G y.1
+
+/-- Evaluation of `lazyWalkSupport` at `none`. -/
+@[simp, grind =] theorem lazyWalkSupport_none (x : V) :
+    lazyWalkSupport G x none = SimpleGraph.toGraphMetric G x := by rw [lazyWalkSupport]
+
+/-- Evaluation of `lazyWalkSupport` at `some y`. -/
+@[simp, grind =] theorem lazyWalkSupport_some (x : V) (y : G.neighborFinset x) :
+    lazyWalkSupport G x (some y) = SimpleGraph.toGraphMetric G y.1 := by rw [lazyWalkSupport]
 
 /-- Weight function of the $(\beta, q)$-lazy random walk indexed by
 `Option (G.neighborFinset x)`. -/
@@ -359,15 +368,14 @@ noncomputable def lazyWalkWeight (β q : ℝ) (x : V) : Option (G.neighborFinset
       Real.exp (-((G.dist x y.1 : ℝ) ^ q))
 
 /-- Definitional equation for `lazyWalkWeight` at `none`. -/
-@[simp, grind =]
-theorem lazyWalkWeight_none (β q : ℝ) (x : V) :
-    lazyWalkWeight G β q x none = β := rfl
+@[simp, grind =] theorem lazyWalkWeight_none (β q : ℝ) (x : V) :
+    lazyWalkWeight G β q x none = β := by rw [lazyWalkWeight]
 
 /-- Definitional equation for `lazyWalkWeight` at `some y`. -/
-@[simp, grind =]
-theorem lazyWalkWeight_some (β q : ℝ) (x : V) (y : G.neighborFinset x) :
+@[simp, grind =] theorem lazyWalkWeight_some (β q : ℝ) (x : V) (y : G.neighborFinset x) :
     lazyWalkWeight G β q x (some y) =
-      (1 - β) / lazyWalkNorm G q x * Real.exp (-((G.dist x y.1 : ℝ) ^ q)) := rfl
+      (1 - β) / lazyWalkNorm G q x * Real.exp (-((G.dist x y.1 : ℝ) ^ q)) := by
+  rw [lazyWalkWeight, lazyWalkNorm_def]
 
 /-- On an unweighted simple graph, the weight at any neighbor `y` simplifies to
 `(1 - β) / G.degree x`. -/
@@ -383,8 +391,7 @@ theorem lazyWalkWeight_some_eq (β q : ℝ) {x : V} (hx : 0 < G.degree x) (y : G
 /-- For $\beta \in [0, 1]$ and a vertex `x` of positive degree, `lazyWalkWeight G β q x` is a
 valid probability weight vector (`MeasureTheory.IsWeightVec`). -/
 theorem isWeightVec_lazyWalkWeight {β : ℝ} (hβ : β ∈ Set.Icc 0 1) (q : ℝ) {x : V}
-    (hx : 0 < G.degree x) :
-    MeasureTheory.IsWeightVec (lazyWalkWeight G β q x) := by
+    (hx : 0 < G.degree x) : MeasureTheory.IsWeightVec (lazyWalkWeight G β q x) := by
   rw [MeasureTheory.isWeightVec_iff]
   have hnorm_pos : 0 < lazyWalkNorm G q x := lazyWalkNorm_pos G hx
   refine ⟨fun o ↦ ?_, ?_⟩
@@ -410,13 +417,13 @@ noncomputable def lazyWalkMeasure (β q : ℝ) (x : V) :
 /-- Definitional equation for `lazyWalkMeasure`. -/
 theorem lazyWalkMeasure_def (β q : ℝ) (x : V) :
     lazyWalkMeasure G β q x =
-      MeasureTheory.finiteProbMeasure (lazyWalkSupport G x) (lazyWalkWeight G β q x) := rfl
+      MeasureTheory.finiteProbMeasure (lazyWalkSupport G x) (lazyWalkWeight G β q x) := by
+  rw [lazyWalkMeasure]
 
 /-- For $\beta \in [0, 1]$ and `0 < G.degree x`, `lazyWalkMeasure G β q x` is a probability
 measure on `SimpleGraph.WithGraphMetric G`. -/
 theorem isProbabilityMeasure_lazyWalkMeasure {β : ℝ} (hβ : β ∈ Set.Icc 0 1) (q : ℝ) {x : V}
-    (hx : 0 < G.degree x) :
-    MeasureTheory.IsProbabilityMeasure (lazyWalkMeasure G β q x) :=
+    (hx : 0 < G.degree x) : MeasureTheory.IsProbabilityMeasure (lazyWalkMeasure G β q x) :=
   MeasureTheory.isProbabilityMeasure_finiteProbMeasure _ (isWeightVec_lazyWalkWeight G hβ q hx)
 
 /-- Evaluating `lazyWalkMeasure G β q x` at the basepoint singleton `{x}` yields `β`. -/
@@ -425,15 +432,15 @@ theorem lazyWalkMeasure_singleton_self (β q : ℝ) (x : V) :
   classical
   rw [lazyWalkMeasure_def, MeasureTheory.finiteProbMeasure_apply_of_measurableSingletonClass,
     Fintype.sum_option, lazyWalkWeight_none]
-  have h1 : lazyWalkSupport G x none ∈ ({SimpleGraph.toGraphMetric G x} :
-      Set (SimpleGraph.WithGraphMetric G)) := rfl
+  have h1 : lazyWalkSupport G x none ∈ ({SimpleGraph.toGraphMetric G x} : Set _) := by
+    rw [Set.mem_singleton_iff, lazyWalkSupport_none]
   have hrest : (∑ y : G.neighborFinset x, ENNReal.ofReal (lazyWalkWeight G β q x (some y)) *
       ({SimpleGraph.toGraphMetric G x} : Set _).indicator 1 (lazyWalkSupport G x (some y))) =
       0 := Finset.sum_eq_zero fun y _ ↦ by
     have hnot : lazyWalkSupport G x (some y) ∉ ({SimpleGraph.toGraphMetric G x} : Set _) :=
       fun h ↦ G.loopless.irrefl x (by
-        have hyx : y.1 = x := (SimpleGraph.toGraphMetric G).injective h
-        simpa [hyx] using (G.mem_neighborFinset x y.1).mp y.2)
+        rw [Set.mem_singleton_iff, lazyWalkSupport_some] at h
+        simpa [(SimpleGraph.toGraphMetric G).injective h] using (G.mem_neighborFinset x y.1).mp y.2)
     rw [Set.indicator_of_notMem hnot, mul_zero]
   rw [Set.indicator_of_mem h1, Pi.one_apply, mul_one, hrest, add_zero]
 
@@ -447,17 +454,18 @@ theorem lazyWalkMeasure_singleton_of_adj (β q : ℝ) {x z : V} (hxz : G.Adj x z
   have hmem : z ∈ G.neighborFinset x := (G.mem_neighborFinset x z).mpr hxz
   rw [lazyWalkMeasure_def, MeasureTheory.finiteProbMeasure_apply_of_measurableSingletonClass,
     Fintype.sum_option]
-  have hnone : lazyWalkSupport G x none ∉ ({SimpleGraph.toGraphMetric G z} : Set _) :=
-    fun h ↦ hxz.ne ((SimpleGraph.toGraphMetric G).injective h)
+  have hnone : lazyWalkSupport G x none ∉ ({SimpleGraph.toGraphMetric G z} : Set _) := fun h ↦
+    hxz.ne ((SimpleGraph.toGraphMetric G).injective (by simpa [lazyWalkSupport_none] using h))
   rw [Set.indicator_of_notMem hnone, mul_zero, zero_add,
     Finset.sum_eq_single (⟨z, hmem⟩ : G.neighborFinset x)]
-  · have hz : lazyWalkSupport G x (some ⟨z, hmem⟩) ∈ ({SimpleGraph.toGraphMetric G z} :
-        Set _) := rfl
+  · have hz : lazyWalkSupport G x (some ⟨z, hmem⟩) ∈ ({SimpleGraph.toGraphMetric G z} : Set _) := by
+      rw [Set.mem_singleton_iff, lazyWalkSupport_some]
     rw [Set.indicator_of_mem hz, Pi.one_apply, mul_one, lazyWalkWeight_some_eq G β q hxpos _]
   · intro y _ hyne
     have hne : lazyWalkSupport G x (some y) ∉ ({SimpleGraph.toGraphMetric G z} : Set _) :=
-      fun h ↦ hyne (Subtype.ext ((SimpleGraph.toGraphMetric G).injective h))
-    simp [Set.indicator_of_notMem hne]
+      fun h ↦ hyne (Subtype.ext ((SimpleGraph.toGraphMetric G).injective
+        (by simpa [lazyWalkSupport_some] using h)))
+    rw [Set.indicator_of_notMem hne, mul_zero]
   · intro h; exact (h (Finset.mem_univ _)).elim
 
 /-- Evaluating `lazyWalkMeasure G β q x` outside `{x}` and `N_G(x)` yields `0`. -/
@@ -467,14 +475,14 @@ theorem lazyWalkMeasure_singleton_of_ne_of_not_adj (β q : ℝ) {x z : V}
   classical
   rw [lazyWalkMeasure_def, MeasureTheory.finiteProbMeasure_apply_of_measurableSingletonClass,
     Fintype.sum_option]
-  have hnone : lazyWalkSupport G x none ∉ ({SimpleGraph.toGraphMetric G z} : Set _) :=
-    fun h ↦ hne ((SimpleGraph.toGraphMetric G).injective h).symm
+  have hnone : lazyWalkSupport G x none ∉ ({SimpleGraph.toGraphMetric G z} : Set _) := fun h ↦
+    hne ((SimpleGraph.toGraphMetric G).injective (by simpa [lazyWalkSupport_none] using h)).symm
   rw [Set.indicator_of_notMem hnone, mul_zero, zero_add]
   refine Finset.sum_eq_zero fun y _ ↦ ?_
   have hy : lazyWalkSupport G x (some y) ∉ ({SimpleGraph.toGraphMetric G z} : Set _) :=
-    fun h ↦ hnadj (((SimpleGraph.toGraphMetric G).injective h) ▸
-      (G.mem_neighborFinset x y.1).mp y.2)
-  simp [Set.indicator_of_notMem hy]
+    fun h ↦ hnadj (((SimpleGraph.toGraphMetric G).injective
+      (by simpa [lazyWalkSupport_some] using h)) ▸ (G.mem_neighborFinset x y.1).mp y.2)
+  rw [Set.indicator_of_notMem hy, mul_zero]
 
 /-- At $\beta = 0$, the $(\beta, q)$-lazy walk measure reduces identically to
 `SimpleGraph.neighborUniformMeasure G x`. -/
@@ -487,7 +495,7 @@ theorem lazyWalkMeasure_zero_left (q : ℝ) (x : V) :
   · rw [Finset.smul_sum, ← Finset.sum_coe_sort (G.neighborFinset x)]
     refine Finset.sum_congr rfl fun y _ ↦ ?_
     rw [lazyWalkWeight_some_eq G 0 q hx y, sub_zero, one_div,
-      ENNReal.ofReal_inv_of_pos (Nat.cast_pos.mpr hx), ENNReal.ofReal_natCast]; rfl
+      ENNReal.ofReal_inv_of_pos (Nat.cast_pos.mpr hx), ENNReal.ofReal_natCast, lazyWalkSupport_some]
   · have hempty : G.neighborFinset x = ∅ := Finset.card_eq_zero.mp (by
       rw [G.card_neighborFinset_eq_degree]; exact Nat.eq_zero_of_not_pos hx)
     have his : IsEmpty (G.neighborFinset x) := ⟨fun y ↦ by have hy := y.2; simp [hempty] at hy⟩
@@ -502,7 +510,7 @@ theorem lazyWalkMeasure_one_left (q : ℝ) (x : V) :
       Measure.dirac (lazyWalkSupport G x (some y))) = 0 := Finset.sum_eq_zero fun y _ ↦ by
     have hxpos : 0 < G.degree x := G.degree_pos_of_adj ((G.mem_neighborFinset x y.1).mp y.2)
     rw [lazyWalkWeight_some_eq G 1 q hxpos y, sub_self, zero_div, ENNReal.ofReal_zero, zero_smul]
-  rw [hzero, add_zero]; rfl
+  rw [hzero, add_zero, lazyWalkSupport_none]
 
 /-- Generalized $(\beta, q)$-lazy **Ollivier–Ricci curvature** between vertices `x` and `y`:
 $\kappa^{\beta, q}(x, y) = 1 - W_1(m_x^{\beta, q}, m_y^{\beta, q}) / d_G(x, y)$. -/
@@ -514,7 +522,8 @@ noncomputable def generalizedOllivierRicci (β q : ℝ) (x y : V) : ℝ :=
 theorem generalizedOllivierRicci_def (β q : ℝ) (x y : V) :
     generalizedOllivierRicci G β q x y =
       1 - (TauCeti.wassersteinEDist 1 (lazyWalkMeasure G β q x)
-        (lazyWalkMeasure G β q y)).toReal / (G.dist x y : ℝ) := rfl
+        (lazyWalkMeasure G β q y)).toReal / (G.dist x y : ℝ) := by
+  rw [generalizedOllivierRicci]
 
 private lemma isWeightVec_normalized {ι : Type*} [Fintype ι] {w : ι → ℝ} {M : ℝ}
     (hM : 0 < M) (hsum : ∑ i : ι, ENNReal.ofReal (w i) = ENNReal.ofReal M) :
@@ -566,8 +575,7 @@ private lemma wassersteinEDist_finiteProbMeasure_comm {ι κ X : Type*} [Fintype
         (MeasureTheory.finiteProbMeasure sx wx) (MeasureTheory.finiteProbMeasure sy wy) =
       TauCeti.wassersteinEDist 1
         (MeasureTheory.finiteProbMeasure sy wy) (MeasureTheory.finiteProbMeasure sx wx) := by
-  let μ := MeasureTheory.finiteProbMeasure sx wx
-  let ν := MeasureTheory.finiteProbMeasure sy wy
+  let μ := MeasureTheory.finiteProbMeasure sx wx; let ν := MeasureTheory.finiteProbMeasure sy wy
   by_cases hmass : μ Set.univ = ν Set.univ
   · by_cases hc0 : μ Set.univ = 0
     · change TauCeti.wassersteinEDist 1 μ ν = TauCeti.wassersteinEDist 1 ν μ
@@ -582,8 +590,7 @@ private lemma wassersteinEDist_finiteProbMeasure_comm {ι κ X : Type*} [Fintype
         rw [MeasureTheory.finiteProbMeasure_apply_of_measurableSingletonClass]; simp
       have hsumy : ∑ j : κ, ENNReal.ofReal (wy j) = ENNReal.ofReal M := by
         rw [hcM, hmass, MeasureTheory.finiteProbMeasure_apply_of_measurableSingletonClass]; simp
-      let wx' : ι → ℝ := fun i ↦ max (wx i) 0 / M
-      let wy' : κ → ℝ := fun j ↦ max (wy j) 0 / M
+      let wx' : ι → ℝ := fun i ↦ max (wx i) 0 / M; let wy' : κ → ℝ := fun j ↦ max (wy j) 0 / M
       have hwx' := isWeightVec_normalized hM hsumx; have hwy' := isWeightVec_normalized hM hsumy
       have hμeq : μ = c • MeasureTheory.finiteProbMeasure sx wx' := by
         rw [← hcM]; exact finiteProbMeasure_eq_smul_normalized sx wx hM
@@ -630,10 +637,8 @@ private lemma pos_dist_and_pos_degree_of_reachable_of_ne {x y : V}
 private lemma dist_lazyWalkSupport_le_one (x : V) (o : Option (G.neighborFinset x)) :
     G.edist x (SimpleGraph.ofGraphMetric G (lazyWalkSupport G x o)) ≤ 1 := by
   cases o with
-  | none => simp [lazyWalkSupport]
-  | some y =>
-    simp [lazyWalkSupport, SimpleGraph.edist_eq_one_iff_adj.mpr
-      ((G.mem_neighborFinset x y.1).mp y.2)]
+  | none => simp
+  | some y => simp [SimpleGraph.edist_eq_one_iff_adj.mpr ((G.mem_neighborFinset x y.1).mp y.2)]
 
 /-- For distinct reachable vertices `x ≠ y` and $\beta \in [0, 1]$, the $1$-Wasserstein distance
 between `lazyWalkMeasure G β q x` and `lazyWalkMeasure G β q y` is finite and bounded by
@@ -745,23 +750,23 @@ $w_{x y}^{(j+1)} = d^{(j)}(x, y) - \kappa_{x y}^{(j)} d^{(j)}(x, y)$. -/
 def ricciFlowUpdate (d κ : ℝ) : ℝ := d - κ * d
 
 /-- Definitional equation for `ricciFlowUpdate`. -/
-theorem ricciFlowUpdate_def (d κ : ℝ) : ricciFlowUpdate d κ = d - κ * d := rfl
+theorem ricciFlowUpdate_def (d κ : ℝ) : ricciFlowUpdate d κ = d - κ * d := by rw [ricciFlowUpdate]
 
 /-- Factored form `ricciFlowUpdate d κ = (1 - κ) * d`. -/
-@[simp, grind =]
-theorem ricciFlowUpdate_eq_one_sub_mul (d κ : ℝ) : ricciFlowUpdate d κ = (1 - κ) * d := by
-  rw [ricciFlowUpdate_def]; ring
+@[simp, grind =] theorem ricciFlowUpdate_eq_one_sub_mul (d κ : ℝ) :
+    ricciFlowUpdate d κ = (1 - κ) * d := by rw [ricciFlowUpdate_def]; ring
 
 /-- Nonnegative curvature shrinks nonnegative edge weights under `ricciFlowUpdate`. -/
-theorem ricciFlowUpdate_le_self {d κ : ℝ} (hd : 0 ≤ d) (hκ : 0 ≤ κ) : ricciFlowUpdate d κ ≤ d := by
-  rw [ricciFlowUpdate_def]; nlinarith
+theorem ricciFlowUpdate_le_self {d κ : ℝ} (hd : 0 ≤ d) (hκ : 0 ≤ κ) :
+    ricciFlowUpdate d κ ≤ d := by rw [ricciFlowUpdate_def]; nlinarith
 
 /-- Nonpositive curvature expands nonnegative edge weights under `ricciFlowUpdate`. -/
-theorem self_le_ricciFlowUpdate {d κ : ℝ} (hd : 0 ≤ d) (hκ : κ ≤ 0) : d ≤ ricciFlowUpdate d κ := by
-  rw [ricciFlowUpdate_def]; nlinarith
+theorem self_le_ricciFlowUpdate {d κ : ℝ} (hd : 0 ≤ d) (hκ : κ ≤ 0) :
+    d ≤ ricciFlowUpdate d κ := by rw [ricciFlowUpdate_def]; nlinarith
 
 /-- `ricciFlowUpdate d κ` remains nonnegative when `0 ≤ d` and `κ ≤ 1`. -/
-theorem ricciFlowUpdate_nonneg {d κ : ℝ} (hd : 0 ≤ d) (hκ : κ ≤ 1) : 0 ≤ ricciFlowUpdate d κ := by
+theorem ricciFlowUpdate_nonneg {d κ : ℝ} (hd : 0 ≤ d) (hκ : κ ≤ 1) :
+    0 ≤ ricciFlowUpdate d κ := by
   rw [ricciFlowUpdate_eq_one_sub_mul]; exact mul_nonneg (sub_nonneg.mpr hκ) hd
 
 end LazyWalkAndOllivierRicci
@@ -795,7 +800,8 @@ theorem weightedFormanRicci_def [Fintype V] (G : SimpleGraph V)
         ∑ e' ∈ (G.edgeFinset.erase s(u, v)).filter (u ∈ ·),
           wV u / Real.sqrt (wE s(u, v) * wE e') -
         ∑ e' ∈ (G.edgeFinset.erase s(u, v)).filter (v ∈ ·),
-          wV v / Real.sqrt (wE s(u, v) * wE e')) := rfl
+          wV v / Real.sqrt (wE s(u, v) * wE e')) := by
+  rw [weightedFormanRicci]
 
 /-- Explicit decidable-instance form of `weightedFormanRicci`. -/
 theorem weightedFormanRicci_eq [Fintype V] [DecidableEq V]
@@ -886,8 +892,16 @@ section HodgeOneLaplacian
 /-- Lower Hodge $1$-Laplacian matrix $L_1^{\mathrm{down}} = B_1^\top B_1$. -/
 def hodge1LaplacianDown {V E : Type*} [Fintype V] (B₁ : Matrix V E ℝ) : Matrix E E ℝ := B₁ᵀ * B₁
 
+/-- Definitional equation for `hodge1LaplacianDown`. -/
+theorem hodge1LaplacianDown_def {V E : Type*} [Fintype V] (B₁ : Matrix V E ℝ) :
+    hodge1LaplacianDown B₁ = B₁ᵀ * B₁ := by rw [hodge1LaplacianDown]
+
 /-- Upper Hodge $1$-Laplacian matrix $L_1^{\mathrm{up}} = B_2 B_2^\top$. -/
 def hodge1LaplacianUp {E T : Type*} [Fintype T] (B₂ : Matrix E T ℝ) : Matrix E E ℝ := B₂ * B₂ᵀ
+
+/-- Definitional equation for `hodge1LaplacianUp`. -/
+theorem hodge1LaplacianUp_def {E T : Type*} [Fintype T] (B₂ : Matrix E T ℝ) :
+    hodge1LaplacianUp B₂ = B₂ * B₂ᵀ := by rw [hodge1LaplacianUp]
 
 /-- The Hodge $1$-Laplacian matrix $L_1 = B_1^\top B_1 + B_2 B_2^\top$ acting on edge
 $1$-cochains. -/
@@ -896,13 +910,15 @@ def hodge1Laplacian {V E T : Type*} [Fintype V] [Fintype T]
 
 /-- Definitional equation for `hodge1Laplacian`. -/
 theorem hodge1Laplacian_def {V E T : Type*} [Fintype V] [Fintype T]
-    (B₁ : Matrix V E ℝ) (B₂ : Matrix E T ℝ) : hodge1Laplacian B₁ B₂ = B₁ᵀ * B₁ + B₂ * B₂ᵀ := rfl
+    (B₁ : Matrix V E ℝ) (B₂ : Matrix E T ℝ) :
+    hodge1Laplacian B₁ B₂ = B₁ᵀ * B₁ + B₂ * B₂ᵀ := by rw [hodge1Laplacian]
 
 /-- Splitting `hodge1Laplacian` into lower and upper components $L_1^{\mathrm{down}} +
 L_1^{\mathrm{up}}$. -/
 theorem hodge1Laplacian_eq_down_add_up {V E T : Type*} [Fintype V] [Fintype T]
     (B₁ : Matrix V E ℝ) (B₂ : Matrix E T ℝ) :
-    hodge1Laplacian B₁ B₂ = hodge1LaplacianDown B₁ + hodge1LaplacianUp B₂ := rfl
+    hodge1Laplacian B₁ B₂ = hodge1LaplacianDown B₁ + hodge1LaplacianUp B₂ := by
+  rw [hodge1Laplacian_def, hodge1LaplacianDown_def, hodge1LaplacianUp_def]
 
 /-- When the triangle set `T` is empty, `hodge1Laplacian` reduces to the lower component
 $B_1^\top B_1$. -/
@@ -954,17 +970,17 @@ noncomputable def matrixCLM {m n : Type*} [Fintype m] [Fintype n] [DecidableEq n
 
 /-- Definitional equation for `matrixCLM`. -/
 theorem matrixCLM_def {m n : Type*} [Fintype m] [Fintype n] [DecidableEq n] (A : Matrix m n ℝ) :
-    matrixCLM A = A.toEuclideanLin.toContinuousLinearMap := rfl
+    matrixCLM A = A.toEuclideanLin.toContinuousLinearMap := by rw [matrixCLM]
 
 /-- Evaluation of `matrixCLM` on `WithLp.toLp 2 x`. -/
-@[simp, grind =]
-theorem matrixCLM_toLp {m n : Type*} [Fintype m] [Fintype n] [DecidableEq n]
-    (A : Matrix m n ℝ) (x : n → ℝ) : matrixCLM A (WithLp.toLp 2 x) = WithLp.toLp 2 (A *ᵥ x) := rfl
+@[simp, grind =] theorem matrixCLM_toLp {m n : Type*} [Fintype m] [Fintype n] [DecidableEq n]
+    (A : Matrix m n ℝ) (x : n → ℝ) : matrixCLM A (WithLp.toLp 2 x) = WithLp.toLp 2 (A *ᵥ x) := by
+  rw [matrixCLM_def]; rfl
 
 /-- Coordinatewise evaluation of `matrixCLM A x`. -/
-@[simp, grind =]
-theorem matrixCLM_apply {m n : Type*} [Fintype m] [Fintype n] [DecidableEq n]
-    (A : Matrix m n ℝ) (x : EuclideanSpace ℝ n) (i : m) : matrixCLM A x i = (A *ᵥ x.ofLp) i := rfl
+@[simp, grind =] theorem matrixCLM_apply {m n : Type*} [Fintype m] [Fintype n] [DecidableEq n]
+    (A : Matrix m n ℝ) (x : EuclideanSpace ℝ n) (i : m) : matrixCLM A x i = (A *ᵥ x.ofLp) i := by
+  rw [matrixCLM_def]; rfl
 
 /-- The adjoint of `matrixCLM A` equals `matrixCLM Aᵀ`. -/
 theorem adjoint_matrixCLM {m n : Type*} [Fintype m] [Fintype n] [DecidableEq m] [DecidableEq n]
@@ -988,13 +1004,14 @@ noncomputable def hodge1LaplacianCLM {V E T : Type*} [Fintype V] [Fintype E] [Fi
 /-- Definitional equation for `hodge1LaplacianCLM`. -/
 theorem hodge1LaplacianCLM_def {V E T : Type*} [Fintype V] [Fintype E] [Fintype T]
     [DecidableEq E] (B₁ : Matrix V E ℝ) (B₂ : Matrix E T ℝ) :
-    hodge1LaplacianCLM B₁ B₂ = Matrix.toEuclideanCLM (𝕜 := ℝ) (hodge1Laplacian B₁ B₂) := rfl
+    hodge1LaplacianCLM B₁ B₂ = Matrix.toEuclideanCLM (𝕜 := ℝ) (hodge1Laplacian B₁ B₂) := by
+  rw [hodge1LaplacianCLM]
 
 /-- Evaluation of `hodge1LaplacianCLM B₁ B₂` on `x : EuclideanSpace ℝ E`. -/
-@[simp, grind =]
-theorem hodge1LaplacianCLM_apply {V E T : Type*} [Fintype V] [Fintype E] [Fintype T]
-    [DecidableEq E] (B₁ : Matrix V E ℝ) (B₂ : Matrix E T ℝ) (x : EuclideanSpace ℝ E) (e : E) :
-    hodge1LaplacianCLM B₁ B₂ x e = ((hodge1Laplacian B₁ B₂) *ᵥ x.ofLp) e := rfl
+@[simp, grind =] theorem hodge1LaplacianCLM_apply {V E T : Type*} [Fintype V] [Fintype E]
+    [Fintype T] [DecidableEq E] (B₁ : Matrix V E ℝ) (B₂ : Matrix E T ℝ) (x : EuclideanSpace ℝ E)
+    (e : E) : hodge1LaplacianCLM B₁ B₂ x e = ((hodge1Laplacian B₁ B₂) *ᵥ x.ofLp) e := by
+  rw [hodge1LaplacianCLM_def]; rfl
 
 /-- `hodge1LaplacianCLM B₁ B₂` coincides with `ContinuousLinearMap.hodgeLaplacian` applied to
 `matrixCLM B₂` and `matrixCLM B₁`. -/
@@ -1070,9 +1087,9 @@ def lpEquivEuclideanSpace (α : Type*) [Fintype α] :
         lp.inner_eq_tsum, tsum_fintype]
     nlinarith [norm_nonneg (WithLp.toLp 2 (fun i : α ↦ x i)), norm_nonneg x]
 
-@[simp]
-private theorem lpEquivEuclideanSpace_symm_apply {α : Type*} [Fintype α]
-    (y : EuclideanSpace ℝ α) (i : α) : (lpEquivEuclideanSpace α).symm y i = y i := rfl
+@[simp] private theorem lpEquivEuclideanSpace_symm_apply {α : Type*} [Fintype α]
+    (y : EuclideanSpace ℝ α) (i : α) : (lpEquivEuclideanSpace α).symm y i = y i := by
+  rw [lpEquivEuclideanSpace]; rfl
 
 private lemma adjoint_linearIsometryEquiv {E F : Type*}
     [NormedAddCommGroup E] [InnerProductSpace ℝ E] [CompleteSpace E]
@@ -1093,7 +1110,8 @@ noncomputable def simplicialIncidenceB1 {ι : Type*} [LinearOrder ι]
 /-- Definitional equation for `simplicialIncidenceB1`. -/
 theorem simplicialIncidenceB1_def {ι : Type*} [LinearOrder ι]
     (K : AbstractSimplicialComplex ι) (v : K.RealizationCell 0) (c : K.RealizationCell 1) :
-    simplicialIncidenceB1 K v c = TauCeti.OrderedSimplicialChain.boundaryCell ℝ c v := rfl
+    simplicialIncidenceB1 K v c = TauCeti.OrderedSimplicialChain.boundaryCell ℝ c v := by
+  rw [simplicialIncidenceB1]
 
 /-- When `K` has no `2`-cells (`IsEmpty (K.RealizationCell 2)`), `hodge1LaplacianCLM` of
 `simplicialIncidenceB1 K` (with arbitrary `B₂` over `K.RealizationCell 2`) is unitarily
@@ -1193,12 +1211,10 @@ theorem witness_discreteCalculus_finThree :
   let a := fin3NonUnifVertexWeight; let w := fin3NonUnifEdgeWeight
   let f : Fin 3 → ℝ := fun i ↦ (i : ℝ)
   have ha : ∀ m, 0 < a m := fun m ↦ by fin_cases m <;> simp [a, fin3NonUnifVertexWeight]
-  have hw : WeightedGraph.IsGraphWeight w := by
-    rw [WeightedGraph.isGraphWeight_finite_iff]
-    refine ⟨fun i j ↦ ?_, fun i j ↦ ?_, fun i ↦ ?_⟩
-    · fin_cases i <;> fin_cases j <;> simp [w, fin3NonUnifEdgeWeight]
-    · fin_cases i <;> fin_cases j <;> simp [w, fin3NonUnifEdgeWeight]
-    · fin_cases i <;> simp [w, fin3NonUnifEdgeWeight]
+  have hw : WeightedGraph.IsGraphWeight w := (WeightedGraph.isGraphWeight_finite_iff w).mpr
+    ⟨fun i j ↦ by fin_cases i <;> fin_cases j <;> simp [w, fin3NonUnifEdgeWeight],
+     fun i j ↦ by fin_cases i <;> fin_cases j <;> simp [w, fin3NonUnifEdgeWeight],
+     fun i ↦ by fin_cases i <;> simp [w, fin3NonUnifEdgeWeight]⟩
   have hid := dirichletEnergy_eq_vertexInner_discreteLaplacian ha hw f
   have hval : edgeWeightInner w (discreteGrad f) (discreteGrad f) = 5 := by
     rw [edgeWeightInner_def, Fin.sum_univ_three]
@@ -1209,8 +1225,7 @@ theorem witness_discreteCalculus_finThree :
 $\beta = 1 / 2$ is a probability measure, and at $\beta = 0$,
 `generalizedOllivierRicci (⊤ : SimpleGraph (Fin 3)) 0 q 0 1 = 1 / 2 > 0`. -/
 theorem witness_generalizedOllivierRicci_pos_finThree (q : ℝ) :
-    MeasureTheory.IsProbabilityMeasure
-        (lazyWalkMeasure (⊤ : SimpleGraph (Fin 3)) (1 / 2) q 0) ∧
+    MeasureTheory.IsProbabilityMeasure (lazyWalkMeasure (⊤ : SimpleGraph (Fin 3)) (1 / 2) q 0) ∧
       generalizedOllivierRicci (⊤ : SimpleGraph (Fin 3)) 0 q 0 1 = 1 / 2 := by
   have hdeg : 0 < (⊤ : SimpleGraph (Fin 3)).degree 0 :=
     (⊤ : SimpleGraph (Fin 3)).degree_pos_of_adj (v := 1) (by decide)
@@ -1250,8 +1265,8 @@ theorem witness_generalizedOllivierRicci_lazy_finThree (q : ℝ) :
           lazyWalkWeight G (1 / 2) q 0 (some y) • f (lazyWalkSupport G 0 (some y))) = 0 :=
         Finset.sum_eq_zero fun y _ ↦ by
           have hne0 : y.1 ≠ 0 := ((G.mem_neighborFinset 0 y.1).mp y.2).ne.symm
-          simp [f, lazyWalkSupport, hne0]
-      rw [hfsum]; simp [f, lazyWalkSupport]
+          simp [f, hne0]
+      rw [hfsum]; simp [f]
     have hint1 : ∫ z, f z ∂lazyWalkMeasure G (1 / 2) q 1 = 1 / 4 := by
       rw [lazyWalkMeasure_def, MeasureTheory.integral_finiteProbMeasure _
         (isWeightVec_lazyWalkWeight G ⟨by norm_num, by norm_num⟩ q
@@ -1261,11 +1276,11 @@ theorem witness_generalizedOllivierRicci_lazy_finThree (q : ℝ) :
           lazyWalkWeight G (1 / 2) q 1 (some y) • f (lazyWalkSupport G 1 (some y))) = 1 / 4 := by
         rw [Finset.sum_eq_single ⟨0, h0mem⟩]
         · rw [lazyWalkWeight_some_eq G (1 / 2) q (G.degree_pos_of_adj h01.symm) ⟨0, h0mem⟩, hdeg1]
-          simp [f, lazyWalkSupport]; norm_num
+          simp [f]; norm_num
         · intro y _ hyne; have hy0 : y.1 ≠ 0 := fun h ↦ hyne (Subtype.ext h)
-          simp [f, lazyWalkSupport, hy0]
+          simp [f, hy0]
         · intro h; exact (h (Finset.mem_univ _)).elim
-      rw [hsum]; simp [f, lazyWalkSupport]
+      rw [hsum]; simp [f]
     rw [hint0, hint1, show (1 / 2 : ℝ) - 1 / 4 = 1 / 4 by norm_num] at hkr
     exact (ENNReal.ofReal_le_iff_le_toReal
       (wassersteinEDist_lazyWalkMeasure_ne_top G ⟨by norm_num, by norm_num⟩ q
@@ -1279,8 +1294,9 @@ theorem witness_generalizedOllivierRicci_lazy_finThree (q : ℝ) :
       rcases o₁ with _ | ⟨a, ha⟩
       · have h0m : (0 : Fin 3) ∈ G.neighborFinset 1 := (G.mem_neighborFinset 1 0).mpr h01.symm
         rw [Fintype.sum_option, Finset.sum_eq_single ⟨0, h0m⟩]
-        · simp [W, sx, sy, lazyWalkSupport, hinj.eq_iff]; norm_num
-        · intro y _ hy; simp [W, sx, sy, lazyWalkSupport, hinj.eq_iff,
+        · simp [W, sx, sy, hinj.eq_iff]; norm_num
+        · intro y _ hy
+          simp [W, sx, sy, hinj.eq_iff,
             show (0 : Fin 3) ≠ y.1 from fun h ↦ hy (Subtype.ext h.symm)]
         · intro h; exact (h (Finset.mem_univ _)).elim
       · rw [lazyWalkWeight_some_eq G (1 / 2) q (G.degree_pos_of_adj h01) ⟨a, ha⟩, hdeg0,
@@ -1290,22 +1306,22 @@ theorem witness_generalizedOllivierRicci_lazy_finThree (q : ℝ) :
         · exact absurd rfl hne0
         · rw [show (∑ y : G.neighborFinset 1, W (some ⟨_, ha⟩) (some y)) = 0 from
             Finset.sum_eq_zero fun y _ ↦ by
-              simp [W, sx, sy, lazyWalkSupport, hinj.eq_iff,
-                ((G.mem_neighborFinset 1 y.1).mp y.2).ne]]
-          simp [W, sx, sy, lazyWalkSupport]; norm_num
+              simp [W, sx, sy, hinj.eq_iff, ((G.mem_neighborFinset 1 y.1).mp y.2).ne]]
+          simp [W, sx, sy]; norm_num
         · have h2m : (2 : Fin 3) ∈ G.neighborFinset 1 := (G.mem_neighborFinset 1 2).mpr (by decide)
           rw [Finset.sum_eq_single ⟨2, h2m⟩]
-          · simp [W, sx, sy, lazyWalkSupport, hinj.eq_iff]; norm_num
-          · intro y _ hy; simp [W, sx, sy, lazyWalkSupport, hinj.eq_iff,
+          · simp [W, sx, sy, hinj.eq_iff]; norm_num
+          · intro y _ hy
+            simp [W, sx, sy, hinj.eq_iff,
               show (2 : Fin 3) ≠ y.1 from fun h ↦ hy (Subtype.ext h.symm)]
           · intro h; exact (h (Finset.mem_univ _)).elim
     have hcol : ∀ o₂, ∑ o₁, W o₁ o₂ = lazyWalkWeight G (1 / 2) q 1 o₂ := fun o₂ ↦ by
       rcases o₂ with _ | ⟨b, hb⟩
       · have h1m : (1 : Fin 3) ∈ G.neighborFinset 0 := (G.mem_neighborFinset 0 1).mpr h01
         rw [Fintype.sum_option, Finset.sum_eq_single ⟨1, h1m⟩]
-        · simp [W, sx, sy, lazyWalkSupport, hinj.eq_iff]; norm_num
-        · intro x _ hx; simp [W, sx, sy, lazyWalkSupport, hinj.eq_iff,
-            show x.1 ≠ 1 from fun h ↦ hx (Subtype.ext h)]
+        · simp [W, sx, sy, hinj.eq_iff]; norm_num
+        · intro x _ hx
+          simp [W, sx, sy, hinj.eq_iff, show x.1 ≠ 1 from fun h ↦ hx (Subtype.ext h)]
         · intro h; exact (h (Finset.mem_univ _)).elim
       · rw [lazyWalkWeight_some_eq G (1 / 2) q (G.degree_pos_of_adj h01.symm) ⟨b, hb⟩, hdeg1,
           Fintype.sum_option]
@@ -1313,15 +1329,14 @@ theorem witness_generalizedOllivierRicci_lazy_finThree (q : ℝ) :
         fin_cases b
         · rw [show (∑ x : G.neighborFinset 0, W (some x) (some ⟨_, hb⟩)) = 0 from
             Finset.sum_eq_zero fun x _ ↦ by
-              simp [W, sx, sy, lazyWalkSupport, hinj.eq_iff,
-                ((G.mem_neighborFinset 0 x.1).mp x.2).ne.symm]]
-          simp [W, sx, sy, lazyWalkSupport]; norm_num
+              simp [W, sx, sy, hinj.eq_iff, ((G.mem_neighborFinset 0 x.1).mp x.2).ne.symm]]
+          simp [W, sx, sy]; norm_num
         · exact absurd rfl hne1
         · have h2m : (2 : Fin 3) ∈ G.neighborFinset 0 := (G.mem_neighborFinset 0 2).mpr (by decide)
           rw [Finset.sum_eq_single ⟨2, h2m⟩]
-          · simp [W, sx, sy, lazyWalkSupport, hinj.eq_iff]; norm_num
-          · intro x _ hx; simp [W, sx, sy, lazyWalkSupport, hinj.eq_iff,
-              show x.1 ≠ 2 from fun h ↦ hx (Subtype.ext h)]
+          · simp [W, sx, sy, hinj.eq_iff]; norm_num
+          · intro x _ hx
+            simp [W, sx, sy, hinj.eq_iff, show x.1 ≠ 2 from fun h ↦ hx (Subtype.ext h)]
           · intro h; exact (h (Finset.mem_univ _)).elim
     have hle := MeasureTheory.wassersteinEDist_finiteProbMeasure_rpow_le_of_isDiscreteCoupling
       (p := 1) one_ne_zero ENNReal.one_ne_top sx sy
@@ -1338,7 +1353,7 @@ theorem witness_generalizedOllivierRicci_lazy_finThree (q : ℝ) :
           · rcases hnn with ⟨rfl, rfl⟩
             have h01ed : EDist.edist (sx none) (sy none) = 1 := by
               rw [SimpleGraph.edist_withGraphMetric]
-              simp [sx, sy, lazyWalkSupport, SimpleGraph.edist_eq_one_iff_adj.mpr h01]
+              simp [sx, sy, SimpleGraph.edist_eq_one_iff_adj.mpr h01]
             simp [W, heq, h01ed]
           · simp [W, heq, hnn]
       simp_rw [hterm]
@@ -1378,13 +1393,10 @@ theorem witness_weightedFormanRicci_finThree_and_finFive :
       weightedFormanRicci (⊤ : SimpleGraph (Fin 3)) (fun _ ↦ 1) (fun _ ↦ 1) 0 1 = 0 := by
     classical
     rw [weightedFormanRicci_unit _ (by decide), SimpleGraph.formanRicciEdge_mk]
-    have hd0 : (⊤ : SimpleGraph (Fin 3)).degree 0 = 2 := by
+    have hdeg : ∀ v : Fin 3, (⊤ : SimpleGraph (Fin 3)).degree v = 2 := fun v ↦ by
       rw [← (⊤ : SimpleGraph (Fin 3)).card_neighborFinset_eq_degree,
-        SimpleGraph.top_neighborFinset_eq_erase]; decide
-    have hd1 : (⊤ : SimpleGraph (Fin 3)).degree 1 = 2 := by
-      rw [← (⊤ : SimpleGraph (Fin 3)).card_neighborFinset_eq_degree,
-        SimpleGraph.top_neighborFinset_eq_erase]; decide
-    rw [hd0, hd1]; norm_num
+        SimpleGraph.top_neighborFinset_eq_erase]; fin_cases v <;> decide
+    rw [hdeg 0, hdeg 1]; norm_num
   have hk3_nonunif : weightedFormanRicci (⊤ : SimpleGraph (Fin 3)) (fun _ ↦ 1)
       (fun e ↦ if e = s(0, 1) then 4 else 1) 0 1 = -2 := by
     rw [weightedFormanRicci_eq_of_pos _ _ (by norm_num) (fun e _ ↦ by split_ifs <;> norm_num)]
@@ -1398,12 +1410,11 @@ theorem witness_weightedFormanRicci_finThree_and_finFive :
       ext e; induction e using Sym2.ind with | _ a b =>
         simp only [Finset.mem_filter, Finset.mem_erase, SimpleGraph.mem_edgeFinset,
           Finset.mem_singleton, Sym2.mem_iff, Sym2.eq_iff]; fin_cases a <;> fin_cases b <;> decide
-    rw [hinc0, hinc1, Finset.sum_singleton, Finset.sum_singleton]
-    have h4 : (if s((0 : Fin 3), 1) = s(0, 1) then (4 : ℝ) else 1) = 4 := by simp
-    have h02 : (if s((0 : Fin 3), 2) = s(0, 1) then (4 : ℝ) else 1) = 1 := by simp [Fin.ext_iff]
-    have h12 : (if s((1 : Fin 3), 2) = s(0, 1) then (4 : ℝ) else 1) = 1 := by simp [Fin.ext_iff]
-    rw [h4, h02, h12, div_one, one_mul, show (4 : ℝ) = 2 ^ 2 by norm_num,
-      Real.sqrt_sq (by norm_num)]; norm_num
+    rw [hinc0, hinc1, Finset.sum_singleton, Finset.sum_singleton,
+      show (if s((0 : Fin 3), 1) = s(0, 1) then (4 : ℝ) else 1) = 4 by simp,
+      show (if s((0 : Fin 3), 2) = s(0, 1) then (4 : ℝ) else 1) = 1 by simp [Fin.ext_iff],
+      show (if s((1 : Fin 3), 2) = s(0, 1) then (4 : ℝ) else 1) = 1 by simp [Fin.ext_iff],
+      div_one, one_mul, show (4 : ℝ) = 2 ^ 2 by norm_num, Real.sqrt_sq (by norm_num)]; norm_num
   classical
   let T : SimpleGraph (Fin 5) := SimpleGraph.fromRel fun a b : Fin 5 ↦
     (a = 0 ∧ b = 1) ∨ (a = 0 ∧ b = 2) ∨ (a = 1 ∧ b = 3) ∨ (a = 1 ∧ b = 4)
@@ -1430,14 +1441,14 @@ def triangleIncidenceB1 : Matrix (Fin 3) (Fin 3) ℝ := Matrix.of fun v e ↦
 theorem triangleIncidenceB1_def : triangleIncidenceB1 = Matrix.of fun v e ↦
     if e = 0 then (if v = 0 then -1 else if v = 1 then 1 else 0)
     else if e = 1 then (if v = 1 then -1 else if v = 2 then 1 else 0)
-    else (if v = 0 then -1 else if v = 2 then 1 else 0) := rfl
+    else (if v = 0 then -1 else if v = 2 then 1 else 0) := by rw [triangleIncidenceB1]
 
 /-- Explicit oriented edge-triangle incidence matrix $B_2$ of the filled $2$-simplex on `Fin 3`. -/
 def triangleIncidenceB2 : Matrix (Fin 3) (Fin 1) ℝ := Matrix.of fun e _ ↦ if e = 2 then -1 else 1
 
 /-- Definitional equation for `triangleIncidenceB2`. -/
 theorem triangleIncidenceB2_def :
-    triangleIncidenceB2 = Matrix.of fun e _ ↦ if e = 2 then -1 else 1 := rfl
+    triangleIncidenceB2 = Matrix.of fun e _ ↦ if e = 2 then -1 else 1 := by rw [triangleIncidenceB2]
 
 /-- Hodge $1$-Laplacian witness on `Fin 3` contrasting the hollow triangle ($T = \mathrm{Empty}$,
 nontrivial harmonic cycle `![1, 1, -1]`) and filled triangle ($T = \mathrm{Fin}\,1$, $L_1 = 3 I_3$
@@ -1448,7 +1459,8 @@ theorem witness_hodge1Laplacian_finThree :
         (hodge1LaplacianCLM triangleIncidenceB1 (0 : Matrix (Fin 3) Empty ℝ)).toLinearMap) ∧
     hodge1Laplacian triangleIncidenceB1 triangleIncidenceB2 =
       (3 : ℝ) • (1 : Matrix (Fin 3) (Fin 3) ℝ) ∧
-    LinearMap.ker (hodge1LaplacianCLM triangleIncidenceB1 triangleIncidenceB2).toLinearMap = ⊥ := by
+    LinearMap.ker
+      (hodge1LaplacianCLM triangleIncidenceB1 triangleIncidenceB2).toLinearMap = ⊥ := by
   have hB1 : triangleIncidenceB1ᵀ * triangleIncidenceB1 = Matrix.of fun i j : Fin 3 ↦
       if i = j then 2 else if (i = 0 ∧ j = 1) ∨ (i = 1 ∧ j = 0) then -1 else 1 := by
     ext i j; simp only [Matrix.mul_apply, Matrix.transpose_apply, Fin.sum_univ_three,

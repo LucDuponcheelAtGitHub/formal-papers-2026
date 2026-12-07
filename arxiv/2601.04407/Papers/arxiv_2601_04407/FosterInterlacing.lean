@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Mustafa Bakr, Robin Wopalenski, "Exact
    Multimode Quantization of Superconducting Circuits via Boundary Admittance and Continued
-   Fractions", arXiv:2601.04407 (v1), https://arxiv.org/abs/2601.04407. Original paper copyright
+   Fractions", arXiv:2601.04407 (v3), https://arxiv.org/abs/2601.04407. Original paper copyright
    (c) 2026 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -29,7 +29,7 @@ import Mathlib.Topology.Order.IntermediateValue
 /-!
 # Foster Interlacing, Residue Extraction, Purcell Interference, and Spin-Boson Scaling
 
-Formalizes `arXiv:2601.04407v1`: Foster positive-realness and residue extraction (Sec. 5.1,
+Formalizes `arXiv:2601.04407v3`: Foster positive-realness and residue extraction (Sec. 5.1,
 `\label{eq:foster_form}`–`\label{eq:foster_params}`), dimensionless Foster boundary conditions,
 strict `(N + 1)`-mode interlacing, and the exact `N = 1` spectrum (Sec. 4.6,
 `\label{eq:foster_general}`–`\label{eq:discriminant}`), effective modal capacitance (Sec. 5.5 &
@@ -40,7 +40,7 @@ perturbative Purcell interference (Sec. 8.3–8.5, `\label{eq:Yin_multimode_loss
 
 ## Formalization Notes
 
-In `arXiv:2601.04407v1` (with concrete witnesses in `Papers.arxiv_2601_04407.Errata`):
+In `arXiv:2601.04407v3` (with concrete witnesses in `Papers.arxiv_2601_04407.Errata`):
 1. `\label{eq:residue_result}`/`\label{eq:foster_params}` write residue `C_k * ω_k / 2` and
    `C_k = 2 |Res| / ω_k`; the exact residue is `C_k * ω_k^2 / 2` (`C_k = 2 * R / ω_k^2`).
 2. `\label{eq:bc_intermediate}`/`\label{eq:bc_dimensionless}` write `+` instead of `-` before the

@@ -1,5 +1,7 @@
 # Physics-Informed Residuals for Adaptive Mesh Refinement in Finite-Difference PDE Solvers
 
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Formalization in Lean 4 (`v4.36.0`, with standard axioms `propext`, `Classical.choice`, and `Quot.sound`) of the mathematical framework, adaptive mesh refinement algorithms, error metrics, and benchmark PDE formulations from Henry Kasumba and Ronald Katende (`arXiv:2606.02475`).
 
 ## Source & Attribution
@@ -7,7 +9,7 @@ Formalization in Lean 4 (`v4.36.0`, with standard axioms `propext`, `Classical.c
 - **Title**: *Physics-Informed Residuals for Adaptive Mesh Refinement in Finite-Difference PDE Solvers*
 - **Author(s)**: Henry Kasumba, Ronald Katende
 - **Copyright**: Copyright © 2026 Henry Kasumba, Ronald Katende (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2606.02475 (`arXiv:2606.02475`); arXiv math.NA (2026-06-05)
+- **Source**: https://arxiv.org/abs/2606.02475 (`arXiv:2606.02475v2`); arXiv math.NA (2026-06-05)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` is an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.

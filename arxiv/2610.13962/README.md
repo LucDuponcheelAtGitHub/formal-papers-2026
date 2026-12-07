@@ -1,5 +1,7 @@
 # Formalization of `arXiv:2610.13962v1`
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of Ayush Agarwal, *A Power-Diagram Upper Bound for Twenty-Six Variable-Radius Disks in a Square* (`arXiv:2610.13962v1`, 24 August 2026), proving under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`) that every packing of $26$ positive-radius closed disks with pairwise disjoint interiors in the unit square $Q = [0, 1]^2$ satisfies
 
 $$L \le S_{26} \le U = \sqrt{\frac{2577}{2500} + \frac{11}{\sqrt{3}}},$$

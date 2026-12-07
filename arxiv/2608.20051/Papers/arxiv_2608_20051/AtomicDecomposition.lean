@@ -20,10 +20,9 @@ import Mathlib.Data.List.Perm.Basic
 # Canonical Atomic Decomposition, Matching Factorization, Minimality, and DM Relation
 
 This module formalizes the canonical atomic decomposition, block-wise matching factorization,
-uniqueness
-characterizations and the `Fin 6` $C_6$ BTF boundary counterexample,
-non-unification of the partition relations, and exact DM coincidence
-conditions in Lean with standard axioms.
+uniqueness, minimal excessive unit characterizations and the `Fin 6` $C_6$ BTF boundary
+counterexample, non-unification of the partition relations, and exact DM coincidence conditions in
+Lean with standard axioms.
 
 ## Main declarations
 
@@ -53,17 +52,16 @@ conditions in Lean with standard axioms.
 ## Source correspondence
 
 Corresponds to `GridModelFinal_rev.tex`:
-- Section 3 (, lines 329--331): atomic decomposition.
-- Section 8 (, lines 1532--1544): matching structure and forbidden
+- Section 3 (`Definition 3.7`, lines 329--331): atomic decomposition.
+- Section 8 (`Corollary 8.2`, lines 1532--1544): matching structure and forbidden
   vs. extendable dot dichotomy.
-- Section 9 (--,
-  , lines 1837--1945): atomic decomposition theorem, uniqueness,
-  minimality, and comparison to the DM decomposition.
+- Section 9 (`Lemma 9.1`--`Proposition 9.4`, `Remark 9.6`, `Remark 9.7`, lines 1837--1945): atomic
+  decomposition theorem, uniqueness, minimality, and comparison to the DM decomposition.
 
 ## Formalization Notes
 
-- Section 9 (, `arXiv:2608.20051` lines 1889--1897): the proof of
-  `($\Rightarrow$)` claims Corollary `\ref{cor:forbidden-dot}` forbids every inter-block edge in an
+- Section 9 (`Proposition 9.4`, `arXiv:2608.20051` lines 1889--1897): the proof of
+  `($\Rightarrow$)` claims `Corollary 5.30` forbids every inter-block edge in an
   arbitrary BTF partition of an atomic brick into `r ≥ 2` excessive sub-bricks. In the $6$-cycle
   `c6Brick` (`Fin 6`, $1$-atomic), `[c6W1, c6W2]` with `c6W1 = {3, 4} × {0}` ($2$-atomic) and
   `c6W2 = {5} × {1, 2}` ($2$-atomic) forms a $2$-block BTF (`IsBTF c6Graph c6Brick [c6W1, c6W2]`)
@@ -134,7 +132,9 @@ theorem AtomicDecomp.eBlocks_ne_nil_iff {G : SimpleGraph V} {T₀ : Brick V}
 theorem AtomicDecomp.mem_toList_iff {G : SimpleGraph V} {T₀ : Brick V}
     (ad : AtomicDecomp G T₀) (B : Brick V) :
     B ∈ ad.toList ↔ B ∈ ad.dBlocks ∨ B ∈ ad.cBlocks ∨ B ∈ ad.eBlocks := by
-  simp only [AtomicDecomp.toList_def, List.mem_append, or_assoc]
+  rw [ad.toList_def]
+  exact show B ∈ ad.dBlocks ++ ad.cBlocks ++ ad.eBlocks ↔ _ by
+    simp only [List.mem_append, or_assoc]
 
 /-- Constructs an `AtomicDecomp G T₀` from any `dec : ExcessiveDecomp G T₀` whose blocks satisfy
 `NoIsolated`. -/
@@ -309,10 +309,10 @@ private lemma atomic_component_specs {G : SimpleGraph V} {B : Brick V} {W : List
     exact ⟨fun hhor X hX ↦ ⟨mk_m X (hatom X hX).1, (hatom X hX).1, hh hhor X hX, (hatom X hX).2.1⟩,
       fun hver X hX ↦ ⟨mk_m X (hatom X hX).1, (hatom X hX).1, hv hver X hX, (hatom X hX).2.1⟩⟩
 
-/-- Theorem  (1) & Remark : every block
+/-- `Theorem 9.2 (1)` & `Remark 9.7`: every block
 of `ad.toList` is $m$-atomic for some `m > 0`, `D`-blocks are horizontal unbalanced, `C`-blocks are
 balanced, `E`-blocks are vertical unbalanced, and component imbalances/characteristics satisfy
-Proposition . -/
+`Proposition 5.45`. -/
 theorem AtomicDecomp.blocks_atomic_and_arithmetic {G : SimpleGraph V} {T₀ : Brick V}
     (ad : AtomicDecomp G T₀) (hno_c : ∀ C ∈ ad.cBlocks, NoIsolated G C) :
     (∀ Dᵢ ∈ ad.dBlocks, (∃ m > 0, IsMAtomic G Dᵢ m) ∧ IsAtomic G Dᵢ ∧
@@ -351,7 +351,7 @@ theorem AtomicDecomp.blocks_atomic_and_arithmetic {G : SimpleGraph V} {T₀ : Br
     exact ⟨(hp.sum_imb_eq_imb_of_isExcessive hsp.2.1).trans hsp.2.2.1,
       fun hdisc ↦ (hp.characteristic_and_imb_of_disconnected hsp.2.1 hdisc).1⟩
 
-/-- Theorem  (2): no intra-region edges join distinct `D`-blocks or
+/-- `Theorem 9.2 (2)`: no intra-region edges join distinct `D`-blocks or
 distinct `E`-blocks (grey cells in the grid model). -/
 theorem AtomicDecomp.no_intra_region_edges {G : SimpleGraph V} {T₀ : Brick V}
     (ad : AtomicDecomp G T₀) :
@@ -371,7 +371,7 @@ theorem AtomicDecomp.no_intra_region_edges {G : SimpleGraph V} {T₀ : Brick V}
     | none => simp [ad.eBlocks_none he] at h₁
     | some E => exact (ad.eBlocks_part E he).disjoint_and_no_cross_adj h₁ h₂ hne
 
-/-- Theorem  (3): every dot joining distinct blocks `B₁ ≠ B₂` in
+/-- `Theorem 9.2 (3)`: every dot joining distinct blocks `B₁ ≠ B₂` in
 `ad.toList` belongs to distinct regions / distinct `C`-blocks and is forbidden (`IsForbiddenDot`).
 -/
 theorem AtomicDecomp.inter_block_isForbiddenDot {G : SimpleGraph V} {T₀ : Brick V}
@@ -449,7 +449,7 @@ private lemma sum_small_componentPartition {G : SimpleGraph V} {B : Brick V} {W 
     exact List.map_congr_left fun X hX ↦
       X.small_of_le ((atomic_component_specs hpart hexc).2 hv X hX).2.2.1.le
 
-/-- Lemma  and Theorem  (4):
+/-- `Lemma 9.1` and `Theorem 9.2 (4)`:
 `maxMatchingSize G T₀` equals the sum of `Brick.small` (and `maxMatchingSize G`) over all atomic
 blocks in `ad.toList`. -/
 theorem AtomicDecomp.maxMatchingSize_eq_sum {G : SimpleGraph V} {T₀ : Brick V}
@@ -490,7 +490,7 @@ theorem AtomicDecomp.maxMatchingSize_eq_sum {G : SimpleGraph V} {T₀ : Brick V}
       simpa using (sum_small_componentPartition (ad.eBlocks_part E hE) hsp.2.1 (Or.inr hsp.1)).1
   rw [hDsum, hEsum, AtomicDecomp.cBlocks_def]
 
-/-- Corollary  (existence per block): every atomic block `B`
+/-- `Corollary 8.2` (existence per block): every atomic block `B`
 admits a maximum grid matching of size `B.small` (hence a perfect matching for `C`-blocks). -/
 theorem AtomicDecomp.exists_block_maxGridMatching {G : SimpleGraph V} {T₀ : Brick V}
     (ad : AtomicDecomp G T₀) (hno_c : ∀ C ∈ ad.cBlocks, NoIsolated G C)
@@ -556,8 +556,8 @@ private lemma forall_eq_of_sum_map_eq_ad {α : Type*} (f g : α → ℕ) :
     exact (List.mem_cons.mp hx).elim (· ▸ by omega)
       (forall_eq_of_sum_map_eq_ad f g htl (by omega) x)
 
-/-- Theorem  (4), Lemma , and
-Corollary : `M` is a maximum grid matching of `T₀` iff `M` uses
+/-- `Theorem 9.2 (4)`, `Lemma 9.1`, and
+`Corollary 8.2`: `M` is a maximum grid matching of `T₀` iff `M` uses
 no inter-block dots and restricts on every atomic block `B ∈ ad.toList` to a maximum grid matching
 of `B`. -/
 theorem AtomicDecomp.isMaxGridMatching_iff [DecidableEq V] {G : SimpleGraph V} {T₀ : Brick V}
@@ -657,7 +657,7 @@ theorem AtomicDecomp.mem_block_not_isForbiddenDot {G : SimpleGraph V} {T₀ : Br
   intro hforb
   exact hforb.2.2.2 M hMmax ((hmem_M cell).mpr ⟨B₀, hB₀, (hpick_spec B₀ hB₀).2 rfl⟩)
 
-/-- Dot dichotomy ( & Remark lines 1918--1920): removing all
+/-- Dot dichotomy (`Corollary 8.2` & `Remark 9.7` lines 1918--1920): removing all
 forbidden dots leaves precisely the union of dots inside the atomic blocks. -/
 theorem AtomicDecomp.hasDot_not_isForbiddenDot_iff {G : SimpleGraph V} {T₀ : Brick V}
     (ad : AtomicDecomp G T₀) (hle : T₀.col.card ≤ T₀.row.card)
@@ -672,7 +672,7 @@ theorem AtomicDecomp.hasDot_not_isForbiddenDot_iff {G : SimpleGraph V} {T₀ : B
   · exact ⟨B₁, hB₁, hr₁, hEq ▸ hc₂⟩
   · exact (hnf (ad.inter_block_isForbiddenDot hle hno_c hB₁ hB₂ hEq hr₁ hc₂ hd)).elim
 
-/-- Theorem  (5) & Corollary : canonical
+/-- `Theorem 9.2 (5)` & `Corollary 9.3`: canonical
 uniqueness of the atomic decomposition up to block permutation within `D`, `C`, and `E` (and
 BTF-compatible permutation of `C`-blocks). -/
 theorem AtomicDecomp.canonical_unique {G : SimpleGraph V} {T₀ : Brick V}
@@ -721,8 +721,9 @@ section AtomicMinimalityAndCounterexample
 
 variable {V : Type*}
 
-/-- Sound  (1): an isolated-free brick `T₀` is atomic iff `T₀` is
-excessive and admits no inter-block-edge-free partition into `≥ 2` excessive sub-bricks. -/
+/-- Sound characterization (1) for `Proposition 9.4`: an isolated-free brick `T₀` is atomic iff
+`T₀` is excessive and admits no inter-block-edge-free partition into `≥ 2` excessive sub-bricks.
+-/
 theorem isAtomic_iff_no_edgeFree_excessive_partition {G : SimpleGraph V} {T₀ : Brick V}
     (hno : NoIsolated G T₀) :
     IsAtomic G T₀ ↔ IsExcessive G T₀ ∧ ¬ ∃ W : List (Brick V),
@@ -769,8 +770,8 @@ theorem isAtomic_iff_no_edgeFree_excessive_partition {G : SimpleGraph V} {T₀ :
     exact hnone ⟨W, (isBTF_of_isComponentBrickPartition hpart).1, hlen,
       fun B hB ↦ (hatom B hB).1.2, hpw.imp fun hd ↦ hd.2⟩
 
-/-- Sound  (2): `T₀` is atomic iff `T₀` is excessive and admits no
-BTF partition into `≥ 2` excessive sub-bricks whose inter-block dots are all forbidden. -/
+/-- Sound characterization (2) for `Proposition 9.4`: `T₀` is atomic iff `T₀` is excessive and
+admits no BTF partition into `≥ 2` excessive sub-bricks whose inter-block dots are all forbidden. -/
 theorem isAtomic_iff_no_forbiddenInterBlock_btf {G : SimpleGraph V} {T₀ : Brick V}
     (hno : NoIsolated G T₀) :
     IsAtomic G T₀ ↔ IsExcessive G T₀ ∧ ¬ ∃ W : List (Brick V),
@@ -806,7 +807,7 @@ theorem isAtomic_iff_no_forbiddenInterBlock_btf {G : SimpleGraph V} {T₀ : Bric
     · exact ((List.pairwise_iff_getElem.mp hpw j i hj hi hgt).1 cell.2 hc cell.1 hr
         ((hasDot_iff G cell).mp hd)).elim
 
-/-- Sound  (3): on any vertically oriented brick `T₀` with
+/-- Sound characterization (3) for `Proposition 9.4`: on any vertically oriented brick `T₀` with
 `NoIsolated G T₀`, `T₀` is atomic iff `atomicDecompWith 𝒜 hle hno` (or `atomicDecomp hle hno`)
 consists of the single block `[T₀]`. -/
 theorem isAtomic_iff_atomicDecompWith_eq_singleton {G : SimpleGraph V} {T₀ : Brick V}
@@ -881,7 +882,7 @@ def c6W1 : Brick (Fin 6) := ⟨{3, 4}, {0}, by decide, by decide, by decide⟩
 /-- Second $1 \times 2$ atomic block `{5} × {1, 2}` inside `c6Brick`. -/
 def c6W2 : Brick (Fin 6) := ⟨{5}, {1, 2}, by decide, by decide, by decide⟩
 
-/-- Counterexample to literal BTF minimality: `c6Brick` ($C_6$ on
+/-- Counterexample to literal BTF minimality (`Proposition 9.4`): `c6Brick` ($C_6$ on
 `Fin 6`) is ambient, balanced, isolated-free, connected, non-complete-bipartite, and $1$-atomic, yet
 `[c6W1, c6W2]` is a $2$-block BTF into $2$-atomic sub-bricks with non-forbidden dot `(3, 1)`. -/
 theorem c6Brick_propAtomicMinimal_counterexample :
@@ -1000,7 +1001,7 @@ section EquivalenceRelationsAndDMComparison
 
 variable {V : Type*}
 
-/-- Remark : `ad.dBlocks` and `ad.eBlocks` partition `D.verts` and
+/-- `Remark 9.6`: `ad.dBlocks` and `ad.eBlocks` partition `D.verts` and
 `E.verts` by undirected graph reachability in `G₀[D]` and `G₀[E]`, whereas `ad.cBlocks` partitions
 `C₀` by strong connectivity in the embedded digraph `embeddedDigraph G C₀ M_C`. -/
 theorem AtomicDecomp.partition_principles {G : SimpleGraph V} {T₀ : Brick V}
@@ -1064,7 +1065,7 @@ private lemma length_le_sum_col_card {V : Type*} :
     simp only [List.length_cons, List.map_cons, List.sum_cons]
     omega
 
-/-- Separation witness for  on `p4Brick`: the ambient graph
+/-- Separation witness for `Remark 9.6` on `p4Brick`: the ambient graph
 `p4Graph` (equal to the core `C₀`) is connected (one connected component), whereas
 `(atomicDecomp hle hno).cBlocks` has `2` distinct SCC blocks (`dBlocks = []`, `eBlocks = []`). -/
 theorem p4Brick_no_single_equiv :
@@ -1113,7 +1114,7 @@ theorem p4Brick_no_single_equiv :
   change ad.cBlocks.length = 2
   omega
 
-/-- Exact DM-coincidence characterization (Remark lines 1922--1932): each nonempty region of
+/-- Exact DM-coincidence characterization (`Remark 9.7`, lines 1922--1932): each nonempty region of
 `ad.exc` consists of a single atomic block iff `ad.dBlocks.length ≤ 1 ∧ ad.cBlocks.length ≤ 1 ∧
 ad.eBlocks.length ≤ 1` (reducing to `1 ∧ 1 ∧ 1` when all three regions are present). -/
 theorem AtomicDecomp.coincides_with_dm_regions_iff {G : SimpleGraph V} {T₀ : Brick V}
@@ -1164,9 +1165,10 @@ theorem AtomicDecomp.coincides_with_dm_regions_iff {G : SimpleGraph V} {T₀ : B
     have hpos := List.length_pos_of_ne_nil (ad.eBlocks_part E he).ne_nil
     exact single_comp_eq (ad.eBlocks_part E he) (by omega)
 
-/-- DM coincidence witness without `D` or `E` (Remark lines 1928--1931): on `k33MinusEdgeBrick`,
-atomic and DM decompositions coincide (`dBlocks = []`, `cBlocks = [k33MinusEdgeBrick]`,
-`eBlocks = []`) even though `dBlocks.length = 0 ≠ 1` and `eBlocks.length = 0 ≠ 1`. -/
+/-- DM coincidence witness without `D` or `E` (`Remark 9.7`, lines 1928--1931): on
+`k33MinusEdgeBrick`, atomic and DM decompositions coincide (`dBlocks = []`,
+`cBlocks = [k33MinusEdgeBrick]`, `eBlocks = []`) even though `dBlocks.length = 0 ≠ 1` and
+`eBlocks.length = 0 ≠ 1`. -/
 theorem k33MinusEdge_coincides_without_DE :
     ∃ (hle : k33MinusEdgeBrick.col.card ≤ k33MinusEdgeBrick.row.card)
       (hno : NoIsolated k33MinusEdgeGraph k33MinusEdgeBrick),

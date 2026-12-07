@@ -3,7 +3,7 @@ version: "v0.4"
 
 project:
   name: "Papers/arxiv-2601.05025"
-  description: "Complete Lean 4 formalization of \"Spectral Properties of $ C_{0}$-Semigroups of Positive Operators on C$^*$-Algebras\" (arXiv:2601.05025v1) by Ulrich Groh, covering positive operators on C*-algebras (Lemma 2.1, Theorem 2.2, Corollary 2.3), improper Laplace resolvent representations (Theorem 3.1, Corollary 3.2), spectral bound and peripheral pole theorems for positive C0-semigroups and groups on C*-algebras, W*-preduals, and C*-duals (Theorem 3.3, Corollaries 3.4-3.5, Proposition 3.6), and sharpness counterexamples on C0(X, C) (Remarks 3.7(i)-(iii))."
+  description: "Complete Lean 4 formalization of \"Spectral Properties of $ C_{0}$-Semigroups of Positive Operators on C$^*$-Algebras\" (arXiv:2601.05025v2) by Ulrich Groh, covering positive operators on C*-algebras (Lemma 2.1, Theorem 2.2, Corollary 2.3), improper Laplace resolvent representations (Theorem 3.1, Corollary 3.2), spectral bound and peripheral pole theorems for positive C0-semigroups and groups on C*-algebras, W*-preduals, and C*-duals (Theorem 3.3, Corollaries 3.4-3.5, Proposition 3.6), and sharpness counterexamples on C0(X, C) (Remarks 3.7(i)-(iii))."
   authors:
     - "Google DeepMind"
   license: "Apache-2.0"
@@ -12,16 +12,17 @@ sources:
   - title: "Spectral Properties of $ C_{0}$-Semigroups of Positive Operators on C$^*$-Algebras"
     authors:
       - "Ulrich Groh"
-    id: "arxiv:2601.05025v1"
+    id: "arxiv:2601.05025v2"
     type: "article"
     relationship: "formalizes"
     license: "CC-BY-4.0"
     license_url: "https://creativecommons.org/licenses/by/4.0/"
     author_endorsement: "not-contacted"
     year: 2026
-    url: "https://arxiv.org/abs/2601.05025v1"
+    url: "https://arxiv.org/abs/2601.05025v2"
     source_category: "arxiv"
-    arxiv: "2601.05025v1"
+    arxiv: "2601.05025"
+    arxiv_version: "v2"
     submitted_date: "2026-01-09"
 
 classification:
@@ -45,9 +46,9 @@ automation:
 status:
   scope: "Complete formalization of all definitions, lemmas, propositions, theorems, corollaries, and remarks in Sections 1-3 of arXiv:2601.05025v1."
   axioms:
-    - "propext"
-    - "Classical.choice"
-    - "Quot.sound"
+    - propext
+    - Classical.choice
+    - Quot.sound
   sorry_count: 0
   sorry_in_definitions: 0
 

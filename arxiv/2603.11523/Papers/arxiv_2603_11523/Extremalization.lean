@@ -2,8 +2,8 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Mingen Pan, "Strict Optimality of Frequency
-   and Distribution Estimation Under Local Differential Privacy", arXiv:2603.11523 (v1),
-   https://arxiv.org/abs/2603.11523v1. Original paper copyright (c) 2026 the author(s), licensed
+   and Distribution Estimation Under Local Differential Privacy", arXiv:2603.11523 (v2),
+   https://arxiv.org/abs/2603.11523v2. Original paper copyright (c) 2026 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
    statements and proofs translated and formalized in Lean 4; no endorsement by the original
@@ -20,11 +20,11 @@ import Mathlib.Tactic.Positivity
 import Mathlib.Tactic.Ring
 
 /-!
-# Constructive Extremalization of LDP Mechanisms (`arXiv:2603.11523v1`)
+# Constructive Extremalization of LDP Mechanisms (`arXiv:2603.11523v2`)
 
 This module formalizes the extremalization theorem in Section 2.4 (`usenix.tex:269-278`) of Mingen
 Pan, *"Strict Optimality of Frequency and Distribution Estimation Under Local Differential Privacy"*
-(`arXiv:2603.11523v1`):
+(`arXiv:2603.11523v2`):
 
 ## Main declarations
 - `extremalAlphabetEquiv`, `extremalizeProj`, `extremalizeBaseProb`, `extremalizeSupportMat`,
@@ -36,7 +36,7 @@ Pan, *"Strict Optimality of Frequency and Distribution Estimation Under Local Di
   expectations, pointwise $L_1$/$L_2$ losses, and worst-case $\mathcal{L}_1$/$\mathcal{L}_2$ losses.
 
 ## Source correspondence
-- `usenix.tex` lines 269–278 (`arXiv:2603.11523v1`).
+- `usenix.tex` lines 269–278 (`arXiv:2603.11523v2`).
 
 ## Formalization Notes
 None.

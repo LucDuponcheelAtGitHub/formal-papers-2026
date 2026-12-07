@@ -1,10 +1,12 @@
 # Beyond Murray's Law: Non-Universal Branching Exponents from Vessel-Wall Metabolic Costs
 
-Lean 4 formalization of Riccardo Marchesi, *Beyond Murray's Law: Non-Universal Branching Exponents from Vessel-Wall Metabolic Costs* (`arXiv:2603.13687v1`).
+> This formalization is of v3 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
+Lean 4 formalization of Riccardo Marchesi, *Beyond Murray's Law: Non-Universal Branching Exponents from Vessel-Wall Metabolic Costs* (`arXiv:2603.13687v3`).
 
 ## Overview
 
-This formalization verifies all definitions, lemmas, propositions, theorems, corollaries, and quantitative parameter checks of `arXiv:2603.13687v1` under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`):
+This formalization verifies all definitions, lemmas, propositions, theorems, corollaries, and quantitative parameter checks of `arXiv:2603.13687v3` under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`):
 
 - **`Papers/arxiv_2603_13687/Basic.lean`**: Three-term per-unit-length metabolic cost functionals (`wallThickness`, `physicalCostPhi`, `costPhi`, `compactCostPhi`), radial derivatives, strict convexity on $(0, \infty)$, existence and uniqueness of the optimal vessel radius $r^*(Q)$ (Theorem `thm:unique`), and monotonicity, continuity, implicit derivative $dr^*/dQ > 0$, and asymptotic limits in flow $Q$.
 - **`Papers/arxiv_2603_13687/Scaling.lean`**: Cauchy's functional equation on $(0, \infty)$ and equivalence between Murray's branching law and power-law radius scaling (Lemma `lem:cauchy`), single-term homogeneous classification $\alpha = (4 + \gamma)/2$ (Theorem `thm:single`, Table 1), uniqueness of Murray's cubic law within the three-term family (Corollary `cor:murray_uniqueness`), sharp incommensurability for general three-term costs with power-law transport scaling together with a counterexample to the unrefined statement (Corollary `cor:three_term_general`), and analytical identification of Bennett's EPIC pricing exponent $m = 1 + p$ (Proposition `prop:bennett`).
@@ -15,21 +17,21 @@ This formalization verifies all definitions, lemmas, propositions, theorems, cor
 
 ## Formalization Notes
 
-During the formalization of `arXiv:2603.13687v1`, four statements in `main.tex` were identified as Case-1 repairs requiring sharper hypotheses or qualifications; each has compiling counterexamples/disproofs and valid positive theorems verified in Lean 4:
+During the formalization of `arXiv:2603.13687v3`, four statements in `main.tex` were identified as Case-1 repairs requiring sharper hypotheses or qualifications; each has compiling counterexamples/disproofs and valid positive theorems verified in Lean 4:
 
-1. **General three-term incommensurability (Section 3, Corollary `cor:three_term_general`, `main.tex:543-566`, `arXiv:2603.13687v1`)**:
+1. **General three-term incommensurability (Section 3, Corollary `cor:three_term_general`, `main.tex:543-566`, `arXiv:2603.13687v3`)**:
    - *Source statement*: For $\Phi(r, Q) = A(Q) r^{-n} + B r^m + C r^k$ with $A(Q)$ strictly positive and strictly increasing in $Q$, $B, C > 0$, and $m \neq k$, no universal branching exponent $\alpha$ exists.
    - *Counterexample and sharp repair*: Without restricting $A(Q)$ to a power law (or similar form), $A(Q)$ can be inverse-engineered from a prescribed power-law minimizer $r^*(Q) = Q^{1/\alpha}$. Taking $n = 4$, $m = 2$, $k = 1$, $B = C = 1$, and $A(Q) = \frac{1}{2} Q^2 + \frac{1}{4} Q^{5/3}$ yields a strictly positive, strictly increasing coefficient $A(Q)$ on $(0, \infty)$ whose global minimizer $r^*(Q) = Q^{1/3}$ satisfies Murray's law with $\alpha = 3$, verified in `Papers.arxiv_2603_13687.cor_three_term_general_counterexample`. Under power-law transport scaling $A(Q) = a Q^q$ ($m, k > 0$, $m \neq k$), the non-existence of any universal exponent $\alpha > 0$ holds unconditionally, verified in `Papers.arxiv_2603_13687.general_three_term_incommensurability`.
 
-2. **Preservation of strict exponent bounds under Womersley pulsatile modifiers (Section 2, `sec:setup`, `main.tex:222-255`, `arXiv:2603.13687v1`)**:
+2. **Preservation of strict exponent bounds under Womersley pulsatile modifiers (Section 2, `sec:setup`, `main.tex:222-255`, `arXiv:2603.13687v3`)**:
    - *Source statement*: Assuming $\tilde{F}(\mathrm{Wo}) = 4 F(\mathrm{Wo}) - \mathrm{Wo}\,F'(\mathrm{Wo}) > 0$ (equivalently $\mathrm{Wo}\,F'(\mathrm{Wo})/F(\mathrm{Wo}) < 4$), the strict bounds $(5 + p)/2 < \alpha^*(Q) < 3$ are stated to remain preserved under arbitrary smooth $F(\mathrm{Wo}(r))$.
    - *Counterexample and sharp repair*: Rapid scale variation of $\tilde{F}(r)$ can change the effective scaling exponent of the viscous term and violate the lower bound $(5 + p)/2 < \alpha_{\mathrm{Wo}}(Q)$. For $F(r) = r^3$ on $(0, \infty)$, $\tilde{F}(r) = r^3 > 0$, $r F'(r)/F(r) = 3 < 4$, and $r \mapsto \tilde{F}(r) r^{-5} = r^{-2}$ is strictly decreasing, yet at $a = 1$, $B = 1/2$, $C = 2/3$, $p = 1/2$, and $Q = 2\sqrt{2}$ the unique global minimizer map $r_{\mathrm{Wo}}$ satisfies $\alpha_{\mathrm{Wo}}(Q) < 2 < 11/4 = (5 + p)/2$, verified in `Papers.arxiv_2603_13687.womersley_bounds_counterexample`. Strict monotonicity of $r_{\mathrm{Wo}}$ holds whenever $r \mapsto \tilde{F}(r) r^{-5}$ is strictly decreasing (`Papers.arxiv_2603_13687.womersley_strictMonoOn`), and the sharp ratio condition on $\kappa = \tilde{F}(r_{\mathrm{Wo}}(Q/2)) / \tilde{F}(r_{\mathrm{Wo}}(Q))$ preserving $(5 + p)/2 < \alpha_{\mathrm{Wo}}(Q) < 3$ is proved in `Papers.arxiv_2603_13687.womersley_perturbed_bounds` (with non-vacuity witness `Papers.arxiv_2603_13687.womersley_perturbed_bounds_nonvacuous`).
 
-3. **Murray topological degeneracy at $p = 1$ under the geometric-series tube cost (Section 5, Theorem `thm:Nstar`, `main.tex:793-794, 830-834`, `arXiv:2603.13687v1`)**:
+3. **Murray topological degeneracy at $p = 1$ under the geometric-series tube cost (Section 5, Theorem `thm:Nstar`, `main.tex:793-794, 830-834`, `arXiv:2603.13687v3`)**:
    - *Source statement*: Theorem `thm:Nstar` states that at $p = 1$, Murray's cost yields identical total network costs for every branching number $N$.
    - *Counterexample and clarification*: At $p = 1$, the junction-cost exponent $\alpha_2(1) = 0$ vanishes so the junction term $K_2 N^{\alpha_2(1)} = K_2$ is $N$-independent (`Papers.arxiv_2603_13687.murray_topological_degeneracy`). However, under the infinite-series tube-cost formula $\mathcal{C}_{\mathrm{tot}}(N) = K_1 (1 - N^{-\alpha_1(p)})^{-1} + K_2 N^{\alpha_2(p)}$ (`main.tex:806, 900`), $\alpha_1(1) = 1/3 > 0$, so `networkTopoCost K1 K2 1` is strictly decreasing on $(1, \infty)$ whenever $K_1 > 0$ (`Papers.arxiv_2603_13687.networkTopoCost_murray_limit_strictAnti`), with explicit counterexample `Papers.arxiv_2603_13687.networkTopoCost_murray_limit_counterexample` (`networkTopoCost 1 1 1 3 < networkTopoCost 1 1 1 2`). Full $N$-independence at $p = 1$ pertains to the finite-depth Murray volume-sum formulation rather than the $\alpha_1(1) = 1/3$ geometric-series proxy.
 
-4. **Physiological regime vs. binary-selection threshold (Section 5, Proposition `prop:keff`, `main.tex:893-895`, `arXiv:2603.13687v1`)**:
+4. **Physiological regime vs. binary-selection threshold (Section 5, Proposition `prop:keff`, `main.tex:893-895`, `arXiv:2603.13687v3`)**:
    - *Source statement*: The second sentence of Proposition `prop:keff` states that in physiological transport networks, the junction-to-tube structural cost ratio $K_2 / K_1$ strongly exceeds the critical threshold $\tau(p)$, selecting $N = 2$ as the static optimum.
    - *Refutation and clarification*: As shown in the proof of Proposition `prop:keff` (`main.tex:934-946`) and Corollary `cor:static_insufficiency` (`main.tex:949-960`), the empirical porcine coronary parameters give $K_2 / K_1 \approx 0.19 < 1 < 100 < \tau(0.77) \approx 103$. The valid equivalence $(N = 2\text{ uniquely minimizes }\mathcal{C}_{\mathrm{tot}}\text{ over }N \ge 3) \iff \tau(p) < K_2/K_1$ is proved in `Papers.arxiv_2603_13687.binary_branching_unique_iff`, while `Papers.arxiv_2603_13687.coronary_static_insufficiency` proves `ratio < 1 ∧ 100 < binarySelectionThreshold 0.77 ∧ ¬ (binarySelectionThreshold 0.77 < ratio)` and the existence of an integer $N \ge 3$ with lower static cost than $N = 2$.
 
@@ -38,7 +40,7 @@ During the formalization of `arXiv:2603.13687v1`, four statements in `main.tex` 
 - **Title**: *Beyond Murray's Law: Non-Universal Branching Exponents from Vessel-Wall Metabolic Costs*
 - **Author(s)**: Riccardo Marchesi
 - **Copyright**: Copyright © 2026 Riccardo Marchesi (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2603.13687 (`arXiv:2603.13687v1`); arXiv physics.bio-ph (2026)
+- **Source**: https://arxiv.org/abs/2603.13687 (`arXiv:2603.13687v3`); arXiv physics.bio-ph (2026)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` (`## Formalization Notes`) files are an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.

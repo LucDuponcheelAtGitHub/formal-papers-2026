@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Sai Shruthi Srinivasan, Siva Nadarajah, "A
    Kinetic Energy Preserving and Entropy Conserving Two-Point Flux for Multi-species
-   Compressible Flow", arXiv:2609.13503 (v1), https://arxiv.org/abs/2609.13503v1. Original paper
+   Compressible Flow", arXiv:2609.13503 (v2), https://arxiv.org/abs/2609.13503v2. Original paper
    copyright (c) 2026 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -17,7 +17,7 @@ public import Papers.arxiv_2609_13503.EcKepFlux
 # Thermally Perfect Gas Multi-Species EC/KEP Two-Point Flux
 
 This module formalizes Subsection 2.1 (`flux-derivation.tex:60-82`, Eq. 19) of Srinivasan and
-Nadarajah (`arXiv:2609.13503v1`) on the thermally perfect gas (TPG) extension
+Nadarajah (`arXiv:2609.13503v2`) on the thermally perfect gas (TPG) extension
 `\mathbf{f}^{\text{MS}_{\text{EC/KEP}}, \text{TPG}}`, including the polynomial temperature
 averaging operators `f_1(T), \dots, f_5(T)`, TPG thermodynamics and entropy variables, exact
 reduction to the CPG derivation via effective species parameters, and counterexample/repair

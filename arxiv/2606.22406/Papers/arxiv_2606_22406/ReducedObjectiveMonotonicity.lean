@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Lan V. Truong, "Asymptotic Signal Subspace
-   Recovery in Softmax Attention Models", arXiv:2606.22406 (v1),
+   Recovery in Softmax Attention Models", arXiv:2606.22406 (v2),
    https://arxiv.org/abs/2606.22406. Original paper copyright (c) 2026 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -24,7 +24,7 @@ expected informative attention mass `𝔼[α(ρ, g)]`, cross-term remainder deca
 `min 1 (R / N)`, the deterministic asymptotic slope `asymptoticReducedSlope`, and the four repaired
 regimes of Lemma 4 for `reducedObjective1D` from Section 4.1 and
 Section 7.4 of Lan V. Truong, *Asymptotic Signal Subspace Recovery in Softmax Attention Models*
-(`arXiv:2606.22406v1`).
+(`arXiv:2606.22406v2`).
 
 ## Main declarations
 
@@ -54,7 +54,7 @@ Section 7.4 of Lan V. Truong, *Asymptotic Signal Subspace Recovery in Softmax At
 ## Source correspondence
 
 * `AttentionLearningv6.tex`:
-  - Section 4.1 & Section 7.4 (, repaired):
+  - Section 4.1 & Section 7.4 (Lemma 4, `AttentionLearningv6.tex:238-240`, repaired):
     `eventually_deriv_reducedObjective1D_pos_of_mul_lt_one`,
     `eventually_deriv_reducedObjective1D_pos_nonneg`,
     `eventually_deriv_reducedObjective1D_pos_proportional`,
@@ -62,7 +62,7 @@ Section 7.4 of Lan V. Truong, *Asymptotic Signal Subspace Recovery in Softmax At
 
 ## Formalization Notes
 
-Lemma 4 of `arXiv:2606.22406v1` claims `Ψ_d'(ρ) > 0` on all of `[-1, 1]`
+Lemma 4 of `arXiv:2606.22406v2` claims `Ψ_d'(ρ) > 0` on all of `[-1, 1]`
 under `R → ∞, L - R → ∞, β = O(1), θ_d = O(1)` without restricting `β θ` or `R / (L - R)`.
 Because of the omitted signal–noise cross-term (whose derivative contributes
 `2 β θ 𝔼[α] + 2 β² θ² ρ 𝔼[α (1 - α)]`), `Ψ_d'(-1) < 0` can occur when `β θ > 1 + c exp(-β θ)`
@@ -1211,7 +1211,7 @@ private lemma eventually_deriv_reducedObjective1D_pos_of_lower (d : ℕ) {β θ 
         mul_le_mul_of_nonneg_left (mul_le_mul_of_nonneg_left hα_ge hδ.le) (by positivity)
     _ ≤ _ := mul_le_mul_of_nonneg_left hint_ge (by positivity)
 
-/-- **Repaired Lemma 4 (, subcritical temperature `β θ < 1`)**: for fixed `d`,
+/-- **Repaired Lemma 4 (subcritical temperature `β θ < 1`)**: for fixed `d`,
 `0 < β`, `0 < θ` with `β * θ < 1`, as `R_n → ∞` and `N_n → ∞`, eventually `dΨ_d/dρ > 0`
 uniformly across all `ρ ∈ [-1, 1]`. -/
 theorem eventually_deriv_reducedObjective1D_pos_of_mul_lt_one (d : ℕ) {β θ : ℝ}
@@ -1231,7 +1231,7 @@ theorem eventually_deriv_reducedObjective1D_pos_of_mul_lt_one (d : ℕ) {β θ :
     nlinarith [hρ.1, mul_pos hβ hθ, h1a1]
   nlinarith [sq_nonneg θ, mul_nonneg ha0 h1a0]
 
-/-- **Repaired Lemma 4 (, nonnegative alignment `ρ ∈ [0, 1]`)**: for fixed `d`
+/-- **Repaired Lemma 4 (nonnegative alignment `ρ ∈ [0, 1]`)**: for fixed `d`
 and arbitrary `0 < β`, `0 < θ`, as `R_n → ∞` and `N_n → ∞`, eventually `dΨ_d/dρ > 0` uniformly
 across all `ρ ∈ [0, 1]`. -/
 theorem eventually_deriv_reducedObjective1D_pos_nonneg (d : ℕ) {β θ : ℝ}
@@ -1431,7 +1431,7 @@ private lemma eventually_deriv_reducedObjective1D_pos_of_ratio_ge (d : ℕ) {β 
       dsimp [A_lo])
   exact (mul_le_of_le_one_right (by positivity) (min_le_left _ _)).trans hmain_ge
 
-/-- **Repaired Lemma 4 (, proportional signal-to-noise regime)**: for fixed `d`,
+/-- **Repaired Lemma 4 (proportional signal-to-noise regime)**: for fixed `d`,
 `0 < β`, `0 < θ`, `0 < c` with `R_n → ∞`, `N_n → ∞`, `R_n / N_n → c`, and
 `β * θ < 1 + c * exp(-β * θ)`, eventually `dΨ_d/dρ > 0` uniformly across all `ρ ∈ [-1, 1]`. -/
 theorem eventually_deriv_reducedObjective1D_pos_proportional (d : ℕ) {β θ c : ℝ}
@@ -1460,7 +1460,7 @@ theorem eventually_deriv_reducedObjective1D_pos_proportional (d : ℕ) {β θ c 
     (hratio.eventually (Ioi_mem_nhds (by dsimp [c']; linarith))).mono fun _ hn ↦ le_of_lt hn
   exact eventually_deriv_reducedObjective1D_pos_of_ratio_ge d hβ hθ hc' hbt' hv hR hN hc_ev
 
-/-- **Repaired Lemma 4 (, super-proportional signal regime `R / N → ∞`)**: for
+/-- **Repaired Lemma 4 (super-proportional signal regime `R / N → ∞`)**: for
 fixed `d` and arbitrary `0 < β`, `0 < θ` (with no `β θ < 1` restriction), if `R_n → ∞`, `N_n → ∞`,
 and `R_n / N_n → ∞`, then eventually `dΨ_d/dρ > 0` uniformly across all `ρ ∈ [-1, 1]`. -/
 theorem eventually_deriv_reducedObjective1D_pos_of_ratio_atTop (d : ℕ) {β θ : ℝ}

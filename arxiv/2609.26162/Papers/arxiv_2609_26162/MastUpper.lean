@@ -505,7 +505,8 @@ theorem mastCost_expectation_le_of_tail {A₀ B₀ s C_tail y₀ B_mom : ℝ}
   refine ⟨M, by dsimp [M]; positivity, γ, hγ_pos, ?_⟩
   intro n hn1 p hpIoo hp_lb pEdge hdeg S _ μX _ μW _ hW_pos r hr_meas hr_pos hr_symm
     hc_int hc_mom y_n hy_n htail
-  have hp : ∀ e, pEdge e ∈ Icc (0 : ℝ) 1 := fun e ↦ Ioo_subset_Icc_self (hdeg.2.2.2.2.1 e)
+  have hp : ∀ e, pEdge e ∈ Icc (0 : ℝ) 1 :=
+    fun e ↦ Ioo_subset_Icc_self ((boundedAvgEdgeProb_iff.mp hdeg).2.2.2.2.1 e)
   have := isProbabilityMeasure_graphMeasure μX μW hp; let P := graphMeasure μX μW pEdge
   have hy_pos : 0 < y_n := hy₀.trans_le hy_n; have hae_w := ae_nonneg_edgeWeight μX hW_pos hp
   rcases eq_or_lt_of_le hn1 with rfl | hn2

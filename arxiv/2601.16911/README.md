@@ -1,5 +1,7 @@
 # Cell-Vertex WENO Schemes with Shock-Capturing Quadrature (`arXiv:2601.16911v1`)
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 ## Formalization Notes
 
 All items below refer to the compiled source `cell_vertex_weno_arxiv.tex` of Joshua Vedral and Dmitri Kuzmin, *Cell-vertex WENO schemes with shock-capturing quadrature for high-order finite element discretizations of hyperbolic problems* (`arXiv:2601.16911v1`).

@@ -27,8 +27,8 @@ import TauCeti.Analysis.Normed.Algebra.MatrixExponential
 # Geometric Lower Bound for Purely Dissipative Simulation (Theorems 2 & 3)
 
 Formalizes the Bloch-sphere geometric lower bound for uniform-in-time purely dissipative simulation
-of qubit Hamiltonian dynamics: **Theorem 3** (`\label{thm:uniform_qubit_lb}`, `main.tex:342-560`)
-and **Theorem 2** (`\label{the2}`, `main.tex:144-159`) of `arXiv:2604.18533`.
+of qubit Hamiltonian dynamics: **Theorem 3** (`thm:uniform_qubit_lb`, `main.tex:342-560`)
+and **Theorem 2** (`the2`, `main.tex:144-159`) of `arXiv:2604.18533`.
 
 All results are proved unconditionally under standard Lean axioms.
 
@@ -1328,7 +1328,7 @@ theorem pos_time_of_uniform_qubit {α : Type*} (s_idx : Finset α)
     · exact h
   exact ⟨ht_pos, hT_pos⟩
 
-/-- **Theorem 3** (`\label{thm:uniform_qubit_lb}`, `main.tex:342-560`):
+/-- **Theorem 3** (`thm:uniform_qubit_lb`, `main.tex:342-560`):
 uniform-in-time lower bound for the hard qubit family `H = (ν / 2) σ_z` with `Θ = |ν| t`.
 If a purely dissipative Lindbladian with `m` jump operators of operator norm at most `C`
 uniformly approximates `e^{s ℒ_H}` on `[0, t]` within diamond distance `ε` where
@@ -1413,7 +1413,7 @@ theorem theorem_uniform_qubit_lb {m : ℕ} (F : Fin m → Matrix (Fin 2) (Fin 2)
     rwa [heq]
   exact ⟨hm_pos, hC_pos, hT_pos, hbound1, hbound2⟩
 
-/-- **Theorem 2** (`\label{the2}`, `main.tex:144-159`):
+/-- **Theorem 2** (`the2`, `main.tex:144-159`):
 there exist families of qubit Hamiltonians `H(h) ∈ ℂ^{2 × 2}` (with `‖H(h)‖_∞ = |h|`) and a
 universal constant `c = 1 / 96 > 0` such that any purely dissipative Lindbladian `∑_{j=1}^m 𝒟_{F_j}`
 with `‖F_j‖_∞ ≤ C` that uniformly simulates `e^{s ℒ_{H(h)}}` on `[0, t]` within diamond error

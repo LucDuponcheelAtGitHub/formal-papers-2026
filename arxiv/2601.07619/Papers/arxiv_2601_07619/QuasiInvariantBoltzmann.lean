@@ -63,21 +63,21 @@ Sasha Glendinning, and Andrew Nugent,
 ## Source correspondence
 
 - `Manuscript.tex`:
-  - Binary interactions (,
-    , L139–144, L764–769):
+  - Binary interactions (Eq. (4),
+    Eq. (35), L139–144, L764–769):
     `Papers.arxiv_2601_07619.boltzmannPostOpinion`.
-  - General Boltzmann weak form and cutoff indicator (,
-    , L146–157, L773–780):
+  - General Boltzmann weak form and cutoff indicator (Eq. (6),
+    Eq. (37), L146–157, L773–780):
     `Papers.arxiv_2601_07619.boltzmannTransitionIndicator`,
     `Papers.arxiv_2601_07619.boltzmannWeakPairWithCut`,
     `Papers.arxiv_2601_07619.boltzmannWeakOp`,
     `Papers.arxiv_2601_07619.boltzmannWeakPairWithCut_eq_boltzmannWeakOp`.
   - Interaction drift and mean-field Fokker–Planck weak/strong form
-    (, , L158–164, L226–227):
+    (Eq. (8), Eq. (13), L158–164, L226–227):
     `Papers.arxiv_2601_07619.interactionDrift`,
     `Papers.arxiv_2601_07619.fokkerPlanckWeakOp`,
     `Papers.arxiv_2601_07619.fokkerPlanckWeakOp_eq_interactionDrift`.
-  - Appendix B quasi-invariant limit (, L782–813):
+  - Appendix B quasi-invariant limit (Appendix B, L782–813):
     `Papers.arxiv_2601_07619.quasiInvariant_boltzmann_tendsto_fokkerPlanck`,
     `Papers.arxiv_2601_07619.quasiInvariant_boltzmann_tendsto_fokkerPlanck_of_hasCompactSupport`,
     `Papers.arxiv_2601_07619.weak_fokkerPlanck_eq_strong_of_smooth`,
@@ -100,7 +100,7 @@ Sasha Glendinning, and Andrew Nugent,
      explicit in our formal statements, alongside measurability of the noise $\eta$.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2601_07619
 
@@ -116,7 +116,7 @@ def boltzmannPostOpinion (α : ℝ) (φ D : ℝ → ℝ) (x x_star θ : ℝ) : �
 
 theorem boltzmannPostOpinion_def (α : ℝ) (φ D : ℝ → ℝ) (x x_star θ : ℝ) :
     boltzmannPostOpinion α φ D x x_star θ = x + α * φ (x_star - x) * (x_star - x) + θ * D x :=
-  rfl
+  by rfl
 
 @[simp, grind =]
 theorem boltzmannPostOpinion_zero (φ D : ℝ → ℝ) (x x_star : ℝ) :
@@ -140,7 +140,7 @@ noncomputable def boltzmannTransitionIndicator (a b y z : ℝ) : ℝ :=
 
 theorem boltzmannTransitionIndicator_def (a b y z : ℝ) :
     boltzmannTransitionIndicator a b y z = if y ∈ Set.Icc a b ∧ z ∈ Set.Icc a b then 1 else 0 :=
-  rfl
+  by rfl
 
 @[simp]
 theorem boltzmannTransitionIndicator_of_mem {a b y z : ℝ} (hy : a ≤ y ∧ y ≤ b)
@@ -199,7 +199,7 @@ theorem boltzmannWeakPairWithCut_def {Ω : Type*} [MeasurableSpace Ω]
           (boltzmannPostOpinion α φ D p.2 p.1 (θ_star ω)) *
           (φ_test (boltzmannPostOpinion α φ D p.1 p.2 (θ ω)) - φ_test p.1)
         ∂(μ.prod μ) ∂ν :=
-  rfl
+  by rfl
 
 /-- Weak Boltzmann collision integral over `[-1, 1]^2` when binary interactions remain in
 `[-1, 1]`. -/
@@ -217,7 +217,7 @@ theorem boltzmannWeakOp_def {Ω : Type*} [MeasurableSpace Ω]
       ∫ ω, ∫ p in Set.Icc (-1 : ℝ) 1 ×ˢ Set.Icc (-1 : ℝ) 1,
         (φ_test (boltzmannPostOpinion α φ D p.1 p.2 (θ ω)) - φ_test p.1)
         ∂(μ.prod μ) ∂ν :=
-  rfl
+  by rfl
 
 /-- When both post-interaction opinions remain in `[-1, 1]` almost surely over `(ω, x, x_*)`, the
 cutoff Boltzmann collision operator agrees with `boltzmannWeakOp`. -/
@@ -247,7 +247,7 @@ noncomputable def interactionDrift (φ : ℝ → ℝ) (μ : Measure ℝ) (x : �
 theorem interactionDrift_def (φ : ℝ → ℝ) (μ : Measure ℝ) (x : ℝ) :
     interactionDrift φ μ x =
       ∫ x_star in Set.Icc (-1 : ℝ) 1, φ (x_star - x) * (x_star - x) ∂μ :=
-  rfl
+  by rfl
 
 /-- Weak Fokker–Planck operator acting on a test function `φ_test` for measure `μ` on `[-1, 1]`. -/
 noncomputable def fokkerPlanckWeakOp (φ D : ℝ → ℝ) (sigmaTildeSq : ℝ)
@@ -262,7 +262,7 @@ theorem fokkerPlanckWeakOp_def (φ D : ℝ → ℝ) (sigmaTildeSq : ℝ)
       ∫ p in Set.Icc (-1 : ℝ) 1 ×ˢ Set.Icc (-1 : ℝ) 1,
         φ (p.2 - p.1) * (p.2 - p.1) * deriv φ_test p.1 ∂(μ.prod μ) +
         (sigmaTildeSq / 2) * ∫ x in Set.Icc (-1 : ℝ) 1, (D x) ^ 2 * deriv (deriv φ_test) x ∂μ :=
-  rfl
+  by rfl
 
 /-- Rewrites the drift term of `fokkerPlanckWeakOp` in terms of `interactionDrift` via Fubini's
 theorem on `[-1, 1]^2`. -/
@@ -999,7 +999,8 @@ noncomputable def uniformIntervalMeasure : Measure ℝ :=
   (volume.restrict (Set.Icc (-1 : ℝ) 1)).withDensity (fun _ ↦ ENNReal.ofReal (1 / 2 : ℝ))
 
 theorem uniformIntervalMeasure_def : uniformIntervalMeasure =
-    (volume.restrict (Set.Icc (-1 : ℝ) 1)).withDensity (fun _ ↦ ENNReal.ofReal (1 / 2 : ℝ)) := rfl
+    (volume.restrict (Set.Icc (-1 : ℝ) 1)).withDensity (fun _ ↦ ENNReal.ofReal (1 / 2 : ℝ)) :=
+  by rfl
 
 private lemma uniformIntervalMeasure_eval_Icc :
     (∫⁻ _ in Set.Icc (-1 : ℝ) 1, ENNReal.ofReal (1 / 2 : ℝ) ∂volume) = 1 := by
@@ -1027,7 +1028,7 @@ noncomputable def rademacherNoiseMeasure : Measure Bool :=
   Measure.uniformOfFinset Finset.univ
 
 theorem rademacherNoiseMeasure_def :
-    rademacherNoiseMeasure = Measure.uniformOfFinset Finset.univ := rfl
+    rademacherNoiseMeasure = Measure.uniformOfFinset Finset.univ := by rfl
 
 /-- Probability-measure instance for `rademacherNoiseMeasure`. -/
 instance instIsProbabilityMeasureRademacherNoiseMeasure :
@@ -1040,39 +1041,39 @@ instance instIsProbabilityMeasureRademacherNoiseMeasure :
 def rademacherNoiseRV (b : Bool) : ℝ :=
   if b then 1 else -1
 
-theorem rademacherNoiseRV_def (b : Bool) : rademacherNoiseRV b = if b then 1 else -1 := rfl
+theorem rademacherNoiseRV_def (b : Bool) : rademacherNoiseRV b = if b then 1 else -1 := by rfl
 @[simp, grind =] theorem rademacherNoiseRV_apply (b : Bool) :
-    rademacherNoiseRV b = if b then 1 else -1 := rfl
+    rademacherNoiseRV b = if b then 1 else -1 := by rfl
 
 /-- Constant unit interaction kernel `φ ≡ 1` corresponding to global consensus coupling. -/
 def constantInteractionKernel : ℝ → ℝ := fun _ ↦ 1
 
-theorem constantInteractionKernel_def (r : ℝ) : constantInteractionKernel r = 1 := rfl
+theorem constantInteractionKernel_def (r : ℝ) : constantInteractionKernel r = 1 := by rfl
 @[simp, grind =] theorem constantInteractionKernel_apply (r : ℝ) :
-    constantInteractionKernel r = 1 := rfl
+    constantInteractionKernel r = 1 := by rfl
 
 /-- Toscani's quadratic diffusion coefficient `D(x) = 1 - x^2` vanishing at the boundary `±1`. -/
 def toscaniQuadraticDiffusion (x : ℝ) : ℝ := 1 - x ^ 2
 
-theorem toscaniQuadraticDiffusion_def (x : ℝ) : toscaniQuadraticDiffusion x = 1 - x ^ 2 := rfl
+theorem toscaniQuadraticDiffusion_def (x : ℝ) : toscaniQuadraticDiffusion x = 1 - x ^ 2 := by rfl
 @[simp, grind =] theorem toscaniQuadraticDiffusion_apply (x : ℝ) :
-    toscaniQuadraticDiffusion x = 1 - x ^ 2 := rfl
+    toscaniQuadraticDiffusion x = 1 - x ^ 2 := by rfl
 
 /-- Smooth periodic test function `φ_test(x) = cos(π x) + 1` with bounded second derivative and
 vanishing value and derivative at `±1`. -/
 noncomputable def cosineBoundaryTest (x : ℝ) : ℝ := Real.cos (Real.pi * x) + 1
 
 theorem cosineBoundaryTest_def (x : ℝ) :
-    cosineBoundaryTest x = Real.cos (Real.pi * x) + 1 := rfl
+    cosineBoundaryTest x = Real.cos (Real.pi * x) + 1 := by rfl
 @[simp, grind =] theorem cosineBoundaryTest_apply (x : ℝ) :
-    cosineBoundaryTest x = Real.cos (Real.pi * x) + 1 := rfl
+    cosineBoundaryTest x = Real.cos (Real.pi * x) + 1 := by rfl
 
 /-- Smooth compactly supported bump test function supported in `[-1/2, 1/2] ⊆ (-1, 1)`. -/
 noncomputable def toscaniSmoothBumpTest : ℝ → ℝ :=
   (⟨1 / 4, 1 / 2, by norm_num, by norm_num⟩ : ContDiffBump (0 : ℝ))
 
 theorem toscaniSmoothBumpTest_def : toscaniSmoothBumpTest =
-    ((⟨1 / 4, 1 / 2, by norm_num, by norm_num⟩ : ContDiffBump (0 : ℝ)) : ℝ → ℝ) := rfl
+    ((⟨1 / 4, 1 / 2, by norm_num, by norm_num⟩ : ContDiffBump (0 : ℝ)) : ℝ → ℝ) := by rfl
 
 private lemma contDiff_toscaniQuadraticDiffusion : ContDiff ℝ 2 toscaniQuadraticDiffusion := by
   have heq : toscaniQuadraticDiffusion = fun x ↦ 1 - x ^ 2 :=

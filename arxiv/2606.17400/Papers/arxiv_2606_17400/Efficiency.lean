@@ -2,7 +2,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Takara Sakai, Riki Kawase, "Coarse
    Preference Reporting in the Bottleneck Model: Approximate Strategyproofness and Efficiency",
-   arXiv:2606.17400, https://arxiv.org/abs/2606.17400v1. Original paper copyright (c) 2026 the
+   arXiv:2606.17400v1, https://arxiv.org/abs/2606.17400v1. Original paper copyright (c) 2026 the
    author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided
    without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
    Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
@@ -13,6 +13,7 @@ public import Papers.arxiv_2606_17400.ContinuousLimit
 
 import Mathlib.Analysis.Calculus.Deriv.Add
 import Mathlib.Analysis.Calculus.Deriv.Comp
+import Mathlib.Analysis.Calculus.Deriv.Mul
 import Mathlib.Analysis.Calculus.Deriv.Pow
 import Mathlib.MeasureTheory.Integral.Bochner.Set
 import Mathlib.MeasureTheory.Integral.IntervalIntegral.FundThmCalculus
@@ -23,7 +24,7 @@ import Mathlib.Topology.UniformSpace.Compact
 # Efficiency Analysis of Coarse Preference Reporting
 
 This module formalizes Section 5 (`sec:efficiency`) and Appendix B.6 (`app:proof_eff_quadratic`)
-of `arXiv:2606.17400`:
+of `arXiv:2606.17400v1`:
 - The continuous-report DSO benchmark cost $J^*$ (`contOptCost`, `eq:J_star_def`) and the
   preferred-time / departure-time flow identity (`eq:J_flow_identity`:
   `profileStartObj_comp_cumArrivalOffset`, `profileStartObj_id_eq_departure_integral`,
@@ -59,7 +60,7 @@ of `arXiv:2606.17400`:
 
 ## Source correspondence
 
-- `arXiv:2606.17400`, Section 5 (`eq:J_star_def`, `eq:J_flow_identity`, `eq:eff_loss_def`,
+- `arXiv:2606.17400v1`, Section 5 (`eq:J_star_def`, `eq:J_flow_identity`, `eq:eff_loss_def`,
   `thm:eff_loss_quadratic`, `eq:eff_loss_quadratic`, `eq:C_L_explicit`), Section 6.2
   (`paper.tex:1865-1869`), and Appendix B.6 (`app:proof_eff_quadratic`, `eq:Jslot_centroid`,
   `eq:DSO_within_slot_sym`, `eq:eff_taylor`, `eq:eff_decomp`, `eq:C_L_def`).
@@ -74,7 +75,7 @@ namespace Papers.arxiv_2606_17400
 open Set MeasureTheory Filter
 open scoped BigOperators
 
-@[expose] public section
+public section
 
 /-! ### Private Integration and Regularity Helpers -/
 
@@ -361,6 +362,7 @@ private lemma continuousOn_arrivalQuantile_of_nu_pos {T : ℝ} (d : DemandDensit
 /-! ### Continuous-DSO Optimal Cost and Flow Identity (`eq:J_star_def`, `eq:J_flow_identity`) -/
 
 /-- Optimal social cost $J^*$ of the continuous-report DSO benchmark (`eq:J_star_def`). -/
+@[expose]
 noncomputable def contOptCost {T : ℝ} (d : DemandDensity T) (c : ScheduleDelayCost T) : ℝ :=
   profileStartObj d c.toScheduleCostBase id (contOptStart d c)
 
@@ -435,7 +437,7 @@ namespace SlotGrid
 
 /-- True social schedule delay cost $J^{\mathrm{slot}}(\Delta)$ under truthful slot reporting
 for active-window start time $t_0$ (`paper.tex:1865-1869`). -/
-noncomputable def slotSocialCost {T : ℝ} (g : SlotGrid T) (d : DemandDensity T)
+@[expose] noncomputable def slotSocialCost {T : ℝ} (g : SlotGrid T) (d : DemandDensity T)
     (c : ScheduleCostBase) (t₀ : ℝ) : ℝ :=
   ∑ i ∈ Finset.range g.M,
     if g.slotWidth d i = 0 then 0
@@ -477,7 +479,7 @@ theorem slotSocialCost_eq_sum_noTollCost {T : ℝ} (g : SlotGrid T) (d : DemandD
 
 /-- Efficiency loss $J^{\mathrm{slot}}(\Delta; t_0) - J^*$ evaluated at active-window start time
 $t_0$. -/
-noncomputable def efficiencyLossAt {T : ℝ} (g : SlotGrid T) (d : DemandDensity T)
+@[expose] noncomputable def efficiencyLossAt {T : ℝ} (g : SlotGrid T) (d : DemandDensity T)
     (c : ScheduleDelayCost T) (t₀ : ℝ) : ℝ :=
   g.slotSocialCost d c.toScheduleCostBase t₀ - contOptCost d c
 
@@ -488,7 +490,7 @@ theorem efficiencyLossAt_def {T : ℝ} (g : SlotGrid T) (d : DemandDensity T)
 
 /-- Expected efficiency loss $L^*(\Delta) = J^{\mathrm{slot}}(\Delta) - J^*$ at the optimal
 slot-DSO start time $\tilde{a}$ (`eq:eff_loss_def`). -/
-noncomputable def efficiencyLoss {T : ℝ} (g : SlotGrid T) (d : DemandDensity T)
+@[expose] noncomputable def efficiencyLoss {T : ℝ} (g : SlotGrid T) (d : DemandDensity T)
     (c : ScheduleDelayCost T) : ℝ :=
   g.efficiencyLossAt d c (g.slotOptStart d c)
 
@@ -769,16 +771,18 @@ theorem efficiencyLoss_nonneg {T : ℝ} (g : SlotGrid T) (d : DemandDensity T)
 /-! ### Linear $O(\Delta)$ Lipschitz Baseline (`subsec:eff_linear`) -/
 
 /-- Baseline $O(\Delta)$ efficiency-loss upper bound (`subsec:eff_linear`): using Lipschitz
-regularity of the schedule delay profile alone,
-$L^*(\Delta) \le N \cdot 3 \ddot{c}_{\max} T \bigl(\tfrac{1}{2} + \tfrac{\nu^{\mathrm{peak}}}{\mu}
-\bigr) \Delta$. -/
-theorem efficiencyLoss_le_linear {T : ℝ} (g : SlotGrid T) (d : DemandDensity T)
+regularity of the schedule delay profile alone, there exists $C_{\mathrm{lin}} > 0$ depending
+only on $(T, d, c)$ such that $L^*(\Delta) \le N \cdot C_{\mathrm{lin}} \cdot \Delta$ for every
+uniform slot grid. -/
+theorem efficiencyLoss_le_linear {T : ℝ} (d : DemandDensity T)
     (c : ScheduleDelayCost T) :
-    g.efficiencyLoss d c ≤
-      d.totalMass * (3 * c.ddotMax * T * (1 / 2 + d.peakRate / d.mu)) * g.delta := by
+    ∃ C_lin > 0, ∀ g : SlotGrid T, g.efficiencyLoss d c ≤ d.totalMass * C_lin * g.delta := by
+  obtain ⟨L, hL_pos, hL⟩ := c.toScheduleCostBase.exists_lipschitz_on_Icc (-(5 / 2 * T)) (5 / 2 * T)
+  refine ⟨L * (1 / 2 + d.peakRate / d.mu),
+    mul_pos hL_pos (by linarith [div_pos d.peakRate_pos d.mu_pos]), fun g ↦ ?_⟩
   set a₀ := contOptStart d c
   set a₁ := g.slotOptStart d c
-  set K := 3 * c.ddotMax * T * (1 / 2 + d.peakRate / d.mu) * g.delta
+  set K := L * (1 / 2 + d.peakRate / d.mu) * g.delta
   have hΔa : |a₁ - a₀| ≤ g.delta / 2 := g.abs_slotOptStart_sub_contOptStart_le d c
   have ha₀ : a₀ ∈ Icc (-T) T := contOptStart_mem_Icc d c
   have hδT : g.delta ≤ T := by
@@ -878,18 +882,17 @@ theorem efficiencyLoss_le_linear {T : ℝ} (g : SlotGrid T) (d : DemandDensity T
                       _ ≤ |a₁ - a₀| + |(t - a₁) - d.cumArrivalOffset θ| := abs_add_le _ _
                       _ ≤ g.delta / 2 + (d.peakRate / d.mu) * g.delta := add_le_add hΔa hdist_F
                       _ = (1 / 2 + d.peakRate / d.mu) * g.delta := by ring
-                  have hball1 : |θ - t| ≤ 3 * T := by
+                  have hball1 : θ - t ∈ Icc (-(5 / 2 * T)) (5 / 2 * T) := by
                     have h1 : 0 ≤ t - a₁ := le_trans (d.cumArrivalOffset_nonneg _) ht_lo
                     have h2 : t - a₁ ≤ T := le_trans ht_hi (d.cumArrivalOffset_le_T _)
                     have ha1 := abs_le.mp hΔa
-                    rw [abs_le]
                     exact ⟨by linarith [hθIcc.1, ha₀.2], by linarith [hθIcc.2, ha₀.1]⟩
-                  have hball2 : |θ - (a₀ + d.cumArrivalOffset θ)| ≤ 3 * T := by
+                  have hball2 :
+                      θ - (a₀ + d.cumArrivalOffset θ) ∈ Icc (-(5 / 2 * T)) (5 / 2 * T) := by
                     have h1 := d.cumArrivalOffset_nonneg θ
                     have h2 := d.cumArrivalOffset_le_T θ
-                    rw [abs_le]
                     exact ⟨by linarith [hθIcc.1, ha₀.2], by linarith [hθIcc.2, ha₀.1]⟩
-                  have hlip := c.profile_lipschitz_on_ball hball1 hball2
+                  have hlip := hL _ hball1 _ hball2
                   have harg : |(θ - t) - (θ - (a₀ + d.cumArrivalOffset θ))| =
                       |t - (a₀ + d.cumArrivalOffset θ)| := by
                     rw [show (θ - t) - (θ - (a₀ + d.cumArrivalOffset θ)) =
@@ -898,10 +901,9 @@ theorem efficiencyLoss_le_linear {T : ℝ} (g : SlotGrid T) (d : DemandDensity T
                   calc c.cost θ t - c.cost θ (a₀ + d.cumArrivalOffset θ)
                       ≤ |c.profile (θ - t) - c.profile (θ - (a₀ + d.cumArrivalOffset θ))| := by
                         rw [c.cost_def, c.cost_def]; exact le_abs_self _
-                    _ ≤ (c.ddotMax * (3 * T)) * |t - (a₀ + d.cumArrivalOffset θ)| := hlip
-                    _ ≤ (c.ddotMax * (3 * T)) * ((1 / 2 + d.peakRate / d.mu) * g.delta) :=
-                        mul_le_mul_of_nonneg_left hdist_t
-                          (mul_nonneg (le_of_lt c.ddotMax_pos) (by linarith [d.T_pos]))
+                    _ ≤ L * |t - (a₀ + d.cumArrivalOffset θ)| := hlip
+                    _ ≤ L * ((1 / 2 + d.peakRate / d.mu) * g.delta) :=
+                        mul_le_mul_of_nonneg_left hdist_t (le_of_lt hL_pos)
                     _ = K := by dsimp [K]; ring
                 have hint_c : (∫ t in g.slotStart d a₁ i..g.slotEnd d a₁ i, c.cost θ t) ≤
                     g.slotWidth d i * (c.cost θ (a₀ + d.cumArrivalOffset θ) + K) := by
@@ -926,7 +928,7 @@ theorem efficiencyLoss_le_linear {T : ℝ} (g : SlotGrid T) (d : DemandDensity T
                 linarith
             _ = g.slotDemand d i * K := by
                 rw [intervalIntegral.integral_mul_const, ← g.slotDemand_def]
-    _ = d.totalMass * (3 * c.ddotMax * T * (1 / 2 + d.peakRate / d.mu)) * g.delta := by
+    _ = d.totalMass * (L * (1 / 2 + d.peakRate / d.mu)) * g.delta := by
         rw [← Finset.sum_mul, htot]; dsimp [K]; ring
 
 end SlotGrid
@@ -936,6 +938,7 @@ end SlotGrid
 /-- Explicit $\Delta$-independent quadratic efficiency-loss constant $C_L$ (`eq:C_L_explicit`,
 Appendix B.6 Steps 1--4), combining the Taylor remainder, within-slot cross sum, and fluid
 within-slot uniform variance $\frac{1}{24} \ddot{c}_{\max} (\nu^{\mathrm{peak}}/\mu)^2$. -/
+@[expose]
 noncomputable def effLossConst {T : ℝ} (d : DemandDensity T) (c : ScheduleDelayCost T) : ℝ :=
   (1 / 8) * c.ddotMax * (1 + d.peakRate / d.mu) ^ 2 +
     (1 / 4) * c.ddotMax * (1 + d.peakRate / d.mu) * (d.peakRate / d.mu) +
@@ -949,7 +952,7 @@ theorem effLossConst_def {T : ℝ} (d : DemandDensity T) (c : ScheduleDelayCost 
 
 theorem effLossConst_pos {T : ℝ} (d : DemandDensity T) (c : ScheduleDelayCost T) :
     0 < effLossConst d c := by
-  have h1 : 0 < c.ddotMax := c.ddotMax_pos
+  have h1 : 0 < c.ddotMax := c.ddotMax_pos d.T_pos
   have h2 : 0 < d.peakRate / d.mu := div_pos d.peakRate_pos d.mu_pos
   rw [effLossConst_def]
   positivity
@@ -985,7 +988,9 @@ private lemma integral_sq_sub_midpoint (a b : ℝ) :
   ring
 
 private lemma slot_centroid_reduction_le {T : ℝ} (g : SlotGrid T) (d : DemandDensity T)
-    (c : ScheduleDelayCost T) (t₀ : ℝ) (i : ℕ) :
+    (c : ScheduleDelayCost T) (t₀ : ℝ) (i : ℕ)
+    (hdev : ∀ θ ∈ Icc (g.slotLeft i) (g.slotRight i) ∩ Icc d.thetaMin d.thetaMax,
+      ∀ t ∈ Icc (g.slotStart d t₀ i) (g.slotEnd d t₀ i), θ - t ∈ Icc (-T) T) :
     (if g.slotWidth d i = 0 then 0
       else (1 / g.slotWidth d i) *
         ∫ θ in g.slotLeft i..g.slotRight i,
@@ -1009,13 +1014,16 @@ private lemma slot_centroid_reduction_le {T : ℝ} (g : SlotGrid T) (d : DemandD
     have hba : b - a = g.slotWidth d i := g.slotEnd_sub_slotStart d t₀ i
     have hW_le : g.slotWidth d i ≤ (d.peakRate / d.mu) * g.delta :=
       g.slotWidth_le_peakRatio_mul_delta d i
-    have hpt : ∀ θ : ℝ, (1 / g.slotWidth d i) * (∫ t in a..b, c.cost θ t) ≤
+    have hpt : ∀ θ ∈ Icc (g.slotLeft i) (g.slotRight i) ∩ Icc d.thetaMin d.thetaMax,
+        (1 / g.slotWidth d i) * (∫ t in a..b, c.cost θ t) ≤
         c.cost θ τ + (1 / 24) * c.ddotMax * (d.peakRate / d.mu) ^ 2 * g.delta ^ 2 := by
-      intro θ
-      have hquad : ∀ t : ℝ, c.cost θ t ≤ c.cost θ τ - c.profileDeriv (θ - τ) * (t - τ) +
+      intro θ hθ
+      have hτ_mem : τ ∈ Icc a b := by rw [hτ]; exact ⟨by linarith, by linarith⟩
+      have hθτ_mem : θ - τ ∈ Icc (-T) T := hdev θ hθ τ hτ_mem
+      have hquad : ∀ t ∈ Icc a b, c.cost θ t ≤ c.cost θ τ - c.profileDeriv (θ - τ) * (t - τ) +
           (c.ddotMax / 2) * (t - τ) ^ 2 := by
-        intro t
-        have htay := (c.profile_taylor_bounds (θ - τ) (θ - t)).2
+        intro t ht
+        have htay := (c.profile_taylor_bounds hθτ_mem (hdev θ hθ t ht)).2
         have hdiff : (θ - t) - (θ - τ) = -(t - τ) := by ring
         rw [hdiff, neg_sq] at htay
         rw [c.cost_def, c.cost_def]
@@ -1027,7 +1035,7 @@ private lemma slot_centroid_reduction_le {T : ℝ} (g : SlotGrid T) (d : DemandD
           (continuous_const.mul ((continuous_id.sub continuous_const).pow 2))).intervalIntegrable
           a b
       have hmono := intervalIntegral.integral_mono_on hab
-        ((c.continuous_cost_snd θ).intervalIntegrable a b) hint_rhs (fun t _ ↦ hquad t)
+        ((c.continuous_cost_snd θ).intervalIntegrable a b) hint_rhs (fun t ht ↦ hquad t ht)
       have heval : (∫ t in a..b, (c.cost θ τ - c.profileDeriv (θ - τ) * (t - τ) +
           (c.ddotMax / 2) * (t - τ) ^ 2)) =
           g.slotWidth d i * c.cost θ τ + (c.ddotMax / 2) * (g.slotWidth d i ^ 3 / 12) := by
@@ -1062,7 +1070,7 @@ private lemma slot_centroid_reduction_le {T : ℝ} (g : SlotGrid T) (d : DemandD
         linarith [show ((d.peakRate / d.mu) * g.delta) * ((d.peakRate / d.mu) * g.delta) =
           (d.peakRate / d.mu) ^ 2 * g.delta ^ 2 by ring,
           show g.slotWidth d i * g.slotWidth d i = g.slotWidth d i ^ 2 by ring]
-      have hcoeff : 0 ≤ (1 / 24 : ℝ) * c.ddotMax := by linarith [c.ddotMax_pos]
+      have hcoeff : 0 ≤ (1 / 24 : ℝ) * c.ddotMax := by linarith [c.ddotMax_pos g.T_pos]
       nlinarith
     rw [← intervalIntegral.integral_const_mul]
     have hrew : (∫ θ in g.slotLeft i..g.slotRight i,
@@ -1080,7 +1088,10 @@ private lemma slot_centroid_reduction_le {T : ℝ} (g : SlotGrid T) (d : DemandD
               (continuous_const.mul (continuous_integral_cost_snd c.toScheduleCostBase a b)) _ _)
             (intervalIntegrable_nu_mul_continuous d ((c.continuous_cost_fst τ).add continuous_const)
               _ _)
-            fun θ _ ↦ mul_le_mul_of_nonneg_left (hpt θ) (d.nu_nonneg θ)
+            fun θ hθ ↦ ?_
+          by_cases hsupp : θ ∈ Icc d.thetaMin d.thetaMax
+          · exact mul_le_mul_of_nonneg_left (hpt θ ⟨hθ, hsupp⟩) (d.nu_nonneg θ)
+          · simp only [d.nu_support θ hsupp, zero_mul, le_refl]
       _ = (∫ θ in g.slotLeft i..g.slotRight i, d.nu θ * c.cost θ τ) +
             Cvar * g.slotDemand d i := by
           have hadd : (fun θ ↦ d.nu θ * (c.cost θ τ + Cvar)) =
@@ -1091,17 +1102,31 @@ private lemma slot_centroid_reduction_le {T : ℝ} (g : SlotGrid T) (d : DemandD
             intervalIntegral.integral_mul_const, ← g.slotDemand_def, mul_comm Cvar]
 
 /-- Quadratic upper bound on expected efficiency loss with explicit constant $C_L$
-(`thm:eff_loss_quadratic`, `eq:C_L_explicit`, Appendix B.6 Steps 1--4):
-$L^*(\Delta) \le N \cdot C_L \cdot \Delta^2$ for every uniform slot grid. -/
-theorem efficiencyLoss_le_explicit {T : ℝ} (g : SlotGrid T) (d : DemandDensity T)
-    (c : ScheduleDelayCost T) :
-    g.efficiencyLoss d c ≤ d.totalMass * effLossConst d c * g.delta ^ 2 := by
+(`thm:eff_loss_quadratic`, `eq:C_L_explicit`, Appendix B.6 Steps 1--4): there exists $\Delta_0 > 0$
+depending only on $(T, d, c)$ such that $L^*(\Delta) \le N \cdot C_L \cdot \Delta^2$ for every
+uniform slot grid with $\Delta \le \Delta_0$. -/
+theorem efficiencyLoss_le_explicit {T : ℝ} (d : DemandDensity T) (c : ScheduleDelayCost T) :
+    ∃ Δ₀ > 0, ∀ g : SlotGrid T, g.delta ≤ Δ₀ →
+      g.efficiencyLoss d c ≤ d.totalMass * effLossConst d c * g.delta ^ 2 := by
+  obtain ⟨M_gap, hM_lt, hM_bd⟩ := contOptStart_gap_lt_T d c
+  set ρ := d.peakRate / d.mu
+  have hρ_pos : 0 < ρ := div_pos d.peakRate_pos d.mu_pos
+  set Δ₀ := (T - M_gap) / (1 + ρ)
+  have hΔ₀_pos : 0 < Δ₀ := div_pos (sub_pos.mpr hM_lt) (by linarith)
+  refine ⟨Δ₀, hΔ₀_pos, fun g hδ ↦ ?_⟩
   set a₀ := contOptStart d c
   set a₁ := g.slotOptStart d c
   set Δa := a₁ - a₀
-  set ρ := d.peakRate / d.mu
-  have hρ_pos : 0 < ρ := div_pos d.peakRate_pos d.mu_pos
   have hΔa : |Δa| ≤ g.delta / 2 := g.abs_slotOptStart_sub_contOptStart_le d c
+  have hδ_gap : (1 / 2 + ρ) * g.delta ≤ T - M_gap := by
+    have h1 : (1 / 2 + ρ) * g.delta ≤ (1 + ρ) * g.delta := by nlinarith [g.delta_pos]
+    have h2 : (1 + ρ) * g.delta ≤ (1 + ρ) * Δ₀ :=
+      mul_le_mul_of_nonneg_left hδ (by linarith)
+    have h3 : (1 + ρ) * Δ₀ = T - M_gap := by
+      dsimp [Δ₀]
+      have hne : 1 + ρ ≠ 0 := by linarith
+      field_simp [hne]
+    linarith
   have hcont_diag := continuous_cost_diag d c.toScheduleCostBase a₀
   have hcont_foc : Continuous (fun θ ↦ -c.profileDeriv (θ - (a₀ + d.cumArrivalOffset θ))) :=
     (c.continuous_profileDeriv.comp
@@ -1124,152 +1149,257 @@ theorem efficiencyLoss_le_explicit {T : ℝ} (g : SlotGrid T) (d : DemandDensity
         d.nu θ * (-c.profileDeriv (θ - (a₀ + d.cumArrivalOffset θ)))) +
         (C_tay + C_cross + C_var) * g.slotDemand d i := by
     intro i
-    have hstep1 := g.slot_centroid_reduction_le d c a₁ i
     set l := g.slotLeft i
     set r := g.slotRight i
     have hlr : l ≤ r := g.slotLeft_le_slotRight i
-    set τ₀ := g.slotCentroid d a₀ i
-    set τ₁ := g.slotCentroid d a₁ i
-    have hτ_shift : τ₁ = τ₀ + Δa := by
-      simp only [τ₁, τ₀, slotCentroid_eq, g.slotEnd_def, g.slotStart_def]
-      dsimp [Δa]; ring
-    have hW_le : g.slotWidth d i ≤ ρ * g.delta := g.slotWidth_le_peakRatio_mul_delta d i
-    have hsym_zero : (∫ θ in l..r, d.nu θ * (τ₀ - (a₀ + d.cumArrivalOffset θ))) = 0 := by
-      have hh : Continuous (fun t ↦ τ₀ - t) := continuous_const.sub continuous_id
-      change (∫ θ in g.slotLeft i..g.slotRight i, d.nu θ * (τ₀ - (a₀ + d.cumArrivalOffset θ))) = 0
-      rw [slot_integral_nu_comp_cumArrivalOffset g d a₀ i hh]
-      have hneg : (∫ t in g.slotStart d a₀ i..g.slotEnd d a₀ i, (τ₀ - t)) =
-          -(∫ t in g.slotStart d a₀ i..g.slotEnd d a₀ i, (t - τ₀)) := by
-        rw [← intervalIntegral.integral_neg]
-        refine intervalIntegral.integral_congr fun t _ ↦ by ring
-      rw [hneg]
-      dsimp only [τ₀]
-      rw [slotCentroid_eq, integral_sub_midpoint_zero, neg_zero, mul_zero]
-    set fp_mid := -c.profileDeriv (g.slotCenter i - τ₀)
-    have hpt : ∀ θ ∈ Icc l r,
-        c.cost θ τ₁ - c.cost θ (a₀ + d.cumArrivalOffset θ) ≤
-          Δa * (-c.profileDeriv (θ - (a₀ + d.cumArrivalOffset θ))) +
-            fp_mid * (τ₀ - (a₀ + d.cumArrivalOffset θ)) + (C_tay + C_cross) := by
-      intro θ hθ
-      set τc := a₀ + d.cumArrivalOffset θ
-      have hτc_lo : g.slotStart d a₀ i ≤ τc := by
-        rw [g.slotStart_def, g.cumSlotWidth_eq_cumArrivalOffset]
-        linarith [d.monotone_cumArrivalOffset hθ.1]
-      have hτc_hi : τc ≤ g.slotEnd d a₀ i := by
-        rw [g.slotEnd_def, g.slotStart_def, g.cumSlotWidth_eq_cumArrivalOffset,
-          ← g.slotRight_eq_slotLeft_succ]
-        linarith [d.monotone_cumArrivalOffset hθ.2]
-      have hW_eq : g.slotEnd d a₀ i - g.slotStart d a₀ i = g.slotWidth d i :=
-        g.slotEnd_sub_slotStart d a₀ i
-      have hdist_τ : |τ₀ - τc| ≤ ρ * g.delta / 2 := by
-        have h1 : |τ₀ - τc| ≤ g.slotWidth d i / 2 := by
-          dsimp only [τ₀]
-          rw [slotCentroid_eq, abs_le]
-          exact ⟨by linarith, by linarith⟩
-        linarith
-      have hdist_tot : |Δa + (τ₀ - τc)| ≤ (1 + ρ) * g.delta / 2 := by
-        calc |Δa + (τ₀ - τc)| ≤ |Δa| + |τ₀ - τc| := abs_add_le _ _
-          _ ≤ g.delta / 2 + ρ * g.delta / 2 := add_le_add hΔa hdist_τ
-          _ = (1 + ρ) * g.delta / 2 := by ring
-      have hrem : (c.ddotMax / 2) * (Δa + (τ₀ - τc)) ^ 2 ≤ C_tay := by
-        have hsq : (Δa + (τ₀ - τc)) ^ 2 ≤ ((1 + ρ) * g.delta / 2) ^ 2 := by
-          rw [← sq_abs (Δa + (τ₀ - τc))]
-          exact pow_le_pow_left₀ (abs_nonneg _) hdist_tot 2
-        calc (c.ddotMax / 2) * (Δa + (τ₀ - τc)) ^ 2
-            ≤ (c.ddotMax / 2) * ((1 + ρ) * g.delta / 2) ^ 2 :=
-              mul_le_mul_of_nonneg_left hsq (div_nonneg (le_of_lt c.ddotMax_pos) (by norm_num))
-          _ = C_tay := by dsimp [C_tay]; ring
-      have hdist_θ : |θ - g.slotCenter i| ≤ g.delta / 2 := by
-        dsimp only [l, r] at hθ
-        rw [g.slotLeft_eq_slotCenter_sub, g.slotRight_eq_slotCenter_add] at hθ
-        rw [abs_le]
-        exact ⟨by linarith [hθ.1], by linarith [hθ.2]⟩
-      have hdist_arg : |(θ - τc) - (g.slotCenter i - τ₀)| ≤ (1 + ρ) * g.delta / 2 := by
-        calc |(θ - τc) - (g.slotCenter i - τ₀)|
-            = |(θ - g.slotCenter i) + (τ₀ - τc)| := by ring_nf
-          _ ≤ |θ - g.slotCenter i| + |τ₀ - τc| := abs_add_le _ _
-          _ ≤ g.delta / 2 + ρ * g.delta / 2 := add_le_add hdist_θ hdist_τ
-          _ = (1 + ρ) * g.delta / 2 := by ring
-      have hlip_fp : |(-c.profileDeriv (θ - τc)) - fp_mid| ≤
-          c.ddotMax * ((1 + ρ) * g.delta / 2) := by
-        have hl := c.abs_profileDeriv_sub_le (g.slotCenter i - τ₀) (θ - τc)
-        have hneg : |(-c.profileDeriv (θ - τc)) - fp_mid| =
-            |c.profileDeriv (θ - τc) - c.profileDeriv (g.slotCenter i - τ₀)| := by
-          dsimp [fp_mid]
-          rw [show -c.profileDeriv (θ - τc) - -c.profileDeriv (g.slotCenter i - τ₀) =
-            -(c.profileDeriv (θ - τc) - c.profileDeriv (g.slotCenter i - τ₀)) by ring, abs_neg]
+    by_cases hne : (Icc l r ∩ Icc d.thetaMin d.thetaMax).Nonempty
+    · obtain ⟨θ_act, hθ_act_lr, hθ_act_supp⟩ := hne
+      have hdev_t : ∀ θ ∈ Icc l r ∩ Icc d.thetaMin d.thetaMax,
+          ∀ t ∈ Icc (g.slotStart d a₁ i) (g.slotEnd d a₁ i), θ - t ∈ Icc (-T) T := by
+        intro θ ⟨hθ_lr, hθ_supp⟩ t ht
+        set τc := a₀ + d.cumArrivalOffset θ
+        have hFθ_lo : d.cumArrivalOffset l ≤ d.cumArrivalOffset θ :=
+          d.monotone_cumArrivalOffset hθ_lr.1
+        have hFθ_hi : d.cumArrivalOffset θ ≤ d.cumArrivalOffset r :=
+          d.monotone_cumArrivalOffset hθ_lr.2
+        have ht_lo : d.cumArrivalOffset l ≤ t - a₁ := by
+          have := ht.1
+          rw [g.slotStart_def, g.cumSlotWidth_eq_cumArrivalOffset] at this
+          linarith
+        have ht_hi : t - a₁ ≤ d.cumArrivalOffset r := by
+          have := ht.2
+          rw [g.slotEnd_def, g.slotStart_def, g.cumSlotWidth_eq_cumArrivalOffset,
+            ← g.slotRight_eq_slotLeft_succ] at this
+          linarith
+        have hW_eq : d.cumArrivalOffset (g.slotRight i) - d.cumArrivalOffset (g.slotLeft i) =
+            g.slotWidth d i := by
+          rw [g.slotRight_eq_slotLeft_succ, ← g.slotWidth_eq_cumArrivalOffset_sub]
+        have hdist_F : |(t - a₁) - d.cumArrivalOffset θ| ≤ ρ * g.delta := by
+          dsimp only [l, r] at ht_lo ht_hi hFθ_lo hFθ_hi
+          exact le_trans (abs_le.mpr ⟨by linarith, by linarith⟩)
+            (g.slotWidth_le_peakRatio_mul_delta d i)
+        have hdist_t : |t - τc| ≤ (1 / 2 + ρ) * g.delta := by
+          calc |t - τc| = |Δa + ((t - a₁) - d.cumArrivalOffset θ)| := by
+                dsimp [τc, Δa]; ring_nf
+            _ ≤ |Δa| + |(t - a₁) - d.cumArrivalOffset θ| := abs_add_le _ _
+            _ ≤ g.delta / 2 + ρ * g.delta := add_le_add hΔa hdist_F
+            _ = (1 / 2 + ρ) * g.delta := by ring
+        have hθτc : |θ - τc| ≤ M_gap := hM_bd θ hθ_supp
+        have habs : |θ - t| ≤ T := by
+          calc |θ - t| = |(θ - τc) + (τc - t)| := by ring_nf
+            _ ≤ |θ - τc| + |τc - t| := abs_add_le _ _
+            _ = |θ - τc| + |t - τc| := by rw [abs_sub_comm τc t]
+            _ ≤ M_gap + (1 / 2 + ρ) * g.delta := add_le_add hθτc hdist_t
+            _ ≤ T := by linarith
+        exact abs_le.mp habs
+      have hstep1 := g.slot_centroid_reduction_le d c a₁ i hdev_t
+      set τ₀ := g.slotCentroid d a₀ i
+      set τ₁ := g.slotCentroid d a₁ i
+      have hτ_shift : τ₁ = τ₀ + Δa := by
+        simp only [τ₁, τ₀, slotCentroid_eq, g.slotEnd_def, g.slotStart_def]
+        dsimp [Δa]; ring
+      have hW_le : g.slotWidth d i ≤ ρ * g.delta := g.slotWidth_le_peakRatio_mul_delta d i
+      have hsym_zero : (∫ θ in l..r, d.nu θ * (τ₀ - (a₀ + d.cumArrivalOffset θ))) = 0 := by
+        have hh : Continuous (fun t ↦ τ₀ - t) := continuous_const.sub continuous_id
+        change (∫ θ in g.slotLeft i..g.slotRight i, d.nu θ * (τ₀ - (a₀ + d.cumArrivalOffset θ))) = 0
+        rw [slot_integral_nu_comp_cumArrivalOffset g d a₀ i hh]
+        have hneg : (∫ t in g.slotStart d a₀ i..g.slotEnd d a₀ i, (τ₀ - t)) =
+            -(∫ t in g.slotStart d a₀ i..g.slotEnd d a₀ i, (t - τ₀)) := by
+          rw [← intervalIntegral.integral_neg]
+          refine intervalIntegral.integral_congr fun t _ ↦ by ring
         rw [hneg]
-        exact le_trans hl (mul_le_mul_of_nonneg_left hdist_arg (le_of_lt c.ddotMax_pos))
-      have hcross : ((-c.profileDeriv (θ - τc)) - fp_mid) * (τ₀ - τc) ≤ C_cross := by
-        calc ((-c.profileDeriv (θ - τc)) - fp_mid) * (τ₀ - τc)
-            ≤ |((-c.profileDeriv (θ - τc)) - fp_mid) * (τ₀ - τc)| := le_abs_self _
-          _ = |(-c.profileDeriv (θ - τc)) - fp_mid| * |τ₀ - τc| := abs_mul _ _
-          _ ≤ (c.ddotMax * ((1 + ρ) * g.delta / 2)) * (ρ * g.delta / 2) :=
-              mul_le_mul hlip_fp hdist_τ (abs_nonneg _)
-                (mul_nonneg (le_of_lt c.ddotMax_pos)
-                  (div_nonneg (mul_nonneg (by linarith) (le_of_lt g.delta_pos)) (by norm_num)))
-          _ = C_cross := by dsimp [C_cross]; ring
-      have htay := (c.profile_taylor_bounds (θ - τc) (θ - τ₁)).2
-      have hdiff : (θ - τ₁) - (θ - τc) = -(Δa + (τ₀ - τc)) := by rw [hτ_shift]; ring
-      rw [hdiff, neg_sq] at htay
-      rw [c.cost_def, c.cost_def]
-      linarith
-    have hstep23 : (∫ θ in l..r, d.nu θ * c.cost θ τ₁) -
-        (∫ θ in l..r, d.nu θ * c.cost θ (a₀ + d.cumArrivalOffset θ)) ≤
-        Δa * (∫ θ in l..r, d.nu θ * (-c.profileDeriv (θ - (a₀ + d.cumArrivalOffset θ)))) +
-          (C_tay + C_cross) * g.slotDemand d i := by
-      have hsub : (∫ θ in l..r, d.nu θ * c.cost θ τ₁) -
-          (∫ θ in l..r, d.nu θ * c.cost θ (a₀ + d.cumArrivalOffset θ)) =
-          ∫ θ in l..r, d.nu θ * (c.cost θ τ₁ - c.cost θ (a₀ + d.cumArrivalOffset θ)) := by
-        rw [← intervalIntegral.integral_sub
-          (intervalIntegrable_nu_mul_continuous d (c.continuous_cost_fst τ₁) l r)
-          (intervalIntegrable_nu_mul_continuous d hcont_diag l r)]
-        refine intervalIntegral.integral_congr fun θ _ ↦ by ring
-      rw [hsub]
-      have hcont_sym : Continuous (fun θ ↦ τ₀ - (a₀ + d.cumArrivalOffset θ)) :=
-        continuous_const.sub (continuous_const.add d.continuous_cumArrivalOffset)
-      have hcont_rhs : Continuous (fun θ ↦
-          Δa * (-c.profileDeriv (θ - (a₀ + d.cumArrivalOffset θ))) +
-            fp_mid * (τ₀ - (a₀ + d.cumArrivalOffset θ)) + (C_tay + C_cross)) :=
-        ((continuous_const.mul hcont_foc).add (continuous_const.mul hcont_sym)).add continuous_const
-      calc (∫ θ in l..r, d.nu θ * (c.cost θ τ₁ - c.cost θ (a₀ + d.cumArrivalOffset θ)))
-          ≤ ∫ θ in l..r, d.nu θ *
-              (Δa * (-c.profileDeriv (θ - (a₀ + d.cumArrivalOffset θ))) +
-                fp_mid * (τ₀ - (a₀ + d.cumArrivalOffset θ)) + (C_tay + C_cross)) :=
-            intervalIntegral.integral_mono_on hlr
-              (intervalIntegrable_nu_mul_continuous d
-                ((c.continuous_cost_fst τ₁).sub hcont_diag) l r)
-              (intervalIntegrable_nu_mul_continuous d hcont_rhs l r)
-              (fun θ hθ ↦ mul_le_mul_of_nonneg_left (hpt θ hθ) (d.nu_nonneg θ))
-        _ = Δa * (∫ θ in l..r, d.nu θ * (-c.profileDeriv (θ - (a₀ + d.cumArrivalOffset θ)))) +
-              fp_mid * (∫ θ in l..r, d.nu θ * (τ₀ - (a₀ + d.cumArrivalOffset θ))) +
-              (C_tay + C_cross) * g.slotDemand d i := by
-            have hdecomp : (fun θ ↦ d.nu θ *
+        dsimp only [τ₀]
+        rw [slotCentroid_eq, integral_sub_midpoint_zero, neg_zero, mul_zero]
+      set fp_mid := -c.profileDeriv (g.slotCenter i - τ₀)
+      have hmid_mem : g.slotCenter i - τ₀ ∈ Icc (-T) T := by
+        set τc_act := a₀ + d.cumArrivalOffset θ_act
+        have hτc_lo : g.slotStart d a₀ i ≤ τc_act := by
+          rw [g.slotStart_def, g.cumSlotWidth_eq_cumArrivalOffset]
+          linarith [d.monotone_cumArrivalOffset hθ_act_lr.1]
+        have hτc_hi : τc_act ≤ g.slotEnd d a₀ i := by
+          rw [g.slotEnd_def, g.slotStart_def, g.cumSlotWidth_eq_cumArrivalOffset,
+            ← g.slotRight_eq_slotLeft_succ]
+          linarith [d.monotone_cumArrivalOffset hθ_act_lr.2]
+        have hW_eq : g.slotEnd d a₀ i - g.slotStart d a₀ i = g.slotWidth d i :=
+          g.slotEnd_sub_slotStart d a₀ i
+        have hdist_τ : |τ₀ - τc_act| ≤ ρ * g.delta / 2 := by
+          have h1 : |τ₀ - τc_act| ≤ g.slotWidth d i / 2 := by
+            dsimp only [τ₀]
+            rw [slotCentroid_eq, abs_le]
+            exact ⟨by linarith, by linarith⟩
+          linarith
+        have hdist_θ : |θ_act - g.slotCenter i| ≤ g.delta / 2 := by
+          dsimp only [l, r] at hθ_act_lr
+          rw [g.slotLeft_eq_slotCenter_sub, g.slotRight_eq_slotCenter_add] at hθ_act_lr
+          rw [abs_le]
+          exact ⟨by linarith [hθ_act_lr.1], by linarith [hθ_act_lr.2]⟩
+        have hdist_arg : |(θ_act - τc_act) - (g.slotCenter i - τ₀)| ≤ (1 + ρ) * g.delta / 2 := by
+          calc |(θ_act - τc_act) - (g.slotCenter i - τ₀)|
+              = |(θ_act - g.slotCenter i) + (τ₀ - τc_act)| := by ring_nf
+            _ ≤ |θ_act - g.slotCenter i| + |τ₀ - τc_act| := abs_add_le _ _
+            _ ≤ g.delta / 2 + ρ * g.delta / 2 := add_le_add hdist_θ hdist_τ
+            _ = (1 + ρ) * g.delta / 2 := by ring
+        have hhalf : (1 + ρ) * g.delta / 2 ≤ (1 / 2 + ρ) * g.delta := by nlinarith [g.delta_pos]
+        have habs : |g.slotCenter i - τ₀| ≤ T := by
+          calc |g.slotCenter i - τ₀|
+              = |(θ_act - τc_act) + ((g.slotCenter i - τ₀) - (θ_act - τc_act))| := by ring_nf
+            _ ≤ |θ_act - τc_act| + |(g.slotCenter i - τ₀) - (θ_act - τc_act)| :=
+                abs_add_le _ _
+            _ = |θ_act - τc_act| + |(θ_act - τc_act) - (g.slotCenter i - τ₀)| := by
+                rw [abs_sub_comm (g.slotCenter i - τ₀)]
+            _ ≤ M_gap + (1 / 2 + ρ) * g.delta := add_le_add (hM_bd θ_act hθ_act_supp) (by linarith)
+            _ ≤ T := by linarith
+        exact abs_le.mp habs
+      have hpt : ∀ θ ∈ Icc l r ∩ Icc d.thetaMin d.thetaMax,
+          c.cost θ τ₁ - c.cost θ (a₀ + d.cumArrivalOffset θ) ≤
+            Δa * (-c.profileDeriv (θ - (a₀ + d.cumArrivalOffset θ))) +
+              fp_mid * (τ₀ - (a₀ + d.cumArrivalOffset θ)) + (C_tay + C_cross) := by
+        intro θ ⟨hθ_lr, hθ_supp⟩
+        set τc := a₀ + d.cumArrivalOffset θ
+        have hτc_lo : g.slotStart d a₀ i ≤ τc := by
+          rw [g.slotStart_def, g.cumSlotWidth_eq_cumArrivalOffset]
+          linarith [d.monotone_cumArrivalOffset hθ_lr.1]
+        have hτc_hi : τc ≤ g.slotEnd d a₀ i := by
+          rw [g.slotEnd_def, g.slotStart_def, g.cumSlotWidth_eq_cumArrivalOffset,
+            ← g.slotRight_eq_slotLeft_succ]
+          linarith [d.monotone_cumArrivalOffset hθ_lr.2]
+        have hW_eq : g.slotEnd d a₀ i - g.slotStart d a₀ i = g.slotWidth d i :=
+          g.slotEnd_sub_slotStart d a₀ i
+        have hdist_τ : |τ₀ - τc| ≤ ρ * g.delta / 2 := by
+          have h1 : |τ₀ - τc| ≤ g.slotWidth d i / 2 := by
+            dsimp only [τ₀]
+            rw [slotCentroid_eq, abs_le]
+            exact ⟨by linarith, by linarith⟩
+          linarith
+        have hdist_tot : |Δa + (τ₀ - τc)| ≤ (1 + ρ) * g.delta / 2 := by
+          calc |Δa + (τ₀ - τc)| ≤ |Δa| + |τ₀ - τc| := abs_add_le _ _
+            _ ≤ g.delta / 2 + ρ * g.delta / 2 := add_le_add hΔa hdist_τ
+            _ = (1 + ρ) * g.delta / 2 := by ring
+        have hrem : (c.ddotMax / 2) * (Δa + (τ₀ - τc)) ^ 2 ≤ C_tay := by
+          have hsq : (Δa + (τ₀ - τc)) ^ 2 ≤ ((1 + ρ) * g.delta / 2) ^ 2 := by
+            rw [← sq_abs (Δa + (τ₀ - τc))]
+            exact pow_le_pow_left₀ (abs_nonneg _) hdist_tot 2
+          calc (c.ddotMax / 2) * (Δa + (τ₀ - τc)) ^ 2
+              ≤ (c.ddotMax / 2) * ((1 + ρ) * g.delta / 2) ^ 2 :=
+                mul_le_mul_of_nonneg_left hsq
+                  (div_nonneg (le_of_lt (c.ddotMax_pos g.T_pos)) (by norm_num))
+            _ = C_tay := by dsimp [C_tay]; ring
+        have hdist_θ : |θ - g.slotCenter i| ≤ g.delta / 2 := by
+          dsimp only [l, r] at hθ_lr
+          rw [g.slotLeft_eq_slotCenter_sub, g.slotRight_eq_slotCenter_add] at hθ_lr
+          rw [abs_le]
+          exact ⟨by linarith [hθ_lr.1], by linarith [hθ_lr.2]⟩
+        have hdist_arg : |(θ - τc) - (g.slotCenter i - τ₀)| ≤ (1 + ρ) * g.delta / 2 := by
+          calc |(θ - τc) - (g.slotCenter i - τ₀)|
+              = |(θ - g.slotCenter i) + (τ₀ - τc)| := by ring_nf
+            _ ≤ |θ - g.slotCenter i| + |τ₀ - τc| := abs_add_le _ _
+            _ ≤ g.delta / 2 + ρ * g.delta / 2 := add_le_add hdist_θ hdist_τ
+            _ = (1 + ρ) * g.delta / 2 := by ring
+        have hθτc_mem : θ - τc ∈ Icc (-T) T :=
+          abs_le.mp (le_trans (hM_bd θ hθ_supp) (le_of_lt hM_lt))
+        have hθτ1_mem : θ - τ₁ ∈ Icc (-T) T := by
+          have hτ1_int : τ₁ ∈ Icc (g.slotStart d a₁ i) (g.slotEnd d a₁ i) := by
+            have hab := g.slotStart_le_slotEnd d a₁ i
+            dsimp only [τ₁]; rw [slotCentroid_eq]; exact ⟨by linarith, by linarith⟩
+          exact hdev_t θ ⟨hθ_lr, hθ_supp⟩ τ₁ hτ1_int
+        have hlip_fp : |(-c.profileDeriv (θ - τc)) - fp_mid| ≤
+            c.ddotMax * ((1 + ρ) * g.delta / 2) := by
+          have hl := c.abs_profileDeriv_sub_le hmid_mem hθτc_mem
+          have hneg : |(-c.profileDeriv (θ - τc)) - fp_mid| =
+              |c.profileDeriv (θ - τc) - c.profileDeriv (g.slotCenter i - τ₀)| := by
+            dsimp [fp_mid]
+            rw [show -c.profileDeriv (θ - τc) - -c.profileDeriv (g.slotCenter i - τ₀) =
+              -(c.profileDeriv (θ - τc) - c.profileDeriv (g.slotCenter i - τ₀)) by ring, abs_neg]
+          rw [hneg]
+          exact le_trans hl (mul_le_mul_of_nonneg_left hdist_arg (le_of_lt (c.ddotMax_pos g.T_pos)))
+        have hcross : ((-c.profileDeriv (θ - τc)) - fp_mid) * (τ₀ - τc) ≤ C_cross := by
+          calc ((-c.profileDeriv (θ - τc)) - fp_mid) * (τ₀ - τc)
+              ≤ |((-c.profileDeriv (θ - τc)) - fp_mid) * (τ₀ - τc)| := le_abs_self _
+            _ = |(-c.profileDeriv (θ - τc)) - fp_mid| * |τ₀ - τc| := abs_mul _ _
+            _ ≤ (c.ddotMax * ((1 + ρ) * g.delta / 2)) * (ρ * g.delta / 2) :=
+                mul_le_mul hlip_fp hdist_τ (abs_nonneg _)
+                  (mul_nonneg (le_of_lt (c.ddotMax_pos g.T_pos))
+                    (div_nonneg (mul_nonneg (by linarith) (le_of_lt g.delta_pos)) (by norm_num)))
+            _ = C_cross := by dsimp [C_cross]; ring
+        have htay := (c.profile_taylor_bounds hθτc_mem hθτ1_mem).2
+        have hdiff : (θ - τ₁) - (θ - τc) = -(Δa + (τ₀ - τc)) := by rw [hτ_shift]; ring
+        rw [hdiff, neg_sq] at htay
+        rw [c.cost_def, c.cost_def]
+        linarith
+      have hstep23 : (∫ θ in l..r, d.nu θ * c.cost θ τ₁) -
+          (∫ θ in l..r, d.nu θ * c.cost θ (a₀ + d.cumArrivalOffset θ)) ≤
+          Δa * (∫ θ in l..r, d.nu θ * (-c.profileDeriv (θ - (a₀ + d.cumArrivalOffset θ)))) +
+            (C_tay + C_cross) * g.slotDemand d i := by
+        have hsub : (∫ θ in l..r, d.nu θ * c.cost θ τ₁) -
+            (∫ θ in l..r, d.nu θ * c.cost θ (a₀ + d.cumArrivalOffset θ)) =
+            ∫ θ in l..r, d.nu θ * (c.cost θ τ₁ - c.cost θ (a₀ + d.cumArrivalOffset θ)) := by
+          rw [← intervalIntegral.integral_sub
+            (intervalIntegrable_nu_mul_continuous d (c.continuous_cost_fst τ₁) l r)
+            (intervalIntegrable_nu_mul_continuous d hcont_diag l r)]
+          refine intervalIntegral.integral_congr fun θ _ ↦ by ring
+        rw [hsub]
+        have hcont_sym : Continuous (fun θ ↦ τ₀ - (a₀ + d.cumArrivalOffset θ)) :=
+          continuous_const.sub (continuous_const.add d.continuous_cumArrivalOffset)
+        have hcont_rhs : Continuous (fun θ ↦
+            Δa * (-c.profileDeriv (θ - (a₀ + d.cumArrivalOffset θ))) +
+              fp_mid * (τ₀ - (a₀ + d.cumArrivalOffset θ)) + (C_tay + C_cross)) :=
+          ((continuous_const.mul hcont_foc).add (continuous_const.mul hcont_sym)).add
+            continuous_const
+        calc (∫ θ in l..r, d.nu θ * (c.cost θ τ₁ - c.cost θ (a₀ + d.cumArrivalOffset θ)))
+            ≤ ∫ θ in l..r, d.nu θ *
                 (Δa * (-c.profileDeriv (θ - (a₀ + d.cumArrivalOffset θ))) +
-                  fp_mid * (τ₀ - (a₀ + d.cumArrivalOffset θ)) + (C_tay + C_cross))) =
-                fun θ ↦
-                  (Δa * (d.nu θ * (-c.profileDeriv (θ - (a₀ + d.cumArrivalOffset θ)))) +
-                    fp_mid * (d.nu θ * (τ₀ - (a₀ + d.cumArrivalOffset θ)))) +
-                    (C_tay + C_cross) * d.nu θ := by ext θ; ring
-            have hi1 : IntervalIntegrable
-                (fun θ ↦ Δa * (d.nu θ * (-c.profileDeriv (θ - (a₀ + d.cumArrivalOffset θ)))))
-                volume l r := (intervalIntegrable_nu_mul_continuous d hcont_foc l r).const_mul Δa
-            have hi2 : IntervalIntegrable
-                (fun θ ↦ fp_mid * (d.nu θ * (τ₀ - (a₀ + d.cumArrivalOffset θ)))) volume l r :=
-              (intervalIntegrable_nu_mul_continuous d hcont_sym l r).const_mul fp_mid
-            have hi3 : IntervalIntegrable (fun θ ↦ (C_tay + C_cross) * d.nu θ) volume l r :=
-              (d.intervalIntegrable_nu l r).const_mul (C_tay + C_cross)
-            have hdem : (∫ θ in l..r, d.nu θ) = g.slotDemand d i := rfl
-            rw [hdecomp, intervalIntegral.integral_add (hi1.add hi2) hi3,
-              intervalIntegral.integral_add hi1 hi2,
-              intervalIntegral.integral_const_mul, intervalIntegral.integral_const_mul,
-              intervalIntegral.integral_const_mul, hdem]
-        _ = Δa * (∫ θ in l..r, d.nu θ * (-c.profileDeriv (θ - (a₀ + d.cumArrivalOffset θ)))) +
-              (C_tay + C_cross) * g.slotDemand d i := by
-            rw [hsym_zero, mul_zero, add_zero]
-    have hvar : (1 / 24) * c.ddotMax * (d.peakRate / d.mu) ^ 2 * g.delta ^ 2 = C_var := rfl
-    rw [hvar] at hstep1
-    linarith
+                  fp_mid * (τ₀ - (a₀ + d.cumArrivalOffset θ)) + (C_tay + C_cross)) := by
+              refine intervalIntegral.integral_mono_on hlr
+                (intervalIntegrable_nu_mul_continuous d
+                  ((c.continuous_cost_fst τ₁).sub hcont_diag) l r)
+                (intervalIntegrable_nu_mul_continuous d hcont_rhs l r) fun θ hθ ↦ ?_
+              by_cases hsupp : θ ∈ Icc d.thetaMin d.thetaMax
+              · exact mul_le_mul_of_nonneg_left (hpt θ ⟨hθ, hsupp⟩) (d.nu_nonneg θ)
+              · simp only [d.nu_support θ hsupp, zero_mul, le_refl]
+          _ = Δa * (∫ θ in l..r, d.nu θ * (-c.profileDeriv (θ - (a₀ + d.cumArrivalOffset θ)))) +
+                fp_mid * (∫ θ in l..r, d.nu θ * (τ₀ - (a₀ + d.cumArrivalOffset θ))) +
+                (C_tay + C_cross) * g.slotDemand d i := by
+              have hdecomp : (fun θ ↦ d.nu θ *
+                  (Δa * (-c.profileDeriv (θ - (a₀ + d.cumArrivalOffset θ))) +
+                    fp_mid * (τ₀ - (a₀ + d.cumArrivalOffset θ)) + (C_tay + C_cross))) =
+                  fun θ ↦
+                    (Δa * (d.nu θ * (-c.profileDeriv (θ - (a₀ + d.cumArrivalOffset θ)))) +
+                      fp_mid * (d.nu θ * (τ₀ - (a₀ + d.cumArrivalOffset θ)))) +
+                      (C_tay + C_cross) * d.nu θ := by ext θ; ring
+              have hi1 : IntervalIntegrable
+                  (fun θ ↦ Δa * (d.nu θ * (-c.profileDeriv (θ - (a₀ + d.cumArrivalOffset θ)))))
+                  volume l r := (intervalIntegrable_nu_mul_continuous d hcont_foc l r).const_mul Δa
+              have hi2 : IntervalIntegrable
+                  (fun θ ↦ fp_mid * (d.nu θ * (τ₀ - (a₀ + d.cumArrivalOffset θ)))) volume l r :=
+                (intervalIntegrable_nu_mul_continuous d hcont_sym l r).const_mul fp_mid
+              have hi3 : IntervalIntegrable (fun θ ↦ (C_tay + C_cross) * d.nu θ) volume l r :=
+                (d.intervalIntegrable_nu l r).const_mul (C_tay + C_cross)
+              have hdem : (∫ θ in l..r, d.nu θ) = g.slotDemand d i := rfl
+              rw [hdecomp, intervalIntegral.integral_add (hi1.add hi2) hi3,
+                intervalIntegral.integral_add hi1 hi2,
+                intervalIntegral.integral_const_mul, intervalIntegral.integral_const_mul,
+                intervalIntegral.integral_const_mul, hdem]
+          _ = Δa * (∫ θ in l..r, d.nu θ * (-c.profileDeriv (θ - (a₀ + d.cumArrivalOffset θ)))) +
+                (C_tay + C_cross) * g.slotDemand d i := by
+              rw [hsym_zero, mul_zero, add_zero]
+      have hvar : (1 / 24) * c.ddotMax * (d.peakRate / d.mu) ^ 2 * g.delta ^ 2 = C_var := rfl
+      rw [hvar] at hstep1
+      linarith
+    · have hnu0 : ∀ θ ∈ Icc l r, d.nu θ = 0 := fun θ hθ ↦
+        d.nu_support θ fun hsupp ↦ hne ⟨θ, hθ, hsupp⟩
+      have hdem0 : g.slotDemand d i = 0 := by
+        rw [g.slotDemand_def]
+        have hcongr : (∫ θ in l..r, d.nu θ) = ∫ _θ in l..r, (0 : ℝ) := by
+          refine intervalIntegral.integral_congr fun θ hθ ↦ ?_
+          rw [uIcc_of_le hlr] at hθ
+          exact hnu0 θ hθ
+        rw [hcongr, intervalIntegral.integral_zero]
+      have hw0 : g.slotWidth d i = 0 := by rw [g.slotWidth_def, hdem0, zero_div]
+      dsimp only [l, r]
+      rw [ite_eq_left hw0,
+        integral_nu_mul_eq_zero_of_slotWidth_eq_zero g d hw0 hcont_diag,
+        integral_nu_mul_eq_zero_of_slotWidth_eq_zero g d hw0 hcont_foc, hdem0]
+      norm_num
   rw [g.efficiencyLoss_def, contOptCost_def, profileStartObj_eq]
   change g.slotSocialCost d c.toScheduleCostBase a₁ -
       (∫ θ in d.thetaMin..d.thetaMax, d.nu θ * c.cost θ (a₀ + d.cumArrivalOffset θ)) ≤ _
@@ -1301,8 +1431,36 @@ theorem efficiencyLoss_le_explicit {T : ℝ} (g : SlotGrid T) (d : DemandDensity
 `eq:eff_loss_quadratic`): there exists $C_L > 0$ depending only on the primitives $(T, d, c)$
 such that $L^*(\Delta) \le N C_L \Delta^2$ for every uniform slot grid. -/
 theorem efficiencyLoss_quadratic {T : ℝ} (d : DemandDensity T) (c : ScheduleDelayCost T) :
-    ∃ C_L > 0, ∀ g : SlotGrid T, g.efficiencyLoss d c ≤ d.totalMass * C_L * g.delta ^ 2 :=
-  ⟨effLossConst d c, effLossConst_pos d c, fun g ↦ g.efficiencyLoss_le_explicit d c⟩
+    ∃ C_L > 0, ∀ g : SlotGrid T, g.efficiencyLoss d c ≤ d.totalMass * C_L * g.delta ^ 2 := by
+  obtain ⟨C_lin, hC_lin_pos, hlin⟩ := efficiencyLoss_le_linear d c
+  obtain ⟨Δ₀, hΔ₀_pos, hexp⟩ := efficiencyLoss_le_explicit d c
+  refine ⟨max (effLossConst d c) (C_lin / Δ₀),
+    lt_of_lt_of_le (effLossConst_pos d c) (le_max_left _ _), fun g ↦ ?_⟩
+  have hnonneg : 0 ≤ d.totalMass := le_of_lt d.totalMass_pos
+  have hsq : 0 ≤ g.delta ^ 2 := sq_nonneg g.delta
+  by_cases hδ : g.delta ≤ Δ₀
+  · have h1 := hexp g hδ
+    have h2 : d.totalMass * effLossConst d c * g.delta ^ 2 ≤
+        d.totalMass * max (effLossConst d c) (C_lin / Δ₀) * g.delta ^ 2 :=
+      mul_le_mul_of_nonneg_right (mul_le_mul_of_nonneg_left (le_max_left _ _) hnonneg) hsq
+    linarith
+  · have hδ_gt : Δ₀ < g.delta := lt_of_not_ge hδ
+    have h1 := hlin g
+    have h2 : g.delta ≤ g.delta ^ 2 / Δ₀ := by
+      have : Δ₀ * g.delta ≤ g.delta * g.delta :=
+        mul_le_mul_of_nonneg_right (le_of_lt hδ_gt) (le_of_lt g.delta_pos)
+      rw [le_div_iff₀ hΔ₀_pos]
+      linarith [show g.delta * g.delta = g.delta ^ 2 by ring]
+    have h3 : d.totalMass * C_lin * g.delta ≤ d.totalMass * (C_lin / Δ₀) * g.delta ^ 2 := by
+      have hcoef : 0 ≤ d.totalMass * C_lin :=
+        mul_nonneg hnonneg (le_of_lt hC_lin_pos)
+      calc d.totalMass * C_lin * g.delta
+          ≤ d.totalMass * C_lin * (g.delta ^ 2 / Δ₀) := mul_le_mul_of_nonneg_left h2 hcoef
+        _ = d.totalMass * (C_lin / Δ₀) * g.delta ^ 2 := by ring
+    have h4 : d.totalMass * (C_lin / Δ₀) * g.delta ^ 2 ≤
+        d.totalMass * max (effLossConst d c) (C_lin / Δ₀) * g.delta ^ 2 :=
+      mul_le_mul_of_nonneg_right (mul_le_mul_of_nonneg_left (le_max_right _ _) hnonneg) hsq
+    linarith
 
 end SlotGrid
 

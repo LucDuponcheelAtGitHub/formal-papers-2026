@@ -2,8 +2,8 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Riccardo Marchesi, "Beyond Murray's Law:
-   Non-Universal Branching Exponents from Vessel-Wall Metabolic Costs", arXiv:2603.13687 (v1),
-   https://arxiv.org/abs/2603.13687v1. Original paper copyright (c) 2026 the author(s), licensed
+   Non-Universal Branching Exponents from Vessel-Wall Metabolic Costs", arXiv:2603.13687 (v3),
+   https://arxiv.org/abs/2603.13687v3. Original paper copyright (c) 2026 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
    statements and proofs translated and formalized in Lean 4; no endorsement by the original
@@ -23,7 +23,7 @@ import Mathlib.Analysis.SpecialFunctions.Pow.Deriv
 # Scaling Laws, Single-Term Classification, and Uniqueness of Murray Scaling
 
 This module formalizes the scaling-law results of Section 3 (`sec:results`) of
-`arXiv:2603.13687v1`:
+`arXiv:2603.13687v3`:
 
 1. **Cauchy's functional equation on `(0, ∞)` and Lemma 2 (`lem:cauchy`)**: Equivalence between a
    universal branching exponent `r*(Q₁ + Q₂) ^ α = r*(Q₁) ^ α + r*(Q₂) ^ α` and power-law optimal
@@ -43,7 +43,7 @@ This module formalizes the scaling-law results of Section 3 (`sec:results`) of
 
 - `cauchy_functional_eq_Ioi`, `murray_law_iff_power_law`, `optimalRadius_murray_law_iff_power_law`,
   `optimalRadius_exists_murray_law_iff_power_law`:
-  Section 3, Lemma `lem:cauchy` of `arXiv:2603.13687v1`.
+  Section 3, Lemma `lem:cauchy` of `arXiv:2603.13687v3`.
 - `twoTermCost`, `twoTermOptimalRadius`, `twoTermOptimalRadius_isMinOn`,
   `twoTermOptimalRadius_unique`, `twoTerm_murray_exponent`, `classification_table_values`:
   Section 3, Theorem `thm:single`, `eq:alpha_gamma`, and Table `tab:classification`.

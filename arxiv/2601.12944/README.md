@@ -1,5 +1,7 @@
 # Concavity of Tsallis Entropy and Tsallis Entropy Power along Heat Flow (`arXiv:2601.12944v3`)
 
+> This formalization is of v3 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 ## Formalization Notes
 
 1. **Missing finite-entropy hypothesis at $q = 1$ ($\delta = 1$) in Theorem 2, Corollary 3, Theorem 5, and the de Bruijn / Shannon remark (`mm.tex`, lines 216, 220–221, 226–237, 248–254, 277–292)**

@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Tomoki Yamagami, Mikio Hasegawa, Takatomo
    Mihana, Ryoichi Horisaki, Atsushi Uchida, "Autocorrelation effects in a stochastic-process
-   model for solving two-armed bandit problems", arXiv:2603.05559 (v1),
+   model for solving two-armed bandit problems", arXiv:2603.05559 (v2),
    https://arxiv.org/abs/2603.05559. Original paper copyright (c) 2026 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -17,7 +17,7 @@ public import Mathlib.Algebra.Order.Floor.Ring
 /-!
 # Time-Series-Based Decision-Making Model and Two-Valued Markov Signal
 
-This module formalizes Section 2 and Section 4.1 of Yamagami et al. (`arXiv:2603.05559v1`),
+This module formalizes Section 2 and Section 4.1 of Yamagami et al. (`arXiv:2603.05559v2`),
 defining:
 
 1. **Two-armed bandit tug-of-war decision rule**: arm selection by comparing the driving signal
@@ -48,7 +48,7 @@ defining:
 
 ## Source correspondence
 
-* `00_tsdm.tex` (`arXiv:2603.05559v1`):
+* `00_tsdm.tex` (`arXiv:2603.05559v2`):
   * `\label{modeling:subsec:signal}` (Step 1, Eqs. `\label{modeling:eq:updateA}`): `Arm`,
     `selectArm`, `updateThreshold`,
     `updateThreshold_mem_Icc`.

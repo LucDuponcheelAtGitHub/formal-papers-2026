@@ -1,5 +1,7 @@
 # Formalization of `arXiv:2602.02247` — Energy Equation Derivation for the Shallow Water Linearized Moment Equations
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 ## Formalization Notes
 
 The notes below record two minor typographical discrepancies in the preliminary displays of Julian Koellermeier's preprint *"A new Energy Equation Derivation for the Shallow Water Linearized Moment Equations"* (`arXiv:2602.02247v1`, `ACOMEN2025_extended_abstract_accepted.tex`, submitted 2026-02-02, updated 2026-02-03), together with their repairs and compiling Lean 4 counterexamples on physical shallow-water states. The main SWLME energy derivation in Section 3 is completely unaffected and holds verbatim as written.

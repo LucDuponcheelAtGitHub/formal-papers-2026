@@ -52,8 +52,8 @@ $p$-Laplacian (`arXiv:2609.13209`).
 
 ## Source correspondence
 
-* `Garofalo-1993-notes-arxiv.tex`, `\eqref{gen}`, `\eqref{me}`,
-  `\eqref{norm}`, and $\Lambda(s) := 2s\Phi''(s) + \Phi'(s)$:
+* `Garofalo-1993-notes-arxiv.tex`, equations (1), (2), (3),
+  and $\Lambda(s) := 2s\Phi''(s) + \Phi'(s)$:
   `structureFn`, `diffusionOp`, `pLaplacianPotential`,
   `trace_diffusionOp_pLaplacianPotential_eq_classicalPLaplacian`, `normalizedPLaplacianOp`.
 * `garofalo-1993-notes-scan.pdf`, equations (1)--(4), (9), (15),
@@ -408,7 +408,7 @@ theorem trace_diffusionOp_pLaplacianPotential_eq_classicalPLaplacian {p : ℝ} (
 
 /-- Dividing `classicalPLaplacian p u x` by $\|\nabla u(x)\|^{p - 2}$ yields the normalized
 $p$-Laplacian $\Delta u(x) + (p - 2)\|\nabla u(x)\|^{-2}\Delta_\infty u(x)$
-(equation `\eqref{norm}`) whenever $\nabla u(x) \ne 0$. -/
+(equation (3)) whenever $\nabla u(x) \ne 0$. -/
 theorem classicalPLaplacian_div_norm_rpow (p : ℝ) (u : E → ℝ) {x : E} (hx : ∇ u x ≠ 0) :
     classicalPLaplacian p u x / ‖∇ u x‖ ^ (p - 2) =
       Δ u x + (p - 2) * ‖∇ u x‖ ^ (-2 : ℝ) * infinityLaplacian u x := by

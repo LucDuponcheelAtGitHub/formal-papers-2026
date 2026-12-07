@@ -48,7 +48,7 @@ matrices, and Frobenius regression objective from Section 3 of
 
 ## Source correspondence
 
-* `main.tex`, Section 3 (`\label{sec:edmdc}`, lines 100–144):
+* `main.tex`, Section 3 (lines 100–144):
   - Equations (1)–(5): `isControlledTrajectory`, `liftedDesignMatrix`, `edmdcDesignMatrix`,
     `liftedNextMatrix`, `edmdcObjective`, `edmdcObjective_eq_sum_sq`.
 

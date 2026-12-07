@@ -1,8 +1,10 @@
-# Formalization of `arXiv:2610.26737v1` — *The sum–product conjecture holds for fixed-field lattice product constructions*
+# Formalization of `arXiv:2610.26737v2` — *The sum–product conjecture holds for fixed-field lattice product constructions*
+
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
 
 ## Formalization Notes
 
-All definitions, lemmas, propositions, theorems, and corollaries in Sections 1–5 of `arXiv:2610.26737v1` are formalized faithfully under `namespace Papers.arxiv_2610_26737`, with no mathematical divergences from the preprint. Concrete non-vacuity witnesses are included for the main results, including a totally real quadratic witness on $\mathbb{Q}(\sqrt{2})$ for Corollary 1.4 (`Papers.arxiv_2610_26737.bssz_fixed_field_obstruction_adjoinRoot_X_sq_sub_two`, `Papers.arxiv_2610_26737.exists_totallyReal_deg_two_bssz_witness`), Sidon/non-Sidon benchmarks on $\mathbb{Z}$ for Lemma 3.3, and a dyadic rational arithmetic–geometric progression witness for Corollary 5.2 (`Papers.arxiv_2610_26737.maximal_sumset_dyadic_arithGeomProdSet_rat`).
+All definitions, lemmas, propositions, theorems, and corollaries in Sections 1–5 of `arXiv:2610.26737v2` are formalized faithfully under `namespace Papers.arxiv_2610_26737`, with no mathematical divergences from the preprint. Concrete non-vacuity witnesses are included for the main results, including a totally real quadratic witness on $\mathbb{Q}(\sqrt{2})$ for Corollary 1.4 (`Papers.arxiv_2610_26737.bssz_fixed_field_obstruction_adjoinRoot_X_sq_sub_two`, `Papers.arxiv_2610_26737.exists_totallyReal_deg_two_bssz_witness`), Sidon/non-Sidon benchmarks on $\mathbb{Z}$ for Lemma 3.3, and a dyadic rational arithmetic–geometric progression witness for Corollary 5.2 (`Papers.arxiv_2610_26737.maximal_sumset_dyadic_arithGeomProdSet_rat`).
 
 ## Axioms
 
@@ -16,14 +18,14 @@ All declarations in `Papers/arxiv_2610_26737/*.lean` compile with zero `sorry`s 
 - **Title**: *The sum-product conjecture holds for fixed-field lattice product constructions*
 - **Authors**: Harrison Lemley and David Chew
 - **Copyright**: Copyright © 2026 Harrison Lemley and David Chew (retained under the source license)
-- **Source**: [https://arxiv.org/abs/2610.26737](https://arxiv.org/abs/2610.26737) (`arXiv:2610.26737v1`, October 26, 2026; `main.tex`)
+- **Source**: [https://arxiv.org/abs/2610.26737](https://arxiv.org/abs/2610.26737) (`arXiv:2610.26737v2`, October 26, 2026; `main.tex`)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (`CC BY 4.0`) — [https://creativecommons.org/licenses/by/4.0/](https://creativecommons.org/licenses/by/4.0/) (legal code: [https://creativecommons.org/licenses/by/4.0/legalcode](https://creativecommons.org/licenses/by/4.0/legalcode))
 - **Disclaimer of Warranties**: The original preprint is licensed without warranties of any kind, as set forth in Section 5 of `CC BY 4.0` ([https://creativecommons.org/licenses/by/4.0/legalcode](https://creativecommons.org/licenses/by/4.0/legalcode)).
 - **Modifications / Adaptation Notice**: These Lean 4 modules (`Papers/arxiv_2610_26737/*.lean`) together with `README.md` constitute an AI-generated formalization adapted from the source preprint by translating and formalizing its mathematical definitions, statements, and proofs in Lean 4. No endorsement by, or affiliation with, the original authors or copyright holders is implied.
 
 ## Scope
 
-This directory formalizes Sections 1–5 of `arXiv:2610.26737v1` (Section 6 of the preprint consists solely of author disclosures), organized under `Papers/arxiv_2610_26737/*.lean` (`namespace Papers.arxiv_2610_26737`).
+This directory formalizes Sections 1–5 of `arXiv:2610.26737v2` (Section 6 of the preprint consists solely of author disclosures), organized under `Papers/arxiv_2610_26737/*.lean` (`namespace Papers.arxiv_2610_26737`).
 
 - **Supporting arithmetic infrastructure**: Builds on Kunrui Yu's $p$-adic linear forms in logarithms bound (`NumberField.yu_padicLogarithms_bound` in `PaperLib.NumberTheory.DiophantineApproximation.YuPadicLogarithms`, supplying the finite-place half of Corollary 3.5), Baker–Wüstholz's multiplicative bound (`NumberField.bakerWustholz_norm_prod_zpow_sub_one`, derived in `PaperLib` from `PaperLib.NumberField.matveev_reducedDegree_linearForm_log`, supplying the archimedean half of Corollary 3.5), Dirichlet's unit theorem, $S$-unit logarithmic lattices and exponent-height bounds (`TauCeti.NumberTheory.NumberField.SUnits.ExponentHeight`), global places and product formula (`TauCeti.NumberTheory.NumberField.Global.Places`), bounded-height unit counting (`PaperLib.NumberTheory.NumberField.UnitHeightCount`), and Minkowski finiteness in totally real number fields (`PaperLib.NumberTheory.NumberField.TotallyRealBounded`).
 

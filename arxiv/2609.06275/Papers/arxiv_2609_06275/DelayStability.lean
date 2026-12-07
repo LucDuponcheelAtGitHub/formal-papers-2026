@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Jeffrey Humpherys, "Riccati Stability
-   Without Auxiliary Matrices", arXiv:2609.06275, https://arxiv.org/abs/2609.06275v1. Public
+   Without Auxiliary Matrices", arXiv:2609.06275, https://arxiv.org/abs/2609.06275v2. Public
    domain dedication under CC0 1.0 (https://creativecommons.org/publicdomain/zero/1.0/),
    provided without warranties (see
    https://creativecommons.org/publicdomain/zero/1.0/legalcode). Modifications: formalized in
@@ -21,7 +21,7 @@ import Mathlib.Analysis.Calculus.MeanValue
 
 This module formalizes the time-domain linear delay system and Lyapunov–Krasovskii stability
 framework from Section 1 (`\eqref{eq:delay}`–`\eqref{eq:lmi}`, lines 33–61) of Jeffrey Humpherys,
-*Riccati Stability Without Auxiliary Matrices* (`arXiv:2609.06275v1`):
+*Riccati Stability Without Auxiliary Matrices* (`arXiv:2609.06275v2`):
 
 - `IsDelaySol`: forward classical solutions `x : ℝ → n → ℝ` of
   `x'(t) = A *ᵥ x t + B *ᵥ x (t - τ)` with continuous initial history on `[-τ, 0]` and right
@@ -52,7 +52,7 @@ framework from Section 1 (`\eqref{eq:delay}`–`\eqref{eq:lmi}`, lines 33–61) 
 
 ## Source correspondence
 
-`arXiv:2609.06275v1`, Section 1 (lines 33–61 of `Riccati_final.tex`):
+`arXiv:2609.06275v2`, Section 1 (lines 33–61 of `Riccati_final.tex`):
 - `\label{eq:delay}`, `\label{eq:lmi}`: `IsDelaySol`, `lyapunovKrasovskii`,
   `riccatiLMI`, `hasDerivAt_lyapunovKrasovskii`,
   `antitoneOn_lyapunovKrasovskii_of_riccatiLMI_neg`, `tendsto_zero_of_riccatiLMI_neg`.

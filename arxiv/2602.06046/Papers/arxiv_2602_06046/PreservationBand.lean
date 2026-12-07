@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Amadeus Brandes, "The Preservation
-   Tradeoff: A Thermodynamic Bound in the Diminishing-Returns Regime", arXiv:2602.06046 (v1),
+   Tradeoff: A Thermodynamic Bound in the Diminishing-Returns Regime", arXiv:2602.06046 (v2),
    https://arxiv.org/abs/2602.06046. Original paper copyright (c) 2026 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -22,7 +22,7 @@ import Mathlib.Analysis.SpecialFunctions.ExpDeriv
 This module formalizes the conditional lower bound, exact Lambert $W$ linear reference solution,
 30–50% preservation band, smooth saturation bound, and Figure 1 benchmarks from Sections 4–5 of
 Amadeus Brandes's *"The Preservation Tradeoff: A Thermodynamic Bound in the Diminishing-Returns
-Regime"* (`arXiv:2602.06046v1`):
+Regime"* (`arXiv:2602.06046v2`):
 
 1. **Half-capacity cutoff function $c(a)$ (Eq. 15)**: $c(a) = (e^{a/2} - 1) / (a/2) > 1$ is
    strictly increasing on $(0, \infty)$.
@@ -59,7 +59,7 @@ Regime"* (`arXiv:2602.06046v1`):
 
 ## Source correspondence
 
-In `preservation_tradeoff_arXiv_ABrandes.tex` (`arXiv:2602.06046v1`):
+In `preservation_tradeoff_arXiv_ABrandes.tex` (`arXiv:2602.06046v2`):
 * Section 4 (Definition 2, Smooth Saturation): `smooth_saturation_stiffness_half_le`.
 * Section 5 (Lower Bound Conditional, Eq. `\ref{eq:c_of_a}`): `linearReferenceCutoff`,
   `preservationStiffness_linear_half`, `one_lt_linearReferenceCutoff`,

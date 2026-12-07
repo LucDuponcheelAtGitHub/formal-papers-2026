@@ -61,7 +61,7 @@ standard Lean axioms:
    coset shift sum, product aggregation, and off-by-one loop indexing.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2608_02103
 
@@ -256,7 +256,7 @@ theorem erratum_lemma2_5_discontinuous :
   linarith
 
 /-- Constant signed kernel `-1` on `[0, 1] × [0, 1]`. -/
-def erratumNegConstKernel (_ : I × I) : ℝ := -1
+abbrev erratumNegConstKernel (_ : I × I) : ℝ := -1
 
 private lemma integral_unitInterval_coe : ∫ y : I, (y : ℝ) = 1 / 2 := by
   have hcoe : ∫ y : I, (y : ℝ) = ∫ y in Set.Icc (0 : ℝ) 1, y ∂volume := by
@@ -279,7 +279,7 @@ theorem erratum_theorem2_1_signed_kernel :
       (let u : C(I, ℝ) := ⟨fun x ↦ 1 - (x : ℝ), continuous_const.sub continuous_subtype_val⟩
        (∀ y : I, u y ≤ u 0) ∧ 0 ≤ u 0 ∧ 0 < kernelOp erratumNegConstKernel u 0) ∧
       (let u₀ : C(I, ℝ) := ⟨Subtype.val, continuous_subtype_val⟩
-       let W := kernelOpCLM_of_continuous (w := erratumNegConstKernel) continuous_const
+       let W := kernelOpCLMOfContinuous (w := erratumNegConstKernel) continuous_const
        (∀ y : I, 0 ≤ u₀ y) ∧
          (NormedSpace.exp (1 • W) u₀) 0 < 0 ∧
          ∀ μ : Measure I, (NormedSpace.exp (1 • W) u₀) 0 ≠ ∫ y : I, u₀ y ∂μ) := by
@@ -309,8 +309,9 @@ theorem erratum_theorem2_1_signed_kernel :
       (HasCompactSupport.of_compactSpace _)
   have hv₀_eig : W v₀ = v₀ := by
     ext x
-    change kernelOp erratumNegConstKernel v₀ x = v₀ x
-    rw [kernelOp_apply]
+    dsimp only [W]
+    rw [kernelOpCLMOfContinuous_apply (w := erratumNegConstKernel) continuous_const,
+      kernelOp_apply]
     have hint_y : ∫ y : I, ((y : ℝ) - 1 / 2) = 0 := by
       rw [integral_sub hi_val (integrable_const _), integral_unitInterval_coe]
       simp
@@ -322,7 +323,8 @@ theorem erratum_theorem2_1_signed_kernel :
     simp [v₀]
   have hW_one : W 1 = 0 := by
     ext x
-    change kernelOp erratumNegConstKernel (1 : C(I, ℝ)) x = 0
+    dsimp only [W]
+    rw [kernelOpCLMOfContinuous_apply (w := erratumNegConstKernel) continuous_const]
     simp [kernelOp_apply]
   have hdecomp : u₀ = v₀ + (1 / 2 : ℝ) • (1 : C(I, ℝ)) := by
     ext x; simp [u₀, v₀]
@@ -656,7 +658,7 @@ theorem erratum_theorem3_2_not_feller :
         have hnorm : ‖monnaIntInv 2 x - monnaIntInv 2 y‖ = 1 :=
           padicInt_two_norm_eq_one_of_digit_zero_ne (by rw [hxd, hyd]; decide)
         rw [show w (x, y) = gaussianKernel 1 1 by
-          dsimp only [w, padicMonnaKernel_apply]; rw [hnorm]]
+          dsimp only [w]; rw [padicMonnaKernel_apply, hnorm]]
     have hint_eq : ∫ y : I, w (x, y) * φ y = gaussianKernel 1 1 * ∫ y : I, φ y := by
       simp_rw [heq, integral_const_mul]
     have hkop : kernelOp w φ x = gaussianKernel 1 1 * ∫ y : I, φ y := by
@@ -790,8 +792,8 @@ theorem erratum_sec4_1_zero_shift_omission :
       ⟪kozyrevWaveletBasisI 2 (some ⟨1, ⟨0, by norm_num⟩, ⟨0, by norm_num⟩⟩), f⟫_ℂ = 0 := by
   intro f
   have hmem : f ∈ cosetSubspace 2 2 := Submodule.sub_mem _
-    (Submodule.subset_span ⟨⟨1, by norm_num⟩, rfl⟩)
-    (Submodule.subset_span ⟨⟨3, by norm_num⟩, rfl⟩)
+    (cosetIndicatorLp_mem_cosetSubspace 2 2 ⟨1, by norm_num⟩)
+    (cosetIndicatorLp_mem_cosetSubspace 2 2 ⟨3, by norm_num⟩)
   have hne0 : f ≠ 0 := by
     intro h0
     have hin : ⟪cosetIndicatorLp 2 2 ⟨1, by norm_num⟩, f⟫_ℂ = 0 := by rw [h0, inner_zero_right]

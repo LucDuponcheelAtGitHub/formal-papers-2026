@@ -43,9 +43,8 @@ standard Lean axioms.
 
 ## Source correspondence
 
-Anchored to `root.tex` (`arXiv:2603.17058v1`, Section VI):
-`\label{sec:example}`, and the concrete $N = 5$
-parameter set and $O(\varepsilon)$ scaling envelopes $R_u(\varepsilon), R_v(\varepsilon)$
+Anchored to `root.tex` (`arXiv:2603.17058v1`, Section VI, `root.tex:1255–1453`): the concrete
+$N = 5$ parameter set and $O(\varepsilon)$ scaling envelopes $R_u(\varepsilon), R_v(\varepsilon)$
 (`root.tex:1336–1453`). `benchmarkIter₁_def` and `benchmarkInexactIter₁_def` provide unfolding
 interfaces for the benchmark iterate sequences.
 

@@ -39,7 +39,7 @@ near-linear $\widetilde{\mathcal{O}}((L + \widehat{L})/\mu)$ iteration complexit
 
 Read against `main.tex` (`arXiv:2603.29128v1`):
 
-- `\label{thm:global-convergence}`, `\label{eq:mu>0A_K-bnd}` (`main.tex:1270-1349`):
+- Theorem 5.3, `Eq. (5.8)` (`main.tex:1270-1349`):
   `excursion_growth_branch`, `excursion_anchor_ge`, `a0_add_sum_theta_a_ge`,
   `sum_theta_a_ge_of_warmup`, `inv_aducaTheta_le_pow_goodIters`,
   `exists_excursion_of_goodIters_lt`, `global_complexity_from_bounds`.
@@ -116,7 +116,7 @@ theorem sInf_div_two_lt_a_one (hp : ValidHyperparams β γ ρ) (hL : 0 < L) (hha
   · rw [h1, hbranch, div_self ha0_pos.ne', Real.sqrt_one, mul_one]
     linarith
 
-/-- Geometric growth-branch identity `(5.4)` (`\label{eq:aj-growth-branch}`, `main.tex:1286`):
+/-- Geometric growth-branch identity `(5.4)` (`main.tex:1286`):
 whenever $a_{j-2} < s_\infty / 2$ and $a_j < s_\infty / 2$ ($j \ge k + 2$, $k \ge 2$), step $j$
 must take the geometric growth branch $a_j = \rho_0 a_{j-1}$. -/
 theorem excursion_growth_branch (hp : ValidHyperparams β γ ρ) (hL : 0 < L) (hhatL : 0 < hatL)
@@ -150,7 +150,7 @@ theorem excursion_growth_branch (hp : ValidHyperparams β γ ρ) (hL : 0 < L) (h
       nlinarith
     linarith
 
-/-- Strict anchor lower bound `(5.5)` (`\label{eq:lb-on-ak-2}`, `main.tex:1292-1321`): for any
+/-- Strict anchor lower bound `(5.5)` (`main.tex:1292-1321`): for any
 contiguous excursion $\{k, \dots, k + t - 1\}$ ($k \ge 2$, $t \ge 1$) of step sizes below
 $s_\infty / 2$ preceded by $a_{k-1} \ge s_\infty / 2$, the anchor $a_{k-2}$ strictly exceeds
 $(s_\infty / 2) \rho_0^{2t}$. -/
@@ -320,7 +320,7 @@ theorem excursion_anchor_lt (hp : ValidHyperparams β γ ρ) (hL : 0 < L) (hhatL
       _ = 8 * sInf * ρ₀ ^ (2 * (t - 2)) := by ring
       _ < a (k - 2) := h8
 
-/-- Non-strict anchor lower bound `(5.5)` (`\label{eq:lb-on-ak-2}`, `main.tex:1320`):
+/-- Non-strict anchor lower bound `Eq. (5.5)` (`main.tex:1320`):
 $(s_\infty / 2) \rho_0^{2t} \le a_{k-2}$. -/
 theorem excursion_anchor_ge (hp : ValidHyperparams β γ ρ) (hL : 0 < L) (hhatL : 0 < hatL)
     (hLseq : ∀ k ≥ 1, 0 ≤ Lseq k ∧ Lseq k ≤ L)
@@ -686,7 +686,7 @@ def goodIters (sInf : ℝ) (a : ℕ → ℝ) (K : ℕ) : Finset ℕ :=
 theorem goodIters_def (sInf : ℝ) (a : ℕ → ℝ) (K : ℕ) :
     goodIters sInf a K = (Finset.Icc 1 K).filter fun j ↦ sInf / 2 ≤ a j := by rfl
 
-/-- Product contraction bound `(5.7)` (`\label{eq:conv-through-theta}`, `main.tex:1340`):
+/-- Product contraction bound `Eq. (5.7)` (`main.tex:1340`):
 for $\mu > 0$ and $s_\infty / 2 < a_0$,
 $\theta_K^{-1} \le \bigl(1 - \frac{(1 - \rho\beta)\mu(s_\infty / 2)}{1 + \mu(s_\infty /
 2)}\bigr)^{|I_1|}$. -/
@@ -769,7 +769,7 @@ theorem inv_aducaTheta_le_pow_goodIters {μ : ℝ} (hp : ValidHyperparams β γ 
     rw [inv_aducaTheta_eq_prod]
     exact le_trans (hprod_range K) (pow_le_pow_of_le_one hq_pos.le hq_le1 hcard_le)
 
-/-- Pigeonhole contiguous-run lemma (`\label{eq:mu>0A_K-bnd}`, `main.tex:1344-1347`):
+/-- Pigeonhole contiguous-run lemma (`Eq. (5.8)`, `main.tex:1344-1347`):
 if $1 \le K$ and $|I_1| < K$, there exists an excursion $\{k, \dots, k + t - 1\} \subseteq
 \{1, \dots, K\}$ with $k \ge 2$ and $t \ge \lfloor K / (|I_1| + 1) \rfloor$ satisfying
 $a_{k-1} \ge s_\infty / 2$, $a_j < s_\infty / 2$ on $[k, k + t - 1]$, and
@@ -958,7 +958,7 @@ theorem aducaExcursionGapBound_def (β γ ρ L hatL a₀ C_gap ε : ℝ) :
           (2 * C_gap / (aducaStepInf β γ ρ L hatL * ε)) / 2⌉₊ := by rfl
 
 /-- Strongly convex near-linear iteration threshold $K_{\mathrm{sc}} := N_{\mathrm{dist}} \cdot
-M_{\mathrm{gap}}$ (`\label{thm:global-convergence}`, `main.tex:1274, 1348`), scaling as
+M_{\mathrm{gap}}$ (Theorem 5.3, `main.tex:1274, 1348`), scaling as
 $\mathcal{O}\bigl(\frac{L + \widehat{L}}{\mu} \log(\frac{\sqrt{C_{\mathrm{dist}}}}{\epsilon})
 (\log(\frac{C_{\mathrm{gap}}}{s_\infty \epsilon}) + T_0)\bigr)$ via `aducaStepInf_ge_div_add`. -/
 def aducaStrongConvexIterBound (β γ ρ μ L hatL a₀ C_gap C_dist ε : ℝ) : ℕ :=
@@ -970,7 +970,7 @@ theorem aducaStrongConvexIterBound_def (β γ ρ μ L hatL a₀ C_gap C_dist ε 
       aducaDistGoodBound β γ ρ μ L hatL C_dist ε *
         aducaExcursionGapBound β γ ρ L hatL a₀ C_gap ε := by rfl
 
-/-- **Theorem 5.3** (`\label{thm:global-convergence}`, `main.tex:1270-1349`):
+/-- **Theorem 5.3** (`main.tex:1270-1349`):
 given ergodic-gap and distance-contraction bounds $A_K \cdot \mathrm{gap}(u) \le C_{\mathrm{gap}}$
 ($u \in S$) and $\theta_K \cdot \mathrm{distSq} \le C_{\mathrm{dist}}$ at horizon $K$, for every
 $\epsilon > 0$:

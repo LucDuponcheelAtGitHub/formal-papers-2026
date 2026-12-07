@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Simone Betteti, Giacomo Baggio, Sandro
    Zampieri, "A Dynamical Theory of Sequential Retrieval in Input-Driven Hopfield Networks",
-   arXiv:2603.03201 (v1), https://arxiv.org/abs/2603.03201v1. Original paper copyright (c) 2026
+   arXiv:2603.03201 (v2), https://arxiv.org/abs/2603.03201v2. Original paper copyright (c) 2026
    the author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/),
    provided without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
    Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
@@ -24,7 +24,7 @@ import Mathlib.Topology.Order.MonotoneConvergence
 
 Formalization of the one-dimensional discrete-time saliency dynamics
 `Z_{t+1} = F_κ(Z_t) = κ (1 - 1 / Z_t)` from *A Dynamical Theory of Sequential Retrieval in
-Input-Driven Hopfield Networks* (`arXiv:2603.03201v1`, Section 3.1 and Appendix 5.2).
+Input-Driven Hopfield Networks* (`arXiv:2603.03201v2`, Section 3.1 and Appendix 5.2).
 
 ## Main declarations
 

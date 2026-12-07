@@ -1,5 +1,7 @@
 # Formalization of *The $n$-total graph of an integral domain*
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 - **Authors**: Myriam AbiHabib, Ayman Badawi
 - **Title**: *The $n$-total graph of an integral domain*
 - **Source**: `arXiv:2601.10845v1` (dated 2026-01-15, updated 2026-01-19; compiled source `Myriam-Ayman-Article.tex`)

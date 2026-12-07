@@ -7,8 +7,8 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Garreth Kemp, Sanjaye Ramgoolam,
-   "Gauge-string duality, monomial bases and graph determinants", arXiv:2603.05259 (v1),
-   https://arxiv.org/abs/2603.05259v1. Original paper copyright (c) 2026 the author(s), licensed
+   "Gauge-string duality, monomial bases and graph determinants", arXiv:2603.05259 (v2),
+   https://arxiv.org/abs/2603.05259v2. Original paper copyright (c) 2026 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
    statements and proofs translated and formalized in Lean 4; no endorsement by the original
@@ -25,7 +25,7 @@ import Mathlib.Data.Fin.Tuple.Sort
 # CASS Algebra Towers, Diagonal Realization, and Induced Degeneracy Graphs
 
 This module formalizes the algebraic setup of Sections 2.0 and 2.2 of Garreth Kemp and Sanjaye
-Ramgoolam, *Gauge-string duality, monomial bases and graph determinants* (`arXiv:2603.05259v1`).
+Ramgoolam, *Gauge-string duality, monomial bases and graph determinants* (`arXiv:2603.05259v2`).
 
 ## Main declarations
 
@@ -57,7 +57,7 @@ Ramgoolam, *Gauge-string duality, monomial bases and graph determinants* (`arXiv
 
 ## Source correspondence
 
-`PaperV6.tex` (`arXiv:2603.05259v1`):
+`PaperV6.tex` (`arXiv:2603.05259v2`):
 * Section 2 (lines 356--378): `canonicalTracePairing`, `exists_diagonal_realization`,
   `canonicalTracePairing_restrict_nondegenerate`, `genSubalgebra`, `CassGeneratorTower`.
 * Section 2.2:

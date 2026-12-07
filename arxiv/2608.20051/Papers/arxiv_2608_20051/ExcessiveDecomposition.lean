@@ -46,12 +46,10 @@ factorization.
 ## Source correspondence
 
 Corresponds to `GridModelFinal_rev.tex`:
-- Section 3 (, lines 325--327): excessive decomposition.
-- Section 6 (, , lines 1333--1438):
-  structural properties, prefix holes, core, permutation corollary, and strip uniqueness of $D$ and
-  $E$.
-- Section 9 (, lines 1841--1853): multi-block matching
-  factorization across BTF leaves.
+- Section 3 (Definition 3.6, lines 325--327): excessive decomposition.
+- Section 6 (Theorem 6.2, Definition 6.3, Corollaries 6.4--6.5, lines 1333--1438): structural
+  properties, prefix holes, core, permutation corollary, and strip uniqueness of $D$ and $E$.
+- Section 9 (Lemma 9.1, lines 1841--1853): multi-block matching factorization across BTF leaves.
 
 ## Formalization Notes
 
@@ -253,7 +251,7 @@ theorem ExcessiveDecomp.forall_isExcessive {G : SimpleGraph V} {T₀ : Brick V}
 
 /-- Constructs the `ExcessiveDecomp G T₀` realizing `btfDecompWith G 𝒜 T₀` for ANY vertically
 oriented brick `T₀` (`T₀.col.card ≤ T₀.row.card`), covering both excessive and non-excessive
-cases uniformly (`Theorem \ref{thm:structural_properties}`). -/
+cases uniformly (Theorem 6.2, `GridModelFinal_rev.tex:1333-1341`). -/
 noncomputable def excessiveDecompWith {G : SimpleGraph V} (𝒜 : MaxHoleAlg G) {T₀ : Brick V}
     (hle : T₀.col.card ≤ T₀.row.card) :
     {dec : ExcessiveDecomp G T₀ // dec.toList = btfDecompWith G 𝒜 T₀} := by
@@ -599,7 +597,7 @@ theorem not_hole_gt_row_in_vstrip_of_isExcessive_le {G : SimpleGraph V} {T₀ B 
   hole_vcount_le_row_of_col_subset_colHall hsub
     (satisfiesColHall_of_isExcessive_noIsolated_le hexc hBno hle) hV₀ hVC
 
-/-- Uniqueness of `D` (`Corollary \ref{cor:unique-DE}`, vertical-strip part): if `0 < δ` (`dBlock
+/-- Uniqueness of `D` (Corollary 6.5, vertical-strip part): if `0 < δ` (`dBlock
 = some D`), then `vstrip T₀ D` contains a maximum hole of `T₀` of `vcount = T₀.row.card + δ`,
 and `D` is the **unique** block `B ∈ dec.toList` whose vertical strip contains a hole of `T₀` of
 `vcount = T₀.row.card + δ`. -/
@@ -639,7 +637,7 @@ theorem ExcessiveDecomp.unique_dBlock_vstrip {G : SimpleGraph V} {T₀ D : Brick
       (by simpa [vstrip_col] using hV₀sub.2)
     omega
 
-/-- Horizontal-strip analogue of `unique_dBlock_vstrip` (`Corollary \ref{cor:unique-DE}`): if
+/-- Horizontal-strip analogue of `unique_dBlock_vstrip` (Corollary 6.5): if
 `(T₀.row.card - T₀.col.card) + (deficit G T₀).toNat > 0` (`eBlock = some E`) and
 `¬ IsExcessive G T₀`, then `hstrip T₀ E` contains a maximum hole of `T₀` of
 `vcount = T₀.row.card + (deficit G T₀).toNat`, and `E` is the **unique** block `B ∈ dec.toList`

@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Mahbod Abtahi, Hamed Rahimian, Amin
    Khademi, "A Two-Stage Stochastic Facility Location Problem with Endogenous Demand Learning",
-   arXiv:2609.37489, https://arxiv.org/abs/2609.37489. Original paper copyright (c) 2026 the
+   arXiv:2609.37489v1, https://arxiv.org/abs/2609.37489. Original paper copyright (c) 2026 the
    author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided
    without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
    Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
@@ -24,7 +24,7 @@ import Mathlib.Analysis.SpecialFunctions.Sqrt
 Formalization of the univariate customer subproblem structural lemmas (`lem:char-g`,
 `lem:min-g`, `cor:min-g`, and `lem:g-signs`) from Section 4 of Abtahi, Rahimian, and Khademi,
 *A Two-Stage Stochastic Facility Location Problem with Endogenous Demand Learning*
-(`arXiv:2609.37489`).
+(`arXiv:2609.37489v1`).
 
 ## Main declarations
 
@@ -88,7 +88,7 @@ Formalization of the univariate customer subproblem structural lemmas (`lem:char
   of `lem:g-signs` holds without restricting the sign of `g_i(x)`.
 -/
 
-@[expose] public section
+public section
 
 open Filter MeasureTheory ProbabilityTheory Set
 open scoped Topology NNReal
@@ -98,8 +98,8 @@ namespace Papers.arxiv_2609_37489
 /-! ### Univariate Aggregates and Derivative Formulas -/
 
 /-- Auxiliary sum `A(n; σ) = ∑ i, q i * φ(g i / h n σ)` appearing in `∂φ/∂n` and `∂φ/∂σ`. -/
-noncomputable def customerSumA {m : ℕ} (h : ℝ → ℝ → ℝ) (q : Fin m → ℝ) (g : Fin m → ℝ)
-    (σ n : ℝ) : ℝ :=
+@[expose] noncomputable def customerSumA {m : ℕ} (h : ℝ → ℝ → ℝ) (q : Fin m → ℝ)
+    (g : Fin m → ℝ) (σ n : ℝ) : ℝ :=
   ∑ i : Fin m, q i * gaussianPDFReal 0 1 (g i / h n σ)
 
 /-- Definitional unfolding of `customerSumA`. -/
@@ -108,8 +108,8 @@ theorem customerSumA_def {m : ℕ} (h : ℝ → ℝ → ℝ) (q : Fin m → ℝ)
 
 /-- Auxiliary sum `B(n; σ) = ∑ i, q i * (g i / h n σ)^2 * φ(g i / h n σ)` in `∂²φ/∂n²` and
 `∂²φ/(∂n ∂σ)`. -/
-noncomputable def customerSumB {m : ℕ} (h : ℝ → ℝ → ℝ) (q : Fin m → ℝ) (g : Fin m → ℝ)
-    (σ n : ℝ) : ℝ :=
+@[expose] noncomputable def customerSumB {m : ℕ} (h : ℝ → ℝ → ℝ) (q : Fin m → ℝ)
+    (g : Fin m → ℝ) (σ n : ℝ) : ℝ :=
   ∑ i : Fin m, q i * (g i / h n σ) ^ 2 * gaussianPDFReal 0 1 (g i / h n σ)
 
 /-- Definitional unfolding of `customerSumB`. -/
@@ -119,8 +119,8 @@ theorem customerSumB_def {m : ℕ} (h : ℝ → ℝ → ℝ) (q : Fin m → ℝ)
 
 /-- Threshold sampling cost `d₀ = -(∂⁺h/∂n)(0; σ) * A(0; σ)` separating `n* = 0` from interior
 solutions `n* > 0`. -/
-noncomputable def criticalSamplingCost {m : ℕ} (h : ℝ → ℝ → ℝ) (q : Fin m → ℝ) (g : Fin m → ℝ)
-    (σ : ℝ) : ℝ :=
+@[expose] noncomputable def criticalSamplingCost {m : ℕ} (h : ℝ → ℝ → ℝ) (q : Fin m → ℝ)
+    (g : Fin m → ℝ) (σ : ℝ) : ℝ :=
   -derivWithin (fun t ↦ h t σ) (Set.Ici 0) 0 * customerSumA h q g σ 0
 
 /-- Definitional unfolding of `criticalSamplingCost`. -/
@@ -993,7 +993,7 @@ theorem subproblem_root_min_quadraticGrowth {m : ℕ} [Nonempty (Fin m)] {d : �
 /-- Flat-curvature smooth standard deviation function
 `σ * (1 + (n ^ 2 + 2 * n + 3) * Real.exp (-n))`, which satisfies `IsLearningStdDev` and
 `ContDiff ℝ 2` jointly in `(σ, n)`, yet has vanishing second `n`-derivative at `n = 1`. -/
-noncomputable def flatLearningStdDev (n σ : ℝ) : ℝ :=
+@[expose] noncomputable def flatLearningStdDev (n σ : ℝ) : ℝ :=
   σ * (1 + (n ^ 2 + 2 * n + 3) * Real.exp (-n))
 
 /-- Definitional unfolding of `flatLearningStdDev`. -/

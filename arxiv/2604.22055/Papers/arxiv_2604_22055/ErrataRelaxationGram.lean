@@ -51,13 +51,12 @@ carries the Gram Jacobian weight `(det G(q))⁻¹/²` and differs from `targetMe
 ## Source correspondence
 
 - `Journal_of_Computational_and_Graphical_Statistics_template.tex`
-  (`arXiv:2604.22055v1`),
-  `\label{eq:target_measure}`.
+  (`arXiv:2604.22055v1`), Section 3 Eq. (1) and Theorem 4.2.
 
 ## Formalization Notes
 
-Documents the missing `(det G(q))⁻¹/²` Gram factor in `\label{thm:tubular_convergence}` of
-`arXiv:2604.22055v1`; see `README.md#formalization-notes`.
+Documents the missing `(det G(q))⁻¹/²` Gram factor in Theorem 4.2 of `arXiv:2604.22055v1`;
+see `README.md#formalization-notes`.
 -/
 
 public section

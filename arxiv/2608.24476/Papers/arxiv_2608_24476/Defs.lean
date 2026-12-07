@@ -20,7 +20,7 @@ import Mathlib.Tactic.FinCases
 /-!
 # Lehmer Operator, Pattern Avoidance (`101` and `201`), and Stabilization Levels
 
-Preliminaries and Section 2 results for `arXiv:2608.24476v1`:
+Preliminaries and Section 2 results for `arXiv:2608.24476v2`:
 
 1. **Patterns `101` and `201`**: predicates `Contains101`, `Avoids101`, `Contains201`, and
    `Avoids201` on finite ordered sequences `Fin n → α`, with computable decidability and

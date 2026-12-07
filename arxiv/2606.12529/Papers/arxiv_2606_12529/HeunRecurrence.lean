@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Inês Aniceto, Paolo Arnaudo, Alex
    Ratcliffe, Michał Spaliński, "Analytic approaches to perturbations of strongly coupled
-   Yang-Mills plasma", arXiv:2606.12529 (v1), https://arxiv.org/abs/2606.12529. Original paper
+   Yang-Mills plasma", arXiv:2606.12529 (v2), https://arxiv.org/abs/2606.12529. Original paper
    copyright (c) 2026 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -28,7 +28,7 @@ import Mathlib.Tactic
 # Heun Three-Term Recurrence and Lisovyy-Naidiuk Connection Formula
 
 Formalization of Appendix B of *Analytic approaches to perturbations of strongly coupled
-Yang-Mills plasma* (`arXiv:2606.12529v1`) using standard Lean axioms:
+Yang-Mills plasma* (`arXiv:2606.12529v2`) using standard Lean axioms:
 
 - **Appendix B.1**: Fuchsian Heun parameters and gauge transformation to `IsHeunNormalSolution`;
   Floquet three-term recurrence `floquetA`, `floquetB`, `floquetC`; continued-fraction
@@ -41,7 +41,7 @@ Yang-Mills plasma* (`arXiv:2606.12529v1`) using standard Lean axioms:
 
 ## Source correspondence and notes
 
-- `article.tex` (`arXiv:2606.12529v1`): Appendices B.1 and B.2.
+- `article.tex` (`arXiv:2606.12529v2`): Appendices B.1 and B.2.
 - Minor source typos resolved consistently: (i) `α β z` in the Fuchsian Heun ODE denotes `α β y`;
   and (ii) the three-term recurrence implicitly equals `0`.
 -/

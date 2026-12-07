@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Krishnan Suresh, "Spectrally Corrected
-   Polynomial Approximation for Quantum Singular Value Transformation", arXiv:2603.03998 (v1),
+   Polynomial Approximation for Quantum Singular Value Transformation", arXiv:2603.03998 (v2),
    https://arxiv.org/abs/2603.03998. Original paper copyright (c) 2026 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -19,7 +19,7 @@ import Mathlib.Tactic.Positivity
 # Block Encoding, Pure Spectral Interpolation, and Spectrally Corrected QSVT Polynomials
 
 Formalization of Sections 2–4 of Krishnan Suresh, *Spectrally Corrected Polynomial Approximation
-for Quantum Singular Value Transformation* (`arXiv:2603.03998v1`), verified under standard Lean
+for Quantum Singular Value Transformation* (`arXiv:2603.03998v2`), verified under standard Lean
 axioms inside `Papers.arxiv_2603_03998`.
 
 ## Main results

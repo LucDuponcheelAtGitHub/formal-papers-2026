@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Alessandro Benfenati, "A Relaxed Gradient
-   Step Denoiser for Splitting Methods in Poisson Inverse Problems", arXiv:2607.26864 (v1),
+   Step Denoiser for Splitting Methods in Poisson Inverse Problems", arXiv:2607.26864 (v2),
    https://arxiv.org/abs/2607.26864. Original paper copyright (c) 2026 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -20,7 +20,7 @@ import Mathlib.Analysis.SpecialFunctions.Log.Deriv
 
 Formalizes Section 2.1 (`\label{def:FNE}`,
 `\eqref{eq:mineProp}`) of Alessandro Benfenati, *A Relaxed Gradient Step Denoiser for Splitting
-Methods in Poisson Inverse Problems*, `arXiv:2607.26864v1`:
+Methods in Poisson Inverse Problems*, `arXiv:2607.26864v2`:
 
 - **Firm nonexpansiveness (`\label{def:FNE}`, `L245–255`)**:
   inner-product characterization `‖T x - T y‖² ≤ ⟪x - y, T x - T y⟫` on any real inner product
@@ -65,7 +65,7 @@ Methods in Poisson Inverse Problems*, `arXiv:2607.26864v1`:
 
 ## Source correspondence
 
-Read against `ARXIV.tex` (`arXiv:2607.26864v1`):
+Read against `ARXIV.tex` (`arXiv:2607.26864v2`):
 - `\label{def:FNE}` (`L245–254`): `isFirmlyNonexpansive_iff_norm_sq_le_inner`.
 - Minty resolvent remark (`L255`):
   `exists_isMaximalMonotone_resolvent_one_of_isFirmlyNonexpansive`.

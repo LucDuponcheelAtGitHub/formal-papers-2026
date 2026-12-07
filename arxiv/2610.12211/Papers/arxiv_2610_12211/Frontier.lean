@@ -45,7 +45,7 @@ under standard Lean axioms (`arXiv:2610.12211v1`).
   `random_budget_counterexample`, `listCand_zero_eq_empty_or_singleton`, `Rn_zero_uniq_eq_erokhin`.
 -/
 
-@[expose] public section
+public section
 
 noncomputable section
 
@@ -258,7 +258,7 @@ def covVec {Θ Y : Type*} [Fintype Y] (f : Θ → Y → Bool) (n : ℕ)
 
 lemma covVec_def {Θ Y : Type*} [Fintype Y] (f : Θ → Y → Bool) (n : ℕ)
     (μ : PMF (ListCand Y n)) (θ : Θ) :
-    covVec f n μ θ = ∑ L : ListCand Y n, (μ L).toReal * cov f θ L.val := rfl
+    covVec f n μ θ = ∑ L : ListCand Y n, (μ L).toReal * cov f θ L.val := by rfl
 
 lemma covVec_nonneg {Θ Y : Type*} [Fintype Y] (f : Θ → Y → Bool) (n : ℕ)
     (μ : PMF (ListCand Y n)) (θ : Θ) : 0 ≤ covVec f n μ θ :=

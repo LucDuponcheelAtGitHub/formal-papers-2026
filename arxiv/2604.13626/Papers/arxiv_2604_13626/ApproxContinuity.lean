@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: H. S. Behmanush, M. Küçükaslan, "A
-   generalization of the Lebesgue density theorem via modulus density", arXiv:2604.13626,
+   generalization of the Lebesgue density theorem via modulus density", arXiv:2604.13626v1,
    https://arxiv.org/abs/2604.13626. Original paper copyright (c) 2026 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -16,53 +16,54 @@ public import Mathlib.Analysis.Normed.Lp.lpSpace
 /-!
 # Modulus-Approximately Continuous Functions
 
-This module formalizes Section 3 (Definitions 3.1 and 3.3, Theorems 3.2 and 3.4, and
-Propositions 3.5 and 3.6) of H. S. Behmanush and M. Küçükaslan, *A generalization of the Lebesgue
-density theorem via modulus density* (`arXiv:2604.13626`), under standard Lean axioms.
+This module formalizes Section 3 (Definitions 7–8, Theorems 17–18, and Propositions 6–7) of
+H. S. Behmanush and M. Küçükaslan, *A generalization of the Lebesgue density theorem via modulus
+density* (`arXiv:2604.13626v1`), under standard Lean axioms (`propext`, `Classical.choice`,
+`Quot.sound`).
 
 ## Main declarations
 
-* `Papers.«arxiv-2604.13626».IsModulusApproxContinuousAt`,
-  `Papers.«arxiv-2604.13626».IsModulusApproxContinuous`: pointwise and global
+* `Papers.arxiv_2604_13626.IsModulusApproxContinuousAt`,
+  `Papers.arxiv_2604_13626.IsModulusApproxContinuous`: pointwise and global
   $\gamma$-approximate continuity on $\mathbb{R}$, specialization to classical approximate
   continuity when $\gamma = \mathrm{id}$, and continuity implies $\gamma$-approximate continuity.
-* `Papers.«arxiv-2604.13626».modulusApproxContSubmodule`: the real vector subspace
+* `Papers.arxiv_2604_13626.modulusApproxContSubmodule`: the real vector subspace
   $\mathcal{AC}_\gamma \subseteq (\mathbb{R} \to \mathbb{R})$ of $\gamma$-approximately
   continuous functions.
-* `Papers.«arxiv-2604.13626».IsModulusApproxContinuousOn`,
-  `Papers.«arxiv-2604.13626».IsBoundedModulusApproxContinuousOn`,
-  `Papers.«arxiv-2604.13626».boundedModulusApproxContSubmodule`,
-  `Papers.«arxiv-2604.13626».isClosed_boundedModulusApproxContSubmodule`,
-  `Papers.«arxiv-2604.13626».instCompleteSpaceBoundedModulusApproxContSubmodule`: the Banach space
+* `Papers.arxiv_2604_13626.IsModulusApproxContinuousOn`,
+  `Papers.arxiv_2604_13626.IsBoundedModulusApproxContinuousOn`,
+  `Papers.arxiv_2604_13626.boundedModulusApproxContSubmodule`,
+  `Papers.arxiv_2604_13626.isClosed_boundedModulusApproxContSubmodule`,
+  `Papers.arxiv_2604_13626.instCompleteSpaceBoundedModulusApproxContSubmodule`: the Banach space
   $(\mathcal{BAC}_\gamma(X), \|\cdot\|_\infty)$ realized as a closed submodule of
   `lp (fun _ : X ↦ ℝ) ⊤`.
-* `Papers.«arxiv-2604.13626».unboundedApproxContFun`,
-  `Papers.«arxiv-2604.13626».exists_unbounded_modulusApproxContinuousOn_Icc_of_conditionA`:
+* `Papers.arxiv_2604_13626.unboundedApproxContFun`,
+  `Papers.arxiv_2604_13626.exists_unbounded_modulusApproxContinuousOn_Icc_of_conditionA`:
   construction of an unbounded $\gamma$-approximately continuous function on $[0, 1]$ whenever
   $\gamma$ satisfies Condition (A), showing that $\mathcal{AC}_\gamma([0, 1])$ is not normed by
   $\|\cdot\|_\infty$.
-* `Papers.«arxiv-2604.13626».isModulusApproxContinuousAt_comp`,
-  `Papers.«arxiv-2604.13626».isModulusApproxContinuous_comp`: stability under post-composition
+* `Papers.arxiv_2604_13626.isModulusApproxContinuousAt_comp`,
+  `Papers.arxiv_2604_13626.isModulusApproxContinuous_comp`: stability under post-composition
   with continuous functions.
 
 ## Source correspondence
 
-* `main.tex` (`arXiv:2604.13626`, Section 3):
-  * Definition at lines 1135–1143: `IsModulusApproxContinuousAt`, `IsModulusApproxContinuous`,
+* `main.tex` (`arXiv:2604.13626v1`, Section 3):
+  * Definition 7 (lines 1135–1143): `IsModulusApproxContinuousAt`, `IsModulusApproxContinuous`,
     `isModulusApproxContinuousAt_idModulus_iff`, `isModulusApproxContinuousAt_of_continuousAt`.
-  * Theorem at lines 1144–1189: `modulusApproxContSubmodule` and algebraic closure lemmas.
-  * Definition at lines 1191–1210: `IsModulusApproxContinuousOn`,
+  * Theorem 17 (lines 1144–1189): `modulusApproxContSubmodule` and algebraic closure lemmas.
+  * Definition 8 (lines 1191–1210): `IsModulusApproxContinuousOn`,
     `IsBoundedModulusApproxContinuousOn`.
-  * Theorem at lines 1211–1237: `boundedModulusApproxContSubmodule`,
+  * Theorem 18 (lines 1211–1237): `boundedModulusApproxContSubmodule`,
     `isClosed_boundedModulusApproxContSubmodule`,
     `instCompleteSpaceBoundedModulusApproxContSubmodule`.
-  * Proposition at lines 1240–1292: `unboundedApproxContFun`,
+  * Proposition 6 (lines 1240–1292): `unboundedApproxContFun`,
     `exists_unbounded_modulusApproxContinuousOn_Icc_of_conditionA`.
-  * Proposition at lines 1293–1332: `isModulusApproxContinuousAt_comp`,
+  * Proposition 7 (lines 1293–1332): `isModulusApproxContinuousAt_comp`,
     `isModulusApproxContinuous_comp`.
 -/
 
-@[expose] public section
+public section
 
 open Filter MeasureTheory Set Topology
 open scoped ENNReal NNReal
@@ -74,7 +75,7 @@ namespace Papers.arxiv_2604_13626
 /-- A function `f : ℝ → ℝ` is **`γ`-approximately continuous at `x₀ : ℝ`** if there exists a
 Lebesgue-measurable set `A : Set ℝ` such that `x₀` is a `γ`-density point of `A` and
 `f(x) → f(x₀)` as `x → x₀` along `A`. -/
-def IsModulusApproxContinuousAt (γ : ModulusFunction) (f : ℝ → ℝ) (x₀ : ℝ) : Prop :=
+@[expose] def IsModulusApproxContinuousAt (γ : ModulusFunction) (f : ℝ → ℝ) (x₀ : ℝ) : Prop :=
   ∃ A : Set ℝ, NullMeasurableSet A volume ∧ x₀ ∈ modulusDensityPoints γ A ∧
     Tendsto f (𝓝[A] x₀) (𝓝 (f x₀))
 
@@ -87,7 +88,7 @@ def IsModulusApproxContinuousAt (γ : ModulusFunction) (f : ℝ → ℝ) (x₀ :
 
 /-- A function `f : ℝ → ℝ` is **`γ`-approximately continuous** if it is `γ`-approximately
 continuous at every point `x₀ : ℝ`. -/
-def IsModulusApproxContinuous (γ : ModulusFunction) (f : ℝ → ℝ) : Prop :=
+@[expose] def IsModulusApproxContinuous (γ : ModulusFunction) (f : ℝ → ℝ) : Prop :=
   ∀ x₀ : ℝ, IsModulusApproxContinuousAt γ f x₀
 
 /-- Definitional unfolding of `IsModulusApproxContinuous`. -/
@@ -220,7 +221,7 @@ theorem IsModulusApproxContinuous.sub {γ : ModulusFunction} {f g : ℝ → ℝ}
 
 /-- The real vector subspace $\mathcal{AC}_\gamma \subseteq (\mathbb{R} \to \mathbb{R})$ of
 all `γ`-approximately continuous functions. -/
-def modulusApproxContSubmodule (γ : ModulusFunction) : Submodule ℝ (ℝ → ℝ) where
+@[expose] def modulusApproxContSubmodule (γ : ModulusFunction) : Submodule ℝ (ℝ → ℝ) where
   carrier := {f : ℝ → ℝ | IsModulusApproxContinuous γ f}
   zero_mem' := isModulusApproxContinuous_zero γ
   add_mem' hf hg := hf.add hg
@@ -236,7 +237,7 @@ def modulusApproxContSubmodule (γ : ModulusFunction) : Submodule ℝ (ℝ → �
 /-- A function `f : X → ℝ` on a subset `X : Set ℝ` is **`γ`-approximately continuous on `X`** if
 for every `x₀ : X` there exists a Lebesgue-measurable set `A : Set ℝ` such that
 `(x₀ : ℝ) ∈ modulusDensityPoints γ A` and `f(x) → f(x₀)` as `x → x₀` along `Subtype.val ⁻¹' A`. -/
-def IsModulusApproxContinuousOn (γ : ModulusFunction) (X : Set ℝ) (f : X → ℝ) : Prop :=
+@[expose] def IsModulusApproxContinuousOn (γ : ModulusFunction) (X : Set ℝ) (f : X → ℝ) : Prop :=
   ∀ x₀ : X, ∃ A : Set ℝ, NullMeasurableSet A volume ∧ (x₀ : ℝ) ∈ modulusDensityPoints γ A ∧
     Tendsto f (𝓝[Subtype.val ⁻¹' A] x₀) (𝓝 (f x₀))
 
@@ -337,6 +338,12 @@ theorem not_zero_mem_modulusDensityPoints_of_subset_Icc {γ : ModulusFunction} {
     have := ENNReal.toReal_mono ENNReal.ofReal_ne_top hlim_le
     simpa [ENNReal.toReal_ofReal (by norm_num : (0 : ℝ) ≤ 1 / 2)] using this
   linarith
+
+/-- No subset of `[0, 1]` can witness `γ`-approximate continuity at `0` under the literal
+subset-witness formulation of Definition 8 (`main.tex:1196–1199`). -/
+theorem not_exists_subset_Icc_modulusDensityPoints_zero (γ : ModulusFunction) :
+    ¬ ∃ A : Set ℝ, A ⊆ Icc (0 : ℝ) 1 ∧ (0 : ℝ) ∈ modulusDensityPoints γ A :=
+  fun ⟨_, hA, h0⟩ ↦ not_zero_mem_modulusDensityPoints_of_subset_Icc hA h0
 
 /-- The zero function `0 : X → ℝ` is `γ`-approximately continuous on `X`. -/
 theorem isModulusApproxContinuousOn_zero (γ : ModulusFunction) (X : Set ℝ) :
@@ -635,7 +642,8 @@ theorem exists_modulusDensityPoints_eventually_subset {γ : ModulusFunction} {x�
 
 /-- A function `f : X → ℝ` is **bounded `γ`-approximately continuous on `X`** if it is
 `γ`-approximately continuous on `X` and uniformly bounded on `X`. -/
-def IsBoundedModulusApproxContinuousOn (γ : ModulusFunction) (X : Set ℝ) (f : X → ℝ) : Prop :=
+@[expose] def IsBoundedModulusApproxContinuousOn
+    (γ : ModulusFunction) (X : Set ℝ) (f : X → ℝ) : Prop :=
   IsModulusApproxContinuousOn γ X f ∧ ∃ M : ℝ, 0 < M ∧ ∀ x : X, |f x| ≤ M
 
 /-- Equivalence between `IsBoundedModulusApproxContinuousOn γ X f` and
@@ -657,7 +665,7 @@ theorem isBoundedModulusApproxContinuousOn_iff_memℓp {γ : ModulusFunction} {X
 
 /-- The subspace $\mathcal{BAC}_\gamma(X)$ of bounded `γ`-approximately continuous functions on `X`,
 embedded in Mathlib's sup-norm Banach space `lp (fun _ : X ↦ ℝ) ⊤`. -/
-def boundedModulusApproxContSubmodule (γ : ModulusFunction) (X : Set ℝ) :
+@[expose] def boundedModulusApproxContSubmodule (γ : ModulusFunction) (X : Set ℝ) :
     Submodule ℝ (lp (fun _ : X ↦ ℝ) ⊤) where
   carrier := {g : lp (fun _ : X ↦ ℝ) ⊤ | IsModulusApproxContinuousOn γ X g}
   zero_mem' := by

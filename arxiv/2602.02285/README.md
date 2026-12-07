@@ -1,5 +1,7 @@
 # AI4SLT: Empirical Processes in Lean 4 for Formal Statistical Learning Theory
 
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 **Authors**: Yuanhe Zhang, Jason D. Lee, Fanghui Liu
 **Source**: `arXiv:2602.02285v2` (*AI4SLT: Empirical Processes in Lean 4 for Formal Statistical Learning Theory*, https://arxiv.org/abs/2602.02285)
 

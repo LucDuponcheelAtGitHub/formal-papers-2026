@@ -30,7 +30,7 @@ standard Lean axioms. Both classical `C¹(M) ∩ C³({‖∇u‖ > 0})` (coverin
 solution variants are proved for all five regimes (i)–(v); compactness is not excluded, since the
 sectional-curvature comparison gives `Λ(R / 2, ρ, 0, 0) → 0` as `R → ∞` on every complete manifold.
 
-## Main declarations and source correspondence (`arXiv:2610.24745v1`)
+## Main declarations and source correspondence (`arXiv:2610.24745v2`)
 
 All declarations live in `Papers.«arxiv-2610.24745»`:
 - Corollary 1.6 (`\label{cor2}`, L614–673, L3615–3827):

@@ -23,7 +23,7 @@ import Mathlib.Tactic.Ring
 
 Formal power-series kernel identity for the generating series $F(t; u, v)$, construction of the
 conjugate kernel roots `(u₁, v₁, u₂, w)` over `RatFunc ℚ`, and bivariate kernel elimination
-$G(V_0) - G(w) = P(V_0, w)$ supporting Section 5 of `arXiv:2608.24476v1`.
+$G(V_0) - G(w) = P(V_0, w)$ supporting Section 5 of `arXiv:2608.24476v2`.
 
 ## Main declarations
 

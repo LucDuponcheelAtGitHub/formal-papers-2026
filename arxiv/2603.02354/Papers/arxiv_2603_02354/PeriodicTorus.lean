@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Alexandru F. Radu, "Uniqueness in Lorentz
-   Spaces of the 2d Navier-Stokes equation", arXiv:2603.02354v2, https://arxiv.org/abs/2603.02354.
+   Spaces of the 2d Navier-Stokes equation", arXiv:2603.02354v1, https://arxiv.org/abs/2603.02354.
    Original paper copyright (c) 2026 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -26,26 +26,26 @@ the `L¹(𝕋²)` periodization bound `integral_abs_periodize2D_le`, and the per
 
 ## Main declarations
 
-* `Papers.«arxiv-2603.02354».repVec2`, `Papers.«arxiv-2603.02354».latticeVec2`,
-  `Papers.«arxiv-2603.02354».periodize2D`:
+* `Papers.arxiv_2603_02354.repVec2`, `Papers.arxiv_2603_02354.latticeVec2`,
+  `Papers.arxiv_2603_02354.periodize2D`:
   canonical fundamental-domain lift `𝕋² → ℝ²`, lattice embedding `ℤ² → ℝ²`, and `ℤ²`-periodization.
-* `Papers.«arxiv-2603.02354».latticeCubicTailBound`,
-  `Papers.«arxiv-2603.02354».tsum_norm_repVec2_add_latticeVec2_rpow_neg_three_le`:
+* `Papers.arxiv_2603_02354.latticeCubicTailBound`,
+  `Papers.arxiv_2603_02354.tsum_norm_repVec2_add_latticeVec2_rpow_neg_three_le`:
   uniform off-diagonal cubic lattice tail bound on `𝕋²`.
-* `Papers.«arxiv-2603.02354».lintegral_tsum_tile_eq`,
-  `Papers.«arxiv-2603.02354».integrable_periodize2D`,
-  `Papers.«arxiv-2603.02354».integral_abs_periodize2D_le`:
+* `Papers.arxiv_2603_02354.lintegral_tsum_tile_eq`,
+  `Papers.arxiv_2603_02354.integrable_periodize2D`,
+  `Papers.arxiv_2603_02354.integral_abs_periodize2D_le`:
   fundamental-domain tiling `lintegral` identity and `L¹(𝕋²)` periodization bounds.
-* `Papers.«arxiv-2603.02354».periodicHeatKernel`,
-  `Papers.«arxiv-2603.02354».periodicHeatKernel_nonneg`,
-  `Papers.«arxiv-2603.02354».integrable_periodicHeatKernel`,
-  `Papers.«arxiv-2603.02354».integral_periodicHeatKernel`:
+* `Papers.arxiv_2603_02354.periodicHeatKernel`,
+  `Papers.arxiv_2603_02354.periodicHeatKernel_nonneg`,
+  `Papers.arxiv_2603_02354.integrable_periodicHeatKernel`,
+  `Papers.arxiv_2603_02354.integral_periodicHeatKernel`:
   the periodic heat kernel on `𝕋²`, its nonnegativity, `L¹(𝕋²)` integrability, and unit mass.
 
 ## Source correspondence
 
 * `Uniqueness_in_Lorentz_Spaces_of_the_2d_NSE_tex_file.tex`
-  (`arXiv:2603.02354v2`, Section 2.2–2.3):
+  (`arXiv:2603.02354v1`, Section 2.2–2.3):
   periodization `∑_{n ∈ ℤ²} K(t, x + n)` and periodic heat kernel on `𝕋²`.
 
 -/
@@ -62,10 +62,12 @@ open scoped ENNReal NNReal Real
 /-! ### Section 1: Fundamental-domain lift, tiling integral, and `ℤ²`-periodization on `𝕋²` -/
 
 /-- The canonical fundamental-domain lift `repVec2 : Torus2 → Vec2` into `(-1/2, 1/2]²`. -/
+@[nolint defsWithUnderscore]
 def repVec2 (x : Torus2) : Vec2 :=
   WithLp.toLp 2 fun i : Fin 2 ↦ (AddCircle.equivIoc 1 (-1 / 2 : ℝ) (x i)).1
 
 /-- Embedding of a 2D integer lattice vector `n : Fin 2 → ℤ` into `Vec2`. -/
+@[nolint defsWithUnderscore]
 def latticeVec2 (n : Fin 2 → ℤ) : Vec2 :=
   WithLp.toLp 2 fun i : Fin 2 ↦ (n i : ℝ)
 
@@ -191,6 +193,7 @@ theorem summable_norm_repVec2_add_latticeVec2_rpow_neg_three (x : Torus2) :
 
 /-- Uniform off-diagonal cubic lattice constant dominating
 `∑'_{n ≠ 0} ‖repVec2 x + latticeVec2 n‖⁻³`. -/
+@[nolint defsWithUnderscore]
 def latticeCubicTailBound : ℝ :=
   ∑' n : Fin 2 → ℤ,
     64 * ((1 + |(n 0 : ℝ)|) ^ (-3 / 2 : ℝ) * (1 + |(n 1 : ℝ)|) ^ (-3 / 2 : ℝ))
@@ -211,6 +214,7 @@ theorem tsum_norm_repVec2_add_latticeVec2_rpow_neg_three_le (x : Torus2) :
   · exact norm_repVec2_add_latticeVec2_rpow_neg_three_le x hn0
 
 /-- `ℤ²`-periodization of a function `f : Vec2 → ℝ` onto `Torus2`. -/
+@[nolint defsWithUnderscore]
 def periodize2D (f : Vec2 → ℝ) (x : Torus2) : ℝ :=
   ∑' n : Fin 2 → ℤ, f (repVec2 x + latticeVec2 n)
 
@@ -227,6 +231,7 @@ theorem measurable_repVec2 : Measurable repVec2 := by
     ((AddCircle.measurableEquivIoc 1 (-1 / 2 : ℝ)).measurable.comp (measurable_pi_apply i))
 
 /-- Local Haar `MeasureSpace` instance on `UnitAddCircle` for Fubini integration over `𝕋²`. -/
+@[nolint defsWithUnderscore]
 local instance instMeasureSpaceUnitAddCircle : MeasureSpace UnitAddCircle :=
   ⟨AddCircle.haarAddCircle⟩
 
@@ -372,6 +377,7 @@ theorem integral_abs_periodize2D_le {f : Vec2 → ℝ} (hf : Measurable f)
 /-! ### Section 2: Periodic heat kernel on `𝕋²` -/
 
 /-- The periodic heat kernel `G_t(x) = ∑_{n ∈ ℤ²} (4πt)⁻¹ exp(-‖rep(x) + n‖² / (4t))` on `𝕋²`. -/
+@[nolint defsWithUnderscore]
 def periodicHeatKernel (t : ℝ) (x : Torus2) : ℝ :=
   periodize2D (TauCeti.heatKernel t) x
 

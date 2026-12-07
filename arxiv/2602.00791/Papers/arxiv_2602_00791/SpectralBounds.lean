@@ -43,7 +43,7 @@ Corresponds to `example_paper.tex` (`Proposition 4.8`) and `appendix.tex`
   counterpart on `psiMatSharp` incorporating `κ₄'`, `κ₅'`, `κ₇'`, and `c_{B0}`.
 -/
 
-@[expose] public section
+public section
 
 open Filter MeasureTheory ProbabilityTheory
 open scoped Matrix NNReal RealInnerProductSpace Topology
@@ -124,6 +124,7 @@ variable {m n : ℕ} {P : DecentralizedLoss m n} (G : GradDiversity P) {M : Mixi
   (R_A : Matrix.DirectedRouting M.A) (R_B : Matrix.DirectedRouting M.B)
 
 /-- Verbatim learning-rate upper bound of `Proposition 4.8` (`Eq. (14)`). -/
+@[expose]
 def lrBoundVerbatim : ℝ :=
   (1 / (2 * Real.sqrt (kappa3 S))) * min
     (min
@@ -432,6 +433,7 @@ variable {m n : ℕ} {P : DecentralizedLoss m n} {M : MixingGraph m}
 
 /-- Repaired learning-rate upper bound `Proposition 4.8'` guaranteeing `ρ(Ψ'^(k)) < 1` for
 the repaired transition matrix `psiMatSharp` incorporating `κ₄'`, `κ₅'`, `κ₇'`, and `c_{B0}`. -/
+@[expose]
 def lrBoundSharp : ℝ :=
   have : NeZero m := ⟨by have hm := M.hm; omega⟩
   let mPiEff := (Matrix.minVecEntry (piHat S))⁻¹ + (m : ℝ)

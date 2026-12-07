@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Oleg Alekseev, "Spectral Structure of the
-   Mixed Hessian of the Dispersionless Toda $τ$-Function", arXiv:2603.23424 (v1),
+   Mixed Hessian of the Dispersionless Toda $τ$-Function", arXiv:2603.23424 (v2),
    https://arxiv.org/abs/2603.23424. Original paper copyright (c) 2026 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -26,7 +26,7 @@ Formalizes the slit-plane analytic continuation `\label{cor:Gp-continuation}` of
 Schwarz reflection, the slit-plane Stieltjes continuation `raneyStieltjes` of $U^p$ and its
 multiplicative convolution identity, and the continued scalar Gram weights
 `\label{def:continued-weights}` (`\eqref{eq:sigma-tilde}`) in Section `\ref{sec:regime-2}` of
-`arXiv:2603.23424v1`.
+`arXiv:2603.23424v2`.
 
 ## Main declarations
 
@@ -42,7 +42,7 @@ multiplicative convolution identity, and the continued scalar Gram weights
 
 ## Source correspondence
 
-* Section `\ref{sec:regime-2}` (`sections/regime-ii.tex` of `arXiv:2603.23424v1`):
+* Section `\ref{sec:regime-2}` (`sections/regime-ii.tex` of `arXiv:2603.23424v2`):
   `\label{cor:Gp-continuation}`, `\label{def:continued-weights}` (`\eqref{eq:sigma-tilde}`).
 
 ## Formalization notes

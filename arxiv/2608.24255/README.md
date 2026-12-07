@@ -1,5 +1,7 @@
 # A Non-CDCL SAT Solver with Early Conflict Detection: The Watched-Literal-Based CSFLOC Solver (`arXiv:2608.24255`)
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 This package formalizes in Lean 4 (`v4.36.0`) all mathematical definitions, lemmas, theorems, corollaries, and algorithms from Sections 3, 4, and 5 of Gábor Kusper's paper *A Non-CDCL SAT Solver with Early Conflict Detection: The Watched-Literal-Based CSFLOC Solver* (`arXiv:2608.24255`, DOI `10.4204/EPTCS.451.15`), proved unconditionally under standard Lean axioms on top of `CslibFrontier` propositional logic carriers (`Cslib.Logic.PL.Literal`, `Cslib.Logic.PL.ClauseSet`, `Cslib.Logic.PL.ClauseSet.Sat`, `Cslib.Logic.PL.ClauseSet.Satisfiable`, `Cslib.Logic.PL.ClauseSet.relabel`, and `Cslib.BitString.PartialAssignment`). The experimental runtime comparisons on SATLIB benchmarks in Section 6 are empirical measurements outside the scope of formal theorem proving.
 
 ## Source & Attribution
@@ -7,7 +9,7 @@ This package formalizes in Lean 4 (`v4.36.0`) all mathematical definitions, lemm
 - **Title**: *A Non-CDCL SAT Solver with Early Conflict Detection: The Watched-Literal-Based CSFLOC Solver*
 - **Author(s)**: Gábor Kusper
 - **Copyright**: Copyright © 2026 Gábor Kusper (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2608.24255 (`arXiv:2608.24255`); DOI: https://doi.org/10.4204/EPTCS.451.15
+- **Source**: https://arxiv.org/abs/2608.24255 (`arXiv:2608.24255v1`); DOI: https://doi.org/10.4204/EPTCS.451.15
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` are an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.

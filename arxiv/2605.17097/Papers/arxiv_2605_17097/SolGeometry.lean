@@ -23,10 +23,10 @@ This module builds the Section 2 foundation for the study of Gauss curvature flo
 invariant surfaces in Thurston's solvable Lie group `TauCeti.Sol` (`Sol₃`):
 
 * The left-invariant orthonormal frame `{E₁, E₂, E₃}` (`E₁ = e^{-z} ∂ₓ`, `E₂ = e^z ∂ᵧ`,
-  `E₃ = ∂_z`), its Levi-Civita connection formulas (eq. `\eqref{nabla}`), and its sectional
+  `E₃ = ∂_z`), its Levi-Civita connection formulas (Eq. (3)), and its sectional
   curvatures (`K₁₂ = 1`, `K₁₃ = K₂₃ = -1`, and `K̄(Π) = -n₁² - n₂² + n₃²`).
 * The three one-parameter left-translation isometry groups `flowF₁`, `flowF₂`, `flowF₃` and their
-  infinitesimal generator Killing vector fields `F₁`, `F₂`, `F₃` (eq. `\eqref{kf}`), together with
+  infinitesimal generator Killing vector fields `F₁`, `F₂`, `F₃` (Eq. (4)), together with
   the axis-swap symmetry `Sol.axisSwap` intertwining `F₁`- and `F₂`-invariance.
 * Definition 2.1 of invariant surfaces and the standard parametrizations `psiF1`, `psiF2`, `psiF3`.
 * First and second fundamental forms, oriented unit normal `unitNormal`, covariant differentiation
@@ -182,7 +182,7 @@ theorem orthonormal_frameE (p : Sol) : Orthonormal ℝ ![E₁ p, E₂ p, E₃ p]
       inner_E₃_E₃, inner_E₁_E₂, inner_E₂_E₁, inner_E₁_E₃, inner_E₃_E₁, inner_E₂_E₃,
       inner_E₃_E₂]
 
-/-! ### Levi-Civita connection of `{E₁, E₂, E₃}` (eq. `\eqref{nabla}`) -/
+/-! ### Levi-Civita connection of `{E₁, E₂, E₃}` (Eq. (3)) -/
 
 private theorem E₁_eq_smul :
     E₁ = (fun q : Sol ↦ exp ((-1) * q.z)) • Sol.constantField (1, 0, 0) := by
@@ -477,17 +477,17 @@ def F₃ (p : Sol) : TangentSpace J p := Sol.constantField (-p.x, p.y, 1) p
 @[simp] theorem tangentSpaceCastModel_F₃ (p : Sol) :
     tangentSpaceCastModel J p (F₃ p) = (-p.x, p.y, 1) := by simp [F₃]
 
-/-- Equation `\eqref{kf}`: `F₁ = e^z E₁`. -/
+/-- Eq. (4): `F₁ = e^z E₁`. -/
 theorem F₁_eq_frame (p : Sol) : F₁ p = exp p.z • E₁ p := by
   apply (tangentSpaceCastModel J p).injective
   simp [← exp_add]
 
-/-- Equation `\eqref{kf}`: `F₂ = e^{-z} E₂`. -/
+/-- Eq. (4): `F₂ = e^{-z} E₂`. -/
 theorem F₂_eq_frame (p : Sol) : F₂ p = exp (-p.z) • E₂ p := by
   apply (tangentSpaceCastModel J p).injective
   simp [← exp_add]
 
-/-- Equation `\eqref{kf}`: `F₃ = -x e^z E₁ + y e^{-z} E₂ + E₃`. -/
+/-- Eq. (4): `F₃ = -x e^z E₁ + y e^{-z} E₂ + E₃`. -/
 theorem F₃_eq_frame (p : Sol) :
     F₃ p = (-p.x * exp p.z) • E₁ p + (p.y * exp (-p.z)) • E₂ p + E₃ p := by
   apply (tangentSpaceCastModel J p).injective
@@ -710,9 +710,9 @@ theorem isF2Invariant_image_axisSwap_iff (S : Set Sol) :
       rcases hp' with ⟨r, hr, rfl⟩
       exact ⟨Sol.axisSwap r, ⟨r, hr, rfl⟩, (axisSwap_flowF₁ t r).symm⟩
 
-/-! ### Standard parametrizations of invariant surfaces (eqs. `\eqref{para1}`, `\eqref{para3}`) -/
+/-! ### Standard parametrizations of invariant surfaces (Eqs. (5), (6)) -/
 
-/-- Parametrization `\eqref{para1}` of an `F₁`-invariant surface: `Ψ(s, t) = (t, y(s), z(s))`. -/
+/-- Parametrization Eq. (5) of an `F₁`-invariant surface: `Ψ(s, t) = (t, y(s), z(s))`. -/
 def psiF1 (y z : ℝ → ℝ) (p : ℝ × ℝ) : Sol :=
   Sol.mk p.2 (y p.1) (z p.1)
 
@@ -720,7 +720,7 @@ def psiF1 (y z : ℝ → ℝ) (p : ℝ × ℝ) : Sol :=
 def psiF2 (x z : ℝ → ℝ) (p : ℝ × ℝ) : Sol :=
   Sol.mk (x p.1) p.2 (z p.1)
 
-/-- Parametrization `\eqref{para3}` of an `F₃`-invariant surface:
+/-- Parametrization Eq. (6) of an `F₃`-invariant surface:
 `Ψ(s, t) = (x(s) e^{-t}, y(s) e^t, t)`. -/
 def psiF3 (x y : ℝ → ℝ) (p : ℝ × ℝ) : Sol :=
   Sol.mk (x p.1 * exp (-p.2)) (y p.1 * exp p.2) p.2
@@ -930,7 +930,7 @@ def areaElement (Ψ : ℝ × ℝ → Sol) (s t : ℝ) : ℝ :=
   Real.sqrt (firstFormE Ψ s t * firstFormG Ψ s t - firstFormF Ψ s t ^ 2)
 
 /-- Oriented unit normal vector field `N = (Ψ_s × Ψ_t) / W` in the orthonormal frame `{E₁, E₂, E₃}`.
-This matches both `\eqref{n1}` (for `F₁`-invariant surfaces) and `\eqref{n3}` (for `F₃`-invariant
+This matches both Eq. (7) (for `F₁`-invariant surfaces) and Eq. (9) (for `F₃`-invariant
 surfaces). -/
 def unitNormal (Ψ : ℝ × ℝ → Sol) (s t : ℝ) : TangentSpace J (Ψ (s, t)) :=
   let c := frameCross (toFrameCoords (Ψ (s, t)) (partialS Ψ s t))

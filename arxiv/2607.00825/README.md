@@ -1,16 +1,18 @@
 # The Minimal Absolute Value of Sums of Fifth Roots of Unity
 
-Lean 4 formalization of `arXiv:2607.00825v1`, proved under standard Lean axioms (`propext`,
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
+Lean 4 formalization of `arXiv:2607.00825v2`, proved under standard Lean axioms (`propext`,
 `Classical.choice`, `Quot.sound`).
 
 ## Formalization Notes
 
 All mathematical theorem, proposition, and lemma statements in Akihiro Munemasa and Guillermo
-Núñez Ponasso, *The Minimal Absolute Value of Sums of Fifth Roots of Unity* (`arXiv:2607.00825v1`),
+Núñez Ponasso, *The Minimal Absolute Value of Sums of Fifth Roots of Unity* (`arXiv:2607.00825v2`),
 hold as stated. Two minor arithmetic details in an illustrative example and an intermediate finite
 case-split cutoff were noted during formalization:
 
-### 1. Illustrative Value of $\kappa_2(7)$ (`Section 1`, `2605_minsums.tex`, line 178, `arXiv:2607.00825v1`)
+### 1. Illustrative Value of $\kappa_2(7)$ (`Section 1`, `2605_minsums.tex`, line 178, `arXiv:2607.00825v2`)
 
 - **Compiled source text**: Following the definitions
   $\mathcal{K}_i(n) = \{k : n \ge i L_k \text{ and } i L_k \equiv n \pmod{5}\}$ and
@@ -28,7 +30,7 @@ case-split cutoff were noted during formalization:
   - `Papers.arxiv_2607_00825.lucasMaxIdx_two_seven`: `lucasMaxIdx 2 7 = (1 : ℤ)`
   - `Papers.arxiv_2607_00825.lucasMaxIdx_two_seven_ne_two`: `lucasMaxIdx 2 7 ≠ (2 : ℤ)`
 
-### 2. Finite Search Cutoff in the Proof of Theorem 1 (`Section 3`, `2605_minsums.tex`, lines 620, 622, 640, `arXiv:2607.00825v1`)
+### 2. Finite Search Cutoff in the Proof of Theorem 1 (`Section 3`, `2605_minsums.tex`, lines 620, 622, 640, `arXiv:2607.00825v2`)
 
 - **Compiled source text**: In the proof of Theorem 1 (, line 620), after checking
   $n \le \max \{L_7, 2 L_6\} = 36$ computationally, the argument asserts:
@@ -66,7 +68,7 @@ case-split cutoff were noted during formalization:
 - **Authors**: Akihiro Munemasa and Guillermo Núñez Ponasso
 - **Copyright**: Copyright © 2026 Akihiro Munemasa and Guillermo Núñez Ponasso (retained under the
   source license).
-- **Source**: https://arxiv.org/abs/2607.00825 (`arXiv:2607.00825v1`, dated July 1, 2026)
+- **Source**: https://arxiv.org/abs/2607.00825 (`arXiv:2607.00825v2`, dated July 1, 2026)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (`CC BY 4.0`),
   https://creativecommons.org/licenses/by/4.0/ (legal code:
   https://creativecommons.org/licenses/by/4.0/legalcode)
@@ -74,7 +76,7 @@ case-split cutoff were noted during formalization:
   stated in Section 5 of CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: The Lean 4 modules in `Papers/arxiv_2607_00825/`,
   `Papers/arxiv_2607_00825.lean`, and the accompanying `README.md` constitute an
-  AI-generated formalization adapted from `arXiv:2607.00825v1` by translating and formalizing its
+  AI-generated formalization adapted from `arXiv:2607.00825v2` by translating and formalizing its
   definitions, statements, and proofs in Lean 4. No endorsement by or affiliation with the original
   authors or copyright holders is implied.
 
@@ -87,7 +89,7 @@ and the minimal nonzero modulus
 $$\sigma_\ell(n) = \min \{|s| : s \in \Sigma_\ell(n) \setminus \{0\}\}.$$
 
 Every definition, lemma, proposition, theorem, minimal-sum orbit characterization, and finite
-verification from Sections 1–4 of `arXiv:2607.00825v1` is formalized under standard Lean axioms
+verification from Sections 1–4 of `arXiv:2607.00825v2` is formalized under standard Lean axioms
 (`propext`, `Classical.choice`, `Quot.sound`), with zero custom axioms, zero megatheorems, and zero
 unproved assumptions:
 
@@ -143,4 +145,4 @@ unproved assumptions:
 | `Papers/arxiv_2607_00825/MainTheorems.lean` | Abstract, Sections 1, 3–4 | Main theorems for $\sigma_5(n)$, vanishing-sum criterion $0 \in \Sigma_5(n) \iff 5 \mid n$, full minimal-sum orbit characterizations $\mathcal{M}$, $\mathcal{M}'$, $\mathcal{M}'' \cup \overline{\mathcal{M}''}$, congruence-class monotonicity, jump characterization, and Table 1 benchmarks. |
 | `Papers/arxiv_2607_00825.lean` | All | Top-level paper umbrella re-exporting all modules above. |
 
-See `## Formalization Notes` for two minor formalization notes on `arXiv:2607.00825v1`.
+See `## Formalization Notes` for two minor formalization notes on `arXiv:2607.00825v2`.

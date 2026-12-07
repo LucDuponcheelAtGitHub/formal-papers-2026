@@ -1,7 +1,7 @@
 module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Damian Siejwa, "Closure operators on
-   semilattice-ordered semigroups and spectrality of induced operations", arXiv:2607.25674 (v1),
+   semilattice-ordered semigroups and spectrality of induced operations", arXiv:2607.25674 (v2),
    https://arxiv.org/abs/2607.25674. Original paper copyright (c) 2026 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -30,7 +30,7 @@ import TauCeti.Topology.Spectral.SpectralMap
 
 This module formalizes Section 2 (`\label{background}`) and the foundational carriers of
 Damian Siejwa, *Closure operators on semilattice-ordered semigroups and spectrality of induced
-operations* (`arXiv:2607.25674v1`):
+operations* (`arXiv:2607.25674v2`):
 
 1. Semilattice-ordered semigroups (`IsSemilatticeOrderedSemigroup`), monotonicity of multiplication
    and join, and the canonical construction from additively idempotent semirings.
@@ -66,7 +66,7 @@ operations* (`arXiv:2607.25674v1`):
 
 ## Source correspondence
 
-- `main.tex` (`arXiv:2607.25674v1`), Section 2
+- `main.tex` (`arXiv:2607.25674v2`), Section 2
   (`\label{background}`):
   - Semilattice-ordered semigroups (`main.tex:70-74`): `IsSemilatticeOrderedSemigroup`,
     `le_iff_sup_eq_right`, `mul_le_mul_of_le`, `semilatticeSupOfIdempotentSemiring`,

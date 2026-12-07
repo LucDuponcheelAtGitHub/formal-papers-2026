@@ -30,7 +30,7 @@ theory from Section 1.2 (*Hardy-Space Preliminaries*, Eqs. (12)–(13))
 and Section 2.1 (*Spectral Factorization and the Schur Defect*,
 Eqs. (20)–(30)) of Jun Su, Yang Xu, and Guangyue Han,
 *"A Hardy-Space Proof of the Filter-Only Gaussian Feedback-Capacity Formula"*
-(`arXiv:2609.15977v1`).
+(`arXiv:2609.15977v2`).
 
 ## Main definitions and results
 

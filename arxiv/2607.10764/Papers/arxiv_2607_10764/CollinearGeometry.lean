@@ -43,14 +43,14 @@ target-altitude asymptotics in Section III-E of
 ## Source correspondence
 
 Anchored to `_used_paper_TWC_FULL.tex`:
-- `\label{sec:degeneracy}`, `\label{prop:asymp}` (Section III-E, lines 1870–1953):
-  `collinearElemPos`, `groundLinePt`, `nadirTargetPt`, `nearCollinearEps`, `groundLineRegion`,
-  `groundLineMeasure`, `spatialCovarianceMatrix_groundLine_apply`,
-  `prop5_nearCollinear_counterexample`, `prop5_targetAltitude_linear_drift`.
+- Section III-E, Proposition 5 (lines 1870–1953): `collinearElemPos`, `groundLinePt`,
+  `nadirTargetPt`, `nearCollinearEps`, `groundLineRegion`, `groundLineMeasure`,
+  `spatialCovarianceMatrix_groundLine_apply`, `prop5_nearCollinear_counterexample`,
+  `prop5_targetAltitude_linear_drift`.
 
 ## Formalization Notes
 
-In Proposition 5 (`\label{prop:asymp}`, lines 1892–1953 of `arXiv:2607.10764v1`):
+In Proposition 5 (lines 1892–1953 of `arXiv:2607.10764v1`):
 1. At fixed finite $k, h_s > 0$, scaling $(D, L, h_t) = (s h_s, s h_s, s h_s / 2)$ as $s \to 0^+$
    satisfies $\varepsilon = s \to 0^+$ while $h_s^2 \mathrm{Re}([R_g(s)]_{0,1}) \to 1$ and
    $\rho^\star(s) \to 1 \neq 2$ for $M = 2$ (`prop5_nearCollinear_counterexample`).
@@ -60,7 +60,7 @@ In Proposition 5 (`\label{prop:asymp}`, lines 1892–1953 of `arXiv:2607.10764v1
    $(D, L, h_t) = (0, s h_s, s h_s)$ (`prop5_targetAltitude_linear_drift`).
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2607_10764
 
@@ -74,25 +74,25 @@ noncomputable def collinearElemPos {M : ℕ} (x_elem : Fin M → ℝ) (h_s : ℝ
     Fin M → EuclideanSpace ℝ (Fin 3) :=
   fun m ↦ WithLp.toLp 2 ![x_elem m, 0, h_s]
 theorem collinearElemPos_def {M : ℕ} (x_elem : Fin M → ℝ) (h_s : ℝ) :
-    collinearElemPos x_elem h_s = fun m ↦ WithLp.toLp 2 ![x_elem m, 0, h_s] := rfl
+    collinearElemPos x_elem h_s = fun m ↦ WithLp.toLp 2 ![x_elem m, 0, h_s] := by rfl
 @[simp, grind =]
 theorem collinearElemPos_apply {M : ℕ} (x_elem : Fin M → ℝ) (h_s : ℝ) (m : Fin M) :
-    collinearElemPos x_elem h_s m = WithLp.toLp 2 ![x_elem m, 0, h_s] := rfl
+    collinearElemPos x_elem h_s m = WithLp.toLp 2 ![x_elem m, 0, h_s] := by rfl
 
 /-- Ground-line point $q(x) = (x, 0, 0) \in \mathbb{R}^3$ along the terrestrial $x$-axis. -/
 noncomputable def groundLinePt (x : ℝ) : EuclideanSpace ℝ (Fin 3) := WithLp.toLp 2 ![x, 0, 0]
-theorem groundLinePt_def (x : ℝ) : groundLinePt x = WithLp.toLp 2 ![x, 0, 0] := rfl
+theorem groundLinePt_def (x : ℝ) : groundLinePt x = WithLp.toLp 2 ![x, 0, 0] := by rfl
 
 /-- Sub-nadir target point $q^\star = (0, 0, h_t) \in \mathbb{R}^3$ at altitude $h_t$. -/
 noncomputable def nadirTargetPt (h_t : ℝ) : EuclideanSpace ℝ (Fin 3) := WithLp.toLp 2 ![0, 0, h_t]
-theorem nadirTargetPt_def (h_t : ℝ) : nadirTargetPt h_t = WithLp.toLp 2 ![0, 0, h_t] := rfl
+theorem nadirTargetPt_def (h_t : ℝ) : nadirTargetPt h_t = WithLp.toLp 2 ![0, 0, h_t] := by rfl
 
 /-- Dimensionless near-collinear small parameter $\varepsilon = \max\{D / h_s, L / h_s, h_t /
 h_s\}$. -/
 noncomputable def nearCollinearEps (D L h_t h_s : ℝ) : ℝ :=
   max (max (D / h_s) (L / h_s)) (h_t / h_s)
 theorem nearCollinearEps_def (D L h_t h_s : ℝ) :
-    nearCollinearEps D L h_t h_s = max (max (D / h_s) (L / h_s)) (h_t / h_s) := rfl
+    nearCollinearEps D L h_t h_s = max (max (D / h_s) (L / h_s)) (h_t / h_s) := by rfl
 
 /-- Componentwise upper bounds $D / h_s, L / h_s, h_t / h_s \le \mathrm{nearCollinearEps}$. -/
 theorem div_le_nearCollinearEps (D L h_t h_s : ℝ) :
@@ -104,13 +104,13 @@ theorem div_le_nearCollinearEps (D L h_t h_s : ℝ) :
 /-- Ground protection segment $\mathcal{G} = \{(x, 0, 0) \mid x \in [-L, L]\}$. -/
 noncomputable def groundLineRegion (L : ℝ) : Set (EuclideanSpace ℝ (Fin 3)) :=
   groundLinePt '' Icc (-L) L
-theorem groundLineRegion_def (L : ℝ) : groundLineRegion L = groundLinePt '' Icc (-L) L := rfl
+theorem groundLineRegion_def (L : ℝ) : groundLineRegion L = groundLinePt '' Icc (-L) L := by rfl
 
 /-- Pushforward 1D Lebesgue reference measure on `groundLineRegion L`. -/
 noncomputable def groundLineMeasure (L : ℝ) : Measure (EuclideanSpace ℝ (Fin 3)) :=
   Measure.map groundLinePt (volume.restrict (Icc (-L) L))
 theorem groundLineMeasure_def (L : ℝ) :
-    groundLineMeasure L = Measure.map groundLinePt (volume.restrict (Icc (-L) L)) := rfl
+    groundLineMeasure L = Measure.map groundLinePt (volume.restrict (Icc (-L) L)) := by rfl
 
 private theorem norm_toLp_fin3 (x y z : ℝ) :
     ‖(WithLp.toLp 2 ![x, y, z] : EuclideanSpace ℝ (Fin 3))‖ =
@@ -246,7 +246,7 @@ private theorem re_of_eq_star {z : ℂ} (hz : star z = z) : (z.re : ℂ) = z :=
 /-- Symmetric two-element array $x$-coordinates $(-s h_s / 2, s h_s / 2)$ for scale $s$. -/
 noncomputable def counterexampleElemX (h_s s : ℝ) : Fin 2 → ℝ := ![-(s * h_s / 2), s * h_s / 2]
 theorem counterexampleElemX_def (h_s s : ℝ) :
-    counterexampleElemX h_s s = ![-(s * h_s / 2), s * h_s / 2] := rfl
+    counterexampleElemX h_s s = ![-(s * h_s / 2), s * h_s / 2] := by rfl
 
 private theorem counterexample_posDef {k h_s s : ℝ} (hh_s : 0 < h_s) (hs : s ∈ Ioo (0 : ℝ) 1) :
     nearCollinearEps (s * h_s) (s * h_s) (s * h_s / 2) h_s = s ∧

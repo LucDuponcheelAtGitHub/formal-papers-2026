@@ -1,7 +1,9 @@
 # Chordality, Syzygies, and Shellability for Hypergraphic Analogues of Interval Graphs
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 - **Authors**: Anton Dochtermann, Bennet Goeckner, Marta Pavelka
-- **Preprint**: [`arXiv:2606.28610`](https://arxiv.org/abs/2606.28610) (`math.CO`)
+- **Preprint**: [`arXiv:2606.28610v1`](https://arxiv.org/abs/2606.28610) (`math.CO`)
 - **Axioms**: Standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`)
 
 ## Overview & Scope

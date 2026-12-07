@@ -27,10 +27,10 @@ This module formalizes Section 3.2 of `arXiv:2605.23466v1`:
 2. Ultrapower realization of $t$-henselian fields of divisible-tame type via Keisler–Shelah and
    Łoś (`wine.tex:528-534`).
 3. Composition and decomposition stability of tame valuations with divisible value group
-   (`\label{lem:dtame-decompose}`, `wine.tex:536-551`).
-4. Beth's definability criterion for valued-field theories (`\label{Beth}`, `wine.tex:555-565`).
+   (Lemma 3.5, `wine.tex:536-551`).
+4. Beth's definability criterion for valued-field theories (Fact 3.6, `wine.tex:555-565`).
 5. Parameter-free definability of tame valuations with divisible value group whose residue field is
-   not $t$-henselian of divisible-tame type (`\label{prop:defnotdtt}`, `wine.tex:568-611`).
+   not $t$-henselian of divisible-tame type (Proposition 3.7, `wine.tex:568-611`).
 
 ## Main declarations
 
@@ -45,20 +45,20 @@ This module formalizes Section 3.2 of `arXiv:2605.23466v1`:
 ## Source correspondence
 
 - `wine.tex` (`arXiv:2605.23466v1`):
-  - Example 3.3 (`\label{ex:alg-cl->t-hens-dtt}`, `wine.tex:522-526`):
+  - Example 3.3 (`wine.tex:522-526`):
     `isTHenselianDivisibleTame_of_isAlgClosed`.
   - Remark 3.4 (`wine.tex:528-534`):
     `exists_ultrapowerField_tame_divisible_of_isTHenselianDivisibleTame`.
-  - Lemma 3.5 (`\label{lem:dtame-decompose}`, `wine.tex:536-551`):
+  - Lemma 3.5 (`wine.tex:536-551`):
     `isTame_and_isDivisibleValueGroup_comapResidue_iff'`,
     `isTame_and_isDivisibleValueGroup_of_le_iff`.
-  - Fact 3.6 (`\label{Beth}`, `wine.tex:555-565`): `beth_definability_valuedField_iff`.
-  - Proposition 3.7 (`\label{prop:defnotdtt}`, `wine.tex:568-611`):
+  - Fact 3.6 (`wine.tex:555-565`): `beth_definability_valuedField_iff`.
+  - Proposition 3.7 (`wine.tex:568-611`):
     `isZeroDefinable_of_isTame_divisible_not_isTHenselianDivisibleTame`.
 
 ## Formalization Notes
 
-None in Section 3.2 (in `Example \ref{ex:alg-cl->t-hens-dtt}`, the statement holds unconditionally
+None in Section 3.2 (in Example 3.3, the statement holds unconditionally
 for every algebraically closed field $K$ of arbitrary characteristic; in positive characteristic we
 witness $L \equiv K$ via $\mathrm{AlgCl}(K(\!(\mathbb{Z})\!))$ rather than $K(\!(\mathbb{Q})\!)$,
 since $K(\!(\mathbb{Q})\!)$ is not Artin–Schreier closed).

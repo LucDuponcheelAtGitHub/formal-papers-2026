@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work): Adapted (AI-generated Lean 4 formalization) from:
 Moriba Kemessia Jah, "The Epistemic Support-Point Filter: Jaynesian Maximum Entropy Meets
 Popperian Falsification — A Possibilistic Minimax-Entropy Optimality Proof",
-arXiv:2603.10065 (v1, 2026), https://arxiv.org/abs/2603.10065v1.
+arXiv:2603.10065 (v1, 2026), https://arxiv.org/abs/2603.10065v2.
 Original paper copyright (c) 2026 Moriba Kemessia Jah, licensed under CC BY 4.0
 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
 (Section 5, https://creativecommons.org/licenses/by/4.0/legalcode).
@@ -24,7 +24,7 @@ import Mathlib.Tactic.Ring
 # Possibilistic Entropy as Ignorance Functional (Lemma 3.1 and Remark 3.2)
 
 Formalizes Section 3.1 (Lemma 3.1 and Remark 3.2, lines 302–329 of
-`ESPF_Optimality_v5.tex`, `arXiv:2603.10065v1`) on top of the
+`ESPF_Optimality_v5.tex`, `arXiv:2603.10065v2`) on top of the
 genuine MVEE functionals `mveeDet` / `mveeVolume` from `Papers.arxiv_2603_10065.Setup`, under
 standard Lean axioms.
 

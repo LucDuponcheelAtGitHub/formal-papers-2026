@@ -37,7 +37,7 @@ out-degree `O(m)`, `|A| = O(n^3 m^2)`), and formalizes Lemma 3:
 * `lsp_fixed_beta_counterexample`: public compiling counterexample (`n = 4, m_i = 2, r = 1,
   β = 1/4 ∈ B`) disproving the literal fixed-`β` `(\Rightarrow)` claim in `main.tex:424--427`.
 * `lsp_of_vertex`: the sharp `(\Rightarrow)` direction holds for every vertex `(y, α, β)` of
-  the adversarial LP polyhedron (`\label{mipa0}`--`\label{mipa10}`), where `β` is a free variable.
+  the adversarial LP polyhedron (Eqs. (15)–(20)), where `β` is a free variable.
 * `lsp_iff_exists_beta`: sharp global equivalence over `β ∈ betaCandidates`, recovering the full
   correctness of the Section 4 algorithm and Theorem 1.
 -/
@@ -705,7 +705,7 @@ section Lemma3
 
 variable {K : Type*} [Field K] [LinearOrder K] [IsStrictOrderedRing K]
 
-/-- **Lemma 3 (`\label{lsp}`, `(\Leftarrow)` direction)**: unconditionally for EVERY fixed
+/-- **Lemma 3 (`main.tex:424--427`, `(\Leftarrow)` direction)**: unconditionally for EVERY fixed
 `β ∈ [0, 1]`, any `s-t` path `p` in `G^\beta` yields a feasible MIP solution `(x, y, α)` at `β`
 with `mipObj inst x y α β = pathCost inst β p + β * inst.gamma`. -/
 theorem lsp_of_path {inst : RRRSInstance K} {β : K} (hβ : 0 ≤ β ∧ β ≤ 1)
@@ -755,8 +755,8 @@ theorem lsp_of_path {inst : RRRSInstance K} {β : K} (hβ : 0 ≤ β ∧ β ≤ 
     rw [Finset.sum_add_distrib] at h3
     linarith
 
-/-- **Lemma 3 (`\label{lsp}`, sharp `(\Rightarrow)` direction)**: for any first-stage solution
-`x ∈ X` and any vertex `z` of the adversarial LP polyhedron (`\label{mipa0}`--`\label{mipa10}`),
+/-- **Lemma 3 (`main.tex:424--427`, sharp `(\Rightarrow)` direction)**: for any first-stage
+solution `x ∈ X` and any vertex `z` of the adversarial LP polyhedron (Eqs. (15)–(20)),
 letting `β = advBeta z`, there exists an `s-t` path `p` in `G^\beta` with
 `pathCost inst β p + β * inst.gamma ≤ mipObj inst x (advY z) (advAlpha z) β`. -/
 theorem lsp_of_vertex {inst : RRRSInstance K} {x : ItemIdx inst → K}
@@ -814,7 +814,7 @@ theorem lsp_of_vertex {inst : RRRSInstance K} {x : ItemIdx inst → K}
   linarith
 
 /-- **Sharp global equivalence (repaired Lemma 3)**: there exists a feasible solution to MIP
-(`\label{mipf0}`--`\label{mipf1}`) with total cost at most `c` if and only if there exists a
+(Eqs. (8)–(14)) with total cost at most `c` if and only if there exists a
 candidate `β ∈ betaCandidates` and an `s-t` path `p` in `G^\beta` with
 `pathCost inst β p + β * inst.gamma ≤ c`. -/
 theorem lsp_iff_exists_beta (inst : RRRSInstance K) (c : K) :
@@ -843,9 +843,9 @@ theorem lsp_iff_exists_beta (inst : RRRSInstance K) (c : K) :
     obtain ⟨x, y, α, hfeas, hobj⟩ := lsp_of_path (mem_betaCandidates_bounds hβ_mem) p
     exact ⟨x, y, α, β, hfeas, hobj ▸ hle⟩
 
-/-- **Case-1 counterexample to literal fixed-`β` Lemma 3 (`main.tex:424--427`)**:
+/-- **Counterexample to literal fixed-`β` Lemma 3 (`main.tex:424--427`)**:
 There exists a valid `RRRSInstance ℚ` (`n = 4, m_i = 2, r = 1, Γ = 1`) and a candidate
-`β = 1/4 ∈ betaCandidates 4 2 1` admitting a feasible solution to (`\label{mipf0}`--`\label{mipf1}`)
+`β = 1/4 ∈ betaCandidates 4 2 1` admitting a feasible solution to the MIP (Eqs. (8)–(14))
 at fixed `β` with cost `5 + (1/4) * Γ`, whereas NO `s-t` path in `G^{1/4}` has cost `≤ 5`. -/
 theorem lsp_fixed_beta_counterexample :
     ∃ (inst : RRRSInstance ℚ) (β : ℚ),

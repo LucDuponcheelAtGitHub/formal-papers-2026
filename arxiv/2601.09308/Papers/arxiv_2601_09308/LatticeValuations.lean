@@ -2,7 +2,7 @@ module
 /- Source paper attribution (adapted work):
 Adapted (AI-generated Lean 4 formalization) from: Peter Harremoës,
 "An Information Theoretic Proof of the Radon-Nikodym Theorem",
-arXiv:2601.09308 (v1), https://arxiv.org/abs/2601.09308.
+arXiv:2601.09308 (v2), https://arxiv.org/abs/2601.09308.
 Original paper copyright (c) 2026 the author(s), licensed under CC BY 4.0
 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
 (see https://creativecommons.org/licenses/by/4.0/legalcode).
@@ -27,7 +27,7 @@ import Mathlib.Topology.Instances.Real.Lemmas
 
 Formalization of Section II ("Lattices and valuations", `RadonArXiv.tex` lines 105–372) of
 Peter Harremoës, *An Information Theoretic Proof of the Radon-Nikodym Theorem*
-(`arXiv:2601.09308v1`).
+(`arXiv:2601.09308v2`).
 
 We formalize:
 1. **Shannon inequalities and functional dependency lattices** (Section II-A, `RadonArXiv.tex`
@@ -111,7 +111,7 @@ We formalize:
 
 ## Source correspondence
 
-* `RadonArXiv.tex` (`arXiv:2601.09308v1`, Section II,
+* `RadonArXiv.tex` (`arXiv:2601.09308v2`, Section II,
   lines 105–372):
   - Section II-A (lines 118–174): `IsShannonSubmodular`, `funcDepClosure`, `funcDepClosureOp`,
     `FuncDepClosed`, `funcDepClosed_bot_eval`, `funcDepClosed_monotone`,
@@ -133,7 +133,7 @@ We formalize:
 
 ## Formalization notes
 
-* `RadonArXiv.tex` lines 234–239 (`arXiv:2601.09308v1`, Section II-C, Proposition 1): valuations
+* `RadonArXiv.tex` lines 234–239 (`arXiv:2601.09308v2`, Section II-C, Proposition 1): valuations
   are introduced as functions $\mu : L \to [0, \infty]$, and Proposition 1 states that the set of
   co-closed elements is a modular lattice without assuming $L$ is finite or $\mu$ is finite-valued.
   When $\mu$ attains $\infty$, co-closed elements (`IsCoClosed`) need not form a lattice: on
@@ -143,7 +143,7 @@ We formalize:
   (`exists_boolProd_coClosed_not_lattice_of_top`). Under `[Finite L]` and finiteness
   (`∀ x, μ x ≠ ⊤`, or real-valued `IsLatticeValuation`), `CoClosedElements` is a modular lattice
   (`instModularLatticeCoClosedElements`, `instModularLatticeCoClosedElements_ennreal`).
-* `RadonArXiv.tex` lines 274–278 (`arXiv:2601.09308v1`, Section II-C, Proposition 2): states that
+* `RadonArXiv.tex` lines 274–278 (`arXiv:2601.09308v2`, Section II-C, Proposition 2): states that
   if object-extent cardinality $\mu(X) = \lvert X \rvert$ is a valuation on a concept lattice, then
   the concept lattice is distributive, without assuming $G$ is finite. For $G = \mathbb{N} \times
   \mathrm{Fin}\,3$, $M = \mathrm{Fin}\,3$, and $r((n, i), j) \iff i = j$, every non-bottom

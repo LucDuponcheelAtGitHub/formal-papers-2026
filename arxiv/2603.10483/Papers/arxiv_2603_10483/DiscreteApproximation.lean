@@ -31,8 +31,8 @@ import Mathlib.Topology.MetricSpace.Thickening
 # Discrete Measure Approximation and Compactness Lemmas
 
 This module formalizes the measure-partition, Arzelà–Ascoli equicontinuous subsequence extraction,
-and weak-convergence upper-bound / off-point equality lemmas used in Section 6 (`\label{thm1.1}`,
-`\label{thm1.2}`) of Feida Jiang and Haokun Sui, *Near Field Refraction Problem With Loss of Energy
+and weak-convergence upper-bound / off-point equality lemmas used in Section 6 (`Theorem 1.1`,
+`Theorem 1.2`) of Feida Jiang and Haokun Sui, *Near Field Refraction Problem With Loss of Energy
 in Negative Refractive Index Material*, `arXiv:2603.10483v1`, under standard Lean axioms.
 
 ## Main declarations

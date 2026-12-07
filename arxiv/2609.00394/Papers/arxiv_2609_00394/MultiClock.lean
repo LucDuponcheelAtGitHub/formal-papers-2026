@@ -2,8 +2,8 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Sergey Ivanov, "Graphs with Long
-   Pseudosimilarity Chains under Consecutive Vertex Deletions", arXiv:2609.00394 (v2),
-   https://arxiv.org/abs/2609.00394v2. Original paper copyright (c) 2026 the author(s), licensed
+   Pseudosimilarity Chains under Consecutive Vertex Deletions", arXiv:2609.00394 (v1),
+   https://arxiv.org/abs/2609.00394v1. Original paper copyright (c) 2026 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
    statements and proofs translated and formalized in Lean 4; no endorsement by the original
@@ -24,7 +24,7 @@ import Mathlib.Tactic.Ring
 
 Formalization of the unified $r$-clock engine ($r \ge 1$, $r \ne 3$) and Section 6 (Theorem 6.1)
 of Sergey Ivanov's paper *Graphs with Long Pseudosimilarity Chains under Consecutive Vertex
-Deletions* (`arXiv:2609.00394v2`), proved under standard Lean axioms:
+Deletions* (`arXiv:2609.00394v1`), proved under standard Lean axioms:
 
 1. **Unified $r$-clock construction (`multiClockAmbient`, `multiClockStage`)**: for $r \ge 1$,
    $r \ne 3$, and pairwise coprime moduli $m_0, \ldots, m_{r-1} \ge 6$ with $L = \prod_j m_j$,
@@ -55,7 +55,7 @@ Deletions* (`arXiv:2609.00394v2`), proved under standard Lean axioms:
 ## Source correspondence
 
 - `Long_Pseudosimilarity_Chains_Ivanov_v2.tex`
-  (`arXiv:2609.00394v2`): Section 6 (`\label{thm:many-clock}`, lines 323–358) and Appendix A.10
+  (`arXiv:2609.00394v1`): Section 6 (`\label{thm:many-clock}`, lines 323–358) and Appendix A.10
   (`\label{app:many-clock}`, lines 562–581).
 
 ## Formalization Notes

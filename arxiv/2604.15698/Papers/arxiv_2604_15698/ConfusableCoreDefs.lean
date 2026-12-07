@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Jianfeng Xu, "Rate-Distortion Theory for
-   Deductive Sources under Closure Fidelity", arXiv:2604.15698 (v1),
+   Deductive Sources under Closure Fidelity", arXiv:2604.15698 (v4),
    https://arxiv.org/abs/2604.15698. Original paper copyright (c) 2026 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -20,7 +20,7 @@ public import Papers.arxiv_2604_15698.ExactZeroRate
 # Confusable-Core Hypergraph, Incompatibility Graph, and Entropy Definitions
 
 Definitions and basic structural API for Section IV of Jianfeng Xu,
-*Rate-Distortion Theory for Deductive Sources under Closure Fidelity* (`arXiv:2604.15698v1`):
+*Rate-Distortion Theory for Deductive Sources under Closure Fidelity* (`arXiv:2604.15698v4`):
 
 - **Core coverage** (Assumption 4.1): `HasCoreCoverage`, `HasSourceCoreCoverage`.
 - **Core zero-distortion hypergraphs and channels** (Section IV.A–IV.B):

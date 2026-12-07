@@ -1,5 +1,7 @@
 # An Extension of a Critical Hardy–Rellich Inequality: Explicit Constants and the Sharp Weight Range
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of Mohamed Majdoub, *"An extension of a critical Hardy--Rellich inequality: explicit constants and the sharp weight range"* (`arXiv:2606.15668v1`, 2026-06-14).
 
 ## Formalization Notes
@@ -36,7 +38,7 @@ The following statement discrepancy was noted in the compiled LaTeX source (`Fin
 - **Source**: https://arxiv.org/abs/2606.15668 (`arXiv:2606.15668v1`, 2026-06-14); arXiv math.AP (2026)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
-- **Modifications / Adaptation Notice**: The Lean 4 modules in `Papers/arxiv_2606_15668.lean` and `Papers/arxiv_2606_15668/*.lean`, together with this `README.md`, are an AI-generated mathematical formalization adapted from `arXiv:2606.15668v1`.
+- **Modifications / Adaptation Notice**: The Lean 4 modules in `Papers/arxiv_2606_15668/*.lean`, together with this `README.md`, are an AI-generated mathematical formalization adapted from `arXiv:2606.15668v1`.
 - **Non-Endorsement Notice**: No endorsement by or affiliation with the original author or copyright holder is implied.
 
 ## Mathematical Scope
@@ -60,7 +62,6 @@ Open questions discussed informally in Section 5 (determination of the optimal n
 
 | Paper Section (`arXiv:2606.15668v1`) | Lean Module | Key Declarations |
 |:--- |:--- |:--- |
-| Umbrella export | `Papers/arxiv_2606_15668.lean` | Re-exports all five modules below |
 | §2 One-dimensional weighted Hardy inequality (Lemma 2.1, Remark 2.2) & §3.5 Remark 3.3 (1D profile sharpness) | `Papers/arxiv_2606_15668/WeightedHardy.lean` | `posHalfLine`, `testFunctionPosHalfLineEquivTop`, `weighted_hardy_Ioi`, `exists_gt_mul_weighted_hardy_Ioi`, `sSup_weighted_hardy_Ioi_ratio_eq`, `emdenFowler_weighted_hardy`, `integral_deriv_sub_self_mul_exp_neg_eq_zero`, `exists_gt_mul_emdenFowler_deriv_sub_self` |
 | §3.1–§3.2 Polar gradient decomposition, Lemma 3.1, Remark 3.2, Eqs. `(3.3)`–`(3.4)` & §4 radial Hessian formula | `Papers/arxiv_2606_15668/PointwiseBounds.lean` | `puncturedEuclidean`, `hessianHSNorm`, `abs_laplacian_pow_le_hessianHSNorm_pow`, `radialDeriv`, `radialSecondDeriv`, `sphericalGrad`, `gradient_eq_radialDeriv_add_sphericalGrad`, `radialSecondDeriv_sq_add_norm_deriv_sphericalGrad_sq_le`, `inv_smul_deriv_sphericalGrad_eq`, `norm_gradient_div_norm_sq_eq`, `norm_gradient_div_norm_pow_le`, `IsRadial`, `radialFromLog`, `sq_hessianHSNorm_comp_norm` |
 | §1 Theorem 1.2, Theorem 1.4, Remark 1.8, Remark 1.9, §3.3–§3.5 Eqs. `(3.5)`–`(3.6)`, Remark 3.3 & §5.1 radial optimal constant | `Papers/arxiv_2606_15668/MainInequalities.lean` | `hardyRellichConst`, `radialSecondDerivAt`, `radial_part_weighted_bound`, `angular_part_weighted_bound`, `weighted_hardy_rellich_hessian`, `weighted_hardy_rellich_dim_one`, `sSup_weighted_hardy_rellich_dim_one_ratio_eq`, `dilateTestFunction`, `integral_norm_gradient_div_norm_dilateTestFunction`, `weighted_hardy_rellich_of_isRadial`, `sSup_radial_hardy_rellich_ratio_eq`, `exists_nonradial_testFunction_pos_integrals` |

@@ -40,21 +40,19 @@ measures -- applications to nonlinear partial differential equations"* (`arXiv:2
    `exists_isNonnegScalarTestFunction_pos_integral`, space-time partial derivatives
    `timePartial`, `timePartialScalar`, `spaceGradMatrix`, `spaceGradScalar`, and matrix
    Hadamard/Frobenius contraction `frobeniusDot`.
-2. **Weak and weak entropy solutions (Definition 2.1, `\eqref{weak-soln}`,
-   `\eqref{weak-entropy}`)**:
-   `IsWeakSolution` and `IsWeakEntropySolution` (repairing the omitted `η` in `\eqref{weak-entropy}`
-   to match `\eqref{PDE2}` and `\eqref{PDE-YM-entropy}`).
-3. **Measure-valued solutions and Dirac recovery (Definition 2.2, `\eqref{initial-ym-0}`–
-   `\eqref{PDE-YM-entropy}`, line 299)**:
+2. **Weak and weak entropy solutions (Definition 2.1, Eq. (2.3), Eq. (2.4))**:
+   `IsWeakSolution` and `IsWeakEntropySolution` (repairing the omitted `η` in Eq. (2.4)
+   to match Eq. (2.2) and Eq. (2.7)).
+3. **Measure-valued solutions and Dirac recovery (Definition 2.2, Eqs. (2.5)–(2.7), line 299)**:
    `IsMeasureValuedSolution`, `IsMeasureValuedEntropySolution`, and the equivalence theorems
    `isMeasureValuedSolution_dirac_iff` and `isMeasureValuedEntropySolution_dirac_iff`.
 4. **Source Erratum 1 counterexample (`erratum1_weak_entropy_missing_eta_burgers`)**:
    proves on `d = 1`, `n = 1` for the smooth inviscid Burgers rarefaction wave `u(t, x) = x/(t+1)`
    on `(0, 1) × (1, 2)` with concave entropy `η(u) = -u^2` and entropy flux `q(u) = -(2/3) u^3`
    that `u` is a genuine weak and Dirac measure-valued entropy solution, while the un-repaired
-   `\eqref{weak-entropy}` integral is strictly positive for an explicit nonnegative `C^1_c` bump.
-5. **Continuous density LP (Section 2.2, `\eqref{LP1}`–`\eqref{LP3}`) and random conservation laws
-   (Section 4.1, Definition 4.1 `\label{def-RPDE}`, `\eqref{R-LP1}`–`\eqref{R-LP3}`)**:
+   Eq. (2.4) integral is strictly positive for an explicit nonnegative `C^1_c` bump.
+5. **Continuous density LP (Section 2.2, Eqs. (2.8)–(2.10)) and random conservation laws
+   (Section 4.1, Definition 4.1, Eqs. (4.6)–(4.8))**:
    `IsYoungDensity`, `densityYoungMeasure`, `continuousEntropyLPObjective`,
    `IsContinuousDensityLPFeasible`, `IsRandomParameterDensity`, `IsRandomWeakSolution`,
    `IsRandomWeakEntropySolution`, `IsRandomMeasureValuedSolution`,
@@ -63,34 +61,34 @@ measures -- applications to nonlinear partial differential equations"* (`arXiv:2
 
 ## Main declarations
 
-- `Papers.«arxiv-2604.11825».IsWeakSolution`, `Papers.«arxiv-2604.11825».IsWeakEntropySolution`,
-  `Papers.«arxiv-2604.11825».IsMeasureValuedSolution`,
-  `Papers.«arxiv-2604.11825».IsMeasureValuedEntropySolution`,
-  `Papers.«arxiv-2604.11825».isMeasureValuedSolution_dirac_iff`,
-  `Papers.«arxiv-2604.11825».isMeasureValuedEntropySolution_dirac_iff`.
-- `Papers.«arxiv-2604.11825».IsYoungDensity`, `Papers.«arxiv-2604.11825».densityYoungMeasure`,
-  `Papers.«arxiv-2604.11825».continuousEntropyLPObjective`,
-  `Papers.«arxiv-2604.11825».IsContinuousDensityLPFeasible`,
-  `Papers.«arxiv-2604.11825».isContinuousDensityLPFeasible_stationary`.
-- `Papers.«arxiv-2604.11825».IsRandomMeasureValuedSolution`,
-  `Papers.«arxiv-2604.11825».IsRandomMeasureValuedEntropySolution`,
-  `Papers.«arxiv-2604.11825».isRandomMeasureValuedEntropySolution_dirac_iff`,
-  `Papers.«arxiv-2604.11825».IsRandomJointDensity`,
-  `Papers.«arxiv-2604.11825».IsRandomContinuousDensityLPFeasible`,
-  `Papers.«arxiv-2604.11825».isRandomContinuousDensityLPFeasible_stationary`,
-  `Papers.«arxiv-2604.11825».randomContinuousEntropyLPObjective`.
+- `Papers.arxiv_2604_11825.IsWeakSolution`, `Papers.arxiv_2604_11825.IsWeakEntropySolution`,
+  `Papers.arxiv_2604_11825.IsMeasureValuedSolution`,
+  `Papers.arxiv_2604_11825.IsMeasureValuedEntropySolution`,
+  `Papers.arxiv_2604_11825.isMeasureValuedSolution_dirac_iff`,
+  `Papers.arxiv_2604_11825.isMeasureValuedEntropySolution_dirac_iff`.
+- `Papers.arxiv_2604_11825.IsYoungDensity`, `Papers.arxiv_2604_11825.densityYoungMeasure`,
+  `Papers.arxiv_2604_11825.continuousEntropyLPObjective`,
+  `Papers.arxiv_2604_11825.IsContinuousDensityLPFeasible`,
+  `Papers.arxiv_2604_11825.isContinuousDensityLPFeasible_stationary`.
+- `Papers.arxiv_2604_11825.IsRandomMeasureValuedSolution`,
+  `Papers.arxiv_2604_11825.IsRandomMeasureValuedEntropySolution`,
+  `Papers.arxiv_2604_11825.isRandomMeasureValuedEntropySolution_dirac_iff`,
+  `Papers.arxiv_2604_11825.IsRandomJointDensity`,
+  `Papers.arxiv_2604_11825.IsRandomContinuousDensityLPFeasible`,
+  `Papers.arxiv_2604_11825.isRandomContinuousDensityLPFeasible_stationary`,
+  `Papers.arxiv_2604_11825.randomContinuousEntropyLPObjective`.
 
 ## Source correspondence
 
-- `\label{weak-soln}`, `\label{weak-entropy}` (lines 245–257): `IsWeakSolution`,
+- Definition 2.1, Eqs. (2.3)–(2.4) (lines 245–257): `IsWeakSolution`,
   `IsWeakEntropySolution`.
-- `\label{initial-ym-0}`, `\label{PDE-YM}`, `\label{PDE-YM-entropy}` (lines 279–299):
+- Definition 2.2, Eqs. (2.5)–(2.7) (lines 279–299):
   `IsMeasureValuedSolution`, `IsMeasureValuedEntropySolution`,
   `isMeasureValuedEntropySolution_dirac_iff`.
-- `\label{LP1}`–`\label{LP3}` (lines 306–329): `IsYoungDensity`, `densityYoungMeasure`,
+- Eqs. (2.8)–(2.10) (lines 306–329): `IsYoungDensity`, `densityYoungMeasure`,
   `continuousEntropyLPObjective`, `IsContinuousDensityLPFeasible`,
   `isContinuousDensityLPFeasible_stationary`.
-- `\label{def-RPDE}`, `\label{R-LP1}`–`\label{R-LP3}` (lines 688–726):
+- Definition 4.1, Eqs. (4.3)–(4.8) (lines 688–726):
   `IsRandomMeasureValuedEntropySolution`, `isRandomMeasureValuedEntropySolution_dirac_iff`,
   `IsRandomJointDensity`, `IsRandomContinuousDensityLPFeasible`,
   `isRandomContinuousDensityLPFeasible_stationary`, `randomContinuousEntropyLPObjective`.
@@ -1046,6 +1044,8 @@ def IsContinuousDensityLPFeasible {d n : ℕ} (T : ℝ) (Ω : Set (EuclideanSpac
     (F : ℝ × EuclideanSpace ℝ (Fin d) → EuclideanSpace ℝ (Fin n) → ℝ) : Prop :=
   IsYoungDensity F ∧
     ∀ p ∈ Set.Ioo 0 T ×ˢ Ω,
+      (∀ ξ, DifferentiableAt ℝ (fun t ↦ F (t, p.2) ξ) p.1 ∧
+        DifferentiableAt ℝ (fun x ↦ F (p.1, x) ξ) p.2) ∧
       Integrable (fun ξ ↦ timePartialScalar (fun r ↦ F r ξ) p • ξ +
         WithLp.toLp 2 (Matrix.mulVec (f ξ) (spaceGradScalar (fun r ↦ F r ξ) p).ofLp)) volume ∧
       ∫ ξ, (timePartialScalar (fun r ↦ F r ξ) p • ξ +
@@ -1057,6 +1057,8 @@ theorem isContinuousDensityLPFeasible_def {d n : ℕ} (T : ℝ) (Ω : Set (Eucli
     (F : ℝ × EuclideanSpace ℝ (Fin d) → EuclideanSpace ℝ (Fin n) → ℝ) :
     IsContinuousDensityLPFeasible T Ω f F = (IsYoungDensity F ∧
       ∀ p ∈ Set.Ioo 0 T ×ˢ Ω,
+        (∀ ξ, DifferentiableAt ℝ (fun t ↦ F (t, p.2) ξ) p.1 ∧
+          DifferentiableAt ℝ (fun x ↦ F (p.1, x) ξ) p.2) ∧
         Integrable (fun ξ ↦ timePartialScalar (fun r ↦ F r ξ) p • ξ +
           WithLp.toLp 2 (Matrix.mulVec (f ξ) (spaceGradScalar (fun r ↦ F r ξ) p).ofLp)) volume ∧
         ∫ ξ, (timePartialScalar (fun r ↦ F r ξ) p • ξ +
@@ -1070,6 +1072,8 @@ theorem isContinuousDensityLPFeasible_def {d n : ℕ} (T : ℝ) (Ω : Set (Eucli
     {F : ℝ × EuclideanSpace ℝ (Fin d) → EuclideanSpace ℝ (Fin n) → ℝ} :
     IsContinuousDensityLPFeasible T Ω f F ↔ IsYoungDensity F ∧
       ∀ p ∈ Set.Ioo 0 T ×ˢ Ω,
+        (∀ ξ, DifferentiableAt ℝ (fun t ↦ F (t, p.2) ξ) p.1 ∧
+          DifferentiableAt ℝ (fun x ↦ F (p.1, x) ξ) p.2) ∧
         Integrable (fun ξ ↦ timePartialScalar (fun r ↦ F r ξ) p • ξ +
           WithLp.toLp 2 (Matrix.mulVec (f ξ) (spaceGradScalar (fun r ↦ F r ξ) p).ofLp)) volume ∧
         ∫ ξ, (timePartialScalar (fun r ↦ F r ξ) p • ξ +
@@ -1089,6 +1093,7 @@ theorem isContinuousDensityLPFeasible_stationary {d n : ℕ} (T : ℝ)
     fun ξ ↦ by simp [timePartialScalar_def]
   have hdx : ∀ ξ, (spaceGradScalar (fun _ : ℝ × EuclideanSpace ℝ (Fin d) ↦ g ξ) p).ofLp = 0 :=
     fun ξ ↦ by ext i; simp [spaceGradScalar_ofLp]
+  refine ⟨fun ξ ↦ ⟨differentiableAt_const _, differentiableAt_const _⟩, ?_⟩
   simp [hdt, hdx]
 
 /-- Random-parameter probability density `p(ω)` on `D ⊆ ℝ^m`. -/
@@ -1108,8 +1113,8 @@ theorem isRandomParameterDensity_def {m : ℕ} (D : Set (EuclideanSpace ℝ (Fin
     IsRandomParameterDensity D p_ω ↔ MeasurableSet D ∧ (∀ ω ∈ D, 0 ≤ p_ω ω) ∧
       IntegrableOn p_ω D volume ∧ ∫ ω in D, p_ω ω = 1 := by rfl
 
-/-- Random weak solution `u(t, x, ω)` tested against `ψ ∈ C^1_c((0, T) × Ω; ℝ^n)` and continuous
-`φ : ℝ^m → ℝ` weighted by `p(ω)` on `D`. -/
+/-- Random weak solution `u(t, x, ω)` tested against `ψ ∈ C^1_c((0, T) × Ω; ℝ^n)` and `φ`
+continuous on `D` weighted by `p(ω)` on `D`. -/
 def IsRandomWeakSolution {d m n : ℕ} (T : ℝ) (Ω : Set (EuclideanSpace ℝ (Fin d)))
     (D : Set (EuclideanSpace ℝ (Fin m))) (p_ω : EuclideanSpace ℝ (Fin m) → ℝ)
     (f : EuclideanSpace ℝ (Fin n) → Matrix (Fin n) (Fin d) ℝ)
@@ -1118,7 +1123,7 @@ def IsRandomWeakSolution {d m n : ℕ} (T : ℝ) (Ω : Set (EuclideanSpace ℝ (
   IsRandomParameterDensity D p_ω ∧
     AEStronglyMeasurable u (volume.restrict ((Set.Ioo 0 T ×ˢ Ω) ×ˢ D)) ∧
     ∀ (ψ : ℝ × EuclideanSpace ℝ (Fin d) → EuclideanSpace ℝ (Fin n))
-      (φ : EuclideanSpace ℝ (Fin m) → ℝ), IsTestFunction T Ω ψ → Continuous φ →
+      (φ : EuclideanSpace ℝ (Fin m) → ℝ), IsTestFunction T Ω ψ → ContinuousOn φ D →
         IntegrableOn (fun r ↦ (inner ℝ (timePartial ψ r.1) (u r) +
           frobeniusDot (spaceGradMatrix ψ r.1) (f (u r))) * φ r.2 * p_ω r.2)
           ((Set.Ioo 0 T ×ˢ Ω) ×ˢ D) volume ∧
@@ -1136,7 +1141,7 @@ def IsRandomWeakSolution {d m n : ℕ} (T : ℝ) (Ω : Set (EuclideanSpace ℝ (
       IsRandomParameterDensity D p_ω ∧
         AEStronglyMeasurable u (volume.restrict ((Set.Ioo 0 T ×ˢ Ω) ×ˢ D)) ∧
         ∀ (ψ : ℝ × EuclideanSpace ℝ (Fin d) → EuclideanSpace ℝ (Fin n))
-          (φ : EuclideanSpace ℝ (Fin m) → ℝ), IsTestFunction T Ω ψ → Continuous φ →
+          (φ : EuclideanSpace ℝ (Fin m) → ℝ), IsTestFunction T Ω ψ → ContinuousOn φ D →
             IntegrableOn (fun r ↦ (inner ℝ (timePartial ψ r.1) (u r) +
               frobeniusDot (spaceGradMatrix ψ r.1) (f (u r))) * φ r.2 * p_ω r.2)
               ((Set.Ioo 0 T ×ˢ Ω) ×ˢ D) volume ∧
@@ -1152,7 +1157,7 @@ def IsRandomWeakEntropySolution {d m n : ℕ} (T : ℝ) (Ω : Set (EuclideanSpac
       EuclideanSpace ℝ (Fin n)) : Prop :=
   IsRandomWeakSolution T Ω D p_ω f u ∧
     ∀ (ψ : ℝ × EuclideanSpace ℝ (Fin d) → ℝ) (φ : EuclideanSpace ℝ (Fin m) → ℝ),
-      IsNonnegScalarTestFunction T Ω ψ → Continuous φ → (∀ ω ∈ D, 0 ≤ φ ω) →
+      IsNonnegScalarTestFunction T Ω ψ → ContinuousOn φ D → (∀ ω ∈ D, 0 ≤ φ ω) →
         IntegrableOn (fun r ↦ (timePartialScalar ψ r.1 * η (u r) +
           inner ℝ (spaceGradScalar ψ r.1) (q (u r))) * φ r.2 * p_ω r.2)
           ((Set.Ioo 0 T ×ˢ Ω) ×ˢ D) volume ∧
@@ -1171,7 +1176,7 @@ def IsRandomWeakEntropySolution {d m n : ℕ} (T : ℝ) (Ω : Set (EuclideanSpac
     IsRandomWeakEntropySolution T Ω D p_ω f η q u ↔
       IsRandomWeakSolution T Ω D p_ω f u ∧
         ∀ (ψ : ℝ × EuclideanSpace ℝ (Fin d) → ℝ) (φ : EuclideanSpace ℝ (Fin m) → ℝ),
-          IsNonnegScalarTestFunction T Ω ψ → Continuous φ → (∀ ω ∈ D, 0 ≤ φ ω) →
+          IsNonnegScalarTestFunction T Ω ψ → ContinuousOn φ D → (∀ ω ∈ D, 0 ≤ φ ω) →
             IntegrableOn (fun r ↦ (timePartialScalar ψ r.1 * η (u r) +
               inner ℝ (spaceGradScalar ψ r.1) (q (u r))) * φ r.2 * p_ω r.2)
               ((Set.Ioo 0 T ×ˢ Ω) ×ˢ D) volume ∧
@@ -1193,7 +1198,7 @@ def IsRandomMeasureValuedSolution {d m n : ℕ} (T : ℝ) (Ω : Set (EuclideanSp
       Integrable (id : EuclideanSpace ℝ (Fin n) → EuclideanSpace ℝ (Fin n)) (ν_rand r) ∧
         Integrable f (ν_rand r)) ∧
     ∀ (ψ : ℝ × EuclideanSpace ℝ (Fin d) → EuclideanSpace ℝ (Fin n))
-      (φ : EuclideanSpace ℝ (Fin m) → ℝ), IsTestFunction T Ω ψ → Continuous φ →
+      (φ : EuclideanSpace ℝ (Fin m) → ℝ), IsTestFunction T Ω ψ → ContinuousOn φ D →
         IntegrableOn
           (fun r ↦ (inner ℝ (timePartial ψ r.1) (MeasureTheory.measureBarycenter (ν_rand r)) +
             frobeniusDot (spaceGradMatrix ψ r.1) (∫ ξ, f ξ ∂(ν_rand r))) * φ r.2 * p_ω r.2)
@@ -1217,7 +1222,7 @@ def IsRandomMeasureValuedSolution {d m n : ℕ} (T : ℝ) (Ω : Set (EuclideanSp
           Integrable (id : EuclideanSpace ℝ (Fin n) → EuclideanSpace ℝ (Fin n)) (ν_rand r) ∧
             Integrable f (ν_rand r)) ∧
         ∀ (ψ : ℝ × EuclideanSpace ℝ (Fin d) → EuclideanSpace ℝ (Fin n))
-          (φ : EuclideanSpace ℝ (Fin m) → ℝ), IsTestFunction T Ω ψ → Continuous φ →
+          (φ : EuclideanSpace ℝ (Fin m) → ℝ), IsTestFunction T Ω ψ → ContinuousOn φ D →
             IntegrableOn
               (fun r ↦ (inner ℝ (timePartial ψ r.1) (MeasureTheory.measureBarycenter (ν_rand r)) +
                 frobeniusDot (spaceGradMatrix ψ r.1) (∫ ξ, f ξ ∂(ν_rand r))) * φ r.2 * p_ω r.2)
@@ -1239,7 +1244,7 @@ def IsRandomMeasureValuedEntropySolution {d m n : ℕ} (T : ℝ) (Ω : Set (Eucl
     (∀ᵐ r ∂(volume.restrict ((Set.Ioo 0 T ×ˢ Ω) ×ˢ D)),
       Integrable η (ν_rand r) ∧ Integrable q (ν_rand r)) ∧
     ∀ (ψ : ℝ × EuclideanSpace ℝ (Fin d) → ℝ) (φ : EuclideanSpace ℝ (Fin m) → ℝ),
-      IsNonnegScalarTestFunction T Ω ψ → Continuous φ → (∀ ω ∈ D, 0 ≤ φ ω) →
+      IsNonnegScalarTestFunction T Ω ψ → ContinuousOn φ D → (∀ ω ∈ D, 0 ≤ φ ω) →
         IntegrableOn
           (fun r ↦ (timePartialScalar ψ r.1 * MeasureTheory.youngPairing (ν_rand r) η +
             inner ℝ (spaceGradScalar ψ r.1) (∫ ξ, q ξ ∂(ν_rand r))) * φ r.2 * p_ω r.2)
@@ -1261,7 +1266,7 @@ theorem isRandomMeasureValuedEntropySolution_def {d m n : ℕ} (T : ℝ)
         (∀ᵐ r ∂(volume.restrict ((Set.Ioo 0 T ×ˢ Ω) ×ˢ D)),
           Integrable η (ν_rand r) ∧ Integrable q (ν_rand r)) ∧
         ∀ (ψ : ℝ × EuclideanSpace ℝ (Fin d) → ℝ) (φ : EuclideanSpace ℝ (Fin m) → ℝ),
-          IsNonnegScalarTestFunction T Ω ψ → Continuous φ → (∀ ω ∈ D, 0 ≤ φ ω) →
+          IsNonnegScalarTestFunction T Ω ψ → ContinuousOn φ D → (∀ ω ∈ D, 0 ≤ φ ω) →
             IntegrableOn
               (fun r ↦ (timePartialScalar ψ r.1 * MeasureTheory.youngPairing (ν_rand r) η +
                 inner ℝ (spaceGradScalar ψ r.1) (∫ ξ, q ξ ∂(ν_rand r))) * φ r.2 * p_ω r.2)
@@ -1286,7 +1291,7 @@ theorem isRandomMeasureValuedEntropySolution_def {d m n : ℕ} (T : ℝ)
         (∀ᵐ r ∂(volume.restrict ((Set.Ioo 0 T ×ˢ Ω) ×ˢ D)),
           Integrable η (ν_rand r) ∧ Integrable q (ν_rand r)) ∧
         ∀ (ψ : ℝ × EuclideanSpace ℝ (Fin d) → ℝ) (φ : EuclideanSpace ℝ (Fin m) → ℝ),
-          IsNonnegScalarTestFunction T Ω ψ → Continuous φ → (∀ ω ∈ D, 0 ≤ φ ω) →
+          IsNonnegScalarTestFunction T Ω ψ → ContinuousOn φ D → (∀ ω ∈ D, 0 ≤ φ ω) →
             IntegrableOn
               (fun r ↦ (timePartialScalar ψ r.1 * MeasureTheory.youngPairing (ν_rand r) η +
                 inner ℝ (spaceGradScalar ψ r.1) (∫ ξ, q ξ ∂(ν_rand r))) * φ r.2 * p_ω r.2)
@@ -1390,6 +1395,8 @@ def IsRandomContinuousDensityLPFeasible {d m n : ℕ} (T : ℝ)
       EuclideanSpace ℝ (Fin n) → ℝ) : Prop :=
   IsRandomJointDensity D F ∧
     ∀ p ∈ Set.Ioo 0 T ×ˢ Ω, ∀ ω ∈ D,
+      (∀ ξ, DifferentiableAt ℝ (fun t ↦ F (t, p.2) ω ξ) p.1 ∧
+        DifferentiableAt ℝ (fun x ↦ F (p.1, x) ω ξ) p.2) ∧
       Integrable (fun ξ ↦ timePartialScalar (fun r ↦ F r ω ξ) p • ξ +
         WithLp.toLp 2 (Matrix.mulVec (f ξ) (spaceGradScalar (fun r ↦ F r ω ξ) p).ofLp)) volume ∧
       ∫ ξ, (timePartialScalar (fun r ↦ F r ω ξ) p • ξ +
@@ -1403,6 +1410,8 @@ theorem isRandomContinuousDensityLPFeasible_def {d m n : ℕ} (T : ℝ)
       EuclideanSpace ℝ (Fin n) → ℝ) :
     IsRandomContinuousDensityLPFeasible T Ω D f F = (IsRandomJointDensity D F ∧
       ∀ p ∈ Set.Ioo 0 T ×ˢ Ω, ∀ ω ∈ D,
+        (∀ ξ, DifferentiableAt ℝ (fun t ↦ F (t, p.2) ω ξ) p.1 ∧
+          DifferentiableAt ℝ (fun x ↦ F (p.1, x) ω ξ) p.2) ∧
         Integrable (fun ξ ↦ timePartialScalar (fun r ↦ F r ω ξ) p • ξ +
           WithLp.toLp 2 (Matrix.mulVec (f ξ) (spaceGradScalar (fun r ↦ F r ω ξ) p).ofLp)) volume ∧
         ∫ ξ, (timePartialScalar (fun r ↦ F r ω ξ) p • ξ +
@@ -1417,6 +1426,8 @@ theorem isRandomContinuousDensityLPFeasible_def {d m n : ℕ} (T : ℝ)
       EuclideanSpace ℝ (Fin n) → ℝ} :
     IsRandomContinuousDensityLPFeasible T Ω D f F ↔ IsRandomJointDensity D F ∧
       ∀ p ∈ Set.Ioo 0 T ×ˢ Ω, ∀ ω ∈ D,
+        (∀ ξ, DifferentiableAt ℝ (fun t ↦ F (t, p.2) ω ξ) p.1 ∧
+          DifferentiableAt ℝ (fun x ↦ F (p.1, x) ω ξ) p.2) ∧
         Integrable (fun ξ ↦ timePartialScalar (fun r ↦ F r ω ξ) p • ξ +
           WithLp.toLp 2 (Matrix.mulVec (f ξ) (spaceGradScalar (fun r ↦ F r ω ξ) p).ofLp)) volume ∧
         ∫ ξ, (timePartialScalar (fun r ↦ F r ω ξ) p • ξ +
@@ -1444,6 +1455,7 @@ theorem isRandomContinuousDensityLPFeasible_stationary {d m n : ℕ} (T : ℝ)
   have hdx : ∀ ξ, (spaceGradScalar
       (fun r : ℝ × EuclideanSpace ℝ (Fin d) ↦ g ω ξ * p_ω ω) p).ofLp = 0 :=
     fun ξ ↦ by ext i; simp [spaceGradScalar_ofLp]
+  refine ⟨fun ξ ↦ ⟨by simp [randomJointDensity_def], by simp [randomJointDensity_def]⟩, ?_⟩
   simp [randomJointDensity_def, hdt, hdx]
 
 /-- Random continuous entropy-maximization LP objective

@@ -35,7 +35,7 @@ Kohsaka–Takahashi condition $\phi(R_D x, z) \le \phi(x, z)$ for $z \in D$
 
 ## Source correspondence
 
-- `Inertial_Bregman-Fejer__Arxiv_v2.tex` (`arXiv:2606.00528v2`),
+- `Inertial_Bregman-Fejer__Arxiv_v2.tex` (`arXiv:2606.00528v3`),
   Section 2,
   Section 3.
 -/

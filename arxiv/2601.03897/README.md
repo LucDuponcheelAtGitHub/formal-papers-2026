@@ -1,5 +1,7 @@
 # Implementing Binary Search Trees in GP 2 (Extended Abstract)
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of *"Implementing Binary Search Trees in GP 2 (Extended Abstract)"* by Ziad Ismaili Alaoui and Detlef Plump (`arXiv:2601.03897`, GCM 2025, DOI `https://doi.org/10.4204/EPTCS.440.2`).
 
 ## Source & Attribution

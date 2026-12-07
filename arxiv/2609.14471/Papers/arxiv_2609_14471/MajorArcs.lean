@@ -25,9 +25,9 @@ import Papers.arxiv_2609_14471.ShortIntervalReduction
 /-!
 # Major Arc Lower Bound and Origin Estimate (`arXiv:2609.14471`)
 
-This module formalizes Section 5B, Proposition 2.4, and
-Proposition 2.5 of Qijun Gu and Minh Quang Nguyễn's conditional
-power-saving bound for Sárközy's theorem on shifted primes (`arXiv:2609.14471v4`,
+This module formalizes Section 5, Proposition 2.3, and
+Proposition 2.4 of Qijun Gu and Minh Quang Nguyễn's conditional
+power-saving bound for Sárközy's theorem on shifted primes (`arXiv:2609.14471v2`,
 `conditional_paper_v4.tex`, lines 241–258 and 806–839). All declarations except the headline
 Dirichlet-GRH companion `re_fourierHat_proofF_ge_near_zero` compile under standard Lean axioms.
 
@@ -40,14 +40,14 @@ Dirichlet-GRH companion `re_fourierHat_proofF_ge_near_zero` compile under standa
   Unified major-arc approximation error bound comparing $\widehat{gw}(a/q + \beta)$ with
   $H_0(q, a) \sum_{1 \le t \le N} w(t) e(\beta t)$.
 - `Papers.arxiv_2609_14471.re_fourierHat_proofG_fejerWeight_ge_of_mem_majorArc`:
-  Proposition 2.4, establishing
+  Proposition 2.3, establishing
   $\mathrm{Re}(\widehat{gw}(\alpha)) \ge -C N^\varepsilon (N Q^{-\theta} + N T^{-\theta} +
   R Q^4 T^3)$ on $\alpha \in \mathfrak{M}(Q)$.
 - `Papers.arxiv_2609_14471.re_fourierHat_proofG_fejerWeight_ge_sub_error_near_zero`,
   `Papers.arxiv_2609_14471.re_fourierHat_proofG_fejerWeight_ge_near_zero`,
   `Papers.arxiv_2609_14471.re_fourierHat_proofF_ge_near_zero_of_grh`,
   `Papers.arxiv_2609_14471.re_fourierHat_proofF_ge_near_zero`:
-  Proposition 2.5, giving $\mathrm{Re}(\widehat{gw}(\alpha)) \gg N$
+  Proposition 2.4, giving $\mathrm{Re}(\widehat{gw}(\alpha)) \gg N$
   and (under GRH, with standard-axiom `_of_grh` companion and Dirichlet-GRH headline)
   $\mathrm{Re}(\widehat{f}(\alpha)) \gg N$ for $|\alpha| \le \eta / N$.
 
@@ -180,7 +180,7 @@ theorem sum_Icc_fejerWeight_stdExp_re_eq (N : ℕ) (β : ℝ) :
     rw [harg, Complex.exp_ofReal_mul_I_re, ht_eq]
 
 /-- Unconditional lower bound $\mathrm{Re}\!\left(\sum_{1 \le t \le N} w(t) e(\beta t)\right)
-\ge -\frac{1}{2}$ from `\label{A.4 in Green}`. -/
+\ge -\frac{1}{2}$ from Lemma A.3. -/
 theorem sum_Icc_fejerWeight_stdExp_re_ge_neg_half (N : ℕ) (β : ℝ) :
     -(1 / 2 : ℝ) ≤
       (∑ t ∈ Finset.Icc (1 : ℤ) (N : ℤ),
@@ -234,10 +234,10 @@ theorem sum_Icc_fejerWeight_stdExp_re_ge_of_abs_le {N : ℕ} (hN : 2 ≤ N) {α 
           (1 - (t : ℝ) / (N : ℝ)) * Real.cos (2 * Real.pi * α * (t : ℝ)) :=
         Finset.sum_le_sum hterm
 
-/-! ### Unified error estimate and Proposition 2.4 -/
+/-! ### Unified error estimate and Proposition 2.3 -/
 
-/-- Shared major-arc approximation error bound combining `\label{gw hat as short interval sum
-plus error}`, `ShortIntervalError`, and `ShortIntervalDecomp`:
+/-- Shared major-arc approximation error bound combining Lemma 5.1, `ShortIntervalError`, and
+`ShortIntervalDecomp`:
 around $a/q$ with $\gcd(a, q) = 1$, $1 \le q \le Q$, $|\beta| \le Q/N$, and $Q \le C_0 R$,
 $\bigl\|\widehat{gw}(a/q + \beta) - H_0(q, a)\sum_{1 \le t \le N} w(t) e(\beta t)\bigr\|
 \le C N^\varepsilon (N Q^{-\theta} + N T^{-\theta} + q R Q^3 T^3)$. -/
@@ -428,7 +428,7 @@ theorem re_fourierHat_proofG_fejerWeight_ge_of_mem_majorArc {θ ε C₀ : ℝ}
   dsimp only [Ghat] at hGhat_re
   linarith
 
-/-! ### Proposition 2.5: positive lower bound near the origin -/
+/-! ### Proposition 2.4: positive lower bound near the origin -/
 
 /-- Quantitative lower bound for $\mathrm{Re}(\widehat{gw}(\alpha))$ near $\alpha = 0$:
 with absolute constants $\eta = 1/8$ and $c_0 > 0$, for every $0 < \theta < 1$, $\varepsilon > 0$,
@@ -493,7 +493,7 @@ theorem re_fourierHat_proofG_fejerWeight_ge_sub_error_near_zero {θ ε C₀ : �
   nlinarith [mul_nonneg hC.le hN_eps_nn]
 
 /-- Origin-neighborhood lower bound on $\mathrm{Re}(\widehat{gw})$
-(`\label{prop: f hat at 0}`, part 1):
+(Proposition 2.4, part 1):
 for any scale choices $R(N), Q(N), T(N)$ satisfying $Q(N) \ll R(N)$ and sub-polynomial smallness
 $N^\varepsilon (Q(N)^{-\theta} + T(N)^{-\theta} + R(N) Q(N)^4 T(N)^3 / N) \to 0$, there exist
 absolute constants $0 < \eta < 1/4$ and $c > 0$ such that $\mathrm{Re}(\widehat{gw}(\alpha)) \ge
@@ -551,7 +551,7 @@ theorem re_fourierHat_proofG_fejerWeight_ge_near_zero {θ ε C₀ : ℝ}
   linarith
 
 /-- Conditional origin-neighborhood lower bound on $\mathrm{Re}(\widehat{f})$
-(`\label{prop: f hat at 0}`, part 2, standard Lean axioms assuming `GeneralizedRiemannHypothesis`):
+(Proposition 2.4, part 2, standard Lean axioms assuming `GeneralizedRiemannHypothesis`):
 under the origin-neighborhood hypotheses together with the Fourier-closeness conditions
 $R(N) \ge 2$, $R(N)^5 \le N$, and $(R(N)^{-1/2} + R(N)^4 / \sqrt{N}) Q(N) T(N)^3
 (1 + \log(2N))^{10} \to 0$, there exist absolute constants $0 < \eta < 1/4$ and $c > 0$ such

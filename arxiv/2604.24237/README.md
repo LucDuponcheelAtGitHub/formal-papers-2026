@@ -1,5 +1,7 @@
 # Computational Complexity of the Interval Ordering Problem (`arXiv:2604.24237`)
 
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of *Computational Complexity of the Interval Ordering Problem* by Simeon Pawlowski and Vincent Froese (`arXiv:2604.24237`, 2026). Every definition, algorithm, lemma, theorem, and corollary in the compiled source (`main.tex`) is formalized unconditionally under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`) in `namespace Papers.arxiv_2604_24237`.
 
 ## Source & Attribution

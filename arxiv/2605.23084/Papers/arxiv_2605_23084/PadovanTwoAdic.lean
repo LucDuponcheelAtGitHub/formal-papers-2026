@@ -72,8 +72,7 @@ sequence $\{P_n + 1\}_{n \ge 0}$ for Herbert Batte, Eric F. Bravo, and Florian L
 ## Source correspondence
 
 - `Cullen_and_Woodall_numbers_in_Padovan_and_Perrin_sequences.tex`
-  (§2.2, lines 483–782: Proposition 2.12 `\label{prop:Pn}`, equations `\label{eq:key-case7}`, and
-  Remark 2.13 `\label{rem:2adic-k}`).
+  (§2.2, lines 483–782: Proposition 2.12, Equations (2.1)–(2.3), and Remark 2.13).
 
 ## Formalization Notes
 

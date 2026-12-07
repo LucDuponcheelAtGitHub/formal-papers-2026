@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Hideaki Iiduka, "Muon Converges under
    Heavy-Tailed Noise: Nonconvex Hölder-Smooth Empirical Risk Minimization", arXiv:2603.15059
-   (v1), https://arxiv.org/abs/2603.15059. Original paper copyright (c) 2026 the author(s),
+   (v2), https://arxiv.org/abs/2603.15059. Original paper copyright (c) 2026 the author(s),
    licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without
    warranties (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications:
    mathematical statements and proofs translated and formalized in Lean 4; no endorsement by the
@@ -28,7 +28,7 @@ Formalizes the discrete uniform stochastic gradient example, the Hilbert-space `
 expansion inequality for `p ∈ [1, 2]`, and the unbiasedness and `p`-variance reduction bounds for
 i.i.d. mini-batch gradients (together with conditional expectation and conditional `p`-variance
 bridges along `StochasticBatchProcess` filtrations) from Hideaki Iiduka's *"Muon Converges under
-Heavy-Tailed Noise: Nonconvex Hölder-Smooth Empirical Risk Minimization"* (`arXiv:2603.15059v1`):
+Heavy-Tailed Noise: Nonconvex Hölder-Smooth Empirical Risk Minimization"* (`arXiv:2603.15059v2`):
 
 - **Discrete uniform ERM sampling**: defines `exampleSigma` and proves that uniform sampling over
   `Fin N` (`Measure.uniformOfFinset Finset.univ`) yields an unbiased stochastic gradient whose
@@ -60,7 +60,7 @@ Heavy-Tailed Noise: Nonconvex Hölder-Smooth Empirical Risk Minimization"* (`arX
 
 - `\label{exp:1}`, `\eqref{descent}`, `\eqref{young}`, `\eqref{norm_nabla_f_i}`,
   `\eqref{p_variance_exp}`, `\eqref{expan_1}`, `\eqref{repeat_1}` in
-  `iiduka2026_v1.tex` (`arXiv:2603.15059v1`, Section 2.2–2.3).
+  `iiduka2026_v1.tex` (`arXiv:2603.15059v2`, Section 2.2–2.3).
 
 ## Formalization Notes
 

@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Athanasios Hadjidimoulas, Tirthak Patel,
    Anastasios Kyrillidis, "Identity-Paired Progressive Depth Training: When Trainability
-   Persists Beyond Expressibility", arXiv:2607.16800 (v1), https://arxiv.org/abs/2607.16800.
+   Persists Beyond Expressibility", arXiv:2607.16800 (v2), https://arxiv.org/abs/2607.16800.
    Original paper copyright (c) 2026 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -32,7 +32,7 @@ import TauCeti.Probability.Distributions.Gaussian.Moments
 This module formalizes the first-order local Pauli decomposition and quadratic remainder bound for
 $\mathbf{G}(\boldsymbol{\phi})$, the homotopy unitary and energy interpolation path, and the
 exact Heisenberg mean-value operator and energy perturbation bounds from Section 4.2 and Appendices
-A.2, B.2, and B.3 of Hadjidimoulas, Patel, and Kyrillidis (`arXiv:2607.16800v1`).
+A.2, B.2, and B.3 of Hadjidimoulas, Patel, and Kyrillidis (`arXiv:2607.16800v2`).
 
 ## Source correspondence (`IP-PDT_new.tex`)
 

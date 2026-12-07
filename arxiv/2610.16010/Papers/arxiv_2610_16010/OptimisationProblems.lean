@@ -1,7 +1,7 @@
 module
 /- Source paper attribution (adapted work):
-   Adapted (AI-generated Lean 4 formalization) from: Timothy S. Trudgian, Sebastian Zuniga
-   Alterman, "Low Lying Zeros of Dedekind Zeta Functions", arXiv:2610.16010,
+   Adapted (AI-generated Lean 4 formalization) from: Timothy S. Trudgian, Sebastian
+   Zuniga-Alterman, "Low Lying Zeros of Dedekind Zeta Functions", arXiv:2610.16010,
    https://arxiv.org/abs/2610.16010. Original paper copyright (c) 2026 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -21,19 +21,19 @@ implication diagram connecting them in Section 1 and Section 5 of Trudgian and Z
 
 ## Main declarations
 
-* `Papers.«arxiv-2610.16010».ProblemA`, `problemA_iff`, `ProblemA.min_sigma_gt_one`,
+* `Papers.arxiv_2610_16010.ProblemA`, `problemA_iff`, `ProblemA.min_sigma_gt_one`,
   `ProblemA.sigma1_gt_one`, `ProblemA.omega_nonpos_Icc`, `ProblemA.omega_nonpos_Icc_zero_one`,
   `ProblemA.omega_nonpos_abs`, `ProblemA.anti_T`: Optimisation Problem A and its boundary,
   symmetry, and threshold-monotonicity consequences.
-* `Papers.«arxiv-2610.16010».ProblemB`, `problemB_iff`, `ProblemB.min_sigma_gt_one`,
+* `Papers.arxiv_2610_16010.ProblemB`, `problemB_iff`, `ProblemB.min_sigma_gt_one`,
   `ProblemB.T₀_pos`, `ProblemB.J4_nonneg`, `ProblemB.omega_nonpos_tail`,
   `ProblemB.omega_nonpos_Icc`, `ProblemB.anti_T`, `ProblemB.toProblemA`: Optimisation Problem B
   and the reduction `ProblemB → ProblemA`.
-* `Papers.«arxiv-2610.16010».ProblemC`, `problemC_iff`, `ProblemC.min_sigma_gt_one`,
+* `Papers.arxiv_2610_16010.ProblemC`, `problemC_iff`, `ProblemC.min_sigma_gt_one`,
   `ProblemC.sigma0_lt_sigma2`, `ProblemC.xi_nonneg`, `ProblemC.anti_T`, `ProblemC.toProblemB`,
   `ProblemC.toProblemA`: Optimisation Problem C ($\theta(\boldsymbol{\sigma}) \ge 1/3$) and the
   reductions `ProblemC → ProblemB → ProblemA`.
-* `Papers.«arxiv-2610.16010».ProblemD`, `problemD_iff`, `ProblemD.mkOfUpperBound`,
+* `Papers.arxiv_2610_16010.ProblemD`, `problemD_iff`, `ProblemD.mkOfUpperBound`,
   `ProblemD.min_sigma_gt_one`, `ProblemD.sigma0_lt_sigma2`, `ProblemD.sigma2_lt_sigma1`,
   `ProblemD.xi_nonneg`, `ProblemD.anti_T`, `ProblemD.mono_K`, `ProblemD.toProblemB`,
   `ProblemD.toProblemA`: Optimisation Problem D ($0 < \theta(\boldsymbol{\sigma}) < 1/3$ with
@@ -41,17 +41,17 @@ implication diagram connecting them in Section 1 and Section 5 of Trudgian and Z
 
 ## Source correspondence
 
-Source: `arXiv:2610.16010v2` (`Trudgian_Zuniga-Alterman_v2.tex`).
+Source: `arXiv:2610.16010v2` (`Trudgian_Zuniga-Alterman_v5.tex`).
 
 * §1 (`tikzcd` implication diagram): `ProblemB.toProblemA`, `ProblemC.toProblemB`,
   `ProblemD.toProblemB`, `ProblemC.toProblemA`, `ProblemD.toProblemA`.
-* §5 `\label{Optimisation:A}`: `ProblemA`, `problemA_iff`, `ProblemA.min_sigma_gt_one`,
+* §5 (Problem A): `ProblemA`, `problemA_iff`, `ProblemA.min_sigma_gt_one`,
   `ProblemA.omega_nonpos_Icc`, `ProblemA.anti_T`.
-* §5.1 `\label{Optimisation:B}`: `ProblemB`, `problemB_iff`, `ProblemB.omega_nonpos_tail`,
+* §5.1 (Problem B): `ProblemB`, `problemB_iff`, `ProblemB.omega_nonpos_tail`,
   `ProblemB.toProblemA`.
-* §5.2 `\label{Optimisation:C}`: `ProblemC`, `problemC_iff`, `ProblemC.toProblemB`,
+* §5.2 (Problem C): `ProblemC`, `problemC_iff`, `ProblemC.toProblemB`,
   `ProblemC.toProblemA`.
-* §5.2 `\label{Optimisation:D}`: `ProblemD`, `problemD_iff`, `ProblemD.mkOfUpperBound`,
+* §5.2 (Problem D): `ProblemD`, `problemD_iff`, `ProblemD.mkOfUpperBound`,
   `ProblemD.anti_T`, `ProblemD.mono_K`, `ProblemD.toProblemB`, `ProblemD.toProblemA`.
 
 ## Formalization notes
@@ -70,9 +70,9 @@ private lemma sigma0_lt_sigma2_of_thetaParam_pos {σ : ℝ × ℝ × ℝ}
   rw [thetaParam_def, div_pos_iff_of_pos_right (sub_pos.mpr h01)] at hθ
   linarith
 
-/-! ### Optimisation Problem A (`\label{Optimisation:A}`) -/
+/-! ### Optimisation Problem A -/
 
-/-- **Optimisation Problem A** (`\label{Optimisation:A}`): admissibility conditions on
+/-- **Optimisation Problem A**: admissibility conditions on
 $(\boldsymbol{\sigma}, h, \eta, T)$ guaranteeing that the symmetrised zero weight is non-positive
 above height $T$, the prime ideal kernel $\Xi_{\boldsymbol{\sigma}, h, \eta}(u)$ is non-negative
 for all $u \ge 2$, and the archimedean coefficients $\Delta_{\mathbb{R}}$ and
@@ -178,9 +178,9 @@ theorem ProblemA.anti_T {σ : ℝ × ℝ × ℝ} {h η T T' : ℝ}
     T_pos := lt_of_lt_of_le hA.T_pos hT
     omega_nonpos := fun β hβ γ hγ ↦ hA.omega_nonpos β hβ γ (hT.trans hγ) }
 
-/-! ### Optimisation Problem B (`\label{Optimisation:B}`) -/
+/-! ### Optimisation Problem B -/
 
-/-- **Optimisation Problem B** (`\label{Optimisation:B}`): reduction of the unbounded height
+/-- **Optimisation Problem B**: reduction of the unbounded height
 condition in `ProblemA` to an analytic tail inequality at $T_0 > T$ plus non-positivity of
 $\Omega_{\boldsymbol{\sigma}}$ on the compact rectangle $[1/2, 1] \times [T, T_0]$. -/
 structure ProblemB (σ : ℝ × ℝ × ℝ) (h η T T₀ : ℝ) : Prop where
@@ -278,9 +278,9 @@ theorem ProblemB.toProblemA {σ : ℝ × ℝ × ℝ} {h η T T₀ : ℝ} (hB : P
     hB.h_nonneg, hB.T_pos, fun β hβ γ hγ ↦ hB.omega_nonpos_Icc β ⟨hβ.1, hβ.2.le⟩ γ hγ,
     hB.xi_nonneg, hB.deltaR_pos, hB.deltaC_pos⟩
 
-/-! ### Optimisation Problem C (`\label{Optimisation:C}`) -/
+/-! ### Optimisation Problem C -/
 
-/-- **Optimisation Problem C** (`\label{Optimisation:C}`): specialization of `ProblemB` replacing
+/-- **Optimisation Problem C**: specialization of `ProblemB` replacing
 the prime-kernel positivity condition $\Xi_{\boldsymbol{\sigma}, h, \eta}(u) \ge 0$ by the
 sufficient closed-form parameter inequality $\theta(\boldsymbol{\sigma}) \ge 1/3$. -/
 structure ProblemC (σ : ℝ × ℝ × ℝ) (h η T T₀ : ℝ) : Prop where
@@ -376,9 +376,9 @@ theorem ProblemC.toProblemA {σ : ℝ × ℝ × ℝ} {h η T T₀ : ℝ} (hC : P
     ProblemA σ h η T :=
   hC.toProblemB.toProblemA
 
-/-! ### Optimisation Problem D (`\label{Optimisation:D}`) -/
+/-! ### Optimisation Problem D -/
 
-/-- **Optimisation Problem D** (`\label{Optimisation:D}`): reduction of `ProblemB` in the regime
+/-- **Optimisation Problem D**: reduction of `ProblemB` in the regime
 $0 < \theta(\boldsymbol{\sigma}) < 1/3$ by certifying non-negativity of a finite partial prime sum
 $S_{Kv}(t)$ on the compact interval $[\log 2, x_\theta^{\mathrm{u}} / (\sigma_1 - \sigma_0)]$ for
 some upper enclosure $x_\theta^{\mathrm{u}} > x_\theta$ and positive truncation multiplier

@@ -37,7 +37,7 @@ open scoped TensorProduct MatrixGroups
 
 /-! ### Coefficient-Group Criterion (Theorem 2.8) -/
 
-/-- **Theorem 2.8(1)** (`\label{result_original_5_2,criterion}`): Under the rigidity hypothesis
+/-- **Theorem 2.8(1)**: Under the rigidity hypothesis
 $A(x) = h + O(x^{-2})$ with $h$ semisimple and
 $1 \notin \mathrm{span}_{\mathbb{Q}} \mathcal{P}(A)$,
 if $T_A = G$, then no $K$-gauge transformation $\sigma(B) A B^{-1}$ ($B \in G(K)$) lies in any
@@ -594,7 +594,7 @@ private lemma quotientIdeal_eq_bot_of_line_stabilizer {C : Type u} [Field C] [Is
   exact quotientIdeal_eq_bot_of_stab_conj I J_G W ℓ L₀ w w₀ B_pt r hr hr_ne
     hℓ_span hL₀_span hℓ_stab hstab_L₀
 
-/-- **Theorem 2.8** (`\label{result_original_3_4}`): Let $G \le \mathrm{GL}_n(C)$ have defining
+/-- **Theorem 2.8**: Let $G \le \mathrm{GL}_n(C)$ have defining
 Hopf ideal $I$ and let $A \in G(K)$ satisfy the rigidity hypothesis and generate $G$ as a
 coefficient group ($I_{T_A} = I$). Then for every proper subgroup $H \subsetneq G$ (defining ideal
 $J \supsetneq I$) and every $B \in G(K)$, $\sigma(B) A B^{-1} \notin H(K)$. -/
@@ -673,7 +673,7 @@ theorem no_proper_gauge_of_rigidity {C : Type u} [Field C] [IsAlgClosed C] [Char
   exact hJ_G_ne (quotientIdeal_eq_bot_of_line_stabilizer I A hA hTA J_G D_sub B hD_eq hD_JG
     ↥(⋀[C]^d V_reg) ℓ hℓ_dim hℓ_stab)
 
-/-- **Theorem 2.8(2)** (`\label{result_original_5_2,criterion}`): Under the rigidity hypothesis and
+/-- **Theorem 2.8(2)**: Under the rigidity hypothesis and
 $T_A = G$, the difference system $\sigma(Y) = A Y$ admits a difference Picard--Vessiot ring over
 $(C(x), \sigma)$ with fundamental matrix $Z \in G(R)$ and difference Galois group equal to
 $G(C)$. -/

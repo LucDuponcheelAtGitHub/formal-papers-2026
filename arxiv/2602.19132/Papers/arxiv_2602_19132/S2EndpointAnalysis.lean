@@ -27,7 +27,7 @@ import Mathlib.Topology.Order.IntermediateValue
 This module provides the analytic, endpoint-derivative, root-multiplicity, and alternating-chain
 infrastructure needed for the Section 5 $s = 2$ boundary proofs ($U_\tau$, $U_0$, and $U_\pi$) in
 Dmitrishin, Gray, and Stokolos, *Reciprocal Polynomials with Zeros on the Unit Circle and
-Derivatives of Chebyshev Polynomials of the Second Kind* (`arXiv:2602.19132v1`), proved in Lean with
+Derivatives of Chebyshev Polynomials of the Second Kind* (`arXiv:2602.19132v2`), proved in Lean with
 standard axioms:
 
 1. **Boundary sign conditions at $\pm 1$**: nonnegativity on $(-1, 1]$ and $[-1, 1)$, first- and
@@ -61,7 +61,7 @@ standard axioms:
 
 ## Source correspondence
 
-* `main.tex` (`arXiv:2602.19132v1`), Section 5 (lines 549–561):
+* `main.tex` (`arXiv:2602.19132v2`), Section 5 (lines 549–561):
   analytic and endpoint-multiplicity prerequisites for $U_0$ and $U_\pi$ when $s = 2$.
 
 ## Formalization Notes

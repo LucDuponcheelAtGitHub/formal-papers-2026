@@ -183,7 +183,7 @@ theorem roof_defines_dicut {R : Region} (hR : R.IsSimplyConnected) (T : Tiling R
 @[expose] def cubeR (e : PosEdge) (k : ℤ) : Cube := (e.src.lift k).stepBack e.dir.next
 
 @[simp] theorem proj_cubeF (e : PosEdge) (k : ℤ) : (cubeF e k).proj = e.src := by
-  simp [cubeF]
+  rw [cubeF]; exact TriVertex.proj_lift e.src k
 
 @[simp] theorem proj_cubeB (e : PosEdge) (k : ℤ) : (cubeB e k).proj = e.tgt := by
   simp [cubeB, PosEdge.tgt_eq_step]
@@ -196,7 +196,7 @@ theorem roof_defines_dicut {R : Region} (hR : R.IsSimplyConnected) (T : Tiling R
 
 @[simp] theorem height_cubeL_eq_cubeR (e : PosEdge) (k : ℤ) :
     (cubeL e k).height = (cubeR e k).height := by
-  simp [cubeL, cubeR]
+  cases e.dir <;> simp [cubeL, cubeR]
 
 theorem cubeB_step_next (e : PosEdge) (k : ℤ) :
     (cubeB e k).step e.dir.next = cubeL e k := by
@@ -218,11 +218,11 @@ theorem cubeB_step_prev (e : PosEdge) (k : ℤ) :
 
 theorem cubeL_step_prev (e : PosEdge) (k : ℤ) :
     (cubeL e k).step e.dir.prev = cubeF e k := by
-  simp [cubeL, cubeF]
+  rw [cubeL, cubeF]; exact Cube.step_stepBack (e.src.lift k) e.dir.prev
 
 theorem cubeR_step_next (e : PosEdge) (k : ℤ) :
     (cubeR e k).step e.dir.next = cubeF e k := by
-  simp [cubeR, cubeF]
+  rw [cubeR, cubeF]; exact Cube.step_stepBack (e.src.lift k) e.dir.next
 
 theorem cubeF_step_dir (e : PosEdge) (k : ℤ) :
     (cubeF e k).step e.dir = cubeB e (k + 1) := by
@@ -858,7 +858,7 @@ theorem mem_tilingOfCongruentHeight_tiles {R : Region} {X₁ X₂ : Set PosEdge}
     (hneg : ∀ e ∈ R.boundaryEdges ∪ X₁ ∪ X₂, h e.src - h e.tgt ≤ -1)
     (hlat : ∀ e ∈ X₂, h e.leftVertex = h e.rightVertex) (e : PosEdge) :
     e ∈ (tilingOfCongruentHeight hX₁ hX₂ hmod hpos hneg hlat).1.tiles ↔
-      e ∈ R.edges ∧ h e.tgt - h e.src = -2 := Iff.rfl
+      e ∈ R.edges ∧ h e.tgt - h e.src = -2 := by rfl
 
 /-- **Proposition `propi` (`main.tex:801-806`), converse direction**: the projection under `φ` of
 every dicut of the enhanced ascendant graph `ℋ_R^{X₁, X₂}` is a valid solution of

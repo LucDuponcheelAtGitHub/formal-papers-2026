@@ -22,18 +22,17 @@ import TauCeti.MeasureTheory.Measure.Dirac
 /-!
 # NPMLE Support Characterization and Support Reduction
 
-Formalizes Section 3.1 (`\label{sec:npmle}`) and Appendix A (`\label{app:npmle}`) of Xiong, Ju,
-and Rao (`arXiv:2608.25997`):
-1. Interval projection `projIcc` and convex combinations `convexComb` on `WassersteinIcc 1 a₁ a₂`.
-2. General & Laplace gradient characterization (`\label{lem:support-characterization}`).
-3. Support reduction (`\label{thm:laplace-support}`, `\label{cor:general-kernel-support}`).
+Formalizes Section 3.1 and Appendix A of Xiong, Ju, and Rao (`arXiv:2608.25997`):
+1. Interval projection `projIcc`, `support_subset_Icc`, and convex combinations `convexComb` on
+   `WassersteinIcc 1 a₁ a₂`.
+2. General & Laplace gradient characterization (Lemma 3.1).
+3. Support reduction (Theorem 3.2, Corollary 3.3).
 4. Radial kernel witnesses (Remark): `laplaceKernel`, `paretoKernel`, and `stretchedExpKernel`.
 
 ## Source correspondence
 
 * `main.tex` (`arXiv:2608.25997`, `CC BY 4.0`):
-  `\label{lem:support-characterization}` (L195–205, proof L762–797),
-  `\label{thm:laplace-support}` (L211–252), `\label{cor:general-kernel-support}` (L256–266,
+  Lemma 3.1 (L195–205, proof L762–797), Theorem 3.2 (L211–252), Corollary 3.3 (L256–266,
   proof L801–854), and Remark (L268–274).
 -/
 
@@ -677,7 +676,7 @@ theorem support_subset_argmax_generalGradientFunc {n : ℕ} {a₁ a₂ : ℝ} {�
     (generalGradientFunc_eq_one_of_mem_support hn hφ_pos hφ_c2 hφ'_neg hnpmle hμ hcont).symm ▸
       generalGradientFunc_le_one_of_isGeneralNPMLE hn hφ_pos hφ_c2 hφ'_neg hnpmle hy⟩
 
-/-- Support characterization (`\label{lem:support-characterization}`) for the Laplace NPMLE:
+/-- Support characterization (Lemma 3.1) for the Laplace NPMLE:
 `gHat.toMeasure.support ⊆ argmax_{μ ∈ [-a, a]} D_{gHat}(μ)`. -/
 theorem support_subset_argmax_gradientFunc {n : ℕ} {a b : ℝ} (hn : 0 < n) (hb : 0 < b)
     {X : Fin n → ℝ} {gHat : MeasureTheory.WassersteinIcc 1 (-a) a} (hnpmle : IsNPMLE b X gHat) :
@@ -742,7 +741,7 @@ private lemma hasDerivAt_signed_comp_abs_sub {g g' : ℝ → ℝ} {X₀ μ δ x 
     rw [ite_eq_left hgt]; exact ⟨by simpa using hd, by simpa using hd.const_mul (-1)⟩
 
 /-- Support reduction for strictly decreasing, strictly convex radial kernels
-(`\label{cor:general-kernel-support}`): every NPMLE `gHat` over `[a₁, a₂]` has support contained
+(Corollary 3.3): every NPMLE `gHat` over `[a₁, a₂]` has support contained
 in `{Π_{[a₁, a₂]}(X_1), ..., Π_{[a₁, a₂]}(X_n)}`. -/
 theorem support_subset_proj_of_isGeneralNPMLE {n : ℕ} {a₁ a₂ : ℝ} {φ : ℝ → ℝ}
     {X : Fin n → ℝ} {gHat : MeasureTheory.WassersteinIcc 1 a₁ a₂}
@@ -868,7 +867,7 @@ theorem support_subset_proj_of_isGeneralNPMLE {n : ℕ} {a₁ a₂ : ℝ} {φ : 
       have h2 : D (μ + δ / 2) ≤ D μ := hmax ⟨by linarith [hx₂.1], by linarith [hx₂.2]⟩
       linarith
 
-/-- Support reduction (`\label{thm:laplace-support}`): every Laplace NPMLE `gHat` over `[-a, a]`
+/-- Support reduction (Theorem 3.2): every Laplace NPMLE `gHat` over `[-a, a]`
 has support contained in `{Π_{[-a, a]}(X_1), ..., Π_{[-a, a]}(X_n)}`. -/
 theorem support_subset_proj_of_isNPMLE {n : ℕ} {a b : ℝ} (hn : 0 < n) (hb : 0 < b)
     {X : Fin n → ℝ} {gHat : MeasureTheory.WassersteinIcc 1 (-a) a} (hnpmle : IsNPMLE b X gHat) :
@@ -1096,7 +1095,7 @@ theorem support_subset_proj_of_isGeneralNPMLE_stretchedExp {n : ℕ} {a₁ a₂ 
     (fun _ ht ↦ deriv2_stretchedExpKernel_pos hC hp0 hp1 ht) hnpmle
 
 /-- Concrete Pareto witness `paretoKernel 1 2` satisfies all four shape conditions of
-`\label{cor:general-kernel-support}` on `[0, ∞)`. -/
+Corollary 3.3 on `[0, ∞)`. -/
 theorem paretoKernel_satisfies_shape_hyps :
     (∀ t ∈ Set.Ici (0 : ℝ), 0 < paretoKernel 1 2 t) ∧
       ContDiffOn ℝ 2 (paretoKernel 1 2) (Set.Ioi 0) ∧
@@ -1107,7 +1106,7 @@ theorem paretoKernel_satisfies_shape_hyps :
     fun _ ht ↦ deriv2_paretoKernel_pos zero_lt_one two_pos ht⟩
 
 /-- Concrete stretched-exponential witness `stretchedExpKernel 1 (1 / 2)` satisfies all four
-shape conditions of `\label{cor:general-kernel-support}` on `[0, ∞)`. -/
+shape conditions of Corollary 3.3 on `[0, ∞)`. -/
 theorem stretchedExpKernel_satisfies_shape_hyps :
     (∀ t ∈ Set.Ici (0 : ℝ), 0 < stretchedExpKernel 1 (1 / 2) t) ∧
       ContDiffOn ℝ 2 (stretchedExpKernel 1 (1 / 2)) (Set.Ioi 0) ∧
@@ -1118,8 +1117,8 @@ theorem stretchedExpKernel_satisfies_shape_hyps :
     fun _ ht ↦ deriv2_stretchedExpKernel_pos zero_lt_one (by norm_num) (by norm_num) ht⟩
 
 /-- Unconditional non-degenerate joint-hypothesis witness for
-`support_subset_proj_of_isGeneralNPMLE` (`\label{cor:general-kernel-support}`) and
-`support_subset_proj_of_isNPMLE` (`\label{thm:laplace-support}`) on `n = 2`, `[-1, 1]`,
+`support_subset_proj_of_isGeneralNPMLE` (Corollary 3.3) and
+`support_subset_proj_of_isNPMLE` (Theorem 3.2) on `n = 2`, `[-1, 1]`,
 and `X = ![-1, 1]`. -/
 theorem exists_nontrivial_generalKernelSupport_witness :
     ∃ (n : ℕ) (a₁ a₂ : ℝ) (φ : ℝ → ℝ) (X : Fin n → ℝ)

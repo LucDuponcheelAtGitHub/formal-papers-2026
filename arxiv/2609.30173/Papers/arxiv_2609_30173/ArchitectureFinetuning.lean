@@ -28,7 +28,7 @@ import Mathlib.Basic.Real.Star
 /-!
 # GridSFM Topology Laplacians, Linear Self-Attention, Clamped Heads, and Adjoint Fine-Tuning
 
-Architectural operators and physics-informed fine-tuning calculus for `arXiv:2609.30173v1`:
+Architectural operators and physics-informed fine-tuning calculus for `arXiv:2609.30173v2`:
 
 1. **Topology-encoded Laplacians and diffusion positional encoding**: `GridIncidence`, the four
    node-type Laplacians (`busLaplacian`, `acLineLaplacian`, `transformerLaplacian`,
@@ -46,7 +46,7 @@ Architectural operators and physics-informed fine-tuning calculus for `arXiv:260
 
 ## Source correspondence
 
-Anchored to `main.tex` (`arXiv:2609.30173v1`):
+Anchored to `main.tex` (`arXiv:2609.30173v2`):
 
 - `\label{sec:graph-encoding}`, `\label{eq:diffusion-pe}`:
   `GridIncidence`, `busLaplacian`, `acLineLaplacian`, `transformerLaplacian`, `cycleLaplacian`,

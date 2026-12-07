@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Ehsan Roohi and Christopher J. McDevitt,
    "Regional accuracy of physics-informed neural networks (PINNs) for recirculation in a deep
-   lid-driven cavity", arXiv:2610.38814 (v1), https://arxiv.org/abs/2610.38814. Original paper
+   lid-driven cavity", arXiv:2610.38814 (v2), https://arxiv.org/abs/2610.38814. Original paper
    copyright (c) 2026 Ehsan Roohi, Christopher J. McDevitt, licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -26,7 +26,7 @@ import Mathlib.Analysis.SpecialFunctions.Trigonometric.Bounds
 
 This module formalizes Sections 3.2--3.4 of Roohi and McDevitt, *Regional accuracy of
 physics-informed neural networks (PINNs) for recirculation in a deep lid-driven cavity*
-(`arXiv:2610.38814v1`):
+(`arXiv:2610.38814v2`):
 
 1. **Upper-corner residual mask**:
    `M(x, y) = [1 - exp(-(x² + (1 - y)²)/r_m²)] [1 - exp(-((x - W)² + (1 - y)²)/r_m²)]`

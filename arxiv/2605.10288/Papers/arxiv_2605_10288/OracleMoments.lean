@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work): Adapted (AI-generated Lean 4 formalization) from:
    Hengrui Zhang, Boao Kong, Engao Zhang, and Kun Yuan, "BROS: Bias-Corrected Randomized
-   Subspaces for Memory-Efficient Single-Loop Bilevel Optimization", arXiv:2605.10288 (v1),
+   Subspaces for Memory-Efficient Single-Loop Bilevel Optimization", arXiv:2605.10288 (v2),
    https://arxiv.org/abs/2605.10288. Original paper copyright (c) 2026 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -35,7 +35,7 @@ helpers (`norm_sq_projCompress_scaledHaarProj_le`, `norm_detProjHess_apply_sq_le
 `condExp_comp_indep_eq_integral`, `condExp_norm_add_sq_ae_eq_of_condExp_zero_sub`,
 `condExp_norm_sub_sq_le`, `integrable_and_condExp_mul_le_of_condExp_le_const`, `memLp_condExp_two`,
 and `condExp_inner_sub_eq_zero_of_condIndep_sets`) from *BROS: Bias-Corrected Randomized Subspaces
-for Memory-Efficient Single-Loop Bilevel Optimization* (`arXiv:2605.10288v1`).
+for Memory-Efficient Single-Loop Bilevel Optimization* (`arXiv:2605.10288v2`).
 
 ## Main declarations
 

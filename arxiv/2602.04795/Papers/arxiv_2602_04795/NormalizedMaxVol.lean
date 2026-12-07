@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Olivier Vu Thanh, Nicolas Gillis,
-   "Maximum-Volume Nonnegative Matrix Factorization", arXiv:2602.04795 (v1),
+   "Maximum-Volume Nonnegative Matrix Factorization", arXiv:2602.04795 (v3),
    https://arxiv.org/abs/2602.04795. Original paper copyright (c) 2026 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -40,7 +40,7 @@ Formalization under standard Lean axioms of Section 4 (Normalized MaxVol NMF obj
 row-wise $\ell_2$-normalized Gram matrix properties, exact Fréchet and Frobenius gradients
 with respect to $H$, and the Section 4.1 `Adgrad2` specialization onto $\mathbb{R}^{r \times n}_+$)
 of Olivier Vu Thanh and Nicolas Gillis,
-*Maximum-Volume Nonnegative Matrix Factorization* (`arXiv:2602.04795v1`).
+*Maximum-Volume Nonnegative Matrix Factorization* (`arXiv:2602.04795v3`).
 
 ## Main declarations
 
@@ -59,7 +59,7 @@ of Olivier Vu Thanh and Nicolas Gillis,
 
 ## Source correspondence
 
-- `MaxVol-NMF-arXiv.tex` (`arXiv:2602.04795v1`, Section 4):
+- `MaxVol-NMF-arXiv.tex` (`arXiv:2602.04795v3`, Section 4):
   - Row-wise $\ell_2$-normalized factor, Gram matrix properties, and Normalized MaxVol NMF
     objective: `rowNorm`, `rowNormalize`, `rowNormDiag`, `rowNormalize_gram_diag`,
     `rowNormalize_gram_posSemidef`, `rowNormalize_gram_entry_bounds`, `normMaxVolObj`.

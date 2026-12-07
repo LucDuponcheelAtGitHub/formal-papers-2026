@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work): Adapted (AI-generated Lean 4 formalization) from:
 Zeyi Xu and Long Chen, "Adaptive Accelerated Gradient Descent Methods for Convex Optimization",
-arXiv:2601.19013 (2026-02-08), https://arxiv.org/abs/2601.19013. Original paper copyright (c) 2026
+arXiv:2601.19013v2 (2026-02-08), https://arxiv.org/abs/2601.19013. Original paper copyright (c) 2026
 Zeyi Xu and Long Chen, licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/),
 provided without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
 Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
@@ -22,7 +22,7 @@ descent Lyapunov analysis, adaptive Cavalcanti backtracking, Gautschi cumulative
 stability, secant Bregman curvature estimation, and global linear convergence of the line-search
 reduced adaptive gradient descent method (`Ad-GD`) from Section 2 and Appendix A of Zeyi Xu and
 Long Chen, *Adaptive Accelerated Gradient Descent Methods for Convex Optimization*
-(`arXiv:2601.19013`), together with the quadratic-majorant equivalence for Nesterov's stopping
+(`arXiv:2601.19013v2`), together with the quadratic-majorant equivalence for Nesterov's stopping
 criterion and a concrete two-dimensional anisotropic quadratic benchmark.
 
 ## Main declarations
@@ -72,20 +72,20 @@ criterion and a concrete two-dimensional anisotropic quadratic benchmark.
 ## Source correspondence
 
 - `section_introduction.tex`:
-  - `\eqref{eq:GD}`: `gradDescentStep`, `gradDescentStep_def`,
+  - Eq. (3): `gradDescentStep`, `gradDescentStep_def`,
     `gradDescentStep_apply`.
-  - Lines 98–121 (`\eqref{eq:cocov}`, `\eqref{eq:gE}`):
+  - Lines 98–121 (Eq. (5), Eq. (6)):
     `bregmanDivergence_eq_inner`,
     `half_mul_norm_sub_sq_le_bregmanDivergence`,
     `bregmanDivergence_le_div_two_mul_norm_grad_sub_sq`,
     `bregmanDivergence_cocoercive_sandwich`,
     `two_mul_sub_le_norm_grad_sq_of_isMin`.
 - `section_GD.tex`:
-  - `\eqref{eq:simpleLya}` and lines 19–25: `objGap`,
+  - Eq. (12) and lines 19–25: `objGap`,
     `objGap_nonneg_of_isMin`, `objGap_gradDescentStep_sub`.
-  - `\eqref{eq:basicanalysis}`: `one_add_mul_objGap_gradDescentStep_le`,
+  - Eq. (13): `one_add_mul_objGap_gradDescentStep_le`,
     `objGap_gradDescentStep_le_inv_mul_add_perturb`.
-  - `\eqref{eq:linesearch}` and lines 46–53:
+  - Eq. (14) and lines 46–53:
     `objGap_gradDescentStep_le_of_lineSearch`,
     `bregmanLineSearchRatio`, `adaptiveBacktrackStep`,
     `div_two_mul_norm_grad_sub_sq_le_bregmanDivergence_of_le`,
@@ -94,22 +94,22 @@ criterion and a concrete two-dimensional anisotropic quadratic benchmark.
     `adaptiveBacktrackL`, `adaptiveBacktrackSteps_le_ceil_abs_log`,
     `adaptiveBacktrackL_pos`, `adaptiveBacktrackL_le_max`,
     `gdPerturbOne_adaptiveBacktrackL_nonpos`.
-  - `\label{lm:cumsum}`: `cumPerturb`, `cumPerturb_zero`,
+  - Lemma 2.1: `cumPerturb`, `cumPerturb_zero`,
     `cumPerturb_succ`, `le_prod_mul_add_cumPerturb`,
     `le_prod_mul_add_cumPerturb_of_pos`,
     `le_prod_mul_of_cumPerturb_nonpos`,
     `cumPerturb_le_of_le_of_nonpos`.
-  - Lines 95–108 and `\label{thm:agd_conv}`:
+  - Lines 95–108 and Theorem 2.2:
     `gdPerturbOne`, `gdPerturbTwo`,
     `agd_linear_convergence`, `agd_linear_convergence_adaptive_mu`,
     `adGdRun_linear_convergence`, `anisoQuad_adGdRun_witness`.
   - Remark 2.1 (lines 188–201): `bregmanDivergence_add_symm_inner`.
 - `appendix_adGD.tex`:
-  - `\label{alg:adaptiveGD2e}`: `secantCurvature`,
+  - Algorithm 2: `secantCurvature`,
     `secantCurvature_mem_Icc`, `min_secantCurvature_ge_and_le`,
     `AdGdIterate`, `adGdUsedL`, `adGdStep`,
     `adGdRun`.
-  - `\label{nestorov_stopping}` (lines 31–60): `nesterovMajorant`,
+  - Proposition 4.1 (Eq. (22), lines 31–60): `nesterovMajorant`,
     `isMinOn_nesterovMajorant_iff`, `gdNesterovPerturbOne`,
     `sub_sub_half_norm_grad_sq_eq`,
     `gdNesterovPerturbOne_eq_sub_nesterovMajorant`,
@@ -120,7 +120,7 @@ criterion and a concrete two-dimensional anisotropic quadratic benchmark.
 None.
 -/
 
-@[expose] public section
+public section
 
 open Set
 open scoped InnerProductSpace
@@ -137,10 +137,10 @@ variable {E : Type*}
 def objGap (f : E → ℝ) (xStar x : E) : ℝ := f x - f xStar
 
 /-- Function-level unfolding of `objGap`. -/
-theorem objGap_def (f : E → ℝ) (xStar : E) : objGap f xStar = fun x ↦ f x - f xStar := rfl
+theorem objGap_def (f : E → ℝ) (xStar : E) : objGap f xStar = fun x ↦ f x - f xStar := by rfl
 
 @[simp, grind =]
-theorem objGap_apply (f : E → ℝ) (xStar x : E) : objGap f xStar x = f x - f xStar := rfl
+theorem objGap_apply (f : E → ℝ) (xStar x : E) : objGap f xStar x = f x - f xStar := by rfl
 
 /-- Nonnegativity of `objGap f xStar x` when `xStar` is a global minimizer of `f`. -/
 theorem objGap_nonneg_of_isMin {f : E → ℝ} {xStar : E} (hmin : IsMinOn f univ xStar) (x : E) :
@@ -157,11 +157,12 @@ variable {E : Type*} [AddCommGroup E] [Module ℝ E]
 def gradDescentStep (α : ℝ) (g : E → E) (x : E) : E := x - α • g x
 
 /-- Function-level unfolding of `gradDescentStep`. -/
-theorem gradDescentStep_def (α : ℝ) (g : E → E) : gradDescentStep α g = fun x ↦ x - α • g x := rfl
+theorem gradDescentStep_def (α : ℝ) (g : E → E) :
+    gradDescentStep α g = fun x ↦ x - α • g x := by rfl
 
 @[simp, grind =]
 theorem gradDescentStep_apply (α : ℝ) (g : E → E) (x : E) :
-    gradDescentStep α g x = x - α • g x := rfl
+    gradDescentStep α g x = x - α • g x := by rfl
 
 end GradDescentStep
 
@@ -175,11 +176,11 @@ noncomputable def gdPerturbTwo (L_k : ℝ) (g : E → E) (x : E) : ℝ := -(1 / 
 
 /-- Function-level unfolding of `gdPerturbTwo`. -/
 theorem gdPerturbTwo_def (L_k : ℝ) (g : E → E) :
-    gdPerturbTwo L_k g = fun x ↦ -(1 / (2 * L_k)) * ‖g x‖ ^ 2 := rfl
+    gdPerturbTwo L_k g = fun x ↦ -(1 / (2 * L_k)) * ‖g x‖ ^ 2 := by rfl
 
 @[simp, grind =]
 theorem gdPerturbTwo_apply (L_k : ℝ) (g : E → E) (x : E) :
-    gdPerturbTwo L_k g x = -(1 / (2 * L_k)) * ‖g x‖ ^ 2 := rfl
+    gdPerturbTwo L_k g x = -(1 / (2 * L_k)) * ‖g x‖ ^ 2 := by rfl
 
 /-- Nonpositivity of `gdPerturbTwo L_k g x` for `0 ≤ L_k`. -/
 theorem gdPerturbTwo_nonpos {L_k : ℝ} (hLk : 0 ≤ L_k) (g : E → E) (x : E) :
@@ -200,7 +201,7 @@ def cumPerturb (δ b : ℕ → ℝ) (k : ℕ) : ℝ :=
 
 /-- Definitional unfolding of `cumPerturb`. -/
 theorem cumPerturb_def (δ b : ℕ → ℝ) (k : ℕ) :
-    cumPerturb δ b k = ∑ i ∈ Finset.range (k + 1), (∏ j ∈ Finset.Icc i k, δ j) * b i := rfl
+    cumPerturb δ b k = ∑ i ∈ Finset.range (k + 1), (∏ j ∈ Finset.Icc i k, δ j) * b i := by rfl
 
 /-- Base evaluation `cumPerturb δ b 0 = δ 0 * b 0`. -/
 @[simp, grind =]
@@ -286,11 +287,11 @@ noncomputable def adaptiveBacktrackStep (r L_k v : ℝ) : ℝ := r * L_k / v
 
 /-- Function-level unfolding of `adaptiveBacktrackStep`. -/
 theorem adaptiveBacktrackStep_def (r L_k : ℝ) :
-    adaptiveBacktrackStep r L_k = fun v ↦ r * L_k / v := rfl
+    adaptiveBacktrackStep r L_k = fun v ↦ r * L_k / v := by rfl
 
 @[simp, grind =]
 theorem adaptiveBacktrackStep_apply (r L_k v : ℝ) :
-    adaptiveBacktrackStep r L_k v = r * L_k / v := rfl
+    adaptiveBacktrackStep r L_k v = r * L_k / v := by rfl
 
 end AdaptiveBacktrackStep
 
@@ -434,12 +435,12 @@ noncomputable def gdPerturbOne (L_k : ℝ) (f : E → ℝ) (g : E → E) (x xNex
 /-- Function-level unfolding of `gdPerturbOne`. -/
 theorem gdPerturbOne_def (L_k : ℝ) (f : E → ℝ) (g : E → E) (x : E) :
     gdPerturbOne L_k f g x =
-      fun xNext ↦ 1 / (2 * L_k) * ‖g xNext - g x‖ ^ 2 - bregmanDivergence f x xNext := rfl
+      fun xNext ↦ 1 / (2 * L_k) * ‖g xNext - g x‖ ^ 2 - bregmanDivergence f x xNext := by rfl
 
 @[simp, grind =]
 theorem gdPerturbOne_apply (L_k : ℝ) (f : E → ℝ) (g : E → E) (x xNext : E) :
     gdPerturbOne L_k f g x xNext =
-      1 / (2 * L_k) * ‖g xNext - g x‖ ^ 2 - bregmanDivergence f x xNext := rfl
+      1 / (2 * L_k) * ‖g xNext - g x‖ ^ 2 - bregmanDivergence f x xNext := by rfl
 
 /-- Perturbed one-step contraction form of gradient descent with step size `1 / L_k` (`0 < L_k`):
 `objGap f xStar xNext ≤ (1 + μ / L_k)⁻¹ * (objGap f xStar x + (gdPerturbOne + gdPerturbTwo))`. -/
@@ -491,12 +492,12 @@ noncomputable def bregmanLineSearchRatio (L_k : ℝ) (f : E → ℝ) (g : E → 
 /-- Function-level unfolding of `bregmanLineSearchRatio`. -/
 theorem bregmanLineSearchRatio_def (L_k : ℝ) (f : E → ℝ) (g : E → E) (x : E) :
     bregmanLineSearchRatio L_k f g x =
-      fun xNext ↦ 2 * L_k * bregmanDivergence f x xNext / ‖g xNext - g x‖ ^ 2 := rfl
+      fun xNext ↦ 2 * L_k * bregmanDivergence f x xNext / ‖g xNext - g x‖ ^ 2 := by rfl
 
 @[simp, grind =]
 theorem bregmanLineSearchRatio_apply (L_k : ℝ) (f : E → ℝ) (g : E → E) (x xNext : E) :
     bregmanLineSearchRatio L_k f g x xNext =
-      2 * L_k * bregmanDivergence f x xNext / ‖g xNext - g x‖ ^ 2 := rfl
+      2 * L_k * bregmanDivergence f x xNext / ‖g xNext - g x‖ ^ 2 := by rfl
 
 /-- For any convex `L`-smooth function (`0 < L`), every estimate `L_k ≥ L` satisfies
 `1 / (2 * L_k) * ‖g xNext - g x‖ ^ 2 ≤ bregmanDivergence f x xNext`. -/
@@ -565,14 +566,14 @@ noncomputable def adaptiveBacktrackIter (r L_init : ℝ) (f : E → ℝ) (g : E 
 
 @[simp, grind =]
 theorem adaptiveBacktrackIter_zero (r L_init : ℝ) (f : E → ℝ) (g : E → E) (x : E) :
-    adaptiveBacktrackIter r L_init f g x 0 = L_init := rfl
+    adaptiveBacktrackIter r L_init f g x 0 = L_init := by rfl
 
 theorem adaptiveBacktrackIter_succ (r L_init : ℝ) (f : E → ℝ) (g : E → E) (x : E) (n : ℕ) :
     adaptiveBacktrackIter r L_init f g x (n + 1) =
       let L_cur := adaptiveBacktrackIter r L_init f g x n
       let xNext := gradDescentStep (1 / L_cur) g x
       if gdPerturbOne L_cur f g x xNext ≤ 0 then L_cur
-      else adaptiveBacktrackStep r L_cur (bregmanLineSearchRatio L_cur f g x xNext) := rfl
+      else adaptiveBacktrackStep r L_cur (bregmanLineSearchRatio L_cur f g x xNext) := by rfl
 
 /-- Number of adaptive backtracking updates needed before `gdPerturbOne ≤ 0` first holds. -/
 noncomputable def adaptiveBacktrackSteps (r L_init : ℝ) (f : E → ℝ) (g : E → E) (x : E) : ℕ := by
@@ -589,7 +590,7 @@ noncomputable def adaptiveBacktrackL (r L_init : ℝ) (f : E → ℝ) (g : E →
 /-- Definitional unfolding of `adaptiveBacktrackL`. -/
 theorem adaptiveBacktrackL_def (r L_init : ℝ) (f : E → ℝ) (g : E → E) (x : E) :
     adaptiveBacktrackL r L_init f g x =
-      adaptiveBacktrackIter r L_init f g x (adaptiveBacktrackSteps r L_init f g x) := rfl
+      adaptiveBacktrackIter r L_init f g x (adaptiveBacktrackSteps r L_init f g x) := by rfl
 
 private lemma adaptiveBacktrackIter_step_of_pos {L r : ℝ} {f : E → ℝ} {g : E → E}
     (hL : 0 < L) (hr : 1 < r) (hf : ConvexOn ℝ univ f) (hsmooth : TauCeti.HasLipschitzGrad L f g)
@@ -742,11 +743,11 @@ noncomputable def secantCurvature (f : E → ℝ) (g : E → E) (x y : E) : ℝ 
 
 /-- Function-level unfolding of `secantCurvature`. -/
 theorem secantCurvature_def (f : E → ℝ) (g : E → E) (x : E) :
-    secantCurvature f g x = fun y ↦ ‖g x - g y‖ ^ 2 / (2 * bregmanDivergence f x y) := rfl
+    secantCurvature f g x = fun y ↦ ‖g x - g y‖ ^ 2 / (2 * bregmanDivergence f x y) := by rfl
 
 @[simp, grind =]
 theorem secantCurvature_apply (f : E → ℝ) (g : E → E) (x y : E) :
-    secantCurvature f g x y = ‖g x - g y‖ ^ 2 / (2 * bregmanDivergence f x y) := rfl
+    secantCurvature f g x y = ‖g x - g y‖ ^ 2 / (2 * bregmanDivergence f x y) := by rfl
 
 /-- Strict positivity of `bregmanDivergence f x y` for distinct points `x ≠ y` when `0 < μ` and `f`
 is `μ`-strongly convex on `Set.univ` with gradient `g y` at `y`. -/
@@ -872,7 +873,7 @@ theorem adGdUsedL_def (r : ℝ) (f : E → ℝ) (g : E → E) (s : AdGdIterate E
       let xTent := gradDescentStep (1 / s.lipCand) g s.x
       let bTent := gdPerturbOne s.lipCand f g s.x xTent + gdPerturbTwo s.lipCand g s.x
       let pTent := (1 + s.muEst / s.lipCand)⁻¹ * (s.cumPert + bTent)
-      if pTent ≤ 0 then s.lipCand else adaptiveBacktrackL r s.lipCand f g s.x := rfl
+      if pTent ≤ 0 then s.lipCand else adaptiveBacktrackL r s.lipCand f g s.x := by rfl
 
 /-- One complete iteration of `Ad-GD`: updates `x` with `1 / adGdUsedL`, records the new cumulative
 perturbation, and refreshes `(lipCand, muEst)` via `secantCurvature` whenever `xNext ≠ s.x`. -/
@@ -895,22 +896,22 @@ noncomputable def adGdRun (r L₀ μ₀ : ℝ) (f : E → ℝ) (g : E → E) (x�
 
 @[simp, grind =]
 theorem adGdRun_zero (r L₀ μ₀ : ℝ) (f : E → ℝ) (g : E → E) (x₀ : E) :
-    adGdRun r L₀ μ₀ f g x₀ 0 = ⟨x₀, L₀, μ₀, 0⟩ := rfl
+    adGdRun r L₀ μ₀ f g x₀ 0 = ⟨x₀, L₀, μ₀, 0⟩ := by rfl
 
 @[simp, grind =]
 theorem adGdRun_succ (r L₀ μ₀ : ℝ) (f : E → ℝ) (g : E → E) (x₀ : E) (k : ℕ) :
-    adGdRun r L₀ μ₀ f g x₀ (k + 1) = adGdStep r f g (adGdRun r L₀ μ₀ f g x₀ k) := rfl
+    adGdRun r L₀ μ₀ f g x₀ (k + 1) = adGdStep r f g (adGdRun r L₀ μ₀ f g x₀ k) := by rfl
 
 @[simp, grind =]
 theorem adGdStep_x (r : ℝ) (f : E → ℝ) (g : E → E) (s : AdGdIterate E) :
-    (adGdStep r f g s).x = gradDescentStep (1 / adGdUsedL r f g s) g s.x := rfl
+    (adGdStep r f g s).x = gradDescentStep (1 / adGdUsedL r f g s) g s.x := by rfl
 
 /-- Evolution of the carried cumulative perturbation across one `adGdStep`. -/
 theorem adGdStep_cumPert (r : ℝ) (f : E → ℝ) (g : E → E) (s : AdGdIterate E) :
     (adGdStep r f g s).cumPert =
       (1 + s.muEst / adGdUsedL r f g s)⁻¹ * (s.cumPert +
         (gdPerturbOne (adGdUsedL r f g s) f g s.x (adGdStep r f g s).x +
-          gdPerturbTwo (adGdUsedL r f g s) g s.x)) := rfl
+          gdPerturbTwo (adGdUsedL r f g s) g s.x)) := by rfl
 
 private lemma adGdRun_invariants {L μ r L₀ μ₀ : ℝ} {f : E → ℝ} {g : E → E}
     (hL : 0 < L) (hμ : 0 < μ) (hr : 1 < r) (hL₀ : 0 < L₀) (hμ₀ : μ ≤ μ₀)
@@ -1023,11 +1024,11 @@ noncomputable def nesterovMajorant (L_k : ℝ) (f : E → ℝ) (g : E → E) (x 
 
 /-- Function-level unfolding of `nesterovMajorant`. -/
 theorem nesterovMajorant_def (L_k : ℝ) (f : E → ℝ) (g : E → E) (x : E) :
-    nesterovMajorant L_k f g x = fun y ↦ f x + ⟪g x, y - x⟫_ℝ + L_k / 2 * ‖y - x‖ ^ 2 := rfl
+    nesterovMajorant L_k f g x = fun y ↦ f x + ⟪g x, y - x⟫_ℝ + L_k / 2 * ‖y - x‖ ^ 2 := by rfl
 
 @[simp, grind =]
 theorem nesterovMajorant_apply (L_k : ℝ) (f : E → ℝ) (g : E → E) (x y : E) :
-    nesterovMajorant L_k f g x y = f x + ⟪g x, y - x⟫_ℝ + L_k / 2 * ‖y - x‖ ^ 2 := rfl
+    nesterovMajorant L_k f g x y = f x + ⟪g x, y - x⟫_ℝ + L_k / 2 * ‖y - x‖ ^ 2 := by rfl
 
 private lemma nesterovMajorant_gradDescentStep_eq {L_k : ℝ} (hLk : 0 < L_k) (f : E → ℝ)
     (g : E → E) (x : E) :
@@ -1084,13 +1085,13 @@ noncomputable def gdNesterovPerturbOne (L_k : ℝ) (f : E → ℝ) (g : E → E)
 theorem gdNesterovPerturbOne_def (L_k : ℝ) (f : E → ℝ) (g : E → E) (x : E) :
     gdNesterovPerturbOne L_k f g x =
       fun xNext ↦ 1 / (2 * L_k) * ‖g xNext - g x‖ ^ 2 - bregmanDivergence f x xNext -
-        1 / (2 * L_k) * ‖g xNext‖ ^ 2 := rfl
+        1 / (2 * L_k) * ‖g xNext‖ ^ 2 := by rfl
 
 @[simp, grind =]
 theorem gdNesterovPerturbOne_apply (L_k : ℝ) (f : E → ℝ) (g : E → E) (x xNext : E) :
     gdNesterovPerturbOne L_k f g x xNext =
       1 / (2 * L_k) * ‖g xNext - g x‖ ^ 2 - bregmanDivergence f x xNext -
-        1 / (2 * L_k) * ‖g xNext‖ ^ 2 := rfl
+        1 / (2 * L_k) * ‖g xNext‖ ^ 2 := by rfl
 
 /-- Algebraic gradient-step descent identity: for `xNext = gradDescentStep α g x` and
 `HasFDerivAt f (innerSL ℝ (g xNext)) xNext`,
@@ -1143,11 +1144,11 @@ noncomputable def anisoQuad (x : EuclideanSpace ℝ (Fin 2)) : ℝ :=
 
 /-- Function-level unfolding of `anisoQuad`. -/
 theorem anisoQuad_def :
-    anisoQuad = fun x : EuclideanSpace ℝ (Fin 2) ↦ 1 / 2 * (x 0) ^ 2 + 2 * (x 1) ^ 2 := rfl
+    anisoQuad = fun x : EuclideanSpace ℝ (Fin 2) ↦ 1 / 2 * (x 0) ^ 2 + 2 * (x 1) ^ 2 := by rfl
 
 @[simp, grind =]
 theorem anisoQuad_apply (x : EuclideanSpace ℝ (Fin 2)) :
-    anisoQuad x = 1 / 2 * (x 0) ^ 2 + 2 * (x 1) ^ 2 := rfl
+    anisoQuad x = 1 / 2 * (x 0) ^ 2 + 2 * (x 1) ^ 2 := by rfl
 
 /-- Gradient map `g(x) = (x 0, 4 * x 1)` of `anisoQuad` on `EuclideanSpace ℝ (Fin 2)`. -/
 def anisoQuadGrad (x : EuclideanSpace ℝ (Fin 2)) : EuclideanSpace ℝ (Fin 2) :=
@@ -1155,17 +1156,17 @@ def anisoQuadGrad (x : EuclideanSpace ℝ (Fin 2)) : EuclideanSpace ℝ (Fin 2) 
 
 /-- Function-level unfolding of `anisoQuadGrad`. -/
 theorem anisoQuadGrad_def :
-    anisoQuadGrad = fun x : EuclideanSpace ℝ (Fin 2) ↦ WithLp.toLp 2 ![x 0, 4 * x 1] := rfl
+    anisoQuadGrad = fun x : EuclideanSpace ℝ (Fin 2) ↦ WithLp.toLp 2 ![x 0, 4 * x 1] := by rfl
 
 @[simp, grind =]
 theorem anisoQuadGrad_apply (x : EuclideanSpace ℝ (Fin 2)) :
-    anisoQuadGrad x = WithLp.toLp 2 ![x 0, 4 * x 1] := rfl
+    anisoQuadGrad x = WithLp.toLp 2 ![x 0, 4 * x 1] := by rfl
 
 /-- Non-degenerate initial point `(2, 1)` on `EuclideanSpace ℝ (Fin 2)`. -/
 def anisoQuadInit : EuclideanSpace ℝ (Fin 2) := WithLp.toLp 2 ![2, 1]
 
 /-- Definitional unfolding of `anisoQuadInit`. -/
-theorem anisoQuadInit_def : anisoQuadInit = WithLp.toLp 2 ![2, 1] := rfl
+theorem anisoQuadInit_def : anisoQuadInit = WithLp.toLp 2 ![2, 1] := by rfl
 
 private lemma plane_norm_sq (x : EuclideanSpace ℝ (Fin 2)) :
     ‖x‖ ^ 2 = (x 0) ^ 2 + (x 1) ^ 2 := by

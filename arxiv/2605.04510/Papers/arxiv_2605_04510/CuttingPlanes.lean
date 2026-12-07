@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Leonard Boussioux, Alexandre Jacquillat,
    Ryne Reger, Jacob Wachspress, "Predictive and Prescriptive AI toward Optimizing Wildfire
-   Suppression", arXiv:2605.04510 (v1), https://arxiv.org/abs/2605.04510v1. Original paper copyright
+   Suppression", arXiv:2605.04510 (v2), https://arxiv.org/abs/2605.04510v2. Original paper copyright
    (c) 2026 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -51,7 +51,7 @@ suppression formulation under standard Lean axioms.
 Corresponds to Section 5.2 (Equation (6), Proposition 2, Equation (7), Theorem 1, Equation (8),
 the `10`-crew `2`-fire GUB cover example, Theorem 2, and Equation (9)) and Electronic Companion
 Appendices B.3, B.4, and B.6 (EC.2.3, EC.2.4, and EC.2.6: Proof of Proposition 2, Proof of
-Theorem 1, and Proof of Theorem 2) of `main.tex` (`arXiv:2605.04510v1`).
+Theorem 1, and Proof of Theorem 2) of `main.tex` (`arXiv:2605.04510v2`).
 
 ## Formalization notes
 

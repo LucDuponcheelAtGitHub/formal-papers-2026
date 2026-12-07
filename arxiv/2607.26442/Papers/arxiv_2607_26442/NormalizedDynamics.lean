@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Velimir Todorovski, Kwang Hak Kim,
    Alessandro Astolfi, Miroslav Krstic, "Global Exponential Stabilization of the Kinematic
-   Bicycle Model of a Car in Polar Coordinates", arXiv:2607.26442 (v1),
+   Bicycle Model of a Car in Polar Coordinates", arXiv:2607.26442 (v2),
    https://arxiv.org/abs/2607.26442. Original paper copyright (c) 2026 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -23,7 +23,7 @@ import Mathlib.Analysis.SpecialFunctions.Trigonometric.ArctanDeriv
 
 Establishes $C^\infty$ smoothness and local Lipschitz regularity of the range-normalized control
 laws and closed-loop vector field of *Global Exponential Stabilization of the Kinematic Bicycle
-Model of a Car in Polar Coordinates* (`arXiv:2607.26442v1`), together with the exact ODE
+Model of a Car in Polar Coordinates* (`arXiv:2607.26442v2`), together with the exact ODE
 equivalences connecting the polar bicycle model `(2)` to the intermediate strict-feedback forms
 `(11)` and `(14)` and the range-normalized dynamics `(20)` on $\mathcal{S}$.
 
@@ -50,7 +50,7 @@ equivalences connecting the polar bicycle model `(2)` to the intermediate strict
 
 ## Source correspondence
 
-- Source: `CDC_Bicycle_Version2.tex` (`arXiv:2607.26442v1`),
+- Source: `CDC_Bicycle_Version2.tex` (`arXiv:2607.26442v2`),
   Section 3:
   - : `isForwardODESolFrom_backstep1_of_polar`.
   - : `isForwardODESolFrom_backstep2_of_polar`.

@@ -31,7 +31,7 @@ import TauCeti.Analysis.Normed.Module.Dual.Reflexive.Basic
 
 This module proves the Section 4 Banach-space Bregman geometry and Legendre duality results for
 Markjoe O. Uba's *Perturbation-resilient inertial Krasnosel'skii-type hybrid retractions for
-generalized nonexpansive mappings* (`arXiv:2606.00528v2`) under standard Lean axioms.
+generalized nonexpansive mappings* (`arXiv:2606.00528v3`) under standard Lean axioms.
 
 ## Main declarations
 
@@ -60,7 +60,7 @@ generalized nonexpansive mappings* (`arXiv:2606.00528v2`) under standard Lean ax
 
 ## Source correspondence
 
-- `Inertial_Bregman-Fejer__Arxiv_v2.tex` (`arXiv:2606.00528v2`),
+- `Inertial_Bregman-Fejer__Arxiv_v2.tex` (`arXiv:2606.00528v3`),
   Section 4: `\label{lem:bregman-facts}` (parts (1)–(3)), `\label{rem:orientation}`.
 
 ## Formalization Notes

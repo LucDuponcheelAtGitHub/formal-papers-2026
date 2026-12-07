@@ -2,8 +2,8 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Benjamin Marsh, "Cyclic Shuffle Groups:
-   Universal Two-Transitivity and Complete Classification", arXiv:2608.12526,
-   https://arxiv.org/abs/2608.12526. Original paper copyright (c) 2026 the author(s), licensed
+   Universal Two-Transitivity and Complete Classification", arXiv:2608.12526v1,
+   https://arxiv.org/abs/2608.12526v1. Original paper copyright (c) 2026 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
    statements and proofs translated and formalized in Lean 4; no endorsement by the original
@@ -23,7 +23,7 @@ import Mathlib.Tactic.Ring
 # Digit-Residual Coordinates, Controlled Commutator, and Fixed Point Ratio
 
 This module formalizes Section 3 and Section 7 Lemma 7.1 of Benjamin Marsh, *Cyclic Shuffle Groups:
-Universal Two-Transitivity and Complete Classification* (`arXiv:2608.12526`):
+Universal Two-Transitivity and Complete Classification* (`arXiv:2608.12526v1`):
 
 1. **Digit-residual and block-word coordinates**: `residualDepth`, `digitResidualEquiv`,
    `baseWordEquiv`, `wordResidualEquiv`.
@@ -38,7 +38,7 @@ Universal Two-Transitivity and Complete Classification* (`arXiv:2608.12526`):
 
 ## Source correspondence
 
-- `main.tex` (`arXiv:2608.12526`), Section 3 and Section 7 Lemma 7.1.
+- `main.tex` (`arXiv:2608.12526v1`), Section 3 and Section 7 Lemma 7.1.
 
 ## Formalization Notes
 
@@ -918,7 +918,7 @@ theorem edgeCommutator_zero {k n : ℕ} (hk : 2 ≤ k) (hn : 1 ≤ n) (a : Fin k
 
 /-! ### 4. Section 7 Lemma 7.1: order and fixed point ratio of `c` and `c^{t / p}` -/
 
-/-- **Lemma 7.1 (`\label{lem:section-seven-fpr}`, part 1)**:
+/-- **Lemma 7.1 (part 1)**:
 For $k \ge 2$, $n \ge 1$, and $t = \mathrm{residualPart}(k, n) > 1$, $\mathrm{ord}(c) = t$. -/
 theorem orderOf_controlledCommutator {k n : ℕ} (hk : 2 ≤ k) (hn : 1 ≤ n)
     (ht : 1 < residualPart k n) :
@@ -1067,7 +1067,7 @@ theorem fixedPointRatio_controlledCommutator {k n : ℕ} (hk : 2 ≤ k) (hn : 1 
   rw [MulAction.fixedPointRatio_def, hfix, ← MulAction.fixedPointRatio_def]
   exact fixedPointRatio_controlledCommutator_pow_of_not_dvd hk hn hndvd
 
-/-- **Lemma 7.1 (`\label{lem:section-seven-fpr}`, `\label{eq:prime-order-power}` — order)**:
+/-- **Lemma 7.1 (Eq. (38) — order)**:
 For $k \ge 2$, $n \ge 1$, $t = \mathrm{residualPart}(k, n) > 1$, and prime $p \mid t$,
 $\mathrm{ord}(c^{t / p}) = p$. -/
 theorem orderOf_controlledCommutator_pow_div {k n p : ℕ} (hk : 2 ≤ k) (hn : 1 ≤ n)
@@ -1098,7 +1098,7 @@ theorem controlledCommutatorSub_pow_div_primeOrder {k n p : ℕ} (hk : 2 ≤ k) 
   rw [Group.mem_primeOrderSet, orderOf_controlledCommutatorSub_pow_div hk hn ht hp hdvd]
   exact hp
 
-/-- **Lemma 7.1 (`\label{lem:section-seven-fpr}`, `\label{eq:prime-order-power}` — fixed point
+/-- **Lemma 7.1 (Eq. (38) — fixed point
 ratio)**: for every prime $p \mid t$, $\mathrm{fpr}(c^{t / p}) = (k - 2) / k$. -/
 theorem fixedPointRatio_controlledCommutator_pow_div {k n p : ℕ} (hk : 2 ≤ k) (hn : 1 ≤ n)
     (ht : 1 < residualPart k n) (hp : p.Prime) (hdvd : p ∣ residualPart k n) :

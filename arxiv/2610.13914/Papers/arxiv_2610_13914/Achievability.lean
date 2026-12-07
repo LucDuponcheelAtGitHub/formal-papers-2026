@@ -55,7 +55,7 @@ In `results.tex`:
   `isAchievablePrivateTuple_swap_files`, `isAchievablePrivateTuple_of_satisfiesDPBounds_swap`.
 -/
 
-@[expose] public section
+public section
 
 noncomputable section
 
@@ -653,7 +653,7 @@ private def DemandPrivateScheme.castFiles {M : Fin 2 → ℕ} {F₁ F₂ : Fin 2
 /-- File-swapping symmetry for two-user two-file demand-private coded caching schemes: relabeling
 $W_0' = W_1$, $W_1' = W_0$ and $D_k' = 1 - D_k$ preserves decodability, demand privacy under
 uniform demands, shared-randomness alphabets, and worst-case transmission rate. -/
-def DemandPrivateScheme.swapFiles {M : Fin 2 → ℕ} {F₀ F₁ : ℕ}
+@[expose] def DemandPrivateScheme.swapFiles {M : Fin 2 → ℕ} {F₀ F₁ : ℕ}
     (sch : DemandPrivateScheme 2 2 M ![F₀, F₁] (uniformDemandPMF 2 2)) :
     DemandPrivateScheme 2 2 M ![F₁, F₀] (uniformDemandPMF 2 2) :=
   let hF10 : ∀ i : Fin 2, (![F₁, F₀] : Fin 2 → ℕ) (otherUser i) = (![F₀, F₁] : Fin 2 → ℕ) i :=

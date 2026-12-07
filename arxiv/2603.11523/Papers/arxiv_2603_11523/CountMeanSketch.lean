@@ -2,8 +2,8 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Mingen Pan, "Strict Optimality of Frequency
-   and Distribution Estimation Under Local Differential Privacy", arXiv:2603.11523 (v1),
-   https://arxiv.org/abs/2603.11523v1. Original paper copyright (c) 2026 the author(s), licensed
+   and Distribution Estimation Under Local Differential Privacy", arXiv:2603.11523 (v2),
+   https://arxiv.org/abs/2603.11523v2. Original paper copyright (c) 2026 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
    statements and proofs translated and formalized in Lean 4; no endorsement by the original
@@ -21,12 +21,12 @@ import Mathlib.Tactic.Positivity
 import Mathlib.Tactic.Ring
 
 /-!
-# Optimized Count Mean Sketch (OCMS): Variance and Near-Optimality (`arXiv:2603.11523v1`)
+# Optimized Count Mean Sketch (OCMS): Variance and Near-Optimality (`arXiv:2603.11523v2`)
 
 Formalization of the split-bucket variance formula (`cor:cms_var`) and near-optimality deviation
 bounds (`cor:cms_deviation`) of Optimized Count Mean Sketch (Section 5.2 and Appendix D) from
 Mingen Pan, *"Strict Optimality of Frequency and Distribution Estimation Under Local Differential
-Privacy"* (`arXiv:2603.11523v1`):
+Privacy"* (`arXiv:2603.11523v2`):
 
 - `ocmsSplitRecon`, `ocmsSplitRecon_isUnbiasedRecon`, `ocmsSplitEst_expectation_and_var`
   (repaired `cor:cms_var`), `ocmsSplitEst_var_eq_osc_mixture`, `ocmsSplitEst_var_eq_osc_of_dvd`.
@@ -35,7 +35,7 @@ Privacy"* (`arXiv:2603.11523v1`):
   `ocms_worstFreqL2Loss_le_rounded`, and `ocms_asymptotic_freqL1Loss_le` (`cor:cms_deviation`).
 
 ## Source correspondence
-- `usenix.tex` lines 706–727 and 1291–1324 (`arXiv:2603.11523v1`).
+- `usenix.tex` lines 706–727 and 1291–1324 (`arXiv:2603.11523v2`).
 
 ## Formalization Notes
 - In `cor:cms_var` (`usenix.tex:706-711`), the conditional mixture weight is `ocmsHighWeight`,

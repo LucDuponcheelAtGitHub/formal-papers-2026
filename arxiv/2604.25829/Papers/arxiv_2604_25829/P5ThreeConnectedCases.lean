@@ -14,11 +14,11 @@ public import Papers.arxiv_2604_25829.P5ThreeConnectedCut
 public import Papers.arxiv_2604_25829.P5Triangulations
 
 /-!
-# Case 1 and Subcase 2.1 of `Proposition \ref{3conP_5ind}` (`main.tex:1107-1163`)
+# Case 1 and Subcase 2.1 of Proposition 4.4 (`main.tex:1107-1163`)
 
 Formalizes **Case 1** (`main.tex:1107-1122`, pairwise disjoint neighborhood intersections
 `N(x_i) ∩ H_2`) and **Subcase 2.1** (`main.tex:1129-1163`, existence of a triple common neighbor
-`w ∈ N(x_1) ∩ N(x_2) ∩ N(x_3) ∩ H_2`) of **Proposition 4.4 (`\label{3conP_5ind}`)** under
+`w ∈ N(x_1) ∩ N(x_2) ∩ N(x_3) ∩ H_2`) of **Proposition 4.4** under
 standard Lean axioms.
 
 ## Main declarations
@@ -106,7 +106,7 @@ private lemma case1MaskGraph9_cert (b0 b1 b2 b3 : Bool) :
     case1Witnesses9.any (isP5Tuple (case1MaskAdj9 b0 b1 b2 b3)) = true := by
   cases b0 <;> cases b1 <;> cases b2 <;> cases b3 <;> decide
 
-/-- **Case 1 of `Proposition \ref{3conP_5ind}` (`main.tex:1107-1122`)**: on `11 ≤ Nat.card V`
+/-- **Case 1 of Proposition 4.4 (`main.tex:1107-1122`)**: on `11 ≤ Nat.card V`
 vertices, if `X = {x 0, x 1, x 2}` is a separating triangle with `(cutCompSet G X H₁).ncard ≤ 2`
 and the neighborhood intersections `N i = G.neighborSet (x i) ∩ cutCompSet G X H₂` are pairwise
 disjoint, we obtain a contradiction. -/
@@ -603,7 +603,7 @@ theorem case1_disjoint_neighbors_absurd {V : Type*} [Finite V] {G : SimpleGraph 
       ⟨y 2, rfl, w₁, rfl, hw_adj_all w₁ hw₁ 2⟩,
       ⟨y 2, rfl, w₂, rfl, hw_adj_all w₂ hw₂ 2⟩]
 
-/-- **Subcase 2.1 of `Proposition \ref{3conP_5ind}` (`main.tex:1129-1163`)**: on `11 ≤ Nat.card V`
+/-- **Subcase 2.1 of Proposition 4.4 (`main.tex:1129-1163`)**: on `11 ≤ Nat.card V`
 vertices, if `X = {x 0, x 1, x 2}` is a separating triangle with `(cutCompSet G X H₁).ncard ≤ 2`
 and `w ∈ cutCompSet G X H₂` is a common neighbor of `x 0, x 1, x 2`, we obtain a contradiction
 (assuming Subcase 2.2 holds for separating triangles without a triple common neighbor). -/

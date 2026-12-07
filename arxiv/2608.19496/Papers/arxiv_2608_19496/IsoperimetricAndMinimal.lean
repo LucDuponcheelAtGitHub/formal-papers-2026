@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Pavel Grinfeld, "A Method for Preserving
-   Geometric Meaning in the Calculus of Variations", arXiv:2608.19496v1,
+   Geometric Meaning in the Calculus of Variations", arXiv:2608.19496v2,
    https://arxiv.org/abs/2608.19496. Original paper copyright (c) 2026 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -41,7 +41,7 @@ import TauCeti.Analysis.Calculus.FDeriv.Det.Basic
 Formalizes the higher-dimensional integral transport laws, the isoperimetric problem, minimal
 surface criteria, and coordinate reductions to Euler's and Lagrange's equations from Sections 1, 4,
 and 5 of Pavel Grinfeld, *A Method for Preserving Geometric Meaning in the Calculus of Variations*
-(`arXiv:2608.19496v1`):
+(`arXiv:2608.19496v2`):
 
 - **Section 1 (Higher-dimensional domain and surface integral evolution, Section 4, eqs. (15),
   (18))**: $d$-dimensional Reynolds transport for time-dependent scalar fields

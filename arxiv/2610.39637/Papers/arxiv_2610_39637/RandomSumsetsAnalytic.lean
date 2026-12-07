@@ -57,8 +57,8 @@ by reducing the canonical $\boldsymbol{\Sigma}^1_1$-complete set of ill-founded 
 ## Source correspondence
 
 * `sections/integers_B.tex`:
-  * `\label{IB:thm:nonborel}\ref{IB:nb1}` (lines 684–687, 875–876, 883–908): `thm_nonborel_a`.
-  * `\label{IB:thm:nonborel}\ref{IB:nb2}` (lines 688–691, 876–881, 910–923): `thm_nonborel_b`.
+  * Theorem 12.7(a) (lines 684–687, 875–876, 883–908): `thm_nonborel_a`.
+  * Theorem 12.7(b) (lines 688–691, 876–881, 910–923): `thm_nonborel_b`.
 
 ## Formalization Notes
 

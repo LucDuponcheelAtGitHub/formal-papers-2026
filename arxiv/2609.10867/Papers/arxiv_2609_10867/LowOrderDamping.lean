@@ -2,7 +2,7 @@ module
 /- Source paper attribution (adapted work):
 Adapted (AI-generated Lean 4 formalization) from: Adarsh Ganeshram, Valentin Duruisseaux, and
 Anima Anandkumar, "Self-Similar Singularity of the Euler Equations on R^3",
-arXiv:2609.10867 (v1), https://arxiv.org/abs/2609.10867v1. Original paper copyright (c) 2026 the
+arXiv:2609.10867 (v2), https://arxiv.org/abs/2609.10867v2. Original paper copyright (c) 2026 the
 authors, licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided
 without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications:
 mathematical statements and proofs translated and formalized in Lean 4; no endorsement by the
@@ -22,7 +22,7 @@ import Mathlib.MeasureTheory.Integral.Prod
 # Low-Order Signed Damping Matrix, Analytic Tail Closure, and Localized Estimates
 
 Low-order signed linear damping estimate for the linearized axisymmetric Euler perturbation
-operator $\mathcal{L}$ from `arXiv:2609.10867v1`: real Hermitian largest-eigenvalue Rayleigh
+operator $\mathcal{L}$ from `arXiv:2609.10867v2`: real Hermitian largest-eigenvalue Rayleigh
 theory, weighted transport damping coefficient and 2D meridional half-plane integration by parts,
 exact 28-term low-order operator split and symmetric $3 \times 3$ damping matrix
 $\mathbb{M}_{\mathcal{L}}$, analytic far-field tail closure across four radial continuation
@@ -51,7 +51,7 @@ concentration bounds.
 
 ## Source correspondence
 
-* Source preprint: `arXiv:2609.10867v1` (`main_short_version.tex` lines 1004–1015;
+* Source preprint: `arXiv:2609.10867v2` (`main_short_version.tex` lines 1004–1015;
   `main_supplemental.tex` Sections 4.1–4.4 and Section 12.1).
 * `\label{sssec:numerical-low-order-signed-damping}`, `\label{app:low-order-linear-setup}` —
   `transportDampingCoeff`, `weightedInner_transport_eq`, `weightedInner_refTransport_eq`,

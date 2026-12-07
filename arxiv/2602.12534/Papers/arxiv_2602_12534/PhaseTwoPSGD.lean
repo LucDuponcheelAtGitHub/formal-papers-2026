@@ -19,7 +19,7 @@ import Mathlib.Analysis.Complex.ExponentialBounds
 
 Formalizes the shared boosted-PSGD driver (`psgd_given_warmStart_and_set`) combining
 `cor:psgdHighProbability` and `cor:gradientSamplerRuntime` from Appendix E of
-*Linear Regression with Unknown Truncation Beyond Gaussian Features* (`arXiv:2602.12534v1`), proved
+*Linear Regression with Unknown Truncation Beyond Gaussian Features* (`arXiv:2602.12534v2`), proved
 under standard Lean axioms:
 
 1. **Joint second-moment and bias bounds** under the scale-free cutoff

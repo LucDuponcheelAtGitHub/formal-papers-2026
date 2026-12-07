@@ -19,30 +19,28 @@ import «Papers».arxiv_2609_26337.WellFoundedSemantics
 # Concrete Inductive Definitions, Finite Proofs, and Bad Pre-Proofs
 
 Concrete $\mathrm{FO(ID)}$-definitions from Sections 1–4, syntactic positivity and stratification
-properties, the explicit finite proof that one is not even (`ex:def_even` / Example 6), and the
-unsound infinite `(def R)` pre-proof of $\{P \leftarrow P\} \vdash P$ (`ex:bad-pre-proof`).
+properties, the explicit finite proof that one is not even (Examples 2.3 and 3.3), and the
+unsound infinite `(def R)` pre-proof of $\{P \leftarrow P\} \vdash P$ (Example 3.4).
 
 ## Main declarations
 
-- `Papers.«arxiv-2609.26337».natDef`, `Papers.«arxiv-2609.26337».evenOddDef`,
-  `Papers.«arxiv-2609.26337».doubleDef`, `Papers.«arxiv-2609.26337».loopDef`,
-  `Papers.«arxiv-2609.26337».liarDef`, `Papers.«arxiv-2609.26337».choiceDef`: Concrete monotone
+- `Papers.arxiv_2609_26337.natDef`, `Papers.arxiv_2609_26337.evenOddDef`,
+  `Papers.arxiv_2609_26337.doubleDef`, `Papers.arxiv_2609_26337.loopDef`,
+  `Papers.arxiv_2609_26337.liarDef`, `Papers.arxiv_2609_26337.choiceDef`: Concrete monotone
   and non-monotone inductive definitions and their positivity and stratification properties.
-- `Papers.«arxiv-2609.26337».oneNotEvenCycProof`,
-  `Papers.«arxiv-2609.26337».oneNotEvenDeriv_isInfProof`: Explicit finite proof of
+- `Papers.arxiv_2609_26337.oneNotEvenCycProof`,
+  `Papers.arxiv_2609_26337.oneNotEvenDeriv_isInfProof`: Explicit finite proof of
   $\Phi_{\mathrm{Even}}, \Gamma_{\mathrm{Peano}} \vdash \lnot \mathit{Even}(\mathit{succ}(0))$.
-- `Papers.«arxiv-2609.26337».badLoopPreProof`,
-  `Papers.«arxiv-2609.26337».badLoopPreProof_not_hasTraceCondition`,
-  `Papers.«arxiv-2609.26337».badLoopSequent_not_isInfProvable`: Unsound infinite `(def R)`
+- `Papers.arxiv_2609_26337.badLoopPreProof`,
+  `Papers.arxiv_2609_26337.badLoopPreProof_not_hasTraceCondition`,
+  `Papers.arxiv_2609_26337.badLoopSequent_not_isInfProvable`: Unsound infinite `(def R)`
   pre-proof of $\{P \leftarrow P\} \vdash P$ failing the trace condition.
 
 ## Source correspondence
 
 - `introduction.tex`: lines 36–41 (`Nat` definition).
-- `infinite-proofs.tex`: lines 249–314
-  (Example 6 and `\label{ex:bad-pre-proof}`).
-- `cyclic-proofs.tex`: lines 39–82
-  (`\label{ex:proof-liar}`, `\label{ex:proof-choice-def}`; cyclic defs).
+- `infinite-proofs.tex`: lines 249–314 (Examples 3.3 and 3.4).
+- `cyclic-proofs.tex`: lines 39–82 (Examples 4.3 and 4.4; cyclic defs).
 
 ## Formalization notes
 

@@ -54,10 +54,10 @@ branches and Floquet stability exchange along the trace-zero locus `\mu = 0` (`\
 
 ## Source correspondence
 
-- Section 2.3 (`\label{sec:hopf}`, `main-new.tex`, lines 262, 272): supercritical (`\gamma > 0`)
+- Section 2.3 (`main-new.tex`, lines 262, 272): supercritical (`\gamma > 0`)
   and subcritical (`\gamma < 0`) Hopf bifurcations at `\mu = 0` across `\gamma_{TB-} < \gamma <
   \gamma_{TB+}`.
-- Section 4.2 (`\label{sec:mixedpp}`, `main-new.tex`, lines 440–445): subcritical unstable
+- Section 4.2 (`main-new.tex`, lines 440–445): subcritical unstable
   periodic orbit coexisting with the stable equilibrium for `\gamma < 0, \mu > 0`, and
   supercritical stable periodic orbit for `\gamma > 0, \mu < 0`.
 
@@ -230,7 +230,7 @@ section CanonicalMixedWedge
 
 /-- Equivalence between the canonical mixed-wedge condition `β < 0 ∧ 0 < α + β` and the paper's
 standing parameter inequalities `β < 0 < α ∧ |β| < α` (`Section 2.3`, line 260). -/
-@[simp] theorem canonical_mixed_wedge_iff (α β : ℝ) :
+theorem canonical_mixed_wedge_iff (α β : ℝ) :
     (β < 0 ∧ 0 < α + β) ↔ (β < 0 ∧ 0 < α ∧ |β| < α) := by
   constructor
   · rintro ⟨hβ, hab⟩
@@ -478,23 +478,27 @@ theorem mixed_supercritical_and_subcritical_hopf_witness :
     gammaTBNeg α β < 1 ∧ (1 : ℝ) < gammaTBPos α β ∧
       gammaTBNeg α β < -1 ∧ (-1 : ℝ) < gammaTBPos α β ∧
       (∃ (δ₁ : ℝ) (x_eq : ℝ → ℝ × ℝ) (μ T : ℝ → ℝ) (γ : ℝ → ℝ → ℝ × ℝ),
-        0 < δ₁ ∧ μ 0 = 0 ∧ T 0 = 2 * Real.pi / hopfOmega α β 1 ∧
+        0 < δ₁ ∧ x_eq 0 = traceZeroEq α β 1 ∧ ContDiffAt ℝ 4 x_eq 0 ∧
+        μ 0 = 0 ∧ T 0 = 2 * Real.pi / hopfOmega α β 1 ∧
         ∀ r ∈ ball (0 : ℝ) δ₁, r ≠ 0 →
           μ r < 0 ∧
+          vectorFieldMu α β (μ r) 1 (x_eq (μ r)) = 0 ∧
           ¬ ODE.IsLyapunovStable (vectorFieldMu α β (μ r) 1) (x_eq (μ r)) ∧
           0 < T r ∧ Function.Periodic (γ r) (T r) ∧
           (∀ t : ℝ, HasDerivAt (γ r) (vectorFieldMu α β (μ r) 1 (γ r t)) t) ∧
-          (∃ t₁ t₂ : ℝ, γ r t₁ ≠ γ r t₂) ∧
+          (∃ t₁ t₂ : ℝ, γ r t₁ ≠ γ r t₂) ∧ (∀ t : ℝ, γ r t ≠ x_eq (μ r)) ∧
           0 < (TauCeti.monodromyOp (fun t ↦ jacobian α β (γ r t).1 (γ r t).2) (T r) 0).det ∧
           (TauCeti.monodromyOp (fun t ↦ jacobian α β (γ r t).1 (γ r t).2) (T r) 0).det < 1) ∧
       (∃ (δ₁ : ℝ) (x_eq : ℝ → ℝ × ℝ) (μ T : ℝ → ℝ) (γ : ℝ → ℝ → ℝ × ℝ),
-        0 < δ₁ ∧ μ 0 = 0 ∧ T 0 = 2 * Real.pi / hopfOmega α β (-1) ∧
+        0 < δ₁ ∧ x_eq 0 = traceZeroEq α β (-1) ∧ ContDiffAt ℝ 4 x_eq 0 ∧
+        μ 0 = 0 ∧ T 0 = 2 * Real.pi / hopfOmega α β (-1) ∧
         ∀ r ∈ ball (0 : ℝ) δ₁, r ≠ 0 →
           0 < μ r ∧
+          vectorFieldMu α β (μ r) (-1) (x_eq (μ r)) = 0 ∧
           ODE.IsLocallyAsymptoticallyStable (vectorFieldMu α β (μ r) (-1)) (x_eq (μ r)) ∧
           0 < T r ∧ Function.Periodic (γ r) (T r) ∧
           (∀ t : ℝ, HasDerivAt (γ r) (vectorFieldMu α β (μ r) (-1) (γ r t)) t) ∧
-          (∃ t₁ t₂ : ℝ, γ r t₁ ≠ γ r t₂) ∧
+          (∃ t₁ t₂ : ℝ, γ r t₁ ≠ γ r t₂) ∧ (∀ t : ℝ, γ r t ≠ x_eq (μ r)) ∧
           1 < (TauCeti.monodromyOp (fun t ↦ jacobian α β (γ r t).1 (γ r t).2) (T r) 0).det) := by
   intro α β
   have hβ : β < 0 := by norm_num [β]
@@ -513,19 +517,21 @@ theorem mixed_supercritical_and_subcritical_hopf_witness :
     rw [gammaTBNeg_eq_neg_gammaTBPos]; linarith
   have hgam1 : gammaTBNeg α β < 1 ∧ (1 : ℝ) < gammaTBPos α β := ⟨by linarith, htb_gt⟩
   have hgam_neg1 : gammaTBNeg α β < -1 ∧ (-1 : ℝ) < gammaTBPos α β := ⟨htb_lt, by linarith⟩
-  obtain ⟨_, δ_sup, x_sup, μ_sup, T_sup, γ_sup, hδ_sup, _, _, hμ0_sup, hT0_sup, _, _, _, _, _, _,
-    _, _, h_sup⟩ :=
+  obtain ⟨_, δ_sup, x_sup, μ_sup, T_sup, γ_sup, hδ_sup, hx0_sup, hcd_sup, hμ0_sup, hT0_sup,
+    _, _, _, _, _, _, _, _, h_sup⟩ :=
     supercritical_hopf_periodic_orbits_of_gam_pos hβ hab hgam1 one_pos
-  obtain ⟨_, δ_sub, x_sub, μ_sub, T_sub, γ_sub, hδ_sub, _, _, hμ0_sub, hT0_sub, _, _, _, _, _, _,
-    _, _, h_sub⟩ :=
+  obtain ⟨_, δ_sub, x_sub, μ_sub, T_sub, γ_sub, hδ_sub, hx0_sub, hcd_sub, hμ0_sub, hT0_sub,
+    _, _, _, _, _, _, _, _, h_sub⟩ :=
     subcritical_hopf_periodic_orbits_of_gam_neg hβ hab hgam_neg1 (by norm_num)
   refine ⟨hgam1.1, hgam1.2, hgam_neg1.1, hgam_neg1.2,
-    ⟨δ_sup, x_sup, μ_sup, T_sup, γ_sup, hδ_sup, hμ0_sup, hT0_sup, fun r hr hr0 ↦ ?_⟩,
-    ⟨δ_sub, x_sub, μ_sub, T_sub, γ_sub, hδ_sub, hμ0_sub, hT0_sub, fun r hr hr0 ↦ ?_⟩⟩
-  · obtain ⟨hμ, _, hunst, hTp, hper, _, hode, hnc, _, hd0, hd1⟩ := h_sup r hr hr0
-    exact ⟨hμ, hunst, hTp, hper, hode, hnc, hd0, hd1⟩
-  · obtain ⟨hμ, _, hsink, hTp, hper, _, hode, hnc, _, hd1⟩ := h_sub r hr hr0
-    exact ⟨hμ, hsink, hTp, hper, hode, hnc, hd1⟩
+    ⟨δ_sup, x_sup, μ_sup, T_sup, γ_sup, hδ_sup, hx0_sup, hcd_sup, hμ0_sup, hT0_sup,
+      fun r hr hr0 ↦ ?_⟩,
+    ⟨δ_sub, x_sub, μ_sub, T_sub, γ_sub, hδ_sub, hx0_sub, hcd_sub, hμ0_sub, hT0_sub,
+      fun r hr hr0 ↦ ?_⟩⟩
+  · obtain ⟨hμ, heq, hunst, hTp, hper, _, hode, hnc, hne, hd0, hd1⟩ := h_sup r hr hr0
+    exact ⟨hμ, heq, hunst, hTp, hper, hode, hnc, hne, hd0, hd1⟩
+  · obtain ⟨hμ, heq, hsink, hTp, hper, _, hode, hnc, hne, hd1⟩ := h_sub r hr hr0
+    exact ⟨hμ, heq, hsink, hTp, hper, hode, hnc, hne, hd1⟩
 
 end BenchmarkWitnesses
 

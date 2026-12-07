@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Sergey Ivanov, "The Class
-   Edge-Reconstruction Number of a Maximal Planar Graph Is One or Two", arXiv:2609.02389 (v2),
+   Edge-Reconstruction Number of a Maximal Planar Graph Is One or Two", arXiv:2609.02389 (v1),
    https://arxiv.org/abs/2609.02389. Original paper copyright (c) 2026 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -53,7 +53,7 @@ computes their class edge-reconstruction number (`1`) under standard Lean axioms
 ## Source correspondence
 
 Citing `maximal_planar_edge_reconstruction_v2.tex`
-(`arXiv:2609.02389v2`):
+(`arXiv:2609.02389v1`):
 * Section 2 (definitions of edge deck, $\mathcal{M}$-identification, $\mathrm{Cern}_{\mathcal{M}}$,
   and maximal-planar parent): `UnlabeledGraph`, `unlabeledClass`, `edgeDeck`, `IdentifiesWithinM`,
   `cernM`, `IsMaximalPlanarParent`.

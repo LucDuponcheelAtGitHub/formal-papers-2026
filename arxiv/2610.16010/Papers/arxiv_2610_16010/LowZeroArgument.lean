@@ -1,7 +1,7 @@
 module
 /- Source paper attribution (adapted work):
-   Adapted (AI-generated Lean 4 formalization) from: Timothy S. Trudgian, Sebastian Zuniga
-   Alterman, "Low Lying Zeros of Dedekind Zeta Functions", arXiv:2610.16010,
+   Adapted (AI-generated Lean 4 formalization) from: Timothy S. Trudgian, Sebastian
+   Zuniga-Alterman, "Low Lying Zeros of Dedekind Zeta Functions", arXiv:2610.16010,
    https://arxiv.org/abs/2610.16010. Original paper copyright (c) 2026 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -19,21 +19,21 @@ import TauCeti.NumberTheory.ArithmeticDirichletSeries.EulerProduct.Logarithm.Ded
 /-!
 # Symmetrised Identity, Low-Zero Arguments, and Problem A Bridge
 
-Formalizes the symmetrised identity (`\label{eq:Phi-sym-identity}`), the low-zero and
+Formalizes the symmetrised identity (eq. (33)), the low-zero and
 positive-proportion arguments (§4.1–§4.2), and the §5 archimedean/prime decomposition and
 `ProblemA` consequences in Trudgian and Zuniga-Alterman (`arXiv:2610.16010v2`) under standard
 Lean axioms.
 
 ## Source correspondence
 
-Source: `arXiv:2610.16010v2` (`Trudgian_Zuniga-Alterman_v2.tex`).
+Source: `arXiv:2610.16010v2` (`Trudgian_Zuniga-Alterman_v5.tex`).
 
-* §4 (`\label{eq:Phi-sym-identity}`): `upperRightZeros`, `upperHalfZeros`, `realRightZeros`,
+* §4 (eq. (33)): `upperRightZeros`, `upperHalfZeros`, `realRightZeros`,
   `realHalfZeros`, `identity_phi_sym`.
-* §4.1–§4.2 (`\label{Argument:1}`, `\label{Hoffstein:negative}`, `\label{Hoffstein:positive}`):
+* §4.1–§4.2 (eqs. (35)–(36)):
   `high_zero_contrib_nonpos`, `firstZeroHeight_lt_of_low_zero_argument`,
   `nonnegZeroCount_ge_of_combinedF_ge`, `exists_pos_proportion_nonnegZeroCount`.
-* §5 (`\label{expression}`, `\label{def:P}`): `primeContribP`, `combinedF_eq_arch_plus_prime`,
+* §5 (eqs. (37), (41)): `primeContribP`, `combinedF_eq_arch_plus_prime`,
   `primeContribP_eq_tsum_primeTermXi`, `primeContribP_nonneg_of_xi_nonneg`,
   `firstZeroHeight_lt_of_problemA`, `exists_degree_bound_of_problemA`.
 
@@ -210,7 +210,7 @@ private lemma tsum_split_three_re (f : ℂ → ℝ) {A : Set ℂ}
     _ = (∑' x : R, f x) + (∑' x : L, f x) + (∑' x : H, f x) := by
         rw [Summable.tsum_union_of_disjoint hRL hR hL]
 
-/-- **Symmetrised comparison-weight identity (`\label{eq:Phi-sym-identity}`)**: grouping zeros
+/-- **Symmetrised comparison-weight identity (eq. (33))**: grouping zeros
 into functional-equation pairs $\rho$ and $1 - \bar{\rho}$ (and $\rho$ and $1 - \rho$ on the real
 axis) yields the 4-term $\Omega_{\boldsymbol{\sigma}}$ identity. -/
 theorem identity_phi_sym {K : Type*} [Field K] [NumberField K]
@@ -295,7 +295,7 @@ end SymmetrisedIdentities
 
 section LowZeroArguments
 
-/-- **High-zero non-positivity (`\label{Hoffstein:negative}`)**: pointwise non-positivity of
+/-- **High-zero non-positivity (eq. (35))**: pointwise non-positivity of
 $\Omega_{\boldsymbol{\sigma}}$ on $[1/2, 1) \times [T, \infty)$ implies that zeros with
 $\gamma \ge T$ contribute non-positively to the symmetrised identity. -/
 theorem high_zero_contrib_nonpos {K : Type*} [Field K] [NumberField K]
@@ -317,7 +317,7 @@ theorem high_zero_contrib_nonpos {K : Type*} [Field K] [NumberField K]
       (homega (1 / 2) ⟨le_rfl, by norm_num⟩ ρ.1.im ρ.2.2)
   linarith
 
-/-- **Low-zero existence (§4.1, `\label{Argument:1}`)**: if $\Omega_{\boldsymbol{\sigma}} \le 0$
+/-- **Low-zero existence (§4.1)**: if $\Omega_{\boldsymbol{\sigma}} \le 0$
 above height $T > 0$ and the combined functional is strictly positive, then $\zeta_K$ has a
 non-trivial zero $\rho$ with $|\mathrm{Im}\,\rho| < T$. -/
 theorem exists_nontrivialZero_abs_im_lt_of_low_zero_argument
@@ -358,8 +358,8 @@ theorem exists_nontrivialZero_abs_im_lt_of_low_zero_argument
     exact tsum_empty
   linarith
 
-/-- **Low-zero height bound (§4.1)**: under `\label{Hoffstein:negative}` and
-`\label{Hoffstein:positive}`, the lowest zero height satisfies $h(K) < T$. -/
+/-- **Low-zero height bound (§4.1)**: under eqs. (35) and
+(36), the lowest zero height satisfies $h(K) < T$. -/
 theorem firstZeroHeight_lt_of_low_zero_argument
     {K : Type*} [Field K] [NumberField K] {σ : ℝ × ℝ × ℝ} {h η T : ℝ}
     (h0 : 1 < σ.1) (h01 : σ.1 < σ.2.1) (h2 : 1 < σ.2.2) (hh : 0 ≤ h) (hT : 0 < T)
@@ -570,8 +570,8 @@ end LowZeroArguments
 
 section DecompositionAndProblemA
 
-/-- The prime-ideal contribution $P(\boldsymbol{\sigma}; h, \eta)$ to `\label{expression}`
-(`\label{def:P}`). -/
+/-- The prime-ideal contribution $P(\boldsymbol{\sigma}; h, \eta)$ to eq. (37)
+(eq. (41)). -/
 def primeContribP (K : Type*) [Field K] [NumberField K]
     (σ : ℝ × ℝ × ℝ) (h η : ℝ) : ℝ :=
   -(σ.2.1 - σ.1) *
@@ -619,7 +619,7 @@ private lemma log_zeta_pole_split {K : Type*} [Field K] [NumberField K]
     ← Real.log_mul (by positivity) (by positivity)]
   congr 1; field_simp [hζa.ne', ha0.ne', ha1.ne']
 
-/-- **Equation `\label{expression}`**: decomposition of `combinedF` into real-place,
+/-- **Equation (37)**: decomposition of `combinedF` into real-place,
 complex-place, polar, and prime-ideal contributions. -/
 theorem combinedF_eq_arch_plus_prime {K : Type*} [Field K] [NumberField K]
     {σ : ℝ × ℝ × ℝ} {h η : ℝ}

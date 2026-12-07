@@ -55,10 +55,9 @@ axioms.
 ## Source correspondence
 
 - `Cullen_and_Woodall_numbers_in_Padovan_and_Perrin_sequences.tex`
-  (§2.2, Proposition 2.14 `\label{prop:Rn}` and Remark 2.15 `\label{rem:2adic-k-perrin}`, lines
-  786–955): 2-adic valuation of $R_n - 1$ in non-exceptional and exceptional residue classes modulo
-  $14$, and $2^{99}$-adic approximations to the non-rational 2-adic zeros of $\{R_n - 1\}_{n \ge
-  0}$.
+  (§2.2, Proposition 2.14 and Remark 2.15, lines 786–955): 2-adic valuation of $R_n - 1$ in
+  non-exceptional and exceptional residue classes modulo $14$, and $2^{99}$-adic approximations to
+  the non-rational 2-adic zeros of $\{R_n - 1\}_{n \ge 0}$.
 
 ## Formalization Notes
 

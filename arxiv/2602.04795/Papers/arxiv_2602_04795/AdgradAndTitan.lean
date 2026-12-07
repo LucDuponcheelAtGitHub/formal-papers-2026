@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Olivier Vu Thanh, Nicolas Gillis,
-   "Maximum-Volume Nonnegative Matrix Factorization", arXiv:2602.04795 (v1),
+   "Maximum-Volume Nonnegative Matrix Factorization", arXiv:2602.04795 (v3),
    https://arxiv.org/abs/2602.04795. Original paper copyright (c) 2026 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -47,7 +47,7 @@ Frobenius/Fréchet partial gradients, Euclidean projections onto nonnegative and
 simplex matrices, the two-block adaptive accelerated gradient method (`Adgrad2`, Algorithm 1), the
 ADMM augmented Lagrangian, and the TITAN extrapolated gradient `W`-update (Algorithm 2) from
 Sections 2.4, 3.1, and 3.2 of Olivier Vu Thanh and Nicolas Gillis,
-*Maximum-Volume Nonnegative Matrix Factorization* (`arXiv:2602.04795v1`).
+*Maximum-Volume Nonnegative Matrix Factorization* (`arXiv:2602.04795v3`).
 
 ## Main declarations
 
@@ -67,7 +67,7 @@ Sections 2.4, 3.1, and 3.2 of Olivier Vu Thanh and Nicolas Gillis,
 
 ## Source correspondence
 
-- `MaxVol-NMF-arXiv.tex` (`arXiv:2602.04795v1`):
+- `MaxVol-NMF-arXiv.tex` (`arXiv:2602.04795v3`):
   - Section 2.4 & Section 3.1: inexact MaxVol NMF objective and partial gradients:
     `inexactMaxVolObj`, `maxVolGradW`, `maxVolGradH`, `hasGradientAt_inexactMaxVolObj_W`,
     `hasFDerivAt_inexactMaxVolObj_W`, `hasGradientAt_inexactMaxVolObj_H`,

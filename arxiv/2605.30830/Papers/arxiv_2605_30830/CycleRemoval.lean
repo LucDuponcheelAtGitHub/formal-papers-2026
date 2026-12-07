@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Yui Asai, Taiki Yamada, "Ollivier Ricci
-   curvature on graphs obtained by removing edges from complete graphs", arXiv:2605.30830 (v1),
+   curvature on graphs obtained by removing edges from complete graphs", arXiv:2605.30830 (v2),
    https://arxiv.org/abs/2605.30830. Original paper copyright (c) 2026 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -16,7 +16,7 @@ public import Papers.arxiv_2605_30830.CycleDisjointCoupling
 /-!
 # Ollivier–Ricci Curvature on Complete Graphs Minus a Cycle (`K_n - C_m`)
 
-This module completes Section 4.3 of Asai and Yamada (`arXiv:2605.30830v1`), assembling the unified
+This module completes Section 4.3 of Asai and Yamada (`arXiv:2605.30830v2`), assembling the unified
 piecewise curvature formula of Proposition 4.8, nonnegativity and positivity consequences, the
 Hamiltonian-cycle specialization `K_n - C_n` of Corollary 4.9, and concrete witnesses on
 `K_{10} - C_6`, `K_{10} - C_7`, and `K_{10} - C_8` directly on canonical
@@ -46,7 +46,7 @@ Hamiltonian-cycle specialization `K_n - C_n` of Corollary 4.9, and concrete witn
 
 ## Source correspondence
 
-- `main__5_.tex` (`arXiv:2605.30830v1`, Section 4.3):
+- `main__5_.tex` (`arXiv:2605.30830v2`, Section 4.3):
   - Proposition 4.8: `ollivierRicci_completeGraph_delete_cycle`,
     `ollivierRicci_completeGraph_delete_cycle_nonneg`,
     `ollivierRicci_completeGraph_delete_cycle_pos`.

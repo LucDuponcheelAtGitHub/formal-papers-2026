@@ -1,5 +1,7 @@
 # Formalization of *Scott topologies on meet-continuous domains* (`arXiv:2609.21274v1`)
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 ## Formalization Notes
 
 The notes below record minor typographical misprints noticed in the compiled LaTeX source `Scott_topologies_on_meet_continuous_domains.tex` (`arXiv:2609.21274v1`). None of these affect the mathematical validity of the paper's statements or proofs, and all statements are formalized in `Papers.arxiv_2609_21274` using the intended notation.

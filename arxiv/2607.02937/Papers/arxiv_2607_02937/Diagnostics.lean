@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Amirpasha Hedayat, Laura Balzano, Karthik
    Duraisamy, "In-context learning from self-generated trajectories for adaptive model
-   reduction", arXiv:2607.02937 (v1), https://arxiv.org/abs/2607.02937. Original paper copyright
+   reduction", arXiv:2607.02937 (v3), https://arxiv.org/abs/2607.02937. Original paper copyright
    (c) 2026 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -48,7 +48,7 @@ intended-domain witness, using standard Lean axioms only.
 
 ## Source correspondence
 
-This module corresponds to `draft.tex` (`arXiv:2607.02937v1`):
+This module corresponds to `draft.tex` (`arXiv:2607.02937v3`):
 * `\label{sec:methods_diagnostics}`, Eqs. `\label{eq:diagnostic_correction_residual}`–
   `\label{eq:diagnostic_principal_angle_methods}` and `\label{tab:supp_spiral_main}`:
   `residualCapture`, `correctionError`, `retainedAlignment`, `planeChangeAngle`,

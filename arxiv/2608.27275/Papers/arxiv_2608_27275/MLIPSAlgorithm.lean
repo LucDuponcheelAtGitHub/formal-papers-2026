@@ -51,25 +51,25 @@ RMSE error bounds, and finite-horizon particle decomposition from Rubén Aylwin 
 ## Source correspondence
 
 - `article_arx.tex` (`arXiv:2608.27275v1`):
-  - Section 4.2 (, lines 639--666) & Section 4.3 (,
-    , lines 703--752): `mlipsApprox`, `mlipsCompStep`, `mlipsCompLoop`,
+  - Section 4.2 (Algorithm 1, lines 639--666) & Section 4.3 (Definition 16,
+    Algorithm 2, lines 703--752): `mlipsApprox`, `mlipsCompStep`, `mlipsCompLoop`,
     `mlipsCompLoop_eq_mlipsApprox`, `mlipsLine731Test`.
-  - Section 4.4 (, , lines 762--802, and
+  - Section 4.4 (Assumption 18, Lemma 19, lines 762--802, and
     proof lines 831--848): `IsPairwiseMinorizedOnActiveSets`, `rmse_mlipsParticleUnnorm_le`,
     `symmetricUnitInterval_lemConvSimp_unitSample_counterexample`,
     `rmse_mlipsApprox_le_of_feynmanKac`.
 
 ## Formalization Notes
 
-- **Acceptance-threshold typo in Algorithm 2 (, line 731)**: line 731 checks
+- **Acceptance-threshold typo in Algorithm 2 (line 731)**: line 731 checks
   $|G_\ell(x_\ell^{(i)})| < C_G \alpha^{q + 1} \sum_{j = \ell}^\infty \alpha^{q j}$ instead of
   $|G_\ell(x_\ell^{(i)})| \le C_G (\alpha^q + 1) \sum_{j = \ell}^\infty \alpha^{q j}$
   (`mlipsActiveSet`). On `Set.Icc (-1 : ℝ) 1` with $\alpha = 1/2$, $q = 1$, $C_G = 1/12$,
   `symmetricUnitInterval_algComp_line731_counterexample` constructs an active sample contributing
   nonzero $\Delta_1 \mathbb{H}$ that is rejected by `mlipsLine731Test`.
-- **Omitted sample-count and conditional-survival conditions in Lemma 19 (,
-  lines 787--802)**: literal `lem:convSimp` asserts a bound independent of $\ell$ for arbitrary
-  non-increasing sequences $\mathcal{N}_\ell$, which fails at $N_p \equiv 1$
+- **Omitted sample-count and conditional-survival conditions in Lemma 19 (lines 787--802)**:
+  literal Lemma 19 asserts a bound independent of $\ell$ for arbitrary non-increasing sequences
+  $\mathcal{N}_\ell$, which fails at $N_p \equiv 1$
   (`symmetricUnitInterval_lemConvSimp_unitSample_counterexample`). Requiring linear sample growth
   $\ell \le C_N N_\ell$ and uniform conditional survival $q_{\min} > 0$ yields the non-asymptotic
   bound `rmse_mlipsParticleUnnorm_le` via `ProbabilityTheory.rmse_feynmanKacParticleUnnorm_le`.
@@ -378,7 +378,7 @@ theorem mlipsLine731Test_iff_lt_div {P : Type*} (GApprox : ℕ → P → ℝ) (C
   rw [mlipsLine731Test_def, htsum]; ring_nf
 
 /-- Explicit counterexample on `Set.Icc (-1 : ℝ) 1` ($C_G = 1/12$, $\alpha = 1/2$, $q = 1$)
-refuting the literal acceptance condition in line 731 of : the active point
+refuting the literal acceptance condition in line 731 of Algorithm 2: the active point
 $y_0 = 1/48$ lies in both the level-$0$ transition band and `mlipsActiveSet ... 0` with nonzero
 level difference $\Delta_1 \mathbb{H}(y_0) = -1$, yet fails `mlipsLine731Test` and causes the
 line-731 loop to disagree with `mlipsApprox`. -/
@@ -483,7 +483,7 @@ end EstimatorAndLoop
 section MinorizationAndParticleL2
 
 /-- Pairwise Doeblin minorization and subset accessibility on active sets
-$\{A_p\}_{p \in \mathbb{N}}$ (`as:Mm` in `arXiv:2608.27275v1`, 0-indexed so `M p` moves out of
+$\{A_p\}_{p \in \mathbb{N}}$ (Assumption 18 in `arXiv:2608.27275v1`, 0-indexed so `M p` moves out of
 `A p` with `M p`-mass on `A (p + 1)`): there exists $c \in (0, 1)$ such that
 $M_p(x, B) \ge c\,M_p(y, B)$ for all $x, y \in A_p$ and measurable $B \subseteq \mathcal{P}$,
 and $M_p(x, A_{p + 1}) > 0$ for all $x \in A_p$. -/
@@ -501,7 +501,7 @@ lemma isPairwiseMinorizedOnActiveSets_def {P : Type*} [MeasurableSpace P]
         ENNReal.ofReal c * M p y B ≤ M p x B) ∧
       (∀ p : ℕ, ∀ x ∈ A p, 0 < M p x (A (p + 1)))) := by rfl
 
-@[simp, grind =]
+@[grind =]
 lemma isPairwiseMinorizedOnActiveSets_iff {P : Type*} [MeasurableSpace P]
     {M : ℕ → Kernel P P} {A : ℕ → Set P} {c : ℝ} :
     IsPairwiseMinorizedOnActiveSets M A c ↔ 0 < c ∧ c < 1 ∧
@@ -617,16 +617,16 @@ theorem measureEval_mul_supNorm_feynmanKacBackwardPotentialOp_le {P : Type*} [Me
     measureEval_feynmanKacUnnormFlow_one_nonneg hM hG_bm hG_nonneg m
   have hAp_sub_cond : A p ⊆ condLevelSet A p := by
     cases p with
-    | zero => exact Set.subset_univ _
-    | succ k => exact hA_nest k
+    | zero => rw [condLevelSet_zero]; exact Set.subset_univ _
+    | succ k => rw [condLevelSet_succ]; exact hA_nest k
   have hZp_eq : measureEval (feynmanKacUnnormFlow μ M GPot p) (fun _ ↦ 1) =
       μ.real (condLevelSet A p) :=
     measureEval_feynmanKacUnnormFlow_indicator_one μ hA_meas hA_nest hM_inv p
   have hratio : μ.real (condLevelSet A p) ≤ qmin⁻¹ * μ.real (A p) := by
     rw [le_inv_mul_iff₀ hqmin0]
     cases p with
-    | zero => simpa [probReal_univ] using hqmin_A0
-    | succ k => exact hqmin_step k
+    | zero => rw [condLevelSet_zero, probReal_univ, mul_one]; exact hqmin_A0
+    | succ k => rw [condLevelSet_succ]; exact hqmin_step k
   have hpt : ∀ x : P, |Qpm x| ≤ (c * μ.real (A p))⁻¹ *
       measureEval (feynmanKacUnnormFlow μ M GPot m) (fun _ ↦ 1) := fun x ↦ by
     rw [abs_of_nonneg (hQ_nonneg x)]
@@ -674,7 +674,7 @@ theorem measureEval_mul_supNorm_feynmanKacBackwardPotentialOp_le {P : Type*} [Me
     _ = (c * qmin)⁻¹ * measureEval (feynmanKacUnnormFlow μ M GPot m) (fun _ ↦ 1) := by
         field_simp [hc0.ne', hqmin0.ne', hμAp_pos.ne']
 
-/-- Repaired non-asymptotic $L^2$ / RMSE particle bound ( in
+/-- Repaired non-asymptotic $L^2$ / RMSE particle bound (Lemma 19 in
 `arXiv:2608.27275v1`): assuming Markov transitions $M_p$ preserving $\mu|_{A_p}$, pairwise
 Doeblin minorization `IsPairwiseMinorizedOnActiveSets M A c`, uniform conditional survival
 $q_{\min} > 0$, nonincreasing positive sample sizes $N_0 \ge \dots \ge N_\ell \ge 1$, and linear
@@ -744,7 +744,7 @@ private lemma sq_le_two_pow_of_four_le {m : ℕ} (hm : 4 ≤ m) : (m : ℝ) ^ 2 
     have hpow : (2 : ℝ) ^ (k + 1) = 2 * (2 : ℝ) ^ k := pow_succ' 2 k
     nlinarith
 
-/-- Counterexample refuting the literal formulation of  (`arXiv:2608.27275v1`,
+/-- Counterexample refuting the literal formulation of Lemma 19 (`arXiv:2608.27275v1`,
 lines 787--802) at unit sample size $N_p \equiv 1$: on `Set.Icc (-1 : ℝ) 1` with
 `symmetricUnitIntervalMeasure`, $G(y) = G_\ell(y) = y$, and minorized subset-resampling kernels,
 all multilevel, two-sided regularity, and pairwise minorization hypotheses hold, yet no constant

@@ -1,17 +1,19 @@
 # Higher-Order Rich Clubs and Configuration Models on General Directed Hypergraphs
 
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of:
 Jason P. Smith, Celia Hacker, Jānis Lazovskis, Florian Unger, Keith M. Smith, and
 Daniela Egas Santander,
 *Higher-order rich clubs and configuration models on general directed hypergraphs*,
-`arXiv:2609.01624v1` (2026).
+`arXiv:2609.01624v2` (2026).
 
 ## Source & Attribution
 
 - **Title**: *Higher-order rich clubs and configuration models on general directed hypergraphs*
 - **Author(s)**: Jason P. Smith, Celia Hacker, Jānis Lazovskis, Florian Unger, Keith M. Smith, Daniela Egas Santander
 - **Copyright**: Copyright © 2026 Jason P. Smith, Celia Hacker, Jānis Lazovskis, Florian Unger, Keith M. Smith, Daniela Egas Santander (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2609.01624 (`arXiv:2609.01624v1`); arXiv cs.SI (2026)
+- **Source**: https://arxiv.org/abs/2609.01624 (`arXiv:2609.01624v2`); arXiv cs.SI (2026)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion [Formalization Notes](#formalization-notes) section are an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
@@ -20,7 +22,7 @@ Daniela Egas Santander,
 
 This package formalizes all mathematical definitions, constructions, lemmas, propositions,
 theorems, corollaries, algorithms, worked diagrammatic/tabular examples, and statistical
-permutation-test results in `arXiv:2609.01624v1`, inside
+permutation-test results in `arXiv:2609.01624v2`, inside
 `namespace Papers.arxiv_2609_01624`. Section 4.7 empirical dataset figures and plots
 (connectome biological analyses on C. elegans, Drosophila larva, MICrONS; Whitman/Burns/Shakespeare
 poetry corpora; infectious exhibition contact data; XGI database benchmarks) and Section 6
@@ -113,7 +115,7 @@ causal-chain TO-hypergraphs, and general configuration model specializations) is
 
 The following minor mathematical discrepancies and source-ambiguity resolutions were identified
 while formalizing *Higher-order rich clubs and configuration models on general directed
-hypergraphs* (`arXiv:2609.01624v1`); none invalidate the main framework or core theorems:
+hypergraphs* (`arXiv:2609.01624v2`); none invalidate the main framework or core theorems:
 
 1. **Typo in Proposition 4.5 upper bound (`to_richclub.tex:173`, `prop:hrc density values`)**:
    For a reduced `i`-regular TO-hypergraph `H` (`2 ≤ i ≤ k`), the paper writes

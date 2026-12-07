@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Olivier Vu Thanh, Nicolas Gillis,
-   "Maximum-Volume Nonnegative Matrix Factorization", arXiv:2602.04795 (v1),
+   "Maximum-Volume Nonnegative Matrix Factorization", arXiv:2602.04795 (v3),
    https://arxiv.org/abs/2602.04795. Original paper copyright (c) 2026 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -44,7 +44,7 @@ import TauCeti.LinearAlgebra.Matrix.Rank
 # Identifiability and Clustering of Maximum-Volume NMF
 
 This module formalizes Sections 2.1--2.4 of Olivier Vu Thanh and Nicolas Gillis,
-*Maximum-Volume Nonnegative Matrix Factorization* (`arXiv:2602.04795v1`), under standard Lean
+*Maximum-Volume Nonnegative Matrix Factorization* (`arXiv:2602.04795v3`), under standard Lean
 axioms:
 
 1. **Nonnegative and Simplex Matrices**: `mem_probVecSet_iff_mem_stdSimplex` (bridging
@@ -80,7 +80,7 @@ axioms:
 
 ## Source correspondence
 
-- `MaxVol-NMF-arXiv.tex` (`arXiv:2602.04795v1`, Sections 2.1--2.4):
+- `MaxVol-NMF-arXiv.tex` (`arXiv:2602.04795v3`, Sections 2.1--2.4):
   - Exact MinVol, $Q$-MinVol, and MaxVol equivalence: `ExactNMFFeasible`, `IsExactMinVolSol`,
     `ExactQMinVolFeasible`, `IsExactQMinVolSol`, `IsExactMaxVolSol`,
     `exactMinVolSol_iff_exactMaxVolSol`, `exactQMinVolSol_iff_exactMinVolSol`,

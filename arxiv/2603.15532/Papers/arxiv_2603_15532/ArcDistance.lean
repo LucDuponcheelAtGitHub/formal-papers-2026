@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Phi Dung Hoang, Hong Duc Nguyen, "On the
-   separation Łojasiewicz exponents of real analytic sets in the real plane", arXiv:2603.15532 (v1),
+   separation Łojasiewicz exponents of real analytic sets in the real plane", arXiv:2603.15532 (v2),
    https://arxiv.org/abs/2603.15532. Original paper copyright (c) 2026 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -17,7 +17,7 @@ public import Papers.arxiv_2603_15532.DistantSliding
 
 Formalizes Lemma 2.4 (`\label{distance}`) of Phi-Dung Hoang and Hong-Duc Nguyen,
 *On the separation Łojasiewicz exponents of real analytic sets in the real plane*
-(`arXiv:2603.15532v1`, `Separation_Loj_8.tex`, lines 209–235), together with the Euclidean metric
+(`arXiv:2603.15532v2`, `Separation_Loj_8.tex`, lines 209–235), together with the Euclidean metric
 API for `euclidPt` and `setDist` and convergent Puiseux order asymptotics:
 
 1. **Euclidean plane embedding and point-to-set distance API**: `euclidPt_injective`,

@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Marco Artiano, Hendrik Ranocha, "On
    Affordable High-Order Entropy-Conservative/Stable and Well-Balanced Methods for
-   Nonconservative Hyperbolic Systems", arXiv:2603.18978, https://arxiv.org/abs/2603.18978v1.
+   Nonconservative Hyperbolic Systems", arXiv:2603.18978, https://arxiv.org/abs/2603.18978v3.
    Original paper copyright (c) 2026 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -15,7 +15,7 @@ module
 Source paper attribution (adapted work):
 Adapted (AI-generated Lean 4 formalization) from: Marco Artiano, Hendrik Ranocha,
 "On Affordable High-Order Entropy-Conservative/Stable and Well-Balanced Methods for
-Nonconservative Hyperbolic Systems", arXiv:2603.18978 (v1), https://arxiv.org/abs/2603.18978v1.
+Nonconservative Hyperbolic Systems", arXiv:2603.18978 (v3), https://arxiv.org/abs/2603.18978v3.
 Original paper copyright (c) 2026 Marco Artiano, Hendrik Ranocha, licensed under CC BY 4.0
 (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see Section 5 of
 https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical statements
@@ -50,7 +50,7 @@ axioms (`propext`, `Classical.choice`, `Quot.sound`):
 None.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2603_18978
 
@@ -62,17 +62,17 @@ open scoped Matrix
 section ShallowWater
 
 /-- Admissible state set `{u : Fin 3 → ℝ | 0 < u 0}` (`h > 0`) for `u = (h, hv, b)`. -/
-def swDomain : Set (Fin 3 → ℝ) := {u | 0 < u 0}
+@[expose] def swDomain : Set (Fin 3 → ℝ) := {u | 0 < u 0}
 theorem swDomain_def : swDomain = {u : Fin 3 → ℝ | 0 < u 0} := rfl
 @[simp, grind =] theorem mem_swDomain {u : Fin 3 → ℝ} : u ∈ swDomain ↔ 0 < u 0 := Iff.rfl
 
 /-- Horizontal velocity `v = (hv) / h` for the augmented 1D shallow-water system. -/
-noncomputable def swVel (u : Fin 3 → ℝ) : ℝ := u 1 / u 0
+@[expose] noncomputable def swVel (u : Fin 3 → ℝ) : ℝ := u 1 / u 0
 theorem swVel_def : swVel = fun u ↦ u 1 / u 0 := rfl
 @[simp, grind =] theorem swVel_apply (u : Fin 3 → ℝ) : swVel u = u 1 / u 0 := rfl
 
 /-- Physical conservative flux `(hv, hv² + (1 / 2) g h², 0)` for augmented 1D shallow water. -/
-noncomputable def swFlux (g_grav : ℝ) (u : Fin 3 → ℝ) : Fin 3 → ℝ :=
+@[expose] noncomputable def swFlux (g_grav : ℝ) (u : Fin 3 → ℝ) : Fin 3 → ℝ :=
   ![u 1, u 1 * swVel u + (1 / 2) * g_grav * (u 0) ^ 2, 0]
 theorem swFlux_def (g_grav) : swFlux g_grav = fun u ↦ ![u 1, u 1 * swVel u + (1 / 2) * g_grav *
     (u 0) ^ 2, 0] := rfl
@@ -80,17 +80,18 @@ theorem swFlux_def (g_grav) : swFlux g_grav = fun u ↦ ![u 1, u 1 * swVel u + (
     (1 / 2) * g_grav * (u 0) ^ 2, 0] := rfl
 
 /-- Nonconservative coupling matrix `H(u) = (0, g h, 0)ᵀ` multiplying `∂_x b`. -/
+@[expose]
 def swNCMat (g_grav : ℝ) (u : Fin 3 → ℝ) : Matrix (Fin 3) (Fin 1) ℝ := !![0; g_grav * u 0; 0]
 theorem swNCMat_def (g_grav) : swNCMat g_grav = fun u ↦ !![0; g_grav * u 0; 0] := rfl
 @[simp, grind =] theorem swNCMat_apply (g_grav u) : swNCMat g_grav u = !![0; g_grav * u 0; 0] := rfl
 
 /-- Nonconservative differential variable `g(u) = (b)` for the 1D shallow-water equations. -/
-def swNCVar (u : Fin 3 → ℝ) : Fin 1 → ℝ := ![u 2]
+@[expose] def swNCVar (u : Fin 3 → ℝ) : Fin 1 → ℝ := ![u 2]
 theorem swNCVar_def : swNCVar = fun u ↦ ![u 2] := rfl
 @[simp, grind =] theorem swNCVar_apply (u) : swNCVar u = ![u 2] := rfl
 
 /-- Total mechanical energy `U = (1 / 2) h v² + (1 / 2) g h² + g h b` for 1D shallow water. -/
-noncomputable def swEntropy (g_grav : ℝ) (u : Fin 3 → ℝ) : ℝ :=
+@[expose] noncomputable def swEntropy (g_grav : ℝ) (u : Fin 3 → ℝ) : ℝ :=
   (1 / 2) * u 0 * (swVel u) ^ 2 + (1 / 2) * g_grav * (u 0) ^ 2 + g_grav * u 0 * u 2
 theorem swEntropy_def (g_grav) : swEntropy g_grav = fun u ↦
     (1 / 2) * u 0 * (swVel u) ^ 2 + (1 / 2) * g_grav * (u 0) ^ 2 + g_grav * u 0 * u 2 := rfl
@@ -98,7 +99,7 @@ theorem swEntropy_def (g_grav) : swEntropy g_grav = fun u ↦
     (1 / 2) * u 0 * (swVel u) ^ 2 + (1 / 2) * g_grav * (u 0) ^ 2 + g_grav * u 0 * u 2 := rfl
 
 /-- Entropy flux `F = (1 / 2) h v³ + g h v (h + b)` associated with `swEntropy`. -/
-noncomputable def swEntropyFlux (g_grav : ℝ) (u : Fin 3 → ℝ) : ℝ :=
+@[expose] noncomputable def swEntropyFlux (g_grav : ℝ) (u : Fin 3 → ℝ) : ℝ :=
   (1 / 2) * u 0 * (swVel u) ^ 3 + g_grav * u 0 * swVel u * (u 0 + u 2)
 theorem swEntropyFlux_def (g_grav) : swEntropyFlux g_grav = fun u ↦
     (1 / 2) * u 0 * (swVel u) ^ 3 + g_grav * u 0 * swVel u * (u 0 + u 2) := rfl
@@ -106,7 +107,7 @@ theorem swEntropyFlux_def (g_grav) : swEntropyFlux g_grav = fun u ↦
     (1 / 2) * u 0 * (swVel u) ^ 3 + g_grav * u 0 * swVel u * (u 0 + u 2) := rfl
 
 /-- Entropy variables `ω = (-(1 / 2) v² + g h + g b, v, g h)` for augmented 1D shallow water. -/
-noncomputable def swEntropyVar (g_grav : ℝ) (u : Fin 3 → ℝ) : Fin 3 → ℝ :=
+@[expose] noncomputable def swEntropyVar (g_grav : ℝ) (u : Fin 3 → ℝ) : Fin 3 → ℝ :=
   ![-(1 / 2) * (swVel u) ^ 2 + g_grav * u 0 + g_grav * u 2, swVel u, g_grav * u 0]
 theorem swEntropyVar_def (g_grav) : swEntropyVar g_grav = fun u ↦
     ![-(1 / 2) * (swVel u) ^ 2 + g_grav * u 0 + g_grav * u 2, swVel u, g_grav * u 0] := rfl
@@ -123,7 +124,7 @@ theorem fluxPotential_sw (g_grav : ℝ) {u : Fin 3 → ℝ} (hu : u ∈ swDomain
     Matrix.cons_val_one, Matrix.cons_val]; field_simp [hh]; ring
 
 /-- Mass component `f^h = α {{h}} {{v}} + (1 - α) {{h v}}` of the shallow-water numerical flux. -/
-noncomputable def swNumFluxH (α : ℝ) (uM uP : Fin 3 → ℝ) : ℝ :=
+@[expose] noncomputable def swNumFluxH (α : ℝ) (uM uP : Fin 3 → ℝ) : ℝ :=
   α * scalarMean (uM 0) (uP 0) * scalarMean (swVel uM) (swVel uP) +
     (1 - α) * scalarMean (uM 1) (uP 1)
 theorem swNumFluxH_def (α) : swNumFluxH α = fun uM uP ↦ α * scalarMean (uM 0) (uP 0) *
@@ -133,7 +134,7 @@ theorem swNumFluxH_def (α) : swNumFluxH α = fun uM uP ↦ α * scalarMean (uM 
     (1 - α) * scalarMean (uM 1) (uP 1) := rfl
 
 /-- One-parameter entropy-conservative split-form numerical flux family for 1D shallow water. -/
-noncomputable def swNumFlux (g_grav α : ℝ) (uM uP : Fin 3 → ℝ) : Fin 3 → ℝ :=
+@[expose] noncomputable def swNumFlux (g_grav α : ℝ) (uM uP : Fin 3 → ℝ) : Fin 3 → ℝ :=
   ![swNumFluxH α uM uP, swNumFluxH α uM uP * scalarMean (swVel uM) (swVel uP) +
     (1 - α) * g_grav * (scalarMean (uM 0) (uP 0)) ^ 2 +
     (α - 1 / 2) * g_grav * scalarMean ((uM 0) ^ 2) ((uP 0) ^ 2), 0]
@@ -147,6 +148,7 @@ theorem swNumFlux_def (g_grav α) : swNumFlux g_grav α = fun uM uP ↦
       (α - 1 / 2) * g_grav * scalarMean ((uM 0) ^ 2) ((uP 0) ^ 2), 0] := rfl
 
 /-- Two-point nonconservative matrix `H^num = (0, g {{h}}, 0)ᵀ` for 1D shallow water. -/
+@[expose]
 noncomputable def swNCNumMat (g_grav : ℝ) (uM uP : Fin 3 → ℝ) : Matrix (Fin 3) (Fin 1) ℝ :=
   !![0; g_grav * scalarMean (uM 0) (uP 0); 0]
 theorem swNCNumMat_def (g_grav) :
@@ -209,7 +211,7 @@ theorem sw_fvNCConvex_isFVEntropyConservative (g_grav α : ℝ) :
   exact sw_isNCConvexEntropyConservative g_grav α
 
 /-- Lake-at-rest steady state for 1D shallow water at surface elevation `H₀`. -/
-def IsLakeAtRestSW (H₀ : ℝ) (u : Fin 3 → ℝ) : Prop := 0 < u 0 ∧ u 1 = 0 ∧ u 0 + u 2 = H₀
+@[expose] def IsLakeAtRestSW (H₀ : ℝ) (u : Fin 3 → ℝ) : Prop := 0 < u 0 ∧ u 1 = 0 ∧ u 0 + u 2 = H₀
 theorem isLakeAtRestSW_def (H₀ : ℝ) (u : Fin 3 → ℝ) :
     IsLakeAtRestSW H₀ u = (0 < u 0 ∧ u 1 = 0 ∧ u 0 + u 2 = H₀) := rfl
 @[simp, grind =] theorem isLakeAtRestSW_iff (H₀ : ℝ) (u : Fin 3 → ℝ) :
@@ -294,27 +296,27 @@ private lemma fvNCMultiConvexCellRHS_eq_zero_of_interfaces {n K : ℕ} (Δx : �
   linear_combination -Δx⁻¹ * (hRi - hLi - hsum)
 
 /-- Admissible state set `{u : Fin 5 → ℝ | 0 < u 0}` (`h > 0`) for `(h, hv, hw, hp, b)`. -/
-def smDomain : Set (Fin 5 → ℝ) := {u | 0 < u 0}
+@[expose] def smDomain : Set (Fin 5 → ℝ) := {u | 0 < u 0}
 theorem smDomain_def : smDomain = {u : Fin 5 → ℝ | 0 < u 0} := rfl
 @[simp, grind =] theorem mem_smDomain {u : Fin 5 → ℝ} : u ∈ smDomain ↔ 0 < u 0 := Iff.rfl
 
 /-- Depth-averaged horizontal velocity `v = (hv) / h` for the Sainte-Marie system. -/
-noncomputable def smV (u : Fin 5 → ℝ) : ℝ := u 1 / u 0
+@[expose] noncomputable def smV (u : Fin 5 → ℝ) : ℝ := u 1 / u 0
 theorem smV_def : smV = fun u ↦ u 1 / u 0 := rfl
 @[simp, grind =] theorem smV_apply (u : Fin 5 → ℝ) : smV u = u 1 / u 0 := rfl
 
 /-- Depth-averaged vertical velocity `w = (hw) / h` for the Sainte-Marie system. -/
-noncomputable def smW (u : Fin 5 → ℝ) : ℝ := u 2 / u 0
+@[expose] noncomputable def smW (u : Fin 5 → ℝ) : ℝ := u 2 / u 0
 theorem smW_def : smW = fun u ↦ u 2 / u 0 := rfl
 @[simp, grind =] theorem smW_apply (u : Fin 5 → ℝ) : smW u = u 2 / u 0 := rfl
 
 /-- Non-hydrostatic pressure `p = (hp) / h` for the Sainte-Marie system. -/
-noncomputable def smP (u : Fin 5 → ℝ) : ℝ := u 3 / u 0
+@[expose] noncomputable def smP (u : Fin 5 → ℝ) : ℝ := u 3 / u 0
 theorem smP_def : smP = fun u ↦ u 3 / u 0 := rfl
 @[simp, grind =] theorem smP_apply (u : Fin 5 → ℝ) : smP u = u 3 / u 0 := rfl
 
 /-- Physical conservative flux `(hv, hv² + (1 / 2) g h² + hp, hwv, hpv, 0)` for Sainte-Marie. -/
-noncomputable def smFlux (g_grav : ℝ) (u : Fin 5 → ℝ) : Fin 5 → ℝ :=
+@[expose] noncomputable def smFlux (g_grav : ℝ) (u : Fin 5 → ℝ) : Fin 5 → ℝ :=
   ![u 1, u 1 * smV u + (1 / 2) * g_grav * (u 0) ^ 2 + u 3, u 2 * smV u, u 3 * smV u, 0]
 theorem smFlux_def (g_grav : ℝ) : smFlux g_grav = fun u ↦
     ![u 1, u 1 * smV u + (1 / 2) * g_grav * (u 0) ^ 2 + u 3, u 2 * smV u, u 3 * smV u, 0] := rfl
@@ -322,7 +324,7 @@ theorem smFlux_def (g_grav : ℝ) : smFlux g_grav = fun u ↦
     ![u 1, u 1 * smV u + (1 / 2) * g_grav * (u 0) ^ 2 + u 3, u 2 * smV u, u 3 * smV u, 0] := rfl
 
 /-- Algebraic source vector `(0, 0, 2 p, -2 c² w, 0)` of the hyperbolized Sainte-Marie system. -/
-noncomputable def smSource (c : ℝ) (u : Fin 5 → ℝ) : Fin 5 → ℝ :=
+@[expose] noncomputable def smSource (c : ℝ) (u : Fin 5 → ℝ) : Fin 5 → ℝ :=
   ![0, 0, 2 * smP u, -2 * c ^ 2 * smW u, 0]
 theorem smSource_def (c : ℝ) :
     smSource c = fun u ↦ ![0, 0, 2 * smP u, -2 * c ^ 2 * smW u, 0] := rfl
@@ -330,13 +332,14 @@ theorem smSource_def (c : ℝ) :
     smSource c u = ![0, 0, 2 * smP u, -2 * c ^ 2 * smW u, 0] := rfl
 
 /-- The four scalar nonconservative differential variables `(b, b, v, b)` of Sainte-Marie. -/
+@[expose]
 noncomputable def smNCVar (k : Fin 4) (u : Fin 5 → ℝ) : ℝ := (![u 4, u 4, smV u, u 4] : Fin 4 → ℝ) k
 theorem smNCVar_def : smNCVar = fun k u ↦ (![u 4, u 4, smV u, u 4] : Fin 4 → ℝ) k := rfl
 @[simp, grind =] theorem smNCVar_apply (k : Fin 4) (u : Fin 5 → ℝ) :
     smNCVar k u = (![u 4, u 4, smV u, u 4] : Fin 4 → ℝ) k := rfl
 
 /-- The four physical nonconservative vectors `H_k(u)` (`k : Fin 4`) for Sainte-Marie. -/
-noncomputable def smNCVec (g_grav c : ℝ) (k : Fin 4) (u : Fin 5 → ℝ) : Fin 5 → ℝ :=
+@[expose] noncomputable def smNCVec (g_grav c : ℝ) (k : Fin 4) (u : Fin 5 → ℝ) : Fin 5 → ℝ :=
   (![![0, g_grav * u 0, 0, 0, 0], ![0, 2 * smP u, 0, 0, 0],
      ![0, 0, 0, c ^ 2 * u 0, 0], ![0, 0, 0, -2 * c ^ 2 * smV u, 0]] : Fin 4 → Fin 5 → ℝ) k
 theorem smNCVec_def (g_grav c : ℝ) : smNCVec g_grav c = fun k u ↦
@@ -347,7 +350,7 @@ theorem smNCVec_def (g_grav c : ℝ) : smNCVec g_grav c = fun k u ↦
       ![0, 0, 0, c ^ 2 * u 0, 0], ![0, 0, 0, -2 * c ^ 2 * smV u, 0]] : Fin 4 → Fin 5 → ℝ) k := rfl
 
 /-- The four two-point numerical nonconservative vectors `H_k^num` using arithmetic means. -/
-noncomputable def smNCNumVec (g_grav c : ℝ) (k : Fin 4) (uM uP : Fin 5 → ℝ) : Fin 5 → ℝ :=
+@[expose] noncomputable def smNCNumVec (g_grav c : ℝ) (k : Fin 4) (uM uP : Fin 5 → ℝ) : Fin 5 → ℝ :=
   (![![0, g_grav * scalarMean (uM 0) (uP 0), 0, 0, 0], ![0, 2 * scalarMean (smP uM) (smP uP), 0, 0,
      0], ![0, 0, 0, c ^ 2 * scalarMean (uM 0) (uP 0), 0],
      ![0, 0, 0, -2 * c ^ 2 * scalarMean (smV uM) (smV uP), 0]] : Fin 4 → Fin 5 → ℝ) k
@@ -362,7 +365,7 @@ theorem smNCNumVec_def (g_grav c : ℝ) : smNCNumVec g_grav c = fun k uM uP ↦
       ![0, 0, 0, -2 * c ^ 2 * scalarMean (smV uM) (smV uP), 0]] : Fin 4 → Fin 5 → ℝ) k := rfl
 
 /-- Total energy `U = (1 / 2) h (v² + w² + p² / c²) + (1 / 2) g h² + g h b` for Sainte-Marie. -/
-noncomputable def smEntropy (g_grav c : ℝ) (u : Fin 5 → ℝ) : ℝ :=
+@[expose] noncomputable def smEntropy (g_grav c : ℝ) (u : Fin 5 → ℝ) : ℝ :=
   (1 / 2) * u 0 * (smV u) ^ 2 + (1 / 2) * u 0 * (smW u) ^ 2 +
     (1 / (2 * c ^ 2)) * u 0 * (smP u) ^ 2 + (1 / 2) * g_grav * (u 0) ^ 2 + g_grav * u 0 * u 4
 theorem smEntropy_def (g_grav c : ℝ) : smEntropy g_grav c = fun u ↦
@@ -373,7 +376,7 @@ theorem smEntropy_def (g_grav c : ℝ) : smEntropy g_grav c = fun u ↦
       (smP u) ^ 2 + (1 / 2) * g_grav * (u 0) ^ 2 + g_grav * u 0 * u 4 := rfl
 
 /-- Entropy flux `F = U v + (1 / 2) g h² v + h p v` for the hyperbolized Sainte-Marie system. -/
-noncomputable def smEntropyFlux (g_grav c : ℝ) (u : Fin 5 → ℝ) : ℝ :=
+@[expose] noncomputable def smEntropyFlux (g_grav c : ℝ) (u : Fin 5 → ℝ) : ℝ :=
   smEntropy g_grav c u * smV u + (1 / 2) * g_grav * (u 0) ^ 2 * smV u + u 3 * smV u
 theorem smEntropyFlux_def (g_grav c : ℝ) : smEntropyFlux g_grav c = fun u ↦
     smEntropy g_grav c u * smV u + (1 / 2) * g_grav * (u 0) ^ 2 * smV u + u 3 * smV u := rfl
@@ -382,7 +385,7 @@ theorem smEntropyFlux_def (g_grav c : ℝ) : smEntropyFlux g_grav c = fun u ↦
       smEntropy g_grav c u * smV u + (1 / 2) * g_grav * (u 0) ^ 2 * smV u + u 3 * smV u := rfl
 
 /-- Entropy variables `ω = (-v² / 2 - w² / 2 - p² / (2 c²) + g h + g b, v, w, p / c², g h)`. -/
-noncomputable def smEntropyVar (g_grav c : ℝ) (u : Fin 5 → ℝ) : Fin 5 → ℝ :=
+@[expose] noncomputable def smEntropyVar (g_grav c : ℝ) (u : Fin 5 → ℝ) : Fin 5 → ℝ :=
   ![-(smV u) ^ 2 / 2 - (smW u) ^ 2 / 2 - (smP u) ^ 2 / (2 * c ^ 2) + g_grav * u 0 + g_grav * u 4,
     smV u, smW u, smP u / c ^ 2, g_grav * u 0]
 theorem smEntropyVar_def (g_grav c : ℝ) : smEntropyVar g_grav c = fun u ↦
@@ -409,13 +412,13 @@ theorem smEntropyVar_dotProduct_smSource (g_grav c : ℝ) (hc : c ≠ 0) (u : Fi
     Matrix.cons_val_zero, Matrix.cons_val_one, Matrix.cons_val]; field_simp [hc]; ring
 
 /-- Parameter vector `(α₁, α₂, α₃, α₂)` enforcing `α₄ = α₂` for the Sainte-Marie scheme. -/
-def smAlpha (α₁ α₂ α₃ : ℝ) : Fin 4 → ℝ := ![α₁, α₂, α₃, α₂]
+@[expose] def smAlpha (α₁ α₂ α₃ : ℝ) : Fin 4 → ℝ := ![α₁, α₂, α₃, α₂]
 theorem smAlpha_def (α₁ α₂ α₃) : smAlpha α₁ α₂ α₃ = ![α₁, α₂, α₃, α₂] := rfl
 @[simp, grind =] theorem smAlpha_apply (α₁ α₂ α₃ k) :
     smAlpha α₁ α₂ α₃ k = (![α₁, α₂, α₃, α₂] : Fin 4 → ℝ) k := rfl
 
 /-- Mass component `f^h = α₁ {{h}} {{v}} + (1 - α₁) {{h v}}` of the Sainte-Marie numerical flux. -/
-noncomputable def smNumFluxH (α₁ : ℝ) (uM uP : Fin 5 → ℝ) : ℝ :=
+@[expose] noncomputable def smNumFluxH (α₁ : ℝ) (uM uP : Fin 5 → ℝ) : ℝ :=
   α₁ * scalarMean (uM 0) (uP 0) * scalarMean (smV uM) (smV uP) +
     (1 - α₁) * scalarMean (uM 1) (uP 1)
 theorem smNumFluxH_def (α₁) : smNumFluxH α₁ = fun uM uP ↦ α₁ * scalarMean (uM 0) (uP 0) *
@@ -425,7 +428,7 @@ theorem smNumFluxH_def (α₁) : smNumFluxH α₁ = fun uM uP ↦ α₁ * scalar
     (1 - α₁) * scalarMean (uM 1) (uP 1) := rfl
 
 /-- Entropy-conservative conservative numerical flux for the augmented Sainte-Marie equations. -/
-noncomputable def smNumFlux (g_grav α₁ α₃ : ℝ) (uM uP : Fin 5 → ℝ) : Fin 5 → ℝ :=
+@[expose] noncomputable def smNumFlux (g_grav α₁ α₃ : ℝ) (uM uP : Fin 5 → ℝ) : Fin 5 → ℝ :=
   let fh := smNumFluxH α₁ uM uP
   ![fh, fh * scalarMean (smV uM) (smV uP) + (1 - α₁) * g_grav * (scalarMean (uM 0) (uP 0)) ^ 2 +
       (α₁ - 1 / 2) * g_grav * scalarMean ((uM 0) ^ 2) ((uP 0) ^ 2) + α₃ *
@@ -500,7 +503,7 @@ theorem th_ec_saintmarie (g_grav c α₁ α₂ α₃ : ℝ) (hc : c ≠ 0) :
   exact sm_isNCMultiConvexEntropyConservative g_grav c α₁ α₂ α₃ hc
 
 /-- Lake-at-rest steady state for hyperbolized Sainte-Marie at surface elevation `H₀`. -/
-def IsLakeAtRestSM (H₀ : ℝ) (u : Fin 5 → ℝ) : Prop :=
+@[expose] def IsLakeAtRestSM (H₀ : ℝ) (u : Fin 5 → ℝ) : Prop :=
   0 < u 0 ∧ u 1 = 0 ∧ u 2 = 0 ∧ u 3 = 0 ∧ u 0 + u 4 = H₀
 theorem isLakeAtRestSM_def (H₀ : ℝ) (u : Fin 5 → ℝ) :
     IsLakeAtRestSM H₀ u = (0 < u 0 ∧ u 1 = 0 ∧ u 2 = 0 ∧ u 3 = 0 ∧ u 0 + u 4 = H₀) := rfl
@@ -575,17 +578,17 @@ private lemma sum_univ_nine (f : Fin 9 → ℝ) :
     Finset.sum_singleton, Fin.reduceEq, or_self, not_false_eq_true]; ring
 
 /-- Velocity vector `v = (ρ v₁ / ρ, ρ v₂ / ρ, ρ v₃ / ρ)` of a 9-component GLM-MHD state. -/
-noncomputable def mhdVel (u : Fin 9 → ℝ) : Fin 3 → ℝ := ![u 1 / u 0, u 2 / u 0, u 3 / u 0]
+@[expose] noncomputable def mhdVel (u : Fin 9 → ℝ) : Fin 3 → ℝ := ![u 1 / u 0, u 2 / u 0, u 3 / u 0]
 theorem mhdVel_def : mhdVel = fun u ↦ ![u 1 / u 0, u 2 / u 0, u 3 / u 0] := rfl
 @[simp, grind =] theorem mhdVel_apply (u) : mhdVel u = ![u 1 / u 0, u 2 / u 0, u 3 / u 0] := rfl
 
 /-- Magnetic field vector `B = (B₁, B₂, B₃)` extracted from a GLM-MHD state. -/
-def mhdB (u : Fin 9 → ℝ) : Fin 3 → ℝ := ![u 5, u 6, u 7]
+@[expose] def mhdB (u : Fin 9 → ℝ) : Fin 3 → ℝ := ![u 5, u 6, u 7]
 theorem mhdB_def : mhdB = fun u ↦ ![u 5, u 6, u 7] := rfl
 @[simp, grind =] theorem mhdB_apply (u) : mhdB u = ![u 5, u 6, u 7] := rfl
 
 /-- Thermal pressure `p = (γ - 1) (ρ E - (1 / 2) ρ ‖v‖² - (1 / 2) ‖B‖² - (1 / 2) Ψ²)`. -/
-noncomputable def mhdPressure (γ : ℝ) (u : Fin 9 → ℝ) : ℝ :=
+@[expose] noncomputable def mhdPressure (γ : ℝ) (u : Fin 9 → ℝ) : ℝ :=
   (γ - 1) * (u 4 - (1 / 2) * u 0 * (mhdVel u ⬝ᵥ mhdVel u) -
     (1 / 2) * (mhdB u ⬝ᵥ mhdB u) - (1 / 2) * (u 8) ^ 2)
 theorem mhdPressure_def (γ : ℝ) : mhdPressure γ = fun u ↦ (γ - 1) *
@@ -596,24 +599,25 @@ theorem mhdPressure_def (γ : ℝ) : mhdPressure γ = fun u ↦ (γ - 1) *
       (1 / 2) * (u 8) ^ 2) := rfl
 
 /-- Admissible physical state set `{u : Fin 9 → ℝ | 0 < ρ ∧ 0 < p}` for ideal GLM-MHD. -/
-def mhdDomain (γ : ℝ) : Set (Fin 9 → ℝ) := {u | 0 < u 0 ∧ 0 < mhdPressure γ u}
+@[expose] def mhdDomain (γ : ℝ) : Set (Fin 9 → ℝ) := {u | 0 < u 0 ∧ 0 < mhdPressure γ u}
 theorem mhdDomain_def (γ) : mhdDomain γ = {u : Fin 9 → ℝ | 0 < u 0 ∧ 0 < mhdPressure γ u} := rfl
 @[simp, grind =] theorem mem_mhdDomain {γ : ℝ} {u : Fin 9 → ℝ} :
     u ∈ mhdDomain γ ↔ 0 < u 0 ∧ 0 < mhdPressure γ u := Iff.rfl
 
 /-- Inverse temperature `β = ρ / (2 p)` for ideal GLM-MHD. -/
-noncomputable def mhdBeta (γ : ℝ) (u : Fin 9 → ℝ) : ℝ := u 0 / (2 * mhdPressure γ u)
+@[expose] noncomputable def mhdBeta (γ : ℝ) (u : Fin 9 → ℝ) : ℝ := u 0 / (2 * mhdPressure γ u)
 theorem mhdBeta_def (γ : ℝ) : mhdBeta γ = fun u ↦ u 0 / (2 * mhdPressure γ u) := rfl
 @[simp, grind =] theorem mhdBeta_apply (γ u) : mhdBeta γ u = u 0 / (2 * mhdPressure γ u) := rfl
 
 /-- Scalar Powell entropy contraction `φ = 2 β (v · B)` for ideal GLM-MHD. -/
+@[expose]
 noncomputable def mhdPhi (γ : ℝ) (u : Fin 9 → ℝ) : ℝ := 2 * mhdBeta γ u * (mhdVel u ⬝ᵥ mhdB u)
 theorem mhdPhi_def (γ) : mhdPhi γ = fun u ↦ 2 * mhdBeta γ u * (mhdVel u ⬝ᵥ mhdB u) := rfl
 @[simp, grind =] theorem mhdPhi_apply (γ u) :
     mhdPhi γ u = 2 * mhdBeta γ u * (mhdVel u ⬝ᵥ mhdB u) := rfl
 
 /-- Specific thermodynamic entropy `s = log(p / ρ^γ) = log p - γ log ρ`. -/
-noncomputable def mhdSpecificEntropy (γ : ℝ) (u : Fin 9 → ℝ) : ℝ :=
+@[expose] noncomputable def mhdSpecificEntropy (γ : ℝ) (u : Fin 9 → ℝ) : ℝ :=
   Real.log (mhdPressure γ u) - γ * Real.log (u 0)
 theorem mhdSpecificEntropy_def (γ) :
     mhdSpecificEntropy γ = fun u ↦ Real.log (mhdPressure γ u) - γ * Real.log (u 0) := rfl
@@ -621,21 +625,21 @@ theorem mhdSpecificEntropy_def (γ) :
     mhdSpecificEntropy γ u = Real.log (mhdPressure γ u) - γ * Real.log (u 0) := rfl
 
 /-- Mathematical entropy `U = -ρ s / (γ - 1)` for 3D ideal GLM-MHD. -/
-noncomputable def mhdEntropy (γ : ℝ) (u : Fin 9 → ℝ) : ℝ :=
+@[expose] noncomputable def mhdEntropy (γ : ℝ) (u : Fin 9 → ℝ) : ℝ :=
   -(u 0 * mhdSpecificEntropy γ u) / (γ - 1)
 theorem mhdEntropy_def (γ) : mhdEntropy γ = fun u ↦ -(u 0 * mhdSpecificEntropy γ u) / (γ - 1) := rfl
 @[simp, grind =] theorem mhdEntropy_apply (γ u) :
     mhdEntropy γ u = -(u 0 * mhdSpecificEntropy γ u) / (γ - 1) := rfl
 
 /-- Entropy flux `F_j = -(ρ s / (γ - 1)) v_j` in coordinate direction `j : Fin 3`. -/
-noncomputable def mhdEntropyFlux (γ : ℝ) (j : Fin 3) (u : Fin 9 → ℝ) : ℝ :=
+@[expose] noncomputable def mhdEntropyFlux (γ : ℝ) (j : Fin 3) (u : Fin 9 → ℝ) : ℝ :=
   mhdEntropy γ u * mhdVel u j
 theorem mhdEntropyFlux_def (γ j) : mhdEntropyFlux γ j = fun u ↦ mhdEntropy γ u * mhdVel u j := rfl
 @[simp, grind =] theorem mhdEntropyFlux_apply (γ j u) :
     mhdEntropyFlux γ j u = mhdEntropy γ u * mhdVel u j := rfl
 
 /-- Entropy variables `ω = ((γ - s) / (γ - 1) - β ‖v‖², 2 β v, -2 β, 2 β B, 2 β Ψ)`. -/
-noncomputable def mhdEntropyVar (γ : ℝ) (u : Fin 9 → ℝ) : Fin 9 → ℝ :=
+@[expose] noncomputable def mhdEntropyVar (γ : ℝ) (u : Fin 9 → ℝ) : Fin 9 → ℝ :=
   let β := mhdBeta γ u; let v := mhdVel u; let B := mhdB u
   ![(γ - mhdSpecificEntropy γ u) / (γ - 1) - β * (v ⬝ᵥ v), 2 * β * v 0, 2 * β * v 1, 2 * β * v 2,
     -2 * β, 2 * β * B 0, 2 * β * B 1, 2 * β * B 2, 2 * β * u 8]
@@ -649,7 +653,7 @@ theorem mhdEntropyVar_def (γ : ℝ) : mhdEntropyVar γ = fun u ↦
       -2 * β, 2 * β * B 0, 2 * β * B 1, 2 * β * B 2, 2 * β * u 8] := rfl
 
 /-- Conservative flux `f_j(u)` in coordinate direction `j : Fin 3` for 3D ideal GLM-MHD. -/
-noncomputable def mhdFlux (γ c_h : ℝ) (j : Fin 3) (u : Fin 9 → ℝ) : Fin 9 → ℝ :=
+@[expose] noncomputable def mhdFlux (γ c_h : ℝ) (j : Fin 3) (u : Fin 9 → ℝ) : Fin 9 → ℝ :=
   let v := mhdVel u; let B := mhdB u; let p := mhdPressure γ u; let b2 := B ⬝ᵥ B
   let pt := p + b2 / 2; let d : Fin 3 → ℝ := fun i ↦ if i = j then 1 else 0
   ![u 0 * v j, u 0 * v 0 * v j + pt * d 0 - B 0 * B j, u 0 * v 1 * v j + pt * d 1 - B 1 * B j,
@@ -675,7 +679,7 @@ theorem mhdFlux_def (γ c_h : ℝ) (j : Fin 3) : mhdFlux γ c_h j = fun u ↦
       v j * B 2 - B j * v 2 + c_h * u 8 * d 2, c_h * B j] := rfl
 
 /-- Powell nonconservative vector `(0, B, v · B, v, 0)` multiplying `∂_{x_j} B_j`. -/
-noncomputable def mhdPowellVec (u : Fin 9 → ℝ) : Fin 9 → ℝ :=
+@[expose] noncomputable def mhdPowellVec (u : Fin 9 → ℝ) : Fin 9 → ℝ :=
   ![0, mhdB u 0, mhdB u 1, mhdB u 2, mhdVel u ⬝ᵥ mhdB u, mhdVel u 0, mhdVel u 1, mhdVel u 2, 0]
 theorem mhdPowellVec_def : mhdPowellVec = fun u ↦ ![0, mhdB u 0, mhdB u 1, mhdB u 2,
     mhdVel u ⬝ᵥ mhdB u, mhdVel u 0, mhdVel u 1, mhdVel u 2, 0] := rfl
@@ -683,7 +687,7 @@ theorem mhdPowellVec_def : mhdPowellVec = fun u ↦ ![0, mhdB u 0, mhdB u 1, mhd
     mhdB u 1, mhdB u 2, mhdVel u ⬝ᵥ mhdB u, mhdVel u 0, mhdVel u 1, mhdVel u 2, 0] := rfl
 
 /-- GLM nonconservative vector `(0, 0, v_j Ψ, 0, v_j)` multiplying `∂_{x_j} Ψ`. -/
-noncomputable def mhdGLMVec (j : Fin 3) (u : Fin 9 → ℝ) : Fin 9 → ℝ :=
+@[expose] noncomputable def mhdGLMVec (j : Fin 3) (u : Fin 9 → ℝ) : Fin 9 → ℝ :=
   ![0, 0, 0, 0, mhdVel u j * u 8, 0, 0, 0, mhdVel u j]
 theorem mhdGLMVec_def (j) : mhdGLMVec j = fun u ↦ ![0, 0, 0, 0, mhdVel u j * u 8, 0, 0, 0,
     mhdVel u j] := rfl
@@ -691,7 +695,7 @@ theorem mhdGLMVec_def (j) : mhdGLMVec j = fun u ↦ ![0, 0, 0, 0, mhdVel u j * u
     0, 0, 0, mhdVel u j] := rfl
 
 /-- Two-column nonconservative matrix `[mhdPowellVec, mhdGLMVec j]` in direction `j : Fin 3`. -/
-noncomputable def mhdNCMat (j : Fin 3) (u : Fin 9 → ℝ) : Matrix (Fin 9) (Fin 2) ℝ :=
+@[expose] noncomputable def mhdNCMat (j : Fin 3) (u : Fin 9 → ℝ) : Matrix (Fin 9) (Fin 2) ℝ :=
   Matrix.of fun i k ↦ match k with | 0 => mhdPowellVec u i | 1 => mhdGLMVec j u i
 theorem mhdNCMat_def (j : Fin 3) : mhdNCMat j = fun u ↦
     Matrix.of fun i k ↦ match k with | 0 => mhdPowellVec u i | 1 => mhdGLMVec j u i := rfl
@@ -699,12 +703,12 @@ theorem mhdNCMat_def (j : Fin 3) : mhdNCMat j = fun u ↦
     Matrix.of fun i k ↦ match k with | 0 => mhdPowellVec u i | 1 => mhdGLMVec j u i := rfl
 
 /-- Two-component nonconservative differential variable `(B_j, Ψ)` in direction `j : Fin 3`. -/
-def mhdNCVar (j : Fin 3) (u : Fin 9 → ℝ) : Fin 2 → ℝ := ![mhdB u j, u 8]
+@[expose] def mhdNCVar (j : Fin 3) (u : Fin 9 → ℝ) : Fin 2 → ℝ := ![mhdB u j, u 8]
 theorem mhdNCVar_def (j : Fin 3) : mhdNCVar j = fun u ↦ ![mhdB u j, u 8] := rfl
 @[simp, grind =] theorem mhdNCVar_apply (j u) : mhdNCVar j u = ![mhdB u j, u 8] := rfl
 
 /-- Closed-form entropy potential `ψ_j = ρ v_j + β v_j ‖B‖² + 2 β c_h B_j Ψ - φ B_j`. -/
-noncomputable def mhdFluxPotential (γ c_h : ℝ) (j : Fin 3) (u : Fin 9 → ℝ) : ℝ :=
+@[expose] noncomputable def mhdFluxPotential (γ c_h : ℝ) (j : Fin 3) (u : Fin 9 → ℝ) : ℝ :=
   u 0 * mhdVel u j + mhdBeta γ u * mhdVel u j * (mhdB u ⬝ᵥ mhdB u) +
     2 * mhdBeta γ u * c_h * mhdB u j * u 8 - mhdPhi γ u * mhdB u j
 theorem mhdFluxPotential_def (γ c_h : ℝ) (j : Fin 3) : mhdFluxPotential γ c_h j = fun u ↦

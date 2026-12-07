@@ -24,33 +24,42 @@ import Mathlib.Data.Finset.Max
 Formalizes the permutation search spaces, multiset arrangement cardinality bound, fitness
 landscapes, global optimum sets, move operators (swap, insertion, inversion, scramble),
 transposition distance, and pre-flight diagnostic correlations (`oneMoveAutocorr` and
-`fitnessDistanceCorr`) from Sections 1–3 of Mambwe (2026).
+`fitnessDistanceCorr`) from Sections 1–3 and 5 of Mambwe (2026).
 
 ## Main declarations
 
 * `Papers.arxiv_2608_08344.multisetArrangementCount`: exact multinomial count of fixed-multiset
-  arrangements (`eq:multiset-space`), with `multisetArrangementCount_le_pow` proving `≤ k ^ n`.
+  arrangements (`Eq. (2)`), with `multisetArrangementCount_le_pow` proving `≤ k ^ n`.
 * `Papers.arxiv_2608_08344.optimaSet`: global maximizers `argmax_{π ∈ S_n} F(π)`
-  (`eq:objective`), with nonemptiness `optimaSet_nonempty`.
+  (`Eq. (1)`), with nonemptiness `optimaSet_nonempty`.
 * `Papers.arxiv_2608_08344.swapMove`, `insertMove`, `invertMove`, `scrambleMove`: permutation
-  neighbourhood move operators on `Equiv.Perm (Fin n)` (`sec:terminology`, `sec:landscapes`).
-* `Papers.arxiv_2608_08344.transpositionDist` and `optimaDist`: minimum transposition distance
-  on `Equiv.Perm (Fin n)` and distance to the global optimum set.
-* `Papers.arxiv_2608_08344.pearsonCorr`, `oneMoveAutocorr`, and `fitnessDistanceCorr`: sample
-  Pearson correlation bounded in `[-1, 1]` (`abs_pearsonCorr_le_one`), one-move fitness
-  autocorrelation `ρ₁` (`eq:rho1`), and fitness-distance correlation `FDC` (`eq:fdc`).
+  neighbourhood move operators on `Equiv.Perm (Fin n)` (Section 2, Section 5).
+* `Papers.arxiv_2608_08344.transpositionDist`, `setDist`, `optimaDist`, and `proxyOptimaDist`:
+  minimum transposition distance on `Equiv.Perm (Fin n)` and distance to `optimaSet` or to a
+  frozen probe's best sample.
+* `Papers.arxiv_2608_08344.pearsonCorr`, `oneMoveAutocorr`, `fitnessDistanceCorr`, and
+  `proxyFitnessDistanceCorr`: sample Pearson correlation bounded in `[-1, 1]`
+  (`abs_pearsonCorr_le_one`), one-move fitness autocorrelation `ρ₁` over indexed samples
+  (`Eq. (3)`), and both exact and frozen-probe proxy fitness-distance correlation `FDC` (`Eq. (4)`).
 
 ## Source correspondence
 
-* `sections/01_introduction.tex` (`eq:objective`,
-  `eq:multiset-space`)
-* `sections/01_terminology.tex` (`sec:terminology`)
-* `sections/02_protocol.tex` (`eq:rho1`, `eq:fdc`)
-* `sections/03_landscapes.tex` (`sec:landscapes`)
+* `sections/01_introduction.tex` (Section 1, `Eq. (1)`, `Eq. (2)`)
+* `sections/01_terminology.tex` (Section 2)
+* `sections/02_protocol.tex` (Section 3, `Eq. (3)`, `Eq. (4)`)
+* `sections/03_landscapes.tex` (Section 5)
 
 ## Formalization Notes
 
-None.
+* Move operators (`swapMove`, `insertMove`, `invertMove`, `scrambleMove`) act by left
+  multiplication on permutations representing component-to-position assignments, so `insertPerm i j`
+  maps position `i` to position `j` (`insertPerm_apply_eq`, `insertMove_apply_eq`).
+* `oneMoveAutocorr` takes an arbitrary finite index set `S : Finset ι` and map
+  `pairs : ι → Equiv.Perm (Fin n) × Equiv.Perm (Fin n)`, preserving multiplicity under sampling
+  with replacement (e.g. `ι = Fin k`, `S = Finset.univ`).
+* Both exact `fitnessDistanceCorr` (with respect to `optimaFinset F`) and the frozen-probe proxy
+  `proxyFitnessDistanceCorr` (with respect to `frozenProbeOptima F probe hprobe`) from `Eq. (4)`
+  are formalized.
 -/
 
 public section
@@ -205,31 +214,39 @@ theorem swapMove_involutive {n : ℕ} (i j : Fin n) (π : Equiv.Perm (Fin n)) :
   simp [swapMove, ← mul_assoc]
 
 private def insertFun {n : ℕ} (i j x : Fin n) : Fin n :=
-  if x = j then i
+  if x = i then j
   else if hij : i ≤ j then
-    if hix : i ≤ x ∧ x < j then ⟨x.val + 1, by have := j.isLt; simp only [Fin.lt_def] at hix; omega⟩
+    if hix : i < x ∧ x ≤ j then ⟨x.val - 1, by have := x.isLt; omega⟩
     else x
   else
-    if hxi : j < x ∧ x ≤ i then ⟨x.val - 1, by have := x.isLt; omega⟩ else x
+    if hxi : j ≤ x ∧ x < i then ⟨x.val + 1, by have := i.isLt; simp only [Fin.lt_def] at hxi; omega⟩
+    else x
 
 private theorem insertFun_left_inv {n : ℕ} (i j x : Fin n) :
     insertFun j i (insertFun i j x) = x := by
-  by_cases hxj : x = j
-  · subst hxj
+  by_cases hxi : x = i
+  · subst hxi
     simp [insertFun]
   · apply Fin.ext
-    simp only [insertFun, hxj, ↓reduceIte]
+    simp only [insertFun, hxi, ↓reduceIte]
     split_ifs <;> simp only [Fin.ext_iff, Fin.le_def, Fin.lt_def] at * <;> omega
 
 /-- Cyclic shift permutation moving position `i` to position `j` and shifting intermediate
-positions by one slot. -/
+positions by one slot toward `i`. -/
 def insertPerm {n : ℕ} (i j : Fin n) : Equiv.Perm (Fin n) where
   toFun := insertFun i j
   invFun := insertFun j i
   left_inv := insertFun_left_inv i j
   right_inv := insertFun_left_inv j i
 
-/-- Insertion move removing the element at position `i` and inserting it at position `j`. -/
+/-- `insertPerm i j` maps position `i` to position `j`. -/
+@[simp]
+theorem insertPerm_apply_eq {n : ℕ} (i j : Fin n) :
+    insertPerm i j i = j := by
+  simp [insertPerm, insertFun]
+
+/-- Insertion move moving the component at position `i` to position `j` and shifting intermediate
+positions by one slot toward `i` (under left multiplication on component-to-position maps). -/
 def insertMove {n : ℕ} (i j : Fin n) (π : Equiv.Perm (Fin n)) : Equiv.Perm (Fin n) :=
   insertPerm i j * π
 
@@ -242,6 +259,12 @@ theorem insertMove_self {n : ℕ} (i : Fin n) (π : Equiv.Perm (Fin n)) :
     simp only [insertPerm, insertFun, Equiv.coe_fn_mk, Equiv.Perm.coe_one, id_eq]
     split_ifs <;> simp only [Fin.ext_iff, Fin.le_def, Fin.lt_def] at * <;> omega
   simp [insertMove, hid]
+
+/-- `insertMove i j` moves a component at position `i` to position `j`. -/
+theorem insertMove_apply_eq {n : ℕ} (i j : Fin n) (π : Equiv.Perm (Fin n)) (c : Fin n)
+    (hc : π c = i) :
+    insertMove i j π c = j := by
+  simp [insertMove, hc]
 
 /-- Undoing an insertion from `i` to `j` via insertion from `j` to `i` restores `π`. -/
 @[simp]
@@ -439,10 +462,88 @@ theorem transpositionDist_swap_mul {n : ℕ} {a b : Fin n} (hab : a ≠ b) (π :
     exact hab (by simpa using (congrArg (fun f => f a) hswap1).symm)
   omega
 
+/-- Minimum transposition distance `d(π, Ω)` from `π` to a nonempty finite target set `Ω`. -/
+noncomputable def setDist {n : ℕ} (Ω : Finset (Equiv.Perm (Fin n))) (hΩ : Ω.Nonempty)
+    (π : Equiv.Perm (Fin n)) : ℕ :=
+  Ω.inf' hΩ (fun ω => transpositionDist π ω)
+
+/-- Definitional unfolding lemma for `setDist`. -/
+theorem setDist_def {n : ℕ} (Ω : Finset (Equiv.Perm (Fin n))) (hΩ : Ω.Nonempty)
+    (π : Equiv.Perm (Fin n)) :
+    setDist Ω hΩ π = Ω.inf' hΩ (fun ω => transpositionDist π ω) := by
+  rw [setDist]
+
 /-- Minimum transposition distance `d(π, Ω)` from `π` to the global optimum set
 `Ω = optimaSet F`. -/
 noncomputable def optimaDist {n : ℕ} (F : Equiv.Perm (Fin n) → ℝ) (π : Equiv.Perm (Fin n)) : ℕ :=
-  (optimaFinset F).inf' (optimaFinset_nonempty F) (fun ω => transpositionDist π ω)
+  setDist (optimaFinset F) (optimaFinset_nonempty F) π
+
+/-- Definitional unfolding lemma for `optimaDist`. -/
+theorem optimaDist_def {n : ℕ} (F : Equiv.Perm (Fin n) → ℝ) (π : Equiv.Perm (Fin n)) :
+    optimaDist F π = setDist (optimaFinset F) (optimaFinset_nonempty F) π := by
+  rw [optimaDist]
+
+/-- Best-scoring subset of a nonempty frozen probe sample (`Eq. (4)`). -/
+noncomputable def frozenProbeOptima {n : ℕ} (F : Equiv.Perm (Fin n) → ℝ)
+    (probe : Finset (Equiv.Perm (Fin n))) (hprobe : probe.Nonempty) :
+    Finset (Equiv.Perm (Fin n)) := by
+  classical
+  exact probe.filter (fun π => F π = probe.sup' hprobe F)
+
+/-- Definitional unfolding lemma for `frozenProbeOptima`. -/
+theorem frozenProbeOptima_def {n : ℕ} (F : Equiv.Perm (Fin n) → ℝ)
+    (probe : Finset (Equiv.Perm (Fin n))) (hprobe : probe.Nonempty) :
+    frozenProbeOptima F probe hprobe =
+      @Finset.filter (Equiv.Perm (Fin n)) (fun π => F π = probe.sup' hprobe F)
+        (Classical.decPred _) probe := by
+  classical
+  rfl
+
+/-- Membership in `frozenProbeOptima F probe hprobe`. -/
+@[simp]
+theorem mem_frozenProbeOptima_iff {n : ℕ} (F : Equiv.Perm (Fin n) → ℝ)
+    (probe : Finset (Equiv.Perm (Fin n))) (hprobe : probe.Nonempty)
+    (π : Equiv.Perm (Fin n)) :
+    π ∈ frozenProbeOptima F probe hprobe ↔ π ∈ probe ∧ F π = probe.sup' hprobe F := by
+  classical
+  simp [frozenProbeOptima]
+
+/-- The best frozen probe subset is nonempty whenever the probe is nonempty. -/
+theorem frozenProbeOptima_nonempty {n : ℕ} (F : Equiv.Perm (Fin n) → ℝ)
+    (probe : Finset (Equiv.Perm (Fin n))) (hprobe : probe.Nonempty) :
+    (frozenProbeOptima F probe hprobe).Nonempty := by
+  obtain ⟨π, hπ, hmax⟩ := Finset.exists_max_image probe F hprobe
+  refine ⟨π, (mem_frozenProbeOptima_iff F probe hprobe π).2 ⟨hπ, ?_⟩⟩
+  exact le_antisymm (Finset.le_sup' F hπ)
+    ((Finset.sup'_le_iff hprobe F).2 fun σ hσ => hmax σ hσ)
+
+/-- When the probe enumerates all of `Equiv.Perm (Fin n)`, `frozenProbeOptima` agrees with
+`optimaFinset F`. -/
+theorem frozenProbeOptima_univ_eq {n : ℕ} (F : Equiv.Perm (Fin n) → ℝ) :
+    frozenProbeOptima F Finset.univ Finset.univ_nonempty = optimaFinset F := by
+  ext π
+  rw [mem_frozenProbeOptima_iff, mem_optimaFinset_iff, mem_optimaSet_iff_eq_maxFitness]
+  simp [maxFitness]
+
+/-- Minimum transposition distance from `π` to the best frozen probe sample `frozenProbeOptima`. -/
+noncomputable def proxyOptimaDist {n : ℕ} (F : Equiv.Perm (Fin n) → ℝ)
+    (probe : Finset (Equiv.Perm (Fin n))) (hprobe : probe.Nonempty)
+    (π : Equiv.Perm (Fin n)) : ℕ :=
+  setDist (frozenProbeOptima F probe hprobe) (frozenProbeOptima_nonempty F probe hprobe) π
+
+/-- Definitional unfolding lemma for `proxyOptimaDist`. -/
+theorem proxyOptimaDist_def {n : ℕ} (F : Equiv.Perm (Fin n) → ℝ)
+    (probe : Finset (Equiv.Perm (Fin n))) (hprobe : probe.Nonempty)
+    (π : Equiv.Perm (Fin n)) :
+    proxyOptimaDist F probe hprobe π =
+      setDist (frozenProbeOptima F probe hprobe)
+        (frozenProbeOptima_nonempty F probe hprobe) π := by
+  rw [proxyOptimaDist]
+
+/-- On the exhaustive probe `Finset.univ`, `proxyOptimaDist` coincides with `optimaDist`. -/
+theorem proxyOptimaDist_univ_eq {n : ℕ} (F : Equiv.Perm (Fin n) → ℝ) (π : Equiv.Perm (Fin n)) :
+    proxyOptimaDist F Finset.univ Finset.univ_nonempty π = optimaDist F π := by
+  simp only [proxyOptimaDist, optimaDist, setDist, frozenProbeOptima_univ_eq]
 
 /-- Sample arithmetic mean over a finite set `S`. -/
 noncomputable def sampleMean {ι : Type*} (S : Finset ι) (X : ι → ℝ) : ℝ :=
@@ -495,21 +596,76 @@ theorem abs_pearsonCorr_le_one {ι : Type*} (S : Finset ι) (X Y : ι → ℝ)
   rw [pearsonCorr, abs_div, abs_of_pos hsqrt_pos]
   exact (div_le_one hsqrt_pos).2 habs_le
 
-/-- One-move fitness autocorrelation `ρ₁(o) = corr(F(π), F(o(π)))` over a finite set of sampled
-parent-child pairs (`eq:rho1`). -/
-noncomputable def oneMoveAutocorr {n : ℕ} (F : Equiv.Perm (Fin n) → ℝ)
-    (pairs : Finset (Equiv.Perm (Fin n) × Equiv.Perm (Fin n))) : ℝ :=
-  pearsonCorr pairs (fun p => F p.1) (fun p => F p.2)
+/-- One-move fitness autocorrelation `ρ₁(o) = corr(F(π), F(o(π)))` over an indexed sample
+`pairs : ι → Equiv.Perm (Fin n) × Equiv.Perm (Fin n)` on `S : Finset ι`, preserving sample
+multiplicity under sampling with replacement (`Eq. (3)`). -/
+noncomputable def oneMoveAutocorr {n : ℕ} {ι : Type*} (F : Equiv.Perm (Fin n) → ℝ)
+    (S : Finset ι) (pairs : ι → Equiv.Perm (Fin n) × Equiv.Perm (Fin n)) : ℝ :=
+  pearsonCorr S (fun i => F (pairs i).1) (fun i => F (pairs i).2)
 
 /-- Definitional unfolding lemma for `oneMoveAutocorr`. -/
-theorem oneMoveAutocorr_def {n : ℕ} (F : Equiv.Perm (Fin n) → ℝ)
-    (pairs : Finset (Equiv.Perm (Fin n) × Equiv.Perm (Fin n))) :
-    oneMoveAutocorr F pairs = pearsonCorr pairs (fun p => F p.1) (fun p => F p.2) := by
+theorem oneMoveAutocorr_def {n : ℕ} {ι : Type*} (F : Equiv.Perm (Fin n) → ℝ)
+    (S : Finset ι) (pairs : ι → Equiv.Perm (Fin n) × Equiv.Perm (Fin n)) :
+    oneMoveAutocorr F S pairs =
+      pearsonCorr S (fun i => F (pairs i).1) (fun i => F (pairs i).2) := by
   rw [oneMoveAutocorr]
 
-/-- Fitness-distance correlation `FDC = corr(F(π), d(π, Ω))` over a finite probe set (`eq:fdc`). -/
+/-- One-move autocorrelation lies in `[-1, 1]` whenever parent and child fitnesses have positive
+sample variance. -/
+theorem abs_oneMoveAutocorr_le_one {n : ℕ} {ι : Type*} (F : Equiv.Perm (Fin n) → ℝ)
+    (S : Finset ι) (pairs : ι → Equiv.Perm (Fin n) × Equiv.Perm (Fin n))
+    (h1 : 0 < sampleSS S (fun i => F (pairs i).1))
+    (h2 : 0 < sampleSS S (fun i => F (pairs i).2)) :
+    |oneMoveAutocorr F S pairs| ≤ 1 :=
+  abs_pearsonCorr_le_one S (fun i => F (pairs i).1) (fun i => F (pairs i).2) h1 h2
+
+/-- Exact fitness-distance correlation `FDC = corr(F(π), d(π, Ω))` with respect to `optimaSet F`
+over a distinct probe set `probe` (`Eq. (4)`). -/
 noncomputable def fitnessDistanceCorr {n : ℕ} (F : Equiv.Perm (Fin n) → ℝ)
     (probe : Finset (Equiv.Perm (Fin n))) : ℝ :=
   pearsonCorr probe F (fun π => (optimaDist F π : ℝ))
+
+/-- Definitional unfolding lemma for `fitnessDistanceCorr`. -/
+theorem fitnessDistanceCorr_def {n : ℕ} (F : Equiv.Perm (Fin n) → ℝ)
+    (probe : Finset (Equiv.Perm (Fin n))) :
+    fitnessDistanceCorr F probe = pearsonCorr probe F (fun π => (optimaDist F π : ℝ)) := by
+  rw [fitnessDistanceCorr]
+
+/-- Exact `FDC` lies in `[-1, 1]` whenever fitness and distance have positive variance on
+`probe`. -/
+theorem abs_fitnessDistanceCorr_le_one {n : ℕ} (F : Equiv.Perm (Fin n) → ℝ)
+    (probe : Finset (Equiv.Perm (Fin n)))
+    (hF : 0 < sampleSS probe F) (hd : 0 < sampleSS probe (fun π => (optimaDist F π : ℝ))) :
+    |fitnessDistanceCorr F probe| ≤ 1 :=
+  abs_pearsonCorr_le_one probe F (fun π => (optimaDist F π : ℝ)) hF hd
+
+/-- Proxy fitness-distance correlation `FDC` using the best frozen probe sample
+`frozenProbeOptima F probe hprobe` in place of `optimaSet F` (`Eq. (4)`). -/
+noncomputable def proxyFitnessDistanceCorr {n : ℕ} (F : Equiv.Perm (Fin n) → ℝ)
+    (probe : Finset (Equiv.Perm (Fin n))) (hprobe : probe.Nonempty) : ℝ :=
+  pearsonCorr probe F (fun π => (proxyOptimaDist F probe hprobe π : ℝ))
+
+/-- Definitional unfolding lemma for `proxyFitnessDistanceCorr`. -/
+theorem proxyFitnessDistanceCorr_def {n : ℕ} (F : Equiv.Perm (Fin n) → ℝ)
+    (probe : Finset (Equiv.Perm (Fin n))) (hprobe : probe.Nonempty) :
+    proxyFitnessDistanceCorr F probe hprobe =
+      pearsonCorr probe F (fun π => (proxyOptimaDist F probe hprobe π : ℝ)) := by
+  rw [proxyFitnessDistanceCorr]
+
+/-- Proxy `FDC` lies in `[-1, 1]` whenever fitness and proxy distance have positive variance on
+`probe`. -/
+theorem abs_proxyFitnessDistanceCorr_le_one {n : ℕ} (F : Equiv.Perm (Fin n) → ℝ)
+    (probe : Finset (Equiv.Perm (Fin n))) (hprobe : probe.Nonempty)
+    (hF : 0 < sampleSS probe F)
+    (hd : 0 < sampleSS probe (fun π => (proxyOptimaDist F probe hprobe π : ℝ))) :
+    |proxyFitnessDistanceCorr F probe hprobe| ≤ 1 :=
+  abs_pearsonCorr_le_one probe F (fun π => (proxyOptimaDist F probe hprobe π : ℝ)) hF hd
+
+/-- On the exhaustive probe `Finset.univ`, `proxyFitnessDistanceCorr` equals exact
+`fitnessDistanceCorr`. -/
+theorem proxyFitnessDistanceCorr_univ_eq {n : ℕ} (F : Equiv.Perm (Fin n) → ℝ) :
+    proxyFitnessDistanceCorr F Finset.univ Finset.univ_nonempty =
+      fitnessDistanceCorr F Finset.univ := by
+  simp only [proxyFitnessDistanceCorr, fitnessDistanceCorr, proxyOptimaDist_univ_eq]
 
 end Papers.arxiv_2608_08344

@@ -1,5 +1,7 @@
 # Irrationality Exponent Upper Bound for $\arctan(1/2)$
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of Yufei Bai, *The irrationality measure of $\arctan\frac{1}{2}$ is at most $8.585166$* (`arXiv:2608.19782v1`), proved entirely under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`).
 
 ## Formalization Notes
@@ -28,7 +30,7 @@ All citations below refer to the compiled text of `main.tex` (`arXiv:2608.19782v
   - Lines 15, 390, and 391 display $\lim_{n \to \infty} \frac{\log b'_n}{n} = 17.664067\dots$ and conclude that the irrationality measure of $\arctan(1/2)$ is at most $1 + \frac{17.664067\dots}{2.328764\dots} = 8.585166\dots$.
 - **Note**:
   - Evaluating $g(y_3)$ at $y_3 = 740.5282031116\dots$ yields $N_3 = 2621724.542431\dots < 2621725$, with $\log N_3 = 14.77934288\dots$.
-  - Combining $\log N_3$ with $-3\log 2 + \log 5 + 4 - \left(\frac{\pi}{2\sqrt{3}} - \log\frac{3\sqrt{3}}{4}\right)$ gives growth exponent $L_1 = 17.66406364\dots$ and decay exponent $L_2 = 2.32876418\dots$, so the exact saddle-point bound evaluates to
+  - Combining $\log N_3$ with $-3\log 2 + \log 5 + 4 - \left(\frac{\pi}{2\sqrt{3}} - \log\frac{3\sqrt{3}}{4}\right)$ gives growth exponent $L_1 = 17.66406364\dots \in (17.6640636, 17.6640637)$ (rather than the displayed $17.664067\dots$) and decay exponent $L_2 = 2.32876418\dots \in (2.3287641, 2.3287642)$, so the exact saddle-point bound evaluates to
     $$1 + \frac{L_1}{L_2} = 8.5851663125\dots \in (8.5851662, 8.5851667).$$
     The preprint displays $8.585166$ by truncating at $6$ decimal places rather than rounding up, so $8.585166 < 1 + L_1 / L_2$.
 - **Compiling Lean verification and amended bounds (`Papers.arxiv_2608_19782.SaddlePoints` and `Papers.arxiv_2608_19782.IrrationalityMeasure`)**:
@@ -41,6 +43,11 @@ All citations below refer to the compiled text of `main.tex` (`arXiv:2608.19782v
 
 - In the hypergeometric rewrite of $Z(n, m, j)$, the preprint writes $(4n - 2n_1 - 2n_2 - j)!$ in the numerator of the factorial ratio multiplying $(1 + t)^{3n}(1 - t)^{3n - j}$. For admissible indices $(n_1, n_2)$ with $2(n_1 + n_2) + j > 4n$ (for example $n = 12, p = 19, n_1 = 1, n_2 = 24, j = 0$, where $4n - 2(n_1 + n_2) - j = -2$), this integer argument is negative. In `Papers.arxiv_2608_19782.CyclotomicDivisibility.dvd_binomProdTHat_of_mem_primeSet`, this step is formalized directly via the generating series $(1 - X)^{4n - 2(n_1 + n_2) - j}$ in $\mathbb{Z}\llbracket X \rrbracket$ (`PowerSeries.binomialSeries`), which holds uniformly for all integer exponents.
 
+### 4. Domain Guard $n \ge 1$ and Absolute Value in $\log |b'_n|$ (`main.tex`, lines 41, 286, 390)
+
+- **Polynomial degree and Lemma 4 index range ($1 \le n$)**: At $n = 0$, the quotient polynomial is $P_0(x) = 0$ (`quotPoly_zero`), whose mathematical degree is $-\infty$ rather than $4n - 2 = -2$, and the index range $0 \le k \le 4n - 2$ is empty (whereas `4 * 0 - 2 = 0` under truncated natural-number subtraction). Accordingly, `Papers.arxiv_2608_19782.natDegree_quotPoly` (`PartialFractions.lean`) and `Papers.arxiv_2608_19782.exists_gaussianInt_two_zpow_mul_shiftedCoeffB` (`TaylorShift.lean`) explicitly assume `1 ≤ n` (while `shiftedCoeffB_zero_left` gives $B_k(0) = 0$ for all $k$).
+- **Absolute value in $\lim_{n \to \infty} \frac{\log |b'_n|}{n}$**: Because $b'_n = 2^{-3n+1} 5^n 17^2 L_n (2 A_0(n))$ alternates sign (for example $b'_1 < 0$ since $A_0(1) = -293248 / 17$), `Papers.arxiv_2608_19782.tendsto_log_abs_scaledApproxCoeffB_div` (`IrrationalityMeasure.lean`) states the logarithmic asymptotic using `Real.log |(scaledApproxCoeffB n : ℝ)|`—matching the absolute-value convention already used in Proposition 2 (`main.tex`, line 368)—rather than relying on `Real.log` totalization on negative reals.
+
 ## Source & Attribution
 
 - **Title**: *The irrationality measure of $\arctan\frac{1}{2}$ is at most $8.585166$*
@@ -49,7 +56,7 @@ All citations below refer to the compiled text of `main.tex` (`arXiv:2608.19782v
 - **Source**: https://arxiv.org/abs/2608.19782 (`arXiv:2608.19782v1`); arXiv math.NT (2026)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
-- **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` is an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
+- **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` are an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
 
 ## Scope & Formalization Summary
 
@@ -60,7 +67,8 @@ All definitions, identities, lemmas, propositions, and the main irrationality-ex
 - **Saddle-Point Asymptotics & Irrationality Exponent**: Gauss digamma evaluation $\psi(2/3) - \psi(1/2) = \frac{\pi}{2\sqrt{3}} - \log\frac{3\sqrt{3}}{4}$ and prime-product asymptotic $\frac{1}{n}\log\Phi_n \to \psi(2/3) - \psi(1/2)$ (Lemma 3), steepest-descent contour asymptotics $|I'_n|^{1/n} \to N_2$ and $|b_n|^{1/n} \to N_3$ (Proposition 2), and the resulting upper bound on `TauCeti.irrationalityExponent (Real.arctan (1 / 2))`.
 - **Upfront Notes on Source Discrepancies (`## Formalization Notes`)**:
   1. In Lemma 3 (`main.tex`, lines 248 and 265), $A_0(n) \in \mathbb{Q}$ retains denominator factors dividing $34$ ($A_0(0) = 1/34$, $A_0(1) = -293248/17$); we formalize the sharp amended statements $17 \Phi_n^{-1} A_0(n) \in \mathbb{Z}$ ($n \ge 1$) and $2^{-3n+1} 5^n 17 \Phi_n^{-1} A_0(n) \in \mathbb{Z}$ ($n \ge 0$).
-  2. In Proposition 2 and the final bound (`main.tex`, lines 15, 368, 370, 390, and 391), evaluating the positive saddle extremum gives $N_3 = 2621724.542431\dots < 2621725$ (rather than $2621725.228\dots$), and the exact saddle-point exponent evaluates to $1 + L_1 / L_2 = 8.5851663125\dots \in (8.5851662, 8.5851667)$ rather than its $6$-decimal truncation $8.585166$. We prove both the exact symbolic bound `irrationalityMeasure_arctan_half_le_exact` ($\mu(\arctan(1/2)) \le 1 + L_1 / L_2$) and the sharp $6$-decimal bound `irrationalityMeasure_arctan_half_le` ($\mu(\arctan(1/2)) \le 8.585167$).
+  2. In Proposition 2 and the final bound (`main.tex`, lines 15, 368, 370, 390, and 391), evaluating the positive saddle extremum gives $N_3 = 2621724.542431\dots < 2621725$ (rather than $2621725.228\dots$), $L_1 = 17.66406364\dots$ (rather than $17.664067\dots$), and $1 + L_1 / L_2 = 8.5851663125\dots \in (8.5851662, 8.5851667)$ rather than its $6$-decimal truncation $8.585166$. We prove both the exact symbolic bound `irrationalityMeasure_arctan_half_le_exact` ($\mu(\arctan(1/2)) \le 1 + L_1 / L_2$) and the sharp $6$-decimal bound `irrationalityMeasure_arctan_half_le` ($\mu(\arctan(1/2)) \le 8.585167$).
+  3. Precision guards: $\deg P_n = 4n - 2$ (`natDegree_quotPoly`) and Lemma 4 (`exists_gaussianInt_two_zpow_mul_shiftedCoeffB`) explicitly include `1 ≤ n` (as $P_0 = 0$), and `tendsto_log_abs_scaledApproxCoeffB_div` uses $\log |b'_n|$ since $b'_n$ alternates sign.
 
 ## Source-to-Module Mapping
 
@@ -68,14 +76,14 @@ All definitions, identities, lemmas, propositions, and the main irrationality-ex
 |:--- |:--- |:--- |
 | Eq. (1), lines 23–30 ($I_n$ shift) | `PartialFractions.lean` | `origTestIntegral`, `testIntegral`, `origTestIntegral_eq_testIntegral` |
 | Eqs. (2)–(3), lines 32–41 ($R(x), P(x), A_j$) | `PartialFractions.lean` | `numPoly`, `denPoly`, `quotPoly`, `coeffA`, `integrandR_eq_partial_fractions` |
-| Lemma 1, lines 43–151 | `PartialFractions.lean` | `exists_int_coeffA_scaled`, `exists_int_seventeen_mul_zpow_coeffA` |
-| Eq. (4), lines 152–176 (Laurent & shifted $P$) | `PartialFractions.lean` | `quotPoly_map_rat_eq_shifted_sum`, `quotPoly_eval_eq_shifted_sum` |
+| Lemma 1, Eq. (4), lines 43–151 | `PartialFractions.lean` | `exists_int_coeffA_scaled`, `exists_int_seventeen_mul_zpow_coeffA` |
+| Eq. (20), lines 152–176 (Laurent & shifted $P$) | `PartialFractions.lean` | `quotPoly_map_rat_eq_shifted_sum`, `quotPoly_eval_eq_shifted_sum` |
 | Lemma 2 prime set $\mathcal{P}_n$, lines 178–182 | `PrimeFactorSet.lean` | `primeSet`, `mem_primeSet_iff`, `mem_primeSet_iff_nat` |
 | Lemma 2 ($p \mid A_j$), lines 178–235 | `CyclotomicDivisibility.lean` | `binomSumZ`, `binomProdTHat`, `coeffA_eq_sum_binomProdTHat`, `dvd_binomProdTHat_of_mem_primeSet`, `dvd_num_coeffA_of_mem_primeSet` |
-| Lemma 3 arithmetic part, lines 241–266 | `PrimeFactorSet.lean`, `CyclotomicDivisibility.lean` | `phiProd`, `lcmFourN`, `reducedLcm`, `exists_int_seventeen_mul_reducedLcm_coeffA_div`, `exists_int_seventeen_mul_inv_phiProd_coeffA_zero` |
+| Lemma 3 arithmetic part, Eq. (21), lines 241–266 | `PrimeFactorSet.lean`, `CyclotomicDivisibility.lean` | `phiProd`, `lcmFourN`, `reducedLcm`, `exists_int_seventeen_mul_reducedLcm_coeffA_div`, `exists_int_seventeen_mul_inv_phiProd_coeffA_zero` |
 | Lemma 3 asymptotic & digamma, lines 250–252, 267–278 | `PrimeFactorSet.lean` | `digamma_two_thirds_sub_one_half`, `tendsto_log_phiProd_div`, `tendsto_log_lcmFourN_div`, `tendsto_log_reducedLcm_div`, `phiAsympConst_bounds` |
-| Lemma 4, lines 280–316 | `TaylorShift.lean` | `shiftBase`, `shiftedCoeffB`, `two_pow_dvd_shiftedCoeffB`, `exists_gaussianInt_two_zpow_mul_shiftedCoeffB` |
-| Lemma 5, lines 319–339 | `TaylorShift.lean`, `LinearFormIntegrality.lean` | `exists_gaussianInt_lcmFourN_mul_quotPoly_integral`, `exists_int_seventeen_mul_reducedLcm_mul_quotPoly_integral`, `exists_int_two_zpow_mul_reducedLcm_mul_quotPoly_integral` |
+| Lemma 4, Eqs. (22)–(28), lines 280–316 | `TaylorShift.lean` | `shiftBase`, `shiftedCoeffB`, `two_pow_dvd_shiftedCoeffB`, `exists_gaussianInt_two_zpow_mul_shiftedCoeffB` |
+| Lemma 5, Eqs. (29)–(30), lines 319–339 | `TaylorShift.lean`, `LinearFormIntegrality.lean` | `exists_gaussianInt_lcmFourN_mul_quotPoly_integral`, `exists_int_seventeen_mul_reducedLcm_mul_quotPoly_integral`, `exists_int_two_zpow_mul_reducedLcm_mul_quotPoly_integral` |
 | Lemma 6, lines 343–350 | `IntegralAsymptotics.lean`, `LinearFormIntegrality.lean` | `mul_I_segmentIntegral_higher_poles`, `exists_int_scaled_reducedLcm_mul_higher_poles_integral` |
 | Proposition 1, lines 352–364 | `IntegralAsymptotics.lean`, `LinearFormIntegrality.lean` | `segmentIntegral_simple_poles`, `realTestIntegral_eq_ratPartA_add_arctanCoeffB`, `scaledApproxConstA`, `scaledApproxCoeffB`, `exists_int_linear_form_realTestIntegral` |
 | Proposition 2 (saddle points & $N_j$), lines 369–383 | `SaddlePoints.lean` | `saddleFunReal`, `saddleFunComplex`, `saddleRoot1`, `saddleRoot2`, `saddleRoot3`, `saddleExtremum1`, `saddleExtremum2`, `saddleExtremum3` |

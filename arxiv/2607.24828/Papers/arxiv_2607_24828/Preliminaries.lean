@@ -1,7 +1,7 @@
 module
 /- Source paper attribution (adapted work):
    Adapted from: O. O. Pokutnyi, R. R. Salimov, M. V. Stefanchuk,
-   "Extremal problem of area approximation", arXiv:2607.24828 (v1),
+   "Extremal problem of area approximation", arXiv:2607.24828 (v2),
    https://arxiv.org/abs/2607.24828. Copyright (c) 2026 the authors, licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/,
    https://creativecommons.org/licenses/by/4.0/legalcode), provided without
@@ -23,7 +23,7 @@ import TauCeti.Analysis.Calculus.SecondDerivative
 
 This module develops the multivariable differential calculus and planar piecewise-linear
 approximation foundations for O. O. Pokutnyi, R. R. Salimov, and M. V. Stefanchuk,
-*"Extremal problem of area approximation"* (`arXiv:2607.24828v1`):
+*"Extremal problem of area approximation"* (`arXiv:2607.24828v2`):
 
 1. **Coordinate partial derivatives, Hessian matrices, and global optimality on `ℝⁿ`**
    (`EuclideanSpace ℝ (Fin n)`):
@@ -84,12 +84,12 @@ approximation foundations for O. O. Pokutnyi, R. R. Salimov, and M. V. Stefanchu
 
 ## Source correspondence
 
-- **Proposition 1.1 (`\label{prop1}`, `arxivPSS.tex:113–120`)** of `arXiv:2607.24828v1`:
+- **Proposition 1.1 (`\label{prop1}`, `arxivPSS.tex:113–120`)** of `arXiv:2607.24828v2`:
   `EuclideanSpace.strictConvexOn_of_posDef_hessianMatrix`,
   `EuclideanSpace.lt_of_ne_of_gradient_eq_zero_of_posDef_hessianMatrix`, and
   `EuclideanSpace.isUniqueGlobalMinOn_of_gradient_eq_zero_of_posDef_hessianMatrix`.
 - **Standing partition, secant, polygonal line, and deviation-area definitions** across Sections
-  1–5 of `arXiv:2607.24828v1`: `PiecewiseLinear.extendPartition`,
+  1–5 of `arXiv:2607.24828v2`: `PiecewiseLinear.extendPartition`,
   `PiecewiseLinear.openPartitionDomain`, `PiecewiseLinear.secantLine`,
   `PiecewiseLinear.polygonalInterpolant`, `PiecewiseLinear.enclosedArea`,
   `PiecewiseLinear.secantArea`, `PiecewiseLinear.polygonalArea`, and

@@ -1,5 +1,7 @@
 # Complete Morphisms of Butson Hadamard Matrices (`arXiv:2610.28394v1`)
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of Ronan Egan and Pádraig Ó Catháin, *On complete morphisms of Butson Hadamard matrices* (`arXiv:2610.28394v1`).
 
 ## Summary

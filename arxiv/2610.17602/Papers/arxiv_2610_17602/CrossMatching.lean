@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: John Byrne, Colby Sherwood, Brian Wilmarth,
-   "Clean handshake sequences", arXiv:2610.17602 (v1), https://arxiv.org/abs/2610.17602.
+   "Clean handshake sequences", arXiv:2610.17602 (v2), https://arxiv.org/abs/2610.17602.
    Original paper copyright (c) 2026 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -24,7 +24,7 @@ import Mathlib.Data.Finset.Card
 This module formalizes cross-matching bipartitions (`G[X, Y]` is a matching plus isolated
 vertices), the model graph `matchedCliques p` (`K_p ∪ K_p` joined by a perfect matching), and the
 valid sufficiency directions of the glove-optimal characterization from Byrne, Sherwood, and
-Wilmarth (*Clean handshake sequences*, `arXiv:2610.17602v1`), under standard Lean axioms.
+Wilmarth (*Clean handshake sequences*, `arXiv:2610.17602v2`), under standard Lean axioms.
 
 ## Main declarations
 
@@ -42,7 +42,7 @@ Wilmarth (*Clean handshake sequences*, `arXiv:2610.17602v1`), under standard Lea
 
 ## Source correspondence
 
-- `revised.tex` (`arXiv:2610.17602v1`, Section 1.2 line 248, `\label{Glove optimal graphs}`
+- `revised.tex` (`arXiv:2610.17602v2`, Section 1.2 line 248, `\label{Glove optimal graphs}`
   lines 275–281, and Section 3.5 lines 524–535): `matchedCliques`, `IsCrossMatching`,
   `HasBalancedMatchingBipartition`, `HasApexBalancedMatchingBipartition`,
   `gloveNumber_eq_half_of_hasBalancedMatchingBipartition`,

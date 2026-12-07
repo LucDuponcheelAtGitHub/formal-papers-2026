@@ -2,7 +2,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Igor Sokolov, Laurent Condat, Peter
    Richtárik, "SILAGE: Memory-Efficient, Full-Gradient-Free Nonconvex Optimization for Nested
-   Finite Sums", arXiv:2606.15832 (v1), https://arxiv.org/abs/2606.15832v1. Original paper
+   Finite Sums", arXiv:2606.15832 (v2), https://arxiv.org/abs/2606.15832v2. Original paper
    copyright (c) 2026 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -17,7 +17,7 @@ public import Papers.arxiv_2606_15832.RegimeMgeN
 /-!
 # Additional Hierarchy Lemmas, Boundary Matches, and Joint Witness Applications
 
-Completes the remaining auxiliary connections in `arXiv:2606.15832v1` under standard Lean
+Completes the remaining auxiliary connections in `arXiv:2606.15832v2` under standard Lean
 axioms:
 * Global-vs-averaged smoothness bound `L^2 ≤ L_+^2` in Section 2 (`arXiv_SILAGE.tex:340`).
 * Boundary algebraic equivalence at `n = m` between the `m ≥ n` regime (`p = n / m = 1`) and
@@ -39,7 +39,7 @@ axioms:
 
 ## Source correspondence
 
-From `arXiv_SILAGE.tex` (`arXiv:2606.15832v1`):
+From `arXiv_SILAGE.tex` (`arXiv:2606.15832v2`):
 * Line 340 (`L^2 ≤ L_+^2`): `L_le_Lplus_of_avgGroupSmooth`.
 * Lines 474, 557 (boundary coincidence at `n = m`): `stepsizeNgtMMax_at_eq_eliminates_delta1`,
   `stepsizeMgeNMax_at_eq`.

@@ -2,7 +2,7 @@ module
 /- Source paper attribution (adapted work):
 Adapted (AI-generated Lean 4 formalization) from: Mohammed Alshahrani,
 "State-Dependent Metric Projection Neural Network for Variational Inequalities",
-arXiv:2607.14519, https://arxiv.org/abs/2607.14519.
+arXiv:2607.14519 (v1), https://arxiv.org/abs/2607.14519.
 Original paper copyright (c) 2026 Mohammed Alshahrani, licensed under CC BY 4.0
 (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see Section 5 of
 https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical statements
@@ -14,31 +14,41 @@ public import Papers.arxiv_2607_14519.LyapunovStability
 import Mathlib.Analysis.Calculus.Deriv.MeanValue
 import Mathlib.Analysis.InnerProductSpace.Calculus
 import Mathlib.Analysis.ODE.Gronwall
+import Mathlib.Analysis.SpecialFunctions.Trigonometric.Deriv
 import Mathlib.Topology.Sequences
 
 /-!
 # Sections 5 and 6: Asymptotic Stability and Exponential Convergence for SD-SPNN
 
-This module formalizes Sections 5 and 6 of
-Mohammed Alshahrani, *State-Dependent Metric Projection Neural Network for Variational
-Inequalities* (`arXiv:2607.14519`): monotonicity, convexity of
-`SOL(F, S)`, characterization of `dV/dt = 0`, asymptotic convergence
-to `SOL(F, S)`, strong monotonicity,
-local weighted contraction, and local exponential stability.
+This module formalizes Sections 5 and 6 of Mohammed Alshahrani,
+*State-Dependent Metric Projection Neural Network for Variational Inequalities*
+(`arXiv:2607.14519v1`): monotonicity, convexity of `SOL(F, S)`, characterization of
+`dV/dt = 0`, asymptotic convergence to `SOL(F, S)`, strong monotonicity, local weighted
+contraction, local exponential stability, and formal 2D counterexamples to the literal Euclidean
+claims in Theorem 11, Lemma 12, and Theorem 13.
 
 ## Source correspondence
 
-Anchored to `main.tex` (`arXiv:2607.14519`):
-- `\label{sec:stabII}`, `\label{ass:monotone}`: `IsMonotoneOperatorOn`,
+Anchored to `main.tex` (`arXiv:2607.14519v1`):
+- Section 5, Assumption 6 (`main.tex:844-861`): `IsMonotoneOperatorOn`,
   `convex_setOf_isVariationalInequalitySol`, `isClosed_setOf_isVariationalInequalitySol`.
-- `\label{lem:Vdot_zero}`: `inner_sdspnnStep_sub_eq_zero_iff`,
+- Lemma 10 (`main.tex:876-909`): `inner_sdspnnStep_sub_eq_zero_iff`,
   `deriv_euclidLyapunov_eq_zero_iff`,
   `deriv_euclidLyapunov_eq_zero_iff_isVariationalInequalitySol`.
-- `\label{thm:asymptotic}`: `tendsto_infDist_sol_of_isLocallyNonexpansiveOn`.
-- `\label{sec:stabIII}`, `\label{ass:strong_monotone}`: `IsStronglyMonotoneOperatorOn`,
+- Theorem 11 (`main.tex:916-949`): `tendsto_infDist_sol_of_isLocallyNonexpansiveOn`,
+  `tendsto_infDist_sol_of_const_one`, `counterexample_thm_asymptotic_not_attractive`,
+  `counterexample_thm_asymptotic_nonmonotone_norm`,
+  `counterexample_thm_asymptotic_no_sol_convergence`.
+- Section 6, Assumption 7 (`main.tex:960-980`): `IsStronglyMonotoneOperatorOn`,
   `unique_isVariationalInequalitySol_of_isStronglyMonotoneOperatorOn`.
-- `\label{lem:T_contraction}`: `exists_weighted_contraction_of_isStronglyMonotoneOperatorOn`.
-- `\label{thm:exponential}`: `exponential_stability_of_isStronglyMonotoneOperatorOn`.
+- Lemma 12 (`main.tex:995-1056`): `exists_weighted_contraction_of_isStronglyMonotoneOperatorOn`,
+  `counterexample_lem_T_contraction`.
+- Theorem 13 (`main.tex:1063-1098`): `exponential_stability_of_isStronglyMonotoneOperatorOn`,
+  `exponential_stability_const_one`, `counterexample_thm_exponential`.
+
+## Formalization Notes
+
+See `README.md#formalization-notes`.
 -/
 
 public section
@@ -54,7 +64,7 @@ section AsymptoticStability
 
 variable {n : ℕ}
 
-/-- Assumption 5.1: `F` is monotone on `S`, i.e.,
+/-- Assumption 6 (`main.tex:852-858`): `F` is monotone on `S`, i.e.,
 $\langle F(x) - F(y), x - y \rangle \ge 0$ for all $x, y \in S$. -/
 @[expose] def IsMonotoneOperatorOn (S : Set (EuclideanSpace ℝ (Fin n)))
     (F : EuclideanSpace ℝ (Fin n) → EuclideanSpace ℝ (Fin n)) : Prop :=
@@ -63,7 +73,6 @@ $\langle F(x) - F(y), x - y \rangle \ge 0$ for all $x, y \in S$. -/
 theorem isMonotoneOperatorOn_def (S : Set (EuclideanSpace ℝ (Fin n)))
     (F : EuclideanSpace ℝ (Fin n) → EuclideanSpace ℝ (Fin n)) :
     IsMonotoneOperatorOn S F = (∀ x ∈ S, ∀ y ∈ S, 0 ≤ ⟪F x - F y, x - y⟫_ℝ) := rfl
-@[simp, grind =]
 theorem isMonotoneOperatorOn_iff {S : Set (EuclideanSpace ℝ (Fin n))}
     {F : EuclideanSpace ℝ (Fin n) → EuclideanSpace ℝ (Fin n)} :
     IsMonotoneOperatorOn S F ↔ ∀ x ∈ S, ∀ y ∈ S, 0 ≤ ⟪F x - F y, x - y⟫_ℝ := Iff.rfl
@@ -119,7 +128,7 @@ theorem isClosed_setOf_isVariationalInequalitySol
   rw [← himg]
   exact hS_closed.isClosedEmbedding_subtypeVal.isClosed_iff_image_isClosed.mp hcl_sub
 
-/-- Lemma 5.2 (`\label{lem:Vdot_zero}`, geometric characterization): under local nonexpansiveness
+/-- Lemma 10 (`main.tex:876-909`, geometric characterization): under local nonexpansiveness
 of `T := sdspnnStep S α M F` around `xbar` on `U`, for `z ∈ U`,
 $\langle z - \bar{x}, T(z) - z \rangle = 0$ if and only if $T(z) = z$. -/
 theorem inner_sdspnnStep_sub_eq_zero_iff
@@ -142,7 +151,7 @@ theorem inner_sdspnnStep_sub_eq_zero_iff
   have hdiff_sq : ‖T z - z‖ ^ 2 ≤ 0 := by linarith
   exact sub_eq_zero.mp (norm_eq_zero.mp (by nlinarith [norm_nonneg (T z - z)]))
 
-/-- Lemma 5.2 (`\label{lem:Vdot_zero}`, trajectory derivative characterization): along any
+/-- Lemma 10 (`main.tex:876-909`, trajectory derivative characterization): along any
 forward trajectory `x` on `[0, ∞)` with `0 < lam` and `x t ∈ U` (`0 < t`),
 $\frac{d}{dt} V(x(t)) = 0$ if and only if $T(x(t)) = x(t)$. -/
 theorem deriv_euclidLyapunov_eq_zero_iff
@@ -161,7 +170,7 @@ theorem deriv_euclidLyapunov_eq_zero_iff
   rw [hd_at.deriv, mul_eq_zero, or_iff_right hlam.ne']
   exact inner_sdspnnStep_sub_eq_zero_iff hU hxtU
 
-/-- Lemma 5.2 (`\label{lem:Vdot_zero}`, VI equilibrium characterization): along any forward
+/-- Lemma 10 (`main.tex:876-909`, VI equilibrium characterization): along any forward
 trajectory `x` on `[0, ∞)` with `0 < lam`, `0 < α`, `(M (x t)).PosDef`, and `x t ∈ U` (`0 < t`),
 $\frac{d}{dt} V(x(t)) = 0$ if and only if $x(t)$ solves $\mathrm{VI}(F, S)$. -/
 theorem deriv_euclidLyapunov_eq_zero_iff_isVariationalInequalitySol
@@ -251,9 +260,9 @@ private lemma image_sub_le_mul_of_hasDerivWithinAt_le {f f' : ℝ → ℝ} {C a 
   have hle : h b ≤ h a := hant ⟨le_rfl, hab⟩ ⟨hab, le_rfl⟩ hab
   dsimp only [h] at hle; linarith
 
-/-- Theorem 5.3: under standing metric regularity, continuity of `F`,
-and local nonexpansiveness of `T` around `xbar`, `xbar` is asymptotically stable and every
-global forward trajectory starting sufficiently close to `xbar` converges to `SOL(F, S)` in
+/-- Theorem 11 (`main.tex:916-949`, repair via Assumption 3): under standing metric regularity,
+continuity of `F`, and local nonexpansiveness of `T` around `xbar`, `xbar` is Lyapunov stable and
+every global forward trajectory starting sufficiently close to `xbar` converges to `SOL(F, S)` in
 Euclidean distance. -/
 theorem tendsto_infDist_sol_of_isLocallyNonexpansiveOn
     {S : Set (EuclideanSpace ℝ (Fin n))}
@@ -416,7 +425,7 @@ section ExponentialStability
 
 variable {n : ℕ}
 
-/-- Assumption 6.1: `F` is strongly monotone on `S` with modulus
+/-- Assumption 7 (`main.tex:969-976`): `F` is strongly monotone on `S` with modulus
 $\mu > 0$, i.e., $\langle F(x) - F(y), x - y \rangle \ge \mu \|x - y\|^2$ for all
 $x, y \in S$. -/
 @[expose] def IsStronglyMonotoneOperatorOn (S : Set (EuclideanSpace ℝ (Fin n)))
@@ -427,7 +436,6 @@ theorem isStronglyMonotoneOperatorOn_def (S : Set (EuclideanSpace ℝ (Fin n)))
     (F : EuclideanSpace ℝ (Fin n) → EuclideanSpace ℝ (Fin n)) (μ : ℝ) :
     IsStronglyMonotoneOperatorOn S F μ =
       (0 < μ ∧ ∀ x ∈ S, ∀ y ∈ S, μ * ‖x - y‖ ^ 2 ≤ ⟪F x - F y, x - y⟫_ℝ) := rfl
-@[simp, grind =]
 theorem isStronglyMonotoneOperatorOn_iff {S : Set (EuclideanSpace ℝ (Fin n))}
     {F : EuclideanSpace ℝ (Fin n) → EuclideanSpace ℝ (Fin n)} {μ : ℝ} :
     IsStronglyMonotoneOperatorOn S F μ ↔
@@ -452,8 +460,8 @@ theorem unique_isVariationalInequalitySol_of_isStronglyMonotoneOperatorOn
   GameTheory.eq_of_isVariationalInequalitySol_of_isStrictlyMonotoneOperatorOn
     (GameTheory.IsStronglyMonotoneOperatorOn.isStrictlyMonotoneOperatorOn hF_sm.2 hF_sm.1) hx₁ hx₂
 
-/-- Lemma 6.2: under uniform metric boundedness, Lipschitz
-continuity of `F` and `M`, strong monotonicity of `F` with modulus `μ > 0`, and
+/-- Lemma 12 (`main.tex:995-1056`, weighted-norm repair): under uniform metric boundedness,
+Lipschitz continuity of `F` and `M`, strong monotonicity of `F` with modulus `μ > 0`, and
 `0 < α < 2 * μ / (L * K ^ 2)`, the projected step map `T := sdspnnStep S α M F` is a local
 strict contraction around `xbar` in the `M(xbar)⁻¹`-weighted norm. -/
 theorem exists_weighted_contraction_of_isStronglyMonotoneOperatorOn
@@ -603,10 +611,11 @@ private lemma hasDerivWithinAt_weightedLyapunov {Q : Matrix (Fin n) (Fin n) ℝ}
       ← sdMetricInner_def]; ring
   rwa [heq_fn, heq_der] at hmul
 
-/-- Theorem 6.3: under uniform metric boundedness, Lipschitz
-continuity of `F` and `M`, strong monotonicity of `F` with modulus `μ > 0`, and
-`0 < α < 2 * μ / (L * K ^ 2)`, the unique equilibrium `xbar` is locally exponentially stable
-in both the `M(xbar)⁻¹`-weighted norm and the Euclidean norm. -/
+/-- Theorem 13 (`main.tex:1063-1098`, weighted-norm and prefactor-`L` Euclidean repair): under
+uniform metric boundedness, Lipschitz continuity of `F` and `M`, strong monotonicity of `F` with
+modulus `μ > 0`, and `0 < α < 2 * μ / (L * K ^ 2)`, the unique equilibrium `xbar` is locally
+exponentially stable with prefactor `1` in the `M(xbar)⁻¹`-weighted norm and prefactor `L` in the
+Euclidean norm. -/
 theorem exponential_stability_of_isStronglyMonotoneOperatorOn
     {S : Set (EuclideanSpace ℝ (Fin n))}
     (hS_ne : S.Nonempty) (hS_closed : IsClosed S) (hS_conv : Convex ℝ S)
@@ -788,5 +797,644 @@ theorem exponential_stability_of_isStronglyMonotoneOperatorOn
     _ = L * ‖x 0 - xbar‖ * Real.exp (-γ * t) := by rw [Real.mul_self_sqrt hL_pos.le]
 
 end ExponentialStability
+
+/-! ### Euclidean Specializations and Counterexamples to Literal Euclidean Statements -/
+
+section SpecializationsAndCounterexamples
+
+variable {n : ℕ}
+
+/-- A `μ`-strongly monotone and `K`-Lipschitz operator `F` on `S` is `(μ / K ^ 2)`-cocoercive
+on `S`. -/
+theorem isCocoerciveOn_of_isStronglyMonotoneOperatorOn
+    {S : Set (EuclideanSpace ℝ (Fin n))}
+    {F : EuclideanSpace ℝ (Fin n) → EuclideanSpace ℝ (Fin n)} {μ K : ℝ}
+    (hF_sm : IsStronglyMonotoneOperatorOn S F μ) (hF_lip : IsLipschitzOn S F K) :
+    IsCocoerciveOn S F (μ / K ^ 2) := by
+  refine ⟨div_pos hF_sm.1 (sq_pos_of_pos hF_lip.1), fun x hx y hy ↦ ?_⟩
+  have h1 : ‖F x - F y‖ ^ 2 ≤ K ^ 2 * ‖x - y‖ ^ 2 := by
+    have h := pow_le_pow_left₀ (norm_nonneg _) (hF_lip.2 x hx y hy) 2
+    rwa [mul_pow] at h
+  have hK2 : 0 < K ^ 2 := sq_pos_of_pos hF_lip.1
+  have h2 : (μ / K ^ 2) * ‖F x - F y‖ ^ 2 ≤ μ * ‖x - y‖ ^ 2 := by
+    calc (μ / K ^ 2) * ‖F x - F y‖ ^ 2
+        ≤ (μ / K ^ 2) * (K ^ 2 * ‖x - y‖ ^ 2) :=
+          mul_le_mul_of_nonneg_left h1 (div_nonneg hF_sm.1.le hK2.le)
+      _ = μ * (K ^ 2 / K ^ 2) * ‖x - y‖ ^ 2 := by ring
+      _ = μ * ‖x - y‖ ^ 2 := by rw [div_self hK2.ne', mul_one]
+  exact h2.trans (hF_sm.2 x hx y hy)
+
+/-- Instantiation of Theorem 11 (`main.tex:916-949`) in the Euclidean metric `M(x) ≡ 1`: when
+`F` is `(1 / K)`-cocoercive on `S` with `0 < K`, `0 < α ≤ 1 / K`, and `0 < lam`, any solution
+`xbar` of `VI(F, S)` is Lyapunov stable and trajectories starting near `xbar` converge to
+`SOL(F, S)`. -/
+theorem tendsto_infDist_sol_of_const_one
+    {S : Set (EuclideanSpace ℝ (Fin n))}
+    (hS_ne : S.Nonempty) (hS_closed : IsClosed S) (hS_conv : Convex ℝ S)
+    {F : EuclideanSpace ℝ (Fin n) → EuclideanSpace ℝ (Fin n)} {K lam α : ℝ}
+    (hK : 0 < K) (hF_coc : IsCocoerciveOn S F (1 / K))
+    (hlam : 0 < lam) (hα_pos : 0 < α) (hα_le : α ≤ 1 / K)
+    {xbar : EuclideanSpace ℝ (Fin n)} (hxbar : GameTheory.IsVariationalInequalitySol S F xbar) :
+    ∃ δ > 0, ∀ {x : ℝ → EuclideanSpace ℝ (Fin n)},
+      IsSDSPNNTrajectoryOn S lam α (fun _ ↦ (1 : Matrix (Fin n) (Fin n) ℝ)) F x (Set.Ici 0) →
+      ‖x 0 - xbar‖ < δ →
+      (∀ t ∈ Set.Ici (0 : ℝ), x t ∈ S ∧ ‖x t - xbar‖ ≤ ‖x 0 - xbar‖) ∧
+      Filter.Tendsto
+        (fun t ↦ Metric.infDist (x t) {z ∈ S | GameTheory.IsVariationalInequalitySol S F z})
+        Filter.atTop (nhds 0) := by
+  have hF_lip : ∀ x ∈ S, ∀ y ∈ S, ‖F x - F y‖ ≤ K * ‖x - y‖ := fun x hx y hy ↦ by
+    have hcoc := hF_coc.2 x hx y hy
+    have hcs := real_inner_le_norm (F x - F y) (x - y)
+    have hmul : ‖F x - F y‖ ^ 2 ≤ ‖F x - F y‖ * (K * ‖x - y‖) := by
+      have h1 : (1 / K) * ‖F x - F y‖ ^ 2 ≤ ‖F x - F y‖ * ‖x - y‖ := hcoc.trans hcs
+      have h2 := mul_le_mul_of_nonneg_left h1 hK.le
+      rw [← mul_assoc, mul_one_div_cancel hK.ne', one_mul] at h2
+      linarith
+    by_cases h0 : ‖F x - F y‖ = 0
+    · rw [h0]; positivity
+    · have hpos : 0 < ‖F x - F y‖ := lt_of_le_of_ne (norm_nonneg _) (Ne.symm h0)
+      rw [sq] at hmul
+      exact le_of_mul_le_mul_left hmul hpos
+  have hF_cont : ContinuousOn F S := by
+    rw [Metric.continuousOn_iff]; intro x hx ε hε
+    refine ⟨ε / K, div_pos hε hK, fun y hy hxy ↦ ?_⟩
+    rw [dist_eq_norm] at hxy ⊢
+    calc ‖F y - F x‖ ≤ K * ‖y - x‖ := hF_lip y hy x hx
+      _ < K * (ε / K) := mul_lt_mul_of_pos_left hxy hK
+      _ = ε := mul_div_cancel₀ ε hK.ne'
+  have hM_lip : LocallyLipschitzOn S (fun _ ↦ (1 : Matrix (Fin n) (Fin n) ℝ)) :=
+    fun _ _ ↦ ⟨0, Set.univ, Filter.univ_mem, fun _ _ _ _ ↦ by simp⟩
+  exact tendsto_infDist_sol_of_isLocallyNonexpansiveOn hS_ne hS_closed hS_conv
+    (isStateMetricOn_const_one S) (isUniformMetricBounded_const_one S)
+    hM_lip hF_cont hlam hα_pos
+    (isLocallyNonexpansiveOn_const_one hS_ne hS_closed hS_conv hK hF_coc hα_pos hα_le hxbar)
+
+/-- Instantiation of Theorem 13 (`main.tex:1063-1098`) in the Euclidean metric `M(x) ≡ 1`:
+under strong monotonicity of `F` with modulus `μ > 0`, `K`-Lipschitzness, and `0 < α < μ / K ^ 2`,
+the unique equilibrium `xbar` has prefactor-`1` Euclidean exponential decay. -/
+theorem exponential_stability_const_one
+    {S : Set (EuclideanSpace ℝ (Fin n))}
+    (hS_ne : S.Nonempty) (hS_closed : IsClosed S) (hS_conv : Convex ℝ S)
+    {F : EuclideanSpace ℝ (Fin n) → EuclideanSpace ℝ (Fin n)} {K μ lam α : ℝ}
+    (hF_lip : IsLipschitzOn S F K) (hF_sm : IsStronglyMonotoneOperatorOn S F μ)
+    {xbar : EuclideanSpace ℝ (Fin n)} (hxbar : GameTheory.IsVariationalInequalitySol S F xbar)
+    (hlam : 0 < lam) (hα_pos : 0 < α) (hα_lt : α < μ / K ^ 2) :
+    ∃ γ > 0, ∃ δ > 0,
+      ∀ {x : ℝ → EuclideanSpace ℝ (Fin n)},
+        IsSDSPNNTrajectoryOn S lam α (fun _ ↦ (1 : Matrix (Fin n) (Fin n) ℝ)) F x (Set.Ici 0) →
+        ‖x 0 - xbar‖ < δ →
+        ∀ t ∈ Set.Ici (0 : ℝ),
+          ‖x t - xbar‖ ≤ ‖x 0 - xbar‖ * Real.exp (-γ * t) := by
+  have hα_lt' : α < 2 * μ / (2 * K ^ 2) := by
+    rw [show 2 * μ / (2 * K ^ 2) = μ / K ^ 2 by ring]; exact hα_lt
+  have h1_pd : (1 : Matrix (Fin n) (Fin n) ℝ).PosDef :=
+    isStateMetricOn_const_one S xbar hxbar.mem
+  have h1_inv : ((1 : Matrix (Fin n) (Fin n) ℝ)⁻¹) = 1 := by
+    have hm := mul_inv_eq_one_of_posDef h1_pd; rwa [Matrix.one_mul] at hm
+  obtain ⟨γ, hγ, δ, hδ, hdecay⟩ := exponential_stability_of_isStronglyMonotoneOperatorOn
+    hS_ne hS_closed hS_conv (isStateMetricOn_const_one S) (isUniformMetricBounded_const_one S)
+    hF_lip ⟨zero_lt_one, fun x _ y _ ↦ by simp⟩ hF_sm hxbar hlam hα_pos hα_lt'
+  refine ⟨γ, hγ, δ, hδ, fun hx hx0 t ht ↦ ?_⟩
+  simpa [h1_inv] using (hdecay hx hx0 t ht).1
+
+/-- Counterexample to the literal attractivity claim of Theorem 11 (`main.tex:916-949`): even
+with `M ≡ 1` (so `T` is locally Euclidean nonexpansive) and all standing, Lipschitz, monotonicity,
+and Eq. (11) hypotheses satisfied, plain monotonicity does not force `SOL(F, S)` to be isolated,
+so trajectories starting arbitrarily close to `xbar` need not converge to `xbar`. -/
+theorem counterexample_thm_asymptotic_not_attractive :
+    ∃ (S : Set (EuclideanSpace ℝ (Fin 2)))
+      (M : EuclideanSpace ℝ (Fin 2) → Matrix (Fin 2) (Fin 2) ℝ)
+      (F : EuclideanSpace ℝ (Fin 2) → EuclideanSpace ℝ (Fin 2))
+      (xbar : EuclideanSpace ℝ (Fin 2)) (L K K_M lam α : ℝ),
+      S.Nonempty ∧ IsClosed S ∧ Convex ℝ S ∧ Continuous F ∧
+      IsStateMetricOn Set.univ M ∧ IsUniformMetricBounded S M L ∧ LocallyLipschitzOn S M ∧
+      IsLipschitzOn S F K ∧ IsLipschitzOn S M K_M ∧ IsMonotoneOperatorOn S F ∧
+      GameTheory.IsVariationalInequalitySol S F xbar ∧
+      IsLocallyNonexpansiveOn S α M F xbar S ∧
+      0 < lam ∧ 0 < α ∧ α * (L * K + K_M * ‖F xbar‖) < 1 ∧
+      ∀ δ > 0, ∃ x : ℝ → EuclideanSpace ℝ (Fin 2),
+        IsSDSPNNTrajectoryOn S lam α M F x (Set.Ici 0) ∧
+        ‖x 0 - xbar‖ < δ ∧
+        ¬ Filter.Tendsto x Filter.atTop (nhds xbar) := by
+  let S : Set (EuclideanSpace ℝ (Fin 2)) := Set.univ
+  let M : EuclideanSpace ℝ (Fin 2) → Matrix (Fin 2) (Fin 2) ℝ := fun _ ↦ 1
+  let F : EuclideanSpace ℝ (Fin 2) → EuclideanSpace ℝ (Fin 2) := fun _ ↦ 0
+  have hvi : GameTheory.IsVariationalInequalitySol S F 0 := by
+    rw [GameTheory.isVariationalInequalitySol_iff]
+    exact ⟨Set.mem_univ _, fun _ _ ↦ by simp [F]⟩
+  have h1_pd : (1 : Matrix (Fin 2) (Fin 2) ℝ).PosDef :=
+    isStateMetricOn_const_one S 0 (Set.mem_univ _)
+  have h1_inv : ((1 : Matrix (Fin 2) (Fin 2) ℝ)⁻¹) = 1 := by
+    have hm := mul_inv_eq_one_of_posDef h1_pd; rwa [Matrix.one_mul] at hm
+  have hproj_id : ∀ x : EuclideanSpace ℝ (Fin 2), sdMetricProj S 1 x = x := fun x ↦
+    sdMetricProj_eq_self_of_mem ⟨0, Set.mem_univ _⟩ isClosed_univ convex_univ h1_pd
+      (Set.mem_univ x)
+  have hnonexp : IsLocallyNonexpansiveOn S (1 / 4) M F 0 S := by
+    refine ⟨Set.mem_univ _, Subset.rfl, self_mem_nhdsWithin, ?_, fun x _ y _ ↦ ?_⟩
+    · simp [sdspnnStep_apply, sdspnnForwardStep_apply, M, F, h1_inv, hproj_id]
+    · simp [sdspnnStep_apply, sdspnnForwardStep_apply, M, F, h1_inv, hproj_id]
+  have hM_lip : LocallyLipschitzOn S M :=
+    fun _ _ ↦ ⟨0, Set.univ, Filter.univ_mem, fun _ _ _ _ ↦ by simp [M]⟩
+  refine ⟨S, M, F, 0, 2, 1, 1, 1, 1 / 4,
+    ⟨0, Set.mem_univ _⟩, isClosed_univ, convex_univ, continuous_const,
+    isStateMetricOn_const_one Set.univ, isUniformMetricBounded_const_one S, hM_lip,
+    ⟨zero_lt_one, fun x _ y _ ↦ by simp [F]⟩, ⟨zero_lt_one, fun x _ y _ ↦ by simp [M]⟩,
+    fun x _ y _ ↦ by simp [F], hvi, hnonexp, zero_lt_one, by norm_num, by simp [F]; norm_num,
+    fun δ hδ ↦ ?_⟩
+  let x₀ : EuclideanSpace ℝ (Fin 2) := !₂[δ / 2, 0]
+  have hx₀_norm : ‖x₀ - 0‖ = δ / 2 := by
+    rw [sub_zero]
+    have hsq : ‖x₀‖ ^ 2 = (δ / 2) ^ 2 := by
+      rw [EuclideanSpace.norm_sq_eq, Fin.sum_univ_two]
+      simp [x₀, Real.norm_eq_abs, abs_of_pos hδ]
+    nlinarith [norm_nonneg x₀]
+  refine ⟨fun _ ↦ x₀, fun t _ ↦ ⟨Set.mem_univ _, ?_⟩, by rw [hx₀_norm]; linarith, fun htend ↦ ?_⟩
+  · have hrhs : sdspnnRHS S 1 (1 / 4) M F x₀ = 0 := by
+      simp [sdspnnRHS_apply, sdspnnField_apply, sdspnnStep_apply, sdspnnForwardStep_apply,
+        M, F, h1_inv, hproj_id]
+    rw [hrhs]
+    exact hasDerivWithinAt_const t (Set.Ici 0) x₀
+  · have heq : x₀ = 0 := tendsto_nhds_unique (tendsto_const_nhds (x := x₀)) htend
+    have h0 : x₀ 0 = 0 := congrArg (fun z : EuclideanSpace ℝ (Fin 2) ↦ z 0) heq
+    simp [x₀] at h0
+    linarith
+
+private noncomputable def ce2Q : Matrix (Fin 2) (Fin 2) ℝ := !![(2 : ℝ), 0; 0, 1]
+
+private noncomputable def ce2QInv : Matrix (Fin 2) (Fin 2) ℝ := !![(1 / 2 : ℝ), 0; 0, 1]
+
+private noncomputable def ce2A : Matrix (Fin 2) (Fin 2) ℝ := !![(2 : ℝ), 3; 0, 2]
+
+private noncomputable def ce2M :
+    EuclideanSpace ℝ (Fin 2) → Matrix (Fin 2) (Fin 2) ℝ := fun _ ↦ ce2Q
+
+private noncomputable def ce2F :
+    EuclideanSpace ℝ (Fin 2) → EuclideanSpace ℝ (Fin 2) :=
+  fun x ↦ Matrix.toEuclideanCLM (n := Fin 2) (𝕜 := ℝ) ce2A x
+
+private lemma ce2_norm_sq_eq (u : EuclideanSpace ℝ (Fin 2)) : ‖u‖ ^ 2 = u 0 ^ 2 + u 1 ^ 2 := by
+  rw [EuclideanSpace.norm_sq_eq, Fin.sum_univ_two]; simp [Real.norm_eq_abs, sq_abs]
+
+private lemma ce2Q_posDef : ce2Q.PosDef := by
+  have hHerm : ce2Q.IsHermitian := by
+    rw [Matrix.IsHermitian, Matrix.conjTranspose_eq_transpose_of_trivial]
+    ext i j; fin_cases i <;> fin_cases j <;> simp [ce2Q]
+  refine Matrix.PosDef.of_dotProduct_mulVec_pos hHerm fun v hv ↦ ?_
+  have hsq_pos : 0 < v 0 ^ 2 + v 1 ^ 2 := by
+    by_contra hle; push Not at hle
+    have hv0 : v 0 = 0 := by nlinarith [sq_nonneg (v 0), sq_nonneg (v 1)]
+    have hv1 : v 1 = 0 := by nlinarith [sq_nonneg (v 0), sq_nonneg (v 1)]
+    exact hv (funext fun i ↦ by fin_cases i <;> simp [hv0, hv1])
+  have hdot : star v ⬝ᵥ ce2Q *ᵥ v = 2 * v 0 ^ 2 + v 1 ^ 2 := by
+    simp [ce2Q, Matrix.mulVec, dotProduct, Fin.sum_univ_two]; ring
+  rw [hdot]; linarith [sq_nonneg (v 0)]
+
+private lemma ce2Q_inv_eq : ce2Q⁻¹ = ce2QInv := by
+  refine Matrix.inv_eq_right_inv ?_
+  ext i j; fin_cases i <;> fin_cases j <;>
+    norm_num [ce2Q, ce2QInv, Matrix.mul_apply, Fin.sum_univ_two]
+
+private lemma ce2M_uniformBounded : IsUniformMetricBounded Set.univ ce2M 3 := by
+  refine ⟨by norm_num, fun _ _ ↦ ?_, fun _ _ ↦ ?_⟩
+  · change ‖ce2Q‖ ≤ 3
+    rw [← Matrix.l2_opNorm_toEuclideanCLM]
+    refine ContinuousLinearMap.opNorm_le_bound _ (by norm_num) fun u ↦ ?_
+    have hsq : ‖Matrix.toEuclideanCLM (n := Fin 2) (𝕜 := ℝ) ce2Q u‖ ^ 2 ≤ (3 * ‖u‖) ^ 2 := by
+      rw [ce2_norm_sq_eq, mul_pow, ce2_norm_sq_eq]
+      have hcoord : Matrix.toEuclideanCLM (n := Fin 2) (𝕜 := ℝ) ce2Q u 0 = 2 * u 0 ∧
+          Matrix.toEuclideanCLM (n := Fin 2) (𝕜 := ℝ) ce2Q u 1 = u 1 := by
+        constructor <;> simp [ce2Q, Matrix.mulVec, dotProduct, Fin.sum_univ_two]
+      rw [hcoord.1, hcoord.2]; nlinarith [sq_nonneg (u 0), sq_nonneg (u 1)]
+    nlinarith [norm_nonneg (Matrix.toEuclideanCLM (n := Fin 2) (𝕜 := ℝ) ce2Q u), norm_nonneg u]
+  · change ‖ce2Q⁻¹‖ ≤ 3
+    rw [← Matrix.l2_opNorm_toEuclideanCLM]
+    refine ContinuousLinearMap.opNorm_le_bound _ (by norm_num) fun u ↦ ?_
+    have hsq : ‖Matrix.toEuclideanCLM (n := Fin 2) (𝕜 := ℝ) ce2Q⁻¹ u‖ ^ 2 ≤ (3 * ‖u‖) ^ 2 := by
+      rw [ce2Q_inv_eq, ce2_norm_sq_eq, mul_pow, ce2_norm_sq_eq]
+      have hcoord : Matrix.toEuclideanCLM (n := Fin 2) (𝕜 := ℝ) ce2QInv u 0 = (1 / 2) * u 0 ∧
+          Matrix.toEuclideanCLM (n := Fin 2) (𝕜 := ℝ) ce2QInv u 1 = u 1 := by
+        constructor <;> simp [ce2QInv, Matrix.mulVec, dotProduct, Fin.sum_univ_two]
+      rw [hcoord.1, hcoord.2]; nlinarith [sq_nonneg (u 0), sq_nonneg (u 1)]
+    nlinarith [norm_nonneg (Matrix.toEuclideanCLM (n := Fin 2) (𝕜 := ℝ) ce2Q⁻¹ u), norm_nonneg u]
+
+private lemma ce2M_locallyLipschitzOn : LocallyLipschitzOn Set.univ ce2M :=
+  fun _ _ ↦ ⟨0, Set.univ, Filter.univ_mem, fun _ _ _ _ ↦ by simp [ce2M]⟩
+
+private lemma ce2F_coord (u : EuclideanSpace ℝ (Fin 2)) :
+    ce2F u 0 = 2 * u 0 + 3 * u 1 ∧ ce2F u 1 = 2 * u 1 := by
+  constructor <;> simp [ce2F, ce2A, Matrix.mulVec, dotProduct, Fin.sum_univ_two]
+
+private lemma ce2F_lipschitzOn : IsLipschitzOn Set.univ ce2F 5 := by
+  refine ⟨by norm_num, fun x _ y _ ↦ ?_⟩
+  have hsub : ce2F x - ce2F y = ce2F (x - y) := by simp [ce2F, map_sub]
+  rw [hsub]
+  have hsq : ‖ce2F (x - y)‖ ^ 2 ≤ (5 * ‖x - y‖) ^ 2 := by
+    rw [ce2_norm_sq_eq, mul_pow, ce2_norm_sq_eq]
+    have hcoord := ce2F_coord (x - y)
+    rw [hcoord.1, hcoord.2]
+    nlinarith [sq_nonneg ((x - y) 0 - (x - y) 1), sq_nonneg ((x - y) 0), sq_nonneg ((x - y) 1)]
+  nlinarith [norm_nonneg (ce2F (x - y)), norm_nonneg (x - y)]
+
+private lemma ce2F_stronglyMonotone : IsStronglyMonotoneOperatorOn Set.univ ce2F (1 / 2) := by
+  refine ⟨by norm_num, fun x _ y _ ↦ ?_⟩
+  have hsub : ce2F x - ce2F y = ce2F (x - y) := by simp [ce2F, map_sub]
+  rw [hsub, ce2_norm_sq_eq]
+  have hcoord := ce2F_coord (x - y)
+  rw [PiLp.inner_apply, Fin.sum_univ_two]
+  simp only [RCLike.inner_apply, conj_trivial]
+  rw [hcoord.1, hcoord.2]
+  nlinarith [sq_nonneg ((x - y) 0 + (x - y) 1)]
+
+private lemma ce2F_viSol_zero : GameTheory.IsVariationalInequalitySol Set.univ ce2F 0 := by
+  rw [GameTheory.isVariationalInequalitySol_iff]
+  exact ⟨Set.mem_univ _, fun w _ ↦ by simp [ce2F]⟩
+
+private lemma ce2_step_norm_gt (α s : ℝ) (hα : 0 < α) (hs : 0 < s) :
+    ‖!₂[(2 : ℝ) * s, -3 * s] - (0 : EuclideanSpace ℝ (Fin 2))‖ <
+      ‖sdspnnStep Set.univ α ce2M ce2F !₂[2 * s, -3 * s] - 0‖ := by
+  let x : EuclideanSpace ℝ (Fin 2) := !₂[2 * s, -3 * s]
+  have hstep : sdspnnStep Set.univ α ce2M ce2F x = sdspnnForwardStep α ce2M ce2F x := by
+    rw [sdspnnStep_apply]
+    exact sdMetricProj_eq_self_of_mem ⟨0, Set.mem_univ _⟩ isClosed_univ convex_univ ce2Q_posDef.inv
+      (Set.mem_univ _)
+  have hcoord : sdspnnStep Set.univ α ce2M ce2F x 0 = 2 * s + 10 * α * s ∧
+      sdspnnStep Set.univ α ce2M ce2F x 1 = -3 * s + 6 * α * s := by
+    rw [hstep]
+    constructor <;>
+      · simp [sdspnnForwardStep_apply, ce2M, ce2F, ce2Q, ce2A, x, dotProduct, Fin.sum_univ_two]
+        ring
+  have hx_sq : ‖x - 0‖ ^ 2 = 13 * s ^ 2 := by
+    rw [sub_zero, ce2_norm_sq_eq]; simp [x]; ring
+  have hTx_sq : ‖sdspnnStep Set.univ α ce2M ce2F x - 0‖ ^ 2 =
+      (13 + 4 * α + 136 * α ^ 2) * s ^ 2 := by
+    rw [sub_zero, ce2_norm_sq_eq, hcoord.1, hcoord.2]; ring
+  have hlt_sq : ‖x - 0‖ ^ 2 < ‖sdspnnStep Set.univ α ce2M ce2F x - 0‖ ^ 2 := by
+    rw [hx_sq, hTx_sq]
+    have hs2 : 0 < s ^ 2 := sq_pos_of_pos hs
+    nlinarith [sq_nonneg α]
+  nlinarith [norm_nonneg (x - 0), norm_nonneg (sdspnnStep Set.univ α ce2M ce2F x - 0)]
+
+private noncomputable def ce2Traj (lam α s : ℝ) (t : ℝ) : EuclideanSpace ℝ (Fin 2) :=
+  let k := lam * α
+  !₂[-7 * s * Real.exp (-4 * k * t) + 9 * s * Real.exp (-2 * k * t),
+    -3 * s * Real.exp (-2 * k * t)]
+
+private lemma ce2Traj_zero (lam α s : ℝ) : ce2Traj lam α s 0 = !₂[2 * s, -3 * s] := by
+  ext i; fin_cases i <;> simp [ce2Traj]; ring
+
+private lemma ce2Traj_hasDerivAt (lam α s t : ℝ) :
+    HasDerivAt (ce2Traj lam α s)
+      (sdspnnRHS Set.univ lam α ce2M ce2F (ce2Traj lam α s t)) t := by
+  let k : ℝ := lam * α
+  let e₀ : EuclideanSpace ℝ (Fin 2) := !₂[(1 : ℝ), 0]
+  let e₁ : EuclideanSpace ℝ (Fin 2) := !₂[(0 : ℝ), 1]
+  have he4 : HasDerivAt (fun u : ℝ ↦ Real.exp (-4 * k * u))
+      (Real.exp (-4 * k * t) * (-4 * k)) t := by
+    convert (Real.hasDerivAt_exp (-4 * k * t)).comp t ((hasDerivAt_id t).const_mul (-4 * k))
+      using 1
+    · ext u; simp [mul_assoc]
+    · simp
+  have he2 : HasDerivAt (fun u : ℝ ↦ Real.exp (-2 * k * u))
+      (Real.exp (-2 * k * t) * (-2 * k)) t := by
+    convert (Real.hasDerivAt_exp (-2 * k * t)).comp t ((hasDerivAt_id t).const_mul (-2 * k))
+      using 1
+    · ext u; simp [mul_assoc]
+    · simp
+  have hf1 : HasDerivAt (fun u : ℝ ↦ -7 * s * Real.exp (-4 * k * u) + 9 * s * Real.exp (-2 * k * u))
+      (-7 * s * (Real.exp (-4 * k * t) * (-4 * k)) +
+        9 * s * (Real.exp (-2 * k * t) * (-2 * k))) t :=
+    (he4.const_mul (-7 * s)).add (he2.const_mul (9 * s))
+  have hf2 : HasDerivAt (fun u : ℝ ↦ -3 * s * Real.exp (-2 * k * u))
+      (-3 * s * (Real.exp (-2 * k * t) * (-2 * k))) t :=
+    he2.const_mul (-3 * s)
+  have hcomb := (hf1.smul_const e₀).add (hf2.smul_const e₁)
+  have hstep : sdspnnStep Set.univ α ce2M ce2F (ce2Traj lam α s t) =
+      sdspnnForwardStep α ce2M ce2F (ce2Traj lam α s t) := by
+    rw [sdspnnStep_apply]
+    exact sdMetricProj_eq_self_of_mem ⟨0, Set.mem_univ _⟩ isClosed_univ convex_univ ce2Q_posDef.inv
+      (Set.mem_univ _)
+  convert hcomb using 1
+  · ext u i; fin_cases i <;> simp [ce2Traj, e₀, e₁, k]
+  · ext i
+    rw [sdspnnRHS_apply, sdspnnField_apply, PiLp.smul_apply, PiLp.sub_apply, hstep]
+    fin_cases i
+    · simp [e₀, e₁, sdspnnForwardStep_apply, ce2M, ce2F, ce2Q, ce2A, ce2Traj, k, dotProduct,
+        Fin.sum_univ_two]
+      ring
+    · simp [e₀, e₁, sdspnnForwardStep_apply, ce2M, ce2F, ce2Q, ce2A, ce2Traj, k, dotProduct,
+        Fin.sum_univ_two]
+      ring
+
+private lemma ce2Traj_isTrajectory (lam α s : ℝ) :
+    IsSDSPNNTrajectoryOn Set.univ lam α ce2M ce2F (ce2Traj lam α s) (Set.Ici 0) :=
+  fun t _ ↦ ⟨Set.mem_univ _, (ce2Traj_hasDerivAt lam α s t).hasDerivWithinAt⟩
+
+private lemma ce2Traj_norm_increases {lam α s : ℝ} (hlam : 0 < lam) (hα : 0 < α) (hs : 0 < s) :
+    ∃ t ∈ Set.Ici (0 : ℝ), 0 < t ∧ ‖ce2Traj lam α s 0 - 0‖ < ‖ce2Traj lam α s t - 0‖ := by
+  let k : ℝ := lam * α
+  have hk : 0 < k := mul_pos hlam hα
+  let g : ℝ → ℝ := fun t ↦ ‖ce2Traj lam α s t - 0‖ ^ 2
+  have hg_deriv : HasDerivAt g (4 * k * s ^ 2) 0 := by
+    have htra_at := ce2Traj_hasDerivAt lam α s 0
+    have hinner := (htra_at.sub_const 0).inner (𝕜 := ℝ) (htra_at.sub_const 0)
+    have hfn : (fun t ↦ ⟪ce2Traj lam α s t - 0, ce2Traj lam α s t - 0⟫_ℝ) = g := by
+      ext t; simp [g]
+    have hstep0 : sdspnnStep Set.univ α ce2M ce2F (ce2Traj lam α s 0) =
+        sdspnnForwardStep α ce2M ce2F (ce2Traj lam α s 0) := by
+      rw [sdspnnStep_apply]
+      exact sdMetricProj_eq_self_of_mem ⟨0, Set.mem_univ _⟩ isClosed_univ convex_univ
+        ce2Q_posDef.inv (Set.mem_univ _)
+    have hval : ⟪ce2Traj lam α s 0 - 0, sdspnnRHS Set.univ lam α ce2M ce2F (ce2Traj lam α s 0)⟫_ℝ +
+        ⟪sdspnnRHS Set.univ lam α ce2M ce2F (ce2Traj lam α s 0), ce2Traj lam α s 0 - 0⟫_ℝ =
+        4 * k * s ^ 2 := by
+      rw [real_inner_comm (sdspnnRHS _ _ _ _ _ _) _, ← two_mul, PiLp.inner_apply,
+        Fin.sum_univ_two]
+      simp only [RCLike.inner_apply, conj_trivial, sub_zero, sdspnnRHS_apply, sdspnnField_apply,
+        PiLp.smul_apply, PiLp.sub_apply]
+      rw [hstep0, ce2Traj_zero]
+      simp [sdspnnForwardStep_apply, ce2M, ce2F, ce2Q, ce2A, dotProduct, Fin.sum_univ_two, k]
+      ring
+    rwa [hfn, hval] at hinner
+  have hd_pos : 0 < 4 * k * s ^ 2 := by positivity
+  have hslope := hasDerivAt_iff_tendsto_slope.mp hg_deriv
+  obtain ⟨r, hr_pos, hr_sub⟩ := Metric.mem_nhdsWithin_iff.mp (hslope (Ioi_mem_nhds hd_pos))
+  let t : ℝ := r / 2
+  have ht_pos : 0 < t := half_pos hr_pos
+  have ht_mem : t ∈ Metric.ball (0 : ℝ) r ∩ {(0 : ℝ)}ᶜ := by
+    refine ⟨?_, ht_pos.ne'⟩
+    rw [Metric.mem_ball, Real.dist_eq, sub_zero, abs_of_pos ht_pos]
+    exact half_lt_self hr_pos
+  have hgt_slope : 0 < slope g 0 t := hr_sub ht_mem
+  rw [slope_def_field, sub_zero, div_pos_iff_of_pos_right ht_pos] at hgt_slope
+  have hgt_sq : ‖ce2Traj lam α s 0 - 0‖ ^ 2 < ‖ce2Traj lam α s t - 0‖ ^ 2 :=
+    sub_pos.mp hgt_slope
+  refine ⟨t, ht_pos.le, ht_pos, ?_⟩
+  nlinarith [norm_nonneg (ce2Traj lam α s 0 - 0), norm_nonneg (ce2Traj lam α s t - 0)]
+
+/-- Counterexample to the local Euclidean nonexpansiveness / monotone Euclidean norm decrease
+implied in Theorem 11 (`main.tex:916-949`): even when `SOL(F, S) = {xbar}` is a singleton and
+`F` is strongly monotone, Eq. (11) under Assumptions 1, 2, 4, 5, and 6 does not guarantee local
+Euclidean nonexpansiveness of `T` or nonincreasing Euclidean distance
+`‖x(t) - xbar‖ ≤ ‖x(0) - xbar‖`. -/
+theorem counterexample_thm_asymptotic_nonmonotone_norm :
+    ∃ (S : Set (EuclideanSpace ℝ (Fin 2)))
+      (M : EuclideanSpace ℝ (Fin 2) → Matrix (Fin 2) (Fin 2) ℝ)
+      (F : EuclideanSpace ℝ (Fin 2) → EuclideanSpace ℝ (Fin 2))
+      (xbar : EuclideanSpace ℝ (Fin 2)) (L K K_M lam α : ℝ),
+      S.Nonempty ∧ IsClosed S ∧ Convex ℝ S ∧ Continuous F ∧
+      IsStateMetricOn Set.univ M ∧ IsUniformMetricBounded S M L ∧ LocallyLipschitzOn S M ∧
+      IsLipschitzOn S F K ∧ IsLipschitzOn S M K_M ∧ IsMonotoneOperatorOn S F ∧
+      GameTheory.IsVariationalInequalitySol S F xbar ∧
+      {z ∈ S | GameTheory.IsVariationalInequalitySol S F z} = {xbar} ∧
+      0 < lam ∧ 0 < α ∧ α * (L * K + K_M * ‖F xbar‖) < 1 ∧
+      (∀ U ∈ 𝓝[S] xbar, ∃ x ∈ U, ∃ y ∈ U,
+        ‖x - y‖ < ‖sdspnnStep S α M F x - sdspnnStep S α M F y‖) ∧
+      ∀ δ > 0, ∃ x : ℝ → EuclideanSpace ℝ (Fin 2),
+        IsSDSPNNTrajectoryOn S lam α M F x (Set.Ici 0) ∧
+        ‖x 0 - xbar‖ < δ ∧
+        ∃ t ∈ Set.Ici (0 : ℝ), ‖x 0 - xbar‖ < ‖x t - xbar‖ := by
+  have hsol_uniq : {z ∈ (Set.univ : Set (EuclideanSpace ℝ (Fin 2))) |
+      GameTheory.IsVariationalInequalitySol Set.univ ce2F z} = {0} := by
+    ext z; simp only [Set.mem_ofPred_eq, Set.mem_univ, true_and, Set.mem_singleton_iff]
+    exact ⟨fun hz ↦ unique_isVariationalInequalitySol_of_isStronglyMonotoneOperatorOn
+      ce2F_stronglyMonotone hz ce2F_viSol_zero, fun hz ↦ hz ▸ ce2F_viSol_zero⟩
+  refine ⟨Set.univ, ce2M, ce2F, 0, 3, 5, 1, 1, 1 / 30,
+    ⟨0, Set.mem_univ _⟩, isClosed_univ, convex_univ,
+    (Matrix.toEuclideanCLM (n := Fin 2) (𝕜 := ℝ) ce2A).continuous,
+    fun _ _ ↦ ce2Q_posDef, ce2M_uniformBounded, ce2M_locallyLipschitzOn,
+    ce2F_lipschitzOn, ⟨zero_lt_one, fun x _ y _ ↦ by simp [ce2M]⟩,
+    ce2F_stronglyMonotone.isMonotoneOperatorOn, ce2F_viSol_zero, hsol_uniq,
+    zero_lt_one, by norm_num, by simp [ce2F]; norm_num, ?_, ?_⟩
+  · intro U hU
+    rw [nhdsWithin_univ] at hU
+    obtain ⟨r, hr_pos, hr_sub⟩ := Metric.mem_nhds_iff.mp hU
+    let s : ℝ := r / 8
+    have hs_pos : 0 < s := by positivity
+    let x : EuclideanSpace ℝ (Fin 2) := !₂[2 * s, -3 * s]
+    have hxU : x ∈ U := hr_sub (by
+      rw [Metric.mem_ball, dist_zero_right]
+      have hsq : ‖x‖ ^ 2 < r ^ 2 := by rw [ce2_norm_sq_eq]; simp [x, s]; nlinarith
+      nlinarith [norm_nonneg x])
+    refine ⟨x, hxU, 0, mem_of_mem_nhds hU, ?_⟩
+    have hT0 : sdspnnStep Set.univ (1 / 30) ce2M ce2F 0 = 0 :=
+      (sdspnnStep_eq_self_iff_isVariationalInequalitySol ⟨0, Set.mem_univ _⟩ isClosed_univ
+        convex_univ (by norm_num) (Set.mem_univ _) ce2Q_posDef).mpr ce2F_viSol_zero
+    rw [sub_zero, hT0, sub_zero]
+    simpa [x] using ce2_step_norm_gt (1 / 30) s (by norm_num) hs_pos
+  · intro δ hδ
+    let s : ℝ := δ / 8
+    have hs_pos : 0 < s := by positivity
+    refine ⟨ce2Traj 1 (1 / 30) s, ce2Traj_isTrajectory 1 (1 / 30) s, ?_, ?_⟩
+    · rw [ce2Traj_zero, sub_zero]
+      have hsq : ‖(!₂[(2 : ℝ) * s, -3 * s] : EuclideanSpace ℝ (Fin 2))‖ ^ 2 < δ ^ 2 := by
+        rw [ce2_norm_sq_eq]; simp [s]; nlinarith
+      nlinarith [norm_nonneg (!₂[(2 : ℝ) * s, -3 * s] : EuclideanSpace ℝ (Fin 2))]
+    · obtain ⟨t, ht, _, hinc⟩ :=
+        ce2Traj_norm_increases zero_lt_one (by norm_num : (0 : ℝ) < 1 / 30) hs_pos
+      exact ⟨t, ht, hinc⟩
+
+/-- Counterexample to convergence to `SOL(F, S)` under Eq. (11) in Theorem 11
+(`main.tex:916-949`): even when `M ≡ 1`, `SOL(F, S) = {xbar}` is a singleton, and all standing,
+Lipschitz, monotonicity, and Eq. (11) hypotheses hold, the skew-symmetric monotone linear operator
+`F(x) = (-x₁, x₀)` produces trajectories starting arbitrarily close to `xbar` that orbit at
+constant positive distance from `SOL(F, S)` and never converge to `SOL(F, S)`. -/
+theorem counterexample_thm_asymptotic_no_sol_convergence :
+    ∃ (S : Set (EuclideanSpace ℝ (Fin 2)))
+      (M : EuclideanSpace ℝ (Fin 2) → Matrix (Fin 2) (Fin 2) ℝ)
+      (F : EuclideanSpace ℝ (Fin 2) → EuclideanSpace ℝ (Fin 2))
+      (xbar : EuclideanSpace ℝ (Fin 2)) (L K K_M lam α : ℝ),
+      S.Nonempty ∧ IsClosed S ∧ Convex ℝ S ∧ Continuous F ∧
+      IsStateMetricOn Set.univ M ∧ IsUniformMetricBounded S M L ∧ LocallyLipschitzOn S M ∧
+      IsLipschitzOn S F K ∧ IsLipschitzOn S M K_M ∧ IsMonotoneOperatorOn S F ∧
+      GameTheory.IsVariationalInequalitySol S F xbar ∧
+      {z ∈ S | GameTheory.IsVariationalInequalitySol S F z} = {xbar} ∧
+      0 < lam ∧ 0 < α ∧ α * (L * K + K_M * ‖F xbar‖) < 1 ∧
+      (∀ U ∈ 𝓝[S] xbar, ∃ x ∈ U, ∃ y ∈ U,
+        ‖x - y‖ < ‖sdspnnStep S α M F x - sdspnnStep S α M F y‖) ∧
+      ∀ δ > 0, ∃ x : ℝ → EuclideanSpace ℝ (Fin 2),
+        IsSDSPNNTrajectoryOn S lam α M F x (Set.Ici 0) ∧
+        ‖x 0 - xbar‖ < δ ∧
+        ¬ Filter.Tendsto
+          (fun t ↦ Metric.infDist (x t) {z ∈ S | GameTheory.IsVariationalInequalitySol S F z})
+          Filter.atTop (nhds 0) := by
+  let S : Set (EuclideanSpace ℝ (Fin 2)) := Set.univ
+  let M : EuclideanSpace ℝ (Fin 2) → Matrix (Fin 2) (Fin 2) ℝ := fun _ ↦ 1
+  let A : Matrix (Fin 2) (Fin 2) ℝ := !![(0 : ℝ), -1; 1, 0]
+  let F : EuclideanSpace ℝ (Fin 2) → EuclideanSpace ℝ (Fin 2) :=
+    fun u ↦ Matrix.toEuclideanCLM (n := Fin 2) (𝕜 := ℝ) A u
+  have hFcoord : ∀ u : EuclideanSpace ℝ (Fin 2), F u 0 = -u 1 ∧ F u 1 = u 0 := fun u ↦ by
+    constructor <;>
+      (change (A *ᵥ u.ofLp) _ = _; simp [A, Matrix.mulVec, dotProduct, Fin.sum_univ_two])
+  have hF_norm : ∀ u : EuclideanSpace ℝ (Fin 2), ‖F u‖ = ‖u‖ := fun u ↦ by
+    have hsq : ‖F u‖ ^ 2 = ‖u‖ ^ 2 := by
+      rw [ce2_norm_sq_eq, ce2_norm_sq_eq, (hFcoord u).1, (hFcoord u).2]; ring
+    nlinarith [norm_nonneg (F u), norm_nonneg u]
+  have hF_lip : IsLipschitzOn S F 1 := ⟨zero_lt_one, fun u _ v _ ↦ by
+    have hsub : F u - F v = F (u - v) := by simp [F, map_sub]
+    rw [hsub, hF_norm, one_mul]⟩
+  have hF_mono : IsMonotoneOperatorOn S F := fun u _ v _ ↦ by
+    rw [EuclideanSpace.inner_eq_star_dotProduct]
+    simp [Fin.sum_univ_two, dotProduct, hFcoord]; linarith
+  have hF_vi0 : GameTheory.IsVariationalInequalitySol S F 0 :=
+    ⟨Set.mem_univ _, fun _ _ ↦ by simp [F]⟩
+  have hsol : {z ∈ S | GameTheory.IsVariationalInequalitySol S F z} = {0} := by
+    ext z; simp only [Set.mem_ofPred_eq, Set.mem_singleton_iff, S, Set.mem_univ, true_and]
+    refine ⟨fun hz ↦ ?_, fun hz ↦ hz ▸ hF_vi0⟩
+    have h0 : F z = 0 := by
+      have hle := hz.2 (z - F z) (Set.mem_univ _)
+      have hsq : ⟪F z, -F z⟫_ℝ = -‖F z‖ ^ 2 := by
+        rw [inner_neg_right, real_inner_self_eq_norm_sq]
+      have hsub : z - F z - z = -F z := by abel
+      rw [hsub, hsq] at hle
+      exact norm_eq_zero.mp (by nlinarith [norm_nonneg (F z)])
+    ext i; fin_cases i
+    · have := congrArg (fun w : EuclideanSpace ℝ (Fin 2) ↦ w 1) h0
+      simpa [(hFcoord z).2] using this
+    · have := congrArg (fun w : EuclideanSpace ℝ (Fin 2) ↦ w 0) h0
+      simpa [(hFcoord z).1] using this
+  have hM_lip : LocallyLipschitzOn S M :=
+    fun _ _ ↦ ⟨0, Set.univ, Filter.univ_mem, fun _ _ _ _ ↦ by simp [M]⟩
+  have h1_pd : (1 : Matrix (Fin 2) (Fin 2) ℝ).PosDef :=
+    isStateMetricOn_const_one S 0 (Set.mem_univ _)
+  have hstep : ∀ u : EuclideanSpace ℝ (Fin 2),
+      sdspnnStep S (1 / 4) M F u = u - (1 / 4 : ℝ) • F u := fun u ↦ by
+    rw [sdspnnStep_apply, sdMetricProj_eq_self_of_mem Set.univ_nonempty isClosed_univ convex_univ
+      h1_pd.inv (Set.mem_univ _), sdspnnForwardStep_apply]
+    simp [M]
+  refine ⟨S, M, F, 0, 2, 1, 1, 1, 1 / 4,
+    Set.univ_nonempty, isClosed_univ, convex_univ,
+    (Matrix.toEuclideanCLM (n := Fin 2) (𝕜 := ℝ) A).continuous,
+    isStateMetricOn_const_one Set.univ, isUniformMetricBounded_const_one S, hM_lip,
+    hF_lip, ⟨zero_lt_one, fun x _ y _ ↦ by simp [M]⟩, hF_mono, hF_vi0, hsol,
+    zero_lt_one, by norm_num, by simp [F]; norm_num, ?_, ?_⟩
+  · intro U hU
+    rw [nhdsWithin_univ] at hU
+    obtain ⟨r, hr_pos, hr_sub⟩ := Metric.mem_nhds_iff.mp hU
+    let x : EuclideanSpace ℝ (Fin 2) := !₂[r / 2, 0]
+    have hxU : x ∈ U := hr_sub (by
+      rw [Metric.mem_ball, dist_zero_right]
+      have hsq : ‖x‖ ^ 2 < r ^ 2 := by rw [ce2_norm_sq_eq]; simp [x]; nlinarith
+      nlinarith [norm_nonneg x])
+    refine ⟨x, hxU, 0, mem_of_mem_nhds hU, ?_⟩
+    rw [hstep x, hstep 0, show F 0 = 0 by simp [F], smul_zero, sub_zero, sub_zero, sub_zero]
+    have hlt_sq : ‖x‖ ^ 2 < ‖x - (1 / 4 : ℝ) • F x‖ ^ 2 := by
+      have hperp : ⟪x, F x⟫_ℝ = 0 := by
+        rw [PiLp.inner_apply, Fin.sum_univ_two]
+        simp only [RCLike.inner_apply, conj_trivial]
+        rw [(hFcoord x).1, (hFcoord x).2]; ring
+      rw [norm_sub_sq_real, inner_smul_right, hperp, norm_smul,
+        Real.norm_of_nonneg (by norm_num : (0 : ℝ) ≤ 1 / 4), hF_norm]
+      have hx_pos : 0 < ‖x‖ ^ 2 := by
+        rw [ce2_norm_sq_eq]; nlinarith [show x 0 = r / 2 from rfl, sq_nonneg (x 1)]
+      nlinarith
+    nlinarith [norm_nonneg x, norm_nonneg (x - (1 / 4 : ℝ) • F x)]
+  · intro δ hδ
+    let r : ℝ := δ / 2
+    have hr_pos : 0 < r := half_pos hδ
+    let e₀ : EuclideanSpace ℝ (Fin 2) := !₂[(1 : ℝ), 0]
+    let e₁ : EuclideanSpace ℝ (Fin 2) := !₂[(0 : ℝ), 1]
+    let x : ℝ → EuclideanSpace ℝ (Fin 2) :=
+      fun t ↦ !₂[r * Real.cos (t / 4), -r * Real.sin (t / 4)]
+    have htraj : IsSDSPNNTrajectoryOn S 1 (1 / 4) M F x (Set.Ici 0) := fun t _ ↦ by
+      refine ⟨Set.mem_univ _, ?_⟩
+      have hRHS : sdspnnRHS S 1 (1 / 4) M F (x t) = -((1 / 4 : ℝ) • F (x t)) := by
+        rw [sdspnnRHS_def, sdspnnField_def, hstep (x t)]
+        simp [one_smul]
+      rw [hRHS]
+      have h0 : HasDerivAt (fun s ↦ r * Real.cos (s / 4))
+          (r * (-Real.sin (t / 4) * (1 / 4))) t := by
+        simpa [Function.comp_def] using
+          ((Real.hasDerivAt_cos (t / 4)).comp t ((hasDerivAt_id t).div_const 4)).const_mul r
+      have h1 : HasDerivAt (fun s ↦ -r * Real.sin (s / 4))
+          (-r * (Real.cos (t / 4) * (1 / 4))) t := by
+        simpa [Function.comp_def] using
+          ((Real.hasDerivAt_sin (t / 4)).comp t ((hasDerivAt_id t).div_const 4)).const_mul (-r)
+      have hcomb := (h0.smul_const e₀).add (h1.smul_const e₁)
+      have hderiv : HasDerivAt x (-((1 / 4 : ℝ) • F (x t))) t := by
+        convert hcomb using 1
+        · ext s i; fin_cases i <;> simp [x, e₀, e₁]
+        · ext i; fin_cases i <;> · simp [x, e₀, e₁, F, A]; ring
+      exact hderiv.hasDerivWithinAt
+    have hx_norm : ∀ t : ℝ, ‖x t‖ = r := fun t ↦ by
+      have hsq : ‖x t‖ ^ 2 = r ^ 2 := by
+        rw [ce2_norm_sq_eq]; simp [x]
+        nlinarith [Real.cos_sq_add_sin_sq (t / 4)]
+      nlinarith [norm_nonneg (x t)]
+    refine ⟨x, htraj, by rw [sub_zero, hx_norm 0]; exact half_lt_self hδ, fun htend ↦ ?_⟩
+    have hconst :
+        (fun t ↦ Metric.infDist (x t) {z ∈ S | GameTheory.IsVariationalInequalitySol S F z}) =
+          fun _ ↦ r := by
+      ext t; rw [hsol, Metric.infDist_singleton, dist_zero_right, hx_norm t]
+    rw [hconst] at htend
+    exact hr_pos.ne' (tendsto_nhds_unique (tendsto_const_nhds (x := r)) htend)
+
+/-- Counterexample to Lemma 12 (`main.tex:995-1056`): even for a constant SPD metric `M ≡ Q`,
+unconstrained `S = ℝ²`, and linear strongly monotone Lipschitz `F`, literal Euclidean-norm local
+contraction fails for EVERY step size `α > 0`. -/
+theorem counterexample_lem_T_contraction :
+    ∃ (S : Set (EuclideanSpace ℝ (Fin 2)))
+      (M : EuclideanSpace ℝ (Fin 2) → Matrix (Fin 2) (Fin 2) ℝ)
+      (F : EuclideanSpace ℝ (Fin 2) → EuclideanSpace ℝ (Fin 2))
+      (xbar : EuclideanSpace ℝ (Fin 2)) (L K K_M μ : ℝ),
+      S.Nonempty ∧ IsClosed S ∧ Convex ℝ S ∧ Continuous F ∧
+      IsStateMetricOn Set.univ M ∧ IsUniformMetricBounded S M L ∧ LocallyLipschitzOn S M ∧
+      IsLipschitzOn S F K ∧ IsLipschitzOn S M K_M ∧ IsStronglyMonotoneOperatorOn S F μ ∧
+      GameTheory.IsVariationalInequalitySol S F xbar ∧
+      ∀ α > 0, ∀ U ∈ 𝓝[S] xbar, ∃ x ∈ U,
+        ‖x - xbar‖ < ‖sdspnnStep S α M F x - xbar‖ := by
+  refine ⟨Set.univ, ce2M, ce2F, 0, 3, 5, 1, 1 / 2,
+    ⟨0, Set.mem_univ _⟩, isClosed_univ, convex_univ,
+    (Matrix.toEuclideanCLM (n := Fin 2) (𝕜 := ℝ) ce2A).continuous,
+    fun _ _ ↦ ce2Q_posDef, ce2M_uniformBounded, ce2M_locallyLipschitzOn,
+    ce2F_lipschitzOn, ⟨zero_lt_one, fun x _ y _ ↦ by simp [ce2M]⟩,
+    ce2F_stronglyMonotone, ce2F_viSol_zero, fun α hα U hU ↦ ?_⟩
+  rw [nhdsWithin_univ] at hU
+  obtain ⟨r, hr_pos, hr_sub⟩ := Metric.mem_nhds_iff.mp hU
+  let s : ℝ := r / 8
+  have hs_pos : 0 < s := by positivity
+  let x : EuclideanSpace ℝ (Fin 2) := !₂[2 * s, -3 * s]
+  have hxU : x ∈ U := hr_sub (by
+    rw [Metric.mem_ball, dist_zero_right]
+    have hsq : ‖x‖ ^ 2 < r ^ 2 := by rw [ce2_norm_sq_eq]; simp [x, s]; nlinarith
+    nlinarith [norm_nonneg x])
+  exact ⟨x, hxU, ce2_step_norm_gt α s hα hs_pos⟩
+
+/-- Counterexample to Theorem 13 (`main.tex:1063-1098`): even for a constant SPD metric `M ≡ Q`,
+unconstrained `S = ℝ²`, and linear strongly monotone Lipschitz `F`, literal prefactor-`1`
+Euclidean exponential decay fails for EVERY `lam > 0`, `α > 0`, `γ > 0`, and `δ > 0`. -/
+theorem counterexample_thm_exponential :
+    ∃ (S : Set (EuclideanSpace ℝ (Fin 2)))
+      (M : EuclideanSpace ℝ (Fin 2) → Matrix (Fin 2) (Fin 2) ℝ)
+      (F : EuclideanSpace ℝ (Fin 2) → EuclideanSpace ℝ (Fin 2))
+      (xbar : EuclideanSpace ℝ (Fin 2)) (L K K_M μ : ℝ),
+      S.Nonempty ∧ IsClosed S ∧ Convex ℝ S ∧ Continuous F ∧
+      IsStateMetricOn Set.univ M ∧ IsUniformMetricBounded S M L ∧ LocallyLipschitzOn S M ∧
+      IsLipschitzOn S F K ∧ IsLipschitzOn S M K_M ∧ IsStronglyMonotoneOperatorOn S F μ ∧
+      GameTheory.IsVariationalInequalitySol S F xbar ∧
+      ∀ lam > 0, ∀ α > 0, ∀ γ > 0, ∀ δ > 0,
+        ∃ x : ℝ → EuclideanSpace ℝ (Fin 2),
+          IsSDSPNNTrajectoryOn S lam α M F x (Set.Ici 0) ∧
+          ‖x 0 - xbar‖ < δ ∧
+          ∃ t ∈ Set.Ici (0 : ℝ), ‖x 0 - xbar‖ * Real.exp (-γ * t) < ‖x t - xbar‖ := by
+  refine ⟨Set.univ, ce2M, ce2F, 0, 3, 5, 1, 1 / 2,
+    ⟨0, Set.mem_univ _⟩, isClosed_univ, convex_univ,
+    (Matrix.toEuclideanCLM (n := Fin 2) (𝕜 := ℝ) ce2A).continuous,
+    fun _ _ ↦ ce2Q_posDef, ce2M_uniformBounded, ce2M_locallyLipschitzOn,
+    ce2F_lipschitzOn, ⟨zero_lt_one, fun x _ y _ ↦ by simp [ce2M]⟩,
+    ce2F_stronglyMonotone, ce2F_viSol_zero, fun lam hlam α hα γ hγ δ hδ ↦ ?_⟩
+  let s : ℝ := δ / 8
+  have hs_pos : 0 < s := by positivity
+  refine ⟨ce2Traj lam α s, ce2Traj_isTrajectory lam α s, ?_, ?_⟩
+  · rw [ce2Traj_zero, sub_zero]
+    have hsq : ‖(!₂[(2 : ℝ) * s, -3 * s] : EuclideanSpace ℝ (Fin 2))‖ ^ 2 < δ ^ 2 := by
+      rw [ce2_norm_sq_eq]; simp [s]; nlinarith
+    nlinarith [norm_nonneg (!₂[(2 : ℝ) * s, -3 * s] : EuclideanSpace ℝ (Fin 2))]
+  · obtain ⟨t, ht, _, hinc⟩ := ce2Traj_norm_increases hlam hα hs_pos
+    have hexp_le : Real.exp (-γ * t) ≤ 1 := Real.exp_le_one_iff.mpr (by nlinarith)
+    have hmul : ‖ce2Traj lam α s 0 - 0‖ * Real.exp (-γ * t) ≤ ‖ce2Traj lam α s 0 - 0‖ :=
+      mul_le_of_le_one_right (norm_nonneg _) hexp_le
+    exact ⟨t, ht, lt_of_le_of_lt hmul hinc⟩
+
+end SpecializationsAndCounterexamples
 
 end Papers.arxiv_2607_14519

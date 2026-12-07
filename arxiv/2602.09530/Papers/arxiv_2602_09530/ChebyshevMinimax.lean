@@ -23,7 +23,7 @@ import Mathlib.Analysis.SpecialFunctions.Trigonometric.Chebyshev.RootsExtrema
 This module formalizes the Chebyshev minimax window verification theory, equioscillation and
 minimal-norm optimality conditions, and cross-module synthesis connecting the three-term state
 recurrence, scale normalization, and neural network engine to downstream spectral tasks in
-`arXiv:2602.09530v1` (Sections 3.1, 3.2, 4.3, and 6, and Appendix G).
+`arXiv:2602.09530v2` (Sections 3.1, 3.2, 4.3, and 6, and Appendix G).
 
 ## Main declarations
 

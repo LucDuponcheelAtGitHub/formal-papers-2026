@@ -13,7 +13,10 @@ module
 public import Mathlib.Order.Interval.Finset.Nat
 public import Mathlib.Probability.Distributions.Uniform
 public import Mathlib.Probability.ProductMeasure
+public import PaperLib.Computability.Complexity.AsymptoticNotation
 public import Papers.arxiv_2610_00614.Model
+public import Papers.arxiv_2610_00614.WordRAMArrayAddrs
+public import Papers.arxiv_2610_00614.WordRAMStreamSim
 
 import Mathlib.Data.Finset.Prod
 import Mathlib.Probability.UniformOn
@@ -24,36 +27,48 @@ import TauCeti.Probability.Distributions.Uniform.Finite
 
 This module formalizes the two-sample ordered-distinct-pair parent rule, the rejection-free
 sampling bijection, the parent-array generator consuming $2(n - 1)$ independent uniform integer
-draws, and the single-counter streaming state machine for the young-age preferential recursive tree
-($\alpha = 1$) from Section 3 of Gałązka and Wdowicka, *Total Path Length in Power-Weight Recursive
-Trees: Martingale Limits and Global Fluctuations* (`arXiv:2610.00614v1`), in Lean with standard
-axioms.
+draws, the single-counter streaming state machine, and the unit-cost bounded-word RAM machine
+realizations with $O(\log n)$-bit words and constant-time uniform integer sampling for the
+young-age preferential recursive tree ($\alpha = 1$) from Section 3 of Gałązka and Wdowicka,
+*Total Path Length in Power-Weight Recursive Trees: Martingale Limits and Global Fluctuations*
+(`arXiv:2610.00614v1`), in Lean with standard axioms.
 
 ## Main declarations
 
-* `Papers.«arxiv-2610.00614».distinctPairFinset`, `Papers.«arxiv-2610.00614».distinctPairPMF`,
-  `Papers.«arxiv-2610.00614».distinctPairPMF_map_apply`,
-  `Papers.«arxiv-2610.00614».uniformOfFinset_distinctPairFinset_map_eq`,
-  `Papers.«arxiv-2610.00614».distinctPairPMF_toMeasure_map_eq`:
+* `Papers.arxiv_2610_00614.distinctPairFinset`, `Papers.arxiv_2610_00614.distinctPairPMF`,
+  `Papers.arxiv_2610_00614.distinctPairPMF_map_apply`,
+  `Papers.arxiv_2610_00614.uniformOfFinset_distinctPairFinset_map_eq`,
+  `Papers.arxiv_2610_00614.distinctPairPMF_toMeasure_map_eq`:
   ordered distinct pairs $\{(u, v) : 1 \le u, v \le n,\ u \ne v\}$ and Proposition 3.1 proving
   that $\max(U, V) - 1$ has the exact young-age parent law $2 i / (n (n - 1))$.
-* `Papers.«arxiv-2610.00614».rejectionFreePairEquiv`,
-  `Papers.«arxiv-2610.00614».youngAgeStepSample`:
+* `Papers.arxiv_2610_00614.rejectionFreePairEquiv`,
+  `Papers.arxiv_2610_00614.youngAgeStepSample`:
   explicit rejection-free bijection from $\{1, \ldots, n\} \times \{1, \ldots, n - 1\}$ onto
   `distinctPairFinset n` and single-step parent draw.
-* `Papers.«arxiv-2610.00614».generateYoungAgeParents`,
-  `Papers.«arxiv-2610.00614».youngAgeSampleMeasure`,
-  `Papers.«arxiv-2610.00614».map_generateYoungAgeParents_eq`:
+* `Papers.arxiv_2610_00614.generateYoungAgeParents`,
+  `Papers.arxiv_2610_00614.youngAgeSampleMeasure`,
+  `Papers.arxiv_2610_00614.map_generateYoungAgeParents_eq`:
   rejection-free parent-array generator consuming $2(n - 1)$ independent uniform integer draws and
   producing $(K_2, \ldots, K_n)$ with its exact joint distribution under `powerTreeMeasure 1`.
-* `Papers.«arxiv-2610.00614».YoungAgeStreamState`,
-  `Papers.«arxiv-2610.00614».youngAgeStreamStep`,
-  `Papers.«arxiv-2610.00614».runYoungAgeStream`,
-  `Papers.«arxiv-2610.00614».runYoungAgeStream_snd_eq_generateYoungAgeParents`,
-  `Papers.«arxiv-2610.00614».map_runYoungAgeStream_snd_eq`:
+* `Papers.arxiv_2610_00614.YoungAgeStreamState`,
+  `Papers.arxiv_2610_00614.youngAgeStreamStep`,
+  `Papers.arxiv_2610_00614.runYoungAgeStream`,
+  `Papers.arxiv_2610_00614.runYoungAgeStream_snd_eq_generateYoungAgeParents`,
+  `Papers.arxiv_2610_00614.map_runYoungAgeStream_snd_eq`:
   single-counter streaming transition step, its full $n - 1$-step execution from initial state
   `⟨0⟩`, agreement with `generateYoungAgeParents`, and exact joint edge-stream law under
   `powerTreeMeasure 1`.
+* `Papers.arxiv_2610_00614.WordRAMRandInstr`, `Papers.arxiv_2610_00614.WordRAMRandProgram`,
+  `Papers.arxiv_2610_00614.WordRAMRandState`, `Papers.arxiv_2610_00614.randStepPMF`,
+  `Papers.arxiv_2610_00614.runStepsPMF`, `Papers.arxiv_2610_00614.youngAgeWordBits`,
+  `Papers.arxiv_2610_00614.youngAgeWordBound`, `Papers.arxiv_2610_00614.youngAgeArrayProg`,
+  `Papers.arxiv_2610_00614.youngAgeStreamProg`,
+  `Papers.arxiv_2610_00614.youngAge_wordRAM_generation_complexity`:
+  unit-cost bounded-word RAM model extending `PaperLib.Computability.WordRAM` with constant-time
+  uniform integer sampling and write-only edge streaming, $O(\log n)$-bit word width, exact
+  $\Theta(n)$ time and $\Theta(n)$ space parent-array generation, $O(1)$ extra working space
+  streaming generation, and exact distributional equivalence with `powerTreeMeasure 1`
+  (Corollary 3.2).
 
 ## Source correspondence
 
@@ -64,7 +79,11 @@ axioms.
   `rejectionFreePairEquiv`, `youngAgeStepSample`, `generateYoungAgeParents`,
   `youngAgeSampleMeasure`, `map_generateYoungAgeParents_eq`, `YoungAgeStreamState`,
   `youngAgeStreamStep`, `runYoungAgeStream`, `runYoungAgeStream_snd_eq_generateYoungAgeParents`,
-  `map_runYoungAgeStream_snd_eq`.
+  `map_runYoungAgeStream_snd_eq`, `youngAgeArrayProg`, `youngAgeStreamProg`,
+  `youngAgeArrayProg_time_isTheta`, `youngAgeArrayProg_space_isTheta`,
+  `map_youngAgeArrayProg_toMeasure_eq`, `youngAgeStreamProg_time_isTheta`,
+  `youngAgeStreamProg_extraSpace_isBigO_one`, `map_youngAgeStreamProg_toMeasure_eq`,
+  `youngAge_wordRAM_generation_complexity`.
 -/
 
 public section
@@ -272,6 +291,12 @@ def rejectionFreePairEquiv (n : ℕ) :
       · have hnot : ¬ y.1.2 - 1 < y.1.1 := by omega
         simp only [hlt, ite_false, hnot]; omega
 
+/-- Unfolding identity for `rejectionFreePairEquiv`. -/
+theorem rejectionFreePairEquiv_def (n : ℕ)
+    (x : ↥(Finset.Icc 1 n ×ˢ Finset.Icc 1 (n - 1))) :
+    (rejectionFreePairEquiv n x : ℕ × ℕ) =
+      (x.1.1, if x.1.2 < x.1.1 then x.1.2 else x.1.2 + 1) := by rfl
+
 /-- Forward underlying-pair evaluation of `rejectionFreePairEquiv`. -/
 @[simp]
 theorem coe_rejectionFreePairEquiv_apply (n : ℕ)
@@ -424,6 +449,15 @@ def runYoungAgeStream (n : ℕ)
     (samples : ∀ k : Fin (n - 1), Fin (k.val + 2) × Fin (k.val + 1)) :
     YoungAgeStreamState × Vector (ℕ × ℕ) (n - 1) :=
   (runYoungAgeStreamAux (n - 1) samples).1
+
+/-- Unfolding identity for `runYoungAgeStream`. -/
+theorem runYoungAgeStream_def (n : ℕ)
+    (samples : ∀ k : Fin (n - 1), Fin (k.val + 2) × Fin (k.val + 1)) :
+    runYoungAgeStream n samples =
+      (⟨n - 1⟩,
+        Vector.ofFn (fun k : Fin (n - 1) ↦ (k.val + 2, youngAgeStepSample k.val (samples k)))) := by
+  exact Prod.ext (runYoungAgeStreamAux (n - 1) samples).2
+    (runYoungAgeStreamAux_snd_eq_ofFn (n - 1) samples)
 
 /-- Unfolding identity for `runYoungAgeStream` at $n \le 1$ (zero insertion steps). -/
 theorem runYoungAgeStream_of_le_one {n : ℕ} (hn : n ≤ 1)
@@ -673,5 +707,257 @@ theorem map_runYoungAgeStream_snd_eq (n : ℕ) :
     simp [attach]
   rw [hL, hR, ← Measure.map_map hm_att hm_gen, map_generateYoungAgeParents_eq n,
     Measure.map_map hm_att hm_pc]
+
+/-! ### Unit-Cost Bounded-Word RAM Realization and Generation Complexity (Corollary 3.2) -/
+
+/-- Extract the length-`(n - 1)` parent vector from memory cells `0..n - 2` of a
+`WordRAMRandState`. -/
+@[expose] def extractWordRAMParents (n : ℕ) : Option WordRAMRandState → Vector ℕ (n - 1)
+  | none => Vector.replicate (n - 1) 0
+  | some st => Vector.ofFn (fun k : Fin (n - 1) ↦ st.core.mem k.val)
+
+/-- Extract the length-`(n - 1)` emitted directed-edge vector from the output stream of a
+`WordRAMRandState`. -/
+@[expose] def extractWordRAMStreamVec (n : ℕ) : Option WordRAMRandState → Vector (ℕ × ℕ) (n - 1)
+  | none => Vector.replicate (n - 1) (0, 0)
+  | some st =>
+    if h : st.stream.length = n - 1 then ⟨st.stream.toArray, by simpa using h⟩
+    else Vector.replicate (n - 1) (0, 0)
+
+/-- The unit-cost step count of `youngAgeArrayProg` is $\Theta(n)$. -/
+theorem youngAgeArrayProg_time_isTheta :
+    Computability.IsTheta (fun n : ℕ ↦ (youngAgeArraySteps n : ℝ)) (fun n : ℕ ↦ (n : ℝ)) := by
+  refine Computability.isTheta_iff_exists_pos.mpr
+    ⟨5, by norm_num, 12, by norm_num, 2, fun n hn ↦ ?_⟩
+  have hsteps : youngAgeArraySteps n = 11 * (n - 1) + 6 := youngAgeArraySteps_ge hn
+  have hf_nonneg : 0 ≤ (youngAgeArraySteps n : ℝ) := Nat.cast_nonneg _
+  have hn_nonneg : 0 ≤ (n : ℝ) := Nat.cast_nonneg _
+  rw [abs_of_nonneg hf_nonneg, abs_of_nonneg hn_nonneg, hsteps]
+  have h1 : 5 * n ≤ 11 * (n - 1) + 6 := by omega
+  have h2 : 11 * (n - 1) + 6 ≤ 12 * n := by omega
+  exact ⟨by exact_mod_cast h1, by exact_mod_cast h2⟩
+
+/-- The word-space footprint `youngAgeArraySpace n` of `youngAgeArrayProg` is $\Theta(n)$. -/
+theorem youngAgeArrayProg_space_isTheta :
+    Computability.IsTheta (fun n : ℕ ↦ (youngAgeArraySpace n : ℝ)) (fun n : ℕ ↦ (n : ℝ)) := by
+  refine Computability.isTheta_iff_exists_pos.mpr
+    ⟨1, by norm_num, 8, by norm_num, 2, fun n hn ↦ ?_⟩
+  have hspace := youngAgeArraySpace_ge hn
+  have hf_nonneg : 0 ≤ (youngAgeArraySpace n : ℝ) := Nat.cast_nonneg _
+  have hn_nonneg : 0 ≤ (n : ℝ) := Nat.cast_nonneg _
+  rw [abs_of_nonneg hf_nonneg, abs_of_nonneg hn_nonneg, hspace]
+  have h1 : 1 * n ≤ 8 + (n - 1) := by omega
+  have h2 : 8 + (n - 1) ≤ 8 * n := by omega
+  exact ⟨by exact_mod_cast h1, by exact_mod_cast h2⟩
+
+/-- Exact working-space word count of `youngAgeArrayProg` (registers plus all accessed memory
+cells) on any valid non-trapping execution trace equals `youngAgeArraySpace n`. -/
+theorem youngAgeArrayProg_space_spec (n : ℕ) (draws : ℕ → ℕ)
+    (hvalid : runDetWithDraws (youngAgeWordBound n) youngAgeArrayProg draws
+      (youngAgeArraySteps n) (initRandState [n]) ≠ none) :
+    youngAgeArrayProg.numRegs +
+        (randAccessedAddresses (youngAgeWordBound n) youngAgeArrayProg draws
+          (youngAgeArraySteps n) (initRandState [n])).card =
+      youngAgeArraySpace n := by
+  by_cases hn : n < 2
+  · rw [youngAgeArrayProg_det_addrs_lt hn draws, Finset.card_singleton, youngAgeArrayProg_numRegs,
+      youngAgeArraySpace_lt hn]
+  · obtain ⟨hr, hw⟩ := youngAgeArrayProg_det_addrs (by omega) draws hvalid
+    have hacc : randAccessedAddresses (youngAgeWordBound n) youngAgeArrayProg draws
+        (youngAgeArraySteps n) (initRandState [n]) = Finset.range (n - 1) := by
+      rw [randAccessedAddresses_def, hr, hw]
+      ext a
+      simp only [Finset.mem_union, Finset.mem_singleton, Finset.mem_range]
+      constructor
+      · rintro (rfl | ha)
+        · omega
+        · exact ha
+      · exact Or.inr
+    rw [hacc, Finset.card_range, youngAgeArrayProg_numRegs, youngAgeArraySpace_ge (by omega)]
+
+/-- Exact joint parent-array law for the unit-cost bounded-word RAM generator `youngAgeArrayProg`:
+pushing its halting distribution at time `youngAgeArraySteps n` forward by reading memory cells
+`0..n - 2` yields the exact joint distribution of `(K_2, ..., K_n)` under `powerTreeMeasure 1`. -/
+theorem map_youngAgeArrayProg_toMeasure_eq (n : ℕ) :
+    ((runStepsPMF (youngAgeWordBound n) youngAgeArrayProg (youngAgeArraySteps n)
+        (initRandState [n])).toMeasure).map (extractWordRAMParents n) =
+      MeasureTheory.Measure.map
+        (fun ω ↦ Vector.ofFn (fun k : Fin (n - 1) ↦ parentChoice (k.val + 2) ω))
+        (powerTreeMeasure 1) := by
+  by_cases hn : n < 2
+  · have hn1 : n - 1 = 0 := by omega
+    rw [youngAgeArraySteps_lt hn, youngAgeArrayProg_prelude_le_one hn, PMF.toMeasure_pure,
+      Measure.map_dirac]
+    have hconst1 : extractWordRAMParents n (some ⟨⟨19, Function.update (Function.update
+        (Function.update (initRandState [n]).core.regs 6 1) 7 2) 0 n,
+        (initRandState [n]).core.mem⟩, []⟩) =
+        Vector.ofFn (fun k : Fin (n - 1) ↦ Fin.elim0 (by have := k.isLt; omega)) := by
+      refine Vector.ext fun i hi ↦ ?_; omega
+    rw [hconst1]
+    have hconst2 : (fun ω : TreeSampleSpace ↦
+        Vector.ofFn (fun k : Fin (n - 1) ↦ parentChoice (k.val + 2) ω)) =
+        fun _ ↦ Vector.ofFn (fun k : Fin (n - 1) ↦ Fin.elim0 (by have := k.isLt; omega)) := by
+      funext ω; refine Vector.ext fun i hi ↦ ?_; omega
+    rw [hconst2, Measure.map_const]
+    simp
+  · rw [youngAgeArrayProg_full_run (by omega),
+      PMF.toMeasure_map _ _ (Measurable.of_discrete),
+      PMF.map_comp, ← PMF.toMeasure_map _ _ (Measurable.of_discrete),
+      piStepPairPMF_toMeasure_eq_pi]
+    have hfn : (extractWordRAMParents n ∘ fun samples ↦
+        let st := arrayIterStateRaw n (n - 1) samples
+        some { st with core := { st.core with pc := 6 } }) = generateYoungAgeParents n := by
+      funext samples
+      refine Vector.ext fun i hi ↦ ?_
+      simp [extractWordRAMParents, arrayIterStateRaw_mem_lt (n - 1) samples hi,
+        youngAgeRawStep_def, youngAgeStepSample_eq_ite]
+    rw [hfn, ← youngAgeSampleMeasure_def n, map_generateYoungAgeParents_eq]
+
+/-- The unit-cost step count of `youngAgeStreamProg` is $\Theta(n)$. -/
+theorem youngAgeStreamProg_time_isTheta :
+    Computability.IsTheta (fun n : ℕ ↦ (youngAgeStreamSteps n : ℝ)) (fun n : ℕ ↦ (n : ℝ)) := by
+  refine Computability.isTheta_iff_exists_pos.mpr
+    ⟨6, by norm_num, 13, by norm_num, 2, fun n hn ↦ ?_⟩
+  have hsteps := youngAgeStreamSteps_ge hn
+  have hf_nonneg : 0 ≤ (youngAgeStreamSteps n : ℝ) := Nat.cast_nonneg _
+  have hn_nonneg : 0 ≤ (n : ℝ) := Nat.cast_nonneg _
+  rw [abs_of_nonneg hf_nonneg, abs_of_nonneg hn_nonneg, hsteps]
+  have h1 : 6 * n ≤ 12 * (n - 1) + 6 := by omega
+  have h2 : 12 * (n - 1) + 6 ≤ 13 * n := by omega
+  exact ⟨by exact_mod_cast h1, by exact_mod_cast h2⟩
+
+/-- Uniform constant upper bound on the extra working-space words used by `youngAgeStreamProg`
+across all word bounds `W`, draw streams `draws`, and step budgets `t` (`≤ 9` words total, with
+zero memory writes). -/
+theorem youngAgeStreamProg_extraSpace_bound (n W : ℕ) (draws : ℕ → ℕ) (t : ℕ) :
+    youngAgeStreamProg.numRegs +
+        (randAccessedAddresses W youngAgeStreamProg draws t (initRandState [n])).card ≤
+      youngAgeStreamWorkingSpace n ∧
+      youngAgeStreamProg.numRegs +
+        (randWriteAddresses W youngAgeStreamProg draws t (initRandState [n])).card = 8 := by
+  have hw := youngAgeStreamProg_writtenAddresses_eq_empty W draws t (initRandState [n])
+  have hr := youngAgeStreamProg_readAddresses_subset W draws t n
+  have hacc : randAccessedAddresses W youngAgeStreamProg draws t (initRandState [n]) ⊆ {0} := by
+    rw [randAccessedAddresses_def, hw, Finset.union_empty]
+    exact hr
+  have hcard : (randAccessedAddresses W youngAgeStreamProg draws t
+      (initRandState [n])).card ≤ 1 := by
+    calc (randAccessedAddresses W youngAgeStreamProg draws t (initRandState [n])).card
+        ≤ ({0} : Finset ℕ).card := Finset.card_le_card hacc
+      _ = 1 := Finset.card_singleton 0
+  constructor
+  · rw [youngAgeStreamWorkingSpace_def, youngAgeStreamProg_numRegs]
+    omega
+  · rw [hw, Finset.card_empty, youngAgeStreamProg_numRegs]
+
+/-- The extra working-space word count `youngAgeStreamWorkingSpace n` of `youngAgeStreamProg` is
+$O(1)$. -/
+theorem youngAgeStreamProg_extraSpace_isBigO_one :
+    Computability.IsBigO (fun n : ℕ ↦ (youngAgeStreamWorkingSpace n : ℝ))
+      (fun _ : ℕ ↦ (1 : ℝ)) := by
+  refine Computability.isBigO_iff_exists_pos.mpr ⟨9, by norm_num, 0, fun n _ ↦ ?_⟩
+  simp [youngAgeStreamWorkingSpace_def]
+
+/-- Exact joint edge-stream law for the unit-cost bounded-word RAM streaming generator
+`youngAgeStreamProg`: pushing its halting distribution at time `youngAgeStreamSteps n` forward by
+reading the write-only output stream yields the exact joint distribution of
+`((2, K_2), ..., (n, K_n))` under `powerTreeMeasure 1`. -/
+theorem map_youngAgeStreamProg_toMeasure_eq (n : ℕ) :
+    ((runStepsPMF (youngAgeWordBound n) youngAgeStreamProg (youngAgeStreamSteps n)
+        (initRandState [n])).toMeasure).map (extractWordRAMStreamVec n) =
+      MeasureTheory.Measure.map
+        (fun ω ↦ Vector.ofFn (fun k : Fin (n - 1) ↦ (k.val + 2, parentChoice (k.val + 2) ω)))
+        (powerTreeMeasure 1) := by
+  by_cases hn : n < 2
+  · have hn1 : n - 1 = 0 := by omega
+    rw [youngAgeStreamSteps_lt hn, youngAgeStreamProg_prelude_le_one hn, PMF.toMeasure_pure,
+      Measure.map_dirac]
+    have hconst1 : extractWordRAMStreamVec n (some ⟨⟨20, Function.update (Function.update
+        (Function.update (initRandState [n]).core.regs 6 1) 7 2) 0 n,
+        (initRandState [n]).core.mem⟩, []⟩) =
+        Vector.ofFn (fun k : Fin (n - 1) ↦ Fin.elim0 (by have := k.isLt; omega)) := by
+      refine Vector.ext fun i hi ↦ ?_; omega
+    rw [hconst1]
+    have hconst2 : (fun ω : TreeSampleSpace ↦
+        Vector.ofFn (fun k : Fin (n - 1) ↦ (k.val + 2, parentChoice (k.val + 2) ω))) =
+        fun _ ↦ Vector.ofFn (fun k : Fin (n - 1) ↦ Fin.elim0 (by have := k.isLt; omega)) := by
+      funext ω; refine Vector.ext fun i hi ↦ ?_; omega
+    rw [hconst2, Measure.map_const]
+    simp
+  · rw [youngAgeStreamProg_full_run (by omega),
+      PMF.toMeasure_map _ _ (Measurable.of_discrete),
+      PMF.map_comp, ← PMF.toMeasure_map _ _ (Measurable.of_discrete),
+      piStepPairPMF_toMeasure_eq_pi]
+    have hfn : (extractWordRAMStreamVec n ∘ fun samples ↦
+        let st := streamIterStateRaw n (n - 1) samples
+        some { st with core := { st.core with pc := 6 } }) =
+        fun samples ↦ (runYoungAgeStream n samples).2 := by
+      funext samples
+      dsimp only [Function.comp_def, extractWordRAMStreamVec]
+      have hlen : (streamIterStateRaw n (n - 1) samples).stream.length = n - 1 := by
+        rw [streamIterStateRaw_stream, List.length_ofFn]
+      split_ifs
+      refine Vector.ext fun i hi ↦ ?_
+      rw [getElem_runYoungAgeStream_snd n samples i hi]
+      change (streamIterStateRaw n (n - 1) samples).stream[i] =
+        (i + 2, youngAgeStepSample i (samples ⟨i, hi⟩))
+      simp [streamIterStateRaw_stream, youngAgeRawStep_def, youngAgeStepSample_eq_ite]
+    rw [hfn, ← youngAgeSampleMeasure_def n, map_runYoungAgeStream_snd_eq]
+
+/-- **Corollary 3.2** (Generation complexity): In a unit-cost bounded-word RAM model with
+$O(\log n)$-bit words (`youngAgeWordBits_isBigO_log`) and constant-time uniform integer sampling
+(`sampleUnif`), the parent-array program `youngAgeArrayProg` generates `(K_2, ..., K_n)` with
+the exact distribution under `powerTreeMeasure 1` in $\Theta(n)$ time and $\Theta(n)$ space, while
+the write-only streaming program `youngAgeStreamProg` generates the exact directed edge stream
+`((2, K_2), ..., (n, K_n))` in $\Theta(n)$ time and $O(1)$ extra working space. -/
+theorem youngAge_wordRAM_generation_complexity :
+    Computability.IsBigO (fun n : ℕ ↦ (youngAgeWordBits n : ℝ))
+        (fun n : ℕ ↦ Real.log n) ∧
+      Computability.IsTheta (fun n : ℕ ↦ (youngAgeArraySteps n : ℝ)) (fun n : ℕ ↦ (n : ℝ)) ∧
+      Computability.IsTheta (fun n : ℕ ↦ (youngAgeArraySpace n : ℝ)) (fun n : ℕ ↦ (n : ℝ)) ∧
+      (∀ n : ℕ,
+        (∀ o ∈ (runStepsPMF (youngAgeWordBound n) youngAgeArrayProg (youngAgeArraySteps n)
+            (initRandState [n])).support,
+          ∃ st, o = some st ∧ youngAgeArrayProg.IsHalted st) ∧
+        (∀ draws, runDetWithDraws (youngAgeWordBound n) youngAgeArrayProg draws
+            (youngAgeArraySteps n) (initRandState [n]) ≠ none →
+          youngAgeArrayProg.numRegs +
+            (randAccessedAddresses (youngAgeWordBound n) youngAgeArrayProg draws
+              (youngAgeArraySteps n) (initRandState [n])).card = youngAgeArraySpace n) ∧
+        ((runStepsPMF (youngAgeWordBound n) youngAgeArrayProg (youngAgeArraySteps n)
+            (initRandState [n])).toMeasure).map (extractWordRAMParents n) =
+          MeasureTheory.Measure.map
+            (fun ω ↦ Vector.ofFn (fun k : Fin (n - 1) ↦ parentChoice (k.val + 2) ω))
+            (powerTreeMeasure 1)) ∧
+      Computability.IsTheta (fun n : ℕ ↦ (youngAgeStreamSteps n : ℝ)) (fun n : ℕ ↦ (n : ℝ)) ∧
+      Computability.IsBigO (fun n : ℕ ↦ (youngAgeStreamWorkingSpace n : ℝ))
+        (fun _ : ℕ ↦ (1 : ℝ)) ∧
+      (∀ n : ℕ,
+        (∀ o ∈ (runStepsPMF (youngAgeWordBound n) youngAgeStreamProg (youngAgeStreamSteps n)
+            (initRandState [n])).support,
+          ∃ st, o = some st ∧ youngAgeStreamProg.IsHalted st) ∧
+        (∀ W draws t,
+          youngAgeStreamProg.numRegs +
+            (randAccessedAddresses W youngAgeStreamProg draws t (initRandState [n])).card ≤
+              youngAgeStreamWorkingSpace n ∧
+          youngAgeStreamProg.numRegs +
+            (randWriteAddresses W youngAgeStreamProg draws t (initRandState [n])).card = 8) ∧
+        ((runStepsPMF (youngAgeWordBound n) youngAgeStreamProg (youngAgeStreamSteps n)
+            (initRandState [n])).toMeasure).map (extractWordRAMStreamVec n) =
+          MeasureTheory.Measure.map
+            (fun ω ↦
+              Vector.ofFn (fun k : Fin (n - 1) ↦ (k.val + 2, parentChoice (k.val + 2) ω)))
+            (powerTreeMeasure 1)) :=
+  ⟨youngAgeWordBits_isBigO_log,
+    youngAgeArrayProg_time_isTheta,
+    youngAgeArrayProg_space_isTheta,
+    fun n ↦ ⟨youngAgeArrayProg_halts_with_prob_one n,
+      youngAgeArrayProg_space_spec n,
+      map_youngAgeArrayProg_toMeasure_eq n⟩,
+    youngAgeStreamProg_time_isTheta,
+    youngAgeStreamProg_extraSpace_isBigO_one,
+    fun n ↦ ⟨youngAgeStreamProg_halts_with_prob_one n,
+      youngAgeStreamProg_extraSpace_bound n,
+      map_youngAgeStreamProg_toMeasure_eq n⟩⟩
 
 end Papers.arxiv_2610_00614

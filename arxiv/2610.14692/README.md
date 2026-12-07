@@ -1,11 +1,13 @@
 # Diagonalization of Skew-Hermitian Dual Quaternion Matrices and $\phi$-Hermitian Dual Quaternion Matrices (`arXiv:2610.14692`)
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 ## Source & Attribution
 
 - **Title**: *Diagonalization of skew-Hermitian dual quaternion matrices and $\phi$-Hermitian dual quaternion matrices*
 - **Author(s)**: Cailing Yao, Bingzhe Hou
 - **Copyright**: Copyright © 2026 Cailing Yao, Bingzhe Hou (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2610.14692 (`arXiv:2610.14692`); arXiv math.RA (2026)
+- **Source**: https://arxiv.org/abs/2610.14692 (`arXiv:2610.14692v1`); arXiv math.RA (2026)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` is an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
@@ -16,10 +18,10 @@
 
 This formalization covers all definitions, lemmas, propositions, remarks, and main theorems from Sections 2–4 of `arXiv:2610.14692`, proved completely under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`):
 
-1. **Unitary diagonalization of skew-Hermitian dual quaternion matrices (Section 3, Theorem 3.8 )**: Every skew-Hermitian dual quaternion matrix $A = A_{st} + A_{\mathcal{I}}\varepsilon \in \mathbb{DQ}^{n \times n}$ ($A^* = -A$) is unitarily equivalent ($W A W^* = \Sigma$) to a dual-purely-imaginary diagonal matrix
+1. **Unitary diagonalization of skew-Hermitian dual quaternion matrices (Section 3, Theorem 3.8)**: Every skew-Hermitian dual quaternion matrix $A = A_{st} + A_{\mathcal{I}}\varepsilon \in \mathbb{DQ}^{n \times n}$ ($A^* = -A$) is unitarily equivalent ($W A W^* = \Sigma$) to a dual-purely-imaginary diagonal matrix
    $$\Sigma = \mathrm{diag}\bigl(r_1 \boldsymbol{i} + R_{11}\boldsymbol{i}\varepsilon, \dots, r_r \boldsymbol{i} + R_{rk_r}\boldsymbol{i}\varepsilon\bigr)$$
-   with $0 \le r_1 < \dots < r_r$, $R_{i1} \le \dots \le R_{ik_i}$, and $\sum_{i=1}^r k_i = n$, and every diagonal entry of $\Sigma$ is a right eigenvalue of $A$.
-2. **Generalized Autonne–Takagi factorization of $\phi$-Hermitian dual quaternion matrices (Section 4, Theorem 4.15 & Remark 4.16)**: For every unit quaternion $\phi \in \mathbb{S}^3$ and every $\phi$-Hermitian dual quaternion matrix $A \in \mathbb{DQ}^{n \times n}$ ($\overline{A}^\phi = A^*$), there exist a unitary dual quaternion matrix $W \in \mathbb{DQ}^{n \times n}$ and a real-dual diagonal matrix $\Lambda$ with strictly increasing primal parts $r_1 < \dots < r_r$ and nondecreasing infinitesimal parts $R_{i1} \le \dots \le R_{im_i}$ such that $W A W^{*\phi} = \Lambda$. When $\phi \in \mathbb{S}$ (pure imaginary unit quaternion), the primal diagonal entries satisfy $0 \le r_1 < \dots < r_r$.
+   ordered contiguously with $0 \le r_1 < \dots < r_r$, $R_{i1} \le \dots \le R_{ik_i}$, and $\sum_{i=1}^r k_i = n$, and every diagonal entry of $\Sigma$ is a right eigenvalue of $A$.
+2. **Generalized Autonne–Takagi factorization of $\phi$-Hermitian dual quaternion matrices (Section 4, Theorem 4.15 & Remark 4.16)**: For every unit quaternion $\phi \in \mathbb{S}^3$ and every $\phi$-Hermitian dual quaternion matrix $A \in \mathbb{DQ}^{n \times n}$ ($\overline{A}^\phi = A^*$), there exist a unitary dual quaternion matrix $W \in \mathbb{DQ}^{n \times n}$ and a real-dual diagonal matrix $\Lambda$ ordered contiguously with strictly increasing primal parts $r_1 < \dots < r_r$ and nondecreasing infinitesimal parts $R_{i1} \le \dots \le R_{im_i}$ such that $W A W^{*\phi} = \Lambda$. When $\phi \in \mathbb{S}$ (pure imaginary unit quaternion), the diagonal entries are nonnegative in the Section 2 dual-number order ($0 \le r_1 < \dots < r_r$ and $r_s = 0 \implies R_{sj} \ge 0$).
 
 ## Module Mapping
 

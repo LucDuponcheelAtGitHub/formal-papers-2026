@@ -22,7 +22,7 @@ import Mathlib.Analysis.SpecialFunctions.Pow.Real
 /-!
 # Quantum Linear Programming Complexity, Prototype Speedups, and Random PDE Advantage
 
-Lean 4 formalization of Sections 3.1 (`\label{Sec:cost}`, lines 536–617, Tables 1–3), 3.2
+Lean 4 formalization of Sections 3.1 (lines 536–617, Tables 1–3), 3.2
 (lines 618–663, Tables 4–5), and 4.2 complexity and quantum-advantage analysis (lines 812–855,
 Tables 7–8), together with an end-to-end Young-measure synthesis, of Shi Jin, Nana Liu,
 Mária Lukáčová-Medviďová, and Yuhuan Yuan, *Quantum algorithms for Young measures -- applications
@@ -57,26 +57,26 @@ to nonlinear partial differential equations* (`arXiv:2604.11825v1`,
 
 ## Main declarations
 
-- `Papers.«arxiv-2604.11825».ipmCostScale`, `Papers.«arxiv-2604.11825».sipmCostScale`,
-  `Papers.«arxiv-2604.11825».qipmCostScale`, `Papers.«arxiv-2604.11825».qzsgCostScale`,
-  `Papers.«arxiv-2604.11825».qcpQueryCostScale`, `Papers.«arxiv-2604.11825».qcpGateCostScale`,
-  `Papers.«arxiv-2604.11825».qsdpCostScale`.
-- `Papers.«arxiv-2604.11825».isPrimalFeasible_iff_diagonal_posSemidef_trace`,
-  `Papers.«arxiv-2604.11825».structuredYoungLP_cost_bounds`,
-  `Papers.«arxiv-2604.11825».detAllStepMatrix_table3_bounds`,
-  `Papers.«arxiv-2604.11825».particleMethod_dimension_invariance`.
-- `Papers.«arxiv-2604.11825».tendsto_phaseQuadrature_advantage_atTop_iff`,
-  `Papers.«arxiv-2604.11825».tendsto_spectral_advantage_zero`,
-  `Papers.«arxiv-2604.11825».detAllStepMatrix_no_direct_advantage`.
-- `Papers.«arxiv-2604.11825».prototype3D_sipm_qcp_speedup_exponents`,
-  `Papers.«arxiv-2604.11825».randAllStepMatrix_table7_bounds`,
-  `Papers.«arxiv-2604.11825».tendsto_randDirect_div_qcpQuery_atTop_iff`,
-  `Papers.«arxiv-2604.11825».randObservable_gt_directCollocation`,
-  `Papers.«arxiv-2604.11825».youngMeasure_qlp_end_to_end`.
+- `Papers.arxiv_2604_11825.ipmCostScale`, `Papers.arxiv_2604_11825.sipmCostScale`,
+  `Papers.arxiv_2604_11825.qipmCostScale`, `Papers.arxiv_2604_11825.qzsgCostScale`,
+  `Papers.arxiv_2604_11825.qcpQueryCostScale`, `Papers.arxiv_2604_11825.qcpGateCostScale`,
+  `Papers.arxiv_2604_11825.qsdpCostScale`.
+- `Papers.arxiv_2604_11825.isPrimalFeasible_iff_diagonal_posSemidef_trace`,
+  `Papers.arxiv_2604_11825.structuredYoungLP_cost_bounds`,
+  `Papers.arxiv_2604_11825.detAllStepMatrix_table3_bounds`,
+  `Papers.arxiv_2604_11825.particleMethod_dimension_invariance`.
+- `Papers.arxiv_2604_11825.tendsto_phaseQuadrature_advantage_atTop_iff`,
+  `Papers.arxiv_2604_11825.tendsto_spectral_advantage_zero`,
+  `Papers.arxiv_2604_11825.detAllStepMatrix_no_direct_advantage`.
+- `Papers.arxiv_2604_11825.prototype3D_sipm_qcp_speedup_exponents`,
+  `Papers.arxiv_2604_11825.randAllStepMatrix_table7_bounds`,
+  `Papers.arxiv_2604_11825.tendsto_randDirect_div_qcpQuery_atTop_iff`,
+  `Papers.arxiv_2604_11825.randObservable_gt_directCollocation`,
+  `Papers.arxiv_2604_11825.youngMeasure_qlp_end_to_end`.
 
 ## Source correspondence
 
-- `\label{Sec:cost}`, Tables 1–3 (lines 536–617): Sections 1–3 below (noting that the inline
+- Section 3.1, Tables 1–3 (lines 536–617): Sections 1–3 below (noting that the inline
   display `O(N^{c-q}/\epsilon) = O(N^{c-q-k})` at line 607 is a typographical slip for
   `O(N^{c-q} \epsilon) = O(N^{c-q-k})` stated in the preceding sentence).
 - Section 3.2, Tables 4–5 (lines 618–663): Section 4 below.

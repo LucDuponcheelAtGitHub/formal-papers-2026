@@ -1,10 +1,12 @@
 # Nagy and Pollard-Hilding-Type Stability of Hilbert-Schmidt Frames
 
-Lean 4 formalization of the paper *Nagy and Pollard-Hilding-Type Stability of Hilbert-Schmidt Frames* (`arXiv:2609.22528v2`) by Jyoti, Ruchi, and Lalit Kumar Vashisht.
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
+Lean 4 formalization of the paper *Nagy and Pollard-Hilding-Type Stability of Hilbert-Schmidt Frames* (`arXiv:2609.22528v1`) by Jyoti, Ruchi, and Lalit Kumar Vashisht.
 
 ## Formalization Notes
 
-Source: Jyoti, Ruchi, Lalit Kumar Vashisht, *Nagy and Pollard-Hilding-Type Stability of Hilbert-Schmidt Frames*, `arXiv:2609.22528v2` (`LalitKV.tex`).
+Source: Jyoti, Ruchi, Lalit Kumar Vashisht, *Nagy and Pollard-Hilding-Type Stability of Hilbert-Schmidt Frames*, `arXiv:2609.22528v1` (`LalitKV.tex`).
 
 - **Pollard–Hilding sequence stability (Definition 2.6, `IsPollardHildingStableSeq`)**: In `LalitKV.tex`, Retherford's Pollard–Hilding stability condition is stated with universal quantification over all $k > 0$ and coefficient bound $\min\{1, 2^{1 - 1/k}\}$, under which taking $k \to 0^+$ forces $x = y$ (proved in `eq_of_literalPollardHildingStableSeq`). In `Preliminaries.lean`, `IsPollardHildingStableSeq` is formalized with existential quantification over $k > 0$ and coefficient bound $\min\{1, 2^{k-1}\}$ (matching Retherford 1964, Hilding 1948, and Theorems 4.1 and 4.4), together with a non-trivial witness `x ≠ y`.
 - **Fixed exponent in Pollard–Hilding frame stability (Theorems 4.1 and 4.4)**: In `LalitKV.tex`, Theorems 4.1 and 4.4 phrase the hypothesis "for each $k > 0$, there exist constants $\lambda_1, \lambda_2 \ge 0$...", whereas the proofs, frame bounds, and Examples 4.3 and 4.5 fix a single exponent $k > 0$ and constants $\lambda_1, \lambda_2$. In `PollardHildingStability.lean`, `IsHSFrameWithBounds.of_pollardHilding_frame_perturbation` and `IsHSFrameWithBounds.of_pollardHilding_preframe_perturbation` take a fixed $k > 0$ and $\lambda_1, \lambda_2$ directly.
@@ -16,14 +18,14 @@ Source: Jyoti, Ruchi, Lalit Kumar Vashisht, *Nagy and Pollard-Hilding-Type Stabi
 - **Title**: *Nagy and Pollard-Hilding-Type Stability of Hilbert-Schmidt Frames*
 - **Author(s)**: Jyoti, Ruchi, Lalit Kumar Vashisht
 - **Copyright**: Copyright © 2026 Jyoti, Ruchi, Lalit Kumar Vashisht (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2609.22528v2 (`arXiv:2609.22528v2`); arXiv math.FA (2026)
+- **Source**: https://arxiv.org/abs/2609.22528v1 (`arXiv:2609.22528v1`); arXiv math.FA (2026)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` is an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
 
 ## Overview & Scope
 
-All definitions, auxiliary inequalities, perturbation stability theorems, remarks, and concrete $\ell^2(\mathbb{N})$ examples in Sections 2–4 of `LalitKV.tex` (`arXiv:2609.22528v2`) are formalized under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`) inside `namespace Papers.arxiv_2609_22528`.
+All definitions, auxiliary inequalities, perturbation stability theorems, remarks, and concrete $\ell^2(\mathbb{N})$ examples in Sections 2–4 of `LalitKV.tex` (`arXiv:2609.22528v1`) are formalized under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`) inside `namespace Papers.arxiv_2609_22528`.
 
 Hilbert–Schmidt operators $\mathcal{C}_2(\mathcal{K})$ are modeled by the canonical Hilbert space `TauCeti.HilbertSchmidtOp 𝕜 K K` (`PaperLib.Analysis.OperatorIdeal.MultilinearHilbertSchmidt`), and Hilbert–Schmidt frames are formulated via generalized frames (`PaperLib.Analysis.GeneralizedFrame`) with constant fiber $\mathcal{C}_2(\mathcal{K})$.
 

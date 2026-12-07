@@ -2,7 +2,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Pravesh K. Kothari, Andrew D. Lin, "An
    Approximate Cauchy-Schwarz Inequality and Improved Bounds for Sherali-Adams Refutation of
-   Semirandom CSPs", arXiv:2608.18048, https://arxiv.org/abs/2608.18048. Original paper
+   Semirandom CSPs", arXiv:2608.18048v1, https://arxiv.org/abs/2608.18048. Original paper
    copyright (c) 2026 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -38,9 +38,9 @@ The counterexample to the unscaled threshold $\eta > \min(\pi_*^{-1/2}, \rho)$ i
 
 ## Source correspondence
 
-- `main.tex` (`arXiv:2608.18048`):
-  - Appendix A, $2$-XOR degree-$2$ sum-of-squares / Sherali–Adams fact (`\label{fact:2xorOS19}`,
-    lines 721–728, citing O'Donnell–Schramm `[OS19, Theorem 3.6, Corollary 3.7]`):
+- `main.tex` (`arXiv:2608.18048v1`):
+  - Appendix A, Fact A.3 (lines 721–728, citing O'Donnell–Schramm
+    `[OS19, Theorem 3.6, Corollary 3.7]`):
     `os19StepCount`, `os19SampleCount`, `os19Locality`, `os19_two_xor_refutation`.
 -/
 

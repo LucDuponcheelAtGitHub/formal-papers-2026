@@ -19,7 +19,7 @@ public import Papers.arxiv_2605_09569.UpperBoundTests
 
 Proves the paper's upper-bound proposition (`prop_ub`, Proposition 1) for the aggregated test
 `deltaStar` and assembles both parts of the main minimax characterization (`thm_main`, Theorem 1)
-of `arXiv:2605.09569v1` under standard Lean axioms.
+of `arXiv:2605.09569v2` under standard Lean axioms.
 
 ## Main declarations
 

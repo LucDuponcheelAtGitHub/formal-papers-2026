@@ -58,7 +58,7 @@ $\Phi_n$, $\mathrm{lcm}(1, \dots, 4n)$, and $L_n$, and certified $10$-digit rati
 `main.tex` (`arXiv:2608.19782v1`):
 - Lemma 2 prime-set definition (lines 178–182): `primeSet`, `mem_primeSet_iff`,
   `mem_primeSet_iff_nat`, `not_dvd_neg_four_mul`.
-- Lemma 3 arithmetic part and $(\star\star)$ (`\label{eq:lemma3}`, lines 241–248, 253–265):
+- Lemma 3 arithmetic part and $(\star\star)$ (Eq. (21), lines 241–248, 253–265):
   `phiProd`, `lcmFourN`, `reducedLcm`, `phiProd_dvd_lcmFourN`, `phiProd_mul_reducedLcm`,
   `lcmFourN_div_phiProd_rat`, `coprime_phiProd_two`, `coprime_phiProd_five`,
   `coprime_phiProd_seventeen`, `coprime_phiProd_thirty_four`, `int_dvd_lcmFourN`,
@@ -75,7 +75,7 @@ $\Phi_n$, $\mathrm{lcm}(1, \dots, 4n)$, and $L_n$, and certified $10$-digit rati
 None.
 -/
 
-@[expose] public section
+public section
 
 open Filter Finset Set Topology
 
@@ -86,6 +86,7 @@ namespace Papers.arxiv_2608_19782
 /-- The finite set of primes $\mathcal{P}_n$ exceeding $\max(17, \sqrt{10n})$ whose fractional part
 $\{n / p\}$ lies in $[1/2, 2/3)$. Since $\{n / p\} \ge 1/2$ forces $p \le 2n$, filtering
 `Finset.range (2 * n + 1)` captures every prime satisfying the unrestricted condition. -/
+@[expose]
 noncomputable def primeSet (n : ℕ) : Finset ℕ :=
   (Finset.range (2 * n + 1)).filter fun p ↦
     p.Prime ∧ max (17 : ℝ) (Real.sqrt (10 * (n : ℝ))) < (p : ℝ) ∧
@@ -186,18 +187,21 @@ theorem primeSet_twelve : primeSet 12 = {19, 23} := by
   · rintro (rfl | rfl) <;> rw [mem_primeSet_iff_nat] <;> decide
 
 /-- Product $\Phi_n = \prod_{p \in \mathcal{P}_n} p$ of all primes in `primeSet n`. -/
+@[expose]
 noncomputable def phiProd (n : ℕ) : ℕ := ∏ p ∈ primeSet n, p
 
 /-- Definitional formula for `phiProd`. -/
 theorem phiProd_def (n : ℕ) : phiProd n = ∏ p ∈ primeSet n, p := rfl
 
 /-- Least common multiple $\mathrm{lcm}(1, 2, \dots, 4n)$ over `Finset.Icc 1 (4 * n)`. -/
+@[expose]
 def lcmFourN (n : ℕ) : ℕ := (Finset.Icc 1 (4 * n)).lcm id
 
 /-- Definitional formula for `lcmFourN`. -/
 theorem lcmFourN_def (n : ℕ) : lcmFourN n = (Finset.Icc 1 (4 * n)).lcm id := rfl
 
 /-- Reduced least common multiple $L_n = \mathrm{lcm}(1, 2, \dots, 4n) / \Phi_n$. -/
+@[expose]
 noncomputable def reducedLcm (n : ℕ) : ℕ := lcmFourN n / phiProd n
 
 /-- Definitional formula for `reducedLcm`. -/
@@ -383,6 +387,7 @@ theorem exists_int_eq_reducedLcm_div_div_of_mem_primeSet {n p : ℕ} {j : ℤ}
 
 /-- The logarithmic growth constant
 $\frac{\pi}{2\sqrt{3}} - \log \frac{3\sqrt{3}}{4}$ of the prime product $\Phi_n$. -/
+@[expose]
 noncomputable def phiAsympConst : ℝ :=
   Real.pi / (2 * Real.sqrt 3) - Real.log (3 * Real.sqrt 3 / 4)
 

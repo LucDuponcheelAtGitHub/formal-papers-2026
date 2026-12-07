@@ -1,5 +1,7 @@
 # Weighted Least Action Principle for Maxwell Equations (`arXiv:2606.10745v1`)
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of Jacob Rubinstein and Gershon Wolansky, *Weighted least action principle for Maxwell equations* (`arXiv:2606.10745v1`, `monge_maxwell_k.tex`), verified strictly **under standard Lean axioms** (`propext`, `Classical.choice`, `Quot.sound`) with zero project axioms or external theorem postulates.
 
 ## Formalization Notes

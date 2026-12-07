@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Ádám Kurucz, Péter Bereczky, Dániel
-   Horpácsi, "Dependently Typed Model Composition for Matching Logic", arXiv:2609.34892,
+   Horpácsi, "Dependently Typed Model Composition for Matching Logic", arXiv:2609.34892v1,
    https://arxiv.org/abs/2609.34892, DOI: https://doi.org/10.4204/EPTCS.452.13 (EPTCS 452, 2026,
    pp. 191-216). Original paper copyright (c) 2026 Á. Kurucz, P. Bereczky & D. Horpácsi, licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
@@ -51,19 +51,22 @@ variable selection, and auxiliary indexed data types (`In` and `HList`).
 
 ## Source correspondence
 
-* `\label{sec:depintro}` — Dependent-type preliminaries (`In` and `HList` inductive families).
-* `\label{def:sig}` — Matching logic signatures (`Signature` and `emptySignature`).
-* `\label{lem:inmap}` — List-membership mapping (`inMap`).
-* `\label{lem:inmapr}` — Injective list-membership pullback (`inMapR`, `inMapR_inMap`,
+* Appendix A (`main.tex:330–648`) — Dependent-type preliminaries (`In` and `HList` inductive
+  families).
+* Definition 1 (`main.tex:442–452`) — Matching logic signatures (`Signature` and `emptySignature`).
+* Lemma 1 (`main.tex:577–580`) — List-membership mapping (`inMap`).
+* Lemma 2 (`main.tex:582–585`) — Injective list-membership pullback (`inMapR`, `inMapR_inMap`,
   `inMap_inMapR`).
-* `\label{lem:hlistmapmove}` — Index-map equivalence on heterogeneous lists (`HList.mapMoveEquiv`).
-* `\label{def:pattern}` — Intrinsically sorted locally nameless patterns (`Pattern`, `PatternList`,
-  `PatternList.equivHList`, `Pattern.mkApp`, `Pattern.or`, `Pattern.imp`, `Pattern.fvEV`,
-  `Pattern.fvSV`, `Pattern.freshEV`, `Pattern.freshSV`).
-* `\label{def:sub}` — Capture-avoiding substitutions (`Pattern.substFEVar`, `Pattern.substFSVar`,
-  `Pattern.substBEVarAt`, `Pattern.substBEVar0`, `Pattern.openBEVar`, `Pattern.substBSVarAt`,
-  `Pattern.substBSVar0`, `Pattern.openBSVar`, `substBEVar0_exists_bevar0_and_bevar1`).
-* `\label{ex:lnpat}` — Concrete locally nameless arithmetic pattern (`lnSumZeroSubpattern`,
+* Eq. (`\dict{hlistmapmove}`, `main.tex:945`) — Index-map equivalence on heterogeneous lists
+  (`HList.mapMoveEquiv`).
+* Definition 2 (`main.tex:456–472`) — Intrinsically sorted locally nameless patterns (`Pattern`,
+  `PatternList`, `PatternList.equivHList`, `Pattern.mkApp`, `Pattern.or`, `Pattern.imp`,
+  `Pattern.fvEV`, `Pattern.fvSV`, `Pattern.freshEV`, `Pattern.freshSV`).
+* Definition 3 (`main.tex:484–486`) — Capture-avoiding substitutions (`Pattern.substFEVar`,
+  `Pattern.substFSVar`, `Pattern.substBEVarAt`, `Pattern.substBEVar0`, `Pattern.openBEVar`,
+  `Pattern.substBSVarAt`, `Pattern.substBSVar0`, `Pattern.openBSVar`,
+  `substBEVar0_exists_bevar0_and_bevar1`).
+* Eq. (1) (`main.tex:476`) — Concrete locally nameless arithmetic pattern (`lnSumZeroSubpattern`,
   `lnSumZeroPattern`).
 
 ## Formalization Notes
@@ -71,7 +74,7 @@ variable selection, and auxiliary indexed data types (`In` and `HList`).
 None.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2609_34892
 
@@ -96,9 +99,10 @@ def In.toNat {x : A} {xs : List A} : In x xs → ℕ
   | .inEq => 0
   | .inCons i => i.toNat + 1
 
-@[simp] theorem In.toNat_inEq {x : A} {xs : List A} : (In.inEq (x := x) (xs := xs)).toNat = 0 := rfl
+@[simp] theorem In.toNat_inEq {x : A} {xs : List A} : (In.inEq (x := x) (xs := xs)).toNat = 0 := by
+  rfl
 @[simp] theorem In.toNat_inCons {x y : A} {xs : List A} (i : In y xs) :
-    (In.inCons (x := x) i).toNat = i.toNat + 1 := rfl
+    (In.inCons (x := x) i).toNat = i.toNat + 1 := by rfl
 
 /-- Every type-valued list membership witness has numerical index strictly bounded by the length
 of its ambient list. -/
@@ -112,14 +116,14 @@ theorem In.toMem {x : A} {xs : List A} : In x xs → x ∈ xs
   | .inCons i => List.mem_cons_of_mem _ i.toMem
 
 /-- Functorial pushforward of a type-valued list membership index along an arbitrary map `f`. -/
-def inMap (f : A → B) {x : A} {xs : List A} : In x xs → In (f x) (xs.map f)
+@[expose] def inMap (f : A → B) {x : A} {xs : List A} : In x xs → In (f x) (xs.map f)
   | .inEq => .inEq
   | .inCons i => .inCons (inMap f i)
 
 @[simp] theorem inMap_inEq (f : A → B) {x : A} {xs : List A} :
-    inMap f (In.inEq (x := x) (xs := xs)) = In.inEq := rfl
+    inMap f (In.inEq (x := x) (xs := xs)) = In.inEq := by rfl
 @[simp] theorem inMap_inCons (f : A → B) {x y : A} {xs : List A} (i : In y xs) :
-    inMap f (In.inCons (x := x) i) = In.inCons (inMap f i) := rfl
+    inMap f (In.inCons (x := x) i) = In.inCons (inMap f i) := by rfl
 
 private theorem eqRec_inEq_cons (y : A) {l₁ l₂ : List A} (h : l₁ = l₂) (hc : y :: l₁ = y :: l₂) :
     hc.symm ▸ (In.inEq : In y (y :: l₂)) = (In.inEq : In y (y :: l₁)) := by
@@ -157,12 +161,12 @@ private theorem eqRec_inCons_cons (z y : A) {l₁ l₂ : List A} (h : l₁ = l�
 
 /-- Case-split helper decomposing a membership witness in `c :: bs` into either `b = c` or a tail
 witness `In b bs`. -/
-def inConsSplit {b c : B} {bs : List B} : In b (c :: bs) → PSum (b = c) (In b bs)
+@[expose] def inConsSplit {b c : B} {bs : List B} : In b (c :: bs) → PSum (b = c) (In b bs)
   | .inEq => .inl rfl
   | .inCons j => .inr j
 
 /-- Pullback of a type-valued list membership index along an injective function `f`. -/
-def inMapR (f : A → B) (x : A) :
+@[expose] def inMapR (f : A → B) (x : A) :
     (xs : List A) → (∀ a b, f a = f b → a = b) → In (f x) (xs.map f) → In x xs
   | [], _, j => nomatch j
   | y :: ys, hf, j => match inConsSplit j with
@@ -210,7 +214,7 @@ inductive HList {A : Type u} (F : A → Type v) : List A → Type (max u v) wher
   | hcons {x : A} {xs : List A} : F x → HList F xs → HList F (x :: xs)
 
 /-- Fiberwise map across a heterogeneous list, preserving the underlying index list. -/
-def HList.map {A : Type u} {F : A → Type v} {G : A → Type w} (f : ∀ a, F a → G a)
+@[expose] def HList.map {A : Type u} {F : A → Type v} {G : A → Type w} (f : ∀ a, F a → G a)
     {xs : List A} : HList F xs → HList G xs
   | .hnil => .hnil
   | .hcons v vs => .hcons (f _ v) (vs.map f)
@@ -220,7 +224,7 @@ variable {A : Type u} {B : Type v} {F : A → Type v} {G : A → Type w}
 
 @[simp] theorem HList.map_hnil (f : ∀ a, F a → G a) : (HList.hnil : HList F []).map f = .hnil := rfl
 @[simp] theorem HList.map_hcons (f : ∀ a, F a → G a) {x : A} {xs : List A} (v : F x)
-    (vs : HList F xs) : (HList.hcons v vs).map f = .hcons (f x v) (vs.map f) := rfl
+    (vs : HList F xs) : (HList.hcons v vs).map f = .hcons (f x v) (vs.map f) := by rfl
 
 @[simp] theorem HList.map_id {xs : List A} (vs : HList F xs) : vs.map (fun _ x ↦ x) = vs := by
   induction vs with | hnil => rfl | hcons _ _ ih => simp [ih]
@@ -236,7 +240,7 @@ theorem HList.map_congr {f g : ∀ a, F a → G a} {xs : List A} (vs : HList F x
 
 /-- Lift a family of fiberwise equivalences `(∀ a, F a ≃ G a)` to an equivalence of heterogeneous
 lists `HList F xs ≃ HList G xs`. -/
-def HList.equivMap (e : ∀ a, F a ≃ G a) (xs : List A) : HList F xs ≃ HList G xs where
+@[expose] def HList.equivMap (e : ∀ a, F a ≃ G a) (xs : List A) : HList F xs ≃ HList G xs where
   toFun := HList.map (fun a ↦ e a)
   invFun := HList.map (fun a ↦ (e a).symm)
   left_inv := by
@@ -247,34 +251,34 @@ def HList.equivMap (e : ∀ a, F a ≃ G a) (xs : List A) : HList F xs ≃ HList
     exact (HList.map_congr vs (fun a x ↦ (e a).apply_symm_apply x)).trans (HList.map_id vs)
 
 @[simp] theorem HList.equivMap_apply_hnil (e : ∀ a, F a ≃ G a) :
-    HList.equivMap e [] .hnil = .hnil := rfl
+    HList.equivMap e [] .hnil = .hnil := by rfl
 @[simp] theorem HList.equivMap_apply_hcons (e : ∀ a, F a ≃ G a) {x : A} {xs : List A}
     (v : F x) (vs : HList F xs) :
-    HList.equivMap e (x :: xs) (.hcons v vs) = .hcons (e x v) (HList.equivMap e xs vs) := rfl
+    HList.equivMap e (x :: xs) (.hcons v vs) = .hcons (e x v) (HList.equivMap e xs vs) := by rfl
 @[simp] theorem HList.equivMap_symm_apply_hnil (e : ∀ a, F a ≃ G a) :
-    (HList.equivMap e []).symm .hnil = .hnil := rfl
+    (HList.equivMap e []).symm .hnil = .hnil := by rfl
 @[simp] theorem HList.equivMap_symm_apply_hcons (e : ∀ a, F a ≃ G a) {x : A} {xs : List A}
     (v : G x) (vs : HList G xs) :
     (HList.equivMap e (x :: xs)).symm (.hcons v vs) =
-      .hcons ((e x).symm v) ((HList.equivMap e xs).symm vs) := rfl
+      .hcons ((e x).symm v) ((HList.equivMap e xs).symm vs) := by rfl
 
 /-- Applying `HList.equivMap e xs` agrees definitionally with `HList.map (fun a ↦ e a)`. -/
 theorem HList.equivMap_eq_map (e : ∀ a, F a ≃ G a) {xs : List A} (vs : HList F xs) :
-    HList.equivMap e xs vs = vs.map (fun a ↦ e a) := rfl
+    HList.equivMap e xs vs = vs.map (fun a ↦ e a) := by rfl
 
 /-- Applying `(HList.equivMap e xs).symm` agrees definitionally with
 `HList.map (fun a ↦ (e a).symm)`. -/
 theorem HList.equivMap_symm_eq_map (e : ∀ a, F a ≃ G a) {xs : List A} (vs : HList G xs) :
-    (HList.equivMap e xs).symm vs = vs.map (fun a ↦ (e a).symm) := rfl
+    (HList.equivMap e xs).symm vs = vs.map (fun a ↦ (e a).symm) := by rfl
 
 /-- Forward transport of a heterogeneous list over `l.map f` to one over `l` with fiber `F ∘ f`. -/
-def HList.mapMoveTo (F : B → Type w) (f : A → B) :
+@[expose] def HList.mapMoveTo (F : B → Type w) (f : A → B) :
     (l : List A) → HList F (l.map f) → HList (F ∘ f) l
   | [], .hnil => .hnil
   | _ :: xs, .hcons v vs => .hcons v (HList.mapMoveTo F f xs vs)
 
 /-- Inverse transport of a heterogeneous list with fiber `F ∘ f` over `l` to one over `l.map f`. -/
-def HList.mapMoveFrom (F : B → Type w) (f : A → B) :
+@[expose] def HList.mapMoveFrom (F : B → Type w) (f : A → B) :
     (l : List A) → HList (F ∘ f) l → HList F (l.map f)
   | [], .hnil => .hnil
   | _ :: xs, .hcons v vs => .hcons v (HList.mapMoveFrom F f xs vs)
@@ -282,18 +286,18 @@ def HList.mapMoveFrom (F : B → Type w) (f : A → B) :
 private theorem hlistMapMove_left_inv (F : B → Type w) (f : A → B) :
     (l : List A) → (vs : HList F (l.map f)) →
       HList.mapMoveFrom F f l (HList.mapMoveTo F f l vs) = vs
-  | [], .hnil => rfl
+  | [], .hnil => by rfl
   | _ :: xs, .hcons v vs => congrArg (HList.hcons v) (hlistMapMove_left_inv F f xs vs)
 
 private theorem hlistMapMove_right_inv (F : B → Type w) (f : A → B) :
     (l : List A) → (vs : HList (F ∘ f) l) →
       HList.mapMoveTo F f l (HList.mapMoveFrom F f l vs) = vs
-  | [], .hnil => rfl
+  | [], .hnil => by rfl
   | _ :: xs, .hcons v vs => congrArg (HList.hcons v) (hlistMapMove_right_inv F f xs vs)
 
 /-- Canonical equivalence between heterogeneous lists over a mapped index list `l.map f` and
 heterogeneous lists over `l` with composed fiber family `F ∘ f`. -/
-def HList.mapMoveEquiv (F : B → Type w) (f : A → B) (l : List A) :
+@[expose] def HList.mapMoveEquiv (F : B → Type w) (f : A → B) (l : List A) :
     HList F (l.map f) ≃ HList (F ∘ f) l where
   toFun := HList.mapMoveTo F f l
   invFun := HList.mapMoveFrom F f l
@@ -301,20 +305,20 @@ def HList.mapMoveEquiv (F : B → Type w) (f : A → B) (l : List A) :
   right_inv := by exact hlistMapMove_right_inv F f l
 
 @[simp] theorem HList.mapMoveEquiv_apply_hnil (F : B → Type w) (f : A → B) :
-    HList.mapMoveEquiv F f [] .hnil = .hnil := rfl
+    HList.mapMoveEquiv F f [] .hnil = .hnil := by rfl
 @[simp] theorem HList.mapMoveEquiv_apply_hcons (F : B → Type w) (f : A → B) (x : A) (xs : List A)
     (v : F (f x)) (vs : HList F (xs.map f)) :
     HList.mapMoveEquiv F f (x :: xs) (.hcons v vs) =
-      .hcons v (HList.mapMoveEquiv F f xs vs) := rfl
+      .hcons v (HList.mapMoveEquiv F f xs vs) := by rfl
 @[simp] theorem HList.mapMoveEquiv_symm_apply_hnil (F : B → Type w) (f : A → B) :
-    (HList.mapMoveEquiv F f []).symm .hnil = .hnil := rfl
+    (HList.mapMoveEquiv F f []).symm .hnil = .hnil := by rfl
 @[simp] theorem HList.mapMoveEquiv_symm_apply_hcons (F : B → Type w) (f : A → B) (x : A)
     (xs : List A) (v : (F ∘ f) x) (vs : HList (F ∘ f) xs) :
     (HList.mapMoveEquiv F f (x :: xs)).symm (.hcons v vs) =
-      .hcons v ((HList.mapMoveEquiv F f xs).symm vs) := rfl
+      .hcons v ((HList.mapMoveEquiv F f xs).symm vs) := by rfl
 
 /-- Transport equivalence between heterogeneous lists along an equality of index lists. -/
-def HList.castIdx {l₁ l₂ : List A} (h : l₁ = l₂) : HList F l₁ ≃ HList F l₂ where
+@[expose] def HList.castIdx {l₁ l₂ : List A} (h : l₁ = l₂) : HList F l₁ ≃ HList F l₂ where
   toFun vs := h ▸ vs
   invFun vs := h.symm ▸ vs
   left_inv := by intro vs; cases h; rfl
@@ -354,7 +358,7 @@ structure Signature : Type (u + 1) where
 
 /-- The empty matching logic signature having no sorts, variables, or symbols, serving as the
 bottom element of the signature order. -/
-def emptySignature : Signature.{u} where
+@[expose] def emptySignature : Signature.{u} where
   Sorts := PEmpty
   EV := PEmpty.elim
   SV := PEmpty.elim
@@ -410,31 +414,31 @@ section PatternListAPI
 variable {sig : Signature.{u}} {ex mu ss : List sig.Sorts} {s : sig.Sorts}
 
 /-- Convert a `PatternList` into a heterogeneous list `HList (Pattern sig ex mu) xs`. -/
-def PatternList.toHList : {xs : List sig.Sorts} → PatternList sig ex mu xs →
+@[expose] def PatternList.toHList : {xs : List sig.Sorts} → PatternList sig ex mu xs →
     HList (Pattern sig ex mu) xs
   | _, .nil => .hnil
   | _, .cons φ φs => .hcons φ φs.toHList
 
 /-- Convert a heterogeneous list `HList (Pattern sig ex mu) xs` into a `PatternList`. -/
-def PatternList.ofHList : {xs : List sig.Sorts} → HList (Pattern sig ex mu) xs →
+@[expose] def PatternList.ofHList : {xs : List sig.Sorts} → HList (Pattern sig ex mu) xs →
     PatternList sig ex mu xs
   | [], .hnil => .nil
   | _ :: _, .hcons φ φs => .cons φ (PatternList.ofHList φs)
 
 @[simp] theorem PatternList.toHList_nil :
-    (PatternList.nil : PatternList sig ex mu []).toHList = .hnil := rfl
+    (PatternList.nil : PatternList sig ex mu []).toHList = .hnil := by rfl
 @[simp] theorem PatternList.toHList_cons (φ : Pattern sig ex mu s)
     (φs : PatternList sig ex mu ss) : (PatternList.cons φ φs).toHList = .hcons φ φs.toHList := rfl
 @[simp] theorem PatternList.ofHList_hnil :
-    PatternList.ofHList (.hnil : HList (Pattern sig ex mu) []) = .nil := rfl
+    PatternList.ofHList (.hnil : HList (Pattern sig ex mu) []) = .nil := by rfl
 @[simp] theorem PatternList.ofHList_hcons (φ : Pattern sig ex mu s)
     (φs : HList (Pattern sig ex mu) ss) :
-    PatternList.ofHList (.hcons φ φs) = .cons φ (PatternList.ofHList φs) := rfl
+    PatternList.ofHList (.hcons φ φs) = .cons φ (PatternList.ofHList φs) := by rfl
 
 @[simp] theorem PatternList.ofHList_toHList :
     {xs : List sig.Sorts} → (φs : PatternList sig ex mu xs) →
       PatternList.ofHList φs.toHList = φs
-  | _, .nil => rfl
+  | _, .nil => by rfl
   | _, .cons φ φs => congrArg (PatternList.cons φ) (PatternList.ofHList_toHList φs)
 
 @[simp] theorem PatternList.toHList_ofHList {xs : List sig.Sorts}
@@ -442,7 +446,7 @@ def PatternList.ofHList : {xs : List sig.Sorts} → HList (Pattern sig ex mu) xs
   induction φs with | hnil => rfl | hcons _ _ ih => simp [ih]
 
 /-- Canonical equivalence between `PatternList sig ex mu xs` and `HList (Pattern sig ex mu) xs`. -/
-def PatternList.equivHList (ex mu xs : List sig.Sorts) :
+@[expose] def PatternList.equivHList (ex mu xs : List sig.Sorts) :
     PatternList sig ex mu xs ≃ HList (Pattern sig ex mu) xs where
   toFun := PatternList.toHList
   invFun := PatternList.ofHList
@@ -450,13 +454,13 @@ def PatternList.equivHList (ex mu xs : List sig.Sorts) :
   right_inv := by exact PatternList.toHList_ofHList
 
 @[simp] theorem PatternList.equivHList_apply {xs : List sig.Sorts}
-    (φs : PatternList sig ex mu xs) : PatternList.equivHList ex mu xs φs = φs.toHList := rfl
+    (φs : PatternList sig ex mu xs) : PatternList.equivHList ex mu xs φs = φs.toHList := by rfl
 @[simp] theorem PatternList.equivHList_symm_apply {xs : List sig.Sorts}
     (φs : HList (Pattern sig ex mu) xs) :
-    (PatternList.equivHList ex mu xs).symm φs = PatternList.ofHList φs := rfl
+    (PatternList.equivHList ex mu xs).symm φs = PatternList.ofHList φs := by rfl
 
 /-- Transport equivalence for `PatternList` along an equality of sort-index lists. -/
-def PatternList.castIdx {l₁ l₂ : List sig.Sorts} (h : l₁ = l₂) :
+@[expose] def PatternList.castIdx {l₁ l₂ : List sig.Sorts} (h : l₁ = l₂) :
     PatternList sig ex mu l₁ ≃ PatternList sig ex mu l₂ where
   toFun φs := h ▸ φs
   invFun φs := h.symm ▸ φs
@@ -464,7 +468,7 @@ def PatternList.castIdx {l₁ l₂ : List sig.Sorts} (h : l₁ = l₂) :
   right_inv := by intro φs; cases h; rfl
 
 @[simp] theorem PatternList.castIdx_rfl {l : List sig.Sorts} (φs : PatternList sig ex mu l) :
-    PatternList.castIdx rfl φs = φs := rfl
+    PatternList.castIdx rfl φs = φs := by rfl
 @[simp] theorem PatternList.castIdx_symm {l₁ l₂ : List sig.Sorts} (h : l₁ = l₂) :
     (PatternList.castIdx (sig := sig) (ex := ex) (mu := mu) h).symm =
       PatternList.castIdx h.symm := by cases h; rfl
@@ -475,14 +479,14 @@ def PatternList.castIdx {l₁ l₂ : List sig.Sorts} (h : l₁ = l₂) :
 
 /-- Construct an application pattern directly from a heterogeneous list `HList (Pattern sig ex mu)`
 of argument patterns. -/
-def Pattern.mkApp (σ : sig.Symb) (args : HList (Pattern sig ex mu) (sig.params σ)) :
+@[expose] def Pattern.mkApp (σ : sig.Symb) (args : HList (Pattern sig ex mu) (sig.params σ)) :
     Pattern sig ex mu (sig.ret σ) :=
   Pattern.app σ (PatternList.ofHList args)
 
 /-- Unfolding equation for `Pattern.mkApp`. -/
 @[simp] theorem Pattern.mkApp_eq_app (σ : sig.Symb)
     (args : HList (Pattern sig ex mu) (sig.params σ)) :
-    Pattern.mkApp σ args = Pattern.app σ (PatternList.ofHList args) := rfl
+    Pattern.mkApp σ args = Pattern.app σ (PatternList.ofHList args) := by rfl
 
 /-- Applying `Pattern.mkApp` to `args.toHList` recovers `Pattern.app σ args`. -/
 theorem Pattern.mkApp_toHList (σ : sig.Symb)
@@ -491,20 +495,20 @@ theorem Pattern.mkApp_toHList (σ : sig.Symb)
 
 /-- Derived disjunction connective $\varphi_1 \lor \varphi_2 := \lnot (\lnot \varphi_1 \land
 \lnot \varphi_2)$ on patterns of the same sort and environments. -/
-def Pattern.or (φ₁ φ₂ : Pattern sig ex mu s) : Pattern sig ex mu s :=
+@[expose] def Pattern.or (φ₁ φ₂ : Pattern sig ex mu s) : Pattern sig ex mu s :=
   .not (.and (.not φ₁) (.not φ₂))
 
 /-- Unfolding equation for `Pattern.or`. -/
 theorem Pattern.or_def (φ₁ φ₂ : Pattern sig ex mu s) :
-    φ₁.or φ₂ = .not (.and (.not φ₁) (.not φ₂)) := rfl
+    φ₁.or φ₂ = .not (.and (.not φ₁) (.not φ₂)) := by rfl
 
 /-- Derived implication connective $\varphi_1 \to \varphi_2 := \lnot \varphi_1 \lor \varphi_2$ on
 patterns of the same sort and environments. -/
-def Pattern.imp (φ₁ φ₂ : Pattern sig ex mu s) : Pattern sig ex mu s :=
+@[expose] def Pattern.imp (φ₁ φ₂ : Pattern sig ex mu s) : Pattern sig ex mu s :=
   (Pattern.not φ₁).or φ₂
 
 /-- Unfolding equation for `Pattern.imp`. -/
-theorem Pattern.imp_def (φ₁ φ₂ : Pattern sig ex mu s) : φ₁.imp φ₂ = (Pattern.not φ₁).or φ₂ := rfl
+theorem Pattern.imp_def (φ₁ φ₂ : Pattern sig ex mu s) : φ₁.imp φ₂ = (Pattern.not φ₁).or φ₂ := by rfl
 
 end PatternListAPI
 
@@ -513,7 +517,7 @@ end PatternListAPI
 mutual
 /-- Structural node count of a pattern, assigning size `1` to all four variable constructors so
 that bound-variable renamings and locally nameless variable openings preserve size. -/
-def Pattern.size {sig : Signature.{u}} :
+@[expose] def Pattern.size {sig : Signature.{u}} :
     {ex mu : List sig.Sorts} → {s : sig.Sorts} → Pattern sig ex mu s → ℕ
   | _, _, _, .fevar _ => 1 | _, _, _, .fsvar _ => 1
   | _, _, _, .bevar _ => 1 | _, _, _, .bsvar _ => 1
@@ -523,7 +527,7 @@ def Pattern.size {sig : Signature.{u}} :
   | _, _, _, .exists_ _ φ => φ.size + 1
   | _, _, _, .mu φ => φ.size + 1
 /-- Total structural node count summed across an argument pattern list. -/
-def PatternList.size {sig : Signature.{u}} :
+@[expose] def PatternList.size {sig : Signature.{u}} :
     {ex mu xs : List sig.Sorts} → PatternList sig ex mu xs → ℕ
   | _, _, _, .nil => 0
   | _, _, _, .cons φ φs => φ.size + φs.size
@@ -532,23 +536,23 @@ end
 section PatternAPI
 variable {sig : Signature.{u}} {ex mu ss : List sig.Sorts} {s s' : sig.Sorts}
 @[simp] theorem Pattern.size_fevar (x : sig.EV s) :
-    (Pattern.fevar (ex := ex) (mu := mu) x).size = 1 := rfl
+    (Pattern.fevar (ex := ex) (mu := mu) x).size = 1 := by rfl
 @[simp] theorem Pattern.size_fsvar (X : sig.SV s) :
-    (Pattern.fsvar (ex := ex) (mu := mu) X).size = 1 := rfl
-@[simp] theorem Pattern.size_bevar (i : In s ex) : (Pattern.bevar (mu := mu) i).size = 1 := rfl
-@[simp] theorem Pattern.size_bsvar (i : In s mu) : (Pattern.bsvar (ex := ex) i).size = 1 := rfl
+    (Pattern.fsvar (ex := ex) (mu := mu) X).size = 1 := by rfl
+@[simp] theorem Pattern.size_bevar (i : In s ex) : (Pattern.bevar (mu := mu) i).size = 1 := by rfl
+@[simp] theorem Pattern.size_bsvar (i : In s mu) : (Pattern.bsvar (ex := ex) i).size = 1 := by rfl
 @[simp] theorem Pattern.size_app (σ : sig.Symb) (args : PatternList sig ex mu (sig.params σ)) :
-    (Pattern.app σ args).size = args.size + 1 := rfl
-@[simp] theorem Pattern.size_not (φ : Pattern sig ex mu s) : φ.not.size = φ.size + 1 := rfl
+    (Pattern.app σ args).size = args.size + 1 := by rfl
+@[simp] theorem Pattern.size_not (φ : Pattern sig ex mu s) : φ.not.size = φ.size + 1 := by rfl
 @[simp] theorem Pattern.size_and (φ₁ φ₂ : Pattern sig ex mu s) :
-    (φ₁.and φ₂).size = φ₁.size + φ₂.size + 1 := rfl
+    (φ₁.and φ₂).size = φ₁.size + φ₂.size + 1 := by rfl
 @[simp] theorem Pattern.size_exists (φ : Pattern sig (s' :: ex) mu s) :
-    (Pattern.exists_ s' φ).size = φ.size + 1 := rfl
-@[simp] theorem Pattern.size_mu (φ : Pattern sig ex (s :: mu) s) : φ.mu.size = φ.size + 1 := rfl
+    (Pattern.exists_ s' φ).size = φ.size + 1 := by rfl
+@[simp] theorem Pattern.size_mu (φ : Pattern sig ex (s :: mu) s) : φ.mu.size = φ.size + 1 := by rfl
 @[simp] theorem PatternList.size_nil :
-    (PatternList.nil : PatternList sig ex mu []).size = 0 := rfl
+    (PatternList.nil : PatternList sig ex mu []).size = 0 := by rfl
 @[simp] theorem PatternList.size_cons (φ : Pattern sig ex mu s) (φs : PatternList sig ex mu ss) :
-    (PatternList.cons φ φs).size = φ.size + φs.size := rfl
+    (PatternList.cons φ φs).size = φ.size + φs.size := by rfl
 /-- Every pattern has strictly positive structural size. -/
 theorem Pattern.size_pos (φ : Pattern sig ex mu s) : 0 < φ.size := by cases φ <;> simp
 end PatternAPI
@@ -556,7 +560,7 @@ end PatternAPI
 mutual
 /-- Set of free element variables of sort `s'` occurring in a pattern, defined via existential sort
 equality transport without assuming decidable equality on `sig.Sorts`. -/
-def Pattern.fvEV {sig : Signature.{u}} (s' : sig.Sorts) :
+@[expose] def Pattern.fvEV {sig : Signature.{u}} (s' : sig.Sorts) :
     {ex mu : List sig.Sorts} → {s : sig.Sorts} → Pattern sig ex mu s → Set (sig.EV s')
   | _, _, s, .fevar x => { y : sig.EV s' | ∃ h : s' = s, h ▸ y = x }
   | _, _, _, .fsvar _ => ∅ | _, _, _, .bevar _ => ∅ | _, _, _, .bsvar _ => ∅
@@ -566,7 +570,7 @@ def Pattern.fvEV {sig : Signature.{u}} (s' : sig.Sorts) :
   | _, _, _, .exists_ _ φ => φ.fvEV s'
   | _, _, _, .mu φ => φ.fvEV s'
 /-- Union of free element variables of sort `s'` across an argument pattern list. -/
-def PatternList.fvEV {sig : Signature.{u}} (s' : sig.Sorts) :
+@[expose] def PatternList.fvEV {sig : Signature.{u}} (s' : sig.Sorts) :
     {ex mu xs : List sig.Sorts} → PatternList sig ex mu xs → Set (sig.EV s')
   | _, _, _, .nil => ∅
   | _, _, _, .cons φ φs => φ.fvEV s' ∪ φs.fvEV s'
@@ -575,7 +579,7 @@ end
 mutual
 /-- Set of free set variables of sort `s'` occurring in a pattern, defined without decidable sort
 equality. -/
-def Pattern.fvSV {sig : Signature.{u}} (s' : sig.Sorts) :
+@[expose] def Pattern.fvSV {sig : Signature.{u}} (s' : sig.Sorts) :
     {ex mu : List sig.Sorts} → {s : sig.Sorts} → Pattern sig ex mu s → Set (sig.SV s')
   | _, _, _, .fevar _ => ∅ | _, _, _, .bevar _ => ∅ | _, _, _, .bsvar _ => ∅
   | _, _, s, .fsvar X => { Y : sig.SV s' | ∃ h : s' = s, h ▸ Y = X }
@@ -585,7 +589,7 @@ def Pattern.fvSV {sig : Signature.{u}} (s' : sig.Sorts) :
   | _, _, _, .exists_ _ φ => φ.fvSV s'
   | _, _, _, .mu φ => φ.fvSV s'
 /-- Union of free set variables of sort `s'` across an argument pattern list. -/
-def PatternList.fvSV {sig : Signature.{u}} (s' : sig.Sorts) :
+@[expose] def PatternList.fvSV {sig : Signature.{u}} (s' : sig.Sorts) :
     {ex mu xs : List sig.Sorts} → PatternList sig ex mu xs → Set (sig.SV s')
   | _, _, _, .nil => ∅
   | _, _, _, .cons φ φs => φ.fvSV s' ∪ φs.fvSV s'
@@ -604,25 +608,25 @@ variable {sig : Signature.{u}} (s' : sig.Sorts) {ex mu ss : List sig.Sorts} {s :
 
 @[simp] theorem Pattern.fvEV_fevar (x : sig.EV s) :
     (Pattern.fevar (ex := ex) (mu := mu) x).fvEV s' =
-      { y : sig.EV s' | ∃ h : s' = s, h ▸ y = x } := rfl
+      { y : sig.EV s' | ∃ h : s' = s, h ▸ y = x } := by rfl
 @[simp] theorem Pattern.fvEV_fsvar (X : sig.SV s) :
-    (Pattern.fsvar (ex := ex) (mu := mu) X).fvEV s' = ∅ := rfl
+    (Pattern.fsvar (ex := ex) (mu := mu) X).fvEV s' = ∅ := by rfl
 @[simp] theorem Pattern.fvEV_bevar (i : In s ex) :
-    (Pattern.bevar (mu := mu) i).fvEV s' = ∅ := rfl
+    (Pattern.bevar (mu := mu) i).fvEV s' = ∅ := by rfl
 @[simp] theorem Pattern.fvEV_bsvar (i : In s mu) :
-    (Pattern.bsvar (ex := ex) i).fvEV s' = ∅ := rfl
+    (Pattern.bsvar (ex := ex) i).fvEV s' = ∅ := by rfl
 @[simp] theorem Pattern.fvEV_app (σ : sig.Symb) (args : PatternList sig ex mu (sig.params σ)) :
-    (Pattern.app σ args).fvEV s' = args.fvEV s' := rfl
-@[simp] theorem Pattern.fvEV_not (φ : Pattern sig ex mu s) : φ.not.fvEV s' = φ.fvEV s' := rfl
+    (Pattern.app σ args).fvEV s' = args.fvEV s' := by rfl
+@[simp] theorem Pattern.fvEV_not (φ : Pattern sig ex mu s) : φ.not.fvEV s' = φ.fvEV s' := by rfl
 @[simp] theorem Pattern.fvEV_and (φ₁ φ₂ : Pattern sig ex mu s) :
-    (φ₁.and φ₂).fvEV s' = φ₁.fvEV s' ∪ φ₂.fvEV s' := rfl
+    (φ₁.and φ₂).fvEV s' = φ₁.fvEV s' ∪ φ₂.fvEV s' := by rfl
 @[simp] theorem Pattern.fvEV_exists (t : sig.Sorts) (φ : Pattern sig (t :: ex) mu s) :
-    (Pattern.exists_ t φ).fvEV s' = φ.fvEV s' := rfl
+    (Pattern.exists_ t φ).fvEV s' = φ.fvEV s' := by rfl
 @[simp] theorem Pattern.fvEV_mu (φ : Pattern sig ex (s :: mu) s) : φ.mu.fvEV s' = φ.fvEV s' := rfl
 @[simp] theorem PatternList.fvEV_nil :
-    (PatternList.nil : PatternList sig ex mu []).fvEV s' = ∅ := rfl
+    (PatternList.nil : PatternList sig ex mu []).fvEV s' = ∅ := by rfl
 @[simp] theorem PatternList.fvEV_cons (φ : Pattern sig ex mu s) (φs : PatternList sig ex mu ss) :
-    (PatternList.cons φ φs).fvEV s' = φ.fvEV s' ∪ φs.fvEV s' := rfl
+    (PatternList.cons φ φs).fvEV s' = φ.fvEV s' ∪ φs.fvEV s' := by rfl
 
 /-- At matching sort `s`, the free element variable set of `fevar x` is `{x}`. -/
 theorem Pattern.fvEV_fevar_same (x : sig.EV s) :
@@ -639,26 +643,26 @@ theorem Pattern.fvEV_fevar_of_ne {s' : sig.Sorts} (x : sig.EV s) (hne : s' ≠ s
   eqvSingleton_of_ne sig.EV x hne
 
 @[simp] theorem Pattern.fvSV_fevar (x : sig.EV s) :
-    (Pattern.fvSV (s' := s') (Pattern.fevar (ex := ex) (mu := mu) x)) = ∅ := rfl
+    (Pattern.fvSV (s' := s') (Pattern.fevar (ex := ex) (mu := mu) x)) = ∅ := by rfl
 @[simp] theorem Pattern.fvSV_fsvar (X : sig.SV s) :
     (Pattern.fsvar (ex := ex) (mu := mu) X).fvSV s' =
-      { Y : sig.SV s' | ∃ h : s' = s, h ▸ Y = X } := rfl
+      { Y : sig.SV s' | ∃ h : s' = s, h ▸ Y = X } := by rfl
 @[simp] theorem Pattern.fvSV_bevar (i : In s ex) :
-    (Pattern.bevar (mu := mu) i).fvSV s' = ∅ := rfl
+    (Pattern.bevar (mu := mu) i).fvSV s' = ∅ := by rfl
 @[simp] theorem Pattern.fvSV_bsvar (i : In s mu) :
-    (Pattern.bsvar (ex := ex) i).fvSV s' = ∅ := rfl
+    (Pattern.bsvar (ex := ex) i).fvSV s' = ∅ := by rfl
 @[simp] theorem Pattern.fvSV_app (σ : sig.Symb) (args : PatternList sig ex mu (sig.params σ)) :
-    (Pattern.app σ args).fvSV s' = args.fvSV s' := rfl
-@[simp] theorem Pattern.fvSV_not (φ : Pattern sig ex mu s) : φ.not.fvSV s' = φ.fvSV s' := rfl
+    (Pattern.app σ args).fvSV s' = args.fvSV s' := by rfl
+@[simp] theorem Pattern.fvSV_not (φ : Pattern sig ex mu s) : φ.not.fvSV s' = φ.fvSV s' := by rfl
 @[simp] theorem Pattern.fvSV_and (φ₁ φ₂ : Pattern sig ex mu s) :
-    (φ₁.and φ₂).fvSV s' = φ₁.fvSV s' ∪ φ₂.fvSV s' := rfl
+    (φ₁.and φ₂).fvSV s' = φ₁.fvSV s' ∪ φ₂.fvSV s' := by rfl
 @[simp] theorem Pattern.fvSV_exists (t : sig.Sorts) (φ : Pattern sig (t :: ex) mu s) :
-    (Pattern.exists_ t φ).fvSV s' = φ.fvSV s' := rfl
+    (Pattern.exists_ t φ).fvSV s' = φ.fvSV s' := by rfl
 @[simp] theorem Pattern.fvSV_mu (φ : Pattern sig ex (s :: mu) s) : φ.mu.fvSV s' = φ.fvSV s' := rfl
 @[simp] theorem PatternList.fvSV_nil :
-    (PatternList.nil : PatternList sig ex mu []).fvSV s' = ∅ := rfl
+    (PatternList.nil : PatternList sig ex mu []).fvSV s' = ∅ := by rfl
 @[simp] theorem PatternList.fvSV_cons (φ : Pattern sig ex mu s) (φs : PatternList sig ex mu ss) :
-    (PatternList.cons φ φs).fvSV s' = φ.fvSV s' ∪ φs.fvSV s' := rfl
+    (PatternList.cons φ φs).fvSV s' = φ.fvSV s' ∪ φs.fvSV s' := by rfl
 
 /-- At matching sort `s`, the free set variable set of `fsvar X` is `{X}`. -/
 theorem Pattern.fvSV_fsvar_same (X : sig.SV s) :
@@ -749,7 +753,7 @@ theorem Pattern.freshSV_notMem {sig : Signature.{u}} {ex mu : List sig.Sorts} {s
 /-! ### Bound-index renaming, weakening, and capture-avoiding substitution -/
 
 /-- Lift a bound-index map under a newly introduced binder of sort `s'` at index `0`. -/
-def liftBoundMap {A : Type u} {s' : A} {l₁ l₂ : List A}
+@[expose] def liftBoundMap {A : Type u} {s' : A} {l₁ l₂ : List A}
     (ρ : ∀ t, In t l₁ → In t l₂) : ∀ t, In t (s' :: l₁) → In t (s' :: l₂)
   | _, .inEq => .inEq
   | t, .inCons i => .inCons (ρ t i)
@@ -757,7 +761,7 @@ def liftBoundMap {A : Type u} {s' : A} {l₁ l₂ : List A}
 mutual
 /-- Simultaneous renaming of bound element and set de Bruijn indices across a pattern, lifting
 both index maps automatically under existential and least-fixpoint binders. -/
-def Pattern.renameBound {sig : Signature.{u}} :
+@[expose] def Pattern.renameBound {sig : Signature.{u}} :
     {ex₁ ex₂ mu₁ mu₂ : List sig.Sorts} → {s : sig.Sorts} →
       (∀ t, In t ex₁ → In t ex₂) → (∀ t, In t mu₁ → In t mu₂) →
       Pattern sig ex₁ mu₁ s → Pattern sig ex₂ mu₂ s
@@ -774,7 +778,7 @@ def Pattern.renameBound {sig : Signature.{u}} :
 
 /-- Simultaneous renaming of bound element and set de Bruijn indices across an argument pattern
 list. -/
-def PatternList.renameBound {sig : Signature.{u}} :
+@[expose] def PatternList.renameBound {sig : Signature.{u}} :
     {ex₁ ex₂ mu₁ mu₂ xs : List sig.Sorts} →
       (∀ t, In t ex₁ → In t ex₂) → (∀ t, In t mu₁ → In t mu₂) →
       PatternList sig ex₁ mu₁ xs → PatternList sig ex₂ mu₂ xs
@@ -789,10 +793,10 @@ mutual
     {ex₁ ex₂ mu₁ mu₂ : List sig.Sorts} → {s : sig.Sorts} →
       (ρEx : ∀ t, In t ex₁ → In t ex₂) → (ρMu : ∀ t, In t mu₁ → In t mu₂) →
       (φ : Pattern sig ex₁ mu₁ s) → (φ.renameBound ρEx ρMu).size = φ.size
-  | _, _, _, _, _, _, _, .fevar _ => rfl
-  | _, _, _, _, _, _, _, .fsvar _ => rfl
-  | _, _, _, _, _, _, _, .bevar _ => rfl
-  | _, _, _, _, _, _, _, .bsvar _ => rfl
+  | _, _, _, _, _, _, _, .fevar _ => by rfl
+  | _, _, _, _, _, _, _, .fsvar _ => by rfl
+  | _, _, _, _, _, _, _, .bevar _ => by rfl
+  | _, _, _, _, _, _, _, .bsvar _ => by rfl
   | _, _, _, _, _, ρEx, ρMu, .app _ args => congrArg (· + 1) (args.size_renameBound ρEx ρMu)
   | _, _, _, _, _, ρEx, ρMu, .not φ => congrArg (· + 1) (φ.size_renameBound ρEx ρMu)
   | _, _, _, _, _, ρEx, ρMu, .and φ₁ φ₂ => congrArg (· + 1)
@@ -807,20 +811,20 @@ mutual
     {ex₁ ex₂ mu₁ mu₂ xs : List sig.Sorts} →
       (ρEx : ∀ t, In t ex₁ → In t ex₂) → (ρMu : ∀ t, In t mu₁ → In t mu₂) →
       (args : PatternList sig ex₁ mu₁ xs) → (args.renameBound ρEx ρMu).size = args.size
-  | _, _, _, _, _, _, _, .nil => rfl
+  | _, _, _, _, _, _, _, .nil => by rfl
   | _, _, _, _, _, ρEx, ρMu, .cons φ φs =>
       congrArg₂ (· + ·) (φ.size_renameBound ρEx ρMu) (φs.size_renameBound ρEx ρMu)
 end
 
 /-- Weaken the bound element-variable context by prepending sort `s'` at outer de Bruijn index `0`
 and shifting existing dangling bound element indices up by `1`. -/
-def Pattern.weakenBEVar {sig : Signature.{u}} {ex mu : List sig.Sorts} {s s' : sig.Sorts}
+@[expose] def Pattern.weakenBEVar {sig : Signature.{u}} {ex mu : List sig.Sorts} {s s' : sig.Sorts}
     (φ : Pattern sig ex mu s) : Pattern sig (s' :: ex) mu s :=
   φ.renameBound (fun _ i ↦ .inCons i) (fun _ i ↦ i)
 
 /-- Weaken the bound set-variable context by prepending sort `s'` at outer de Bruijn index `0`
 and shifting existing dangling bound set indices up by `1`. -/
-def Pattern.weakenBSVar {sig : Signature.{u}} {ex mu : List sig.Sorts} {s s' : sig.Sorts}
+@[expose] def Pattern.weakenBSVar {sig : Signature.{u}} {ex mu : List sig.Sorts} {s s' : sig.Sorts}
     (φ : Pattern sig ex mu s) : Pattern sig ex (s' :: mu) s :=
   φ.renameBound (fun _ i ↦ i) (fun _ i ↦ .inCons i)
 
@@ -829,35 +833,35 @@ variable {sig : Signature.{u}} {ex₁ ex₂ mu₁ mu₂ ex mu : List sig.Sorts} 
   (ρEx : ∀ t, In t ex₁ → In t ex₂) (ρMu : ∀ t, In t mu₁ → In t mu₂)
 
 @[simp] theorem Pattern.renameBound_fevar (x : sig.EV s) :
-    (Pattern.fevar x).renameBound ρEx ρMu = .fevar x := rfl
+    (Pattern.fevar x).renameBound ρEx ρMu = .fevar x := by rfl
 @[simp] theorem Pattern.renameBound_fsvar (X : sig.SV s) :
-    (Pattern.fsvar X).renameBound ρEx ρMu = .fsvar X := rfl
+    (Pattern.fsvar X).renameBound ρEx ρMu = .fsvar X := by rfl
 @[simp] theorem Pattern.renameBound_bevar (i : In s ex₁) :
-    (Pattern.bevar i).renameBound ρEx ρMu = .bevar (ρEx s i) := rfl
+    (Pattern.bevar i).renameBound ρEx ρMu = .bevar (ρEx s i) := by rfl
 @[simp] theorem Pattern.renameBound_bsvar (i : In s mu₁) :
-    (Pattern.bsvar i).renameBound ρEx ρMu = .bsvar (ρMu s i) := rfl
+    (Pattern.bsvar i).renameBound ρEx ρMu = .bsvar (ρMu s i) := by rfl
 @[simp] theorem Pattern.renameBound_app (σ : sig.Symb)
     (args : PatternList sig ex₁ mu₁ (sig.params σ)) :
-    (Pattern.app σ args).renameBound ρEx ρMu = .app σ (args.renameBound ρEx ρMu) := rfl
+    (Pattern.app σ args).renameBound ρEx ρMu = .app σ (args.renameBound ρEx ρMu) := by rfl
 @[simp] theorem Pattern.renameBound_not (φ : Pattern sig ex₁ mu₁ s) :
-    φ.not.renameBound ρEx ρMu = (φ.renameBound ρEx ρMu).not := rfl
+    φ.not.renameBound ρEx ρMu = (φ.renameBound ρEx ρMu).not := by rfl
 @[simp] theorem Pattern.renameBound_and (φ₁ φ₂ : Pattern sig ex₁ mu₁ s) :
     (φ₁.and φ₂).renameBound ρEx ρMu =
-      (φ₁.renameBound ρEx ρMu).and (φ₂.renameBound ρEx ρMu) := rfl
+      (φ₁.renameBound ρEx ρMu).and (φ₂.renameBound ρEx ρMu) := by rfl
 @[simp] theorem Pattern.renameBound_exists (t : sig.Sorts) (φ : Pattern sig (t :: ex₁) mu₁ s) :
     (Pattern.exists_ t φ).renameBound ρEx ρMu =
-      .exists_ t (φ.renameBound (liftBoundMap ρEx) ρMu) := rfl
+      .exists_ t (φ.renameBound (liftBoundMap ρEx) ρMu) := by rfl
 @[simp] theorem Pattern.renameBound_mu (φ : Pattern sig ex₁ (s :: mu₁) s) :
-    φ.mu.renameBound ρEx ρMu = (φ.renameBound ρEx (liftBoundMap ρMu)).mu := rfl
+    φ.mu.renameBound ρEx ρMu = (φ.renameBound ρEx (liftBoundMap ρMu)).mu := by rfl
 
 @[simp] theorem Pattern.weakenBEVar_fevar (x : sig.EV s) :
-    (Pattern.fevar (ex := ex) (mu := mu) x).weakenBEVar (s' := s') = .fevar x := rfl
+    (Pattern.fevar (ex := ex) (mu := mu) x).weakenBEVar (s' := s') = .fevar x := by rfl
 @[simp] theorem Pattern.weakenBEVar_fsvar (X : sig.SV s) :
-    (Pattern.fsvar (ex := ex) (mu := mu) X).weakenBEVar (s' := s') = .fsvar X := rfl
+    (Pattern.fsvar (ex := ex) (mu := mu) X).weakenBEVar (s' := s') = .fsvar X := by rfl
 @[simp] theorem Pattern.weakenBSVar_fevar (x : sig.EV s) :
-    (Pattern.fevar (ex := ex) (mu := mu) x).weakenBSVar (s' := s') = .fevar x := rfl
+    (Pattern.fevar (ex := ex) (mu := mu) x).weakenBSVar (s' := s') = .fevar x := by rfl
 @[simp] theorem Pattern.weakenBSVar_fsvar (X : sig.SV s) :
-    (Pattern.fsvar (ex := ex) (mu := mu) X).weakenBSVar (s' := s') = .fsvar X := rfl
+    (Pattern.fsvar (ex := ex) (mu := mu) X).weakenBSVar (s' := s') = .fsvar X := by rfl
 @[simp] theorem Pattern.size_weakenBEVar (φ : Pattern sig ex mu s) :
     (φ.weakenBEVar (s' := s')).size = φ.size := φ.size_renameBound _ _
 @[simp] theorem Pattern.size_weakenBSVar (φ : Pattern sig ex mu s) :
@@ -867,7 +871,7 @@ end RenameAPI
 
 /-- Leaf helper replacing `fevar y` by `ψ` when `(s', x)` matches `(s, y)`, without requiring
 decidable equality on sorts or variables. -/
-noncomputable def substFEVarLeaf {sig : Signature.{u}} {ex mu : List sig.Sorts}
+@[expose] noncomputable def substFEVarLeaf {sig : Signature.{u}} {ex mu : List sig.Sorts}
     {s' s : sig.Sorts} (x : sig.EV s') (ψ : Pattern sig ex mu s') (y : sig.EV s) :
     Pattern sig ex mu s := by
   classical
@@ -875,7 +879,7 @@ noncomputable def substFEVarLeaf {sig : Signature.{u}} {ex mu : List sig.Sorts}
 
 /-- Leaf helper replacing `fsvar Y` by `ψ` when `(s', X)` matches `(s, Y)`, without requiring
 decidable equality on sorts or variables. -/
-noncomputable def substFSVarLeaf {sig : Signature.{u}} {ex mu : List sig.Sorts}
+@[expose] noncomputable def substFSVarLeaf {sig : Signature.{u}} {ex mu : List sig.Sorts}
     {s' s : sig.Sorts} (X : sig.SV s') (ψ : Pattern sig ex mu s') (Y : sig.SV s) :
     Pattern sig ex mu s := by
   classical
@@ -885,6 +889,7 @@ mutual
 /-- Capture-avoiding substitution replacing every free occurrence of element variable `x` of sort
 `s'` in a pattern by `ψ`, weakening `ψ` under existential and fixpoint binders so that no dangling
 bound index in `ψ` is captured. -/
+@[expose]
 noncomputable def Pattern.substFEVar {sig : Signature.{u}} {s' : sig.Sorts} (x : sig.EV s') :
     {ex mu : List sig.Sorts} → {s : sig.Sorts} →
       Pattern sig ex mu s' → Pattern sig ex mu s → Pattern sig ex mu s
@@ -899,6 +904,7 @@ noncomputable def Pattern.substFEVar {sig : Signature.{u}} {s' : sig.Sorts} (x :
   | _, _, _, ψ, .exists_ t φ => .exists_ t (Pattern.substFEVar x ψ.weakenBEVar φ)
   | _, _, _, ψ, .mu φ => .mu (Pattern.substFEVar x ψ.weakenBSVar φ)
 /-- Capture-avoiding free element-variable substitution across an argument pattern list. -/
+@[expose]
 noncomputable def PatternList.substFEVar {sig : Signature.{u}} {s' : sig.Sorts} (x : sig.EV s') :
     {ex mu xs : List sig.Sorts} →
       Pattern sig ex mu s' → PatternList sig ex mu xs → PatternList sig ex mu xs
@@ -910,6 +916,7 @@ end
 mutual
 /-- Capture-avoiding substitution replacing every free occurrence of set variable `X` of sort `s'`
 in a pattern by `ψ`, weakening `ψ` under existential and fixpoint binders. -/
+@[expose]
 noncomputable def Pattern.substFSVar {sig : Signature.{u}} {s' : sig.Sorts} (X : sig.SV s') :
     {ex mu : List sig.Sorts} → {s : sig.Sorts} →
       Pattern sig ex mu s' → Pattern sig ex mu s → Pattern sig ex mu s
@@ -924,6 +931,7 @@ noncomputable def Pattern.substFSVar {sig : Signature.{u}} {s' : sig.Sorts} (X :
   | _, _, _, ψ, .exists_ t φ => .exists_ t (Pattern.substFSVar X ψ.weakenBEVar φ)
   | _, _, _, ψ, .mu φ => .mu (Pattern.substFSVar X ψ.weakenBSVar φ)
 /-- Capture-avoiding free set-variable substitution across an argument pattern list. -/
+@[expose]
 noncomputable def PatternList.substFSVar {sig : Signature.{u}} {s' : sig.Sorts} (X : sig.SV s') :
     {ex mu xs : List sig.Sorts} →
       Pattern sig ex mu s' → PatternList sig ex mu xs → PatternList sig ex mu xs
@@ -960,24 +968,24 @@ theorem Pattern.substFEVar_fevar_of_sort_ne (x : sig.EV s') (y : sig.EV s)
 section
 variable (x : sig.EV s') (ψ : Pattern sig ex mu s')
 @[simp] theorem Pattern.substFEVar_fsvar (Y : sig.SV s) :
-    Pattern.substFEVar x ψ (.fsvar Y) = .fsvar Y := rfl
+    Pattern.substFEVar x ψ (.fsvar Y) = .fsvar Y := by rfl
 @[simp] theorem Pattern.substFEVar_bevar (i : In s ex) :
-    Pattern.substFEVar x ψ (.bevar i) = .bevar i := rfl
+    Pattern.substFEVar x ψ (.bevar i) = .bevar i := by rfl
 @[simp] theorem Pattern.substFEVar_bsvar (i : In s mu) :
-    Pattern.substFEVar x ψ (.bsvar i) = .bsvar i := rfl
+    Pattern.substFEVar x ψ (.bsvar i) = .bsvar i := by rfl
 @[simp] theorem Pattern.substFEVar_app (σ : sig.Symb)
     (args : PatternList sig ex mu (sig.params σ)) :
-    Pattern.substFEVar x ψ (.app σ args) = .app σ (PatternList.substFEVar x ψ args) := rfl
+    Pattern.substFEVar x ψ (.app σ args) = .app σ (PatternList.substFEVar x ψ args) := by rfl
 @[simp] theorem Pattern.substFEVar_not (φ : Pattern sig ex mu s) :
-    Pattern.substFEVar x ψ φ.not = (Pattern.substFEVar x ψ φ).not := rfl
+    Pattern.substFEVar x ψ φ.not = (Pattern.substFEVar x ψ φ).not := by rfl
 @[simp] theorem Pattern.substFEVar_and (φ₁ φ₂ : Pattern sig ex mu s) :
     Pattern.substFEVar x ψ (φ₁.and φ₂) =
-      (Pattern.substFEVar x ψ φ₁).and (Pattern.substFEVar x ψ φ₂) := rfl
+      (Pattern.substFEVar x ψ φ₁).and (Pattern.substFEVar x ψ φ₂) := by rfl
 @[simp] theorem Pattern.substFEVar_exists (t : sig.Sorts) (φ : Pattern sig (t :: ex) mu s) :
     Pattern.substFEVar x ψ (.exists_ t φ) =
-      .exists_ t (Pattern.substFEVar x ψ.weakenBEVar φ) := rfl
+      .exists_ t (Pattern.substFEVar x ψ.weakenBEVar φ) := by rfl
 @[simp] theorem Pattern.substFEVar_mu (φ : Pattern sig ex (s :: mu) s) :
-    Pattern.substFEVar x ψ φ.mu = (Pattern.substFEVar x ψ.weakenBSVar φ).mu := rfl
+    Pattern.substFEVar x ψ φ.mu = (Pattern.substFEVar x ψ.weakenBSVar φ).mu := by rfl
 end
 
 @[simp] theorem Pattern.substFSVar_fsvar_self (X : sig.SV s) (ψ : Pattern sig ex mu s) :
@@ -1005,31 +1013,31 @@ theorem Pattern.substFSVar_fsvar_of_sort_ne (X : sig.SV s') (Y : sig.SV s)
 section
 variable (X : sig.SV s') (ψ : Pattern sig ex mu s')
 @[simp] theorem Pattern.substFSVar_fevar (x : sig.EV s) :
-    Pattern.substFSVar X ψ (.fevar x) = .fevar x := rfl
+    Pattern.substFSVar X ψ (.fevar x) = .fevar x := by rfl
 @[simp] theorem Pattern.substFSVar_bevar (i : In s ex) :
-    Pattern.substFSVar X ψ (.bevar i) = .bevar i := rfl
+    Pattern.substFSVar X ψ (.bevar i) = .bevar i := by rfl
 @[simp] theorem Pattern.substFSVar_bsvar (i : In s mu) :
-    Pattern.substFSVar X ψ (.bsvar i) = .bsvar i := rfl
+    Pattern.substFSVar X ψ (.bsvar i) = .bsvar i := by rfl
 @[simp] theorem Pattern.substFSVar_app (σ : sig.Symb)
     (args : PatternList sig ex mu (sig.params σ)) :
-    Pattern.substFSVar X ψ (.app σ args) = .app σ (PatternList.substFSVar X ψ args) := rfl
+    Pattern.substFSVar X ψ (.app σ args) = .app σ (PatternList.substFSVar X ψ args) := by rfl
 @[simp] theorem Pattern.substFSVar_not (φ : Pattern sig ex mu s) :
-    Pattern.substFSVar X ψ φ.not = (Pattern.substFSVar X ψ φ).not := rfl
+    Pattern.substFSVar X ψ φ.not = (Pattern.substFSVar X ψ φ).not := by rfl
 @[simp] theorem Pattern.substFSVar_and (φ₁ φ₂ : Pattern sig ex mu s) :
     Pattern.substFSVar X ψ (φ₁.and φ₂) =
-      (Pattern.substFSVar X ψ φ₁).and (Pattern.substFSVar X ψ φ₂) := rfl
+      (Pattern.substFSVar X ψ φ₁).and (Pattern.substFSVar X ψ φ₂) := by rfl
 @[simp] theorem Pattern.substFSVar_exists (t : sig.Sorts) (φ : Pattern sig (t :: ex) mu s) :
     Pattern.substFSVar X ψ (.exists_ t φ) =
-      .exists_ t (Pattern.substFSVar X ψ.weakenBEVar φ) := rfl
+      .exists_ t (Pattern.substFSVar X ψ.weakenBEVar φ) := by rfl
 @[simp] theorem Pattern.substFSVar_mu (φ : Pattern sig ex (s :: mu) s) :
-    Pattern.substFSVar X ψ φ.mu = (Pattern.substFSVar X ψ.weakenBSVar φ).mu := rfl
+    Pattern.substFSVar X ψ φ.mu = (Pattern.substFSVar X ψ.weakenBSVar φ).mu := by rfl
 end
 
 end SubstFreeAPI
 
 /-- Decompose a membership index in `pre ++ s' :: post` into either a match at the distinguished
 slot `s'` (`s = s'`) or a residual index in `pre ++ post`. -/
-def splitInMid {A : Type u} :
+@[expose] def splitInMid {A : Type u} :
     (pre : List A) → {s' s : A} → {post : List A} →
       In s (pre ++ s' :: post) → PSum (s = s') (In s (pre ++ post))
   | [], _, _, _, .inEq => .inl rfl
@@ -1041,7 +1049,7 @@ def splitInMid {A : Type u} :
       | .inr j => .inr (.inCons j)
 
 /-- Lift a parallel bound element-variable substitution under an existential binder of sort `t`. -/
-def liftBEVarSubst {sig : Signature.{u}} {ex₁ ex₂ mu : List sig.Sorts} {t : sig.Sorts}
+@[expose] def liftBEVarSubst {sig : Signature.{u}} {ex₁ ex₂ mu : List sig.Sorts} {t : sig.Sorts}
     (σEx : ∀ r, In r ex₁ → Pattern sig ex₂ mu r) :
     ∀ r, In r (t :: ex₁) → Pattern sig (t :: ex₂) mu r
   | _, .inEq => .bevar .inEq
@@ -1049,7 +1057,7 @@ def liftBEVarSubst {sig : Signature.{u}} {ex₁ ex₂ mu : List sig.Sorts} {t : 
 
 mutual
 /-- Parallel capture-avoiding bound element-variable substitution across a pattern. -/
-def Pattern.substBEVarMap {sig : Signature.{u}} :
+@[expose] def Pattern.substBEVarMap {sig : Signature.{u}} :
     {ex₁ ex₂ mu : List sig.Sorts} → {s : sig.Sorts} →
       (∀ r, In r ex₁ → Pattern sig ex₂ mu r) → Pattern sig ex₁ mu s → Pattern sig ex₂ mu s
   | _, _, _, _, _, .fevar x => .fevar x
@@ -1066,7 +1074,7 @@ def Pattern.substBEVarMap {sig : Signature.{u}} :
 
 /-- Parallel capture-avoiding bound element-variable substitution across an argument pattern
 list. -/
-def PatternList.substBEVarMap {sig : Signature.{u}} :
+@[expose] def PatternList.substBEVarMap {sig : Signature.{u}} :
     {ex₁ ex₂ mu xs : List sig.Sorts} →
       (∀ r, In r ex₁ → Pattern sig ex₂ mu r) →
       PatternList sig ex₁ mu xs → PatternList sig ex₂ mu xs
@@ -1076,7 +1084,7 @@ def PatternList.substBEVarMap {sig : Signature.{u}} :
 end
 
 /-- Single-slot bound element-variable substitution map replacing the slot right after `exPre`. -/
-def singleBEVarSubst {sig : Signature.{u}} (exPre : List sig.Sorts) {s' : sig.Sorts}
+@[expose] def singleBEVarSubst {sig : Signature.{u}} (exPre : List sig.Sorts) {s' : sig.Sorts}
     {exPost mu : List sig.Sorts} (ψ : Pattern sig (exPre ++ exPost) mu s') :
     ∀ r, In r (exPre ++ s' :: exPost) → Pattern sig (exPre ++ exPost) mu r :=
   fun _ i ↦ match splitInMid exPre i with
@@ -1086,12 +1094,13 @@ def singleBEVarSubst {sig : Signature.{u}} (exPre : List sig.Sorts) {s' : sig.So
 /-- Capture-avoiding substitution for the dangling bound element variable located right after
 `exPre` in the context `exPre ++ s' :: exPost`, shifting the target position and weakening `ψ`
 under nested quantifiers. -/
-def Pattern.substBEVarAt {sig : Signature.{u}} (exPre : List sig.Sorts) {s' s : sig.Sorts}
+@[expose] def Pattern.substBEVarAt {sig : Signature.{u}} (exPre : List sig.Sorts) {s' s : sig.Sorts}
     {exPost mu : List sig.Sorts} (ψ : Pattern sig (exPre ++ exPost) mu s')
     (φ : Pattern sig (exPre ++ s' :: exPost) mu s) : Pattern sig (exPre ++ exPost) mu s :=
   Pattern.substBEVarMap (singleBEVarSubst exPre ψ) φ
 
 /-- Capture-avoiding bound element-variable substitution across an argument pattern list. -/
+@[expose]
 def PatternList.substBEVarAt {sig : Signature.{u}} (exPre : List sig.Sorts) {s' : sig.Sorts}
     {exPost mu xs : List sig.Sorts} (ψ : Pattern sig (exPre ++ exPost) mu s')
     (args : PatternList sig (exPre ++ s' :: exPost) mu xs) :
@@ -1099,13 +1108,13 @@ def PatternList.substBEVarAt {sig : Signature.{u}} (exPre : List sig.Sorts) {s' 
   PatternList.substBEVarMap (singleBEVarSubst exPre ψ) args
 
 /-- Substitute `ψ` for the outermost dangling bound element variable (`\bevar 0`) of sort `s'`. -/
-def Pattern.substBEVar0 {sig : Signature.{u}} {s' s : sig.Sorts} {ex mu : List sig.Sorts}
+@[expose] def Pattern.substBEVar0 {sig : Signature.{u}} {s' s : sig.Sorts} {ex mu : List sig.Sorts}
     (ψ : Pattern sig ex mu s') (φ : Pattern sig (s' :: ex) mu s) : Pattern sig ex mu s :=
   Pattern.substBEVarAt [] ψ φ
 
 /-- Locally nameless opening of an existential binder body, replacing the outermost bound element
 variable (`\bevar 0`) by the free element variable `fevar x`. -/
-def Pattern.openBEVar {sig : Signature.{u}} {s' s : sig.Sorts} {ex mu : List sig.Sorts}
+@[expose] def Pattern.openBEVar {sig : Signature.{u}} {s' s : sig.Sorts} {ex mu : List sig.Sorts}
     (x : sig.EV s') (φ : Pattern sig (s' :: ex) mu s) : Pattern sig ex mu s :=
   Pattern.substBEVar0 (.fevar x) φ
 
@@ -1131,10 +1140,10 @@ private theorem size_substBEVarMap_of_one {sig : Signature.{u}} :
     {ex₁ ex₂ mu : List sig.Sorts} → {s : sig.Sorts} →
       (σEx : ∀ r, In r ex₁ → Pattern sig ex₂ mu r) → (∀ r i, (σEx r i).size = 1) →
       (φ : Pattern sig ex₁ mu s) → (Pattern.substBEVarMap σEx φ).size = φ.size
-  | _, _, _, _, _, _, .fevar _ => rfl
-  | _, _, _, _, _, _, .fsvar _ => rfl
+  | _, _, _, _, _, _, .fevar _ => by rfl
+  | _, _, _, _, _, _, .fsvar _ => by rfl
   | _, _, _, _, σEx, hσ, .bevar i => hσ _ i
-  | _, _, _, _, _, _, .bsvar _ => rfl
+  | _, _, _, _, _, _, .bsvar _ => by rfl
   | _, _, _, _, σEx, hσ, .app _ args =>
       congrArg (· + 1) (size_list_substBEVarMap_of_one σEx hσ args)
   | _, _, _, _, σEx, hσ, .not φ => congrArg (· + 1) (size_substBEVarMap_of_one σEx hσ φ)
@@ -1154,14 +1163,14 @@ private theorem size_list_substBEVarMap_of_one {sig : Signature.{u}} :
     {ex₁ ex₂ mu xs : List sig.Sorts} →
       (σEx : ∀ r, In r ex₁ → Pattern sig ex₂ mu r) → (∀ r i, (σEx r i).size = 1) →
       (args : PatternList sig ex₁ mu xs) → (PatternList.substBEVarMap σEx args).size = args.size
-  | _, _, _, _, _, _, .nil => rfl
+  | _, _, _, _, _, _, .nil => by rfl
   | _, _, _, _, σEx, hσ, .cons φ φs =>
       congrArg₂ (· + ·) (size_substBEVarMap_of_one σEx hσ φ)
         (size_list_substBEVarMap_of_one σEx hσ φs)
 end
 
 /-- Lift a parallel bound set-variable substitution under a fixpoint binder of sort `t`. -/
-def liftBSVarSubst {sig : Signature.{u}} {ex mu₁ mu₂ : List sig.Sorts} {t : sig.Sorts}
+@[expose] def liftBSVarSubst {sig : Signature.{u}} {ex mu₁ mu₂ : List sig.Sorts} {t : sig.Sorts}
     (σMu : ∀ r, In r mu₁ → Pattern sig ex mu₂ r) :
     ∀ r, In r (t :: mu₁) → Pattern sig ex (t :: mu₂) r
   | _, .inEq => .bsvar .inEq
@@ -1169,7 +1178,7 @@ def liftBSVarSubst {sig : Signature.{u}} {ex mu₁ mu₂ : List sig.Sorts} {t : 
 
 mutual
 /-- Parallel capture-avoiding bound set-variable substitution across a pattern. -/
-def Pattern.substBSVarMap {sig : Signature.{u}} :
+@[expose] def Pattern.substBSVarMap {sig : Signature.{u}} :
     {ex mu₁ mu₂ : List sig.Sorts} → {s : sig.Sorts} →
       (∀ r, In r mu₁ → Pattern sig ex mu₂ r) → Pattern sig ex mu₁ s → Pattern sig ex mu₂ s
   | _, _, _, _, _, .fevar x => .fevar x
@@ -1185,7 +1194,7 @@ def Pattern.substBSVarMap {sig : Signature.{u}} :
   | _, _, _, _, σMu, .mu φ => .mu (Pattern.substBSVarMap (liftBSVarSubst σMu) φ)
 
 /-- Parallel capture-avoiding bound set-variable substitution across an argument pattern list. -/
-def PatternList.substBSVarMap {sig : Signature.{u}} :
+@[expose] def PatternList.substBSVarMap {sig : Signature.{u}} :
     {ex mu₁ mu₂ xs : List sig.Sorts} →
       (∀ r, In r mu₁ → Pattern sig ex mu₂ r) →
       PatternList sig ex mu₁ xs → PatternList sig ex mu₂ xs
@@ -1195,7 +1204,7 @@ def PatternList.substBSVarMap {sig : Signature.{u}} :
 end
 
 /-- Single-slot bound set-variable substitution map replacing the slot right after `muPre`. -/
-def singleBSVarSubst {sig : Signature.{u}} (muPre : List sig.Sorts) {s' : sig.Sorts}
+@[expose] def singleBSVarSubst {sig : Signature.{u}} (muPre : List sig.Sorts) {s' : sig.Sorts}
     {ex muPost : List sig.Sorts} (ψ : Pattern sig ex (muPre ++ muPost) s') :
     ∀ r, In r (muPre ++ s' :: muPost) → Pattern sig ex (muPre ++ muPost) r :=
   fun _ i ↦ match splitInMid muPre i with
@@ -1205,12 +1214,13 @@ def singleBSVarSubst {sig : Signature.{u}} (muPre : List sig.Sorts) {s' : sig.So
 /-- Capture-avoiding substitution for the dangling bound set variable located right after `muPre`
 in the context `muPre ++ s' :: muPost`, shifting the target position under fixpoint binders and
 weakening `ψ` under nested quantifiers. -/
-def Pattern.substBSVarAt {sig : Signature.{u}} (muPre : List sig.Sorts) {s' s : sig.Sorts}
+@[expose] def Pattern.substBSVarAt {sig : Signature.{u}} (muPre : List sig.Sorts) {s' s : sig.Sorts}
     {ex muPost : List sig.Sorts} (ψ : Pattern sig ex (muPre ++ muPost) s')
     (φ : Pattern sig ex (muPre ++ s' :: muPost) s) : Pattern sig ex (muPre ++ muPost) s :=
   Pattern.substBSVarMap (singleBSVarSubst muPre ψ) φ
 
 /-- Capture-avoiding bound set-variable substitution across an argument pattern list. -/
+@[expose]
 def PatternList.substBSVarAt {sig : Signature.{u}} (muPre : List sig.Sorts) {s' : sig.Sorts}
     {ex muPost xs : List sig.Sorts} (ψ : Pattern sig ex (muPre ++ muPost) s')
     (args : PatternList sig ex (muPre ++ s' :: muPost) xs) :
@@ -1218,13 +1228,13 @@ def PatternList.substBSVarAt {sig : Signature.{u}} (muPre : List sig.Sorts) {s' 
   PatternList.substBSVarMap (singleBSVarSubst muPre ψ) args
 
 /-- Substitute `ψ` for the outermost dangling bound set variable (`\bsvar 0`) of sort `s'`. -/
-def Pattern.substBSVar0 {sig : Signature.{u}} {s' s : sig.Sorts} {ex mu : List sig.Sorts}
+@[expose] def Pattern.substBSVar0 {sig : Signature.{u}} {s' s : sig.Sorts} {ex mu : List sig.Sorts}
     (ψ : Pattern sig ex mu s') (φ : Pattern sig ex (s' :: mu) s) : Pattern sig ex mu s :=
   Pattern.substBSVarAt [] ψ φ
 
 /-- Locally nameless opening of a least-fixpoint binder body, replacing the outermost bound set
 variable (`\bsvar 0`) by the free set variable `fsvar X`. -/
-def Pattern.openBSVar {sig : Signature.{u}} {s' s : sig.Sorts} {ex mu : List sig.Sorts}
+@[expose] def Pattern.openBSVar {sig : Signature.{u}} {s' s : sig.Sorts} {ex mu : List sig.Sorts}
     (X : sig.SV s') (φ : Pattern sig ex (s' :: mu) s) : Pattern sig ex mu s :=
   Pattern.substBSVar0 (.fsvar X) φ
 
@@ -1250,9 +1260,9 @@ private theorem size_substBSVarMap_of_one {sig : Signature.{u}} :
     {ex mu₁ mu₂ : List sig.Sorts} → {s : sig.Sorts} →
       (σMu : ∀ r, In r mu₁ → Pattern sig ex mu₂ r) → (∀ r i, (σMu r i).size = 1) →
       (φ : Pattern sig ex mu₁ s) → (Pattern.substBSVarMap σMu φ).size = φ.size
-  | _, _, _, _, _, _, .fevar _ => rfl
-  | _, _, _, _, _, _, .fsvar _ => rfl
-  | _, _, _, _, _, _, .bevar _ => rfl
+  | _, _, _, _, _, _, .fevar _ => by rfl
+  | _, _, _, _, _, _, .fsvar _ => by rfl
+  | _, _, _, _, _, _, .bevar _ => by rfl
   | _, _, _, _, σMu, hσ, .bsvar i => hσ _ i
   | _, _, _, _, σMu, hσ, .app _ args =>
       congrArg (· + 1) (size_list_substBSVarMap_of_one σMu hσ args)
@@ -1273,7 +1283,7 @@ private theorem size_list_substBSVarMap_of_one {sig : Signature.{u}} :
     {ex mu₁ mu₂ xs : List sig.Sorts} →
       (σMu : ∀ r, In r mu₁ → Pattern sig ex mu₂ r) → (∀ r i, (σMu r i).size = 1) →
       (args : PatternList sig ex mu₁ xs) → (PatternList.substBSVarMap σMu args).size = args.size
-  | _, _, _, _, _, _, .nil => rfl
+  | _, _, _, _, _, _, .nil => by rfl
   | _, _, _, _, σMu, hσ, .cons φ φs =>
       congrArg₂ (· + ·) (size_substBSVarMap_of_one σMu hσ φ)
         (size_list_substBSVarMap_of_one σMu hσ φs)
@@ -1283,22 +1293,22 @@ section SubstBoundAPI
 variable {sig : Signature.{u}} {s' s : sig.Sorts} {ex mu exPre exPost muPre muPost : List sig.Sorts}
 
 @[simp] theorem Pattern.substBEVarAt_fevar (ψ : Pattern sig (exPre ++ exPost) mu s')
-    (x : sig.EV s) : Pattern.substBEVarAt exPre ψ (.fevar x) = .fevar x := rfl
+    (x : sig.EV s) : Pattern.substBEVarAt exPre ψ (.fevar x) = .fevar x := by rfl
 @[simp] theorem Pattern.substBEVarAt_fsvar (ψ : Pattern sig (exPre ++ exPost) mu s')
-    (X : sig.SV s) : Pattern.substBEVarAt exPre ψ (.fsvar X) = .fsvar X := rfl
+    (X : sig.SV s) : Pattern.substBEVarAt exPre ψ (.fsvar X) = .fsvar X := by rfl
 @[simp] theorem Pattern.substBEVarAt_bsvar (ψ : Pattern sig (exPre ++ exPost) mu s')
-    (i : In s mu) : Pattern.substBEVarAt exPre ψ (.bsvar i) = .bsvar i := rfl
+    (i : In s mu) : Pattern.substBEVarAt exPre ψ (.bsvar i) = .bsvar i := by rfl
 @[simp] theorem Pattern.substBEVarAt_app (ψ : Pattern sig (exPre ++ exPost) mu s') (σ : sig.Symb)
     (args : PatternList sig (exPre ++ s' :: exPost) mu (sig.params σ)) :
     Pattern.substBEVarAt exPre ψ (.app σ args) =
-      .app σ (PatternList.substBEVarAt exPre ψ args) := rfl
+      .app σ (PatternList.substBEVarAt exPre ψ args) := by rfl
 @[simp] theorem Pattern.substBEVarAt_not (ψ : Pattern sig (exPre ++ exPost) mu s')
     (φ : Pattern sig (exPre ++ s' :: exPost) mu s) :
-    Pattern.substBEVarAt exPre ψ φ.not = (Pattern.substBEVarAt exPre ψ φ).not := rfl
+    Pattern.substBEVarAt exPre ψ φ.not = (Pattern.substBEVarAt exPre ψ φ).not := by rfl
 @[simp] theorem Pattern.substBEVarAt_and (ψ : Pattern sig (exPre ++ exPost) mu s')
     (φ₁ φ₂ : Pattern sig (exPre ++ s' :: exPost) mu s) :
     Pattern.substBEVarAt exPre ψ (φ₁.and φ₂) =
-      (Pattern.substBEVarAt exPre ψ φ₁).and (Pattern.substBEVarAt exPre ψ φ₂) := rfl
+      (Pattern.substBEVarAt exPre ψ φ₁).and (Pattern.substBEVarAt exPre ψ φ₂) := by rfl
 @[simp] theorem Pattern.substBEVarAt_exists (ψ : Pattern sig (exPre ++ exPost) mu s')
     (t : sig.Sorts) (φ : Pattern sig (t :: (exPre ++ s' :: exPost)) mu s) :
     Pattern.substBEVarAt exPre ψ (.exists_ t φ) =
@@ -1310,25 +1320,25 @@ variable {sig : Signature.{u}} {s' s : sig.Sorts} {ex mu exPre exPost muPre muPo
       (Pattern.substBEVarAt exPre (ψ.weakenBSVar (s' := s)) φ).mu := by
   simp only [Pattern.substBEVarAt, Pattern.substBEVarMap, weakenBSVar_singleBEVarSubst]
 @[simp] theorem Pattern.substBEVar0_bevar_inEq (ψ : Pattern sig ex mu s') :
-    Pattern.substBEVar0 ψ (.bevar (ex := s' :: ex) (mu := mu) .inEq) = ψ := rfl
+    Pattern.substBEVar0 ψ (.bevar (ex := s' :: ex) (mu := mu) .inEq) = ψ := by rfl
 @[simp] theorem Pattern.substBEVar0_bevar_inCons (ψ : Pattern sig ex mu s') (i : In s ex) :
-    Pattern.substBEVar0 ψ (.bevar (ex := s' :: ex) (mu := mu) (.inCons i)) = .bevar i := rfl
+    Pattern.substBEVar0 ψ (.bevar (ex := s' :: ex) (mu := mu) (.inCons i)) = .bevar i := by rfl
 
 @[simp] theorem Pattern.openBEVar_fevar (x : sig.EV s') (y : sig.EV s) :
-    Pattern.openBEVar x (.fevar (ex := s' :: ex) (mu := mu) y) = .fevar y := rfl
+    Pattern.openBEVar x (.fevar (ex := s' :: ex) (mu := mu) y) = .fevar y := by rfl
 @[simp] theorem Pattern.openBEVar_fsvar (x : sig.EV s') (Y : sig.SV s) :
-    Pattern.openBEVar x (.fsvar (ex := s' :: ex) (mu := mu) Y) = .fsvar Y := rfl
+    Pattern.openBEVar x (.fsvar (ex := s' :: ex) (mu := mu) Y) = .fsvar Y := by rfl
 @[simp] theorem Pattern.openBEVar_bevar_inEq (x : sig.EV s') :
-    Pattern.openBEVar x (.bevar (ex := s' :: ex) (mu := mu) .inEq) = .fevar x := rfl
+    Pattern.openBEVar x (.bevar (ex := s' :: ex) (mu := mu) .inEq) = .fevar x := by rfl
 @[simp] theorem Pattern.openBEVar_bevar_inCons (x : sig.EV s') (i : In s ex) :
-    Pattern.openBEVar x (.bevar (ex := s' :: ex) (mu := mu) (.inCons i)) = .bevar i := rfl
+    Pattern.openBEVar x (.bevar (ex := s' :: ex) (mu := mu) (.inCons i)) = .bevar i := by rfl
 @[simp] theorem Pattern.openBEVar_bsvar (x : sig.EV s') (i : In s mu) :
-    Pattern.openBEVar x (.bsvar (ex := s' :: ex) (mu := mu) i) = .bsvar i := rfl
+    Pattern.openBEVar x (.bsvar (ex := s' :: ex) (mu := mu) i) = .bsvar i := by rfl
 @[simp] theorem Pattern.openBEVar_app (x : sig.EV s') (σ : sig.Symb)
     (args : PatternList sig (s' :: ex) mu (sig.params σ)) :
     Pattern.openBEVar x (.app σ args) = .app σ (PatternList.substBEVarAt [] (.fevar x) args) := rfl
 @[simp] theorem Pattern.openBEVar_not (x : sig.EV s') (φ : Pattern sig (s' :: ex) mu s) :
-    Pattern.openBEVar x φ.not = (Pattern.openBEVar x φ).not := rfl
+    Pattern.openBEVar x φ.not = (Pattern.openBEVar x φ).not := by rfl
 @[simp] theorem Pattern.openBEVar_and (x : sig.EV s') (φ₁ φ₂ : Pattern sig (s' :: ex) mu s) :
     Pattern.openBEVar x (φ₁.and φ₂) = (Pattern.openBEVar x φ₁).and (Pattern.openBEVar x φ₂) := rfl
 @[simp] theorem Pattern.openBEVar_exists (x : sig.EV s') (t : sig.Sorts)
@@ -1347,22 +1357,22 @@ size. -/
   size_substBEVarMap_of_one _ (fun _ i ↦ by cases i <;> rfl) φ
 
 @[simp] theorem Pattern.substBSVarAt_fevar (ψ : Pattern sig ex (muPre ++ muPost) s')
-    (x : sig.EV s) : Pattern.substBSVarAt muPre ψ (.fevar x) = .fevar x := rfl
+    (x : sig.EV s) : Pattern.substBSVarAt muPre ψ (.fevar x) = .fevar x := by rfl
 @[simp] theorem Pattern.substBSVarAt_fsvar (ψ : Pattern sig ex (muPre ++ muPost) s')
-    (X : sig.SV s) : Pattern.substBSVarAt muPre ψ (.fsvar X) = .fsvar X := rfl
+    (X : sig.SV s) : Pattern.substBSVarAt muPre ψ (.fsvar X) = .fsvar X := by rfl
 @[simp] theorem Pattern.substBSVarAt_bevar (ψ : Pattern sig ex (muPre ++ muPost) s')
-    (i : In s ex) : Pattern.substBSVarAt muPre ψ (.bevar i) = .bevar i := rfl
+    (i : In s ex) : Pattern.substBSVarAt muPre ψ (.bevar i) = .bevar i := by rfl
 @[simp] theorem Pattern.substBSVarAt_app (ψ : Pattern sig ex (muPre ++ muPost) s') (σ : sig.Symb)
     (args : PatternList sig ex (muPre ++ s' :: muPost) (sig.params σ)) :
     Pattern.substBSVarAt muPre ψ (.app σ args) =
-      .app σ (PatternList.substBSVarAt muPre ψ args) := rfl
+      .app σ (PatternList.substBSVarAt muPre ψ args) := by rfl
 @[simp] theorem Pattern.substBSVarAt_not (ψ : Pattern sig ex (muPre ++ muPost) s')
     (φ : Pattern sig ex (muPre ++ s' :: muPost) s) :
-    Pattern.substBSVarAt muPre ψ φ.not = (Pattern.substBSVarAt muPre ψ φ).not := rfl
+    Pattern.substBSVarAt muPre ψ φ.not = (Pattern.substBSVarAt muPre ψ φ).not := by rfl
 @[simp] theorem Pattern.substBSVarAt_and (ψ : Pattern sig ex (muPre ++ muPost) s')
     (φ₁ φ₂ : Pattern sig ex (muPre ++ s' :: muPost) s) :
     Pattern.substBSVarAt muPre ψ (φ₁.and φ₂) =
-      (Pattern.substBSVarAt muPre ψ φ₁).and (Pattern.substBSVarAt muPre ψ φ₂) := rfl
+      (Pattern.substBSVarAt muPre ψ φ₁).and (Pattern.substBSVarAt muPre ψ φ₂) := by rfl
 @[simp] theorem Pattern.substBSVarAt_exists (ψ : Pattern sig ex (muPre ++ muPost) s')
     (t : sig.Sorts) (φ : Pattern sig (t :: ex) (muPre ++ s' :: muPost) s) :
     Pattern.substBSVarAt muPre ψ (.exists_ t φ) =
@@ -1374,25 +1384,25 @@ size. -/
       (Pattern.substBSVarAt (s :: muPre) (ψ.weakenBSVar (s' := s)) φ).mu := by
   simp only [Pattern.substBSVarAt, Pattern.substBSVarMap, liftBSVarSubst_single]
 @[simp] theorem Pattern.substBSVar0_bsvar_inEq (ψ : Pattern sig ex mu s') :
-    Pattern.substBSVar0 ψ (.bsvar (ex := ex) (mu := s' :: mu) .inEq) = ψ := rfl
+    Pattern.substBSVar0 ψ (.bsvar (ex := ex) (mu := s' :: mu) .inEq) = ψ := by rfl
 @[simp] theorem Pattern.substBSVar0_bsvar_inCons (ψ : Pattern sig ex mu s') (i : In s mu) :
-    Pattern.substBSVar0 ψ (.bsvar (ex := ex) (mu := s' :: mu) (.inCons i)) = .bsvar i := rfl
+    Pattern.substBSVar0 ψ (.bsvar (ex := ex) (mu := s' :: mu) (.inCons i)) = .bsvar i := by rfl
 
 @[simp] theorem Pattern.openBSVar_fevar (X : sig.SV s') (x : sig.EV s) :
-    Pattern.openBSVar X (.fevar (ex := ex) (mu := s' :: mu) x) = .fevar x := rfl
+    Pattern.openBSVar X (.fevar (ex := ex) (mu := s' :: mu) x) = .fevar x := by rfl
 @[simp] theorem Pattern.openBSVar_fsvar (X : sig.SV s') (Y : sig.SV s) :
-    Pattern.openBSVar X (.fsvar (ex := ex) (mu := s' :: mu) Y) = .fsvar Y := rfl
+    Pattern.openBSVar X (.fsvar (ex := ex) (mu := s' :: mu) Y) = .fsvar Y := by rfl
 @[simp] theorem Pattern.openBSVar_bevar (X : sig.SV s') (i : In s ex) :
-    Pattern.openBSVar X (.bevar (ex := ex) (mu := s' :: mu) i) = .bevar i := rfl
+    Pattern.openBSVar X (.bevar (ex := ex) (mu := s' :: mu) i) = .bevar i := by rfl
 @[simp] theorem Pattern.openBSVar_bsvar_inEq (X : sig.SV s') :
-    Pattern.openBSVar X (.bsvar (ex := ex) (mu := s' :: mu) .inEq) = .fsvar X := rfl
+    Pattern.openBSVar X (.bsvar (ex := ex) (mu := s' :: mu) .inEq) = .fsvar X := by rfl
 @[simp] theorem Pattern.openBSVar_bsvar_inCons (X : sig.SV s') (i : In s mu) :
-    Pattern.openBSVar X (.bsvar (ex := ex) (mu := s' :: mu) (.inCons i)) = .bsvar i := rfl
+    Pattern.openBSVar X (.bsvar (ex := ex) (mu := s' :: mu) (.inCons i)) = .bsvar i := by rfl
 @[simp] theorem Pattern.openBSVar_app (X : sig.SV s') (σ : sig.Symb)
     (args : PatternList sig ex (s' :: mu) (sig.params σ)) :
     Pattern.openBSVar X (.app σ args) = .app σ (PatternList.substBSVarAt [] (.fsvar X) args) := rfl
 @[simp] theorem Pattern.openBSVar_not (X : sig.SV s') (φ : Pattern sig ex (s' :: mu) s) :
-    Pattern.openBSVar X φ.not = (Pattern.openBSVar X φ).not := rfl
+    Pattern.openBSVar X φ.not = (Pattern.openBSVar X φ).not := by rfl
 @[simp] theorem Pattern.openBSVar_and (X : sig.SV s') (φ₁ φ₂ : Pattern sig ex (s' :: mu) s) :
     Pattern.openBSVar X (φ₁.and φ₂) = (Pattern.openBSVar X φ₁).and (Pattern.openBSVar X φ₂) := rfl
 @[simp] theorem Pattern.openBSVar_exists (X : sig.SV s') (t : sig.Sorts)
@@ -1420,7 +1430,7 @@ theorem substBEVar0_exists_bevar0_and_bevar1 {sig : Signature.{u}} {ex mu : List
     Pattern.substBEVar0 ψ
       (.exists_ s (.and (.bevar (ex := s :: s :: ex) (mu := mu) .inEq)
         (.bevar (ex := s :: s :: ex) (mu := mu) (.inCons .inEq)))) =
-      .exists_ s (.and (.bevar (ex := s :: ex) (mu := mu) .inEq) ψ.weakenBEVar) := rfl
+      .exists_ s (.and (.bevar (ex := s :: ex) (mu := mu) .inEq) ψ.weakenBEVar) := by rfl
 
 /-- Opening `\bevar 0` by `fevar x` in `∃_s. (\bevar 0 ∧ \bevar 1)` yields
 `∃_s. (\bevar 0 ∧ fevar x)` literally without bound-index capture. -/
@@ -1429,7 +1439,7 @@ theorem openBEVar_exists_bevar0_and_bevar1 {sig : Signature.{u}} {ex mu : List s
     Pattern.openBEVar x
       (.exists_ s (.and (.bevar (ex := s :: s :: ex) (mu := mu) .inEq)
         (.bevar (ex := s :: s :: ex) (mu := mu) (.inCons .inEq)))) =
-      .exists_ s (.and (.bevar (ex := s :: ex) (mu := mu) .inEq) (.fevar x)) := rfl
+      .exists_ s (.and (.bevar (ex := s :: ex) (mu := mu) .inEq) (.fevar x)) := by rfl
 
 /-- Sort type for the arithmetic locally nameless benchmark signature (`nat` and `bool`). -/
 inductive LnExampleSort : Type
@@ -1449,7 +1459,7 @@ inductive LnExampleSymb : Type
 
 /-- Concrete signature with sorts `nat`, `bool` and symbols `isZero : [nat] → bool` and
 `plus : [nat, nat] → nat` used for the locally nameless benchmark pattern. -/
-def lnExampleSignature : Signature.{0} where
+@[expose] def lnExampleSignature : Signature.{0} where
   Sorts := LnExampleSort
   EV _ := String
   SV _ := String
@@ -1460,7 +1470,7 @@ def lnExampleSignature : Signature.{0} where
 /-- Open locally nameless subpattern
 `isZero · ⟨∃_{nat}. plus · ⟨\bevar 0, \bevar 1⟩⟩` of sort `bool` in any environment
 `(nat :: ex, mu)` containing a dangling outer element index of sort `nat`. -/
-def lnSumZeroSubpattern (ex mu : List lnExampleSignature.Sorts) :
+@[expose] def lnSumZeroSubpattern (ex mu : List lnExampleSignature.Sorts) :
     Pattern lnExampleSignature (LnExampleSort.nat :: ex) mu LnExampleSort.bool :=
   Pattern.mkApp (sig := lnExampleSignature) LnExampleSymb.isZero
     (.hcons (Pattern.exists_ LnExampleSort.nat
@@ -1470,7 +1480,7 @@ def lnSumZeroSubpattern (ex mu : List lnExampleSignature.Sorts) :
 /-- Closed locally nameless pattern
 `∃_{nat}. isZero · ⟨∃_{nat}. plus · ⟨\bevar 0, \bevar 1⟩⟩` expressing that there exist two
 numbers whose sum is zero. -/
-def lnSumZeroPattern : Pattern lnExampleSignature [] [] LnExampleSort.bool :=
+@[expose] def lnSumZeroPattern : Pattern lnExampleSignature [] [] LnExampleSort.bool :=
   Pattern.exists_ LnExampleSort.nat (lnSumZeroSubpattern [] [])
 
 /-- The closed locally nameless benchmark pattern `lnSumZeroPattern` has no free element variables

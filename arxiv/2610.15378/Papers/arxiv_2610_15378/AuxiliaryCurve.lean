@@ -2,8 +2,8 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Rupert L. Frank and Paata Ivanisvili,
-   "The sharp constant in the Chang--Marshall inequality", arXiv:2610.15378 (v1),
-   https://arxiv.org/abs/2610.15378v1. Original paper copyright (c) 2026 Rupert L. Frank and
+   "The sharp constant in the Chang--Marshall inequality", arXiv:2610.15378 (v2),
+   https://arxiv.org/abs/2610.15378v2. Original paper copyright (c) 2026 Rupert L. Frank and
    Paata Ivanisvili, licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/),
    provided without warranties (see Section 5 of
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -22,7 +22,7 @@ closed unit disk $\overline{\mathbb{D}} = \mathrm{closedBall}(0, 1)$, computes i
 Parseval's identity, computes its parametric derivative, arc length, and algebraic signed area, and
 deduces the geometric unit-circle inequality via the planar isoperimetric inequality for closed
 $C^1$ curves, formalizing Rupert L. Frank and Paata Ivanisvili, *The sharp constant in the
-Chang--Marshall inequality* (`arXiv:2610.15378v1`).
+Chang--Marshall inequality* (`arXiv:2610.15378v2`).
 
 ## Main declarations
 
@@ -61,7 +61,7 @@ Chang--Marshall inequality* (`arXiv:2610.15378v1`).
 
 ## Source correspondence
 
-* `main__CM_.tex` (`arXiv:2610.15378v1`), Section 2
+* `main__CM_.tex` (`arXiv:2610.15378v2`), Section 2
   (`\label{sec:geometry}`, lines 161--210):
   - `\eqref{eq:phase}` and the Parseval identity $\phi(2\pi) = 2\pi D(f)$:
     `Complex.changMarshallPhase`, `Complex.changMarshallPhase_eq_integral_im`,

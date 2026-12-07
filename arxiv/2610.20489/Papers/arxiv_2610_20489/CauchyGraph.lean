@@ -17,7 +17,7 @@ import Mathlib.Analysis.Complex.Circle
 /-!
 # Rotated Lipschitz Graphs and the Coifman–McIntosh–Meyer Theorem
 
-This module formalizes Section 2.3 of Hernández, Mateu, and Prat (`arXiv:2610.20489v1`):
+This module formalizes Section 2.3 of Hernández, Mateu, and Prat (`arXiv:2610.20489v3`):
 
 * Rotated Lipschitz graphs $\Gamma = e^{i\theta} \{s + i\varphi(s) : s \in \mathbb{R}\}$ with
   Lipschitz constant $\le M$.
@@ -32,7 +32,7 @@ This module formalizes Section 2.3 of Hernández, Mateu, and Prat (`arXiv:2610.2
   $1$-dimensional Hausdorff measure.
 -/
 
-@[expose] public section
+public section
 
 open Filter MeasureTheory Metric Set Topology
 open scoped ENNReal NNReal
@@ -43,14 +43,14 @@ namespace Papers.arxiv_2610_20489
 
 /-- Unrotated Lipschitz graph
 $\Gamma_0 = \{s + i\varphi(s) : s \in \mathbb{R}\} \subseteq \mathbb{C}$. -/
-def lipschitzGraphSet (φ : ℝ → ℝ) : Set ℂ :=
+@[expose] def lipschitzGraphSet (φ : ℝ → ℝ) : Set ℂ :=
   Set.range (fun s : ℝ ↦ (s : ℂ) + Complex.I * (φ s : ℂ))
 
 theorem lipschitzGraphSet_def (φ : ℝ → ℝ) :
     lipschitzGraphSet φ = Set.range (fun s : ℝ ↦ (s : ℂ) + Complex.I * (φ s : ℂ)) := rfl
 
 /-- Rotated Lipschitz graph $\Gamma = e^{i\theta} \{s + i\varphi(s) : s \in \mathbb{R}\}$. -/
-noncomputable def rotatedLipschitzGraphSet (θ : ℝ) (φ : ℝ → ℝ) : Set ℂ :=
+@[expose] noncomputable def rotatedLipschitzGraphSet (θ : ℝ) (φ : ℝ → ℝ) : Set ℂ :=
   (fun z : ℂ ↦ Complex.exp ((θ : ℂ) * Complex.I) * z) '' lipschitzGraphSet φ
 
 theorem rotatedLipschitzGraphSet_def (θ : ℝ) (φ : ℝ → ℝ) :
@@ -59,7 +59,7 @@ theorem rotatedLipschitzGraphSet_def (θ : ℝ) (φ : ℝ → ℝ) :
 
 /-- Predicate stating that $\Gamma \subseteq \mathbb{C}$ is a rotated Lipschitz graph with
 Lipschitz constant at most $M$ (Section 2.3). -/
-def IsRotatedLipschitzGraph (M : ℝ) (Γ : Set ℂ) : Prop :=
+@[expose] def IsRotatedLipschitzGraph (M : ℝ) (Γ : Set ℂ) : Prop :=
   ∃ (θ : ℝ) (φ : ℝ → ℝ) (L : ℝ≥0),
     (L : ℝ) ≤ M ∧ LipschitzWith L φ ∧ Γ = rotatedLipschitzGraphSet θ φ
 
@@ -72,7 +72,7 @@ theorem IsRotatedLipschitzGraph.mono {M₁ M₂ : ℝ} (hM : M₁ ≤ M₂) {Γ 
 /-- Truncated Cauchy operator on $\Gamma$ with respect to arclength measure $\sigma$:
 $\mathcal{C}_{\Gamma, \varepsilon} F(z) =
 \int_{\{w \in \Gamma : |z - w| > \varepsilon\}} \frac{F(w)}{z - w}\,d\sigma(w)$. -/
-noncomputable def cauchyGraphTrunc (Γ : Set ℂ) (ε : ℝ) (F : ℂ → ℂ) (z : ℂ) : ℂ :=
+@[expose] noncomputable def cauchyGraphTrunc (Γ : Set ℂ) (ε : ℝ) (F : ℂ → ℂ) (z : ℂ) : ℂ :=
   ∫ w in {w : ℂ | ε < dist z w}, F w / (z - w) ∂Complex.curveArcLengthMeasure Γ
 
 theorem cauchyGraphTrunc_def (Γ : Set ℂ) (ε : ℝ) (F : ℂ → ℂ) (z : ℂ) :
@@ -104,7 +104,7 @@ theorem eLpNorm_cauchyGraphTrunc_eq (Γ : Set ℂ) (ε : ℝ) (F : ℂ → ℂ) 
 /-! ### 2. Rotational Invariance of Arclength Measure and Truncated Cauchy Bounds -/
 
 /-- Planar rotation $z \mapsto e^{i\theta} z$ as an isometric equivalence on $\mathbb{C}$. -/
-noncomputable def rotateEquiv (θ : ℝ) : ℂ ≃ᵢ ℂ where
+@[expose] noncomputable def rotateEquiv (θ : ℝ) : ℂ ≃ᵢ ℂ where
   toFun z := Complex.exp ((θ : ℂ) * Complex.I) * z
   invFun z := Complex.exp (-(θ : ℂ) * Complex.I) * z
   left_inv z := by

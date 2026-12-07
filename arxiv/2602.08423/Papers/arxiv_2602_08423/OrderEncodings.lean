@@ -21,21 +21,20 @@ import Mathlib.Data.List.Range
 import Mathlib.Tactic.Ring
 
 /-!
-# Order-Based and Baseline SAT Encodings for the Bandwidth Coloring Problem
+# Order-Based SAT Encodings for the Bandwidth Coloring Problem
 
-This module formalizes Sections 3.3–3.4 and Appendix A (`thm:correctness`) of Nguyen, Kieu, and
+This module formalizes Sections 4.3–4.4 and Appendix A (`thm:correctness`) of Nguyen, Kieu, and
 To, *SAT Encodings for Bandwidth Coloring: A Systematic Design Study* (`arXiv:2602.08423`),
-together with the three baseline encodings from Faber et al. (2024) (`POP-S-B`, `POPH-S-B`,
-`ASS-S-B`) referenced in Proposition 3.1 (`prop:encoding-size`).
+including the four proposed order-based encodings (`1G`, `1L`, `2G`, `2L`), the literal Eq. (8)
+sign counterexample, and their weight-independent clause-count upper bounds for Proposition 4.1
+(`prop:encoding-size`).
 
 ## Main definitions
 
 * `Papers.arxiv_2602_08423.encode1G`, `encode1L`, `encode2G`, `encode2L`: the four proposed
   order-based SAT encodings over `Cslib.Logic.PL.CNF`.
-* `Papers.arxiv_2602_08423.encode1LLiteral`: the literal clause of Eq. (2) (`main.tex:363`),
+* `Papers.arxiv_2602_08423.encode1LLiteral`: the literal clause of Eq. (8) (`main.tex:363`),
   retained solely to certify its sign discrepancy.
-* `Papers.arxiv_2602_08423.encodePOP_SB`, `encodePOPH_SB`, `encodeASS_SB`: the Faber et al.
-  (2024) partial-order and direct-assignment baselines.
 
 ## Main results
 
@@ -43,9 +42,9 @@ together with the three baseline encodings from Faber et al. (2024) (`POP-S-B`, 
   `encode2L_satisfiable_iff`, `correctness_of_order_based_encodings`: Theorem A.1
   (`thm:correctness`) for all four order-based encodings.
 * `encode1LLiteral_unsound_counterexample`: counterexample on `K₂` (`d = 1`, `k = 1`) showing
-  that the literal sign `¬y_{u, j-1}` in Eq. (2) (`main.tex:363`) is unsound.
-* `encodePOP_SB_satisfiable_iff`, `encodePOPH_SB_satisfiable_iff`, `encodeASS_SB_satisfiable_iff`:
-  correctness of the three baseline encodings.
+  that the literal sign `¬y_{u, j-1}` in Eq. (8) (`main.tex:363`) is unsound.
+* `length_encode1G_le`, `length_encode1L_le`, `length_encode2G_le`, `length_encode2L_le`:
+  weight-independent clause-count upper bounds matching Proposition 4.1 (`prop:encoding-size`).
 -/
 
 public section
@@ -94,7 +93,41 @@ theorem length_adjPairs {V : Type*} [Fintype V] (G : SimpleGraph V) [DecidableRe
     rw [hset, Finset.card_filter]
   rw [h1, G.sum_degrees_eq_twice_card_edges]
 
-/-! ### One-Variable Greater-Than Encoding (`1G`, Section 3.3.1) -/
+/-- Summing a symmetric edge function over `adjPairs G` equals twice the sum over `G.edgeFinset`.
+-/
+theorem sum_adjPairs_eq_twice_edgeFinset {V : Type*} [Fintype V] (G : SimpleGraph V)
+    [DecidableRel G.Adj] (f : Sym2 V → ℕ) :
+    ((adjPairs G).map fun p ↦ f s(p.1, p.2)).sum = 2 * ∑ e ∈ G.edgeFinset, f e := by
+  classical
+  let S : Finset (V × V) := (Finset.univ ×ˢ Finset.univ).filter fun p : V × V ↦ G.Adj p.1 p.2
+  have hlist : ((adjPairs G).map fun p ↦ f s(p.1, p.2)).sum = ∑ p ∈ S, f s(p.1, p.2) := by
+    change (S.toList.map fun p ↦ f s(p.1, p.2)).sum = ∑ p ∈ S, f s(p.1, p.2)
+    rw [Finset.sum_eq_multiset_sum, ← Finset.coe_toList S, Multiset.map_coe, Multiset.sum_coe]
+  rw [hlist]
+  have hmap : ∀ p ∈ S, s(p.1, p.2) ∈ G.edgeFinset := fun p hp ↦ by
+    simp only [S, Finset.mem_filter, Finset.mem_product, Finset.mem_univ, true_and] at hp
+    exact SimpleGraph.mem_edgeFinset.2 hp
+  rw [← Finset.sum_fiberwise_of_maps_to hmap, Finset.mul_sum]
+  refine Finset.sum_congr rfl fun e he ↦ ?_
+  induction e using Sym2.ind with
+  | _ u v =>
+    have huv : G.Adj u v := SimpleGraph.mem_edgeFinset.1 he
+    have hne : u ≠ v := G.ne_of_adj huv
+    have hfib : (S.filter fun p : V × V ↦ s(p.1, p.2) = s(u, v)) = {(u, v), (v, u)} := by
+      ext ⟨a, b⟩
+      simp only [S, Finset.mem_filter, Finset.mem_product, Finset.mem_univ, true_and,
+        Finset.mem_insert, Finset.mem_singleton, Prod.mk.injEq, Sym2.eq_iff]
+      constructor
+      · rintro ⟨_, h⟩; exact h
+      · rintro (⟨rfl, rfl⟩ | ⟨rfl, rfl⟩)
+        · exact ⟨huv, Or.inl ⟨rfl, rfl⟩⟩
+        · exact ⟨huv.symm, Or.inr ⟨rfl, rfl⟩⟩
+    rw [hfib, Finset.sum_pair (by intro h; exact hne (Prod.mk.inj h).1)]
+    dsimp only
+    rw [Sym2.eq_swap (a := v) (b := u)]
+    omega
+
+/-! ### One-Variable Greater-Than Encoding (`1G`, Section 4.3.1) -/
 
 /-- Variable type for `1G`: `(k - 1) * |V|` free Boolean variables `y_{u, j}` (`j ∈ [2, k]`),
 with `y_{u, j} = true` for `j ≤ 1` and `y_{u, j} = false` for `j > k`. -/
@@ -138,7 +171,7 @@ theorem eval1G_of_coloring {V : Type*} {k : ℕ} {c : V → ℕ}
   · exact ⟨fun _ ↦ by omega, fun _ ↦ rfl⟩
   · simp only [decide_eq_true_eq]; omega
 
-/-- The `1G` SAT encoding for `(G, d, k)` (Section 3.3.1, `main.tex:332-348`). -/
+/-- The `1G` SAT encoding for `(G, d, k)` (Section 4.3.1, `main.tex:332-348`). -/
 noncomputable def encode1G {V : Type*} [Fintype V] (G : SimpleGraph V) [DecidableRel G.Adj]
     (d : Sym2 V → ℕ) (k : ℕ) : CNF (Var1G V k) :=
   let base := (vertexList V).flatMap fun u ↦ mkClause [lit1G k u 1 true]
@@ -196,7 +229,7 @@ theorem eval_encode1G_iff {V : Type*} [Fintype V] {G : SimpleGraph V} [Decidable
 /-- Auxiliary characterization: a decreasing Boolean predicate `f : ℤ → Bool` that is `true` on
 `≤ 1` and `false` on `> k` (for `k ≥ 1`) is the threshold indicator `(· ≤ c)` for a unique
 `c ∈ [1, k]`. -/
-private lemma exists_color_of_dec_prefix {k : ℕ} (hk : 1 ≤ k) {f : ℤ → Bool}
+theorem exists_color_of_dec_prefix {k : ℕ} (hk : 1 ≤ k) {f : ℤ → Bool}
     (hlow : ∀ j : ℤ, j ≤ 1 → f j = true)
     (hhigh : ∀ j : ℤ, j > k → f j = false)
     (hord : ∀ j : ℕ, 2 ≤ j → j ≤ k → f j = true → f ((j : ℤ) - 1) = true) :
@@ -324,7 +357,7 @@ theorem encode1G_satisfiable_iff {V : Type*} [Fintype V] {G : SimpleGraph V} [De
         have := (heval v _).1 h
         omega
 
-/-! ### One-Variable Less-Than Encoding (`1L`, Section 3.3.2) -/
+/-! ### One-Variable Less-Than Encoding (`1L`, Section 4.3.2) -/
 
 /-- Variable type for `1L`: `(k - 1) * |V|` free Boolean variables `y_{u, j}` (`j ∈ [1, k - 1]`),
 with `y_{u, j} = false` for `j ≤ 0` and `y_{u, j} = true` for `j ≥ k`. -/
@@ -368,7 +401,7 @@ theorem eval1L_of_coloring {V : Type*} {k : ℕ} {c : V → ℕ}
   · exact ⟨fun _ ↦ by omega, fun _ ↦ rfl⟩
   · simp only [decide_eq_true_eq]; omega
 
-/-- The `1L` SAT encoding for `(G, d, k)` (Section 3.3.2, with the repaired distance clause
+/-- The `1L` SAT encoding for `(G, d, k)` (Section 4.3.2, with the repaired distance clause
 `y_{u, j} → (y_{u, j-1} ∨ y_{v, j-d} ∨ ¬y_{v, j+d-1})`). -/
 noncomputable def encode1L {V : Type*} [Fintype V] (G : SimpleGraph V) [DecidableRel G.Adj]
     (d : Sym2 V → ℕ) (k : ℕ) : CNF (Var1L V k) :=
@@ -554,9 +587,9 @@ theorem encode1L_satisfiable_iff {V : Type*} [Fintype V] {G : SimpleGraph V} [De
         have := (heval v _).1 h
         omega
 
-/-! ### Counterexample to Literal Eq. (2) in Section 3.3.2 (`main.tex:363`) -/
+/-! ### Counterexample to Literal Eq. (8) in Section 4.3.2 (`main.tex:363`) -/
 
-/-- Literal transcription of the `1L` distance clause Eq. (2) (`main.tex:363`), with the negated
+/-- Literal transcription of the `1L` distance clause Eq. (8) (`main.tex:363`), with the negated
 literal `¬y_{u, j-1}` in place of `y_{u, j-1}`. -/
 noncomputable def encode1LLiteral {V : Type*} [Fintype V] (G : SimpleGraph V) [DecidableRel G.Adj]
     (d : Sym2 V → ℕ) (k : ℕ) : CNF (Var1L V k) :=
@@ -573,7 +606,7 @@ noncomputable def encode1LLiteral {V : Type*} [Fintype V] (G : SimpleGraph V) [D
         lit1L k p.2 ((j : ℤ) + (d s(p.1, p.2) : ℤ) - 1) false]
   base ++ ord ++ dist
 
-/-- Counterexample showing that literal Eq. (2) (`main.tex:363`) is unsound under all standing
+/-- Counterexample showing that literal Eq. (8) (`main.tex:363`) is unsound under all standing
 hypotheses: on `K₂` with positive unit edge weight `d = 1` and span bound `k = 1`, no valid BCP
 coloring exists, yet `encode1LLiteral` is satisfiable (because `y_{u, 0} = false` makes
 `¬y_{u, 0}` tautologically true at `j = 1`). -/
@@ -606,7 +639,7 @@ theorem encode1LLiteral_unsound_counterexample :
     rw [Nat.dist] at hd
     omega
 
-/-! ### Two-Variable Greater-Than Encoding (`2G`, Section 3.4.1) -/
+/-! ### Two-Variable Greater-Than Encoding (`2G`, Section 4.4.1) -/
 
 /-- Variable type for `2G`: `2 * k * |V|` Boolean variables (`Sum.inl (u, j)` encodes
 `x_{u, j+1} ↔ c(u) = j + 1`, `Sum.inr (u, j)` encodes `y_{u, j+1} ↔ c(u) ≥ j + 1`). -/
@@ -676,8 +709,8 @@ theorem eval2GX_of_coloring {V : Type*} {k : ℕ} (c : V → ℕ) (u : V) {j : �
   have hr : (1 : ℤ) ≤ j ∧ (j : ℤ) ≤ k := ⟨by omega, by omega⟩
   simp only [hr, and_self, ↓reduceDIte, Sum.elim_inl, decide_eq_true_eq]; omega
 
-/-- The `2G` SAT encoding for `(G, d, k)` (Section 3.4.1, `main.tex:371-391`), retaining the base
-range constraint `y_{u, 1} = true` inherited from Section 3.3.1. -/
+/-- The `2G` SAT encoding for `(G, d, k)` (Section 4.4.1, `main.tex:371-391`), retaining the base
+range constraint `y_{u, 1} = true` inherited from Section 4.3.1. -/
 noncomputable def encode2G {V : Type*} [Fintype V] (G : SimpleGraph V) [DecidableRel G.Adj]
     (d : Sym2 V → ℕ) (k : ℕ) : CNF (Var2G V k) :=
   let base := (vertexList V).flatMap fun u ↦ mkClause [lit2GY k u 1 true]
@@ -697,6 +730,27 @@ noncomputable def encode2G {V : Type*} [Fintype V] (G : SimpleGraph V) [Decidabl
         lit2GY k p.2 ((j : ℤ) + (d s(p.1, p.2) : ℤ)) true]
   base ++ chan ++ ord ++ dist
 
+/-- Boolean equivalence for the 3-clause channeling pattern `a ↔ (b ∧ ¬c)`. -/
+theorem chan_clauses_iff (a b c : Bool) :
+    ((a = false ∨ b = true) ∧ (a = false ∨ c = false) ∧
+      (b = false ∨ c = true ∨ a = true)) ↔
+      (a = true ↔ b = true ∧ c = false) := by
+  cases a <;> cases b <;> cases c <;> decide
+
+/-- Boolean equivalence for a 2-literal implication clause `¬a ∨ b`. -/
+theorem imp_clause_iff (a b : Bool) : (a = false ∨ b = true) ↔ (a = true → b = true) := by
+  cases a <;> cases b <;> decide
+
+/-- Boolean equivalence for a 3-literal implication clause `¬a ∨ ¬b ∨ c`. -/
+theorem imp2_clause_iff (a b c : Bool) :
+    (a = false ∨ b = false ∨ c = true) ↔ (a = true → b = false ∨ c = true) := by
+  cases a <;> cases b <;> cases c <;> decide
+
+/-- Boolean equivalence for a 3-literal implication clause `¬a ∨ b ∨ ¬c`. -/
+theorem imp2'_clause_iff (a b c : Bool) :
+    (a = false ∨ b = true ∨ c = false) ↔ (a = true → b = true ∨ c = false) := by
+  cases a <;> cases b <;> cases c <;> decide
+
 /-- Semantic characterization of a satisfying assignment for `encode2G`. -/
 theorem eval_encode2G_iff {V : Type*} [Fintype V] {G : SimpleGraph V} [DecidableRel G.Adj]
     {d : Sym2 V → ℕ} {k : ℕ} (σ : Var2G V k → Bool) :
@@ -715,46 +769,15 @@ theorem eval_encode2G_iff {V : Type*} [Fintype V] {G : SimpleGraph V} [Decidable
     eval_mkClause_iff, List.mem_cons, List.not_mem_nil, or_false, exists_eq_or_imp,
     exists_eq_left, symLit_eval_lit2GX, symLit_eval_lit2GY, mem_vertexList, true_implies,
     List.mem_range'_1, Prod.forall, mem_adjPairs_iff, beq_iff_eq, and_assoc]
+  simp only [chan_clauses_iff, imp2_clause_iff]
+  simp only [imp_clause_iff]
   refine and_congr_right fun _ ↦ and_congr ?_ (and_congr ?_ ?_)
-  · constructor
-    · intro h u j hj1 hjk
-      obtain ⟨h1, h2, h3⟩ := h u j ⟨hj1, by omega⟩
-      constructor
-      · intro hx
-        exact ⟨h1.resolve_left (by simp [hx]), h2.resolve_left (by simp [hx])⟩
-      · rintro ⟨hy, hy1⟩
-        rcases h3 with hf | ht | hx
-        · simp [hy] at hf
-        · simp [hy1] at ht
-        · exact hx
-    · intro h u j ⟨hj1, hjlt⟩
-      have hiff := h u j hj1 (by omega)
-      refine ⟨?_, ?_, ?_⟩
-      · by_cases hx : eval2GX k σ u (j : ℤ) = true
-        · exact Or.inr (hiff.1 hx).1
-        · exact Or.inl (Bool.eq_false_iff.2 hx)
-      · by_cases hx : eval2GX k σ u (j : ℤ) = true
-        · exact Or.inr (hiff.1 hx).2
-        · exact Or.inl (Bool.eq_false_iff.2 hx)
-      · by_cases hy : eval2GY k σ u (j : ℤ) = true
-        · by_cases hy1 : eval2GY k σ u ((j : ℤ) + 1) = true
-          · exact Or.inr (Or.inl hy1)
-          · exact Or.inr (Or.inr (hiff.2 ⟨hy, Bool.eq_false_iff.2 hy1⟩))
-        · exact Or.inl (Bool.eq_false_iff.2 hy)
-  · constructor
-    · intro h u j hj2 hjk hju
-      exact (h u j ⟨hj2, by omega⟩).resolve_left (by simp [hju])
-    · intro h u j ⟨hj2, hjlt⟩
-      by_cases hju : eval2GY k σ u (j : ℤ) = true
-      · exact Or.inr (h u j hj2 (by omega) hju)
-      · exact Or.inl (Bool.eq_false_iff.2 hju)
-  · constructor
-    · intro h u v huv j hj1 hjk hxu
-      exact (h u v huv j ⟨hj1, by omega⟩).resolve_left (by simp [hxu])
-    · intro h u v huv j ⟨hj1, hjlt⟩
-      by_cases hxu : eval2GX k σ u (j : ℤ) = true
-      · exact Or.inr (h huv j hj1 (by omega) hxu)
-      · exact Or.inl (Bool.eq_false_iff.2 hxu)
+  · exact forall_congr' fun _ ↦ ⟨fun h j h1 hk ↦ h j ⟨h1, by omega⟩,
+      fun h j ⟨h1, hk⟩ ↦ h j h1 (by omega)⟩
+  · exact forall_congr' fun _ ↦ ⟨fun h j h2 hk ↦ h j ⟨h2, by omega⟩,
+      fun h j ⟨h2, hk⟩ ↦ h j h2 (by omega)⟩
+  · exact ⟨fun h _ _ huv j h1 hk ↦ h _ _ huv j ⟨h1, by omega⟩,
+      fun h _ _ huv j ⟨h1, hk⟩ ↦ h huv j h1 (by omega)⟩
 
 /-- Correctness of the `2G` encoding (Theorem A.1, `thm:correctness`). -/
 theorem encode2G_satisfiable_iff {V : Type*} [Fintype V] {G : SimpleGraph V} [DecidableRel G.Adj]
@@ -827,7 +850,7 @@ theorem encode2G_satisfiable_iff {V : Type*} [Fintype V] {G : SimpleGraph V} [De
       · right; exact (hevalY v _).2 (by omega)
       · left; exact Bool.eq_false_iff.2 fun h ↦ by have := (hevalY v _).1 h; omega
 
-/-! ### Two-Variable Less-Than Encoding (`2L`, Section 3.4.2) -/
+/-! ### Two-Variable Less-Than Encoding (`2L`, Section 4.4.2) -/
 
 /-- Variable type for `2L`: `2 * k * |V|` Boolean variables (`Sum.inl (u, j)` encodes
 `x_{u, j+1} ↔ c(u) = j + 1`, `Sum.inr (u, j)` encodes `y_{u, j+1} ↔ c(u) ≤ j + 1`). -/
@@ -897,8 +920,8 @@ theorem eval2LX_of_coloring {V : Type*} {k : ℕ} (c : V → ℕ) (u : V) {j : �
   have hr : (1 : ℤ) ≤ j ∧ (j : ℤ) ≤ k := ⟨by omega, by omega⟩
   simp only [hr, and_self, ↓reduceDIte, Sum.elim_inl, decide_eq_true_eq]; omega
 
-/-- The `2L` SAT encoding for `(G, d, k)` (Section 3.4.2, `main.tex:393-412`), retaining the base
-range constraint `y_{u, k} = true` inherited from Section 3.3.2. -/
+/-- The `2L` SAT encoding for `(G, d, k)` (Section 4.4.2, `main.tex:393-412`), retaining the base
+range constraint `y_{u, k} = true` inherited from Section 4.3.2. -/
 noncomputable def encode2L {V : Type*} [Fintype V] (G : SimpleGraph V) [DecidableRel G.Adj]
     (d : Sym2 V → ℕ) (k : ℕ) : CNF (Var2L V k) :=
   let base := (vertexList V).flatMap fun u ↦ mkClause [lit2LY k u k true]
@@ -936,46 +959,15 @@ theorem eval_encode2L_iff {V : Type*} [Fintype V] {G : SimpleGraph V} [Decidable
     eval_mkClause_iff, List.mem_cons, List.not_mem_nil, or_false, exists_eq_or_imp,
     exists_eq_left, symLit_eval_lit2LX, symLit_eval_lit2LY, mem_vertexList, true_implies,
     List.mem_range'_1, Prod.forall, mem_adjPairs_iff, beq_iff_eq, and_assoc]
+  simp only [chan_clauses_iff, imp2'_clause_iff]
+  simp only [imp_clause_iff]
   refine and_congr_right fun _ ↦ and_congr ?_ (and_congr ?_ ?_)
-  · constructor
-    · intro h u j hj1 hjk
-      obtain ⟨h1, h2, h3⟩ := h u j ⟨hj1, by omega⟩
-      constructor
-      · intro hx
-        exact ⟨h1.resolve_left (by simp [hx]), h2.resolve_left (by simp [hx])⟩
-      · rintro ⟨hy, hy1⟩
-        rcases h3 with hf | ht | hx
-        · simp [hy] at hf
-        · simp [hy1] at ht
-        · exact hx
-    · intro h u j ⟨hj1, hjlt⟩
-      have hiff := h u j hj1 (by omega)
-      refine ⟨?_, ?_, ?_⟩
-      · by_cases hx : eval2LX k σ u (j : ℤ) = true
-        · exact Or.inr (hiff.1 hx).1
-        · exact Or.inl (Bool.eq_false_iff.2 hx)
-      · by_cases hx : eval2LX k σ u (j : ℤ) = true
-        · exact Or.inr (hiff.1 hx).2
-        · exact Or.inl (Bool.eq_false_iff.2 hx)
-      · by_cases hy : eval2LY k σ u (j : ℤ) = true
-        · by_cases hy1 : eval2LY k σ u ((j : ℤ) - 1) = true
-          · exact Or.inr (Or.inl hy1)
-          · exact Or.inr (Or.inr (hiff.2 ⟨hy, Bool.eq_false_iff.2 hy1⟩))
-        · exact Or.inl (Bool.eq_false_iff.2 hy)
-  · constructor
-    · intro h u j hj1 hjk hju
-      exact (h u j ⟨hj1, by omega⟩).resolve_left (by simp [hju])
-    · intro h u j ⟨hj1, hjlt⟩
-      by_cases hju : eval2LY k σ u (j : ℤ) = true
-      · exact Or.inr (h u j hj1 (by omega) hju)
-      · exact Or.inl (Bool.eq_false_iff.2 hju)
-  · constructor
-    · intro h u v huv j hj1 hjk hxu
-      exact (h u v huv j ⟨hj1, by omega⟩).resolve_left (by simp [hxu])
-    · intro h u v huv j ⟨hj1, hjlt⟩
-      by_cases hxu : eval2LX k σ u (j : ℤ) = true
-      · exact Or.inr (h huv j hj1 (by omega) hxu)
-      · exact Or.inl (Bool.eq_false_iff.2 hxu)
+  · exact forall_congr' fun _ ↦ ⟨fun h j h1 hk ↦ h j ⟨h1, by omega⟩,
+      fun h j ⟨h1, hk⟩ ↦ h j h1 (by omega)⟩
+  · exact forall_congr' fun _ ↦ ⟨fun h j h1 hk ↦ h j ⟨h1, by omega⟩,
+      fun h j ⟨h1, hk⟩ ↦ h j h1 (by omega)⟩
+  · exact ⟨fun h _ _ huv j h1 hk ↦ h _ _ huv j ⟨h1, by omega⟩,
+      fun h _ _ huv j ⟨h1, hk⟩ ↦ h huv j h1 (by omega)⟩
 
 /-- Correctness of the `2L` encoding (Theorem A.1, `thm:correctness`). -/
 theorem encode2L_satisfiable_iff {V : Type*} [Fintype V] {G : SimpleGraph V} [DecidableRel G.Adj]
@@ -1061,111 +1053,10 @@ theorem correctness_of_order_based_encodings {V : Type*} [Fintype V]
   ⟨encode1G_satisfiable_iff, encode1L_satisfiable_iff,
    encode2G_satisfiable_iff, encode2L_satisfiable_iff⟩
 
-/-! ### Faber et al. (2024) Baseline Encodings (`POP-S-B`, `POPH-S-B`, `ASS-S-B`) -/
+/-! ### Clause-Count Bounds for Order-Based Encodings (Table 3, `main.tex:428-431`) -/
 
-/-- Variable type for `POP-S-B`: `(k - 1) * |V|` strict-greater-than variables
-`y_{u, j} ↔ c(u) > j` for `j ∈ [1, k - 1]` (Table 2, `main.tex:425`). -/
-abbrev VarPOP (V : Type*) (k : ℕ) : Type _ := V × Fin (k - 1)
-
-/-- The `POP-S-B` encoding (strictly greater-than `y_{u, j} ↔ c(u) > j` for `j ∈ [1, k - 1]`),
-which coincides with `1G` under the index shift `j' = j + 1`. -/
-noncomputable def encodePOP_SB {V : Type*} [Fintype V] (G : SimpleGraph V) [DecidableRel G.Adj]
-    (d : Sym2 V → ℕ) (k : ℕ) : CNF (VarPOP V k) :=
-  encode1G G d k
-
-/-- Correctness of `POP-S-B`. -/
-theorem encodePOP_SB_satisfiable_iff {V : Type*} [Fintype V] {G : SimpleGraph V}
-    [DecidableRel G.Adj] {d : Sym2 V → ℕ} {k : ℕ} :
-    (encodePOP_SB G d k).Satisfiable ↔ HasValidBCPColoring G d k :=
-  encode1G_satisfiable_iff
-
-/-- Variable type for `POPH-S-B`: `2 * k * |V|` variables (assignment + strict ordering, Table 2,
-`main.tex:426`). -/
-abbrev VarPOPH (V : Type*) (k : ℕ) : Type _ := (V × Fin k) ⊕ (V × Fin k)
-
-/-- The `POPH-S-B` hybrid encoding (assignment variables `x_{u, j}` + strict ordering variables
-`y_{u, j}` for `j ∈ [1, k]`), isomorphic to `2G` via `y^{POPH}_{u, j} ↔ y^{2G}_{u, j+1}`. -/
-noncomputable def encodePOPH_SB {V : Type*} [Fintype V] (G : SimpleGraph V) [DecidableRel G.Adj]
-    (d : Sym2 V → ℕ) (k : ℕ) : CNF (VarPOPH V k) :=
-  encode2G G d k
-
-/-- Correctness of `POPH-S-B`. -/
-theorem encodePOPH_SB_satisfiable_iff {V : Type*} [Fintype V] {G : SimpleGraph V}
-    [DecidableRel G.Adj] {d : Sym2 V → ℕ} {k : ℕ} :
-    (encodePOPH_SB G d k).Satisfiable ↔ HasValidBCPColoring G d k :=
-  encode2G_satisfiable_iff
-
-/-- Variable type for `ASS-S-B`: `k * |V|` direct assignment variables `x_{u, j}` (`j ∈ [1, k]`,
-Table 2, `main.tex:427`). -/
-abbrev VarASS (V : Type*) (k : ℕ) : Type _ := V × Fin k
-
-/-- Direct assignment-based SAT encoding `ASS-S-B` (`main.tex:244, 427`): each vertex receives at
-least one color in `{1, …, k}`, and adjacent vertices forbid conflicting pairs `|i - j| < d`. -/
-noncomputable def encodeASS_SB {V : Type*} [Fintype V] (G : SimpleGraph V) [DecidableRel G.Adj]
-    (d : Sym2 V → ℕ) (k : ℕ) : CNF (VarASS V k) :=
-  let alo := (vertexList V).flatMap fun u ↦
-    CNF.atLeastOne ((List.finRange k).map fun j ↦ (u, j))
-  let dist := (adjPairs G).flatMap fun p ↦
-    (List.finRange k).flatMap fun i ↦
-      ((List.finRange k).filter fun j ↦
-        decide (Nat.dist (i.val + 1) (j.val + 1) < d s(p.1, p.2))).map fun j ↦
-          [((p.1, i), false), ((p.2, j), false)]
-  alo ++ dist
-
-/-- Correctness of the direct assignment-based encoding `ASS-S-B`. -/
-theorem encodeASS_SB_satisfiable_iff {V : Type*} [Fintype V] {G : SimpleGraph V}
-    [DecidableRel G.Adj] {d : Sym2 V → ℕ} {k : ℕ} :
-    (encodeASS_SB G d k).Satisfiable ↔ HasValidBCPColoring G d k := by
-  rw [hasValidBCPColoring_iff]
-  constructor
-  · rintro ⟨σ, hσ⟩
-    simp only [encodeASS_SB, CNF.eval_append, Bool.and_eq_true, CNF.eval_flatMap_eq_true_iff,
-      CNF.eval_atLeastOne, List.mem_map, List.mem_finRange, true_and, mem_vertexList, true_implies,
-      Prod.forall, mem_adjPairs_iff, CNF.eval_map_eq_true_iff, List.mem_filter,
-      decide_eq_true_eq, Clause.eval_eq_true_iff, List.mem_cons, List.not_mem_nil, or_false,
-      exists_eq_or_imp, exists_eq_left] at hσ
-    obtain ⟨halo, hdist⟩ := hσ
-    have hex : ∀ u : V, ∃ i : Fin k, σ (u, i) = true := by
-      intro u
-      obtain ⟨_, ⟨i, rfl⟩, hi⟩ := halo u
-      exact ⟨i, hi⟩
-    choose f hf using hex
-    refine ⟨fun u ↦ (f u).val + 1,
-      isValidBCPColoring_iff.2 ⟨fun _ ↦ by omega, fun u v huv ↦ ?_⟩,
-      fun u ↦ by dsimp only; omega⟩
-    by_contra hlt
-    push Not at hlt
-    rcases hdist u v huv (f u) (f v) hlt with h1 | h2
-    · simp [hf u] at h1
-    · simp [hf v] at h2
-  · rintro ⟨c, hvalid, hle⟩
-    obtain ⟨hpos, hdist⟩ := isValidBCPColoring_iff.1 hvalid
-    let σ : VarASS V k → Bool := fun p ↦ decide (c p.1 = p.2.val + 1)
-    refine ⟨σ, ?_⟩
-    simp only [encodeASS_SB, CNF.eval_append, Bool.and_eq_true, CNF.eval_flatMap_eq_true_iff,
-      CNF.eval_atLeastOne, List.mem_map, List.mem_finRange, true_and, mem_vertexList, true_implies,
-      Prod.forall, mem_adjPairs_iff, CNF.eval_map_eq_true_iff, List.mem_filter,
-      decide_eq_true_eq, Clause.eval_eq_true_iff, List.mem_cons, List.not_mem_nil, or_false,
-      exists_eq_or_imp, exists_eq_left]
-    refine ⟨fun u ↦ ?_, fun u v huv i j hlt ↦ ?_⟩
-    · have hlt : c u - 1 < k := by have := hpos u; have := hle u; omega
-      refine ⟨(u, ⟨c u - 1, hlt⟩), ⟨⟨c u - 1, hlt⟩, rfl⟩, ?_⟩
-      simp only [σ, decide_eq_true_eq]
-      have := hpos u
-      omega
-    · by_cases hu : σ (u, i) = true
-      · right
-        simp only [σ, decide_eq_true_eq] at hu ⊢
-        have hd := hdist huv
-        rw [hu] at hd
-        have : c v ≠ j.val + 1 := by intro hEq; rw [hEq] at hd; omega
-        exact decide_eq_false this
-      · left
-        exact Bool.eq_false_iff.2 hu
-
-/-! ### Clause-Count API Lemmas (for Proposition 3.1) -/
-
-private lemma length_flatMap_le_mul {α β : Type*} (l : List α) (f : α → List β) (c : ℕ)
+/-- Length upper bound for `flatMap` under a uniform per-element length bound. -/
+theorem length_flatMap_le_mul {α β : Type*} (l : List α) (f : α → List β) (c : ℕ)
     (hf : ∀ a ∈ l, (f a).length ≤ c) :
     (l.flatMap f).length ≤ l.length * c := by
   induction l with
@@ -1176,13 +1067,15 @@ private lemma length_flatMap_le_mul {α β : Type*} (l : List α) (f : α → Li
     have ht := ih (fun x hx ↦ hf x (List.mem_cons_of_mem a hx))
     omega
 
-private lemma length_flatMap_eq_sum {α β : Type*} (l : List α) (f : α → List β) :
+/-- Length of `flatMap` expressed as the sum of component lengths. -/
+theorem length_flatMap_eq_sum {α β : Type*} (l : List α) (f : α → List β) :
     (l.flatMap f).length = (l.map fun a ↦ (f a).length).sum := by
   induction l with
   | nil => simp
   | cons a t ih => simp [List.flatMap_cons, ih]
 
-private lemma length_flatMap_range'_mkClause_le {α Var : Type*} (l : List α) (s n : ℕ)
+/-- Clause bound for a single-`mkClause` per `(a, j)` loop over `List.range' s n`. -/
+theorem length_flatMap_range'_mkClause_le {α Var : Type*} (l : List α) (s n : ℕ)
     (f : α → ℕ → List (SymLit Var)) :
     (l.flatMap fun a ↦ (List.range' s n).flatMap fun (j : ℕ) ↦ mkClause (f a j)).length ≤
       l.length * n := by
@@ -1191,17 +1084,68 @@ private lemma length_flatMap_range'_mkClause_le {α Var : Type*} (l : List α) (
         length_flatMap_le_mul _ _ 1 fun _ _ ↦ length_mkClause_le_one _
     _ = n := by simp
 
+/-- Clause bound for a single-`mkClause` loop over `vertexList V`. -/
+theorem length_flatMap_vertex_mkClause_le {V Var : Type*} [Fintype V]
+    (f : V → List (SymLit Var)) :
+    ((vertexList V).flatMap fun u ↦ mkClause (f u)).length ≤ Fintype.card V := by
+  calc _ ≤ (vertexList V).length * 1 :=
+        length_flatMap_le_mul _ _ 1 fun _ _ ↦ length_mkClause_le_one _
+    _ = Fintype.card V := by rw [mul_one, length_vertexList]
+
+/-- Clause bound for a 3-clause channeling loop over `vertexList V` and `List.range' 1 k`. -/
+theorem length_flatMap_chan3_le (V : Type*) {Var : Type*} [Fintype V] (k : ℕ)
+    (f1 f2 f3 : V → ℕ → List (SymLit Var)) :
+    ((vertexList V).flatMap fun u ↦
+      (List.range' 1 k).flatMap fun (j : ℕ) ↦
+        mkClause (f1 u j) ++ mkClause (f2 u j) ++ mkClause (f3 u j)).length ≤
+      Fintype.card V * (k * 3) := by
+  calc _ ≤ (vertexList V).length * (k * 3) := by
+        refine length_flatMap_le_mul _ _ (k * 3) fun u _ ↦ ?_
+        calc _ ≤ (List.range' 1 k).length * 3 := by
+              refine length_flatMap_le_mul _ _ 3 fun j _ ↦ ?_
+              simp only [List.length_append]
+              have := length_mkClause_le_one (f1 u j)
+              have := length_mkClause_le_one (f2 u j)
+              have := length_mkClause_le_one (f3 u j)
+              omega
+          _ = k * 3 := by simp
+    _ = Fintype.card V * (k * 3) := by rw [length_vertexList]
+
+/-- Arithmetic combination helper for 1-variable order encodings (`2 * k * (n + m)`). -/
+theorem order1_clause_bound {V : Type*} [Fintype V] (G : SimpleGraph V) [DecidableRel G.Adj]
+    {k b o d : ℕ} (hk : 1 ≤ k) (hb : b ≤ Fintype.card V)
+    (ho : o ≤ Fintype.card V * (k - 1)) (hd : d ≤ 2 * G.edgeFinset.card * k) :
+    b + o + d ≤ 2 * k * (Fintype.card V + G.edgeFinset.card) := by
+  have h1 : Fintype.card V + Fintype.card V * (k - 1) = Fintype.card V * k := by
+    cases k with
+    | zero => omega
+    | succ m => simp only [Nat.add_sub_cancel, Nat.mul_succ]; omega
+  have h2 : 2 * k * (Fintype.card V + G.edgeFinset.card) =
+      2 * (Fintype.card V * k) + 2 * G.edgeFinset.card * k := by ring
+  omega
+
+/-- Arithmetic combination helper for 2-variable hybrid order encodings (`4 * k * (n + m)`). -/
+theorem order2_clause_bound {V : Type*} [Fintype V] (G : SimpleGraph V) [DecidableRel G.Adj]
+    {k b c o d : ℕ} (hk : 1 ≤ k) (hb : b ≤ Fintype.card V)
+    (hc : c ≤ Fintype.card V * (k * 3)) (ho : o ≤ Fintype.card V * (k - 1))
+    (hd : d ≤ 2 * G.edgeFinset.card * k) :
+    b + c + o + d ≤ 4 * k * (Fintype.card V + G.edgeFinset.card) := by
+  have h1 : Fintype.card V + Fintype.card V * (k - 1) = Fintype.card V * k := by
+    cases k with
+    | zero => omega
+    | succ m => simp only [Nat.add_sub_cancel, Nat.mul_succ]; omega
+  have h2 : Fintype.card V * (k * 3) + Fintype.card V * k = 4 * k * Fintype.card V := by ring
+  have h3 : 4 * k * (Fintype.card V + G.edgeFinset.card) =
+      4 * k * Fintype.card V + 2 * (2 * G.edgeFinset.card * k) := by ring
+  omega
+
 /-- Clause bound for `1G`: at most `2 * k * (n + m)` clauses for `k ≥ 1`, independent of `d`. -/
 theorem length_encode1G_le {V : Type*} [Fintype V] (G : SimpleGraph V) [DecidableRel G.Adj]
     (d : Sym2 V → ℕ) {k : ℕ} (hk : 1 ≤ k) :
     (encode1G G d k).length ≤ 2 * k * (Fintype.card V + G.edgeFinset.card) := by
   unfold encode1G
   simp only [List.length_append]
-  have hbase : ((vertexList V).flatMap fun u ↦ mkClause [lit1G k u 1 true]).length ≤
-      Fintype.card V := by
-    calc _ ≤ (vertexList V).length * 1 :=
-          length_flatMap_le_mul _ _ 1 fun _ _ ↦ length_mkClause_le_one _
-      _ = Fintype.card V := by rw [mul_one, length_vertexList]
+  have hbase := length_flatMap_vertex_mkClause_le fun u : V ↦ [lit1G k u 1 true]
   have hord := length_flatMap_range'_mkClause_le (vertexList V) 2 (k - 1) fun u j ↦
     [lit1G k u (j : ℤ) false, lit1G k u ((j : ℤ) - 1) true]
   have hdist := length_flatMap_range'_mkClause_le (adjPairs G) 1 k fun p j ↦
@@ -1210,13 +1154,7 @@ theorem length_encode1G_le {V : Type*} [Fintype V] (G : SimpleGraph V) [Decidabl
       lit1G k p.2 ((j : ℤ) + (d s(p.1, p.2) : ℤ)) true]
   rw [length_vertexList] at hord
   rw [length_adjPairs] at hdist
-  have h1 : Fintype.card V + Fintype.card V * (k - 1) = Fintype.card V * k := by
-    cases k with
-    | zero => omega
-    | succ m => simp only [Nat.add_sub_cancel, Nat.mul_succ]; omega
-  have h2 : 2 * k * (Fintype.card V + G.edgeFinset.card) =
-      2 * (Fintype.card V * k) + 2 * G.edgeFinset.card * k := by ring
-  omega
+  exact order1_clause_bound G hk hbase hord hdist
 
 /-- Clause bound for `1L`: at most `2 * k * (n + m)` clauses for `k ≥ 1`, independent of `d`. -/
 theorem length_encode1L_le {V : Type*} [Fintype V] (G : SimpleGraph V) [DecidableRel G.Adj]
@@ -1224,11 +1162,7 @@ theorem length_encode1L_le {V : Type*} [Fintype V] (G : SimpleGraph V) [Decidabl
     (encode1L G d k).length ≤ 2 * k * (Fintype.card V + G.edgeFinset.card) := by
   unfold encode1L
   simp only [List.length_append]
-  have hbase : ((vertexList V).flatMap fun u ↦ mkClause [lit1L k u k true]).length ≤
-      Fintype.card V := by
-    calc _ ≤ (vertexList V).length * 1 :=
-          length_flatMap_le_mul _ _ 1 fun _ _ ↦ length_mkClause_le_one _
-      _ = Fintype.card V := by rw [mul_one, length_vertexList]
+  have hbase := length_flatMap_vertex_mkClause_le fun u : V ↦ [lit1L k u k true]
   have hord := length_flatMap_range'_mkClause_le (vertexList V) 1 (k - 1) fun u j ↦
     [lit1L k u (j : ℤ) false, lit1L k u ((j : ℤ) + 1) true]
   have hdist := length_flatMap_range'_mkClause_le (adjPairs G) 1 k fun p j ↦
@@ -1237,13 +1171,7 @@ theorem length_encode1L_le {V : Type*} [Fintype V] (G : SimpleGraph V) [Decidabl
       lit1L k p.2 ((j : ℤ) + (d s(p.1, p.2) : ℤ) - 1) false]
   rw [length_vertexList] at hord
   rw [length_adjPairs] at hdist
-  have h1 : Fintype.card V + Fintype.card V * (k - 1) = Fintype.card V * k := by
-    cases k with
-    | zero => omega
-    | succ m => simp only [Nat.add_sub_cancel, Nat.mul_succ]; omega
-  have h2 : 2 * k * (Fintype.card V + G.edgeFinset.card) =
-      2 * (Fintype.card V * k) + 2 * G.edgeFinset.card * k := by ring
-  omega
+  exact order1_clause_bound G hk hbase hord hdist
 
 /-- Clause bound for `2G`: at most `4 * k * (n + m)` clauses for `k ≥ 1`, independent of `d`. -/
 theorem length_encode2G_le {V : Type*} [Fintype V] (G : SimpleGraph V) [DecidableRel G.Adj]
@@ -1251,31 +1179,11 @@ theorem length_encode2G_le {V : Type*} [Fintype V] (G : SimpleGraph V) [Decidabl
     (encode2G G d k).length ≤ 4 * k * (Fintype.card V + G.edgeFinset.card) := by
   unfold encode2G
   simp only [List.length_append]
-  have hbase : ((vertexList V).flatMap fun u ↦ mkClause [lit2GY k u 1 true]).length ≤
-      Fintype.card V := by
-    calc _ ≤ (vertexList V).length * 1 :=
-          length_flatMap_le_mul _ _ 1 fun _ _ ↦ length_mkClause_le_one _
-      _ = Fintype.card V := by rw [mul_one, length_vertexList]
-  have hchan : ((vertexList V).flatMap fun u ↦
-      (List.range' 1 k).flatMap fun (j : ℕ) ↦
-        mkClause [lit2GX k u (j : ℤ) false, lit2GY k u (j : ℤ) true] ++
-        mkClause [lit2GX k u (j : ℤ) false, lit2GY k u ((j : ℤ) + 1) false] ++
-        mkClause [lit2GY k u (j : ℤ) false, lit2GY k u ((j : ℤ) + 1) true,
-          lit2GX k u (j : ℤ) true]).length ≤ Fintype.card V * (k * 3) := by
-    calc _ ≤ (vertexList V).length * (k * 3) := by
-          refine length_flatMap_le_mul _ _ (k * 3) fun u _ ↦ ?_
-          calc _ ≤ (List.range' 1 k).length * 3 := by
-                refine length_flatMap_le_mul _ _ 3 fun j _ ↦ ?_
-                simp only [List.length_append]
-                have := length_mkClause_le_one [lit2GX k u (j : ℤ) false, lit2GY k u (j : ℤ) true]
-                have := length_mkClause_le_one
-                  [lit2GX k u (j : ℤ) false, lit2GY k u ((j : ℤ) + 1) false]
-                have := length_mkClause_le_one
-                  [lit2GY k u (j : ℤ) false, lit2GY k u ((j : ℤ) + 1) true,
-                    lit2GX k u (j : ℤ) true]
-                omega
-            _ = k * 3 := by simp
-      _ = Fintype.card V * (k * 3) := by rw [length_vertexList]
+  have hbase := length_flatMap_vertex_mkClause_le fun u : V ↦ [lit2GY k u 1 true]
+  have hchan := length_flatMap_chan3_le V k
+    (fun u j ↦ [lit2GX k u (j : ℤ) false, lit2GY k u (j : ℤ) true])
+    (fun u j ↦ [lit2GX k u (j : ℤ) false, lit2GY k u ((j : ℤ) + 1) false])
+    (fun u j ↦ [lit2GY k u (j : ℤ) false, lit2GY k u ((j : ℤ) + 1) true, lit2GX k u (j : ℤ) true])
   have hord := length_flatMap_range'_mkClause_le (vertexList V) 2 (k - 1) fun u j ↦
     [lit2GY k u (j : ℤ) false, lit2GY k u ((j : ℤ) - 1) true]
   have hdist := length_flatMap_range'_mkClause_le (adjPairs G) 1 k fun p j ↦
@@ -1284,14 +1192,7 @@ theorem length_encode2G_le {V : Type*} [Fintype V] (G : SimpleGraph V) [Decidabl
       lit2GY k p.2 ((j : ℤ) + (d s(p.1, p.2) : ℤ)) true]
   rw [length_vertexList] at hord
   rw [length_adjPairs] at hdist
-  have h1 : Fintype.card V + Fintype.card V * (k - 1) = Fintype.card V * k := by
-    cases k with
-    | zero => omega
-    | succ m => simp only [Nat.add_sub_cancel, Nat.mul_succ]; omega
-  have h2 : Fintype.card V * (k * 3) + Fintype.card V * k = 4 * k * Fintype.card V := by ring
-  have h3 : 4 * k * (Fintype.card V + G.edgeFinset.card) =
-      4 * k * Fintype.card V + 2 * (2 * G.edgeFinset.card * k) := by ring
-  omega
+  exact order2_clause_bound G hk hbase hchan hord hdist
 
 /-- Clause bound for `2L`: at most `4 * k * (n + m)` clauses for `k ≥ 1`, independent of `d`. -/
 theorem length_encode2L_le {V : Type*} [Fintype V] (G : SimpleGraph V) [DecidableRel G.Adj]
@@ -1299,31 +1200,11 @@ theorem length_encode2L_le {V : Type*} [Fintype V] (G : SimpleGraph V) [Decidabl
     (encode2L G d k).length ≤ 4 * k * (Fintype.card V + G.edgeFinset.card) := by
   unfold encode2L
   simp only [List.length_append]
-  have hbase : ((vertexList V).flatMap fun u ↦ mkClause [lit2LY k u k true]).length ≤
-      Fintype.card V := by
-    calc _ ≤ (vertexList V).length * 1 :=
-          length_flatMap_le_mul _ _ 1 fun _ _ ↦ length_mkClause_le_one _
-      _ = Fintype.card V := by rw [mul_one, length_vertexList]
-  have hchan : ((vertexList V).flatMap fun u ↦
-      (List.range' 1 k).flatMap fun (j : ℕ) ↦
-        mkClause [lit2LX k u (j : ℤ) false, lit2LY k u (j : ℤ) true] ++
-        mkClause [lit2LX k u (j : ℤ) false, lit2LY k u ((j : ℤ) - 1) false] ++
-        mkClause [lit2LY k u (j : ℤ) false, lit2LY k u ((j : ℤ) - 1) true,
-          lit2LX k u (j : ℤ) true]).length ≤ Fintype.card V * (k * 3) := by
-    calc _ ≤ (vertexList V).length * (k * 3) := by
-          refine length_flatMap_le_mul _ _ (k * 3) fun u _ ↦ ?_
-          calc _ ≤ (List.range' 1 k).length * 3 := by
-                refine length_flatMap_le_mul _ _ 3 fun j _ ↦ ?_
-                simp only [List.length_append]
-                have := length_mkClause_le_one [lit2LX k u (j : ℤ) false, lit2LY k u (j : ℤ) true]
-                have := length_mkClause_le_one
-                  [lit2LX k u (j : ℤ) false, lit2LY k u ((j : ℤ) - 1) false]
-                have := length_mkClause_le_one
-                  [lit2LY k u (j : ℤ) false, lit2LY k u ((j : ℤ) - 1) true,
-                    lit2LX k u (j : ℤ) true]
-                omega
-            _ = k * 3 := by simp
-      _ = Fintype.card V * (k * 3) := by rw [length_vertexList]
+  have hbase := length_flatMap_vertex_mkClause_le fun u : V ↦ [lit2LY k u k true]
+  have hchan := length_flatMap_chan3_le V k
+    (fun u j ↦ [lit2LX k u (j : ℤ) false, lit2LY k u (j : ℤ) true])
+    (fun u j ↦ [lit2LX k u (j : ℤ) false, lit2LY k u ((j : ℤ) - 1) false])
+    (fun u j ↦ [lit2LY k u (j : ℤ) false, lit2LY k u ((j : ℤ) - 1) true, lit2LX k u (j : ℤ) true])
   have hord := length_flatMap_range'_mkClause_le (vertexList V) 1 (k - 1) fun u j ↦
     [lit2LY k u (j : ℤ) false, lit2LY k u ((j : ℤ) + 1) true]
   have hdist := length_flatMap_range'_mkClause_le (adjPairs G) 1 k fun p j ↦
@@ -1332,150 +1213,6 @@ theorem length_encode2L_le {V : Type*} [Fintype V] (G : SimpleGraph V) [Decidabl
       lit2LY k p.2 ((j : ℤ) + (d s(p.1, p.2) : ℤ) - 1) false]
   rw [length_vertexList] at hord
   rw [length_adjPairs] at hdist
-  have h1 : Fintype.card V + Fintype.card V * (k - 1) = Fintype.card V * k := by
-    cases k with
-    | zero => omega
-    | succ m => simp only [Nat.add_sub_cancel, Nat.mul_succ]; omega
-  have h2 : Fintype.card V * (k * 3) + Fintype.card V * k = 4 * k * Fintype.card V := by ring
-  have h3 : 4 * k * (Fintype.card V + G.edgeFinset.card) =
-      4 * k * Fintype.card V + 2 * (2 * G.edgeFinset.card * k) := by ring
-  omega
-
-/-- Clause bound for `POP-S-B`: `O(k * (n + m))`. -/
-theorem length_encodePOP_SB_le {V : Type*} [Fintype V] (G : SimpleGraph V) [DecidableRel G.Adj]
-    (d : Sym2 V → ℕ) {k : ℕ} (hk : 1 ≤ k) :
-    (encodePOP_SB G d k).length ≤ 2 * k * (Fintype.card V + G.edgeFinset.card) :=
-  length_encode1G_le G d hk
-
-/-- Clause bound for `POPH-S-B`: `O(k * (n + m))`. -/
-theorem length_encodePOPH_SB_le {V : Type*} [Fintype V] (G : SimpleGraph V) [DecidableRel G.Adj]
-    (d : Sym2 V → ℕ) {k : ℕ} (hk : 1 ≤ k) :
-    (encodePOPH_SB G d k).length ≤ 4 * k * (Fintype.card V + G.edgeFinset.card) :=
-  length_encode2G_le G d hk
-
-private lemma card_dist_lt_le (k a w : ℕ) (hw : 1 ≤ w) :
-    ((List.finRange k).filter fun j ↦ decide (Nat.dist (a + 1) (j.val + 1) < w)).length ≤
-      2 * w - 1 := by
-  have hsub :
-      (((List.finRange k).filter fun j ↦
-          decide (Nat.dist (a + 1) (j.val + 1) < w)).map Fin.val) ⊆
-        List.range' (a + 1 - w) (2 * w - 1) := by
-    intro x hx
-    rw [List.mem_map] at hx
-    obtain ⟨j, hj, rfl⟩ := hx
-    rw [List.mem_filter, decide_eq_true_eq] at hj
-    have hlt := hj.2
-    rw [Nat.dist] at hlt
-    rw [List.mem_range'_1]
-    omega
-  have hnodup :
-      (((List.finRange k).filter fun j ↦
-          decide (Nat.dist (a + 1) (j.val + 1) < w)).map Fin.val).Nodup := by
-    apply List.Nodup.map Fin.val_injective
-    exact (List.nodup_finRange k).filter _
-  calc _ = (((List.finRange k).filter fun j ↦
-            decide (Nat.dist (a + 1) (j.val + 1) < w)).map Fin.val).length := by simp
-    _ ≤ (List.range' (a + 1 - w) (2 * w - 1)).length := List.Nodup.length_le_of_subset hnodup hsub
-    _ = 2 * w - 1 := List.length_range'
-
-private lemma sum_adjPairs_eq_twice_edgeFinset {V : Type*} [Fintype V] (G : SimpleGraph V)
-    [DecidableRel G.Adj] (f : Sym2 V → ℕ) :
-    ((adjPairs G).map fun p ↦ f s(p.1, p.2)).sum = 2 * ∑ e ∈ G.edgeFinset, f e := by
-  classical
-  let S : Finset (V × V) := (Finset.univ ×ˢ Finset.univ).filter fun p : V × V ↦ G.Adj p.1 p.2
-  have hlist : ((adjPairs G).map fun p ↦ f s(p.1, p.2)).sum = ∑ p ∈ S, f s(p.1, p.2) := by
-    change (S.toList.map fun p ↦ f s(p.1, p.2)).sum = ∑ p ∈ S, f s(p.1, p.2)
-    rw [Finset.sum_eq_multiset_sum, ← Finset.coe_toList S, Multiset.map_coe, Multiset.sum_coe]
-  rw [hlist]
-  have hmap : ∀ p ∈ S, s(p.1, p.2) ∈ G.edgeFinset := fun p hp ↦ by
-    simp only [S, Finset.mem_filter, Finset.mem_product, Finset.mem_univ, true_and] at hp
-    exact SimpleGraph.mem_edgeFinset.2 hp
-  rw [← Finset.sum_fiberwise_of_maps_to hmap, Finset.mul_sum]
-  refine Finset.sum_congr rfl fun e he ↦ ?_
-  induction e using Sym2.ind with
-  | _ u v =>
-    have huv : G.Adj u v := SimpleGraph.mem_edgeFinset.1 he
-    have hne : u ≠ v := G.ne_of_adj huv
-    have hfib : (S.filter fun p : V × V ↦ s(p.1, p.2) = s(u, v)) = {(u, v), (v, u)} := by
-      ext ⟨a, b⟩
-      simp only [S, Finset.mem_filter, Finset.mem_product, Finset.mem_univ, true_and,
-        Finset.mem_insert, Finset.mem_singleton, Prod.mk.injEq, Sym2.eq_iff]
-      constructor
-      · rintro ⟨_, h⟩; exact h
-      · rintro (⟨rfl, rfl⟩ | ⟨rfl, rfl⟩)
-        · exact ⟨huv, Or.inl ⟨rfl, rfl⟩⟩
-        · exact ⟨huv.symm, Or.inr ⟨rfl, rfl⟩⟩
-    rw [hfib, Finset.sum_pair (by intro h; exact hne (Prod.mk.inj h).1)]
-    dsimp only
-    rw [Sym2.eq_swap (a := v) (b := u)]
-    omega
-
-/-- Exact-form clause bound for `ASS-S-B`: at most `n + 2 * k * ∑_{e ∈ E} (2 * d(e) - 1)`
-clauses for positive edge weights. -/
-theorem length_encodeASS_SB_le {V : Type*} [Fintype V] (G : SimpleGraph V) [DecidableRel G.Adj]
-    (d : Sym2 V → ℕ) (hd : ∀ ⦃u v : V⦄, G.Adj u v → 1 ≤ d s(u, v)) (k : ℕ) :
-    (encodeASS_SB G d k).length ≤
-      Fintype.card V + 2 * k * ∑ e ∈ G.edgeFinset, (2 * d e - 1) := by
-  unfold encodeASS_SB
-  simp only [List.length_append]
-  have halo : ((vertexList V).flatMap fun u ↦
-      CNF.atLeastOne ((List.finRange k).map fun j ↦ (u, j))).length = Fintype.card V := by
-    rw [length_flatMap_eq_sum]
-    have hconst : ((vertexList V).map fun u ↦
-        (CNF.atLeastOne ((List.finRange k).map fun j ↦ (u, j))).length) =
-        List.replicate (vertexList V).length 1 := by
-      apply List.ext_getElem
-      · simp
-      · intro i hi1 hi2
-        simp [CNF.atLeastOne]
-    rw [hconst, List.sum_replicate, smul_eq_mul, mul_one, length_vertexList]
-  have hdist : ((adjPairs G).flatMap fun p ↦
-      (List.finRange k).flatMap fun i ↦
-        ((List.finRange k).filter fun j ↦
-          decide (Nat.dist (i.val + 1) (j.val + 1) < d s(p.1, p.2))).map fun j ↦
-            [((p.1, i), false), ((p.2, j), false)]).length ≤
-      2 * k * ∑ e ∈ G.edgeFinset, (2 * d e - 1) := by
-    rw [length_flatMap_eq_sum]
-    have hterm : ∀ p ∈ adjPairs G,
-        ((List.finRange k).flatMap fun i ↦
-          ((List.finRange k).filter fun j ↦
-            decide (Nat.dist (i.val + 1) (j.val + 1) < d s(p.1, p.2))).map fun j ↦
-              [((p.1, i), false), ((p.2, j), false)]).length ≤
-        k * (2 * d s(p.1, p.2) - 1) := by
-      intro p hp
-      have hpos : 1 ≤ d s(p.1, p.2) := hd (mem_adjPairs_iff.1 hp)
-      calc _ ≤ (List.finRange k).length * (2 * d s(p.1, p.2) - 1) := by
-            refine length_flatMap_le_mul _ _ _ fun i _ ↦ ?_
-            rw [List.length_map]
-            exact card_dist_lt_le k i.val (d s(p.1, p.2)) hpos
-        _ = k * (2 * d s(p.1, p.2) - 1) := by simp
-    have hle_sum :
-        ((adjPairs G).map fun p ↦
-          ((List.finRange k).flatMap fun i ↦
-            ((List.finRange k).filter fun j ↦
-              decide (Nat.dist (i.val + 1) (j.val + 1) < d s(p.1, p.2))).map fun j ↦
-                [((p.1, i), false), ((p.2, j), false)]).length).sum ≤
-        ((adjPairs G).map fun p ↦ k * (2 * d s(p.1, p.2) - 1)).sum := by
-      generalize hL : adjPairs G = L at hterm ⊢
-      clear hL
-      induction L with
-      | nil => simp
-      | cons p t ih =>
-        simp only [List.map_cons, List.sum_cons]
-        have h1 := hterm p List.mem_cons_self
-        have h2 := ih fun q hq ↦ hterm q (List.mem_cons_of_mem p hq)
-        omega
-    have hpull : ((adjPairs G).map fun p ↦ k * (2 * d s(p.1, p.2) - 1)).sum =
-        k * ((adjPairs G).map fun p ↦ 2 * d s(p.1, p.2) - 1).sum := by
-      induction (adjPairs G) with
-      | nil => simp
-      | cons p t ih =>
-        simp only [List.map_cons, List.sum_cons, ih, Nat.mul_add]
-    calc _ ≤ ((adjPairs G).map fun p ↦ k * (2 * d s(p.1, p.2) - 1)).sum := hle_sum
-      _ = k * ((adjPairs G).map fun p ↦ 2 * d s(p.1, p.2) - 1).sum := hpull
-      _ = k * (2 * ∑ e ∈ G.edgeFinset, (2 * d e - 1)) := by
-            rw [sum_adjPairs_eq_twice_edgeFinset G (fun e ↦ 2 * d e - 1)]
-      _ = 2 * k * ∑ e ∈ G.edgeFinset, (2 * d e - 1) := by ring
-  omega
+  exact order2_clause_bound G hk hbase hchan hord hdist
 
 end Papers.arxiv_2602_08423

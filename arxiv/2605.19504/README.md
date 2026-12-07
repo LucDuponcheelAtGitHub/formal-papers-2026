@@ -1,18 +1,14 @@
 # Formalization of *A regularity result for $BV^{\mathcal{A}}(\Omega)$* (`arXiv:2605.19504`)
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of Jakob Deutsch and Samuele Riccò, *A regularity result for $BV^{\mathcal{A}}(\Omega)$* (`arXiv:2605.19504`, compiled source `name_clean_180526_v1.tex`).
 
 ## Scope & Status
 
 All proofs in `Papers/arxiv_2605_19504/` are verified under **standard Lean axioms** (`propext`, `Classical.choice`, `Quot.sound`) with zero `sorry` and zero extra axioms.
 
-This formalization proves all sound definitions, equivalences, propositions, and lemmas in Sections 2 and 3 (Definitions 2.1–2.3, Lemma 2.4, both converse counterexamples for Remark 2.5, Definition 2.6, Proposition 2.7 generalized to arbitrary first-order operators, Definition 3.1, identity (3.3), Lemma 3.2, Lemma 3.3, and the valid 2D core of Lemma 3.4), and formally **disproves** two key structural lemmas in Section 3—Lemma 3.4 (`lem:polarization`) and the nondegenerate form of Lemma 3.5 (`lem:directional_spectrum_surjectivity_projections`)—under all standing and local hypotheses. Downstream results whose proofs in the paper rely on those refuted lemmas (Lemma 4.1, Theorem 4.2, Theorem 5.1, and Theorem 1.1) are omitted.
-
-## Refuted Key Results
-
-- **Lemma 3.4 (`lem:polarization`, `name_clean_180526_v1.tex:415-421`, `arXiv:2605.19504`)**: Formally disproved by `Papers.arxiv_2605_19504.refute_lemma_polarization` and `Papers.arxiv_2605_19504.refute_lemma_polarization_literal` via the $\mathbb{C}$-elliptic, $\mathbb{R}$-elliptic, rank-one, algebraically mixing operator `Papers.arxiv_2605_19504.counterexamplePDO` on $\mathbb{R}^3 \times \mathbb{R}^2 \to \mathbb{R}^4$ (standing hypotheses jointly inhabited by `Papers.arxiv_2605_19504.counterexamplePDO_standing_hypotheses_nonvacuous`; explicit failure at $\lambda = 1$ in `Papers.arxiv_2605_19504.counterexamplePDO_polarization_fails`). See [Formalization Notes](#formalization-notes).
-- **Lemma 3.5 (`lem:directional_spectrum_surjectivity_projections`, `name_clean_180526_v1.tex:447-449`, `arXiv:2605.19504`)**: While the literal wording allowing zero vectors is trivially surjective via $w^* = 0$ for every operator (`Papers.arxiv_2605_19504.literal_directionalSpectrum_proj_surjective_trivial`), the nondegenerate projection surjectivity invoked downstream (at `name_clean_180526_v1.tex:492, 762, 852`) is formally disproved on the domain side by `Papers.arxiv_2605_19504.refute_lemma_surjectivity_proj_domain` (`counterexamplePDO` misses $e_2$) and on the dual side by `Papers.arxiv_2605_19504.refute_lemma_surjectivity_proj_dual` (`transposeCounterexamplePDO` misses $e_2^*$). See [Formalization Notes](#formalization-notes).
-Downstream results not formalized (depend on refuted Lemma 3.4 and Lemma 3.5): Lemma 4.1 (`lem:translation_lemma`, `name_clean_180526_v1.tex:461-473`), Theorem 4.2 (`thm:compactness`, `name_clean_180526_v1.tex:530-541`), Theorem 5.1 (`thm:local_reg`, `name_clean_180526_v1.tex:596-599`), and Theorem 1.1 (`thm:DR`, `name_clean_180526_v1.tex:175-178`).
+This formalization proves all sound definitions, equivalences, propositions, and lemmas in Sections 2 and 3 (Definitions 2.1–2.3, Lemma 2.4, both converse counterexamples for Remark 2.5, Definition 2.6, Proposition 2.7 generalized to arbitrary first-order operators, Definition 3.1, identity (3.3), Lemma 3.2, Lemma 3.3, and the valid 2D core of Lemma 3.4), and formally **disproves** two key structural lemmas in Section 3—Lemma 3.4 (`lem:polarization`) and the nondegenerate form of Lemma 3.5 (`lem:directional_spectrum_surjectivity_projections`)—under all standing and local hypotheses. Downstream results whose proofs in the paper rely on those lemmas (Lemma 4.1, Theorem 4.2, Theorem 5.1, and Theorem 1.1) are omitted. See [Formalization Notes](#formalization-notes).
 
 ## Module Map
 
@@ -30,7 +26,7 @@ Downstream results not formalized (depend on refuted Lemma 3.4 and Lemma 3.5): L
 - **Title**: *A regularity result for $BV^{\mathcal{A}}(\Omega)$*
 - **Author(s)**: Jakob Deutsch, Samuele Riccò
 - **Copyright**: Copyright © 2026 Jakob Deutsch, Samuele Riccò (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2605.19504 (`arXiv:2605.19504`); arXiv math.AP
+- **Source**: https://arxiv.org/abs/2605.19504 (`arXiv:2605.19504v1`); arXiv math.AP
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` are an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
@@ -49,7 +45,7 @@ Source: Jakob Deutsch, Samuele Riccò, *A regularity result for $BV^{\mathcal{A}
 $$
 \mathbb{A}(\xi_1, \xi_2, \xi_3)(v_1, v_2) = (\xi_1 v_2,\; \xi_1 v_1 - \xi_2 v_2,\; \xi_2 v_1 - \xi_3 v_2,\; \xi_3 v_1).
 $$
-This operator is $\mathbb{C}$-elliptic (and hence $\mathbb{R}$-elliptic), has $W_{\mathcal{A}} = \mathbb{R}^4$, and satisfies both the rank-one property and the algebraic mixing condition `(m)` (its rank-one functionals include $(1,0,0,0)$, $(0,0,0,1)$, $(1,1,-1,1)$, and $(-1,1,1,1)$, which form a basis of $(\mathbb{R}^4)^*$). The unit-norm pairs $(e_1, e_2^*)$ and $(e_3, e_1^*)$ belong to $\partial\sigma^\times(\mathcal{A})$ and have linearly independent direction and dual components (`Papers.arxiv_2605_19504.counterexamplePDO_standing_hypotheses_nonvacuous`). Yet for every $\gamma \in \mathbb{R}$, $(e_1 + e_3, e_2^* + \gamma e_1^*) \notin \partial\sigma(\mathcal{A})$ (`Papers.arxiv_2605_19504.counterexamplePDO_polarization_fails`). Indeed, any witnessing functional $w^* \in (\mathbb{R}^4)^*$ satisfies
+This operator is $\mathbb{C}$-elliptic (and hence $\mathbb{R}$-elliptic), has $W_{\mathcal{A}} = \mathbb{R}^4$, and satisfies both the rank-one property and the algebraic mixing condition `(m)` (its rank-one functionals include $(1,0,0,0)$, $(0,0,0,1)$, $(1,1,-1,1)$, and $(-1,1,1,1)$, which form a basis of $(\mathbb{R}^4)^*$). The unit-norm pairs $(e_1, e_2^*)$ and $(e_3, e_1^*)$ belong to $\partial\sigma^\times(\mathcal{A})$ and have linearly independent direction and dual components (`Papers.arxiv_2605_19504.counterexamplePDO_standing_hypotheses_nonvacuous`). Yet at $\lambda = 1$, for every $\gamma \in \mathbb{R}$, $(e_1 + e_3, e_2^* + \gamma e_1^*) \notin \partial\sigma(\mathcal{A})$ (`Papers.arxiv_2605_19504.counterexamplePDO_polarization_fails`). Indeed, any witnessing functional $w^* \in (\mathbb{R}^4)^*$ satisfies
 $$
 w^*(e_3) = w^*(\mathbb{A}(e_2)e_1) = \langle e_1 + e_3, e_2 \rangle (e_2^* + \gamma e_1^*)(e_1) = 0,
 $$

@@ -15,7 +15,7 @@ public import Papers.arxiv_2609_31811.Defs
 # Branch Messages, Boundary Flux, and Exact Rooted Stackability
 
 This module formalizes Section 3 (Branch messages and rooted stackability) of John Fairfax-Ball,
-*"The stacking number of a tree"* (`arXiv:2609.31811v1`, `sections/messages.tex`):
+*"The stacking number of a tree"* (`arXiv:2609.31811v2`, `sections/messages.tex`):
 - Boundary flux $\phi_{v \mid p} = m_{v p} - 2 m_{p v}$, vertex balance equation (9), and the
   outward boundary move property for cleared occupied branches;
 - One-vertex flux inequality and congruence modulo $3$ (Equation (10));

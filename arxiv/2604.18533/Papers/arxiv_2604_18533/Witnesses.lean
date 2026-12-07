@@ -25,9 +25,9 @@ Provides:
   showing that the literal choice `δ = ε / t` stated in the main text of Theorem 1 (`main.tex:87`)
   fails to simulate `H = 10 σ_z` for any evolution time `T ≥ 0`, whereas Appendix A's choice
   `δ = ε / (2 ‖H‖² t)` succeeds in `theorem_1`.
-- `Papers.arxiv_2604_18533.theorem_1_nonvacuous`, `theorem_2_nonvacuous`, and
-  `prop_rigidity_nonvacuous`: concrete non-degenerate witnesses simultaneously inhabiting all main
-  theorems on non-scalar qubit Hamiltonians.
+- `Papers.arxiv_2604_18533.theorem_1_nonvacuous`, `theorem_1_general_jump_order_two_nonvacuous`,
+  `theorem_2_nonvacuous`, and `prop_rigidity_nonvacuous`: concrete non-degenerate witnesses
+  simultaneously inhabiting all main theorems on non-scalar qubit Hamiltonians.
 
 All results are proved unconditionally under standard Lean axioms.
 -/
@@ -336,4 +336,54 @@ theorem prop_rigidity_nonvacuous :
       simpa using tendsto_const_nhds.mul hid
   exact ⟨isHermitian_sigmaZ, hnonsc, hSmooth, hApprox⟩
 
+/-- Non-degenerate joint witness for `theorem_1_general_jump_order_two` (`main.tex:94-97`) on
+`H = (1 / 2) σ_z`, `A = i H`, and `F δ = I - i δ H + δ² σ_z` (`‖F δ - (I - δ A)‖ = δ²`) at
+`t = 1`, `ε = 1 / 200`. -/
+theorem theorem_1_general_jump_order_two_nonvacuous :
+    let H : Matrix (Fin 2) (Fin 2) ℂ := ((1 / 2 : ℝ) : ℂ) • sigmaZ
+    let A : Matrix (Fin 2) (Fin 2) ℂ := I • H
+    let F : ℝ → Matrix (Fin 2) (Fin 2) ℂ := fun δ ↦
+      (1 : Matrix (Fin 2) (Fin 2) ℂ) - (δ : ℂ) • A + ((δ ^ 2 : ℝ) : ℂ) • sigmaZ
+    H.IsHermitian ∧ (¬ ∃ c : ℂ, H = c • (1 : Matrix (Fin 2) (Fin 2) ℂ)) ∧
+      (∀ δ ∈ Set.Ico (0 : ℝ) 1,
+        ‖F δ - ((1 : Matrix (Fin 2) (Fin 2) ℂ) - (δ : ℂ) • A)‖ ≤ 1 * δ ^ 2) ∧
+      ∃ δ ∈ Set.Ioo (0 : ℝ) 1, ∃ T : ℝ, 0 ≤ T ∧
+        (∀ s ∈ Set.Icc (0 : ℝ) 1,
+          diamondNorm (NormedSpace.exp (((T / 1) * s) • dissipator (F δ)) - unitaryChannel H s) ≤
+            1 / 200) := by
+  let H : Matrix (Fin 2) (Fin 2) ℂ := ((1 / 2 : ℝ) : ℂ) • sigmaZ
+  let A : Matrix (Fin 2) (Fin 2) ℂ := I • H
+  let F : ℝ → Matrix (Fin 2) (Fin 2) ℂ := fun δ ↦
+    (1 : Matrix (Fin 2) (Fin 2) ℂ) - (δ : ℂ) • A + ((δ ^ 2 : ℝ) : ℂ) • sigmaZ
+  have hH : H.IsHermitian := by
+    rw [Matrix.IsHermitian, Matrix.conjTranspose_smul, Complex.star_def, Complex.conj_ofReal,
+      isHermitian_sigmaZ.eq]
+  have hnonsc : ¬ ∃ c : ℂ, H = c • (1 : Matrix (Fin 2) (Fin 2) ℂ) := by
+    rintro ⟨c, hc⟩
+    have h00 := congrFun (congrFun hc 0) 0
+    have h11 := congrFun (congrFun hc 1) 1
+    simp [H, sigmaZ_apply] at h00 h11
+    have h1 : (2⁻¹ : ℂ) = -2⁻¹ := h00.trans h11.symm
+    norm_num at h1
+  have hF : ∀ δ ∈ Set.Ico (0 : ℝ) 1,
+      ‖F δ - ((1 : Matrix (Fin 2) (Fin 2) ℂ) - (δ : ℂ) • A)‖ ≤ 1 * δ ^ 2 := fun δ _ ↦ by
+    have hsub : F δ - ((1 : Matrix (Fin 2) (Fin 2) ℂ) - (δ : ℂ) • A) =
+        ((δ ^ 2 : ℝ) : ℂ) • sigmaZ := by
+      simp only [F]; abel
+    rw [hsub, norm_smul, Complex.norm_real, Real.norm_of_nonneg (sq_nonneg δ), l2OpNorm_sigmaZ,
+      mul_one, one_mul]
+  have hanti : ((2 * I : ℂ)⁻¹) • (A - Aᴴ) = H := by
+    rw [show A = I • H from rfl, Matrix.conjTranspose_smul, Complex.star_def, Complex.conj_I,
+      hH.eq, neg_smul, sub_neg_eq_add, ← two_smul ℂ, smul_smul, smul_smul]
+    have hcoeff : (2 * I : ℂ)⁻¹ * 2 * I = 1 := by
+      rw [mul_assoc]
+      exact inv_mul_cancel₀ (mul_ne_zero two_ne_zero I_ne_zero)
+    rw [hcoeff, one_smul]
+  obtain ⟨δ, hδ, T, hT, _, hunif⟩ :=
+    theorem_1_general_jump_order_two F A zero_lt_one zero_le_one hF zero_lt_one
+      (by norm_num : (0 : ℝ) < 1 / 200)
+  rw [hanti] at hunif
+  exact ⟨hH, hnonsc, hF, δ, hδ, T, hT, hunif⟩
+
 end Papers.arxiv_2604_18533
+

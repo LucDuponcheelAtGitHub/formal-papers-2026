@@ -21,14 +21,14 @@ import Mathlib.MeasureTheory.Measure.Prod
 Formalizes Section 4.1 of `35-eng.tex` (`arXiv:2603.28235v1`,
 lines 461–516):
 
-* The double spherical average at `s = t = 1/2` (`\label{35-22}`, `\label{35-27}`, repaired `n = 1`
-  gap formula, and auxiliary radial deformation `\label{35-29}`).
-* The approximating spherical-shell kernel sequence `ω̂_k` (`\label{35-40}`), its representation via
+* The double spherical average at `s = t = 1/2` (Eq. (38), Eq. (39), repaired `n = 1`
+  gap formula, and auxiliary radial deformation Eq. (42)).
+* The approximating spherical-shell kernel sequence `ω̂_k` (Eq. (40)), its representation via
   `kernelOfWeight n 1 (shellWeight n k)`, `L¹` normalization on `ℝⁿ`, and weak convergence against
   continuous radial test functions to evaluation at `r = 1/2`.
 * Pointwise convergence of the regularized fundamental solutions `G_{n, ω̂_k}(r)` to
-  `k_n(r, 1/2, 1/2)` (`\label{35-28}`) and of `radialDeformAux n (shellKernel n k)` to the
-  extremal radial deformation (`\label{35-29}`).
+  `k_n(r, 1/2, 1/2)` (Eq. (41)) and of `radialDeformAux n (shellKernel n k)` to the
+  extremal radial deformation (Eq. (42)).
 * The repaired explicit origin formula for `G_{n, ω̂_k}(0)` (including the missing `k^2` factor from
   line 512), its `O(1/k)` convergence to `G_n(1/2)`, and the exact infimum (`IsGLB`) theorem for
   `G_{n, ω}(0)` over all normalized radial weights.
@@ -42,15 +42,15 @@ All proofs in this module use only standard Lean axioms.
   `Papers.«arxiv-2603.28235».sphereKernelGap_one_half_half`,
   `Papers.«arxiv-2603.28235».sphereKernel_half_half_zero`,
   `Papers.«arxiv-2603.28235».radialDeformAux_half_half`:
-  specialization of `k_n` and `g_n` to `s = t = 1/2` (`\label{35-22}`, `\label{35-27}`,
-  `\label{35-29}`).
+  specialization of `k_n` and `g_n` to `s = t = 1/2` (Eq. (38), Eq. (39),
+  Eq. (42)).
 * `Papers.«arxiv-2603.28235».shellKernel`, `Papers.«arxiv-2603.28235».shellWeight`,
   `Papers.«arxiv-2603.28235».shellKernel_eq_kernelOfWeight`,
   `Papers.«arxiv-2603.28235».isNormalizedRadialWeight_shellWeight`,
   `Papers.«arxiv-2603.28235».integral_shellKernel_norm_eq_one`,
   `Papers.«arxiv-2603.28235».integral_shellKernel_mul_eq`,
   `Papers.«arxiv-2603.28235».tendsto_integral_shellKernel_mul`:
-  approximating shell kernel sequence `ω̂_k` (`\label{35-40}`), normalization, and convergence on
+  approximating shell kernel sequence `ω̂_k` (Eq. (40)), normalization, and convergence on
   continuous radial test functions.
 * `Papers.«arxiv-2603.28235».tendsto_deformedGreenRadial_shellKernel`,
   `Papers.«arxiv-2603.28235».tendsto_deformedGreen_shellKernel`,
@@ -59,7 +59,7 @@ All proofs in this module use only standard Lean axioms.
   `Papers.«arxiv-2603.28235».deformedGreenRadial_shellKernel_zero_le`,
   `Papers.«arxiv-2603.28235».tendsto_deformedGreenRadial_shellKernel_zero`,
   `Papers.«arxiv-2603.28235».isGLB_deformedGreenRadial_zero`:
-  limit transition (`\label{35-28}`), repaired origin expansion, and exact infimum `G_n(1/2)`.
+  limit transition (Eq. (41)), repaired origin expansion, and exact infimum `G_n(1/2)`.
 -/
 
 public section
@@ -71,9 +71,9 @@ namespace Papers.arxiv_2603_28235
 open Filter MeasureTheory Metric Set Topology
 open scoped ENNReal Real
 
-/-! ### Section 1: Double spherical average at `s = t = 1/2` (`\label{35-22}`, `\label{35-27}`) -/
+/-! ### Section 1: Double spherical average at `s = t = 1/2` (Eq. (38), Eq. (39)) -/
 
-/-- Piecewise formula for `k_n(r, 1/2, 1/2)` (`\label{35-22}`): for `n ≥ 1` and `0 ≤ r`,
+/-- Piecewise formula for `k_n(r, 1/2, 1/2)` (Eq. (38)): for `n ≥ 1` and `0 ≤ r`,
 `k_n(r, 1/2, 1/2) = G_n(1) + g_n(r, 1/2, 1/2)` if `r ≤ 1` and `G_n(r)` if `r > 1`. -/
 theorem sphereKernel_half_half_piecewise {n : ℕ} (hn : 1 ≤ n) {r : ℝ} (hr : 0 ≤ r) :
     sphereKernel n r (1 / 2) (1 / 2) =
@@ -86,7 +86,7 @@ theorem sphereKernel_half_half_piecewise {n : ℕ} (hn : 1 ≤ n) {r : ℝ} (hr 
   have hadd : (1 / 2 : ℝ) + 1 / 2 = 1 := by norm_num
   rw [hsub, hadd, ite_eq_right_iff.mpr fun h ↦ (not_lt_of_ge hr h).elim]
 
-/-- Integral formula for `g_n(r, 1/2, 1/2)` (`\label{35-27}`) when `n ≥ 2`. -/
+/-- Integral formula for `g_n(r, 1/2, 1/2)` (Eq. (39)) when `n ≥ 2`. -/
 theorem sphereKernelGap_half_half {n : ℕ} (hn : 2 ≤ n) (r : ℝ) :
     sphereKernelGap n r (1 / 2) (1 / 2) =
       ((2 : ℝ) ^ ((n : ℝ) - 2) * sphereArea (n - 1) / (sphereArea n) ^ 2) *
@@ -111,7 +111,7 @@ theorem sphereKernel_half_half_zero {n : ℕ} (hn : 1 ≤ n) :
     mem_nonnegPairDomain.mpr ⟨by norm_num, by norm_num, Or.inl (by norm_num)⟩
   rw [sphereKernel_zero_eq_max hn hp, max_self]
 
-/-- Auxiliary radial deformation at `s = t = 1/2` (`\label{35-29}`): for `n ≥ 1` and `u : ℝ`,
+/-- Auxiliary radial deformation at `s = t = 1/2` (Eq. (42)): for `n ≥ 1` and `u : ℝ`,
 `k_n(√u, 1/2, 1/2) - (if u ≤ 1 then G_n(1) else G_n(√u)) = if u ≤ 1 then g_n(√u, 1/2, 1/2) else 0`.
 -/
 theorem radialDeformAux_half_half {n : ℕ} (hn : 1 ≤ n) (u : ℝ) :
@@ -125,9 +125,9 @@ theorem radialDeformAux_half_half {n : ℕ} (hn : 1 ≤ n) (u : ℝ) :
   · have hsq : ¬ √u ≤ 1 := fun h ↦ hu1 (Real.sqrt_le_one.mp h)
     simp only [hsq, hu1, ↓reduceIte, sub_self]
 
-/-! ### Section 2: Approximating shell kernel sequence `ω̂_k` (`\label{35-40}`) -/
+/-! ### Section 2: Approximating shell kernel sequence `ω̂_k` (Eq. (40)) -/
 
-/-- Shell-approximating radial kernel `ω̂_k(r)` (`\label{35-40}`): supported on `[1/2 - 1/k, 1/2)`
+/-- Shell-approximating radial kernel `ω̂_k(r)` (Eq. (40)): supported on `[1/2 - 1/k, 1/2)`
 with density `k * r^(1 - n) / S_{n-1}`. Using the half-open interval `[1/2 - 1/k, 1/2)` differs
 from `[1/2 - 1/k, 1/2]` only at the measure-zero singleton `{1/2}` and gives exact pointwise
 agreement with `kernelOfWeight n 1 (shellWeight n k)` for `k ≥ 3`. -/
@@ -363,7 +363,7 @@ theorem tendsto_integral_shellKernel_mul {n : ℕ} (hn : 1 ≤ n) {φ : ℝ → 
     _ = ε / 2 := by field_simp [hk_pos.ne']
     _ < ε := half_lt_self hε
 
-/-! ### Section 3: Limit transition (`\label{35-28}`) and exact infimum at the origin -/
+/-! ### Section 3: Limit transition (Eq. (41)) and exact infimum at the origin -/
 
 private lemma deformedGreenRadial_shellKernel_eq_prod {n k : ℕ} (hn : 1 ≤ n) (hk : 3 ≤ k)
     {r : ℝ} (hr : 0 ≤ r) :
@@ -443,7 +443,7 @@ private lemma deformedGreenRadial_shellKernel_eq_prod {n k : ℕ} (hn : 1 ≤ n)
     field_simp [sphereArea_ne_zero n]
   rw [hcoeff]
 
-/-- **Limit transition for `G_{n, ω̂_k}` (`\label{35-28}`)**: for `n ≥ 1` and `r ≥ 0`,
+/-- **Limit transition for `G_{n, ω̂_k}` (Eq. (41))**: for `n ≥ 1` and `r ≥ 0`,
 `G_{n, ω̂_k}(r) → k_n(r, 1/2, 1/2)` as `k → ∞`. -/
 theorem tendsto_deformedGreenRadial_shellKernel {n : ℕ} (hn : 1 ≤ n) {r : ℝ} (hr : 0 ≤ r) :
     Tendsto (fun k : ℕ ↦ deformedGreenRadial n (shellKernel n k) r) atTop
@@ -519,7 +519,7 @@ theorem tendsto_deformedGreenRadial_shellKernel {n : ℕ} (hn : 1 ≤ n) {r : �
     _ = ε / 2 := by field_simp [hk_pos.ne']
     _ < ε := half_lt_self hε
 
-/-- Vector-argument limit transition (`\label{35-28}`): for `n ≥ 1` and `x ∈ ℝⁿ`,
+/-- Vector-argument limit transition (Eq. (41)): for `n ≥ 1` and `x ∈ ℝⁿ`,
 `G_{n, ω̂_k}(x) → k_n(‖x‖, 1/2, 1/2)` as `k → ∞`. -/
 theorem tendsto_deformedGreen_shellKernel {n : ℕ} (hn : 1 ≤ n)
     (x : EuclideanSpace ℝ (Fin n)) :
@@ -533,7 +533,7 @@ theorem tendsto_deformedGreen_shellKernel {n : ℕ} (hn : 1 ≤ n)
     funext (shellKernel_eq_kernelOfWeight hk)
   rw [hfun, deformedGreen_eq_radial hn (Or.inl zero_lt_one) hw_int hw_nn x]
 
-/-- Limit transition for the auxiliary radial deformation (`\label{35-29}`): for `n ≥ 1` and
+/-- Limit transition for the auxiliary radial deformation (Eq. (42)): for `n ≥ 1` and
 `u : ℝ`, `radialDeformAux n (shellKernel n k) u → if u ≤ 1 then g_n(√u, 1/2, 1/2) else 0`. -/
 theorem tendsto_radialDeformAux_shellKernel {n : ℕ} (hn : 1 ≤ n) (u : ℝ) :
     Tendsto (fun k : ℕ ↦ radialDeformAux n (shellKernel n k) u) atTop

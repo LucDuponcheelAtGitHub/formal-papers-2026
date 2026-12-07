@@ -61,21 +61,19 @@ convergence of maximized log-likelihood ratios for `arXiv:2603.26460`.
 ## Source correspondence
 
 Corresponds to `arXiv:2603.26460`:
-- Section 3.2 (Theorem 3.2 `thm:non_ident_S3`, Remark 4 `remark:log_posterior_chi`) and
-  Appendix C (`\label{appendix:proof_thm2_nonindent}`, lines 810–854,
-  `\eqref{eq:derivation_chi1}`–`\eqref{eq:derivation_chi3}`): observational cross-product CLT,
-  sample correlation $\chi_1^2$ limit, logarithmic Taylor remainder squeeze, and $O_p(1)$ likelihood
-  ratio bounds.
-- Section 4 (Theorem 4.2 `thm:ident_S3`) and Appendix F (lines 1091–1115,
-  `\eqref{eq:log_lik_diff1-3}`–`\eqref{eq: log_lik_diff2-3}`): mixed observational-interventional
-  cross-product CLT and $\chi_1^2$ maximized log-likelihood ratio limits.
+- Section 3.2 (Theorem 3.2, Remark 4) and Appendix C (Eqs. (37)–(39),
+  `uai2026-template.tex:810–854`): observational cross-product CLT, sample correlation $\chi_1^2$
+  limit, logarithmic Taylor remainder squeeze, and $O_p(1)$ likelihood ratio bounds.
+- Section 4 (Theorem 4.2) and Appendix F (Eqs. (58)–(59), `uai2026-template.tex:1091–1115`):
+  mixed observational-interventional cross-product CLT and $\chi_1^2$ maximized log-likelihood
+  ratio limits.
 
 ## Formalization Notes
 
-- In Appendix C (line 833), $\sqrt{n}\,r_n \xrightarrow{p} N(0, 1)$ prints $\xrightarrow{p}$ where
-  convergence in distribution $\xrightarrow{d}$ is intended
+- In Appendix C (`uai2026-template.tex:833`), $\sqrt{n}\,r_n \xrightarrow{p} N(0, 1)$ prints
+  $\xrightarrow{p}$ where convergence in distribution $\xrightarrow{d}$ is intended
   (`tendstoInDistribution_sqrt_mul_obsCorr_S3`).
-- In Appendix F (`\eqref{eq: log_lik_diff2-3}`, line 1106), twice the maximized log-likelihood
+- In Appendix F (Eq. (59), `uai2026-template.tex:1106`), twice the maximized log-likelihood
   difference $2(\ell_{n,m}(\hat{\theta}^3 \mid S^3) - \ell_{n,m}(\hat{\theta}^2 \mid S^2))$ is
   printed as $\frac{n_N}{2}\log(1 - (S_{12}^X)^2 / (S_1^X S_2^X)) \xrightarrow{d}
   -\frac{1}{2}\chi_1^2$, omitting the factor of $2$ on the right-hand side; the exact identity
@@ -605,7 +603,7 @@ private lemma measurable_mixLogLik_comp {Ω : Type*} [MeasurableSpace Ω] (S : C
 /-! ### 3. Observational CLT and Chi-Squared Likelihood-Ratio Asymptotics (`S3`) -/
 
 /-- **Observational cross-product central limit theorem under `S3`**
-(`\eqref{eq:derivation_chi2}`): under `obsProductLaw .S3 0 τ₁Sq τ₂Sq` with `0 < τ₁Sq` and
+(Eq. (38), `uai2026-template.tex:826`): under `obsProductLaw .S3 0 τ₁Sq τ₂Sq` with `0 < τ₁Sq` and
 `0 < τ₂Sq`, the standardized cross-product `(√n)⁻¹ * suffS12X x n / √(τ₁Sq * τ₂Sq)` converges in
 distribution to the standard normal law `gaussianReal 0 1`. -/
 theorem tendstoInDistribution_obsCross_S3 {τ₁Sq τ₂Sq : ℝ} (hτ₁ : 0 < τ₁Sq) (hτ₂ : 0 < τ₂Sq) :
@@ -761,7 +759,8 @@ theorem tendstoInDistribution_obsCorrSq_S3 {τ₁Sq τ₂Sq : ℝ} (hτ₁ : 0 <
     rw [div_pow, mul_pow, inv_pow, Real.sq_sqrt hn_pos.le, Real.sq_sqrt hprod_pos.le]
     field_simp [hn_pos.ne', hprod_pos.ne', hne]
 
-/-- **Observational log-correlation $\chi_1^2$ limit under `S3`** (`\eqref{eq:derivation_chi3}`):
+/-- **Observational log-correlation $\chi_1^2$ limit under `S3`** (Eq. (39),
+`uai2026-template.tex:839`):
 `-n * Real.log (1 - (suffS12X x n)^2 / (suffS1X x n * suffS2X x n))` converges in distribution to
 `chiSquaredMeasure 1` under `obsProductLaw .S3 0 τ₁Sq τ₂Sq`. -/
 theorem tendstoInDistribution_neg_mul_log_one_sub_obsCorrSq_S3 {τ₁Sq τ₂Sq : ℝ}
@@ -879,7 +878,7 @@ theorem boundedInProbability_exp_obsLogLik_S2_sub_S3_S3 {τ₁Sq τ₂Sq : ℝ}
   simpa only [Function.comp_def, heq] using TendstoInDistribution.boundedInProbability hexp
 
 /-- **Subsequence transfer of the observational $\chi_1^2$ log-correlation limit onto
-`mixProductLaw`** (Appendix F, line 1101 / `\eqref{eq: log_lik_diff2-3}`): along any diverging
+`mixProductLaw`** (Appendix F, `uai2026-template.tex:1101`, Eq. (59)): along any diverging
 observational sample schedule `n : ℕ → ℕ`,
 `-(n k) * Real.log (1 - (suffS12X ω.1 (n k))^2 / (suffS1X ω.1 (n k) * suffS2X ω.1 (n k)))`
 converges in distribution to `chiSquaredMeasure 1` under `mixProductLaw .S3 0 τ₁Sq τ₂Sq y`. -/
@@ -921,7 +920,7 @@ theorem tendstoInDistribution_neg_mul_log_one_sub_obsCorrSq_subseq_S3 {τ₁Sq �
   exact (hbase.tendsto.comp hn).congr fun k ↦ (hmap_eq k).symm
 
 /-- **Mixed-data Wilks likelihood-ratio $\chi_1^2$ limit (`S2` vs `S3` under `S3`)**
-(`\eqref{eq: log_lik_diff2-3}`): along any diverging observational schedule `n : ℕ → ℕ` and
+(Eq. (59), `uai2026-template.tex:1106`): along any diverging observational schedule `n : ℕ → ℕ` and
 interventional schedule `m : ℕ → ℕ`, twice the maximized mixed log-likelihood difference
 `2 * (mixLogLik .S2 (mixMLE2 ...) - mixLogLik .S3 0 (mixMLE3 ...))` converges in distribution to
 `chiSquaredMeasure 1` under `mixProductLaw .S3 0 τ₁Sq τ₂Sq y`. -/

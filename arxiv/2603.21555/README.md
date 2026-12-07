@@ -1,5 +1,7 @@
 # On the Series Expansion of the Secondary Zeta Function about $s=1$ and Its Coefficients (`arXiv:2603.21555v2`)
 
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 This directory contains a complete, zero-`sorry` Lean 4 formalization of Artur Kawalec, *"On the series expansion of the secondary zeta function about $s=1$ and its coefficients"* (`arXiv:2603.21555v2`), inside `namespace Papers.arxiv_2603_21555`. All RH-free results and all 19 `*_of_rh` companion theorems depend only on the standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`), while the 19 binder-free RH-conditional headline theorems discharge `RiemannHypothesis` via the registered classical `RH` pillar `PaperLib.RiemannZeta.riemannHypothesis` (`PaperLib.NumberTheory.LSeries.RiemannHypothesis`; Levent Alpöge, November 20, 2026, `https://alpo.ge/remark.pdf`).
 
 ## Source & Attribution

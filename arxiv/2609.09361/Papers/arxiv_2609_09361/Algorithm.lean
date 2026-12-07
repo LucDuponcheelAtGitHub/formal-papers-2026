@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Binh Nguyen, Shuangqing Wei, Truong X.
-   Nghiem, "Communication-efficient ADMM over Hierarchical Networks", arXiv:2609.09361 (v1),
+   Nghiem, "Communication-efficient ADMM over Hierarchical Networks", arXiv:2609.09361 (v2),
    https://arxiv.org/abs/2609.09361. Original paper copyright (c) 2026 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -21,7 +21,7 @@ import Mathlib.Analysis.Normed.Lp.Matrix
 
 Formalizes the augmented Lagrangian decomposition, forward-backward Hierarchical ADMM (`hADMM`),
 distributed nodewise updates (`Algorithm \ref{alg:hier}`), distributed stopping criterion, and
-general Nested ADMM (`nADMM`, `Appendix \ref{app:nADMM}`) from `arXiv:2609.09361v1`.
+general Nested ADMM (`nADMM`, `Appendix \ref{app:nADMM}`) from `arXiv:2609.09361v2`.
 
 ## Main declarations
 
@@ -45,7 +45,7 @@ general Nested ADMM (`nADMM`, `Appendix \ref{app:nADMM}`) from `arXiv:2609.09361
 ## Source correspondence
 
 Corresponds to `main.tex` and `appendix.tex`
-(`arXiv:2609.09361v1`):
+(`arXiv:2609.09361v2`):
 - Section `\ref{sec:lagrangian}` (`\eqref{def:Lagrangian}`, `\eqref{eq:tree-lag}`):
   `augLagrangian`, `parentLayerLag`, `leafLayerLag`, `augLagrangian_eq_tree_lag`.
 - Section `\ref{sec:hADMM-algorithm}` (`\eqref{eq:forward}`–`\eqref{eq:backward}`,

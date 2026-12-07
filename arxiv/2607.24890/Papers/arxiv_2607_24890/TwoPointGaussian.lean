@@ -24,7 +24,7 @@ import Mathlib.Topology.Algebra.Module.FiniteDimension
 # Two-Point Gaussian Parameter Space Example
 
 Formalization in Lean with standard axioms of Section 3.4 (Lecture 12, Example 1(d)) of
-Paul W. Vos, *A New Look at the Classical Estimation Problem* (`arXiv:2607.24890v1`).
+Paul W. Vos, *A New Look at the Classical Estimation Problem* (`arXiv:2607.24890v2`).
 
 ## Main declarations
 
@@ -42,7 +42,7 @@ Corresponds to `NewLookAtClassicalEstimation.tex`, Section 3.4.
 
 ## Formalization Notes
 
-In Section 3.4 (`arXiv:2607.24890v1`, p. 9), the prose states that for
+In Section 3.4 (`arXiv:2607.24890v2`, p. 9), the prose states that for
 $X_1, \dots, X_n \stackrel{\mathrm{iid}}{\sim} N(\theta, 1)$ with $\Theta = \{1, 2\}$ and
 $g(\theta) = \theta$, the LMVUE $t_1(x) = a_1 + b_1 e^{n\bar{X}}$ at $\theta = 1$ "ranges over
 $(-\infty, \infty)$, with $b > 0$". Since $b_1 > 0$ and $\exp(n\bar{X}) > 0$ on $\mathbb{R}^n$, its

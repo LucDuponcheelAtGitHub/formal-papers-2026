@@ -42,16 +42,15 @@ vonAllmen, and Waggoner, "Sample Complexity of Peer Prediction" (`arXiv:2608.168
 
 ## Source correspondence
 
-* `arxiv-main.tex`: Section 2,
-  `\label{def:unit-normalization}`.
-* `app-prelims.tex`: `\label{app:prelims}` proof of stochastic-diagonal decomposition.
+* `arxiv-main.tex`: Section 2, `Definition 10`.
+* `app-prelims.tex`: `Appendix A` proof of stochastic-diagonal decomposition.
 
 ## Formalization Notes
 
-In `\label{def:mutual-information}` item (2), the source text mentions $n \times n$
+In `Definition 4` item (2), the source text mentions $n \times n$
 row-stochastic matrices $T$ when $m \times m$ is required by the model
 (`arxiv-main.tex:192,246`), which we state at the intended $m \times m$ dimensions. In
-`\label{prop:stochastic-diagonal-decomposition}`, the dimension constraints $n \ge m$ and
+`Proposition 3`, the dimension constraints $n \ge m$ and
 $n \le m$ are omitted because the decomposition into an $m \times m$ (resp. $n \times n$)
 diagonal distribution and an $n \times m$ column- (resp. row-) stochastic matrix holds for all
 alphabet sizes admitting a joint `PMF`.
@@ -561,7 +560,7 @@ private lemma jointMatrix_eq_zero_of_colMarginal_eq_zero (F : PMF (Fin n × Fin 
   exact le_antisymm hle (jointMatrix_nonneg F i j)
 
 /-- Stochastic-diagonal decomposition (column-stochastic form, generalizing the $n \ge m$ case of
-`\label{prop:stochastic-diagonal-decomposition}`): any joint distribution `F` on `Fin n × Fin m`
+`Proposition 3`): any joint distribution `F` on `Fin n × Fin m`
 factors as `S * D` for a unique diagonal distribution `D` on `Fin m × Fin m` and a (possibly
 non-unique) column-stochastic matrix `S`. -/
 theorem stochastic_diagonal_decomp_col (F : PMF (Fin n × Fin m)) :
@@ -655,7 +654,7 @@ theorem stochastic_diagonal_decomp_col (F : PMF (Fin n × Fin m)) :
     rw [h0D', h0D]
 
 /-- Stochastic-diagonal decomposition (row-stochastic form, generalizing the $n \le m$ case of
-`\label{prop:stochastic-diagonal-decomposition}`): any joint distribution `F` on `Fin n × Fin m`
+`Proposition 3`): any joint distribution `F` on `Fin n × Fin m`
 factors as `D * T` for a unique diagonal distribution `D` on `Fin n × Fin n` and a (possibly
 non-unique) row-stochastic matrix `T`. -/
 theorem stochastic_diagonal_decomp_row (F : PMF (Fin n × Fin m)) :

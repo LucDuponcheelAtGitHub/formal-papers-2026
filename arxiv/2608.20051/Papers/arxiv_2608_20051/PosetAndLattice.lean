@@ -39,11 +39,11 @@ distributive lattice isomorphism onto `LowerSet (CBlockPoset dec)` in Lean with 
 ## Source correspondence
 
 Corresponds to `GridModelFinal_rev.tex`, Section 8
-(--, lines 1640--1710).
+(Propositions 8.7--8.8, Corollary 8.9, Remark 8.10, lines 1640--1710).
 
 ## Formalization Notes
 
-- Section 8 (--, `arXiv:2608.20051` lines
+- Section 8 (Propositions 8.7--8.8, Corollary 8.9, Remark 8.10, `arXiv:2608.20051` lines
   1640--1710): the unqualified bijection and distributive lattice claim for MPISs omit
   admissibility ($\delta > 0$); see `CoreIntersections.lean` for the balanced liminal
   counterexample `liminalPoset_counterexample` on `Fin 6`. Restricting to `IsAdmissibleIdeal`
@@ -70,7 +70,7 @@ theorem idealIndepSet_def [DecidableEq V] {G : SimpleGraph V} {T₀ : Brick V}
     (dec : ExcessiveDecomp G T₀) (J : LowerSet (CBlockPoset dec)) :
     idealIndepSet dec J =
       idealColSet dec J ∪ (T₀.row \ neighborsInRow G T₀ (idealColSet dec J)) := by
-  classical ext v; simp [idealIndepSet]
+  classical have _ := dec; ext v; simp [idealIndepSet]
 
 @[simp, grind =] theorem mem_idealIndepSet {G : SimpleGraph V} {T₀ : Brick V}
     {dec : ExcessiveDecomp G T₀} {J : LowerSet (CBlockPoset dec)} {v : V} :
@@ -274,7 +274,7 @@ def IsAdmissibleIdeal {G : SimpleGraph V} {T₀ : Brick V} (dec : ExcessiveDecom
 theorem isAdmissibleIdeal_def {G : SimpleGraph V} {T₀ : Brick V} (dec : ExcessiveDecomp G T₀)
     (J : LowerSet (CBlockPoset dec)) :
     IsAdmissibleIdeal dec J ↔ (dec.dBlock = none → (J : Set (CBlockPoset dec)).Nonempty) ∧
-      (dec.eBlock = none → (J : Set (CBlockPoset dec)) ≠ Set.univ) := Iff.rfl
+      (dec.eBlock = none → (J : Set (CBlockPoset dec)) ≠ Set.univ) := by rfl
 
 @[simp, grind =] theorem isAdmissibleIdeal_iff {G : SimpleGraph V} {T₀ : Brick V}
     {dec : ExcessiveDecomp G T₀} {J : LowerSet (CBlockPoset dec)} :
@@ -398,12 +398,13 @@ noncomputable def idealHole {G : SimpleGraph V} {T₀ : Brick V} (dec : Excessiv
     (dec : ExcessiveDecomp G T₀) (hno_blocks : ∀ B ∈ dec.toList, NoIsolated G B)
     (J : LowerSet (CBlockPoset dec)) (hJ : IsAdmissibleIdeal dec J) :
     (idealHole dec hno_blocks J hJ).row = T₀.row \ neighborsInRow G T₀ (idealColSet dec J) := by
-  classical ext y; simp [idealHole]
+  classical have _ := dec; ext y; simp [idealHole]
 
 @[simp] theorem idealHole_col {G : SimpleGraph V} {T₀ : Brick V}
     (dec : ExcessiveDecomp G T₀) (hno_blocks : ∀ B ∈ dec.toList, NoIsolated G B)
     (J : LowerSet (CBlockPoset dec)) (hJ : IsAdmissibleIdeal dec J) :
-    (idealHole dec hno_blocks J hJ).col = idealColSet dec J := by unfold idealHole; rfl
+    (idealHole dec hno_blocks J hJ).col = idealColSet dec J := by
+  have _ := dec; unfold idealHole; rfl
 
 @[simp] theorem idealHole_verts {G : SimpleGraph V} {T₀ : Brick V}
     (dec : ExcessiveDecomp G T₀) (hno_blocks : ∀ B ∈ dec.toList, NoIsolated G B)
@@ -411,7 +412,8 @@ noncomputable def idealHole {G : SimpleGraph V} {T₀ : Brick V} (dec : Excessiv
     (idealHole dec hno_blocks J hJ).verts = idealIndepSet dec J := by
   classical
   ext v
-  rw [Brick.mem_verts, mem_idealIndepSet, idealHole_row, idealHole_col, Finset.mem_sdiff, or_comm]
+  rw [Brick.mem_verts, mem_idealIndepSet, idealHole_row dec, idealHole_col dec, Finset.mem_sdiff,
+    or_comm]
 
 private lemma alphaP_eq_row_add_deficit {G : SimpleGraph V} {T₀ : Brick V}
     (hle : T₀.col.card ≤ T₀.row.card) (hne : ¬ IsExcessive G T₀) :
@@ -419,7 +421,8 @@ private lemma alphaP_eq_row_add_deficit {G : SimpleGraph V} {T₀ : Brick V}
   have hnn : 0 ≤ deficit G T₀ := (not_isExcessive_iff_nonneg_deficit G T₀).mp hne
   rw [deficit_eq_sub, T₀.long_of_le hle] at hnn ⊢; omega
 
-/-- Proposition : every admissible ideal `J` yields a maximum hole. -/
+/-- Proposition 8.7 (`GridModelFinal_rev.tex:1640-1646`): every admissible ideal `J` yields a
+maximum hole. -/
 theorem idealHole_isMaxHole {G : SimpleGraph V} {T₀ : Brick V} (dec : ExcessiveDecomp G T₀)
     (hle : T₀.col.card ≤ T₀.row.card) (hne : ¬ IsExcessive G T₀)
     (hno_blocks : ∀ B ∈ dec.toList, NoIsolated G B) (J : LowerSet (CBlockPoset dec))
@@ -434,7 +437,8 @@ theorem idealHole_isMaxHole {G : SimpleGraph V} {T₀ : Brick V} (dec : Excessiv
   rw [← Brick.card_verts_eq_vcount, idealHole_verts, card_idealIndepSet dec hno_blocks J,
     alphaP_eq_row_add_deficit hle hne]
 
-/-- Proposition : bijection between admissible ideals and MHs. -/
+/-- Proposition 8.8 (`GridModelFinal_rev.tex:1656-1658`): bijection between admissible ideals and
+MHs. -/
 noncomputable def idealHoleEquiv {G : SimpleGraph V} {T₀ : Brick V} (dec : ExcessiveDecomp G T₀)
     (hle : T₀.col.card ≤ T₀.row.card) (hne : ¬ IsExcessive G T₀)
     (hno_blocks : ∀ B ∈ dec.toList, NoIsolated G B) :
@@ -461,7 +465,7 @@ noncomputable def idealHoleEquiv {G : SimpleGraph V} {T₀ : Brick V} (dec : Exc
     (hno_blocks : ∀ B ∈ dec.toList, NoIsolated G B)
     (J : {J : LowerSet (CBlockPoset dec) // IsAdmissibleIdeal dec J}) :
     (idealHoleEquiv dec hle hne hno_blocks J).1 = idealHole dec hno_blocks J.1 J.2 := by
-  unfold idealHoleEquiv; rfl
+  have _ := dec; unfold idealHoleEquiv; rfl
 
 /-- When `δ > 0` (`dec.dBlock.isSome ∧ dec.eBlock.isSome`), `LowerSet (CBlockPoset dec)` is in
 unqualified bijection with maximum holes of `T₀`. -/
@@ -487,11 +491,11 @@ noncomputable def idealMPISEquiv {G : SimpleGraph V} {T₀ : Brick V} (dec : Exc
     (J : {J : LowerSet (CBlockPoset dec) // IsAdmissibleIdeal dec J}) :
     (idealMPISEquiv dec hle hne hno_blocks J).1 = idealIndepSet dec J.1 := by
   unfold idealMPISEquiv
-  rw [Equiv.trans_apply, mpisEquivMaxHole_symm_apply, idealHoleEquiv_apply, idealHole_verts]
+  rw [Equiv.trans_apply, mpisEquivMaxHole_symm_apply, idealHoleEquiv_apply dec, idealHole_verts]
 
-/-- Corollary : every MPIS contains `D.col` and `E.row`, decomposes on
-`coreBrick` via a unique admissible ideal `J`, and varies monotonically on `A` / antimonotonically
-on `B`. -/
+/-- Corollary 8.9 (`GridModelFinal_rev.tex:1668-1692`): every MPIS contains `D.col` and `E.row`,
+decomposes on `coreBrick` via a unique admissible ideal `J`, and varies monotonically on `A` /
+antimonotonically on `B`. -/
 theorem IsMaxProperIndepSet.ideal_decomposition {G : SimpleGraph V} {T₀ : Brick V}
     (dec : ExcessiveDecomp G T₀) (hle : T₀.col.card ≤ T₀.row.card) (hne : ¬ IsExcessive G T₀)
     (hno_blocks : ∀ B ∈ dec.toList, NoIsolated G B) {I : Finset V}
@@ -551,7 +555,7 @@ theorem isMaxIndepSetGrid_def (G : SimpleGraph V) (T₀ : Brick V) (F : Finset V
     IsMaxIndepSetGrid G T₀ F ↔ F ⊆ T₀.verts ∧ (brickGraph G T₀).IsIndepSet (F : Set V) ∧
       F.card = T₀.row.card + (deficit G T₀).toNat := Iff.rfl
 
-@[simp, grind =] theorem isMaxIndepSetGrid_iff {G : SimpleGraph V} {T₀ : Brick V} {F : Finset V} :
+@[grind =] theorem isMaxIndepSetGrid_iff {G : SimpleGraph V} {T₀ : Brick V} {F : Finset V} :
     IsMaxIndepSetGrid G T₀ F ↔ F ⊆ T₀.verts ∧ (brickGraph G T₀).IsIndepSet (F : Set V) ∧
       F.card = T₀.row.card + (deficit G T₀).toNat := Iff.rfl
 
@@ -655,8 +659,8 @@ theorem maxIndepSetPoset_le_iff [DecidableEq V] {G : SimpleGraph V} {T₀ : Bric
   simp only [Finset.subset_iff, Finset.mem_inter]
   exact ⟨fun h x ⟨hx₁, hxC⟩ ↦ ⟨h x hx₁ hxC, hxC⟩, fun h x hx₁ hxC ↦ (h ⟨hx₁, hxC⟩).1⟩
 
-/-- Remark  (general non-excessive form): order isomorphism from
-`LowerSet (CBlockPoset dec)` onto `MaxIndepSetPoset`. -/
+/-- Remark 8.10 (general non-excessive form, `GridModelFinal_rev.tex:1696-1710`): order
+isomorphism from `LowerSet (CBlockPoset dec)` onto `MaxIndepSetPoset`. -/
 noncomputable def idealIndepSetOrderIso {G : SimpleGraph V} {T₀ : Brick V}
     (dec : ExcessiveDecomp G T₀) (hle : T₀.col.card ≤ T₀.row.card) (hne : ¬ IsExcessive G T₀)
     (hno_blocks : ∀ B ∈ dec.toList, NoIsolated G B) :
@@ -682,7 +686,7 @@ noncomputable def idealIndepSetOrderIso {G : SimpleGraph V} {T₀ : Brick V}
     (dec : ExcessiveDecomp G T₀) (hle : T₀.col.card ≤ T₀.row.card) (hne : ¬ IsExcessive G T₀)
     (hno_blocks : ∀ B ∈ dec.toList, NoIsolated G B) (J : LowerSet (CBlockPoset dec)) :
     (idealIndepSetOrderIso dec hle hne hno_blocks J).val = idealIndepSet dec J := by
-  unfold idealIndepSetOrderIso; rfl
+  have _ := dec; unfold idealIndepSetOrderIso; rfl
 
 noncomputable instance {G : SimpleGraph V} {T₀ : Brick V} (hle : T₀.col.card ≤ T₀.row.card)
     (hne : ¬ IsExcessive G T₀) (hno : NoIsolated G T₀) :

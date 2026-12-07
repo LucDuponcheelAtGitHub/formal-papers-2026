@@ -25,9 +25,9 @@ for `arXiv:2605.17232v5` combining `MainTheoremBase` with the synchronous coupli
 
 ## Main results
 
-* `\label{lem:IPM}` (Case 2(b)): `abs_expectation_sub_uniform_le`,
+* `Lemma 3.2` (`main.tex:366-388`, Case 2(b)): `abs_expectation_sub_uniform_le`,
   `abs_expectation_sub_uniform_centered_le`.
-* `\label{cor:TV}` (Cases 1 and 2(b)): `two_mul_tvDistVec_eq_ipmDist`,
+* `Corollary D.1` (`main.tex:1010-1030`, Cases 1 and 2(b)): `two_mul_tvDistVec_eq_ipmDist`,
   `tvDistVec_eq_ipmDist_half`, `tvDistVec_masked_le`, `tvDistVec_uniform_le`.
 
 ## References

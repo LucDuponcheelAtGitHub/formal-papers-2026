@@ -54,26 +54,28 @@ the correspondence between parametric fuzzy labelings and Lubczonok fuzzy vector
   `FuzzyLabeling.inducedLubczonok_pos_of_exhaustive`,
   `FuzzyLabeling.canonicalInductionLubczonok`.
 - `reprLabelingOfBasis`, `reprLabelingOfBasis_inducedLubczonok`,
-  `exists_ne_reprLabelingOfBasis_inducedLubczonok_eq`.
-- `exists_counterexample_theorem52_general`, `exists_counterexample_example51_finTwo`.
+  `exists_ne_reprLabelingOfBasis_inducedLubczonok_eq`,
+  `infinite_reprLabelingOfBasis_inducedLubczonok_eq`.
+- `exists_counterexample_theorem52_general`, `exists_counterexample_example51_finTwo`,
+  `exists_counterexample_theorem52_not_normal`.
 
 ## Source correspondence
 
 Corresponds to `FUZZY_VECTOR.tex`:
-- Section 5 (`Theorem 5.1` `\label{thm:canonical-induction}`, `Theorem 5.2`
-  `\label{thm:representation}`, `Remarks 5.2–5.3`, lines 1267--1635).
+- Section 5 (`Theorem 5.1`, `Theorem 5.2`, `Remarks 5.2–5.3`, lines 1267--1635).
 
 ## Formalization Notes
 
-See `README.md#formalization-notes` (Section 2) regarding `Theorem 5.2` and `Example 5.1`:
+See `README.md#formalization-notes` (Section 2) regarding `Theorem 5.2` and `Example 5.3`:
 setting $\mu(1, x) = x$ for $x = \sum_{i=1}^n c_i e_i$ ($c_i \ne 0$) forces $\nu_\mu(x) = 1$,
 whereas $\nu(x) = \nu(e_n) < 1$ (`exists_counterexample_theorem52_general`,
-`exists_counterexample_example51_finTwo`); furthermore, $f : (0, \nu(e_n)) \to (0, \nu(e_n))$ is
-not defined on $[\nu(e_n), 1) \setminus \{\nu(e_1), \ldots, \nu(e_n)\}$. Anchoring the labeling
-at $X = \{0\}$ (with $\mu(1, 0) = 0$) repairs `Theorem 5.2` in full generality.
+`exists_counterexample_example51_finTwo`), and `E 0 = 1` is required since $\nu_\mu(0) = 1$
+(`exists_counterexample_theorem52_not_normal`); furthermore, $f : (0, \nu(e_n)) \to (0, \nu(e_n))$
+is not defined on $[\nu(e_n), 1) \setminus \{\nu(e_1), \ldots, \nu(e_n)\}$. Anchoring the
+labeling at $X = \{0\}$ (with $\mu(1, 0) = 0$) repairs `Theorem 5.2` in full generality.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2607_20563
 
@@ -137,7 +139,7 @@ theorem FuzzyLabeling.isLubczonokFuzzySubspace_inducedLubczonok (μ : FuzzyLabel
 
 /-- The Lubczonok fuzzy vector space `(V, μ.inducedLubczonok)` canonically induced by a fuzzy
 labeling `μ`. -/
-noncomputable def FuzzyLabeling.toLubczonokFuzzyVectorSpace (μ : FuzzyLabeling X) :
+@[expose] noncomputable def FuzzyLabeling.toLubczonokFuzzyVectorSpace (μ : FuzzyLabeling X) :
     LubczonokFuzzyVectorSpace 𝕜 V where
   toLFuzzySet := μ.inducedLubczonok
   min_le_linearComb' := μ.isLubczonokFuzzySubspace_inducedLubczonok
@@ -201,8 +203,16 @@ lemma basisRepVector_def {m : ℕ}
       else
         0 := by
   classical
-  unfold basisRepVector
-  congr 1
+  have h : basisRepVector E b f α =
+      if hi : ∃ i : Fin (m + 1), posUnitToUnit α = E (b i) then
+        b (Classical.choose hi)
+      else if hlt : α.1 < (E (b (Fin.last m)) : ℝ) then
+        if (f ⟨α.1, α.2.1, hlt⟩).1 < (E (b (Fin.last m)) : ℝ) / 2 then b (Fin.last m) else 0
+      else
+        0 := by
+    unfold basisRepVector
+    congr 1
+  exact h
 
 private lemma basisRepVector_posUnitOne {m : ℕ}
     (E : LubczonokFuzzyVectorSpace 𝕜 V) (b : Module.Basis (Fin (m + 1)) 𝕜 V)
@@ -225,7 +235,7 @@ basis `b : Module.Basis (Fin (m + 1)) 𝕜 V` with strictly decreasing grades
 `1 > E (b 0) > ⋯ > E (b m) > 0`, and any bijection `f : (0, E (b m)) ≃ (0, E (b m))`,
 constructs a fuzzy labeling `μ : FuzzyLabeling (⊥ : Submodule 𝕜 V)` sending `E (b i) ↦ b i` and
 parameterizing `(0, E (b m))` via `f`. -/
-noncomputable def reprLabelingOfBasis {m : ℕ}
+@[expose] noncomputable def reprLabelingOfBasis {m : ℕ}
     (E : LubczonokFuzzyVectorSpace 𝕜 V) (b : Module.Basis (Fin (m + 1)) 𝕜 V)
     (hb_lt_one : ∀ i : Fin (m + 1), E (b i) < 1)
     (f : Set.Ioo (0 : ℝ) (E (b (Fin.last m)) : ℝ) ≃
@@ -351,7 +361,7 @@ theorem reprLabelingOfBasis_inducedLubczonok {m : ℕ}
         exact hα
     · exact posUnitToUnit_le_sSupPosUnit hmem_αy
 
-/-- **Non-uniqueness of representing fuzzy labelings (`Example 5.1` principle)**: For any
+/-- **Non-uniqueness of representing fuzzy labelings (`Example 5.3` principle)**: For any
 Lubczonok fuzzy vector space `(V, E)` with `E 0 = 1` admitting a basis
 `b : Module.Basis (Fin (m + 1)) 𝕜 V` with `1 > E (b 0) > ⋯ > E (b m) > 0`, there exist two
 distinct bijections `f₁ ≠ f₂ : (0, E (b m)) ≃ (0, E (b m))` whose associated fuzzy labelings
@@ -423,6 +433,88 @@ theorem exists_ne_reprLabelingOfBasis_inducedLubczonok_eq {m : ℕ}
     rw [hv1, hv2] at hev
     exact b.ne_zero (Fin.last m) hev
 
+/-- **Infinitely many representing fuzzy labelings (`Example 5.3` general principle)**:
+For any Lubczonok fuzzy vector space `(V, E)` with `E 0 = 1` admitting a basis
+`b : Module.Basis (Fin (m + 1)) 𝕜 V` with `1 > E (b 0) > ⋯ > E (b m) > 0`, there are
+infinitely many distinct fuzzy labelings on `⊥ : Submodule 𝕜 V` inducing `E.toLFuzzySet`. -/
+theorem infinite_reprLabelingOfBasis_inducedLubczonok_eq {m : ℕ}
+    (E : LubczonokFuzzyVectorSpace 𝕜 V) (h0 : E 0 = 1)
+    (b : Module.Basis (Fin (m + 1)) 𝕜 V)
+    (hb_lt_one : ∀ i : Fin (m + 1), E (b i) < 1)
+    (hb_pos : ∀ i : Fin (m + 1), 0 < E (b i))
+    (hb_strictAnti : StrictAnti (fun i : Fin (m + 1) ↦ E (b i))) :
+    Set.Infinite
+      {μ : FuzzyLabeling (⊥ : Submodule 𝕜 V) | μ.inducedLubczonok = E.toLFuzzySet} := by
+  classical
+  let αm : ℝ := (E (b (Fin.last m)) : ℝ)
+  have hαm_pos : 0 < αm := hb_pos (Fin.last m)
+  have hαm_lt1 : αm < 1 := hb_lt_one (Fin.last m)
+  let s : ℕ → Set.Ioo (0 : ℝ) αm := fun n ↦
+    ⟨αm / ((n : ℝ) + 4), by positivity,
+      div_lt_self hαm_pos (by linarith [show (0 : ℝ) ≤ n from Nat.cast_nonneg n])⟩
+  let t₀ : Set.Ioo (0 : ℝ) αm := ⟨3 * αm / 4, by linarith, by linarith⟩
+  let f : ℕ → Set.Ioo (0 : ℝ) αm ≃ Set.Ioo (0 : ℝ) αm := fun n ↦ Equiv.swap (s n) t₀
+  let μs : ℕ → FuzzyLabeling (⊥ : Submodule 𝕜 V) :=
+    fun n ↦ reprLabelingOfBasis E b hb_lt_one (f n)
+  refine Set.infinite_of_injective_forall_mem (f := μs) ?_ fun n ↦
+    reprLabelingOfBasis_inducedLubczonok E h0 b hb_lt_one hb_pos hb_strictAnti (f n)
+  intro n₁ n₂ hμ
+  by_contra hne
+  have hs_ne : s n₁ ≠ s n₂ := by
+    intro h
+    have hv : (s n₁).1 = (s n₂).1 := congr_arg Subtype.val h
+    dsimp [s] at hv
+    rw [div_eq_div_iff (by positivity) (by positivity)] at hv
+    have hinv : (n₂ : ℝ) + 4 = (n₁ : ℝ) + 4 := mul_left_cancel₀ hαm_pos.ne' hv
+    exact hne (Nat.cast_injective (R := ℝ) (by linarith)).symm
+  have hs_ne_t₀ : s n₁ ≠ t₀ := by
+    intro h
+    have hv : (s n₁).1 = t₀.1 := congr_arg Subtype.val h
+    dsimp [s, t₀] at hv
+    have hlt : αm / ((n₁ : ℝ) + 4) < αm / 2 := by
+      rw [div_lt_div_iff_of_pos_left hαm_pos (by positivity) (by norm_num)]
+      linarith [show (0 : ℝ) ≤ n₁ from Nat.cast_nonneg n₁]
+    linarith
+  let β : Set.Ioc (0 : ℝ) 1 :=
+    ⟨(s n₁).1, (s n₁).2.1, (s n₁).2.2.le.trans (hb_lt_one (Fin.last m)).le⟩
+  have hnot_grade : ¬ ∃ i : Fin (m + 1), posUnitToUnit β = E (b i) := by
+    rintro ⟨i, hi⟩
+    have hval : (β : ℝ) = (E (b i) : ℝ) := congr_arg Subtype.val hi
+    have hmin_le : αm ≤ (E (b i) : ℝ) := hb_strictAnti.antitone (Fin.le_last i)
+    have hlt_αm : (β : ℝ) < αm := (s n₁).2.2
+    linarith
+  have hlt_β : β.1 < (E (b (Fin.last m)) : ℝ) := (s n₁).2.2
+  have hev := congr_arg (fun μ ↦ μ β 0) hμ
+  change basisRepVector E b (f n₁) β = basisRepVector E b (f n₂) β at hev
+  have hv1 : basisRepVector E b (f n₁) β = 0 := by
+    unfold basisRepVector
+    simp only [hnot_grade, hlt_β, ↓reduceDIte]
+    rw [ite_eq_right_iff]
+    intro hlt2
+    exfalso
+    have hsub : (⟨β.1, β.2.1, hlt_β⟩ : Set.Ioo (0 : ℝ) αm) = s n₁ := rfl
+    rw [hsub] at hlt2
+    change (Equiv.swap (s n₁) t₀ (s n₁)).1 < αm / 2 at hlt2
+    rw [Equiv.swap_apply_left] at hlt2
+    change 3 * αm / 4 < αm / 2 at hlt2
+    linarith
+  have hv2 : basisRepVector E b (f n₂) β = b (Fin.last m) := by
+    unfold basisRepVector
+    simp only [hnot_grade, hlt_β, ↓reduceDIte]
+    rw [ite_eq_left_iff]
+    intro hnot
+    exfalso
+    apply hnot
+    have hsub : (⟨β.1, β.2.1, hlt_β⟩ : Set.Ioo (0 : ℝ) αm) = s n₁ := rfl
+    rw [hsub]
+    change (Equiv.swap (s n₂) t₀ (s n₁)).1 < αm / 2
+    rw [Equiv.swap_apply_of_ne_of_ne hs_ne hs_ne_t₀]
+    dsimp [s]
+    rw [div_lt_div_iff_of_pos_left hαm_pos (by positivity) (by norm_num)]
+    linarith [show (0 : ℝ) ≤ n₁ from Nat.cast_nonneg n₁]
+  rw [hv1, hv2] at hev
+  exact b.ne_zero (Fin.last m) hev.symm
+
 end BasisRepresentation
 
 section Theorem52Counterexamples
@@ -469,7 +561,7 @@ theorem exists_counterexample_theorem52_general {𝕜 V : Type*} [Field 𝕜]
   rw [hμx, hEx]
   exact (hb_lt_one (Fin.last m)).ne.symm
 
-/-- **Counterexample 2 to literal `Theorem 5.2` (concrete `Example 5.1` setting in `ℝ²`)**:
+/-- **Counterexample 2 to literal `Theorem 5.2` (concrete `Example 5.3` setting in `ℝ²`)**:
 In `V = EuclideanSpace ℝ (Fin 2)` with `E(e₁) = 4/5`, `E(e₂) = 2/5`, and `x = e₁ + e₂`, we have
 `E x = 2/5`, whereas every fuzzy labeling `μ` on `Submodule.span ℝ {x}` satisfies
 `μ.inducedLubczonok x = 1 ≠ E x`. -/
@@ -509,6 +601,95 @@ theorem exists_counterexample_example51_finTwo :
   intro h
   have hv : (1 : ℝ) = 2 / 5 := congr_arg Subtype.val h
   norm_num at hv
+
+/-- **Counterexample 3 to literal `Theorem 5.2` (necessity of `E 0 = 1`)**:
+There exists a Lubczonok fuzzy vector space `(ℝ², E)` admitting a basis `{e₀, e₁}` with
+`1 > E e₀ > E e₁ > 0` and `E 0 = 4/5 < 1`, for which no fuzzy labeling `μ` on any subspace
+`X ≤ ℝ²` satisfies `μ.inducedLubczonok = E.toLFuzzySet`
+(since `μ.inducedLubczonok 0 = 1`). -/
+theorem exists_counterexample_theorem52_not_normal :
+    ∃ (E : LubczonokFuzzyVectorSpace ℝ (EuclideanSpace ℝ (Fin 2)))
+      (b : Module.Basis (Fin 2) ℝ (EuclideanSpace ℝ (Fin 2))),
+      (∀ i : Fin 2, E (b i) < 1) ∧
+      (∀ i : Fin 2, 0 < E (b i)) ∧
+      StrictAnti (fun i : Fin 2 ↦ E (b i)) ∧
+      E 0 < 1 ∧
+      ∀ (X : Submodule ℝ (EuclideanSpace ℝ (Fin 2))) (μ : FuzzyLabeling X),
+        μ.inducedLubczonok ≠ E.toLFuzzySet := by
+  let g : EuclideanSpace ℝ (Fin 2) → unitInterval := fun v ↦
+    if v = 0 then ⟨4 / 5, by norm_num, by norm_num⟩
+    else if v.ofLp 1 = 0 then ⟨3 / 5, by norm_num, by norm_num⟩
+    else ⟨2 / 5, by norm_num, by norm_num⟩
+  let E : LubczonokFuzzyVectorSpace ℝ (EuclideanSpace ℝ (Fin 2)) :=
+    { toLFuzzySet := { memGrade := g }
+      min_le_linearComb' := fun a b x y ↦ by
+        dsimp only [g]
+        by_cases hcomb : a • x + b • y = 0
+        · simp only [hcomb, ↓reduceIte]
+          split_ifs <;> exact min_le_of_left_le (Subtype.mk_le_mk.mpr (by norm_num))
+        · by_cases h1 : (a • x + b • y).ofLp 1 = 0
+          · simp only [hcomb, h1, ↓reduceIte]
+            by_cases hx1 : x.ofLp 1 = 0
+            · by_cases hy1 : y.ofLp 1 = 0
+              · by_cases hx0 : x = 0
+                · subst hx0
+                  have hy0 : y ≠ 0 := fun h ↦ hcomb (by simp [h])
+                  simp only [hy0, hy1, ↓reduceIte]
+                  exact min_le_right _ _
+                · simp only [hx0, hx1, ↓reduceIte]
+                  exact min_le_left _ _
+              · have hy0 : y ≠ 0 := fun h ↦ hy1 (by simp [h])
+                simp only [hy0, hy1, ↓reduceIte]
+                exact min_le_of_right_le (Subtype.mk_le_mk.mpr (by norm_num))
+            · have hx0 : x ≠ 0 := fun h ↦ hx1 (by simp [h])
+              simp only [hx0, hx1, ↓reduceIte]
+              exact min_le_of_left_le (Subtype.mk_le_mk.mpr (by norm_num))
+          · simp only [hcomb, h1, ↓reduceIte]
+            by_cases hx1 : x.ofLp 1 = 0
+            · have hy1 : y.ofLp 1 ≠ 0 := fun hy1 ↦ h1 (by simp [hx1, hy1])
+              have hy0 : y ≠ 0 := fun h ↦ hy1 (by simp [h])
+              simp only [hy0, hy1, ↓reduceIte]
+              exact min_le_right _ _
+            · have hx0 : x ≠ 0 := fun h ↦ hx1 (by simp [h])
+              simp only [hx0, hx1, ↓reduceIte]
+              exact min_le_left _ _ }
+  let b : Module.Basis (Fin 2) ℝ (EuclideanSpace ℝ (Fin 2)) :=
+    (EuclideanSpace.basisFun (Fin 2) ℝ).toBasis
+  have hb0 : E (b 0) = ⟨3 / 5, by norm_num, by norm_num⟩ := by
+    have hne : b 0 ≠ 0 := b.ne_zero 0
+    have h1 : (b 0).ofLp 1 = 0 := by simp [b]
+    change g (b 0) = _
+    simp [g, hne, h1]
+  have hb1 : E (b 1) = ⟨2 / 5, by norm_num, by norm_num⟩ := by
+    have h1 : (b 1).ofLp 1 ≠ 0 := by simp [b]
+    have hne : b 1 ≠ 0 := b.ne_zero 1
+    change g (b 1) = _
+    simp [g, hne, h1]
+  refine ⟨E, b, ?_, ?_, ?_, ?_, ?_⟩
+  · intro i
+    fin_cases i
+    · change E (b 0) < 1; rw [hb0]; exact Subtype.mk_lt_mk.mpr (by norm_num)
+    · change E (b 1) < 1; rw [hb1]; exact Subtype.mk_lt_mk.mpr (by norm_num)
+  · intro i
+    fin_cases i
+    · change 0 < E (b 0); rw [hb0]; exact Subtype.mk_lt_mk.mpr (by norm_num)
+    · change 0 < E (b 1); rw [hb1]; exact Subtype.mk_lt_mk.mpr (by norm_num)
+  · intro i j hij
+    fin_cases i <;> fin_cases j <;> simp at hij
+    change E (b 1) < E (b 0)
+    rw [hb0, hb1]
+    exact Subtype.mk_lt_mk.mpr (by norm_num)
+  · have hg0 : g 0 = ⟨4 / 5, by norm_num, by norm_num⟩ := by simp [g]
+    change g 0 < 1
+    rw [hg0]
+    exact Subtype.mk_lt_mk.mpr (by norm_num)
+  · intro X μ heq
+    have h0 := congr_arg
+      (fun u : FuzzySet.LFuzzySet unitInterval (EuclideanSpace ℝ (Fin 2)) ↦ u 0) heq
+    rw [μ.inducedLubczonok_zero] at h0
+    change (1 : unitInterval) = g 0 at h0
+    have hv : (1 : ℝ) = 4 / 5 := by simpa [g] using congr_arg Subtype.val h0
+    norm_num at hv
 
 end Theorem52Counterexamples
 

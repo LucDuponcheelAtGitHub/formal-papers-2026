@@ -10,11 +10,12 @@ module
    authors is implied. See README.md.
 -/
 
-public import Mathlib.Analysis.Complex.Polynomial.Basic
-public import Mathlib.LinearAlgebra.Eigenspace.Basic
+public import Mathlib.Algebra.Lie.Classical
 public import Papers.arxiv_2603_11218.AntiFlexible
-public import TauCeti.Algebra.Lie.Sl2.Basic
 
+import Mathlib.Analysis.Complex.Polynomial.Basic
+import Mathlib.LinearAlgebra.Eigenspace.Basic
+import TauCeti.Algebra.Lie.Sl2.Basic
 import Mathlib.Tactic.LinearCombination
 import Mathlib.Tactic.Ring
 
@@ -40,7 +41,7 @@ Algebras* (`arXiv:2603.11218v1`).
   `not_admitsLeftSymmetricStructure_sl2`, `not_admitsRightSymmetricStructure_sl2`.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2603_11218
 

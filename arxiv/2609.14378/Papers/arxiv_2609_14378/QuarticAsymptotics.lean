@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Stephen Wiggins, "From Transition-State
    Geometry to Gap Times: What Lagrangian Betweenness Measures in Chemical Reaction Dynamics",
-   arXiv:2609.14378 (v1), https://arxiv.org/abs/2609.14378. Original paper copyright (c) 2026
+   arXiv:2609.14378 (v2), https://arxiv.org/abs/2609.14378. Original paper copyright (c) 2026
    the author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/),
    provided without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
    Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
@@ -33,7 +33,7 @@ import TauCeti.Analysis.Matrix.EuclideanLin
 Formalizes the variational Duhamel expansion and quadratic Lagrangian betweenness asymptotics
 from Section 4.1 (`\label{sec:benchmarks}`, Eqs. 405-429, 469) of Stephen Wiggins, *From
 Transition-State Geometry to Gap Times: What Lagrangian Betweenness Measures in Chemical
-Reaction Dynamics* (`arXiv:2609.14378v1`), including the 2-DOF energy-section version for
+Reaction Dynamics* (`arXiv:2609.14378v2`), including the 2-DOF energy-section version for
 `E > 0`, under standard Lean axioms. Source correspondence (`LB_HCN_arxiv_v2.tex`, Sec.
 4.1): Eqs. (405)-(415) (`hasDerivAt_hypTangentMatrix`, `hypTangentMatrix_duhamel_expansion`),
 Eqs. (420)-(429) (`quarticCx`, `quarticCp`, `autoLagrangianBetweenness_quartic_expansion`,

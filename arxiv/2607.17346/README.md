@@ -1,5 +1,7 @@
 # The Information Content of Krylov Observables: A Machine Learning Approach (`arXiv:2607.17346v2`)
 
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 ## Formalization Notes
 
 All section labels below refer to the compiled LaTeX source `prd.tex` (`arXiv:2607.17346v2`).

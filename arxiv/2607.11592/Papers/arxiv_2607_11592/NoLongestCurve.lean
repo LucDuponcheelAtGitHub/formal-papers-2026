@@ -55,7 +55,7 @@ absence of globally optimal (longest) Lorentzian curves between any pair of stat
   - Section 2 (`main.tex:133–139`): `su2CausalControlSet`, `su2TimelikeControlSet`,
     `lieSpan_su2TimelikeControlSet_eq_top`, `lieSpan_su2CausalControlSet_eq_top`,
     `completelyControllable_su2Timelike`, `completelyControllable_su2Causal`.
-  - Section 3, Proposition 1 (`\label{prop_periodic_traj}`, `main.tex:143–196`):
+  - Section 3, Proposition 1 (`main.tex:143–196`):
     `periodicTimelikeCurve`, `coe_periodicTimelikeCurve`, `periodic_periodicTimelikeCurve`,
     `isFutureTimelikeCurve_periodicTimelikeCurve`,
     `isSmoothControlledCurveOn_periodicTimelikeCurve`, `su2LorentzianLength_periodicTimelikeCurve`,

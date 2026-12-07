@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Alexandru F. Radu, "Uniqueness in Lorentz
-   Spaces of the 2d Navier-Stokes equation", arXiv:2603.02354v2, https://arxiv.org/abs/2603.02354.
+   Spaces of the 2d Navier-Stokes equation", arXiv:2603.02354v1, https://arxiv.org/abs/2603.02354.
    Original paper copyright (c) 2026 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -22,7 +22,7 @@ import TauCeti.Analysis.Calculus.ContDiff.Convolution
 
 This module constructs the periodic Oseen tensor convolution operators
 `oseenConvT2 : Lp Mat2 2 μT2 →L[ℝ] Lp Vec2 2 μT2` and
-`oseenConvL1T2 : Lp Mat2 1 μT2 →L[ℝ] Lp Vec2 2 μT2` (`\label{eq:kernel-form}`), proves Young's
+`oseenConvL1T2 : Lp Mat2 1 μT2 →L[ℝ] Lp Vec2 2 μT2` (`Eq. (8)` / `eq:kernel-form`), proves Young's
 `L¹(𝕋²) * L²(𝕋²) → L²(𝕋²)` Oseen estimate (`exists_norm_oseenConvT2_apply_le`), establishes the
 heat-Oseen semigroup intertwining identities `(heatSemigroupT2 r).comp (oseenConvT2 t) =
 oseenConvT2 (r + t)` (`heatSemigroupT2_comp_oseenConvT2`) and
@@ -35,46 +35,48 @@ Fourier multiplier symbol `lerayProjFourierCoeff` and distributional divergence-
 
 ## Main declarations
 
-* `Papers.«arxiv-2603.02354».oseenConvT2`,
-  `Papers.«arxiv-2603.02354».oseenConvT2_of_pos`,
-  `Papers.«arxiv-2603.02354».exists_norm_oseenConvT2_apply_le`:
-  the `L² → L²` periodic Oseen convolution operator (`\label{eq:kernel-form}`) and its `C t⁻¹/²`
-  `L²(𝕋²) → L²(𝕋²)` operator bound (`\label{eq:Young-L1-L2}` + `\label{eq:Kper-L1}`).
-* `Papers.«arxiv-2603.02354».memLp_top_periodicOseenKernel`,
-  `Papers.«arxiv-2603.02354».oseenConvL1T2`,
-  `Papers.«arxiv-2603.02354».oseenConvL1T2_of_pos`,
-  `Papers.«arxiv-2603.02354».coeFn_oseenConvL1T2`,
-  `Papers.«arxiv-2603.02354».oseenConvL1T2_toL1_eq_oseenConvT2`:
+* `Papers.arxiv_2603_02354.oseenConvT2`,
+  `Papers.arxiv_2603_02354.oseenConvT2_of_pos`,
+  `Papers.arxiv_2603_02354.exists_norm_oseenConvT2_apply_le`:
+  the `L² → L²` periodic Oseen convolution operator (`Eq. (8)` / `eq:kernel-form`) and its
+  `C t⁻¹/²` `L²(𝕋²) → L²(𝕋²)` operator bound
+  (`Eq. (14)` / `eq:Young-L1-L2` + `Eq. (11)` / `eq:Kper-L1`).
+* `Papers.arxiv_2603_02354.memLp_top_periodicOseenKernel`,
+  `Papers.arxiv_2603_02354.oseenConvL1T2`,
+  `Papers.arxiv_2603_02354.oseenConvL1T2_of_pos`,
+  `Papers.arxiv_2603_02354.coeFn_oseenConvL1T2`,
+  `Papers.arxiv_2603_02354.oseenConvL1T2_toL1_eq_oseenConvT2`:
   `L∞(𝕋²)` membership of the periodic Oseen kernel, the `L¹(𝕋²; ℝ^{2×2}) →L[ℝ] L²(𝕋²; ℝ²)`
   Oseen operator, its pointwise Bochner integral formula, and compatibility with `oseenConvT2`.
-* `Papers.«arxiv-2603.02354».periodicHeatKernel_convolution_periodicOseenKernel`,
-  `Papers.«arxiv-2603.02354».heatSemigroupT2_comp_oseenConvT2`,
-  `Papers.«arxiv-2603.02354».heatSemigroupT2_comp_oseenConvL1T2`:
+* `Papers.arxiv_2603_02354.periodicHeatKernel_convolution_periodicOseenKernel`,
+  `Papers.arxiv_2603_02354.heatSemigroupT2_comp_oseenConvT2`,
+  `Papers.arxiv_2603_02354.heatSemigroupT2_comp_oseenConvL1T2`:
   kernel convolution and semigroup intertwining identities used in the restart mild formulation
-  (`\label{eq:mild-restart-kernel}`).
-* `Papers.«arxiv-2603.02354».integral_oseenKernel2D_eq_zero`,
-  `Papers.«arxiv-2603.02354».integral_periodicOseenKernel_eq_zero`,
-  `Papers.«arxiv-2603.02354».oseenConvL1T2_const_eq_zero`,
-  `Papers.«arxiv-2603.02354».oseenConvT2_const_eq_zero`:
+  (`Eq. (10)` / `eq:mild-restart-kernel`).
+* `Papers.arxiv_2603_02354.integral_oseenKernel2D_eq_zero`,
+  `Papers.arxiv_2603_02354.integral_periodicOseenKernel_eq_zero`,
+  `Papers.arxiv_2603_02354.oseenConvL1T2_const_eq_zero`,
+  `Papers.arxiv_2603_02354.oseenConvT2_const_eq_zero`:
   zero spatial mean of the whole-space and periodic Oseen kernels and vanishing of `oseenConvL1T2`
   and `oseenConvT2` on constant matrix fields.
-* `Papers.«arxiv-2603.02354».lerayProjFourierCoeff`,
-  `Papers.«arxiv-2603.02354».lerayProjFourierCoeff_zero`,
-  `Papers.«arxiv-2603.02354».lerayProjFourierCoeff_symm`,
-  `Papers.«arxiv-2603.02354».sum_mul_lerayProjFourierCoeff`,
-  `Papers.«arxiv-2603.02354».IsDistributionalDivFreeT2`,
-  `Papers.«arxiv-2603.02354».zero_isDistributionalDivFreeT2`:
+* `Papers.arxiv_2603_02354.lerayProjFourierCoeff`,
+  `Papers.arxiv_2603_02354.lerayProjFourierCoeff_zero`,
+  `Papers.arxiv_2603_02354.lerayProjFourierCoeff_symm`,
+  `Papers.arxiv_2603_02354.sum_mul_lerayProjFourierCoeff`,
+  `Papers.arxiv_2603_02354.IsDistributionalDivFreeT2`,
+  `Papers.arxiv_2603_02354.zero_isDistributionalDivFreeT2`:
   the Fourier-multiplicative Leray projector symbol on `𝕋²` and distributional divergence-free
   condition.
 
 ## Source correspondence
 
 * `Uniqueness_in_Lorentz_Spaces_of_the_2d_NSE_tex_file.tex`
-  (`arXiv:2603.02354v2`, Section 2.1–2.3):
+  (`arXiv:2603.02354v1`, Section 2.1–2.3):
   * Leray multiplier symbol: `lerayProjFourierCoeff`, `IsDistributionalDivFreeT2`.
-  * `\label{eq:kernel-form}`, `\label{eq:Young-L1-L2}`:
+  * `Eq. (8)` (`eq:kernel-form`), `Eq. (14)` (`eq:Young-L1-L2`):
     `oseenConvT2`, `oseenConvL1T2`, `exists_norm_oseenConvT2_apply_le`.
-  * Heat-Oseen semigroup intertwining and zero spatial mean for `\label{eq:mild-restart-kernel}`:
+  * Heat-Oseen semigroup intertwining and zero spatial mean for
+    `Eq. (10)` (`eq:mild-restart-kernel`):
     `heatSemigroupT2_comp_oseenConvT2`, `heatSemigroupT2_comp_oseenConvL1T2`,
     `integral_periodicOseenKernel_eq_zero`, `oseenConvL1T2_const_eq_zero`.
 
@@ -89,9 +91,10 @@ namespace Papers.arxiv_2603_02354
 open ContinuousLinearMap Filter MeasureTheory Metric Module Set
 open scoped Convolution ENNReal NNReal Real
 
-/-! ### Section 1: Periodic Oseen convolution operator (`\label{eq:kernel-form}`) and `L²` bound -/
+/-! ### Section 1: Periodic Oseen operator (`Eq. (8)` / `eq:kernel-form`) and `L²` bound -/
 
 /-- Coordinate projection `Mat2 →L[ℝ] ℝ` extracting entry `(k, l)`. -/
+@[nolint defsWithUnderscore]
 def matCoordCLM (p : Fin 2 × Fin 2) : Mat2 →L[ℝ] ℝ :=
   (ContinuousLinearMap.proj (R := ℝ) (ι := Fin 2 × Fin 2) (φ := fun _ ↦ ℝ) p).comp
     (WithLp.linearEquiv 2 ℝ (Fin 2 × Fin 2 → ℝ)).toContinuousLinearMap
@@ -102,6 +105,7 @@ private lemma norm_matCoordCLM_le (p : Fin 2 × Fin 2) : ‖matCoordCLM p‖ ≤
   exact PiLp.norm_apply_le (p := 2) M p
 
 /-- Coordinate embedding `ℝ →L[ℝ] Vec2` placing a scalar in slot `j`. -/
+@[nolint defsWithUnderscore]
 def vecSingleCLM (j : Fin 2) : ℝ →L[ℝ] Vec2 :=
   toSpanSingleton ℝ (EuclideanSpace.single j (1 : ℝ))
 
@@ -110,7 +114,8 @@ private lemma norm_vecSingleCLM_le (j : Fin 2) : ‖vecSingleCLM j‖ ≤ 1 := b
   simp [vecSingleCLM, norm_smul]
 
 /-- The periodic Oseen tensor convolution operator `F ↦ K_{per}(t) * F` mapping
-`L²(𝕋²; ℝ^{2×2}) →L[ℝ] L²(𝕋²; ℝ²)` (`\label{eq:kernel-form}`). -/
+`L²(𝕋²; ℝ^{2×2}) →L[ℝ] L²(𝕋²; ℝ²)` (`Eq. (8)` / `eq:kernel-form`). -/
+@[nolint defsWithUnderscore]
 def oseenConvT2 (t : ℝ) : Lp Mat2 2 μT2 →L[ℝ] Lp Vec2 2 μT2 :=
   if 0 < t then
     ∑ j : Fin 2, ∑ k : Fin 2, ∑ l : Fin 2,
@@ -128,8 +133,8 @@ theorem oseenConvT2_of_pos {t : ℝ} (ht : 0 < t) :
             ((matCoordCLM (k, l)).compLpL (2 : ℝ≥0∞) μT2)) := by
   simp [oseenConvT2, ht]
 
-/-- **Young's `L¹ * L² → L²` Oseen convolution estimate** (`\label{eq:Young-L1-L2}` +
-`\label{eq:Kper-L1}`): there exists `C > 0` such that
+/-- **Young's `L¹ * L² → L²` Oseen convolution estimate** (`Eq. (14)` / `eq:Young-L1-L2` +
+`Eq. (11)` / `eq:Kper-L1`): there exists `C > 0` such that
 `‖oseenConvT2 t F‖ ≤ C * t ^ (-1 / 2 : ℝ) * ‖F‖` for all `t > 0` and `F ∈ L²(𝕋²; ℝ^{2×2})`. -/
 theorem exists_norm_oseenConvT2_apply_le :
     ∃ C > 0, ∀ {t : ℝ}, 0 < t → ∀ F : Lp Mat2 2 μT2,
@@ -496,8 +501,9 @@ theorem heatSemigroupT2_comp_oseenConvT2 {r t : ℝ} (hr : 0 ≤ r) (ht : 0 < t)
 /-! ### Section 3: Periodic Leray Fourier multiplier symbol and divergence-free condition -/
 
 /-- The Fourier-multiplicative Leray projector symbol `I - (k ⊗ k) / |k|²` (`I` at `k = 0`)
-on `ℤ²` (`\label{eq:NS-torus}`), defined via the canonical whole-space Leray symbol
+on `ℤ²` (`Eq. (5)` / `eq:NS-torus`), defined via the canonical whole-space Leray symbol
 `TauCeti.PDE.lerayMatrixSymbol`. -/
+@[nolint defsWithUnderscore]
 def lerayProjFourierCoeff (k : Fin 2 → ℤ) : Matrix (Fin 2) (Fin 2) ℝ :=
   if k = 0 then 1
   else Matrix.of fun i j ↦ (TauCeti.PDE.lerayMatrixSymbol 2 i j (latticeVec2 k)).re
@@ -532,6 +538,7 @@ theorem sum_mul_lerayProjFourierCoeff (k : Fin 2 → ℤ) (j : Fin 2) :
 
 /-- Distributional divergence-free condition on `𝕋²` (`∇ · u = 0` in `𝒟'(𝕋²)`): every Fourier
 mode `k ∈ ℤ²` of `u ∈ L²(𝕋²; ℝ²)` satisfies `∑_{j=0}^1 k_j û_j(k) = 0`. -/
+@[nolint defsWithUnderscore]
 def IsDistributionalDivFreeT2 (u : Lp Vec2 2 μT2) : Prop :=
   ∀ k : Fin 2 → ℤ,
     (∫ x : Torus2,
@@ -571,7 +578,8 @@ theorem memLp_top_periodicOseenKernel (j k l : Fin 2) {t : ℝ} (ht : 0 < t) :
   exact (hK j k l ht).2 x
 
 /-- The periodic Oseen tensor convolution operator `F ↦ K_{per}(t) * F` mapping
-`L¹(𝕋²; ℝ^{2×2}) →L[ℝ] L²(𝕋²; ℝ²)` (`\label{eq:kernel-form}`). -/
+`L¹(𝕋²; ℝ^{2×2}) →L[ℝ] L²(𝕋²; ℝ²)` (`Eq. (8)` / `eq:kernel-form`). -/
+@[nolint defsWithUnderscore]
 def oseenConvL1T2 (t : ℝ) : Lp Mat2 1 μT2 →L[ℝ] Lp Vec2 2 μT2 :=
   if 0 < t then
     ∑ j : Fin 2, ∑ k : Fin 2, ∑ l : Fin 2,

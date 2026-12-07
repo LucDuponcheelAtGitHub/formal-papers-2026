@@ -505,6 +505,33 @@ theorem intertwine_implies_lift_mem {B : LinearMap.BilinForm ℝ V} (hB : B.IsSy
   rw [hμ_eq]
   exact LhatNeg.submodule.smul_mem s (rep_mem_line LhatNeg)
 
+/-- Any fourth null line `LhatNeg` distinct from `LhatPos`, orthogonal to `LhatPos`, and
+non-orthogonal to `LNeg` whose Lorentz boost intertwines `U_τ(t)` with `U_{tauHat}(t)` along
+`LhatPos ∧ LhatNeg` at some `t ∉ {0, μ}` forces `τ ≠ 0` (mathematical necessity of `hτ_ne` in
+Theorem 2.3, `discPrinciple-new.tex:394-397`). -/
+theorem permiso_tau_ne_zero_necessary {B : LinearMap.BilinForm ℝ V} (hB : B.IsSymm)
+    {LPos LNeg LhatPos LhatNeg : Projectivization ℝ V}
+    (hne_hat : LhatPos ≠ LhatNeg)
+    (hnull_n : B.IsNullLine LNeg)
+    (hnull_hp : B.IsNullLine LhatPos) (hnull_hn : B.IsNullLine LhatNeg)
+    (hno_p : B.NotOrthoLines LPos LhatPos) (hno_n_hn : B.NotOrthoLines LNeg LhatNeg)
+    (hortho_hat : B LhatPos.rep LhatNeg.rep = 0)
+    {μ t : ℝ} (hμ : μ ≠ 0) (ht0 : t ≠ 0) (htμ : t ≠ μ)
+    {τx tauHatx : ExteriorAlgebra ℝ V}
+    (htauHat : InWedgeTwoLines LhatPos LhatNeg tauHatx)
+    (hcompat : B.lorentzBoost LNeg LhatNeg (1 - t / μ) ∘ₗ B.unipotentGauge τx t =
+      B.unipotentGauge tauHatx t ∘ₗ B.lorentzBoost LPos LhatPos (1 - t / μ))
+    {vhatPos : V} (hvhatPos : vhatPos ∈ LhatPos.submodule) (hvhatPos0 : vhatPos ≠ 0) :
+    τx ≠ 0 := by
+  intro hτ0
+  subst hτ0
+  have hsq0 : B.wedgeSkewEndo (0 : ExteriorAlgebra ℝ V) ∘ₗ B.wedgeSkewEndo 0 = 0 := by simp
+  have hmem := (intertwine_implies_lift_mem hB hnull_n hnull_hp hnull_hn hno_p hno_n_hn hortho_hat
+    hμ ht0 htμ hsq0 htauHat hcompat hvhatPos hvhatPos0).2
+  simp only [LinearMap.BilinForm.unipotentGauge_apply, map_zero, LinearMap.zero_apply, smul_zero,
+    add_zero] at hmem
+  exact hne_hat (proj_eq_of_smul hvhatPos hvhatPos0 hmem hvhatPos0 one_ne_zero rfl)
+
 private theorem permiso_uniqueness_pointwise {B : LinearMap.BilinForm ℝ V} (hB : B.IsSymm)
     {LPos LNeg LhatPos LhatNeg LhatNeg' : Projectivization ℝ V}
     (hnull_n : B.IsNullLine LNeg) (hnull_hp : B.IsNullLine LhatPos)

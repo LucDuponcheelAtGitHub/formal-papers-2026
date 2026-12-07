@@ -1,5 +1,7 @@
 # Moment Generating Functions in Combinatorial Optimization: Bipartite Matching
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Complete Lean 4 formalization of Johan Wästlund's paper *Moment generating functions in
 combinatorial optimization: Bipartite matching* (`arXiv:2602.07563v1`). Every theorem, proposition,
 lemma, worked example, and asymptotic limit in the paper is proved from standard Lean axioms

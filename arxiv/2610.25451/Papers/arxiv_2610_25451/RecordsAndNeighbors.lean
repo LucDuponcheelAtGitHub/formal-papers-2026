@@ -53,15 +53,16 @@ identities with uniqueness, and full-lattice role-qualified vertex-incidence tab
   - Section "Exact neighbor matching":
     `neighborOffset`, `neighborOffset_involutive`, `cellRecord_neighbor`, `cellRecord_eq_iff`,
     `cellRecord_unique_partner`.
-  - Appendix `\label{app:formulas}` (`tab:even`, `tab:odd`, "No within-role identification"):
+  - Appendix A ("Derivation of all six local formulas", Tables 1--2, Lemma A.1,
+    `hexagones_boundary.tex:381-457`):
     `cellAuxCoord_even`, `cellAuxCoord_odd`, `cellRecord_even`, `cellRecord_odd`,
     `point_coords_nodup`, `tail_coords_nodup`, `cellRecord_injective_side`.
-  - Appendix `\label{app:vertices}` ("Full endpoint-incidence tables"):
+  - Appendix B ("Full endpoint-incidence tables", `hexagones_boundary.tex:459`):
     `incidentCellSides`, `mem_cellRecord_vertex_iff`, `incidentCells_nodup`,
     `paired_records_point_even`, `paired_records_point_odd`, `paired_records_tail_even`,
     `paired_records_tail_odd`, `incidentCells`, `card_incidentCells`, `incidentEdgeRecords`,
     `card_incidentEdgeRecords`.
-  - Appendix `\label{app:neighbors}` ("All twelve neighbor identities"):
+  - Appendix C ("All twelve neighbor identities", `hexagones_boundary.tex:506`):
     `cellRecord_even_neighbor_0`--`cellRecord_even_neighbor_5` and
     `cellRecord_odd_neighbor_0`--`cellRecord_odd_neighbor_5`.
 
@@ -70,7 +71,7 @@ identities with uniqueness, and full-lattice role-qualified vertex-incidence tab
 None.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2610_25451
 
@@ -98,18 +99,20 @@ structure RoleVertex where
   deriving DecidableEq, Repr, Hashable
 
 /-- Construct a point-role vertex $\mathsf{P}(p)$. -/
+@[expose]
 def pointVertex (p : ℤ × ℤ) : RoleVertex := ⟨.point, p⟩
 
-theorem pointVertex_def (p : ℤ × ℤ) : pointVertex p = ⟨.point, p⟩ := rfl
-@[simp] theorem pointVertex_role (p : ℤ × ℤ) : (pointVertex p).role = .point := rfl
-@[simp] theorem pointVertex_coord (p : ℤ × ℤ) : (pointVertex p).coord = p := rfl
+theorem pointVertex_def (p : ℤ × ℤ) : pointVertex p = ⟨.point, p⟩ := by rfl
+@[simp] theorem pointVertex_role (p : ℤ × ℤ) : (pointVertex p).role = .point := by rfl
+@[simp] theorem pointVertex_coord (p : ℤ × ℤ) : (pointVertex p).coord = p := by rfl
 
 /-- Construct a tail-role vertex $\mathsf{T}(p)$. -/
+@[expose]
 def tailVertex (p : ℤ × ℤ) : RoleVertex := ⟨.tail, p⟩
 
-theorem tailVertex_def (p : ℤ × ℤ) : tailVertex p = ⟨.tail, p⟩ := rfl
-@[simp] theorem tailVertex_role (p : ℤ × ℤ) : (tailVertex p).role = .tail := rfl
-@[simp] theorem tailVertex_coord (p : ℤ × ℤ) : (tailVertex p).coord = p := rfl
+theorem tailVertex_def (p : ℤ × ℤ) : tailVertex p = ⟨.tail, p⟩ := by rfl
+@[simp] theorem tailVertex_role (p : ℤ × ℤ) : (tailVertex p).role = .tail := by rfl
+@[simp] theorem tailVertex_coord (p : ℤ × ℤ) : (tailVertex p).coord = p := by rfl
 
 @[simp] theorem pointVertex_ne_tailVertex (p q : ℤ × ℤ) : pointVertex p ≠ tailVertex q := by
   intro h; have hr := congrArg RoleVertex.role h; simp at hr
@@ -146,11 +149,12 @@ structure EdgeRecord where
 
 /-- The unordered role-qualified edge $s(\mathsf{P}(\mathrm{point}), \mathsf{T}(\mathrm{tail}))$
 associated to an `EdgeRecord`. -/
+@[expose]
 def edgeRecordSym2 (e : EdgeRecord) : Sym2 RoleVertex :=
   s(pointVertex e.point, tailVertex e.tail)
 
 theorem edgeRecordSym2_def (e : EdgeRecord) :
-    edgeRecordSym2 e = s(pointVertex e.point, tailVertex e.tail) := rfl
+    edgeRecordSym2 e = s(pointVertex e.point, tailVertex e.tail) := by rfl
 
 /-- No `edgeRecordSym2 e` lies on the diagonal because point and tail roles differ. -/
 theorem not_isDiag_edgeRecordSym2 (e : EdgeRecord) : ¬(edgeRecordSym2 e).IsDiag := by
@@ -171,21 +175,24 @@ theorem edgeRecordSym2_injective : Function.Injective edgeRecordSym2 := by
 
 @[simp] theorem mem_edgeRecordSym2_iff (w : RoleVertex) (e : EdgeRecord) :
     w ∈ edgeRecordSym2 e ↔ w = pointVertex e.point ∨ w = tailVertex e.tail := by
-  rw [edgeRecordSym2_def, Sym2.mem_iff]
+  rw [edgeRecordSym2_def e, Sym2.mem_iff (a := w)]
 
 /-- A point-role vertex belongs to `edgeRecordSym2 e` iff its coordinates match `e.point`. -/
 theorem pointVertex_mem_edgeRecordSym2_iff (p : ℤ × ℤ) (e : EdgeRecord) :
-    pointVertex p ∈ edgeRecordSym2 e ↔ p = e.point := by simp
+    pointVertex p ∈ edgeRecordSym2 e ↔ p = e.point := by
+  simp [mem_edgeRecordSym2_iff (pointVertex p) e]
 
 /-- A tail-role vertex belongs to `edgeRecordSym2 e` iff its coordinates match `e.tail`. -/
 theorem tailVertex_mem_edgeRecordSym2_iff (p : ℤ × ℤ) (e : EdgeRecord) :
-    tailVertex p ∈ edgeRecordSym2 e ↔ p = e.tail := by simp [eq_comm]
+    tailVertex p ∈ edgeRecordSym2 e ↔ p = e.tail := by
+  simp [mem_edgeRecordSym2_iff (tailVertex p) e, eq_comm]
 
 end RoleVerticesAndRecords
 
 section LocalRecords
 
 /-- The five auxiliary A--B--C triples $U_0, \dots, U_4$ generated from $u = (A, B, C)$. -/
+@[expose]
 def auxTriple (u : AbcTriple) (j : Fin 5) : AbcTriple :=
   match j with
   | 0 => u | 1 => ⟨u.a + 1, u.b + 1, u.c⟩ | 2 => ⟨u.a + 1, u.b, u.c + 1⟩
@@ -194,26 +201,32 @@ def auxTriple (u : AbcTriple) (j : Fin 5) : AbcTriple :=
 theorem auxTriple_def (u : AbcTriple) (j : Fin 5) :
     auxTriple u j = match j with
       | 0 => u | 1 => ⟨u.a + 1, u.b + 1, u.c⟩ | 2 => ⟨u.a + 1, u.b, u.c + 1⟩
-      | 3 => ⟨u.a, u.b + 1, u.c⟩ | 4 => ⟨u.a, u.b, u.c + 1⟩ := rfl
+      | 3 => ⟨u.a, u.b + 1, u.c⟩ | 4 => ⟨u.a, u.b, u.c + 1⟩ := by rfl
 
-@[simp] theorem auxTriple_zero (u : AbcTriple) : auxTriple u 0 = u := rfl
-@[simp] theorem auxTriple_one (u : AbcTriple) : auxTriple u 1 = ⟨u.a + 1, u.b + 1, u.c⟩ := rfl
-@[simp] theorem auxTriple_two (u : AbcTriple) : auxTriple u 2 = ⟨u.a + 1, u.b, u.c + 1⟩ := rfl
-@[simp] theorem auxTriple_three (u : AbcTriple) : auxTriple u 3 = ⟨u.a, u.b + 1, u.c⟩ := rfl
-@[simp] theorem auxTriple_four (u : AbcTriple) : auxTriple u 4 = ⟨u.a, u.b, u.c + 1⟩ := rfl
+@[simp] theorem auxTriple_zero (u : AbcTriple) : auxTriple u 0 = u := by rfl
+@[simp] theorem auxTriple_one (u : AbcTriple) : auxTriple u 1 = ⟨u.a + 1, u.b + 1, u.c⟩ := by
+  rfl
+@[simp] theorem auxTriple_two (u : AbcTriple) : auxTriple u 2 = ⟨u.a + 1, u.b, u.c + 1⟩ := by
+  rfl
+@[simp] theorem auxTriple_three (u : AbcTriple) : auxTriple u 3 = ⟨u.a, u.b + 1, u.c⟩ := by
+  rfl
+@[simp] theorem auxTriple_four (u : AbcTriple) : auxTriple u 4 = ⟨u.a, u.b, u.c + 1⟩ := by
+  rfl
 
 /-- The decoded integer pair $D_j = D(U_j)$ for cell $(x, y)$ and index $j \in \mathrm{Fin}\,5$. -/
+@[expose]
 def cellAuxCoord (x y : ℤ) (j : Fin 5) : ℤ × ℤ :=
   decodeABC (auxTriple (forwardABC x y) j)
 
 theorem cellAuxCoord_def (x y : ℤ) (j : Fin 5) :
-    cellAuxCoord x y j = decodeABC (auxTriple (forwardABC x y) j) := rfl
+    cellAuxCoord x y j = decodeABC (auxTriple (forwardABC x y) j) := by rfl
 
 /-- The base decoded coordinate $D_0 = D(U_0)$ equals $(x, y)$. -/
 theorem cellAuxCoord_zero (x y : ℤ) : cellAuxCoord x y 0 = (x, y) := by
   rw [cellAuxCoord_def, auxTriple_zero, decodeABC_forwardABC]
 
 /-- The six ordered local edge records $e_1, \dots, e_6$ (indexed `0..5`) of cell $(x, y)$. -/
+@[expose]
 def cellRecord (x y : ℤ) (i : Fin 6) : EdgeRecord :=
   match i with
   | 0 => ⟨cellAuxCoord x y 2, cellAuxCoord x y 1⟩
@@ -230,20 +243,20 @@ theorem cellRecord_def (x y : ℤ) (i : Fin 6) :
       | 2 => ⟨cellAuxCoord x y 0, cellAuxCoord x y 3⟩
       | 3 => ⟨cellAuxCoord x y 4, cellAuxCoord x y 3⟩
       | 4 => ⟨cellAuxCoord x y 4, cellAuxCoord x y 0⟩
-      | 5 => ⟨cellAuxCoord x y 2, cellAuxCoord x y 0⟩ := rfl
+      | 5 => ⟨cellAuxCoord x y 2, cellAuxCoord x y 0⟩ := by rfl
 
 @[simp] theorem cellRecord_zero (x y : ℤ) :
-    cellRecord x y 0 = ⟨cellAuxCoord x y 2, cellAuxCoord x y 1⟩ := rfl
+    cellRecord x y 0 = ⟨cellAuxCoord x y 2, cellAuxCoord x y 1⟩ := by rfl
 @[simp] theorem cellRecord_one (x y : ℤ) :
-    cellRecord x y 1 = ⟨cellAuxCoord x y 0, cellAuxCoord x y 1⟩ := rfl
+    cellRecord x y 1 = ⟨cellAuxCoord x y 0, cellAuxCoord x y 1⟩ := by rfl
 @[simp] theorem cellRecord_two (x y : ℤ) :
-    cellRecord x y 2 = ⟨cellAuxCoord x y 0, cellAuxCoord x y 3⟩ := rfl
+    cellRecord x y 2 = ⟨cellAuxCoord x y 0, cellAuxCoord x y 3⟩ := by rfl
 @[simp] theorem cellRecord_three (x y : ℤ) :
-    cellRecord x y 3 = ⟨cellAuxCoord x y 4, cellAuxCoord x y 3⟩ := rfl
+    cellRecord x y 3 = ⟨cellAuxCoord x y 4, cellAuxCoord x y 3⟩ := by rfl
 @[simp] theorem cellRecord_four (x y : ℤ) :
-    cellRecord x y 4 = ⟨cellAuxCoord x y 4, cellAuxCoord x y 0⟩ := rfl
+    cellRecord x y 4 = ⟨cellAuxCoord x y 4, cellAuxCoord x y 0⟩ := by rfl
 @[simp] theorem cellRecord_five (x y : ℤ) :
-    cellRecord x y 5 = ⟨cellAuxCoord x y 2, cellAuxCoord x y 0⟩ := rfl
+    cellRecord x y 5 = ⟨cellAuxCoord x y 2, cellAuxCoord x y 0⟩ := by rfl
 
 end LocalRecords
 
@@ -347,14 +360,16 @@ theorem cellRecord_injective_side (x y : ℤ) : Function.Injective (cellRecord x
       first | rfl | omega
 
 /-- The finite set of six ordered edge records generated by cell $(x, y)$. -/
+@[expose]
 def cellRecordsFinset (x y : ℤ) : Finset EdgeRecord :=
   Finset.univ.image (cellRecord x y)
 
 theorem cellRecordsFinset_def (x y : ℤ) :
-    cellRecordsFinset x y = Finset.univ.image (cellRecord x y) := rfl
+    cellRecordsFinset x y = Finset.univ.image (cellRecord x y) := by rfl
 
 @[simp] theorem mem_cellRecordsFinset_iff (x y : ℤ) (e : EdgeRecord) :
     e ∈ cellRecordsFinset x y ↔ ∃ i : Fin 6, cellRecord x y i = e := by
+  rcases e with ⟨pt, tl⟩
   simp [cellRecordsFinset_def]
 
 /-- Every cell generates exactly six distinct edge records. -/
@@ -372,7 +387,8 @@ def cellGraph (x y : ℤ) : SimpleGraph RoleVertex :=
 
 theorem cellGraph_def (x y : ℤ) :
     cellGraph x y =
-      SimpleGraph.fromEdgeSet (Set.range fun i : Fin 6 ↦ edgeRecordSym2 (cellRecord x y i)) := rfl
+      SimpleGraph.fromEdgeSet (Set.range fun i : Fin 6 ↦ edgeRecordSym2 (cellRecord x y i)) := by
+  rfl
 
 @[simp] theorem cellGraph_adj_iff (x y : ℤ) (u v : RoleVertex) :
     (cellGraph x y).Adj u v ↔ ∃ i : Fin 6, s(u, v) = edgeRecordSym2 (cellRecord x y i) := by
@@ -437,9 +453,9 @@ theorem cellCycleWalk_def (x y : ℤ) :
         ((cellGraph_adj_iff x y _ _).mpr ⟨4, by simp [edgeRecordSym2_def]⟩)
       (.cons (v := pointVertex (cellAuxCoord x y 2))
         ((cellGraph_adj_iff x y _ _).mpr ⟨5, by simp [edgeRecordSym2_def, Sym2.eq_swap]⟩)
-        .nil))))) := rfl
+        .nil))))) := by rfl
 
-@[simp] theorem cellCycleWalk_length (x y : ℤ) : (cellCycleWalk x y).length = 6 := rfl
+@[simp] theorem cellCycleWalk_length (x y : ℤ) : (cellCycleWalk x y).length = 6 := by rfl
 
 /-- The seven-vertex support list visited by `cellCycleWalk x y`. -/
 theorem cellCycleWalk_support (x y : ℤ) :
@@ -447,7 +463,7 @@ theorem cellCycleWalk_support (x y : ℤ) :
       [pointVertex (cellAuxCoord x y 2), tailVertex (cellAuxCoord x y 1),
        pointVertex (cellAuxCoord x y 0), tailVertex (cellAuxCoord x y 3),
        pointVertex (cellAuxCoord x y 4), tailVertex (cellAuxCoord x y 0),
-       pointVertex (cellAuxCoord x y 2)] := rfl
+       pointVertex (cellAuxCoord x y 2)] := by rfl
 
 /-- The list of six edges traversed by `cellCycleWalk x y`. -/
 theorem cellCycleWalk_edges (x y : ℤ) :
@@ -499,6 +515,7 @@ section NeighborMatching
 
 /-- Neighbor cell offset $(\Delta x, \Delta y)$ across local edge $i \in \mathrm{Fin}\,6$ from a
 cell in row $y$. -/
+@[expose]
 def neighborOffset (y : ℤ) (i : Fin 6) : ℤ × ℤ :=
   if y % 2 = 0 then match i with
     | 0 => (1, 0) | 1 => (0, 1) | 2 => (-1, 1) | 3 => (-1, 0) | 4 => (-1, -1) | 5 => (0, -1)
@@ -509,7 +526,7 @@ theorem neighborOffset_def (y : ℤ) (i : Fin 6) :
     neighborOffset y i = if y % 2 = 0 then match i with
       | 0 => (1, 0) | 1 => (0, 1) | 2 => (-1, 1) | 3 => (-1, 0) | 4 => (-1, -1) | 5 => (0, -1)
     else match i with
-      | 0 => (1, 0) | 1 => (1, 1) | 2 => (0, 1) | 3 => (-1, 0) | 4 => (0, -1) | 5 => (1, -1) :=
+      | 0 => (1, 0) | 1 => (1, 1) | 2 => (0, 1) | 3 => (-1, 0) | 4 => (0, -1) | 5 => (1, -1) := by
   rfl
 
 /-- Evaluation of `neighborOffset` on even rows $y \equiv 0 \pmod 2$. -/
@@ -698,7 +715,7 @@ theorem incidentCellSides_def (w : RoleVertex) (a : Fin 3) :
       | .tail => if v % 2 = 0 then match a with
           | 0 => ((u, v), (4, 5)) | 1 => ((u, v - 1), (2, 3)) | 2 => ((u - 1, v - 1), (0, 1))
         else match a with
-          | 0 => ((u, v), (4, 5)) | 1 => ((u, v - 1), (0, 1)) | 2 => ((u + 1, v - 1), (2, 3)) :=
+          | 0 => ((u, v), (4, 5)) | 1 => ((u, v - 1), (0, 1)) | 2 => ((u + 1, v - 1), (2, 3)) := by
   rfl
 
 @[simp] theorem incidentCellSides_point_even (u v : ℤ) (hv : v % 2 = 0) (a : Fin 3) :
@@ -853,7 +870,7 @@ def incidentCells (w : RoleVertex) : Finset (ℤ × ℤ) :=
   Finset.univ.image fun a : Fin 3 ↦ (incidentCellSides w a).1
 
 theorem incidentCells_def (w : RoleVertex) :
-    incidentCells w = Finset.univ.image fun a : Fin 3 ↦ (incidentCellSides w a).1 := rfl
+    incidentCells w = Finset.univ.image fun a : Fin 3 ↦ (incidentCellSides w a).1 := by rfl
 
 /-- A cell $c$ belongs to `incidentCells w` iff one of its six edges contains $w$. -/
 theorem mem_incidentCells_iff (w : RoleVertex) (c : ℤ × ℤ) :
@@ -895,7 +912,7 @@ theorem incidentEdgeRecords_def (w : RoleVertex) :
       {cellRecord (incidentCellSides w a).1.1 (incidentCellSides w a).1.2
          (incidentCellSides w a).2.1,
        cellRecord (incidentCellSides w a).1.1 (incidentCellSides w a).1.2
-         (incidentCellSides w a).2.2} := rfl
+         (incidentCellSides w a).2.2} := by rfl
 
 /-- Characterization of `incidentEdgeRecords w` as all cell records containing $w$. -/
 theorem mem_incidentEdgeRecords_iff (w : RoleVertex) (e : EdgeRecord) :

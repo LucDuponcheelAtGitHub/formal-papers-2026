@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Amir Ali Farzin, Yuen-Man Pun, Philipp
    Braun, Iman Shames, "Spherical-Design Oracles for Zeroth-Order Optimisation: Deterministic,
-   Variance-Free Gradient Estimation", arXiv:2610.24373v2, https://arxiv.org/abs/2610.24373v2.
+   Variance-Free Gradient Estimation", arXiv:2610.24373v1, https://arxiv.org/abs/2610.24373v1.
    Original paper copyright (c) 2026 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -19,7 +19,7 @@ import TauCeti.Analysis.Calculus.IteratedFDeriv.CompLinear
 /-!
 # Quadratic and Quartic Objective Examples (`\label{ex:so}`, `\eqref{eq:quartic}`)
 
-Formalization of Sections 6.1–6.2 of `arXiv:2610.24373v2`:
+Formalization of Sections 6.1–6.2 of `arXiv:2610.24373v1`:
 1. Smoothness (`ContDiff ℝ ⊤`), explicit gradient (`hasGradientAt_quarticObj`), coercivity,
    lower boundedness, and automatic `HasFiniteDerivBounds` for `quarticObj A α`.
 2. Zero-bias quadratic exactness at `α = 0` (`quarticObj_quadratic_exact`), vanishing fifth-order

@@ -1,12 +1,14 @@
 # Dominance-Based Feasibility Inference for Packing-Constrained Pickup and Delivery Problems (`arXiv:2606.25970`)
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of Siqiao Li, Mahnam Saeednia, and Patrick Stokkink, *Dominance-Based Feasibility Inference for Packing-Constrained Pickup and Delivery Problems*.
 
 ## Source & Attribution
 
 - **Title**: Dominance-Based Feasibility Inference for Packing-Constrained Pickup and Delivery Problems
 - **Authors**: Siqiao Li, Mahnam Saeednia, Patrick Stokkink
-- **Source**: [arXiv:2606.25970](https://arxiv.org/abs/2606.25970) (math.OC, dated 2026-06-24; no separate version suffix is recorded in the staged license metadata)
+- **Source**: [arXiv:2606.25970v1](https://arxiv.org/abs/2606.25970) (math.OC, dated 2026-06-24; no separate version suffix is recorded in the staged license metadata)
 - **Copyright**: Copyright © 2026 Siqiao Li, Mahnam Saeednia, Patrick Stokkink (retained under the license)
 - **License**: [Creative Commons Attribution 4.0 International (CC BY 4.0)](https://creativecommons.org/licenses/by/4.0/) ([legal code](https://creativecommons.org/licenses/by/4.0/legalcode)), provided without warranties (Section 5 of CC BY 4.0)
 - **Adaptation notice**: The Lean 4 modules under `Papers/arxiv_2606_25970/` (and `Papers/arxiv_2606_25970.lean`, `README.md`) are an AI-generated formalization adapted from the source preprint.

@@ -31,7 +31,7 @@ formalized under standard Lean axioms inside `namespace Papers.arxiv_2607_20677`
 
 - **Proposition 4.1**: `prop41_sufficient_descent_of_mem_feasibleStepInterval`,
   `prop41_stepAlpha_le_stepBeta_iff`, `prop41_stepAlpha_pos_of_steepness_pos`.
-- **Lemma 4.2 & counterexample**: `lemma42_radial_truncate`,
+- **Lemma 4.2 & counterexample**: `lemma42_radial_truncate`, `lemma42_core_property`,
   `lemma42_geodesic_extension_to_sphere`, `BroomBranch`, `broomMaxLen`, `BroomPoint`,
   `lemma42_uniform_rho_counterexample`.
 - **Proposition 4.3 & counterexample**: `prop43_steepest_descent_existence`,
@@ -46,9 +46,9 @@ formalized under standard Lean axioms inside `namespace Papers.arxiv_2607_20677`
 ## Source correspondence
 
 In `LukPinYan_arxiv.tex` (`arXiv:2607.20677v1`):
-- Proposition 4.1 (`\label{pr: suff cond for SD}`, Eq. (36)–(37), lines 826–853).
-- Lemma 4.2 (`\label{lem: core property}`, lines 856–866).
-- Proposition 4.3 (`\label{pr: ex of SD direction}`, Eq. (38)–(39), lines 872–913).
+- Proposition 4.1 (Eq. (36)–(37), lines 826–853).
+- Lemma 4.2 (lines 856–866).
+- Proposition 4.3 (Eq. (38)–(39), lines 872–913).
 
 ## Formalization notes
 
@@ -88,7 +88,7 @@ private lemma steepnessReal_rpow_one_div_sq (f : ℝ) (hf : 0 ≤ f) (p : ℝ) :
   push_cast
   ring
 
-/-- **Proposition 4.1** (`\label{pr: suff cond for SD}`, Eq. (36)): if `f` has local uniform
+/-- **Proposition 4.1** (Eq. (36)): if `f` has local uniform
 Lipschitz gradient along geodesics with constant `L > 0` on `U`, `x ∈ U`,
 `y ∈ smoothDescentSetOn U f x`, `δ > 0`, and `lam ∈ (0, 1] ∩ feasibleStepInterval p L δ f x y`,
 then `x⁺ := uniqueGeodesic x y lam` satisfies both the sufficient decrease bound and the iterate
@@ -143,7 +143,7 @@ theorem prop41_sufficient_descent_of_mem_feasibleStepInterval
       -(1 / δ) * steepnessReal f x ^ (2 / (p - 1)) := by ring
   linarith
 
-/-- Characterization of nonemptiness of `feasibleStepInterval` (`\eqref{eq: sd condition eq}`):
+/-- Characterization of nonemptiness of `feasibleStepInterval` (Eq. (37)):
 `stepAlpha p L δ f x y ≤ stepBeta p δ f x y` iff
 `normDirDeriv (ofRealFn f) x (ofEndpoint x y) ≤ -((2 + L) / (2 * Real.sqrt δ)) * |D|f(x)^{1/(p-1)}`.
 -/
@@ -346,6 +346,33 @@ theorem lemma42_radial_truncate
     linarith
   obtain ⟨hrad', hnorm'⟩ := radial_of_trunc ht hrad
   exact ⟨η, hne, by rw [η.apply_one, CenteredGeodesic.endpoint_ofEndpoint], hrad', hnorm', hlen⟩
+
+/-- Literal `y`-dependent **Lemma 4.2** (`LukPinYan_arxiv.tex` lines
+856–863): for fixed `x ∈ geodesicInterior Set.univ`, `y ≠ x`, and `f` directionally differentiable
+along `γ_{[x,y]}`, there exists `ρ₀ > 0` (namely `dist x y`, depending on `x` and `y`) such that
+for every `ρ ∈ (0, ρ₀]` there exists `η ∈ CenteredGeodesic.geodesicSphere x ρ` satisfying
+`η(t) = y` or `η(1) = γ_{[x,y]}(t)` for some `t ∈ (0, 1]`, `Df(x)[η] = Df(x)[γ_{[x,y]}]`, and
+`d(η(0), η(1)) = ρ`. (A uniform `ρ` independent of `y` requires `closedBall x ρ ⊆
+geodesicInterior U`; see `lemma42_geodesic_extension_to_sphere` and
+`lemma42_uniform_rho_counterexample`.) -/
+theorem lemma42_core_property
+    {G : Type*} [MetricSpace G] [IsUniquelyGeodesicSpace G]
+    {f : G → ℝ} {x y : G} (_hx : x ∈ geodesicInterior (univ : Set G)) (hyx : y ≠ x)
+    (hdiff : IsDirDiffAt (ofRealFn f) x (CenteredGeodesic.ofEndpoint x y)) :
+    ∃ ρ₀ > (0 : ℝ), ∀ ρ ∈ Ioc (0 : ℝ) ρ₀,
+      ∃ η ∈ CenteredGeodesic.geodesicSphere x ρ,
+        (∃ t ∈ Ioc (0 : ℝ) 1, η t = y ∨ η 1 = uniqueGeodesic x y t) ∧
+          η ∈ CenteredGeodesic.nontrivialSet x ∧
+          normDirDeriv (ofRealFn f) x η =
+            normDirDeriv (ofRealFn f) x (CenteredGeodesic.ofEndpoint x y) ∧
+          dist (η 0) (η 1) = ρ := by
+  refine ⟨dist x y, dist_pos.2 hyx.symm, fun ρ hρ ↦ ?_⟩
+  obtain ⟨η, hne, h1, _, hnorm, hlen⟩ :=
+    lemma42_radial_truncate hdiff.hasRadialDirDerivAt hyx hρ.1 hρ.2
+  exact ⟨η, CenteredGeodesic.mem_geodesicSphere_iff.2 hlen,
+    ⟨ρ / dist x y, ⟨div_pos hρ.1 (dist_pos.2 hyx.symm), (div_le_one (dist_pos.2 hyx.symm)).2 hρ.2⟩,
+      .inr h1⟩,
+    hne, hnorm, hlen⟩
 
 /-- Uniform repaired **Lemma 4.2**: in a proper `p`-uniformly convex
 metric space, whenever `ρ > 0` and `closedBall x ρ ⊆ geodesicInterior U`, every nontrivial
@@ -1046,7 +1073,7 @@ private lemma geodesicSphere_subset_nontrivialSet {G : Type*} [MetricSpace G]
     (CenteredGeodesic.trivial x).apply_one, CenteredGeodesic.endpoint_trivial, dist_self] at hγ
   linarith
 
-/-- **Proposition 4.3** (`\label{pr: ex of SD direction}`, Eq. (38)–(39)): under
+/-- **Proposition 4.3** (Eq. (38)–(39)): under
 `HasLocalUniformLipschitzGradOn U L f` on a proper `p`-uniformly convex space with `[Nontrivial G]`
 and `closedBall x ρ ⊆ geodesicInterior U` (`ρ > 0`), `normDirDeriv (ofRealFn f) x` is continuous
 on `CenteredGeodesic.nontrivialSet x` and attains its maximum and minimum on

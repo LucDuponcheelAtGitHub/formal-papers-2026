@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Phi Dung Hoang, Hong Duc Nguyen, "On the
-   separation Łojasiewicz exponents of real analytic sets in the real plane", arXiv:2603.15532 (v1),
+   separation Łojasiewicz exponents of real analytic sets in the real plane", arXiv:2603.15532 (v2),
    https://arxiv.org/abs/2603.15532. Original paper copyright (c) 2026 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -21,7 +21,7 @@ import Mathlib.Analysis.Calculus.InverseFunctionTheorem.Analytic
 Formalizes local analytic reparametrization by Puiseux arcs and the analytic-curve separation
 asymptotic (`analytic_curve_separation_asymptotic`) from Section 3 (`\label{Section3}`, lines
 280–281) of Phi-Dung Hoang and Hong-Duc Nguyen, *On the separation Łojasiewicz exponents of real
-analytic sets in the real plane* (`arXiv:2603.15532v1`), proved entirely under standard Lean
+analytic sets in the real plane* (`arXiv:2603.15532v2`), proved entirely under standard Lean
 axioms:
 
 1. **Exterior cone bound (`exists_exterior_cone_asymptotic`)**: outside the real Weierstrass cone

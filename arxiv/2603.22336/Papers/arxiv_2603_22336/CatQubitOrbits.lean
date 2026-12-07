@@ -21,7 +21,7 @@ import Mathlib.Tactic.IntervalCases
 
 Self-contained bit-tree and branch-and-clique-cover certificate verification proving that every
 independent set in the `n = 8` correlated phase-noise Cayley graph `G_corr` has cardinality at most
-`9` (upper bound of Lemma 8.5(iv), `\label{lem:catq_correlated}`, of `arXiv:2603.22336v1`).
+`9` (upper bound of Lemma 8.5(iv) of `arXiv:2603.22336v1`).
 
 ## Main declarations
 * `corrDiffMask`, `corrDiffMask_def`
@@ -29,7 +29,7 @@ independent set in the `n = 8` correlated phase-noise Cayley graph `G_corr` has 
 
 ## Source correspondence
 * `main_quantum.tex` (`arXiv:2603.22336v1`, Section 8,
-  `\label{lem:catq_correlated}`): orbit-reduction and branch-and-bound upper bound `α(G_corr) ≤ 9`.
+  Lemma 8.5): orbit-reduction and branch-and-bound upper bound `α(G_corr) ≤ 9`.
 -/
 
 public section
@@ -1219,7 +1219,7 @@ private lemma no_ten_indep_of_checkProgs :
           exact ⟨hS a ha b hb hab, Bool.eq_false_iff.mpr (hpair a ha b hb hab)⟩)
 
 /-- Independent sets in the `n = 8` correlated phase-noise difference mask have cardinality `≤ 9`
-(upper bound of Lemma 8.5(iv), `\label{lem:catq_correlated}`). -/
+(upper bound of Lemma 8.5(iv)). -/
 theorem card_le_nine_of_indep_corrDiffMask (S : Finset (Fin 256))
     (hS : ∀ a ∈ S, ∀ b ∈ S, a ≠ b → corrDiffMask.testBit (a.1 ^^^ b.1) = false) :
     S.card ≤ 9 := by

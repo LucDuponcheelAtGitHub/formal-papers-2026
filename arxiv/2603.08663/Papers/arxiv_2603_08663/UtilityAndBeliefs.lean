@@ -35,10 +35,11 @@ import Mathlib.Topology.Order.LeftRight
 /-!
 # Utility Functions, Extended Reals, and Bayesian Belief Updating
 
-Formalizes the period utility function (`UtilityFn`, Assumption 1) including its extended-real
-value at zero, extended marginal utility `u'_+`, right-inverse `(u'_+)⁻¹`, concavity inequalities,
-and concrete CRRA and CARA instances, together with monotone transition matrices, first-order
-stochastic dominance, and Bayesian posterior belief updating on `Convexity.StdSimplex`.
+Formalizes the period utility function (`UtilityFn`, Assumption 2.1, `ifp_bayes.tex:364–367`),
+including its extended-real value at zero, extended marginal utility `u'_+`, right-inverse
+`(u'_+)⁻¹`, concavity inequalities, and concrete CRRA and CARA instances, together with monotone
+transition matrices, first-order stochastic dominance, and Bayesian posterior belief updating on
+`Convexity.StdSimplex`.
 
 ## Main declarations
 
@@ -98,11 +99,11 @@ lemma eval_def (u : UtilityFn) (c : ℝ) :
 
 @[simp]
 lemma eval_of_pos (u : UtilityFn) {c : ℝ} (hc : 0 < c) : u.eval c = (u c : EReal) := by
-  simp [eval_def, hc]
+  simp [u.eval_def, hc]
 
 @[simp]
 lemma eval_zero (u : UtilityFn) : u.eval 0 = u.atZero := by
-  simp [eval_def]
+  simp [u.eval_def]
 
 /-- Extended marginal utility at zero `u'_+(0) = sup_{c > 0} u'(c) ∈ (0, ∞]`. -/
 @[expose] noncomputable def marginalAtZero (u : UtilityFn) : ℝ≥0∞ :=
@@ -122,12 +123,12 @@ lemma marginal_def (u : UtilityFn) (c : ℝ) :
 @[simp]
 lemma marginal_of_pos (u : UtilityFn) {c : ℝ} (hc : 0 < c) :
     u.marginal c = ENNReal.ofReal (deriv u c) := by
-  simp [marginal_def, hc]
+  simp [u.marginal_def, hc]
 
 @[simp]
 lemma marginal_of_nonpos (u : UtilityFn) {c : ℝ} (hc : c ≤ 0) :
     u.marginal c = u.marginalAtZero := by
-  simp [marginal_def, hc]
+  simp [u.marginal_def, hc]
 
 lemma marginal_zero (u : UtilityFn) : u.marginal 0 = u.marginalAtZero :=
   u.marginal_of_nonpos le_rfl
@@ -321,11 +322,11 @@ theorem invMarginal_ofReal_deriv_of_pos (u : UtilityFn) {c : ℝ} (hc : 0 < c) :
 @[simp]
 theorem invMarginal_marginalAtZero (u : UtilityFn) :
     u.invMarginal u.marginalAtZero = 0 := by
-  simp [invMarginal_def]
+  simp [u.invMarginal_def]
 
 @[simp]
 theorem invMarginal_top (u : UtilityFn) : u.invMarginal ⊤ = 0 := by
-  simp [invMarginal_def]
+  simp [u.invMarginal_def]
 
 /-- Left-inverse property `invMarginal (marginal c) = 0` for `c ≤ 0`. -/
 theorem invMarginal_marginal_of_nonpos (u : UtilityFn) {c : ℝ} (hc : c ≤ 0) :

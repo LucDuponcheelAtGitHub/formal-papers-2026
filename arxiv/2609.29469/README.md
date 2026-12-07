@@ -1,5 +1,7 @@
 # A geometric proof of Peck's theorem (`arXiv:2609.29469`)
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Formalization in Lean 4 (`v4.36.0`, `module` system) of Kavita Dhanda, Josh Flynn, and Alan Haynes, *A geometric proof of Peck's theorem*.
 
 ## Formalization Notes
@@ -13,7 +15,7 @@ None.
 * **Title**: *A geometric proof of Peck's theorem*
 * **Authors / Creators**: Kavita Dhanda, Josh Flynn, Alan Haynes
 * **Copyright**: Copyright © 2026 Kavita Dhanda, Josh Flynn, Alan Haynes (retained under CC BY 4.0)
-* **Source**: [https://arxiv.org/abs/2609.29469](https://arxiv.org/abs/2609.29469) (`arXiv:2609.29469`, `math.NT`, 2026-09-24; compiled LaTeX source `PeckGeomV2.11.tex`, `fig-complex-cubic.tex`, `fig-totally-real-cubic.tex`)
+* **Source**: [https://arxiv.org/abs/2609.29469](https://arxiv.org/abs/2609.29469) (`arXiv:2609.29469v1`, `math.NT`, 2026-09-24; compiled LaTeX source `PeckGeomV2.11.tex`, `fig-complex-cubic.tex`, `fig-totally-real-cubic.tex`)
 * **License**: Creative Commons Attribution 4.0 International (CC BY 4.0) — [https://creativecommons.org/licenses/by/4.0/](https://creativecommons.org/licenses/by/4.0/) ([legal code](https://creativecommons.org/licenses/by/4.0/legalcode))
 * **Disclaimer of warranties**: Provided as-is without any warranties per Section 5 of CC BY 4.0.
 * **Modification / Adaptation notice**: The Lean 4 modules under `Papers/arxiv_2609_29469/` and `Papers/arxiv_2609_29469.lean`, together with `README.md`, are an AI-generated Lean 4 formalization adapted from the source preprint.

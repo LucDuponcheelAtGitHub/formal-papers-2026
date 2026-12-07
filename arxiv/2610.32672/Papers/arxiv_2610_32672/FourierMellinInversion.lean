@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: SeungJu Lee, "The Hardy-Littlewood
    asymptotic for prime pairs of fixed even difference from a uniform zeta-ratios conjecture",
-   arXiv:2610.32672, https://arxiv.org/abs/2610.32672. Original paper copyright (c) 2026 the
+   arXiv:2610.32672v2, https://arxiv.org/abs/2610.32672v2. Original paper copyright (c) 2026 the
    author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided
    without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
    Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
@@ -30,28 +30,28 @@ import TauCeti.MeasureTheory.Integral.RpowLaplace
 /-!
 # Fourier--Mellin Functional Identity and Pole Cancellation (`§5`, `(5.4)`--`(5.5)`)
 
-Formalization of `Lemma \ref{lem:Fourier-Mellin}` (equations `(5.4)`--`(5.5)`) in Section 5
-(`\label{sec:singular}`) of SeungJu Lee, *The Hardy--Littlewood asymptotic for prime pairs of
-fixed even difference from a uniform zeta-ratios conjecture* (`arXiv:2610.32672`).
+Formalization of `Lemma 5.2` (equations `(5.4)`--`(5.5)`) in Section 5 of SeungJu Lee,
+*The Hardy--Littlewood asymptotic for prime pairs of
+fixed even difference from a uniform zeta-ratios conjecture* (`arXiv:2610.32672v2`).
 
 ## Main definitions and theorems
 
-- `Papers.«arxiv-2610.32672».fourierMellinPhi`: Mellin transform `Φ(z) = \widetilde{φ}(z)` of
+- `Papers.arxiv_2610_32672.fourierMellinPhi`: Mellin transform `Φ(z) = \widetilde{φ}(z)` of
   `φ = \widehat{g}`.
-- `Papers.«arxiv-2610.32672».weightMellinG_analyticOnNhd`: analyticity of `G(s)` on `Re s > -2`.
-- `Papers.«arxiv-2610.32672».fourierMellinPhi_analyticOnNhd`: analyticity of `Φ(z)` on `Re z > 0`.
-- `Papers.«arxiv-2610.32672».fourierMellinPhi_rpow_decay`: rapid vertical decay of `Φ(z)` on
+- `Papers.arxiv_2610_32672.weightMellinG_analyticOnNhd`: analyticity of `G(s)` on `Re s > -2`.
+- `Papers.arxiv_2610_32672.fourierMellinPhi_analyticOnNhd`: analyticity of `Φ(z)` on `Re z > 0`.
+- `Papers.arxiv_2610_32672.fourierMellinPhi_rpow_decay`: rapid vertical decay of `Φ(z)` on
   closed vertical strips in `Re z > 0`.
-- `Papers.«arxiv-2610.32672».fourierMellinPhi_one_eq_zero`: `Φ(1) = 0`.
-- `Papers.«arxiv-2610.32672».fourierMellinPhi_eq_chi_mul_weightMellinG`: identity `(5.4)`
+- `Papers.arxiv_2610_32672.fourierMellinPhi_one_eq_zero`: `Φ(1) = 0`.
+- `Papers.arxiv_2610_32672.fourierMellinPhi_eq_chi_mul_weightMellinG`: identity `(5.5)`
   `Φ(z) = χ(1 - z) G(1 - z)` on `0 < Re z < 3`.
-- `Papers.«arxiv-2610.32672».analyticOnNhd_singularSeriesDirichletCont_mul_fourierMellinPhi`:
+- `Papers.arxiv_2610_32672.analyticOnNhd_singularSeriesDirichletCont_mul_fourierMellinPhi`:
   analyticity of `D_𝔖(z) Φ(z)` on `Re z > 0` after filling the removable singularity at `z = 1`.
 
 ## Source correspondence
 
 - `prime_pairs_fixed_even_difference.tex`, Section 5
-  (`\label{sec:singular}`, `(5.4)`--`(5.5)`, `Lemma \ref{lem:Fourier-Mellin}`).
+  (`(5.4)`--`(5.5)`, `Lemma 5.2`).
 
 ## Formalization notes
 
@@ -390,8 +390,8 @@ private lemma analyticOnNhd_mellinTransform_of_zero_bound {ψ : ℝ → ℂ} {p 
   rw [hfun] at hres
   exact hres.differentiableAt.differentiableWithinAt
 
-/-- **`Lemma \ref{lem:Fourier-Mellin}` (analyticity of `G`)**: `weightMellinG g` is analytic on
-`{s : ℂ | -2 < s.re}` (`(4.9)`). -/
+/-- **`Lemma 5.2` (analyticity of `G`)**: `weightMellinG g` is analytic on
+`{s : ℂ | -2 < s.re}` (`(4.8)`). -/
 theorem weightMellinG_analyticOnNhd {h : ℕ} {g : ℝ → ℝ}
     (hg : g = timeWeightPlus h ∨ g = timeWeightMinus h) :
     AnalyticOnNhd ℂ (weightMellinG g) {s : ℂ | -2 < s.re} := by
@@ -404,7 +404,7 @@ theorem weightMellinG_analyticOnNhd {h : ℕ} {g : ℝ → ℝ}
     ⟨C₀, hC₀, fun v _ ↦ by simpa using hb₀ v⟩
     (fun N ↦ by simpa using hdec N)
 
-/-- **`Lemma \ref{lem:Fourier-Mellin}` (analyticity of `Φ`)**: `fourierMellinPhi g` is analytic
+/-- **`Lemma 5.2` (analyticity of `Φ`)**: `fourierMellinPhi g` is analytic
 on `{z : ℂ | 0 < z.re}` (`(5.4)`). -/
 theorem fourierMellinPhi_analyticOnNhd {h : ℕ} (_hh : 1 ≤ h) {g : ℝ → ℝ}
     (hg : g = timeWeightPlus h ∨ g = timeWeightMinus h) :
@@ -787,7 +787,7 @@ theorem fourierMellinPhi_rpow_decay {h : ℕ} (_hh : 1 ≤ h) {g : ℝ → ℝ}
     le_div_iff₀ (Real.rpow_pos_of_pos (by linarith [abs_nonneg z.im]) M), mul_comm]
   exact hprod_le
 
-/-! ### Vanishing at `z = 1` and Functional Identity `(5.4)` -/
+/-! ### Vanishing at `z = 1` and Functional Identity `(5.5)` -/
 
 private lemma integral_Ioi_eq_half_of_even_cplx {φ : ℝ → ℂ} (hφ_int : Integrable φ)
     (hφ_even : ∀ v : ℝ, φ (-v) = φ v) :
@@ -806,7 +806,7 @@ private lemma integral_Ioi_eq_half_of_even_cplx {φ : ℝ → ℂ} (hφ_int : In
   rw [h_ic, integral_Ici_eq_integral_Ioi] at h_split
   linear_combination (1 / 2 : ℂ) * h_split
 
-/-- **`Lemma \ref{lem:Fourier-Mellin}`**: `Φ(1) = 0`, cancelling the simple pole of `D_𝔖(z)`
+/-- **`Lemma 5.2`**: `Φ(1) = 0`, cancelling the simple pole of `D_𝔖(z)`
 at `z = 1` (`§5`, `(5.4)`--`(5.5)`). -/
 theorem fourierMellinPhi_one_eq_zero {h : ℕ} (_hh : 1 ≤ h) {g : ℝ → ℝ}
     (hg : g = timeWeightPlus h ∨ g = timeWeightMinus h) :
@@ -1330,7 +1330,7 @@ private lemma fourierMellinPhi_eq_chi_mul_weightMellinG_strip {h : ℕ} {g : ℝ
     exact h_swap_id a ha
   exact tendsto_nhds_unique h_lhs_tendsto (h_rhs_tendsto.congr' h_eq_fn.symm)
 
-/-- **`Lemma \ref{lem:Fourier-Mellin}` (`(5.4)`)**: for `0 < Re z < 3`,
+/-- **Lemma 5.2 (`(5.5)`)**: for `0 < Re z < 3`,
 `Φ(z) = χ(1 - z) G(1 - z)`. -/
 theorem fourierMellinPhi_eq_chi_mul_weightMellinG {h : ℕ} (hh : 1 ≤ h) {g : ℝ → ℝ}
     (hg : g = timeWeightPlus h ∨ g = timeWeightMinus h) {z : ℂ}
@@ -1390,9 +1390,9 @@ theorem fourierMellinPhi_eq_chi_mul_weightMellinG {h : ℕ} (hh : 1 ≤ h) {g : 
   exact h_lhs_an.eqOn_of_preconnected_of_eventuallyEq h_rhs_an hU_pre h_half_mem h_ev
     ⟨hz_pos, hz_lt⟩
 
-/-! ### Pole Cancellation at `z = 1` (`(5.5)`) -/
+/-! ### Pole Cancellation at `z = 1` (`Lemma 5.2`) -/
 
-/-- **`Lemma \ref{lem:Fourier-Mellin}` (`(5.5)`)**: `D_𝔖(z) Φ(z)` extends analytically across
+/-- **Lemma 5.2**: `D_𝔖(z) Φ(z)` extends analytically across
 `z = 1` to `{z : ℂ | 0 < z.re}` with value `Φ'(1)` at `z = 1`. -/
 theorem analyticOnNhd_singularSeriesDirichletCont_mul_fourierMellinPhi {h : ℕ} (hh : 1 ≤ h)
     {g : ℝ → ℝ} (hg : g = timeWeightPlus h ∨ g = timeWeightMinus h) :

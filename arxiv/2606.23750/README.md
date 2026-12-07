@@ -1,5 +1,7 @@
 # Formalization of `arXiv:2606.23750v2`
 
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of S. R. Mane, *Power series for roots of a trinomial and Kummer-like
 identities for higher order hypergeometric series* (`arXiv:2606.23750v2`, source file
 `CC26_4.tex`),
@@ -13,7 +15,7 @@ Kummer–Pfaff prefactor matching (`eq:pref`), and the Appendix C even-`n` obstr
 `CC26_4.tex` (Sections 1–7 and Appendices A–C) are formalized. Statement discrepancies encountered
 in `CC26_4.tex` are formally witnessed and repaired, while the Appendix C `_{n-1}F_{n-2}`
 hypergeometric postulate for `n = 5` and the reported fit for `n = 7` are **formally refuted**
-(see [Refuted Key Results](#refuted-key-results) and [Formalization Notes](#formalization-notes)).
+(see [Formalization Notes](#formalization-notes)).
 Closing remarks in Sections 6, 7, and Appendix C explicitly left by the paper as open questions
 for future research (`CC26_4.tex:956–959, 1035–1038, 1458`) lie outside the paper's proved claims.
 
@@ -26,13 +28,6 @@ for future research (`CC26_4.tex:956–959, 1035–1038, 1458`) lie outside the 
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` are an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
-
-## Refuted Key Results
-
-- Proposition 3.14 / Appendix C `₄F₃` postulate at `n = 5` (CC26_4.tex:1408, arXiv:2606.23750v2): stated in Appendix C prose (`\appendix` Section C with `\arabic{section}.\arabic{equation}` numbering) as eq. `(3.14)` (`CC26_4.tex:1408–1411`) and fitted at `n = 5` in eq. `(3.18)` (`CC26_4.tex:1430–1438`); the reported `(a₅, c₅)` fit is disproved by `Papers.arxiv_2606_23750.erratum_six_n5_fit_disproof`, and the `n = 5` postulate is disproved universally across all `(a, c : ℝ)` by `Papers.arxiv_2606_23750.erratum_six_n5_no_real_params`, `Papers.arxiv_2606_23750.erratum_six_n5_series_ne`, and `Papers.arxiv_2606_23750.erratum_six_n5_not_hypergeometric`; see [Formalization Notes](#formalization-notes).
-- Proposition 3.20 / Appendix C `₆F₅` fit at `n = 7` (CC26_4.tex:1447, arXiv:2606.23750v2): stated in Appendix C prose as eq. `(3.20)` (`CC26_4.tex:1440–1448`); the reported `(a₇, c₇)` numeric fit (and every `(a, c)` within `10⁻¹⁰` of `(a₇, c₇)`) is disproved at `γ₁` with quantitative separation `> 10⁻⁵` by `Papers.arxiv_2606_23750.erratum_alt_n7_fit_disproof`; see [Formalization Notes](#formalization-notes).
-
-Downstream results not formalized (depend on refuted Appendix C `_{n-1}F_{n-2}` postulate): None; Appendix C lines 1451–1458 on the even-`n` obstruction are independent and formalized in `AltDiscriminantSeries.lean` (alongside the standing-hypothesis witnesses `exists_unique_s5` and `exists_unique_s7`).
 
 ## Module Map
 
@@ -259,12 +254,13 @@ All counterexamples, repairs, and refutations below are proved strictly under st
 
 ---
 
-### Note 9 (Refuted Key Postulate) — Appendix C `_{n-1}F_{n-2}` representation at `n = 5` and `n = 7` (`CC26_4.tex:1408–1448`)
+### Note 9 — Appendix C `_{n-1}F_{n-2}` representation at `n = 5` and `n = 7` (`CC26_4.tex:1408–1448`)
 
-- **Source location**: Appendix C, `CC26_4.tex:1408–1448` (`arXiv:2606.23750v2`; the general
-  postulate `G₀(ξ) = _{n-1}F_{n-2}(a_n, 2a_n, …, (n-1)a_n; c_n, 2c_n, …, (n-2)c_n; ξ)` at lines
-  `1408–1411`, Item 1 for `n = 5` at lines `1430–1438`, and Item 2 for `n = 7` at lines
-  `1440–1448`).
+- **Source location**: Appendix C, `CC26_4.tex:1408–1448` (`arXiv:2606.23750v2`; Proposition 3.14 /
+  eq. `(3.14)` general postulate
+  `G₀(ξ) = _{n-1}F_{n-2}(a_n, 2a_n, …, (n-1)a_n; c_n, 2c_n, …, (n-2)c_n; ξ)` at lines
+  `1408–1411`, Item 1 / eq. `(3.18)` for `n = 5` at lines `1430–1438`, and Item 2 /
+  Proposition 3.20 / eq. `(3.20)` for `n = 7` at lines `1440–1448`).
 - **Observation**:
   1. **Refutation of the `n = 5` reported fit (`CC26_4.tex:1430–1438`)**: While the `n = 5` numeric
      parameters `(a₅, c₅) = (0.06488215078404166, 0.06743687485964298)` match `γ₁` and `γ₂` to

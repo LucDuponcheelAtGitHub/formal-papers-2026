@@ -51,7 +51,7 @@ realizable skewed draft distributions in terms of subset and prefix-antichain su
 Formalizes path selection rules, skewed draft distributions, induced autoregressive conditionals,
 and skewed draft feasibility (together with its bipartite transport proof) from Thomas, Hidary, and
 Pal, "Greedy Multi-Path Block Verification for Faster Decoding in Speculative Sampling"
-(`arXiv:2602.16961v1`).
+(`arXiv:2602.16961v2`).
 
 ## Formalization Notes
 

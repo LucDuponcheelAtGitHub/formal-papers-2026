@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
 Adapted (AI-generated Lean 4 formalization) from: Harrison Lemley and David Chew,
 "The sum-product conjecture holds for fixed-field lattice product constructions",
-arXiv:2610.26737 (v1), https://arxiv.org/abs/2610.26737. Original paper copyright (c) 2026
+arXiv:2610.26737 (v2), https://arxiv.org/abs/2610.26737. Original paper copyright (c) 2026
 the author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/),
 provided without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
 Modifications: mathematical statements and proofs translated and formalized in Lean 4;
@@ -67,20 +67,20 @@ standard axioms:
 
 ## Source correspondence
 
-Anchored to `arXiv:2610.26737v1` (`main.tex`):
-* `\label{lem:nontrivial-place}`: `Papers.arxiv_2610_26737.placeExpLinearMap`,
+Anchored to `arXiv:2610.26737v2` (`main.tex`):
+* Section 2.2, Lemma 2.4: `Papers.arxiv_2610_26737.placeExpLinearMap`,
   `Papers.arxiv_2610_26737.placeExpLinearMap_latticeExp`,
   `Papers.arxiv_2610_26737.placeExpLinearMap_ne_zero_iff`,
   `Papers.arxiv_2610_26737.exists_nontrivial_place_of_pos_rank`.
-* `\label{lem:Gamma-height-count}`:
+* Section 2.3, Lemma 2.5:
   `Papers.arxiv_2610_26737.exists_ncard_absLogHeight₁_le_of_mulEquiv`,
   `Papers.arxiv_2610_26737.exists_ncard_absLogHeight₁_le_fg_subgroup_bound`,
   `Papers.arxiv_2610_26737.exists_ncard_setOf_mem_fg_subgroup_absLogHeight₁_le`.
-* `\label{lem:A-size}`, `\label{eq:low-height-size}`, `\label{eq:A-at-least-G}`:
+* Section 2.4, Lemma 2.6 and equations (2.7) and (2.8):
   `Papers.arxiv_2610_26737.exists_mul_fiber_ncard_le`,
   `Papers.arxiv_2610_26737.exists_ncard_sdiff_zero_mulLatticeProd_bounds`,
   `Papers.arxiv_2610_26737.low_ratioHeight_mulLatticeProd_size_bounds`.
-* `\label{lem:strip-bound}`: `Papers.arxiv_2610_26737.exists_strip_ncard_le`,
+* Section 3.3, Lemma 3.7: `Papers.arxiv_2610_26737.exists_strip_ncard_le`,
   `Papers.arxiv_2610_26737.exists_strip_Icc_ncard_le`.
 
 ## Formalization notes

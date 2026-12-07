@@ -10,25 +10,29 @@ module
    authors is implied. See README.md.
 -/
 
+public import Papers.arxiv_2608_07198.AnalyticKernelTools
+public import Papers.arxiv_2608_07198.ArithAppTools
 public import Papers.arxiv_2608_07198.MomentMajorModel
 
 import Mathlib.Analysis.SpecialFunctions.Gamma.BohrMollerup
 import Mathlib.Data.Nat.Totient
+import Papers.arxiv_2608_07198.MajorArcs
+import Papers.arxiv_2608_07198.SelbergDelangeInput
 
 /-!
 # Major-Arc Model Replacement and Scalar Moment Asymptotic
 
-Formalizes Lemma  and Theorem
- from Section 5.5 of Nicolas Robles, "Heath-Brown identities for fractional
-powers of $\zeta$" (`arXiv:2608.07198`). All proofs use only standard Lean axioms.
+Formalizes Lemma 5.14 (`lem:model-replacement`) and Theorem 1.7 (`thm:scalar`) from Section 5.5 of
+Nicolas Robles, "Heath-Brown identities for fractional powers of $\zeta$" (`arXiv:2608.07198`).
+All proofs use only standard Lean axioms.
 
 ## Main declarations
 
-- `lem_model_replacement`: Lemma  replacing $S_z(\alpha)$ by the
+- `lem_model_replacement`: Lemma 5.14 (`lem:model-replacement`) replacing $S_z(\alpha)$ by the
   major-arc model $T_q(\beta)$ inside the $L^s$ major-arc integral.
 - `scalarMomentConst`, `scalarMomentConst_def`, `scalarMomentConst_pos`: leading constant
   $\gamma_0 = (A_s / |\Gamma(z)|^s) \mathfrak{G}_s(z)$ and its positivity.
-- `thm_scalar`: Theorem  giving the $L^s$ moment asymptotic of $S_z(X, \alpha)$
+- `thm_scalar`: Theorem 1.7 (`thm:scalar`) giving the $L^s$ moment asymptotic of $S_z(X, \alpha)$
   for rational $z$ with $0 < |z| < 1$ and real $s > 2$.
 -/
 
@@ -184,7 +188,7 @@ private lemma card_coprime_filter_eq_totient (q : ℕ) :
   congr 1
   exact Finset.filter_congr fun _ _ ↦ Nat.coprime_comm
 
-/-- Lemma : replacing
+/-- Lemma 5.14 (`lem:model-replacement`): replacing
 $S_z(\alpha)$ by the major-arc model $T_q(\beta)$ in the $L^s$ integral over the major arcs
 $\mathfrak{M}$ introduces an error of size $O_{s, z}(X^{s - 1} (\log X)^{s (z - 1) - 1})$. -/
 theorem lem_model_replacement {z : ℚ} (hz0 : 0 < |z|) (hz1 : |z| < 1) {s : ℝ} (hs : 2 < s) :
@@ -541,8 +545,8 @@ theorem lem_model_replacement {z : ℚ} (hz0 : 0 < |z|) (hz1 : |z| < 1) {s : ℝ
 
 /-! ### Leading constant and Theorem `thm:scalar` -/
 
-/-- Leading constant $\gamma_0 = (A_s / |\Gamma(z)|^s) \mathfrak{G}_s(z)$ in Theorem
-. -/
+/-- Leading constant $\gamma_0 = (A_s / |\Gamma(z)|^s) \mathfrak{G}_s(z)$ in Theorem 1.7
+(`thm:scalar`). -/
 noncomputable def scalarMomentConst (s z : ℝ) : ℝ :=
   (kernelMomentConst s / |Real.Gamma z| ^ s) * singularSeries s z
 
@@ -564,7 +568,7 @@ theorem scalarMomentConst_pos {z s : ℝ} (hz0 : 0 < |z|) (hz1 : |z| < 1) (hs : 
   have hG : 0 < singularSeries s z := lt_of_lt_of_le zero_lt_one (one_le_singularSeries hz1.le hs)
   positivity
 
-/-- Theorem : for rational $z$ with $0 < |z| < 1$ and real $s > 2$,
+/-- Theorem 1.7 (`thm:scalar`): for rational $z$ with $0 < |z| < 1$ and real $s > 2$,
 the singular series $\sum_{q \ge 1} \varphi(q) |g_z(q)|^s$ converges absolutely, the leading
 constant $\gamma_0 = (A_s / |\Gamma(z)|^s) \sum_{q \ge 1} \varphi(q) |g_z(q)|^s$ is positive,
 and as $X \to \infty$,

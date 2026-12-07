@@ -13,16 +13,17 @@ sources:
   - title: "Sharp Antipode-Neighbor Bounds in Every Dimension"
     authors:
       - "Samuel Korsky"
-    id: "https://arxiv.org/abs/2610.14037v2"
+    id: "https://arxiv.org/abs/2610.14037v1"
     type: "article"
     relationship: "formalizes"
     license: "CC-BY-4.0"
     license_url: "https://creativecommons.org/licenses/by/4.0/"
     author_endorsement: "not-contacted"
     year: 2026
-    url: "https://arxiv.org/abs/2610.14037v2"
+    url: "https://arxiv.org/abs/2610.14037v1"
     source_category: "arxiv"
-    arxiv: "2610.14037v2"
+    arxiv: "2610.14037"
+    arxiv_version: "v1"
     submitted_date: "2026-10-02"
     updated_date: "2026-10-14"
 

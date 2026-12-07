@@ -62,10 +62,8 @@ $C_V > 1$ for dynamic Vertical Coordinate Transformations (VCTs) in $\sigma$-SPH
 
 ## Source correspondence
 
-- `main.tex` (`arXiv:2607.28872`), Section 3.6
-  (`\label{sec3-6:volume_conservation}`, lines 644–679), and Section 4.4.2 ($C_V$ stability
-  study, lines
-  1105–1115).
+- `main.tex` (`arXiv:2607.28872`), Section 3.6 (lines 644–679), and Section 4.4.2 ($C_V$ stability
+  study, lines 1105–1115).
 
 ## Formalization Notes
 
@@ -80,8 +78,11 @@ namespace Papers.arxiv_2607_28872
 
 /-! ### Representative Particle Volume and Pairwise Volume Smoothing -/
 
-/-- Representative particle volume `(J / barJ) * V0` associated with current Jacobian determinant
-`J`, reference Jacobian `barJ`, and baseline reference volume `V0`. -/
+/-- Projected-space representative particle volume `(J / barJ) * V0` (`V_i = (J_i^N / barJ_i) V`
+in `main.tex` Sec. 3.6, lines 664–666) associated with current Jacobian determinant `J`, reference
+Jacobian `barJ`, and baseline projected volume `V0`. The identifier `repPhysVolume` is preserved
+for API compatibility; under constant Lagrangian particle mass `m = ρ0 * V0`, the corresponding
+unweighted physical particle volume is `V0 / barJ`. -/
 @[expose] def repPhysVolume (J barJ V0 : ℝ) : ℝ :=
   (J / barJ) * V0
 

@@ -2,7 +2,7 @@ module
 /- Source paper attribution (adapted work):
 Adapted (AI-generated Lean 4 formalization) from: Shengbao Wang,
 "Dijkstra Is NOT Greedy: A Global-to-Local Proof of Correctness",
-arXiv:2610.10596 (v1), https://arxiv.org/abs/2610.10596.
+arXiv:2610.10596 (v2), https://arxiv.org/abs/2610.10596.
 Original paper copyright (c) 2026 Shengbao Wang, licensed under CC BY 4.0
 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
 (see https://creativecommons.org/licenses/by/4.0/legalcode, Section 5).
@@ -22,7 +22,7 @@ Formalization of Section 3 (A Global-to-Local Proof by Three-Step Exclusion, Sub
 Equation `\label{eq:frontier}`, Theorem `\label{thm:iteration}`, and the iteration state update)
 plus the Section 2 negative-weight sharpness remark of Shengbao Wang,
 *Dijkstra Is NOT Greedy: A Global-to-Local Proof of Correctness*
-(`main.tex`, `arXiv:2610.10596v1`):
+(`main.tex`, `arXiv:2610.10596v2`):
 
 1. **The global path minimum** (Subsection 3.1): the unsolved path-weight set
    `unsolvedPathWeights`, its simple-walk restriction `simpleUnsolvedPathWeights`, reduction of
@@ -69,7 +69,7 @@ plus the Section 2 negative-weight sharpness remark of Shengbao Wang,
   `finThreeNegEdge_frontierDist_ne_shortestPathDist`.
 
 ## Source correspondence
-In `main.tex` (`arXiv:2610.10596v1`):
+In `main.tex` (`arXiv:2610.10596v2`):
 - Section 2 (`\label{sec:prelim}`), negative-weight remark:
   `finThreeNegEdge_frontierDist_ne_shortestPathDist`.
 - Section 3 (`\label{sec:principle}`, `\label{sec:proof}`), Subsection 3.1:

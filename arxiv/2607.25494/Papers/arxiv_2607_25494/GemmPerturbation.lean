@@ -24,7 +24,7 @@ import Mathlib.Tactic.Ring
 This module formalizes the local significant-digit estimator bias theorem, the composition-level
 perturbation gap theorem over computational graphs, and a joint non-vacuity instantiation on a
 two-layer ReLU MLP for Xinye Chen, *Automated Numerical Stability Analysis of Deep Learning
-Operators* (`arXiv:2607.25494v1`, Section 3.4):
+Operators* (`arXiv:2607.25494v4`, Section 3.4):
 
 1. **Effect on the significant-digit estimator**: `gemm_digit_bias` and `gemm_digit_bias_of_le`
    directly on `NFloat s`, together with active `s = 3` non-vacuity and hypothesis-sharpness
@@ -62,7 +62,7 @@ Operators* (`arXiv:2607.25494v1`, Section 3.4):
 
 ## Source correspondence
 
-- `main.tex` (`arXiv:2607.25494v1`, Section 3.4):
+- `main.tex` (`arXiv:2607.25494v4`, Section 3.4):
   - Theorem 2:
     `gemm_digit_bias`, `gemm_digit_bias_of_le`, `gemm_digit_bias_witness_nfloat3`,
     `not_gemm_digit_bias_of_stdDev_eq_zero`, and `not_gemm_digit_bias_of_repValue_eq_zero`.

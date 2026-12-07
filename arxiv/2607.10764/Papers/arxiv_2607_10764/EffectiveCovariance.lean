@@ -50,12 +50,12 @@ of `arXiv:2607.10764v1` under standard Lean axioms:
 ## Source correspondence
 
 Anchored to `_used_paper_TWC_FULL.tex`:
-- `\label{eq:Reff-def}` (lines 1369–1390): `effectiveCovariance`, `quadForm_effectiveCovariance`,
-  `posSemidef_effectiveCovariance`, `posDef_effectiveCovariance_of_pos`,
-  `posDef_effectiveCovariance_of_span`.
-- `\label{sec:prelim}`, `\label{eq:slater}` (lines 1454–1487): `HasSlaterBeamCondition`,
+- Section III-A, effective covariance (lines 1369–1390): `effectiveCovariance`,
+  `quadForm_effectiveCovariance`, `posSemidef_effectiveCovariance`,
+  `posDef_effectiveCovariance_of_pos`, `posDef_effectiveCovariance_of_span`.
+- Section III-B, Slater condition (lines 1454–1487): `HasSlaterBeamCondition`,
   `hasSlaterBeamCondition_of_pos`.
-- `\label{eq:Lagr-quad}` (lines 1560–1578): `beamLagrangian`, `beamDualFunction`,
+- Section III-B, Lagrangian & dual (lines 1560–1578): `beamLagrangian`, `beamDualFunction`,
   `forall_beamLagrangian_le_iff_stationarity`, `isMax_beamLagrangian_iff_of_posDef`,
   `beamDualFunction_eq_closedForm_of_posDef`.
 
@@ -64,7 +64,7 @@ Anchored to `_used_paper_TWC_FULL.tex`:
 None.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2607_10764
 
@@ -81,12 +81,14 @@ noncomputable def effectiveCovariance (a : Q → Fin M → ℂ) (G : Set Q) (μ 
     Matrix (Fin M) (Fin M) ℂ := steeringMomentMatrix a (μ.restrict G) + (ν : ℂ) • 1
 
 theorem effectiveCovariance_def (a : Q → Fin M → ℂ) (G : Set Q) (μ : Measure Q) (ν : ℝ) :
-    effectiveCovariance a G μ ν = steeringMomentMatrix a (μ.restrict G) + (ν : ℂ) • 1 := rfl
+    effectiveCovariance a G μ ν = steeringMomentMatrix a (μ.restrict G) + (ν : ℂ) • 1 := by rfl
 
 @[simp, grind =]
 theorem effectiveCovariance_apply (a : Q → Fin M → ℂ) (G : Set Q) (μ : Measure Q) (ν : ℝ)
     (i j : Fin M) : effectiveCovariance a G μ ν i j =
-      (∫ q in G, a q i * star (a q j) ∂μ) + (ν : ℂ) * (1 : Matrix (Fin M) (Fin M) ℂ) i j := rfl
+      (∫ q in G, a q i * star (a q j) ∂μ) + (ν : ℂ) * (1 : Matrix (Fin M) (Fin M) ℂ) i j := by
+  rw [effectiveCovariance_def, Matrix.add_apply, steeringMomentMatrix_apply, Matrix.smul_apply,
+    smul_eq_mul]
 
 /-- `effectiveCovariance a G μ ν` is Hermitian for every measure $\mu$ and $\nu \in \mathbb{R}$. -/
 theorem isHermitian_effectiveCovariance (a : Q → Fin M → ℂ) (G : Set Q) (μ : Measure Q) (ν : ℝ) :
@@ -241,17 +243,18 @@ end BorelCovariance
 
 /-- Strict interior Slater–Robinson condition: $\exists w_0 \in \mathbb{C}^M$ with
 $|a(q)^H w_0|^2 < \tau$ ($\forall q \in \mathcal{G}$) and $\|w_0\|_2^2 < P_{\mathrm{tot}}$. -/
+@[expose]
 def HasSlaterBeamCondition {M : ℕ} {Q : Type*} (a : Q → Fin M → ℂ) (G : Set Q) (τ P_tot : ℝ) :
     Prop := ∃ w₀ : Fin M → ℂ, (∀ q ∈ G, ‖star (a q) ⬝ᵥ w₀‖ ^ 2 < τ) ∧ vecNormSq w₀ < P_tot
 
 theorem hasSlaterBeamCondition_def {M : ℕ} {Q : Type*} (a : Q → Fin M → ℂ) (G : Set Q)
     (τ P_tot : ℝ) : HasSlaterBeamCondition a G τ P_tot =
-      ∃ w₀ : Fin M → ℂ, (∀ q ∈ G, ‖star (a q) ⬝ᵥ w₀‖ ^ 2 < τ) ∧ vecNormSq w₀ < P_tot := rfl
+      ∃ w₀ : Fin M → ℂ, (∀ q ∈ G, ‖star (a q) ⬝ᵥ w₀‖ ^ 2 < τ) ∧ vecNormSq w₀ < P_tot := by rfl
 
-@[simp, grind =]
+@[grind =]
 theorem hasSlaterBeamCondition_iff {M : ℕ} {Q : Type*} {a : Q → Fin M → ℂ} {G : Set Q}
     {τ P_tot : ℝ} : HasSlaterBeamCondition a G τ P_tot ↔
-      ∃ w₀ : Fin M → ℂ, (∀ q ∈ G, ‖star (a q) ⬝ᵥ w₀‖ ^ 2 < τ) ∧ vecNormSq w₀ < P_tot := Iff.rfl
+      ∃ w₀ : Fin M → ℂ, (∀ q ∈ G, ‖star (a q) ⬝ᵥ w₀‖ ^ 2 < τ) ∧ vecNormSq w₀ < P_tot := by rfl
 
 /-- `HasSlaterBeamCondition` holds with $w_0 = 0$ whenever $\tau > 0$ and $P_{\mathrm{tot}} > 0$. -/
 theorem hasSlaterBeamCondition_of_pos {M : ℕ} {Q : Type*} (a : Q → Fin M → ℂ) (G : Set Q)
@@ -283,7 +286,7 @@ noncomputable def beamLagrangian (a_t : Fin M → ℂ) (a : Q → Fin M → ℂ)
 theorem beamLagrangian_def (a_t : Fin M → ℂ) (a : Q → Fin M → ℂ) (G : Set Q) (τ P_tot : ℝ)
     (w : Fin M → ℂ) (μ : Measure Q) (ν : ℝ) :
     beamLagrangian a_t a G τ P_tot w μ ν = (star a_t ⬝ᵥ w).re -
-      (star w ⬝ᵥ (effectiveCovariance a G μ ν *ᵥ w)).re + τ * μ.real G + ν * P_tot := rfl
+      (star w ⬝ᵥ (effectiveCovariance a G μ ν *ᵥ w)).re + τ * μ.real G + ν * P_tot := by rfl
 
 /-- Primal-slack decomposition of `beamLagrangian`. -/
 theorem beamLagrangian_eq_primal_add_slack (a_t : Fin M → ℂ) {a : Q → Fin M → ℂ} {G : Set Q}
@@ -405,34 +408,36 @@ noncomputable def beamDualFunction (a_t : Fin M → ℂ) (a : Q → Fin M → �
 
 theorem beamDualFunction_def (a_t : Fin M → ℂ) (a : Q → Fin M → ℂ) (G : Set Q) (τ P_tot : ℝ)
     (μ : Measure Q) (ν : ℝ) : beamDualFunction a_t a G τ P_tot μ ν =
-      sSup (Set.range fun w ↦ beamLagrangian a_t a G τ P_tot w μ ν) := rfl
+      sSup (Set.range fun w ↦ beamLagrangian a_t a G τ P_tot w μ ν) := by rfl
 
 /-- Dual feasibility predicate: $\mu|_{\mathcal{G}}$ finite, $\nu \ge 0$, and $\mathcal{L}(\cdot,
 \mu, \nu)$ bounded above. -/
+@[expose]
 def IsBeamDualFeasible (a_t : Fin M → ℂ) (a : Q → Fin M → ℂ) (G : Set Q) (τ P_tot : ℝ)
     (μ : Measure Q) (ν : ℝ) : Prop :=
   IsFiniteMeasure (μ.restrict G) ∧ 0 ≤ ν ∧
     BddAbove (Set.range fun w ↦ beamLagrangian a_t a G τ P_tot w μ ν)
 
-@[simp, grind =]
+@[grind =]
 theorem isBeamDualFeasible_iff {a_t : Fin M → ℂ} {a : Q → Fin M → ℂ} {G : Set Q} {τ P_tot : ℝ}
     {μ : Measure Q} {ν : ℝ} : IsBeamDualFeasible a_t a G τ P_tot μ ν ↔
       IsFiniteMeasure (μ.restrict G) ∧ 0 ≤ ν ∧
-        BddAbove (Set.range fun w ↦ beamLagrangian a_t a G τ P_tot w μ ν) := Iff.rfl
+        BddAbove (Set.range fun w ↦ beamLagrangian a_t a G τ P_tot w μ ν) := by rfl
 
 /-- Dual optimality predicate minimizing `beamDualFunction` over all dual-feasible $(\mu, \nu)$. -/
+@[expose]
 def IsBeamDualOptimal (a_t : Fin M → ℂ) (a : Q → Fin M → ℂ) (G : Set Q) (τ P_tot : ℝ)
     (μ_star : Measure Q) (ν_star : ℝ) : Prop :=
   IsBeamDualFeasible a_t a G τ P_tot μ_star ν_star ∧ ∀ μ ν, IsBeamDualFeasible a_t a G τ P_tot μ ν →
     beamDualFunction a_t a G τ P_tot μ_star ν_star ≤ beamDualFunction a_t a G τ P_tot μ ν
 
-@[simp, grind =]
+@[grind =]
 theorem isBeamDualOptimal_iff {a_t : Fin M → ℂ} {a : Q → Fin M → ℂ} {G : Set Q} {τ P_tot : ℝ}
     {μ_star : Measure Q} {ν_star : ℝ} : IsBeamDualOptimal a_t a G τ P_tot μ_star ν_star ↔
       IsBeamDualFeasible a_t a G τ P_tot μ_star ν_star ∧
         ∀ μ ν, IsBeamDualFeasible a_t a G τ P_tot μ ν →
           beamDualFunction a_t a G τ P_tot μ_star ν_star ≤
-            beamDualFunction a_t a G τ P_tot μ ν := Iff.rfl
+            beamDualFunction a_t a G τ P_tot μ ν := by rfl
 
 /-- Evaluation of `beamDualFunction` at any stationary point $w^\star$ when $R_{\mathrm{eff}}
 \succeq 0$. -/

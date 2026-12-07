@@ -1,5 +1,7 @@
 # Connected components of the ranges of twisted divisor functions on number fields
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of Sophie Zhu's preprint *Connected components of the ranges of twisted divisor functions on number fields* (`arXiv:2605.26482v1`, dated 2026-05-26).
 
 ## Source & Attribution

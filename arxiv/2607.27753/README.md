@@ -1,5 +1,7 @@
 # Franklin's Identity for $n$-Color Partitions and Companion Beck-Type Identities
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Formalization in Lean 4 of Cristina Ballantine and Roberto Tauraso, *Franklin's identity for $n$-color partitions and companion Beck-type identities* (`arXiv:2607.27753v1`), proved entirely under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`) inside `namespace Papers.arxiv_2607_27753`.
 
 ## Formalization Notes

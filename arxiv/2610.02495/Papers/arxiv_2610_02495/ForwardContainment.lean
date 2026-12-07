@@ -26,7 +26,7 @@ establishing the truncated-column survival and non-adjacent gap bounds, the mini
 characterization `nonadj_columns_eq_sInf`, the forward containment
 `Δ(S_h) ⊆ Nat.subtractiveEuclidSet M.e M.d ∪ M.arithComponent`, and the full decomposition
 theorems `Δ(S_h) = Nat.subtractiveEuclidSet M.e M.d ∪ M.arithComponent` and
-`Δ(S_h) = Nat.subtractiveEuclidSet M.M_val M.e`.
+`Δ(S_h) = Nat.subtractiveEuclidSet M.mVal M.e`.
 
 ## Main declarations
 
@@ -51,7 +51,7 @@ theorems `Δ(S_h) = Nat.subtractiveEuclidSet M.e M.d ∪ M.arithComponent` and
   `deltaSet_eq_subtractiveEuclidSet`.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2610_02495
 
@@ -172,13 +172,13 @@ section ColumnShifts
 variable (M : GenArithMonoid)
 
 /-- Ceiling quotient `m_t = ⌈d * t / e⌉ = (d * t + e - 1) / e`. -/
-def colShiftCeil (t : ℕ) : ℕ := (M.d * t + M.e - 1) / M.e
+@[expose] def colShiftCeil (t : ℕ) : ℕ := (M.d * t + M.e - 1) / M.e
 
 /-- Definitional unfolding of `GenArithMonoid.colShiftCeil`. -/
 theorem colShiftCeil_def (t : ℕ) : M.colShiftCeil t = (M.d * t + M.e - 1) / M.e := rfl
 
 /-- Remainder `o_t = e * m_t - d * t`. -/
-def colShiftRem (t : ℕ) : ℕ := M.e * M.colShiftCeil t - M.d * t
+@[expose] def colShiftRem (t : ℕ) : ℕ := M.e * M.colShiftCeil t - M.d * t
 
 /-- Definitional unfolding of `GenArithMonoid.colShiftRem`. -/
 theorem colShiftRem_def (t : ℕ) : M.colShiftRem t = M.e * M.colShiftCeil t - M.d * t := rfl
@@ -537,7 +537,7 @@ private lemma colMin_sub_colMax_constrained {s j : ℕ}
   rw [← M.colMin_def] at hsum1
   rw [← M.colMax_def] at hsum2
   set r := M.q + (M.colUpper s j - M.colLower s (j + 1))
-  have hr_eq : M.e * r + (M.colMin s j - M.colMax s (j + 1)) = M.M_val := by
+  have hr_eq : M.e * r + (M.colMin s j - M.colMax s (j + 1)) = M.mVal := by
     rw [M.M_val_def, Nat.mul_add, Nat.mul_sub_left_distrib, mul_comm M.e M.q]
     have h1 : M.e * M.colLower s (j + 1) ≤ M.e * M.colUpper s j :=
       Nat.mul_le_mul_left M.e hL_le_U
@@ -978,9 +978,9 @@ theorem deltaSet_eq :
     (Set.union_subset M.euclid_subset_deltaSet M.arithComponent_subset_deltaSet)
 
 /-- **Equivalent Single-Pair Euclidean Form of the Main Theorem**:
-`M.semigroup.deltaSet = Nat.subtractiveEuclidSet M.M_val M.e`. -/
+`M.semigroup.deltaSet = Nat.subtractiveEuclidSet M.mVal M.e`. -/
 theorem deltaSet_eq_subtractiveEuclidSet :
-    M.semigroup.deltaSet = Nat.subtractiveEuclidSet M.M_val M.e := by
+    M.semigroup.deltaSet = Nat.subtractiveEuclidSet M.mVal M.e := by
   rw [M.deltaSet_eq, M.M_val_def,
     Nat.subtractiveEuclidSet_add_mul M.q M.e M.d M.d_pos M.e_pos,
     Nat.subtractiveEuclidSet_comm M.d M.e]

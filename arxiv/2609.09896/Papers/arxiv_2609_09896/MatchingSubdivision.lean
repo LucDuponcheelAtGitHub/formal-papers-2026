@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Vidya S, Prasanna Poojary, Bilal Ahmad
    Rather, Vadiraja Bhatta G R, "Metric Bases of Barycentric and Matching Subdivisions of
-   Zero-Divisor Graphs", arXiv:2609.09896 (v3), https://arxiv.org/abs/2609.09896v3. Original
+   Zero-Divisor Graphs", arXiv:2609.09896 (v1), https://arxiv.org/abs/2609.09896v1. Original
    paper copyright (c) 2026 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -22,7 +22,7 @@ import Mathlib.Tactic.FinCases
 
 Formalizes the exact matching-subdivision metric dimension formulas, metric bases, and concrete
 examples of Section 3 of *Metric Bases of Barycentric and Matching Subdivisions of Zero-Divisor
-Graphs* (`arXiv:2609.09896v3`) under standard Lean axioms:
+Graphs* (`arXiv:2609.09896v1`) under standard Lean axioms:
 1. Mathlib matching bridge (`matchingSubgraph`, `isMatching_matchingSubgraph`,
    `edgeSet_matchingSubgraph`, `isMatchingSet_edgeSet_of_isMatching`).
 2. Canonical matching subdivisions (`matchingSet`, `matchingSubdivVert`), distance table
@@ -35,7 +35,7 @@ Graphs* (`arXiv:2609.09896v3`) under standard Lean axioms:
 
 ## Source correspondence
 * `zero_divisor_subdivision_metric_dimension_v3.tex`
-  (`arXiv:2609.09896v3`, Section 3, L516–629): `\label{theorem-3.3}`, `\label{ex-matching-z55}`.
+  (`arXiv:2609.09896v1`, Section 3, L516–629): `\label{theorem-3.3}`, `\label{ex-matching-z55}`.
 
 ## Formalization Notes
 * In the proof of `\label{thm-general-matching}` (L556–564), the upper-bound witness omits

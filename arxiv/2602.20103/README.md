@@ -1,24 +1,26 @@
-# Formalization of `arXiv:2602.20103v1`: Local Second-Order Limit Dynamics of ADMM for Semidefinite Programming
+# Formalization of `arXiv:2602.20103v3`: Local Second-Order Limit Dynamics of ADMM for Semidefinite Programming
+
+> This formalization is of v3 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
 
 ## Source & Attribution
 
 - **Title**: *Local Second-Order Limit Dynamics of the Alternating Direction Method of Multipliers for Semidefinite Programming*
 - **Author(s)**: Shucheng Kang, Heng Yang
 - **Copyright**: Copyright © 2026 Shucheng Kang, Heng Yang (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2602.20103 (`arXiv:2602.20103v1`); arXiv math.OC (2026)
+- **Source**: https://arxiv.org/abs/2602.20103 (`arXiv:2602.20103v3`); arXiv math.OC (2026)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` are an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
 
 ## Overview
 
-This package formalizes the mathematical theory and analytical examples of Kang and Yang (*"Local Second-Order Limit Dynamics of the Alternating Direction Method of Multipliers for Semidefinite Programming"*, `arXiv:2602.20103v1`, 2026) in Lean 4 on top of `Mathlib`, `TauCeti`, and `PaperLib`, together with one reusable `PaperLib` module on minimal displacement theory for firmly nonexpansive operators.
+This package formalizes the mathematical theory and analytical examples of Kang and Yang (*"Local Second-Order Limit Dynamics of the Alternating Direction Method of Multipliers for Semidefinite Programming"*, `arXiv:2602.20103v3`, 2026) in Lean 4 on top of `Mathlib`, `TauCeti`, and `PaperLib`, together with one reusable `PaperLib` module on minimal displacement theory for firmly nonexpansive operators.
 
 All declarations in this paper package live inside `namespace Papers.arxiv_2602_20103` and are exported through [`Papers/arxiv_2602_20103.lean`](Papers/arxiv_2602_20103/).
 
 ## Formalization Notes
 
-Four mathematical discrepancies in `arXiv:2602.20103v1` were identified during formalization; each is documented with a machine-checked theorem/counterexample under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`) and exact sharp repairs:
+Four mathematical discrepancies in `arXiv:2602.20103v3` were identified during formalization; each is documented with a machine-checked theorem/counterexample under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`) and exact sharp repairs:
 
 1. **Sign of $H_{\alpha_0^D\alpha_0^D}$ in Proposition 3 (`prop:soa:coneT`, `eq:soa:coneT-XS`, `sections/second_order_analysis.tex:449-479`)**:
    - The compiled statement prints the membership condition for $\mathcal{T}_{\mathcal{Z}_\star}(\bar{Z})$ via $\mathcal{T}_{\mathcal{S}_\star}(\bar{S})$ as $H_{\alpha_0^D\alpha_0^D} \preceq 0$ (negative semidefinite).

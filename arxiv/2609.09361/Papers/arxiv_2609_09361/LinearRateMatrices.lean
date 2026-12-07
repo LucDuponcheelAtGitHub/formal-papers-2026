@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Binh Nguyen, Shuangqing Wei, Truong X.
-   Nghiem, "Communication-efficient ADMM over Hierarchical Networks", arXiv:2609.09361 (v1),
+   Nghiem, "Communication-efficient ADMM over Hierarchical Networks", arXiv:2609.09361 (v2),
    https://arxiv.org/abs/2609.09361. Original paper copyright (c) 2026 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -22,7 +22,7 @@ import Mathlib.Analysis.Matrix.PosDef
 Formalizes the stacked block matrices `Ξ`, `Θ`, `Λ` (`appendix.tex:449-483`, `\eqref{eq:Lambda}`),
 the modified Lyapunov function `\hat V^k`, the exact sum-of-squares expansion `\eqref{eq:xi-sos}`,
 and **Proposition 1 (`\ref{prop:fullrank}`, Appendix E)** plus the **`D = 2` remark**
-(`main.tex:798-801`) of `arXiv:2609.09361v1`.
+(`main.tex:798-801`) of `arXiv:2609.09361v2`.
 
 ## Main declarations
 

@@ -2,8 +2,8 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Debashis Guha, "Consolidation-Expansion
-   Operator Mechanics:A Unified Framework for Adaptive Learning", arXiv:2605.09968 (v1),
-   https://arxiv.org/abs/2605.09968v1. Original paper copyright (c) 2026 the author(s), licensed
+   Operator Mechanics:A Unified Framework for Adaptive Learning", arXiv:2605.09968 (v2),
+   https://arxiv.org/abs/2605.09968v2. Original paper copyright (c) 2026 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
    statements and proofs translated and formalized in Lean 4; no endorsement by the original
@@ -31,7 +31,7 @@ import Mathlib.Tactic.Ring
 # and Non-Vacuity Witnesses
 
 This module formalizes the noiseless effective-equilibrium reduction, the pure-SGD (`Q = id`) limit,
-and joint intended-domain non-vacuity witnesses for `arXiv:2605.09968v1` (Debashis Guha,
+and joint intended-domain non-vacuity witnesses for `arXiv:2605.09968v2` (Debashis Guha,
 *"Consolidation-Expansion Operator Mechanics: A Unified Framework for Adaptive Learning"*) inside
 `namespace Papers.arxiv_2605_09968`.
 
@@ -61,7 +61,7 @@ and joint intended-domain non-vacuity witnesses for `arXiv:2605.09968v1` (Debash
 
 ## Source correspondence
 
-- `opmech_foundations.tex` (`arXiv:2605.09968v1`):
+- `opmech_foundations.tex` (`arXiv:2605.09968v2`):
   - Section 4.7 (`sec:theory_stopping`), Corollary `cor:stop_eff_eq` (noiseless reduction):
     `stopping_at_effective_equilibrium_noiseless`.
   - Section 5.3 (`sec:sgd`, lines 2220--2243): `sgd_orderGap_eq_zero`,

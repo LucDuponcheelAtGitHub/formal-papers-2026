@@ -1,5 +1,7 @@
 # Weighted discrete tori and weighted trigonometric sums (`arXiv:2604.23302v1`)
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of Shuofeng Huang and Chengjie Yu, *Weighted discrete tori and weighted trigonometric sums* (`weighted-discrete-tori-2026-0425.tex`, `arXiv:2604.23302v1`).
 
 ## Source & Attribution

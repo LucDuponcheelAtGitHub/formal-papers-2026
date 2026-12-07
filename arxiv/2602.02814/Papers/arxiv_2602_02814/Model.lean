@@ -226,7 +226,7 @@ def mdpPolicyValue {S : Type u₁} {A : Type u₂} [MeasurableSpace S] [Measurab
 theorem mdpPolicyValue_horizon {S : Type u₁} {A : Type u₂} [MeasurableSpace S] [MeasurableSpace A]
     (M : MDPModel S A) (π : MarkovPolicy S A) (s : S) :
     mdpPolicyValue M π M.horizon s = 0 := by
-  simp [mdpPolicyValue, mdpValueAux]
+  rw [mdpPolicyValue, Nat.sub_self M.horizon, mdpValueAux]
 
 /-- One-step Bellman policy-evaluation equation for `t < M.horizon`. -/
 theorem mdpPolicyValue_eq {S : Type u₁} {A : Type u₂} [MeasurableSpace S] [MeasurableSpace A]
@@ -383,7 +383,7 @@ theorem mdpOptimalValue_horizon {S : Type u₁} {A : Type u₂} [MeasurableSpace
     [MeasurableSpace A] [Nonempty A] (M : MDPModel S A) (hSel : SatisfiesMeasurableSelection M)
     (s : S) :
     mdpOptimalValue M hSel M.horizon s = 0 := by
-  rw [mdpOptimalValue, Nat.sub_self, optimalStepAux_zero]
+  rw [mdpOptimalValue, Nat.sub_self M.horizon, optimalStepAux_zero]
 
 theorem measurable_mdpOptimalValue {S : Type u₁} {A : Type u₂} [MeasurableSpace S]
     [MeasurableSpace A] [Nonempty A] (M : MDPModel S A) (hSel : SatisfiesMeasurableSelection M)
@@ -480,6 +480,46 @@ theorem mdpOptimalValue_le_mdpPolicyValue {S : Type u₁} {A : Type u₂} [Measu
       mdpOptimalValue_le_mdpPolicyValue M hSel hπ k (t + 1) hkt1 s'
     linarith
 
+/-- Optimal MDP value function `V^M_t(s) = inf_π V^{M, π}_t(s)` taken over all measurable Markov
+policies `π`, without assuming measurable selection. -/
+def mdpInfOptimalValue {S : Type u₁} {A : Type u₂} [MeasurableSpace S] [MeasurableSpace A]
+    (M : MDPModel S A) (t : ℕ) (s : S) : ℝ :=
+  sInf { v : ℝ | ∃ (π : MarkovPolicy S A) (_ : MeasurableMarkovPolicy π),
+    mdpPolicyValue M π t s = v }
+
+/-- Any measurable Markov policy `π` upper-bounds `mdpInfOptimalValue M t s`. -/
+theorem mdpInfOptimalValue_le_mdpPolicyValue {S : Type u₁} {A : Type u₂} [MeasurableSpace S]
+    [MeasurableSpace A] (M : MDPModel S A) {π : MarkovPolicy S A} (hπ : MeasurableMarkovPolicy π)
+    (t : ℕ) (s : S) :
+    mdpInfOptimalValue M t s ≤ mdpPolicyValue M π t s := by
+  refine csInf_le ⟨-((M.horizon - t : ℕ) : ℝ) * M.costBound, ?_⟩ ⟨π, hπ, rfl⟩
+  rintro _ ⟨π', hπ', rfl⟩
+  have hbdd := abs_mdpPolicyValue_le M hπ' t s
+  linarith [(abs_le.1 hbdd).1]
+
+/-- Lower bound characterization of `mdpInfOptimalValue M t s` from uniform lower bounds over
+measurable Markov policies. -/
+theorem le_mdpInfOptimalValue {S : Type u₁} {A : Type u₂} [MeasurableSpace S] [MeasurableSpace A]
+    [Nonempty A] (M : MDPModel S A) (t : ℕ) (s : S)
+    {L : ℝ} (hL : ∀ (π : MarkovPolicy S A) (_ : MeasurableMarkovPolicy π),
+      L ≤ mdpPolicyValue M π t s) :
+    L ≤ mdpInfOptimalValue M t s := by
+  refine le_csInf ⟨mdpPolicyValue M (fun _ _ ↦ Classical.arbitrary A) t s,
+    ⟨fun _ _ ↦ Classical.arbitrary A, fun _ ↦ measurable_const, rfl⟩⟩ ?_
+  rintro _ ⟨π, hπ, rfl⟩
+  exact hL π hπ
+
+/-- When `M` satisfies measurable selection, `mdpInfOptimalValue` equals `mdpOptimalValue`. -/
+theorem mdpInfOptimalValue_eq_mdpOptimalValue {S : Type u₁} {A : Type u₂} [MeasurableSpace S]
+    [MeasurableSpace A] [Nonempty A] (M : MDPModel S A) (hSel : SatisfiesMeasurableSelection M)
+    (t : ℕ) (s : S) :
+    mdpInfOptimalValue M t s = mdpOptimalValue M hSel t s := by
+  apply le_antisymm
+  · rw [← mdpPolicyValue_mdpOptimalPolicy M hSel (M.horizon - t) t rfl s]
+    exact mdpInfOptimalValue_le_mdpPolicyValue M (measurable_mdpOptimalPolicy M hSel) t s
+  · exact le_mdpInfOptimalValue M t s fun π hπ ↦
+      mdpOptimalValue_le_mdpPolicyValue M hSel hπ (M.horizon - t) t rfl s
+
 /-! ### 3. Finite-horizon POMDPs and policy-independent beliefs (Section 2 & Section 4.1) -/
 
 /-- A finite-horizon discrete-time POMDP `P = ⟨S, Y, A, ξ, {P_t}, {c_t}, T⟩` with initial
@@ -531,7 +571,7 @@ def obsKernel {S : Type u₁} {Y : Type u₂} {A : Type u₃} [MeasurableSpace S
 theorem stateKernel_apply {S : Type u₁} {Y : Type u₂} {A : Type u₃} [MeasurableSpace S]
     [MeasurableSpace Y] [MeasurableSpace A] (P : POMDPModel S Y A) (t : ℕ) (s : S) (a : A) :
     stateKernel P t (s, a) = (P.kernel t (s, a)).fst := by
-  rw [stateKernel, Kernel.fst_apply]
+  rw [stateKernel, Kernel.fst_apply (P.kernel t)]
   rfl
 
 /-- The underlying full-state MDP `M = ⟨S, A, {P_{S,t}}, {c_t}, T⟩` associated with `P`. -/
@@ -621,14 +661,14 @@ omit [Nonempty Y] in
 @[simp]
 theorem predObsBelief_apply (P : POMDPModel S Y A) (t : ℕ) (h : History Y A t) (a : A) :
     predObsBelief P t (h, a) = (predBelief P t (h, a)).snd := by
-  rw [predObsBelief, Kernel.snd_apply]
+  rw [predObsBelief, Kernel.snd_apply (predBelief P t)]
   rfl
 
 omit [Nonempty Y] in
 @[simp]
 theorem predStateBelief_apply_fst (P : POMDPModel S Y A) (t : ℕ) (h : History Y A t) (a : A) :
     predStateBelief P t (h, a) = (predBelief P t (h, a)).fst := by
-  rw [predStateBelief, Kernel.fst_apply]
+  rw [predStateBelief, Kernel.fst_apply (predBelief P t)]
   rfl
 
 instance instIsMarkovKernelPredBelief (P : POMDPModel S Y A) (t : ℕ) :
@@ -752,6 +792,16 @@ instance instIsMarkovKernelTrajStepKernel (P : POMDPModel S Y A) (μ : HistoryPo
         (measurable_fst.snd.prodMk ((hμ.comp measurable_fst.snd).prodMk measurable_snd.snd)))
   exact Kernel.IsMarkovKernel.map _ hfStep
 
+omit [StandardBorelSpace S] [Nonempty S] [StandardBorelSpace Y] [Nonempty Y] in
+theorem trajStepKernel_eq (P : POMDPModel S Y A) (μ : HistoryPolicy Y A) (t : ℕ)
+    (hμ : Measurable (μ t)) :
+    trajStepKernel P μ t hμ =
+      Kernel.map
+        (Kernel.id ⊗ₖ Kernel.comap (P.kernel t) (fun q ↦ (q.1.1, μ t q.1.2))
+          (measurable_fst.fst.prodMk (hμ.comp measurable_fst.snd)))
+        (fun q ↦ (q.2.1, History.step q.1.2 (μ t q.1.2) q.2.2)) := by
+  rfl
+
 /-- Joint trajectory law of `(S_t, H_t)` under a measurable history-dependent policy `μ`. -/
 def trajMeasure (P : POMDPModel S Y A) (μ : HistoryPolicy Y A)
     (hμ : MeasurableHistoryPolicy μ) : (t : ℕ) → Measure (S × History Y A t)
@@ -763,7 +813,14 @@ omit [StandardBorelSpace S] [Nonempty S] [StandardBorelSpace Y] [Nonempty Y] in
 theorem trajMeasure_zero (P : POMDPModel S Y A) (μ : HistoryPolicy Y A)
     (hμ : MeasurableHistoryPolicy μ) :
     trajMeasure P μ hμ 0 = P.initDist.map (fun p : S × Y ↦ (p.1, History.init p.2)) := by
-  rw [trajMeasure]
+  exact trajMeasure.eq_1 P μ hμ
+
+omit [StandardBorelSpace S] [Nonempty S] [StandardBorelSpace Y] [Nonempty Y] in
+@[simp]
+theorem trajMeasure_succ (P : POMDPModel S Y A) (μ : HistoryPolicy Y A)
+    (hμ : MeasurableHistoryPolicy μ) (t : ℕ) :
+    trajMeasure P μ hμ (t + 1) = trajStepKernel P μ t (hμ t) ∘ₘ trajMeasure P μ hμ t := by
+  exact trajMeasure.eq_2 P μ hμ t
 
 instance instIsProbabilityMeasureTrajMeasure (P : POMDPModel S Y A) (μ : HistoryPolicy Y A)
     (hμ : MeasurableHistoryPolicy μ) (t : ℕ) : IsProbabilityMeasure (trajMeasure P μ hμ t) := by
@@ -1081,7 +1138,7 @@ omit [Nonempty Y] in
 theorem pomdpPolicyValue_horizon (P : POMDPModel S Y A) (μ : HistoryPolicy Y A)
     (h : History Y A P.horizon) :
     pomdpPolicyValue P μ P.horizon h = 0 := by
-  simp [pomdpPolicyValue, pomdpValueAux]
+  rw [pomdpPolicyValue, Nat.sub_self P.horizon, pomdpValueAux]
 
 omit [Nonempty Y] in
 theorem pomdpPolicyValue_eq_zero (P : POMDPModel S Y A) (μ : HistoryPolicy Y A)

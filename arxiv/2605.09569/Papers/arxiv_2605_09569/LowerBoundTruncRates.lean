@@ -24,7 +24,7 @@ import Mathlib.Analysis.SpecialFunctions.Log.Deriv
 Logarithmic comparison lemmas (`lem_logs`) and the Appendix A.3.1 rate simplifications and
 `mainRate`-controlled tail MGF bounds in the truncated-$\chi^2$ and max-linear regimes
 (`lem_simplify_s1d1big_truncchi2`, `lem_simplify_s2d2big_maxlin`, `lem_simplify_s2d2big_truncchi2`)
-of `arXiv:2605.09569v1`.
+of `arXiv:2605.09569v2`.
 
 ## Main declarations
 

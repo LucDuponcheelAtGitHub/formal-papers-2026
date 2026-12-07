@@ -2,7 +2,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Pravesh K. Kothari, Andrew D. Lin, "An
    Approximate Cauchy-Schwarz Inequality and Improved Bounds for Sherali-Adams Refutation of
-   Semirandom CSPs", arXiv:2608.18048, https://arxiv.org/abs/2608.18048. Original paper
+   Semirandom CSPs", arXiv:2608.18048v1, https://arxiv.org/abs/2608.18048. Original paper
    copyright (c) 2026 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -10,7 +10,10 @@ module
    authors is implied. See README.md.
 -/
 
-public import Papers.arxiv_2608_18048.ApproxCauchySchwarz
+import Papers.arxiv_2608_18048.ApproxCauchySchwarz
+public import CslibFrontier.Foundations.BooleanAnalysis.Fourier
+public import CslibFrontier.Foundations.BooleanAnalysis.LowDegree
+public import CslibFrontier.Foundations.Data.BitString.Sign
 public import Mathlib.Analysis.CStarAlgebra.Matrix
 public import Mathlib.Analysis.Normed.Algebra.Spectrum
 public import Mathlib.MeasureTheory.Constructions.Pi
@@ -55,7 +58,7 @@ foundations in `Papers.arxiv_2608_18048.KikuchiMatrices`.
 
 ## Source correspondence
 
-- `main.tex` (`arXiv:2608.18048`):
+- `main.tex` (`arXiv:2608.18048v1`):
   - Section 3 (`\section{Refuting Random $k$-XOR}`, lines 418–452, 461–469):
     Definitions of random $k$-XOR (`IsRandomKXOR`), satisfaction advantage remark
     (`xorPoly_eq_two_mul_satisfiedClauses_sub_card`, `xorPoly_eq_two_mul_gamma_mul_card`,

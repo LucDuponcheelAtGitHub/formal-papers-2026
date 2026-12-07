@@ -24,8 +24,9 @@ This module formalizes Subsection 5.1 of *Algebraic Lattices Arising
 from Congruence Submodules in Subfields of $p$-th Cyclotomic Fields* (`arXiv:2608.17056v1`) and
 the odd-quotient parity step from Subsection 5.3 under standard Lean axioms: mod-$p$ membership
 in $W^\perp$, divisibility of `traceFormVec` modulo $p^2$ and $2 p^2$, resulting lower bounds on
-`traceFormMin`, and the center-density bounds `\label{eq-s-cong1}` on $\sigma(\mathcal{M}_p)$ and
-`\label{eq-2}` (repaired on $\sigma(\tilde{\mathcal{M}}_p)$).
+`traceFormMin`, and the center-density bounds in Equation (11)
+(`first-paper_versao_17_ago.tex:283`) on $\sigma(\mathcal{M}_p)$ and Equation (9)
+(`first-paper_versao_17_ago.tex:272`, repaired on $\sigma(\tilde{\mathcal{M}}_p)$).
 
 ## Main declarations
 
@@ -53,17 +54,22 @@ in $W^\perp$, divisibility of `traceFormVec` modulo $p^2$ and $2 p^2$, resulting
   `Papers.arxiv_2608_17056.centerDensity_submoduleMp_lt_two_mul_sq_bound_at_seven`,
   `Papers.arxiv_2608_17056.counterexample_eq_two_prime_two`.
 
-## Source correspondence & errata
+## Source correspondence
 
-Corresponds to Subsection 5.1 and the odd-$(p-1)/s$ parity step (Subsection 5.3) of
-`first-paper_versao_17_ago.tex` (`arXiv:2608.17056v1`). Equation `\label{eq-2}` writes
-$\delta(\sigma(\mathcal{M}_p))$ instead of $\delta(\sigma(\tilde{\mathcal{M}}_p))$ after assuming
-$\sum_{i=0}^{s-1} a_i \equiv 0 \pmod{2}$, and combines $p^2 \mid
-\mathrm{Tr}$ with $2 \mid \mathrm{Tr}$ into $2 p^2 \mid \mathrm{Tr}$ (which requires $p \ne 2$).
-`centerDensity_submoduleMp_lt_two_mul_sq_bound_at_seven` certifies failure on $\mathcal{M}_7$ for
-$K = \mathbb{Q}(\zeta_7 + \zeta_7^{-1})$ ($s = 3$), `counterexample_eq_two_prime_two` certifies
-failure on $\tilde{\mathcal{M}}_2$ at $p = 2, s = 1$, and `le_centerDensity_submoduleMtilde` proves
-the repaired bound on $\tilde{\mathcal{M}}_p$ for odd primes $p \ne 2$.
+Corresponds to Subsection 5.1 (`first-paper_versao_17_ago.tex:256-285`) and the odd-$(p-1)/s$
+parity step (Subsection 5.3, `first-paper_versao_17_ago.tex:422-423`) of
+`first-paper_versao_17_ago.tex` (`arXiv:2608.17056v1`).
+
+## Formalization Notes
+
+Equation (9) (`first-paper_versao_17_ago.tex:272`) writes $\delta(\sigma(\mathcal{M}_p))$ instead
+of $\delta(\sigma(\tilde{\mathcal{M}}_p))$ after assuming $\sum_{i=0}^{s-1} a_i \equiv 0 \pmod{2}$,
+and combines $p^2 \mid \mathrm{Tr}$ with $2 \mid \mathrm{Tr}$ into $2 p^2 \mid \mathrm{Tr}$
+(which requires $p \ne 2$). `centerDensity_submoduleMp_lt_two_mul_sq_bound_at_seven` certifies
+failure on $\mathcal{M}_7$ for $K = \mathbb{Q}(\zeta_7 + \zeta_7^{-1})$ ($s = 3$),
+`counterexample_eq_two_prime_two` certifies failure on $\tilde{\mathcal{M}}_2$ at $p = 2, s = 1$,
+and `le_centerDensity_submoduleMtilde` proves the repaired bound on $\tilde{\mathcal{M}}_p$ for odd
+primes $p \ne 2$.
 -/
 
 public section

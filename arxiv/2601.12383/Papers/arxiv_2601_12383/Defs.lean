@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Ahmad Mousavi, Morteza Kimiaei, Saman
    Babaie-Kafaki, Vyacheslav Kungurtsev, "An efficient penalty decomposition algorithm for
-   minimization over sparse symmetric sets", arXiv:2601.12383, https://arxiv.org/abs/2601.12383.
+   minimization over sparse symmetric sets", arXiv:2601.12383v1, https://arxiv.org/abs/2601.12383v1.
    Original paper copyright (c) 2026 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -22,11 +22,11 @@ public import Mathlib.Analysis.InnerProductSpace.PiL2
 public import Mathlib.Topology.Order.LocalExtr
 
 /-!
-# Definitions, Stationarity Concepts, Assumptions, and PD-QN Algorithm (arXiv:2601.12383)
+# Definitions, Stationarity Concepts, Assumptions, and PD-QN Algorithm (arXiv:2601.12383v1)
 
 Core definitions, symmetric constraint structures, variational optimality conditions, penalty
 decomposition quadratic subproblem model, regularity assumptions, and the `PD-QN` algorithm trace
-predicates for `arXiv:2601.12383`.
+predicates for `arXiv:2601.12383v1`.
 
 ## Main declarations
 
@@ -45,12 +45,12 @@ predicates for `arXiv:2601.12383`.
 ## Source correspondence
 
 Formalizes Section 2 (`PDQN.tex` lines 413-784), Section 3 (`PDQN.tex` lines 793-1036), and
-Section 4.1 (`PDQN.tex` lines 1109-1233) of `arXiv:2601.12383`. Statement discrepancies and
+Section 4.1 (`PDQN.tex` lines 1109-1233) of `arXiv:2601.12383v1`. Statement discrepancies and
 counterexamples are formalized in `CounterexamplesLocalAndUnbounded.lean` and
 `CounterexamplesOuterConvergence.lean`.
 -/
 
-@[expose] public section
+public section
 
 open Filter Set
 open scoped Topology InnerProductSpace
@@ -70,7 +70,7 @@ noncomputable def supportSet (x : EuclideanSpace ℝ (Fin n)) : Finset (Fin n) :
 /-- Definitional unfolding of `supportSet`. -/
 theorem supportSet_def (x : EuclideanSpace ℝ (Fin n)) :
     supportSet x =
-      @Finset.filter (Fin n) (fun i ↦ x i ≠ 0) (fun _ ↦ Classical.propDecidable _) Finset.univ :=
+      @Finset.filter (Fin n) (fun i ↦ x i ≠ 0) (fun _ ↦ Classical.propDecidable _) Finset.univ := by
   rfl
 
 /-- Membership characterization for `supportSet`. -/
@@ -96,7 +96,7 @@ noncomputable def offSupportSet (x : EuclideanSpace ℝ (Fin n)) : Finset (Fin n
 /-- Definitional unfolding of `offSupportSet`. -/
 theorem offSupportSet_def (x : EuclideanSpace ℝ (Fin n)) :
     offSupportSet x =
-      @Finset.filter (Fin n) (fun i ↦ x i = 0) (fun _ ↦ Classical.propDecidable _) Finset.univ :=
+      @Finset.filter (Fin n) (fun i ↦ x i = 0) (fun _ ↦ Classical.propDecidable _) Finset.univ := by
   rfl
 
 /-- Membership characterization for `offSupportSet`. -/
@@ -118,7 +118,7 @@ def cardinalitySet (n s : ℕ) : Set (EuclideanSpace ℝ (Fin n)) :=
 
 /-- Definitional unfolding of `cardinalitySet`. -/
 theorem cardinalitySet_def (n s : ℕ) :
-    cardinalitySet n s = {x : EuclideanSpace ℝ (Fin n) | EuclideanSpace.l0Norm x ≤ s} :=
+    cardinalitySet n s = {x : EuclideanSpace ℝ (Fin n) | EuclideanSpace.l0Norm x ≤ s} := by
   rfl
 
 /-- Membership characterization for `cardinalitySet`. -/
@@ -141,7 +141,7 @@ def supportSubspace (L : Finset (Fin n)) : Submodule ℝ (EuclideanSpace ℝ (Fi
 
 /-- Definitional unfolding of `supportSubspace`. -/
 theorem supportSubspace_def (L : Finset (Fin n)) :
-    (supportSubspace L : Set (EuclideanSpace ℝ (Fin n))) = {v | ∀ i, i ∉ L → v i = 0} :=
+    (supportSubspace L : Set (EuclideanSpace ℝ (Fin n))) = {v | ∀ i, i ∉ L → v i = 0} := by
   rfl
 
 /-- Membership characterization for `supportSubspace`. -/
@@ -210,7 +210,7 @@ noncomputable def coordEmbed (L : Finset (Fin n)) :
 @[simp]
 theorem coordEmbed_apply (L : Finset (Fin n)) (w : EuclideanSpace ℝ {i : Fin n // i ∈ L})
     (i : Fin n) :
-    coordEmbed L w i = dite (i ∈ L) (fun h ↦ w ⟨i, h⟩) (fun _ ↦ 0) :=
+    coordEmbed L w i = dite (i ∈ L) (fun h ↦ w ⟨i, h⟩) (fun _ ↦ 0) := by
   rfl
 
 /-- Coordinate restriction `U_L^T : ℝ^n → ℝ^{|L|}`. -/
@@ -225,7 +225,7 @@ noncomputable def coordRestrict (L : Finset (Fin n)) :
 @[simp]
 theorem coordRestrict_apply (L : Finset (Fin n)) (x : EuclideanSpace ℝ (Fin n))
     (j : {i : Fin n // i ∈ L}) :
-    coordRestrict L x j = x j.1 :=
+    coordRestrict L x j = x j.1 := by
   rfl
 
 /-- Left-inverse identity `coordRestrict L (coordEmbed L w) = w`. -/
@@ -280,7 +280,7 @@ noncomputable def restrictSet (C : Set (EuclideanSpace ℝ (Fin n))) (L : Finset
 
 /-- Definitional unfolding of `restrictSet`. -/
 theorem restrictSet_def (C : Set (EuclideanSpace ℝ (Fin n))) (L : Finset (Fin n)) :
-    restrictSet C L = {w | coordEmbed L w ∈ C} :=
+    restrictSet C L = {w | coordEmbed L w ∈ C} := by
   rfl
 
 /-- Membership characterization for `restrictSet`. -/
@@ -299,14 +299,14 @@ noncomputable def restrictGrad (g : EuclideanSpace ℝ (Fin n) → EuclideanSpac
 /-- Definitional unfolding of `restrictGrad`. -/
 theorem restrictGrad_def (g : EuclideanSpace ℝ (Fin n) → EuclideanSpace ℝ (Fin n))
     (L : Finset (Fin n)) (x : EuclideanSpace ℝ (Fin n)) :
-    restrictGrad g L x = coordRestrict L (g x) :=
+    restrictGrad g L x = coordRestrict L (g x) := by
   rfl
 
 /-- Coordinate evaluation of `restrictGrad`. -/
 @[simp]
 theorem restrictGrad_apply (g : EuclideanSpace ℝ (Fin n) → EuclideanSpace ℝ (Fin n))
     (L : Finset (Fin n)) (x : EuclideanSpace ℝ (Fin n)) (j : {i : Fin n // i ∈ L}) :
-    restrictGrad g L x j = g x j.1 :=
+    restrictGrad g L x j = g x j.1 := by
   rfl
 
 end SparsitySupport
@@ -318,7 +318,7 @@ section SymmetricSets
 variable {n : ℕ}
 
 /-- Permuted vector `(x^π)_i = x_{π(i)}`. -/
-def permuteVec (π : Equiv.Perm (Fin n)) (x : EuclideanSpace ℝ (Fin n)) :
+@[expose] def permuteVec (π : Equiv.Perm (Fin n)) (x : EuclideanSpace ℝ (Fin n)) :
     EuclideanSpace ℝ (Fin n) :=
   WithLp.toLp 2 (fun i ↦ x (π i))
 
@@ -335,7 +335,7 @@ def signFlipVec (σ : Fin n → ℝ) (x : EuclideanSpace ℝ (Fin n)) : Euclidea
 /-- Coordinate evaluation of `signFlipVec`. -/
 @[simp]
 theorem signFlipVec_apply (σ : Fin n → ℝ) (x : EuclideanSpace ℝ (Fin n)) (i : Fin n) :
-    signFlipVec σ x i = x i * σ i :=
+    signFlipVec σ x i = x i * σ i := by
   rfl
 
 /-- Componentwise absolute value vector `|x|_i = |x_i|`. -/
@@ -345,7 +345,7 @@ def absVec (x : EuclideanSpace ℝ (Fin n)) : EuclideanSpace ℝ (Fin n) :=
 /-- Coordinate evaluation of `absVec`. -/
 @[simp]
 theorem absVec_apply (x : EuclideanSpace ℝ (Fin n)) (i : Fin n) :
-    absVec x i = |x i| :=
+    absVec x i = |x i| := by
   rfl
 
 /-- A sorting permutation `π ∈ \tilde{S}(x)` rearranges `x` in nonincreasing order. -/
@@ -370,11 +370,11 @@ theorem permSegment_def (π : Equiv.Perm (Fin n)) (j1 j2 : ℕ) :
       if 0 < j1 ∧ j1 ≤ j2 ∧ j2 ≤ n then
         Finset.image π (Finset.univ.filter fun k : Fin n ↦ j1 ≤ k.1 + 1 ∧ k.1 + 1 ≤ j2)
       else
-        ∅ :=
+        ∅ := by
   rfl
 
 /-- A set `C ⊆ ℝ^n` is type-1 symmetric: closed, convex, and permutation-invariant. -/
-def IsType1Symmetric (C : Set (EuclideanSpace ℝ (Fin n))) : Prop :=
+@[expose] def IsType1Symmetric (C : Set (EuclideanSpace ℝ (Fin n))) : Prop :=
   IsClosed C ∧ Convex ℝ C ∧
     ∀ (x : EuclideanSpace ℝ (Fin n)) (π : Equiv.Perm (Fin n)), x ∈ C → permuteVec π x ∈ C
 
@@ -395,7 +395,7 @@ theorem isNonnegSet_def (C : Set (EuclideanSpace ℝ (Fin n))) :
   Iff.rfl
 
 /-- A set `C ⊆ ℝ^n` is type-2 symmetric: type-1 symmetric and invariant under sign flips. -/
-def IsType2Symmetric (C : Set (EuclideanSpace ℝ (Fin n))) : Prop :=
+@[expose] def IsType2Symmetric (C : Set (EuclideanSpace ℝ (Fin n))) : Prop :=
   IsType1Symmetric C ∧
     ∀ (x : EuclideanSpace ℝ (Fin n)) (σ : Fin n → ℝ),
       (∀ i, σ i = 1 ∨ σ i = -1) → x ∈ C → signFlipVec σ x ∈ C
@@ -417,7 +417,7 @@ noncomputable def symTransform (C : Set (EuclideanSpace ℝ (Fin n)))
 theorem symTransform_def (C : Set (EuclideanSpace ℝ (Fin n))) (x : EuclideanSpace ℝ (Fin n)) :
     symTransform C x =
       @ite (EuclideanSpace ℝ (Fin n)) (IsNonnegSet C) (Classical.propDecidable _)
-        x (absVec x) :=
+        x (absVec x) := by
   rfl
 
 end SymmetricSets
@@ -601,7 +601,7 @@ theorem pdqnModel_def (g : EuclideanSpace ℝ (Fin n) → EuclideanSpace ℝ (Fi
     (H : EuclideanSpace ℝ (Fin n) →L[ℝ] EuclideanSpace ℝ (Fin n))
     (ρ : ℝ) (z x y : EuclideanSpace ℝ (Fin n)) :
     pdqnModel g H ρ z x y =
-      ⟪x - z, g z⟫_ℝ + (1 / 2 : ℝ) * ⟪x - z, H (x - z)⟫_ℝ + (1 / 2 : ℝ) * ρ * ‖x - y‖ ^ 2 :=
+      ⟪x - z, g z⟫_ℝ + (1 / 2 : ℝ) * ⟪x - z, H (x - z)⟫_ℝ + (1 / 2 : ℝ) * ρ * ‖x - y‖ ^ 2 := by
   rfl
 
 /-- Partial gradient `∇_x Φ_{(ρ, z)}(x, y) = g(z) + H(x - z) + ρ (x - y)`. -/
@@ -614,7 +614,7 @@ def gradXpdqnModel (g : EuclideanSpace ℝ (Fin n) → EuclideanSpace ℝ (Fin n
 theorem gradXpdqnModel_def (g : EuclideanSpace ℝ (Fin n) → EuclideanSpace ℝ (Fin n))
     (H : EuclideanSpace ℝ (Fin n) →L[ℝ] EuclideanSpace ℝ (Fin n))
     (ρ : ℝ) (z x y : EuclideanSpace ℝ (Fin n)) :
-    gradXpdqnModel g H ρ z x y = g z + H (x - z) + ρ • (x - y) :=
+    gradXpdqnModel g H ρ z x y = g z + H (x - z) + ρ • (x - y) := by
   rfl
 
 /-- Partial gradient `∇_y Φ_{(ρ, z)}(x, y) = ρ (y - x)`. -/
@@ -623,7 +623,7 @@ def gradYpdqnModel (ρ : ℝ) (x y : EuclideanSpace ℝ (Fin n)) : EuclideanSpac
 
 /-- Definitional unfolding of `gradYpdqnModel`. -/
 theorem gradYpdqnModel_def (ρ : ℝ) (x y : EuclideanSpace ℝ (Fin n)) :
-    gradYpdqnModel ρ x y = ρ • (y - x) :=
+    gradYpdqnModel ρ x y = ρ • (y - x) := by
   rfl
 
 /-- Full `(x, y)`-gradient norm `‖(∇_x Φ, ∇_y Φ)‖` in `WithLp 2 (E × E)`. -/
@@ -637,12 +637,12 @@ theorem gradNormpdqnModel_def (g : EuclideanSpace ℝ (Fin n) → EuclideanSpace
     (H : EuclideanSpace ℝ (Fin n) →L[ℝ] EuclideanSpace ℝ (Fin n))
     (ρ : ℝ) (z x y : EuclideanSpace ℝ (Fin n)) :
     gradNormpdqnModel g H ρ z x y =
-      ‖WithLp.toLp 2 (gradXpdqnModel g H ρ z x y, gradYpdqnModel ρ x y)‖ :=
+      ‖WithLp.toLp 2 (gradXpdqnModel g H ρ z x y, gradYpdqnModel ρ x y)‖ := by
   rfl
 
 /-- Assumption 1 (`assumption_hessian`, `PDQN.tex` lines 1114-1117): uniform positive
 definiteness and spectral bounds `lamMin * I ⪯ H^{(j)} ⪯ lamMax * I`. -/
-def AssumptionHessian
+@[expose] def AssumptionHessian
     (H : ℕ → (EuclideanSpace ℝ (Fin n) →L[ℝ] EuclideanSpace ℝ (Fin n)))
     (lamMin lamMax : ℝ) : Prop :=
   0 < lamMin ∧ lamMin ≤ lamMax ∧
@@ -667,7 +667,7 @@ noncomputable def barTheta (lamMin lamMax γ ρmin : ℝ) : ℝ :=
 
 /-- Definitional unfolding of `barTheta`. -/
 theorem barTheta_def (lamMin lamMax γ ρmin : ℝ) :
-    barTheta lamMin lamMax γ ρmin = (lamMax + γ) / (lamMin + ρmin) :=
+    barTheta lamMin lamMax γ ρmin = (lamMax + γ) / (lamMin + ρmin) := by
   rfl
 
 /-- Additive recurrence constant `\bar{κ}` from equation `(eq:bar-theta-kappa-general)`. -/
@@ -677,7 +677,7 @@ noncomputable def barKappa (lamMin γ ρmin ζ : ℝ) : ℝ :=
 /-- Definitional unfolding of `barKappa`. -/
 theorem barKappa_def (lamMin γ ρmin ζ : ℝ) :
     barKappa lamMin γ ρmin ζ =
-      max 1 (max ((ρmin + γ) / (lamMin + ρmin)) ((ρmin + γ / ζ) / (lamMin + ρmin))) :=
+      max 1 (max ((ρmin + γ) / (lamMin + ρmin)) ((ρmin + γ / ζ) / (lamMin + ρmin))) := by
   rfl
 
 /-- Effective contraction factor `\tilde{θ} = \bar{θ} + \bar{κ} / c`. -/
@@ -687,7 +687,7 @@ noncomputable def tildeTheta (lamMin lamMax γ ρmin ζ c : ℝ) : ℝ :=
 /-- Definitional unfolding of `tildeTheta`. -/
 theorem tildeTheta_def (lamMin lamMax γ ρmin ζ c : ℝ) :
     tildeTheta lamMin lamMax γ ρmin ζ c =
-      barTheta lamMin lamMax γ ρmin + barKappa lamMin γ ρmin ζ / c :=
+      barTheta lamMin lamMax γ ρmin + barKappa lamMin γ ρmin ζ / c := by
   rfl
 
 /-- Assumption 2 (`assGrad`, `PDQN.tex` lines 1123-1153): symmetric convex `C`, scaling `ζ`,

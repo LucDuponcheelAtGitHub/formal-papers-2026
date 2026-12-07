@@ -15,17 +15,19 @@ public import Mathlib.Order.CompleteLattice.Basic
 public import Papers.arxiv_2602_15078.Abstractions
 
 /-!
-# Behavioural Equivalences on Labelled Transition Systems (`arXiv:2602.15078`, Section 5.1.1)
+# Behavioural Equivalences on Labelled Transition Systems (`arXiv:2602.15078v2`, Section 5.1.1)
 
 This module formalizes the parametric theory of behavioural preorders and equivalences on labelled
 transition systems (`LTS`) presented in Section 5.1.1 of Christopher Henson and Fabrizio Montesi,
 *"Computer Science as Infrastructure: the Spine of the Lean Computer Science Library (CSLib)"*
-(`arXiv:2602.15078`), under standard Lean axioms:
+(`arXiv:2602.15078v2`), under standard Lean axioms:
 
 1. **Simulation, Similarity, and Simulation Equivalence**:
    - `LTS.IsSimulation`: half-game simulation predicate on state relations, closed under identity,
      composition, union, and multistep word transitions `LTS.MTr`.
-   - `LTS.Similarity`: largest simulation preorder (`IsPreorder State lts.Similarity`).
+   - `LTS.Similarity`: largest simulation preorder (`IsPreorder State lts.Similarity`), together
+     with the formal counterexample `similarity_not_equivalence` witnessing that similarity is not
+     an equivalence relation in general.
    - `LTS.SimulationEquiv`: mutual similarity equivalence (`IsEquiv State lts.SimulationEquiv`),
      coarser than strong bisimilarity (`LTS.Bisimilarity.simulationEquiv`).
 2. **Union and Bounded Join-Semilattice of Bisimulations**:
@@ -54,6 +56,8 @@ transition systems (`LTS`) presented in Section 5.1.1 of Christopher Henson and 
 
 - `Papers.arxiv_2602_15078.LTS.IsSimulation`: simulation relation predicate on an `LTS`.
 - `Papers.arxiv_2602_15078.LTS.Similarity`: similarity preorder on an `LTS`.
+- `Papers.arxiv_2602_15078.similarity_not_equivalence`: counterexample showing `Similarity` is
+  not an equivalence relation.
 - `Papers.arxiv_2602_15078.LTS.SimulationEquiv`: mutual simulation equivalence on an `LTS`.
 - `Papers.arxiv_2602_15078.Bisimulation.union`: union `r ⊔ s` of two strong bisimulations is a
   strong bisimulation.
@@ -72,19 +76,22 @@ transition systems (`LTS`) presented in Section 5.1.1 of Christopher Henson and 
 
 ## Source correspondence
 
-- Section 5.1.1, lines 282–285: `LTS.IsSimulation`, `LTS.Similarity`, `LTS.SimulationEquiv`,
-  `LTS.TraceEquiv`, `LTS.WeakBisimilarity`, equivalence relation instances, and strict inclusion of
-  bisimilarity in trace equivalence (`bisimilarity_strictly_finer_than_traceEquiv`).
-- Section 5.1.1, lines 286–292: `Bisimulation.union` and the bounded join-semilattice structure on
-  `Bisimulation lts`.
-- Section 5.1.1, lines 294–296: soundness of the bisimulation up-to method
+- Section 5.1.1 (`example.tex:195–197`): `LTS.IsSimulation`, `LTS.Similarity` (`IsPreorder`),
+  `similarity_not_equivalence`, `LTS.SimulationEquiv`, `LTS.TraceEquiv`, `LTS.WeakBisimilarity`,
+  equivalence relation instances, and strict inclusion of bisimilarity in trace equivalence
+  (`bisimilarity_strictly_finer_than_traceEquiv`).
+- Section 5.1.1 (`example.tex:199`): `Bisimulation.union` and the bounded join-semilattice
+  structure on `Bisimulation lts`.
+- Section 5.1.1 (`example.tex:207–208`): soundness of the bisimulation up-to method
   (`LTS.IsBisimulationUpTo.bisimilarity`) and the SW-bisimulation method
   (`LTS.IsSWBisimulation.weakBisimilarity`).
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2602_15078
+
+open scoped Papers.arxiv_2602_15078
 
 universe u v
 
@@ -97,7 +104,7 @@ variable {State : Type u} {Label : Type v}
 /-- A binary relation `r` on states is a simulation if whenever `r s₁ s₂` and `s₁` makes a
 labelled transition `s₁ -μ→ s₁'`, state `s₂` can match it with a transition `s₂ -μ→ s₂'` such that
 `r s₁' s₂'`. -/
-def IsSimulation (lts : LTS State Label) (r : State → State → Prop) : Prop :=
+@[expose] def IsSimulation (lts : LTS State Label) (r : State → State → Prop) : Prop :=
   ∀ s₁ s₂, r s₁ s₂ → ∀ μ s₁', lts.Tr s₁ μ s₁' → ∃ s₂', lts.Tr s₂ μ s₂' ∧ r s₁' s₂'
 
 theorem isSimulation_def (lts : LTS State Label) (r : State → State → Prop) :
@@ -105,7 +112,7 @@ theorem isSimulation_def (lts : LTS State Label) (r : State → State → Prop) 
       ∀ s₁ s₂, r s₁ s₂ → ∀ μ s₁', lts.Tr s₁ μ s₁' → ∃ s₂', lts.Tr s₂ μ s₂' ∧ r s₁' s₂' :=
   rfl
 
-@[simp, grind =]
+@[grind =]
 theorem isSimulation_iff (lts : LTS State Label) (r : State → State → Prop) :
     lts.IsSimulation r ↔
       ∀ s₁ s₂, r s₁ s₂ → ∀ μ s₁', lts.Tr s₁ μ s₁' → ∃ s₂', lts.Tr s₂ μ s₂' ∧ r s₁' s₂' :=
@@ -195,14 +202,14 @@ theorem IsBisimulation.mtr_right {lts : LTS State Label} {r : State → State �
 
 /-- Similarity preorder on an `LTS`: state `s₂` simulates `s₁` if they are related by some
 simulation relation. -/
-def Similarity (lts : LTS State Label) (s₁ s₂ : State) : Prop :=
+@[expose] def Similarity (lts : LTS State Label) (s₁ s₂ : State) : Prop :=
   ∃ r, lts.IsSimulation r ∧ r s₁ s₂
 
 theorem similarity_def (lts : LTS State Label) (s₁ s₂ : State) :
     lts.Similarity s₁ s₂ = ∃ r, lts.IsSimulation r ∧ r s₁ s₂ :=
   rfl
 
-@[simp, grind =]
+@[grind =]
 theorem similarity_iff (lts : LTS State Label) (s₁ s₂ : State) :
     lts.Similarity s₁ s₂ ↔ ∃ r, lts.IsSimulation r ∧ r s₁ s₂ :=
   Iff.rfl
@@ -219,7 +226,7 @@ theorem Similarity.trans {lts : LTS State Label} {s₁ s₂ s₃ : State}
   rcases h₂ with ⟨r₂, hs₂, hr₂⟩
   exact ⟨fun a c ↦ ∃ b, r₁ a b ∧ r₂ b c, hs₁.comp hs₂, s₂, hr₁, hr₂⟩
 
-instance instIsPreorderSimilarity (lts : LTS State Label) :
+scoped instance instIsPreorderSimilarity (lts : LTS State Label) :
     IsPreorder State lts.Similarity where
   refl := Similarity.refl lts
   trans _ _ _ := Similarity.trans
@@ -249,7 +256,7 @@ theorem Bisimilarity.similarity {lts : LTS State Label} {s₁ s₂ : State}
 
 /-- Simulation equivalence (mutual similarity) on an `LTS`: two states are simulation-equivalent
 if each simulates the other. -/
-def SimulationEquiv (lts : LTS State Label) (s₁ s₂ : State) : Prop :=
+@[expose] def SimulationEquiv (lts : LTS State Label) (s₁ s₂ : State) : Prop :=
   lts.Similarity s₁ s₂ ∧ lts.Similarity s₂ s₁
 
 theorem simulationEquiv_def (lts : LTS State Label) (s₁ s₂ : State) :
@@ -281,7 +288,7 @@ theorem equivalence_simulationEquiv (lts : LTS State Label) :
     Equivalence lts.SimulationEquiv :=
   ⟨SimulationEquiv.refl lts, SimulationEquiv.symm, SimulationEquiv.trans⟩
 
-instance instIsEquivSimulationEquiv (lts : LTS State Label) :
+scoped instance instIsEquivSimulationEquiv (lts : LTS State Label) :
     IsEquiv State lts.SimulationEquiv where
   refl := SimulationEquiv.refl lts
   trans _ _ _ := SimulationEquiv.trans
@@ -380,17 +387,28 @@ end LTS
 /-! ## Bundled Join-Semilattice of Bisimulations -/
 
 /-- A bundled strong bisimulation on a labelled transition system `lts`, consisting of a binary
-state relation `rel` and a proof `isBisimulation` that `rel` is a strong bisimulation. -/
-@[ext]
-structure Bisimulation {State : Type u} {Label : Type v} (lts : LTS State Label) where
-  /-- The underlying binary relation on states. -/
-  rel : State → State → Prop
-  /-- Proof that `rel` is a strong bisimulation on `lts`. -/
-  isBisimulation : lts.IsBisimulation rel
+state relation `rel` together with a proof `isBisimulation` that `rel` is a strong bisimulation. -/
+@[expose] def Bisimulation {State : Type u} {Label : Type v} (lts : LTS State Label) :
+    Type u :=
+  { r : State → State → Prop // lts.IsBisimulation r }
 
 namespace Bisimulation
 
 variable {State : Type u} {Label : Type v} {lts : LTS State Label}
+
+/-- The underlying binary relation on states. -/
+@[expose] def rel (b : Bisimulation lts) : State → State → Prop :=
+  b.1
+
+/-- Proof that `b.rel` is a strong bisimulation on `lts`. -/
+theorem isBisimulation (b : Bisimulation lts) : lts.IsBisimulation b.rel :=
+  b.2
+
+/-- Extensionality for `Bisimulation lts`: two bisimulations with the same underlying relation
+are equal. -/
+@[ext]
+theorem ext {b₁ b₂ : Bisimulation lts} (h : b₁.rel = b₂.rel) : b₁ = b₂ :=
+  Subtype.ext h
 
 /-- The union `r ⊔ s` of two strong bisimulations on `lts` is a strong bisimulation. -/
 theorem union {r s : State → State → Prop}
@@ -398,10 +416,12 @@ theorem union {r s : State → State → Prop}
     lts.IsBisimulation (r ⊔ s) :=
   hrb.sup hsb
 
-instance instLE (lts : LTS State Label) : LE (Bisimulation lts) where
+/-- Inclusion order on bundled strong bisimulations. -/
+scoped instance instLE (lts : LTS State Label) : LE (Bisimulation lts) where
   le b₁ b₂ := b₁.rel ≤ b₂.rel
 
-instance instLT (lts : LTS State Label) : LT (Bisimulation lts) where
+/-- Strict inclusion order on bundled strong bisimulations. -/
+scoped instance instLT (lts : LTS State Label) : LT (Bisimulation lts) where
   lt b₁ b₂ := b₁.rel < b₂.rel
 
 @[simp, grind =]
@@ -414,7 +434,8 @@ theorem lt_iff (b₁ b₂ : Bisimulation lts) :
     b₁ < b₂ ↔ b₁.rel < b₂.rel :=
   Iff.rfl
 
-instance instPartialOrder (lts : LTS State Label) : PartialOrder (Bisimulation lts) where
+/-- `PartialOrder` structure on bundled strong bisimulations by relation inclusion. -/
+scoped instance instPartialOrder (lts : LTS State Label) : PartialOrder (Bisimulation lts) where
   le := (· ≤ ·)
   lt := (· < ·)
   le_refl _ _ _ h := h
@@ -422,10 +443,13 @@ instance instPartialOrder (lts : LTS State Label) : PartialOrder (Bisimulation l
   lt_iff_le_not_ge _ _ := Iff.rfl
   le_antisymm _ _ h₁₂ h₂₁ := Bisimulation.ext (le_antisymm h₁₂ h₂₁)
 
-instance instMax (lts : LTS State Label) : Max (Bisimulation lts) where
+/-- Binary join (`max`) on bundled strong bisimulations given by relational union. -/
+scoped instance instMax (lts : LTS State Label) : Max (Bisimulation lts) where
   max b₁ b₂ := ⟨b₁.rel ⊔ b₂.rel, union b₁.isBisimulation b₂.isBisimulation⟩
 
-instance instSemilatticeSup (lts : LTS State Label) : SemilatticeSup (Bisimulation lts) where
+/-- Join-semilattice structure on bundled strong bisimulations under relational union. -/
+scoped instance instSemilatticeSup (lts : LTS State Label) :
+    SemilatticeSup (Bisimulation lts) where
   sup b₁ b₂ := ⟨b₁.rel ⊔ b₂.rel, union b₁.isBisimulation b₂.isBisimulation⟩
   le_sup_left _ _ _ _ := Or.inl
   le_sup_right _ _ _ _ := Or.inr
@@ -436,10 +460,12 @@ theorem sup_rel (b₁ b₂ : Bisimulation lts) :
     (b₁ ⊔ b₂).rel = b₁.rel ⊔ b₂.rel :=
   rfl
 
-instance instBot (lts : LTS State Label) : Bot (Bisimulation lts) where
+/-- Bottom element of `Bisimulation lts` given by the empty relation `⊥`. -/
+scoped instance instBot (lts : LTS State Label) : Bot (Bisimulation lts) where
   bot := ⟨⊥, lts.isBisimulation_bot⟩
 
-instance instOrderBot (lts : LTS State Label) : OrderBot (Bisimulation lts) where
+/-- `OrderBot` structure on `Bisimulation lts` with the empty relation as `⊥`. -/
+scoped instance instOrderBot (lts : LTS State Label) : OrderBot (Bisimulation lts) where
   bot := ⊥
   bot_le _ _ _ := False.elim
 
@@ -448,10 +474,12 @@ theorem bot_rel (lts : LTS State Label) :
     (⊥ : Bisimulation lts).rel = ⊥ :=
   rfl
 
-instance instTop (lts : LTS State Label) : Top (Bisimulation lts) where
+/-- Top element of `Bisimulation lts` given by strong bisimilarity `lts.Bisimilarity`. -/
+scoped instance instTop (lts : LTS State Label) : Top (Bisimulation lts) where
   top := ⟨lts.Bisimilarity, lts.isBisimulation_bisimilarity⟩
 
-instance instOrderTop (lts : LTS State Label) : OrderTop (Bisimulation lts) where
+/-- `OrderTop` structure on `Bisimulation lts` with `lts.Bisimilarity` as `⊤`. -/
+scoped instance instOrderTop (lts : LTS State Label) : OrderTop (Bisimulation lts) where
   top := ⊤
   le_top b := b.isBisimulation.le_bisimilarity
 
@@ -460,7 +488,8 @@ theorem top_rel (lts : LTS State Label) :
     (⊤ : Bisimulation lts).rel = lts.Bisimilarity :=
   rfl
 
-instance instBoundedOrder (lts : LTS State Label) : BoundedOrder (Bisimulation lts) where
+/-- `BoundedOrder` structure on `Bisimulation lts` combining `⊥` and `⊤`. -/
+scoped instance instBoundedOrder (lts : LTS State Label) : BoundedOrder (Bisimulation lts) where
   __ := instOrderBot lts
   __ := instOrderTop lts
 
@@ -473,14 +502,14 @@ variable {State : Type u} {Label : Type v}
 /-! ## Execution Traces and Trace Equivalence -/
 
 /-- The set of finite label traces executable from state `s` in `lts`. -/
-def traces (lts : LTS State Label) (s : State) : Set (List Label) :=
+@[expose] def traces (lts : LTS State Label) (s : State) : Set (List Label) :=
   {w | ∃ s', lts.MTr s w s'}
 
 theorem traces_def (lts : LTS State Label) (s : State) :
     lts.traces s = {w | ∃ s', lts.MTr s w s'} :=
   rfl
 
-@[simp, grind =]
+@[grind =]
 theorem mem_traces_iff (lts : LTS State Label) (s : State) (w : List Label) :
     w ∈ lts.traces s ↔ ∃ s', lts.MTr s w s' :=
   Iff.rfl
@@ -492,7 +521,7 @@ theorem nil_mem_traces (lts : LTS State Label) (s : State) :
 
 /-- Trace equivalence on an `LTS`: two states are trace-equivalent if they admit the same set of
 finite execution traces. -/
-def TraceEquiv (lts : LTS State Label) (s₁ s₂ : State) : Prop :=
+@[expose] def TraceEquiv (lts : LTS State Label) (s₁ s₂ : State) : Prop :=
   lts.traces s₁ = lts.traces s₂
 
 theorem traceEquiv_def (lts : LTS State Label) (s₁ s₂ : State) :
@@ -524,7 +553,7 @@ theorem equivalence_traceEquiv (lts : LTS State Label) :
     Equivalence lts.TraceEquiv :=
   ⟨TraceEquiv.refl lts, TraceEquiv.symm, TraceEquiv.trans⟩
 
-instance instIsEquivTraceEquiv (lts : LTS State Label) :
+scoped instance instIsEquivTraceEquiv (lts : LTS State Label) :
     IsEquiv State lts.TraceEquiv where
   refl := TraceEquiv.refl lts
   trans _ _ _ := TraceEquiv.trans
@@ -598,8 +627,8 @@ inductive BranchTr : BranchState → BranchLabel → BranchState → Prop
 
 /-- Milner's canonical branching LTS witnessing that bisimilarity is strictly finer than trace
 equivalence. -/
-def branchingLTS : LTS BranchState BranchLabel where
-  Tr := BranchTr
+@[expose] def branchingLTS : LTS BranchState BranchLabel where
+  trSet := {p | BranchTr p.1 p.2.1 p.2.2}
 
 /-- Characterization of traces from `.dead` in `branchingLTS`. -/
 theorem branchingLTS_mtr_dead_iff (w : List BranchLabel) (s' : BranchState) :
@@ -674,6 +703,41 @@ theorem branchingLTS_not_similarity :
     rcases hsim.step hr₁ BranchTr.p₁_b with ⟨s₃, htr₃, _⟩
     cases htr₃
 
+/-- In `branchingLTS`, state `.p₀` does simulate `.q₀`, witnessing asymmetry of `Similarity`. -/
+theorem branchingLTS_similarity_rev :
+    branchingLTS.Similarity .q₀ .p₀ := by
+  refine ⟨fun s₁ s₂ ↦
+      (s₁ = .q₀ ∧ s₂ = .p₀) ∨ (s₁ = .q₁ ∧ s₂ = .p₁) ∨
+      (s₁ = .q₂ ∧ s₂ = .p₁) ∨ (s₁ = .dead ∧ s₂ = .dead),
+    ?_, Or.inl ⟨rfl, rfl⟩⟩
+  rintro s₁ s₂ (⟨rfl, rfl⟩ | ⟨rfl, rfl⟩ | ⟨rfl, rfl⟩ | ⟨rfl, rfl⟩) μ s₁' htr
+  · cases htr with
+    | q₀_a₁ => exact ⟨.p₁, BranchTr.p₀_a, Or.inr (Or.inl ⟨rfl, rfl⟩)⟩
+    | q₀_a₂ => exact ⟨.p₁, BranchTr.p₀_a, Or.inr (Or.inr (Or.inl ⟨rfl, rfl⟩))⟩
+  · cases htr with
+    | q₁_b => exact ⟨.dead, BranchTr.p₁_b, Or.inr (Or.inr (Or.inr ⟨rfl, rfl⟩))⟩
+  · cases htr with
+    | q₂_c => exact ⟨.dead, BranchTr.p₁_c, Or.inr (Or.inr (Or.inr ⟨rfl, rfl⟩))⟩
+  · cases htr
+
+/-- Similarity on `branchingLTS` is not symmetric: `.p₀` simulates `.q₀`, whereas `.q₀` does not
+simulate `.p₀`. -/
+theorem branchingLTS_similarity_not_symm :
+    ¬ ∀ s₁ s₂, branchingLTS.Similarity s₁ s₂ → branchingLTS.Similarity s₂ s₁ :=
+  fun h ↦ branchingLTS_not_similarity (h .q₀ .p₀ branchingLTS_similarity_rev)
+
+/-- Counterexample to the informal prose claim in Section 5.1.1: `LTS.Similarity` is a preorder
+(`IsPreorder`), not an `Equivalence` relation, as witnessed by `branchingLTS`. -/
+theorem similarity_not_equivalence :
+    ¬ Equivalence branchingLTS.Similarity :=
+  fun heqv ↦ branchingLTS_not_similarity (heqv.symm branchingLTS_similarity_rev)
+
+/-- Existential form of `similarity_not_equivalence`: there exists an `LTS` whose `Similarity`
+relation fails to be an equivalence relation. -/
+theorem exists_lts_similarity_not_equivalence :
+    ∃ (State Label : Type) (lts : LTS State Label), ¬ Equivalence lts.Similarity :=
+  ⟨BranchState, BranchLabel, branchingLTS, similarity_not_equivalence⟩
+
 /-- States `.p₀` and `.q₀` in `branchingLTS` are not simulation-equivalent. -/
 theorem branchingLTS_not_simulationEquiv :
     ¬ branchingLTS.SimulationEquiv .p₀ .q₀ :=
@@ -708,7 +772,7 @@ variable {State : Type u} {Label : Type v}
 /-! ## Silent Steps, Weak Transitions, and Weak Bisimilarity -/
 
 /-- Reflexive-transitive closure of silent `τ`-transitions `s -τ→* s'` in `lts`. -/
-def TauStar (lts : LTS State Label) (τ : Label) : State → State → Prop :=
+@[expose] def TauStar (lts : LTS State Label) (τ : Label) : State → State → Prop :=
   Relation.ReflTransGen (fun s s' ↦ lts.Tr s τ s')
 
 theorem tauStar_def (lts : LTS State Label) (τ : Label) :
@@ -744,7 +808,8 @@ theorem TauStar.trans {lts : LTS State Label} {τ : Label} {s₁ s₂ s₃ : Sta
 /-- Weak transition relation `s =μ⇒ s'` with respect to silent action `τ`:
 for an observable action `μ ≠ τ`, `s` performs zero or more `τ`-steps, one `μ`-step, and zero or
 more `τ`-steps; for `μ = τ`, `s` performs zero or more `τ`-steps (allowing zero steps). -/
-def WeakTr (lts : LTS State Label) (τ : Label) (s : State) (μ : Label) (s' : State) : Prop :=
+@[expose] def WeakTr (lts : LTS State Label) (τ : Label) (s : State) (μ : Label) (s' : State) :
+    Prop :=
   ∃ s₁ s₂, lts.TauStar τ s s₁ ∧ (lts.Tr s₁ μ s₂ ∨ (μ = τ ∧ s₁ = s₂)) ∧ lts.TauStar τ s₂ s'
 
 theorem weakTr_def (lts : LTS State Label) (τ : Label) (s : State) (μ : Label) (s' : State) :
@@ -752,7 +817,7 @@ theorem weakTr_def (lts : LTS State Label) (τ : Label) (s : State) (μ : Label)
       ∃ s₁ s₂, lts.TauStar τ s s₁ ∧ (lts.Tr s₁ μ s₂ ∨ (μ = τ ∧ s₁ = s₂)) ∧ lts.TauStar τ s₂ s' :=
   rfl
 
-@[simp, grind =]
+@[grind =]
 theorem weakTr_iff (lts : LTS State Label) (τ : Label) (s : State) (μ : Label) (s' : State) :
     lts.WeakTr τ s μ s' ↔
       ∃ s₁ s₂, lts.TauStar τ s s₁ ∧ (lts.Tr s₁ μ s₂ ∨ (μ = τ ∧ s₁ = s₂)) ∧ lts.TauStar τ s₂ s' :=
@@ -820,8 +885,8 @@ theorem weakTr_of_ne {lts : LTS State Label} {τ μ : Label} (hμ : μ ≠ τ) (
   · exact Or.inl
 
 /-- The derived `LTS` whose transitions are the weak transitions `lts.WeakTr τ`. -/
-def weakLTS (lts : LTS State Label) (τ : Label) : LTS State Label where
-  Tr := lts.WeakTr τ
+@[expose] def weakLTS (lts : LTS State Label) (τ : Label) : LTS State Label where
+  trSet := {p | lts.WeakTr τ p.1 p.2.1 p.2.2}
 
 @[simp, grind =]
 theorem weakLTS_tr (lts : LTS State Label) (τ : Label) (s : State) (μ : Label) (s' : State) :
@@ -830,7 +895,8 @@ theorem weakLTS_tr (lts : LTS State Label) (τ : Label) (s : State) (μ : Label)
 
 /-- A binary relation `r` on states is a weak bisimulation (with respect to silent label `τ`) if
 related states can mutually match weak transitions `lts.WeakTr τ`. -/
-def IsWeakBisimulation (lts : LTS State Label) (τ : Label) (r : State → State → Prop) : Prop :=
+@[expose] def IsWeakBisimulation (lts : LTS State Label) (τ : Label) (r : State → State → Prop) :
+    Prop :=
   ∀ s₁ s₂, r s₁ s₂ →
     (∀ μ s₁', lts.WeakTr τ s₁ μ s₁' → ∃ s₂', lts.WeakTr τ s₂ μ s₂' ∧ r s₁' s₂') ∧
     (∀ μ s₂', lts.WeakTr τ s₂ μ s₂' → ∃ s₁', lts.WeakTr τ s₁ μ s₁' ∧ r s₁' s₂')
@@ -842,7 +908,7 @@ theorem isWeakBisimulation_def (lts : LTS State Label) (τ : Label) (r : State �
         (∀ μ s₂', lts.WeakTr τ s₂ μ s₂' → ∃ s₁', lts.WeakTr τ s₁ μ s₁' ∧ r s₁' s₂') :=
   rfl
 
-@[simp, grind =]
+@[grind =]
 theorem isWeakBisimulation_iff (lts : LTS State Label) (τ : Label) (r : State → State → Prop) :
     lts.IsWeakBisimulation τ r ↔
       ∀ s₁ s₂, r s₁ s₂ →
@@ -896,14 +962,14 @@ theorem IsWeakBisimulation.union {lts : LTS State Label} {τ : Label}
 
 /-- Weak bisimilarity on an `LTS` with respect to silent label `τ`: two states are weakly
 bisimilar if they are related by some weak bisimulation. -/
-def WeakBisimilarity (lts : LTS State Label) (τ : Label) (s₁ s₂ : State) : Prop :=
+@[expose] def WeakBisimilarity (lts : LTS State Label) (τ : Label) (s₁ s₂ : State) : Prop :=
   ∃ r, lts.IsWeakBisimulation τ r ∧ r s₁ s₂
 
 theorem weakBisimilarity_def (lts : LTS State Label) (τ : Label) (s₁ s₂ : State) :
     lts.WeakBisimilarity τ s₁ s₂ = ∃ r, lts.IsWeakBisimulation τ r ∧ r s₁ s₂ :=
   rfl
 
-@[simp, grind =]
+@[grind =]
 theorem weakBisimilarity_iff (lts : LTS State Label) (τ : Label) (s₁ s₂ : State) :
     lts.WeakBisimilarity τ s₁ s₂ ↔ ∃ r, lts.IsWeakBisimulation τ r ∧ r s₁ s₂ :=
   Iff.rfl
@@ -933,7 +999,7 @@ theorem equivalence_weakBisimilarity (lts : LTS State Label) (τ : Label) :
     Equivalence (lts.WeakBisimilarity τ) :=
   ⟨WeakBisimilarity.refl lts τ, WeakBisimilarity.symm, WeakBisimilarity.trans⟩
 
-instance instIsEquivWeakBisimilarity (lts : LTS State Label) (τ : Label) :
+scoped instance instIsEquivWeakBisimilarity (lts : LTS State Label) (τ : Label) :
     IsEquiv State (lts.WeakBisimilarity τ) where
   refl := WeakBisimilarity.refl lts τ
   trans _ _ _ := WeakBisimilarity.trans
@@ -948,7 +1014,8 @@ theorem isWeakBisimulation_weakBisimilarity (lts : LTS State Label) (τ : Label)
 
 /-- The relational composition `∼ r ∼` of a relation `r` flanked on both sides by strong
 bisimilarity `lts.Bisimilarity`. -/
-def UpToBisim (lts : LTS State Label) (r : State → State → Prop) (s₁ s₂ : State) : Prop :=
+@[expose] def UpToBisim (lts : LTS State Label) (r : State → State → Prop) (s₁ s₂ : State) :
+    Prop :=
   ∃ u₁ u₂, lts.Bisimilarity s₁ u₁ ∧ r u₁ u₂ ∧ lts.Bisimilarity u₂ s₂
 
 theorem upToBisim_def (lts : LTS State Label) (r : State → State → Prop) (s₁ s₂ : State) :
@@ -956,7 +1023,7 @@ theorem upToBisim_def (lts : LTS State Label) (r : State → State → Prop) (s�
       ∃ u₁ u₂, lts.Bisimilarity s₁ u₁ ∧ r u₁ u₂ ∧ lts.Bisimilarity u₂ s₂ :=
   rfl
 
-@[simp, grind =]
+@[grind =]
 theorem upToBisim_iff (lts : LTS State Label) (r : State → State → Prop) (s₁ s₂ : State) :
     lts.UpToBisim r s₁ s₂ ↔
       ∃ u₁ u₂, lts.Bisimilarity s₁ u₁ ∧ r u₁ u₂ ∧ lts.Bisimilarity u₂ s₂ :=
@@ -983,7 +1050,7 @@ theorem UpToBisim.bisimilarity_right {lts : LTS State Label} {r : State → Stat
 
 /-- A relation `r` is a *bisimulation up to bisimilarity* if matching transitions from `r`-related
 states reach target states related by `lts.UpToBisim r` (`∼ r ∼`). -/
-def IsBisimulationUpTo (lts : LTS State Label) (r : State → State → Prop) : Prop :=
+@[expose] def IsBisimulationUpTo (lts : LTS State Label) (r : State → State → Prop) : Prop :=
   ∀ s₁ s₂, r s₁ s₂ →
     (∀ μ s₁', lts.Tr s₁ μ s₁' → ∃ s₂', lts.Tr s₂ μ s₂' ∧ lts.UpToBisim r s₁' s₂') ∧
     (∀ μ s₂', lts.Tr s₂ μ s₂' → ∃ s₁', lts.Tr s₁ μ s₁' ∧ lts.UpToBisim r s₁' s₂')
@@ -995,7 +1062,7 @@ theorem isBisimulationUpTo_def (lts : LTS State Label) (r : State → State → 
         (∀ μ s₂', lts.Tr s₂ μ s₂' → ∃ s₁', lts.Tr s₁ μ s₁' ∧ lts.UpToBisim r s₁' s₂') :=
   rfl
 
-@[simp, grind =]
+@[grind =]
 theorem isBisimulationUpTo_iff (lts : LTS State Label) (r : State → State → Prop) :
     lts.IsBisimulationUpTo r ↔
       ∀ s₁ s₂, r s₁ s₂ →
@@ -1062,7 +1129,8 @@ theorem IsBisimulationUpTo.le_bisimilarity {lts : LTS State Label} {r : State �
 /-- A binary relation `r` on states is an *SW-bisimulation* (with respect to silent label `τ`) if
 every single-step transition `lts.Tr` from one state can be matched by a weak transition
 `lts.WeakTr τ` from the other into `r`-related target states. -/
-def IsSWBisimulation (lts : LTS State Label) (τ : Label) (r : State → State → Prop) : Prop :=
+@[expose] def IsSWBisimulation (lts : LTS State Label) (τ : Label) (r : State → State → Prop) :
+    Prop :=
   ∀ s₁ s₂, r s₁ s₂ →
     (∀ μ s₁', lts.Tr s₁ μ s₁' → ∃ s₂', lts.WeakTr τ s₂ μ s₂' ∧ r s₁' s₂') ∧
     (∀ μ s₂', lts.Tr s₂ μ s₂' → ∃ s₁', lts.WeakTr τ s₁ μ s₁' ∧ r s₁' s₂')
@@ -1074,7 +1142,7 @@ theorem isSWBisimulation_def (lts : LTS State Label) (τ : Label) (r : State →
         (∀ μ s₂', lts.Tr s₂ μ s₂' → ∃ s₁', lts.WeakTr τ s₁ μ s₁' ∧ r s₁' s₂') :=
   rfl
 
-@[simp, grind =]
+@[grind =]
 theorem isSWBisimulation_iff (lts : LTS State Label) (τ : Label) (r : State → State → Prop) :
     lts.IsSWBisimulation τ r ↔
       ∀ s₁ s₂, r s₁ s₂ →

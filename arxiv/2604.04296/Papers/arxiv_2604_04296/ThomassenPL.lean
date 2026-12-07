@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Martin Klazar, "Thomassen's proof and
-   Filippov's proof of the Weak Jordan Theorem", arXiv:2604.04296 (v1),
+   Filippov's proof of the Weak Jordan Theorem", arXiv:2604.04296 (v4),
    https://arxiv.org/abs/2604.04296. Original paper copyright (c) 2026 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -23,7 +23,7 @@ import Mathlib.Topology.Order.IntermediateValue
 
 Formalization of Thomassen's vertical-ray crossing parity argument (first part of Claim 1) from
 Martin Klazar's paper *"Thomassen's proof and Filippov's proof of the Weak Jordan Theorem"*
-(`arXiv:2604.04296v1`, Section 2, Claim 1), in Lean with standard axioms:
+(`arXiv:2604.04296v4`, Section 2, Claim 1), in Lean with standard axioms:
 
 - `segUpperCross` and `stripIndicator`: segment upper-vertical-ray crossing indicator and
   horizontal strip endpoint indicator in `ZMod 2`.

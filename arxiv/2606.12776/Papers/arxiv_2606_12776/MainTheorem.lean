@@ -2,31 +2,33 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted from: Yuchen Ding and Junfeng Li, "An AI Proof of 18-Variable Undecidability for
-   Diophantine Equations over Z[i]", arXiv:2606.12776 (2026-06-11),
-   https://arxiv.org/abs/2606.12776. Copyright (c) 2026 Yuchen Ding and Junfeng Li, licensed
+   Diophantine Equations over Z[i]", arXiv:2606.12776v1 (2026-06-11),
+   https://arxiv.org/abs/2606.12776v1. Copyright (c) 2026 Yuchen Ding and Junfeng Li, licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/, legalcode at
    https://creativecommons.org/licenses/by/4.0/legalcode), provided without warranties
    (CC BY 4.0 Sec. 5). Modifications: AI-generated Lean 4 formalization adapted from the
    source preprint; no endorsement by the original authors or licensors is implied.
 -/
 
-public import Papers.arxiv_2606_12776.AuxiliaryFacts
+public import PaperLib.NumberTheory.Diophantine.FixedUnknowns
+import Papers.arxiv_2606_12776.AuxiliaryFacts
 
 /-!
 # 18-Variable Undecidability for Diophantine Equations over $\mathbb{Z}[i]$
 
 Section 3 and Theorem 1 of Yuchen Ding and Junfeng Li, *An AI Proof of 18-Variable Undecidability
-for Diophantine Equations over $\mathbb Z[i]$* (`arXiv:2606.12776`):
+for Diophantine Equations over $\mathbb Z[i]$* (`arXiv:2606.12776v1`):
 
 1. **18-variable indexing & polynomial construction** (`varZ`, `varM`, `varR`, `varV`, `varX`,
    `varY`, `packVars18`, `polyCalY`, `polyT`, `polyW`, `polyU`, `polyE`, `polyB`, `polyC0`,
    `polyC1`, `polyN`, `polyQ`, `polyFCombine`, `systemPolysFor`, `combinedPolyFor`): models the
    $18$ unknowns $Z_1, \ldots, Z_{10}, M, R, V_0, X_0, Y_0, V_1, X_1, Y_1$ over `Fin 18`, the
-   denominator polynomial $\calY = 2 \prod_{k=1}^{10} (3 Z_k + 1)$, the base-$\calY$ expansion
-   $W = \calY^{11} + \sum_{k=1}^{10} Z_k \calY^{10 - k}$, the integer-test polynomials $E_j, B_j$,
-   the parity/modulo-$3$ separation $C_0 = 9 B_0$ and $C_1 = B_1$, the nonzero-divisibility
-   gadget $Q(R) = (2R + 1)(3R + 1)$ combined with $N = Z_{10} V_0 V_1$, and the combined single
-   integer-coefficient polynomial `combinedPolyFor P a : MvPolynomial (Fin 18) ℤ`.
+   denominator polynomial $\mathcal{Y} = 2 \prod_{k=1}^{10} (3 Z_k + 1)$, the base-$\mathcal{Y}$
+   expansion $W = \mathcal{Y}^{11} + \sum_{k=1}^{10} Z_k \mathcal{Y}^{10 - k}$, the integer-test
+   polynomials $E_j, B_j$, the parity/modulo-$3$ separation $C_0 = 9 B_0$ and $C_1 = B_1$, the
+   nonzero-divisibility gadget $Q(R) = (2R + 1)(3R + 1)$ combined with $N = Z_{10} V_0 V_1$, and
+   the combined single integer-coefficient polynomial
+   `combinedPolyFor P a : MvPolynomial (Fin 18) ℤ`.
 2. **Intermediate structural lemmas**: `aeval_polyCalY`, `aeval_polyCalY_ne_zero`,
    `aeval_polyW_div_polyCalY_pow_ten`, `aeval_polyC0_ne_polyC1`, `isSquare_aeval_polyC0_iff`,
    `aeval_polyFCombine_eq_zero_imp_ne_zero`, `exists_aeval_combinedPolyFor_iff`, and
@@ -64,16 +66,15 @@ for Diophantine Equations over $\mathbb Z[i]$* (`arXiv:2606.12776`):
 ## Source correspondence
 
 - `zi18.tex`, Section 1 & Section 3:
-  - `\label{eq:Y-def}`: `polyCalY`, `aeval_polyCalY`, `aeval_polyCalY_ne_zero`.
-  - `\label{eq:T-W-def}`, `\label{eq:ratio}`: `polyT`, `polyW`, `aeval_polyW_div_polyCalY_pow_ten`.
-  - `\label{eq:E-j}`, `\label{eq:B-j}`: `polyU`, `polyE`, `polyB`, `aeval_polyE`, `aeval_polyB`.
-  - `\label{eq:C-def}`, `\label{eq:C0-B0-equivalence}`: `polyC0`, `polyC1`,
-    `aeval_polyC0_ne_polyC1`, `isSquare_aeval_polyC0_iff`.
-  - `\label{eq:f-combine-18}`: `polyN`, `polyQ`, `polyFCombine`, `aeval_polyFCombine`,
+  - Eq. (4): `polyCalY`, `aeval_polyCalY`, `aeval_polyCalY_ne_zero`.
+  - Eqs. (5)–(6): `polyT`, `polyW`, `aeval_polyW_div_polyCalY_pow_ten`.
+  - Eqs. (7)–(8): `polyU`, `polyE`, `polyB`, `aeval_polyE`, `aeval_polyB`.
+  - Eqs. (9)–(10): `polyC0`, `polyC1`, `aeval_polyC0_ne_polyC1`, `isSquare_aeval_polyC0_iff`.
+  - Eq. (11): `polyN`, `polyQ`, `polyFCombine`, `aeval_polyFCombine`,
     `aeval_polyFCombine_eq_zero_imp_ne_zero`.
-  - `\label{eq:system-P}`–`\label{eq:system-f}`: `systemPolysFor`, `combinedPolyFor`,
-    `exists_aeval_combinedPolyFor_iff`, `computable_combinedPolyFor`.
-  - `\label{thm:main}`: `gaussianInt_eighteen_var_undecidable` (and `ℤ[i]`-coefficient corollary
+  - Eqs. (12)–(15): `systemPolysFor`, `combinedPolyFor`, `exists_aeval_combinedPolyFor_iff`,
+    `computable_combinedPolyFor`.
+  - Theorem 1: `gaussianInt_eighteen_var_undecidable` (and `ℤ[i]`-coefficient corollary
     `gaussianInt_eighteen_var_coeff_undecidable`).
 
 ## Formalization notes
@@ -81,7 +82,7 @@ for Diophantine Equations over $\mathbb Z[i]$* (`arXiv:2606.12776`):
 None.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2606_12776
 
@@ -90,43 +91,43 @@ open MvPolynomial
 /-! ### 18-variable coordinates and witness packing -/
 
 /-- Coordinate `0..9` in `Fin 18` corresponding to `Z_1, …, Z_{10}`. -/
-def varZ (k : Fin 10) : Fin 18 := ⟨k.1, by omega⟩
+@[expose] def varZ (k : Fin 10) : Fin 18 := ⟨k.1, by omega⟩
 
 /-- Definitional unfolding of `varZ`. -/
 theorem varZ_def (k : Fin 10) : varZ k = ⟨k.1, by omega⟩ := rfl
 
 /-- Coordinate `10` in `Fin 18` corresponding to `M`. -/
-def varM : Fin 18 := 10
+@[expose] def varM : Fin 18 := 10
 
 /-- Definitional unfolding of `varM`. -/
 theorem varM_def : varM = 10 := rfl
 
 /-- Coordinate `11` in `Fin 18` corresponding to `R`. -/
-def varR : Fin 18 := 11
+@[expose] def varR : Fin 18 := 11
 
 /-- Definitional unfolding of `varR`. -/
 theorem varR_def : varR = 11 := rfl
 
 /-- Coordinate `12 + 3 * j` in `Fin 18` corresponding to `V_j` (`j = 0, 1`). -/
-def varV (j : Fin 2) : Fin 18 := ⟨12 + 3 * j.1, by omega⟩
+@[expose] def varV (j : Fin 2) : Fin 18 := ⟨12 + 3 * j.1, by omega⟩
 
 /-- Definitional unfolding of `varV`. -/
 theorem varV_def (j : Fin 2) : varV j = ⟨12 + 3 * j.1, by omega⟩ := rfl
 
 /-- Coordinate `13 + 3 * j` in `Fin 18` corresponding to `X_j` (`j = 0, 1`). -/
-def varX (j : Fin 2) : Fin 18 := ⟨13 + 3 * j.1, by omega⟩
+@[expose] def varX (j : Fin 2) : Fin 18 := ⟨13 + 3 * j.1, by omega⟩
 
 /-- Definitional unfolding of `varX`. -/
 theorem varX_def (j : Fin 2) : varX j = ⟨13 + 3 * j.1, by omega⟩ := rfl
 
 /-- Coordinate `14 + 3 * j` in `Fin 18` corresponding to `Y_j` (`j = 0, 1`). -/
-def varY (j : Fin 2) : Fin 18 := ⟨14 + 3 * j.1, by omega⟩
+@[expose] def varY (j : Fin 2) : Fin 18 := ⟨14 + 3 * j.1, by omega⟩
 
 /-- Definitional unfolding of `varY`. -/
 theorem varY_def (j : Fin 2) : varY j = ⟨14 + 3 * j.1, by omega⟩ := rfl
 
 /-- Pack `(z, m, r, v, x, y)` into an assignment `Fin 18 → GaussianInt`. -/
-noncomputable def packVars18 (z : Fin 10 → GaussianInt) (m r : GaussianInt)
+@[expose] noncomputable def packVars18 (z : Fin 10 → GaussianInt) (m r : GaussianInt)
     (v x y : Fin 2 → GaussianInt) : Fin 18 → GaussianInt :=
   fun i ↦
     if hi : i.1 < 10 then z ⟨i.1, hi⟩
@@ -202,7 +203,7 @@ theorem packVars18_varY (z : Fin 10 → GaussianInt) (m r : GaussianInt)
 /-! ### Polynomial construction in `MvPolynomial (Fin 18) ℤ` -/
 
 /-- The polynomial `calY = 2 * ∏ k : Fin 10, (3 * Z_k + 1)` in `MvPolynomial (Fin 18) ℤ`. -/
-noncomputable def polyCalY : MvPolynomial (Fin 18) ℤ :=
+@[expose] noncomputable def polyCalY : MvPolynomial (Fin 18) ℤ :=
   2 * ∏ k : Fin 10, (3 * X (varZ k) + 1)
 
 /-- Definitional unfolding of `polyCalY`. -/
@@ -211,7 +212,7 @@ theorem polyCalY_def :
   rfl
 
 /-- The polynomial `T = ∑ k : Fin 10, Z_k * calY ^ (9 - k)` in `MvPolynomial (Fin 18) ℤ`. -/
-noncomputable def polyT : MvPolynomial (Fin 18) ℤ :=
+@[expose] noncomputable def polyT : MvPolynomial (Fin 18) ℤ :=
   ∑ k : Fin 10, X (varZ k) * polyCalY ^ (9 - k.1)
 
 /-- Definitional unfolding of `polyT`. -/
@@ -220,7 +221,7 @@ theorem polyT_def :
   rfl
 
 /-- The polynomial `W = calY ^ 11 + T` in `MvPolynomial (Fin 18) ℤ`. -/
-noncomputable def polyW : MvPolynomial (Fin 18) ℤ :=
+@[expose] noncomputable def polyW : MvPolynomial (Fin 18) ℤ :=
   polyCalY ^ 11 + polyT
 
 /-- Definitional unfolding of `polyW`. -/
@@ -229,7 +230,7 @@ theorem polyW_def :
   rfl
 
 /-- Target integer expressions `U_0 = calY ^ 10` and `U_1 = W` in `MvPolynomial (Fin 18) ℤ`. -/
-noncomputable def polyU (j : Fin 2) : MvPolynomial (Fin 18) ℤ :=
+@[expose] noncomputable def polyU (j : Fin 2) : MvPolynomial (Fin 18) ℤ :=
   match j.1 with
   | 0 => polyCalY ^ 10
   | _ => polyW
@@ -248,7 +249,7 @@ theorem polyU_zero : polyU 0 = polyCalY ^ 10 := rfl
 theorem polyU_one : polyU 1 = polyW := rfl
 
 /-- First integer-test polynomial `E_j` (`j = 0, 1`) in `MvPolynomial (Fin 18) ℤ`. -/
-noncomputable def polyE (j : Fin 2) : MvPolynomial (Fin 18) ℤ :=
+@[expose] noncomputable def polyE (j : Fin 2) : MvPolynomial (Fin 18) ℤ :=
   4 * (2 * X (varV j) * (2 * (2 * polyU j + 1) ^ 2 + 1) - X (varY j)) ^ 2 -
     3 * X (varY j) ^ 2 - 1
 
@@ -260,7 +261,7 @@ theorem polyE_def (j : Fin 2) :
   rfl
 
 /-- Second integer-test polynomial `B_j` (`j = 0, 1`) in `MvPolynomial (Fin 18) ℤ`. -/
-noncomputable def polyB (j : Fin 2) : MvPolynomial (Fin 18) ℤ :=
+@[expose] noncomputable def polyB (j : Fin 2) : MvPolynomial (Fin 18) ℤ :=
   3 * X (varY j) ^ 2 * (2 * polyU j + 1 - X (varX j) * X (varY j)) ^ 2 + 1
 
 /-- Definitional unfolding of `polyB`. -/
@@ -269,33 +270,33 @@ theorem polyB_def (j : Fin 2) :
   rfl
 
 /-- Scaled square test polynomial `C_0 = 9 * B_0` in `MvPolynomial (Fin 18) ℤ`. -/
-noncomputable def polyC0 : MvPolynomial (Fin 18) ℤ := 9 * polyB 0
+@[expose] noncomputable def polyC0 : MvPolynomial (Fin 18) ℤ := 9 * polyB 0
 
 /-- Definitional unfolding of `polyC0`. -/
 theorem polyC0_def : polyC0 = 9 * polyB 0 := rfl
 
 /-- Unscaled square test polynomial `C_1 = B_1` in `MvPolynomial (Fin 18) ℤ`. -/
-noncomputable def polyC1 : MvPolynomial (Fin 18) ℤ := polyB 1
+@[expose] noncomputable def polyC1 : MvPolynomial (Fin 18) ℤ := polyB 1
 
 /-- Definitional unfolding of `polyC1`. -/
 theorem polyC1_def : polyC1 = polyB 1 := rfl
 
 /-- Nonzero product `N = Z_{10} * V_0 * V_1` in `MvPolynomial (Fin 18) ℤ`. -/
-noncomputable def polyN : MvPolynomial (Fin 18) ℤ :=
+@[expose] noncomputable def polyN : MvPolynomial (Fin 18) ℤ :=
   X (varZ 9) * X (varV 0) * X (varV 1)
 
 /-- Definitional unfolding of `polyN`. -/
 theorem polyN_def : polyN = X (varZ 9) * X (varV 0) * X (varV 1) := rfl
 
 /-- One-variable nonzero-divisibility gadget `Q(R) = (2 * R + 1) * (3 * R + 1)`. -/
-noncomputable def polyQ : MvPolynomial (Fin 18) ℤ :=
+@[expose] noncomputable def polyQ : MvPolynomial (Fin 18) ℤ :=
   (2 * X varR + 1) * (3 * X varR + 1)
 
 /-- Definitional unfolding of `polyQ`. -/
 theorem polyQ_def : polyQ = (2 * X varR + 1) * (3 * X varR + 1) := rfl
 
 /-- Relation-combining equation `f(C_0, C_1, N, Q(R), M)` in `MvPolynomial (Fin 18) ℤ`. -/
-noncomputable def polyFCombine : MvPolynomial (Fin 18) ℤ :=
+@[expose] noncomputable def polyFCombine : MvPolynomial (Fin 18) ℤ :=
   (polyQ - X varM * polyN) ^ 4 - 2 * (polyC0 + polyC1) * polyN ^ 2 * (polyQ - X varM * polyN) ^ 2 +
     (polyC0 - polyC1) ^ 2 * polyN ^ 4
 
@@ -309,7 +310,7 @@ theorem polyFCombine_def :
 
 /-- Four-equation system `[P(a, Z_1..Z_{10}), E_0, E_1, f(C_0, C_1, N, Q(R), M)]` in
 `MvPolynomial (Fin 18) ℤ`. -/
-noncomputable def systemPolysFor (P : MvPolynomial (Fin 1 ⊕ Fin 10) ℤ) (a : ℕ) :
+@[expose] noncomputable def systemPolysFor (P : MvPolynomial (Fin 1 ⊕ Fin 10) ℤ) (a : ℕ) :
     List (MvPolynomial (Fin 18) ℤ) :=
   [MvPolynomial.rename varZ (PaperLib.MvPolynomial.substParam P (a : ℤ)),
     polyE 0, polyE 1, polyFCombine]
@@ -323,7 +324,7 @@ theorem systemPolysFor_def (P : MvPolynomial (Fin 1 ⊕ Fin 10) ℤ) (a : ℕ) :
 
 /-- Single combined $18$-variable integer-coefficient polynomial encoding the system
 `systemPolysFor P a`. -/
-noncomputable def combinedPolyFor (P : MvPolynomial (Fin 1 ⊕ Fin 10) ℤ) (a : ℕ) :
+@[expose] noncomputable def combinedPolyFor (P : MvPolynomial (Fin 1 ⊕ Fin 10) ℤ) (a : ℕ) :
     MvPolynomial (Fin 18) ℤ :=
   MvPolynomial.combineEqList (systemPolysFor P a)
 

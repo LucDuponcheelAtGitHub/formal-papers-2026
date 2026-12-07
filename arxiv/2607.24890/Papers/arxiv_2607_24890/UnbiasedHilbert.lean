@@ -19,7 +19,7 @@ public import Papers.arxiv_2607_24890.PointwiseRisk
 # Likelihood-Ratio Hilbert Subspaces and Locally Minimum-Variance Unbiased Estimation
 
 Formalization in Lean with standard axioms of Sections 3.1--3.3 of Paul W. Vos,
-*A New Look at the Classical Estimation Problem* (`arXiv:2607.24890v1`).
+*A New Look at the Classical Estimation Problem* (`arXiv:2607.24890v2`).
 
 ## Main declarations
 

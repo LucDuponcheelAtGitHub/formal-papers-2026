@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Ahmad Mousavi, Morteza Kimiaei, Saman
    Babaie-Kafaki, Vyacheslav Kungurtsev, "An efficient penalty decomposition algorithm for
-   minimization over sparse symmetric sets", arXiv:2601.12383, https://arxiv.org/abs/2601.12383.
+   minimization over sparse symmetric sets", arXiv:2601.12383v1, https://arxiv.org/abs/2601.12383v1.
    Original paper copyright (c) 2026 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -19,9 +19,9 @@ import Mathlib.Analysis.SpecificLimits.Basic
 import Mathlib.Topology.Algebra.InfiniteSum.Real
 
 /-!
-# Full-Sequence Convergence under Uniform Strong Convexity (arXiv:2601.12383)
+# Full-Sequence Convergence under Uniform Strong Convexity (arXiv:2601.12383v1)
 
-Formalizes Section 4.5 (`subsec:KL-bounded`, `PDQN.tex` lines 2069-2207) of `arXiv:2601.12383`
+Formalizes Section 4.5 (`subsec:KL-bounded`, `PDQN.tex` lines 2069-2207) of `arXiv:2601.12383v1`
 using standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`).
 
 Under bounded penalties and uniform strong convexity of the quadratic penalty subproblem, together

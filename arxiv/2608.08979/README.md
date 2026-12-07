@@ -1,5 +1,7 @@
 # Formalization of `arXiv:2608.08979`
 
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 ## Formalization Notes
 
 1. **Section 2, Example 2.2(ii) (*Time-varying linear perturbation*, unlabelled, `main_preprint.tex` lines 710–725, `arXiv:2608.08979`)**:
@@ -15,7 +17,7 @@
 - **Title**: *Direct Search Methods for Online Nonconvex Optimization Under Inexact Bandit Feedback*
 - **Author(s)**: Gaspar Robert, Gianluca Bianchin
 - **Copyright**: Dedicated to the public domain under CC0 1.0 Universal (CC0 1.0) Public Domain Dedication.
-- **Source**: https://arxiv.org/abs/2608.08979 (`arXiv:2608.08979`); arXiv math.OC (2026)
+- **Source**: https://arxiv.org/abs/2608.08979 (`arXiv:2608.08979v2`); arXiv math.OC (2026)
 - **Source Paper License**: CC0 1.0 Universal (CC0 1.0) Public Domain Dedication (https://creativecommons.org/publicdomain/zero/1.0/, legal code: https://creativecommons.org/publicdomain/zero/1.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 4(b) of CC0 1.0; see https://creativecommons.org/publicdomain/zero/1.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` are an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.

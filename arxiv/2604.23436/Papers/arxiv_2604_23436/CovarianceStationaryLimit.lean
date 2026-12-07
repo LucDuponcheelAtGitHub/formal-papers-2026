@@ -2,7 +2,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Haoxuan Wang, Xinchen Du, Sen Na,
    "Inference of Online Newton Methods with Nesterov's Accelerated Sketching", arXiv:2604.23436
-   (v1), https://arxiv.org/abs/2604.23436. Original paper copyright (c) 2026 the author(s),
+   (v2), https://arxiv.org/abs/2604.23436. Original paper copyright (c) 2026 the author(s),
    licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without
    warranties (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications:
    mathematical statements and proofs translated and formalized in Lean 4; no endorsement by the
@@ -21,7 +21,7 @@ import TauCeti.Analysis.Matrix.L2OpNorm
 
 This module formalizes the stationary `L²` moment bound (`\eqref{appen:A4:equ17}`,
 `appendix.tex:1630–1649`) and **Lemma B.11** (`\label{appen:A4:lem3}`, `appendix.tex:1606–1611`,
-proof `appendix.tex:1663–1780`) of Wang–Du–Na (`arXiv:2604.23436v1`), building on the scalar
+proof `appendix.tex:1663–1780`) of Wang–Du–Na (`arXiv:2604.23436v2`), building on the scalar
 variance and coordinatewise MSE rates in `CovarianceStationaryRates`, proved under standard Lean
 axioms.
 

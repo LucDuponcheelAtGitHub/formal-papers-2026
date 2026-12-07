@@ -94,6 +94,25 @@ def repairCandidateSet [DecidableEq V] (idx : DynamicGraphIndex V bVer) (vd : V)
     (snap R : Finset V) : Finset V :=
   (snap.filter fun u ↦ idx.invalid u = false) ∪ recoveredInNeighbors idx vd R
 
+/-- Membership characterization for `recoveredInNeighbors`. -/
+theorem mem_recoveredInNeighbors_iff [DecidableEq V] (idx : DynamicGraphIndex V bVer)
+    (vd : V) (R : Finset V) (u : V) :
+    u ∈ recoveredInNeighbors idx vd R ↔
+      u ∈ R ∧ idx.invalid u = false ∧ vd ∈ idx.rawOutNeighbors u := by
+  rw [show recoveredInNeighbors idx vd R =
+      R.filter fun u ↦ idx.invalid u = false ∧ vd ∈ idx.rawOutNeighbors u from rfl]
+  simp
+
+/-- Membership characterization for `repairCandidateSet`. -/
+theorem mem_repairCandidateSet_iff [DecidableEq V] (idx : DynamicGraphIndex V bVer)
+    (vd : V) (snap R : Finset V) (u : V) :
+    u ∈ repairCandidateSet idx vd snap R ↔
+      (u ∈ snap ∧ idx.invalid u = false) ∨
+        (u ∈ R ∧ idx.invalid u = false ∧ vd ∈ idx.rawOutNeighbors u) := by
+  rw [show repairCandidateSet idx vd snap R =
+      (snap.filter fun u ↦ idx.invalid u = false) ∪ recoveredInNeighbors idx vd R from rfl]
+  simp [mem_recoveredInNeighbors_iff]
+
 /-- Every vertex in `recoveredInNeighbors` is a live true in-neighbor of `vd` (`main.tex:558`). -/
 theorem recoveredInNeighbors_subset_liveInNeighbors [Fintype V] [DecidableEq V]
     (idx : DynamicGraphIndex V bVer) (vd : V) (R : Finset V) :
@@ -107,10 +126,12 @@ theorem recoveredInNeighbors_subset_liveInNeighbors [Fintype V] [DecidableEq V]
 theorem mem_repairCandidateSet_valid [DecidableEq V] (idx : DynamicGraphIndex V bVer) (vd : V)
     (snap R : Finset V) {u : V} (hu : u ∈ repairCandidateSet idx vd snap R) :
     idx.invalid u = false := by
-  rw [repairCandidateSet, Finset.mem_union] at hu
+  rw [show repairCandidateSet idx vd snap R =
+      (snap.filter fun u ↦ idx.invalid u = false) ∪ recoveredInNeighbors idx vd R from rfl,
+    Finset.mem_union] at hu
   rcases hu with h1 | h2
-  · exact (Finset.mem_filter.1 h1).2
-  · exact (Finset.mem_filter.1 h2).2.1
+  · exact (Finset.mem_filter.mp h1).right
+  · exact ((mem_recoveredInNeighbors_iff idx vd R u).mp h2).right.left
 
 /-- Once `vd` has been marked logically invalid (Stage 1), `vd` is excluded from the local repair
 candidate set `C` (`main.tex:519, 550`). -/
@@ -902,6 +923,289 @@ theorem krMstRepairGraph_extra_edges_le (δ : α → α → ℝ) (hSymm : ∀ x 
     ((krMstRepairGraph δ δep kr).edgeSet \ (primBackbone δ δep kr).edgeSet).ncard ≤
       (kr - 1) * (Fintype.card α - 1) :=
   (krMstRun_inv δ hSymm δep kr (Fintype.card α - 1) le_rfl).2.2.2.2.2.2.2 hkr
+
+/-- Directed `(u, w)` and `(w, u)` `InsertAndPrune` calls emitted in one step of Algorithm 3
+(Lines 11–15, `main.tex:643-647`). -/
+noncomputable def krMstStepEdges (δ : α → α → ℝ) (kr : ℕ) (st : KrMstState α) :
+    List (α × α) := by
+  classical
+  let U := Finset.univ \ st.connectedSet
+  by_cases hne : (U ×ˢ st.connectedSet).Nonempty
+  · let pair := (Finset.exists_min_image (U ×ˢ st.connectedSet)
+      (fun p ↦ δ p.fst p.snd) hne).choose
+    let u := pair.fst
+    let wStar := pair.snd
+    let P : Finset α :=
+      if kr = 0 then
+        ∅
+      else
+        let rest := st.connectedSet.erase wStar
+        let m := min (kr - 1) rest.card
+        insert wStar (exists_isExactKNN δ rest u (k := m) (Nat.min_le_right _ _)).choose
+    exact P.toList.flatMap fun w ↦ [(u, w), (w, u)]
+  · exact []
+
+/-- Ordered sequence of directed `(u, w)` and `(w, u)` edge insertions executed by Algorithm 3
+(Lines 9–17, `main.tex:641-649`). -/
+noncomputable def krMstDirectedEdges (δ : α → α → ℝ) (δep : α → ℝ) (kr : ℕ) :
+    List (α × α) :=
+  (List.range (Fintype.card α - 1)).flatMap fun t ↦
+    krMstStepEdges δ kr
+      ((krMstStep δ kr)^[t]
+        { connectedSet := {krMstStart δep}, mstGraph := ⊥, repairGraph := ⊥ })
+
+omit [Nonempty α] in
+private theorem krMstStep_repairGraph_le (δ : α → α → ℝ) (kr : ℕ) (st : KrMstState α) :
+    st.repairGraph ≤ (krMstStep δ kr st).repairGraph := by
+  classical
+  unfold krMstStep
+  dsimp only
+  split
+  · exact le_sup_left
+  · exact le_rfl
+
+omit [Nonempty α] in
+private theorem krMstStep_iterate_repairGraph_le (δ : α → α → ℝ) (kr : ℕ)
+    (init : KrMstState α) :
+    ∀ k t : ℕ, k ≤ t →
+      ((krMstStep δ kr)^[k] init).repairGraph ≤ ((krMstStep δ kr)^[t] init).repairGraph := by
+  intro k t hkt
+  obtain ⟨d, rfl⟩ := Nat.exists_eq_add_of_le hkt
+  induction d with
+  | zero => simp
+  | succ d ih =>
+    rw [← Nat.add_assoc, Function.iterate_succ_apply']
+    exact (ih (Nat.le_add_right k d)).trans (krMstStep_repairGraph_le δ kr _)
+
+omit [Nonempty α] in
+private theorem krMstStepEdges_spec (δ : α → α → ℝ) (kr : ℕ) (st : KrMstState α)
+    (hne : ((Finset.univ \ st.connectedSet) ×ˢ st.connectedSet).Nonempty) :
+    let pair := (Finset.exists_min_image ((Finset.univ \ st.connectedSet) ×ˢ st.connectedSet)
+      (fun p ↦ δ p.fst p.snd) hne).choose
+    let u := pair.fst
+    let wStar := pair.snd
+    (krMstStepEdges δ kr st).length ≤ 2 * kr ∧
+      (∀ e ∈ krMstStepEdges δ kr st,
+        (krMstStep δ kr st).repairGraph.Adj e.fst e.snd ∧ e.fst ≠ e.snd) ∧
+      (1 ≤ kr →
+        (u, wStar) ∈ krMstStepEdges δ kr st ∧ (wStar, u) ∈ krMstStepEdges δ kr st) := by
+  classical
+  set U := Finset.univ \ st.connectedSet
+  set hMinEx := Finset.exists_min_image (U ×ˢ st.connectedSet) (fun p ↦ δ p.fst p.snd) hne
+  set pair := hMinEx.choose
+  set u := pair.fst
+  set wStar := pair.snd
+  have hpairMem : pair ∈ U ×ˢ st.connectedSet := hMinEx.choose_spec.left
+  have huNot : u ∉ st.connectedSet :=
+    (Finset.mem_sdiff.mp (Finset.mem_product.mp hpairMem).left).right
+  have hwMem : wStar ∈ st.connectedSet := (Finset.mem_product.mp hpairMem).right
+  set P : Finset α :=
+    if kr = 0 then ∅
+    else
+      let rest := st.connectedSet.erase wStar
+      let m := min (kr - 1) rest.card
+      insert wStar (exists_isExactKNN δ rest u (k := m) (Nat.min_le_right _ _)).choose
+  have hEdgeEq : krMstStepEdges δ kr st = P.toList.flatMap fun w ↦ [(u, w), (w, u)] := by
+    simp only [krMstStepEdges, hne, ↓reduceDIte, pair, u, wStar, P, U]
+  have hStepEq :
+      (krMstStep δ kr st).repairGraph =
+        st.repairGraph ⊔ SimpleGraph.fromEdgeSet (P.image fun w ↦ s(u, w)) := by
+    simp only [krMstStep, hne, ↓reduceDIte, pair, u, wStar, P, U]
+  have hPsub : P ⊆ st.connectedSet := by
+    by_cases hkr : kr = 0
+    · simp [P, hkr]
+    · simp only [P, hkr, ↓reduceIte]
+      intro w hw
+      rw [Finset.mem_insert] at hw
+      rcases hw with rfl | hw
+      · exact hwMem
+      · have hspec := (isExactKNN_iff _ _ _ _ _).mp
+          (exists_isExactKNN δ (st.connectedSet.erase wStar) u
+            (k := min (kr - 1) (st.connectedSet.erase wStar).card)
+            (Nat.min_le_right _ _)).choose_spec
+        exact Finset.mem_of_mem_erase (hspec.left hw)
+  have hPcard : P.card ≤ kr := by
+    by_cases hkr : kr = 0
+    · simp [P, hkr]
+    · simp only [P, hkr, ↓reduceIte]
+      set S' := (exists_isExactKNN δ (st.connectedSet.erase wStar) u
+        (k := min (kr - 1) (st.connectedSet.erase wStar).card)
+        (Nat.min_le_right _ _)).choose
+      have hch : S'.card = min (kr - 1) (st.connectedSet.erase wStar).card :=
+        ((isExactKNN_iff _ _ _ _ _).mp
+          (exists_isExactKNN δ (st.connectedSet.erase wStar) u
+            (k := min (kr - 1) (st.connectedSet.erase wStar).card)
+            (Nat.min_le_right _ _)).choose_spec).right.left
+      calc
+        (insert wStar S').card ≤ S'.card + 1 := Finset.card_insert_le _ _
+        _ = min (kr - 1) (st.connectedSet.erase wStar).card + 1 := by rw [hch]
+        _ ≤ (kr - 1) + 1 := Nat.add_le_add_right (Nat.min_le_left _ _) 1
+        _ = kr := by omega
+  refine ⟨?_, ?_, ?_⟩
+  · rw [hEdgeEq, List.length_flatMap]
+    have hconst : (P.toList.map fun w ↦ ([(u, w), (w, u)] : List (α × α)).length).sum =
+        2 * P.card := by
+      simp [Finset.length_toList, mul_comm]
+    rw [hconst]
+    exact Nat.mul_le_mul_left 2 hPcard
+  · intro e he
+    rw [hEdgeEq, List.mem_flatMap] at he
+    rcases he with ⟨w, hw, heMem⟩
+    have hwP : w ∈ P := Finset.mem_toList.mp hw
+    have huwNe : u ≠ w := fun h ↦ huNot (h ▸ hPsub hwP)
+    rw [hStepEq]
+    simp only [List.mem_cons, List.not_mem_nil, or_false] at heMem
+    rcases heMem with rfl | rfl
+    · refine ⟨Or.inr ?_, huwNe⟩
+      rw [SimpleGraph.fromEdgeSet_adj, Finset.mem_coe, Finset.mem_image]
+      exact ⟨⟨w, hwP, rfl⟩, huwNe⟩
+    · refine ⟨Or.inr ?_, huwNe.symm⟩
+      rw [SimpleGraph.fromEdgeSet_adj, Finset.mem_coe, Finset.mem_image]
+      exact ⟨⟨w, hwP, Sym2.eq_swap⟩, huwNe.symm⟩
+  · intro hkr1
+    have hkr0 : kr ≠ 0 := by omega
+    have hwP : wStar ∈ P := by simp [P, hkr0]
+    rw [hEdgeEq]
+    refine ⟨List.mem_flatMap.mpr ⟨wStar, Finset.mem_toList.mpr hwP,
+        List.mem_cons.mpr (Or.inl rfl)⟩,
+      List.mem_flatMap.mpr ⟨wStar, Finset.mem_toList.mpr hwP,
+        List.mem_cons.mpr (Or.inr (List.mem_cons.mpr (Or.inl rfl)))⟩⟩
+
+/-- **Directed repair edge count bound** (`main.tex:644-647, 682`): Algorithm 3 emits at most
+`2 * kr * (|α| - 1)` directed `InsertAndPrune` edge insertions. -/
+theorem krMstDirectedEdges_length_le (δ : α → α → ℝ) (δep : α → ℝ) (kr : ℕ) :
+    (krMstDirectedEdges δ δep kr).length ≤ 2 * kr * (Fintype.card α - 1) := by
+  classical
+  rw [krMstDirectedEdges, List.length_flatMap]
+  have hle : ∀ t ∈ List.range (Fintype.card α - 1),
+      (krMstStepEdges δ kr ((krMstStep δ kr)^[t]
+        { connectedSet := {krMstStart δep}, mstGraph := ⊥, repairGraph := ⊥ })).length ≤
+        2 * kr := by
+    intro t _
+    set st := (krMstStep δ kr)^[t]
+      { connectedSet := {krMstStart δep}, mstGraph := ⊥, repairGraph := ⊥ }
+    by_cases hne : ((Finset.univ \ st.connectedSet) ×ˢ st.connectedSet).Nonempty
+    · exact (krMstStepEdges_spec δ kr st hne).left
+    · have hempty : krMstStepEdges δ kr st = [] := by
+        simp [krMstStepEdges, hne]
+      rw [hempty]
+      simp
+  calc
+    ((List.range (Fintype.card α - 1)).map fun t ↦
+        (krMstStepEdges δ kr ((krMstStep δ kr)^[t]
+          { connectedSet := {krMstStart δep}, mstGraph := ⊥, repairGraph := ⊥ })).length).sum
+        ≤ ((List.range (Fintype.card α - 1)).map fun _ ↦ 2 * kr).sum := by
+          refine List.sum_le_sum fun t ht ↦ hle t ht
+    _ = 2 * kr * (Fintype.card α - 1) := by
+      rw [List.map_const', List.sum_replicate, smul_eq_mul, List.length_range, mul_comm]
+
+/-- Every directed edge `(a, b)` emitted by `krMstDirectedEdges` belongs to `krMstRepairGraph`
+and has distinct endpoints. -/
+theorem krMstDirectedEdges_mem_repairGraph (δ : α → α → ℝ) (δep : α → ℝ) (kr : ℕ)
+    {e : α × α} (he : e ∈ krMstDirectedEdges δ δep kr) :
+    (krMstRepairGraph δ δep kr).Adj e.fst e.snd ∧ e.fst ≠ e.snd := by
+  classical
+  rw [krMstDirectedEdges, List.mem_flatMap] at he
+  rcases he with ⟨t, ht, heStep⟩
+  have htLt : t < Fintype.card α - 1 := List.mem_range.mp ht
+  set init : KrMstState α :=
+    { connectedSet := {krMstStart δep}, mstGraph := ⊥, repairGraph := ⊥ }
+  set st := (krMstStep δ kr)^[t] init
+  have hne : ((Finset.univ \ st.connectedSet) ×ˢ st.connectedSet).Nonempty := by
+    by_contra hno
+    have hempty : krMstStepEdges δ kr st = [] := by simp [krMstStepEdges, hno]
+    rw [hempty] at heStep
+    cases heStep
+  obtain ⟨hadj, hneEq⟩ := (krMstStepEdges_spec δ kr st hne).right.left e heStep
+  rw [← Function.iterate_succ_apply' (krMstStep δ kr) t init] at hadj
+  exact ⟨krMstStep_iterate_repairGraph_le δ kr init (t + 1) (Fintype.card α - 1) htLt hadj,
+    hneEq⟩
+
+omit [Nonempty α] in
+private theorem krMstCut_nonempty_of_card_eq {t : ℕ} {S : Finset α}
+    (ht : t < Fintype.card α - 1) (hcard : S.card = t + 1) :
+    ((Finset.univ \ S) ×ˢ S).Nonempty := by
+  have hUcard : (Finset.univ \ S).card = Fintype.card α - (t + 1) := by
+    rw [Finset.card_sdiff, Finset.inter_univ, Finset.card_univ, hcard]
+  exact Finset.Nonempty.product (Finset.card_pos.mp (by omega))
+    (Finset.card_pos.mp (by omega))
+
+private theorem krMstStep_connectedSet_card (δ : α → α → ℝ) (δep : α → ℝ) (kr : ℕ) :
+    ∀ t : ℕ, t ≤ Fintype.card α - 1 →
+      ((krMstStep δ kr)^[t]
+        { connectedSet := {krMstStart δep}, mstGraph := ⊥, repairGraph := ⊥ }).connectedSet.card =
+        t + 1 := by
+  classical
+  let init : KrMstState α :=
+    { connectedSet := {krMstStart δep}, mstGraph := ⊥, repairGraph := ⊥ }
+  have hpos : 0 < Fintype.card α := Fintype.card_pos
+  intro t
+  induction t with
+  | zero =>
+    intro _
+    simp
+  | succ t ih =>
+    intro ht
+    have hcard := ih (by omega)
+    set st := (krMstStep δ kr)^[t] init
+    have hne : ((Finset.univ \ st.connectedSet) ×ˢ st.connectedSet).Nonempty :=
+      krMstCut_nonempty_of_card_eq (by omega) hcard
+    set hMinEx := Finset.exists_min_image ((Finset.univ \ st.connectedSet) ×ˢ st.connectedSet)
+      (fun p ↦ δ p.fst p.snd) hne
+    have huNot : hMinEx.choose.fst ∉ st.connectedSet :=
+      (Finset.mem_sdiff.mp (Finset.mem_product.mp hMinEx.choose_spec.left).left).right
+    rw [Function.iterate_succ_apply']
+    have hstepEq :
+        (krMstStep δ kr st).connectedSet = insert hMinEx.choose.fst st.connectedSet := by
+      simp only [krMstStep, hne, ↓reduceDIte]
+    rw [hstepEq, Finset.card_insert_of_notMem huNot, hcard]
+
+/-- For `1 ≤ kr`, both directions `(a, b)` and `(b, a)` of every MST backbone edge
+`(primBackbone δ δep kr).Adj a b` appear in `krMstDirectedEdges` (`main.tex:644-647`). -/
+theorem primBackbone_adj_mem_krMstDirectedEdges (δ : α → α → ℝ) (δep : α → ℝ)
+    {kr : ℕ} (hkr : 1 ≤ kr) {a b : α} (hab : (primBackbone δ δep kr).Adj a b) :
+    (a, b) ∈ krMstDirectedEdges δ δep kr := by
+  classical
+  let init : KrMstState α :=
+    { connectedSet := {krMstStart δep}, mstGraph := ⊥, repairGraph := ⊥ }
+  have hpos : 0 < Fintype.card α := Fintype.card_pos
+  have hmain : ∀ t : ℕ, t ≤ Fintype.card α - 1 →
+      ∀ x y : α, ((krMstStep δ kr)^[t] init).mstGraph.Adj x y →
+        (x, y) ∈ (List.range t).flatMap fun s ↦
+          krMstStepEdges δ kr ((krMstStep δ kr)^[s] init) := by
+    intro t
+    induction t with
+    | zero =>
+      intro _ x y hxy
+      exact False.elim hxy
+    | succ t ih =>
+      intro ht x y hxy
+      have ht' : t ≤ Fintype.card α - 1 := by omega
+      set st := (krMstStep δ kr)^[t] init
+      have hne : ((Finset.univ \ st.connectedSet) ×ˢ st.connectedSet).Nonempty :=
+        krMstCut_nonempty_of_card_eq (by omega)
+          (krMstStep_connectedSet_card δ δep kr t ht')
+      set hMinEx := Finset.exists_min_image ((Finset.univ \ st.connectedSet) ×ˢ st.connectedSet)
+        (fun p ↦ δ p.fst p.snd) hne
+      set u := hMinEx.choose.fst
+      set wStar := hMinEx.choose.snd
+      rw [Function.iterate_succ_apply'] at hxy
+      have hmstEq :
+          (krMstStep δ kr st).mstGraph =
+            st.mstGraph ⊔ SimpleGraph.fromEdgeSet {s(u, wStar)} := by
+        simp only [krMstStep, hne, ↓reduceDIte, u, wStar]
+      rw [hmstEq] at hxy
+      rcases hxy with hprev | hnew
+      · obtain ⟨s, hs, hmem⟩ := List.mem_flatMap.mp (ih ht' x y hprev)
+        exact List.mem_flatMap.mpr
+          ⟨s, List.mem_range.mpr (Nat.lt_succ_of_lt (List.mem_range.mp hs)), hmem⟩
+      · rw [SimpleGraph.fromEdgeSet_adj, Set.mem_singleton_iff, Sym2.eq_iff] at hnew
+        obtain ⟨huw, hwu⟩ := (krMstStepEdges_spec δ kr st hne).right.right hkr
+        refine List.mem_flatMap.mpr ⟨t, List.mem_range.mpr (Nat.lt_succ_self t), ?_⟩
+        rcases hnew.left with ⟨rfl, rfl⟩ | ⟨rfl, rfl⟩
+        · exact huw
+        · exact hwu
+  exact hmain (Fintype.card α - 1) le_rfl a b hab
 
 end Algorithm3
 

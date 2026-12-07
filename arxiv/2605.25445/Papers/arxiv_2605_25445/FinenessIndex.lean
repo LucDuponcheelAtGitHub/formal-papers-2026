@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Xuan Gong, Dekui Peng, "Cofinal types of
-   topological groups", arXiv:2605.25445, https://arxiv.org/abs/2605.25445. Original paper
+   topological groups", arXiv:2605.25445v2, https://arxiv.org/abs/2605.25445v2. Original paper
    copyright (c) 2026 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -17,22 +17,22 @@ public import PaperLib.Order.Filter.Tukey.Additivity
 
 This module formalizes the definition and structural theory of $\kappa$-fineness and the fineness
 index $\mathfrak{fi}(P)$ of directed posets introduced in Section 2 of Gong and Peng
-(`arXiv:2605.25445` v2, `CofTypeTopG_revised.tex`):
+(`arXiv:2605.25445v2`, `CofTypeTopG_revised.tex`):
 
-1. **Definition of $\kappa$-Fineness and $\mathfrak{fi}(P)$ (`CofTypeTopG_revised.tex:317–324`)**:
-   a preordered set $P$ is $\kappa$-fine (`IsKappaFine κ P`) if every subset $A \subseteq P$ of
-   cardinality at most $\kappa$ is dominated by a countable subset of $P$; its fineness index
-   `finenessIndex P` equals $\mathrm{cof}(P)$ when $\mathrm{cof}(P) \le 1$, $\aleph_0$ when
-   $\mathrm{cof}(P) = \aleph_0$, and the least cardinal $\lambda$ such that $P$ is not
-   $\lambda$-fine when $\mathrm{cof}(P) > \aleph_0$.
-2. **Tukey Monotonicity, Regularity, and Bounds (`\label{Tukey}`, `\label{finein}`,
-   `\label{cont}`)**: downward preservation of $\kappa$-fineness under Tukey reductions,
+1. **Definition of $\kappa$-Fineness and $\mathfrak{fi}(P)$ (Definition 2.1,
+   `CofTypeTopG_revised.tex:317–324`)**: a preordered set $P$ is $\kappa$-fine (`IsKappaFine κ P`)
+   if every subset $A \subseteq P$ of cardinality at most $\kappa$ is dominated by a countable
+   subset of $P$; its fineness index `finenessIndex P` equals $\mathrm{cof}(P)$ when
+   $\mathrm{cof}(P) \le 1$, $\aleph_0$ when $\mathrm{cof}(P) = \aleph_0$, and the least cardinal
+   $\lambda$ such that $P$ is not $\lambda$-fine when $\mathrm{cof}(P) > \aleph_0$.
+2. **Tukey Monotonicity, Regularity, and Bounds (Lemma 2.3, Corollary 2.4, Lemma 2.5,
+   Corollary 2.6)**: downward preservation of $\kappa$-fineness under Tukey reductions,
    antitonicity of $\mathfrak{fi}(P)$, equality $\mathfrak{fi}(P) = \mathrm{add}(P)$ when
    $\mathrm{add}(P) > \aleph_0$, regularity of $\mathfrak{fi}(P)$, the evaluation
    $\mathfrak{fi}(\omega^\omega) = \mathfrak{b}$, and supplementary ZFC bounds comparing
    $\mathfrak{fi}(P)$ with $\mathrm{add}(P)$ and $\mathrm{cf}(\mathrm{cof}(P))$ (including the
    $[\aleph_\omega]^{<\omega}$ sharpness example when $\mathrm{cf}(\mathrm{cof}(P)) = \aleph_0$).
-3. **Countable Powers (`\label{finepower}`, `\label{omegapower}`)**: the universal reduction
+3. **Countable Powers (Proposition 2.13, Proposition 2.14)**: the universal reduction
    $\mathfrak{fi}(P) \le_T P^\omega$, its consequence $\mathfrak{fi}(P) \le_T P$ whenever
    $P^\omega =_T P$, and the three-regime formula for $\mathfrak{fi}(P^\omega)$.
 
@@ -60,28 +60,28 @@ index $\mathfrak{fi}(P)$ of directed posets introduced in Section 2 of Gong and 
 
 ## Source correspondence
 
-In `CofTypeTopG_revised.tex` (`arXiv:2605.25445` v2):
+In `CofTypeTopG_revised.tex` (`arXiv:2605.25445v2`):
 
-- Definition (`CofTypeTopG_revised.tex:317–324`): `IsKappaFine`, `finenessIndex`,
+- Definition 2.1 (`CofTypeTopG_revised.tex:317–324`): `IsKappaFine`, `finenessIndex`,
   `finenessIndex_eq_one_of_cof_eq_one`, `finenessIndex_eq_aleph0_of_cof_eq_aleph0`,
   `finenessIndex_eq_sInf_of_aleph0_lt_cof`.
-- `\label{Tukey}` (`CofTypeTopG_revised.tex:341–356`): `IsKappaFine.of_tukeyGe_lift`,
+- Lemma 2.3 (`CofTypeTopG_revised.tex:341–356`): `IsKappaFine.of_tukeyGe_lift`,
   `isKappaFine_of_tukeyGe`.
-- `\label{finein}` (`CofTypeTopG_revised.tex:358–359`): `finenessIndex_lift_le_of_tukeyGe`,
+- Corollary 2.4 (`CofTypeTopG_revised.tex:358–359`): `finenessIndex_lift_le_of_tukeyGe`,
   `finenessIndex_le_of_tukeyGe`.
-- `\label{cont}` (`CofTypeTopG_revised.tex:363–385`): `finenessIndex_eq_additivity_of_gt_aleph0`,
+- Lemma 2.5 (`CofTypeTopG_revised.tex:363–385`): `finenessIndex_eq_additivity_of_gt_aleph0`,
   `isRegular_finenessIndex`.
-- Corollary (`CofTypeTopG_revised.tex:387–421`): `finenessIndex_fun_nat_eq_boundingNumber`.
-- Proposition `\label{finepower}` and partial answer to `\label{Q:f(P)}`
+- Corollary 2.6 (`CofTypeTopG_revised.tex:387–421`): `finenessIndex_fun_nat_eq_boundingNumber`.
+- Proposition 2.13 and partial answer to Question 2.12
   (`CofTypeTopG_revised.tex:647–711`): `finenessIndex_le_fun_nat`,
   `finenessIndex_tukeyLe_of_fun_nat_tukeyEquiv`.
-- `\label{omegapower}` (`CofTypeTopG_revised.tex:715–766`): `finenessIndex_fun_nat_cases`,
+- Proposition 2.14 (`CofTypeTopG_revised.tex:715–766`): `finenessIndex_fun_nat_cases`,
   `finenessIndex_fun_nat_of_aleph0_lt_additivity`,
   `finenessIndex_fun_nat_of_additivity_eq_aleph0`, `finenessIndex_fun_nat_of_cof_eq_aleph0`.
 
 ## Formalization notes
 
-None for the definitions and theorems of `CofTypeTopG_revised.tex` (`arXiv:2605.25445` v2).
+None for the definitions and theorems of `CofTypeTopG_revised.tex` (`arXiv:2605.25445v2`).
 The auxiliary theorems `additivity_le_finenessIndex_and_le_cof_ord_cof` and
 `finenessIndex_finset_aleph_omega0_counterexample` are included as supplementary ZFC results
 showing that $\mathrm{add}(P) \le \mathfrak{fi}(P)$ holds whenever $\mathrm{cof}(P) > \aleph_0$,

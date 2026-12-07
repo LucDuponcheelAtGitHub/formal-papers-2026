@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Peter Cotton, "Marginally Useful: An
-   Information-Gap Identity in Conformal Prediction", arXiv:2608.07479 (v1),
+   Information-Gap Identity in Conformal Prediction", arXiv:2608.07479 (v2),
    https://arxiv.org/abs/2608.07479. Original paper copyright (c) 2026 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -23,7 +23,7 @@ import Mathlib.MeasureTheory.Integral.Lebesgue.Add
 
 Formalizes Sections 1, 2, and 4 (normalized residual score) of Peter Cotton,
 *Marginally Useful: An Information-Gap Identity in Split Conformal Prediction*
-(`arXiv:2608.07479v1`):
+(`arXiv:2608.07479v2`):
 
 1. Nonconformity scores: the canonical absolute-residual regression score
    $s(x, y) = |y - \hat{\mu}(x)|$ and the heteroscedastic normalized residual score
@@ -58,21 +58,23 @@ Formalizes Sections 1, 2, and 4 (normalized residual score) of Peter Cotton,
 
 ## Source correspondence
 
-* `\eqref{eq:marginal}` in `marginally-useful.tex`:
+* Eq. (1) in `marginally-useful.tex`:
   `Papers.arxiv_2608_07479.splitConformal_marginal_coverage`.
-* `\eqref{eq:q}` in `marginally-useful.tex`:
+* Eq. (2) in `marginally-useful.tex`:
   `Papers.arxiv_2608_07479.conformalRank`, `Papers.arxiv_2608_07479.splitConformalQuantile`.
-* `\eqref{eq:set}` in `marginally-useful.tex`:
+* Eq. (3) in `marginally-useful.tex`:
   `Papers.arxiv_2608_07479.splitConformalSet`,
   `Papers.arxiv_2608_07479.splitConformalPredictionSet`,
   `Papers.arxiv_2608_07479.splitConformalSet_absResidual_eq_Icc`.
-* Section 4 (`\section{Discussion}`) in `marginally-useful.tex`:
+* Section 4 (Discussion) in `marginally-useful.tex`:
   `Papers.arxiv_2608_07479.normalizedResidualScore`,
   `Papers.arxiv_2608_07479.splitConformalSet_normalizedResidual_eq_Icc`.
 
 ## Formalization Notes
 
-None.
+* `splitConformalQuantile` takes values in `EReal` so that edge cases $k > n$ ($\hat{q} = +\infty$)
+  and $k = 0$ ($\hat{q} = -\infty$) are handled without partiality.
+* `splitConformal_marginal_coverage` assumes `0 ≤ αLevel` so that $1 - \alpha \le 1$ when $k > n$.
 -/
 
 public section
@@ -151,6 +153,18 @@ noncomputable def splitConformalQuantile {n : ℕ} (sCal : Fin n → ℝ) (α : 
         lt_of_lt_of_le (Nat.sub_lt (Nat.pos_of_ne_zero h0) zero_lt_one) hn⟩ : Fin n)
       sCal : ℝ) : EReal)
   else ⊤
+
+theorem splitConformalQuantile_def {n : ℕ} (sCal : Fin n → ℝ) (α : ℝ) :
+    splitConformalQuantile sCal α =
+      if h0 : conformalRank n α = 0 then ⊥
+      else if hn : conformalRank n α ≤ n then
+        ((TauCeti.orderStatistic
+          (⟨conformalRank n α - 1,
+            lt_of_lt_of_le (Nat.sub_lt (Nat.pos_of_ne_zero h0) zero_lt_one) hn⟩ : Fin n)
+          sCal : ℝ) : EReal)
+      else ⊤ := by
+  delta splitConformalQuantile
+  rfl
 
 /-- Split-conformal prediction set $C_{\hat{q}}(x) = \{y : s(x, y) \le \hat{q}\}$ at threshold
 $\hat{q} \in \overline{\mathbb{R}}$. -/
@@ -372,7 +386,7 @@ private lemma lintegral_sum_indicator_one {Ω ι : Type*} [MeasurableSpace Ω] (
 /-- **Finite-sample split-conformal marginal coverage guarantee**: if
 $(X_1, Y_1), \dots, (X_{n+1}, Y_{n+1})$ are finitely exchangeable random pairs under a probability
 measure $P$ and $s : \mathcal{X} \times \mathcal{Y} \to \mathbb{R}$ is jointly measurable, then
-for every $\alpha \in \mathbb{R}$,
+for every $\alpha \ge 0$,
 $$P\big(Y_{n+1} \in C_\alpha(X_{n+1})\big) \ge 1 - \alpha.$$ -/
 theorem splitConformal_marginal_coverage {Ω α Y : Type*} [MeasurableSpace Ω]
     [MeasurableSpace α] [MeasurableSpace Y] {P : Measure Ω} [IsProbabilityMeasure P]

@@ -21,8 +21,8 @@ import Mathlib.MeasureTheory.Integral.IntervalIntegral.FundThmCalculus
 
 This module completes the core second-order expansion theorem of Section 3.2 of
 `arXiv:2608.13105v1` (`Tomography.tex:480–575`):
-- Coefficient matching `pert_coeff_match` identifying `(y₁, T₀, T₁, y₂, T₂)` uniquely with
-  `(pertY1, pertZeroOrderTime, pertT1, pertY2, pertT2)`.
+- Internal coefficient matching (exposed via `pert_Jv_expansion`) identifying `(y₁, T₀, T₁, y₂, T₂)`
+  uniquely with `(pertY1, pertZeroOrderTime, pertT1, pertY2, pertT2)`.
 - Main theorem `pert_Jv_expansion`: $\mathbf{J}_v(L) = \mathbf{J}_\infty(L) +
   \epsilon \mathbf{Q}[\mathbf{F}](L) + \epsilon^2 \mathbf{P}[\mathbf{F}](L) + O(\epsilon^3)$.
 - Non-vacuity witness `exists_pert_Jv_expansion_witness` for a nonzero constant normal force.

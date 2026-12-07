@@ -57,15 +57,14 @@ and Appendix A.1 of
 
 ## Source correspondence
 
-- `main.tex`, Section `\label{sec:formulation}` (lines 194–290)
-  and Appendix `\label{app:proof_prop_client}` (lines 880–925).
+- `main.tex`, Section 3 (lines 194–290) and Appendix A.1 (lines 880–925).
 
 ## Formalization Notes
 
 None.
 -/
 
-@[expose] public section
+public section
 
 open MeasureTheory Set
 open scoped ENNReal NNReal Matrix Matrix.Norms.Frobenius RealInnerProductSpace
@@ -79,6 +78,7 @@ section MixtureAndLagrangian
 /-- Mixture of Wasserstein balls ambiguity set: convex combinations
 `∑ g, ENNReal.ofReal (α g) • Q_g g` of local Wasserstein ambiguity ball members `Q_g g` with
 nonnegative weights summing to `1`. -/
+@[expose]
 noncomputable def mixtureWassersteinAmbiguitySet {E : Type*} [NormedAddCommGroup E]
     [MeasurableSpace E] {K G : ℕ} (r : Fin G → ℝ) (κ : ℝ)
     (P₀ : Fin G → Measure (E × EuclideanSpace ℝ (Fin K))) :
@@ -160,6 +160,7 @@ theorem support_null_of_mem_mixtureWassersteinAmbiguitySet {E : Type*}
 /-- Client-level augmented Lagrangian combining the local worst-case Crammer–Singer risk over
 `wassersteinAmbiguitySet r_g κ P₀_g` with the quadratic consensus penalty
 `(ρ / 2) * ‖M_g - M + μ_g‖_F^2`. -/
+@[expose]
 noncomputable def localAugmentedLagrangian {K P : ℕ} [NeZero K] {E : Type*}
     [NormedAddCommGroup E] [NormedSpace ℝ E] [MeasurableSpace E]
     (e : E ≃ₗ[ℝ] (Fin P → ℝ)) (r_g κ ρ : ℝ)
@@ -182,6 +183,7 @@ theorem localAugmentedLagrangian_def {K P : ℕ} [NeZero K] {E : Type*}
   rfl
 
 /-- Global augmented Lagrangian `∑ g, α g * localAugmentedLagrangian ...` across `G` clients. -/
+@[expose]
 noncomputable def globalAugmentedLagrangian {K P G : ℕ} [NeZero K] {E : Type*}
     [NormedAddCommGroup E] [NormedSpace ℝ E] [MeasurableSpace E]
     (e : E ≃ₗ[ℝ] (Fin P → ℝ)) (α r : Fin G → ℝ) (κ ρ : ℝ)
@@ -209,6 +211,7 @@ section ClientSubproblemAndIntegrability
 
 /-- Epigraph objective of the convex client subproblem:
 `lam_g * r_g + (N_g : ℝ)⁻¹ * ∑ n, s n + (ρ / 2) * ‖M_g - M + μ_g‖_F^2`. -/
+@[expose]
 noncomputable def clientSubproblemObjective {K P N_g : ℕ} (r_g ρ : ℝ)
     (M μ_g M_g : Matrix (Fin K) (Fin P) ℝ) (lam_g : ℝ) (s : Fin N_g → ℝ) : ℝ :=
   lam_g * r_g + (N_g : ℝ)⁻¹ * ∑ n : Fin N_g, s n + (ρ / 2) * ‖M_g - M + μ_g‖ ^ 2
@@ -222,6 +225,7 @@ theorem clientSubproblemObjective_def {K P N_g : ℕ} (r_g ρ : ℝ)
 
 /-- Feasibility predicate for the client epigraph subproblem, encoding the nominal sample loss
 constraints, label-flip slack constraints, and dual-norm bounds. -/
+@[expose]
 def IsClientSubproblemFeasible {K P N_g : ℕ} [NeZero K] {E : Type*}
     [NormedAddCommGroup E] [NormedSpace ℝ E] (e : E ≃ₗ[ℝ] (Fin P → ℝ)) (κ : ℝ)
     (samples : Fin N_g → E × EuclideanSpace ℝ (Fin K))
@@ -310,6 +314,7 @@ theorem isClientSubproblemFeasible_iff_localRobustLoss {K P N_g : ℕ} [NeZero K
       simpa [hne] using hle
 
 /-- Reformulated client objective with slack variables eliminated in favor of `localRobustLoss`. -/
+@[expose]
 noncomputable def clientReformulatedObjective {K P N_g : ℕ} [NeZero K] {E : Type*}
     [NormedAddCommGroup E] [NormedSpace ℝ E] (e : E ≃ₗ[ℝ] (Fin P → ℝ))
     (r_g κ ρ : ℝ) (samples : Fin N_g → E × EuclideanSpace ℝ (Fin K))
@@ -578,6 +583,7 @@ section WassersteinDROStrongDuality
 
 /-- One-dimensional empirical Wasserstein DRO dual objective
 `λ * r_g + N_g⁻¹ ∑ n, L_n(M_g, λ)`. -/
+@[expose]
 noncomputable def droDualObj {K P N_g : ℕ} [NeZero K] {E : Type*}
     [NormedAddCommGroup E] [NormedSpace ℝ E] (e : E ≃ₗ[ℝ] (Fin P → ℝ))
     (r_g κ : ℝ) (samples : Fin N_g → E × EuclideanSpace ℝ (Fin K))
@@ -853,12 +859,14 @@ theorem exists_dualMin_wassersteinDRO {K P N_g : ℕ} [NeZero K] [NeZero N_g] {E
       linarith
 
 /-- Finite set of alternative class indices `k : Fin K` whose one-hot vector differs from `y_n`. -/
+@[expose]
 noncomputable def flipIndexSet {K : ℕ} (y_n : EuclideanSpace ℝ (Fin K)) :
     Finset (Fin K) := by
   classical
   exact Finset.univ.filter (fun k : Fin K ↦ oneHotLabel k ≠ y_n)
 
 /-- Alternative class index `k ≠ y_n` maximizing the Crammer–Singer loss at `(M_g, x_n)`. -/
+@[expose]
 noncomputable def optimalFlipIdx {K P : ℕ} [NeZero K] {E : Type*}
     [NormedAddCommGroup E] [NormedSpace ℝ E] (e : E ≃ₗ[ℝ] (Fin P → ℝ))
     (M_g : Matrix (Fin K) (Fin P) ℝ) (x_n : E) {y_n : EuclideanSpace ℝ (Fin K)}
@@ -940,6 +948,7 @@ theorem localRobustLoss_antitone {K P : ℕ} [NeZero K] {E : Type*}
 
 /-- Three-branch support points `(x_n, y_n)`, `(x_n, yFlip n)`, and `zExtra` indexed by
 `Fin N_g × Fin 3` for primal Wasserstein attainment. -/
+@[expose]
 noncomputable def threeBranchPts {K N_g : ℕ} {E : Type*}
     (samples : Fin N_g → E × EuclideanSpace ℝ (Fin K))
     (yFlip : Fin N_g → EuclideanSpace ℝ (Fin K))
@@ -952,6 +961,7 @@ noncomputable def threeBranchPts {K N_g : ℕ} {E : Type*}
 
 /-- Probability weights over `Fin N_g × Fin 3` splitting mass `(1 / N_g)` across unperturbed,
 label-flipped, and feature-shifted transport branches. -/
+@[expose]
 noncomputable def threeBranchWeights (N_g : ℕ) [NeZero N_g]
     (w : Fin N_g → ℝ) (ε : ℝ) : Fin N_g × Fin 3 → ℝ :=
   let n₀ : Fin N_g := ⟨0, NeZero.pos N_g⟩

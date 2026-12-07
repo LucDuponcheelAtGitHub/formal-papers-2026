@@ -1,10 +1,12 @@
 # Effect of Edge-Stretching on Steklov Eigenvalues and Sharp Steklov Eigenvalue Bounds on Leaf-Boundary Trees
 
-Lean 4 formalization of **Jiangdong Ai, Yizhe Ji, Xiaopan Lian, and Kun Yang**, *"Effect of edge-stretching on Steklov eigenvalues and sharp Steklov eigenvalue bounds on leaf--boundary trees"*, `arXiv:2603.26251v2`.
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
+Lean 4 formalization of **Jiangdong Ai, Yizhe Ji, Xiaopan Lian, and Kun Yang**, *"Effect of edge-stretching on Steklov eigenvalues and sharp Steklov eigenvalue bounds on leaf--boundary trees"*, `arXiv:2603.26251v1`.
 
 ## Formalization Notes
 
-The notes below record three boundary-case statement and proof discrepancies encountered while formalizing `arXiv:2603.26251v2` (`final2.tex`), together with their Lean counterexamples and amended formulations.
+The notes below record three boundary-case statement and proof discrepancies encountered while formalizing `arXiv:2603.26251v1` (`final2.tex`), together with their Lean counterexamples and amended formulations.
 
 ### 1. Two-Vertex Tree `K₂` (`|V| = 2`) in Corollary 2.3 and Theorem 1.8
 
@@ -32,14 +34,14 @@ The notes below record three boundary-case statement and proof discrepancies enc
 - **Title**: *Effect of edge-stretching on Steklov eigenvalues and sharp Steklov eigenvalue bounds on leaf--boundary trees*
 - **Author(s)**: Jiangdong Ai, Yizhe Ji, Xiaopan Lian, Kun Yang
 - **Copyright**: Copyright © 2026 Jiangdong Ai, Yizhe Ji, Xiaopan Lian, Kun Yang (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2603.26251 (`arXiv:2603.26251v2`); arXiv math.CO (2026)
+- **Source**: https://arxiv.org/abs/2603.26251 (`arXiv:2603.26251v1`); arXiv math.CO (2026)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` are an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
 
 ## Scope
 
-Every mathematical definition, lemma, proposition, theorem, corollary, example, and mismatch observation in `arXiv:2603.26251v2` (`final2.tex`) is formalized inside `namespace Papers.arxiv_2603_26251` and proved under **standard Lean axioms** (`propext`, `Classical.choice`, `Quot.sound`), with no external megatheorems and no unproved conjecture or preprint hypotheses.
+Every mathematical definition, lemma, proposition, theorem, corollary, example, and mismatch observation in `arXiv:2603.26251v1` (`final2.tex`) is formalized inside `namespace Papers.arxiv_2603_26251` and proved under **standard Lean axioms** (`propext`, `Classical.choice`, `Quot.sound`), with no external megatheorems and no unproved conjecture or preprint hypotheses.
 
 - **Section 1 & Section 2**: All definitions, lemmas, propositions, theorems, corollaries, and worked examples (Definition 1.1, Theorem 1.2, Corollary 1.3, Theorem 1.4, Definition 1.5, Theorem 1.6, Corollary 1.7, Theorem 1.8, Lemma 2.1, Proposition 2.2, Corollary 2.3, Lemma 2.4, Proposition 2.6, Lemma 2.7, Example 2.8, Lemma 2.9, Lemma 2.10, and Lemma 2.11) are formalized on `SimpleGraph` and `SimpleGraph.steklovEigenvalue`.
 - **Section 3 & Section 4**: The bounded-degree leaf-count tree family $\mathrm{TS}(\ell, D)$ (Problem 4.1) and the exact Steklov eigenvalues underlying Observation 3.1 (Figure 4) in $\mathrm{TS}(8, 3)$ ($\lambda_2(T_1) = 1/5 > (7 - \sqrt{17})/16 = \lambda_2(T_b^*(8, 3))$) and $\mathrm{TS}(6, 4)$ ($2/5 > 1/3$) are proved in `NumericalMismatch.lean`. Exhaustive unlabeled-tree enumeration tables (Tables 1–3), randomized sampling trials (Table 4), and the open extremal problems (Problems 4.1 and 4.2) are computational/exploratory material outside theorem scope.

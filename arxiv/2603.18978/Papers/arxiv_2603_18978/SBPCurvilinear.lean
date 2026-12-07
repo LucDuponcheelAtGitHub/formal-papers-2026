@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Marco Artiano, Hendrik Ranocha, "On
    Affordable High-Order Entropy-Conservative/Stable and Well-Balanced Methods for
-   Nonconservative Hyperbolic Systems", arXiv:2603.18978, https://arxiv.org/abs/2603.18978v1.
+   Nonconservative Hyperbolic Systems", arXiv:2603.18978, https://arxiv.org/abs/2603.18978v3.
    Original paper copyright (c) 2026 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -15,7 +15,7 @@ module
 Source paper attribution (adapted work):
 Adapted (AI-generated Lean 4 formalization) from: Marco Artiano, Hendrik Ranocha,
 "On Affordable High-Order Entropy-Conservative/Stable and Well-Balanced Methods for
-Nonconservative Hyperbolic Systems", arXiv:2603.18978 (v1), https://arxiv.org/abs/2603.18978v1.
+Nonconservative Hyperbolic Systems", arXiv:2603.18978 (v3), https://arxiv.org/abs/2603.18978v3.
 Original paper copyright (c) 2026 Marco Artiano, Hendrik Ranocha, licensed under CC BY 4.0
 (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see Section 5 of
 https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical statements
@@ -69,7 +69,7 @@ witnesses are constructed in `Papers.arxiv-2603.18978.SBPGLL2D`.
 None.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2603_18978
 
@@ -86,7 +86,7 @@ variable {d N : ℕ}
 (Fin N) ℝ` and contravariant metric components `metric j l : Fin N → ℝ` (representing
 `Ja^j_l = n̂^j_l`): for every physical coordinate `l` and every node `i`,
 `∑ j, (D j *ᵥ metric j l) i = 0`. -/
-def IsDiscreteMetricIdentity (D : Fin d → Matrix (Fin N) (Fin N) ℝ)
+@[expose] def IsDiscreteMetricIdentity (D : Fin d → Matrix (Fin N) (Fin N) ℝ)
     (metric : Fin d → Fin d → Fin N → ℝ) : Prop :=
   ∀ (l : Fin d) (i : Fin N), ∑ j : Fin d, (D j *ᵥ metric j l) i = 0
 
@@ -110,7 +110,7 @@ theorem IsDiscreteMetricIdentity.sum_eq_zero {D : Fin d → Matrix (Fin N) (Fin 
   simpa [Matrix.mulVec, dotProduct] using hM l i
 
 /-- Identity Cartesian metric `metric j l i = δ_{j, l}`. -/
-def cartesianMetric (d N : ℕ) : Fin d → Fin d → Fin N → ℝ :=
+@[expose] def cartesianMetric (d N : ℕ) : Fin d → Fin d → Fin N → ℝ :=
   fun j l _ ↦ if j = l then 1 else 0
 
 theorem cartesianMetric_def (d N : ℕ) :
@@ -134,7 +134,7 @@ theorem isDiscreteMetricIdentity_cartesianMetric {D : Fin d → Matrix (Fin N) (
 
 /-- Contravariant metric vectors `n̂¹ = (Y_η, -X_η)` and `n̂² = (-Y_ξ, X_ξ)` in two space
 dimensions. -/
-def curvilinearMetric2D (X_ξ X_η Y_ξ Y_η : Fin N → ℝ) : Fin 2 → Fin 2 → Fin N → ℝ :=
+@[expose] def curvilinearMetric2D (X_ξ X_η Y_ξ Y_η : Fin N → ℝ) : Fin 2 → Fin 2 → Fin N → ℝ :=
   ![![Y_η, -X_η], ![-Y_ξ, X_ξ]]
 
 theorem curvilinearMetric2D_def (X_ξ X_η Y_ξ Y_η : Fin N → ℝ) :
@@ -146,7 +146,7 @@ theorem curvilinearMetric2D_apply (X_ξ X_η Y_ξ Y_η : Fin N → ℝ) (j l : F
       (![![Y_η, -X_η], ![-Y_ξ, X_ξ]] : Fin 2 → Fin 2 → Fin N → ℝ) j l i := rfl
 
 /-- Nodal Jacobian `J = X_ξ Y_η - X_η Y_ξ` of a two-dimensional coordinate transformation. -/
-def curvilinearJacobian2D (X_ξ X_η Y_ξ Y_η : Fin N → ℝ) (i : Fin N) : ℝ :=
+@[expose] def curvilinearJacobian2D (X_ξ X_η Y_ξ Y_η : Fin N → ℝ) (i : Fin N) : ℝ :=
   X_ξ i * Y_η i - X_η i * Y_ξ i
 
 theorem curvilinearJacobian2D_def (X_ξ X_η Y_ξ Y_η : Fin N → ℝ) :
@@ -215,7 +215,7 @@ using the symmetric metric arithmetic average `{{n̂^j_l}}_{i, k}`:
 `∑ k, (2 D_{i,k} {{n̂^j_l}}_{i,k}) • fVol(u_i, u_k)
   + α ∑ k, (D_{i,k} {{n̂^j_l}}_{i,k}) • (HVol(u_i, u_k) *ᵥ ⟦g⟧_{u_i, u_k})
   + (1 - α) ∑ k, (D_{i,k} {{n̂^j_l}}_{i,k}) • (H(u_i) *ᵥ ⟦g⟧_{u_i, u_k})`. -/
-noncomputable def sbpCurvilinearVolTerm (α : ℝ) (D : Matrix (Fin N) (Fin N) ℝ)
+@[expose] noncomputable def sbpCurvilinearVolTerm (α : ℝ) (D : Matrix (Fin N) (Fin N) ℝ)
     (nJL : Fin N → ℝ)
     (fVol : (Fin n → ℝ) → (Fin n → ℝ) → (Fin n → ℝ))
     (H : (Fin n → ℝ) → Matrix (Fin n) (Fin m) ℝ)
@@ -254,7 +254,7 @@ theorem sbpCurvilinearVolTerm_apply (α : ℝ) (D : Matrix (Fin N) (Fin N) ℝ)
 
 /-- Total `d`-dimensional curvilinear SBP volume term summed over reference directions `j` and
 physical directions `l`. -/
-noncomputable def sbpCurvilinearVol (α : ℝ) (D : Fin d → Matrix (Fin N) (Fin N) ℝ)
+@[expose] noncomputable def sbpCurvilinearVol (α : ℝ) (D : Fin d → Matrix (Fin N) (Fin N) ℝ)
     (metric : Fin d → Fin d → Fin N → ℝ)
     (fVol : Fin d → (Fin n → ℝ) → (Fin n → ℝ) → (Fin n → ℝ))
     (H : Fin d → (Fin n → ℝ) → Matrix (Fin n) (Fin m) ℝ)
@@ -335,7 +335,7 @@ theorem sbpCurvilinearVol_const_eq_zero (α : ℝ) {D : Fin d → Matrix (Fin N)
 
 /-- Physical scaled outward boundary normal component `n^{phys}_l(b) = ∑ j, n^{ref}_j(b) n̂^j_l(i)`
 at boundary node `b` mapped to volume node `i = bndNode b`. -/
-def curvilinearBndNormal (bndNode : Fin Nb → Fin N) (nRef : Fin d → Fin Nb → ℝ)
+@[expose] def curvilinearBndNormal (bndNode : Fin Nb → Fin N) (nRef : Fin d → Fin Nb → ℝ)
     (metric : Fin d → Fin d → Fin N → ℝ) (l : Fin d) (b : Fin Nb) : ℝ :=
   ∑ j : Fin d, nRef j b * metric j l (bndNode b)
 
@@ -359,7 +359,7 @@ theorem curvilinearBndNormal_cartesianMetric (bndNode : Fin Nb → Fin N)
 /-- Mass-weighted curvilinear SBP surface term `M * SURF` at volume node `i`:
 the numerical interface flux evaluated along physical normals `curvilinearBndNormal` minus the
 contravariant physical boundary flux `∑ j, [Rᵀ B N_j R]_{i,i} • f̃^j(u_i)`. -/
-noncomputable def sbpCurvilinearMassSurf (α : ℝ) (bndNode : Fin Nb → Fin N)
+@[expose] noncomputable def sbpCurvilinearMassSurf (α : ℝ) (bndNode : Fin Nb → Fin N)
     (bW : Fin Nb → ℝ) (nRef : Fin d → Fin Nb → ℝ) (metric : Fin d → Fin d → Fin N → ℝ)
     (f : Fin d → (Fin n → ℝ) → (Fin n → ℝ))
     (fNum : Fin d → (Fin n → ℝ) → (Fin n → ℝ) → (Fin n → ℝ))
@@ -417,7 +417,7 @@ theorem sbpCurvilinearMassSurf_apply (α : ℝ) (bndNode : Fin Nb → Fin N)
             (∑ l : Fin d, metric j l i • f l (u i)) := rfl
 
 /-- Curvilinear SBP surface term `SURF = M⁻¹ (M * SURF)` for diagonal mass weights `mW`. -/
-noncomputable def sbpCurvilinearSurf (α : ℝ) (mW : Fin N → ℝ) (bndNode : Fin Nb → Fin N)
+@[expose] noncomputable def sbpCurvilinearSurf (α : ℝ) (mW : Fin N → ℝ) (bndNode : Fin Nb → Fin N)
     (bW : Fin Nb → ℝ) (nRef : Fin d → Fin Nb → ℝ) (metric : Fin d → Fin d → Fin N → ℝ)
     (f : Fin d → (Fin n → ℝ) → (Fin n → ℝ))
     (fNum : Fin d → (Fin n → ℝ) → (Fin n → ℝ) → (Fin n → ℝ))
@@ -451,7 +451,7 @@ theorem sbpCurvilinearSurf_apply (α : ℝ) (mW : Fin N → ℝ) (bndNode : Fin 
       (mW i)⁻¹ • sbpCurvilinearMassSurf α bndNode bW nRef metric f fNum H HNum g u uExt i := rfl
 
 /-- Full curvilinear SBP semi-discretization right-hand side `J ∂_t u_i = -VOL_i - SURF_i`. -/
-noncomputable def sbpCurvilinearRHS (α : ℝ) (D : Fin d → Matrix (Fin N) (Fin N) ℝ)
+@[expose] noncomputable def sbpCurvilinearRHS (α : ℝ) (D : Fin d → Matrix (Fin N) (Fin N) ℝ)
     (mW : Fin N → ℝ) (bndNode : Fin Nb → Fin N) (bW : Fin Nb → ℝ)
     (nRef : Fin d → Fin Nb → ℝ) (metric : Fin d → Fin d → Fin N → ℝ)
     (f : Fin d → (Fin n → ℝ) → (Fin n → ℝ))

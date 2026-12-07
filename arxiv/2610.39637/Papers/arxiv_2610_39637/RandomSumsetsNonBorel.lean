@@ -52,9 +52,9 @@ theorem (`thm_nonborel`) unconditionally under standard Lean axioms using
 ## Source correspondence
 
 * `sections/integers_B.tex`:
-  * `\label{IB:thm:nonborel}\ref{IB:nb3}` (lines 692–695, 925–959): `frakCOpen`, `frakCUnit`,
+  * Theorem 12.7(c) (lines 692–695, 925–959): `frakCOpen`, `frakCUnit`,
     `vanishingSubtreeMap`, `thm_nonborel_c`.
-  * `\label{IB:thm:nonborel}` (lines 681–696): `thm_nonborel`.
+  * Theorem 12.7 (lines 681–696): `thm_nonborel`.
 
 ## Formalization Notes
 

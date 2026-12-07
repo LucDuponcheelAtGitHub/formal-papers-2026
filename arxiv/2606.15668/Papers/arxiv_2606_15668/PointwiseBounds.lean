@@ -764,6 +764,13 @@ private theorem gradient_comp_norm_of_ne_zero {φ : ℝ → ℝ}
     ring
   exact hgd.gradient
 
+private theorem sphericalGrad_eq_zero_of_not_differentiableAt
+    {f : EuclideanSpace ℝ (Fin N) → ℝ} {x : EuclideanSpace ℝ (Fin N)}
+    (hf : ¬ DifferentiableAt ℝ f x) : sphericalGrad f x = 0 := by
+  rw [sphericalGrad_def, TauCeti.tangentialGrad_def, gradient,
+    fderiv_zero_of_not_differentiableAt hf, map_zero]
+  simp
+
 /-- The spherical gradient of any radial profile `y ↦ φ ‖y‖` vanishes everywhere. -/
 @[simp]
 theorem sphericalGrad_comp_norm (φ : ℝ → ℝ) (x : EuclideanSpace ℝ (Fin N)) :
@@ -796,9 +803,7 @@ theorem sphericalGrad_comp_norm (φ : ℝ → ℝ) (x : EuclideanSpace ℝ (Fin 
           filter_upwards [Ioi_mem_nhds hx_pos] with s hs
           rw [norm_smul, hθ, mul_one, Real.norm_of_nonneg hs.le]
         exact hφ (hray.congr_of_eventuallyEq hev.symm)
-      rw [sphericalGrad_def, TauCeti.tangentialGrad_def, gradient,
-        fderiv_zero_of_not_differentiableAt hnot, map_zero]
-      simp
+      exact sphericalGrad_eq_zero_of_not_differentiableAt hnot
 
 /-- For `r > 0` and `ω ∈ S^{N-1}`, the radial derivative of `y ↦ φ ‖y‖` equals `deriv φ r`. -/
 theorem radialDeriv_comp_norm (φ : ℝ → ℝ)

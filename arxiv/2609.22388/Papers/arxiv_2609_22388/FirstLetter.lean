@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Daniel Parrochia, "Descartes' Circle
-   Theorem, Princess Elizabeth, and Spinors", arXiv:2609.22388 (v1),
+   Theorem, Princess Elizabeth, and Spinors", arXiv:2609.22388 (v2),
    https://arxiv.org/abs/2609.22388. Original paper copyright (c) 2026 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -19,7 +19,7 @@ import Mathlib.Tactic
 
 This module formalizes Section 2 (and the Bos projection formulas in Section 3, Footnote 4) of
 Daniel Parrochia's *"Descartes' Circle Theorem, Princess Elizabeth, and Spinors"*
-(`arXiv:2609.22388v1`) under standard Lean axioms:
+(`arXiv:2609.22388v2`) under standard Lean axioms:
 
 1. **Descartes' radii polynomial and first-letter algebraic elimination**:
    - `Papers.«arxiv-2609.22388».firstLetter_linear_z_equation` and
@@ -47,7 +47,7 @@ Daniel Parrochia's *"Descartes' Circle Theorem, Princess Elizabeth, and Spinors"
 
 ## Source correspondence
 
-- `Appolonius.tex` (`arXiv:2609.22388v1`), Section 2 (lines
+- `Appolonius.tex` (`arXiv:2609.22388v2`), Section 2 (lines
   92--144) and Section 3 Footnote 4 (lines 193--197).
 -/
 

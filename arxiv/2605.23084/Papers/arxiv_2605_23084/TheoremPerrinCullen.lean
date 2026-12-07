@@ -77,8 +77,8 @@ Eric F. Bravo, and Florian Luca, *Cullen and Woodall numbers in Padovan and Perr
 ## Source correspondence
 
 - `Cullen_and_Woodall_numbers_in_Padovan_and_Perrin_sequences.tex`
-  (§1.1 `\label{thm:2}`, Corollary 1.4, lines 92–98; §4 `\label{main:eqn2}`, lines
-  1183–1297).
+  (§1.1 Theorem 1.3 and Corollary 1.4, lines 92–98; §4 Equations (4.1)–(4.2), §4.1 Lemma 4.1, and
+  §4.2 Equations (4.6)–(4.7), lines 1183–1297).
 
 ## Formalization Notes
 

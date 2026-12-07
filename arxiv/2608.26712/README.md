@@ -1,5 +1,7 @@
 # Signless Laplacian Spectral Conditions for Rainbow Matchings in a Collection of Bipartite Graphs (`arXiv:2608.26712v2`)
 
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of Zhiwei Guo, Nanxi Pan, Li Li, and Yangyang Chen, *Signless Laplacian spectral conditions for rainbow matchings in a collection of bipartite graphs* (`arXiv:2608.26712v2`, `Main.tex`).
 
 ## Scope

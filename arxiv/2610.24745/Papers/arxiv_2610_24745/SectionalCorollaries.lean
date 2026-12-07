@@ -23,11 +23,11 @@ Formalization of Corollary 1.5 (`\label{cor1}`), replacing the Ricci curvature a
 Hessian comparison hypotheses of Theorem 1.4 (`\label{thm-main}`) with a sectional curvature lower
 bound `Sec_g ≥ -ρ²` (`ρ ≥ 0`) on `B_R(p)`, together with Euclidean specializations
 (`Λ(R, 0, 0, 0) = 1 / R²`), Remark 1.8 (`\label{rem3}`) Euclidean part (iv) estimates with
-`max (1 / R ^ 2) (1 / R)`, and half-ball scale asymptotics for `arXiv:2610.24745v1` (*Interior
+`max (1 / R ^ 2) (1 / R)`, and half-ball scale asymptotics for `arXiv:2610.24745v2` (*Interior
 gradient estimates for mean curvature equations on Riemannian manifolds*, by Weiyang Li and
 Fanheng Xu), under standard Lean axioms.
 
-## Main declarations and source correspondence (`arXiv:2610.24745v1`)
+## Main declarations and source correspondence (`arXiv:2610.24745v2`)
 
 All declarations live in `Papers.«arxiv-2610.24745»`:
 - Corollary 1.5 scale identities and half-ball asymptotics (`\label{cor1}`, Section 4 L3498–3648):

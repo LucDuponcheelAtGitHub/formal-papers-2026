@@ -28,7 +28,7 @@ import Mathlib.Tactic.Linarith
 Polynomial-time (`Turing.MultiTapeTM.ComputableInPolyTime`) permutation-table encodings,
 list-iteration combinators, and the polynomial-time generator construction for `Aut(K_{n,n})`
 from Anatole Dahan, *Subgroup Accessibility in Group Order Logic* (`arXiv:2609.00499`,
-`limits.tex:29-36, 48-51`, `\label[lemma]{lem:symmetric_generators_limit}`, first bullet):
+`limits.tex:29-36, 48-51`, `lem:symmetric_generators_limit`, first bullet):
 
 - Permutation table encoding & operations: `encNatList`, `permToNatList`, `natListToPerm`,
   `natListSlice`, `decodePermFinset`, `permIdTable`, `permMulTable`, `permInvMulTable`,

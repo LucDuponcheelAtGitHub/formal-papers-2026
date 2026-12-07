@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work): Adapted (AI-generated Lean 4
 formalization) from: Harbir Antil, Alonso J. Bustos, Sean P. Carney,
 Benjamín Venegas, "Risk-averse optimization under distributional
-uncertainty with Rockafellian relaxation", arXiv:2604.00226 (v1),
+uncertainty with Rockafellian relaxation", arXiv:2604.00226 (v2),
 https://arxiv.org/abs/2604.00226. Original paper copyright (c) 2026
 the author(s), licensed under CC BY 4.0
 (https://creativecommons.org/licenses/by/4.0/), provided without
@@ -14,12 +14,10 @@ See README.md. -/
 
 public import PaperLib.Analysis.Variational.DirectMethod
 public import Mathlib.MeasureTheory.Function.LpSpace.Basic
-public import Papers.arxiv_2604_00226.ConstrainedRockafellians
 public import Papers.arxiv_2604_00226.CorruptedFormulation
 public import Papers.arxiv_2604_00226.PerturbationSpaces
 public import Papers.arxiv_2604_00226.Preliminaries
 public import Papers.arxiv_2604_00226.Smoothing
-public import Papers.arxiv_2604_00226.SmoothingStability
 public import Papers.arxiv_2604_00226.UncorruptedObjectives
 public import TauCeti.MeasureTheory.Function.Lp.Restriction
 
@@ -27,7 +25,9 @@ import Mathlib.MeasureTheory.Constructions.BorelSpace.Order
 import Mathlib.MeasureTheory.Function.ConvergenceInMeasure
 import Mathlib.MeasureTheory.Function.LpSeminorm.CompareExp
 import Mathlib.Topology.Instances.EReal.Lemmas
+import Papers.arxiv_2604_00226.ConstrainedRockafellians
 import Papers.arxiv_2604_00226.CorruptedPullback
+import Papers.arxiv_2604_00226.SmoothingStability
 import TauCeti.MeasureTheory.Function.Lp.UniformConvex
 
 /-!
@@ -35,7 +35,7 @@ import TauCeti.MeasureTheory.Function.Lp.UniformConvex
 
 This module formalizes the formulation, global `L¹`-finiteness and monotonicity bounds, and
 existence of minimizers (Theorem 5.4) for support-only corruptions in Section 5.3 of Antil, Bustos,
-Carney, and Venegas (`arXiv:2604.00226v1`, `Preprint.tex`, `\label{subsec:corruption to support}`).
+Carney, and Venegas (`arXiv:2604.00226v2`, `Preprint.tex`, Section 5.3).
 First-order necessary optimality conditions (Theorem 5.5) are formalized in
 `SupportCorruptionOptimality`, the `κ * ∫_{S_set} ρ dμ ≤ 1` sharpness counterexample is in
 `SupportCorruptionCounterexample`, and weak-strong `Γ`-convergence (Theorem 5.6) is in
@@ -62,18 +62,17 @@ First-order necessary optimality conditions (Theorem 5.5) are formalized in
 
 ## Source correspondence
 
-* `Preprint.tex` (`arXiv:2604.00226v1`),
-  `\label{subsec:corruption to support}`: eq. (5.5)
-  (`\label{eq:Rockafellian with corruption to support}`), the integral monotonicity/finiteness
+* `Preprint.tex` (`arXiv:2604.00226v2`),
+  Section 5.3: eq. (5.4), the integral monotonicity/finiteness
   remark (`Preprint.tex`, lines 1856–1860), and Theorem 5.4 (existence, lines 1864–1873, including
   `S_set = univ` with `ρ ∈ probDensitySet μ q` without `[IsFiniteMeasure μ]`).
 
 ## Source notes
 
-* In `arXiv:2604.00226v1`, Section 5.3 Theorem 5.4 (`Preprint.tex`, lines 1864–1873) inherits the
+* In `arXiv:2604.00226v2`, Section 5.3 Theorem 5.4 (`Preprint.tex`, lines 1864–1873) inherits the
   omission of a uniform lower bound on `g` even when `Z_ad` is bounded (`hg_bdd : ∃ c, ∀ u, c ≤ g u`
   is required in all Theorem 5.4 existence variants below).
-* In `arXiv:2604.00226v1`, Section 5.3 Theorem 5.4 (`Preprint.tex`, lines 1844, 1864–1873) only
+* In `arXiv:2604.00226v2`, Section 5.3 Theorem 5.4 (`Preprint.tex`, lines 1844, 1864–1873) only
   assumes `ρ ∈ P` (`∫_Ξ ρ dμ = 1`) and `1 < κ`, which allows `κ * ∫_{S_set} ρ dμ ≤ 1` when `ρ`
   carries mass outside `S_set` (witnessed by `not_exists_minimizer_support_missing_kappa_integral`
   in `SupportCorruptionCounterexample`); existence on general `S_set` requires
@@ -124,7 +123,7 @@ theorem smoothedSupportCorruptedObj_eq_smoothedCorruptedObj (μ : Measure Ξ) (q
   rw [smoothedSupportCorruptedObj_def, controlObj_def, smoothedCorruptedObj_def]
 
 /-- The smoothed support-corrupted Rockafellian `Φ_ε^δ : (Z × ℝ) × L^{q'}(Ξ; Ξ) → EReal`
-(eq. (5.5)). -/
+(eq. (5.4)). -/
 noncomputable def smoothedSupportCorruptedRockafellian (μ : Measure Ξ) (q q' : ℝ≥0∞)
     (S_set : Set Ξ) (ζ : ℝ → ℝ) (δ κ θ : ℝ) (f₀ : Z → EReal) (g : U → ℝ) (s : Ξ → Z → U)
     (ρ : Lp ℝ q μ) (η_ε : Lp Ξ q' μ) (H_bT : Lp Ξ q' μ → ℝ) (D_tb : Set (Lp Ξ q' μ))
@@ -251,7 +250,7 @@ theorem smoothedSupportRockafellianOn_of_notMem {Z_ad : Set Z} {ℙ μ : Measure
   classical simp [smoothedSupportRockafellianOn, hp]
 
 /-- Monotonicity bound `I_ε[J_{+, δ}(z, γ; ω_ε(tb)) ρ] ≤ I[J_{+, δ}(z, γ; ω_ε(tb)) ρ]`
-(`Preprint.tex`, eq. after (5.5)). -/
+(`Preprint.tex`, display after eq. (5.4)). -/
 theorem lintegral_support_set_le_lintegral (μ : Measure Ξ) {q q' : ℝ≥0∞} (S_set : Set Ξ)
     (ζ : ℝ → ℝ) (δ : ℝ) (g : U → ℝ) (s : Ξ → Z → U) (ρ : Lp ℝ q μ) (η_ε tb : Lp Ξ q' μ)
     (z : Z) (γ : ℝ) :

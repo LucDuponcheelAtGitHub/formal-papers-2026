@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: H. S. Behmanush, M. Küçükaslan, "A
-   generalization of the Lebesgue density theorem via modulus density", arXiv:2604.13626,
+   generalization of the Lebesgue density theorem via modulus density", arXiv:2604.13626v1,
    https://arxiv.org/abs/2604.13626. Original paper copyright (c) 2026 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -16,102 +16,100 @@ import Mathlib.Analysis.Real.Cardinality
 /-!
 # The Modulus Density Topology $\tau_\gamma$
 
-This module formalizes Section 2 (Theorems 2.1–2.2, Definition 2.3, Proposition 2.4,
-Theorems 2.5–2.6, Example 2.7, Theorems 2.8–2.11, Definition 2.12, Theorem 2.13, Corollary 2.14,
-and the erratum disproof of Theorem 2.15 together with Corollary 2.16) of H. S. Behmanush and
-M. Küçükaslan, *A generalization of the Lebesgue density theorem via modulus density*
-(`arXiv:2604.13626`), under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`).
+This module formalizes Section 2 (Theorems 7–15, Definitions 5–6, Proposition 5, Example 2,
+Corollary 2, the disproof of Theorem 16, and Corollary 3) of H. S. Behmanush and M. Küçükaslan,
+*A generalization of the Lebesgue density theorem via modulus density* (`arXiv:2604.13626v1`), under
+standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`).
 
 ## Main declarations
 
-* `Papers.«arxiv-2604.13626».IsModulusDensityOpen`, `Papers.«arxiv-2604.13626».ModulusDensitySpace`,
-  `Papers.«arxiv-2604.13626».instTopologicalSpaceModulusDensitySpace`: $\gamma$-density-open sets
-  and the modulus density topology $\tau_\gamma$ on `ℝ` (Theorem 2.1).
-* `Papers.«arxiv-2604.13626».isModulusDensityOpen_iff_of_asymp_equiv`,
-  `Papers.«arxiv-2604.13626».instTopologicalSpaceModulusDensitySpace_eq_of_asymp_equiv`:
-  invariance of $\tau_\gamma$ under asymptotic equivalence of moduli (Theorem 2.2).
-* `Papers.«arxiv-2604.13626».IsModulusDensityNhds`,
-  `Papers.«arxiv-2604.13626».isModulusDensityOpen_iff_forall_nhds`: $\tau_\gamma$-neighborhoods
-  (Definition 2.3 and Proposition 2.4).
-* `Papers.«arxiv-2604.13626».isModulusDensityOpen_imp_isDensityOpen`,
-  `Papers.«arxiv-2604.13626».isModulusDensityOpen_iff_isDensityOpen_of_conditionA`,
-  `Papers.«arxiv-2604.13626».homeomorphDensitySpaceOfConditionA`: $\tau_\gamma \subseteq \tau_d$
-  and coincidence $\tau_\gamma = \tau_d$ under Condition (A) (Theorems 2.5–2.6).
-* `Papers.«arxiv-2604.13626».dyadicDensityOpenExample`,
-  `Papers.«arxiv-2604.13626».not_isModulusDensityOpen_logModulus_dyadicDensityOpenExample`,
-  `Papers.«arxiv-2604.13626».IsPsiDensityOpen`,
-  `Papers.«arxiv-2604.13626».isPsiDensityOpen_imp_isModulusDensityOpen`: separation from $\tau_d$
-  and comparison $\tau_\psi \subseteq \tau_\gamma$ (Example 2.7 and Theorem 2.8).
-* `Papers.«arxiv-2604.13626».isClosed_modulusDensitySpace_of_countable`,
-  `Papers.«arxiv-2604.13626».not_separableSpace_modulusDensitySpace`,
-  `Papers.«arxiv-2604.13626».isCompact_modulusDensitySpace_iff_finite`: countable closed sets,
-  non-separability, and compactness iff finiteness (Theorem 2.9).
-* `Papers.«arxiv-2604.13626».accPt_modulusDensitySpace_of_limsup_sdiff_pos`,
-  `Papers.«arxiv-2604.13626».accPt_modulusDensitySpace_iff_limsup_sdiff_pos_of_conditionA`,
-  `Papers.«arxiv-2604.13626».accPt_modulusDensitySpace_iff_limsup_sdiff_pos_of_isClosed`:
-  characterization of $\tau_\gamma$-limit points via outer-measure $\limsup$ (Theorem 2.10).
-* `Papers.«arxiv-2604.13626».IsMeasurableKernel`,
-  `Papers.«arxiv-2604.13626».interior_modulusDensitySpace_eq_inter_of_isMeasurableKernel`,
-  `Papers.«arxiv-2604.13626».IsModulusDensityDiscrete`,
-  `Papers.«arxiv-2604.13626».isRegularOpen_modulusDensitySpace_iff_of_conditionA`,
-  `Papers.«arxiv-2604.13626».modulusDensityIdeals_eq_of_conditionA`,
-  `Papers.«arxiv-2604.13626».closure_modulusDensitySpace_ae_eq_of_conditionA`: interior formula,
-  regular open sets, four-ideal coincidence, and closure equivalence (Theorem 2.11, Definition 2.12,
-  Theorem 2.13, Corollary 2.14).
-* `Papers.«arxiv-2604.13626».regularSpace_modulusDensitySpace_idModulus`,
-  `Papers.«arxiv-2604.13626».exists_separation_ratDiffZero_zero_idModulus`,
-  `Papers.«arxiv-2604.13626».not_forall_not_regularSpace_modulusDensitySpace`,
-  `Papers.«arxiv-2604.13626».not_metrizableSpace_modulusDensitySpace`: Lusin–Menchoff regularity
-  refuting Theorem 2.15, and unconditional non-metrizability (Corollary 2.16).
+* `Papers.arxiv_2604_13626.IsModulusDensityOpen`, `Papers.arxiv_2604_13626.ModulusDensitySpace`,
+  `Papers.arxiv_2604_13626.instTopologicalSpaceModulusDensitySpace`: $\gamma$-density-open sets
+  and the modulus density topology $\tau_\gamma$ on `ℝ` (Theorem 7).
+* `Papers.arxiv_2604_13626.isModulusDensityOpen_iff_of_asymp_equiv`,
+  `Papers.arxiv_2604_13626.instTopologicalSpaceModulusDensitySpace_eq_of_asymp_equiv`:
+  invariance of $\tau_\gamma$ under asymptotic equivalence of moduli (Theorem 8).
+* `Papers.arxiv_2604_13626.IsModulusDensityNhds`,
+  `Papers.arxiv_2604_13626.isModulusDensityOpen_iff_forall_nhds`: $\tau_\gamma$-neighborhoods
+  (Definition 5 and Proposition 5).
+* `Papers.arxiv_2604_13626.isModulusDensityOpen_imp_isDensityOpen`,
+  `Papers.arxiv_2604_13626.isModulusDensityOpen_iff_isDensityOpen_of_conditionA`,
+  `Papers.arxiv_2604_13626.homeomorphDensitySpaceOfConditionA`: $\tau_\gamma \subseteq \tau_d$
+  and coincidence $\tau_\gamma = \tau_d$ under Condition (A) (Theorems 9–10).
+* `Papers.arxiv_2604_13626.dyadicDensityOpenExample`,
+  `Papers.arxiv_2604_13626.not_isModulusDensityOpen_logModulus_dyadicDensityOpenExample`,
+  `Papers.arxiv_2604_13626.IsPsiDensityOpen`,
+  `Papers.arxiv_2604_13626.isPsiDensityOpen_imp_isModulusDensityOpen`: separation from $\tau_d$
+  and comparison $\tau_\psi \subseteq \tau_\gamma$ (Example 2 and Theorem 11).
+* `Papers.arxiv_2604_13626.isClosed_modulusDensitySpace_of_countable`,
+  `Papers.arxiv_2604_13626.not_separableSpace_modulusDensitySpace`,
+  `Papers.arxiv_2604_13626.isCompact_modulusDensitySpace_iff_finite`: countable closed sets,
+  non-separability, and compactness iff finiteness (Theorem 12).
+* `Papers.arxiv_2604_13626.accPt_modulusDensitySpace_of_limsup_sdiff_pos`,
+  `Papers.arxiv_2604_13626.accPt_modulusDensitySpace_iff_limsup_sdiff_pos_of_conditionA`,
+  `Papers.arxiv_2604_13626.accPt_modulusDensitySpace_iff_limsup_sdiff_pos_of_isClosed`:
+  characterization of $\tau_\gamma$-limit points via outer-measure $\limsup$ (Theorem 13).
+* `Papers.arxiv_2604_13626.IsMeasurableKernel`,
+  `Papers.arxiv_2604_13626.interior_modulusDensitySpace_eq_inter_of_isMeasurableKernel`,
+  `Papers.arxiv_2604_13626.IsModulusDensityDiscrete`,
+  `Papers.arxiv_2604_13626.isRegularOpen_modulusDensitySpace_iff_of_conditionA`,
+  `Papers.arxiv_2604_13626.modulusDensityIdeals_eq_of_conditionA`,
+  `Papers.arxiv_2604_13626.closure_modulusDensitySpace_ae_eq_of_conditionA`: interior formula,
+  regular open sets, four-ideal coincidence, and closure equivalence (Theorem 14, Definition 6,
+  Theorem 15, Corollary 2).
+* `Papers.arxiv_2604_13626.regularSpace_modulusDensitySpace_idModulus`,
+  `Papers.arxiv_2604_13626.exists_separation_ratDiffZero_zero_idModulus`,
+  `Papers.arxiv_2604_13626.not_forall_not_regularSpace_modulusDensitySpace`,
+  `Papers.arxiv_2604_13626.not_metrizableSpace_modulusDensitySpace`: Lusin–Menchoff regularity
+  refuting Theorem 16, and unconditional non-metrizability (Corollary 3).
 
 ## Source correspondence
 
-* `main.tex` (`arXiv:2604.13626`, Section 2):
-  * Lines 684–693 (Theorem 2.1): `IsModulusDensityOpen`, `isModulusDensityOpen_empty`,
+* `main.tex` (`arXiv:2604.13626v1`, Section 2):
+  * Lines 684–693 (Theorem 7): `IsModulusDensityOpen`, `isModulusDensityOpen_empty`,
     `isModulusDensityOpen_univ`, `IsModulusDensityOpen.inter`, `isModulusDensityOpen_sUnion`,
     `ModulusDensitySpace`, `instTopologicalSpaceModulusDensitySpace`.
-  * Lines 694–710 (Theorem 2.2): `isModulusDensityOpen_iff_of_asymp_equiv`,
+  * Lines 694–710 (Theorem 8): `isModulusDensityOpen_iff_of_asymp_equiv`,
     `instTopologicalSpaceModulusDensitySpace_eq_of_asymp_equiv`.
-  * Lines 713–721 (`\label{def4}`, Definition 2.3 & Proposition 2.4): `IsModulusDensityNhds`,
+  * Lines 713–721 (Definition 5 & Proposition 5): `IsModulusDensityNhds`,
     `isModulusDensityOpen_iff_forall_nhds`.
-  * Lines 722–735 (`\label{thm2.6}`, `\label{thm2.5}`, Theorems 2.5–2.6):
+  * Lines 722–735 (Theorems 9–10):
     `isModulusDensityOpen_imp_isDensityOpen`, `continuous_toModulusDensitySpace_ofDensitySpace`,
     `isModulusDensityOpen_iff_isDensityOpen_of_conditionA`, `homeomorphDensitySpaceOfConditionA`.
-  * Lines 743–769 (Example 2.7 & Theorem 2.8): `dyadicDensityOpenExample`,
+  * Lines 743–769 (Example 2 & Theorem 11): `dyadicDensityOpenExample`,
     `isDensityOpen_dyadicDensityOpenExample`,
     `not_isModulusDensityOpen_logModulus_dyadicDensityOpenExample`, `IsPsiDensityOpen`,
     `isPsiDensityOpen_imp_isModulusDensityOpen`.
-  * Lines 770–804 (`\label{thm2.10}`, Theorem 2.9): `isClosed_modulusDensitySpace_of_countable`,
+  * Lines 770–804 (Theorem 12): `isClosed_modulusDensitySpace_of_countable`,
     `not_separableSpace_modulusDensitySpace`, `isCompact_modulusDensitySpace_iff_finite`.
-  * Lines 806–937 (Theorem 2.10): `accPt_modulusDensitySpace_of_limsup_sdiff_pos`,
+  * Lines 806–937 (Theorem 13): `accPt_modulusDensitySpace_of_limsup_sdiff_pos`,
     `accPt_modulusDensitySpace_iff_limsup_sdiff_pos_of_conditionA`,
     `accPt_modulusDensitySpace_iff_limsup_pos_of_conditionA`,
     `accPt_modulusDensitySpace_iff_limsup_sdiff_pos_of_isClosed`.
-  * Lines 939–1114 (`\label{9}`, `\label{10}`, `\label{pp5}`, Theorem 2.11, Definition 2.12,
-    Theorem 2.13, Corollary 2.14): `IsMeasurableKernel`,
+  * Lines 939–1114 (Theorem 14, Definition 6, Theorem 15, Corollary 2): `IsMeasurableKernel`,
     `interior_modulusDensitySpace_eq_inter_of_isMeasurableKernel`, `IsModulusDensityDiscrete`,
     `interior_modulusDensitySpace_ae_eq_of_conditionA`,
     `isRegularOpen_modulusDensitySpace_iff_of_conditionA`, `modulusDensityIdeals_eq_of_conditionA`,
     `closure_modulusDensitySpace_ae_eq_of_conditionA`.
-  * Lines 1119–1132 (Theorem 2.15 erratum & Corollary 2.16):
+  * Lines 1119–1132 (Theorem 16 refutation & Corollary 3):
     `regularSpace_modulusDensitySpace_idModulus`, `exists_separation_ratDiffZero_zero_idModulus`,
     `not_forall_not_regularSpace_modulusDensitySpace`, `not_metrizableSpace_modulusDensitySpace`.
 -/
 
-@[expose] public section
+public section
 
 open Filter MeasureTheory Metric Set TopologicalSpace
 open scoped ENNReal NNReal Topology
 
 namespace Papers.arxiv_2604_13626
 
-/-! ### Theorem 2.1: $\gamma$-density-open sets and the modulus density topology $\tau_\gamma$ -/
+/-! ### Theorem 7: $\gamma$-density-open sets and the modulus density topology $\tau_\gamma$ -/
 
 section ModulusDensityTopology
 
 /-- A subset `U ⊆ ℝ` is **`γ`-density-open** (`U ∈ τ_γ`) if `U` is Lebesgue measurable
 (`NullMeasurableSet U volume`) and every point of `U` is a `γ`-density point of `U`. -/
-def IsModulusDensityOpen (γ : ModulusFunction) (U : Set ℝ) : Prop :=
+@[expose] def IsModulusDensityOpen (γ : ModulusFunction) (U : Set ℝ) : Prop :=
   NullMeasurableSet U volume ∧ U ⊆ modulusDensityPoints γ U
 
 theorem isModulusDensityOpen_def (γ : ModulusFunction) (U : Set ℝ) :
@@ -155,7 +153,7 @@ theorem isModulusDensityOpen_of_isOpen (γ : ModulusFunction) {U : Set ℝ} (hU 
     simp [hemp]
   exact tendsto_const_nhds.congr' (hev.mono fun _ h ↦ h.symm)
 
-/-- **Theorem 2.1 (Arbitrary union)**: Arbitrary unions of `γ`-density-open sets are
+/-- **Theorem 7 (Arbitrary union)**: Arbitrary unions of `γ`-density-open sets are
 `γ`-density-open. -/
 theorem isModulusDensityOpen_sUnion (γ : ModulusFunction) {𝒞 : Set (Set ℝ)}
     (h𝒞 : ∀ U ∈ 𝒞, IsModulusDensityOpen γ U) : IsModulusDensityOpen γ (⋃₀ 𝒞) := by
@@ -254,7 +252,7 @@ theorem IsModulusDensityOpen.union {γ : ModulusFunction} {U V : Set ℝ}
 
 /-- Type synonym for `ℝ` equipped with the **`γ`-modulus density topology** $\tau_\gamma$,
 whose open sets are the `γ`-density-open subsets of `ℝ`. -/
-@[nolint unusedArguments]
+@[expose, nolint unusedArguments]
 def ModulusDensitySpace (_γ : ModulusFunction) : Type := ℝ
 
 instance instNonemptyModulusDensitySpace (γ : ModulusFunction) : Nonempty (ModulusDensitySpace γ) :=
@@ -267,10 +265,12 @@ instance instInfiniteModulusDensitySpace (γ : ModulusFunction) : Infinite (Modu
   inferInstanceAs (Infinite ℝ)
 
 /-- Canonical equivalence from `ℝ` into `ModulusDensitySpace γ`. -/
-def toModulusDensitySpace {γ : ModulusFunction} : ℝ ≃ ModulusDensitySpace γ := Equiv.refl ℝ
+@[expose] def toModulusDensitySpace {γ : ModulusFunction} : ℝ ≃ ModulusDensitySpace γ :=
+  Equiv.refl ℝ
 
 /-- Canonical equivalence from `ModulusDensitySpace γ` back to `ℝ`. -/
-def ofModulusDensitySpace {γ : ModulusFunction} : ModulusDensitySpace γ ≃ ℝ := Equiv.refl ℝ
+@[expose] def ofModulusDensitySpace {γ : ModulusFunction} : ModulusDensitySpace γ ≃ ℝ :=
+  Equiv.refl ℝ
 
 @[simp] theorem toModulusDensitySpace_symm_eq {γ : ModulusFunction} :
     (toModulusDensitySpace (γ := γ)).symm = ofModulusDensitySpace := rfl
@@ -308,7 +308,7 @@ theorem preimage_ofModulusDensitySpace_image {γ : ModulusFunction}
     ofModulusDensitySpace ⁻¹' (ofModulusDensitySpace (γ := γ) '' U) = U :=
   (ofModulusDensitySpace (γ := γ)).preimage_image U
 
-/-- **Theorem 2.1 (Topology)**: The `γ`-modulus density topology $\tau_\gamma$ on
+/-- **Theorem 7 (Topology)**: The `γ`-modulus density topology $\tau_\gamma$ on
 `ModulusDensitySpace γ`. -/
 instance instTopologicalSpaceModulusDensitySpace (γ : ModulusFunction) :
     TopologicalSpace (ModulusDensitySpace γ) where
@@ -346,11 +346,11 @@ instance instT2SpaceModulusDensitySpace (γ : ModulusFunction) : T2Space (Modulu
 
 end ModulusDensityTopology
 
-/-! ### Theorem 2.2, Definition 2.3, Proposition 2.4, Theorems 2.5–2.6, Example 2.7, Theorem 2.8 -/
+/-! ### Theorem 8, Definition 5, Proposition 5, Theorems 9–10, Example 2, Theorem 11 -/
 
 section ComparisonAndExamples
 
-/-- **Theorem 2.2**: Asymptotically equivalent modulus functions define the same
+/-- **Theorem 8**: Asymptotically equivalent modulus functions define the same
 `γ`-density-open sets and the same topology on `ℝ`. -/
 theorem isModulusDensityOpen_iff_of_asymp_equiv {γ₁ γ₂ : ModulusFunction}
     (h : ∃ a b δ : ℝ, 0 < a ∧ 0 < b ∧ 0 < δ ∧
@@ -364,9 +364,9 @@ theorem instTopologicalSpaceModulusDensitySpace_eq_of_asymp_equiv {γ₁ γ₂ :
     instTopologicalSpaceModulusDensitySpace γ₁ = instTopologicalSpaceModulusDensitySpace γ₂ := by
   ext U; exact isModulusDensityOpen_iff_of_asymp_equiv h (ofModulusDensitySpace '' U)
 
-/-- **Definition 2.3**: `V ⊆ ℝ` is a **`τ_γ`-neighborhood** of `x` if there exists a
+/-- **Definition 5**: `V ⊆ ℝ` is a **`τ_γ`-neighborhood** of `x` if there exists a
 `γ`-density-open set `U` with `x ∈ U ⊆ V`. -/
-def IsModulusDensityNhds (γ : ModulusFunction) (V : Set ℝ) (x : ℝ) : Prop :=
+@[expose] def IsModulusDensityNhds (γ : ModulusFunction) (V : Set ℝ) (x : ℝ) : Prop :=
   ∃ U : Set ℝ, IsModulusDensityOpen γ U ∧ x ∈ U ∧ U ⊆ V
 
 theorem isModulusDensityNhds_def (γ : ModulusFunction) (V : Set ℝ) (x : ℝ) :
@@ -389,7 +389,7 @@ theorem isModulusDensityNhds_iff_mem_nhds {γ : ModulusFunction} {V : Set ℝ} {
       mem_image_of_mem _ hxW, ?_⟩
     rintro _ ⟨y, hyW, rfl⟩; exact hWV hyW
 
-/-- **Proposition 2.4**: `V` is `γ`-density-open iff `V` is a `τ_γ`-neighborhood of each of its
+/-- **Proposition 5**: `V` is `γ`-density-open iff `V` is a `τ_γ`-neighborhood of each of its
 points. -/
 theorem isModulusDensityOpen_iff_forall_nhds (γ : ModulusFunction) (V : Set ℝ) :
     IsModulusDensityOpen γ V ↔ ∀ x ∈ V, IsModulusDensityNhds γ V x := by
@@ -400,7 +400,7 @@ theorem isModulusDensityOpen_iff_forall_nhds (γ : ModulusFunction) (V : Set ℝ
     exact ⟨fun hy ↦ ⟨y, hy, hxU y hy⟩, fun ⟨x, hx, hyU⟩ ↦ hUV x hx hyU⟩
   rw [heq]; exact isModulusDensityOpen_iUnion γ fun x ↦ hU_open x.1 x.2
 
-/-- **Theorem 2.5**: Every `γ`-density-open set is Lebesgue-density-open
+/-- **Theorem 9**: Every `γ`-density-open set is Lebesgue-density-open
 ($\tau_\gamma \subseteq \tau_d$). -/
 theorem isModulusDensityOpen_imp_isDensityOpen {γ : ModulusFunction} {U : Set ℝ}
     (hU : IsModulusDensityOpen γ U) : IsDensityOpen volume U :=
@@ -422,7 +422,7 @@ theorem continuous_toModulusDensitySpace_ofDensitySpace (γ : ModulusFunction) :
         ⟨toDensitySpace (μ := (volume : Measure ℝ)) (ofModulusDensitySpace x), hxW, hxy⟩⟩
   rw [heq]; exact isModulusDensityOpen_imp_isDensityOpen hW
 
-/-- **Theorem 2.6**: When `γ` satisfies Condition (A), $\tau_\gamma = \tau_d$. -/
+/-- **Theorem 10**: When `γ` satisfies Condition (A), $\tau_\gamma = \tau_d$. -/
 theorem isModulusDensityOpen_iff_isDensityOpen_of_conditionA {γ : ModulusFunction}
     (hγ : SatisfiesConditionA γ) (U : Set ℝ) :
     IsModulusDensityOpen γ U ↔ IsDensityOpen volume U := by
@@ -430,7 +430,7 @@ theorem isModulusDensityOpen_iff_isDensityOpen_of_conditionA {γ : ModulusFuncti
   rw [modulusDensityPoints_eq_lebesgueDensityPoints_of_conditionA hγ hU.1]; exact hU.2
 
 /-- Canonical homeomorphism between `ModulusDensitySpace γ` and `DensitySpace volume` when `γ`
-satisfies Condition (A) (Theorem 2.6). -/
+satisfies Condition (A) (Theorem 10). -/
 noncomputable def homeomorphDensitySpaceOfConditionA {γ : ModulusFunction}
     (hγ : SatisfiesConditionA γ) :
     ModulusDensitySpace γ ≃ₜ DensitySpace (volume : Measure ℝ) where
@@ -454,9 +454,8 @@ noncomputable def homeomorphDensitySpaceOfConditionA {γ : ModulusFunction}
       (ofDensitySpace (μ := (volume : Measure ℝ)) '' W)).2 hW
   continuous_invFun := continuous_toModulusDensitySpace_ofDensitySpace γ
 
-/-- **Example 2.7**: The essential interior `U = Φ(B)` of the dyadic gap set `B` from
-Example 1.7. -/
-noncomputable def dyadicDensityOpenExample : Set ℝ :=
+/-- **Example 2**: The essential interior `U = Φ(B)` of the dyadic gap set `B` from Example 1. -/
+@[expose] noncomputable def dyadicDensityOpenExample : Set ℝ :=
   TauCeti.essentialInterior (volume : Measure ℝ) dyadicGapSet
 
 private lemma nullMeasurableSet_dyadicGapSet : NullMeasurableSet dyadicGapSet volume := by
@@ -480,7 +479,7 @@ theorem not_isModulusDensityOpen_logModulus_dyadicDensityOpenExample :
 
 /-- A subset `U ⊆ ℝ` is **`ψ`-density-open** (`U ∈ τ_ψ`) if `U` is Lebesgue measurable and
 `U ⊆ Φ_ψ(U)`. -/
-def IsPsiDensityOpen (ψ : PsiFunction) (U : Set ℝ) : Prop :=
+@[expose] def IsPsiDensityOpen (ψ : PsiFunction) (U : Set ℝ) : Prop :=
   NullMeasurableSet U volume ∧ U ⊆ psiDensityPoints ψ U
 
 theorem isPsiDensityOpen_def (ψ : PsiFunction) (U : Set ℝ) :
@@ -489,7 +488,7 @@ theorem isPsiDensityOpen_def (ψ : PsiFunction) (U : Set ℝ) :
 @[simp, grind =] theorem isPsiDensityOpen_iff {ψ : PsiFunction} {U : Set ℝ} :
     IsPsiDensityOpen ψ U ↔ NullMeasurableSet U volume ∧ U ⊆ psiDensityPoints ψ U := Iff.rfl
 
-/-- **Theorem 2.8**: Under the hypotheses of Theorem 1.16, $\tau_\psi \subseteq \tau_\gamma$. -/
+/-- **Theorem 11**: Under the hypotheses of Theorem 6, $\tau_\psi \subseteq \tau_\gamma$. -/
 theorem isPsiDensityOpen_imp_isModulusDensityOpen (ψ : PsiFunction)
     (hsub : ∀ a b : ℝ, 0 < a → 0 < b → ψ (a + b) ≤ ψ a + ψ b)
     (hbdd : Filter.IsBoundedUnder (· ≤ ·) (𝓝[>] 0) (fun t : ℝ ↦ ψ t / t))
@@ -499,11 +498,11 @@ theorem isPsiDensityOpen_imp_isModulusDensityOpen (ψ : PsiFunction)
 
 end ComparisonAndExamples
 
-/-! ### Theorem 2.9: Closedness of countable sets, non-separability, and compactness -/
+/-! ### Theorem 12: Closedness of countable sets, non-separability, and compactness -/
 
 section CountableSeparableCompact
 
-/-- **Theorem 2.9 (Part 1)**: Every countable subset of `ModulusDensitySpace γ` is closed. -/
+/-- **Theorem 12 (Part 1)**: Every countable subset of `ModulusDensitySpace γ` is closed. -/
 theorem isClosed_modulusDensitySpace_of_countable (γ : ModulusFunction)
     {C : Set (ModulusDensitySpace γ)} (hC : C.Countable) : IsClosed C := by
   rw [isClosed_modulusDensitySpace_iff]
@@ -516,7 +515,7 @@ theorem isClosed_modulusDensitySpace_of_countable (γ : ModulusFunction)
     simp [measureReal_def, measure_mono_null inter_subset_right hnull]
   exact tendsto_const_nhds.congr' (hev.mono fun _ h ↦ h.symm)
 
-/-- **Theorem 2.9 (Part 2)**: `ModulusDensitySpace γ` is not separable for any modulus function `γ`.
+/-- **Theorem 12 (Part 2)**: `ModulusDensitySpace γ` is not separable for any modulus function `γ`.
 -/
 theorem not_separableSpace_modulusDensitySpace (γ : ModulusFunction) :
     ¬ SeparableSpace (ModulusDensitySpace γ) := by
@@ -529,7 +528,7 @@ theorem not_separableSpace_modulusDensitySpace (γ : ModulusFunction) :
     simpa [image_univ] using huniv_cnt.image (ofModulusDensitySpace (γ := γ))
   exact Cardinal.not_countable_real hℝ_cnt
 
-/-- **Theorem 2.9 (Part 3)**: A subset of `ModulusDensitySpace γ` is compact iff it is finite. -/
+/-- **Theorem 12 (Part 3)**: A subset of `ModulusDensitySpace γ` is compact iff it is finite. -/
 theorem isCompact_modulusDensitySpace_iff_finite (γ : ModulusFunction)
     {K : Set (ModulusDensitySpace γ)} : IsCompact K ↔ K.Finite := by
   refine ⟨fun hK ↦ ?_, fun hfin ↦ hfin.isCompact⟩
@@ -555,7 +554,7 @@ theorem isCompact_modulusDensitySpace_iff_finite (γ : ModulusFunction)
 
 end CountableSeparableCompact
 
-/-! ### Theorem 2.10: Characterization of $\tau_\gamma$-limit points via outer measure -/
+/-! ### Theorem 13: Characterization of $\tau_\gamma$-limit points via outer measure -/
 
 section LimitPoints
 
@@ -634,7 +633,7 @@ private lemma volume_Ioo_inter_sdiff_singleton (x α : ℝ) (A : Set ℝ) :
     _ ≤ volume (Ioo (x - α) (x + α) ∩ (A \ {x})) + volume ({x} : Set ℝ) := measure_union_le _ _
     _ = volume (Ioo (x - α) (x + α) ∩ (A \ {x})) := by simp
 
-/-- **Theorem 2.10 (Sufficiency)**: For every modulus function `γ` and arbitrary subset `A ⊆ ℝ`,
+/-- **Theorem 13 (Sufficiency)**: For every modulus function `γ` and arbitrary subset `A ⊆ ℝ`,
 if `limsup_{α → 0⁺} γ(m^*((x - α, x + α) ∩ (A \ {x}))) / γ(2α) > 0`, then `x` is a
 `τ_γ`-limit point of `A`. -/
 theorem accPt_modulusDensitySpace_of_limsup_sdiff_pos (γ : ModulusFunction) (A : Set ℝ) (x : ℝ)
@@ -682,7 +681,7 @@ theorem accPt_modulusDensitySpace_of_limsup_pos (γ : ModulusFunction) (A : Set 
   apply accPt_modulusDensitySpace_of_limsup_sdiff_pos
   simpa only [volume_Ioo_inter_sdiff_singleton] using hpos
 
-/-- **Theorem 2.10 (Full equivalence for closed sets)**: For every modulus function `γ` and
+/-- **Theorem 13 (Full equivalence for closed sets)**: For every modulus function `γ` and
 every Euclidean-closed subset `A ⊆ ℝ`, `x` is a `τ_γ`-limit point of `A` iff
 `limsup_{α → 0⁺} γ(|(x - α, x + α) ∩ (A \ {x})|) / γ(2α) > 0`. -/
 theorem accPt_modulusDensitySpace_iff_limsup_sdiff_pos_of_isClosed (γ : ModulusFunction)
@@ -726,7 +725,7 @@ theorem accPt_modulusDensitySpace_iff_limsup_sdiff_pos_of_isClosed (γ : Modulus
   obtain ⟨z, hzA, rfl⟩ := hyA
   exact hyG.1 ⟨hzA, fun h ↦ hyG.2 (congrArg _ h)⟩
 
-/-- **Theorem 2.10 (Full equivalence under Condition (A))**: When `γ` satisfies Condition (A), for
+/-- **Theorem 13 (Full equivalence under Condition (A))**: When `γ` satisfies Condition (A), for
 every arbitrary subset `A ⊆ ℝ`, `x` is a `τ_γ`-limit point of `A` iff
 `limsup_{α → 0⁺} γ(m^*((x - α, x + α) ∩ (A \ {x}))) / γ(2α) > 0`. -/
 theorem accPt_modulusDensitySpace_iff_limsup_sdiff_pos_of_conditionA {γ : ModulusFunction}
@@ -825,12 +824,12 @@ theorem accPt_modulusDensitySpace_iff_limsup_pos_of_conditionA {γ : ModulusFunc
 
 end LimitPoints
 
-/-! ### Theorem 2.11, Definition 2.12, Theorem 2.13, and Corollary 2.14 -/
+/-! ### Theorem 14, Definition 6, Theorem 15, and Corollary 2 -/
 
 section InteriorRegularOpenIdeals
 
 /-- A Lebesgue measurable set `K ⊆ A` is a **measurable kernel** of `A ⊆ ℝ` if `|A \ K| = 0`. -/
-def IsMeasurableKernel (K A : Set ℝ) : Prop :=
+@[expose] def IsMeasurableKernel (K A : Set ℝ) : Prop :=
   NullMeasurableSet K volume ∧ K ⊆ A ∧ volume (A \ K) = 0
 
 theorem isMeasurableKernel_def (K A : Set ℝ) :
@@ -839,7 +838,7 @@ theorem isMeasurableKernel_def (K A : Set ℝ) :
 @[simp, grind =] theorem isMeasurableKernel_iff {K A : Set ℝ} :
     IsMeasurableKernel K A ↔ NullMeasurableSet K volume ∧ K ⊆ A ∧ volume (A \ K) = 0 := Iff.rfl
 
-/-- **Theorem 2.11**: If `D_γ` is a lower-density operator on `ℒ` and `K` is a measurable kernel
+/-- **Theorem 14**: If `D_γ` is a lower-density operator on `ℒ` and `K` is a measurable kernel
 of `A ⊆ ℝ`, then `Int_{τ_γ}(A) = A ∩ D_γ(K)`. -/
 theorem interior_modulusDensitySpace_eq_inter_of_isMeasurableKernel {γ : ModulusFunction}
     (hD : IsLowerDensityOperator (modulusDensityPoints γ)) {K A : Set ℝ}
@@ -903,9 +902,23 @@ theorem interior_modulusDensitySpace_eq_inter_of_conditionA {γ : ModulusFunctio
   interior_modulusDensitySpace_eq_inter_of_isMeasurableKernel
     (isLowerDensityOperator_modulusDensityPoints_of_conditionA hγ) hK
 
-/-- **Definition 2.12**: A subset `A ⊆ ℝ` is **`τ_γ`-discrete** if for every `x ∈ A` there exists
+/-- Joint non-vacuity witness for Theorem 14 (`IsLowerDensityOperator` and `IsMeasurableKernel`). -/
+theorem exists_isLowerDensityOperator_and_isMeasurableKernel :
+    IsLowerDensityOperator (modulusDensityPoints idModulus) ∧
+      IsMeasurableKernel (Ioo (0 : ℝ) 1) (Icc (0 : ℝ) 1) := by
+  refine ⟨isLowerDensityOperator_modulusDensityPoints_of_conditionA satisfiesConditionA_idModulus,
+    measurableSet_Ioo.nullMeasurableSet, Ioo_subset_Icc_self, ?_⟩
+  refine measure_mono_null (fun x ⟨hx1, hx2⟩ ↦ ?_)
+    (measure_union_null (measure_singleton (0 : ℝ)) (measure_singleton (1 : ℝ)))
+  rcases eq_or_lt_of_le hx1.1 with rfl | h0
+  · exact Or.inl rfl
+  · rcases eq_or_lt_of_le hx1.2 with rfl | h1
+    · exact Or.inr rfl
+    · exact (hx2 ⟨h0, h1⟩).elim
+
+/-- **Definition 6**: A subset `A ⊆ ℝ` is **`τ_γ`-discrete** if for every `x ∈ A` there exists
 a `γ`-density-open set `U` with `x ∈ U` and `U ∩ A = {x}`. -/
-def IsModulusDensityDiscrete (γ : ModulusFunction) (A : Set ℝ) : Prop :=
+@[expose] def IsModulusDensityDiscrete (γ : ModulusFunction) (A : Set ℝ) : Prop :=
   ∀ x ∈ A, ∃ U : Set ℝ, IsModulusDensityOpen γ U ∧ x ∈ U ∧ U ∩ A = {x}
 
 theorem isModulusDensityDiscrete_def (γ : ModulusFunction) (A : Set ℝ) :
@@ -951,7 +964,7 @@ theorem isModulusDensityDiscrete_iff_discreteTopology (γ : ModulusFunction) (A 
     rw [hW_eq, mem_singleton_iff] at hmem
     exact congrArg ofModulusDensitySpace (congrArg Subtype.val hmem)
 
-/-- **Theorem 2.13 (Part 1)**: Under Condition (A), `Int_{τ_γ}(A) ~ A` for every Lebesgue
+/-- **Theorem 15 (Part 1)**: Under Condition (A), `Int_{τ_γ}(A) ~ A` for every Lebesgue
 measurable set `A`. -/
 theorem interior_modulusDensitySpace_ae_eq_of_conditionA {γ : ModulusFunction}
     (hγ : SatisfiesConditionA γ) {A : Set ℝ} (hA : NullMeasurableSet A volume) :
@@ -962,7 +975,7 @@ theorem interior_modulusDensitySpace_ae_eq_of_conditionA {γ : ModulusFunction}
     (isLowerDensityOperator_modulusDensityPoints_of_conditionA hγ).2.2.2.2.2 A hA
   simpa only [inter_self] using (EventuallyEqSet.refl (ae volume) A).inter hae
 
-/-- **Theorem 2.13 (Part 2)**: Under Condition (A), a Lebesgue measurable set `A` is
+/-- **Theorem 15 (Part 2)**: Under Condition (A), a Lebesgue measurable set `A` is
 `τ_γ`-regular open (`interior (closure S) = S`) if and only if `A = D_γ(A)`. -/
 theorem isRegularOpen_modulusDensitySpace_iff_of_conditionA {γ : ModulusFunction}
     (hγ : SatisfiesConditionA γ) {A : Set ℝ} (hA : NullMeasurableSet A volume) :
@@ -1046,7 +1059,7 @@ private lemma homeomorphDensitySpaceOfConditionA_image_image {γ : ModulusFuncti
   · rintro ⟨y, hyA, rfl⟩
     exact ⟨toModulusDensitySpace (γ := γ) y, ⟨y, hyA, rfl⟩, rfl⟩
 
-/-- **Theorem 2.13 (Part 3a)**: Under Condition (A), `volume A = 0` iff
+/-- **Theorem 15 (Part 3a)**: Under Condition (A), `volume A = 0` iff
 `toModulusDensitySpace '' A` is nowhere dense in `ModulusDensitySpace γ`. -/
 theorem null_iff_isNowhereDense_modulusDensitySpace_of_conditionA {γ : ModulusFunction}
     (hγ : SatisfiesConditionA γ) (A : Set ℝ) :
@@ -1056,7 +1069,7 @@ theorem null_iff_isNowhereDense_modulusDensitySpace_of_conditionA {γ : ModulusF
     MeasureTheory.isNowhereDense_densitySpace_iff_measure_eq_zero,
     image_toDensitySpace, image_ofDensitySpace_preimage]
 
-/-- **Theorem 2.13 (Part 3b)**: Under Condition (A), `volume A = 0` iff
+/-- **Theorem 15 (Part 3b)**: Under Condition (A), `volume A = 0` iff
 `toModulusDensitySpace '' A` is meagre (first category) in `ModulusDensitySpace γ`. -/
 theorem null_iff_isMeagre_modulusDensitySpace_of_conditionA {γ : ModulusFunction}
     (hγ : SatisfiesConditionA γ) (A : Set ℝ) :
@@ -1066,7 +1079,7 @@ theorem null_iff_isMeagre_modulusDensitySpace_of_conditionA {γ : ModulusFunctio
     MeasureTheory.isMeagre_densitySpace_iff_measure_eq_zero,
     image_toDensitySpace, image_ofDensitySpace_preimage]
 
-/-- **Theorem 2.13 (Part 3c)**: Under Condition (A), `volume A = 0` iff `A` is closed and
+/-- **Theorem 15 (Part 3c)**: Under Condition (A), `volume A = 0` iff `A` is closed and
 discrete in `ModulusDensitySpace γ`. -/
 theorem null_iff_isClosed_and_isModulusDensityDiscrete_of_conditionA {γ : ModulusFunction}
     (hγ : SatisfiesConditionA γ) (A : Set ℝ) :
@@ -1109,7 +1122,7 @@ theorem null_iff_isClosed_and_isModulusDensityDiscrete_of_conditionA {γ : Modul
     rw [hUA, modulusDensityPoints_congr_ae γ hnull_sing, modulusDensityPoints_empty] at hxDUA
     exact notMem_empty x hxDUA
 
-/-- **Theorem 2.13 (Part 3, ideal equality)**: Under Condition (A), the four ideals of null sets,
+/-- **Theorem 15 (Part 3, ideal equality)**: Under Condition (A), the four ideals of null sets,
 `τ_γ`-nowhere dense sets, `τ_γ`-meagre sets, and `τ_γ`-closed discrete sets coincide. -/
 theorem modulusDensityIdeals_eq_of_conditionA {γ : ModulusFunction}
     (hγ : SatisfiesConditionA γ) :
@@ -1126,7 +1139,7 @@ theorem modulusDensityIdeals_eq_of_conditionA {γ : ModulusFunction}
    Set.ext fun A ↦ (null_iff_isMeagre_modulusDensitySpace_of_conditionA hγ A).symm.trans
      (null_iff_isClosed_and_isModulusDensityDiscrete_of_conditionA hγ A)⟩
 
-/-- **Corollary 2.14**: Under Condition (A), `cl_{τ_γ}(A) ~ A` for every Lebesgue measurable
+/-- **Corollary 2**: Under Condition (A), `cl_{τ_γ}(A) ~ A` for every Lebesgue measurable
 set `A`. -/
 theorem closure_modulusDensitySpace_ae_eq_of_conditionA {γ : ModulusFunction}
     (hγ : SatisfiesConditionA γ) {A : Set ℝ} (hA : NullMeasurableSet A volume) :
@@ -1143,7 +1156,7 @@ theorem closure_modulusDensitySpace_ae_eq_of_conditionA {γ : ModulusFunction}
 
 end InteriorRegularOpenIdeals
 
-/-! ### Theorem 2.15 (Source Erratum Disproof) and Corollary 2.16 (Non-Metrizability) -/
+/-! ### Theorem 16 (Disproof) and Corollary 3 (Non-Metrizability) -/
 
 section RegularityAndNonMetrizability
 
@@ -1192,7 +1205,7 @@ private lemma exists_dyadicShell_of_abs_lt_one {x₀ y : ℝ} (hy0 : 0 < |y - x�
     linarith
 
 /-- **Lusin–Menchoff regularity of `ModulusDensitySpace idModulus`**: the classical Lebesgue
-density topology on `ℝ` is regular (`RegularSpace`), refuting Theorem 2.15 (`main.tex:1119–1126`).
+density topology on `ℝ` is regular (`RegularSpace`), refuting Theorem 16 (`main.tex:1119–1126`).
 -/
 theorem regularSpace_modulusDensitySpace_idModulus :
     RegularSpace (ModulusDensitySpace idModulus) := by
@@ -1402,9 +1415,9 @@ theorem regularSpace_modulusDensitySpace_of_conditionA {γ : ModulusFunction}
   exact ((homeomorphDensitySpaceOfConditionA hγ).trans
     (homeomorphDensitySpaceOfConditionA satisfiesConditionA_idModulus).symm).isInducing.regularSpace
 
-/-- **Theorem 2.15 (Concrete counterexample on `ℚ \ {0}` and `0`)**: For `γ = idModulus`, the
+/-- **Theorem 16 (Concrete counterexample on `ℚ \ {0}` and `0`)**: For `γ = idModulus`, the
 `τ_γ`-closed set `ℚ \ {0}` and `0 ∉ ℚ \ {0}` can be separated by disjoint `τ_γ`-open sets,
-refuting the proof and statement of Theorem 2.15 (`main.tex:1119–1126`). -/
+refuting the proof and statement of Theorem 16 (`main.tex:1119–1126`). -/
 theorem exists_separation_ratDiffZero_zero_idModulus :
     ∃ U V : Set ℝ, IsModulusDensityOpen idModulus U ∧ IsModulusDensityOpen idModulus V ∧
       (Set.range ((↑) : ℚ → ℝ) \ {0}) ⊆ U ∧ (0 : ℝ) ∈ V ∧ Disjoint U V := by
@@ -1428,7 +1441,7 @@ theorem not_forall_not_regularSpace_modulusDensitySpace :
     ¬ (∀ γ : ModulusFunction, ¬ RegularSpace (ModulusDensitySpace γ)) :=
   fun h ↦ h idModulus regularSpace_modulusDensitySpace_idModulus
 
-/-- **Corollary 2.16**: For every modulus function `γ`, `ModulusDensitySpace γ` is not
+/-- **Corollary 3**: For every modulus function `γ`, `ModulusDensitySpace γ` is not
 metrizable. -/
 theorem not_metrizableSpace_modulusDensitySpace (γ : ModulusFunction) :
     ¬ TopologicalSpace.MetrizableSpace (ModulusDensitySpace γ) := by

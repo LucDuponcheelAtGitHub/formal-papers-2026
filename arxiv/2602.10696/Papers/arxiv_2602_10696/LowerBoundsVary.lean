@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Miao Lu, Yuxuan Han, Han Zhong, Zhengyuan
    Zhou, Jose Blanchet, "Robust Assortment Optimization from Observational Data",
-   arXiv:2602.10696 (v1), https://arxiv.org/abs/2602.10696. Original paper copyright (c) 2026
+   arXiv:2602.10696 (v3), https://arxiv.org/abs/2602.10696. Original paper copyright (c) 2026
    the author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/),
    provided without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
    Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
@@ -19,7 +19,7 @@ This module formalizes the constant `v_tot` identities, `a†` bounds, optimal r
 lemmas, `[4K]` reductions (`lem: aux 1`), Step-2.1 dual variable bounds, pointwise suboptimality
 lower bounds, and Theorem 4 (`thm:_lower_bound_new_1`) for the varying robust set size model
 (`varyingRobustRevenue`, Example 2) from Lu, Han, Zhong, Zhou, and Blanchet,
-*Robust Assortment Optimization from Observational Data* (`arXiv:2602.10696v1`), proved under
+*Robust Assortment Optimization from Observational Data* (`arXiv:2602.10696v3`), proved under
 standard Lean axioms (`tex/theory.tex` §5.2.2, `tex/appendix/proof_main_new.tex` App. C.3).
 -/
 

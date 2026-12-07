@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Zixuan Xu, "Affine Subspace Statistics in
-   the Hypercube", arXiv:2604.13402 (v2), https://arxiv.org/abs/2604.13402v2. Original paper
+   the Hypercube", arXiv:2604.13402 (v1), https://arxiv.org/abs/2604.13402v1. Original paper
    copyright (c) 2026 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -29,7 +29,7 @@ import Mathlib.Tactic.Ring
 This module formalizes the odd-intersection upper bound for affine $d$-flats, the contrasting
 axis-aligned subcube parity example, the strict positivity of $\lambda^*(d, s)$, the one-point
 ratio bounds, and the resulting lower bounds for $s \pm 1$ from Zixuan Xu's
-*Affine Subspace Statistics in the Hypercube* (`arXiv:2604.13402v2`).
+*Affine Subspace Statistics in the Hypercube* (`arXiv:2604.13402v1`).
 
 ## Main declarations
 
@@ -54,7 +54,7 @@ ratio bounds, and the resulting lower bounds for $s \pm 1$ from Zixuan Xu's
 
 ## Source correspondence
 
-- Zixuan Xu, *Affine Subspace Statistics in the Hypercube*, `arXiv:2604.13402v2`:
+- Zixuan Xu, *Affine Subspace Statistics in the Hypercube*, `arXiv:2604.13402v1`:
   - Introduction and Section on odd $s$: odd-intersection fraction bound on `affFinset n d`,
     $\lambda^*(d, s) \le 1/2$ for odd $s$, and the elementary symmetric degree-$d$ polynomial
     construction on axis-aligned $d$-subcubes.

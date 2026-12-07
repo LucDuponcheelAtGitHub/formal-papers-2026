@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Alexander Zuyev, Julia Kalosha, "Analytical
-   and Reduced-Order Modeling of a Timoshenko Beam with Point Actuation", arXiv:2607.15802,
+   and Reduced-Order Modeling of a Timoshenko Beam with Point Actuation", arXiv:2607.15802v1,
    https://arxiv.org/abs/2607.15802. Original paper copyright (c) 2026 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -25,31 +25,31 @@ import Mathlib.MeasureTheory.Integral.IntervalIntegral.FundThmCalculus
 
 Formalization of Section 2 of Alexander Zuyev and Julia Kalosha,
 *Analytical and Reduced-Order Modeling of a Timoshenko Beam with Point Actuation*
-(`arXiv:2607.15802`, `Preprint.tex`).
+(`arXiv:2607.15802v1`, `Preprint.tex`).
 
 ## Main declarations
 
 - `TimoshenkoBeamParams`: positive geometric, elastic, inertial, and shaker parameters of a
   simply supported Timoshenko beam with a point spring-mass-damper actuator at `ℓ₀ ∈ (0, ℓ)`
   and sensor at `ℓₖ ∈ [0, ℓ]`, together with `TimoshenkoBeamParams.ofPhysical` and the
-  benchmark configuration `TimoshenkoBeamParams.benchmark` (`\eqref{mechpar}`).
+  benchmark configuration `TimoshenkoBeamParams.benchmark` (eq. `(3.1)`).
 - `ClassicalBeamSolution`: classical piecewise-smooth time-domain trajectory satisfying the
-  Timoshenko PDE (`\eqref{TB.eqs}`), simply supported boundary conditions (`\eqref{TB.BC}`),
-  and interface transmission/shaker balance laws (`\eqref{TB.IfC1}`, `\eqref{TB.IfC2}`).
+  Timoshenko PDE (eq. `(2.1)`), simply supported boundary conditions (eq. `(2.2)`),
+  and interface transmission/shaker balance laws (eqs. `(2.3)`–`(2.4)`).
 - `ClassicalBeamSolution.totalEnergy`, `ClassicalBeamSolution.hasDerivAt_totalEnergy`,
   `ClassicalBeamSolution.hasDerivAt_totalEnergy_unforced`: total mechanical energy `\mathcal{W}`
   and its dissipation identity `\dot{\mathcal{W}} = -d \dot w(\ell_0, t)^2 \le 0` for `F₀ = 0`.
-- `LaplaceBVP`: frequency-domain boundary-value problem (`\eqref{LD.sys}`–`\eqref{LD.IfC}`) at
+- `LaplaceBVP`: frequency-domain boundary-value problem (eqs. `(2.5)`–`(2.7)`) at
   complex frequency `s ∈ ℂ` with input `U ∈ ℂ`, plus outputs `output₁` (`W(ℓₖ)`) and `output₂`
   (`Ψ'(ℓₖ)`).
 
 ## Source correspondence
 
-- `Preprint.tex:116-151` (`\eqref{TB.eqs}`, `\eqref{TB.BC}`, `\eqref{TB.IfC1}`, `\eqref{TB.IfC2}`):
+- `Preprint.tex:116-151` (eqs. `(2.1)`–`(2.4)`):
   `TimoshenkoBeamParams`, `ClassicalBeamSolution`.
 - `Preprint.tex:155-158`: `ClassicalBeamSolution.totalEnergy`, `hasDerivAt_totalEnergy_unforced`.
-- `Preprint.tex:161-190` (`\eqref{LD.sys}`, `\eqref{LD.BC}`, `\eqref{LD.IfC}`): `LaplaceBVP`.
-- `Preprint.tex:413-418` (`\eqref{mechpar}`): `TimoshenkoBeamParams.benchmark`.
+- `Preprint.tex:161-190` (eqs. `(2.5)`–`(2.7)`): `LaplaceBVP`.
+- `Preprint.tex:413-418` (eq. `(3.1)`): `TimoshenkoBeamParams.benchmark`.
 
 ## Formalization Notes
 
@@ -135,7 +135,7 @@ def ofPhysical
   springStiffness_pos := hϰ
   dampingCoeff_pos := hd
 
-/-- Benchmark mechanical parameter set (`\eqref{mechpar}`) with rectangular cross-section
+/-- Benchmark mechanical parameter set (eq. `(3.1)`) with rectangular cross-section
 `k = 5 / 6`, damping `d = 0.25`, and collocated sensor `ℓₖ = ℓ₀`. -/
 noncomputable def benchmark : TimoshenkoBeamParams :=
   ofPhysical
@@ -180,7 +180,7 @@ noncomputable def benchmark : TimoshenkoBeamParams :=
 end TimoshenkoBeamParams
 
 /-- Classical piecewise-smooth time-domain solution `(w, ψ)` of the Timoshenko beam with point
-shaker force `F₀(t)` (`\eqref{TB.eqs}`–`\eqref{TB.IfC2}`), split into left (`[0, ℓ₀]`) and right
+shaker force `F₀(t)` (eqs. `(2.1)`–`(2.4)`), split into left (`[0, ℓ₀]`) and right
 (`[ℓ₀, ℓ]`) spans so spatial slope jumps `w'(ℓ₀⁻, t) - w'(ℓ₀⁺, t)` are represented directly. -/
 structure ClassicalBeamSolution (P : TimoshenkoBeamParams) (F₀ : ℝ → ℝ) where
   /-- Left-span transversal deflection `w(x, t)` for `x ∈ [0, ℓ₀]`. -/
@@ -308,31 +308,31 @@ structure ClassicalBeamSolution (P : TimoshenkoBeamParams) (F₀ : ℝ → ℝ) 
     ContinuousOn (Function.uncurry fun t x ↦ ψxtR x t) (univ ×ˢ Icc P.shakerPos P.length)
   continuousOn_ψttR :
     ContinuousOn (Function.uncurry fun t x ↦ ψttR x t) (univ ×ˢ Icc P.shakerPos P.length)
-  /-- First Timoshenko equation on `[0, ℓ₀]` (`\eqref{TB.eqs}`). -/
+  /-- First Timoshenko equation on `[0, ℓ₀]` (eq. (2.1)). -/
   pde_wL : ∀ x ∈ Icc 0 P.shakerPos, ∀ t,
     P.linearDensity * wttL x t - P.shearStiffness * (wxxL x t - ψxL x t) = 0
-  /-- Second Timoshenko equation on `[0, ℓ₀]` (`\eqref{TB.eqs}`). -/
+  /-- Second Timoshenko equation on `[0, ℓ₀]` (eq. (2.1)). -/
   pde_ψL : ∀ x ∈ Icc 0 P.shakerPos, ∀ t,
     P.rotaryInertia * ψttL x t - P.bendingStiffness * ψxxL x t -
       P.shearStiffness * (wxL x t - ψL x t) = 0
-  /-- First Timoshenko equation on `[ℓ₀, ℓ]` (`\eqref{TB.eqs}`). -/
+  /-- First Timoshenko equation on `[ℓ₀, ℓ]` (eq. (2.1)). -/
   pde_wR : ∀ x ∈ Icc P.shakerPos P.length, ∀ t,
     P.linearDensity * wttR x t - P.shearStiffness * (wxxR x t - ψxR x t) = 0
-  /-- Second Timoshenko equation on `[ℓ₀, ℓ]` (`\eqref{TB.eqs}`). -/
+  /-- Second Timoshenko equation on `[ℓ₀, ℓ]` (eq. (2.1)). -/
   pde_ψR : ∀ x ∈ Icc P.shakerPos P.length, ∀ t,
     P.rotaryInertia * ψttR x t - P.bendingStiffness * ψxxR x t -
       P.shearStiffness * (wxR x t - ψR x t) = 0
-  /-- Left simply supported boundary conditions (`\eqref{TB.BC}`). -/
+  /-- Left simply supported boundary conditions (eq. (2.2)). -/
   bc_w_zero : ∀ t, wL 0 t = 0
   bc_ψx_zero : ∀ t, ψxL 0 t = 0
-  /-- Right simply supported boundary conditions (`\eqref{TB.BC}`). -/
+  /-- Right simply supported boundary conditions (eq. (2.2)). -/
   bc_w_length : ∀ t, wR P.length t = 0
   bc_ψx_length : ∀ t, ψxR P.length t = 0
-  /-- Continuity of `w`, `ψ`, and `ψ'` across `ℓ₀` (`\eqref{TB.IfC1}`). -/
+  /-- Continuity of `w`, `ψ`, and `ψ'` across `ℓ₀` (eq. (2.3)). -/
   ifc_w : ∀ t, wL P.shakerPos t = wR P.shakerPos t
   ifc_ψ : ∀ t, ψL P.shakerPos t = ψR P.shakerPos t
   ifc_ψx : ∀ t, ψxL P.shakerPos t = ψxR P.shakerPos t
-  /-- Dynamic force balance at the shaker `ℓ₀` (`\eqref{TB.IfC2}`). -/
+  /-- Dynamic force balance at the shaker `ℓ₀` (eq. (2.4)). -/
   ifc_force : ∀ t,
     F₀ t - P.shakerMass * wttL P.shakerPos t - P.springStiffness * wL P.shakerPos t -
       P.dampingCoeff * wtL P.shakerPos t -
@@ -646,7 +646,7 @@ private lemma energyDensityDtR_eq_flux_deriv (sol : ClassicalBeamSolution P F₀
   unfold energyDensityDtR
   linear_combination sol.wtR x t * hw + sol.ψtR x t * hψ
 
-/-- Exact power balance identity along classical trajectories of `\eqref{TB.eqs}`–`\eqref{TB.IfC2}`:
+/-- Exact power balance identity along classical trajectories of eqs. (2.1)–(2.4):
 `\dot{\mathcal{W}}(t) = F₀(t) \dot{w}(\ell₀, t) - d \dot{w}(\ell₀, t)^2`. -/
 theorem hasDerivAt_totalEnergy (sol : ClassicalBeamSolution P F₀) (t : ℝ) :
     HasDerivAt sol.totalEnergy
@@ -773,8 +773,8 @@ end
 
 end ClassicalBeamSolution
 
-/-- Frequency-domain spatial boundary-value problem (`\eqref{LD.sys}`, `\eqref{LD.BC}`,
-`\eqref{LD.IfC}`) at Laplace parameter `s ∈ ℂ` and scalar input `U ∈ ℂ`. -/
+/-- Frequency-domain spatial boundary-value problem (eqs. (2.5)–(2.7)) at Laplace parameter `s ∈ ℂ`
+and scalar input `U ∈ ℂ`. -/
 structure LaplaceBVP (P : TimoshenkoBeamParams) (s U : ℂ) where
   /-- Left-span Laplace deflection `W(x, s)` on `[0, ℓ₀]`. -/
   wL : ℝ → ℂ
@@ -808,31 +808,31 @@ structure LaplaceBVP (P : TimoshenkoBeamParams) (s U : ℂ) where
   hasDerivAt_wxR : ∀ x ∈ Icc P.shakerPos P.length, HasDerivAt wxR (wxxR x) x
   hasDerivAt_ψR : ∀ x ∈ Icc P.shakerPos P.length, HasDerivAt ψR (ψxR x) x
   hasDerivAt_ψxR : ∀ x ∈ Icc P.shakerPos P.length, HasDerivAt ψxR (ψxxR x) x
-  /-- First spatial ODE on `[0, ℓ₀]` (`\eqref{LD.sys}`). -/
+  /-- First spatial ODE on `[0, ℓ₀]` (eq. (2.5)). -/
   ode_wL : ∀ x ∈ Icc 0 P.shakerPos,
     (P.shearStiffness : ℂ) * (wxxL x - ψxL x) - (P.linearDensity : ℂ) * s ^ 2 * wL x = 0
-  /-- Second spatial ODE on `[0, ℓ₀]` (`\eqref{LD.sys}`). -/
+  /-- Second spatial ODE on `[0, ℓ₀]` (eq. (2.5)). -/
   ode_ψL : ∀ x ∈ Icc 0 P.shakerPos,
     (P.bendingStiffness : ℂ) * ψxxL x + (P.shearStiffness : ℂ) * (wxL x - ψL x) -
       (P.rotaryInertia : ℂ) * s ^ 2 * ψL x = 0
-  /-- First spatial ODE on `[ℓ₀, ℓ]` (`\eqref{LD.sys}`). -/
+  /-- First spatial ODE on `[ℓ₀, ℓ]` (eq. (2.5)). -/
   ode_wR : ∀ x ∈ Icc P.shakerPos P.length,
     (P.shearStiffness : ℂ) * (wxxR x - ψxR x) - (P.linearDensity : ℂ) * s ^ 2 * wR x = 0
-  /-- Second spatial ODE on `[ℓ₀, ℓ]` (`\eqref{LD.sys}`). -/
+  /-- Second spatial ODE on `[ℓ₀, ℓ]` (eq. (2.5)). -/
   ode_ψR : ∀ x ∈ Icc P.shakerPos P.length,
     (P.bendingStiffness : ℂ) * ψxxR x + (P.shearStiffness : ℂ) * (wxR x - ψR x) -
       (P.rotaryInertia : ℂ) * s ^ 2 * ψR x = 0
-  /-- Left boundary conditions (`\eqref{LD.BC}`). -/
+  /-- Left boundary conditions (eq. (2.6)). -/
   bc_w_zero : wL 0 = 0
   bc_ψx_zero : ψxL 0 = 0
-  /-- Right boundary conditions (`\eqref{LD.BC}`). -/
+  /-- Right boundary conditions (eq. (2.6)). -/
   bc_w_length : wR P.length = 0
   bc_ψx_length : ψxR P.length = 0
-  /-- Interface continuity at `ℓ₀` (`\eqref{LD.IfC}`). -/
+  /-- Interface continuity at `ℓ₀` (eq. (2.7)). -/
   ifc_w : wL P.shakerPos = wR P.shakerPos
   ifc_ψ : ψL P.shakerPos = ψR P.shakerPos
   ifc_ψx : ψxL P.shakerPos = ψxR P.shakerPos
-  /-- Interface force condition at `ℓ₀` (`\eqref{LD.IfC}`). -/
+  /-- Interface force condition at `ℓ₀` (eq. (2.7)). -/
   ifc_force :
     (P.shearStiffness : ℂ) * (wxL P.shakerPos - wxR P.shakerPos) +
       ((P.shakerMass : ℂ) * s ^ 2 + (P.springStiffness : ℂ) +
@@ -848,9 +848,8 @@ noncomputable def output₁ (sol : LaplaceBVP P s U) : ℂ :=
 
 theorem output₁_def (sol : LaplaceBVP P s U) :
     sol.output₁ =
-      if P.sensorPos ≤ P.shakerPos then sol.wL P.sensorPos else sol.wR P.sensorPos := by
-  unfold output₁
-  rfl
+      if P.sensorPos ≤ P.shakerPos then sol.wL P.sensorPos else sol.wR P.sensorPos :=
+  (by unfold output₁; rfl : sol.output₁ = _)
 
 /-- Laplace-domain curvature output `Y₂(s) = Ψ'(ℓₖ, s)` (`Preprint.tex:307`). -/
 noncomputable def output₂ (sol : LaplaceBVP P s U) : ℂ :=
@@ -858,9 +857,8 @@ noncomputable def output₂ (sol : LaplaceBVP P s U) : ℂ :=
 
 theorem output₂_def (sol : LaplaceBVP P s U) :
     sol.output₂ =
-      if P.sensorPos ≤ P.shakerPos then sol.ψxL P.sensorPos else sol.ψxR P.sensorPos := by
-  unfold output₂
-  rfl
+      if P.sensorPos ≤ P.shakerPos then sol.ψxL P.sensorPos else sol.ψxR P.sensorPos :=
+  (by unfold output₂; rfl : sol.output₂ = _)
 
 end LaplaceBVP
 

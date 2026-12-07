@@ -1,5 +1,7 @@
 # Formalization of `arXiv:2608.23275v1`
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of Pei Wu and Stefan Grünewald, *"On the Maximum Size of 2-Weakly Compatible
 Split Systems"* (`arXiv:2608.23275v1`), including the complete discharging proof of the
 `O(n^(5/2))` upper bound, the Section 5 two-layer grid sharpness construction, Conjecture 1 with its

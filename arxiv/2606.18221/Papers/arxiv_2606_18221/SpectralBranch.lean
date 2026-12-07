@@ -22,7 +22,7 @@ import PaperLib.Analysis.Fourier.CyclicPlancherel
 Mathematical formalization of the pointwise lifting map, periodic trigonometric coordinate
 augmentation (Appendix B.1), and 1D/2D global spectral branches (Section 3.2,
 `\eqref{eq:spectral_branch}`) of Hao Wang, Chi-Wang Shu, and Qi Tang, *LGNO: A Local--Global
-Neural Operator for Hyperbolic Conservation Laws* (`arXiv:2606.18221v1`), verified under standard
+Neural Operator for Hyperbolic Conservation Laws* (`arXiv:2606.18221v2`), verified under standard
 Lean axioms:
 
 1. **Pointwise lifting and periodic coordinate embeddings**: `liftField`, `periodicCoordPair1D`,

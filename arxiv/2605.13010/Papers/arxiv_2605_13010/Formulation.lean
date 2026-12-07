@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Yilie Huang, Xun Yu Zhou, "Image AID via
-   continuous-time reinforcement learning", arXiv:2605.13010 (v1),
+   continuous-time reinforcement learning", arXiv:2605.13010 (v2),
    https://arxiv.org/abs/2605.13010. Original paper copyright (c) 2026 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -24,7 +24,7 @@ public import Mathlib.MeasureTheory.Integral.IntervalIntegral.FundThmCalculus
 # Control Formulation for Amortized Inpainting with Diffusion (AID)
 
 This module formalizes the deterministic optimal control problem for Amortized Inpainting with
-Diffusion (AID) from Section 2 of Huang and Zhou (`arXiv:2605.13010v1`).
+Diffusion (AID) from Section 2 of Huang and Zhou (`arXiv:2605.13010v2`).
 
 ## Main declarations
 
@@ -50,7 +50,7 @@ Diffusion (AID) from Section 2 of Huang and Zhou (`arXiv:2605.13010v1`).
 ## Source correspondence
 
 * Section 2 (`sec:formulation`, `eq:controlled`, `eq:cost`, `eq:value`, `eq:hjb`, `eq:terminal`)
-  of `main.tex` (`arXiv:2605.13010v1`).
+  of `main.tex` (`arXiv:2605.13010v2`).
 
 ## Formalization Notes
 

@@ -1,5 +1,7 @@
 # The Maximum Clique Problem under Adversarial Uncertainty: a min-max approach (`arXiv:2601.05644v1`)
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 ## Formalization Notes
 
 The notes below record six Section 3 mathematical discrepancies verified in [Errata.lean](Papers/arxiv_2601_05644/Errata.lean) (items 1–6) and an implicit domain guard in Section 2.3 (item 7) identified in the compiled LaTeX source (`template.tex`, `arXiv:2601.05644v1`). Each item cites the exact source location and records the valid formulation proved in the main development.

@@ -1,8 +1,10 @@
-# Lean 4 Formalization of *"How to grade the accuracy of the BLAS"* (`arXiv:2609.12307v3`)
+# Lean 4 Formalization of *"How to grade the accuracy of the BLAS"* (`arXiv:2609.12307v1`)
+
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
 
 ## Formalization Notes
 
-All references below refer to the compiled LaTeX source `main_v3_long-version.tex` (`arXiv:2609.12307v3`, James Demmel, Greg Henry, Igor Kozachenko, Julien Langou, Xiaoye Sherry Li, Jason Riedy, Jackson Vanover, *"How to grade the accuracy of the BLAS"*). Both discrepancies below are local, repairable statement issues: the formalization proves genuine-carrier counterexamples to the literal printed bounds and proves the amended bounds under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`).
+All references below refer to the compiled LaTeX source `main_v3_long-version.tex` (`arXiv:2609.12307v1`, James Demmel, Greg Henry, Igor Kozachenko, Julien Langou, Xiaoye Sherry Li, Jason Riedy, Jackson Vanover, *"How to grade the accuracy of the BLAS"*). Both discrepancies below are local, repairable statement issues: the formalization proves genuine-carrier counterexamples to the literal printed bounds and proves the amended bounds under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`).
 
 ---
 
@@ -71,7 +73,7 @@ Converting the entrywise bound $|E_{ij}| = O(n \epsilon) (A_{ii} A_{jj})^{1/2}$ 
 - **Title**: *How to grade the accuracy of the BLAS*
 - **Author(s)**: James Demmel, Greg Henry, Igor Kozachenko, Julien Langou, Xiaoye Sherry Li, Jason Riedy, Jackson Vanover
 - **Copyright**: Copyright © 2026 James Demmel, Greg Henry, Igor Kozachenko, Julien Langou, Xiaoye Sherry Li, Jason Riedy, Jackson Vanover (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2609.12307 (`arXiv:2609.12307v3`, canonical `arXiv:2609.12307`); arXiv math.NA (2026)
+- **Source**: https://arxiv.org/abs/2609.12307 (`arXiv:2609.12307v1`, canonical `arXiv:2609.12307`); arXiv math.NA (2026)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion [Formalization Notes](#formalization-notes) files are an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
@@ -80,10 +82,10 @@ Converting the entrywise bound $|E_{ij}| = O(n \epsilon) (A_{ii} A_{jj})^{1/2}$ 
 
 ## Scope
 
-This directory formalizes the mathematical definitions, accuracy grading framework, diagnostic test constructions, reductions, equilibration theorems, unblocked and tiled Cholesky error theorems, and explicit counterexamples of Demmel, Henry, Kozachenko, Langou, Li, Riedy, and Vanover (`main_v3_long-version.tex`, `arXiv:2609.12307v3`).
+This directory formalizes the mathematical definitions, accuracy grading framework, diagnostic test constructions, reductions, equilibration theorems, unblocked and tiled Cholesky error theorems, and explicit counterexamples of Demmel, Henry, Kozachenko, Langou, Li, Riedy, and Vanover (`main_v3_long-version.tex`, `arXiv:2609.12307v1`).
 
 - **Canonical shared carriers**: Floating-point rounding predicates and IEEE-754 binary64 rounding (`FloatingPoint.IsFloatRound`, `FloatingPoint.rnBinade`, `FloatingPoint.flMatMul`), matrix norms and perturbations (`Matrix.maxNorm`, `Matrix.l2CondNumber`), and `EuclideanSpace ℝ (Fin n)` operator-norm results are reused directly from `Mathlib` and `PaperLib` (`PaperLib.NumericalAnalysis.FloatingPoint.{Basic,Binade,MatrixError}`, `PaperLib.Analysis.Matrix.{Cholesky,Perturbation}`, `PaperLib.NumericalAnalysis.LinearAlgebra.Conditioning`).
-- **Source refinements (`## Formalization Notes`)**: Two literal statement discrepancies in `arXiv:2609.12307v3` are both refuted on genuine carriers and proved in amended form — the feedback-corrected TRSM-to-GEMM factors in Section 6.2.2 (`exists_trsmToGemm{C,B,A}_literal_bound_fails` and `isGemmGrade{C,B,A}_trsmToGemm{C,B,A}`), and the $O(n^2 \epsilon)$ normwise backward error exponent in Theorem 1 Eq. (14) (`not_forall_unblockedCholesky_linear_bndC` and `theorem_one_unblockedCholesky`). See [Formalization Notes](#formalization-notes).
+- **Source refinements (`## Formalization Notes`)**: Two literal statement discrepancies in `arXiv:2609.12307v1` are both refuted on genuine carriers and proved in amended form — the feedback-corrected TRSM-to-GEMM factors in Section 6.2.2 (`exists_trsmToGemm{C,B,A}_literal_bound_fails` and `isGemmGrade{C,B,A}_trsmToGemm{C,B,A}`), and the $O(n^2 \epsilon)$ normwise backward error exponent in Theorem 1 Eq. (14) (`not_forall_unblockedCholesky_linear_bndC` and `theorem_one_unblockedCholesky`). See [Formalization Notes](#formalization-notes).
 - **Prose and empirical benchmark sections**: Sections 1–2 (algorithm taxonomy and adversarial gaming motivation), Section 5 (empirical DGEMM benchmark runs, timing tables, and plots on Perlmutter / NVIDIA A100), and Sections 9–12 (prose discussion of `Inf`/`NaN` exception handling, grading fairness, NVIDIA cuBLAS hybrid range checks, and 10 open problems) contain motivating prose, software/benchmark data, or future-work discussion rather than mathematical theorems to prove.
 
 ---

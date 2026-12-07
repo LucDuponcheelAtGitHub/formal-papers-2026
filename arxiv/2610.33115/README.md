@@ -1,5 +1,7 @@
 # Spatial Symmetry Invariance of Three-Dimensional Navier-Stokes Turbulence
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of Shijun Liao, *"Spatial symmetry invariance of three-dimensional Navier-Stokes turbulence"* (`arXiv:2610.33115v1`, *J. Fluid Mech.* (2026), vol. 1045, A32, DOI `10.1017/jfm.2026.12128`).
 
 ## Formalization Notes

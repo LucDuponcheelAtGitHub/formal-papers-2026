@@ -11,6 +11,7 @@ module
 -/
 
 public import Papers.arxiv_2607_22915.Defs
+public import Mathlib.Analysis.Real.Sqrt
 
 /-!
 # Smallest Counterexamples to the Universal Target Theorem
@@ -28,7 +29,7 @@ Alexander Clow, *MAD Phase Transitions in the Oriented Chromatic Number* (`arXiv
    `counter_no_oneway`, proving `1 ≤ D.outDegree v` and `1 ≤ D.inDegree v` for every vertex `v` of
    total degree `≤ 3 * d - 1` in a smallest counterexample.
 4. **High degree of neighbors of low-degree vertices (`Lemma: counter-low-neighbours`)**:
-   `counter_low_neighbours`, proving `3 * d + 1 ≤ digraphTotalDegree D u` for every neighbor `u`
+   `counter_low_neighbours`, proving `3 * d + 1 ≤ D.totalDegree u` for every neighbor `u`
    of a vertex `v` of total degree `≤ 3 * d - 1` in a smallest counterexample.
 
 ## Main declarations
@@ -54,7 +55,7 @@ Alexander Clow, *MAD Phase Transitions in the Oriented Chromatic Number* (`arXiv
 None.
 -/
 
-@[expose] public section
+public section
 
 open Finset Function
 
@@ -66,7 +67,7 @@ section CounterexampleSetup
 
 /-- Leading coefficient `6 * (1 + 9 * d^2 / 4)^(1/2) * d` in `Theorem: main` and
 `Theorem: Critical Upper` (`paper.tex:45`). -/
-noncomputable def coeffD (d : ℕ) : ℝ :=
+@[expose] noncomputable def coeffD (d : ℕ) : ℝ :=
   6 * Real.sqrt (1 + 9 * (d : ℝ) ^ 2 / 4) * (d : ℝ)
 
 /-- Definitional unfolding of `coeffD`. -/
@@ -113,7 +114,7 @@ theorem nine_mul_sq_lt_coeffD {d : ℕ} (hd : 1 ≤ d) : 9 * (d : ℝ) ^ 2 < coe
 
 /-- A digraph `T` is a *`(d, n)`-critical target* if `T` is oriented and
 `(3 * d - 1, coeffD d * √n)`-comprehensive. -/
-def IsCriticalTarget (d n : ℕ) {W : Type*} (T : Digraph W) : Prop :=
+@[expose] def IsCriticalTarget (d n : ℕ) {W : Type*} (T : Digraph W) : Prop :=
   T.IsOriented ∧ IsRealComprehensive T (3 * d - 1) (coeffD d * Real.sqrt n)
 
 /-- Definitional unfolding of `IsCriticalTarget`. -/
@@ -149,7 +150,7 @@ theorem IsCriticalTarget.isComprehensive_three_mul_sub_one {d n : ℕ} (hd : 2 �
 /-- A finite digraph `D` on `V` is a *counterexample* at degeneracy `d` if `D` is an orientation of
 some `d`-degenerate simple graph `G` on `V` and there exists a finite `(d, |V|)`-critical target `T`
 on `Type` admitting no homomorphism from `D`. -/
-def IsCounterexample (d : ℕ) {V : Type*} [Fintype V] (D : Digraph V) : Prop :=
+@[expose] def IsCounterexample (d : ℕ) {V : Type*} [Fintype V] (D : Digraph V) : Prop :=
   ∃ G : SimpleGraph V, D.IsOrientationOf G ∧ G.IsSubgraphDegenerate d ∧
     ∃ (W : Type) (_ : Fintype W) (T : Digraph W),
       IsCriticalTarget d (Fintype.card V) T ∧ IsEmpty (D.Hom T)
@@ -240,7 +241,7 @@ theorem not_isCounterexample_of_card_le_one {d : ℕ} (hd : 2 ≤ d) {V : Type*}
 
 /-- A *smallest counterexample* `D` at degeneracy `d` minimizes first the vertex count `|V|` and
 second the arc count `D.arcCount` among all counterexamples (`paper.tex:341-342`). -/
-def IsSmallestCounterexample (d : ℕ) {V : Type*} [Fintype V] (D : Digraph V) : Prop :=
+@[expose] def IsSmallestCounterexample (d : ℕ) {V : Type*} [Fintype V] (D : Digraph V) : Prop :=
   IsCounterexample d D ∧
     (∀ (V' : Type) [Fintype V'] (D' : Digraph V'),
       IsCounterexample d D' → Fintype.card V ≤ Fintype.card V') ∧
@@ -465,10 +466,10 @@ end OneStepExtension
 section CounterNoOneway
 
 /-- **Lemma (`Lemma: counter-no-oneway`, `paper.tex:376-400`)**: if `2 ≤ d` and `D` is a smallest
-counterexample, then every vertex `v` with `digraphTotalDegree D v ≤ 3 * d - 1` has
+counterexample, then every vertex `v` with `Digraph.totalDegree D v ≤ 3 * d - 1` has
 `1 ≤ D.outDegree v` and `1 ≤ D.inDegree v`. -/
 theorem counter_no_oneway {d : ℕ} (hd : 2 ≤ d) {V : Type*} [Fintype V] {D : Digraph V}
-    (hD : IsSmallestCounterexample d D) (v : V) (hdeg_v : digraphTotalDegree D v ≤ 3 * d - 1) :
+    (hD : IsSmallestCounterexample d D) (v : V) (hdeg_v : Digraph.totalDegree D v ≤ 3 * d - 1) :
     1 ≤ D.outDegree v ∧ 1 ≤ D.inDegree v := by
   classical
   obtain ⟨G, hDG, hdegG, W, _, T, hT, hempty⟩ := hD.1
@@ -490,8 +491,8 @@ theorem counter_no_oneway {d : ℕ} (hd : 2 ≤ d) {V : Type*} [Fintype V] {D : 
       rcases (Finset.mem_filter.mp hu).2 with huv | hvu
       · exact (hDG.adj_of_adj huv).symm
       · exact hDG.adj_of_adj hvu
-    have hcard_nb : #(G.neighborFinset v) = digraphTotalDegree D v := by
-      rw [G.card_neighborFinset_eq_degree, ← digraphTotalDegree_eq_degree hDG v]
+    have hcard_nb : #(G.neighborFinset v) = Digraph.totalDegree D v := by
+      rw [G.card_neighborFinset_eq_degree, ← digraphTotalDegree_eq_degree hDG v]; rfl
     exact (Finset.card_le_card hsub).trans (hcard_nb ▸ hdeg_v)
   have h_no_zero : ∀ (hsep : ∀ u w : S, D.Adj u.1 v → D.Adj v w.1 → φ u ≠ φ w), False := by
     intro hsep
@@ -525,10 +526,10 @@ theorem counter_no_oneway {d : ℕ} (hd : 2 ≤ d) {V : Type*} [Fintype V] {D : 
 total degree at least `2`. -/
 theorem IsSmallestCounterexample.two_le_totalDegree {d : ℕ} (hd : 2 ≤ d) {V : Type*} [Fintype V]
     {D : Digraph V} (hD : IsSmallestCounterexample d D) (v : V)
-    (hdeg_v : digraphTotalDegree D v ≤ 3 * d - 1) :
-    2 ≤ digraphTotalDegree D v := by
+    (hdeg_v : Digraph.totalDegree D v ≤ 3 * d - 1) :
+    2 ≤ Digraph.totalDegree D v := by
   obtain ⟨hout, hin⟩ := counter_no_oneway hd hD v hdeg_v
-  rw [digraphTotalDegree_def]
+  rw [Digraph.totalDegree_def]
   omega
 
 end CounterNoOneway
@@ -538,15 +539,15 @@ end CounterNoOneway
 section CounterLowNeighbours
 
 /-- **Lemma (`Lemma: counter-low-neighbours`, `paper.tex:404-449`)**: if `2 ≤ d` and `D` is a
-smallest counterexample, then for every vertex `v` with `digraphTotalDegree D v ≤ 3 * d - 1`,
-every neighbor `u` of `v` satisfies `3 * d + 1 ≤ digraphTotalDegree D u`. -/
+smallest counterexample, then for every vertex `v` with `Digraph.totalDegree D v ≤ 3 * d - 1`,
+every neighbor `u` of `v` satisfies `3 * d + 1 ≤ Digraph.totalDegree D u`. -/
 theorem counter_low_neighbours {d : ℕ} (hd : 2 ≤ d) {V : Type*} [Fintype V] {D : Digraph V}
     (hD : IsSmallestCounterexample d D) {u v : V} (hadj : D.Adj u v ∨ D.Adj v u)
-    (hdeg_v : digraphTotalDegree D v ≤ 3 * d - 1) :
-    3 * d + 1 ≤ digraphTotalDegree D u := by
+    (hdeg_v : Digraph.totalDegree D v ≤ 3 * d - 1) :
+    3 * d + 1 ≤ Digraph.totalDegree D u := by
   classical
   by_contra hlt
-  have hdeg_u : digraphTotalDegree D u ≤ 3 * d := by omega
+  have hdeg_u : Digraph.totalDegree D u ≤ 3 * d := by omega
   obtain ⟨G, hDG, hdegG, W, _, T, hT, hempty⟩ := hD.1
   have hn : 2 ≤ Fintype.card V := hD.two_le_card hd
   have huv_ne : u ≠ v := by
@@ -612,8 +613,8 @@ theorem counter_low_neighbours {d : ℕ} (hd : 2 ≤ d) {V : Type*} [Fintype V] 
       hvS₀ (Finset.mem_filter.mp h).1
     have hcard_ins : #(insert v (S₀.filter fun w ↦ D.Adj w u ∨ D.Adj u w)) =
         #(S₀.filter fun w ↦ D.Adj w u ∨ D.Adj u w) + 1 := Finset.card_insert_of_notMem hv_not
-    have hcard_nb : #(G.neighborFinset u) = digraphTotalDegree D u := by
-      rw [G.card_neighborFinset_eq_degree, ← digraphTotalDegree_eq_degree hDG u]
+    have hcard_nb : #(G.neighborFinset u) = Digraph.totalDegree D u := by
+      rw [G.card_neighborFinset_eq_degree, ← digraphTotalDegree_eq_degree hDG u]; rfl
     have hle := (Finset.card_le_card hsub).trans hcard_nb.le
     omega
   let B_nb : Finset V := S₀.filter fun z ↦ D.Adj z v ∨ D.Adj v z
@@ -631,8 +632,8 @@ theorem counter_low_neighbours {d : ℕ} (hd : 2 ≤ d) {V : Type*} [Fintype V] 
         · exact hDG.adj_of_adj hvz
     have hu_not : u ∉ B_nb := fun h ↦ huS₀ (Finset.mem_filter.mp h).1
     have hcard_ins : #(insert u B_nb) = #B_nb + 1 := Finset.card_insert_of_notMem hu_not
-    have hcard_nb : #(G.neighborFinset v) = digraphTotalDegree D v := by
-      rw [G.card_neighborFinset_eq_degree, ← digraphTotalDegree_eq_degree hDG v]
+    have hcard_nb : #(G.neighborFinset v) = Digraph.totalDegree D v := by
+      rw [G.card_neighborFinset_eq_degree, ← digraphTotalDegree_eq_degree hDG v]; rfl
     have hle := (Finset.card_le_card hsub).trans hcard_nb.le
     have himg : #F_forbid ≤ #B_nb := Finset.card_image_le
     omega
@@ -694,8 +695,8 @@ theorem counter_low_neighbours {d : ℕ} (hd : 2 ≤ d) {V : Type*} [Fintype V] 
       rcases (Finset.mem_filter.mp hw).2 with hwv | hvw
       · exact (hDG.adj_of_adj hwv).symm
       · exact hDG.adj_of_adj hvw
-    have hcard_nb : #(G.neighborFinset v) = digraphTotalDegree D v := by
-      rw [G.card_neighborFinset_eq_degree, ← digraphTotalDegree_eq_degree hDG v]
+    have hcard_nb : #(G.neighborFinset v) = Digraph.totalDegree D v := by
+      rw [G.card_neighborFinset_eq_degree, ← digraphTotalDegree_eq_degree hDG v]; rfl
     exact (Finset.card_le_card hsub).trans (hcard_nb ▸ hdeg_v)
   have hT1 : IsComprehensive T (3 * d - 1) 1 := hT.isComprehensive_one hd (by omega)
   obtain ⟨qv, hqv_out, hqv_in⟩ := extend_hom_of_comprehensive hT.1

@@ -126,6 +126,7 @@ decreasing_by
 theorem walkResult_axiom {φ : CNF V} (p : ResXorProof φ)
     (i : Fin p.size) (t : ℕ) (σ : V → ZMod 2) {c : Clause V}
     (hr : p.rule i = .axiomClause c) : walkResult p i t σ = (i, []) := by
+  have _ : p.rule i = .axiomClause c := hr
   rw [walkResult]
   split_ifs
   · split <;> simp_all
@@ -134,6 +135,7 @@ theorem walkResult_axiom {φ : CNF V} (p : ResXorProof φ)
 theorem walkResult_resolve_zero {φ : CNF V} (p : ResXorProof φ)
     (i : Fin p.size) (σ : V → ZMod 2) {i₁ i₂ : ℕ} {f : LinearForm V} {a : ZMod 2}
     (hr : p.rule i = .resolve i₁ i₂ f a) : walkResult p i 0 σ = (i, []) := by
+  have _ : p.rule i = .resolve i₁ i₂ f a := hr
   rw [walkResult, dite_eq_left_of_eq_true (eq_true rfl)]
   split <;> simp_all
 

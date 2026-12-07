@@ -2,8 +2,8 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Behrooz Tahmasebi, Melanie Weber, "Sparse
-   Data Augmentation for Optimization with Provable Guarantees", arXiv:2609.08133 (v1),
-   https://arxiv.org/abs/2609.08133v1. Original paper copyright (c) 2026 the author(s), licensed
+   Data Augmentation for Optimization with Provable Guarantees", arXiv:2609.08133 (v2),
+   https://arxiv.org/abs/2609.08133v2. Original paper copyright (c) 2026 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
    statements and proofs translated and formalized in Lean 4; no endorsement by the original
@@ -24,7 +24,7 @@ import PaperLib.Optimization.SecondOrder.SecondOrderStationarity
 Foundational definitions, smoothness and gradient formulas, one-shot sparse gradient descent
 iterates, and invariant gradient reproducing kernel Hilbert space (`RKHS`) structure for
 Behrooz Tahmasebi and Melanie Weber, *"Sparse Data Augmentation for Optimization with Provable
-Guarantees"*, `arXiv:2609.08133v1` (2026).
+Guarantees"*, `arXiv:2609.08133v2` (2026).
 
 ## Main declarations
 
@@ -44,7 +44,7 @@ Guarantees"*, `arXiv:2609.08133v1` (2026).
 
 ## Source correspondence
 
-From `main.tex` (`arXiv:2609.08133v1`):
+From `main.tex` (`arXiv:2609.08133v2`):
 * Empirical, fully augmented, and sparsely augmented risks:
   `ermRisk`, `fullAugmentedRisk`, `sparseAugmentedRisk`, `sparseAugmentedRiskFinset`.
 * Uniform `L`-smoothness and `ε`-stationarity: `hasLipschitzGrad_fullAugmentedRisk`,

@@ -24,31 +24,31 @@ import TauCeti.Algebra.Category.ModuleCat.RestrictScalars
 /-!
 # Commutative Base Case, Intermediate Zhang Twists, and Scalar Extension
 
-This module formalizes the core components of Section 4 (`lem:commutative` and the proof
-machinery of `thm:main`, lines 460--588) of Weiheng Xia, *"The Auslander--Reiten conjecture for
+This module formalizes the core components of Section 4.1 (Lemma 4.1 and the proof
+machinery of Theorem 4.2) of Weiheng Xia, *"The Auslander--Reiten conjecture for
 quantum complete intersections"*, `arXiv:2609.24007v1`:
 
-1. **Commutative truncated polynomial base case** (`lem:commutative`, lines 460--472 & 498--500):
+1. **Commutative truncated polynomial base case** (Lemma 4.1):
    the `k`-algebra isomorphism `qciOneEquivTruncPoly` between `QCIAlg k a (fun _ _ ↦ 1)` and
    `TruncPoly k a = k[t_1, …, t_c] / (t_1^{a_1}, …, t_c^{a_c})`, its Artinian local complete
    intersection structure, and freeness of finite-dimensional modules `L` satisfying
-   `Ext_C^2(L, L) = 0` via the Avramov--Buchweitz self-extension pillar.
-2. **Intermediate algebras `B_j` and graded Zhang twist isomorphisms `φ_j`** (lines 488--531):
+   `Ext_C^2(L, L) = 0` via the Avramov--Buchweitz self-extension theorem.
+2. **Intermediate algebras `B_j` and graded Zhang twist isomorphisms `φ_j`** (Section 4.1):
    step parameters `qciStepParam`, intermediate quantum complete intersections `QCIStepAlg`,
    boundary identifications at `j = 0` and `j = c - 1`, centrality of generators `x_ℓ` for
    `ℓ > j`, diagonal automorphisms `stepDiagAut`, and the `j`-th coordinate graded `k`-algebra
    isomorphism `stepTwistAlgEquiv : B_{j-1} ≃ₐ[k] B_j^{σ_j}` with ordered monomial scalar factor
    `stepMonomialFactor`.
-3. **Module transport step `R_j F_{σ_j}` and induction invariants** (`eq:induction-invariants`,
-   lines 534--574): restriction of scalars along algebra equivalences, explicit homogeneous
+3. **Module transport step `R_j F_{σ_j}` and induction invariants** (Equation (4.1)):
+   restriction of scalars along algebra equivalences, explicit homogeneous
    generator and monomial action formulas on `M_{j-1}`, and one-step preservation of `k`-dimension,
    vanishing of `Ext^1` and `Ext^2`, and projectivity.
-4. **Scalar extension of quantum complete intersections** (lines 583--588): canonical `K`-algebra
+4. **Scalar extension of quantum complete intersections** (Section 4.1): canonical `K`-algebra
    isomorphism `K ⊗[k] QCIAlg k a q ≃ₐ[K] QCIAlg K a (qciBaseChangeParam k K q)`.
 
-All declarations are proved under standard Lean axioms together with the allowlisted
-Avramov--Buchweitz pillar `IsLocalRing.avramovBuchweitz_projectiveDimension_ne_top_of_ext_even_zero`
-used in `free_of_ext_two_zero_truncPoly` and `projective_of_ext_two_zero_truncPoly`.
+All proofs rely strictly on standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`);
+the commutative complete intersection step invokes
+`IsLocalRing.avramovBuchweitz_projectiveDimension_ne_top_of_ext_even_zero` proved in `PaperLib`.
 
 ## Main declarations
 
@@ -67,17 +67,17 @@ used in `free_of_ext_two_zero_truncPoly` and `projective_of_ext_two_zero_truncPo
 
 ## Source correspondence
 
-* `\label{lem:commutative}` (L460--472): `TruncPoly`, `isLocalRing_truncPoly`,
+* Section 4.1, Lemma 4.1: `TruncPoly`, `isLocalRing_truncPoly`,
   `isArtinianRing_truncPoly`, `isCompleteIntersection_truncPoly`,
   `projective_of_ext_two_zero_truncPoly`, `free_of_ext_two_zero_truncPoly`
-* Intermediate algebras & twist isomorphisms (L488--531): `qciStepParam`, `QCIStepAlg`,
+* Section 4.1, intermediate algebras & twist isomorphisms: `qciStepParam`, `QCIStepAlg`,
   `qciStepZeroEquivTruncPoly`, `qciStepLastEquiv`, `qciStepGen_central_of_gt`, `stepDiagAut`,
   `stepMonomialFactor`, `stepTwistAlgHom_monomial`, `stepTwistAlgEquiv`
-* Modules and induction invariants (`\label{eq:induction-invariants}`, L534--574):
+* Section 4.1, modules and induction invariants (Equation (4.1)):
   `stepGradedRestrictFunctor`, `stepGradedRestrictEquivalence`, `stepTransportObj`,
   `stepMod_gen_smul_of_lt`, `stepMod_gen_smul_of_le`, `stepMod_monomial_smul`,
   `exists_step_module_transport`
-* Descent along scalar extension (L583--588): `qciBaseChangeParam`, `qciBaseChangeAlgEquiv`
+* Section 4.1, descent along scalar extension: `qciBaseChangeParam`, `qciBaseChangeAlgEquiv`
 
 ## Formalization notes
 
@@ -94,7 +94,7 @@ open CategoryTheory CategoryTheory.Abelian
 
 universe u
 
-/-! ### 1. Commutative Truncated Polynomial Algebra (`lem:commutative`) -/
+/-! ### 1. Commutative Truncated Polynomial Algebra (Lemma 4.1) -/
 
 section CommutativeBaseCase
 
@@ -991,8 +991,7 @@ theorem stepTwistAlgEquiv_mem_piece_iff (k : Type u) [Field k] {c : ℕ} (a : Fi
 
 end IntermediateAlgebras
 
-/-! ### 3. Module Transport Step `R_j F_{σ_j}` and Induction Invariants
-(`eq:induction-invariants`) -/
+/-! ### 3. Module Transport Step `R_j F_{σ_j}` and Induction Invariants (Equation (4.1)) -/
 
 section ModuleTransport
 

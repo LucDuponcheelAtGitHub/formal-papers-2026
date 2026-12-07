@@ -2,8 +2,8 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Huynh Viet Khanh, Vo Hoang Thanh, "Matrix
-   generators for the unit groups of $L_K(1,d)$", arXiv:2607.10351,
-   https://arxiv.org/abs/2607.10351. Original paper copyright (c) 2026 the author(s), licensed
+   generators for the unit groups of $L_K(1,d)$", arXiv:2607.10351v1,
+   https://arxiv.org/abs/2607.10351v1. Original paper copyright (c) 2026 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
    statements and proofs translated and formalized in Lean 4; no endorsement by the original
@@ -18,11 +18,11 @@ public import TauCeti.LinearAlgebra.Matrix.GeneralLinearGroup.Elementary
 public import TauCeti.Topology.Instances.CantorSpace
 
 /-!
-# Shared Carriers and Definitions for `arXiv:2607.10351`
+# Shared Carriers and Definitions for `arXiv:2607.10351v1`
 
 This module provides the shared paper-level types, canonical `TauCeti` / `PaperLib` carrier
 aliases, and core definitions used across the formalization of Huynh Viet Khanh and Vo Hoang Thanh,
-*Matrix generators for the unit groups of $L_K(1,d)$* (`arXiv:2607.10351`).
+*Matrix generators for the unit groups of $L_K(1,d)$* (`arXiv:2607.10351v1`).
 
 ## Main declarations
 
@@ -41,7 +41,7 @@ aliases, and core definitions used across the formalization of Huynh Viet Khanh 
 
 ## Source correspondence
 
-* Sections 2, 3, 4, and 7 of `arXiv:2607.10351`.
+* Sections 2, 3, 4, and 7 of `arXiv:2607.10351v1`.
 
 ## Formalization Notes
 

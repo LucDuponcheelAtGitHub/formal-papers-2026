@@ -1,12 +1,14 @@
 # On a Conjecture Concerning Antipodal Labelings for Cycles (`arXiv:2609.29477`)
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of John M. Campbell, *"On a conjecture concerning antipodal labelings for cycles"* (`arXiv:2609.29477`). All definitions, intermediate lemmas, constructions, and theorems are formalized inside `namespace Papers.arxiv_2609_29477` on the canonical graph carriers `SimpleGraph`, `SimpleGraph.cycleGraph`, `SimpleGraph.dist`, and `SimpleGraph.diam`, and are proved under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`).
 
 ## Formalization Notes
 
 - **Title**: *On a conjecture concerning antipodal labelings for cycles*
 - **Author**: John M. Campbell
-- **Source**: `arXiv:2609.29477` (`AntipodalV174.tex`)
+- **Source**: `arXiv:2609.29477v1` (`AntipodalV174.tex`)
 
 None.
 

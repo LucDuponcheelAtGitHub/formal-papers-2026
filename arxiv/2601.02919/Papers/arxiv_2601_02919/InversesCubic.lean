@@ -26,7 +26,7 @@ import Mathlib.Tactic.LinearCombination
 # Compositional Inverses of the First Four Cubic-Trace Families for `arxiv-2601.02919`
 
 This module formalizes the first four theorems of Section 3 of Singh, Kumar, and Prakash
-(`arXiv:2601.02919v1`) under standard Lean axioms, establishing the explicit compositional
+(`arXiv:2601.02919v2`) under standard Lean axioms, establishing the explicit compositional
 inverses of `permF1`, `permF2`, `permF3`, and `permF4` over any quadratic extension $L / K$ of
 finite fields with $|K| = 2^m$ via conjugation by the linearized basis maps $T(x)$ and $U(x)$ and
 $2 \times 2$ Frobenius matrix row elimination.
@@ -48,7 +48,7 @@ $2 \times 2$ Frobenius matrix row elimination.
 
 ## Source correspondence
 
-* `inverse.tex` (`arXiv:2601.02919v1`), Section 3
+* `inverse.tex` (`arXiv:2601.02919v2`), Section 3
   (`inverse.tex:234-763`):
   * First family and `\label{a}`–`\label{e}` (`inverse.tex:234-329`): `eval_permF1_tMap`,
     `eq_of_eval_permF1_tMap_eq_tMap`, `eval_tracePoly_mul_permF1_conjInv`,

@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Oleg Alekseev, "Spectral Structure of the
-   Mixed Hessian of the Dispersionless Toda $τ$-Function", arXiv:2603.23424 (v1),
+   Mixed Hessian of the Dispersionless Toda $τ$-Function", arXiv:2603.23424 (v2),
    https://arxiv.org/abs/2603.23424. Original paper copyright (c) 2026 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -27,7 +27,7 @@ Formalizes the local resonant expansion `\label{thm:resonant-expansion}`
 logarithmic divergence mechanism `\label{cor:divergence-mechanism}`, discontinuity density
 `\label{def:discontinuity}` (`\eqref{eq:rho-def}`), and nonvanishing edge density
 `\label{thm:edge-density}` (`\eqref{eq:rho-edge}`) in Section `\ref{sec:regime-2}` and Appendix
-`\ref{app:B1}` of `arXiv:2603.23424v1`.
+`\ref{app:B1}` of `arXiv:2603.23424v2`.
 
 ## Main declarations
 
@@ -45,7 +45,7 @@ logarithmic divergence mechanism `\label{cor:divergence-mechanism}`, discontinui
 
 ## Source correspondence
 
-* Section `\ref{sec:regime-2}` (`sections/regime-ii.tex` of `arXiv:2603.23424v1`):
+* Section `\ref{sec:regime-2}` (`sections/regime-ii.tex` of `arXiv:2603.23424v2`):
   `\label{thm:resonant-expansion}` (`\eqref{eq:resonant-expansion}`),
   `\label{cor:divergence-mechanism}`, `\label{def:discontinuity}` (`\eqref{eq:rho-def}`),
   `\label{thm:edge-density}` (`\eqref{eq:rho-edge}`).

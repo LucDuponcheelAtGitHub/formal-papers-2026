@@ -26,7 +26,7 @@ import TauCeti.Geometry.Manifold.Riemannian.Sphere.Basic
 # Manifold-Level Geometry and Distance Hessian Comparison for Remark 1.9
 
 Formalizes the polar-coordinate local isometry, radial gradient, radial Hessian, and `μ = 0`
-`DistanceHessianComparison` of Remark 1.9 (`\label{rem4}`) of `arXiv:2610.24745v1` on the
+`DistanceHessianComparison` of Remark 1.9 (`\label{rem4}`) of `arXiv:2610.24745v2` on the
 complete boundaryless warped-product pole manifold
 `WarpedPoleManifold n = (ℝ^{n+1}, dr² + ψ(r)² g_{S^n})` (`ψ(r) = r / (1 + r²)`, built in
 `WarpedPoleMetric.lean`):

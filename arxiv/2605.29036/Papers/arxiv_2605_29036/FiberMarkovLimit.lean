@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Jules Pitcho, "On the existence of
-   Markovian measures on continuous paths", arXiv:2605.29036v4 (v4),
+   Markovian measures on continuous paths", arXiv:2605.29036v2 (v4),
    https://arxiv.org/abs/2605.29036. Original paper copyright (c) 2026 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -19,7 +19,7 @@ import Mathlib.Topology.TietzeExtension
 
 Formalization of Section 6.4 (`\label{lem_markov_op_cont}`, `(Obs-Φ)`, and
 `\label{lem_markov_limit}`) of Jules Pitcho, *On the existence of Markovian measures on continuous
-paths* (`arXiv:2605.29036v4`): fiber-concentration preservation under vague limits, the fiberwise
+paths* (`arXiv:2605.29036v2`): fiber-concentration preservation under vague limits, the fiberwise
 Markov operator `fiberMarkovOp` (`M_{t, x}`) on `VagueProb Γ`, vague continuity of `M_{t, x}` along
 converging points and measures, equivariance and vague continuity of `vagueProbShift` (`(b_h)_#`),
 compact-support precompactness `(Obs-Φ)`, and propagation of Markov invariance along vague limits.
@@ -47,7 +47,7 @@ compact-support precompactness `(Obs-Φ)`, and propagation of Markov invariance 
 
 ## Source correspondence
 
-Source: `markov_measure_v4.tex` (`arXiv:2605.29036v4`),
+Source: `markov_measure_v4.tex` (`arXiv:2605.29036v2`),
 Section 6.4 (lines 1784–1890).
 
 - Fiber Markov operator `M_{t, x}` (lines 1785–1789): `fiberMarkovOp`,
@@ -65,7 +65,7 @@ Section 6.4 (lines 1784–1890).
 
 ## Formalization Notes
 
-- In `markov_measure_v4.tex` (`arXiv:2605.29036v4`, Lemma `\label{lem_markov_op_cont}`,
+- In `markov_measure_v4.tex` (`arXiv:2605.29036v2`, Lemma `\label{lem_markov_op_cont}`,
   lines 1791–1831), vague convergence `M_{t, x} ν_n → M_{t, x} ν` is stated as an equivalence with
   `ν_n → ν` on `𝒫(Γ_{t, x})` by identifying the joint splitting pushforward `(f_t)_# ν` with the
   product of marginals `ν^{(-∞, t]} × ν^{[t, +∞)} = (f_t)_# (M_{t, x} ν)`. Because `M_{t, x}` is an

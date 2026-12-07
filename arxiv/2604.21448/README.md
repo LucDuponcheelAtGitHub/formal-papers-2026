@@ -1,5 +1,7 @@
 # Continuum Granular Flow Model with Restitution-Derived Viscoelastic Damping (`arxiv-2604.21448`)
 
+> This formalization is of v3 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of the continuum theory, restitution–viscosity derivation, three-regime
 stress-update algorithm, steady Bagnold benchmark, and MPM discretization/stability analysis from
 **`arXiv:2604.21448v3`**.

@@ -1,5 +1,7 @@
 # Understanding CDCL Solvers via Scalability Studies and Proofdoors (`arXiv:2605.15506`)
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of the formal definitions, propositions, lemmas, and theorems from
 *Understanding CDCL Solvers via Scalability Studies and Proofdoors* (`arXiv:2605.15506`) by
 Shimin Zhang, Yechuan Xia, Chunxiao Li, Jianwen Li, Moshe Y. Vardi, and Vijay Ganesh, verified
@@ -19,7 +21,7 @@ from `CslibFrontier` (`Cslib.Logic.PL.{Literal, Clause, CNF}`, `CNF.unitPropagat
   clause-variable incidence pathwidth, strongest proofdoors (`def:strongest-proofdoor`), clause
   and proofdoor absorption (`def:clause-absorption`, `def:proofdoor-absorption`), and
   Lemma `lem:subsumption` (subsumption preserves absorption).
-- **Formally refuted (see `## Refuted Key Results` and `## Formalization Notes`)**: The literal
+- **Formally refuted (see `## Formalization Notes`)**: The literal
   statements of Appendix C Lemma `lem:dp-completeness` (`main.tex:942-946`), Theorem
   `thm:absorption-main` (`main.tex:932-936`), and the accompanying Remark (`main.tex:1015-1022`)
   do not hold as stated for Davis--Putnam elimination of $L_A$ alone; we commit constructive
@@ -40,29 +42,6 @@ from `CslibFrontier` (`Cslib.Logic.PL.{Literal, Clause, CNF}`, `CNF.unitPropagat
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` are an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
 
-## Refuted Key Results
-
-All refutations below are proved under standard Lean axioms on concrete, non-degenerate CNF
-formulas over `Fin 4` satisfying all standing and local hypotheses of Appendix C (verified
-jointly by `Papers.arxiv_2605_15506.standing_hypotheses_nonvacuity`). See `## Formalization
-Notes` for mathematical details and the sharp prime-implicate repair.
-
-- **Lemma `lem:dp-completeness` (`main.tex:942-946`, `arXiv:2605.15506`)** — refuted by
-  `Papers.arxiv_2605_15506.not_dp_completeness` and
-  `Papers.arxiv_2605_15506.counterexample_dp_completeness` (holding for every elimination order
-  of $L_A$ and unchanged under BVE tautology/subsumption post-processing, also refuting the
-  Appendix C Remark at `main.tex:1015-1022`).
-- **Theorem `thm:absorption-main` (`main.tex:932-936`, `arXiv:2605.15506`)** — refuted by
-  `Papers.arxiv_2605_15506.not_absorption_main` and
-  `Papers.arxiv_2605_15506.counterexample_absorption_main` (with proofdoor-level consequence
-  at `main.tex:687-690` refuted by
-  `Papers.arxiv_2605_15506.not_absorbsProofdoor_of_absorbs_dpStrongestProofdoor`).
-
-Downstream results not formalized (depend on refuted Lemma `lem:dp-completeness`): None (both
-Theorem `thm:absorption-main` and the Appendix C Remark are directly refuted above, and their
-sharp prime-implicate repair is proved unconditionally in `Absorption.lean` and
-`Proofdoors.lean`).
-
 ## Formalization Notes
 
 1. **Statement discrepancy in Appendix C (`lem:dp-completeness`, `main.tex:942-946`;
@@ -75,17 +54,20 @@ sharp prime-implicate repair is proved unconditionally in `Absorption.lean` and
    absorbing every CNF interpolant of $(A, B)$.
 
    On `Fin 4` (`0 = x`, `1 = y`, `2 = z`, `3 = w`), consider the individually satisfiable,
-   non-tautological, duplicate-free CNFs (`ceA`, `ceB`), whose joint standing and non-degeneracy
-   hypotheses are verified by `Papers.arxiv_2605_15506.standing_hypotheses_nonvacuity`:
+   non-tautological, duplicate-free CNFs (`ceA`, `ceB`), whose joint standing and local
+   hypotheses of Appendix C are verified under standard Lean axioms by
+   `Papers.arxiv_2605_15506.standing_hypotheses_nonvacuity`:
    - $A = \{(x \vee y \vee z),\; (x \vee y \vee \neg z),\; (x \vee \neg y)\}$ with
      $L_A = \{z\}$,
    - $B = \{(\neg x \vee y \vee w),\; (\neg x \vee y \vee \neg w),\; (\neg x \vee \neg y)\}$ with
      $L_B = \{w\}$ and $V_s = \{x, y\}$.
 
    Then $A \wedge B$ is unsatisfiable, and eliminating $L_A = \{z\}$ by Davis--Putnam resolution
-   yields $I_s = \{(x \vee \neg y),\; (x \vee y)\}$ (which has no tautologies and no subsumed
-   clauses, so BVE post-processing leaves it unchanged). The non-tautological shared clause
-   $C = (x)$ satisfies $A \models C$, yet no clause of $I_s$ subsumes $C$
+   yields $I_s = \{(x \vee \neg y),\; (x \vee y)\}$ (holding for every elimination order of $L_A$,
+   and having no tautologies and no subsumed clauses, so BVE tautology/subsumption
+   post-processing leaves it unchanged, also refuting the Appendix C Remark at
+   `main.tex:1015-1022`). The non-tautological shared clause $C = (x)$ satisfies $A \models C$,
+   yet no clause of $I_s$ subsumes $C$
    (`Papers.arxiv_2605_15506.counterexample_dp_completeness`,
    `Papers.arxiv_2605_15506.not_dp_completeness`). Moreover, $I = \{(x)\}$ is a valid CNF
    interpolant of $(A, B)$ (in fact semantically equivalent to $I_s$), and the partial-proof CNF
@@ -93,8 +75,13 @@ sharp prime-implicate repair is proved unconditionally in `Absorption.lean` and
    least two literals so unit propagation derives nothing on $F$ and $F$ fails to absorb $I$
    (`Papers.arxiv_2605_15506.counterexample_absorption_main`,
    `Papers.arxiv_2605_15506.not_absorption_main`, confirmed also on `CslibFrontier`'s
-   operational `CNF.unitPropagate`, and lifted to a 2-chunk proofdoor decomposition in
+   operational `CNF.unitPropagate`, and lifted to a 2-chunk proofdoor decomposition at
+   `main.tex:687-690` in
    `Papers.arxiv_2605_15506.not_absorbsProofdoor_of_absorbs_dpStrongestProofdoor`).
+
+   Downstream results not formalized (depending on `lem:dp-completeness`): None (both Theorem
+   `thm:absorption-main` and the Appendix C Remark are directly addressed above, and their sharp
+   prime-implicate repair is proved unconditionally in `Absorption.lean` and `Proofdoors.lean`).
 
    **Sharp mathematical repair**: Closing `dpStrongestInterpolant A B` under propositional
    resolution over $V_s$ yields a finite CNF interpolant

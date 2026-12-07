@@ -7,8 +7,8 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Garreth Kemp, Sanjaye Ramgoolam,
-   "Gauge-string duality, monomial bases and graph determinants", arXiv:2603.05259 (v1),
-   https://arxiv.org/abs/2603.05259v1. Original paper copyright (c) 2026 the author(s), licensed
+   "Gauge-string duality, monomial bases and graph determinants", arXiv:2603.05259 (v2),
+   https://arxiv.org/abs/2603.05259v2. Original paper copyright (c) 2026 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
    statements and proofs translated and formalized in Lean 4; no endorsement by the original
@@ -37,11 +37,11 @@ import TauCeti.RepresentationTheory.Symmetric.Specht.Orthogonality
 
 Formalization of Section 8.1 (general `Z(ℚ[S_n])` framework and Section 8.1.1, `n = 5`) of
 Garreth Kemp and Sanjaye Ramgoolam, *Gauge-string duality, monomial bases and graph determinants*
-(`arXiv:2603.05259v1`), working directly in `MonoidAlgebra ℚ (Equiv.Perm (Fin n))` and
+(`arXiv:2603.05259v2`), working directly in `MonoidAlgebra ℚ (Equiv.Perm (Fin n))` and
 `Subalgebra.center ℚ (MonoidAlgebra ℚ (Equiv.Perm (Fin n)))`. Section 8.1.2 (`n = 10`) is
 formalized in `Papers.arxiv_2603_05259.SymmetricGroupCenterS10`.
 
-## Main declarations & source correspondence (`PaperV6.tex`, `arXiv:2603.05259v1`)
+## Main declarations & source correspondence (`PaperV6.tex`, `arXiv:2603.05259v2`)
 
 * Section 8.1 (lines 1119--1130): `spechtCentralIdempotent_complete`,
   `spechtCentralIdempotent_center_complete`, `normalizedSpechtChar`,
@@ -62,7 +62,7 @@ formalized in `Papers.arxiv_2603_05259.SymmetricGroupCenterS10`.
 
 ## Formalization Notes
 
-* Section 8.1.1 (`PaperV6.tex`, lines 1189--1190, `arXiv:2603.05259v1`): the right-hand sides of
+* Section 8.1.1 (`PaperV6.tex`, lines 1189--1190, `arXiv:2603.05259v2`): the right-hand sides of
   `C_5 P_{(5)} = 24 P_{(4,1)}` and `C_5 P_{(3,1,1)} = 4 P_{(4,1)}` carry `P_{(4,1)}` instead of
   `P_{(5)}` and `P_{(3,1,1)}`; `s5_fiveCycle_printed_triv_counterexample` and
   `s5_fiveCycle_printed_311_counterexample` disprove both printed equations in `ℚ[S_5]`, while
@@ -1244,14 +1244,14 @@ private lemma s5_fiveCycle_ne_wrong_proj {j k : Fin 7} {c : ℚ} (hjk : j ≠ k)
     ((spechtCentralIdempotent_complete ℚ 5).idem _).eq, smul_zero] at hm
   exact (smul_eq_zero.mp hm.symm).elim hc (TauCeti.spechtCentralIdempotent_ne_zero ℚ _)
 
-/-- Source erratum counterexample (`PaperV6.tex`, `arXiv:2603.05259v1`, Section 8.1.1, line 1189):
+/-- Source erratum counterexample (`PaperV6.tex`, `arXiv:2603.05259v2`, Section 8.1.1, line 1189):
 the printed equation `C_5 P_{(5)} = 24 P_{(4,1)}` fails in `ℚ[S_5]`. -/
 theorem s5_fiveCycle_printed_triv_counterexample :
     s5FiveCycleSum * TauCeti.spechtCentralIdempotent ℚ (s5Part 0) ≠
       (24 : ℚ) • TauCeti.spechtCentralIdempotent ℚ (s5Part 1) :=
   s5_fiveCycle_ne_wrong_proj (by decide) (by norm_num)
 
-/-- Source erratum counterexample (`PaperV6.tex`, `arXiv:2603.05259v1`, Section 8.1.1, line 1190):
+/-- Source erratum counterexample (`PaperV6.tex`, `arXiv:2603.05259v2`, Section 8.1.1, line 1190):
 the printed equation `C_5 P_{(3,1,1)} = 4 P_{(4,1)}` fails in `ℚ[S_5]`. -/
 theorem s5_fiveCycle_printed_311_counterexample :
     s5FiveCycleSum * TauCeti.spechtCentralIdempotent ℚ (s5Part 3) ≠

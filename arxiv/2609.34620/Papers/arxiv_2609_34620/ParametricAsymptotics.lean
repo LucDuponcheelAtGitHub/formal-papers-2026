@@ -23,14 +23,14 @@ import Mathlib.Topology.MetricSpace.Bounded
 /-!
 # Parametric Asymptotic Limits, Spectral Curve Boundedness, and Benchmark Wave Instances
 
-This module formalizes Section 5's asymptotic analysis of the parametric preconditioned stage
+This module formalizes Section 4's asymptotic analysis of the parametric preconditioned stage
 matrix $X_\theta = P_\theta^{-1} T_\theta$ as $\theta \to 0$ and $|\theta| \to \infty$, proves
 uniform operator-norm and spectral boundedness of $X_{\mathbf{i} t}$ along the unbounded
 imaginary ray $\mathcal{C}_\theta = \mathbf{i}[0, \infty)$, and constructs concrete $2$-stage
 Gauss–Legendre IRK, diagonal/`LD`/`TAI` preconditioner, and Dirichlet/Neumann discrete wave
 instances verifying Footnote 4 and joint intended-domain non-vacuity:
 
-1. **Parametric asymptotic limits (Section 5, lines 484–489)**: proves
+1. **Parametric asymptotic limits (Section 4, lines 484–489)**: proves
    $\lim_{\theta \to 0} T_\theta = I_s$, $\lim_{\theta \to 0} P_\theta = I_s$,
    $\lim_{\theta \to 0} X_\theta = I_s$, and
    $\lim_{|\theta| \to \infty} X_\theta = \tilde{A}^{-1} A$ for any invertible $\tilde{A}$.
@@ -70,13 +70,13 @@ instances verifying Footnote 4 and joint intended-domain non-vacuity:
 
 ## Source correspondence
 
-* `\label{sec_precGMRESbeh}` (`arXiv:2609.34620v1`, Section 5, lines 482–490):
+* Section 4 (`arXiv:2609.34620v1`, lines 482–490):
   `tendsto_paramStageMatrix_zero`, `tendsto_paramPrecondMatrix_zero`,
   `tendsto_paramSystemMatrix_zero`, `tendsto_paramSystemMatrix_cobounded`,
   `isUnit_paramPrecondMatrix_imag_of_isLowerTriangular`,
   `isBounded_range_paramSystemMatrix_imag`, `exists_bound_eigenvalue_paramSystemMatrix_imag`.
-* `\label{sec_CondOfEigBasis}`, Footnote 4, and `\label{fig_secAnal_SpectraAsCurves}`
-  (`arXiv:2609.34620v1`, Section 4 line 443 and Section 5 line 499): `gaussLegendreTwoButcher`,
+* Section 3, Footnote 4, and Figure 1
+  (`arXiv:2609.34620v1`, Section 3 line 443 and Section 4 line 499): `gaussLegendreTwoButcher`,
   `diagPrecondTwo`, `ldPrecondTwo`, `taiPrecondTwo`, `dirichletWaveStiffnessTwo`,
   `neumannWaveStiffnessTwo`, `gaussLegendreTwo_precond_diff_ranks`,
   `joint_intended_domain_wave_precond_nonvacuity`.
@@ -93,7 +93,7 @@ open scoped Kronecker Matrix.Norms.L2Operator
 
 namespace Papers.arxiv_2609_34620
 
-/-! ### 1. Section 5 Parametric Asymptotic Limits and Uniform Spectral Boundedness -/
+/-! ### 1. Section 4 Parametric Asymptotic Limits and Uniform Spectral Boundedness -/
 
 private lemma tendsto_matrix_of_entries {α σ : Type*}
     {l : Filter α} {f : α → Matrix σ σ ℂ} {L : Matrix σ σ ℂ}
@@ -204,7 +204,7 @@ theorem tendsto_paramPrecondMatrix_zero {σ : Type*} [DecidableEq σ]
     tendsto_const_nhds.sub (tendsto_id.mul tendsto_const_nhds)
   simpa using h0
 
-/-- **Zero-frequency asymptotic limit (Section 5, line 486)**:
+/-- **Zero-frequency asymptotic limit (Section 4, line 486)**:
 $\lim_{\theta \to 0} X_\theta = I_s$. -/
 theorem tendsto_paramSystemMatrix_zero {σ : Type*} [Fintype σ] [DecidableEq σ]
     (A tildeA : Matrix σ σ ℂ) :
@@ -264,7 +264,7 @@ private lemma tendsto_paramSystemMatrix_of_tendsto_inv {α σ : Type*} [Fintype 
   rw [paramSystemMatrix_def, hP_inv, hT_fac, smul_mul_smul_comm,
     inv_mul_cancel₀ (neg_ne_zero.mpr hφ), one_smul]
 
-/-- **High-frequency asymptotic limit (Section 5, line 488)**:
+/-- **High-frequency asymptotic limit (Section 4, line 488)**:
 for any invertible preconditioner generator $\tilde{A}$,
 $\lim_{|\theta| \to +\infty} X_\theta = \tilde{A}^{-1} A$. -/
 theorem tendsto_paramSystemMatrix_cobounded {σ : Type*} [Fintype σ] [DecidableEq σ]
@@ -299,7 +299,7 @@ theorem isUnit_paramPrecondMatrix_imag_of_isLowerTriangular {s : ℕ}
   simp [paramPrecondMatrix_apply] at hre
 
 /-- **Uniform operator-norm boundedness along $\mathcal{C}_\theta = \mathbf{i}[0, \infty)$
-(Section 5, lines 484–489)**:
+(Section 4, lines 484–489)**:
 when $\tilde{A}$ is invertible and $P_{\mathbf{i} t}$ is invertible for all $t \ge 0$, the family
 $\{X_{\mathbf{i} t} \mid t \ge 0\}$ is bounded in operator norm. -/
 theorem isBounded_range_paramSystemMatrix_imag {σ : Type*} [Fintype σ] [DecidableEq σ]
@@ -375,7 +375,7 @@ theorem isBounded_range_paramSystemMatrix_imag {σ : Type*} [Fintype σ] [Decida
     exact htri.trans (le_max_right _ _)
 
 /-- **Uniform spectral curve boundedness over unbounded $\mathcal{C}_\theta = \mathbf{i}[0, \infty)$
-(Section 5, lines 484–489)**:
+(Section 4, lines 484–489)**:
 under the hypotheses of `isBounded_range_paramSystemMatrix_imag`, there exists a uniform radius
 $R \ge 0$ (independent of $t \ge 0$, mesh resolution $N$, and time step $h_t$) such that every
 eigenvalue $\xi$ of $X_{\mathbf{i} t}$ satisfies $\Vert \xi \Vert \le R$. -/

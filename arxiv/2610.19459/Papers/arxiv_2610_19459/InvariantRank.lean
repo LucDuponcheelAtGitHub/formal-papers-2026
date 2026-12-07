@@ -55,7 +55,7 @@ giving the binary rank of the `JN × LN` circulant expansion of a `J × L` polyn
 None.
 -/
 
-@[expose] public section
+public section
 
 open Polynomial Matrix Finset
 open scoped BigOperators
@@ -65,7 +65,7 @@ namespace Papers.arxiv_2610_19459
 /-! ### 1. Polynomial minors `γ_i(x)` and invariant factors `d_i(x)` -/
 
 /-- Determinant of the `i × i` submatrix of `M` indexed by row subset `I` and column subset `K`. -/
-noncomputable def minorDet {R : Type*} [CommRing R] {J L i : ℕ}
+@[expose] noncomputable def minorDet {R : Type*} [CommRing R] {J L i : ℕ}
     (M : Matrix (Fin J) (Fin L) R)
     (I : Finset (Fin J)) (K : Finset (Fin L))
     (hI : I.card = i) (hK : K.card = i) : R :=
@@ -208,7 +208,7 @@ theorem gammaMinor_eq_zero_of_gt {J L i : ℕ}
 
 /-- Invariant factor `d_i(x) = gcd(γ_i(x) / γ_{i-1}(x), x^N + 1)` in `(ZMod 2)[X]`, where `0 / 0
 = 0` yields `gcd(0, x^N + 1) = x^N + 1`. -/
-noncomputable def invariantFactor (N : ℕ) {J L : ℕ}
+@[expose] noncomputable def invariantFactor (N : ℕ) {J L : ℕ}
     (M : Matrix (Fin J) (Fin L) (ZMod 2)[X]) (i : ℕ) : (ZMod 2)[X] :=
   EuclideanDomain.gcd (gammaMinor M i / gammaMinor M (i - 1)) (polyModulus N)
 

@@ -31,7 +31,7 @@ Corresponds to the shared setup in `arXiv_supplement_renamed.tex`
 (`§A.2`, Lemmas `lem:abstract-summability-1` and `lem:abstract-summability-2`).
 -/
 
-@[expose] public section
+public section
 
 open scoped BigOperators ENNReal NNReal Topology
 open Filter MeasureTheory ProbabilityTheory Set
@@ -56,7 +56,7 @@ noncomputable def splitTail (d : ℕ) (n : ℕ →₀ ℕ) : ℕ →₀ ℕ :=
   n.filter (d ≤ ·)
 
 lemma splitHead_apply (d : ℕ) (n : ℕ →₀ ℕ) (i : ℕ) :
-    splitHead d n i = if i < d then n i else 0 := rfl
+    splitHead d n i = if i < d then n i else 0 := by rfl
 
 lemma splitTail_apply (d : ℕ) (n : ℕ →₀ ℕ) (i : ℕ) :
     splitTail d n i = if d ≤ i then n i else 0 := by

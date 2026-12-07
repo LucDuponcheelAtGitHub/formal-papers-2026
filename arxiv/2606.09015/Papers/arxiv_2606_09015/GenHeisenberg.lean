@@ -35,16 +35,16 @@ $\mathrm{GHA}_f$.
 
 ## Source correspondence
 
-Compiled source `TK_Kim_151.tex` (Section 2, eqs. (8)--(10), and
-Section 3, eqs. (16)--(17), (21)--(22), Theorem 3.1):
+Compiled source `TK_Kim_151.tex` (Section 2, compiled Eqs. (9)--(11), lines 165--173, and
+Section 3, compiled Eqs. (17)--(18), (23)--(24), lines 219--282, Theorem 3.1):
 
-- Shift and commutator identities eqs. (8)--(10): `a_pow_mul_quantumOpFirst`,
+- Shift and commutator identities compiled Eqs. (9)--(11): `a_pow_mul_quantumOpFirst`,
   `quantumOpFirst_mul_aDag_pow`, `a_mul_aDag_pow_sub`, `a_pow_mul_aDag_sub`,
   `commute_quantumOpFirst_numberOp`.
-- Step reductions eqs. (16), (21)--(22): `aDag_pow_mul_a`, `aDag_pow_mul_a_sum_eq`,
+- Step reductions compiled Eqs. (17), (23)--(24): `aDag_pow_mul_a`, `aDag_pow_mul_a_sum_eq`,
   `aDag_pow_mul_a_expansion`, `aDag_pow_succ_mul_a_pow_succ`.
-- Product factorization Theorem 3.1 / eq. (17): `commute_numberOp_sub_quantumOpSecond`,
-  `theorem_3_1`, `theorem_3_1_reverse`.
+- Product factorization Theorem 3.1 / compiled Eq. (18) (lines 234--240):
+  `commute_numberOp_sub_quantumOpSecond`, `theorem_3_1`, `theorem_3_1_reverse`.
 
 ## Formalization Notes
 

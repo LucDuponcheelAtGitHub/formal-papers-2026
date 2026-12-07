@@ -16,7 +16,7 @@ public import Papers.arxiv_2601_07076.FullQuadSubdiffPrimalDual
 # Convergence of Fully `\Phi_{lsc}^\mathbb{R}`-Subdifferential Primal-Dual Algorithm
 
 Formalization of Theorem 4.3(iii) from Section 4.2 of Bednarczuk and Tran, *Primal-Dual algorithms
-for Abstract convex functions with respect to quadratic functions* (`arXiv:2601.07076v2`, lines
+for Abstract convex functions with respect to quadratic functions* (`arXiv:2601.07076v1`, lines
 1133–1137), together with a counterexample showing that `(WithLp.ofLp (φ (N + 1))).1 ≤
   (WithLp.ofLp ψ).1` cannot be omitted in Theorem 4.3(i), and a non-vacuity witness for
 Theorem 4.3(iii).

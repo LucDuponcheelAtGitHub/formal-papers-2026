@@ -22,7 +22,7 @@ import Papers.arxiv_2609_30173.ExactPenalty
 # Convexity of Lifted Inequalities and Weighted Hessian Curvature Bounds
 
 Second-order geometry and curvature estimates for the lifted AC-OPF constraints in
-`arXiv:2609.30173v1`:
+`arXiv:2609.30173v2`:
 
 1. **Convexity of lifted inequalities `tildeH`**: global convexity of every component `h̃_k`,
    first-order gradient inequality `⟪∇h̃_k(ξ), ζ - ξ⟫ ≤ h̃_k(ζ) - h̃_k(ξ)`, and nonpositivity under
@@ -58,7 +58,7 @@ Second-order geometry and curvature estimates for the lifted AC-OPF constraints 
 
 ## Source correspondence
 
-Anchored to `main.tex` (`arXiv:2609.30173v1`):
+Anchored to `main.tex` (`arXiv:2609.30173v2`):
 
 - `\label{sec:theoretical}` (convexity of `h̃`) and Appendix A.3 (`main.tex:1977-1980`):
   `convexOn_tildeH`, `inner_gradient_tildeH_le_sub`, `inner_gradient_tildeH_nonpos_of_compl`.

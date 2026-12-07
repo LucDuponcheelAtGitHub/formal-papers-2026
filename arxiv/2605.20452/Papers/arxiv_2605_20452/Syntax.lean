@@ -32,7 +32,7 @@ capture-free substitution, standard numerals and lists, and $\beta\iota$-convers
 
 ## Source correspondence
 
-- `ATrans.tex` (`arXiv:2605.20452v1`, Section 2.1, Definitions 2.1
+- `ATrans.tex` (`arXiv:2605.20452v3`, Section 2.1, Definitions 2.1
   and 2.3; Remark 2.4).
 
 ## Formalization Notes

@@ -23,7 +23,7 @@ import Mathlib.Analysis.Complex.ExponentialBounds
 # Optimal Adaptive Submatrix Detection Test and Proposition 2
 
 Formalizes Section 3.1 (Proposition 2) and Appendix B.6.4 (Proof of
-Proposition 2) of `arXiv:2605.09569v1` under standard Lean axioms, together with a concrete
+Proposition 2) of `arXiv:2605.09569v2` under standard Lean axioms, together with a concrete
 intended-domain non-vacuity witness (`prop_ada_ub_nonvacuous`).
 
 ## Main declarations
@@ -40,7 +40,7 @@ Corresponds to `arxiv-May182026.tex`: Section 3.1 (lines 426–457) and Appendix
 
 ## Formalization Notes
 
-Proposition 2 (`\label{prop_ada_ub}`, line 451 of `arXiv:2605.09569v1`) inherits the additive
+Proposition 2 (`\label{prop_ada_ub}`, line 451 of `arXiv:2605.09569v2`) inherits the additive
 shape condition $s_i^* + \log \log d_j \ge C' \log \log d_i$ from Lemma 17
 (`\label{lem_ub_ada_max}`, see `AdaptiveMaxTrunc.lean` and `AdaptiveCounterexamples.lean`).
 Replacing it by $C' \log \log d_i \le \log d_j + \log(1 + d_i / (s_i^*)^2)$ for $i \neq j$ yields

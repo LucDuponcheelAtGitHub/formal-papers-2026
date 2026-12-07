@@ -12,17 +12,6 @@ module
 
 public import Papers.arxiv_2609_00499.PSGSInsert
 
-import all Papers.arxiv_2609_00499.PSGSInsert
-import all Papers.arxiv_2609_00499.PSGSSift
-import all Papers.arxiv_2609_00499.PSGS
-import all Papers.arxiv_2609_00499.FPCArithmetic
-import all Papers.arxiv_2609_00499.FPCSifp
-import all Papers.arxiv_2609_00499.FPCSubst
-import all Papers.arxiv_2609_00499.FPC
-import all Papers.arxiv_2609_00499.TupleEncoding
-import all Papers.arxiv_2609_00499.Logics
-import all Papers.arxiv_2609_00499.SchreierSims
-
 /-!
 # Iterative PSGS Engine and Prototype Construction (`sec:subgroup_comp`, §4.3.1)
 
@@ -1281,6 +1270,7 @@ section Prototype
 variable {sig : TypedRelSig.{v}}
 
 /-- Candidate-generator formula placing the parameter tuple `p` after `(s, t)` for `iterInsert`. -/
+@[expose]
 def protoCandFormula {k r pLen : ℕ} {wt : List VarSort} {Δ : List (List VarSort)}
     (φ_G : FPOrdFormula sig [] (List.replicate pLen .numb ++ (wt ++ wt))) :
     FPOrdFormula sig ([psgsTableWord k wt, psgsListWord r wt] ++ Δ)
@@ -1325,6 +1315,7 @@ lemma eval_protoCandFormula {A : Type u} [Fintype A] [TypedStructure sig A]
 
 /-- General `protoTable` formula starting from `trivialTableFormula` (`SubgroupComputation.tex:194`,
 `appendix.tex:151`). -/
+@[expose]
 def protoTableGenFormula (checkOrd : Bool) (r : ℕ) {k pLen : ℕ} {wt : List VarSort}
     (φ_G : FPOrdFormula sig [] (List.replicate pLen .numb ++ (wt ++ wt)))
     (φ_mem : FPOrdFormula (sigExtendRel sig (wt ++ wt)) [] (List.replicate k .numb)) :
@@ -1334,6 +1325,7 @@ def protoTableGenFormula (checkOrd : Bool) (r : ℕ) {k pLen : ℕ} {wt : List V
 
 /-- General `protoList` formula starting from `trivialListFormula` (`SubgroupComputation.tex:194`,
 `appendix.tex:152`). -/
+@[expose]
 def protoListGenFormula (checkOrd : Bool) (r : ℕ) {k pLen : ℕ} {wt : List VarSort}
     (φ_G : FPOrdFormula sig [] (List.replicate pLen .numb ++ (wt ++ wt)))
     (φ_mem : FPOrdFormula (sigExtendRel sig (wt ++ wt)) [] (List.replicate k .numb)) :
@@ -1342,6 +1334,7 @@ def protoListGenFormula (checkOrd : Bool) (r : ℕ) {k pLen : ℕ} {wt : List Va
     (protoCandFormula φ_G)
 
 /-- `FP + ord` transversal-table prototype formula `protoTable` (`SubgroupComputation.tex:194`). -/
+@[expose]
 def protoTableFormula {k pLen : ℕ} {wt : List VarSort}
     (φ_G : FPOrdFormula sig [] (List.replicate pLen .numb ++ (wt ++ wt)))
     (φ_mem : FPOrdFormula (sigExtendRel sig (wt ++ wt)) [] (List.replicate k .numb)) :
@@ -1349,6 +1342,7 @@ def protoTableFormula {k pLen : ℕ} {wt : List VarSort}
   protoTableGenFormula true (2 * wt.length) φ_G φ_mem
 
 /-- `FP + ord` residual-list prototype formula `protoList` (`SubgroupComputation.tex:194`). -/
+@[expose]
 def protoListFormula {k pLen : ℕ} {wt : List VarSort}
     (φ_G : FPOrdFormula sig [] (List.replicate pLen .numb ++ (wt ++ wt)))
     (φ_mem : FPOrdFormula (sigExtendRel sig (wt ++ wt)) [] (List.replicate k .numb)) :

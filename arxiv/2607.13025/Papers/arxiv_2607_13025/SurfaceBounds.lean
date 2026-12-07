@@ -25,7 +25,7 @@ import Mathlib.Tactic.FinCases
 /-!
 # Surface Bipartite Edge Bounds and Corollary 19
 
-Formalizes Section 5.2 (Proposition 18, `\label{prop:bipartite-max-surface}`, and Corollary 19) of
+Formalizes Section 5.2 (Proposition 18 and Corollary 19) of
 Ken-ichi Kawarabayashi, Hirotaka Yoneda, and Masataka Yoneda, *The Balanced Four-Color Theorem*
 (`arXiv:2607.13025v1`), directly on canonical closed surface embedding carriers
 (`SimpleGraph.SurfaceEmbedding`, `SimpleGraph.HasOrientableEmbedding`), with no strong-embedding
@@ -34,7 +34,7 @@ Ken-ichi Kawarabayashi, Hirotaka Yoneda, and Masataka Yoneda, *The Balanced Four
 ## Main declarations
 
 * Walk parity: `walk_color_eq_iff_even_length`, `even_length_closed_walk_of_colorable_two`.
-* Proposition 18 (`\label{prop:bipartite-max-surface}`):
+* Proposition 18:
   `bipartite_subgraph_edge_bound_of_surfaceEmbedding`,
   `ncard_edgeSet_le_two_mul_card_sub_two_mul_eulerChar_of_surfaceEmbedding`.
 * Corollary 19: `isBalancedColoring_algIter_surfaceEmbedding`,
@@ -409,7 +409,7 @@ private lemma card_dual_euler_ineq {V : Type*} {G : SimpleGraph V} (Φ : G.Surfa
     Nat.card_eq_fintype_card
   omega
 
-/-- **Proposition 18** (`\label{prop:bipartite-max-surface}`, subgraph form on `SurfaceEmbedding`,
+/-- **Proposition 18** (subgraph form on `SurfaceEmbedding`,
 no `Φ.IsStrong` hypothesis): every bipartite subgraph $H' \le G[U]$ on $|U| \ge 3$ vertices of a
 graph $G$ equipped with a closed 2-cell surface embedding `Φ : G.SurfaceEmbedding` has at most
 $2|U| - 2\chi(\Phi)$ edges. -/
@@ -589,7 +589,7 @@ theorem bipartite_subgraph_edge_bound_of_surfaceEmbedding {V : Type*} {G : Simpl
         _ = 2 * E_H.ncard := hsum_b
     rw [hEH_card] at heuler h4R; omega
 
-/-- **Proposition 18** (`\label{prop:bipartite-max-surface}`, `SurfaceEmbedding` form, no
+/-- **Proposition 18** (`SurfaceEmbedding` form, no
 `Φ.IsStrong` hypothesis): every bipartite (`H.Colorable 2`) simple graph $H$ on $n \ge 3$ vertices
 equipped with a closed 2-cell surface embedding `Φ : H.SurfaceEmbedding` has at most
 $2n - 2\chi(\Phi)$ edges. -/
@@ -634,7 +634,7 @@ private theorem isBalancedColoring_algIter_of_bipartite_bound {V : Type*} [Finit
       ((Nat.card V : ℝ) - 2 * (χ : ℝ) + 2) / ((k : ℝ) - 2) := by push_cast; ring
   rwa [hEq] at hc
 
-/-- **Corollary 19** (`\label{sec:consequences}`, lines 462–464, `SurfaceEmbedding` form):
+/-- **Corollary 19** (Section 5.2, `SurfaceEmbedding` form):
 for $k \ge 3$ and `Φ : G.SurfaceEmbedding` on $n \ge 3$ vertices, **Algorithm 1** rebalances any
 $k$-coloring to color classes of size $\le \lceil (n - 2\chi(\Phi) + 2) / (k - 2) \rceil$. -/
 theorem isBalancedColoring_algIter_surfaceEmbedding {V : Type*} [Finite V] {k : ℕ} (hk : 3 ≤ k)
@@ -648,7 +648,7 @@ theorem isBalancedColoring_algIter_surfaceEmbedding {V : Type*} [Finite V] {k : 
   isBalancedColoring_algIter_of_bipartite_bound hk hV Φ.eulerChar_le_two
     (bipartite_subgraph_edge_bound_of_surfaceEmbedding Φ) φ₀
 
-/-- **Corollary 19** (`\label{sec:consequences}`, lines 462–464, arbitrary possibly disconnected
+/-- **Corollary 19** (Section 5.2, arbitrary possibly disconnected
 subgraph form): for any graph $G$ on $n \ge 3$ vertices admitting an injective homomorphism
 `f : G →g G₀` into `Φ : G₀.SurfaceEmbedding`, **Algorithm 1** achieves classes of size
 $\le \lceil (n - 2\chi(\Phi) + 2) / (k - 2) \rceil$. -/

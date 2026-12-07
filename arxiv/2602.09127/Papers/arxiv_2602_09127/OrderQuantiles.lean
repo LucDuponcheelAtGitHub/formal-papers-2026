@@ -1,8 +1,8 @@
 module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Lei You, "Epistemic Throughput: Fundamental
-   Limits of Attention-Constrained Inference", arXiv:2602.09127 (v1),
-   https://arxiv.org/abs/2602.09127v1. Original paper copyright (c) 2026 the author(s), licensed
+   Limits of Attention-Constrained Inference", arXiv:2602.09127 (v2),
+   https://arxiv.org/abs/2602.09127v2. Original paper copyright (c) 2026 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
    statements and proofs translated and formalized in Lean 4; no endorsement by the original
@@ -22,7 +22,7 @@ public import TauCeti.Probability.Quantile
 Descending order statistics, canonical top-$B$ subset selection and measurability, finite subset
 sum bounds, $(1 - \alpha)$-quantiles, upper-tail means $m_G(\alpha)$, leverage constants
 $c_G(p, \alpha)$, Expected Shortfall / quantile-integral identities for atomless score laws, and
-log-odds (`logit` / `Real.sigmoid`) inversion lemmas for `arXiv:2602.09127v1`.
+log-odds (`logit` / `Real.sigmoid`) inversion lemmas for `arXiv:2602.09127v2`.
 
 ## Main declarations
 

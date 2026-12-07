@@ -22,7 +22,7 @@ import Mathlib.Tactic.NormNum
 
 This module connects Corollary 2.1 (`sequences_pairwise_distinct`) to the injectivity of the
 four-sequence character and separator tables before modular reduction, and formally verifies every
-step of Worked Example 2.1 (`\label{ex:main}`, Tables 1--3) of Karagöz and Özgür
+step of Worked Example 2.1 (Section 2.2, Tables 1--3) of Karagöz and Özgür
 (`arXiv:2606.24936v1`) for the $6 \times 6$ plaintext `"A LEONARDO NUMBER IS AN ODD NUMBER."` with
 collision-free modulus $P = 10159$ and secret parameters $(s, p) = (7, 47)$.
 
@@ -31,34 +31,49 @@ collision-free modulus $P = 10159$ and secret parameters $(s, p) = (7, 47)$.
 - `Papers.arxiv_2606_24936.exampleFibTable`,
   `Papers.arxiv_2606_24936.exampleLeonardoTable`,
   `Papers.arxiv_2606_24936.exampleJacobsthalTable`: the 30-symbol Fibonacci ($F_{5+c}$),
-  Leonardo ($\mathcal{L}_{5+c}$), and Jacobsthal ($J_{7+c}$) character tables (Tables 1--2b).
-- `Papers.arxiv_2606_24936.exampleTables_pairwise_disjoint`: proof from Corollary 2.1 that all
+  Leonardo ($\mathcal{L}_{5+c}$), and Jacobsthal ($J_{7+c}$) character tables (Tables 1--2b;
+  with `exampleFibTable30`, `exampleLeonardoTable30`, `exampleJacobsthalTable30` on `Fin 30`).
+- `Papers.arxiv_2606_24936.exampleTables_pairwise_disjoint`,
+  `Papers.arxiv_2606_24936.exampleTables_tablesDisjoint`: proof from Corollary 2.1 that all
   four sequence tables (including Lucas separators $L_{a_0 + t}$ for $a_0 \ge 5$, $t \ge 1$) are
   pairwise disjoint and injective before reduction modulo $P$.
-- `Papers.arxiv_2606_24936.exampleModulus_collisionFree`: verification that $P = 10159$ is prime
-  and collision-free for the example alphabet ($T_{\max} = 7$, $a_0 = 24$).
+- `Papers.arxiv_2606_24936.exampleFullAlphabet97`,
+  `Papers.arxiv_2606_24936.exampleModulus_collisionFree97`,
+  `Papers.arxiv_2606_24936.exampleModulus_collisionFree`: verification that $P = 10159$ is prime
+  and collision-free for the full 97-element alphabet $\mathcal{C}$ of Tables 1--3 (as well as
+  its `Fin 32` padded extension and `exampleUsedAlphabet`) with $T_{\max} = 7$ and $a_0 = 24$.
 - `Papers.arxiv_2606_24936.exampleKeySchedule_eq`: verification that $(s, p, k) = (7, 47, 4)$
   produces $(a_0, a_1, a_2, a_3) = (24, 9, 28, 7)$.
-- `Papers.arxiv_2606_24936.exampleSequenceMatrix_eq_symbolValue`,
+- `Papers.arxiv_2606_24936.exampleSequenceMatrix_eq_substituteMatrix`,
   `Papers.arxiv_2606_24936.exampleMHat_eq`,
   `Papers.arxiv_2606_24936.exampleCiphertextBlocks_eq`,
   `Papers.arxiv_2606_24936.exampleRoundTrip`: exact verification of the symbol substitution,
   modular matrix $\widehat{M}$, ciphertext blocks $K_1, \ldots, K_4$, block determinants
-  $(7735, 4898, 557, 10058) \bmod 10159$, hidden-entry recovery, and full round-trip decoding.
+  $(7735, 4898, 557, 10058) \bmod 10159$, hidden-entry recovery, and full plaintext round-trip
+  decoding.
 
 ## Source correspondence
 
 `Karagoz-Ozgur.tex`:
-- `\label{tab:1}`, `\label{tab:2b}`: `exampleFibTable`,
-  `exampleLeonardoTable`, `exampleJacobsthalTable`, `exampleTables_values_check`
-- `\label{tab:3}`: `exampleTables_values_check`
-- `\label{ex:main}`:
-  `exampleKeySchedule_eq`, `exampleSequenceMatrix_eq_symbolValue`, `exampleMHat_eq`,
-  `exampleCiphertextBlocks_eq`, `exampleModulus_collisionFree`, `exampleRoundTrip`
+- Tables 1, 2, and 2b: `exampleFibTable`, `exampleFibTable30`,
+  `exampleLeonardoTable`, `exampleLeonardoTable30`, `exampleJacobsthalTable`,
+  `exampleJacobsthalTable30`, `exampleTables_values_check`
+- Table 3: `exampleTables_values_check`
+- Example 2.1 (Section 2.2):
+  `exampleKeySchedule_eq`, `exampleSequenceMatrix_eq_substituteMatrix`, `exampleMHat_eq`,
+  `exampleCiphertextBlocks_eq`, `exampleModulus_collisionFree97`,
+  `exampleModulus_collisionFree`, `exampleRoundTrip`
 
 ## Formalization Notes
 
-None.
+- `exampleFibTable`, `exampleLeonardoTable`, and `exampleJacobsthalTable` are indexed over
+  `Fin 32` (padding the 30-character Tables 1--2b of the manuscript with indices `30, 31`),
+  while `exampleFibTable30`, `exampleLeonardoTable30`, `exampleJacobsthalTable30`, and
+  `exampleFullAlphabet97` restrict to the exact 30 character entries and 7 Lucas separators
+  (97 entries total). `exampleModulus_collisionFree` verifies collision-freeness of
+  $P = 10159$ on the full 103-element `Fin 32` `cipherAlphabet`, from which
+  `exampleModulus_collisionFree97` (97 elements) and `exampleUsedAlphabet_collisionFree`
+  (31 elements) follow by monotonicity (`IsCollisionFreePrime.mono`).
 -/
 
 public section
@@ -77,7 +92,22 @@ with $\mathcal{L}_{35}, \mathcal{L}_{36}$ on indices $30, 31$). -/
 
 /-- The 30-character Jacobsthal substitution table starting at $J_7$ (Table 2b; padded with
 $J_{37}, J_{38}$ on indices $30, 31$). -/
-@[expose] def exampleJacobsthalTable (c : Fin 32) : ℕ := jacobsthal (7 + c.val)
+@[expose] def exampleJacobsthalTable (c : Fin 32) : ℕ := Nat.jacobsthal (7 + c.val)
+
+/-- The exact 30-character Fibonacci substitution table from Table 1 ($F_5, \dots, F_{34}$). -/
+@[expose] def exampleFibTable30 (c : Fin 30) : ℕ := Nat.fib (5 + c.val)
+
+/-- The exact 30-character Leonardo substitution table from Table 2
+($\mathcal{L}_5, \dots, \mathcal{L}_{34}$). -/
+@[expose] def exampleLeonardoTable30 (c : Fin 30) : ℕ := leonardo (5 + c.val)
+
+/-- The exact 30-character Jacobsthal substitution table from Table 2b ($J_7, \dots, J_{36}$). -/
+@[expose] def exampleJacobsthalTable30 (c : Fin 30) : ℕ := Nat.jacobsthal (7 + c.val)
+
+/-- The exact 97-element alphabet $\mathcal{C}$ of Tables 1, 2, 2b, and 3 ($30$ Fibonacci +
+$30$ Leonardo + $30$ Jacobsthal + $7$ Lucas separators $L_{25}, \dots, L_{31}$). -/
+@[expose] def exampleFullAlphabet97 : Finset ℤ :=
+  cipherAlphabet exampleFibTable30 exampleLeonardoTable30 exampleJacobsthalTable30 24 7
 
 /-- By Corollary 2.1 and strict monotonicity of each sequence on its prescribed index range,
 the Fibonacci, Leonardo, Jacobsthal, and shifted Lucas tables ($a_0 \ge 5$, $t \ge 1$) are
@@ -137,6 +167,11 @@ theorem exampleTables_pairwise_disjoint {a₀ : ℕ} (ha₀ : 5 ≤ a₀) :
     have h := sequences_pairwise_distinct (by omega : 5 ≤ 5) (by omega : 6 ≤ a₀ + t)
       (by omega : 5 ≤ 5) (by omega : 7 ≤ 7 + c.val)
     exact h.2.2.2.2.1.symm
+
+/-- `TablesDisjoint` instance for the example sequence tables whenever $a_0 \ge 5$. -/
+theorem exampleTables_tablesDisjoint {a₀ : ℕ} (ha₀ : 5 ≤ a₀) :
+    TablesDisjoint exampleFibTable exampleLeonardoTable exampleJacobsthalTable a₀ :=
+  exampleTables_pairwise_disjoint ha₀
 
 /-! ### 2. Fast recurrence evaluations for Tables 1--3 -/
 
@@ -207,7 +242,7 @@ private lemma lucas_29_to_31_eq :
 @[expose] def exampleModulus : ℕ := 10159
 
 /-- Primality of $P = 10159$. -/
-instance instFactPrimeExampleModulus : Fact exampleModulus.Prime :=
+scoped instance instFactPrimeExampleModulus : Fact exampleModulus.Prime :=
   ⟨by norm_num [exampleModulus]⟩
 
 /-- Spot-check of Tables 1, 2, 2b, and 3 from Example 2.1 (`A`, `E`, `O`, `.`, `,`, and the seven
@@ -242,14 +277,14 @@ theorem exampleTables_values_check :
     rw [leonardo_eq_two_mul_fib_succ_sub_one, hF34]
   have hL29 : leonardo 34 = 18454929 := by
     rw [leonardo_eq_two_mul_fib_succ_sub_one, hF35]
-  have hJ35 : jacobsthal 35 = 11453246123 := by
-    have h : (3 : ℤ) * jacobsthal 35 = 34359738369 := by
+  have hJ35 : Nat.jacobsthal 35 = 11453246123 := by
+    have h : (3 : ℤ) * Nat.jacobsthal 35 = 34359738369 := by
       simp
-    exact_mod_cast (show (jacobsthal 35 : ℤ) = 11453246123 by linarith)
-  have hJ36 : jacobsthal 36 = 22906492245 := by
-    have h : (3 : ℤ) * jacobsthal 36 = 68719476735 := by
+    exact_mod_cast (show (Nat.jacobsthal 35 : ℤ) = 11453246123 by linarith)
+  have hJ36 : Nat.jacobsthal 36 = 22906492245 := by
+    have h : (3 : ℤ) * Nat.jacobsthal 36 = 68719476735 := by
       simp
-    exact_mod_cast (show (jacobsthal 36 : ℤ) = 22906492245 by linarith)
+    exact_mod_cast (show (Nat.jacobsthal 36 : ℤ) = 22906492245 by linarith)
   obtain ⟨hL25, hL26, hL27, hL28'⟩ := lucas_25_to_28_eq
   obtain ⟨hL29', hL30, hL31⟩ := lucas_29_to_31_eq
   simp only [exampleFibTable, exampleLeonardoTable, exampleJacobsthalTable]
@@ -326,6 +361,47 @@ Example 2.1. -/
     | 5, 0 => 5167    | 5, 1 => 8       | 5, 2 => 34
     | 5, 3 => 5592405 | 5, 4 => 3524578 | 5, 5 => 3010349
 
+/-- Verification that `exampleSequenceMatrix` equals `substituteMatrix` applied to
+`examplePlaintextMatrix` with $a_0 = 24$ (Step 5 of Example 2.1). -/
+theorem exampleSequenceMatrix_eq_substituteMatrix :
+    exampleSequenceMatrix =
+      substituteMatrix exampleFibTable exampleLeonardoTable exampleJacobsthalTable (m := 2)
+        24 examplePlaintextMatrix := by
+  have hv :
+      (fun i j : Fin 6 ↦ letterOccurrenceCount examplePlaintextMatrix i j) =
+        fun i j ↦ match i, j with
+          | 0, 0 => 1 | 0, 1 => 1 | 0, 2 => 1 | 0, 3 => 1 | 0, 4 => 1 | 0, 5 => 1
+          | 1, 0 => 2 | 1, 1 => 1 | 1, 2 => 1 | 1, 3 => 2 | 1, 4 => 2 | 1, 5 => 2
+          | 2, 0 => 1 | 2, 1 => 1 | 2, 2 => 1 | 2, 3 => 2 | 2, 4 => 2 | 2, 5 => 3
+          | 3, 0 => 1 | 3, 1 => 1 | 3, 2 => 4 | 3, 3 => 3 | 3, 4 => 3 | 3, 5 => 5
+          | 4, 0 => 3 | 4, 1 => 2 | 4, 2 => 3 | 4, 3 => 6 | 4, 4 => 4 | 4, 5 => 2
+          | 5, 0 => 2 | 5, 1 => 2 | 5, 2 => 3 | 5, 3 => 3 | 5, 4 => 1 | 5, 5 => 7 := by
+    decide
+  have ht :
+      (fun i j : Fin 6 ↦ separatorOccurrenceCount examplePlaintextMatrix i j) =
+        fun i j ↦ match i, j with
+          | 0, 0 => 0 | 0, 1 => 1 | 0, 2 => 1 | 0, 3 => 1 | 0, 4 => 1 | 0, 5 => 1
+          | 1, 0 => 1 | 1, 1 => 1 | 1, 2 => 1 | 1, 3 => 1 | 1, 4 => 2 | 1, 5 => 2
+          | 2, 0 => 2 | 2, 1 => 2 | 2, 2 => 2 | 2, 3 => 2 | 2, 4 => 2 | 2, 5 => 3
+          | 3, 0 => 3 | 3, 1 => 3 | 3, 2 => 4 | 3, 3 => 4 | 3, 4 => 4 | 3, 5 => 5
+          | 4, 0 => 5 | 4, 1 => 5 | 4, 2 => 5 | 4, 3 => 6 | 4, 4 => 6 | 4, 5 => 6
+          | 5, 0 => 6 | 5, 1 => 6 | 5, 2 => 6 | 5, 3 => 6 | 5, 4 => 6 | 5, 5 => 7 := by
+    decide
+  have hF33 := fib_33_34_eq.1
+  obtain ⟨hL25, hL26, hL27, hL28⟩ := lucas_25_to_28_eq
+  obtain ⟨hL29, hL30, hL31⟩ := lucas_29_to_31_eq
+  ext i j
+  have hvi : letterOccurrenceCount examplePlaintextMatrix i j = _ := congrFun (congrFun hv i) j
+  have hti : separatorOccurrenceCount examplePlaintextMatrix i j = _ :=
+    congrFun (congrFun ht i) j
+  rw [substituteMatrix_apply, hvi, hti]
+  fin_cases i <;> fin_cases j <;>
+    dsimp only [exampleSequenceMatrix, examplePlaintextMatrix, Matrix.of_apply] <;>
+    simp only [symbolValue_some, symbolValue_none, selector_def] <;>
+    (try dsimp only [exampleFibTable, exampleLeonardoTable, exampleJacobsthalTable]) <;>
+    norm_num [hF33, hL25, hL26, hL27, hL28, hL29, hL30, hL31,
+      Nat.fib, leonardo_def, Nat.jacobsthal_def]
+
 /-- Verification that every entry of `exampleSequenceMatrix` matches the polyalphabetic selector
 and sequence tables applied to `examplePlaintextMatrix` (Step 5 of Example 2.1). -/
 theorem exampleSequenceMatrix_eq_symbolValue :
@@ -354,7 +430,7 @@ theorem exampleSequenceMatrix_eq_symbolValue :
     simp only [symbolValue_some, symbolValue_none, selector_def] <;>
     (try dsimp only [exampleFibTable, exampleLeonardoTable, exampleJacobsthalTable]) <;>
     norm_num [hF33, hL25, hL26, hL27, hL28, hL29, hL30, hL31,
-      Nat.fib, leonardo_def, jacobsthal_def]
+      Nat.fib, leonardo_def, Nat.jacobsthal_def]
 
 /-- Verification of all $36$ entries of $\widehat{M} \equiv M_{\mathrm{seq}} \pmod{10159}$ in
 Example 2.1 (Step 5, lines 1001--1008). -/
@@ -378,8 +454,8 @@ theorem exampleMHat_eq :
 
 /-- Verification of the four encrypted $3 \times 3$ ciphertext blocks $K_1, K_2, K_3, K_4$,
 their determinants $(7735, 4898, 557, 10058) \bmod 10159$, and the hidden-entry selection
-at position $(1, 0)$ (1-indexed $(2, 1)$) with recovered entries $(1512, 7513, 2045, 2836)$
-(Example 2.1, Steps 7--10 and Decoding Step 2). -/
+at position $(1, 0)$ (1-indexed $(2, 1)$, matching $k = 4 \equiv 4 \pmod 9$) with recovered
+entries $(1512, 7513, 2045, 2836)$ (Example 2.1, Steps 7--10 and Decoding Step 2). -/
 theorem exampleCiphertextBlocks_eq :
     let Mhat : Matrix (Fin (3 * 2)) (Fin (3 * 2)) (ZMod exampleModulus) :=
       exampleSequenceMatrix.map (Int.cast : ℤ → ZMod exampleModulus)
@@ -392,10 +468,10 @@ theorem exampleCiphertextBlocks_eq :
         K3 = !![8733, 9140, 8788; 2045, 4576, 3581; 8905, 6255, 7684] ∧
         K4 = !![8866, 2920, 240; 2836, 9887, 3821; 8521, 3365, 2891]) ∧
       (K1.det = 7735 ∧ K2.det = 4898 ∧ K3.det = 557 ∧ K4.det = 10058) ∧
-      (selectHiddenPos K1 = some (1, 0) ∧
-        selectHiddenPos K2 = some (1, 0) ∧
-        selectHiddenPos K3 = some (1, 0) ∧
-        selectHiddenPos K4 = some (1, 0)) ∧
+      (selectHiddenPos 4 K1 = some (1, 0) ∧
+        selectHiddenPos 4 K2 = some (1, 0) ∧
+        selectHiddenPos 4 K3 = some (1, 0) ∧
+        selectHiddenPos 4 K4 = some (1, 0)) ∧
       (K1 1 0 = 1512 ∧ K2 1 0 = 7513 ∧ K3 1 0 = 2045 ∧ K4 1 0 = 2836) := by
   intro Mhat K1 K2 K3 K4
   have hMhat : Mhat =
@@ -451,43 +527,260 @@ theorem exampleCiphertextBlocks_eq :
   · rw [hK1, hK2, hK3, hK4]
     refine ⟨?_, ?_, ?_, ?_⟩ <;> decide
 
+/-! ### 4. Full alphabet collision-freeness and end-to-end round-trip verification -/
+
+private def fibPairMod10159 : ℕ → ℕ × ℕ
+  | 0 => (0, 1)
+  | n + 1 => let p := fibPairMod10159 n; (p.2, (p.1 + p.2) % 10159)
+
+private lemma fibPairMod10159_eq (n : ℕ) :
+    fibPairMod10159 n = (Nat.fib n % 10159, Nat.fib (n + 1) % 10159) := by
+  induction n with
+  | zero => rfl
+  | succ n ih =>
+    simp only [fibPairMod10159, ih, Nat.fib_add_two]
+    have hmod : (Nat.fib n % 10159 + Nat.fib (n + 1) % 10159) % 10159 =
+        (Nat.fib n + Nat.fib (n + 1)) % 10159 := by
+      omega
+    rw [hmod]
+
+private def leoPairMod10159 : ℕ → ℕ × ℕ
+  | 0 => (1, 1)
+  | n + 1 => let p := leoPairMod10159 n; (p.2, (p.1 + p.2 + 1) % 10159)
+
+private lemma leoPairMod10159_eq (n : ℕ) :
+    leoPairMod10159 n = (leonardo n % 10159, leonardo (n + 1) % 10159) := by
+  induction n with
+  | zero => rfl
+  | succ n ih =>
+    simp only [leoPairMod10159, ih, leonardo_add_two]
+    have hmod : (leonardo n % 10159 + leonardo (n + 1) % 10159 + 1) % 10159 =
+        (leonardo (n + 1) + leonardo n + 1) % 10159 := by
+      omega
+    rw [hmod]
+
+private def jacPairMod10159 : ℕ → ℕ × ℕ
+  | 0 => (0, 1)
+  | n + 1 => let p := jacPairMod10159 n; (p.2, (p.2 + 2 * p.1) % 10159)
+
+private lemma jacPairMod10159_eq (n : ℕ) :
+    jacPairMod10159 n = (Nat.jacobsthal n % 10159, Nat.jacobsthal (n + 1) % 10159) := by
+  induction n with
+  | zero => rfl
+  | succ n ih =>
+    simp only [jacPairMod10159, ih, Nat.jacobsthal_add_two]
+    have hmod : (Nat.jacobsthal (n + 1) % 10159 + 2 * (Nat.jacobsthal n % 10159)) % 10159 =
+        (Nat.jacobsthal (n + 1) + 2 * Nat.jacobsthal n) % 10159 := by
+      omega
+    rw [hmod]
+
+private def lucasPairMod10159 : ℕ → ℕ × ℕ
+  | 0 => (2, 1)
+  | n + 1 => let p := lucasPairMod10159 n; (p.2, (p.1 + p.2) % 10159)
+
+private lemma lucasPairMod10159_eq (n : ℕ) :
+    lucasPairMod10159 n = (Nat.lucas n % 10159, Nat.lucas (n + 1) % 10159) := by
+  induction n with
+  | zero => rw [Nat.lucas_zero, Nat.lucas_one]; rfl
+  | succ n ih =>
+    simp only [lucasPairMod10159, ih, Nat.lucas_add_two]
+    have hmod : (Nat.lucas n % 10159 + Nat.lucas (n + 1) % 10159) % 10159 =
+        (Nat.lucas n + Nat.lucas (n + 1)) % 10159 := by
+      omega
+    rw [hmod]
+
+private def exampleIdxList : List (Fin 4 × ℕ) :=
+  (List.finRange 32).map (fun c ↦ (0, c.val)) ++
+    (List.finRange 32).map (fun c ↦ (1, c.val)) ++
+    (List.finRange 32).map (fun c ↦ (2, c.val)) ++
+    (List.range 7).map (fun t ↦ (3, t + 1))
+
+private def exampleIdxMod : Fin 4 × ℕ → ℕ
+  | (0, c) => (fibPairMod10159 (5 + c)).1
+  | (1, c) => (leoPairMod10159 (5 + c)).1
+  | (2, c) => (jacPairMod10159 (7 + c)).1
+  | (3, t) => (lucasPairMod10159 (24 + t)).1
+
+private def exampleIdxVal : Fin 4 × ℕ → ℤ
+  | (0, c) => (Nat.fib (5 + c) : ℤ)
+  | (1, c) => (leonardo (5 + c) : ℤ)
+  | (2, c) => (Nat.jacobsthal (7 + c) : ℤ)
+  | (3, t) => (Nat.lucas (24 + t) : ℤ)
+
+private lemma exampleIdxMod_lt (idx : Fin 4 × ℕ) :
+    exampleIdxMod idx < 10159 := by
+  have h1 : ∀ n, (fibPairMod10159 n).1 < 10159 := by
+    intro n; rw [fibPairMod10159_eq]; exact Nat.mod_lt _ (by decide)
+  have h2 : ∀ n, (leoPairMod10159 n).1 < 10159 := by
+    intro n; rw [leoPairMod10159_eq]; exact Nat.mod_lt _ (by decide)
+  have h3 : ∀ n, (jacPairMod10159 n).1 < 10159 := by
+    intro n; rw [jacPairMod10159_eq]; exact Nat.mod_lt _ (by decide)
+  have h4 : ∀ n, (lucasPairMod10159 n).1 < 10159 := by
+    intro n; rw [lucasPairMod10159_eq]; exact Nat.mod_lt _ (by decide)
+  rcases idx with ⟨i, n⟩
+  fin_cases i <;> simp only [exampleIdxMod]
+  · exact h1 _
+  · exact h2 _
+  · exact h3 _
+  · exact h4 _
+
+private lemma exampleIdxVal_zmod_eq (idx : Fin 4 × ℕ) :
+    (exampleIdxVal idx : ZMod exampleModulus) = (exampleIdxMod idx : ZMod exampleModulus) := by
+  rcases idx with ⟨i, n⟩
+  fin_cases i <;> simp only [exampleIdxVal, exampleIdxMod, Int.cast_natCast]
+  · rw [fibPairMod10159_eq]; exact (ZMod.natCast_mod (Nat.fib (5 + n)) exampleModulus).symm
+  · rw [leoPairMod10159_eq]; exact (ZMod.natCast_mod (leonardo (5 + n)) exampleModulus).symm
+  · rw [jacPairMod10159_eq]; exact (ZMod.natCast_mod (Nat.jacobsthal (7 + n)) exampleModulus).symm
+  · rw [lucasPairMod10159_eq]; exact (ZMod.natCast_mod (Nat.lucas (24 + n)) exampleModulus).symm
+
+private def exampleResidueList : List ℕ :=
+  [5, 8, 13, 21, 34, 55, 89, 144, 233, 377, 610, 987, 1597, 2584, 4181, 6765,
+    787, 7552, 8339, 5732, 3912, 9644, 3397, 2882, 6279, 9161, 5281, 4283, 9564, 3688, 3093, 6781,
+    15, 25, 41, 67, 109, 177, 287, 465, 753, 1219, 1973, 3193, 5167, 8361, 3370, 1573,
+    4944, 6518, 1304, 7823, 9128, 6793, 5763, 2398, 8162, 402, 8565, 8968, 7375, 6185, 3402, 9588,
+    43, 85, 171, 341, 683, 1365, 2731, 5461, 764, 1527, 3055, 6109, 2060, 4119, 8239, 6318,
+    2478, 4955, 9911, 9662, 9166, 8172, 6186, 2212, 4425, 8849, 7540, 4920, 9841, 9522, 8886, 7612,
+    5217, 7309, 2367, 9676, 1884, 1401, 3285]
+
+private lemma exampleIdxMod_nodup : (exampleIdxList.map exampleIdxMod).Nodup := by
+  have hmap : exampleIdxList.map exampleIdxMod = exampleResidueList := by decide
+  have hnodup : exampleResidueList.Nodup := by decide
+  rw [hmap]
+  exact hnodup
+
+private lemma inj_of_nodup_map {α β : Type*} {f : α → β} {l : List α}
+    (h : (l.map f).Nodup) {x y : α} (hx : x ∈ l) (hy : y ∈ l) (hxy : f x = f y) : x = y := by
+  revert x y hx hy hxy
+  induction l with
+  | nil => intro x y hx; simp at hx
+  | cons a l ih =>
+    intro x y hx hy hxy
+    simp only [List.map_cons, List.nodup_cons, List.mem_map] at h
+    rcases List.mem_cons.mp hx with rfl | hx' <;> rcases List.mem_cons.mp hy with rfl | hy'
+    · rfl
+    · exact False.elim (h.1 ⟨y, hy', hxy.symm⟩)
+    · exact False.elim (h.1 ⟨x, hx', hxy⟩)
+    · exact ih h.2 hx' hy' hxy
+
+private lemma mem_cipherAlphabet_exists_idx {x : ℤ}
+    (hx : x ∈ cipherAlphabet exampleFibTable exampleLeonardoTable exampleJacobsthalTable 24 7) :
+    ∃ idx ∈ exampleIdxList, exampleIdxVal idx = x := by
+  rw [mem_cipherAlphabet] at hx
+  rcases hx with ⟨c, rfl⟩ | ⟨c, rfl⟩ | ⟨c, rfl⟩ | ⟨t, ⟨ht1, ht2⟩, rfl⟩
+  · refine ⟨(0, c.val), ?_, rfl⟩
+    simp [exampleIdxList]
+  · refine ⟨(1, c.val), ?_, rfl⟩
+    simp [exampleIdxList]
+  · refine ⟨(2, c.val), ?_, rfl⟩
+    simp [exampleIdxList]
+  · refine ⟨(3, t), ?_, rfl⟩
+    simp only [exampleIdxList, List.mem_append, List.mem_map, List.mem_range]
+    right
+    exact ⟨t - 1, by omega, Prod.ext rfl (by omega)⟩
+
+/-- Verification that $P = 10159$ is collision-free on the full 103-element `cipherAlphabet`
+(covering all 97 entries of Tables 1--3 together with the two padded entries). -/
+theorem exampleModulus_collisionFree :
+    IsCollisionFreePrime exampleModulus
+      (cipherAlphabet exampleFibTable exampleLeonardoTable exampleJacobsthalTable 24 7) := by
+  rw [isCollisionFreePrime_iff_injOn_intCast instFactPrimeExampleModulus.out]
+  intro x hx y hy hcast
+  obtain ⟨ix, hix, rfl⟩ := mem_cipherAlphabet_exists_idx hx
+  obtain ⟨iy, hiy, rfl⟩ := mem_cipherAlphabet_exists_idx hy
+  rw [exampleIdxVal_zmod_eq ix, exampleIdxVal_zmod_eq iy] at hcast
+  have hlt1 := exampleIdxMod_lt ix
+  have hlt2 := exampleIdxMod_lt iy
+  have hmod : exampleIdxMod ix = exampleIdxMod iy := by
+    have hval := congrArg ZMod.val hcast
+    change (exampleIdxMod ix : ZMod 10159).val = (exampleIdxMod iy : ZMod 10159).val at hval
+    rw [ZMod.val_natCast, ZMod.val_natCast, Nat.mod_eq_of_lt hlt1,
+      Nat.mod_eq_of_lt hlt2] at hval
+    exact hval
+  have heq : ix = iy := inj_of_nodup_map exampleIdxMod_nodup hix hiy hmod
+  subst heq
+  rfl
+
+/-- Verification that $P = 10159$ is collision-free on the exact 97-element alphabet $\mathcal{C}$
+of Tables 1, 2, 2b, and 3 (`exampleFullAlphabet97`). -/
+theorem exampleModulus_collisionFree97 :
+    IsCollisionFreePrime exampleModulus exampleFullAlphabet97 := by
+  refine exampleModulus_collisionFree.mono ?_
+  intro x hx
+  rw [exampleFullAlphabet97, mem_cipherAlphabet] at hx
+  rw [mem_cipherAlphabet]
+  rcases hx with ⟨c, rfl⟩ | ⟨c, rfl⟩ | ⟨c, rfl⟩ | ⟨t, ht, rfl⟩
+  · exact Or.inl ⟨⟨c.val, by omega⟩, rfl⟩
+  · exact Or.inr (Or.inl ⟨⟨c.val, by omega⟩, rfl⟩)
+  · exact Or.inr (Or.inr (Or.inl ⟨⟨c.val, by omega⟩, rfl⟩))
+  · exact Or.inr (Or.inr (Or.inr ⟨t, ht, rfl⟩))
+
 /-- The finite set of distinct integer sequence values occurring in `exampleSequenceMatrix`. -/
 @[expose] def exampleUsedAlphabet : Finset ℤ :=
   Finset.univ.image fun ij : Fin 6 × Fin 6 ↦ exampleSequenceMatrix ij.1 ij.2
 
-private def exampleAlphabetValues : List ℤ :=
-  [5, 167761, 3193, 34, 699051, 8361, 43, 57313, 21, 271443, 2584,
-    242785, 1597, 85, 109, 17711, 439204, 233, 11184811, 710647, 15,
-    1149851, 4181, 67, 1860498, 75025, 5167, 8, 5592405, 3524578, 3010349]
+private lemma examplePlaintextMatrix_sep_le_seven (i j : Fin 6)
+    (_ : examplePlaintextMatrix i j = none) :
+    separatorOccurrenceCount examplePlaintextMatrix i j ≤ 7 := by
+  have hall : ((List.finRange 6).all fun a ↦ (List.finRange 6).all fun b ↦
+      decide (separatorOccurrenceCount examplePlaintextMatrix a b ≤ 7)) = true := by
+    decide
+  rw [List.all_eq_true] at hall
+  have hrow := hall i (List.mem_finRange i)
+  rw [List.all_eq_true] at hrow
+  exact of_decide_eq_true (hrow j (List.mem_finRange j))
 
-private lemma exampleUsedAlphabet_mem_list {x : ℤ} (hx : x ∈ exampleUsedAlphabet) :
-    x ∈ exampleAlphabetValues := by
+/-- Verification that $P = 10159$ is collision-free on `exampleUsedAlphabet`. -/
+theorem exampleUsedAlphabet_collisionFree :
+    IsCollisionFreePrime exampleModulus exampleUsedAlphabet := by
+  refine exampleModulus_collisionFree.mono ?_
+  intro x hx
   rcases Finset.mem_image.mp hx with ⟨⟨i, j⟩, _, rfl⟩
-  fin_cases i <;> fin_cases j <;>
-    (dsimp only [exampleSequenceMatrix, Matrix.of_apply, exampleAlphabetValues];
-      repeat (first | exact List.mem_cons_self | apply List.mem_cons_of_mem))
+  rw [exampleSequenceMatrix_eq_substituteMatrix]
+  exact substituteMatrix_mem_cipherAlphabet exampleFibTable exampleLeonardoTable
+    exampleJacobsthalTable (m := 2) 24 7 examplePlaintextMatrix
+    examplePlaintextMatrix_sep_le_seven i j
 
-private lemma exampleAlphabetValues_pairwise :
-    ∀ x ∈ exampleAlphabetValues, ∀ y ∈ exampleAlphabetValues,
-      x ≠ y → ¬ ((10159 : ℤ) ∣ x - y) := by
-  decide
-
-/-- Verification that $P = 10159$ is collision-free for `exampleUsedAlphabet`. -/
-theorem exampleModulus_collisionFree :
-    IsCollisionFreePrime exampleModulus exampleUsedAlphabet :=
-  ⟨instFactPrimeExampleModulus.out, fun _ hx _ hy hxy ↦
-    exampleAlphabetValues_pairwise _ (exampleUsedAlphabet_mem_list hx)
-      _ (exampleUsedAlphabet_mem_list hy) hxy⟩
-
-/-- End-to-end round-trip verification of Example 2.1: encoding `exampleSequenceMatrix` with
+/-- Matrix-level round-trip verification of Example 2.1: encoding `exampleSequenceMatrix` with
 $(s, p) = (7, 47)$ modulo $P = 10159$ and decoding recovers `exampleSequenceMatrix` identically. -/
-theorem exampleRoundTrip :
-    @flljPolyDecode exampleModulus 2 exampleUsedAlphabet
+theorem exampleMatrixRoundTrip :
+    @flljPolyMatrixDecode exampleModulus 2
+      (cipherAlphabet exampleFibTable exampleLeonardoTable exampleJacobsthalTable 24 7)
       exampleModulus_collisionFree 7 47
-      (@flljPolyEncode exampleModulus 2 7 47 exampleSequenceMatrix) =
-      exampleSequenceMatrix :=
-  @flljPolyDecode_encode exampleModulus 2 instFactPrimeExampleModulus exampleUsedAlphabet
-    exampleModulus_collisionFree 7 47 exampleSequenceMatrix
-    fun i j ↦ Finset.mem_image.mpr ⟨(i, j), Finset.mem_univ _, rfl⟩
+      (@flljPolyMatrixEncode exampleModulus 2 7 47 exampleSequenceMatrix) =
+      exampleSequenceMatrix := by
+  exact flljPolyMatrixDecode_encode (m := 2) exampleModulus_collisionFree 7 47
+    exampleSequenceMatrix fun i j ↦ by
+      rw [exampleSequenceMatrix_eq_substituteMatrix]
+      exact substituteMatrix_mem_cipherAlphabet exampleFibTable exampleLeonardoTable
+        exampleJacobsthalTable (m := 2) 24 7 examplePlaintextMatrix
+        examplePlaintextMatrix_sep_le_seven i j
+
+/-- **End-to-end plaintext round-trip verification of Example 2.1**: full FLLJ-POLY encoding of
+`examplePlaintextMatrix` (`"A LEONARDO NUMBER IS AN ODD NUMBER."`) under $(s, p) = (7, 47)$
+modulo $P = 10159$ and full decoding recovers `examplePlaintextMatrix` identically. -/
+theorem exampleRoundTrip :
+    @flljPolyDecode exampleModulus 32 2
+      (cipherAlphabet exampleFibTable exampleLeonardoTable exampleJacobsthalTable 24 7)
+      exampleModulus_collisionFree exampleFibTable exampleLeonardoTable exampleJacobsthalTable 7 47
+      (@flljPolyEncode exampleModulus 32 2
+        exampleFibTable exampleLeonardoTable exampleJacobsthalTable 7 47 examplePlaintextMatrix) =
+      examplePlaintextMatrix := by
+  have ha0 : keySchedule 7 47 (2 * 2) 0 = 24 := by decide
+  have step : ∀ a (ha : keySchedule 7 47 (2 * 2) 0 = a)
+      (hcol : IsCollisionFreePrime exampleModulus
+        (cipherAlphabet exampleFibTable exampleLeonardoTable exampleJacobsthalTable a 7))
+      (hdisj : TablesDisjoint exampleFibTable exampleLeonardoTable exampleJacobsthalTable a),
+      @flljPolyDecode exampleModulus 32 2
+        (cipherAlphabet exampleFibTable exampleLeonardoTable exampleJacobsthalTable a 7)
+        hcol exampleFibTable exampleLeonardoTable exampleJacobsthalTable 7 47
+        (@flljPolyEncode exampleModulus 32 2
+          exampleFibTable exampleLeonardoTable exampleJacobsthalTable 7 47 examplePlaintextMatrix) =
+        examplePlaintextMatrix := by
+    intro a ha hcol hdisj
+    subst ha
+    exact flljPolyDecode_encode (P := exampleModulus) (m := 2)
+      exampleFibTable exampleLeonardoTable exampleJacobsthalTable 7 47 7 hcol hdisj
+      examplePlaintextMatrix examplePlaintextMatrix_sep_le_seven
+  exact step 24 ha0 exampleModulus_collisionFree (exampleTables_tablesDisjoint (by decide))
 
 end Papers.arxiv_2606_24936

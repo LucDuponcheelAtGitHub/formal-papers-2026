@@ -23,7 +23,7 @@ import TauCeti.Analysis.Complex.Poisson.Integral
 This module formalizes Section 2 Theorem 2.1 (Eq. (16)), Section 4 (*Proof of
 the Main Theorem*), and Section 5 (*Interleaved AR(1) Noise and SK(2) Coding*)
 of Jun Su, Yang Xu, and Guangyue Han, *"A Hardy-Space Proof of the Filter-Only
-Gaussian Feedback-Capacity Formula"* (`arXiv:2609.15977v1`).
+Gaussian Feedback-Capacity Formula"* (`arXiv:2609.15977v2`).
 
 ## Main definitions and results
 

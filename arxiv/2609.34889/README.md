@@ -1,7 +1,9 @@
 # Certification of Bilateral Patience Sort in Theorema and Rocq (`arXiv:2609.34889`)
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 - **Authors**: Isabela Drămnesc, Tudor Jebelean, and Sorin Stratulat
-- **Source**: [arXiv:2609.34889](https://arxiv.org/abs/2609.34889) (EPTCS 452, 2026, pp. 138–157, DOI `10.4204/EPTCS.452.10`; source in `main.tex`)
+- **Source**: [arXiv:2609.34889v1](https://arxiv.org/abs/2609.34889) (EPTCS 452, 2026, pp. 138–157, DOI `10.4204/EPTCS.452.10`; source in `main.tex`)
 - **Entry point**: `Papers.arxiv_2609_34889` ([`Papers/arxiv_2609_34889.lean`](Papers/arxiv_2609_34889/))
 - **Dependencies**: `Mathlib` (standard Lean axioms: `propext`, `Classical.choice`, `Quot.sound`)
 

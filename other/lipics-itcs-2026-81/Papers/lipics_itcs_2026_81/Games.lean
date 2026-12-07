@@ -376,18 +376,18 @@ end ProverAdversary
 /-! ### Prover–Delayer Game, Remark 17, and Linearly Described Strategies -/
 
 /-- Delayer achieves net coin advantage `k` (white coins minus spent black coins `≥ k`) in the
-`(φ, A)`-game starting from partial assignment `ρ`. -/
+`(φ, A)`-game starting from partial assignment `ρ`: on each move, Prover first queries an unset
+variable `x`, and Delayer then chooses `choice x : Option Bool` (either `none` for `*`, gaining `+1`
+net coin against both Boolean replies, or `some b` to pay a black coin and set `x := b`). -/
 inductive DelayerNetAdvantage {V : Type*} [DecidableEq V] (A : Set (V → Option Bool)) :
     ℕ → (V → Option Bool) → Prop
   | base {ρ} : ρ ∈ A → DelayerNetAdvantage A 0 ρ
-  | star {k ρ} : ρ ∈ A →
-      (∀ x : V, ρ x = none → ∀ b : Bool,
+  | step {k ρ} (choice : V → Option Bool) : ρ ∈ A → (∃ x : V, ρ x = none) →
+      (∀ x : V, ρ x = none → choice x = none → k ≠ 0 → ∀ b : Bool,
         DelayerNetAdvantage A k (Function.update ρ x (some b))) →
+      (∀ x : V, ρ x = none → ∀ b : Bool, choice x = some b →
+        DelayerNetAdvantage A (k + 1) (Function.update ρ x (some b))) →
       DelayerNetAdvantage A (k + 1) ρ
-  | pay {k ρ} (b : V → Bool) : ρ ∈ A →
-      (∀ x : V, ρ x = none →
-        DelayerNetAdvantage A k (Function.update ρ x (some (b x)))) →
-      DelayerNetAdvantage A k ρ
 
 section ProverDelayer
 
@@ -397,32 +397,10 @@ theorem delayerNetAdvantage_mem [DecidableEq V] {A : Set (V → Option Bool)} {k
     {ρ : V → Option Bool} (h : DelayerNetAdvantage A k ρ) : ρ ∈ A := by
   cases h with
   | base hm => exact hm
-  | star hm _ => exact hm
-  | pay _ hm _ => exact hm
-
-private theorem exists_unset_of_proper {φ : CNF V} (hunsat : ¬ φ.Satisfiable)
-    {A : Set (V → Option Bool)} (hA : ProperSet φ A) {ρ : V → Option Bool} (hm : ρ ∈ A) :
-    ∃ x : V, ρ x = none := by
-  by_contra hall
-  push Not at hall
-  let σ : V → Bool := fun v => (ρ v).get (Option.isSome_iff_ne_none.2 (hall v))
-  apply hunsat
-  refine ⟨σ, (CNF.eval_eq_true_iff σ φ).2 fun c hc => ?_⟩
-  by_contra hcf
-  apply hA.no_falsify hm c hc
-  intro l hl
-  have hne : σ l.1 ≠ l.2 := fun heq => hcf ((Clause.eval_eq_true_iff σ c).2 ⟨l, hl, heq⟩)
-  cases hrv : ρ l.1 with
-  | none => exact absurd hrv (hall l.1)
-  | some b =>
-    have hsb : σ l.1 = b := by simp [σ, hrv]
-    rw [hsb] at hne
-    have hnotb : b = !l.2 := by
-      cases hb : b <;> cases hl2 : l.2 <;> simp_all
-    rw [hnotb]
+  | step _ hm _ _ _ => exact hm
 
 theorem delayerNetAdvantage_le_card [Fintype V] [DecidableEq V]
-    {φ : CNF V} (hunsat : ¬ φ.Satisfiable) {A : Set (V → Option Bool)} (hA : ProperSet φ A)
+    {φ : CNF V} (_hunsat : ¬ φ.Satisfiable) {A : Set (V → Option Bool)} (_hA : ProperSet φ A)
     {k : ℕ} {ρ : V → Option Bool} (h : DelayerNetAdvantage A k ρ) :
     k ≤ Fintype.card V := by
   have hsub : ∀ {m : ℕ} {ρ' : V → Option Bool},
@@ -430,28 +408,25 @@ theorem delayerNetAdvantage_le_card [Fintype V] [DecidableEq V]
     intro m ρ' hm'
     induction hm' with
     | base => exact Nat.zero_le _
-    | @star m₁ ρ₁ hm₁ hst₁ ih₁ =>
-      obtain ⟨y, hy⟩ := exists_unset_of_proper hunsat hA hm₁
-      have h0 := ih₁ y hy false
-      rw [assignCard_update_none hy] at h0
+    | @step m₁ ρ₁ choice _ hex _ _ ih_star ih_pay =>
+      obtain ⟨y, hy⟩ := hex
       have hle1 : assignCard ρ₁ < Fintype.card V := by
         change (assignDom ρ₁).card < (Finset.univ : Finset V).card
         exact Finset.card_lt_card (Finset.ssubset_iff_subset_ne.2 ⟨Finset.subset_univ _,
           fun heq => by
           have hy_mem : y ∈ assignDom ρ₁ := heq.symm ▸ Finset.mem_univ y
           simp [assignDom, hy] at hy_mem⟩)
-      omega
-    | @pay m₁ ρ₁ b hm₁ hpy₁ ih₁ =>
-      obtain ⟨y, hy⟩ := exists_unset_of_proper hunsat hA hm₁
-      have h0 := ih₁ y hy
-      rw [assignCard_update_none hy] at h0
-      have hle1 : assignCard ρ₁ < Fintype.card V := by
-        change (assignDom ρ₁).card < (Finset.univ : Finset V).card
-        exact Finset.card_lt_card (Finset.ssubset_iff_subset_ne.2 ⟨Finset.subset_univ _,
-          fun heq => by
-          have hy_mem : y ∈ assignDom ρ₁ := heq.symm ▸ Finset.mem_univ y
-          simp [assignDom, hy] at hy_mem⟩)
-      omega
+      cases hch : choice y with
+      | none =>
+        by_cases hm0 : m₁ = 0
+        · subst hm0; omega
+        · have h0 := ih_star y hy hch hm0 false
+          rw [assignCard_update_none hy] at h0
+          omega
+      | some b =>
+        have h0 := ih_pay y hy b hch
+        rw [assignCard_update_none hy] at h0
+        omega
   exact (hsub h).trans (Nat.sub_le _ _)
 
 private theorem derivation_eval_eq_true [DecidableEq V] {φ : CNF V} {σ : V → Bool}
@@ -463,17 +438,23 @@ private theorem derivation_eval_eq_true [DecidableEq V] {φ : CNF V} {σ : V →
 private theorem delayerNetAdvantage_split [DecidableEq V] {A : Set (V → Option Bool)}
     {k : ℕ} {ρ : V → Option Bool} (hk : 1 ≤ k) (h : DelayerNetAdvantage A k ρ)
     (v : V) (hv : ρ v = none) :
-    (DelayerNetAdvantage A (k - 1) (Function.update ρ v (some false)) ∧
-      DelayerNetAdvantage A (k - 1) (Function.update ρ v (some true))) ∨
+    ((k = 1 ∨ DelayerNetAdvantage A (k - 1) (Function.update ρ v (some false))) ∧
+      (k = 1 ∨ DelayerNetAdvantage A (k - 1) (Function.update ρ v (some true)))) ∨
     (∃ b : Bool, DelayerNetAdvantage A k (Function.update ρ v (some b))) := by
-  induction h with
+  cases h with
   | base => omega
-  | star _ hs _ =>
-    left
-    exact ⟨hs v hv false, hs v hv true⟩
-  | @pay k₁ ρ₁ b _ hp _ =>
-    right
-    exact ⟨b v, hp v hv⟩
+  | @step k₁ _ choice _ _ hstar hpay =>
+    cases hch : choice v with
+    | none =>
+      left
+      by_cases hk0 : k₁ = 0
+      · exact ⟨Or.inl (by omega), Or.inl (by omega)⟩
+      · have hsub : k₁ + 1 - 1 = k₁ := Nat.add_sub_cancel k₁ 1
+        exact ⟨Or.inr (by simpa [hsub] using hstar v hv hch hk0 false),
+               Or.inr (by simpa [hsub] using hstar v hv hch hk0 true)⟩
+    | some b =>
+      right
+      exact ⟨b, hpay v hv b hch⟩
 
 /-- **Remark 17**: if in the `(φ, 𝒞(φ))`-game starting from the empty assignment, Delayer has a
 strategy achieving net coin advantage `t` (`white - black ≥ t`), then every tree-like Resolution
@@ -525,16 +506,20 @@ theorem remark17_tree_size_ge_of_delayer_advantage [Finite V] [DecidableEq V]
         have hm := hmax_mem ρ hρ
         have hμ_eq : μ ρ = 2 ^ maxAdv ρ := by simp only [μ, hρ, ↓reduceIte]
         rcases delayerNetAdvantage_split hpos hm v hv with ⟨hf, ht⟩ | ⟨b, hb⟩
-        · have hf_mem : Function.update ρ v (some false) ∈ canonicalProperSet φ :=
-            delayerNetAdvantage_mem hf
-          have ht_mem : Function.update ρ v (some true) ∈ canonicalProperSet φ :=
-            delayerNetAdvantage_mem ht
-          have hpow1 : 2 ^ (maxAdv ρ - 1) ≤ μ (Function.update ρ v (some false)) := by
-            simp only [μ, hf_mem, ↓reduceIte]
-            exact Nat.pow_le_pow_right (by decide) (hle_max hf)
+        · have hpow1 : 2 ^ (maxAdv ρ - 1) ≤ μ (Function.update ρ v (some false)) := by
+            rcases hf with h1 | hf
+            · rw [h1]; simpa using hge1 (Function.update ρ v (some false))
+            · have hf_mem : Function.update ρ v (some false) ∈ canonicalProperSet φ :=
+                delayerNetAdvantage_mem hf
+              simp only [μ, hf_mem, ↓reduceIte]
+              exact Nat.pow_le_pow_right (by decide) (hle_max hf)
           have hpow2 : 2 ^ (maxAdv ρ - 1) ≤ μ (Function.update ρ v (some true)) := by
-            simp only [μ, ht_mem, ↓reduceIte]
-            exact Nat.pow_le_pow_right (by decide) (hle_max ht)
+            rcases ht with h1 | ht
+            · rw [h1]; simpa using hge1 (Function.update ρ v (some true))
+            · have ht_mem : Function.update ρ v (some true) ∈ canonicalProperSet φ :=
+                delayerNetAdvantage_mem ht
+              simp only [μ, ht_mem, ↓reduceIte]
+              exact Nat.pow_le_pow_right (by decide) (hle_max ht)
           have hpoweq : 2 ^ maxAdv ρ = 2 ^ (maxAdv ρ - 1) + 2 ^ (maxAdv ρ - 1) := by
             rw [← Nat.mul_two, ← pow_succ, Nat.sub_add_cancel hpos]
           calc μ ρ = 2 ^ maxAdv ρ := hμ_eq
@@ -594,7 +579,7 @@ theorem linearPlayStep_eq [DecidableEq V] (H : LinearDesc V) (σ : V → Bool)
         | some (h, c) =>
           let bit := zmod2ToBool (h.eval (fun v => boolToZMod2 (σ v)) + c)
           (Function.update ρ x (some bit), seen ++ [x], w + 1, b + 1,
-            ok && decide (σ x = bit)) := rfl
+            ok && decide (σ x = bit)) := by cases H; rfl
 
 /-- Execute a linearly described strategy `H` from starting position `ρ₀` along query list `L`
 under full assignment `σ : V → Bool`, tracking `(ρ_cur, seen, white, black, ok)`. -/

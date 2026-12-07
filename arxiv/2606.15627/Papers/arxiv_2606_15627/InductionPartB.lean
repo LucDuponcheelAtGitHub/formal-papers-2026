@@ -191,7 +191,7 @@ structure PartBState {n d₀ : ℕ} {S₀ : Set (Fin n → ℤ)}
     IsNDimLeMHedron P.a pkg.euclidSet ∧
     ∃ specs : Fin P.a → HalfSpaceSpec n,
       pkg.euclidSet = polyhedronOfSpecs specs ∧
-      ∀ j : Fin P.a, ∃ u ∈ P.W_fin (2 * (r + 2)), (specs j).normal = intToEuclid u
+      ∀ j : Fin P.a, ∃ u ∈ P.wFin (2 * (r + 2)), (specs j).normal = intToEuclid u
   partB_diam_le : ∀ z ∈ F.cornerSet, ∀ pkg ∈ partBPkgs z, ∀ i' : Fin n,
     Metric.diam ((fun y : EuclideanSpace ℝ (Fin n) ↦ y i') '' pkg.euclidSet) ≤
       P.lSeq (r + 1) * ((P.D : ℝ) + 1)
@@ -268,7 +268,7 @@ private def ValidPartBOutput {n d₀ : ℕ} {S₀ : Set (Fin n → ℤ)}
       (c_O = (R.upper i₁ : ℝ) ∨ c_O = (R.lower i₁ : ℝ)) ∧
       (∃ (m_O : ℕ) (specs_O : Fin m_O → HalfSpaceSpec n),
         O = polyhedronOfSpecs specs_O ∧
-        ∀ j : Fin m_O, ∃ u ∈ P.W_fin (2 * r + 3), (specs_O j).normal = intToEuclid u) ∧
+        ∀ j : Fin m_O, ∃ u ∈ P.wFin (2 * r + 3), (specs_O j).normal = intToEuclid u) ∧
       O ⊆ closure {y ∈ O | ¬ CrossesAnySnapA snap v₁ y} ∧
       pkg.base = (fun y ↦ y + (a_O : ℝ) • intToEuclid v₁) '' O ∧
       pkg.baseCoord = c_O + (a_O : ℝ) * (v₁ i₁ : ℝ) ∧
@@ -337,11 +337,11 @@ private lemma exists_validPartBOutput {n d₀ : ℕ} {S₀ : Set (Fin n → ℤ)
   let eA : Fin obsA.card ≃ obsA := obsA.equivFin.symm
   let B_list : Fin obsA.card → Set (EuclideanSpace ℝ (Fin n)) := fun ℓ ↦
     (fun y ↦ y + intToEuclid (eA ℓ).1.1.1) '' (eA ℓ).1.2.base
-  have hW_neg : ∀ u ∈ P.W_fin (2 * r + 3), -u ∈ P.W_fin (2 * r + 3) := fun u hu ↦ by
+  have hW_neg : ∀ u ∈ P.wFin (2 * r + 3), -u ∈ P.wFin (2 * r + 3) := fun u hu ↦ by
     rw [← Finset.mem_coe, P.coe_W_fin] at hu ⊢; exact neg_mem_normalsStep_of_mem hu
-  have hW_basis : ∀ j : Fin n, Combinatorics.Grid.stdBasisVec n j ∈ P.W_fin (2 * r + 3) :=
+  have hW_basis : ∀ j : Fin n, Combinatorics.Grid.stdBasisVec n j ∈ P.wFin (2 * r + 3) :=
     fun j ↦ by rw [← Finset.mem_coe, P.coe_W_fin]; exact stdBasisVec_mem_normalsStep _ _ j
-  have hW_card : (P.W_fin (2 * r + 3)).card ≤ P.a := by
+  have hW_card : (P.wFin (2 * r + 3)).card ≤ P.a := by
     rw [P.a_eq, P.A_fin_eq]
     refine Finset.card_le_card fun u hu ↦ ?_
     rw [← Finset.mem_coe, P.coe_W_fin] at hu ⊢
@@ -351,7 +351,7 @@ private lemma exists_validPartBOutput {n d₀ : ℕ} {S₀ : Set (Fin n → ℤ)
       (∃ c_ℓ : ℝ, ∀ x ∈ B_list ℓ, x i₁ = c_ℓ) ∧
       ∃ (m_ℓ : ℕ) (specs_ℓ : Fin m_ℓ → HalfSpaceSpec n),
         B_list ℓ = polyhedronOfSpecs specs_ℓ ∧
-        ∀ j : Fin m_ℓ, ∃ u ∈ P.W_fin (2 * r + 3), (specs_ℓ j).normal = intToEuclid u := by
+        ∀ j : Fin m_ℓ, ∃ u ∈ P.wFin (2 * r + 3), (specs_ℓ j).normal = intToEuclid u := by
     intro ℓ
     let p := (eA ℓ).1
     have hp_mem : p ∈ obsA := (eA ℓ).2
@@ -387,15 +387,15 @@ private lemma exists_validPartBOutput {n d₀ : ℕ} {S₀ : Set (Fin n → ℤ)
       hW_neg hW_basis (fun ℓ ↦ (hB_props ℓ).1) (fun ℓ ↦ (hB_props ℓ).2.1)
       (fun ℓ ↦ (hB_props ℓ).2.2)
   have hk_bound : 𝒪_up.card + 𝒪_lo.card ≤ 2 ^ (1 + P.N₀ * P.a * P.bPrimeSeq (r + 1)) := by
-    have hexp : (P.W_fin (2 * r + 3)).card * obsA.card ≤ P.N₀ * P.a * P.bPrimeSeq (r + 1) := by
-      calc (P.W_fin (2 * r + 3)).card * obsA.card
+    have hexp : (P.wFin (2 * r + 3)).card * obsA.card ≤ P.N₀ * P.a * P.bPrimeSeq (r + 1) := by
+      calc (P.wFin (2 * r + 3)).card * obsA.card
           ≤ P.a * (P.N₀ * P.bPrimeSeq (r + 1)) := Nat.mul_le_mul hW_card hobsA_card
         _ = P.N₀ * P.a * P.bPrimeSeq (r + 1) := by ring
-    have hpow : 2 ^ ((P.W_fin (2 * r + 3)).card * obsA.card) ≤
+    have hpow : 2 ^ ((P.wFin (2 * r + 3)).card * obsA.card) ≤
         2 ^ (P.N₀ * P.a * P.bPrimeSeq (r + 1)) := Nat.pow_le_pow_right (by omega) hexp
     calc 𝒪_up.card + 𝒪_lo.card
-        ≤ 2 ^ ((P.W_fin (2 * r + 3)).card * obsA.card) +
-          2 ^ ((P.W_fin (2 * r + 3)).card * obsA.card) := Nat.add_le_add h𝒪up_card h𝒪lo_card
+        ≤ 2 ^ ((P.wFin (2 * r + 3)).card * obsA.card) +
+          2 ^ ((P.wFin (2 * r + 3)).card * obsA.card) := Nat.add_le_add h𝒪up_card h𝒪lo_card
       _ ≤ 2 ^ (P.N₀ * P.a * P.bPrimeSeq (r + 1)) +
           2 ^ (P.N₀ * P.a * P.bPrimeSeq (r + 1)) := Nat.add_le_add hpow hpow
       _ = 2 ^ (1 + P.N₀ * P.a * P.bPrimeSeq (r + 1)) := by rw [add_comm 1, pow_succ']; ring
@@ -477,7 +477,7 @@ private lemma exists_validPartBOutput {n d₀ : ℕ} {S₀ : Set (Fin n → ℤ)
         (cQ q = (R.upper i₁ : ℝ) ∨ cQ q = (R.lower i₁ : ℝ)) ∧
         (∃ (m_O : ℕ) (specs_O : Fin m_O → HalfSpaceSpec n),
           Q q = polyhedronOfSpecs specs_O ∧
-          ∀ j : Fin m_O, ∃ u ∈ P.W_fin (2 * r + 3), (specs_O j).normal = intToEuclid u) ∧
+          ∀ j : Fin m_O, ∃ u ∈ P.wFin (2 * r + 3), (specs_O j).normal = intToEuclid u) ∧
         Q q ⊆ closure {y ∈ Q q | ¬ CrossesAnySnapA snap v₁ y} := fun q ↦ by
       refine Fin.addCases (fun q₁ ↦ ?_) (fun q₂ ↦ ?_) q
       · obtain ⟨hdim, hsub, hcoord, hspecs⟩ := h𝒪up_props (eUp q₁).1 (eUp q₁).2
@@ -641,7 +641,7 @@ private lemma partBPkg_props {n d₀ : ℕ} {S₀ : Set (Fin n → ℤ)}
     (hO_dim : IsPolyhedronDim (n - 1) O) (hO_sub : O ⊆ rectHull (F.reg z))
     (hO_coord : ∀ y ∈ O, y (P.stepLevel ⟨r + 1, hr⟩) = c_O)
     {m_O : ℕ} {specs_O : Fin m_O → HalfSpaceSpec n} (hO_eq : O = polyhedronOfSpecs specs_O)
-    (hO_W : ∀ j : Fin m_O, ∃ u ∈ P.W_fin (2 * r + 3), (specs_O j).normal = intToEuclid u)
+    (hO_W : ∀ j : Fin m_O, ∃ u ∈ P.wFin (2 * r + 3), (specs_O j).normal = intToEuclid u)
     (pkg : PkgData n)
     (hp_l : pkg.level = P.stepLevel ⟨r + 1, hr⟩)
     (hp_v : pkg.vec = P.stepVec ⟨r + 1, hr⟩)
@@ -657,7 +657,7 @@ private lemma partBPkg_props {n d₀ : ℕ} {S₀ : Set (Fin n → ℤ)}
     IsNDimLeMHedron P.a pkg.euclidSet ∧
     (∃ specs : Fin P.a → HalfSpaceSpec n,
       pkg.euclidSet = polyhedronOfSpecs specs ∧
-      ∀ j : Fin P.a, ∃ u ∈ P.W_fin (2 * (r + 2)), (specs j).normal = intToEuclid u) ∧
+      ∀ j : Fin P.a, ∃ u ∈ P.wFin (2 * (r + 2)), (specs j).normal = intToEuclid u) ∧
     (∀ i' : Fin n,
       Metric.diam ((fun y : EuclideanSpace ℝ (Fin n) ↦ y i') '' pkg.euclidSet) ≤
         P.lSeq (r + 1) * ((P.D : ℝ) + 1)) ∧
@@ -684,42 +684,42 @@ private lemma partBPkg_props {n d₀ : ℕ} {S₀ : Set (Fin n → ℤ)}
       rw [heq]; exact hy j
     · have heq : x - w_shift - (specs_O j).point = x - ((specs_O j).point + w_shift) := by abel
       rw [heq]; exact hx j
-  have hS0_zero : (0 : Fin n → ℤ) ∉ (P.S_fin : Set (Fin n → ℤ)) := fun h0 ↦
+  have hS0_zero : (0 : Fin n → ℤ) ∉ (P.sFin : Set (Fin n → ℤ)) := fun h0 ↦
     zero_notMem_symGenSet P.hS₀_zero (P.coe_S_fin ▸ h0)
-  have hA_zero : (0 : Fin n → ℤ) ∉ P.A_fin := fun h0 ↦ by
-    have h0' : (0 : Fin n → ℤ) ∈ (P.W_fin (2 * P.Q) : Set (Fin n → ℤ)) :=
+  have hA_zero : (0 : Fin n → ℤ) ∉ P.aFin := fun h0 ↦ by
+    have h0' : (0 : Fin n → ℤ) ∈ (P.wFin (2 * P.Q) : Set (Fin n → ℤ)) :=
       P.A_fin_eq ▸ Finset.mem_coe.mpr h0
     rw [P.coe_W_fin] at h0'
     exact zero_notMem_normalsStep hS0_zero (2 * P.Q) h0'
-  have he_pos : Combinatorics.Grid.stdBasisVec n i₁ ∈ P.A_fin := by
+  have he_pos : Combinatorics.Grid.stdBasisVec n i₁ ∈ P.aFin := by
     rw [P.A_fin_eq, ← Finset.mem_coe, P.coe_W_fin]; exact stdBasisVec_mem_normalsStep _ _ i₁
-  have he_neg : -Combinatorics.Grid.stdBasisVec n i₁ ∈ P.A_fin := by
+  have he_neg : -Combinatorics.Grid.stdBasisVec n i₁ ∈ P.aFin := by
     rw [P.A_fin_eq, ← Finset.mem_coe, P.coe_W_fin]
     exact neg_mem_normalsStep_of_mem (stdBasisVec_mem_normalsStep _ _ i₁)
   have hcand_W2 : candidatePrimitiveNormals {v₁}
-      ((P.W_fin (2 * r + 3) : Set (Fin n → ℤ)) ∪
+      ((P.wFin (2 * r + 3) : Set (Fin n → ℤ)) ∪
         {Combinatorics.Grid.stdBasisVec n i₁, -Combinatorics.Grid.stdBasisVec n i₁}) ⊆
-      normalsStep (P.S_fin : Set (Fin n → ℤ)) (2 * (r + 2)) := by
+      normalsStep (P.sFin : Set (Fin n → ℤ)) (2 * (r + 2)) := by
     intro u hu
     rw [show 2 * (r + 2) = (2 * r + 3) + 1 by omega, normalsStep_succ]; right
     rcases (candidatePrimitiveNormals_def _ _ ▸ hu) with ⟨hprim, w₁, hw₁, w₂, hw₂, v, hv, hrest⟩
     rw [candidatePrimitiveNormals_def]
-    have hmem : ∀ w ∈ (P.W_fin (2 * r + 3) : Set (Fin n → ℤ)) ∪
+    have hmem : ∀ w ∈ (P.wFin (2 * r + 3) : Set (Fin n → ℤ)) ∪
         {Combinatorics.Grid.stdBasisVec n i₁, -Combinatorics.Grid.stdBasisVec n i₁},
-        w ∈ normalsStep (P.S_fin : Set (Fin n → ℤ)) (2 * r + 3) := fun w hw ↦ by
+        w ∈ normalsStep (P.sFin : Set (Fin n → ℤ)) (2 * r + 3) := fun w hw ↦ by
       rcases hw with h | h
       · rwa [P.coe_W_fin] at h
       · simp only [Set.mem_insert_iff, Set.mem_singleton_iff] at h
         rcases h with rfl | rfl
         · exact stdBasisVec_mem_normalsStep _ (2 * r + 3) i₁
         · exact neg_mem_normalsStep_of_mem (stdBasisVec_mem_normalsStep _ (2 * r + 3) i₁)
-    have hv' : v ∈ (P.S_fin : Set (Fin n → ℤ)) := by
+    have hv' : v ∈ (P.sFin : Set (Fin n → ℤ)) := by
       rw [Set.mem_singleton_iff] at hv; subst hv; exact Finset.mem_coe.mpr (P.stepVec_mem k₁)
     exact ⟨hprim, w₁, hmem w₁ hw₁, w₂, hmem w₂ hw₂, v, hv', hrest⟩
   have hcand_sub : candidatePrimitiveNormals {v₁}
-      ((P.W_fin (2 * r + 3) : Set (Fin n → ℤ)) ∪
+      ((P.wFin (2 * r + 3) : Set (Fin n → ℤ)) ∪
         {Combinatorics.Grid.stdBasisVec n i₁, -Combinatorics.Grid.stdBasisVec n i₁}) ⊆
-      (P.A_fin : Set (Fin n → ℤ)) := fun u hu ↦ by
+      (P.aFin : Set (Fin n → ℤ)) := fun u hu ↦ by
     rw [P.A_fin_eq, P.coe_W_fin]
     exact normalsStep_mono _ (by omega : 2 * (r + 2) ≤ 2 * P.Q) (hcand_W2 hu)
   obtain ⟨hP_ndim_card, specs_P, hP_eq_specs, _, hP_cases⟩ :=
@@ -727,7 +727,7 @@ private lemma partBPkg_props {n d₀ : ℕ} {S₀ : Set (Fin n → ℤ)}
       (fun j ↦ by obtain ⟨u, hu, hju⟩ := hO_W j; exact ⟨u, Finset.mem_coe.mpr hu, hju⟩)
       (hB_eq ▸ hdimB) (hB_eq ▸ fun x hx ↦ by have hb := hbase_coord x hx; rwa [hp_l] at hb)
       hvi₁ (Nat.cast_pos.mpr P.one_le_H) hA_zero he_pos he_neg hcand_sub
-  let eCard : Fin P.a ≃ Fin P.A_fin.card := finCongr P.a_eq
+  let eCard : Fin P.a ≃ Fin P.aFin.card := finCongr P.a_eq
   let specs_P' : Fin P.a → HalfSpaceSpec n := fun j ↦ specs_P (eCard j)
   have hP_eq_euclid : pkg.euclidSet =
       polyPackage (polyhedronOfSpecs specs_B) (intToEuclid v₁) i₁ (P.H : ℝ) := by
@@ -906,7 +906,7 @@ noncomputable def advancePartBSubstep {n d₀ : ℕ} {S₀ : Set (Fin n → ℤ)
       IsNDimLeMHedron P.a pkg.euclidSet ∧
       (∃ specs : Fin P.a → HalfSpaceSpec n,
         pkg.euclidSet = polyhedronOfSpecs specs ∧
-        ∀ j : Fin P.a, ∃ u ∈ P.W_fin (2 * (r + 2)), (specs j).normal = intToEuclid u) ∧
+        ∀ j : Fin P.a, ∃ u ∈ P.wFin (2 * (r + 2)), (specs j).normal = intToEuclid u) ∧
       (∀ i' : Fin n,
         Metric.diam ((fun y : EuclideanSpace ℝ (Fin n) ↦ y i') '' pkg.euclidSet) ≤
           P.lSeq (r + 1) * ((P.D : ℝ) + 1)) ∧

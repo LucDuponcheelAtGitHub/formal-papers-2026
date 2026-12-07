@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Rupert L. Frank and Paata Ivanisvili,
-   "A counterexample to the Kato conjecture for positive commutators", arXiv:2608.07805 (v4),
+   "A counterexample to the Kato conjecture for positive commutators", arXiv:2608.07805 (v1),
    https://arxiv.org/abs/2608.07805. Original paper copyright (c) 2026 the authors, licensed under
    CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical statements
@@ -21,7 +21,7 @@ import TauCeti.MeasureTheory.Function.Lp.CompMeasurePreservingEquiv
 # The Function $-\ln(\mathrm{sinc}\,t)$, Integral Operator $T$, and Step Functions $h_x$
 
 This module formalizes the analytic core objects from Frank and Ivanisvili,
-*A counterexample to the Kato conjecture for positive commutators* (arXiv:2608.07805v4):
+*A counterexample to the Kato conjecture for positive commutators* (arXiv:2608.07805v1):
 
 1. The even smooth function $F(t) = -\ln(\mathrm{sinc}\,t)$ on $(-\pi, \pi)$ together with its
    first and second derivatives $F'$ and $F''$ (including Taylor-based differentiability and
@@ -81,7 +81,7 @@ This module formalizes the analytic core objects from Frank and Ivanisvili,
 
 ## Source correspondence
 
-- `main_v4.tex` (`arXiv:2608.07805v4`):
+- `main_v4.tex` (`arXiv:2608.07805v1`):
   - `\label{eq:F-def}`: `Papers.«arxiv-2608.07805».logSinc`,
     `Papers.«arxiv-2608.07805».sinc_pos_of_mem_Ioo`
   - `\label{eq:Fpp}`: `Papers.«arxiv-2608.07805».logSincDeriv`,

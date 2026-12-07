@@ -1,5 +1,7 @@
 # Read--Shockley Formula for a General Bravais Lattice in Two Dimensions (`arXiv:2604.20287v1`)
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 ## Formalization Notes
 
 The notes below record typographical and algebraic discrepancies identified in the compiled LaTeX source of Lucia Scardia and Edoardo Giovanni Tolotti, *"Read--Shockley formula for a general Bravais lattice in two dimensions"* (`arXiv:2604.20287v1`), together with their formal counterexamples and repairs.

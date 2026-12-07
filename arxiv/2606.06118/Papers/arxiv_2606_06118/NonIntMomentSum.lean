@@ -20,8 +20,8 @@ import Mathlib.NumberTheory.ArithmeticFunction.Moebius
 /-!
 # Weighted Smooth Squarefree Congruence Sum for Non-Integer Exponents
 
-Formalization of Lemma 3.4 from Yuchen Ding and Liangxun Li, *On a conjecture
-on Romanoff type sumsets* (`arXiv:2606.06118`), bounding the weighted sum over odd squarefree
+Formalization of Lemma 3.5 from Yuchen Ding and Liangxun Li, *On a conjecture
+on Romanoff type sumsets* (`arXiv:2606.06118v2`), bounding the weighted sum over odd squarefree
 integers $d$ with largest prime factor $P^+(d) \le \log x$ for non-integer $r_1 > 1$:
 $$\sum_{\substack{d \ge 1,\ 2 \nmid d \\ P^+(d) \le \log x}}
   \frac{\mu(d)^2 k^{3\omega(d)}}{d}
@@ -33,12 +33,12 @@ $$\sum_{\substack{d \ge 1,\ 2 \nmid d \\ P^+(d) \le \log x}}
 
 - `Papers.arxiv_2606_06118.oddSmoothSquarefree`: the finite set of odd squarefree positive
   integers all of whose prime factors are at most $y$.
-- `Papers.arxiv_2606_06118.sum_twoPowRpowCongruenceMax_le`: Ding–Li Lemma 3.4.
+- `Papers.arxiv_2606_06118.sum_twoPowRpowCongruenceMax_le`: Ding–Li Lemma 3.5.
 
 ## Source correspondence
 
 - `Ding-Li.tex`:
-  - Lemma 3.4 (`\label{lem-4}`, lines 400–505): `oddSmoothSquarefree`,
+  - Lemma 3.5 (`Ding-Li.tex:400-505`): `oddSmoothSquarefree`,
     `sum_twoPowRpowCongruenceMax_le`.
 
 ## Formalization Notes
@@ -46,7 +46,7 @@ $$\sum_{\substack{d \ge 1,\ 2 \nmid d \\ P^+(d) \le \log x}}
 None.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2606_06118
 
@@ -59,6 +59,7 @@ section SmoothSquarefree
 
 /-- The finite set of odd squarefree positive integers all of whose prime factors are at most $y$,
 constructed as subset products of `(Nat.primesLE y).erase 2`. -/
+@[expose]
 def oddSmoothSquarefree (y : ℕ) : Finset ℕ :=
   ((Nat.primesLE y).erase 2).powerset.image fun S ↦ ∏ p ∈ S, p
 
@@ -578,12 +579,12 @@ private lemma ordTwo_le_of_twoPowRpowCongruenceCount_gt {k r₁ : ℝ} (hk : 0 <
 
 end LargeCountOrderBound
 
-/-! ### 3. Main Non-Integer Weighted Sum Bound (Lemma 3.4) -/
+/-! ### 3. Main Non-Integer Weighted Sum Bound (Lemma 3.5) -/
 
 section Lemma34
 
 /-- **Weighted smooth squarefree congruence sum for non-integer exponents**
-(Ding–Li, Lemma 3.4): for any $k > 0$ and non-integer $r_1 > 1$, there exist
+(Ding–Li, Lemma 3.5): for any $k > 0$ and non-integer $r_1 > 1$, there exist
 constants $C > 0$ and $X_0 > 0$ such that for all $x \ge X_0$,
 $$\sum_{\substack{d \ge 1,\ 2 \nmid d \\ P^+(d) \le \log x}}
   \frac{\mu(d)^2 k^{3\omega(d)}}{d}
@@ -623,16 +624,14 @@ theorem sum_twoPowRpowCongruenceMax_le {k r₁ : ℝ} (hk : 0 < k)
     rw [div_lt_one (by positivity)]
     linarith
   have hnum_lt_denom : r₁ * κ + lam < 1 + κ := (div_lt_one (by positivity)).mp hfrac_lt1
-  set ε : ℝ := (1 + κ - (r₁ * κ + lam)) / 2
-  have hε : 0 < ε := by dsimp [ε]; linarith
-  set α_exp : ℝ := (r₁ * κ + lam + ε) / (r₁ * (1 + κ))
+  set α_exp : ℝ := (r₁ * κ + lam) / (r₁ * (1 + κ))
   set β_exp : ℝ := κ / (1 + κ)
   have hα_lt : α_exp < 1 / r₁ := by
-    dsimp [α_exp, ε]
+    dsimp [α_exp]
     rw [div_lt_div_iff₀ (by positivity) (by positivity)]
     nlinarith
   have hβ_pos : 0 < β_exp := div_pos hκ_pos (by positivity)
-  obtain ⟨C_ep, hCep_pos, h_ep⟩ := twoPowRpowCongruenceMax_le_of_aProcess q hε hr₁ hr₁_not_nat
+  obtain ⟨C_ep, hCep_pos, h_ep⟩ := twoPowRpowCongruenceMax_le_of_aProcess q hr₁ hr₁_not_nat
   obtain ⟨C_mert, hCmert_pos, h_mert⟩ := prod_primesLE_one_add_div_le hB.le
   obtain ⟨C_ord₀, X₀, hCord₀_pos, hX₀_e2, h_ord₀⟩ :=
     ordTwo_le_of_twoPowRpowCongruenceCount_gt hk hr₁

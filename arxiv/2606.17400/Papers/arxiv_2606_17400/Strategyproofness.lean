@@ -2,7 +2,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Takara Sakai, Riki Kawase, "Coarse
    Preference Reporting in the Bottleneck Model: Approximate Strategyproofness and Efficiency",
-   arXiv:2606.17400, https://arxiv.org/abs/2606.17400v1. Original paper copyright (c) 2026 the
+   arXiv:2606.17400v1, https://arxiv.org/abs/2606.17400v1. Original paper copyright (c) 2026 the
    author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided
    without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
    Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
@@ -21,7 +21,7 @@ import Mathlib.MeasureTheory.Integral.IntervalIntegral.FundThmCalculus
 /-!
 # Approximate Strategyproofness and Local-to-Global $O(\Delta^2)$ Bounds
 
-This module formalizes Section 4.1--4.3 and Appendix B.4 of `arXiv:2606.17400`:
+This module formalizes Section 4.1--4.3 and Appendix B.4 of `arXiv:2606.17400v1`:
 - $\varepsilon$-strategyproofness (`SlotGrid.IsEpsStrategyproof`, `dfn:eps_SP`, `eq:eps_SP`) and
   the tightest $\varepsilon$-strategyproofness parameter $\varepsilon^*(\Delta)$
   (`SlotGrid.epsStrategyproofParam`, `eq:eps_Delta_def`).
@@ -36,7 +36,7 @@ This module formalizes Section 4.1--4.3 and Appendix B.4 of `arXiv:2606.17400`:
 
 ## Source correspondence
 
-- `arXiv:2606.17400`, Section 4 (`dfn:eps_SP`, `eq:eps_SP`, `eq:eps_Delta_def`, `eq:g_def`,
+- `arXiv:2606.17400v1`, Section 4 (`dfn:eps_SP`, `eq:eps_SP`, `eq:eps_Delta_def`, `eq:g_def`,
   `lem:eps_quadratic`, `eq:eps_quadratic`), Appendix B.4 (`app:proof_eps_quadratic`), and
   Appendix B.5 (`eq:D_slot_bound`).
 -/
@@ -46,7 +46,7 @@ namespace Papers.arxiv_2606_17400
 open Set MeasureTheory Filter
 open scoped BigOperators
 
-@[expose] public section
+public section
 
 private lemma integral_pow_unit (n : ℕ) :
     (∫ v in (0 : ℝ)..1, (v : ℝ) ^ n) = 1 / ((n : ℝ) + 1) := by
@@ -76,8 +76,8 @@ namespace SlotGrid
 /-- $\varepsilon$-strategyproofness (`dfn:eps_SP`, `eq:eps_SP`): no vehicle with true preferred
 arrival time $\theta \in [\theta^-, \theta^+]$ can reduce its continuum decision cost by more
 than $\varepsilon$ through unilateral slot misreporting. -/
-def IsEpsStrategyproof {T : ℝ} (g : SlotGrid T) (d : DemandDensity T) (c : ScheduleCostBase)
-    (t₀ ε : ℝ) : Prop :=
+@[expose] def IsEpsStrategyproof {T : ℝ} (g : SlotGrid T) (d : DemandDensity T)
+    (c : ScheduleCostBase) (t₀ ε : ℝ) : Prop :=
   ∀ θ ∈ Icc d.thetaMin d.thetaMax, ∀ j < g.M,
     g.decisionCost d c t₀ (g.roundIdx θ).1 θ ≤ g.decisionCost d c t₀ j θ + ε
 
@@ -85,20 +85,22 @@ theorem isEpsStrategyproof_def {T : ℝ} (g : SlotGrid T) (d : DemandDensity T)
     (c : ScheduleCostBase) (t₀ ε : ℝ) :
     g.IsEpsStrategyproof d c t₀ ε ↔
       ∀ θ ∈ Icc d.thetaMin d.thetaMax, ∀ j < g.M,
-        g.decisionCost d c t₀ (g.roundIdx θ).1 θ ≤ g.decisionCost d c t₀ j θ + ε :=
-  Iff.rfl
+        g.decisionCost d c t₀ (g.roundIdx θ).1 θ ≤ g.decisionCost d c t₀ j θ + ε := by
+  change (∀ θ ∈ Icc d.thetaMin d.thetaMax, ∀ j < g.M,
+    g.decisionCost d c t₀ (g.roundIdx θ).1 θ ≤ g.decisionCost d c t₀ j θ + ε) ↔ _
+  exact Iff.rfl
 
 /-- Setting $\varepsilon = 0$ in `IsEpsStrategyproof` recovers exact strategyproofness
 (`dfn:SP`). -/
 theorem IsEpsStrategyproof_zero_iff {T : ℝ} (g : SlotGrid T) (d : DemandDensity T)
     (c : ScheduleCostBase) (t₀ : ℝ) :
     g.IsEpsStrategyproof d c t₀ 0 ↔ g.IsStrategyproof d c t₀ := by
-  simp only [isEpsStrategyproof_def, add_zero]
+  simp only [g.isEpsStrategyproof_def d c, add_zero]
   rfl
 
 /-- Unilateral misreport gain $g_\Delta(j; \theta) = C_\Delta(r_\Delta(\theta); \theta) -
 C_\Delta(s_j; \theta)$ (`eq:g_def`). -/
-noncomputable def misreportGain {T : ℝ} (g : SlotGrid T) (d : DemandDensity T)
+@[expose] noncomputable def misreportGain {T : ℝ} (g : SlotGrid T) (d : DemandDensity T)
     (c : ScheduleCostBase) (t₀ θ : ℝ) (j : ℕ) : ℝ :=
   g.decisionCost d c t₀ (g.roundIdx θ).1 θ - g.decisionCost d c t₀ j θ
 
@@ -111,11 +113,11 @@ theorem misreportGain_def {T : ℝ} (g : SlotGrid T) (d : DemandDensity T)
 theorem misreportGain_self {T : ℝ} (g : SlotGrid T) (d : DemandDensity T)
     (c : ScheduleCostBase) (t₀ θ : ℝ) :
     g.misreportGain d c t₀ θ (g.roundIdx θ).1 = 0 := by
-  rw [misreportGain_def, sub_self]
+  rw [g.misreportGain_def d c, sub_self]
 
 /-- Slot-level marginal gain $D(m) = C_\Delta(s_m; \theta) - C_\Delta(s_{m+1}; \theta)$
 (`paper.tex:1528`, `app:proof_epsilon_main`). -/
-noncomputable def marginalGain {T : ℝ} (g : SlotGrid T) (d : DemandDensity T)
+@[expose] noncomputable def marginalGain {T : ℝ} (g : SlotGrid T) (d : DemandDensity T)
     (c : ScheduleCostBase) (t₀ θ : ℝ) (m : ℕ) : ℝ :=
   g.decisionCost d c t₀ m θ - g.decisionCost d c t₀ (m + 1) θ
 
@@ -131,13 +133,13 @@ theorem misreportGain_add_eq_sum_marginalGain {T : ℝ} (g : SlotGrid T) (d : De
   induction k with
   | zero => simp
   | succ k ih =>
-    rw [Finset.sum_range_succ, ← ih, misreportGain_def, misreportGain_def, marginalGain_def,
-      ← Nat.add_assoc]
+    rw [Finset.sum_range_succ, ← ih, g.misreportGain_def d c, g.misreportGain_def d c,
+      g.marginalGain_def d c, ← Nat.add_assoc]
     ring
 
 /-- Tightest $\varepsilon$-strategyproofness parameter $\varepsilon^*(\Delta)$
 (`eq:eps_Delta_def`). -/
-noncomputable def epsStrategyproofParam {T : ℝ} (g : SlotGrid T) (d : DemandDensity T)
+@[expose] noncomputable def epsStrategyproofParam {T : ℝ} (g : SlotGrid T) (d : DemandDensity T)
     (c : ScheduleCostBase) (t₀ : ℝ) : ℝ :=
   sSup {v : ℝ | ∃ θ ∈ Icc d.thetaMin d.thetaMax, ∃ j < g.M,
     v = max 0 (g.decisionCost d c t₀ (g.roundIdx θ).1 θ - g.decisionCost d c t₀ j θ)}
@@ -149,7 +151,7 @@ theorem epsStrategyproofParam_def {T : ℝ} (g : SlotGrid T) (d : DemandDensity 
         v = max 0 (g.decisionCost d c t₀ (g.roundIdx θ).1 θ - g.decisionCost d c t₀ j θ)} := rfl
 
 /-- Generalized cost $G(\theta, t) = c(\theta, t) + p^*_\Delta(t)$ (`app:proof_eps_quadratic`). -/
-noncomputable def generalizedCost {T : ℝ} (g : SlotGrid T) (d : DemandDensity T)
+@[expose] noncomputable def generalizedCost {T : ℝ} (g : SlotGrid T) (d : DemandDensity T)
     (c : ScheduleCostBase) (t₀ θ t : ℝ) : ℝ :=
   c.cost θ t + g.toll d c t₀ t
 
@@ -281,21 +283,23 @@ theorem epsStrategyproofParam_le_iff {T : ℝ} (g : SlotGrid T) (d : DemandDensi
 
 /-! ### Slotwise Gradient Bound, Adjacent Gain (`lem:eps_quadratic`), and Global Monotonicity -/
 
-/-- Slotwise gradient Lipschitz bound for the generalized cost (`eq:Gt_bound`): on any slot
-$m < M$, $|G(\theta, t_1) - G(\theta, t_2)| \le \ddot{c}_{\max} |\theta - s_m| |t_1 - t_2|$. -/
+/-- Slotwise gradient Lipschitz bound for the generalized cost on $\mathcal{T} = [0, T]$
+(`eq:Gt_bound`): for $\theta \in [0, T]$ and any slot $m < M$,
+$|G(\theta, t_1) - G(\theta, t_2)| \le \ddot{c}_{\max} |\theta - s_m| |t_1 - t_2|$ for
+$t_1, t_2 \in [t^-_\Delta(s_m), t^+_\Delta(s_m)]$ at $t_0 = 0$. -/
 theorem abs_generalizedCost_sub_le {T : ℝ} (g : SlotGrid T) (d : DemandDensity T)
-    (c : ScheduleDelayCost T) (t₀ : ℝ) {m : ℕ} (hm : m < g.M) (θ : ℝ) {t₁ t₂ : ℝ}
-    (ht₁ : t₁ ∈ Icc (g.slotStart d t₀ m) (g.slotEnd d t₀ m))
-    (ht₂ : t₂ ∈ Icc (g.slotStart d t₀ m) (g.slotEnd d t₀ m)) :
-    |g.generalizedCost d c.toScheduleCostBase t₀ θ t₁ -
-        g.generalizedCost d c.toScheduleCostBase t₀ θ t₂| ≤
+    (c : ScheduleDelayCost T) {m : ℕ} (hm : m < g.M) {θ : ℝ} (hθ : θ ∈ Icc 0 T)
+    {t₁ t₂ : ℝ} (ht₁ : t₁ ∈ Icc (g.slotStart d 0 m) (g.slotEnd d 0 m))
+    (ht₂ : t₂ ∈ Icc (g.slotStart d 0 m) (g.slotEnd d 0 m)) :
+    |g.generalizedCost d c.toScheduleCostBase 0 θ t₁ -
+        g.generalizedCost d c.toScheduleCostBase 0 θ t₂| ≤
       c.ddotMax * |θ - g.slotCenter m| * |t₁ - t₂| := by
   rw [generalizedCost_def, generalizedCost_def,
-    g.toll_eq_on_slot d c.toScheduleCostBase t₀ hm ht₁,
-    g.toll_eq_on_slot d c.toScheduleCostBase t₀ hm ht₂]
-  have hdiff : (c.cost θ t₁ + (g.eqCost d c.toScheduleCostBase t₀ m -
+    g.toll_eq_on_slot d c.toScheduleCostBase 0 hm ht₁,
+    g.toll_eq_on_slot d c.toScheduleCostBase 0 hm ht₂]
+  have hdiff : (c.cost θ t₁ + (g.eqCost d c.toScheduleCostBase 0 m -
         c.cost (g.slotCenter m) t₁)) -
-      (c.cost θ t₂ + (g.eqCost d c.toScheduleCostBase t₀ m -
+      (c.cost θ t₂ + (g.eqCost d c.toScheduleCostBase 0 m -
         c.cost (g.slotCenter m) t₂)) =
       (c.cost θ t₁ - c.cost (g.slotCenter m) t₁) -
         (c.cost θ t₂ - c.cost (g.slotCenter m) t₂) := by ring
@@ -313,9 +317,24 @@ theorem abs_generalizedCost_sub_le {T : ℝ} (g : SlotGrid T) (d : DemandDensity
       (hH'_cont.intervalIntegrable t₂ t₁)).symm
   change |H t₁ - H t₂| ≤ _
   rw [hftc]
-  have hbound : ∀ t ∈ uIoc t₂ t₁, ‖H' t‖ ≤ c.ddotMax * |θ - g.slotCenter m| := fun t _ ↦ by
+  have h0m : 0 ≤ g.slotStart d 0 m := by
+    simpa using g.monotone_slotStart d 0 (Nat.zero_le m)
+  have hmT : g.slotEnd d 0 m ≤ T := by
+    have hM := g.slotStart_M d 0
+    rw [zero_add] at hM
+    rw [g.slotEnd_def]
+    exact le_trans (g.monotone_slotStart d 0 (Nat.succ_le_of_lt hm)) hM.le
+  have ht0T : ∀ t ∈ uIcc t₂ t₁, t ∈ Icc 0 T := fun t ht ↦ by
+    have hsub := uIcc_subset_Icc ht₂ ht₁ ht
+    exact ⟨le_trans h0m hsub.1, le_trans hsub.2 hmT⟩
+  have hsc0T := g.slotCenter_mem_Icc hm
+  have hbound : ∀ t ∈ uIoc t₂ t₁, ‖H' t‖ ≤ c.ddotMax * |θ - g.slotCenter m| := fun t ht ↦ by
     rw [Real.norm_eq_abs]
-    have hl := c.abs_profileDeriv_sub_le (θ - t) (g.slotCenter m - t)
+    have htIcc := ht0T t (uIoc_subset_uIcc ht)
+    have hθt : θ - t ∈ Icc (-T) T := ⟨by linarith [hθ.1, htIcc.2], by linarith [hθ.2, htIcc.1]⟩
+    have hst : g.slotCenter m - t ∈ Icc (-T) T :=
+      ⟨by linarith [hsc0T.1, htIcc.2], by linarith [hsc0T.2, htIcc.1]⟩
+    have hl := c.abs_profileDeriv_sub_le hθt hst
     have harg : (g.slotCenter m - t) - (θ - t) = -(θ - g.slotCenter m) := by ring
     rw [harg, abs_neg] at hl
     simpa [H', sub_eq_neg_add] using hl
@@ -323,30 +342,30 @@ theorem abs_generalizedCost_sub_le {T : ℝ} (g : SlotGrid T) (d : DemandDensity
   simpa [Real.norm_eq_abs, abs_sub_comm] using h
 
 private lemma abs_decisionCost_sub_generalizedCost_endpoint_le {T : ℝ} (g : SlotGrid T)
-    (d : DemandDensity T) (c : ScheduleDelayCost T) (t₀ : ℝ) {m : ℕ} (hm : m < g.M) (θ : ℝ)
-    {u : ℝ} (hu : u = 0 ∨ u = 1) :
-    |g.decisionCost d c.toScheduleCostBase t₀ m θ -
-        g.generalizedCost d c.toScheduleCostBase t₀ θ
-          (g.slotStart d t₀ m + u * g.slotWidth d m)| ≤
+    (d : DemandDensity T) (c : ScheduleDelayCost T) {m : ℕ} (hm : m < g.M) {θ : ℝ}
+    (hθ : θ ∈ Icc 0 T) {u : ℝ} (hu : u = 0 ∨ u = 1) :
+    |g.decisionCost d c.toScheduleCostBase 0 m θ -
+        g.generalizedCost d c.toScheduleCostBase 0 θ
+          (g.slotStart d 0 m + u * g.slotWidth d m)| ≤
       (1 / 2) * c.ddotMax * g.slotWidth d m * |θ - g.slotCenter m| := by
-  rw [g.decisionCost_eq_unit_integral d c.toScheduleCostBase t₀ hm θ]
-  set a := g.slotStart d t₀ m
+  rw [g.decisionCost_eq_unit_integral d c.toScheduleCostBase 0 hm θ]
+  set a := g.slotStart d 0 m
   set W := g.slotWidth d m
   set tᵤ := a + u * W
   have hw := g.slotWidth_nonneg d m
   have hu_mem : u ∈ Icc (0 : ℝ) 1 := by rcases hu with rfl | rfl <;> norm_num
-  have htᵤ_mem : tᵤ ∈ Icc a (g.slotEnd d t₀ m) :=
+  have htᵤ_mem : tᵤ ∈ Icc a (g.slotEnd d 0 m) :=
     ⟨by nlinarith [hu_mem.1], by rw [g.slotEnd_eq_slotStart_add]; nlinarith [hu_mem.2]⟩
   have hG_cont : Continuous (fun v : ℝ ↦
-      g.generalizedCost d c.toScheduleCostBase t₀ θ (a + v * W)) :=
-    ((c.continuous_cost_snd θ).add (g.continuous_toll d c.toScheduleCostBase t₀)).comp
+      g.generalizedCost d c.toScheduleCostBase 0 θ (a + v * W)) :=
+    ((c.continuous_cost_snd θ).add (g.continuous_toll d c.toScheduleCostBase 0)).comp
       (continuous_const.add (continuous_id.mul continuous_const))
   have hsub : (∫ v in (0 : ℝ)..1,
-        (c.cost θ (a + v * W) + g.toll d c.toScheduleCostBase t₀ (a + v * W))) -
-        g.generalizedCost d c.toScheduleCostBase t₀ θ tᵤ =
+        (c.cost θ (a + v * W) + g.toll d c.toScheduleCostBase 0 (a + v * W))) -
+        g.generalizedCost d c.toScheduleCostBase 0 θ tᵤ =
       ∫ v in (0 : ℝ)..1,
-        (g.generalizedCost d c.toScheduleCostBase t₀ θ (a + v * W) -
-          g.generalizedCost d c.toScheduleCostBase t₀ θ tᵤ) := by
+        (g.generalizedCost d c.toScheduleCostBase 0 θ (a + v * W) -
+          g.generalizedCost d c.toScheduleCostBase 0 θ tᵤ) := by
     rw [intervalIntegral.integral_sub (hG_cont.intervalIntegrable 0 1) intervalIntegrable_const]
     simp [generalizedCost_def]
   have hint_abs : ∫ v in (0 : ℝ)..1, |v - u| = 1 / 2 := by
@@ -359,20 +378,20 @@ private lemma abs_decisionCost_sub_generalizedCost_endpoint_le {T : ℝ} (g : Sl
       exact integral_one_sub_unit
   rw [hsub]
   calc |∫ v in (0 : ℝ)..1,
-          (g.generalizedCost d c.toScheduleCostBase t₀ θ (a + v * W) -
-            g.generalizedCost d c.toScheduleCostBase t₀ θ tᵤ)|
+          (g.generalizedCost d c.toScheduleCostBase 0 θ (a + v * W) -
+            g.generalizedCost d c.toScheduleCostBase 0 θ tᵤ)|
       ≤ ∫ v in (0 : ℝ)..1,
-          |g.generalizedCost d c.toScheduleCostBase t₀ θ (a + v * W) -
-            g.generalizedCost d c.toScheduleCostBase t₀ θ tᵤ| :=
+          |g.generalizedCost d c.toScheduleCostBase 0 θ (a + v * W) -
+            g.generalizedCost d c.toScheduleCostBase 0 θ tᵤ| :=
         intervalIntegral.abs_integral_le_integral_abs zero_le_one
     _ ≤ ∫ v in (0 : ℝ)..1, (c.ddotMax * |θ - g.slotCenter m| * W) * |v - u| :=
         intervalIntegral.integral_mono_on zero_le_one
           ((hG_cont.sub continuous_const).abs.intervalIntegrable 0 1)
           ((continuous_const.mul (continuous_id.sub continuous_const).abs).intervalIntegrable 0 1)
           fun v hv ↦ by
-            have hmem1 : a + v * W ∈ Icc a (g.slotEnd d t₀ m) :=
+            have hmem1 : a + v * W ∈ Icc a (g.slotEnd d 0 m) :=
               ⟨by nlinarith [hv.1], by rw [g.slotEnd_eq_slotStart_add]; nlinarith [hv.2]⟩
-            have hb := g.abs_generalizedCost_sub_le d c t₀ hm θ hmem1 htᵤ_mem
+            have hb := g.abs_generalizedCost_sub_le d c hm hθ hmem1 htᵤ_mem
             have hdist : |(a + v * W) - tᵤ| = W * |v - u| := by
               rw [show (a + v * W) - tᵤ = W * (v - u) by dsimp [tᵤ]; ring,
                 abs_mul, abs_of_nonneg hw]
@@ -380,42 +399,43 @@ private lemma abs_decisionCost_sub_generalizedCost_endpoint_le {T : ℝ} (g : Sl
     _ = (1 / 2) * c.ddotMax * W * |θ - g.slotCenter m| := by
         rw [intervalIntegral.integral_const_mul, hint_abs]; ring
 
-/-- Adjacent slot marginal gain bound valid for arbitrary unequal slot widths (including zero-width
-slots): $|D(m)| \le \frac{1}{2}\ddot{c}_{\max}(W_m |\theta - s_m| +
-W_{m+1}|\theta - s_{m+1}|)$. -/
+/-- Adjacent slot marginal gain bound on $\mathcal{T} = [0, T]$ valid for arbitrary unequal slot
+widths (including zero-width slots): for $\theta \in [0, T]$,
+$|D(m)| \le \frac{1}{2}\ddot{c}_{\max}(W_m |\theta - s_m| + W_{m+1}|\theta - s_{m+1}|)$. -/
 theorem abs_marginalGain_le {T : ℝ} (g : SlotGrid T) (d : DemandDensity T)
-    (c : ScheduleDelayCost T) (t₀ : ℝ) {m : ℕ} (hm : m + 1 < g.M) (θ : ℝ) :
-    |g.marginalGain d c.toScheduleCostBase t₀ θ m| ≤
+    (c : ScheduleDelayCost T) {m : ℕ} (hm : m + 1 < g.M) {θ : ℝ} (hθ : θ ∈ Icc 0 T) :
+    |g.marginalGain d c.toScheduleCostBase 0 θ m| ≤
       (1 / 2) * c.ddotMax *
         (g.slotWidth d m * |θ - g.slotCenter m| +
           g.slotWidth d (m + 1) * |θ - g.slotCenter (m + 1)|) := by
-  set b := g.slotStart d t₀ (m + 1)
-  have h1 := g.abs_decisionCost_sub_generalizedCost_endpoint_le d c t₀ (Nat.lt_of_succ_lt hm) θ
+  set b := g.slotStart d 0 (m + 1)
+  have h1 := g.abs_decisionCost_sub_generalizedCost_endpoint_le d c (Nat.lt_of_succ_lt hm) hθ
     (u := 1) (Or.inr rfl)
-  have h2 := g.abs_decisionCost_sub_generalizedCost_endpoint_le d c t₀ hm θ (u := 0) (Or.inl rfl)
+  have h2 := g.abs_decisionCost_sub_generalizedCost_endpoint_le d c hm hθ (u := 0) (Or.inl rfl)
   rw [one_mul, ← g.slotEnd_eq_slotStart_add, g.slotEnd_def] at h1
   rw [zero_mul, add_zero] at h2
-  rw [marginalGain_def, show g.decisionCost d c.toScheduleCostBase t₀ m θ -
-      g.decisionCost d c.toScheduleCostBase t₀ (m + 1) θ =
-      (g.decisionCost d c.toScheduleCostBase t₀ m θ -
-        g.generalizedCost d c.toScheduleCostBase t₀ θ b) -
-      (g.decisionCost d c.toScheduleCostBase t₀ (m + 1) θ -
-        g.generalizedCost d c.toScheduleCostBase t₀ θ b) by ring]
+  rw [marginalGain_def, show g.decisionCost d c.toScheduleCostBase 0 m θ -
+      g.decisionCost d c.toScheduleCostBase 0 (m + 1) θ =
+      (g.decisionCost d c.toScheduleCostBase 0 m θ -
+        g.generalizedCost d c.toScheduleCostBase 0 θ b) -
+      (g.decisionCost d c.toScheduleCostBase 0 (m + 1) θ -
+        g.generalizedCost d c.toScheduleCostBase 0 θ b) by ring]
   have htri := abs_sub
-    (g.decisionCost d c.toScheduleCostBase t₀ m θ -
-      g.generalizedCost d c.toScheduleCostBase t₀ θ b)
-    (g.decisionCost d c.toScheduleCostBase t₀ (m + 1) θ -
-      g.generalizedCost d c.toScheduleCostBase t₀ θ b)
+    (g.decisionCost d c.toScheduleCostBase 0 m θ -
+      g.generalizedCost d c.toScheduleCostBase 0 θ b)
+    (g.decisionCost d c.toScheduleCostBase 0 (m + 1) θ -
+      g.generalizedCost d c.toScheduleCostBase 0 θ b)
   linarith
 
-/-- Slot-level quadratic marginal gain bound (`eq:D_slot_bound`): for $\theta \in [0, T]$ with
-truthful slot $i = \mathrm{roundIdx}(\theta)$ and $i + j + 1 < M$,
-$|D(i + j)| \le \ddot{c}_{\max} (\nu^{\mathrm{peak}}/\mu) (j + 1) \Delta^2$. -/
+/-- Slot-level quadratic marginal gain bound (`eq:D_slot_bound`) on $\mathcal{T} = [0, T]$: for
+$\theta \in [0, T]$ with truthful slot $i = \mathrm{roundIdx}(\theta)$ and $i + j + 1 < M$,
+$|D(i + j)| \le \ddot{c}_{\max} (\nu^{\mathrm{peak}}/\mu) (j + 1) \Delta^2$ at $t_0 = 0$. -/
 theorem abs_marginalGain_slot_bound {T : ℝ} (g : SlotGrid T) (d : DemandDensity T)
-    (c : ScheduleDelayCost T) (t₀ : ℝ) {θ : ℝ} (hθ : θ ∈ Icc 0 T) {j : ℕ}
+    (c : ScheduleDelayCost T) {θ : ℝ} (hθ : θ ∈ Icc 0 T) {j : ℕ}
     (hj : (g.roundIdx θ).1 + j + 1 < g.M) :
-    |g.marginalGain d c.toScheduleCostBase t₀ θ ((g.roundIdx θ).1 + j)| ≤
+    |g.marginalGain d c.toScheduleCostBase 0 θ ((g.roundIdx θ).1 + j)| ≤
       c.ddotMax * (d.peakRate / d.mu) * ((j : ℝ) + 1) * g.delta ^ 2 := by
+  have hdmax_pos : 0 < c.ddotMax := c.ddotMax_pos g.T_pos
   set i := (g.roundIdx θ).1
   have hround : |θ - g.slotCenter i| ≤ g.delta / 2 := by
     simpa [g.roundSlot_def] using g.abs_sub_roundSlot_le hθ
@@ -436,8 +456,8 @@ theorem abs_marginalGain_slot_bound {T : ℝ} (g : SlotGrid T) (d : DemandDensit
     (abs_nonneg _) hpr_nn
   have hm2 := mul_le_mul (g.slotWidth_le_peakRatio_mul_delta d (i + j + 1)) hd2
     (abs_nonneg _) hpr_nn
-  have h1 := g.abs_marginalGain_le d c t₀ hj θ
-  have h2 := mul_le_mul_of_nonneg_left (add_le_add hm1 hm2) (by linarith [c.ddotMax_pos] :
+  have h1 := g.abs_marginalGain_le d c hj hθ
+  have h2 := mul_le_mul_of_nonneg_left (add_le_add hm1 hm2) (by linarith [hdmax_pos] :
     0 ≤ (1 / 2) * c.ddotMax)
   linarith [show (1 / 2) * c.ddotMax *
       ((d.peakRate / d.mu) * g.delta * (((j : ℝ) + 1 / 2) * g.delta) +
@@ -445,25 +465,26 @@ theorem abs_marginalGain_slot_bound {T : ℝ} (g : SlotGrid T) (d : DemandDensit
       c.ddotMax * (d.peakRate / d.mu) * ((j : ℝ) + 1) * g.delta ^ 2 by ring]
 
 /-- Adjacent-slot quadratic misreport bound in the $+1$ direction (`lem:eps_quadratic`,
-`eq:eps_quadratic`). -/
+`eq:eps_quadratic`) on $\mathcal{T} = [0, T]$. -/
 theorem abs_misreportGain_adj_right {T : ℝ} (g : SlotGrid T) (d : DemandDensity T)
-    (c : ScheduleDelayCost T) (t₀ : ℝ) {θ : ℝ} (hθ : θ ∈ Icc 0 T)
+    (c : ScheduleDelayCost T) {θ : ℝ} (hθ : θ ∈ Icc 0 T)
     (hi : (g.roundIdx θ).1 + 1 < g.M) :
-    |g.misreportGain d c.toScheduleCostBase t₀ θ ((g.roundIdx θ).1 + 1)| ≤
+    |g.misreportGain d c.toScheduleCostBase 0 θ ((g.roundIdx θ).1 + 1)| ≤
       c.ddotMax * (d.peakRate / d.mu) * g.delta ^ 2 := by
   simpa [misreportGain_def, marginalGain_def] using
-    g.abs_marginalGain_slot_bound d c t₀ hθ (j := 0) (by simpa using hi)
+    g.abs_marginalGain_slot_bound d c hθ (j := 0) (by simpa using hi)
 
 /-- Adjacent-slot quadratic misreport bound in the $-1$ direction (`lem:eps_quadratic`,
-`eq:eps_quadratic`). -/
+`eq:eps_quadratic`) on $\mathcal{T} = [0, T]$. -/
 theorem abs_misreportGain_adj_left {T : ℝ} (g : SlotGrid T) (d : DemandDensity T)
-    (c : ScheduleDelayCost T) (t₀ : ℝ) {θ : ℝ} (hθ : θ ∈ Icc 0 T)
+    (c : ScheduleDelayCost T) {θ : ℝ} (hθ : θ ∈ Icc 0 T)
     (hi : 0 < (g.roundIdx θ).1) :
-    |g.misreportGain d c.toScheduleCostBase t₀ θ ((g.roundIdx θ).1 - 1)| ≤
+    |g.misreportGain d c.toScheduleCostBase 0 θ ((g.roundIdx θ).1 - 1)| ≤
       c.ddotMax * (d.peakRate / d.mu) * g.delta ^ 2 := by
+  have hdmax_pos : 0 < c.ddotMax := c.ddotMax_pos g.T_pos
   set i := (g.roundIdx θ).1
   have hsucc : i - 1 + 1 = i := Nat.sub_add_cancel hi
-  have h1 := g.abs_marginalGain_le d c t₀ (by rw [hsucc]; exact (g.roundIdx θ).2) θ
+  have h1 := g.abs_marginalGain_le d c (by rw [hsucc]; exact (g.roundIdx θ).2) hθ
   rw [hsucc] at h1
   have hround : |θ - g.slotCenter i| ≤ g.delta / 2 := by
     simpa [g.roundSlot_def] using g.abs_sub_roundSlot_le hθ
@@ -478,10 +499,10 @@ theorem abs_misreportGain_adj_left {T : ℝ} (g : SlotGrid T) (d : DemandDensity
   have hm1 := mul_le_mul (g.slotWidth_le_peakRatio_mul_delta d (i - 1)) hdist_prev
     (abs_nonneg _) hpr_nn
   have hm2 := mul_le_mul (g.slotWidth_le_peakRatio_mul_delta d i) hround (abs_nonneg _) hpr_nn
-  rw [show |g.misreportGain d c.toScheduleCostBase t₀ θ (i - 1)| =
-      |g.marginalGain d c.toScheduleCostBase t₀ θ (i - 1)| by
+  rw [show |g.misreportGain d c.toScheduleCostBase 0 θ (i - 1)| =
+      |g.marginalGain d c.toScheduleCostBase 0 θ (i - 1)| by
         rw [misreportGain_def, marginalGain_def, hsucc, abs_sub_comm]]
-  have h2 := mul_le_mul_of_nonneg_left (add_le_add hm1 hm2) (by linarith [c.ddotMax_pos] :
+  have h2 := mul_le_mul_of_nonneg_left (add_le_add hm1 hm2) (by linarith [hdmax_pos] :
     0 ≤ (1 / 2) * c.ddotMax)
   linarith [show (1 / 2) * c.ddotMax *
       ((d.peakRate / d.mu) * g.delta * ((3 / 2) * g.delta) +
@@ -595,12 +616,14 @@ theorem generalizedCost_antitone_left {T : ℝ} (g : SlotGrid T) (d : DemandDens
   dsimp only at hle
   linarith
 
-/-- Sharp unconditional global misreport bound: for every $\theta \in [0, T]$ and every slot
-$j < M$, $g_\Delta(j; \theta) \le \frac{1}{4}\ddot{c}_{\max}(\nu^{\mathrm{peak}}/\mu)\Delta^2$. -/
+/-- Sharp unconditional global misreport bound on $\mathcal{T} = [0, T]$: for every
+$\theta \in [0, T]$ and every slot $j < M$,
+$g_\Delta(j; \theta) \le \frac{1}{4}\ddot{c}_{\max}(\nu^{\mathrm{peak}}/\mu)\Delta^2$. -/
 theorem misreportGain_le_quarter_quadratic {T : ℝ} (g : SlotGrid T) (d : DemandDensity T)
-    (c : ScheduleDelayCost T) (t₀ : ℝ) {θ : ℝ} (hθ : θ ∈ Icc 0 T) {j : ℕ} (hj : j < g.M) :
-    g.misreportGain d c.toScheduleCostBase t₀ θ j ≤
+    (c : ScheduleDelayCost T) {θ : ℝ} (hθ : θ ∈ Icc 0 T) {j : ℕ} (hj : j < g.M) :
+    g.misreportGain d c.toScheduleCostBase 0 θ j ≤
       (1 / 4) * c.ddotMax * (d.peakRate / d.mu) * g.delta ^ 2 := by
+  have hdmax_pos : 0 < c.ddotMax := c.ddotMax_pos g.T_pos
   set i := (g.roundIdx θ).1
   have hi : i < g.M := (g.roundIdx θ).2
   have hround : |θ - g.slotCenter i| ≤ g.delta / 2 := by
@@ -613,68 +636,70 @@ theorem misreportGain_le_quarter_quadratic {T : ℝ} (g : SlotGrid T) (d : Deman
     calc (1 / 2) * c.ddotMax * g.slotWidth d i * |θ - g.slotCenter i|
         = ((1 / 2) * c.ddotMax) * (g.slotWidth d i * |θ - g.slotCenter i|) := by ring
       _ ≤ ((1 / 2) * c.ddotMax) * ((d.peakRate / d.mu) * g.delta * (g.delta / 2)) :=
-          mul_le_mul_of_nonneg_left hprod (by linarith [c.ddotMax_pos])
+          mul_le_mul_of_nonneg_left hprod (by linarith [hdmax_pos])
       _ = (1 / 4) * c.ddotMax * (d.peakRate / d.mu) * g.delta ^ 2 := by ring
   have hle_dec : ∀ p : ℝ, (∀ v ∈ Icc (0 : ℝ) 1,
-      p ≤ g.generalizedCost d c.toScheduleCostBase t₀ θ
-        (g.slotStart d t₀ j + v * g.slotWidth d j)) →
-      p ≤ g.decisionCost d c.toScheduleCostBase t₀ j θ := fun p hp ↦ by
+      p ≤ g.generalizedCost d c.toScheduleCostBase 0 θ
+        (g.slotStart d 0 j + v * g.slotWidth d j)) →
+      p ≤ g.decisionCost d c.toScheduleCostBase 0 j θ := fun p hp ↦ by
     have hG_cont : Continuous (fun v : ℝ ↦
-        g.generalizedCost d c.toScheduleCostBase t₀ θ
-          (g.slotStart d t₀ j + v * g.slotWidth d j)) :=
-      ((c.continuous_cost_snd θ).add (g.continuous_toll d c.toScheduleCostBase t₀)).comp
+        g.generalizedCost d c.toScheduleCostBase 0 θ
+          (g.slotStart d 0 j + v * g.slotWidth d j)) :=
+      ((c.continuous_cost_snd θ).add (g.continuous_toll d c.toScheduleCostBase 0)).comp
         (continuous_const.add (continuous_id.mul continuous_const))
-    rw [g.decisionCost_eq_unit_integral d c.toScheduleCostBase t₀ hj θ]
+    rw [g.decisionCost_eq_unit_integral d c.toScheduleCostBase 0 hj θ]
     have hm := intervalIntegral.integral_mono_on zero_le_one
       (intervalIntegrable_const (μ := volume)) (hG_cont.intervalIntegrable 0 1) hp
     simpa only [generalizedCost_def, intervalIntegral.integral_const, sub_zero, one_smul] using hm
   have hle_end : ∀ v ∈ Icc (0 : ℝ) 1,
-      g.slotStart d t₀ j + v * g.slotWidth d j ≤ g.slotEnd d t₀ j := fun v hv ↦ by
+      g.slotStart d 0 j + v * g.slotWidth d j ≤ g.slotEnd d 0 j := fun v hv ↦ by
     rw [g.slotEnd_eq_slotStart_add]; nlinarith [g.slotWidth_nonneg d j, hv.2]
   rcases lt_trichotomy j i with hji | rfl | hij
-  · have hCj_ge := hle_dec (g.generalizedCost d c.toScheduleCostBase t₀ θ (g.slotStart d t₀ i))
+  · have hCj_ge := hle_dec (g.generalizedCost d c.toScheduleCostBase 0 θ (g.slotStart d 0 i))
       fun v hv ↦ by
-        have ht0 : t₀ ≤ g.slotStart d t₀ j + v * g.slotWidth d j := by
-          have h0 : t₀ ≤ g.slotStart d t₀ j := by
-            simpa using g.monotone_slotStart d t₀ (Nat.zero_le j)
+        have ht0 : 0 ≤ g.slotStart d 0 j + v * g.slotWidth d j := by
+          have h0 : 0 ≤ g.slotStart d 0 j := by
+            simpa using g.monotone_slotStart d 0 (Nat.zero_le j)
           nlinarith [g.slotWidth_nonneg d j, hv.1]
-        have hti : g.slotStart d t₀ j + v * g.slotWidth d j ≤ g.slotStart d t₀ i :=
+        have hti : g.slotStart d 0 j + v * g.slotWidth d j ≤ g.slotStart d 0 i :=
           le_trans (hle_end v hv) (by
-            rw [g.slotEnd_def]; exact g.monotone_slotStart d t₀ (Nat.succ_le_of_lt hji))
-        exact g.generalizedCost_antitone_left d c.toScheduleCostBase t₀ hθ ht0 hti le_rfl
-    have hCi := g.abs_decisionCost_sub_generalizedCost_endpoint_le d c t₀ hi θ (u := 0) (Or.inl rfl)
+            rw [g.slotEnd_def]; exact g.monotone_slotStart d 0 (Nat.succ_le_of_lt hji))
+        exact g.generalizedCost_antitone_left d c.toScheduleCostBase 0 hθ ht0 hti le_rfl
+    have hCi := g.abs_decisionCost_sub_generalizedCost_endpoint_le d c hi hθ (u := 0) (Or.inl rfl)
     rw [zero_mul, add_zero] at hCi
     rw [misreportGain_def]; linarith [(abs_le.mp hCi).2]
   · rw [misreportGain_self]
-    have := c.ddotMax_pos; have := div_pos d.peakRate_pos d.mu_pos; positivity
-  · have hCj_ge := hle_dec (g.generalizedCost d c.toScheduleCostBase t₀ θ (g.slotEnd d t₀ i))
+    have := div_pos d.peakRate_pos d.mu_pos; positivity
+  · have hCj_ge := hle_dec (g.generalizedCost d c.toScheduleCostBase 0 θ (g.slotEnd d 0 i))
       fun v hv ↦ by
-        have hti : g.slotEnd d t₀ i ≤ g.slotStart d t₀ j + v * g.slotWidth d j := by
-          have h1 : g.slotEnd d t₀ i ≤ g.slotStart d t₀ j :=
-            g.monotone_slotStart d t₀ (Nat.succ_le_of_lt hij)
+        have hti : g.slotEnd d 0 i ≤ g.slotStart d 0 j + v * g.slotWidth d j := by
+          have h1 : g.slotEnd d 0 i ≤ g.slotStart d 0 j :=
+            g.monotone_slotStart d 0 (Nat.succ_le_of_lt hij)
           nlinarith [g.slotWidth_nonneg d j, hv.1]
-        have htT : g.slotStart d t₀ j + v * g.slotWidth d j ≤ t₀ + T :=
+        have htT : g.slotStart d 0 j + v * g.slotWidth d j ≤ 0 + T :=
           le_trans (hle_end v hv) (by
-            rw [g.slotEnd_def, ← g.slotStart_M d t₀]
-            exact g.monotone_slotStart d t₀ (Nat.succ_le_of_lt hj))
-        exact g.generalizedCost_monotone_right d c.toScheduleCostBase t₀ hθ le_rfl hti htT
-    have hCi := g.abs_decisionCost_sub_generalizedCost_endpoint_le d c t₀ hi θ (u := 1) (Or.inr rfl)
+            rw [g.slotEnd_def, ← g.slotStart_M d 0]
+            exact g.monotone_slotStart d 0 (Nat.succ_le_of_lt hj))
+        exact g.generalizedCost_monotone_right d c.toScheduleCostBase 0 hθ le_rfl hti htT
+    have hCi := g.abs_decisionCost_sub_generalizedCost_endpoint_le d c hi hθ (u := 1) (Or.inr rfl)
     rw [one_mul, ← g.slotEnd_eq_slotStart_add] at hCi
     rw [misreportGain_def]; linarith [(abs_le.mp hCi).2]
 
-/-- Sharp unconditional global $\mathcal{O}(\Delta^2)$ bound on $\varepsilon^*(\Delta)$:
-for all grids `g`, demand densities `d`, schedule delay costs `c`, and start times `t₀`,
-$\varepsilon^*(\Delta) \le \frac{1}{4}\ddot{c}_{\max}(\nu^{\mathrm{peak}}/\mu)\Delta^2$. -/
+/-- Sharp unconditional global $\mathcal{O}(\Delta^2)$ bound on $\varepsilon^*(\Delta)$ on
+$\mathcal{T} = [0, T]$: for all grids `g`, demand densities `d`, and schedule delay costs `c`,
+$\varepsilon^*(\Delta) \le \frac{1}{4}\ddot{c}_{\max}(\nu^{\mathrm{peak}}/\mu)\Delta^2$ at
+$t_0 = 0$. -/
 theorem epsStrategyproofParam_le_quarter_quadratic {T : ℝ} (g : SlotGrid T) (d : DemandDensity T)
-    (c : ScheduleDelayCost T) (t₀ : ℝ) :
-    g.epsStrategyproofParam d c.toScheduleCostBase t₀ ≤
+    (c : ScheduleDelayCost T) :
+    g.epsStrategyproofParam d c.toScheduleCostBase 0 ≤
       (1 / 4) * c.ddotMax * (d.peakRate / d.mu) * g.delta ^ 2 := by
+  have hdmax_pos : 0 < c.ddotMax := c.ddotMax_pos g.T_pos
   have hnn : 0 ≤ (1 / 4) * c.ddotMax * (d.peakRate / d.mu) * g.delta ^ 2 := by
-    have := c.ddotMax_pos; have := div_pos d.peakRate_pos d.mu_pos; positivity
-  rw [g.epsStrategyproofParam_le_iff d c.toScheduleCostBase t₀ hnn]
+    have := div_pos d.peakRate_pos d.mu_pos; positivity
+  rw [g.epsStrategyproofParam_le_iff d c.toScheduleCostBase 0 hnn]
   intro θ hθ j hj
   have hθ0T : θ ∈ Icc 0 T := ⟨le_trans d.thetaMin_nonneg hθ.1, le_trans hθ.2 d.thetaMax_le_T⟩
-  have hmg := g.misreportGain_le_quarter_quadratic d c t₀ hθ0T hj
+  have hmg := g.misreportGain_le_quarter_quadratic d c hθ0T hj
   rw [misreportGain_def] at hmg
   linarith
 

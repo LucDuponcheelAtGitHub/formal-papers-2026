@@ -21,7 +21,7 @@ import TauCeti.MeasureTheory.Constructions.Pi
 # Online Vector Thinning via Smooth Test Densities
 
 This module formalizes the online vector-thinning theorem in Gleb Smirnov, *Optimal discrepancy
-for triangles* (`arXiv:2610.00375`, `arXiv:2610.00375v1`), proved under standard Lean axioms:
+for triangles* (`arXiv:2610.00375`, `arXiv:2610.00375v2`), proved under standard Lean axioms:
 
 1. **Online acceptance rules, accepted prefix sums, and discarded counts**
    (`IsOnlineAcceptRule`, `acceptedPrefixSum`, `discardedCount`): causal decision rules
@@ -51,7 +51,7 @@ for triangles* (`arXiv:2610.00375`, `arXiv:2610.00375v1`), proved under standard
 ## Source correspondence
 
 Corresponds to §4 (`main.tex:581-597`, Theorem 4.2
-of `arXiv:2610.00375v1`).
+of `arXiv:2610.00375v2`).
 
 ## Formalization Notes
 

@@ -465,7 +465,7 @@ theorem integrableOn_Ioi_annihilatingOp_centeredLogXi_even {k : ℕ} (hk : 1 ≤
   integrableOn_Ioi_annihilatingOp_centeredLogXi_even_of_rh
     PaperLib.RiemannZeta.re_eq_half_of_eq_zero hk
 
-/-- Even-value differential-operator integral (`\label{eq:evenoperatorintegral}`, Theorem 3.1,
+/-- Even-value differential-operator integral (Eq. (3.1), Theorem 3.1,
 explicit RH hypothesis form):
 $Z(2k) = \frac{(-1)^k}{2^k (k - 1)!}
 \int_0^\infty \frac{\mathscr{D}_k L(x)}{x^{2k+1}} \, \mathrm{d}x$ for $k \ge 1$. -/
@@ -496,7 +496,7 @@ theorem secondaryZetaReal_two_mul_eq_integral_annihilatingOp_of_rh
           ∫ x in Ioi (0 : ℝ), annihilatingOp k centeredLogXi x / x ^ (2 * k + 1) := by
         rw [neg_one_pow_mul_self k, mul_one]
 
-/-- Even-value differential-operator integral (`\label{eq:evenoperatorintegral}`, Theorem 3.1):
+/-- Even-value differential-operator integral (Eq. (3.1), Theorem 3.1):
 $Z(2k) = \frac{(-1)^k}{2^k (k - 1)!}
 \int_0^\infty \frac{\mathscr{D}_k L(x)}{x^{2k+1}} \, \mathrm{d}x$ for every integer $k \ge 1$
 (discharging `RiemannHypothesis` via `PaperLib.RiemannZeta.re_eq_half_of_eq_zero`). -/
@@ -508,7 +508,7 @@ theorem secondaryZetaReal_two_mul_eq_integral_annihilatingOp {k : ℕ} (hk : 1 �
     PaperLib.RiemannZeta.re_eq_half_of_eq_zero hk
 
 /-- Explicit $\xi$-ratio form of the even-value differential-operator integral
-(`\label{eq:evenoperatorxi}`, Theorem 3.1, explicit RH hypothesis form) for $k \ge 1$. -/
+(Eq. (3.2), Theorem 3.1, explicit RH hypothesis form) for $k \ge 1$. -/
 theorem secondaryZetaReal_two_mul_eq_integral_annihilatingOp_xi_of_rh
     (hRH : RiemannHypothesis) {k : ℕ} (hk : 1 ≤ k) :
     secondaryZetaReal (2 * k) =
@@ -520,7 +520,7 @@ theorem secondaryZetaReal_two_mul_eq_integral_annihilatingOp_xi_of_rh
   secondaryZetaReal_two_mul_eq_integral_annihilatingOp_of_rh hRH hk
 
 /-- Explicit $\xi$-ratio form of the even-value differential-operator integral
-(`\label{eq:evenoperatorxi}`, Theorem 3.1) for every integer $k \ge 1$ (discharging
+(Eq. (3.2), Theorem 3.1) for every integer $k \ge 1$ (discharging
 `RiemannHypothesis` via `PaperLib.RiemannZeta.re_eq_half_of_eq_zero`). -/
 theorem secondaryZetaReal_two_mul_eq_integral_annihilatingOp_xi {k : ℕ} (hk : 1 ≤ k) :
     secondaryZetaReal (2 * k) =
@@ -740,7 +740,7 @@ theorem integrableOn_Ioi_centeredLogXi_sub_evenTaylorPoly {k : ℕ} (hk : 1 ≤ 
   integrableOn_Ioi_centeredLogXi_sub_evenTaylorPoly_of_rh
     PaperLib.RiemannZeta.re_eq_half_of_eq_zero hk
 
-/-- Odd-value Taylor-remainder integral (`\label{eq:remainderintegral}`, Theorem 4.1, explicit RH
+/-- Odd-value Taylor-remainder integral (Eq. (4.1), Theorem 4.1, explicit RH
 hypothesis form):
 $Z(2k + 1) = \frac{(-1)^k (2k + 1)}{\pi}
 \int_0^\infty \frac{L(x) - P_k(x)}{x^{2k+2}} \, \mathrm{d}x$ for $k \ge 1$. -/
@@ -770,7 +770,7 @@ theorem secondaryZetaReal_two_mul_add_one_eq_remainder_integral_of_rh
           ∫ x in Ioi (0 : ℝ), (centeredLogXi x - evenTaylorPoly k x) / x ^ (2 * k + 2) := by
         rw [neg_one_pow_mul_self k, mul_one]
 
-/-- Odd-value Taylor-remainder integral (`\label{eq:remainderintegral}`, Theorem 4.1):
+/-- Odd-value Taylor-remainder integral (Eq. (4.1), Theorem 4.1):
 $Z(2k + 1) = \frac{(-1)^k (2k + 1)}{\pi}
 \int_0^\infty \frac{L(x) - P_k(x)}{x^{2k+2}} \, \mathrm{d}x$
 for every integer $k \ge 1$ (discharging `RiemannHypothesis` via
@@ -879,7 +879,7 @@ theorem integrableOn_Ioi_annihilatingOp_centeredLogXi_odd {k : ℕ} (hk : 1 ≤ 
   integrableOn_Ioi_annihilatingOp_centeredLogXi_odd_of_rh
     PaperLib.RiemannZeta.re_eq_half_of_eq_zero hk
 
-/-- Odd-value differential-operator integral (`\label{eq:mainoperatorintegral}`, Theorem 5.2,
+/-- Odd-value differential-operator integral (Eq. (5.4), Theorem 5.2,
 explicit RH hypothesis form):
 $Z(2k + 1) = \frac{(-1)^k}{\pi (2k - 1)!!}
 \int_0^\infty \frac{\mathscr{D}_k L(x)}{x^{2k+2}} \, \mathrm{d}x$ for $k \ge 1$. -/
@@ -910,7 +910,7 @@ theorem secondaryZetaReal_two_mul_add_one_eq_integral_annihilatingOp_of_rh
           ∫ x in Ioi (0 : ℝ), annihilatingOp k centeredLogXi x / x ^ (2 * k + 2) := by
         rw [neg_one_pow_mul_self k, mul_one]
 
-/-- Odd-value differential-operator integral (`\label{eq:mainoperatorintegral}`, Theorem 5.2):
+/-- Odd-value differential-operator integral (Eq. (5.4), Theorem 5.2):
 $Z(2k + 1) = \frac{(-1)^k}{\pi (2k - 1)!!}
 \int_0^\infty \frac{\mathscr{D}_k L(x)}{x^{2k+2}} \, \mathrm{d}x$
 for every integer $k \ge 1$ (discharging `RiemannHypothesis` via
@@ -967,7 +967,7 @@ theorem tendsto_annihilatingOp_integral_ratio_of_rh (hRH : RiemannHypothesis) :
   ring
 
 /-- Direct integral-ratio limit recovering the first positive zero ordinate $\gamma_1$
-(`\label{eq:gamma1integralratio}`, Section 7, discharging `RiemannHypothesis` via
+(Eq. (7.6), Section 7, discharging `RiemannHypothesis` via
 `PaperLib.RiemannZeta.re_eq_half_of_eq_zero`):
 $$\lim_{k \to \infty} \sqrt{\pi} \, \frac{\Gamma(k + \tfrac{1}{2})}{\Gamma(k)}
 \frac{\int_0^\infty \mathscr{D}_k L(x) / x^{2k+1} \, \mathrm{d}x}

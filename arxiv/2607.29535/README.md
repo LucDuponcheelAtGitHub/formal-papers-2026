@@ -1,10 +1,12 @@
 # On the Size of $h$-Fold Sumsets (`arXiv:2607.29535`)
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of:
 
 - **Authors**: Shi-Qiang Chen and Quan-Hui Yang
 - **Title**: *On the size of $h$-fold sumsets*
-- **Source**: `arXiv:2607.29535` (dated `2026-07-31`; compiled TeX source `chenyang20260731.tex`)
+- **Source**: `arXiv:2607.29535v1` (dated `2026-07-31`; compiled TeX source `chenyang20260731.tex`)
 
 ## Formalization Notes
 

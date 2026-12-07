@@ -1,18 +1,20 @@
 # The Erdős–Faudree Problems and the Isolate-Free Core
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of Yaping Mao, *The Erdős–Faudree Problems and the Isolate-Free Core*
-(`arXiv:2604.16012v2`, dated `2026-04-20`; submitted `2026-04-17`).
+(`arXiv:2604.16012v1`, dated `2026-04-20`; submitted `2026-04-17`).
 
 ## Formalization Notes
 
 Notes recorded while formalizing Yaping Mao, *The Erdős–Faudree Problems and the Isolate-Free Core*
-(`Erdos_faudree_minimal_problem.tex`, `arXiv:2604.16012v2`, dated `2026-04-20`; submitted
+(`Erdos_faudree_minimal_problem.tex`, `arXiv:2604.16012v1`, dated `2026-04-20`; submitted
 `2026-04-17`).
 
 ### 1. Isolate-Free Hypothesis in Lemma 3.1 (Vertex Deletion)
 
 - **Source location**: Section 3, Lemma 3.1 (`Erdos_faudree_minimal_problem.tex`,
-  lines 386–399, `arXiv:2604.16012v2`, 2026-04-20).
+  lines 386–399, `arXiv:2604.16012v1`, 2026-04-20).
 - **Note**: The lemma states that for every nonempty graph $G$, integer $s \ge 1$,
   host $F \to (s K_2, G)$, and vertex $v \in V(F)$, one has $F - v \to ((s - 1) K_2, G)$. The proof
   extends a red–blue coloring of $F - v$ avoiding a blue $G$ to $F$ by coloring all edges incident
@@ -36,7 +38,7 @@ Notes recorded while formalizing Yaping Mao, *The Erdős–Faudree Problems and 
 
 - **Source location**: Introduction, Theorem 1.3(c) (line 194), and Section 4,
   Theorem 4.3 (lines 708–712) of `Erdos_faudree_minimal_problem.tex`
-  (`arXiv:2604.16012v2`, 2026-04-20).
+  (`arXiv:2604.16012v1`, 2026-04-20).
 - **Note**:
   1. In Theorem 4.3 (line 710), the displayed exponent `^{1/c-1}` omits grouping
      braces around `c - 1` (intended `1/(c - 1)` as written in Theorem 1.3(c), line 747
@@ -80,7 +82,7 @@ Notes recorded while formalizing Yaping Mao, *The Erdős–Faudree Problems and 
 - **Title**: The Erdős–Faudree Problems and the Isolate-Free Core
 - **Author**: Yaping Mao
 - **Copyright**: Copyright © 2026 Yaping Mao (retained by the author under CC BY 4.0)
-- **Source**: https://arxiv.org/abs/2604.16012 (`arXiv:2604.16012v2`, `math.CO`, 2026-04-20; submitted 2026-04-17)
+- **Source**: https://arxiv.org/abs/2604.16012 (`arXiv:2604.16012v1`, `math.CO`, 2026-04-20; submitted 2026-04-17)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0),
   https://creativecommons.org/licenses/by/4.0/
   (legal code: https://creativecommons.org/licenses/by/4.0/legalcode)

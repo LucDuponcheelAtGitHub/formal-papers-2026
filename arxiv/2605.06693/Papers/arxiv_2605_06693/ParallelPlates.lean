@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Irshadullah Khan, Bilal Khan, "A
    Quadratic-Form Representation of the Scalar Casimir Trace from Codimension-Three Riesz
-   Reduction", arXiv:2605.06693 (v1), https://arxiv.org/abs/2605.06693. Original paper copyright
+   Reduction", arXiv:2605.06693 (v2), https://arxiv.org/abs/2605.06693. Original paper copyright
    (c) 2026 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -29,7 +29,7 @@ import Papers.arxiv_2605_06693.ParallelPlatesHeat
 # Scalar Parallel-Plate Casimir Benchmark and Zeta Continuation
 
 Formalization of Section 7 (`sec:parallel-plates`) and Appendix A (`app:parallel-zeta`) of
-`arXiv:2605.06693v1` (*A Quadratic-Form Representation of the Scalar Casimir Trace from
+`arXiv:2605.06693v2` (*A Quadratic-Form Representation of the Scalar Casimir Trace from
 Codimension-Three Riesz Reduction*):
 - Finite lateral box $B_{L,a} = \mathbb{T}_L^2 \times [0, a]$ with Dirichlet eigenvalues
   `plateEigenvalue` ($\lambda_{\mathbf{m},n}$) and heat-regularized stochastic Casimir trace
@@ -64,7 +64,7 @@ Codimension-Three Riesz Reduction*):
 
 ## Source correspondence
 
-Corresponds to `brane_reisz_v18__1_.tex` (`arXiv:2605.06693v1`):
+Corresponds to `brane_reisz_v18__1_.tex` (`arXiv:2605.06693v2`):
 - Section 7.1 (`Finite lateral box`): `plateEigenvalue` (`eq:plate-eigenvalues`),
   `finiteBoxCasimirTrace` (`eq:finite-box-trace`), `plate_stochastic_trace_identity`.
 - Section 7.2 (`Large-area scalar result`): `scalarCasimirPerArea`

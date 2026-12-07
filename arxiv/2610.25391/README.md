@@ -1,15 +1,17 @@
-# Rapid Mixing for Sampling Colorings of Random Graphs up to Tree Uniqueness Threshold (`arXiv:2610.25391v1`)
+# Rapid Mixing for Sampling Colorings of Random Graphs up to Tree Uniqueness Threshold (`arXiv:2610.25391v2`)
 
-Lean 4 formalization of Zhidan Li and Kuan Yang, *"Rapid Mixing for Sampling Colorings of Random Graphs up to Tree Uniqueness Threshold"* (`arXiv:2610.25391v1`, 2026).
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
 
-All formalizable compiled definitions, lemmas, propositions, theorems, corollaries, and proofs in `arXiv:2610.25391v1` are proved unconditionally under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`), with zero `sorry`, zero external megatheorems, and zero edits to `PaperLib/`. All declarations reside strictly in `namespace Papers.arxiv_2610_25391`.
+Lean 4 formalization of Zhidan Li and Kuan Yang, *"Rapid Mixing for Sampling Colorings of Random Graphs up to Tree Uniqueness Threshold"* (`arXiv:2610.25391v2`, 2026).
+
+All formalizable compiled definitions, lemmas, propositions, theorems, corollaries, and proofs in `arXiv:2610.25391v2` are proved unconditionally under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`), with zero `sorry`, zero external megatheorems, and zero edits to `PaperLib/`. All declarations reside strictly in `namespace Papers.arxiv_2610_25391`.
 
 ## Source & Attribution
 
 - **Title**: *Rapid Mixing for Sampling Colorings of Random Graphs up to Tree Uniqueness Threshold*
 - **Author(s)**: Zhidan Li, Kuan Yang
 - **Copyright**: Copyright © 2026 Zhidan Li, Kuan Yang (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2610.25391 (`arXiv:2610.25391v1`); arXiv math.PR (2026)
+- **Source**: https://arxiv.org/abs/2610.25391 (`arXiv:2610.25391v2`); arXiv math.PR (2026)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` (`## Formalization Notes`) are an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
@@ -25,7 +27,7 @@ None.
 
 ## Key Results
 
-| Source label (`arXiv:2610.25391v1`) | Main Lean declaration(s) in `Papers.arxiv_2610_25391` | Module |
+| Source label (`arXiv:2610.25391v2`) | Main Lean declaration(s) in `Papers.arxiv_2610_25391` | Module |
 | :--- | :--- | :--- |
 | `thm:rapid-mixing` (`section/introduction.tex:40`, `section/rapid-mixing.tex:815`) | `rapid_mixing`, `rapid_mixing_deterministic`, `uniformListColoringDist_hasSingleSiteConnectedSupport` | `RapidMixing` |
 | `def:coupling-independence` (`section/introduction.tex:75`), `IsSpectrallyIndependent` (`section/introduction.tex:59`) | `IsCouplingIndependent`, `couplingIndep`, `IsSpectrallyIndependent`, `isSpectrallyIndependent_of_isCouplingIndependent` | `CouplingSpectral` |

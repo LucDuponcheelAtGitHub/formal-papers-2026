@@ -1,17 +1,19 @@
-# A Hardy-Space Proof of the Filter-Only Gaussian Feedback-Capacity Formula (`arXiv:2609.15977v1`)
+# A Hardy-Space Proof of the Filter-Only Gaussian Feedback-Capacity Formula (`arXiv:2609.15977v2`)
+
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
 
 ## Source & Attribution
 
 - **Title**: *A Hardy-Space Proof of the Filter-Only Gaussian Feedback-Capacity Formula*
 - **Authors**: Jun Su, Yang Xu, Guangyue Han
-- **arXiv Identifier**: `arXiv:2609.15977v1` (https://arxiv.org/abs/2609.15977)
+- **arXiv Identifier**: `arXiv:2609.15977v2` (https://arxiv.org/abs/2609.15977)
 - **Source TeX**: `Kim_gap_arxiv_v2.tex`
 - **Copyright & License**: Original paper copyright (c) 2026 Jun Su, Yang Xu, Guangyue Han, licensed under the Creative Commons Attribution 4.0 International License ([CC BY 4.0](https://creativecommons.org/licenses/by/4.0/); full legal code at https://creativecommons.org/licenses/by/4.0/legalcode), provided without warranties.
-- **Adaptation Notice**: This directory (`Papers/arxiv-2609.15977/`) and root export module (`Papers/arxiv-2609.15977.lean`) constitute an adapted work (an AI-generated Lean 4 formalization translating and formalizing the mathematical definitions, lemmas, propositions, theorems, corollaries, and proofs of `arXiv:2609.15977v1`). No endorsement by the original authors is implied.
+- **Adaptation Notice**: This directory (`Papers/arxiv-2609.15977/`) and root export module (`Papers/arxiv-2609.15977.lean`) constitute an adapted work (an AI-generated Lean 4 formalization translating and formalizing the mathematical definitions, lemmas, propositions, theorems, corollaries, and proofs of `arXiv:2609.15977v2`). No endorsement by the original authors is implied.
 
 ## Mathematical Scope
 
-This formalization verifies the results of `arXiv:2609.15977v1` under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`) inside `namespace Papers.arxiv_2609_15977`, stated on canonical shared Hardy-space and complex-analysis carriers (`UnitAddCircle`, `AddCircle.haarAddCircle`, `TauCeti.HardySpace`, `TauCeti.hardyMultiplierAlgebra`, `TauCeti.toeplitz`, `TauCeti.IsInnerMultiplier`, `TauCeti.IsOuterHardy`, `Complex.blaschkeProduct`):
+This formalization verifies the results of `arXiv:2609.15977v2` under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`) inside `namespace Papers.arxiv_2609_15977`, stated on canonical shared Hardy-space and complex-analysis carriers (`UnitAddCircle`, `AddCircle.haarAddCircle`, `TauCeti.HardySpace`, `TauCeti.hardyMultiplierAlgebra`, `TauCeti.toeplitz`, `TauCeti.IsInnerMultiplier`, `TauCeti.IsOuterHardy`, `Complex.blaschkeProduct`):
 
 1. **Section 1 (*Introduction & Preliminaries*)**:
    - Stationary Gaussian feedback-channel spectral density functions (`IsNoiseSDF`), the Paley–Wiener condition $S_Z \in L^1(\mathbb{T})$, $S_Z > 0$ a.e., $\log S_Z \in L^1(\mathbb{T})$ (`SatisfiesPaleyWiener`, Eq. (2)), the positive essential infimum condition $\operatorname{ess\,inf}_{\mathbb{T}} S_Z > 0$ (`HasPositiveEssInf`, Eq. (3)), the implication Eq. (3) $\implies$ Eq. (2) (`satisfiesPaleyWiener_of_hasPositiveEssInf`), and the strictness witness $S_Z(e^{i\theta}) = \lvert 1 - e^{i\theta}\rvert^2$ (`unitRootNoiseSDF`, `satisfiesPaleyWiener_unitRootNoiseSDF`, `not_hasPositiveEssInf_unitRootNoiseSDF`).

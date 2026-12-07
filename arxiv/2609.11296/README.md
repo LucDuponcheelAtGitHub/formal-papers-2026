@@ -1,5 +1,7 @@
 # Geometric Analysis of Doppler-Based Navigation with Low Earth Orbit Satellites
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 `sorry`-free Lean 4 formalization (under standard Lean axioms: `propext`, `Classical.choice`,
 `Quot.sound`) of Carlos Caravaca Gallego, Pini Gurfil, and Hector Rotstein, *Geometric Analysis of
 Doppler-Based Navigation with Low Earth Orbit Satellites* (`arXiv:2609.11296v1`,

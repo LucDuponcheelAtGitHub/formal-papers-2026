@@ -1,5 +1,7 @@
 # The *4DLO* and other tubing models of $S^3$ symmetry (`arXiv:2602.06095v2`)
 
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 ## Formalization Notes
 
 The notes below record minor mathematical statement discrepancies and geometric clarifications observed in the compiled source `4DLO_bridges.tex` (`arXiv:2602.06095v2`) during formalization, together with their compiling Lean theorems and sharp amended formulations.

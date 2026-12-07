@@ -2,7 +2,7 @@ module
 /- Source paper attribution (adapted work):
 Adapted (AI-generated Lean 4 formalization) from: Peter Harremoës,
 "An Information Theoretic Proof of the Radon-Nikodym Theorem",
-arXiv:2601.09308 (v1), https://arxiv.org/abs/2601.09308.
+arXiv:2601.09308 (v2), https://arxiv.org/abs/2601.09308.
 Original paper copyright (c) 2026 the author(s), licensed under CC BY 4.0
 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
 (see https://creativecommons.org/licenses/by/4.0/legalcode).
@@ -24,7 +24,7 @@ import TauCeti.InformationTheory.KullbackLeibler.Variational
 
 This module completes the formalization of Section IV-A ("Almost sure pointwise convergence") of
 Peter Harremoës, *An Information Theoretic Proof of the Radon-Nikodym Theorem*
-(`arXiv:2601.09308v1`, `RadonArXiv.tex` lines 659–761) inside `Papers.arxiv_2601_09308`,
+(`arXiv:2601.09308v2`, `RadonArXiv.tex` lines 659–761) inside `Papers.arxiv_2601_09308`,
 building on `Papers.arxiv_2601_09308.PointwiseConvergence` and
 `Papers.arxiv_2601_09308.InformationProjection`:
 
@@ -61,7 +61,7 @@ building on `Papers.arxiv_2601_09308.PointwiseConvergence` and
 
 ## Source correspondence
 
-* `RadonArXiv.tex` (`arXiv:2601.09308v1`):
+* `RadonArXiv.tex` (`arXiv:2601.09308v2`):
   - Section IV-A, Definition 18 (lines 659–673) and Theorem 19 (lines 674–699): finite-horizon
     lattice join and meet of measure sequences and their sub-$\sigma$-algebra divergence bounds.
   - Section IV-A, lines 700–708: mixture inequality and $\gamma$-barycenter metric bound.

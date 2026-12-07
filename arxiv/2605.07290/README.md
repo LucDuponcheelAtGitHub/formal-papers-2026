@@ -1,12 +1,14 @@
 # A Revisit via Slicing Method on a Quadratic Semilinear Wave Equation in Two Space Dimensions
 
-Lean 4 formalization of `arXiv:2605.07290v1` under standard Lean axioms (`propext`,
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
+Lean 4 formalization of `arXiv:2605.07290v2` under standard Lean axioms (`propext`,
 `Classical.choice`, `Quot.sound`), with no external megatheorem axioms or unproved conjecture
 hypotheses.
 
 ## Formalization Notes
 
-1. **Section 1 heat-like vs. wave-like exponent comparison (`Japan-Spain_KTW_arxiv_revised.tex`, lines 142 and 162–165, `arXiv:2605.07290v1`)**
+1. **Section 1 heat-like vs. wave-like exponent comparison (`Japan-Spain_KTW_arxiv_revised.tex`, lines 142 and 162–165, `arXiv:2605.07290v2`)**
    - **Source text**: Under the standing range $1 < p < p_S(2) = \frac{3 + \sqrt{17}}{2} \approx 3.56155$, Section 1 notes after Eq. (1.3) and Eq. (1.4) that
      $$\frac{p - 1}{3 - p} < \frac{p(p - 1)}{\gamma(2, p)} \Longleftrightarrow 1 < p < 2.$$
    - **Note**: In Eq. (1.3), the heat-like lifespan exponent $(p - 1) / (3 - p)$ is considered in the regime $1 < p < 2$ (where $3 - p > 0$), whereas $p_S(2) > 3$. Within the broader ambient interval $(1, p_S(2))$, the denominator $3 - p$ vanishes at $p = 3$ and becomes negative on $(3, p_S(2))$, while $\gamma(2, p) > 0$ throughout $(1, p_S(2))$. Consequently, for $3 < p < p_S(2)$ one has $(p - 1) / (3 - p) < 0 < p(p - 1) / \gamma(2, p)$, so the left-hand inequality also holds on $(3, p_S(2))$ rather than exclusively on $(1, 2)$.
@@ -17,14 +19,14 @@ hypotheses.
 - **Title**: *A revisit via slicing method on a quadratic semilinear wave equation in two space dimensions*
 - **Author(s)**: Masakazu Kato, Hiroyuki Takamura, Kyouhei Wakasa
 - **Copyright**: Copyright © 2026 Masakazu Kato, Hiroyuki Takamura, Kyouhei Wakasa (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2605.07290 (`arXiv:2605.07290v1`); arXiv math.AP (2026)
+- **Source**: https://arxiv.org/abs/2605.07290 (`arXiv:2605.07290v2`); arXiv math.AP (2026)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` are an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
 
 ## Mathematical Scope
 
-This formalization covers all definitions, lemmas, remarks, and theorems of `arXiv:2605.07290v1`
+This formalization covers all definitions, lemmas, remarks, and theorems of `arXiv:2605.07290v2`
 for the two-dimensional quadratic semilinear wave initial value problem
 
 $$\partial_t^2 u - \Delta_x u = u^2 \quad \text{in } \mathbb{R}^2 \times (0, T), \qquad u(x, 0) = \varepsilon f(x), \quad \partial_t u(x, 0) = \varepsilon g(x),$$

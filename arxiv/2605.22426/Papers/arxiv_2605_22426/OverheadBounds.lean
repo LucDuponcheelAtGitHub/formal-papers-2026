@@ -53,7 +53,7 @@ standard Lean axioms.
 
 ## Formalization Notes
 
-* **Section 6.2, Corollary 8 (`\label{Corollary: Upper bound on overhead}`, `arXiv:2605.22426v1`,
+* **Section 6.2, Corollary 8 (`arXiv:2605.22426v1`,
   lines 1128–1135)**: Corollary 8 writes that for large `k ∈ ℕ` the overhead `β` of an
   `[m, k]`-linear monotone erasure code for `𝒜` satisfies `β ≤ (n - τ) / τ`, derived from
   `β < (n - τ) / τ + n / k` as `k → ∞`. While the global `(LPP)`-optimal overhead across variable

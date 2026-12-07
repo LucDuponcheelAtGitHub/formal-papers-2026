@@ -39,14 +39,14 @@ axioms.
   `bilinearPairing_smul_volumePotential1D_left`, `bilinearPairing_smul_volumePotential2D_left`,
   `bilinearPairing_smul_volumePotential3D_left`, `transposePotential1D_mulBoundedCLM_eigen`,
   `transposePotential2D_mulBoundedCLM_eigen`, `transposePotential3D_mulBoundedCLM_eigen`.
-- **Exact spectral evolution ODE (`\eqref{eqn:ode}`)**: `homotopyProfile1D`,
+- **Exact spectral evolution ODE (Eq. (7))**: `homotopyProfile1D`,
   `homotopyProfileRadial`, `volumePotential1D_homotopy_affine`, `volumePotential2D_homotopy_affine`,
   `volumePotential3D_homotopy_affine`, `spectral_evolution_pairing_1D`,
   `spectral_evolution_pairing_2D`, `spectral_evolution_pairing_3D`, `spectral_evolution_ode_1D`,
   `spectral_evolution_ode_2D`, `spectral_evolution_ode_3D`,
   `complexLog_spectral_evolution_ode_1D`, `complexLog_spectral_evolution_ode_2D`,
   `complexLog_spectral_evolution_ode_3D`.
-- **Non-radial perturbation (`\eqref{eqn:abc}`) and spectral correction (`\eqref{eqn:mu}`)**:
+- **Non-radial perturbation (Eq. (14)) and spectral correction (Eq. (15))**:
   `volumePotential2D_weaklyNonRadial_decomp`, `volumePotential3D_weaklyNonRadial_decomp`,
   `SatisfiesFirstOrderPerturbation2D`, `SatisfiesFirstOrderPerturbation3D`,
   `firstOrder_correction_pairing_2D`, `firstOrder_correction_pairing_3D`,
@@ -56,8 +56,8 @@ axioms.
 
 ## Source correspondence
 
-- `main.tex` (, lines 160–190, and
-  `\subsection{Spectral correction}`, lines 354–375):
+- `main.tex` (Section 2.1, lines 160–190, and
+  Section 2.2 ("Spectral correction"), lines 354–375):
   - Complex-bilinear pairing $\langle u, v \rangle = \int_D u(x) v(x)\,dx$, multiplication
     operator $Q_a$, kernel symmetry $K(k)^T = K(k)$, and transpose eigenpairs
     $(k^2 V_a(k))^T (a \varphi) = \lambda (a \varphi)$ (lines 175–178, 365):
@@ -66,15 +66,15 @@ axioms.
     `transposePotential1D_mulBoundedCLM_eigen`, `transposePotential2D_mulBoundedCLM_eigen`,
     `transposePotential3D_mulBoundedCLM_eigen`.
   - Affine operator homotopy $V_{q_t}(k) = V_{q_0}(k) + t V_{q_{\mathrm{rad}} - q_0}(k)$ and exact
-    spectral evolution ODE `\eqref{eqn:ode}` (lines 161, 179–190): `homotopyProfile1D`,
+    spectral evolution ODE Eq. (7) (lines 161, 179–190): `homotopyProfile1D`,
     `homotopyProfileRadial`, `volumePotential1D_homotopy_affine`,
     `volumePotential2D_homotopy_affine`, `volumePotential3D_homotopy_affine`,
     `spectral_evolution_pairing_1D`, `spectral_evolution_pairing_2D`,
     `spectral_evolution_pairing_3D`, `spectral_evolution_ode_1D`, `spectral_evolution_ode_2D`,
     `spectral_evolution_ode_3D`, `complexLog_spectral_evolution_ode_1D`,
     `complexLog_spectral_evolution_ode_2D`, `complexLog_spectral_evolution_ode_3D`.
-  - Non-radial perturbation equation `\eqref{eqn:abc}` and first-order spectral correction
-    `\eqref{eqn:mu}` (lines 354–375): `SatisfiesFirstOrderPerturbation2D`,
+  - Non-radial perturbation equation Eq. (14) and first-order spectral correction
+    Eq. (15) (lines 354–375): `SatisfiesFirstOrderPerturbation2D`,
     `SatisfiesFirstOrderPerturbation3D`, `firstOrder_correction_pairing_2D`,
     `firstOrder_correction_pairing_3D`, `firstOrder_spectral_correction_2D`,
     `firstOrder_spectral_correction_3D`, `hasDerivAt_eigen_satisfiesFirstOrderPerturbation_2D`,
@@ -626,7 +626,7 @@ theorem transposePotential3D_mulBoundedCLM_eigen {k R : ℝ} (hk : 0 < k) (hR : 
   exact comp_mulBoundedCLM_transpose_eigen (measureBall 3 R) ((k : ℂ) ^ 2)
     (unweightedPotential3D k R hk hR) ha hφ
 
-/-! ### Section 3: Affine Homotopy and Exact Spectral Evolution ODE (`\eqref{eqn:ode}`) -/
+/-! ### Section 3: Affine Homotopy and Exact Spectral Evolution ODE (Eq. (7)) -/
 
 /-- One-dimensional affine contrast homotopy $q_t(x) = (1 - t) q_0 + t q_{\mathrm{rad}}(x)$. -/
 def homotopyProfile1D (q₀ : ℝ) (qRad : ℝ → ℝ) (t x : ℝ) : ℝ :=
@@ -939,7 +939,7 @@ theorem spectral_evolution_pairing_3D {k R q₀ t : ℝ} (hk : 0 < k) (hR : 0 < 
   rw [← homotopyProfileRadial_complex_eq] at hres
   exact hres
 
-/-- Exact logarithmic spectral evolution ODE `\eqref{eqn:ode}` in $d = 1$ (line 189 of
+/-- Exact logarithmic spectral evolution ODE Eq. (7) in $d = 1$ (line 189 of
 `main.tex`):
 $\lambda'(t) / \lambda(t) =
 (\int_0^L (q_{\mathrm{rad}}(x) - q_0) \varphi_t(x)^2\,dx) /
@@ -960,7 +960,7 @@ theorem spectral_evolution_ode_1D {k L q₀ t : ℝ} (hk : 0 < k) (hL : 0 < L)
   have hp := spectral_evolution_pairing_1D hk hL hqRad hlam hφ heig
   rw [div_eq_div_iff hlam_ne hden_ne]; linear_combination hp
 
-/-- Exact logarithmic spectral evolution ODE `\eqref{eqn:ode}` in $d = 2$ (line 189 of
+/-- Exact logarithmic spectral evolution ODE Eq. (7) in $d = 2$ (line 189 of
 `main.tex`). -/
 theorem spectral_evolution_ode_2D {k R q₀ t : ℝ} (hk : 0 < k) (hR : 0 < R)
     {qRad : ℝ → ℝ} (hqRad : MemLp (fun x : EuclideanSpace ℝ (Fin 2) ↦ qRad ‖x‖) ⊤ (measureBall 2 R))
@@ -978,7 +978,7 @@ theorem spectral_evolution_ode_2D {k R q₀ t : ℝ} (hk : 0 < k) (hR : 0 < R)
   have hp := spectral_evolution_pairing_2D hk hR hqRad hlam hφ heig
   rw [div_eq_div_iff hlam_ne hden_ne]; linear_combination hp
 
-/-- Exact logarithmic spectral evolution ODE `\eqref{eqn:ode}` in $d = 3$ (line 189 of
+/-- Exact logarithmic spectral evolution ODE Eq. (7) in $d = 3$ (line 189 of
 `main.tex`). -/
 theorem spectral_evolution_ode_3D {k R q₀ t : ℝ} (hk : 0 < k) (hR : 0 < R)
     {qRad : ℝ → ℝ} (hqRad : MemLp (fun x : EuclideanSpace ℝ (Fin 3) ↦ qRad ‖x‖) ⊤ (measureBall 3 R))
@@ -996,7 +996,7 @@ theorem spectral_evolution_ode_3D {k R q₀ t : ℝ} (hk : 0 < k) (hR : 0 < R)
   have hp := spectral_evolution_pairing_3D hk hR hqRad hlam hφ heig
   rw [div_eq_div_iff hlam_ne hden_ne]; linear_combination hp
 
-/-- Exact logarithmic derivative form `\eqref{eqn:ode}` in $d = 1$ (line 189 of `main.tex`):
+/-- Exact logarithmic derivative form Eq. (7) in $d = 1$ (line 189 of `main.tex`):
 $\frac{d}{dt} \log \lambda(t) =
 (\int_0^L (q_{\mathrm{rad}}(x) - q_0) \varphi_t(x)^2\,dx) /
 (\int_0^L q_t(x) \varphi_t(x)^2\,dx)$ whenever $\lambda(t) \in \mathbb{C} \setminus (-\infty, 0]$
@@ -1019,7 +1019,7 @@ theorem complexLog_spectral_evolution_ode_1D {k L q₀ t : ℝ} (hk : 0 < k) (hL
   have hclog := (hlam.hasDerivAt).clog_real hlam_slit
   rwa [hode] at hclog
 
-/-- Exact logarithmic derivative form `\eqref{eqn:ode}` in $d = 2$ (line 189 of `main.tex`). -/
+/-- Exact logarithmic derivative form Eq. (7) in $d = 2$ (line 189 of `main.tex`). -/
 theorem complexLog_spectral_evolution_ode_2D {k R q₀ t : ℝ} (hk : 0 < k) (hR : 0 < R)
     {qRad : ℝ → ℝ} (hqRad : MemLp (fun x : EuclideanSpace ℝ (Fin 2) ↦ qRad ‖x‖) ⊤ (measureBall 2 R))
     {lam : ℝ → ℂ} {φ : ℝ → Lp ℂ 2 (measureBall 2 R)}
@@ -1038,7 +1038,7 @@ theorem complexLog_spectral_evolution_ode_2D {k R q₀ t : ℝ} (hk : 0 < k) (hR
   have hclog := (hlam.hasDerivAt).clog_real hlam_slit
   rwa [hode] at hclog
 
-/-- Exact logarithmic derivative form `\eqref{eqn:ode}` in $d = 3$ (line 189 of `main.tex`). -/
+/-- Exact logarithmic derivative form Eq. (7) in $d = 3$ (line 189 of `main.tex`). -/
 theorem complexLog_spectral_evolution_ode_3D {k R q₀ t : ℝ} (hk : 0 < k) (hR : 0 < R)
     {qRad : ℝ → ℝ} (hqRad : MemLp (fun x : EuclideanSpace ℝ (Fin 3) ↦ qRad ‖x‖) ⊤ (measureBall 3 R))
     {lam : ℝ → ℂ} {φ : ℝ → Lp ℂ 2 (measureBall 3 R)}
@@ -1057,8 +1057,8 @@ theorem complexLog_spectral_evolution_ode_3D {k R q₀ t : ℝ} (hk : 0 < k) (hR
   have hclog := (hlam.hasDerivAt).clog_real hlam_slit
   rwa [hode] at hclog
 
-/-! ### Section 4: Non-Radial Perturbation (`\eqref{eqn:abc}`) and Spectral Correction
-(`\eqref{eqn:mu}`) -/
+/-! ### Section 4: Non-Radial Perturbation (Eq. (14)) and Spectral Correction
+(Eq. (15)) -/
 
 private theorem volumePotential2D_congr_ae {k R : ℝ} (hk : 0 < k) (hR : 0 < R)
     {a b : EuclideanSpace ℝ (Fin 2) → ℂ}
@@ -1122,7 +1122,7 @@ theorem volumePotential3D_weaklyNonRadial_decomp {k R η : ℝ} (hk : 0 < k) (hR
     volumePotential3D_add hk hR hqRad (hQ.const_smul (η : ℂ)),
     volumePotential3D_smul hk hR (η : ℂ) hQ]
 
-/-- First-order non-radial perturbation equation `\eqref{eqn:abc}` in $d = 2$ (line 363 of
+/-- First-order non-radial perturbation equation Eq. (14) in $d = 2$ (line 363 of
 `main.tex`): $(k^2 V_{q_{\mathrm{rad}}}(k) - \lambda I)\psi = (\mu I - k^2 V_Q(k))\varphi$. -/
 def SatisfiesFirstOrderPerturbation2D (k R : ℝ) (hk : 0 < k) (hR : 0 < R)
     (qRad : ℝ → ℝ)
@@ -1149,7 +1149,7 @@ theorem satisfiesFirstOrderPerturbation2D_def (k R : ℝ) (hk : 0 < k) (hR : 0 <
           (k : ℂ) ^ 2 • volumePotential2D k R hk hR (fun x ↦ (Q x : ℂ)) hQ) φ := by
   rw [SatisfiesFirstOrderPerturbation2D]
 
-/-- First-order non-radial perturbation equation `\eqref{eqn:abc}` in $d = 3$ (line 363 of
+/-- First-order non-radial perturbation equation Eq. (14) in $d = 3$ (line 363 of
 `main.tex`): $(k^2 V_{q_{\mathrm{rad}}}(k) - \lambda I)\psi = (\mu I - k^2 V_Q(k))\varphi$. -/
 def SatisfiesFirstOrderPerturbation3D (k R : ℝ) (hk : 0 < k) (hR : 0 < R)
     (qRad : ℝ → ℝ)
@@ -1238,7 +1238,7 @@ theorem firstOrder_correction_pairing_2D {k R : ℝ} (hk : 0 < k) (hR : 0 < R)
     (unweightedPotential2D k R hk hR) (bilinearPairing_unweightedPotential2D_symm hk hR)
     hqRad hQ hφ habc
 
-/-- First-order spectral correction formula `\eqref{eqn:mu}` in $d = 2$ (line 371 of
+/-- First-order spectral correction formula Eq. (15) in $d = 2$ (line 371 of
 `main.tex`):
 $\mu = \lambda \frac{\int_{B_R} Q(x) \varphi(x)^2\,dx}{\int_{B_R} q_{\mathrm{rad}}(\|x\|)
 \varphi(x)^2\,dx}$. -/
@@ -1277,7 +1277,7 @@ theorem firstOrder_correction_pairing_3D {k R : ℝ} (hk : 0 < k) (hR : 0 < R)
     (unweightedPotential3D k R hk hR) (bilinearPairing_unweightedPotential3D_symm hk hR)
     hqRad hQ hφ habc
 
-/-- First-order spectral correction formula `\eqref{eqn:mu}` in $d = 3$ (line 371 of
+/-- First-order spectral correction formula Eq. (15) in $d = 3$ (line 371 of
 `main.tex`). -/
 theorem firstOrder_spectral_correction_3D {k R : ℝ} (hk : 0 < k) (hR : 0 < R)
     {qRad : ℝ → ℝ}
@@ -1324,7 +1324,7 @@ private theorem hasDerivAt_eigen_perturbation_general {α : Type*} [MeasurableSp
 
 /-- Differentiating an eigenpair branch $(\lambda_\eta, \varphi_\eta)$ of
 $k^2 V_{q_{\mathrm{rad}} + \eta Q}(k)$ at $\eta = 0$ yields the first-order non-radial
-perturbation equation `\eqref{eqn:abc}` in $d = 2$ with $\mu = \lambda'(0)$ and
+perturbation equation Eq. (14) in $d = 2$ with $\mu = \lambda'(0)$ and
 $\psi = \varphi'(0)$ (lines 354–363 of `main.tex`). -/
 theorem hasDerivAt_eigen_satisfiesFirstOrderPerturbation_2D {k R : ℝ} (hk : 0 < k) (hR : 0 < R)
     {qRad : ℝ → ℝ}
@@ -1360,7 +1360,7 @@ theorem hasDerivAt_eigen_satisfiesFirstOrderPerturbation_2D {k R : ℝ} (hk : 0 
 
 /-- Differentiating an eigenpair branch $(\lambda_\eta, \varphi_\eta)$ of
 $k^2 V_{q_{\mathrm{rad}} + \eta Q}(k)$ at $\eta = 0$ yields the first-order non-radial
-perturbation equation `\eqref{eqn:abc}` in $d = 3$ with $\mu = \lambda'(0)$ and
+perturbation equation Eq. (14) in $d = 3$ with $\mu = \lambda'(0)$ and
 $\psi = \varphi'(0)$ (lines 354–363 of `main.tex`). -/
 theorem hasDerivAt_eigen_satisfiesFirstOrderPerturbation_3D {k R : ℝ} (hk : 0 < k) (hR : 0 < R)
     {qRad : ℝ → ℝ}

@@ -3,8 +3,8 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Caleb A. Shaw, Dmitriy Y. Anistratov,
    "Hybrid Two-Level Transport Method with Solution Decomposition in Macro and Micro
-   Components", arXiv:2607.01346, https://arxiv.org/abs/2607.01346. Original paper copyright (c)
-   2026 the author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/),
+   Components", arXiv:2607.01346v2, https://arxiv.org/abs/2607.01346. Original paper copyright
+   (c) 2026 the author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/),
    provided without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
    Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
    endorsement by the original authors is implied. See README.md.
@@ -26,7 +26,7 @@ import Mathlib.Tactic.Ring
 # Hybrid Micro-Macro Transport (HMMT) Algorithm
 
 Formalizes Section 4 (Hybrid MMT Algorithm) of Shaw and Anistratov (*Hybrid Two-Level Transport
-Method with Solution Decomposition in Macro and Micro Components*, `arXiv:2607.01346`):
+Method with Solution Decomposition in Macro and Micro Components*, `arXiv:2607.01346v2`):
 
 1. **Micro boundary sources and angular moments** (`microBoundarySourcePos`,
    `microBoundarySourceNeg`, `microCellMoment`, `microEdgeMoment`).
@@ -36,23 +36,25 @@ Method with Solution Decomposition in Macro and Micro Components*, `arXiv:2607.0
    `totalEdgeScalarFlux`, `discreteEdgeEddington_vs_exact_counterexample`).
 3. **HMMT fixed-point iteration and balance consistency** (`initEddington`, `initCL`, `initCR`,
    `hmmtConverged`, `HMMTStepResult`, `hmmtStep`, `IsHMMTFixedPoint`,
-   `IsDiscreteMicroSolution`, `hmmt_fixedPoint_transport_balance`).
+   `IsDiscreteMicroSolution`, `IsDiscreteMicroBalance`, `hmmt_fixedPoint_transport_balance`,
+   `hmmt_fixedPoint_transport_balance_of_balance`). See `Iteration.lean` for the multi-step
+   Algorithm 1 closure iteration and correlated MC particle-history interface.
 
 ## Source correspondence
 
-* `Shaw-Anistratov-HTLT-method-MM-decomposition-2026-arXiv.tex`:
-  Section 4 (`\label{alg:iteration}`, lines 259--318).
+* `Shaw-Anistratov-HTLT-method-MM-decomposition-2026-arXiv-v2.tex`:
+  Section 4 (Algorithm 1, Eqs. (19)--(23), lines 258--321).
 
 ## Formalization Notes
 
-* **Discrete Eddington closure macro coefficients (Section 4, lines 308--309)**: the source
-  writes $\bar E_i = \frac{\frac{2}{3}\bar\Phi_i + \delta\bar\varphi_{2,i}}{2\bar\Phi_i +
+* **Discrete Eddington closure macro coefficients (Section 4, Eq. (22), lines 311--312)**: the
+  source writes $\bar E_i = \frac{\frac{2}{3}\bar\Phi_i + \delta\bar\varphi_{2,i}}{2\bar\Phi_i +
   \delta\bar\varphi_{0,i}}$ and $E_i = \frac{\frac{2}{3}\Phi_i + \delta\varphi_{2,i}}{2\Phi_i +
   \delta\varphi_{0,i}}$, doubling the $P_1$ macro moments without doubling the micro moments
   (`discreteEdgeEddington_eq_exact_iff`, `discreteEdgeEddington_vs_exact_counterexample`).
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2607_01346
 
@@ -64,7 +66,7 @@ open scoped ENNReal Topology
 section MicroMomentsAndBCs
 
 /-- Left-boundary micro source $Q_b^+(\mu) = \psi_{in}^+(\mu) - \Psi_0(\mu)$ ($\mu > 0$). -/
-noncomputable def microBoundarySourcePos (ψInPos : ℝ → ℝ) {I : ℕ} (Φ J : Fin (I + 1) → ℝ)
+@[expose] noncomputable def microBoundarySourcePos (ψInPos : ℝ → ℝ) {I : ℕ} (Φ J : Fin (I + 1) → ℝ)
     (μ : ℝ) : ℝ := ψInPos μ - macroEdgeP1 Φ J 0 μ
 
 /-- Definitional unfolding of `microBoundarySourcePos`. -/
@@ -72,7 +74,8 @@ theorem microBoundarySourcePos_def (ψInPos : ℝ → ℝ) {I : ℕ} (Φ J : Fin
     microBoundarySourcePos ψInPos Φ J μ = ψInPos μ - macroEdgeP1 Φ J 0 μ := rfl
 
 /-- Vacuum-inflow left-boundary micro source $Q_b^+(\mu) = -\Psi_0(\mu)$ ($\mu > 0$). -/
-noncomputable def microBoundarySourcePosPure {I : ℕ} (Φ J : Fin (I + 1) → ℝ) (μ : ℝ) : ℝ :=
+@[expose] noncomputable def microBoundarySourcePosPure {I : ℕ} (Φ J : Fin (I + 1) → ℝ)
+    (μ : ℝ) : ℝ :=
   -macroEdgeP1 Φ J 0 μ
 
 /-- Definitional unfolding of `microBoundarySourcePosPure`. -/
@@ -80,14 +83,15 @@ theorem microBoundarySourcePosPure_def {I : ℕ} (Φ J : Fin (I + 1) → ℝ) (�
     microBoundarySourcePosPure Φ J μ = -macroEdgeP1 Φ J 0 μ := rfl
 
 /-- Right-boundary micro source $Q_b^-(\mu) = \psi_{in}^-(\mu) - \Psi_I(\mu)$ ($\mu < 0$). -/
-noncomputable def microBoundarySourceNeg (ψInNeg : ℝ → ℝ) {I : ℕ} (Φ J : Fin (I + 1) → ℝ)
+@[expose] noncomputable def microBoundarySourceNeg (ψInNeg : ℝ → ℝ) {I : ℕ} (Φ J : Fin (I + 1) → ℝ)
     (μ : ℝ) : ℝ := ψInNeg μ - macroEdgeP1 Φ J (Fin.last I) μ
 /-- Definitional unfolding of `microBoundarySourceNeg`. -/
 theorem microBoundarySourceNeg_def (ψInNeg : ℝ → ℝ) {I : ℕ} (Φ J : Fin (I + 1) → ℝ) (μ : ℝ) :
     microBoundarySourceNeg ψInNeg Φ J μ = ψInNeg μ - macroEdgeP1 Φ J (Fin.last I) μ := rfl
 
 /-- Vacuum-inflow right-boundary micro source $Q_b^-(\mu) = -\Psi_I(\mu)$ ($\mu < 0$). -/
-noncomputable def microBoundarySourceNegPure {I : ℕ} (Φ J : Fin (I + 1) → ℝ) (μ : ℝ) : ℝ :=
+@[expose] noncomputable def microBoundarySourceNegPure {I : ℕ} (Φ J : Fin (I + 1) → ℝ)
+    (μ : ℝ) : ℝ :=
   -macroEdgeP1 Φ J (Fin.last I) μ
 /-- Definitional unfolding of `microBoundarySourceNegPure`. -/
 theorem microBoundarySourceNegPure_def {I : ℕ} (Φ J : Fin (I + 1) → ℝ) (μ : ℝ) :
@@ -190,8 +194,8 @@ theorem integral_microBoundarySourceNeg {ψInNeg : ℝ → ℝ} {I : ℕ} (Φ J 
 
 /-- Cell-average $n$-th angular moment $\delta\bar\varphi_{n,i} = (\Delta x_i)^{-1}
 \int_{x_i}^{x_{i+1}} \int_{-1}^1 \mu^n \delta\psi(t, \mu)\,\mathrm{d}\mu\,\mathrm{d}t$. -/
-noncomputable def microCellMoment {I : ℕ} (x : Fin (I + 1) → ℝ) (δψ : ℝ → ℝ → ℝ) (n : ℕ)
-    (i : Fin I) : ℝ :=
+@[expose] noncomputable def microCellMoment {I : ℕ} (x : Fin (I + 1) → ℝ) (δψ : ℝ → ℝ → ℝ)
+    (n : ℕ) (i : Fin I) : ℝ :=
   (cellWidth x i)⁻¹ * ∫ t in x i.castSucc..x i.succ, ∫ μ in (-1 : ℝ)..1, μ ^ n * δψ t μ
 /-- Definitional unfolding of `microCellMoment`. -/
 theorem microCellMoment_def {I : ℕ} (x : Fin (I + 1) → ℝ) (δψ : ℝ → ℝ → ℝ) (n : ℕ) (i : Fin I) :
@@ -200,8 +204,8 @@ theorem microCellMoment_def {I : ℕ} (x : Fin (I + 1) → ℝ) (δψ : ℝ → 
 
 /-- Cell-edge $n$-th angular moment
 $\delta\varphi_{n,j} = \int_{-1}^1 \mu^n \delta\psi(x_j, \mu)\,\mathrm{d}\mu$. -/
-noncomputable def microEdgeMoment {I : ℕ} (x : Fin (I + 1) → ℝ) (δψ : ℝ → ℝ → ℝ) (n : ℕ)
-    (j : Fin (I + 1)) : ℝ := ∫ μ in (-1 : ℝ)..1, μ ^ n * δψ (x j) μ
+@[expose] noncomputable def microEdgeMoment {I : ℕ} (x : Fin (I + 1) → ℝ) (δψ : ℝ → ℝ → ℝ)
+    (n : ℕ) (j : Fin (I + 1)) : ℝ := ∫ μ in (-1 : ℝ)..1, μ ^ n * δψ (x j) μ
 
 /-- Definitional unfolding of `microEdgeMoment`. -/
 theorem microEdgeMoment_def {I : ℕ} (x : Fin (I + 1) → ℝ) (δψ : ℝ → ℝ → ℝ) (n : ℕ)
@@ -237,28 +241,28 @@ end MicroMomentsAndBCs
 section DiscreteClosuresAndReconstruction
 
 /-- Literal cell-average Eddington factor formula written in the source paper. -/
-noncomputable def discreteCellEddington {I : ℕ} (ΦBar δφ0Bar δφ2Bar : Fin I → ℝ) (i : Fin I) :
-    ℝ := ((2 / 3 : ℝ) * ΦBar i + δφ2Bar i) / (2 * ΦBar i + δφ0Bar i)
+@[expose] noncomputable def discreteCellEddington {I : ℕ} (ΦBar δφ0Bar δφ2Bar : Fin I → ℝ)
+    (i : Fin I) : ℝ := ((2 / 3 : ℝ) * ΦBar i + δφ2Bar i) / (2 * ΦBar i + δφ0Bar i)
 /-- Definitional unfolding of `discreteCellEddington`. -/
 theorem discreteCellEddington_def {I : ℕ} (ΦBar δφ0Bar δφ2Bar : Fin I → ℝ) (i : Fin I) :
     discreteCellEddington ΦBar δφ0Bar δφ2Bar i =
       ((2 / 3 : ℝ) * ΦBar i + δφ2Bar i) / (2 * ΦBar i + δφ0Bar i) := rfl
 /-- Literal cell-edge Eddington factor formula written in the source paper. -/
-noncomputable def discreteEdgeEddington {I : ℕ} (Φ δφ0 δφ2 : Fin (I + 1) → ℝ) (j : Fin (I + 1)) :
-    ℝ := ((2 / 3 : ℝ) * Φ j + δφ2 j) / (2 * Φ j + δφ0 j)
+@[expose] noncomputable def discreteEdgeEddington {I : ℕ} (Φ δφ0 δφ2 : Fin (I + 1) → ℝ)
+    (j : Fin (I + 1)) : ℝ := ((2 / 3 : ℝ) * Φ j + δφ2 j) / (2 * Φ j + δφ0 j)
 /-- Definitional unfolding of `discreteEdgeEddington`. -/
 theorem discreteEdgeEddington_def {I : ℕ} (Φ δφ0 δφ2 : Fin (I + 1) → ℝ) (j : Fin (I + 1)) :
     discreteEdgeEddington Φ δφ0 δφ2 j = ((2 / 3 : ℝ) * Φ j + δφ2 j) / (2 * Φ j + δφ0 j) := rfl
 
 /-- Exact $P_1$-consistent cell-average Eddington factor. -/
-noncomputable def exactDiscreteCellEddington {I : ℕ} (ΦBar δφ0Bar δφ2Bar : Fin I → ℝ)
+@[expose] noncomputable def exactDiscreteCellEddington {I : ℕ} (ΦBar δφ0Bar δφ2Bar : Fin I → ℝ)
     (i : Fin I) : ℝ := ((1 / 3 : ℝ) * ΦBar i + δφ2Bar i) / (ΦBar i + δφ0Bar i)
 /-- Definitional unfolding of `exactDiscreteCellEddington`. -/
 theorem exactDiscreteCellEddington_def {I : ℕ} (ΦBar δφ0Bar δφ2Bar : Fin I → ℝ) (i : Fin I) :
     exactDiscreteCellEddington ΦBar δφ0Bar δφ2Bar i =
       ((1 / 3 : ℝ) * ΦBar i + δφ2Bar i) / (ΦBar i + δφ0Bar i) := rfl
 /-- Exact $P_1$-consistent cell-edge Eddington factor. -/
-noncomputable def exactDiscreteEdgeEddington {I : ℕ} (Φ δφ0 δφ2 : Fin (I + 1) → ℝ)
+@[expose] noncomputable def exactDiscreteEdgeEddington {I : ℕ} (Φ δφ0 δφ2 : Fin (I + 1) → ℝ)
     (j : Fin (I + 1)) : ℝ := ((1 / 3 : ℝ) * Φ j + δφ2 j) / (Φ j + δφ0 j)
 /-- Definitional unfolding of `exactDiscreteEdgeEddington`. -/
 theorem exactDiscreteEdgeEddington_def {I : ℕ} (Φ δφ0 δφ2 : Fin (I + 1) → ℝ) (j : Fin (I + 1)) :
@@ -425,7 +429,7 @@ theorem discreteEdgeEddington_vs_exact_counterexample :
   exact ⟨hpos, hm0, hm2, hedd, hexact, hlit, by rw [hlit, hedd]; norm_num⟩
 
 /-- Exact discrete left half-range boundary closure factor $C_L$. -/
-noncomputable def discreteLeftBoundaryFactor (Φ0 J0 δφ0L δφ1L : ℝ) : ℝ :=
+@[expose] noncomputable def discreteLeftBoundaryFactor (Φ0 J0 δφ0L δφ1L : ℝ) : ℝ :=
   (-(1 / 4 : ℝ) * Φ0 + (1 / 2 : ℝ) * J0 + δφ1L) / ((1 / 2 : ℝ) * Φ0 - (3 / 4 : ℝ) * J0 + δφ0L)
 /-- Definitional unfolding of `discreteLeftBoundaryFactor`. -/
 theorem discreteLeftBoundaryFactor_def (Φ0 J0 δφ0L δφ1L : ℝ) :
@@ -433,7 +437,7 @@ theorem discreteLeftBoundaryFactor_def (Φ0 J0 δφ0L δφ1L : ℝ) :
       (-(1 / 4 : ℝ) * Φ0 + (1 / 2 : ℝ) * J0 + δφ1L) /
         ((1 / 2 : ℝ) * Φ0 - (3 / 4 : ℝ) * J0 + δφ0L) := rfl
 /-- Exact discrete right half-range boundary closure factor $C_R$. -/
-noncomputable def discreteRightBoundaryFactor (ΦI JI δφ0R δφ1R : ℝ) : ℝ :=
+@[expose] noncomputable def discreteRightBoundaryFactor (ΦI JI δφ0R δφ1R : ℝ) : ℝ :=
   ((1 / 4 : ℝ) * ΦI + (1 / 2 : ℝ) * JI + δφ1R) / ((1 / 2 : ℝ) * ΦI + (3 / 4 : ℝ) * JI + δφ0R)
 /-- Definitional unfolding of `discreteRightBoundaryFactor`. -/
 theorem discreteRightBoundaryFactor_def (ΦI JI δφ0R δφ1R : ℝ) :
@@ -487,12 +491,14 @@ theorem discreteRightBoundaryFactor_isotropic {ΦI : ℝ} (hΦ : ΦI ≠ 0) :
 
 /-- Reconstructed cell-average total scalar flux $\bar\varphi_i = \bar\Phi_i +
 \delta\bar\varphi_{0,i}$. -/
-def totalCellScalarFlux {I : ℕ} (ΦBar δφ0Bar : Fin I → ℝ) (i : Fin I) : ℝ := ΦBar i + δφ0Bar i
+@[expose] def totalCellScalarFlux {I : ℕ} (ΦBar δφ0Bar : Fin I → ℝ) (i : Fin I) : ℝ :=
+  ΦBar i + δφ0Bar i
 /-- Definitional unfolding of `totalCellScalarFlux`. -/
 theorem totalCellScalarFlux_def {I : ℕ} (ΦBar δφ0Bar : Fin I → ℝ) (i : Fin I) :
     totalCellScalarFlux ΦBar δφ0Bar i = ΦBar i + δφ0Bar i := rfl
 /-- Reconstructed cell-edge total scalar flux $\varphi_j = \Phi_j + \delta\varphi_{0,j}$. -/
-def totalEdgeScalarFlux {I : ℕ} (Φ δφ0 : Fin (I + 1) → ℝ) (j : Fin (I + 1)) : ℝ := Φ j + δφ0 j
+@[expose] def totalEdgeScalarFlux {I : ℕ} (Φ δφ0 : Fin (I + 1) → ℝ) (j : Fin (I + 1)) : ℝ :=
+  Φ j + δφ0 j
 /-- Definitional unfolding of `totalEdgeScalarFlux`. -/
 theorem totalEdgeScalarFlux_def {I : ℕ} (Φ δφ0 : Fin (I + 1) → ℝ) (j : Fin (I + 1)) :
     totalEdgeScalarFlux Φ δφ0 j = Φ j + δφ0 j := rfl
@@ -546,15 +552,15 @@ end DiscreteClosuresAndReconstruction
 section HMMTAlgorithm
 
 /-- Initial isotropic Eddington factor $E^{(0)} = 1/3$ for HMMT iteration. -/
-noncomputable def initEddington : ℝ := (1 / 3 : ℝ)
+@[expose] noncomputable def initEddington : ℝ := (1 / 3 : ℝ)
 /-- Definitional unfolding of `initEddington`. -/
 theorem initEddington_def : initEddington = (1 / 3 : ℝ) := rfl
 /-- Initial isotropic left half-range boundary closure factor $C_L^{(0)} = -1/2$. -/
-noncomputable def initCL : ℝ := (-1 / 2 : ℝ)
+@[expose] noncomputable def initCL : ℝ := (-1 / 2 : ℝ)
 /-- Definitional unfolding of `initCL`. -/
 theorem initCL_def : initCL = (-1 / 2 : ℝ) := rfl
 /-- Initial isotropic right half-range boundary closure factor $C_R^{(0)} = 1/2$. -/
-noncomputable def initCR : ℝ := (1 / 2 : ℝ)
+@[expose] noncomputable def initCR : ℝ := (1 / 2 : ℝ)
 /-- Definitional unfolding of `initCR`. -/
 theorem initCR_def : initCR = (1 / 2 : ℝ) := rfl
 /-- Strict positivity `0 < initEddington`. -/
@@ -565,7 +571,7 @@ theorem initCL_neg : initCL < 0 := by rw [initCL_def]; norm_num
 theorem initCR_pos : 0 < initCR := by rw [initCR_def]; norm_num
 
 /-- Discrete Euclidean 2-norm $\|v\|_2 = \sqrt{\sum_{j=0}^{n-1} v_j^2}$ on `Fin n → ℝ`. -/
-noncomputable def discreteL2Norm {n : ℕ} (v : Fin n → ℝ) : ℝ :=
+@[expose] noncomputable def discreteL2Norm {n : ℕ} (v : Fin n → ℝ) : ℝ :=
   Real.sqrt (∑ j : Fin n, (v j) ^ 2)
 /-- Definitional unfolding of `discreteL2Norm`. -/
 theorem discreteL2Norm_def {n : ℕ} (v : Fin n → ℝ) :
@@ -575,7 +581,7 @@ theorem discreteL2Norm_nonneg {n : ℕ} (v : Fin n → ℝ) : 0 ≤ discreteL2No
 
 /-- Squared $L_2$ stopping criterion $\|\Phi_{\mathrm{curr}} - \Phi_{\mathrm{prev}}\|_2^2 \le
 \varepsilon^2 \|\Phi_{\mathrm{prev}}\|_2^2$. -/
-def hmmtConverged {I : ℕ} (ε : ℝ) (ΦPrev ΦCurr : Fin (I + 1) → ℝ) : Prop :=
+@[expose] def hmmtConverged {I : ℕ} (ε : ℝ) (ΦPrev ΦCurr : Fin (I + 1) → ℝ) : Prop :=
   (∑ j : Fin (I + 1), (ΦCurr j - ΦPrev j) ^ 2) ≤ ε ^ 2 * ∑ j : Fin (I + 1), (ΦPrev j) ^ 2
 /-- Definitional unfolding of `hmmtConverged`. -/
 theorem hmmtConverged_def {I : ℕ} (ε : ℝ) (ΦPrev ΦCurr : Fin (I + 1) → ℝ) :
@@ -603,7 +609,8 @@ theorem hmmtConverged_refl {I : ℕ} (ε : ℝ) (Φ : Fin (I + 1) → ℝ) : hmm
 
 /-- Unique deterministic solver for the finite-volume discrete LOQD system, returning
 `(Φ, ΦBar, J)`. -/
-noncomputable def solveDiscreteLOQD {I : ℕ} (x : Fin (I + 1) → ℝ) (σt σs q EBar : Fin I → ℝ)
+@[expose] noncomputable def solveDiscreteLOQD {I : ℕ} (x : Fin (I + 1) → ℝ)
+    (σt σs q EBar : Fin I → ℝ)
     (E : Fin (I + 1) → ℝ) (C_L C_R φInPos jInPos φInNeg jInNeg : ℝ)
     (hdx : ∀ i, 0 < cellWidth x i) (hσt : ∀ i, 0 < σt i) (hσs : ∀ i, σs i ≤ σt i)
     (hE : ∀ j, 0 < E j) (hEBar : ∀ i, 0 < EBar i) (hCL : C_L < 0) (hCR : 0 < C_R) :
@@ -660,7 +667,7 @@ theorem solveDiscreteLOQD_eq_of_isDiscreteLOQDSolution {I : ℕ} (x : Fin (I + 1
   cellFluxTotal : Fin I → ℝ
 
 /-- One deterministic step of the HMMT fixed-point iteration. -/
-noncomputable def hmmtStep {I : ℕ} (x : Fin (I + 1) → ℝ) (σt σs q : Fin I → ℝ)
+@[expose] noncomputable def hmmtStep {I : ℕ} (x : Fin (I + 1) → ℝ) (σt σs q : Fin I → ℝ)
     (φInPos jInPos φInNeg jInNeg : ℝ) (E : Fin (I + 1) → ℝ) (EBar : Fin I → ℝ) (C_L C_R : ℝ)
     (hdx : ∀ i, 0 < cellWidth x i) (hσt : ∀ i, 0 < σt i) (hσs : ∀ i, σs i ≤ σt i)
     (hE : ∀ j, 0 < E j) (hEBar : ∀ i, 0 < EBar i) (hCL : C_L < 0) (hCR : 0 < C_R)
@@ -680,6 +687,30 @@ noncomputable def hmmtStep {I : ℕ} (x : Fin (I + 1) → ℝ) (σt σs q : Fin 
       (∫ μ in (0 : ℝ)..1, δψ (x (Fin.last I)) μ) (∫ μ in (0 : ℝ)..1, μ * δψ (x (Fin.last I)) μ)
     edgeFluxTotal := totalEdgeScalarFlux sol.1 (fun j ↦ microEdgeMoment x δψ 0 j)
     cellFluxTotal := totalCellScalarFlux sol.2.1 (fun i ↦ microCellMoment x δψ 0 i) }
+
+/-- Definitional unfolding of `hmmtStep`. -/
+theorem hmmtStep_def {I : ℕ} (x : Fin (I + 1) → ℝ) (σt σs q : Fin I → ℝ)
+    (φInPos jInPos φInNeg jInNeg : ℝ) (E : Fin (I + 1) → ℝ) (EBar : Fin I → ℝ) (C_L C_R : ℝ)
+    (hdx : ∀ i, 0 < cellWidth x i) (hσt : ∀ i, 0 < σt i) (hσs : ∀ i, σs i ≤ σt i)
+    (hE : ∀ j, 0 < E j) (hEBar : ∀ i, 0 < EBar i) (hCL : C_L < 0) (hCR : 0 < C_R)
+    (microSolve : (Fin I → ℝ) → (Fin (I + 1) → ℝ) → (Fin (I + 1) → ℝ) → (ℝ → ℝ → ℝ)) :
+    hmmtStep x σt σs q φInPos jInPos φInNeg jInNeg E EBar C_L C_R
+        hdx hσt hσs hE hEBar hCL hCR microSolve =
+      let sol := solveDiscreteLOQD x σt σs q EBar E C_L C_R φInPos jInPos φInNeg jInNeg
+        hdx hσt hσs hE hEBar hCL hCR
+      let δψ := microSolve sol.2.1 sol.1 sol.2.2
+      { edgeFluxMacro := sol.1, cellFluxMacro := sol.2.1, edgeCurrent := sol.2.2
+        edgeEddington := exactDiscreteEdgeEddington sol.1
+          (fun j ↦ microEdgeMoment x δψ 0 j) (fun j ↦ microEdgeMoment x δψ 2 j)
+        cellEddington := exactDiscreteCellEddington sol.2.1
+          (fun i ↦ microCellMoment x δψ 0 i) (fun i ↦ microCellMoment x δψ 2 i)
+        leftBC := discreteLeftBoundaryFactor (sol.1 0) (sol.2.2 0)
+          (∫ μ in (-1 : ℝ)..0, δψ (x 0) μ) (∫ μ in (-1 : ℝ)..0, μ * δψ (x 0) μ)
+        rightBC := discreteRightBoundaryFactor (sol.1 (Fin.last I)) (sol.2.2 (Fin.last I))
+          (∫ μ in (0 : ℝ)..1, δψ (x (Fin.last I)) μ) (∫ μ in (0 : ℝ)..1, μ * δψ (x (Fin.last I)) μ)
+        edgeFluxTotal := totalEdgeScalarFlux sol.1 (fun j ↦ microEdgeMoment x δψ 0 j)
+        cellFluxTotal := totalCellScalarFlux sol.2.1 (fun i ↦ microCellMoment x δψ 0 i) } :=
+  rfl
 
 /-- Explicit evaluation of `hmmtStep` when the discrete LOQD solution `(Φ, ΦBar, J)` is known. -/
 theorem hmmtStep_eq_of_isDiscreteLOQDSolution {I : ℕ} (x : Fin (I + 1) → ℝ)
@@ -723,7 +754,7 @@ theorem hmmtStep_isDiscreteLOQDSolution {I : ℕ} (x : Fin (I + 1) → ℝ) (σt
     φInPos jInPos φInNeg jInNeg hdx hσt hσs hE hEBar hCL hCR
 
 /-- Fixed-point predicate for the deterministic HMMT map and its characterization. -/
-def IsHMMTFixedPoint {I : ℕ} (x : Fin (I + 1) → ℝ) (σt σs q : Fin I → ℝ)
+@[expose] def IsHMMTFixedPoint {I : ℕ} (x : Fin (I + 1) → ℝ) (σt σs q : Fin I → ℝ)
     (φInPos jInPos φInNeg jInNeg : ℝ) (E : Fin (I + 1) → ℝ) (EBar : Fin I → ℝ) (C_L C_R : ℝ)
     (hdx : ∀ i, 0 < cellWidth x i) (hσt : ∀ i, 0 < σt i) (hσs : ∀ i, σs i ≤ σt i)
     (hE : ∀ j, 0 < E j) (hEBar : ∀ i, 0 < EBar i) (hCL : C_L < 0) (hCR : 0 < C_R)
@@ -746,7 +777,7 @@ def IsHMMTFixedPoint {I : ℕ} (x : Fin (I + 1) → ℝ) (σt σs q : Fin I → 
 
 /-- Classical cellwise solution predicate for the micro transport problem driven by
 `discreteMicroSource` and incoming boundary micro sources. -/
-def IsDiscreteMicroSolution {I : ℕ} (x : Fin (I + 1) → ℝ) (σt σs q ΦBar : Fin I → ℝ)
+@[expose] def IsDiscreteMicroSolution {I : ℕ} (x : Fin (I + 1) → ℝ) (σt σs q ΦBar : Fin I → ℝ)
     (Φ J : Fin (I + 1) → ℝ) (ψInPos ψInNeg : ℝ → ℝ) (δψ : ℝ → ℝ → ℝ)
     (δψx : Fin I → ℝ → ℝ → ℝ) : Prop :=
   (∀ i : Fin I, ContinuousOn (Function.uncurry δψ)
@@ -773,6 +804,51 @@ def IsDiscreteMicroSolution {I : ℕ} (x : Fin (I + 1) → ℝ) (σt σs q ΦBar
         μ * δψx i t μ + σt i * δψ t μ = discreteMicroSource x σt σs q ΦBar Φ J i μ) ∧
       (∀ μ ∈ Set.Ioc (0 : ℝ) 1, δψ (x 0) μ = microBoundarySourcePos ψInPos Φ J μ) ∧
       (∀ μ ∈ Set.Ico (-1 : ℝ) 0, δψ (x (Fin.last I)) μ = microBoundarySourceNeg ψInNeg Φ J μ) :=
+  Iff.rfl
+
+/-- Tally-level micro balance and incoming half-range boundary moment predicate (applicable to
+discontinuous particle-history Monte Carlo tallies as well as classical $C^1$ PDE solutions). -/
+@[expose] def IsDiscreteMicroBalance {I : ℕ} (x : Fin (I + 1) → ℝ) (σt : Fin I → ℝ)
+    (Φ J : Fin (I + 1) → ℝ) (ψInPos ψInNeg : ℝ → ℝ) (δψ : ℝ → ℝ → ℝ) : Prop :=
+  (∀ i : Fin I, particleCurrent δψ (x i.succ) - particleCurrent δψ (x i.castSucc) +
+    σt i * cellWidth x i * microCellMoment x δψ 0 i = 0) ∧
+  IntervalIntegrable (δψ (x 0)) volume (-1) 0 ∧
+  IntervalIntegrable (fun μ ↦ μ * δψ (x 0) μ) volume (-1) 0 ∧
+  IntervalIntegrable (δψ (x 0)) volume 0 1 ∧
+  IntervalIntegrable (fun μ ↦ μ * δψ (x 0) μ) volume 0 1 ∧
+  IntervalIntegrable (δψ (x (Fin.last I))) volume (-1) 0 ∧
+  IntervalIntegrable (fun μ ↦ μ * δψ (x (Fin.last I)) μ) volume (-1) 0 ∧
+  IntervalIntegrable (δψ (x (Fin.last I))) volume 0 1 ∧
+  IntervalIntegrable (fun μ ↦ μ * δψ (x (Fin.last I)) μ) volume 0 1 ∧
+  (∫ μ in (0 : ℝ)..1, δψ (x 0) μ =
+    inflowFluxPos ψInPos - ((1 / 2 : ℝ) * Φ 0 + (3 / 4 : ℝ) * J 0)) ∧
+  (∫ μ in (0 : ℝ)..1, μ * δψ (x 0) μ =
+    inflowCurrentPos ψInPos - ((1 / 4 : ℝ) * Φ 0 + (1 / 2 : ℝ) * J 0)) ∧
+  (∫ μ in (-1 : ℝ)..0, δψ (x (Fin.last I)) μ =
+    inflowFluxNeg ψInNeg - ((1 / 2 : ℝ) * Φ (Fin.last I) - (3 / 4 : ℝ) * J (Fin.last I))) ∧
+  (∫ μ in (-1 : ℝ)..0, μ * δψ (x (Fin.last I)) μ =
+    inflowCurrentNeg ψInNeg - (-(1 / 4 : ℝ) * Φ (Fin.last I) + (1 / 2 : ℝ) * J (Fin.last I)))
+@[simp, grind =] theorem isDiscreteMicroBalance_iff {I : ℕ} (x : Fin (I + 1) → ℝ) (σt : Fin I → ℝ)
+    (Φ J : Fin (I + 1) → ℝ) (ψInPos ψInNeg : ℝ → ℝ) (δψ : ℝ → ℝ → ℝ) :
+    IsDiscreteMicroBalance x σt Φ J ψInPos ψInNeg δψ ↔
+      (∀ i : Fin I, particleCurrent δψ (x i.succ) - particleCurrent δψ (x i.castSucc) +
+        σt i * cellWidth x i * microCellMoment x δψ 0 i = 0) ∧
+      IntervalIntegrable (δψ (x 0)) volume (-1) 0 ∧
+      IntervalIntegrable (fun μ ↦ μ * δψ (x 0) μ) volume (-1) 0 ∧
+      IntervalIntegrable (δψ (x 0)) volume 0 1 ∧
+      IntervalIntegrable (fun μ ↦ μ * δψ (x 0) μ) volume 0 1 ∧
+      IntervalIntegrable (δψ (x (Fin.last I))) volume (-1) 0 ∧
+      IntervalIntegrable (fun μ ↦ μ * δψ (x (Fin.last I)) μ) volume (-1) 0 ∧
+      IntervalIntegrable (δψ (x (Fin.last I))) volume 0 1 ∧
+      IntervalIntegrable (fun μ ↦ μ * δψ (x (Fin.last I)) μ) volume 0 1 ∧
+      (∫ μ in (0 : ℝ)..1, δψ (x 0) μ =
+        inflowFluxPos ψInPos - ((1 / 2 : ℝ) * Φ 0 + (3 / 4 : ℝ) * J 0)) ∧
+      (∫ μ in (0 : ℝ)..1, μ * δψ (x 0) μ =
+        inflowCurrentPos ψInPos - ((1 / 4 : ℝ) * Φ 0 + (1 / 2 : ℝ) * J 0)) ∧
+      (∫ μ in (-1 : ℝ)..0, δψ (x (Fin.last I)) μ =
+        inflowFluxNeg ψInNeg - ((1 / 2 : ℝ) * Φ (Fin.last I) - (3 / 4 : ℝ) * J (Fin.last I))) ∧
+      (∫ μ in (-1 : ℝ)..0, μ * δψ (x (Fin.last I)) μ =
+        inflowCurrentNeg ψInNeg - (-(1 / 4 : ℝ) * Φ (Fin.last I) + (1 / 2 : ℝ) * J (Fin.last I))) :=
   Iff.rfl
 
 private lemma hasDerivWithinAt_angularMoment_Icc {w wx : ℝ → ℝ → ℝ} {a b : ℝ}
@@ -897,46 +973,36 @@ private lemma interval_split_moments {w : ℝ → ℝ} (hw : ContinuousOn w (Set
       (((continuousOn_id.mul hw).mono hm10).intervalIntegrable_of_Icc (by norm_num))
       (((continuousOn_id.mul hw).mono h01).intervalIntegrable_of_Icc (by norm_num))).symm⟩
 
-private lemma micro_left_boundary_current_of_fp {I : ℕ} (Φ J : Fin (I + 1) → ℝ)
-    (ψInPos : ℝ → ℝ) (C_L : ℝ) (w : ℝ → ℝ) (hw_cont : ContinuousOn w (Set.Icc (-1) 1))
-    (hbcL : ∀ μ ∈ Set.Ioc (0 : ℝ) 1, w μ = microBoundarySourcePos ψInPos Φ J μ)
+private lemma micro_left_boundary_current_of_balance {I : ℕ} (Φ J : Fin (I + 1) → ℝ)
+    (ψInPos : ℝ → ℝ) (C_L : ℝ) (w : ℝ → ℝ)
+    (hwm10 : IntervalIntegrable w volume (-1) 0)
+    (hwm10' : IntervalIntegrable (fun μ ↦ μ * w μ) volume (-1) 0)
+    (hw01 : IntervalIntegrable w volume 0 1)
+    (hw01' : IntervalIntegrable (fun μ ↦ μ * w μ) volume 0 1)
+    (hpos0 : ∫ μ in (0 : ℝ)..1, w μ =
+      inflowFluxPos ψInPos - ((1 / 2 : ℝ) * Φ 0 + (3 / 4 : ℝ) * J 0))
+    (hpos1 : ∫ μ in (0 : ℝ)..1, μ * w μ =
+      inflowCurrentPos ψInPos - ((1 / 4 : ℝ) * Φ 0 + (1 / 2 : ℝ) * J 0))
     (hloqd_bc : J 0 = C_L * (Φ 0 - inflowFluxPos ψInPos) + inflowCurrentPos ψInPos)
     (hfpCL : discreteLeftBoundaryFactor (Φ 0) (J 0)
       (∫ μ in (-1 : ℝ)..0, w μ) (∫ μ in (-1 : ℝ)..0, μ * w μ) = C_L)
     (hL_ne : (1 / 2 : ℝ) * Φ 0 - (3 / 4 : ℝ) * J 0 + (∫ μ in (-1 : ℝ)..0, w μ) ≠ 0) :
     (∫ μ in (-1 : ℝ)..1, μ * w μ) = C_L * (∫ μ in (-1 : ℝ)..1, w μ) := by
-  have hm := continuous_macroEdgeP1 Φ J 0
-  have hw01 := (hw_cont.mono (Icc_subset_Icc_left (by norm_num : (-1 : ℝ) ≤ 0))).add hm.continuousOn
-  have hψ0 : IntervalIntegrable ψInPos volume 0 1 :=
-    intervalIntegrable_of_eqOn_Ioc (hw01.intervalIntegrable_of_Icc (by norm_num)) fun μ hμ ↦ by
-      dsimp only [Pi.add_apply]; rw [hbcL μ hμ, microBoundarySourcePos_def]; ring
-  have hψ1 : IntervalIntegrable (fun μ ↦ μ * ψInPos μ) volume 0 1 :=
-    intervalIntegrable_of_eqOn_Ioc
-      ((continuousOn_id.mul hw01).intervalIntegrable_of_Icc (by norm_num)) fun μ hμ ↦ by
-        simp only [Pi.mul_apply, Pi.add_apply, id_eq]
-        rw [hbcL μ hμ, microBoundarySourcePos_def]; ring
-  have hcongr : ∀ {f g : ℝ → ℝ}, (∀ μ ∈ Set.Ioc (0 : ℝ) 1, f μ = g μ) →
-      ∫ μ in (0 : ℝ)..1, f μ = ∫ μ in (0 : ℝ)..1, g μ := fun h ↦
-    intervalIntegral.integral_congr_ae (by rw [Set.uIoc_of_le (by norm_num)]; exact .of_forall h)
-  have hpos0 : ∫ μ in (0 : ℝ)..1, w μ =
-      inflowFluxPos ψInPos - ((1 / 2 : ℝ) * Φ 0 + (3 / 4 : ℝ) * J 0) := by
-    rw [hcongr hbcL]; exact integral_microBoundarySourcePos Φ J hψ0
-  have hpos1 : ∫ μ in (0 : ℝ)..1, μ * w μ =
-      inflowCurrentPos ψInPos - ((1 / 4 : ℝ) * Φ 0 + (1 / 2 : ℝ) * J 0) := by
-    have hμm : IntervalIntegrable (fun μ ↦ μ * macroEdgeP1 Φ J 0 μ) volume 0 1 :=
-      (continuousOn_id.mul hm.continuousOn).intervalIntegrable_of_Icc (by norm_num : (0 : ℝ) ≤ 1)
-    rw [hcongr (fun μ hμ ↦ by rw [hbcL μ hμ]), show (fun μ ↦ μ * microBoundarySourcePos ψInPos
-        Φ J μ) = fun μ ↦ μ * ψInPos μ - μ * macroEdgeP1 Φ J 0 μ from by
-        ext μ; rw [microBoundarySourcePos_def]; ring,
-      intervalIntegral.integral_sub hψ1 hμm, ← inflowCurrentPos_def,
-      integral_mul_zero_one_macroEdgeP1]
-  rcases interval_split_moments hw_cont with ⟨hsplit0, hsplit1⟩
+  have hsplit0 := (intervalIntegral.integral_add_adjacent_intervals hwm10 hw01).symm
+  have hsplit1 := (intervalIntegral.integral_add_adjacent_intervals hwm10' hw01').symm
   rw [discreteLeftBoundaryFactor_def, div_eq_iff hL_ne] at hfpCL
   rw [hsplit0, hsplit1, hpos0, hpos1]; linarith
 
-private lemma micro_right_boundary_current_of_fp {I : ℕ} (Φ J : Fin (I + 1) → ℝ)
-    (ψInNeg : ℝ → ℝ) (C_R : ℝ) (w : ℝ → ℝ) (hw_cont : ContinuousOn w (Set.Icc (-1) 1))
-    (hbcR : ∀ μ ∈ Set.Ico (-1 : ℝ) 0, w μ = microBoundarySourceNeg ψInNeg Φ J μ)
+private lemma micro_right_boundary_current_of_balance {I : ℕ} (Φ J : Fin (I + 1) → ℝ)
+    (ψInNeg : ℝ → ℝ) (C_R : ℝ) (w : ℝ → ℝ)
+    (hwm10 : IntervalIntegrable w volume (-1) 0)
+    (hwm10' : IntervalIntegrable (fun μ ↦ μ * w μ) volume (-1) 0)
+    (hw01 : IntervalIntegrable w volume 0 1)
+    (hw01' : IntervalIntegrable (fun μ ↦ μ * w μ) volume 0 1)
+    (hneg0 : ∫ μ in (-1 : ℝ)..0, w μ =
+      inflowFluxNeg ψInNeg - ((1 / 2 : ℝ) * Φ (Fin.last I) - (3 / 4 : ℝ) * J (Fin.last I)))
+    (hneg1 : ∫ μ in (-1 : ℝ)..0, μ * w μ =
+      inflowCurrentNeg ψInNeg - (-(1 / 4 : ℝ) * Φ (Fin.last I) + (1 / 2 : ℝ) * J (Fin.last I)))
     (hloqd_bc : J (Fin.last I) =
       C_R * (Φ (Fin.last I) - inflowFluxNeg ψInNeg) + inflowCurrentNeg ψInNeg)
     (hfpCR : discreteRightBoundaryFactor (Φ (Fin.last I)) (J (Fin.last I))
@@ -944,38 +1010,206 @@ private lemma micro_right_boundary_current_of_fp {I : ℕ} (Φ J : Fin (I + 1) �
     (hR_ne : (1 / 2 : ℝ) * Φ (Fin.last I) + (3 / 4 : ℝ) * J (Fin.last I) +
       (∫ μ in (0 : ℝ)..1, w μ) ≠ 0) :
     (∫ μ in (-1 : ℝ)..1, μ * w μ) = C_R * (∫ μ in (-1 : ℝ)..1, w μ) := by
-  have hm := continuous_macroEdgeP1 Φ J (Fin.last I)
-  have hwm10 :=
-    (hw_cont.mono (Icc_subset_Icc_right (by norm_num : (0 : ℝ) ≤ 1))).add hm.continuousOn
-  have hψ0 : IntervalIntegrable ψInNeg volume (-1) 0 :=
-    intervalIntegrable_of_eqOn_Ico (hwm10.intervalIntegrable_of_Icc (by norm_num)) fun μ hμ ↦ by
+  have hsplit0 := (intervalIntegral.integral_add_adjacent_intervals hwm10 hw01).symm
+  have hsplit1 := (intervalIntegral.integral_add_adjacent_intervals hwm10' hw01').symm
+  rw [discreteRightBoundaryFactor_def, div_eq_iff hR_ne] at hfpCR
+  rw [hsplit0, hsplit1, hneg0, hneg1]; linarith
+
+/-- Every classical cellwise micro PDE solution (`IsDiscreteMicroSolution`) whose macro fields
+satisfy the discrete cell-balance law induces a tally-level `IsDiscreteMicroBalance`. -/
+theorem IsDiscreteMicroSolution.toIsDiscreteMicroBalance {I : ℕ} {X : ℝ} {x : Fin (I + 1) → ℝ}
+    {σt σs q ΦBar : Fin I → ℝ} {Φ J : Fin (I + 1) → ℝ} {ψInPos ψInNeg : ℝ → ℝ}
+    {δψ : ℝ → ℝ → ℝ} {δψx : Fin I → ℝ → ℝ → ℝ} (hmesh : IsSlabMesh X x)
+    (hbal : ∀ i : Fin I,
+      J i.succ - J i.castSucc + (σt i - σs i) * cellWidth x i * ΦBar i = q i * cellWidth x i)
+    (hmicro : IsDiscreteMicroSolution x σt σs q ΦBar Φ J ψInPos ψInNeg δψ δψx) :
+    IsDiscreteMicroBalance x σt Φ J ψInPos ψInNeg δψ := by
+  rcases hmicro with ⟨hδψ_cont, hδψx_cont, hderiv, hpde, hbcL, hbcR⟩
+  let i0 : Fin I := ⟨0, hmesh.pos⟩
+  let iLast : Fin I := ⟨I - 1, Nat.sub_lt hmesh.pos Nat.one_pos⟩
+  have hiLast : iLast.succ = Fin.last I := by
+    ext; simp only [iLast, Fin.val_succ, Fin.val_last]; have := hmesh.pos; omega
+  have hδψ0 : ContinuousOn (δψ (x 0)) (Set.Icc (-1) 1) :=
+    (hδψ_cont i0).comp (continuousOn_const.prodMk continuousOn_id) fun _ hμ ↦
+      ⟨⟨le_rfl, (hmesh.strictMono (Fin.castSucc_lt_succ (i := i0))).le⟩, hμ⟩
+  have hδψI : ContinuousOn (δψ (x (Fin.last I))) (Set.Icc (-1) 1) :=
+    (hδψ_cont iLast).comp (continuousOn_const.prodMk continuousOn_id) fun _ hμ ↦
+      ⟨by rw [hiLast]; exact ⟨(hmesh.strictMono (Fin.castSucc_lt_succ (i := iLast))).le.trans_eq
+        (by rw [hiLast]), le_rfl⟩, hμ⟩
+  have hmL := continuous_macroEdgeP1 Φ J 0
+  have hw01_L := (hδψ0.mono (Icc_subset_Icc_left (by norm_num : (-1 : ℝ) ≤ 0))).add hmL.continuousOn
+  have hψ0_L : IntervalIntegrable ψInPos volume 0 1 :=
+    intervalIntegrable_of_eqOn_Ioc (hw01_L.intervalIntegrable_of_Icc (by norm_num)) fun μ hμ ↦ by
+      dsimp only [Pi.add_apply]; rw [hbcL μ hμ, microBoundarySourcePos_def]; ring
+  have hψ1_L : IntervalIntegrable (fun μ ↦ μ * ψInPos μ) volume 0 1 :=
+    intervalIntegrable_of_eqOn_Ioc
+      ((continuousOn_id.mul hw01_L).intervalIntegrable_of_Icc (by norm_num)) fun μ hμ ↦ by
+        simp only [Pi.mul_apply, Pi.add_apply, id_eq]
+        rw [hbcL μ hμ, microBoundarySourcePos_def]; ring
+  have hcongrPos : ∀ {f g : ℝ → ℝ}, (∀ μ ∈ Set.Ioc (0 : ℝ) 1, f μ = g μ) →
+      ∫ μ in (0 : ℝ)..1, f μ = ∫ μ in (0 : ℝ)..1, g μ := fun h ↦
+    intervalIntegral.integral_congr_ae (by rw [Set.uIoc_of_le (by norm_num)]; exact .of_forall h)
+  have hmR := continuous_macroEdgeP1 Φ J (Fin.last I)
+  have hwm10_R :=
+    (hδψI.mono (Icc_subset_Icc_right (by norm_num : (0 : ℝ) ≤ 1))).add hmR.continuousOn
+  have hψ0_R : IntervalIntegrable ψInNeg volume (-1) 0 :=
+    intervalIntegrable_of_eqOn_Ico (hwm10_R.intervalIntegrable_of_Icc (by norm_num)) fun μ hμ ↦ by
       dsimp only [Pi.add_apply]; rw [hbcR μ hμ, microBoundarySourceNeg_def]; ring
-  have hψ1 : IntervalIntegrable (fun μ ↦ μ * ψInNeg μ) volume (-1) 0 :=
+  have hψ1_R : IntervalIntegrable (fun μ ↦ μ * ψInNeg μ) volume (-1) 0 :=
     intervalIntegrable_of_eqOn_Ico
-      ((continuousOn_id.mul hwm10).intervalIntegrable_of_Icc (by norm_num)) fun μ hμ ↦ by
+      ((continuousOn_id.mul hwm10_R).intervalIntegrable_of_Icc (by norm_num)) fun μ hμ ↦ by
         simp only [Pi.mul_apply, Pi.add_apply, id_eq]
         rw [hbcR μ hμ, microBoundarySourceNeg_def]; ring
-  have hcongr : ∀ {f g : ℝ → ℝ}, (∀ μ ∈ Set.Ico (-1 : ℝ) 0, f μ = g μ) →
+  have hcongrNeg : ∀ {f g : ℝ → ℝ}, (∀ μ ∈ Set.Ico (-1 : ℝ) 0, f μ = g μ) →
       ∫ μ in (-1 : ℝ)..0, f μ = ∫ μ in (-1 : ℝ)..0, g μ := fun h ↦ by
     refine intervalIntegral.integral_congr_ae ?_
     rw [Set.uIoc_of_le (by norm_num : (-1 : ℝ) ≤ 0)]
     filter_upwards [show ∀ᵐ μ ∂volume, μ ≠ (0 : ℝ) by rw [ae_iff]; simp] with μ hne hμ
     exact h μ ⟨hμ.1.le, lt_of_le_of_ne hμ.2 hne⟩
-  have hneg0 : ∫ μ in (-1 : ℝ)..0, w μ =
-      inflowFluxNeg ψInNeg - ((1 / 2 : ℝ) * Φ (Fin.last I) - (3 / 4 : ℝ) * J (Fin.last I)) := by
-    rw [hcongr hbcR]; exact integral_microBoundarySourceNeg Φ J hψ0
-  have hneg1 : ∫ μ in (-1 : ℝ)..0, μ * w μ =
-      inflowCurrentNeg ψInNeg - (-(1 / 4 : ℝ) * Φ (Fin.last I) + (1 / 2 : ℝ) * J (Fin.last I)) := by
-    have hμm : IntervalIntegrable (fun μ ↦ μ * macroEdgeP1 Φ J (Fin.last I) μ) volume (-1) 0 :=
-      (continuousOn_id.mul hm.continuousOn).intervalIntegrable_of_Icc (by norm_num : (-1 : ℝ) ≤ 0)
-    rw [hcongr (fun μ hμ ↦ by rw [hbcR μ hμ]), show (fun μ ↦ μ * microBoundarySourceNeg ψInNeg
-        Φ J μ) = fun μ ↦ μ * ψInNeg μ - μ * macroEdgeP1 Φ J (Fin.last I) μ from by
-        ext μ; rw [microBoundarySourceNeg_def]; ring,
-      intervalIntegral.integral_sub hψ1 hμm, ← inflowCurrentNeg_def,
-      integral_mul_neg_one_zero_macroEdgeP1]
-  rcases interval_split_moments hw_cont with ⟨hsplit0, hsplit1⟩
-  rw [discreteRightBoundaryFactor_def, div_eq_iff hR_ne] at hfpCR
-  rw [hsplit0, hsplit1, hneg0, hneg1]; linarith
+  refine ⟨fun i ↦ micro_cell_balance_of_pde i (hmesh.strictMono (Fin.castSucc_lt_succ (i := i)))
+      (hbal i) (hδψ_cont i) (hδψx_cont i) (hderiv i) (hpde i),
+    (hδψ0.mono (Icc_subset_Icc_right (by norm_num))).intervalIntegrable_of_Icc (by norm_num),
+    ((continuousOn_id.mul hδψ0).mono (Icc_subset_Icc_right (by norm_num))).intervalIntegrable_of_Icc
+      (by norm_num),
+    (hδψ0.mono (Icc_subset_Icc_left (by norm_num))).intervalIntegrable_of_Icc (by norm_num),
+    ((continuousOn_id.mul hδψ0).mono (Icc_subset_Icc_left (by norm_num))).intervalIntegrable_of_Icc
+      (by norm_num),
+    (hδψI.mono (Icc_subset_Icc_right (by norm_num))).intervalIntegrable_of_Icc (by norm_num),
+    ((continuousOn_id.mul hδψI).mono (Icc_subset_Icc_right (by norm_num))).intervalIntegrable_of_Icc
+      (by norm_num),
+    (hδψI.mono (Icc_subset_Icc_left (by norm_num))).intervalIntegrable_of_Icc (by norm_num),
+    ((continuousOn_id.mul hδψI).mono (Icc_subset_Icc_left (by norm_num))).intervalIntegrable_of_Icc
+      (by norm_num),
+    by rw [hcongrPos hbcL]; exact integral_microBoundarySourcePos Φ J hψ0_L,
+    by
+      have hμm : IntervalIntegrable (fun μ ↦ μ * macroEdgeP1 Φ J 0 μ) volume 0 1 :=
+        (continuousOn_id.mul hmL.continuousOn).intervalIntegrable_of_Icc (by norm_num : (0 : ℝ) ≤ 1)
+      rw [hcongrPos (fun μ hμ ↦ by rw [hbcL μ hμ]), show (fun μ ↦ μ * microBoundarySourcePos ψInPos
+          Φ J μ) = fun μ ↦ μ * ψInPos μ - μ * macroEdgeP1 Φ J 0 μ from by
+          ext μ; rw [microBoundarySourcePos_def]; ring,
+        intervalIntegral.integral_sub hψ1_L hμm, ← inflowCurrentPos_def,
+        integral_mul_zero_one_macroEdgeP1],
+    by rw [hcongrNeg hbcR]; exact integral_microBoundarySourceNeg Φ J hψ0_R,
+    by
+      have hμm : IntervalIntegrable (fun μ ↦ μ * macroEdgeP1 Φ J (Fin.last I) μ) volume (-1) 0 :=
+        (continuousOn_id.mul hmR.continuousOn).intervalIntegrable_of_Icc
+          (by norm_num : (-1 : ℝ) ≤ 0)
+      rw [hcongrNeg (fun μ hμ ↦ by rw [hbcR μ hμ]), show (fun μ ↦ μ * microBoundarySourceNeg ψInNeg
+          Φ J μ) = fun μ ↦ μ * ψInNeg μ - μ * macroEdgeP1 Φ J (Fin.last I) μ from by
+          ext μ; rw [microBoundarySourceNeg_def]; ring,
+        intervalIntegral.integral_sub hψ1_R hμm, ← inflowCurrentNeg_def,
+        integral_mul_neg_one_zero_macroEdgeP1]⟩
+
+/-- **HMMT Fixed-Point Consistency and Transport Balance Theorem (tally-balance form)**:
+at any fixed point of the HMMT iteration whose micro solver satisfies `IsDiscreteMicroBalance`
+(requiring no $C^1$ smoothness on $\delta\psi$), the reconstructed scalar flux and total current
+satisfy exact cellwise and global particle balance, exact boundary closures $C_L, C_R$, and pure
+LOQD reduction when micro moments vanish. -/
+theorem hmmt_fixedPoint_transport_balance_of_balance {I : ℕ} {x : Fin (I + 1) → ℝ}
+    {σt σs q : Fin I → ℝ} {ψInPos ψInNeg : ℝ → ℝ}
+    {E : Fin (I + 1) → ℝ} {EBar : Fin I → ℝ} {C_L C_R : ℝ}
+    (hdx : ∀ i, 0 < cellWidth x i) (hσt : ∀ i, 0 < σt i) (hσs : ∀ i, σs i ≤ σt i)
+    (hE : ∀ j, 0 < E j) (hEBar : ∀ i, 0 < EBar i) (hCL : C_L < 0) (hCR : 0 < C_R)
+    (microSolve : (Fin I → ℝ) → (Fin (I + 1) → ℝ) → (Fin (I + 1) → ℝ) → (ℝ → ℝ → ℝ))
+    (hfp : IsHMMTFixedPoint x σt σs q (inflowFluxPos ψInPos) (inflowCurrentPos ψInPos)
+      (inflowFluxNeg ψInNeg) (inflowCurrentNeg ψInNeg) E EBar C_L C_R
+      hdx hσt hσs hE hEBar hCL hCR microSolve)
+    (hmicro :
+      let res := hmmtStep x σt σs q (inflowFluxPos ψInPos) (inflowCurrentPos ψInPos)
+        (inflowFluxNeg ψInNeg) (inflowCurrentNeg ψInNeg) E EBar C_L C_R
+        hdx hσt hσs hE hEBar hCL hCR microSolve
+      IsDiscreteMicroBalance x σt res.edgeFluxMacro res.edgeCurrent
+        ψInPos ψInNeg (microSolve res.cellFluxMacro res.edgeFluxMacro res.edgeCurrent))
+    (hL_ne :
+      let res := hmmtStep x σt σs q (inflowFluxPos ψInPos) (inflowCurrentPos ψInPos)
+        (inflowFluxNeg ψInNeg) (inflowCurrentNeg ψInNeg) E EBar C_L C_R
+        hdx hσt hσs hE hEBar hCL hCR microSolve
+      let δψ := microSolve res.cellFluxMacro res.edgeFluxMacro res.edgeCurrent
+      (1 / 2 : ℝ) * res.edgeFluxMacro 0 - (3 / 4 : ℝ) * res.edgeCurrent 0 +
+        (∫ μ in (-1 : ℝ)..0, δψ (x 0) μ) ≠ 0)
+    (hR_ne :
+      let res := hmmtStep x σt σs q (inflowFluxPos ψInPos) (inflowCurrentPos ψInPos)
+        (inflowFluxNeg ψInNeg) (inflowCurrentNeg ψInNeg) E EBar C_L C_R
+        hdx hσt hσs hE hEBar hCL hCR microSolve
+      let δψ := microSolve res.cellFluxMacro res.edgeFluxMacro res.edgeCurrent
+      (1 / 2 : ℝ) * res.edgeFluxMacro (Fin.last I) + (3 / 4 : ℝ) * res.edgeCurrent (Fin.last I) +
+        (∫ μ in (0 : ℝ)..1, δψ (x (Fin.last I)) μ) ≠ 0) :
+    let res := hmmtStep x σt σs q (inflowFluxPos ψInPos) (inflowCurrentPos ψInPos)
+      (inflowFluxNeg ψInNeg) (inflowCurrentNeg ψInNeg) E EBar C_L C_R
+      hdx hσt hσs hE hEBar hCL hCR microSolve
+    let δψ := microSolve res.cellFluxMacro res.edgeFluxMacro res.edgeCurrent
+    let jTot := fun j ↦ res.edgeCurrent j + particleCurrent δψ (x j)
+    (∀ i, jTot i.succ - jTot i.castSucc +
+      (σt i * cellWidth x i * res.cellFluxTotal i -
+        σs i * cellWidth x i * res.cellFluxMacro i) = q i * cellWidth x i) ∧
+    (jTot (Fin.last I) - jTot 0 + ∑ i, (σt i * cellWidth x i * res.cellFluxTotal i -
+      σs i * cellWidth x i * res.cellFluxMacro i) = ∑ i, q i * cellWidth x i) ∧
+    (jTot 0 = C_L * (res.edgeFluxTotal 0 - inflowFluxPos ψInPos) + inflowCurrentPos ψInPos) ∧
+    (jTot (Fin.last I) =
+      C_R * (res.edgeFluxTotal (Fin.last I) - inflowFluxNeg ψInNeg) + inflowCurrentNeg ψInNeg) ∧
+    (particleCurrent δψ (x 0) = C_L * microEdgeMoment x δψ 0 0) ∧
+    (particleCurrent δψ (x (Fin.last I)) = C_R * microEdgeMoment x δψ 0 (Fin.last I)) ∧
+    (((∀ j, microEdgeMoment x δψ 0 j = 0) ∧ (∀ i, microCellMoment x δψ 0 i = 0) ∧
+      (∀ j, microEdgeMoment x δψ 2 j = 0) ∧ (∀ i, microCellMoment x δψ 2 i = 0) ∧
+      (∀ j, res.edgeFluxMacro j ≠ 0) ∧ (∀ i, res.cellFluxMacro i ≠ 0)) →
+      res.edgeFluxTotal = res.edgeFluxMacro ∧ res.cellFluxTotal = res.cellFluxMacro ∧
+      E = (fun _ ↦ (1 / 3 : ℝ)) ∧ EBar = (fun _ ↦ (1 / 3 : ℝ)) ∧
+      (res.edgeCurrent (Fin.last I) - res.edgeCurrent 0 +
+        ∑ i, (σt i - σs i) * cellWidth x i * res.cellFluxTotal i = ∑ i, q i * cellWidth x i)) := by
+  intro res δψ jTot
+  have hloqd := hmmtStep_isDiscreteLOQDSolution x σt σs q (inflowFluxPos ψInPos)
+    (inflowCurrentPos ψInPos) (inflowFluxNeg ψInNeg) (inflowCurrentNeg ψInNeg)
+    E EBar C_L C_R hdx hσt hσs hE hEBar hCL hCR microSolve
+  rcases hmicro with ⟨hmicro_bal, h0m, h0m', h0p, h0p', hIm, hIm', hIp, hIp',
+    hpos0, hpos1, hneg0, hneg1⟩
+  have hcell_tot : ∀ i : Fin I, jTot i.succ - jTot i.castSucc + (σt i * cellWidth x i *
+      res.cellFluxTotal i - σs i * cellWidth x i * res.cellFluxMacro i) = q i * cellWidth x i :=
+    fun i ↦ by
+      have h1 := hloqd.balance i; have h2 := hmicro_bal i; change _ = _; dsimp only [jTot]
+      rw [show res.cellFluxTotal i = res.cellFluxMacro i + microCellMoment x δψ 0 i from rfl]
+      linarith
+  have hglob_tot : jTot (Fin.last I) - jTot 0 + ∑ i, (σt i * cellWidth x i *
+      res.cellFluxTotal i - σs i * cellWidth x i * res.cellFluxMacro i) =
+      ∑ i, q i * cellWidth x i := by
+    have hsum := Finset.sum_congr (s₁ := Finset.univ) rfl fun i _ ↦ hcell_tot i
+    rwa [Finset.sum_add_distrib, sum_fin_succ_sub_castSucc_alg jTot] at hsum
+  rw [isHMMTFixedPoint_iff] at hfp; rcases hfp with ⟨hfpE, hfpEBar, hfpCL, hfpCR⟩
+  have hδJ0 : particleCurrent δψ (x 0) = C_L * microEdgeMoment x δψ 0 0 := by
+    rw [microEdgeMoment_zero, particleCurrent_def, scalarFlux_def]
+    exact micro_left_boundary_current_of_balance res.edgeFluxMacro res.edgeCurrent ψInPos C_L
+      (δψ (x 0)) h0m h0m' h0p h0p' hpos0 hpos1 hloqd.left_bc hfpCL hL_ne
+  have hδJI : particleCurrent δψ (x (Fin.last I)) = C_R * microEdgeMoment x δψ 0 (Fin.last I) := by
+    rw [microEdgeMoment_zero, particleCurrent_def, scalarFlux_def]
+    exact micro_right_boundary_current_of_balance res.edgeFluxMacro res.edgeCurrent ψInNeg C_R
+      (δψ (x (Fin.last I))) hIm hIm' hIp hIp' hneg0 hneg1 hloqd.right_bc hfpCR hR_ne
+  have hjTot0 : jTot 0 = C_L * (res.edgeFluxTotal 0 - inflowFluxPos ψInPos) +
+      inflowCurrentPos ψInPos := by
+    dsimp only [jTot]; rw [show res.edgeFluxTotal 0 =
+      res.edgeFluxMacro 0 + microEdgeMoment x δψ 0 0 from rfl, hδJ0, hloqd.left_bc]; ring
+  have hjTotI : jTot (Fin.last I) = C_R * (res.edgeFluxTotal (Fin.last I) -
+      inflowFluxNeg ψInNeg) + inflowCurrentNeg ψInNeg := by
+    dsimp only [jTot]; rw [show res.edgeFluxTotal (Fin.last I) =
+      res.edgeFluxMacro (Fin.last I) + microEdgeMoment x δψ 0 (Fin.last I) from rfl,
+      hδJI, hloqd.right_bc]; ring
+  refine ⟨hcell_tot, hglob_tot, hjTot0, hjTotI, hδJ0, hδJI, ?_⟩
+  rintro ⟨hm0e, hm0c, hm2e, hm2c, hΦe_ne, hΦc_ne⟩
+  refine ⟨
+    by ext j; change res.edgeFluxMacro j + microEdgeMoment x δψ 0 j = res.edgeFluxMacro j
+       rw [hm0e j, add_zero],
+    by ext i; change res.cellFluxMacro i + microCellMoment x δψ 0 i = res.cellFluxMacro i
+       rw [hm0c i, add_zero],
+    by ext j; have h := congrFun hfpE j; rw [← h]
+       change (1 / 3 * res.edgeFluxMacro j + microEdgeMoment x δψ 2 j) /
+         (res.edgeFluxMacro j + microEdgeMoment x δψ 0 j) = _
+       rw [hm0e, hm2e]; simp only [add_zero]; field_simp [hΦe_ne j],
+    by ext i; have h := congrFun hfpEBar i; rw [← h]
+       change (1 / 3 * res.cellFluxMacro i + microCellMoment x δψ 2 i) /
+         (res.cellFluxMacro i + microCellMoment x δψ 0 i) = _
+       rw [hm0c, hm2c]; simp only [add_zero]; field_simp [hΦc_ne i],
+    by have hbal := discrete_global_balance hloqd
+       rwa [show res.cellFluxTotal = res.cellFluxMacro from by
+         ext i; change res.cellFluxMacro i + microCellMoment x δψ 0 i = res.cellFluxMacro i
+         rw [hm0c i, add_zero]]⟩
 
 /-- **HMMT Fixed-Point Consistency and Transport Balance Theorem**: at any fixed point of the
 deterministic HMMT iteration whose micro solver satisfies `IsDiscreteMicroSolution`, the
@@ -1032,73 +1266,13 @@ theorem hmmt_fixedPoint_transport_balance {I : ℕ} {X : ℝ} {x : Fin (I + 1) �
       res.edgeFluxTotal = res.edgeFluxMacro ∧ res.cellFluxTotal = res.cellFluxMacro ∧
       E = (fun _ ↦ (1 / 3 : ℝ)) ∧ EBar = (fun _ ↦ (1 / 3 : ℝ)) ∧
       (res.edgeCurrent (Fin.last I) - res.edgeCurrent 0 +
-        ∑ i, (σt i - σs i) * cellWidth x i * res.cellFluxTotal i = ∑ i, q i * cellWidth x i)) := by
-  intro res δψ jTot
-  have hloqd := hmmtStep_isDiscreteLOQDSolution x σt σs q (inflowFluxPos ψInPos)
-    (inflowCurrentPos ψInPos) (inflowFluxNeg ψInNeg) (inflowCurrentNeg ψInNeg)
-    E EBar C_L C_R hdx hσt hσs hE hEBar hCL hCR microSolve
-  rcases hmicro with ⟨hδψ_cont, hδψx_cont, hderiv, hpde, hbcL, hbcR⟩
-  have hmicro_bal : ∀ i : Fin I, particleCurrent δψ (x i.succ) - particleCurrent δψ (x i.castSucc) +
-      σt i * cellWidth x i * microCellMoment x δψ 0 i = 0 := fun i ↦
-    micro_cell_balance_of_pde i (hmesh.strictMono (Fin.castSucc_lt_succ (i := i)))
-      (hloqd.balance i) (hδψ_cont i) (hδψx_cont i) (hderiv i) (hpde i)
-  have hcell_tot : ∀ i : Fin I, jTot i.succ - jTot i.castSucc + (σt i * cellWidth x i *
-      res.cellFluxTotal i - σs i * cellWidth x i * res.cellFluxMacro i) = q i * cellWidth x i :=
-    fun i ↦ by
-      have h1 := hloqd.balance i; have h2 := hmicro_bal i; change _ = _; dsimp only [jTot]
-      rw [show res.cellFluxTotal i = res.cellFluxMacro i + microCellMoment x δψ 0 i from rfl]
-      linarith
-  have hglob_tot : jTot (Fin.last I) - jTot 0 + ∑ i, (σt i * cellWidth x i *
-      res.cellFluxTotal i - σs i * cellWidth x i * res.cellFluxMacro i) =
-      ∑ i, q i * cellWidth x i := by
-    have hsum := Finset.sum_congr (s₁ := Finset.univ) rfl fun i _ ↦ hcell_tot i
-    rwa [Finset.sum_add_distrib, sum_fin_succ_sub_castSucc_alg jTot] at hsum
-  let i0 : Fin I := ⟨0, hmesh.pos⟩
-  let iLast : Fin I := ⟨I - 1, Nat.sub_lt hmesh.pos Nat.one_pos⟩
-  have hiLast : iLast.succ = Fin.last I := by
-    ext; simp only [iLast, Fin.val_succ, Fin.val_last]; have := hmesh.pos; omega
-  have hδψ0 := (hδψ_cont i0).comp (continuousOn_const.prodMk continuousOn_id) fun _ hμ ↦
-    ⟨⟨le_rfl, (hmesh.strictMono (Fin.castSucc_lt_succ (i := i0))).le⟩, hμ⟩
-  have hδψI := (hδψ_cont iLast).comp (continuousOn_const.prodMk continuousOn_id) fun _ hμ ↦
-    ⟨by rw [hiLast]; exact ⟨(hmesh.strictMono (Fin.castSucc_lt_succ (i := iLast))).le.trans_eq
-      (by rw [hiLast]), le_rfl⟩, hμ⟩
-  rw [isHMMTFixedPoint_iff] at hfp; rcases hfp with ⟨hfpE, hfpEBar, hfpCL, hfpCR⟩
-  have hδJ0 : particleCurrent δψ (x 0) = C_L * microEdgeMoment x δψ 0 0 := by
-    rw [microEdgeMoment_zero, particleCurrent_def, scalarFlux_def]
-    exact micro_left_boundary_current_of_fp res.edgeFluxMacro res.edgeCurrent ψInPos C_L
-      (δψ (x 0)) hδψ0 hbcL hloqd.left_bc hfpCL hL_ne
-  have hδJI : particleCurrent δψ (x (Fin.last I)) = C_R * microEdgeMoment x δψ 0 (Fin.last I) := by
-    rw [microEdgeMoment_zero, particleCurrent_def, scalarFlux_def]
-    exact micro_right_boundary_current_of_fp res.edgeFluxMacro res.edgeCurrent ψInNeg C_R
-      (δψ (x (Fin.last I))) hδψI hbcR hloqd.right_bc hfpCR hR_ne
-  have hjTot0 : jTot 0 = C_L * (res.edgeFluxTotal 0 - inflowFluxPos ψInPos) +
-      inflowCurrentPos ψInPos := by
-    dsimp only [jTot]; rw [show res.edgeFluxTotal 0 =
-      res.edgeFluxMacro 0 + microEdgeMoment x δψ 0 0 from rfl, hδJ0, hloqd.left_bc]; ring
-  have hjTotI : jTot (Fin.last I) = C_R * (res.edgeFluxTotal (Fin.last I) -
-      inflowFluxNeg ψInNeg) + inflowCurrentNeg ψInNeg := by
-    dsimp only [jTot]; rw [show res.edgeFluxTotal (Fin.last I) =
-      res.edgeFluxMacro (Fin.last I) + microEdgeMoment x δψ 0 (Fin.last I) from rfl,
-      hδJI, hloqd.right_bc]; ring
-  refine ⟨hcell_tot, hglob_tot, hjTot0, hjTotI, hδJ0, hδJI, ?_⟩
-  rintro ⟨hm0e, hm0c, hm2e, hm2c, hΦe_ne, hΦc_ne⟩
-  refine ⟨
-    by ext j; change res.edgeFluxMacro j + microEdgeMoment x δψ 0 j = res.edgeFluxMacro j
-       rw [hm0e j, add_zero],
-    by ext i; change res.cellFluxMacro i + microCellMoment x δψ 0 i = res.cellFluxMacro i
-       rw [hm0c i, add_zero],
-    by ext j; have h := congrFun hfpE j; rw [← h]
-       change (1 / 3 * res.edgeFluxMacro j + microEdgeMoment x δψ 2 j) /
-         (res.edgeFluxMacro j + microEdgeMoment x δψ 0 j) = _
-       rw [hm0e, hm2e]; simp only [add_zero]; field_simp [hΦe_ne j],
-    by ext i; have h := congrFun hfpEBar i; rw [← h]
-       change (1 / 3 * res.cellFluxMacro i + microCellMoment x δψ 2 i) /
-         (res.cellFluxMacro i + microCellMoment x δψ 0 i) = _
-       rw [hm0c, hm2c]; simp only [add_zero]; field_simp [hΦc_ne i],
-    by have hbal := discrete_global_balance hloqd
-       rwa [show res.cellFluxTotal = res.cellFluxMacro from by
-         ext i; change res.cellFluxMacro i + microCellMoment x δψ 0 i = res.cellFluxMacro i
-         rw [hm0c i, add_zero]]⟩
+        ∑ i, (σt i - σs i) * cellWidth x i * res.cellFluxTotal i = ∑ i, q i * cellWidth x i)) :=
+  hmmt_fixedPoint_transport_balance_of_balance hdx hσt hσs hE hEBar hCL hCR microSolve hfp
+    (hmicro.toIsDiscreteMicroBalance hmesh
+      (hmmtStep_isDiscreteLOQDSolution x σt σs q (inflowFluxPos ψInPos)
+        (inflowCurrentPos ψInPos) (inflowFluxNeg ψInNeg) (inflowCurrentNeg ψInNeg)
+        E EBar C_L C_R hdx hσt hσs hE hEBar hCL hCR microSolve).balance)
+    hL_ne hR_ne
 
 /-- Non-vacuity fixed-point witness on `uniformTwoCellMesh` with isotropic parameters. -/
 theorem hmmtStep_isotropicTwoCell_fixedPoint :

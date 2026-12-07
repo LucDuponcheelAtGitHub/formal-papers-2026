@@ -35,7 +35,7 @@ axioms:
 - Orthonormal Hilbert basis `haarWaveletBasisPos` of $L^2(\mathbb{R}_+, \lambda)$.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2608_02103
 
@@ -60,7 +60,7 @@ omit [Fact p.Prime] in
 /-- Definitional unfolding of `padicWaveletChar`. -/
 theorem padicWaveletChar_def (k ℓ : ℤ) :
     padicWaveletChar p k ℓ =
-      Complex.exp (2 * Real.pi * Complex.I * (k : ℂ) * (ℓ : ℂ) / (p : ℂ)) := rfl
+      Complex.exp (2 * Real.pi * Complex.I * (k : ℂ) * (ℓ : ℂ) / (p : ℂ)) := by rfl
 
 omit [Fact p.Prime] in
 private lemma padicWaveletChar_conj (k ℓ : ℤ) :
@@ -201,7 +201,7 @@ def haarCell (r : ℤ) (n : ℕ) : Set ℝ :=
 omit [Fact p.Prime] in
 /-- Definitional unfolding of `haarCell`. -/
 theorem haarCell_def (r : ℤ) (n : ℕ) :
-    haarCell p r n = Set.Ico ((n : ℝ) * (p : ℝ) ^ r) (((n : ℝ) + 1) * (p : ℝ) ^ r) := rfl
+    haarCell p r n = Set.Ico ((n : ℝ) * (p : ℝ) ^ r) (((n : ℝ) + 1) * (p : ℝ) ^ r) := by rfl
 
 omit [Fact p.Prime] in
 /-- Every `haarCell p r n` is Borel measurable. -/

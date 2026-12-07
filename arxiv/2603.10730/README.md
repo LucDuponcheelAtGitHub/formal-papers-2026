@@ -1,5 +1,7 @@
 # Efficient Design of Continuation Methods for Hyperbolic Transport Problems in Porous Media
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of the mathematical theory, discretization analysis, homotopy continuation designs, curve traceability metrics, and Riemann benchmark symmetries from Peter von Schultzendorff, Jakub Wiktor Both, Jan Martin Nordbotten, and Tor Harald Sandve, *Efficient design of continuation methods for hyperbolic transport problems in porous media* (`arXiv:2603.10730v1`, 2026). All results are proved under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`).
 
 ## Formalization Notes

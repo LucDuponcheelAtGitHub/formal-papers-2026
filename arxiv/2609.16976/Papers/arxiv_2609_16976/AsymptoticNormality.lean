@@ -13,7 +13,7 @@ module
 public import PaperLib.Probability.CentralLimitTheorem.LindebergFeller
 public import PaperLib.Probability.CentralLimitTheorem.PolyaSlutsky
 public import PaperLib.Probability.Malliavin.NourdinPeccati
-public import Papers.arxiv_2609_16976.FiniteSample
+public import Papers.arxiv_2609_16976.MalliavinIsonormal
 
 import PaperLib.Probability.Malliavin.DerivativeSkorokhod.HermiteSobolev
 import Mathlib.MeasureTheory.Measure.CharacteristicFunction.Basic
@@ -24,10 +24,11 @@ import TauCeti.Analysis.Matrix.Spectrum
 /-!
 # Asymptotic Normality, Second Wiener Chaos Malliavin Proof, and Special Cases
 
-Exact and asymptotic normality of the drift and scale MLEs (`Theorem \ref{th:an}`), joint
-convergence with diagonal limiting covariance, `Lemma \ref{le:malliavin}` (`eq:mall`) and the
-second Wiener chaos / Nourdin–Peccati proof of `eq:an-alpha`, special-case Hurst parameter models
-(`Remark \ref{re:special}`), and an explicit joint non-vacuity witness (`arXiv:2609.16976`).
+Exact and asymptotic normality of the drift and scale MLEs (Theorem 4.12), joint convergence with
+diagonal limiting covariance, Lemma 4.13 (Equation (4.10)) and the second Wiener chaos /
+Nourdin–Peccati proof of Equation (4.9) (both on `stdGaussianPi (Fin N)` here and on an arbitrary
+ambient real Hilbert space `ℌ` in `MalliavinIsonormal`), special-case Hurst parameter models
+(Remark 4.14), and an explicit joint non-vacuity witness (`arXiv:2609.16976v1`).
 -/
 
 public section
@@ -39,7 +40,7 @@ namespace Papers.arxiv_2609_16976
 
 section AsymptoticNormalityDefinitions
 
-/-- Normalized drift estimator `√d_N (θ̂^{(N)} - θ)` (`eq:an-theta`). -/
+/-- Normalized drift estimator `√d_N (θ̂^{(N)} - θ)` (Equation (4.8)). -/
 noncomputable def driftAsympStat (h : ℝ) {m : ℕ} (H : Fin m → ℝ) (N : ℕ) (θ : ℝ)
     (z : Fin N → ℝ) : ℝ :=
   Real.sqrt (infoScalar h H N) * (thetaHat h H N z - θ)
@@ -53,22 +54,6 @@ lemma driftAsympStat_apply (h : ℝ) {m : ℕ} (H : Fin m → ℝ) (N : ℕ) (θ
     driftAsympStat h H N θ z = Real.sqrt (infoScalar h H N) * (thetaHat h H N z - θ) := by
   rfl
 
-/-- Normalized scale estimator `F_N = (1 / α²) √(N / 2) (α̂_N² - α²)` (`eq:an-alpha`). -/
-noncomputable def scaleAsympStat (h : ℝ) {m : ℕ} (H : Fin m → ℝ) (N : ℕ) (α : ℝ)
-    (z : Fin N → ℝ) : ℝ :=
-  (1 / α ^ 2) * Real.sqrt ((N : ℝ) / 2) * (alphaSqHat h H N z - α ^ 2)
-
-lemma scaleAsympStat_def (h : ℝ) {m : ℕ} (H : Fin m → ℝ) (N : ℕ) (α : ℝ) :
-    scaleAsympStat h H N α =
-      fun z ↦ (1 / α ^ 2) * Real.sqrt ((N : ℝ) / 2) * (alphaSqHat h H N z - α ^ 2) := by
-  rfl
-
-@[simp]
-lemma scaleAsympStat_apply (h : ℝ) {m : ℕ} (H : Fin m → ℝ) (N : ℕ) (α : ℝ) (z : Fin N → ℝ) :
-    scaleAsympStat h H N α z =
-      (1 / α ^ 2) * Real.sqrt ((N : ℝ) / 2) * (alphaSqHat h H N z - α ^ 2) := by
-  rfl
-
 end AsymptoticNormalityDefinitions
 
 section AsymptoticNormalityElementary
@@ -77,16 +62,6 @@ private lemma measurable_driftAsympStat (h : ℝ) {m : ℕ} (H : Fin m → ℝ) 
     Measurable fun z : EuclideanSpace ℝ (Fin N) ↦ driftAsympStat h H N θ z.ofLp := by
   simp only [driftAsympStat_def, thetaHat_def, dotProduct, Matrix.mulVec]
   fun_prop
-
-private lemma measurable_scaleAsympStat (h : ℝ) {m : ℕ} (H : Fin m → ℝ) (N : ℕ) (α : ℝ) :
-    Measurable fun z : EuclideanSpace ℝ (Fin N) ↦ scaleAsympStat h H N α z.ofLp := by
-  simp only [scaleAsympStat_def, alphaSqHat_def, dotProduct, Matrix.mulVec]
-  fun_prop
-
-lemma modelLaw_isProbabilityMeasure (h : ℝ) {m : ℕ} (H : Fin m → ℝ) (N : ℕ) (θ α : ℝ) :
-    IsProbabilityMeasure (modelLaw h H N θ α) := by
-  rw [modelLaw_def]
-  infer_instance
 
 private lemma tendstoInDistribution_gridSample_of_modelLaw
     {Ω : Type*} [MeasurableSpace Ω] {m : ℕ} (hm : 0 < m) {H : Fin m → ℝ}
@@ -121,7 +96,7 @@ private lemma tendstoInDistribution_gridSample_of_modelLaw
       (.of_forall fun ω ↦ by simp [Function.comp_apply, gridSampleLp_def])
   exact hcomp.map_eq.symm
 
-/-- **Theorem `th:an` (`eq:an-theta`, canonical law)**: for every `N ≥ 1`,
+/-- **Theorem 4.12 (Equation (4.8), canonical law)**: for every `N ≥ 1`,
 `√d_N (θ̂^{(N)} - θ) ~ N(0, α²)`. -/
 theorem hasLaw_driftAsympStat_modelLaw {h : ℝ} (hh : 0 < h) {m : ℕ} (hm : 0 < m)
     {H : Fin m → ℝ} (hH : IsValidHurstVector H) {N : ℕ} (hN : 1 ≤ N) (θ : ℝ)
@@ -141,7 +116,7 @@ theorem hasLaw_driftAsympStat_modelLaw {h : ℝ} (hh : 0 < h) {m : ℕ} (hm : 0 
   rw [hmul.map_eq, mul_one]
   congr 1
 
-/-- **Theorem `th:an` (`eq:an-theta`, process form)**: for every `N ≥ 1`,
+/-- **Theorem 4.12 (Equation (4.8), process form)**: for every `N ≥ 1`,
 `√d_N (θ̂^{(N)} - θ) ~ N(0, α²)` on `(Ω, P)`. -/
 theorem hasLaw_driftAsympStat {Ω : Type*} [MeasurableSpace Ω] {m : ℕ} (hm : 0 < m)
     {H : Fin m → ℝ} (hH : IsValidHurstVector H) {B : Fin m → ℝ≥0 → Ω → ℝ} {P : Measure Ω}
@@ -157,7 +132,7 @@ theorem hasLaw_driftAsympStat {Ω : Type*} [MeasurableSpace Ω] {m : ℕ} (hm : 
     ext ω; rw [Function.comp_apply, gridSampleLp_def]
   rwa [hfn] at hmod
 
-/-- **Theorem `th:an` (`eq:an-theta`, canonical asymptotic convergence)**:
+/-- **Theorem 4.12 (Equation (4.8), canonical asymptotic convergence)**:
 `√d_N (θ̂^{(N)} - θ) →^d N(0, α²)` as `N → ∞`. -/
 theorem tendstoInDistribution_driftAsympStat_modelLaw {h : ℝ} (hh : 0 < h) {m : ℕ} (hm : 0 < m)
     {H : Fin m → ℝ} (hH : IsValidHurstVector H) (θ : ℝ) {α : ℝ} (hα : 0 < α)
@@ -175,7 +150,7 @@ theorem tendstoInDistribution_driftAsympStat_modelLaw {h : ℝ} (hh : 0 < h) {m 
   apply ProbabilityMeasure.toMeasure_injective
   exact (hasLaw_driftAsympStat_modelLaw hh hm hH hN θ hα).map_eq.trans hW.map_eq.symm
 
-/-- **Theorem `th:an` (`eq:an-theta`, process-level convergence)**:
+/-- **Theorem 4.12 (Equation (4.8), process-level convergence)**:
 `√d_N (θ̂^{(N)}(Z) - θ) →^d N(0, α²)` on `(Ω, P)` as `N → ∞`. -/
 theorem tendstoInDistribution_driftAsympStat {Ω : Type*} [MeasurableSpace Ω] {m : ℕ} (hm : 0 < m)
     {H : Fin m → ℝ} (hH : IsValidHurstVector H) {B : Fin m → ℝ≥0 → Ω → ℝ} {P : Measure Ω}
@@ -369,7 +344,7 @@ where
     simp only [alphaSqHat_def, dotProduct, Matrix.mulVec]
     fun_prop
 
-/-- **Theorem `th:an` (`eq:an-alpha`, canonical law, elementary CLT + Slutsky proof)**:
+/-- **Theorem 4.12 (Equation (4.9), canonical law, elementary CLT + Slutsky proof)**:
 `F_N = (1 / α²) √(N / 2) (α̂_N² - α²) →^d N(0, 1)` under `modelLaw h H N θ α`. -/
 theorem tendstoInDistribution_scaleAsympStat_modelLaw
     {h : ℝ} (hh : 0 < h) {m : ℕ} (hm : 0 < m) {H : Fin m → ℝ} (hH : IsValidHurstVector H)
@@ -444,7 +419,7 @@ theorem tendstoInDistribution_scaleAsympStat_modelLaw
   rw [Real.sq_sqrt hN0.le]
   ring
 
-/-- **Theorem `th:an` (`eq:an-alpha`, process-level convergence)**:
+/-- **Theorem 4.12 (Equation (4.9), process-level convergence)**:
 `F_N(Z) = (1 / α²) √(N / 2) (α̂_N²(Z) - α²) →^d N(0, 1)` on `(Ω, P)`. -/
 theorem tendstoInDistribution_scaleAsympStat {Ω : Type*} [MeasurableSpace Ω] {m : ℕ} (hm : 0 < m)
     {H : Fin m → ℝ} (hH : IsValidHurstVector H) {B : Fin m → ℝ≥0 → Ω → ℝ} {P : Measure Ω}
@@ -534,7 +509,7 @@ theorem indepFun_driftAsympStat_scaleAsympStat_modelLaw {h : ℝ} (hh : 0 < h) {
     exact indepFun_const_left _ _
   · have hN1 : 1 ≤ N := Nat.one_le_iff_ne_zero.mpr hN0
     have hind := indepFun_thetaHat_alphaSqHat_modelLaw hh hm hH hN1 θ hα
-    exact hind.comp
+    simpa only [Function.comp_def, driftAsympStat_apply, scaleAsympStat_apply] using hind.comp
       (φ := fun t ↦ Real.sqrt (infoScalar h H N) * (t - θ))
       (ψ := fun s ↦ (1 / α ^ 2) * Real.sqrt ((N : ℝ) / 2) * (s - α ^ 2))
       (by fun_prop) (by fun_prop)
@@ -555,12 +530,12 @@ theorem indepFun_driftAsympStat_scaleAsympStat {Ω : Type*} [MeasurableSpace Ω]
     exact indepFun_const_left _ _
   · have hN1 : 1 ≤ N := Nat.one_le_iff_ne_zero.mpr hN0
     have hind := indepFun_thetaHat_alphaSqHat hm hH hB hh hN1 θ hα
-    exact hind.comp
+    simpa only [Function.comp_def, driftAsympStat_apply, scaleAsympStat_apply] using hind.comp
       (φ := fun t ↦ Real.sqrt (infoScalar h H N) * (t - θ))
       (ψ := fun s ↦ (1 / α ^ 2) * Real.sqrt ((N : ℝ) / 2) * (s - α ^ 2))
       (by fun_prop) (by fun_prop)
 
-/-- **Theorem `th:an` (joint convergence with diagonal covariance, canonical law)**:
+/-- **Theorem 4.12 (joint convergence with diagonal covariance, canonical law)**:
 `(√d_N (θ̂ - θ), F_N) →^d (W₁, W₂)` with `W₁ ~ N(0, α²)`, `W₂ ~ N(0, 1)`, `IndepFun W₁ W₂ ν`,
 and diagonal covariance `cov[W₁, W₂; ν] = 0`. -/
 theorem tendstoInDistribution_joint_asymptoticNormality_modelLaw
@@ -592,7 +567,7 @@ theorem tendstoInDistribution_joint_asymptoticNormality_modelLaw
       (hW₂.memLp (memLp_id_gaussianReal 2))
   exact ⟨hconv, hV₁, hV₂, hcov⟩
 
-/-- **Theorem `th:an` (joint convergence with diagonal covariance, process form)**:
+/-- **Theorem 4.12 (joint convergence with diagonal covariance, process form)**:
 `(√d_N (θ̂(Z) - θ), F_N(Z)) →^d (W₁, W₂)` on `(Ω, P)` with `cov[W₁, W₂; ν] = 0`. -/
 theorem tendstoInDistribution_joint_asymptoticNormality
     {Ω : Type*} [MeasurableSpace Ω] {m : ℕ} (hm : 0 < m) {H : Fin m → ℝ}
@@ -631,63 +606,6 @@ section MalliavinSecondChaosProof
 noncomputable abbrev stdGaussianPi (ι : Type*) [Fintype ι] : Measure (ι → ℝ) :=
   Measure.pi fun _ : ι ↦ gaussianReal (0 : ℝ) (1 : ℝ≥0)
 
-lemma isHermitian_canonProjMatrix (h : ℝ) {m : ℕ} (H : Fin m → ℝ) (N : ℕ) :
-    (canonProjMatrix h H N).IsHermitian := by
-  rw [Matrix.IsHermitian, Matrix.conjTranspose_eq_transpose_of_trivial]
-  exact canonProjMatrix_isSymm h H N
-
-/-- Eigenvalues `μ_i` of `canonProjMatrix h H N` (`Lemma \ref{le:canon}`, `\ref{le:malliavin}`). -/
-noncomputable def canonProjEigenvalues (h : ℝ) {m : ℕ} (H : Fin m → ℝ) (N : ℕ) : Fin N → ℝ :=
-  (isHermitian_canonProjMatrix h H N).eigenvalues
-
-lemma canonProjEigenvalues_def (h : ℝ) {m : ℕ} (H : Fin m → ℝ) (N : ℕ) :
-    canonProjEigenvalues h H N = (isHermitian_canonProjMatrix h H N).eigenvalues := by rfl
-
-lemma canonProjEigenvalues_sq {h : ℝ} (hh : 0 < h) {m : ℕ} (hm : 0 < m)
-    {H : Fin m → ℝ} (hH : IsValidHurstVector H) {N : ℕ} (hN : 1 ≤ N) (i : Fin N) :
-    canonProjEigenvalues h H N i ^ 2 = canonProjEigenvalues h H N i := by
-  let hP := isHermitian_canonProjMatrix h H N
-  let b := hP.eigenvectorBasis
-  let μ := canonProjEigenvalues h H N
-  have hv : canonProjMatrix h H N *ᵥ (b i).ofLp = μ i • (b i).ofLp := hP.mulVec_eigenvectorBasis i
-  have hv2 : (canonProjMatrix h H N * canonProjMatrix h H N) *ᵥ (b i).ofLp =
-      (μ i ^ 2) • (b i).ofLp := by
-    rw [← Matrix.mulVec_mulVec, hv, Matrix.mulVec_smul, hv, smul_smul, sq]
-  rw [canonProjMatrix_mul_self hh hm hH hN, hv] at hv2
-  have hne : (b i).ofLp ≠ 0 := fun h0 ↦ by
-    have hnorm := b.orthonormal.1 i
-    have hbi0 : b i = 0 := by ext k; exact congrFun h0 k
-    rw [hbi0, norm_zero] at hnorm
-    norm_num at hnorm
-  have hsub : (μ i - μ i ^ 2) • (b i).ofLp = 0 := by rw [sub_smul, sub_eq_zero]; exact hv2
-  exact (sub_eq_zero.mp ((smul_eq_zero.mp hsub).resolve_right hne)).symm
-
-lemma sum_canonProjEigenvalues {h : ℝ} (hh : 0 < h) {m : ℕ} (hm : 0 < m)
-    {H : Fin m → ℝ} (hH : IsValidHurstVector H) {N : ℕ} (hN : 1 ≤ N) :
-    ∑ i : Fin N, canonProjEigenvalues h H N i = (N : ℝ) - 1 := by
-  have h1 := (isHermitian_canonProjMatrix h H N).trace_eq_sum_eigenvalues
-  simp only [RCLike.ofReal_real_eq_id, id_eq] at h1
-  rw [canonProjEigenvalues_def, ← h1, trace_canonProjMatrix hh hm hH hN]
-
-private lemma canonProjMatrix_quadForm_eigenvectorBasis (h : ℝ) {m : ℕ} (H : Fin m → ℝ)
-    (N : ℕ) (v : EuclideanSpace ℝ (Fin N)) :
-    v.ofLp ⬝ᵥ (canonProjMatrix h H N *ᵥ v.ofLp) =
-      ∑ i : Fin N, canonProjEigenvalues h H N i *
-        ((isHermitian_canonProjMatrix h H N).eigenvectorBasis.repr v i) ^ 2 := by
-  let hP := isHermitian_canonProjMatrix h H N
-  let b := hP.eigenvectorBasis
-  have hlin : v.ofLp ⬝ᵥ (canonProjMatrix h H N *ᵥ v.ofLp) =
-      ⟪v, (canonProjMatrix h H N).toEuclideanLin v⟫ := by
-    rw [PiLp.inner_apply]; simp only [RCLike.inner_apply, conj_trivial]
-    change _ = ((canonProjMatrix h H N).toEuclideanLin v).ofLp ⬝ᵥ v.ofLp
-    rw [dotProduct_comm]; rfl
-  let c : Fin N → ℝ := fun j ↦ ⟪b j, v⟫
-  have hv_sum : v = ∑ j : Fin N, c j • b j := (b.sum_repr' v).symm
-  rw [hlin]; conv_lhs => rw [hv_sum]
-  simpa [c, canonProjEigenvalues_def, hP, b, Real.norm_eq_abs, sq_abs,
-    OrthonormalBasis.repr_apply_apply] using
-    Matrix.IsHermitian.inner_toEuclideanLin_sum_smul_eigenvectorBasis hP c
-
 private lemma hasLaw_eigenvectorBasis_ofLp_stdGaussianPi {h : ℝ} (hh : 0 < h) {m : ℕ}
     (hm : 0 < m) {H : Fin m → ℝ} (hH : IsValidHurstVector H) (N : ℕ) (θ : ℝ)
     {α : ℝ} (hα : α ≠ 0) :
@@ -712,7 +630,7 @@ private lemma hasLaw_eigenvectorBasis_ofLp_stdGaussianPi {h : ℝ} (hh : 0 < h) 
       (stdGaussianPi (Fin N)) (stdGaussian (EuclideanSpace ℝ (Fin N)))).comp hrepr
 
 /-- Canonical 2nd-Wiener-chaos element `\widetilde{G}_N = (2N)^{-1/2} \sum_i \mu_i (y_i^2 - 1)`
-in `L²(stdGaussianPi (Fin N))` (`Lemma \ref{le:malliavin}`). -/
+in `L²(stdGaussianPi (Fin N))` (`Lemma 4.13`). -/
 noncomputable def malliavinScaleChaos (h : ℝ) {m : ℕ} (H : Fin m → ℝ) (N : ℕ) :
     Lp ℝ 2 (stdGaussianPi (Fin N)) :=
   ∑ i : Fin N,
@@ -767,7 +685,7 @@ private lemma coeFn_finsetSum_lp {α : Type*} [MeasurableSpace α] {μ : Measure
     rw [hadd, Pi.add_apply, hsum]
 
 /-- Almost-everywhere quadratic formula for `malliavinScaleChaos h H N`
-(`Lemma \ref{le:malliavin}`). -/
+(`Lemma 4.13`). -/
 theorem malliavinScaleChaos_ae_eq (h : ℝ) {m : ℕ} (H : Fin m → ℝ) (N : ℕ) :
     (⇑(malliavinScaleChaos h H N) : (Fin N → ℝ) → ℝ) =ᵐ[stdGaussianPi (Fin N)]
       fun y ↦ (Real.sqrt (2 * (N : ℝ)))⁻¹ *
@@ -791,14 +709,14 @@ theorem malliavinScaleChaos_ae_eq (h : ℝ) {m : ℕ} (H : Fin m → ℝ) (N : �
   rw [malliavinScaleChaos_def, hsum, Finset.mul_sum]
   exact Finset.sum_congr rfl fun i _ ↦ hy i
 
-/-- **Lemma `le:malliavin` (2nd Wiener chaos membership)**:
+/-- **Lemma 4.13 (2nd Wiener chaos membership)**:
 `\widetilde{G}_N ∈ wienerChaosSubmodule (Fin N) 2`. -/
 theorem malliavinScaleChaos_mem_wienerChaosSubmodule (h : ℝ) {m : ℕ} (H : Fin m → ℝ) (N : ℕ) :
     malliavinScaleChaos h H N ∈ wienerChaosSubmodule (Fin N) 2 :=
   Submodule.sum_mem _ fun i _ ↦ Submodule.smul_mem _ _
     (gaussianHermitePiBasis_mem_wienerChaosSubmodule (two_smul_single_mem_fiber i))
 
-/-- **Lemma `le:malliavin` (Second moment)**: `E[\widetilde{G}_N²] = (N - 1) / N` for `1 ≤ N`. -/
+/-- **Lemma 4.13 (Second moment)**: `E[\widetilde{G}_N²] = (N - 1) / N` for `1 ≤ N`. -/
 theorem integral_malliavinScaleChaos_sq {h : ℝ} (hh : 0 < h) {m : ℕ} (hm : 0 < m)
     {H : Fin m → ℝ} (hH : IsValidHurstVector H) {N : ℕ} (hN : 1 ≤ N) :
     ∫ y, (malliavinScaleChaos h H N y) ^ 2 ∂(stdGaussianPi (Fin N)) = ((N : ℝ) - 1) / N := by
@@ -883,9 +801,11 @@ private lemma hasMalliavinDerivative_finsetSum {ι κ : Type*} [Fintype ι] [Dec
     exact (h k (Finset.mem_insert_self k s)).add
       (ih fun l hl ↦ h l (Finset.mem_insert_of_mem hl))
 
-/-- **Lemma `le:malliavin` (`eq:mall`, canonical Gaussian coordinate form)**:
+/-- **Lemma 4.13 (Equation (4.10), canonical Gaussian coordinate form)**:
 `‖D \widetilde{G}_N‖_{\Hi}² = (2 / N) \sum_i \mu_i y_i²` almost everywhere on
-`(Fin N → ℝ, stdGaussianPi (Fin N))`. -/
+`(Fin N → ℝ, stdGaussianPi (Fin N))`. See `isonormalDeriv_norm_sq_malliavinScaleChaosIsonormal`
+and `isonormalDeriv_norm_sq_malliavinScaleChaosIsonormal_of_whiten` in `MalliavinIsonormal` for the
+pointwise `P`-a.e. identity on an arbitrary real Hilbert space `ℌ`. -/
 theorem malliavinDeriv_norm_sq_malliavinScaleChaos {h : ℝ} (hh : 0 < h) {m : ℕ} (hm : 0 < m)
     {H : Fin m → ℝ} (hH : IsValidHurstVector H) {N : ℕ} (hN : 1 ≤ N) :
     ∀ᵐ y ∂(stdGaussianPi (Fin N)),
@@ -945,7 +865,7 @@ private lemma quad_eigenvectorBasis_eq_alphaSqHat {h : ℝ} (hh : 0 < h) {m : �
     (canon_alphaSqHat_eq hh hm hH hN hzu).1]
   field_simp [hα]
 
-/-- **Lemma `le:malliavin` (`eq:mall`, distributional law under `modelLaw`)**:
+/-- **Lemma 4.13 (Equation (4.10), distributional law under `modelLaw`)**:
 the law of `‖D \widetilde{G}_N‖_{\Hi}²` under `stdGaussianPi (Fin N)` equals the law of
 `2 \widehat{\alpha}_N² / \alpha²` under `modelLaw h H N θ α`. -/
 theorem hasLaw_malliavinDeriv_norm_sq_eq_two_mul_alphaSqHat_div
@@ -976,7 +896,7 @@ theorem hasLaw_malliavinDeriv_norm_sq_eq_two_mul_alphaSqHat_div
   rw [quad_eigenvectorBasis_eq_alphaSqHat hh hm hH hN θ hα.ne' z]
   field_simp [hN0]
 
-/-- **Lemma `le:malliavin` (`eq:mall`, process-level distributional law)**:
+/-- **Lemma 4.13 (Equation (4.10), process-level distributional law)**:
 the law of `‖D \widetilde{G}_N‖_{\Hi}²` under `stdGaussianPi (Fin N)` equals the law of
 `2 \widehat{\alpha}_N²(Z) / \alpha²` on `(Ω, P)`. -/
 theorem hasLaw_malliavinDeriv_norm_sq_eq_two_mul_alphaSqHat_div_process
@@ -1093,7 +1013,7 @@ private lemma integral_abs_malliavinDeriv_norm_sq_sub_le
       ∂(modelLaw h H N 0 1) := integral_nonneg fun _ ↦ abs_nonneg _
   simpa only [Real.sqrt_sq hnn] using Real.sqrt_le_sqrt hsq_le
 
-/-- **Quantitative Nourdin–Peccati `W₁` bound for `\widetilde{G}_N`** (`Lemma \ref{le:malliavin}`):
+/-- **Quantitative Nourdin–Peccati `W₁` bound for `\widetilde{G}_N`** (`Lemma 4.13`):
 `W₁(Law(\widetilde{G}_N), N(0, 1)) ≤ √(2 / π) √((2N - 1) / N²)` for `2 ≤ N`. -/
 theorem wassersteinEDist_one_map_malliavinScaleChaos_le
     {h : ℝ} (hh : 0 < h) {m : ℕ} (hm : 0 < m) {H : Fin m → ℝ} (hH : IsValidHurstVector H)
@@ -1196,9 +1116,9 @@ private lemma tendstoInDistribution_malliavinScaleChaos
   exact hcf.trans (mul_le_mul_of_nonneg_left (mul_le_mul_of_nonneg_left
     (integral_abs_malliavinDeriv_norm_sq_sub_le hh hm hH hN) (by positivity)) zero_le_two)
 
-/-- **Theorem `th:an` (`eq:an-alpha`, Second proof via Malliavin calculus / Nualart–Ortiz-Latorre,
+/-- **Theorem 4.12 (Equation (4.9), Second proof via Malliavin calculus / Nualart–Ortiz-Latorre,
 canonical law)**: `F_N →^d N(0, 1)` under `modelLaw h H N θ α`, proved from
-`Lemma \ref{le:malliavin}` (`malliavinScaleChaos_mem_wienerChaosSubmodule`, `eq:mall`),
+`Lemma 4.13` (`malliavinScaleChaos_mem_wienerChaosSubmodule`, Equation (4.10)),
 `mse_alphaSqHat_modelLaw`, and `NourdinPeccati` without invoking the exact chi-square CLT. -/
 theorem tendstoInDistribution_scaleAsympStat_malliavin_modelLaw
     {h : ℝ} (hh : 0 < h) {m : ℕ} (hm : 0 < m) {H : Fin m → ℝ} (hH : IsValidHurstVector H)
@@ -1235,7 +1155,7 @@ theorem tendstoInDistribution_scaleAsympStat_malliavin_modelLaw
         rw [Set.mem_ofPred_eq, hdist] at hz; linarith,
     measureReal_empty]
 
-/-- **Theorem `th:an` (`eq:an-alpha`, Second proof via Malliavin calculus / Nualart–Ortiz-Latorre,
+/-- **Theorem 4.12 (Equation (4.9), Second proof via Malliavin calculus / Nualart–Ortiz-Latorre,
 process form)**: `F_N(Z) →^d N(0, 1)` on `(Ω, P)`. -/
 theorem tendstoInDistribution_scaleAsympStat_malliavin
     {Ω : Type*} [MeasurableSpace Ω] {m : ℕ} (hm : 0 < m) {H : Fin m → ℝ}
@@ -1256,7 +1176,7 @@ end MalliavinSecondChaosProof
 section SpecialCasesRemark
 
 /-- **(a)** Standard Brownian motion with drift (`m = 1`, `H_1 = 1/2`,
-`Remark \ref{re:special}`). -/
+Remark 4.14). -/
 noncomputable def brownianHurstVec : Fin 1 → ℝ := fun _ ↦ 1 / 2
 
 lemma isValidHurstVector_brownianHurstVec : IsValidHurstVector brownianHurstVec := by
@@ -1266,7 +1186,7 @@ private lemma not_isLongMemoryHurstVector_brownianHurstVec :
     ¬ IsLongMemoryHurstVector brownianHurstVec := by
   rw [isLongMemoryHurstVector_iff]; intro h; have h0 := (h 0).1; norm_num [brownianHurstVec] at h0
 
-/-- **(b)** Drifted single-component fBm (`m = 1`, `H_1 ∈ (1/2, 1)`, `Remark \ref{re:special}`). -/
+/-- **(b)** Drifted single-component fBm (`m = 1`, `H_1 ∈ (1/2, 1)`, Remark 4.14). -/
 def singleFbmHurstVec (H₁ : ℝ) : Fin 1 → ℝ := fun _ ↦ H₁
 
 lemma isLongMemoryHurstVector_singleFbmHurstVec {H₁ : ℝ}
@@ -1280,7 +1200,7 @@ lemma isValidHurstVector_singleFbmHurstVec {H₁ : ℝ}
   (isLongMemoryHurstVector_singleFbmHurstVec hH₁).isValidHurstVector
 
 /-- **(c)** Mixed fBm (`m = 2`, `H = (1/2, H_2)` with `H_2 ∈ (1/2, 1)`,
-`Remark \ref{re:special}`). -/
+Remark 4.14). -/
 noncomputable def mixedFbmHurstVec (H₂ : ℝ) : Fin 2 → ℝ := ![1 / 2, H₂]
 
 lemma isValidHurstVector_mixedFbmHurstVec {H₂ : ℝ} (hH₂ : H₂ ∈ Set.Ioo (1 / 2 : ℝ) 1) :
@@ -1294,7 +1214,7 @@ private lemma not_isLongMemoryHurstVector_mixedFbmHurstVec (H₂ : ℝ) :
   rw [isLongMemoryHurstVector_iff]; intro h; have h0 := (h 0).1; norm_num [mixedFbmHurstVec] at h0
 
 /-- **(d)** Double-fractional model (`m = 2`, `H = (H_1, H_2)` with `H_1, H_2 ∈ (1/2, 1)`,
-`Remark \ref{re:special}`). -/
+Remark 4.14). -/
 def doubleFbmHurstVec (H₁ H₂ : ℝ) : Fin 2 → ℝ := ![H₁, H₂]
 
 lemma isLongMemoryHurstVector_doubleFbmHurstVec {H₁ H₂ : ℝ}
@@ -1307,7 +1227,7 @@ lemma isValidHurstVector_doubleFbmHurstVec {H₁ H₂ : ℝ}
     IsValidHurstVector (doubleFbmHurstVec H₁ H₂) :=
   (isLongMemoryHurstVector_doubleFbmHurstVec hH₁ hH₂).isValidHurstVector
 
-/-- **Remark `re:special`**: all four benchmark Hurst models (Brownian with drift, single fBm,
+/-- **Remark 4.14**: all four benchmark Hurst models (Brownian with drift, single fBm,
 mixed fBm, and double fBm) satisfy `IsValidHurstVector`, and `(b)` and `(d)` also satisfy
 `IsLongMemoryHurstVector`. -/
 theorem remark_special_cases {H₁ H₂ : ℝ}

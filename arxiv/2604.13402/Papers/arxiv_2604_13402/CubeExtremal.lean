@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Zixuan Xu, "Affine Subspace Statistics in
-   the Hypercube", arXiv:2604.13402 (v2), https://arxiv.org/abs/2604.13402v2. Original paper
+   the Hypercube", arXiv:2604.13402 (v1), https://arxiv.org/abs/2604.13402v1. Original paper
    copyright (c) 2026 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -20,7 +20,7 @@ import Mathlib.LinearAlgebra.Dimension.Finrank
 
 This module formalizes the Goldwasser–Hansen / Alon–Axenovich–Goldwasser characterization of
 $\lambda(d, s) = 1$ cited in Zixuan Xu's *Affine Subspace Statistics in the Hypercube*
-(`arXiv:2604.13402v2`).
+(`arXiv:2604.13402v1`).
 
 ## Main declarations
 
@@ -31,7 +31,7 @@ $\lambda(d, s) = 1$ cited in Zixuan Xu's *Affine Subspace Statistics in the Hype
 
 ## Source correspondence
 
-- Zixuan Xu, *Affine Subspace Statistics in the Hypercube*, `arXiv:2604.13402v2`:
+- Zixuan Xu, *Affine Subspace Statistics in the Hypercube*, `arXiv:2604.13402v1`:
   - Section 1.1 (`\label{thm:AAG}` Item 1 / `\label{item:s=1}`):
     `subcubeLimit_eq_one_iff`.
 

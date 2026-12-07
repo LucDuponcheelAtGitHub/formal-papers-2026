@@ -13,16 +13,17 @@ sources:
     authors:
       - "Thi Anh Thu Doan"
       - "Dinh-Thi Nguyen"
-    id: "https://arxiv.org/abs/2608.29876v3"
+    id: "https://arxiv.org/abs/2608.29876v1"
     type: "article"
     relationship: "formalizes"
     license: "CC-BY-4.0"
     license_url: "https://creativecommons.org/licenses/by/4.0/"
     author_endorsement: "not-contacted"
     year: 2026
-    url: "https://arxiv.org/abs/2608.29876v3"
+    url: "https://arxiv.org/abs/2608.29876v1"
     source_category: "arxiv"
-    arxiv: "2608.29876v3"
+    arxiv: "2608.29876"
+    arxiv_version: "v1"
     doi: "10.1007/s10013-026-00811-z"
 
 related_formalizations:

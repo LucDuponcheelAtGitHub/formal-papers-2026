@@ -38,9 +38,10 @@ Determination for Subjective Probability Constraints* (`arXiv:2605.27237v2`).
   nominal error allocations `β` and `β_ℓ`, Bernoulli-inequality comparison between CRN and
   independent sampling, and coincidence of the two constraint-allocation rules when every
   constraint tests more than one threshold.
-* `berfBarrierHeight`, `LastBoundUpdate`: the minimal positive integer barrier height `H_ℓ ≥ 1`
-  satisfying `1 / (1 + θ ^ H_ℓ) ≤ β_ℓ` (with integer minimality when `β_ℓ < 1 / 2`, antitone
-  monotonicity, and numerical benchmarks) and the running-envelope `LAST` update tag.
+* `berfBarrierHeight`, `LastBoundUpdate`, `MPBHeuristicMode`: the minimal positive integer
+  barrier height `H_ℓ ≥ 1` satisfying `1 / (1 + θ ^ H_ℓ) ≤ β_ℓ` (with integer minimality when
+  `β_ℓ < 1 / 2`, antitone monotonicity, and numerical benchmarks), the running-envelope `LAST`
+  update tag, and the later-pass multi-pass heuristic mode tag.
 
 ## Source correspondence
 
@@ -74,20 +75,21 @@ Anchored to `BRFRecycleFeasibility_arXiv2.tex` (`arXiv:2605.27237v2`):
   `slippageUpperThreshold_mono_theta`, `sub_slippageLowerThreshold_lt_of_lt_half`,
   `slippageUpperThreshold_sub_lt_of_half_lt`, `sub_slippageLowerThreshold_half_eq`,
   `slippageLowerThreshold_benchmark`, `slippageUpperThreshold_benchmark`.
-* Section 3.1 (Equations (1)–(3), Algorithm 1) and Section 5.1 (Table 1): `berfSystemBetaIndep`,
-  `berfSystemBetaCRN`, `one_sub_berfSystemBetaIndep_pow`, `mul_berfSystemBetaCRN`,
-  `berfSystemBetaCRN_eq_berfSystemBetaIndep_one`, `berfSystemBetaCRN_le_berfSystemBetaIndep`,
-  `berfConstraintBetaSplit`, `berfEffectiveThresholdTotal`, `berfConstraintBetaEffective`,
+* Section 3.1–3.2 (Equations (1)–(3), Algorithms 1–4) and Section 5.1 (Table 1):
+  `berfSystemBetaIndep`, `berfSystemBetaCRN`, `one_sub_berfSystemBetaIndep_pow`,
+  `mul_berfSystemBetaCRN`, `berfSystemBetaCRN_eq_berfSystemBetaIndep_one`,
+  `berfSystemBetaCRN_le_berfSystemBetaIndep`, `berfConstraintBetaSplit`,
+  `berfEffectiveThresholdTotal`, `berfConstraintBetaEffective`,
   `berfEffectiveThresholdTotal_le_two_mul`, `berfConstraintBetaSplit_eq_effective_of_all_gt_one`,
   `exists_berfBarrierHeight`, `berfBarrierHeight`, `berfBarrierHeight_pos`,
   `one_le_berfBarrierHeight`, `one_div_one_add_pow_berfBarrierHeight_le`,
   `one_sub_le_pow_berfBarrierHeight_div`, `berfBarrierHeight_le_of_pos`,
   `berfBarrierHeight_lt_iff`, `berfBarrierHeight_le_int_of_lt_half`, `berfBarrierHeight_anti_beta`,
   `berfBarrierHeight_anti_theta`, `berfBarrierHeight_six_fifths_one_twentieth`,
-  `berfBarrierHeight_three_halves_one_twentieth`, `LastBoundUpdate`.
+  `berfBarrierHeight_three_halves_one_twentieth`, `LastBoundUpdate`, `MPBHeuristicMode`.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2605_27237
 
@@ -99,7 +101,7 @@ noncomputable def oddsRatioSelectionThreshold (p θ : ℝ) : ℝ := θ * p / (1 
 
 /-- Explicit formula for `oddsRatioSelectionThreshold`. -/
 theorem oddsRatioSelectionThreshold_def (p θ : ℝ) :
-    oddsRatioSelectionThreshold p θ = θ * p / (1 + (θ - 1) * p) := rfl
+    oddsRatioSelectionThreshold p θ = θ * p / (1 + (θ - 1) * p) := by rfl
 
 private lemma oddsRatioSelectionThreshold_denom_pos {p θ : ℝ} (hp : 0 ≤ p) (hθ : 1 ≤ θ) :
     0 < 1 + (θ - 1) * p := by
@@ -163,14 +165,14 @@ def IsOddsRatioAcceptable (p h θ : ℝ) : Prop :=
   ¬ IsOddsRatioDesirable p h θ ∧ ¬ IsOddsRatioUnacceptable p h θ
 
 theorem isOddsRatioDesirable_def (p h θ : ℝ) :
-    IsOddsRatioDesirable p h θ = (θ * p * (1 - h) ≤ (1 - p) * h) := rfl
+    IsOddsRatioDesirable p h θ = (θ * p * (1 - h) ≤ (1 - p) * h) := by rfl
 
 theorem isOddsRatioUnacceptable_def (p h θ : ℝ) :
-    IsOddsRatioUnacceptable p h θ = (θ * (1 - p) * h ≤ p * (1 - h)) := rfl
+    IsOddsRatioUnacceptable p h θ = (θ * (1 - p) * h ≤ p * (1 - h)) := by rfl
 
 theorem isOddsRatioAcceptable_def (p h θ : ℝ) :
     IsOddsRatioAcceptable p h θ =
-      (¬ IsOddsRatioDesirable p h θ ∧ ¬ IsOddsRatioUnacceptable p h θ) := rfl
+      (¬ IsOddsRatioDesirable p h θ ∧ ¬ IsOddsRatioUnacceptable p h θ) := by rfl
 
 @[simp, grind =] theorem isOddsRatioDesirable_iff (p h θ : ℝ) :
     IsOddsRatioDesirable p h θ ↔ θ * p * (1 - h) ≤ (1 - p) * h := Iff.rfl
@@ -306,7 +308,7 @@ noncomputable def acceptableSystems {k : ℕ} (p : Fin k → ℝ) (θ h : ℝ) :
 
 theorem acceptableSystems_def {k : ℕ} (p : Fin k → ℝ) (θ h : ℝ) :
     acceptableSystems p θ h =
-      Finset.univ \ (desirableSystems p θ h ∪ unacceptableSystems p θ h) := rfl
+      Finset.univ \ (desirableSystems p θ h ∪ unacceptableSystems p θ h) := by rfl
 
 @[simp, grind =] theorem mem_desirableSystems_iff {k : ℕ} {p : Fin k → ℝ} {θ h : ℝ} {i : Fin k} :
     i ∈ desirableSystems p θ h ↔ IsOddsRatioDesirable (p i) h θ := by
@@ -364,10 +366,10 @@ threshold `h` and odds-ratio parameter `θ`, equal to the smallest unacceptable 
 noncomputable def acceptableUpperBound (h θ : ℝ) : ℝ := (θ * h) / (h * (θ - 1) + 1)
 
 theorem acceptableLowerBound_def (h θ : ℝ) :
-    acceptableLowerBound h θ = h / (h + θ * (1 - h)) := rfl
+    acceptableLowerBound h θ = h / (h + θ * (1 - h)) := by rfl
 
 theorem acceptableUpperBound_def (h θ : ℝ) :
-    acceptableUpperBound h θ = (θ * h) / (h * (θ - 1) + 1) := rfl
+    acceptableUpperBound h θ = (θ * h) / (h * (θ - 1) + 1) := by rfl
 
 private lemma acceptableLowerBound_denom_pos {h θ : ℝ} (hh0 : 0 < h) (hh1 : h < 1) (hθ : 0 < θ) :
     0 < h + θ * (1 - h) := by have := mul_pos hθ (sub_pos.mpr hh1); linarith
@@ -457,10 +459,10 @@ smallest threshold `h` with respect to which probability `p` is desirable. -/
 noncomputable def slippageUpperThreshold (p θ : ℝ) : ℝ := (p * θ) / (p * (θ - 1) + 1)
 
 theorem slippageLowerThreshold_def (p θ : ℝ) :
-    slippageLowerThreshold p θ = p / (p + (1 - p) * θ) := rfl
+    slippageLowerThreshold p θ = p / (p + (1 - p) * θ) := by rfl
 
 theorem slippageUpperThreshold_def (p θ : ℝ) :
-    slippageUpperThreshold p θ = (p * θ) / (p * (θ - 1) + 1) := rfl
+    slippageUpperThreshold p θ = (p * θ) / (p * (θ - 1) + 1) := by rfl
 
 /-- The lower slippage threshold `f_ℓ^L(p, θ)` has the same algebraic form as
 `acceptableLowerBound p θ`. -/
@@ -690,9 +692,9 @@ systems at overall nominal error `α`. -/
 noncomputable def berfSystemBetaCRN (α : ℝ) (k : ℕ) : ℝ := α / (k : ℝ)
 
 theorem berfSystemBetaIndep_def (α : ℝ) (k : ℕ) :
-    berfSystemBetaIndep α k = 1 - (1 - α) ^ ((1 : ℝ) / (k : ℝ)) := rfl
+    berfSystemBetaIndep α k = 1 - (1 - α) ^ ((1 : ℝ) / (k : ℝ)) := by rfl
 
-theorem berfSystemBetaCRN_def (α : ℝ) (k : ℕ) : berfSystemBetaCRN α k = α / (k : ℝ) := rfl
+theorem berfSystemBetaCRN_def (α : ℝ) (k : ℕ) : berfSystemBetaCRN α k = α / (k : ℝ) := by rfl
 
 /-- For `0 < α < 1` and `0 < k`, `0 < berfSystemBetaIndep α k`. -/
 theorem berfSystemBetaIndep_pos {α : ℝ} {k : ℕ} (hα0 : 0 < α) (hα1 : α < 1) (hk : 0 < k) :
@@ -774,13 +776,13 @@ noncomputable def berfConstraintBetaEffective (β : ℝ) (w s : ℕ) (d : Fin w 
 theorem berfConstraintBetaSplit_def (β : ℝ) (s totalThresholds : ℕ) :
     berfConstraintBetaSplit β s totalThresholds =
       if totalThresholds = 1 then β / (s : ℝ)
-      else if 1 < totalThresholds then β / (2 * (s : ℝ)) else 0 := rfl
+      else if 1 < totalThresholds then β / (2 * (s : ℝ)) else 0 := by rfl
 
 theorem berfEffectiveThresholdTotal_def (w s : ℕ) (d : Fin w → Fin s → ℕ) :
-    berfEffectiveThresholdTotal w s d = ∑ ℓ : Fin s, min (∑ u : Fin w, d u ℓ) 2 := rfl
+    berfEffectiveThresholdTotal w s d = ∑ ℓ : Fin s, min (∑ u : Fin w, d u ℓ) 2 := by rfl
 
 theorem berfConstraintBetaEffective_def (β : ℝ) (w s : ℕ) (d : Fin w → Fin s → ℕ) :
-    berfConstraintBetaEffective β w s d = β / (berfEffectiveThresholdTotal w s d : ℝ) := rfl
+    berfConstraintBetaEffective β w s d = β / (berfEffectiveThresholdTotal w s d : ℝ) := by rfl
 
 @[simp, grind =]
 theorem berfConstraintBetaSplit_zero (β : ℝ) (s : ℕ) : berfConstraintBetaSplit β s 0 = 0 := by
@@ -985,6 +987,18 @@ inductive LastBoundUpdate
   | none : LastBoundUpdate
   | lb : LastBoundUpdate
   | ub : LastBoundUpdate
+  deriving DecidableEq, Repr
+
+/-- Heuristic variant for later passes (`w ≥ 2`) of `\mathcal{MPB}`:
+`passB` (`\mathcal{BRF}_B^{(w)}`, running-envelope continuation per Section 3.2),
+`passBAlg` (`\mathcal{BRF}_B^{(w)}`, instantaneous continuation per Algorithm 2),
+`passN` (`\mathcal{BRF}_N^{(w)}`, Algorithm 3), and
+`passBN` (`\mathcal{BRF}_{BN}^{(w)}`, Algorithm 4). -/
+inductive MPBHeuristicMode
+  | passB : MPBHeuristicMode
+  | passBAlg : MPBHeuristicMode
+  | passN : MPBHeuristicMode
+  | passBN : MPBHeuristicMode
   deriving DecidableEq, Repr
 
 end Papers.arxiv_2605_27237

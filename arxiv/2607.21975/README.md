@@ -1,20 +1,22 @@
-# On the Convergence of Stochastic Low-Rank Adaptation (`arXiv:2607.21975v1`)
+# On the Convergence of Stochastic Low-Rank Adaptation (`arXiv:2607.21975v2`)
 
-Lean 4 formalization of every mathematical definition, construction, intermediate lemma, proposition, algorithm, and theorem in Ru Wang, Chengchang Liu, and John C. S. Lui, *On the Convergence of Stochastic Low-Rank Adaptation* (`arXiv:2607.21975v1`), proved under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`).
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
+Lean 4 formalization of every mathematical definition, construction, intermediate lemma, proposition, algorithm, and theorem in Ru Wang, Chengchang Liu, and John C. S. Lui, *On the Convergence of Stochastic Low-Rank Adaptation* (`arXiv:2607.21975v2`), proved under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`).
 
 ## Source & Attribution
 
 - **Title**: *On the Convergence of Stochastic Low-Rank Adaptation*
 - **Author(s)**: Ru Wang, Chengchang Liu, John C. S. Lui
 - **Copyright**: Copyright © 2026 Ru Wang, Chengchang Liu, John C. S. Lui (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2607.21975 (`arXiv:2607.21975v1`); arXiv cs.LG (2026)
+- **Source**: https://arxiv.org/abs/2607.21975 (`arXiv:2607.21975v2`); arXiv cs.LG (2026)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` is an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
 
 ## Scope
 
-All mathematical claims in `main.tex` (`arXiv:2607.21975v1`) are formalized under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`):
+All mathematical claims in `main.tex` (`arXiv:2607.21975v2`) are formalized under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`):
 
 - **Section 2 & Appendix B (`FactorGeometry.lean`)**: stacked LoRA parameter geometry (`topFactor`, `bottomFactor`, `loraProduct`, `loraObj`, `loraGrad`, `IsFirstOrderStationary`, `factorStochGrad`), Proposition 2.1 (`prop:factor-geometry`), Definition 2.1 (`def:factor-stationarity`), Lemma 2.2 (`lem:factor-oracle-variance`), Proposition 5.1 (`prop:factor-mss`), and auxiliary Lemmas B.1–B.3 (`lem:appendix-modified-descent`, `lem:appendix-one-step`, `lem:appendix-gradient-bound`).
 - **Section 3 & Appendix C (`Deterministic.lean`)**: deterministic LoRA gradient descent (Algorithm 1, `alg:lora-gd`) and its improved `O(ε⁻⁴)` iteration complexity (Theorem 3.1, `thm:deterministic`).

@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Hong Liu, "Ramp, Plateau, and Wormholes
-   without Averaging, and Hyper-non-perturbative Structures in Gravity", arXiv:2608.02743 (v1),
+   without Averaging, and Hyper-non-perturbative Structures in Gravity", arXiv:2608.02743 (v2),
    https://arxiv.org/abs/2608.02743. Original paper copyright (c) 2026 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -27,7 +27,7 @@ import Mathlib.MeasureTheory.Integral.IntervalIntegral.IntegrationByParts
 # Thermal Partition Function: Threshold Effects and Hyper-Instantons
 
 Formalization of Section 3.3 (`erratic_draft_revised.tex:2032-2123`,
-`arXiv:2608.02743v1`):
+`arXiv:2608.02743v2`):
 
 * Thermal partition function decomposition `Z̃(β) = Z̄(β) + Z_osc(β) + Z_forb(β)`.
 * Threshold Case 1 (`ρ̄(E₀) > 0`, eq 3.29): exact closed-form evaluation for constant density,
@@ -48,7 +48,7 @@ All proofs use only standard Lean axioms.
 ## Source correspondence
 
 * `erratic_draft_revised.tex`: `\label{thPar}`, eqs 3.29–3.30, `\label{z1pa1}` (Sec. 3.3).
-* Reference version: `arXiv:2608.02743v1`.
+* Reference version: `arXiv:2608.02743v2`.
 
 ## Formalization Notes
 

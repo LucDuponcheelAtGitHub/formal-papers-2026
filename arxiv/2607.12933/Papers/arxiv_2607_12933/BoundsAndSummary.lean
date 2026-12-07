@@ -21,9 +21,9 @@ import Mathlib.Data.Nat.Factorization.Basic
 This module formalizes the threshold characterizations in Section 1 (Theorem 4, lines 78–84) and
 the small-order exact values and interval bounds on `QuantumLatinSquareOn.maxNonclassicalMOQLS n`
 (`M(n)`) in Table 1 (`tab:oldbounds`, lines 86–95) and Table 2 (`tab:newbounds`, lines 133–142) of
-`arXiv:2607.12933v1` for `2 ≤ n ≤ 17`.
+`arXiv:2607.12933v2` for `2 ≤ n ≤ 17`.
 
-## Source correspondence (`arXiv:2607.12933v1`)
+## Source correspondence (`arXiv:2607.12933v2`)
 
 - Section 1, Theorem 4 item 1 (`large_sets_of_MOQLS.tex`, line 80, unconditional):
   `existsNonclassicalMOQLS_one_of_four_le`, `exists_nonclassical_qls_of_four_le`,

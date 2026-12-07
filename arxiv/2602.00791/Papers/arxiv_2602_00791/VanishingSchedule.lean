@@ -41,7 +41,7 @@ Corresponds to `example_paper.tex` (`Corollary 4.11`,
   repaired `Lemma C.3` (`psi01Sharp`). See `README.md#formalization-notes`.
 -/
 
-@[expose] public section
+public section
 
 open Filter MeasureTheory ProbabilityTheory
 open scoped Matrix NNReal RealInnerProductSpace Topology

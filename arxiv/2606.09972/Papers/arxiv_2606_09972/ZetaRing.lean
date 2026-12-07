@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Evgeny Sobko, "Maximal Transcendentality of
-   the Double-Scaled PCM", arXiv:2606.09972 (v1), https://arxiv.org/abs/2606.09972v1. Original
+   the Double-Scaled PCM", arXiv:2606.09972 (v2), https://arxiv.org/abs/2606.09972v2. Original
    paper copyright (c) 2026 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -32,7 +32,7 @@ import Mathlib.RingTheory.MvPolynomial.EulerIdentity
 Formalization of $\mathbb{Q}[\log 2, \pi^2, \zeta(3), \zeta(5), \ldots]$, its transcendental-weight
 grading, real evaluation, $\pi$-degree $\deg_\pi$, $\partial_{\log 2}$ derivation, and the odd-zeta
 Hilbert series from Evgeny Sobko, *Maximal Transcendentality of the Double-Scaled PCM*
-(`arXiv:2606.09972v1`, `MTDSPCM.tex:188, 211-214, 296-307, 338-342`).
+(`arXiv:2606.09972v2`, `MTDSPCM.tex:188, 211-214, 296-307, 338-342`).
 
 ## Formalization Notes
 None.

@@ -2,7 +2,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Jens Scholten,
    "Long Time Behaviour of the Two-Component Becker--Döring System",
-   arXiv:2609.29891 (v1), https://arxiv.org/abs/2609.29891v1.
+   arXiv:2609.29891 (v2), https://arxiv.org/abs/2609.29891v2.
    Original paper copyright (c) 2026 Jens Scholten, licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see Section 5 of https://creativecommons.org/licenses/by/4.0/legalcode).
@@ -26,7 +26,7 @@ This module formalizes the level-sum ratio asymptotics (`mnLimit`, Lemma 2.13), 
 product-sum bounds (`boundLemmaMNEstimate`, Lemma 2.14), the reusable extended-real weighted
 log-Sobolev-to-dissipation bridge, and the subcritical dissipation lower bound
 (`dissipationSubcritical`, Theorem 2.16) from Section 2.3 (`mInfty.tex`) of Jens Scholten,
-*Long Time Behaviour of the Two-Component Becker--Döring System*, `arXiv:2609.29891v1`.
+*Long Time Behaviour of the Two-Component Becker--Döring System*, `arXiv:2609.29891v2`.
 
 ## Main declarations
 
@@ -57,7 +57,7 @@ log-Sobolev-to-dissipation bridge, and the subcritical dissipation lower bound
 None.
 -/
 
-@[expose] public section
+public section
 
 open scoped ENNReal
 open Filter Topology

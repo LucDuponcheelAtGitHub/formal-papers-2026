@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Witold Bednorz, Rafał Martynek, Rafał
    Meller, "Operator-norm Sudakov minoration for Gaussian chaos of order two",
-   arXiv:2609.23558 (v1), https://arxiv.org/abs/2609.23558. Original paper copyright (c) 2026
+   arXiv:2609.23558 (v2), https://arxiv.org/abs/2609.23558. Original paper copyright (c) 2026
    the author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/),
    provided without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
    Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
@@ -16,7 +16,7 @@ public import Papers.arxiv_2609_23558.CoisometryBlock
 # Single-Round Adaptive Experiment Operator for Coisometries
 
 This module defines the single-round adaptive experiment Markov operator `roundOp` for Section 2
-(`sec:information`) of `arXiv:2609.23558v1` and establishes its boundedness, measurability,
+(`sec:information`) of `arXiv:2609.23558v2` and establishes its boundedness, measurability,
 monotonicity, linearity, and submartingale iteration properties.
 
 ## Main declarations

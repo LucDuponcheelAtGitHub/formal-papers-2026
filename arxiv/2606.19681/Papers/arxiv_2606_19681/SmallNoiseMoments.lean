@@ -25,7 +25,7 @@ Formalization of the first part of Section 3.5 of Shingyu Leung's preprint *A Mo
 Eulerian Method for Variance-Based Finite-Time Lyapunov Exponent Computation in Stochastic Flows*
 (`arXiv:2606.19681v1`), establishing:
 
-1. **Smoothness and interior-trajectory assumptions** (`\label{ass:smoothness}`):
+1. **Smoothness and interior-trajectory assumptions** (Assumption 3.8):
    `Papers.«arxiv-2606.19681».TrajectoryInDomain`,
    `Papers.«arxiv-2606.19681».SmoothSmallNoiseFlowData`, quadratic spatial Taylor remainder for
    `u`, and clamped small-noise SDE coefficients `smallNoiseDrift` / `smallNoiseDiff`.
@@ -39,7 +39,7 @@ All results are proved under standard Lean axioms.
 ## Source correspondence
 
 - `moment_based_eulerian_vftle.tex`, Section 3.5
-  (`\label{ass:smoothness}` and the fourth-moment step of `\label{thm:cov_consistency}`).
+  (Assumption 3.8 and the fourth-moment step of Theorem 3.9).
 -/
 
 public section
@@ -56,8 +56,8 @@ section SmoothnessAssumption
 
 variable {d m : ℕ}
 
-/-- Interior-trajectory condition from Assumption 3.8 (`\label{ass:smoothness}`): the
-deterministic trajectory `t ↦ detFlow u 0 T 0 x₀ t` remains inside `Ω` for all `t ∈ [0, T]`. -/
+/-- Interior-trajectory condition from Assumption 3.8: the deterministic trajectory
+`t ↦ detFlow u 0 T 0 x₀ t` remains inside `Ω` for all `t ∈ [0, T]`. -/
 def TrajectoryInDomain (Ω : Set (EuclideanSpace ℝ (Fin d)))
     (u : EuclideanSpace ℝ (Fin d) → ℝ → EuclideanSpace ℝ (Fin d))
     (T : ℝ) (x₀ : EuclideanSpace ℝ (Fin d)) : Prop :=
@@ -70,16 +70,16 @@ theorem trajectoryInDomain_def (Ω : Set (EuclideanSpace ℝ (Fin d)))
     TrajectoryInDomain Ω u T x₀ = (∀ t ∈ Icc 0 T, detFlow u 0 T 0 x₀ t ∈ Ω) := by rfl
 
 /-- Characterization of `TrajectoryInDomain`. -/
-@[simp, grind =]
+@[grind =]
 theorem trajectoryInDomain_iff {Ω : Set (EuclideanSpace ℝ (Fin d))}
     {u : EuclideanSpace ℝ (Fin d) → ℝ → EuclideanSpace ℝ (Fin d)}
     {T : ℝ} {x₀ : EuclideanSpace ℝ (Fin d)} :
     TrajectoryInDomain Ω u T x₀ ↔ ∀ t ∈ Icc 0 T, detFlow u 0 T 0 x₀ t ∈ Ω := by rfl
 
-/-- Regularity and uniform derivative-bound data for Assumption 3.8 (`\label{ass:smoothness}`) on
-`ℝᵈ × [0, T]`: `u` and `B` are jointly continuous, `u(·, τ)` is `C²` in space with jointly
-continuous first spatial Fréchet derivative and uniformly bounded first and second spatial Fréchet
-derivatives, and `B` is uniformly bounded and uniformly spatially Lipschitz. -/
+/-- Regularity and uniform derivative-bound data for Assumption 3.8 on `ℝᵈ × [0, T]`:
+`u` and `B` are jointly continuous, `u(·, τ)` is `C²` in space with jointly continuous first
+spatial Fréchet derivative and uniformly bounded first and second spatial Fréchet derivatives, and
+`B` is uniformly bounded and uniformly spatially Lipschitz. -/
 structure SmoothSmallNoiseFlowData (d m : ℕ)
     (u : EuclideanSpace ℝ (Fin d) → ℝ → EuclideanSpace ℝ (Fin d))
     (B : EuclideanSpace ℝ (Fin d) → ℝ → Matrix (Fin d) (Fin m) ℝ)
@@ -92,32 +92,157 @@ structure SmoothSmallNoiseFlowData (d m : ℕ)
   fderiv_u_continuousOn : ContinuousOn (fun p : ℝ × EuclideanSpace ℝ (Fin d) ↦
     fderiv ℝ (fun x ↦ u x p.1) p.2) (Icc 0 T ×ˢ univ)
   /-- Uniform bound constant for `‖D_x u‖` on `ℝᵈ × [0, T]`. -/
-  K_u : ℝ
-  /-- Nonnegativity of `K_u`. -/
-  K_u_nonneg : 0 ≤ K_u
-  /-- Uniform bound `‖D_x u(x, τ)‖ ≤ K_u` on `ℝᵈ × [0, T]`. -/
-  fderiv_u_norm_le : ∀ x, ∀ τ ∈ Icc 0 T, ‖fderiv ℝ (fun z ↦ u z τ) x‖ ≤ K_u
+  Ku : ℝ
+  /-- Nonnegativity of `Ku`. -/
+  Ku_nonneg : 0 ≤ Ku
+  /-- Uniform bound `‖D_x u(x, τ)‖ ≤ Ku` on `ℝᵈ × [0, T]`. -/
+  fderiv_u_norm_le : ∀ x, ∀ τ ∈ Icc 0 T, ‖fderiv ℝ (fun z ↦ u z τ) x‖ ≤ Ku
   /-- Uniform bound constant for `‖D²_x u‖` on `ℝᵈ × [0, T]`. -/
-  M_u : ℝ
-  /-- Nonnegativity of `M_u`. -/
-  M_u_nonneg : 0 ≤ M_u
-  /-- Uniform bound `‖D²_x u(x, τ)‖ ≤ M_u` on `ℝᵈ × [0, T]`. -/
+  Mu : ℝ
+  /-- Nonnegativity of `Mu`. -/
+  Mu_nonneg : 0 ≤ Mu
+  /-- Uniform bound `‖D²_x u(x, τ)‖ ≤ Mu` on `ℝᵈ × [0, T]`. -/
   second_fderiv_u_norm_le : ∀ x, ∀ τ ∈ Icc 0 T,
-    ‖fderiv ℝ (fun z ↦ fderiv ℝ (fun w ↦ u w τ) z) x‖ ≤ M_u
+    ‖fderiv ℝ (fun z ↦ fderiv ℝ (fun w ↦ u w τ) z) x‖ ≤ Mu
   /-- Joint continuity of the diffusion coefficient `B` on `ℝᵈ × [0, T]`. -/
   B_continuousOn : ContinuousOn (uncurry B) (univ ×ˢ Icc 0 T)
   /-- Uniform entrywise bound constant for `B` on `ℝᵈ × [0, T]`. -/
-  B_max : ℝ
-  /-- Nonnegativity of `B_max`. -/
-  B_max_nonneg : 0 ≤ B_max
-  /-- Uniform entrywise bound `|B(x, τ)_{i, k}| ≤ B_max` on `ℝᵈ × [0, T]`. -/
-  B_entry_le : ∀ x, ∀ τ ∈ Icc 0 T, ∀ i k, |B x τ i k| ≤ B_max
+  Bmax : ℝ
+  /-- Nonnegativity of `Bmax`. -/
+  Bmax_nonneg : 0 ≤ Bmax
+  /-- Uniform entrywise bound `|B(x, τ)_{i, k}| ≤ Bmax` on `ℝᵈ × [0, T]`. -/
+  B_entry_le : ∀ x, ∀ τ ∈ Icc 0 T, ∀ i k, |B x τ i k| ≤ Bmax
   /-- Uniform spatial Lipschitz constant for entries of `B` on `ℝᵈ × [0, T]`. -/
-  L_B : ℝ
-  /-- Nonnegativity of `L_B`. -/
-  L_B_nonneg : 0 ≤ L_B
-  /-- Uniform spatial Lipschitz bound `|B(x, τ)_{i, k} - B(y, τ)_{i, k}| ≤ L_B ‖x - y‖`. -/
-  B_entry_lip : ∀ τ ∈ Icc 0 T, ∀ x y i k, |B x τ i k - B y τ i k| ≤ L_B * ‖x - y‖
+  LB : ℝ
+  /-- Nonnegativity of `LB`. -/
+  LB_nonneg : 0 ≤ LB
+  /-- Uniform spatial Lipschitz bound `|B(x, τ)_{i, k} - B(y, τ)_{i, k}| ≤ LB ‖x - y‖`. -/
+  B_entry_lip : ∀ τ ∈ Icc 0 T, ∀ x y i k, |B x τ i k - B y τ i k| ≤ LB * ‖x - y‖
+
+/-- Domain-local regularity data for Assumption 3.8 on an open spatial domain `Ω × [0, T]`:
+`u` and `B` are jointly continuous on `Ω × [0, T]`, `u(·, τ)` is `C²` on `Ω` with jointly
+continuous `D_x u`, `D²_x u` is bounded on every compact `K × [0, T]` (`K ⊆ Ω`), and `B` is
+spatially Lipschitz on every compact `K ⊆ Ω` uniformly over `τ ∈ [0, T]`. No boundedness or
+regularity is assumed outside `Ω`. -/
+structure DomainSmoothSmallNoiseFlowData (d m : ℕ)
+    (Ω : Set (EuclideanSpace ℝ (Fin d)))
+    (u : EuclideanSpace ℝ (Fin d) → ℝ → EuclideanSpace ℝ (Fin d))
+    (B : EuclideanSpace ℝ (Fin d) → ℝ → Matrix (Fin d) (Fin m) ℝ)
+    (T : ℝ) where
+  /-- Openness of the spatial domain `Ω`. -/
+  Ω_open : IsOpen Ω
+  /-- Joint continuity of the drift `u` on `Ω × [0, T]`. -/
+  u_continuousOn : ContinuousOn (uncurry u) (Ω ×ˢ Icc 0 T)
+  /-- Spatial `C²` smoothness of `u(·, τ)` on `Ω` for every `τ ∈ [0, T]`. -/
+  u_contDiff_space : ∀ τ ∈ Icc 0 T, ContDiffOn ℝ 2 (fun x ↦ u x τ) Ω
+  /-- Joint continuity of the spatial Fréchet derivative `D_x u` on `[0, T] × Ω`. -/
+  fderiv_u_continuousOn : ContinuousOn (fun p : ℝ × EuclideanSpace ℝ (Fin d) ↦
+    fderiv ℝ (fun x ↦ u x p.1) p.2) (Icc 0 T ×ˢ Ω)
+  /-- Uniform bound for `‖D²_x u(x, τ)‖` on every compact `K × [0, T]` with `K ⊆ Ω`. -/
+  second_fderiv_u_loc_bound : ∀ K ⊆ Ω, IsCompact K →
+    ∃ M_u : ℝ, 0 ≤ M_u ∧
+      ∀ x ∈ K, ∀ τ ∈ Icc 0 T, ‖fderiv ℝ (fun z ↦ fderiv ℝ (fun w ↦ u w τ) z) x‖ ≤ M_u
+  /-- Joint continuity of the diffusion coefficient `B` on `Ω × [0, T]`. -/
+  B_continuousOn : ContinuousOn (uncurry B) (Ω ×ˢ Icc 0 T)
+  /-- Spatial Lipschitz bound for entries of `B` on every compact `K ⊆ Ω` uniformly in `τ`. -/
+  B_loc_lip : ∀ K ⊆ Ω, IsCompact K →
+    ∃ L_B : ℝ, 0 ≤ L_B ∧ ∀ τ ∈ Icc 0 T, ∀ x ∈ K, ∀ y ∈ K, ∀ i k,
+      |B x τ i k - B y τ i k| ≤ L_B * ‖x - y‖
+
+/-- Every global `SmoothSmallNoiseFlowData` induces `DomainSmoothSmallNoiseFlowData` on
+`Set.univ`. -/
+theorem SmoothSmallNoiseFlowData.toDomain
+    {u : EuclideanSpace ℝ (Fin d) → ℝ → EuclideanSpace ℝ (Fin d)}
+    {B : EuclideanSpace ℝ (Fin d) → ℝ → Matrix (Fin d) (Fin m) ℝ} {T : ℝ}
+    (hdata : SmoothSmallNoiseFlowData d m u B T) :
+    DomainSmoothSmallNoiseFlowData d m Set.univ u B T where
+  Ω_open := isOpen_univ
+  u_continuousOn := hdata.u_continuousOn
+  u_contDiff_space τ hτ := (hdata.u_contDiff_space τ hτ).contDiffOn
+  fderiv_u_continuousOn := hdata.fderiv_u_continuousOn
+  second_fderiv_u_loc_bound _ _ _ :=
+    ⟨hdata.Mu, hdata.Mu_nonneg, fun x _ τ hτ ↦ hdata.second_fderiv_u_norm_le x τ hτ⟩
+  B_continuousOn := hdata.B_continuousOn
+  B_loc_lip _ _ _ :=
+    ⟨hdata.LB, hdata.LB_nonneg, fun τ hτ x _ y _ i k ↦ hdata.B_entry_lip τ hτ x y i k⟩
+
+/-- Local deterministic trajectory predicate inside `interior Ω` on `[0, T]` starting from `x₀`,
+defined solely via the integral equation inside `Ω` without global well-posedness of `u`. -/
+def IsLocalDetTrajectory (Ω : Set (EuclideanSpace ℝ (Fin d)))
+    (u : EuclideanSpace ℝ (Fin d) → ℝ → EuclideanSpace ℝ (Fin d))
+    (T : ℝ) (x₀ : EuclideanSpace ℝ (Fin d)) (γ : ℝ → EuclideanSpace ℝ (Fin d)) : Prop :=
+  0 ≤ T ∧ ContinuousOn γ (Icc 0 T) ∧ (∀ t ∈ Icc 0 T, γ t ∈ interior Ω) ∧
+    (∀ t ∈ Icc 0 T, γ t = x₀ + ∫ s in (0 : ℝ)..t, u (γ s) s)
+
+/-- Unfolded definition of `IsLocalDetTrajectory`. -/
+theorem isLocalDetTrajectory_def (Ω : Set (EuclideanSpace ℝ (Fin d)))
+    (u : EuclideanSpace ℝ (Fin d) → ℝ → EuclideanSpace ℝ (Fin d))
+    (T : ℝ) (x₀ : EuclideanSpace ℝ (Fin d)) (γ : ℝ → EuclideanSpace ℝ (Fin d)) :
+    IsLocalDetTrajectory Ω u T x₀ γ =
+      (0 ≤ T ∧ ContinuousOn γ (Icc 0 T) ∧ (∀ t ∈ Icc 0 T, γ t ∈ interior Ω) ∧
+        (∀ t ∈ Icc 0 T, γ t = x₀ + ∫ s in (0 : ℝ)..t, u (γ s) s)) := by rfl
+
+/-- Characterization of `IsLocalDetTrajectory`. -/
+@[grind =]
+theorem isLocalDetTrajectory_iff {Ω : Set (EuclideanSpace ℝ (Fin d))}
+    {u : EuclideanSpace ℝ (Fin d) → ℝ → EuclideanSpace ℝ (Fin d)}
+    {T : ℝ} {x₀ : EuclideanSpace ℝ (Fin d)} {γ : ℝ → EuclideanSpace ℝ (Fin d)} :
+    IsLocalDetTrajectory Ω u T x₀ γ ↔
+      0 ≤ T ∧ ContinuousOn γ (Icc 0 T) ∧ (∀ t ∈ Icc 0 T, γ t ∈ interior Ω) ∧
+        (∀ t ∈ Icc 0 T, γ t = x₀ + ∫ s in (0 : ℝ)..t, u (γ s) s) := by rfl
+
+/-- Existence of a deterministic trajectory from `x₀` remaining in `interior Ω` on `[0, T]`
+(Assumption 3.8). -/
+def HasDetTrajectoryInDomain (Ω : Set (EuclideanSpace ℝ (Fin d)))
+    (u : EuclideanSpace ℝ (Fin d) → ℝ → EuclideanSpace ℝ (Fin d))
+    (T : ℝ) (x₀ : EuclideanSpace ℝ (Fin d)) : Prop :=
+  ∃ γ : ℝ → EuclideanSpace ℝ (Fin d), IsLocalDetTrajectory Ω u T x₀ γ
+
+/-- Unfolded definition of `HasDetTrajectoryInDomain`. -/
+theorem hasDetTrajectoryInDomain_def (Ω : Set (EuclideanSpace ℝ (Fin d)))
+    (u : EuclideanSpace ℝ (Fin d) → ℝ → EuclideanSpace ℝ (Fin d))
+    (T : ℝ) (x₀ : EuclideanSpace ℝ (Fin d)) :
+    HasDetTrajectoryInDomain Ω u T x₀ =
+      (∃ γ : ℝ → EuclideanSpace ℝ (Fin d), IsLocalDetTrajectory Ω u T x₀ γ) := by rfl
+
+/-- Characterization of `HasDetTrajectoryInDomain`. -/
+@[grind =]
+theorem hasDetTrajectoryInDomain_iff {Ω : Set (EuclideanSpace ℝ (Fin d))}
+    {u : EuclideanSpace ℝ (Fin d) → ℝ → EuclideanSpace ℝ (Fin d)}
+    {T : ℝ} {x₀ : EuclideanSpace ℝ (Fin d)} :
+    HasDetTrajectoryInDomain Ω u T x₀ ↔
+      ∃ γ : ℝ → EuclideanSpace ℝ (Fin d), IsLocalDetTrajectory Ω u T x₀ γ := by rfl
+
+/-- Global linear drift growth and bounded diffusion on `ℝᵈ × [0, T]`, ensuring global SDE
+solutions `Xε` possess finite fourth moments outside the exit event. -/
+def HasLinearGrowthOn
+    (u : EuclideanSpace ℝ (Fin d) → ℝ → EuclideanSpace ℝ (Fin d))
+    (B : EuclideanSpace ℝ (Fin d) → ℝ → Matrix (Fin d) (Fin m) ℝ)
+    (T C_lin : ℝ) : Prop :=
+  0 ≤ C_lin ∧
+  (∀ x, ∀ τ ∈ Icc 0 T, ‖u x τ‖ ≤ C_lin * (1 + ‖x‖)) ∧
+  (∀ x, ∀ τ ∈ Icc 0 T, ∀ i k, |B x τ i k| ≤ C_lin)
+
+/-- Unfolded definition of `HasLinearGrowthOn`. -/
+theorem hasLinearGrowthOn_def
+    (u : EuclideanSpace ℝ (Fin d) → ℝ → EuclideanSpace ℝ (Fin d))
+    (B : EuclideanSpace ℝ (Fin d) → ℝ → Matrix (Fin d) (Fin m) ℝ)
+    (T C_lin : ℝ) :
+    HasLinearGrowthOn u B T C_lin =
+      (0 ≤ C_lin ∧
+       (∀ x, ∀ τ ∈ Icc 0 T, ‖u x τ‖ ≤ C_lin * (1 + ‖x‖)) ∧
+       (∀ x, ∀ τ ∈ Icc 0 T, ∀ i k, |B x τ i k| ≤ C_lin)) := by rfl
+
+/-- Characterization of `HasLinearGrowthOn`. -/
+@[grind =]
+theorem hasLinearGrowthOn_iff
+    {u : EuclideanSpace ℝ (Fin d) → ℝ → EuclideanSpace ℝ (Fin d)}
+    {B : EuclideanSpace ℝ (Fin d) → ℝ → Matrix (Fin d) (Fin m) ℝ}
+    {T C_lin : ℝ} :
+    HasLinearGrowthOn u B T C_lin ↔
+      0 ≤ C_lin ∧
+      (∀ x, ∀ τ ∈ Icc 0 T, ‖u x τ‖ ≤ C_lin * (1 + ‖x‖)) ∧
+      (∀ x, ∀ τ ∈ Icc 0 T, ∀ i k, |B x τ i k| ≤ C_lin) := by rfl
 
 /-- Uniform spatial Lipschitz bound for `u` deduced from `SmoothSmallNoiseFlowData`. -/
 theorem SmoothSmallNoiseFlowData.u_lipschitz
@@ -125,7 +250,7 @@ theorem SmoothSmallNoiseFlowData.u_lipschitz
     {B : EuclideanSpace ℝ (Fin d) → ℝ → Matrix (Fin d) (Fin m) ℝ} {T : ℝ}
     (hdata : SmoothSmallNoiseFlowData d m u B T) {τ : ℝ} (hτ : τ ∈ Icc 0 T)
     (x y : EuclideanSpace ℝ (Fin d)) :
-    ‖u x τ - u y τ‖ ≤ hdata.K_u * ‖x - y‖ :=
+    ‖u x τ - u y τ‖ ≤ hdata.Ku * ‖x - y‖ :=
   convex_univ.norm_image_sub_le_of_norm_fderiv_le
     (fun z _ ↦ ((hdata.u_contDiff_space τ hτ).differentiable (by simp)) z)
     (fun z _ ↦ hdata.fderiv_u_norm_le z τ hτ) (mem_univ y) (mem_univ x)
@@ -138,7 +263,7 @@ theorem SmoothSmallNoiseFlowData.u_taylor_remainder
     (hdata : SmoothSmallNoiseFlowData d m u B T) {τ : ℝ} (hτ : τ ∈ Icc 0 T)
     (x y : EuclideanSpace ℝ (Fin d)) :
     ‖u x τ - u y τ - fderiv ℝ (fun z ↦ u z τ) y (x - y)‖ ≤
-      (hdata.M_u / 2) * ‖x - y‖ ^ 2 := by
+      (hdata.Mu / 2) * ‖x - y‖ ^ 2 := by
   let f : EuclideanSpace ℝ (Fin d) → EuclideanSpace ℝ (Fin d) := fun z ↦ u z τ
   let Df : EuclideanSpace ℝ (Fin d) → EuclideanSpace ℝ (Fin d) →L[ℝ] EuclideanSpace ℝ (Fin d) :=
     fderiv ℝ f
@@ -168,7 +293,7 @@ theorem SmoothSmallNoiseFlowData.u_taylor_remainder
   have hg0 : g 0 = 0 := by simp [g, γ]
   have hg1 : g 1 = f x - f y - Df y v := by simp [g, γ, v]
   rw [hg1, hg0, sub_zero] at hint; rw [← hint]
-  have hbound : ∀ s ∈ Ioc (0 : ℝ) 1, ‖(Df (γ s) - Df y) v‖ ≤ hdata.M_u * ‖v‖ ^ 2 * s := by
+  have hbound : ∀ s ∈ Ioc (0 : ℝ) 1, ‖(Df (γ s) - Df y) v‖ ≤ hdata.Mu * ‖v‖ ^ 2 * s := by
     intro s hs
     have hlip := convex_univ.norm_image_sub_le_of_norm_fderiv_le
       (fun z _ ↦ hDf_diff z) (fun z _ ↦ hdata.second_fderiv_u_norm_le z τ hτ)
@@ -176,13 +301,13 @@ theorem SmoothSmallNoiseFlowData.u_taylor_remainder
     have hdist : ‖γ s - y‖ = s * ‖v‖ := by simp [γ, norm_smul, Real.norm_of_nonneg hs.1.le]
     calc ‖(Df (γ s) - Df y) v‖
         ≤ ‖Df (γ s) - Df y‖ * ‖v‖ := ContinuousLinearMap.le_opNorm _ _
-      _ ≤ (hdata.M_u * ‖γ s - y‖) * ‖v‖ := mul_le_mul_of_nonneg_right hlip (norm_nonneg _)
-      _ = hdata.M_u * ‖v‖ ^ 2 * s := by rw [hdist]; ring
+      _ ≤ (hdata.Mu * ‖γ s - y‖) * ‖v‖ := mul_le_mul_of_nonneg_right hlip (norm_nonneg _)
+      _ = hdata.Mu * ‖v‖ ^ 2 * s := by rw [hdist]; ring
   calc ‖∫ s in (0 : ℝ)..1, (Df (γ s) - Df y) v‖
-      ≤ ∫ s in (0 : ℝ)..1, hdata.M_u * ‖v‖ ^ 2 * s :=
+      ≤ ∫ s in (0 : ℝ)..1, hdata.Mu * ‖v‖ ^ 2 * s :=
         intervalIntegral.norm_integral_le_of_norm_le zero_le_one
           (.of_forall hbound) ((continuous_const.mul continuous_id).intervalIntegrable 0 1)
-    _ = (hdata.M_u / 2) * ‖v‖ ^ 2 := by
+    _ = (hdata.Mu / 2) * ‖v‖ ^ 2 := by
         rw [intervalIntegral.integral_const_mul, integral_id]; norm_num; ring
 
 /-- Clamped small-noise drift `(τ, x) ↦ u(x, projIcc 0 T τ)` on `[0, T]`. -/
@@ -263,7 +388,7 @@ theorem clampedDetFlow_spec
   have hF_cont : Continuous (uncurry F) :=
     hdata.u_continuousOn.comp_continuous (continuous_snd.prodMk (hproj.comp continuous_fst))
       fun p ↦ ⟨mem_univ _, (Set.projIcc 0 (T : ℝ) T.coe_nonneg p.1).2⟩
-  have hF_lip : ∀ τ : ℝ, ∀ x y, ‖F τ x - F τ y‖ ≤ hdata.K_u * ‖x - y‖ :=
+  have hF_lip : ∀ τ : ℝ, ∀ x y, ‖F τ x - F τ y‖ ≤ hdata.Ku * ‖x - y‖ :=
     fun τ x y ↦ hdata.u_lipschitz (Set.projIcc 0 (T : ℝ) T.coe_nonneg τ).2 x y
   have hderiv : ∀ t : ℝ, HasDerivAt (clampedDetFlow u T x₀) (F t (clampedDetFlow u T x₀ t)) t :=
     ODE.hasDerivAt_nonautFlowGlobal hF_cont hF_lip 0 x₀
@@ -317,7 +442,9 @@ theorem clampedDetFlow_coord_eq_integral
     simp only [timeMeasure_def, nnvolume_def, smallNoiseDrift_apply]
   rwa [hcomm, hnn] at h1
 
-private lemma continuousOn_sSup_Icc_of_continuous {f : ℝ≥0 → ℝ} (hf : Continuous f) (T : ℝ≥0) :
+/-- Continuity on `[0, T]` of the running supremum `r ↦ sSup (f '' Icc 0 r.toNNReal)` for any
+continuous `f : ℝ≥0 → ℝ`. -/
+theorem continuousOn_sSup_Icc_of_continuous {f : ℝ≥0 → ℝ} (hf : Continuous f) (T : ℝ≥0) :
     ContinuousOn (fun r : ℝ ↦ sSup (f '' Icc 0 r.toNNReal)) (Icc 0 (T : ℝ)) := by
   let F : ℝ≥0 → ℝ := fun t ↦ sSup (f '' Icc 0 t)
   have hF_mono : Monotone F := fun s t hst ↦
@@ -352,7 +479,8 @@ private lemma continuousOn_sSup_Icc_of_continuous {f : ℝ≥0 → ℝ} (hf : Co
     · exact ⟨by linarith [hF_mono hts'], hdiff (a := t) (by simpa using hδ_pos) hst⟩
   exact hF_cont.comp_continuousOn continuous_real_toNNReal.continuousOn
 
-private lemma norm_euclideanSpace_le_sum_abs (v : EuclideanSpace ℝ (Fin d)) :
+/-- Bound on the Euclidean norm `‖v‖` by the `ℓ¹` sum of coordinate absolute values. -/
+theorem norm_euclideanSpace_le_sum_abs (v : EuclideanSpace ℝ (Fin d)) :
     ‖v‖ ≤ ∑ i : Fin d, |v i| := by
   have h1 : ‖v‖ ^ 2 ≤ (∑ i : Fin d, |v i|) ^ 2 := by
     rw [EuclideanSpace.real_norm_sq_eq]
@@ -366,7 +494,8 @@ private lemma norm_euclideanSpace_le_sum_abs (v : EuclideanSpace ℝ (Fin d)) :
             (Finset.single_le_sum (fun j _ ↦ abs_nonneg (v j)) (Finset.mem_univ i)) (abs_nonneg _)
   exact (sq_le_sq₀ (norm_nonneg _) (Finset.sum_nonneg fun _ _ ↦ abs_nonneg _)).mp h1
 
-private lemma sum_pow_four_le {ι : Type*} (s : Finset ι) (f : ι → ℝ) :
+/-- Fourth-power Hölder inequality for finite sums: `(∑ |f i|)⁴ ≤ card³ ∑ (f i)⁴`. -/
+theorem sum_pow_four_le {ι : Type*} (s : Finset ι) (f : ι → ℝ) :
     (∑ i ∈ s, |f i|) ^ 4 ≤ (s.card : ℝ) ^ 3 * ∑ i ∈ s, (f i) ^ 4 := by
   have hcs (g : ι → ℝ) : (∑ i ∈ s, g i) ^ 2 ≤ (s.card : ℝ) * ∑ i ∈ s, (g i) ^ 2 := by
     have h0 : 0 ≤ ∑ i ∈ s, ∑ j ∈ s, (g i - g j) ^ 2 :=
@@ -504,7 +633,7 @@ private lemma ae_sSup_sub_clampedDetFlow_le
       smallNoiseDiff B T ε s (Xε s ω) i k
     let S_M : Ω → ℝ := fun ω ↦ ∑ i : Fin d,
       sSup ((fun s ↦ |indepMultiIto hW (H i) s ω|) '' Icc 0 T)
-    ∀ᵐ ω ∂P, ∀ t ≤ T, ‖Xε t ω - γ t‖ ≤ S_M ω * Real.exp ((d : ℝ) * hdata.K_u * (T : ℝ)) := by
+    ∀ᵐ ω ∂P, ∀ t ≤ T, ‖Xε t ω - γ t‖ ≤ S_M ω * Real.exp ((d : ℝ) * hdata.Ku * (T : ℝ)) := by
   have := hW.isProbabilityMeasure
   intro γ H S_M
   obtain ⟨hγ_cont, _, _⟩ := clampedDetFlow_spec hdata x₀
@@ -556,7 +685,7 @@ private lemma ae_sSup_sub_clampedDetFlow_le
   have hφ_cont : ContinuousOn φ (Icc 0 (T : ℝ)) :=
     continuousOn_sSup_Icc_of_continuous hY_cont.norm T
   have hφ_ineq : ∀ r ∈ Icc (0 : ℝ) (T : ℝ),
-      φ r ≤ S_M ω + (d : ℝ) * hdata.K_u * ∫ v in (0 : ℝ)..r, φ v := by
+      φ r ≤ S_M ω + (d : ℝ) * hdata.Ku * ∫ v in (0 : ℝ)..r, φ v := by
     intro r hr
     refine csSup_le ⟨‖Xε 0 ω - γ 0‖, ⟨0, ⟨le_rfl, zero_le⟩, rfl⟩⟩ ?_
     rintro _ ⟨s, hs, rfl⟩
@@ -566,7 +695,7 @@ private lemma ae_sSup_sub_clampedDetFlow_le
     have hcoord (i : Fin d) :
         |Xε s ω i - γ s i| ≤
           sSup ((fun z ↦ |indepMultiIto hW (H i) z ω|) '' Icc 0 T) +
-          hdata.K_u * ∫ v in (0 : ℝ)..r, φ v := by
+          hdata.Ku * ∫ v in (0 : ℝ)..r, φ v := by
       rw [heq_all s i]
       have hM_le : |indepMultiIto hW (H i) s ω| ≤
           sSup ((fun z ↦ |indepMultiIto hW (H i) z ω|) '' Icc 0 T) :=
@@ -574,7 +703,7 @@ private lemma ae_sSup_sub_clampedDetFlow_le
       have hD_int_lip :
           |∫ z in Ioc 0 s, (smallNoiseDrift u T z (Xε z ω) i -
             smallNoiseDrift u T z (γ z) i) ∂nnvolume| ≤
-          ∫ z in Ioc 0 s, hdata.K_u * ‖Xε z ω - γ z‖ ∂nnvolume := by
+          ∫ z in Ioc 0 s, hdata.Ku * ‖Xε z ω - γ z‖ ∂nnvolume := by
         have hc : Continuous fun z : ℝ≥0 ↦
             ‖smallNoiseDrift u T z (Xε z ω) i - smallNoiseDrift u T z (γ z) i‖ :=
           ((PiLp.continuous_apply 2 (fun _ : Fin d ↦ ℝ) i).comp
@@ -591,46 +720,46 @@ private lemma ae_sSup_sub_clampedDetFlow_le
         rw [Real.norm_eq_abs]
         exact (PiLp.norm_apply_le _ i).trans
           (hdata.u_lipschitz (Set.projIcc 0 (T : ℝ) T.coe_nonneg z).2 (Xε z ω) (γ z))
-      have hnn_eq : ∫ z in Ioc 0 s, hdata.K_u * ‖Xε z ω - γ z‖ ∂nnvolume =
-          ∫ v in (0 : ℝ)..(s : ℝ), hdata.K_u * ‖Xε v.toNNReal ω - γ v.toNNReal‖ := by
+      have hnn_eq : ∫ z in Ioc 0 s, hdata.Ku * ‖Xε z ω - γ z‖ ∂nnvolume =
+          ∫ v in (0 : ℝ)..(s : ℝ), hdata.Ku * ‖Xε v.toNNReal ω - γ v.toNNReal‖ := by
         rw [intervalIntegral.integral_of_le s.coe_nonneg, ← map_coe_timeMeasure s,
           NNReal.isClosedEmbedding_coe.measurableEmbedding.integral_map]
         simp only [timeMeasure_def, nnvolume_def, Real.toNNReal_coe]
       have hsr : (s : ℝ) ≤ r := (NNReal.coe_le_coe.mpr hs.2).trans (Real.coe_toNNReal r hr.1).le
-      have hint_mono : ∫ v in (0 : ℝ)..(s : ℝ), hdata.K_u * ‖Xε v.toNNReal ω - γ v.toNNReal‖ ≤
-          ∫ v in (0 : ℝ)..r, hdata.K_u * φ v := by
-        have hcont1 : Continuous fun v : ℝ ↦ hdata.K_u * ‖Xε v.toNNReal ω - γ v.toNNReal‖ :=
+      have hint_mono : ∫ v in (0 : ℝ)..(s : ℝ), hdata.Ku * ‖Xε v.toNNReal ω - γ v.toNNReal‖ ≤
+          ∫ v in (0 : ℝ)..r, hdata.Ku * φ v := by
+        have hcont1 : Continuous fun v : ℝ ↦ hdata.Ku * ‖Xε v.toNNReal ω - γ v.toNNReal‖ :=
           continuous_const.mul (hY_cont.norm.comp continuous_real_toNNReal)
-        calc ∫ v in (0 : ℝ)..(s : ℝ), hdata.K_u * ‖Xε v.toNNReal ω - γ v.toNNReal‖
-            ≤ ∫ v in (0 : ℝ)..(s : ℝ), hdata.K_u * φ v :=
+        calc ∫ v in (0 : ℝ)..(s : ℝ), hdata.Ku * ‖Xε v.toNNReal ω - γ v.toNNReal‖
+            ≤ ∫ v in (0 : ℝ)..(s : ℝ), hdata.Ku * φ v :=
               intervalIntegral.integral_mono_on s.coe_nonneg (hcont1.intervalIntegrable 0 (s : ℝ))
                 (((hφ_cont.mono (uIcc_subset_Icc ⟨le_rfl, T.coe_nonneg⟩
-                  ⟨s.coe_nonneg, hsr.trans hr.2⟩)).const_mul hdata.K_u).intervalIntegrable)
+                  ⟨s.coe_nonneg, hsr.trans hr.2⟩)).const_mul hdata.Ku).intervalIntegrable)
                 fun v _ ↦ mul_le_mul_of_nonneg_left
                   (le_csSup (isCompact_Icc.image hY_cont.norm).bddAbove
-                    ⟨v.toNNReal, ⟨zero_le, le_rfl⟩, rfl⟩) hdata.K_u_nonneg
-          _ ≤ ∫ v in (0 : ℝ)..r, hdata.K_u * φ v :=
+                    ⟨v.toNNReal, ⟨zero_le, le_rfl⟩, rfl⟩) hdata.Ku_nonneg
+          _ ≤ ∫ v in (0 : ℝ)..r, hdata.Ku * φ v :=
               intervalIntegral.integral_mono_interval le_rfl s.coe_nonneg hsr
                 (Filter.Eventually.of_forall fun v ↦
-                  mul_nonneg hdata.K_u_nonneg (Real.sSup_nonneg fun _ ⟨_, _,
+                  mul_nonneg hdata.Ku_nonneg (Real.sSup_nonneg fun _ ⟨_, _,
                     hq⟩ ↦ hq ▸ norm_nonneg _))
                 (((hφ_cont.mono (uIcc_subset_Icc ⟨le_rfl, T.coe_nonneg⟩ hr)).const_mul
-                  hdata.K_u).intervalIntegrable)
+                  hdata.Ku).intervalIntegrable)
       rw [hnn_eq] at hD_int_lip
       have hD_le : |∫ z in Ioc 0 s, (smallNoiseDrift u T z (Xε z ω) i -
             smallNoiseDrift u T z (γ z) i) ∂nnvolume| ≤
-          hdata.K_u * ∫ v in (0 : ℝ)..r, φ v := by
+          hdata.Ku * ∫ v in (0 : ℝ)..r, φ v := by
         simpa only [intervalIntegral.integral_const_mul] using hD_int_lip.trans hint_mono
       exact (abs_add_le _ _).trans (by rw [add_comm]; exact add_le_add hM_le hD_le)
     calc ‖Xε s ω - γ s‖
         ≤ ∑ i : Fin d, |Xε s ω i - γ s i| := norm_euclideanSpace_le_sum_abs _
       _ ≤ ∑ i : Fin d, (sSup ((fun z ↦ |indepMultiIto hW (H i) z ω|) '' Icc 0 T) +
-            hdata.K_u * ∫ v in (0 : ℝ)..r, φ v) := Finset.sum_le_sum fun i _ ↦ hcoord i
-      _ = S_M ω + (d : ℝ) * hdata.K_u * ∫ v in (0 : ℝ)..r, φ v := by
+            hdata.Ku * ∫ v in (0 : ℝ)..r, φ v) := Finset.sum_le_sum fun i _ ↦ hcoord i
+      _ = S_M ω + (d : ℝ) * hdata.Ku * ∫ v in (0 : ℝ)..r, φ v := by
           rw [Finset.sum_add_distrib, Finset.sum_const, Finset.card_univ, Fintype.card_fin,
             nsmul_eq_mul]; ring
   have hgr := TauCeti.le_mul_exp_of_le_add_mul_integral hφ_cont
-    (mul_nonneg (Nat.cast_nonneg d) hdata.K_u_nonneg) hφ_ineq (T : ℝ) ⟨T.coe_nonneg, le_rfl⟩
+    (mul_nonneg (Nat.cast_nonneg d) hdata.Ku_nonneg) hφ_ineq (T : ℝ) ⟨T.coe_nonneg, le_rfl⟩
   intro t ht
   have hle : ‖Xε t ω - γ t‖ ≤ φ (T : ℝ) := by
     dsimp only [φ]; rw [Real.toNNReal_coe]
@@ -656,8 +785,8 @@ theorem integral_norm_sub_detFlow_pow_four_le
           ∫ ω, ‖Xε t ω - detFlow u 0 (T : ℝ) 0 x₀ t‖ ^ 4 ∂P ≤ C_Y * ε ^ 4 := by
   have := hW.isProbabilityMeasure
   have hbdg_nn : 0 ≤ bdgConst 4 := bdgConst_nonneg 4
-  let C_Y : ℝ := Real.exp (4 * (d : ℝ) * hdata.K_u * (T : ℝ)) *
-    ((d : ℝ) ^ 4 * bdgConst 4 * ((m : ℝ) * hdata.B_max ^ 2 * (T : ℝ)) ^ 2)
+  let C_Y : ℝ := Real.exp (4 * (d : ℝ) * hdata.Ku * (T : ℝ)) *
+    ((d : ℝ) ^ 4 * bdgConst 4 * ((m : ℝ) * hdata.Bmax ^ 2 * (T : ℝ)) ^ 2)
   refine ⟨C_Y, by positivity, fun x₀ ε Xε hXε t ht ↦ ?_⟩
   obtain ⟨_, _, hγ_flow⟩ := clampedDetFlow_spec hdata x₀
   have hγt : clampedDetFlow u T x₀ t = detFlow u 0 (T : ℝ) 0 x₀ t :=
@@ -666,14 +795,14 @@ theorem integral_norm_sub_detFlow_pow_four_le
     smallNoiseDiff B T ε s (Xε s ω) i k
   let S_M : Ω → ℝ := fun ω ↦ ∑ i : Fin d,
     sSup ((fun s ↦ |indepMultiIto hW (H i) s ω|) '' Icc 0 T)
-  have hH_bound : ∀ i k s ω, |H i k s ω| ≤ |ε| * hdata.B_max := fun i k s ω ↦ by
+  have hH_bound : ∀ i k s ω, |H i k s ω| ≤ |ε| * hdata.Bmax := fun i k s ω ↦ by
     simp only [H, smallNoiseDiff_apply, abs_mul]
     exact mul_le_mul_of_nonneg_left
       (hdata.B_entry_le _ _ (Set.projIcc 0 (T : ℝ) T.coe_nonneg s).2 i k) (abs_nonneg _)
   obtain ⟨hSM_lp, hSM_bdg⟩ := bounded_multiIto_sSup_fourth_moment (hW := hW) hW_cont
-    (fun i k ↦ hXε.brownianIntegrable_diff i k) hdata.B_max_nonneg hH_bound T
+    (fun i k ↦ hXε.brownianIntegrable_diff i k) hdata.Bmax_nonneg hH_bound T
   have hae := ae_sSup_sub_clampedDetFlow_le hW_cont hdata x₀ ε hXε
-  let E := Real.exp ((d : ℝ) * hdata.K_u * (T : ℝ))
+  let E := Real.exp ((d : ℝ) * hdata.Ku * (T : ℝ))
   have hE_nn : 0 ≤ E := Real.exp_nonneg _
   have hYt_lp : MemLp (fun ω ↦ Xε t ω - clampedDetFlow u T x₀ t) 4 P := by
     refine MemLp.of_le_mul (c := E) hSM_lp
@@ -692,7 +821,7 @@ theorem integral_norm_sub_detFlow_pow_four_le
     simpa only [ENNReal.toReal_ofNat, Real.rpow_ofNat, Real.norm_eq_abs, abs_pow,
       Even.pow_abs (by decide : Even 4)] using
       hSM_lp.integrable_norm_rpow (by norm_num) (by norm_num)
-  have hE4 : E ^ 4 = Real.exp (4 * (d : ℝ) * hdata.K_u * (T : ℝ)) := by
+  have hE4 : E ^ 4 = Real.exp (4 * (d : ℝ) * hdata.Ku * (T : ℝ)) := by
     dsimp only [E]; rw [← Real.exp_nat_mul]; congr 1; push_cast; ring
   calc ∫ ω, ‖Xε t ω - clampedDetFlow u T x₀ t‖ ^ 4 ∂P
       ≤ ∫ ω, E ^ 4 * (S_M ω) ^ 4 ∂P :=
@@ -700,9 +829,263 @@ theorem integral_norm_sub_detFlow_pow_four_le
           (pow_le_pow_left₀ (norm_nonneg _) (hω t ht) 4).trans_eq (by rw [mul_pow, mul_comm]))
     _ = E ^ 4 * ∫ ω, (S_M ω) ^ 4 ∂P := integral_const_mul _ _
     _ ≤ E ^ 4 * ((d : ℝ) ^ 4 * bdgConst 4 *
-          ((m : ℝ) * hdata.B_max ^ 2 * (T : ℝ)) ^ 2 * ε ^ 4) :=
+          ((m : ℝ) * hdata.Bmax ^ 2 * (T : ℝ)) ^ 2 * ε ^ 4) :=
         mul_le_mul_of_nonneg_left hSM_bdg (pow_nonneg hE_nn 4)
     _ = C_Y * ε ^ 4 := by rw [hE4]; simp only [C_Y]; ring
+
+private lemma integral_norm_linearGrowth_pow_four_le_aux
+    {Ω : Type*} {mΩ : MeasurableSpace Ω} {ℱ : Filtration ℝ≥0 mΩ}
+    {W : Fin m → ℝ≥0 → Ω → ℝ} {P : Measure Ω}
+    {hW : IsFilteredIndepPreBrownian ℱ W P}
+    (hW_cont : ∀ k, ∀ᵐ ω ∂P, Continuous (fun t ↦ W k t ω))
+    {u : EuclideanSpace ℝ (Fin d) → ℝ → EuclideanSpace ℝ (Fin d)}
+    {B : EuclideanSpace ℝ (Fin d) → ℝ → Matrix (Fin d) (Fin m) ℝ} {T : ℝ≥0}
+    {C_lin : ℝ} (hlin : HasLinearGrowthOn u B (T : ℝ) C_lin)
+    {R : ℝ} (hR : 0 ≤ R) :
+    ∃ C_X : ℝ, 0 ≤ C_X ∧
+      ∀ (x₀ : EuclideanSpace ℝ (Fin d)), ‖x₀‖ ≤ R →
+      ∀ (ε : ℝ) (Xε : ℝ≥0 → Ω → EuclideanSpace ℝ (Fin d)),
+        IsMultiSDESolution ℱ W P hW x₀ (smallNoiseDrift u T) (smallNoiseDiff B T ε) Xε →
+        ∀ t ≤ T,
+          Integrable (fun ω ↦ ‖Xε t ω‖ ^ 4) P ∧
+          ∫ ω, ‖Xε t ω‖ ^ 4 ∂P ≤ C_X * (1 + ε ^ 4) := by
+  have := hW.isProbabilityMeasure
+  rcases hlin with ⟨hC_nn, hu_lin, hB_lin⟩
+  let A₀ : ℝ := (d : ℝ) * R + (d : ℝ) * C_lin * (T : ℝ)
+  have hA₀_nn : 0 ≤ A₀ := by positivity
+  let E_lin : ℝ := Real.exp ((d : ℝ) * C_lin * (T : ℝ))
+  have hE_nn : 0 ≤ E_lin := Real.exp_nonneg _
+  let M_bdg : ℝ := (d : ℝ) ^ 4 * bdgConst 4 * ((m : ℝ) * C_lin ^ 2 * (T : ℝ)) ^ 2
+  have hbdg_nn : 0 ≤ bdgConst 4 := bdgConst_nonneg 4
+  have hM_nn : 0 ≤ M_bdg := by positivity
+  let C_X : ℝ := 8 * E_lin ^ 4 * (A₀ ^ 4 + M_bdg)
+  refine ⟨C_X, by positivity, fun x₀ hx₀ ε Xε hXε t ht ↦ ?_⟩
+  let H : Fin d → Fin m → ℝ≥0 → Ω → ℝ := fun i k s ω ↦
+    smallNoiseDiff B T ε s (Xε s ω) i k
+  let S_M : Ω → ℝ := fun ω ↦ ∑ i : Fin d,
+    sSup ((fun s ↦ |indepMultiIto hW (H i) s ω|) '' Icc 0 T)
+  have hH_bound : ∀ i k s ω, |H i k s ω| ≤ |ε| * C_lin := fun i k s ω ↦ by
+    simp only [H, smallNoiseDiff_apply, abs_mul]
+    exact mul_le_mul_of_nonneg_left
+      (hB_lin _ _ (Set.projIcc 0 (T : ℝ) T.coe_nonneg s).2 i k) (abs_nonneg _)
+  obtain ⟨hSM_lp, hSM_bdg⟩ := bounded_multiIto_sSup_fourth_moment (hW := hW) hW_cont
+    (fun i k ↦ hXε.brownianIntegrable_diff i k) hC_nn hH_bound T
+  have hM_cont : ∀ i : Fin d, ∀ᵐ ω ∂P, Continuous fun t ↦ indepMultiIto hW (H i) t ω :=
+    fun i ↦ hW.ae_continuous_indepMultiIto hW_cont fun k ↦ hXε.brownianIntegrable_diff i k
+  have hD_info : ∀ i : Fin d, ∀ᵐ ω ∂P,
+      (∀ t : ℝ≥0, IntegrableOn (fun s ↦ smallNoiseDrift u T s (Xε s ω) i) (Ioc 0 t) nnvolume) ∧
+      Continuous fun t ↦ ∫ s in Ioc 0 t, smallNoiseDrift u T s (Xε s ω) i ∂nnvolume :=
+    fun i ↦ ae_integrableOn_and_continuous_integral_Ioc_general (hXε.brownianIntegrable_drift i)
+  have hrat : ∀ᵐ ω ∂P, ∀ q : ℚ, ∀ i : Fin d,
+      Xε (q : ℝ).toNNReal ω i = x₀ i +
+        (∫ s in Ioc 0 (q : ℝ).toNNReal, smallNoiseDrift u T s (Xε s ω) i ∂nnvolume) +
+        indepMultiIto hW (H i) (q : ℝ).toNNReal ω :=
+    ae_all_iff.mpr fun q ↦ ae_all_iff.mpr fun i ↦
+      (hXε.ae_eq (q : ℝ).toNNReal i).mono fun ω hω ↦ by rw [indepMultiIto_apply]; exact hω
+  have hae : ∀ᵐ ω ∂P, ∀ s ≤ T, ‖Xε s ω‖ ≤ (A₀ + S_M ω) * E_lin := by
+    filter_upwards [hXε.ae_continuous, ae_all_iff.mpr hM_cont, ae_all_iff.mpr hD_info, hrat]
+      with ω hωX hωM hωD hω_rat
+    have hsurj : Function.Surjective Real.toNNReal := fun x ↦ ⟨(x : ℝ), Real.toNNReal_coe⟩
+    have hdense : DenseRange (fun q : ℚ ↦ (q : ℝ).toNNReal) :=
+      hsurj.denseRange.comp Rat.denseRange_cast continuous_real_toNNReal
+    have heq_all (s : ℝ≥0) (i : Fin d) :
+        Xε s ω i = x₀ i +
+          (∫ z in Ioc 0 s, smallNoiseDrift u T z (Xε z ω) i ∂nnvolume) +
+          indepMultiIto hW (H i) s ω := by
+      have h1 : Continuous fun z : ℝ≥0 ↦ Xε z ω i :=
+        (PiLp.continuous_apply 2 (fun _ : Fin d ↦ ℝ) i).comp hωX
+      have h2 : Continuous fun z : ℝ≥0 ↦ x₀ i +
+          (∫ r in Ioc 0 z, smallNoiseDrift u T r (Xε r ω) i ∂nnvolume) +
+          indepMultiIto hW (H i) z ω :=
+        (continuous_const.add (hωD i).2).add (hωM i)
+      exact congrFun (hdense.equalizer h1 h2 (funext fun q ↦ hω_rat q i)) s
+    let φ (r : ℝ) : ℝ := sSup ((fun s ↦ ‖Xε s ω‖) '' Icc 0 r.toNNReal)
+    have hφ_cont : ContinuousOn φ (Icc 0 (T : ℝ)) :=
+      continuousOn_sSup_Icc_of_continuous hωX.norm T
+    have hφ_ineq : ∀ r ∈ Icc (0 : ℝ) (T : ℝ),
+        φ r ≤ (A₀ + S_M ω) + (d : ℝ) * C_lin * ∫ v in (0 : ℝ)..r, φ v := by
+      intro r hr
+      refine csSup_le ⟨‖Xε 0 ω‖, ⟨0, ⟨le_rfl, zero_le⟩, rfl⟩⟩ ?_
+      rintro _ ⟨s, hs, rfl⟩
+      have hs_le_T : s ≤ T := by
+        rw [← NNReal.coe_le_coe]
+        exact (NNReal.coe_le_coe.mpr hs.2).trans ((Real.coe_toNNReal r hr.1).le.trans hr.2)
+      have hsr : (s : ℝ) ≤ r := (NNReal.coe_le_coe.mpr hs.2).trans (Real.coe_toNNReal r hr.1).le
+      have hcoord (i : Fin d) :
+          |Xε s ω i| ≤ R + C_lin * (T : ℝ) +
+            sSup ((fun z ↦ |indepMultiIto hW (H i) z ω|) '' Icc 0 T) +
+            C_lin * ∫ v in (0 : ℝ)..r, φ v := by
+        rw [heq_all s i]
+        have hx₀_i : |x₀ i| ≤ R :=
+          (Real.norm_eq_abs _).symm.trans_le ((PiLp.norm_apply_le x₀ i).trans hx₀)
+        have hM_le : |indepMultiIto hW (H i) s ω| ≤
+            sSup ((fun z ↦ |indepMultiIto hW (H i) z ω|) '' Icc 0 T) :=
+          le_csSup (isCompact_Icc.image (hωM i).abs).bddAbove ⟨s, ⟨zero_le, hs_le_T⟩, rfl⟩
+        have hD_int_le :
+            |∫ z in Ioc 0 s, smallNoiseDrift u T z (Xε z ω) i ∂nnvolume| ≤
+            ∫ z in Ioc 0 s, C_lin * (1 + ‖Xε z ω‖) ∂nnvolume := by
+          have hrhs_cont : Continuous fun z : ℝ≥0 ↦ C_lin * (1 + ‖Xε z ω‖) :=
+            continuous_const.mul (continuous_const.add hωX.norm)
+          refine (norm_integral_le_integral_norm _).trans (setIntegral_mono_on
+            ((hωD i).1 s).norm
+            (hrhs_cont.continuousOn.integrableOn_Icc.mono_set Ioc_subset_Icc_self)
+            measurableSet_Ioc fun z _ ↦ ?_)
+          rw [Real.norm_eq_abs]
+          exact (PiLp.norm_apply_le _ i).trans
+            (hu_lin (Xε z ω) _ (Set.projIcc 0 (T : ℝ) T.coe_nonneg z).2)
+        have hnn_eq : ∫ z in Ioc 0 s, C_lin * (1 + ‖Xε z ω‖) ∂nnvolume =
+            ∫ v in (0 : ℝ)..(s : ℝ), C_lin * (1 + ‖Xε v.toNNReal ω‖) := by
+          rw [intervalIntegral.integral_of_le s.coe_nonneg, ← map_coe_timeMeasure s,
+            NNReal.isClosedEmbedding_coe.measurableEmbedding.integral_map]
+          simp only [timeMeasure_def, nnvolume_def, Real.toNNReal_coe]
+        have hint_mono : ∫ v in (0 : ℝ)..(s : ℝ), C_lin * (1 + ‖Xε v.toNNReal ω‖) ≤
+            C_lin * (T : ℝ) + C_lin * ∫ v in (0 : ℝ)..r, φ v := by
+          have hcont1 : Continuous fun v : ℝ ↦ C_lin * (1 + ‖Xε v.toNNReal ω‖) :=
+            continuous_const.mul (continuous_const.add (hωX.norm.comp continuous_real_toNNReal))
+          have hφ_int_r : IntervalIntegrable φ volume 0 r :=
+            (hφ_cont.mono (uIcc_subset_Icc ⟨le_rfl, T.coe_nonneg⟩ hr)).intervalIntegrable
+          have hφ_int_s : IntervalIntegrable φ volume 0 (s : ℝ) :=
+            (hφ_cont.mono (uIcc_subset_Icc ⟨le_rfl, T.coe_nonneg⟩
+              ⟨s.coe_nonneg, hsr.trans hr.2⟩)).intervalIntegrable
+          have h1 : ∫ v in (0 : ℝ)..(s : ℝ), C_lin * (1 + ‖Xε v.toNNReal ω‖) ≤
+              ∫ v in (0 : ℝ)..(s : ℝ), (C_lin + C_lin * φ v) :=
+            intervalIntegral.integral_mono_on s.coe_nonneg (hcont1.intervalIntegrable 0 (s : ℝ))
+              (intervalIntegrable_const.add (hφ_int_s.const_mul C_lin)) fun v hv ↦ by
+                have hle_sup : ‖Xε v.toNNReal ω‖ ≤ φ v :=
+                  le_csSup (isCompact_Icc.image hωX.norm).bddAbove
+                    ⟨v.toNNReal, ⟨zero_le, le_rfl⟩, rfl⟩
+                nlinarith
+          have h2 : ∫ v in (0 : ℝ)..(s : ℝ), (C_lin + C_lin * φ v) ≤
+              ∫ v in (0 : ℝ)..r, (C_lin + C_lin * φ v) :=
+            intervalIntegral.integral_mono_interval le_rfl s.coe_nonneg hsr
+              (Filter.Eventually.of_forall fun v ↦
+                add_nonneg hC_nn (mul_nonneg hC_nn
+                  (Real.sSup_nonneg fun _ ⟨_, _, hq⟩ ↦ hq ▸ norm_nonneg _)))
+              (intervalIntegrable_const.add (hφ_int_r.const_mul C_lin))
+          have h3 : ∫ v in (0 : ℝ)..r, (C_lin + C_lin * φ v) =
+              C_lin * r + C_lin * ∫ v in (0 : ℝ)..r, φ v := by
+            rw [intervalIntegral.integral_add intervalIntegrable_const (hφ_int_r.const_mul C_lin),
+              intervalIntegral.integral_const, sub_zero, smul_eq_mul, mul_comm r C_lin,
+              intervalIntegral.integral_const_mul]
+          exact h1.trans (h2.trans (h3.le.trans (add_le_add
+            (mul_le_mul_of_nonneg_left hr.2 hC_nn) le_rfl)))
+        rw [hnn_eq] at hD_int_le
+        have hD_le := hD_int_le.trans hint_mono
+        have h12 : |x₀ i + ∫ z in Ioc 0 s, smallNoiseDrift u T z (Xε z ω) i ∂nnvolume| ≤
+            R + (C_lin * (T : ℝ) + C_lin * ∫ v in (0 : ℝ)..r, φ v) :=
+          (abs_add_le _ _).trans (add_le_add hx₀_i hD_le)
+        have h123 : |x₀ i + (∫ z in Ioc 0 s, smallNoiseDrift u T z (Xε z ω) i ∂nnvolume) +
+              indepMultiIto hW (H i) s ω| ≤
+            (R + (C_lin * (T : ℝ) + C_lin * ∫ v in (0 : ℝ)..r, φ v)) +
+              sSup ((fun z ↦ |indepMultiIto hW (H i) z ω|) '' Icc 0 T) :=
+          (abs_add_le _ _).trans (add_le_add h12 hM_le)
+        linarith
+      calc ‖Xε s ω‖
+          ≤ ∑ i : Fin d, |Xε s ω i| := norm_euclideanSpace_le_sum_abs _
+        _ ≤ ∑ i : Fin d, (R + C_lin * (T : ℝ) +
+              sSup ((fun z ↦ |indepMultiIto hW (H i) z ω|) '' Icc 0 T) +
+              C_lin * ∫ v in (0 : ℝ)..r, φ v) := Finset.sum_le_sum fun i _ ↦ hcoord i
+        _ = (A₀ + S_M ω) + (d : ℝ) * C_lin * ∫ v in (0 : ℝ)..r, φ v := by
+            simp only [A₀, S_M, Finset.sum_add_distrib, Finset.sum_const, Finset.card_univ,
+              Fintype.card_fin, nsmul_eq_mul]; ring
+    have hgr := TauCeti.le_mul_exp_of_le_add_mul_integral hφ_cont
+      (mul_nonneg (Nat.cast_nonneg d) hC_nn) hφ_ineq (T : ℝ) ⟨T.coe_nonneg, le_rfl⟩
+    intro s hs
+    have hle : ‖Xε s ω‖ ≤ φ (T : ℝ) := by
+      dsimp only [φ]; rw [Real.toNNReal_coe]
+      exact le_csSup (isCompact_Icc.image hωX.norm).bddAbove ⟨s, ⟨zero_le, hs⟩, rfl⟩
+    simpa only [sub_zero] using hle.trans hgr
+  have hYt_lp : MemLp (fun ω ↦ Xε t ω) 4 P := by
+    refine MemLp.of_le_mul (c := E_lin) ((memLp_const A₀).add hSM_lp)
+      (hXε.memLp t).aestronglyMeasurable (hae.mono fun ω hω ↦ ?_)
+    have hSM_nn : 0 ≤ S_M ω := Finset.sum_nonneg fun i _ ↦
+      Real.sSup_nonneg fun _ ⟨_, _, hr⟩ ↦ hr ▸ abs_nonneg _
+    dsimp only [Pi.add_apply]
+    rw [Real.norm_of_nonneg (add_nonneg hA₀_nn hSM_nn), mul_comm]
+    exact hω t ht
+  have hint : Integrable (fun ω ↦ ‖Xε t ω‖ ^ 4) P := by
+    simpa only [ENNReal.toReal_ofNat, Real.rpow_ofNat] using
+      hYt_lp.integrable_norm_rpow (by norm_num) (by norm_num)
+  refine ⟨hint, ?_⟩
+  have hSM4_int : Integrable (fun ω ↦ (S_M ω) ^ 4) P := by
+    simpa only [ENNReal.toReal_ofNat, Real.rpow_ofNat, Real.norm_eq_abs, abs_pow,
+      Even.pow_abs (by decide : Even 4)] using
+      hSM_lp.integrable_norm_rpow (by norm_num) (by norm_num)
+  have hpow4 (a b : ℝ) (ha : 0 ≤ a) (hb : 0 ≤ b) : (a + b) ^ 4 ≤ 8 * (a ^ 4 + b ^ 4) := by
+    have h1 : (a + b) ^ 2 ≤ 2 * (a ^ 2 + b ^ 2) := by nlinarith [sq_nonneg (a - b)]
+    have h2 : (a ^ 2 + b ^ 2) ^ 2 ≤ 2 * (a ^ 4 + b ^ 4) := by nlinarith [sq_nonneg (a ^ 2 - b ^ 2)]
+    calc (a + b) ^ 4 = ((a + b) ^ 2) ^ 2 := by ring
+      _ ≤ (2 * (a ^ 2 + b ^ 2)) ^ 2 := pow_le_pow_left₀ (sq_nonneg _) h1 2
+      _ = 4 * (a ^ 2 + b ^ 2) ^ 2 := by ring
+      _ ≤ 4 * (2 * (a ^ 4 + b ^ 4)) := by linarith
+      _ = 8 * (a ^ 4 + b ^ 4) := by ring
+  have hSM_nn : ∀ ω, 0 ≤ S_M ω := fun ω ↦ Finset.sum_nonneg fun i _ ↦
+    Real.sSup_nonneg fun _ ⟨_, _, hr⟩ ↦ hr ▸ abs_nonneg _
+  have hrhs_int : Integrable (fun ω ↦ 8 * E_lin ^ 4 * (A₀ ^ 4 + (S_M ω) ^ 4)) P :=
+    ((integrable_const _).add hSM4_int).const_mul _
+  have h_bound1 : ∫ ω, ‖Xε t ω‖ ^ 4 ∂P ≤
+      8 * E_lin ^ 4 * (A₀ ^ 4 + M_bdg * ε ^ 4) := by
+    calc ∫ ω, ‖Xε t ω‖ ^ 4 ∂P
+        ≤ ∫ ω, 8 * E_lin ^ 4 * (A₀ ^ 4 + (S_M ω) ^ 4) ∂P :=
+          integral_mono_ae hint hrhs_int (hae.mono fun ω hω ↦ by
+            have hle := pow_le_pow_left₀ (norm_nonneg _) (hω t ht) 4
+            have h8 := hpow4 A₀ (S_M ω) hA₀_nn (hSM_nn ω)
+            have : ((A₀ + S_M ω) * E_lin) ^ 4 ≤ 8 * E_lin ^ 4 * (A₀ ^ 4 + (S_M ω) ^ 4) := by
+              rw [mul_pow]
+              nlinarith [pow_nonneg hE_nn 4]
+            exact hle.trans this)
+      _ = 8 * E_lin ^ 4 * (A₀ ^ 4 + ∫ ω, (S_M ω) ^ 4 ∂P) := by
+          rw [integral_const_mul, integral_add (integrable_const _) hSM4_int, integral_const,
+            probReal_univ, one_smul]
+      _ ≤ 8 * E_lin ^ 4 * (A₀ ^ 4 + M_bdg * ε ^ 4) := by
+          gcongr
+  have h_eps : A₀ ^ 4 + M_bdg * ε ^ 4 ≤ (A₀ ^ 4 + M_bdg) * (1 + ε ^ 4) := by
+    have hε4 : 0 ≤ ε ^ 4 := by positivity
+    nlinarith [pow_nonneg hA₀_nn 4]
+  exact h_bound1.trans ((mul_le_mul_of_nonneg_left h_eps
+    (by positivity : 0 ≤ 8 * E_lin ^ 4)).trans_eq (by simp only [C_X]; ring))
+
+/-- Radius-uniform unstopped fourth-moment bound for any `IsMultiSDESolution` under global
+linear drift growth and uniformly bounded diffusion (`HasLinearGrowthOn`), uniform across all
+initial states `‖x₀‖ ≤ R`. -/
+theorem integral_norm_linearGrowth_pow_four_le_of_norm_le
+    {Ω : Type*} {mΩ : MeasurableSpace Ω} {ℱ : Filtration ℝ≥0 mΩ}
+    {W : Fin m → ℝ≥0 → Ω → ℝ} {P : Measure Ω}
+    {hW : IsFilteredIndepPreBrownian ℱ W P}
+    (hW_cont : ∀ k, ∀ᵐ ω ∂P, Continuous (fun t ↦ W k t ω))
+    {u : EuclideanSpace ℝ (Fin d) → ℝ → EuclideanSpace ℝ (Fin d)}
+    {B : EuclideanSpace ℝ (Fin d) → ℝ → Matrix (Fin d) (Fin m) ℝ} {T : ℝ≥0}
+    {C_lin : ℝ} (hlin : HasLinearGrowthOn u B (T : ℝ) C_lin)
+    {R : ℝ} (hR : 0 ≤ R) :
+    ∃ C_X : ℝ, 0 ≤ C_X ∧
+      ∀ (x₀ : EuclideanSpace ℝ (Fin d)), ‖x₀‖ ≤ R →
+      ∀ (ε : ℝ) (Xε : ℝ≥0 → Ω → EuclideanSpace ℝ (Fin d)),
+        IsMultiSDESolution ℱ W P hW x₀ (smallNoiseDrift u T) (smallNoiseDiff B T ε) Xε →
+        ∀ t ≤ T,
+          Integrable (fun ω ↦ ‖Xε t ω‖ ^ 4) P ∧
+          ∫ ω, ‖Xε t ω‖ ^ 4 ∂P ≤ C_X * (1 + ε ^ 4) :=
+  integral_norm_linearGrowth_pow_four_le_aux hW_cont hlin hR
+
+/-- Unstopped fourth-moment bound for any `IsMultiSDESolution` under global linear drift growth
+and uniformly bounded diffusion (`HasLinearGrowthOn`). -/
+theorem integral_norm_linearGrowth_pow_four_le
+    {Ω : Type*} {mΩ : MeasurableSpace Ω} {ℱ : Filtration ℝ≥0 mΩ}
+    {W : Fin m → ℝ≥0 → Ω → ℝ} {P : Measure Ω}
+    {hW : IsFilteredIndepPreBrownian ℱ W P}
+    (hW_cont : ∀ k, ∀ᵐ ω ∂P, Continuous (fun t ↦ W k t ω))
+    {u : EuclideanSpace ℝ (Fin d) → ℝ → EuclideanSpace ℝ (Fin d)}
+    {B : EuclideanSpace ℝ (Fin d) → ℝ → Matrix (Fin d) (Fin m) ℝ} {T : ℝ≥0}
+    {C_lin : ℝ} (hlin : HasLinearGrowthOn u B (T : ℝ) C_lin)
+    (x₀ : EuclideanSpace ℝ (Fin d)) :
+    ∃ C_X : ℝ, 0 ≤ C_X ∧
+      ∀ (ε : ℝ) (Xε : ℝ≥0 → Ω → EuclideanSpace ℝ (Fin d)),
+        IsMultiSDESolution ℱ W P hW x₀ (smallNoiseDrift u T) (smallNoiseDiff B T ε) Xε →
+        ∀ t ≤ T,
+          Integrable (fun ω ↦ ‖Xε t ω‖ ^ 4) P ∧
+          ∫ ω, ‖Xε t ω‖ ^ 4 ∂P ≤ C_X * (1 + ε ^ 4) := by
+  obtain ⟨C_X, hC_X_nn, hbound⟩ :=
+    integral_norm_linearGrowth_pow_four_le_aux hW_cont hlin (norm_nonneg x₀)
+  exact ⟨C_X, hC_X_nn, fun ε Xε hXε t ht ↦ hbound x₀ le_rfl ε Xε hXε t ht⟩
 
 end FourthMomentBound
 

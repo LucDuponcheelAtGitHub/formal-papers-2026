@@ -1,7 +1,0 @@
-✔ [12312/12318] Built Papers.arxiv_2605_23466.Defect (3.0s)
-✔ [12314/12318] Built Papers.arxiv_2605_23466.MainTheorem (3.8s)
-✔ [12316/12318] Built Papers.arxiv_2605_23466.QuantifierAndClassical (4.8s)
-Build completed successfully (12318 jobs).
-duplicate-declarations: checked 6 local modules and 8569 dependency modules; no duplicate declarations.
-axioms: audited 232 declaration(s) in [Papers]; all within foundational axioms [propext, Classical.choice, Quot.sound] + 2 valid PaperLib megatheorem(s).
-axioms-used: ["propext","Classical.choice","Quot.sound","PaperLib.FirstOrder.ValuedField.exists_valEmbedding_of_isTame_saturated","PaperLib.FirstOrder.ValuedField.realize_existential_of_henselian_equalChar"]

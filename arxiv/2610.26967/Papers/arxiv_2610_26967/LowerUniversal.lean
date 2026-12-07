@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work): Adapted (AI-generated Lean 4
 formalization) from: Qixin Zhang, Shi Fu, Shengminjie Chen, Chao Qian, and
 Dacheng Tao, "When Weak Submodularity Meets Matroids: How Does Standard Greedy
-Behave?", arXiv:2610.26967 (v1), https://arxiv.org/abs/2610.26967v1. Original
+Behave?", arXiv:2610.26967 (v2), https://arxiv.org/abs/2610.26967v2. Original
 paper copyright (c) 2026 the author(s), licensed under CC BY 4.0
 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
 (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications:
@@ -47,7 +47,7 @@ maximization of normalized monotone `γ`-weakly submodular functions under matro
 ## Source correspondence
 
 From `Zhang_Greedy_Weak_Submodularity_arXiv.tex`
-(`arXiv:2610.26967v1`, Section 4.1 `\label{sec:lower-bounds}` and Appendix B.1–B.7):
+(`arXiv:2610.26967v2`, Section 4.1 `\label{sec:lower-bounds}` and Appendix B.1–B.7):
 `\label{lem:basic-identities}`, `\label{lem:delayed}`/`\label{eq:delayed}`,
 `\label{lem:prefix}`/`\label{eq:prefix-main}`/`\label{eq:prefix-terminal}`,
 `\label{lem:recurrence}`/`\label{eq:recurrence-conclusion}`,

@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Talitha Nauta, Richard Pates, "Computing
-   Scaled Relative Graphs of Discrete-time LTI Systems from Data", arXiv:2603.05239 (v1),
+   Scaled Relative Graphs of Discrete-time LTI Systems from Data", arXiv:2603.05239 (v2),
    https://arxiv.org/abs/2603.05239, DOI: https://doi.org/10.1109/LCSYS.2026.3700680. Original
    paper copyright (c) 2026 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
@@ -28,7 +28,7 @@ import Mathlib.Analysis.Normed.Module.FiniteDimension
 This module formalizes discrete-time state-space realizations, output shifts, system inversion,
 minimality, real and complex trajectories (via `Matrix.ltiOutput`) with observability-based state
 decay, gain linear matrix inequalities (LMIs), inverse-system congruence, and available-storage
-Discrete-Time Kalman–Yakubovich–Popov (KYP) theorems for `arXiv:2603.05239v1`.
+Discrete-Time Kalman–Yakubovich–Popov (KYP) theorems for `arXiv:2603.05239v2`.
 
 ## Main declarations
 
@@ -42,17 +42,17 @@ Discrete-Time Kalman–Yakubovich–Popov (KYP) theorems for `arXiv:2603.05239v1
 
 ## Source correspondence
 
-Corresponds to Section II (`\label{sec:statespace}`, Definition `\label{def:Ttau}`,
-Definition `\label{def:Tinf}`, Theorem `\label{thm:LMIs}`, and its proof) of
+Corresponds to Section II (`sections/results.tex:1-170`, Definitions 1–2 at
+`sections/results.tex:12-36`, and Theorem 1 with proof at `sections/results.tex:59-170`) of
 Talitha Nauta and Richard Pates, *Computing Scaled Relative Graphs of Discrete-time LTI Systems
-from Data*, `arXiv:2603.05239v1`.
+from Data*, `arXiv:2603.05239v2`.
 
 ## Formalization Notes
 
 None.
 -/
 
-@[expose] public section
+public section
 
 open Filter Matrix PaperLib
 open scoped BigOperators Topology
@@ -88,23 +88,24 @@ def shiftOutput (sys : StateSpaceSystem n m) (α : ℝ) : StateSpaceSystem n m w
 
 /-- Definitional unfolding of `StateSpaceSystem.shiftOutput`. -/
 theorem shiftOutput_def (sys : StateSpaceSystem n m) (α : ℝ) :
-    sys.shiftOutput α = ⟨sys.A, sys.B, sys.C, sys.D - α • 1⟩ := rfl
+    sys.shiftOutput α = ⟨sys.A, sys.B, sys.C, sys.D - α • 1⟩ := by
+  show sys.shiftOutput α = _; rw [shiftOutput]
 
 @[simp, grind =]
 lemma shiftOutput_A (sys : StateSpaceSystem n m) (α : ℝ) :
-    (sys.shiftOutput α).A = sys.A := rfl
+    (sys.shiftOutput α).A = sys.A := by rw [shiftOutput_def sys]
 
 @[simp, grind =]
 lemma shiftOutput_B (sys : StateSpaceSystem n m) (α : ℝ) :
-    (sys.shiftOutput α).B = sys.B := rfl
+    (sys.shiftOutput α).B = sys.B := by rw [shiftOutput_def sys]
 
 @[simp, grind =]
 lemma shiftOutput_C (sys : StateSpaceSystem n m) (α : ℝ) :
-    (sys.shiftOutput α).C = sys.C := rfl
+    (sys.shiftOutput α).C = sys.C := by rw [shiftOutput_def sys]
 
 @[simp, grind =]
 lemma shiftOutput_D (sys : StateSpaceSystem n m) (α : ℝ) :
-    (sys.shiftOutput α).D = sys.D - α • 1 := rfl
+    (sys.shiftOutput α).D = sys.D - α • 1 := by rw [shiftOutput_def sys]
 
 /-- Inverse state-space realization `(A - B D⁻¹ C, B D⁻¹, -D⁻¹ C, D⁻¹)` for invertible `D`. -/
 noncomputable def invSystem (sys : StateSpaceSystem n m) : StateSpaceSystem n m where
@@ -116,23 +117,24 @@ noncomputable def invSystem (sys : StateSpaceSystem n m) : StateSpaceSystem n m 
 /-- Definitional unfolding of `StateSpaceSystem.invSystem`. -/
 theorem invSystem_def (sys : StateSpaceSystem n m) :
     sys.invSystem =
-      ⟨sys.A - sys.B * sys.D⁻¹ * sys.C, sys.B * sys.D⁻¹, -sys.D⁻¹ * sys.C, sys.D⁻¹⟩ := rfl
+      ⟨sys.A - sys.B * sys.D⁻¹ * sys.C, sys.B * sys.D⁻¹, -sys.D⁻¹ * sys.C, sys.D⁻¹⟩ := by
+  show sys.invSystem = _; rw [invSystem]
 
 @[simp, grind =]
 lemma invSystem_A (sys : StateSpaceSystem n m) :
-    sys.invSystem.A = sys.A - sys.B * sys.D⁻¹ * sys.C := rfl
+    sys.invSystem.A = sys.A - sys.B * sys.D⁻¹ * sys.C := by rw [invSystem_def sys]
 
 @[simp, grind =]
 lemma invSystem_B (sys : StateSpaceSystem n m) :
-    sys.invSystem.B = sys.B * sys.D⁻¹ := rfl
+    sys.invSystem.B = sys.B * sys.D⁻¹ := by rw [invSystem_def sys]
 
 @[simp, grind =]
 lemma invSystem_C (sys : StateSpaceSystem n m) :
-    sys.invSystem.C = -sys.D⁻¹ * sys.C := rfl
+    sys.invSystem.C = -sys.D⁻¹ * sys.C := by rw [invSystem_def sys]
 
 @[simp, grind =]
 lemma invSystem_D (sys : StateSpaceSystem n m) :
-    sys.invSystem.D = sys.D⁻¹ := rfl
+    sys.invSystem.D = sys.D⁻¹ := by rw [invSystem_def sys]
 
 /-- Double inversion recovers `sys` whenever `sys.D` is invertible. -/
 theorem invSystem_invSystem {sys : StateSpaceSystem n m} (hD : IsUnit sys.D) :
@@ -158,16 +160,19 @@ def IsMinimal (sys : StateSpaceSystem n m) : Prop :=
 
 /-- Definitional unfolding of `StateSpaceSystem.IsMinimal`. -/
 theorem isMinimal_def (sys : StateSpaceSystem n m) :
-    sys.IsMinimal = (Matrix.IsControllable sys.A sys.B ∧ Matrix.IsObservable sys.A sys.C) := rfl
+    sys.IsMinimal = (Matrix.IsControllable sys.A sys.B ∧ Matrix.IsObservable sys.A sys.C) := by
+  show sys.IsMinimal = _; rw [IsMinimal]
 
-@[simp, grind =]
+@[grind =]
 lemma isMinimal_iff (sys : StateSpaceSystem n m) :
-    sys.IsMinimal ↔ Matrix.IsControllable sys.A sys.B ∧ Matrix.IsObservable sys.A sys.C :=
-  Iff.rfl
+    sys.IsMinimal ↔ Matrix.IsControllable sys.A sys.B ∧ Matrix.IsObservable sys.A sys.C := by
+  rw [isMinimal_def sys]
 
 /-- Output shifting preserves minimality. -/
 theorem isMinimal_shiftOutput_iff (sys : StateSpaceSystem n m) (α : ℝ) :
-    (sys.shiftOutput α).IsMinimal ↔ sys.IsMinimal := Iff.rfl
+    (sys.shiftOutput α).IsMinimal ↔ sys.IsMinimal := by
+  rw [isMinimal_def (sys.shiftOutput α), shiftOutput_A, shiftOutput_B, shiftOutput_C,
+    isMinimal_def sys]
 
 /-- Output shifting preserves minimality. -/
 theorem isMinimal_shiftOutput {sys : StateSpaceSystem n m} (hmin : sys.IsMinimal) (α : ℝ) :
@@ -261,33 +266,33 @@ def complexVecToIm {d : ℕ} (z : Fin d → ℂ) : Fin d → ℝ := fun i ↦ (z
 
 @[simp, grind =]
 lemma realVecToℂ_apply {d : ℕ} (x : Fin d → ℝ) (i : Fin d) :
-    realVecToℂ x i = (x i : ℂ) := rfl
+    realVecToℂ x i = (x i : ℂ) := by rw [realVecToℂ]
 
 @[simp, grind =]
 lemma complexVecToRe_apply {d : ℕ} (z : Fin d → ℂ) (i : Fin d) :
-    complexVecToRe z i = (z i).re := rfl
+    complexVecToRe z i = (z i).re := by rw [complexVecToRe]
 
 @[simp, grind =]
 lemma complexVecToIm_apply {d : ℕ} (z : Fin d → ℂ) (i : Fin d) :
-    complexVecToIm z i = (z i).im := rfl
+    complexVecToIm z i = (z i).im := by rw [complexVecToIm]
 
 @[simp]
 lemma complexVecToRe_realVecToℂ {d : ℕ} (x : Fin d → ℝ) :
-    complexVecToRe (realVecToℂ x) = x := rfl
+    complexVecToRe (realVecToℂ x) = x := by ext i; simp
 
 @[simp]
 lemma complexVecToIm_realVecToℂ {d : ℕ} (x : Fin d → ℝ) :
-    complexVecToIm (realVecToℂ x) = 0 := rfl
+    complexVecToIm (realVecToℂ x) = 0 := by ext i; simp
 
 @[simp]
 lemma realVecToℂ_zero {d : ℕ} : realVecToℂ (0 : Fin d → ℝ) = 0 := by
   ext i; simp
 
 @[simp]
-lemma complexVecToRe_zero {d : ℕ} : complexVecToRe (0 : Fin d → ℂ) = 0 := rfl
+lemma complexVecToRe_zero {d : ℕ} : complexVecToRe (0 : Fin d → ℂ) = 0 := by ext i; simp
 
 @[simp]
-lemma complexVecToIm_zero {d : ℕ} : complexVecToIm (0 : Fin d → ℂ) = 0 := rfl
+lemma complexVecToIm_zero {d : ℕ} : complexVecToIm (0 : Fin d → ℂ) = 0 := by ext i; simp
 
 @[simp]
 lemma realVecToℂ_add {d : ℕ} (x y : Fin d → ℝ) :
@@ -301,7 +306,7 @@ lemma realVecToℂ_smul {d : ℕ} (c : ℝ) (x : Fin d → ℝ) :
 
 @[simp]
 lemma complexVecToRe_add {d : ℕ} (w z : Fin d → ℂ) :
-    complexVecToRe (w + z) = complexVecToRe w + complexVecToRe z := rfl
+    complexVecToRe (w + z) = complexVecToRe w + complexVecToRe z := by ext i; simp
 
 @[simp]
 lemma complexVecToRe_smul {d : ℕ} (c : ℝ) (z : Fin d → ℂ) :
@@ -310,7 +315,7 @@ lemma complexVecToRe_smul {d : ℕ} (c : ℝ) (z : Fin d → ℂ) :
 
 @[simp]
 lemma complexVecToIm_add {d : ℕ} (w z : Fin d → ℂ) :
-    complexVecToIm (w + z) = complexVecToIm w + complexVecToIm z := rfl
+    complexVecToIm (w + z) = complexVecToIm w + complexVecToIm z := by ext i; simp
 
 @[simp]
 lemma complexVecToIm_smul {d : ℕ} (c : ℝ) (z : Fin d → ℂ) :
@@ -368,15 +373,17 @@ def stateSeq (sys : StateSpaceSystem n m) (x₀ : Fin n → ℝ) (u : ℕ → Fi
 
 /-- Definitional unfolding of `stateSeq`. -/
 theorem stateSeq_def (sys : StateSpaceSystem n m) (x₀ : Fin n → ℝ) (u : ℕ → Fin m → ℝ) :
-    stateSeq sys x₀ u = Matrix.controlTrajectory sys.A sys.B x₀ u := rfl
+    stateSeq sys x₀ u = Matrix.controlTrajectory sys.A sys.B x₀ u := by
+  funext k; show stateSeq sys x₀ u k = _; rw [stateSeq]
 
 @[simp, grind =]
 lemma stateSeq_zero (sys : StateSpaceSystem n m) (x₀ : Fin n → ℝ) (u : ℕ → Fin m → ℝ) :
-    stateSeq sys x₀ u 0 = x₀ := rfl
+    stateSeq sys x₀ u 0 = x₀ := by rw [stateSeq_def sys]; rfl
 
 @[simp, grind =]
 lemma stateSeq_succ (sys : StateSpaceSystem n m) (x₀ : Fin n → ℝ) (u : ℕ → Fin m → ℝ) (k : ℕ) :
-    stateSeq sys x₀ u (k + 1) = sys.A *ᵥ stateSeq sys x₀ u k + sys.B *ᵥ u k := rfl
+    stateSeq sys x₀ u (k + 1) = sys.A *ᵥ stateSeq sys x₀ u k + sys.B *ᵥ u k := by
+  rw [stateSeq_def sys]; rfl
 
 /-- Real output trajectory `y_k = C x_k + D u_k` of `sys` starting from `x₀` under input `u`. -/
 def outputSeq (sys : StateSpaceSystem n m) (x₀ : Fin n → ℝ) (u : ℕ → Fin m → ℝ) (k : ℕ) :
@@ -385,38 +392,39 @@ def outputSeq (sys : StateSpaceSystem n m) (x₀ : Fin n → ℝ) (u : ℕ → F
 
 /-- Definitional unfolding of `outputSeq`. -/
 theorem outputSeq_def (sys : StateSpaceSystem n m) (x₀ : Fin n → ℝ) (u : ℕ → Fin m → ℝ) (k : ℕ) :
-    outputSeq sys x₀ u k = sys.C *ᵥ stateSeq sys x₀ u k + sys.D *ᵥ u k :=
-  Matrix.ltiOutput_apply sys.A sys.B sys.C sys.D x₀ u k
+    outputSeq sys x₀ u k = sys.C *ᵥ stateSeq sys x₀ u k + sys.D *ᵥ u k := by
+  rw [outputSeq, stateSeq_def]; exact Matrix.ltiOutput_apply sys.A sys.B sys.C sys.D x₀ u k
 
 @[simp, grind =]
 lemma outputSeq_apply (sys : StateSpaceSystem n m) (x₀ : Fin n → ℝ) (u : ℕ → Fin m → ℝ) (k : ℕ) :
     outputSeq sys x₀ u k = sys.C *ᵥ stateSeq sys x₀ u k + sys.D *ᵥ u k :=
-  Matrix.ltiOutput_apply sys.A sys.B sys.C sys.D x₀ u k
+  outputSeq_def sys x₀ u k
 
 /-- Bridge theorem identifying `outputSeq` with `Matrix.ltiOutput`. -/
 theorem outputSeq_eq_ltiOutput (sys : StateSpaceSystem n m) (x₀ : Fin n → ℝ)
     (u : ℕ → Fin m → ℝ) :
-    outputSeq sys x₀ u = Matrix.ltiOutput sys.A sys.B sys.C sys.D x₀ u := rfl
+    outputSeq sys x₀ u = Matrix.ltiOutput sys.A sys.B sys.C sys.D x₀ u := by
+  funext k; show outputSeq sys x₀ u k = _; rw [outputSeq]
 
 lemma outputSeq_add (sys : StateSpaceSystem n m) (x₁ x₂ : Fin n → ℝ)
     (u₁ u₂ : ℕ → Fin m → ℝ) (k : ℕ) :
     outputSeq sys (x₁ + x₂) (u₁ + u₂) k = outputSeq sys x₁ u₁ k + outputSeq sys x₂ u₂ k := by
-  simp only [outputSeq_apply, stateSeq, Matrix.controlTrajectory_add, Pi.add_apply,
+  simp only [outputSeq_apply sys, stateSeq, Matrix.controlTrajectory_add, Pi.add_apply,
     Matrix.mulVec_add]
   abel
 
 lemma outputSeq_smul (sys : StateSpaceSystem n m) (c : ℝ) (x₀ : Fin n → ℝ)
     (u : ℕ → Fin m → ℝ) (k : ℕ) :
     outputSeq sys (c • x₀) (c • u) k = c • outputSeq sys x₀ u k := by
-  simp only [outputSeq_apply, stateSeq, Matrix.controlTrajectory_smul, Pi.smul_apply,
+  simp only [outputSeq_apply sys, stateSeq, Matrix.controlTrajectory_smul, Pi.smul_apply,
     Matrix.mulVec_smul, smul_add]
 
 lemma outputSeq_sub (sys : StateSpaceSystem n m) (x₁ x₂ : Fin n → ℝ)
     (u₁ u₂ : ℕ → Fin m → ℝ) (k : ℕ) :
     outputSeq sys (x₁ - x₂) (u₁ - u₂) k = outputSeq sys x₁ u₁ k - outputSeq sys x₂ u₂ k := by
-  rw [sub_eq_add_neg, sub_eq_add_neg, outputSeq_add,
+  rw [sub_eq_add_neg, sub_eq_add_neg, outputSeq_add sys,
     show -x₂ = (-1 : ℝ) • x₂ by simp, show -u₂ = (-1 : ℝ) • u₂ by simp,
-    outputSeq_smul, neg_one_smul, ← sub_eq_add_neg]
+    outputSeq_smul sys, neg_one_smul, ← sub_eq_add_neg]
 
 /-- Zero-initial-condition complex state trajectory of `sys` under complex input `u`. -/
 def stateSeqℂ (sys : StateSpaceSystem n m) (u : ℕ → Fin m → ℂ) (k : ℕ) : Fin n → ℂ :=
@@ -425,18 +433,18 @@ def stateSeqℂ (sys : StateSpaceSystem n m) (u : ℕ → Fin m → ℂ) (k : �
 /-- Definitional unfolding of `stateSeqℂ`. -/
 theorem stateSeqℂ_def (sys : StateSpaceSystem n m) (u : ℕ → Fin m → ℂ) :
     stateSeqℂ sys u =
-      Matrix.controlTrajectory (sys.A.map Complex.ofRealHom) (sys.B.map Complex.ofRealHom) 0 u :=
-  rfl
+      Matrix.controlTrajectory (sys.A.map Complex.ofRealHom) (sys.B.map Complex.ofRealHom) 0 u := by
+  funext k; show stateSeqℂ sys u k = _; rw [stateSeqℂ]
 
 @[simp, grind =]
 lemma stateSeqℂ_zero (sys : StateSpaceSystem n m) (u : ℕ → Fin m → ℂ) :
-    stateSeqℂ sys u 0 = 0 := rfl
+    stateSeqℂ sys u 0 = 0 := by rw [stateSeqℂ_def sys]; rfl
 
 @[simp, grind =]
 lemma stateSeqℂ_succ (sys : StateSpaceSystem n m) (u : ℕ → Fin m → ℂ) (k : ℕ) :
     stateSeqℂ sys u (k + 1) =
       (sys.A.map Complex.ofRealHom) *ᵥ stateSeqℂ sys u k +
-        (sys.B.map Complex.ofRealHom) *ᵥ u k := rfl
+        (sys.B.map Complex.ofRealHom) *ᵥ u k := by rw [stateSeqℂ_def sys]; rfl
 
 /-- Zero-initial-condition complex output trajectory `y_k = C x_k + D u_k` of `sys`. -/
 def outputSeqℂ (sys : StateSpaceSystem n m) (u : ℕ → Fin m → ℂ) (k : ℕ) : Fin m → ℂ :=
@@ -446,22 +454,25 @@ def outputSeqℂ (sys : StateSpaceSystem n m) (u : ℕ → Fin m → ℂ) (k : �
 /-- Definitional unfolding of `outputSeqℂ`. -/
 theorem outputSeqℂ_def (sys : StateSpaceSystem n m) (u : ℕ → Fin m → ℂ) (k : ℕ) :
     outputSeqℂ sys u k =
-      (sys.C.map Complex.ofRealHom) *ᵥ stateSeqℂ sys u k + (sys.D.map Complex.ofRealHom) *ᵥ u k :=
-  Matrix.ltiOutput_apply (sys.A.map Complex.ofRealHom) (sys.B.map Complex.ofRealHom)
+      (sys.C.map Complex.ofRealHom) *ᵥ stateSeqℂ sys u k +
+        (sys.D.map Complex.ofRealHom) *ᵥ u k := by
+  rw [outputSeqℂ, stateSeqℂ_def]
+  exact Matrix.ltiOutput_apply (sys.A.map Complex.ofRealHom) (sys.B.map Complex.ofRealHom)
     (sys.C.map Complex.ofRealHom) (sys.D.map Complex.ofRealHom) 0 u k
 
 @[simp, grind =]
 lemma outputSeqℂ_apply (sys : StateSpaceSystem n m) (u : ℕ → Fin m → ℂ) (k : ℕ) :
     outputSeqℂ sys u k =
-      (sys.C.map Complex.ofRealHom) *ᵥ stateSeqℂ sys u k + (sys.D.map Complex.ofRealHom) *ᵥ u k :=
-  Matrix.ltiOutput_apply (sys.A.map Complex.ofRealHom) (sys.B.map Complex.ofRealHom)
-    (sys.C.map Complex.ofRealHom) (sys.D.map Complex.ofRealHom) 0 u k
+      (sys.C.map Complex.ofRealHom) *ᵥ stateSeqℂ sys u k +
+        (sys.D.map Complex.ofRealHom) *ᵥ u k :=
+  outputSeqℂ_def sys u k
 
 /-- Bridge theorem identifying `outputSeqℂ` with `Matrix.ltiOutput` over `ℂ`. -/
 theorem outputSeqℂ_eq_ltiOutput (sys : StateSpaceSystem n m) (u : ℕ → Fin m → ℂ) :
     outputSeqℂ sys u =
       Matrix.ltiOutput (sys.A.map Complex.ofRealHom) (sys.B.map Complex.ofRealHom)
-        (sys.C.map Complex.ofRealHom) (sys.D.map Complex.ofRealHom) 0 u := rfl
+        (sys.C.map Complex.ofRealHom) (sys.D.map Complex.ofRealHom) 0 u := by
+  funext k; show outputSeqℂ sys u k = _; rw [outputSeqℂ]
 
 @[simp]
 lemma stateSeqℂ_realVecToℂ (sys : StateSpaceSystem n m) (u : ℕ → Fin m → ℝ) (k : ℕ) :
@@ -469,12 +480,12 @@ lemma stateSeqℂ_realVecToℂ (sys : StateSpaceSystem n m) (u : ℕ → Fin m �
   induction k with
   | zero => simp
   | succ k ih =>
-    simp only [stateSeqℂ_succ, ih, realVecToℂ_mulVec, realVecToℂ_add, stateSeq_succ]
+    simp only [stateSeqℂ_succ sys, ih, realVecToℂ_mulVec, realVecToℂ_add, stateSeq_succ sys]
 
 lemma outputSeqℂ_realVecToℂ (sys : StateSpaceSystem n m) (u : ℕ → Fin m → ℝ) (k : ℕ) :
     outputSeqℂ sys (fun j ↦ realVecToℂ (u j)) k = realVecToℂ (outputSeq sys 0 u k) := by
-  simp only [outputSeqℂ_apply, stateSeqℂ_realVecToℂ, realVecToℂ_mulVec, realVecToℂ_add,
-    outputSeq_apply]
+  simp only [outputSeqℂ_apply sys, stateSeqℂ_realVecToℂ sys, realVecToℂ_mulVec, realVecToℂ_add,
+    outputSeq_apply sys]
 
 /-- Explicit convolution sum representation of the zero-state output trajectory `outputSeqℂ`. -/
 theorem outputSeqℂ_eq_sum (sys : StateSpaceSystem n m) (u : ℕ → Fin m → ℂ) (k : ℕ) :
@@ -657,7 +668,8 @@ theorem maxGainLMI_def (sys : StateSpaceSystem n m) (P : Matrix (Fin n) (Fin n) 
         (sys.Aᵀ * P * sys.A - P + sys.Cᵀ * sys.C)
         (sys.Aᵀ * P * sys.B + sys.Cᵀ * sys.D)
         (sys.Bᵀ * P * sys.A + sys.Dᵀ * sys.C)
-        (sys.Bᵀ * P * sys.B + sys.Dᵀ * sys.D - (γ ^ 2) • 1) := rfl
+        (sys.Bᵀ * P * sys.B + sys.Dᵀ * sys.D - (γ ^ 2) • 1) := by
+  show maxGainLMI sys P γ = _; rw [maxGainLMI]
 
 /-- Discrete-time minimum-gain LMI block matrix for `(sys, P, ζ)`. -/
 def minGainLMI (sys : StateSpaceSystem n m) (P : Matrix (Fin n) (Fin n) ℝ) (ζ : ℝ) :
@@ -675,7 +687,8 @@ theorem minGainLMI_def (sys : StateSpaceSystem n m) (P : Matrix (Fin n) (Fin n) 
         (sys.Aᵀ * P * sys.A - P - sys.Cᵀ * sys.C)
         (sys.Aᵀ * P * sys.B - sys.Cᵀ * sys.D)
         (sys.Bᵀ * P * sys.A - sys.Dᵀ * sys.C)
-        (sys.Bᵀ * P * sys.B - sys.Dᵀ * sys.D + (ζ ^ 2) • 1) := rfl
+        (sys.Bᵀ * P * sys.B - sys.Dᵀ * sys.D + (ζ ^ 2) • 1) := by
+  show minGainLMI sys P ζ = _; rw [minGainLMI]
 
 /-- Symmetry of `maxGainLMI sys P γ` when `P` is symmetric. -/
 theorem maxGainLMI_isSymm {sys : StateSpaceSystem n m} {P : Matrix (Fin n) (Fin n) ℝ}

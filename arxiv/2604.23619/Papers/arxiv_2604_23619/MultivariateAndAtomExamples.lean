@@ -1,8 +1,8 @@
 module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: R. Labouriau, "Weak Moment Methods for
-   Statistical Inference: with an Application to Robust Estimation", arXiv:2604.23619 (v1),
-   https://arxiv.org/abs/2604.23619v1. Original paper copyright (c) 2026 the author(s), licensed
+   Statistical Inference: with an Application to Robust Estimation", arXiv:2604.23619 (v2),
+   https://arxiv.org/abs/2604.23619v2. Original paper copyright (c) 2026 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
    statements and proofs translated and formalized in Lean 4; no endorsement by the original
@@ -38,7 +38,7 @@ import Mathlib.Analysis.SpecialFunctions.Pow.Deriv
 
 This module formalizes Sections 5.3–5.4 and 6.3–6.5 of R. Labouriau,
 *"Weak Moment Methods for Statistical Inference: with an Application to Robust Estimation"*
-(`arXiv:2604.23619v1`) under standard Lean axioms, built on canonical `Mathlib`, `TauCeti`, and
+(`arXiv:2604.23619v2`) under standard Lean axioms, built on canonical `Mathlib`, `TauCeti`, and
 `PaperLib` probability distributions (`ProbabilityTheory.multivariateCauchyMeasure`,
 `TauCeti.Probability.multivariateTMeasure`, and `TauCeti.Probability.stableMeasure`), including
 counterexample-plus-repair resolutions for Errata 5 and 6.

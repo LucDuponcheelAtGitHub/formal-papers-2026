@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Binh Nguyen, Shuangqing Wei, Truong X.
-   Nghiem, "Communication-efficient ADMM over Hierarchical Networks", arXiv:2609.09361 (v1),
+   Nghiem, "Communication-efficient ADMM over Hierarchical Networks", arXiv:2609.09361 (v2),
    https://arxiv.org/abs/2609.09361. Original paper copyright (c) 2026 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -22,7 +22,7 @@ import Mathlib.Analysis.Normed.Module.FiniteDimension
 
 Formalizes the bidirectional rooted tree network model, node-level hierarchical optimization
 problem, level-wise chain multi-layer reformulation, and disjoint problem specialization from
-Section 2 and Section 3.1 of `arXiv:2609.09361v1` (*Communication-efficient ADMM over Hierarchical
+Section 2 and Section 3.1 of `arXiv:2609.09361v2` (*Communication-efficient ADMM over Hierarchical
 Networks*).
 
 ## Main declarations
@@ -40,7 +40,7 @@ Networks*).
 
 ## Source correspondence
 
-Corresponds to `main.tex` (`arXiv:2609.09361v1`):
+Corresponds to `main.tex` (`arXiv:2609.09361v2`):
 - Section `\ref{sec:tree-opt}` (`\eqref{eq:prob-tree-opt}`): `HierOptProblem`, `totalObj`,
   `HierOptProblem.IsNodeFeasible`, `IsOptimal`.
 - Section `\ref{sec:app}` (`\eqref{prob:disjoint}`): `disjointProblem`,

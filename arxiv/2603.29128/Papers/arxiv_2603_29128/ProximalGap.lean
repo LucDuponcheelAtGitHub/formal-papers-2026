@@ -54,16 +54,16 @@ and the ergodic merit-to-gap inequality for `arXiv:2603.29128v1`.
 
 Read against `main.tex` (`arXiv:2603.29128v1`):
 
-- `\label{assp:gConvex}` (`main.tex:677-688`): `blockSumEReal_ne_bot`,
+- Assumption 2.2 (`main.tex:677-688`): `blockSumEReal_ne_bot`,
   `blockSumEReal_ne_top_iff`, `toReal_blockSumEReal`, `isProper_blockSumEReal`,
   `convex_epigraph_blockSumEReal`, `lsc_blockSumEReal`, `subgrad_strongConvex_blockSumEReal`,
   `proxLinearStep_concatDiag_eq_blockReassemble`, `blockExtract_proxLinearStep_concatDiag`.
-- `\label{fact:update-3PI}` (`main.tex:725-740`): `proxLinearStep_ne_top`,
+- Fact 2.6 (`main.tex:725-740`): `proxLinearStep_ne_top`,
   `proxLinearStep_three_point_ereal`, `proxLinearStep_three_point_real`,
   `proxLinearStep_concatDiag_three_point`.
-- `\label{eq:prob}` and `\label{eq:probapprox}` (`main.tex:586-601`, `main.tex:695-701`):
+- `Eq. (P)` and `Eq. (P_approx)` (`main.tex:586-601`, `main.tex:695-701`):
   `continuous_of_localBlockLipschitzOp`, `gmviGap_nonneg_of_isGMVISolution`.
-- `\label{lemma:gap}` (`main.tex:753-768`): `ergodicAvg_ne_top`,
+- Fact 2.7 (`main.tex:753-768`): `ergodicAvg_ne_top`,
   `gmviGap_ergodicAvg_le_merit`, `gmviGap_ergodicAvg_le_of_merit_le`.
 
 ## Formalization Notes
@@ -534,7 +534,7 @@ theorem proxLinearStep_ne_top {ι : Type*} [Fintype ι] [DecidableEq ι]
     EReal.add_top_of_ne_bot (EReal.coe_ne_bot _)] at hprox_top
   exact hprox_top rfl
 
-/-- Variable-metric proximal three-point inequality (`\label{fact:update-3PI}`, `main.tex:725-740`)
+/-- Variable-metric proximal three-point inequality (Fact 2.6, `main.tex:725-740`)
 for extended-real proper convex l.s.c. functionals satisfying the weighted subgradient
 $\mu$-strong convexity inequality. -/
 theorem proxLinearStep_three_point_ereal {ι : Type*} [Fintype ι] [DecidableEq ι]
@@ -595,7 +595,7 @@ theorem proxLinearStep_three_point_ereal {ι : Type*} [Fintype ι] [DecidableEq 
   linarith
 
 /-- Real-valued specialization of the proximal three-point inequality
-(`\label{fact:update-3PI}`, `main.tex:725-740`) for $g : \mathbb{R}^d \to \mathbb{R}$ that is
+(Fact 2.6, `main.tex:725-740`) for $g : \mathbb{R}^d \to \mathbb{R}$ that is
 $\mu$-strongly convex ($\mu \ge 0$) with respect to $\|\cdot\|_{\mathbf{M}}$. -/
 theorem proxLinearStep_three_point_real {ι : Type*} [Fintype ι] [DecidableEq ι]
     {M : Matrix ι ι ℝ} (hM : M.PosDef) {a μ : ℝ} (ha : 0 < a) (hμ : 0 ≤ μ)
@@ -873,7 +873,7 @@ theorem continuous_of_localBlockLipschitzOp {m : ℕ} {d : Fin m → ℕ}
   linarith
 
 /-- Minty-to-Stampacchia nonnegativity of the restricted gap at any GMVI solution
-(`main.tex:600`): if $\mathbf{u}^*$ solves `\label{eq:prob}` for a continuous operator
+(`main.tex:600`): if $\mathbf{u}^*$ solves `(P)` for a continuous operator
 $\mathbf{F}$ and a proper convex functional $g$, then $\mathrm{Gap}(\mathbf{w}; \mathbf{u}^*)
 \ge 0$ for every $\mathbf{w} \in \mathrm{dom}(g)$. -/
 theorem gmviGap_nonneg_of_isGMVISolution {E : Type*} [NormedAddCommGroup E]
@@ -916,7 +916,7 @@ theorem gmviGap_nonneg_of_isGMVISolution {E : Type*} [NormedAddCommGroup E]
 /-! ### Ergodic Average Domain Preservation and Merit-to-Gap Bound -/
 
 /-- Domain preservation and Jensen's inequality for the weighted ergodic average iterate
-$\hat{\mathbf{u}}_K$ (`\label{lemma:gap}`, `main.tex:753-768`). -/
+$\hat{\mathbf{u}}_K$ (Fact 2.7, `main.tex:753-768`). -/
 theorem ergodicAvg_ne_top {E : Type*} [NormedAddCommGroup E] [InnerProductSpace ℝ E]
     {g : E → EReal} {K : ℕ} {θ a : ℕ → ℝ} {uSeq : ℕ → E}
     (hK : 1 ≤ K)

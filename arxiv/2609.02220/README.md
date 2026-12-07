@@ -1,5 +1,7 @@
 # Recurrences for Permutations with Long Increasing Subsequences (`arXiv:2609.02220v1`)
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 (`v4.36.0`) formalization of **arXiv:2609.02220v1** (*Recurrences for permutations with long increasing subsequences* by Manuel Kauers and Chen Wang, submitted 2026-09-02, updated 2026-09-03). Every theorem, lemma, corollary, and mathematical identity in the compiled source (`main.tex`) is proved under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`) and zero `sorry`s; no custom axioms or unproven conjecture hypotheses are used.
 
 ## Formalization Notes

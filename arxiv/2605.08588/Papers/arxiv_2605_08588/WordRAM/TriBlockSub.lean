@@ -156,7 +156,7 @@ def fillYZ {r : ℕ} : Code .standard (totalRegs r) := ram[
 
 private theorem exec_initI {r w : ℕ} (u : Data (totalRegs r)) :
     ∃ u0, ExecWithin w (ram[ rI ← #0 ] : Code .standard (totalRegs r)) u u0 1 ∧
-      (∀ k : Fin (totalRegs r), k.val < 30 → u0.regs k = u.regs k) ∧
+      (∀ k : Fin (totalRegs r), k.val < 32 → u0.regs k = u.regs k) ∧
       u0.regs rI = 0 ∧ u0.mem = u.mem := by
   refine WP.exists_execWithin ?_
   wram_exec []
@@ -166,10 +166,10 @@ private theorem exec_initI {r w : ℕ} (u : Data (totalRegs r)) :
     by wram_simp, rfl⟩
 
 private theorem exec_incI {r w iVal : ℕ} (p1 u : Data (totalRegs r))
-    (hp1Reg : ∀ k : Fin (totalRegs r), k.val < 30 → p1.regs k = u.regs k)
+    (hp1Reg : ∀ k : Fin (totalRegs r), k.val < 32 → p1.regs k = u.regs k)
     (hp1I : p1.regs rI = iVal) (hr1 : u.regs rOne = 1) (hfit1 : Fits w (iVal + 1)) :
     ∃ q, ExecWithin w (ram[ rI ← rI + rOne ] : Code .standard (totalRegs r)) p1 q 1 ∧
-      (∀ k : Fin (totalRegs r), k.val < 30 → q.regs k = u.regs k) ∧
+      (∀ k : Fin (totalRegs r), k.val < 32 → q.regs k = u.regs k) ∧
       q.regs rI = iVal + 1 ∧ q.mem = p1.mem := by
   refine WP.exists_execWithin ?_
   have h1 : p1.regs rOne = 1 := by rw [hp1Reg _ (by simp), hr1]
@@ -189,7 +189,7 @@ private theorem exec_fillYZWrite {r w matBase a' b' c' m iVal jVal : ℕ}
     (h2_1 : q2.regs rOne = 1) :
     ∃ q3 : Data (totalRegs r),
       ExecWithin w fillYZWrite q2 q3 10 ∧
-      (∀ k : Fin (totalRegs r), k.val < 30 → q3.regs k = q2.regs k) ∧
+      (∀ k : Fin (totalRegs r), k.val < 32 → q3.regs k = q2.regs k) ∧
       q3.regs rI = iVal ∧ q3.regs rJ = jVal ∧
       q3.regs rRow = q2.regs rRow ∧ q3.regs rK = q2.regs rK ∧
       q3.mem = Function.update
@@ -214,7 +214,7 @@ private theorem exec_fillYZWrite {r w matBase a' b' c' m iVal jVal : ℕ}
     hfit.of_le (by omega : matBase + (a' + b' + jVal) * m + (a' + iVal) ≤ _)]
   refine ⟨fun k hk => ?_, by wram_simp [h2I], by wram_simp [h2J], by wram_simp, by wram_simp,
     by wram_simp [Data.write_mem]⟩
-  have hne : ∀ t : Fin (totalRegs r), 30 ≤ t.val → k ≠ t := fun t ht heq => by subst heq; omega
+  have hne : ∀ t : Fin (totalRegs r), 32 ≤ t.val → k ≠ t := fun t ht heq => by subst heq; omega
   simp only [Data.write_regs, Data.set_regs,
     Function.update_of_ne (hne rAddr (by simp)),
     Function.update_of_ne (hne rTmp (by simp)),
@@ -240,11 +240,11 @@ theorem exec_zeroMat {r w matBase m : ℕ} (u : Data (totalRegs r))
     (hfit : Fits w (matBase + m * m + 1)) :
     ∃ y : Data (totalRegs r),
       ExecWithin w (.loop (.lt rI rMM) zeroMatBody) u y (m * m * 5 + 2) ∧
-      (∀ k : Fin (totalRegs r), k.val < 30 → y.regs k = u.regs k) ∧
+      (∀ k : Fin (totalRegs r), k.val < 32 → y.regs k = u.regs k) ∧
       (∀ t < m * m, y.mem (matBase + t) = 0) ∧
       (∀ a < matBase, y.mem a = u.mem a) := by
   let Inv (i : ℕ) (p : Data (totalRegs r)) : Prop :=
-    (∀ k : Fin (totalRegs r), k.val < 30 → p.regs k = u.regs k) ∧
+    (∀ k : Fin (totalRegs r), k.val < 32 → p.regs k = u.regs k) ∧
     (∀ t < i, p.mem (matBase + t) = 0) ∧
     (∀ a < matBase, p.mem a = u.mem a)
   have hstep : ∀ p, Inv (p.regs rI) p → p.regs rI < m * m →
@@ -294,7 +294,7 @@ theorem exec_fillXY {r w n adjBase matBase xCur yCur a' b' m : ℕ}
     (hmZero : ∀ p q : Fin m, u.mem (matBase + p.val * m + q.val) = 0) :
     ∃ y : Data (totalRegs r),
       ExecWithin w fillXY u y (a' * (b' * 16 + 10) + 3) ∧
-      (∀ k : Fin (totalRegs r), k.val < 30 → y.regs k = u.regs k) ∧
+      (∀ k : Fin (totalRegs r), k.val < 32 → y.regs k = u.regs k) ∧
       (∀ a < matBase, y.mem a = u.mem a) ∧
       (∀ p q : Fin m, y.mem (matBase + p.val * m + q.val) =
         let _ := Classical.decRel G.Adj
@@ -331,7 +331,7 @@ theorem exec_fillXY {r w n adjBase matBase xCur yCur a' b' m : ℕ}
       else 0
     else 0
   let IInv (iVal : ℕ) (p : Data (totalRegs r)) : Prop :=
-    (∀ k : Fin (totalRegs r), k.val < 30 → p.regs k = u.regs k) ∧
+    (∀ k : Fin (totalRegs r), k.val < 32 → p.regs k = u.regs k) ∧
     (∀ a < matBase, p.mem a = u.mem a) ∧
     (∀ u1 u2 : Fin m, p.mem (matBase + u1.val * m + u2.val) = wantXY iVal 0 u1 u2)
   have hiStep : ∀ p, IInv (p.regs rI) p → p.regs rI < a' →
@@ -346,7 +346,7 @@ theorem exec_fillXY {r w n adjBase matBase xCur yCur a' b' m : ℕ}
     have hreadX : p.mem (xCur + iVal) = (X' iFin).val := by
       rw [hpPres _ (by omega)]; exact hmX iFin
     have hpre : ∃ p0, ExecWithin w fillXYPre p p0 5 ∧
-        (∀ k : Fin (totalRegs r), k.val < 30 → p0.regs k = u.regs k) ∧
+        (∀ k : Fin (totalRegs r), k.val < 32 → p0.regs k = u.regs k) ∧
         p0.regs rI = iVal ∧ p0.regs rRow = adjBase + (X' iFin).val * n ∧
         p0.regs rJ = 0 ∧ p0.mem = p.mem := by
       refine WP.exists_execWithin ?_
@@ -367,7 +367,7 @@ theorem exec_fillXY {r w n adjBase matBase xCur yCur a' b' m : ℕ}
       exact hpReg k hk
     obtain ⟨p0, ep0, hp0Reg, hp0I, hp0Row, hp0J, hp0Mem⟩ := hpre
     let JInv (jVal : ℕ) (q : Data (totalRegs r)) : Prop :=
-      (∀ k : Fin (totalRegs r), k.val < 30 → q.regs k = u.regs k) ∧
+      (∀ k : Fin (totalRegs r), k.val < 32 → q.regs k = u.regs k) ∧
       q.regs rI = iVal ∧ q.regs rRow = adjBase + (X' iFin).val * n ∧
       (∀ a < matBase, q.mem a = u.mem a) ∧
       (∀ u1 u2 : Fin m, q.mem (matBase + u1.val * m + u2.val) = wantXY iVal jVal u1 u2)
@@ -414,7 +414,7 @@ theorem exec_fillXY {r w n adjBase matBase xCur yCur a' b' m : ℕ}
             Function.update_of_ne (by omega : a ≠ matBase + iVal * m + (a' + jVal))]
           exact hqPres a ha,
         fun u1 u2 => ?_⟩, by wram_simp⟩
-      · have hne : ∀ t : Fin (totalRegs r), 30 ≤ t.val → k ≠ t := fun t ht heq => by
+      · have hne : ∀ t : Fin (totalRegs r), 32 ≤ t.val → k ≠ t := fun t ht heq => by
           subst heq; omega
         simp only [Data.write_regs, Data.set_regs,
           Function.update_of_ne (hne rJ (by simp)),
@@ -553,7 +553,7 @@ theorem exec_fillXZ {r w n adjBase matBase xCur zCur a' b' c' m : ℕ}
     (hmZ : ∀ k : Fin c', u.mem (zCur + k.val) = (Z' k).val) :
     ∃ y : Data (totalRegs r),
       ExecWithin w fillXZ u y (a' * (c' * 16 + 10) + 3) ∧
-      (∀ k : Fin (totalRegs r), k.val < 30 → y.regs k = u.regs k) ∧
+      (∀ k : Fin (totalRegs r), k.val < 32 → y.regs k = u.regs k) ∧
       (∀ a < matBase, y.mem a = u.mem a) ∧
       (∀ p q : Fin m, y.mem (matBase + p.val * m + q.val) =
         let _ := Classical.decRel G.Adj
@@ -582,7 +582,7 @@ theorem exec_fillXZ {r w n adjBase matBase xCur zCur a' b' c' m : ℕ}
       else u.mem (matBase + p.val * m + q.val)
     else u.mem (matBase + p.val * m + q.val)
   let IInv (iVal : ℕ) (p : Data (totalRegs r)) : Prop :=
-    (∀ k : Fin (totalRegs r), k.val < 30 → p.regs k = u.regs k) ∧
+    (∀ k : Fin (totalRegs r), k.val < 32 → p.regs k = u.regs k) ∧
     (∀ a < matBase, p.mem a = u.mem a) ∧
     (∀ u1 u2 : Fin m, p.mem (matBase + u1.val * m + u2.val) = wantXZ iVal 0 u1 u2)
   have hiStep : ∀ p, IInv (p.regs rI) p → p.regs rI < a' →
@@ -597,7 +597,7 @@ theorem exec_fillXZ {r w n adjBase matBase xCur zCur a' b' c' m : ℕ}
     have hreadX : p.mem (xCur + iVal) = (X' iFin).val := by
       rw [hpPres _ (by omega)]; exact hmX iFin
     have hpre : ∃ p0, ExecWithin w fillXYPre p p0 5 ∧
-        (∀ k : Fin (totalRegs r), k.val < 30 → p0.regs k = u.regs k) ∧
+        (∀ k : Fin (totalRegs r), k.val < 32 → p0.regs k = u.regs k) ∧
         p0.regs rI = iVal ∧ p0.regs rRow = adjBase + (X' iFin).val * n ∧
         p0.regs rJ = 0 ∧ p0.mem = p.mem := by
       refine WP.exists_execWithin ?_
@@ -618,7 +618,7 @@ theorem exec_fillXZ {r w n adjBase matBase xCur zCur a' b' c' m : ℕ}
       exact hpReg k hk
     obtain ⟨p0, ep0, hp0Reg, hp0I, hp0Row, hp0J, hp0Mem⟩ := hpre
     let JInv (jVal : ℕ) (q : Data (totalRegs r)) : Prop :=
-      (∀ k : Fin (totalRegs r), k.val < 30 → q.regs k = u.regs k) ∧
+      (∀ k : Fin (totalRegs r), k.val < 32 → q.regs k = u.regs k) ∧
       q.regs rI = iVal ∧ q.regs rRow = adjBase + (X' iFin).val * n ∧
       (∀ a < matBase, q.mem a = u.mem a) ∧
       (∀ u1 u2 : Fin m, q.mem (matBase + u1.val * m + u2.val) = wantXZ iVal jVal u1 u2)
@@ -665,7 +665,7 @@ theorem exec_fillXZ {r w n adjBase matBase xCur zCur a' b' c' m : ℕ}
             Function.update_of_ne (by omega : a ≠ matBase + iVal * m + (a' + b' + jVal))]
           exact hqPres a ha,
         fun u1 u2 => ?_⟩, by wram_simp⟩
-      · have hne : ∀ t : Fin (totalRegs r), 30 ≤ t.val → k ≠ t := fun t ht heq => by
+      · have hne : ∀ t : Fin (totalRegs r), 32 ≤ t.val → k ≠ t := fun t ht heq => by
           subst heq; omega
         simp only [Data.write_regs, Data.set_regs,
           Function.update_of_ne (hne rJ (by simp)),
@@ -792,7 +792,7 @@ private theorem exec_fillYZInner
       let _ := Classical.decRel G.Adj; if G.Adj a b then 1 else 0)
     (hmWt : ∀ v : Fin n, u.mem (wtBase + v.val) = wt' v)
     (hmZ : ∀ k : Fin c', u.mem (zCur + k.val) = (Z' k).val)
-    (hqReg : ∀ k : Fin (totalRegs r), k.val < 30 → q.regs k = u.regs k)
+    (hqReg : ∀ k : Fin (totalRegs r), k.val < 32 → q.regs k = u.regs k)
     (hqI : q.regs rI = iVal) (hqRow : q.regs rRow = adjBase + (Y' ⟨iVal, hi_lt⟩).val * n)
     (hqK : q.regs rK = wVal + wt' (Y' ⟨iVal, hi_lt⟩))
     (hqPres : ∀ a < matBase, q.mem a = u.mem a)
@@ -800,7 +800,7 @@ private theorem exec_fillYZInner
       wantYZ G wt' wVal S matBase Y' Z' hm_eq u.mem iVal (q.regs rJ) u1 u2) :
     ∃ q' : Data (totalRegs r),
       ExecWithin w fillYZInner q q' 26 ∧
-      (∀ k : Fin (totalRegs r), k.val < 30 → q'.regs k = u.regs k) ∧
+      (∀ k : Fin (totalRegs r), k.val < 32 → q'.regs k = u.regs k) ∧
       q'.regs rI = iVal ∧ q'.regs rRow = adjBase + (Y' ⟨iVal, hi_lt⟩).val * n ∧
       q'.regs rK = wVal + wt' (Y' ⟨iVal, hi_lt⟩) ∧
       (∀ a < matBase, q'.mem a = u.mem a) ∧
@@ -830,7 +830,7 @@ private theorem exec_fillYZInner
     wVal + wt' (Y' iFin) + wt' (Z' jFin) ≤ _)
   have hfJ1 := hfit.of_le (by omega : jVal + 1 ≤ _)
   have hRead : ∃ q1, ExecWithin w fillYZRead q q1 4 ∧
-      (∀ k : Fin (totalRegs r), k.val < 30 → q1.regs k = u.regs k) ∧
+      (∀ k : Fin (totalRegs r), k.val < 32 → q1.regs k = u.regs k) ∧
       q1.regs rI = iVal ∧ q1.regs rJ = jVal ∧
       q1.regs rRow = adjBase + (Y' iFin).val * n ∧ q1.regs rK = wVal + wt' (Y' iFin) ∧
       q1.regs rTmp = (Z' jFin).val ∧
@@ -842,7 +842,7 @@ private theorem exec_fillYZInner
     wram_exec [hZC, hjVal_eq.symm, hqRow, hreadZ, hreadAdj, hfZ, hfAdj]
     refine ⟨fun k hk => ?_, by wram_simp [hqI], by wram_simp [hjVal_eq],
       by wram_simp [hqRow], by wram_simp [hqK], by wram_simp, by wram_simp, rfl⟩
-    have hne : ∀ t : Fin (totalRegs r), 30 ≤ t.val → k ≠ t := fun t ht heq => by
+    have hne : ∀ t : Fin (totalRegs r), 32 ≤ t.val → k ≠ t := fun t ht heq => by
       subst heq; omega
     simp only [Data.set_regs,
       Function.update_of_ne (hne rAddr (by simp)),
@@ -852,12 +852,12 @@ private theorem exec_fillYZInner
   obtain ⟨q1, eq1, h1Reg, h1I, h1J, h1Row, h1K, h1Tmp, h1Val, h1Mem⟩ := hRead
   have hNoWrite : ¬(G.Adj (Y' iFin) (Z' jFin) ∧ wVal + wt' (Y' iFin) + wt' (Z' jFin) = S) →
       ∀ q2 : Data (totalRegs r),
-        (∀ k : Fin (totalRegs r), k.val < 30 → q2.regs k = u.regs k) →
+        (∀ k : Fin (totalRegs r), k.val < 32 → q2.regs k = u.regs k) →
         q2.regs rI = iVal → q2.regs rJ = jVal →
         q2.regs rRow = adjBase + (Y' iFin).val * n → q2.regs rK = wVal + wt' (Y' iFin) →
         q2.mem = q.mem →
         ∃ q', ExecWithin w (ram[ rJ ← rJ + rOne ] : Code .standard (totalRegs r)) q2 q' 1 ∧
-          (∀ k : Fin (totalRegs r), k.val < 30 → q'.regs k = u.regs k) ∧
+          (∀ k : Fin (totalRegs r), k.val < 32 → q'.regs k = u.regs k) ∧
           q'.regs rI = iVal ∧ q'.regs rRow = adjBase + (Y' iFin).val * n ∧
           q'.regs rK = wVal + wt' (Y' iFin) ∧
           (∀ a < matBase, q'.mem a = u.mem a) ∧
@@ -942,7 +942,7 @@ private theorem exec_fillYZInner
     have hcond1 : (Cond.lt rZero rVal).Holds q1 := by
       simp [Cond.holds_lt, h1Reg rZero (by simp), hr0, h1Val1]
     have hTest : ∃ q2, ExecWithin w fillYZTest q1 q2 3 ∧
-        (∀ k : Fin (totalRegs r), k.val < 30 → q2.regs k = u.regs k) ∧
+        (∀ k : Fin (totalRegs r), k.val < 32 → q2.regs k = u.regs k) ∧
         q2.regs rI = iVal ∧ q2.regs rJ = jVal ∧
         q2.regs rRow = adjBase + (Y' iFin).val * n ∧ q2.regs rK = wVal + wt' (Y' iFin) ∧
         q2.regs rVal = wVal + wt' (Y' iFin) + wt' (Z' jFin) ∧ q2.mem = q.mem := by
@@ -954,7 +954,7 @@ private theorem exec_fillYZInner
       wram_exec [h1Wt, h1Tmp, h1K, h1ReadWtZ, hfWtZ, hfSum]
       refine ⟨fun k hk => ?_, by wram_simp [h1I], by wram_simp [h1J],
         by wram_simp [h1Row], by wram_simp [h1K], by wram_simp, h1Mem⟩
-      have hne : ∀ t : Fin (totalRegs r), 30 ≤ t.val → k ≠ t := fun t ht heq => by
+      have hne : ∀ t : Fin (totalRegs r), 32 ≤ t.val → k ≠ t := fun t ht heq => by
         subst heq; omega
       simp only [Data.set_regs,
         Function.update_of_ne (hne rAddr (by simp)),
@@ -971,7 +971,7 @@ private theorem exec_fillYZInner
       have h2_1 : q2.regs rOne = 1 := by rw [h2Reg _ (by simp), hr1]
       obtain ⟨q3, eq3, h3Reg2, h3I, h3J, h3Row2, h3K2, h3MemEq⟩ :=
         exec_fillYZWrite q2 hm_eq hi_lt hj_lt hfit h2AP h2I h2AB h2J h2M h2Mat h2_1
-      have h3Reg : ∀ k : Fin (totalRegs r), k.val < 30 → q3.regs k = u.regs k :=
+      have h3Reg : ∀ k : Fin (totalRegs r), k.val < 32 → q3.regs k = u.regs k :=
         fun k hk => (h3Reg2 k hk).trans (h2Reg k hk)
       have h3Row : q3.regs rRow = adjBase + (Y' iFin).val * n := h3Row2.trans h2Row
       have h3K : q3.regs rK = wVal + wt' (Y' iFin) := h3K2.trans h2K
@@ -1059,7 +1059,7 @@ private theorem exec_fillYZInner
             · simp only [hp1, ↓reduceDIte]
       have hInc : ∃ q', ExecWithin w (ram[ rJ ← rJ + rOne ] : Code .standard (totalRegs r))
           q3 q' 1 ∧
-          (∀ k : Fin (totalRegs r), k.val < 30 → q'.regs k = u.regs k) ∧
+          (∀ k : Fin (totalRegs r), k.val < 32 → q'.regs k = u.regs k) ∧
           q'.regs rI = iVal ∧ q'.regs rRow = adjBase + (Y' iFin).val * n ∧
           q'.regs rK = wVal + wt' (Y' iFin) ∧
           (∀ a < matBase, q'.mem a = u.mem a) ∧
@@ -1118,7 +1118,7 @@ theorem exec_fillYZ {r w n adjBase wtBase wVal S matBase yCur zCur a' b' c' m ma
       u.mem (matBase + p.val * m + q.val) = 0) :
     ∃ y : Data (totalRegs r),
       ExecWithin w fillYZ u y (b' * (c' * 28 + 13) + 3) ∧
-      (∀ k : Fin (totalRegs r), k.val < 30 → y.regs k = u.regs k) ∧
+      (∀ k : Fin (totalRegs r), k.val < 32 → y.regs k = u.regs k) ∧
       (∀ a < matBase, y.mem a = u.mem a) ∧
       (∀ p q : Fin m, y.mem (matBase + p.val * m + q.val) =
         let _ := Classical.decRel G.Adj
@@ -1138,7 +1138,7 @@ theorem exec_fillYZ {r w n adjBase wtBase wVal S matBase yCur zCur a' b' c' m ma
           else u.mem (matBase + p.val * m + q.val)
         else u.mem (matBase + p.val * m + q.val)) := by
   let IInv (iVal : ℕ) (p : Data (totalRegs r)) : Prop :=
-    (∀ k : Fin (totalRegs r), k.val < 30 → p.regs k = u.regs k) ∧
+    (∀ k : Fin (totalRegs r), k.val < 32 → p.regs k = u.regs k) ∧
     (∀ a < matBase, p.mem a = u.mem a) ∧
     (∀ u1 u2 : Fin m, p.mem (matBase + u1.val * m + u2.val) =
       wantYZ G wt' wVal S matBase Y' Z' hm_eq u.mem iVal 0 u1 u2)
@@ -1156,7 +1156,7 @@ theorem exec_fillYZ {r w n adjBase wtBase wVal S matBase yCur zCur a' b' c' m ma
     have hreadWtY : p.mem (wtBase + (Y' iFin).val) = wt' (Y' iFin) := by
       rw [hpPres _ (by have := (Y' iFin).isLt; omega)]; exact hmWt (Y' iFin)
     have hpre : ∃ p0, ExecWithin w fillYZPre p p0 8 ∧
-        (∀ k : Fin (totalRegs r), k.val < 30 → p0.regs k = u.regs k) ∧
+        (∀ k : Fin (totalRegs r), k.val < 32 → p0.regs k = u.regs k) ∧
         p0.regs rI = iVal ∧ p0.regs rRow = adjBase + (Y' iFin).val * n ∧
         p0.regs rK = wVal + wt' (Y' iFin) ∧ p0.regs rJ = 0 ∧ p0.mem = p.mem := by
       refine WP.exists_execWithin ?_
@@ -1174,7 +1174,7 @@ theorem exec_fillYZ {r w n adjBase wtBase wVal S matBase yCur zCur a' b' c' m ma
         hfit_wt.of_le (by have := hwt_le (Y' iFin); omega : wVal + wt' (Y' iFin) ≤ _)]
       refine ⟨fun k hk => ?_, by wram_simp [hiVal_eq], by wram_simp, by wram_simp,
         by wram_simp, rfl⟩
-      have hne : ∀ t : Fin (totalRegs r), 30 ≤ t.val → k ≠ t := fun t ht heq => by
+      have hne : ∀ t : Fin (totalRegs r), 32 ≤ t.val → k ≠ t := fun t ht heq => by
         subst heq; omega
       simp only [Data.set_regs,
         Function.update_of_ne (hne rJ (by simp)),
@@ -1185,7 +1185,7 @@ theorem exec_fillYZ {r w n adjBase wtBase wVal S matBase yCur zCur a' b' c' m ma
       exact hpReg k hk
     obtain ⟨p0, ep0, hp0Reg, hp0I, hp0Row, hp0K, hp0J, hp0Mem⟩ := hpre
     let JInv (jVal : ℕ) (q : Data (totalRegs r)) : Prop :=
-      (∀ k : Fin (totalRegs r), k.val < 30 → q.regs k = u.regs k) ∧
+      (∀ k : Fin (totalRegs r), k.val < 32 → q.regs k = u.regs k) ∧
       q.regs rI = iVal ∧ q.regs rRow = adjBase + (Y' iFin).val * n ∧
       q.regs rK = wVal + wt' (Y' iFin) ∧
       (∀ a < matBase, q.mem a = u.mem a) ∧

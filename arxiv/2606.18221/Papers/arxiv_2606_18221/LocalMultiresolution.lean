@@ -19,7 +19,7 @@ public import Papers.arxiv_2606_18221.ConservativeFlow
 Mathematical formalization of the local multiresolution branch in Section 3.2
 (`\eqref{eq:local_feature}`, `\eqref{eq:local_multiresolution}`, `\eqref{eq:coarse_local_network}`)
 of Hao Wang, Chi-Wang Shu, and Qi Tang, *LGNO: A Local--Global Neural Operator for Hyperbolic
-Conservation Laws* (`arXiv:2606.18221v1`), verified under standard Lean axioms:
+Conservation Laws* (`arXiv:2606.18221v2`), verified under standard Lean axioms:
 
 1. **Factor-of-2 average pooling (`avgPool1D`, `avgPool2D`)**: stride-2 cell averaging on
    `ZMod (2 * M)` and `ZMod (2 * H) × ZMod (2 * W)`, reproducing spatially constant fields and

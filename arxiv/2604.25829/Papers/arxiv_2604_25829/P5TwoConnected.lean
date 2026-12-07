@@ -13,10 +13,10 @@ module
 public import Papers.arxiv_2604_25829.P5ApexPath
 
 /-!
-# Separating-Pair Reduction (`two_cut_exists_apex_path_subset`) for `Theorem \ref{P_5}`
+# Separating-Pair Reduction (`two_cut_exists_apex_path_subset`) for Theorem 1.4
 
 Formalizes the 2-connected separating-pair analysis (`main.tex:1220-1236`) used in the proof of
-**Theorem 1.4 (`\label{P_5}`)** of `arXiv:2604.25829` under standard Lean axioms:
+**Theorem 1.4** of `arXiv:2604.25829` under standard Lean axioms:
 
 * `two_cut_exists_apex_path_subset` (`main.tex:1220-1236`): in any 2-connected
   $P_5^{\mathrm{ind}}$-free topologically planar graph on `13 ≤ Nat.card V` vertices with minimum

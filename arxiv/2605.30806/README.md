@@ -1,5 +1,7 @@
 # Miyazawa–Takagi (`arXiv:2605.30806v1`)
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Formalization in Lean 4 of Sota Miyazawa and Taichiro Takagi, *"Novel energy preserving bijections between affine crystals for $U_q(\widehat{\mathfrak{sl}}_2)$ and integer partitions"* (`arXiv:2605.30806v1`).
 
 ## Source & Attribution

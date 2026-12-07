@@ -2,7 +2,7 @@ module
 /- Source paper attribution (adapted work):
 Adapted (AI-generated Lean 4 formalization) from: Peter Harremoës,
 "An Information Theoretic Proof of the Radon-Nikodym Theorem",
-arXiv:2601.09308 (v1), https://arxiv.org/abs/2601.09308.
+arXiv:2601.09308 (v2), https://arxiv.org/abs/2601.09308.
 Original paper copyright (c) 2026 the author(s), licensed under CC BY 4.0
 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
 (see https://creativecommons.org/licenses/by/4.0/legalcode).
@@ -21,7 +21,7 @@ import PaperLib.InformationTheory.KullbackLeibler.SubSigma
 
 This module formalizes the first half of Section IV-A ("Almost sure pointwise convergence") of
 Peter Harremoës, *An Information Theoretic Proof of the Radon-Nikodym Theorem*
-(`arXiv:2601.09308v1`, `RadonArXiv.tex` lines 593–654) inside `Papers.arxiv_2601_09308` (with the
+(`arXiv:2601.09308v2`, `RadonArXiv.tex` lines 593–654) inside `Papers.arxiv_2601_09308` (with the
 lattice join/meet bounds and almost-sure Radon–Nikodym convergence in
 `Papers.arxiv_2601_09308.RadonNikodymConvergence`):
 
@@ -65,7 +65,7 @@ lattice join/meet bounds and almost-sure Radon–Nikodym convergence in
 
 ## Source correspondence
 
-* `RadonArXiv.tex` (`arXiv:2601.09308v1`):
+* `RadonArXiv.tex` (`arXiv:2601.09308v2`):
   - Section IV-A, Lemma 15 (lines 605–614): Doob's maximal and minimal inequalities.
   - Section IV-A, Theorem 16 (lines 615–626): Harremoës $\gamma$-divergence bounds for running
     maxima and minima of non-negative martingales.
@@ -74,7 +74,7 @@ lattice join/meet bounds and almost-sure Radon–Nikodym convergence in
 
 ## Formalization notes
 
-* `RadonArXiv.tex` line 612 (`arXiv:2601.09308v1`, Lemma 15): the event in the minimum inequality
+* `RadonArXiv.tex` line 612 (`arXiv:2601.09308v2`, Lemma 15): the event in the minimum inequality
   is printed as $\{X^{\min} \ge \lambda\}$ ($\lambda \cdot Q(X^{\min} \ge \lambda) \ge
   E(X_n \cdot 1_{X^{\min} \ge \lambda})$), whereas Doob's minimal inequality holds on the lower-tail
   event $\{X^{\min} \le \lambda\}$ (`Martingale.setIntegral_runningMin_le_le`), and the printed

@@ -1,11 +1,13 @@
-# Lean 4 Formalization of `arXiv:2610.21139`
+# Lean 4 Formalization of `arXiv:2610.21139v1`
+
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
 
 ## Source & Attribution
 
 - **Title**: *When is a better LLM worth paying for? Stochastic Optimization with Switching Mixed-Fidelity Oracles*
 - **Author(s)**: Swati Gupta, Tianjiao Li
 - **Copyright**: Copyright © 2026 Swati Gupta, Tianjiao Li (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2610.21139 (`arXiv:2610.21139`); arXiv math.OC (2026)
+- **Source**: https://arxiv.org/abs/2610.21139 (`arXiv:2610.21139v1`); arXiv math.OC (2026)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` are an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
@@ -14,11 +16,14 @@
 
 This directory formalizes the mathematical definitions, algorithms, lemmas, propositions, theorems,
 corollaries, remarks, and application models in `main_arXiv.tex`
-(`arXiv:2610.21139`), proved entirely under standard Lean axioms (`propext`, `Classical.choice`,
+(`arXiv:2610.21139v1`), proved entirely under standard Lean axioms (`propext`, `Classical.choice`,
 `Quot.sound`) with zero additional axioms and zero `sorry`s. All declarations live inside
 `namespace Papers.arxiv_2610_21139` and are built on canonical Euclidean, convex-analysis,
 projection, linear-operator, and probability-measure carriers from `Mathlib`, `TauCeti`, and
-`PaperLib`.
+`PaperLib`. As documented in `## Formalization Notes`, the literal
+unconditioned `C_{\mathrm{sw}}^{\mathrm{PG}}` cost bounds of Theorem 3 and Corollary 2 for
+`B > 0` are refuted on non-universal oracle pools (and replaced with weakened/conditional repairs),
+while Proposition 4 and Theorem 1 carry explicit parameter refinements.
 
 - **Mathematical scope**: Covers Sections 2–5 and Appendices A–B (GLM noisy labels and missing
   covariates; known-bias switching meta-algorithm; biased SGE recursion, rate, and contraction;
@@ -28,15 +33,15 @@ projection, linear-operator, and probability-measure carriers from `Mathlib`, `T
 - **Non-theorem sections**: Section 6 (empirical numerical/LLM-completion experiments, plots, and
   Appendix C prompt templates) contains experimental evaluations rather than mathematical theorems
   and is outside the formal proof scope.
-- **Formalization notes**: Three parameter/hypothesis refinements for the compiled preprint
-  (Proposition 4, Theorem 1, and Theorem 3 / Corollary 2) are documented collegially below under
-  `## Formalization Notes`, with compiling genuine-carrier counterexamples in
-  `Papers/arxiv-2610.21139/ErrataCounterexamples.lean` and sharp repairs proved in
-  `SgeRecursion.lean`, `BiasedSge.lean`, and `BudgetedCost.lean`.
+- **Formalization notes**: Three parameter/hypothesis refinements and literal claim refutations for
+  the compiled preprint (Proposition 4, Theorem 1, and Theorem 3 / Corollary 2) are documented
+  collegially below under `## Formalization Notes`, with compiling
+  genuine-carrier counterexamples in `Papers/arxiv_2610_21139/ErrataCounterexamples.lean` and
+  repairs proved in `SgeRecursion.lean`, `BiasedSge.lean`, and `BudgetedCost.lean`.
 
 ## Formalization Notes
 
-Three compiled statements in `main_arXiv.tex` (`arXiv:2610.21139`)
+Three compiled statements in `main_arXiv.tex` (`arXiv:2610.21139v1`)
 require explicit parameter or hypothesis refinements relative to the printed text. In each case,
 we provide a compiling counterexample on a genuine Euclidean carrier (`EuclideanSpace ℝ (Fin 1)`)
 satisfying all standing and stated assumptions of the preprint, together with the sharp repaired
@@ -47,7 +52,7 @@ statement and all downstream consequences under standard Lean axioms.
      Appendix A.1) under `\tau_1 \ge 0`, `\tau_t > 0` (`t \ge 2`), `\theta_t \ge 0`, and the
      stepsize/smoothness parameter relations in Proposition 4, without explicitly stating
      `\alpha_1 = 0` or the positivity/nonnegativity conditions `\eta_t > 0` (`1 \le t \le k + 1`),
-     `\alpha_t > 0` (`2 \le t \le k`), and `\theta_{k+1} \ge 0` (the proof at line 2665 drops the
+     `\alpha_t > 0` (`2 \le t \le k`), and `\theta_{k+1} \ge 0` (the proof at `main_arXiv.tex:2665` drops the
      initial term `\theta_1 \mu \alpha_1 \|x_0 - x\|^2 / 2` using `\alpha_1 = 0`, which holds in
      Theorem 1 where `\alpha_t = (t - 1)/t`).
    - *Counterexample*: On `X = Set.univ ⊆ ℝ¹` with `f(x) = ‖x‖² / 2` (`\mu = L = 1`), the exact
@@ -93,16 +98,19 @@ statement and all downstream consequences under standard Lean axioms.
         `biasedSge_rate_of_grad_eq_zero`, and `biasedSge_contraction` in `BiasedSge.lean`).
 
 3. **Theorem 3 (Section 5.3, `main_arXiv.tex:1818–1870`) and Corollary 2 (Section 5.3, `main_arXiv.tex:1955–2014`)**:
-   - *Observation*: In the proof of Theorem 3 (`main_arXiv.tex:1730` and `1873–1895`), on the
-     high-probability event of Proposition 2 ("no block-admissible oracle is falsely removed"), the
-     analysis asserts that every oracle `\lambda \in \mathcal{A}_k^{\mathrm{PG}}` remains in the
-     active pool whenever Algorithm 3 executes stage `k`, yielding `C_\lambda(k) \le C_k^\star`
-     (the stagewise switching inequality). When `B > 0`, however, an oracle `\lambda` that is
-     PG-admissible at stages `0` and `1` but not at stage `2` can be scheduled for a multi-stage
-     block `(0, 3)` whose budget spans beyond stage `1`. Because `\lambda` is not PG-admissible at
-     the terminal stage `2`, block `(0, 3)` is not block-admissible; it can fail certification at
-     level `3` (even on the Proposition 2 event) with partial progress `0` and be permanently
-     eliminated from the pool before stage `1` is reached, leaving only expensive oracles at stage `1`.
+   - *Observation*: The literal unconditioned `C_{\mathrm{sw}}^{\mathrm{PG}}` bounds of Theorem 3
+     and Corollary 2 at `B > 0` fail on non-universal oracle pools (`main_arXiv.tex:1730`), even on
+     `noFalseEliminationEvent` under all standing and Proposition 2 hypotheses. In the proof of
+     Theorem 3 (`main_arXiv.tex:1730` and `1873–1895`), on the high-probability event of
+     Proposition 2 ("no block-admissible oracle is falsely removed"), the analysis asserts that every
+     oracle `\lambda \in \mathcal{A}_k^{\mathrm{PG}}` remains in the active pool whenever
+     Algorithm 3 executes stage `k`, yielding `C_\lambda(k) \le C_k^\star` (the stagewise switching
+     inequality). When `B > 0`, however, an oracle `\lambda` that is PG-admissible at stages `0` and
+     `1` but not at stage `2` can be scheduled for a multi-stage block `(0, 3)` whose budget spans
+     beyond stage `1`. Because `\lambda` is not PG-admissible at the terminal stage `2`, block
+     `(0, 3)` is not block-admissible; it can fail certification at level `3` (even on the
+     Proposition 2 event) with partial progress `0` and be permanently eliminated from the pool
+     before stage `1` is reached, leaving only expensive oracles at stage `1`.
    - *Counterexamples*: On `X = Set.univ ⊆ ℝ¹` with `f(x) = ‖x‖² / 2` (`\mu = L = 1`, `x^* = 0`),
      two deterministic oracles (`\ell = 2`) with biases `(3/5, 0)`, admissibility predicates
      `b \le R`, exact SGE two-piece stage costs `(1, 100)` (per-query costs `(1/98, 100/98)`),
@@ -124,9 +132,9 @@ statement and all downstream consequences under standard Lean axioms.
      materially weaken the preprint's original `C_{\mathrm{sw}}^{\mathrm{PG}}` claim** when `B > 0`
      and the oracle pool contains non-universal oracles:
      1. *Pool retention (Version A)*: Under the added trajectory-level pool-retention hypothesis
-        `\mathcal{A}_k^{\mathrm{PG}} \subseteq \mathcal{P}_b` on active blocks (which is only
-        established unconditionally when `B = 0`, proved in `poolRetention_of_budget_zero`, or when
-        all oracles in the pool are PG-admissible through `K`, proved in
+        `hret` (`\mathcal{A}_k^{\mathrm{PG}} \subseteq \mathcal{P}_b` on active blocks, which is
+        only established unconditionally when `B = 0`, proved in `poolRetention_of_budget_zero`, or
+        when all oracles in the pool are PG-admissible through `K`, proved in
         `poolRetention_of_all_pgAdmissible`), Theorem 3 and Corollary 2 hold against
         `C_{\mathrm{sw}}^{\mathrm{PG}}` and `C_{\mathrm{bad}}^{\mathrm{PG}}` (`budgeted_cost_le`,
         `budgeted_u_shape_tradeoff`, `budgeted_u_shape_optimal`). Adding this retention hypothesis
@@ -140,12 +148,13 @@ statement and all downstream consequences under standard Lean axioms.
         `budgeted_u_shape_tradeoff_global`, `budgeted_u_shape_optimal_global`). Replacing
         `C_{\mathrm{sw}}^{\mathrm{PG}}` with `C_{\mathrm{sw}}^{\mathrm{global}}` materially weakens
         the benchmark relative to the preprint's original `C_{\mathrm{sw}}^{\mathrm{PG}}` claim.
+   - *Downstream results not formalized*: None; Corollary 2 is likewise addressed in its literal
+     unconditioned `C_{\mathrm{sw}}^{\mathrm{PG}}` form and repaired above.
 
 ## Module Map
 
 | Module | Contents |
 | :--- | :--- |
-| `Papers/arxiv-2610.21139.lean` | Top-level umbrella re-exporting all 16 modules below. |
 | `SmoothConvex.lean` | `IsSmoothStronglyConvex` bridged to `StrongConvexOn` and `TauCeti.HasLipschitzGrad`, constrained minimizer `optPoint` and `optVal`, first-order optimality, and quadratic regularization. |
 | `ProjectedGradient.lean` | Euclidean projection `euclidProj` (via `GameTheory.hilbertProjection`), proximal quadratic step `proxQuadStep`, projected-gradient mapping `projGradMap`, and Lemma 1 (`lem:pg-certificate`, including sharp `3/(8L)` canonical descent). |
 | `MixedFidelityOracle.lean` | `StochasticOracle`, `IsMixedFidelityOracle` (persistent bias + state-dependent variance + joint measurability), mini-batch `minibatchOracle` with `1/m` variance reduction, and concrete quadratic witnesses. |
@@ -174,7 +183,7 @@ statement and all downstream consequences under standard Lean axioms.
 | Proposition 1 (`prop:known-restart`) | `knownBias_stagewise_convergence`, `knownBias_eps_convergence` | `KnownBiasSwitching.lean` |
 | Algorithm 2 (`alg:sge`) | `sgeState`, `sgeX`, `sgeZ`, `sgeTrajX` | `SgeRecursion.lean`, `BiasedSgeTraj.lean` |
 | Proposition 4 (`prop:general_convergence`) | `sge_general_recursion` (refined; see `## Formalization Notes`) | `SgeRecursion.lean` |
-| Theorem 1 (`thm:sge`) | `biasedSge_general_eta_rate`, `biasedSge_rate`, `biasedSge_rate_of_grad_eq_zero`, `biasedSge_contraction`, `sgeContractSubroutine_eq_of_eq_lt`, `sgeContract_isDistanceContractionSubroutine` | `BiasedSge.lean` |
+| Theorem 1 (`thm:sge`) | `biasedSge_general_eta_rate`, `biasedSge_rate`, `biasedSge_rate_of_grad_eq_zero`, `biasedSge_contraction` (refined; see `## Formalization Notes`), `sgeContractSubroutine_eq_of_eq_lt`, `sgeContract_isDistanceContractionSubroutine` | `BiasedSge.lean` |
 | Corollary 1 (`corollary_known`) | `sge_bestFixed_cost_le_log`, `twoPiece_separation_two_oracle`, `sge_separation_two_oracle`, `sge_separation_two_oracle_eps`, `twoPiece_fixed_le_ratio_adap`, `sge_fixed_le_ratio_adap` | `KnownBiasSwitching.lean` |
 | Section 4 & Remark 1 (`rem:domination`) | `sge_domination`, `sge_strict_domination`, `sgeStageCost_lt_of_strict_domination`, `breakEvenPrice`, `price_competitive_iff_le_breakEvenPrice`, `sgeBreakEvenPrice`, `sgeBreakEvenPrice_eq_inf'_pairwise`, `sgeBreakEvenPrice_fine` | `KnownBiasSwitching.lean` |
 | Lemma 1 (`lem:pg-certificate`) | `projGradMap_descent_le`, `projGradMapCanonical_descent_le_sharp`, `norm_sub_opt_le_projGradMap`, `norm_sub_opt_sq_le_half_sq_of_projGradMap_le` | `ProjectedGradient.lean` |

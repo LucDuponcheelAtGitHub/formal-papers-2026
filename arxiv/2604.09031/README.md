@@ -1,5 +1,7 @@
 # Adaptive Subproblem Selection in Benders Decomposition for Survivable Network Design Problems
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 (`v4.36.0`, `module` system) formalization of the mathematical models, Benders
 feasibility cut duality, cut prediction oracle analysis, adaptive scoring and selection pipeline,
 online logistic regression updates, feature normalization, and statistical evaluation metrics from
@@ -24,7 +26,7 @@ Welford sample variance, classification precision/recall/F1, and unexamined-scen
 - **Title**: *Adaptive Subproblem Selection in Benders Decomposition for Survivable Network Design Problems*
 - **Author(s)**: Tim Donkiewicz
 - **Copyright**: Copyright © 2026 Tim Donkiewicz (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2604.09031 (`arXiv:2604.09031`); DOI: https://doi.org/10.4230/LIPIcs.SEA.2026.17; Published (math.OC, DOI 10.4230/LIPIcs.SEA.2026.17)
+- **Source**: https://arxiv.org/abs/2604.09031 (`arXiv:2604.09031v1`); DOI: https://doi.org/10.4230/LIPIcs.SEA.2026.17; Published (math.OC, DOI 10.4230/LIPIcs.SEA.2026.17)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` is an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.

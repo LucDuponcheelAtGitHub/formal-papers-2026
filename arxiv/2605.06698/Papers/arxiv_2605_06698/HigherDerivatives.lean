@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Alois Schiessl, "A fixed point iteration
    method for the arctangent with any odd order of convergence based on sine and cosine",
-   arXiv:2605.06698 (v1), https://arxiv.org/abs/2605.06698v1. Original paper copyright (c) 2026
+   arXiv:2605.06698 (v2), https://arxiv.org/abs/2605.06698v2. Original paper copyright (c) 2026
    the author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/),
    provided without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
    Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
@@ -23,7 +23,7 @@ import Mathlib.Analysis.Calculus.IteratedDeriv.Lemmas
 
 Formalization of Section 1 Theorem (b) and Section 2.2.2 of Alois Schiessl,
 *"A fixed point iteration method for the arctangent with any odd order of convergence based on
-sine and cosine"* (`arXiv:2605.06698v1`).
+sine and cosine"* (`arXiv:2605.06698v2`).
 
 Using $T_{t,P}'(x) = (-1)^P f_t(x)^{2P}$ for $P \ge 1$ (`deriv_fixedPointMap`) and the local
 factorization $f_t(x) = (x - \arctan t)\,g_t(x)$ via the divided difference

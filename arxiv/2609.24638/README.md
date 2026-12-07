@@ -1,18 +1,20 @@
-# Edge-Based Katz Centralities for Spatio-Temporal Multiplex Networks (`arXiv:2609.24638v1`)
+# Edge-Based Katz Centralities for Spatio-Temporal Multiplex Networks (`arXiv:2609.24638v2`)
+
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
 
 ## Source & Attribution
 
 - **Title**: *Edge-based Katz centralities for spatio-temporal multiplex networks*
 - **Author(s)**: Kai Bergermann, Francesco Gravili, Valeria Simoncini, Martin Stoll
 - **Copyright**: Copyright © 2026 Kai Bergermann, Francesco Gravili, Valeria Simoncini, Martin Stoll (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2609.24638 (`arXiv:2609.24638v1`); arXiv math.NA (2026)
+- **Source**: https://arxiv.org/abs/2609.24638 (`arXiv:2609.24638v2`); arXiv math.NA (2026)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` are an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
 
 ## Overview & Mathematical Scope
 
-This directory contains a Lean 4 formalization of the mathematical models, structural matrix-inverse identities, exponential entry-decay bounds, block-truncation approximations, incremental layer-update algorithms, marginal centrality recurrences, and parallel scaling efficiency metrics from Kai Bergermann, Francesco Gravili, Valeria Simoncini, and Martin Stoll, *Edge-based Katz centralities for spatio-temporal multiplex networks* (`arXiv:2609.24638v1`, submitted 2026-09-23).
+This directory contains a Lean 4 formalization of the mathematical models, structural matrix-inverse identities, exponential entry-decay bounds, block-truncation approximations, incremental layer-update algorithms, marginal centrality recurrences, and parallel scaling efficiency metrics from Kai Bergermann, Francesco Gravili, Valeria Simoncini, and Martin Stoll, *Edge-based Katz centralities for spatio-temporal multiplex networks* (`arXiv:2609.24638v2`, submitted 2026-09-23).
 
 All definitions and theorems are proved under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`) inside `namespace Papers.arxiv_2609_24638`, building on `Mathlib` and the Demko–Moss–Smith exponential inverse decay theorem formalized in `PaperLib.NumericalAnalysis.LinearAlgebra.HermitianInverseDecay`. Numerical experiments, MATLAB solver wall-clock timings, and empirical plots in Section 6 (Tables 6.1–6.3 and Figures 2.1, 4.1, and 6.1–6.3) are empirical benchmarks and are not formalized as mathematical theorems, though the underlying matrix-free masking formula and strong/weak scaling efficiency metrics are formalized.
 
@@ -64,7 +66,7 @@ All definitions and theorems are proved under standard Lean axioms (`propext`, `
 
 ## Formalization Notes
 
-The following two statement discrepancies and one proof-assembly gap were identified in the compiled LaTeX source (`main.tex`, `arXiv:2609.24638v1`, submitted 2026-09-23) during formalization. Each item is accompanied by a verified result in [`Papers/arxiv_2609_24638/ErrataCounterexamples.lean`](Papers/arxiv_2609_24638/ErrataCounterexamples.lean) and the corresponding formalization.
+The following two statement discrepancies and one proof-assembly gap were identified in the compiled LaTeX source (`main.tex`, `arXiv:2609.24638v2`, submitted 2026-09-23) during formalization. Each item is accompanied by a verified result in [`Papers/arxiv_2609_24638/ErrataCounterexamples.lean`](Papers/arxiv_2609_24638/ErrataCounterexamples.lean) and the corresponding formalization.
 
 ### 1. Sign in the Nonsingularity Hypothesis of Lemma 4.2 (`lem:inv_prod`)
 

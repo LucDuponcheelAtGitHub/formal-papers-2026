@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Jérôme Bolte, Edouard Pauwels, Cheik
    Traoré, "The adjoint state method for parametric definable optimization without smoothness
-   or uniqueness", arXiv:2603.26503v1, https://arxiv.org/abs/2603.26503v1. Original paper copyright
+   or uniqueness", arXiv:2603.26503, https://arxiv.org/abs/2603.26503. Original paper copyright
    (c) 2026 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -33,37 +33,39 @@ import Mathlib.Topology.Sequences
 # Failure of the Adjoint State Method Without Definability
 
 Constructs the non-definable four-corner Cantor fractal $S \subset \mathbb{R}^2$, proves the
-accumulation-point lemma (`lem:subseqtocantor`) and the smooth-outside-$S$ Clarke-thickened
-counterexample function (`lem:fnctcounterex`), and establishes Claim `theo:counterex` showing
-that without o-minimal definability, the adjoint state method output map $D_f$ can fail to be a
-conservative field for the value function $f$ even when $F$ is everywhere differentiable, locally
-Lipschitz, and path differentiable and $G$ is smooth and satisfies MFCQ/RCQ with compact
-nonempty feasible and solution sets.
+accumulation-point lemma (Lemma A.6, `paper.tex:1114–1116`) and the smooth-outside-$S$
+Clarke-thickened counterexample function (Claim A.7, `paper.tex:1144–1147`), and establishes
+Claim 5.1 (`paper.tex:966–985`) showing that without o-minimal definability, the adjoint state
+method output map $D_f$ can fail to be a conservative field for the value function $f$ even when
+$F$ is everywhere differentiable, locally Lipschitz, and path differentiable and $G$ is smooth
+and satisfies MFCQ/RCQ with compact nonempty feasible and solution sets.
 
 ## Main declarations
 
-- `exists_seq_compl_accum_eq`: every closed set $A \subset \mathbb{R}^M$ ($M \ge 1$) with empty
-  interior is the exact set of accumulation points of an injective sequence in
-  $\mathbb{R}^M \setminus A$ (`lem:subseqtocantor`).
+- `exists_seq_compl_accum_eq`, `not_exists_seq_compl_accum_eq_zero`: every closed set
+  $A \subset \mathbb{R}^M$ ($M \ge 1$) with empty interior is the exact set of accumulation
+  points of an injective sequence in $\mathbb{R}^M \setminus A$, and necessity of $M \ge 1$
+  (Lemma A.6, `paper.tex:1114–1116`).
 - `fractalStage`, `fractalSet`: recursive four-corner Cantor square stages $S_\ell$ and fractal
-  $S = \bigcap_{\ell \in \mathbb{N}} S_\ell \subset \mathbb{R}^2$ (`def:setcounterexample`,
-  `fig:fractal`).
+  $S = \bigcap_{\ell \in \mathbb{N}} S_\ell \subset \mathbb{R}^2$ (Section 5,
+  `paper.tex:949–964`, Figure 1).
 - `fractalSet_nonempty_closed_emptyInterior_compact`, `fractalSet_proj_fst`,
   `fractalSet_proj_snd`, `volume_rotProj₁_fractalSet`, `volume_rotProj₂_fractalSet`,
   `not_isDefinableIn_fractalSet`, `ae_deriv_eq_zero_on_fractalSet`: topological, projection,
   non-definability, and zero-measure curve-derivative properties of `fractalSet`.
 - `exists_counterex_fn_of_closed_emptyInterior`, `exists_fractalSet_counterex_fn`: differentiable,
   locally Lipschitz bump-series objective vanishing precisely on $S$ with unit ball inside
-  $\partial^c \bar{g}$ on $S$ and path differentiability on `fractalSet` (`lem:fnctcounterex`).
+  $\partial^c \bar{g}$ on $S$ and path differentiability on `fractalSet` (Claim A.7,
+  `paper.tex:1144–1147`).
 - `exists_nondefinable_asm_counterexample`: full failure of conservativity of $D_f$ without
-  definability (`theo:counterex`).
+  definability (Claim 5.1, `paper.tex:966–985`).
 
 ## Source correspondence
 
-- `paper.tex`:
-  - `\label{sect:failure}`, `\label{def:setcounterexample}`, `\label{def:d1}`, `\label{def:d3}`,
-    `\label{fig:fractal}`, `\label{theo:counterex}`.
-  - `\label{lem:subseqtocantor}`, `\label{lem:fnctcounterex}`.
+- `paper.tex` (`arXiv:2603.26503`, 2026-04-22 snapshot):
+  - Section 5 (`paper.tex:946–1026`), Figure 1 (`paper.tex:959–964`), Claim 5.1
+    (`paper.tex:966–985`).
+  - Appendix Lemma A.6 (`paper.tex:1114–1116`) and Claim A.7 (`paper.tex:1144–1147`).
 -/
 
 public section
@@ -108,7 +110,7 @@ private theorem mapClusterPt_atTop_iff_subseq {X : Type*} [TopologicalSpace X]
   obtain ⟨M, hM⟩ := Filter.eventually_atTop.mp (hlim hU)
   exact ⟨φ (max N M), (hφ.id_le _).trans' (le_max_left N M), hM (max N M) (le_max_right N M)⟩
 
-/-- General normed-space version of `lem:subseqtocantor`. -/
+/-- General normed-space version of Lemma A.6 (`paper.tex:1114–1116`). -/
 private theorem exists_seq_compl_accum_eq_space {E : Type*} [NormedAddCommGroup E]
     [NormedSpace ℝ E] [FiniteDimensional ℝ E] [Nontrivial E]
     {A : Set E} (hA_closed : IsClosed A) (hA_int : interior A = ∅) :
@@ -230,7 +232,7 @@ private theorem exists_seq_compl_accum_eq_space {E : Type*} [NormedAddCommGroup 
 
 /-- Every closed subset $A \subset \mathbb{R}^M$ ($M \ge 1$) with empty interior is the exact set
 of accumulation points of an injective sequence in $\mathbb{R}^M \setminus A$
-(`lem:subseqtocantor`). -/
+(Lemma A.6, `paper.tex:1114–1116`). -/
 theorem exists_seq_compl_accum_eq {M : ℕ} (hM : 0 < M)
     {A : Set (EuclideanSpace ℝ (Fin M))} (hA_closed : IsClosed A) (hA_int : interior A = ∅) :
     ∃ z : ℕ → EuclideanSpace ℝ (Fin M),
@@ -242,6 +244,18 @@ theorem exists_seq_compl_accum_eq {M : ℕ} (hM : 0 < M)
     have := congrArg (fun v : EuclideanSpace ℝ (Fin M) ↦ v.ofLp ⟨0, hM⟩) h
     norm_num at this⟩⟩
   exact exists_seq_compl_accum_eq_space hA_closed hA_int
+
+/-- For `M = 0`, `A = ∅ ⊂ ℝ^0` is closed with empty interior, yet `ℝ^0` has cardinality `1` and
+admits no injective sequence, justifying `0 < M` in `exists_seq_compl_accum_eq`
+(Lemma A.6, `paper.tex:1114–1116`). -/
+theorem not_exists_seq_compl_accum_eq_zero :
+    IsClosed (∅ : Set (EuclideanSpace ℝ (Fin 0))) ∧
+      interior (∅ : Set (EuclideanSpace ℝ (Fin 0))) = ∅ ∧
+      ¬ ∃ z : ℕ → EuclideanSpace ℝ (Fin 0), Function.Injective z := by
+  refine ⟨isClosed_empty, interior_empty, ?_⟩
+  rintro ⟨z, hz⟩
+  have h01 : z 0 = z 1 := by ext i; exact Fin.elim0 i
+  exact absurd (hz h01) (by decide)
 
 end AccumulationSequence
 
@@ -291,8 +305,8 @@ private noncomputable def fractalBranch (i : Fin 4) (z : JointSpace 1 1) : Joint
     (EuclideanSpace.single 0 (((((![2, 0, 3, 1] : Fin 4 → Fin 4) i : ℕ) : ℝ) + z.snd.ofLp 0) / 4))
 
 /-- Stage $\ell$ of the four-corner Cantor square construction $S_\ell \subset \mathbb{R}^2$
-(`def:setcounterexample`, `fig:fractal`), consisting of $4^\ell$ squares of side length $4^{-\ell}$
-with permutation $\sigma = (2, 0, 3, 1)$. -/
+(Section 5, `paper.tex:949–964`, Figure 1), consisting of $4^\ell$ squares of side length
+$4^{-\ell}$ with permutation $\sigma = (2, 0, 3, 1)$. -/
 noncomputable def fractalStage : ℕ → Set (JointSpace 1 1)
   | 0 => {z : JointSpace 1 1 | z.fst.ofLp 0 ∈ Set.Icc 0 1 ∧ z.snd.ofLp 0 ∈ Set.Icc 0 1}
   | ℓ + 1 =>
@@ -322,7 +336,7 @@ private lemma fractalStage_succ_branch (ℓ : ℕ) :
     fractalStage (ℓ + 1) = ⋃ i : Fin 4, fractalBranch i '' fractalStage ℓ := by rfl
 
 /-- The four-corner Cantor fractal set $S = \bigcap_{\ell \in \mathbb{N}} S_\ell \subset
-\mathbb{R}^2$ (`def:setcounterexample`). -/
+\mathbb{R}^2$ (Section 5, `paper.tex:949–956`). -/
 noncomputable def fractalSet : Set (JointSpace 1 1) := ⋂ ℓ : ℕ, fractalStage ℓ
 
 lemma fractalSet_def : fractalSet = ⋂ ℓ : ℕ, fractalStage ℓ := by rfl
@@ -453,7 +467,7 @@ private lemma volume_linearProj_fractalSet (π : JointSpace 1 1 → ℝ) (a₀ c
   exact nonpos_iff_eq_zero.mp (ge_of_tendsto' htend hle)
 
 /-- The first rotated projection $\pi_1(x, \theta) = 2x + \theta$ maps `fractalSet` to a set of
-Lebesgue measure zero (`fig:fractal`). -/
+Lebesgue measure zero (Figure 1, `paper.tex:959–964`). -/
 theorem volume_rotProj₁_fractalSet :
     volume ((fun z : JointSpace 1 1 ↦ 2 * z.fst.ofLp 0 + z.snd.ofLp 0) '' fractalSet) = 0 := by
   refine volume_linearProj_fractalSet _ 0 2 7 ?_ ?_
@@ -461,15 +475,15 @@ theorem volume_rotProj₁_fractalSet :
   · intro i z; fin_cases i <;> [left; left; right; right] <;> (simp [fractalBranch]; ring)
 
 /-- The second rotated projection $\pi_2(x, \theta) = x - 2\theta$ maps `fractalSet` to a set of
-Lebesgue measure zero (`fig:fractal`). -/
+Lebesgue measure zero (Figure 1, `paper.tex:959–964`). -/
 theorem volume_rotProj₂_fractalSet :
     volume ((fun z : JointSpace 1 1 ↦ z.fst.ofLp 0 - 2 * z.snd.ofLp 0) '' fractalSet) = 0 := by
   refine volume_linearProj_fractalSet _ (-2) (-4) 1 ?_ ?_
   · rintro z ⟨⟨hx0, hx1⟩, ⟨hθ0, hθ1⟩⟩; exact ⟨by linarith, by linarith⟩
   · intro i z; fin_cases i <;> [left; right; left; right] <;> (simp [fractalBranch]; ring)
 
-/-- Topological properties of `fractalSet` (`def:d1`): nonempty, closed, empty interior, contained
-in $[0, 1] \times [0, 1]$, and compact. -/
+/-- Topological properties of `fractalSet` (Section 5, `paper.tex:952`): nonempty, closed, empty
+interior, contained in $[0, 1] \times [0, 1]$, and compact. -/
 theorem fractalSet_nonempty_closed_emptyInterior_compact :
     fractalSet.Nonempty ∧
       IsClosed fractalSet ∧
@@ -534,7 +548,8 @@ private lemma proj_fractalSet_eq_Icc (π : JointSpace 1 1 →L[ℝ] ℝ)
   exact ⟨z, mem_fractalSet_iff.mpr fun ℓ ↦ (Set.mem_iInter.mp hz ℓ).1,
     (Set.mem_iInter.mp hz 0).2⟩
 
-/-- Projection of `fractalSet` onto the first coordinate equals $[0, 1]$ (`def:d3`). -/
+/-- Projection of `fractalSet` onto the first coordinate equals $[0, 1]$ (Section 5,
+`paper.tex:954`). -/
 theorem fractalSet_proj_fst :
     (fun z : JointSpace 1 1 ↦ z.fst.ofLp 0) '' fractalSet = Set.Icc 0 1 := by
   refine proj_fractalSet_eq_Icc fstCoordCLM
@@ -567,7 +582,8 @@ theorem fractalSet_proj_fst :
           exact ⟨fractalBranch 3 z, Set.mem_iUnion.mpr ⟨3, z, hz, rfl⟩,
             by simp [fractalBranch]; linarith⟩
 
-/-- Projection of `fractalSet` onto the second coordinate equals $[0, 1]$ (`def:d3`). -/
+/-- Projection of `fractalSet` onto the second coordinate equals $[0, 1]$ (Section 5,
+`paper.tex:954`). -/
 theorem fractalSet_proj_snd :
     (fun z : JointSpace 1 1 ↦ z.snd.ofLp 0) '' fractalSet = Set.Icc 0 1 := by
   refine proj_fractalSet_eq_Icc sndCoordCLM
@@ -803,7 +819,7 @@ private lemma exists_deriv_radialProfile_bound :
         exact radialProfile_eq_zero_of_one_le hy.le
       rw [hev.deriv_eq, deriv_const, abs_zero]; exact abs_nonneg _
 
-/-- General Hilbert-space construction of $\bar{g}$ for `lem:fnctcounterex`. -/
+/-- General Hilbert-space construction of $\bar{g}$ for Claim A.7. -/
 private theorem exists_counterex_fn_hilbert {E : Type*} [NormedAddCommGroup E]
     [InnerProductSpace ℝ E] [FiniteDimensional ℝ E] [Nontrivial E]
     {S : Set E} (hS_closed : IsClosed S) (hS_int : interior S = ∅) :
@@ -1150,12 +1166,12 @@ private theorem exists_counterex_fn_hilbert {E : Type*} [NormedAddCommGroup E]
         rw [hcoef, smul_smul, mul_inv_cancel₀ hunorm_pos.ne', one_smul]
       rwa [heq] at hcomb
 
-/-- For every closed set $S \subset \mathbb{R}^\ell$ ($\ell \ge 1$) with empty interior, there
-exists an everywhere differentiable, locally Lipschitz function $\bar{g} : \mathbb{R}^\ell \to
-\mathbb{R}$ vanishing precisely on $S$, positive outside $S$, $C^1$ on $\mathbb{R}^\ell \setminus
-S$, and satisfying $\mathcal{B}_c(0, 1) \subseteq \partial^c \bar{g}(z)$ for all $z \in S$
-(`lem:fnctcounterex`). -/
-theorem exists_counterex_fn_of_closed_emptyInterior {ℓ : ℕ} (hℓ : 0 < ℓ)
+/-- For every closed set $S \subset \mathbb{R}^\ell$ with empty interior, there exists an
+everywhere differentiable, locally Lipschitz function $\bar{g} : \mathbb{R}^\ell \to \mathbb{R}$
+vanishing precisely on $S$, positive outside $S$, $C^1$ on $\mathbb{R}^\ell \setminus S$, and
+satisfying $\mathcal{B}_c(0, 1) \subseteq \partial^c \bar{g}(z)$ for all $z \in S$
+(Claim A.7, `paper.tex:1144–1147`). -/
+theorem exists_counterex_fn_of_closed_emptyInterior {ℓ : ℕ}
     {S : Set (EuclideanSpace ℝ (Fin ℓ))} (hS_closed : IsClosed S) (hS_int : interior S = ∅) :
     ∃ gBar : EuclideanSpace ℝ (Fin ℓ) → ℝ,
       Differentiable ℝ gBar ∧ LocallyLipschitz gBar ∧
@@ -1163,14 +1179,30 @@ theorem exists_counterex_fn_of_closed_emptyInterior {ℓ : ℕ} (hℓ : 0 < ℓ)
       ContDiffOn ℝ 1 gBar Sᶜ ∧ (∀ z ∈ S, gradient gBar z = 0) ∧
       ∀ z ∈ S, Metric.closedBall (0 : EuclideanSpace ℝ (Fin ℓ)) 1 ⊆
         VariationalAnalysis.clarkeGradSubdiff gBar z := by
-  have : Nontrivial (EuclideanSpace ℝ (Fin ℓ)) := ⟨⟨0, EuclideanSpace.single ⟨0, hℓ⟩ 1, fun h ↦ by
-    have := congrArg (fun v : EuclideanSpace ℝ (Fin ℓ) ↦ v.ofLp ⟨0, hℓ⟩) h
-    norm_num at this⟩⟩
-  exact exists_counterex_fn_hilbert hS_closed hS_int
+  rcases Nat.eq_zero_or_pos ℓ with rfl | hℓ
+  · have hS_empty : S = ∅ := by
+      by_contra hne
+      obtain ⟨z₀, hz₀⟩ := Set.nonempty_iff_ne_empty.mpr hne
+      have hS_univ : S = Set.univ := Set.eq_univ_iff_forall.mpr fun z ↦ by
+        have : z = z₀ := by ext i; exact Fin.elim0 i
+        rwa [this]
+      have hz₀_mem : z₀ ∈ (∅ : Set (EuclideanSpace ℝ (Fin 0))) := by
+        rw [← hS_int, hS_univ, interior_univ]
+        exact Set.mem_univ z₀
+      exact hz₀_mem.elim
+    subst hS_empty
+    refine ⟨fun _ ↦ 1, differentiable_const 1,
+      fun _ ↦ ⟨0, Set.univ, Filter.univ_mem, fun _ _ _ _ ↦ by simp⟩,
+      fun _ h ↦ h.elim, fun _ _ ↦ one_pos, contDiffOn_const, fun _ h ↦ h.elim,
+      fun _ h ↦ h.elim⟩
+  · have : Nontrivial (EuclideanSpace ℝ (Fin ℓ)) := ⟨⟨0, EuclideanSpace.single ⟨0, hℓ⟩ 1, fun h ↦ by
+      have := congrArg (fun v : EuclideanSpace ℝ (Fin ℓ) ↦ v.ofLp ⟨0, hℓ⟩) h
+      norm_num at this⟩⟩
+    exact exists_counterex_fn_hilbert hS_closed hS_int
 
-/-- Specialization of `lem:fnctcounterex` to `fractalSet` in `JointSpace 1 1`, yielding an
-everywhere differentiable, locally Lipschitz, path differentiable objective $F$ with unit ball
-inside $\partial^c F(z)$ at every $z \in S$. -/
+/-- Specialization of Claim A.7 (`paper.tex:1144–1147`) to `fractalSet` in `JointSpace 1 1`,
+yielding an everywhere differentiable, locally Lipschitz, path differentiable objective $F$ with
+unit ball inside $\partial^c F(z)$ at every $z \in S$. -/
 theorem exists_fractalSet_counterex_fn :
     ∃ F : JointSpace 1 1 → ℝ,
       Differentiable ℝ F ∧ LocallyLipschitz F ∧
@@ -1240,10 +1272,10 @@ end CounterexampleObjective
 section MainCounterexample
 
 /-- Failure of conservativity of the adjoint state method output map $D_f$ without o-minimal
-definability (`theo:counterex`): there exists a locally Lipschitz, everywhere differentiable,
+definability (Claim 5.1): there exists a locally Lipschitz, everywhere differentiable,
 path differentiable objective $F : \mathbb{R}^2 \to \mathbb{R}$ ($C^1$ outside `fractalSet`), not
 definable in any o-minimal structure, such that with smooth constraint $G(x, \theta) = x^2 - 4$,
-Assumptions `ass:a2` (RCQ/MFCQ) and `ass:a3` (nonempty locally bounded primal solutions) hold, yet
+Assumptions 4.4(ii) (RCQ/MFCQ) and 4.4(iii) (nonempty locally bounded primal solutions) hold, yet
 $D_f$ is not a conservative field for the value function $f$. -/
 theorem exists_nondefinable_asm_counterexample :
     ∃ F : JointSpace 1 1 → ℝ,

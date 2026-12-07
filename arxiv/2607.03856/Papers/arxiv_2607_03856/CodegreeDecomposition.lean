@@ -78,7 +78,7 @@ Equation (2), and $i$-fat triples. Verified under the standard Lean axioms.
 None.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2607_03856
 
@@ -89,7 +89,7 @@ open SimpleGraph Finset
 section PairCodegreeAndFatGraph
 
 /-- The pair codegree $d_G(u, v) = |N_G(u) \cap N_G(v)|$ of two vertices in a finite graph. -/
-def pairCodegree {V : Type*} (G : SimpleGraph V) [Fintype V] [DecidableEq V]
+@[expose] def pairCodegree {V : Type*} (G : SimpleGraph V) [Fintype V] [DecidableEq V]
     [DecidableRel G.Adj] (u v : V) : ℕ :=
   #(G.neighborFinset u ∩ G.neighborFinset v)
 
@@ -125,7 +125,7 @@ theorem pairCodegree_le_card {V : Type*} (G : SimpleGraph V) [Fintype V] [Decida
 
 /-- The real-threshold codegree graph $\tilde{G}_L$ joining distinct vertices $u \ne v$ whenever
 their common neighborhood has size at least $L$. -/
-noncomputable def fatGraph {V : Type*} (G : SimpleGraph V) (L : ℝ) : SimpleGraph V :=
+@[expose] noncomputable def fatGraph {V : Type*} (G : SimpleGraph V) (L : ℝ) : SimpleGraph V :=
   G.codegreeGraph (Nat.ceil L)
 
 /-- Definitional unfolding of `fatGraph`. -/
@@ -661,8 +661,8 @@ section ChargingScheme
 
 /-- Average pair codegree $\mu(S) = \frac{1}{6} \sum_{(u,v) \in S^{\mathrm{offDiag}}} d(u, v)$
 of a vertex set $S$, equal to $(d(u,v) + d(v,w) + d(w,u))/3$ when $S = \{u, v, w\}$ has size $3$. -/
-noncomputable def tripleAvgCodegree {V : Type*} (G : SimpleGraph V) [Fintype V] [DecidableEq V]
-    [DecidableRel G.Adj] (S : Finset V) : ℝ :=
+@[expose] noncomputable def tripleAvgCodegree {V : Type*} (G : SimpleGraph V) [Fintype V]
+    [DecidableEq V] [DecidableRel G.Adj] (S : Finset V) : ℝ :=
   (∑ p ∈ S.offDiag, (pairCodegree G p.1 p.2 : ℝ)) / 6
 
 /-- Definitional unfolding of `tripleAvgCodegree`. -/
@@ -672,7 +672,7 @@ theorem tripleAvgCodegree_def {V : Type*} (G : SimpleGraph V) [Fintype V] [Decid
 
 /-- Product of the pair codegrees across the unordered pairs of distinct vertices in $S$,
 equal to $d(u, v) d(v, w) d(w, u)$ when $S = \{u, v, w\}$ has size $3$. -/
-def tripleProdCodegree {V : Type*} (G : SimpleGraph V) [Fintype V] [DecidableEq V]
+@[expose] def tripleProdCodegree {V : Type*} (G : SimpleGraph V) [Fintype V] [DecidableEq V]
     [DecidableRel G.Adj] (S : Finset V) : ℕ :=
   ∏ e ∈ S.sym2.filter (fun e ↦ ¬ e.IsDiag),
     Sym2.lift ⟨pairCodegree G, pairCodegree_comm G⟩ e
@@ -735,7 +735,7 @@ theorem tripleProdCodegree_eq_of_triple {V : Type*} (G : SimpleGraph V) [Fintype
 
 /-- Canonical lexicographic ordering of a pair of finite vertex subsets by their sorted vertex
 lists. -/
-noncomputable def orderTriplePair {V : Type*} [LinearOrder V]
+@[expose] noncomputable def orderTriplePair {V : Type*} [LinearOrder V]
     (A B : Finset V) : Finset V × Finset V := by
   classical
   exact if A.sort (· ≤ ·) < B.sort (· ≤ ·) then (A, B) else (B, A)
@@ -839,7 +839,7 @@ theorem card_altTriplePair_of_iso {V : Type*} [LinearOrder V] (G : SimpleGraph V
 /-- The alternating triple to which a six-cycle subgraph `H : G.Subgraph` is charged: the one
 with strictly larger `tripleAvgCodegree`, breaking ties by lexicographically smaller sorted
 vertex list. -/
-noncomputable def chargedTriple {V : Type*} [Fintype V] [LinearOrder V]
+@[expose] noncomputable def chargedTriple {V : Type*} [Fintype V] [LinearOrder V]
     (G : SimpleGraph V) [DecidableRel G.Adj] (H : G.Subgraph) : Finset V := by
   classical
   let p := altTriplePair G H
@@ -859,7 +859,7 @@ theorem chargedTriple_mem_altTriplePair {V : Type*} [Fintype V] [LinearOrder V]
   split_ifs <;> simp
 
 /-- `F^#(S)`: the number of unoriented six-cycles in `G` charged to the vertex set `S`. -/
-noncomputable def chargedCount {V : Type*} [Fintype V] [LinearOrder V]
+@[expose] noncomputable def chargedCount {V : Type*} [Fintype V] [LinearOrder V]
     (G : SimpleGraph V) [DecidableRel G.Adj] (S : Finset V) : ℕ := by
   classical
   exact #{H : G.Subgraph | Nonempty (cycleGraph 6 ≃g H.coe) ∧ chargedTriple G H = S}
@@ -1136,7 +1136,7 @@ section IFatTriples
 
 /-- Number of edges of the threshold graph $\tilde{G}_L = \mathrm{fatGraph}\ G\ L$ induced by a
 vertex set $S$. -/
-noncomputable def fatEdgeCountIn {V : Type*} (G : SimpleGraph V) (L : ℝ)
+@[expose] noncomputable def fatEdgeCountIn {V : Type*} (G : SimpleGraph V) (L : ℝ)
     (S : Finset V) : ℕ := by
   classical
   exact #((S.offDiag).filter fun p ↦ (fatGraph G L).Adj p.1 p.2) / 2
@@ -1166,7 +1166,7 @@ theorem fatEdgeCountIn_triple {V : Type*} [DecidableEq V] (G : SimpleGraph V) (L
 
 /-- A 3-element vertex subset $S$ is *$i$-fat* with respect to $\tilde{G}_L$ if exactly $i$ of
 its three vertex pairs are edges of $\tilde{G}_L$. -/
-def IsIFat {V : Type*} (G : SimpleGraph V) (L : ℝ)
+@[expose] def IsIFat {V : Type*} (G : SimpleGraph V) (L : ℝ)
     (S : Finset V) (i : ℕ) : Prop :=
   #S = 3 ∧ fatEdgeCountIn G L S = i
 

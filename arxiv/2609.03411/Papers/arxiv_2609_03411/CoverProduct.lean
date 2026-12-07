@@ -33,42 +33,41 @@ staged in `AVD_total_coloring_of_Product.tex`:
 
 ## Main declarations
 
-- **Symmetry & Claim 6**: `SimpleGraph.Iso.coverProdComm`,
-  `SimpleGraph.degree_coverProd_inl_le_of_notMem`, `SimpleGraph.claim6_degree_outside_cover_lt`,
-  `SimpleGraph.claim6_not_maxDegree_outside_cover`, `SimpleGraph.maxDegree_coverProd_eq_left`,
-  `SimpleGraph.maxDegree_coverProd_eq_max`.
-- **Claim 7 & unconditional coloring**: `SimpleGraph.coverProdAvdEdgeColor`,
-  `SimpleGraph.coverProdAvdEdgeLabeling`, `SimpleGraph.coverProdAvdColoring`,
-  `SimpleGraph.claim7_coverProd_isAvdTotalColoring`,
-  `SimpleGraph.avdTotalColorable_coverProd_left`, `SimpleGraph.avdTotalColorable_coverProd_right`,
-  `SimpleGraph.avdTotalChromaticNumber_coverProd_le_max_add_three`,
-  `SimpleGraph.avdTotalChromaticNumber_coverProd_le_of_minVertexCover`.
-- **Repaired Theorem 7.1**: `SimpleGraph.satisfiesAvdTotalColoringConjecture_coverProd`,
-  `SimpleGraph.satisfiesAvdTotalColoringConjecture_coverProd_of_minVertexCover`.
-- **Counterexample & positive witness**: `SimpleGraph.subdividedClawGraph`,
-  `SimpleGraph.isTree_subdividedClawGraph`, `SimpleGraph.maxDegree_subdividedClawGraph`,
-  `SimpleGraph.vertexCoverNum_subdividedClawGraph`,
-  `SimpleGraph.eq_of_isMinimumVertexCover_subdividedClawGraph`,
-  `SimpleGraph.claim6_counterexample_subdividedClawGraph`,
-  `SimpleGraph.maxDegree_coverProd_subdividedClawGraph_pathGraph_ten_lt`,
-  `SimpleGraph.satisfiesAvdTotalColoringConjecture_starGraph_four_coverProd_pathGraph_six`.
+- **Symmetry & Claim 6**: `Iso.coverProdComm`, `degree_coverProd_inl_le_of_notMem`,
+  `claim6_degree_outside_cover_lt`, `claim6_not_maxDegree_outside_cover`,
+  `maxDegree_coverProd_eq_left`, `maxDegree_coverProd_eq_max`.
+- **Claim 7 & unconditional coloring**: `coverProdAvdEdgeColor`, `coverProdAvdEdgeLabeling`,
+  `coverProdAvdColoring`, `claim7_coverProd_isAvdTotalColoring`,
+  `avdTotalColorable_coverProd_left`, `avdTotalColorable_coverProd_right`,
+  `avdTotalChromaticNumber_coverProd_le_max_add_three`,
+  `avdTotalChromaticNumber_coverProd_le_of_minVertexCover`,
+  `isBipartite_coverProd_of_indep`.
+- **Repaired Theorem 7.1**: `satisfiesAvdTotalColoringConjecture_coverProd`,
+  `satisfiesAvdTotalColoringConjecture_coverProd_of_minVertexCover`.
+- **Counterexample & positive witness**: `subdividedClawGraph`, `isTree_subdividedClawGraph`,
+  `maxDegree_subdividedClawGraph`, `vertexCoverNum_subdividedClawGraph`,
+  `eq_of_isMinimumVertexCover_subdividedClawGraph`, `claim6_counterexample_subdividedClawGraph`,
+  `maxDegree_coverProd_subdividedClawGraph_pathGraph_ten_lt`,
+  `satisfiesAvdTotalColoringConjecture_subdividedClawGraph_coverProd_pathGraph_ten`,
+  `satisfiesAvdTotalColoringConjecture_starGraph_four_coverProd_pathGraph_six`.
 
 ## Source correspondence
 
 `AVD_total_coloring_of_Product.tex`, Section 7 (lines 1189–1350):
-- `\label{Claim 6}`: `SimpleGraph.claim6_degree_outside_cover_lt`,
-  `SimpleGraph.claim6_not_maxDegree_outside_cover`, `SimpleGraph.maxDegree_coverProd_eq_max`,
-  `SimpleGraph.claim6_counterexample_subdividedClawGraph`,
-  `SimpleGraph.maxDegree_coverProd_subdividedClawGraph_pathGraph_ten_lt`.
-- `\label{Claim 7}`: `SimpleGraph.coverProdAvdColoring`,
-  `SimpleGraph.claim7_coverProd_isAvdTotalColoring`.
-- `\label{Theorem 7.1}`: `SimpleGraph.avdTotalChromaticNumber_coverProd_le_max_add_three`,
-  `SimpleGraph.avdTotalChromaticNumber_coverProd_le_of_minVertexCover`,
-  `SimpleGraph.satisfiesAvdTotalColoringConjecture_coverProd`,
-  `SimpleGraph.satisfiesAvdTotalColoringConjecture_coverProd_of_minVertexCover`.
+- Claim 6 (`AVD_total_coloring_of_Product.tex:1264-1277`): `claim6_degree_outside_cover_lt`,
+  `claim6_not_maxDegree_outside_cover`, `maxDegree_coverProd_eq_max`,
+  `claim6_counterexample_subdividedClawGraph`,
+  `maxDegree_coverProd_subdividedClawGraph_pathGraph_ten_lt`.
+- Claim 7 (`AVD_total_coloring_of_Product.tex:1308-1348`): `coverProdAvdColoring`,
+  `claim7_coverProd_isAvdTotalColoring`.
+- Theorem 7.1 (`AVD_total_coloring_of_Product.tex:1191-1199`):
+  `avdTotalChromaticNumber_coverProd_le_max_add_three`,
+  `avdTotalChromaticNumber_coverProd_le_of_minVertexCover`,
+  `satisfiesAvdTotalColoringConjecture_coverProd`,
+  `satisfiesAvdTotalColoringConjecture_coverProd_of_minVertexCover`.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2609_03411
 
@@ -81,6 +80,7 @@ section SymmetryAndClaim6
 variable {V W : Type*}
 
 /-- Commutativity isomorphism `G.coverProd H vcG vcH ≃g H.coverProd G vcH vcG`. -/
+@[expose]
 def Iso.coverProdComm (G : SimpleGraph V) (H : SimpleGraph W) (vcG : Set V) (vcH : Set W) :
     coverProd G H vcG vcH ≃g coverProd H G vcH vcG where
   toEquiv := Equiv.sumComm V W
@@ -205,7 +205,7 @@ variable {V W α : Type*} {G : SimpleGraph V} {H : SimpleGraph W}
 /-- Edge color on an ordered adjacent pair `(x, y)` in `G.coverProd H vcG vcH` with palette
 `Fin (k₂ + 1) ⊕ α`: edges in `G` and `H` take colors in `Sum.inr` from `f₁` and `f₂`, while join
 edges between `u ∈ vcG` and `w ∈ vcH` take `Sum.inl (antiCirculantEntry (k₂ + 1) (eH w) (eG u))`. -/
-def coverProdAvdEdgeColor (f₁ : G.totalGraph.Coloring α) (f₂ : H.totalGraph.Coloring α)
+@[expose] def coverProdAvdEdgeColor (f₁ : G.totalGraph.Coloring α) (f₂ : H.totalGraph.Coloring α)
     (eG : vcG ≃ Fin k₁) (eH : vcH ≃ Fin k₂) (hk : k₁ + 1 < k₂)
     (x y : V ⊕ W) (hxy : (coverProd G H vcG vcH).Adj x y) : Fin (k₂ + 1) ⊕ α :=
   match x, y with
@@ -256,7 +256,7 @@ private lemma coverProdAvdEdgeColor_symm (f₁ : G.totalGraph.Coloring α)
       exact congrArg (fun e : H.edgeSet ↦ Sum.inr (f₂ (Sum.inr e))) (Subtype.ext Sym2.eq_swap)
 
 /-- Edge labeling of `G.coverProd H vcG vcH` induced by `coverProdAvdEdgeColor`. -/
-def coverProdAvdEdgeLabeling (f₁ : G.totalGraph.Coloring α) (f₂ : H.totalGraph.Coloring α)
+@[expose] def coverProdAvdEdgeLabeling (f₁ : G.totalGraph.Coloring α) (f₂ : H.totalGraph.Coloring α)
     (eG : vcG ≃ Fin k₁) (eH : vcH ≃ Fin k₂) (hk : k₁ + 1 < k₂) :
     (coverProd G H vcG vcH).EdgeLabeling (Fin (k₂ + 1) ⊕ α) :=
   EdgeLabeling.mk (coverProdAvdEdgeColor f₁ f₂ eG eH hk)
@@ -375,7 +375,7 @@ private lemma coverProdTotal_valid_inr_inr
 
 /-- Explicit proper total coloring of `G.coverProd H vcG vcH` over `Fin (k₂ + 1) ⊕ α` recoloring
 `vcH` and coloring join edges via `antiCirculantEntry (k₂ + 1)`. -/
-def coverProdAvdColoring [DecidablePred (· ∈ vcH)] (f₁ : G.totalGraph.Coloring α)
+@[expose] def coverProdAvdColoring [DecidablePred (· ∈ vcH)] (f₁ : G.totalGraph.Coloring α)
     (f₂ : H.totalGraph.Coloring α) (eG : vcG ≃ Fin k₁) (eH : vcH ≃ Fin k₂) (hk : k₁ + 1 < k₂) :
     (coverProd G H vcG vcH).totalGraph.Coloring (Fin (k₂ + 1) ⊕ α) :=
   Coloring.mk
@@ -747,6 +747,30 @@ theorem satisfiesAvdTotalColoringConjecture_coverProd_of_minVertexCover [Fintype
   · rw [maxDegree_coverProd_eq_max hvcG hvcH (Or.inr ⟨by omega, hmaxH⟩), max_eq_right (by omega)]
     exact avdTotalColorable_coverProd_right hvcG hvcH hTCC_G hTCC_H hΔ hk
 
+/-- When `vcG` and `vcH` are independent vertex covers of `G` and `H`, `G.coverProd H vcG vcH` is
+bipartite (with parts `vcG ⊕ vcHᶜ` and `vcGᶜ ⊕ vcH`). -/
+theorem isBipartite_coverProd_of_indep {G : SimpleGraph V} {H : SimpleGraph W}
+    {vcG : Set V} {vcH : Set W} (hvcG : G.IsVertexCover vcG) (hvcH : H.IsVertexCover vcH)
+    (hindG : G.IsIndepSet vcG) (hindH : H.IsIndepSet vcH) :
+    (coverProd G H vcG vcH).IsBipartite := by
+  classical
+  refine ⟨Coloring.mk (fun
+      | .inl u => if u ∈ vcG then (0 : Fin 2) else 1
+      | .inr w => if w ∈ vcH then (1 : Fin 2) else 0) ?_⟩
+  rintro (u₁ | w₁) (u₂ | w₂) hadj
+  · rcases hvcG hadj with hu₁ | hu₂
+    · have hu₂ : u₂ ∉ vcG := fun h ↦ hindG hu₁ h (G.ne_of_adj hadj) hadj
+      simp [hu₁, hu₂]
+    · have hu₁ : u₁ ∉ vcG := fun h ↦ hindG h hu₂ (G.ne_of_adj hadj) hadj
+      simp [hu₁, hu₂]
+  · simp [hadj.1, hadj.2]
+  · simp [hadj.1, hadj.2]
+  · rcases hvcH hadj with hw₁ | hw₂
+    · have hw₂ : w₂ ∉ vcH := fun h ↦ hindH hw₁ h (H.ne_of_adj hadj) hadj
+      simp [hw₁, hw₂]
+    · have hw₁ : w₁ ∉ vcH := fun h ↦ hindH h hw₂ (H.ne_of_adj hadj) hadj
+      simp [hw₁, hw₂]
+
 end MainTheorems
 
 /-! ### 4. Compiling Counterexample to Claim 6 and Positive Witness for Repaired Theorem 7.1 -/
@@ -755,7 +779,7 @@ section CounterexampleAndWitness
 
 /-- Adjacency predicate of the 7-vertex subdivided claw $S(K_{1, 3})$ on `Fin 7`: center `0` joined
 to `{1, 2, 3}`, with pendant leaves `1 - 4`, `2 - 5`, `3 - 6`. -/
-def subdividedClawAdj (u v : Fin 7) : Prop :=
+@[expose] def subdividedClawAdj (u v : Fin 7) : Prop :=
   (u = 0 ∧ (v = 1 ∨ v = 2 ∨ v = 3)) ∨ (v = 0 ∧ (u = 1 ∨ u = 2 ∨ u = 3)) ∨
     (u = 1 ∧ v = 4) ∨ (v = 1 ∧ u = 4) ∨ (u = 2 ∧ v = 5) ∨ (v = 2 ∧ u = 5) ∨
     (u = 3 ∧ v = 6) ∨ (v = 3 ∧ u = 6)
@@ -773,7 +797,7 @@ private lemma subdividedClawAdj_irrefl (u : Fin 7) (h : subdividedClawAdj u u) :
     ⟨h1, h2⟩ | ⟨h1, h2⟩ | ⟨h1, h2⟩ <;> exact absurd (h1.symm.trans h2) (by decide)
 
 /-- The subdivided claw graph $S(K_{1, 3})$ on `Fin 7`. -/
-def subdividedClawGraph : SimpleGraph (Fin 7) where
+@[expose] def subdividedClawGraph : SimpleGraph (Fin 7) where
   Adj := subdividedClawAdj
   symm := ⟨fun u v h ↦ by exact subdividedClawAdj_symm u v h⟩
   loopless := ⟨fun u h ↦ by exact subdividedClawAdj_irrefl u h⟩
@@ -1148,6 +1172,31 @@ theorem satisfiesAvdTotalColoringConjecture_starGraph_four_coverProd_pathGraph_s
       (Or.inl ⟨by rw [hmaxG, hmaxH]; omega, by rw [htauG, htauH]; decide,
         0, Set.mem_singleton 0, hd0.trans hmaxG.symm⟩)
       (connected_starGraph 0) (connected_pathGraph_add_one 5)
+
+/-- While `S(K_{1,3}) ⊛ P_{10}` refutes Claim 6 and the maximum-degree identity (`Δ = 7 < 8`), its
+minimum vertex covers are independent sets, so the cover product itself is bipartite and satisfies
+AVD-TCC (`χ''_a ≤ Δ + 2 ≤ Δ + 3`). -/
+theorem satisfiesAvdTotalColoringConjecture_subdividedClawGraph_coverProd_pathGraph_ten :
+    let vcG : Set (Fin 7) := {1, 2, 3}
+    let vcH : Set (Fin 10) := {i | i.val % 2 = 1}
+    (coverProd subdividedClawGraph (pathGraph 10) vcG vcH).SatisfiesAvdTotalColoringConjecture := by
+  classical
+  dsimp only
+  let vcG : Set (Fin 7) := {1, 2, 3}
+  let vcH : Set (Fin 10) := {i | i.val % 2 = 1}
+  have hindG : subdividedClawGraph.IsIndepSet vcG := by
+    intro u hu v hv _ hadj
+    simp only [vcG, Set.mem_insert_iff, Set.mem_singleton_iff] at hu hv
+    rcases hu with rfl | rfl | rfl <;> rcases hv with rfl | rfl | rfl <;>
+      exact absurd hadj (by decide)
+  have hindH : (pathGraph 10).IsIndepSet vcH := by
+    intro u hu v hv _ hadj
+    simp only [vcH, Set.mem_ofPred_eq] at hu hv
+    rw [pathGraph_adj] at hadj; omega
+  have hvcH_cov : (pathGraph 10).IsVertexCover vcH := fun u v hadj ↦ by
+    simp only [vcH, Set.mem_ofPred_eq]; rw [pathGraph_adj] at hadj; omega
+  exact (isBipartite_coverProd_of_indep isVertexCover_subdividedClawGraph hvcH_cov hindG
+    hindH).satisfiesAvdTotalColoringConjecture
 
 end CounterexampleAndWitness
 

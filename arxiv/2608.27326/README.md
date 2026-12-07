@@ -1,18 +1,20 @@
 # Arbitrarily Fast Quantum Dispersion in Long-Range Crystals
 
-Lean 4 formalization of *Arbitrarily Fast Quantum Dispersion in Long-Range Crystals* by Gaétan Leclerc, Mostafa Sabri, and Tuomas Sahlsten (`arXiv:2608.27326v1`).
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
+Lean 4 formalization of *Arbitrarily Fast Quantum Dispersion in Long-Range Crystals* by Gaétan Leclerc, Mostafa Sabri, and Tuomas Sahlsten (`arXiv:2608.27326v2`).
 
 ## Source & Attribution
 
 - **Title:** Arbitrarily Fast Quantum Dispersion in Long-Range Crystals
 - **Authors:** Gaétan Leclerc, Mostafa Sabri, Tuomas Sahlsten
-- **Source:** [arXiv:2608.27326v1](https://arxiv.org/abs/2608.27326) (`arXiv:2608.27326v1`, submitted 2026-10-15)
+- **Source:** [arXiv:2608.27326v2](https://arxiv.org/abs/2608.27326) (`arXiv:2608.27326v2`, submitted 2026-10-15)
 - **Original copyright & license:** Copyright © 2026 the author(s), distributed under the Creative Commons Attribution 4.0 International License ([CC BY 4.0](https://creativecommons.org/licenses/by/4.0/); full legal code at https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Disclaimer & adaptation notice:** In accordance with §5 of CC BY 4.0, the original work is provided as-is without warranties of any kind. This directory contains an AI-authored adapted formalization in Lean 4 (mathematical statements and proofs translated and formalized in Lean 4 under `Papers.arxiv_2608_27326`). No endorsement by the original authors is implied.
 
 ## Formalization Notes
 
-Several minor statement hypotheses or constants in `CCrystals.tex` (`arXiv:2608.27326v1`) admit counterexamples or typographical ambiguities under the literal phrasing in the paper; in each case we formalize the sharp statement (with explicit real-carrier counterexamples where the literal phrasing fails) and all downstream consequences:
+Several minor statement hypotheses or constants in `CCrystals.tex` (`arXiv:2608.27326v2`) admit counterexamples or typographical ambiguities under the literal phrasing in the paper; in each case we formalize the sharp statement (with explicit real-carrier counterexamples where the literal phrasing fails) and all downstream consequences:
 
 1. **Tree Lemma constant and boundary exponent (Lemma 2.4, `CCrystals.tex:427-433`)**: The literal constant $C_\lambda := (c_\lambda / 8)^{-1} \rho_\lambda^{-N}$ fails when $c_\lambda > 8$ (for instance $\varphi(\theta) = 1000\cos(2\pi\theta)$, $\lambda = 8$, $\mu = 1/2$, $k = 2$, $N = 10$, $c_\lambda = 1600$ on small intervals at depth $n = 1$), and at $N = 1, \lambda = 2, \mu\lambda^k = 2$ one has $\gamma = 1$. We formalize this counterexample in `Papers.arxiv_2608_27326.counterexample_fixed_tree_lemma_literal_const` and prove the sharp repair `Papers.arxiv_2608_27326.fixed_tree_lemma` with $C_\lambda := \max((c_\lambda / 8)^{-1}, 1)\rho_\lambda^{-N}$ and $\gamma \in (0, 1]$ ($\gamma < 1$ for $N \ge 2$) along with all downstream Dolgopyat and Fourier-decay theorems (`fixed_L2_dolgopyat`, `main_part1_of_not_analytic`, `main_part1`, `main_theorem`).
 2. **Large-lacunarity Separation Lemma threshold (Lemma 2.8, `CCrystals.tex:673-676, 681`)**: In the parenthetical lower bound for $\lambda$ at `CCrystals.tex:674`, the constant $L_{\varphi^{(2)}}$ appears in the numerator of $4(\|\varphi\|_{C^3} L_{\varphi^{(2)}})^2$ instead of the denominator, and the proof at `CCrystals.tex:681` requires $\mu\lambda \ge 2$. We state `Papers.arxiv_2608_27326.large_separation_lemma` with `∃ C₁ ≥ 4` and explicit `2 ≤ μ * lam` (matching Lemma 2.8 and its downstream Theorem 2.10 / Theorem 1.2(2) consequences, where `C₁` is absorbed into `max C₁ (μ ^ (-(2 / β)))`).

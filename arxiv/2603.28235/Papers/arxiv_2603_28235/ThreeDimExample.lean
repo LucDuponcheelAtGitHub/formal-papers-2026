@@ -45,11 +45,11 @@ All proofs in this module use only standard Lean axioms.
   constant `ρ_α` and radial kernel `ω_α(t)` on `Ω = (0, 1/2)`.
 * `Papers.«arxiv-2603.28235».expKernel3D_norm_L1` and
   `Papers.«arxiv-2603.28235».isNormalizedRadialWeight_expKernel3D`: `L¹` normalization.
-* `Papers.«arxiv-2603.28235».lapR1_3D`, `Papers.«arxiv-2603.28235».lapR2_3D`,
+* `Papers.«arxiv-2603.28235».lapR1ThreeD`, `Papers.«arxiv-2603.28235».lapR2ThreeD`,
   `Papers.«arxiv-2603.28235».lapR1_3D_eq_doubleIntegral`, and
   `Papers.«arxiv-2603.28235».lapR2_3D_eq_doubleIntegral`: explicit 3D Laplacian double integrals.
-* `Papers.«arxiv-2603.28235».R1_3D`, `Papers.«arxiv-2603.28235».R2_3D`, and
-  `Papers.«arxiv-2603.28235».G3_exp_closedForm`: closed-form 3D radial potentials, ODEs, and `C¹`
+* `Papers.«arxiv-2603.28235».r1ThreeD`, `Papers.«arxiv-2603.28235».r2ThreeD`, and
+  `Papers.«arxiv-2603.28235».g3ExpClosedForm`: closed-form 3D radial potentials, ODEs, and `C¹`
   gluing conditions.
 * `Papers.«arxiv-2603.28235».phi3D` and `Papers.«arxiv-2603.28235».psi3D`: zero-value functionals
   `G_{3, ω_α}(0) = φ_α` and `‖ω_α‖_{L²(ℝ³)}² = ψ_α`, monotonicity, limits, and unique critical
@@ -58,7 +58,7 @@ All proofs in this module use only standard Lean axioms.
 
 ## Source correspondence
 
-Formalizes Section 4.2 (`\label{sec:35:2}`, lines 519–638) of
+Formalizes Section 4.2 (lines 519–638) of
 `35-eng.tex` (`arXiv:2603.28235v1`).
 -/
 
@@ -267,35 +267,35 @@ theorem isNormalizedRadialWeight_expKernel3D (α : ℝ) :
   · simp_rw [show (3 : ℕ) - 1 = 2 by decide, ← expKernel3D_eq_kernelOfWeight]
     exact expKernel3D_norm_L1 α
 
-/-! ### Part 2: Explicit 3D Laplacian double integrals `lapR1_3D` and `lapR2_3D` -/
+/-! ### Part 2: Explicit 3D Laplacian double integrals `lapR1ThreeD` and `lapR2ThreeD` -/
 
 /-- Explicit formula for `A_3 R_{α,1}(r)` on `0 < r < 1/2` (extended continuously to `α = 0`). -/
-def lapR1_3D (α r : ℝ) : ℝ :=
+def lapR1ThreeD (α r : ℝ) : ℝ :=
   if α = 0 then 32 - 48 * r
   else (2 * (rho3D α) ^ 2 / (α ^ 2 * r)) *
     (Real.exp α - Real.exp (α * (1 - r)) - α * r * Real.exp (α * r))
 
-/-- Defining equation for `lapR1_3D`. -/
+/-- Defining equation for `lapR1ThreeD`. -/
 theorem lapR1_3D_def (α r : ℝ) :
-    lapR1_3D α r =
+    lapR1ThreeD α r =
       if α = 0 then 32 - 48 * r
       else (2 * (rho3D α) ^ 2 / (α ^ 2 * r)) *
         (Real.exp α - Real.exp (α * (1 - r)) - α * r * Real.exp (α * r)) := by
-  rw [lapR1_3D]
+  rw [lapR1ThreeD]
 
 /-- Explicit formula for `A_3 R_{α,2}(r)` on `1/2 ≤ r ≤ 1` (extended continuously to `α = 0`). -/
-def lapR2_3D (α r : ℝ) : ℝ :=
+def lapR2ThreeD (α r : ℝ) : ℝ :=
   if α = 0 then 16 * (1 - r) ^ 2 / r
   else (2 * (rho3D α) ^ 2 / (α ^ 2 * r)) *
     (Real.exp α - Real.exp (α * r) - α * (1 - r) * Real.exp (α * r))
 
-/-- Defining equation for `lapR2_3D`. -/
+/-- Defining equation for `lapR2ThreeD`. -/
 theorem lapR2_3D_def (α r : ℝ) :
-    lapR2_3D α r =
+    lapR2ThreeD α r =
       if α = 0 then 16 * (1 - r) ^ 2 / r
       else (2 * (rho3D α) ^ 2 / (α ^ 2 * r)) *
         (Real.exp α - Real.exp (α * r) - α * (1 - r) * Real.exp (α * r)) := by
-  rw [lapR2_3D]
+  rw [lapR2ThreeD]
 
 private theorem doubleIntegral_expKernel3D (α : ℝ) {a b : ℝ} {l u : ℝ → ℝ}
     (ha : 0 ≤ a) (hab : a ≤ b) (hb : b ≤ 1 / 2)
@@ -333,7 +333,7 @@ theorem lapR1_3D_eq_doubleIntegral (α : ℝ) {r : ℝ} (hr0 : 0 < r) (hr1 : r <
           s * expKernel3D α s * (t * expKernel3D α t)) -
         (∫ s in (0 : ℝ)..r, ∫ t in (0 : ℝ)..(r - s),
           s * expKernel3D α s * (t * expKernel3D α t))) =
-      lapR1_3D α r := by
+      lapR1ThreeD α r := by
   rw [doubleIntegral_expKernel3D α le_rfl (by norm_num) le_rfl
       (fun _ _ ↦ ⟨le_rfl, by norm_num, le_rfl⟩),
     doubleIntegral_expKernel3D α hr0.le hr1.le le_rfl
@@ -390,7 +390,7 @@ theorem lapR2_3D_eq_doubleIntegral (α : ℝ) {r : ℝ} (hr1 : 1 / 2 ≤ r) (hr2
     (8 * Real.pi ^ 2 / r) *
       (∫ s in (r - 1 / 2)..(1 / 2), ∫ t in (r - s)..(1 / 2),
         s * expKernel3D α s * (t * expKernel3D α t)) =
-      lapR2_3D α r := by
+      lapR2ThreeD α r := by
   have hr0 : 0 < r := by linarith
   rw [doubleIntegral_expKernel3D α (by linarith) (by linarith) le_rfl
     (fun s hs ↦ ⟨by linarith [hs.2], by linarith [hs.1], le_rfl⟩), lapR2_3D_def]
@@ -423,7 +423,7 @@ theorem lapR2_3D_eq_doubleIntegral (α : ℝ) {r : ℝ} (hr1 : 1 / 2 ≤ r) (hr2
 /-! ### Part 3: Closed-form potentials `R_{α,1}(r)`, `R_{α,2}(r)` and `G_{3, ω_α}(r)` -/
 
 /-- Closed-form inner radial potential `R_{α,1}(r)` on `0 < r < 1/2` (`α ≠ 0`, lines 587–604). -/
-def R1_3D (α r : ℝ) : ℝ :=
+def r1ThreeD (α r : ℝ) : ℝ :=
   1 + (2 * (rho3D α) ^ 2 / α ^ 2) *
     (Real.exp α / 2 * (1 - r)
       + Real.exp α / α ^ 2 * (2 - 2 * Real.exp (-α / 2) - (1 - Real.exp (-α * r)) / r)
@@ -433,9 +433,9 @@ def R1_3D (α r : ℝ) : ℝ :=
       + 1 / α * (Real.exp α - Real.exp (α / 2))
       - 1 / α ^ 2 * (Real.exp α - Real.exp (α / 2) * (2 * α - 4) - α - 5))
 
-/-- Defining equation for `R1_3D`. -/
+/-- Defining equation for `r1ThreeD`. -/
 theorem R1_3D_def (α r : ℝ) :
-    R1_3D α r = 1 + (2 * (rho3D α) ^ 2 / α ^ 2) *
+    r1ThreeD α r = 1 + (2 * (rho3D α) ^ 2 / α ^ 2) *
       (Real.exp α / 2 * (1 - r)
         + Real.exp α / α ^ 2 * (2 - 2 * Real.exp (-α / 2) - (1 - Real.exp (-α * r)) / r)
         - 2 / α ^ 2 * (2 - 2 * Real.exp (α / 2) - (1 - Real.exp (α * r)) / r)
@@ -443,34 +443,35 @@ theorem R1_3D_def (α r : ℝ) :
         + (3 + α) / α ^ 2 * (-1 - Real.exp α + 2 * Real.exp (α / 2))
         + 1 / α * (Real.exp α - Real.exp (α / 2))
         - 1 / α ^ 2 * (Real.exp α - Real.exp (α / 2) * (2 * α - 4) - α - 5)) := by
-  rw [R1_3D]
+  rw [r1ThreeD]
 
 /-- Closed-form middle radial potential `R_{α,2}(r)` on `1/2 ≤ r ≤ 1` (`α ≠ 0`, lines 606–612). -/
-def R2_3D (α r : ℝ) : ℝ :=
+def r2ThreeD (α r : ℝ) : ℝ :=
   1 + (2 * (rho3D α) ^ 2 / α ^ 2) *
     (Real.exp α / 2 * (1 - r)
       + (3 + α) / α ^ 2 * (1 - Real.exp α - (1 - Real.exp (α * r)) / r)
       + 1 / α * (Real.exp α - Real.exp (α * r))
       + (1 - r⁻¹) / α ^ 2 * (Real.exp α - Real.exp (α / 2) * (2 * α - 4) - α - 5))
 
-/-- Defining equation for `R2_3D`. -/
+/-- Defining equation for `r2ThreeD`. -/
 theorem R2_3D_def (α r : ℝ) :
-    R2_3D α r = 1 + (2 * (rho3D α) ^ 2 / α ^ 2) *
+    r2ThreeD α r = 1 + (2 * (rho3D α) ^ 2 / α ^ 2) *
       (Real.exp α / 2 * (1 - r)
         + (3 + α) / α ^ 2 * (1 - Real.exp α - (1 - Real.exp (α * r)) / r)
         + 1 / α * (Real.exp α - Real.exp (α * r))
         + (1 - r⁻¹) / α ^ 2 * (Real.exp α - Real.exp (α / 2) * (2 * α - 4) - α - 5)) := by
-  rw [R2_3D]
+  rw [r2ThreeD]
 
 /-- Piecewise closed-form formula for the averaged 3D fundamental solution `G_{3, ω_α}(r)`. -/
-def G3_exp_closedForm (α r : ℝ) : ℝ :=
-  (4 * Real.pi)⁻¹ * (if r < 1 / 2 then R1_3D α r else if r ≤ 1 then R2_3D α r else r⁻¹)
+def g3ExpClosedForm (α r : ℝ) : ℝ :=
+  (4 * Real.pi)⁻¹ * (if r < 1 / 2 then r1ThreeD α r else if r ≤ 1 then r2ThreeD α r else r⁻¹)
 
-/-- Defining equation for `G3_exp_closedForm`. -/
+/-- Defining equation for `g3ExpClosedForm`. -/
 theorem G3_exp_closedForm_def (α r : ℝ) :
-    G3_exp_closedForm α r =
-      (4 * Real.pi)⁻¹ * (if r < 1 / 2 then R1_3D α r else if r ≤ 1 then R2_3D α r else r⁻¹) := by
-  rw [G3_exp_closedForm]
+    g3ExpClosedForm α r =
+      (4 * Real.pi)⁻¹ *
+        (if r < 1 / 2 then r1ThreeD α r else if r ≤ 1 then r2ThreeD α r else r⁻¹) := by
+  rw [g3ExpClosedForm]
 
 private def radialModel (C a b c d e α r : ℝ) : ℝ :=
   C + a * r + b * ((1 - Real.exp (-α * r)) / r) + c * ((1 - Real.exp (α * r)) / r) +
@@ -524,7 +525,7 @@ private theorem radialLaplacian_radialModel (C a b c d e α : ℝ) {r : ℝ} (hr
   field_simp [hr]; ring
 
 private theorem R1_3D_eq_radialModel (α : ℝ) :
-    R1_3D α = radialModel
+    r1ThreeD α = radialModel
       (1 + (2 * (rho3D α) ^ 2 / α ^ 2) *
         (Real.exp α / 2 + Real.exp α / α ^ 2 * (2 - 2 * Real.exp (-α / 2)) -
           2 / α ^ 2 * (2 - 2 * Real.exp (α / 2)) - 1 / α * Real.exp (α / 2) +
@@ -538,7 +539,7 @@ private theorem R1_3D_eq_radialModel (α : ℝ) :
   ext r; rw [R1_3D_def]; dsimp only [radialModel]; ring
 
 private theorem R2_3D_eq_radialModel (α : ℝ) :
-    R2_3D α = radialModel
+    r2ThreeD α = radialModel
       (1 + (2 * (rho3D α) ^ 2 / α ^ 2) *
         (Real.exp α / 2 + (3 + α) / α ^ 2 * (1 - Real.exp α) + 1 / α * Real.exp α +
           1 / α ^ 2 * (Real.exp α - Real.exp (α / 2) * (2 * α - 4) - α - 5)))
@@ -550,32 +551,33 @@ private theorem R2_3D_eq_radialModel (α : ℝ) :
         (1 / α ^ 2 * (Real.exp α - Real.exp (α / 2) * (2 * α - 4) - α - 5))) α := by
   ext r; rw [R2_3D_def]; dsimp only [radialModel]; ring
 
-/-- Radial 3D Laplacian ODE for `R1_3D α` (`α ≠ 0`, `r > 0`, in particular on `(0, 1/2)`):
+/-- Radial 3D Laplacian ODE for `r1ThreeD α` (`α ≠ 0`, `r > 0`, in particular on `(0, 1/2)`):
 `-r⁻² (d/dr)(r² R'_{α,1}(r)) = A_3 R_{α,1}(r)`. -/
 theorem radialLaplacian_R1_3D {α : ℝ} (hα : α ≠ 0) {r : ℝ} (hr0 : 0 < r) :
-    -(r ^ (-2 : ℝ)) * deriv (fun u ↦ u ^ 2 * deriv (R1_3D α) u) r = lapR1_3D α r := by
+    -(r ^ (-2 : ℝ)) * deriv (fun u ↦ u ^ 2 * deriv (r1ThreeD α) u) r = lapR1ThreeD α r := by
   rw [R1_3D_eq_radialModel α, radialLaplacian_radialModel _ _ _ _ _ _ _ hr0, lapR1_3D_def]
   simp only [hα, ↓reduceIte]
   rw [show Real.exp (α * (1 - r)) = Real.exp α * Real.exp (-α * r) by
     rw [← Real.exp_add]; congr 1; ring]
   field_simp [hα, hr0.ne']; ring
 
-/-- Radial 3D Laplacian ODE for `R2_3D α` (`α ≠ 0`, `r > 0`, in particular on `(1/2, 1)`):
+/-- Radial 3D Laplacian ODE for `r2ThreeD α` (`α ≠ 0`, `r > 0`, in particular on `(1/2, 1)`):
 `-r⁻² (d/dr)(r² R'_{α,2}(r)) = A_3 R_{α,2}(r)`. -/
 theorem radialLaplacian_R2_3D {α : ℝ} (hα : α ≠ 0) {r : ℝ} (hr0 : 0 < r) :
-    -(r ^ (-2 : ℝ)) * deriv (fun u ↦ u ^ 2 * deriv (R2_3D α) u) r = lapR2_3D α r := by
+    -(r ^ (-2 : ℝ)) * deriv (fun u ↦ u ^ 2 * deriv (r2ThreeD α) u) r = lapR2ThreeD α r := by
   rw [R2_3D_eq_radialModel α, radialLaplacian_radialModel _ _ _ _ _ _ _ hr0, lapR2_3D_def]
   simp only [hα, ↓reduceIte]; field_simp [hα, hr0.ne']; ring
 
 /-- First `C¹` gluing condition at `r = 1/2`: `R_{α,1}(1/2) = R_{α,2}(1/2)`. -/
-theorem R1_3D_half_eq_R2_3D_half {α : ℝ} (hα : α ≠ 0) : R1_3D α (1 / 2) = R2_3D α (1 / 2) := by
+theorem R1_3D_half_eq_R2_3D_half {α : ℝ} (hα : α ≠ 0) :
+    r1ThreeD α (1 / 2) = r2ThreeD α (1 / 2) := by
   rw [R1_3D_def, R2_3D_def, show -α * (1 / 2 : ℝ) = -α / 2 by ring,
     show α * (1 / 2 : ℝ) = α / 2 by ring]
   field_simp [hα]; ring
 
 /-- Second `C¹` gluing condition at `r = 1/2`: `R'_{α,1}(1/2) = R'_{α,2}(1/2)`. -/
 theorem deriv_R1_3D_half_eq_deriv_R2_3D_half {α : ℝ} (hα : α ≠ 0) :
-    deriv (R1_3D α) (1 / 2) = deriv (R2_3D α) (1 / 2) := by
+    deriv (r1ThreeD α) (1 / 2) = deriv (r2ThreeD α) (1 / 2) := by
   rw [R1_3D_eq_radialModel α, R2_3D_eq_radialModel α,
     (hasDerivAt_radialModel _ _ _ _ _ _ _ (by norm_num)).deriv,
     (hasDerivAt_radialModel _ _ _ _ _ _ _ (by norm_num)).deriv,
@@ -584,11 +586,11 @@ theorem deriv_R1_3D_half_eq_deriv_R2_3D_half {α : ℝ} (hα : α ≠ 0) :
   field_simp [hα, (Real.exp_pos (α / 2)).ne']; ring
 
 /-- First outer boundary condition at `r = 1`: `R_{α,2}(1) = 1`. -/
-theorem R2_3D_one (α : ℝ) : R2_3D α 1 = 1 := by
+theorem R2_3D_one (α : ℝ) : r2ThreeD α 1 = 1 := by
   rw [R2_3D_def]; simp
 
 /-- Second outer boundary condition at `r = 1`: `R'_{α,2}(1) = -1` for `α ≠ 0`. -/
-theorem deriv_R2_3D_one {α : ℝ} (hα : α ≠ 0) : deriv (R2_3D α) 1 = -1 := by
+theorem deriv_R2_3D_one {α : ℝ} (hα : α ≠ 0) : deriv (r2ThreeD α) 1 = -1 := by
   rw [R2_3D_eq_radialModel α, (hasDerivAt_radialModel _ _ _ _ _ _ _ one_ne_zero).deriv,
     rho3D_of_ne_zero hα]
   simp only [mul_one, one_pow, div_one]
@@ -671,7 +673,7 @@ private theorem tendsto_radialModel_zero (C a b c d α : ℝ) :
 
 /-- Right limit at `r = 0` of the closed-form potential `(4 π)⁻¹ R_{α,1}(r)` equals `φ_α`. -/
 theorem tendsto_R1_3D_zero {α : ℝ} (hα : α ≠ 0) :
-    Tendsto (fun r ↦ (4 * Real.pi)⁻¹ * R1_3D α r) (𝓝[>] 0) (𝓝 (phi3D α)) := by
+    Tendsto (fun r ↦ (4 * Real.pi)⁻¹ * r1ThreeD α r) (𝓝[>] 0) (𝓝 (phi3D α)) := by
   rw [R1_3D_eq_radialModel α, phi3D_of_ne_zero hα]
   convert (tendsto_radialModel_zero _ _ _ _ _ α).const_mul (4 * Real.pi)⁻¹ using 2
   rw [rho3D_of_ne_zero hα, show -α / 2 = -(α / 2) by ring, Real.exp_neg, exp_eq_sq_half α]
@@ -680,16 +682,16 @@ theorem tendsto_R1_3D_zero {α : ℝ} (hα : α ≠ 0) :
 
 /-- Right limit at `r = 0` of `(4 π)⁻¹ A_3 R_{α,1}(r)` equals `ψ_α`. -/
 theorem tendsto_lapR1_3D_zero (α : ℝ) :
-    Tendsto (fun r ↦ (4 * Real.pi)⁻¹ * lapR1_3D α r) (𝓝[>] 0) (𝓝 (psi3D α)) := by
+    Tendsto (fun r ↦ (4 * Real.pi)⁻¹ * lapR1ThreeD α r) (𝓝[>] 0) (𝓝 (psi3D α)) := by
   by_cases hα : α = 0
   · subst hα; rw [psi3D_zero]
-    rw [show (fun r ↦ (4 * Real.pi)⁻¹ * lapR1_3D 0 r) =
+    rw [show (fun r ↦ (4 * Real.pi)⁻¹ * lapR1ThreeD 0 r) =
         fun r ↦ (4 * Real.pi)⁻¹ * (32 - 48 * r) by ext r; rw [lapR1_3D_def]; simp]
     convert (((by fun_prop : Continuous fun r : ℝ ↦ (4 * Real.pi)⁻¹ * (32 - 48 * r)).tendsto
       0).mono_left nhdsWithin_le_nhds) using 2
     field_simp [Real.pi_pos.ne']; ring
   · rw [psi3D_of_ne_zero hα]
-    have hev : (fun r ↦ (4 * Real.pi)⁻¹ * lapR1_3D α r) =ᶠ[𝓝[>] 0] fun r ↦
+    have hev : (fun r ↦ (4 * Real.pi)⁻¹ * lapR1ThreeD α r) =ᶠ[𝓝[>] 0] fun r ↦
         (4 * Real.pi)⁻¹ * (2 * (rho3D α) ^ 2 / α ^ 2) *
           (Real.exp α * ((1 - Real.exp (-α * r)) / r) - α * Real.exp (α * r)) := by
       filter_upwards [self_mem_nhdsWithin] with r hr

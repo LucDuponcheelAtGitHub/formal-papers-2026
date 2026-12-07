@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Viktor Khamzin, Mikhail Lifshits,
-   "Estimates of $mm$-entropy of a stable Lévy process", arXiv:2605.28204,
+   "Estimates of $mm$-entropy of a stable Lévy process", arXiv:2605.28204v1,
    https://arxiv.org/abs/2605.28204. Original paper copyright (c) 2026 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -213,8 +213,8 @@ lemma abs_sub_tau_ge_half_of_le_hor {f : ℝ → ℝ}
       (f (tau f T_hor j) - (valK f T_hor j : ℝ))
   linarith
 
-/-- Jump bound `\eqref{jumpsize2}`: when all jumps of `f` have size at most `1`,
-consecutive integer levels satisfy `|K_{j+1} - K_j| ≤ 2`. -/
+/-- Jump bound (Eq. (27), `mm_stable_J0C_260626.tex:951`): when all jumps of `f` have size at
+most `1`, consecutive integer levels satisfy `|K_{j+1} - K_j| ≤ 2`. -/
 private lemma abs_valK_succ_sub_le_two {f : ℝ → ℝ}
     (hf : IsCadlag (fun t : ℝ≥0 ↦ f (t : ℝ)))
     (hjump : ∀ t : ℝ, |pathJump f t| ≤ 1) (T_hor : ℝ) (j : ℕ) :
@@ -271,7 +271,8 @@ private lemma abs_valK_succ_sub_le_two {f : ℝ → ℝ}
     linarith
   exact abs_int_le_two_of_le_five_halves h52
 
-/-- Discretized grid instant `τ̃_j = ⌊τ_j / ε^β⌋₊ * ε^β` from `\eqref{chaintau}`. -/
+/-- Discretized grid instant `τ̃_j = ⌊τ_j / ε^β⌋₊ * ε^β` from Eq. (26)
+(`mm_stable_J0C_260626.tex:939`). -/
 private noncomputable def floorGrid (step x : ℝ) : ℝ :=
   (⌊x / step⌋₊ : ℝ) * step
 
@@ -285,7 +286,8 @@ private lemma lt_floorGrid_add {step x : ℝ} (hstep : 0 < step) :
   dsimp only [floorGrid]
   linarith
 
-/-- Chain of inequalities `\eqref{chaintau}` when `t₂ - t₁ > 2 * step`. -/
+/-- Chain of inequalities from Eq. (26) (`mm_stable_J0C_260626.tex:939`) when
+`t₂ - t₁ > 2 * step`. -/
 private lemma floorGrid_chain_of_gap {step t₁ t₂ : ℝ} (hstep : 0 < step)
     (ht₁ : 0 ≤ t₁) (hgap : 2 * step < t₂ - t₁) :
     floorGrid step t₁ ≤ t₁ ∧
@@ -435,8 +437,9 @@ private lemma codeGridTime_strictMono {ε β : ℝ} (hε : 0 < ε) {M G : ℕ}
     dsimp only [codeGridTime] at h1 ⊢
     nlinarith
 
-/-- Oscillation bound `\eqref{Y_tilde_oscillation}`: on any interval of length `2 * ε ^ β`,
-a well-separated `codedStepPath` jumps at most once, so its oscillation is at most `2`. -/
+/-- Oscillation bound (Eq. (30), `mm_stable_J0C_260626.tex:1017`): on any interval of length
+`2 * ε ^ β`, a well-separated `codedStepPath` jumps at most once, so its oscillation is at
+most `2`. -/
 private lemma codedStepPath_oscillation_le {ε β : ℝ} (hε : 0 < ε) {M G : ℕ}
     {code : StepCode M G} (hcode : code ∈ validCodes M G)
     {u v : ℝ} (huv : |u - v| ≤ 2 * ε ^ β) :
@@ -522,8 +525,9 @@ private lemma oscillation_rescaleStepD01_le {ε α β B : ℝ} (hε : 0 < ε) (h
   rw [abs_of_pos hε, mul_comm ε 2] at h1
   linarith
 
-/-- Telescope identity `\eqref{Y_tilde_approx}`: on `E₁ ∩ E₂`, a code in `validCodes M G`
-produces `codedStepPath` within uniform distance `3` of `f` on `[0, ε ^ (-α)]`. -/
+/-- Telescope identity (Eq. (29), `mm_stable_J0C_260626.tex:1006`): on `E₁ ∩ E₂`, a code in
+`validCodes M G` produces `codedStepPath` within uniform distance `3` of `f` on
+`[0, ε ^ (-α)]`. -/
 private lemma codedStepPath_approx_of_events {f : ℝ → ℝ}
     (hf : IsCadlag (fun t : ℝ≥0 ↦ f (t : ℝ))) (hf0 : f 0 = 0)
     (hjump : ∀ t : ℝ, |pathJump f t| ≤ 1)

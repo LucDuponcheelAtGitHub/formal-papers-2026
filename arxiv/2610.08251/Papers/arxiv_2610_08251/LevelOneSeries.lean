@@ -52,23 +52,23 @@ character formulas:
 ## Source correspondence
 
 - `Character_recurrences_and_level_one_formulas_for_B2.tex`
-  (`arXiv:2610.08251v1`, Section 5 `\label{S:level-one}`):
+  (`arXiv:2610.08251v1`, Section 5):
   - Definition of $F(\mathbf{z}, q)$ and $f_{n_1,n_2,n_3}$: `seriesFQExp`, `seriesFCoeff`,
     `seriesFCoeffInt`, `seriesF`.
   - Candidate level-one series: `levelOneShift101`,
     `levelOneShift212`, `levelOneCand100`, `levelOneCand010`, `levelOneCand001`.
-  - `\label{E:f-ratio}`: `seriesFCoeff_sub_ratio`, `seriesFCoeffInt_sub_ratio`.
-  - `\label{E:level-one-chi-sum}`: `seriesFLevelOneSum`, `levelOneCand001_eq_sum`.
-  - `\label{E:lvl1 r1}`: `levelOneCand100_sub_010`.
-  - `\label{E:lvl1 r2}`: `levelOneCand001_sub_010`.
-  - `\label{E:lvl1 r3}`: `levelOneCand010_rel`.
+  - Equation (5.5): `seriesFCoeff_sub_ratio`, `seriesFCoeffInt_sub_ratio`.
+  - Equation (5.6): `seriesFLevelOneSum`, `levelOneCand001_eq_sum`.
+  - Equation (5.1): `levelOneCand100_sub_010`.
+  - Equation (5.2): `levelOneCand001_sub_010`.
+  - Equation (5.3): `levelOneCand010_rel`.
 
 ## Formalization Notes
 
 None.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2610_08251
 
@@ -76,7 +76,7 @@ namespace Papers.arxiv_2610_08251
 
 /-- The leading $q$-exponent $n_1^2 + n_3^2 + \binom{n_2 + 1}{2} + n_1 n_2 + n_2 n_3$ of the
 $z_1^{n_1} z_2^{n_2} z_3^{n_3}$-coefficient in $F(\mathbf{z}, q)$. -/
-def seriesFQExp (n₁ n₂ n₃ : ℕ) : ℕ :=
+@[expose] def seriesFQExp (n₁ n₂ n₃ : ℕ) : ℕ :=
   n₁ ^ 2 + n₃ ^ 2 + (n₂ + 1).choose 2 + n₁ * n₂ + n₂ * n₃
 
 /-- Definitional unfolding of `seriesFQExp`. -/
@@ -108,7 +108,7 @@ lemma add_le_seriesFQExp (n₁ n₂ n₃ : ℕ) :
 
 /-- The univariate $q$-series coefficient $f_{n_1, n_2, n_3} \in \mathbb{Z}[[q]]$ of
 $z_1^{n_1} z_2^{n_2} z_3^{n_3}$ in $F(\mathbf{z}, q)$ for $n_1, n_2, n_3 \in \mathbb{N}$. -/
-noncomputable def seriesFCoeff (n₁ n₂ n₃ : ℕ) : PowerSeries ℤ :=
+@[expose] noncomputable def seriesFCoeff (n₁ n₂ n₃ : ℕ) : PowerSeries ℤ :=
   PowerSeries.X ^ seriesFQExp n₁ n₂ n₃ * qPochhammerXInv n₂ * qPochhammerXInv (n₁ + n₃) *
     q2Binom (n₁ + n₃ : ℕ) (n₁ : ℕ)
 
@@ -139,7 +139,7 @@ lemma coeff_seriesFCoeff_eq_zero_of_add_lt {n₁ n₂ n₃ d : ℕ} (hd : d < n�
 
 /-- Integer-indexed extension of `seriesFCoeff`, equal to `0` whenever any coordinate is
 negative. -/
-noncomputable def seriesFCoeffInt (n₁ n₂ n₃ : ℤ) : PowerSeries ℤ :=
+@[expose] noncomputable def seriesFCoeffInt (n₁ n₂ n₃ : ℤ) : PowerSeries ℤ :=
   if 0 ≤ n₁ ∧ 0 ≤ n₂ ∧ 0 ≤ n₃ then seriesFCoeff n₁.toNat n₂.toNat n₃.toNat else 0
 
 /-- Definitional unfolding of `seriesFCoeffInt`. -/
@@ -178,7 +178,7 @@ lemma seriesFCoeffInt_of_nonneg {n₁ n₂ n₃ : ℤ} (h₁ : 0 ≤ n₁) (h₂
 
 /-- The explicit generating series $F(\mathbf{z}, q) \in \mathbb{Z}[z_1, z_2, z_3][[q]]$ defined
 coefficientwise in $q$-degree $d$ by summing over $0 \le n_1, n_2, n_3 \le d$. -/
-noncomputable def seriesF : PowerSeries (MvPolynomial (Fin 3) ℤ) :=
+@[expose] noncomputable def seriesF : PowerSeries (MvPolynomial (Fin 3) ℤ) :=
   PowerSeries.mk fun d ↦
     ∑ n₁ ∈ Finset.range (d + 1), ∑ n₂ ∈ Finset.range (d + 1), ∑ n₃ ∈ Finset.range (d + 1),
       (PowerSeries.coeff d (seriesFCoeff n₁ n₂ n₃)) •
@@ -347,7 +347,7 @@ private lemma constantCoeff_shiftZ_of_eq_one {m : Fin 3 → ℕ}
 /-! ### The three level-one candidate series -/
 
 /-- The shift vector `(1, 0, 1)` corresponding to $(z_1 q, z_2, z_3 q)$. -/
-def levelOneShift101 : Fin 3 → ℕ := fun i ↦ match i with | 0 => 1 | 1 => 0 | 2 => 1
+@[expose] def levelOneShift101 : Fin 3 → ℕ := fun i ↦ match i with | 0 => 1 | 1 => 0 | 2 => 1
 
 /-- Definitional unfolding of `levelOneShift101`. -/
 lemma levelOneShift101_def :
@@ -359,7 +359,7 @@ lemma levelOneShift101_def :
 @[simp, grind =] lemma levelOneShift101_two : levelOneShift101 2 = 1 := rfl
 
 /-- The shift vector `(2, 1, 2)` corresponding to $(z_1 q^2, z_2 q, z_3 q^2)$. -/
-def levelOneShift212 : Fin 3 → ℕ := fun i ↦ match i with | 0 => 2 | 1 => 1 | 2 => 2
+@[expose] def levelOneShift212 : Fin 3 → ℕ := fun i ↦ match i with | 0 => 2 | 1 => 1 | 2 => 2
 
 /-- Definitional unfolding of `levelOneShift212`. -/
 lemma levelOneShift212_def :
@@ -371,14 +371,14 @@ lemma levelOneShift212_def :
 @[simp, grind =] lemma levelOneShift212_two : levelOneShift212 2 = 2 := rfl
 
 /-- The candidate series for $\chi_{1, 0, 0}(\mathbf{z}, q)$, given by $F(\mathbf{z}, q)$. -/
-noncomputable def levelOneCand100 : PowerSeries (MvPolynomial (Fin 3) ℤ) :=
+@[expose] noncomputable def levelOneCand100 : PowerSeries (MvPolynomial (Fin 3) ℤ) :=
   seriesF
 
 /-- Definitional unfolding of `levelOneCand100`. -/
 lemma levelOneCand100_def : levelOneCand100 = seriesF := rfl
 
 /-- The candidate series for $\chi_{0, 1, 0}(\mathbf{z}, q)$, given by $F(\mathbf{z} q, q)$. -/
-noncomputable def levelOneCand010 : PowerSeries (MvPolynomial (Fin 3) ℤ) :=
+@[expose] noncomputable def levelOneCand010 : PowerSeries (MvPolynomial (Fin 3) ℤ) :=
   shiftQ seriesF
 
 /-- Definitional unfolding of `levelOneCand010`. -/
@@ -386,7 +386,7 @@ lemma levelOneCand010_def : levelOneCand010 = shiftQ seriesF := rfl
 
 /-- The candidate series for $\chi_{0, 0, 1}(\mathbf{z}, q)$, given by
 $F((z_1 q, z_2, z_3 q), q) + q z_3 F((z_1 q^2, z_2 q, z_3 q^2), q)$. -/
-noncomputable def levelOneCand001 : PowerSeries (MvPolynomial (Fin 3) ℤ) :=
+@[expose] noncomputable def levelOneCand001 : PowerSeries (MvPolynomial (Fin 3) ℤ) :=
   shiftZ levelOneShift101 seriesF +
     PowerSeries.C (zVar 2) * PowerSeries.X * shiftZ levelOneShift212 seriesF
 
@@ -521,7 +521,7 @@ lemma seriesFCoeffInt_sub_one_ratio (n₁ n₂ n₃ : ℕ) :
 /-- The $m$-th summand
 $q^{\binom{m + 1}{2}} z_2^m (F(\mathbf{z} q^{m + 1}, q) + q^{m + 1} z_3 F(\mathbf{z} q^{m + 2}, q))$
 in the Euler-sum expansion of `levelOneCand001`. -/
-noncomputable def seriesFLevelOneTerm (m : ℕ) : PowerSeries (MvPolynomial (Fin 3) ℤ) :=
+@[expose] noncomputable def seriesFLevelOneTerm (m : ℕ) : PowerSeries (MvPolynomial (Fin 3) ℤ) :=
   PowerSeries.X ^ (m + 1).choose 2 * PowerSeries.C (zVar 1 ^ m) *
     (shiftZ (fun _ ↦ m + 1) seriesF +
       PowerSeries.X ^ (m + 1) * PowerSeries.C (zVar 2) * shiftZ (fun _ ↦ m + 2) seriesF)
@@ -537,7 +537,7 @@ lemma seriesFLevelOneTerm_def (m : ℕ) :
 /-- The formal sum $\sum_{m \ge 0} q^{\binom{m + 1}{2}} z_2^m
 (F(\mathbf{z} q^{m + 1}, q) + q^{m + 1} z_3 F(\mathbf{z} q^{m + 2}, q))$
 in `PowerSeries (MvPolynomial (Fin 3) ℤ)`. -/
-noncomputable def seriesFLevelOneSum : PowerSeries (MvPolynomial (Fin 3) ℤ) :=
+@[expose] noncomputable def seriesFLevelOneSum : PowerSeries (MvPolynomial (Fin 3) ℤ) :=
   PowerSeries.mk fun d ↦
     ∑ m ∈ Finset.range (d + 2), PowerSeries.coeff d (seriesFLevelOneTerm m)
 
@@ -850,7 +850,7 @@ theorem levelOneCand001_eq_sum : levelOneCand001 = seriesFLevelOneSum := by
       · simp
     rw [hR1, hR2, add_zero]
 
-/-! ### Level-one recurrences (`\label{E:lvl1 r1}`--`\label{E:lvl1 r3}`) -/
+/-! ### Level-one recurrences (Equations (5.1)–(5.3)) -/
 
 /-- Third level-one recurrence: $\chi_{0,1,0} = \chi^+_{1,0,0}$. -/
 theorem levelOneCand010_rel : levelOneCand010 = shiftQ levelOneCand100 := rfl

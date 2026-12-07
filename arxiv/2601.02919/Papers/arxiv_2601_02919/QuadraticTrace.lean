@@ -32,7 +32,7 @@ import TauCeti.FieldTheory.Finite.FrobeniusFixed
 # Characteristic-Two Quadratic Extension and Subfield API for `arxiv-2601.02919`
 
 This module develops the characteristic-two quadratic finite-field identities, relative trace
-bridges, and $\mathbb{F}_{2^2}$ subfield characterizations used across `arXiv:2601.02919v1` under
+bridges, and $\mathbb{F}_{2^2}$ subfield characterizations used across `arXiv:2601.02919v2` under
 standard Lean axioms:
 
 1. **Characteristic-two quadratic extension API**: consequences of `Nat.card K = 2 ^ m` and
@@ -61,7 +61,7 @@ standard Lean axioms:
 
 ## Source correspondence
 
-* `inverse.tex` (`arXiv:2601.02919v1`):
+* `inverse.tex` (`arXiv:2601.02919v2`):
   * Section 2 (`inverse.tex:133`, `inverse.tex:159-167`): linearized relative trace properties and
     $\{1, \alpha\}$ basis coordinates.
   * Section 3 (`inverse.tex:434`, `inverse.tex:770`): $\mathrm{Tr}(\gamma + \gamma^2) = 0$ and

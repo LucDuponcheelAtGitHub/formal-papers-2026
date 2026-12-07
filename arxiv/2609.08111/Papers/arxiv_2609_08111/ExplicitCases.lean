@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: I. Prasetyo, U. Ubaydillah, H. S. Ramadhan,
-   "Bogomol'nyi equations for Kruglov strings", arXiv:2609.08111 (v1),
+   "Bogomol'nyi equations for Kruglov strings", arXiv:2609.08111 (v5),
    https://arxiv.org/abs/2609.08111. Original paper copyright (c) 2026 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -27,7 +27,7 @@ import Mathlib.Basic.Real.Basic
 # Explicit Bogomol'nyi Branches (`σ = 1, 1/2`) and Kruglov Limits
 
 This module formalizes Section 5.1 and Sections 2 / 6 of Prasetyo--Ubaydillah--Ramadhan
-(`arXiv:2609.08111v1`) on the closed-form Bogomol'nyi auxiliary variable `Y(f)`, gauge-field
+(`arXiv:2609.08111v5`) on the closed-form Bogomol'nyi auxiliary variable `Y(f)`, gauge-field
 ratio `a'/r`, and Higgs potential `V(f)` for the Maxwell (`σ = 1`) and Born--Infeld (`σ = 1/2`)
 limits, together with smoothness, derivative consistency `V'(f) = 2 f (a'/r)`, Fig. 1 potential
 shape and `β`-monotonicity, critical cusp and domain termination at `β = 1 / e^2`, `β → 0⁺`
@@ -62,7 +62,7 @@ electrodynamics).
 
 ## Source correspondence
 
-* `main.tex` (`arXiv:2609.08111v1`):
+* `main.tex` (`arXiv:2609.08111v5`):
   - Section 2 / Section 6 (`\label{sec2}`, `\label{sec6}`): Kruglov limits and purely electric
     bound (`main.tex:149`).
   - Section 5.1 (`\label{sec5:maxwellBI}`, Fig. 1 `\label{fig:Vsigma1p2}`).

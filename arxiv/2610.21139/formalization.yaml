@@ -3,7 +3,7 @@ version: "v0.4"
 
 project:
   name: "arxiv-2610.21139"
-  description: "Lean 4 formalization of \"When is a better LLM worth paying for? Stochastic Optimization with Switching Mixed-Fidelity Oracles\" (arXiv:2610.21139)."
+  description: "Lean 4 formalization of \"When is a better LLM worth paying for? Stochastic Optimization with Switching Mixed-Fidelity Oracles\" (arXiv:2610.21139v1)."
   authors:
     - "Google DeepMind"
   license: "Apache-2.0"
@@ -49,14 +49,14 @@ automation:
 
 status:
   axioms:
-    - "propext"
-    - "Classical.choice"
-    - "Quot.sound"
+    - propext
+    - Classical.choice
+    - Quot.sound
   sorry_count: 0
   sorry_in_definitions: 0
 
 fidelity:
-  divergences: "See README.md#formalization-notes"
+  divergences: "See README.md#refuted-key-results and README.md#formalization-notes"
 
 review:
   status: "agent-reviewed"

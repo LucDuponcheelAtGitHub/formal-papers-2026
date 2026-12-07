@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: SeungJu Lee, "The Hardy-Littlewood
    asymptotic for prime pairs of fixed even difference from a uniform zeta-ratios conjecture",
-   arXiv:2610.32672, https://arxiv.org/abs/2610.32672. Original paper copyright (c) 2026 the
+   arXiv:2610.32672v2, https://arxiv.org/abs/2610.32672v2. Original paper copyright (c) 2026 the
    author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided
    without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
    Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
@@ -22,9 +22,9 @@ import Mathlib.MeasureTheory.Integral.IntegralEqImproper
 /-!
 # Mellin Transform of the Nyman--Beurling Residual (`(8.3)`)
 
-This module formalizes equation `(8.3)` (`\eqref{eq:residual-mellin}`) in Section 8
-(`\label{sec:NB}`) of SeungJu Lee, *The Hardy--Littlewood asymptotic for prime pairs of fixed even
-difference from a uniform zeta-ratios conjecture* (`arXiv:2610.32672`):
+This module formalizes equation `(8.3)` in Section 8
+of SeungJu Lee, *The Hardy--Littlewood asymptotic for prime pairs of fixed even
+difference from a uniform zeta-ratios conjecture* (`arXiv:2610.32672v2`):
 
 For every integer `N ≥ 2` and every `s ∈ ℂ` in the critical strip `0 < Re s < 1`, the Mellin
 transform of the Bettin--Conrey--Farmer Nyman--Beurling residual `r_N(t)` converges absolutely on
@@ -33,22 +33,22 @@ transform of the Bettin--Conrey--Farmer Nyman--Beurling residual `r_N(t)` conver
 
 ## Main declarations
 
-- `Papers.«arxiv-2610.32672».integral_Ioi_fract_mul_cpow`: evaluation
+- `Papers.arxiv_2610_32672.integral_Ioi_fract_mul_cpow`: evaluation
   `∫_0^∞ {v} v^{-s - 1} dv = -ζ(s) / s` for `0 < Re s < 1`.
-- `Papers.«arxiv-2610.32672».nymanBeurlingResidual_mellin`: Mellin transform identity `(8.3)` for
+- `Papers.arxiv_2610_32672.nymanBeurlingResidual_mellin`: Mellin transform identity `(8.3)` for
   `nymanBeurlingResidual N`.
 
 ## Source correspondence
 
 - `prime_pairs_fixed_even_difference.tex`, Section 8
-  (`\label{sec:NB}`, `\eqref{eq:residual-def}`, `\eqref{eq:residual-mellin}`).
+  (`(8.2)`--`(8.3)`).
 
 ## Formalization notes
 
 None.
 -/
 
-@[expose] public section
+public section
 
 open Complex Real Filter Set MeasureTheory Topology
 open scoped BigOperators Interval

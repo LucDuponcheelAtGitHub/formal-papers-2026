@@ -50,9 +50,9 @@ claims in the source paper:
 
 ## Source correspondence
 
-Formalizes the correctness analysis, logarithmic communication bound, and depth-claim errata for
-`main/extended_formulations_small_rhs.tex` (`arXiv:2607.09222v1`,
-`\label{lem:small-rhs}`, lines 12–63).
+Formalizes the correctness analysis, logarithmic communication bound, and depth-claim
+discrepancies for `main/extended_formulations_small_rhs.tex` (`arXiv:2607.09222v1`,
+Lemma 11, lines 12–63).
 -/
 
 public section

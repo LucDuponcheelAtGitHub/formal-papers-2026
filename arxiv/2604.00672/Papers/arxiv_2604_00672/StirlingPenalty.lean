@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Zeyad Ahmed, Paul Sheridan, Michael
    McIsaac, Aitazaz A. Farooque, "Common TF-IDF variants arise as key components in the test
-   statistic of a penalized likelihood-ratio test for word burstiness", arXiv:2604.00672 (v1),
+   statistic of a penalized likelihood-ratio test for word burstiness", arXiv:2604.00672 (v2),
    https://arxiv.org/abs/2604.00672. Original paper copyright (c) 2026 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -28,7 +28,7 @@ penalty $\log f(\hat{\alpha}_{0i}; \mu, \sigma^2)$ evaluated at $\hat{\alpha}_{0
 the asymptotic growth $\log((k - 1)!) = k \log k - k + O(\log k)$ noted in Section 5.2, and the
 binomial null hypothesis log-likelihood $\ell_0(\theta)$ and global optimality of its maximum
 likelihood estimator $\hat{\theta}_i = n_i / n$ (Section 5.1) of Ahmed, Sheridan, McIsaac, and
-Farooque (`arXiv:2604.00672v1`).
+Farooque (`arXiv:2604.00672v2`).
 
 ## Main declarations
 

@@ -1,5 +1,7 @@
 # Formalization of `arXiv:2603.26460`
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization (under standard Lean axioms `propext`, `Classical.choice`, `Quot.sound`, with
 zero `sorry`s and zero extra axioms) of Valentinian Lungu, Anish Dhir, Mark van der Wilk, and
 Ioannis Kontoyiannis, *The relative value of interventional and observational samples in Bayesian
@@ -89,26 +91,40 @@ statement in `Papers/arxiv_2603_26460/`.
   negated literal multiplicative formula evaluates to
   $-\frac{1}{2}\log(3/4)\cdot 2^{1/4} > 0$ (strictly positive, hence $\neq -D_{21}(1/2) < 0$):
   - [`not_ae_tendsto_log_odds_mixPosterior_S2_multiplicative`](Papers/arxiv_2603_26460/ConnectedConcentration.lean)
-- **Amended theorems**: `D21_def` and `strictConcaveOn_D21` in
+- **Formalization**: `D21_def` and `strictConcaveOn_D21` in
   [`InterventionalRates.lean`](Papers/arxiv_2603_26460/InterventionalRates.lean), and
   [`ae_tendsto_log_odds_mixPosterior_S2`](Papers/arxiv_2603_26460/ConnectedConcentration.lean).
+  The standing non-degeneracy hypothesis $w \neq 0$ (`uai2026-template.tex:275, 604`) is stated
+  explicitly in Theorem 4.1 (`ae_tendsto_log_odds_mixPosterior_S1`,
+  `ae_tendsto_log_odds_mixPosterior_S2`) and Lemmas 4.1–4.2 (`D12_pos`, `D21_pos`, etc., with the
+  $D_{12}$ rate results proved for all $y \in \mathbb{R}$, slightly generalizing Lemma 4.1's
+  $y^2 > 0$). Prior regularity in Theorems 3.1, 3.2, 4.1, and 4.2 is stated via standard
+  Kass–Tierney–Kadane conditions ($C^4$, integrable, and strictly positive on the parameter domain;
+  unconditionally discharged for all BGe priors).
 
 #### 5. Section 5.2.1 Score-Equivalence Condition (Remark 7) and Theorems G.1 and G.2
 
 - **Source text (`arXiv:2603.26460`, Section 5.2.1 Remark 7 & Appendix G)**:
-  1. Remark 7 states the score-equivalence condition as $2\beta = \lambda$ rather than
-     $2\beta\lambda = 1$ (needed for $S_i^{X\lambda} = S_i^X + 1/\lambda = S_i^X + 2\beta =
-     S_i^{X\beta}$), and Eq. (12) omits a factor of $\sqrt{\lambda}$ on the third component
-     (which equals $1$ when $\lambda = 1, \beta = 1/2$).
-  2. Theorem G.1 (Appendix G) omits the normalizing constant $1/c$ from the
-     posterior vector and prints $\sqrt{\eta}$ in place of $\sqrt{\lambda}$ in the denominators of
-     the first two components (whereas the proof in Appendix G uses $\sqrt{\lambda}$).
-  3. Theorem G.2 (Appendix G) prints $\sqrt{\eta}$ in place of $\sqrt{\lambda}$
-     and $\pi^{n + (m+1)/2}$ in place of $\pi^{n + m/2}$ in all three denominators.
+  1. Remark 7 (`uai2026-template.tex:375–382`) states the score-equivalence condition as
+     $2\beta = \lambda$ rather than $2\beta\lambda = 1$ (needed for $S_i^{X\lambda} =
+     S_i^X + 1/\lambda = S_i^X + 2\beta = S_i^{X\beta}$), implicitly requires $\alpha > 1/2$,
+     $\alpha_5 = \alpha - 1/2$, $\alpha_6 = \alpha$ for positivity of the Gamma/Inverse-Gamma
+     hyperparameters and matching of the $S^3$ marginal factors, and omits a factor of
+     $\sqrt{\lambda}$ on the third component of Eq. (12) (which equals $1$ when
+     $\lambda = 1, \beta = 1/2$).
+  2. Theorem G.1 (Appendix G, `uai2026-template.tex:1119–1135`) omits the normalizing constant
+     $1/c$ from the posterior vector and prints $\sqrt{\eta}$ in place of $\sqrt{\lambda}$ in the
+     denominators of the first two components (whereas the proof in Appendix G uses
+     $\sqrt{\lambda}$).
+  3. Theorem G.2 (Appendix G, `uai2026-template.tex:1162–1173`) prints $\sqrt{\eta}$ in place of
+     $\sqrt{\lambda}$ and $\pi^{n + (m+1)/2}$ in place of $\pi^{n + m/2}$ in all three denominators.
 - **Counterexamples**:
   - [`bge_scoreEquiv_ne_two_beta_eq_lam`](Papers/arxiv_2603_26460/MixedIndependenceConcentration.lean)
     (at $\alpha = 1, \beta = 1, \lambda = 2$, where $2\beta = \lambda$, $\pi(S^1 \mid x) \neq
     \pi(S^2 \mid x)$)
+  - [`bge_obsPosterior_scoreEquiv_ne_missing_sqrt_lam`](Papers/arxiv_2603_26460/MixedIndependenceConcentration.lean)
+    (at $\alpha = 1, \beta = 1/8, \lambda = 4$, where $2\beta\lambda = 1$, omitting $\sqrt{\lambda}$
+    from Eq. (12) gives $1/5 \neq 1/3$)
   - [`bge_obsMarginalLik_S1_ne_sqrt_eta_formula`](Papers/arxiv_2603_26460/MixedIndependenceConcentration.lean)
   - [`bge_mixMarginalLik_S1_ne_appendix_formula`](Papers/arxiv_2603_26460/MixedIndependenceConcentration.lean)
 - **Amended theorems**: [`suffS1Xlam_eq_suffS1Xbeta`](Papers/arxiv_2603_26460/BGePosteriors.lean),
@@ -190,7 +206,6 @@ paper-independent, it is placed in the reusable leaf module
 
 | Module | Contents |
 |:--- |:--- |
-| [`Papers.arxiv_2603_26460`](Papers/arxiv_2603_26460/) | Root export importing all eleven paper modules. |
 | [`Model`](Papers/arxiv_2603_26460/Model.lean) | 2-node SEM (`CausalStructure`), Gaussian laws/densities (`obsLaw`, `intervLaw`), diffeomorphism `gamma` & Jacobian `gammaJacDet`, sufficient statistics, log-likelihoods, marginal likelihoods, and posteriors. |
 | [`InterventionalRates`](Papers/arxiv_2603_26460/InterventionalRates.lean) | Rate functions `D12`, `D13`, `D21`, `D23`, Gaussian KL formulas, strict concavity, interior maximizers, decreasing regimes, and parameter-regime witnesses. |
 | [`BGePosteriors`](Papers/arxiv_2603_26460/BGePosteriors.lean) | Hierarchical conjugate BGe-type priors (`bgePrior12`, `bgePrior3`), exact closed-form observational & mixed marginal likelihoods/posteriors, and Markov score equivalence (`2βλ = 1`). |

@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Yuval Domb,
-   "Why Self-Supervised Encoders Want to Be Normal", arXiv:2604.27743 (v1),
+   "Why Self-Supervised Encoders Want to Be Normal", arXiv:2604.27743 (v2),
    https://arxiv.org/abs/2604.27743. Original paper copyright (c) 2026 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -39,7 +39,7 @@ import TauCeti.Probability.Distributions.Gaussian.Pi
 # Dirichlet-to-Gaussian Chain, Differential Entropies, and SIGReg (`arXiv:2604.27743`)
 
 Formalization of Section 5 (Sections 5.3–5.4 and Table 1) of Yuval Domb,
-*Why Self-Supervised Encoders Want to Be Normal* (`arXiv:2604.27743v1`), verified under standard
+*Why Self-Supervised Encoders Want to Be Normal* (`arXiv:2604.27743v2`), verified under standard
 Lean axioms on canonical `Mathlib`, `TauCeti`, and `PaperLib` carriers. Appendix A (covering
 numbers, effective dimension, and the scalar Gaussian Hellinger bound) lives in the companion leaf
 `Papers.arxiv_2604_27743.MetricCovering`.

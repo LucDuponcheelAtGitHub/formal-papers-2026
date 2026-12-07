@@ -1,5 +1,7 @@
 # Stacked Intelligent Metasurface-Assisted Fluid Antenna Systems: Outage Probability
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of the mathematical system model, block-diagonal matrix approximation (BDMA)
 channel statistics, closed-form outage probability, and wave-domain phase-shift gradient analysis
 from `arXiv:2605.22053v1`.

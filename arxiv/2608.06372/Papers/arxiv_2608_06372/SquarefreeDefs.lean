@@ -64,16 +64,16 @@ filtering and extraction, and vertex-relabelling invariance under standard Lean 
 ## Source correspondence
 
 Corresponds to `p19_grmat_17d.tex` (`arXiv:2608.06372`):
-* Weighted adjacency matrix definition (`p19_grmat_17d.tex:633-656`) and cycle-weight notation
-  (`p19_grmat_17d.tex:720-730`): `weightedAdjMatrix`, `cycleWeight`, `cycleWeightSum`,
+* Definition 2.8 (weighted adjacency matrix, lines 633–656) and cycle-weight notation
+  (lines 720–730): `weightedAdjMatrix`, `cycleWeight`, `cycleWeightSum`,
   `map_ne_zero_weightedAdjMatrix_eq_adjMatrix`, `blackWeightedAdjMatrix_eq_weightedAdjMatrix`,
   `whiteWeightedAdjMatrix_eq_weightedAdjMatrix`, `cbPoly_eq_cycleWeightSum_of_two_lt`,
   `cwPoly_eq_cycleWeightSum_of_two_lt`.
-* Remark `\label{rem:vertex-order}` (`p19_grmat_17d.tex:658-674`):
+* Remark 2.9 (lines 658–674):
   `vertexVarMatrix_mul_submatrix_pow`, `trace_vertexVarMatrix_mul_submatrix_pow`,
   `squarefreeExtract_trace_vertexVarMatrix_mul_submatrix_pow`,
   `charpolyRev_vertexVarMatrix_mul_submatrix`.
-* Definition `\label{def:sq}` (`p19_grmat_17d.tex:731-776`): `IsSquarefreeMonomial`,
+* Definition 3.1 (lines 731–776): `IsSquarefreeMonomial`,
   `squarefreePart`, `squarefreeExtract`, `squarefreeExtract_eq_sum_powerset`,
   `vertexVarMatrix`.
 
@@ -316,7 +316,7 @@ theorem whiteWeightedAdjMatrix_eq_weightedAdjMatrix {n : ℕ} (D : OrientedPDCod
   rw [D.whiteWeightedAdjMatrix_def, weightedAdjMatrix_def]
 
 /-- Every edge of the consolidated black Tait graph has nonzero weight `D.blackEdgeWeight hAlt`. -/
-theorem blackEdgeWeight_ne_zero_of_mem_edgeSet {n : ℕ} (D : OrientedPDCode n)
+private theorem blackEdgeWeight_ne_zero_of_mem_edgeSet {n : ℕ} (D : OrientedPDCode n)
     (hAlt : D.toPDCode.IsAlternating) {e : Sym2 (D.toPDCode.BlackFace hAlt)}
     (he : e ∈ (D.toPDCode.blackTaitGraph hAlt).edgeSet) :
     D.blackEdgeWeight hAlt e ≠ 0 :=
@@ -324,7 +324,7 @@ theorem blackEdgeWeight_ne_zero_of_mem_edgeSet {n : ℕ} (D : OrientedPDCode n)
     ((D.toPDCode.blackTaitGraph hAlt).not_isDiag_of_mem_edgeSet he)
 
 /-- Every edge of the consolidated white Tait graph has nonzero weight `D.whiteEdgeWeight hAlt`. -/
-theorem whiteEdgeWeight_ne_zero_of_mem_edgeSet {n : ℕ} (D : OrientedPDCode n)
+private theorem whiteEdgeWeight_ne_zero_of_mem_edgeSet {n : ℕ} (D : OrientedPDCode n)
     (hAlt : D.toPDCode.IsAlternating) {e : Sym2 (D.toPDCode.WhiteFace hAlt)}
     (he : e ∈ (D.toPDCode.whiteTaitGraph hAlt).edgeSet) :
     D.whiteEdgeWeight hAlt e ≠ 0 :=

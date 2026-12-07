@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Sherwin Kouchekian, Razvan Teodorescu, "The
    Lagrangian and symplectic structures of the Kuramoto oscillator model", arXiv:2601.00113
-   (v1), https://arxiv.org/abs/2601.00113. Original paper copyright (c) 2026 the author(s),
+   (v2), https://arxiv.org/abs/2601.00113. Original paper copyright (c) 2026 the author(s),
    licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without
    warranties (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications:
    mathematical statements and proofs translated and formalized in Lean 4; no endorsement by the
@@ -25,7 +25,7 @@ import Mathlib.Analysis.SpecialFunctions.Trigonometric.Deriv
 # Angular Kuramoto Model: Phase-Locking Bounds and Second-Order Potential
 
 This module formalizes Sections 2.1 and 2.2.1 of Kouchekian and Teodorescu
-(`arXiv:2601.00113v1`), covering the angular Kuramoto equations (`eq_1`), phase-locking
+(`arXiv:2601.00113v2`), covering the angular Kuramoto equations (`eq_1`), phase-locking
 conditions (`eq_2`–`eq_4`), the critical and synchronization coupling thresholds (`lambdaC`,
 `lambdaS`), the $N = 2$ reduction, and the variational analysis of the second-order
 differentiated Kuramoto system (`eq_5`–`eq_8`).

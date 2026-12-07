@@ -13,8 +13,10 @@ module
 
 public import Papers.arxiv_2608_30933.Factorisation
 public import Papers.arxiv_2608_30933.Problem
+public import Mathlib.LinearAlgebra.Matrix.Rank
 
 import Mathlib.Algebra.Order.Star.Real
+import PaperLib.Optimization.NonlinearProgramming.DebreuQuadForm
 
 /-!
 # Primal–Dual Active-Set Guessing, P-Matrix Reduction, and KKT Certificates
@@ -65,7 +67,7 @@ Anchored to Section 7 (`sections/s8_pdas.tex`):
   `pdas_certificate_nonvacuity_witness`.
 -/
 
-@[expose] public section
+public section
 
 open Matrix
 open scoped BigOperators
@@ -109,26 +111,26 @@ variable {n m : ℕ}
 def workingCols (C : Matrix (Fin n) (Fin m) ℝ) (𝒜 : Finset (Fin m)) : Matrix (Fin n) ↥𝒜 ℝ :=
   C.submatrix id Subtype.val
 lemma workingCols_def (C : Matrix (Fin n) (Fin m) ℝ) (𝒜 : Finset (Fin m)) :
-    workingCols C 𝒜 = C.submatrix id Subtype.val := rfl
+    workingCols C 𝒜 = C.submatrix id Subtype.val := by rfl
 @[simp, grind =] lemma workingCols_apply (C : Matrix (Fin n) (Fin m) ℝ) (𝒜 : Finset (Fin m))
-    (r : Fin n) (j : ↥𝒜) : workingCols C 𝒜 r j = C r j.1 := rfl
+    (r : Fin n) (j : ↥𝒜) : workingCols C 𝒜 r j = C r j.1 := by rfl
 @[simp, grind =] theorem transpose_workingCols_mulVec_apply (C : Matrix (Fin n) (Fin m) ℝ)
     (𝒜 : Finset (Fin m)) (x : Fin n → ℝ) (i : ↥𝒜) :
-    ((workingCols C 𝒜)ᵀ *ᵥ x) i = (Cᵀ *ᵥ x) i.1 := rfl
+    ((workingCols C 𝒜)ᵀ *ᵥ x) i = (Cᵀ *ᵥ x) i.1 := by rfl
 
 /-- Right-hand side vector `b_𝒜` restricted to the candidate working set `𝒜 : Finset (Fin m)`. -/
 def workingRhs (b : Fin m → ℝ) (𝒜 : Finset (Fin m)) : ↥𝒜 → ℝ := fun i ↦ b i.1
 lemma workingRhs_def (b : Fin m → ℝ) (𝒜 : Finset (Fin m)) :
-    workingRhs b 𝒜 = fun i ↦ b i.1 := rfl
+    workingRhs b 𝒜 = fun i ↦ b i.1 := by rfl
 @[simp, grind =] lemma workingRhs_apply (b : Fin m → ℝ) (𝒜 : Finset (Fin m)) (i : ↥𝒜) :
-    workingRhs b 𝒜 i = b i.1 := rfl
+    workingRhs b 𝒜 i = b i.1 := by rfl
 
 /-- The dual Hessian `C_𝒜ᵀ G⁻¹ C_𝒜` on a candidate active set `𝒜 : Finset (Fin m)`. -/
 noncomputable def workingDualHessian (G : Matrix (Fin n) (Fin n) ℝ) (C : Matrix (Fin n) (Fin m) ℝ)
     (𝒜 : Finset (Fin m)) : Matrix ↥𝒜 ↥𝒜 ℝ := (workingCols C 𝒜)ᵀ * G⁻¹ * (workingCols C 𝒜)
 lemma workingDualHessian_def (G : Matrix (Fin n) (Fin n) ℝ) (C : Matrix (Fin n) (Fin m) ℝ)
     (𝒜 : Finset (Fin m)) :
-    workingDualHessian G C 𝒜 = (workingCols C 𝒜)ᵀ * G⁻¹ * (workingCols C 𝒜) := rfl
+    workingDualHessian G C 𝒜 = (workingCols C 𝒜)ᵀ * G⁻¹ * (workingCols C 𝒜) := by rfl
 
 /-- The working-set dual Hessian is symmetric whenever `G` is positive definite. -/
 theorem isSymm_workingDualHessian {G : Matrix (Fin n) (Fin n) ℝ} (hG : G.PosDef)
@@ -190,7 +192,7 @@ theorem rank_workingCols_eq_card_iff_injective (C : Matrix (Fin n) (Fin m) ℝ)
 def pdasExtend (𝒜 : Finset (Fin m)) (u : ↥𝒜 → ℝ) : Fin m → ℝ :=
   fun i ↦ if h : i ∈ 𝒜 then u ⟨i, h⟩ else 0
 lemma pdasExtend_def (𝒜 : Finset (Fin m)) (u : ↥𝒜 → ℝ) :
-    pdasExtend 𝒜 u = fun i ↦ if h : i ∈ 𝒜 then u ⟨i, h⟩ else 0 := rfl
+    pdasExtend 𝒜 u = fun i ↦ if h : i ∈ 𝒜 then u ⟨i, h⟩ else 0 := by rfl
 @[simp, grind =] lemma pdasExtend_apply_mem {𝒜 : Finset (Fin m)} (u : ↥𝒜 → ℝ) {i : Fin m}
     (hi : i ∈ 𝒜) : pdasExtend 𝒜 u i = u ⟨i, hi⟩ := by simp [pdasExtend_def, hi]
 @[simp, grind =] lemma pdasExtend_apply_notMem {𝒜 : Finset (Fin m)} (u : ↥𝒜 → ℝ) {i : Fin m}
@@ -217,7 +219,7 @@ noncomputable def pdasLambda (G : Matrix (Fin n) (Fin n) ℝ) (a : Fin n → ℝ
 lemma pdasLambda_def (G : Matrix (Fin n) (Fin n) ℝ) (a : Fin n → ℝ)
     (C : Matrix (Fin n) (Fin m) ℝ) (b : Fin m → ℝ) (𝒜 : Finset (Fin m)) :
     pdasLambda G a C b 𝒜 = pdasExtend 𝒜 ((workingDualHessian G C 𝒜)⁻¹ *ᵥ
-      (workingRhs b 𝒜 - (workingCols C 𝒜)ᵀ *ᵥ unconstrainedMinGI G a)) := rfl
+      (workingRhs b 𝒜 - (workingCols C 𝒜)ᵀ *ᵥ unconstrainedMinGI G a)) := by rfl
 lemma pdasLambda_apply_mem (G : Matrix (Fin n) (Fin n) ℝ) (a : Fin n → ℝ)
     (C : Matrix (Fin n) (Fin m) ℝ) (b : Fin m → ℝ) {𝒜 : Finset (Fin m)} {i : Fin m}
     (hi : i ∈ 𝒜) : pdasLambda G a C b 𝒜 i = ((workingDualHessian G C 𝒜)⁻¹ *ᵥ
@@ -237,7 +239,7 @@ noncomputable def pdasPrimal (G : Matrix (Fin n) (Fin n) ℝ) (a : Fin n → ℝ
   unconstrainedMinGI G a + G⁻¹ *ᵥ (C *ᵥ pdasLambda G a C b 𝒜)
 lemma pdasPrimal_def (G : Matrix (Fin n) (Fin n) ℝ) (a : Fin n → ℝ)
     (C : Matrix (Fin n) (Fin m) ℝ) (b : Fin m → ℝ) (𝒜 : Finset (Fin m)) :
-    pdasPrimal G a C b 𝒜 = unconstrainedMinGI G a + G⁻¹ *ᵥ (C *ᵥ pdasLambda G a C b 𝒜) := rfl
+    pdasPrimal G a C b 𝒜 = unconstrainedMinGI G a + G⁻¹ *ᵥ (C *ᵥ pdasLambda G a C b 𝒜) := by rfl
 theorem pdasPrimal_empty (G : Matrix (Fin n) (Fin n) ℝ) (a : Fin n → ℝ)
     (C : Matrix (Fin n) (Fin m) ℝ) (b : Fin m → ℝ) :
     pdasPrimal G a C b ∅ = unconstrainedMinGI G a := by
@@ -286,7 +288,7 @@ theorem isCompSlackGI_pdas {G : Matrix (Fin n) (Fin n) ℝ} (hG : G.PosDef) (a :
     (mEq : ℕ) {C : Matrix (Fin n) (Fin m) ℝ} (b : Fin m → ℝ) {𝒜 : Finset (Fin m)}
     (hA : Function.Injective (workingCols C 𝒜).mulVec) :
     IsCompSlackGI mEq C b (pdasPrimal G a C b 𝒜) (pdasLambda G a C b 𝒜) :=
-  fun i _ ↦ pdas_compSlack hG a b hA i
+  (isCompSlackGI_iff).mpr fun i _ ↦ pdas_compSlack hG a b hA i
 
 end WorkingSetPDAS
 
@@ -301,9 +303,9 @@ noncomputable def pdasInitSet (mEq : ℕ) (G : Matrix (Fin n) (Fin n) ℝ) (a : 
     (C : Matrix (Fin n) (Fin m) ℝ) (b : Fin m → ℝ) : Finset (Fin m) :=
   Finset.univ.filter fun i : Fin m ↦ (i : ℕ) < mEq ∨ (Cᵀ *ᵥ unconstrainedMinGI G a) i < b i
 lemma pdasInitSet_def (mEq : ℕ) (G : Matrix (Fin n) (Fin n) ℝ) (a : Fin n → ℝ)
-    (C : Matrix (Fin n) (Fin m) ℝ) (b : Fin m → ℝ) : pdasInitSet mEq G a C b =
-      Finset.univ.filter fun i : Fin m ↦ (i : ℕ) < mEq ∨ (Cᵀ *ᵥ unconstrainedMinGI G a) i < b i :=
-  rfl
+    (C : Matrix (Fin n) (Fin m) ℝ) (b : Fin m → ℝ) :
+    pdasInitSet mEq G a C b = Finset.univ.filter fun i : Fin m ↦
+      (i : ℕ) < mEq ∨ (Cᵀ *ᵥ unconstrainedMinGI G a) i < b i := by rfl
 @[simp, grind =] lemma mem_pdasInitSet {mEq : ℕ} {G : Matrix (Fin n) (Fin n) ℝ} {a : Fin n → ℝ}
     {C : Matrix (Fin n) (Fin m) ℝ} {b : Fin m → ℝ} {i : Fin m} :
     i ∈ pdasInitSet mEq G a C b ↔ (i : ℕ) < mEq ∨ (Cᵀ *ᵥ unconstrainedMinGI G a) i < b i :=
@@ -318,7 +320,7 @@ noncomputable def pdasRepairStep (mEq : ℕ) (G : Matrix (Fin n) (Fin n) ℝ) (a
 lemma pdasRepairStep_def (mEq : ℕ) (G : Matrix (Fin n) (Fin n) ℝ) (a : Fin n → ℝ)
     (C : Matrix (Fin n) (Fin m) ℝ) (b : Fin m → ℝ) (𝒜 : Finset (Fin m)) :
     pdasRepairStep mEq G a C b 𝒜 = Finset.univ.filter fun i : Fin m ↦ (i : ℕ) < mEq ∨
-      ((i ∈ 𝒜 ∧ 0 ≤ pdasLambda G a C b 𝒜 i) ∨ (Cᵀ *ᵥ pdasPrimal G a C b 𝒜) i < b i) := rfl
+      ((i ∈ 𝒜 ∧ 0 ≤ pdasLambda G a C b 𝒜 i) ∨ (Cᵀ *ᵥ pdasPrimal G a C b 𝒜) i < b i) := by rfl
 @[simp, grind =] lemma mem_pdasRepairStep {mEq : ℕ} {G : Matrix (Fin n) (Fin n) ℝ} {a : Fin n → ℝ}
     {C : Matrix (Fin n) (Fin m) ℝ} {b : Fin m → ℝ} {𝒜 : Finset (Fin m)} {i : Fin m} :
     i ∈ pdasRepairStep mEq G a C b 𝒜 ↔ (i : ℕ) < mEq ∨
@@ -403,19 +405,19 @@ n)`. -/
 def basicPrincipalSubmatrix (M : Matrix (Fin n) (Fin n) ℝ) (𝒜 : Finset (Fin n)) :
     Matrix ↥𝒜 ↥𝒜 ℝ := M.submatrix Subtype.val Subtype.val
 lemma basicPrincipalSubmatrix_def (M : Matrix (Fin n) (Fin n) ℝ) (𝒜 : Finset (Fin n)) :
-    basicPrincipalSubmatrix M 𝒜 = M.submatrix Subtype.val Subtype.val := rfl
+    basicPrincipalSubmatrix M 𝒜 = M.submatrix Subtype.val Subtype.val := by rfl
 @[simp, grind =] lemma basicPrincipalSubmatrix_apply (M : Matrix (Fin n) (Fin n) ℝ)
     (𝒜 : Finset (Fin n)) (i j : ↥𝒜) :
-    basicPrincipalSubmatrix M 𝒜 i j = M i.1 j.1 := rfl
+    basicPrincipalSubmatrix M 𝒜 i j = M i.1 j.1 := by rfl
 
 /-- A square matrix `M : Matrix (Fin n) (Fin n) ℝ` is a P-matrix if every principal submatrix
 `M_{𝒜, 𝒜}` has strictly positive determinant. -/
 def IsPMatrix (M : Matrix (Fin n) (Fin n) ℝ) : Prop :=
   ∀ 𝒜 : Finset (Fin n), 0 < (basicPrincipalSubmatrix M 𝒜).det
 lemma isPMatrix_def (M : Matrix (Fin n) (Fin n) ℝ) :
-    IsPMatrix M = ∀ 𝒜 : Finset (Fin n), 0 < (basicPrincipalSubmatrix M 𝒜).det := rfl
-@[simp, grind =] lemma isPMatrix_iff (M : Matrix (Fin n) (Fin n) ℝ) :
-    IsPMatrix M ↔ ∀ 𝒜 : Finset (Fin n), 0 < (basicPrincipalSubmatrix M 𝒜).det := Iff.rfl
+    IsPMatrix M = ∀ 𝒜 : Finset (Fin n), 0 < (basicPrincipalSubmatrix M 𝒜).det := by rfl
+@[grind =] lemma isPMatrix_iff (M : Matrix (Fin n) (Fin n) ℝ) :
+    IsPMatrix M ↔ ∀ 𝒜 : Finset (Fin n), 0 < (basicPrincipalSubmatrix M 𝒜).det := by exact Iff.rfl
 
 private lemma det_pos_of_posDef_fin {k : ℕ} {M : Matrix (Fin k) (Fin k) ℝ} (hM : M.PosDef) :
     0 < M.det := by
@@ -457,7 +459,7 @@ theorem isPMatrix_of_posDef {M : Matrix (Fin n) (Fin n) ℝ} (hM : M.PosDef) : I
   let e : Fin (Fintype.card ↥𝒜) ≃ ↥𝒜 := (Fintype.equivFin ↥𝒜).symm
   rw [← Matrix.det_submatrix_equiv_self e (basicPrincipalSubmatrix M 𝒜)]
   have hsub : (basicPrincipalSubmatrix M 𝒜).submatrix e e =
-      M.submatrix (Subtype.val ∘ e) (Subtype.val ∘ e) := rfl
+      M.submatrix (Subtype.val ∘ e) (Subtype.val ∘ e) := by rfl
   rw [hsub]
   exact det_pos_of_posDef_fin (posDef_submatrix_of_injective hM
     (Subtype.val_injective.comp e.injective))
@@ -469,7 +471,7 @@ noncomputable def basicComplementZ (M : Matrix (Fin n) (Fin n) ℝ) (q : Fin n �
 lemma basicComplementZ_def (M : Matrix (Fin n) (Fin n) ℝ) (q : Fin n → ℝ)
     (𝒜 : Finset (Fin n)) :
     basicComplementZ M q 𝒜 =
-      pdasExtend 𝒜 ((basicPrincipalSubmatrix M 𝒜)⁻¹ *ᵥ fun j : ↥𝒜 ↦ -q j.1) := rfl
+      pdasExtend 𝒜 ((basicPrincipalSubmatrix M 𝒜)⁻¹ *ᵥ fun j : ↥𝒜 ↦ -q j.1) := by rfl
 lemma basicComplementZ_apply_of_mem {M : Matrix (Fin n) (Fin n) ℝ} {q : Fin n → ℝ}
     {𝒜 : Finset (Fin n)} {i : Fin n} (hi : i ∈ 𝒜) :
     basicComplementZ M q 𝒜 i =
@@ -486,10 +488,10 @@ noncomputable def basicComplementW (M : Matrix (Fin n) (Fin n) ℝ) (q : Fin n �
   M *ᵥ basicComplementZ M q 𝒜 + q
 lemma basicComplementW_def (M : Matrix (Fin n) (Fin n) ℝ) (q : Fin n → ℝ)
     (𝒜 : Finset (Fin n)) :
-    basicComplementW M q 𝒜 = M *ᵥ basicComplementZ M q 𝒜 + q := rfl
+    basicComplementW M q 𝒜 = M *ᵥ basicComplementZ M q 𝒜 + q := by rfl
 lemma basicComplementW_apply (M : Matrix (Fin n) (Fin n) ℝ) (q : Fin n → ℝ)
     (𝒜 : Finset (Fin n)) (i : Fin n) :
-    basicComplementW M q 𝒜 i = (M *ᵥ basicComplementZ M q 𝒜) i + q i := rfl
+    basicComplementW M q 𝒜 i = (M *ᵥ basicComplementZ M q 𝒜) i + q i := by rfl
 
 private lemma basicComplementW_eq_zero_of_mem {M : Matrix (Fin n) (Fin n) ℝ} (q : Fin n → ℝ)
     {𝒜 : Finset (Fin n)} (hU : IsUnit (basicPrincipalSubmatrix M 𝒜))
@@ -511,7 +513,7 @@ noncomputable def blockExchangeStep (M : Matrix (Fin n) (Fin n) ℝ) (q : Fin n 
 lemma blockExchangeStep_def (M : Matrix (Fin n) (Fin n) ℝ) (q : Fin n → ℝ)
     (𝒜 : Finset (Fin n)) :
     blockExchangeStep M q 𝒜 = Finset.univ.filter fun i : Fin n ↦
-      (i ∈ 𝒜 ∧ 0 ≤ basicComplementZ M q 𝒜 i) ∨ basicComplementW M q 𝒜 i < 0 := rfl
+      (i ∈ 𝒜 ∧ 0 ≤ basicComplementZ M q 𝒜 i) ∨ basicComplementW M q 𝒜 i < 0 := by rfl
 @[simp, grind =] lemma mem_blockExchangeStep {M : Matrix (Fin n) (Fin n) ℝ} {q : Fin n → ℝ}
     {𝒜 : Finset (Fin n)} {i : Fin n} :
     i ∈ blockExchangeStep M q 𝒜 ↔
@@ -990,7 +992,7 @@ theorem blockExchangeStep_oscillation_witness :
         left_inv := fun _ ↦ rfl
         right_inv := fun _ ↦ rfl }
     rw [← Matrix.det_submatrix_equiv_self e (basicPrincipalSubmatrix M Finset.univ)] at hpos
-    have hsub : (basicPrincipalSubmatrix M Finset.univ).submatrix e e = M := rfl
+    have hsub : (basicPrincipalSubmatrix M Finset.univ).submatrix e e = M := by rfl
     rw [hsub] at hpos
     norm_num [M, Matrix.det_fin_two] at hpos
   have hsub0 : basicPrincipalSubmatrix M ({0} : Finset (Fin 2)) = 1 := by
@@ -1064,12 +1066,13 @@ lemma isEpsKKTGI_def (eps : ℝ) (G : Matrix (Fin n) (Fin n) ℝ) (a : Fin n →
     (C : Matrix (Fin n) (Fin m) ℝ) (b : Fin m → ℝ) (x : Fin n → ℝ) (lam : Fin m → ℝ) :
     IsEpsKKTGI eps G a mEq C b x lam = ((∀ i : Fin n, |(G *ᵥ x - a - C *ᵥ lam) i| ≤ eps) ∧
       (∀ i : Fin m, (i : ℕ) < mEq → |(Cᵀ *ᵥ x - b) i| ≤ eps) ∧ (∀ i : Fin m, mEq ≤ (i : ℕ) →
-        -eps ≤ (Cᵀ *ᵥ x - b) i ∧ -eps ≤ lam i ∧ |lam i * ((Cᵀ *ᵥ x) i - b i)| ≤ eps)) := rfl
-@[simp, grind =] lemma isEpsKKTGI_iff {eps : ℝ} {G : Matrix (Fin n) (Fin n) ℝ} {a : Fin n → ℝ}
+        -eps ≤ (Cᵀ *ᵥ x - b) i ∧ -eps ≤ lam i ∧ |lam i * ((Cᵀ *ᵥ x) i - b i)| ≤ eps)) := by rfl
+@[grind =] lemma isEpsKKTGI_iff {eps : ℝ} {G : Matrix (Fin n) (Fin n) ℝ} {a : Fin n → ℝ}
     {mEq : ℕ} {C : Matrix (Fin n) (Fin m) ℝ} {b : Fin m → ℝ} {x : Fin n → ℝ} {lam : Fin m → ℝ} :
     IsEpsKKTGI eps G a mEq C b x lam ↔ (∀ i : Fin n, |(G *ᵥ x - a - C *ᵥ lam) i| ≤ eps) ∧
       (∀ i : Fin m, (i : ℕ) < mEq → |(Cᵀ *ᵥ x - b) i| ≤ eps) ∧ (∀ i : Fin m, mEq ≤ (i : ℕ) →
-        -eps ≤ (Cᵀ *ᵥ x - b) i ∧ -eps ≤ lam i ∧ |lam i * ((Cᵀ *ᵥ x) i - b i)| ≤ eps) := Iff.rfl
+        -eps ≤ (Cᵀ *ᵥ x - b) i ∧ -eps ≤ lam i ∧ |lam i * ((Cᵀ *ᵥ x) i - b i)| ≤ eps) := by
+  exact Iff.rfl
 
 /-- Exact equivalence between `IsEpsKKTGI 0` and exact `IsKKTGI`. -/
 theorem isEpsKKTGI_zero_iff_isKKTGI (G : Matrix (Fin n) (Fin n) ℝ) (a : Fin n → ℝ) (mEq : ℕ)
@@ -1175,14 +1178,14 @@ theorem qpObjGI_optimal_sub_le_of_isEpsKKTGI {eps : ℝ}
   have hquad : 0 ≤ (x - y) ⬝ᵥ (G *ᵥ (x - y)) := by
     simpa using hG.posSemidef.dotProduct_mulVec_nonneg (x - y)
   have hlin : (G *ᵥ y - a) ⬝ᵥ (x - y) = ∑ i : Fin m, mu i * ((Cᵀ *ᵥ x) i - b i) := by
-    rw [hy.stationary, mulVec_dotProduct_eq_dotProduct_transpose,
+    rw [(isStationaryGI_iff).mp hy.stationary, mulVec_dotProduct_eq_dotProduct_transpose,
       dotProduct_transpose_sub_eq C b y x mu,
       Finset.sum_eq_zero fun i _ ↦ hy.forall_compSlack i, sub_zero]
   have hbound : -(∑ i : Fin m, mu i * ((Cᵀ *ᵥ x) i - b i)) ≤ eps * ∑ i : Fin m, |mu i| := by
     rw [← Finset.sum_neg_distrib, Finset.mul_sum]; refine Finset.sum_le_sum fun i _ ↦ ?_
     by_cases hi : (i : ℕ) < mEq
     · rw [← neg_mul]; exact (mul_sub_le_eps_mul_abs (heq i hi)).trans_eq (by rw [abs_neg])
-    · have hmu_nn : 0 ≤ mu i := hy.dualFeasible i (Nat.le_of_not_lt hi)
+    · have hmu_nn : 0 ≤ mu i := (isDualFeasibleGI_iff).mp hy.dualFeasible i (Nat.le_of_not_lt hi)
       rw [abs_of_nonneg hmu_nn, ← mul_neg, mul_comm eps (mu i)]
       exact mul_le_mul_of_nonneg_left (neg_le.mp (hineq i (Nat.le_of_not_lt hi)).1) hmu_nn
   linarith
@@ -1225,7 +1228,8 @@ theorem pdas_certificate_nonvacuity_witness :
       fin_cases i <;> { dsimp at hi; nlinarith [sq_pos_of_ne_zero hi] }
   have hGinv_a : unconstrainedMinGI G a = ![-2 / 3, 7 / 3] := by
     have h := congrArg (G⁻¹ *ᵥ ·) (by ext i; fin_cases i <;> norm_num [G, a, mulVec, dotProduct] :
-      G *ᵥ ![-2 / 3, 7 / 3] = a); rw [inv_mulVec_cancel_left hG] at h; exact h.symm
+      G *ᵥ ![-2 / 3, 7 / 3] = a)
+    rw [inv_mulVec_cancel_left hG] at h; rw [unconstrainedMinGI_def]; exact h.symm
   have hinit : pdasInitSet 0 G a C b = {0} := by
     ext i; rw [mem_pdasInitSet, hGinv_a]; fin_cases i <;> norm_num [C, b, mulVec, dotProduct]
   have hA0 : Function.Injective (workingCols C {0}).mulVec := fun u v huv ↦ by

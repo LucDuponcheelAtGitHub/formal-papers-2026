@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Haricharan Balasundaram, Andrew Thangaraj,
-   "Distribution Estimation with Side Information", arXiv:2601.08535 (v1),
+   "Distribution Estimation with Side Information", arXiv:2601.08535 (v2),
    https://arxiv.org/abs/2601.08535. Original paper copyright (c) 2026 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -20,7 +20,7 @@ lines 193–215), and regret decomposition (Lemma III.5,
 eq. (21), lines 217–225, proved in Section VI-E, eqs. (47)–(49),
 lines 547–580) of
 Haricharan Balasundaram and Andrew Thangaraj, *"Distribution Estimation with Side Information"*
-(`arXiv:2601.08535v1`).
+(`arXiv:2601.08535v2`).
 
 ## Main declarations
 

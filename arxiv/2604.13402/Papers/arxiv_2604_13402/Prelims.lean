@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Zixuan Xu, "Affine Subspace Statistics in
-   the Hypercube", arXiv:2604.13402 (v2), https://arxiv.org/abs/2604.13402v2. Original paper
+   the Hypercube", arXiv:2604.13402 (v1), https://arxiv.org/abs/2604.13402v1. Original paper
    copyright (c) 2026 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -29,7 +29,7 @@ import Mathlib.Tactic.Ring
 # Preliminaries for Affine Subspace Statistics in the Hypercube
 
 This module develops the linear-algebraic, probabilistic, Fourier-analytic, and projective-geometric
-preliminaries for Zixuan Xu's *Affine Subspace Statistics in the Hypercube* (`arXiv:2604.13402v2`):
+preliminaries for Zixuan Xu's *Affine Subspace Statistics in the Hypercube* (`arXiv:2604.13402v1`):
 
 ## Main declarations
 
@@ -56,7 +56,7 @@ preliminaries for Zixuan Xu's *Affine Subspace Statistics in the Hypercube* (`ar
 
 ## Source correspondence
 
-- Zixuan Xu, *Affine Subspace Statistics in the Hypercube*, `arXiv:2604.13402v2`:
+- Zixuan Xu, *Affine Subspace Statistics in the Hypercube*, `arXiv:2604.13402v1`:
   - Introduction and Preliminaries: lower bound construction for $\lambda^*(d, s)$, rank
     probabilities $c_n(d, k)$, $c(d, k)$, and $c_d$, unnormalized Fourier transform and
     convolution on $\mathbb{F}_2^n$, and the Bose–Burton theorem in $\mathrm{PG}(m - 1, 2)$.

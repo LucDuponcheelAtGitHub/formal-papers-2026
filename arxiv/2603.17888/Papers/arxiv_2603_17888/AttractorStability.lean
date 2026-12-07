@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted from: A. I. Komech, E. A. Kopylova, "On single-frequency asymptotics
    for the Maxwell-Bloch equations: pure states", arXiv:2603.17888 (2026-03-30),
-   https://arxiv.org/abs/2603.17888v1. Copyright (c) 2026 A. I. Komech and
+   https://arxiv.org/abs/2603.17888v5. Copyright (c) 2026 A. I. Komech and
    E. A. Kopylova, licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/, legal code:
    https://creativecommons.org/licenses/by/4.0/legalcode), provided without
@@ -21,7 +21,7 @@ import TauCeti.Dynamics.Flow.OfLipschitz
 Reusable nonlinear stability and basin-of-attraction foundations for the resonant averaged
 Maxwell--Bloch vector field `avgResField` on `ℂ × ℂ`, supporting Theorem `\label{t1}`(ii) and
 Corollary `\label{cin}`(ii) of A. I. Komech and E. A. Kopylova, *On single-frequency asymptotics
-for the Maxwell--Bloch equations: pure states* (`arXiv:2603.17888v1`, 2026-03-30):
+for the Maxwell--Bloch equations: pure states* (`arXiv:2603.17888v5`, 2026-03-30):
 
 1. **Nonlinear Lyapunov asymptotic stability (`IsAsymptoticallyStable`)**:
    standard `ε`--`δ` Lyapunov stability for forward solutions on `[0, T]` (`T ≥ 0`) combined with

@@ -25,7 +25,7 @@ sources:
     url: "https://arxiv.org/abs/2602.18997"
     source_category: "arxiv"
     arxiv: "2602.18997"
-    arxiv_version: "v1"
+    arxiv_version: "v2"
     submitted_date: "2026-02-27"
     updated_date: "2026-03-02"
     venue: "arXiv stat.ML (2026)"

@@ -1,27 +1,29 @@
 # Minimax Optimal Submatrix Detection: Sharp Non-Asymptotic Rates
 
-Lean 4 formalization of Parker Knight and Julien Chhor, *"Minimax optimal submatrix detection: Sharp non-asymptotic rates"*, `arXiv:2605.09569v1` ([https://arxiv.org/abs/2605.09569](https://arxiv.org/abs/2605.09569)).
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
+Lean 4 formalization of Parker Knight and Julien Chhor, *"Minimax optimal submatrix detection: Sharp non-asymptotic rates"*, `arXiv:2605.09569v2` ([https://arxiv.org/abs/2605.09569](https://arxiv.org/abs/2605.09569)).
 
 ## Source & Attribution
 
 - **Title**: *Minimax optimal submatrix detection: Sharp non-asymptotic rates*
 - **Author(s)**: Parker Knight, Julien Chhor
 - **Copyright**: Copyright © 2026 Parker Knight, Julien Chhor (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2605.09569 (`arXiv:2605.09569v1`, staged as `arxiv-May182026.tex`); arXiv math.ST (2026)
+- **Source**: https://arxiv.org/abs/2605.09569 (`arXiv:2605.09569v2`, staged as `arxiv-May182026.tex`); arXiv math.ST (2026)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` are an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
 
 ## Formalization Notes
 
-Every compiled definition, test construction, theorem, proposition, corollary, technical lemma, and regime comparison in `arXiv:2605.09569v1` is formalized inside `namespace Papers.arxiv_2605_09569` under standard Lean axioms. Two statement discrepancies in the sparsity-adaptive testing subsections (Appendix B.6.2 Lemma 19, and Appendix B.6.3 Lemma 20 / Section 3.1 Proposition 2) are accompanied by compiling genuine-carrier counterexamples and sharp repairs:
+Every compiled definition, test construction, theorem, proposition, corollary, technical lemma, and regime comparison in `arXiv:2605.09569v2` is formalized inside `namespace Papers.arxiv_2605_09569` under standard Lean axioms. Two statement discrepancies in the sparsity-adaptive testing subsections (Appendix B.6.2 Lemma 19, and Appendix B.6.3 Lemma 20 / Section 3.1 Proposition 2) are accompanied by compiling genuine-carrier counterexamples and sharp repairs:
 
-1. **Candidate grid filter $s_2 \ge 3$ in Appendix B.6.2, Lemma 19 (`arxiv-May182026.tex`, lines 2138–2188, `arXiv:2605.09569v1`)**:
+1. **Candidate grid filter $s_2 \ge 3$ in Appendix B.6.2, Lemma 19 (`arxiv-May182026.tex`, lines 2138–2188, `arXiv:2605.09569v2`)**:
    - Lemma 19 assumes $\frac{d_2}{(s_2^*)^2} \ge c > 0$ and $s_2^* \ge 3$, defines $S_2 = \{s_2 : c s_2^2 \le d_2,\; s_2 \ge 3\}$, and sets $\Omega_2 = \{d_2 / 2^m \in S_2 : m \in \{0, \dots, \lfloor \log_2(d_2) \rfloor\}\}$ with $C = (\log(1 + c))^{-1}$. When $s_2^* = 3$, $d_2$ is a power of $2$, and $\frac{d_2}{16} < c \le \frac{d_2}{9}$, we have $s_2^- = 2 < 3$ and $\Omega_2 = \emptyset$ (whereas line 2171 of the proof decomposes $S_2$ by separating out $\{1, 2\} \subseteq S_2$); also $C < 1$ when $c > e - 1$ (whereas Lemmas 16, 17, and 20 take $C = (\log(1 + c))^{-1} \lor 2$).
    - **Counterexamples**: `Papers.arxiv_2605_09569.lem_ub_ada_linear_literal_S2_counterexample` (`AdaptiveConstituents.lean`) at $\alpha = 1/2, c = 8/9, d_1 = d_2 = 8, s_1^* = 1, s_2^* = 3$ and `Papers.arxiv_2605_09569.lem_ub_ada_linear_literal_S2_counterexample_three` (`AdaptiveCounterexamples.lean`) at $d_1 = d_2 = 16, s_1^* = s_2^* = 3, c = 16/9$ prove `adaTruncChiSqGridLiteral` is empty and the testing risk equals $1 > 1/2$ for all $C_h, \mu$.
    - **Sharp repair**: Replacing $s_2 \ge 3$ by $s_2 \ge 1$ in `adaTruncChiSqGrid` and using $C = (\log(1 + c))^{-1} \lor 2$ proves `Papers.arxiv_2605_09569.lem_ub_ada_linear` and `lem_ub_ada_linear₂` (`AdaptiveConstituents.lean`) for all $1 \le s_1^* \le d_1$ and $1 \le s_2^* \le d_2$.
 
-2. **Additive shape condition in Appendix B.6.3, Lemma 20 (lines 2206–2255 & 2300–2308) and Section 3.1, Proposition 2 (lines 450–455 & 2316–2340, `arxiv-May182026.tex`, `arXiv:2605.09569v1`)**:
+2. **Additive shape condition in Appendix B.6.3, Lemma 20 (lines 2206–2255 & 2300–2308) and Section 3.1, Proposition 2 (lines 450–455 & 2316–2340, `arxiv-May182026.tex`, `arXiv:2605.09569v2`)**:
    - Lemma 20 imposes $s_2^* + \log \log d_1 \ge C' \log \log d_2$ (and Proposition 2 imposes $s_i^* + \log \log d_j \ge C' \log \log d_i$ for $i \neq j$). Applying Liu–Gao–Samworth Lemma 6 requires $s_1^* \mu^2 \ge \tau(s_1^+, s_2^-)^2$ per elevated column rather than the aggregate $s_1^* s_2^- \mu^2 \ge \tau(s_1^+, s_2^-)^2$ (line 2221). With $d_1, s_1^*$ fixed and $s_2^* \to \infty$, $d_2 \asymp (s_2^*)^2$, the additive condition holds automatically and the signal rate remains $O(1)$ while $\tau(p_1, p_2)^2 \asymp \log \log d_2 \to \infty$.
    - **Counterexamples**: `Papers.arxiv_2605_09569.lem_ub_ada_max_shape_counterexample` and `not_lem_ub_ada_max_literal` (`AdaptiveCounterexamples.lean`) refute literal Lemma 20 at $\alpha = 1/10, c = 1/20, C' = 1$, and `Papers.arxiv_2605_09569.prop_ada_ub_shape_counterexample`, `not_prop_ada_ub_literal_at`, `not_prop_ada_ub_literal`, `not_prop_ada_ub_literal_exists_shape` (`AdaptiveProp2Counterexample.lean`) refute literal Proposition 2 on `deltaStarAda` at $\eta = 1/10$ for all positive constants $C', C, C_{h_1}, \dots, C_{h_4'}$.
    - **Sharp repair**: Replacing the additive $s_2^*$ shape inequality by $C' \log \log d_2 \le \log d_1 + \log(1 + d_2 / (s_2^*)^2)$ (and symmetrically $C' \log \log d_i \le \log d_j + \log(1 + d_i / (s_i^*)^2)$ for $i \neq j$ in Proposition 2) yields `Papers.arxiv_2605_09569.lem_ub_ada_max` (`AdaptiveMaxTrunc.lean`) and `Papers.arxiv_2605_09569.prop_ada_ub` (`AdaptiveTests.lean`), with joint intended-domain non-vacuity verified in `prop_ada_ub_nonvacuous`.

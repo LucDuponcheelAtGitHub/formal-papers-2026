@@ -23,7 +23,7 @@ import Mathlib.LinearAlgebra.Matrix.NonsingularInverse
 /-!
 # Algorithmic and Quasipolynomial-Time Complexity
 
-Formalizes Proposition `\label{prop:complexity}` of Keita Ishizuka, *"The Closure of LCD-to-GI
+Formalizes Proposition 5.4 of Keita Ishizuka, *"The Closure of LCD-to-GI
 Reductions via Generalized Inner Products"* (`arXiv:2605.23120v2`). Stage 1 operation bounds,
 completeness, and the unweighted `SimpleGraph` gadget equivalence are proved under standard Lean
 axioms; `giReduction_quasipoly_time_via_babai` additionally uses the allowlisted

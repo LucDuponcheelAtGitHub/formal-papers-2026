@@ -1,5 +1,7 @@
 # Afterimage Slow Regions in First-Order Methods for Linear Conic Programming (`arXiv:2609.09449v1`)
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of **Shucheng Kang and Heng Yang**, *"Afterimage Slow Regions in First-Order Methods for Linear Conic Programming"*, `arXiv:2609.09449v1` (`arXiv:2609.09449v1`, 2026), inside `namespace Papers.arxiv_2609_09449`.
 
 ## Source & Attribution

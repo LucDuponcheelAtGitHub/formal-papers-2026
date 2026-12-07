@@ -1,19 +1,21 @@
-# WFDroneBench: Sensor Placement and Drone Routing for Wildfire Detection (`arXiv:2609.11829v1`)
+# WFDroneBench: Sensor Placement and Drone Routing for Wildfire Detection (`arXiv:2609.11829v3`)
+
+> This formalization is of v3 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
 
 Lean 4 (`v4.36.0`) formalization under standard Lean axioms (`propext`, `Classical.choice`,
 `Quot.sound`) of the mathematical models, operational-zone decomposition algorithm, discrete
 convolution accessibility kernels, sensor and charging-station placement optimization models,
 rolling-horizon drone routing models, evaluation metrics, and reported benchmark leaderboards of
 Romain Puech, Joseph Ye, Danique de Moor, Ana Trišović, and Dimitris Bertsimas, *WFDroneBench: A
-Benchmark for Sensor Placement and Drone Routing for Wildfire Detection* (`arXiv:2609.11829v1`).
+Benchmark for Sensor Placement and Drone Routing for Wildfire Detection* (`arXiv:2609.11829v3`).
 
 ## Formalization Notes
 
 The notes below record four statement and subscript discrepancies observed while formalizing the
 compiled LaTeX source of Romain Puech, Joseph Ye, Danique de Moor, Ana Trišović, and Dimitris
 Bertsimas, *WFDroneBench: A Benchmark for Sensor Placement and Drone Routing for Wildfire
-Detection* (`arXiv:2609.11829v1`, `neurips_2026.tex`). Each item
-below cites the compiled source location in `arXiv:2609.11829v1`, explains the discrepancy, points
+Detection* (`arXiv:2609.11829v3`, `neurips_2026.tex`). Each item
+below cites the compiled source location in `arXiv:2609.11829v3`, explains the discrepancy, points
 to a compiling Lean 4 counterexample on concrete grid carriers satisfying the experimental benchmark
 parameters of Appendix D Table 6, and identifies the corresponding
 amended statement proved in the formalization.
@@ -22,7 +24,7 @@ amended statement proved in the formalization.
 
 ### 1. Subscript Typo in Simple Placement Spatial Exclusion Constraints (Appendix E.1, Eq. (1e)–(1f))
 
-- **Source location (`arXiv:2609.11829v1`)**: Appendix E.1 (`neurips_2026.tex`, lines 1377–1382),
+- **Source location (`arXiv:2609.11829v3`)**: Appendix E.1 (`neurips_2026.tex`, lines 1377–1382),
   constraints (1e) and (1f).
 - **Note**: Line 1382 states that Eq. (1e)–(1g)
   enforce spatial exclusion between two ground sensors ($\mathcal{N}_g$), two charging stations
@@ -56,7 +58,7 @@ amended statement proved in the formalization.
 
 ### 2. Comma vs. Sum in Section 5.1 Gaussian-Coverage Objective (`min(1, K_i, x_i^g)`)
 
-- **Source location (`arXiv:2609.11829v1`)**: Section 5.1 (`neurips_2026.tex`, line 604) vs.
+- **Source location (`arXiv:2609.11829v3`)**: Section 5.1 (`neurips_2026.tex`, line 604) vs.
   Appendix E.1 (`neurips_2026.tex`, lines 1386–1406).
 - **Note**: Section 5.1 writes the `GaussianCov` objective summand as
   $r_{it}^d \cdot \min(1, K_i(x_i^c), x_i^g)$, whereas the accompanying prose states that
@@ -85,7 +87,7 @@ amended statement proved in the formalization.
 
 ### 3. Initial Coverage Subscript & Charger-Departure Constraints in Max-Coverage Routing (Appendix E.2, Eq. (2))
 
-- **Source location (`arXiv:2609.11829v1`)**: Appendix E.2 (`neurips_2026.tex`, lines 1415–1430
+- **Source location (`arXiv:2609.11829v3`)**: Appendix E.2 (`neurips_2026.tex`, lines 1415–1430
   and 1466–1470), constraints (2b), (2e), (2i), and (2j)–(2l) (compiled subequations where two
   commented-out lines on lines 1424–1425 shift the subequation numbering), and initialization (3).
 - **Note**: Two subscript and domain discrepancies arise in the literal compiled system
@@ -133,7 +135,7 @@ amended statement proved in the formalization.
 
 ### 4. Intra-Zone Pairwise Distance Bound in Operational-Zone Decomposition (Appendix C, Algorithm 1)
 
-- **Source location (`arXiv:2609.11829v1`)**: Appendix C (Algorithm 1, `neurips_2026.tex`,
+- **Source location (`arXiv:2609.11829v3`)**: Appendix C (Algorithm 1, `neurips_2026.tex`,
   lines 1315–1335).
 - **Note**: Line 1315 states that two charging stations are placed in the same operational
   zone if the Euclidean distance between them is at most the battery range $\lambda$, ensuring
@@ -173,7 +175,7 @@ amended statement proved in the formalization.
   (Massachusetts Institute of Technology)
 - **Copyright**: Copyright © 2026 Romain Puech, Joseph Ye, Danique de Moor, Ana Trišović, and
   Dimitris Bertsimas, retained under the Creative Commons Attribution 4.0 International license.
-- **Source**: https://arxiv.org/abs/2609.11829v1 (formalized version: `arXiv:2609.11829v1`, 2026-09-17)
+- **Source**: https://arxiv.org/abs/2609.11829v3 (formalized version: `arXiv:2609.11829v3`, 2026-09-17)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (`CC BY 4.0`),
   https://creativecommons.org/licenses/by/4.0/ (legal code:
   https://creativecommons.org/licenses/by/4.0/legalcode)
@@ -183,7 +185,7 @@ amended statement proved in the formalization.
 - **Modifications / Adaptation Notice**: The Lean 4 modules under `Papers/arxiv_2609_11829.lean`
   and `Papers/arxiv_2609_11829/`, together with `README.md`, constitute an
   AI-generated formal mathematical adaptation and translation of the mathematical formulations,
-  algorithms, evaluation metrics, and empirical tables of `arXiv:2609.11829v1` into Lean 4. No
+  algorithms, evaluation metrics, and empirical tables of `arXiv:2609.11829v3` into Lean 4. No
   endorsement by, or affiliation with, the original authors or copyright holders is implied.
 
 ## Scope & Mathematical Overview
@@ -220,7 +222,7 @@ All Lean declarations in this directory are verified under standard Lean axioms 
 
 ## Module Mapping
 
-| Source Section / Appendix (`arXiv:2609.11829v1`) | Lean Module | Key Contents |
+| Source Section / Appendix (`arXiv:2609.11829v3`) | Lean Module | Key Contents |
 |:--- |:--- |:--- |
 | §3, §4, §5.2–5.4, Table 1 (`notation.tex`), App. A Table 4, App. D Table 6, App. J | `Papers/arxiv_2609_11829/GridEnvironment.lean` | `GridPoint`, $L^\infty$ vs. Euclidean bounds, $(2d+1)^2$ ball cardinality, exclusion-pair sets, `nearestChargerLInfDist`, `lInfPathToward`, `WildfireScenario`, `empiricalBurnRisk`, `surveillanceRiskDecay`, `table5Layout`, Mugin EV350 envelope |
 | App. C (Algorithm 1) | `Papers/arxiv_2609_11829/Decomposition.lean` | `operationalZoneAnchors`, `operationalZones`, pairwise disjoint partition, $\lambda$-packing of anchors, $2\lambda$ two-hop and $n_c \le 2$ one-hop reachability, 3-station counterexample |

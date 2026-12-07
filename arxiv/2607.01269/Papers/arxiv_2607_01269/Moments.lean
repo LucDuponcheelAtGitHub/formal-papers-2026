@@ -49,7 +49,7 @@ recurrences for the sequences $\{C_n\}$ and $\{D_n\}$ (Theorems 2.15 and 2.16) f
     `sum_mersenneBinom_neg_one_pow_two_pow`
 -/
 
-@[expose] public section
+public section
 
 open Finset
 
@@ -117,6 +117,14 @@ appearing in Theorems 2.13 and 2.14. -/
 def mersenneMomentWeight (m n k : ℕ) : ℚ :=
   (-1 : ℚ) ^ (k - 1) * (mersenneBinom (n + 1) k : ℚ) /
     ((2 : ℚ) ^ ((n * (n + 1) - (n - k) * (n - k + 1)) / 2) * (mersenneBinom (m + k) k : ℚ))
+
+/-- Definitional unfolding of `mersenneMomentWeight`. -/
+theorem mersenneMomentWeight_def (m n k : ℕ) :
+    mersenneMomentWeight m n k =
+      (-1 : ℚ) ^ (k - 1) * (mersenneBinom (n + 1) k : ℚ) /
+        ((2 : ℚ) ^ ((n * (n + 1) - (n - k) * (n - k + 1)) / 2) *
+          (mersenneBinom (m + k) k : ℚ)) := by
+  rw [mersenneMomentWeight]
 
 private lemma one_div_mersenne_mul_mersenneMomentWeight (m n k : ℕ) (hkn : k ≤ n) :
     (1 / (mersenne (n + 1) : ℚ)) * mersenneMomentWeight m n k =
@@ -687,13 +695,24 @@ decreasing_by
   have := mem_range.mp k.2
   omega
 
+@[simp]
+theorem mersenneRecSeqC_zero : mersenneRecSeqC 0 = 1 := by simp [mersenneRecSeqC]
+
+theorem mersenneRecSeqC_succ (n : ℕ) :
+    mersenneRecSeqC (n + 1) =
+      -(1 / (mersenne (n + 1) : ℚ)) *
+        ∑ k ∈ range (n + 1), (mersenneBinom (n + 2) k : ℚ) * mersenneRecSeqC k := by
+  rw [mersenneRecSeqC.eq_2,
+    Finset.sum_attach (range (n + 1))
+      (fun k ↦ (mersenneBinom (n + 2) k : ℚ) * mersenneRecSeqC k)]
+
 /-- Theorem 2.15 (lines 521–526): $C_n = (-1)^n 2^{\frac{n(n-1)}{2}}$ for all $n \ge 0$. -/
 theorem mersenneRecSeqC_eq (n : ℕ) :
     mersenneRecSeqC n = (-1 : ℚ) ^ n * (2 : ℚ) ^ (n * (n - 1) / 2) := by
   induction n using Nat.strong_induction_on with
   | ind n ih =>
     cases n with
-    | zero => simp [mersenneRecSeqC]
+    | zero => simp
     | succ m =>
       rw [mersenneRecSeqC,
         Finset.sum_attach (range (m + 1))

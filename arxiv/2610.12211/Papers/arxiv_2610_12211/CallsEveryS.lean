@@ -18,8 +18,8 @@ import TauCeti.Probability.ProbabilityMassFunction.Finite
 /-!
 # Coverage-Conditioning Grouping Bound, Every-Level Call Coding, and Interleaving Savings
 
-Formalizes the arbitrary-level half of Theorem 4(ii) (`\label{thm:calls}`) and Proposition 6
-(`\label{prop:interleave}`) together with their Appendix I proofs (`\label{app:calls}`) from
+Formalizes the arbitrary-level half of Theorem 4(ii) and Proposition 6 (Section 2.2)
+together with their Appendix I proofs from
 `arXiv:2610.12211v1` under standard Lean axioms:
 - **Theorem 4(ii) (all success levels)**: `covProf`, `coveredPosterior`, `coveredChannel`,
   `listCov_coveredChannel`, `grouping_mutualInfo_le`, `grouping_Rn_le`,

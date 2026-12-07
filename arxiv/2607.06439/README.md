@@ -1,5 +1,7 @@
 # On a Measure-Theoretic Reading of $\beta$-Grüss-Type Inequalities (`arXiv:2607.06439v3`)
 
+> This formalization is of v3 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Formalization in Lean 4 of all definitions, lemmas, propositions, theorems, corollaries, and
 counterexamples in K. Castillo and Â. Macedo, *On a Measure-Theoretic Reading of
 $\beta$-Grüss-Type Inequalities* (`arXiv:2607.06439v3`), proved unconditionally under standard Lean

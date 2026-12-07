@@ -1,5 +1,7 @@
 # Infinite Subtraction Games with Periodic Outcomes and Aperiodic SG Values (`arXiv:2608.17654`)
 
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Complete, unconditional Lean 4 formalization of Kai Liang's preprint *Infinite Subtraction Games
 with Periodic Outcomes and Aperiodic SG Values*, proved entirely in Lean under standard Lean
 axioms (`propext`, `Classical.choice`, `Quot.sound`) and zero custom or external axioms.
@@ -70,7 +72,7 @@ Corollary 4.1 Parts (1)–(2)) are affected.
 - **Author**: Kai Liang (School of Mathematics and Statistics, Xidian University)
 - **Copyright**: Copyright © 2026 Kai Liang (retained under the Creative Commons Attribution 4.0
   International license)
-- **Source**: https://arxiv.org/abs/2608.17654 (`arXiv:2608.17654`, revised August 2026 preprint,
+- **Source**: https://arxiv.org/abs/2608.17654 (`arXiv:2608.17654v2`, revised August 2026 preprint,
   dated 2026-09-01)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (`CC BY 4.0`),
   https://creativecommons.org/licenses/by/4.0/ (full legal code:

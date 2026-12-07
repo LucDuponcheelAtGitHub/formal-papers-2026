@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Milan Korda, "Lyapunov stability of
-   polynomial vector fields is undecidable", arXiv:2609.22058 (v1),
+   polynomial vector fields is undecidable", arXiv:2609.22058 (v2),
    https://arxiv.org/abs/2609.22058. Original paper copyright (c) 2026 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -33,7 +33,7 @@ import Mathlib.Computability.Reduce
 
 Formalization of Section 6 (`\label{sec:proof}`, `\eqref{eq:reduction}`, `\begin{mainthm}`) and
 the unique-equilibrium Main Theorem corollary of Section 7 (`\label{lem:unique}`) of Milan Korda,
-*"Lyapunov stability of polynomial vector fields is undecidable"* (`arXiv:2609.22058v1`), under
+*"Lyapunov stability of polynomial vector fields is undecidable"* (`arXiv:2609.22058v2`), under
 standard Lean axioms.
 
 ## Main declarations
@@ -52,7 +52,7 @@ standard Lean axioms.
 
 ## Source correspondence
 
-- `arnold_arxiv_v2.tex` (`arXiv:2609.22058v1`):
+- `arnold_arxiv_v2.tex` (`arXiv:2609.22058v2`):
   - Section 6 (`\label{sec:proof}`): `liftOddExponent`, `reducedFieldPoly`,
     `haltsOn_iff_isLyapunovStable_reducedFieldPoly` (`\eqref{eq:reduction}`),
     `exists_undecidable_homogeneous_lyapunovStability` (`\begin{mainthm}`).

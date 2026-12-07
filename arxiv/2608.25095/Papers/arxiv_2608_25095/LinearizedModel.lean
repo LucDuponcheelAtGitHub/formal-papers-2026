@@ -4,7 +4,7 @@ module
    Adapted (AI-generated Lean 4 formalization) from: Hoang T. Nguyen, Shaohui Liu, Reetam Sen
    Biswas, Varsha Pendyala, Nurali Virani, Deepjyoti Deka, Priya L. Donti, "Scalable
    Self-Supervised Learning for Multiphase AC-OPF in Distribution Systems with Topology
-   Reconfiguration", arXiv:2608.25095 (v1), https://arxiv.org/abs/2608.25095v1. Original paper
+   Reconfiguration", arXiv:2608.25095 (v2), https://arxiv.org/abs/2608.25095v2. Original paper
    copyright (c) 2026 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -26,7 +26,7 @@ import TauCeti.Analysis.InnerProductSpace.NormPow
 # Linearized Power-Flow and Network Constraint Model
 
 Formalizes Section III.F.1 (`sec:linearized model`) and Appendix D (`appendix:lin_constraints`) of
-`arXiv:2608.25095v1` under standard Lean axioms: the fixed-point affine voltage model `(6)`, the
+`arXiv:2608.25095v2` under standard Lean axioms: the fixed-point affine voltage model `(6)`, the
 extended sensitivity matrix $\mathbf{B}^{\mathrm{full}}$, the four Jacobian blocks $\mathbf{A}_v$,
 $\mathbf{A}_s$, $\mathbf{A}_{\mathrm{ang}}$, $\mathbf{A}_{\mathrm{br}}$, exact real Fréchet
 derivative (`HasFDerivAt`) proofs for each block and the stacked constraint vector, and the

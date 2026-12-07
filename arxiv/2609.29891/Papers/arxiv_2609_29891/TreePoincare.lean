@@ -2,7 +2,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Jens Scholten,
    "Long Time Behaviour of the Two-Component Becker--Döring System",
-   arXiv:2609.29891 (v1), https://arxiv.org/abs/2609.29891v1.
+   arXiv:2609.29891 (v2), https://arxiv.org/abs/2609.29891v2.
    Original paper copyright (c) 2026 Jens Scholten, licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see Section 5 of https://creativecommons.org/licenses/by/4.0/legalcode).
@@ -21,7 +21,7 @@ import Mathlib.Analysis.SpecialFunctions.Sqrt
 This module formalizes the spanning-tree expectation identities, discrete Hardy-type path and
 subtree estimates, discrete Fubini identity, and two-dimensional discrete Poincaré inequality on
 $G_N$ (§2.2.1) from Jens Scholten, *Long Time Behaviour of the Two-Component Becker--Döring
-System*, `arXiv:2609.29891v1`.
+System*, `arXiv:2609.29891v2`.
 
 ## Main declarations
 
@@ -44,7 +44,7 @@ System*, `arXiv:2609.29891v1`.
   `proofs/hardyInequality.tex`.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2609_29891
 
@@ -433,6 +433,7 @@ theorem div_eer_ees_eq_zero_iff {N : ℕ} {e : TreeEdge N → ℝ} (he : ∀ f, 
   exact ⟨fun h ↦ by linarith, fun h ↦ by linarith⟩
 
 /-- Root-to-vertex weight $N_{r,s} = \sqrt{\mathbb{E}[P^{r,s} g_{k,l}]}$. -/
+@[expose]
 noncomputable def treeN {N : ℕ} (e : TreeEdge N → ℝ) (g : ℕ × ℕ → ℝ) (p : ℕ × ℕ) : ℝ :=
   Real.sqrt (treeExpect e (pathVertexSum g p))
 
@@ -440,6 +441,7 @@ lemma treeN_def {N : ℕ} (e : TreeEdge N → ℝ) (g : ℕ × ℕ → ℝ) (p :
     treeN e g p = Real.sqrt (treeExpect e (pathVertexSum g p)) := rfl
 
 /-- Subtree weight $M_{r,s} = \sqrt{f_{r,s} \mathbb{E}[T_{r,s} g_{k,l}]}$. -/
+@[expose]
 noncomputable def treeM {N : ℕ} (e : TreeEdge N → ℝ) (f g : ℕ × ℕ → ℝ) (p : ℕ × ℕ) : ℝ :=
   Real.sqrt (f p * treeExpect e (subtreeVertexSum g p))
 

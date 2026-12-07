@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted from: Yihan Zhang, "Sharp One-Dimensional Sub-Gaussian Comparison in Convex Order",
-   arXiv:2604.26819 (v1), https://arxiv.org/abs/2604.26819. Copyright (c) 2026 Yihan Zhang,
+   arXiv:2604.26819 (v2), https://arxiv.org/abs/2604.26819. Copyright (c) 2026 Yihan Zhang,
    licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/,
    https://creativecommons.org/licenses/by/4.0/legalcode), provided without warranties (CC BY 4.0
    Section 5). Modifications: AI-generated Lean 4 formalization adapted from the source preprint;
@@ -24,7 +24,7 @@ This module establishes finite-dimensional upper bounds and dimension monotonici
 multivariate sub-Gaussian convex-order comparison constant `Papers.arxiv_2604_26819.cmgfDim`,
 together with the universal-constant equivalence between tail-sense and moment-generating-function
 $1$-sub-Gaussianity from Yihan Zhang, *Sharp One-Dimensional Sub-Gaussian Comparison in Convex
-Order* (`arXiv:2604.26819v1`):
+Order* (`arXiv:2604.26819v2`):
 
 1. **Nonemptiness and finite-dimensional upper bound**: characterizing `subgaussianComparisonSet 0`
    as `Set.Ioi 0` (`cmgfDim 0 = 0`), proving via coordinate-axis Gaussian reflection, Jensen's
@@ -69,7 +69,7 @@ Order* (`arXiv:2604.26819v1`):
 
 ## Source correspondence
 
-Corresponds to `cx_mgf.tex` (`arXiv:2604.26819v1`):
+Corresponds to `cx_mgf.tex` (`arXiv:2604.26819v2`):
 * `\label{eqn:notion1}`, `\label{eqn:notion2}` (lines 75–90): `IsTailSubgaussianVec`,
   `IsSubgaussianVec.isTailSubgaussianVec_of_integrable`, `IsSubgaussianVec.isTailSubgaussianVec`,
   `IsTailSubgaussianVec.isSubgaussianVec_one_div_six_smul`,

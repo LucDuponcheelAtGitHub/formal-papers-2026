@@ -1,5 +1,7 @@
 # `arxiv-2611.23640`: Statistical Robustness and Time Consistency in Risk Averse Optimization
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Complete, `sorry`-free Lean 4 formalization (under standard Lean axioms) of:
 
 > Alexander Shapiro and Yan Li, *Statistical robustness and time consistency in risk averse optimization*, [arXiv:2611.23640v1](https://arxiv.org/abs/2611.23640).

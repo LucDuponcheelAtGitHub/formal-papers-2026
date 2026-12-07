@@ -58,13 +58,13 @@ ensuring strict incidence and refraction angle bounds.
 
 ## Source correspondence
 
-* `\label{Section 2}`, `\label{2.3}`, `\label{2.4}`, `\label{2.5}`:
+* `Section 2`, `(2.3)`, `(2.4)`, `(2.5)`:
   `snellPhi`, `snellPhi_eq_add_sqrt`, `IsSnellRefraction`, `eq_snellPhi_of_sub_smul_eq_smul`,
   `isSnellRefraction_iff_exists_pos_smul`.
-* `\label{lem2.1}`:
+* `Lemma 2.1`:
   `exists_isSnellRefraction_iff_inner_ge_inv_kappa` (part (a)),
   `exists_isSnellRefraction_iff_inner_ge_kappa` (part (b)).
-* `\label{rem2.1}`, `\label{2.6}`, `\label{2.7}`:
+* `Remark 2.1`, `(2.6)`, `(2.7)`:
   `existsUnique_isSnellRefraction_of_inner_ge_inv_kappa_add`,
   `existsUnique_isSnellRefraction_of_inner_ge_kappa_add`,
   `existsUnique_isSnellRefraction_of_le_sInf_closure_lt_neg_one`,
@@ -216,7 +216,6 @@ theorem isSnellRefraction_def {n : ℕ} (κ : ℝ) (x m ν : EuclideanSpace ℝ 
         0 ≤ ⟪x, ν⟫_ℝ ∧ 0 ≤ ⟪m, ν⟫_ℝ ∧ x - κ • m = snellPhi κ ⟪x, ν⟫_ℝ • ν := by
   rw [IsSnellRefraction]
 
-@[simp]
 theorem isSnellRefraction_iff {n : ℕ} {κ : ℝ} {x m ν : EuclideanSpace ℝ (Fin n)} :
     IsSnellRefraction κ x m ν ↔
       x ∈ Metric.sphere 0 1 ∧ m ∈ Metric.sphere 0 1 ∧ ν ∈ Metric.sphere 0 1 ∧

@@ -35,7 +35,8 @@ import TauCeti.Analysis.Sobolev.Wkp.Classical
 Proves the regularity bootstrap from integral solutions of (1.1) to `IsCauchySolOn`, the explicit
 second-derivative formula (422), the differential identity (3.1), the first- and second-derivative
 asymptotics (2.25) and (448), the three regularity regimes (i), (ii), (iii) of Theorem 1.1
-(including `W^{2, δ}(0, R')` membership via `TauCeti.Wkp`), and Lemma 2.2.
+(including `W^{2, δ}(0, R')` membership via `TauCeti.Wkp`), and Lemma 2.1
+(`JTX-Cauchy-2026.01.04.tex:476`).
 -/
 
 public section
@@ -1005,11 +1006,11 @@ theorem cauchy_reg_lt {C q τ θ a R R' δ : ℝ} {g v : ℝ → ℝ}
     filter_upwards [ae_restrict_mem measurableSet_Ioo] with x hx
     exact hbound x hx
 
-/-! ### 6. Lemma 2.2 -/
+/-! ### 6. Lemma 2.1 (`JTX-Cauchy-2026.01.04.tex:476`) -/
 
-/-- Lemma 2.2 (`arXiv:2601.05550`, eq. (2.24)): when `1 < p` and `τ = θ (q + 1 / (p - 1))`, both
-`[(v'(r))^{p - 1}]'` and `(v'(r))^{p - 1} / r` converge to `C^{p - 1} (g(a) / τ)^{(p - 1) / θ}`
-as `r → 0+`. -/
+/-- Lemma 2.1 (`arXiv:2601.05550`, eq. (2.24), `JTX-Cauchy-2026.01.04.tex:476`): when `1 < p` and
+`τ = θ (q + 1 / (p - 1))`, both `[(v'(r))^{p - 1}]'` and `(v'(r))^{p - 1} / r` converge to
+`C^{p - 1} (g(a) / τ)^{(p - 1) / θ}` as `r → 0+`. -/
 theorem lemma_2_2 {C q τ θ a R p : ℝ} {g v : ℝ → ℝ}
     (hg_cont : Continuous g) (hg_pos : ∀ t, 0 < g t)
     (hq : 0 ≤ q) (hθ : 0 < θ) (hC : 0 < C) (hτ : q * θ < τ)

@@ -62,20 +62,19 @@ extended-real scalar power-exponent feasibility intervals for log-affine referen
 
 ## Source correspondence
 
-* `SCL_density_design_SCL_ready_v2_arxiv.tex` (`arXiv:2610.06066`):
-  -
-  -
-  -
-  -  and
-
-  -
+* `SCL_density_design_SCL_ready_v2_arxiv.tex` (`arXiv:2610.06066v1`):
+  - Section 3: Theorem 1 (Eqs. (5)–(9)).
+  - Section 3: Proposition 2 (Eqs. (10)–(11)).
+  - Section 3: Proposition 3 (Eqs. (12)–(13)).
+  - Section 3: Proposition 4 and Remark 2 (Eqs. (14)–(15)).
+  - Section 3: Corollary 1 (Eqs. (17)–(19)).
 
 ## Formalization Notes
 
 None.
 -/
 
-@[expose] public section
+public section
 
 noncomputable section
 

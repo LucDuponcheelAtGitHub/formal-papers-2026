@@ -1,5 +1,7 @@
 # Model-Driven Deep Learning for Distributed Detection with Low-Bit Quantization
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of Wei Guo, Meng He, Chuan Huang, Hengtao He, Shenghui Song, Jun Zhang, and Khaled B. Letaief, *Model-Driven Deep Learning for Distributed Detection with Low-Bit Quantization* (`arXiv:2610.21759v1`).
 
 ## Source & Attribution

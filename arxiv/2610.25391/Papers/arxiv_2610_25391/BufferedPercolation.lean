@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Zhidan Li, Kuan Yang, "Rapid Mixing for
    Sampling Colorings of Random Graphs up to Tree Uniqueness Threshold", arXiv:2610.25391,
-   https://arxiv.org/abs/2610.25391v1. Original paper copyright (c) 2026 the author(s), licensed
+   https://arxiv.org/abs/2610.25391v2. Original paper copyright (c) 2026 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
    statements and proofs translated and formalized in Lean 4; no endorsement by the original
@@ -27,7 +27,7 @@ import Papers.arxiv_2610_25391.RandomGraphLocality
 Formalizes the isolated-vertex size lower bound (`prop:marginal-lower-bound`, Part 1), the joint
 `(G, Z)` probability space `bufferedJointMeasure` with independent Bernoulli vertex markings
 `vertexMarkMeasure`, the star-contraction lifting certificates, and the buffered percolation lemma
-(`lem:buffered-percolation`) from `arXiv:2610.25391v1` (`section/rapid-mixing.tex`, lines 226--432).
+(`lem:buffered-percolation`) from `arXiv:2610.25391v2` (`section/rapid-mixing.tex`, lines 226--432).
 
 All declarations reside in `namespace Papers.arxiv_2610_25391`.
 
@@ -42,7 +42,7 @@ All declarations reside in `namespace Papers.arxiv_2610_25391`.
 
 ## Source correspondence
 
-`section/rapid-mixing.tex`, lines 226--432 (`arXiv:2610.25391v1`).
+`section/rapid-mixing.tex`, lines 226--432 (`arXiv:2610.25391v2`).
 
 ## Formalization Notes
 
@@ -308,7 +308,7 @@ private lemma isolated_bad_prob_le {n : ℕ} {d : ℝ} (hd : 0 < d) (hdn : d ≤
         (le_div_iff₀ hden).mpr hmarkov
     _ = ((1 + d) / (Real.exp (-d) / 4) ^ 2) / n := by field_simp [hn0.ne']
 
-/-- **Isolated-vertex / buffer size lower bound** (`arXiv:2610.25391v1`,
+/-- **Isolated-vertex / buffer size lower bound** (`arXiv:2610.25391v2`,
 `prop:marginal-lower-bound`, Part 1): for any `d > 0` and cutoff `D`, with probability tending to
 `1` as `n → ∞`, `G ~ G(n, d / n)` satisfies `|bufU G D| ≥ (exp (-d) / 2) * n`. -/
 theorem buffered_isolated_card_lower_bound {D : ℕ} {d : ℝ} (hd : 0 < d) :
@@ -371,7 +371,7 @@ theorem buffered_isolated_card_lower_bound {D : ℕ} {d : ℝ} (hd : 0 < d) :
   rw [probReal_compl_eq_one_sub ((Set.toFinite _).measurableSet)]; ring
 
 /-- **Buffer size lower bound, extension, and marginal boundedness**
-(`arXiv:2610.25391v1`, `prop:marginal-lower-bound`): combines the high-probability linear size
+(`arXiv:2610.25391v2`, `prop:marginal-lower-bound`): combines the high-probability linear size
 lower bound on `bufU G D`, coloring extension from `G[bufU G D]` to `G` under the
 tree-or-unicyclic component condition on `G[bufS G D]`, and `q^{-(D + 1)}`-marginal boundedness of
 `ν = marginalSpinDist μ (bufU G D)`. -/

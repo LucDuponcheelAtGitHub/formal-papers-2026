@@ -58,7 +58,7 @@ $S = |\mathcal{F}| - q^k$:
 ## Source correspondence
 
 In `Lonely_Runners_Function_Fields_Xiyu_Hu_v6.tex`
-(`arXiv:2608.18818v6`):
+(`arXiv:2608.18818v2`):
 
 - Section 1.3, Theorem 1.3:
   `rankExcessConst`, `rank_excess_lower_bound`, `rank_excess_lower_bound_of_two_le`,

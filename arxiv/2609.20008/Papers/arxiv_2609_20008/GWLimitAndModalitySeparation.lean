@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Junda Ying, Zhiwei Zeng, Peijie Zhou, Lei
-   Zhang, "Dynamic Generalized Gromov-Wasserstein Optimal Transport", arXiv:2609.20008 (v1),
+   Zhang, "Dynamic Generalized Gromov-Wasserstein Optimal Transport", arXiv:2609.20008 (v2),
    https://arxiv.org/abs/2609.20008. Original paper copyright (c) 2026 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -28,7 +28,7 @@ Formalizes the $\lambda = 0$ OT reduction and $\lambda \to +\infty$ GW-OT limit 
 `\label{app:Lagrangian choice}`, Eqs. (75)–(76)), FGW-OT rotational comparison (Appendix D.1.3
 `\label{app:GW and FGW}`, Eqs. (101)–(104)), and the OT-CFM reduction (Appendix D.3,
 `\ref{eq:ot-cfm action}`, Eqs. (115)–(116)) of Junda Ying, Zhiwei Zeng, Peijie Zhou, and Lei Zhang,
-*Dynamic Generalized Gromov-Wasserstein Optimal Transport* (`arXiv:2609.20008v1`), under standard
+*Dynamic Generalized Gromov-Wasserstein Optimal Transport* (`arXiv:2609.20008v2`), under standard
 Lean axioms.
 
 ## Main declarations

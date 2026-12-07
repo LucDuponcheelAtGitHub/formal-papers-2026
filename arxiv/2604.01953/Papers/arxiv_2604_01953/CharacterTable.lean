@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work): Adapted (AI-generated Lean 4 formalization) from:
 Jiaqi Liao, Guiying Yan, "An Erdős-Ko-Rado result for some principal series representations",
-arXiv:2604.01953 (v1), https://arxiv.org/abs/2604.01953. Original paper copyright (c) 2026 the
+arXiv:2604.01953 (v2), https://arxiv.org/abs/2604.01953. Original paper copyright (c) 2026 the
 authors, licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without
 warranties (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
 statements and proofs translated and formalized in Lean 4; no endorsement by the original authors
@@ -57,7 +57,7 @@ derangement conjugacy classes from Section 4.3 of the paper:
 
 ## Source correspondence
 
-- `EPS260402.tex` (`arXiv:2604.01953v1`):
+- `EPS260402.tex` (`arXiv:2604.01953v2`):
   - Section 4.3, unnumbered Theorem (Table 12.5(I)–(IV) character table, lines 519–542).
   - Section 4.3, Definition `\label{derangement_conjugacy_class}` and families $\mathfrak{C}_i$
     (lines 544–565).

@@ -21,7 +21,7 @@ import Mathlib.Tactic.Linarith
 
 Formalization of connected antiregular threshold graphs $C(2, 1, \dots, 1)$ and their binary
 creative sequences, distinct vertex degrees, and monotonic degree sequences from Borg, Sciriha,
-and Sherman (`arXiv:2605.03645v1`).
+and Sherman (`arXiv:2605.03645v2`).
 
 ## Main declarations
 

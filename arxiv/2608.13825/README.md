@@ -1,5 +1,7 @@
 # Recursive Filtering and Stochastic Control under Finite Partition-Based Observations (`arXiv:2608.13825v1`)
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 ## Formalization Notes
 
 The notes below record the source statements in `arXiv:2608.13825v1` (*Recursive Filtering and Stochastic Control under Finite Partition-Based Observations*, 2026-08-13, `pomdp_partition_manuscript.tex`) that require an additional forward-invariance hypothesis on the comparison domain as stated, together with Lean counterexamples and amended formulations.

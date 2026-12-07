@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Marcel Kaiser, Tobias Sutter, "A Recursive
-   Domain- and Objective-Adaptive Frank-Wolfe Algorithm", arXiv:2606.03383 (v1),
+   Domain- and Objective-Adaptive Frank-Wolfe Algorithm", arXiv:2606.03383 (v2),
    https://arxiv.org/abs/2606.03383. Original paper copyright (c) 2026 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -25,7 +25,7 @@ public import TauCeti.Probability.Distributions.Uniform.Basic
 
 Formalizes the interval domain geometry and concentration inequalities of Section 5.1
 (`SUBSEC:academicProblem`) and Appendix B.4 (`app:sec5:proofs`) of Kaiser–Sutter
-(`arXiv:2606.03383v1`):
+(`arXiv:2606.03383v2`):
 
 1. One-dimensional interval convex bodies `intervalBody`, exact Hausdorff distance
    $d_H([a, b], [c, d]) = \max\{|a - c|, |b - d|\}$, Borel measurability, finite convex hull

@@ -8,9 +8,10 @@ provided without warranties (see https://creativecommons.org/licenses/by/4.0/leg
 Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
 endorsement by the original author is implied. See README.md. -/
 
-public import Papers.arxiv_2609_26162.MastUpper
+public import Papers.arxiv_2609_26162.RandomMarkedGraph
 public import Papers.arxiv_2609_26162.SpatialGeometry
 
+import Papers.arxiv_2609_26162.MastUpper
 import TauCeti.MeasureTheory.Constructions.Pi
 
 /-!
@@ -18,25 +19,25 @@ import TauCeti.MeasureTheory.Constructions.Pi
 
 Formalization of `spatialMastNu`, the spatial MAST upper-bound, expectation, and variance estimates
 (`thm_spat_mast_b`), and the unbounded second moment of the spatial edge-cost law when
-`1 ≤ α` (`spatialMast_edgeCostMeasure_sq_not_integrable`), from Theorem 3 and Section 6 of
+`1 ≤ α` (`spatialMast_edgeCostMeasure_sq_not_integrable`), from Theorem 2.3 and Section 6 of
 Ghurumuruhan Ganesan, *"Extremal Spanning Trees of Random Marked Graphs with Independent Edge
 Weights"* (`arXiv:2609.26162v1`).
 
 ## Main declarations
 
 - `spatialMastNu`, `spatialMastNu_def`, `spatialMastNu_of_lt`, `spatialMastNu_of_le`: logarithmic
-  scale factor `ν_n` in Theorem 3(b).
+  scale factor `ν_n` in Theorem 2.3(b).
 - `spatialMast_edgeCostMeasure_sq_not_integrable`: unbounded second moment of the spatial MAST
   edge-cost distribution `edgeCostMeasure` when `1 ≤ α`.
 - `thm_spat_mast_b`: expectation, high-probability upper deviation, and (`α < 2 / 3`) variance
-  bounds for spatial MASTs on `[0, 1]^2` (Theorem 3(b), eq. `(2.19)`).
+  bounds for spatial MASTs on `[0, 1]^2` (Theorem 2.3(b), eq. `(2.19)`).
 
 ## Source correspondence
 
 - `mst_cmb_pap16.tex` (`arXiv:2609.26162v1`):
-  - Section 2, Theorem 3(b) (`\label{thm_spat_mast}`, lines 340–355, `(2.19)`):
+  - Section 2, Theorem 2.3(b) (lines 340–355, eq. `(2.19)`):
     `spatialMastNu`, `thm_spat_mast_b`, `spatialMast_edgeCostMeasure_sq_not_integrable`.
-  - Section 6 (`\label{sec_pf_mast_spat_thm}`, lines 1265–1306): proof of Theorem 3(b).
+  - Section 6 (lines 1265–1306): proof of Theorem 2.3(b).
 
 ## Formalization notes
 

@@ -74,20 +74,20 @@ Keita Ishizuka, *"The Closure of LCD-to-GI Reductions via Generalized Inner Prod
 ## Source correspondence
 
 * Section 2.3:
-  * `\label{thm:dimension_bound}`: `abs_finrank_mHull_sub_finrank_hull_le_one` (via rank
+  * Theorem 2.15: `abs_finrank_mHull_sub_finrank_hull_le_one` (via rank
     perturbation `abs_rank_add_sub_rank_le` and canonical hull bridge `mHull_one_eq_euclideanHull`).
 * Section 4:
   * Orthogonal hull decomposition: `orthogonal_and_isLCD_of_compl_hull`,
     `exists_hull_orthogonal_complement`.
-  * `\label{lem:schur_complement}`: `det_fromBlocks_schur`.
-  * `\label{thm:gi_reducible_count}`: `isGIReducible_iff`, `isGIReducible_iff_forall_ne_zero`.
-  * `\label{cor:char2}`: `isGIReducible_iff_isLCD_of_ringChar_eq_two`,
+  * Lemma 4.2: `det_fromBlocks_schur`.
+  * Theorem 4.3: `isGIReducible_iff`, `isGIReducible_iff_forall_ne_zero`.
+  * Corollary 4.4: `isGIReducible_iff_isLCD_of_ringChar_eq_two`,
     `isGIReducible_iff_isLCD_of_card_eq_two_pow`.
 * Section 5:
-  * `\label{lem:invariants}`: `euclideanHull_permCode`, `finrank_euclideanHull_permCode`,
+  * Lemma 5.1: `euclideanHull_permCode`, `finrank_euclideanHull_permCode`,
     `dotProduct_one_vecMul_permMatrix`, `euclideanHull_permCode_span_singleton`.
-  * `\label{lem:any_b}`: `isMLCD_affineAllOnes_of_hull_eq_span_singleton`.
-  * `\label{alg:gi_reduction}` & `\label{thm:alg_correct}`: `GIReductionResult`, `giReductionAlg`,
+  * Lemma 5.2: `isMLCD_affineAllOnes_of_hull_eq_span_singleton`.
+  * Algorithm 1 & Theorem 5.3: `GIReductionResult`, `giReductionAlg`,
     `giReductionAlg_eq_equiv_iff`, `not_isPermutationEquivalent_of_giReductionAlg_eq_notEquiv`,
     `giReductionAlg_eq_notEquiv_iff`, `giReductionAlg_eq_notGIReducible_iff`,
     `giReductionAlg_decides_of_isGIReducible`, `giReductionAlg_equiv_witness_zmod3`,

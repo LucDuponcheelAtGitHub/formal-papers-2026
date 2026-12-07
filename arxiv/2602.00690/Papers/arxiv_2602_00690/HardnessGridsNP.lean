@@ -3,11 +3,12 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Christian Rosenke, Mark Scheibner,
    "Fanciful Figurines flip Free Flood-It -- Polynomial-Time Miniature Painting on Co-gem-free
-   Graphs", arXiv:2602.00690, https://arxiv.org/abs/2602.00690. Original paper copyright (c)
-   2026 the author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/),
-   provided without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
-   Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
-   endorsement by the original authors is implied. See README.md.
+   Graphs", arXiv:2602.00690 (v1), https://arxiv.org/abs/2602.00690. Original paper copyright
+   (c) 2026 the author(s), licensed under CC BY 4.0
+   (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
+   https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
+   statements and proofs translated and formalized in Lean 4; no endorsement by the original
+   authors is implied. See README.md.
 -/
 
 public import Papers.arxiv_2602_00690.HardnessCommon
@@ -18,16 +19,18 @@ import CslibFrontier.Computability.Machines.Turing.MultiTape.Complexity.PolyTime
 import CslibFrontier.Computability.Machines.Turing.MultiTape.Complexity.PolyTime.Nat.Eq
 import CslibFrontier.Computability.Machines.Turing.MultiTape.Complexity.PolyTime.Plain
 import CslibFrontier.Tactic.PolyTime
+import Mathlib.Data.Finset.Sort
 
 /-!
-# `NP` Membership of Miniature Painting on 3-Color Grid Graphs (`arXiv:2602.00690`)
+# `NP` Membership of Miniature Painting on 3-Color Grid Graphs (`arXiv:2602.00690v1`)
 
-This module proves that `MiniaturePaintingLang` restricted to rectangular grid graphs with at most
-`3` template colors belongs to `Cslib.Complexity.NP encPaintingDecisionInstance`.
+This module proves that `MiniaturePaintingLang` restricted to grid graphs (induced subgraphs of
+`ℤ × ℤ`) with at most `3` template colors belongs to
+`Cslib.Complexity.NP encPaintingDecisionInstance`.
 
-Given a painting instance `inst` with `n = |V(G)|`, a certificate of length `2 * n + 2 * n^2`
-encodes the grid dimensions `(a, b)` (`a * b = n`) and the row and column coordinates `(r_i, c_i) ∈
-Fin a × Fin b` of each vertex in unary slices of length `n`.
+Given a painting instance `inst` with `n = |V(G)|`, a certificate of length `4 * n ^ 2` encodes
+compressed integer lattice coordinates `(r_i, c_i) ∈ [0, 2n) × [0, 2n)` of each vertex in unary
+slices of length `2 * n`.
 
 ## Main results
 
@@ -46,20 +49,15 @@ private def gridAdjBool (r₁ c₁ r₂ c₂ : ℕ) : Bool :=
     (decide (c₁ = c₂) && (decide (r₁ + 1 = r₂) || decide (r₂ + 1 = r₁)))
 
 private def gridRowOf (w : List Bool) (n i : ℕ) : ℕ :=
-  ((w.drop (2 * n + 2 * i * n)).take n).countP id
+  ((w.drop (2 * i * (2 * n))).take (2 * n)).countP id
 
 private def gridColOf (w : List Bool) (n i : ℕ) : ℕ :=
-  ((w.drop (2 * n + (2 * i + 1) * n)).take n).countP id
+  ((w.drop ((2 * i + 1) * (2 * n))).take (2 * n)).countP id
 
 private def checkGridThreeColors (p : PaintingInstance × List Bool) : Bool :=
   let V := p.1.graph.distinctVertices
   let n := V.length
-  let a := (p.2.take n).countP id
-  let b := ((p.2.drop n).take n).countP id
   decide ((usedColorsSorted p.1).length ≤ 3) &&
-  decide (a * b = n) &&
-  ((List.range n).all fun i ↦
-    decide (gridRowOf p.2 n i < a) && decide (gridColOf p.2 n i < b)) &&
   ((List.range n).all fun i ↦
     (List.range n).all fun j ↦
       if decide (i = j) then true
@@ -105,12 +103,11 @@ private theorem computableInPolyTime_gridRowOf_comp {γ : Type} {enc : γ ↪ Li
     (hi : ComputableInPolyTime fi enc encUnary) :
     ComputableInPolyTime (fun x ↦ gridRowOf (fw x) (fn x) (fi x)) enc encUnary := by
   unfold gridRowOf
-  have hoff := ComputableInPolyTime.unary_add'
-    (ComputableInPolyTime.unary_mul' (ComputableInPolyTime.const 2) hn)
-    (ComputableInPolyTime.unary_mul'
-      (ComputableInPolyTime.unary_mul' (ComputableInPolyTime.const 2) hi) hn)
+  have h2n := ComputableInPolyTime.unary_mul' (ComputableInPolyTime.const 2) hn
+  have hoff := ComputableInPolyTime.unary_mul'
+    (ComputableInPolyTime.unary_mul' (ComputableInPolyTime.const 2) hi) h2n
   exact computableInPolyTime_countP_bits
-    (ComputableInPolyTime.bitsTakeWithInput (ComputableInPolyTime.bitsDropWithInput hw hoff) hn)
+    (ComputableInPolyTime.bitsTakeWithInput (ComputableInPolyTime.bitsDropWithInput hw hoff) h2n)
 
 private theorem computableInPolyTime_gridColOf_comp {γ : Type} {enc : γ ↪ List Bool}
     {fw : γ → List Bool} {fn fi : γ → ℕ}
@@ -119,15 +116,14 @@ private theorem computableInPolyTime_gridColOf_comp {γ : Type} {enc : γ ↪ Li
     (hi : ComputableInPolyTime fi enc encUnary) :
     ComputableInPolyTime (fun x ↦ gridColOf (fw x) (fn x) (fi x)) enc encUnary := by
   unfold gridColOf
-  have hoff := ComputableInPolyTime.unary_add'
-    (ComputableInPolyTime.unary_mul' (ComputableInPolyTime.const 2) hn)
-    (ComputableInPolyTime.unary_mul'
-      (ComputableInPolyTime.unary_add'
-        (ComputableInPolyTime.unary_mul' (ComputableInPolyTime.const 2) hi)
-        (ComputableInPolyTime.const 1))
-      hn)
+  have h2n := ComputableInPolyTime.unary_mul' (ComputableInPolyTime.const 2) hn
+  have hoff := ComputableInPolyTime.unary_mul'
+    (ComputableInPolyTime.unary_add'
+      (ComputableInPolyTime.unary_mul' (ComputableInPolyTime.const 2) hi)
+      (ComputableInPolyTime.const 1))
+    h2n
   exact computableInPolyTime_countP_bits
-    (ComputableInPolyTime.bitsTakeWithInput (ComputableInPolyTime.bitsDropWithInput hw hoff) hn)
+    (ComputableInPolyTime.bitsTakeWithInput (ComputableInPolyTime.bitsDropWithInput hw hoff) h2n)
 
 private theorem computableInPolyTime_checkGridThreeColors :
     ComputableInPolyTime checkGridThreeColors (encPair encPaintingInstance encBits) encBool := by
@@ -142,35 +138,11 @@ private theorem computableInPolyTime_checkGridThreeColors :
   have hG0 := encPaintingInstance_graph_polyTime hinst0
   have hV0 := Graph.computableInPolyTime_distinctVertices.comp hG0
   have hn0 := (ComputableInPolyTime.length_list encNat).comp hV0
-  have ha0 := computableInPolyTime_countP_bits (ComputableInPolyTime.bitsTakeWithInput hw0 hn0)
-  have hb0 := computableInPolyTime_countP_bits
-    (ComputableInPolyTime.bitsTakeWithInput (ComputableInPolyTime.bitsDropWithInput hw0 hn0) hn0)
   have hcol := ComputableInPolyTime.unary_le'
     ((ComputableInPolyTime.length_list encNat).comp
       (computableInPolyTime_usedColorsSorted.comp hinst0))
     (ComputableInPolyTime.const 3)
-  have hprod := ComputableInPolyTime.unary_eq'
-    (ComputableInPolyTime.unary_mul' ha0 hb0) hn0
   have hrng0 := ComputableInPolyTime.range.comp hn0
-  have hbounds : ComputableInPolyTime
-      (fun p : PaintingInstance × List Bool ↦
-        (List.range p.1.graph.distinctVertices.length).all fun i ↦
-          decide (gridRowOf p.2 p.1.graph.distinctVertices.length i <
-              (p.2.take p.1.graph.distinctVertices.length).countP id) &&
-            decide (gridColOf p.2 p.1.graph.distinctVertices.length i <
-              ((p.2.drop p.1.graph.distinctVertices.length).take
-                p.1.graph.distinctVertices.length).countP id))
-      e0 encBool := by
-    refine ComputableInPolyTime.allWithInput hrng0 ?_
-    have hp1 : ComputableInPolyTime (fun q : (PaintingInstance × List Bool) × ℕ ↦ q.1) e1 e0 :=
-      ComputableInPolyTime.fst _ _
-    have hi1 : ComputableInPolyTime (fun q : (PaintingInstance × List Bool) × ℕ ↦ q.2)
-        e1 encUnary := ComputableInPolyTime.snd _ _
-    exact ComputableInPolyTime.bool_and'
-      (ComputableInPolyTime.unary_lt'
-        (computableInPolyTime_gridRowOf_comp (hw0.comp hp1) (hn0.comp hp1) hi1) (ha0.comp hp1))
-      (ComputableInPolyTime.unary_lt'
-        (computableInPolyTime_gridColOf_comp (hw0.comp hp1) (hn0.comp hp1) hi1) (hb0.comp hp1))
   have hinj : ComputableInPolyTime
       (fun p : PaintingInstance × List Bool ↦
         (List.range p.1.graph.distinctVertices.length).all fun i ↦
@@ -243,17 +215,15 @@ private theorem computableInPolyTime_checkGridThreeColors :
     have hcj := computableInPolyTime_gridColOf_comp (hw0.comp hp2) (hn0.comp hp2) hj2
     have hrhs := computableInPolyTime_gridAdjBool_comp hri hci hrj hcj
     exact ComputableInPolyTime.ite' hlhs hrhs (ComputableInPolyTime.bool_not.comp hrhs)
-  exact ComputableInPolyTime.bool_and'
-    (ComputableInPolyTime.bool_and'
-      (ComputableInPolyTime.bool_and'
-        (ComputableInPolyTime.bool_and' hcol hprod) hbounds) hinj) hadj
+  exact ComputableInPolyTime.bool_and' (ComputableInPolyTime.bool_and' hcol hinj) hadj
 
-private theorem gridAdjBool_eq_true_iff {a b : ℕ} (p q : Fin a × Fin b) :
-    gridAdjBool p.1.1 p.2.1 q.1.1 q.2.1 = true ↔ (gridGraph a b).Adj p q := by
-  rw [gridGraph_adj]
+private theorem gridAdjBool_eq_true_iff_lattice (r₁ c₁ r₂ c₂ : ℕ) :
+    gridAdjBool r₁ c₁ r₂ c₂ = true ↔
+      gridLatticeGraph.Adj ((r₁ : ℤ), (c₁ : ℤ)) ((r₂ : ℤ), (c₂ : ℤ)) := by
+  rw [gridLatticeGraph_adj]
   unfold gridAdjBool
-  simp only [Bool.or_eq_true, Bool.and_eq_true, decide_eq_true_eq, Fin.ext_iff]
-  tauto
+  simp only [Bool.or_eq_true, Bool.and_eq_true, decide_eq_true_eq]
+  omega
 
 private theorem checkGridThreeColors_sound (inst : PaintingInstance) (w : List Bool)
     (h : checkGridThreeColors (inst, w) = true) :
@@ -261,25 +231,21 @@ private theorem checkGridThreeColors_sound (inst : PaintingInstance) (w : List B
   classical
   unfold checkGridThreeColors at h
   simp only [Bool.and_eq_true, decide_eq_true_eq, List.all_eq_true, List.mem_range] at h
-  obtain ⟨⟨⟨⟨hcol, hprod⟩, hbounds⟩, hinj⟩, hadj⟩ := h
+  obtain ⟨⟨hcol, hinj⟩, hadj⟩ := h
   refine ⟨?_, (atMostThreeColors_iff_usedColorsSorted inst).mpr hcol⟩
   set V := inst.graph.distinctVertices
   set n := V.length
-  set a := (w.take n).countP id
-  set b := ((w.drop n).take n).countP id
   rw [isGridGraph_iff]
-  refine ⟨a, b, ?_⟩
   have hidx_lt : ∀ v : {x // x ∈ inst.graph.vertices}, V.idxOf v.1 < n :=
     fun v ↦ List.idxOf_lt_length_iff.mpr (inst.graph.mem_distinctVertices.mpr v.2)
-  let f : {x // x ∈ inst.graph.vertices} → Fin a × Fin b := fun v ↦
-    (⟨gridRowOf w n (V.idxOf v.1), (hbounds _ (hidx_lt v)).1⟩,
-     ⟨gridColOf w n (V.idxOf v.1), (hbounds _ (hidx_lt v)).2⟩)
+  let f : {x // x ∈ inst.graph.vertices} → ℤ × ℤ := fun v ↦
+    ((gridRowOf w n (V.idxOf v.1) : ℤ), (gridColOf w n (V.idxOf v.1) : ℤ))
   have hf_inj : Function.Injective f := by
     intro u v hEq
     have hr : gridRowOf w n (V.idxOf u.1) = gridRowOf w n (V.idxOf v.1) :=
-      congrArg (fun p : Fin a × Fin b ↦ p.1.1) hEq
+      Int.ofNat.inj (congrArg Prod.fst hEq)
     have hc : gridColOf w n (V.idxOf u.1) = gridColOf w n (V.idxOf v.1) :=
-      congrArg (fun p : Fin a × Fin b ↦ p.2.1) hEq
+      Int.ofNat.inj (congrArg Prod.snd hEq)
     have hchk := hinj (V.idxOf u.1) (hidx_lt u) (V.idxOf v.1) (hidx_lt v)
     by_cases hiu : V.idxOf u.1 = V.idxOf v.1
     · have hopt : V[V.idxOf u.1]? = V[V.idxOf v.1]? := congrArg (fun k ↦ V[k]?) hiu
@@ -291,20 +257,7 @@ private theorem checkGridThreeColors_sound (inst : PaintingInstance) (w : List B
       rcases hchk with hne | hne
       · exact (hne hr).elim
       · exact (hne hc).elim
-  have hcardV : Fintype.card {x // x ∈ inst.graph.vertices} = n := by
-    dsimp only [n, V]
-    rw [← List.toFinset_card_of_nodup inst.graph.nodup_distinctVertices]
-    refine Finset.card_bij (fun v _ ↦ v.1) ?_ ?_ ?_
-    · intro v _; exact List.mem_toFinset.mpr (inst.graph.mem_distinctVertices.mpr v.2)
-    · intro _ _ _ _ hEq; exact Subtype.ext hEq
-    · intro u hu
-      exact ⟨⟨u, inst.graph.mem_distinctVertices.mp (List.mem_toFinset.mp hu)⟩,
-        Finset.mem_univ _, rfl⟩
-  have hcard_eq : Fintype.card {x // x ∈ inst.graph.vertices} = Fintype.card (Fin a × Fin b) := by
-    rw [hcardV, Fintype.card_prod, Fintype.card_fin, Fintype.card_fin, hprod]
-  have hf_bij : Function.Bijective f := (Fintype.bijective_iff_injective_and_card f).mpr
-    ⟨hf_inj, hcard_eq⟩
-  refine ⟨⟨Equiv.ofBijective f hf_bij, ?_⟩⟩
+  refine ⟨⟨⟨f, hf_inj⟩, ?_⟩⟩
   intro u v
   have hchk := hadj (V.idxOf u.1) (hidx_lt u) (V.idxOf v.1) (hidx_lt v)
   have hgu : V.getD (V.idxOf u.1) 0 = u.1 := by
@@ -322,8 +275,8 @@ private theorem checkGridThreeColors_sound (inst : PaintingInstance) (w : List B
       cases hr : gridAdjBool (gridRowOf w n (V.idxOf u.1)) (gridColOf w n (V.idxOf u.1))
         (gridRowOf w n (V.idxOf v.1)) (gridColOf w n (V.idxOf v.1)) <;>
       simp [hl, hr] at hchk ⊢
-  change (gridGraph a b).Adj (f u) (f v) ↔ inst.graph.toSimpleGraph.Adj u.1 v.1
-  rw [← gridAdjBool_eq_true_iff (f u) (f v), ← inst.graph.adjBool_eq_true_iff]
+  change gridLatticeGraph.Adj (f u) (f v) ↔ inst.graph.toSimpleGraph.Adj u.1 v.1
+  rw [← gridAdjBool_eq_true_iff_lattice, ← inst.graph.adjBool_eq_true_iff]
   exact ⟨fun h1 ↦ hiff_bool.trans h1, fun h1 ↦ hiff_bool.symm.trans h1⟩
 
 private theorem slice_countP_block (n : ℕ) (blocks : List (List Bool))
@@ -344,15 +297,94 @@ private theorem slice_countP_block (n : ℕ) (blocks : List (List Bool))
         List.drop_eq_nil_of_le (by omega), List.nil_append, hb, Nat.add_sub_cancel_left]
       exact ih (fun x hx ↦ hlen x (List.mem_cons_of_mem b hx)) j' (by simpa using hj)
 
+/-- Monotone coordinate compression along a strictly sorted integer list, preserving equality and
+unit gaps (`+ 1`) while bounding outputs by `2 * i`. -/
+private def compressCoord (xs : List ℤ) : ℕ → ℕ
+  | 0 => 0
+  | i + 1 => compressCoord xs i + if xs.getD (i + 1) 0 = xs.getD i 0 + 1 then 1 else 2
+
+private theorem compressCoord_le_two_mul (xs : List ℤ) (i : ℕ) :
+    compressCoord xs i ≤ 2 * i := by
+  induction i with
+  | zero => simp [compressCoord]
+  | succ i ih =>
+    dsimp only [compressCoord]
+    split_ifs <;> omega
+
+private theorem compressCoord_mono {xs : List ℤ} {i j : ℕ} (hij : i < j) :
+    compressCoord xs i < compressCoord xs j := by
+  induction j with
+  | zero => omega
+  | succ j ih =>
+    dsimp only [compressCoord]
+    have hstep : 1 ≤ if xs.getD (j + 1) 0 = xs.getD j 0 + 1 then 1 else 2 := by
+      split_ifs <;> omega
+    rcases Nat.lt_or_eq_of_le (Nat.lt_succ_iff.mp hij) with hlt | rfl
+    · exact Nat.lt_of_lt_of_le (ih hlt) (by omega)
+    · omega
+
+private theorem compressCoord_eq_iff {xs : List ℤ} {i j : ℕ} :
+    compressCoord xs i = compressCoord xs j ↔ i = j := by
+  constructor
+  · intro h
+    rcases lt_trichotomy i j with hlt | rfl | hgt
+    · exact (Nat.ne_of_lt (compressCoord_mono hlt) h).elim
+    · rfl
+    · exact (Nat.ne_of_gt (compressCoord_mono hgt) h).elim
+  · rintro rfl; rfl
+
+private theorem compressCoord_add_one_iff {xs : List ℤ} (hxs : xs.Pairwise (· < ·))
+    {i j : ℕ} (hi : i < xs.length) (hj : j < xs.length) :
+    compressCoord xs i + 1 = compressCoord xs j ↔ xs[i] + 1 = xs[j] := by
+  have hpw := List.pairwise_iff_getElem.mp hxs
+  rcases Nat.lt_trichotomy (i + 1) j with hgt | rfl | hlt
+  · have hc : compressCoord xs i + 2 ≤ compressCoord xs j := by
+      have h1 : compressCoord xs i < compressCoord xs (i + 1) := compressCoord_mono (by omega)
+      have h2 : compressCoord xs (i + 1) < compressCoord xs j := compressCoord_mono hgt
+      omega
+    have hx : xs[i] + 2 ≤ xs[j] := by
+      have h1 : xs[i] < xs[i + 1] := hpw i (i + 1) hi (by omega) (by omega)
+      have h2 : xs[i + 1] < xs[j] := hpw (i + 1) j (by omega) hj hgt
+      omega
+    constructor <;> intro h <;> omega
+  · dsimp only [compressCoord]
+    have hgi : xs.getD i 0 = xs[i] := by
+      rw [List.getD_eq_getElem?_getD, List.getElem?_eq_getElem hi, Option.getD_some]
+    have hgi1 : xs.getD (i + 1) 0 = xs[i + 1] := by
+      rw [List.getD_eq_getElem?_getD, List.getElem?_eq_getElem hj, Option.getD_some]
+    rw [hgi, hgi1]
+    split_ifs with heq <;> constructor <;> intro h <;> omega
+  · have hle : j ≤ i := by omega
+    have hc : compressCoord xs j ≤ compressCoord xs i := by
+      rcases eq_or_lt_of_le hle with rfl | hlt'
+      · exact le_rfl
+      · exact Nat.le_of_lt (compressCoord_mono hlt')
+    have hx : xs[j] ≤ xs[i] := by
+      rcases eq_or_lt_of_le hle with rfl | hlt'
+      · exact le_rfl
+      · exact le_of_lt (hpw j i hj hi hlt')
+    constructor <;> intro h <;> omega
+
+private theorem pairwise_lt_sort_finset (S : Finset ℤ) : (S.sort (· ≤ ·)).Pairwise (· < ·) := by
+  have hle : (S.sort (· ≤ ·)).Pairwise (· ≤ ·) := S.pairwise_sort (· ≤ ·)
+  have hnd : (S.sort (· ≤ ·)).Nodup := S.sort_nodup (· ≤ ·)
+  rw [List.pairwise_iff_getElem] at hle ⊢
+  intro i j hi hj hij
+  have hne : (S.sort (· ≤ ·))[i]'hi ≠ (S.sort (· ≤ ·))[j]'hj := by
+    intro hEq
+    have := List.nodup_iff_injective_getElem.mp hnd (a₁ := ⟨i, hi⟩) (a₂ := ⟨j, hj⟩) hEq
+    exact absurd (congrArg Fin.val this) (Nat.ne_of_lt hij)
+  exact lt_of_le_of_ne (hle i j hi hj hij) hne
+
 private theorem checkGridThreeColors_complete (inst : PaintingInstance)
     (h : IsGridGraph inst.graph.induced ∧ AtMostThreeColors inst) :
     ∃ w : List Bool,
-      w.length ≤ (2 * Polynomial.X ^ 2 + 2 * Polynomial.X : Polynomial ℕ).eval
+      w.length ≤ (4 * Polynomial.X ^ 2 : Polynomial ℕ).eval
         inst.graph.distinctVertices.length ∧
       ∀ k : ℕ, checkGridThreeColors (inst, w ++ List.replicate k false) = true := by
   classical
   obtain ⟨hgrid, h3col⟩ := h
-  obtain ⟨a0, b0, ⟨e⟩⟩ := isGridGraph_iff.mp hgrid
+  obtain ⟨e⟩ := isGridGraph_iff.mp hgrid
   set V := inst.graph.distinctVertices
   set n := V.length
   have hcardV : Fintype.card {x // x ∈ inst.graph.vertices} = n := by
@@ -364,48 +396,114 @@ private theorem checkGridThreeColors_complete (inst : PaintingInstance)
     · intro u hu
       exact ⟨⟨u, inst.graph.mem_distinctVertices.mp (List.mem_toFinset.mp hu)⟩,
         Finset.mem_univ _, rfl⟩
-  have hab0 : a0 * b0 = n := by
-    have := Fintype.card_congr e.toEquiv
-    rw [hcardV, Fintype.card_prod, Fintype.card_fin, Fintype.card_fin] at this
-    exact this.symm
   by_cases hn0 : n = 0
   · refine ⟨[], by simp, fun k ↦ ?_⟩
     unfold checkGridThreeColors
     simp only [V, n] at *
     simp [hn0, (atMostThreeColors_iff_usedColorsSorted inst).mp h3col]
-  · have ha_pos : 0 < a0 := Nat.pos_of_ne_zero fun h0 ↦ hn0 (by rw [h0, zero_mul] at hab0; omega)
-    have hb_pos : 0 < b0 := Nat.pos_of_ne_zero fun h0 ↦ hn0 (by rw [h0, mul_zero] at hab0; omega)
-    have ha_le : a0 ≤ n := by rw [← hab0]; exact Nat.le_mul_of_pos_right a0 hb_pos
-    have hb_le : b0 ≤ n := by rw [← hab0]; exact Nat.le_mul_of_pos_left b0 ha_pos
-    let mkBlock (m : ℕ) : List Bool := List.replicate m true ++ List.replicate (n - m) false
-    have hmkLen : ∀ m ≤ n, (mkBlock m).length = n := fun m hm ↦ by simp [mkBlock]; omega
-    have hmkCnt : ∀ m ≤ n, (mkBlock m).countP id = m := fun m _ ↦ by
+  · let xs : List ℤ :=
+      ((Finset.univ : Finset {x // x ∈ inst.graph.vertices}).image fun v ↦ (e v).1).sort (· ≤ ·)
+    let ys : List ℤ :=
+      ((Finset.univ : Finset {x // x ∈ inst.graph.vertices}).image fun v ↦ (e v).2).sort (· ≤ ·)
+    have hxs_pw : xs.Pairwise (· < ·) := pairwise_lt_sort_finset _
+    have hys_pw : ys.Pairwise (· < ·) := pairwise_lt_sort_finset _
+    have hxs_len : xs.length ≤ n := by
+      dsimp only [xs]
+      rw [Finset.length_sort, ← hcardV]
+      exact Finset.card_image_le.trans (by simp)
+    have hys_len : ys.length ≤ n := by
+      dsimp only [ys]
+      rw [Finset.length_sort, ← hcardV]
+      exact Finset.card_image_le.trans (by simp)
+    have hx_mem : ∀ v : {x // x ∈ inst.graph.vertices}, (e v).1 ∈ xs := fun v ↦
+      (Finset.mem_sort _).mpr (Finset.mem_image.mpr ⟨v, Finset.mem_univ _, rfl⟩)
+    have hy_mem : ∀ v : {x // x ∈ inst.graph.vertices}, (e v).2 ∈ ys := fun v ↦
+      (Finset.mem_sort _).mpr (Finset.mem_image.mpr ⟨v, Finset.mem_univ _, rfl⟩)
+    let rx (v : {x // x ∈ inst.graph.vertices}) : ℕ := compressCoord xs (xs.idxOf (e v).1)
+    let ry (v : {x // x ∈ inst.graph.vertices}) : ℕ := compressCoord ys (ys.idxOf (e v).2)
+    have hrx_lt : ∀ v, rx v < 2 * n := fun v ↦ by
+      have hidx : xs.idxOf (e v).1 < xs.length := List.idxOf_lt_length_iff.mpr (hx_mem v)
+      have hle := compressCoord_le_two_mul xs (xs.idxOf (e v).1)
+      dsimp only [rx]
+      omega
+    have hry_lt : ∀ v, ry v < 2 * n := fun v ↦ by
+      have hidx : ys.idxOf (e v).2 < ys.length := List.idxOf_lt_length_iff.mpr (hy_mem v)
+      have hle := compressCoord_le_two_mul ys (ys.idxOf (e v).2)
+      dsimp only [ry]
+      omega
+    have hrx_eq : ∀ u v, rx u = rx v ↔ (e u).1 = (e v).1 := fun u v ↦ by
+      have hu : xs.idxOf (e u).1 < xs.length := List.idxOf_lt_length_iff.mpr (hx_mem u)
+      have hv : xs.idxOf (e v).1 < xs.length := List.idxOf_lt_length_iff.mpr (hx_mem v)
+      rw [show (rx u = rx v) ↔ xs.idxOf (e u).1 = xs.idxOf (e v).1 from compressCoord_eq_iff]
+      constructor
+      · intro hidx
+        have := congrArg (fun k ↦ xs[k]?) hidx
+        rw [List.getElem?_eq_getElem hu, List.getElem?_eq_getElem hv,
+          List.getElem_idxOf hu, List.getElem_idxOf hv] at this
+        exact Option.some.inj this
+      · intro hEq; rw [hEq]
+    have hry_eq : ∀ u v, ry u = ry v ↔ (e u).2 = (e v).2 := fun u v ↦ by
+      have hu : ys.idxOf (e u).2 < ys.length := List.idxOf_lt_length_iff.mpr (hy_mem u)
+      have hv : ys.idxOf (e v).2 < ys.length := List.idxOf_lt_length_iff.mpr (hy_mem v)
+      rw [show (ry u = ry v) ↔ ys.idxOf (e u).2 = ys.idxOf (e v).2 from compressCoord_eq_iff]
+      constructor
+      · intro hidx
+        have := congrArg (fun k ↦ ys[k]?) hidx
+        rw [List.getElem?_eq_getElem hu, List.getElem?_eq_getElem hv,
+          List.getElem_idxOf hu, List.getElem_idxOf hv] at this
+        exact Option.some.inj this
+      · intro hEq; rw [hEq]
+    have hrx_succ : ∀ u v, rx u + 1 = rx v ↔ (e u).1 + 1 = (e v).1 := fun u v ↦ by
+      have hu : xs.idxOf (e u).1 < xs.length := List.idxOf_lt_length_iff.mpr (hx_mem u)
+      have hv : xs.idxOf (e v).1 < xs.length := List.idxOf_lt_length_iff.mpr (hx_mem v)
+      have h1 := compressCoord_add_one_iff hxs_pw hu hv
+      rwa [List.getElem_idxOf hu, List.getElem_idxOf hv] at h1
+    have hry_succ : ∀ u v, ry u + 1 = ry v ↔ (e u).2 + 1 = (e v).2 := fun u v ↦ by
+      have hu : ys.idxOf (e u).2 < ys.length := List.idxOf_lt_length_iff.mpr (hy_mem u)
+      have hv : ys.idxOf (e v).2 < ys.length := List.idxOf_lt_length_iff.mpr (hy_mem v)
+      have h1 := compressCoord_add_one_iff hys_pw hu hv
+      rwa [List.getElem_idxOf hu, List.getElem_idxOf hv] at h1
+    have hcomp_adj : ∀ u v,
+        gridAdjBool (rx u) (ry u) (rx v) (ry v) = true ↔ gridLatticeGraph.Adj (e u) (e v) := by
+      intro u v
+      rw [gridAdjBool_eq_true_iff_lattice, gridLatticeGraph_adj, gridLatticeGraph_adj]
+      have hx1 : ((rx u : ℤ) + 1 = (rx v : ℤ)) ↔ (e u).1 + 1 = (e v).1 :=
+        (by omega : ((rx u : ℤ) + 1 = (rx v : ℤ)) ↔ rx u + 1 = rx v).trans (hrx_succ u v)
+      have hx2 : ((rx v : ℤ) + 1 = (rx u : ℤ)) ↔ (e v).1 + 1 = (e u).1 :=
+        (by omega : ((rx v : ℤ) + 1 = (rx u : ℤ)) ↔ rx v + 1 = rx u).trans (hrx_succ v u)
+      have hy1 : ((ry u : ℤ) + 1 = (ry v : ℤ)) ↔ (e u).2 + 1 = (e v).2 :=
+        (by omega : ((ry u : ℤ) + 1 = (ry v : ℤ)) ↔ ry u + 1 = ry v).trans (hry_succ u v)
+      have hy2 : ((ry v : ℤ) + 1 = (ry u : ℤ)) ↔ (e v).2 + 1 = (e u).2 :=
+        (by omega : ((ry v : ℤ) + 1 = (ry u : ℤ)) ↔ ry v + 1 = ry u).trans (hry_succ v u)
+      have hxe : ((rx u : ℤ) = (rx v : ℤ)) ↔ (e u).1 = (e v).1 :=
+        (by omega : ((rx u : ℤ) = (rx v : ℤ)) ↔ rx u = rx v).trans (hrx_eq u v)
+      have hye : ((ry u : ℤ) = (ry v : ℤ)) ↔ (e u).2 = (e v).2 :=
+        (by omega : ((ry u : ℤ) = (ry v : ℤ)) ↔ ry u = ry v).trans (hry_eq u v)
+      simp only [hx1, hx2, hy1, hy2, hxe, hye]
+    let mkBlock (m : ℕ) : List Bool := List.replicate m true ++ List.replicate (2 * n - m) false
+    have hmkLen : ∀ m ≤ 2 * n, (mkBlock m).length = 2 * n := fun m hm ↦ by simp [mkBlock]; omega
+    have hmkCnt : ∀ m ≤ 2 * n, (mkBlock m).countP id = m := fun m _ ↦ by
       simp [mkBlock, List.countP_append, List.countP_replicate]
     let vtxOf (i : ℕ) : {x // x ∈ inst.graph.vertices} :=
       if hi : i < n then ⟨V[i]'hi, inst.graph.mem_distinctVertices.mp (List.getElem_mem hi)⟩
       else ⟨V[0]'(Nat.pos_of_ne_zero hn0),
         inst.graph.mem_distinctVertices.mp (List.getElem_mem (Nat.pos_of_ne_zero hn0))⟩
     let blocks : List (List Bool) :=
-      mkBlock a0 :: mkBlock b0 ::
-        ((List.range n).flatMap fun i ↦ [mkBlock (e (vtxOf i)).1.1, mkBlock (e (vtxOf i)).2.1])
-    have hblocks_len : blocks.length = 2 + 2 * n := by
-      simp only [blocks, List.length_cons, List.length_nil, List.length_flatMap, List.map_const',
+      (List.range n).flatMap fun i ↦ [mkBlock (rx (vtxOf i)), mkBlock (ry (vtxOf i))]
+    have hblocks_len : blocks.length = 2 * n := by
+      simp only [blocks, List.length_flatMap, List.map_const', List.length_cons, List.length_nil,
         List.sum_replicate, List.length_range, smul_eq_mul]
       omega
-    have hblocks_each : ∀ blk ∈ blocks, blk.length = n := by
+    have hblocks_each : ∀ blk ∈ blocks, blk.length = 2 * n := by
       intro blk hblk
-      rcases List.mem_cons.mp hblk with rfl | h1
-      · exact hmkLen a0 ha_le
-      · rcases List.mem_cons.mp h1 with rfl | h2
-        · exact hmkLen b0 hb_le
-        · obtain ⟨i, _, hmem⟩ := List.mem_flatMap.mp h2
-          simp only [List.mem_cons, List.not_mem_nil, or_false] at hmem
-          rcases hmem with rfl | rfl
-          · exact hmkLen _ (le_trans (Nat.le_of_lt (e (vtxOf i)).1.2) ha_le)
-          · exact hmkLen _ (le_trans (Nat.le_of_lt (e (vtxOf i)).2.2) hb_le)
+      obtain ⟨i, _, hmem⟩ := List.mem_flatMap.mp hblk
+      simp only [List.mem_cons, List.not_mem_nil, or_false] at hmem
+      rcases hmem with rfl | rfl
+      · exact hmkLen _ (le_of_lt (hrx_lt (vtxOf i)))
+      · exact hmkLen _ (le_of_lt (hry_lt (vtxOf i)))
     have hblocks_get_rc : ∀ (i : ℕ) (hi : i < n),
-        blocks[2 + 2 * i]'(by omega) = mkBlock (e (vtxOf i)).1.1 ∧
-        blocks[2 + 2 * i + 1]'(by omega) = mkBlock (e (vtxOf i)).2.1 := by
+        blocks[2 * i]'(by omega) = mkBlock (rx (vtxOf i)) ∧
+        blocks[2 * i + 1]'(by omega) = mkBlock (ry (vtxOf i)) := by
       intro i hi
       have hflat : ∀ (l : List ℕ) (f g : ℕ → List Bool) (j : ℕ) (hj : j < l.length),
           (l.flatMap fun x ↦ [f x, g x])[2 * j]'(by
@@ -424,53 +522,36 @@ private theorem checkGridThreeColors_complete (inst : PaintingInstance)
               show 2 * (j' + 1) = (2 * j') + 2 by omega,
               List.getElem_cons_succ]
             exact ih j' (by simpa using hj)
-      have hr := hflat (List.range n) (fun i ↦ mkBlock (e (vtxOf i)).1.1)
-        (fun i ↦ mkBlock (e (vtxOf i)).2.1) i (by simpa using hi)
+      have hr := hflat (List.range n) (fun i ↦ mkBlock (rx (vtxOf i)))
+        (fun i ↦ mkBlock (ry (vtxOf i))) i (by simpa using hi)
       simp only [List.getElem_range] at hr
-      simpa [blocks, show 2 + 2 * i = 2 * i + 2 by omega,
-        show 2 + 2 * i + 1 = (2 * i + 1) + 2 by omega] using hr
+      exact hr
     refine ⟨blocks.flatten, ?_, fun k ↦ ?_⟩
-    · have hflen : blocks.flatten.length = (2 + 2 * n) * n := by
+    · have hflen : blocks.flatten.length = (2 * n) * (2 * n) := by
         rw [List.length_flatten]
-        have hmap : blocks.map List.length = List.replicate blocks.length n :=
+        have hmap : blocks.map List.length = List.replicate blocks.length (2 * n) :=
           List.eq_replicate_iff.mpr ⟨by simp, fun l hl ↦ by
             obtain ⟨blk, hblk, rfl⟩ := List.mem_map.mp hl; exact hblocks_each blk hblk⟩
         rw [hmap, List.sum_replicate, smul_eq_mul, hblocks_len]
       rw [hflen]
-      simp only [Polynomial.eval_add, Polynomial.eval_mul, Polynomial.eval_ofNat,
-        Polynomial.eval_pow, Polynomial.eval_X]
+      simp only [Polynomial.eval_mul, Polynomial.eval_ofNat, Polynomial.eval_pow, Polynomial.eval_X]
       nlinarith
-    · have ha_val : ((blocks.flatten ++ List.replicate k false).take n).countP id = a0 := by
-        have hs := slice_countP_block n blocks hblocks_each 0 (by omega) k
-        simp only [Nat.zero_mul, List.drop_zero, blocks, List.getElem_cons_zero] at hs
-        rw [hs, hmkCnt a0 ha_le]
-      have hb_val :
-          (((blocks.flatten ++ List.replicate k false).drop n).take n).countP id = b0 := by
-        have hs := slice_countP_block n blocks hblocks_each 1 (by omega) k
-        simp only [one_mul, blocks, List.getElem_cons_succ, List.getElem_cons_zero] at hs
-        rw [hs, hmkCnt b0 hb_le]
-      have hrow_val : ∀ (i : ℕ) (hi : i < n),
-          gridRowOf (blocks.flatten ++ List.replicate k false) n i = (e (vtxOf i)).1.1 := by
+    · have hrow_val : ∀ (i : ℕ) (hi : i < n),
+          gridRowOf (blocks.flatten ++ List.replicate k false) n i = rx (vtxOf i) := by
         intro i hi
         unfold gridRowOf
-        have hs := slice_countP_block n blocks hblocks_each (2 + 2 * i) (by omega) k
-        rw [show (2 + 2 * i) * n = 2 * n + 2 * i * n by ring] at hs
-        rw [hs, (hblocks_get_rc i hi).1, hmkCnt _ (le_trans (Nat.le_of_lt (e (vtxOf i)).1.2) ha_le)]
+        have hs := slice_countP_block (2 * n) blocks hblocks_each (2 * i) (by omega) k
+        rw [hs, (hblocks_get_rc i hi).1, hmkCnt _ (le_of_lt (hrx_lt (vtxOf i)))]
       have hcol_val : ∀ (i : ℕ) (hi : i < n),
-          gridColOf (blocks.flatten ++ List.replicate k false) n i = (e (vtxOf i)).2.1 := by
+          gridColOf (blocks.flatten ++ List.replicate k false) n i = ry (vtxOf i) := by
         intro i hi
         unfold gridColOf
-        have hs := slice_countP_block n blocks hblocks_each (2 + 2 * i + 1) (by omega) k
-        rw [show (2 + 2 * i + 1) * n = 2 * n + (2 * i + 1) * n by ring] at hs
-        rw [hs, (hblocks_get_rc i hi).2, hmkCnt _ (le_trans (Nat.le_of_lt (e (vtxOf i)).2.2) hb_le)]
+        have hs := slice_countP_block (2 * n) blocks hblocks_each (2 * i + 1) (by omega) k
+        rw [hs, (hblocks_get_rc i hi).2, hmkCnt _ (le_of_lt (hry_lt (vtxOf i)))]
       unfold checkGridThreeColors
       dsimp only
       simp only [Bool.and_eq_true, decide_eq_true_eq, List.all_eq_true, List.mem_range]
-      refine ⟨⟨⟨⟨(atMostThreeColors_iff_usedColorsSorted inst).mp h3col, ?_⟩, ?_⟩, ?_⟩, ?_⟩
-      · rw [ha_val, hb_val]; exact hab0
-      · intro i hi
-        rw [ha_val, hb_val, hrow_val i hi, hcol_val i hi]
-        exact ⟨(e (vtxOf i)).1.2, (e (vtxOf i)).2.2⟩
+      refine ⟨⟨(atMostThreeColors_iff_usedColorsSorted inst).mp h3col, ?_⟩, ?_⟩
       · intro i hi j hj
         by_cases hij : i = j
         · simp [hij]
@@ -479,8 +560,9 @@ private theorem checkGridThreeColors_complete (inst : PaintingInstance)
           rw [hrow_val i hi, hrow_val j hj, hcol_val i hi, hcol_val j hj]
           by_contra hnot
           push Not at hnot
-          have heq : e (vtxOf i) = e (vtxOf j) :=
-            Prod.ext (Fin.ext hnot.1) (Fin.ext hnot.2)
+          have hxEq := (hrx_eq (vtxOf i) (vtxOf j)).mp hnot.1
+          have hyEq := (hry_eq (vtxOf i) (vtxOf j)).mp hnot.2
+          have heq : e (vtxOf i) = e (vtxOf j) := Prod.ext hxEq hyEq
           have hveq : vtxOf i = vtxOf j := e.injective heq
           have hval : V[i]'hi = V[j]'hj := by
             have hi' : i < n := hi
@@ -503,22 +585,19 @@ private theorem checkGridThreeColors_complete (inst : PaintingInstance)
           simp only [vtxOf, hj', ↓reduceDIte]; rfl
         rw [hgi, hgj]
         have hiff : inst.graph.adjBool (vtxOf i).1 (vtxOf j).1 = true ↔
-            gridAdjBool (e (vtxOf i)).1.1 (e (vtxOf i)).2.1
-              (e (vtxOf j)).1.1 (e (vtxOf j)).2.1 = true := by
-          rw [inst.graph.adjBool_eq_true_iff (vtxOf i).1 (vtxOf j).1,
-            gridAdjBool_eq_true_iff (e (vtxOf i)) (e (vtxOf j))]
+            gridAdjBool (rx (vtxOf i)) (ry (vtxOf i)) (rx (vtxOf j)) (ry (vtxOf j)) = true := by
+          rw [inst.graph.adjBool_eq_true_iff (vtxOf i).1 (vtxOf j).1, hcomp_adj]
           exact e.map_rel_iff'.symm
         cases hl : inst.graph.adjBool (vtxOf i).1 (vtxOf j).1 <;>
-          cases hr : gridAdjBool (e (vtxOf i)).1.1 (e (vtxOf i)).2.1
-            (e (vtxOf j)).1.1 (e (vtxOf j)).2.1 <;>
+          cases hr : gridAdjBool (rx (vtxOf i)) (ry (vtxOf i)) (rx (vtxOf j)) (ry (vtxOf j)) <;>
           simp_all
 
-/-- `MiniaturePaintingLang` restricted to 3-color rectangular grid graphs lies in `NP`. -/
+/-- `MiniaturePaintingLang` restricted to 3-color grid graphs lies in `NP`. -/
 theorem miniaturePainting_grid_threeColors_mem_NP :
     MiniaturePaintingLang (fun inst ↦ IsGridGraph inst.graph.induced ∧ AtMostThreeColors inst) ∈
       Cslib.Complexity.NP encPaintingDecisionInstance :=
   miniaturePainting_mem_NP_of_npPred
-    (2 * Polynomial.X ^ 2 + 2 * Polynomial.X)
+    (4 * Polynomial.X ^ 2)
     checkGridThreeColors
     computableInPolyTime_checkGridThreeColors
     checkGridThreeColors_sound

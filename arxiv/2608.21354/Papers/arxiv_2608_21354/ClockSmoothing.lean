@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: William Verreault, "Almost sure upper bound
-   for sums of random multiplicative functions and critical chaos", arXiv:2608.21354 (v1),
+   for sums of random multiplicative functions and critical chaos", arXiv:2608.21354 (v2),
    https://arxiv.org/abs/2608.21354. Original paper copyright (c) 2026 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -19,7 +19,7 @@ import Mathlib.Analysis.PSeries
 
 This module proves Lemma 3.3 (`lemma_smoothing`, `main.tex:887-1049`) of William Verreault,
 *"Almost sure upper bound for sums of random multiplicative functions and critical chaos"*
-(`arXiv:2608.21354v1`), under standard Lean axioms, combining:
+(`arXiv:2608.21354v2`), under standard Lean axioms, combining:
 
 * Pathwise near-layer smoothing (`clockNearSum_div_le`, `eq:near-clock`);
 * Far-layer second-moment decay via Rankin's bound and Mertens' sum (`clockFarSum_integral_le`,

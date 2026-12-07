@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Jianhua Zheng, Yang Xu, Yidan Chen, Haibin
    Kan, Guangyue Han, "Generalized Rank Weight and Extended Generalized Poset Weight Defined For
-   Codes Over Rings: A Galois Connection Approach", arXiv:2607.02377 (v1),
+   Codes Over Rings: A Galois Connection Approach", arXiv:2607.02377 (v4),
    https://arxiv.org/abs/2607.02377. Original paper copyright (c) 2026 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -23,13 +23,13 @@ import Mathlib.Order.Preorder.Finite
 import Mathlib.Tactic
 
 /-!
-# Galois Connection Foundations and Singleton Bounds (`arXiv:2607.02377v1`)
+# Galois Connection Foundations and Singleton Bounds (`arXiv:2607.02377v4`)
 
 Formalization of the poset ideal and support notions from Section 2, the Galois connection
 foundations on integer intervals from Section 2.1, and the coding-theoretic properties of Galois
 connections from Subsections 3.1--3.5 of Jianhua Zheng, Yang Xu, Yidan Chen, Haibin Kan, and
 Guangyue Han, *Generalized Rank Weight and Extended Generalized Poset Weight Defined For Codes
-Over Rings: A Galois Connection Approach* (`arXiv:2607.02377v1`), proved under standard Lean
+Over Rings: A Galois Connection Approach* (`arXiv:2607.02377v4`), proved under standard Lean
 axioms.
 
 ## Main declarations

@@ -1,7 +1,9 @@
 # The Kaplan–Meier Estimator as a Limit Function of Efron's Self-Consistency Iterations
 
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 - **Author**: Miroslav Bačák
-- **Source**: `arXiv:2607.27068v1` (2026-07-30), `selfconsistency.tex`
+- **Source**: `arXiv:2607.27068v2` (2026-07-30), `selfconsistency.tex`
 - **MSC 2020**: Primary `62N02`; Secondary `47H10`
 - **Umbrella module**: `Papers/arxiv-2607.27068.lean`
 
@@ -9,9 +11,9 @@
 
 The notes below record one statement discrepancy encountered while formalizing Miroslav Bačák,
 *"The Kaplan–Meier estimator as a limit function of Efron's self-consistency iterations"*
-(`arXiv:2607.27068v1`, `selfconsistency.tex`).
+(`arXiv:2607.27068v2`, `selfconsistency.tex`).
 
-### 1. Example 3.3 ("Convergence issues", `selfconsistency.tex`, lines 291–295, `arXiv:2607.27068v1`)
+### 1. Example 3.3 ("Convergence issues", `selfconsistency.tex`, lines 291–295, `arXiv:2607.27068v2`)
 
 #### Source Statement
 
@@ -74,14 +76,14 @@ $\widehat{S}_k(t_2) = 2^{-(k-1)}$ for all $k \ge 1$.
 - **Title**: *The Kaplan-Meier estimator as a limit function of Efron's self-consistency iterations*
 - **Author(s)**: Miroslav Bačák
 - **Copyright**: Copyright © 2026 Miroslav Bačák (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2607.27068v1 (`arXiv:2607.27068v1`)
+- **Source**: https://arxiv.org/abs/2607.27068v2 (`arXiv:2607.27068v2`)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` is an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
 
 ## Scope and Foundations
 
-This directory contains a complete Lean 4 formalization of `arXiv:2607.27068v1` in Lean with
+This directory contains a complete Lean 4 formalization of `arXiv:2607.27068v2` in Lean with
 standard axioms (`propext`, `Classical.choice`, `Quot.sound`). No external megatheorems or
 unproven conjecture hypotheses are used.
 

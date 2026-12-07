@@ -2,8 +2,8 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Benjamin Marsh, "Cyclic Shuffle Groups:
-   Universal Two-Transitivity and Complete Classification", arXiv:2608.12526,
-   https://arxiv.org/abs/2608.12526. Original paper copyright (c) 2026 the author(s), licensed
+   Universal Two-Transitivity and Complete Classification", arXiv:2608.12526v1,
+   https://arxiv.org/abs/2608.12526v1. Original paper copyright (c) 2026 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
    statements and proofs translated and formalized in Lean 4; no endorsement by the original
@@ -72,21 +72,21 @@ $\mathrm{Fin}(k \cdot n)$:
 
 ## Source correspondence
 
-`main.tex` (`arXiv:2608.12526`):
+`main.tex` (`arXiv:2608.12526v1`):
 - Section 1:
-  - `\label{eq:shuffle}`: `shufflePerm`, `shufflePerm_apply_add_mul`.
-  - `\label{eq:pile-cycle}`: `pileCyclePerm`, `pileCyclePerm_apply_add_mul`,
+  - Eq. (1): `shufflePerm`, `shufflePerm_apply_add_mul`.
+  - Eq. (2): `pileCyclePerm`, `pileCyclePerm_apply_add_mul`,
     `orderOf_pileCyclePerm`.
-  - `\label{eq:cyclic-shuffle-group}`: `cyclicShuffleGroup`, `cyclicPileGroup`,
+  - Eq. (3): `cyclicShuffleGroup`, `cyclicPileGroup`,
     `cyclicShuffleGroup_eq_closure_shuffle_mul_pileCycle`,
     `cyclicShuffleGroup_eq_pileShuffleGroup`.
-  - `\label{eq:residual-decomposition}`: `residualExp`, `residualPart`,
+  - Eq. (7): `residualExp`, `residualPart`,
     `pow_residualExp_mul_residualPart`, `not_dvd_residualPart`,
     `residualExp_eq_and_residualPart_eq_of_eq_pow_mul`.
-  - `\label{eq:residual-cycle-length}`: `residualCycleLength`,
+  - Eq. (8): `residualCycleLength`,
     `one_lt_residualCycleLength`, `three_le_residualCycleLength_of_odd`.
 - Section 4:
-  - `\label{eq:inverse-shuffle}`: `shufflePerm_symm_apply`, `val_shufflePerm_symm_apply`.
+  - Eq. (24): `shufflePerm_symm_apply`, `val_shufflePerm_symm_apply`.
 - Section 9:
   - `pilePerm`, `pilePermHom`, `pileShuffleGroup`, `pileShuffleGroup_eq_closure`,
     `cyclicShuffleGroup_le_pileShuffleGroup`.

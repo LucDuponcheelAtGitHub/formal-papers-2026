@@ -32,10 +32,12 @@ sharp stability counterexamples for the 5-dimensional dimensionless QSSA combine
 ## Main declarations
 
 * `Papers.arxiv_2601_10405.combinedX0`, `Papers.arxiv_2601_10405.combinedJacobianX0`,
-  `Papers.arxiv_2601_10405.charpoly_combinedJacobianX0`, and
-  `Papers.arxiv_2601_10405.not_isHurwitzStable_combinedJacobianX0`: Tumor-free equilibrium
+  `Papers.arxiv_2601_10405.charpoly_combinedJacobianX0`,
+  `Papers.arxiv_2601_10405.not_isHurwitzStable_combinedJacobianX0`,
+  `Papers.arxiv_2601_10405.exists_trajectory_escape_combinedX0`, and
+  `Papers.arxiv_2601_10405.not_lyapunovStable_combinedX0`: Tumor-free equilibrium
   $X^3_0 = (0, 0, 0, 0, 0)$, lower-triangular Jacobian, factored characteristic polynomial, and
-  instability.
+  both linearized and nonlinear Lyapunov instability.
 * `Papers.arxiv_2601_10405.combinedX1`, `Papers.arxiv_2601_10405.combinedJacobianX1`,
   `Papers.arxiv_2601_10405.charpoly_combinedJacobianX1`,
   `Papers.arxiv_2601_10405.isHurwitzStable_combinedJacobianX1_iff_treatmentFailure`, and
@@ -63,16 +65,15 @@ sharp stability counterexamples for the 5-dimensional dimensionless QSSA combine
 
 ## Source correspondence
 
-* Section 4.2.3, Theorem `\label{thm:stability32}`(1)–(4), and
-  Appendix D.4 of `arXiv:2601.10405v1`.
+* Section 4.2.3, Theorem 4(1)–(4), and Appendix D.4 of `arXiv:2601.10405v1`.
 
 ## Formalization Notes
 
-* In Appendix `\label{app:VV-VSV-Combined-Model}` of `arXiv:2601.10405v1`, $J(E^3_1)$ displays $0$
+* In Appendix D.4 of `arXiv:2601.10405v1`, $J(E^3_1)$ displays $0$
   at entry $(0, 2)$ rather than $-1$ (`combinedJacobianX1`); since column $0$ vanishes below row
   $0$, this display discrepancy does not affect the characteristic polynomial of $X^3_1$.
-* Theorem `\label{thm:stability32}`(3)–(4) (`Main_file.tex:498-499`) and Appendix
-  `\label{app:VV-VSV-Combined-Model}` (`Main_file.tex:1309, 1313`) of `arXiv:2601.10405v1` state
+* Theorem 4(3)–(4) (`Main_file.tex:498-499`) and Appendix D.4
+  (`Main_file.tex:1309, 1313`) of `arXiv:2601.10405v1` state
   that $X^1_c$ and $X^2_c$ are locally asymptotically stable in 5D whenever $\mathcal{R}_0^1 > 1$
   (resp. $\mathcal{R}_0^2 > 1$) and unstable whenever both hold. In fact 5D Hurwitz stability
   requires 3D Routh–Hurwitz stability plus subthreshold transverse invasion
@@ -86,7 +87,7 @@ sharp stability counterexamples for the 5-dimensional dimensionless QSSA combine
   `not_forall_strongSynergy_monotherapyBoundary_unstable`).
 -/
 
-@[expose] public section
+public section
 
 open Matrix
 open Polynomial (C aeval)
@@ -205,6 +206,7 @@ private lemma invasionR0_lt_aux {a b β δ κ u y : ℝ}
 /-! ### Section 1: Tumor-Free Equilibrium $X^3_0 = (0, 0, 0, 0, 0)$ -/
 
 /-- Tumor-free equilibrium state $X^3_0 = (0, 0, 0, 0, 0)$ of the 5D combined QSSA model. -/
+@[expose]
 def combinedX0 : Fin 5 → ℝ := 0
 /-- Definitional unfolding of `combinedX0`. -/
 theorem combinedX0_def : combinedX0 = (0 : Fin 5 → ℝ) := rfl
@@ -217,6 +219,7 @@ theorem combinedX0_def : combinedX0 = (0 : Fin 5 → ℝ) := rfl
     qssaVectorField p combinedX0 = 0 := qssaVectorField_zero p
 
 /-- Lower-triangular $5 \times 5$ Jacobian matrix of `qssaVectorField p` at $X^3_0 = 0$. -/
+@[expose]
 noncomputable def combinedJacobianX0 (p : NondimParams) : Matrix (Fin 5) (Fin 5) ℝ :=
   Matrix.of ![![1, 0, 0, 0, 0], ![0, -p.a₁, 0, 0, 0], ![0, 0, -p.a₂, 0, 0],
     ![0, p.b₁, 0, -p.δ₁, 0], ![0, 0, p.b₂, 0, -p.δ₂]]
@@ -297,6 +300,7 @@ theorem not_isHurwitzStable_combinedJacobianX0 (p : NondimParams) :
 /-! ### Section 2: Tumor-Dominant Equilibrium $X^3_1 = (1, 0, 0, 0, 0)$ -/
 
 /-- Tumor-dominant virus-free equilibrium state $X^3_1 = (1, 0, 0, 0, 0)$ of the 5D QSSA model. -/
+@[expose]
 def combinedX1 : Fin 5 → ℝ := mkQssaState 1 0 0 0 0
 /-- Definitional unfolding of `combinedX1`. -/
 theorem combinedX1_def : combinedX1 = mkQssaState 1 0 0 0 0 := rfl
@@ -312,10 +316,162 @@ theorem combinedX1_def : combinedX1 = mkQssaState 1 0 0 0 0 := rfl
 @[simp, grind =] theorem qssaVectorField_combinedX1 (p : NondimParams) :
     qssaVectorField p combinedX1 = 0 := qssaVectorField_tumorDominant p
 
+private noncomputable def logisticEscape5D (u₀ t : ℝ) : ℝ :=
+  u₀ * Real.exp t / (1 - u₀ + u₀ * Real.exp t)
+
+private lemma logisticEscape5D_pos {u₀ : ℝ} (hu₀ : u₀ ∈ Set.Ioo (0 : ℝ) 1) (t : ℝ) :
+    0 < logisticEscape5D u₀ t := by
+  have hden : 0 < 1 - u₀ + u₀ * Real.exp t := by
+    have h1 : 0 < 1 - u₀ := sub_pos.mpr hu₀.2
+    have h2 : 0 < u₀ * Real.exp t := mul_pos hu₀.1 (Real.exp_pos t)
+    linarith
+  exact div_pos (mul_pos hu₀.1 (Real.exp_pos t)) hden
+
+private lemma logisticEscape5D_lt_one {u₀ : ℝ} (hu₀ : u₀ ∈ Set.Ioo (0 : ℝ) 1) (t : ℝ) :
+    logisticEscape5D u₀ t < 1 := by
+  have hden : 0 < 1 - u₀ + u₀ * Real.exp t := by
+    have h1 : 0 < 1 - u₀ := sub_pos.mpr hu₀.2
+    have h2 : 0 < u₀ * Real.exp t := mul_pos hu₀.1 (Real.exp_pos t)
+    linarith
+  rw [logisticEscape5D, div_lt_one hden]
+  linarith [hu₀.2]
+
+private lemma logisticEscape5D_zero (u₀ : ℝ) : logisticEscape5D u₀ 0 = u₀ := by
+  simp [logisticEscape5D, Real.exp_zero]
+
+private lemma hasDerivAt_logisticEscape5D {u₀ : ℝ} (hu₀ : u₀ ∈ Set.Ioo (0 : ℝ) 1) (t : ℝ) :
+    HasDerivAt (logisticEscape5D u₀)
+      (logisticEscape5D u₀ t * (1 - logisticEscape5D u₀ t)) t := by
+  have hden : 1 - u₀ + u₀ * Real.exp t ≠ 0 := by
+    have h1 : 0 < 1 - u₀ := sub_pos.mpr hu₀.2
+    have h2 : 0 < u₀ * Real.exp t := mul_pos hu₀.1 (Real.exp_pos t)
+    linarith
+  have hnum : HasDerivAt (fun s ↦ u₀ * Real.exp s) (u₀ * Real.exp t) t :=
+    (Real.hasDerivAt_exp t).const_mul u₀
+  have hden' : HasDerivAt (fun s ↦ 1 - u₀ + u₀ * Real.exp s) (u₀ * Real.exp t) t :=
+    hnum.const_add (1 - u₀)
+  refine (hnum.div hden' hden).congr_deriv ?_
+  simp only [logisticEscape5D]
+  field_simp [hden]
+
+private lemma tendsto_logisticEscape5D {u₀ : ℝ} (hu₀ : u₀ ∈ Set.Ioo (0 : ℝ) 1) :
+    Filter.Tendsto (logisticEscape5D u₀) Filter.atTop (nhds 1) := by
+  have heq : logisticEscape5D u₀ = fun t ↦ u₀ / ((1 - u₀) * Real.exp (-t) + u₀) := by
+    ext t
+    rw [logisticEscape5D, Real.exp_neg]
+    have hexp : Real.exp t ≠ 0 := (Real.exp_pos t).ne'
+    field_simp [hexp]
+  rw [heq]
+  have hden :
+      Filter.Tendsto (fun t ↦ (1 - u₀) * Real.exp (-t) + u₀) Filter.atTop (nhds u₀) := by
+    simpa using ((Real.tendsto_exp_neg_atTop_nhds_zero.const_mul (1 - u₀)).add_const u₀)
+  have hlim := (tendsto_const_nhds (x := u₀)).div hden hu₀.1.ne'
+  simpa [Pi.div_def, div_self hu₀.1.ne'] using hlim
+
+private lemma norm_mkQssaState_zero_rest (u : ℝ) : ‖mkQssaState u 0 0 0 0‖ = |u| := by
+  apply le_antisymm
+  · rw [pi_norm_le_iff_of_nonneg (abs_nonneg u)]
+    intro i; fin_cases i <;> simp
+  · simpa using norm_le_pi_norm (mkQssaState u 0 0 0 0) 0
+
+/-- Explicit nonlinear trajectory divergence from the tumor-free 5D equilibrium
+$X^3_0 = (0, 0, 0, 0, 0)$ (Theorem 4(1), `Main_file.tex:496`): for any positive parameter set
+`hp : p.IsPositive`, any perturbation bound `δ > 0`, and any escape radius `r ∈ (0, 1)`, there
+exists a global solution `x : ℝ → Fin 5 → ℝ` of `qssaVectorField p` remaining inside the invariant
+biological domain $\Omega(p) = \mathrm{boundedDomain}\;p$ with `0 < ‖x 0 - combinedX0‖ < δ` that
+converges to $X^3_1 = (1, 0, 0, 0, 0)$ as $t \to \infty$ and escapes the $r$-ball around $X^3_0$
+(`∀ t ≥ T, r ≤ ‖x t - combinedX0‖`). -/
+theorem exists_trajectory_escape_combinedX0 {p : NondimParams} (hp : p.IsPositive)
+    {δ r : ℝ} (hδ : 0 < δ) (hr : r ∈ Set.Ioo (0 : ℝ) 1) :
+    ∃ x : ℝ → Fin 5 → ℝ,
+      (∀ t : ℝ, HasDerivAt x (qssaVectorField p (x t)) t) ∧
+      (∀ t : ℝ, x t ∈ boundedDomain p) ∧
+      0 < ‖x 0 - combinedX0‖ ∧ ‖x 0 - combinedX0‖ < δ ∧
+      Filter.Tendsto x Filter.atTop (nhds combinedX1) ∧
+      ∃ T ≥ (0 : ℝ), ∀ t ≥ T, r ≤ ‖x t - combinedX0‖ := by
+  let u₀ : ℝ := min (δ / 2) (1 / 2)
+  have hu₀ : u₀ ∈ Set.Ioo (0 : ℝ) 1 := by
+    refine ⟨lt_min (half_pos hδ) (by norm_num), lt_of_le_of_lt (min_le_right _ _) (by norm_num)⟩
+  let x : ℝ → Fin 5 → ℝ := fun t ↦ mkQssaState (logisticEscape5D u₀ t) 0 0 0 0
+  refine ⟨x, ?_, ?_, ?_, ?_, ?_, ?_⟩
+  · intro t
+    let v := mkQssaState (logisticEscape5D u₀ t * (1 - logisticEscape5D u₀ t)) (0 : ℝ) 0 0 0
+    have hvf : qssaVectorField p (x t) = v := by
+      ext i; fin_cases i <;> simp [x, v]
+    rw [hvf, hasDerivAt_iff_hasFDerivAt]
+    have hpi : HasFDerivAt x
+        (ContinuousLinearMap.pi fun i : Fin 5 ↦ (1 : ℝ →L[ℝ] ℝ).smulRight (v i)) t := by
+      rw [hasFDerivAt_pi]
+      intro i; fin_cases i
+      · exact (hasDerivAt_logisticEscape5D hu₀ t).hasFDerivAt
+      · exact (hasDerivAt_const t (0 : ℝ)).hasFDerivAt
+      · exact (hasDerivAt_const t (0 : ℝ)).hasFDerivAt
+      · exact (hasDerivAt_const t (0 : ℝ)).hasFDerivAt
+      · exact (hasDerivAt_const t (0 : ℝ)).hasFDerivAt
+    have hclm : ContinuousLinearMap.pi (fun i : Fin 5 ↦ (1 : ℝ →L[ℝ] ℝ).smulRight (v i)) =
+        ContinuousLinearMap.toSpanSingleton ℝ v := by
+      apply ContinuousLinearMap.ext_ring; funext i; simp
+    rw [← hclm]
+    exact hpi
+  · intro t
+    rw [mem_boundedDomain_iff_coords]
+    have hpos := logisticEscape5D_pos hu₀ t
+    have hlt := logisticEscape5D_lt_one hu₀ t
+    refine ⟨fun i ↦ ?_, by simpa [x] using hlt.le, ?_, ?_⟩
+    · fin_cases i <;> simp [x, hpos.le]
+    · simp only [x, mkQssaState_three]
+      exact div_nonneg hp.b₁_pos.le hp.δ₁_pos.le
+    · simp only [x, mkQssaState_four]
+      exact div_nonneg hp.b₂_pos.le hp.δ₂_pos.le
+  · simp [x, combinedX0, logisticEscape5D_zero, norm_mkQssaState_zero_rest,
+      abs_of_pos hu₀.1, hu₀.1]
+  · simp only [x, combinedX0, sub_zero, logisticEscape5D_zero, norm_mkQssaState_zero_rest,
+      abs_of_pos hu₀.1]
+    exact lt_of_le_of_lt (min_le_left _ _) (half_lt_self hδ)
+  · rw [tendsto_pi_nhds]
+    intro i; fin_cases i
+    · simpa [x, combinedX1] using tendsto_logisticEscape5D hu₀
+    · simp [x, combinedX1]
+    · simp [x, combinedX1]
+    · simp [x, combinedX1]
+    · simp [x, combinedX1]
+  · obtain ⟨T₀, hT₀⟩ := Filter.eventually_atTop.mp
+      ((tendsto_logisticEscape5D hu₀).eventually (Ioi_mem_nhds hr.2))
+    refine ⟨max T₀ 0, le_max_right _ _, fun t ht ↦ ?_⟩
+    have hpos := (logisticEscape5D_pos hu₀ t).le
+    have hgt : r < logisticEscape5D u₀ t := hT₀ t (le_trans (le_max_left _ _) ht)
+    simpa [x, combinedX0, norm_mkQssaState_zero_rest, abs_of_nonneg hpos] using hgt.le
+
+/-- Nonlinear Lyapunov instability of the tumor-free 5D equilibrium $X^3_0 = (0, 0, 0, 0, 0)$
+(Theorem 4(1), `Main_file.tex:496`): for every radius $r \in (0, 1)$, no $\delta > 0$ keeps all
+trajectories in $\Omega(p) = \mathrm{boundedDomain}\;p$ starting within $\delta$ of $X^3_0$
+inside the $r$-ball around $X^3_0$ for all $t \ge 0$. -/
+theorem not_lyapunovStable_combinedX0 {p : NondimParams} (hp : p.IsPositive)
+    {r : ℝ} (hr : r ∈ Set.Ioo (0 : ℝ) 1) :
+    ¬ ∃ δ > (0 : ℝ),
+      ∀ x : ℝ → Fin 5 → ℝ, ContinuousOn x (Set.Ici 0) →
+        (∀ t ∈ Set.Ici (0 : ℝ),
+          HasDerivWithinAt x (qssaVectorField p (x t)) (Set.Ici 0) t) →
+        (∀ t ∈ Set.Ici (0 : ℝ), x t ∈ boundedDomain p) →
+        ‖x 0 - combinedX0‖ < δ →
+        ∀ t ≥ (0 : ℝ), ‖x t - combinedX0‖ < r := by
+  rintro ⟨δ, hδ, hstab⟩
+  obtain ⟨x, hderiv, hdom, _, hx0, _, T, hT0, hT⟩ :=
+    exists_trajectory_escape_combinedX0 hp hδ hr
+  have hcont : ContinuousOn x (Set.Ici 0) :=
+    fun t _ ↦ (hderiv t).continuousAt.continuousWithinAt
+  have hderivWithin : ∀ t ∈ Set.Ici (0 : ℝ),
+      HasDerivWithinAt x (qssaVectorField p (x t)) (Set.Ici 0) t :=
+    fun t _ ↦ (hderiv t).hasDerivWithinAt
+  have hdom' : ∀ t ∈ Set.Ici (0 : ℝ), x t ∈ boundedDomain p := fun t _ ↦ hdom t
+  have hlt := hstab x hcont hderivWithin hdom' hx0 T hT0
+  exact absurd (hT T le_rfl) (not_le_of_gt hlt)
+
 /-- Explicit $5 \times 5$ Jacobian matrix of `qssaVectorField p` at $X^3_1 = (1, 0, 0, 0, 0)$.
-Entry $(0, 2)$ equals $-1$; the display matrix $J(E^3_1)$ in Appendix
-`\label{app:VV-VSV-Combined-Model}` prints $0$ at $(0, 2)$, which does not affect the characteristic
+Entry $(0, 2)$ equals $-1$; the display matrix $J(E^3_1)$ in
+Appendix D.4 prints $0$ at $(0, 2)$, which does not affect the characteristic
 polynomial since column $0$ vanishes below row $0$. -/
+@[expose]
 noncomputable def combinedJacobianX1 (p : NondimParams) : Matrix (Fin 5) (Fin 5) ℝ :=
   Matrix.of ![![-1, -1, -1, -p.β₁ / (p.κ₁ + 1), -p.β₂ / (p.κ₂ + 1)],
     ![0, -p.a₁, 0, p.β₁ / (p.κ₁ + 1), 0], ![0, 0, -p.a₂, 0, p.β₂ / (p.κ₂ + 1)],
@@ -467,6 +623,7 @@ theorem existsUnique_pos_vvBoundaryEquilibrium_iff {p : NondimParams} (hp : p.Is
 
 /-- Transverse $2 \times 2$ VSV invasion Jacobian block at `embedVVOnly X = (y_u, y_1, 0, x_1, 0)`.
 -/
+@[expose]
 noncomputable def vsvInvasionBlock (p : NondimParams) (X : Fin 3 → ℝ) : Matrix (Fin 2) (Fin 2) ℝ :=
   Matrix.of ![![-p.a₂, p.β₂ * X 0 / (p.κ₂ + X 0 + X 1)],
     ![p.b₂, -p.β₂ * X 0 / (p.κ₂ + X 0 + X 1) - p.δ₂]]
@@ -478,6 +635,7 @@ theorem vsvInvasionBlock_def (p : NondimParams) (X : Fin 3 → ℝ) :
 
 /-- Transverse VSV invasion reproduction number into an embedded VV-only state
 $X = (y_u, y_1, x_1)$: `b₂ * β₂ * y_u / (a₂ * (δ₂ * (κ₂ + y_u + y₁) + β₂ * y_u))`. -/
+@[expose]
 noncomputable def vsvInvasionR0 (p : NondimParams) (X : Fin 3 → ℝ) : ℝ :=
   p.b₂ * p.β₂ * X 0 / (p.a₂ * (p.δ₂ * (p.κ₂ + X 0 + X 1) + p.β₂ * X 0))
 
@@ -656,6 +814,7 @@ theorem exists_pos_vsvBoundaryEquilibrium_iff {p : NondimParams} (hp : p.IsPosit
 
 /-- Transverse $2 \times 2$ VV invasion Jacobian block at `embedVSVOnly X = (y_u, 0, y_2, 0, x_2)`.
 -/
+@[expose]
 noncomputable def vvInvasionBlock (p : NondimParams) (X : Fin 3 → ℝ) : Matrix (Fin 2) (Fin 2) ℝ :=
   Matrix.of ![![-p.a₁, p.β₁ * X 0 / (p.κ₁ + X 0 + X 1)],
     ![p.b₁, -p.β₁ * X 0 / (p.κ₁ + X 0 + X 1) - p.δ₁]]
@@ -667,6 +826,7 @@ theorem vvInvasionBlock_def (p : NondimParams) (X : Fin 3 → ℝ) :
 
 /-- Transverse VV invasion reproduction number into an embedded VSV-only state
 $X = (y_u, y_2, x_2)$: `b₁ * β₁ * y_u / (a₁ * (δ₁ * (κ₁ + y_u + y₂) + β₁ * y_u))`. -/
+@[expose]
 noncomputable def vvInvasionR0 (p : NondimParams) (X : Fin 3 → ℝ) : ℝ :=
   p.b₁ * p.β₁ * X 0 / (p.a₁ * (p.δ₁ * (p.κ₁ + X 0 + X 1) + p.β₁ * X 0))
 
@@ -813,7 +973,7 @@ theorem exists_pos_vsvOnlyEquilibrium_strongSynergy_hurwitz5D :
       (by norm_num) (by norm_num), vvInvasionR0_def]
     simp only [vsvWitnessParams, mkMonoState_zero, mkMonoState_one]; norm_num
 
-/-- Universal disproof of Theorem `\label{thm:stability32}`(3) (`Main_file.tex:498`): it is
+/-- Universal disproof of Theorem 4(3) (`Main_file.tex:498`): it is
 false that every positive VV-only equilibrium `embedVVOnly X` under
 $a_1 (\delta_1 + \beta_1 + \delta_1 \kappa_1) < b_1 \beta_1$ is 5D-Hurwitz-stable. -/
 theorem not_forall_pos_vvOnlyEquilibrium_hurwitz5D :
@@ -826,7 +986,7 @@ theorem not_forall_pos_vvOnlyEquilibrium_hurwitz5D :
     exists_pos_vvOnlyEquilibrium_hurwitz3D_not_hurwitz5D
   exact hnot (h p X hp hlt hX)
 
-/-- Universal disproof of Theorem `\label{thm:stability32}`(4) (`Main_file.tex:499`): it is
+/-- Universal disproof of Theorem 4(4) (`Main_file.tex:499`): it is
 false that every positive VSV-only equilibrium `embedVSVOnly X` under
 $a_2 (\delta_2 + \beta_2 + \delta_2 \kappa_2) < b_2 \beta_2$ is 5D-Hurwitz-stable. -/
 theorem not_forall_pos_vsvOnlyEquilibrium_hurwitz5D :
@@ -839,7 +999,7 @@ theorem not_forall_pos_vsvOnlyEquilibrium_hurwitz5D :
     exists_pos_vsvOnlyEquilibrium_hurwitz3D_not_hurwitz5D
   exact hnot (h p X hp hlt hX)
 
-/-- Universal disproof of Appendix `\label{app:VV-VSV-Combined-Model}` (`Main_file.tex:1313`):
+/-- Universal disproof of Appendix D.4 (`Main_file.tex:1313`):
 when both $\mathcal{R}_0^1 > 1$ and $\mathcal{R}_0^2 > 1$ (`IsStrongSynergyRegime p`), it is
 false that all positive monotherapy boundary equilibria $X^1_c$ and $X^2_c$ are 5D-unstable. -/
 theorem not_forall_strongSynergy_monotherapyBoundary_unstable :

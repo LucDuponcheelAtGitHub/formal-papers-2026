@@ -1,7 +1,7 @@
 module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Jung-hun Kim, Vianney Perchet, "Effective
-   Horizons for Prophet Inequalities with Discounted I.I.D. Rewards", arXiv:2606.30118 (v1),
+   Horizons for Prophet Inequalities with Discounted I.I.D. Rewards", arXiv:2606.30118 (v2),
    https://arxiv.org/abs/2606.30118. Original paper copyright (c) 2026 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -17,7 +17,7 @@ import Mathlib.MeasureTheory.Integral.DominatedConvergence
 /-!
 # Infinite-Horizon Continuous-Decay Impossibility (Theorem 8)
 
-Probability-space formalization of Theorem 8 of `arXiv:2606.30118v1`
+Probability-space formalization of Theorem 8 of `arXiv:2606.30118v2`
 (`infinite.tex` Section 7; `proof_S=n.tex` Appendix A.9):
 
 1. **Truncated stopping-time DP domination**: for any natural-filtration stopping time

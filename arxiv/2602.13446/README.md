@@ -1,5 +1,7 @@
 # End-to-End NOMA with Perfect and Quantized CSI Over Rayleigh Fading Channels (`arXiv:2602.13446v1`)
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of the mathematical definitions, channel-distribution laws, training objectives, quantization optimality properties, and QPSK–QPSK NOMA symbol and bit error rate results from:
 
 > Selma Benouadah, Mojtaba Vaezi, Ruizhan Shen, and Hamid Jafarkhani, *End-to-End NOMA with Perfect and Quantized CSI Over Rayleigh Fading Channels*, `arXiv:2602.13446v1` (2026).

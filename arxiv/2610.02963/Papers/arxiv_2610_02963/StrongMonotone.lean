@@ -65,13 +65,13 @@ Anchored to `Manuscript.tex` (`arXiv:2610.02963`):
   `summable_asppaPhi_sq_mul_norm_asppaA_succ_sq`,
   `tendsto_asppaPhi_sq_mul_norm_asppaA_succ_sq_zero`,
   `isLittleO_norm_asppaA_succ_sq_inv_asppaPhi_sq`.
-- `\label{sec:3}` and `\label{eq:contraction}` (lines 499–509):
+- Section 4.1 and Eq. (4.1) (lines 499–509):
   `gramRegMap`, `gramRegOp`, `isMaximalMonotone_gramRegOp`, `isSetStronglyMonotone_gramRegOp`,
   `zeroSet_gramRegOp`, `stronglyMonotoneContractionOp`,
   `lipschitzWith_stronglyMonotoneContractionOp`,
   `contractingWith_stronglyMonotoneContractionOp`,
   `fixedPoints_stronglyMonotoneContractionOp`.
-- `\label{eq:lasso}` and `\label{eq:lasso3}` (lines 534–566):
+- Eq. (4.2) and Eq. (4.4) (Section 4.2, lines 534–566):
   `lassoObj`, `lassoSaddleObj`, `bddAbove_range_lassoSaddleObj`, `lassoSaddleObj_le_lassoObj`,
   `lassoSaddleObj_eq_lassoObj_at_residual`, `csSup_range_lassoSaddleObj_eq_lassoObj`.
 
@@ -81,7 +81,7 @@ See `README.md#formalization-notes` for a minor proof-step note on the sign bran
 in Section 3.2 (the theorem statement itself holds as stated and is proved without gaps).
 -/
 
-@[expose] public section
+public section
 
 open Asymptotics MonotoneOperator
 open scoped InnerProductSpace NNReal
@@ -451,7 +451,7 @@ variable {m n : ℕ}
 
 /-- Linear map $x \mapsto \mu (M M^\top + I) x$ on Euclidean space $\mathbb{R}^m$ associated with
 a matrix $M \in \mathbb{R}^{m \times n}$ and scalar $\mu \in \mathbb{R}$. -/
-noncomputable def gramRegMap (μ : ℝ) (M : Matrix (Fin m) (Fin n) ℝ)
+@[expose] noncomputable def gramRegMap (μ : ℝ) (M : Matrix (Fin m) (Fin n) ℝ)
     (x : EuclideanSpace ℝ (Fin m)) : EuclideanSpace ℝ (Fin m) :=
   μ • WithLp.toLp 2 ((M * M.transpose + 1).mulVec x.ofLp)
 
@@ -462,7 +462,7 @@ theorem gramRegMap_def (μ : ℝ) (M : Matrix (Fin m) (Fin n) ℝ)
 
 /-- Set-valued lift `ofFun (gramRegMap μ M)` of the regularized Gram matrix operator
 $x \mapsto \mu (M M^\top + I) x$ on $\mathbb{R}^m$. -/
-noncomputable def gramRegOp (μ : ℝ) (M : Matrix (Fin m) (Fin n) ℝ) :
+@[expose] noncomputable def gramRegOp (μ : ℝ) (M : Matrix (Fin m) (Fin n) ℝ) :
     EuclideanSpace ℝ (Fin m) → Set (EuclideanSpace ℝ (Fin m)) :=
   ofFun (gramRegMap μ M)
 
@@ -575,7 +575,8 @@ variable {H : Type*} [AddCommGroup H] [Module ℝ H]
 /-- Over-relaxed resolvent contraction operator
 $T(x) = \bigl(1 + \frac{1}{1 + 2\mu}\bigr) J_A(x) - \frac{1}{1 + 2\mu} x$ associated with a
 $\mu$-strongly monotone operator $A$. -/
-noncomputable def stronglyMonotoneContractionOp (A : H → Set H) (μ : ℝ) (x : H) : H :=
+@[expose] noncomputable def stronglyMonotoneContractionOp (A : H → Set H) (μ : ℝ)
+    (x : H) : H :=
   (1 + 1 / (1 + 2 * μ)) • resolvent A 1 x - (1 / (1 + 2 * μ)) • x
 
 /-- Definitional unfolding of `stronglyMonotoneContractionOp`. -/
@@ -670,7 +671,7 @@ variable {m n : ℕ}
 /-- Primal LASSO objective $\frac{1}{2} \|M u - b\|_2^2 + \lambda \|u\|_1$ for
 $M \in \mathbb{R}^{m \times n}$, $b \in \mathbb{R}^m$, $\lambda \in \mathbb{R}$, and
 $u \in \mathbb{R}^n$. -/
-noncomputable def lassoObj (M : Matrix (Fin m) (Fin n) ℝ) (b : EuclideanSpace ℝ (Fin m))
+@[expose] noncomputable def lassoObj (M : Matrix (Fin m) (Fin n) ℝ) (b : EuclideanSpace ℝ (Fin m))
     (lam : ℝ) (u : EuclideanSpace ℝ (Fin n)) : ℝ :=
   1 / 2 * ‖WithLp.toLp 2 (M.mulVec u.ofLp) - b‖ ^ 2 + lam * ∑ i : Fin n, |u i|
 
@@ -683,7 +684,7 @@ theorem lassoObj_def (M : Matrix (Fin m) (Fin n) ℝ) (b : EuclideanSpace ℝ (F
 /-- Primal-dual Fenchel saddle objective
 $\lambda \|u\|_1 + \langle M u, v \rangle - \frac{1}{2} \|v\|_2^2 - \langle b, v \rangle$ for the
 LASSO problem. -/
-noncomputable def lassoSaddleObj (M : Matrix (Fin m) (Fin n) ℝ)
+@[expose] noncomputable def lassoSaddleObj (M : Matrix (Fin m) (Fin n) ℝ)
     (b : EuclideanSpace ℝ (Fin m)) (lam : ℝ) (u : EuclideanSpace ℝ (Fin n))
     (v : EuclideanSpace ℝ (Fin m)) : ℝ :=
   lam * ∑ i : Fin n, |u i| + ⟪WithLp.toLp 2 (M.mulVec u.ofLp), v⟫_ℝ -

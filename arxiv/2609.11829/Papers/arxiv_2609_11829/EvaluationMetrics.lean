@@ -2,7 +2,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Romain Puech, Joseph Ye, Danique de Moor,
    Ana Trišović, and Dimitris Bertsimas, "WFDroneBench: A Benchmark for Sensor Placement and
-   Drone Routing for Wildfire Detection", arXiv:2609.11829 (v1),
+   Drone Routing for Wildfire Detection", arXiv:2609.11829 (v3),
    https://arxiv.org/abs/2609.11829v1. Original paper copyright (c) 2026 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -17,7 +17,7 @@ public import Papers.arxiv_2609_11829.GridEnvironment
 # Standardized Wildfire Detection Evaluation Metrics and Benchmark Leaderboards
 
 This module formalizes the eight standardized evaluation metrics for proactive wildfire detection
-and the empirical benchmark leaderboards and secondary performance tables of `arXiv:2609.11829v1`:
+and the empirical benchmark leaderboards and secondary performance tables of `arXiv:2609.11829v3`:
 Mean Detection Time (`Papers.arxiv_2609_11829.meanDetectionTime`, MDT) and unconditional delay
 (`Papers.arxiv_2609_11829.unconditionalMeanDelay`), Scenario Burn Fraction and Mean Fire Size at
 Detection (`Papers.arxiv_2609_11829.scenarioBurnFraction`,
@@ -80,7 +80,7 @@ exact rational transcriptions of the static BP leaderboard
 
 ## Source correspondence
 
-- `neurips_2026.tex` (`arXiv:2609.11829v1`):
+- `neurips_2026.tex` (`arXiv:2609.11829v3`):
   - Preamble (`\layoutsNo`, `\scenariosNo`, `\historicalNo`), `\label{subsec:benchmarkdatasets}`,
     `\label{sec:experiments}`: `Papers.arxiv_2609_11829.totalBenchmarkLayouts`,
     `Papers.arxiv_2609_11829.totalBenchmarkScenarios`,
@@ -114,7 +114,7 @@ exact rational transcriptions of the static BP leaderboard
 
 ## Formalization notes
 
-Two minor notation discrepancies in `arXiv:2609.11829v1` (`\label{subsec:evaluationmetrics}` and
+Two minor notation discrepancies in `arXiv:2609.11829v3` (`\label{subsec:evaluationmetrics}` and
 `\label{tab:evaluation metrics}`) are handled explicitly:
 
 1. **Conditional vs. unconditional denominator in Mean Detection Time**:

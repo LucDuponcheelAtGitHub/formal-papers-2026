@@ -613,9 +613,8 @@ private lemma core_sq_expectation_poly (f00 f01 f10 f11 : ℝ) (df : ℕ → ℝ
   norm_num
   ring
 
-/-- Theorem (`\label{thm:convex-minimal-dmi-estimator-with-binary-alphabet-variance}`, falling
-factorial form): for all `4 ≤ k` and every binary joint distribution `F`, the variance of
-`convexMinimalDMI k` equals `dmiVarianceFormulaDesc k F`. -/
+/-- Theorem 54 (falling factorial form): for all `4 ≤ k` and every binary joint distribution `F`,
+the variance of `convexMinimalDMI k` equals `dmiVarianceFormulaDesc k F`. -/
 theorem sampleVariance_convexMinimalDMI_eq_desc {k : ℕ} (hk : 4 ≤ k) (F : PMF (Fin 2 × Fin 2)) :
     sampleVariance F (convexMinimalDMI k) = dmiVarianceFormulaDesc k F := by
   rw [sampleVariance_eq_sub_sq]
@@ -698,9 +697,8 @@ private lemma cast_descFactorial_eq_div {k m : ℕ} (hm : m ≤ k) :
   have hne : ((k - m).factorial : ℝ) ≠ 0 := Nat.cast_ne_zero.mpr (Nat.factorial_ne_zero _)
   exact (eq_div_iff_mul_eq hne).mpr (by linarith)
 
-/-- Theorem (`\label{thm:convex-minimal-dmi-estimator-with-binary-alphabet-variance}`, factorial
-ratio form): for all `8 ≤ k` and every binary joint distribution `F`, the variance of
-`convexMinimalDMI k` equals `dmiVarianceFormulaFact k F`. -/
+/-- Theorem 54 (factorial ratio form): for all `8 ≤ k` and every binary joint distribution `F`,
+the variance of `convexMinimalDMI k` equals `dmiVarianceFormulaFact k F`. -/
 theorem sampleVariance_convexMinimalDMI_eq_fact {k : ℕ} (hk : 8 ≤ k) (F : PMF (Fin 2 × Fin 2)) :
     sampleVariance F (convexMinimalDMI k) = dmiVarianceFormulaFact k F := by
   rw [sampleVariance_convexMinimalDMI_eq_desc (by omega) F, dmiVarianceFormulaDesc_def,

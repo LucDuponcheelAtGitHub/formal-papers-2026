@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Witold Bednorz, Rafał Martynek, Rafał
    Meller, "Operator-norm Sudakov minoration for Gaussian chaos of order two",
-   arXiv:2609.23558 (v1), https://arxiv.org/abs/2609.23558. Original paper copyright (c) 2026
+   arXiv:2609.23558 (v2), https://arxiv.org/abs/2609.23558. Original paper copyright (c) 2026
    the author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/),
    provided without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
    Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
@@ -18,7 +18,7 @@ import TauCeti.Analysis.Matrix.L2OpNorm
 # Adaptive Gaussian Experiment and Weighted Entropy Inequality for Coisometries
 
 This module completes the proof of the weighted conditional-entropy inequality for separated
-coisometries (`arXiv:2609.23558v1`, Section 2, Theorem 2.1) in Lean with standard Lean axioms:
+coisometries (`arXiv:2609.23558v2`, Section 2, Theorem 2.1) in Lean with standard Lean axioms:
 
 1. **Single-query potential, Shannon, and conditional-entropy drift**: along any active Gaussian
    query along a unit direction $x \in S^{r-1}$ with posterior row variance $v(\nu) > \kappa > 0$,

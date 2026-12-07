@@ -32,7 +32,7 @@ pulse algorithm from Section 8 of Leiva, Medaglia, and Zuluaga
 ## Source correspondence
 
 Anchored to `main.tex` (`arXiv:2606.23841v1`, Section 8):
-- `\label{sec:spp}` (lines 840–846): `pathCost`, `pathTravelTime`, `IsIndepBezierTravelTime`,
+- Section 8 (`main.tex:839-846`): `pathCost`, `pathTravelTime`, `IsIndepBezierTravelTime`,
   `IsAlphaReliablePath`, `IsShortestAlphaReliablePath`,
   `not_isAlphaReliablePath_append_of_optimistic_lt`,
   `not_isAlphaReliablePath_append_of_support_lower_bound`.
@@ -42,7 +42,7 @@ Anchored to `main.tex` (`arXiv:2606.23841v1`, Section 8):
 None.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2606_23841
 
@@ -55,6 +55,7 @@ section ShortestAlphaReliablePath
 
 /-- Deterministic total cost $c(\mathcal{P}) = \sum_{e \in \mathcal{P}} c_e$ of an edge sequence
 `p : List E`. -/
+@[expose]
 def pathCost {E : Type*} (cost : E → ℝ) (p : List E) : ℝ :=
   (p.map cost).sum
 
@@ -84,6 +85,7 @@ theorem pathCost_nonneg {E : Type*} {cost : E → ℝ} (hcost : ∀ e : E, 0 ≤
 
 /-- Random total travel time $\tilde{t}(\mathcal{P}) = \sum_{e \in \mathcal{P}} \tilde{t}_e$ of a
 path `p : List E` under edge travel times `τ : E → Ω → ℝ`. -/
+@[expose]
 def pathTravelTime {E Ω : Type*} (τ : E → Ω → ℝ) (p : List E) (ω : Ω) : ℝ :=
   (p.map (fun e ↦ τ e ω)).sum
 
@@ -109,6 +111,7 @@ theorem pathTravelTime_append {E Ω : Type*} (τ : E → Ω → ℝ) (p₁ p₂ 
 `τ e` are mutually independent random variables (`iIndepFun τ P`), each distributed according to
 `bezierMeasure (n e) (ctrl e).1 (ctrl e).2` for a valid Bézier parameter pair
 `ctrl e ∈ bezierValidSet (n e) (a e) (b e)`. -/
+@[expose]
 def IsIndepBezierTravelTime {E Ω : Type*} [MeasurableSpace Ω] (P : Measure Ω)
     (τ : E → Ω → ℝ) (n : E → ℕ) (a b : E → ℝ)
     (ctrl : ∀ e : E, EuclideanSpace ℝ (Fin (n e + 1)) × EuclideanSpace ℝ (Fin (n e + 1))) :
@@ -181,6 +184,7 @@ theorem ae_le_pathTravelTime_of_isIndepBezierTravelTime {E Ω : Type*} [Measurab
 
 /-- Chance constraint $\mathbb{P}[\tilde{t}(\mathcal{P}) \le T] \ge \alpha$ defining an
 $\alpha$-reliable path with time budget $T$. -/
+@[expose]
 def IsAlphaReliablePath {E Ω : Type*} [MeasurableSpace Ω] (P : Measure Ω)
     (τ : E → Ω → ℝ) (T α : ℝ) (p : List E) : Prop :=
   α ≤ P.real {ω | pathTravelTime τ p ω ≤ T}
@@ -197,6 +201,7 @@ theorem isAlphaReliablePath_iff {E Ω : Type*} [MeasurableSpace Ω] (P : Measure
 
 /-- Shortest $\alpha$-reliable path (S-$\alpha$RP) optimality: `pStar` is a valid $\alpha$-reliable
 path minimizing deterministic cost `pathCost cost p` among all valid $\alpha$-reliable paths. -/
+@[expose]
 def IsShortestAlphaReliablePath {E Ω : Type*} [MeasurableSpace Ω] (cost : E → ℝ)
     (P : Measure Ω) (τ : E → Ω → ℝ) (isValidPath : List E → Prop) (T α : ℝ)
     (pStar : List E) : Prop :=

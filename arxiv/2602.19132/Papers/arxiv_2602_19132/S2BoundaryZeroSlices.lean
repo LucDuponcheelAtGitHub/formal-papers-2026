@@ -23,7 +23,7 @@ This module formalizes the Section 5 $s = 2$ boundary slice $U_0$ for all $N \ge
 even $N$), together with the odd-$N$ characterization of $U_\pi$ via reflection and the universal
 disproof of the unqualified even-$N$ lower endpoint in `main.tex` line 551, from Dmitrishin, Gray,
 and Stokolos, *Reciprocal Polynomials with Zeros on the Unit Circle and Derivatives of Chebyshev
-Polynomials of the Second Kind* (`arXiv:2602.19132v1`), proved in Lean with standard axioms:
+Polynomials of the Second Kind* (`arXiv:2602.19132v2`), proved in Lean with standard axioms:
 
 1. **Odd-$N$ $U_0$ and $U_\pi$ (`3 ≤ N`, `Odd N`)**:
    - `mem_boundarySetZero_two_iff_of_odd`: $\gamma_2 = \frac{N+1}{N-1}\gamma_1 - \frac{N+3}{N-1}$
@@ -47,7 +47,7 @@ Polynomials of the Second Kind* (`arXiv:2602.19132v1`), proved in Lean with stan
 
 ## Source correspondence
 
-* `main.tex` (`arXiv:2602.19132v1`), Section 5 (lines 549–556):
+* `main.tex` (`arXiv:2602.19132v2`), Section 5 (lines 549–556):
   - $U_0$ and $U_\pi$ for odd $N$: `mem_boundarySetZero_two_iff_of_odd`,
     `mem_boundarySetPi_two_iff_of_odd`.
   - Sharp repaired $U_0$ locus for even $N$: `mem_boundarySetZero_two_iff_of_even`.
@@ -55,7 +55,7 @@ Polynomials of the Second Kind* (`arXiv:2602.19132v1`), proved in Lean with stan
 ## Formalization Notes
 
 * **Section 5, even-$N$ lower endpoint of $U_0$ for $s = 2$ (`main.tex` line 551,
-  `arXiv:2602.19132v1`)**: line 551 gives
+  `arXiv:2602.19132v2`)**: line 551 gives
   $U_0 = \{(\gamma_1, \gamma_2) : \gamma_2 = \frac{N+1}{N-1}\gamma_1 - \frac{N+3}{N-1},\,
   \gamma_1 \in [0, 2\frac{N+3}{N}]\}$ without restricting $N$ to be odd. For every even $N \ge 2$,
   evaluating $P(-1)$ gives $2(1 + \gamma_1 + \gamma_2) = \frac{4(N\gamma_1 - 2)}{N - 1} \ge 0$,

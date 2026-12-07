@@ -1,5 +1,7 @@
 # On Divisor Function Polynomials and Dirichlet Series (`arXiv:2610.13864v1`)
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of Martin N. Huxley, Matthew C. Lettington, and Karl Michael Schmidt,
 *On Divisor Function Polynomials and Dirichlet Series* (`arXiv:2610.13864v1`). All definitions,
 theorems, corollaries, remarks, and examples in the compiled preprint (`DIVGEN_AAS.tex`) are

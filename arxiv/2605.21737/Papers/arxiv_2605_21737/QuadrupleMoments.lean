@@ -2,8 +2,8 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Max Wenqiang Xu, "Escaping Chaos in Random
-   Multiplicative Functions", arXiv:2605.21737, https://arxiv.org/abs/2605.21737. Original paper
-   copyright (c) 2026 the author(s), licensed under CC BY 4.0
+   Multiplicative Functions", arXiv:2605.21737v2, https://arxiv.org/abs/2605.21737v2. Original
+   paper copyright (c) 2026 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
    statements and proofs translated and formalized in Lean 4; no endorsement by the original
@@ -15,13 +15,12 @@ public import Papers.arxiv_2605_21737.PrimeShells
 public import Papers.arxiv_2605_21737.SmoothPairsAndDivisors
 
 /-!
-# Quadruple Correlation Concentration Bounds (Equations (8)–(9))
+# Quadruple Correlation Concentration Bounds (Equations (10)–(11))
 
 This module formalizes the second-moment concentration estimates for the four-tuple correlation
 sums `crossCorrelationSum` and `sameShellLindSum` under `bernoulliSubsetMeasure N p`,
-corresponding to Equations (8) and (9) (`\label{eqn: concentration}` and
-`\label{eqn: concentration 2}`) of Max Wenqiang Xu's paper *Escaping Chaos in Random Multiplicative
-Functions* (`arXiv:2605.21737`).
+corresponding to Equations (10) and (11) (`main.tex:268-274`) of Max Wenqiang Xu's paper
+*Escaping Chaos in Random Multiplicative Functions* (`arXiv:2605.21737v2`).
 
 By splitting both quadruple index sets into diagonal pairs (`crossDiagTuples`) and off-diagonal
 pairs (`crossOffTuples`, `lindOffTuples`), using zero-expectation cancellation of unpaired 8-tuples
@@ -39,8 +38,7 @@ whenever $\rho_N(1-\rho_N)N \to \infty$.
 
 ## Source correspondence
 
-Corresponds to Section 2 Equations (8)–(9) (`\label{eqn: concentration}`, `main.tex:267-282`) of
-`arXiv:2605.21737`.
+Corresponds to Section 2 Equations (10)–(11) (`main.tex:267-282`) of `arXiv:2605.21737v2`.
 
 ## Formalization Notes
 
@@ -616,7 +614,7 @@ private lemma integral_sq_add_le (N : ℕ) (p : I) (f g : (Finset.Icc 1 N → Bo
         rw [integral_add (integrable_bernoulliSubsetMeasure N p _)
           (integrable_bernoulliSubsetMeasure N p _), integral_const_mul, integral_const_mul]
 
-/-- Explicit second-moment bound for `crossCorrelationSum N (centeredWeight N p b)` (Eq. (8)). -/
+/-- Explicit second-moment bound for `crossCorrelationSum N (centeredWeight N p b)` (Eq. (10)). -/
 theorem integral_sq_crossCorrelationSum_le (N : ℕ) (p : I) :
     ∫ b, crossCorrelationSum N (centeredWeight N (p : ℝ) b) ^ 2 ∂bernoulliSubsetMeasure N p ≤
       2 * (((crossDiagTuples N).card : ℝ) ^ 2 * ((p : ℝ) * (1 - (p : ℝ))) ^ 4 +
@@ -640,7 +638,7 @@ theorem integral_sq_crossCorrelationSum_le (N : ℕ) (p : I) :
   have h3 := integral_sq_sum_subset_crossOffTuples_le N p (Finset.Subset.refl _)
   linarith
 
-/-- Explicit second-moment bound for `sameShellLindSum N (centeredWeight N p b)` (Eq. (9)). -/
+/-- Explicit second-moment bound for `sameShellLindSum N (centeredWeight N p b)` (Eq. (11)). -/
 theorem integral_sq_sameShellLindSum_le (N : ℕ) (p : I) :
     ∫ b, sameShellLindSum N (centeredWeight N (p : ℝ) b) ^ 2 ∂bernoulliSubsetMeasure N p ≤
       2 * (((crossDiagTuples N).card : ℝ) ^ 2 * ((p : ℝ) * (1 - (p : ℝ))) ^ 4 +
@@ -774,7 +772,7 @@ private lemma tendsto_quadUpperBound_div {ρ : ℕ → I}
         gcongr
     _ = B N := h_alg
 
-/-- **Equation (8)**:
+/-- **Equation (10)**:
 $$\frac{\mathbb{E}\bigl[\mathrm{crossCorrelationSum}(N, w_N)^2\bigr]}{(\rho_N(1-\rho_N)N)^4}
   \longrightarrow 0$$
 whenever $\rho_N(1-\rho_N)N \to \infty$. -/
@@ -791,7 +789,7 @@ theorem tendsto_integral_sq_crossCorrelationSum_div {ρ : ℕ → I}
       (by simpa [quadUpperBound] using integral_sq_crossCorrelationSum_le N (ρ N)) (by positivity))
     (tendsto_quadUpperBound_div hμ)
 
-/-- **Equation (9)**:
+/-- **Equation (11)**:
 $$\frac{\mathbb{E}\bigl[\mathrm{sameShellLindSum}(N, w_N)^2\bigr]}{(\rho_N(1-\rho_N)N)^4}
   \longrightarrow 0$$
 whenever $\rho_N(1-\rho_N)N \to \infty$. -/

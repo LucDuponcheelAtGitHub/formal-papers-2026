@@ -34,7 +34,7 @@ Lean 4 formalization (under standard Lean axioms, without `sorry`) of the asympt
 concentration theorems for the connected bivariate causal Linear Gaussian models `S1` and `S2` in
 the observational Markov-equivalence regime (Theorem 3.1, Remarks 1, 3) and mixed
 observational-interventional regime (Theorem 4.1), plus BGe prior regularity, pushforward
-invariance, unconditional BGe specializations, and source-errata counterexamples.
+invariance, unconditional BGe specializations, and formalization-note counterexamples.
 
 ## Main declarations
 
@@ -55,29 +55,30 @@ invariance, unconditional BGe specializations, and source-errata counterexamples
   `ae_tendsto_inv_mul_log_mixMarginalLik_S2_div_S3`, `ae_tendsto_log_odds_mixPosterior_S2`,
   `ae_tendsto_mixPosterior_S2_one`, `ae_tendsto_bge_log_odds_mixPosterior_S1`,
   `ae_tendsto_bge_log_odds_mixPosterior_S2`.
-- **Source-errata counterexamples**: `not_ae_tendsto_obsPosterior_S1_unpushed_formula`,
+- **Formalization-note counterexamples**: `not_ae_tendsto_obsPosterior_S1_unpushed_formula`,
   `not_ae_tendsto_obsPosterior_S2_remark31_literal`,
   `not_ae_tendsto_log_odds_mixPosterior_S2_multiplicative`.
 
 ## Source correspondence
 
-Corresponds to `arXiv:2603.26460`: Section 3 (Theorem 3.1 `\label{thm:nonident_mec}`, Remark 1,
-Remark 3, Appendix B lines 752--796) and Section 4 (Theorem 4.1 `\label{thm:ident_S1}`,
-Appendix D `\eqref{eq:theta2_S1_nonident}`, `\eqref{eq:mixture_KL1}`, `\eqref{eq:mixture_KL2}`,
-lines 862--965, and Appendix E lines 968--1037).
+Corresponds to `arXiv:2603.26460`: Section 3 (Theorem 3.1, Remark 1, Remark 3;
+`uai2026-template.tex:191–220`, Appendix B `uai2026-template.tex:752–796`) and Section 4
+(Theorem 4.1; `uai2026-template.tex:273–298`, Appendix D Eqs. (41), (46), (47),
+`uai2026-template.tex:862–965`, and Appendix E `uai2026-template.tex:968–1037`).
 
 ## Formalization Notes
 
-- Theorem 3.1 (lines 195--197) writes $\pi(\theta^* \mid S^2)$ instead of
-  $\pi(\gamma(\theta^*) \mid S^2)$ in the pushforward density from Appendix B eq. (780); refuted by
-  `not_ae_tendsto_obsPosterior_S1_unpushed_formula`.
-- Remark 1 (line 205) uses $(w^{*2}\tau_2^{*2}+\tau_1^{*2})/\tau_2^{*2}$ and unpushed
-  $\pi(\theta^* \mid S^1)$ instead of $(\tau_1^{*2}/(w^{*2}\tau_1^{*2}+\tau_2^{*2}))
+- Theorem 3.1 (`uai2026-template.tex:195–197`) writes $\pi(\theta^* \mid S^2)$ instead of
+  $\pi(\gamma(\theta^*) \mid S^2)$ in the pushforward density from Appendix B
+  (`uai2026-template.tex:780`); refuted by `not_ae_tendsto_obsPosterior_S1_unpushed_formula`.
+- Remark 1 (`uai2026-template.tex:205`) uses $(w^{*2}\tau_2^{*2}+\tau_1^{*2})/\tau_2^{*2}$ and
+  unpushed $\pi(\theta^* \mid S^1)$ instead of $(\tau_1^{*2}/(w^{*2}\tau_1^{*2}+\tau_2^{*2}))
   \pi(\gamma^{-1}(\theta^*) \mid S^1)/\pi(\theta^* \mid S^2)$; refuted by
   `not_ae_tendsto_obsPosterior_S2_remark31_literal`.
-- Theorem 4.1 (`\eqref{eq:D_21_def}`, `\eqref{eq:D_21_def_app}`) places the second term of
-  $D_{21}$ multiplicatively outside the logarithm instead of additively as in Appendix E eq. (1026);
-  refuted by `not_ae_tendsto_log_odds_mixPosterior_S2_multiplicative`.
+- Theorem 4.1 (Eq. (9), `uai2026-template.tex:295`) and Theorem E.1 (Eq. (48),
+  `uai2026-template.tex:979`) place the second term of $D_{21}$ multiplicatively outside the
+  logarithm instead of additively as in Appendix E (`uai2026-template.tex:1026`); refuted by
+  `not_ae_tendsto_log_odds_mixPosterior_S2_multiplicative`.
 -/
 
 public section
@@ -510,10 +511,10 @@ theorem ae_tendsto_obsMarginalLik_S3_div_S1_zero {w : ℝ} (hw : w ≠ 0) {τ₁
   exact tendsto_zero_of_inv_mul_log_tendsto_neg tendsto_natCast_atTop_atTop hneg
     ((h3.and h1).mono fun _ ⟨h3', h1'⟩ ↦ div_pos h3' h1') hlim
 
-/-- **Theorem 3.1** (`\label{thm:nonident_mec}`, repaired with the pushforward argument
-`gamma (w, τ₁Sq, τ₂Sq)` from Appendix B eq. (780)): under `obsProductLaw .S1 w τ₁Sq τ₂Sq` with
-`w ≠ 0` and $C^4$, integrable, strictly positive priors, the observational posterior of `S1`
-converges almost surely to
+/-- **Theorem 3.1** (`uai2026-template.tex:191–200`, repaired with the pushforward argument
+`gamma (w, τ₁Sq, τ₂Sq)` from Appendix B `uai2026-template.tex:780`): under
+`obsProductLaw .S1 w τ₁Sq τ₂Sq` with `w ≠ 0` and $C^4$, integrable, strictly positive priors, the
+observational posterior of `S1` converges almost surely to
 `1 / (1 + (τ₂Sq / (w ^ 2 * τ₂Sq + τ₁Sq)) * (prior12 .S2 (gamma θ*) / prior12 .S1 θ*))`. -/
 theorem ae_tendsto_obsPosterior_S1 {w : ℝ} (hw : w ≠ 0) {τ₁Sq τ₂Sq : ℝ}
     (hτ₁ : 0 < τ₁Sq) (hτ₂ : 0 < τ₂Sq) (prior12 : CausalStructure → ℝ × ℝ × ℝ → ℝ)
@@ -858,10 +859,10 @@ theorem ae_tendsto_bge_obsPosterior_S1_scoreEquiv {w : ℝ} (hw : w ≠ 0) {τ�
     norm_num
   rwa [hlim] at h
 
-/-- **Source erratum counterexample** for Theorem 3.1 (lines 195--197): for score-equivalent BGe
-priors (`α = 3, β = 1/2, lam = 1`) at `θ* = (1, 1, 1)`, `obsPosterior ... .S1 → 1 / 2` almost
-surely, whereas the literal Theorem 3.1 display evaluating `prior12 .S2` at `θ*` instead of
-`gamma θ*` equals `2 / 3 ≠ 1 / 2`. -/
+/-- **Formalization-note counterexample** for Theorem 3.1 (`uai2026-template.tex:195–197`): for
+score-equivalent BGe priors (`α = 3, β = 1/2, lam = 1`) at `θ* = (1, 1, 1)`,
+`obsPosterior ... .S1 → 1 / 2` almost surely, whereas the literal Theorem 3.1 display evaluating
+`prior12 .S2` at `θ*` instead of `gamma θ*` equals `2 / 3 ≠ 1 / 2`. -/
 theorem not_ae_tendsto_obsPosterior_S1_unpushed_formula :
     let prior12 := bgePrior12 3 (3 - 1 / 2) (3 - 1 / 2) 3 (1 / 2) 1
     let prior3 := bgePrior3 (3 - 1 / 2) 3 (1 / 2)
@@ -881,9 +882,10 @@ theorem not_ae_tendsto_obsPosterior_S1_unpushed_formula :
       (mem3 (θ := (1, 1, 1)) one_pos one_pos)).ne'
   rw [hp_symm, div_self hp_pos] at heq; norm_num at heq
 
-/-- **Source erratum counterexample** for Remark 1 (line 205): for score-equivalent BGe priors
-(`α = 3, β = 1/2, lam = 1`) under `obsProductLaw .S2 1 1 1`, `obsPosterior ... .S2 → 1 / 2` almost
-surely, whereas the literal Remark 1 display equals `1 / 3 ≠ 1 / 2`. -/
+/-- **Formalization-note counterexample** for Remark 1 (`uai2026-template.tex:205`): for
+score-equivalent BGe priors (`α = 3, β = 1/2, lam = 1`) under `obsProductLaw .S2 1 1 1`,
+`obsPosterior ... .S2 → 1 / 2` almost surely, whereas the literal Remark 1 display equals
+`1 / 3 ≠ 1 / 2`. -/
 theorem not_ae_tendsto_obsPosterior_S2_remark31_literal :
     let prior12 := bgePrior12 3 (3 - 1 / 2) (3 - 1 / 2) 3 (1 / 2) 1
     let prior3 := bgePrior3 (3 - 1 / 2) 3 (1 / 2)
@@ -915,7 +917,7 @@ theorem not_ae_tendsto_obsPosterior_S2_remark31_literal :
       (mem3 (θ := (1, 1, 1)) one_pos one_pos)).ne'
   rw [hp_symm, div_self hp_pos] at heq; norm_num at heq
 
-/-! ### 4. Interventional Exponential Concentration: Theorem 4.1 (`thm:ident_S1`) -/
+/-! ### 4. Interventional Exponential Concentration: Theorem 4.1 -/
 
 private lemma mixMLE1Lim_S1_eq (w τ₁Sq τ₂Sq η y : ℝ) :
     mixMLE1Lim .S1 w τ₁Sq τ₂Sq η y = (w, τ₁Sq, τ₂Sq) := rfl
@@ -935,7 +937,7 @@ private lemma mixMLE2Lim_S2_eq (w τ₁Sq τ₂Sq η y : ℝ) :
 private lemma mixMLE3Lim_S2_eq (w τ₁Sq τ₂Sq η y : ℝ) :
     mixMLE3Lim .S2 w τ₁Sq τ₂Sq η y = (τ₁Sq, w ^ 2 * τ₁Sq + τ₂Sq) := rfl
 
-/-- **Appendix D, `\eqref{eq:theta2_S1_nonident}`**: under `S1`, the mixed-data MLE limit
+/-- **Appendix D, Eq. (41)** (`uai2026-template.tex:896`): under `S1`, the mixed-data MLE limit
 `mixMLE2Lim .S1 w τ₁Sq τ₂Sq η y` decomposes into the observational equivalence point
 `gamma (w, τ₁Sq, τ₂Sq)` shifted in its middle coordinate by `(1 - η) * w ^ 2 * (y ^ 2 - τ₂Sq)`. -/
 theorem mixMLE2Lim_S1_eq_gamma_add (w τ₁Sq τ₂Sq η y : ℝ) :
@@ -1004,8 +1006,8 @@ private lemma tendsto_mixLogLik_var_diff {n m : ℕ → ℕ} {v1a v2a v1b v2b : 
   simpa [div_eq_mul_inv, mul_assoc] using
     (tendsto_const_nhds.mul hl1).add ((hη.mul tendsto_const_nhds).mul hl2)
 
-/-- **Appendix D, `\eqref{eq:mixture_KL1}`**: under `mixProductLaw .S1 w τ₁Sq τ₂Sq y`, the
-normalized mixed log-marginal likelihood ratio `(1 / N_k) log (f(D_mix | S1) / f(D_mix | S2))`
+/-- **Appendix D, Eq. (46)** (`uai2026-template.tex:942`): under `mixProductLaw .S1 w τ₁Sq τ₂Sq y`,
+the normalized mixed log-marginal likelihood ratio `(1 / N_k) log (f(D_mix | S1) / f(D_mix | S2))`
 converges almost surely to `D12 w τ₁Sq τ₂Sq y η`. -/
 theorem ae_tendsto_inv_mul_log_mixMarginalLik_S1_div_S2 (w : ℝ) {τ₁Sq τ₂Sq : ℝ}
     (hτ₁ : 0 < τ₁Sq) (hτ₂ : 0 < τ₂Sq) (y : ℝ) {n m : ℕ → ℕ} {η : ℝ} (hη₀ : 0 < η)
@@ -1053,8 +1055,8 @@ theorem ae_tendsto_inv_mul_log_mixMarginalLik_S1_div_S2 (w : ℝ) {τ₁Sq τ₂
   rw [mixLogLik_S1_at_MLE hnk hdk, mixLogLik_S2_at_MLE hnk hdk]
   field_simp [(by positivity : (n k : ℝ) + m k ≠ 0)]; ring
 
-/-- **Appendix D, `\eqref{eq:mixture_KL2}`**: under `mixProductLaw .S1 w τ₁Sq τ₂Sq y`, the
-normalized mixed log-marginal likelihood ratio `(1 / N_k) log (f(D_mix | S1) / f(D_mix | S3))`
+/-- **Appendix D, Eq. (47)** (`uai2026-template.tex:947`): under `mixProductLaw .S1 w τ₁Sq τ₂Sq y`,
+the normalized mixed log-marginal likelihood ratio `(1 / N_k) log (f(D_mix | S1) / f(D_mix | S3))`
 converges almost surely to `D13 w τ₁Sq τ₂Sq y η`. -/
 theorem ae_tendsto_inv_mul_log_mixMarginalLik_S1_div_S3 (w : ℝ) {τ₁Sq τ₂Sq : ℝ}
     (hτ₁ : 0 < τ₁Sq) (hτ₂ : 0 < τ₂Sq) (y : ℝ) {n m : ℕ → ℕ} {η : ℝ} (hη₀ : 0 < η)
@@ -1176,7 +1178,7 @@ private lemma ae_eventually_mixMarginalLik_all_pos (S : CausalStructure) (w : �
       hi3 (contAt2 hs3 h3a h3b) (hp3 _ (mem2 h3a h3b))] with _ h1 h2 h3
   exact ⟨h1, h2, h3⟩
 
-/-- **Theorem 4.1, Part 1** (`\label{thm:ident_S1}`, connected model `S1`): under
+/-- **Theorem 4.1, Part 1** (`uai2026-template.tex:273–298`, connected model `S1`): under
 `mixProductLaw .S1 w τ₁Sq τ₂Sq y` with `w ≠ 0`, `0 < η < 1`, `(n_k, m_k) → ∞`,
 `n_k / (n_k + m_k) → η`, and $C^4$, integrable, strictly positive priors,
 `(1 / N_k) log (1 / π(S1 | D_mix) - 1)` converges almost surely to `-D12 w τ₁Sq τ₂Sq y η`. -/
@@ -1232,9 +1234,9 @@ theorem ae_tendsto_mixPosterior_S1_one {w : ℝ} (hw : w ≠ 0) {τ₁Sq τ₂Sq
   rw [mixPosterior_def]
   exact ⟨div_pos h1 (by positivity), (div_lt_one (by positivity)).mpr (by linarith)⟩
 
-/-- **Appendix E, line 1021**: under `mixProductLaw .S2 w τ₁Sq τ₂Sq y`, the normalized mixed
-log-marginal likelihood ratio `(1 / N_k) log (f(D_mix | S2) / f(D_mix | S1))` converges almost
-surely to `D21 w τ₁Sq τ₂Sq y η`. -/
+/-- **Appendix E** (`uai2026-template.tex:1021`): under `mixProductLaw .S2 w τ₁Sq τ₂Sq y`, the
+normalized mixed log-marginal likelihood ratio `(1 / N_k) log (f(D_mix | S2) / f(D_mix | S1))`
+converges almost surely to `D21 w τ₁Sq τ₂Sq y η`. -/
 theorem ae_tendsto_inv_mul_log_mixMarginalLik_S2_div_S1 (w : ℝ) {τ₁Sq τ₂Sq : ℝ}
     (hτ₁ : 0 < τ₁Sq) (hτ₂ : 0 < τ₂Sq) (y : ℝ) {n m : ℕ → ℕ} {η : ℝ} (hη₀ : 0 < η)
     (hη₁ : η ≤ 1) (hn : Tendsto n atTop atTop) (hm : Tendsto m atTop atTop)
@@ -1284,9 +1286,9 @@ theorem ae_tendsto_inv_mul_log_mixMarginalLik_S2_div_S1 (w : ℝ) {τ₁Sq τ₂
   rw [mixLogLik_S2_at_MLE hnk hdk, mixLogLik_S1_at_MLE hnk hdk]
   field_simp [(by positivity : (n k : ℝ) + m k ≠ 0)]; ring
 
-/-- **Appendix E, line 1022**: under `mixProductLaw .S2 w τ₁Sq τ₂Sq y`, the normalized mixed
-log-marginal likelihood ratio `(1 / N_k) log (f(D_mix | S2) / f(D_mix | S3))` converges almost
-surely to `D23 w τ₁Sq τ₂Sq η`. -/
+/-- **Appendix E** (`uai2026-template.tex:1022`): under `mixProductLaw .S2 w τ₁Sq τ₂Sq y`, the
+normalized mixed log-marginal likelihood ratio `(1 / N_k) log (f(D_mix | S2) / f(D_mix | S3))`
+converges almost surely to `D23 w τ₁Sq τ₂Sq η`. -/
 theorem ae_tendsto_inv_mul_log_mixMarginalLik_S2_div_S3 (w : ℝ) {τ₁Sq τ₂Sq : ℝ}
     (hτ₁ : 0 < τ₁Sq) (hτ₂ : 0 < τ₂Sq) (y : ℝ) {n m : ℕ → ℕ} {η : ℝ} (hη₀ : 0 < η)
     (hη₁ : η ≤ 1) (hn : Tendsto n atTop atTop) (hm : Tendsto m atTop atTop)
@@ -1333,11 +1335,11 @@ theorem ae_tendsto_inv_mul_log_mixMarginalLik_S2_div_S3 (w : ℝ) {τ₁Sq τ₂
   rw [mixLogLik_S2_at_MLE hnk hdk, mixLogLik_S3_at_MLE hnk hdk]
   field_simp [(by positivity : (n k : ℝ) + m k ≠ 0)]; ring
 
-/-- **Theorem 4.1, Part 2** (`\label{thm:ident_S1}`, connected model `S2`, repaired with the
-additive rate `D21` from Appendix E eq. (1026)): under `mixProductLaw .S2 w τ₁Sq τ₂Sq y` with
-`w ≠ 0`, `0 < η < 1`, `(n_k, m_k) → ∞`, `n_k / (n_k + m_k) → η`, and $C^4$, integrable, strictly
-positive priors, `(1 / N_k) log (1 / π(S2 | D_mix) - 1)` converges almost surely to
-`-D21 w τ₁Sq τ₂Sq y η`. -/
+/-- **Theorem 4.1, Part 2** (`uai2026-template.tex:273–298`, connected model `S2`, repaired with
+the additive rate `D21` from Appendix E `uai2026-template.tex:1026`): under
+`mixProductLaw .S2 w τ₁Sq τ₂Sq y` with `w ≠ 0`, `0 < η < 1`, `(n_k, m_k) → ∞`,
+`n_k / (n_k + m_k) → η`, and $C^4$, integrable, strictly positive priors,
+`(1 / N_k) log (1 / π(S2 | D_mix) - 1)` converges almost surely to `-D21 w τ₁Sq τ₂Sq y η`. -/
 theorem ae_tendsto_log_odds_mixPosterior_S2 {w : ℝ} (hw : w ≠ 0) {τ₁Sq τ₂Sq : ℝ}
     (hτ₁ : 0 < τ₁Sq) (hτ₂ : 0 < τ₂Sq) (y : ℝ) {n m : ℕ → ℕ} {η : ℝ} (hη₀ : 0 < η)
     (hη₁ : η < 1) (hn : Tendsto n atTop atTop) (hm : Tendsto m atTop atTop)
@@ -1429,10 +1431,11 @@ theorem ae_tendsto_bge_log_odds_mixPosterior_S2 {w : ℝ} (hw : w ≠ 0) {τ₁S
   exact ae_tendsto_log_odds_mixPosterior_S2 hw hτ₁ hτ₂ y hη₀ hη₁ hn hm hη _ _
     hs1 hs2 hs3 hi1 hi2 hi3 hp1 hp2 hp3
 
-/-- **Source erratum counterexample** for `\eqref{eq:D_21_def}`: under `mixProductLaw .S2 1 1 1 0`
-with balanced sample sizes `n_k = m_k = k + 1` (`η = 1 / 2`) and BGe priors (`α_i = 2, β = 1,
-lam = 1`), the normalized log-odds converges almost surely to `-D21 1 1 1 0 (1 / 2) < 0`, whereas
-the negated literal multiplicative formula from `\eqref{eq:D_21_def}` is strictly positive. -/
+/-- **Formalization-note counterexample** for Eq. (9) (`uai2026-template.tex:295`) and
+Theorem E.1 (Eq. (48), `uai2026-template.tex:979`): under `mixProductLaw .S2 1 1 1 0` with
+balanced sample sizes `n_k = m_k = k + 1` (`η = 1 / 2`) and BGe priors (`α_i = 2, β = 1, lam = 1`),
+the normalized log-odds converges almost surely to `-D21 1 1 1 0 (1 / 2) < 0`, whereas the negated
+literal multiplicative formula from Eq. (9) is strictly positive. -/
 theorem not_ae_tendsto_log_odds_mixPosterior_S2_multiplicative :
     let prior12 := bgePrior12 2 2 2 2 1 1
     let prior3 := bgePrior3 2 2 1

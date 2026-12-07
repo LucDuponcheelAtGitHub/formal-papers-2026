@@ -1,5 +1,7 @@
 # Heterogeneous Diffusion with Recruitment and Mortality (`arXiv:2610.08022v1`)
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of the mathematical definitions, analytical derivations, asymptotics, and first-passage optimality theorems from *Heterogeneous diffusion with recruitment and mortality* (`arXiv:2610.08022v1`), proved under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`).
 
 ## Source & Attribution

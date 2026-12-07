@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Jitendra Prajapati, "A counterexample to
-   the Etzion-Silberstein conjecture", arXiv:2608.08478 (v1), https://arxiv.org/abs/2608.08478v1.
+   the Etzion-Silberstein conjecture", arXiv:2608.08478 (v2), https://arxiv.org/abs/2608.08478v2.
    Original paper copyright (c) 2026 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -39,7 +39,7 @@ All certificates are checked in the Lean kernel (`rfl`/`decide`) using standard 
 
 ## Source correspondence
 
-* `main.tex` (`arXiv:2608.08478v1`), Section 5 (lines 285--320),
+* `main.tex` (`arXiv:2608.08478v2`), Section 5 (lines 285--320),
   non-field spread classes II and III coset-rank filtering.
 
 ## Formalization Notes

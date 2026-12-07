@@ -1,5 +1,7 @@
 # Formalization of *Ozaki Scheme II Is Fast on CPUs Too: Multiple-Precision Matrix Multiplication on Intel AMX-INT8 and Arm SVE2-i8mm* (`arXiv:2609.27831`)
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 ## Formalization Notes
 
 The notes below record three minor quantitative discrepancies encountered while formalizing Tomonori Kouya, *Ozaki Scheme II Is Fast on CPUs Too: Multiple-Precision Matrix Multiplication on Intel AMX-INT8 and Arm SVE2-i8mm* (`arXiv:2609.27831`, `paper_en.tex`, August 2026). All three are benign in the paper's actual C implementation (which uses conservative runtime thresholds or larger prime pools), and each is accompanied by compiling formal counterexamples and amended bounds in `Papers/arxiv_2609_27831/`.
@@ -45,7 +47,7 @@ The notes below record three minor quantitative discrepancies encountered while 
 - **Title**: *Ozaki Scheme II Is Fast on CPUs Too: Multiple-Precision Matrix Multiplication on Intel AMX-INT8 and Arm SVE2-i8mm*
 - **Author(s)**: Tomonori Kouya
 - **Copyright**: Copyright © 2026 Tomonori Kouya (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2609.27831 (`arXiv:2609.27831`, submitted `2026-08-19`); arXiv `math.NA` (2026)
+- **Source**: https://arxiv.org/abs/2609.27831 (`arXiv:2609.27831v1`, submitted `2026-08-19`); arXiv `math.NA` (2026)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` is an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.

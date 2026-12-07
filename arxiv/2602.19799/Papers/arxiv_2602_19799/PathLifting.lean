@@ -30,7 +30,7 @@ This module formalizes the DAG neural network architecture, neuron-wise rescalin
 `rescalingGroup`, path-lifting map `pathLift`, characterization of admissible rescalings, DAG ReLU
 forward evaluation `evalDagNet`, output factorization, Jacobian transformation law, and NTK
 decoupling from Section 3, Appendix A, and Appendix D of Lebeurrier, Vayer, and Gribonval,
-*Path-conditioned training: a principled way to rescale ReLU neural networks* (arXiv:2602.19799v1),
+*Path-conditioned training: a principled way to rescale ReLU neural networks* (arXiv:2602.19799v2),
 proved under standard Lean axioms.
 
 ## Main declarations

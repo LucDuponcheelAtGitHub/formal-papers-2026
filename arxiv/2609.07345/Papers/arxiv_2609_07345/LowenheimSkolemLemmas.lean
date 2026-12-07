@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Christoph Benzmueller, Daniel Kirchner,
    "Monadic Second-Order Logic in HOL: Deep and Shallow with Automated Faithfulness (Extended
-   Preprint)", arXiv:2609.07345 (v1), https://arxiv.org/abs/2609.07345. Original paper copyright
+   Preprint)", arXiv:2609.07345 (v3), https://arxiv.org/abs/2609.07345. Original paper copyright
    (c) 2026 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -20,7 +20,7 @@ public import Papers.arxiv_2609_07345.Faithfulness
 
 This module formalizes the supporting machinery of `MSOinHOL_lowenheim_skolem_lemmas.thy`
 (Appendix A and Figures `fig:MSOinHOL_lowenheim_skolem_lemmas.thy.1`--`4` of
-`arXiv:2609.07345v1`):
+`arXiv:2609.07345v3`):
 1. Countability of the deep MSO syntax `Formula` (`instCountableFormula`).
 2. List-based assignment padding (`padA`, `padB`) and first- and second-order Skolem witness
    selectors (`wF`, `wS`) with witness realization (`wF_realizes`, `wS_realizes`) and padding-truth

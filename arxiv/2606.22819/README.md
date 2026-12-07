@@ -1,5 +1,7 @@
 # Connectivity for Slice-Projections of Connected Polymatroids (`arXiv:2606.22819`)
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 ## Formalization Notes
 
 Formalization notes for the compiled TeX source (`Connectivity_for_slice-projections_of_connected_polymatroids.tex`, strictly before `\end{document}`) of Xiaxia Guan and Xian'an Jin, *"Connectivity for slice-projections of connected polymatroids"* (`arXiv:2606.22819`, `2026-06-22`). All counterexamples and sharp amended statements below are formalized and verified in [`Errata.lean`](Papers/arxiv_2606_22819/Errata.lean).

@@ -16,8 +16,8 @@ import Mathlib.Analysis.InnerProductSpace.Adjoint
 import Mathlib.Tactic.FinCases
 
 /-! # Pairwise Invariant Permutation Test and Canonical Projections
-Canonical Moore–Penrose projection (Sec. 3.1, L300), Remark 2 (`\label{rmk:conservative}`,
-L316–318), and Appendix B.2 (`\label{sec:conservative}`, L1000–1024) of `arXiv:2601.08610v2` under
+Canonical Moore–Penrose projection (Sec. 3.1, L300), Remark 2 (L316–318),
+and Appendix B.2 (L1000–1024) of `arXiv:2601.08610v2` under
 standard Lean axioms. -/
 
 public section

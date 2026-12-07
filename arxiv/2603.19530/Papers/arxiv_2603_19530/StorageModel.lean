@@ -10,7 +10,16 @@ module
    endorsement by the original authors is implied. See README.md.
 -/
 
-public import Papers.arxiv_2603_19530.DCOPF
+public import Mathlib.Algebra.BigOperators.Group.Finset.Defs
+public import Mathlib.Basic.Real.Basic
+public import Mathlib.Data.Fintype.Fin
+
+import Mathlib.Algebra.BigOperators.Fin
+import Mathlib.Algebra.Order.BigOperators.Group.Finset
+import Mathlib.Tactic.LinearCombination
+import Mathlib.Tactic.Linarith
+import Mathlib.Tactic.Ring
+import Papers.arxiv_2603_19530.DCOPF
 
 /-!
 # Multi-Period Storage DC-OPF, Combined Storage Model, and Duality
@@ -74,22 +83,22 @@ Its Fundamental Theorems*):
 ## Source correspondence
 
 - `managment_science_paper.tex` (`arXiv:2603.19530v1`):
-  `\label{sec:storage}`, `\label{eq:stor:voltage}`–`\label{eq:stor:fm}`,
-  `\label{p:combstor:kvl}`–`\label{p:combstor:ba}`, `\label{p:dualstor:td}`.
+  Section 4 (Eq. (DCOPF Storage Model), Eqs. (64)–(67)), Appendix B (Eq. (Combined Storage Model),
+  Eqs. (81)–(96), Eq. (Combined Storage Dual), Eqs. (110)–(111)).
 
 ## Formalization Notes
 
-- In `\label{p:CDualOPFstorage}` (Appendix B of `arXiv:2603.19530v1`), the strong-duality
+- In Eq. (Combined Storage Dual) (Appendix B of `arXiv:2603.19530v1`), the strong-duality
   multiplier `p_o` appears with opposite sign in the stationarity equation and dual-side variable
-  bounds relative to `\label{eq:dual:pg}`. Under the unified sign convention `p_o ≤ 0` matching
-  `\label{eq:dual:pg}`, the exact Lagrangian dual of `\label{p:storageCOPF}` satisfies
+  bounds relative to Eq. (39). Under the unified sign convention `p_o ≤ 0` matching
+  Eq. (39), the exact Lagrangian dual of Eq. (Combined Storage Model) satisfies
   `σ_g - p_{π,bus(g),t} - p^+_{γ,g,t} - p^-_{γ,g,t} - p_o c_g = 0`,
   `p_o P^{max}_{g,t} ≤ p_{PG,g,t} ≤ p_o P^{min}_{g,t}`,
   `p_o f^{max}_l ≤ p_{f,l,t} ≤ -p_o f^{max}_l`, `p_o E^{max}_s ≤ p_{E,s,t+1} ≤ 0`, and
   `p^+_{PS,s,t}, p^-_{PS,s,t} ≤ 0`.
 - Over a finite horizon `Fin H`, initial state-of-charge `E_{s, 0} = 0` and terminal dual condition
   `α_{s, H} = 0` (encoded via `nextAlpha`) match the telescoping in Appendix B and the horizon
-  initialization in `\label{sec:storage-expts}`.
+  initialization in Section 5.4.
 -/
 
 public section
@@ -98,7 +107,7 @@ open scoped BigOperators
 
 namespace Papers.arxiv_2603_19530
 
-/-! ### Multi-Period Storage Grid Network and Storage DC-OPF (`p:dcOPFstorage`) -/
+/-! ### Multi-Period Storage Grid Network and Storage DC-OPF (Eq. (DCOPF Storage Model)) -/
 
 /-- Multi-period power grid network with time-varying generator capacity limits and dispatchable
 energy storage units over an `H`-period horizon. -/
@@ -180,7 +189,7 @@ condition `α_{s, H} = 0` at the end of the `H`-period horizon. -/
 def nextAlpha {S : Type*} {H : ℕ} (a : S → Fin H → ℝ) (s : S) (t : Fin H) : ℝ :=
   if h : t.val + 1 < H then a s ⟨t.val + 1, h⟩ else 0
 
-@[simp, grind =]
+@[grind =]
 lemma nextAlpha_def {S : Type*} {H : ℕ} (a : S → Fin H → ℝ) (s : S) (t : Fin H) :
     nextAlpha a s t = if h : t.val + 1 < H then a s ⟨t.val + 1, h⟩ else 0 := by rfl
 
@@ -205,7 +214,7 @@ def storageCost [Fintype G]
     (net : StorageGridNetwork N G L S H) (x : StorageDCOPFPrimal N G L S H) : ℝ :=
   ∑ t : Fin H, ∑ g : G, net.cost g * x.gen g t
 
-@[simp, grind =]
+@[grind =]
 lemma storageCost_def [Fintype G]
     (net : StorageGridNetwork N G L S H) (x : StorageDCOPFPrimal N G L S H) :
     storageCost net x = ∑ t : Fin H, ∑ g : G, net.cost g * x.gen g t := by rfl
@@ -215,14 +224,13 @@ def storageEmissions [Fintype G]
     (net : StorageGridNetwork N G L S H) (x : StorageDCOPFPrimal N G L S H) : ℝ :=
   ∑ t : Fin H, ∑ g : G, net.sigma g * x.gen g t
 
-@[simp, grind =]
+@[grind =]
 lemma storageEmissions_def [Fintype G]
     (net : StorageGridNetwork N G L S H) (x : StorageDCOPFPrimal N G L S H) :
     storageEmissions net x = ∑ t : Fin H, ∑ g : G, net.sigma g * x.gen g t := by rfl
 
-/-- Multi-period storage DC-OPF primal feasibility (`p:dcOPFstorage`, `eq:stor:voltage`–
-`eq:stor:fm`, `p:combstor:soc`) at nodal load profile `load` with initial state-of-charge
-`E_{s, 0} = 0`. -/
+/-- Multi-period storage DC-OPF primal feasibility (`Eq. (DCOPF Storage Model)`, `Eqs. (64)–(67)`,
+`Eq. (89)`) at nodal load profile `load` with initial state-of-charge `E_{s, 0} = 0`. -/
 def StorageDCOPFFeasible [Fintype G] [Fintype L] [Fintype S] [DecidableEq N]
     (net : StorageGridNetwork N G L S H) (load : N → Fin H → ℝ)
     (x : StorageDCOPFPrimal N G L S H) : Prop :=
@@ -244,7 +252,7 @@ def StorageDCOPFFeasible [Fintype G] [Fintype L] [Fintype S] [DecidableEq N]
     (∀ s t, 0 ≤ x.charge s t) ∧
     (∀ s t, 0 ≤ x.discharge s t)
 
-@[simp, grind =]
+@[grind =]
 lemma storageDCOPFFeasible_iff [Fintype G] [Fintype L] [Fintype S] [DecidableEq N]
     (net : StorageGridNetwork N G L S H) (load : N → Fin H → ℝ)
     (x : StorageDCOPFPrimal N G L S H) :
@@ -275,7 +283,7 @@ def StorageDCOPFOptimal [Fintype G] [Fintype L] [Fintype S] [DecidableEq N]
     ∀ x' : StorageDCOPFPrimal N G L S H, StorageDCOPFFeasible net load x' →
       storageCost net x ≤ storageCost net x'
 
-@[simp, grind =]
+@[grind =]
 lemma storageDCOPFOptimal_iff [Fintype G] [Fintype L] [Fintype S] [DecidableEq N]
     (net : StorageGridNetwork N G L S H) (load : N → Fin H → ℝ)
     (x : StorageDCOPFPrimal N G L S H) :
@@ -284,7 +292,7 @@ lemma storageDCOPFOptimal_iff [Fintype G] [Fintype L] [Fintype S] [DecidableEq N
         ∀ x' : StorageDCOPFPrimal N G L S H, StorageDCOPFFeasible net load x' →
           storageCost net x ≤ storageCost net x') := by rfl
 
-/-- Multi-period storage DC-OPF dual feasibility (`p:combstor:gd`–`p:combstor:ba`) with sign
+/-- Multi-period storage DC-OPF dual feasibility (`Eqs. (91)–(96)`) with sign
 convention `ρ⁺, γ⁺, β⁺ ≤ 0` and `ρ⁻, γ⁻, β⁻, τ⁺, τ⁻ ≥ 0`. -/
 def StorageDCOPFDualFeasible [Fintype L] [DecidableEq N]
     (net : StorageGridNetwork N G L S H) (d : StorageDCOPFDual N G L S H) : Prop :=
@@ -305,7 +313,7 @@ def StorageDCOPFDualFeasible [Fintype L] [DecidableEq N]
     (∀ s t, 0 ≤ d.tauPos s t) ∧
     (∀ s t, 0 ≤ d.tauNeg s t)
 
-@[simp, grind =]
+@[grind =]
 lemma storageDCOPFDualFeasible_iff [Fintype L] [DecidableEq N]
     (net : StorageGridNetwork N G L S H) (d : StorageDCOPFDual N G L S H) :
     StorageDCOPFDualFeasible net d ↔
@@ -337,7 +345,7 @@ def storageDCOPFDualObj [Fintype N] [Fintype G] [Fintype L] [Fintype S]
     (∑ t : Fin H, ∑ g : G, d.gammaNeg g t * net.pMin g t) +
     (∑ t : Fin H, ∑ s : S, d.betaPos s t * net.eMax s)
 
-@[simp, grind =]
+@[grind =]
 lemma storageDCOPFDualObj_def [Fintype N] [Fintype G] [Fintype L] [Fintype S]
     (net : StorageGridNetwork N G L S H) (load : N → Fin H → ℝ)
     (d : StorageDCOPFDual N G L S H) :
@@ -357,7 +365,7 @@ def StorageDCOPFDualOptimal [Fintype N] [Fintype G] [Fintype L] [Fintype S] [Dec
     ∀ d' : StorageDCOPFDual N G L S H, StorageDCOPFDualFeasible net d' →
       storageDCOPFDualObj net load d' ≤ storageDCOPFDualObj net load d
 
-@[simp, grind =]
+@[grind =]
 lemma storageDCOPFDualOptimal_iff [Fintype N] [Fintype G] [Fintype L] [Fintype S] [DecidableEq N]
     (net : StorageGridNetwork N G L S H) (load : N → Fin H → ℝ)
     (d : StorageDCOPFDual N G L S H) :
@@ -728,11 +736,12 @@ lemma storageDCOPFDualOptimal_of_eq_cost
 
 end StorageDCOPFDuality
 
-/-! ### Combined Storage Model (`p:storageCOPF`) and Combined Storage Dual (`p:CDualOPFstorage`) -/
+/-! ### Combined Storage Model and Dual
+(`Eq. (Combined Storage Model)`, `Eq. (Combined Storage Dual)`) -/
 
-/-- Lagrangian dual variables for the Combined Storage Model (`p:CDualOPFstorage`), pairing
-multipliers on all storage DC-OPF primal constraints, the strong-duality constraint (`pO ≤ 0`),
-and all storage DC-OPF dual constraints. -/
+/-- Lagrangian dual variables for the Combined Storage Model (`Eq. (Combined Storage Dual)`),
+pairing multipliers on all storage DC-OPF primal constraints, the strong-duality constraint
+(`pO ≤ 0`), and all storage DC-OPF dual constraints. -/
 @[ext]
 structure StorageCombinedDual (N G L S : Type*) (H : ℕ) where
   /-- Multipliers `p_{z,l,t}` on KVL constraints. -/
@@ -775,8 +784,8 @@ structure StorageCombinedDual (N G L S : Type*) (H : ℕ) where
 section StorageCombinedDefs
 variable {N G L S : Type*} {H : ℕ}
 
-/-- Combined Storage Model feasibility (`p:storageCOPF`): primal and dual feasibility for the
-storage DC-OPF together with the strong-duality inequality
+/-- Combined Storage Model feasibility (`Eq. (Combined Storage Model)`): primal and dual
+feasibility for the storage DC-OPF together with the strong-duality inequality
 `storageCost net x - storageDCOPFDualObj net load d ≤ 0`. -/
 def StorageCombinedFeasible [Fintype N] [Fintype G] [Fintype L] [Fintype S] [DecidableEq N]
     (net : StorageGridNetwork N G L S H) (load : N → Fin H → ℝ)
@@ -785,7 +794,7 @@ def StorageCombinedFeasible [Fintype N] [Fintype G] [Fintype L] [Fintype S] [Dec
     StorageDCOPFDualFeasible net d ∧
     storageCost net x - storageDCOPFDualObj net load d ≤ 0
 
-@[simp, grind =]
+@[grind =]
 lemma storageCombinedFeasible_iff [Fintype N] [Fintype G] [Fintype L] [Fintype S] [DecidableEq N]
     (net : StorageGridNetwork N G L S H) (load : N → Fin H → ℝ)
     (x : StorageDCOPFPrimal N G L S H) (d : StorageDCOPFDual N G L S H) :
@@ -825,8 +834,8 @@ lemma StorageCombinedFeasible.storageDCOPFDualOptimal
     StorageDCOPFDualOptimal net load d :=
   storageDCOPFDualOptimal_of_eq_cost h.1 h.2.1 h.storageCost_eq_dualObj
 
-/-- Combined Storage Model optimality (`p:storageCOPF`): feasible and minimizes multi-period
-carbon emissions `storageEmissions net x`. -/
+/-- Combined Storage Model optimality (`Eq. (Combined Storage Model)`): feasible and minimizes
+multi-period carbon emissions `storageEmissions net x`. -/
 def StorageCombinedOptimal [Fintype N] [Fintype G] [Fintype L] [Fintype S] [DecidableEq N]
     (net : StorageGridNetwork N G L S H) (load : N → Fin H → ℝ)
     (x : StorageDCOPFPrimal N G L S H) (d : StorageDCOPFDual N G L S H) : Prop :=
@@ -845,8 +854,8 @@ lemma storageCombinedOptimal_iff [Fintype N] [Fintype G] [Fintype L] [Fintype S]
           StorageCombinedFeasible net load x' d' →
             storageEmissions net x ≤ storageEmissions net x') := by rfl
 
-/-- Exact Lagrangian dual feasibility for the Combined Storage Model (`p:CDualOPFstorage`) under
-the unified sign convention `p.pO ≤ 0`. -/
+/-- Exact Lagrangian dual feasibility for the Combined Storage Model
+(`Eq. (Combined Storage Dual)`) under the unified sign convention `p.pO ≤ 0`. -/
 def StorageCombinedDualFeasible [Fintype G] [Fintype L] [Fintype S] [DecidableEq N]
     (net : StorageGridNetwork N G L S H) (load : N → Fin H → ℝ)
     (p : StorageCombinedDual N G L S H) : Prop :=
@@ -886,7 +895,7 @@ def StorageCombinedDualFeasible [Fintype G] [Fintype L] [Fintype S] [DecidableEq
     (∀ s t, p.pCh s t ≤ 0) ∧
     (∀ s t, p.pDis s t ≤ 0)
 
-@[simp, grind =]
+@[grind =]
 lemma storageCombinedDualFeasible_iff [Fintype G] [Fintype L] [Fintype S] [DecidableEq N]
     (net : StorageGridNetwork N G L S H) (load : N → Fin H → ℝ)
     (p : StorageCombinedDual N G L S H) :
@@ -927,7 +936,7 @@ lemma storageCombinedDualFeasible_iff [Fintype G] [Fintype L] [Fintype S] [Decid
         (∀ s t, p.pCh s t ≤ 0) ∧
         (∀ s t, p.pDis s t ≤ 0)) := by rfl
 
-/-- Combined Storage Model dual objective (`p:CDualOPFstorage`). -/
+/-- Combined Storage Model dual objective (`Eq. (Combined Storage Dual)`). -/
 def storageCombinedDualObj [Fintype N] [Fintype G] [Fintype L] [Fintype S]
     (net : StorageGridNetwork N G L S H) (load : N → Fin H → ℝ)
     (p : StorageCombinedDual N G L S H) : ℝ :=
@@ -938,7 +947,7 @@ def storageCombinedDualObj [Fintype N] [Fintype G] [Fintype L] [Fintype S]
     (∑ t : Fin H, ∑ s : S, p.pBetaPos s t * net.eMax s) +
     (∑ t : Fin H, ∑ g : G, p.pPG g t * net.cost g)
 
-@[simp, grind =]
+@[grind =]
 lemma storageCombinedDualObj_def [Fintype N] [Fintype G] [Fintype L] [Fintype S]
     (net : StorageGridNetwork N G L S H) (load : N → Fin H → ℝ)
     (p : StorageCombinedDual N G L S H) :
@@ -1240,18 +1249,18 @@ lemma storageCombinedDualOptimal_of_eq_emissions
 
 end StorageCombinedDuality
 
-/-! ### Storage LME, Shadow Carbon Intensity, and Carbon Accounts (`eq:lme-stor`) -/
+/-! ### Storage LME, Shadow Carbon Intensity, and Carbon Accounts (`Eq. (74)`) -/
 
 section StorageAccounts
 variable {N G L S : Type*} {H : ℕ}
 
-/-- Extended Locational Marginal Emission (`eq:lme-stor`) for bus `i` at period `t`:
+/-- Extended Locational Marginal Emission (`Eq. (74)`) for bus `i` at period `t`:
 `LME_{i,t} = p_{π,i,t} + p_o * π_{i,t}`. -/
 def storageExtendedLME (d : StorageDCOPFDual N G L S H) (p : StorageCombinedDual N G L S H)
     (i : N) (t : Fin H) : ℝ :=
   p.pPi i t + p.pO * d.pi i t
 
-@[simp, grind =]
+@[grind =]
 lemma storageExtendedLME_def (d : StorageDCOPFDual N G L S H) (p : StorageCombinedDual N G L S H)
     (i : N) (t : Fin H) :
     storageExtendedLME d p i t = p.pPi i t + p.pO * d.pi i t := by rfl
@@ -1262,7 +1271,7 @@ def storageSCI (d : StorageDCOPFDual N G L S H) (p : StorageCombinedDual N G L S
     (l : L) (t : Fin H) : ℝ :=
   p.pRhoPos l t - p.pRhoNeg l t + p.pO * (d.rhoPos l t - d.rhoNeg l t)
 
-@[simp, grind =]
+@[grind =]
 lemma storageSCI_def (d : StorageDCOPFDual N G L S H) (p : StorageCombinedDual N G L S H)
     (l : L) (t : Fin H) :
     storageSCI d p l t =
@@ -1272,7 +1281,7 @@ lemma storageSCI_def (d : StorageDCOPFDual N G L S H) (p : StorageCombinedDual N
 def storageLoadAccount (lme load : N → Fin H → ℝ) (i : N) (t : Fin H) : ℝ :=
   lme i t * load i t
 
-@[simp, grind =]
+@[grind =]
 lemma storageLoadAccount_def (lme load : N → Fin H → ℝ) (i : N) (t : Fin H) :
     storageLoadAccount lme load i t = lme i t * load i t := by rfl
 
@@ -1282,7 +1291,7 @@ def storageGenAccount (net : StorageGridNetwork N G L S H) (lme : N → Fin H �
     (pg : G → Fin H → ℝ) (g : G) (t : Fin H) : ℝ :=
   (net.sigma g - lme (net.genBus g) t) * pg g t
 
-@[simp, grind =]
+@[grind =]
 lemma storageGenAccount_def (net : StorageGridNetwork N G L S H) (lme : N → Fin H → ℝ)
     (pg : G → Fin H → ℝ) (g : G) (t : Fin H) :
     storageGenAccount net lme pg g t = (net.sigma g - lme (net.genBus g) t) * pg g t := by rfl
@@ -1291,7 +1300,7 @@ lemma storageGenAccount_def (net : StorageGridNetwork N G L S H) (lme : N → Fi
 def storageLineAccount (sci flow : L → Fin H → ℝ) (l : L) (t : Fin H) : ℝ :=
   sci l t * |flow l t|
 
-@[simp, grind =]
+@[grind =]
 lemma storageLineAccount_def (sci flow : L → Fin H → ℝ) (l : L) (t : Fin H) :
     storageLineAccount sci flow l t = sci l t * |flow l t| := by rfl
 
@@ -1301,7 +1310,7 @@ def storageUnitAccount (net : StorageGridNetwork N G L S H) (lme : N → Fin H �
     (ch dis : S → Fin H → ℝ) (s : S) (t : Fin H) : ℝ :=
   lme (net.storBus s) t * (ch s t - dis s t)
 
-@[simp, grind =]
+@[grind =]
 lemma storageUnitAccount_def (net : StorageGridNetwork N G L S H) (lme : N → Fin H → ℝ)
     (ch dis : S → Fin H → ℝ) (s : S) (t : Fin H) :
     storageUnitAccount net lme ch dis s t =

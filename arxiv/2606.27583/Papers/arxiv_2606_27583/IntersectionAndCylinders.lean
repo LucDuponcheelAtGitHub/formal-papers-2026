@@ -11,11 +11,12 @@ module
 -/
 
 public import Mathlib.Analysis.Normed.Module.FiniteDimension
-public import Papers.arxiv_2606_27583.HomotopyUnion
-public import Papers.arxiv_2606_27583.RayTimes
 public import Papers.arxiv_2606_27583.SingleBallAndCone
+import Papers.arxiv_2606_27583.HomotopyUnion
+import Papers.arxiv_2606_27583.RayTimes
 import Mathlib.Analysis.LocallyConvex.Separation
 import Mathlib.Analysis.Normed.Operator.LinearIsometry
+import Mathlib.Topology.Order.IntermediateValue
 
 /-!
 # Intersections of Open Balls Minus a Larger Closed Ball and Cylindrical Norms
@@ -895,5 +896,176 @@ theorem contractibleSpace_cylindrical_iInter_ball_diff_closedBall {X₂ : Type*}
     (hasBallDiffContractibility_prod_pi_real hX₂ k) hr hne
 
 end Theorem36
+
+section ComplexAndBoundaryNotes
+
+/-- **Theorem 3.5** of Ilyukhin (`arXiv:2606.27583`) for complex normed spaces satisfying
+`ConvexConeProperty`: every nonempty difference
+`(⋂ i, Metric.ball (xA i) (r i)) \ Metric.closedBall xB R` of a finite nonempty family of open
+balls with radii `r i < R` is contractible. -/
+theorem contractibleSpace_iInter_ball_diff_closedBall_complex {X : Type*}
+    [NormedAddCommGroup X] [NormedSpace ℂ X] (hccp : ConvexConeProperty X)
+    {ι : Type*} [Finite ι] [Nonempty ι] {xA : ι → X} {r : ι → ℝ} {xB : X} {R : ℝ}
+    (hr : ∀ i, r i < R)
+    (hne : ((⋂ i, Metric.ball (xA i) (r i)) \ Metric.closedBall xB R).Nonempty) :
+    ContractibleSpace (↥((⋂ i, Metric.ball (xA i) (r i)) \ Metric.closedBall xB R)) :=
+  contractibleSpace_iInter_ball_diff_closedBall hccp hr hne
+
+/-- **Theorem 3.5** for the complex plane `ℂ`: every nonempty difference
+`(⋂ i, Metric.ball (xA i) (r i)) \ Metric.closedBall xB R` of a finite nonempty family of open
+balls with `r i < R` is contractible. -/
+theorem contractibleSpace_complex_iInter_ball_diff_closedBall
+    {ι : Type*} [Finite ι] [Nonempty ι] {xA : ι → ℂ} {r : ι → ℝ} {xB : ℂ} {R : ℝ}
+    (hr : ∀ i, r i < R)
+    (hne : ((⋂ i, Metric.ball (xA i) (r i)) \ Metric.closedBall xB R).Nonempty) :
+    ContractibleSpace (↥((⋂ i, Metric.ball (xA i) (r i)) \ Metric.closedBall xB R)) :=
+  contractibleSpace_iInter_ball_diff_closedBall_complex convexConeProperty_complex hr hne
+
+/-- `ℝ` satisfies `ConvexConeProperty`. -/
+theorem convexConeProperty_real : ConvexConeProperty ℝ := by
+  rw [convexConeProperty_def]
+  intro xB xA rB rA hr hne y₁ hy₁ y₂ hy₂ a b ha hb hab
+  rw [mem_directionCone_iff] at hy₁ hy₂ ⊢
+  obtain ⟨t₁, ht₁, x₁, hx₁, rfl⟩ := hy₁
+  obtain ⟨t₂, ht₂, x₂, hx₂, rfl⟩ := hy₂
+  have hnot_opp : ¬ ((x₁ < xB ∧ xB < x₂) ∨ (x₂ < xB ∧ xB < x₁)) := by
+    have hgt₁ : rB < |x₁ - xB| := by
+      have h := hx₁.2
+      rwa [Metric.mem_closedBall, Real.dist_eq, not_le] at h
+    have hgt₂ : rB < |x₂ - xB| := by
+      have h := hx₂.2
+      rwa [Metric.mem_closedBall, Real.dist_eq, not_le] at h
+    have hlt₁ : |x₁ - xA| < rA := Metric.mem_ball.mp hx₁.1
+    have hlt₂ : |x₂ - xA| < rA := Metric.mem_ball.mp hx₂.1
+    rw [abs_lt] at hlt₁ hlt₂
+    rintro (⟨h1, h2⟩ | ⟨h2, h1⟩)
+    · rw [abs_of_neg (sub_neg.mpr h1)] at hgt₁
+      rw [abs_of_pos (sub_pos.mpr h2)] at hgt₂
+      linarith
+    · rw [abs_of_neg (sub_neg.mpr h2)] at hgt₂
+      rw [abs_of_pos (sub_pos.mpr h1)] at hgt₁
+      linarith
+  have hsame : (x₁ - xB) * (x₂ - xB) > 0 := by
+    have hne₁ : x₁ ≠ xB := by
+      intro h0
+      subst h0
+      exact hx₁.2 (Metric.mem_closedBall_self (by
+        have hrA : 0 < rA := lt_of_le_of_lt dist_nonneg (Metric.mem_ball.mp hx₁.1)
+        linarith))
+    have hne₂ : x₂ ≠ xB := by
+      intro h0
+      subst h0
+      exact hx₂.2 (Metric.mem_closedBall_self (by
+        have hrA : 0 < rA := lt_of_le_of_lt dist_nonneg (Metric.mem_ball.mp hx₂.1)
+        linarith))
+    rcases lt_or_gt_of_ne hne₁ with h1 | h1 <;> rcases lt_or_gt_of_ne hne₂ with h2 | h2
+    · exact mul_pos_of_neg_of_neg (sub_neg.mpr h1) (sub_neg.mpr h2)
+    · exact False.elim (hnot_opp (Or.inl ⟨h1, h2⟩))
+    · exact False.elim (hnot_opp (Or.inr ⟨h2, h1⟩))
+    · exact mul_pos (sub_pos.mpr h1) (sub_pos.mpr h2)
+  have hx₁_ne : x₁ - xB ≠ 0 := fun h0 ↦ by simp [h0] at hsame
+  let c : ℝ := a * t₁ + b * t₂ * ((x₂ - xB) / (x₁ - xB))
+  have hratio_pos : 0 < (x₂ - xB) / (x₁ - xB) := by
+    have hsq : 0 < (x₁ - xB) ^ 2 := sq_pos_of_ne_zero hx₁_ne
+    rw [div_eq_mul_inv]
+    have heq : (x₂ - xB) * (x₁ - xB)⁻¹ = ((x₁ - xB) * (x₂ - xB)) / (x₁ - xB) ^ 2 := by
+      field_simp [hx₁_ne]
+    rw [heq]
+    exact div_pos hsame hsq
+  have hc_pos : 0 < c := by
+    rcases eq_or_lt_of_le ha with rfl | ha_pos
+    · simp only [zero_add] at hab
+      subst hab
+      dsimp [c]
+      rw [zero_mul, zero_add, one_mul]
+      exact mul_pos ht₂ hratio_pos
+    · have h1 : 0 < a * t₁ := mul_pos ha_pos ht₁
+      have h2 : 0 ≤ b * t₂ * ((x₂ - xB) / (x₁ - xB)) :=
+        mul_nonneg (mul_nonneg hb ht₂.le) hratio_pos.le
+      dsimp [c]
+      linarith
+  refine ⟨c, hc_pos, x₁, hx₁, ?_⟩
+  change a • (t₁ • (x₁ - xB)) + b • (t₂ • (x₂ - xB)) = c • (x₁ - xB)
+  simp only [smul_eq_mul]
+  dsimp [c]
+  field_simp [hx₁_ne]
+
+/-- Necessity of `[Nonempty ι]` (`n ≥ 1` in Theorems 3.5–3.6, `main.tex:236, 366`):
+although `ℝ` satisfies `ConvexConeProperty`, an empty intersection (`ι = Fin 0`) yields
+`Set.univ \ Metric.closedBall (0 : ℝ) 1`, which is disconnected and hence not contractible. -/
+theorem not_contractibleSpace_empty_iInter_ball_diff_closedBall_real :
+    ¬ ContractibleSpace
+      (↥((⋂ i : Fin 0, Metric.ball (Fin.elim0 i : ℝ) (Fin.elim0 i)) \
+        Metric.closedBall (0 : ℝ) 1)) := by
+  intro hcontr
+  let S := (⋂ i : Fin 0, Metric.ball (Fin.elim0 i : ℝ) (Fin.elim0 i)) \
+    Metric.closedBall (0 : ℝ) 1
+  have hm2 : (-2 : ℝ) ∈ S := by
+    refine ⟨Set.mem_iInter.mpr fun i ↦ Fin.elim0 i, ?_⟩
+    rw [Metric.mem_closedBall, Real.dist_eq]
+    norm_num
+  have hp2 : (2 : ℝ) ∈ S := by
+    refine ⟨Set.mem_iInter.mpr fun i ↦ Fin.elim0 i, ?_⟩
+    rw [Metric.mem_closedBall, Real.dist_eq]
+    norm_num
+  obtain ⟨x₀, ⟨H⟩⟩ := exists_homotopy_id_const_of_contractibleSpace (X := ↥S)
+  have hjoin₁ : Joined (⟨-2, hm2⟩ : ↥S) x₀ :=
+    ⟨⟨⟨fun t ↦ H (t, ⟨-2, hm2⟩),
+      H.continuous.comp (continuous_id.prodMk continuous_const)⟩,
+      H.apply_zero _, H.apply_one _⟩⟩
+  have hjoin₂ : Joined x₀ (⟨2, hp2⟩ : ↥S) :=
+    Joined.symm ⟨⟨⟨fun t ↦ H (t, ⟨2, hp2⟩),
+      H.continuous.comp (continuous_id.prodMk continuous_const)⟩,
+      H.apply_zero _, H.apply_one _⟩⟩
+  obtain ⟨γ⟩ := hjoin₁.trans hjoin₂
+  let f : ℝ → ℝ := fun t ↦ (γ (Set.projIcc 0 1 zero_le_one t)).1
+  have hf_cont : ContinuousOn f (Set.Icc 0 1) :=
+    (continuous_subtype_val.comp (γ.continuous.comp continuous_projIcc)).continuousOn
+  have h0_mem : (0 : ℝ) ∈ Set.Icc (f 0) (f 1) := by
+    have hf0 : f 0 = -2 := by
+      dsimp [f]
+      rw [Set.projIcc_left zero_le_one]
+      exact congrArg Subtype.val γ.source
+    have hf1 : f 1 = 2 := by
+      dsimp [f]
+      rw [Set.projIcc_right zero_le_one]
+      exact congrArg Subtype.val γ.target
+    rw [hf0, hf1]
+    norm_num
+  obtain ⟨t, ht_icc, ht_eq⟩ := intermediate_value_Icc zero_le_one hf_cont h0_mem
+  have hmem_t := (γ ⟨t, ht_icc⟩).2.2
+  have hval_eq : (γ ⟨t, ht_icc⟩).1 = 0 := by
+    simpa [f, Set.projIcc_of_mem zero_le_one ht_icc] using ht_eq
+  rw [hval_eq] at hmem_t
+  exact hmem_t (Metric.mem_closedBall_self zero_le_one)
+
+/-- Non-vacuity witness for Theorems 3.5 and 3.6 on `(ℝ × ℝ) × (Fin 1 → ℝ)`: the hypotheses of
+`contractibleSpace_cylindrical_iInter_ball_diff_closedBall` hold simultaneously on a concrete
+nonempty cylindrical difference of a two-ball intersection minus a larger closed ball. -/
+theorem cylindrical_ball_diff_nonempty_witness :
+    let xA : Fin 2 → (ℝ × ℝ) × (Fin 1 → ℝ) := fun i ↦
+      if i = 0 then ((2, 0), fun _ ↦ 0) else ((3, 0), fun _ ↦ 0)
+    let r : Fin 2 → ℝ := fun _ ↦ 2
+    let xB : (ℝ × ℝ) × (Fin 1 → ℝ) := ((0, 0), fun _ ↦ 0)
+    (∀ i, r i < (3 : ℝ)) ∧
+    ((⋂ i, Metric.ball (xA i) (r i)) \ Metric.closedBall xB 3).Nonempty ∧
+    ContractibleSpace (↥((⋂ i, Metric.ball (xA i) (r i)) \ Metric.closedBall xB 3)) := by
+  intro xA r xB
+  have hr : ∀ i, r i < (3 : ℝ) := fun _ ↦ by norm_num [r]
+  have hne : ((⋂ i, Metric.ball (xA i) (r i)) \ Metric.closedBall xB 3).Nonempty := by
+    refine ⟨((3.5, 0), fun _ ↦ 0), Set.mem_iInter.mpr fun i ↦ ?_, ?_⟩
+    · dsimp only [xA, r]
+      split_ifs <;>
+        (rw [Metric.mem_ball, Prod.dist_eq, dist_self, max_eq_left dist_nonneg,
+          Prod.dist_eq, Real.dist_eq, Real.dist_eq]; norm_num)
+    · dsimp only [xB]
+      rw [Metric.mem_closedBall, Prod.dist_eq, dist_self, max_eq_left dist_nonneg,
+        Prod.dist_eq, Real.dist_eq, Real.dist_eq, not_le]
+      norm_num
+  have hdim : Module.finrank ℝ (ℝ × ℝ) = 2 := by
+    rw [Module.finrank_prod, Module.finrank_self]
+  exact ⟨hr, hne, contractibleSpace_cylindrical_iInter_ball_diff_closedBall hdim 1 hr hne⟩
+
+end ComplexAndBoundaryNotes
 
 end Papers.arxiv_2606_27583

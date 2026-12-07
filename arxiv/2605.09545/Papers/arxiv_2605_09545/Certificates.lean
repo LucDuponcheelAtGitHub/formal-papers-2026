@@ -51,8 +51,7 @@ C_{\mathrm{reg}}$) and the bottleneck-style composite certificate ($C_{\mathrm{G
 
 ## Source correspondence
 
-* `main.tex`, Section 4 (`\label{sec:certificates}`,
-  lines 201–254): Equations (12)–(15).
+* `main.tex`, Section 4 (lines 201–254): Equations (12)–(15).
 
 ## Formalization Notes
 

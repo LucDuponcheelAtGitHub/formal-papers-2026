@@ -59,9 +59,8 @@ rely solely on standard Lean axioms.
 
 ## Source correspondence
 
-Formalizes Section II.E,
-Section III.B (`\label{sec:noise}`, lines 500–541), and Section III.C
-(`\label{eq:sigmatot}`, lines 550–554) of `PRC_Fable_8.tex` (`arXiv:2609.05887v1`).
+Formalizes Section II.E, Section III.B (Eq. (22), lines 500–541), and Section III.C
+(Eq. (23), lines 550–554) of `PRC_Fable_8.tex` (`arXiv:2609.05887v1`).
 -/
 
 public section

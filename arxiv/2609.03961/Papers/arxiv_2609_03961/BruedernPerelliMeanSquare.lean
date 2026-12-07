@@ -1,7 +1,7 @@
 module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Nicolas Robles, Alexandru Zaharescu, Dirk
-   Zeindler, "On the exponential sum over squarefree integers", arXiv:2609.03961,
+   Zeindler, "On the exponential sum over squarefree integers", arXiv:2609.03961v1,
    https://arxiv.org/abs/2609.03961. Original paper copyright (c) 2026 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -44,8 +44,8 @@ import TauCeti.NumberTheory.LSeries.SmoothedSum
 # Conditional Mean-Square Discrepancy Bounds (Brüdern–Perelli Lemma 4)
 
 This module proves the conditional Lindelöf strip bounds and Cahen–Mellin contour representation
-underlying the Brüdern–Perelli $L^2$ discrepancy estimates (`arXiv:2609.03961`,
-`\eqref{eq:BP-lemma4}`) under `GeneralizedRiemannHypothesis`, in Lean with standard axioms:
+underlying the Brüdern–Perelli $L^2$ discrepancy estimates (`arXiv:2609.03961v1`,
+Equation (6.8)) under `GeneralizedRiemannHypothesis`, in Lean with standard axioms:
 
 1. **GRH implies Lindelöf vertical-strip bounds**: using radial primitives on half-plane discs,
    Borel–Carathéodory, Hadamard's three-circles theorem, and the functional equation,
@@ -73,7 +73,7 @@ underlying the Brüdern–Perelli $L^2$ discrepancy estimates (`arXiv:2609.03961
 
 ## Source correspondence
 
-Corresponds to Section 6 (`sec:three`, `\eqref{eq:BP-lemma4}`) of `arXiv:2609.03961`.
+Corresponds to Section 6 (Equation (6.8)) of `arXiv:2609.03961v1`.
 
 ## Formalization Notes
 

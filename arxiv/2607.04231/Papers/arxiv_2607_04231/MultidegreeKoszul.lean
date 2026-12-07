@@ -43,7 +43,7 @@ Supports Section 2.1 and Section 2.2 of
 None.
 -/
 
-@[expose] public section
+public section
 
 open scoped BigOperators DirectSum
 
@@ -58,7 +58,7 @@ section IndicatorFinsupp
 variable {V : Type*}
 
 /-- Squarefree exponent vector `1_s : V →₀ ℕ` supported on `s : Finset V`. -/
-noncomputable def indicatorFinsupp (s : Finset V) : V →₀ ℕ :=
+@[expose] noncomputable def indicatorFinsupp (s : Finset V) : V →₀ ℕ :=
   ∑ v ∈ s, Finsupp.single v 1
 
 @[simp]
@@ -128,7 +128,7 @@ attribute [local instance] mvPolynomialGradedAlgebra
 
 /-- Scalar deletion sign `(s, t) ↦ (-1)^{#{w ∈ s | w < v}}` when `t = s \ {v}`, and `0`
 otherwise. -/
-noncomputable def koszulSign (q : ℕ) (s : Set.powersetCard V (q + 1))
+@[expose] noncomputable def koszulSign (q : ℕ) (s : Set.powersetCard V (q + 1))
     (t : Set.powersetCard V q) : k :=
   ∑ v ∈ s.val, if t.val = s.val.erase v then
     ((ExteriorAlgebra.basisEraseSign v s.val : ℤ) : k)
@@ -170,7 +170,7 @@ abbrev ValidKoszulSubset (b : V →₀ ℕ) (I : Ideal (MvPolynomial V k)) (q : 
       b - indicatorFinsupp s.val ∉ MvPolynomial.monomialUpperSet I}
 
 /-- Differential of the multidegree-`b` Koszul strand of `S / I`. -/
-noncomputable def multidegKoszulD (b : V →₀ ℕ) (I : Ideal (MvPolynomial V k)) (q : ℕ) :
+@[expose] noncomputable def multidegKoszulD (b : V →₀ ℕ) (I : Ideal (MvPolynomial V k)) (q : ℕ) :
     (ValidKoszulSubset b I (q + 1) → k) →ₗ[k] (ValidKoszulSubset b I q → k) where
   toFun c t := by
     classical
@@ -255,7 +255,7 @@ theorem multidegKoszulD_comp (b : V →₀ ℕ) (I : Ideal (MvPolynomial V k)) (
   exact koszulSign_comp_eq_zero q s.1 u.1
 
 /-- The multidegree-`b` Koszul strand chain complex `(K_•(S / I))_b` over `k`. -/
-noncomputable def multidegKoszulStrand (b : V →₀ ℕ) (I : Ideal (MvPolynomial V k)) :
+@[expose] noncomputable def multidegKoszulStrand (b : V →₀ ℕ) (I : Ideal (MvPolynomial V k)) :
     ChainComplex (ModuleCat.{u} k) ℕ :=
   ChainComplex.of (fun q ↦ ModuleCat.of k (ValidKoszulSubset b I q → k))
     (fun q ↦ ModuleCat.ofHom (multidegKoszulD b I q))

@@ -56,16 +56,16 @@ under standard Lean axioms.
 
 ## Source correspondence
 
-- `main.tex` `\label{constr: node}`, `\label{constr: edge}` (lines 703--738, 816):
+- `main.tex` Eqs. (13)--(14) (lines 703--738, 816):
   `Optimization.IsBinary`, `MilpPoint`, `MilpVarIndex`, `card_milpVarIndex`,
   `MilpPoint.IsBinaryFeasible`, `MilpPoint.toVertexColor`, `MilpPoint.toEdgeMap`,
   `MilpPoint.IsBinaryFeasible.isEdgeBipartization`, `MilpPoint.IsBinaryFeasible.isBipartiteWith`,
   `milpPointOfColor`, `milpPointOfColor_isBinaryFeasible`, `milpPoint_eq_milpPointOfColor`,
   `milpBinaryFeasibleEquivColor`, `natCard_milpBinaryFeasible`.
-- `main.tex` `\label{eq: contr: contribution}`, `\label{eq: milp}` (lines 759--771):
+- `main.tex` Eqs. (16)--(17) (lines 759--771):
   `assembledLeftOp`, `IsMilp1Feasible`, `assembledLeftOp_opNorm_le_of_isMilp1Feasible`,
   `isMilp1Feasible_assembledLeftOp_opNorm`, `exists_optimal_milp1`.
-- `main.tex` `\label{eq: node_approx_equai}` (line 801) and `\label{eq: milp2}` (lines 897--909):
+- `main.tex` Eq. (19) (line 801) and Eq. (22) (lines 897--909):
   `assembledRightOp`, `IsMilp2Feasible`, `milp2Objective`, `leftPart_card_eq_sum`,
   `rightPart_card_eq_sum`, `subdivVertex_card_eq_sum`, `milp2Objective_ge_opNorms_add_card`,
   `isMilp2Feasible_assembledOpNorms`, `exists_optimal_milp2`.
@@ -86,6 +86,10 @@ under standard Lean axioms.
   (`not_isBipartiteWith_gnnEdgeMapLiteral_completeGraph_fin3`). Assigning $\sigma(e) = (1,
   \neg c(i))$ (`gnnEdgeMap`) restores bipartiteness on all graphs (`isBipartiteWith_gnnEdgeMap`)
   and agrees with `(milpPointOfColor G c).toEdgeMap` (see `README.md#formalization-notes`).
+- In `IsMilp1Feasible` / `IsMilp2Feasible` and `exists_optimal_milp1` / `exists_optimal_milp2`,
+  the edge-constraint dimension positivity guard `∀ e, 0 < mDim e` prevents degenerate
+  0-dimensional subdivision operators from having operator norm `0 < √2`, and `0 ≤ tR` mirrors
+  `t^L ≥ 0` (`main.tex` line 768) so `t^R` remains bounded below when `R` is empty.
 -/
 
 public section
@@ -196,8 +200,7 @@ theorem MilpPoint.isBinaryFeasible_iff {V : Type*} {G : SimpleGraph V} (m : Milp
           m.xeL e + m.xeR e = m.z e ∧
             (1 - m.z e ≤ m.xL i + m.xL j ∧ m.xL i + m.xL j ≤ 1 + m.z e) ∧
             (m.z e ≤ m.xL i + m.xeL e ∧ m.xL i + m.xeL e ≤ 2 - m.z e) ∧
-            (m.z e ≤ m.xL j + m.xeL e ∧ m.xL j + m.xeL e ≤ 2 - m.z e)) := by
-  rfl
+            (m.z e ≤ m.xL j + m.xeL e ∧ m.xL j + m.xeL e ≤ 2 - m.z e)) := by rfl
 
 /-- Decoded vertex assignment $c(i) = (x_i^{\mathrm{R}} = 1)$ (`false` for left, `true` for
 right). -/
@@ -207,8 +210,7 @@ noncomputable def MilpPoint.toVertexColor {V : Type*} {G : SimpleGraph V}
 
 theorem MilpPoint.toVertexColor_def {V : Type*} {G : SimpleGraph V}
     (m : MilpPoint G) (i : V) :
-    m.toVertexColor i = (by classical exact decide (m.xR i = 1)) := by
-  rfl
+    m.toVertexColor i = (by classical exact decide (m.xR i = 1)) := by rfl
 
 /-- Decoded edge decision map $\sigma(e) = (z_e = 1,\, x_e^{\mathrm{R}} = 1)$. -/
 noncomputable def MilpPoint.toEdgeMap {V : Type*} {G : SimpleGraph V}
@@ -217,8 +219,7 @@ noncomputable def MilpPoint.toEdgeMap {V : Type*} {G : SimpleGraph V}
 
 theorem MilpPoint.toEdgeMap_def {V : Type*} {G : SimpleGraph V}
     (m : MilpPoint G) (e : G.edgeSet) :
-    m.toEdgeMap e = (by classical exact (decide (m.z e = 1), decide (m.xeR e = 1))) := by
-  rfl
+    m.toEdgeMap e = (by classical exact (decide (m.z e = 1), decide (m.xeR e = 1))) := by rfl
 
 theorem MilpPoint.IsBinaryFeasible.xL_eq_ite {V : Type*} {G : SimpleGraph V}
     {m : MilpPoint G} (hm : m.IsBinaryFeasible) (i : V) :
@@ -511,8 +512,7 @@ def milp2Objective (m : MilpPoint G) (tL tR : ℝ) : ℝ :=
 theorem milp2Objective_def (m : MilpPoint G) (tL tR : ℝ) :
     milp2Objective m tL tR =
       tL + tR + (∑ i : V, m.xL i + ∑ e : G.edgeSet, m.xeL e) +
-        (∑ i : V, m.xR i + ∑ e : G.edgeSet, m.xeR e) := by
-  rfl
+        (∑ i : V, m.xR i + ∑ e : G.edgeSet, m.xeR e) := by rfl
 
 private theorem part_card_eq_aux (c : V → Bool) (σ : G.edgeSet → Bool × Bool) (b : Bool) :
     Fintype.card { w : SubdivVertex G σ // subdivSide c σ w = b } =
@@ -627,8 +627,7 @@ theorem isMilp1Feasible_iff
     IsMilp1Feasible Q m tL ↔
       m.IsBinaryFeasible ∧ 0 ≤ tL ∧
         (∀ i : V, nodalContribution Q i * m.xL i ≤ tL) ∧
-        (∀ e : G.edgeSet, Real.sqrt 2 * m.xeL e ≤ tL) := by
-  rfl
+        (∀ e : G.edgeSet, Real.sqrt 2 * m.xeL e ≤ tL) := by rfl
 
 /-- Epigraph feasibility predicate for the joint two-side MILP controlling both $\|\mathbf{A}\|$
 and $\|\mathbf{B}\|$. -/
@@ -659,8 +658,7 @@ theorem isMilp2Feasible_iff
     IsMilp2Feasible Q m tL tR ↔
       IsMilp1Feasible Q m tL ∧ 0 ≤ tR ∧
         (∀ i : V, nodalContribution Q i * m.xR i ≤ tR) ∧
-        (∀ e : G.edgeSet, Real.sqrt 2 * m.xeR e ≤ tR) := by
-  rfl
+        (∀ e : G.edgeSet, Real.sqrt 2 * m.xeR e ≤ tR) := by rfl
 
 /-- Every feasible solution `(m, tL)` of the first MILP upper-bounds `‖assembledLeftOp Q m‖`. -/
 theorem assembledLeftOp_opNorm_le_of_isMilp1Feasible
@@ -911,7 +909,9 @@ theorem milpLeftSmoothObj_apply (H_edge : G.edgeSet → Type u) (f : ∀ i : V, 
     milpLeftSmoothObj H_edge f m x =
       ∑ u : ↑(leftPart m.toVertexColor m.toEdgeMap),
         subdivSmoothTerm H_edge f m.toEdgeMap u.1 (x.ofLp u) := by
-  rw [milpLeftSmoothObj, piLpSeparableSum_apply]
+  change piLpSeparableSum (fun u : ↑(leftPart m.toVertexColor m.toEdgeMap) ↦
+      subdivSmoothTerm H_edge f m.toEdgeMap u.1) x = _
+  rw [piLpSeparableSum_apply]
 
 /-- `milpLeftSmoothObj` is differentiable whenever each $f_i$ is differentiable. -/
 theorem differentiable_milpLeftSmoothObj {f : ∀ i : V, H i → ℝ}

@@ -1,5 +1,7 @@
 # Monotonicity of Pairs of Operators and Generalized Inertial Proximal Method (`arXiv:2601.12738v1`)
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of the paper *"Monotonicity of Pairs of Operators and Generalized Inertial
 Proximal Method"* by Ba Khiet Le, Zakaria Mazgouri, and Michel Théra (`arXiv:2601.12738v1`,
 `arXiv math.OC (2026)`).

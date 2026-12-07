@@ -123,23 +123,21 @@ theorem chebyshev_finite (n : ℕ) (a b : Fin n → ℝ)
     Finset.sum_nonneg fun p hp ↦ comonotone_diff_prod_nonneg h (mem_strictOrderPairs.mp hp).le
   linarith
 
-/-- Finite unweighted **Chebyshev arithmetic mean inequality** in `arithmeticMean` form. -/
-theorem chebyshev_arithmeticMean_finite (n : ℕ) (a b : Fin n → ℝ)
+/-- Finite unweighted **Chebyshev arithmetic mean inequality** in `arithmeticMean` form
+(for `n ≠ 0`). -/
+theorem chebyshev_arithmeticMean_finite (n : ℕ) (hn : n ≠ 0) (a b : Fin n → ℝ)
     (h : (Monotone a ∧ Monotone b) ∨ (Antitone a ∧ Antitone b)) :
     arithmeticMean n a * arithmeticMean n b ≤ arithmeticMean n (fun j ↦ a j * b j) := by
-  rcases n with _ | n
-  · simp [arithmeticMean_zero]
-  · rw [arithmeticMean_def, arithmeticMean_def, arithmeticMean_def]
-    have hn : (0 : ℝ) < ((n + 1 : ℕ) : ℝ) := by positivity
-    have hfin := chebyshev_finite (n + 1) a b h
-    calc (∑ j : Fin (n + 1), a j) / ((n + 1 : ℕ) : ℝ) *
-          ((∑ j : Fin (n + 1), b j) / ((n + 1 : ℕ) : ℝ))
-        = ((∑ j : Fin (n + 1), a j) * (∑ j : Fin (n + 1), b j)) / ((n + 1 : ℕ) : ℝ) ^ 2 := by
-          rw [div_mul_div_comm, sq]
-      _ ≤ (((n + 1 : ℕ) : ℝ) * ∑ j : Fin (n + 1), a j * b j) / ((n + 1 : ℕ) : ℝ) ^ 2 :=
-          div_le_div_of_nonneg_right hfin (sq_nonneg _)
-      _ = (∑ j : Fin (n + 1), a j * b j) / ((n + 1 : ℕ) : ℝ) := by
-          rw [sq, mul_div_mul_left _ _ hn.ne']
+  rw [arithmeticMean_def, arithmeticMean_def, arithmeticMean_def]
+  have hn_pos : (0 : ℝ) < (n : ℝ) := Nat.cast_pos.mpr (Nat.pos_of_ne_zero hn)
+  have hfin := chebyshev_finite n a b h
+  calc (∑ j : Fin n, a j) / (n : ℝ) * ((∑ j : Fin n, b j) / (n : ℝ))
+      = ((∑ j : Fin n, a j) * (∑ j : Fin n, b j)) / (n : ℝ) ^ 2 := by
+        rw [div_mul_div_comm, sq]
+    _ ≤ ((n : ℝ) * ∑ j : Fin n, a j * b j) / (n : ℝ) ^ 2 :=
+        div_le_div_of_nonneg_right hfin (sq_nonneg _)
+    _ = (∑ j : Fin n, a j * b j) / (n : ℝ) := by
+        rw [sq, mul_div_mul_left _ _ hn_pos.ne']
 
 /-- Finite weighted **Chebyshev arithmetic mean inequality** for general nonnegative weights. -/
 theorem chebyshev_weighted_finite_general (n : ℕ) (r a b : Fin n → ℝ)

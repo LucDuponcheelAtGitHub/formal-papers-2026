@@ -31,7 +31,7 @@ import TauCeti.NumberTheory.DirichletCharacter.LFunction.Bounds
 
 Formalizes the Euler product identity, holomorphic continuation of
 $\log L(s, \chi)$ on zero-free half-strips, and uniform Borel–Carathéodory bounds used in the
-proof of Proposition  (Section 5.1 and Appendix A) of Nicolas Robles,
+proof of Proposition 5.2 (`prop:SW`, Section 5.1 and Appendix A) of Nicolas Robles,
 "Heath-Brown identities for fractional powers of $\zeta$" (`arXiv:2608.07198`).
 
 ## Main declarations

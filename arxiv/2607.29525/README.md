@@ -1,5 +1,7 @@
 # Formalization of "Physics Matters in PnP: Recovery Guarantees with the MMSE and NN Denoisers"
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of Tobias Wolf, Jalal Fadili, Jin Guo, and Roy Y. He, *"Physics Matters in PnP: Recovery Guarantees with the MMSE and NN Denoisers"* (`arXiv:2607.29525`, 2026).
 
 All formalized declarations live inside `namespace Papers.arxiv_2607_29525` under **standard Lean axioms** (`propext`, `Classical.choice`, `Quot.sound`) with zero `sorry`s and zero external axioms. Every compiled assumption, definition, lemma, proposition, theorem, and corollary of `main.tex` (lines 1–1648) is proved faithfully, with seven localized source discrepancies documented with explicit counterexamples and adjusted formulations in [Formalization Notes](#formalization-notes).
@@ -105,7 +107,7 @@ All repairable discrepancies (E1–E6, plus the adjusted positive statement of R
 - **Title**: *Physics Matters in PnP: Recovery Guarantees with the MMSE and NN Denoisers*
 - **Author(s)**: Tobias Wolf, Jalal Fadili, Jin Guo, Roy Y. He
 - **Copyright**: Copyright © 2026 Tobias Wolf, Jalal Fadili, Jin Guo, Roy Y. He (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2607.29525 (`arXiv:2607.29525`); arXiv math.OC (2026)
+- **Source**: https://arxiv.org/abs/2607.29525 (`arXiv:2607.29525v1`); arXiv math.OC (2026)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` are an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.

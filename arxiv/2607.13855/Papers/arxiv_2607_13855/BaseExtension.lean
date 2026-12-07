@@ -22,7 +22,7 @@ Formalization of Sandqvist's atomic derivability in a base, the level-2 restrict
 (Remark 4), base-extension formula and context support, and soundness of natural deduction
 `NJ` over an arbitrary universe-polymorphic atom carrier `At : Type u`, following Section 2
 and Appendix C of Waddington, Gheorghiu, and Pym (*Inferentialist Game Semantics*,
-`arXiv:2607.13855v1`).
+`arXiv:2607.13855v2`).
 
 ## Main declarations
 
@@ -41,7 +41,7 @@ and Appendix C of Waddington, Gheorghiu, and Pym (*Inferentialist Game Semantics
 
 ## Source correspondence
 
-- `arxiv__2_.tex` (`arXiv:2607.13855v1`):
+- `arxiv__2_.tex` (`arXiv:2607.13855v2`):
   - Definition 3 (`\label{def:derivability-in-a-base}`, lines 270–286): `BaseDerivable`,
     `BaseDerivable.mono`, `BaseDerivable.of_atom_mem`, `BaseDerivable.trans`,
     `baseDerivable_iff_union_atom_image`.

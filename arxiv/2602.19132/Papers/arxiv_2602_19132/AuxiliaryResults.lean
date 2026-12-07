@@ -27,7 +27,7 @@ import Mathlib.Topology.Algebra.Polynomial
 This module formalizes the Chebyshev-II derivative expansions, root simplicity, and paired
 quadratic factorizations from Section 2 ("Auxiliary results") of Dmitrishin, Gray, and Stokolos,
 *Reciprocal Polynomials with Zeros on the Unit Circle and Derivatives of Chebyshev Polynomials of
-the Second Kind* (`arXiv:2602.19132v1`), in Lean with standard axioms.
+the Second Kind* (`arXiv:2602.19132v2`), in Lean with standard axioms.
 
 ## Main declarations
 

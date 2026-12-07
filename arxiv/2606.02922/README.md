@@ -1,5 +1,7 @@
 # From Clouâtre–Ostermann–Ransford to Okubo–Ando (`arXiv:2606.02922v1`)
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of Michael Hartz and John E. McCarthy, *From Clouâtre–Ostermann–Ransford to Okubo–Ando* (`arXiv:2606.02922v1`; source TeX `CORtoOA.tex`).
 
 All declarations in `Papers/arxiv_2606_02922/` live strictly inside `namespace Papers.arxiv_2606_02922` and are proved under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`) with no additional axioms. The open `[COR23]` conjectures (`ClouatreOstermannRansfordPartOne`, `ClouatreOstermannRansfordPartTwo`, `ClouatreOstermannRansfordConjecture`) are formalized as `Prop` predicates, while every compiled claim in the paper—including Theorem 1.2, the scalar-range resolution of `[COR23]` Conjecture 1(ii), Lemma 4.1, and Theorem 1.3 (Okubo–Ando)—is proved unconditionally under standard Lean axioms.

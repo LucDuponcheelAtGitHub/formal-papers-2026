@@ -33,11 +33,12 @@ equation and its order-reduced system, discrete truncation error residuals, and 
 spatial-derivative and $\mathcal{O}(\tau^2 + h^4)$ / $\mathcal{O}(h^4)$ truncation bounds under
 standard Lean axioms.
 
-## Source correspondence and errata
+## Source correspondence
 
-`V2.tex` (`arXiv:2601.00193`), Lemma 2.3,
-Section 3.1 (`\label{eq-pbm2}`--`\label{eq-ErrEst}`), and Section 5.1.
-See `README.md#formalization-notes` for the $C^6$ regularity requirement in `\label{lem-g}`.
+`V2.tex` (`arXiv:2601.00193v1`), Lemma 2.3 (`V2.tex:242-252`), Section 3.1 Eqs. (3.1a)–(3.4)
+(`V2.tex:329-364`), and Section 5.1. See `README.md#formalization-notes` for the $C^6$ regularity
+requirement in Lemma 2.3(3) and the $C^7$ regularity requirement in Eq. (3.4) for
+$|\delta_t Q| \le C h^4$.
 -/
 
 public section

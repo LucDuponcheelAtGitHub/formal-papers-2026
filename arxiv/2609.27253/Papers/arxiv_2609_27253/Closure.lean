@@ -1,7 +1,7 @@
 module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Yibo Gao, Yulin Peng, Hanlin Xu, "Bounded
-   joins of biclosed sets", arXiv:2609.27253, https://arxiv.org/abs/2609.27253v1. Public domain
+   joins of biclosed sets", arXiv:2609.27253, https://arxiv.org/abs/2609.27253v2. Public domain
    dedication under CC0 1.0 (https://creativecommons.org/publicdomain/zero/1.0/), provided
    without warranties (see https://creativecommons.org/publicdomain/zero/1.0/legalcode).
    Modifications: formalized in Lean 4; no endorsement by the original authors is implied. See
@@ -23,7 +23,7 @@ indexed by `B`, acting on `B →₀ ℝ` via `cs.geometricRepresentation` with p
 root inversions `cs.coRootInversions w` (`D(w) = Φ⁺ \ I(w)`), and right root inversions
 `cs.rightRootInversions w` (`I_R(w)`). Working in full generality without any finiteness
 hypothesis on `B` or `W`, this module develops the closure and reachability machinery of
-`arXiv:2609.27253v1`:
+`arXiv:2609.27253v2`:
 
 1. **Parabolic reduction compatibility**: finite-rank reduction via `K = cs.support x` for
    `2`-coclosed sets `C ⊆ cs.rootInversions x`, preserving `2`-coclosedness, boundedness,
@@ -65,7 +65,7 @@ hypothesis on `B` or `W`, this module develops the closure and reachability mach
 
 ## Source correspondence
 
-`main.tex` (`arXiv:2609.27253v1`):
+`main.tex` (`arXiv:2609.27253v2`):
 
 * Subsection 3.1 (parabolic reduction to finite rank): `parabolicSystem_isBounded`,
   `parabolicSystem_rightWeakIic`, `parabolicSystem_bruhatIic_mul_inv`,

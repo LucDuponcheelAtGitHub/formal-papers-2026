@@ -2,7 +2,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Tuvi Etzion, Denis Krotov, Minjia Shi,
    Wenhao Song, "Closed Expressions for the Weight Distributions of Codes Associated with
-   Perfect Codes", arXiv:2605.12148, https://arxiv.org/abs/2605.12148. Original paper copyright
+   Perfect Codes", arXiv:2605.12148v1, https://arxiv.org/abs/2605.12148v1. Original paper copyright
    (c) 2026 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -24,9 +24,8 @@ import Mathlib.Tactic.Ring
 This module establishes the recurrence determining the weight distribution of any nearly perfect
 `1`-covering code (`IsNP1CC`) from `(A₀, A₁)`, classifies the four low-weight profiles `WD1`–`WD4`
 across zeroed and non-zeroed Types A, B, and C NP1CCs, proves the uniqueness and Type C
-realizability theorem, and derives the Etzion–Vardy closed-form
-weight distributions for NP1CCs (`\label{thm:wd_npA}` and `\label{thm:wd_npB}`) under standard
-Lean axioms.
+realizability theorem, and derives the Etzion–Vardy closed-form weight distributions for NP1CCs
+(Theorem 6 and Theorem 7) under standard Lean axioms.
 
 ## Main declarations
 
@@ -51,16 +50,17 @@ Lean axioms.
 
 ## Source correspondence
 
-* `WD_PC_AR.tex` (`arXiv:2605.12148`):
-  * `\label{thm:uniqueNP1CC}` (lines 506–574): `weightDistribution_eq_of_isNP1CC_of_wt0_wt1`,
+* `WD_PC_AR.tex` (`arXiv:2605.12148v1`):
+  * Theorem 4 (`WD_PC_AR.tex:506–574`): `weightDistribution_eq_of_isNP1CC_of_wt0_wt1`,
     low-weight profile classification `WD1`–`WD4`, `thm_uniqueNP1CC`.
-  * `\label{thm:wd_npA}` (lines 658–694): `thm_wd_npA_part1`, `thm_wd_npA_part2`, `thm_wd_npA`.
-  * `\label{thm:wd_npB}` (lines 696–721): `thm_wd_npB_part1`, `thm_wd_npB_part2`, `thm_wd_npB`.
+  * Theorem 6 (`WD_PC_AR.tex:658–694`): `thm_wd_npA_part1`, `thm_wd_npA_part2`, `thm_wd_npA`.
+  * Theorem 7 (`WD_PC_AR.tex:696–721`): `thm_wd_npB_part1`, `thm_wd_npB_part2`, `thm_wd_npB`.
 
 ## Formalization Notes
 
-None in this module (see `Papers/arxiv_2605_12148/ErrataAndNonVacuity.lean` for the `r = 2`
-non-existence of Type C NP1CCs and errata in neighboring theorems).
+In Theorem 4 (`WD_PC_AR.tex:506–517`), Type C NP1CC realizability carries the sharp guard
+`3 ≤ r` because no Type C `(4, 4)` NP1CC exists at `r = 2` (`not_isTypeCNP1CC_two` in
+`Papers/arxiv_2605_12148/ErrataAndNonVacuity.lean`).
 -/
 
 public section
@@ -642,7 +642,7 @@ private theorem betaVal_pow_top_add_pred {r : ℕ} (hr : 2 ≤ r) :
   rw [hhi, hpred, add_zero]
 
 /-- Closed-form weight distribution for zeroed Type A NP1CCs and zeroed Type C NP1CCs with a
-weight-`1` word (`\label{thm:wd_npA}`, Part 1). -/
+weight-`1` word (Theorem 6, Part 1). -/
 theorem thm_wd_npA_part1 {r : ℕ} {C : Set (Fin (2 ^ r) → ZMod 2)}
     (hC : IsNP1CC r C) (hz : IsZeroedCode C)
     (htype : IsTypeANP1CC C ∨ (IsTypeCNP1CC C ∧ ∃ c ∈ C, hammingNorm c = 1)) :
@@ -693,7 +693,7 @@ theorem thm_wd_npA_part1 {r : ℕ} {C : Set (Fin (2 ^ r) → ZMod 2)}
     exact (hE1_odd i hi_odd).2
 
 /-- Closed-form weight distribution for non-zeroed Type A NP1CCs and non-zeroed Type B or Type C
-NP1CCs with a single weight-`1` word (`\label{thm:wd_npA}`, Part 2). -/
+NP1CCs with a single weight-`1` word (Theorem 6, Part 2). -/
 theorem thm_wd_npA_part2 {r : ℕ} {C : Set (Fin (2 ^ r) → ZMod 2)}
     (hC : IsNP1CC r C) (hnz : ¬IsZeroedCode C)
     (htype : IsTypeANP1CC C ∨ ((IsTypeBNP1CC C ∨ IsTypeCNP1CC C) ∧ C.weightDistribution 1 = 1)) :
@@ -799,7 +799,7 @@ private theorem betaVal_add_alphaVal_pred {r i : ℕ} (hi : 1 ≤ i) :
   ring
 
 /-- Closed-form weight distribution for zeroed Type B NP1CCs and zeroed Type C NP1CCs with a
-weight-`2` word (`\label{thm:wd_npB}`, Part 1). -/
+weight-`2` word (Theorem 7, Part 1). -/
 theorem thm_wd_npB_part1 {r : ℕ} {C : Set (Fin (2 ^ r) → ZMod 2)}
     (hC : IsNP1CC r C) (hz : IsZeroedCode C)
     (htype : IsTypeBNP1CC C ∨ (IsTypeCNP1CC C ∧ ∃ c ∈ C, hammingNorm c = 2)) :
@@ -823,7 +823,7 @@ theorem thm_wd_npB_part1 {r : ℕ} {C : Set (Fin (2 ^ r) → ZMod 2)}
   exact alphaVal_add_betaVal_pred hi
 
 /-- Closed-form weight distribution for any NP1CC with `weightDistribution 1 = 2`
-(`\label{thm:wd_npB}`, Part 2; automatically non-zeroed of Type B or Type C by
+(Theorem 7, Part 2; automatically non-zeroed of Type B or Type C by
 `not_isZeroedCode_and_typeBC_of_weightDistribution_one_eq_two`). -/
 theorem thm_wd_npB_part2 {r : ℕ} {C : Set (Fin (2 ^ r) → ZMod 2)}
     (hC : IsNP1CC r C) (hw1 : C.weightDistribution 1 = 2) :

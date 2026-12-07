@@ -1,10 +1,12 @@
-# Convergence of Sparse Square-Summable NLFT (`arXiv:2606.06661v1`)
+# Convergence of Sparse Square-Summable NLFT (`arXiv:2606.06661v2`)
 
-Lean 4 formalization under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`) of Sergey A. Denisov, *Convergence of sparse square-summable NLFT* (`arXiv:2606.06661v1`, submitted `2026-06-08`, updated `2026-06-09`).
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
+Lean 4 formalization under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`) of Sergey A. Denisov, *Convergence of sparse square-summable NLFT* (`arXiv:2606.06661v2`, submitted `2026-06-08`, updated `2026-06-09`).
 
 ## Formalization Notes
 
-Source: Sergey A. Denisov, *Convergence of sparse square-summable NLFT*, `arXiv:2606.06661v1` (submitted `2026-06-08`, updated `2026-06-09`), compiled text in `NLFT-sparse-corrected.tex` (lines 1–468 up to `\end{document}`).
+Source: Sergey A. Denisov, *Convergence of sparse square-summable NLFT*, `arXiv:2606.06661v2` (submitted `2026-06-08`, updated `2026-06-09`), compiled text in `NLFT-sparse-corrected.tex` (lines 1–468 up to `\end{document}`).
 ===
 
 None.

@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Edgar A. Valenzuela Nuncio, "Compactness via
-   Consistency Properties", arXiv:2609.26509v1, https://arxiv.org/abs/2609.26509. Original paper
+   Consistency Properties", arXiv:2609.26509v2, https://arxiv.org/abs/2609.26509. Original paper
    copyright (c) 2026 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -16,7 +16,7 @@ public import Papers.arxiv_2609_26509.SemanticInstances
 /-!
 # Model Existence Theorem for $\mathcal{L}_{\kappa\omega}$ Consistency Properties
 
-Completes Theorem 1 (Model Existence Theorem) of `arXiv:2609.26509v1` using the Henkin chain limit
+Completes Theorem 1 (Model Existence Theorem) of `arXiv:2609.26509v2` using the Henkin chain limit
 theory `limitTheory` and constant equivalence setoid `constSetoid` constructed in
 `Papers.«arxiv-2609.26509».HenkinChain`.
 
@@ -41,7 +41,7 @@ identity `term_eval_eq_const`, and the two-polarity Truth Lemma `realize_of_mem_
 
 ## Source correspondence
 
-- Compiled source: `main_1_.tex` (`arXiv:2609.26509v1`)
+- Compiled source: `main_1_.tex` (`arXiv:2609.26509v2`)
 - Section 2, Theorem 1 (Model Existence Theorem, lines 270–287): `TermModel`,
   `termModelStructure`, `term_eval_eq_const`, `card_termModel_le_limitTheory`,
   `realize_of_mem_limitTheory`, `exists_named_model_of_mem`, `exists_model_of_mem`.

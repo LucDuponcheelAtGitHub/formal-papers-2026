@@ -39,7 +39,7 @@ see `Papers.arxiv_2602_00791.Prop411Counterexample`, and for `Corollary 4.11`, s
 * `lemmaC2_verbatim_counterexample`: refutes verbatim `Lemma C.2` (`appendix.tex` `Eq. (35)`), where
   the `c_{B0} m^2 E[‖ȳ^(k)‖²]` term from `Lemma B.4(ii)` is dropped.
 * `eq36_transition_index_counterexample`: refutes the shifted transition product `Ψ^(k-1:r)` in
-  `appendix.tex` `Eq. (36)` (`\label{eqn:varsigma_explicit}`, line 439) at `k = 1` under
+  `appendix.tex` `Eq. (36)` (line 439) at `k = 1` under
   time-varying learning rates (for both verbatim and repaired scalars).
 
 ## Source correspondence
@@ -52,7 +52,7 @@ Counterexamples to `appendix.tex` (`Lemmas B.3, B.5(iii), B.6, C.2`,
 Each theorem corresponds directly to a numbered entry in `README.md#formalization-notes`.
 -/
 
-@[expose] public section
+public section
 
 open Filter MeasureTheory ProbabilityTheory
 open scoped Matrix NNReal RealInnerProductSpace Topology
@@ -65,6 +65,7 @@ section SharedModels
 
 /-- Homogeneous 2-client 1D quadratic loss `F₀(x) = F₁(x) = ‖x‖² / 2` with `L_i = L̄ = 1`,
 `gradF_i x = globalGrad x = x`, and `globalF x = ‖x‖² / 2`. -/
+@[expose]
 def homQuadLoss : DecentralizedLoss 2 1 :=
   mkQuadLoss (m := 2) (n := 1) ![1, 1] (fun i ↦ by fin_cases i <;> norm_num) ![0, 0]
 
@@ -87,6 +88,7 @@ lemma homQuadLoss_globalLip : globalLip homQuadLoss = 1 := by
   rw [globalLip_def, Fin.sum_univ_two, homQuadLoss_L 0, homQuadLoss_L 1]; norm_num
 
 /-- `GradDiversity` witness `δ₀ = δ₁ = ![1, 1]` for `homQuadLoss`. -/
+@[expose]
 def homQuadDiv : GradDiversity homQuadLoss where
   δ₀ := ![1, 1]
   δ₁ := ![1, 1]
@@ -586,33 +588,36 @@ end ErratumB5iii
 section ErratumC2
 
 /-- Participation probability vector `![1, 1]` used in `lemmaC2_verbatim_counterexample`. -/
-def lemmaC2_p : Fin 2 → ℝ := ![1, 1]
+@[expose]
+def lemmaC2P : Fin 2 → ℝ := ![1, 1]
 
 /-- Communication probability matrix `3999 / 4000` used in `lemmaC2_verbatim_counterexample`. -/
-def lemmaC2_pHat : Fin 2 → Fin 2 → ℝ := fun _ _ ↦ 3999 / 4000
+@[expose]
+def lemmaC2PHat : Fin 2 → Fin 2 → ℝ := fun _ _ ↦ 3999 / 4000
 
-lemma lemmaC2_p_pos (i : Fin 2) : 0 < lemmaC2_p i := by fin_cases i <;> norm_num [lemmaC2_p]
-lemma lemmaC2_p_le (i : Fin 2) : lemmaC2_p i ≤ 1 := by fin_cases i <;> norm_num [lemmaC2_p]
-lemma lemmaC2_pHat_pos (i j : Fin 2) : 0 < lemmaC2_pHat i j := by norm_num [lemmaC2_pHat]
-lemma lemmaC2_pHat_le (i j : Fin 2) : lemmaC2_pHat i j ≤ 1 := by norm_num [lemmaC2_pHat]
+lemma lemmaC2_p_pos (i : Fin 2) : 0 < lemmaC2P i := by fin_cases i <;> norm_num [lemmaC2P]
+lemma lemmaC2_p_le (i : Fin 2) : lemmaC2P i ≤ 1 := by fin_cases i <;> norm_num [lemmaC2P]
+lemma lemmaC2_pHat_pos (i j : Fin 2) : 0 < lemmaC2PHat i j := by norm_num [lemmaC2PHat]
+lemma lemmaC2_pHat_le (i j : Fin 2) : lemmaC2PHat i j ≤ 1 := by norm_num [lemmaC2PHat]
 
 /-- Canonical 2-client `SpodGTProcess` realizing the `Lemma C.2` counterexample. -/
-def lemmaC2_S : SpodGTProcess homQuadLoss finTwoSymmMixingGraph
-    (prodMeasure lemmaC2_p lemmaC2_p_pos lemmaC2_p_le lemmaC2_pHat lemmaC2_pHat_pos
+@[expose]
+def lemmaC2S : SpodGTProcess homQuadLoss finTwoSymmMixingGraph
+    (prodMeasure lemmaC2P lemmaC2_p_pos lemmaC2_p_le lemmaC2PHat lemmaC2_pHat_pos
       lemmaC2_pHat_le) :=
   mkInfinitePiSpodGTProcess homQuadLoss finTwoSymmMixingGraph ![1, 1] ![1, 1]
     (fun i ↦ by fin_cases i <;> norm_num) (fun i ↦ by fin_cases i <;> norm_num)
     (fun i ↦ by fin_cases i <;> norm_num) ![1, 1] ![1, 1]
     (fun i ↦ by fin_cases i <;> norm_num) (fun i ↦ by fin_cases i <;> norm_num)
-    lemmaC2_p lemmaC2_p_pos lemmaC2_p_le lemmaC2_pHat lemmaC2_pHat_pos lemmaC2_pHat_le
+    lemmaC2P lemmaC2_p_pos lemmaC2_p_le lemmaC2PHat lemmaC2_pHat_pos lemmaC2_pHat_le
     (fun _ _ ↦ 0) (fun _ _ ↦ le_rfl) (fun _ ↦ e0Vec) ![0, 0] e0Vec
     (fun i ↦ by fin_cases i <;> norm_num)
 
 private lemma lemmaC2_rHat_le :
     let R_A := completeDirectedRouting finTwoSymmMixingGraph_A_pos
     let R_B := completeDirectedRouting finTwoSymmMixingGraph_B_pos
-    ∀ i j, rHatA finTwoSymmMixingGraph R_A ≤ lemmaC2_S.pHat i j ∧
-      rHatB finTwoSymmMixingGraph R_B ≤ lemmaC2_S.pHat i j := by
+    ∀ i j, rHatA finTwoSymmMixingGraph R_A ≤ lemmaC2S.pHat i j ∧
+      rHatB finTwoSymmMixingGraph R_B ≤ lemmaC2S.pHat i j := by
   intro R_A R_B i j
   set q : ℝ := 3999 / 4000
   have hlpeA : Matrix.leastPosEntry finTwoSymmMixingGraph.A = 1 / 2 := by
@@ -648,7 +653,7 @@ private lemma lemmaC2_rHat_le :
     rw [completeDirectedRouting_maxLength le_rfl finTwoSymmMixingGraph_B_pos,
       completeDirectedRouting_maxEdgeUtility le_rfl finTwoSymmMixingGraph_B_pos, hAB, hmaxA, hlpeA]
     norm_num
-  have hpHij : lemmaC2_S.pHat i j = q := rfl
+  have hpHij : lemmaC2S.pHat i j = q := rfl
   rw [hpHij]
   constructor
   · by_contra hlt; push Not at hlt
@@ -665,60 +670,60 @@ private lemma lemmaC2_rHat_le :
     norm_num [q] at hmono
 
 private lemma lemmaC2_rhs_eq_zero :
-    let μ := prodMeasure lemmaC2_p lemmaC2_p_pos lemmaC2_p_le lemmaC2_pHat lemmaC2_pHat_pos
+    let μ := prodMeasure lemmaC2P lemmaC2_p_pos lemmaC2_p_le lemmaC2PHat lemmaC2_pHat_pos
       lemmaC2_pHat_le
     let R_A := completeDirectedRouting finTwoSymmMixingGraph_A_pos
     let R_B := completeDirectedRouting finTwoSymmMixingGraph_B_pos
-    psi21 homQuadDiv lemmaC2_S R_A R_B 0 *
-        ∫ ω, weightedRowNormSq (phiHat lemmaC2_S)
-          (fun i ↦ lemmaC2_S.X 0 ω i - xBar lemmaC2_S 0 ω) ∂μ +
-      psi22 homQuadDiv lemmaC2_S R_A R_B 0 *
-        ∫ ω, weightedRowNormSq (piHat lemmaC2_S)
-          (fun i ↦ (piHat lemmaC2_S i)⁻¹ • lemmaC2_S.Y 0 ω i - (2 : ℝ) • yBar lemmaC2_S 0 ω) ∂μ +
-      gamma2 homQuadDiv lemmaC2_S R_A R_B 0 *
-        ∫ ω, ‖globalGrad homQuadLoss (xBar lemmaC2_S 0 ω)‖ ^ 2 ∂μ +
-      omega2 homQuadDiv lemmaC2_S R_A R_B 0 = 0 := by
+    psi21 homQuadDiv lemmaC2S R_A R_B 0 *
+        ∫ ω, weightedRowNormSq (phiHat lemmaC2S)
+          (fun i ↦ lemmaC2S.X 0 ω i - xBar lemmaC2S 0 ω) ∂μ +
+      psi22 homQuadDiv lemmaC2S R_A R_B 0 *
+        ∫ ω, weightedRowNormSq (piHat lemmaC2S)
+          (fun i ↦ (piHat lemmaC2S i)⁻¹ • lemmaC2S.Y 0 ω i - (2 : ℝ) • yBar lemmaC2S 0 ω) ∂μ +
+      gamma2 homQuadDiv lemmaC2S R_A R_B 0 *
+        ∫ ω, ‖globalGrad homQuadLoss (xBar lemmaC2S 0 ω)‖ ^ 2 ∂μ +
+      omega2 homQuadDiv lemmaC2S R_A R_B 0 = 0 := by
   intro μ R_A R_B
-  have _ : IsProbabilityMeasure μ := lemmaC2_S.prob
-  obtain ⟨_, hpi⟩ := finTwoSymmMixingGraph_statVecs lemmaC2_S rfl
+  have _ : IsProbabilityMeasure μ := lemmaC2S.prob
+  obtain ⟨_, hpi⟩ := finTwoSymmMixingGraph_statVecs lemmaC2S rfl
   have hS_params : ∀ i : Fin 2,
-      lemmaC2_S.p i = 1 ∧ (lemmaC2_S.B i : ℝ) = 1 ∧ (lemmaC2_S.D i : ℝ) = 1 := fun i ↦ by
+      lemmaC2S.p i = 1 ∧ (lemmaC2S.B i : ℝ) = 1 ∧ (lemmaC2S.D i : ℝ) = 1 := fun i ↦ by
     fin_cases i <;> exact ⟨rfl, Nat.cast_one, Nat.cast_one⟩
-  have hmaxEta0 : maxEta lemmaC2_S 0 = 0 := by
+  have hmaxEta0 : maxEta lemmaC2S 0 = 0 := by
     change Matrix.maxVecEntry (fun _ : Fin 2 ↦ (0 : ℝ)) = 0
     exact Matrix.maxVecEntry_const 0
-  have ham0 : avgMixed0 homQuadDiv lemmaC2_S = 0 := by
+  have ham0 : avgMixed0 homQuadDiv lemmaC2S = 0 := by
     rw [avgMixed0_def, avgFin_def, Fin.sum_univ_two, (hS_params 0).1, (hS_params 0).2.1,
       (hS_params 0).2.2, (hS_params 1).1, (hS_params 1).2.1, (hS_params 1).2.2]
     norm_num
-  have ham1 : avgMixed1 homQuadDiv lemmaC2_S = 0 := by
+  have ham1 : avgMixed1 homQuadDiv lemmaC2S = 0 := by
     rw [avgMixed1_def, avgFin_def, Fin.sum_univ_two, (hS_params 0).1, (hS_params 0).2.1,
       (hS_params 0).2.2, (hS_params 1).1, (hS_params 1).2.1, (hS_params 1).2.2]
     norm_num
-  have hX0 : ∀ ω i, lemmaC2_S.X 0 ω i = e0Vec := fun _ _ ↦ rfl
-  have hxBar0 : ∀ ω, xBar lemmaC2_S 0 ω = e0Vec := fun ω ↦ by
-    rw [xBar_def]; simp_rw [hX0, ← Finset.sum_smul, phiHat_sum lemmaC2_S, one_smul]
+  have hX0 : ∀ ω i, lemmaC2S.X 0 ω i = e0Vec := fun _ _ ↦ rfl
+  have hxBar0 : ∀ ω, xBar lemmaC2S 0 ω = e0Vec := fun ω ↦ by
+    rw [xBar_def]; simp_rw [hX0, ← Finset.sum_smul, phiHat_sum lemmaC2S, one_smul]
   have hxCons0 : ∀ ω,
-      weightedRowNormSq (phiHat lemmaC2_S) (fun i ↦ lemmaC2_S.X 0 ω i - xBar lemmaC2_S 0 ω) = 0 :=
+      weightedRowNormSq (phiHat lemmaC2S) (fun i ↦ lemmaC2S.X 0 ω i - xBar lemmaC2S 0 ω) = 0 :=
     fun ω ↦ by simp [weightedRowNormSq_def, hX0, hxBar0]
-  have hg_det : ∀ ω i, lemmaC2_S.g 0 ω i = lemmaC2_S.X 0 ω i := fun ω i ↦ by
-    change homQuadLoss.gradF i (lemmaC2_S.X 0 ω i) +
-      (radFun 0 ω i * ((![(0 : ℝ), 0]) i * _)) • e0Vec = lemmaC2_S.X 0 ω i
+  have hg_det : ∀ ω i, lemmaC2S.g 0 ω i = lemmaC2S.X 0 ω i := fun ω i ↦ by
+    change homQuadLoss.gradF i (lemmaC2S.X 0 ω i) +
+      (radFun 0 ω i * ((![(0 : ℝ), 0]) i * _)) • e0Vec = lemmaC2S.X 0 ω i
     have h0 : (![(0 : ℝ), 0]) i = 0 := by fin_cases i <;> rfl
     rw [homQuadLoss_gradF, h0, zero_mul, mul_zero, zero_smul, add_zero]
-  have hv0_ae : ∀ᵐ ω ∂μ, ∀ i : Fin 2, lemmaC2_S.v 0 ω i = 1 :=
-    ae_all_fin2 fun i ↦ vFun_ae_one lemmaC2_p lemmaC2_p_pos lemmaC2_p_le lemmaC2_pHat
+  have hv0_ae : ∀ᵐ ω ∂μ, ∀ i : Fin 2, lemmaC2S.v 0 ω i = 1 :=
+    ae_all_fin2 fun i ↦ vFun_ae_one lemmaC2P lemmaC2_p_pos lemmaC2_p_le lemmaC2PHat
       lemmaC2_pHat_pos lemmaC2_pHat_le 0 (by fin_cases i <;> rfl)
-  have hy0_disp : ∫ ω, weightedRowNormSq (piHat lemmaC2_S)
-      (fun i ↦ (piHat lemmaC2_S i)⁻¹ • lemmaC2_S.Y 0 ω i - (2 : ℝ) • yBar lemmaC2_S 0 ω) ∂μ =
+  have hy0_disp : ∫ ω, weightedRowNormSq (piHat lemmaC2S)
+      (fun i ↦ (piHat lemmaC2S i)⁻¹ • lemmaC2S.Y 0 ω i - (2 : ℝ) • yBar lemmaC2S 0 ω) ∂μ =
       0 := by
-    have hae : (fun ω ↦ weightedRowNormSq (piHat lemmaC2_S)
-        (fun i ↦ (piHat lemmaC2_S i)⁻¹ • lemmaC2_S.Y 0 ω i - (2 : ℝ) • yBar lemmaC2_S 0 ω)) =ᵐ[μ]
+    have hae : (fun ω ↦ weightedRowNormSq (piHat lemmaC2S)
+        (fun i ↦ (piHat lemmaC2S i)⁻¹ • lemmaC2S.Y 0 ω i - (2 : ℝ) • yBar lemmaC2S 0 ω)) =ᵐ[μ]
         fun _ ↦ (0 : ℝ) := by
       filter_upwards [hv0_ae] with ω hv0
-      have hYi : ∀ i, lemmaC2_S.Y 0 ω i = e0Vec := fun i ↦ by
-        rw [lemmaC2_S.Y_zero, hv0 i, one_smul, hg_det, hX0]
-      have hyb : yBar lemmaC2_S 0 ω = e0Vec := by
+      have hYi : ∀ i, lemmaC2S.Y 0 ω i = e0Vec := fun i ↦ by
+        rw [lemmaC2S.Y_zero, hv0 i, one_smul, hg_det, hX0]
+      have hyb : yBar lemmaC2S 0 ω = e0Vec := by
         rw [yBar_def, Fin.sum_univ_two, hYi 0, hYi 1, ← two_smul ℝ e0Vec, smul_smul]; norm_num
       rw [weightedRowNormSq_def, Fin.sum_univ_two, hpi]
       simp only [Matrix.cons_val_zero, Matrix.cons_val_one, hYi, hyb]
@@ -729,49 +734,49 @@ private lemma lemmaC2_rhs_eq_zero :
   ring
 
 private lemma lemmaC2_lhs_pos :
-    let μ := prodMeasure lemmaC2_p lemmaC2_p_pos lemmaC2_p_le lemmaC2_pHat lemmaC2_pHat_pos
+    let μ := prodMeasure lemmaC2P lemmaC2_p_pos lemmaC2_p_le lemmaC2PHat lemmaC2_pHat_pos
       lemmaC2_pHat_le
-    0 < ∫ ω, weightedRowNormSq (piHat lemmaC2_S)
-      (fun i ↦ (piHat lemmaC2_S i)⁻¹ • lemmaC2_S.Y 1 ω i - (2 : ℝ) • yBar lemmaC2_S 1 ω) ∂μ := by
+    0 < ∫ ω, weightedRowNormSq (piHat lemmaC2S)
+      (fun i ↦ (piHat lemmaC2S i)⁻¹ • lemmaC2S.Y 1 ω i - (2 : ℝ) • yBar lemmaC2S 1 ω) ∂μ := by
   intro μ
   set q : ℝ := 3999 / 4000
-  have _ : IsProbabilityMeasure μ := lemmaC2_S.prob
-  obtain ⟨_, hpi⟩ := finTwoSymmMixingGraph_statVecs lemmaC2_S rfl
-  have hX0 : ∀ ω i, lemmaC2_S.X 0 ω i = e0Vec := fun _ _ ↦ rfl
-  have hg_det : ∀ k ω i, lemmaC2_S.g k ω i = lemmaC2_S.X k ω i := fun k ω i ↦ by
-    change homQuadLoss.gradF i (lemmaC2_S.X k ω i) +
-      (radFun k ω i * ((![(0 : ℝ), 0]) i * _)) • e0Vec = lemmaC2_S.X k ω i
+  have _ : IsProbabilityMeasure μ := lemmaC2S.prob
+  obtain ⟨_, hpi⟩ := finTwoSymmMixingGraph_statVecs lemmaC2S rfl
+  have hX0 : ∀ ω i, lemmaC2S.X 0 ω i = e0Vec := fun _ _ ↦ rfl
+  have hg_det : ∀ k ω i, lemmaC2S.g k ω i = lemmaC2S.X k ω i := fun k ω i ↦ by
+    change homQuadLoss.gradF i (lemmaC2S.X k ω i) +
+      (radFun k ω i * ((![(0 : ℝ), 0]) i * _)) • e0Vec = lemmaC2S.X k ω i
     have h0 : (![(0 : ℝ), 0]) i = 0 := by fin_cases i <;> rfl
     rw [homQuadLoss_gradF, h0, zero_mul, mul_zero, zero_smul, add_zero]
-  have hX1 : ∀ ω i, lemmaC2_S.X 1 ω i = e0Vec := fun ω i ↦ by
-    rw [lemmaC2_S.X_step]
-    have hη0 : lemmaC2_S.η 0 i = 0 := rfl
+  have hX1 : ∀ ω i, lemmaC2S.X 1 ω i = e0Vec := fun ω i ↦ by
+    rw [lemmaC2S.X_step]
+    have hη0 : lemmaC2S.η 0 i = 0 := rfl
     have hsto := sporadicRowMatrix_mem_rowStochastic finTwoSymmMixingGraph
-      (fun a b ↦ (process_vHat_bdd lemmaC2_S (k := 0) (ω := ω) (i := a) (j := b)).1)
-      (fun a b ↦ (process_vHat_bdd lemmaC2_S (k := 0) (ω := ω) (i := a) (j := b)).2)
+      (fun a b ↦ (process_vHat_bdd lemmaC2S (k := 0) (ω := ω) (i := a) (j := b)).1)
+      (fun a b ↦ (process_vHat_bdd lemmaC2S (k := 0) (ω := ω) (i := a) (j := b)).2)
     rw [hη0, zero_smul, sub_zero]
     simp_rw [hX0, ← Finset.sum_smul, Matrix.sum_row_of_mem_rowStochastic hsto i, one_smul]
-  have hv0_ae : ∀ᵐ ω ∂μ, ∀ i : Fin 2, lemmaC2_S.v 0 ω i = 1 :=
-    ae_all_fin2 fun i ↦ vFun_ae_one lemmaC2_p lemmaC2_p_pos lemmaC2_p_le lemmaC2_pHat
+  have hv0_ae : ∀ᵐ ω ∂μ, ∀ i : Fin 2, lemmaC2S.v 0 ω i = 1 :=
+    ae_all_fin2 fun i ↦ vFun_ae_one lemmaC2P lemmaC2_p_pos lemmaC2_p_le lemmaC2PHat
       lemmaC2_pHat_pos lemmaC2_pHat_le 0 (by fin_cases i <;> rfl)
-  have hv1_ae : ∀ᵐ ω ∂μ, ∀ i : Fin 2, lemmaC2_S.v 1 ω i = 1 :=
-    ae_all_fin2 fun i ↦ vFun_ae_one lemmaC2_p lemmaC2_p_pos lemmaC2_p_le lemmaC2_pHat
+  have hv1_ae : ∀ᵐ ω ∂μ, ∀ i : Fin 2, lemmaC2S.v 1 ω i = 1 :=
+    ae_all_fin2 fun i ↦ vFun_ae_one lemmaC2P lemmaC2_p_pos lemmaC2_p_le lemmaC2PHat
       lemmaC2_pHat_pos lemmaC2_pHat_le 1 (by fin_cases i <;> rfl)
-  have hB00_eq : ∀ ω, sporadicColMatrix finTwoSymmMixingGraph (lemmaC2_S.vHat 0 ω) 0 0 =
-      1 - (1 / 2 : ℝ) * lemmaC2_S.vHat 0 ω 1 0 := fun ω ↦ by
+  have hB00_eq : ∀ ω, sporadicColMatrix finTwoSymmMixingGraph (lemmaC2S.vHat 0 ω) 0 0 =
+      1 - (1 / 2 : ℝ) * lemmaC2S.vHat 0 ω 1 0 := fun ω ↦ by
     rw [sporadicColMatrix_apply_self]
     have hf : Finset.univ.filter (· ≠ (0 : Fin 2)) = {1} := by decide
     rw [hf, Finset.sum_singleton]
     have h10 : finTwoSymmMixingGraph.B 1 0 = 1 / 2 := rfl
     rw [h10]
-  have hB01_eq : ∀ ω, sporadicColMatrix finTwoSymmMixingGraph (lemmaC2_S.vHat 0 ω) 0 1 =
-      (1 / 2 : ℝ) * lemmaC2_S.vHat 0 ω 0 1 := fun ω ↦ by
+  have hB01_eq : ∀ ω, sporadicColMatrix finTwoSymmMixingGraph (lemmaC2S.vHat 0 ω) 0 1 =
+      (1 / 2 : ℝ) * lemmaC2S.vHat 0 ω 0 1 := fun ω ↦ by
     rw [sporadicColMatrix_apply_ne _ _ (by decide : (0 : Fin 2) ≠ 1)]
     have h01 : finTwoSymmMixingGraph.B 0 1 = 1 / 2 := rfl
     rw [h01]
   have hprod_vHat :
       ∫ ω, vHatFun 0 ω (0 : Fin 2) 1 * (1 - vHatFun 0 ω (1 : Fin 2) 0) ∂μ = q * (1 - q) := by
-    have hind_vHat := vHatFun_iIndepFun lemmaC2_p lemmaC2_p_pos lemmaC2_p_le lemmaC2_pHat
+    have hind_vHat := vHatFun_iIndepFun lemmaC2P lemmaC2_p_pos lemmaC2_p_le lemmaC2PHat
       lemmaC2_pHat_pos lemmaC2_pHat_le 0
     have hind : (fun ω : ProdOmega 2 ↦ vHatFun 0 ω (0 : Fin 2) 1) ⟂ᵢ[μ]
         (fun ω : ProdOmega 2 ↦ 1 - vHatFun 0 ω (1 : Fin 2) 0) :=
@@ -785,39 +790,39 @@ private lemma lemmaC2_lhs_pos :
       Integrable.of_mem_Icc 0 1 hsm10.aemeasurable
         (Eventually.of_forall fun ω ↦ vHatFun_bdd 0 ω 1 0)
     have hmean1 : ∫ ω, vHatFun 0 ω (0 : Fin 2) 1 ∂μ = q :=
-      integral_vHatFun lemmaC2_p lemmaC2_p_pos lemmaC2_p_le lemmaC2_pHat lemmaC2_pHat_pos
+      integral_vHatFun lemmaC2P lemmaC2_p_pos lemmaC2_p_le lemmaC2PHat lemmaC2_pHat_pos
         lemmaC2_pHat_le 0 0 1
     have hmean2 : ∫ ω, (1 - vHatFun 0 ω (1 : Fin 2) 0) ∂μ = 1 - q := by
       rw [integral_sub (integrable_const 1) hint10, integral_const, probReal_univ, one_smul,
-        integral_vHatFun lemmaC2_p lemmaC2_p_pos lemmaC2_p_le lemmaC2_pHat lemmaC2_pHat_pos
+        integral_vHatFun lemmaC2P lemmaC2_p_pos lemmaC2_p_le lemmaC2PHat lemmaC2_pHat_pos
           lemmaC2_pHat_le 0 1 0]
       rfl
     rw [hind.integral_fun_mul_eq_mul_integral hsm01.aestronglyMeasurable
       (stronglyMeasurable_const.sub hsm10).aestronglyMeasurable, hmean1, hmean2]
   have hlb_ae :
       (fun ω ↦ (1 / 2 : ℝ) * (vHatFun 0 ω (0 : Fin 2) 1 * (1 - vHatFun 0 ω (1 : Fin 2) 0))) ≤ᵐ[μ]
-      fun ω ↦ weightedRowNormSq (piHat lemmaC2_S)
-        (fun i ↦ (piHat lemmaC2_S i)⁻¹ • lemmaC2_S.Y 1 ω i - (2 : ℝ) • yBar lemmaC2_S 1 ω) := by
+      fun ω ↦ weightedRowNormSq (piHat lemmaC2S)
+        (fun i ↦ (piHat lemmaC2S i)⁻¹ • lemmaC2S.Y 1 ω i - (2 : ℝ) • yBar lemmaC2S 1 ω) := by
     filter_upwards [hv0_ae, hv1_ae] with ω hv0 hv1
-    have hY0 : ∀ j, lemmaC2_S.Y 0 ω j = e0Vec := fun j ↦ by
-      rw [lemmaC2_S.Y_zero, hv0 j, one_smul, hg_det, hX0]
-    have hY10 : lemmaC2_S.Y 1 ω 0 =
-        (1 - (1 / 2 : ℝ) * lemmaC2_S.vHat 0 ω 1 0 + (1 / 2 : ℝ) * lemmaC2_S.vHat 0 ω 0 1) •
+    have hY0 : ∀ j, lemmaC2S.Y 0 ω j = e0Vec := fun j ↦ by
+      rw [lemmaC2S.Y_zero, hv0 j, one_smul, hg_det, hX0]
+    have hY10 : lemmaC2S.Y 1 ω 0 =
+        (1 - (1 / 2 : ℝ) * lemmaC2S.vHat 0 ω 1 0 + (1 / 2 : ℝ) * lemmaC2S.vHat 0 ω 0 1) •
           e0Vec := by
-      rw [lemmaC2_S.Y_step, Fin.sum_univ_two, hB00_eq, hB01_eq, hY0 0, hY0 1, hv1 0, hv0 0,
+      rw [lemmaC2S.Y_step, Fin.sum_univ_two, hB00_eq, hB01_eq, hY0 0, hY0 1, hv1 0, hv0 0,
         one_smul, one_smul, hg_det, hg_det, hX1, hX0, add_sub_cancel_right, ← add_smul]
-    have hyb1 : yBar lemmaC2_S 1 ω = e0Vec := by
+    have hyb1 : yBar lemmaC2S 1 ω = e0Vec := by
       rw [yBar_eq_gBarV, gBarV_def, Fin.sum_univ_two, hv1 0, hv1 1, one_smul, one_smul, hg_det,
         hg_det, hX1, hX1, ← two_smul ℝ e0Vec, smul_smul]; norm_num
     rw [weightedRowNormSq_def, Fin.sum_univ_two, hpi]
     simp only [Matrix.cons_val_zero, Matrix.cons_val_one, hY10, hyb1, smul_smul]
-    have hdiff : ((1 / 2 : ℝ)⁻¹ * (1 - 1 / 2 * lemmaC2_S.vHat 0 ω 1 0 +
-          1 / 2 * lemmaC2_S.vHat 0 ω 0 1)) • e0Vec - (2 : ℝ) • e0Vec =
-        (lemmaC2_S.vHat 0 ω 0 1 - lemmaC2_S.vHat 0 ω 1 0) • e0Vec := by
+    have hdiff : ((1 / 2 : ℝ)⁻¹ * (1 - 1 / 2 * lemmaC2S.vHat 0 ω 1 0 +
+          1 / 2 * lemmaC2S.vHat 0 ω 0 1)) • e0Vec - (2 : ℝ) • e0Vec =
+        (lemmaC2S.vHat 0 ω 0 1 - lemmaC2S.vHat 0 ω 1 0) • e0Vec := by
       rw [← sub_smul]; congr 1; ring
     rw [hdiff, norm_smul, Real.norm_eq_abs, norm_e0Vec, mul_one, sq_abs]
-    have hu_eq : lemmaC2_S.vHat 0 ω 0 1 = vHatFun 0 ω (0 : Fin 2) 1 := rfl
-    have hv_eq : lemmaC2_S.vHat 0 ω 1 0 = vHatFun 0 ω (1 : Fin 2) 0 := rfl
+    have hu_eq : lemmaC2S.vHat 0 ω 0 1 = vHatFun 0 ω (0 : Fin 2) 1 := rfl
+    have hv_eq : lemmaC2S.vHat 0 ω 1 0 = vHatFun 0 ω (1 : Fin 2) 0 := rfl
     rw [hu_eq, hv_eq]
     set u := vHatFun 0 ω (0 : Fin 2) 1
     set v := vHatFun 0 ω (1 : Fin 2) 0
@@ -835,7 +840,7 @@ private lemma lemmaC2_lhs_pos :
           _ = u * (1 - v) + v * (1 - u) := by ring
       linarith
     have hterm1 :
-        0 ≤ (1 / 2 : ℝ) * ‖((1 / 2 : ℝ)⁻¹ : ℝ) • lemmaC2_S.Y 1 ω 1 - (2 : ℝ) • e0Vec‖ ^ 2 :=
+        0 ≤ (1 / 2 : ℝ) * ‖((1 / 2 : ℝ)⁻¹ : ℝ) • lemmaC2S.Y 1 ω 1 - (2 : ℝ) • e0Vec‖ ^ 2 :=
       mul_nonneg (by norm_num) (sq_nonneg _)
     linarith
   have hint_lb : Integrable
@@ -852,8 +857,8 @@ private lemma lemmaC2_lhs_pos :
     have h2 := vHatFun_bdd 0 ω (1 : Fin 2) 0
     rw [Real.norm_eq_abs, abs_of_nonneg (mul_nonneg h1.1 (sub_nonneg.mpr h2.2))]
     exact (mul_le_of_le_one_left (sub_nonneg.mpr h2.2) h1.2).trans (by linarith [h2.1])
-  have hint_rhs : Integrable (fun ω ↦ weightedRowNormSq (piHat lemmaC2_S)
-      (fun i ↦ (piHat lemmaC2_S i)⁻¹ • lemmaC2_S.Y 1 ω i - (2 : ℝ) • yBar lemmaC2_S 1 ω)) μ := by
+  have hint_rhs : Integrable (fun ω ↦ weightedRowNormSq (piHat lemmaC2S)
+      (fun i ↦ (piHat lemmaC2S i)⁻¹ • lemmaC2S.Y 1 ω i - (2 : ℝ) • yBar lemmaC2S 1 ω)) μ := by
     have hgen : ∀ (S : SpodGTProcess homQuadLoss finTwoSymmMixingGraph μ),
         Integrable (fun ω ↦ weightedRowNormSq (piHat S)
           (fun i ↦ (piHat S i)⁻¹ • S.Y 1 ω i - (2 : ℝ) • yBar S 1 ω)) μ := fun S ↦ by
@@ -864,7 +869,7 @@ private lemma lemmaC2_lhs_pos :
       have h2 : MemLp (fun ω ↦ (2 : ℝ) • yBar S 1 ω) 2 μ :=
         (yBar_memLp S 1).const_smul (2 : ℝ)
       exact ((h1.sub h2).integrable_norm_pow two_ne_zero).const_mul (piHat S i)
-    exact hgen lemmaC2_S
+    exact hgen lemmaC2S
   have hpos : 0 < (1 / 2 : ℝ) * (q * (1 - q)) := by norm_num [q]
   have hle := integral_mono_ae hint_lb hint_rhs hlb_ae
   rw [integral_const_mul, hprod_vHat] at hle
@@ -876,9 +881,9 @@ private lemma lemmaC2_lhs_pos :
 at `k = 0`, the literal RHS is identically `0` while the LHS is strictly positive
 (`≥ q(1 - q) / 2`). -/
 theorem lemmaC2_verbatim_counterexample :
-    let μ := prodMeasure lemmaC2_p lemmaC2_p_pos lemmaC2_p_le lemmaC2_pHat lemmaC2_pHat_pos
+    let μ := prodMeasure lemmaC2P lemmaC2_p_pos lemmaC2_p_le lemmaC2PHat lemmaC2_pHat_pos
       lemmaC2_pHat_le
-    let S := lemmaC2_S
+    let S := lemmaC2S
     let R_A := completeDirectedRouting finTwoSymmMixingGraph_A_pos
     let R_B := completeDirectedRouting finTwoSymmMixingGraph_B_pos
     (∀ i j, rHatA finTwoSymmMixingGraph R_A ≤ S.pHat i j ∧
@@ -900,6 +905,7 @@ end ErratumC2
 section ErratumEq36
 
 /-- Concrete lazy symmetric 2-client `MixingGraph` (`A = B = ![![3/4, 1/4], ![1/4, 3/4]]`). -/
+@[expose]
 def lazySymmMixingGraph : MixingGraph 2 where
   hm := le_rfl
   A := Matrix.of ![![(3 / 4 : ℝ), 1 / 4], ![1 / 4, 3 / 4]]
@@ -1002,21 +1008,22 @@ private lemma lazySymm_sporadic_of_ones {vHat : Fin 2 → Fin 2 → ℝ} (hv : �
 
 /-- Template `SpodGTProcess` with `η 0 = ![2, 0]` and `η k = 0` (`k ≥ 1`) used to extract the
 exact step-0 scalar upper bound in `eq36_transition_index_counterexample`. -/
-def eq36_S0 : SpodGTProcess homQuadLoss lazySymmMixingGraph
-    (prodMeasure lemmaC2_p lemmaC2_p_pos lemmaC2_p_le (fun _ _ ↦ 1)
+@[expose]
+def eq36S0 : SpodGTProcess homQuadLoss lazySymmMixingGraph
+    (prodMeasure lemmaC2P lemmaC2_p_pos lemmaC2_p_le (fun _ _ ↦ 1)
       (fun _ _ ↦ by norm_num) (fun _ _ ↦ by norm_num)) :=
   mkInfinitePiSpodGTProcess homQuadLoss lazySymmMixingGraph ![1, 1] ![1, 1]
     (fun i ↦ by fin_cases i <;> norm_num) (fun i ↦ by fin_cases i <;> norm_num)
     (fun i ↦ by fin_cases i <;> norm_num) ![1, 1] ![1, 1]
     (fun i ↦ by fin_cases i <;> norm_num) (fun i ↦ by fin_cases i <;> norm_num)
-    lemmaC2_p lemmaC2_p_pos lemmaC2_p_le (fun _ _ ↦ 1)
+    lemmaC2P lemmaC2_p_pos lemmaC2_p_le (fun _ _ ↦ 1)
     (fun _ _ ↦ by norm_num) (fun _ _ ↦ by norm_num)
     (fun k ↦ if k = 0 then ![2, 0] else 0)
     (fun k i ↦ by split_ifs <;> fin_cases i <;> norm_num)
     (fun _ ↦ e0Vec) ![0, 0] e0Vec (fun i ↦ by fin_cases i <;> norm_num)
 
 /-- Counterexample to the shifted transition-product index `Ψ^(k-1:r)` in `appendix.tex` `Eq. (36)`
-(`\label{eqn:varsigma_explicit}`, line 439; propagated to `Eq. (40)`, line 475): at `k = 1`,
+(line 439; propagated to `Eq. (40)`, line 475): at `k = 1`,
 literal `Eq. (36)` writes `ς^(2) ≤ Ψ^(1:0) ς^(0) + ∑_{r=0}^1 Ψ^(0:r) (E[‖∇F(x̄^(r))‖²] γ^(r) +
 ω^(r))`, omitting `Ψ^(1)` from the `r = 0` term. On `lazySymmMixingGraph`, `homQuadLoss`,
 `p = B = D = p̂ = 1`, `x₀ = fun _ ↦ e₀`, and time-varying learning rates `η 0 = ![2, 0]`,
@@ -1024,21 +1031,21 @@ literal `Eq. (36)` writes `ς^(2) ≤ Ψ^(1:0) ς^(0) + ∑_{r=0}^1 Ψ^(0:r) (E[
 literal `Eq. (36)` RHS at `k = 1` is independent of `M₁`, whereas `ς_0^(2) = ((M₁ - 2) / 4)²`
 exceeds both the verbatim and repaired literal RHSs. -/
 theorem eq36_transition_index_counterexample :
-    let μ := prodMeasure lemmaC2_p lemmaC2_p_pos lemmaC2_p_le (fun _ _ ↦ 1)
+    let μ := prodMeasure lemmaC2P lemmaC2_p_pos lemmaC2_p_le (fun _ _ ↦ 1)
       (fun _ _ ↦ by norm_num) (fun _ _ ↦ by norm_num)
     let R_A := completeDirectedRouting lazySymmMixingGraph_A_pos
     let R_B := completeDirectedRouting lazySymmMixingGraph_B_pos
     let M₁ : ℝ := 2 + 4 * Real.sqrt
-      (max 0 ((psiMat homQuadDiv eq36_S0 R_A R_B 0 *ᵥ
-          gammaVec homQuadDiv eq36_S0 R_A R_B 0) 0) +
-        max 0 ((psiMatSharp eq36_S0 R_A R_B 0 *ᵥ
-          gammaVecSharp homQuadDiv eq36_S0 R_A R_B 0) 0) + 1)
+      (max 0 ((psiMat homQuadDiv eq36S0 R_A R_B 0 *ᵥ
+          gammaVec homQuadDiv eq36S0 R_A R_B 0) 0) +
+        max 0 ((psiMatSharp eq36S0 R_A R_B 0 *ᵥ
+          gammaVecSharp homQuadDiv eq36S0 R_A R_B 0) 0) + 1)
     let η : ℕ → Fin 2 → ℝ := fun k ↦ if k = 0 then ![2, 0] else ![M₁, 0]
     let S := mkInfinitePiSpodGTProcess homQuadLoss lazySymmMixingGraph ![1, 1] ![1, 1]
       (fun i ↦ by fin_cases i <;> norm_num) (fun i ↦ by fin_cases i <;> norm_num)
       (fun i ↦ by fin_cases i <;> norm_num) ![1, 1] ![1, 1]
       (fun i ↦ by fin_cases i <;> norm_num) (fun i ↦ by fin_cases i <;> norm_num)
-      lemmaC2_p lemmaC2_p_pos lemmaC2_p_le (fun _ _ ↦ 1)
+      lemmaC2P lemmaC2_p_pos lemmaC2_p_le (fun _ _ ↦ 1)
       (fun _ _ ↦ by norm_num) (fun _ _ ↦ by norm_num)
       η (fun k i ↦ by
         dsimp only [η]; split_ifs
@@ -1063,9 +1070,9 @@ theorem eq36_transition_index_counterexample :
   intro μ R_A R_B M₁ η S
   have _ : IsProbabilityMeasure μ := S.prob
   obtain ⟨hphi, hpi⟩ := lazySymmMixingGraph_statVecs S (fun _ _ ↦ rfl)
-  obtain ⟨hphi0, hpi0⟩ := lazySymmMixingGraph_statVecs eq36_S0 (fun _ _ ↦ rfl)
-  have hphi_eq : phiHat S = phiHat eq36_S0 := hphi.trans hphi0.symm
-  have hpi_eq : piHat S = piHat eq36_S0 := hpi.trans hpi0.symm
+  obtain ⟨hphi0, hpi0⟩ := lazySymmMixingGraph_statVecs eq36S0 (fun _ _ ↦ rfl)
+  have hphi_eq : phiHat S = phiHat eq36S0 := hphi.trans hphi0.symm
+  have hpi_eq : piHat S = piHat eq36S0 := hpi.trans hpi0.symm
   have hrHat : ∀ i j, rHatA lazySymmMixingGraph R_A ≤ S.pHat i j ∧
       rHatB lazySymmMixingGraph R_B ≤ S.pHat i j := fun _ _ ↦
     ⟨(rHatA_mem_Ioo lazySymmMixingGraph R_A).2.le,
@@ -1120,16 +1127,16 @@ theorem eq36_transition_index_counterexample :
   have hxBar0 : ∀ ω, xBar S 0 ω = e0Vec := fun ω ↦ by
     rw [xBar_def]; simp_rw [hX0, ← Finset.sum_smul, phiHat_sum S, one_smul]
   have hv0_ae : ∀ᵐ ω ∂μ, ∀ i : Fin 2, S.v 0 ω i = 1 :=
-    ae_all_fin2 fun i ↦ vFun_ae_one lemmaC2_p lemmaC2_p_pos lemmaC2_p_le (fun _ _ ↦ 1)
+    ae_all_fin2 fun i ↦ vFun_ae_one lemmaC2P lemmaC2_p_pos lemmaC2_p_le (fun _ _ ↦ 1)
       (fun _ _ ↦ by norm_num) (fun _ _ ↦ by norm_num) 0 (by fin_cases i <;> rfl)
   have hv1_ae : ∀ᵐ ω ∂μ, ∀ i : Fin 2, S.v 1 ω i = 1 :=
-    ae_all_fin2 fun i ↦ vFun_ae_one lemmaC2_p lemmaC2_p_pos lemmaC2_p_le (fun _ _ ↦ 1)
+    ae_all_fin2 fun i ↦ vFun_ae_one lemmaC2P lemmaC2_p_pos lemmaC2_p_le (fun _ _ ↦ 1)
       (fun _ _ ↦ by norm_num) (fun _ _ ↦ by norm_num) 1 (by fin_cases i <;> rfl)
   have hvHat0_ae : ∀ᵐ ω ∂μ, ∀ i j : Fin 2, S.vHat 0 ω i j = 1 :=
-    ae_all_fin2_fin2 fun i j ↦ vHatFun_ae_one lemmaC2_p lemmaC2_p_pos lemmaC2_p_le (fun _ _ ↦ 1)
+    ae_all_fin2_fin2 fun i j ↦ vHatFun_ae_one lemmaC2P lemmaC2_p_pos lemmaC2_p_le (fun _ _ ↦ 1)
       (fun _ _ ↦ by norm_num) (fun _ _ ↦ by norm_num) 0 rfl
   have hvHat1_ae : ∀ᵐ ω ∂μ, ∀ i j : Fin 2, S.vHat 1 ω i j = 1 :=
-    ae_all_fin2_fin2 fun i j ↦ vHatFun_ae_one lemmaC2_p lemmaC2_p_pos lemmaC2_p_le (fun _ _ ↦ 1)
+    ae_all_fin2_fin2 fun i j ↦ vHatFun_ae_one lemmaC2P lemmaC2_p_pos lemmaC2_p_le (fun _ _ ↦ 1)
       (fun _ _ ↦ by norm_num) (fun _ _ ↦ by norm_num) 1 rfl
   have hce0 : consensusErrVec S 0 = 0 := by
     ext j; fin_cases j
@@ -1215,105 +1222,105 @@ theorem eq36_transition_index_counterexample :
       simp only [Matrix.cons_val_zero, Matrix.cons_val_one]; ring
     rw [integral_congr_ae hae, integral_const, probReal_univ, one_smul]
   have hstep0_eq :
-      psiMat homQuadDiv S R_A R_B 0 = psiMat homQuadDiv eq36_S0 R_A R_B 0 ∧
-      psiMatSharp S R_A R_B 0 = psiMatSharp eq36_S0 R_A R_B 0 ∧
-      gammaVec homQuadDiv S R_A R_B 0 = gammaVec homQuadDiv eq36_S0 R_A R_B 0 ∧
-      gammaVecSharp homQuadDiv S R_A R_B 0 = gammaVecSharp homQuadDiv eq36_S0 R_A R_B 0 := by
-    have hpH : S.pHat = eq36_S0.pHat := rfl
-    have hη0 : S.η 0 = eq36_S0.η 0 := rfl
-    have hme : maxEta S 0 = maxEta eq36_S0 0 := congrArg Matrix.maxVecEntry hη0
-    have hrA : rhoHatA S R_A = rhoHatA eq36_S0 R_A := by
+      psiMat homQuadDiv S R_A R_B 0 = psiMat homQuadDiv eq36S0 R_A R_B 0 ∧
+      psiMatSharp S R_A R_B 0 = psiMatSharp eq36S0 R_A R_B 0 ∧
+      gammaVec homQuadDiv S R_A R_B 0 = gammaVec homQuadDiv eq36S0 R_A R_B 0 ∧
+      gammaVecSharp homQuadDiv S R_A R_B 0 = gammaVecSharp homQuadDiv eq36S0 R_A R_B 0 := by
+    have hpH : S.pHat = eq36S0.pHat := rfl
+    have hη0 : S.η 0 = eq36S0.η 0 := rfl
+    have hme : maxEta S 0 = maxEta eq36S0 0 := congrArg Matrix.maxVecEntry hη0
+    have hrA : rhoHatA S R_A = rhoHatA eq36S0 R_A := by
       change 1 - Matrix.minVecEntry (phiHat S) *
           (Matrix.leastPosEntry (expectedRowMatrix lazySymmMixingGraph S.pHat)) ^ 2 /
           ((Matrix.maxVecEntry (phiHat S)) ^ 2 * R_A.maxLength * Matrix.maxEdgeUtility R_A) = _
       rw [hphi_eq, hpH]; rfl
-    have hrB : rhoHatB S R_B = rhoHatB eq36_S0 R_B := by
+    have hrB : rhoHatB S R_B = rhoHatB eq36S0 R_B := by
       change 1 - (Matrix.minVecEntry (piHat S)) ^ 2 *
           (Matrix.leastPosEntry (expectedColMatrix lazySymmMixingGraph S.pHat)) ^ 2 /
           ((Matrix.maxVecEntry (piHat S)) ^ 3 * R_B.maxLength * Matrix.maxEdgeUtility R_B) = _
       rw [hpi_eq, hpH]; rfl
-    have hr0A : rho0A S = rho0A eq36_S0 := by
+    have hr0A : rho0A S = rho0A eq36S0 := by
       change 4 * ((2 : ℝ) - 1) * (Matrix.maxVecEntry (phiHat S) / Matrix.minVecEntry (phiHat S)) *
           (Finset.univ.sup' Finset.univ_nonempty fun e : Fin 2 × Fin 2 ↦
             lazySymmMixingGraph.A e.1 e.2 ^ 2 * S.pHat e.1 e.2 * (1 - S.pHat e.1 e.2)) = _
       rw [hphi_eq, hpH]; rfl
-    have hr0B : rho0B S = rho0B eq36_S0 := by
+    have hr0B : rho0B S = rho0B eq36S0 := by
       change 2 * ((2 : ℝ) - 1) * (Matrix.maxVecEntry (piHat S) / Matrix.minVecEntry (piHat S)) *
           (Finset.univ.sup' Finset.univ_nonempty fun e : Fin 2 × Fin 2 ↦
             lazySymmMixingGraph.B e.1 e.2 ^ 2 * S.pHat e.1 e.2 * (1 - S.pHat e.1 e.2)) = _
       rw [hpi_eq, hpH]; rfl
-    have hrTA : rhoTildeA S R_A = rhoTildeA eq36_S0 R_A := by
+    have hrTA : rhoTildeA S R_A = rhoTildeA eq36S0 R_A := by
       rw [rhoTildeA_def, rhoTildeA_def, hrA, hr0A]
-    have hrTB : rhoTildeB S R_B = rhoTildeB eq36_S0 R_B := by
+    have hrTB : rhoTildeB S R_B = rhoTildeB eq36S0 R_B := by
       rw [rhoTildeB_def, rhoTildeB_def, hrB, hr0B]
-    have hk1 : kappa1 S = kappa1 eq36_S0 := by
+    have hk1 : kappa1 S = kappa1 eq36S0 := by
       change Finset.univ.sup' Finset.univ_nonempty (fun i ↦ (S.p i / phiHat S i) * _) = _
       rw [hphi_eq]; rfl
-    have hk2 : kappa2 homQuadDiv S = kappa2 homQuadDiv eq36_S0 := rfl
-    have hclv : colLinkVar S = colLinkVar eq36_S0 := rfl
-    have hk3 : kappa3 S = kappa3 eq36_S0 := by
+    have hk2 : kappa2 homQuadDiv S = kappa2 homQuadDiv eq36S0 := rfl
+    have hclv : colLinkVar S = colLinkVar eq36S0 := rfl
+    have hk3 : kappa3 S = kappa3 eq36S0 := by
       change Matrix.maxVecEntry (phiHat S) *
         (Matrix.maxVecEntry (piHat S) ^ 2 / Matrix.minVecEntry (piHat S) +
           2 * ((2 : ℕ) : ℝ) * Matrix.maxVecEntry fun j ↦ piHat S j * colLinkVar S j) = _
       rw [hphi_eq, hpi_eq, hclv]; rfl
-    have hk4 : kappa4 S = kappa4 eq36_S0 := by
+    have hk4 : kappa4 S = kappa4 eq36S0 := by
       change Finset.univ.sup' Finset.univ_nonempty (fun i ↦ (S.p i / phiHat S i) * _) = _
       rw [hphi_eq]; rfl
-    have hk4s : kappa4Sharp S = kappa4Sharp eq36_S0 := by
+    have hk4s : kappa4Sharp S = kappa4Sharp eq36S0 := by
       rw [kappa4Sharp_def, kappa4Sharp_def, hk4]
-    have hk5 : kappa5 homQuadDiv S = kappa5 homQuadDiv eq36_S0 := rfl
-    have hk5s : kappa5Sharp S = kappa5Sharp eq36_S0 := rfl
-    have ham1 : avgMixed1 homQuadDiv S = avgMixed1 homQuadDiv eq36_S0 := rfl
-    have hk6 : kappa6 S R_A = kappa6 eq36_S0 R_A := by
+    have hk5 : kappa5 homQuadDiv S = kappa5 homQuadDiv eq36S0 := rfl
+    have hk5s : kappa5Sharp S = kappa5Sharp eq36S0 := rfl
+    have ham1 : avgMixed1 homQuadDiv S = avgMixed1 homQuadDiv eq36S0 := rfl
+    have hk6 : kappa6 S R_A = kappa6 eq36S0 R_A := by
       rw [kappa6_def, kappa6_def, hrA, hrTA]
-    have hk7 : kappa7 S R_B = kappa7 eq36_S0 R_B := by
+    have hk7 : kappa7 S R_B = kappa7 eq36S0 R_B := by
       rw [kappa7_def, kappa7_def, hrTB]
-    have hk7s : kappa7Sharp S R_B = kappa7Sharp eq36_S0 R_B := by
+    have hk7s : kappa7Sharp S R_B = kappa7Sharp eq36S0 R_B := by
       change 2 * ((Matrix.minVecEntry (piHat S))⁻¹ + (2 : ℝ)) * (1 + rhoTildeB S R_B) /
         (1 - rhoTildeB S R_B) = _
       rw [hpi_eq, hrTB]; rfl
-    have hcB : cB0 S R_B = cB0 eq36_S0 R_B := by
+    have hcB : cB0 S R_B = cB0 eq36S0 R_B := by
       rw [cB0_def, cB0_def, hr0B, hrTB]
-    have hp11 : psi11 S R_A 0 = psi11 eq36_S0 R_A 0 := by
+    have hp11 : psi11 S R_A 0 = psi11 eq36S0 R_A 0 := by
       rw [psi11_def, psi11_def, hrTA, hk1, hk6, hk3, hme]
-    have hp12 : psi12 S R_A 0 = psi12 eq36_S0 R_A 0 := by
+    have hp12 : psi12 S R_A 0 = psi12 eq36S0 R_A 0 := by
       rw [psi12_def, psi12_def, hk6, hk3, hme]
-    have hg1 : gamma1 homQuadDiv S R_A 0 = gamma1 homQuadDiv eq36_S0 R_A 0 := by
+    have hg1 : gamma1 homQuadDiv S R_A 0 = gamma1 homQuadDiv eq36S0 R_A 0 := by
       rw [gamma1_def, gamma1_def, hk2, hk6, hk3, hme]
     refine ⟨?_, ?_, ?_, ?_⟩
     · ext a b; fin_cases a <;> fin_cases b
       · exact hp11
       · exact hp12
-      · change psi21 homQuadDiv S R_A R_B 0 = psi21 homQuadDiv eq36_S0 R_A R_B 0
+      · change psi21 homQuadDiv S R_A R_B 0 = psi21 homQuadDiv eq36S0 R_A R_B 0
         rw [psi21_def, psi21_def, hk7, hk4, hk5, hk3, hk1, hr0A, hp11, hme]
-      · change psi22 homQuadDiv S R_A R_B 0 = psi22 homQuadDiv eq36_S0 R_A R_B 0
+      · change psi22 homQuadDiv S R_A R_B 0 = psi22 homQuadDiv eq36S0 R_A R_B 0
         rw [psi22_def, psi22_def, hrTB, hk7, hk4, hk5, hk3, hp12, hme]
     · ext a b; fin_cases a <;> fin_cases b
       · exact hp11
       · exact hp12
-      · change psi21Sharp S R_A R_B 0 = psi21Sharp eq36_S0 R_A R_B 0
+      · change psi21Sharp S R_A R_B 0 = psi21Sharp eq36S0 R_A R_B 0
         rw [psi21Sharp_def, psi21Sharp_def, hk7s, hk4s, hk5s, hk3, hk1, hr0A, hp11, hcB, hme]
-      · change psi22Sharp S R_A R_B 0 = psi22Sharp eq36_S0 R_A R_B 0
+      · change psi22Sharp S R_A R_B 0 = psi22Sharp eq36S0 R_A R_B 0
         rw [psi22Sharp_def, psi22Sharp_def, hrTB, hk7s, hk4s, hk5s, hk3, hp12, hme]
     · ext a; fin_cases a
       · exact hg1
-      · change gamma2 homQuadDiv S R_A R_B 0 = gamma2 homQuadDiv eq36_S0 R_A R_B 0
+      · change gamma2 homQuadDiv S R_A R_B 0 = gamma2 homQuadDiv eq36S0 R_A R_B 0
         rw [gamma2_def, gamma2_def, hk7, ham1, hk4, hg1, hk5, hk3, hk2, hme]
     · ext a; fin_cases a
       · exact hg1
-      · change gamma2Sharp homQuadDiv S R_A R_B 0 = gamma2Sharp homQuadDiv eq36_S0 R_A R_B 0
+      · change gamma2Sharp homQuadDiv S R_A R_B 0 = gamma2Sharp homQuadDiv eq36S0 R_A R_B 0
         rw [gamma2Sharp_def, gamma2Sharp_def, hk7s, ham1, hk4s, hg1, hk5s, hk3, hk2, hcB, hme]
   have hce20_val : consensusErrVec S 2 0 =
-      max 0 ((psiMat homQuadDiv eq36_S0 R_A R_B 0 *ᵥ
-          gammaVec homQuadDiv eq36_S0 R_A R_B 0) 0) +
-        max 0 ((psiMatSharp eq36_S0 R_A R_B 0 *ᵥ
-          gammaVecSharp homQuadDiv eq36_S0 R_A R_B 0) 0) + 1 := by
+      max 0 ((psiMat homQuadDiv eq36S0 R_A R_B 0 *ᵥ
+          gammaVec homQuadDiv eq36S0 R_A R_B 0) 0) +
+        max 0 ((psiMatSharp eq36S0 R_A R_B 0 *ᵥ
+          gammaVecSharp homQuadDiv eq36S0 R_A R_B 0) 0) + 1 := by
     rw [hce20]
     have hsub : (M₁ - 2) / 4 = Real.sqrt
-        (max 0 ((psiMat homQuadDiv eq36_S0 R_A R_B 0 *ᵥ
-            gammaVec homQuadDiv eq36_S0 R_A R_B 0) 0) +
-          max 0 ((psiMatSharp eq36_S0 R_A R_B 0 *ᵥ
-            gammaVecSharp homQuadDiv eq36_S0 R_A R_B 0) 0) + 1) := by
+        (max 0 ((psiMat homQuadDiv eq36S0 R_A R_B 0 *ᵥ
+            gammaVec homQuadDiv eq36S0 R_A R_B 0) 0) +
+          max 0 ((psiMatSharp eq36S0 R_A R_B 0 *ᵥ
+            gammaVecSharp homQuadDiv eq36S0 R_A R_B 0) 0) + 1) := by
       dsimp only [M₁]; ring
     rw [hsub, Real.sq_sqrt (by positivity)]
   have hrhs_v :
@@ -1321,8 +1328,8 @@ theorem eq36_transition_index_counterexample :
         ∑ r ∈ Finset.range 2, matProdLeft (psiMat homQuadDiv S R_A R_B) r 1 *ᵥ
           ((∫ ω, ‖globalGrad homQuadLoss (xBar S r ω)‖ ^ 2 ∂μ) •
             gammaVec homQuadDiv S R_A R_B r + omegaVec homQuadDiv S R_A R_B r)) 0 =
-        (psiMat homQuadDiv eq36_S0 R_A R_B 0 *ᵥ
-          gammaVec homQuadDiv eq36_S0 R_A R_B 0) 0 := by
+        (psiMat homQuadDiv eq36S0 R_A R_B 0 *ᵥ
+          gammaVec homQuadDiv eq36S0 R_A R_B 0) 0 := by
     rw [hce0, Matrix.mulVec_zero, zero_add]
     rw [Finset.sum_range_succ, Finset.sum_range_one]
     rw [(homega_zero 0).1, (homega_zero 1).1, add_zero, add_zero, hgg0, hgg1, one_smul, zero_smul,
@@ -1333,8 +1340,8 @@ theorem eq36_transition_index_counterexample :
         ∑ r ∈ Finset.range 2, matProdLeft (psiMatSharp S R_A R_B) r 1 *ᵥ
           ((∫ ω, ‖globalGrad homQuadLoss (xBar S r ω)‖ ^ 2 ∂μ) •
             gammaVecSharp homQuadDiv S R_A R_B r + omegaVecSharp homQuadDiv S R_A R_B r)) 0 =
-        (psiMatSharp eq36_S0 R_A R_B 0 *ᵥ
-          gammaVecSharp homQuadDiv eq36_S0 R_A R_B 0) 0 := by
+        (psiMatSharp eq36S0 R_A R_B 0 *ᵥ
+          gammaVecSharp homQuadDiv eq36S0 R_A R_B 0) 0 := by
     rw [hce0, Matrix.mulVec_zero, zero_add]
     rw [Finset.sum_range_succ, Finset.sum_range_one]
     rw [(homega_zero 0).2, (homega_zero 1).2, add_zero, add_zero, hgg0, hgg1, one_smul, zero_smul,
@@ -1342,15 +1349,15 @@ theorem eq36_transition_index_counterexample :
       hstep0_eq.2.1, hstep0_eq.2.2.2]
   refine ⟨hrHat, hrtA, hrtB, ?_, ?_⟩
   · rw [hrhs_v, hce20_val]
-    linarith [le_max_right (0 : ℝ) ((psiMat homQuadDiv eq36_S0 R_A R_B 0 *ᵥ
-        gammaVec homQuadDiv eq36_S0 R_A R_B 0) 0),
-      le_max_left (0 : ℝ) ((psiMatSharp eq36_S0 R_A R_B 0 *ᵥ
-        gammaVecSharp homQuadDiv eq36_S0 R_A R_B 0) 0)]
+    linarith [le_max_right (0 : ℝ) ((psiMat homQuadDiv eq36S0 R_A R_B 0 *ᵥ
+        gammaVec homQuadDiv eq36S0 R_A R_B 0) 0),
+      le_max_left (0 : ℝ) ((psiMatSharp eq36S0 R_A R_B 0 *ᵥ
+        gammaVecSharp homQuadDiv eq36S0 R_A R_B 0) 0)]
   · rw [hrhs_s, hce20_val]
-    linarith [le_max_left (0 : ℝ) ((psiMat homQuadDiv eq36_S0 R_A R_B 0 *ᵥ
-        gammaVec homQuadDiv eq36_S0 R_A R_B 0) 0),
-      le_max_right (0 : ℝ) ((psiMatSharp eq36_S0 R_A R_B 0 *ᵥ
-        gammaVecSharp homQuadDiv eq36_S0 R_A R_B 0) 0)]
+    linarith [le_max_left (0 : ℝ) ((psiMat homQuadDiv eq36S0 R_A R_B 0 *ᵥ
+        gammaVec homQuadDiv eq36S0 R_A R_B 0) 0),
+      le_max_right (0 : ℝ) ((psiMatSharp eq36S0 R_A R_B 0 *ᵥ
+        gammaVecSharp homQuadDiv eq36S0 R_A R_B 0) 0)]
 
 end ErratumEq36
 

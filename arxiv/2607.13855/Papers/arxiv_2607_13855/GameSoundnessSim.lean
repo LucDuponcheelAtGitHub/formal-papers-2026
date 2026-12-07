@@ -21,7 +21,7 @@ Auxiliary node-relocation operations, finite-product well-foundedness (`acc_pi_f
 occurrence-tagged sub-play projections, the `(App)` strategy combinator `appStrategy`, and the
 odd-step preservation of the simulation invariant `SimInv` used in the proof of Theorem 14
 (`\label{thm:game-soundness}`, lines 810–892) of Waddington, Gheorghiu, and Pym (*Inferentialist
-Game Semantics*, `arXiv:2607.13855v1`).
+Game Semantics*, `arXiv:2607.13855v2`).
 
 All results are proved under standard Lean axioms over an arbitrary universe-polymorphic atom
 carrier `At : Type u`.

@@ -189,7 +189,7 @@ public theorem witness_lemma_chazellesLemma :
           {q | r * (Real.log (n₀ : ℝ) / Real.log (2 * ((2 * n₀ : ℕ) : ℝ) / (n₀ : ℝ))) ≤
             (queryCost P Γ q : ℝ)} := by
   obtain ⟨n₀, r, hn₀, hr, huniv⟩ :=
-    lemma_chazellesLemma_universal 2 (by decide) (1 / 2) (by norm_num) (by norm_num)
+    lemma_chazellesLemma_universal 2 (by decide) (1 / 2) (by norm_num)
   obtain ⟨GoodP, hGm, hGmeas, hper⟩ := huniv n₀ (2 * n₀) le_rfl (by omega)
   refine ⟨n₀, r, GoodP, hn₀, hr, hGm, by norm_num at hGmeas; exact hGmeas, ?_⟩
   intro P hP Γ hcard
@@ -285,7 +285,7 @@ public theorem witness_lemma_lower_bound :
               (Real.log (n₀ : ℝ) / Real.log (2 * ((6 * n₀ : ℕ) : ℝ) / ((3 * n₀ : ℕ) : ℝ))) ≤
               (coloredQueryCost (flattenColoredPoints P) (coloredPointColor 3 n₀) Γ q : ℝ)} := by
   obtain ⟨n₀, R, hn₀, hR, huniv⟩ :=
-    lemma_lower_bound_universal 2 (by decide) (1 / 2) (by norm_num) (by norm_num)
+    lemma_lower_bound_universal 2 (by decide) (1 / 2) (by norm_num)
   obtain ⟨GoodP, hGm, hGmeas, hper⟩ := huniv 3 n₀ (6 * n₀) (by decide) le_rfl (by omega)
   refine ⟨n₀, R, GoodP, hn₀, hR, hGm, by norm_num at hGmeas; exact hGmeas, ?_⟩
   intro P hP Γ hcard
@@ -312,14 +312,14 @@ public theorem witness_col_shallow_datastruct_specific_case :
     let q : DominanceQuery 2 ℝ := ⟨fun _ ↦ 10⟩
     ∃ (C_S C_Q : ℝ), 0 < C_S ∧ 0 < C_Q ∧
       ∃ ds : ShallowDom2DDS 3 (tradeoffOracleS (1 / 2)) (tradeoffOracleQ (1 / 2))
-          (tradeoffOracleCk (1 / 2)) (tradeoffDom3DOracle 3 (by norm_num) (by norm_num)),
+          (tradeoffOracleCk (1 / 2)) (tradeoffDom3DOracle 3 (by norm_num)),
         outputComplexity witnessPoints2D16 q.contains = 3 ∧
         CorrectReport witnessPoints2D16 q.contains (ds.query q).val ∧
         (ds.size : ℝ) ≤
           C_S * (16 : ℝ) * (logBase 2 16) ^ (2 * (1 / 2 : ℝ)) *
             (logBase 2 16 / logBase 2 (logBase 2 16)) := by
   obtain ⟨C_S, C_Q, hCS, hCQ, hinst⟩ :=
-    col_shallow_datastruct_specific_case (1 / 2) 1 (by norm_num) (by norm_num) (by norm_num)
+    col_shallow_datastruct_specific_case (1 / 2) 1 (by norm_num) (by norm_num)
   have hlog16 : logBase 2 16 = 4 := by
     rw [logBase_eq_div]
     have h16 : (16 : ℝ) = (2 : ℝ) ^ (4 : ℕ) := by norm_num

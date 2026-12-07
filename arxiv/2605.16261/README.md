@@ -1,5 +1,7 @@
 # Limit on the Computational Power of $\mathrm{C}$-Random Strings (`arXiv:2605.16261`)
 
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of Alexey Milovanov, *"Limit on the computational power of $\mathrm{C}$-random strings"* (`arXiv:2605.16261`), proving under standard Lean axioms that there exists an optimal universal plain decompressor $U$ on binary strings such that the halting problem $H$ does not belong to $\mathrm{P}^{F_{\mathrm{C}_U}}$ (Theorem `main`) and hence does not belong to $\mathrm{P}^{R_{\mathrm{C}_U}}$ (Corollary `cor:random_set`).
 
 ## Source & Attribution
@@ -7,7 +9,7 @@ Lean 4 formalization of Alexey Milovanov, *"Limit on the computational power of 
 - **Title**: *Limit on the computational power of $\mathrm{C}$-random strings*
 - **Author(s)**: Alexey Milovanov
 - **Copyright**: Copyright © 2026 Alexey Milovanov (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2605.16261v1 (`arXiv:2605.16261v1`)
+- **Source**: https://arxiv.org/abs/2605.16261v2 (`arXiv:2605.16261v2`)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` are an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.

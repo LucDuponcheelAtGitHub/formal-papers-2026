@@ -1,5 +1,7 @@
 # Approximate Counting of Vertices of 0/1 Polytopes: A Stronger Hardness Result
 
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization (`Papers.arxiv_2608_22290`) of *"Approximate counting of vertices of 0/1 polytopes: a stronger hardness result"* by Heng Guo and Mark Jerrum (`arXiv:2608.22290`).
 
 All declarations in `Papers/arxiv_2608_22290/` and `PaperLib/` are formalized unconditionally without `sorry` under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`), with **zero** megatheorem axioms or unproved external hypotheses. In addition to Lemma 2, Lemma 3, the six structural classification checks for $H_4$, and Section 3's non-total-unimodularity witness $Q(C_3)$, the `#P`-AP hardness of both `#Hom(H_4)` (Kelk 2003, p. 71, Graph 39) and `#Ret(H_4)` (Focke–Goldberg–Živný 2021, Theorem 2 applied to $H_4$) is proved unconditionally from `#SAT` via `PositiveOneInExactThreeSATThree`, bounded-degree conflict graphs, and $H_4$ complete-bipartite / parallel-bridge gadgets, yielding unconditional proofs of Theorem 1 (both `FPRAS → RP = NP` and deterministic `FPTAS → P = NP`).
@@ -9,7 +11,7 @@ All declarations in `Papers/arxiv_2608_22290/` and `PaperLib/` are formalized un
 - **Title**: *Approximate counting of vertices of 0/1 polytopes: a stronger hardness result*
 - **Author(s)**: Heng Guo, Mark Jerrum
 - **Copyright**: Copyright © 2026 Heng Guo, Mark Jerrum (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2608.22290 (`arXiv:2608.22290`)
+- **Source**: https://arxiv.org/abs/2608.22290 (`arXiv:2608.22290v2`)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` are an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.

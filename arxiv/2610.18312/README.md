@@ -1,5 +1,7 @@
 # Critical Oriented Percolation Enhanced Along Random Supercritical Horizontal Lines
 
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of the paper *"Critical oriented percolation enhanced along random supercritical horizontal lines"* by Lucas Leproult and Maria Eulália Vares (`arXiv:2610.18312`).
 
 ## Source & Attribution
@@ -14,7 +16,7 @@ Lean 4 formalization of the paper *"Critical oriented percolation enhanced along
 
 ## Scope
 
-All definitions, intermediate lemmas, propositions, and theorems in `main.tex` (`arXiv:2610.18312v1`, 13 October 2026) are formalized with zero `sorry`s in `Papers/arxiv_2610_18312/` under namespace `Papers.arxiv_2610_18312`, together with reusable probability and ergodic-theory infrastructure in `PaperLib/`.
+All definitions, intermediate lemmas, propositions, and theorems in `main.tex` (`arXiv:2610.18312v2`, 13 October 2026) are formalized with zero `sorry`s in `Papers/arxiv_2610_18312/` under namespace `Papers.arxiv_2610_18312`, together with reusable probability and ergodic-theory infrastructure in `PaperLib/`.
 
 ## Axioms
 

@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Daniel Schadt, Christoph Coijanovic,
-   Thorsten Strufe, "FoSAM: Forward Secret Messaging in Ad-Hoc Networks", arXiv:2603.12871,
+   Thorsten Strufe, "FoSAM: Forward Secret Messaging in Ad-Hoc Networks", arXiv:2603.12871v1,
    https://arxiv.org/abs/2603.12871. Original paper copyright (c) 2026 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -20,17 +20,21 @@ public import CslibFrontier.Computability.Machines.Turing.MultiTape.Encodings.Un
 public import CslibFrontier.Computability.Probabilistic.Oracle.Parameter
 public import CslibFrontier.Computability.Probabilistic.PPT
 public import CslibFrontier.Crypto.Game
-public import CslibFrontier.Crypto.Game.HiddenBit
 public import Mathlib.GroupTheory.SpecificGroups.Cyclic
 public import Papers.arxiv_2603_12871.EpochTree
+import CslibFrontier.Computability.Machines.Turing.MultiTape.Complexity.PolyTime.Nat.Binary
+import CslibFrontier.Computability.Machines.Turing.MultiTape.Complexity.PolyTime.Plain
+import CslibFrontier.Computability.Machines.Turing.MultiTape.Encodings.Nat.WordsRoundTrip
+import CslibFrontier.Crypto.Game.HiddenBit
 import CslibFrontier.Languages.Probabilistic.Norm
 import CslibFrontier.Languages.Probabilistic.Oracle.Norm
+import CslibFrontier.Tactic.PolyTime
 
 /-!
 # Core Cryptographic Definitions and Security Games for FoSAM
 
 This module formalizes the mathematical definitions and security games from
-*FoSAM: Forward Secret Messaging in Ad-Hoc Networks* (`arXiv:2603.12871`):
+*FoSAM: Forward Secret Messaging in Ad-Hoc Networks* (`arXiv:2603.12871v1`):
 
 * Section 3 (`main.tex:202–212`): cyclic bilinear groups and non-degenerate bilinear maps.
 * Definition 1 (`main.tex:222–240`): key-evolving public-key encryption (`ke-PKE`) and correctness.
@@ -180,8 +184,7 @@ theorem correct_iff (S : KePKE) (maxEpochs : ℕ → ℕ) (validMsg : ℕ → Li
       ∀ n pk sk₀, (pk, sk₀) ∈ (ProbComp.eval (S.keyGen n)).support →
         ∀ i < maxEpochs n, ∀ skᵢ, skᵢ ∈ (ProbComp.eval (S.updateIter n i sk₀)).support →
           ∀ m, validMsg n m → ∀ c, c ∈ (ProbComp.eval (S.encrypt n i pk m)).support →
-            S.decrypt n i skᵢ c = some m :=
-  Iff.rfl
+            S.decrypt n i skᵢ c = some m := by rfl
 
 /-- Uniform strict PPT efficiency for the four algorithms of a `ke-PKE` scheme. -/
 structure IsPPT (S : KePKE) : Prop where
@@ -201,47 +204,68 @@ end KePKE
 
 /-! ### Definition 2: Forward-Secure CPA Security (`fs-CPA`, `main.tex:244–265`) -/
 
-/-- A forward-secure chosen-plaintext (`fs-CPA`, Definition 2, `main.tex:244–265`) adversary
-choosing a challenge epoch `j`, two challenge messages `(m₀, m₁)`, and a break-in epoch `i`,
-subject to `0 ≤ j < i`, then guessing the challenge bit given `(c, sk_i)`. -/
+/-- A forward-secure chosen-plaintext (`fs-CPA`, Definition 2, `main.tex:244–265`) adversary:
+1. Given `(n, pk)`, issues `challenge(j, m₀, m₁)` and saves state `st₁`;
+2. Given `(n, st₁, c)`, adaptively issues `breakin(i)` and saves state `st₂` (subject to `j < i`);
+3. Given `(n, st₂, sk_i)`, guesses the challenge bit `b'`. -/
 structure FSCPAAdversary where
-  /-- Phase 1: given `(n, pk)`, choose `(j, i, (m₀, m₁))` and saved state `st`. -/
-  choose : ℕ → List Bool → ProbComp (((ℕ × ℕ) × (List Bool × List Bool)) × List Bool)
-  /-- Phase 2: given `(n, st, c, sk_i)`, output a guess bit `b'`. -/
-  guess : ℕ → List Bool → List Bool → List Bool → ProbComp Bool
+  /-- Phase 1 (`challenge`): given `(n, pk)`, choose `(j, (m₀, m₁))` and saved state `st₁`. -/
+  chooseChallenge : ℕ → List Bool → ProbComp ((ℕ × (List Bool × List Bool)) × List Bool)
+  /-- Phase 2 (`breakin`): given `(n, st₁, c)`, adaptively choose break-in epoch `i` and saved
+  state `st₂`. -/
+  chooseBreakin : ℕ → List Bool → List Bool → ProbComp (ℕ × List Bool)
+  /-- Phase 3 (`guess`): given `(n, st₂, sk_i)`, output a guess bit `b'`. -/
+  guess : ℕ → List Bool → List Bool → ProbComp Bool
 
-/-- Encoding of the Phase-1 output `(((j, i), (m₀, m₁)), st)` of an `FSCPAAdversary`. -/
-abbrev encFSCPAChoiceOut : (((ℕ × ℕ) × (List Bool × List Bool)) × List Bool) ↪ List Bool :=
-  encPair (encPair (encPair encNat encNat) (encPair encBits encBits)) encBits
+/-- Encoding of the Phase-1 output `((j, (m₀, m₁)), st₁)` of an `FSCPAAdversary`. -/
+abbrev encFSCPAChallengeOut : ((ℕ × (List Bool × List Bool)) × List Bool) ↪ List Bool :=
+  encPair (encPair encNat (encPair encBits encBits)) encBits
 
-/-- Encoding of the Phase-2 input `(n, st, c, sk_i)` of an `FSCPAAdversary`. -/
-abbrev encFSCPAGuessInput : (ℕ × List Bool × List Bool × List Bool) ↪ List Bool :=
-  encPair encUnary (encPair encBits (encPair encBits encBits))
+/-- Encoding of the Phase-2 input `(n, st₁, c)` of an `FSCPAAdversary`. -/
+abbrev encFSCPABreakinIn : (ℕ × List Bool × List Bool) ↪ List Bool :=
+  encPair encUnary (encPair encBits encBits)
 
-/-- Uniform strict PPT admissibility for both stages of an `FSCPAAdversary`. -/
+/-- Encoding of the Phase-2 output `(i, st₂)` of an `FSCPAAdversary`. -/
+abbrev encFSCPABreakinOut : (ℕ × List Bool) ↪ List Bool :=
+  encPair encNat encBits
+
+/-- Encoding of the Phase-3 input `(n, st₂, sk_i)` of an `FSCPAAdversary`. -/
+abbrev encFSCPAGuessInput : (ℕ × List Bool × List Bool) ↪ List Bool :=
+  encPair encUnary (encPair encBits encBits)
+
+/-- Uniform strict PPT admissibility for all three stages of an `FSCPAAdversary`. -/
 structure FSCPAAdversary.IsPPT (A : FSCPAAdversary) : Prop where
-  /-- Phase 1 is uniform strict PPT. -/
-  choose : IsPPTOn (encPair encUnary encBits) encFSCPAChoiceOut (fun ⟨n, pk⟩ => A.choose n pk)
-  /-- Phase 2 is uniform strict PPT. -/
-  guess : IsPPTOn encFSCPAGuessInput encBool (fun ⟨n, st, c, sk⟩ => A.guess n st c sk)
+  /-- Phase 1 (`challenge`) is uniform strict PPT. -/
+  chooseChallenge : IsPPTOn (encPair encUnary encBits) encFSCPAChallengeOut
+    (fun ⟨n, pk⟩ => A.chooseChallenge n pk)
+  /-- Phase 2 (`breakin`) is uniform strict PPT. -/
+  chooseBreakin : IsPPTOn encFSCPABreakinIn encFSCPABreakinOut
+    (fun ⟨n, st₁, c⟩ => A.chooseBreakin n st₁ c)
+  /-- Phase 3 (`guess`) is uniform strict PPT. -/
+  guess : IsPPTOn encFSCPAGuessInput encBool (fun ⟨n, st₂, sk⟩ => A.guess n st₂ sk)
 
 /-- Single-sided `fs-CPA` trial for challenge bit `b` (`main.tex:244–265`):
-samples `(pk, sk₀) ← FS.KeyGen`, receives `((j, i), (m₀, m₁), st)` from `A.choose`, checks
-`j < i < maxEpochs n` and `validMsg n m₀ m₁`, encrypts `m_b` at epoch `j`, evolves `sk₀` to
-epoch `i`, and returns `A.guess`. Invalid queries return `false` in both worlds. -/
+samples `(pk, sk₀) ← FS.KeyGen`, receives `((j, (m₀, m₁)), st₁)` from `A.chooseChallenge`,
+encrypts `m_b` at epoch `j`, passes `c` to `A.chooseBreakin` to receive `(i, st₂)`, checks
+`j < i < maxEpochs n` and `validMsg n m₀ m₁`, evolves `sk₀` to epoch `i`, and returns `A.guess`.
+Invalid queries return `false` in both worlds. -/
 def KePKE.fsCPATrial (S : KePKE) (maxEpochs : ℕ → ℕ)
     (validMsg : ℕ → List Bool → List Bool → Bool)
     (A : FSCPAAdversary) (b : Bool) (n : ℕ) : ProbComp Bool := do
   let keys ← S.keyGen n
-  let choice ← A.choose n keys.1
-  let j := choice.1.1.1
-  let i := choice.1.1.2
-  let m₀ := choice.1.2.1
-  let m₁ := choice.1.2.2
-  if j < i ∧ i < maxEpochs n ∧ validMsg n m₀ m₁ = true then
+  let chal ← A.chooseChallenge n keys.1
+  let j := chal.1.1
+  let m₀ := chal.1.2.1
+  let m₁ := chal.1.2.2
+  if j < maxEpochs n ∧ validMsg n m₀ m₁ = true then
     let c ← S.encrypt n j keys.1 (if b then m₁ else m₀)
-    let skᵢ ← S.updateIter n i keys.2
-    A.guess n choice.2 c skᵢ
+    let brk ← A.chooseBreakin n chal.2 c
+    let i := brk.1
+    if j < i ∧ i < maxEpochs n then
+      let skᵢ ← S.updateIter n i keys.2
+      A.guess n brk.2 skᵢ
+    else
+      return false
   else
     return false
 
@@ -258,18 +282,34 @@ theorem KePKE.eval_fsCPATrial (S : KePKE) (maxEpochs : ℕ → ℕ)
     (A : FSCPAAdversary) (b : Bool) (n : ℕ) :
     ProbComp.eval (S.fsCPATrial maxEpochs validMsg A b n) =
       (ProbComp.eval (S.keyGen n)).bind fun keys =>
-        (ProbComp.eval (A.choose n keys.1)).bind fun choice =>
-          if choice.1.1.1 < choice.1.1.2 ∧ choice.1.1.2 < maxEpochs n ∧
-              validMsg n choice.1.2.1 choice.1.2.2 = true then
-            (ProbComp.eval (S.encrypt n choice.1.1.1 keys.1
-              (if b then choice.1.2.2 else choice.1.2.1))).bind fun c =>
-              (ProbComp.eval (S.updateIter n choice.1.1.2 keys.2)).bind fun skᵢ =>
-                ProbComp.eval (A.guess n choice.2 c skᵢ)
+        (ProbComp.eval (A.chooseChallenge n keys.1)).bind fun chal =>
+          if chal.1.1 < maxEpochs n ∧ validMsg n chal.1.2.1 chal.1.2.2 = true then
+            (ProbComp.eval (S.encrypt n chal.1.1 keys.1
+              (if b then chal.1.2.2 else chal.1.2.1))).bind fun c =>
+              (ProbComp.eval (A.chooseBreakin n chal.2 c)).bind fun brk =>
+                if chal.1.1 < brk.1 ∧ brk.1 < maxEpochs n then
+                  (ProbComp.eval (S.updateIter n brk.1 keys.2)).bind fun skᵢ =>
+                    ProbComp.eval (A.guess n brk.2 skᵢ)
+                else
+                  PMF.pure false
           else
             PMF.pure false := by
+  show ProbComp.eval (S.fsCPATrial maxEpochs validMsg A b n) = _
   simp only [KePKE.fsCPATrial, ProbComp.eval_bind]
-  congr 1; funext keys; congr 1; funext choice
-  split_ifs <;> simp only [ProbComp.eval_bind, ProbComp.eval_pure]
+  congr 1; funext keys; congr 1; funext chal
+  by_cases h1 : chal.1.1 < maxEpochs n ∧ validMsg n chal.1.2.1 chal.1.2.2 = true
+  · have ht1 := eq_true h1
+    simp only [ht1, ↓reduceIte, ProbComp.eval_bind]
+    congr 1; funext c; congr 1; funext brk
+    by_cases h2 : chal.1.1 < brk.1 ∧ brk.1 < maxEpochs n
+    · have ht2 := eq_true h2
+      simp only [ht2, ↓reduceIte, ProbComp.eval_bind]
+    · have hf2 := eq_false h2
+      simp only [hf2, ↓reduceIte]
+      exact ProbComp.eval_pure false
+  · have hf1 := eq_false h1
+    simp only [hf1, ↓reduceIte]
+    exact ProbComp.eval_pure false
 
 /-- `eval` characterization of `KePKE.fsCPAGame`. -/
 theorem KePKE.eval_fsCPAGame (S : KePKE) (maxEpochs : ℕ → ℕ)
@@ -278,7 +318,7 @@ theorem KePKE.eval_fsCPAGame (S : KePKE) (maxEpochs : ℕ → ℕ)
     ProbComp.eval (S.fsCPAGame maxEpochs validMsg A n) =
       (PMF.uniformOfFintype Bool).bind fun b =>
         (ProbComp.eval (S.fsCPATrial maxEpochs validMsg A b n)).map (· == b) :=
-  Experiment.eval_guessBit _
+  Experiment.eval_guessBit (fun b => S.fsCPATrial maxEpochs validMsg A b n)
 
 /-- Forward-secure CPA security (`fs-CPA`, Definition 2, `main.tex:244–265`): every PPT
 adversary has negligible winning advantage in `S.fsCPAGame`. -/
@@ -353,6 +393,84 @@ def encConversationMessage : ConversationMessage ↪ List Bool where
 /-- Encoding of a `Scenario`. -/
 abbrev encScenario : Scenario ↪ List Bool := encList encConversationMessage
 
+/-- Extracting `sender` from an encoded `ConversationMessage` is polynomial-time. -/
+@[fun_prop]
+theorem computableInPolyTime_conversationMessage_sender :
+    ComputableInPolyTime (fun m : ConversationMessage => m.sender)
+      encConversationMessage encNat := by
+  have henc : ComputableInPolyTime encConversationMessage encConversationMessage encBits :=
+    ComputableInPolyTime.of_eq fun _ => rfl
+  have hbits : ComputableInPolyTime
+      (fun m : ConversationMessage => unframe (encConversationMessage m))
+      encConversationMessage encBits :=
+    ComputableInPolyTime.unframe.comp henc
+  have heq : (fun m : ConversationMessage => m.sender) =
+      fun m => ofBits (unframe (encConversationMessage m)) := by
+    funext m
+    simp only [encConversationMessage, Function.Embedding.coeFn_mk, encPair_apply, encNat_apply,
+      unframe_frame_append, ofBits_bits]
+  rw [heq]
+  exact ComputableInPolyTime.bitsToNat.comp hbits
+
+/-- Extracting `recipient` from an encoded `ConversationMessage` is polynomial-time. -/
+@[fun_prop]
+theorem computableInPolyTime_conversationMessage_recipient :
+    ComputableInPolyTime (fun m : ConversationMessage => m.recipient)
+      encConversationMessage encNat := by
+  have henc : ComputableInPolyTime encConversationMessage encConversationMessage encBits :=
+    ComputableInPolyTime.of_eq fun _ => rfl
+  have hbits : ComputableInPolyTime
+      (fun m : ConversationMessage => unframe (dropFrame (encConversationMessage m)))
+      encConversationMessage encBits :=
+    ComputableInPolyTime.unframe.comp (ComputableInPolyTime.dropFrame.comp henc)
+  have heq : (fun m : ConversationMessage => m.recipient) =
+      fun m => ofBits (unframe (dropFrame (encConversationMessage m))) := by
+    funext m
+    simp only [encConversationMessage, Function.Embedding.coeFn_mk, encPair_apply, encNat_apply,
+      dropFrame_frame_append, unframe_frame_append, ofBits_bits]
+  rw [heq]
+  exact ComputableInPolyTime.bitsToNat.comp hbits
+
+/-- Extracting `epoch` from an encoded `ConversationMessage` is polynomial-time. -/
+@[fun_prop]
+theorem computableInPolyTime_conversationMessage_epoch :
+    ComputableInPolyTime (fun m : ConversationMessage => m.epoch)
+      encConversationMessage encNat := by
+  have henc : ComputableInPolyTime encConversationMessage encConversationMessage encBits :=
+    ComputableInPolyTime.of_eq fun _ => rfl
+  have hbits : ComputableInPolyTime
+      (fun m : ConversationMessage => unframe (dropFrame (dropFrame (encConversationMessage m))))
+      encConversationMessage encBits :=
+    ComputableInPolyTime.unframe.comp
+      (ComputableInPolyTime.dropFrame.comp (ComputableInPolyTime.dropFrame.comp henc))
+  have heq : (fun m : ConversationMessage => m.epoch) =
+      fun m => ofBits (unframe (dropFrame (dropFrame (encConversationMessage m)))) := by
+    funext m
+    simp only [encConversationMessage, Function.Embedding.coeFn_mk, encPair_apply, encNat_apply,
+      dropFrame_frame_append, unframe_frame_append, ofBits_bits]
+  rw [heq]
+  exact ComputableInPolyTime.bitsToNat.comp hbits
+
+/-- Extracting `payload` from an encoded `ConversationMessage` is polynomial-time. -/
+@[fun_prop]
+theorem computableInPolyTime_conversationMessage_payload :
+    ComputableInPolyTime (fun m : ConversationMessage => m.payload)
+      encConversationMessage encBits := by
+  have henc : ComputableInPolyTime encConversationMessage encConversationMessage encBits :=
+    ComputableInPolyTime.of_eq fun _ => rfl
+  have hbits : ComputableInPolyTime
+      (fun m : ConversationMessage => dropFrame (dropFrame (dropFrame (encConversationMessage m))))
+      encConversationMessage encBits :=
+    ComputableInPolyTime.dropFrame.comp
+      (ComputableInPolyTime.dropFrame.comp (ComputableInPolyTime.dropFrame.comp henc))
+  have heq : (fun m : ConversationMessage => m.payload) =
+      fun m => dropFrame (dropFrame (dropFrame (encConversationMessage m))) := by
+    funext m
+    simp only [encConversationMessage, Function.Embedding.coeFn_mk, encPair_apply, encBits_apply,
+      dropFrame_frame_append]
+  rw [heq]
+  exact hbits
+
 /-- A Kuhn privacy adversary (`main.tex:322–346`) parameterized by scenario type `Scen` and
 protocol observation type `Obs`. -/
 structure KuhnAdversary (Scen Obs : Type) where
@@ -397,6 +515,15 @@ def SatisfiesPrivacyNotion {Scen Obs : Type}
   ∀ A : KuhnAdversary Scen Obs, A.IsPPT encScen encObs →
     Negligible (fun n => Game.guessingAdvantage (ProbComp.eval (kuhnPrivacyGame valid proto A n)))
 
+theorem satisfiesPrivacyNotion_iff {Scen Obs : Type}
+    (encScen : Scen ↪ List Bool) (encObs : Obs ↪ List Bool)
+    (valid : ℕ → Scen → Scen → Bool) (proto : ℕ → Scen → ProbComp Obs) :
+    SatisfiesPrivacyNotion encScen encObs valid proto ↔
+      ∀ A : KuhnAdversary Scen Obs, A.IsPPT encScen encObs →
+        Negligible (fun n =>
+          Game.guessingAdvantage (ProbComp.eval (kuhnPrivacyGame valid proto A n))) := by
+  rfl
+
 /-- `eval` characterization of `kuhnPrivacyTrial`. -/
 theorem eval_kuhnPrivacyTrial {Scen Obs : Type}
     (valid : ℕ → Scen → Scen → Bool) (proto : ℕ → Scen → ProbComp Obs)
@@ -408,6 +535,7 @@ theorem eval_kuhnPrivacyTrial {Scen Obs : Type}
             ProbComp.eval (A.guess n choice.2 out)
         else
           PMF.pure false := by
+  show ProbComp.eval (kuhnPrivacyTrial valid proto A b n) = _
   simp only [kuhnPrivacyTrial, ProbComp.eval_bind]
   congr 1; funext choice
   split_ifs <;> simp only [ProbComp.eval_bind, ProbComp.eval_pure]
@@ -468,6 +596,20 @@ def rmlValid (r₀ r₁ : Scenario) : Bool :=
     (r₀.filter (fun m => m.recipient == u)).length ==
     (r₁.filter (fun m => m.recipient == u)).length)
 
+theorem rmlValid_eq (r₀ r₁ : Scenario) :
+    rmlValid r₀ r₁ =
+      (!r₀.isEmpty &&
+      !r₁.isEmpty &&
+      (r₀.length == r₁.length) &&
+      ((r₀.zip r₁).all fun p =>
+        (p.1.sender == p.2.sender) &&
+        (p.1.epoch == p.2.epoch) &&
+        (p.1.payload == p.2.payload)) &&
+      ((r₀.map (·.recipient) ++ r₁.map (·.recipient)).all fun u =>
+        (r₀.filter (fun m => m.recipient == u)).length ==
+        (r₁.filter (fun m => m.recipient == u)).length)) := by
+  rfl
+
 /-- Logical characterization of `rmlValid`. -/
 theorem rmlValid_eq_true_iff (r₀ r₁ : Scenario) :
     rmlValid r₀ r₁ = true ↔
@@ -517,8 +659,7 @@ theorem correct_iff (H : HIBE) (depth : ℕ → ℕ) :
         ∀ id : EpochId, id.length ≤ depth n →
           ∀ usk udk, (usk, udk) ∈ (ProbComp.eval (H.skGen n msk id)).support →
             ∀ k ct, (k, ct) ∈ (ProbComp.eval (H.enc n pk id)).support →
-              H.dec n usk id ct = some k :=
-  Iff.rfl
+              H.dec n usk id ct = some k := by rfl
 
 /-- Rerandomizing delegation invariance (Blazy et al. 2014; Canetti et al. 2003): delegating a
 supported key `(usk, udk)` for `id` to a child `id ++ [c]` produces the exact same distribution
@@ -538,8 +679,7 @@ theorem delegationInvariant_iff (H : HIBE) (depth : ℕ → ℕ) :
           ∀ usk udk, (usk, udk) ∈ (ProbComp.eval (H.skGen n msk id)).support →
             ∀ c : Bool,
               ProbComp.eval (H.del n usk udk id (id ++ [c])) =
-                ProbComp.eval (H.skGen n msk (id ++ [c])) :=
-  Iff.rfl
+                ProbComp.eval (H.skGen n msk (id ++ [c])) := by rfl
 
 /-- Uniform strict PPT efficiency for all algorithms of a HIBE scheme. -/
 structure IsPPT (H : HIBE) : Prop where
@@ -573,7 +713,7 @@ inductive PRHIDOp : Type
   | enc
   deriving DecidableEq
 
-instance : Fintype PRHIDOp where
+instance instFintypePRHIDOp : Fintype PRHIDOp where
   elems := {.uskGen, .enc}
   complete x := by cases x <;> simp
 
@@ -617,8 +757,7 @@ def PRHIDAdversary.IsPPT (A : PRHIDAdversary) : Prop :=
   IsOraclePPT (Operation := PRHIDOp) encBool A.run
 
 theorem PRHIDAdversary.isPPT_iff (A : PRHIDAdversary) :
-    A.IsPPT ↔ IsOraclePPT (Operation := PRHIDOp) encBool A.run :=
-  Iff.rfl
+    A.IsPPT ↔ IsOraclePPT (Operation := PRHIDOp) encBool A.run := by rfl
 
 /-- Stateful oracle handler for the `PR-HID-CPA` game (`bit = false`: real `HIBE.Enc`;
 `bit = true`: random `(K, C) ←^R K × C` via `H.sampleKC`). -/
@@ -640,20 +779,23 @@ def prHIDOracle (H : HIBE) (bit : Bool) (n : ℕ) (pk msk : List Bool) :
     prHIDOracle H bit n pk msk (PRHIDOp.uskGen, id) st = do
       let key ← H.skGen n msk id
       return (encPair encBits encBits key, { st with queriedIds := id :: st.queriedIds }) := by
+  show prHIDOracle H bit n pk msk (PRHIDOp.uskGen, id) st = _
   rfl
 
 theorem prHIDOracle_enc_none (H : HIBE) (bit : Bool) (n : ℕ) (pk msk idStar : List Bool)
     (qs : List EpochId) :
     prHIDOracle H bit n pk msk (PRHIDOp.enc, idStar) { queriedIds := qs, challengeId := none } = do
       let kc ← if bit then H.sampleKC n else H.enc n pk idStar
-      return (encPair encBits encBits kc, { queriedIds := qs, challengeId := some idStar }) := by
-  rfl
+      return (encPair encBits encBits kc,
+        { queriedIds := qs, challengeId := some idStar }) := by rfl
 
 theorem prHIDOracle_enc_some (H : HIBE) (bit : Bool) (n : ℕ) (pk msk idStar prev : List Bool)
     (qs : List EpochId) :
     prHIDOracle H bit n pk msk (PRHIDOp.enc, idStar)
       { queriedIds := qs, challengeId := some prev } =
       pure ([], { queriedIds := qs, challengeId := some prev }) := by
+  show prHIDOracle H bit n pk msk (PRHIDOp.enc, idStar)
+    { queriedIds := qs, challengeId := some prev } = _
   rfl
 
 /-- Single-sided `PR-HID-CPA` experiment (`bit = false`: real encapsulation; `bit = true`:
@@ -674,6 +816,7 @@ theorem eval_prHIDCPAGame (H : HIBE) (A : PRHIDAdversary) (bit : Bool) (n : ℕ)
           (fun req st => ProbComp.eval (prHIDOracle H bit n keys.1 keys.2 req st))
           (A.run n keys.1) { queriedIds := [], challengeId := none }).map fun res =>
             if res.2.admissible then res.1 else false := by
+  show ProbComp.eval (prHIDCPAGame H A bit n) = _
   simp only [prHIDCPAGame, ProbComp.eval_bind, ProbComp.eval_pure]
   congr 1; funext keys
   rw [ProbOracleComp.eval_run_interpret, ← ProbOracleComp.runWith_eq_run_interpret]
@@ -693,8 +836,7 @@ theorem HIBE.isPRHIDCPA_iff (H : HIBE) :
       Game.Indistinguishable
         (fun A n => ProbComp.eval (prHIDCPAGame H A false n))
         (fun A n => ProbComp.eval (prHIDCPAGame H A true n))
-        PRHIDAdversary.IsPPT :=
-  Iff.rfl
+        PRHIDAdversary.IsPPT := by rfl
 
 /-- Stateful oracle handler for key-indistinguishability `IND-HID-CPA` (`bit = false`: real
 `(K, C) ← H.enc`; `bit = true`: `(K_rand, C)` with real `C` and independent random `K_rand`
@@ -721,6 +863,7 @@ def indHIDOracle (H : HIBE) (bit : Bool) (n : ℕ) (pk msk : List Bool) :
     indHIDOracle H bit n pk msk (PRHIDOp.uskGen, id) st = do
       let key ← H.skGen n msk id
       return (encPair encBits encBits key, { st with queriedIds := id :: st.queriedIds }) := by
+  show indHIDOracle H bit n pk msk (PRHIDOp.uskGen, id) st = _
   rfl
 
 theorem indHIDOracle_enc_none (H : HIBE) (bit : Bool) (n : ℕ) (pk msk idStar : List Bool)
@@ -734,14 +877,15 @@ theorem indHIDOracle_enc_none (H : HIBE) (bit : Bool) (n : ℕ) (pk msk idStar :
             { queriedIds := qs, challengeId := some idStar })
         else
           return (encPair encBits encBits kc,
-            { queriedIds := qs, challengeId := some idStar }) := by
-  rfl
+            { queriedIds := qs, challengeId := some idStar }) := by rfl
 
 theorem indHIDOracle_enc_some (H : HIBE) (bit : Bool) (n : ℕ) (pk msk idStar prev : List Bool)
     (qs : List EpochId) :
     indHIDOracle H bit n pk msk (PRHIDOp.enc, idStar)
       { queriedIds := qs, challengeId := some prev } =
       pure ([], { queriedIds := qs, challengeId := some prev }) := by
+  show indHIDOracle H bit n pk msk (PRHIDOp.enc, idStar)
+    { queriedIds := qs, challengeId := some prev } = _
   rfl
 
 /-- Single-sided `IND-HID-CPA` experiment (real key vs. independent random key with real
@@ -762,6 +906,7 @@ theorem eval_indHIDCPAGame (H : HIBE) (A : PRHIDAdversary) (bit : Bool) (n : ℕ
           (fun req st => ProbComp.eval (indHIDOracle H bit n keys.1 keys.2 req st))
           (A.run n keys.1) { queriedIds := [], challengeId := none }).map fun res =>
             if res.2.admissible then res.1 else false := by
+  show ProbComp.eval (indHIDCPAGame H A bit n) = _
   simp only [indHIDCPAGame, ProbComp.eval_bind, ProbComp.eval_pure]
   congr 1; funext keys
   rw [ProbOracleComp.eval_run_interpret, ← ProbOracleComp.runWith_eq_run_interpret]
@@ -781,8 +926,7 @@ theorem HIBE.isINDHIDCPA_iff (H : HIBE) :
       Game.Indistinguishable
         (fun A n => ProbComp.eval (indHIDCPAGame H A false n))
         (fun A n => ProbComp.eval (indHIDCPAGame H A true n))
-        PRHIDAdversary.IsPPT :=
-  Iff.rfl
+        PRHIDAdversary.IsPPT := by rfl
 
 /-! ### Symmetric Cipher and KDF (Algorithms 4–5, `main.tex:534–552`) -/
 
@@ -808,8 +952,7 @@ theorem correct_iff (E : SymCipher) (validMsg : ℕ → List Bool → Prop) :
     E.Correct validMsg ↔
       ∀ n k m, validMsg n m →
         ∀ c, c ∈ (ProbComp.eval (E.encrypt n (E.kdf n k) m)).support →
-          E.decrypt n (E.kdf n k) c = some m :=
-  Iff.rfl
+          E.decrypt n (E.kdf n k) c = some m := by rfl
 
 /-- Uniform strict PPT efficiency of `kdf`, `encrypt`, and `decrypt`. -/
 structure IsPPT (E : SymCipher) : Prop where
@@ -862,6 +1005,7 @@ theorem eval_oneTimeGame (E : SymCipher) (sampleK : ℕ → ProbComp (List Bool)
                 ProbComp.eval (A.guess n choice.2 c)
         else
           PMF.pure false := by
+  show ProbComp.eval (E.oneTimeGame sampleK validMsg A b n) = _
   simp only [SymCipher.oneTimeGame, ProbComp.eval_bind]
   congr 1; funext choice
   split_ifs <;> simp only [ProbComp.eval_bind, ProbComp.eval_pure]
@@ -881,8 +1025,7 @@ theorem isOneTimeINDCPA_iff (E : SymCipher) (sampleK : ℕ → ProbComp (List Bo
       Game.Indistinguishable
         (fun A n => ProbComp.eval (E.oneTimeGame sampleK validMsg A false n))
         (fun A n => ProbComp.eval (E.oneTimeGame sampleK validMsg A true n))
-        OneTimeAdversary.IsPPT :=
-  Iff.rfl
+        OneTimeAdversary.IsPPT := by rfl
 
 end SymCipher
 
@@ -944,6 +1087,7 @@ theorem eval_fsAnonTrial (S : KePKE) (tChal tBreak : ℕ) (A : FSAnonAdversary) 
                 (ProbComp.eval (S.updateIter n tBreak keys₀.2)).bind fun sk'₀ =>
                   (ProbComp.eval (S.updateIter n tBreak keys₁.2)).bind fun sk'₁ =>
                     ProbComp.eval (A.guess n choice.2 c sk'₀ sk'₁) := by
+  show ProbComp.eval (S.fsAnonTrial tChal tBreak A b n) = _
   simp only [KePKE.fsAnonTrial, ProbComp.eval_bind]
 
 /-- `eval` characterization of `KePKE.fsAnonGameAt`. -/
@@ -951,7 +1095,7 @@ theorem eval_fsAnonGameAt (S : KePKE) (tChal tBreak : ℕ) (A : FSAnonAdversary)
     ProbComp.eval (S.fsAnonGameAt tChal tBreak A n) =
       (PMF.uniformOfFintype Bool).bind fun b =>
         (ProbComp.eval (S.fsAnonTrial tChal tBreak A b n)).map (· == b) :=
-  Experiment.eval_guessBit _
+  Experiment.eval_guessBit (fun b => S.fsAnonTrial tChal tBreak A b n)
 
 /-- The literal `FS-ANON` game of Definition 5 (`main.tex:711–742`): challenge at epoch `0`,
 secret keys updated once to epoch `1`. -/
@@ -971,14 +1115,13 @@ theorem isFSAnonAt_iff (S : KePKE) (tChal tBreak : ℕ) :
     S.IsFSAnonAt tChal tBreak ↔
       ∀ A : FSAnonAdversary, A.IsPPT →
         Negligible (fun n =>
-          Game.guessingAdvantage (ProbComp.eval (S.fsAnonGameAt tChal tBreak A n))) :=
-  Iff.rfl
+          Game.guessingAdvantage (ProbComp.eval (S.fsAnonGameAt tChal tBreak A n))) := by rfl
 
 /-- **FS-ANON secrecy** (Definition 5, `main.tex:741`): every PPT adversary has negligible
 winning advantage in `S.fsAnonGame`. -/
 def IsFSAnon (S : KePKE) : Prop := S.IsFSAnonAt 0 1
 
-theorem isFSAnon_iff (S : KePKE) : S.IsFSAnon ↔ S.IsFSAnonAt 0 1 := Iff.rfl
+theorem isFSAnon_iff (S : KePKE) : S.IsFSAnon ↔ S.IsFSAnonAt 0 1 := by rfl
 
 end KePKE
 

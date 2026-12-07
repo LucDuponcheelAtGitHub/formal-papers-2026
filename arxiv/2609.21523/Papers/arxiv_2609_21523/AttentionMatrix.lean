@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Ronald Katende, "What Must Survive? Exact
-   Task-Information--State Frontiers Under Partial Task Revelation", arXiv:2609.21523 (v1),
+   Task-Information--State Frontiers Under Partial Task Revelation", arXiv:2609.21523 (v2),
    https://arxiv.org/abs/2609.21523. Original paper copyright (c) 2026 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -22,7 +22,7 @@ import Mathlib.Analysis.InnerProductSpace.Spectrum
 # Well-Conditioned Softmax Attention Matrix (Section 3.1)
 
 Formalizes the scaled dot-product softmax attention matrix construction and spectral analysis of
-Katende (arXiv:2609.21523v1, Section 3.1, eq. `eq:softmaxA`):
+Katende (arXiv:2609.21523v2, Section 3.1, eq. `eq:softmaxA`):
 
 - With keys $k_j = e_j$ and scaled queries $q_i = \sqrt{s}\,\log(s+1)\,e_i$ ($d_k = s$),
   $A = \mathrm{softmax}(\alpha I_s) = \frac{1}{2} I_s + \frac{1}{2s}\mathbf{1}\mathbf{1}^\top$.
@@ -32,7 +32,7 @@ Katende (arXiv:2609.21523v1, Section 3.1, eq. `eq:softmaxA`):
 
 ## Source correspondence
 
-- `main.tex` (arXiv:2609.21523v1): Section 3.1 (L336–351),
+- `main.tex` (arXiv:2609.21523v2): Section 3.1 (L336–351),
   eq. `eq:softmaxA` (L346–350).
 
 ## Formalization Notes

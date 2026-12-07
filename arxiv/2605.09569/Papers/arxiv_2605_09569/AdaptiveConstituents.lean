@@ -23,7 +23,7 @@ import Mathlib.Analysis.Complex.ExponentialBounds
 Develops the dyadic sparsity grid `dyadicGrid`, lower and upper dyadic covering lemmas, finite
 maxima of binary tests `finsetMaxTest`, subset-compatible Type II error bounds (`s₁' ≤ s₁`), and
 the adaptive Bonferroni linear and adaptive truncated $\chi^2$ constituent lemmas of Appendix B.6.1
-and B.6.2 (`arXiv:2605.09569v1`) under standard Lean axioms.
+and B.6.2 (`arXiv:2605.09569v2`) under standard Lean axioms.
 
 ## Main declarations
 
@@ -47,7 +47,7 @@ Appendix B.6.1–B.6.2.
 
 ## Formalization Notes
 
-In Appendix B.6.2 (`\label{lem_ub_ada_linear}`, lines 2139–2144 of `arXiv:2605.09569v1`), the
+In Appendix B.6.2 (`\label{lem_ub_ada_linear}`, lines 2139–2144 of `arXiv:2605.09569v2`), the
 statement writes $S_2 = \{s_2 : c s_2^2 \le d_2,\ s_2 \ge 3\}$ and $C = (\log(1+c))^{-1}$, whereas
 line 2171 of its proof sums over $\{1, 2\} \subseteq S_2$ and Lemmas 14, 15, and 17 use
 $C = (\log(1+c))^{-1} \lor 2$. At $d_1 = d_2 = 8$, $s_1 = 1$, $s_2^* = 3$, $c = 8/9$, and
@@ -758,7 +758,7 @@ end AdaptiveMaxLinear
 section AdaptiveTruncChiSq
 
 /-- Literal filtered dyadic grid $\Omega_{2,\mathrm{lit}} = \{s_2 \in \Omega(d_2) :
-c s_2^2 \le d_2 \land 3 \le s_2\}$ from the statement of Lemma 16 (`arXiv:2605.09569v1` L2139). -/
+c s_2^2 \le d_2 \land 3 \le s_2\}$ from the statement of Lemma 16 (`arXiv:2605.09569v2` L2139). -/
 noncomputable def adaTruncChiSqGridLiteral (c : ℝ) (d₂ : ℕ) : Finset ℕ := by
   classical exact (dyadicGrid d₂).filter (fun s₂ ↦ c * (s₂ : ℝ) ^ 2 ≤ d₂ ∧ 3 ≤ s₂)
 
@@ -772,7 +772,7 @@ lemma adaTruncChiSqGridLiteral_def (c : ℝ) (d₂ : ℕ) :
   classical simp [adaTruncChiSqGridLiteral_def]
 
 /-- Literal adaptive truncated $\chi^2$ test constructed over `adaTruncChiSqGridLiteral` with
-$C = (\log(1+c))^{-1}$ (`arXiv:2605.09569v1` L2139–2144). -/
+$C = (\log(1+c))^{-1}$ (`arXiv:2605.09569v2` L2139–2144). -/
 noncomputable def adaTruncChiSqTest₁Literal (c C_h : ℝ) (d₁ d₂ : ℕ) :
     Matrix (Fin d₁) (Fin d₂) ℝ → ℝ :=
   finsetMaxTest (adaTruncChiSqGridLiteral c d₂) fun s₂ ↦

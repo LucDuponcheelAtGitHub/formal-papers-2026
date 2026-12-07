@@ -32,7 +32,7 @@ This module establishes the combinatorial interpretation of the generalised hype
 $X_n^{\langle p, q \rangle}(x, y)$ in terms of weighted $(p - 1, q - 1)$-arity-parity trees, along
 with tree-enumeration specialisations and structural bijections from Section 2 and Section 2.1 of
 Bishal Deb, *Generalised hyperbolic polynomials: combinatorial interpretation and real-rootedness*
-(`arXiv:2610.37931v2`).
+(`arXiv:2610.37931v1`).
 
 ## Main declarations
 
@@ -74,7 +74,7 @@ Bishal Deb, *Generalised hyperbolic polynomials: combinatorial interpretation an
 
 ## Source correspondence
 
-From `Gentrig_realrooted_v2.tex` (`arXiv:2610.37931v2`):
+From `Gentrig_realrooted_v2.tex` (`arXiv:2610.37931v1`):
 * Section 2, `\label{thm.combinter}` and `\label{eq.combinter}`:
   `GenHyperbolic.emptySlotInsertEquiv`, `GenHyperbolic.sum_weight_insertArityParityTree`,
   `GenHyperbolic.genHypPoly_eq_sum_weight`, `GenHyperbolic.genHypPoly_succ_succ_eq_sum_weight`.
@@ -94,7 +94,7 @@ From `Gentrig_realrooted_v2.tex` (`arXiv:2610.37931v2`):
 
 ## Formalization Notes
 
-* In Section 2.1 (`arXiv:2610.37931v2`, display following the Dixon–Schett polynomial table), the
+* In Section 2.1 (`arXiv:2610.37931v1`, display following the Dixon–Schett polynomial table), the
   displayed equation writes $X_n^{\langle 3, 3 \rangle}(1, 1) =
   |\mathcal{T}_n^{\langle 3, 3 \rangle}| = n!$, whereas the immediately preceding sentence
   identifies the trees corresponding to $p = q = 3$ as $(2, 2)$-arity-parity (increasing binary)

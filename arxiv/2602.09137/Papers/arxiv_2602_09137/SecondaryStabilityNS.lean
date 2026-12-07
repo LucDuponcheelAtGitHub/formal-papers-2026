@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Dušan Božić, Anubhav Dwivedi, Mihailo R.
    Jovanović, "From oblique-wave forcing to streak reinforcement: A perturbation-based
-   frequency-response framework", arXiv:2602.09137 (v1), https://arxiv.org/abs/2602.09137, DOI:
+   frequency-response framework", arXiv:2602.09137 (v3), https://arxiv.org/abs/2602.09137, DOI:
    https://doi.org/10.1103/sgrw-g148. Original paper copyright (c) 2026 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -26,7 +26,7 @@ import Mathlib.MeasureTheory.Integral.IntervalIntegral.FundThmCalculus
 Formalization of the 3D incompressible linearized Navier–Stokes equations about the
 multi-harmonic spanwise-periodic streaky base flow `U_b(y, z) = U(y) + ∑ u_r(y) cos(r k_{z0} z)`
 (`eq.streaky-base`, `eq.app-streaky-base`, Section 5 of Dušan Božić, Anubhav Dwivedi, and
-Mihailo R. Jovanović, `arXiv:2602.09137v1`), under standard Lean axioms:
+Mihailo R. Jovanović, `arXiv:2602.09137v3`), under standard Lean axioms:
 
 1. **Exact 3D linearized Navier–Stokes operator on Bloch waves (`secStabLinNS`, `secStabDiv`)**:
    Evaluates the 3D velocity-pressure residual
@@ -63,7 +63,7 @@ Mihailo R. Jovanović, `arXiv:2602.09137v1`), under standard Lean axioms:
 ## Source correspondence
 
 * Section 5 (`\label{sec.sec-instab}`, `\label{eq.streaky-base}`, `\label{eq.theta-decomp}`,
-  lifting representation, and Section 5.1 `\label{eq.app-streaky-base}`) of `arXiv:2602.09137v1`.
+  lifting representation, and Section 5.1 `\label{eq.app-streaky-base}`) of `arXiv:2602.09137v3`.
 
 -/
 

@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Athanasios Hadjidimoulas, Tirthak Patel,
    Anastasios Kyrillidis, "Identity-Paired Progressive Depth Training: When Trainability
-   Persists Beyond Expressibility", arXiv:2607.16800 (v1), https://arxiv.org/abs/2607.16800.
+   Persists Beyond Expressibility", arXiv:2607.16800 (v2), https://arxiv.org/abs/2607.16800.
    Original paper copyright (c) 2026 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -23,7 +23,7 @@ This module formalizes the $n$-qubit Hilbert space, $n$-fold Kronecker products,
 cyclic CNOT rings and their exact inverses, parallel single-qubit rotation layers covering
 $\mathrm{SU}(2)^{\otimes n}$, and the VQE Rayleigh–Ritz variational principle from Sections 2
 and 3.3 of Hadjidimoulas, Patel, and Kyrillidis, *Identity-Paired Progressive Depth Training: When
-Trainability Persists Beyond Expressibility* (`arXiv:2607.16800v1`).
+Trainability Persists Beyond Expressibility* (`arXiv:2607.16800v2`).
 
 ## Main declarations
 
@@ -51,7 +51,7 @@ Trainability Persists Beyond Expressibility* (`arXiv:2607.16800v1`).
 
 ## Source correspondence
 
-Read against `IP-PDT_new.tex` (`arXiv:2607.16800v1`):
+Read against `IP-PDT_new.tex` (`arXiv:2607.16800v2`):
 
 * Section 2 $n$-qubit system, tensor products, CNOT ring, rotation layers, VQE energy:
   `tensorProdMat_mul`, `cnotRing`, `cnotRingRev`, `cnotRing_mul_cnotRingRev`,

@@ -1,14 +1,16 @@
-# Sharp One-Dimensional Sub-Gaussian Comparison in Convex Order (`arXiv:2604.26819v1`)
+# Sharp One-Dimensional Sub-Gaussian Comparison in Convex Order (`arXiv:2604.26819v2`)
+
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
 
 Lean 4 formalization (under standard Lean axioms: `propext`, `Classical.choice`, `Quot.sound`) of
 all compiled definitions, lemmas, propositions, theorems, and mathematical remarks of Yihan Zhang,
-*Sharp One-Dimensional Sub-Gaussian Comparison in Convex Order* (`arXiv:2604.26819v1`).
+*Sharp One-Dimensional Sub-Gaussian Comparison in Convex Order* (`arXiv:2604.26819v2`).
 
 ## Source & Attribution
 
 - **Title**: *Sharp One-Dimensional Sub-Gaussian Comparison in Convex Order*
 - **Author**: Yihan Zhang (School of Mathematics, University of Bristol)
-- **Source**: [https://arxiv.org/abs/2604.26819](https://arxiv.org/abs/2604.26819) (`arXiv:2604.26819v1`)
+- **Source**: [https://arxiv.org/abs/2604.26819](https://arxiv.org/abs/2604.26819) (`arXiv:2604.26819v2`)
 - **Copyright**: Copyright © 2026 Yihan Zhang (retained from the source preprint under the license below)
 - **License**: Creative Commons Attribution 4.0 International (`CC BY 4.0`) —
   [https://creativecommons.org/licenses/by/4.0/](https://creativecommons.org/licenses/by/4.0/)
@@ -17,13 +19,13 @@ all compiled definitions, lemmas, propositions, theorems, and mathematical remar
   provided as-is and as-available, without representations or warranties of any kind.
 - **Modifications / Adaptation Notice**: The Lean 4 modules in `Papers/arxiv-2604.26819.lean` and
   `Papers/arxiv-2604.26819/`, together with `README.md`, are an AI-generated
-  formalization adapted from the `arXiv:2604.26819v1` LaTeX source.
+  formalization adapted from the `arXiv:2604.26819v2` LaTeX source.
 - **Non-Endorsement Notice**: Nothing in this formalization implies endorsement by, or affiliation
   with, the original author.
 
 ## Mathematical Overview and Scope
 
-Every formalizable result in the compiled LaTeX source of `arXiv:2604.26819v1` is proved under standard
+Every formalizable result in the compiled LaTeX source of `arXiv:2604.26819v2` is proved under standard
 Lean axioms only (`propext`, `Classical.choice`, `Quot.sound`), with zero custom axioms or
 imported external megatheorems:
 

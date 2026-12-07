@@ -1,13 +1,15 @@
-# Formalization of `arXiv:2607.16800v1`
+# Formalization of `arXiv:2607.16800v2`
+
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
 
 Lean 4 formalization of the mathematical theory in *Identity-Paired Progressive Depth Training:
 When Trainability Persists Beyond Expressibility* by Athanasios Hadjidimoulas, Tirthak Patel,
-and Anastasios Kyrillidis (`arXiv:2607.16800v1`).
+and Anastasios Kyrillidis (`arXiv:2607.16800v2`).
 
 ## Formalization Notes
 
 This file records mathematical discrepancies found in the compiled source
-`IP-PDT_new.tex` (`arXiv:2607.16800v1`) during Lean 4
+`IP-PDT_new.tex` (`arXiv:2607.16800v2`) during Lean 4
 formalization, together with verified counterexamples and adjusted formulations proved under standard
 Lean axioms.
 
@@ -17,7 +19,7 @@ Lean axioms.
   `IP-PDT_new.tex:1719-1752`,
   `IP-PDT_new.tex:3321-3535`, and
   `IP-PDT_new.tex:3568-3966` in
-  `arXiv:2607.16800v1`.
+  `arXiv:2607.16800v2`.
 - **Note**: Assumptions 4.6 and 4.11 posit strict positive-definiteness of the depth-$D$
   Hessian ($\nabla^2_{\boldsymbol{\theta}\boldsymbol{\theta}} E_D(\boldsymbol{\theta}_D^\star)
   \succeq \mu \mathbf{I}$ with $\mu > 0$, respectively $\mu_D$-strong convexity on a convex
@@ -68,7 +70,7 @@ Lean axioms.
 ### 2. Sign in Clifford Axis Conjugation $\mathbf{R}_X(\pi/2)\mathbf{Z}\mathbf{R}_X(\pi/2)^\dagger$ (Appendix A.1)
 
 - **Source location**: `IP-PDT_new.tex:2687-2696` (, inside the proof of Lemma A.1
-  ) in `arXiv:2607.16800v1`.
+  ) in `arXiv:2607.16800v2`.
 - **Note**: The proof sets $\mathbf{S} = \mathbf{R}_X(\pi/2)$ and asserts
   $\mathbf{S}\mathbf{Z}\mathbf{S}^\dagger = \mathbf{Y}$ and hence
   $\mathbf{S}\mathbf{R}_Z(\xi)\mathbf{S}^\dagger = \mathbf{R}_Y(\xi)$ for all $\xi \in \mathbb{R}$.
@@ -96,7 +98,7 @@ Lean axioms.
 - **Title**: *Identity-Paired Progressive Depth Training: When Trainability Persists Beyond Expressibility*
 - **Author(s)**: Athanasios Hadjidimoulas, Tirthak Patel, Anastasios Kyrillidis
 - **Copyright**: Copyright © 2026 Athanasios Hadjidimoulas, Tirthak Patel, Anastasios Kyrillidis (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2607.16800 (`arXiv:2607.16800v1`); arXiv quant-ph (2026)
+- **Source**: https://arxiv.org/abs/2607.16800 (`arXiv:2607.16800v2`); arXiv quant-ph (2026)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` are an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
@@ -112,7 +114,7 @@ Lean axioms.
   `sec:conclusion`) report empirical numerical VQE benchmarks and plots, which are outside the
   deductive mathematical theory.
 - **Repairable source discrepancies (see `## Formalization Notes`)**:
-  1. Assumptions 4.6 and 4.11 in `arXiv:2607.16800v1` state Hessian strict positive-definiteness
+  1. Assumptions 4.6 and 4.11 in `arXiv:2607.16800v2` state Hessian strict positive-definiteness
      and local strong convexity on the unreduced parameter space $\mathbb{R}^{3nD}$, where layer-1
      Bloch-sphere gauge redundancy produces a nonzero Hessian null vector at every stationary point
      for all $n, D \ge 1$. Both the obstruction (`exists_hessian_null_vector_flatSEEnergy`,
@@ -147,7 +149,7 @@ Lean axioms.
 
 ## Paper-to-Lean Correspondence
 
-| Paper Item (`IP-PDT_new.tex`, `arXiv:2607.16800v1`) | Lean Declaration(s) |
+| Paper Item (`IP-PDT_new.tex`, `arXiv:2607.16800v2`) | Lean Declaration(s) |
 | --- | --- |
 | Lemma 2.1 (`lem:single_qubit_inv`, L372) | `rotFwd_mul_rotInv`, `rotInv_mul_rotFwd` (`PauliRotations.lean`) |
 | Proposition 3.1 (`prop:ip_cancel`, L646) | `heaRevBlock_mul_heaBlock`, `heaRevBlock_mul_heaBlock_general` (`CircuitArchitecture.lean`) |

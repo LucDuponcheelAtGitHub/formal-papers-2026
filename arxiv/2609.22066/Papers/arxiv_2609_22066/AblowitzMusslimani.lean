@@ -28,7 +28,7 @@ import Mathlib.MeasureTheory.Integral.Bochner.Basic
 /-!
 # Hamiltonian Formalism of the Ablowitz–Musslimani Equation
 
-Formalizes Section 3 (`\label{AM formalism}`, lines 197–336) of Pazarci, Ghazanfari, and
+Formalizes Section 3 (lines 197–336) of Pazarci, Ghazanfari, and
 Gahramanov (`arXiv:2609.22066v1`) on the Ablowitz–Musslimani (AM) nonlocal nonlinear Schrödinger
 equation, including its complex and real Lagrangians, Dirac–Bergmann constraints, total and
 reduced Hamiltonians, real Hamilton equations, and exact `sechSoliton` solution witness under
@@ -55,7 +55,7 @@ standard Lean axioms (lines 337–384 continue in `AblowitzMusslimaniIntegrals`)
 
 ## Source correspondence
 
-Section 3 (`\label{AM formalism}`, lines 197–336) of
+Section 3 (lines 197–336) of
 `article_arxiv.tex` (`arXiv:2609.22066v1`).
 
 ## Formalization Notes
@@ -106,7 +106,7 @@ theorem amComplexPDE_def (σ : ℝ) (q : ℝ → ℝ → ℂ) (x t : ℝ) :
     amComplexPDE σ q x t = Complex.I * deriv (fun s ↦ q x s) t -
       iteratedDeriv 2 (fun y ↦ q y t) x + 2 * (σ : ℂ) * q x t ^ 2 * star (q (-x) t) := (rfl)
 
-/-- Real coupled equation `\label{eom-psi}` for `(φ, ψ) = (u · 0, u · 1)`. -/
+/-- Real coupled equation (Eq. (23)) for `(φ, ψ) = (u · 0, u · 1)`. -/
 def amEomPsi (σ : ℝ) (u : ℝ → ℝ → Fin 2 → ℝ) (x t : ℝ) : ℝ :=
   timeDeriv u 1 x t + spaceIterDeriv 2 u 0 x t - 2 * σ * (u x t 0 ^ 2 * u (-x) t 0 +
     2 * u x t 0 * u x t 1 * u (-x) t 1 - u x t 1 ^ 2 * u (-x) t 0)
@@ -115,7 +115,7 @@ theorem amEomPsi_def (σ : ℝ) (u : ℝ → ℝ → Fin 2 → ℝ) (x t : ℝ) 
       (u x t 0 ^ 2 * u (-x) t 0 + 2 * u x t 0 * u x t 1 * u (-x) t 1 -
         u x t 1 ^ 2 * u (-x) t 0) := (rfl)
 
-/-- Real coupled equation `\label{eom-phi}` for `(φ, ψ) = (u · 0, u · 1)`. -/
+/-- Real coupled equation (Eq. (24)) for `(φ, ψ) = (u · 0, u · 1)`. -/
 def amEomPhi (σ : ℝ) (u : ℝ → ℝ → Fin 2 → ℝ) (x t : ℝ) : ℝ :=
   timeDeriv u 0 x t - spaceIterDeriv 2 u 1 x t + 2 * σ * (-(u x t 0 ^ 2 * u (-x) t 1) +
     2 * u x t 0 * u x t 1 * u (-x) t 0 + u x t 1 ^ 2 * u (-x) t 1)
@@ -175,7 +175,7 @@ theorem amComplexPDE_eq_zero_iff (σ : ℝ) {q : ℝ → ℝ → ℂ} {x t : ℝ
 
 /-! ### 2. Complex and Real AM Lagrangians -/
 
-/-- Complex AM Lagrangian density (`\label{complex lagrangian}`, lines 211–214). -/
+/-- Complex AM Lagrangian density (Section 3, lines 211–214). -/
 def amComplexLag (σ : ℝ) (p : (ℂ × ComplexSpatialJet 1) × (ℂ × ComplexSpatialJet 1)) : ℂ :=
   -(Complex.I / 4) * (star p.2.1 * p.1.2 0 - p.2.1 * star (p.1.2 0) + star p.1.1 * p.2.2 0 -
     p.1.1 * star (p.2.2 0)) - (1 / 2 : ℂ) * (p.1.2 1 * star (p.2.2 1) + p.2.2 1 * star (p.1.2 1) -
@@ -186,7 +186,7 @@ theorem amComplexLag_def (σ : ℝ) (p : (ℂ × ComplexSpatialJet 1) × (ℂ ×
         p.2.2 1 * star (p.1.2 1) - (σ : ℂ) * (p.2.2 0 ^ 2 * star (p.1.2 0) ^ 2 +
           p.1.2 0 ^ 2 * star (p.2.2 0) ^ 2)) := (rfl)
 
-/-- Real AM Lagrangian density (`\label{Lagrangian}`, lines 226–231). -/
+/-- Real AM Lagrangian density (Section 3, lines 226–231). -/
 def amRealLag (σ : ℝ) (p : FieldJet 2 1 × FieldJet 2 1) : ℝ :=
   (1 / 2 : ℝ) * (p.1.1 0 * p.2.2 1 0 + p.2.1 0 * p.1.2 1 0 - p.1.2 0 0 * p.2.1 1 -
     p.2.2 0 0 * p.1.1 1) - p.1.2 0 1 * p.2.2 0 1 - p.1.2 1 1 * p.2.2 1 1 + σ *
@@ -315,7 +315,7 @@ theorem generalizedEulerLagrange_amRealLag_one (σ : ℝ) {u : ℝ → ℝ → F
     deriv_spaceIterDeriv_one_neg hu, ← spaceIterDeriv_succ 1, amEomPhi_def, timeDeriv_def]; ring
 
 /-- Reflected generalized Euler–Lagrange equations and equivalence with
-`\eqref{eom-psi}`–`\eqref{eom-phi}`. -/
+Eqs. (23)–(24). -/
 theorem generalizedEulerLagrangeRefl_amRealLag_zero (σ : ℝ) {u : ℝ → ℝ → Fin 2 → ℝ}
     (hu : ContDiff ℝ 2 (Function.uncurry u)) (x t : ℝ) :
     generalizedEulerLagrangeRefl (amRealLag σ) u x t 0 = -2 * amEomPsi σ u x t := by
@@ -339,19 +339,34 @@ theorem forall_generalizedEulerLagrangeRefl_amRealLag_eq_zero_iff (σ : ℝ)
 
 /-! ### 4. Velocity Hessian, Primary Constraints, and Dirac–Bergmann Consistency -/
 
-/-- The velocity Hessian matrix of `amRealLag σ` vanishes identically. -/
-@[simp] theorem velocityHessian_amRealLag (σ : ℝ) (p : FieldJet 2 1 × FieldJet 2 1)
-    (i j : Fin 2) : velocityHessian (amRealLag σ) p i j = 0 := by
-  refine velocityHessian_eq_zero_of_affineVel
-    (A := fun s₁ s₂ ↦ -s₁ 0 1 * s₂ 0 1 - s₁ 1 1 * s₂ 1 1 + σ * ((s₁ 0 0 ^ 2 - s₁ 1 0 ^ 2) *
-      (s₂ 0 0 ^ 2 - s₂ 1 0 ^ 2) + 4 * s₁ 0 0 * s₁ 1 0 * s₂ 0 0 * s₂ 1 0))
-    (B₁ := fun α _ s₂ ↦ if α = 0 then (1 / 2 : ℝ) * s₂ 1 0 else -(1 / 2 : ℝ) * s₂ 0 0)
-    (B₂ := fun α s₁ _ ↦ if α = 0 then (1 / 2 : ℝ) * s₁ 1 0 else -(1 / 2 : ℝ) * s₁ 0 0)
-    (fun v₁ v₂ s₁ s₂ ↦ ?_) p i j
+private lemma amRealLag_affineVel (σ : ℝ) (v₁ v₂ : Fin 2 → ℝ) (s₁ s₂ : SpatialJet 2 1) :
+    amRealLag σ ((v₁, s₁), (v₂, s₂)) =
+      (-s₁ 0 1 * s₂ 0 1 - s₁ 1 1 * s₂ 1 1 + σ * ((s₁ 0 0 ^ 2 - s₁ 1 0 ^ 2) *
+        (s₂ 0 0 ^ 2 - s₂ 1 0 ^ 2) + 4 * s₁ 0 0 * s₁ 1 0 * s₂ 0 0 * s₂ 1 0)) +
+      (∑ α : Fin 2, (if α = 0 then (1 / 2 : ℝ) * s₂ 1 0 else -(1 / 2 : ℝ) * s₂ 0 0) * v₁ α) +
+      (∑ α : Fin 2, (if α = 0 then (1 / 2 : ℝ) * s₁ 1 0 else -(1 / 2 : ℝ) * s₁ 0 0) * v₂ α) := by
   rw [amRealLag_def, Fin.sum_univ_two, Fin.sum_univ_two]; simp only [↓reduceIte, fin_ne]; ring
 
-/-- Canonical momenta `π_φ = ψ(-x)` and `π_ψ = -φ(-x)`
-(`\label{momenta phi}`–`\label{momenta psi}`). -/
+/-- The local velocity Hessian matrix of `amRealLag σ` vanishes identically. -/
+@[simp] theorem velocityHessian_amRealLag (σ : ℝ) (p : FieldJet 2 1 × FieldJet 2 1)
+    (i j : Fin 2) : velocityHessian (amRealLag σ) p i j = 0 :=
+  velocityHessian_eq_zero_of_affineVel (amRealLag_affineVel σ) p i j
+
+/-- All four local, cross, and reflected blocks of `genVelocityHessian` vanish for
+`amRealLag σ` (Eq. (25), line 244). -/
+@[simp] theorem genVelocityHessian_amRealLag (σ : ℝ) (p : FieldJet 2 1 × FieldJet 2 1)
+    (a b i j : Fin 2) : genVelocityHessian (amRealLag σ) p a b i j = 0 :=
+  genVelocityHessian_eq_zero_of_affineVel (amRealLag_affineVel σ) p a b i j
+
+@[simp] theorem genVelocityHessianDiag_amRealLag (σ : ℝ) (u : ℝ → ℝ → Fin 2 → ℝ)
+    (x t : ℝ) (i j : Fin 2) : genVelocityHessianDiag (amRealLag σ) u x t i j = 0 :=
+  genVelocityHessianDiag_eq_zero_of_affineVel (amRealLag_affineVel σ) u x t i j
+
+@[simp] theorem genVelocityHessianRefl_amRealLag (σ : ℝ) (u : ℝ → ℝ → Fin 2 → ℝ)
+    (x t : ℝ) (i j : Fin 2) : genVelocityHessianRefl (amRealLag σ) u x t i j = 0 :=
+  genVelocityHessianRefl_eq_zero_of_affineVel (amRealLag_affineVel σ) u x t i j
+
+/-- Canonical momenta `π_φ = ψ(-x)` and `π_ψ = -φ(-x)` (Eqs. (27)–(28)). -/
 @[simp] theorem genVelocityMomentum_amRealLag_zero (σ : ℝ) (u : ℝ → ℝ → Fin 2 → ℝ) (x t : ℝ) :
     genVelocityMomentum (amRealLag σ) u x t 0 = u (-x) t 1 := by
   rw [genVelocityMomentum_def, partialVelLoc_def, partialVelRefl_def]
@@ -400,7 +415,7 @@ theorem onConstraintSurface_amConstraints_iff (φ π : ℝ → Fin 2 → ℝ) :
     · exact sub_eq_zero.mpr (h x).1
     · rw [(h x).2, neg_add_cancel]
 
-/-- Base canonical Hamiltonian density `ℋ_L` (Eq. 279–280). -/
+/-- Base canonical Hamiltonian density `ℋ_L` (lines 279–280). -/
 def amBaseHamDensity (σ : ℝ) (p : SpatialJet (2 + 2) 1 × SpatialJet (2 + 2) 1) : ℝ :=
   p.1 (Fin.castAdd 2 0) 1 * p.2 (Fin.castAdd 2 0) 1 +
     p.1 (Fin.castAdd 2 1) 1 * p.2 (Fin.castAdd 2 1) 1 -
@@ -437,7 +452,7 @@ theorem integral_legendreHamStd_amRealLag_eq (σ : ℝ) {φ π φ_t : ℝ → Fi
   rw [← integral_legendreHamSym_eq_std (amRealLag σ) φ π φ_t hπ hL]
   exact integral_congr_ae (.of_forall fun x ↦ legendreHamSym_amRealLag_eq σ hc x)
 
-/-- Total AM Hamiltonian density with Lagrange multipliers `lam1, lam2` (Eqs. 279–284). -/
+/-- Total AM Hamiltonian density with Lagrange multipliers `lam1, lam2` (lines 279–284). -/
 def amTotalHamWithMultipliers (σ : ℝ) (lam1 lam2 : ℝ → ℝ) (x : ℝ)
     (p : SpatialJet (2 + 2) 1 × SpatialJet (2 + 2) 1) : ℝ :=
   amBaseHamDensity σ p + smearConstraintDensity lam1 (amConstraints 0) x p +
@@ -448,14 +463,14 @@ theorem amTotalHamWithMultipliers_def (σ : ℝ) (lam1 lam2 : ℝ → ℝ) (x : 
       smearConstraintDensity lam1 (amConstraints 0) x p +
       smearConstraintDensity lam2 (amConstraints 1) x p := (rfl)
 
-/-- First Dirac–Bergmann Lagrange multiplier `λ₁(x)` (Eq. 296). -/
+/-- First Dirac–Bergmann Lagrange multiplier `λ₁(x)` (line 296). -/
 def amLambda1 (σ : ℝ) (φ : ℝ → Fin 2 → ℝ) (x : ℝ) : ℝ :=
   spatialIterDeriv 2 φ 1 x - 2 * σ * (-(φ (-x) 1 * (φ x 0 ^ 2 - φ x 1 ^ 2)) +
     2 * φ (-x) 0 * φ x 0 * φ x 1)
 theorem amLambda1_def (σ : ℝ) (φ : ℝ → Fin 2 → ℝ) (x : ℝ) :
     amLambda1 σ φ x = spatialIterDeriv 2 φ 1 x - 2 * σ *
       (-(φ (-x) 1 * (φ x 0 ^ 2 - φ x 1 ^ 2)) + 2 * φ (-x) 0 * φ x 0 * φ x 1) := (rfl)
-/-- Second Dirac–Bergmann Lagrange multiplier `λ₂(x)` (Eq. 299). -/
+/-- Second Dirac–Bergmann Lagrange multiplier `λ₂(x)` (line 299). -/
 def amLambda2 (σ : ℝ) (φ : ℝ → Fin 2 → ℝ) (x : ℝ) : ℝ :=
   -spatialIterDeriv 2 φ 0 x + 2 * σ * (φ (-x) 0 * (φ x 0 ^ 2 - φ x 1 ^ 2) +
     2 * φ (-x) 1 * φ x 0 * φ x 1)
@@ -758,8 +773,7 @@ private lemma fderiv_amHamWithMomenta_apply (σ : ℝ)
     Prod.smul_snd, Pi.add_apply, Pi.sub_apply, Pi.mul_apply, Pi.neg_apply, Pi.pow_apply,
     Pi.smul_apply, smul_eq_mul]
 
-/-- Hamilton equations for `φ_t, ψ_t`
-(`\label{Hamilton eom for phi}`–`\label{Hamilton eom for psi}`). -/
+/-- Hamilton equations for `φ_t, ψ_t` (Eqs. (43)–(44)). -/
 theorem genFuncDerivPi_amHamWithMomenta_zero (σ : ℝ) (φ π : ℝ → Fin 2 → ℝ) (x : ℝ) :
     genFuncDerivPi (amHamWithMomenta σ) φ π x 0 = spatialIterDeriv 2 φ 1 x -
       2 * σ * (-(φ x 0 ^ 2 * φ (-x) 1) + 2 * φ x 0 * φ x 1 * φ (-x) 0 +
@@ -786,8 +800,7 @@ theorem genFuncDerivPi_amHamWithMomenta_one (σ : ℝ) (φ π : ℝ → Fin 2 �
     mul_zero, add_zero, sub_zero, zero_add, neg_zero, iteratedDeriv_const,
     spatialIterDeriv_packPhase_0, spatialIterDeriv_packPhase_1]; ring
 
-/-- Hamilton equations for `(π_φ)_t, (π_ψ)_t`
-(`\label{Hamilton eom for pi_phi}`–`\label{Hamilton eom for pi_psi}`). -/
+/-- Hamilton equations for `(π_φ)_t, (π_ψ)_t` (Eqs. (45)–(46)). -/
 theorem neg_genFuncDerivPhi_amHamWithMomenta_zero (σ : ℝ) (φ π : ℝ → Fin 2 → ℝ) (x : ℝ) :
     -genFuncDerivPhi (amHamWithMomenta σ) φ π x 0 =
       4 * σ * (-(φ x 0 * (φ (-x) 0 ^ 2 - φ (-x) 1 ^ 2)) - 2 * φ x 1 * φ (-x) 0 * φ (-x) 1) -
@@ -822,8 +835,7 @@ theorem neg_genFuncDerivPhi_amHamWithMomenta_one (σ : ℝ) (φ π : ℝ → Fin
     neg_neg, zero_mul, mul_zero, add_zero, sub_zero, zero_add, mul_one, neg_zero,
     spatialIterDeriv_def]; ring
 
-/-- Momentum reduction on the constraint surface (line 331) reproducing `\eqref{eom-psi}` and
-`\eqref{eom-phi}`. -/
+/-- Momentum reduction on the constraint surface (line 331) reproducing Eqs. (23) and (24). -/
 theorem momentum_hamilton_eom_reduction (σ : ℝ) (u π : ℝ → ℝ → Fin 2 → ℝ)
     (hc : ∀ s : ℝ, OnConstraintSurface amConstraints (fun y ↦ u y s) (fun y ↦ π y s))
     (x t : ℝ) :
@@ -867,7 +879,7 @@ theorem momentum_hamilton_eom_reduction (σ : ℝ) (u π : ℝ → ℝ → Fin 2
   · rw [neg_genFuncDerivPhi_amHamWithMomenta_one, ht1, hxx0, h0x.1, h0x.2, h0n.1, h0n.2,
       amEomPhi_def, neg_neg]; ring
 
-/-- Reduced real AM Hamiltonian density (`\label{substituted hamiltonian}`, line 335). -/
+/-- Reduced real AM Hamiltonian density (Eq. (47), line 335). -/
 def amReducedHamReal (σ : ℝ) (p : SpatialJet 2 1 × SpatialJet 2 1) : ℝ :=
   p.1 0 1 * p.2 0 1 + p.1 1 1 * p.2 1 1 -
     σ * ((p.1 0 0 ^ 2 - p.1 1 0 ^ 2) * (p.2 0 0 ^ 2 - p.2 1 0 ^ 2) +
@@ -969,8 +981,7 @@ theorem sechSolitonMomentum_def (x t : ℝ) :
   simp [sechSolitonMomentum_def]
 
 /-- `(sechSolitonRealField, sechSolitonMomentum)` lies on the AM constraint surface and solves
-all four real Hamilton equations
-(`\label{Hamilton eom for phi}`–`\label{Hamilton eom for pi_psi}`). -/
+all four real Hamilton equations (Eqs. (43)–(46)). -/
 theorem sechSoliton_onConstraintSurface (t : ℝ) :
     OnConstraintSurface amConstraints (fun y ↦ sechSolitonRealField y t)
       (fun y ↦ sechSolitonMomentum y t) := by

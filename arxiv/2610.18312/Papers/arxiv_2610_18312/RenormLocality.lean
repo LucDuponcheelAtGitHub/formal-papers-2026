@@ -66,10 +66,10 @@ formalized under standard Lean axioms:
 
 Corresponds to `main.tex` (`arXiv:2610.18312`), Section 7.2.3
 ("First domination", lines 1793–1890):
-- Bounded-degree edge dependency graph (lines 1841–1854, `\label{lem:regions}`(iii)):
+- Bounded-degree edge dependency graph (lines 1841–1854, Lemma 7.8(iii)):
   `renormEdgeDepGraph`, `renormEdgeDepDeg`,
   `neighborSet_renormEdgeDepGraph_finite_and_ncard_le`.
-- Corridor and edge region locality (`\label{eq:ladder}`, `\label{lem:regions}`(i)–(ii)):
+- Corridor and edge region locality (Equation (25), Lemma 7.8(i)–(ii)):
   `mem_boxCrossEvent_congr`, `measurableSet_blockSigma_renormVertexOpen`,
   `measurableSet_blockSigma_renormEdgeOpen`, `measurableSet_hasInfiniteRenormOpenPath`.
 - Conditional independence, corridor-cost sharing, and edge-conjunction helpers (lines 1828–1890):

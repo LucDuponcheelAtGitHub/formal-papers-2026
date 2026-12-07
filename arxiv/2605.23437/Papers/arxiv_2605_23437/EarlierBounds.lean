@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
 Adapted (AI-generated Lean 4 formalization) from: Benedek Kovács,
-"A superlinear improvement on line-free sets in $\mathbb{F}_p^3$", arXiv:2605.23437 (v1),
+"A superlinear improvement on line-free sets in $\mathbb{F}_p^3$", arXiv:2605.23437 (v2),
 https://arxiv.org/abs/2605.23437. Original paper copyright (c) 2026 Benedek Kovács, licensed under
 CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
 Section 5 of https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -18,7 +18,7 @@ public import PaperLib.Combinatorics.Design.AffineBlocking.PlaneBound
 This module formalizes, under standard Lean axioms, the combinatorial setup, low-dimensional
 sharpness facts, blocking-number characterizations, and earlier `3`-dimensional bounds from
 Section 1 (and the single-special-layer construction noted in Section 2) of Benedek Kovács,
-*"A superlinear improvement on line-free sets in $\mathbb{F}_p^3$"* (`arXiv:2605.23437v1`).
+*"A superlinear improvement on line-free sets in $\mathbb{F}_p^3$"* (`arXiv:2605.23437v2`).
 
 ## Main declarations
 
@@ -50,7 +50,7 @@ Section 1 (and the single-special-layer construction noted in Section 2) of Bene
 
 ## Source correspondence
 
-- `main.tex` (`arXiv:2605.23437v1`):
+- `main.tex` (`arXiv:2605.23437v2`):
   - Section 1 setup, cap-set collinearity, hypercube bound, and `n = 1, 2` sharpness
     (lines 57–63, 109): `standardHypercube`, `mem_standardHypercube_iff_zmodInterval`,
     `card_standardHypercube`, `isLineFree_standardHypercube`, `isAPFree_standardHypercube`,

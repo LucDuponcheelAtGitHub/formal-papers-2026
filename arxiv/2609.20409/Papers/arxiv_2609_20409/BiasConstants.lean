@@ -11,7 +11,7 @@ module
 -/
 
 public import Papers.arxiv_2609_20409.BiasRecursion
-public import Papers.arxiv_2609_20409.MSEDecayExamples
+public import Papers.arxiv_2609_20409.MSE
 public import Papers.arxiv_2609_20409.PoissonBiasConstants
 
 import TauCeti.Analysis.Matrix.L2OpNorm
@@ -20,7 +20,7 @@ import TauCeti.Analysis.Matrix.L2OpNorm
 # Exponential Bias Decay Rates and Problem-Dependent Bias Constants
 
 This module formalizes the exponential decay rates and explicit problem-dependent bias constants
-from Section 5 and Appendix C of Djamel Rassem Lamouri, Dorian Baudry, and Nicolas Gast,
+from Section 5 and Appendix D of Djamel Rassem Lamouri, Dorian Baudry, and Nicolas Gast,
 *"The Bias of Nonlinear Two-Time-scale Stochastic Approximation under Constant Step-Sizes"*
 (`arXiv:2609.20409v1`), under standard Lean axioms.
 
@@ -39,9 +39,9 @@ from Section 5 and Appendix C of Djamel Rassem Lamouri, Dorian Baudry, and Nicol
 
 ## Source correspondence
 
-- Section 5 (`Sections/bias.tex:21-39`, `\eqref{eq:bias bound}`):
+- Section 5 (`Sections/bias.tex:21-39`, Eq. (7)):
   `biasFastDecayRate`, `biasSlowDecayRate`, `biasTransientDecayRate`.
-- Appendix C (`Sections/Appendix_Sections/proof_thm_bias.tex:880-1419`):
+- Appendix D (`Sections/Appendix_Sections/proof_thm_bias.tex:880-1419`):
   `biasF1`, `biasF2`, `biasRemConst`, `biasTransientB`, `biasTransientA`.
 -/
 
@@ -60,7 +60,7 @@ section DecayRates
 
 variable {ι_x ι_y : Type*} [Fintype ι_x] [DecidableEq ι_x] [Fintype ι_y] [DecidableEq ι_y]
 
-/-- Fast-mode exponential decay rate `c = (8 ‖L‖)⁻¹` (`\eqref{eq:bias bound}`). -/
+/-- Fast-mode exponential decay rate `c = (8 ‖L‖)⁻¹` (Eq. (7), `Sections/bias.tex:30`). -/
 def biasFastDecayRate (J_xx : Matrix ι_x ι_x ℝ) : ℝ :=
   (8 * ‖lyapunovSolution J_xx‖)⁻¹
 
@@ -83,7 +83,7 @@ theorem biasFastDecayRate_pos [Nonempty ι_x] {J_xx : Matrix ι_x ι_x ℝ}
   have hL_pos := l2_opNorm_pos_of_posDef (posDef_lyapunovSolution hJxx)
   positivity
 
-/-- Slow-mode exponential decay rate `d = (8 ‖G‖)⁻¹` (`\eqref{eq:bias bound}`). -/
+/-- Slow-mode exponential decay rate `d = (8 ‖G‖)⁻¹` (Eq. (7), `Sections/bias.tex:30`). -/
 def biasSlowDecayRate (J_xx : Matrix ι_x ι_x ℝ) (J_xy : Matrix ι_x ι_y ℝ)
     (J_yx : Matrix ι_y ι_x ℝ) (J_yy : Matrix ι_y ι_y ℝ) : ℝ :=
   (8 * ‖lyapunovSolution (J_yy - J_yx * J_xx⁻¹ * J_xy)‖)⁻¹
@@ -192,7 +192,7 @@ private lemma biasBetaStar_nonneg (J_xx : Matrix ι_x ι_x ℝ) (J_xy : Matrix �
   exact le_min h1 (le_min h2 (by positivity))
 
 /-- Combined first-order Markovian bias constant `F_1 = max 1 (F_x^{(1)} + F_y^{(1)})`
-(`\eqref{eq:bias bound}`). -/
+(Eq. (7), `Sections/bias.tex:30`). -/
 def biasF1 (f : EuclideanSpace ℝ ι_x → EuclideanSpace ℝ ι_y → Ξ → EuclideanSpace ℝ ι_x)
     (g : EuclideanSpace ℝ ι_x → EuclideanSpace ℝ ι_y → Ξ → EuclideanSpace ℝ ι_y)
     (K : EuclideanSpace ℝ ι_x → EuclideanSpace ℝ ι_y → Matrix Ξ Ξ ℝ)
@@ -248,7 +248,7 @@ theorem biasF1_nonneg (f : EuclideanSpace ℝ ι_x → EuclideanSpace ℝ ι_y �
   (biasF1_pos f g K 𝒳 𝒴 L_K L_f L_g J_xx J_xy J_yx J_yy).le
 
 /-- Combined steady-state MSE coupling constant `F_2 = max 1 (F_x^{(2)} + F_y^{(2)})`
-(`\eqref{eq:bias bound}`). -/
+(Eq. (7), `Sections/bias.tex:30`). -/
 def biasF2 (f : EuclideanSpace ℝ ι_x → EuclideanSpace ℝ ι_y → Ξ → EuclideanSpace ℝ ι_x)
     (K : EuclideanSpace ℝ ι_x → EuclideanSpace ℝ ι_y → Matrix Ξ Ξ ℝ)
     (𝒳 : Set (EuclideanSpace ℝ ι_x)) (𝒴 : Set (EuclideanSpace ℝ ι_y))
@@ -318,7 +318,7 @@ theorem biasF2_nonneg (f : EuclideanSpace ℝ ι_x → EuclideanSpace ℝ ι_y �
   (biasF2_pos f K 𝒳 𝒴 L_K L_f μ_f μ_g M_2f M_2g J_xx J_xy J_yx J_yy).le
 
 /-- Combined higher-order step-size remainder constant `F_{\mathrm{rem}}` for `(α + β)^2`
-(`\eqref{eq:bias bound}`). -/
+(Eq. (7), `Sections/bias.tex:30`). -/
 def biasRemConst (f : EuclideanSpace ℝ ι_x → EuclideanSpace ℝ ι_y → Ξ → EuclideanSpace ℝ ι_x)
     (g : EuclideanSpace ℝ ι_x → EuclideanSpace ℝ ι_y → Ξ → EuclideanSpace ℝ ι_y)
     (K : EuclideanSpace ℝ ι_x → EuclideanSpace ℝ ι_y → Matrix Ξ Ξ ℝ)
@@ -365,7 +365,8 @@ theorem biasRemConst_nonneg
   rw [biasRemConst_def]
   exact le_max_of_le_left (biasA3_nonneg f g K 𝒳 𝒴 J_xx J_xy J_yx J_yy hLK hLf)
 
-/-- Problem-dependent transient initial slow-MSE coefficient `b` in `\eqref{eq:bias bound}`. -/
+/-- Problem-dependent transient initial slow-MSE coefficient `b` in Eq. (7)
+(`Sections/bias.tex:30`). -/
 def biasTransientB
     (f : EuclideanSpace ℝ ι_x → EuclideanSpace ℝ ι_y → Ξ → EuclideanSpace ℝ ι_x)
     (K : EuclideanSpace ℝ ι_x → EuclideanSpace ℝ ι_y → Matrix Ξ Ξ ℝ)
@@ -434,7 +435,8 @@ theorem biasTransientB_nonneg
   have hd := biasSlowDecayRate_nonneg J_xx J_xy J_yx J_yy
   positivity
 
-/-- Problem-dependent transient initial fast-MSE coefficient `a` in `\eqref{eq:bias bound}`. -/
+/-- Problem-dependent transient initial fast-MSE coefficient `a` in Eq. (7)
+(`Sections/bias.tex:30`). -/
 def biasTransientA
     (f : EuclideanSpace ℝ ι_x → EuclideanSpace ℝ ι_y → Ξ → EuclideanSpace ℝ ι_x)
     (g : EuclideanSpace ℝ ι_x → EuclideanSpace ℝ ι_y → Ξ → EuclideanSpace ℝ ι_y)

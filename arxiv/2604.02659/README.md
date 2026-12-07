@@ -1,5 +1,7 @@
 # Low-Rank Compression of Pretrained Models via Randomized Subspace Iteration (`arXiv:2604.02659v1`)
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 ## Formalization Notes
 
 No mathematical discrepancies were identified between the compiled source (`example_doublecolumn.tex` in `arXiv:2604.02659v1`) and the Lean 4 formalization.

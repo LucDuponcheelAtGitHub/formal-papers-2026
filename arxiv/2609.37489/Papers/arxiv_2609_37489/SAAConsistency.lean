@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Mahbod Abtahi, Hamed Rahimian, Amin
    Khademi, "A Two-Stage Stochastic Facility Location Problem with Endogenous Demand Learning",
-   arXiv:2609.37489, https://arxiv.org/abs/2609.37489. Original paper copyright (c) 2026 the
+   arXiv:2609.37489v1, https://arxiv.org/abs/2609.37489. Original paper copyright (c) 2026 the
    author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided
    without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
    Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
@@ -21,7 +21,7 @@ import Mathlib.Topology.Sequences
 
 Formalization of Theorem 5 (`thm:saa_stationary_consistency`) from Section 5.1 and Appendix EC.2.3
 of Abtahi, Rahimian, and Khademi, *A Two-Stage Stochastic Facility Location Problem with Endogenous
-Demand Learning* (`arXiv:2609.37489`):
+Demand Learning* (`arXiv:2609.37489v1`):
 
 1. **SAA stationary nonemptiness & local-min equivalence**:
    `nonempty_blockStationarySet_saaObj`, `isBlockwiseLocalMin_subset_blockStationarySet`,
@@ -64,7 +64,7 @@ None in the statement of `thm:saa_stationary_consistency`. (Notice the proof of
 smoothness or local quadratic growth of `F`.)
 -/
 
-@[expose] public section
+public section
 
 open Filter MeasureTheory ProbabilityTheory Set
 open scoped Topology NNReal

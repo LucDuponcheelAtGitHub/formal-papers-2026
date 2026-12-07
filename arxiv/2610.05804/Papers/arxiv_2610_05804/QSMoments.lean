@@ -56,23 +56,23 @@ mutation rates* (`arXiv:2610.05804`), under standard Lean axioms.
 ## Source correspondence
 
 `Multitype_branching_paper_ArXiv.tex`:
-* Section 1 (line 132) & Section 5.1 (`\label{sec:QSMoments}`, lines 575–580):
+* Section 1 (line 132) & Section 5.1 (lines 575–580):
   `unperturbedQSDensity`, `unperturbedQSMeasure`, `isProbabilityMeasure_unperturbedQSMeasure`,
   `integral_unperturbedQSMeasure_pow`, `integral_unperturbedQSMeasure_coord`,
   `integral_unperturbedQSMeasure_cross`.
-* Section 5.1 (`\label{EofXforQS}`, lines 590–595):
+* Section 5.1 (Eq. (24), lines 590–595):
   `qsSingleMomentAtTime`, `qsCrossMomentAtTime`,
   `isBigO_sum_oneAncestorXMoment_single_sub_qsSingleMomentAtTime`,
   `isBigO_sum_oneAncestorXMoment_cross_sub_qsCrossMomentAtTime`,
   `sum_oneAncestorXMoment_eq_zero_of_three_ne_zero`.
-* Appendix E (`\label{appendix:QSmoments}`, lines 1118–1144):
+* Appendix E (lines 1118–1144):
   `qsSingleMomentLimit`, `qsCrossMomentLimit`, `tendsto_qsSingleMomentAtTime_atTop`,
   `qsSingleMomentLimit_one`, `tendsto_qsCrossMomentAtTime_atTop`, `qsCrossMomentLimit_pos`,
   `qsSingleMomentLimit_neg_half`, `qsCrossMomentLimit_neg_half`.
 
 ## Formalization Notes
 
-In `arXiv:2610.05804`, Appendix E (`\label{appendix:QSmoments}`, lines 1121–1143) contains two
+In `arXiv:2610.05804`, Appendix E (lines 1121–1143) contains two
 algebraic discrepancies in the printed sub-critical ($t \to \infty$) quasi-stationary moment
 formulas (together with minor typographical slips: $U_i(t)^n$ and $Q_{ij}$ in lines 1122/1125
 instead of $U_i(t)^m$ and $Q_{ji}$, $H_m = \sum_{l=1}^m l^{-m}$ in line 1132 instead of
@@ -80,7 +80,7 @@ $\sum_{l=1}^m l^{-1}$, and $\alpha = \tfrac{1}{2}$ in line 1143 instead of
 $\alpha = -\tfrac{1}{2}$):
 
 1. **Single-type moment scaling (lines 1121–1130)**:
-   Line 1121 drops the exponent $m$ on $\beta(t; -|\alpha|)^m$ from,
+   Line 1121 drops the exponent $m$ on $\beta(t; -|\alpha|)^m$,
    producing prefactors $(2|\alpha|)^{-1}$ and $\theta / (4|\alpha|^2)$ in line 1130 instead of
    $(2|\alpha|)^{-m}$ and $\theta / (2|\alpha|)^{m+1}$. The two formulas agree when $m = 1$ or
    $2|\alpha| = 1$ (i.e. $\alpha = -1/2$), but disagree in general; see
@@ -97,7 +97,7 @@ $\alpha = -\tfrac{1}{2}$):
    and `appendixE_crossMoment_sign_ne_at_neg_half`.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2610_05804
 
@@ -115,11 +115,11 @@ noncomputable def unperturbedQSDensity (α x : ℝ) : ℝ :=
 
 /-- Definitional expansion of `unperturbedQSDensity`. -/
 theorem unperturbedQSDensity_def (α : ℝ) :
-    unperturbedQSDensity α = fun x ↦ 2 * |α| * Real.exp (-2 * |α| * x) := rfl
+    unperturbedQSDensity α = fun x ↦ 2 * |α| * Real.exp (-2 * |α| * x) := by rfl
 
 /-- Pointwise evaluation of `unperturbedQSDensity`. -/
 @[simp, grind =] theorem unperturbedQSDensity_apply (α x : ℝ) :
-    unperturbedQSDensity α x = 2 * |α| * Real.exp (-2 * |α| * x) := rfl
+    unperturbedQSDensity α x = 2 * |α| * Real.exp (-2 * |α| * x) := by rfl
 
 /-- Nonnegativity of `unperturbedQSDensity`. -/
 theorem unperturbedQSDensity_nonneg (α x : ℝ) : 0 ≤ unperturbedQSDensity α x := by
@@ -176,7 +176,7 @@ theorem unperturbedQSMeasure_def {d : ℕ} (α : ℝ) (π : Fin d → ℝ) :
     unperturbedQSMeasure α π =
       ∑ i : Fin d, ENNReal.ofReal (π i) •
         ((coordAxisMeasure i).withDensity
-          (fun x ↦ ENNReal.ofReal (unperturbedQSDensity α (x i)))) := rfl
+          (fun x ↦ ENNReal.ofReal (unperturbedQSDensity α (x i)))) := by rfl
 
 private lemma continuous_piSingle_qs {d : ℕ} (i : Fin d) :
     Continuous (fun u : ℝ ↦ (Pi.single i u : Fin d → ℝ)) :=
@@ -382,7 +382,7 @@ theorem qsSingleMomentAtTime_def {d : ℕ} (α t θ : ℝ) (Q : Matrix (Fin d) (
     qsSingleMomentAtTime α t θ Q π i m =
       (fellerBeta α t) ^ m *
         (π i * momentUii α t θ (Q i i) m +
-          ∑ j ∈ Finset.univ.erase i, π j * momentUij α t θ (Q j i) m) := rfl
+          ∑ j ∈ Finset.univ.erase i, π j * momentUij α t θ (Q j i) m) := by rfl
 
 /-- Finite-time stationary-founder mixture for the two-type cross moment
 $\beta(t)^{n_i + n_j} (\pi_i \mathbb{E}[U_i(t)^{n_i} U_j(t)^{n_j} \mid \mathcal{E}_i] +
@@ -397,7 +397,7 @@ theorem qsCrossMomentAtTime_def {d : ℕ} (α t θ : ℝ) (Q : Matrix (Fin d) (F
     (π : Fin d → ℝ) (i j : Fin d) (ni nj : ℕ) :
     qsCrossMomentAtTime α t θ Q π i j ni nj =
       (fellerBeta α t) ^ (ni + nj) *
-        (π i * momentUiij α t θ (Q i j) ni nj + π j * momentUiij α t θ (Q j i) nj ni) := rfl
+        (π i * momentUiij α t θ (Q i j) ni nj + π j * momentUiij α t θ (Q j i) nj ni) := by rfl
 
 /-- Exact sub-critical ($t \to \infty$, $\alpha < 0$) first-order quasi-stationary single-type
 moment limit. -/
@@ -413,7 +413,7 @@ theorem qsSingleMomentLimit_def {d : ℕ} (α θ : ℝ) (Q : Matrix (Fin d) (Fin
     qsSingleMomentLimit α θ Q π i m =
       π i * (m ! : ℝ) / (2 * |α|) ^ m +
         θ * π i * Q i i * ((m - 1)! : ℝ) / (2 * |α|) ^ (m + 1) *
-          ((m : ℝ) ^ 2 - (m : ℝ) - 1 + (m : ℝ) * ∑ l ∈ Finset.Icc 1 m, (1 : ℝ) / (l : ℝ)) := rfl
+          ((m : ℝ) ^ 2 - (m : ℝ) - 1 + (m : ℝ) * ∑ l ∈ Finset.Icc 1 m, (1 : ℝ) / (l : ℝ)) := by rfl
 
 /-- Exact sub-critical ($t \to \infty$, $\alpha < 0$) first-order quasi-stationary two-type
 cross-moment limit. -/
@@ -433,7 +433,7 @@ theorem qsCrossMomentLimit_def {d : ℕ} (α θ : ℝ) (Q : Matrix (Fin d) (Fin 
         (π i * Q i j * (((nj - 1)! : ℝ) * (ni ! : ℝ) / ((nj : ℝ) + 1)) *
             ((ni : ℝ) + 2 * (nj : ℝ) + 1) +
           π j * Q j i * (((ni - 1)! : ℝ) * (nj ! : ℝ) / ((ni : ℝ) + 1)) *
-            ((nj : ℝ) + 2 * (ni : ℝ) + 1)) := rfl
+            ((nj : ℝ) + 2 * (ni : ℝ) + 1)) := by rfl
 
 /-- Bridge expressing the harmonic sum in `qsSingleMomentLimit` via Mathlib's `harmonic m`. -/
 theorem qsSingleMomentLimit_eq_harmonic {d : ℕ} (α θ : ℝ) (Q : Matrix (Fin d) (Fin d) ℝ)
@@ -830,8 +830,9 @@ theorem qsCrossMomentLimit_pos {d : ℕ} {α θ : ℝ} (hα : α < 0) (hθ : 0 <
   rw [qsCrossMomentLimit_def]
   have h2a : 0 < 2 * |α| := mul_pos zero_lt_two (abs_pos.mpr hα.ne)
   have hpref : 0 < θ / (2 * |α|) ^ (ki + 1 + (kj + 1) + 1) := div_pos hθ (pow_pos h2a _)
-  have ha_nn : 0 ≤ π i * Q i j := mul_nonneg (hπ.1 i) (Matrix.isMetzler_iff.mp hQ.1 i j hij)
-  have hb_nn : 0 ≤ π j * Q j i := mul_nonneg (hπ.1 j) (Matrix.isMetzler_iff.mp hQ.1 j i hij.symm)
+  have hπ_nn : ∀ k, 0 ≤ π k := (isLeftStationaryDist_iff.mp hπ).1
+  have ha_nn : 0 ≤ π i * Q i j := mul_nonneg (hπ_nn i) (Matrix.isMetzler_iff.mp hQ.1 i j hij)
+  have hb_nn : 0 ≤ π j * Q j i := mul_nonneg (hπ_nn j) (Matrix.isMetzler_iff.mp hQ.1 j i hij.symm)
   have hc1 : 0 < ((((kj + 1) - 1)! : ℝ) * ((ki + 1)! : ℝ) / (((kj + 1 : ℕ) : ℝ) + 1)) *
       (((ki + 1 : ℕ) : ℝ) + 2 * ((kj + 1 : ℕ) : ℝ) + 1) := by
     have : (0 : ℝ) < (((kj + 1) - 1)! : ℝ) := by exact_mod_cast Nat.factorial_pos kj
@@ -986,13 +987,14 @@ theorem qsMoments_finTwoAsymmGenerator_nonvacuity :
         ![2 / 3, 1 / 3] 0 2) atTop (𝓝 (29 / 90)) ∧
       Tendsto (fun t ↦ qsCrossMomentAtTime (-1) t (1 / 10) finTwoAsymmGenerator
         ![2 / 3, 1 / 3] 0 1 1 2) atTop (𝓝 (7 / 720)) := by
-  have hπ : IsLeftStationaryDist finTwoAsymmGenerator ![2 / 3, 1 / 3] :=
+  have hπ_dist : IsLeftStationaryDist finTwoAsymmGenerator ![2 / 3, 1 / 3] :=
     finTwoAsymmGenerator_witness.2
+  have hπ := isLeftStationaryDist_iff.mp hπ_dist
   refine ⟨isProbabilityMeasure_unperturbedQSMeasure (by norm_num) hπ.1 hπ.2.1, ?_, ?_, ?_⟩
   · rw [integral_unperturbedQSMeasure_coord (by norm_num) hπ.1 (0 : Fin 2)]
     norm_num
-  · have hlim := tendsto_qsSingleMomentAtTime_atTop (α := (-1 : ℝ)) (by norm_num) hπ (0 : Fin 2)
-      (m := 2) (by decide) (1 / 10)
+  · have hlim := tendsto_qsSingleMomentAtTime_atTop (α := (-1 : ℝ)) (by norm_num) hπ_dist
+      (0 : Fin 2) (m := 2) (by decide) (1 / 10)
     rwa [appendixE_singleMoment_ne_paper_formula.2.2.1] at hlim
   · have hlim := tendsto_qsCrossMomentAtTime_atTop (α := (-1 : ℝ)) (by norm_num)
       finTwoAsymmGenerator ![2 / 3, 1 / 3] (0 : Fin 2) (1 : Fin 2) (ni := 1) (nj := 2)

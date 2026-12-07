@@ -1,6 +1,8 @@
 # What Must Survive? Exact Task-Information--State Frontiers Under Partial Task Revelation
 
-Formalization in Lean 4 (`v4.36.0`) of Ronald Katende, *"What Must Survive? Exact Task-Information--State Frontiers Under Partial Task Revelation"*, `arXiv:2609.21523v1`.
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
+Formalization in Lean 4 (`v4.36.0`) of Ronald Katende, *"What Must Survive? Exact Task-Information--State Frontiers Under Partial Task Revelation"*, `arXiv:2609.21523v2`.
 
 All mathematical results in Sections 1–3 of the compiled preprint (definitions, Lemma 2.1, Theorem 2.2, Corollary 2.3, Proposition 2.4, Corollary 2.5, Proposition 2.6, Theorem 2.7, Proposition 2.8, Corollary 2.9, and all three Section 3 analytical demonstrations and benchmark tables) are proved with zero `sorry`s under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`). Section 4 presents empirical stress tests on learned vision networks and a Burgers shock dataset, and Sections 5–6 discuss related literature and conclusions; those non-theorem sections are not formalized.
 
@@ -9,7 +11,7 @@ All mathematical results in Sections 1–3 of the compiled preprint (definitions
 - **Title**: *What Must Survive? Exact Task-Information--State Frontiers Under Partial Task Revelation*
 - **Author(s)**: Ronald Katende
 - **Copyright**: Copyright © 2026 Ronald Katende (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2609.21523 (`arXiv:2609.21523v1`); arXiv cs.LG (2026)
+- **Source**: https://arxiv.org/abs/2609.21523 (`arXiv:2609.21523v2`); arXiv cs.LG (2026)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` are an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
@@ -56,4 +58,4 @@ All mathematical results in Sections 1–3 of the compiled preprint (definitions
 
 ## Formalization Notes
 
-Source: Ronald Katende, *"What Must Survive? Exact Task-Information--State Frontiers Under Partial Task Revelation"*, `arXiv:2609.21523v1`.
+Source: Ronald Katende, *"What Must Survive? Exact Task-Information--State Frontiers Under Partial Task Revelation"*, `arXiv:2609.21523v2`.

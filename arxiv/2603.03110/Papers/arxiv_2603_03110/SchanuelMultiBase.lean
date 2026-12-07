@@ -2,8 +2,8 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Wayne M Lawton, "Joint distribution of
-   leftmost digits in positional notation and Schanuels's conjecture", arXiv:2603.03110 (v1),
-   https://arxiv.org/abs/2603.03110v1. Original paper copyright (c) 2026 the author(s), licensed
+   leftmost digits in positional notation and Schanuels's conjecture", arXiv:2603.03110 (v2),
+   https://arxiv.org/abs/2603.03110v2. Original paper copyright (c) 2026 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
    statements and proofs translated and formalized in Lean 4; no endorsement by the original
@@ -34,7 +34,7 @@ import Papers.arxiv_2603_03110.TwoBaseJoint
 
 This module formalizes Sections 3 and 4 (`\label{sec3}` and `\label{sec4}`) of Wayne M. Lawton,
 *Joint distribution of leftmost digits in positional notation and Schanuels's conjecture*
-(`arXiv:2603.03110v1`).
+(`arXiv:2603.03110v2`).
 
 ## Main declarations
 

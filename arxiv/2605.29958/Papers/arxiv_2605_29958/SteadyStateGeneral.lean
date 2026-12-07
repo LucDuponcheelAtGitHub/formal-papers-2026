@@ -70,7 +70,7 @@ solution.
 
 ## Source correspondence
 
-* Sec. 3.1 (`eq:first_integral`--`eq:profile_general`, Table 1) of `arXiv:2605.29958v1`.
+* Sec. 3.1 (`eq:first_integral`--`eq:profile_general`, Table 1) of `arXiv:2605.29958v2`.
 
 ## Formalization Notes
 

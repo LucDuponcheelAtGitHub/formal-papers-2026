@@ -1,5 +1,7 @@
 # Topological Foundations of Multi-Field Instabilities in Continua (`arXiv:2607.18995v1`)
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of the three-part series and supplementary materials by **Klaus Regenauer-Lieb,
 Francois Nicot, and Amir Saker**, *Topological Foundations of Multi-Field Instabilities in Continua:
 Part 1: Foundations Part 2:Analytical Formulation for 1-D Spin Chains Part 3: Numerical Upscaling*

@@ -10,10 +10,10 @@ module
    authors is implied. See README.md.
 -/
 
-public import Papers.arxiv_2606_24908.DujellaPetho
 public import Papers.arxiv_2606_24908.LogApproximation
 public import Papers.arxiv_2606_24908.MatveevBound
 public import Papers.arxiv_2606_24908.NathansonTotient
+import Papers.arxiv_2606_24908.DujellaPetho
 
 /-!
 # Complete Solution of $F_n = \Phi(m)$ (`arXiv:2606.24908`, Theorem 1.2)

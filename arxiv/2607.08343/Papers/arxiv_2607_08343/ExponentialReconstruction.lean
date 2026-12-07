@@ -4,7 +4,7 @@ Source paper attribution (adapted work):
 Adapted (AI-generated Lean 4 formalization) from:
   Alexandre Landry,
   "Chaplygin and Polytropic Kantowski--Sachs Solutions in Teleparallel F(T) Gravity",
-  arXiv:2607.08343 (v1), https://arxiv.org/abs/2607.08343v1.
+  arXiv:2607.08343 (v2), https://arxiv.org/abs/2607.08343v2.
 Original paper copyright (c) 2026 the author(s), licensed under
 Creative Commons Attribution 4.0 International (CC BY 4.0)
 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
@@ -29,19 +29,18 @@ import Mathlib.Topology.Order.IntermediateValue
 /-!
 # Exponential Kantowski--Sachs Field Equations, Disproofs, and de Sitter Limits
 
-This module formalizes Section 5 (`\label{EulerX}`, Eqs. (68), (71)–(72), (75), (77), Table 3
-`\label{tabEXP}`) and Section 6 (`\label{sect6}`, Eqs. (79)–(81)) of
-`arXiv:2607.08343v1`. It establishes:
+This module formalizes Section 5 (Eqs. (68), (71)–(72), (75), (77), and Table 3,
+`chaplygin_polytropic_KS_FTvarxiv.tex:922-938`) and Section 6 (Eqs. (79)–(81)) of
+`arXiv:2607.08343v2`. It establishes:
 1. Late-volume exponential Chaplygin asymptotics (`isLittleO_expChaplyginDensityX_sub_late`).
 2. Exact evaluations of all three Kantowski--Sachs `F(T)` field equations (`RHS₁₆`, `RHS₁₇`,
    `RHS₁₈`) and their pressure difference and reduced shifted-Euler identity on the exponential
    ansatz `A₂(t) = b₀ e^{bt}`, `A₃(t) = c₀ e^{ct}`.
-3. Case 2 universal disproofs showing that `\label{EulerX}` (Eq. (68)) fails in both
-   `shiftedEulerOpX` and `shiftedEulerOpT` even for arbitrary parameter-dependent coefficients
-   `Γ₁, Γ₀ : ℝ → ℝ → ℝ → ℝ → ℝ`, and that any finite shifted power-sum Lagrangian solving
-   pressure isotropy `RHS₁₇ = RHS₁₈` (including all Table 3 forms `\label{FChapEXPearly}`)
-   collapses to constant `F`
-   (`F_T = F_{TT} = 0`, constant `ksDensityFieldRHS`).
+3. Universal disproofs showing that Eq. (68) (`chaplygin_polytropic_KS_FTvarxiv.tex:854-857`)
+   fails in both `shiftedEulerOpX` and `shiftedEulerOpT` even for arbitrary parameter-dependent
+   coefficients `Γ₁, Γ₀ : ℝ → ℝ → ℝ → ℝ → ℝ`, and that any finite shifted power-sum Lagrangian
+   solving pressure isotropy `RHS₁₇ = RHS₁₈` (including all Table 3 forms Eqs. (71)--(72), (75),
+   (77)) collapses to constant `F` (`F_T = F_{TT} = 0`, constant `ksDensityFieldRHS`).
 4. Section 6 expanding de Sitter (`c > 0`, `T → T₀`) and contracting interior-like (`c < 0`,
    `A₃ → 0`, `X → ∞`) limits for scale factors, torsion, densities, and all three field equations,
    together with the anisotropic de Sitter obstruction (`c > 0, b ≠ c, F_T(T₀) ≠ 0`) and the
@@ -60,8 +59,8 @@ This module formalizes Section 5 (`\label{EulerX}`, Eqs. (68), (71)–(72), (75)
 * `Papers.arxiv_2607_08343.erratum_exp_euler_eq_no_go`,
   `Papers.arxiv_2607_08343.exp_isotropy_lrs_forces_deriv_eq_zero`,
   `Papers.arxiv_2607_08343.exp_isotropy_forces_deriv_eq_exp`,
-  `Papers.arxiv_2607_08343.erratum_exp_table3_no_go`: Case 2 universal disproofs of
-  `\label{EulerX}` (Eq. (68)) and finite power-sum Table 3 solutions (Eqs. (71), (72), (75), (77)).
+  `Papers.arxiv_2607_08343.erratum_exp_table3_no_go`: Universal disproofs of
+  Eq. (68) and finite power-sum Table 3 solutions (Eqs. (71), (72), (75), (77)).
 * `Papers.arxiv_2607_08343.tendsto_expShiftedXOfTime_atTop_of_pos`,
   `Papers.arxiv_2607_08343.tendsto_ksTorsionScalar_expScale_atTop_of_pos`,
   `Papers.arxiv_2607_08343.tendsto_expScale_atTop_of_neg`,
@@ -83,19 +82,19 @@ This module formalizes Section 5 (`\label{EulerX}`, Eqs. (68), (71)–(72), (75)
 
 ## Source correspondence
 
-* `\label{sect5}` (Section 5, Eqs. (68), (71)--(72), (75), (77) & Table 3 `\label{tabEXP}`):
+* Section 5 (Eqs. (68), (71)--(72), (75), (77) & Table 3,
+  `chaplygin_polytropic_KS_FTvarxiv.tex:922-938`):
   - Late-volume remainder: `isLittleO_expChaplyginDensityX_sub_late`.
   - Exact exponential KS field equations: `deriv_ksTorsionScalar_expScale`,
     `ksDensityFieldRHS_expScale`, `ksRadialPressureFieldRHS_expScale`,
     `ksAngularPressureFieldRHS_expScale`,
     `ksRadialPressureFieldRHS_sub_ksAngularPressureFieldRHS_expScale`,
     `shiftedEulerOpX_exp_reduced_eq`.
-  - Case 2 refutations of `\label{EulerX}` (Eq. (68)) and `\label{FChapEXPearly}`,
-    `\label{FbaroEXP}` (Eqs. (71), (72), (75), (77),
-    Table 3): `erratum_exp_euler_eq_no_go`, `exp_isotropy_lrs_forces_deriv_eq_zero`,
+  - Universal refutations of Eq. (68) and Eqs. (71)--(72), (75), (77) / Table 3:
+    `erratum_exp_euler_eq_no_go`, `exp_isotropy_lrs_forces_deriv_eq_zero`,
     `exp_isotropy_forces_deriv_eq_exp`, `erratum_exp_table3_no_go` (the broken Table 3 two-mode
-    `F(T)` expressions depend on refuted `\label{EulerX}` and are omitted).
-* `\label{sect6}` (Section 6, Eqs. (79)--(81)):
+    `F(T)` expressions depend on refuted Eq. (68) and are omitted).
+* Section 6 (Eqs. (79)--(81)):
   - Expanding de Sitter & contracting interior-like asymptotics:
     `tendsto_expShiftedXOfTime_atTop_of_pos`, `tendsto_ksTorsionScalar_expScale_atTop_of_pos`,
     `tendsto_expScale_atTop_of_neg`, `tendsto_expShiftedXOfTime_atTop_of_neg`,
@@ -104,18 +103,18 @@ This module formalizes Section 5 (`\label{EulerX}`, Eqs. (68), (71)–(72), (75)
     `tendsto_ksRadialPressureFieldRHS_expScale_atTop`,
     `tendsto_ksAngularPressureFieldRHS_expScale_atTop`,
     `erratum_exp_anisotropic_deSitter_obstruction`.
-  - `\label{TdScondition}` & Eq. (81) (Eqs. (80)--(81)): `deSitterLagrangianComb`,
+  - Eqs. (80)--(81) (`chaplygin_polytropic_KS_FTvarxiv.tex:959-968`): `deSitterLagrangianComb`,
     `ksDensityFieldRHS_at_deSitter`, `deSitter_existence_repaired_iff`,
     `deSitter_existence_vacuum_iff`, `erratum_tdScondition_sign_counterexample`.
 
 ## Formalization Notes
 
-* `\label{EulerX}` (Eq. (68)) and Table 3 two-mode solutions: The actual reduced exponential
-  equation `shiftedEulerOpX_exp_reduced_eq` has `γ₀ = 0`, `γ₁ = (b - c) / (2 c)`, and source
-  `-(X / (4 c²)) κ (ρ + p_r)` rather than `κ ρ`, and pressure isotropy `RHS₁₇ = RHS₁₈` admits no
-  non-constant finite shifted power-sum solutions (`erratum_exp_euler_eq_no_go`,
+* **Shifted Euler equation Eq. (68) and Table 3 two-mode solutions**: The actual reduced
+  exponential equation `shiftedEulerOpX_exp_reduced_eq` has `γ₀ = 0`, `γ₁ = (b - c) / (2 c)`, and
+  source `-(X / (4 c²)) κ (ρ + p_r)` rather than `κ ρ`, and pressure isotropy `RHS₁₇ = RHS₁₈`
+  admits no non-constant finite shifted power-sum solutions (`erratum_exp_euler_eq_no_go`,
   `erratum_exp_table3_no_go`).
-* **Sign on the right-hand side of `\label{TdScondition}` (Eq. (80), Section 6)**:
+* **Sign on the right-hand side of Eq. (80) (Section 6)**:
   Evaluating Eq. (16) on the exponential branch gives `F(T₀) - 2 T₀ F_T(T₀) = -2 κ ρ_∞`
   (`deSitter_existence_repaired_iff`) rather than `+2 κ ρ_∞`, and anisotropic (`b ≠ c`, `c > 0`,
   `F_T(T₀) ≠ 0`) de Sitter asymptotics cannot satisfy `p_r(∞) = -ρ_∞`
@@ -284,12 +283,13 @@ theorem shiftedEulerOpX_exp_reduced_eq (F : ℝ → ℝ) {b₀ c₀ : ℝ} (b c 
   field_simp [hc]
   ring
 
-/-! ### Case 2 Disproofs of `\label{EulerX}` and Finite Shifted Power-Sum Solutions -/
+/-! ### Universal Disproofs of Eq. (68) and Finite Shifted Power-Sum Solutions -/
 
-/-- Case 2 universal disproof of `\label{EulerX}` (Eq. (68)): no parameter-dependent functions
-`Γ₁, Γ₀ : ℝ → ℝ → ℝ → ℝ → ℝ` make either `shiftedEulerOpX` or `shiftedEulerOpT` equal `κ ρ(t)`
-across all smooth (`ContDiff ℝ 2`) isotropic, fluid-conserved exponential Kantowski--Sachs `F(T)`
-solutions on open intervals `I` (including viable `F_T > 0, F_{TT} > 0, ρ > 0` branches). -/
+/-- Universal disproof of Eq. (68) (`chaplygin_polytropic_KS_FTvarxiv.tex:854-857`): no
+parameter-dependent functions `Γ₁, Γ₀ : ℝ → ℝ → ℝ → ℝ → ℝ` make either `shiftedEulerOpX` or
+`shiftedEulerOpT` equal `κ ρ(t)` across all smooth (`ContDiff ℝ 2`) isotropic, fluid-conserved
+exponential Kantowski--Sachs `F(T)` solutions on open intervals `I` (including viable
+`F_T > 0, F_{TT} > 0, ρ > 0` branches). -/
 theorem erratum_exp_euler_eq_no_go :
     (¬ ∃ Γ₁ Γ₀ : ℝ → ℝ → ℝ → ℝ → ℝ,
       ∀ (F ρ p : ℝ → ℝ) (I : Set ℝ) (b₀ c₀ b c κ t : ℝ),
@@ -722,8 +722,7 @@ private lemma tendsto_finset_sum_zero {ι : Type*} (s : Finset ι) {f : ι → �
     have h2 := ih fun j hj ↦ hf j (Finset.mem_insert_of_mem hj)
     simpa [Finset.sum_insert hi] using h1.add h2
 
-/-- Case 2 universal disproof of finite shifted power-sum solutions (`\label{FChapEXPearly}`,
-Eqs. (71), (72), (75), (77),
+/-- Universal disproof of finite shifted power-sum solutions (Eqs. (71), (72), (75), (77),
 Table 3): any `C^2` Lagrangian given on `T < T₀` by a finite power sum `∑ i ∈ s, a i * (T₀ - T) ^
 p i` that satisfies pressure isotropy `RHS₁₇ = RHS₁₈` on `ℝ` must satisfy `F_T = 0` and
 `F_{TT} = 0` on `T < T₀` and yield a constant `ksDensityFieldRHS`. -/

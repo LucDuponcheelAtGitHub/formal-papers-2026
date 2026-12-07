@@ -21,7 +21,7 @@ This module formalizes Ville's inequality (`lem:ville`), predictable range bound
 prediction-corrected IPW observations (`app:linear-proofs`), the two-sided linear betting
 confidence sequence (`thm:linear-cs`), predictable plug-in variance stakes and optimal stake
 selection (`eq:stakes`), grid monotonicity (`app:linear-proofs`), and the extension to ratio
-scores (`app:scores`) from `arXiv:2610.33262v1`.
+scores (`app:scores`) from `arXiv:2610.33262v2`.
 
 ## Main declarations
 

@@ -18,7 +18,7 @@ public import Papers.arxiv_2608_00601.Defs
 /-!
 # Unimodular Lattice Equivalence Over the Gaussian Integers
 
-This module formalizes Appendix A (`\label{app:isomorphism}`, Supplemental Material) of
+This module formalizes Appendix A (`sbw_gkp_arxiv_merged.tex`, Supplemental Material) of
 `arXiv:2608.00601v1`, proving that the real recursive symplectic Barnes-Wall generator $G_m$ over
 $\mathbb{Z}$ generates the same lattice under the bijective complex coordinate map
 $\Phi : \mathbb{R}^{2^m} \to \mathbb{C}^{2^{m-1}}$ as the classical Barnes-Wall generator $B_m$
@@ -32,13 +32,13 @@ over the Gaussian integers $\mathbb{Z}[i]$ (`GaussianInt`):
    - Real inner-product and Euclidean norm preservation:
      $\mathbf{x}^T \mathbf{y} = \Re[\Phi(\mathbf{x})^\dagger \Phi(\mathbf{y})]$ and
      $\|\Phi(\mathbf{x})\|_{\mathbb{C}}^2 = \|\mathbf{x}\|_{\mathbb{R}}^2$.
-2. **Symplectic Structure Preservation (`\label{lem:symp-preserve}`, Lemma 1)**:
+2. **Symplectic Structure Preservation (Lemma 1)**:
    - For all $\mathbf{x}, \mathbf{y} \in \mathbb{R}^{2^m}$,
      $\mathbf{x}^T \Omega_{2^m} \mathbf{y} = \Im[\Phi(\mathbf{x})^\dagger \Phi(\mathbf{y})]$.
    - Intertwining identities $\Phi(\Omega_{2^m} \mathbf{x}) = -i \Phi(\mathbf{x})$ and
      $\Phi(R_m \mathbf{x}) = (1 - i) \Phi(\mathbf{x})$.
 3. **Complexified Generator $\mathcal{G}_m$, Barnes-Wall Generator $B_m$, and Exact Lattice
-   Equality (`\label{thm:lattice-eq}`, Theorem 3)**:
+   Equality (Theorem 3)**:
    - Recursive generators $\mathcal{G}_{m+1} = \begin{pmatrix} \mathcal{G}_m & 0 \\
      \mathcal{G}_m & (1 - i) \mathcal{G}_m \end{pmatrix}$ and
      $B_{m+1} = \begin{pmatrix} B_m & 0 \\ B_m & (1 + i) B_m \end{pmatrix}$ over `GaussianInt`,
@@ -78,17 +78,17 @@ over the Gaussian integers $\mathbb{Z}[i]$ (`GaussianInt`):
 ## Source correspondence
 
 Corresponds to `sbw_gkp_arxiv_merged.tex` (`arXiv:2608.00601v1`),
-Supplemental Material Appendix A (`\label{app:isomorphism}`, lines 543–603):
+Supplemental Material Appendix A (lines 543–603):
 - Coordinate bijection $\Phi : \mathbb{R}^{2^m} \to \mathbb{C}^{2^{m-1}}$ and
   $\Phi(\mathbb{Z}^{2^m}) = \mathbb{Z}[i]^{2^{m-1}}$ (line 548):
   `phiMap`, `phiInv`, `phiLinearEquiv`, `phiIntEquiv`, `phiMap_apply`, `phiMap_intCast`.
-- Lemma 1 (`\label{lem:symp-preserve}`, lines 550–569):
+- Lemma 1 (lines 550–569):
   `dotProduct_sympFormReal_eq_im_complexInner`, `phiMap_sympFormReal_mulVec`,
   `phiMap_sympRotationReal_mulVec`.
-- Complexified recursion `\label{eq:grec}` over $\mathbb{Z}[i]$ (Eqs. (S4)–(S5), lines 571–579):
+- Complexified recursion over $\mathbb{Z}[i]$ (Eqs. (S3)–(S4), lines 571–579):
   `complexSBWGenerator`, `barnesWallGenerator`, `phiInt_sbwGenerator_mulVec`,
   `phiMap_sbwGeneratorReal_mulVec`.
-- Theorem 3 (`\label{thm:lattice-eq}`, lines 581–603):
+- Theorem 3 (lines 581–603):
   `sbwToBWUnimodular`, `complexSBWGenerator_eq_barnesWall_mul_unimodular`,
   `det_sbwToBWUnimodular_succ`, `isUnit_det_sbwToBWUnimodular`, `isUnit_sbwToBWUnimodular`,
   `exists_gl_complexSBWGenerator_eq`, `complexSBWLattice_eq_barnesWallLattice`,
@@ -101,7 +101,7 @@ Supplemental Material Appendix A (`\label{app:isomorphism}`, lines 543–603):
 None.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2608_00601
 
@@ -131,12 +131,20 @@ def phiInv : (n : ℕ) → (ModeIdx n → ℂ) → (PhaseIdx n → ℝ)
 /-- Action of `phiMap (n + 1)` on a block vector `Sum.elim x₁ x₂`. -/
 @[simp]
 theorem phiMap_succ_elim (n : ℕ) (x₁ x₂ : PhaseIdx n → ℝ) :
-    phiMap (n + 1) (Sum.elim x₁ x₂) = Sum.elim (phiMap n x₁) (phiMap n x₂) := rfl
+    phiMap (n + 1) (Sum.elim x₁ x₂) = Sum.elim (phiMap n x₁) (phiMap n x₂) := by rfl
 
 /-- Action of `phiInv (n + 1)` on a block vector `Sum.elim z₁ z₂`. -/
 @[simp]
 theorem phiInv_succ_elim (n : ℕ) (z₁ z₂ : ModeIdx n → ℂ) :
-    phiInv (n + 1) (Sum.elim z₁ z₂) = Sum.elim (phiInv n z₁) (phiInv n z₂) := rfl
+    phiInv (n + 1) (Sum.elim z₁ z₂) = Sum.elim (phiInv n z₁) (phiInv n z₂) := by rfl
+
+/-- Base-depth action of `phiInv 0`. -/
+theorem phiInv_zero (z : ModeIdx 0 → ℂ) (i : PhaseIdx 0) :
+    phiInv 0 z i = if i = 0 then (z ()).re else (z ()).im := by rfl
+
+/-- Block decomposition of `phiInv (n + 1)`. -/
+theorem phiInv_succ (n : ℕ) (z : ModeIdx (n + 1) → ℂ) :
+    phiInv (n + 1) z = Sum.elim (phiInv n (z ∘ Sum.inl)) (phiInv n (z ∘ Sum.inr)) := by rfl
 
 /-- Mode-wise coordinate formula $\Phi(\mathbf{x})_j = q_j + i p_j$ in terms of `phaseModeEquiv`
 (Appendix A, line 548). -/
@@ -145,11 +153,15 @@ theorem phiMap_apply (n : ℕ) (x : PhaseIdx n → ℝ) (j : ModeIdx n) :
       (x ((phaseModeEquiv n).symm (j, 0)) : ℂ) +
         (x ((phaseModeEquiv n).symm (j, 1)) : ℂ) * Complex.I := by
   induction n with
-  | zero => rfl
+  | zero =>
+    rw [phaseModeEquiv_zero_symm, phaseModeEquiv_zero_symm]
+    rfl
   | succ n ih =>
     rcases j with j | j
-    · exact ih (x ∘ Sum.inl) j
-    · exact ih (x ∘ Sum.inr) j
+    · rw [phaseModeEquiv_succ_symm_inl, phaseModeEquiv_succ_symm_inl]
+      exact ih (x ∘ Sum.inl) j
+    · rw [phaseModeEquiv_succ_symm_inr, phaseModeEquiv_succ_symm_inr]
+      exact ih (x ∘ Sum.inr) j
 
 /-- Left inverse identity $\Phi^{-1}(\Phi(\mathbf{x})) = \mathbf{x}$. -/
 @[simp]
@@ -209,12 +221,12 @@ def phiLinearEquiv (n : ℕ) : (PhaseIdx n → ℝ) ≃ₗ[ℝ] (ModeIdx n → �
 /-- Forward application of `phiLinearEquiv` is `phiMap`. -/
 @[simp]
 theorem phiLinearEquiv_apply (n : ℕ) (x : PhaseIdx n → ℝ) :
-    phiLinearEquiv n x = phiMap n x := rfl
+    phiLinearEquiv n x = phiMap n x := by rfl
 
 /-- Inverse application of `phiLinearEquiv` is `phiInv`. -/
 @[simp]
 theorem phiLinearEquiv_symm_apply (n : ℕ) (z : ModeIdx n → ℂ) :
-    (phiLinearEquiv n).symm z = phiInv n z := rfl
+    (phiLinearEquiv n).symm z = phiInv n z := by rfl
 
 /-- Integer coordinate restriction $\Phi_{\mathbb{Z}} : \mathbb{Z}^{2^m} \to
 \mathbb{Z}[i]^{2^{m-1}}$ mapping $(q_j, p_j) \in \mathbb{Z}^2$ to $q_j + i p_j \in \mathbb{Z}[i]$
@@ -232,12 +244,12 @@ def phiIntInv : (n : ℕ) → (ModeIdx n → GaussianInt) → (PhaseIdx n → �
 /-- Action of `phiInt (n + 1)` on a block vector `Sum.elim z₁ z₂`. -/
 @[simp]
 theorem phiInt_succ_elim (n : ℕ) (z₁ z₂ : PhaseIdx n → ℤ) :
-    phiInt (n + 1) (Sum.elim z₁ z₂) = Sum.elim (phiInt n z₁) (phiInt n z₂) := rfl
+    phiInt (n + 1) (Sum.elim z₁ z₂) = Sum.elim (phiInt n z₁) (phiInt n z₂) := by rfl
 
 /-- Action of `phiIntInv (n + 1)` on a block vector `Sum.elim w₁ w₂`. -/
 @[simp]
 theorem phiIntInv_succ_elim (n : ℕ) (w₁ w₂ : ModeIdx n → GaussianInt) :
-    phiIntInv (n + 1) (Sum.elim w₁ w₂) = Sum.elim (phiIntInv n w₁) (phiIntInv n w₂) := rfl
+    phiIntInv (n + 1) (Sum.elim w₁ w₂) = Sum.elim (phiIntInv n w₁) (phiIntInv n w₂) := by rfl
 
 /-- Left inverse identity $\Phi_{\mathbb{Z}}^{-1}(\Phi_{\mathbb{Z}}(z)) = z$. -/
 @[simp]
@@ -292,12 +304,12 @@ def phiIntEquiv (n : ℕ) : (PhaseIdx n → ℤ) ≃+ (ModeIdx n → GaussianInt
 /-- Forward application of `phiIntEquiv` is `phiInt`. -/
 @[simp]
 theorem phiIntEquiv_apply (n : ℕ) (z : PhaseIdx n → ℤ) :
-    phiIntEquiv n z = phiInt n z := rfl
+    phiIntEquiv n z = phiInt n z := by rfl
 
 /-- Inverse application of `phiIntEquiv` is `phiIntInv`. -/
 @[simp]
 theorem phiIntEquiv_symm_apply (n : ℕ) (w : ModeIdx n → GaussianInt) :
-    (phiIntEquiv n).symm w = phiIntInv n w := rfl
+    (phiIntEquiv n).symm w = phiIntInv n w := by rfl
 
 /-- Compatibility of $\Phi$ with the embeddings $\mathbb{Z} \hookrightarrow \mathbb{R}$ and
 $\mathbb{Z}[i] \hookrightarrow \mathbb{C}$:
@@ -324,7 +336,7 @@ def complexInner (n : ℕ) (u v : ModeIdx n → ℂ) : ℂ :=
 
 /-- Definitional unfolding of `complexInner`. -/
 theorem complexInner_def (n : ℕ) (u v : ModeIdx n → ℂ) :
-    complexInner n u v = ∑ j : ModeIdx n, conj (u j) * v j := rfl
+    complexInner n u v = ∑ j : ModeIdx n, conj (u j) * v j := by rfl
 
 /-- Block decomposition of `complexInner (n + 1)`. -/
 theorem complexInner_succ (n : ℕ) (u v : ModeIdx (n + 1) → ℂ) :
@@ -339,7 +351,7 @@ def realNormSq (n : ℕ) (x : PhaseIdx n → ℝ) : ℝ :=
 
 /-- Definitional unfolding of `realNormSq`. -/
 theorem realNormSq_def (n : ℕ) (x : PhaseIdx n → ℝ) :
-    realNormSq n x = ∑ i : PhaseIdx n, x i ^ 2 := rfl
+    realNormSq n x = ∑ i : PhaseIdx n, x i ^ 2 := by rfl
 
 /-- Squared Euclidean norm $\|\mathbf{u}\|_{\mathbb{C}}^2 = \sum_j |u_j|^2$ on
 $\mathbb{C}^{2^{m-1}}$. -/
@@ -348,7 +360,7 @@ def complexNormSq (n : ℕ) (u : ModeIdx n → ℂ) : ℝ :=
 
 /-- Definitional unfolding of `complexNormSq`. -/
 theorem complexNormSq_def (n : ℕ) (u : ModeIdx n → ℂ) :
-    complexNormSq n u = ∑ j : ModeIdx n, Complex.normSq (u j) := rfl
+    complexNormSq n u = ∑ j : ModeIdx n, Complex.normSq (u j) := by rfl
 
 /-- Block recursion for `sympFormReal (n + 1)`. -/
 theorem sympFormReal_succ (n : ℕ) :
@@ -481,6 +493,15 @@ def oneSubGaussianI : GaussianInt :=
 def oneAddGaussianI : GaussianInt :=
   ⟨1, 1⟩
 
+/-- Definitional unfolding of `gaussianI`. -/
+theorem gaussianI_def : gaussianI = ⟨0, 1⟩ := by rfl
+
+/-- Definitional unfolding of `oneSubGaussianI`. -/
+theorem oneSubGaussianI_def : oneSubGaussianI = ⟨1, -1⟩ := by rfl
+
+/-- Definitional unfolding of `oneAddGaussianI`. -/
+theorem oneAddGaussianI_def : oneAddGaussianI = ⟨1, 1⟩ := by rfl
+
 /-- Complex coercion of `gaussianI` is `Complex.I`. -/
 @[simp]
 theorem toComplex_gaussianI : (gaussianI : ℂ) = Complex.I := by
@@ -547,7 +568,7 @@ theorem phiInt_sympRotation_mulVec (n : ℕ) (z : PhaseIdx n → ℤ) :
   rw [← h1, add_mul, one_mul]
 
 /-- The complexified symplectic Barnes-Wall generator matrix $\mathcal{G}_m$ over $\mathbb{Z}[i]$
-at recursion depth $n = m - 1$ (Appendix A, Eq. (S4), line 573):
+at recursion depth $n = m - 1$ (Appendix A, Eq. (S3), line 573):
 $$\mathcal{G}_1 = 1, \quad \mathcal{G}_{m+1} = \begin{pmatrix} \mathcal{G}_m & 0 \\
 \mathcal{G}_m & (1 - i) \mathcal{G}_m \end{pmatrix}.$$ -/
 def complexSBWGenerator : (n : ℕ) → Matrix (ModeIdx n) (ModeIdx n) GaussianInt
@@ -558,16 +579,16 @@ def complexSBWGenerator : (n : ℕ) → Matrix (ModeIdx n) (ModeIdx n) GaussianI
 
 /-- Base case $\mathcal{G}_1 = 1$ at depth `0` ($m = 1$). -/
 @[simp]
-theorem complexSBWGenerator_zero : complexSBWGenerator 0 = 1 := rfl
+theorem complexSBWGenerator_zero : complexSBWGenerator 0 = 1 := by rfl
 
-/-- Recursive block step for $\mathcal{G}_{m+1}$ (Appendix A, Eq. (S4), line 573). -/
+/-- Recursive block step for $\mathcal{G}_{m+1}$ (Appendix A, Eq. (S3), line 573). -/
 theorem complexSBWGenerator_succ (n : ℕ) :
     complexSBWGenerator (n + 1) =
       Matrix.fromBlocks (complexSBWGenerator n) 0
-        (complexSBWGenerator n) (oneSubGaussianI • complexSBWGenerator n) := rfl
+        (complexSBWGenerator n) (oneSubGaussianI • complexSBWGenerator n) := by rfl
 
 /-- The classical Barnes-Wall generator matrix $B_m$ over $\mathbb{Z}[i]$ at recursion depth
-$n = m - 1$ (Appendix A, Eq. (S5), line 578):
+$n = m - 1$ (Appendix A, Eq. (S4), line 578):
 $$B_1 = 1, \quad B_{m+1} = \begin{pmatrix} B_m & 0 \\ B_m & (1 + i) B_m \end{pmatrix}.$$ -/
 def barnesWallGenerator : (n : ℕ) → Matrix (ModeIdx n) (ModeIdx n) GaussianInt
   | 0 => 1
@@ -577,13 +598,13 @@ def barnesWallGenerator : (n : ℕ) → Matrix (ModeIdx n) (ModeIdx n) GaussianI
 
 /-- Base case $B_1 = 1$ at depth `0` ($m = 1$). -/
 @[simp]
-theorem barnesWallGenerator_zero : barnesWallGenerator 0 = 1 := rfl
+theorem barnesWallGenerator_zero : barnesWallGenerator 0 = 1 := by rfl
 
-/-- Recursive block step for $B_{m+1}$ (Appendix A, Eq. (S5), line 578). -/
+/-- Recursive block step for $B_{m+1}$ (Appendix A, Eq. (S4), line 578). -/
 theorem barnesWallGenerator_succ (n : ℕ) :
     barnesWallGenerator (n + 1) =
       Matrix.fromBlocks (barnesWallGenerator n) 0
-        (barnesWallGenerator n) (oneAddGaussianI • barnesWallGenerator n) := rfl
+        (barnesWallGenerator n) (oneAddGaussianI • barnesWallGenerator n) := by rfl
 
 /-- Exact intertwining between the real integer generator $G_m$ and the complexified Gaussian
 integer generator $\mathcal{G}_m$ under $\Phi_{\mathbb{Z}}$ (Appendix A, lines 571–574):
@@ -608,13 +629,15 @@ theorem sbwGeneratorReal_succ (n : ℕ) :
       Matrix.fromBlocks (sbwGeneratorReal n) 0
         (sbwGeneratorReal n) (sympRotationReal n * sbwGeneratorReal n) := by
   have hmul : (sympRotation n * sbwGenerator n).map (Int.cast : ℤ → ℝ) =
-      sympRotationReal n * sbwGeneratorReal n :=
-    map_mul ((Int.castRingHom ℝ).mapMatrix) (sympRotation n) (sbwGenerator n)
+      sympRotationReal n * sbwGeneratorReal n := by
+    rw [sympRotationReal_def, sbwGeneratorReal_def]
+    exact map_mul ((Int.castRingHom ℝ).mapMatrix) (sympRotation n) (sbwGenerator n)
   ext (i | i) (j | j)
-  · rfl
   · simp [sbwGeneratorReal_def, sbwGenerator_succ]
-  · rfl
-  · exact congrFun (congrFun hmul i) j
+  · simp [sbwGeneratorReal_def, sbwGenerator_succ]
+  · simp [sbwGeneratorReal_def, sbwGenerator_succ]
+  · rw [sbwGeneratorReal_def, sbwGenerator_succ]
+    exact congrFun (congrFun hmul i) j
 
 /-- Exact intertwining between the real generator $G_m$ on $\mathbb{R}^{2^m}$ and the complexified
 generator $\mathcal{G}_m$ on $\mathbb{C}^{2^{m-1}}$ under $\Phi$:
@@ -624,8 +647,9 @@ theorem phiMap_sbwGeneratorReal_mulVec (n : ℕ) (x : PhaseIdx n → ℝ) :
       (GaussianInt.toComplex.mapMatrix (complexSBWGenerator n)) *ᵥ phiMap n x := by
   induction n with
   | zero =>
-    have h1 : sbwGeneratorReal 0 = 1 :=
-      map_one ((Int.castRingHom ℝ).mapMatrix)
+    have h1 : sbwGeneratorReal 0 = 1 := by
+      rw [sbwGeneratorReal_def, sbwGenerator_zero]
+      exact map_one ((Int.castRingHom ℝ).mapMatrix)
     have h2 : GaussianInt.toComplex.mapMatrix (complexSBWGenerator 0) = 1 :=
       map_one GaussianInt.toComplex.mapMatrix
     rw [h1, h2, one_mulVec, one_mulVec]
@@ -654,13 +678,13 @@ def sbwToBWUnimodular : (n : ℕ) → Matrix (ModeIdx n) (ModeIdx n) GaussianInt
 
 /-- Base case $U_1 = 1$ at depth `0` ($m = 1$). -/
 @[simp]
-theorem sbwToBWUnimodular_zero : sbwToBWUnimodular 0 = 1 := rfl
+theorem sbwToBWUnimodular_zero : sbwToBWUnimodular 0 = 1 := by rfl
 
 /-- Recursive block-diagonal step $U_{m+1} = \mathrm{diag}(U_m, -i U_m)$
 (Theorem 3 proof, line 596). -/
 theorem sbwToBWUnimodular_succ (n : ℕ) :
     sbwToBWUnimodular (n + 1) =
-      Matrix.fromBlocks (sbwToBWUnimodular n) 0 0 ((-gaussianI) • sbwToBWUnimodular n) := rfl
+      Matrix.fromBlocks (sbwToBWUnimodular n) 0 0 ((-gaussianI) • sbwToBWUnimodular n) := by rfl
 
 /-- The explicit inverse matrix $U_m^{-1}$ over $\mathbb{Z}[i]$ defined by $U_1^{-1} = 1$ and
 $U_{m+1}^{-1} = \mathrm{diag}(U_m^{-1}, i U_m^{-1})$. -/
@@ -671,12 +695,12 @@ def sbwToBWUnimodularInv : (n : ℕ) → Matrix (ModeIdx n) (ModeIdx n) Gaussian
 
 /-- Base case $U_1^{-1} = 1$ at depth `0` ($m = 1$). -/
 @[simp]
-theorem sbwToBWUnimodularInv_zero : sbwToBWUnimodularInv 0 = 1 := rfl
+theorem sbwToBWUnimodularInv_zero : sbwToBWUnimodularInv 0 = 1 := by rfl
 
 /-- Recursive block-diagonal step $U_{m+1}^{-1} = \mathrm{diag}(U_m^{-1}, i U_m^{-1})$. -/
 theorem sbwToBWUnimodularInv_succ (n : ℕ) :
     sbwToBWUnimodularInv (n + 1) =
-      Matrix.fromBlocks (sbwToBWUnimodularInv n) 0 0 (gaussianI • sbwToBWUnimodularInv n) := rfl
+      Matrix.fromBlocks (sbwToBWUnimodularInv n) 0 0 (gaussianI • sbwToBWUnimodularInv n) := by rfl
 
 /-- Right inverse identity $U_m U_m^{-1} = I_{2^{m-1}}$ over $\mathbb{Z}[i]$. -/
 @[simp]
@@ -724,7 +748,7 @@ theorem complexSBWGenerator_eq_barnesWall_mul_unimodular (n : ℕ) :
     simp
 
 /-- Determinant recursion $\det(U_{m+1}) = (-i)^{2^{m-1}} (\det U_m)^2$
-(Theorem 3 proof, Eq. (S7), line 598). -/
+(Theorem 3 proof, Eq. (S6), line 598). -/
 theorem det_sbwToBWUnimodular_succ (n : ℕ) :
     (sbwToBWUnimodular (n + 1)).det =
       (-gaussianI) ^ (2 ^ n) * (sbwToBWUnimodular n).det ^ 2 := by
@@ -760,7 +784,7 @@ def barnesWallLattice (n : ℕ) : Set (ModeIdx n → GaussianInt) :=
 
 /-- Definitional unfolding of `barnesWallLattice`. -/
 theorem barnesWallLattice_def (n : ℕ) :
-    barnesWallLattice n = Set.range (barnesWallGenerator n).mulVec := rfl
+    barnesWallLattice n = Set.range (barnesWallGenerator n).mulVec := by rfl
 
 /-- The integer SBW lattice $G_m \mathbb{Z}^{2^m}$ at recursion depth $n = m - 1$. -/
 def sbwIntLattice (n : ℕ) : Set (PhaseIdx n → ℤ) :=
@@ -778,11 +802,17 @@ def barnesWallComplexLattice (n : ℕ) : Set (ModeIdx n → ℂ) :=
   {u | ∃ w : ModeIdx n → GaussianInt,
     ((GaussianInt.toComplex.mapMatrix (barnesWallGenerator n)) *ᵥ fun j ↦ (w j : ℂ)) = u}
 
+/-- Definitional unfolding of `sbwRealLattice`. -/
+theorem sbwRealLattice_def (n : ℕ) :
+    sbwRealLattice n =
+      {x | ∃ z : PhaseIdx n → ℤ, (sbwGeneratorReal n *ᵥ fun i ↦ (z i : ℝ)) = x} := by
+  rfl
+
 /-- Definitional unfolding of `barnesWallComplexLattice`. -/
 theorem barnesWallComplexLattice_def (n : ℕ) :
     barnesWallComplexLattice n =
       {u | ∃ w : ModeIdx n → GaussianInt,
-        ((GaussianInt.toComplex.mapMatrix (barnesWallGenerator n)) *ᵥ fun j ↦ (w j : ℂ)) = u} :=
+        ((GaussianInt.toComplex.mapMatrix (barnesWallGenerator n)) *ᵥ fun j ↦ (w j : ℂ)) = u} := by
   rfl
 
 /-- **Theorem 3 (Exact Lattice Equality over $\mathbb{Z}[i]$,

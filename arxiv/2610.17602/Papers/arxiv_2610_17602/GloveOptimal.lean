@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: John Byrne, Colby Sherwood, Brian Wilmarth,
-   "Clean handshake sequences", arXiv:2610.17602 (v1), https://arxiv.org/abs/2610.17602.
+   "Clean handshake sequences", arXiv:2610.17602 (v2), https://arxiv.org/abs/2610.17602.
    Original paper copyright (c) 2026 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -27,7 +27,7 @@ sequences (`ncard_touchedByGlove_eq_two_of_even_optimal`), formalizes the 4-vert
 (`pawGraph`) and 5-vertex `K_5`-minus-two-edges graph (`k5MinusTwo`) refuting the necessity
 directions of Theorem `\label{Glove optimal graphs}`(a) and (b), and provides the formal witnesses
 for the double-glove distinctness requirement and the `n = 1` boundary case of `moc(K_n)` from
-Byrne, Sherwood, and Wilmarth (*Clean handshake sequences*, `arXiv:2610.17602v1`), under standard
+Byrne, Sherwood, and Wilmarth (*Clean handshake sequences*, `arXiv:2610.17602v2`), under standard
 Lean axioms.
 
 ## Main declarations
@@ -54,7 +54,7 @@ Lean axioms.
 
 ## Source correspondence
 
-- `revised.tex` (`arXiv:2610.17602v1`, `\label{Glove optimal graphs}`, lines 275–281, 514–523):
+- `revised.tex` (`arXiv:2610.17602v2`, `\label{Glove optimal graphs}`, lines 275–281, 514–523):
   `ncard_touchedByGlove_eq_two_of_even_optimal`, `pawGraph`,
   `pawGraph_counterexample_even_optimal`, `k5MinusTwo`, `k5MinusTwo_counterexample_odd_optimal`,
   `not_gloveOptimalGraphs_even`, `not_gloveOptimalGraphs_odd`,

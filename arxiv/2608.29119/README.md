@@ -1,5 +1,7 @@
 # Formalization of *The Stochastic Team Orienteering Problem* (`arXiv:2608.29119`)
 
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 ## Formalization Notes
 
 All references below refer to the compiled LaTeX source in `main.tex` (`arXiv:2608.29119`). Each item identifies a missing boundary hypothesis, indexing discrepancy, or reversed inequality surfaced during formalization, cites a compiling Lean 4 counterexample satisfying all standing assumptions of the paper, and notes the proven repair formalized in `Papers/arxiv_2608_29119/`.
@@ -89,7 +91,7 @@ All references below refer to the compiled LaTeX source in `main.tex` (`arXiv:26
 - **Title**: *The Stochastic Team Orienteering Problem*
 - **Author(s)**: Alberto Guastalla, Jean-François Côté, Roberto Aringhieri
 - **Copyright**: Copyright © 2026 Alberto Guastalla, Jean-François Côté, Roberto Aringhieri (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2608.29119 (`arXiv:2608.29119`; arXiv `math.OC`, 2026-09-09)
+- **Source**: https://arxiv.org/abs/2608.29119 (`arXiv:2608.29119v2`; arXiv `math.OC`, 2026-09-09)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` are an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.

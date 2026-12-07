@@ -41,7 +41,7 @@ Corresponds to `arXiv_supplement_renamed.tex` (`§A.1`, Lemma
 `lem:weighted-stechkin`, Eqs. `def:min_anch`–`def:best_anch`, and `§A.2` remainder estimates).
 -/
 
-@[expose] public section
+public section
 
 open scoped BigOperators ENNReal NNReal Topology
 open Filter MeasureTheory ProbabilityTheory Set

@@ -21,7 +21,7 @@ import TauCeti.Geometry.Manifold.MFDeriv.NormedSpace
 # Transport Identity and Regional Weighted Phase-Volume Contraction
 
 Formalization of Sections 2 and 4 of Igor B. Furtat, "Convex Density Design for Regional
-Phase-Volume Contraction of Nonlinear Systems" (`arXiv:2610.06066v2`):
+Phase-Volume Contraction of Nonlinear Systems" (`arXiv:2610.06066v1`):
 
 * Density-weighted measure evaluation and identification with Bochner set integrals on
   precompact measurable sets (`weightedMeasure_apply`, `weightedMeasure_real_eq`).
@@ -40,19 +40,16 @@ Phase-Volume Contraction of Nonlinear Systems" (`arXiv:2610.06066v2`):
 
 ## Source correspondence
 
-* `SCL_density_design_SCL_ready_v2_arxiv.tex` (`arXiv:2610.06066`):
-  - Section 2: , ,
-    .
-  - Section 4: , ,
-    , , ,
-    .
+* `SCL_density_design_SCL_ready_v2_arxiv.tex` (`arXiv:2610.06066v1`):
+  - Section 2: Proposition 1, Eqs. (2)–(3).
+  - Section 4: Theorem 2, Remark 4, Proposition 5, Eqs. (20)–(22).
 
 ## Formalization Notes
 
 None.
 -/
 
-@[expose] public section
+public section
 
 noncomputable section
 

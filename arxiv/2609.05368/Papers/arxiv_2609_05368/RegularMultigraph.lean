@@ -71,15 +71,14 @@ in `Papers.arxiv_2609_05368.RegularMultigraphTensor`.
 ## Source correspondence
 
 Corresponds to `CayleyCharacterGeometry_Final_4_Sept.tex`:
-- Section 2.3 (`\eqref{eq:rayleigh-normalization}`): `RegularMultigraph`, `adjOp`, `lapOp`,
+- Section 2.3 (Eq. (7)): `RegularMultigraph`, `adjOp`, `lapOp`,
   `adjOpComplex`, `lapOpComplex`, `lambda2`, `lambda2_eq_sInf_rayleigh`,
   `lambda2_eq_sInf_of_complex_eigenbasis`, `exists_ne_lambda2_eq_of_complex_eigenbasis`.
-- Section 2.4 (`\eqref{eq:cut-numerator}`–`\eqref{eq:cut-metric-ratio}`): `IsNontrivialCut`,
+- Section 2.4 (Eqs. (8)–(11)): `IsNontrivialCut`,
   `cutInd`, `cutDensity`, `cutMetric`, `cutNumerator`, `cutDenominator`,
   `cutDenominator_eq_two_mul_cutDensity`, `cutSparsity`, `cutSparsity_eq_metric_ratio`,
   `sparsestCut`.
-- Section 2.5 (`\label{lem:cut-feasible}`, `\eqref{eq:metric-ND}`, `\eqref{eq:arv-def}`,
-  `\eqref{eq:fundamental-chain}`): `IsSemimetric`, `IsSquaredEuclidean`,
+- Section 2.5 (Lemma 2.4, Eq. (12), Eq. (13), Eq. (14)): `IsSemimetric`, `IsSquaredEuclidean`,
   `isSquaredEuclidean_iff_innerProductSpace`, `isSquaredEuclidean_iff_posSemidef_gram`,
   `IsGLFeasible`, `isGLFeasible_cutMetric`, `glSDP`, `metricRelaxation`, `lambda2_le_glSDP`,
   `glSDP_le_sparsestCut`.
@@ -89,7 +88,7 @@ Corresponds to `CayleyCharacterGeometry_Final_4_Sept.tex`:
 None.
 -/
 
-@[expose] public section
+public section
 
 open Module (Basis)
 open scoped BigOperators Matrix InnerProductSpace
@@ -115,12 +114,12 @@ structure RegularMultigraph (V : Type*) [Fintype V] where
 
 /-- Pairwise squared variation $\frac{1}{|V|^2} \sum_{x, y \in V} (f(x) - f(y))^2$ of a real-valued
 function `f` on a finite vertex set `V`. -/
-noncomputable def pairSqVariation {V : Type*} [Fintype V] (f : V → ℝ) : ℝ :=
+@[expose] noncomputable def pairSqVariation {V : Type*} [Fintype V] (f : V → ℝ) : ℝ :=
   (1 / ((Fintype.card V : ℝ) ^ 2)) * ∑ x : V, ∑ y : V, (f x - f y) ^ 2
 
 /-- Definitional unfolding of `pairSqVariation`. -/
 lemma pairSqVariation_def {V : Type*} [Fintype V] (f : V → ℝ) : pairSqVariation f =
-    (1 / ((Fintype.card V : ℝ) ^ 2)) * ∑ x : V, ∑ y : V, (f x - f y) ^ 2 := rfl
+    (1 / ((Fintype.card V : ℝ) ^ 2)) * ∑ x : V, ∑ y : V, (f x - f y) ^ 2 := by rfl
 
 /-- The pairwise squared variation of any real-valued function is nonnegative. -/
 theorem pairSqVariation_nonneg {V : Type*} [Fintype V] (f : V → ℝ) : 0 ≤ pairSqVariation f :=
@@ -197,24 +196,24 @@ noncomputable def adjOp (H : RegularMultigraph V) : (V → ℝ) →ₗ[ℝ] (V �
 
 /-- Definitional unfolding of `RegularMultigraph.adjOp`. -/
 lemma adjOp_def (H : RegularMultigraph V) : (H.adjOp : (V → ℝ) → (V → ℝ)) =
-    fun f x ↦ (1 / (H.degree : ℝ)) * ∑ y : V, (H.edgeMult x y : ℝ) * f y := rfl
+    fun f x ↦ (1 / (H.degree : ℝ)) * ∑ y : V, (H.edgeMult x y : ℝ) * f y := by rfl
 
 /-- Pointwise evaluation of `RegularMultigraph.adjOp`. -/
 @[simp, grind =]
 lemma adjOp_apply (H : RegularMultigraph V) (f : V → ℝ) (x : V) :
-    H.adjOp f x = (1 / (H.degree : ℝ)) * ∑ y : V, (H.edgeMult x y : ℝ) * f y := rfl
+    H.adjOp f x = (1 / (H.degree : ℝ)) * ∑ y : V, (H.edgeMult x y : ℝ) * f y := by rfl
 
 /-- Normalized Laplacian operator $L_H = I - A_H$ on real-valued vertex functions. -/
 noncomputable def lapOp (H : RegularMultigraph V) : (V → ℝ) →ₗ[ℝ] (V → ℝ) :=
   LinearMap.id - H.adjOp
 
 /-- Definitional unfolding of `RegularMultigraph.lapOp`. -/
-lemma lapOp_def (H : RegularMultigraph V) : H.lapOp = LinearMap.id - H.adjOp := rfl
+lemma lapOp_def (H : RegularMultigraph V) : H.lapOp = LinearMap.id - H.adjOp := by rfl
 
 /-- Pointwise evaluation of `RegularMultigraph.lapOp`. -/
 @[simp, grind =]
 lemma lapOp_apply (H : RegularMultigraph V) (f : V → ℝ) (x : V) :
-    H.lapOp f x = f x - H.adjOp f x := rfl
+    H.lapOp f x = f x - H.adjOp f x := by rfl
 
 /-- Normalized random-walk adjacency operator on complex-valued vertex functions. -/
 noncomputable def adjOpComplex (H : RegularMultigraph V) : (V → ℂ) →ₗ[ℂ] (V → ℂ) where
@@ -229,12 +228,12 @@ noncomputable def adjOpComplex (H : RegularMultigraph V) : (V → ℂ) →ₗ[�
 
 /-- Definitional unfolding of `RegularMultigraph.adjOpComplex`. -/
 lemma adjOpComplex_def (H : RegularMultigraph V) : (H.adjOpComplex : (V → ℂ) → (V → ℂ)) =
-    fun f x ↦ (1 / (H.degree : ℂ)) * ∑ y : V, (H.edgeMult x y : ℂ) * f y := rfl
+    fun f x ↦ (1 / (H.degree : ℂ)) * ∑ y : V, (H.edgeMult x y : ℂ) * f y := by rfl
 
 /-- Pointwise evaluation of `RegularMultigraph.adjOpComplex`. -/
 @[simp, grind =]
 lemma adjOpComplex_apply (H : RegularMultigraph V) (f : V → ℂ) (x : V) :
-    H.adjOpComplex f x = (1 / (H.degree : ℂ)) * ∑ y : V, (H.edgeMult x y : ℂ) * f y := rfl
+    H.adjOpComplex f x = (1 / (H.degree : ℂ)) * ∑ y : V, (H.edgeMult x y : ℂ) * f y := by rfl
 
 /-- Normalized Laplacian operator $L_H = I - A_H$ on complex-valued vertex functions. -/
 noncomputable def lapOpComplex (H : RegularMultigraph V) : (V → ℂ) →ₗ[ℂ] (V → ℂ) :=
@@ -242,12 +241,12 @@ noncomputable def lapOpComplex (H : RegularMultigraph V) : (V → ℂ) →ₗ[�
 
 /-- Definitional unfolding of `RegularMultigraph.lapOpComplex`. -/
 lemma lapOpComplex_def (H : RegularMultigraph V) : H.lapOpComplex = LinearMap.id - H.adjOpComplex :=
-  rfl
+  by rfl
 
 /-- Pointwise evaluation of `RegularMultigraph.lapOpComplex`. -/
 @[simp, grind =]
 lemma lapOpComplex_apply (H : RegularMultigraph V) (f : V → ℂ) (x : V) :
-    H.lapOpComplex f x = f x - H.adjOpComplex f x := rfl
+    H.lapOpComplex f x = f x - H.adjOpComplex f x := by rfl
 
 private lemma lapOp_const (H : RegularMultigraph V) (c : ℝ) : H.lapOp (fun _ ↦ c) = 0 := by
   ext x; have hd : (H.degree : ℝ) ≠ 0 := Nat.cast_ne_zero.mpr H.degree_pos.ne'
@@ -272,31 +271,32 @@ private lemma im_lapOpComplex (H : RegularMultigraph V) (f : V → ℂ) (x : V) 
 
 /-- Walk connectivity of a regular multigraph `H`: every pair of vertices is connected by a finite
 sequence of transitions of positive multiplicity. -/
-def IsConnected (H : RegularMultigraph V) : Prop :=
+@[expose] def IsConnected (H : RegularMultigraph V) : Prop :=
   ∀ x y : V, Relation.ReflTransGen (fun u v ↦ 0 < H.edgeMult u v) x y
 
 /-- Definitional unfolding of `RegularMultigraph.IsConnected`. -/
 lemma isConnected_def (H : RegularMultigraph V) :
-    H.IsConnected = ∀ x y : V, Relation.ReflTransGen (fun u v ↦ 0 < H.edgeMult u v) x y := rfl
+    H.IsConnected = ∀ x y : V, Relation.ReflTransGen (fun u v ↦ 0 < H.edgeMult u v) x y := by rfl
 
 /-- Characterization of `RegularMultigraph.IsConnected` in terms of positive-multiplicity paths. -/
 lemma isConnected_iff (H : RegularMultigraph V) :
-    H.IsConnected ↔ ∀ x y : V, Relation.ReflTransGen (fun u v ↦ 0 < H.edgeMult u v) x y := Iff.rfl
+    H.IsConnected ↔ ∀ x y : V, Relation.ReflTransGen (fun u v ↦ 0 < H.edgeMult u v) x y := by rfl
 
 /-- Normalized edge squared variation
 $\frac{1}{|V| d} \sum_{x, y \in V} m(x, y) (f(x) - f(y))^2$ of `f` along `H`. -/
-noncomputable def edgeSqVariation (H : RegularMultigraph V) (f : V → ℝ) : ℝ :=
+@[expose] noncomputable def edgeSqVariation (H : RegularMultigraph V) (f : V → ℝ) : ℝ :=
   (1 / ((Fintype.card V : ℝ) * (H.degree : ℝ))) *
     ∑ x : V, ∑ y : V, (H.edgeMult x y : ℝ) * (f x - f y) ^ 2
 
 /-- Definitional unfolding of `RegularMultigraph.edgeSqVariation`. -/
 lemma edgeSqVariation_def (H : RegularMultigraph V) (f : V → ℝ) : H.edgeSqVariation f =
     (1 / ((Fintype.card V : ℝ) * (H.degree : ℝ))) *
-      ∑ x : V, ∑ y : V, (H.edgeMult x y : ℝ) * (f x - f y) ^ 2 := rfl
+      ∑ x : V, ∑ y : V, (H.edgeMult x y : ℝ) * (f x - f y) ^ 2 := by rfl
 
 /-- The normalized edge squared variation is always nonnegative. -/
-theorem edgeSqVariation_nonneg (H : RegularMultigraph V) (f : V → ℝ) : 0 ≤ H.edgeSqVariation f :=
-  mul_nonneg (by positivity) <| Finset.sum_nonneg fun _ _ ↦ Finset.sum_nonneg fun _ _ ↦
+theorem edgeSqVariation_nonneg (H : RegularMultigraph V) (f : V → ℝ) : 0 ≤ H.edgeSqVariation f := by
+  rw [H.edgeSqVariation_def]
+  exact mul_nonneg (by positivity) <| Finset.sum_nonneg fun _ _ ↦ Finset.sum_nonneg fun _ _ ↦
     mul_nonneg (Nat.cast_nonneg _) (sq_nonneg _)
 
 private lemma sum_edge_sq_eq (H : RegularMultigraph V) (f : V → ℝ) :
@@ -406,7 +406,9 @@ noncomputable def lambda2 (H : RegularMultigraph V) : ℝ :=
 lemma lambda2_def [DecidableEq V] (H : RegularMultigraph V) : H.lambda2 =
     if h : 2 ≤ Fintype.card V then
       H.isHermitian_normLapMatrix.eigenvalues₀ ⟨Fintype.card V - 2, by omega⟩
-    else 0 := by unfold lambda2; congr!
+    else 0 := by
+  rw [RegularMultigraph.lambda2.eq_1 (H := H)]
+  congr!
 
 private lemma eigenvalues₀_normLapMatrix_mem_Icc [DecidableEq V] (H : RegularMultigraph V)
     (k : Fin (Fintype.card V)) :
@@ -822,15 +824,15 @@ end RegularMultigraph
 /-! ### 2. Uniform Sparsest Cut -/
 
 /-- A subset `A` of `V` is a nontrivial cut if it is both nonempty and proper (`A ≠ Set.univ`). -/
-def IsNontrivialCut {V : Type*} (A : Set V) : Prop := A.Nonempty ∧ A ≠ Set.univ
+@[expose] def IsNontrivialCut {V : Type*} (A : Set V) : Prop := A.Nonempty ∧ A ≠ Set.univ
 
 /-- Definitional unfolding of `IsNontrivialCut`. -/
 lemma isNontrivialCut_def {V : Type*} (A : Set V) :
-    IsNontrivialCut A = (A.Nonempty ∧ A ≠ Set.univ) := rfl
+    IsNontrivialCut A = (A.Nonempty ∧ A ≠ Set.univ) := by rfl
 
 /-- Characterization of `IsNontrivialCut` as nonemptiness together with properness. -/
 lemma isNontrivialCut_iff {V : Type*} {A : Set V} :
-    IsNontrivialCut A ↔ A.Nonempty ∧ A ≠ Set.univ := Iff.rfl
+    IsNontrivialCut A ↔ A.Nonempty ∧ A ≠ Set.univ := by rfl
 
 /-- The complement of a nontrivial cut is again a nontrivial cut. -/
 theorem IsNontrivialCut.compl {V : Type*} {A : Set V} (hA : IsNontrivialCut A) :
@@ -840,7 +842,7 @@ theorem IsNontrivialCut.compl {V : Type*} {A : Set V} (hA : IsNontrivialCut A) :
     have hmem : x ∈ Aᶜ := h.symm ▸ Set.mem_univ x; exact hmem hx⟩
 
 /-- Real `{0, 1}`-valued indicator function of a subset `A : Set V`. -/
-noncomputable def cutInd {V : Type*} (A : Set V) (x : V) : ℝ :=
+@[expose] noncomputable def cutInd {V : Type*} (A : Set V) (x : V) : ℝ :=
   let _ := Classical.propDecidable (x ∈ A)
   if x ∈ A then 1 else 0
 
@@ -865,12 +867,12 @@ theorem cutInd_compl {V : Type*} (A : Set V) (x : V) : cutInd Aᶜ x = 1 - cutIn
   by_cases hx : x ∈ A <;> simp [hx]
 
 /-- Uniform vertex density $\mu(A) = |A| / |V|$ of a subset `A` of a finite vertex set `V`. -/
-noncomputable def cutDensity {V : Type*} [Fintype V] (A : Set V) : ℝ :=
+@[expose] noncomputable def cutDensity {V : Type*} [Fintype V] (A : Set V) : ℝ :=
   (Nat.card A : ℝ) / (Fintype.card V : ℝ)
 
 /-- Definitional unfolding of `cutDensity`. -/
 lemma cutDensity_def {V : Type*} [Fintype V] (A : Set V) :
-    cutDensity A = (Nat.card A : ℝ) / (Fintype.card V : ℝ) := rfl
+    cutDensity A = (Nat.card A : ℝ) / (Fintype.card V : ℝ) := by rfl
 
 lemma sum_cutInd {V : Type*} [Fintype V] (A : Set V) :
     ∑ x : V, cutInd A x = (Nat.card A : ℝ) := by
@@ -880,16 +882,17 @@ lemma sum_cutInd {V : Type*} [Fintype V] (A : Set V) :
   rw [h1, Finset.sum_boole, Nat.card_eq_fintype_card, Fintype.card_subtype]
 
 /-- Cut semimetric $d_A(x, y) = |\mathbf{1}_A(x) - \mathbf{1}_A(y)|$ associated with `A : Set V`. -/
+@[expose]
 noncomputable def cutMetric {V : Type*} (A : Set V) (x y : V) : ℝ := |cutInd A x - cutInd A y|
 
 /-- Definitional unfolding of `cutMetric`. -/
 lemma cutMetric_def {V : Type*} (A : Set V) : cutMetric A = fun x y ↦ |cutInd A x - cutInd A y| :=
-  rfl
+  by rfl
 
 /-- Pointwise evaluation of `cutMetric`. -/
 @[simp, grind =]
 lemma cutMetric_apply {V : Type*} (A : Set V) (x y : V) :
-    cutMetric A x y = |cutInd A x - cutInd A y| := rfl
+    cutMetric A x y = |cutInd A x - cutInd A y| := by rfl
 
 private lemma cutMetric_eq_sq {V : Type*} (A : Set V) (x y : V) :
     cutMetric A x y = (cutInd A x - cutInd A y) ^ 2 := by
@@ -897,7 +900,7 @@ private lemma cutMetric_eq_sq {V : Type*} (A : Set V) (x y : V) :
 
 /-- Normalized edge expectation $\mathbb{E}_{x, s} d(x, x + s)$ of a pairwise function `d` along
 `H`. -/
-noncomputable def RegularMultigraph.metricNumerator {V : Type*} [Fintype V]
+@[expose] noncomputable def RegularMultigraph.metricNumerator {V : Type*} [Fintype V]
     (H : RegularMultigraph V) (d : V → V → ℝ) : ℝ :=
   (1 / ((Fintype.card V : ℝ) * (H.degree : ℝ))) *
     ∑ x : V, ∑ y : V, (H.edgeMult x y : ℝ) * d x y
@@ -906,15 +909,15 @@ noncomputable def RegularMultigraph.metricNumerator {V : Type*} [Fintype V]
 lemma RegularMultigraph.metricNumerator_def {V : Type*} [Fintype V] (H : RegularMultigraph V)
     (d : V → V → ℝ) : H.metricNumerator d =
       (1 / ((Fintype.card V : ℝ) * (H.degree : ℝ))) *
-        ∑ x : V, ∑ y : V, (H.edgeMult x y : ℝ) * d x y := rfl
+        ∑ x : V, ∑ y : V, (H.edgeMult x y : ℝ) * d x y := by rfl
 
 /-- Uniform all-pairs expectation $\mathbb{E}_{x, y} d(x, y)$ of a pairwise function `d` on `V`. -/
-noncomputable def metricDenominator {V : Type*} [Fintype V] (d : V → V → ℝ) : ℝ :=
+@[expose] noncomputable def metricDenominator {V : Type*} [Fintype V] (d : V → V → ℝ) : ℝ :=
   (1 / ((Fintype.card V : ℝ) ^ 2)) * ∑ x : V, ∑ y : V, d x y
 
 /-- Definitional unfolding of `metricDenominator`. -/
 lemma metricDenominator_def {V : Type*} [Fintype V] (d : V → V → ℝ) :
-    metricDenominator d = (1 / ((Fintype.card V : ℝ) ^ 2)) * ∑ x : V, ∑ y : V, d x y := rfl
+    metricDenominator d = (1 / ((Fintype.card V : ℝ) ^ 2)) * ∑ x : V, ∑ y : V, d x y := by rfl
 
 /-- Fraction $N_H(A)$ of oriented random-walk transitions in `H` that cross the cut `A`. -/
 noncomputable def RegularMultigraph.cutNumerator {V : Type*} [Fintype V]
@@ -927,13 +930,13 @@ noncomputable def RegularMultigraph.cutNumerator {V : Type*} [Fintype V]
 lemma RegularMultigraph.cutNumerator_def {V : Type*} [Fintype V] (H : RegularMultigraph V)
     (A : Set V) : H.cutNumerator A = (1 / ((Fintype.card V : ℝ) * (H.degree : ℝ))) *
       ∑ x : V, ∑ y : V,
-        @ite ℝ (cutInd A x ≠ cutInd A y) (Classical.propDecidable _) (H.edgeMult x y : ℝ) 0 := rfl
-
+        @ite ℝ (cutInd A x ≠ cutInd A y) (Classical.propDecidable _) (H.edgeMult x y : ℝ) 0 :=
+  by rfl
 /-- The edge-crossing probability `H.cutNumerator A` equals `H.metricNumerator (cutMetric A)`. -/
 theorem RegularMultigraph.cutNumerator_eq_metricNumerator_cutMetric {V : Type*} [Fintype V]
     (H : RegularMultigraph V) (A : Set V) :
     H.cutNumerator A = H.metricNumerator (cutMetric A) := by
-  rw [RegularMultigraph.cutNumerator_def, RegularMultigraph.metricNumerator_def]; congr 1
+  rw [H.cutNumerator_def, H.metricNumerator_def]; congr 1
   refine Finset.sum_congr rfl fun x _ ↦ Finset.sum_congr rfl fun y _ ↦ ?_
   by_cases hx : x ∈ A <;> by_cases hy : y ∈ A <;> simp [cutMetric, hx, hy]
 
@@ -946,7 +949,7 @@ noncomputable def cutDenominator {V : Type*} [Fintype V] (A : Set V) : ℝ :=
 /-- Definitional unfolding of `cutDenominator`. -/
 lemma cutDenominator_def {V : Type*} [Fintype V] (A : Set V) :
     cutDenominator A = (1 / ((Fintype.card V : ℝ) ^ 2)) *
-      ∑ x : V, ∑ y : V, @ite ℝ (cutInd A x ≠ cutInd A y) (Classical.propDecidable _) 1 0 := rfl
+      ∑ x : V, ∑ y : V, @ite ℝ (cutInd A x ≠ cutInd A y) (Classical.propDecidable _) 1 0 := by rfl
 
 /-- The cut all-pairs separation probability `cutDenominator A` equals
 `metricDenominator (cutMetric A)`. -/
@@ -1002,7 +1005,7 @@ noncomputable def cutSparsity (H : RegularMultigraph V) (A : Set V) : ℝ :=
 
 /-- Definitional unfolding of `RegularMultigraph.cutSparsity`. -/
 lemma cutSparsity_def (H : RegularMultigraph V) (A : Set V) :
-    H.cutSparsity A = H.cutNumerator A / cutDenominator A := rfl
+    H.cutSparsity A = H.cutNumerator A / cutDenominator A := by rfl
 
 /-- Cut-metric ratio representation $\psi_H(A) = N_H(d_A) / D(d_A)$ of `H.cutSparsity A`. -/
 theorem cutSparsity_eq_metric_ratio (H : RegularMultigraph V) (A : Set V) :
@@ -1017,7 +1020,7 @@ theorem cutSparsity_compl (H : RegularMultigraph V) (A : Set V) :
     ext x y; rw [cutMetric_apply, cutMetric_apply, cutInd_compl, cutInd_compl]
     have hsub : 1 - cutInd A x - (1 - cutInd A y) = -(cutInd A x - cutInd A y) := by ring
     rw [hsub, abs_neg]
-  rw [cutSparsity_eq_metric_ratio, cutSparsity_eq_metric_ratio, hmet]
+  rw [H.cutSparsity_eq_metric_ratio, H.cutSparsity_eq_metric_ratio, hmet]
 
 /-- Uniform sparsest cut $\psi(H) = \inf_{\emptyset \ne A \subsetneq V} \psi_H(A)$ of `H`. -/
 noncomputable def sparsestCut (H : RegularMultigraph V) : ℝ :=
@@ -1025,7 +1028,7 @@ noncomputable def sparsestCut (H : RegularMultigraph V) : ℝ :=
 
 /-- Definitional unfolding of `RegularMultigraph.sparsestCut`. -/
 lemma sparsestCut_def (H : RegularMultigraph V) :
-    H.sparsestCut = sInf {r : ℝ | ∃ A : Set V, IsNontrivialCut A ∧ r = H.cutSparsity A} := rfl
+    H.sparsestCut = sInf {r : ℝ | ∃ A : Set V, IsNontrivialCut A ∧ r = H.cutSparsity A} := by rfl
 
 private lemma cutSparsity_nonneg (H : RegularMultigraph V) (A : Set V) : 0 ≤ H.cutSparsity A := by
   rw [cutSparsity_eq_metric_ratio]
@@ -1080,34 +1083,34 @@ end RegularMultigraph
 
 /-- A function `d : V → V → ℝ` is a semimetric if it is nonnegative, vanishes on the diagonal, is
 symmetric, and satisfies the triangle inequality. -/
-def IsSemimetric {V : Type*} (d : V → V → ℝ) : Prop :=
+@[expose] def IsSemimetric {V : Type*} (d : V → V → ℝ) : Prop :=
   (∀ x y, 0 ≤ d x y) ∧ (∀ x, d x x = 0) ∧ (∀ x y, d x y = d y x) ∧
     (∀ x y z, d x z ≤ d x y + d y z)
 
 /-- Definitional unfolding of `IsSemimetric`. -/
 lemma isSemimetric_def {V : Type*} (d : V → V → ℝ) :
     IsSemimetric d = ((∀ x y, 0 ≤ d x y) ∧ (∀ x, d x x = 0) ∧ (∀ x y, d x y = d y x) ∧
-      (∀ x y z, d x z ≤ d x y + d y z)) := rfl
+      (∀ x y z, d x z ≤ d x y + d y z)) := by rfl
 
 /-- Characterization of `IsSemimetric`. -/
 lemma isSemimetric_iff {V : Type*} {d : V → V → ℝ} :
     IsSemimetric d ↔ (∀ x y, 0 ≤ d x y) ∧ (∀ x, d x x = 0) ∧ (∀ x y, d x y = d y x) ∧
-      (∀ x y z, d x z ≤ d x y + d y z) := Iff.rfl
+      (∀ x y z, d x z ≤ d x y + d y z) := by rfl
 
 /-- A function `d : V → V → ℝ` is squared Euclidean if there exist `m : ℕ` and an embedding
 `v : V → EuclideanSpace ℝ (Fin m)` such that `d x y = ‖v x - v y‖ ^ 2` for all `x, y`. -/
-def IsSquaredEuclidean {V : Type*} (d : V → V → ℝ) : Prop :=
+@[expose] def IsSquaredEuclidean {V : Type*} (d : V → V → ℝ) : Prop :=
   ∃ (m : ℕ) (v : V → EuclideanSpace ℝ (Fin m)), ∀ x y, d x y = ‖v x - v y‖ ^ 2
 
 /-- Definitional unfolding of `IsSquaredEuclidean`. -/
 lemma isSquaredEuclidean_def {V : Type*} (d : V → V → ℝ) : IsSquaredEuclidean d =
-    ∃ (m : ℕ) (v : V → EuclideanSpace ℝ (Fin m)), ∀ x y, d x y = ‖v x - v y‖ ^ 2 := rfl
+    ∃ (m : ℕ) (v : V → EuclideanSpace ℝ (Fin m)), ∀ x y, d x y = ‖v x - v y‖ ^ 2 := by rfl
 
 /-- Characterization of `IsSquaredEuclidean`. -/
 lemma isSquaredEuclidean_iff {V : Type*} {d : V → V → ℝ} : IsSquaredEuclidean d ↔
-    ∃ (m : ℕ) (v : V → EuclideanSpace ℝ (Fin m)), ∀ x y, d x y = ‖v x - v y‖ ^ 2 := Iff.rfl
+    ∃ (m : ℕ) (v : V → EuclideanSpace ℝ (Fin m)), ∀ x y, d x y = ‖v x - v y‖ ^ 2 := by rfl
 
-private lemma posSemidef_gram_of_innerProductSpace {V E : Type*} [Finite V]
+private lemma posSemidef_gram_of_innerProductSpace {V E : Type*}
     [SeminormedAddCommGroup E] [InnerProductSpace ℝ E] (v : V → E) {d : V → V → ℝ}
     (hd : ∀ x y, d x y = ‖v x - v y‖ ^ 2) :
     ∃ X : Matrix V V ℝ, X.PosSemidef ∧ ∀ x y, d x y = X x x + X y y - 2 * X x y := by
@@ -1171,16 +1174,16 @@ theorem isSquaredEuclidean_iff_innerProductSpace {V : Type*} [Finite V] (d : V �
 
 /-- Feasibility for the Goemans–Linial SDP relaxation: `d` is squared Euclidean and satisfies all
 triangle inequalities ($L_2^2$ metric). -/
-def IsGLFeasible {V : Type*} (d : V → V → ℝ) : Prop :=
+@[expose] def IsGLFeasible {V : Type*} (d : V → V → ℝ) : Prop :=
   IsSquaredEuclidean d ∧ ∀ x y z, d x z ≤ d x y + d y z
 
 /-- Definitional unfolding of `IsGLFeasible`. -/
 lemma isGLFeasible_def {V : Type*} (d : V → V → ℝ) :
-    IsGLFeasible d = (IsSquaredEuclidean d ∧ ∀ x y z, d x z ≤ d x y + d y z) := rfl
+    IsGLFeasible d = (IsSquaredEuclidean d ∧ ∀ x y z, d x z ≤ d x y + d y z) := by rfl
 
 /-- Characterization of `IsGLFeasible`. -/
 lemma isGLFeasible_iff {V : Type*} {d : V → V → ℝ} :
-    IsGLFeasible d ↔ IsSquaredEuclidean d ∧ ∀ x y z, d x z ≤ d x y + d y z := Iff.rfl
+    IsGLFeasible d ↔ IsSquaredEuclidean d ∧ ∀ x y z, d x z ≤ d x y + d y z := by rfl
 
 /-- Every Goemans–Linial feasible metric is a semimetric. -/
 theorem IsGLFeasible.isSemimetric {V : Type*} {d : V → V → ℝ} (hd : IsGLFeasible d) :
@@ -1215,8 +1218,8 @@ noncomputable def glSDP (H : RegularMultigraph V) : ℝ :=
 
 /-- Definitional unfolding of `RegularMultigraph.glSDP`. -/
 lemma glSDP_def (H : RegularMultigraph V) : H.glSDP = sInf {r : ℝ | ∃ d : V → V → ℝ,
-    IsGLFeasible d ∧ 0 < metricDenominator d ∧ r = H.metricNumerator d / metricDenominator d} := rfl
-
+    IsGLFeasible d ∧ 0 < metricDenominator d ∧ r = H.metricNumerator d / metricDenominator d} :=
+  by rfl
 /-- Optimum value of the general semimetric Leighton–Rao relaxation on `H`. -/
 noncomputable def metricRelaxation (H : RegularMultigraph V) : ℝ :=
   sInf {r : ℝ | ∃ d : V → V → ℝ,
@@ -1225,7 +1228,7 @@ noncomputable def metricRelaxation (H : RegularMultigraph V) : ℝ :=
 /-- Definitional unfolding of `RegularMultigraph.metricRelaxation`. -/
 lemma metricRelaxation_def (H : RegularMultigraph V) : H.metricRelaxation = sInf {r : ℝ |
     ∃ d : V → V → ℝ, IsSemimetric d ∧ 0 < metricDenominator d ∧
-      r = H.metricNumerator d / metricDenominator d} := rfl
+      r = H.metricNumerator d / metricDenominator d} := by rfl
 
 private lemma metric_ratio_nonneg (H : RegularMultigraph V) {d : V → V → ℝ}
     (hd : ∀ x y, 0 ≤ d x y) (hD : 0 < metricDenominator d) :

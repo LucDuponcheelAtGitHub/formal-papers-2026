@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
 Adapted (AI-generated Lean 4 formalization) from: Harrison Lemley and David Chew,
 "The sum-product conjecture holds for fixed-field lattice product constructions",
-arXiv:2610.26737 (v1), https://arxiv.org/abs/2610.26737. Original paper copyright (c) 2026
+arXiv:2610.26737 (v2), https://arxiv.org/abs/2610.26737. Original paper copyright (c) 2026
 the author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/),
 provided without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
 Modifications: mathematical statements and proofs translated and formalized in Lean 4;
@@ -92,15 +92,14 @@ joint non-vacuity witness on $\mathbb{Q}(\sqrt{2})$:
 
 ## Source correspondence
 
-Anchored to `arXiv:2610.26737v1` (`main.tex`):
-* Section 1.2, Theorem 1.3 (`\label{thm:main}`, `\label{eq:main-growth}`,
-  `\label{eq:product-saving}`, `\label{eq:main-maximal}`, lines 249–270) & Section 4.3
+Anchored to `arXiv:2610.26737v2` (`main.tex`):
+* Section 1.2, Theorem 1.3 and equations (1.3), (1.4), and (1.5) (lines 249–270) & Section 4.3
   (lines 1573–1628): `Papers.arxiv_2610_26737.maximal_sumset_of_product_saving`,
   `Papers.arxiv_2610_26737.sum_product_growth_of_admissible_mulLattice`,
   `Papers.arxiv_2610_26737.fixed_field_obstruction`.
 * Section 4.3, big-$O$ product-saving remark (lines 1629–1638):
   `Papers.arxiv_2610_26737.maximal_sumset_of_isBigO_product_saving`.
-* Section 1.2, Corollary 1.4 (`\label{cor:BSSZ}`, lines 300–317) & Section 5.1 (lines 1757–1763):
+* Section 1.2, Corollary 1.4 (lines 300–317) & Section 5.1 (lines 1757–1763):
   `Papers.arxiv_2610_26737.bssz_sum_product_growth`,
   `Papers.arxiv_2610_26737.bssz_maximal_sumset_of_product_saving`,
   `Papers.arxiv_2610_26737.bssz_fixed_field_obstruction`.

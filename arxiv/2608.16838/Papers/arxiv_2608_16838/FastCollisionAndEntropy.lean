@@ -33,7 +33,7 @@ import TauCeti.InformationTheory.KullbackLeibler.Finite
 /-!
 # Fast Quadratic Collision Estimator and Log-Score Shannon Mutual Information
 
-Section 4.3 (`\label{def:fast-collision-estimator}`,
+Section 4.3 (`Definition 40`,
 sequential manipulation example `arxiv-main.tex:834-836`), Appendix E.2, and Appendix F of
 Aznag, Bowers, Cummings, Hartline, vonAllmen, and Waggoner, "Sample Complexity of Peer
 Prediction" (`arXiv:2608.16838v1`).

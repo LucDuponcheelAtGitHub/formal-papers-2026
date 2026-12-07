@@ -16,7 +16,7 @@ public import Papers.arxiv_2609_06281.RateRegimes
 # Section 12: Labeled Trees and the Condensation Phase
 
 Formalization of Section 12 (`BellPolynomialDraft06.tex:942-987`) of Sophia Li and Shannon Starr,
-*About the Cramér Large Deviation Property for Bell Polynomials* (`arXiv:2609.06281v1`).
+*About the Cramér Large Deviation Property for Bell Polynomials* (`arXiv:2609.06281v2`).
 
 For the labeled-tree weight sequence $w_n = n^{n - 2}$ (`treeWeight`), we bridge the exponential
 generating function $F(r) = \sum_{n = 1}^\infty \frac{n^{n - 2}}{n!} r^n$ (`genFun treeWeight`)

@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Rupert L. Frank and Paata Ivanisvili,
-   "A counterexample to the Kato conjecture for positive commutators", arXiv:2608.07805 (v4),
+   "A counterexample to the Kato conjecture for positive commutators", arXiv:2608.07805 (v1),
    https://arxiv.org/abs/2608.07805. Original paper copyright (c) 2026 the authors, licensed under
    CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical statements
@@ -20,7 +20,7 @@ import Mathlib.Analysis.SpecialFunctions.Log.Deriv
 # Schur Norm Bound for the Integral Operator $T$
 
 This module formalizes the simple Schur-test operator norm bound from Frank and Ivanisvili,
-*A counterexample to the Kato conjecture for positive commutators* (`arXiv:2608.07805v4`):
+*A counterexample to the Kato conjecture for positive commutators* (`arXiv:2608.07805v1`):
 
 1. Strict monotonicity of $F''(t) = (\sin t)^{-2} - t^{-2}$ on $[0, \pi / 2]$ via positivity of
    the auxiliary functions $\sin t - t \cos t$, $r(t) = t(1 + 2\cos^2 t) - 3\sin t \cos t$, and
@@ -46,7 +46,7 @@ This module formalizes the simple Schur-test operator norm bound from Frank and 
 
 ## Source correspondence
 
-- `main_v4.tex` (`arXiv:2608.07805v4`):
+- `main_v4.tex` (`arXiv:2608.07805v1`):
   - `\label{eq:F-third}`, `\label{eq:sine-cosine-cubic}`, `\label{eq:h-prime}`,
     `\label{eq:r-prime}`: `Papers.«arxiv-2608.07805».logSincSecondDeriv_strictMonoOn`,
     `Papers.«arxiv-2608.07805».logSincSecondDeriv_monoOn`,

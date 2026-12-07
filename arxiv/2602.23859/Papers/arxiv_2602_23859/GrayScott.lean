@@ -15,7 +15,9 @@ public import PaperLib.NumericalAnalysis.Approximation.RelativeL2Error
 public import PaperLib.NumericalAnalysis.FiniteDifference.PeriodicLaplacian2D
 public import PaperLib.NumericalAnalysis.NeuralNetwork.Operations
 public import TauCeti.Analysis.Calculus.CoordinateDeriv
-public import TauCeti.Analysis.Calculus.PeriodicDeriv
+
+import TauCeti.Analysis.Calculus.PeriodicDeriv
+import Mathlib.Analysis.ODE.ExistUnique
 
 /-!
 # Gray-Scott Reaction-Diffusion System in Hybrid-Cooperative Learning (HYCO)
@@ -38,9 +40,11 @@ feedforward-network carriers.
 * **Continuous PDE formulations, sign-repair witness, and conservation laws**:
   `Papers.arxiv_2602_23859.spatialLaplacian`, `Papers.arxiv_2602_23859.IsSpatialUnitPeriodic`,
   `Papers.arxiv_2602_23859.IsPrintedGrayScottClassicalSol`,
+  `Papers.arxiv_2602_23859.IsPrintedGrayScottLocalSol`,
   `Papers.arxiv_2602_23859.IsGrayScottClassicalSol`,
   `Papers.arxiv_2602_23859.isPrintedGrayScottClassicalSol_trivialSteadyState`,
   `Papers.arxiv_2602_23859.exists_printedGrayScott_negative_blowup`,
+  `Papers.arxiv_2602_23859.exists_printedGrayScottLocalSol_zero_one`,
   `Papers.arxiv_2602_23859.printedGrayScott_immediate_negativity_of_zero_one`,
   `Papers.arxiv_2602_23859.isGrayScottClassicalSol_trivialSteadyState`,
   `Papers.arxiv_2602_23859.isGrayScottClassicalSol_uniform_u_inv`,
@@ -79,20 +83,20 @@ feedforward-network carriers.
 
 From `MAIN.tex`:
 
-* `\label{eq:gray_scott}`: `GrayScottParams`, `paperGrayScottParams`, `grayScottDomain`,
+* Section 4.1, Eq. (4.1): `GrayScottParams`, `paperGrayScottParams`, `grayScottDomain`,
   `grayScottBall`, `grayScottU0`, `grayScottV0`, `spatialLaplacian`, `IsSpatialUnitPeriodic`,
   `IsPrintedGrayScottClassicalSol`, `IsGrayScottClassicalSol`,
   `integral_spatialLaplacian_unitSquare_eq_zero`, `hasDerivAt_integral_grayScott_mass`,
   `grayScott_nonidentifiable_of_laplacian_zero`, `grayScottFDStep`, `grayScottFDPhysical`,
   `IsGrayScottSynArch`, `mkGrayScottSynNN`, `paramCount_eq_of_isGrayScottSynArch`,
   `continuous_realize_relu`.
-* `\label{tab:gs}`: `grayScottDiscreteRelL2Error`, `grayScottContinuousRelL2Error`,
+* Table 4.1: `grayScottDiscreteRelL2Error`, `grayScottContinuousRelL2Error`,
   `grayScott_table_error_ordering`.
-* `\label{tab:gsparams}`: `paperGrayScottHYCOParams`, `paperGrayScottPINNParams`,
+* Table 4.2: `paperGrayScottHYCOParams`, `paperGrayScottPINNParams`,
   `grayScott_table_param_relError_comparison`.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2602_23859
 
@@ -122,16 +126,18 @@ def GrayScottParams.IsPositive (p : GrayScottParams) : Prop :=
 
 /-- Definitional expansion of `GrayScottParams.IsPositive`. -/
 theorem GrayScottParams.isPositive_def (p : GrayScottParams) :
-    p.IsPositive ↔ 0 < p.Du ∧ 0 < p.Dv ∧ 0 < p.F ∧ 0 < p.k := Iff.rfl
+    p.IsPositive ↔ 0 < p.Du ∧ 0 < p.Dv ∧ 0 < p.F ∧ 0 < p.k := by
+  cases p; exact Iff.rfl
 
 /-- Characterization of `GrayScottParams.IsPositive`. -/
-@[simp, grind =]
+@[grind =]
 theorem GrayScottParams.isPositive_iff (p : GrayScottParams) :
-    p.IsPositive ↔ 0 < p.Du ∧ 0 < p.Dv ∧ 0 < p.F ∧ 0 < p.k := Iff.rfl
+    p.IsPositive ↔ 0 < p.Du ∧ 0 < p.Dv ∧ 0 < p.F ∧ 0 < p.k := by
+  exact GrayScottParams.isPositive_def p
 
 /-- Ground-truth Gray-Scott parameters from `MAIN.tex`:
 `D_u = 2 × 10⁻⁶`, `D_v = 0.8 × 10⁻⁶`, `F = 0.018`, `k = 0.051`. -/
-noncomputable def paperGrayScottParams : GrayScottParams where
+@[expose] noncomputable def paperGrayScottParams : GrayScottParams where
   Du := 2 * (10 : ℝ) ^ (-6 : ℤ)
   Dv := 0.8 * (10 : ℝ) ^ (-6 : ℤ)
   F := 0.018
@@ -139,13 +145,13 @@ noncomputable def paperGrayScottParams : GrayScottParams where
 
 /-- Initial diffusivity guess used by the HYCO physical model in `MAIN.tex`:
 `D_u = 1 × 10⁻⁶`, `D_v = 0.5 × 10⁻⁶`, `F = 0.018`, `k = 0.051`. -/
-noncomputable def paperGrayScottInitParams : GrayScottParams where
+@[expose] noncomputable def paperGrayScottInitParams : GrayScottParams where
   Du := (10 : ℝ) ^ (-6 : ℤ)
   Dv := 0.5 * (10 : ℝ) ^ (-6 : ℤ)
   F := 0.018
   k := 0.051
 
-/-- The ground-truth Gray-Scott parameters are strictly positive. -/
+/-- Ground-truth Gray-Scott parameters are strictly positive. -/
 theorem isPositive_paperGrayScottParams : paperGrayScottParams.IsPositive := by
   simp only [GrayScottParams.isPositive_iff, paperGrayScottParams]
   norm_num
@@ -163,11 +169,11 @@ noncomputable def grayScottDomain : Set (TauCeti.CoordinateSpace 2) :=
 /-- Definitional expansion of `grayScottDomain`. -/
 theorem grayScottDomain_def :
     grayScottDomain =
-      (EuclideanSpace.equiv (Fin 2) ℝ) ⁻¹' (Set.pi Set.univ fun _ : Fin 2 ↦ Set.Icc (0 : ℝ) 1) :=
+      (EuclideanSpace.equiv (Fin 2) ℝ) ⁻¹' (Set.pi Set.univ fun _ : Fin 2 ↦ Set.Icc (0 : ℝ) 1) := by
   rfl
 
 /-- Membership characterization for `grayScottDomain`. -/
-@[simp, grind =]
+@[grind =]
 theorem mem_grayScottDomain_iff {x : TauCeti.CoordinateSpace 2} :
     x ∈ grayScottDomain ↔ ∀ i : Fin 2, x i ∈ Set.Icc (0 : ℝ) 1 := by
   rw [grayScottDomain_def]
@@ -186,12 +192,12 @@ noncomputable def grayScottBall : Set (TauCeti.CoordinateSpace 2) :=
 
 /-- Definitional expansion of `grayScottBall`. -/
 theorem grayScottBall_def :
-    grayScottBall = Metric.ball (WithLp.toLp 2 ![1 / 2, 1 / 2]) (1 / 10) := rfl
+    grayScottBall = Metric.ball (WithLp.toLp 2 ![1 / 2, 1 / 2]) (1 / 10) := by rfl
 
 /-- Membership characterization for `grayScottBall`. -/
 @[simp, grind =]
 theorem mem_grayScottBall_iff {x : TauCeti.CoordinateSpace 2} :
-    x ∈ grayScottBall ↔ dist x (WithLp.toLp 2 ![1 / 2, 1 / 2]) < 1 / 10 := Iff.rfl
+    x ∈ grayScottBall ↔ dist x (WithLp.toLp 2 ![1 / 2, 1 / 2]) < 1 / 10 := by exact Iff.rfl
 
 /-- Initial concentration `u_0 = \chi_{B_{0.1}(1/2, 1/2)}`. -/
 noncomputable def grayScottU0 : TauCeti.CoordinateSpace 2 → ℝ :=
@@ -202,11 +208,11 @@ noncomputable def grayScottV0 : TauCeti.CoordinateSpace 2 → ℝ :=
   (grayScottDomain \ grayScottBall).indicator (fun _ ↦ 1)
 
 /-- Definitional expansion of `grayScottU0`. -/
-theorem grayScottU0_def : grayScottU0 = grayScottBall.indicator (fun _ ↦ 1) := rfl
+theorem grayScottU0_def : grayScottU0 = grayScottBall.indicator (fun _ ↦ 1) := by rfl
 
 /-- Definitional expansion of `grayScottV0`. -/
 theorem grayScottV0_def :
-    grayScottV0 = (grayScottDomain \ grayScottBall).indicator (fun _ ↦ 1) := rfl
+    grayScottV0 = (grayScottDomain \ grayScottBall).indicator (fun _ ↦ 1) := by rfl
 
 /-- The initial ball `B_{0.1}(1/2, 1/2)` is contained in the unit square `\Omega = [0, 1]^2`. -/
 theorem grayScottBall_subset_grayScottDomain : grayScottBall ⊆ grayScottDomain := by
@@ -271,7 +277,7 @@ noncomputable def spatialLaplacian (w : TauCeti.CoordinateSpace 2 → ℝ)
 theorem spatialLaplacian_def (w : TauCeti.CoordinateSpace 2 → ℝ)
     (x : TauCeti.CoordinateSpace 2) :
     spatialLaplacian w x =
-      TauCeti.coordinateDeriv [0, 0] w x + TauCeti.coordinateDeriv [1, 1] w x := rfl
+      TauCeti.coordinateDeriv [0, 0] w x + TauCeti.coordinateDeriv [1, 1] w x := by rfl
 
 /-- The spatial Laplacian of any constant function vanishes identically. -/
 @[simp]
@@ -291,7 +297,7 @@ def IsSpatialUnitPeriodic (w : ℝ → TauCeti.CoordinateSpace 2 → ℝ) : Prop
 theorem isSpatialUnitPeriodic_def (w : ℝ → TauCeti.CoordinateSpace 2 → ℝ) :
     IsSpatialUnitPeriodic w ↔
       ∀ t : ℝ, Function.Periodic (w t) (EuclideanSpace.single 0 1) ∧
-        Function.Periodic (w t) (EuclideanSpace.single 1 1) := Iff.rfl
+        Function.Periodic (w t) (EuclideanSpace.single 1 1) := by exact Iff.rfl
 
 private lemma isZPeriodic_of_periodic_single {w : TauCeti.CoordinateSpace 2 → ℝ}
     (h0 : Function.Periodic w (EuclideanSpace.single 0 1))
@@ -396,20 +402,32 @@ private lemma contDiff_uncurry_const_space {f : ℝ → ℝ} (hf : ContDiff ℝ 
     ContDiff ℝ 1 (Function.uncurry fun (t : ℝ) (_ : TauCeti.CoordinateSpace 2) ↦ f t) :=
   hf.comp contDiff_fst
 
+private lemma isPrintedGrayScottClassicalSol_const_space {p : GrayScottParams} {f : ℝ → ℝ}
+    (hf : ContDiff ℝ 1 f) {c : ℝ}
+    (heq : ∀ t x, deriv f t - p.Du * spatialLaplacian (fun _ ↦ f t) x -
+      f t * (0 : ℝ) ^ 2 + p.F * (1 - f t) = 0)
+    (h0 : f 0 = c) :
+    IsPrintedGrayScottClassicalSol p (fun t _ ↦ f t) (fun _ _ ↦ 0) (fun _ ↦ c) (fun _ ↦ 0) :=
+  { contDiff_joint_u := contDiff_uncurry_const_space hf
+    contDiff_joint_v := contDiff_const
+    contDiff_space_u := fun _ ↦ contDiff_const
+    contDiff_space_v := fun _ ↦ contDiff_const
+    periodic_u := isSpatialUnitPeriodic_const_time _
+    periodic_v := isSpatialUnitPeriodic_const_time _
+    eq_u := heq
+    eq_v := fun t x ↦ by
+      have hlap : spatialLaplacian (fun _ : TauCeti.CoordinateSpace 2 ↦ (0 : ℝ)) x = 0 :=
+        spatialLaplacian_const _ x
+      simp [hlap, deriv_const]
+    init_u := fun _ _ ↦ h0
+    init_v := fun _ _ ↦ rfl }
+
 /-- The spatially homogeneous steady state `(u, v) = (1, 0)` solves the printed Gray-Scott PDE for
 every parameter choice `p`. -/
 theorem isPrintedGrayScottClassicalSol_trivialSteadyState (p : GrayScottParams) :
-    IsPrintedGrayScottClassicalSol p (fun _ _ ↦ 1) (fun _ _ ↦ 0) (fun _ ↦ 1) (fun _ ↦ 0) where
-  contDiff_joint_u := contDiff_const
-  contDiff_joint_v := contDiff_const
-  contDiff_space_u _ := contDiff_const
-  contDiff_space_v _ := contDiff_const
-  periodic_u := isSpatialUnitPeriodic_const_time _
-  periodic_v := isSpatialUnitPeriodic_const_time _
-  eq_u _ _ := by simp
-  eq_v _ _ := by simp
-  init_u _ _ := rfl
-  init_v _ _ := rfl
+    IsPrintedGrayScottClassicalSol p (fun _ _ ↦ 1) (fun _ _ ↦ 0) (fun _ ↦ 1) (fun _ ↦ 0) :=
+  isPrintedGrayScottClassicalSol_const_space contDiff_const
+    (fun _ _ ↦ by let _ := (p.Du, p.Dv, p.F, p.k); simp) rfl
 
 /-- Erratum counterexample (global negative blowup): for any positive `GrayScottParams` (in
 particular `paperGrayScottParams`), the spatially constant smooth periodic functions
@@ -427,30 +445,17 @@ theorem exists_printedGrayScott_negative_blowup {p : GrayScottParams} (hp : p.Is
   have hFu : ContDiff ℝ 1 (fun t : ℝ ↦ 1 - Real.exp (p.F * t)) :=
     contDiff_const.sub (Real.contDiff_exp.comp (contDiff_const.mul contDiff_id))
   have hsol : IsPrintedGrayScottClassicalSol p u v (fun _ ↦ 0) (fun _ ↦ 0) :=
-    { contDiff_joint_u := contDiff_uncurry_const_space hFu
-      contDiff_joint_v := contDiff_const
-      contDiff_space_u := fun _ ↦ contDiff_const
-      contDiff_space_v := fun _ ↦ contDiff_const
-      periodic_u := isSpatialUnitPeriodic_const_time _
-      periodic_v := isSpatialUnitPeriodic_const_time _
-      eq_u := fun t x ↦ by
-        have hd : HasDerivAt (fun s : ℝ ↦ 1 - Real.exp (p.F * s))
-            (-(Real.exp (p.F * t) * p.F)) t := by
-          have hexp : HasDerivAt (fun s : ℝ ↦ Real.exp (p.F * s)) (Real.exp (p.F * t) * p.F) t := by
-            simpa using (((hasDerivAt_id t).const_mul p.F).exp)
-          simpa using hexp.const_sub 1
-        change deriv (fun s : ℝ ↦ 1 - Real.exp (p.F * s)) t - p.Du * spatialLaplacian (u t) x -
-          u t x * (v t x) ^ 2 + p.F * (1 - u t x) = 0
-        rw [hd.deriv]
-        have hlap : spatialLaplacian (u t) x = 0 := spatialLaplacian_const _ x
-        rw [hlap]
-        simp only [u, v]
-        ring
-      eq_v := fun t x ↦ by
-        have hlap : spatialLaplacian (v t) x = 0 := spatialLaplacian_const _ x
-        simp [u, v, hlap, deriv_const]
-      init_u := fun _ _ ↦ by simp [u]
-      init_v := fun _ _ ↦ rfl }
+    isPrintedGrayScottClassicalSol_const_space hFu (fun t x ↦ by
+      have hd : HasDerivAt (fun s : ℝ ↦ 1 - Real.exp (p.F * s))
+          (-(Real.exp (p.F * t) * p.F)) t := by
+        have hexp : HasDerivAt (fun s : ℝ ↦ Real.exp (p.F * s)) (Real.exp (p.F * t) * p.F) t := by
+          simpa using (((hasDerivAt_id t).const_mul p.F).exp)
+        simpa using hexp.const_sub 1
+      rw [hd.deriv]
+      have hlap : spatialLaplacian (fun _ : TauCeti.CoordinateSpace 2 ↦
+          1 - Real.exp (p.F * t)) x = 0 := spatialLaplacian_const _ x
+      rw [hlap]
+      ring) (by simp)
   refine ⟨u, v, fun _ ↦ 0, fun _ ↦ 0, hsol, fun _ ↦ ⟨le_rfl, le_rfl⟩, ?_, ?_⟩
   · intro t ht _
     have hexp : 1 < Real.exp (p.F * t) := Real.one_lt_exp_iff.mpr (mul_pos hp.2.2.1 ht)
@@ -465,19 +470,92 @@ theorem exists_printedGrayScott_negative_blowup {p : GrayScottParams} (hp : p.Is
       tendsto_neg_atTop_atBot.comp hexp
     simpa [u, sub_eq_add_neg] using tendsto_const_nhds.add_atBot hneg
 
+/-- Local-in-time classical solution predicate for the verbatim printed Gray-Scott PDE on
+`Set.Ioo (-T) T` (`0 < T`): joint `C^1` on `(-T, T) × ℝ²`, spatial `C^2` and unit-periodic at each
+`t ∈ (-T, T)`, solving Eq. (4.1) on `(-T, T)`, and matching `(u0, v0)` on `\Omega = [0, 1]^2`.
+Unlike global solutions on `ℝ`, local solutions from `(0, 1)` exist before finite-time blowup. -/
+structure IsPrintedGrayScottLocalSol (p : GrayScottParams) (T : ℝ)
+    (u v : ℝ → TauCeti.CoordinateSpace 2 → ℝ)
+    (u0 v0 : TauCeti.CoordinateSpace 2 → ℝ) : Prop where
+  /-- Positive local time radius `0 < T`. -/
+  T_pos : 0 < T
+  /-- Joint `C^1` regularity of `u` on `(-T, T) × ℝ²`. -/
+  contDiff_joint_u : ContDiffOn ℝ 1 (Function.uncurry u) (Set.Ioo (-T) T ×ˢ Set.univ)
+  /-- Joint `C^1` regularity of `v` on `(-T, T) × ℝ²`. -/
+  contDiff_joint_v : ContDiffOn ℝ 1 (Function.uncurry v) (Set.Ioo (-T) T ×ˢ Set.univ)
+  /-- Spatial `C^2` regularity of `u t` for each `t ∈ (-T, T)`. -/
+  contDiff_space_u : ∀ t ∈ Set.Ioo (-T) T, ContDiff ℝ 2 (u t)
+  /-- Spatial `C^2` regularity of `v t` for each `t ∈ (-T, T)`. -/
+  contDiff_space_v : ∀ t ∈ Set.Ioo (-T) T, ContDiff ℝ 2 (v t)
+  /-- Spatial unit periodicity of `u t` for each `t ∈ (-T, T)`. -/
+  periodic_u : ∀ t ∈ Set.Ioo (-T) T,
+    Function.Periodic (u t) (EuclideanSpace.single 0 1) ∧
+      Function.Periodic (u t) (EuclideanSpace.single 1 1)
+  /-- Spatial unit periodicity of `v t` for each `t ∈ (-T, T)`. -/
+  periodic_v : ∀ t ∈ Set.Ioo (-T) T,
+    Function.Periodic (v t) (EuclideanSpace.single 0 1) ∧
+      Function.Periodic (v t) (EuclideanSpace.single 1 1)
+  /-- First printed PDE equation on `(-T, T)`. -/
+  eq_u : ∀ t ∈ Set.Ioo (-T) T, ∀ x : TauCeti.CoordinateSpace 2,
+    deriv (fun s ↦ u s x) t - p.Du * spatialLaplacian (u t) x - u t x * (v t x) ^ 2 +
+      p.F * (1 - u t x) = 0
+  /-- Second printed PDE equation on `(-T, T)`. -/
+  eq_v : ∀ t ∈ Set.Ioo (-T) T, ∀ x : TauCeti.CoordinateSpace 2,
+    deriv (fun s ↦ v s x) t - p.Dv * spatialLaplacian (v t) x + u t x * (v t x) ^ 2 -
+      (p.F + p.k) * v t x = 0
+  /-- Initial condition `u(0, x) = u_0(x)` on `\Omega`. -/
+  init_u : ∀ x ∈ grayScottDomain, u 0 x = u0 x
+  /-- Initial condition `v(0, x) = v_0(x)` on `\Omega`. -/
+  init_v : ∀ x ∈ grayScottDomain, v 0 x = v0 x
+
+/-- Non-vacuity witness for `IsPrintedGrayScottLocalSol` from initial data `(0, 1)`: via
+Picard–Lindelöf for the spatially homogeneous polynomial ODE, every parameter tuple `p` admits a
+local classical solution on `(-T, T)` (`T > 0`). -/
+theorem exists_printedGrayScottLocalSol_zero_one (p : GrayScottParams) :
+    ∃ (T : ℝ) (u v : ℝ → TauCeti.CoordinateSpace 2 → ℝ),
+      IsPrintedGrayScottLocalSol p T u v (fun _ ↦ 0) (fun _ ↦ 1) := by
+  let f : ℝ × ℝ → ℝ × ℝ := fun z ↦
+    (z.1 * z.2 ^ 2 - p.F * (1 - z.1), -z.1 * z.2 ^ 2 + (p.F + p.k) * z.2)
+  have hf_smooth : ContDiff ℝ 1 f := by dsimp only [f]; fun_prop
+  obtain ⟨α, hα0, T, hT, hode⟩ := (hf_smooth.contDiffAt (x := ((0 : ℝ), (1 : ℝ))))
+    |>.exists_forall_mem_closedBall_exists_eq_forall_mem_Ioo_hasDerivAt₀ 0
+  simp only [zero_sub, zero_add] at hode
+  have hα_cont : ContinuousOn α (Set.Ioo (-T) T) :=
+    fun t ht ↦ (hode t ht).continuousAt.continuousWithinAt
+  have hα_cd : ContDiffOn ℝ 1 α (Set.Ioo (-T) T) := by
+    rw [contDiffOn_one_iff_derivWithin isOpen_Ioo.uniqueDiffOn]
+    refine ⟨fun t ht ↦ (hode t ht).differentiableAt.differentiableWithinAt,
+      (hf_smooth.continuous.comp_continuousOn hα_cont).congr fun t ht ↦ ?_⟩
+    rw [derivWithin_of_isOpen isOpen_Ioo ht, (hode t ht).deriv]; rfl
+  refine ⟨T, fun t _ ↦ (α t).1, fun t _ ↦ (α t).2,
+    ⟨hT, (contDiffOn_fst.comp hα_cd fun _ _ ↦ Set.mem_univ _).comp contDiffOn_fst fun _ hz ↦ hz.1,
+      (contDiffOn_snd.comp hα_cd fun _ _ ↦ Set.mem_univ _).comp contDiffOn_fst fun _ hz ↦ hz.1,
+      fun _ _ ↦ contDiff_const, fun _ _ ↦ contDiff_const,
+      fun _ _ ↦ ⟨fun _ ↦ rfl, fun _ ↦ rfl⟩, fun _ _ ↦ ⟨fun _ ↦ rfl, fun _ ↦ rfl⟩,
+      ?_, ?_, fun _ _ ↦ by simp [hα0], fun _ _ ↦ by simp [hα0]⟩⟩
+  · intro t ht x
+    have hd : HasDerivAt (fun s ↦ (α s).1) (f (α t)).1 t :=
+      (hasFDerivAt_fst (𝕜 := ℝ) (E := ℝ) (F := ℝ) (p := α t)).comp_hasDerivAt t (hode t ht)
+    rw [hd.deriv, spatialLaplacian_const]; dsimp only [f]; ring
+  · intro t ht x
+    have hd : HasDerivAt (fun s ↦ (α s).2) (f (α t)).2 t :=
+      (hasFDerivAt_snd (𝕜 := ℝ) (E := ℝ) (F := ℝ) (p := α t)).comp_hasDerivAt t (hode t ht)
+    rw [hd.deriv, spatialLaplacian_const]; dsimp only [f]; ring
+
 /-- Erratum counterexample (immediate positivity violation from `(0, 1)`): for any positive
-`GrayScottParams`, any classical solution of the printed PDE with initial data `(u_0, v_0) = (0, 1)`
-satisfies `\partial_t u(0, x) = -p.F < 0` and `\partial_t v(0, x) = p.F + p.k > 0`, so `u`
-becomes strictly negative immediately after `t = 0`. -/
+`GrayScottParams`, any local classical solution of the printed PDE on `(-T, T)` with initial data
+`(u_0, v_0) = (0, 1)` satisfies `\partial_t u(0, x) = -p.F < 0` and
+`\partial_t v(0, x) = p.F + p.k > 0`, so `u` becomes strictly negative immediately after `t = 0`. -/
 theorem printedGrayScott_immediate_negativity_of_zero_one {p : GrayScottParams}
-    (hp : p.IsPositive) {u v : ℝ → TauCeti.CoordinateSpace 2 → ℝ}
-    (hsol : IsPrintedGrayScottClassicalSol p u v (fun _ ↦ 0) (fun _ ↦ 1))
+    (hp : p.IsPositive) {T : ℝ} {u v : ℝ → TauCeti.CoordinateSpace 2 → ℝ}
+    (hsol : IsPrintedGrayScottLocalSol p T u v (fun _ ↦ 0) (fun _ ↦ 1))
     (x : TauCeti.CoordinateSpace 2) :
     deriv (fun s ↦ u s x) 0 = -p.F ∧
       deriv (fun s ↦ v s x) 0 = p.F + p.k ∧
       ∀ᶠ t in 𝓝[>] (0 : ℝ), u t x < 0 := by
-  have hper_u := (isZPeriodic_iff_periodic_single_two (u 0)).mpr (hsol.periodic_u 0)
-  have hper_v := (isZPeriodic_iff_periodic_single_two (v 0)).mpr (hsol.periodic_v 0)
+  have h0T : (0 : ℝ) ∈ Set.Ioo (-T) T := ⟨neg_lt_zero.mpr hsol.T_pos, hsol.T_pos⟩
+  have hper_u := (isZPeriodic_iff_periodic_single_two (u 0)).mpr (hsol.periodic_u 0 h0T)
+  have hper_v := (isZPeriodic_iff_periodic_single_two (v 0)).mpr (hsol.periodic_v 0 h0T)
   have hu0_all : ∀ y : TauCeti.CoordinateSpace 2, u 0 y = 0 := by
     intro y
     let k : Fin 2 → ℤ := fun i ↦ ⌊y i⌋
@@ -508,17 +586,21 @@ theorem printedGrayScott_immediate_negativity_of_zero_one {p : GrayScottParams}
     have hv_fun : v 0 = fun _ ↦ (1 : ℝ) := funext hv0_all
     rw [hv_fun]
     exact spatialLaplacian_const 1 x
-  have heqU := hsol.eq_u 0 x
-  have heqV := hsol.eq_v 0 x
+  have heqU := hsol.eq_u 0 h0T x
+  have heqV := hsol.eq_v 0 h0T x
   rw [hlapU, hu0_all x] at heqU
   rw [hlapV, hu0_all x, hv0_all x] at heqV
   have hdu : deriv (fun s ↦ u s x) 0 = -p.F := by linarith
   have hdv : deriv (fun s ↦ v s x) 0 = p.F + p.k := by linarith
   refine ⟨hdu, hdv, ?_⟩
   have hdiff : DifferentiableAt ℝ (fun s ↦ u s x) 0 := by
-    have h1 : ContDiff ℝ 1 (fun s ↦ u s x) :=
-      hsol.contDiff_joint_u.comp (contDiff_id.prodMk contDiff_const)
-    exact (h1.differentiable one_ne_zero) 0
+    have hopen : IsOpen (Set.Ioo (-T) T ×ˢ (Set.univ : Set (TauCeti.CoordinateSpace 2))) :=
+      isOpen_Ioo.prod isOpen_univ
+    have h1 : ContDiffAt ℝ 1 (Function.uncurry u) (0, x) :=
+      hsol.contDiff_joint_u.contDiffAt (hopen.mem_nhds ⟨h0T, Set.mem_univ x⟩)
+    have h1s : ContDiffAt ℝ 1 (fun s ↦ u s x) 0 :=
+      h1.comp 0 (contDiffAt_id.prodMk contDiffAt_const)
+    exact h1s.differentiableAt one_ne_zero
   have hslope : Tendsto (fun t : ℝ ↦ t⁻¹ * (u (0 + t) x - u 0 x)) (𝓝[>] 0) (𝓝 (-p.F)) := by
     rw [← hdu]
     simpa [smul_eq_mul] using hdiff.hasDerivAt.tendsto_slope_zero_right
@@ -530,20 +612,32 @@ theorem printedGrayScott_immediate_negativity_of_zero_one {p : GrayScottParams}
   exact (mul_neg_iff.mp ht_prod).elim (fun ⟨_, h2⟩ ↦ h2)
     (fun ⟨h1, _⟩ ↦ absurd h1 (inv_pos.mpr ht_pos).not_gt)
 
+private lemma isGrayScottClassicalSol_const_space {p : GrayScottParams} {f : ℝ → ℝ}
+    (hf : ContDiff ℝ 1 f) {c : ℝ}
+    (heq : ∀ t x, deriv f t - p.Du * spatialLaplacian (fun _ ↦ f t) x +
+      f t * (0 : ℝ) ^ 2 - p.F * (1 - f t) = 0)
+    (h0 : f 0 = c) :
+    IsGrayScottClassicalSol p (fun t _ ↦ f t) (fun _ _ ↦ 0) (fun _ ↦ c) (fun _ ↦ 0) :=
+  { contDiff_joint_u := contDiff_uncurry_const_space hf
+    contDiff_joint_v := contDiff_const
+    contDiff_space_u := fun _ ↦ contDiff_const
+    contDiff_space_v := fun _ ↦ contDiff_const
+    periodic_u := isSpatialUnitPeriodic_const_time _
+    periodic_v := isSpatialUnitPeriodic_const_time _
+    eq_u := heq
+    eq_v := fun t x ↦ by
+      have hlap : spatialLaplacian (fun _ : TauCeti.CoordinateSpace 2 ↦ (0 : ℝ)) x = 0 :=
+        spatialLaplacian_const _ x
+      simp [hlap, deriv_const]
+    init_u := fun _ _ ↦ h0
+    init_v := fun _ _ ↦ rfl }
+
 /-- The spatially homogeneous steady state `(u, v) = (1, 0)` solves the sign-repaired Gray-Scott
 PDE for every parameter choice `p`. -/
 theorem isGrayScottClassicalSol_trivialSteadyState (p : GrayScottParams) :
-    IsGrayScottClassicalSol p (fun _ _ ↦ 1) (fun _ _ ↦ 0) (fun _ ↦ 1) (fun _ ↦ 0) where
-  contDiff_joint_u := contDiff_const
-  contDiff_joint_v := contDiff_const
-  contDiff_space_u _ := contDiff_const
-  contDiff_space_v _ := contDiff_const
-  periodic_u := isSpatialUnitPeriodic_const_time _
-  periodic_v := isSpatialUnitPeriodic_const_time _
-  eq_u _ _ := by simp
-  eq_v _ _ := by simp
-  init_u _ _ := rfl
-  init_v _ _ := rfl
+    IsGrayScottClassicalSol p (fun _ _ ↦ 1) (fun _ _ ↦ 0) (fun _ ↦ 1) (fun _ ↦ 0) :=
+  isGrayScottClassicalSol_const_space contDiff_const
+    (fun _ _ ↦ by let _ := (p.Du, p.Dv, p.F, p.k); simp) rfl
 
 /-- Under the sign-repaired Gray-Scott PDE with positive parameters, spatially uniform initial
 data `(c, 0)` with `c ∈ [0, 1]` yields the global smooth periodic solution
@@ -561,31 +655,18 @@ theorem isGrayScottClassicalSol_uniform_u_inv {p : GrayScottParams} (hp : p.IsPo
     contDiff_const.add
       (contDiff_const.mul (Real.contDiff_exp.comp (contDiff_const.mul contDiff_id)))
   have hsol : IsGrayScottClassicalSol p u v (fun _ ↦ c) (fun _ ↦ 0) :=
-    { contDiff_joint_u := contDiff_uncurry_const_space hFu
-      contDiff_joint_v := contDiff_const
-      contDiff_space_u := fun _ ↦ contDiff_const
-      contDiff_space_v := fun _ ↦ contDiff_const
-      periodic_u := isSpatialUnitPeriodic_const_time _
-      periodic_v := isSpatialUnitPeriodic_const_time _
-      eq_u := fun t x ↦ by
-        have hd : HasDerivAt (fun s : ℝ ↦ 1 + (c - 1) * Real.exp (-p.F * s))
-            ((c - 1) * (Real.exp (-p.F * t) * (-p.F))) t := by
-          have hexp : HasDerivAt (fun s : ℝ ↦ Real.exp (-p.F * s))
-              (Real.exp (-p.F * t) * (-p.F)) t := by
-            simpa using (((hasDerivAt_id t).const_mul (-p.F)).exp)
-          simpa using (hexp.const_mul (c - 1)).const_add 1
-        change deriv (fun s : ℝ ↦ 1 + (c - 1) * Real.exp (-p.F * s)) t -
-          p.Du * spatialLaplacian (u t) x + u t x * (v t x) ^ 2 - p.F * (1 - u t x) = 0
-        rw [hd.deriv]
-        have hlap : spatialLaplacian (u t) x = 0 := spatialLaplacian_const _ x
-        rw [hlap]
-        simp only [u, v]
-        ring
-      eq_v := fun t x ↦ by
-        have hlap : spatialLaplacian (v t) x = 0 := spatialLaplacian_const _ x
-        simp [u, v, hlap, deriv_const]
-      init_u := fun _ _ ↦ by simp [u]
-      init_v := fun _ _ ↦ rfl }
+    isGrayScottClassicalSol_const_space hFu (fun t x ↦ by
+      have hd : HasDerivAt (fun s : ℝ ↦ 1 + (c - 1) * Real.exp (-p.F * s))
+          ((c - 1) * (Real.exp (-p.F * t) * (-p.F))) t := by
+        have hexp : HasDerivAt (fun s : ℝ ↦ Real.exp (-p.F * s))
+            (Real.exp (-p.F * t) * (-p.F)) t := by
+          simpa using (((hasDerivAt_id t).const_mul (-p.F)).exp)
+        simpa using (hexp.const_mul (c - 1)).const_add 1
+      rw [hd.deriv]
+      have hlap : spatialLaplacian (fun _ : TauCeti.CoordinateSpace 2 ↦
+          1 + (c - 1) * Real.exp (-p.F * t)) x = 0 := spatialLaplacian_const _ x
+      rw [hlap]
+      ring) (by simp)
   refine ⟨hsol, ?_, ?_⟩
   · intro t ht _
     have hexp_pos : 0 < Real.exp (-p.F * t) := Real.exp_pos _
@@ -839,16 +920,16 @@ end ContinuousPDE
 section FiniteDifferenceModel
 
 /-- Spatial grid resolution `N = 64` per axis in the Gray-Scott finite-difference scheme. -/
-def grayScottGridSize : ℕ := 64
+@[expose] def grayScottGridSize : ℕ := 64
 
 /-- Number of explicit time steps `5000` over `[0, 2000]`. -/
-def grayScottTimeSteps : ℕ := 5000
+@[expose] def grayScottTimeSteps : ℕ := 5000
 
 /-- Final time horizon `T = 2000`. -/
 def grayScottHorizon : ℝ := 2000
 
 /-- Definitional expansion of `grayScottHorizon`. -/
-lemma grayScottHorizon_def : grayScottHorizon = 2000 := rfl
+lemma grayScottHorizon_def : grayScottHorizon = 2000 := by rfl
 
 /-- Time step size `\Delta t = 2000 / 5000 = 2 / 5`. -/
 noncomputable def grayScottDt : ℝ := 2000 / 5000
@@ -859,7 +940,7 @@ theorem grayScottDt_eq : grayScottDt = 2 / 5 := by
   norm_num
 
 /-- Uniform grid spacing `h = 1 / 64` on `[0, 1]^2`. -/
-noncomputable def grayScottH : ℝ := 1 / 64
+@[expose] noncomputable def grayScottH : ℝ := 1 / 64
 
 /-- Spatial coordinate in `\Omega = [0, 1]^2` associated to a grid index
 `(i, j) ∈ ZMod 64 × ZMod 64`. -/
@@ -868,17 +949,17 @@ noncomputable def grayScottGridPoint (p : ZMod 64 × ZMod 64) : TauCeti.Coordina
 
 /-- Definitional expansion of `grayScottGridPoint`. -/
 lemma grayScottGridPoint_def (p : ZMod 64 × ZMod 64) :
-    grayScottGridPoint p = WithLp.toLp 2 ![(p.1.val : ℝ) / 64, (p.2.val : ℝ) / 64] := rfl
+    grayScottGridPoint p = WithLp.toLp 2 ![(p.1.val : ℝ) / 64, (p.2.val : ℝ) / 64] := by rfl
 
 /-- First coordinate of `grayScottGridPoint`. -/
 @[simp, grind =]
 lemma grayScottGridPoint_apply_zero (p : ZMod 64 × ZMod 64) :
-    grayScottGridPoint p 0 = (p.1.val : ℝ) / 64 := rfl
+    grayScottGridPoint p 0 = (p.1.val : ℝ) / 64 := by rfl
 
 /-- Second coordinate of `grayScottGridPoint`. -/
 @[simp, grind =]
 lemma grayScottGridPoint_apply_one (p : ZMod 64 × ZMod 64) :
-    grayScottGridPoint p 1 = (p.2.val : ℝ) / 64 := rfl
+    grayScottGridPoint p 1 = (p.2.val : ℝ) / 64 := by rfl
 
 /-- Every `grayScottGridPoint p` lies in `grayScottDomain`. -/
 theorem grayScottGridPoint_mem_domain (p : ZMod 64 × ZMod 64) :
@@ -904,7 +985,7 @@ def grayScottFDDiscreteLaplacian (u : ZMod 64 × ZMod 64 → ℝ) :
 /-- Definitional expansion of `grayScottFDDiscreteLaplacian`. -/
 theorem grayScottFDDiscreteLaplacian_def (u : ZMod 64 × ZMod 64 → ℝ) :
     grayScottFDDiscreteLaplacian u =
-      -((64 : ℝ) ^ 2) • ((Matrix.periodicLaplacian2D 64).mulVec u) :=
+      -((64 : ℝ) ^ 2) • ((Matrix.periodicLaplacian2D 64).mulVec u) := by
   rfl
 
 /-- Five-point stencil evaluation of `grayScottFDDiscreteLaplacian`. -/
@@ -939,14 +1020,14 @@ theorem grayScottFDStep_def (p : GrayScottParams) (dt : ℝ)
        fun idx ↦
         state.2 idx +
           dt * (p.Dv * grayScottFDDiscreteLaplacian state.2 idx +
-            state.1 idx * state.2 idx ^ 2 - (p.F + p.k) * state.2 idx)) := rfl
+            state.1 idx * state.2 idx ^ 2 - (p.F + p.k) * state.2 idx)) := by rfl
 
 /-- Initial `u_0` values sampled on the `64 × 64` periodic grid. -/
-noncomputable def grayScottFDInitU0 : ZMod 64 × ZMod 64 → ℝ :=
+@[expose] noncomputable def grayScottFDInitU0 : ZMod 64 × ZMod 64 → ℝ :=
   fun p ↦ grayScottU0 (grayScottGridPoint p)
 
 /-- Initial `v_0` values sampled on the `64 × 64` periodic grid. -/
-noncomputable def grayScottFDInitV0 : ZMod 64 × ZMod 64 → ℝ :=
+@[expose] noncomputable def grayScottFDInitV0 : ZMod 64 × ZMod 64 → ℝ :=
   fun p ↦ grayScottV0 (grayScottGridPoint p)
 
 /-- On every grid node, the sampled initial concentrations sum to `1`. -/
@@ -964,7 +1045,7 @@ noncomputable def grayScottFDPhysical (p : GrayScottParams)
 /-- Definitional expansion of `grayScottFDPhysical`. -/
 theorem grayScottFDPhysical_def (p : GrayScottParams)
     (u0 v0 : ZMod 64 × ZMod 64 → ℝ) (n : ℕ) :
-    grayScottFDPhysical p u0 v0 n = (grayScottFDStep p grayScottDt)^[n] (u0, v0) := rfl
+    grayScottFDPhysical p u0 v0 n = (grayScottFDStep p grayScottDt)^[n] (u0, v0) := by rfl
 
 /-- Discrete periodic mass-balance identity per explicit forward-Euler step: the discrete
 Laplacian terms sum to `0` by `Matrix.sum_periodicLaplacian2D_mulVec`, and the reaction terms
@@ -1090,16 +1171,16 @@ def IsGrayScottSynArch (Φ : NeuralNetwork.ANN) : Prop :=
 
 /-- Definitional expansion of `IsGrayScottSynArch`. -/
 theorem isGrayScottSynArch_def (Φ : NeuralNetwork.ANN) :
-    IsGrayScottSynArch Φ ↔ Φ.dims = [3, 128, 128, 128, 128, 2] := Iff.rfl
+    IsGrayScottSynArch Φ ↔ Φ.dims = [3, 128, 128, 128, 128, 2] := by exact Iff.rfl
 
 /-- Characterization of `IsGrayScottSynArch`. -/
 @[simp, grind =]
 theorem isGrayScottSynArch_iff (Φ : NeuralNetwork.ANN) :
-    IsGrayScottSynArch Φ ↔ Φ.dims = [3, 128, 128, 128, 128, 2] := Iff.rfl
+    IsGrayScottSynArch Φ ↔ Φ.dims = [3, 128, 128, 128, 128, 2] := by exact Iff.rfl
 
 /-- Construct a five-layer `NeuralNetwork.ANN` with architecture `[3, 128, 128, 128, 128, 2]` from
 five compatible affine layers. -/
-def mkGrayScottSynNN
+@[expose] def mkGrayScottSynNN
     (L1 : NeuralNetwork.AffineLayer 3 128)
     (L2 : NeuralNetwork.AffineLayer 128 128)
     (L3 : NeuralNetwork.AffineLayer 128 128)
@@ -1113,7 +1194,7 @@ def mkGrayScottSynNN
 
 /-- Zero-initialized Gray-Scott synthetic neural network of architecture
 `[3, 128, 128, 128, 128, 2]`. -/
-def zeroGrayScottSynNN : NeuralNetwork.ANN :=
+@[expose] def zeroGrayScottSynNN : NeuralNetwork.ANN :=
   mkGrayScottSynNN ⟨0, 0⟩ ⟨0, 0⟩ ⟨0, 0⟩ ⟨0, 0⟩ ⟨0, 0⟩
 
 /-- Every `mkGrayScottSynNN` satisfies `IsGrayScottSynArch`. -/
@@ -1223,7 +1304,7 @@ section RelativeL2AndTables
 
 /-- Flatten a discrete space-time `(u, v)` rollout over `0..5000` time steps and the `64 × 64`
 spatial grid into a scalar profile indexed by `Fin (5000 + 1) × (ZMod 64 × ZMod 64) × Fin 2`. -/
-def grayScottFlattenField
+@[expose] def grayScottFlattenField
     (u : ℕ → (ZMod 64 × ZMod 64 → ℝ) × (ZMod 64 × ZMod 64 → ℝ))
     (idx : Fin (grayScottTimeSteps + 1) × (ZMod 64 × ZMod 64) × Fin 2) : ℝ :=
   if idx.2.2 = 0 then (u idx.1.1).1 idx.2.1 else (u idx.1.1).2 idx.2.1
@@ -1240,7 +1321,7 @@ theorem grayScottDiscreteRelL2Error_def
     (uRef uApprox : ℕ → (ZMod 64 × ZMod 64 → ℝ) × (ZMod 64 × ZMod 64 → ℝ)) :
     grayScottDiscreteRelL2Error uRef uApprox =
       NumericalAnalysis.relativeL2Error
-        (grayScottFlattenField uRef) (grayScottFlattenField uApprox) := rfl
+        (grayScottFlattenField uRef) (grayScottFlattenField uApprox) := by rfl
 
 /-- Nonnegativity of `grayScottDiscreteRelL2Error`. -/
 theorem grayScottDiscreteRelL2Error_nonneg
@@ -1277,7 +1358,7 @@ theorem grayScottContinuousRelL2Error_def
     grayScottContinuousRelL2Error u uApprox =
       Real.sqrt
           (∫ p in grayScottDomain ×ˢ Set.Icc (0 : ℝ) grayScottHorizon, ‖u p - uApprox p‖ ^ 2) /
-        Real.sqrt (∫ p in grayScottDomain ×ˢ Set.Icc (0 : ℝ) grayScottHorizon, ‖u p‖ ^ 2) :=
+        Real.sqrt (∫ p in grayScottDomain ×ˢ Set.Icc (0 : ℝ) grayScottHorizon, ‖u p‖ ^ 2) := by
   rfl
 
 /-- Nonnegativity of `grayScottContinuousRelL2Error`. -/
@@ -1293,13 +1374,22 @@ theorem grayScottContinuousRelL2Error_self
     grayScottContinuousRelL2Error u u = 0 := by
   simp [grayScottContinuousRelL2Error_def]
 
-/-- Degenerate totalized-division behavior: when the reference field is identically `0`,
-`grayScottContinuousRelL2Error` evaluates to `0`. -/
+/-- When the reference field is identically `0`, `grayScottContinuousRelL2Error` evaluates to `0`
+(under totalized division in `ℝ`). -/
 @[simp, grind =]
 theorem grayScottContinuousRelL2Error_zero_left
     (uApprox : TauCeti.CoordinateSpace 2 × ℝ → EuclideanSpace ℝ (Fin 2)) :
     grayScottContinuousRelL2Error 0 uApprox = 0 := by
   simp [grayScottContinuousRelL2Error_def]
+
+/-- When the reference field has strictly positive `L^2(\Omega × [0, 2000])` norm, the zero
+approximation achieves relative error `1`. -/
+theorem grayScottContinuousRelL2Error_zero_right
+    {u : TauCeti.CoordinateSpace 2 × ℝ → EuclideanSpace ℝ (Fin 2)}
+    (hu : 0 < ∫ p in grayScottDomain ×ˢ Set.Icc (0 : ℝ) grayScottHorizon, ‖u p‖ ^ 2) :
+    grayScottContinuousRelL2Error u 0 = 1 := by
+  simp only [grayScottContinuousRelL2Error_def, Pi.zero_apply, sub_zero]
+  exact div_self (Real.sqrt_pos.mpr hu).ne'
 
 /-- Scale invariance of `grayScottContinuousRelL2Error` under any nonzero scalar factor `c ≠ 0`. -/
 theorem grayScottContinuousRelL2Error_smul {c : ℝ} (hc : c ≠ 0)
@@ -1326,7 +1416,7 @@ theorem grayScott_table_error_ordering :
 
 /-- Diffusivity parameters identified by the HYCO Physical model in the Gray-Scott benchmark:
 `D_u = 1.989 × 10⁻⁶`, `D_v = 0.799 × 10⁻⁶`. -/
-noncomputable def paperGrayScottHYCOParams : GrayScottParams where
+@[expose] noncomputable def paperGrayScottHYCOParams : GrayScottParams where
   Du := 1.989 * (10 : ℝ) ^ (-6 : ℤ)
   Dv := 0.799 * (10 : ℝ) ^ (-6 : ℤ)
   F := 0.018
@@ -1334,7 +1424,7 @@ noncomputable def paperGrayScottHYCOParams : GrayScottParams where
 
 /-- Diffusivity parameters identified by the PINN baseline in the Gray-Scott benchmark:
 `D_u = 0.0999 × 10⁻⁶`, `D_v = 0.0381 × 10⁻⁶`. -/
-noncomputable def paperGrayScottPINNParams : GrayScottParams where
+@[expose] noncomputable def paperGrayScottPINNParams : GrayScottParams where
   Du := 0.0999 * (10 : ℝ) ^ (-6 : ℤ)
   Dv := 0.0381 * (10 : ℝ) ^ (-6 : ℤ)
   F := 0.018
@@ -1365,22 +1455,6 @@ theorem grayScott_table_param_relError_comparison :
       NumericalAnalysis.relativeL2Error refVec hycoVec <
         NumericalAnalysis.relativeL2Error refVec pinnVec := by
   intro refVec hycoVec pinnVec
-  have h1 : |paperGrayScottHYCOParams.Du - paperGrayScottParams.Du| /
-      paperGrayScottParams.Du < 1 / 100 := by
-    simp only [paperGrayScottHYCOParams, paperGrayScottParams]
-    norm_num
-  have h2 : |paperGrayScottHYCOParams.Dv - paperGrayScottParams.Dv| /
-      paperGrayScottParams.Dv < 1 / 100 := by
-    simp only [paperGrayScottHYCOParams, paperGrayScottParams]
-    norm_num
-  have h3 : 95 / 100 < |paperGrayScottPINNParams.Du - paperGrayScottParams.Du| /
-      paperGrayScottParams.Du := by
-    simp only [paperGrayScottPINNParams, paperGrayScottParams]
-    norm_num
-  have h4 : 95 / 100 < |paperGrayScottPINNParams.Dv - paperGrayScottParams.Dv| /
-      paperGrayScottParams.Dv := by
-    simp only [paperGrayScottPINNParams, paperGrayScottParams]
-    norm_num
   have hden : 0 < NumericalAnalysis.l2GridNorm refVec := by
     rw [NumericalAnalysis.l2GridNorm_pos_iff]
     intro hzero
@@ -1395,7 +1469,10 @@ theorem grayScott_table_param_relError_comparison :
       Matrix.cons_val_fin_one, refVec, hycoVec, pinnVec, paperGrayScottParams,
       paperGrayScottHYCOParams, paperGrayScottPINNParams]
     norm_num
-  refine ⟨h1, h2, h3, h4, ?_⟩
+  refine ⟨by simp only [paperGrayScottHYCOParams, paperGrayScottParams]; norm_num,
+    by simp only [paperGrayScottHYCOParams, paperGrayScottParams]; norm_num,
+    by simp only [paperGrayScottPINNParams, paperGrayScottParams]; norm_num,
+    by simp only [paperGrayScottPINNParams, paperGrayScottParams]; norm_num, ?_⟩
   rw [NumericalAnalysis.relativeL2Error_def, NumericalAnalysis.relativeL2Error_def]
   exact div_lt_div_of_pos_right hnorm_lt hden
 

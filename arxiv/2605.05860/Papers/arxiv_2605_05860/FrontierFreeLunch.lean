@@ -52,23 +52,21 @@ This module formalizes Section 5 of Hori and Sekitani (`arXiv:2605.05860v1`):
 
 ## Source correspondence
 
-- Section 5 (`\label{sec:Comp}`):
-  - Dual weight set $W$ and trade-off multiplier simplex (`\label{eqPW}`, `\label{eqVC}`,
-    `\label{eqUC}`): `vecMul_sub_vecMul_nonneg_iff`, `dualWeightSet`, `multiplierSimplex`,
+- Section 5 (Frontier Assumption Check and Free Lunch Issue):
+  - Dual weight set $W$ and trade-off multiplier simplex (Theorem 5.1):
+    `vecMul_sub_vecMul_nonneg_iff`, `dualWeightSet`, `multiplierSimplex`,
     `convex_multiplierSimplex`, `isCompact_multiplierSimplex`,
     `dualWeightSet_nonempty_iff_multiplierSimplex_nonempty`, `optInputWeight`, `optOutputWeight`,
     `isLeast_optInputWeight`, `isLeast_optOutputWeight`, `optInputWeight_le_of_mem`,
     `optOutputWeight_le_of_mem`.
   - Dual representation of $P$ and LP sufficient condition for $\partial^s(P) = \partial^w(P)$
-    (`\label{Le4a.ineff}`, `\label{eqPW}`, `\label{assumption}`):
-    `FacetPresentation.normalized_mem_dualWeightSet`, `polyhedralPPS_eq_dualWeightSet`,
-    `polyhedralPPS_ne_univ_iff_multiplierSimplex_nonempty`,
+    (Theorem 5.1): `FacetPresentation.normalized_mem_dualWeightSet`,
+    `polyhedralPPS_eq_dualWeightSet`, `polyhedralPPS_ne_univ_iff_multiplierSimplex_nonempty`,
     `polyhedralPPS_ne_univ_of_multiplierSimplex_nonempty`,
     `strongEffFrontier_eq_weakEffFrontier_of_pos_optWeights`.
-  - Free lunch characterization (`\label{FreelunchCheck}`, `\label{Free}`, `\label{DFree}`):
-    `freeLunchFeasible`, `isClosed_freeLunchFeasible`, `isBounded_freeLunchFeasible`,
-    `isCompact_freeLunchFeasible`, `exists_isGreatest_freeLunch_of_zero_mem`,
-    `exists_pos_isGreatest_freeLunch_iff`.
+  - Free lunch characterization (Theorem 5.2, program `(Free)`): `freeLunchFeasible`,
+    `isClosed_freeLunchFeasible`, `isBounded_freeLunchFeasible`, `isCompact_freeLunchFeasible`,
+    `exists_isGreatest_freeLunch_of_zero_mem`, `exists_pos_isGreatest_freeLunch_iff`.
 -/
 
 public section
@@ -560,14 +558,12 @@ theorem polyhedralPPS_ne_univ_of_multiplierSimplex_nonempty {n m s K : ℕ} [NeZ
   (polyhedralPPS_ne_univ_iff_multiplierSimplex_nonempty X Y Rminus Rplus).mpr hFeas
 
 /-- Linear-programming sufficient condition for $\partial^s(P) = \partial^w(P)$
-(`[NeZero m]`, `[NeZero s]`, `[NeZero n]`): if `multiplierSimplex Rminus Rplus` is nonempty and
-every optimal coordinate weight satisfies $v_i^* > 0$ and $u_r^* > 0$, then the strongly and
-weakly efficient frontiers of $P$ coincide. -/
+(`[NeZero m]`, `[NeZero s]`, `[NeZero n]`): if every optimal coordinate weight satisfies
+$v_i^* > 0$ and $u_r^* > 0$, then the strongly and weakly efficient frontiers of $P$ coincide. -/
 theorem strongEffFrontier_eq_weakEffFrontier_of_pos_optWeights {n m s K : ℕ}
     [NeZero m] [NeZero s] [NeZero n]
     (X : Fin n → Fin m → ℝ) (Y : Fin n → Fin s → ℝ)
     {Rminus : Matrix (Fin m) (Fin K) ℝ} {Rplus : Matrix (Fin s) (Fin K) ℝ}
-    (hFeas : (multiplierSimplex Rminus Rplus).Nonempty)
     (hv : ∀ i, 0 < optInputWeight Rminus Rplus i)
     (hu : ∀ r, 0 < optOutputWeight Rminus Rplus r) :
     strongEffFrontier (polyhedralPPS X Y Rminus Rplus) =
@@ -578,6 +574,7 @@ theorem strongEffFrontier_eq_weakEffFrontier_of_pos_optWeights {n m s K : ℕ}
   have hS : 0 < S := F.normal_sum_pos l
   have hnorm : (S⁻¹ • F.inputNormal l, S⁻¹ • F.outputNormal l) ∈
       multiplierSimplex Rminus Rplus := F.normalized_mem_multiplierSimplex l
+  have hFeas : (multiplierSimplex Rminus Rplus).Nonempty := ⟨_, hnorm⟩
   refine ⟨mem_posOrthant_iff.mpr fun i ↦ ?_, mem_posOrthant_iff.mpr fun r ↦ ?_⟩
   · have hle : optInputWeight Rminus Rplus i ≤ S⁻¹ * F.inputNormal l i :=
       (isLeast_optInputWeight hFeas i).2 ⟨_, hnorm, rfl⟩
@@ -716,16 +713,18 @@ theorem exists_isGreatest_freeLunch_of_zero_mem {n m s K : ℕ} [NeZero n]
   obtain ⟨val, hval⟩ := hcomp.exists_isGreatest ⟨0, 0, h0_mem, by simp⟩
   exact ⟨val, hval.2 ⟨0, h0_mem, by simp⟩, hval⟩
 
-/-- Free lunch characterization (`[NeZero n]`): assuming `multiplierSimplex Rminus Rplus` is
-nonempty and every optimal output weight satisfies $u_r^* > 0$, the free-lunch linear program
+/-- Free lunch characterization (`[NeZero n]`): assuming each coordinate LP
+$\min \{ u_r \mid (v, u) \in \mathrm{multiplierSimplex} \}$ attains a strictly positive optimal
+value $u_r^* > 0$, the free-lunch linear program
 $\max \{\sum_r d_r \mid (0, d) \in P,\, d \in \mathbb{R}^s_+\}$ attains a strictly positive
 optimal value if and only if there exists $y \in \bar{\mathbb{R}}^s_+$ such that
 $(0, y) \in T_{\mathrm{VRS\text{-}TO}}$. -/
 theorem exists_pos_isGreatest_freeLunch_iff {n m s K : ℕ} [NeZero n]
     (X : Fin n → Fin m → ℝ) (Y : Fin n → Fin s → ℝ)
     {Rminus : Matrix (Fin m) (Fin K) ℝ} {Rplus : Matrix (Fin s) (Fin K) ℝ}
-    (hFeas : (multiplierSimplex Rminus Rplus).Nonempty)
-    (hu : ∀ r, 0 < optOutputWeight Rminus Rplus r) :
+    (hu : ∀ r, 0 < optOutputWeight Rminus Rplus r ∧
+      IsLeast ((fun vu : (Fin m → ℝ) × (Fin s → ℝ) ↦ vu.2 r) ''
+        multiplierSimplex Rminus Rplus) (optOutputWeight Rminus Rplus r)) :
     (∃ val > 0, IsGreatest
       ((fun d : Fin s → ℝ ↦ ∑ r, d r) '' freeLunchFeasible X Y Rminus Rplus) val) ↔
       ∃ y ∈ nonnegNonzero s, (0, y) ∈ vrsTradeOffPPS X Y Rminus Rplus := by
@@ -739,11 +738,14 @@ theorem exists_pos_isGreatest_freeLunch_iff {n m s K : ℕ} [NeZero n]
       linarith
     exact ⟨d, hd_nz, mem_vrsTradeOffPPS_iff.mpr ⟨hdP, zero_mem_nonnegOrthant m, hd_nz⟩⟩
   · rintro ⟨y, hy_nz, hy_vrs⟩
+    obtain ⟨_, r₀, _⟩ := mem_nonnegNonzero_iff_exists_pos.mp hy_nz
+    obtain ⟨vu, hvu, _⟩ := (hu r₀).2.1
+    have hFeas : (multiplierSimplex Rminus Rplus).Nonempty := ⟨vu, hvu⟩
     have hy_feas : y ∈ freeLunchFeasible X Y Rminus Rplus :=
       ⟨(mem_vrsTradeOffPPS_iff.mp hy_vrs).1, nonnegNonzero_subset_nonnegOrthant s hy_nz⟩
     have hcomp : IsCompact ((fun d : Fin s → ℝ ↦ ∑ r, d r) ''
         freeLunchFeasible X Y Rminus Rplus) :=
-      (isCompact_freeLunchFeasible X Y hFeas hu).image
+      (isCompact_freeLunchFeasible X Y hFeas fun r ↦ (hu r).1).image
         (continuous_sum_fin fun r ↦ continuous_apply r)
     obtain ⟨val, hval⟩ := hcomp.exists_isGreatest ⟨∑ r, y r, y, hy_feas, rfl⟩
     have hy_pos : 0 < ∑ r, y r := by

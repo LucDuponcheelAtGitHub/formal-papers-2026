@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work): Adapted (AI-generated Lean 4
 formalization) from: Qixin Zhang, Shi Fu, Shengminjie Chen, Chao Qian, and
 Dacheng Tao, "When Weak Submodularity Meets Matroids: How Does Standard Greedy
-Behave?", arXiv:2610.26967 (v1), https://arxiv.org/abs/2610.26967v1. Original
+Behave?", arXiv:2610.26967 (v2), https://arxiv.org/abs/2610.26967v2. Original
 paper copyright (c) 2026 the author(s), licensed under CC BY 4.0
 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
 (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications:
@@ -22,7 +22,7 @@ import Mathlib.Analysis.Calculus.Deriv.Mul
 # Harmonic-Mean Upper Bounds on Matroid-Constrained Weakly Submodular Greedy
 
 Formalization of Section 3.1 and Appendix A.1–A.3 of
-`Zhang_Greedy_Weak_Submodularity_arXiv.tex` (`arXiv:2610.26967v1`),
+`Zhang_Greedy_Weak_Submodularity_arXiv.tex` (`arXiv:2610.26967v2`),
 together with the universal `1 / 2` submodular endpoint and a concrete non-submodular witness:
 
 1. **Harmonic core**: `harmonicMean`, `harmonicCore`, `harmonicSetFn`.
@@ -50,7 +50,7 @@ together with the universal `1 / 2` submodular endpoint and a concrete non-submo
 ## Source correspondence
 
 From `Zhang_Greedy_Weak_Submodularity_arXiv.tex`
-(`arXiv:2610.26967v1`):
+(`arXiv:2610.26967v2`):
 
 * `\label{sec:upper-bounds}`, `\label{eq:H-def}`: `harmonicMean`, `harmonicCore`, `harmonicSetFn`.
 * `\label{lem:H-continuous}`, `\label{eq:H-forward-s}`:

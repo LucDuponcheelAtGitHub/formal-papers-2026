@@ -13,17 +13,17 @@ public import Papers.arxiv_2609_21513.SimplicialCylinder
 /-!
 # Continuous Comparison Theorem, Constant Corollary, and Cogroup Structure
 
-This module formalizes the Continuous Comparison Theorem (`\label{thm:comparison}`) from Section 4
-and the constant-resolution corollary (`\label{cor:constant}`), cogroup structure on `F(S)`, and
+This module formalizes the Continuous Comparison Theorem (Theorem 4.2) from Section 4
+and the constant-resolution corollary (Corollary 5.1), cogroup structure on `F(S)`, and
 simplicial kernel decomposition from Section 5 of `arXiv:2609.21513v2`:
 
-* Theorem `\ref{thm:comparison}` (`continuous_comparison_exists`,
+* Theorem 4.2 (`continuous_comparison_exists`,
   `continuous_comparison_cylinder_homotopy`, `continuous_comparison_homotopy`,
   `continuous_comparison_equiv`): existence and simplicial homotopy uniqueness of extensions from
   an augmented based free simplicial object into a resolution, explicit simplicial homotopy
   operators `simplicialHomotopyOp` satisfying the standard face/degeneracy/augmentation identities,
   and simplicial homotopy equivalence between any two based free resolutions of isomorphic groups.
-* Corollary `\ref{cor:constant}` (`basedFree_resolution_homotopy_equiv_const`): any based free
+* Corollary 5.1 (`basedFree_resolution_homotopy_equiv_const`): any based free
   resolution `P_• → F(S)` is simplicially homotopy equivalent over `F(S)` to `Const(F(S))`.
 * Section 5 cogroup structure on `F(S)` (`FreeObjCogroup`), the induced group structure on
   `F(S) ⟶ U` (`FreeObjCogroup.homGroup`), and the kernel decomposition
@@ -48,9 +48,9 @@ simplicial kernel decomposition from Section 5 of `arXiv:2609.21513v2`:
   `Papers.arxiv_2609_21513.continuous_comparison_cylinder_homotopy`,
   `Papers.arxiv_2609_21513.continuous_comparison_homotopy`, and
   `Papers.arxiv_2609_21513.continuous_comparison_equiv`: the continuous comparison theorem
-  (`\label{thm:comparison}`).
+  (Theorem 4.2).
 * `Papers.arxiv_2609_21513.basedFree_resolution_homotopy_equiv_const`: simplicial homotopy
-  equivalence of any based free resolution `P_• → F(S)` with `Const(F(S))` (`\label{cor:constant}`).
+  equivalence of any based free resolution `P_• → F(S)` with `Const(F(S))` (Corollary 5.1).
 * `Papers.arxiv_2609_21513.freeObjComul_coassoc`,
   `Papers.arxiv_2609_21513.freeObjComul_counit_left`,
   `Papers.arxiv_2609_21513.freeObjComul_counit_right`,
@@ -61,15 +61,15 @@ simplicial kernel decomposition from Section 5 of `arXiv:2609.21513v2`:
 ## Source correspondence
 
 * `Continuous_Comparison_revised4.tex` (`arXiv:2609.21513v2`):
-  - Section 4 (`\label{thm:comparison}`):
+  - Section 4 (Theorem 4.2):
     `continuous_comparison_exists`, `continuous_comparison_cylinder_homotopy`,
     `simplicialHomotopyOp`, `continuous_comparison_homotopy`, `continuous_comparison_equiv`.
-  - Section 5 (`\label{cor:constant}`, cogroup structure on `F(S)`, `ker b_n`):
+  - Section 5 (Corollary 5.1, cogroup structure on `F(S)`, `ker b_n`):
     `constFreeAug`, `basedFree_resolution_homotopy_equiv_const`, `FreeObjCogroup`,
     `ker_matchingMap_succ`.
 -/
 
-@[expose] public section
+public section
 
 open CategoryTheory Simplicial Opposite
 
@@ -81,7 +81,7 @@ section ComparisonTheorem
 
 variable {C : Type u} [Category.{v, u} C] (CStr : ContinuousResolutionCat.{u, v, w} C)
 
-/-- **Theorem `\ref{thm:comparison}` (Existence):**
+/-- **Theorem 4.2 (Existence):**
 Let `X_• → G` be an augmented based free simplicial object in `C`, `Y_• → H` a resolution, and
 `α : G ⟶ H` a morphism. Then `α` extends to a morphism `f : X ⟶ Y` of augmented simplicial
 objects. -/
@@ -95,7 +95,7 @@ theorem continuous_comparison_exists {X Y : SimplicialObject.Augmented C}
     (constTerminalTo CStr Y.left) (CStr.isInitial.hom_ext _ _)
   exact ⟨u, hright⟩
 
-/-- **Theorem `\ref{thm:comparison}` (Cylinder homotopy):**
+/-- **Theorem 4.2 (Cylinder homotopy):**
 Any two extensions `f₀, f₁ : X ⟶ Y` over `α : X.right ⟶ Y.right` from an augmented based free
 simplicial object `X` into a resolution `Y` are connected by a cylinder homotopy `H : C(X) ⟶ Y`
 over `α` satisfying `H i_0 = f_0` and `H i_1 = f_1`. -/
@@ -165,7 +165,7 @@ theorem continuous_comparison_cylinder_homotopy {X Y : SimplicialObject.Augmente
               (cylinderEndpoints CStr X.left).app (op ⦋0⦌) ≫
               (cylinderAug CStr X).hom.app (op ⦋0⦌) ≫ α := Category.assoc _ _ _
   obtain ⟨H, hHright, hHext⟩ := simplicial_extension (B := cylinderAug CStr X) CStr
-    (cylinder_relative_free_extension CStr hX) hY α a ha_aug
+    (cylinderRelativeFreeExtension CStr hX) hY α a ha_aug
   refine ⟨H, hHright, ?_, ?_⟩
   · calc
       cylinderInl CStr X.left ≫ H.left =
@@ -188,6 +188,7 @@ theorem continuous_comparison_cylinder_homotopy {X Y : SimplicialObject.Augmente
 
 /-- The step-cut operator `τ_i : [n + 1] → [1]` taking value `0` on `0, …, i` and `1` on
 `i + 1, …, n + 1`. -/
+@[expose]
 def stepCutHom (n : ℕ) (i : Fin (n + 1)) : ⦋n + 1⦌ ⟶ ⦋1⦌ :=
   SimplexCategory.Hom.mk
     { toFun := fun k ↦ if k.val ≤ i.val then 0 else 1
@@ -219,6 +220,7 @@ private lemma cylinderCoprodι_hom {X : SimplicialObject.Augmented C} (n : ℕ)
 
 /-- Explicit simplicial homotopy operator `h_i^n = H_{n+1, τ_i} ∘ s_i : X_n ⟶ Y_{n+1}` in `C`
 extracted from a cylinder homotopy `H : C(X) ⟶ Y`. -/
+@[expose]
 def simplicialHomotopyOp {X Y : SimplicialObject.Augmented C}
     (H : cylinderAug CStr X ⟶ Y) (n : ℕ) (i : Fin (n + 1)) :
     X.left _⦋n⦌ ⟶ Y.left _⦋n + 1⦌ :=
@@ -416,9 +418,9 @@ theorem simplicialHomotopyOp_degen_le {X Y : SimplicialObject.Augmented C}
   rw [hσσ, Category.assoc]
   dsimp only [simplicialHomotopyOp]
 
-/-- Simplicial homotopy identity `s_{j+1} h_i = h_i s_j` for `i < j`. -/
+/-- Simplicial homotopy identity `s_{j+1} h_i = h_i s_j` for `i ≤ j`. -/
 theorem simplicialHomotopyOp_degen_gt {X Y : SimplicialObject.Augmented C}
-    (H : cylinderAug CStr X ⟶ Y) (n : ℕ) (i j : Fin (n + 1)) (hij : i < j) :
+    (H : cylinderAug CStr X ⟶ Y) (n : ℕ) (i j : Fin (n + 1)) (hij : i ≤ j) :
     simplicialHomotopyOp CStr H n i ≫ Y.left.σ (n := n + 1) j.succ =
       X.left.σ (n := n) j ≫ simplicialHomotopyOp CStr H (n + 1) i.castSucc := by
   have hτ : SimplexCategory.σ (n := n + 1) j.succ ≫ stepCutHom n i =
@@ -426,7 +428,7 @@ theorem simplicialHomotopyOp_degen_gt {X Y : SimplicialObject.Augmented C}
     apply SimplexCategory.Hom.ext; apply DFunLike.ext; intro k
     change (if (j.succ.predAbove k).val ≤ i.val then (0 : Fin 2) else 1) =
       (if k.val ≤ i.castSucc.val then (0 : Fin 2) else 1)
-    have hji : i.val < j.val := Fin.lt_def.mp hij
+    have hji : i.val ≤ j.val := Fin.le_iff_val_le_val.mp hij
     by_cases hk : k ≤ j.succ.castSucc
     · rw [Fin.predAbove_of_le_castSucc _ _ hk]
       have hk_val : k.val ≤ j.val + 1 := Fin.le_iff_val_le_val.mp hk
@@ -446,7 +448,7 @@ theorem simplicialHomotopyOp_degen_gt {X Y : SimplicialObject.Augmented C}
   rw [simplicialHomotopyOp_comp_map, hτ, ← Category.assoc]
   have hσσ : X.left.σ i ≫ X.left.σ (n := n + 1) j.succ =
       X.left.σ (n := n) j ≫ X.left.σ i.castSucc :=
-    (X.left.σ_comp_σ (n := n) (le_of_lt hij)).symm
+    (X.left.σ_comp_σ (n := n) hij).symm
   change X.left.σ i ≫ X.left.map (SimplexCategory.σ (n := n + 1) j.succ).op =
     X.left.σ (n := n) j ≫ X.left.σ i.castSucc at hσσ
   rw [hσσ, Category.assoc]
@@ -484,6 +486,7 @@ theorem simplicialHomotopyOp_zero_comp_hom {X Y : SimplicialObject.Augmented C}
 /-- Two morphisms `f₀, f₁ : X ⟶ Y` of augmented simplicial objects in `C` are simplicially
 homotopic over `α : X.right ⟶ Y.right` if both lie over `α` and admit a cylinder homotopy
 `H : C(X) ⟶ Y` over `α` restricting to `f₀` and `f₁` at the endpoints. -/
+@[expose]
 def IsSimpliciallyHomotopicOver {X Y : SimplicialObject.Augmented C}
     (f₀ f₁ : X ⟶ Y) (α : X.right ⟶ Y.right) : Prop :=
   f₀.right = α ∧ f₁.right = α ∧
@@ -495,6 +498,7 @@ def IsSimpliciallyHomotopicOver {X Y : SimplicialObject.Augmented C}
 /-- Two augmented simplicial objects `X, Y` in `C` are simplicially homotopy equivalent over an
 isomorphism `hα : X.right ≅ Y.right` if there exist inverse morphisms `f : X ⟶ Y` and `g : Y ⟶ X`
 over `hα` whose composites are simplicially homotopic to the identities. -/
+@[expose]
 def IsSimpliciallyHomotopyEquivOver {X Y : SimplicialObject.Augmented C}
     (hα : X.right ≅ Y.right) : Prop :=
   ∃ (f : X ⟶ Y) (g : Y ⟶ X),
@@ -502,7 +506,7 @@ def IsSimpliciallyHomotopyEquivOver {X Y : SimplicialObject.Augmented C}
     IsSimpliciallyHomotopicOver CStr (f ≫ g) (𝟙 X) (𝟙 X.right) ∧
     IsSimpliciallyHomotopicOver CStr (g ≫ f) (𝟙 Y) (𝟙 Y.right)
 
-/-- **Theorem `\ref{thm:comparison}` (Simplicial homotopy):**
+/-- **Theorem 4.2 (Simplicial homotopy):**
 Any two extensions `f₀, f₁ : X ⟶ Y` over `α` from an augmented based free simplicial object `X`
 into a resolution `Y` are simplicially homotopic over `α`, with explicit homotopy operators
 in `C`. -/
@@ -514,7 +518,7 @@ theorem continuous_comparison_homotopy {X Y : SimplicialObject.Augmented C}
     IsSimpliciallyHomotopicOver CStr f₀ f₁ α :=
   ⟨hf₀, hf₁, continuous_comparison_cylinder_homotopy CStr hX hY α f₀ f₁ hf₀ hf₁⟩
 
-/-- **Theorem `\ref{thm:comparison}` (Simplicial homotopy equivalence):**
+/-- **Theorem 4.2 (Simplicial homotopy equivalence):**
 Any two augmented based free resolutions `X, Y` of isomorphic groups `hα : X.right ≅ Y.right`
 (in particular, of the same group `G` via `Iso.refl G`) are simplicially homotopy equivalent
 over `hα`. -/
@@ -542,17 +546,20 @@ section ConstantCorollary
 variable {C : Type u} [Category.{v, u} C] (CStr : ContinuousResolutionCat.{u, v, w} C)
 
 /-- The constant augmented simplicial object `Const(F(S))` with identity augmentation. -/
+@[expose]
 def constFreeAug (S : Type w) : SimplicialObject.Augmented C where
   left := (SimplicialObject.const C).obj (CStr.freeObj S)
   right := CStr.freeObj S
   hom := 𝟙 ((SimplicialObject.const C).obj (CStr.freeObj S))
 
 /-- Nondegenerate generator family `(S, ∅, ∅, …)` of `Const(F(S))`. -/
+@[expose]
 def constFreeGenFamily (S : Type w) : ℕ → Type w
   | 0 => S
   | _ + 1 => PEmpty
 
 /-- Canonical basis equivalence `FreeBasisIdx (constFreeGenFamily S) n ≃ S`. -/
+@[expose]
 def constFreeBasisEquiv (S : Type w) (n : ℕ) :
     FreeBasisIdx (constFreeGenFamily S) n ≃ S where
   toFun
@@ -581,7 +588,8 @@ def constFreeBasisEquiv (S : Type w) (n : ℕ) :
   right_inv _ := rfl
 
 /-- `Const(F(S))` is a based free simplicial object with `S_0 = S` and `S_n = ∅` for `n > 0`. -/
-def constFreeAug_basedFree (S : Type w) :
+@[expose]
+def constFreeAugBasedFree (S : Type w) :
     BasedFreeSimplicialObj CStr (constFreeAug CStr S).left where
   S := constFreeGenFamily S
   basisIso n := (CStr.freeObjCongr (constFreeBasisEquiv S n)).symm
@@ -651,7 +659,7 @@ theorem constFreeAug_isResolution (S : Type w) :
       rw [hface k _ (y i), hface k _ (y 0)] at h
       exact h.symm
 
-/-- **Corollary `\ref{cor:constant}`:** Every augmented based free resolution `P_• → F(S)` in `C`
+/-- **Corollary 5.1:** Every augmented based free resolution `P_• → F(S)` in `C`
 is simplicially homotopy equivalent over `F(S)` to `Const(F(S))`. -/
 theorem basedFree_resolution_homotopy_equiv_const (S : Type w)
     {P : SimplicialObject.Augmented C} (hP : BasedFreeSimplicialObj CStr P.left)
@@ -661,7 +669,7 @@ theorem basedFree_resolution_homotopy_equiv_const (S : Type w)
     IsSimpliciallyHomotopyEquivOver CStr
       (eqToIso (show P.right = (constFreeAug CStr S).right from hEq)) :=
   continuous_comparison_equiv CStr hP hPres
-    (constFreeAug_basedFree CStr S) (constFreeAug_isResolution CStr S)
+    (constFreeAugBasedFree CStr S) (constFreeAug_isResolution CStr S)
     (eqToIso (show P.right = (constFreeAug CStr S).right from hEq))
 
 end ConstantCorollary
@@ -669,6 +677,7 @@ end ConstantCorollary
 section CogroupAndKernel
 
 /-- Counit `F(S) ⟶ 1` of the free object `F(S)`. -/
+@[expose]
 def freeObjCounit {C : Type u} [Category.{v, u} C] (CStr : ContinuousResolutionCat.{u, v, w} C)
     (S : Type w) : CStr.freeObj S ⟶ CStr.terminalObj :=
   CStr.isTerminal.from (CStr.freeObj S)
@@ -831,7 +840,7 @@ theorem freeObjComul_coinv_right {C : Type u} [Category.{v, u} C]
 
 /-- Induced `Group (CStr.freeObj S ⟶ U)` structure from the cogroup structure on `F(S)`
 (Section 5). -/
-@[instance_reducible]
+@[expose, instance_reducible]
 def FreeObjCogroup.homGroup {C : Type u} [Category.{v, u} C]
     (CStr : ContinuousResolutionCat.{u, v, w} C) {S : Type w} (cg : FreeObjCogroup CStr S) (U : C) :
     Group (CStr.freeObj S ⟶ U) where
@@ -894,7 +903,7 @@ def FreeObjCogroup.homGroup {C : Type u} [Category.{v, u} C]
     rw [hdesc, CStr.isInitial.hom_ext (CStr.isInitial.to _ ≫ f) (CStr.isInitial.to U)] at h
     exact h
 
-/-- **Section 5 kernel identity (lines 941–950):**
+/-- **Section 5 kernel identity (lines 660–664):**
 With `N_{n+1} Y = ⋂_{i=0}^n ker d_i`, the kernel of the full boundary map
 `b_{n+1} : Y_{n+1} ⟶ M_{n+1} Y` is `ker b_{n+1} = N_{n+1} Y ∩ ker d_{n+1}`
 (and not `N_{n+1} Y` in general). -/

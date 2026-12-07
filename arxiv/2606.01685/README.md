@@ -1,20 +1,22 @@
 # Optimal Pebbling of the Hypercube
 
-Lean 4 formalization of Lior Pachter, *"Optimal pebbling of the hypercube"* (`arXiv:2606.01685v1`).
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
+Lean 4 formalization of Lior Pachter, *"Optimal pebbling of the hypercube"* (`arXiv:2606.01685v2`).
 
 ## Source & Attribution
 
 - **Title**: *Optimal pebbling of the hypercube*
 - **Author**: Lior Pachter (Division of Biology and Biological Engineering; Department of Computing and Mathematical Sciences, California Institute of Technology)
 - **Copyright**: Copyright © 2026 Lior Pachter, retained under CC BY 4.0.
-- **Source**: https://arxiv.org/abs/2606.01685 (`arXiv:2606.01685v1`, dated 2026-06-06)
+- **Source**: https://arxiv.org/abs/2606.01685 (`arXiv:2606.01685v2`, dated 2026-06-06)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (`CC BY 4.0`, https://creativecommons.org/licenses/by/4.0/; full legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: The original work is licensed without warranties of any kind; see Section 5 (Disclaimer of Warranties and Limitation of Liability) of CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/legalcode).
-- **Modifications / Adaptation Notice**: The Lean 4 modules in `Papers/arxiv_2606_01685/` (re-exported via `Papers/arxiv_2606_01685.lean`), together with `README.md`, are an AI-generated formalization adapted from `arXiv:2606.01685v1` by translating and formalizing the paper's mathematical definitions, lemmas, propositions, theorems, and proofs in Lean 4. No endorsement by or affiliation with the original author or copyright holder is implied.
+- **Modifications / Adaptation Notice**: The Lean 4 modules in `Papers/arxiv_2606_01685/` (re-exported via `Papers/arxiv_2606_01685.lean`), together with `README.md`, are an AI-generated formalization adapted from `arXiv:2606.01685v2` by translating and formalizing the paper's mathematical definitions, lemmas, propositions, theorems, and proofs in Lean 4. No endorsement by or affiliation with the original author or copyright holder is implied.
 
 ## Mathematical Scope
 
-Every mathematical definition, lemma, proposition, and theorem in `arXiv:2606.01685v1` is formalized and proved under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`), with no imported megatheorems and no unproved or conditional hypotheses:
+Every mathematical definition, lemma, proposition, and theorem in `arXiv:2606.01685v2` is formalized and proved under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`), with no imported megatheorems and no unproved or conditional hypotheses:
 
 1. **Main tight asymptotic order**: The optimal pebbling number $o(Q_n)$ of the $n$-dimensional hypercube $Q_n$ on $\{0, 1\}^n$ (`SimpleGraph.hypercubeGraph n`) satisfies
    \[

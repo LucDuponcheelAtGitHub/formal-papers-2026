@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Daeyeoul Kim, Zekiye Pinar Cihan, Zeynep
    Demirkol Ozkaya, Ilker Inam, "On a Diophantine Equation with Jacobsthal and Fibonacci
-   Numbers", arXiv:2607.20763, https://arxiv.org/abs/2607.20763, DOI:
+   Numbers", arXiv:2607.20763v1, https://arxiv.org/abs/2607.20763, DOI:
    https://doi.org/10.15672/hujms.1823402. Original paper copyright (c) 2026 the author(s),
    licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without
    warranties (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications:
@@ -22,7 +22,7 @@ import Mathlib.Analysis.Complex.ExponentialBounds
 This module formalizes the three Binet decompositions and applications of Matveev's theorem
 (`PaperLib.Real.mul_log_sub_log_lt_of_matveev`, derived from
 `PaperLib.NumberField.matveev_linearForm_log`) in
-Section 4 of `arXiv:2607.20763`, culminating in the explicit upper bound $m < 5.93 \times 10^{42}$
+Section 4 of `arXiv:2607.20763v1`, culminating in the explicit upper bound $m < 5.93 \times 10^{42}$
 on all positive-integer solutions of $F_k F_l F_m = J_n$:
 
 - Definitions and Binet-derived exponential upper bounds for the three multiplicative forms
@@ -58,7 +58,7 @@ on all positive-integer solutions of $F_k F_l F_m = J_n$:
 
 ## Formalization Notes
 
-Theorem 3.1 (`\label{t:M}`, `Hjms-arxiv.tex`, line 105) prints
+Theorem 3.1 (`Hjms-arxiv.tex`, line 105) prints
 $\Lambda := \alpha_1^{b_1}\cdots\alpha_t^{b_t}$ omitting `- 1`; the formalization invokes the
 repaired Matveev form `PaperLib.Real.mulLinearFormSubOne` (`erratum_matveev_missing_sub_one` in
 `MainTheorem.lean`). In Section 4 (`Hjms-arxiv.tex`, lines 108–109), the text also prints
@@ -69,14 +69,14 @@ repaired here using the admissible sharper parameters $A_1'' = 1.3863$ and $A_2'
 `README.md#formalization-notes`.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2607_20763
 
 /-! ### Definitions and Binet bounds for $\Lambda_1, \Lambda_2, \Lambda_3$ -/
 
 /-- The first multiplicative form $\Lambda_1 = \frac{2^n \cdot 5\sqrt{5}}{3 \alpha^{k+l+m}} - 1$. -/
-noncomputable def lambdaOne (k l m n : ℕ) : ℝ :=
+@[expose] noncomputable def lambdaOne (k l m n : ℕ) : ℝ :=
   (2 : ℝ) ^ n * (5 * Real.sqrt 5) / (3 * Real.goldenRatio ^ (k + l + m)) - 1
 
 /-- Definitional equality for `lambdaOne`. -/
@@ -86,7 +86,7 @@ theorem lambdaOne_def (k l m n : ℕ) :
       (2 : ℝ) ^ n * (5 * Real.sqrt 5) / (3 * Real.goldenRatio ^ (k + l + m)) - 1 := rfl
 
 /-- The second multiplicative form $\Lambda_2 = 1 - \frac{2^n \alpha^{-(l+m)} \cdot 5}{3 F_k}$. -/
-noncomputable def lambdaTwo (k l m n : ℕ) : ℝ :=
+@[expose] noncomputable def lambdaTwo (k l m n : ℕ) : ℝ :=
   1 - (2 : ℝ) ^ n * Real.goldenRatio ^ (-((l + m : ℕ) : ℤ)) * 5 / (3 * (Nat.fib k : ℝ))
 
 /-- Definitional equality for `lambdaTwo`. -/
@@ -97,7 +97,7 @@ theorem lambdaTwo_def (k l m n : ℕ) :
 
 /-- The third multiplicative form
 $\Lambda_3 = \frac{2^n \alpha^{-m} \sqrt{5}}{3 F_k F_l} - 1$. -/
-noncomputable def lambdaThree (k l m n : ℕ) : ℝ :=
+@[expose] noncomputable def lambdaThree (k l m n : ℕ) : ℝ :=
   (2 : ℝ) ^ n * Real.goldenRatio ^ (-(m : ℤ)) * Real.sqrt 5 /
     (3 * (Nat.fib k : ℝ) * (Nat.fib l : ℝ)) - 1
 

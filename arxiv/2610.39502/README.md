@@ -1,5 +1,7 @@
 # On certain mapping properties of a weighted totally geodesic $k$-plane transform on the real hyperbolic space
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of Pratyay Datta, Aniruddha Deshmukh, and Ashisha Kumar, *"On certain mapping properties of a weighted totally geodesic $k$-plane transform on the real hyperbolic space"* (`arXiv:2610.39502v1`), verified under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`) with zero additional axioms.
 
 ## Source & Attribution

@@ -59,7 +59,7 @@ operators and coercive Hamiltonians* (`arXiv:2608.02198`), under standard Lean a
 ## Source correspondence
 
 Corresponds to `BirGalIsh2026v14.tex` (`arXiv:2608.02198`):
-* Section 1 & Section 4.1 (`\label{noblowupint}`, Remarks 4.1–4.2):
+* Section 1 & Section 4.1 (Theorem 1.1, Remarks 4.1–4.2):
   `no_blowUp_subsolution_subtop`, `radial_subsolution_eikonal_lipschitz`,
   `no_blowDown_subsolution_lambda1`, `exists_blowDown_solution_puncturedBall`.
 * Section 1 & Section 4.2:

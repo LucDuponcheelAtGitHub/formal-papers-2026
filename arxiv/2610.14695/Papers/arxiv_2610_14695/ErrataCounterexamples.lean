@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Michael Bücker, "The price of a weak shadow
    variable: inference under nonignorable missingness as relevance vanishes", arXiv:2610.14695
-   (v1), https://arxiv.org/abs/2610.14695. Original paper copyright (c) 2026 the author(s),
+   (v3), https://arxiv.org/abs/2610.14695. Original paper copyright (c) 2026 the author(s),
    licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without
    warranties (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications:
    mathematical statements and proofs translated and formalized in Lean 4; no endorsement by the
@@ -30,17 +30,17 @@ import Mathlib.Probability.Independence.Integration
 # Source-Discrepancy Counterexamples and Joint Non-Vacuity Witnesses
 
 Genuine-carrier counterexamples for all four source-statement discrepancies in Michael Bücker's
-`arXiv:2610.14695v1`, plus joint intended-domain non-vacuity witnesses for `representerIF` and
+`arXiv:2610.14695v3`, plus joint intended-domain non-vacuity witnesses for `representerIF` and
 `tendstoInDistribution_zEstimator`:
 
-1. `\label{prp-curve}` (`erratum_prpCurve_counterexample`): escape to infinity at $s = \pi/2$.
-2. `\label{lem-resolvent}` (`erratum_lemResolvent_negCos_unbounded`,
+1. Proposition 2.1 (`erratum_prpCurve_counterexample`): escape to infinity at $s = \pi/2$.
+2. Lemma 5.2 (`erratum_lemResolvent_negCos_unbounded`,
    `erratum_lemResolvent_diff_not_unif_s2`): unbounded `‖E_λ‖ (s₂ - λ)` for $\cos\theta < 0$,
    and unbounded `‖E_λ - E_0‖ / (λ / s₂)` as $s \to 0^+$.
-3. `\label{prp-sdlambda}` (`erratum_prpSdlambda_orth_r`, `erratum_prpSdlambda_cross_term_rho`):
+3. Proposition 5.2 (`erratum_prpSdlambda_orth_r`, `erratum_prpSdlambda_cross_term_rho`):
    `(1 + λ)⁻¹` scaling when $u_1^{\mathrm{T}} r = 0$, and `‖q_{ρ/2} - q_0‖ = 1/3` and small-`ρ`
    influence-function SD ratio `< 9/10` at `λ = ρ/2` for $ρ ∈ (0, 1)$.
-4. `\label{prp-selection}`, `\label{prp-converse}`
+4. Proposition 9.1, Proposition 9.2
    (`erratum_prpSelection_threshold_not_pointwise_strictMono`,
    `erratum_prpConverse_deterministic_outcome`): threshold discontinuity vs. strict expected
    monotonicity, and necessity of `NonDeterministicOutcome`.
@@ -159,7 +159,7 @@ private lemma integral_rel (f : (Fin 8 × Bool) × Bool → ℝ) :
 
 end Helpers
 
-/-- **Erratum 1 (`\label{prp-curve}`)**: on `S = (-2, 2)`, `V = univ`, `U = S ×ˢ V`, and
+/-- **Erratum 1 (Proposition 2.1)**: on `S = (-2, 2)`, `V = univ`, `U = S ×ˢ V`, and
 `Φ (s, x) = arctan x - s`, all local implicit-function hypotheses hold (`Φ (0, 0) = 0`, `C¹` on
 `U`, invertible partial derivative `D₂Φ = (1 + x²)⁻¹` everywhere), yet there is no global solution
 `η : ℝ → ℝ` on `S`, demonstrating the necessity of precompactness in
@@ -208,7 +208,7 @@ private lemma abs_matrix_entry_le_spectralNorm {d : ℕ} (A : Matrix (Fin d) (Fi
   exact h1.trans_le ((PiLp.norm_apply_le _ i).trans
     ((Matrix.norm_toEuclideanLin_le_spectralNorm A ej).trans_eq (by rw [hej, mul_one])))
 
-/-- **Erratum 2a (`\label{lem-resolvent}`, `cosθ < 0`)**: when `svdCosTheta D k₁ < 0`, the
+/-- **Erratum 2a (Lemma 5.2, `cosθ < 0`)**: when `svdCosTheta D k₁ < 0`, the
 remainder `‖E_λ‖` cannot be bounded uniformly in `(M, λ)` by `C / (s₂ - λ)`. -/
 theorem erratum_lemResolvent_negCos_unbounded :
     ∀ C : ℝ, 0 < C →
@@ -350,7 +350,7 @@ theorem erratum_lemResolvent_negCos_unbounded :
   change s + lam * svdCosTheta D ⟨1, by omega⟩ ≠ 0
   rw [hcos, mul_neg, ← sub_eq_add_neg, mul_comm]; exact hs_cl_pos.ne'
 
-/-- **Erratum 2b (`\label{lem-resolvent}`, `s → 0⁺`)**: even with `cosθ = 0 ≥ 0` and
+/-- **Erratum 2b (Lemma 5.2, `s → 0⁺`)**: even with `cosθ = 0 ≥ 0` and
 `2 λ² ≤ s (s₂ - λ)`, `‖E_λ - E_0‖` cannot be bounded uniformly by `C * (λ / s₂)` as `s → 0⁺`
 without the `s⁻¹` factor in `O(λ / (s (s₂ - λ)))`. -/
 theorem erratum_lemResolvent_diff_not_unif_s2 :
@@ -422,9 +422,9 @@ theorem erratum_lemResolvent_diff_not_unif_s2 :
     rw [hE00, abs_of_pos (div_pos (half_pos hs_pos) hden_pos)] at h0
     exact (hC10.trans_lt (by norm_num : (1 / 10 : ℝ) < 2 / 5)).trans_le (h25.le.trans h0)
 
-/-! ### 3. Erratum 3 (`\label{prp-sdlambda}`): Orthogonality, Cross-Term, and Joint Witness -/
+/-! ### 3. Erratum 3 (Proposition 5.2): Orthogonality, Cross-Term, and Joint Witness -/
 
-/-- **Erratum 3a (`\label{prp-sdlambda}`, `u₁ᵀ r = 0`)**: in a valid population model with
+/-- **Erratum 3a (Proposition 5.2, `u₁ᵀ r = 0`)**: in a valid population model with
 `M = diag(1, s)` (`0 < s < 1 / 2`) and `r = !![1; 0]` orthogonal to `u₁ = ![0, 1]`, the ridge
 representer scales as `(1 + λ)⁻¹` (and likewise `(1 - R) IF_λ`), while the full `L²`-norm ratio at
 `λ = s / 2` exceeds `9 / 10 > 2 / 3 = s / (s + λ)`. -/
@@ -891,7 +891,7 @@ private lemma relevanceModel_props (ρ : ℝ) (hρ0 : 0 < ρ) (hρ1 : ρ < 1) :
     hM_eq, hM_ns, hv_eq, hr_eq, hRep, hMom, hψ_mean, hG0, hq₀, hq_lam, hq_diff_norm, hIF_mem,
     hIF_mean, hIF_norm_pos, h_ratio⟩
 
-/-- **Erratum 3b (`\label{prp-sdlambda}`, `O(λ / ρ)` cross-term)**: in a valid
+/-- **Erratum 3b (Proposition 5.2, `O(λ / ρ)` cross-term)**: in a valid
 relevance-parametrized population model with `M(ρ) = relevanceScaleMatrix 1 1 ρ`, `u₁ᵀ r = 1 ≠ 0`,
 and `v(ρ) = (0, ρ)`, evaluating at `λ = ρ / 2` yields `q_{ρ/2} = (0, 2 / 3)` and
 `‖q_{ρ/2} - q₀‖ = 1 / 3` uniformly across all `ρ ∈ (0, 1)`, and for `0 < ρ ≤ 1 / 4` the
@@ -957,7 +957,8 @@ strictly positive second moment `E[‖IF‖²] > 0`. -/
 theorem representerIF_joint_witness :
     ∃ (Ω : Type) (_ : MeasurableSpace Ω) (_ : StandardBorelSpace Ω) (P : Measure Ω)
       (_ : IsProbabilityMeasure P)
-      (R Y X S ν Z : Ω → ℝ) (a b : Ω → Fin 1 ⊕ Fin 1 → ℝ) (ψ : Ω → Unit → Fin 1 → ℝ)
+      (R Y X S ν Z : Ω → ℝ) (a b : Ω → Fin 1 ⊕ Fin 1 → ℝ)
+      (ψ : Ω → (Fin 1 → ℝ) → Fin 1 → ℝ) (β₀ : Fin 1 → ℝ)
       (ρ : ℝ) (hYX : Measurable (fun ω ↦ (Y ω, X ω))),
       IsProbabilityMeasure P ∧
       0 < ρ ∧ ρ < 1 ∧
@@ -972,25 +973,32 @@ theorem representerIF_joint_witness :
       (∀ᵐ ω ∂P, 0 < P[R | MeasurableSpace.comap (fun ω ↦ (Y ω, X ω)) inferInstance] ω ∧
         P[R | MeasurableSpace.comap (fun ω ↦ (Y ω, X ω)) inferInstance] ω < 1) ∧
       NonSingularDesign (designMatrix P R a b) ∧
-      RepresenterInSieve P R Y X b (fun ω ↦ ψ ω ()) ∧
-      FourthMomentsFinite P a b (fun ω ↦ ψ ω ()) (representerFn P R a b ψ ()) ∧
-      ∫ ω, ψ ω () ∂P = 0 ∧
-      popEstimatingFn P R a b ψ 0 () = 0 ∧
-      MemLp (fun ω ↦ WithLp.toLp 2 (representerIF P R a b ψ () ω)) 2 P ∧
-      ∫ ω, representerIF P R a b ψ () ω ∂P = 0 ∧
-      0 < ∫ ω, ‖WithLp.toLp 2 (representerIF P R a b ψ () ω)‖ ^ 2 ∂P := by
+      RepresenterInSieve P R Y X b (fun ω ↦ ψ ω β₀) ∧
+      FourthMomentsFinite P a b (fun ω ↦ ψ ω β₀) (representerFn P R a b ψ β₀) ∧
+      ∫ ω, ψ ω β₀ ∂P = 0 ∧
+      popEstimatingFn P R a b ψ 0 β₀ = 0 ∧
+      MemLp (fun ω ↦ WithLp.toLp 2 (representerIF P R a b ψ β₀ ω)) 2 P ∧
+      ∫ ω, representerIF P R a b ψ β₀ ω ∂P = 0 ∧
+      0 < ∫ ω, ‖WithLp.toLp 2 (representerIF P R a b ψ β₀ ω)‖ ^ 2 ∂P := by
   obtain ⟨hP, hR_bin, hExcl, hπ, hν_ind, hν_mean, hν_var, hS_var, hcov, _, _, hM_ns, _, _, hRep,
     hMom, hψ_mean, hG0, _, _, _, hIF_mem, hIF_mean, hIF_pos, _⟩ :=
     relevanceModel_props (1 / 2) (by norm_num) (by norm_num)
+  have hIF_eq :
+      representerIF relP relR relA (relevanceSieve (1 / 2) relS relν relB0 relK)
+        (fun ω (_ : Fin 1 → ℝ) ↦ ![4 * relS ω]) 0 =
+      representerIF relP relR relA (relevanceSieve (1 / 2) relS relν relB0 relK) relψ () := by
+    simp only [representerIF_def]
+    rfl
   exact ⟨(Fin 8 × Bool) × Bool, inferInstance, inferInstance, relP, hP, relR, relS, relX, relS,
     relν, relevanceParam (1 / 2) relS relν, relA,
-    relevanceSieve (1 / 2) relS relν relB0 relK, relψ, 1 / 2, Measurable.of_discrete,
-    hP, by norm_num, by norm_num, rfl, hν_ind, hν_mean, hν_var, hS_var, hcov, hR_bin, hExcl,
-    hπ, hM_ns, hRep, hMom, hψ_mean, hG0, hIF_mem, hIF_mean, hIF_pos⟩
+    relevanceSieve (1 / 2) relS relν relB0 relK, (fun ω _ ↦ ![4 * relS ω]), 0, 1 / 2,
+    Measurable.of_discrete, hP, by norm_num, by norm_num, rfl, hν_ind, hν_mean, hν_var, hS_var,
+    hcov, hR_bin, hExcl, hπ, hM_ns, hRep, hMom, hψ_mean, hG0, hIF_eq ▸ hIF_mem, hIF_eq ▸ hIF_mean,
+    hIF_eq ▸ hIF_pos⟩
 
 /-- **Joint non-vacuity witness for `tendstoInDistribution_zEstimator`**: concrete probability
-model satisfying all standing regularity conditions of Theorem `\label{thm-if}`
-(`\label{sec-zest}`), including `ShadowExclusion`, `0 < π₀ < 1`, `NonSingularDesign`,
+model satisfying all standing regularity conditions of Theorem 5.2
+(Appendix C.9), including `ShadowExclusion`, `0 < π₀ < 1`, `NonSingularDesign`,
 `RepresenterInSieve`, `DerivativeRepresenterInSieve`, `FourthMomentsFinite`,
 `EstimatingFnDifferentiable`, `E[ψ(β₀)] = 0`, `G₀(β₀) = 0`, invertible `completeDataJacobian`,
 strictly positive `E[‖IF‖²]`, and `EstimatorConsistent`. -/
@@ -1195,9 +1203,9 @@ theorem zEstimator_regularity_joint_witness :
     hP, by norm_num, by norm_num, rfl, hR_bin, hExcl, hπ, hM_ns, hRep, hDRep, hMom, hDiff,
     hψ_mean, hG0, hJ_eq ▸ isUnit_one.neg, hIF_pos, hCons⟩
 
-/-! ### 4. Erratum 4 (`\label{prp-selection}`, `\label{prp-converse}`): Threshold & Determinism -/
+/-! ### 4. Erratum 4 (Proposition 9.1, Proposition 9.2): Threshold & Determinism -/
 
-/-- **Erratum 4a (`\label{prp-selection}`)**: a binary threshold selector
+/-- **Erratum 4a (Proposition 9.1)**: a binary threshold selector
 `η t u := if u ≤ t then 1 else 0` is not pointwise strictly monotone in `t`, yet its expected
 response function `selectorResponseProb (gaussianReal 0 1) η id` is strictly monotone. -/
 theorem erratum_prpSelection_threshold_not_pointwise_strictMono :
@@ -1209,7 +1217,7 @@ theorem erratum_prpSelection_threshold_not_pointwise_strictMono :
   · have h01 : η 0 0 < η 1 0 := h zero_lt_one; norm_num [η] at h01
   · rw [Measure.map_id]; exact pos_Ioc_of_volume_le_ac (volume_ac_gaussianReal one_ne_zero) hab
 
-/-- **Erratum 4b (`\label{prp-converse}`)**: when `Y = Vj` deterministically (so
+/-- **Erratum 4b (Proposition 9.2)**: when `Y = Vj` deterministically (so
 `NonDeterministicOutcome` fails), an optimizing threshold selector `R = η (fStar (Vj, Vrest)) U`
 with `fStar(v₁, v₂) = v₁` satisfies `ShadowExclusion` even though `fStar` depends essentially on
 `Vj`. -/

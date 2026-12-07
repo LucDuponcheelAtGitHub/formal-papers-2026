@@ -53,21 +53,21 @@ DBCI operator.
 ## Source correspondence
 
 In `main.tex` (`arXiv:2609.27120v1`):
-- Section `\label{sec:kl}`: `symKLObjective`, `symKLObjective_def`,
+- Section 5: `symKLObjective`, `symKLObjective_def`,
   `symKLObjective_apply`, `symKLObjective_comm`, `symKLObjective_eq_sum`,
   `klDiv_toPMF_eq_ofReal_discreteKLDiv`, `toReal_klDiv_toPMF_eq_discreteKLDiv`,
   `symKLObjective_eq_half_klDiv`.
-- Lemma `\label{lem:kl-min}` and Appendix `\label{app:proofs}` proof:
+- Lemma 12 and Appendix A proof:
   `geoMeanDist`, `geoMeanDist_def`, `geoMeanDist_apply`, `geoMeanDist_comm`,
   `geoMeanDist_eq_expFamilyWeight`, `geoMeanDist_pos`, `isProbDist_geoMeanDist`,
   `symKLObjective_eq_discreteKLDiv_sub_log`, `symKLObjective_geoMeanDist_eq`,
   `symKLObjective_geoMeanDist_le`, `symKLObjective_eq_min_iff`,
   `existsUnique_symKLObjective_minimizer`.
-- Proposition `\label{thm:kl-opt}` and Appendix `\label{app:proofs}` proof:
+- Proposition 13 and Appendix A proof:
   `expFamilyWeight_le_iff_mul_le`, `expFamilyWeight_lt_iff_mul_lt`, `argmaxSet`, `argmaxSet_def`,
   `mem_argmaxSet_iff`, `argmaxSet_expFamilyWeight_eq`, `dbciOperator_le_iff_geoMeanDist_le`,
   `argmaxSet_dbciOperator_eq_geoMeanDist`.
-- Remark `\label{rem:kl-decision}`: `geoMeanDist_eq_dbciOperator_iff`,
+- Remark 14: `geoMeanDist_eq_dbciOperator_iff`,
   `exists_geoMeanDist_ne_dbciOperator`.
 
 ## Formalization Notes
@@ -75,7 +75,7 @@ In `main.tex` (`arXiv:2609.27120v1`):
 None.
 -/
 
-@[expose] public section
+public section
 
 noncomputable section
 
@@ -91,6 +91,7 @@ variable {X : Type*}
 /-- The boundary-symmetric Kullback–Leibler objective
 $D_{\mathrm{sym}}(p') = \tfrac{1}{2}\bigl(D_{\mathrm{KL}}(p' \Vert p_{\mathrm{fwd}}) +
 D_{\mathrm{KL}}(p' \Vert p_{\mathrm{bwd}})\bigr)$ on a finite outcome space `X`. -/
+@[expose]
 def symKLObjective [Fintype X] (pfwd pbwd p' : X → ℝ) : ℝ :=
   (1 / 2 : ℝ) * (InformationTheory.discreteKLDiv p' pfwd + InformationTheory.discreteKLDiv p' pbwd)
 
@@ -180,6 +181,7 @@ variable {X : Type*}
 /-- Normalized geometric-mean distribution
 $p'_{\mathrm{geo}}(x) = \frac{\sqrt{p_{\mathrm{fwd}}(x)\,p_{\mathrm{bwd}}(x)}}
 {\sum_{y \in X} \sqrt{p_{\mathrm{fwd}}(y)\,p_{\mathrm{bwd}}(y)}}$ on a finite outcome space `X`. -/
+@[expose]
 def geoMeanDist [Fintype X] (pfwd pbwd : X → ℝ) : X → ℝ :=
   normalizeWeight (fun x ↦ Real.sqrt (pfwd x * pbwd x))
 
@@ -352,6 +354,7 @@ theorem expFamilyWeight_lt_iff_mul_lt [Fintype X] [Nonempty X] {pfwd pbwd : X �
 
 /-- The set of global maximizers $\arg\max_{x \in X} p(x) = \{x \mid \forall y,\, p(y) \le p(x)\}$
 of a real-valued weight function `p : X → ℝ`. -/
+@[expose]
 def argmaxSet (p : X → ℝ) : Set X :=
   {x | ∀ y, p y ≤ p x}
 
@@ -361,7 +364,7 @@ lemma argmaxSet_def (p : X → ℝ) :
   rfl
 
 /-- Membership characterization of `argmaxSet`. -/
-@[simp, grind =]
+@[grind =]
 lemma mem_argmaxSet_iff (p : X → ℝ) (x : X) :
     x ∈ argmaxSet p ↔ ∀ y, p y ≤ p x :=
   Iff.rfl

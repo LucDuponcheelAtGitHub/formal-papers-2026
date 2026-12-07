@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Haricharan Balasundaram, Andrew Thangaraj,
-   "Distribution Estimation with Side Information", arXiv:2601.08535 (v1),
+   "Distribution Estimation with Side Information", arXiv:2601.08535 (v2),
    https://arxiv.org/abs/2601.08535. Original paper copyright (c) 2026 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -19,7 +19,7 @@ public import Mathlib.Analysis.Normed.Lp.MeasurableSpace
 
 This module formalizes the i.i.d. product sample law, expectation calculus, and minimax squared
 $\ell_2$ risk definitions of Section II-A in Haricharan Balasundaram and Andrew Thangaraj,
-*"Distribution Estimation with Side Information"* (`arXiv:2601.08535v1`, eqs. (1)–(2), lines
+*"Distribution Estimation with Side Information"* (`arXiv:2601.08535v2`, eqs. (1)–(2), lines
 61–66):
 
 * i.i.d. product sample law `sampleProb π`, expectation `iidExpect π f`, product factorization

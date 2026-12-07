@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Oleg Alekseev, "Spectral Structure of the
-   Mixed Hessian of the Dispersionless Toda $τ$-Function", arXiv:2603.23424 (v1),
+   Mixed Hessian of the Dispersionless Toda $τ$-Function", arXiv:2603.23424 (v2),
    https://arxiv.org/abs/2603.23424. Original paper copyright (c) 2026 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -37,7 +37,7 @@ squared-Raney spectral density `gpSpectralDensity` on $(0, \tau_s^2]$ (including
 right-endpoint value at $\tau_s^2 = \zeta_c^{-2}$), providing the analytic foundation for the
 branch-point resonant expansion, cut continuation, and Sokhotski–Plemelj inversion in Sections
 `\ref{sec:regime-2}` and `\ref{sec:univalence}` and Appendix `\ref{app:B1}` of
-`arXiv:2603.23424v1`.
+`arXiv:2603.23424v2`.
 
 ## Main declarations
 
@@ -49,7 +49,7 @@ branch-point resonant expansion, cut continuation, and Sokhotski–Plemelj inver
 
 * Section `\ref{sec:regime-2}` (`sections/regime-ii.tex`), Section `\ref{sec:univalence}`
   (`sections/univalence.tex`), and Appendix `\ref{app:B1}` (`appendices/app-log-coefficient.tex`)
-  of `arXiv:2603.23424v1`: `\label{thm:resonant-expansion}`, `\label{prop:B1-closed}`,
+  of `arXiv:2603.23424v2`: `\label{thm:resonant-expansion}`, `\label{prop:B1-closed}`,
   `\label{prop:stieltjes}`, `\label{lem:interior-cut-ordinary}`.
 -/
 

@@ -51,10 +51,10 @@ of the excessive decomposition in Lean with standard axioms.
 ## Source correspondence
 
 Corresponds to `GridModelFinal_rev.tex`:
-- Section 6 (, lines 1431--1438): $E$-block intersection without $D$.
-- Section 8 (, , lines 1800--1825):
-  choice-independence of embedded SCCs and canonical uniqueness.
-- Section 9 (, lines 1841--1853): matching factorization.
+- Section 6 (Corollary 6.5, lines 1431--1438): $E$-block intersection without $D$.
+- Section 8 (Corollary 8.14, Theorem 8.15, lines 1800--1825): choice-independence of embedded
+  SCCs and canonical uniqueness.
+- Section 9 (Lemma 9.1, lines 1841--1853): matching factorization.
 
 ## Formalization Notes
 
@@ -524,7 +524,7 @@ theorem ExcessiveDecomp.core_isEmbeddingBrick {G : SimpleGraph V} {T₀ : Brick 
   rw [hpart.sum_col_card] at hMCc
   exact ⟨hbal, hnoC, isEmbeddingBrick_of_isGridMatching_card_col hbal hMC hMCc, hba⟩
 
-/-- Corollary  (brick-level correspondence): for any perfect grid
+/-- Corollary 8.14 (brick-level correspondence): for any perfect grid
 matching `M_C` of `C₀ := dec.coreBrick hneC`, the SCC bricks of `embeddedDigraph G C₀ M_C` are
 precisely the blocks of `dec.cBlocks`. -/
 theorem ExcessiveDecomp.core_scc_eq_cBlocks {G : SimpleGraph V} {T₀ : Brick V}
@@ -539,7 +539,7 @@ theorem ExcessiveDecomp.core_scc_eq_cBlocks {G : SimpleGraph V} {T₀ : Brick V}
   mem_blocks_iff_exists_sccBrick (dec.coreBrick_properties hneC).2.1 hM_C hc
     (dec.coreBrick_properties hneC).2.2 (dec.core_isEmbeddingBrick hneC hno_blocks).2.2.2 B
 
-/-- Corollary  (maximum-matching version): any two maximum grid matchings
+/-- Corollary 8.14 (maximum-matching version): any two maximum grid matchings
 `M₁, M₂` of `C₀ := dec.coreBrick hneC` have `M₁.card = C₀.col.card`, `M₂.card = C₀.col.card`,
 and identical SCC bricks and SCC column sets (all coinciding with `dec.cBlocks`). -/
 theorem ExcessiveDecomp.core_scc_invariant {G : SimpleGraph V} {T₀ : Brick V}
@@ -680,9 +680,9 @@ private lemma sccBrick_exists_congr {G : SimpleGraph V} {C₁ C₂ : Brick V} (h
       ∃ C : @Quiver.StronglyConnectedComponent C₂.col ⟨(embeddedDigraph G C₂ M).AdjHom⟩,
         sccBrick hbal₂ hM₂ hc₂ C = B := by subst hEq; rfl
 
-/-- Theorem : any two `ExcessiveDecomp G T₀` (`T₀.col.card ≤
-T₀.row.card`, isolated-free blocks) have identical `D`-block, identical `E`-block, and
-`C`-blocks agreeing up to permutation. -/
+/-- Theorem 8.15 (`GridModelFinal_rev.tex:1808-1810`): any two `ExcessiveDecomp G T₀`
+(`T₀.col.card ≤ T₀.row.card`, isolated-free blocks) have identical `D`-block, identical
+`E`-block, and `C`-blocks agreeing up to permutation. -/
 theorem ExcessiveDecomp.canonical_unique {G : SimpleGraph V} {T₀ : Brick V}
     (dec₁ dec₂ : ExcessiveDecomp G T₀) (hle : T₀.col.card ≤ T₀.row.card)
     (hno₁ : ∀ B ∈ dec₁.toList, NoIsolated G B) (hno₂ : ∀ B ∈ dec₂.toList, NoIsolated G B) :

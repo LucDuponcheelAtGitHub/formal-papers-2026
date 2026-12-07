@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Tehila Dahan, Bassel Hamoud, Roie Reshef,
    Martin Jaggi, Kfir Y. Levy, "Local MixVR: Breaking the Communication-Sample Dependence in
-   Distributed Learning", arXiv:2606.01128, https://arxiv.org/abs/2606.01128. Original paper
+   Distributed Learning", arXiv:2606.01128v1, https://arxiv.org/abs/2606.01128. Original paper
    copyright (c) 2026 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -17,14 +17,14 @@ public import Papers.arxiv_2606_01128.Defs
 public import Papers.arxiv_2606_01128.ExpectationBounds
 public import Papers.arxiv_2606_01128.Filtration
 public import Papers.arxiv_2606_01128.Probability
-public import Papers.arxiv_2606_01128.Smoothness
+import Papers.arxiv_2606_01128.Smoothness
 import Mathlib.Tactic.FieldSimp
 import Mathlib.Tactic.Linarith
 import Mathlib.Tactic.Positivity
 import Mathlib.Tactic.Ring
 
 /-!
-# Stochastic gradient-estimation error bounds (`arXiv:2606.01128`, Lemma 3.1)
+# Stochastic gradient-estimation error bounds (`arXiv:2606.01128v1`, Lemma 3.1)
 
 This module proves the parameterized stochastic error bound engine (`lemma_error_bound_general`)
 and its three concrete instantiations for repaired **Lemma 3.1 (`lem:error-bound`,
@@ -34,7 +34,7 @@ and its three concrete instantiations for repaired **Lemma 3.1 (`lem:error-bound
   under `η ≤ min(1 / (2 L t), 1 / (13 σ_L t √(2 K_loc + 3 t / M)))`,
 * `lemma_error_bound_exact_coeff`: keeps the exact `1 / (8 σ_L t √(2 K_loc + 3 t / M))` branch
   (with repaired `1 / (2 L t)`) with bound `(2 K_loc + 3 t / M) (6 σ² + 96 σ_L² D_1²)`,
-* `lemma_error_bound_for_main`: holds under Theorem 3.1's exact step size with bound
+* `lemma_error_bound_for_main`: holds under Theorem 3.2's exact step size with bound
   `4 (σ² + 16 σ_L² D_1²) (2 K_loc + 3 t / M)`.
 -/
 
@@ -1098,8 +1098,8 @@ theorem lemma_error_bound_exact_coeff {T M K : ℕ} (hM : 0 < M) (hK : 1 ≤ K) 
       W * (6 * σ ^ 2 + 96 * σ_L ^ 2 * ‖x₀ - xStar‖ ^ 2) := by ring
   linarith
 
-/-- Error bound tailored directly to **Theorem 3.1's exact step size** (`main.tex:651`):
-under `η * (4 √6 σ_L t √(2 K_loc + 3 t / M)) ≤ 1` (automatically satisfied by Theorem 3.1's `η`),
+/-- Error bound tailored directly to **Theorem 3.2's exact step size** (`main.tex:651`):
+under `η * (4 √6 σ_L t √(2 K_loc + 3 t / M)) ≤ 1` (automatically satisfied by Theorem 3.2's `η`),
 `(1 / M) ∑_i t² E‖ε_t^(i)‖² ≤ 4 (σ² + 16 σ_L² D_1²) (2 K_loc + 3 t / M)`. -/
 theorem lemma_error_bound_for_main {T M K : ℕ} (hM : 0 < M) (hK : 1 ≤ K) {D : Measure Z}
     [IsProbabilityMeasure D] {f_stoch : E → Z → ℝ} {L : ℝ≥0} {x₀ xStar : E} {σ σ_L : ℝ}

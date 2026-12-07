@@ -10,9 +10,11 @@ module
    authors is implied. See README.md.
 -/
 
-public import PaperLib.Analysis.Matrix.BlockSVD
+public import PaperLib.Analysis.Matrix.CompactSVD
+public import PaperLib.LinearAlgebra.Matrix.GeneralizedInverse
 public import Papers.arxiv_2605_30181.Defs
 
+import PaperLib.Analysis.Matrix.BlockSVD
 import TauCeti.LinearAlgebra.Matrix.Rank
 
 /-!
@@ -27,11 +29,11 @@ This module formalizes Section 3 of Wang, Li, and Lim (*Generalized matrix nearn
   nearness (`isMinOn_affineNearness`, Proposition 3.2).
 * **Section 3.2 (Nearest separable Kronecker product)**: three-factor rearrangement reduction
   of `min_{X ∈ S} ‖A - (B ⊗ₖ X) ⊗ₖ C‖_F` to `min_{X ∈ S} ‖X - H‖_F`
-  (`isMinOn_separableKronecker`).
-* **Section 3.3 (Nearest Kronecker rank-`r` & Algorithm 3.1)**: equivalence with low-rank
-  generalized nearness (`isNearnessMinimizer_kroneckerRank_iff`, Proposition 3.3) and explicit
+  (`isMinOn_separableKronecker`, Proposition 3.3).
+* **Section 3.3 (Nearest Kronecker rank-`r` & Algorithm 1)**: equivalence with low-rank
+  generalized nearness (`isNearnessMinimizer_kroneckerRank_iff`, Proposition 3.4) and explicit
   block-SVD / Eckart–Young closed-form solution (`kroneckerRankAlgApprox` and
-  `isNearnessMinimizer_kroneckerRankAlgApprox`, Algorithm 3.1).
+  `isNearnessMinimizer_kroneckerRankAlgApprox`, Algorithm 1).
 * **Section 3.4 (Nearest prescribed partial trace)**: repaired eigenvalue and rank-`(p² - 1)`
   equivalences (`isNearnessMinimizer_partialTrace_iff`, `isNearnessMinimizer_partialTrace_rank_iff`,
   repaired Proposition 3.5 and Corollary 3.6) together with the unpermuted transposed-`W`
@@ -45,7 +47,7 @@ the repaired statements with `K_{p,p}` and the transposed-`W` statements are pro
 `README.md#formalization-notes` and `Papers/arxiv_2605_30181/ErrataWitnesses.lean`.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2605_30181
 
@@ -250,8 +252,8 @@ section AffineNearness
 
 /-- Normal-equation closed-form minimizer `x_* = (cᵀ c)⁻¹ B† A c` of
 `min_{x ∈ ℝ^p} ‖A - B x cᵀ‖_F` (Lemma 3.1). -/
-noncomputable def rankOneNormalMinimizer {m n p : Type*} [Fintype m] [Fintype n] [Fintype p]
-    (A : Matrix m n ℝ) (B : Matrix m p ℝ) (c : n → ℝ) : p → ℝ :=
+@[expose] noncomputable def rankOneNormalMinimizer {m n p : Type*} [Fintype m] [Fintype n]
+    [Fintype p] (A : Matrix m n ℝ) (B : Matrix m p ℝ) (c : n → ℝ) : p → ℝ :=
   ((c ⬝ᵥ c)⁻¹) • (B.pinv *ᵥ (A *ᵥ c))
 
 /-- Definitional expansion of `rankOneNormalMinimizer`. -/
@@ -303,7 +305,7 @@ theorem isMinOn_rankOneNormalMinimizer {m n p : Type*} [Fintype m] [Fintype n] [
   exact (sq_le_sq₀ (norm_nonneg _) (norm_nonneg _)).mp hsq
 
 /-- Orthogonal projector `I - (eᵀ e)⁻¹ e eᵀ` onto the hyperplane orthogonal to `e`. -/
-noncomputable def orthProjComplement {n : Type*} [Fintype n] [DecidableEq n]
+@[expose] noncomputable def orthProjComplement {n : Type*} [Fintype n] [DecidableEq n]
     (e : n → ℝ) : Matrix n n ℝ :=
   1 - ((e ⬝ᵥ e)⁻¹) • Matrix.vecMulVec e e
 
@@ -313,7 +315,7 @@ theorem orthProjComplement_def {n : Type*} [Fintype n] [DecidableEq n] (e : n �
 
 /-- Optimal affine translation vector `x_*(X) = (eᵀ e)⁻¹ D† (B X C - A) e` for a fixed
 matrix `X` (Proposition 3.2). -/
-noncomputable def affineNearnessVec {m n p q : Type*} [Fintype m] [Fintype n] [Fintype p]
+@[expose] noncomputable def affineNearnessVec {m n p q : Type*} [Fintype m] [Fintype n] [Fintype p]
     [Fintype q] (A : Matrix m n ℝ) (B : Matrix m p ℝ) (C : Matrix q n ℝ)
     (D : Matrix m m ℝ) (e : n → ℝ) (X : Matrix p q ℝ) : m → ℝ :=
   ((e ⬝ᵥ e)⁻¹) • (D.pinv *ᵥ ((B * X * C - A) *ᵥ e))
@@ -409,7 +411,7 @@ section SeparableKronecker
 /-- Target matrix `H ∈ ℝ^{p × q}` characterized by
 `vec(H) = (‖B‖_F² ‖C‖_F²)⁻¹ R₃(A)ᵀ vec(B ⊗ₖ C)` for `min_{X ∈ S} ‖A - (B ⊗ₖ X) ⊗ₖ C‖_F`
 (Section 3.2). -/
-noncomputable def separableKroneckerTarget {m₁ p m₂ n₁ q n₂ : Type*}
+@[expose] noncomputable def separableKroneckerTarget {m₁ p m₂ n₁ q n₂ : Type*}
     [Fintype m₁] [Fintype m₂] [Fintype n₁] [Fintype n₂]
     (A : Matrix ((m₁ × p) × m₂) ((n₁ × q) × n₂) ℝ)
     (B : Matrix m₁ n₁ ℝ) (C : Matrix m₂ n₂ ℝ) : Matrix p q ℝ :=
@@ -547,11 +549,11 @@ theorem isMinOn_separableKronecker {m₁ p m₂ n₁ q n₂ : Type*}
 
 end SeparableKronecker
 
-/-! ### 3. Nearest Kronecker Rank-`r` and Algorithm 3.1 (Section 3.3) -/
+/-! ### 3. Nearest Kronecker Rank-`r` and Algorithm 1 (Section 3.3) -/
 
 section KroneckerRankNearness
 
-/-- **Proposition 3.3 (`prop:Kronecker-vecb`)**: `X_*` is a global minimizer of
+/-- **Proposition 3.4 (`prop:Kronecker-vecb`)**: `X_*` is a global minimizer of
 `min_{rank_⊗(X) ≤ r} ‖A - (B₁ ⊗ₖ B₂) X (C₁ ⊗ₖ C₂)‖_F` if and only if `R(X_*)` is a global
 minimizer of `min_{rank(Xhat) ≤ r} ‖R(A) - (C₂ᵀ ⊗ₖ B₂) Xhat (C₁ ⊗ₖ B₁ᵀ)‖_F`. -/
 theorem isNearnessMinimizer_kroneckerRank_iff {m₁ m₂ p₁ p₂ q₁ q₂ n₁ n₂ : Type*}
@@ -587,11 +589,11 @@ theorem isNearnessMinimizer_kroneckerRank_iff {m₁ m₂ p₁ p₂ q₁ q₂ n�
   have hle := h (R₂.symm Xhat) hX
   rwa [LinearEquiv.apply_symm_apply] at hle
 
-/-! #### Rank-`r` Truncated SVD and Two-Sided Generalized Rank-`r` Solver (Algorithm 3.1) -/
+/-! #### Rank-`r` Truncated SVD and Two-Sided Generalized Rank-`r` Solver (Algorithm 1) -/
 
 /-- Rank-`r` truncated singular value decomposition `U_r Σ_r V_rᵀ` of `M : Matrix m n ℝ`
 (Eckart–Young best Frobenius rank-`r` approximation). -/
-noncomputable def truncatedSVDApprox {m n : Type*} [Fintype m] [Fintype n]
+@[expose] noncomputable def truncatedSVDApprox {m n : Type*} [Fintype m] [Fintype n]
     (r : ℕ) (M : Matrix m n ℝ) : Matrix m n ℝ :=
   let em : Fin (Fintype.card m) ≃ m := (Fintype.equivFin m).symm
   let en : Fin (Fintype.card n) ≃ n := (Fintype.equivFin n).symm
@@ -782,8 +784,8 @@ private lemma isBlockSVD_canonical {m n : Type*} [Fintype m] [DecidableEq m]
 
 /-- Closed-form global minimizer of `min_{rank(Xhat) ≤ r} ‖M - F * Xhat * G‖_F` via
 rank-partitioned SVDs of `F` and `G` and rank-`r` truncated SVD of the `(1,1)` block
-(Sondermann–Friedland–Torokhti–Li–Lim formula used in Algorithm 3.1). -/
-noncomputable def generalizedRankMinimizer {m n p q : Type*}
+(Sondermann–Friedland–Torokhti–Li–Lim formula used in Algorithm 1). -/
+@[expose] noncomputable def generalizedRankMinimizer {m n p q : Type*}
     [Fintype m] [DecidableEq m] [Fintype n] [DecidableEq n]
     [Fintype p] [DecidableEq p] [Fintype q] [DecidableEq q]
     (r : ℕ) (M : Matrix m n ℝ) (F : Matrix m p ℝ) (G : Matrix q n ℝ) : Matrix p q ℝ :=
@@ -1094,9 +1096,9 @@ theorem isNearnessMinimizer_generalizedRankMinimizer {m n p q : Type*}
     linarith
   exact (sq_le_sq₀ (norm_nonneg _) (norm_nonneg _)).mp hsq
 
-/-- **Algorithm 3.1 (`alg:Kronecker`)**: closed-form global minimizer
+/-- **Algorithm 1 (`alg:Kronecker`)**: closed-form global minimizer
 `X_* = R⁻¹(Xhat_*)` of `min_{rank_⊗(X) ≤ r} ‖A - (B₁ ⊗ₖ B₂) X (C₁ ⊗ₖ C₂)‖_F`. -/
-noncomputable def kroneckerRankAlgApprox {m₁ m₂ p₁ p₂ q₁ q₂ n₁ n₂ : Type*}
+@[expose] noncomputable def kroneckerRankAlgApprox {m₁ m₂ p₁ p₂ q₁ q₂ n₁ n₂ : Type*}
     [Fintype m₁] [DecidableEq m₁] [Fintype m₂] [DecidableEq m₂]
     [Fintype p₁] [DecidableEq p₁] [Fintype p₂] [DecidableEq p₂]
     [Fintype q₁] [DecidableEq q₁] [Fintype q₂] [DecidableEq q₂]
@@ -1123,7 +1125,7 @@ theorem kroneckerRankAlgApprox_def {m₁ m₂ p₁ p₂ q₁ q₂ n₁ n₂ : Ty
         (generalizedRankMinimizer r (Matrix.kroneckerRearrange ℝ m₁ m₂ n₁ n₂ A)
           (C₂ᵀ ⊗ₖ B₂) (C₁ ⊗ₖ B₁ᵀ)) := rfl
 
-/-- **Global optimality of Algorithm 3.1 (`alg:Kronecker`)**: `kroneckerRankAlgApprox` is a
+/-- **Global optimality of Algorithm 1 (`alg:Kronecker`)**: `kroneckerRankAlgApprox` is a
 global minimizer of `min_{rank_⊗(X) ≤ r} ‖A - (B₁ ⊗ₖ B₂) X (C₁ ⊗ₖ C₂)‖_F`. -/
 theorem isNearnessMinimizer_kroneckerRankAlgApprox {m₁ m₂ p₁ p₂ q₁ q₂ n₁ n₂ : Type*}
     [Fintype m₁] [DecidableEq m₁] [Fintype m₂] [DecidableEq m₂]

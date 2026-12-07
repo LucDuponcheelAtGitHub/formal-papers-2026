@@ -12,8 +12,9 @@ module
    authors is implied. See README.md.
 -/
 
-public import Papers.arxiv_2610_02686.Assumptions
+public import Papers.arxiv_2610_02686.NudgingConvergence
 public import Mathlib.Analysis.InnerProductSpace.PiL2
+import Mathlib.Analysis.SpecialFunctions.Exponential
 
 /-!
 # Lorenz '63 Example and Verification of Standing Assumptions
@@ -36,10 +37,13 @@ unknown Rayleigh parameter $\rho$.
 - `lorenz63PJ`, `lorenz63_unobs_coercive`, `lorenz63_hasJacobianDissipation`: weighted unobserved
   metric $P_J = \mathrm{diag}(\Lambda, 0, 1)$, coercivity on $\mathrm{range}(J_h)$ for
   $\Lambda > Y^2 / (4\sigma\beta)$, and verification of `HasJacobianDissipation`.
-- `lorenz63_asympGenOp`, `lorenz63_observable_identifiability`: asymptotic sensitivity generator
+- `lorenz63AsympGenOp`, `lorenz63_observable_identifiability`: asymptotic sensitivity generator
   $G = -I_h D_\rho F = (0, x, 0)$ and localized observable identifiability away from $x = 0$.
 - `lorenz63_joint_nonvacuity`: simultaneous witness of all standing hypotheses on concrete
   Lorenz '63 parameters ($\sigma = 10$, $\beta = 8/3$, $R = R_\rho = \Lambda = 30$).
+- `lorenz63_equilibrium_solution_witnesses`: non-trivial equilibrium trajectory, sensitivity,
+  and state transition operator witnesses for Lorenz '63 (`IsDriveSolution`, `IsNudgedSolution`,
+  `IsSensitivitySolution`, `IsStateTransitionOp`, and `HasAbsorbingBall`).
 
 ## Source correspondence
 
@@ -49,15 +53,17 @@ Anchored to `main.tex` (`arXiv:2610.02686`, Section 6):
 - Verification of Assumptions 2.1, 2.2, 2.4, Lemma 2.1 / Assumption 2.5:
   `lorenz63_isOrthogonalObsProj`, `lorenz63_isObservableParam`, `lorenz63_hasTechnicalBounds`,
   `lorenz63_unobs_coercive`, `lorenz63_hasJacobianDissipation`.
-- Observable identifiability identity: `lorenz63_asympGenOp`, `lorenz63_observable_identifiability`.
+- Observable identifiability identity: `lorenz63AsympGenOp`, `lorenz63_observable_identifiability`.
 
 ## Formalization Notes
 
-None (note: `main.tex` line 1322 writes `-D_vF` before the matrix whose entries equal `+D_vF`,
-consistent with line 1365).
+- In `main.tex` (Section 6, line 1322), the Lorenz '63 Jacobian display writes `-D_vF` before
+  the matrix whose entries equal `+D_vF` (consistent with `J_h {D_v F} J_h` at line 1365).
+  `lorenz63DvF` defines `+D_vF`, verified as the exact Fréchet derivative in
+  `hasFDerivAt_lorenz63F`.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2610_02686
 
@@ -88,7 +94,8 @@ private lemma sq_le_sq_of_abs_le {x b : ℝ} (hb : 0 ≤ b) (h : |x| ≤ b) :
 
 /-- Lorenz '63 vector field `F(x, y, z; ρ) = -(σ (y - x), x (ρ - z) - y, x y - β z)` on
 `EuclideanSpace ℝ (Fin 3)`. -/
-def lorenz63F (σ β : ℝ) (v : EuclideanSpace ℝ (Fin 3)) (ρ : ℝ) : EuclideanSpace ℝ (Fin 3) :=
+@[expose] def lorenz63F (σ β : ℝ) (v : EuclideanSpace ℝ (Fin 3)) (ρ : ℝ) :
+    EuclideanSpace ℝ (Fin 3) :=
   WithLp.toLp 2 ![-(σ * (v 1 - v 0)), -(v 0 * (ρ - v 2) - v 1), -(v 0 * v 1 - β * v 2)]
 
 @[simp]
@@ -108,7 +115,8 @@ theorem lorenz63F_apply_two (σ β : ℝ) (v : EuclideanSpace ℝ (Fin 3)) (ρ :
 
 /-- Observation projection `I_h (x, y, z) = (0, y, 0)` onto the second coordinate of
 `EuclideanSpace ℝ (Fin 3)`. -/
-noncomputable def lorenz63ObsOp : EuclideanSpace ℝ (Fin 3) →L[ℝ] EuclideanSpace ℝ (Fin 3) :=
+@[expose] noncomputable def lorenz63ObsOp :
+    EuclideanSpace ℝ (Fin 3) →L[ℝ] EuclideanSpace ℝ (Fin 3) :=
   LinearMap.toContinuousLinearMap
     { toFun := fun v ↦ WithLp.toLp 2 ![0, v 1, 0]
       map_add' := fun u v ↦ piLp_fin3_eq (by simp) (by simp) (by simp)
@@ -128,7 +136,8 @@ theorem lorenz63ObsOp_apply_two (v : EuclideanSpace ℝ (Fin 3)) : lorenz63ObsOp
 
 /-- Orthogonal complement projection `J_h (x, y, z) = (x, 0, z)` onto the unobserved coordinates
 of `EuclideanSpace ℝ (Fin 3)`. -/
-noncomputable def lorenz63UnobsOp : EuclideanSpace ℝ (Fin 3) →L[ℝ] EuclideanSpace ℝ (Fin 3) :=
+@[expose] noncomputable def lorenz63UnobsOp :
+    EuclideanSpace ℝ (Fin 3) →L[ℝ] EuclideanSpace ℝ (Fin 3) :=
   LinearMap.toContinuousLinearMap
     { toFun := fun v ↦ WithLp.toLp 2 ![v 0, 0, v 2]
       map_add' := fun u v ↦ piLp_fin3_eq (by simp) (by simp) (by simp)
@@ -169,7 +178,7 @@ theorem lorenz63_isOrthogonalObsProj :
 
 /-- State Jacobian `D_v F(v; ρ)` of the Lorenz '63 vector field. (Note: `main.tex` line 1322
 writes `-D_vF` with a stray minus sign before this matrix, whereas line 1365 uses `+D_vF`.) -/
-noncomputable def lorenz63DvF (σ β : ℝ) (v : EuclideanSpace ℝ (Fin 3)) (ρ : ℝ) :
+@[expose] noncomputable def lorenz63DvF (σ β : ℝ) (v : EuclideanSpace ℝ (Fin 3)) (ρ : ℝ) :
     EuclideanSpace ℝ (Fin 3) →L[ℝ] EuclideanSpace ℝ (Fin 3) :=
   LinearMap.toContinuousLinearMap
     { toFun := fun δv ↦
@@ -200,7 +209,7 @@ theorem lorenz63DvF_apply_two (σ β : ℝ) (v : EuclideanSpace ℝ (Fin 3)) (ρ
   rfl
 
 /-- Parameter derivative `D_ρ F(v; ρ)` mapping `δρ ↦ (0, -v 0 * δρ, 0)`. -/
-noncomputable def lorenz63DρF (v : EuclideanSpace ℝ (Fin 3)) (_ρ : ℝ) :
+@[expose] noncomputable def lorenz63DρF (v : EuclideanSpace ℝ (Fin 3)) (_ρ : ℝ) :
     ℝ →L[ℝ] EuclideanSpace ℝ (Fin 3) :=
   LinearMap.toContinuousLinearMap
     { toFun := fun δρ ↦ WithLp.toLp 2 ![0, -v 0 * δρ, 0]
@@ -223,7 +232,7 @@ theorem lorenz63DρF_apply_two (v : EuclideanSpace ℝ (Fin 3)) (ρ δρ : ℝ) 
   rfl
 
 /-- Mixed second derivative `D_v D_ρ F(v; ρ)` mapping `δv ↦ (δρ ↦ (0, -δv 0 * δρ, 0))`. -/
-noncomputable def lorenz63DbvF (_v : EuclideanSpace ℝ (Fin 3)) (_ρ : ℝ) :
+@[expose] noncomputable def lorenz63DbvF (_v : EuclideanSpace ℝ (Fin 3)) (_ρ : ℝ) :
     EuclideanSpace ℝ (Fin 3) →L[ℝ] (ℝ →L[ℝ] EuclideanSpace ℝ (Fin 3)) :=
   LinearMap.toContinuousLinearMap
     { toFun := fun δv ↦ lorenz63DρF δv 0
@@ -388,7 +397,7 @@ theorem continuousOn_lorenz63DbvF (ρ : ℝ) (B_v : Set (EuclideanSpace ℝ (Fin
   continuousOn_const
 
 /-- Explicit state-Jacobian Lipschitz constant `L_F` on `closedBall 0 R × closedBall 0 R_ρ`. -/
-def lorenz63LF (σ β R R_ρ : ℝ) : ℝ :=
+@[expose] def lorenz63LF (σ β R R_ρ : ℝ) : ℝ :=
   2 * (2 * |σ| + |β| + 2 * R + R_ρ + 1)
 
 theorem lorenz63LF_nonneg (σ β : ℝ) {R R_ρ : ℝ} (hR : 0 ≤ R) (hRρ : 0 ≤ R_ρ) :
@@ -519,7 +528,7 @@ section Lorenz63DissipationAndIdentifiability
 
 /-- Weighted metric operator `P_J (x, y, z) = (Λ * x, 0, z)` on the unobserved subspace
 `range J_h` for the Lorenz '63 system. -/
-noncomputable def lorenz63PJ (Λ : ℝ) :
+@[expose] noncomputable def lorenz63PJ (Λ : ℝ) :
     EuclideanSpace ℝ (Fin 3) →L[ℝ] EuclideanSpace ℝ (Fin 3) :=
   LinearMap.toContinuousLinearMap
     { toFun := fun v ↦ WithLp.toLp 2 ![Λ * v 0, 0, v 2]
@@ -691,35 +700,35 @@ theorem lorenz63_hasJacobianDissipation {σ β R R_ρ Λ : ℝ}
       exact lorenz63_unobs_coercive hσ hβ hΛ hv1 ρ x)
 
 /-- Asymptotic sensitivity generator `G = -I_h D_ρ F(v; ρ)` mapping `δρ ↦ (0, v 0 * δρ, 0)`. -/
-noncomputable def lorenz63_asympGenOp (v : EuclideanSpace ℝ (Fin 3)) (ρ : ℝ) :
+@[expose] noncomputable def lorenz63AsympGenOp (v : EuclideanSpace ℝ (Fin 3)) (ρ : ℝ) :
     ℝ →L[ℝ] EuclideanSpace ℝ (Fin 3) :=
   -(lorenz63ObsOp.comp (lorenz63DρF v ρ))
 
 @[simp]
 theorem lorenz63_asympGenOp_apply_zero (v : EuclideanSpace ℝ (Fin 3)) (ρ δρ : ℝ) :
-    lorenz63_asympGenOp v ρ δρ 0 = 0 := by
-  simp [lorenz63_asympGenOp]
+    lorenz63AsympGenOp v ρ δρ 0 = 0 := by
+  simp [lorenz63AsympGenOp]
 
 @[simp]
 theorem lorenz63_asympGenOp_apply_one (v : EuclideanSpace ℝ (Fin 3)) (ρ δρ : ℝ) :
-    lorenz63_asympGenOp v ρ δρ 1 = v 0 * δρ := by
-  simp [lorenz63_asympGenOp]
+    lorenz63AsympGenOp v ρ δρ 1 = v 0 * δρ := by
+  simp [lorenz63AsympGenOp]
 
 @[simp]
 theorem lorenz63_asympGenOp_apply_two (v : EuclideanSpace ℝ (Fin 3)) (ρ δρ : ℝ) :
-    lorenz63_asympGenOp v ρ δρ 2 = 0 := by
-  simp [lorenz63_asympGenOp]
+    lorenz63AsympGenOp v ρ δρ 2 = 0 := by
+  simp [lorenz63AsympGenOp]
 
 /-- Exact norm identity `‖G† I_h (v - u)‖² = (v 0)² * (v 1 - u 1)²` for the Lorenz '63
 asymptotic generator `G = -I_h D_ρ F(v; ρ)`. -/
 theorem norm_sq_lorenz63_asympGenOp_adjoint_obs
     (v u : EuclideanSpace ℝ (Fin 3)) (ρ : ℝ) :
-    ‖(lorenz63_asympGenOp v ρ).adjoint (lorenz63ObsOp (v - u))‖ ^ 2 =
+    ‖(lorenz63AsympGenOp v ρ).adjoint (lorenz63ObsOp (v - u))‖ ^ 2 =
       (v 0) ^ 2 * (v 1 - u 1) ^ 2 := by
-  have hadj : (lorenz63_asympGenOp v ρ).adjoint (lorenz63ObsOp (v - u)) =
+  have hadj : (lorenz63AsympGenOp v ρ).adjoint (lorenz63ObsOp (v - u)) =
       v 0 * (v 1 - u 1) := by
-    have hinner : ⟪(1 : ℝ), (lorenz63_asympGenOp v ρ).adjoint (lorenz63ObsOp (v - u))⟫ =
-        ⟪(lorenz63_asympGenOp v ρ) 1, lorenz63ObsOp (v - u)⟫ :=
+    have hinner : ⟪(1 : ℝ), (lorenz63AsympGenOp v ρ).adjoint (lorenz63ObsOp (v - u))⟫ =
+        ⟪(lorenz63AsympGenOp v ρ) 1, lorenz63ObsOp (v - u)⟫ :=
       ContinuousLinearMap.adjoint_inner_right _ _ _
     simp only [RCLike.inner_apply, conj_trivial, mul_one, PiLp.inner_apply, Fin.sum_univ_three,
       lorenz63_asympGenOp_apply_zero, lorenz63_asympGenOp_apply_one,
@@ -735,7 +744,7 @@ theorem lorenz63_observable_identifiability
     (v u v_star : EuclideanSpace ℝ (Fin 3)) (ρ x_min : ℝ)
     (hx : x_min ^ 2 ≤ (v 0) ^ 2) :
     x_min ^ 2 * (‖lorenz63ObsOp (v - u)‖ ^ 2 - ‖lorenz63ObsOp (v_star - u)‖ ^ 2) ≤
-      ‖(lorenz63_asympGenOp v ρ).adjoint (lorenz63ObsOp (v - u))‖ ^ 2 := by
+      ‖(lorenz63AsympGenOp v ρ).adjoint (lorenz63ObsOp (v - u))‖ ^ 2 := by
   rw [norm_sq_lorenz63_asympGenOp_adjoint_obs, norm_sq_lorenz63ObsOp, norm_sq_lorenz63ObsOp]
   simp only [PiLp.sub_apply]
   have h1 : x_min ^ 2 * (v 1 - u 1) ^ 2 ≤ (v 0) ^ 2 * (v 1 - u 1) ^ 2 :=
@@ -768,7 +777,7 @@ theorem lorenz63_joint_nonvacuity :
       ∀ (u v_star : EuclideanSpace ℝ (Fin 3)),
         1 ^ 2 * (‖lorenz63ObsOp (WithLp.toLp 2 ![1, 2, 3] - u)‖ ^ 2 -
           ‖lorenz63ObsOp (v_star - u)‖ ^ 2) ≤
-        ‖(lorenz63_asympGenOp (WithLp.toLp 2 ![1, 2, 3]) 28).adjoint
+        ‖(lorenz63AsympGenOp (WithLp.toLp 2 ![1, 2, 3]) 28).adjoint
           (lorenz63ObsOp (WithLp.toLp 2 ![1, 2, 3] - u))‖ ^ 2 := by
   have hσ : (0 : ℝ) < 10 := by norm_num
   have hβ : (0 : ℝ) < 8 / 3 := by norm_num
@@ -796,6 +805,103 @@ theorem lorenz63_joint_nonvacuity :
     norm_num
   · rw [Metric.mem_closedBall, dist_zero_right, Real.norm_eq_abs]
     norm_num
+
+/-- **Non-zero Lorenz '63 equilibrium solution witnesses**: at the convective equilibrium
+`v_eq = (4, 4, 6)` for parameters `σ = 10`, `β = 8 / 3`, `ρ = 7`, and any `μ > 0`, the constant
+trajectories `u = v_eq`, `v = v_eq`, the steady-state sensitivity
+`W_eq(δρ) = δρ • (4 / (μ + 12), 4 / (μ + 12), 12 / (μ + 12))`, and the matrix exponential
+transition operator `Φ(t, s) = exp(-(t - s) (D_v F(v_eq; 7) + μ I_h))` witness
+`IsDriveSolution`, `IsNudgedSolution`, `IsSensitivitySolution`, `IsStateTransitionOp`, and
+`HasAbsorbingBall` on `closedBall 0 30` with `W_eq ≠ 0` and `v_eq ≠ 0`. -/
+theorem lorenz63_equilibrium_solution_witnesses {μ₀ μ : ℝ} (hμ : 0 < μ) :
+    let v_eq : EuclideanSpace ℝ (Fin 3) := WithLp.toLp 2 ![4, 4, 6]
+    let u : ℝ → EuclideanSpace ℝ (Fin 3) := fun _ ↦ v_eq
+    let v : ℝ → ℝ → EuclideanSpace ℝ (Fin 3) := fun _ _ ↦ v_eq
+    ∃ (W : ℝ → (ℝ →L[ℝ] EuclideanSpace ℝ (Fin 3)))
+      (Φ : ℝ → ℝ → (EuclideanSpace ℝ (Fin 3) →L[ℝ] EuclideanSpace ℝ (Fin 3))),
+      v_eq ≠ 0 ∧ W 0 ≠ 0 ∧
+      IsDriveSolution (lorenz63F 10 (8 / 3)) 7 u ∧
+      IsNudgedSolution (lorenz63F 10 (8 / 3)) lorenz63ObsOp μ u 7 (v 7) ∧
+      HasAbsorbingBall u v (Metric.closedBall (0 : ℝ) 30) μ₀ 30 ∧
+      IsSensitivitySolution (lorenz63DvF 10 (8 / 3)) lorenz63DρF lorenz63ObsOp μ (v 7) 7 W ∧
+      IsStateTransitionOp (lorenz63DvF 10 (8 / 3)) lorenz63ObsOp μ (v 7) 7 Φ := by
+  intro v_eq u v
+  let w_eq : EuclideanSpace ℝ (Fin 3) :=
+    WithLp.toLp 2 ![4 / (μ + 12), 4 / (μ + 12), 12 / (μ + 12)]
+  let W_op : ℝ →L[ℝ] EuclideanSpace ℝ (Fin 3) :=
+    LinearMap.toContinuousLinearMap
+      { toFun := fun δρ ↦ δρ • w_eq
+        map_add' := fun a b ↦ by simp [add_smul]
+        map_smul' := fun c a ↦ by simp [smul_smul] }
+  let W : ℝ → (ℝ →L[ℝ] EuclideanSpace ℝ (Fin 3)) := fun _ ↦ W_op
+  let A : EuclideanSpace ℝ (Fin 3) →L[ℝ] EuclideanSpace ℝ (Fin 3) :=
+    lorenz63DvF 10 (8 / 3) v_eq 7 + μ • lorenz63ObsOp
+  let Φ : ℝ → ℝ → (EuclideanSpace ℝ (Fin 3) →L[ℝ] EuclideanSpace ℝ (Fin 3)) :=
+    fun t s ↦ NormedSpace.exp (-(t - s) • A)
+  have hv_mem : v_eq ∈ Metric.closedBall (0 : EuclideanSpace ℝ (Fin 3)) 30 := by
+    rw [Metric.mem_closedBall, dist_zero_right]
+    refine le_of_sq_le_sq (by norm_num) ?_
+    simp [v_eq, EuclideanSpace.real_norm_sq_eq, Fin.sum_univ_three]
+    norm_num
+  have hF_zero : lorenz63F 10 (8 / 3) v_eq 7 = 0 :=
+    piLp_fin3_eq (by simp [v_eq]) (by simp [v_eq]; norm_num) (by simp [v_eq]; norm_num)
+  have hμ12 : μ + 12 ≠ 0 := by linarith
+  refine ⟨W, Φ, ?_, ?_, ?_, ?_, ?_, ?_, ?_⟩
+  · intro hv0
+    have h0 : v_eq 0 = (0 : EuclideanSpace ℝ (Fin 3)) 0 := congrArg (fun z ↦ z 0) hv0
+    simp [v_eq] at h0
+  · intro hW0
+    have h0 : W 0 1 0 = 0 := by rw [hW0]; simp
+    simp [W, W_op, w_eq] at h0
+    have hpos : (0 : ℝ) < 4 / (μ + 12) := by positivity
+    linarith
+  · intro t _
+    convert hasDerivAt_const t v_eq using 1
+    rw [hF_zero, neg_zero]
+  · intro t _
+    convert hasDerivAt_const t v_eq using 1
+    simp [u, v, hF_zero]
+  · exact ⟨by norm_num, fun _ _ ↦ hv_mem, fun _ _ _ _ _ _ ↦ hv_mem⟩
+  · intro t _
+    have hsum_zero :
+        (lorenz63DvF 10 (8 / 3) (v 7 t) 7).comp (W t) +
+          lorenz63DρF (v 7 t) 7 + μ • lorenz63ObsOp.comp (W t) = 0 := by
+      refine ContinuousLinearMap.ext fun δρ ↦ piLp_fin3_eq ?_ ?_ ?_
+      · simp [W, W_op, w_eq]
+      · simp [v, v_eq, W, W_op, w_eq]
+        field_simp [hμ12]
+        ring
+      · suffices h2 : -(4 * (4 / (μ + 12))) - 4 * (4 / (μ + 12)) +
+            8 / 3 * (12 / (μ + 12)) = 0 by
+          simpa [v, v_eq, W, W_op, w_eq] using Or.inr h2
+        field_simp [hμ12]
+        ring
+    convert hasDerivAt_const t W_op using 1
+    rw [hsum_zero, neg_zero]
+  · refine ⟨?_, ?_, ?_⟩
+    · intro s t _ _
+      have hlin : HasDerivAt (fun τ : ℝ ↦ τ - s) 1 t := (hasDerivAt_id' t).sub_const s
+      have hexp := (hasDerivAt_exp_smul_const' (-A) (t - s)).scomp t hlin
+      convert hexp using 1
+      · ext1 τ
+        simp only [Function.comp_def, Φ, neg_smul, smul_neg]
+      · rw [one_smul, ← ContinuousLinearMap.mul_def]
+        change -(A * Φ t s) = -A * NormedSpace.exp ((t - s) • -A)
+        rw [← neg_mul]
+        congr 2
+        simp only [Φ, neg_smul, smul_neg]
+    · intro s t _ _
+      have hlin : HasDerivAt (fun σ : ℝ ↦ σ - t) 1 s := (hasDerivAt_id' s).sub_const t
+      have hexp := (hasDerivAt_exp_smul_const A (s - t)).scomp s hlin
+      convert hexp using 1
+      · ext1 σ
+        simp only [Function.comp_def, Φ, ← neg_sub t σ, neg_smul]
+      · rw [one_smul, ← ContinuousLinearMap.mul_def, ← neg_sub t s, neg_smul]
+        change Φ t s * A = NormedSpace.exp (-((t - s) • A)) * A
+        simp only [Φ, neg_smul]
+    · intro s _
+      simp [Φ]
+      rfl
 
 end Lorenz63DissipationAndIdentifiability
 

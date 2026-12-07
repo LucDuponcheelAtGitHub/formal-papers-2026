@@ -10,9 +10,10 @@ module
    authors is implied. See README.md.
 -/
 
-public import Papers.arxiv_2609_20409.PoissonMarkov
-public import Papers.arxiv_2609_20409.RiccatiSylvester
+public import Papers.arxiv_2609_20409.ProblemBounds
 
+import Papers.arxiv_2609_20409.PoissonMarkov
+import Papers.arxiv_2609_20409.RiccatiSylvester
 import PaperLib.Probability.MarkovChain.FundamentalMatrix
 import Mathlib.MeasureTheory.Integral.Bochner.ContinuousLinearMap
 import TauCeti.Analysis.Matrix.L2OpNorm
@@ -21,7 +22,7 @@ import TauCeti.Analysis.Matrix.L2OpNorm
 # Matrix-Weighted Poisson Bias Sum Helper
 
 This module formalizes the generic matrix-weighted Poisson telescoping sum bound used in Lemma 7
-from Appendix D of Djamel Rassem Lamouri, Dorian Baudry, and
+from Appendix E of Djamel Rassem Lamouri, Dorian Baudry, and
 Nicolas Gast, *"The Bias of Nonlinear Two-Time-scale Stochastic Approximation under Constant
 Step-Sizes"* (`arXiv:2609.20409v1`), under standard Lean axioms.
 
@@ -33,8 +34,8 @@ Step-Sizes"* (`arXiv:2609.20409v1`), under standard Lean axioms.
 
 ## Source correspondence
 
-- Appendix D, Lemma 7 (`\label{lemma:bias-poisson}`, `Sections/Appendix_Sections/lemmas.tex`,
-  lines 608--782): `sum_range_succ_exp_neg_le_bias`, `poisson_bias_weighted_matrix_sum_bound`.
+- Appendix E, Lemma 7 (`Sections/Appendix_Sections/lemmas.tex:608-782`):
+  `sum_range_succ_exp_neg_le_bias`, `poisson_bias_weighted_matrix_sum_bound`.
 -/
 
 public section

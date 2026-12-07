@@ -3,14 +3,21 @@ module
 /- Source paper attribution (adapted work):
 Adapted (AI-generated Lean 4 formalization) from: Harrison Lemley and David Chew,
 "The sum-product conjecture holds for fixed-field lattice product constructions",
-arXiv:2610.26737 (v1), https://arxiv.org/abs/2610.26737. Original paper copyright (c) 2026
+arXiv:2610.26737 (v2), https://arxiv.org/abs/2610.26737. Original paper copyright (c) 2026
 the author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/),
 provided without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
 Modifications: mathematical statements and proofs translated and formalized in Lean 4;
 no endorsement by the original authors is implied. See README.md. -/
 
-public import Papers.arxiv_2610_26737.Defs
+public import Mathlib.Algebra.Group.Pointwise.Set.Basic
+public import Mathlib.Analysis.Asymptotics.Defs
+public import Mathlib.Analysis.SpecialFunctions.Pow.Real
+public import Mathlib.Data.Fin.VecNotation
+public import Mathlib.Data.Set.Card
+public import Mathlib.GroupTheory.OrderOfElement
+public import Mathlib.NumberTheory.NumberField.Basic
 
+import Papers.arxiv_2610_26737.Defs
 import Papers.arxiv_2610_26737.MaximalSumset
 
 /-!
@@ -53,11 +60,11 @@ $|A_n + A_n| / |A_n|^2 = 1 / 2 + O\bigl((\log n)^C / n\bigr)$ as $n \to \infty$.
 
 ## Source correspondence
 
-Anchored to `arXiv:2610.26737v1` (`main.tex`):
+Anchored to `arXiv:2610.26737v2` (`main.tex`):
 * Section 5.2 (lines 1789–1805): `Papers.arxiv_2610_26737.arithProgSet`,
   `Papers.arxiv_2610_26737.geomProgSet`, `Papers.arxiv_2610_26737.arithProgSum`,
   `Papers.arxiv_2610_26737.geomProgProd`, `Papers.arxiv_2610_26737.arithGeomProdSet`.
-* Section 5.2, Corollary 5.2 (`\label{cor:progressions}`):
+* Section 5.2, Corollary 5.2:
   `Papers.arxiv_2610_26737.exists_maximal_sumset_arithGeomProdSet_bound`,
   `Papers.arxiv_2610_26737.maximal_sumset_arithGeomProdSet`.
 

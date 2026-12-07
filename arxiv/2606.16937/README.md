@@ -1,5 +1,7 @@
 # Combinatorial Covering Properties in an Uncountable Setting: Canonical Examples
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of `arXiv:2606.16937v1` under standard Lean axioms (`propext`,
 `Classical.choice`, `Quot.sound`).
 
@@ -107,8 +109,6 @@ The notes below record statement discrepancies observed when formalizing compile
 
 ### Paper Modules (`Papers/arxiv_2606_16937/`, namespace `Papers.arxiv_2606_16937`)
 
-- [`Papers/arxiv_2606_16937.lean`](Papers/arxiv_2606_16937/): Root entry point re-exporting all
-  paper modules.
 - [`GalvinMiller.lean`](Papers/arxiv_2606_16937/GalvinMiller.lean): Section 2 — normal interval partitions,
   `smallSubsetsSpace` ($\mathsf{Q}_\kappa$), ambient containment for $\kappa$-covers, and the
   generalized Galvin–Miller lemma (`galvinMiller_of_omegaKappaCover`,

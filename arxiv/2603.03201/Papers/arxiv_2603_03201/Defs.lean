@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Simone Betteti, Giacomo Baggio, Sandro
    Zampieri, "A Dynamical Theory of Sequential Retrieval in Input-Driven Hopfield Networks",
-   arXiv:2603.03201 (v1), https://arxiv.org/abs/2603.03201v1. Original paper copyright (c) 2026
+   arXiv:2603.03201 (v2), https://arxiv.org/abs/2603.03201v2. Original paper copyright (c) 2026
    the author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/),
    provided without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
    Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
@@ -21,7 +21,7 @@ import Mathlib.Analysis.SpecialFunctions.Sqrt
 # Core Definitions for the Two-Timescale Input-Driven Plasticity Hopfield Model
 
 Core mathematical definitions and API lemmas for *A Dynamical Theory of Sequential Retrieval in
-Input-Driven Hopfield Networks* (`arXiv:2603.03201v1`), built on Mathlib's `EuclideanSpace`,
+Input-Driven Hopfield Networks* (`arXiv:2603.03201v2`), built on Mathlib's `EuclideanSpace`,
 `Matrix`, `Matrix.circulant`, and `intervalIntegral` carriers.
 
 ## Main declarations

@@ -20,9 +20,9 @@ import Mathlib.MeasureTheory.Integral.IntervalIntegral.FundThmCalculus
 /-!
 # Fresnel Bounds and High- and Transition-Momentum Estimates for Lemma 1 (Steps 2–3)
 
-Formalizes the Fresnel integral bounds, improper oscillatory Fresnel evaluation (`\label{35-r-1}`),
-shared auxiliary inequalities, and Steps 2–3 of Lemma 1 (`\label{35-l-1}`) from Section 4.3
-(`\label{sec:35:3}`, `35-eng.tex` lines 688–696 and 758–810) of A. V. Ivanov and I. V. Korenev,
+Formalizes the Fresnel integral bounds, improper oscillatory Fresnel evaluation (Eq. (55)),
+shared auxiliary inequalities, and Steps 2–3 of Lemma 1 from Section 4.3
+(`35-eng.tex` lines 688–696 and 758–810) of A. V. Ivanov and I. V. Korenev,
 *Quasi-local probability averaging in the context of cutoff regularization*
 (`arXiv:2603.28235v1`), under standard Lean axioms.
 
@@ -32,7 +32,7 @@ shared auxiliary inequalities, and Steps 2–3 of Lemma 1 (`\label{35-l-1}`) fro
   global boundedness and `O(r⁻¹)` large-argument decay of the Fresnel integrals `C(r)` and `S(r)`.
 * `intervalIntegral_rpow_neg_half_mul_cos_add_eq`, `tendsto_integral_rpow_neg_half_mul_cos_add`:
   finite and improper oscillatory Fresnel evaluation `∫_{α/2}^∞ s^(-1/2) cos(c s + φ) ds`
-  (`\label{35-r-1}`).
+  (Eq. (55)).
 * `half_le_kappa2D_of_large`, `abs_pow_two_mul_add_two_sub_le_of_ibp`: shared lower bound on
   `κ_α` and polynomial difference bound reused in Steps 4–5.
 * `lemma_1_step2`, `lemma_1_step3`: asymptotic bounds for `θ_{j,1}^α` (high-momentum region
@@ -48,7 +48,7 @@ namespace Papers.arxiv_2603_28235
 open Filter MeasureTheory Set Topology
 open scoped Real
 
-/-! ### 1. Fresnel integral bounds and improper oscillatory formula (`35-r-1`) -/
+/-! ### 1. Fresnel integral bounds and improper oscillatory formula (Eq. (55)) -/
 
 private lemma sqrt_pi_div_two_gt_one : (1 : ℝ) < √(Real.pi / 2) := by
   rw [Real.lt_sqrt zero_le_one, one_pow]; linarith [Real.pi_gt_three]
@@ -204,7 +204,7 @@ theorem intervalIntegral_rpow_neg_half_mul_cos_add_eq {c α R : ℝ}
   have heqβ : 2 / (c / Real.pi) = 2 * Real.pi / c := by field_simp [Real.pi_ne_zero, hc.ne']
   rw [heq0, heq1, heqβ]; ring
 
-/-- Improper oscillatory Fresnel evaluation (`\label{35-r-1}` for `φ = π / 4` and general phase
+/-- Improper oscillatory Fresnel evaluation (Eq. (55) for `φ = π / 4` and general phase
 `φ`): `lim_{R → ∞} ∫_{α/2}^R s^(-1/2) cos(c s + φ) ds` in terms of `C` and `S`. -/
 theorem tendsto_integral_rpow_neg_half_mul_cos_add {c α : ℝ} (hc : 0 < c) (hα : 0 < α) (φ : ℝ) :
     Tendsto (fun R : ℝ ↦ ∫ s in (α / 2)..R, s ^ (-(1 / 2 : ℝ)) * Real.cos (c * s + φ)) atTop

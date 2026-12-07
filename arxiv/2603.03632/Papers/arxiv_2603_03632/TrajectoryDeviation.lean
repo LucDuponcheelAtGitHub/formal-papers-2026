@@ -7,7 +7,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Emiliano Dall'Anese,
    "Local Safety Filters for Networked Systems via Two-Time-Scale Design",
-   arXiv:2603.03632 (v1), https://arxiv.org/abs/2603.03632. Original paper
+   arXiv:2603.03632 (v3), https://arxiv.org/abs/2603.03632. Original paper
    copyright (c) 2026 Emiliano Dall'Anese, licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications:
@@ -26,7 +26,7 @@ import TauCeti.MeasureTheory.Function.AbsolutelyContinuous.Comp
 # Trajectory Deviation Bound Between Dynamic and Static Safety Filters (Theorem 1)
 
 Formalizes Theorem 1 (`thm:traj_deviation`) of Sections 3.2 and 4.2 of
-*Local Safety Filters for Networked Systems via Two-Time-Scale Design* (`arXiv:2603.03632v1`,
+*Local Safety Filters for Networked Systems via Two-Time-Scale Design* (`arXiv:2603.03632v3`,
 lines 518–538 and 650–722), bounding the trajectory mismatch `‖x(t) - x_s(t)‖` between the
 two-time-scale filtered closed-loop system (`IsTwoTimeScaleTraj`) and the ideal static filtered
 closed-loop system (`IsFilteredTraj`) in terms of the nominal contraction rate `c_F < 0`,
@@ -45,7 +45,7 @@ estimation error `ē`.
 
 ## Source correspondence
 
-* `main_final_long.tex` (`arXiv:2603.03632v1`), Section 3.2
+* `main_final_long.tex` (`arXiv:2603.03632v3`), Section 3.2
   (lines 518–538) and Section 4.2 (lines 650–722): `thm:traj_deviation`,
   `eq:tilde_x_simplified_bound`, and
   `eq:delta_dini_ineq_simplified`–`eq:delta_with_cF_only_simplified`.

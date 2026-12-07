@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Oleg Alekseev, "Spectral Structure of the
-   Mixed Hessian of the Dispersionless Toda $τ$-Function", arXiv:2603.23424 (v1),
+   Mixed Hessian of the Dispersionless Toda $τ$-Function", arXiv:2603.23424 (v2),
    https://arxiv.org/abs/2603.23424. Original paper copyright (c) 2026 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -25,7 +25,7 @@ import Mathlib.Data.Set.Card
 
 This module formalizes Subsections `\ref{subsec:univ-geom}` and `\ref{subsec:separation}` from
 Section `\ref{sec:univalence}` (`sections/univalence.tex`) of Oleg Alekseev, *Spectral Structure of
-the Mixed Hessian of the Dispersionless Toda $\tau$-Function* (`arXiv:2603.23424v1`):
+the Mixed Hessian of the Dispersionless Toda $\tau$-Function* (`arXiv:2603.23424v2`):
 
 * Exact derivative formula `hasDerivAt_conformalMap` and `deriv_conformalMap` for
   `conformalMap r a s w = r * w + a * w ^ (1 - (s : ℤ))` away from `w = 0`.

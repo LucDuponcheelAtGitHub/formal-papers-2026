@@ -44,7 +44,7 @@ and Triki (`arXiv:2610.23428`), proved under standard Lean axioms.
 
 ## Source correspondence
 
-- `main.tex` (`\section{Numerical examples}`,
+- `main.tex` (Section 4, "Numerical examples",
   lines 432–498): 1D media $q(x) = 5 + 5\sin(2\pi x)$, $q(x) = 1 + x^2$, and
   $q(x) = \mathbf{1}_{[0, 1/3]} + 2\,\mathbf{1}_{[2/3, 1]}$ with $k = 20\pi$; 2D weakly non-radial
   medium with $\eta = 0.12$, $\|Q\|_\infty = 1$, and $k = 12$; nonzero non-radial spectral
@@ -68,7 +68,7 @@ namespace Papers.arxiv_2610_23428
 /-! ### Section 1: Smooth Compactly Supported Bump Profile $\beta$ -/
 
 /-- Smooth compactly supported radial bump profile $\beta(s) = \exp(1 - (1 - s^2)^{-1})$ for
-$|s| < 1$ and $\beta(s) = 0$ for $|s| \ge 1$ (, lines 441–445). -/
+$|s| < 1$ and $\beta(s) = 0$ for $|s| \ge 1$ (Section 4, lines 441–445). -/
 def bumpBeta (s : ℝ) : ℝ :=
   if |s| < 1 then Real.exp (1 - (1 - s ^ 2)⁻¹) else 0
 
@@ -172,7 +172,7 @@ theorem continuous_bumpBeta : Continuous bumpBeta := by
 
 /-! ### Section 2: One-Dimensional Section 4 Benchmark Media, Source, and Convergence -/
 
-/-- Wavenumber $k = 20\pi$ used for the 1D benchmarks on $(0, 1)$ (,
+/-- Wavenumber $k = 20\pi$ used for the 1D benchmarks on $(0, 1)$ (Section 4,
 line 437). -/
 def benchmarkWavenumber1D : ℝ := 20 * Real.pi
 
@@ -180,7 +180,7 @@ theorem benchmarkWavenumber1D_pos : 0 < benchmarkWavenumber1D := by
   rw [benchmarkWavenumber1D]; positivity
 
 /-- Compactly supported 1D benchmark source
-$f(x) = k^2 \beta(|x - 0.28| / 0.18) e^{0.3 i k x}$ with $k = 20\pi$ (,
+$f(x) = k^2 \beta(|x - 0.28| / 0.18) e^{0.3 i k x}$ with $k = 20\pi$ (Section 4,
 line 436). -/
 def benchmarkSource1D (x : ℝ) : ℂ :=
   ((benchmarkWavenumber1D ^ 2 * bumpBeta (|x - 0.28| / 0.18) : ℝ) : ℂ) *
@@ -218,7 +218,7 @@ theorem memLp_benchmarkSource1D : MemLp benchmarkSource1D ⊤ (measure1D 1) := b
     Complex.norm_exp_ofReal_mul_I, mul_one]
   exact mul_le_of_le_one_right (sq_nonneg _) (bumpBeta_le_one _)
 
-/-- First 1D benchmark medium $q(x) = 5 + 5\sin(2\pi x)$ on $[0, 1]$ (,
+/-- First 1D benchmark medium $q(x) = 5 + 5\sin(2\pi x)$ on $[0, 1]$ (Section 4,
 line 433). -/
 def sineMedium1D (x : ℝ) : ℝ :=
   if x ∈ Set.Icc (0 : ℝ) 1 then 5 + 5 * Real.sin (2 * Real.pi * x) else 0
@@ -266,16 +266,16 @@ theorem isAdmissibleMedium1D_sineMedium1D : IsAdmissibleMedium1D 1 sineMedium1D 
     simp [sineMedium1D, hx.1.le, hx.2.le]
 
 /-- Unconditional modified Born series convergence for `sineMedium1D` at $k = 20\pi$ with source
-`benchmarkSource1D` (, lines 433–447). -/
+`benchmarkSource1D` (Section 4, lines 433–447). -/
 theorem exists_mbs_convergence_sineMedium1D :
     let k := benchmarkWavenumber1D
     let hk := benchmarkWavenumber1D_pos
     let hq := isAdmissibleMedium1D_sineMedium1D.memLp_measure1D
-    let hf := memLp_benchmarkSource1D
+    let hf := memLp_benchmarkSource1D.mono_exponent (p := 2) le_top
     let T := (k : ℂ) ^ 2 • volumePotential1D k 1 hk zero_lt_one
       (fun x ↦ (sineMedium1D x : ℂ)) hq.ofReal
     let ψ := volumePotential1D k 1 hk zero_lt_one (fun _ ↦ 1) (memLp_top_const 1)
-      ((hf.mono_exponent le_top).toLp benchmarkSource1D)
+      (hf.toLp benchmarkSource1D)
     (∃! u : Lp ℂ 2 (measure1D 1),
         LippmannSchwinger1D k 1 hk zero_lt_one sineMedium1D hq benchmarkSource1D hf u) ∧
       ∃ γ : ℂ, 0 < γ.re ∧ 0 < γ.im ∧ spectralRadius ℂ (mbsOperator γ T) < 1 ∧
@@ -284,9 +284,9 @@ theorem exists_mbs_convergence_sineMedium1D :
           mbsSeries γ T ψ = u :=
   exists_mbs_convergence_1D benchmarkWavenumber1D_pos zero_lt_one
     isAdmissibleMedium1D_sineMedium1D isAdmissibleMedium1D_sineMedium1D.memLp_measure1D
-    memLp_benchmarkSource1D
+    (memLp_benchmarkSource1D.mono_exponent le_top)
 
-/-- Second 1D benchmark medium $q(x) = 1 + x^2$ on $[0, 1]$ (,
+/-- Second 1D benchmark medium $q(x) = 1 + x^2$ on $[0, 1]$ (Section 4,
 line 433). -/
 def squareMedium1D (x : ℝ) : ℝ :=
   if x ∈ Set.Icc (0 : ℝ) 1 then 1 + x ^ 2 else 0
@@ -331,16 +331,16 @@ theorem isAdmissibleMedium1D_squareMedium1D : IsAdmissibleMedium1D 1 squareMediu
     simp [squareMedium1D, hx.1.le, hx.2.le]
 
 /-- Unconditional modified Born series convergence for `squareMedium1D` at $k = 20\pi$ with source
-`benchmarkSource1D` (, lines 433–447). -/
+`benchmarkSource1D` (Section 4, lines 433–447). -/
 theorem exists_mbs_convergence_squareMedium1D :
     let k := benchmarkWavenumber1D
     let hk := benchmarkWavenumber1D_pos
     let hq := isAdmissibleMedium1D_squareMedium1D.memLp_measure1D
-    let hf := memLp_benchmarkSource1D
+    let hf := memLp_benchmarkSource1D.mono_exponent (p := 2) le_top
     let T := (k : ℂ) ^ 2 • volumePotential1D k 1 hk zero_lt_one
       (fun x ↦ (squareMedium1D x : ℂ)) hq.ofReal
     let ψ := volumePotential1D k 1 hk zero_lt_one (fun _ ↦ 1) (memLp_top_const 1)
-      ((hf.mono_exponent le_top).toLp benchmarkSource1D)
+      (hf.toLp benchmarkSource1D)
     (∃! u : Lp ℂ 2 (measure1D 1),
         LippmannSchwinger1D k 1 hk zero_lt_one squareMedium1D hq benchmarkSource1D hf u) ∧
       ∃ γ : ℂ, 0 < γ.re ∧ 0 < γ.im ∧ spectralRadius ℂ (mbsOperator γ T) < 1 ∧
@@ -349,10 +349,10 @@ theorem exists_mbs_convergence_squareMedium1D :
           mbsSeries γ T ψ = u :=
   exists_mbs_convergence_1D benchmarkWavenumber1D_pos zero_lt_one
     isAdmissibleMedium1D_squareMedium1D isAdmissibleMedium1D_squareMedium1D.memLp_measure1D
-    memLp_benchmarkSource1D
+    (memLp_benchmarkSource1D.mono_exponent le_top)
 
 /-- Third 1D benchmark medium $q(x) = \mathbf{1}_{[0, 1/3]} + 2\,\mathbf{1}_{[2/3, 1]}$ on $[0, 1]$
-(, line 433). -/
+(Section 4, line 433). -/
 def stepsMedium1D (x : ℝ) : ℝ :=
   if x ∈ Set.Icc (0 : ℝ) (1 / 3) then 1 else if x ∈ Set.Icc (2 / 3 : ℝ) 1 then 2 else 0
 
@@ -387,17 +387,17 @@ theorem isAdmissibleMedium1D_stepsMedium1D : IsAdmissibleMedium1D 1 stepsMedium1
     · exact absurd ⟨hx.1.le, hx.2.le⟩ h2
 
 /-- Unconditional modified Born series convergence for the discontinuous piecewise-constant medium
-`stepsMedium1D` at $k = 20\pi$ with source `benchmarkSource1D` (,
+`stepsMedium1D` at $k = 20\pi$ with source `benchmarkSource1D` (Section 4,
 lines 433–447). -/
 theorem exists_mbs_convergence_stepsMedium1D :
     let k := benchmarkWavenumber1D
     let hk := benchmarkWavenumber1D_pos
     let hq := isAdmissibleMedium1D_stepsMedium1D.memLp_measure1D
-    let hf := memLp_benchmarkSource1D
+    let hf := memLp_benchmarkSource1D.mono_exponent (p := 2) le_top
     let T := (k : ℂ) ^ 2 • volumePotential1D k 1 hk zero_lt_one
       (fun x ↦ (stepsMedium1D x : ℂ)) hq.ofReal
     let ψ := volumePotential1D k 1 hk zero_lt_one (fun _ ↦ 1) (memLp_top_const 1)
-      ((hf.mono_exponent le_top).toLp benchmarkSource1D)
+      (hf.toLp benchmarkSource1D)
     (∃! u : Lp ℂ 2 (measure1D 1),
         LippmannSchwinger1D k 1 hk zero_lt_one stepsMedium1D hq benchmarkSource1D hf u) ∧
       ∃ γ : ℂ, 0 < γ.re ∧ 0 < γ.im ∧ spectralRadius ℂ (mbsOperator γ T) < 1 ∧
@@ -406,7 +406,7 @@ theorem exists_mbs_convergence_stepsMedium1D :
           mbsSeries γ T ψ = u :=
   exists_mbs_convergence_1D benchmarkWavenumber1D_pos zero_lt_one
     isAdmissibleMedium1D_stepsMedium1D isAdmissibleMedium1D_stepsMedium1D.memLp_measure1D
-    memLp_benchmarkSource1D
+    (memLp_benchmarkSource1D.mono_exponent le_top)
 
 /-- Closed-form evaluation of the 1D WKB spectral action `wkbAction1D` on a constant contrast
 layer $q_{\mathrm{rad}} \equiv c$ over $(0, L)$:
@@ -423,13 +423,13 @@ theorem wkbAction1D_const (L q₀ c t : ℝ) (z : ℂ) :
 /-! ### Section 3: Two-Dimensional Section 4 Weakly Non-Radial Medium and Source -/
 
 /-- Radial base profile $q_{\mathrm{rad}}(r) = 1.1 + 0.1(1 - r^2)^2$ for the 2D benchmark
-(, line 453). -/
+(Section 4, line 453). -/
 def benchmarkRadial2D (r : ℝ) : ℝ :=
   1.1 + 0.1 * (1 - r ^ 2) ^ 2
 
 /-- Normalized non-radial angular perturbation
 $Q(x_1, x_2) = \frac{1}{1.35}[x_1^2 - x_2^2 + 0.35(x_1^4 - 6 x_1^2 x_2^2 + x_2^4)]$
-(, lines 454–461). -/
+(Section 4, lines 454–461). -/
 def benchmarkPerturb2D (x : EuclideanSpace ℝ (Fin 2)) : ℝ :=
   (1 / 1.35) * ((x 0) ^ 2 - (x 1) ^ 2 +
     0.35 * ((x 0) ^ 4 - 6 * (x 0) ^ 2 * (x 1) ^ 2 + (x 1) ^ 4))
@@ -539,7 +539,7 @@ theorem memLp_benchmarkPerturb2D : MemLp benchmarkPerturb2D ⊤ (measureBall 2 1
   exact abs_benchmarkPerturb2D_le_one (mem_domainBall_iff.mp hx).le
 
 /-- Exact $L^\infty(B_1(0))$ normalization $\|Q\|_\infty = 1$ for `benchmarkPerturb2D`
-(, line 461). -/
+(Section 4, line 461). -/
 theorem eLpNorm_benchmarkPerturb2D_eq_one :
     eLpNorm benchmarkPerturb2D ⊤ (measureBall 2 1) = 1 := by
   have hcont : Continuous benchmarkPerturb2D := by
@@ -619,7 +619,7 @@ theorem eLpNorm_benchmarkPerturb2D_eq_one :
     rw [eLpNorm_exponent_top hcont.aestronglyMeasurable]
     exact hle
 
-/-- Full 2D weakly non-radial medium on $B_1(0) \subset \mathbb{R}^2$ (,
+/-- Full 2D weakly non-radial medium on $B_1(0) \subset \mathbb{R}^2$ (Section 4,
 lines 450–460). -/
 def benchmarkMedium2D (x : EuclideanSpace ℝ (Fin 2)) : ℝ :=
   if ‖x‖ ≤ 1 then benchmarkRadial2D ‖x‖ + 0.12 * benchmarkPerturb2D x else 0
@@ -727,7 +727,7 @@ theorem isWeaklyNonRadialMedium2D_benchmarkMedium2D :
     rw [hrad_id, hpert_id, add_zero]
   · simp [benchmarkMedium2D, (mem_domainBall_iff.mp hx).le]
 
-/-- Wavenumber $k = 12$ used for the 2D benchmark on $B_1(0)$ (,
+/-- Wavenumber $k = 12$ used for the 2D benchmark on $B_1(0)$ (Section 4,
 line 467). -/
 def benchmarkWavenumber2D : ℝ := 12
 
@@ -736,7 +736,7 @@ theorem benchmarkWavenumber2D_pos : 0 < benchmarkWavenumber2D := by
 
 /-- Compactly supported 2D benchmark source
 $f(x_1, x_2) = k^2 \beta(\sqrt{(x_1 + 0.36)^2 + (x_2 - 0.08)^2} / 0.34) e^{0.4 i k x_1}$
-with $k = 12$ (, lines 463–470). -/
+with $k = 12$ (Section 4, lines 463–470). -/
 def benchmarkSource2D (x : EuclideanSpace ℝ (Fin 2)) : ℂ :=
   ((benchmarkWavenumber2D ^ 2 *
       bumpBeta (Real.sqrt ((x 0 + 0.36) ^ 2 + (x 1 - 0.08) ^ 2) / 0.34) : ℝ) : ℂ) *
@@ -936,7 +936,7 @@ theorem integral_benchmarkPerturb2D_mul_mode1_sq {φ : Lp ℂ 2 (measureBall 2 1
   push_cast; ring
 
 /-- Nonzero first-order non-radial spectral correction $\mu \ne 0$ for any $m = 1$ separated
-angular mode in the Section 4 benchmark medium `benchmarkMedium2D` (,
+angular mode in the Section 4 benchmark medium `benchmarkMedium2D` (main.tex,
 lines 450–461). -/
 theorem firstOrder_spectral_correction_2D_ne_zero_of_mode1 {k : ℝ} (hk : 0 < k)
     {hqRad : MemLp (fun x : EuclideanSpace ℝ (Fin 2) ↦ (benchmarkRadial2D ‖x‖ : ℂ))
@@ -959,7 +959,7 @@ theorem firstOrder_spectral_correction_2D_ne_zero_of_mode1 {k : ℝ} (hk : 0 < k
   exact mul_ne_zero hlam (div_ne_zero (mul_ne_zero hc_ne hr_ne) hden)
 
 /-- Strict minimax contractivity $\varrho_{\mathrm{opt}} < 1$ on `admissibleBox` for the
-Section 4 2D benchmark tail radius $\delta = 0.25$ (, line 494):
+Section 4 2D benchmark tail radius $\delta = 0.25$ (Section 4, line 494):
 whenever the retained estimated eigenvalues $\widehat{\Lambda}$ lie in the cone
 $(1 - \mathrm{Re}\,\hat{\lambda}) + M\,\mathrm{Im}\,\hat{\lambda} > 0$ with
 $0 < M$ and $\frac{1}{4}\sqrt{1 + M^2} < 1$ (for example any cone with slope $0 < M < \sqrt{15}$),

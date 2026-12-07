@@ -1,5 +1,7 @@
 # Formalization of `arXiv:2602.10689v1`
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 ## Formalization Notes
 
 All references below are to the compiled LaTeX source `draft1_simulation_v1.tex` of Changjian Xie, Yingxi Miao, and Haocheng Yang, *"An Efficient Energy Stable Structure Preserving Method for The Landau-Lifshitz Equation"* (`arXiv:2602.10689v1`). In every case, the underlying matrix/operator formulation in the paper is sound and the discrepancy is confined to an explicit coordinate transcription or sign/operator inversion formula.

@@ -1,5 +1,7 @@
 # Tighter Confidence Intervals for Quantiles of Heterogeneous Data
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Formalization in Lean 4 of John H. J. Einmahl and Yi He, *Tighter confidence intervals for
 quantiles of heterogeneous data* (`arXiv:2601.17302v1`, `math.ST`, 2026).
 

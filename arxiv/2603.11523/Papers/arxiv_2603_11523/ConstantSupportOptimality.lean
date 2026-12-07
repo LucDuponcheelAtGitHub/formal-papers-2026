@@ -2,8 +2,8 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Mingen Pan, "Strict Optimality of Frequency
-   and Distribution Estimation Under Local Differential Privacy", arXiv:2603.11523 (v1),
-   https://arxiv.org/abs/2603.11523v1. Original paper copyright (c) 2026 the author(s), licensed
+   and Distribution Estimation Under Local Differential Privacy", arXiv:2603.11523 (v2),
+   https://arxiv.org/abs/2603.11523v2. Original paper copyright (c) 2026 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
    statements and proofs translated and formalized in Lean 4; no endorsement by the original
@@ -19,13 +19,13 @@ import Mathlib.Tactic.Positivity
 import Mathlib.Tactic.Ring
 
 /-!
-# Constant-Support Optimality and OSC Reconstruction Equivalence (`arXiv:2603.11523v1`)
+# Constant-Support Optimality and OSC Reconstruction Equivalence (`arXiv:2603.11523v2`)
 
 Formalizes extremal Fisher trace concavity (`thm:constant_support_optimality`), universal
 extremal Fisher trace upper bounds, and symmetric OSC reconstruction equivalence
 (`thm:optimized_urp_reconstruction`) from Section 3.3 and Appendices B.3–B.4 of Mingen Pan,
 *"Strict Optimality of Frequency and Distribution Estimation Under Local Differential Privacy"*
-(`arXiv:2603.11523v1`):
+(`arXiv:2603.11523v2`):
 
 - `trace_fisherUnconstrained_extremal_eq`, `trace_fisherUnconstrained_extremal_le_constSupport`,
   `constant_support_optimality`, `trace_fisherUnconstrained_extremal_le`,
@@ -35,7 +35,7 @@ extremal Fisher trace upper bounds, and symmetric OSC reconstruction equivalence
   (`thm:optimized_urp_reconstruction`).
 
 ## Source correspondence
-- `usenix.tex` lines 558–591 and 1037–1112 (`arXiv:2603.11523v1`).
+- `usenix.tex` lines 558–591 and 1037–1112 (`arXiv:2603.11523v2`).
 
 ## Formalization Notes
 - `thm:constant_support_optimality` and `thm:optimized_urp_reconstruction` (`usenix.tex:560-578`,

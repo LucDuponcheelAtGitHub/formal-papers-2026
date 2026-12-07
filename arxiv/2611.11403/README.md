@@ -1,5 +1,7 @@
 # A Note on Two Functional Inequalities (`arXiv:2611.11403v1`)
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Formalization in Lean 4 of Włodzimierz Fechner, *A note on two functional inequalities*
 (`arXiv:2611.11403v1`). Every compiled theorem and claim in
 [`arXiv:2611.11403`](https://arxiv.org/abs/2611.11403) is proved under standard Lean axioms

@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Haricharan Balasundaram, Andrew Thangaraj,
-   "Distribution Estimation with Side Information", arXiv:2601.08535 (v1),
+   "Distribution Estimation with Side Information", arXiv:2601.08535 (v2),
    https://arxiv.org/abs/2601.08535. Original paper copyright (c) 2026 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -16,7 +16,7 @@ public import Papers.arxiv_2601_08535.IIDRisk
 
 This module formalizes the square-root coordinate perturbations and the diagonal-weighted trace
 identity of Section VI-D in Haricharan Balasundaram and Andrew Thangaraj, *"Distribution
-Estimation with Side Information"* (`arXiv:2601.08535v1`, lines 466–517):
+Estimation with Side Information"* (`arXiv:2601.08535v2`, lines 466–517):
 
 * Square-root coordinates $\theta^{(0)} = \sqrt{\pi^{(0)}}$, shifted vector
   $\theta^{(g)} = \theta^{(0)} + \tau g$ (Lemma VI.4, eq. (41)), normalized simplex perturbation

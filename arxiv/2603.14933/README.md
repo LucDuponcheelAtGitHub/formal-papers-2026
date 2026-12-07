@@ -1,5 +1,7 @@
 # From Herbrand Schemes to Functional Interpretation
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of Sebastian Enqvist-Pyk, *From Herbrand schemes to functional interpretation* (`arXiv:2603.14933v1`), verified under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`) with zero `sorry`s and zero custom axioms.
 
 ## Source & Attribution
@@ -16,7 +18,7 @@ Lean 4 formalization of Sebastian Enqvist-Pyk, *From Herbrand schemes to functio
 
 The paper presents a functional interpretation (a variant of Shoenfield's functional interpretation without Gödel's recursor) for classical first-order logic over an arbitrary language $\mathcal{L}$ containing at least one constant symbol, with the goal of giving a direct, self-contained proof of Herbrand's theorem via a simply typed $\lambda$-calculus extended with quantifier-free propositional case distinctions $[u \text{ if } A \text{ else } v]$.
 
-All declarations live in `namespace Papers.arxiv_2603_14933`, built directly over Mathlib's `FirstOrder.Language`, `FirstOrder.Language.Term`, `Relation.ReflTransGen`, `Relation.EqvGen`, `Relation.Terminating`, `Multiset`, and `Finset`, and exported through `Papers/arxiv_2603_14933.lean`.
+All declarations live in `namespace Papers.arxiv_2603_14933`, built directly over Mathlib's `FirstOrder.Language`, `FirstOrder.Language.Term`, `Relation.ReflTransGen`, `Relation.EqvGen`, `Relation.Terminating`, `Multiset`, and `Finset`, and organized across the modules in `Papers/arxiv_2603_14933/`.
 
 ## Formalized Results
 
@@ -29,16 +31,16 @@ Every compiled definition, proposition, and theorem in the source paper (`main.t
 | §2 Capture-avoiding individual-variable substitution $t[s/\alpha]$ | `Term.substInd`, `QfProp.substInd` | `SubstInd.lean` |
 | §2 Literal and repaired reduction relations (`main.tex:448-465`) | `StepLiteral`, `PropStepLiteral`, `Step`, `PropStep`, `Steps`, `Conv`, `PropConv`, `prop2_literal_counterexample` | `Reduction.lean` |
 | **Proposition 2** (`main.tex:467-494`): strong normalization and closed normal-form shape | `step_terminating`, `propStep_terminating`, `ClosedNFShape`, `closed_normal_form_shape`, `exists_closed_normal_form` | `Normalization.lean` |
-| §2 Quantifier-free calculus $\mathsf{QF}$ (`main.tex:503-525`) | `QfsLiteral`, `Qfs`, `Qfs.sound`, `Qfs.substRule`, `QfsLiteral.toQfs`, `qfs_literal_contraction_counterexample` | `Qfs.lean` |
+| §2 Quantifier-free calculus $\mathsf{QF}$ (`main.tex:503-525`) | `QfsLiteral`, `Qfs`, `Qfs.sound_env`, `Qfs.sound`, `Qfs.substRule`, `QfsLiteral.toQfs`, `qfs_literal_contraction_counterexample` | `Qfs.lean` |
 | §3 Extended $\mathcal{L}^+$-formulas and pure first-order $\mathcal{L}$-formulas (`main.tex:535-680`) | `Formula`, `FOFormula`, `FOFormula.toFormula`, `FOFormula.toQfProp` | `Formula.lean` |
 | §3.1–3.2 Two-sided `G1c`, one-sided sequent calculus, translation $\tau$, and regularization (`main.tex:538-861`) | `G1c`, `OneSidedProof`, `OneSidedMultiset`, `translateG1c_multiset`, `translateG1c`, `OneSidedProof.substProof`, `OneSidedProof.regularize`, `OneSidedProof.closeFreeVars` | `G1c.lean`, `Sequent.lean` |
-| §4.1–4.2 Evidence/counter-evidence types and winning formulas (`main.tex:869-948`) | `evidenceTy`, `counterEvidenceTy`, `winForm` | `Interpretation.lean` |
+| §4.1 Evidence/counter-evidence types and winning formulas (`main.tex:869-948`) | `evidenceTy`, `counterEvidenceTy`, `winForm` | `Interpretation.lean` |
 | **Proposition 3** (`main.tex:950-953`): convertibility preserves winning formulas in $\mathsf{QF}$ | `winForm_equiv_of_conv`, `winForm_subst0_equiv_of_conv` | `Interpretation.lean` |
 | **Proposition 4** (`main.tex:956-959`): winning formulas of quantifier-free formulas | `winForm_of_quantifierFree`, `winForm_of_quantifierFree_closed` | `Interpretation.lean` |
-| **Definition 1** (`main.tex:965-970`) & §4.3 Proof term transformers $F^p_i$ (`main.tex:972-1254`) | `TermTransformer`, `TermTransformer.isClosed`, `termTransformer`, `proofTermTransformer` | `ArgCombinators.lean`, `TermTransformer.lean`, `TermTransformerSubst.lean` |
+| **Definition 1** (`main.tex:965-971`) & §4.2 Proof term transformers $F^p_i$ (`main.tex:972-1254`) | `TermTransformer` (`ren_nat`), `TermTransformer.isClosed`, `TermTransformer.weaken`, `TermTransformer.liftClosed`, `termTransformer`, `proofTermTransformer` | `ArgCombinators.lean`, `TermTransformer.lean`, `TermTransformerSubst.lean` |
 | **Proposition 5** (`main.tex:1259-1262`): substitution lemma for $F^p_i$ | `termTransformer_substInd_general`, `termTransformer_substInd` | `SubstLemma.lean` |
 | **Theorem 1** (`main.tex:1281-1285`, §5 `main.tex:1290-1626`): soundness of the functional interpretation | `soundness`, `soundness_regularized` | `Soundness.lean` |
-| **Theorem 2 (Herbrand's Theorem)** (§6 `main.tex:1629-1647`): Herbrand term extraction and disjunction | `extractHerbrandTerms`, `herbrand_theorem_oneSided`, `herbrand_theorem`, `herbrand_theorem_valid` | `Herbrand.lean` |
+| **Theorem 2 (Herbrand's Theorem)** (§6 `main.tex:1629-1647`): Herbrand term extraction and disjunction | `extractHerbrandTerms`, `herbrand_from_termTransformer_of_closed`, `herbrand_from_termTransformer`, `herbrand_theorem_oneSided`, `herbrand_theorem`, `herbrand_theorem_valid` | `Herbrand.lean` |
 | Literal-`QF` soundness counterexample & intended-domain non-vacuity witnesses | `qfs_literal_soundness_counterexample`, `HerbrandSampleLang`, `soundness_nonvacuity_witness`, `herbrand_nonvacuity_witness` | `Herbrand.lean` |
 
 ## Formalization Notes

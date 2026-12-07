@@ -40,7 +40,7 @@ This module establishes the multidimensional box geometry, causal box convolutio
 Riemann–Liouville fractional kernels, Stone–Weierstrass polynomial and normalized monomial density,
 multidimensional indefinite-integral injectivity on downward-closed open subsets, and multivariate
 orthant Laplace uniqueness for *Characterizations of fractional operators via integral transforms*
-(`arXiv:2604.00714v1`) by Daniel Cao Labora and Marc Jornet, proved in Lean with standard axioms:
+(`arXiv:2604.00714v2`) by Daniel Cao Labora and Marc Jornet, proved in Lean with standard axioms:
 
 1. **Multidimensional boxes and product-measure bridges**: open boxes `openBox`, closed boxes
    `closedBox`, boundary-null measure equality `volume_restrict_openBox_eq_closedBox`, canonical

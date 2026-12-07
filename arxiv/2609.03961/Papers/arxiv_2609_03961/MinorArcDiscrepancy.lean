@@ -1,7 +1,7 @@
 module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Nicolas Robles, Alexandru Zaharescu, Dirk
-   Zeindler, "On the exponential sum over squarefree integers", arXiv:2609.03961,
+   Zeindler, "On the exponential sum over squarefree integers", arXiv:2609.03961v1,
    https://arxiv.org/abs/2609.03961. Original paper copyright (c) 2026 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -24,7 +24,7 @@ squarefree exponential sum $\tilde S(\alpha; N)$ and the Brüdern–Perelli majo
 $\Xi(\alpha; N) = \tilde S(\alpha; N) - \tilde S^*(\alpha; N)$ over $\mathfrak{m}(Q)$ for
 $N \ge 2$ and $1 \le Q \le \frac{1}{2} N^{1/2}$ in Section 6 (`sec:three`) of Nicolas Robles,
 Alexandru Zaharescu, and Dirk Zeindler, *On the exponential sum over squarefree integers*
-(`arXiv:2609.03961`), in Lean with standard axioms:
+(`arXiv:2609.03961v1`), in Lean with standard axioms:
 
 - **Non-vacuity and boundedness on minor arcs**: explicit minor-arc point
   $(\lfloor Q \rfloor + 1)^{-1} \in \mathfrak{m}(Q)$, nonemptiness `(minorArcs Q N).Nonempty`, and

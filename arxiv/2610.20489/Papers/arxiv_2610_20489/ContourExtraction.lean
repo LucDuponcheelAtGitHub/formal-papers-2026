@@ -18,7 +18,7 @@ import Mathlib.MeasureTheory.Integral.IntervalIntegral.FundThmCalculus
 # Contour Integral Representation of Calderón Commutators
 
 This module formalizes the contour integration machinery of Section 5 and Section 2.2 of
-Hernández, Mateu, and Prat (`arXiv:2610.20489v1`):
+Hernández, Mateu, and Prat (`arXiv:2610.20489v3`):
 
 * Piecewise $C^1$ closed contours $\Gamma \subset \mathbb{C} \setminus [-1, 1]$ and positively
   oriented Jordan curves enclosing $[-1, 1]$, together with the polynomial Cauchy formula
@@ -32,7 +32,7 @@ Hernández, Mateu, and Prat (`arXiv:2610.20489v1`):
   (Section 2.2).
 -/
 
-@[expose] public section
+public section
 
 open Filter MeasureTheory Metric Set Topology
 open scoped ENNReal NNReal RealInnerProductSpace
@@ -61,7 +61,7 @@ theorem SmoothCurvePiece.continuousOn (p : SmoothCurvePiece) :
   fun t ht ↦ (p.hasDeriv t ht).continuousAt.continuousWithinAt
 
 /-- Adjacent concatenation condition for a chain of smooth curve pieces. -/
-def IsChain : List SmoothCurvePiece → Prop
+@[expose] def IsChain : List SmoothCurvePiece → Prop
   | [] | [_] => True
   | p :: q :: rest => p.γ p.b = q.γ q.a ∧ IsChain (q :: rest)
 
@@ -71,7 +71,7 @@ def IsChain : List SmoothCurvePiece → Prop
     IsChain (p :: q :: rest) = (p.γ p.b = q.γ q.a ∧ IsChain (q :: rest)) := rfl
 
 /-- Continuous concatenation and closure condition for a closed chain of smooth curve pieces. -/
-def IsClosedChain : List SmoothCurvePiece → Prop
+@[expose] def IsClosedChain : List SmoothCurvePiece → Prop
   | [] => True
   | p :: rest => IsChain (p :: rest) ∧ (rest.getLastD p).γ (rest.getLastD p).b = p.γ p.a
 
@@ -117,18 +117,18 @@ structure PiecewiseC1Contour where
   closed : IsClosedChain pieces
 
 /-- Image set (trace) of a piecewise $C^1$ contour. -/
-def PiecewiseC1Contour.carrier (Γ : PiecewiseC1Contour) : Set ℂ :=
+@[expose] def PiecewiseC1Contour.carrier (Γ : PiecewiseC1Contour) : Set ℂ :=
   {z : ℂ | ∃ p ∈ Γ.pieces, ∃ t ∈ Set.Icc p.a p.b, p.γ t = z}
 
 /-- Complex contour integral $\int_\Gamma F(\lambda)\,d\lambda$. -/
-noncomputable def contourIntegral (Γ : PiecewiseC1Contour) (F : ℂ → ℂ) : ℂ :=
+@[expose] noncomputable def contourIntegral (Γ : PiecewiseC1Contour) (F : ℂ → ℂ) : ℂ :=
   (Γ.pieces.map fun p ↦ ∫ t in p.a..p.b, F (p.γ t) * p.γ' t).sum
 
 theorem contourIntegral_def (Γ : PiecewiseC1Contour) (F : ℂ → ℂ) :
     contourIntegral Γ F = (Γ.pieces.map fun p ↦ ∫ t in p.a..p.b, F (p.γ t) * p.γ' t).sum := rfl
 
 /-- Arclength integral $\int_\Gamma G(\lambda)\,|d\lambda|$. -/
-noncomputable def contourArcIntegral (Γ : PiecewiseC1Contour) (G : ℂ → ℝ) : ℝ :=
+@[expose] noncomputable def contourArcIntegral (Γ : PiecewiseC1Contour) (G : ℂ → ℝ) : ℝ :=
   (Γ.pieces.map fun p ↦ ∫ t in p.a..p.b, G (p.γ t) * ‖p.γ' t‖).sum
 
 theorem contourArcIntegral_def (Γ : PiecewiseC1Contour) (G : ℂ → ℝ) :
@@ -195,7 +195,7 @@ theorem contourIntegral_pow_eq_zero (Γ : PiecewiseC1Contour) (j : ℕ) :
   field_simp [hj1]
 
 /-- Simple closed (Jordan) property for a piecewise $C^1$ contour. -/
-def IsJordanContour (Γ : PiecewiseC1Contour) : Prop :=
+@[expose] def IsJordanContour (Γ : PiecewiseC1Contour) : Prop :=
   Γ.pieces ≠ [] ∧
   (∀ p ∈ Γ.pieces, ∀ t₁ ∈ Set.Icc p.a p.b, ∀ t₂ ∈ Set.Icc p.a p.b,
     p.γ t₁ = p.γ t₂ → t₁ = t₂ ∨ (t₁ = p.a ∧ t₂ = p.b) ∨ (t₁ = p.b ∧ t₂ = p.a)) ∧
@@ -209,7 +209,7 @@ def IsJordanContour (Γ : PiecewiseC1Contour) : Prop :=
 /-- Predicate stating that $\Gamma$ is a positively oriented piecewise $C^1$ Jordan curve
 contained in $\mathbb{C} \setminus [-1, 1]$ with $[-1, 1]$ in its interior (Section 5,
 Lemma 8 and Corollary 9). -/
-def IsPositivelyOrientedJordanEnclosingUnitSegment (Γ : PiecewiseC1Contour) : Prop :=
+@[expose] def IsPositivelyOrientedJordanEnclosingUnitSegment (Γ : PiecewiseC1Contour) : Prop :=
   IsJordanContour Γ ∧
   Disjoint Γ.carrier realUnitSegment ∧
   ∀ q ∈ Set.Icc (-1 : ℝ) 1,
@@ -742,7 +742,7 @@ theorem calderonBilinearForm_eq_contourIntegral {A : ℝ → ℝ} (hA : Lipschit
 /-! ### 3. Circle Contour and Initial $L^2$ Bilinear Bound (Section 2.2) -/
 
 /-- Circle contour $\Gamma_\rho(t) = \rho e^{it}$ for $t \in [0, 2\pi]$. -/
-noncomputable def circleContour (ρ : ℝ) : PiecewiseC1Contour where
+@[expose] noncomputable def circleContour (ρ : ℝ) : PiecewiseC1Contour where
   pieces :=
     [{ a := 0
        b := 2 * Real.pi

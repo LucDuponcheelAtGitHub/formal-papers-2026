@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Sergey Ivanov, "The Class
-   Edge-Reconstruction Number of a Maximal Planar Graph Is One or Two", arXiv:2609.02389 (v2),
+   Edge-Reconstruction Number of a Maximal Planar Graph Is One or Two", arXiv:2609.02389 (v1),
    https://arxiv.org/abs/2609.02389. Original paper copyright (c) 2026 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -25,7 +25,7 @@ import Mathlib.Combinatorics.SimpleGraph.DegreeSum
 
 Planarity bridges, combinatorial $2$- and $3$-vertex connectivity, Euler edge-count and degree
 bounds, and existence of spherical rotation maps for finite maximal planar graphs
-(`arXiv:2609.02389v2`, under standard Lean axioms).
+(`arXiv:2609.02389v1`, under standard Lean axioms).
 
 ## Main declarations
 
@@ -62,7 +62,7 @@ bounds, and existence of spherical rotation maps for finite maximal planar graph
 Formalizes the background planarity, $3$-connectivity, and minimum-degree bounds used in
 Section 4, Section 5, and Appendices A--E of
 `maximal_planar_edge_reconstruction_v2.tex`
-(`arXiv:2609.02389v2`).
+(`arXiv:2609.02389v1`).
 
 ## Formalization Notes
 

@@ -43,32 +43,32 @@ standard Lean axioms (examples over `𝔽_4`, `𝔽_2` are in `MixedOrthogonalAr
 - `IsMixedOrthogonalArray.eq_zero_of_forall_smul_col_eq_zero`,
   `IsMixedOrthogonalArray.linearIndependent_cols`, `IsLinearMOA`,
   `IsLinearMOA.eq_zero_of_forall_smul_col_eq_zero`, `IsLinearMOA.linearIndependent_cols`:
-  `F`-linear independence of any `t` columns of an MOA of strength `t` (Theorem `\ref{ma16}`).
+  `F`-linear independence of any `t` columns of an MOA of strength `t` (Theorem 3.3).
 - `arrayMinHammingDist`, `moa_singleton_bound`, `prod_tail_eq_prod_head_of_const`: minimum Hamming
-  distance `d_H`, generalized Singleton-type bound (Theorem `\ref{Singleton}`), and upper-bound
+  distance `d_H`, generalized Singleton-type bound (Theorem 3.4), and upper-bound
   equality for constant exponents.
 - `IsMOAMDS`, `isMOAMDS_iff_minIndex_eq_one_of_dist_eq`, `isMOAMDS_iff_minIndex_eq_one_of_sum_eq`,
   `sum_tail_eq_sum_head_iff_dist_eq_of_const`, `isMOAMDS_iff_singletonDefect_eq_zero`: MDS MOAs and
-  characterizations via `λ_{\min} = 1` and `δ(C) = 0` (Corollary `\ref{ma60}`, Remark `\ref{o-d}`).
+  characterizations via `λ_{\min} = 1` and `δ(C) = 0` (Corollary 3.7, Remark 3.8).
 - `singletonDefect`, `IsAlmostMDSMOA`, `isAlmostMDSMOA_iff_minIndex_eq_one`,
   `isAlmostMDSMOA_iff_singletonDefect_eq_one_of_card_eq_pow`: Singleton defect `δ(C)`, almost-MDS
-  MOAs, and Theorem `\ref{th:nearcon}`.
+  MOAs, and Theorem 3.10.
 
 ## Source correspondence
 
-- Definition of MOA, index `λ_{i_1, ..., i_t}` (`\eqref{index}`), and uniform-alphabet OA bridge:
+- Definition 3.1 of MOA, index `λ_{i_1, ..., i_t}` (Eq. (5)), and uniform-alphabet OA bridge:
   `IsMixedOrthogonalArray`, `subarrayIndex`, `subarrayIndex_eq_of_card_eq`,
   `isMixedOrthogonalArray_iff_isOrthogonalArray_of_const`.
-- Theorem `\ref{ma16}` (`\eqref{run}`): `IsMixedOrthogonalArray.eq_zero_of_forall_smul_col_eq_zero`,
+- Theorem 3.3 (Eq. (6)): `IsMixedOrthogonalArray.eq_zero_of_forall_smul_col_eq_zero`,
   `IsMixedOrthogonalArray.linearIndependent_cols`, `IsLinearMOA.eq_zero_of_forall_smul_col_eq_zero`,
   `IsLinearMOA.linearIndependent_cols`.
-- Theorem `\ref{Singleton}` (`\eqref{eq:m61}`) & equal-block remark: `moa_singleton_bound`,
+- Theorem 3.4 (Eq. (7)) & Remark 3.5: `moa_singleton_bound`,
   `prod_tail_eq_prod_head_of_const`.
-- Minimum index `λ_{\min}`, Corollary `\ref{ma60}`, and Remark `\ref{o-d}`(2): `minIndex`,
+- Minimum index `λ_{\min}`, Corollary 3.7, and Remark 3.8(2): `minIndex`,
   `minIndex_le_subarrayIndex`, `minIndex_eq_div_prod_init`, `minIndex_eq_one_iff`,
   `isMOAMDS_iff_minIndex_eq_one_of_dist_eq`, `isMOAMDS_iff_minIndex_eq_one_of_sum_eq`,
   `sum_tail_eq_sum_head_iff_dist_eq_of_const`.
-- Singleton defect, almost-MDS MOA, and Theorem `\ref{th:nearcon}`: `singletonDefect`,
+- Singleton defect, almost-MDS MOA, and Theorem 3.10: `singletonDefect`,
   `IsAlmostMDSMOA`, `isMOAMDS_iff_singletonDefect_eq_zero`,
   `isAlmostMDSMOA_iff_singletonDefect_eq_one_of_card_eq_pow`, `isAlmostMDSMOA_iff_minIndex_eq_one`.
 
@@ -252,7 +252,7 @@ theorem IsMixedOrthogonalArray.isMixedOrthogonalArray_of_le {ι : Type*} [Fintyp
     rw [Finset.sum_const, Finset.card_univ, Fintype.card_pi, smul_eq_mul]
   rw [hfiber_eq u', hfiber_eq v']
 
-/-- When all column alphabets have the same cardinality (`\eqref{index}`), the subset index
+/-- When all column alphabets have the same cardinality (Eq. (5)), the subset index
 `subarrayIndex A cols` does not depend on the `t`-column selection `cols`. -/
 theorem subarrayIndex_eq_of_card_eq {ι : Type*} [Fintype ι] {s : ℕ} {α : Fin s → Type*}
     [∀ j, Fintype (α j)] (A : ι → ∀ j : Fin s, α j)
@@ -685,9 +685,9 @@ theorem isMOAMDS_iff_minIndex_eq_one_of_sum_eq {ι : Type*} [Fintype ι] [Nonemp
   rw [isMOAMDS_iff, minIndex_eq_one_iff hA (antitone_card_of_antitone_exp hA hn_anti hcard) ht,
     hprod_eq]
 
-/-- **Remark `\ref{o-d}`(2)**: for constant block sizes `n_0 = n_1 = ... = n_{s-1} = m ≥ 1`,
+/-- **Remark 3.8(2)**: for constant block sizes `n_0 = n_1 = ... = n_{s-1} = m ≥ 1`,
 `t ≤ s`, and `1 ≤ d ≤ s`, the exponent-sum condition `∑_{d ≤ j + 1} n_j = ∑_{i < t} n_i` in
-Corollary `\ref{ma60}` is equivalent to `d = s - t + 1`. -/
+Corollary 3.7 is equivalent to `d = s - t + 1`. -/
 theorem sum_tail_eq_sum_head_iff_dist_eq_of_const {s t d m : ℕ} (n : Fin s → ℕ)
     (hn : ∀ i, n i = m) (hm : 1 ≤ m) (ht : t ≤ s) (hd1 : 1 ≤ d) (hds : d ≤ s) :
     (∑ j ∈ Finset.univ.filter (fun j : Fin s ↦ d ≤ j.1 + 1), n j =

@@ -2,8 +2,8 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Jyoti, Ruchi, Lalit Kumar Vashisht, "Nagy
-   and Pollard-Hilding-Type Stability of Hilbert-Schmidt Frames", arXiv:2609.22528v2,
-   https://arxiv.org/abs/2609.22528v2. Original paper copyright (c) 2026 the author(s), licensed
+   and Pollard-Hilding-Type Stability of Hilbert-Schmidt Frames", arXiv:2609.22528v1,
+   https://arxiv.org/abs/2609.22528v1. Original paper copyright (c) 2026 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
    statements and proofs translated and formalized in Lean 4; no endorsement by the original
@@ -19,7 +19,7 @@ import Mathlib.Analysis.MeanInequalitiesPow
 # Preliminaries on Hilbert–Schmidt Frames, Rank-One Operators, and Auxiliary Inequalities
 
 Formalizes Section 2 of Jyoti, Ruchi, and Lalit Kumar Vashisht,
-*Nagy and Pollard-Hilding-Type Stability of Hilbert-Schmidt Frames* (`arXiv:2609.22528v2`).
+*Nagy and Pollard-Hilding-Type Stability of Hilbert-Schmidt Frames* (`arXiv:2609.22528v1`).
 
 ## Main declarations
 
@@ -42,7 +42,7 @@ Formalizes Section 2 of Jyoti, Ruchi, and Lalit Kumar Vashisht,
 
 ## Source correspondence
 
-From `LalitKV.tex` (`arXiv:2609.22528v2`):
+From `LalitKV.tex` (`arXiv:2609.22528v1`):
 
 - Section 2 (lines 93–116): Hilbert–Schmidt trace/norm/inner-product identities
   (`TauCeti.HilbertSchmidtOp.sq_norm_eq_tsum`, `TauCeti.HilbertSchmidtOp.inner_eq_tsum`,

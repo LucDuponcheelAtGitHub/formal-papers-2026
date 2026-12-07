@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: A. I. Komech, E. A. Kopylova, "On
    single-frequency asymptotics for the Maxwell-Bloch equations: mixed states",
-   arXiv:2603.18772v1, https://arxiv.org/abs/2603.18772v1. Original paper copyright (c) 2026
+   arXiv:2603.18772v5, https://arxiv.org/abs/2603.18772v5. Original paper copyright (c) 2026
    A. I. Komech, E. A. Kopylova, licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical statements
@@ -27,7 +27,7 @@ import Mathlib.Tactic.FinCases
 Formalization of Section 8.2, Theorem `\ref{t1}`(i) & (ii) (`\eqref{intriad}`, `\eqref{intrias}`,
 `\eqref{slo}`), and the Remark on lines 669–678 (necessity of the constraint $p / \gamma = r$)
 of Komech and Kopylova, *On single-frequency asymptotics for the Maxwell--Bloch equations: mixed
-states* (`arXiv:2603.18772v1`).
+states* (`arXiv:2603.18772v5`).
 
 ## Main declarations
 

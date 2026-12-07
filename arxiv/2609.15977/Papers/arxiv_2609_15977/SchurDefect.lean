@@ -24,7 +24,7 @@ import TauCeti.Analysis.Complex.Poisson.Integral
 This module formalizes Section 2.1 (*Spectral Factorization and the Schur Defect*, Lemma 2.2)
 of Jun Su, Yang Xu, and Guangyue Han,
 *"A Hardy-Space Proof of the Filter-Only Gaussian Feedback-Capacity Formula"*
-(`arXiv:2609.15977v1`).
+(`arXiv:2609.15977v2`).
 
 ## Main definitions and results
 

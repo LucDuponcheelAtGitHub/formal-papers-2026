@@ -2,7 +2,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Swati Gupta, Tianjiao Li, "When is a better
    LLM worth paying for? Stochastic Optimization with Switching Mixed-Fidelity Oracles",
-   arXiv:2610.21139, https://arxiv.org/abs/2610.21139. Original paper copyright (c) 2026 the
+   arXiv:2610.21139v1, https://arxiv.org/abs/2610.21139. Original paper copyright (c) 2026 the
    author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided
    without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
    Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
@@ -27,13 +27,13 @@ import Mathlib.MeasureTheory.Integral.Bochner.ContinuousLinearMap
 /-!
 # LLM-Assisted Data Pipelines as Mixed-Fidelity Stochastic Oracles
 
-Formalizes Section 2 (`\label{sec:applications}`) of Gupta–Li (`arXiv:2610.21139`):
-- **Population GLM** (`\eqref{eq:glm}`, `\eqref{eq:glm_objective}`): scalar Bregman bounds,
+Formalizes Section 2 of Gupta–Li (`arXiv:2610.21139v1`):
+- **Population GLM** (`Eq. (2.1)`, `Eq. (2.2)`): scalar Bregman bounds,
   `glmObjective`, `covQuad`, `covOp`, quadratic lower bound, `HasGradientAt`, stationarity,
   `isMinOn_glmObjective`, `optVal_glmObjective`, and `optPoint_glmObjective`.
-- **Section 2.1 (`\eqref{eq:label-source}`, `\eqref{eq:label-state-noise}`)**: `noisyLabelOracle`,
+- **Section 2.1 (`Eq. (2.3)`, `Eq. (2.8)`)**: `noisyLabelOracle`,
   exact bias identity, state-dependent variance bound, and `IsMixedFidelityOracle`.
-- **Section 2.2 (`\eqref{eq:completion-bias-decomp_glm}`–`\eqref{eq:completion-state-noise}`)**:
+- **Section 2.2 (`Eq. (2.10)`–`Eq. (2.14)`)**:
   `secantSlope`, `curvatureOp`, `curvatureMismatchSup`, `missingCovOracle`, GLM and linear
   regression bias/variance bounds, `outerProdFluctuation`, `fluctuationSecondMomentOp` (with
   symmetry, positive semidefiniteness, and spectral/Rayleigh norm characterization), and
@@ -44,7 +44,7 @@ Formalizes Section 2 (`\label{sec:applications}`) of Gupta–Li (`arXiv:2610.211
 None.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2610_21139
 
@@ -208,13 +208,14 @@ theorem abs_scalar_bregman_le_of_lipschitz {v u : ℝ → ℝ} {rBar : ℝ}
     (fun x y ↦ by have := (abs_le.mp (hbd x y)).2; nlinarith) a b
   rw [abs_le]; constructor <;> linarith
 
-/-- Clean population GLM objective `f(x) = E[v(⟨θ, x⟩) - y ⟨θ, x⟩]` (`\eqref{eq:glm_objective}`).
+/-- Clean population GLM objective `f(x) = E[v(⟨θ, x⟩) - y ⟨θ, x⟩]` (`Eq. (2.2)`).
 -/
 noncomputable def glmObjective (ν : Measure Ω) (θ : Ω → EuclideanSpace ℝ (Fin d))
     (v : ℝ → ℝ) (y : Ω → ℝ) (x : EuclideanSpace ℝ (Fin d)) : ℝ :=
   ∫ ω, (v (inner ℝ (θ ω) x) - y ω * inner ℝ (θ ω) x) ∂ν
 
 /-- Population feature covariance quadratic form `uᵀ Σ u = E[⟨θ, u⟩²]`. -/
+@[expose]
 noncomputable def covQuad (ν : Measure Ω) (θ : Ω → EuclideanSpace ℝ (Fin d))
     (u : EuclideanSpace ℝ (Fin d)) : ℝ := ∫ ω, (inner ℝ (θ ω) u) ^ 2 ∂ν
 
@@ -529,12 +530,14 @@ end PopTheorems
 /-! ### 2. Section 2.1: LLM-generated noisy labels -/
 
 /-- Residual variance `σ_{λ,*}² = 2 E‖(b_λ + ε^λ) θ - E[b_λ θ]‖²` (`Section 2.1`). -/
+@[expose]
 noncomputable def noisyLabelResidualVarSq (ν : Measure Ω) (θ : Ω → EuclideanSpace ℝ (Fin d))
     (bLam epsLam : Ω → ℝ) : ℝ :=
   2 * ∫ ω, ‖(bLam ω + epsLam ω) • θ ω - ∫ s, bLam s • θ s ∂ν‖ ^ 2 ∂ν
 
 /-- Stochastic oracle induced by LLM-generated noisy labels `y^λ = u(⟨θ, x^*⟩) + b_λ + ε^λ`
-(`Section 2.1`, `\eqref{eq:label-source}`). -/
+(`Section 2.1`, `Eq. (2.3)`). -/
+@[expose]
 noncomputable def noisyLabelOracle (ν : Measure Ω) (θ : Ω → EuclideanSpace ℝ (Fin d))
     (u : ℝ → ℝ) (xStar : EuclideanSpace ℝ (Fin d)) (bLam epsLam : Ω → ℝ)
     (rUnder rBar ς cost : ℝ) : StochasticOracle d Ω where
@@ -578,7 +581,7 @@ theorem noisyLabelOracle_norm_bias (hθ : MemLp θ 2 ν)
         gradient (glmObjective ν θ v y) x‖ = ‖∫ ω, bLam ω • θ ω ∂ν‖ := by
   rw [noisyLabelOracle_meanGrad_sub_gradient hv hu_lip hyθ hglm heps0 hθ hbθ hepsθ x, norm_neg]
 
-/-- State-dependent variance bound (`\eqref{eq:label-state-noise}`) for `noisyLabelOracle`. -/
+/-- State-dependent variance bound (`Eq. (2.8)`) for `noisyLabelOracle`. -/
 theorem noisyLabelOracle_variance_le
     (hu_mono : ∀ a b, rUnder * (a - b) ^ 2 ≤ (u a - u b) * (a - b)) (hrUnder : 0 < rUnder)
     (hς : 0 ≤ ς) (hθ4 : MemLp θ 4 ν) (hbθ : MemLp (fun ω ↦ bLam ω • θ ω) 2 ν)
@@ -773,12 +776,14 @@ theorem opNorm_curvatureOp_sub_le {ν : Measure Ω} {θ θTilde : Ω → Euclide
   exact le_trans (norm_sub_le _ _) (add_le_add (hbd θTilde hθTilde z) (hbd θ hθ z))
 
 /-- Bias at the optimum `b_λ = g_λ(x^*) = E[(u(⟨θ̃_λ, x^*⟩) - y) θ̃_λ]` (`Section 2.2`). -/
+@[expose]
 noncomputable def missingCovBiasAtOpt (ν : Measure Ω) (θTilde : Ω → EuclideanSpace ℝ (Fin d))
     (u : ℝ → ℝ) (y : Ω → ℝ) (xStar : EuclideanSpace ℝ (Fin d)) : EuclideanSpace ℝ (Fin d) :=
   ∫ ω, (u (inner ℝ (θTilde ω) xStar) - y ω) • θTilde ω ∂ν
 
 /-- Residual variance at the optimum `σ̄_{λ,*}² = E‖G_λ(x^*; θ̃_λ, y) - g_λ(x^*)‖²` (`Section 2.2`).
 -/
+@[expose]
 noncomputable def missingCovResidualVarSq (ν : Measure Ω) (θTilde : Ω → EuclideanSpace ℝ (Fin d))
     (u : ℝ → ℝ) (y : Ω → ℝ) (xStar : EuclideanSpace ℝ (Fin d)) : ℝ :=
   ∫ ω, ‖(u (inner ℝ (θTilde ω) xStar) - y ω) • θTilde ω -
@@ -805,7 +810,7 @@ variable {ν : Measure Ω} [IsProbabilityMeasure ν] {θ θTilde : Ω → Euclid
   (hglm : ∫ ω, (y ω - u (inner ℝ (θ ω) xStar)) • θ ω ∂ν = 0)
 include hv hu_mono hu_lip hθ hyθ hglm
 
-/-- Exact GLM bias decomposition (`\eqref{eq:completion-bias-decomp_glm}`):
+/-- Exact GLM bias decomposition (`Eq. (2.10)`):
 `g_λ(x) - ∇f(x) = g_λ(x^*) + (Q_λ(x) - Q(x))(x - x^*)`. -/
 theorem missingCovOracle_bias_decomp (hθTilde : MemLp θTilde 2 ν)
     (hyθTilde : Integrable (fun ω ↦ y ω • θTilde ω) ν) (x : EuclideanSpace ℝ (Fin d)) :
@@ -825,7 +830,7 @@ theorem missingCovOracle_bias_decomp (hθTilde : MemLp θTilde 2 ν)
   rw [hmg, (hasGradientAt_glmObjective hv hu_lip hθ hyθ hglm x).gradient,
     ← curvatureOp_apply_sub hu_mono hu_lip hθ xStar x, sub_apply]; abel
 
-/-- Uniform GLM bias bound (`\eqref{eq:completion-bias-bound}`): for `‖x - x^*‖ ≤ D`,
+/-- Uniform GLM bias bound (`Eq. (2.11)`): for `‖x - x^*‖ ≤ D`,
 `‖g_λ(x) - ∇f(x)‖ ≤ ‖g_λ(x^*)‖ + Δ_λ(D) D`. -/
 theorem missingCovOracle_norm_bias_le (hθTilde : MemLp θTilde 2 ν)
     (hyθTilde : Integrable (fun ω ↦ y ω • θTilde ω) ν) {x : EuclideanSpace ℝ (Fin d)}
@@ -839,7 +844,7 @@ theorem missingCovOracle_norm_bias_le (hθTilde : MemLp θTilde 2 ν)
   exact le_trans (norm_add_le _ _) (add_le_add le_rfl (le_trans (ContinuousLinearMap.le_opNorm _ _)
     (mul_le_mul hs hx (norm_nonneg _) (le_trans (norm_nonneg _) hs))))
 
-/-- GLM state-dependent variance bound (`\eqref{eq:completion-state-noise_glm}`). -/
+/-- GLM state-dependent variance bound (`Eq. (2.12)`). -/
 theorem missingCovOracle_variance_le (hrUnder : 0 < rUnder) (hς : 0 ≤ ςLam)
     (hθTilde4 : MemLp θTilde 4 ν) (hyθTilde : MemLp (fun ω ↦ y ω • θTilde ω) 2 ν)
     (h4m : ∀ w, ∫ ω, ‖θTilde ω‖ ^ 2 * (inner ℝ (θTilde ω) w) ^ 2 ∂ν ≤ ςLam * covQuad ν θ w)
@@ -905,6 +910,7 @@ private lemma id_mono (a b : ℝ) : (1 : ℝ) * (a - b) ^ 2 ≤ (id a - id b) * 
 private lemma id_lip (a b : ℝ) : |id a - id b| ≤ (1 : ℝ) * |a - b| := by simp
 
 /-- Centered outer-product fluctuation `M_{λ,ξ} = θ̃_λ θ̃_λᵀ - Σ_λ` (`Section 2.2`). -/
+@[expose]
 noncomputable def outerProdFluctuation (ν : Measure Ω) (θTilde : Ω → EuclideanSpace ℝ (Fin d))
     (ω : Ω) : EuclideanSpace ℝ (Fin d) →L[ℝ] EuclideanSpace ℝ (Fin d) :=
   InnerProductSpace.rankOne ℝ (θTilde ω) (θTilde ω) - covOp ν θTilde
@@ -1071,7 +1077,7 @@ section LinRegTheorems
 variable {ν : Measure Ω} [IsProbabilityMeasure ν] {θ θTilde : Ω → EuclideanSpace ℝ (Fin d)}
   {y : Ω → ℝ} {bias stateModulus cost D μ : ℝ}
 
-/-- Hessian-mismatch bias decomposition for linear regression (`\eqref{eq:completion-bias-decomp}`):
+/-- Hessian-mismatch bias decomposition for linear regression (`Eq. (2.13)`):
 `g_λ(x) - ∇f(x) = b_λ + (Σ_λ - Σ)(x - x^*)`. -/
 theorem linReg_missingCovOracle_bias_decomp (hθ : MemLp θ 2 ν) (hθTilde : MemLp θTilde 2 ν)
     (hyθ : Integrable (fun ω ↦ y ω • θ ω) ν) (hyθTilde : Integrable (fun ω ↦ y ω • θTilde ω) ν)
@@ -1134,7 +1140,7 @@ theorem integral_norm_outerProdFluctuation_sq_eq (hθTilde4 : MemLp θTilde 4 ν
   rw [← outerProdFluctuation_symm (hθTilde4.mono_exponent (by norm_num)) ω v,
     real_inner_self_eq_norm_sq]
 
-/-- Fine-grained state-dependent variance bound (`\eqref{eq:completion-state-noise}`) for linear
+/-- Fine-grained state-dependent variance bound (`Eq. (2.14)`) for linear
 regression: `E‖G_λ(x) - g_λ(x)‖² ≤ (4 ν_λ² / μ)(f(x) - f^*) + 2 σ̄_{λ,*}²`. -/
 theorem linReg_missingCovOracle_variance_le {f : EuclideanSpace ℝ (Fin d) → ℝ} {fStar : ℝ}
     (hμ : 0 < μ) (hθTilde4 : MemLp θTilde 4 ν) (hyθTilde : MemLp (fun ω ↦ y ω • θTilde ω) 2 ν)
@@ -1181,7 +1187,7 @@ theorem linReg_missingCovOracle_variance_le {f : EuclideanSpace ℝ (Fin d) → 
     _ = _ := by ring
 
 /-- Full mixed-fidelity oracle verification for linear regression with LLM-completed covariates
-(`Section 2.2`, `\eqref{eq:completion-bias-decomp}`, `\eqref{eq:completion-state-noise}`). -/
+(`Section 2.2`, `Eq. (2.13)`, `Eq. (2.14)`). -/
 theorem isMixedFidelityOracle_linReg_missingCovOracle (X : Set (EuclideanSpace ℝ (Fin d)))
     (hμ : 0 < μ) (hD : 0 ≤ D) (hcost : 0 ≤ cost) (hθTilde_meas : Measurable θTilde)
     (hy_meas : Measurable y) (hθ : MemLp θ 2 ν) (hθTilde4 : MemLp θTilde 4 ν)

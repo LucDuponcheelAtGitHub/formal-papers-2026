@@ -23,7 +23,7 @@ import Mathlib.Tactic.Ring
 
 This module constructs the canonical countable state-space wrappers `UnbiasedState` and
 `BiasedState`, instantiates the continuous-time `MarkJumpProcess` models without and with
-communication bias (`\eqref{generator:withoutbias}`, `\eqref{biasGenerator}`), defines the greedy
+communication bias (Eq. (3), Eq. (7)), defines the greedy
 and near-greedy step events (`\xi_n^u`, `\tilde{\xi}_n^{\alpha,u}`) and `zeta` parameters,
 proves basic ladder/consensus set inclusions and macroscopic identities, and establishes
 actor/opinion permutation equivariance for hitting-time distributions.
@@ -37,7 +37,7 @@ open Finset ProbabilityTheory
 
 /-! ### Countable state carriers and subsets -/
 
-/-- State type for the unbiased social pressure space `\mathcal{S}` (`\eqref{set_S}`). -/
+/-- State type for the unbiased social pressure space `\mathcal{S}` (Eq. (2)). -/
 @[ext]
 structure UnbiasedState (N M : ℕ) [NeZero N] [NeZero M] where
   /-- Underlying `N × M` social pressure matrix. -/
@@ -149,11 +149,10 @@ theorem unbiasedStep_def {N M : ℕ} [NeZero N] [NeZero M] (hM : 2 ≤ M) :
 @[simp, grind =]
 theorem val_unbiasedStep {N M : ℕ} [NeZero N] [NeZero M] (hM : 2 ≤ M)
     (i : Fin N × Fin M) (u : UnbiasedState N M) :
-    (unbiasedStep hM i u).val = piOp i.1 i.2 u.val := by
-  unfold unbiasedStep; rfl
+    (unbiasedStep hM i u).val = piOp i.1 i.2 u.val := by rfl
 
 /-- Continuous-time Markov jump process `(U_t^{\beta,u})_{t \ge 0}` without communication bias
-(`\eqref{generator:withoutbias}`). -/
+(Eq. (3)). -/
 noncomputable def unbiasedProcess (N M : ℕ) [NeZero N] [NeZero M] (hM : 2 ≤ M) (β : ℝ) :
     MarkJumpProcess (UnbiasedState N M) (Fin N × Fin M) where
   step := unbiasedStep hM
@@ -163,20 +162,18 @@ noncomputable def unbiasedProcess (N M : ℕ) [NeZero N] [NeZero M] (hM : 2 ≤ 
 @[simp, grind =]
 theorem unbiasedProcess_step {N M : ℕ} [NeZero N] [NeZero M] (hM : 2 ≤ M) (β : ℝ)
     (i : Fin N × Fin M) (u : UnbiasedState N M) :
-    (unbiasedProcess N M hM β).step i u = unbiasedStep hM i u := by
-  unfold unbiasedProcess; rfl
+    (unbiasedProcess N M hM β).step i u = unbiasedStep hM i u := by rfl
 
 @[simp, grind =]
 theorem unbiasedProcess_rate {N M : ℕ} [NeZero N] [NeZero M] (hM : 2 ≤ M) (β : ℝ)
     (u : UnbiasedState N M) (i : Fin N × Fin M) :
-    (unbiasedProcess N M hM β).rate u i = Real.exp (β * u.val i.1 i.2) := by
-  unfold unbiasedProcess; rfl
+    (unbiasedProcess N M hM β).rate u i = Real.exp (β * u.val i.1 i.2) := by rfl
 
 theorem unbiasedProcess_totalRate {N M : ℕ} [NeZero N] [NeZero M] (hM : 2 ≤ M) (β : ℝ)
     (u : UnbiasedState N M) :
     (unbiasedProcess N M hM β).totalRate u =
       ∑ o : Fin M, ∑ a : Fin N, Real.exp (β * u.val a o) := by
-  rw [MarkJumpProcess.totalRate_apply, Fintype.sum_prod_type_right]
+  rw [(unbiasedProcess N M hM β).totalRate_apply u, Fintype.sum_prod_type_right]
   simp only [unbiasedProcess_rate]
 
 theorem unbiasedProcess_generator {N M : ℕ} [NeZero N] [NeZero M] (hM : 2 ≤ M) (β : ℝ)
@@ -184,7 +181,7 @@ theorem unbiasedProcess_generator {N M : ℕ} [NeZero N] [NeZero M] (hM : 2 ≤ 
     (unbiasedProcess N M hM β).generator f u =
       ∑ o : Fin M, ∑ a : Fin N,
         Real.exp (β * u.val a o) * (f (unbiasedStep hM (a, o) u) - f u) := by
-  rw [MarkJumpProcess.generator_apply, Fintype.sum_prod_type_right]
+  rw [(unbiasedProcess N M hM β).generator_apply f u, Fintype.sum_prod_type_right]
   simp only [unbiasedProcess_rate, unbiasedProcess_step]
 
 /-- Step transition of the communication-biased model on `BiasedState N M α`. -/
@@ -200,11 +197,10 @@ theorem biasedStep_def {N M : ℕ} (hM : 2 ≤ M) (α : ℝ) :
 @[simp, grind =]
 theorem val_biasedStep {N M : ℕ} (hM : 2 ≤ M) (α : ℝ)
     (i : Fin N × Fin M) (u : BiasedState N M α) :
-    (biasedStep hM α i u).val = biasOp α i.1 i.2 u.val := by
-  unfold biasedStep; rfl
+    (biasedStep hM α i u).val = biasOp α i.1 i.2 u.val := by rfl
 
 /-- Continuous-time Markov jump process `(U_t^{\alpha,\beta,u})_{t \ge 0}` with communication bias
-(`\eqref{biasGenerator}`). -/
+(Eq. (7)). -/
 noncomputable def biasedProcess (N M : ℕ) (hM : 2 ≤ M) (α β : ℝ) :
     MarkJumpProcess (BiasedState N M α) (Fin N × Fin M) where
   step := biasedStep hM α
@@ -214,19 +210,17 @@ noncomputable def biasedProcess (N M : ℕ) (hM : 2 ≤ M) (α β : ℝ) :
 @[simp, grind =]
 theorem biasedProcess_step {N M : ℕ} (hM : 2 ≤ M) (α β : ℝ)
     (i : Fin N × Fin M) (u : BiasedState N M α) :
-    (biasedProcess N M hM α β).step i u = biasedStep hM α i u := by
-  unfold biasedProcess; rfl
+    (biasedProcess N M hM α β).step i u = biasedStep hM α i u := by rfl
 
 @[simp, grind =]
 theorem biasedProcess_rate {N M : ℕ} (hM : 2 ≤ M) (α β : ℝ)
     (u : BiasedState N M α) (i : Fin N × Fin M) :
-    (biasedProcess N M hM α β).rate u i = Real.exp (β * u.val i.1 i.2) := by
-  unfold biasedProcess; rfl
+    (biasedProcess N M hM α β).rate u i = Real.exp (β * u.val i.1 i.2) := by rfl
 
 theorem biasedProcess_totalRate {N M : ℕ} (hM : 2 ≤ M) (α β : ℝ) (u : BiasedState N M α) :
     (biasedProcess N M hM α β).totalRate u =
       ∑ o : Fin M, ∑ a : Fin N, Real.exp (β * u.val a o) := by
-  rw [MarkJumpProcess.totalRate_apply, Fintype.sum_prod_type_right]
+  rw [(biasedProcess N M hM α β).totalRate_apply u, Fintype.sum_prod_type_right]
   simp only [biasedProcess_rate]
 
 theorem biasedProcess_generator {N M : ℕ} (hM : 2 ≤ M) (α β : ℝ)
@@ -234,7 +228,7 @@ theorem biasedProcess_generator {N M : ℕ} (hM : 2 ≤ M) (α β : ℝ)
     (biasedProcess N M hM α β).generator f u =
       ∑ o : Fin M, ∑ a : Fin N,
         Real.exp (β * u.val a o) * (f (biasedStep hM α (a, o) u) - f u) := by
-  rw [MarkJumpProcess.generator_apply, Fintype.sum_prod_type_right]
+  rw [(biasedProcess N M hM α β).generator_apply f u, Fintype.sum_prod_type_right]
   simp only [biasedProcess_rate, biasedProcess_step]
 
 /-! ### Greedy events, near-greedy events, and `zeta` parameters -/
@@ -294,8 +288,7 @@ theorem greedyEvent_def {N M : ℕ} [NeZero N] [NeZero M] (hM : 2 ≤ M) (β : �
     (u : UnbiasedState N M) (j : ℕ) :
     greedyEvent hM β u j =
       {ω | IsGreedyPair ((unbiasedProcess N M hM β).stateAtStep u ω j).val
-        ((unbiasedProcess N M hM β).markAtStep u ω j)} := by
-  unfold greedyEvent; rfl
+        ((unbiasedProcess N M hM β).markAtStep u ω j)} := by rfl
 
 @[simp, grind =]
 theorem mem_greedyEvent_iff {N M : ℕ} [NeZero N] [NeZero M] {hM : 2 ≤ M} {β : ℝ}
@@ -315,8 +308,7 @@ theorem nearGreedyEvent_def {N M : ℕ} [NeZero N] [NeZero M] (hM : 2 ≤ M) (α
     (u : BiasedState N M α) (j : ℕ) :
     nearGreedyEvent hM α β u j =
       {ω | IsNearGreedyPair α ((biasedProcess N M hM α β).stateAtStep u ω j).val
-        ((biasedProcess N M hM α β).markAtStep u ω j)} := by
-  unfold nearGreedyEvent; rfl
+        ((biasedProcess N M hM α β).markAtStep u ω j)} := by rfl
 
 @[simp, grind =]
 theorem mem_nearGreedyEvent_iff {N M : ℕ} [NeZero N] [NeZero M] {hM : 2 ≤ M} {α β : ℝ}
@@ -326,7 +318,7 @@ theorem mem_nearGreedyEvent_iff {N M : ℕ} [NeZero N] [NeZero M] {hM : 2 ≤ M}
         ((biasedProcess N M hM α β).markAtStep u ω j) := by
   unfold nearGreedyEvent; rfl
 
-/-- Greedy step probability lower bound `\zeta_\beta` (Proposition `\ref{prop4}`). -/
+/-- Greedy step probability lower bound `\zeta_\beta` (Proposition 8). -/
 noncomputable def zetaBeta (N M : ℕ) (β : ℝ) : ℝ :=
   Real.exp (β / ((M : ℝ) - 1)) / (Real.exp (β / ((M : ℝ) - 1)) + (M : ℝ) * (N : ℝ))
 
@@ -348,7 +340,7 @@ theorem zetaBeta_le_one (N M : ℕ) (β : ℝ) : zetaBeta N M β ≤ 1 := by
   exact (div_le_one (by linarith)).mpr (by linarith)
 
 /-- Near-greedy step probability lower bound `\zeta_{\alpha,\beta}`
-(Proposition `\ref{prop4_2}`). -/
+(Proposition 24). -/
 noncomputable def zetaAlphaBeta (N M : ℕ) (α β : ℝ) : ℝ :=
   Real.exp ((β / 2) * gammaParam M α) /
     (Real.exp ((β / 2) * gammaParam M α) + (M : ℝ) * (N : ℝ))

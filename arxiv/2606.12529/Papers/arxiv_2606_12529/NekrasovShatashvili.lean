@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Inês Aniceto, Paolo Arnaudo, Alex
    Ratcliffe, Michał Spaliński, "Analytic approaches to perturbations of strongly coupled
-   Yang-Mills plasma", arXiv:2606.12529 (v1), https://arxiv.org/abs/2606.12529. Original paper
+   Yang-Mills plasma", arXiv:2606.12529 (v2), https://arxiv.org/abs/2606.12529. Original paper
    copyright (c) 2026 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -23,7 +23,7 @@ import Mathlib.Tactic.Ring
 # Nekrasov-Shatashvili Functions and Exact Matone Match
 
 Formalization of Appendix C of *Analytic approaches to perturbations of strongly coupled
-Yang-Mills plasma* (`arXiv:2606.12529v1`) using standard Lean axioms:
+Yang-Mills plasma* (`arXiv:2606.12529v2`) using standard Lean axioms:
 
 - `boxArm`, `boxLeg`: `ℤ`-valued Young-diagram arm and leg lengths on
   `Mathlib.Combinatorics.Young.YoungDiagram`.
@@ -36,7 +36,7 @@ Yang-Mills plasma* (`arXiv:2606.12529v1`) using standard Lean axioms:
 
 ## Source correspondence and notes
 
-- `article.tex` (`arXiv:2606.12529v1`):
+- `article.tex` (`arXiv:2606.12529v2`):
   Appendix C.
 - Source discrepancies in Appendix C resolved consistently:
   1. **Arm/leg convention (`A_Y`/`L_Y`)**: the source text defines `A_Y(i, j) = Y_j - i` and

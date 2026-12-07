@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: I. Prasetyo, U. Ubaydillah, H. S. Ramadhan,
-   "Bogomol'nyi equations for Kruglov strings", arXiv:2609.08111 (v1),
+   "Bogomol'nyi equations for Kruglov strings", arXiv:2609.08111 (v5),
    https://arxiv.org/abs/2609.08111. Original paper copyright (c) 2026 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -28,7 +28,7 @@ import Mathlib.Basic.Real.Basic
 # The Explicit `σ = 3/4` Bogomol'nyi Branch (Section 5.2)
 
 This module formalizes Section 5.2 (`σ = 3/4`) of Prasetyo--Ubaydillah--Ramadhan
-(`arXiv:2609.08111v1`) under standard Lean axioms, constructing the closed-form auxiliary
+(`arXiv:2609.08111v5`) under standard Lean axioms, constructing the closed-form auxiliary
 variable `threeFourthsY`, gauge-field ratio `threeFourthsGaugeRatio`, and BPS Higgs potential
 `threeFourthsPotential`, together with smoothness, derivative compatibility, `β → 0⁺` asymptotic
 expansions, vacuum zeros and global nonnegativity, Fig. 2 super-Maxwellian domination and
@@ -55,7 +55,7 @@ expansions, vacuum zeros and global nonnegativity, Fig. 2 super-Maxwellian domin
 
 ## Source correspondence
 
-* `main.tex` (`arXiv:2609.08111v1`):
+* `main.tex` (`arXiv:2609.08111v5`):
   - Section 5.2 (`\label{sec5:3p4}`, Fig. 2 `\label{fig:Vsigma3p4}`, `Vsigma3p4.pdf`).
 -/
 

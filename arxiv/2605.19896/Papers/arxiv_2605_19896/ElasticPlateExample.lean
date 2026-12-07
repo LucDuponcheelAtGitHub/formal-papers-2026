@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Benedikt Klein, Mario Ohlberger, Thomas
    Schuster, "Adaptive Reduced-Basis Trust-Region Methods for Defect Identification in Elastic
-   Materials", arXiv:2605.19896 (v1), https://arxiv.org/abs/2605.19896. Original paper copyright
+   Materials", arXiv:2605.19896 (v2), https://arxiv.org/abs/2605.19896. Original paper copyright
    (c) 2026 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -24,12 +24,12 @@ import Mathlib.MeasureTheory.Constructions.BorelSpace.Metric
 import TauCeti.Analysis.Sobolev.W1p.Zero
 
 /-!
-# Thin-Plate Excitation, Boundary Sensors, TR-IRGNM & Joint Non-Vacuity (`arXiv:2605.19896v1`)
+# Thin-Plate Excitation, Boundary Sensors, TR-IRGNM & Joint Non-Vacuity (`arXiv:2605.19896v2`)
 
 Formalization of the Section 5.1--5.4 excitation, boundary sensor arrays, Trust-Region/IRGNM
 configurations, defect reference parameters, and end-to-end joint non-vacuity theorem from
 *Adaptive Reduced-Basis Trust-Region Methods for Defect Identification in Elastic Materials*
-(`arXiv:2605.19896v1`) under standard Lean axioms:
+(`arXiv:2605.19896v2`) under standard Lean axioms:
 
 * Broadband excitation `l(t, x, y, z) = l_t(t) l_y(y) l_z(z) e_0` (`figures/excite.tex`) and
   smooth $H^2(0, 16; H)$ forcing profile `plateSmoothForcingH2`.
@@ -56,7 +56,7 @@ configurations, defect reference parameters, and end-to-end joint non-vacuity th
 
 ## Source correspondence
 
-Corresponds to `main.tex` (`arXiv:2605.19896v1`), Sections 5.1--5.4
+Corresponds to `main.tex` (`arXiv:2605.19896v2`), Sections 5.1--5.4
 (`main.tex:1199-1491`), `figures/excite.tex`, and `figures/sensors.tex`.
 
 ## Formalization Notes

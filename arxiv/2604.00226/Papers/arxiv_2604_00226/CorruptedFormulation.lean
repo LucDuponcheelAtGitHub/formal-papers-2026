@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work): Adapted (AI-generated Lean 4
 formalization) from: Harbir Antil, Alonso J. Bustos, Sean P. Carney,
 Benjamín Venegas, "Risk-averse optimization under distributional
-uncertainty with Rockafellian relaxation", arXiv:2604.00226 (v1),
+uncertainty with Rockafellian relaxation", arXiv:2604.00226 (v2),
 https://arxiv.org/abs/2604.00226. Original paper copyright (c) 2026
 the author(s), licensed under CC BY 4.0
 (https://creativecommons.org/licenses/by/4.0/), provided without
@@ -13,7 +13,6 @@ formalized in Lean 4; no endorsement by the original authors is implied.
 See README.md. -/
 
 public import Mathlib.MeasureTheory.Function.LpSpace.Basic
-public import Papers.arxiv_2604_00226.PerturbationSpaces
 public import Papers.arxiv_2604_00226.Preliminaries
 public import Papers.arxiv_2604_00226.Smoothing
 public import TauCeti.MeasureTheory.Function.Lp.Restriction
@@ -21,6 +20,7 @@ public import TauCeti.MeasureTheory.Function.Lp.Restriction
 import Mathlib.Analysis.Normed.Module.FiniteDimension
 import Mathlib.MeasureTheory.Function.LpSeminorm.CompareExp
 import Mathlib.Topology.Instances.EReal.Lemmas
+import Papers.arxiv_2604_00226.PerturbationSpaces
 import Papers.arxiv_2604_00226.SmoothingStability
 
 /-!
@@ -31,7 +31,7 @@ dimensional density and support enrichment submodules `𝒮_ε^ρ` and `𝒮_ε^
 assumptions on penalty functionals (`PenaltyAssump`) and growth bounds (`GrowthAssump`), `L^{q'}`
 integrability of smoothed integrands, the smoothed-corrupted objective `φ_ε^δ`, and the
 smoothed-corrupted Rockafellian `Φ_ε^δ` from Section 4.1 of Antil, Bustos, Carney, and Venegas
-(`arXiv:2604.00226v1`).
+(`arXiv:2604.00226v2`).
 
 ## Main declarations
 
@@ -51,20 +51,20 @@ smoothed-corrupted Rockafellian `Φ_ε^δ` from Section 4.1 of Antil, Bustos, Ca
 
 ## Source correspondence
 
-* `Preprint.tex` (`arXiv:2604.00226v1`),
-  `\label{eq:definition of Teps}`, `\label{eq:definition of bTeps}` (direct-sum norms and
+* `Preprint.tex` (`arXiv:2604.00226v2`),
+  eq. (4.8), eq. (4.9) (direct-sum norms and
   enrichment submodules `𝒮_ε^ρ`, `𝒮_ε^η`): `Papers.«arxiv-2604.00226».directSumNorm`,
   `Papers.«arxiv-2604.00226».densitySpanSubmodule`,
   `Papers.«arxiv-2604.00226».supportSpanSubmodule`.
-* `Preprint.tex` (`arXiv:2604.00226v1`),
-  `\label{eq:smoothed-corrupted-objective-functional}`:
+* `Preprint.tex` (`arXiv:2604.00226v2`),
+  eq. (4.6):
   `Papers.«arxiv-2604.00226».smoothedCorruptedObj`.
-* `Preprint.tex` (`arXiv:2604.00226v1`),
-  `\label{eq:smoothed corrupted Rockafellian}`: `Papers.«arxiv-2604.00226».PenaltyAssump`,
+* `Preprint.tex` (`arXiv:2604.00226v2`),
+  eq. (4.10): `Papers.«arxiv-2604.00226».PenaltyAssump`,
   `Papers.«arxiv-2604.00226».smoothedCorruptedRockafellian`,
   `Papers.«arxiv-2604.00226».isRockafellian_smoothedCorruptedRockafellian`.
-* `Preprint.tex` (`arXiv:2604.00226v1`),
-  `\label{as:growth-condition-on-gos}`: `Papers.«arxiv-2604.00226».GrowthAssump`,
+* `Preprint.tex` (`arXiv:2604.00226v2`),
+  Assumption 4.3: `Papers.«arxiv-2604.00226».GrowthAssump`,
   `Papers.«arxiv-2604.00226».memLp_smoothPosPart_comp`,
   `Papers.«arxiv-2604.00226».integrableOn_smoothPosPart_mul_density`.
 
@@ -317,7 +317,7 @@ theorem smoothedCorruptedObj_def (μ : Measure Ξ) (q q' : ℝ≥0∞) (S_set : 
               (smoothPosPart ζ δ (g (s (η_ε ξ) p.1) - p.2) * ρ_ε ξ) ∂μ : ℝ≥0∞) : EReal) := by
   rfl
 
-/-- The smoothed-corrupted Rockafellian functional `Φ_ε^δ` (eq. (4.8)), parameterized by admissible
+/-- The smoothed-corrupted Rockafellian functional `Φ_ε^δ` (eq. (4.10)), parameterized by admissible
 perturbation sets `D_t` and `D_tb`. -/
 noncomputable def smoothedCorruptedRockafellian (μ : Measure Ξ) (q q' : ℝ≥0∞) (S_set : Set Ξ)
     (ζ : ℝ → ℝ) (δ κ θ : ℝ) (f₀ : Z → EReal) (g : U → ℝ) (s : Ξ → Z → U)

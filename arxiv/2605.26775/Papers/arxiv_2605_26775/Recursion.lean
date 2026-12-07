@@ -2,8 +2,8 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Darij Grinberg, "The V/L recursion for
-   Macdonald's 7th Variation Schur polynomials", arXiv:2605.26775 (arXiv:2605.26775v1),
-   https://arxiv.org/abs/2605.26775v1. Public domain dedication under CC0 1.0
+   Macdonald's 7th Variation Schur polynomials", arXiv:2605.26775 (arXiv:2605.26775v2),
+   https://arxiv.org/abs/2605.26775v2. Public domain dedication under CC0 1.0
    (https://creativecommons.org/publicdomain/zero/1.0/), provided without warranties (see
    https://creativecommons.org/publicdomain/zero/1.0/legalcode). Modifications: formalized in
    Lean 4; no endorsement by the original authors is implied. See
@@ -30,7 +30,7 @@ This module formalizes the internal-quotient skew tilde coproduct formula, the P
 expansion across a 1-dimensional line, the main skew $V \sslash L$ recursion, the perfect-closure
 constructions, and the unconditional straight $V \sslash L$ recursion (Macdonald's conjecture
 `(7.25 ?)`) from Darij Grinberg, *"The $V/L$ recursion for Macdonald's 7th Variation Schur
-polynomials"*, `arXiv:2605.26775v1` (June 1, 2026; dedicated under CC0 1.0), proved under standard
+polynomials"*, `arXiv:2605.26775v2` (June 1, 2026; dedicated under CC0 1.0), proved under standard
 Lean axioms.
 
 Specifically, over a finite field `F` and an integral domain `A` over `F`, we establish:
@@ -89,7 +89,7 @@ Specifically, over a finite field `F` and an integral domain `A` over `F`, we es
 
 ## Source correspondence
 
-* `mcd7frec.tex` (`arXiv:2605.26775v1`):
+* `mcd7frec.tex` (`arXiv:2605.26775v2`):
   - `\label{thm.7.25}` (Section 1.3 & Appendix A.2) ->
     `Papers.arxiv_2605_26775.seventhSchur_eq_finsum_projectivization`,
     `Papers.arxiv_2605_26775.seventhSchur_eq_finsum_lines`

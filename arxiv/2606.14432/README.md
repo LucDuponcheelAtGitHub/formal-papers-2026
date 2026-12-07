@@ -1,5 +1,7 @@
 # The Brezis-Ekeland-Nayroles Principle in Metric Spaces: Time-Continuous Setting (`arXiv:2606.14432`)
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of Pierre-Cyril Aubin-Frankowski, Giacomo Enrico Sodini, and Ulisse Stefanelli, *"The Brezis--Ekeland--Nayroles principle in metric spaces: time-continuous setting"* (`arXiv:2606.14432`).
 
 ## Source & Attribution

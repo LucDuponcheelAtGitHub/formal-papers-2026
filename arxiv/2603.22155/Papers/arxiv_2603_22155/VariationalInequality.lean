@@ -44,12 +44,12 @@ Read against `arXiv.tex` (`arXiv:2603.22155v2`):
 - Theorem 4 (`thm:cp_ramp_monotone`, Section 3.2, lines 351–357; Appendix F.5,
   `sec:cp_ramp_monotone`, lines 952–1014): `ssRampagePlus_step_sq_le`, `thm_cp_ramp_monotone`,
   `thm_cp_ramp_monotone_ae`.
-- Corollary 4.1 (`cor:best_iterate_gap`, Section 3.2, lines 359–364; Appendix F.5,
+- Corollary 1 (`cor:best_iterate_gap`, Section 3.2, lines 359–364; Appendix F.5,
   `sec:best_iterate_gap`, lines 1017–1036): `cor_best_iterate_gap`, `cor_best_iterate_gap_ae`.
 - Theorem 10 (`thm:cp_rmp_monotone`, Appendix E.2, lines 694–699; Appendix G.4,
   `sec:cp_rmp_monotone`, lines 1371–1422): `ssRampage_step_sq_le`, `thm_cp_rmp_monotone`,
   `thm_cp_rmp_monotone_of_mem_Icc`.
-- Corollary 10.1 (`cor:cp_rmp_gap`, Appendix E.2, lines 701–706; Appendix G.5,
+- Corollary 2 (`cor:cp_rmp_gap`, Appendix E.2, lines 701–706; Appendix G.5,
   `sec:cp_rmp_gap`, lines 1425–1436): `cor_cp_rmp_gap`, `cor_cp_rmp_gap_of_mem_Icc`,
   `cor_cp_rmp_gap_unif`.
 -/
@@ -992,7 +992,8 @@ theorem cor_cp_rmp_gap_of_mem_Icc {Ω : Type*} [MeasurableSpace Ω] {P : Measure
     linarith
   exact hdecouple.trans hmul_le
 
-/-- Specialization of `cor_cp_rmp_gap_of_mem_Icc` to `u_i ~ Unif([δ, 1])` with `δ ∈ (0, 1)`. -/
+/-- Specialization of `cor_cp_rmp_gap_of_mem_Icc` to `u_i ~ Unif([δ, 1])` with `δ ∈ (0, 1)` (the
+endpoint `δ = 1`, where `uniformMeasure 1 1 = 0`, is covered by `cor_cp_rmp_gap_of_mem_Icc`). -/
 theorem cor_cp_rmp_gap_unif {Ω : Type*} [MeasurableSpace Ω] {P : Measure Ω}
     [IsProbabilityMeasure P] {X B : Set E} (hne : X.Nonempty) (hcomp : IsComplete X)
     (hconv : Convex ℝ X) (hBX : B ⊆ X) (hBne : B.Nonempty) {L : ℝ} {F : E → E}

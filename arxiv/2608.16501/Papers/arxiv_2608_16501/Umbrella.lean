@@ -13,6 +13,7 @@ module
 
 public import Papers.arxiv_2608_16501.DeterminantValues
 public import Papers.arxiv_2608_16501.PhotonicDevice
+public import Papers.arxiv_2608_16501.PhotonicDeviceSpectral
 public import Papers.arxiv_2608_16501.PhotonicEncoding
 public import Papers.arxiv_2608_16501.ShellsAndSplitting
 public import Papers.arxiv_2608_16501.TwoIResponse
@@ -54,12 +55,11 @@ Parent Manifold for a Qubit and a Hexagonal Qutrit Manifold*, `arXiv:2608.16501v
   Section 7 and Appendix B (`sec:device`, `eq:device-hamiltonian`, `eq:square-device-spectrum`,
   `eq:triangular-device-spectrum`, `tab:device-numbers`, Lorentzian merging threshold, and
   certified $N = 8$, $j = 16\text{ GHz}$ bounds).
+- `Papers.arxiv_2608_16501.PhotonicDeviceSpectral`:
+  Section 7 Bloch-mode orthogonality, linear independence, spectral exhaustion, and triangular
+  ground-state minimality, shell gap, and centroid average linkage.
 
 ## Formalization Notes
 
 None.
 -/
-
-namespace Papers.arxiv_2608_16501
-
-end Papers.arxiv_2608_16501

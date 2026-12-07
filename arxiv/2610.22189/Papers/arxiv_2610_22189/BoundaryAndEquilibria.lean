@@ -27,7 +27,7 @@ and stationary equilibria of Appendix B.1 of `arXiv:2610.22189v3` under
 standard Lean axioms.
 -/
 
-@[expose] public section
+public section
 noncomputable section
 
 namespace Papers.arxiv_2610_22189
@@ -45,7 +45,7 @@ private lemma zerothOrderCompatible_def {nU : ℕ}
       (∀ i : Fin 4, wNeg (w₀ 1) i = wNeg (H (wPos (w₀ 1)) (wNeg (w₀ 0)) U₀) i) := Iff.rfl
 
 /-- Stacked characteristic boundary vector `[a; b] ∈ ℝ^8` built from `a, b ∈ ℝ^4`. -/
-def packBoundaryVec (a b : Fin 4 → ℝ) : Fin 8 → ℝ := fun m ↦
+@[expose] def packBoundaryVec (a b : Fin 4 → ℝ) : Fin 8 → ℝ := fun m ↦
   if h : m.1 < 4 then a ⟨m.1, h⟩ else b ⟨m.1 - 4, by omega⟩
 /-- Extracting `wPos` from `packBoundaryVec a b` recovers `a`. -/
 @[simp] theorem wPos_packBoundaryVec (a b : Fin 4 → ℝ) : wPos (packBoundaryVec a b) = a := by
@@ -87,10 +87,10 @@ theorem norm_toLp_one_packBoundaryVec (a b : Fin 4 → ℝ) :
   rw [Fin.sum_univ_eight, Fin.sum_univ_four, Fin.sum_univ_four]; simp [packBoundaryVec]; ring
 
 /-- Affine boundary map `H(a, b, U) = Hmat [a; b] + Bmat U`. -/
-def linearBoundaryMap (Hmat : Matrix (Fin 8) (Fin 8) ℝ) (Bmat : Matrix (Fin 8) (Fin 3) ℝ)
+@[expose] def linearBoundaryMap (Hmat : Matrix (Fin 8) (Fin 8) ℝ) (Bmat : Matrix (Fin 8) (Fin 3) ℝ)
     (a b : Fin 4 → ℝ) (U : Fin 3 → ℝ) : Fin 8 → ℝ := Hmat *ᵥ packBoundaryVec a b + Bmat *ᵥ U
 /-- Maximum `ℓ^1` column-sum constant `L_H = max_c ∑_r |H_{r,c}|` for `linearBoundaryMap`. -/
-def linearBoundaryLipConst (Hmat : Matrix (Fin 8) (Fin 8) ℝ) : ℝ :=
+@[expose] def linearBoundaryLipConst (Hmat : Matrix (Fin 8) (Fin 8) ℝ) : ℝ :=
   Finset.univ.sup' Finset.univ_nonempty fun c : Fin 8 ↦ ∑ r : Fin 8, |Hmat r c|
 /-- Nonnegativity of `linearBoundaryLipConst Hmat`. -/
 theorem linearBoundaryLipConst_nonneg (Hmat : Matrix (Fin 8) (Fin 8) ℝ) :
@@ -459,7 +459,7 @@ def paperStationaryState (pAtm z : ℝ) : Fin 8 → ℝ :=
     G.stationaryBottomPressure pAtm z, 0, G.paperStationaryStress pAtm z, 0]
 
 private lemma cos_θp_cont : ContinuousOn (fun ζ ↦ Real.cos (G.θp ζ)) (Icc 0 1) :=
-  Real.continuous_cos.comp_continuousOn G.hθp_c1.continuousOn
+  Real.continuous_cos.comp_continuousOn G.hθp_cont
 private lemma cos_θb_cont : ContinuousOn (fun ζ ↦ Real.cos (G.θb ζ)) (Icc 0 1) :=
   Real.continuous_cos.comp_continuousOn G.hθb_cont
 private lemma As_mul_cos_θp_cont : ContinuousOn (fun ζ ↦ G.As ζ * Real.cos (G.θp ζ)) (Icc 0 1) :=
@@ -575,10 +575,38 @@ theorem stationaryState_isPhysicalPDESolution {n₁ n₂ : ℕ} {Dp Da Db : ℝ 
   refine ⟨fun z hz t _ ↦ ?_, (G.stationaryState_satisfiesBC pAtm 0 Cd Abit).1,
     (G.stationaryState_satisfiesBC pAtm 0 Cd Abit).2⟩
   have hρ : G.ρ ≠ 0 := G.hρ.ne'; have hLs : G.Ls ≠ 0 := G.hLs.ne'; have hLb : G.Lb ≠ 0 := G.hLb.ne'
-  have hdp_dz := (G.hasDerivAt_stationaryPipePressure pAtm hz).deriv
-  have hdb_dz := (G.hasDerivAt_stationaryBottomPressure pAtm hz).deriv
+  have hdp_deriv := G.hasDerivAt_stationaryPipePressure pAtm hz
+  have hdb_deriv := G.hasDerivAt_stationaryBottomPressure pAtm hz
+  have hdp_dz := hdp_deriv.deriv
+  have hdb_dz := hdb_deriv.deriv
+  let N := fun u ↦ -G.As u * G.stationaryPipePressure pAtm u +
+    (G.ρs - G.ρ) * G.Ls * G.grav * ∫ s in u..(1 : ℝ), G.As s * Real.cos (G.θp s)
+  have hσ_eq : ∀ u ∈ Icc (0 : ℝ) 1, G.stationaryStress pAtm u = N u / G.As u := fun u hu ↦ by
+    have hAu : G.As u ≠ 0 := (G.hAs_pos hu).ne'
+    unfold stationaryStress; dsimp only [N]; field_simp [hAu]
+  have hnhds : Icc (0 : ℝ) 1 ∈ nhds z := Icc_mem_nhds hz.1 hz.2
+  have hAs_ne : G.As z ≠ 0 := (G.hAs_pos (Ioo_subset_Icc_self hz)).ne'
+  have hAs := ((G.hAs_c1.differentiableOn one_ne_zero).differentiableAt hnhds).hasDerivAt
+  have hN := (hAs.neg.mul hdp_deriv).add
+    ((hasDerivAt_integral_to_one G.As_mul_cos_θp_cont hz).const_mul
+      ((G.ρs - G.ρ) * G.Ls * G.grav))
+  have hσ_diff : DifferentiableAt ℝ (G.stationaryStress pAtm) z := by
+    have hev : G.stationaryStress pAtm =ᶠ[nhds z] fun u ↦ N u / G.As u := by
+      filter_upwards [hnhds] with u hu using hσ_eq u hu
+    exact ((hN.div hAs hAs_ne).congr_of_eventuallyEq hev).differentiableAt
+  have hu_diff : ∀ m : Fin 8, DifferentiableAt ℝ (fun ζ ↦ G.stationaryState pAtm ζ m) z := by
+    intro m; fin_cases m
+    · exact hdp_deriv.differentiableAt
+    · exact differentiableAt_const _
+    · exact hdp_deriv.differentiableAt
+    · exact differentiableAt_const _
+    · exact hdb_deriv.differentiableAt
+    · exact differentiableAt_const _
+    · exact hσ_diff
+    · exact differentiableAt_const _
   let c0 := hasDerivAt_const t (0 : ℝ)
-  refine ⟨by simpa [stationaryState] using hasDerivAt_const t _, c0.congr_deriv ?_,
+  refine ⟨hu_diff, fun h ↦ absurd rfl h,
+    by simpa [stationaryState] using hasDerivAt_const t _, c0.congr_deriv ?_,
     by simpa [stationaryState] using hasDerivAt_const t _, c0.congr_deriv ?_,
     by simpa [stationaryState] using hasDerivAt_const t _, c0.congr_deriv ?_,
     by simpa [stationaryState] using hasDerivAt_const t _, c0.congr_deriv ?_⟩
@@ -594,17 +622,7 @@ theorem stationaryState_isPhysicalPDESolution {n₁ n₂ : ℕ} {Dp Da Db : ℝ 
   · change 0 = -(G.Ab z / (G.ρ * G.Lb)) * deriv (G.stationaryBottomPressure pAtm) z +
       (G.Ab z * G.grav * Real.cos (G.θb z) - G.Ab z / G.ρ * Db ((0 : ℝ) / G.Ab z) z)
     rw [hdb_dz]; simp only [zero_div, hDb z hz, mul_zero, sub_zero]; field_simp [hρ, hLb]; ring
-  · let N := fun u ↦ -G.As u * G.stationaryPipePressure pAtm u +
-      (G.ρs - G.ρ) * G.Ls * G.grav * ∫ s in u..(1 : ℝ), G.As s * Real.cos (G.θp s)
-    have hσ_eq : ∀ u ∈ Icc (0 : ℝ) 1, G.stationaryStress pAtm u = N u / G.As u := fun u hu ↦ by
-      have hAu : G.As u ≠ 0 := (G.hAs_pos hu).ne'
-      unfold stationaryStress; dsimp only [N]; field_simp [hAu]
-    have hAs := ((G.hAs_c1.differentiableOn one_ne_zero).differentiableAt
-      (Icc_mem_nhds hz.1 hz.2)).hasDerivAt
-    have hN := (hAs.neg.mul (G.hasDerivAt_stationaryPipePressure pAtm hz)).add
-      ((hasDerivAt_integral_to_one G.As_mul_cos_θp_cont hz).const_mul
-        ((G.ρs - G.ρ) * G.Ls * G.grav))
-    change 0 = 1 / (G.ρs * G.Ls) * deriv (G.stationaryStress pAtm) z +
+  · change 0 = 1 / (G.ρs * G.Ls) * deriv (G.stationaryStress pAtm) z +
       G.sourceString Dp Da (0 : FrBDIdx n₁ n₂ → ℝ) (G.stationaryState pAtm z) z
     rw [stationaryState, G.axial_residual_of_quotient pAtm hz (hDp z hz) (hDa z hz) hσ_eq hN]
     dsimp; ring
@@ -693,7 +711,7 @@ def taperedWellboreGeometry : WellboreGeometry where
   hdp_c1 := contDiffOn_const; hdai_c1 := contDiffOn_const.add contDiffOn_id
   hdao_c1 := contDiffOn_const; hdb_c1 := contDiffOn_const
   hAa_c1 := contDiffOn_const.mul (contDiffOn_const.sub ((contDiffOn_const.add contDiffOn_id).pow 2))
-  hAb_c1 := contDiffOn_const; hθp_c1 := contDiffOn_const; hθb_cont := continuousOn_const
+  hAb_c1 := contDiffOn_const; hθp_cont := continuousOn_const; hθb_cont := continuousOn_const
 /-- On `taperedWellboreGeometry` with any positive atmospheric pressure `pAtm > 0`
 (`manuscript.tex:455`) and zero drag at rest, `paperStationaryStress pAtm` has strictly positive
 axial residual at `z = 1 / 2` (so `paperStationaryState pAtm` is not a stationary PDE solution on
@@ -741,7 +759,7 @@ theorem tapered_paperStationaryStress_not_equilibrium {n₁ n₂ : ℕ} {Dp Da D
   obtain ⟨hphys, hopen, hclosed⟩ := G.stationaryState_isPhysicalPDESolution
     (n₁ := n₁) (n₂ := n₂) hDp hDa hDb pAtm T Cd Abit
   refine ⟨hne, fun hsol ↦ hne ?_, hphys, hopen, hclosed⟩
-  exact (hsol (1 / 2) hz (T / 2) ⟨by linarith, by linarith⟩).2.2.2.2.2.2.2.unique
+  exact (hsol (1 / 2) hz (T / 2) ⟨by linarith, by linarith⟩).2.2.2.2.2.2.2.2.2.unique
     (hasDerivAt_const (T / 2) _)
 
 end Papers.arxiv_2610_22189

@@ -20,7 +20,7 @@ public import TauCeti.InformationTheory.Coding.Basic
 /-!
 # Character Basis, Gram Spectrum, and Subspace Diagonalization
 
-Formalization of Section 3.3 of arXiv:2606.07852v1 under standard Lean axioms:
+Formalization of Section 3.3 of arXiv:2606.07852v2 under standard Lean axioms:
 
 - Unnormalized character vectors `unnormCharVec`, `inner_unnormCharVec`,
   `sum_gramCorr_mul_eq_coe_gramEigenvalue`, and `gramEigenvalue_nonneg`.

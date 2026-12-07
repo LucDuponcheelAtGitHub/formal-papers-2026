@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Ádám Kurucz, Péter Bereczky, Dániel
-   Horpácsi, "Dependently Typed Model Composition for Matching Logic", arXiv:2609.34892,
+   Horpácsi, "Dependently Typed Model Composition for Matching Logic", arXiv:2609.34892v1,
    https://arxiv.org/abs/2609.34892, DOI: https://doi.org/10.4204/EPTCS.452.13 (EPTCS 452, 2026,
    pp. 191-216). Original paper copyright (c) 2026 Á. Kurucz, P. Bereczky & D. Horpácsi, licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
@@ -48,16 +48,17 @@ their unlift-based set characterization under standard Lean axioms.
 
 ## Source correspondence
 
-* `\label{sec:patterns}` — Syntax lifting across ordered signatures.
-* `\label{def:lift}` — Recursive pattern lifting (`lift`, `liftList`).
-* `\label{app:simpl}` — Sort-indexed variable transport along `SigLe` (`H.evEquiv`, `H.svEquiv` in
-  `lift_fevar` and `lift_fsvar`).
-* `\label{app:unlift}` — Recursive pattern unlifting and the partial isomorphism over patterns
-  (`unliftAux`, `unliftListAux`, `unlift`, `unliftList`, `patternPartialIso`,
-  `patternListPartialIso`).
-* Section 3.4 (`glueT` and accompanying Remark) — Merged theories over combined signatures and
-  equivalence between the `lift`-based and `unlift`-based definitions (`liftClosedPattern`,
-  `unliftClosedPattern`, `closedPatternPartialIso`, `combineT`, `combineT_eq_unlift_set`).
+* Section 3.2 (`main.tex:829–846`) — Syntax lifting across ordered signatures.
+* Definition 11 (`main.tex:833–846`) — Recursive pattern lifting (`lift`, `liftList`).
+* Appendix B (`main.tex:851–867`) — Sort-indexed variable transport along `SigLe` (`H.evEquiv`,
+  `H.svEquiv` in `lift_fevar` and `lift_fsvar`).
+* Appendix C (`main.tex:871–924`, Definition 12, Lemma 3, Proposition 2) — Recursive pattern
+  unlifting and the partial isomorphism over patterns (`unliftAux`, `unliftListAux`, `unlift`,
+  `unliftList`, `patternPartialIso`, `patternListPartialIso`).
+* Section 3.4 (Definition 15 and Remark, `main.tex:1024–1035`) — Merged theories over combined
+  signatures and equivalence between the `lift`-based and `unlift`-based definitions
+  (`liftClosedPattern`, `unliftClosedPattern`, `closedPatternPartialIso`, `combineT`,
+  `combineT_eq_unlift_set`).
 
 ## Formalization Notes
 
@@ -69,7 +70,7 @@ their unlift-based set characterization under standard Lean axioms.
   `exists_shared_sort_app_unlift_eq_none` (see `README.md#formalization-notes`).
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2609_34892
 
@@ -160,7 +161,7 @@ mutual
 signature-order witness `H : SigLe sig₁ sig`, mapping sorts via `H.sortPartial.toFun`, free
 variables via `H.evEquiv` and `H.svEquiv`, bound de Bruijn indices via `inMap H.sortPartial.toFun`,
 and symbols via `H.symbPartial.toFun`. -/
-def lift {sig₁ sig : Signature.{u}} (H : SigLe sig₁ sig) :
+@[expose] def lift {sig₁ sig : Signature.{u}} (H : SigLe sig₁ sig) :
     {ex mu : List sig₁.Sorts} → {s : sig₁.Sorts} →
       Pattern sig₁ ex mu s →
       Pattern sig (ex.map H.sortPartial.toFun) (mu.map H.sortPartial.toFun)
@@ -180,7 +181,7 @@ def lift {sig₁ sig : Signature.{u}} (H : SigLe sig₁ sig) :
 
 /-- Lift a polyadic argument pattern list from signature `sig₁` to signature `sig` along
 `H : SigLe sig₁ sig`. -/
-def liftList {sig₁ sig : Signature.{u}} (H : SigLe sig₁ sig) :
+@[expose] def liftList {sig₁ sig : Signature.{u}} (H : SigLe sig₁ sig) :
     {ex mu xs : List sig₁.Sorts} →
       PatternList sig₁ ex mu xs →
       PatternList sig (ex.map H.sortPartial.toFun) (mu.map H.sortPartial.toFun)
@@ -195,45 +196,45 @@ variable {sig₁ sig : Signature.{u}} (H : SigLe sig₁ sig)
 
 /-- Lifting a free element variable transports it via `H.evEquiv s`. -/
 @[simp] theorem lift_fevar (x : sig₁.EV s) :
-    lift H (.fevar (ex := ex) (mu := mu) x) = .fevar (H.evEquiv s x) := rfl
+    lift H (.fevar (ex := ex) (mu := mu) x) = .fevar (H.evEquiv s x) := by rfl
 /-- Lifting a free set variable transports it via `H.svEquiv s`. -/
 @[simp] theorem lift_fsvar (X : sig₁.SV s) :
-    lift H (.fsvar (ex := ex) (mu := mu) X) = .fsvar (H.svEquiv s X) := rfl
+    lift H (.fsvar (ex := ex) (mu := mu) X) = .fsvar (H.svEquiv s X) := by rfl
 /-- Lifting a bound element de Bruijn index pushes it forward via `inMap H.sortPartial.toFun`. -/
 @[simp] theorem lift_bevar (i : In s ex) :
-    lift H (.bevar (mu := mu) i) = .bevar (inMap H.sortPartial.toFun i) := rfl
+    lift H (.bevar (mu := mu) i) = .bevar (inMap H.sortPartial.toFun i) := by rfl
 /-- Lifting a bound set de Bruijn index pushes it forward via `inMap H.sortPartial.toFun`. -/
 @[simp] theorem lift_bsvar (i : In s mu) :
-    lift H (.bsvar (ex := ex) i) = .bsvar (inMap H.sortPartial.toFun i) := rfl
+    lift H (.bsvar (ex := ex) i) = .bsvar (inMap H.sortPartial.toFun i) := by rfl
 /-- Lifting a symbol application maps the head symbol via `H.symbPartial.toFun` and recursively
 lifts the argument list. -/
 @[simp] theorem lift_app (σ₁ : sig₁.Symb) (args : PatternList sig₁ ex mu (sig₁.params σ₁)) :
     lift H (.app σ₁ args) =
       H.ret_eq σ₁ ▸
         Pattern.app (H.symbPartial.toFun σ₁)
-          (PatternList.castIdx (H.params_eq σ₁) (liftList H args)) := rfl
+          (PatternList.castIdx (H.params_eq σ₁) (liftList H args)) := by rfl
 /-- Lifting commutes with negation. -/
-@[simp] theorem lift_not (φ : Pattern sig₁ ex mu s) : lift H φ.not = (lift H φ).not := rfl
+@[simp] theorem lift_not (φ : Pattern sig₁ ex mu s) : lift H φ.not = (lift H φ).not := by rfl
 /-- Lifting commutes with conjunction. -/
 @[simp] theorem lift_and (φ₁ φ₂ : Pattern sig₁ ex mu s) :
-    lift H (φ₁.and φ₂) = (lift H φ₁).and (lift H φ₂) := rfl
+    lift H (φ₁.and φ₂) = (lift H φ₁).and (lift H φ₂) := by rfl
 /-- Lifting commutes with derived disjunction `Pattern.or`. -/
 @[simp] theorem lift_or (φ₁ φ₂ : Pattern sig₁ ex mu s) :
-    lift H (φ₁.or φ₂) = (lift H φ₁).or (lift H φ₂) := rfl
+    lift H (φ₁.or φ₂) = (lift H φ₁).or (lift H φ₂) := by rfl
 /-- Lifting commutes with derived implication `Pattern.imp`. -/
 @[simp] theorem lift_imp (φ₁ φ₂ : Pattern sig₁ ex mu s) :
-    lift H (φ₁.imp φ₂) = (lift H φ₁).imp (lift H φ₂) := rfl
+    lift H (φ₁.imp φ₂) = (lift H φ₁).imp (lift H φ₂) := by rfl
 /-- Lifting commutes with existential quantification, mapping the bound sort via
 `H.sortPartial.toFun`. -/
 @[simp] theorem lift_exists (φ : Pattern sig₁ (s' :: ex) mu s) :
-    lift H (.exists_ s' φ) = .exists_ (H.sortPartial.toFun s') (lift H φ) := rfl
+    lift H (.exists_ s' φ) = .exists_ (H.sortPartial.toFun s') (lift H φ) := by rfl
 /-- Lifting commutes with the least-fixpoint binder `Pattern.mu`. -/
-@[simp] theorem lift_mu (φ : Pattern sig₁ ex (s :: mu) s) : lift H φ.mu = (lift H φ).mu := rfl
+@[simp] theorem lift_mu (φ : Pattern sig₁ ex (s :: mu) s) : lift H φ.mu = (lift H φ).mu := by rfl
 /-- Lifting the empty argument pattern list yields `.nil`. -/
-@[simp] theorem liftList_nil : liftList H (.nil : PatternList sig₁ ex mu []) = .nil := rfl
+@[simp] theorem liftList_nil : liftList H (.nil : PatternList sig₁ ex mu []) = .nil := by rfl
 /-- Lifting a non-empty argument pattern list lifts the head pattern and tail list. -/
 @[simp] theorem liftList_cons (φ : Pattern sig₁ ex mu s) (φs : PatternList sig₁ ex mu ss) :
-    liftList H (.cons φ φs) = .cons (lift H φ) (liftList H φs) := rfl
+    liftList H (.cons φ φs) = .cons (lift H φ) (liftList H φs) := by rfl
 
 end LiftAPI
 
@@ -242,7 +243,7 @@ mutual
 @[simp] theorem size_lift {sig₁ sig : Signature.{u}} (H : SigLe sig₁ sig) :
     {ex mu : List sig₁.Sorts} → {s : sig₁.Sorts} →
       (φ : Pattern sig₁ ex mu s) → (lift H φ).size = φ.size
-  | _, _, _, .fevar _ | _, _, _, .fsvar _ | _, _, _, .bevar _ | _, _, _, .bsvar _ => rfl
+  | _, _, _, .fevar _ | _, _, _, .fsvar _ | _, _, _, .bevar _ | _, _, _, .bsvar _ => by rfl
   | _, _, _, .app σ₁ args => by
       simp only [lift_app, Pattern.size_app]
       rw [size_castSort (H.ret_eq σ₁), Pattern.size_app, PatternList.size_castIdx,
@@ -255,7 +256,7 @@ mutual
 @[simp] theorem size_liftList {sig₁ sig : Signature.{u}} (H : SigLe sig₁ sig) :
     {ex mu xs : List sig₁.Sorts} →
       (args : PatternList sig₁ ex mu xs) → (liftList H args).size = args.size
-  | _, _, _, .nil => rfl
+  | _, _, _, .nil => by rfl
   | _, _, _, .cons φ φs => congrArg₂ (· + ·) (size_lift H φ) (size_liftList H φs)
 end
 
@@ -278,7 +279,7 @@ theorem lift_renameBound {sig₁ sig : Signature.{u}} (H : SigLe sig₁ sig) :
           inMap H.sortPartial.toFun (ρMu₁ t i)) →
       (φ : Pattern sig₁ ex₁ mu₁ s) →
       lift H (φ.renameBound ρEx₁ ρMu₁) = (lift H φ).renameBound ρEx ρMu
-  | _, _, _, _, _, _, _, _, _, _, _, .fevar _ | _, _, _, _, _, _, _, _, _, _, _, .fsvar _ => rfl
+  | _, _, _, _, _, _, _, _, _, _, _, .fevar _ | _, _, _, _, _, _, _, _, _, _, _, .fsvar _ => by rfl
   | _, _, _, _, _, _, _, _, _, hEx, _, .bevar i => congrArg Pattern.bevar (hEx _ i).symm
   | _, _, _, _, _, _, _, _, _, _, hMu, .bsvar i => congrArg Pattern.bsvar (hMu _ i).symm
   | _, _, _, _, _, ρEx₁, ρMu₁, ρEx, ρMu, hEx, hMu, .app σ₁ args => by
@@ -315,7 +316,7 @@ theorem liftList_renameBound {sig₁ sig : Signature.{u}} (H : SigLe sig₁ sig)
           inMap H.sortPartial.toFun (ρMu₁ t i)) →
       (args : PatternList sig₁ ex₁ mu₁ xs) →
       liftList H (args.renameBound ρEx₁ ρMu₁) = (liftList H args).renameBound ρEx ρMu
-  | _, _, _, _, _, _, _, _, _, _, _, .nil => rfl
+  | _, _, _, _, _, _, _, _, _, _, _, .nil => by rfl
   | _, _, _, _, _, ρEx₁, ρMu₁, ρEx, ρMu, hEx, hMu, .cons φ φs =>
       congrArg₂ PatternList.cons (lift_renameBound H ρEx₁ ρMu₁ ρEx ρMu hEx hMu φ)
         (liftList_renameBound H ρEx₁ ρMu₁ ρEx ρMu hEx hMu φs)
@@ -361,7 +362,7 @@ theorem lift_substFEVar {sig₁ sig : Signature.{u}} (H : SigLe sig₁ sig)
             fun heq ↦ hs (H.sortPartial.to_inj heq)
           rw [Pattern.substFEVar_fevar_of_sort_ne _ _ _ hs, lift_fevar,
             Pattern.substFEVar_fevar_of_sort_ne _ _ _ hs']
-  | _, _, _, _, .fsvar _ | _, _, _, _, .bevar _ | _, _, _, _, .bsvar _ => rfl
+  | _, _, _, _, .fsvar _ | _, _, _, _, .bevar _ | _, _, _, _, .bsvar _ => by rfl
   | _, _, _, ψ, .app σ₁ args => by
       simp only [Pattern.substFEVar_app, lift_app]
       rw [substFEVar_castSort (H.evEquiv s' x) (lift H ψ) (H.ret_eq σ₁), Pattern.substFEVar_app,
@@ -383,7 +384,7 @@ theorem liftList_substFEVar {sig₁ sig : Signature.{u}} (H : SigLe sig₁ sig)
       (ψ : Pattern sig₁ ex mu s') → (args : PatternList sig₁ ex mu xs) →
       liftList H (PatternList.substFEVar x ψ args) =
         PatternList.substFEVar (H.evEquiv s' x) (lift H ψ) (liftList H args)
-  | _, _, _, _, .nil => rfl
+  | _, _, _, _, .nil => by rfl
   | _, _, _, ψ, .cons φ φs =>
       congrArg₂ PatternList.cons (lift_substFEVar H x ψ φ) (liftList_substFEVar H x ψ φs)
 end
@@ -397,7 +398,7 @@ theorem lift_substFSVar {sig₁ sig : Signature.{u}} (H : SigLe sig₁ sig)
       (ψ : Pattern sig₁ ex mu s') → (φ : Pattern sig₁ ex mu s) →
       lift H (Pattern.substFSVar X ψ φ) =
         Pattern.substFSVar (H.svEquiv s' X) (lift H ψ) (lift H φ)
-  | _, _, _, _, .fevar _ | _, _, _, _, .bevar _ | _, _, _, _, .bsvar _ => rfl
+  | _, _, _, _, .fevar _ | _, _, _, _, .bevar _ | _, _, _, _, .bsvar _ => by rfl
   | _, _, s, ψ, .fsvar Y => by
       by_cases h₁ : ∃ hs : s' = s, hs ▸ X = Y
       · rcases h₁ with ⟨rfl, rfl⟩
@@ -434,7 +435,7 @@ theorem liftList_substFSVar {sig₁ sig : Signature.{u}} (H : SigLe sig₁ sig)
       (ψ : Pattern sig₁ ex mu s') → (args : PatternList sig₁ ex mu xs) →
       liftList H (PatternList.substFSVar X ψ args) =
         PatternList.substFSVar (H.svEquiv s' X) (lift H ψ) (liftList H args)
-  | _, _, _, _, .nil => rfl
+  | _, _, _, _, .nil => by rfl
   | _, _, _, ψ, .cons φ φs =>
       congrArg₂ PatternList.cons (lift_substFSVar H X ψ φ) (liftList_substFSVar H X ψ φs)
 end
@@ -453,7 +454,7 @@ theorem lift_substBEVarMap {sig₁ sig : Signature.{u}} (H : SigLe sig₁ sig) :
       (φ : Pattern sig₁ ex₁ mu s) →
       lift H (Pattern.substBEVarMap σEx₁ φ) = Pattern.substBEVarMap σEx (lift H φ)
   | _, _, _, _, _, _, _, .fevar _ | _, _, _, _, _, _, _, .fsvar _
-  | _, _, _, _, _, _, _, .bsvar _ => rfl
+  | _, _, _, _, _, _, _, .bsvar _ => by rfl
   | _, _, _, _, _, _, hσ, .bevar i => (hσ _ i).symm
   | _, _, _, _, σEx₁, σEx, hσ, .app σ₁ args => by
       change lift H (.app σ₁ (PatternList.substBEVarMap σEx₁ args)) = _
@@ -500,7 +501,7 @@ theorem liftList_substBEVarMap {sig₁ sig : Signature.{u}} (H : SigLe sig₁ si
       (args : PatternList sig₁ ex₁ mu xs) →
       liftList H (PatternList.substBEVarMap σEx₁ args) =
         PatternList.substBEVarMap σEx (liftList H args)
-  | _, _, _, _, _, _, _, .nil => rfl
+  | _, _, _, _, _, _, _, .nil => by rfl
   | _, _, _, _, σEx₁, σEx, hσ, .cons φ φs =>
       congrArg₂ PatternList.cons (lift_substBEVarMap H σEx₁ σEx hσ φ)
         (liftList_substBEVarMap H σEx₁ σEx hσ φs)
@@ -537,7 +538,7 @@ theorem lift_substBSVarMap {sig₁ sig : Signature.{u}} (H : SigLe sig₁ sig) :
       (φ : Pattern sig₁ ex mu₁ s) →
       lift H (Pattern.substBSVarMap σMu₁ φ) = Pattern.substBSVarMap σMu (lift H φ)
   | _, _, _, _, _, _, _, .fevar _ | _, _, _, _, _, _, _, .fsvar _
-  | _, _, _, _, _, _, _, .bevar _ => rfl
+  | _, _, _, _, _, _, _, .bevar _ => by rfl
   | _, _, _, _, _, _, hσ, .bsvar i => (hσ _ i).symm
   | _, _, _, _, σMu₁, σMu, hσ, .app σ₁ args => by
       change lift H (.app σ₁ (PatternList.substBSVarMap σMu₁ args)) = _
@@ -584,7 +585,7 @@ theorem liftList_substBSVarMap {sig₁ sig : Signature.{u}} (H : SigLe sig₁ si
       (args : PatternList sig₁ ex mu₁ xs) →
       liftList H (PatternList.substBSVarMap σMu₁ args) =
         PatternList.substBSVarMap σMu (liftList H args)
-  | _, _, _, _, _, _, _, .nil => rfl
+  | _, _, _, _, _, _, _, .nil => by rfl
   | _, _, _, _, σMu₁, σMu, hσ, .cons φ φs =>
       congrArg₂ PatternList.cons (lift_substBSVarMap H σMu₁ σMu hσ φ)
         (liftList_substBSVarMap H σMu₁ σMu hσ φs)
@@ -674,7 +675,7 @@ theorem fvEV_lift_of_invFun_eq_none {sig₁ sig : Signature.{u}} (H : SigLe sig�
         iff_false]
       rintro ⟨hs, _⟩
       rw [hs, H.sortPartial.left_inv s] at ht; cases ht
-  | _, _, _, .fsvar _ | _, _, _, .bevar _ | _, _, _, .bsvar _ => rfl
+  | _, _, _, .fsvar _ | _, _, _, .bevar _ | _, _, _, .bsvar _ => by rfl
   | _, _, _, .app σ₁ args => by
       simp only [lift_app]
       rw [fvEV_castSort _ (H.ret_eq σ₁), Pattern.fvEV_app, PatternList.fvEV_castIdx,
@@ -689,7 +690,7 @@ theorem fvEV_liftList_of_invFun_eq_none {sig₁ sig : Signature.{u}} (H : SigLe 
     {t : sig.Sorts} (ht : H.sortPartial.invFun t = none) :
     {ex mu xs : List sig₁.Sorts} →
       (args : PatternList sig₁ ex mu xs) → (liftList H args).fvEV t = ∅
-  | _, _, _, .nil => rfl
+  | _, _, _, .nil => by rfl
   | _, _, _, .cons φ φs => by
       simp [fvEV_lift_of_invFun_eq_none H ht φ, fvEV_liftList_of_invFun_eq_none H ht φs]
 end
@@ -755,7 +756,7 @@ theorem fvSV_lift_of_invFun_eq_none {sig₁ sig : Signature.{u}} (H : SigLe sig�
     {t : sig.Sorts} (ht : H.sortPartial.invFun t = none) :
     {ex mu : List sig₁.Sorts} → {s : sig₁.Sorts} →
       (φ : Pattern sig₁ ex mu s) → (lift H φ).fvSV t = ∅
-  | _, _, _, .fevar _ | _, _, _, .bevar _ | _, _, _, .bsvar _ => rfl
+  | _, _, _, .fevar _ | _, _, _, .bevar _ | _, _, _, .bsvar _ => by rfl
   | _, _, s, .fsvar _ => by
       ext Y
       simp only [lift_fsvar, Pattern.fvSV_fsvar, Set.mem_ofPred_eq, Set.mem_empty_iff_false,
@@ -776,7 +777,7 @@ theorem fvSV_liftList_of_invFun_eq_none {sig₁ sig : Signature.{u}} (H : SigLe 
     {t : sig.Sorts} (ht : H.sortPartial.invFun t = none) :
     {ex mu xs : List sig₁.Sorts} →
       (args : PatternList sig₁ ex mu xs) → (liftList H args).fvSV t = ∅
-  | _, _, _, .nil => rfl
+  | _, _, _, .nil => by rfl
   | _, _, _, .cons φ φs => by
       simp [fvSV_lift_of_invFun_eq_none H ht φ, fvSV_liftList_of_invFun_eq_none H ht φs]
 end
@@ -788,7 +789,7 @@ mutual
 /-- Structural helper for `unlift`, recursively unlifting a pattern `ψ : Pattern sig ex' mu' s'`
 along `H : SigLe sig₁ sig` using explicit index-equality witnesses so dependent pattern matching
 never blocks on `sig.ret σ = H.sortPartial.toFun s`. -/
-def unliftAux {sig₁ sig : Signature.{u}} (H : SigLe sig₁ sig) :
+@[expose] def unliftAux {sig₁ sig : Signature.{u}} (H : SigLe sig₁ sig) :
     {ex' mu' : List sig.Sorts} → {s' : sig.Sorts} →
       Pattern sig ex' mu' s' →
       ∀ (ex mu : List sig₁.Sorts) (s : sig₁.Sorts),
@@ -837,7 +838,7 @@ def unliftAux {sig₁ sig : Signature.{u}} (H : SigLe sig₁ sig) :
 
 /-- Structural helper for `unliftList`, recursively unlifting an argument pattern list along
 `H : SigLe sig₁ sig` using explicit index-equality witnesses. -/
-def unliftListAux {sig₁ sig : Signature.{u}} (H : SigLe sig₁ sig) :
+@[expose] def unliftListAux {sig₁ sig : Signature.{u}} (H : SigLe sig₁ sig) :
     {ex' mu' xs' : List sig.Sorts} →
       PatternList sig ex' mu' xs' →
       ∀ (ex mu xs : List sig₁.Sorts),
@@ -863,7 +864,7 @@ end
 /-- Partially unlift a pattern `ψ` over signature `sig` with lifted sort indices back to signature
 `sig₁` along `H : SigLe sig₁ sig`, returning `none` if `ψ` contains any symbol outside
 `H.symbPartial` or any existentially quantified sort outside `H.sortPartial`. -/
-def unlift {sig₁ sig : Signature.{u}} (H : SigLe sig₁ sig)
+@[expose] def unlift {sig₁ sig : Signature.{u}} (H : SigLe sig₁ sig)
     {ex mu : List sig₁.Sorts} {s : sig₁.Sorts}
     (ψ : Pattern sig (ex.map H.sortPartial.toFun) (mu.map H.sortPartial.toFun)
       (H.sortPartial.toFun s)) :
@@ -872,7 +873,7 @@ def unlift {sig₁ sig : Signature.{u}} (H : SigLe sig₁ sig)
 
 /-- Partially unlift an argument pattern list `φs` over signature `sig` with lifted sort indices
 back to signature `sig₁` along `H : SigLe sig₁ sig`. -/
-def unliftList {sig₁ sig : Signature.{u}} (H : SigLe sig₁ sig)
+@[expose] def unliftList {sig₁ sig : Signature.{u}} (H : SigLe sig₁ sig)
     {ex mu xs : List sig₁.Sorts}
     (φs : PatternList sig (ex.map H.sortPartial.toFun) (mu.map H.sortPartial.toFun)
       (xs.map H.sortPartial.toFun)) :
@@ -926,42 +927,42 @@ variable {sig₁ sig : Signature.{u}} (H : SigLe sig₁ sig)
 /-- Unlifting a free element variable applies `(H.evEquiv s).symm` and succeeds with `some`. -/
 @[simp] theorem unlift_fevar (x : sig.EV (H.sortPartial.toFun s)) :
     unlift H (.fevar (ex := ex.map H.sortPartial.toFun) (mu := mu.map H.sortPartial.toFun) x) =
-      some (.fevar ((H.evEquiv s).symm x)) := rfl
+      some (.fevar ((H.evEquiv s).symm x)) := by rfl
 /-- Unlifting a free set variable applies `(H.svEquiv s).symm` and succeeds with `some`. -/
 @[simp] theorem unlift_fsvar (X : sig.SV (H.sortPartial.toFun s)) :
     unlift H (.fsvar (ex := ex.map H.sortPartial.toFun) (mu := mu.map H.sortPartial.toFun) X) =
-      some (.fsvar ((H.svEquiv s).symm X)) := rfl
+      some (.fsvar ((H.svEquiv s).symm X)) := by rfl
 /-- Unlifting a bound element de Bruijn index pulls it back along `H.sortPartial.toFun` via
 `inMapR`. -/
 @[simp] theorem unlift_bevar (i : In (H.sortPartial.toFun s) (ex.map H.sortPartial.toFun)) :
     unlift H (.bevar (mu := mu.map H.sortPartial.toFun) i) =
-      some (.bevar (inMapR H.sortPartial.toFun s ex (fun _ _ ↦ H.sortPartial.to_inj) i)) := rfl
+      some (.bevar (inMapR H.sortPartial.toFun s ex (fun _ _ ↦ H.sortPartial.to_inj) i)) := by rfl
 /-- Unlifting a bound set de Bruijn index pulls it back along `H.sortPartial.toFun` via
 `inMapR`. -/
 @[simp] theorem unlift_bsvar (i : In (H.sortPartial.toFun s) (mu.map H.sortPartial.toFun)) :
     unlift H (.bsvar (ex := ex.map H.sortPartial.toFun) i) =
-      some (.bsvar (inMapR H.sortPartial.toFun s mu (fun _ _ ↦ H.sortPartial.to_inj) i)) := rfl
+      some (.bsvar (inMapR H.sortPartial.toFun s mu (fun _ _ ↦ H.sortPartial.to_inj) i)) := by rfl
 /-- Unlifting a negated pattern maps `Pattern.not` over the unlifted body. -/
 @[simp] theorem unlift_not
     (ψ : Pattern sig (ex.map H.sortPartial.toFun) (mu.map H.sortPartial.toFun)
       (H.sortPartial.toFun s)) :
-    unlift H ψ.not = (unlift H ψ).map Pattern.not := rfl
+    unlift H ψ.not = (unlift H ψ).map Pattern.not := by rfl
 /-- Unlifting a conjunction succeeds when both conjuncts unlift and combines them via
 `Pattern.and`. -/
 @[simp] theorem unlift_and
     (ψ₁ ψ₂ : Pattern sig (ex.map H.sortPartial.toFun) (mu.map H.sortPartial.toFun)
       (H.sortPartial.toFun s)) :
     unlift H (ψ₁.and ψ₂) =
-      (unlift H ψ₁).bind fun φ₁ ↦ (unlift H ψ₂).map (Pattern.and φ₁) := rfl
+      (unlift H ψ₁).bind fun φ₁ ↦ (unlift H ψ₂).map (Pattern.and φ₁) := by rfl
 /-- Unlifting a least-fixpoint pattern maps `Pattern.mu` over the unlifted body. -/
 @[simp] theorem unlift_mu
     (ψ : Pattern sig (ex.map H.sortPartial.toFun)
       (H.sortPartial.toFun s :: mu.map H.sortPartial.toFun) (H.sortPartial.toFun s)) :
-    unlift H ψ.mu = (unlift H ψ).map Pattern.mu := rfl
+    unlift H ψ.mu = (unlift H ψ).map Pattern.mu := by rfl
 /-- Unlifting the empty argument pattern list succeeds with `some .nil`. -/
 @[simp] theorem unliftList_nil :
     unliftList H (.nil : PatternList sig (ex.map H.sortPartial.toFun)
-      (mu.map H.sortPartial.toFun) []) = some .nil := rfl
+      (mu.map H.sortPartial.toFun) []) = some .nil := by rfl
 /-- Unlifting a non-empty argument pattern list unlifts the head and tail and combines them via
 `PatternList.cons`. -/
 @[simp] theorem unliftList_cons
@@ -970,7 +971,7 @@ variable {sig₁ sig : Signature.{u}} (H : SigLe sig₁ sig)
     (ψs : PatternList sig (ex.map H.sortPartial.toFun) (mu.map H.sortPartial.toFun)
       (ss.map H.sortPartial.toFun)) :
     unliftList H (.cons ψ ψs) =
-      (unlift H ψ).bind fun φ ↦ (unliftList H ψs).map (PatternList.cons φ) := rfl
+      (unlift H ψ).bind fun φ ↦ (unliftList H ψs).map (PatternList.cons φ) := by rfl
 
 /-- When the bound sort `t'` satisfies `H.sortPartial.invFun t' = some t₁`, unlifting
 `.exists_ t' ψ` unlifts the body at `(t₁ :: ex)` and wraps the result in `Pattern.exists_ t₁`. -/
@@ -1060,7 +1061,7 @@ mutual
 @[simp] theorem unliftList_liftList {sig₁ sig : Signature.{u}} (H : SigLe sig₁ sig) :
     {ex mu xs : List sig₁.Sorts} →
       (args : PatternList sig₁ ex mu xs) → unliftList H (liftList H args) = some args
-  | _, _, _, .nil => rfl
+  | _, _, _, .nil => by rfl
   | _, _, _, .cons φ φs => by simp [unlift_lift H φ, unliftList_liftList H φs]
 end
 
@@ -1243,13 +1244,13 @@ def patternPartialIso {sig₁ sig : Signature.{u}} (H : SigLe sig₁ sig)
 /-- Forward map of `patternPartialIso`. -/
 @[simp] theorem patternPartialIso_toFun {sig₁ sig : Signature.{u}} (H : SigLe sig₁ sig)
     (ex mu : List sig₁.Sorts) (s : sig₁.Sorts) (φ : Pattern sig₁ ex mu s) :
-    (patternPartialIso H ex mu s).toFun φ = lift H φ := rfl
+    (patternPartialIso H ex mu s).toFun φ = lift H φ := by rfl
 /-- Partial inverse of `patternPartialIso`. -/
 @[simp] theorem patternPartialIso_invFun {sig₁ sig : Signature.{u}} (H : SigLe sig₁ sig)
     (ex mu : List sig₁.Sorts) (s : sig₁.Sorts)
     (ψ : Pattern sig (ex.map H.sortPartial.toFun) (mu.map H.sortPartial.toFun)
       (H.sortPartial.toFun s)) :
-    (patternPartialIso H ex mu s).invFun ψ = unlift H ψ := rfl
+    (patternPartialIso H ex mu s).invFun ψ = unlift H ψ := by rfl
 
 /-- Characterizes `unlift H ψ = some φ₁` as `lift H φ₁ = ψ`. -/
 theorem unlift_eq_some_iff {sig₁ sig : Signature.{u}} (H : SigLe sig₁ sig)
@@ -1280,13 +1281,13 @@ def patternListPartialIso {sig₁ sig : Signature.{u}} (H : SigLe sig₁ sig)
 /-- Forward map of `patternListPartialIso`. -/
 @[simp] theorem patternListPartialIso_toFun {sig₁ sig : Signature.{u}} (H : SigLe sig₁ sig)
     (ex mu xs : List sig₁.Sorts) (args : PatternList sig₁ ex mu xs) :
-    (patternListPartialIso H ex mu xs).toFun args = liftList H args := rfl
+    (patternListPartialIso H ex mu xs).toFun args = liftList H args := by rfl
 /-- Partial inverse of `patternListPartialIso`. -/
 @[simp] theorem patternListPartialIso_invFun {sig₁ sig : Signature.{u}} (H : SigLe sig₁ sig)
     (ex mu xs : List sig₁.Sorts)
     (φs : PatternList sig (ex.map H.sortPartial.toFun) (mu.map H.sortPartial.toFun)
       (xs.map H.sortPartial.toFun)) :
-    (patternListPartialIso H ex mu xs).invFun φs = unliftList H φs := rfl
+    (patternListPartialIso H ex mu xs).invFun φs = unliftList H φs := by rfl
 
 /-- Characterizes `unliftList H φs = some φs₁` as `liftList H φs₁ = φs`. -/
 theorem unliftList_eq_some_iff {sig₁ sig : Signature.{u}} (H : SigLe sig₁ sig)
@@ -1342,7 +1343,7 @@ theorem exists_shared_sort_app_unlift_eq_none :
 /-! ### Closed pattern lifting/unlifting and merged theories -/
 
 /-- Lift a sorted bound-variable-closed pattern `(s₁, φ₁)` along `H : SigLe sig₁ sig`. -/
-def liftClosedPattern {sig₁ sig : Signature.{u}} (H : SigLe sig₁ sig)
+@[expose] def liftClosedPattern {sig₁ sig : Signature.{u}} (H : SigLe sig₁ sig)
     (p : (s₁ : sig₁.Sorts) × Pattern sig₁ [] [] s₁) :
     (s : sig.Sorts) × Pattern sig [] [] s :=
   ⟨H.sortPartial.toFun p.1, lift H p.2⟩
@@ -1350,11 +1351,11 @@ def liftClosedPattern {sig₁ sig : Signature.{u}} (H : SigLe sig₁ sig)
 /-- Unfolding equation for `liftClosedPattern`. -/
 @[simp] theorem liftClosedPattern_mk {sig₁ sig : Signature.{u}} (H : SigLe sig₁ sig)
     (s₁ : sig₁.Sorts) (φ₁ : Pattern sig₁ [] [] s₁) :
-    liftClosedPattern H ⟨s₁, φ₁⟩ = ⟨H.sortPartial.toFun s₁, lift H φ₁⟩ := rfl
+    liftClosedPattern H ⟨s₁, φ₁⟩ = ⟨H.sortPartial.toFun s₁, lift H φ₁⟩ := by rfl
 
 /-- Partially unlift a sorted bound-variable-closed pattern `(s, ψ)` along `H : SigLe sig₁ sig`,
 checking first that `s` lies in the image of `H.sortPartial` and then unlifting `ψ`. -/
-def unliftClosedPattern {sig₁ sig : Signature.{u}} (H : SigLe sig₁ sig)
+@[expose] def unliftClosedPattern {sig₁ sig : Signature.{u}} (H : SigLe sig₁ sig)
     (p : (s : sig.Sorts) × Pattern sig [] [] s) :
     Option ((s₁ : sig₁.Sorts) × Pattern sig₁ [] [] s₁) :=
   match hs : H.sortPartial.invFun p.1 with
@@ -1419,11 +1420,11 @@ def closedPatternPartialIso {sig₁ sig : Signature.{u}} (H : SigLe sig₁ sig) 
 /-- Forward map of `closedPatternPartialIso`. -/
 @[simp] theorem closedPatternPartialIso_toFun {sig₁ sig : Signature.{u}} (H : SigLe sig₁ sig)
     (p : (s₁ : sig₁.Sorts) × Pattern sig₁ [] [] s₁) :
-    (closedPatternPartialIso H).toFun p = liftClosedPattern H p := rfl
+    (closedPatternPartialIso H).toFun p = liftClosedPattern H p := by rfl
 /-- Partial inverse of `closedPatternPartialIso`. -/
 @[simp] theorem closedPatternPartialIso_invFun {sig₁ sig : Signature.{u}} (H : SigLe sig₁ sig)
     (p : (s : sig.Sorts) × Pattern sig [] [] s) :
-    (closedPatternPartialIso H).invFun p = unliftClosedPattern H p := rfl
+    (closedPatternPartialIso H).invFun p = unliftClosedPattern H p := by rfl
 
 /-- Characterizes `unliftClosedPattern H p = some p₁` as `liftClosedPattern H p₁ = p`. -/
 theorem unliftClosedPattern_eq_some_iff {sig₁ sig : Signature.{u}} (H : SigLe sig₁ sig)
@@ -1435,7 +1436,7 @@ theorem unliftClosedPattern_eq_some_iff {sig₁ sig : Signature.{u}} (H : SigLe 
 /-- Merge two theories `Γ₁ : Theory sig₁` and `Γ₂ : Theory sig₂` along a combinability witness
 `G : Combinable sig₁ sig₂` by lifting every axiom of `Γ₁` via `sigLeLeft G` and every axiom of `Γ₂`
 via `sigLeRight G` into the combined signature `combine G`. -/
-def combineT {sig₁ sig₂ : Signature.{u}} (G : Combinable sig₁ sig₂)
+@[expose] def combineT {sig₁ sig₂ : Signature.{u}} (G : Combinable sig₁ sig₂)
     (Γ₁ : Theory sig₁) (Γ₂ : Theory sig₂) : Theory (combine G) :=
   liftClosedPattern (sigLeLeft G) '' Γ₁ ∪ liftClosedPattern (sigLeRight G) '' Γ₂
 
@@ -1443,7 +1444,7 @@ def combineT {sig₁ sig₂ : Signature.{u}} (G : Combinable sig₁ sig₂)
 theorem combineT_def {sig₁ sig₂ : Signature.{u}} (G : Combinable sig₁ sig₂)
     (Γ₁ : Theory sig₁) (Γ₂ : Theory sig₂) :
     combineT G Γ₁ Γ₂ =
-      liftClosedPattern (sigLeLeft G) '' Γ₁ ∪ liftClosedPattern (sigLeRight G) '' Γ₂ := rfl
+      liftClosedPattern (sigLeLeft G) '' Γ₁ ∪ liftClosedPattern (sigLeRight G) '' Γ₂ := by rfl
 
 /-- Membership in the merged theory `combineT G Γ₁ Γ₂` holds if and only if the closed pattern is
 lifted either from an axiom in `Γ₁` via `sigLeLeft G` or from an axiom in `Γ₂` via
@@ -1466,8 +1467,10 @@ lifted either from an axiom in `Γ₁` via `sigLeLeft G` or from an axiom in `Γ
 theorem combineT_mono {sig₁ sig₂ : Signature.{u}} (G : Combinable sig₁ sig₂)
     {Γ₁ Γ₁' : Theory sig₁} {Γ₂ Γ₂' : Theory sig₂}
     (h₁ : Γ₁ ⊆ Γ₁') (h₂ : Γ₂ ⊆ Γ₂') :
-    combineT G Γ₁ Γ₂ ⊆ combineT G Γ₁' Γ₂' :=
-  Set.union_subset_union (Set.image_mono h₁) (Set.image_mono h₂)
+    combineT G Γ₁ Γ₂ ⊆ combineT G Γ₁' Γ₂' := by
+  dsimp [combineT]
+  exact Set.union_subset_union (Set.image_mono (f := liftClosedPattern (sigLeLeft G)) h₁)
+    (Set.image_mono (f := liftClosedPattern (sigLeRight G)) h₂)
 
 /-- Equivalence of `combineT` with the `unlift`-based definition of merged theories: a closed
 pattern belongs to `combineT G Γ₁ Γ₂` if and only if it unlifts along `sigLeLeft G` to a member of
@@ -1478,6 +1481,6 @@ theorem combineT_eq_unlift_set {sig₁ sig₂ : Signature.{u}} (G : Combinable s
       { p | (∃ p₁ ∈ Γ₁, unliftClosedPattern (sigLeLeft G) p = some p₁) ∨
           (∃ p₂ ∈ Γ₂, unliftClosedPattern (sigLeRight G) p = some p₂) } := by
   ext p
-  simp only [mem_combineT_iff, Set.mem_ofPred_eq, unliftClosedPattern_eq_some_iff]
+  simp only [mem_combineT_iff (G := G), Set.mem_ofPred_eq, unliftClosedPattern_eq_some_iff]
 
 end Papers.arxiv_2609_34892

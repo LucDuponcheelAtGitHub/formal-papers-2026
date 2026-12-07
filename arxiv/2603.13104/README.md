@@ -1,5 +1,7 @@
 # Formalization of *The Bianchi IX Attractor in Modified Gravity* (`arXiv:2603.13104`)
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of Ester Beatriz, Everaldo M. Bonotto, and Phillipo Lappicy,
 *The Bianchi IX attractor in modified gravity* (`arXiv:2603.13104`), proved strictly under standard
 Lean axioms (`propext`, `Classical.choice`, `Quot.sound`) inside `namespace Papers.arxiv_2603_13104`
@@ -10,7 +12,7 @@ and exported through [`Papers/arxiv_2603_13104.lean`](Papers/arxiv_2603_13104/).
 - **Title**: *The Bianchi IX attractor in modified gravity*
 - **Author(s)**: Ester Beatriz, Everaldo M. Bonotto, Phillipo Lappicy
 - **Copyright**: Dedicated to the public domain under CC0 1.0 Universal (CC0 1.0) Public Domain Dedication.
-- **Source**: https://arxiv.org/abs/2603.13104 (`arXiv:2603.13104`); DOI: https://doi.org/10.1063/5.0333743; Journal of Mathematical Physics (Rank #112)
+- **Source**: https://arxiv.org/abs/2603.13104 (`arXiv:2603.13104v1`); DOI: https://doi.org/10.1063/5.0333743; Journal of Mathematical Physics (Rank #112)
 - **Source Paper License**: CC0 1.0 Universal (CC0 1.0) Public Domain Dedication (https://creativecommons.org/publicdomain/zero/1.0/, legal code: https://creativecommons.org/publicdomain/zero/1.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 4(b) of CC0 1.0; see https://creativecommons.org/publicdomain/zero/1.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and this companion `README.md` file are an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.

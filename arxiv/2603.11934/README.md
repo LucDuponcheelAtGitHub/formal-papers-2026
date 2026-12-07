@@ -1,5 +1,7 @@
 # Decoding Universal Cycles for $t$-Subsets and $t$-Multisets (`arXiv:2603.11934v1`)
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of Daniel Gabric, Wazed Imam, Lukas Janik Jones, and Joe Sawada,
 *Decoding universal cycles for $t$-subsets and $t$-multisets by decoding bounded-weight de Bruijn
 sequences* (`arXiv:2603.11934v1`), placed strictly inside `namespace Papers.arxiv_2603_11934`

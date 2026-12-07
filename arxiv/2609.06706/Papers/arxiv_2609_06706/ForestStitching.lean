@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Chase Wilson, "Rainbow paths in directed
-   graphs", arXiv:2609.06706, https://arxiv.org/abs/2609.06706v1. Original paper copyright (c)
+   graphs", arXiv:2609.06706, https://arxiv.org/abs/2609.06706v2. Original paper copyright (c)
    2026 the author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/),
    provided without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
    Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
@@ -21,7 +21,7 @@ import Mathlib.Tactic.Ring
 # Rainbow Path Forest Stitching and Subdigraph Helpers
 
 This module provides the combinatorial glue for the proof of the main rainbow path theorem in
-Chase Wilson's "Rainbow paths in directed graphs" (`arXiv:2609.06706v1`):
+Chase Wilson's "Rainbow paths in directed graphs" (`arXiv:2609.06706v2`):
 
 1. Transport of out-degrees and robust out-expansion across vertex equivalences, together with
    double-counting extraction of high in-degree start vertices in almost-regular subdigraphs.
@@ -45,7 +45,7 @@ Chase Wilson's "Rainbow paths in directed graphs" (`arXiv:2609.06706v1`):
 
 ## Source correspondence
 
-- Assembly of `\label{main}` (`rainbow_path_final_paper.tex:620-656`, `arXiv:2609.06706v1`).
+- Assembly of `\label{main}` (`rainbow_path_final_paper.tex:620-656`, `arXiv:2609.06706v2`).
 
 ## Formalization Notes
 

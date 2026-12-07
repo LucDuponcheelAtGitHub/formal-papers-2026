@@ -32,16 +32,15 @@ import TauCeti.Analysis.Matrix.Sqrt
 /-!
 # Sketched Lower and Upper Bounds for the Single-Right-Hand-Side Backward Error
 
-Formalization of Section 5 (`\label{sec:application_error_bounds}`) and Appendix A
-(`\label{apx:lower_bound_accuracy}`) of Eric Hallman, *A Variational Equation and Lower Bound for
-the Linear Least-Squares Backward Error* (`arXiv:2605.09211v1`):
+Formalization of Section 5 (`main.tex:554-625`) and Appendix A (`main.tex:687-738`) of Eric
+Hallman, *A Variational Equation and Lower Bound for the Linear Least-Squares Backward Error*
+(`arXiv:2605.09211v1`):
 
 1. **Sketched approximate optimal direction (`sketchedTestVec`, `sketchedTestVecPinv`)**:
    definition of $\widetilde{p} = ((SA)^{\top}(SA) + (\|r\|_2^2 - \mu_{\text{est}}^2)I_n)^{-1}
-   A^{\top} r$ (`\label{def:p_sketched}`) together with its Moore–Penrose pseudoinverse counterpart
+   A^{\top} r$ (Eq. (12), `main.tex:580`) together with its Moore–Penrose pseudoinverse counterpart
    and equivalence when $\mu_{\text{est}}^2 < \|r\|_2^2$.
-2. **Subspace-embedding accuracy theorem (`lowerBoundAccuracy`,
-   `\label{thm:lower_bound_accuracy}`)**:
+2. **Subspace-embedding accuracy theorem (`lowerBoundAccuracy`, Theorem 5, `main.tex:586-591`)**:
    for $\mu_{\text{est}} = 0$ and any $\eta$-subspace embedding $S$ of $A$ satisfying
    $(1 - \eta)\|A y\|_2 \le \|S(A y)\|_2 \le (1 + \eta)\|A y\|_2$ for all $y \in \mathbb{R}^n$,
    $$ \frac{1 - \eta^2}{1 + \eta^2} \nu(A, r)
@@ -56,14 +55,14 @@ the Linear Least-Squares Backward Error* (`arXiv:2605.09211v1`):
 3. **Iterative refinement and estimate recycling (`sketchedTestVecRefine`,
    `sketchedTestVecRefine_fixedPoint_iff`, `sketchedTestVecRefine_exact_of_transpose_mul_eq`,
    `recycled_lower_bound_le`)**:
-   one-step iterative refinement (`\label{eqn:iterative_refinement}`), fixed-point equivalence with
+   one-step iterative refinement (Eq. (13), `main.tex:595`), fixed-point equivalence with
    the exact single-RHS generalized-eigenvector system, exact one-step convergence when
    $(SA)^{\top}(SA) = A^{\top} A$ (in particular $S^{\top} S = I_m$), and monotonicity of the
    recycled direction bound $\mu([A p], [r']) \le \mu(A, [r'])$ for $\|p\|_2 = 1$ across varying
-   right-hand sides $r'$ (`\label{sec:recycled_bound}`).
+   right-hand sides $r'$ (Section 5.1.2, `main.tex:600-601`).
 4. **Rank-one residual and two-dimensional subspace upper bounds
    (`lsBinaryBackwardError_le_rankOne_residual`, `lsBinaryBackwardError_le_orth_proj`,
-   `\label{eqn:upper_bound_generous}`, `exists_orth_basis_span_two_vectors`)**:
+   Eq. (14) at `main.tex:609`, `exists_orth_basis_span_two_vectors`)**:
    the rank-one residual upper bound
    $\mu(A, [r]) \le \sqrt{\|\widetilde{u} \widetilde{u}^{\dagger} A\|_2^2 +
    \|(I_m - \widetilde{u} \widetilde{u}^{\dagger}) r\|_2^2}$ for
@@ -77,36 +76,36 @@ the Linear Least-Squares Backward Error* (`arXiv:2605.09211v1`):
 
 ## Main declarations
 
-- `Papers.«arxiv-2605.09211».sketchedTestVec`, `Papers.«arxiv-2605.09211».sketchedTestVec_def`,
-  `Papers.«arxiv-2605.09211».sketchedTestVecPinv`,
-  `Papers.«arxiv-2605.09211».sketchedTestVecPinv_def`,
-  `Papers.«arxiv-2605.09211».sketchedTestVec_eq_pinv_of_sq_lt`.
-- `Papers.«arxiv-2605.09211».lowerBoundAccuracy`.
-- `Papers.«arxiv-2605.09211».sketchedTestVecRefine`,
-  `Papers.«arxiv-2605.09211».sketchedTestVecRefine_def`,
-  `Papers.«arxiv-2605.09211».sketchedTestVecRefinePinv`,
-  `Papers.«arxiv-2605.09211».sketchedTestVecRefinePinv_def`,
-  `Papers.«arxiv-2605.09211».sketchedTestVecRefine_fixedPoint_iff`,
-  `Papers.«arxiv-2605.09211».sketchedTestVecRefine_exact_of_transpose_mul_eq`,
-  `Papers.«arxiv-2605.09211».recycled_lower_bound_le`.
-- `Papers.«arxiv-2605.09211».lsBinaryBackwardError_le_rankOne_residual`,
-  `Papers.«arxiv-2605.09211».lsBinaryBackwardError_le_orth_proj`,
-  `Papers.«arxiv-2605.09211».lsBinaryBackwardError_replicateCol_le_orth_proj`,
-  `Papers.«arxiv-2605.09211».exists_orth_basis_span_two_vectors`.
-- `Papers.«arxiv-2605.09211».exists_joint_nonvacuity_witness`.
+- `Papers.arxiv_2605_09211.sketchedTestVec`, `Papers.arxiv_2605_09211.sketchedTestVec_def`,
+  `Papers.arxiv_2605_09211.sketchedTestVecPinv`,
+  `Papers.arxiv_2605_09211.sketchedTestVecPinv_def`,
+  `Papers.arxiv_2605_09211.sketchedTestVec_eq_pinv_of_sq_lt`.
+- `Papers.arxiv_2605_09211.lowerBoundAccuracy`.
+- `Papers.arxiv_2605_09211.sketchedTestVecRefine`,
+  `Papers.arxiv_2605_09211.sketchedTestVecRefine_def`,
+  `Papers.arxiv_2605_09211.sketchedTestVecRefinePinv`,
+  `Papers.arxiv_2605_09211.sketchedTestVecRefinePinv_def`,
+  `Papers.arxiv_2605_09211.sketchedTestVecRefine_fixedPoint_iff`,
+  `Papers.arxiv_2605_09211.sketchedTestVecRefine_exact_of_transpose_mul_eq`,
+  `Papers.arxiv_2605_09211.recycled_lower_bound_le`.
+- `Papers.arxiv_2605_09211.lsBinaryBackwardError_le_rankOne_residual`,
+  `Papers.arxiv_2605_09211.lsBinaryBackwardError_le_orth_proj`,
+  `Papers.arxiv_2605_09211.lsBinaryBackwardError_replicateCol_le_orth_proj`,
+  `Papers.arxiv_2605_09211.exists_orth_basis_span_two_vectors`.
+- `Papers.arxiv_2605_09211.exists_joint_nonvacuity_witness`.
 
 ## Source correspondence
 
 - `main.tex` (Section 5 and Appendix A):
-  - Eq. `\label{def:p_sketched}`: `sketchedTestVec`, `sketchedTestVec_def`,
+  - Eq. (12) (`main.tex:580`): `sketchedTestVec`, `sketchedTestVec_def`,
     `sketchedTestVecPinv`, `sketchedTestVec_eq_pinv_of_sq_lt`.
-  - Theorem `\label{thm:lower_bound_accuracy}` and Appendix A `\label{apx:lower_bound_accuracy}`:
+  - Theorem 5 (`main.tex:586-591`) and Appendix A (`main.tex:688-738`):
     `lowerBoundAccuracy`.
-  - Eq. `\label{eqn:iterative_refinement}`: `sketchedTestVecRefine`, `sketchedTestVecRefine_def`,
+  - Eq. (13) (`main.tex:595`): `sketchedTestVecRefine`, `sketchedTestVecRefine_def`,
     `sketchedTestVecRefinePinv`, `sketchedTestVecRefine_fixedPoint_iff`,
     `sketchedTestVecRefine_exact_of_transpose_mul_eq`.
-  - Subsection `\label{sec:recycled_bound}`: `recycled_lower_bound_le`.
-  - Rank-one residual bound and Eq. `\label{eqn:upper_bound_generous}` (Section 5.2):
+  - Subsection 5.1.2 (`main.tex:600-601`): `recycled_lower_bound_le`.
+  - Rank-one residual bound and Eq. (14) (`main.tex:605-611`):
     `lsBinaryBackwardError_le_rankOne_residual`, `lsBinaryBackwardError_le_orth_proj`,
     `lsBinaryBackwardError_replicateCol_le_orth_proj`, `exists_orth_basis_span_two_vectors`.
 -/
@@ -262,7 +261,7 @@ private lemma single_unit_le_lsBinaryBackwardError {m n : ℕ}
 
 end PrivateHelpers
 
-/-! ### 2. Sketched Test Vector (`\label{def:p_sketched}`) -/
+/-! ### 2. Sketched Test Vector (Eq. (12), `main.tex:580`) -/
 
 section SketchedTestVector
 

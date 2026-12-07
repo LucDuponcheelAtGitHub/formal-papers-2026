@@ -1,20 +1,22 @@
 # A Family of Hurwitz Polynomial Vector Fields in $\mathbb{R}^3$ Having Non-Constant Periodic Orbits
 
-Lean 4 formalization of Álvaro Castañeda and Salomón Rebollo-Perdomo, *"A family of Hurwitz polynomial vector fields in $\mathbb{R}^3$ having non-constant periodic orbits"*, `arXiv:2610.09176v2` (`version-final-v2.tex`), proved under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`).
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
+Lean 4 formalization of Álvaro Castañeda and Salomón Rebollo-Perdomo, *"A family of Hurwitz polynomial vector fields in $\mathbb{R}^3$ having non-constant periodic orbits"*, `arXiv:2610.09176v1` (`version-final-v2.tex`), proved under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`).
 
 ## Source & Attribution
 
 - **Title**: *A family of Hurwitz polynomial vector fields in $\mathbb{R}^3$ having non-constant periodic orbits*
 - **Author(s)**: Álvaro Castañeda, Salomón Rebollo-Perdomo
 - **Copyright**: Copyright © 2026 Álvaro Castañeda, Salomón Rebollo-Perdomo (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2610.09176 (`arXiv:2610.09176v2`); arXiv `math.DS` (2026)
+- **Source**: https://arxiv.org/abs/2610.09176 (`arXiv:2610.09176v1`); arXiv `math.DS` (2026)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` is an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
 
 ## Scope & Mathematical Content
 
-All formalizable definitions, lemmas, theorems, and remarks in `arXiv:2610.09176v2` (`version-final-v2.tex`) are formalized unconditionally under standard Lean axioms:
+All formalizable definitions, lemmas, theorems, and remarks in `arXiv:2610.09176v1` (`version-final-v2.tex`) are formalized unconditionally under standard Lean axioms:
 
 1. **Main Theorem (`Theorem \ref{main-theorem}`, `Papers.arxiv_2610_09176.main_theorem`)**:
    There exists an open neighborhood $U \subseteq (0, 1/500) \times (0, 1/6)$ of $(\mu_0, e_0) = (1/1000, 1/10)$ such that for every $(\mu, e) \in U$, the degree-5 polynomial vector field $F_{\mu,e}$ on $\mathbb{R}^3$ (`hurwitzFamilyField μ e`) has Jacobian $DF_{\mu,e}(x,y,z)$ with all eigenvalues in the open left half-plane at every point of $\mathbb{R}^3$, admits $0 \in \mathbb{R}^3$ as its unique singular point (which is locally asymptotically stable), and possesses **exact** two non-constant periodic orbits, both minimal-period $2\pi$-periodic and hyperbolic:

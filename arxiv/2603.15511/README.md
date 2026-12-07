@@ -1,5 +1,7 @@
 # Formalization of `arXiv:2603.15511v1` (*Some general results on risk budgeting portfolios*)
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 ## Formalization Notes
 
 The notes below record factual mathematical discrepancies observed when formalizing `fassino_uberti_manuscript.tex` (`arXiv:2603.15511v1`), together with compiling counterexamples on genuine carriers in [`Errata.lean`](Papers/arxiv_2603_15511/Errata.lean) and exact repairs in the main formalization modules.

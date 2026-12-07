@@ -1,5 +1,7 @@
 # Compact SAT and MaxSAT Encodings for Business-to-Business Meeting Scheduling with Idle-Time Balancing
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of all mathematical definitions, Algorithm 1, Propositions 1–3, the span-based idle-time threshold and range CNF encoding, size bounds, and MaxSAT/SAT optimization equivalences from `arXiv:2608.00614`.
 
 ## Source & Attribution

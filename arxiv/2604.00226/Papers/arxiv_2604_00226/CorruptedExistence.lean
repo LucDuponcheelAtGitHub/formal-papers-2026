@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work): Adapted (AI-generated Lean 4
 formalization) from: Harbir Antil, Alonso J. Bustos, Sean P. Carney,
 Benjamín Venegas, "Risk-averse optimization under distributional
-uncertainty with Rockafellian relaxation", arXiv:2604.00226 (v1),
+uncertainty with Rockafellian relaxation", arXiv:2604.00226 (v2),
 https://arxiv.org/abs/2604.00226. Original paper copyright (c) 2026
 the author(s), licensed under CC BY 4.0
 (https://creativecommons.org/licenses/by/4.0/), provided without
@@ -37,7 +37,7 @@ import Mathlib.Topology.Instances.EReal.Lemmas
 
 This module specializes the abstract pullback existence theory from `CorruptedPullback` to the
 enriched perturbation spaces `T_ε` and `𝐓_ε` from Sections 4.1–4.2 of Antil, Bustos, Carney, and
-Venegas (`arXiv:2604.00226v1`), establishing existence of global minimizers for the `δ`-smoothed
+Venegas (`arXiv:2604.00226v2`), establishing existence of global minimizers for the `δ`-smoothed
 corrupted Rockafellian `Φ_ε^δ` (`smoothedCorruptedRockafellian`), demonstrating sharpness of the
 uniform lower bound hypothesis on `g` and of the localized domain `probDensityLpSubSet` with
 non-trivial compact injective enrichment operators, and providing an unconditional non-vacuity
@@ -54,8 +54,8 @@ witness for Theorem 4.1.
 
 ## Source correspondence
 
-* `Preprint.tex` (`arXiv:2604.00226v1`),
-  `\label{thm:existence-of-minimizers}`:
+* `Preprint.tex` (`arXiv:2604.00226v2`),
+  Theorem 4.1:
   `Papers.«arxiv-2604.00226».exists_minimizer_smoothedCorruptedRockafellian_of_reflexive`,
   `Papers.«arxiv-2604.00226».exists_minimizer_smoothedCorruptedRockafellian_of_isBounded`,
   `Papers.«arxiv-2604.00226».exists_minimizer_smoothedCorruptedRockafellian_of_coercive`,
@@ -63,22 +63,22 @@ witness for Theorem 4.1.
 
 ## Source notes
 
-* In `arXiv:2604.00226v1`, `\label{thm:existence-of-minimizers}` (both when `Z_ad` is bounded and
+* In `arXiv:2604.00226v2`, Theorem 4.1 (both when `Z_ad` is bounded and
   when `f₀` is coercive) omits a uniform lower bound on `g`. Even when `Z_ad = {0}` is bounded,
-  `g ∘ s` satisfies `\label{as:growth-condition-on-gos}`, and `W_ε, W_ε'` are non-trivially
+  `g ∘ s` satisfies Assumption 4.3, and `W_ε, W_ε'` are non-trivially
   embedded via nonzero compact injective operators, varying the unbounded support perturbation
   `tb ∈ 𝐓_ε` against `H(t, tb) = ‖(t, tb)‖` can drive `Φ_ε^δ` to `-∞` when `g` is unbounded below
   (`Papers.«arxiv-2604.00226».not_exists_minimizer_smoothedCorruptedRockafellian_unbounded_g`).
-* In `arXiv:2604.00226v1`, Section 4.1 and the proof of `\label{thm:existence-of-minimizers}`
-  deduce coercivity on `Z × ℝ × T_ε × 𝐓_ε` from coercivity of `H` in the ambient `L^q × L^{q'}`
+* In `arXiv:2604.00226v2`, Section 4.1 and the proof of Theorem 4.1 deduce coercivity on
+  `Z × ℝ × T_ε × 𝐓_ε` from coercivity of `H` in the ambient `L^q × L^{q'}`
   norm, which fails when `W_ε` is infinite-dimensional and compactly embedded (see
   `Papers.«arxiv-2604.00226».not_isNormCoercive_norm_comp_of_isCompactOperator` in
   `CorruptedPullback`). Weak sequential lower semicontinuity and norm coercivity of `H` are
   instead required on the pulled-back direct-sum space (inhabited in `CorruptedPullback` by
   `Papers.«arxiv-2604.00226».enrichedDirectSumPenalty`).
-* In `arXiv:2604.00226v1`, eq. (4.11) and `\label{thm:existence-of-minimizers}` restrict `t` to
-  `T_ε ∩ (P - ρ_ε)` (`probDensitySet`, which requires `MemLp ⊤` and normalizes globally over
-  `Ξ`). When `μ(S_set^c) > 0`, `T_ε ∩ (P - ρ_ε)` allows densities supported outside `S_set`,
+* In `arXiv:2604.00226v2`, eqs. (4.10)–(4.11) and Theorem 4.1 restrict
+  `t` to `T_ε ∩ (P - ρ_ε)` (`probDensitySet`, which requires `MemLp ⊤` and normalizes globally
+  over `Ξ`). When `μ(S_set^c) > 0`, `T_ε ∩ (P - ρ_ε)` allows densities supported outside `S_set`,
   destroying `γ`-coercivity (`Papers.«arxiv-2604.00226».not_exists_minimizer_paper_P_domain`);
   together with non-closedness of `P` in `L^q`
   (`PerturbationSpaces.not_isClosed_probDensitySet_Icc`), this motivates formulating existence on
@@ -725,7 +725,7 @@ even when `Z_ad = {0}` is bounded, `g(u) = -2 u` and `s(ξ, z) = ξ` satisfy `So
 are nonzero compact injective rank-one operators, and `H` is the norm on `L² × L²` (coercive on
 both `L² × L²` and the enriched direct-sum space), omitting the lower bound on `g` makes
 `smoothedCorruptedRockafellian` unbounded below and admitting no minimizer. -/
-theorem not_exists_minimizer_smoothedCorruptedRockafellian_unbounded_g :
+theorem not_exists_minimizer_smoothedCorruptedRockafellian_unbounded_g : (
     ∃ (μ : Measure ℝ) (S_set : Set ℝ) (hS : MeasurableSet S_set),
       μ S_set < ⊤ ∧
       ∃ (ρ_ε idT η_ε : Lp ℝ 2 μ)
@@ -758,7 +758,7 @@ theorem not_exists_minimizer_smoothedCorruptedRockafellian_unbounded_g :
               smoothedCorruptedRockafellian μ 2 2 S_set chenMangasarianKernel 1 2 1
                 f₀ g s ρ_ε η_ε H D_t D_tb ((zStar, γStar), (tStar, tbStar)) ≤
               smoothedCorruptedRockafellian μ 2 2 S_set chenMangasarianKernel 1 2 1
-                f₀ g s ρ_ε η_ε H D_t D_tb ((z, γ), (t, tb)) := by
+                f₀ g s ρ_ε η_ε H D_t D_tb ((z, γ), (t, tb))) := by
   let μ : Measure ℝ := unitIccMeas
   have hμ_univ : μ univ = 1 := unitIccMeas_univ
   have hν_eq : μ.restrict (univ : Set ℝ) = unitIccMeas := Measure.restrict_univ
@@ -935,7 +935,7 @@ enrichment operators `ιW, ιWb : ℝ →L[ℝ] L²(S_set)` and genuine identity
 feasible perturbations `t₁ ∈ T_ε ∩ (P - ρ_ε)` whose perturbed density `ρ_ε + t₁` vanishes on
 `S_set`, destroying `γ`-coercivity (`Φ_ε^δ → -∞`) even when `Z_ad = {0}` is bounded, `g ≥ 0`,
 `GrowthAssump g s` holds, and `H` is the norm on `L² × L²`. -/
-theorem not_exists_minimizer_paper_P_domain :
+theorem not_exists_minimizer_paper_P_domain : (
     ∃ (μ : Measure ℝ) (S_set : Set ℝ) (hS : MeasurableSet S_set),
       μ S_set < ⊤ ∧ 0 < μ S_setᶜ ∧
       ∃ (ρ_ε idT η_ε : Lp ℝ 2 μ)
@@ -965,7 +965,7 @@ theorem not_exists_minimizer_paper_P_domain :
               smoothedCorruptedRockafellian μ 2 2 S_set chenMangasarianKernel 1 2 1
                 f₀ g s ρ_ε η_ε H D_t D_tb ((zStar, γStar), (tStar, tbStar)) ≤
               smoothedCorruptedRockafellian μ 2 2 S_set chenMangasarianKernel 1 2 1
-                f₀ g s ρ_ε η_ε H D_t D_tb ((z, γ), (t, tb)) := by
+                f₀ g s ρ_ε η_ε H D_t D_tb ((z, γ), (t, tb))) := by
   let μ : Measure ℝ := volume.restrict (Icc (0 : ℝ) 3)
   let S_set : Set ℝ := Icc (0 : ℝ) 1
   have hS : MeasurableSet S_set := measurableSet_Icc
@@ -1168,7 +1168,7 @@ section NonVacuityWitness
 with `W = Wb = ℝ`, nonzero compact injective rank-one operators `ιW, ιWb`, direct-sum penalty
 `H = enrichedDirectSumPenalty`, `Z_ad = [-1, 1]`, `f₀ z = z ^ 2`, `g u = u ^ 2`, `s ξ z = ξ + z`,
 and Chen–Mangasarian kernel `ζ`. -/
-theorem witness_exists_minimizer_smoothedCorruptedRockafellian :
+theorem witness_exists_minimizer_smoothedCorruptedRockafellian : (
     let μ : Measure ℝ := volume.restrict (Icc (0 : ℝ) 1)
     let hS : MeasurableSet (univ : Set ℝ) := MeasurableSet.univ
     ∃ (ρ_ε idT η_ε : Lp ℝ 2 μ)
@@ -1197,7 +1197,7 @@ theorem witness_exists_minimizer_smoothedCorruptedRockafellian :
               f₀ g s ρ_ε η_ε H
               ((enrichedRange hS ιW S_ρ : Set (Lp ℝ 2 μ)) ∩
                 {t | ρ_ε + t ∈ probDensityLpSubSet μ 2 (univ : Set ℝ)})
-              (enrichedRange hS ιWb S_η : Set (Lp ℝ 2 μ)) ((z, γ), (t, tb)) := by
+              (enrichedRange hS ιWb S_η : Set (Lp ℝ 2 μ)) ((z, γ), (t, tb))) := by
   let μ : Measure ℝ := unitIccMeas
   have hμ_univ : μ univ = 1 := unitIccMeas_univ
   have hν_eq : μ.restrict (univ : Set ℝ) = unitIccMeas := Measure.restrict_univ

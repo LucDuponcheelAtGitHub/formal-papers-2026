@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Aolin Xu, "One if by Land, Two if by Sea,
    Three if by Four Seas, and More to Come -- Values of Perception, Prediction, Communication,
-   and Common Sense in Decision Making", arXiv:2601.06077 (v1),
+   and Common Sense in Decision Making", arXiv:2601.06077 (v2),
    https://arxiv.org/abs/2601.06077. Original paper copyright (c) 2026 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -18,7 +18,7 @@ public import Papers.arxiv_2601_06077.Defs
 
 This module formalizes Section 4 of Aolin Xu,
 *"One if by Land, Two if by Sea, Three if by Four Seas, and More to Come — Values of Perception,
-Prediction, Communication, and Common Sense in Decision Making"* (`arXiv:2601.06077v1`).
+Prediction, Communication, and Common Sense in Decision Making"* (`arXiv:2601.06077v2`).
 
 We establish the linearity, concavity, and convexity properties of the minimum achievable risks and
 of the values of perception, prediction, communication, and common sense, both in terms of
@@ -59,7 +59,7 @@ terms of explicit $\mathrm{argmin}$ witnesses ($u^*, \bar u, \psi^*, \bar\psi, \
 
 ## Source correspondence
 
-- `arxiv.tex` (`arXiv:2601.06077v1`, Section 4):
+- `arxiv.tex` (`arXiv:2601.06077v2`, Section 4):
   - Lemma 1: `jointExpectedLoss_le_combo_of_isOptimalJointAction`,
     `concaveOn_jointRisk_of_bddBelow`, `concaveOn_jointRisk`.
   - Lemma 2 (`\label{lm:R(X,Y|X)}`, Eqs. `(17)`–`(18)`): `concaveOn_condPointwiseRisk`,

@@ -1,5 +1,7 @@
 # Shadowing and metric expansivity on Fréchet spaces (`arXiv:2607.28705`)
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Complete, `sorry`-free Lean 4 (`v4.36.0`) formalization of Xinxing Wu and Guting Wang,
 *Shadowing and metric expansivity on Fréchet spaces* (`arXiv:2607.28705`, staged `2026-07-30`).
 
@@ -18,7 +20,7 @@ hypotheses and are formalized under standard Lean axioms (`propext`, `Classical.
 - **Title**: Shadowing and metric expansivity on Fréchet spaces
 - **Authors**: Xinxing Wu and Guting Wang
 - **Copyright**: Copyright © 2026 Xinxing Wu and Guting Wang (retained under CC BY 4.0)
-- **Source**: <https://arxiv.org/abs/2607.28705> (`arXiv:2607.28705`, staged `2026-07-30`)
+- **Source**: <https://arxiv.org/abs/2607.28705> (`arXiv:2607.28705v1`, staged `2026-07-30`)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0),
   <https://creativecommons.org/licenses/by/4.0/> (legal code:
   <https://creativecommons.org/licenses/by/4.0/legalcode>)

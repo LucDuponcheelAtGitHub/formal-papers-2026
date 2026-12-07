@@ -12,7 +12,7 @@ module
 
 public import «Papers».arxiv_2603_18903.AuxiliaryMDP
 public import PaperLib.Optimization.Control.DiscountedMDP
-public import Mathlib.Data.Real.Basic
+public import Mathlib.Basic.Real.Basic
 public import Mathlib.Data.Finset.Basic
 
 import Mathlib.Algebra.BigOperators.Group.Finset.Basic
@@ -25,10 +25,10 @@ import Mathlib.Tactic.Ring
 import Mathlib.Topology.Algebra.Order.Field
 
 /-!
-# Optimal Policy Structure for Energy-Cost Reward `r̂₂` (Theorem 2.5)
+# Optimal Policy Structure for Energy-Cost Reward `r̂₂` (Theorem 2.3)
 
-Formalizes Theorem 2.5 (`\label{thm2}`, lines 726–737) and Section 3.2 (`lines 888–1029`) of
-Baldassarri and de Jongh (`arXiv:2603.18903`):
+Formalizes Theorem 2.3 (`Final_2.0__October_2025_.tex:726-737`) and Section 3.2 (`lines 888–1028`)
+of Baldassarri and de Jongh (`arXiv:2603.18903v1`):
 
 1. **Value-function properties and corner-action dominance**:
    For all `5 ≤ L`, `0 < U`, and `0 < λ < 1`, the optimal value function `optValue2` is
@@ -41,22 +41,22 @@ Baldassarri and de Jongh (`arXiv:2603.18903`):
 
 ## Main declarations
 
-- `Papers.«arxiv-2603.18903».optValue2`, `Papers.«arxiv-2603.18903».optValue2_def`,
-  `Papers.«arxiv-2603.18903».bellmanOptOp_optValue2_eq`,
-  `Papers.«arxiv-2603.18903».optValue2_nonpos`, `Papers.«arxiv-2603.18903».optValue2_terminal`,
-  `Papers.«arxiv-2603.18903».optValue2_swap`: Optimal value function for `r̂₂` and its core
+- `Papers.arxiv_2603_18903.optValue2`, `Papers.arxiv_2603_18903.optValue2_def`,
+  `Papers.arxiv_2603_18903.bellmanOptOp_optValue2_eq`,
+  `Papers.arxiv_2603_18903.optValue2_nonpos`, `Papers.arxiv_2603_18903.optValue2_terminal`,
+  `Papers.arxiv_2603_18903.optValue2_swap`: Optimal value function for `r̂₂` and its core
   properties.
-- `Papers.«arxiv-2603.18903».optimalActions_auxMDP2_interior_subset`,
-  `Papers.«arxiv-2603.18903».optimalActions_auxMDP2_diagonal`,
-  `Papers.«arxiv-2603.18903».thm2_corner_optimality`: Main corner-optimality characterization.
+- `Papers.arxiv_2603_18903.optimalActions_auxMDP2_interior_subset`,
+  `Papers.arxiv_2603_18903.optimalActions_auxMDP2_diagonal`,
+  `Papers.arxiv_2603_18903.thm2_corner_optimality`: Main corner-optimality characterization.
 
 ## Source correspondence
 
-Anchored to `Final_2.0__October_2025_.tex` (`arXiv:2603.18903`):
-- Theorem 2.5 (`\label{thm2}`, lines 726–737): `thm2_corner_optimality` (see also
-  `Papers.«arxiv-2603.18903».SecondRewardCounterexamples` for the exact off-diagonal and
+Anchored to `Final_2.0__October_2025_.tex` (`arXiv:2603.18903v1`):
+- Theorem 2.3 (lines 726–737): `thm2_corner_optimality` (see also
+  `Papers.arxiv_2603_18903.SecondRewardCounterexamples` for the exact off-diagonal and
   `i = L - 2` counterexamples).
-- Section 3.2 (`lines 888–1029`, equations `\eqref{rec_1}`–`\eqref{ineq_6}`): `optValue2`,
+- Section 3.2 (lines 888–1028, equations `(3.22)–(3.35)`): `optValue2`,
   `optimalActions_auxMDP2_interior_subset`, `optimalActions_auxMDP2_diagonal`.
 -/
 
@@ -65,6 +65,7 @@ public section
 namespace Papers.arxiv_2603_18903
 
 open Optimization
+open scoped Papers.arxiv_2603_18903 Papers.arxiv_2603_18903.AuxAction
 
 section QValueHelpers
 
@@ -1242,9 +1243,9 @@ theorem optimalActions_auxMDP2_diagonal {L : ℕ} (hL : 5 ≤ L) {U lam : ℝ} (
   · exact ⟨(mem_auxAvail_b2'_iff hL s).mpr ⟨hiL2, hij ▸ hiL2⟩, hqSym.symm.trans hb.2⟩
   · exact hb
 
-/-- **Theorem 2.5 (`\label{thm2}`, corrected)** — Corner-action optimality and diagonal
-characterization for the energy-cost reward `r̂₂`: for all `5 ≤ L`, `0 < U`, `0 < λ < 1`, and any
-optimal stationary deterministic policy `d*` in `auxMDP2 L U λ`:
+/-- **Theorem 2.3 (`Final_2.0__October_2025_.tex:726-737`, sound core)** — Corner-action optimality
+and diagonal characterization for the energy-cost reward `r̂₂`: for all `5 ≤ L`, `0 < U`,
+`0 < λ < 1`, and any optimal stationary deterministic policy `d*` in `auxMDP2 L U λ`:
 1. `d*(L, L) = 0`;
 2. `d*(L, j) = b₁` for `j ≤ L - 2`, and `d*(i, L) = b₂` for `i ≤ L - 2`;
 3. `d*(i, j) ∈ {b₁', b₂'}` for all interior states `i, j ≤ L - 2`;

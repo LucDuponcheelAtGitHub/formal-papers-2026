@@ -231,6 +231,49 @@ decreasing_by
   · exact hlt.1
   · exact hlt.2
 
+/-- Recursive unfolding of `srGedFin` when `strat.threshold < n`. -/
+theorem srGedFin_of_lt (strat : SeparatorStrategy) {n : ℕ} (G H : SimpleGraph (Fin n))
+    (cV : Fin n → Fin n → ℝ≥0) (cE : EdgeEditCost G H) (hn : strat.threshold < n) :
+    let split := strat.choose G hn
+    let n₁ := split.V₁.ncard
+    let n₂ := split.V₂.ncard
+    let eV₁ : Fin n₁ ≃ split.V₁ := finNcardEquiv split.V₁
+    let eV₂ : Fin n₂ ≃ split.V₂ := finNcardEquiv split.V₂
+    srGedFin strat n G H cV cE =
+      ⨅ ψ : split.S ↪ Fin n,
+        let cPsi := partialInducedEditCost cV cE ψ
+        let cV' := adaptedNodeEditCost cV cE ψ
+        let Wr : Set (Fin n) := (Set.range ψ)ᶜ
+        ⨅ W₁ : {W₁ : Finset (Fin n) // (W₁ : Set (Fin n)) ⊆ Wr ∧ W₁.card = n₁},
+          let W₂ : Set (Fin n) := Wr \ (W₁.1 : Set (Fin n))
+          have hW₁_card : (W₁.1 : Set (Fin n)).ncard = n₁ := by
+            rw [Set.ncard_coe_finset]; exact W₁.2.2
+          have hW₂_card : W₂.ncard = n₂ := ncard_compl_sdiff_eq split ψ W₁.2.1 W₁.2.2
+          let eW₁ : Fin n₁ ≃ (W₁.1 : Set (Fin n)) :=
+            finOfNcardEq (W₁.1 : Set (Fin n)) hW₁_card
+          let eW₂ : Fin n₂ ≃ W₂ := finOfNcardEq W₂ hW₂_card
+          let c₁ := srGedFin strat n₁
+            (G.comap (fun i ↦ (eV₁ i).1)) (H.comap (fun i ↦ (eW₁ i).1))
+            (fun i j ↦ cV' (eV₁ i).1 (eW₁ j).1)
+            (cE.comap (fun i ↦ (eV₁ i).1) (fun i ↦ (eW₁ i).1))
+          let c₂ := srGedFin strat n₂
+            (G.comap (fun i ↦ (eV₂ i).1)) (H.comap (fun i ↦ (eW₂ i).1))
+            (fun i j ↦ cV' (eV₂ i).1 (eW₂ j).1)
+            (cE.comap (fun i ↦ (eV₂ i).1) (fun i ↦ (eW₂ i).1))
+          let _ : Fintype (W₁.1 : Set (Fin n)) := Fintype.ofFinite _
+          let _ : Fintype W₂ := Fintype.ofFinite _
+          let cCut := ∑ w₁ : (W₁.1 : Set (Fin n)), ∑ w₂ : W₂, cE.insCost s(w₁.1, w₂.1)
+          cPsi + c₁ + c₂ + cCut := by
+  rw [srGedFin]
+  simp only [hn, ↓reduceDIte]
+
+/-- Base-case unfolding of `srGedFin` when `n ≤ strat.threshold`. -/
+theorem srGedFin_of_le (strat : SeparatorStrategy) {n : ℕ} (G H : SimpleGraph (Fin n))
+    (cV : Fin n → Fin n → ℝ≥0) (cE : EdgeEditCost G H) (hn : ¬ strat.threshold < n) :
+    srGedFin strat n G H cV cE = ged G H cV cE :=
+  by rw [srGedFin]; exact (by simp only [hn, ↓reduceDIte] :
+    (if h : strat.threshold < n then _ else ged G H cV cE) = ged G H cV cE)
+
 /-- General polymorphic wrapper of Algorithm 1 (`SR-GED`) on arbitrary finite graphs `G` and `H`
 with `|V| = |W|`. -/
 noncomputable def srGed {V W : Type*} [Fintype V] [Fintype W] (strat : SeparatorStrategy)
@@ -535,7 +578,7 @@ theorem srGed_eq_ged {V W : Type*} [Fintype V] [Fintype W] (strat : SeparatorStr
     (hcard : Fintype.card V = Fintype.card W) :
     srGed strat G H cV cE hcard = ged G H cV cE := by
   unfold srGed
-  rw [srGedFin_eq_ged]
+  rw [srGedFin_eq_ged strat]
   exact ged_comap_equiv cV cE _ _
 
 /-- Concrete non-degenerate correctness witness for `srGed` on `P_3` vs `K_3` (both on `Fin 3`). -/
@@ -563,8 +606,8 @@ structure SrGedCostParams where
   /-- Constant factor `c₁` for finding a separator and balanced bipartition via Subset Sum
   (`O(n^2 * n^{s(n)})` time, `main.tex:545-547`). -/
   c₁ : ℕ
-  /-- Constant factor `c₂` per separator embedding `ψ` (`O(n^2)` for `c(ψ)` and `c_V^ψ`,
-  `main.tex:548-550`). -/
+  /-- Constant factor `c₂` per separator embedding `ψ` (`O(s(n) * n^2) = O(n^3)` for `c(ψ)` and
+  computing the `n × n` adapted node edit cost matrix `c_V^ψ`, `main.tex:326-337, 548-550`). -/
   c₂ : ℕ
   /-- Constant factor `c₃` per target bipartition `(W₁, W₂)` (`O(n^2)` for subgraphs and
   `c_δ^+(W₁)`, `main.tex:550-553`). -/
@@ -600,7 +643,7 @@ noncomputable def srGedTime (strat : SeparatorStrategy) (params : SrGedCostParam
           let Wr : Set (Fin n) := (Set.range ψ)ᶜ
           let _ : Fintype {W₁ : Finset (Fin n) // (W₁ : Set (Fin n)) ⊆ Wr ∧ W₁.card = n₁} :=
             Fintype.ofFinite _
-          params.c₂ * n ^ 2 +
+          params.c₂ * n ^ 3 +
             ∑ W₁ : {W₁ : Finset (Fin n) // (W₁ : Set (Fin n)) ⊆ Wr ∧ W₁.card = n₁},
               let W₂ : Set (Fin n) := Wr \ (W₁.1 : Set (Fin n))
               have hW₁_card : (W₁.1 : Set (Fin n)).ncard = n₁ := by
@@ -620,12 +663,40 @@ decreasing_by
   · exact hlt.1
   · exact hlt.2
 
+/-- Recursive unfolding of `srGedTime` when `strat.threshold < n`. -/
+theorem srGedTime_of_lt (strat : SeparatorStrategy) (params : SrGedCostParams)
+    (sepBound : ℕ → ℕ) {n : ℕ} (G H : SimpleGraph (Fin n)) (hn : strat.threshold < n) :
+    let split := strat.choose G hn
+    let _ : Fintype (split.S ↪ Fin n) := Fintype.ofFinite _
+    let c₃ := params.c₃ * n ^ 2
+    srGedTime strat params sepBound n G H =
+      params.c₁ * n ^ 2 * n ^ (sepBound n) +
+        ∑ ψ : split.S ↪ Fin n,
+          let Wr : Set (Fin n) := (Set.range ψ)ᶜ
+          let _ : Fintype {W₁ : Finset (Fin n) // (W₁ : Set (Fin n)) ⊆ Wr ∧
+              W₁.card = split.V₁.ncard} := Fintype.ofFinite _
+          params.c₂ * n ^ 3 +
+            ∑ W₁ : {W₁ : Finset (Fin n) // (W₁ : Set (Fin n)) ⊆ Wr ∧ W₁.card = split.V₁.ncard},
+              let eW₁ := finOfNcardEq (W₁.1 : Set (Fin n))
+                ((Set.ncard_coe_finset W₁.1).trans W₁.2.2)
+              let eW₂ := finOfNcardEq (Wr \ (W₁.1 : Set (Fin n)))
+                (ncard_compl_sdiff_eq split ψ W₁.2.1 W₁.2.2)
+              c₃ +
+                srGedTime strat params sepBound split.V₁.ncard
+                  (G.comap (fun i ↦ (finNcardEquiv split.V₁ i).1)) (H.comap (fun i ↦ (eW₁ i).1)) +
+                srGedTime strat params sepBound split.V₂.ncard
+                  (G.comap (fun i ↦ (finNcardEquiv split.V₂ i).1))
+                  (H.comap (fun i ↦ (eW₂ i).1)) := by
+  rw [srGedTime]
+  simp only [hn, ↓reduceDIte]
+
 /-- Base-case unfolding of `srGedTime` when `n ≤ strat.threshold`. -/
 theorem srGedTime_of_le (strat : SeparatorStrategy) (params : SrGedCostParams)
     (sepBound : ℕ → ℕ) {n : ℕ} (G H : SimpleGraph (Fin n)) (hn : ¬ strat.threshold < n) :
     srGedTime strat params sepBound n G H = params.c₀ := by
   rw [srGedTime]
-  simp only [hn, ↓reduceDIte]
+  exact (by simp only [hn, ↓reduceDIte] :
+    (if h : strat.threshold < n then _ else params.c₀) = params.c₀)
 
 private lemma card_embedding_le_pow {n : ℕ} (S : Set (Fin n)) :
     let _ : Fintype (S ↪ Fin n) := Fintype.ofFinite _
@@ -665,7 +736,7 @@ theorem srGedTime_le_step (strat : SeparatorStrategy) (params : SrGedCostParams)
         (G.comap (fun i ↦ (finNcardEquiv (strat.choose G hn).V₂ i).1)) H₂ ≤ B) :
     srGedTime strat params sepBound n G H ≤
       params.c₁ * n ^ 2 * n ^ (sepBound n) +
-        n ^ (sepBound n) * (params.c₂ * n ^ 2 + 2 ^ n * (params.c₃ * n ^ 2 + 2 * B)) := by
+        n ^ (sepBound n) * (params.c₂ * n ^ 3 + 2 ^ n * (params.c₃ * n ^ 2 + 2 * B)) := by
   rw [srGedTime]
   simp only [hn, ↓reduceDIte]
   let split := strat.choose G hn
@@ -679,7 +750,7 @@ theorem srGedTime_le_step (strat : SeparatorStrategy) (params : SrGedCostParams)
         (let Wr : Set (Fin n) := (Set.range ψ)ᶜ
          let _ : Fintype {W₁ : Finset (Fin n) // (W₁ : Set (Fin n)) ⊆ Wr ∧
              W₁.card = split.V₁.ncard} := Fintype.ofFinite _
-         params.c₂ * n ^ 2 +
+         params.c₂ * n ^ 3 +
            ∑ W₁ : {W₁ : Finset (Fin n) // (W₁ : Set (Fin n)) ⊆ Wr ∧ W₁.card = split.V₁.ncard},
              (let W₂ : Set (Fin n) := Wr \ (W₁.1 : Set (Fin n))
               let eW₁ : Fin split.V₁.ncard ≃ (W₁.1 : Set (Fin n)) :=
@@ -693,7 +764,7 @@ theorem srGedTime_le_step (strat : SeparatorStrategy) (params : SrGedCostParams)
                 srGedTime strat params sepBound split.V₂.ncard
                   (G.comap (fun i ↦ (finNcardEquiv split.V₂ i).1))
                   (H.comap (fun i ↦ (eW₂ i).1))))
-      ≤ ∑ _ψ : split.S ↪ Fin n, (params.c₂ * n ^ 2 + 2 ^ n * (params.c₃ * n ^ 2 + 2 * B)) := by
+      ≤ ∑ _ψ : split.S ↪ Fin n, (params.c₂ * n ^ 3 + 2 ^ n * (params.c₃ * n ^ 2 + 2 * B)) := by
           refine Finset.sum_le_sum (fun ψ _ ↦ Nat.add_le_add_left ?_ _)
           let Wr : Set (Fin n) := (Set.range ψ)ᶜ
           let _ : Fintype {W₁ : Finset (Fin n) // (W₁ : Set (Fin n)) ⊆ Wr ∧
@@ -717,9 +788,9 @@ theorem srGedTime_le_step (strat : SeparatorStrategy) (params : SrGedCostParams)
             _ ≤ 2 ^ n * (params.c₃ * n ^ 2 + 2 * B) :=
                 Nat.mul_le_mul_right _ (card_bipartitions_le_two_pow Wr split.V₁.ncard)
     _ = Fintype.card (split.S ↪ Fin n) *
-          (params.c₂ * n ^ 2 + 2 ^ n * (params.c₃ * n ^ 2 + 2 * B)) := by
+          (params.c₂ * n ^ 3 + 2 ^ n * (params.c₃ * n ^ 2 + 2 * B)) := by
         rw [Finset.sum_const, Finset.card_univ, smul_eq_mul]
-    _ ≤ n ^ (sepBound n) * (params.c₂ * n ^ 2 + 2 ^ n * (params.c₃ * n ^ 2 + 2 * B)) :=
+    _ ≤ n ^ (sepBound n) * (params.c₂ * n ^ 3 + 2 ^ n * (params.c₃ * n ^ 2 + 2 * B)) :=
         Nat.mul_le_mul_right _ hcardS
 
 /-- Exact auxiliary memory usage of `srGedFin strat n G H` along its recursion stack
@@ -760,6 +831,54 @@ decreasing_by
   · exact hlt.1
   · exact hlt.2
 
+/-- Recursive unfolding of `srGedSpace` when `strat.threshold < n`. -/
+theorem srGedSpace_of_lt (strat : SeparatorStrategy) (params : SrGedCostParams)
+    {n : ℕ} (G H : SimpleGraph (Fin n)) (hn : strat.threshold < n) :
+    let split := strat.choose G hn
+    let _ : Fintype (split.S ↪ Fin n) := Fintype.ofFinite _
+    srGedSpace strat params n G H =
+      params.cMem * n ^ 2 +
+        (Finset.univ : Finset (split.S ↪ Fin n)).sup (fun ψ ↦
+          let Wr : Set (Fin n) := (Set.range ψ)ᶜ
+          let _ : Fintype {W₁ : Finset (Fin n) // (W₁ : Set (Fin n)) ⊆ Wr ∧
+              W₁.card = split.V₁.ncard} := Fintype.ofFinite _
+          (Finset.univ : Finset {W₁ : Finset (Fin n) // (W₁ : Set (Fin n)) ⊆ Wr ∧
+              W₁.card = split.V₁.ncard}).sup
+            (fun W₁ ↦
+              let eW₁ := finOfNcardEq (W₁.1 : Set (Fin n))
+                ((Set.ncard_coe_finset W₁.1).trans W₁.2.2)
+              let eW₂ := finOfNcardEq (Wr \ (W₁.1 : Set (Fin n)))
+                (ncard_compl_sdiff_eq split ψ W₁.2.1 W₁.2.2)
+              max
+                (srGedSpace strat params split.V₁.ncard
+                  (G.comap (fun i ↦ (finNcardEquiv split.V₁ i).1)) (H.comap (fun i ↦ (eW₁ i).1)))
+                (srGedSpace strat params split.V₂.ncard
+                  (G.comap (fun i ↦ (finNcardEquiv split.V₂ i).1))
+                  (H.comap (fun i ↦ (eW₂ i).1))))) := by
+  rw [srGedSpace]
+  simp only [hn, ↓reduceDIte]
+
+/-- Base-case unfolding of `srGedSpace` when `n ≤ strat.threshold`. -/
+theorem srGedSpace_of_le (strat : SeparatorStrategy) (params : SrGedCostParams)
+    {n : ℕ} (G H : SimpleGraph (Fin n)) (hn : ¬ strat.threshold < n) :
+    srGedSpace strat params n G H = params.cMem := by
+  rw [srGedSpace]
+  exact (by simp only [hn, ↓reduceDIte] :
+    (if h : strat.threshold < n then _ else params.cMem) = params.cMem)
+
+private lemma srGedSpace_le_of_lt (strat : SeparatorStrategy) (params : SrGedCostParams)
+    {n : ℕ} (G H : SimpleGraph (Fin n)) (hn : strat.threshold < n) {B : ℕ}
+    (hrec₁ : ∀ H' : SimpleGraph (Fin (strat.choose G hn).V₁.ncard),
+      srGedSpace strat params (strat.choose G hn).V₁.ncard
+        (G.comap (fun i ↦ (finNcardEquiv (strat.choose G hn).V₁ i).1)) H' ≤ B)
+    (hrec₂ : ∀ H' : SimpleGraph (Fin (strat.choose G hn).V₂.ncard),
+      srGedSpace strat params (strat.choose G hn).V₂.ncard
+        (G.comap (fun i ↦ (finNcardEquiv (strat.choose G hn).V₂ i).1)) H' ≤ B) :
+    srGedSpace strat params n G H ≤ params.cMem * n ^ 2 + B := by
+  rw [srGedSpace_of_lt strat params G H hn]
+  refine Nat.add_le_add_left (Finset.sup_le fun _ _ ↦ Finset.sup_le fun _ _ ↦ ?_) _
+  exact max_le (hrec₁ _) (hrec₂ _)
+
 /-- **Memory Usage — General `O(n^3)` Bound** (`main.tex:649`): for any separator strategy `strat`
 and any graphs `G, H` on `Fin n`, `SR-GED` uses at most `cMem * (n^3 + 1)` auxiliary space. -/
 theorem srGedSpace_general_bound (strat : SeparatorStrategy) (params : SrGedCostParams) :
@@ -769,42 +888,16 @@ theorem srGedSpace_general_bound (strat : SeparatorStrategy) (params : SrGedCost
   induction n using Nat.strong_induction_on with
   | ind n ih =>
     intro G H
-    rw [srGedSpace]
     by_cases hn : strat.threshold < n
-    · simp only [hn, ↓reduceDIte]
-      let split := strat.choose G hn
-      have hlt := ncard_lt_of_nonemptySeparatorSplit split
-      let _ : Fintype (split.S ↪ Fin n) := Fintype.ofFinite _
-      have hsup : ∀ (m : ℕ), m < n →
-          ∀ (G' H' : SimpleGraph (Fin m)),
-            srGedSpace strat params m G' H' ≤ params.cMem * ((n - 1) ^ 3 + 1) := by
+    · have hlt := ncard_lt_of_nonemptySeparatorSplit (strat.choose G hn)
+      have hsup : ∀ (m : ℕ), m < n → ∀ (G' H' : SimpleGraph (Fin m)),
+          srGedSpace strat params m G' H' ≤ params.cMem * ((n - 1) ^ 3 + 1) := by
         intro m hm G' H'
         refine (ih m hm G' H').trans ?_
         gcongr
         omega
-      have hchild :
-          (Finset.univ : Finset (split.S ↪ Fin n)).sup (fun ψ ↦
-            let Wr : Set (Fin n) := (Set.range ψ)ᶜ
-            let _ : Fintype {W₁ : Finset (Fin n) // (W₁ : Set (Fin n)) ⊆ Wr ∧
-                W₁.card = split.V₁.ncard} := Fintype.ofFinite _
-            (Finset.univ : Finset {W₁ : Finset (Fin n) // (W₁ : Set (Fin n)) ⊆ Wr ∧
-                W₁.card = split.V₁.ncard}).sup (fun W₁ ↦
-              let W₂ : Set (Fin n) := Wr \ (W₁.1 : Set (Fin n))
-              let eW₁ : Fin split.V₁.ncard ≃ (W₁.1 : Set (Fin n)) :=
-                finOfNcardEq (W₁.1 : Set (Fin n)) (by rw [Set.ncard_coe_finset]; exact W₁.2.2)
-              let eW₂ : Fin split.V₂.ncard ≃ W₂ :=
-                finOfNcardEq W₂ (ncard_compl_sdiff_eq split ψ W₁.2.1 W₁.2.2)
-              max
-                (srGedSpace strat params split.V₁.ncard
-                  (G.comap (fun i ↦ (finNcardEquiv split.V₁ i).1))
-                  (H.comap (fun i ↦ (eW₁ i).1)))
-                (srGedSpace strat params split.V₂.ncard
-                  (G.comap (fun i ↦ (finNcardEquiv split.V₂ i).1))
-                  (H.comap (fun i ↦ (eW₂ i).1))))) ≤
-            params.cMem * ((n - 1) ^ 3 + 1) := by
-        refine Finset.sup_le (fun ψ _ ↦ Finset.sup_le (fun W₁ _ ↦ ?_))
-        exact max_le (hsup _ hlt.1 _ _) (hsup _ hlt.2 _ _)
-      have hpos : 1 ≤ n := Nat.lt_of_le_of_lt (Nat.zero_le _) hn
+      have hstep := srGedSpace_le_of_lt strat params G H hn
+        (fun H' ↦ hsup _ hlt.1 _ H') (fun H' ↦ hsup _ hlt.2 _ H')
       have hcube : n ^ 2 + (n - 1) ^ 3 ≤ n ^ 3 := by
         cases n with
         | zero => omega
@@ -812,11 +905,11 @@ theorem srGedSpace_general_bound (strat : SeparatorStrategy) (params : SrGedCost
           have : (k + 1) ^ 2 + k ^ 3 ≤ (k + 1) ^ 3 := by nlinarith
           simpa using this
       calc
-        params.cMem * n ^ 2 + _ ≤ params.cMem * n ^ 2 + params.cMem * ((n - 1) ^ 3 + 1) :=
-          Nat.add_le_add_left hchild _
+        srGedSpace strat params n G H ≤ params.cMem * n ^ 2 + params.cMem * ((n - 1) ^ 3 + 1) :=
+          hstep
         _ = params.cMem * (n ^ 2 + (n - 1) ^ 3 + 1) := by ring
         _ ≤ params.cMem * (n ^ 3 + 1) := Nat.mul_le_mul_left _ (by omega)
-    · simp only [hn, ↓reduceDIte]
+    · rw [srGedSpace_of_le strat params G H hn]
       exact Nat.le_mul_of_pos_right _ (Nat.succ_pos _)
 
 /-- **Memory Usage — Balanced `O(n^2 log n)` Bound** (`main.tex:649`): when `G` is
@@ -832,14 +925,11 @@ theorem srGedSpace_balanced_bound {α : ℝ} {s : ℕ → ℕ} {threshold : ℕ}
   induction n using Nat.strong_induction_on with
   | ind n ih =>
     intro G H hG
-    rw [srGedSpace]
     by_cases hn : threshold < n
     · have hn' : (balancedSeparatorStrategy α s threshold).threshold < n := hn
-      simp only [hn', ↓reduceDIte]
-      let split := (balancedSeparatorStrategy α s threshold).choose G hn
+      let split := (balancedSeparatorStrategy α s threshold).choose G hn'
       have hspec := balancedSeparatorStrategy_spec hn hα1 hs hG
       have hlt := ncard_lt_of_nonemptySeparatorSplit split
-      let _ : Fintype (split.S ↪ Fin n) := Fintype.ofFinite _
       have hdepth_step : ∀ (m : ℕ), (m : ℝ) ≤ α * (n : ℝ) →
           m ^ 2 * (⌊Real.logb (1 / α) (m : ℝ)⌋₊ + 1) ≤ n ^ 2 * ⌊Real.logb (1 / α) (n : ℝ)⌋₊ := by
         intro m hm
@@ -884,38 +974,18 @@ theorem srGedSpace_balanced_bound {α : ℝ} {s : ℕ → ℕ} {threshold : ℕ}
         have he : (G.comap (fun i ↦ (finNcardEquiv split.V₂ i).1)) ≃g (G.induce split.V₂) :=
           { toEquiv := finNcardEquiv split.V₂, map_rel_iff' := Iff.rfl }
         exact (hG.induce split.V₂).of_iso he.symm
-      have hchild :
-          (Finset.univ : Finset (split.S ↪ Fin n)).sup (fun ψ ↦
-            let Wr : Set (Fin n) := (Set.range ψ)ᶜ
-            let _ : Fintype {W₁ : Finset (Fin n) // (W₁ : Set (Fin n)) ⊆ Wr ∧
-                W₁.card = split.V₁.ncard} := Fintype.ofFinite _
-            (Finset.univ : Finset {W₁ : Finset (Fin n) // (W₁ : Set (Fin n)) ⊆ Wr ∧
-                W₁.card = split.V₁.ncard}).sup (fun W₁ ↦
-              let W₂ : Set (Fin n) := Wr \ (W₁.1 : Set (Fin n))
-              let eW₁ : Fin split.V₁.ncard ≃ (W₁.1 : Set (Fin n)) :=
-                finOfNcardEq (W₁.1 : Set (Fin n)) (by rw [Set.ncard_coe_finset]; exact W₁.2.2)
-              let eW₂ : Fin split.V₂.ncard ≃ W₂ :=
-                finOfNcardEq W₂ (ncard_compl_sdiff_eq split ψ W₁.2.1 W₁.2.2)
-              max
-                (srGedSpace (balancedSeparatorStrategy α s threshold) params split.V₁.ncard
-                  (G.comap (fun i ↦ (finNcardEquiv split.V₁ i).1))
-                  (H.comap (fun i ↦ (eW₁ i).1)))
-                (srGedSpace (balancedSeparatorStrategy α s threshold) params split.V₂.ncard
-                  (G.comap (fun i ↦ (finNcardEquiv split.V₂ i).1))
-                  (H.comap (fun i ↦ (eW₂ i).1))))) ≤
-            params.cMem * (n ^ 2 * ⌊Real.logb (1 / α) (n : ℝ)⌋₊ + 1) := by
-        refine Finset.sup_le (fun ψ _ ↦ Finset.sup_le (fun W₁ _ ↦ max_le ?_ ?_))
-        · exact (ih _ hlt.1 _ _ hG₁).trans (Nat.mul_le_mul_left _
-            (Nat.add_le_add_right (hdepth_step _ hspec.2.1) 1))
-        · exact (ih _ hlt.2 _ _ hG₂).trans (Nat.mul_le_mul_left _
-            (Nat.add_le_add_right (hdepth_step _ hspec.2.2) 1))
+      have hstep := srGedSpace_le_of_lt (balancedSeparatorStrategy α s threshold) params G H hn'
+        (fun H' ↦ (ih _ hlt.1 _ H' hG₁).trans
+          (Nat.mul_le_mul_left _ (Nat.add_le_add_right (hdepth_step _ hspec.2.1) 1)))
+        (fun H' ↦ (ih _ hlt.2 _ H' hG₂).trans
+          (Nat.mul_le_mul_left _ (Nat.add_le_add_right (hdepth_step _ hspec.2.2) 1)))
       calc
-        params.cMem * n ^ 2 + _ ≤
-            params.cMem * n ^ 2 + params.cMem * (n ^ 2 * ⌊Real.logb (1 / α) (n : ℝ)⌋₊ + 1) :=
-          Nat.add_le_add_left hchild _
+        srGedSpace (balancedSeparatorStrategy α s threshold) params n G H
+          ≤ params.cMem * n ^ 2 + params.cMem * (n ^ 2 * ⌊Real.logb (1 / α) (n : ℝ)⌋₊ + 1) :=
+            hstep
         _ = params.cMem * (n ^ 2 * (⌊Real.logb (1 / α) (n : ℝ)⌋₊ + 1) + 1) := by ring
     · have hn' : ¬ (balancedSeparatorStrategy α s threshold).threshold < n := hn
-      simp only [hn', ↓reduceDIte]
+      rw [srGedSpace_of_le _ params G H hn']
       exact Nat.le_mul_of_pos_right _ (Nat.succ_pos _)
 
 end CostModels

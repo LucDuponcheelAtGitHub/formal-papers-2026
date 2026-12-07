@@ -1,5 +1,7 @@
 # Geometric Priors for Single-Patch Neural Calabi–Yau Metrics on the Quintic (`arXiv:2610.35920v1`)
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`) of the mathematical formulations, geometric derivations, model architectures, projective consistency and gauge-invariance results, Monge–Ampère dispersion diagnostics, and ablation-protocol invariants from D Yang Eng, *Geometric priors for single-patch neural Calabi–Yau metrics on the quintic: a conservative fixed-$\psi$ Ablation study* (`arXiv:2610.35920v1`).
 
 ## Formalization Notes

@@ -3,8 +3,8 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Richard De la cruz, Rakib Mondal, Wladimir
    Neves, "Wave interactions and stability of Riemann solutions for a nonautonomous
-   Chromatography-type system of Langmuir isotherm", arXiv:2607.29029,
-   https://arxiv.org/abs/2607.29029. Original paper copyright (c) 2026 the author(s), licensed
+   Chromatography-type system of Langmuir isotherm", arXiv:2607.29029v1,
+   https://arxiv.org/abs/2607.29029v1. Original paper copyright (c) 2026 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
    statements and proofs translated and formalized in Lean 4; no endorsement by the original
@@ -22,12 +22,12 @@ import Mathlib.Analysis.Calculus.Deriv.Pow
 import Mathlib.MeasureTheory.Integral.IntervalIntegral.FundThmCalculus
 
 /-!
-# Case 5 Errata Counterexample and Vanishing-Perturbation Stability
+# Case 5 Source Discrepancy Counterexample and Vanishing-Perturbation Stability
 
 This module formalizes:
 1. A concrete counterexample (`not_isDistributionalWeakSolution_case5_unnormalizedWeight`,
    `not_isCauchyWeakSolution_case5_unnormalizedWeight`) demonstrating that the unnormalized
-   post-interaction weight `\alpha(t_{*1}) h(t)` written in `\label{sol_rp_x1t1}` leaves a nonzero
+   post-interaction weight `\alpha(t_{*1}) h(t)` written in Eq. (29) leaves a nonzero
    distributional jump residual at `(x_{*1}, t_{*1})`.
 2. Convergence of the normalized Case 5 perturbed Riemann solution (`case5SolV`, `case5SolVMeasure`,
    `case5SolWMeasure`, and `case5SolWReg` when `0 < vMinus`) to the unperturbed Riemann solution as
@@ -39,7 +39,7 @@ This module formalizes:
   `Papers.arxiv_2607_29029.unnormalizedCase5WMeasure`,
   `Papers.arxiv_2607_29029.not_isDistributionalWeakSolution_case5_unnormalizedWeight`,
   `Papers.arxiv_2607_29029.not_isCauchyWeakSolution_case5_unnormalizedWeight`: concrete
-  counterexample for `\label{sol_rp_x1t1}` on `arXiv:2607.29029v1`.
+  counterexample for Eq. (29) on `arXiv:2607.29029v1`.
 * `Papers.arxiv_2607_29029.tendsto_case5Sol_as_eps_zero`: `L¹_loc` and `M_loc` stability as
   `ε → 0⁺` for all `0 ≤ vMinus`, `vMid = 0`, `0 < vPlus`.
 
@@ -51,7 +51,7 @@ This module formalizes:
 
 ## Formalization Notes
 
-* Section 3, Case 5 (`\label{sol_rp_x1t1}`, `main.tex` lines 810, 825, 838; Table 6 data):
+* Section 3, Case 5 (Eq. (29), `main.tex` lines 810, 825, 838; Table 6 data):
   replacing the normalized weight `(α(t_{*1}) / h(t_{*1})) * h(t)` by `α(t_{*1}) * h(t)` leaves a
   nonzero jump residual `h(t_{*1}) * (1 - h(t_{*1})) * φ(x_{*1}, t_{*1}) > 0`, formalized by
   `not_isDistributionalWeakSolution_case5_unnormalizedWeight` and
@@ -65,7 +65,7 @@ namespace Papers.arxiv_2607_29029
 open Filter Function MeasureTheory Set TopologicalSpace
 open scoped ContDiff Topology ENNReal
 
-/-! ### 5. Source Discrepancy Counterexample (`\label{sol_rp_x1t1}` Unnormalized Weight) -/
+/-! ### 5. Source Discrepancy Counterexample (Eq. (29) Unnormalized Weight) -/
 
 /-- Concrete globally continuous damping rate `σ(t) = 0.0880 / (1 + max t 0) ^ 2` matching the
 bounded-growth test rate `0.0880 / (1 + t) ^ 2` on `t ≥ 0`. -/
@@ -182,7 +182,7 @@ theorem not_isDistributionalWeakSolution_case5_unnormalizedWeight :
     rw [bump.tsupport_eq]; intro p hp
     rw [Metric.mem_closedBall, Prod.dist_eq, max_le_iff] at hp
     have hd : |p.2 - t₁| ≤ t₁ / 2 := by simpa [c, bump, Real.dist_eq] using hp.2
-    change 0 < p.2; linarith [(abs_le.mp hd).1]
+    simp only [SetLike.mem_coe, mem_upperHalfPlane]; linarith [(abs_le.mp hd).1]
   let φ : TestFunction upperHalfPlane ℝ ⊤ :=
     ⟨bump, bump.contDiff, bump.hasCompactSupport, hsub⟩
   have hφ_c : φ c = 1 := bump.one_of_mem_closedBall (Metric.mem_closedBall_self bump.rIn_pos.le)

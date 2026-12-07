@@ -1,5 +1,7 @@
 # Lean 4 Formalization of `arXiv:2610.00738` (Q-MINO)
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Formalization in Lean 4 of Don Li, *Q-MINO: A Minimal-Norm Method for Quantization-Aware Training* (`arXiv:2610.00738`, source file `ARXIVqmino.tex`).
 
 ## Source & Attribution
@@ -7,7 +9,7 @@ Formalization in Lean 4 of Don Li, *Q-MINO: A Minimal-Norm Method for Quantizati
 - **Title**: *Q-MINO: A Minimal-Norm Method for Quantization-Aware Training*
 - **Author(s)**: Don Li
 - **Copyright**: Copyright © 2026 Don Li (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2610.00738 (`arXiv:2610.00738`); arXiv math.OC
+- **Source**: https://arxiv.org/abs/2610.00738 (`arXiv:2610.00738v1`); arXiv math.OC
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` are an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
@@ -20,14 +22,7 @@ All declarations in `Papers.arxiv_2610_00738` compile with zero `sorry` under **
   - Section 2 / Algorithm 1 (temporal bundle maintenance, EMA gradient filtering, quantized state drift, quadratic subproblem, warm-started Frank–Wolfe with fallback `e_M`, proximal update), Section 3.1 assumptions (both the Appendix A STE reading `HasBoundedSteMismatch` and literal Section 3.1 EMA reading `HasBoundedEmaMismatch`), and Definition 1 (KL property `HasKLPropertyAt`).
   - **Lemma 3 (Inner Loop Feasibility)** (`ARXIVqmino.tex:248-250`), together with convexity and compactness of `alignmentDomain`, LMO existence, Frank–Wolfe feasibility invariance, the exact-minimizer norm bound (`ARXIVqmino.tex:442`), and a non-degenerate 2D Euclidean standing-hypothesis non-vacuity witness (`qMino_standing_hypotheses_inhabited`).
 - **Irreparably false key results (refuted under standard Lean axioms)**:
-  - **Lemma 2**, **Lemma 4**, and **Theorem 5 (Part 2)** are disproved under all standing, KL, stepsize, and trajectory hypotheses. See `## Refuted Key Results` and `## Formalization Notes` below.
-
-## Refuted Key Results
-
-- **Lemma 2 (Subgradient Tracking & Quantized Drift Bound)** (`ARXIVqmino.tex:240-246`, Appendix A `ARXIVqmino.tex:369-407`, `arXiv:2610.00738`): disproved under the Appendix A STE reading by `Papers.arxiv_2610_00738.lemma2_ste_reading_disproof` (for every $k \ge 3$ and every $C \in \mathbb{R}$) and under the literal Section 3.1 EMA reading by `Papers.arxiv_2610_00738.lemma2_ema_reading_disproof` (for every $k \in \mathbb{N}$ and every $C \in \mathbb{R}$).
-- **Lemma 4 (Sufficient Decrease / Descent Lemma)** (`ARXIVqmino.tex:252-257`, Appendix A `ARXIVqmino.tex:427-523`, `arXiv:2610.00738`): disproved at $k = 1$ under the Appendix A STE reading by `Papers.arxiv_2610_00738.lemma4_ste_reading_disproof` and under the literal Section 3.1 EMA reading (both $\mu$-a.e. and in expectation) by `Papers.arxiv_2610_00738.lemma4_ema_reading_disproof`.
-- **Theorem 5 (Asymptotic Convergence and Neighborhood Attainment under KL Property)** (`ARXIVqmino.tex:259-271`, Appendix A `ARXIVqmino.tex:526-652`, `arXiv:2610.00738`): Part 2 is disproved by `Papers.arxiv_2610_00738.theorem5_part2_disproof` even when all Section 2, Section 3.1 (both `HasBoundedSteMismatch` and `HasBoundedEmaMismatch` simultaneously), global KL, stepsize ($\eta_k \le \rho/(2L)$, antitone, $\sum \eta_k = \infty$, $\sum \eta_k^2 < \infty$), and Part 1 ($\sum_{k=0}^\infty \mathbb{E}[\|x_{k+1} - x_k\|^2] < \infty$) conditions hold.
-  - Downstream dependent omitted (depends on refuted Lemma 2 and Lemma 4): Theorem 5 Part 1 (`ARXIVqmino.tex:259-265`, whose proof at `ARXIVqmino.tex:526-568` relies directly on refuted Lemma 4 and an unproved EMA variance contraction, while Part 2 is disproved by `Papers.arxiv_2610_00738.theorem5_part2_disproof`). Section 4 (`ARXIVqmino.tex:274-335`) and Section 5 (`ARXIVqmino.tex:336-356`) consist of numerical experiments, hyperparameters, and discussion without formal mathematical claims.
+  - **Lemma 2**, **Lemma 4**, and **Theorem 5 (Part 2)** are disproved under all standing, KL, stepsize, and trajectory hypotheses. See `## Formalization Notes` below.
 
 ## Formalization Notes
 
@@ -76,7 +71,7 @@ All counterexamples and disproofs below compile under standard Lean axioms (`pro
   1. Line `636` asserts that properness, lower semicontinuity, and lower boundedness of $\Phi$ ensure that sub-level sets and the neighborhood $\mathcal{U}_\delta = \{x \in \operatorname{dom}\Phi \mid \operatorname{dist}(0, \partial\Phi(x)) \le C_\delta \delta\}$ are compact; this fails for smooth lower-bounded KL functions such as $f(x) = 1/(4(1 + \|x\|^2))$.
   2. Line `530` sets $\mu_k = 2\eta_k/\beta$ (undefined at $\beta = 0$ despite allowing $\beta \in [0, 1)$ at `:534`), invokes refuted Lemma 4 (`:530`), asserts $\mathbb{E}[\mathcal{V}_{k+1} \mid \mathcal{F}_k] \le (1-\beta)\mathcal{V}_k + C_1 \eta_k^2$ without proof (`:534`), and invokes Robbins–Siegmund (`:644`) claiming the error term in `:540` is summable ($\eta_k^2 \delta^2 + C_2 \eta_k^3$) whereas `:540` actually has $+\eta_k \delta^2$ with $\sum \eta_k = \infty$.
   3. Line `648-650` infers $\lim_{k \to \infty} \mathbb{E}[\operatorname{dist}(x_k, \mathcal{U}_\delta)] = 0$ from $\sum \mathbb{E}[\|x_{k+1} - x_k\|^2] < \infty$ and $\liminf_{k \to \infty} \mathbb{E}[\operatorname{dist}(0, \partial\Phi(x_k))^2] \le C_\delta^2 \delta^2$; when $x_k$ diverges slowly along a flat tail where $\|\nabla f(x_k)\| \to 0$, both properties hold while $x_k$ moves arbitrarily far from any compact set.
-  4. The proof of Part 1 (`:526-568`) is downstream of refuted Lemma 4 (`:530`) and the unproved variance bound (`:534`), and also uses $\eta_{k+1} \le \eta_k$, $\eta_k \le \eta_0$, and $\eta_k \le \rho/(2L)$ without assuming them in Theorem 5 (`:260`), so no positive Lean proof of Theorem 5 Part 1 is asserted.
+  4. The proof of Part 1 (`ARXIVqmino.tex:259-265`, `:526-568`) is downstream of refuted Lemma 4 (`:530`) and the unproved EMA variance contraction (`:534`), and also uses $\eta_{k+1} \le \eta_k$, $\eta_k \le \eta_0$, and $\eta_k \le \rho/(2L)$ without assuming them in Theorem 5 (`:260`), so Theorem 5 Part 1 was omitted from positive formalization. (Section 4 `ARXIVqmino.tex:274-335` and Section 5 `ARXIVqmino.tex:336-356` consist of numerical experiments, hyperparameters, and discussion without formal mathematical claims.)
 - **Lean disproof**: `Papers.arxiv_2610_00738.theorem5_part2_disproof` (`Papers/arxiv_2610_00738/Theorem5Disproof.lean`) instantiates $H = \mathbb{R}$, $f(x) = 1/(4(1+\|x\|^2))$ ($L = 1$, $r = 0$, $\Phi^* = 0$, satisfying `IsSubdiffKLFun` globally and `HasKLPropertyAt` at $0$), $\Omega = \mathrm{PUnit}$, $\mu = \delta_{()}$, $m = 1$, $T_{\mathrm{FW}} = 1$, $\rho = 1$, $\beta = 1/2$, $\delta = 1$, $\sigma = 1$, and $\eta_k = 1/(2(k+1))$, satisfying **both** `HasBoundedSteMismatch` and `HasBoundedEmaMismatch` simultaneously as well as Part 1 ($\sum_{k=0}^\infty \mathbb{E}[\|x_{k+1} - x_k\|^2] < \infty$), while:
   - for every nonempty compact set $K$, $\mathbb{E}[\operatorname{dist}(x_k, K)] \to +\infty$;
   - for every $C_\delta > 0$, $\mathcal{U}_\delta$ is non-compact, and for $C_\delta = 0$, $\mathcal{U}_0 = \{0\}$ has $\mathbb{E}[\operatorname{dist}(x_k, \mathcal{U}_0)] \to +\infty$.

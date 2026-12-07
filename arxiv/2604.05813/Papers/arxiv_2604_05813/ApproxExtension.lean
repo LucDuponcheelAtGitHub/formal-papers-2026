@@ -22,7 +22,7 @@ import Mathlib.Tactic.Positivity
 /-!
 # Approximate Rational Extension Characterization and TFAE
 
-Formalization of Theorem 3.8 (`\label{aprox}`, lines 1125–1337) and Section 1 Theorem 1.3
+Formalization of Theorem 3.8 (lines 1125–1337) and Section 1 Theorem 1.3
 (lines 481–488) of Bąk, Garbulińska-Węgrzyn, and Popławski (`arXiv:2604.05813v1`), establishing the
 equivalence between $(\mathrm{UR})$ (`HasOnePointRetractionExt`), $(\mathrm{UR}^\star)$
 (`HasApproxRatRetractionExt`), and universality and ultrahomogeneity
@@ -43,7 +43,7 @@ equivalence between $(\mathrm{UR})$ (`HasOnePointRetractionExt`), $(\mathrm{UR}^
   `HasApproxRatRetractionExt`.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2604_05813
 

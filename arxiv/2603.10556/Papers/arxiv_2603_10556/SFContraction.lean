@@ -86,7 +86,7 @@ section SectionTwoLemmas
 
 variable {W : Type*}
 
-/-- Remark `\ref{remark1}` (1): for $F(t) = \ln t$, an $(S^F, \omega)$-contraction on a
+/-- Remark 1 (1): for $F(t) = \ln t$, an $(S^F, \omega)$-contraction on a
 super-metric space is equivalent to the inequality $\mathrm{auxSum}(Tx, Ty) \le e^{-\omega}
 \mathrm{auxSum}(x, y)$. -/
 theorem isSFContractionWith_log_iff {s : ℝ} {d : W → W → ℝ} (hd : SuperMetric.IsSuperMetric s d)
@@ -125,7 +125,7 @@ theorem isSFContractionWith_log_iff {s : ℝ} {d : W → W → ℝ} (hd : SuperM
     rw [Real.log_mul (Real.exp_pos _).ne' hpos2.ne', Real.log_exp] at hlog
     linarith
 
-/-- Remark `\ref{remark1}` (1), existential form: every $S^B$-contraction on a super-metric space
+/-- Remark 1 (1), existential form: every $S^B$-contraction on a super-metric space
 is an $S^F$-contraction with $F = \ln$. -/
 theorem isSFContraction_log_of_isSBContraction {s : ℝ} {d : W → W → ℝ}
     (hd : SuperMetric.IsSuperMetric s d) {S : W → W → W} {T : W → W}
@@ -136,16 +136,19 @@ theorem isSFContraction_log_of_isSBContraction {s : ℝ} {d : W → W → ℝ}
     (isSFContractionWith_log_iff hd).mpr ⟨neg_pos.mpr (Real.log_neg hβ0 hβ1), fun x y ↦ ?_⟩⟩
   simpa only [neg_neg, Real.exp_log hβ0] using hle x y
 
-/-- Remark `\ref{remark1}` (2): for $F(t) = \ln t + t$, an $(S^F, \omega)$-contraction satisfies
-the exponential ratio bound whenever `auxSum d S (T x) (T y) ≠ 0`. -/
+/-- Remark 1 (2): for $F(t) = \ln t + t$, an $(S^F, \omega)$-contraction is equivalent
+to $\omega > 0$ together with `auxSum d S x y ≠ 0` and the exponential ratio bound whenever
+`auxSum d S (T x) (T y) ≠ 0`. -/
 theorem isSFContractionWith_log_add_iff {s : ℝ} {d : W → W → ℝ} (hd : SuperMetric.IsSuperMetric s d)
-    {S : W → W → W} (hS : ∀ x, S x x = x) {ω : ℝ} {T : W → W} :
+    {S : W → W → W} {ω : ℝ} {T : W → W} :
     IsSFContractionWith d S wardowskiF2 ω T ↔
       0 < ω ∧ ∀ x y : W, auxSum d S (T x) (T y) ≠ 0 →
-        (auxSum d S (T x) (T y) / auxSum d S x y) *
-          (Real.exp (auxSum d S (T x) (T y)) / Real.exp (auxSum d S x y)) ≤ Real.exp (-ω) := by
+        auxSum d S x y ≠ 0 ∧
+          (auxSum d S (T x) (T y) / auxSum d S x y) *
+            (Real.exp (auxSum d S (T x) (T y)) / Real.exp (auxSum d S x y)) ≤ Real.exp (-ω) := by
   rw [isSFContractionWith_iff]
-  refine ⟨fun ⟨_, hω, hle⟩ ↦ ⟨hω, fun x y h0 ↦ ?_⟩, fun ⟨hω, hle⟩ ↦ ?_⟩
+  refine ⟨fun ⟨_, hω, hle⟩ ↦ ⟨hω, fun x y h0 ↦ ?_⟩,
+    fun ⟨hω, hle⟩ ↦ ⟨isWardowskiFunction_wardowskiF2, hω, fun x y h0 ↦ ?_⟩⟩
   · obtain ⟨hxy0, hineq⟩ := hle x y h0
     have hpos1 : 0 < auxSum d S (T x) (T y) :=
       lt_of_le_of_ne (auxSum_nonneg hd S _ _) (Ne.symm h0)
@@ -161,22 +164,14 @@ theorem isSFContractionWith_log_add_iff {s : ℝ} {d : W → W → ℝ} (hd : Su
         Real.log_div (Real.exp_pos _).ne' (Real.exp_pos _).ne',
         Real.log_exp, Real.log_exp, Real.log_exp]
       linarith
-    exact (Real.log_le_log_iff
+    exact ⟨hxy0, (Real.log_le_log_iff
       (mul_pos (div_pos hpos1 hpos2) (div_pos (Real.exp_pos _) (Real.exp_pos _)))
-      (Real.exp_pos _)).mp hlog_le
-  · refine (isSFContractionWith_iff.mp
-      (IsSFContractionWith.of_isSuperMetric hd hS isWardowskiFunction_wardowskiF2 hω
-        fun x y h0 ↦ ?_))
+      (Real.exp_pos _)).mp hlog_le⟩
+  · obtain ⟨hxy0, hineq⟩ := hle x y h0
     have hpos1 : 0 < auxSum d S (T x) (T y) :=
       lt_of_le_of_ne (auxSum_nonneg hd S _ _) (Ne.symm h0)
-    have hxy0 : auxSum d S x y ≠ 0 := by
-      intro h0'
-      obtain ⟨hx, hy⟩ := (auxSum_eq_zero_iff hd).mp h0'
-      have hxy : x = y := hx.trans hy.symm
-      subst hxy
-      exact h0 (auxSum_self_of_idemp hd hS (T x))
-    have hpos2 : 0 < auxSum d S x y := lt_of_le_of_ne (auxSum_nonneg hd S _ _) (Ne.symm hxy0)
-    have hineq := hle x y h0
+    have hpos2 : 0 < auxSum d S x y :=
+      lt_of_le_of_ne (auxSum_nonneg hd S _ _) (Ne.symm hxy0)
     have hlog := Real.log_le_log
       (mul_pos (div_pos hpos1 hpos2) (div_pos (Real.exp_pos _) (Real.exp_pos _))) hineq
     rw [Real.log_mul (div_pos hpos1 hpos2).ne'
@@ -185,7 +180,7 @@ theorem isSFContractionWith_log_add_iff {s : ℝ} {d : W → W → ℝ} (hd : Su
       Real.log_div (Real.exp_pos _).ne' (Real.exp_pos _).ne',
       Real.log_exp, Real.log_exp, Real.log_exp] at hlog
     simp only [wardowskiF2_apply]
-    linarith
+    exact ⟨hxy0, by linarith⟩
 
 private lemma add_le_iterate_bound_sf {F : ℝ → ℝ} {ω : ℝ} {u : ℕ → ℝ}
     (hstep : ∀ n, ω + F (u (n + 1)) ≤ F (u n)) (n : ℕ) :
@@ -261,7 +256,7 @@ private lemma isAsymptoticallyRegular_of_auxSum_tendsto {s : ℝ} {d : W → W �
   have hsymm := hd.tendsto_zero_of_tendsto_zero h2' h1'
   simpa only [hd.1.symm] using hsymm
 
-/-- Lemma `\ref{asym lemma}` (under `SuperMetric.IsUniformSuperMetric`): every $S^F$-contraction
+/-- Lemma 7 (under `SuperMetric.IsUniformSuperMetric`): every $S^F$-contraction
 on a uniform super-metric space is asymptotically regular. -/
 theorem isAsymptoticallyRegular_of_isSFContraction {s : ℝ} {d : W → W → ℝ}
     (hd : SuperMetric.IsUniformSuperMetric s d) {S : W → W → W} {F : ℝ → ℝ} {T : W → W}
@@ -334,7 +329,7 @@ theorem tendsto_iterate_add_of_isAsymptoticallyRegular {s : ℝ} {d : W → W �
     have hres := hd.tendsto_zero_of_tendsto_zero hstep hsymm_ih
     simpa only [hd.1.symm, Nat.add_assoc] using hres
 
-/-- Lemma `\ref{convergent lemma}` (repaired under explicit `IsCauchySeq` for the Picard orbit):
+/-- Lemma 8 (repaired under explicit `IsCauchySeq` for the Picard orbit):
 any Cauchy Picard orbit in a complete super-metric space converges. Notice that without an explicit
 Cauchy or summable-step hypothesis, asymptotic regularity alone is insufficient even in `(ℝ, dist)`
 (e.g. partial sums of `1 / n`). -/
@@ -409,7 +404,7 @@ theorem eq_of_isFixedPt_isSFContraction {s : ℝ} {d : W → W → ℝ}
   rw [hu.eq, hv.eq] at hineq
   linarith
 
-/-- Theorem `\ref{sf theorem}` (orbit-convergence formulation): every $S^F$-contraction with
+/-- Theorem 9 (orbit-convergence formulation): every $S^F$-contraction with
 orbital sequential continuity on a super-metric space in which all Picard orbits converge is a
 Picard operator. -/
 theorem isPicardOperator_of_isSFContraction_of_converges {s : ℝ} {d : W → W → ℝ}
@@ -426,7 +421,7 @@ theorem isPicardOperator_of_isSFContraction_of_converges {s : ℝ} {d : W → W 
   have hl_fix : IsFixedPt T l := isFixedPt_of_hasOrbitalSequentialContinuity hd hcont hl_conv
   rwa [eq_of_isFixedPt_isSFContraction hd hT hl_fix hu_fix] at hl_conv
 
-/-- Theorem `\ref{sf theorem}` under a triangle inequality `d a b ≤ d a c + d c b`:
+/-- Theorem 9 under a triangle inequality `d a b ≤ d a c + d c b`:
 Wardowski summability implies summability of consecutive orbit steps and Picard convergence. -/
 theorem isPicardOperator_of_isSFContraction_of_triangle {s : ℝ} {d : W → W → ℝ}
     (hd : SuperMetric.IsSuperMetric s d) (hcomp : SuperMetric.IsComplete d)

@@ -284,9 +284,10 @@ private lemma exists_rpow_g_gt_sub {θ a : ℝ} {g : ℝ → ℝ}
   have hsub_lt : t - a < 2 * t := by linarith [neg_abs_le a]
   linarith
 
-/-- Generalized Lemma 3.1 (Remark `\eqref{claim'}`): for any `ξ ∈ (0, 1)` and any entire solution
-of (1.1) with `τ > max (θ (q - 1)) 0`, if the Keller–Osserman condition fails, then
-`v''(r) (v'(r))^{θ - 1} > ξ (C^θ / θ) r^{τ - qθ - 1} g(v(r))` for all sufficiently large `r`. -/
+/-- Generalized Lemma 3.1 (Remark 3.1, `JTX-Cauchy-2026.01.04.tex:611`): for any `ξ ∈ (0, 1)`
+and any entire solution of (1.1) with `τ > max (θ (q - 1)) 0`, if the Keller–Osserman condition
+fails, then `v''(r) (v'(r))^{θ - 1} > ξ (C^θ / θ) r^{τ - qθ - 1} g(v(r))` for all sufficiently
+large `r`. -/
 theorem lemma_3_1_xi {C q τ θ a ξ : ℝ} {g v : ℝ → ℝ}
     (hg_cont : Continuous g) (hg_mono : Monotone g) (hg_pos : ∀ t, 0 < g t)
     (hq : 0 ≤ q) (hθ : 0 < θ) (hC : 0 < C) (hτ : max (θ * (q - 1)) 0 < τ)
@@ -550,8 +551,8 @@ theorem lemma_3_1_xi {C q τ θ a ξ : ℝ} {g v : ℝ → ℝ}
       _ = (1 - ξ) * (C ^ θ / θ) * r ^ (τ - q * θ - 1) * g (v r) := by ring
   linarith
 
-/-- Lemma 3.1 (`\eqref{claim}`): under `τ > max (θ (q - 1)) 0`, if the Keller–Osserman condition
-fails then any entire solution satisfies
+/-- Lemma 3.1 (eq. (3.2), `JTX-Cauchy-2026.01.04.tex:542`): under `τ > max (θ (q - 1)) 0`, if the
+Keller–Osserman condition fails then any entire solution satisfies
 `v''(r) (v'(r))^{θ - 1} > (C^θ / (2θ)) r^{τ - qθ - 1} g(v(r))` for all sufficiently large `r`. -/
 theorem lemma_3_1 {C q τ θ a : ℝ} {g v : ℝ → ℝ}
     (hg_cont : Continuous g) (hg_mono : Monotone g) (hg_pos : ∀ t, 0 < g t)

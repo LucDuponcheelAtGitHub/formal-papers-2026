@@ -79,7 +79,7 @@ covering:
     `cfifCoeffX`, `cfifVerticalPerturb`, `cubicFIF`, `cubicFIF_properties`
   - Section 3.1 Remark (lines 139--145): `cubicFIF_zero_eq_bernstein`,
     `cubicFIF_zero_eqOn_clampedCubicSpline`
-  - Equations (10)--(11) & Remark 3.2 (Section 3.2, lines 151--169): `paperChordInterp`,
+  - Eq. (10) & Remark 2 (Section 3.2, lines 151--169): `paperChordInterp`,
     `paperCorrectionDelta`, `not_isFIFEndpointJoined_paperDelta_counterexample`,
     `not_exists_solution_paperNewF_pullback`, `not_exists_solution_paperNewF_chord`,
     `quinticHermitePoly`, `cpBasePoly`, `cpVerticalPerturb`, `cpCubicFIF`, `cpCubicFIF_node`,
@@ -91,7 +91,7 @@ covering:
 
 ## Formalization notes
 
-- Section 3.2 (`\label{NewF}`, lines 152--169): combining $F(L_s(x)) = \lambda_s F(x) + S(x) +
+- Section 3.2 (Eq. (10), lines 151--169): combining $F(L_s(x)) = \lambda_s F(x) + S(x) +
   \delta_s(x)$ with $\delta_s(x) = (1 - \lambda_s)[S(x) - L_s^\sharp(x)]$ fails endpoint join-up
   (`not_isFIFEndpointJoined_paperDelta_counterexample`) and admits no solution
   $F : \mathbb{R} \to \mathbb{R}$ under either the pullback chord interpretation
@@ -885,7 +885,7 @@ theorem continuousOn_cpCubicFIF {x : Fin (M + 1) → ℝ} (hx : StrictMono x)
   dsimp only [cpCubicFIF]
   exact continuousOn_univariateFIF hx hlam _ _
 
-/-- **Remark 3.2 (Nodal Interpolation of CP-CFIF)**: `cpCubicFIF` interpolates all data points
+/-- **Remark 2 (Nodal Interpolation of CP-CFIF)**: `cpCubicFIF` interpolates all data points
 $F(x_k) = y_k$ for all $k \in \mathrm{Fin}(M + 1)$. -/
 theorem cpCubicFIF_node {x : Fin (M + 1) → ℝ} (hx : StrictMono x)
     (y : Fin (M + 1) → ℝ) (df₀ dfN : ℝ) {lam : Fin M → ℝ}

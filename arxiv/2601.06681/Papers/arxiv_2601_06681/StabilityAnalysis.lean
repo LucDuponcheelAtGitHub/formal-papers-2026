@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Maciej Tadej, Ricardo Martinez-Garcia,
    Michael Hecht, "Extinction and persistence criteria in non-local Klausmeier model of
-   vegetation dynamics on flat landscapes", arXiv:2601.06681 (v1),
+   vegetation dynamics on flat landscapes", arXiv:2601.06681 (v2),
    https://arxiv.org/abs/2601.06681. Original paper copyright (c) 2026 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -41,12 +41,12 @@ import TauCeti.Analysis.PDE.Ellipticity.Basic
 import TauCeti.Analysis.Sobolev.Poincare.W1p0
 
 /-!
-# Linearized Stability and Coupled Reaction-Diffusion Analysis (`arXiv:2601.06681v1`)
+# Linearized Stability and Coupled Reaction-Diffusion Analysis (`arXiv:2601.06681v2`)
 
 This module formalizes the linearized $L^2(\Omega)$ vegetation stability, variational
 $W^{1,2}_0(\Omega)$ water perturbation energy estimates, and spatially homogeneous / high-frequency
 coupled linearization obstructions from Section 4.2 of Tadej, Martinez-Garcia, and Hecht
-(`arXiv:2601.06681v1`), proved under standard Lean axioms:
+(`arXiv:2601.06681v2`), proved under standard Lean axioms:
 
 - **Decoupled $L^2(\Omega)$ vegetation stability & stationary connection**: bounded multiplication
   `mulCZeroOmegaL2`, linearized non-local vegetation generator `linearizedVegOpL2` and semigroup

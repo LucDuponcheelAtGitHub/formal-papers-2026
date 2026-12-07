@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Marco Artiano, Hendrik Ranocha, "On
    Affordable High-Order Entropy-Conservative/Stable and Well-Balanced Methods for
-   Nonconservative Hyperbolic Systems", arXiv:2603.18978, https://arxiv.org/abs/2603.18978v1.
+   Nonconservative Hyperbolic Systems", arXiv:2603.18978, https://arxiv.org/abs/2603.18978v3.
    Original paper copyright (c) 2026 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -15,7 +15,7 @@ module
 Source paper attribution (adapted work):
 Adapted (AI-generated Lean 4 formalization) from: Marco Artiano, Hendrik Ranocha,
 "On Affordable High-Order Entropy-Conservative/Stable and Well-Balanced Methods for
-Nonconservative Hyperbolic Systems", arXiv:2603.18978 (v1), https://arxiv.org/abs/2603.18978v1.
+Nonconservative Hyperbolic Systems", arXiv:2603.18978 (v3), https://arxiv.org/abs/2603.18978v3.
 Original paper copyright (c) 2026 Marco Artiano, Hendrik Ranocha, licensed under CC BY 4.0
 (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see Section 5 of
 https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical statements
@@ -32,9 +32,9 @@ import Mathlib.Tactic.Ring
 /-!
 # Curvilinear SBP Well-Balancedness and Multi-Term Curved-Mesh Witnesses
 
-Formalization of Theorem `\ref{th:wb_curvilinear}` and the curvilinear well-balancedness remark
+Formalization of Theorem 6.6 and the curvilinear well-balancedness remark
 for shallow-water and hyperbolized Sainte-Marie steady states in Section 6.1 of Artiano–Ranocha
-(`arXiv:2603.18978` v1, lines 230–261) under standard Lean axioms.
+(`arXiv:2603.18978v3`, lines 230–261) under standard Lean axioms.
 
 ## Main declarations
 
@@ -53,8 +53,7 @@ for shallow-water and hyperbolized Sainte-Marie steady states in Section 6.1 of 
 
 ## Source correspondence
 
-* `6_sbp_curvilinear.tex` (`\label{sec:wb_curvilinear}`,
-  Theorem `\ref{th:wb_curvilinear}` and lines 231–260):
+* `6_sbp_curvilinear.tex` (Section 6.1, Theorem 6.6 and lines 231–260):
   `sbpCurvilinearVol_eq_zero_of_wellBalanced`, `sbpCurvilinearSurf_eq_zero_of_wellBalanced`,
   `sbpCurvilinear_wellBalanced`, `sbpCartesian_wellBalanced`,
   `sbpCurvilinear_gll2D_sw_lakeAtRest_wellBalanced`, `sbpCurvilinearMulti_wellBalanced`,
@@ -65,21 +64,21 @@ for shallow-water and hyperbolized Sainte-Marie steady states in Section 6.1 of 
 None.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2603_18978
 
 open NumericalAnalysis.SummationByParts
 open scoped Matrix
 
-/-! ### 1. Curvilinear SBP Well-Balancedness (Theorem `\ref{th:wb_curvilinear}`) -/
+/-! ### 1. Curvilinear SBP Well-Balancedness (Theorem 6.6) -/
 
 section CurvilinearWellBalanced
 
 variable {d N Nb n m : ℕ}
 
 /-- Multidimensional right-interface two-point well-balanced condition on `S`. -/
-def IsMultidimNCConvexWellBalancedRight (S : Set (Fin n → ℝ)) (α : ℝ)
+@[expose] def IsMultidimNCConvexWellBalancedRight (S : Set (Fin n → ℝ)) (α : ℝ)
     (f : Fin d → (Fin n → ℝ) → (Fin n → ℝ))
     (H : Fin d → (Fin n → ℝ) → Matrix (Fin n) (Fin m) ℝ)
     (g : Fin d → (Fin n → ℝ) → (Fin m → ℝ))
@@ -107,7 +106,7 @@ theorem isMultidimNCConvexWellBalancedRight_iff (S : Set (Fin n → ℝ)) (α : 
       ∀ l : Fin d, IsNCConvexWellBalancedRight S α (f l) (H l) (g l) (fNum l) (HNum l) := Iff.rfl
 
 /-- Multidimensional two-point well-balanced condition (both right and left interfaces) on `S`. -/
-def IsMultidimNCConvexWellBalanced (S : Set (Fin n → ℝ)) (α : ℝ)
+@[expose] def IsMultidimNCConvexWellBalanced (S : Set (Fin n → ℝ)) (α : ℝ)
     (f : Fin d → (Fin n → ℝ) → (Fin n → ℝ))
     (H : Fin d → (Fin n → ℝ) → Matrix (Fin n) (Fin m) ℝ)
     (g : Fin d → (Fin n → ℝ) → (Fin m → ℝ))
@@ -355,7 +354,7 @@ section MultiTermCurvilinearWB
 variable {d N Nb n K : ℕ}
 
 /-- Multi-term right-interface two-point well-balanced condition on `S`. -/
-def IsNCMultiConvexWellBalancedRight (S : Set (Fin n → ℝ)) (α : Fin K → ℝ)
+@[expose] def IsNCMultiConvexWellBalancedRight (S : Set (Fin n → ℝ)) (α : Fin K → ℝ)
     (f : (Fin n → ℝ) → (Fin n → ℝ)) (Hk : Fin K → (Fin n → ℝ) → (Fin n → ℝ))
     (HkNum : Fin K → (Fin n → ℝ) → (Fin n → ℝ) → (Fin n → ℝ))
     (gk : Fin K → (Fin n → ℝ) → ℝ)
@@ -392,7 +391,7 @@ theorem isNCMultiConvexWellBalancedRight_iff (S : Set (Fin n → ℝ)) (α : Fin
           f uMinus := Iff.rfl
 
 /-- Multi-term left-interface two-point well-balanced condition on `S`. -/
-def IsNCMultiConvexWellBalancedLeft (S : Set (Fin n → ℝ)) (α : Fin K → ℝ)
+@[expose] def IsNCMultiConvexWellBalancedLeft (S : Set (Fin n → ℝ)) (α : Fin K → ℝ)
     (f : (Fin n → ℝ) → (Fin n → ℝ)) (Hk : Fin K → (Fin n → ℝ) → (Fin n → ℝ))
     (HkNum : Fin K → (Fin n → ℝ) → (Fin n → ℝ) → (Fin n → ℝ))
     (gk : Fin K → (Fin n → ℝ) → ℝ)
@@ -429,7 +428,7 @@ theorem isNCMultiConvexWellBalancedLeft_iff (S : Set (Fin n → ℝ)) (α : Fin 
           -f uPlus := Iff.rfl
 
 /-- Combined multi-term two-point well-balanced condition on `S`. -/
-def IsNCMultiConvexWellBalanced (S : Set (Fin n → ℝ)) (α : Fin K → ℝ)
+@[expose] def IsNCMultiConvexWellBalanced (S : Set (Fin n → ℝ)) (α : Fin K → ℝ)
     (f : (Fin n → ℝ) → (Fin n → ℝ)) (Hk : Fin K → (Fin n → ℝ) → (Fin n → ℝ))
     (HkNum : Fin K → (Fin n → ℝ) → (Fin n → ℝ) → (Fin n → ℝ))
     (gk : Fin K → (Fin n → ℝ) → ℝ)
@@ -512,6 +511,7 @@ theorem fvNCMultiConvex_isFVWellBalanced_iff {S : Set (Fin n → ℝ)} (α : Fin
     linarith
 
 /-- Single reference/physical direction `(j, l)` multi-term curvilinear SBP volume term. -/
+@[expose]
 noncomputable def sbpCurvilinearMultiVolTerm (α : Fin K → ℝ) (D : Matrix (Fin N) (Fin N) ℝ)
     (nJL : Fin N → ℝ) (fVol : (Fin n → ℝ) → (Fin n → ℝ) → (Fin n → ℝ))
     (Hk : Fin K → (Fin n → ℝ) → (Fin n → ℝ))
@@ -552,6 +552,7 @@ theorem sbpCurvilinearMultiVolTerm_apply (α : Fin K → ℝ) (D : Matrix (Fin N
               scalarJump (gk r (u i)) (gk r (u k))) • Hk r (u i))) := rfl
 
 /-- Total `d`-dimensional multi-term curvilinear SBP volume operator. -/
+@[expose]
 noncomputable def sbpCurvilinearMultiVol (α : Fin K → ℝ) (D : Fin d → Matrix (Fin N) (Fin N) ℝ)
     (metric : Fin d → Fin d → Fin N → ℝ)
     (fVol : Fin d → (Fin n → ℝ) → (Fin n → ℝ) → (Fin n → ℝ))
@@ -583,7 +584,7 @@ theorem sbpCurvilinearMultiVol_apply (α : Fin K → ℝ) (D : Fin d → Matrix 
         sbpCurvilinearMultiVolTerm α (D j) (metric j l) (fVol l) (Hk l) (HkVol l) (gk l) u i := rfl
 
 /-- Directional multi-term surface numerical flux at a boundary node with normal weight `s`. -/
-noncomputable def sbpMultiBoundaryFluxDir (α : Fin K → ℝ) (s : ℝ)
+@[expose] noncomputable def sbpMultiBoundaryFluxDir (α : Fin K → ℝ) (s : ℝ)
     (fNum : (Fin n → ℝ) → (Fin n → ℝ) → (Fin n → ℝ))
     (Hk : Fin K → (Fin n → ℝ) → (Fin n → ℝ))
     (HkNum : Fin K → (Fin n → ℝ) → (Fin n → ℝ) → (Fin n → ℝ))
@@ -620,7 +621,7 @@ theorem sbpMultiBoundaryFluxDir_apply (α : Fin K → ℝ) (s : ℝ)
           (((1 - α r) / 2) * |s| * scalarJump (gk r uL) (gk r uR)) • Hk r uInt) := rfl
 
 /-- Mass-weighted multi-term curvilinear SBP surface operator `M * SURF`. -/
-noncomputable def sbpCurvilinearMultiMassSurf (α : Fin K → ℝ) (bndNode : Fin Nb → Fin N)
+@[expose] noncomputable def sbpCurvilinearMultiMassSurf (α : Fin K → ℝ) (bndNode : Fin Nb → Fin N)
     (bW : Fin Nb → ℝ) (nRef : Fin d → Fin Nb → ℝ) (metric : Fin d → Fin d → Fin N → ℝ)
     (f : Fin d → (Fin n → ℝ) → (Fin n → ℝ))
     (fNum : Fin d → (Fin n → ℝ) → (Fin n → ℝ) → (Fin n → ℝ))
@@ -678,7 +679,7 @@ theorem sbpCurvilinearMultiMassSurf_apply (α : Fin K → ℝ) (bndNode : Fin Nb
             (∑ l : Fin d, metric j l i • f l (u i)) := rfl
 
 /-- Multi-term curvilinear SBP surface operator `SURF = M⁻¹ (M * SURF)`. -/
-noncomputable def sbpCurvilinearMultiSurf (α : Fin K → ℝ) (mW : Fin N → ℝ)
+@[expose] noncomputable def sbpCurvilinearMultiSurf (α : Fin K → ℝ) (mW : Fin N → ℝ)
     (bndNode : Fin Nb → Fin N) (bW : Fin Nb → ℝ) (nRef : Fin d → Fin Nb → ℝ)
     (metric : Fin d → Fin d → Fin N → ℝ)
     (f : Fin d → (Fin n → ℝ) → (Fin n → ℝ))
@@ -718,7 +719,7 @@ theorem sbpCurvilinearMultiSurf_apply (α : Fin K → ℝ) (mW : Fin N → ℝ)
 
 /-- Full multi-term curvilinear SBP semi-discretization right-hand side
 `J ∂_t u_i = -VOL_i - SURF_i`. -/
-noncomputable def sbpCurvilinearMultiRHS (α : Fin K → ℝ)
+@[expose] noncomputable def sbpCurvilinearMultiRHS (α : Fin K → ℝ)
     (D : Fin d → Matrix (Fin N) (Fin N) ℝ) (mW : Fin N → ℝ)
     (bndNode : Fin Nb → Fin N) (bW : Fin Nb → ℝ) (nRef : Fin d → Fin Nb → ℝ)
     (metric : Fin d → Fin d → Fin N → ℝ)

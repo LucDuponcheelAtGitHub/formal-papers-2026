@@ -1,5 +1,7 @@
 # Halving the cost of QROM (`arXiv:2605.20334`)
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 (`v4.36.0`) formalization of *"Halving the cost of QROM"* by Danial Motlagh and Matthew
 Pocrnic (`arXiv:2605.20334`). All definitions, circuits, Toffoli/ancilla counts, and quantum
 correctness theorems are proved under standard Lean axioms (`propext`, `Classical.choice`,
@@ -10,7 +12,7 @@ correctness theorems are proved under standard Lean axioms (`propext`, `Classica
 - **Title**: *Halving the cost of QROM*
 - **Author(s)**: Danial Motlagh, Matthew Pocrnic
 - **Copyright**: Copyright © 2026 Danial Motlagh, Matthew Pocrnic (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2605.20334 (`arXiv:2605.20334`)
+- **Source**: https://arxiv.org/abs/2605.20334 (`arXiv:2605.20334v1`)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` are an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.

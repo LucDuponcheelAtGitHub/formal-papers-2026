@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Nimai Sarkar, Gobinda Ghosh, "Kernel-Type
    Fractional Extensions of Reverse Callebaut, Rogers Hölder and Cauchy Schwarz Inequalities on
-   Time Scales", arXiv:2607.22670v2, https://arxiv.org/abs/2607.22670v2. Original paper copyright
+   Time Scales", arXiv:2607.22670v1, https://arxiv.org/abs/2607.22670v1. Original paper copyright
    (c) 2026 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -20,7 +20,7 @@ import Mathlib.Analysis.SpecialFunctions.Pow.Asymptotics
 
 Formalization of Theorems 3.1 and 3.4, Corollary 3.6, and the unit-kernel specialization
 (Remark 3.2) from Nimai Sarkar and Gobinda Ghosh, *Kernel-Type Fractional Extensions of Reverse
-Callebaut, Rogers Hölder and Cauchy Schwarz Inequalities on Time Scales* (`arXiv:2607.22670v2`,
+Callebaut, Rogers Hölder and Cauchy Schwarz Inequalities on Time Scales* (`arXiv:2607.22670v1`,
 Section 3, lines 260–499):
 1. **Theorem 3.1 (`theorem_3_1_kernel_reverse_callebaut`)**: two-sided Kittaneh--Manasrah-type
    kernel reverse Callebaut inequality for $w, f, g \in C([a, b]_{\mathbb{T}}, \mathbb{R})$,

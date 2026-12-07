@@ -31,14 +31,15 @@ import TauCeti.MeasureTheory.Measure.TotalVariation.Basic
 /-!
 # Section 6.2: Entropic PDHG (`L¹(μ) → L²(ν)`)
 
-Formalization of Section `\ref{ex:entropic_mirror_example}` (Non-reflexive Banach spaces: Entropic
-PDHG) of Mirciu–Benning–Resmerita (2026) under standard Lean axioms (`propext`,
-`Classical.choice`, `Quot.sound`).
+Formalization of Section 6.2 (Non-reflexive Banach spaces: Entropic PDHG, lines 1805–1921 of
+the compiled manuscript) of Mirciu–Benning–Resmerita (`arXiv:2608.27106v1`) under standard Lean
+axioms (`propext`, `Classical.choice`, `Quot.sound`).
 
 See `README.md` (`## Formalization Notes`) for clarifications on the dual subproblem sign in
-Section 6.2.1 and the convexity domain and `δ`-scaling in Proposition 6.4
-(`convexOn_entropicB_simplex`, `exists_counterexample_entropicB_not_convex_univ`,
-`entropicPDHGSeq_ergodic_error_bound`, `entropicPDHGSeq_ergodic_error_bound_unit_noise`).
+Section 6.2.1 (L1832 vs. L1844 / Alg. 5) and the convexity domain and `δ`-scaling in
+Proposition 6.4 (L1858–1870, Eq. (75)) (`convexOn_entropicB_simplex`,
+`exists_counterexample_entropicB_not_convex_univ`, `entropicPDHGSeq_ergodic_error_bound`,
+`entropicPDHGSeq_ergodic_error_bound_unit_noise`, `entropicPDHGSeq_ergodic_error_bound_printed`).
 -/
 
 public section
@@ -435,7 +436,7 @@ theorem negBoltzmannEntropy_convex_comb_eq_klDivLp [IsFiniteMeasure μ] {u₀ u�
       mul_log_div_eq_sub hp.le (by linarith [mul_pos ha hp])
   rw [hsplit hx0 (sub_pos.2 ht1) (mul_nonneg ht0.le hx1) hxt,
     hsplit hx1 ht0 (mul_nonneg (sub_nonneg.2 ht1.le) hx0) (by linarith), hxt]; ring
-/-- Strong convexity of `negBoltzmannEntropy` along `probSimplex` (`\eqref{ineq-entr}`). -/
+/-- Strong convexity of `negBoltzmannEntropy` along `probSimplex` (Eq. (76), L1889). -/
 theorem negBoltzmannEntropy_strong_convex_midpoint [IsFiniteMeasure μ] {u₀ u₁ : L1(μ)}
     (hu₀ : u₀ ∈ probSimplex μ) (hu₀_ent : NBE μ u₀ ≠ ⊤) (hu₁ : u₁ ∈ probSimplex μ)
     (hu₁_ent : NBE μ u₁ ≠ ⊤) {t : ℝ} (ht0 : 0 ≤ t) (ht1 : t ≤ 1) :
@@ -484,7 +485,7 @@ theorem klDivLp_three_point [IsFiniteMeasure μ] {u v w : L1(μ)}
     mul_log_div_eq_sub (hc₁.trans_le htv.1).le (hd₁.trans_le htw.1),
     mul_log_div_eq_sub htu (hd₁.trans_le htw.1)]; ring
 end EntropicPDHG
-/-! ### Part B: Proposition `\ref{prop:entropic_mirror_example}` (Well-definedness & Updates) -/
+/-! ### Part B: Proposition 6.3 (L1821–1825, Well-definedness & Updates) -/
 section EntropicUpdatesAndConvergence
 variable {Ω Γ : Type*} [MeasurableSpace Ω] {μ : Measure Ω} [IsFiniteMeasure μ]
   [MeasurableSpace Γ] {ν : Measure Γ}
@@ -606,7 +607,7 @@ theorem entropicPrimalUpdate_klDivLp_identity (K : Op12) {τ : ℝ} (hτ : 0 < �
       field_simp [hu_pos.ne', hZ.ne', (Real.exp_pos (τ * entropicAdjoint K v t)).ne']
     rw [hdiv, Real.log_mul (mul_pos hZ (Real.exp_pos _)).ne' (div_pos hw_pos hu_pos).ne',
       Real.log_mul hZ.ne' (Real.exp_pos _).ne', Real.log_exp]; field_simp [hτ.ne']; ring
-/-- **Proposition `\ref{prop:entropic_mirror_example}`, part 1 (primal unique optimality)**. -/
+/-- **Proposition 6.3 (L1821–1825), part 1 (primal unique optimality)**. -/
 theorem entropicPrimalUpdate_isMinOn_and_unique (K : Op12) {τ : ℝ} (hτ : 0 < τ) {u : L1μ}
     (hu : u ∈ entropicRegSet μ) (hu_simp : u ∈ probSimplex μ) (v : L2ν) :
     let uNext := entropicPrimalUpdate K τ u v
@@ -629,7 +630,7 @@ theorem entropicPrimalUpdate_isMinOn_and_unique (K : Op12) {τ : ℝ} (hτ : 0 <
       linarith [pinsker_probSimplex_le_klDivLp hw hw_ent huNext.1 huNext.2, le_of_mul_le_mul_left
         (by linarith : τ⁻¹ * klDivLp μ w uNext ≤ τ⁻¹ * 0) (inv_pos.2 hτ)]
     exact sub_eq_zero.1 (norm_eq_zero.1 (sq_eq_zero_iff.1 (le_antisymm hnsq (sq_nonneg _))))
-/-- Subdifferential variational identity (`\eqref{minimization-pbs-KL}`):
+/-- Subdifferential variational identity (Eq. (73), L1829):
 `τ⁻¹ (KL(w, uNext) + KL(uNext, u) - KL(w, u)) = ⟨v, K (w - uNext)⟩` on `Δ ∩ dom φ`. -/
 theorem entropicPrimalUpdate_klDivLp_three_point (K : Op12) {τ : ℝ} (hτ : 0 < τ) {u : L1μ}
     (hu : u ∈ entropicRegSet μ) (hu_simp : u ∈ probSimplex μ) (v : L2ν) {w : L1μ}
@@ -643,7 +644,7 @@ theorem entropicPrimalUpdate_klDivLp_three_point (K : Op12) {τ : ℝ} (hτ : 0 
   dsimp only at hw_id huN_id; rw [klDivLp_self, mul_zero, zero_sub] at huN_id
   rw [map_sub, inner_sub_right]; linarith
 omit [IsFiniteMeasure μ] in
-/-- Dual proximal subdifferential optimality (`\eqref{minimization-pbs-KL}`, `-` sign) in `L²`. -/
+/-- Dual proximal subdifferential optimality (Eq. (73), L1829, `-` sign) in `L²`. -/
 theorem entropicDualUpdate_mem_subdifferential (K : Op12) {Hfs : L2ν → EReal}
     (hHfs : VariationalAnalysis.InGamma0 Hfs) {σ : ℝ≥0} (hσ : 0 < σ) (u uNext : L1μ) (v : L2ν) :
     let vNext := VariationalAnalysis.proximalOp (Conj2 Hfs) σ
@@ -729,7 +730,7 @@ theorem entropicPDHGSeq_succ (K : Op12) (Hfs : L2ν → EReal) (τ σ : ℝ≥0)
     entropicPDHGSeq K Hfs τ σ w₀ (k + 1) =
       entropicPDHGStep K Hfs τ σ (entropicPDHGSeq K Hfs τ σ w₀ k) :=
   Function.iterate_succ_apply' _ _ _
-/-- Prop `\ref{prop:entropic_mirror_example}`, part 2:
+/-- Proposition 6.3 (L1821), part 2:
 primal iterates stay in `entropicRegSet μ ∩ Δ`. -/
 theorem entropicPDHGSeq_primal_mem (K : Op12) (Hfs : L2ν → EReal) (τ σ : ℝ≥0) {w₀ : L1μ × L2ν}
     (hw₀ : w₀.1 ∈ entropicRegSet μ ∩ probSimplex μ) (k : ℕ) :
@@ -753,7 +754,7 @@ theorem entropicPDHGSeq_dual_fenchelConjugate_ne_top (K : Op12) {Hfs : L2ν → 
   let ⟨m, hm⟩ : ∃ m : ℕ, k = m + 1 := ⟨k - 1, by omega⟩
   hm ▸ TauCeti.ne_top_of_mem_subdifferential (innerₗ L2ν)
     (entropicPDHGSeq_dual_mem_subdifferential K hHfs hσ w₀ m)
-/-! ### Part C: Proposition `\ref{ineq:conclu-KL-th}` (Convexity of `B`, Error Estimates, Rule) -/
+/-! ### Part C: Proposition 6.4 (L1858–1870, Convexity of `B`, Error Estimates, Rule) -/
 /-- Entropic PDHG metric potential `B(u, v) = τ⁻¹ φ(u) + (2σ)⁻¹ ‖v‖₂² - ⟨v, K u⟩`. -/
 @[expose] noncomputable def entropicB (K : Op12) (τ σ : ℝ) (w : L1μ × L2ν) : EReal :=
   ((τ⁻¹ : ℝ) : EReal) * NBE μ w.1 + (((2 * σ)⁻¹ * ‖w.2‖ ^ 2 - ⟪w.2, K w.1⟫_ℝ : ℝ) : EReal)
@@ -790,7 +791,7 @@ omit [IsFiniteMeasure μ] in
 /-- Vanishing of `entropicDB` along the diagonal. -/
 @[simp, grind =] theorem entropicDB_self (K : Op12) (τ σ : ℝ) (w : L1μ × L2ν) :
     entropicDB K τ σ w w = 0 := by simp [entropicDB_def]
-/-- **Prop `\ref{ineq:conclu-KL-th}`, part 1**: `B` is convex on `(Δ ∩ dom φ) ×ˢ univ`. -/
+/-- **Proposition 6.4 (L1858–1870), part 1**: `B` is convex on `(Δ ∩ dom φ) ×ˢ univ`. -/
 theorem convexOn_entropicB_simplex (K : Op12) {τ σ : ℝ} (hτ : 0 < τ) (hσ : 0 < σ)
     (hstep : τ * σ * ‖K‖ ^ 2 < 1) :
     ConvexOn ℝ ((probSimplex μ ∩ {u : L1μ | NBE μ u ≠ ⊤}) ×ˢ Set.univ)
@@ -950,7 +951,7 @@ theorem bregmanDiv_probSimplex_eq_pairing (K : Op12) {uBar uDag : L1μ}
     by rw [← integral_entropicAdjoint_mul K vDag (uBar - uDag)]
        exact integral_congr_ae ((Lp.coeFn_sub uBar uDag).mono fun _ ht ↦ by
          dsimp only; simp only [Pi.sub_apply] at ht; rw [ht])⟩
-/-- One-step symmetric-Bregman identity (Sec 6.2.2, display after `\eqref{ex:KL-proof-ineq}`). -/
+/-- One-step symmetric-Bregman identity (Sec 6.2.2, display at L1912–1915, after Eq. (78)). -/
 theorem entropicPDHGSeq_bregman_identity (K : Op12) {Hfs : L2ν → EReal}
     (hHfs : VariationalAnalysis.InGamma0 Hfs) {τ σ : ℝ≥0} (hτ : 0 < τ) (hσ : 0 < σ)
     (w₀ : L1μ × L2ν) (hw₀ : w₀.1 ∈ entropicRegSet μ ∩ probSimplex μ) {uDag : L1μ}
@@ -1136,8 +1137,8 @@ private theorem entropicPDHGSeq_ergodic_core (K : Op12) {Hfs : L2ν → EReal}
   have hj_sum := add_le_add hR_erg.2 hH_erg.2; rw [← mul_add] at hj_sum
   dsimp only [D, w] at hdiv_n h2_le; rw [entropicPDHGSeq_zero] at hdiv_n h2_le
   linarith [hj_sum.trans hdiv_n]
-/-- **Prop `\ref{ineq:conclu-KL-th}`, part 2**: corrected `δ`-scaled ergodic estimate under
-`τ*σ*‖K‖² < 1`, `(A6)`, and `(A7')`. -/
+/-- **Proposition 6.4 (Sec 6.2, L1858–1870, Eq. (75)), part 2**: corrected `δ`-scaled ergodic
+estimate under `τ*σ*‖K‖² < 1`, `(A6)`, and `(A7')`. -/
 theorem entropicPDHGSeq_ergodic_error_bound (K : Op12) {Hf Hfs : L2ν → EReal}
     (hHfs : VariationalAnalysis.InGamma0 Hfs) {τ σ : ℝ≥0} (hτ : 0 < τ) (hσ : 0 < σ)
     (hstep : (τ : ℝ) * (σ : ℝ) * ‖K‖ ^ 2 < 1) (w₀ : L1μ × L2ν)
@@ -1162,7 +1163,7 @@ theorem entropicPDHGSeq_ergodic_error_bound (K : Op12) {Hf Hfs : L2ν → EReal}
   ⟨ν_B, hν, hν_lt, ζd, hζd, fun _ hn ↦
     entropicPDHGSeq_ergodic_core K hHfs hτ hσ hstep w₀ hw₀ huDag_ent hSC hC hδ hν hB_lb
       ζd hζd hbound hn⟩
-/-- Printed form of `\eqref{ineq:conclu-KL-th}` holding whenever `0 ≤ δ ≤ 1` (`δ ≤ 1`). -/
+/-- Printed form of Eq. (75) (L1868) holding whenever `0 ≤ δ ≤ 1` (`δ ≤ 1`). -/
 theorem entropicPDHGSeq_ergodic_error_bound_unit_noise (K : Op12) {Hf Hfs : L2ν → EReal}
     (hHfs : VariationalAnalysis.InGamma0 Hfs) {τ σ : ℝ≥0} (hτ : 0 < τ) (hσ : 0 < σ)
     (hstep : (τ : ℝ) * (σ : ℝ) * ‖K‖ ^ 2 < 1) (w₀ : L1μ × L2ν)
@@ -1187,6 +1188,92 @@ theorem entropicPDHGSeq_ergodic_error_bound_unit_noise (K : Op12) {Hf Hfs : L2ν
       have := mul_le_mul_of_nonneg_left (mul_le_mul_of_nonneg_right hδ1
         (Real.sqrt_nonneg (entropicDB K (τ : ℝ) (σ : ℝ) (uDag, vDag) w₀ / ν_B))) hA7'.1.le
       linarith)⟩⟩
+/-- Literally printed Eq. (75) (L1868) with existential `Cbar > 0` holding for all `0 ≤ δ`. -/
+theorem entropicPDHGSeq_ergodic_error_bound_printed (K : Op12) {Hf Hfs : L2ν → EReal}
+    (hHfs : VariationalAnalysis.InGamma0 Hfs) {τ σ : ℝ≥0} (hτ : 0 < τ) (hσ : 0 < σ)
+    (hstep : (τ : ℝ) * (σ : ℝ) * ‖K‖ ^ 2 < 1) (w₀ : L1μ × L2ν)
+    (hw₀ : w₀.1 ∈ entropicRegSet μ ∩ probSimplex μ) {uDag : L1μ} (huDag_ent : NBE μ uDag ≠ ⊤)
+    {vDag : L2ν} (hSC : EntropicSourceCondition K uDag vDag) {C δ : ℝ} (hδ : 0 ≤ δ)
+    (hA7' : AnchoredSubdiffNoiseBoundDual K Hf Hfs uDag vDag
+      (fun k ↦ (entropicPDHGSeq K Hfs τ σ w₀ k).2) C δ) :
+    ∃ ν_B > 0, ν_B < (σ : ℝ)⁻¹ ∧ ∃ Cbar > 0, ∃ ζd ∈ Sub2 (Conj2 Hfs) vDag, ∀ ⦃n : ℕ⦄, 1 ≤ n →
+      let uBar := (n : ℝ)⁻¹ • ∑ k ∈ Finset.Icc 1 n, (entropicPDHGSeq K Hfs τ σ w₀ k).1
+      let vBar := (n : ℝ)⁻¹ • ∑ k ∈ Finset.Icc 1 n, (entropicPDHGSeq K Hfs τ σ w₀ k).2
+      uBar ∈ probSimplex μ ∧ Conj2 Hfs vBar ≠ ⊤ ∧
+        bregmanDiv Dual1 IndΔ (-((InnerProductSpace.toDual ℝ L2ν vDag).comp K)) uBar uDag +
+          bregmanDiv (innerₗ L2ν) (Conj2 Hfs) ζd vBar vDag ≤
+          (n : ℝ)⁻¹ * entropicDB K (τ : ℝ) (σ : ℝ) (uDag, vDag) w₀ +
+            (2 * Cbar ^ 2 / ν_B) * δ ^ 2 * (n : ℝ) +
+            2 * C * Real.sqrt (entropicDB K (τ : ℝ) (σ : ℝ) (uDag, vDag) w₀ / ν_B) := by
+  obtain ⟨ν_B, hν, hν_lt, ζd, hζd, hcore⟩ :=
+    entropicPDHGSeq_ergodic_error_bound K hHfs hτ hσ hstep w₀ hw₀ huDag_ent hSC hδ hA7'
+  set D0 := entropicDB K (τ : ℝ) (σ : ℝ) (uDag, vDag) w₀; have hC : 0 < C := hA7'.1
+  have hsqrt_nn : 0 ≤ 2 * C * Real.sqrt (D0 / ν_B) :=
+    mul_nonneg (by positivity) (Real.sqrt_nonneg _)
+  rcases eq_or_lt_of_le hδ with rfl | hδ_pos
+  · exact ⟨ν_B, hν, hν_lt, C, hC, ζd, hζd, fun _ hn ↦
+      let ⟨h1, h2, hle⟩ := hcore hn; ⟨h1, h2, hle.trans (by linarith)⟩⟩
+  · refine ⟨ν_B, hν, hν_lt, Real.sqrt (C ^ 2 + C * ν_B * Real.sqrt (D0 / ν_B) / δ),
+      Real.sqrt_pos.2 (by positivity), ζd, hζd, fun n hn ↦ ?_⟩
+    obtain ⟨h1, h2, hle⟩ := hcore hn
+    have hsq := Real.sq_sqrt (show 0 ≤ C ^ 2 + C * ν_B * Real.sqrt (D0 / ν_B) / δ by positivity)
+    have hterm : 2 * C * δ * Real.sqrt (D0 / ν_B) ≤ 2 * C * δ * Real.sqrt (D0 / ν_B) * (n : ℝ) :=
+      le_mul_of_one_le_right (by positivity) (by exact_mod_cast hn)
+    have halg : (2 * (C ^ 2 + C * ν_B * Real.sqrt (D0 / ν_B) / δ) / ν_B) * δ ^ 2 * (n : ℝ) =
+        (2 * C ^ 2 / ν_B) * δ ^ 2 * (n : ℝ) + 2 * C * δ * Real.sqrt (D0 / ν_B) * (n : ℝ) := by
+      field_simp [hν.ne', hδ_pos.ne']
+    refine ⟨h1, h2, hle.trans ?_⟩; rw [hsq, halg]; linarith
+private lemma entropic_fenchelConjugate_exactDataFidelity (f v : L2ν) :
+    Conj2 (exactDataFidelity f) v = ((⟪f, v⟫_ℝ : ℝ) : EReal) := by
+  rw [exactDataFidelity_def, VariationalAnalysis.fenchelConjugate_charIndicator,
+    VariationalAnalysis.supportFun_apply]
+  exact le_antisymm (iSup₂_le fun z hz ↦ by rw [Set.mem_singleton_iff.1 hz, innerₗ_apply_apply])
+    (by simp [innerₗ_apply_apply])
+private lemma entropic_subdifferential_fenchelConjugate_exactDataFidelity (f v : L2ν) :
+    Sub2 (Conj2 (exactDataFidelity f)) v = {f} := by
+  ext ζ; rw [show Conj2 (exactDataFidelity f) = fun z ↦ ((⟪f, z⟫_ℝ : ℝ) : EReal) from
+    funext (entropic_fenchelConjugate_exactDataFidelity f), TauCeti.mem_subdifferential_coe_iff,
+    Set.mem_singleton_iff]
+  refine ⟨fun h ↦ ?_, fun h z ↦ ?_⟩
+  · have h1 := h (v + (ζ - f))
+    simp only [innerₗ_apply_apply, add_sub_cancel_left, inner_add_right, inner_sub_left,
+      inner_sub_right] at h1
+    have hsq : ‖f - ζ‖ ^ 2 ≤ 0 := by rw [← real_inner_self_eq_norm_sq, inner_sub_left,
+      inner_sub_right, inner_sub_right, real_inner_comm f ζ]; linarith
+    exact (sub_eq_zero.1 (norm_eq_zero.1 (by nlinarith [norm_nonneg (f - ζ)]))).symm
+  · subst h; rw [innerₗ_apply_apply, inner_sub_left, real_inner_comm z ζ, real_inner_comm v ζ]
+    linarith
+omit [IsFiniteMeasure μ] in
+/-- Entropic Remark 1: for `H_f = i_{\{f\}}` and `K u† = f`, literal `(A7)` coincides with
+anchored `(A7')` (`AnchoredSubdiffNoiseBoundDual`). -/
+theorem remark_particularCases_entropic_A7 (K : Op12) (Hfs : L2ν → EReal) {f : L2ν} {uDag : L1μ}
+    (hKu : K uDag = f) (vDag : L2ν) (v : ℕ → L2ν) (C δ : ℝ) :
+    SubdiffNoiseBound (exactDataFidelity f) Hfs vDag v C δ ↔
+      AnchoredSubdiffNoiseBoundDual K (exactDataFidelity f) Hfs uDag vDag v C δ := by
+  simp only [subdiffNoiseBound_iff, anchoredSubdiffNoiseBoundDual_iff,
+    entropic_subdifferential_fenchelConjugate_exactDataFidelity, Set.mem_singleton_iff, hKu]
+  exact ⟨fun ⟨hC, ζd, hζd, ζ, hζ, hb⟩ ↦ ⟨hC, trivial, ζd, hζd, fun k ↦ hζ ▸ hb k⟩,
+    fun ⟨hC, _, ζd, hζd, hb⟩ ↦ ⟨hC, ζd, hζd, f, rfl, hb⟩⟩
+/-- **Proposition 6.4** (literal `(A7)` for `H_f = i_{\{f\}}`, `K u† = f`): Remark 1 reduces literal
+`(A7)` (`SubdiffNoiseBound`) to anchored `(A7')`. -/
+theorem entropicPDHGSeq_ergodic_error_bound_exactData (K : Op12) {Hfs : L2ν → EReal}
+    (hHfs : VariationalAnalysis.InGamma0 Hfs) {τ σ : ℝ≥0} (hτ : 0 < τ) (hσ : 0 < σ)
+    (hstep : (τ : ℝ) * (σ : ℝ) * ‖K‖ ^ 2 < 1) (w₀ : L1μ × L2ν)
+    (hw₀ : w₀.1 ∈ entropicRegSet μ ∩ probSimplex μ) {uDag : L1μ} (huDag_ent : NBE μ uDag ≠ ⊤)
+    {vDag f : L2ν} (hKu : K uDag = f) (hSC : EntropicSourceCondition K uDag vDag) {C δ : ℝ}
+    (hδ : 0 ≤ δ) (hA7 : SubdiffNoiseBound (exactDataFidelity f) Hfs vDag
+      (fun k ↦ (entropicPDHGSeq K Hfs τ σ w₀ k).2) C δ) :
+    ∃ ν_B > 0, ν_B < (σ : ℝ)⁻¹ ∧ ∃ ζd ∈ Sub2 (Conj2 Hfs) vDag, ∀ ⦃n : ℕ⦄, 1 ≤ n →
+      let w := entropicPDHGSeq K Hfs τ σ w₀
+      let uBar := (n : ℝ)⁻¹ • ∑ k ∈ Finset.Icc 1 n, (w k).1
+      let vBar := (n : ℝ)⁻¹ • ∑ k ∈ Finset.Icc 1 n, (w k).2
+      uBar ∈ probSimplex μ ∧ Conj2 Hfs vBar ≠ ⊤ ∧ bregmanDiv Dual1 IndΔ
+          (-((InnerProductSpace.toDual ℝ L2ν vDag).comp K)) uBar uDag +
+          bregmanDiv (innerₗ L2ν) (Conj2 Hfs) ζd vBar vDag ≤ (n : ℝ)⁻¹ *
+          entropicDB K (τ : ℝ) (σ : ℝ) (uDag, vDag) w₀ + (2 * C ^ 2 / ν_B) * δ ^ 2 * (n : ℝ) +
+          2 * C * δ * Real.sqrt (entropicDB K (τ : ℝ) (σ : ℝ) (uDag, vDag) w₀ / ν_B) :=
+  entropicPDHGSeq_ergodic_error_bound K hHfs hτ hσ hstep w₀ hw₀ huDag_ent hSC hδ
+    ((remark_particularCases_entropic_A7 K Hfs hKu vDag _ C δ).mp hA7)
 /-- Exact-data (`δ = 0`) ergodic `O(1 / n)` rate for Entropic PDHG. -/
 theorem entropicPDHGSeq_ergodic_exact_bound (K : Op12) {Hf : L2ν → EReal}
     (hHf : VariationalAnalysis.InGamma0 Hf) {τ σ : ℝ≥0} (hτ : 0 < τ) (hσ : 0 < σ)

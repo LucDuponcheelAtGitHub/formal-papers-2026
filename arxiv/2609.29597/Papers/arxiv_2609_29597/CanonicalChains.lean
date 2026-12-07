@@ -22,7 +22,7 @@ function (`IsNDLCF`, and `IsNDCPWLF` when free of vertical runs), and conversely
 `IsNDLCF` function is represented by its canonical chain over its finite set of cut abscissae,
 for Florian Rascoussier, Romain Billot, Lina Fahed, and Christine Solnon, *KAYROS: An Anytime and
 Exact Solver for the Time-Dependent Vehicle Routing Problem with Time Windows - Extended Version*
-(`arXiv:2609.29597v2`).
+(`arXiv:2609.29597v3`).
 
 ## Main declarations
 
@@ -38,7 +38,7 @@ Exact Solver for the Time-Dependent Vehicle Routing Problem with Time Windows - 
 
 ## Source correspondence
 
-- `main.tex` (`arXiv:2609.29597v2`):
+- `main.tex` (`arXiv:2609.29597v3`):
   - `lemma:chains` (`app:taxonomy-proofs`): `isNDLCF_selectedFun`,
     `isNDCPWLF_selectedFun_of_hasNoVerticalRun`, `IsLocallyAffineAt`, `cutAbscissae`,
     `canonicalChain`, `representsChain_canonicalChain`, `canonicalChain_eq_nil_iff`,

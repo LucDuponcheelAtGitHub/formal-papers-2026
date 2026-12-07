@@ -21,7 +21,7 @@ import Mathlib.Analysis.SpecialFunctions.Trigonometric.Chebyshev.Basic
 This module formalizes the second half of Section 6 (top-order specializations
 $s = N - 2, N - 1, N$, Corollary `\label{cor:2}`, and the Bedratyuk–Lunio multivariate polynomial
 syzygy) of Dmitrishin, Gray, and Stokolos, *Reciprocal Polynomials with Zeros on the Unit Circle
-and Derivatives of Chebyshev Polynomials of the Second Kind* (`arXiv:2602.19132v1`), in Lean with
+and Derivatives of Chebyshev Polynomials of the Second Kind* (`arXiv:2602.19132v2`), in Lean with
 standard axioms:
 
 1. **Top-order derivative specializations ($s = N - 2, N - 1, N$)**: closed-form evaluations of
@@ -56,7 +56,7 @@ standard axioms:
 
 ## Source correspondence
 
-* `main.tex` (`arXiv:2602.19132v1`), Section 6 (lines 657–688):
+* `main.tex` (`arXiv:2602.19132v2`), Section 6 (lines 657–688):
   - Specializations 4–6 ($s = N - 2, N - 1, N$, lines 657–674):
     `iterate_derivative_sub_one_chebyshevU`, `iterate_derivative_sub_two_chebyshevU`,
     `sum_choose_mul_chebyshevU_two_mul_sub_two`,

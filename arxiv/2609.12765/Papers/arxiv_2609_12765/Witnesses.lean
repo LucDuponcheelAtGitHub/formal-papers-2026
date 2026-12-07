@@ -32,7 +32,7 @@ Non-degenerate concrete two-dimensional objectives, heterogeneous federated loca
 non-trivial unit-variance Rademacher stochastic gradient oracles on `EuclideanSpace ℝ (Fin 2)`
 establishing joint hypothesis satisfiability and concrete bound instantiations for every main
 theorem on online SGD, `Batched SGD`, and `Batched FL` from Feng Zhu, Robert W. Heath Jr., and
-Aritra Mitra, *High-Probability Convergence of SGD via Batched Updates* (`arXiv:2609.12765v4`,
+Aritra Mitra, *High-Probability Convergence of SGD via Batched Updates* (`arXiv:2609.12765v1`,
 `main_v4.tex`).
 
 ## Main declarations
@@ -85,7 +85,7 @@ Aritra Mitra, *High-Probability Convergence of SGD via Batched Updates* (`arXiv:
 
 ## Source correspondence
 
-From `main_v4.tex` (`arXiv:2609.12765v4`):
+From `main_v4.tex` (`arXiv:2609.12765v1`):
 
 * Lemma 2 (`main_v4.tex:352–357`; `Optimization.sgd_noise_sq_norm_high_prob`),
   Lemma 5 (`main_v4.tex:481–488`; `Optimization.batchedSgd_noise_sq_norm_high_prob`),

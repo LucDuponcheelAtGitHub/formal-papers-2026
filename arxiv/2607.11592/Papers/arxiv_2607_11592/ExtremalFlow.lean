@@ -46,7 +46,7 @@ flow on `TauCeti.SU2`:
 ## Source correspondence
 
 * `main.tex` (`arXiv:2607.11592v1`), Sections 4.1--4.2:
-  - `\label{vert_obsh}`: `pmpHamiltonian`, `su2PoissonBracket`, `IsVerticalExtremal`,
+  - Eq. (5) (`main.tex:221--228`): `pmpHamiltonian`, `su2PoissonBracket`, `IsVerticalExtremal`,
     `su2PoissonBracket_pmpHamiltonian_eq_verticalRHS`.
   - Steps (a)--(d) of Theorems 2 and 3: `coe_lieExp_smul_pauliDeriv_of_dot_eq`,
     `extremalFactorMatrix`, `extremalRealCoordsOfParams`, `extremalFlow`,

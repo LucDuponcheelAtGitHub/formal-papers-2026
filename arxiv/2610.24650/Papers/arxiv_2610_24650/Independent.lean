@@ -28,7 +28,7 @@ import Mathlib.Topology.Algebra.InfiniteSum.Real
 # Void Probabilities for Independently Perturbed Lattices
 
 Formalizes Subsection 3.1 of Daniela Flimmel, *Void probabilities for perturbed lattices under
-mixing* (`arXiv:2610.24650v3`):
+mixing* (`arXiv:2610.24650v1`):
 
 - **Summability and infinite product of hitting probabilities**: `summable_hitProb`,
   `multipliable_one_sub_hitProb`, `hasProd_one_sub_hitProb`, and
@@ -46,7 +46,7 @@ mixing* (`arXiv:2610.24650v3`):
 
 ## Source correspondence
 
-- `void_probabilities_v3__1_.tex` (`arXiv:2610.24650v3`):
+- `void_probabilities_v3__1_.tex` (`arXiv:2610.24650v1`):
   - Subsection 3.1: `voidProb_eq_integral_tprod_of_indep`,
     `voidProb_le_integral_exp_neg_tsum_of_indep`.
   - Subsection 3.1: `periodizedDensity`, `periodizedDensityEssInf`,

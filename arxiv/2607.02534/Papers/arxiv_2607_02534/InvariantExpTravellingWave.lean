@@ -36,17 +36,17 @@ import TauCeti.Analysis.SpecialFunctions.Artanh
 This module formalizes the exponential travelling-wave solutions in Section 5 of Manjit Singh and
 Radhika (`arXiv:2607.02534` (`v1`)):
 
-1. **Thermal first integrals (`\eqref{eq:3}`–`\eqref{expr:F_A&F_B}`)**: `expTwPhiA`, `expTwFA`
+1. **Thermal first integrals (Eq. (100)–(104))**: `expTwPhiA`, `expTwFA`
    (`ν ≠ 1`) and `expTwPhiB`, `expTwFB` (`ν = 1`), proving exact satisfaction of the first reduced
    thermal ODE (`expTwFA_solves_first`, `expTwFB_solves_first`) and regularity simplification
    `A₁ = 0`.
-2. **General-`r` displacement quadrature (`\eqref{eq:11}`)**: `expTwGQuad`, proving
+2. **General-`r` displacement quadrature (Eq. (106))**: `expTwGQuad`, proving
    `hasDerivAt_expTwGQuad`, `expTwGQuad_solves_second`, and complete ODE and PDE reconstruction
    theorems for arbitrary `r : ℝ` (`expTwFA_GQuad_solvesThermoelastic`,
    `expTwFB_GQuad_solvesThermoelastic`).
-3. **Closed-form displacement (`\eqref{eq:GA}`)**: `expTwGA` via `Real.artanh` (`ν ≠ 1`, `A₁ = 0`,
+3. **Closed-form displacement (Eq. (107))**: `expTwGA` via `Real.artanh` (`ν ≠ 1`, `A₁ = 0`,
    `r = 0`), proving `expTwGA_solves_redOdeTwExp` and `expTwGA_solvesThermoelastic`.
-4. **Cylindrical quadrature (`\eqref{eq:GB}`)**: `expTwGBWith` (explicit lower limit `z₀ > 0`) and
+4. **Cylindrical quadrature (Eq. (108))**: `expTwGBWith` (explicit lower limit `z₀ > 0`) and
    `expTwGB` (`z₀ = 0`), proving `expTwGBWith_solvesThermoelastic`, Lebesgue integrability and PDE
    validity of `expTwGB` when `q A₁ / K₀ < 0` (`expTwGB_solvesThermoelastic`), and an explicit
    interior zero obstruction on `(0, z)` when `0 < q A₁ / K₀` (`expTwPhiB_has_zero_of_pos_coeff`).
@@ -66,24 +66,24 @@ Radhika (`arXiv:2607.02534` (`v1`)):
 ## Source correspondence
 
 * `main.tex` (`arXiv:2607.02534` (`v1`), Section 5):
-  - `\eqref{eq:3}`–`\eqref{eq:4}`, `\eqref{expr:F_A&F_B}`: `expTwPhiA`, `expTwFA`, `expTwPhiB`,
+  - Eq. (100)–(101), Eq. (104): `expTwPhiA`, `expTwFA`, `expTwPhiB`,
     `expTwFB`, `expTwFA_solves_first`, `expTwFB_solves_first`.
-  - `\eqref{eq:11}`: `expTwGQuad`, `hasDerivAt_expTwGQuad`, `expTwGQuad_solves_second`,
+  - Eq. (106): `expTwGQuad`, `hasDerivAt_expTwGQuad`, `expTwGQuad_solves_second`,
     `expTwFA_GQuad_solvesThermoelastic`, `expTwFB_GQuad_solvesThermoelastic`.
-  - `\eqref{eq:GA}`: `expTwGA`, `expTwGA_solves_redOdeTwExp`, `expTwGA_solvesThermoelastic`.
-  - `\eqref{eq:GB}`: `expTwGBWith`, `expTwGB`, `expTwGBWith_solvesThermoelastic`,
+  - Eq. (107): `expTwGA`, `expTwGA_solves_redOdeTwExp`, `expTwGA_solvesThermoelastic`.
+  - Eq. (108): `expTwGBWith`, `expTwGB`, `expTwGBWith_solvesThermoelastic`,
     `expTwGB_solvesThermoelastic`.
 
 ## Formalization Notes
 
-* In `\eqref{eq:3}`–`\eqref{eq:GA}`, `ν ≠ -1` (and for `G_A`, positivity `0 < A₂, 0 < λ,
+* In Eq. (100)–(107), `ν ≠ -1` (and for `G_A`, positivity `0 < A₂, 0 < λ,
   λ z² < A₂`) is required.
-* In `\eqref{eq:GB}`, when `q A₁ / K₀ > 0` and `Ψ(z) > 0`, `Ψ` necessarily vanishes on `(0, z)`
+* In Eq. (108), when `q A₁ / K₀ > 0` and `Ψ(z) > 0`, `Ψ` necessarily vanishes on `(0, z)`
   (`expTwPhiB_has_zero_of_pos_coeff`), so the integral requires a positive basepoint `z₀`
   (`expTwGBWith`) unless `q A₁ / K₀ < 0` (`expTwGB_solvesThermoelastic`).
 -/
 
-@[expose] public section
+public section
 
 noncomputable section
 
@@ -96,25 +96,25 @@ section ExpTravellingWave
 
 /-- Characteristic decay parameter `λ = q γ ε / (2 K₀ (ν + 1))` for exponential travelling-wave
 solutions. -/
-def expTwLambda (K₀ ν γ q ε : ℝ) : ℝ := q * γ * ε / (2 * K₀ * (ν + 1))
+@[expose] def expTwLambda (K₀ ν γ q ε : ℝ) : ℝ := q * γ * ε / (2 * K₀ * (ν + 1))
 
 @[simp] theorem expTwLambda_apply (K₀ ν γ q ε : ℝ) :
     expTwLambda K₀ ν γ q ε = q * γ * ε / (2 * K₀ * (ν + 1)) := rfl
 
-/-- Auxiliary flux variable `Φ_A(z)` for `ν ≠ 1` (`\eqref{expr:F_A&F_B}`). -/
+/-- Auxiliary flux variable `Φ_A(z)` for `ν ≠ 1` (Eq. (104)). -/
 def expTwPhiA (K₀ ν γ q ε A₁ A₂ z : ℝ) : ℝ :=
   A₂ - expTwLambda K₀ ν γ q ε * z ^ 2 + q * A₁ / (K₀ * (1 - ν)) * z ^ (1 - ν)
 
-/-- Thermal profile `F_A(z) = (1 / q) ln Φ_A(z)` for `ν ≠ 1` (`\eqref{expr:F_A&F_B}`). -/
+/-- Thermal profile `F_A(z) = (1 / q) ln Φ_A(z)` for `ν ≠ 1` (Eq. (104)). -/
 def expTwFA (K₀ ν γ q ε A₁ A₂ z : ℝ) : ℝ :=
   Real.log (expTwPhiA K₀ ν γ q ε A₁ A₂ z) / q
 
-/-- Auxiliary cylindrical flux variable `Φ_B(z)` for `ν = 1` (`\eqref{expr:F_A&F_B}`). -/
+/-- Auxiliary cylindrical flux variable `Φ_B(z)` for `ν = 1` (Eq. (104)). -/
 def expTwPhiB (K₀ γ q ε A₁ A₂ z : ℝ) : ℝ :=
   A₂ - q * γ * ε / (4 * K₀) * z ^ 2 + q * A₁ / K₀ * Real.log z
 
 /-- Cylindrical thermal profile `F_B(z) = (1 / q) ln Φ_B(z)` for `ν = 1`
-(`\eqref{expr:F_A&F_B}`). -/
+(Eq. (104)). -/
 def expTwFB (K₀ γ q ε A₁ A₂ z : ℝ) : ℝ :=
   Real.log (expTwPhiB K₀ γ q ε A₁ A₂ z) / q
 
@@ -126,9 +126,30 @@ theorem expTwPhiB_at_A1_zero (K₀ γ q ε A₂ z : ℝ) :
     expTwPhiB K₀ γ q ε 0 A₂ z = A₂ - q * γ * ε / (4 * K₀) * z ^ 2 := by
   simp [expTwPhiB]
 
-theorem expTwPhiA_at_A1_zero_eq_PhiB (K₀ γ q ε A₂ z : ℝ) :
-    expTwPhiA K₀ 1 γ q ε 0 A₂ z = expTwPhiB K₀ γ q ε 0 A₂ z := by
-  rw [expTwPhiA_at_A1_zero, expTwPhiB_at_A1_zero, expTwLambda]; ring
+/-- Substituting `A₁ = 0` first gives `Φ_A|_{A₁=0}(z) = A₂ - λ(ν) z²`, which agrees with
+`Φ_B|_{A₁=0}(z)` when `ν = 1` is substituted into `λ` (`K₀ ≠ 0`). -/
+theorem expTwPhiA_at_A1_zero_eq_PhiB {K₀ γ q ε A₂ z : ℝ} (hK₀ : K₀ ≠ 0) :
+    A₂ - expTwLambda K₀ 1 γ q ε * z ^ 2 = expTwPhiB K₀ γ q ε 0 A₂ z := by
+  rw [expTwPhiB_at_A1_zero, expTwLambda]
+  field_simp [hK₀]
+  ring
+
+/-- As `ν → 1` (`ν ≠ 1`), `expTwPhiA` at `A₁ = 0` converges to `expTwPhiB` at `A₁ = 0`
+(`K₀ ≠ 0`). -/
+theorem expTwPhiA_at_A1_zero_tendsto_PhiB (K₀ γ q ε A₂ z : ℝ) (hK₀ : K₀ ≠ 0) :
+    Tendsto (fun ν ↦ expTwPhiA K₀ ν γ q ε 0 A₂ z) (𝓝[≠] 1)
+      (𝓝 (expTwPhiB K₀ γ q ε 0 A₂ z)) := by
+  have hcont : ContinuousAt (fun ν : ℝ ↦ A₂ - expTwLambda K₀ ν γ q ε * z ^ 2) 1 := by
+    have hden : (2 * K₀ * ((1 : ℝ) + 1)) ≠ 0 := by
+      intro h; apply hK₀; linarith
+    refine continuousAt_const.sub (ContinuousAt.mul ?_ continuousAt_const)
+    exact continuousAt_const.div (continuousAt_const.mul (continuousAt_id.add continuousAt_const))
+      hden
+  have heq : (fun ν ↦ expTwPhiA K₀ ν γ q ε 0 A₂ z) =
+      fun ν ↦ A₂ - expTwLambda K₀ ν γ q ε * z ^ 2 := by
+    ext ν; exact expTwPhiA_at_A1_zero K₀ ν γ q ε A₂ z
+  rw [heq, ← expTwPhiA_at_A1_zero_eq_PhiB (γ := γ) (q := q) (ε := ε) (A₂ := A₂) (z := z) hK₀]
+  exact hcont.continuousWithinAt
 
 theorem hasDerivAt_expTwPhiA {K₀ ν γ q ε A₁ A₂ z : ℝ} (hK₀ : K₀ ≠ 0) (hν : ν ≠ 1)
     (hν1 : ν + 1 ≠ 0) (hz : 0 < z) :
@@ -257,12 +278,12 @@ theorem expTwFB_solves_first {K₀ γ q ε A₁ A₂ z : ℝ} (hK₀ : K₀ ≠ 
 
 end ExpTravellingWave
 
-/-! ### 2. General-`r` Displacement Quadrature (`\eqref{eq:11}`) -/
+/-! ### 2. General-`r` Displacement Quadrature (Eq. (106)) -/
 section GeneralRQuadrature
 
-/-- General-`r` elastic displacement quadrature `\eqref{eq:11}`:
+/-- General-`r` elastic displacement quadrature Eq. (106):
 `G(z) = (∫ ζ in z₀..z, (B₁ - β * F(ζ)) * exp(-r * F(ζ)) dζ) / E₀ + B₂`. -/
-def expTwGQuad (E₀ r β B₁ B₂ : ℝ) (F : ℝ → ℝ) (z₀ z : ℝ) : ℝ :=
+@[expose] def expTwGQuad (E₀ r β B₁ B₂ : ℝ) (F : ℝ → ℝ) (z₀ z : ℝ) : ℝ :=
   (∫ ζ in z₀..z, (B₁ - β * F ζ) * Real.exp (-r * F ζ)) / E₀ + B₂
 
 @[simp] theorem expTwGQuad_apply (E₀ r β B₁ B₂ : ℝ) (F : ℝ → ℝ) (z₀ z : ℝ) :
@@ -472,10 +493,10 @@ end GeneralRQuadrature
 /-! ### 3. Closed-Form Displacement `G_A` (`ν ≠ 1`, `A₁ = 0`, `r = 0`) -/
 section ClosedFormGA
 
-/-- Closed-form elastic displacement `\eqref{eq:GA}` for `ν ≠ 1`, `A₁ = 0`, `r = 0`:
+/-- Closed-form elastic displacement Eq. (107) for `ν ≠ 1`, `A₁ = 0`, `r = 0`:
 `G_A(z) = (B₁ z - (β / q) * (z ln(A₂ - λ z²) + 2 √(A₂ / λ) artanh(√(λ / A₂) z) - 2 z)) / E₀ + B₂`.
 -/
-def expTwGA (K₀ E₀ ν γ β q ε A₂ B₁ B₂ z : ℝ) : ℝ :=
+@[expose] def expTwGA (K₀ E₀ ν γ β q ε A₂ B₁ B₂ z : ℝ) : ℝ :=
   let lam := expTwLambda K₀ ν γ q ε
   (B₁ * z - (β / q) * (z * Real.log (A₂ - lam * z ^ 2) +
     2 * Real.sqrt (A₂ / lam) * Real.artanh (Real.sqrt (lam / A₂) * z) - 2 * z)) / E₀ + B₂
@@ -625,17 +646,17 @@ end ClosedFormGA
 /-! ### 4. Cylindrical Quadrature `G_B` (`ν = 1`, `r = 0`) and Singularity Analysis -/
 section CylindricalGB
 
-/-- Integrand of the cylindrical quadrature `\eqref{eq:GB}`:
+/-- Integrand of the cylindrical quadrature Eq. (108):
 `(q A₁ / K₀ - q γ ε / (2 K₀) ζ²) / Φ_B(ζ)`. -/
 def expTwGBIntegrand (K₀ γ q ε A₁ A₂ ζ : ℝ) : ℝ :=
   (q * A₁ / K₀ - q * γ * ε / (2 * K₀) * ζ ^ 2) / expTwPhiB K₀ γ q ε A₁ A₂ ζ
 
-/-- Cylindrical displacement quadrature `\eqref{eq:GB}` with explicit lower limit `z₀`. -/
+/-- Cylindrical displacement quadrature Eq. (108) with explicit lower limit `z₀`. -/
 def expTwGBWith (K₀ E₀ γ β q ε A₁ A₂ B₁ B₂ z₀ z : ℝ) : ℝ :=
   (B₁ * z - (β / q) * (z * Real.log (expTwPhiB K₀ γ q ε A₁ A₂ z) -
     ∫ ζ in z₀..z, expTwGBIntegrand K₀ γ q ε A₁ A₂ ζ)) / E₀ + B₂
 
-/-- Literal cylindrical displacement formula `\eqref{eq:GB}` with lower limit `0`. -/
+/-- Literal cylindrical displacement formula Eq. (108) with lower limit `0`. -/
 def expTwGB (K₀ E₀ γ β q ε A₁ A₂ B₁ B₂ z : ℝ) : ℝ :=
   expTwGBWith K₀ E₀ γ β q ε A₁ A₂ B₁ B₂ 0 z
 
@@ -772,7 +793,7 @@ theorem expTwGBWith_solvesThermoelastic {C₀ K₀ E₀ γ ρ β p q ε A₁ A�
     redOdeTwExp_implies_solvesThermoelastic hz hF1 hF2 hG2 hode⟩
 
 /-- When `q A₁ / K₀ < 0` and `0 < expTwPhiB` on `Set.Ioc 0 z`, the improper integral at `0⁺` in
-`\eqref{eq:GB}` is Lebesgue integrable on `[0, z]`, so the literal formula `expTwGB` solves
+Eq. (108) is Lebesgue integrable on `[0, z]`, so the literal formula `expTwGB` solves
 `RedOdeTwExp`, `SolvesThermoelasticDiv`, and `SolvesThermoelastic` at `(z, t)`. -/
 theorem expTwGB_solvesThermoelastic {C₀ K₀ E₀ γ ρ β p q ε A₁ A₂ B₁ B₂ z t : ℝ}
     (hK₀ : K₀ ≠ 0) (hE₀ : E₀ ≠ 0) (hq : q ≠ 0) (hz : 0 < z) (hneg : q * A₁ / K₀ < 0)
@@ -836,7 +857,7 @@ theorem expTwGB_solvesThermoelastic {C₀ K₀ E₀ γ ρ β p q ε A₁ A₂ B�
   exact ⟨hode, redOdeTwExp_implies_solvesThermoelasticDiv hode,
     redOdeTwExp_implies_solvesThermoelastic hz hF1 hF2 hG2 hode⟩
 
-/-- Interior singularity obstruction for `\eqref{eq:GB}`: whenever `0 < q * A₁ / K₀` and
+/-- Interior singularity obstruction for Eq. (108): whenever `0 < q * A₁ / K₀` and
 `0 < expTwPhiB ... z` at `0 < z`, `expTwPhiB` must vanish at some `ζ₀ ∈ (0, z)`. -/
 theorem expTwPhiB_has_zero_of_pos_coeff {K₀ γ q ε A₁ A₂ z : ℝ} (hz : 0 < z)
     (hpos : 0 < q * A₁ / K₀) (hΦz : 0 < expTwPhiB K₀ γ q ε A₁ A₂ z) :

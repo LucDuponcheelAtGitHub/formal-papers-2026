@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Mahbod Abtahi, Hamed Rahimian, Amin
    Khademi, "A Two-Stage Stochastic Facility Location Problem with Endogenous Demand Learning",
-   arXiv:2609.37489, https://arxiv.org/abs/2609.37489. Original paper copyright (c) 2026 the
+   arXiv:2609.37489v1, https://arxiv.org/abs/2609.37489. Original paper copyright (c) 2026 the
    author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided
    without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
    Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
@@ -26,12 +26,12 @@ import TauCeti.Probability.Distributions.Gaussian.Basic
 Formalization of Section 5 (`sec: algorithms`, `rem:stability`, `thm:min_convergence`,
 `thm:min_convergence_SAA`) and Appendix EC.2 (`lem:sifficient_decrease`, `lem:convergence`) from
 Abtahi, Rahimian, and Khademi, *A Two-Stage Stochastic Facility Location Problem with Endogenous
-Demand Learning* (`arXiv:2609.37489`):
+Demand Learning* (`arXiv:2609.37489v1`):
 
 1. **Sufficient decrease (`lem:sifficient_decrease`)**:
    `proximalBCD_sufficient_decrease` proves monotone descent of `Q(x*, n^k)` with quadratic step
    gap `(λ_k / 2) ‖n^{k+1} - n^k‖²` once `x^k` stabilizes.
-2. **Critical-point convergence (`lem:convergence`) & Erratum #5**:
+2. **Critical-point convergence (`lem:convergence`) & Note #5**:
    `lem_convergence_unbounded_stepsize_counterexample` and
    `thm_min_convergence_unbounded_stepsize_counterexample` exhibit a concrete `benchmarkStdDev`
    instance where `λ_k > 0` is unbounded and `n^k` converges to a non-critical interior point
@@ -39,16 +39,19 @@ Demand Learning* (`arXiv:2609.37489`):
    `proximalBCD_tendsto_critical` establishes summable step lengths `∑ ‖n^{k+1} - n^k‖ < ∞`,
    convergence of `{n^k}`, and limiting stationarity `0 ∈ ∂(Q(x*, ·) + i_N)(n̄)` under uniform
    stepsize bounds `0 < λ_min ≤ λ_k ≤ λ_max` and `IsSubdiffKLFun` (plus
-   `proximalBCD_limit_critical_of_tendsto` for convergent iterates under only `λ_k ≤ λ_max`, and
-   `proximalBCD_tendsto_critical_abstractObj_benchmark` under `benchmarkStdDev`).
+   `proximalBCD_limit_critical_of_tendsto` for convergent iterates under only `λ_k ≤ λ_max`,
+   general `D`-definable `proximalBCD_tendsto_critical_{abstractObj,saaObj}_of_isDefinable`,
+   and `proximalBCD_tendsto_critical_abstractObj_benchmark` under `benchmarkStdDev`).
 3. **Local stability & global convergence (`rem:stability`, `thm:min_convergence`,
    `thm:min_convergence_SAA`)**:
    `isLocalStableAt_of_unique_argmin` derives `IsLocalStableAt` from a strict discrete minimizer;
-   `thm_min_convergence` and `thm_min_convergence_benchmark` establish convergence of Algorithm 1
-   to a stationary point, blockwise local minimum, and joint strict local minimum of `F` on
-   `X × N` (handling all boundary points including `n*_j = b` and `d_j = d₀` via strict
-   convexity); `thm_min_convergence_SAA_pathwise`, `thm_min_convergence_SAA_ae`, and
-   `thm_min_convergence_SAA_benchmark_ae` establish the SAA counterparts under quadratic growth.
+   `thm_min_convergence`, `thm_min_convergence_of_isDefinable`, and
+   `thm_min_convergence_benchmark` establish convergence of Algorithm 1 to a stationary point,
+   blockwise local minimum, and joint strict local minimum of `F` on `X × N` (handling all
+   boundary points including `n*_j = b` and `d_j = d₀` via strict convexity);
+   `thm_min_convergence_SAA_pathwise`, `thm_min_convergence_SAA_ae`,
+   `thm_min_convergence_SAA_of_isDefinable_ae`, and `thm_min_convergence_SAA_benchmark_ae`
+   establish the SAA counterparts under quadratic growth.
 
 ## Main declarations
 
@@ -57,12 +60,16 @@ Demand Learning* (`arXiv:2609.37489`):
 - `Papers.arxiv_2609_37489.thm_min_convergence_unbounded_stepsize_counterexample`
 - `Papers.arxiv_2609_37489.proximalBCD_limit_critical_of_tendsto`
 - `Papers.arxiv_2609_37489.proximalBCD_tendsto_critical`
+- `Papers.arxiv_2609_37489.proximalBCD_tendsto_critical_abstractObj_of_isDefinable`
+- `Papers.arxiv_2609_37489.proximalBCD_tendsto_critical_saaObj_of_isDefinable`
 - `Papers.arxiv_2609_37489.proximalBCD_tendsto_critical_abstractObj_benchmark`
 - `Papers.arxiv_2609_37489.isLocalStableAt_of_unique_argmin`
 - `Papers.arxiv_2609_37489.thm_min_convergence`
+- `Papers.arxiv_2609_37489.thm_min_convergence_of_isDefinable`
 - `Papers.arxiv_2609_37489.thm_min_convergence_benchmark`
 - `Papers.arxiv_2609_37489.thm_min_convergence_SAA_pathwise`
 - `Papers.arxiv_2609_37489.thm_min_convergence_SAA_ae`
+- `Papers.arxiv_2609_37489.thm_min_convergence_SAA_of_isDefinable_ae`
 - `Papers.arxiv_2609_37489.thm_min_convergence_SAA_benchmark_ae`
 
 ## Formalization Notes
@@ -78,7 +85,7 @@ Demand Learning* (`arXiv:2609.37489`):
   stationary point of `F(x*, ·) + i_N` is in fact a strict global minimizer on `N`.
 -/
 
-@[expose] public section
+public section
 
 open Filter MeasureTheory ProbabilityTheory Set
 open scoped Topology NNReal RealInnerProductSpace
@@ -520,7 +527,7 @@ private lemma unbounded_stepsize_witness_aux :
     ⟨0, rfl⟩, Set.finite_singleton 0, rfl, hh, fun _ ↦ one_pos, fun _ _ ↦ one_pos,
     hbcd, fun _ ↦ rfl, hlim, hnBar_mem, hnot_crit, hstab, hnot_block⟩
 
-/-- **Erratum #5 (`lem:convergence`)**: with only `∀ k, 0 < lam k` (unbounded stepsizes
+/-- **Note #5 (`lem:convergence`)**: with only `∀ k, 0 < lam k` (unbounded stepsizes
 `lam k → ∞`), even on `benchmarkStdDev 1` with `X = {0}` and strictly convex KL objective,
 `IsProximalBCDSeq` can converge to an interior non-critical point `nBar = 1/2`. -/
 theorem lem_convergence_unbounded_stepsize_counterexample :
@@ -541,7 +548,7 @@ theorem lem_convergence_unbounded_stepsize_counterexample :
     _, _⟩ := unbounded_stepsize_witness_aux
   exact ⟨X, N, d, h, q, g, σ₀, lam, x, n, nBar, h1, h2, h3, h4, h5, h6, h7, h8, h9, h10, h11⟩
 
-/-- **Erratum #5 (`thm:min_convergence`)**: without a uniform upper stepsize bound `lam j ≤ lamMax`,
+/-- **Note #5 (`thm:min_convergence`)**: without a uniform upper stepsize bound `lam j ≤ lamMax`,
 all hypotheses of `thm:min_convergence` (`X.Finite`, `IsLearningStdDev`, `q > 0`, `σ > 0`,
 `IsProximalBCDSeq`, `Tendsto n`, and `IsLocalStableAt`) can hold while `{n^k}` converges to a
 non-minimizer failing `IsBlockwiseLocalMin`. -/
@@ -724,6 +731,62 @@ theorem proximalBCD_tendsto_critical_abstractObj_benchmark {m k : ℕ} [Nonempty
     (continuousOn_abstractObj_n e b d r q g (fun j ↦ isLearningStdDev_benchmarkStdDev (hω j)) hσ
       xStar)
     (isSubdiffKLFun_abstractObj_benchmark e b hb d r hω hσ hq g xStar)
+    hx hlamMin_pos hlam_ge hlam_le
+
+/-- General `D`-definable version of Lemma 8 (`lem:convergence`) for `Q = abstractObj`, in any
+geometric o-minimal structure `D` expanding `Real.restrictedAnalyticFamily` (in particular
+`Real.anDivOMinimalStructure`) in which each `h_j(·; σ_j)` is definable on `[0, b]`. -/
+theorem proximalBCD_tendsto_critical_abstractObj_of_isDefinable {D : Real.OMinimalStructure}
+    (hExp : D.IsExpansion Real.restrictedAnalyticFamily) {m k : ℕ} (e b : ℝ) (d : Fin k → ℝ)
+    (r : EuclideanSpace ℝ (Fin m)) {h : Fin k → ℝ → ℝ → ℝ} (hh : ∀ j, IsLearningStdDev (h j))
+    (q : Fin k → Fin m → ℝ) (g : Fin k → Fin m → EuclideanSpace ℝ (Fin m) → ℝ) {σ : Fin k → ℝ}
+    (hσ : ∀ j, 0 < σ j)
+    (hh_def : ∀ j, D.IsDefinableFun {u : Fin 1 → ℝ | u 0 ∈ Set.Icc 0 b}
+      (fun u ↦ h j (u 0) (σ j)))
+    {P : EuclideanSpace ℝ (Fin m) → EuclideanSpace ℝ (Fin k) → ℝ}
+    {X : Set (EuclideanSpace ℝ (Fin m))} {lam : ℕ → ℝ}
+    {x : ℕ → EuclideanSpace ℝ (Fin m)} {n : ℕ → EuclideanSpace ℝ (Fin k)}
+    {xStar : EuclideanSpace ℝ (Fin m)} {K₀ : ℕ} {lamMin lamMax : ℝ}
+    (hbcd : IsProximalBCDSeq P (abstractObj e d r h q g σ) X (learningBox k b) lam x n)
+    (hx : ∀ j ≥ K₀, x j = xStar) (hlamMin_pos : 0 < lamMin)
+    (hlam_ge : ∀ j, lamMin ≤ lam j) (hlam_le : ∀ j, lam j ≤ lamMax) :
+    Summable (fun j ↦ ‖n (j + 1) - n j‖) ∧
+      ∃ nBar ∈ learningBox k b, Tendsto n atTop (𝓝 nBar) ∧
+        (0 : EuclideanSpace ℝ (Fin k) →L[ℝ] ℝ) ∈
+          VariationalAnalysis.limitingSubdiff
+            (fun z ↦ (abstractObj e d r h q g σ xStar z : EReal) +
+              VariationalAnalysis.charIndicator (learningBox k b) z) nBar :=
+  proximalBCD_tendsto_critical hbcd (isCompact_learningBox k b) (isClosed_learningBox k b)
+    (continuousOn_abstractObj_n e b d r q g hh hσ xStar)
+    (isSubdiffKLFun_abstractObj_of_isLearningStdDev hExp e b d r hh q g hσ xStar hh_def)
+    hx hlamMin_pos hlam_ge hlam_le
+
+/-- General `D`-definable version of Lemma 8 (`lem:convergence`) for `Q = saaObj`, in any
+`D : Real.OMinimalStructure` in which each `h_j(·; σ_j)` is definable on `[0, b]`. -/
+theorem proximalBCD_tendsto_critical_saaObj_of_isDefinable {D : Real.OMinimalStructure}
+    {m k : ℕ} (e b : ℝ) (d : Fin k → ℝ) (r : EuclideanSpace ℝ (Fin m))
+    {h : Fin k → ℝ → ℝ → ℝ} (hh : ∀ j, IsLearningStdDev (h j)) (q : Fin k → Fin m → ℝ)
+    (g : Fin k → Fin m → EuclideanSpace ℝ (Fin m) → ℝ) {σ : Fin k → ℝ} (hσ : ∀ j, 0 < σ j)
+    (hh_def : ∀ j, D.IsDefinableFun {u : Fin 1 → ℝ | u 0 ∈ Set.Icc 0 b}
+      (fun u ↦ h j (u 0) (σ j)))
+    (ζ : ℕ → ℝ) (M : ℕ)
+    {P : EuclideanSpace ℝ (Fin m) → EuclideanSpace ℝ (Fin k) → ℝ}
+    {X : Set (EuclideanSpace ℝ (Fin m))} {lam : ℕ → ℝ}
+    {x : ℕ → EuclideanSpace ℝ (Fin m)} {n : ℕ → EuclideanSpace ℝ (Fin k)}
+    {xStar : EuclideanSpace ℝ (Fin m)} {K₀ : ℕ} {lamMin lamMax : ℝ}
+    (hbcd : IsProximalBCDSeq P (saaObj e d r h q g σ ζ M) X (learningBox k b) lam x n)
+    (hx : ∀ j ≥ K₀, x j = xStar) (hlamMin_pos : 0 < lamMin)
+    (hlam_ge : ∀ j, lamMin ≤ lam j) (hlam_le : ∀ j, lam j ≤ lamMax) :
+    Summable (fun j ↦ ‖n (j + 1) - n j‖) ∧
+      ∃ nBar ∈ learningBox k b, Tendsto n atTop (𝓝 nBar) ∧
+        (0 : EuclideanSpace ℝ (Fin k) →L[ℝ] ℝ) ∈
+          VariationalAnalysis.limitingSubdiff
+            (fun z ↦ (saaObj e d r h q g σ ζ M xStar z : EReal) +
+              VariationalAnalysis.charIndicator (learningBox k b) z) nBar :=
+  proximalBCD_tendsto_critical hbcd (isCompact_learningBox k b) (isClosed_learningBox k b)
+    (continuousOn_saaObj_n e b d r q g hh hσ ζ M xStar)
+    (isSubdiffKLFun_saaObj e b d r q g σ ζ M xStar hh_def fun j t ht ↦
+      ((hh j).1 (σ j) (hσ j) t ht.1).ne')
     hx hlamMin_pos hlam_ge hlam_le
 
 /-! ### Local Stability (`rem:stability`) and Local-Min Convergence (`thm:min_convergence`) -/
@@ -967,6 +1030,50 @@ theorem thm_min_convergence_benchmark {m k : ℕ} [Nonempty (Fin m)] (e b : ℝ)
   subst hx_eq
   exact ⟨hsum, nStar, hnStar, hlim, hstat, hblock, hjoint⟩
 
+/-- General `D`-definable version of `thm:min_convergence`: in any geometric o-minimal structure
+`D` expanding `Real.restrictedAnalyticFamily` (in particular `Real.anDivOMinimalStructure`) in
+which each `h_j(·; σ_j)` is definable on `[0, b]`, once `{x^k}` stabilizes and
+`0 < lamMin ≤ lam k ≤ lamMax`, `{n^k}` automatically converges with finite length to a blockwise
+stationary point, blockwise local minimum, and joint strict local minimum of `F`. -/
+theorem thm_min_convergence_of_isDefinable {D : Real.OMinimalStructure}
+    (hExp : D.IsExpansion Real.restrictedAnalyticFamily) {m k : ℕ} [Nonempty (Fin m)] (e b : ℝ)
+    (d : Fin k → ℝ) (r : EuclideanSpace ℝ (Fin m)) {h : Fin k → ℝ → ℝ → ℝ}
+    (hh : ∀ j, IsLearningStdDev (h j)) {q : Fin k → Fin m → ℝ} (hq : ∀ j i, 0 < q j i)
+    (g : Fin k → Fin m → EuclideanSpace ℝ (Fin m) → ℝ) {σ : Fin k → ℝ} (hσ : ∀ j, 0 < σ j)
+    (hh_def : ∀ j, D.IsDefinableFun {u : Fin 1 → ℝ | u 0 ∈ Set.Icc 0 b}
+      (fun u ↦ h j (u 0) (σ j)))
+    {X : Set (EuclideanSpace ℝ (Fin m))} (hX_fin : X.Finite)
+    {lam : ℕ → ℝ} {x : ℕ → EuclideanSpace ℝ (Fin m)} {n : ℕ → EuclideanSpace ℝ (Fin k)}
+    {xStar : EuclideanSpace ℝ (Fin m)} {K₀ : ℕ} {lamMin lamMax : ℝ}
+    (hbcd : IsProximalBCDSeq (abstractObj e d r h q g σ) (abstractObj e d r h q g σ)
+      X (learningBox k b) lam x n)
+    (hxStar : xStar ∈ X)
+    (hstab : ∀ j ≥ K₀, x j = xStar ∧
+      ∀ z ∈ X, abstractObj e d r h q g σ xStar (n j) ≤ abstractObj e d r h q g σ z (n j))
+    (hlamMin_pos : 0 < lamMin) (hlam_ge : ∀ j, lamMin ≤ lam j)
+    (hlam_le : ∀ j, lam j ≤ lamMax) :
+    Summable (fun j ↦ ‖n (j + 1) - n j‖) ∧
+      ∃ nStar ∈ learningBox k b, Tendsto n atTop (𝓝 nStar) ∧
+        (xStar, nStar) ∈ blockStationarySet (abstractObj e d r h q g σ) X (learningBox k b) ∧
+        IsBlockwiseLocalMin (abstractObj e d r h q g σ) X (learningBox k b) xStar nStar ∧
+        ∃ r₀ > (0 : ℝ), ∀ x' ∈ X ∩ Metric.ball xStar r₀, ∀ n' ∈ learningBox k b,
+          abstractObj e d r h q g σ xStar nStar ≤ abstractObj e d r h q g σ x' n' ∧
+          ((x', n') ≠ (xStar, nStar) →
+            abstractObj e d r h q g σ xStar nStar < abstractObj e d r h q g σ x' n') := by
+  obtain ⟨hsum, nStar, hnStar, hlim, _⟩ :=
+    proximalBCD_tendsto_critical hbcd (isCompact_learningBox k b) (isClosed_learningBox k b)
+      (continuousOn_abstractObj_n e b d r q g hh hσ xStar)
+      (isSubdiffKLFun_abstractObj_of_isLearningStdDev hExp e b d r hh q g hσ xStar hh_def)
+      (fun j hj ↦ (hstab j hj).1) hlamMin_pos hlam_ge hlam_le
+  have hstab' : IsLocalStableAt (abstractObj e d r h q g σ) X x n nStar :=
+    fun _ ↦ ⟨xStar, hxStar, K₀, fun j hj ↦ hstab j hj.le⟩
+  obtain ⟨xBar, _, _, hlim_x, hstat, hblock, hjoint⟩ :=
+    thm_min_convergence e b d r hh hq g hσ hX_fin hbcd hlim hstab' hlam_le
+  have hx_eq : xBar = xStar :=
+    tendsto_nhds_unique hlim_x (tendsto_eventually_const fun j hj ↦ (hstab j hj.le).1)
+  subst hx_eq
+  exact ⟨hsum, nStar, hnStar, hlim, hstat, hblock, hjoint⟩
+
 /-! ### Convergence of the SAA Algorithm (`thm:min_convergence_SAA`) -/
 
 private lemma blockwise_and_joint_of_hasQuadraticGrowthAt {m k : ℕ}
@@ -1146,6 +1253,73 @@ theorem thm_min_convergence_SAA_benchmark_ae {m k : ℕ} (e b : ℝ) (d : Fin k 
       (fun j hj ↦ (hstab j hj).1) hlamMin hlam_ge hlam_le
   have hstab' : IsLocalStableAt
       (saaObj e d r (fun j ↦ benchmarkStdDev (ω j)) q g σ ζ M) X (x ζ) (n ζ) nStarM :=
+    fun _ ↦ ⟨xStarM ζ, hxStarM, K₀ ζ, fun j hj ↦ hstab j hj.le⟩
+  obtain ⟨xBar, _, _, hlim_x, hblock, hstat, hjoint⟩ :=
+    thm_min_convergence_SAA_pathwise e b d r hh q g hσ ζ M hX_fin hbcd hlim hstab'
+      fun xBar _ hx_ev ↦ by
+        obtain ⟨K₁, hK₁⟩ := eventually_atTop.1 hx_ev
+        have hx_eq : xBar = xStarM ζ :=
+          tendsto_nhds_unique (tendsto_eventually_const fun j hj ↦ hK₁ j hj.le)
+            (tendsto_eventually_const fun j hj ↦ (hstab j hj.le).1)
+        rw [hx_eq]
+        exact hqg nStarM hnStarM hlim
+  have hx_eq : xBar = xStarM ζ :=
+    tendsto_nhds_unique hlim_x (tendsto_eventually_const fun j hj ↦ (hstab j hj.le).1)
+  subst hx_eq
+  exact ⟨hsum, nStarM, hnStarM, hlim, hstat (lamMax ζ) hlam_le, hblock, hjoint⟩
+
+/-- General `D`-definable version of `thm:min_convergence_SAA` (a.s. on `N(0, 1)^{⊗ℕ}`): for any
+`D : Real.OMinimalStructure` in which each `h_j(·; σ_j)` is definable on `[0, b]`, once `{x^k}`
+stabilizes with `0 < lamMin ≤ lam k ≤ lamMax`, `isSubdiffKLFun_saaObj` yields finite-length
+convergence of `{n^k}` to a critical point `nStarM`, which under quadratic growth is a blockwise
+and joint strict local minimum of `F_M`. -/
+theorem thm_min_convergence_SAA_of_isDefinable_ae {D : Real.OMinimalStructure} {m k : ℕ}
+    (e b : ℝ) (d : Fin k → ℝ) (r : EuclideanSpace ℝ (Fin m)) {h : Fin k → ℝ → ℝ → ℝ}
+    (hh : ∀ j, IsLearningStdDev (h j)) (q : Fin k → Fin m → ℝ)
+    (g : Fin k → Fin m → EuclideanSpace ℝ (Fin m) → ℝ) {σ : Fin k → ℝ}
+    (hσ : ∀ j, 0 < σ j)
+    (hh_def : ∀ j, D.IsDefinableFun {u : Fin 1 → ℝ | u 0 ∈ Set.Icc 0 b}
+      (fun u ↦ h j (u 0) (σ j)))
+    (M : ℕ) {X : Set (EuclideanSpace ℝ (Fin m))} (hX_fin : X.Finite)
+    {lam : (ℕ → ℝ) → ℕ → ℝ} {x : (ℕ → ℝ) → ℕ → EuclideanSpace ℝ (Fin m)}
+    {n : (ℕ → ℝ) → ℕ → EuclideanSpace ℝ (Fin k)}
+    {xStarM : (ℕ → ℝ) → EuclideanSpace ℝ (Fin m)} {K₀ : (ℕ → ℝ) → ℕ}
+    {lamMin lamMax : (ℕ → ℝ) → ℝ}
+    (hae : ∀ᵐ ζ ∂(Measure.infinitePi fun _ : ℕ ↦ gaussianReal 0 1),
+      IsProximalBCDSeq (saaObj e d r h q g σ ζ M) (saaObj e d r h q g σ ζ M)
+        X (learningBox k b) (lam ζ) (x ζ) (n ζ) ∧
+      xStarM ζ ∈ X ∧
+      (∀ j ≥ K₀ ζ, x ζ j = xStarM ζ ∧
+        ∀ z ∈ X, saaObj e d r h q g σ ζ M (xStarM ζ) (n ζ j) ≤
+          saaObj e d r h q g σ ζ M z (n ζ j)) ∧
+      0 < lamMin ζ ∧ (∀ j, lamMin ζ ≤ lam ζ j) ∧ (∀ j, lam ζ j ≤ lamMax ζ) ∧
+      ∀ nBar ∈ learningBox k b, Tendsto (n ζ) atTop (𝓝 nBar) →
+        HasQuadraticGrowthAt
+          (fun z ↦ (saaObj e d r h q g σ ζ M (xStarM ζ) z : EReal) +
+            VariationalAnalysis.charIndicator (learningBox k b) z) (learningBox k b) nBar) :
+    ∀ᵐ ζ ∂(Measure.infinitePi fun _ : ℕ ↦ gaussianReal 0 1),
+      Summable (fun j ↦ ‖n ζ (j + 1) - n ζ j‖) ∧
+        ∃ nStarM ∈ learningBox k b, Tendsto (n ζ) atTop (𝓝 nStarM) ∧
+          (xStarM ζ, nStarM) ∈ blockStationarySet
+            (saaObj e d r h q g σ ζ M) X (learningBox k b) ∧
+          IsBlockwiseLocalMin
+            (saaObj e d r h q g σ ζ M) X (learningBox k b) (xStarM ζ) nStarM ∧
+          ∃ ε > (0 : ℝ), ∃ r₀ > (0 : ℝ),
+            ∀ x' ∈ X ∩ Metric.ball (xStarM ζ) r₀, ∀ n' ∈ learningBox k b ∩ Metric.ball nStarM ε,
+              saaObj e d r h q g σ ζ M (xStarM ζ) nStarM ≤
+                saaObj e d r h q g σ ζ M x' n' ∧
+              ((x', n') ≠ (xStarM ζ, nStarM) →
+                saaObj e d r h q g σ ζ M (xStarM ζ) nStarM <
+                  saaObj e d r h q g σ ζ M x' n') := by
+  refine hae.mono fun ζ ⟨hbcd, hxStarM, hstab, hlamMin, hlam_ge, hlam_le, hqg⟩ ↦ ?_
+  have hh_ne : ∀ j, ∀ t ∈ Set.Icc 0 b, h j t (σ j) ≠ 0 :=
+    fun j t ht ↦ ((hh j).1 (σ j) (hσ j) t ht.1).ne'
+  obtain ⟨hsum, nStarM, hnStarM, hlim, _⟩ :=
+    proximalBCD_tendsto_critical hbcd (isCompact_learningBox k b) (isClosed_learningBox k b)
+      (continuousOn_saaObj_n e b d r q g hh hσ ζ M (xStarM ζ))
+      (isSubdiffKLFun_saaObj e b d r q g σ ζ M (xStarM ζ) hh_def hh_ne)
+      (fun j hj ↦ (hstab j hj).1) hlamMin hlam_ge hlam_le
+  have hstab' : IsLocalStableAt (saaObj e d r h q g σ ζ M) X (x ζ) (n ζ) nStarM :=
     fun _ ↦ ⟨xStarM ζ, hxStarM, K₀ ζ, fun j hj ↦ hstab j hj.le⟩
   obtain ⟨xBar, _, _, hlim_x, hblock, hstat, hjoint⟩ :=
     thm_min_convergence_SAA_pathwise e b d r hh q g hσ ζ M hX_fin hbcd hlim hstab'

@@ -28,7 +28,7 @@ import Mathlib.Tactic.Ring
 # Certified Rational Bounds for Table 1 Parameters
 
 This module proves certified rational enclosures for the Table 1 steady-state constants of
-`arXiv:2605.29958v1` (`ϕₘ` and `ρ` for `k = 2, 4`, `α_c = π² / 2` and `K(1/√2)` for `k = 3`)
+`arXiv:2605.29958v2` (`ϕₘ` and `ρ` for `k = 2, 4`, `α_c = π² / 2` and `K(1/√2)` for `k = 3`)
 under standard Lean axioms, via monotone Riemann step sums after the desingularizing change of
 variables `w = 1 - t²` on `[0, 1]`.
 
@@ -44,7 +44,7 @@ variables `w = 1 - t²` on `[0, 1]`.
 
 ## Source correspondence
 
-* Table 1 (Sec. 3.1), Sec. 3.3, Sec. 3.4, and Sec. 3.5 (lines 365--366) of `arXiv:2605.29958v1`.
+* Table 1 (Sec. 3.1), Sec. 3.3, Sec. 3.4, and Sec. 3.5 (lines 365--366) of `arXiv:2605.29958v2`.
 
 ## Formalization Notes
 
@@ -527,7 +527,7 @@ theorem rho4_lt : rho4 < (0.165 : ℝ) := by
   have hcube : (65731 / 90000 : ℝ) ^ 3 ≤ integralI2 4 ^ 3 := pow_le_pow_left₀ (by norm_num) hlo2 3
   linarith
 
-/-- Summary of all Table 1 certified rational enclosures (`arXiv:2605.29958v1`). -/
+/-- Summary of all Table 1 certified rational enclosures (`arXiv:2605.29958v2`). -/
 theorem table1_bounds :
     (0.22 : ℝ) < phiM2 ∧ phiM2 < (0.23 : ℝ) ∧
       (3.5 : ℝ) < rho2 ∧ rho2 < (3.7 : ℝ) ∧

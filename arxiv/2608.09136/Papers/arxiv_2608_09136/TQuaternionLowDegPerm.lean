@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: A. Telveenus, "Permutation Polynomials over
-   Z_n and T-quaternion Rings", arXiv:2608.09136 (v1), https://arxiv.org/abs/2608.09136.
+   Z_n and T-quaternion Rings", arXiv:2608.09136 (v2), https://arxiv.org/abs/2608.09136.
    Original paper copyright (c) 2026 A. Telveenus, licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/,
    https://creativecommons.org/licenses/by/4.0/legalcode), provided without warranties (Section 5,
@@ -20,7 +20,7 @@ public import Papers.arxiv_2608_09136.ZModPermPoly
 
 This module formalizes the quadratic and cubic results of Section 4 (`T-quaternions.tex`, lines
 250–326) of A. Telveenus, *"Permutation Polynomials over $\mathbb{Z}_n$ and T-quaternion Rings"*
-(`arXiv:2608.09136v1`), together with complete repaired classifications and counterexamples where
+(`arXiv:2608.09136v2`), together with complete repaired classifications and counterexamples where
 the source coordinate formula for $A X^2 + B X$ omits imaginary cross-terms:
 
 1. **Exact coordinate expansions on $\mathcal{S}_R$**: for any commutative ring $R$ and

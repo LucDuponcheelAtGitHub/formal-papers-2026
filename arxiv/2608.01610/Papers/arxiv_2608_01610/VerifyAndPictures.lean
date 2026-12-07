@@ -2,8 +2,8 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Matthew Fried, "Conjugation invariants
-   determine the metacommutation permutation only up to relabelling", arXiv:2608.01610 (v1),
-   https://arxiv.org/abs/2608.01610v1. Original paper copyright (c) 2026 the author(s), licensed
+   determine the metacommutation permutation only up to relabelling", arXiv:2608.01610 (v2),
+   https://arxiv.org/abs/2608.01610v2. Original paper copyright (c) 2026 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
    statements and proofs translated and formalized in Lean 4; no endorsement by the original
@@ -21,7 +21,7 @@ import Mathlib.Tactic.Ring
 
 This module formalizes Remark 8 (independent Route 2 verification in `ℍ[ZMod 3]` via trace-zero
 lines and its exact agreement with Route 1 metacommutation `piQPerm`) together with Section 5 and
-Figures 1–2 of `arXiv:2608.01610v1` (canonical ring embeddings of `GaussianInt`,
+Figures 1–2 of `arXiv:2608.01610v2` (canonical ring embeddings of `GaussianInt`,
 `QuadraticAlgebra.EisensteinInt`, and `_root_.EisensteinInt` into `HurwitzQuaternion`, planar
 chord multiplication, Cayley–Dickson four-panel expansion, and non-closure of `ℤ[i]` under
 `ρ`-conjugation), under standard Lean axioms.
@@ -46,7 +46,7 @@ chord multiplication, Cayley–Dickson four-panel expansion, and non-closure of 
 
 ## Source correspondence
 
-* `metacommutation_note.tex` (`arXiv:2608.01610v1`):
+* `metacommutation_note.tex` (`arXiv:2608.01610v2`):
   * Section 3, Remark 8: `traceZeroLine3`,
     `conj_mem_leftIdeal_of_metacommutation`, `traceZeroLine3_image_conj_qbar`,
     `traceZeroLine3_image_conj_qbarInv`, `traceZeroLine3_image_conj_qbar_eq_piQPerm`,

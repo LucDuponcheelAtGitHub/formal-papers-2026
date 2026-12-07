@@ -22,7 +22,7 @@ Mathematical formalization of the coupled Local--Global Neural Operator (LGNO) l
 projection head, exact Fourier Neural Operator (FNO) embedding, Table B.1 benchmark instantiations,
 and end-to-end integration with global conservation and supervised training losses in Section 3.2,
 Algorithm 3.1, and Appendix B.1 of Hao Wang, Chi-Wang Shu, and Qi Tang, *LGNO: A Local--Global
-Neural Operator for Hyperbolic Conservation Laws* (`arXiv:2606.18221v1`), verified under standard
+Neural Operator for Hyperbolic Conservation Laws* (`arXiv:2606.18221v2`), verified under standard
 Lean axioms:
 
 1. **Multiplicative coupling and 4-branch residual LGNO layers**: `multCoupling`, `blockIdx4`,

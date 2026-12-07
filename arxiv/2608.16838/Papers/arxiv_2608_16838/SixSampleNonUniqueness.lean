@@ -39,7 +39,7 @@ Prediction" (`arXiv:2608.16838v1`).
 
 ## Main declarations
 
-* `marginalFactor`, `sixSampleMI_ext`, `sixSampleMI`, `sixSampleMI_eq_ext`,
+* `marginalFactor`, `sixSampleMIExt`, `sixSampleMI`, `sixSampleMI_eq_ext`,
   `sixSampleMI_transposePMF`, `sixSampleMI_rowPerm`, `sixSampleMI_colPerm`:
   the 6-sample non-DMI mutual information function, its degree-6 homogeneous extension, and
   transpose / permutation symmetries.
@@ -58,14 +58,14 @@ Prediction" (`arXiv:2608.16838v1`).
 
 * `arxiv-main.tex`: Section 3.3.
 * `app-fixed-sample-proofs.tex`: Appendix A.3 (2-sample marginal estimator lemma, and proof of
-  `\label{thm:dmi-is-not-unique-at-six-samples}`).
+  `Theorem 16`).
 
 ## Source remarks
 
-In `\label{def:six-sample-estimator}` (`app-fixed-sample-proofs.tex`), step (1) writes
+In `Definition 50` (`app-fixed-sample-proofs.tex`), step (1) writes
 $(X_1, \dots, X_6)$ as a minor typographical slip for the first four samples $(X_1, \dots, X_4)$
 passed to a 4-sample binary DMI estimator independently of $(X_5, X_6)$ in step (2). In the
-succinct partial-derivative display of the proof of `\label{thm:dmi-is-not-unique-at-six-samples}`,
+succinct partial-derivative display of the proof of `Theorem 16`,
 the cofactor factor $\jointdistributionentry{3-i}{3-j}$ is written as
 $\jointdistributionentry{i}{j}$; the expanded four-entry formulas and directional derivative
 simplification are exact. All results are proved under standard Lean axioms.
@@ -92,7 +92,7 @@ def marginalFactor (F : PMF (Fin 2 × Fin 2)) : ℝ :=
 
 /-- Homogeneous degree-6 polynomial extension of `sixSampleMI` to all $2 \times 2$ real matrices
 (`app-fixed-sample-proofs.tex`). -/
-def sixSampleMI_ext (M : Matrix (Fin 2) (Fin 2) ℝ) : ℝ :=
+def sixSampleMIExt (M : Matrix (Fin 2) (Fin 2) ℝ) : ℝ :=
   16 * M.det ^ 2 *
     ((M 0 0 + M 0 1 + M 1 0 + M 1 1) ^ 2 +
       (M 0 0 + M 0 1 - M 1 0 - M 1 1) ^ 2 +
@@ -113,7 +113,7 @@ lemma marginalFactor_def (F : PMF (Fin 2 × Fin 2)) :
   (rfl)
 
 lemma sixSampleMI_ext_def (M : Matrix (Fin 2) (Fin 2) ℝ) :
-    sixSampleMI_ext M =
+    sixSampleMIExt M =
       16 * M.det ^ 2 *
         ((M 0 0 + M 0 1 + M 1 0 + M 1 1) ^ 2 +
           (M 0 0 + M 0 1 - M 1 0 - M 1 1) ^ 2 +
@@ -136,13 +136,13 @@ lemma sum_jointMatrix_fin_two (F : PMF (Fin 2 × Fin 2)) :
   simpa [Fin.sum_univ_two, add_assoc] using sum_jointMatrix F
 
 /-- On every $2 \times 2$ joint distribution, `sixSampleMI` agrees with its homogeneous degree-6
-polynomial extension `sixSampleMI_ext`. -/
+polynomial extension `sixSampleMIExt`. -/
 lemma sixSampleMI_eq_ext (F : PMF (Fin 2 × Fin 2)) :
-    sixSampleMI F = sixSampleMI_ext (jointMatrix F) := by
+    sixSampleMI F = sixSampleMIExt (jointMatrix F) := by
   rw [sixSampleMI_def, sixSampleMI_ext_def, sum_jointMatrix_fin_two F, one_pow]
 
 lemma sixSampleMI_ext_transpose (M : Matrix (Fin 2) (Fin 2) ℝ) :
-    sixSampleMI_ext Mᵀ = sixSampleMI_ext M := by
+    sixSampleMIExt Mᵀ = sixSampleMIExt M := by
   simp only [sixSampleMI_ext_def, Matrix.det_transpose, Matrix.transpose_apply]
   ring
 
@@ -182,7 +182,7 @@ private lemma perm_fin_two_cases (σ : Equiv.Perm (Fin 2)) :
 
 private lemma sixSampleMI_ext_permMatrix_mul (σ : Equiv.Perm (Fin 2))
     (M : Matrix (Fin 2) (Fin 2) ℝ) :
-    sixSampleMI_ext (σ.permMatrix ℝ * M) = sixSampleMI_ext M := by
+    sixSampleMIExt (σ.permMatrix ℝ * M) = sixSampleMIExt M := by
   rcases perm_fin_two_cases σ with rfl | rfl
   · simp [Matrix.permMatrix_one]
   · rw [← swapMatrix_eq_permMatrix]
@@ -369,9 +369,9 @@ theorem isUnbiasedEstimator_twoSampleMarginalEstimator :
 
 /-- Six-sample mutual information estimator: multiply Kong's
 4-sample binary DMI estimator on the first 4 samples `(seq 0, ..., seq 3)` by the 2-sample
-marginal estimator on the last 2 samples `(seq 4, seq 5)`. (Step (1) of
-`\label{def:six-sample-estimator}` in `app-fixed-sample-proofs.tex` writes `(X_1, ..., X_6)` as a
-minor typographical slip for the first 4 samples `(X_1, ..., X_4)`.) -/
+marginal estimator on the last 2 samples `(seq 4, seq 5)`. (Step (1) of `Definition 50` in
+`app-fixed-sample-proofs.tex` writes `(X_1, ..., X_6)` as a minor typographical slip for the
+first 4 samples `(X_1, ..., X_4)`.) -/
 def sixSampleEstimator (seq : Fin 6 → Fin 2 × Fin 2) : ℝ :=
   kongEstimatorBinary 2 (fun t : Fin 4 ↦ seq ⟨t.1, by omega⟩) *
     twoSampleMarginalEstimator (fun t : Fin 2 ↦ seq ⟨t.1 + 4, by omega⟩)
@@ -424,7 +424,7 @@ private lemma hasFDerivAt_coord (i j : Fin 2) (M : Matrix (Fin 2) (Fin 2) ℝ) :
   (coordCLM i j).hasFDerivAt
 
 private lemma differentiableAt_sixSampleMI_ext (M : Matrix (Fin 2) (Fin 2) ℝ) :
-    DifferentiableAt ℝ sixSampleMI_ext M := by
+    DifferentiableAt ℝ sixSampleMIExt M := by
   have h00 := hasFDerivAt_coord 0 0 M
   have h01 := hasFDerivAt_coord 0 1 M
   have h10 := hasFDerivAt_coord 1 0 M
@@ -462,19 +462,19 @@ private lemma differentiableAt_sixSampleMI_ext (M : Matrix (Fin 2) (Fin 2) ℝ) 
       16 * X.det ^ 2 *
         ((X 0 0 + X 0 1 + X 1 0 + X 1 1) ^ 2 +
           (X 0 0 + X 0 1 - X 1 0 - X 1 1) ^ 2 +
-          (X 0 0 + X 1 0 - X 0 1 - X 1 1) ^ 2)) = sixSampleMI_ext :=
+          (X 0 0 + X 1 0 - X 0 1 - X 1 1) ^ 2)) = sixSampleMIExt :=
     funext fun X ↦ (sixSampleMI_ext_def X).symm
   rw [heq] at hfull
   exact hfull.differentiableAt
 
-/-- The homogeneous degree-6 extension `sixSampleMI_ext` is everywhere Fréchet differentiable. -/
-theorem differentiable_sixSampleMI_ext : Differentiable ℝ sixSampleMI_ext :=
+/-- The homogeneous degree-6 extension `sixSampleMIExt` is everywhere Fréchet differentiable. -/
+theorem differentiable_sixSampleMI_ext : Differentiable ℝ sixSampleMIExt :=
   differentiableAt_sixSampleMI_ext
 
-/-- Directional derivative of `sixSampleMI_ext` along `colShiftDir (jointMatrix F)` in completed-
+/-- Directional derivative of `sixSampleMIExt` along `colShiftDir (jointMatrix F)` in completed-
 square form (`app-fixed-sample-proofs.tex`). -/
 theorem fderiv_sixSampleMI_ext_colShiftDir (F : PMF (Fin 2 × Fin 2)) :
-    fderiv ℝ sixSampleMI_ext (jointMatrix F) (colShiftDir (jointMatrix F)) =
+    fderiv ℝ sixSampleMIExt (jointMatrix F) (colShiftDir (jointMatrix F)) =
       32 * (jointMatrix F).det ^ 2 *
         (-(jointMatrix F 0 0 + jointMatrix F 1 0 - jointMatrix F 0 1 - jointMatrix F 1 1) ^ 2 -
           7 / 8 - 8 * (jointMatrix F 0 0 + jointMatrix F 0 1 - 5 / 8) ^ 2) := by
@@ -489,8 +489,8 @@ theorem fderiv_sixSampleMI_ext_colShiftDir (F : PMF (Fin 2 × Fin 2)) :
     hsmul.const_add M
   have hfd₀ := (differentiable_sixSampleMI_ext
     (M + (0 : ℝ) • colShiftDir M)).hasFDerivAt.comp_hasDerivAt 0 hline
-  have hfd : HasDerivAt (fun s : ℝ ↦ sixSampleMI_ext (M + s • colShiftDir M))
-      (fderiv ℝ sixSampleMI_ext M (colShiftDir M)) 0 := by
+  have hfd : HasDerivAt (fun s : ℝ ↦ sixSampleMIExt (M + s • colShiftDir M))
+      (fderiv ℝ sixSampleMIExt M (colShiftDir M)) 0 := by
     rw [zero_smul, add_zero] at hfd₀
     exact hfd₀
   have hc : ∀ (c d : ℝ), HasDerivAt (fun s : ℝ ↦ c + s * d) d 0 := fun c d ↦ by
@@ -547,7 +547,7 @@ theorem fderiv_sixSampleMI_ext_colShiftDir (F : PMF (Fin 2 × Fin 2)) :
           (M + s • colShiftDir M) 1 0 - (M + s • colShiftDir M) 1 1) ^ 2 +
         ((M + s • colShiftDir M) 0 0 + (M + s • colShiftDir M) 1 0 -
           (M + s • colShiftDir M) 0 1 - (M + s • colShiftDir M) 1 1) ^ 2)) =
-      fun s : ℝ ↦ sixSampleMI_ext (M + s • colShiftDir M) :=
+      fun s : ℝ ↦ sixSampleMIExt (M + s • colShiftDir M) :=
     funext fun s ↦ (sixSampleMI_ext_def _).symm
   rw [heq] at hmul
   rw [hfd.unique hmul]
@@ -557,7 +557,7 @@ theorem fderiv_sixSampleMI_ext_colShiftDir (F : PMF (Fin 2 × Fin 2)) :
   ring
 
 lemma fderiv_sixSampleMI_ext_colShiftDir_nonpos (F : PMF (Fin 2 × Fin 2)) :
-    fderiv ℝ sixSampleMI_ext (jointMatrix F) (colShiftDir (jointMatrix F)) ≤ 0 := by
+    fderiv ℝ sixSampleMIExt (jointMatrix F) (colShiftDir (jointMatrix F)) ≤ 0 := by
   rw [fderiv_sixSampleMI_ext_colShiftDir F]
   have hdet : 0 ≤ 32 * (jointMatrix F).det ^ 2 := by positivity
   have hfac :
@@ -573,10 +573,10 @@ theorem isMutualInformation_sixSampleMI : IsMutualInformation sixSampleMI := by
   have hrow_dpi :
       ∀ (F : PMF (Fin 2 × Fin 2)) (S : Matrix (Fin 2) (Fin 2) ℝ) (hS : IsColStochasticRect S),
         sixSampleMI (rowGarble S hS F) ≤ sixSampleMI F := by
-    have hiff := binary_alphabet_row_dpi_iff_deriv sixSampleMI_ext differentiable_sixSampleMI_ext
+    have hiff := binary_alphabet_row_dpi_iff_deriv sixSampleMIExt differentiable_sixSampleMI_ext
     have h_ext :
         ∀ (F : PMF (Fin 2 × Fin 2)) (S : Matrix (Fin 2) (Fin 2) ℝ) (hS : IsColStochasticRect S),
-          sixSampleMI_ext (jointMatrix (rowGarble S hS F)) ≤ sixSampleMI_ext (jointMatrix F) :=
+          sixSampleMIExt (jointMatrix (rowGarble S hS F)) ≤ sixSampleMIExt (jointMatrix F) :=
       hiff.mpr ⟨fun F σ ↦ by
           rw [← sixSampleMI_eq_ext, ← sixSampleMI_eq_ext]
           exact sixSampleMI_rowPerm σ F,

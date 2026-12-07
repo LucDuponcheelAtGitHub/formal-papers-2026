@@ -1,5 +1,7 @@
 # Unwithered Majorana fermions in the bulk of a quantum chain (`arXiv:2607.29615v1`)
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 ## Source & Attribution
 
 - **Title**: *Unwithered Majorana fermions in the bulk of a quantum chain*

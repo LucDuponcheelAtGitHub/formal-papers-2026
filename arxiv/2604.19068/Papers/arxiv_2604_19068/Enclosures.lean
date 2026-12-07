@@ -10,20 +10,23 @@ module
    and proofs translated and formalized in Lean 4; no endorsement by the original authors or
    copyright holders is implied. See README.md. -/
 
+public import Papers.arxiv_2604_19068.AprioriCheck
 public import Papers.arxiv_2604_19068.LogNormTube
+public import Papers.arxiv_2604_19068.Scaffold
 
 import Mathlib.Analysis.Calculus.ContDiff.Operations
 import Mathlib.Analysis.Normed.Lp.PiLp
+import Mathlib.Analysis.SpecialFunctions.ExpDeriv
 import Mathlib.MeasureTheory.Integral.IntervalIntegral.FundThmCalculus
-import Mathlib.Topology.Connected.Basic
 
 /-!
-# Taylor Tube Enclosures, Direct Method Combination, and Admissible Scaffolds
+# Taylor Tube Enclosures and Direct Method Combination
 
-Formalization of Sections 3 and 4 of *Taylor Tube Method for Validated IVP*:
+Formalization of Section 4 of *Taylor Tube Method for Validated IVP* (also re-exporting
+`AprioriCheck` and `Scaffold`):
 
 1. **Taylor Tube Enclosures** (`taylorTubeRadius`, `taylorTubeFullSet`,
-   `taylorTube_endEnclosure`, `taylorTube_fullEnclosure`, `\label{thm:taylorTube}`):
+   `taylorTube_endEnclosure`, `taylorTube_fullEnclosure`, Theorem 1):
    for an admissible triple `(E₀, h, F₁)` with `E₀ = Metric.closedBall q₀ r₀`, step size
    `0 < hbar ≤ min h (hTaylor p h Mbar μbar δ)`, logarithmic-norm bound `μbar` on `F₁`, and
    derivative bound `Mbar ≥ ‖f^{[p+1]}(F₁)‖`:
@@ -32,19 +35,15 @@ Formalization of Sections 3 and 4 of *Taylor Tube Method for Validated IVP*:
    * (b) `taylorCurve f p q₀ hbar '' Set.Icc 0 h + IntervalBox.centered 0 r` with
      `r = δ + max r₀ (r₀ * Real.exp (μbar * h))` is a full-enclosure of `(E₀, h)`.
 2. **Direct Method and Combined Enclosures** (`directPoint`, `directPointError`,
-   `directRangeError`, `directEnclosure`, `directFullEnclosure`, `\label{eq:direct}`,
-   `combinedEndEnclosure`, `combinedFullEnclosure`, `\label{eq:E1h1}`):
-   Nedialkov–Jackson–Corliss Taylor-series enclosure formula with Jacobian range term, soundness
-   inclusions (`endSet_subset_directEnclosure`, `imageSet_subset_directFullEnclosure`), and
-   hybrid intersection enclosure `E₁(h)` combining the Direct Method with the Taylor Tube.
-3. **A Priori Step-Image Inclusion Check** (`imageSet_subset_of_taylorApriori`,
-   `\label{eq:image1}`): topological connectedness bootstrap proving `imageSet f {qᵢ} hbar ⊆ F₁`
-   from the single-step Taylor box enclosure `T^p_{qᵢ}([0, hbar]) + [-r, r]^n ⊆ F₁`.
-4. **Scaffold Data Structure and Stage Refinement** (`IsAdmissibleTriple`, `IsAdmissibleQuad`,
-   `ScaffoldStage`, `AdmissibleScaffold`, `\label{seqAB}`, `\label{refineStage}`): multi-stage
-   enclosure scaffolds, terminal end-enclosure composition, union full-enclosure, stage
-   extension (`extend`), stage refinement (`refineStage`), and initial-box subdivision
-   inheritance (`restrictInit`).
+   `directRangeError`, `directEnclosure`, `directFullEnclosure`, Section 4,
+   `combinedEndEnclosure`, `combinedTermwiseBoxEndEnclosure`, `combinedFullEnclosure`):
+   Nedialkov–Jackson–Corliss Taylor-series enclosure formula with Jacobian
+   range term, soundness inclusions (`endSet_subset_directEnclosure`,
+   `imageSet_subset_directFullEnclosure`), hybrid intersection enclosure `E₁(h)` combining the
+   Direct Method with the Taylor Tube, soundness of the literal termwise `IntervalBox` formula for
+   `0 < h ≤ hbar` (`combinedTermwiseBoxEndEnclosure_isEndEnclosure`), and counterexample showing
+   unsoundness of the literal `p = k - 1` termwise formula when `h > hbar`
+   (`literalTermwiseEndEnclosure_not_isEndEnclosure_of_gt`).
 
 ## Main declarations
 
@@ -57,25 +56,22 @@ Formalization of Sections 3 and 4 of *Taylor Tube Method for Validated IVP*:
   `Papers.«arxiv-2604.19068».endSet_subset_directEnclosure`,
   `Papers.«arxiv-2604.19068».imageSet_subset_directFullEnclosure`.
 * `Papers.«arxiv-2604.19068».combinedEndEnclosure`,
+  `Papers.«arxiv-2604.19068».combinedTermwiseBoxEndEnclosure`,
   `Papers.«arxiv-2604.19068».combinedFullEnclosure`,
   `Papers.«arxiv-2604.19068».combinedEndEnclosure_isEndEnclosure`,
+  `Papers.«arxiv-2604.19068».combinedTermwiseBoxEndEnclosure_isEndEnclosure`,
+  `Papers.«arxiv-2604.19068».literalTermwiseEndEnclosure_not_isEndEnclosure_of_gt`,
   `Papers.«arxiv-2604.19068».combinedFullEnclosure_isFullEnclosure`.
-* `Papers.«arxiv-2604.19068».imageSet_subset_of_taylorApriori`.
-* `Papers.«arxiv-2604.19068».IsAdmissibleTriple`, `Papers.«arxiv-2604.19068».IsAdmissibleQuad`,
-  `Papers.«arxiv-2604.19068».ScaffoldStage`, `Papers.«arxiv-2604.19068».AdmissibleScaffold`.
 
 ## Source correspondence
 
-* `inc/3-overview.tex` (`Section 3: Overview of the End-Cover
-  Algorithm`, `\label{seqAB}`, `\label{refineStage}`) -> `IsAdmissibleTriple`, `IsAdmissibleQuad`,
-  `ScaffoldStage`, `AdmissibleScaffold`.
 * `inc/4-algo.tex` (`Section 4: Refining End- and Full-Enclosures
-  with Taylor Tubes`, `\label{eq:direct}`, `\label{thm:taylorTube}`, `\label{eq:E1h1}`,
-  `\label{eq:image1}`) -> `directEnclosure`, `taylorTube_endEnclosure`,
-  `taylorTube_fullEnclosure`, `combinedEndEnclosure`, `imageSet_subset_of_taylorApriori`.
+  with Taylor Tubes`, Direct Method, Theorem 1, combined enclosure `E₁(h)`) ->
+  `directEnclosure`, `taylorTube_endEnclosure`, `taylorTube_fullEnclosure`,
+  `combinedEndEnclosure`, `combinedTermwiseBoxEndEnclosure`.
 -/
 
-@[expose] public section
+public section
 
 open Filter MeasureTheory Metric Set Topology
 open scoped ContDiff ENNReal InnerProductSpace NNReal Pointwise
@@ -84,13 +80,12 @@ namespace Papers.arxiv_2604_19068
 
 noncomputable section
 
-/-! ### 1. Taylor Tube Enclosures (`\label{thm:taylorTube}`) -/
+/-! ### 1. Taylor Tube Enclosures (Theorem 1) -/
 
 section TaylorTubeTheorem
 
-/-- Full-enclosure box half-width `r = δ + max r₀ (r₀ * exp(μbar * h))` from Theorem 1(b)
-(`\label{thm:taylorTube}`). -/
-def taylorTubeRadius (r₀ μbar h δ : ℝ) : ℝ :=
+/-- Full-enclosure box half-width `r = δ + max r₀ (r₀ * exp(μbar * h))` from Theorem 1(b). -/
+@[expose] def taylorTubeRadius (r₀ μbar h δ : ℝ) : ℝ :=
   δ + max r₀ (r₀ * Real.exp (μbar * h))
 
 /-- Defining formula for `taylorTubeRadius`. -/
@@ -121,7 +116,7 @@ theorem mul_exp_add_le_taylorTubeRadius {r₀ μbar h δ t : ℝ}
   linarith
 
 /-- Exact supremum characterization `sSup {r₀ * exp(μbar * t) + δ | t ∈ [0, h]} =
-taylorTubeRadius r₀ μbar h δ` for `0 ≤ r₀` and `0 ≤ h` (`\label{thm:taylorTube}`(b)). -/
+taylorTubeRadius r₀ μbar h δ` for `0 ≤ r₀` and `0 ≤ h` (Theorem 1(b)). -/
 theorem taylorTubeRadius_eq_sSup {r₀ μbar h δ : ℝ} (hr₀ : 0 ≤ r₀) (hh : 0 ≤ h) :
     sSup ((fun t ↦ r₀ * Real.exp (μbar * t) + δ) '' Set.Icc 0 h) =
       taylorTubeRadius r₀ μbar h δ := by
@@ -146,15 +141,23 @@ theorem taylorTubeRadius_eq_sSup {r₀ μbar h δ : ℝ} (hr₀ : 0 ≤ r₀) (h
     · rw [max_eq_right hle]; linarith
     · rw [max_eq_left hge]; linarith
 
-/-- Full-enclosure Minkowski-sum set `T^p_{q₀, hbar}([0, h]) + [-r, r]^n` from Theorem 1(b)
-(`\label{thm:taylorTube}`). -/
-def taylorTubeFullSet {n : ℕ}
+/-- Full-enclosure Minkowski-sum set `T^p_{q₀, hbar}([0, h]) + [-r, r]^n` from Theorem 1(b). -/
+@[expose] def taylorTubeFullSet {n : ℕ}
     (f : EuclideanSpace ℝ (Fin n) → EuclideanSpace ℝ (Fin n))
     (p : ℕ) (q₀ : EuclideanSpace ℝ (Fin n)) (hbar h r₀ μbar δ : ℝ) :
     Set (EuclideanSpace ℝ (Fin n)) :=
   (taylorCurve f p q₀ hbar '' Set.Icc 0 h) +
     ((IntervalBox.centered 0 (taylorTubeRadius r₀ μbar h δ) : IntervalBox n) :
       Set (EuclideanSpace ℝ (Fin n)))
+
+/-- Defining formula for `taylorTubeFullSet`. -/
+theorem taylorTubeFullSet_def {n : ℕ}
+    (f : EuclideanSpace ℝ (Fin n) → EuclideanSpace ℝ (Fin n))
+    (p : ℕ) (q₀ : EuclideanSpace ℝ (Fin n)) (hbar h r₀ μbar δ : ℝ) :
+    taylorTubeFullSet f p q₀ hbar h r₀ μbar δ =
+      (taylorCurve f p q₀ hbar '' Set.Icc 0 h) +
+        ((IntervalBox.centered 0 (taylorTubeRadius r₀ μbar h δ) : IntervalBox n) :
+          Set (EuclideanSpace ℝ (Fin n))) := rfl
 
 /-- Trajectory-to-Taylor-curve error bound `‖x t - taylorCurve f p q₀ hbar t‖ ≤
 r₀ * exp(μbar * t) + δ` for any IVP solution `x` starting in `Metric.closedBall q₀ r₀`. -/
@@ -196,7 +199,7 @@ theorem norm_sub_taylorCurve_le_of_mem_closedBall {n p : ℕ}
         rw [norm_sub_rev (x₀ t) (taylorCurve f p q₀ hbar t)]
     _ ≤ r₀ * Real.exp (μbar * t) + δ := add_le_add hsep hct
 
-/-- **Theorem 1(a) (`\label{thm:taylorTube}`)**: under the Taylor Tube hypotheses on an
+/-- **Theorem 1(a) (Section 4)**: under the Taylor Tube hypotheses on an
 admissible triple `(Metric.closedBall q₀ r₀, h, F₁)`, the Euclidean ball
 `Metric.closedBall (taylorCurve f p q₀ hbar h) (r₀ * Real.exp (μbar * h) + δ)` is an
 end-enclosure of `endSet f (Metric.closedBall q₀ r₀) h`. -/
@@ -221,7 +224,7 @@ theorem taylorTube_endEnclosure {n p : ℕ}
   exact norm_sub_taylorCurve_le_of_mem_closedBall hp hr₀ hh hhbar hδ hf hF₁c hwp hF₁
     hμ hM hhbar_le himg hx ⟨hh.le, le_rfl⟩
 
-/-- **Theorem 1(b) (`\label{thm:taylorTube}`)**: under the Taylor Tube hypotheses on an
+/-- **Theorem 1(b) (Section 4)**: under the Taylor Tube hypotheses on an
 admissible triple `(Metric.closedBall q₀ r₀, h, F₁)`, the Minkowski sum
 `taylorCurve f p q₀ hbar '' Set.Icc 0 h + IntervalBox.centered 0 r` with
 `r = δ + max r₀ (r₀ * Real.exp (μbar * h))` is a full-enclosure of
@@ -258,27 +261,48 @@ theorem taylorTube_fullEnclosure {n p : ℕ}
 
 end TaylorTubeTheorem
 
-/-! ### 2. Direct Method (`\label{eq:direct}`) and Combined Enclosures (`\label{eq:E1h1}`) -/
+/-! ### 2. Direct Method and Combined Enclosures (Section 4) -/
 
 section DirectAndCombined
 
 /-- Point term `∑_{i=0}^{k-1} h^i f^{[i]}(m(E₀)) = T^{k-1}_{m(E₀)}(h)` of the Direct Method
-(`\label{eq:direct}`). -/
-def directPoint {n : ℕ}
+(Section 4). -/
+@[expose] def directPoint {n : ℕ}
     (f : EuclideanSpace ℝ (Fin n) → EuclideanSpace ℝ (Fin n))
     (k : ℕ) (E₀ : IntervalBox n) (h : ℝ) : EuclideanSpace ℝ (Fin n) :=
   taylorPoly f (k - 1) E₀.mid h
 
-/-- Point error set `h^k f^{[k]}(F₁)` of the Direct Method (`\label{eq:direct}`). -/
-def directPointError {n : ℕ}
+/-- Defining formula for `directPoint`. -/
+theorem directPoint_def {n : ℕ}
+    (f : EuclideanSpace ℝ (Fin n) → EuclideanSpace ℝ (Fin n))
+    (k : ℕ) (E₀ : IntervalBox n) (h : ℝ) :
+    directPoint f k E₀ h = taylorPoly f (k - 1) E₀.mid h := rfl
+
+/-- Point error set `h^k f^{[k]}(F₁)` of the Direct Method (Section 4). -/
+@[expose] def directPointError {n : ℕ}
     (f : EuclideanSpace ℝ (Fin n) → EuclideanSpace ℝ (Fin n))
     (k : ℕ) (F₁ : Set (EuclideanSpace ℝ (Fin n))) (h : ℝ) :
     Set (EuclideanSpace ℝ (Fin n)) :=
   {v | ∃ y ∈ F₁, v = h ^ k • normalizedTaylorCoeff f k y}
 
+/-- Defining formula for `directPointError`. -/
+theorem directPointError_def {n : ℕ}
+    (f : EuclideanSpace ℝ (Fin n) → EuclideanSpace ℝ (Fin n))
+    (k : ℕ) (F₁ : Set (EuclideanSpace ℝ (Fin n))) (h : ℝ) :
+    directPointError f k F₁ h =
+      {v | ∃ y ∈ F₁, v = h ^ k • normalizedTaylorCoeff f k y} := rfl
+
+/-- Membership characterization for `directPointError`. -/
+theorem mem_directPointError_iff {n : ℕ}
+    (f : EuclideanSpace ℝ (Fin n) → EuclideanSpace ℝ (Fin n))
+    (k : ℕ) (F₁ : Set (EuclideanSpace ℝ (Fin n))) (h : ℝ)
+    (v : EuclideanSpace ℝ (Fin n)) :
+    v ∈ directPointError f k F₁ h ↔ ∃ y ∈ F₁, v = h ^ k • normalizedTaylorCoeff f k y :=
+  Iff.rfl
+
 /-- Jacobian range-enclosure set `(∫_0^1 D(T^{k-1}_{·}(h))(m(E₀) + u (x₀ - m(E₀))) du) (x₀ - m(E₀))`
-for `x₀ ∈ E₀` (`\label{eq:direct}`). -/
-def directRangeError {n : ℕ}
+for `x₀ ∈ E₀` (Section 4). -/
+@[expose] def directRangeError {n : ℕ}
     (f : EuclideanSpace ℝ (Fin n) → EuclideanSpace ℝ (Fin n))
     (k : ℕ) (E₀ : IntervalBox n) (h : ℝ) :
     Set (EuclideanSpace ℝ (Fin n)) :=
@@ -287,20 +311,56 @@ def directRangeError {n : ℕ}
       fderiv ℝ (fun y ↦ taylorPoly f (k - 1) y h) (E₀.mid + u • (x₀ - E₀.mid)))
       (x₀ - E₀.mid)}
 
-/-- Direct Method end-enclosure `Direct(E₀, h, F₁)` (`\label{eq:direct}`). -/
-def directEnclosure {n : ℕ}
+/-- Defining formula for `directRangeError`. -/
+theorem directRangeError_def {n : ℕ}
+    (f : EuclideanSpace ℝ (Fin n) → EuclideanSpace ℝ (Fin n))
+    (k : ℕ) (E₀ : IntervalBox n) (h : ℝ) :
+    directRangeError f k E₀ h =
+      {v | ∃ x₀ ∈ (E₀ : Set (EuclideanSpace ℝ (Fin n))),
+        v = (∫ u in (0 : ℝ)..1,
+          fderiv ℝ (fun y ↦ taylorPoly f (k - 1) y h) (E₀.mid + u • (x₀ - E₀.mid)))
+          (x₀ - E₀.mid)} := rfl
+
+/-- Membership characterization for `directRangeError`. -/
+theorem mem_directRangeError_iff {n : ℕ}
+    (f : EuclideanSpace ℝ (Fin n) → EuclideanSpace ℝ (Fin n))
+    (k : ℕ) (E₀ : IntervalBox n) (h : ℝ)
+    (v : EuclideanSpace ℝ (Fin n)) :
+    v ∈ directRangeError f k E₀ h ↔
+      ∃ x₀ ∈ (E₀ : Set (EuclideanSpace ℝ (Fin n))),
+        v = (∫ u in (0 : ℝ)..1,
+          fderiv ℝ (fun y ↦ taylorPoly f (k - 1) y h) (E₀.mid + u • (x₀ - E₀.mid)))
+          (x₀ - E₀.mid) := Iff.rfl
+
+/-- Direct Method end-enclosure `Direct(E₀, h, F₁)` (Section 4). -/
+@[expose] def directEnclosure {n : ℕ}
     (f : EuclideanSpace ℝ (Fin n) → EuclideanSpace ℝ (Fin n))
     (k : ℕ) (E₀ : IntervalBox n) (F₁ : Set (EuclideanSpace ℝ (Fin n))) (h : ℝ) :
     Set (EuclideanSpace ℝ (Fin n)) :=
   {directPoint f k E₀ h} + closedConvexHull ℝ (directPointError f k F₁ h) +
     directRangeError f k E₀ h
 
-/-- Direct Method full-enclosure `Direct(E₀, [0, h], F₁)` (`\label{eq:direct}`). -/
-def directFullEnclosure {n : ℕ}
+/-- Defining formula for `directEnclosure`. -/
+theorem directEnclosure_def {n : ℕ}
+    (f : EuclideanSpace ℝ (Fin n) → EuclideanSpace ℝ (Fin n))
+    (k : ℕ) (E₀ : IntervalBox n) (F₁ : Set (EuclideanSpace ℝ (Fin n))) (h : ℝ) :
+    directEnclosure f k E₀ F₁ h =
+      {directPoint f k E₀ h} + closedConvexHull ℝ (directPointError f k F₁ h) +
+        directRangeError f k E₀ h := rfl
+
+/-- Direct Method full-enclosure `Direct(E₀, [0, h], F₁)` (Section 4). -/
+@[expose] def directFullEnclosure {n : ℕ}
     (f : EuclideanSpace ℝ (Fin n) → EuclideanSpace ℝ (Fin n))
     (k : ℕ) (E₀ : IntervalBox n) (F₁ : Set (EuclideanSpace ℝ (Fin n))) (h : ℝ) :
     Set (EuclideanSpace ℝ (Fin n)) :=
   ⋃ s ∈ Set.Icc 0 h, directEnclosure f k E₀ F₁ s
+
+/-- Defining formula for `directFullEnclosure`. -/
+theorem directFullEnclosure_def {n : ℕ}
+    (f : EuclideanSpace ℝ (Fin n) → EuclideanSpace ℝ (Fin n))
+    (k : ℕ) (E₀ : IntervalBox n) (F₁ : Set (EuclideanSpace ℝ (Fin n))) (h : ℝ) :
+    directFullEnclosure f k E₀ F₁ h =
+      ⋃ s ∈ Set.Icc 0 h, directEnclosure f k E₀ F₁ s := rfl
 
 private lemma contDiff_taylorPoly {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
     {f : E → E} {m : ℕ} (hf : ContDiff ℝ (m : ℕ∞ω) f) (h : ℝ) :
@@ -377,7 +437,7 @@ private lemma directRangeError_integral_eq {n : ℕ}
     _ = taylorPoly f (k - 1) (γ 1) h - taylorPoly f (k - 1) (γ 0) h := hftc
     _ = taylorPoly f (k - 1) x₀ h - taylorPoly f (k - 1) q h := by simp [γ]
 
-/-- Soundness of the Direct Method end-enclosure (`\label{eq:direct}`): for `k ≥ 1`, `0 ≤ h`,
+/-- Soundness of the Direct Method end-enclosure (Section 4): for `k ≥ 1`, `0 ≤ h`,
 `f ∈ C^k`, and any full-enclosure `F₁` of `(E₀, h)`, `Direct(E₀, h, F₁)` is an end-enclosure
 for `(E₀, h)`. -/
 theorem endSet_subset_directEnclosure {n k : ℕ}
@@ -425,7 +485,7 @@ theorem endSet_subset_directEnclosure {n k : ℕ}
     taylorPoly f (k - 1) (x 0) h - directPoint f k E₀ h, hrng, ?_⟩
   abel_nf
 
-/-- Soundness of the Direct Method full-enclosure (`\label{eq:direct}`): for `k ≥ 1`,
+/-- Soundness of the Direct Method full-enclosure (Section 4): for `k ≥ 1`,
 `f ∈ C^k`, and any admissible pair `(E₀, h, F₁)`, `Direct(E₀, [0, h], F₁)` is a full-enclosure
 for `(E₀, h)`. -/
 theorem imageSet_subset_directFullEnclosure {n k : ℕ}
@@ -443,11 +503,11 @@ theorem imageSet_subset_directFullEnclosure {n k : ℕ}
     (hF₁.mono_time hwp hf1.locallyLipschitz hs.2)
     ⟨x, hx.restrict_Icc hs.2, rfl⟩
 
-/-- Combined end-enclosure `E₁(h)` (`\label{eq:E1h1}`), intersecting `Direct(E₀, h, F₁)` with the
+/-- Combined end-enclosure `E₁(h)` (Section 4), intersecting `Direct(E₀, h, F₁)` with the
 Taylor Tube ball `Ball_{T^p_{q₀, hbar}(h)}(r₀ e^{μbar h} + δ)` when `p ≠ k - 1`, and with the
 sum of `T^p_{m(E₀), hbar}(h)` (which equals `T^{k-1}_{m(E₀)}(h)` when `h ≤ hbar`) and the `δ`-
 and `r₀ e^{μbar h}`-boxes when `p = k - 1`. -/
-def combinedEndEnclosure {n : ℕ}
+@[expose] def combinedEndEnclosure {n : ℕ}
     (f : EuclideanSpace ℝ (Fin n) → EuclideanSpace ℝ (Fin n))
     (k p : ℕ) (E₀ : IntervalBox n) (F₁ : Set (EuclideanSpace ℝ (Fin n)))
     (h hbar r₀ μbar δ : ℝ) : Set (EuclideanSpace ℝ (Fin n)) :=
@@ -461,6 +521,45 @@ def combinedEndEnclosure {n : ℕ}
         ((IntervalBox.centered 0 (r₀ * Real.exp (μbar * h)) : IntervalBox n) :
           Set (EuclideanSpace ℝ (Fin n))))
 
+/-- Defining formula for `combinedEndEnclosure`. -/
+theorem combinedEndEnclosure_def {n : ℕ}
+    (f : EuclideanSpace ℝ (Fin n) → EuclideanSpace ℝ (Fin n))
+    (k p : ℕ) (E₀ : IntervalBox n) (F₁ : Set (EuclideanSpace ℝ (Fin n)))
+    (h hbar r₀ μbar δ : ℝ) :
+    combinedEndEnclosure f k p E₀ F₁ h hbar r₀ μbar δ =
+      if p ≠ k - 1 then
+        directEnclosure f k E₀ F₁ h ∩
+          Metric.closedBall (taylorCurve f p E₀.mid hbar h) (r₀ * Real.exp (μbar * h) + δ)
+      else
+        directEnclosure f k E₀ F₁ h ∩
+          ({taylorCurve f p E₀.mid hbar h} +
+            ((IntervalBox.centered 0 δ : IntervalBox n) : Set (EuclideanSpace ℝ (Fin n))) +
+            ((IntervalBox.centered 0 (r₀ * Real.exp (μbar * h)) : IntervalBox n) :
+              Set (EuclideanSpace ℝ (Fin n)))) := rfl
+
+/-- Branch characterization of `combinedEndEnclosure` when `p ≠ k - 1`. -/
+theorem combinedEndEnclosure_of_ne {n : ℕ}
+    (f : EuclideanSpace ℝ (Fin n) → EuclideanSpace ℝ (Fin n))
+    {k p : ℕ} (hpk : p ≠ k - 1) (E₀ : IntervalBox n) (F₁ : Set (EuclideanSpace ℝ (Fin n)))
+    (h hbar r₀ μbar δ : ℝ) :
+    combinedEndEnclosure f k p E₀ F₁ h hbar r₀ μbar δ =
+      directEnclosure f k E₀ F₁ h ∩
+        Metric.closedBall (taylorCurve f p E₀.mid hbar h) (r₀ * Real.exp (μbar * h) + δ) := by
+  simp [combinedEndEnclosure_def, hpk]
+
+/-- Branch characterization of `combinedEndEnclosure` when `p = k - 1`. -/
+theorem combinedEndEnclosure_of_eq {n : ℕ}
+    (f : EuclideanSpace ℝ (Fin n) → EuclideanSpace ℝ (Fin n))
+    {k p : ℕ} (hpk : p = k - 1) (E₀ : IntervalBox n) (F₁ : Set (EuclideanSpace ℝ (Fin n)))
+    (h hbar r₀ μbar δ : ℝ) :
+    combinedEndEnclosure f k p E₀ F₁ h hbar r₀ μbar δ =
+      directEnclosure f k E₀ F₁ h ∩
+        ({taylorCurve f p E₀.mid hbar h} +
+          ((IntervalBox.centered 0 δ : IntervalBox n) : Set (EuclideanSpace ℝ (Fin n))) +
+          ((IntervalBox.centered 0 (r₀ * Real.exp (μbar * h)) : IntervalBox n) :
+            Set (EuclideanSpace ℝ (Fin n)))) := by
+  simp [combinedEndEnclosure_def, hpk]
+
 /-- When `p = k - 1` and `0 ≤ h < hbar`, `taylorCurve f p E₀.mid hbar h = directPoint f k E₀ h`,
 so the second term in `combinedEndEnclosure` reduces to `{directPoint f k E₀ h} + Box(δ) +
 Box(r₀ e^{μbar h})`. -/
@@ -472,14 +571,535 @@ theorem taylorCurve_eq_directPoint_of_lt {n k p : ℕ}
     Nat.floor_eq_zero.mpr ((div_lt_one (lt_of_le_of_lt hh hlt)).mpr hlt)
   simp [taylorCurve_def, directPoint, hp, hfloor]
 
+/-- When `p = k - 1` and `0 ≤ h ≤ hbar` with `0 < hbar`,
+`taylorCurve f p E₀.mid hbar h = directPoint f k E₀ h`. -/
+theorem taylorCurve_eq_directPoint_of_le {n k p : ℕ}
+    (f : EuclideanSpace ℝ (Fin n) → EuclideanSpace ℝ (Fin n))
+    (E₀ : IntervalBox n) {h hbar : ℝ} (hp : p = k - 1) (hh : 0 ≤ h) (hhbar : 0 < hbar)
+    (hle : h ≤ hbar) :
+    taylorCurve f p E₀.mid hbar h = directPoint f k E₀ h := by
+  rcases hle.eq_or_lt with rfl | hlt
+  · have h1 : h = (1 : ℕ) * h := by simp
+    calc taylorCurve f p E₀.mid h h
+        = taylorCurve f p E₀.mid h ((1 : ℕ) * h) := congrArg (taylorCurve f p E₀.mid h) h1
+      _ = taylorSeq f p E₀.mid h 1 := taylorCurve_nat_mul hhbar 1
+      _ = taylorPoly f p E₀.mid h := rfl
+      _ = directPoint f k E₀ h := by simp [directPoint, hp]
+  · exact taylorCurve_eq_directPoint_of_lt f E₀ hp hh hlt
+
+/-- Literal termwise `IntervalBox` formula for the `p = k - 1` branch of `E₁(h)`
+(`inc/4-algo.tex:77-89`):
+`T^{k-1}_{m(E₀)}(h) + (PE_box ∩ Box(δ)) + (RE_box ∩ Box(r₀ e^{μbar h}))`. -/
+@[expose] def combinedTermwiseBoxEndEnclosure {n : ℕ}
+    (f : EuclideanSpace ℝ (Fin n) → EuclideanSpace ℝ (Fin n))
+    (k : ℕ) (E₀ PE_box RE_box : IntervalBox n) (h r₀ μbar δ : ℝ) :
+    Set (EuclideanSpace ℝ (Fin n)) :=
+  {directPoint f k E₀ h} +
+    ((PE_box : Set (EuclideanSpace ℝ (Fin n))) ∩
+      ((IntervalBox.centered 0 δ : IntervalBox n) : Set (EuclideanSpace ℝ (Fin n)))) +
+    ((RE_box : Set (EuclideanSpace ℝ (Fin n))) ∩
+      ((IntervalBox.centered 0 (r₀ * Real.exp (μbar * h)) : IntervalBox n) :
+        Set (EuclideanSpace ℝ (Fin n))))
+
+/-- Defining formula for `combinedTermwiseBoxEndEnclosure`. -/
+theorem combinedTermwiseBoxEndEnclosure_def {n : ℕ}
+    (f : EuclideanSpace ℝ (Fin n) → EuclideanSpace ℝ (Fin n))
+    (k : ℕ) (E₀ PE_box RE_box : IntervalBox n) (h r₀ μbar δ : ℝ) :
+    combinedTermwiseBoxEndEnclosure f k E₀ PE_box RE_box h r₀ μbar δ =
+      {directPoint f k E₀ h} +
+        ((PE_box : Set (EuclideanSpace ℝ (Fin n))) ∩
+          ((IntervalBox.centered 0 δ : IntervalBox n) : Set (EuclideanSpace ℝ (Fin n)))) +
+        ((RE_box : Set (EuclideanSpace ℝ (Fin n))) ∩
+          ((IntervalBox.centered 0 (r₀ * Real.exp (μbar * h)) : IntervalBox n) :
+            Set (EuclideanSpace ℝ (Fin n)))) := rfl
+
+private lemma exp_sub_one_le_half_mul_of_neg_ge_neg_one {x : ℝ}
+    (hx_ge : -1 ≤ x) (hx_lt : x < 0) :
+    Real.exp x - 1 ≤ x / 2 := by
+  have h1 : Real.exp x ≤ 1 / (1 - x) := by
+    have hpos : 0 < 1 - x := by linarith
+    rw [le_div_iff₀ hpos]
+    have h := Real.add_one_le_exp (-x)
+    have hmul := mul_le_mul_of_nonneg_left h (Real.exp_pos x).le
+    rw [← Real.exp_add, add_neg_cancel, Real.exp_zero] at hmul
+    linarith
+  have hpos : 0 < 1 - x := by linarith
+  have hle : 1 / (1 - x) - 1 ≤ x / 2 := by
+    rw [div_sub_one hpos.ne', div_le_div_iff₀ hpos (by norm_num : (0 : ℝ) < 2)]
+    nlinarith [hx_ge, hx_lt]
+  linarith
+
+private lemma mul_pow_le_delta_of_le_hTaylor {p : ℕ} {h hbar M μ δ : ℝ}
+    (hp : 1 ≤ p) (hh : 0 < h) (hhbar : 0 < hbar) (hh_le : h ≤ hbar) (hδ : 0 < δ)
+    (hM : 0 ≤ M) (hle : hbar ≤ hTaylor p h M μ δ) :
+    M * h ^ (p + 1) ≤ δ := by
+  have hM_pos : 0 < M := by
+    rcases hM.eq_or_lt with rfl | hpos
+    · exfalso
+      have hp_inv : (p : ℝ)⁻¹ ≠ 0 := inv_ne_zero (by positivity)
+      have hzero : hTaylor p h 0 μ δ = 0 := by
+        rw [hTaylor_def]
+        split_ifs with h1 h2
+        · simp [Real.zero_rpow hp_inv]
+        · simp [Real.zero_rpow hp_inv]
+        · have hneg : μ < 0 := lt_of_le_of_ne (not_lt.mp h1) h2
+          have hpos_neg : 0 ≤ -1 / μ := div_nonneg_of_nonpos (by norm_num) hneg.le
+          simp [Real.zero_rpow hp_inv, min_eq_left hpos_neg]
+      linarith
+    · exact hpos
+  have hpow_le : h ^ p ≤ hbar ^ p := pow_le_pow_left₀ hh.le hh_le p
+  have hbar_pow : ∀ {A : ℝ}, 0 ≤ A → hbar ≤ A ^ ((p : ℝ)⁻¹) → hbar ^ p ≤ A := by
+    intro A hA hA_le
+    have hp_pos : (0 : ℝ) < (p : ℝ) := by positivity
+    calc hbar ^ p = (hbar : ℝ) ^ (p : ℝ) := (Real.rpow_natCast hbar p).symm
+      _ ≤ (A ^ ((p : ℝ)⁻¹)) ^ (p : ℝ) := Real.rpow_le_rpow hhbar.le hA_le hp_pos.le
+      _ = A := by rw [← Real.rpow_mul hA, inv_mul_cancel₀ hp_pos.ne', Real.rpow_one]
+  rcases lt_trichotomy μ 0 with hμ_neg | rfl | hμ_pos
+  · rw [hTaylor_of_neg hμ_neg] at hle
+    have hle1 : hbar ≤ (μ * δ / (2 * M * (Real.exp (μ * h) - 1))) ^ ((p : ℝ)⁻¹) :=
+      hle.trans (min_le_left _ _)
+    have hle2 : hbar ≤ -1 / μ := hle.trans (min_le_right _ _)
+    have hexp_neg : Real.exp (μ * h) - 1 < 0 :=
+      sub_neg.mpr (Real.exp_lt_one_iff.mpr (mul_neg_of_neg_of_pos hμ_neg hh))
+    have hden_neg : 2 * M * (Real.exp (μ * h) - 1) < 0 :=
+      mul_neg_of_pos_of_neg (by positivity) hexp_neg
+    have hA_nonneg : 0 ≤ μ * δ / (2 * M * (Real.exp (μ * h) - 1)) :=
+      div_nonneg_of_nonpos (mul_neg_of_neg_of_pos hμ_neg hδ).le hden_neg.le
+    have hp_le := hpow_le.trans (hbar_pow hA_nonneg hle1)
+    have hμh_lt : μ * h < 0 := mul_neg_of_neg_of_pos hμ_neg hh
+    have hμh_ge : -1 ≤ μ * h := by
+      have h1 : μ * h ≥ μ * hbar := mul_le_mul_of_nonpos_left hh_le hμ_neg.le
+      have h2 : μ * hbar ≥ μ * (-1 / μ) := mul_le_mul_of_nonpos_left hle2 hμ_neg.le
+      have h3 : μ * (-1 / μ) = -1 := by field_simp [hμ_neg.ne]
+      linarith
+    have hexp_half : Real.exp (μ * h) - 1 ≤ (μ * h) / 2 :=
+      exp_sub_one_le_half_mul_of_neg_ge_neg_one hμh_ge hμh_lt
+    have hmul_le : h ^ p * (2 * M * (Real.exp (μ * h) - 1)) ≤
+        h ^ p * (M * (μ * h)) := by
+      refine mul_le_mul_of_nonneg_left ?_ (pow_nonneg hh.le p)
+      nlinarith [hM_pos, hexp_half]
+    have h2 : μ * δ ≤ h ^ p * (2 * M * (Real.exp (μ * h) - 1)) := by
+      have hm := mul_le_mul_of_nonpos_right hp_le hden_neg.le
+      rwa [div_mul_cancel₀ _ hden_neg.ne] at hm
+    have h3 : μ * δ ≤ μ * (M * h ^ (p + 1)) := by
+      calc μ * δ ≤ h ^ p * (2 * M * (Real.exp (μ * h) - 1)) := h2
+        _ ≤ h ^ p * (M * (μ * h)) := hmul_le
+        _ = μ * (M * h ^ (p + 1)) := by rw [pow_succ]; ring
+    have h4 := mul_le_mul_of_nonpos_left h3 (inv_nonpos.mpr hμ_neg.le)
+    simp only [← mul_assoc, inv_mul_cancel₀ hμ_neg.ne, one_mul] at h4
+    exact h4
+  · rw [hTaylor_of_zero] at hle
+    have hp_le := hpow_le.trans (hbar_pow (div_nonneg hδ.le (by positivity)) hle)
+    rw [le_div_iff₀ (by positivity)] at hp_le
+    calc M * h ^ (p + 1) = h ^ p * (M * h) := by rw [pow_succ]; ring
+      _ ≤ δ := hp_le
+  · rw [hTaylor_of_pos hμ_pos] at hle
+    have hexp_pos : 0 < Real.exp (μ * h) - 1 :=
+      sub_pos.mpr (Real.one_lt_exp_iff.mpr (mul_pos hμ_pos hh))
+    have hden_pos : 0 < M * (Real.exp (μ * h) - 1) := mul_pos hM_pos hexp_pos
+    have hp_le := hpow_le.trans
+      (hbar_pow (div_nonneg (mul_pos hμ_pos hδ).le hden_pos.le) hle)
+    rw [le_div_iff₀ hden_pos] at hp_le
+    have hlin : μ * h ≤ Real.exp (μ * h) - 1 := by linarith [Real.add_one_le_exp (μ * h)]
+    have h1 : h ^ p * (M * (μ * h)) ≤ μ * δ := by
+      calc h ^ p * (M * (μ * h)) ≤ h ^ p * (M * (Real.exp (μ * h) - 1)) :=
+            mul_le_mul_of_nonneg_left (mul_le_mul_of_nonneg_left hlin hM_pos.le)
+              (pow_nonneg hh.le p)
+        _ ≤ μ * δ := hp_le
+    have h2 : μ * (M * h ^ (p + 1)) ≤ μ * δ := by
+      calc μ * (M * h ^ (p + 1)) = h ^ p * (M * (μ * h)) := by rw [pow_succ]; ring
+        _ ≤ μ * δ := h1
+    exact le_of_mul_le_mul_of_pos_left h2 hμ_pos
+
+/-- Soundness of the literal termwise `IntervalBox` formula for the `p = k - 1` branch of `E₁(h)`
+(`inc/4-algo.tex:77-89`) in the single-step regime `0 < h ≤ hbar` when `PE_box` and `RE_box` are
+`IntervalBox` enclosures of `directPointError f k F₁ h` and `directRangeError f k E₀ h`. -/
+theorem combinedTermwiseBoxEndEnclosure_isEndEnclosure {n k p : ℕ}
+    {f : EuclideanSpace ℝ (Fin n) → EuclideanSpace ℝ (Fin n)}
+    {E₀ PE_box RE_box : IntervalBox n} {F₁ : Set (EuclideanSpace ℝ (Fin n))}
+    {r₀ h hbar Mbar μbar δ : ℝ}
+    (hk : 1 ≤ k) (hp : 1 ≤ p) (hpk : p = k - 1)
+    (hr₀ : 0 ≤ r₀) (hh : 0 < h) (hhbar : 0 < hbar) (hh_le : h ≤ hbar) (hδ : 0 < δ)
+    (hf_k : ContDiff ℝ (k : ℕ∞ω) f)
+    (hF₁c : Convex ℝ F₁)
+    (hE₀_ball : (E₀ : Set (EuclideanSpace ℝ (Fin n))) ⊆ Metric.closedBall E₀.mid r₀)
+    (hwp : IsIVPWellPosed f (Metric.closedBall E₀.mid r₀) h)
+    (hF₁ : IsFullEnclosure f (Metric.closedBall E₀.mid r₀) h F₁)
+    (hμ : IsLogNormBound f F₁ μbar)
+    (hM : ∀ y ∈ F₁, ‖normalizedTaylorCoeff f (p + 1) y‖ ≤ Mbar)
+    (hhbar_le : hbar ≤ hTaylor p h Mbar μbar δ)
+    (hPE : directPointError f k F₁ h ⊆ (PE_box : Set (EuclideanSpace ℝ (Fin n))))
+    (hRE : directRangeError f k E₀ h ⊆ (RE_box : Set (EuclideanSpace ℝ (Fin n)))) :
+    IsEndEnclosure f (E₀ : Set (EuclideanSpace ℝ (Fin n))) h
+      (combinedTermwiseBoxEndEnclosure f k E₀ PE_box RE_box h r₀ μbar δ) := by
+  have hk_eq : p + 1 = k := by omega
+  have hpk_le : (p : ℕ∞ω) ≤ (k : ℕ∞ω) := by exact_mod_cast (by omega : p ≤ k)
+  have hf_p : ContDiff ℝ (p : ℕ∞ω) f := hf_k.of_le hpk_le
+  have hf1 : ContDiff ℝ 1 f := hf_k.of_le (by exact_mod_cast hk)
+  have hq₀_mem : E₀.mid ∈ Metric.closedBall E₀.mid r₀ := Metric.mem_closedBall_self hr₀
+  let x₀ := ivpSol hwp hq₀_mem
+  have hx₀_sol : IsIVPSolution f {E₀.mid} h x₀ :=
+    ⟨ivpSol_zero hwp hq₀_mem, (ivpSol_isIVPSolution hwp hq₀_mem).2⟩
+  have hF₁_q₀ : IsFullEnclosure f {E₀.mid} h F₁ :=
+    hF₁.mono_init (Set.singleton_subset_iff.mpr hq₀_mem)
+  have hx₀F₁ : ∀ s ∈ Set.Icc 0 h, x₀ s ∈ F₁ := fun s hs ↦ hF₁_q₀.mem_of_isIVPSolution hx₀_sol hs
+  have hM_nonneg : 0 ≤ Mbar := (norm_nonneg _).trans (hM _ (hx₀F₁ 0 ⟨le_rfl, hh.le⟩))
+  have hMh_le : Mbar * h ^ (p + 1) ≤ δ :=
+    mul_pow_le_delta_of_le_hTaylor hp hh hhbar hh_le hδ hM_nonneg hhbar_le
+  have hPE_sub_box : directPointError f k F₁ h ⊆
+      ((IntervalBox.centered 0 δ : IntervalBox n) : Set (EuclideanSpace ℝ (Fin n))) := by
+    rintro v ⟨y, hy, rfl⟩
+    apply IntervalBox.closedBall_subset_centered (0 : EuclideanSpace ℝ (Fin n)) δ
+    rw [Metric.mem_closedBall, dist_zero_right, norm_smul, Real.norm_eq_abs,
+      abs_of_nonneg (pow_nonneg hh.le k), ← hk_eq]
+    calc h ^ (p + 1) * ‖normalizedTaylorCoeff f (p + 1) y‖
+        = ‖normalizedTaylorCoeff f (p + 1) y‖ * h ^ (p + 1) := by rw [mul_comm]
+      _ ≤ Mbar * h ^ (p + 1) := mul_le_mul_of_nonneg_right (hM y hy) (pow_nonneg hh.le _)
+      _ ≤ δ := hMh_le
+  have hPE_ne : (((PE_box : Set (EuclideanSpace ℝ (Fin n))) ∩
+      ((IntervalBox.centered 0 δ : IntervalBox n) : Set (EuclideanSpace ℝ (Fin n))))).Nonempty :=
+    ⟨h ^ k • normalizedTaylorCoeff f k (x₀ 0),
+      hPE ⟨x₀ 0, hx₀F₁ 0 ⟨le_rfl, hh.le⟩, rfl⟩,
+      hPE_sub_box ⟨x₀ 0, hx₀F₁ 0 ⟨le_rfl, hh.le⟩, rfl⟩⟩
+  let A' : IntervalBox n := IntervalBox.inter PE_box (IntervalBox.centered 0 δ) hPE_ne
+  have hA'_coe : (A' : Set (EuclideanSpace ℝ (Fin n))) =
+      (PE_box : Set (EuclideanSpace ℝ (Fin n))) ∩
+        ((IntervalBox.centered 0 δ : IntervalBox n) : Set (EuclideanSpace ℝ (Fin n))) :=
+    IntervalBox.coe_inter _ _ hPE_ne
+  have hPE_hull : closedConvexHull ℝ (directPointError f k F₁ h) ⊆
+      (A' : Set (EuclideanSpace ℝ (Fin n))) := by
+    rw [closedConvexHull_eq_closure_convexHull]
+    exact A'.closedConvexHull_subset (fun v hv ↦ hA'_coe.symm ▸ ⟨hPE hv, hPE_sub_box hv⟩)
+  have hRE_ne : (((RE_box : Set (EuclideanSpace ℝ (Fin n))) ∩
+      ((IntervalBox.centered 0 (r₀ * Real.exp (μbar * h)) : IntervalBox n) :
+        Set (EuclideanSpace ℝ (Fin n))))).Nonempty := by
+    refine ⟨0, hRE ⟨E₀.mid, E₀.mid_mem, by simp⟩, ?_⟩
+    exact IntervalBox.closedBall_subset_centered (0 : EuclideanSpace ℝ (Fin n)) _
+      (Metric.mem_closedBall_self (mul_nonneg hr₀ (Real.exp_nonneg _)))
+  have hF₁_E₀ : IsFullEnclosure f (E₀ : Set (EuclideanSpace ℝ (Fin n))) h F₁ :=
+    hF₁.mono_init hE₀_ball
+  have hdir : IsEndEnclosure f (E₀ : Set (EuclideanSpace ℝ (Fin n))) h
+      (directEnclosure f k E₀ F₁ h) :=
+    endSet_subset_directEnclosure hk hh.le hf_k hF₁_E₀
+  let P_box : IntervalBox n := IntervalBox.centered (directPoint f k E₀ h) 0 + A'
+  have hP_coe : (P_box : Set (EuclideanSpace ℝ (Fin n))) =
+      {directPoint f k E₀ h} + (A' : Set (EuclideanSpace ℝ (Fin n))) := by
+    rw [IntervalBox.coe_add]
+    have hsing : ((IntervalBox.centered (directPoint f k E₀ h) 0 : IntervalBox n) :
+        Set (EuclideanSpace ℝ (Fin n))) = {directPoint f k E₀ h} := by
+      ext z
+      rw [SetLike.mem_coe, IntervalBox.mem_centered_iff le_rfl]
+      constructor
+      · intro hz
+        rw [Set.mem_singleton_iff]
+        ext i
+        exact sub_eq_zero.mp (abs_nonpos_iff.mp (hz i))
+      · rintro rfl i
+        simp
+    rw [hsing]
+  have hdist : ((P_box : Set (EuclideanSpace ℝ (Fin n))) + (RE_box : Set _)) ∩
+      ((P_box : Set (EuclideanSpace ℝ (Fin n))) +
+        ((IntervalBox.centered 0 (r₀ * Real.exp (μbar * h)) : IntervalBox n) : Set _)) =
+      (P_box : Set (EuclideanSpace ℝ (Fin n))) +
+        ((RE_box : Set (EuclideanSpace ℝ (Fin n))) ∩
+          ((IntervalBox.centered 0 (r₀ * Real.exp (μbar * h)) : IntervalBox n) : Set _)) :=
+    IntervalBox.add_inter_add_eq P_box RE_box
+      (IntervalBox.centered 0 (r₀ * Real.exp (μbar * h))) hRE_ne
+  rintro z ⟨x, hx, rfl⟩
+  have hmem_dir : x h ∈ (P_box : Set (EuclideanSpace ℝ (Fin n))) + (RE_box : Set _) := by
+    have hz := hdir ⟨x, hx, rfl⟩
+    rw [directEnclosure] at hz
+    rcases hz with ⟨u, ⟨dp, hdp, pe, hpe, rfl⟩, re, hre, hsum⟩
+    rw [← hsum]
+    refine ⟨dp + pe, ?_, re, hRE hre, rfl⟩
+    rw [hP_coe]
+    exact ⟨dp, hdp, pe, hPE_hull hpe, rfl⟩
+  have hmem_tube : x h ∈ (P_box : Set (EuclideanSpace ℝ (Fin n))) +
+      ((IntervalBox.centered 0 (r₀ * Real.exp (μbar * h)) : IntervalBox n) : Set _) := by
+    have hx_ball : IsIVPSolution f (Metric.closedBall E₀.mid r₀) h x := hx.mono_init hE₀_ball
+    have hxF₁ : ∀ s ∈ Set.Icc 0 h, x s ∈ F₁ := fun s hs ↦ hF₁.mem_of_isIVPSolution hx_ball hs
+    have hsep : ‖x h - x₀ h‖ ≤ r₀ * Real.exp (μbar * h) :=
+      norm_sub_le_r_mul_exp_of_mem_closedBall hf1 hF₁c hx_ball hx₀_sol hxF₁ hx₀F₁ hμ
+        ⟨hh.le, le_rfl⟩
+    have hrem_x₀ : x₀ h - directPoint f k E₀ h ∈ (A' : Set (EuclideanSpace ℝ (Fin n))) := by
+      have hfp_k : ContDiff ℝ (p : ℕ∞ω) f := hf_p
+      have hrem := sub_autonomousTaylorStep_mem_of_isIVPSolution (p := p) hx₀_sol hfp_k le_rfl hh.le
+        (by linarith) (convex_closedConvexHull (𝕜 := ℝ)) isClosed_closedConvexHull
+        subset_closedConvexHull
+      rw [zero_add, hk_eq] at hrem
+      rcases hrem with ⟨w, hw, hweq⟩
+      let L : EuclideanSpace ℝ (Fin n) →L[ℝ] EuclideanSpace ℝ (Fin n) :=
+        (h ^ k / (k.factorial : ℝ)) • ContinuousLinearMap.id ℝ _
+      have hL_img : L '' (ODE.autonomousJet f k '' (x₀ '' Set.Icc 0 h)) ⊆
+          directPointError f k F₁ h := by
+        rintro _ ⟨_, ⟨_, ⟨s, hs, rfl⟩, rfl⟩, rfl⟩
+        refine ⟨x₀ s, hx₀F₁ s hs, ?_⟩
+        simp only [L, smul_apply, ContinuousLinearMap.id_apply,
+          normalizedTaylorCoeff_def, smul_smul, div_eq_mul_inv]
+      have hL_conv : L '' convexHull ℝ (ODE.autonomousJet f k '' (x₀ '' Set.Icc 0 h)) ⊆
+          convexHull ℝ (directPointError f k F₁ h) := by
+        rw [IsLinearMap.image_convexHull
+          (⟨fun u v ↦ map_add L u v, fun c u ↦ map_smul L c u⟩ : IsLinearMap ℝ L)]
+        exact convexHull_mono hL_img
+      rw [closedConvexHull_eq_closure_convexHull] at hw
+      have hLw : L w ∈ closedConvexHull ℝ (directPointError f k F₁ h) := by
+        rw [closedConvexHull_eq_closure_convexHull]
+        exact closure_mono hL_conv (image_closure_subset_closure_image L.continuous ⟨w, hw, rfl⟩)
+      have hdp_eq : ODE.autonomousTaylorStep f p (x₀ 0) h = directPoint f k E₀ h := by
+        have hx00 : x₀ 0 = E₀.mid := hx₀_sol.1
+        simp [directPoint, taylorPoly_def, hpk, hx00]
+      have hLw_eq : L w = x₀ h - directPoint f k E₀ h := by
+        simpa [L, hdp_eq] using hweq
+      rw [← hLw_eq]
+      exact hPE_hull hLw
+    have hbox_r : x h - x₀ h ∈
+        ((IntervalBox.centered 0 (r₀ * Real.exp (μbar * h)) : IntervalBox n) :
+          Set (EuclideanSpace ℝ (Fin n))) := by
+      apply IntervalBox.closedBall_subset_centered (0 : EuclideanSpace ℝ (Fin n))
+        (r₀ * Real.exp (μbar * h))
+      simpa [Metric.mem_closedBall, dist_eq_norm] using hsep
+    refine ⟨directPoint f k E₀ h + (x₀ h - directPoint f k E₀ h), ?_, x h - x₀ h, hbox_r, ?_⟩
+    · rw [hP_coe]
+      exact ⟨directPoint f k E₀ h, Set.mem_singleton _, x₀ h - directPoint f k E₀ h, hrem_x₀, rfl⟩
+    · abel_nf
+  have hinter : x h ∈ (P_box : Set (EuclideanSpace ℝ (Fin n))) +
+      ((RE_box : Set (EuclideanSpace ℝ (Fin n))) ∩
+        ((IntervalBox.centered 0 (r₀ * Real.exp (μbar * h)) : IntervalBox n) : Set _)) :=
+    hdist ▸ ⟨hmem_dir, hmem_tube⟩
+  simpa [combinedTermwiseBoxEndEnclosure, hP_coe, hA'_coe] using hinter
+
+/-- Counterexample showing that the literal `p = k - 1` termwise formula in `inc/4-algo.tex:77-89`
+is unsound when `h > hbar`, even when all hypotheses of `combinedEndEnclosure_isEndEnclosure`
+hold (`f = id` on `EuclideanSpace ℝ (Fin 1)`, `k = 2`, `p = 1`, `E₀ = {1}`, `F₁ = [1, 3]`,
+`h = 1`, `hbar = 1 / 16`, `δ = 1 / 4`, `Mbar = 3 / 2`, `μbar = 1`). -/
+theorem literalTermwiseEndEnclosure_not_isEndEnclosure_of_gt :
+    ∃ (f : EuclideanSpace ℝ (Fin 1) → EuclideanSpace ℝ (Fin 1))
+      (E₀ F₁_box : IntervalBox 1) (k p : ℕ) (r₀ h hbar Mbar μbar δ : ℝ),
+      1 ≤ k ∧ 1 ≤ p ∧ p = k - 1 ∧ 0 ≤ r₀ ∧ 0 < h ∧ 0 < hbar ∧ hbar < h ∧ 0 < δ ∧
+      ContDiff ℝ (k : ℕ∞ω) f ∧ ContDiff ℝ (p : ℕ∞ω) f ∧
+      Convex ℝ (F₁_box : Set (EuclideanSpace ℝ (Fin 1))) ∧
+      (E₀ : Set (EuclideanSpace ℝ (Fin 1))) ⊆ Metric.closedBall E₀.mid r₀ ∧
+      IsIVPWellPosed f (Metric.closedBall E₀.mid r₀) h ∧
+      IsFullEnclosure f (Metric.closedBall E₀.mid r₀) h
+        (F₁_box : Set (EuclideanSpace ℝ (Fin 1))) ∧
+      IsLogNormBound f (F₁_box : Set (EuclideanSpace ℝ (Fin 1))) μbar ∧
+      (∀ y ∈ (F₁_box : Set (EuclideanSpace ℝ (Fin 1))),
+        ‖normalizedTaylorCoeff f (p + 1) y‖ ≤ Mbar) ∧
+      hbar ≤ hTaylor p h Mbar μbar δ ∧
+      (∀ i ≤ Nat.floor (h / hbar),
+        IsIVPWellPosed f {taylorSeq f p E₀.mid hbar i} hbar ∧
+          imageSet f {taylorSeq f p E₀.mid hbar i} hbar ⊆
+            (F₁_box : Set (EuclideanSpace ℝ (Fin 1)))) ∧
+      ¬ IsEndEnclosure f (E₀ : Set (EuclideanSpace ℝ (Fin 1))) h
+          ({directPoint f k E₀ h} +
+            (closedConvexHull ℝ (directPointError f k
+              (F₁_box : Set (EuclideanSpace ℝ (Fin 1))) h) ∩
+              ((IntervalBox.centered 0 δ : IntervalBox 1) :
+                Set (EuclideanSpace ℝ (Fin 1)))) +
+            (directRangeError f k E₀ h ∩
+              ((IntervalBox.centered 0 (r₀ * Real.exp (μbar * h)) : IntervalBox 1) :
+                Set (EuclideanSpace ℝ (Fin 1))))) := by
+  let f : EuclideanSpace ℝ (Fin 1) → EuclideanSpace ℝ (Fin 1) := id
+  let q₀ : EuclideanSpace ℝ (Fin 1) := WithLp.toLp 2 ![1]
+  let qF : EuclideanSpace ℝ (Fin 1) := WithLp.toLp 2 ![2]
+  let E₀ : IntervalBox 1 := IntervalBox.centered q₀ 0
+  let F₁_box : IntervalBox 1 := IntervalBox.centered qF 1
+  have hmid_E₀ : E₀.mid = q₀ := IntervalBox.mid_centered q₀ 0
+  have hE₀_sing : (E₀ : Set (EuclideanSpace ℝ (Fin 1))) = {q₀} := by
+    ext x
+    rw [SetLike.mem_coe, IntervalBox.mem_centered_iff le_rfl, Set.mem_singleton_iff]
+    constructor
+    · intro hx; ext i; exact sub_eq_zero.mp (abs_nonpos_iff.mp (hx i))
+    · rintro rfl i; simp
+  have hf_top : ContDiff ℝ (⊤ : ℕ∞ω) f := contDiff_id
+  have hsol_exp : ∀ (p₀ : EuclideanSpace ℝ (Fin 1)) (T : ℝ),
+      IsIVPSolution f {p₀} T (fun t ↦ Real.exp t • p₀) := fun p₀ T ↦ by
+    refine ⟨by simp, fun t _ ↦ ?_⟩
+    have hd : HasDerivAt (fun s : ℝ ↦ Real.exp s • p₀) (Real.exp t • p₀) t := by
+      simpa using (Real.hasDerivAt_exp t).smul_const p₀
+    exact hd.hasDerivWithinAt
+  have hwp_all : ∀ (B : Set (EuclideanSpace ℝ (Fin 1))) {T : ℝ}, 0 < T →
+      IsIVPWellPosed f B T := fun B T hT ↦ by
+    refine ⟨hT, fun p₀ _ ↦ ⟨fun t ↦ Real.exp t • p₀, hsol_exp p₀ T, fun y hy ↦ ?_⟩⟩
+    exact eqOn_of_isIVPSolution (hf_top.of_le le_top).locallyLipschitz hy (hsol_exp p₀ T)
+  have h_norm_e1 : ∀ (u : EuclideanSpace ℝ (Fin 1)), ‖u‖ = |u 0| := fun u ↦ by
+    rw [EuclideanSpace.norm_eq]
+    simp [Finset.univ_unique, Real.sqrt_sq_eq_abs]
+  have hq₀_norm : ‖q₀‖ = 1 := by
+    rw [h_norm_e1]
+    simp [q₀]
+  have hF₁_iff : ∀ u : EuclideanSpace ℝ (Fin 1),
+      u ∈ (F₁_box : Set (EuclideanSpace ℝ (Fin 1))) ↔ 1 ≤ u 0 ∧ u 0 ≤ 3 := fun u ↦ by
+    rw [SetLike.mem_coe, IntervalBox.mem_centered_iff zero_le_one]
+    constructor
+    · intro hu
+      have h0 := abs_le.mp (hu 0)
+      have hq : qF.ofLp 0 = 2 := rfl
+      exact ⟨by linarith, by linarith⟩
+    · intro hu i
+      fin_cases i
+      change |u.ofLp 0 - qF.ofLp 0| ≤ 1
+      have hq : qF.ofLp 0 = 2 := rfl
+      rw [hq]
+      exact abs_le.mpr ⟨by linarith, by linarith⟩
+  have hexp_1_16 : Real.exp (1 / 16 : ℝ) ≤ 16 / 15 := by
+    have h1 : 1 - (1 / 16 : ℝ) ≤ Real.exp (-(1 / 16 : ℝ)) := by
+      have h := Real.add_one_le_exp (-(1 / 16 : ℝ))
+      linarith
+    have h2 : Real.exp (1 / 16 : ℝ) * (15 / 16 : ℝ) ≤ 1 := by
+      have hm := mul_le_mul_of_nonneg_left h1 (Real.exp_pos (1 / 16 : ℝ)).le
+      rw [← Real.exp_add, add_neg_cancel, Real.exp_zero] at hm
+      linarith
+    linarith
+  have hexp1_lt : Real.exp 1 < 3 := by
+    have hpow : Real.exp 1 = (Real.exp (1 / 16 : ℝ)) ^ (16 : ℕ) := by
+      rw [← Real.exp_nat_mul]
+      norm_num
+    calc Real.exp 1 = (Real.exp (1 / 16 : ℝ)) ^ 16 := hpow
+      _ ≤ (16 / 15 : ℝ) ^ 16 := pow_le_pow_left₀ (Real.exp_pos _).le hexp_1_16 16
+      _ < 3 := by norm_num
+  have hexp1_gt : (1 : ℝ) < Real.exp 1 := Real.one_lt_exp_iff.mpr one_pos
+  have hseq_eq : ∀ i : ℕ, taylorSeq f 1 q₀ (1 / 16) i = ((17 / 16 : ℝ) ^ i) • q₀ := by
+    intro i
+    induction i with
+    | zero => simp
+    | succ i ih =>
+      rw [taylorSeq_succ, ih, taylorPoly_eq_sum_normalizedTaylorCoeff]
+      simp only [Finset.sum_range_succ, Finset.range_one, Finset.sum_singleton, pow_zero,
+        one_smul, normalizedTaylorCoeff_zero, pow_one, normalizedTaylorCoeff_one, f, id_eq]
+      rw [smul_smul, ← add_smul, pow_succ]
+      congr 1
+      ring
+  refine ⟨f, E₀, F₁_box, 2, 1, 0, 1, 1 / 16, 3 / 2, 1, 1 / 4,
+    by norm_num, by norm_num, by norm_num, by norm_num, by norm_num, by norm_num, by norm_num,
+    by norm_num, hf_top.of_le le_top, hf_top.of_le le_top, F₁_box.convex_coe, ?_, ?_, ?_, ?_, ?_,
+    ?_, ?_, ?_⟩
+  · rw [hE₀_sing, hmid_E₀]
+    intro x hx
+    rw [Set.mem_singleton_iff.mp hx]
+    exact Metric.mem_closedBall_self le_rfl
+  · exact hwp_all _ one_pos
+  · rw [hmid_E₀]
+    rintro z ⟨x, hx, t, ht, rfl⟩
+    have hball : (Metric.closedBall q₀ 0 : Set (EuclideanSpace ℝ (Fin 1))) = {q₀} :=
+      Metric.closedBall_zero
+    have hx' : IsIVPSolution f {q₀} 1 x := hball ▸ hx
+    have heq := eqOn_of_isIVPSolution (hf_top.of_le le_top).locallyLipschitz hx' (hsol_exp q₀ 1) ht
+    rw [heq, hF₁_iff]
+    change 1 ≤ Real.exp t * q₀.ofLp 0 ∧ Real.exp t * q₀.ofLp 0 ≤ 3
+    have hq0 : q₀.ofLp 0 = 1 := rfl
+    rw [hq0, mul_one]
+    exact ⟨Real.one_le_exp ht.1, (Real.exp_le_exp.mpr ht.2).trans hexp1_lt.le⟩
+  · intro x _
+    have hfd : fderiv ℝ f x = ContinuousLinearMap.id ℝ (EuclideanSpace ℝ (Fin 1)) :=
+      fderiv_fun_id
+    rw [hfd]
+    rw [ContinuousLinearMap.logNorm_eq_sSup_inner_sphere]
+    refine csSup_le ⟨1, q₀, by simp [hq₀_norm], by simp [hq₀_norm]⟩ ?_
+    rintro _ ⟨v, hv, rfl⟩
+    have hv1 : ‖v‖ = 1 := by simpa [Metric.mem_sphere, dist_zero_right] using hv
+    simp [hv1]
+  · intro y hy
+    rw [hF₁_iff] at hy
+    have hjet : ODE.autonomousJet f 2 y = y := by
+      rw [ODE.autonomousJet_two]
+      simp [f]
+    rw [normalizedTaylorCoeff_def, hjet, norm_smul, Real.norm_eq_abs, h_norm_e1]
+    have hy0 : 0 ≤ y 0 := by linarith [hy.1]
+    rw [abs_of_nonneg hy0, abs_of_nonneg (by positivity)]
+    norm_num
+    linarith [hy.2]
+  · rw [hTaylor_of_pos one_pos]
+    simp only [Nat.cast_one, inv_one, Real.rpow_one, one_mul]
+    have hexp_pos : 0 < Real.exp 1 - 1 := sub_pos.mpr hexp1_gt
+    rw [le_div_iff₀ (mul_pos (by norm_num) hexp_pos)]
+    linarith
+  · intro i hi
+    refine ⟨hwp_all _ (by norm_num), ?_⟩
+    rw [hmid_E₀, hseq_eq i]
+    rintro z ⟨x, hx, t, ht, rfl⟩
+    have heq := eqOn_of_isIVPSolution (hf_top.of_le le_top).locallyLipschitz hx
+      (hsol_exp (((17 / 16 : ℝ) ^ i) • q₀) (1 / 16)) ht
+    rw [heq, hF₁_iff]
+    change 1 ≤ Real.exp t * ((17 / 16 : ℝ) ^ i * q₀.ofLp 0) ∧
+      Real.exp t * ((17 / 16 : ℝ) ^ i * q₀.ofLp 0) ≤ 3
+    have hq0 : q₀.ofLp 0 = 1 := rfl
+    rw [hq0, mul_one]
+    have hi16 : i ≤ 16 := by
+      have hf16 : Nat.floor ((1 : ℝ) / (1 / 16)) = 16 := by norm_num
+      linarith
+    have hpow_ge : (1 : ℝ) ≤ (17 / 16 : ℝ) ^ i := one_le_pow₀ (by norm_num)
+    have hpow_le : (17 / 16 : ℝ) ^ i ≤ (16 / 15 : ℝ) ^ 16 := by
+      have h1 : (17 / 16 : ℝ) ≤ Real.exp (1 / 16 : ℝ) := by
+        have h := Real.add_one_le_exp (1 / 16 : ℝ)
+        linarith
+      calc (17 / 16 : ℝ) ^ i ≤ (Real.exp (1 / 16 : ℝ)) ^ i :=
+            pow_le_pow_left₀ (by norm_num) h1 i
+        _ ≤ (16 / 15 : ℝ) ^ i := pow_le_pow_left₀ (Real.exp_pos _).le hexp_1_16 i
+        _ ≤ (16 / 15 : ℝ) ^ 16 := pow_le_pow_right₀ (by norm_num) hi16
+    have hexp_t_ge : 1 ≤ Real.exp t := Real.one_le_exp ht.1
+    have hexp_t_le : Real.exp t ≤ Real.exp (1 / 16 : ℝ) := Real.exp_le_exp.mpr ht.2
+    refine ⟨one_le_mul_of_one_le_of_one_le hexp_t_ge hpow_ge, ?_⟩
+    calc Real.exp t * (17 / 16 : ℝ) ^ i ≤ Real.exp (1 / 16 : ℝ) * (16 / 15 : ℝ) ^ 16 :=
+          mul_le_mul hexp_t_le hpow_le (by positivity) (by positivity)
+      _ ≤ (16 / 15 : ℝ) * (16 / 15 : ℝ) ^ 16 :=
+          mul_le_mul_of_nonneg_right hexp_1_16 (by positivity)
+      _ = (16 / 15 : ℝ) ^ 17 := by ring
+      _ ≤ 3 := by norm_num
+  · intro h_end
+    have hmem : Real.exp 1 • q₀ ∈ endSet f (E₀ : Set (EuclideanSpace ℝ (Fin 1))) 1 := by
+      refine ⟨fun t ↦ Real.exp t • q₀, ?_, rfl⟩
+      exact (hsol_exp q₀ 1).mono_init (by rw [hE₀_sing])
+    have hsub := h_end hmem
+    have hpe_empty : closedConvexHull ℝ
+        (directPointError f 2 (F₁_box : Set (EuclideanSpace ℝ (Fin 1))) 1) ∩
+        ((IntervalBox.centered 0 (1 / 4) : IntervalBox 1) :
+          Set (EuclideanSpace ℝ (Fin 1))) = ∅ := by
+      rw [Set.eq_empty_iff_forall_notMem]
+      rintro v ⟨hv_hull, hv_box⟩
+      let S_half : IntervalBox 1 := IntervalBox.centered (WithLp.toLp 2 ![1]) (1 / 2)
+      have hPE_sub_S : directPointError f 2 (F₁_box : Set (EuclideanSpace ℝ (Fin 1))) 1 ⊆
+          (S_half : Set (EuclideanSpace ℝ (Fin 1))) := by
+        rintro w ⟨y, hy, rfl⟩
+        rw [hF₁_iff] at hy
+        rw [SetLike.mem_coe, IntervalBox.mem_centered_iff (by norm_num)]
+        intro j
+        fin_cases j
+        have hjet : ODE.autonomousJet f 2 y = y := by rw [ODE.autonomousJet_two]; simp [f]
+        simp only [normalizedTaylorCoeff_def, hjet, one_pow, one_smul, Nat.factorial_two,
+          Nat.cast_ofNat]
+        change |(2⁻¹ : ℝ) * y.ofLp 0 - 1| ≤ 1 / 2
+        exact abs_le.mpr ⟨by linarith [hy.1], by linarith [hy.2]⟩
+      rw [closedConvexHull_eq_closure_convexHull] at hv_hull
+      have hv_S := S_half.closedConvexHull_subset hPE_sub_S hv_hull
+      rw [SetLike.mem_coe, IntervalBox.mem_centered_iff (by norm_num)] at hv_S
+      rw [SetLike.mem_coe, IntervalBox.mem_centered_iff (by norm_num)] at hv_box
+      have h0_S := abs_le.mp (hv_S 0)
+      have h0_box := abs_le.mp (hv_box 0)
+      have hmid1 : (WithLp.toLp 2 ![1] : EuclideanSpace ℝ (Fin 1)).ofLp 0 = 1 := rfl
+      have h0_zero : (0 : EuclideanSpace ℝ (Fin 1)).ofLp 0 = 0 := rfl
+      rw [hmid1] at h0_S
+      rw [h0_zero] at h0_box
+      linarith
+    rw [hpe_empty, Set.add_empty, Set.empty_add] at hsub
+    exact Set.notMem_empty _ hsub
+
 /-- Combined full-enclosure `E₁([0, h]) ∩ F₁` (`inc/4-algo.tex`). -/
-def combinedFullEnclosure {n : ℕ}
+@[expose] def combinedFullEnclosure {n : ℕ}
     (f : EuclideanSpace ℝ (Fin n) → EuclideanSpace ℝ (Fin n))
     (k p : ℕ) (E₀ : IntervalBox n) (F₁ : Set (EuclideanSpace ℝ (Fin n)))
     (h hbar r₀ μbar δ : ℝ) : Set (EuclideanSpace ℝ (Fin n)) :=
   (⋃ s ∈ Set.Icc 0 h, combinedEndEnclosure f k p E₀ F₁ s hbar r₀ μbar δ) ∩ F₁
 
-/-- Soundness of the combined end-enclosure `E₁(h)` (`\label{eq:E1h1}`) in both branches
+/-- Defining formula for `combinedFullEnclosure`. -/
+theorem combinedFullEnclosure_def {n : ℕ}
+    (f : EuclideanSpace ℝ (Fin n) → EuclideanSpace ℝ (Fin n))
+    (k p : ℕ) (E₀ : IntervalBox n) (F₁ : Set (EuclideanSpace ℝ (Fin n)))
+    (h hbar r₀ μbar δ : ℝ) :
+    combinedFullEnclosure f k p E₀ F₁ h hbar r₀ μbar δ =
+      (⋃ s ∈ Set.Icc 0 h, combinedEndEnclosure f k p E₀ F₁ s hbar r₀ μbar δ) ∩ F₁ := rfl
+
+/-- Soundness of the combined end-enclosure `E₁(h)` (Section 4) in both branches
 (`p ≠ k - 1` and `p = k - 1`). -/
 theorem combinedEndEnclosure_isEndEnclosure {n k p : ℕ}
     {f : EuclideanSpace ℝ (Fin n) → EuclideanSpace ℝ (Fin n)}
@@ -678,571 +1298,6 @@ theorem combinedFullEnclosure_isFullEnclosure {n k p : ℕ}
       ⟨x, hx.restrict_Icc hs.2, rfl⟩
 
 end DirectAndCombined
-
-/-! ### 3. A Priori Step-Image Inclusion Check (`\label{eq:image1}`) -/
-
-section AprioriCheck
-
-private lemma continuous_taylorPoly {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
-    (f : E → E) (p : ℕ) (q : E) : Continuous (taylorPoly f p q) := by
-  have hfun : taylorPoly f p q =
-      fun t : ℝ ↦ ∑ i ∈ Finset.range (p + 1), t ^ i • normalizedTaylorCoeff f i q := by
-    ext t
-    exact taylorPoly_eq_sum_normalizedTaylorCoeff f p q t
-  rw [hfun]
-  induction (Finset.range (p + 1)) using Finset.induction_on with
-  | empty => simpa using continuous_const
-  | insert a s ha ih =>
-    simp only [Finset.sum_insert ha]
-    exact ((continuous_pow a).smul continuous_const).add ih
-
-/-- **A Priori Step-Image Check (`\label{eq:image1}`)**: if `F₁` is closed and convex,
-`‖f^{[p+1]}(y)‖ ≤ Mbar` on `F₁` with `0 < Mbar`, and for every `s ∈ [0, hbar]` the single-step
-Taylor box `{taylorPoly f p qᵢ s} + IntervalBox.centered 0 (hbar ^ (p + 1) * Mbar)` is
-contained in `F₁`, then `imageSet f {qᵢ} hbar ⊆ F₁`. -/
-theorem imageSet_subset_of_taylorApriori {n p : ℕ}
-    {f : EuclideanSpace ℝ (Fin n) → EuclideanSpace ℝ (Fin n)}
-    {qᵢ : EuclideanSpace ℝ (Fin n)} {F₁ : Set (EuclideanSpace ℝ (Fin n))}
-    {hbar Mbar : ℝ}
-    (hhbar : 0 < hbar) (hM_pos : 0 < Mbar)
-    (hf : ContDiff ℝ ((p + 1 : ℕ) : ℕ∞ω) f)
-    (hF₁_closed : IsClosed F₁)
-    (hwp : IsIVPWellPosed f {qᵢ} hbar)
-    (hM : ∀ y ∈ F₁, ‖normalizedTaylorCoeff f (p + 1) y‖ ≤ Mbar)
-    (hapriori : ∀ s ∈ Set.Icc 0 hbar,
-      (({taylorPoly f p qᵢ s} : Set (EuclideanSpace ℝ (Fin n))) +
-        ((IntervalBox.centered 0 (hbar ^ (p + 1) * Mbar) : IntervalBox n) :
-          Set (EuclideanSpace ℝ (Fin n)))) ⊆ F₁) :
-    imageSet f {qᵢ} hbar ⊆ F₁ := by
-  have hjetM : ∀ y ∈ F₁, ‖ODE.autonomousJet f (p + 1) y‖ ≤ Mbar * ((p + 1).factorial : ℝ) := by
-    intro y hy
-    have h1 := hM y hy
-    rw [norm_normalizedTaylorCoeff_eq, div_le_iff₀ (by positivity)] at h1
-    exact h1
-  have hqᵢ_F₁ : qᵢ ∈ F₁ := by
-    have h0 : taylorPoly f p qᵢ 0 = qᵢ := by
-      simp [taylorPoly_def, ODE.autonomousTaylorStep_zero_dt]
-    have hbox0 : (0 : EuclideanSpace ℝ (Fin n)) ∈
-        ((IntervalBox.centered 0 (hbar ^ (p + 1) * Mbar) : IntervalBox n) :
-          Set (EuclideanSpace ℝ (Fin n))) :=
-      IntervalBox.closedBall_subset_centered (0 : EuclideanSpace ℝ (Fin n)) _
-        (Metric.mem_closedBall_self (by positivity))
-    have hm : qᵢ + 0 ∈ (({taylorPoly f p qᵢ 0} : Set (EuclideanSpace ℝ (Fin n))) +
-        ((IntervalBox.centered 0 (hbar ^ (p + 1) * Mbar) : IntervalBox n) :
-          Set (EuclideanSpace ℝ (Fin n)))) :=
-      ⟨taylorPoly f p qᵢ 0, by simp [h0], 0, hbox0, by simp [h0]⟩
-    simpa using hapriori 0 ⟨le_rfl, hhbar.le⟩ hm
-  rintro z ⟨x, hx, t, ht, rfl⟩
-  let S : Set ℝ := {s ∈ Set.Icc 0 hbar | ∀ u ∈ Set.Icc 0 s, x u ∈ F₁}
-  have hS_ne : S.Nonempty := ⟨0, ⟨le_rfl, hhbar.le⟩, fun u hu ↦ by
-    have hu0 : u = 0 := le_antisymm hu.2 hu.1
-    subst hu0
-    have hx0 : x 0 = qᵢ := hx.1
-    rw [hx0]
-    exact hqᵢ_F₁⟩
-  have hS_closed : IsClosed S := by
-    rw [← closure_subset_iff_isClosed]
-    intro s hs
-    have hs_icc : s ∈ Set.Icc 0 hbar :=
-      isClosed_Icc.closure_subset_iff.mpr (fun y (hy : y ∈ S) ↦ hy.1) hs
-    refine ⟨hs_icc, fun u hu ↦ ?_⟩
-    rcases hu.2.eq_or_lt with rfl | hu_lt
-    · rcases hu.1.eq_or_lt with rfl | hu_pos
-      · have hx0 : x 0 = qᵢ := hx.1
-        rw [hx0]
-        exact hqᵢ_F₁
-      · have hico_sub : Set.Ico 0 u ⊆ S := by
-          intro v hv
-          refine ⟨⟨hv.1, hv.2.le.trans hs_icc.2⟩, fun w hw ↦ ?_⟩
-          have hw_lt : w < u := lt_of_le_of_lt hw.2 hv.2
-          rw [mem_closure_iff_nhds] at hs
-          obtain ⟨s', hs'_nhds, hs'_S⟩ := hs (Set.Ioi w) (Ioi_mem_nhds hw_lt)
-          exact hs'_S.2 w ⟨hw.1, le_of_lt hs'_nhds⟩
-        have hu_clos : u ∈ closure (Set.Ico 0 u) := by
-          rw [closure_Ico hu_pos.ne]
-          exact ⟨hu.1, le_rfl⟩
-        have hx_cont_clos : ContinuousOn x (closure (Set.Ico 0 u)) := by
-          rw [closure_Ico hu_pos.ne]
-          exact hx.continuousOn.mono (Icc_subset_Icc_right hs_icc.2)
-        have hx_clos : x u ∈ closure (x '' Set.Ico 0 u) :=
-          hx_cont_clos.image_closure ⟨u, hu_clos, rfl⟩
-        exact hF₁_closed.closure_subset_iff.mpr
-          (Set.image_subset_iff.mpr fun v hv ↦ (hico_sub hv).2 v ⟨hv.1, le_rfl⟩) hx_clos
-    · rw [mem_closure_iff_nhds] at hs
-      obtain ⟨s', hs'_nhds, hs'_S⟩ := hs (Set.Ioi u) (Ioi_mem_nhds hu_lt)
-      exact hs'_S.2 u ⟨hu.1, le_of_lt hs'_nhds⟩
-  have hS_open : IsOpen ((Subtype.val : Set.Icc 0 hbar → ℝ) ⁻¹' S) := by
-    rw [Metric.isOpen_iff]
-    rintro ⟨s, hs⟩ hsS
-    rcases hs.2.eq_or_lt with rfl | hs_lt
-    · refine ⟨1, zero_lt_one, fun ⟨u, hu⟩ _ ↦ ?_⟩
-      exact ⟨hu, fun v hv ↦ hsS.2 v ⟨hv.1, hv.2.trans hu.2⟩⟩
-    · have hx0 : x 0 = qᵢ := hx.1
-      have hfp : ContDiff ℝ (p : ℕ∞ω) f := hf.of_le (by exact_mod_cast Nat.le_succ p)
-      have hb := norm_sub_autonomousTaylorStep_le_of_isIVPSolution hx hfp le_rfl hs.1
-        (by linarith [hs.2]) (fun u hu ↦ hjetM (x u) (hsS.2 u (by simpa using hu)))
-      rw [hx0, zero_add] at hb
-      have hfac_ne : (((p + 1).factorial : ℝ)) ≠ 0 := by positivity
-      have hrem_s : ‖x s - taylorPoly f p qᵢ s‖ ≤ s ^ (p + 1) * Mbar := by
-        calc ‖x s - taylorPoly f p qᵢ s‖
-            ≤ Mbar * ((p + 1).factorial : ℝ) * s ^ (p + 1) / ((p + 1).factorial : ℝ) := hb
-          _ = s ^ (p + 1) * Mbar := by field_simp [hfac_ne]
-      have hpow_lt : s ^ (p + 1) * Mbar < hbar ^ (p + 1) * Mbar :=
-        mul_lt_mul_of_pos_right (pow_lt_pow_left₀ hs_lt hs.1 (Nat.succ_ne_zero p)) hM_pos
-      have hlt_s : ‖x s - taylorPoly f p qᵢ s‖ < hbar ^ (p + 1) * Mbar :=
-        lt_of_le_of_lt hrem_s hpow_lt
-      let d : ℝ → ℝ := fun u ↦ ‖x u - taylorPoly f p qᵢ u‖
-      have hd_cont : ContinuousOn d (Set.Icc 0 hbar) :=
-        (hx.continuousOn.sub (continuous_taylorPoly f p qᵢ).continuousOn).norm
-      have hd_tendsto : ContinuousWithinAt d (Set.Icc 0 hbar) s := hd_cont s hs
-      have hev := hd_tendsto.eventually (Iio_mem_nhds hlt_s)
-      obtain ⟨δ, hδ_pos, hδ_ball⟩ := Metric.nhdsWithin_basis_ball.eventually_iff.mp hev
-      refine ⟨δ, hδ_pos, fun ⟨u, hu⟩ hdist ↦ ?_⟩
-      refine ⟨hu, fun v hv ↦ ?_⟩
-      by_cases hvs : v ≤ s
-      · exact hsS.2 v ⟨hv.1, hvs⟩
-      · push Not at hvs
-        have hv_mem : v ∈ Set.Icc 0 hbar := ⟨hv.1, hv.2.trans hu.2⟩
-        have hvu : v ≤ u := hv.2
-        have hv_dist : dist v s < δ := by
-          rw [Real.dist_eq, abs_of_pos (sub_pos.mpr hvs)]
-          have hu_dist : dist u s < δ := hdist
-          rw [Real.dist_eq] at hu_dist
-          linarith [le_abs_self (u - s), hvu]
-        have hv_norm : ‖x v - taylorPoly f p qᵢ v‖ ≤ hbar ^ (p + 1) * Mbar :=
-          (hδ_ball ⟨Metric.mem_ball.mpr hv_dist, hv_mem⟩).le
-        have hbox_v : x v - taylorPoly f p qᵢ v ∈
-            ((IntervalBox.centered 0 (hbar ^ (p + 1) * Mbar) : IntervalBox n) :
-              Set (EuclideanSpace ℝ (Fin n))) := by
-          apply IntervalBox.closedBall_subset_centered (0 : EuclideanSpace ℝ (Fin n))
-            (hbar ^ (p + 1) * Mbar)
-          simpa [Metric.mem_closedBall, dist_eq_norm] using hv_norm
-        have hsum_v : x v ∈ (({taylorPoly f p qᵢ v} : Set (EuclideanSpace ℝ (Fin n))) +
-            ((IntervalBox.centered 0 (hbar ^ (p + 1) * Mbar) : IntervalBox n) :
-              Set (EuclideanSpace ℝ (Fin n)))) := by
-          refine ⟨taylorPoly f p qᵢ v, Set.mem_singleton _,
-            x v - taylorPoly f p qᵢ v, hbox_v, ?_⟩
-          abel_nf
-        exact hapriori v hv_mem hsum_v
-  have : ConnectedSpace (Set.Icc (0 : ℝ) hbar) :=
-    isConnected_iff_connectedSpace.mp (isConnected_Icc hhbar.le)
-  have hpre_eq : ((Subtype.val : Set.Icc 0 hbar → ℝ) ⁻¹' S) = Set.univ := by
-    refine IsClopen.eq_univ ⟨?_, hS_open⟩ ?_
-    · exact hS_closed.preimage continuous_subtype_val
-    · obtain ⟨s₀, hs₀⟩ := hS_ne
-      exact ⟨⟨s₀, hs₀.1⟩, hs₀⟩
-  have ht_in : (⟨t, ht⟩ : Set.Icc 0 hbar) ∈ ((Subtype.val : Set.Icc 0 hbar → ℝ) ⁻¹' S) := by
-    rw [hpre_eq]
-    trivial
-  exact ht_in.2 t ⟨ht.1, le_rfl⟩
-
-end AprioriCheck
-
-/-! ### 4. Scaffold Data Structure and Stage Refinement (`\label{seqAB}`, `\label{refineStage}`) -/
-
-section Scaffold
-
-/-- An admissible triple `(E₀, h, F₁)` from `\label{seqAB}`: well-posedness and full enclosure
-on `[0, h]`. -/
-def IsAdmissibleTriple {n : ℕ}
-    (f : EuclideanSpace ℝ (Fin n) → EuclideanSpace ℝ (Fin n))
-    (E₀ : IntervalBox n) (h : ℝ) (F₁ : Set (EuclideanSpace ℝ (Fin n))) : Prop :=
-  IsIVPWellPosed f (E₀ : Set (EuclideanSpace ℝ (Fin n))) h ∧
-    IsFullEnclosure f (E₀ : Set (EuclideanSpace ℝ (Fin n))) h F₁
-
-/-- An admissible quad `(E₀, h, F₁, E₁)` from `\label{seqAB}`: an admissible triple together
-with an end-enclosure `E₁`. -/
-def IsAdmissibleQuad {n : ℕ}
-    (f : EuclideanSpace ℝ (Fin n) → EuclideanSpace ℝ (Fin n))
-    (E₀ : IntervalBox n) (h : ℝ) (F₁ E₁ : Set (EuclideanSpace ℝ (Fin n))) : Prop :=
-  IsAdmissibleTriple f E₀ h F₁ ∧
-    IsEndEnclosure f (E₀ : Set (EuclideanSpace ℝ (Fin n))) h E₁
-
-/-- Monotonicity of `IsAdmissibleTriple` when shrinking the initial box `E₀` or enlarging `F₁`. -/
-theorem IsAdmissibleTriple.mono {n : ℕ}
-    {f : EuclideanSpace ℝ (Fin n) → EuclideanSpace ℝ (Fin n)}
-    {E'₀ E₀ : IntervalBox n} {h : ℝ} {F₁ F'₁ : Set (EuclideanSpace ℝ (Fin n))}
-    (htr : IsAdmissibleTriple f E₀ h F₁)
-    (hE : (E'₀ : Set (EuclideanSpace ℝ (Fin n))) ⊆ (E₀ : Set (EuclideanSpace ℝ (Fin n))))
-    (hF : F₁ ⊆ F'₁) :
-    IsAdmissibleTriple f E'₀ h F'₁ :=
-  ⟨htr.1.mono_init hE, (htr.2.mono hF).mono_init hE⟩
-
-/-- Monotonicity of `IsAdmissibleQuad` when shrinking `E₀` or enlarging `F₁` and `E₁`. -/
-theorem IsAdmissibleQuad.mono {n : ℕ}
-    {f : EuclideanSpace ℝ (Fin n) → EuclideanSpace ℝ (Fin n)}
-    {E'₀ E₀ : IntervalBox n} {h : ℝ} {F₁ F'₁ E₁ E'₁ : Set (EuclideanSpace ℝ (Fin n))}
-    (hq : IsAdmissibleQuad f E₀ h F₁ E₁)
-    (hE : (E'₀ : Set (EuclideanSpace ℝ (Fin n))) ⊆ (E₀ : Set (EuclideanSpace ℝ (Fin n))))
-    (hF : F₁ ⊆ F'₁) (hE₁ : E₁ ⊆ E'₁) :
-    IsAdmissibleQuad f E'₀ h F'₁ E'₁ :=
-  ⟨hq.1.mono hE hF, (hq.2.mono hE₁).mono_init hE⟩
-
-/-- Two-stage composition of admissible quads (`\label{seqAB}`): if `F₁` and `E₁` are full- and
-end-enclosures for `(E₀, h₁)` and `(E₁, h₂, F₂, E₂)` is an admissible quad with `0 ≤ h₁` and
-`0 ≤ h₂`, then `E₂` is an end-enclosure and `F₁ ∪ F₂` is a full-enclosure for `(E₀, h₁ + h₂)`. -/
-theorem admissibleQuad_comp {n : ℕ}
-    {f : EuclideanSpace ℝ (Fin n) → EuclideanSpace ℝ (Fin n)}
-    {E₀ E₁ E₂ : IntervalBox n} {F₁ F₂ : Set (EuclideanSpace ℝ (Fin n))}
-    {h₁ h₂ : ℝ} (hh₁ : 0 ≤ h₁) (hh₂ : 0 ≤ h₂)
-    (hfull₁ : IsFullEnclosure f (E₀ : Set (EuclideanSpace ℝ (Fin n))) h₁ F₁)
-    (hend₁ : IsEndEnclosure f (E₀ : Set (EuclideanSpace ℝ (Fin n))) h₁
-      (E₁ : Set (EuclideanSpace ℝ (Fin n))))
-    (hq₂ : IsAdmissibleQuad f E₁ h₂ F₂ (E₂ : Set (EuclideanSpace ℝ (Fin n)))) :
-    IsEndEnclosure f (E₀ : Set (EuclideanSpace ℝ (Fin n))) (h₁ + h₂)
-      (E₂ : Set (EuclideanSpace ℝ (Fin n))) ∧
-    IsFullEnclosure f (E₀ : Set (EuclideanSpace ℝ (Fin n))) (h₁ + h₂) (F₁ ∪ F₂) := by
-  refine ⟨?_, ?_⟩
-  · rintro z ⟨x, hx, rfl⟩
-    have hx₁ : IsIVPSolution f (E₀ : Set (EuclideanSpace ℝ (Fin n))) h₁ x :=
-      hx.restrict_Icc (by linarith)
-    have hx₁_end : x h₁ ∈ (E₁ : Set (EuclideanSpace ℝ (Fin n))) :=
-      hend₁ ⟨x, hx₁, rfl⟩
-    have hx₂ : IsIVPSolution f (E₁ : Set (EuclideanSpace ℝ (Fin n))) h₂ (fun s ↦ x (h₁ + s)) :=
-      (hx.shift (dt := h₂) hh₁ le_rfl).mono_init (Set.singleton_subset_iff.mpr hx₁_end)
-    exact hq₂.2 ⟨fun s ↦ x (h₁ + s), hx₂, rfl⟩
-  · rintro z ⟨x, hx, t, ht, rfl⟩
-    by_cases hth₁ : t ≤ h₁
-    · left
-      exact hfull₁.mem_of_isIVPSolution (hx.restrict_Icc (by linarith)) ⟨ht.1, hth₁⟩
-    · right
-      push Not at hth₁
-      have hx₁ : IsIVPSolution f (E₀ : Set (EuclideanSpace ℝ (Fin n))) h₁ x :=
-        hx.restrict_Icc (by linarith)
-      have hx₁_end : x h₁ ∈ (E₁ : Set (EuclideanSpace ℝ (Fin n))) :=
-        hend₁ ⟨x, hx₁, rfl⟩
-      have hx₂ : IsIVPSolution f (E₁ : Set (EuclideanSpace ℝ (Fin n))) h₂ (fun s ↦ x (h₁ + s)) :=
-        (hx.shift (dt := h₂) hh₁ le_rfl).mono_init (Set.singleton_subset_iff.mpr hx₁_end)
-      have hmem := hq₂.1.2.mem_of_isIVPSolution hx₂
-        ⟨sub_nonneg.mpr hth₁.le, sub_le_iff_le_add'.mpr ht.2⟩
-      have harg : h₁ + (t - h₁) = t := add_sub_cancel h₁ t
-      rwa [harg] at hmem
-
-/-- A single stage `(hᵢ, Fᵢ, Eᵢ)` of a scaffold structure (`inc/3-overview.tex`). -/
-structure ScaffoldStage (n : ℕ) where
-  /-- Time step `hᵢ > 0` of the stage. -/
-  h : ℝ
-  /-- Full-enclosure box `Fᵢ` over the stage. -/
-  F : IntervalBox n
-  /-- End-enclosure box `Eᵢ` at the end of the stage. -/
-  E : IntervalBox n
-  /-- Positivity of the stage step size. -/
-  hh : 0 < h
-
-/-- The scaffold data structure `S` storing an initial box `S.E₀` and `S.m` admissible stages
-`(E_{i-1}, hᵢ, Fᵢ, Eᵢ)` (`inc/3-overview.tex`, `\label{seqAB}`). -/
-structure AdmissibleScaffold {n : ℕ}
-    (f : EuclideanSpace ℝ (Fin n) → EuclideanSpace ℝ (Fin n)) where
-  /-- Initial box `S.E₀`. -/
-  E₀ : IntervalBox n
-  /-- Ordered list of `m` stages `(hᵢ, Fᵢ, Eᵢ)`. -/
-  stages : List (ScaffoldStage n)
-  /-- Admissibility of each stage `(E_{i-1}, hᵢ, Fᵢ, Eᵢ)`. -/
-  admissible : ∀ k : Fin stages.length,
-    IsAdmissibleQuad f
-      (if _ : k.1 = 0 then E₀ else (stages[k.1 - 1]).E)
-      (stages[k]).h
-      ((stages[k]).F : Set (EuclideanSpace ℝ (Fin n)))
-      ((stages[k]).E : Set (EuclideanSpace ℝ (Fin n)))
-
-namespace AdmissibleScaffold
-
-/-- Number of stages `S.m` of a scaffold. -/
-def numStages {n : ℕ} {f : EuclideanSpace ℝ (Fin n) → EuclideanSpace ℝ (Fin n)}
-    (S : AdmissibleScaffold f) : ℕ :=
-  S.stages.length
-
-/-- Total elapsed time `S.t = ∑_{i=1}^m hᵢ` of a scaffold (`inc/3-overview.tex`). -/
-def totalTime {n : ℕ} {f : EuclideanSpace ℝ (Fin n) → EuclideanSpace ℝ (Fin n)}
-    (S : AdmissibleScaffold f) : ℝ :=
-  (S.stages.map ScaffoldStage.h).sum
-
-/-- Nonnegativity of `S.totalTime`. -/
-theorem totalTime_nonneg {n : ℕ} {f : EuclideanSpace ℝ (Fin n) → EuclideanSpace ℝ (Fin n)}
-    (S : AdmissibleScaffold f) : 0 ≤ S.totalTime := by
-  unfold totalTime
-  exact List.sum_nonneg fun x hx ↦ by
-    obtain ⟨st, _, rfl⟩ := List.mem_map.mp hx
-    exact st.hh.le
-
-/-- Terminal end-enclosure box `S.E_m` of a scaffold (`inc/3-overview.tex`). -/
-def terminalBox {n : ℕ} {f : EuclideanSpace ℝ (Fin n) → EuclideanSpace ℝ (Fin n)}
-    (S : AdmissibleScaffold f) : IntervalBox n :=
-  if h : S.stages.length = 0 then S.E₀ else (S.stages[S.stages.length - 1]).E
-
-private def prefixTotalTime {n : ℕ} {f : EuclideanSpace ℝ (Fin n) → EuclideanSpace ℝ (Fin n)}
-    (S : AdmissibleScaffold f) (m : ℕ) : ℝ :=
-  ((S.stages.take m).map ScaffoldStage.h).sum
-
-private lemma prefixTotalTime_succ {n : ℕ}
-    {f : EuclideanSpace ℝ (Fin n) → EuclideanSpace ℝ (Fin n)}
-    (S : AdmissibleScaffold f) {m : ℕ} (hm : m < S.stages.length) :
-    S.prefixTotalTime (m + 1) = S.prefixTotalTime m + (S.stages[m]).h := by
-  simp only [prefixTotalTime, List.take_add_one, List.getElem?_eq_getElem hm,
-    Option.toList_some, List.map_append, List.map_singleton, List.sum_append, List.sum_singleton]
-
-private lemma prefixTotalTime_nonneg {n : ℕ}
-    {f : EuclideanSpace ℝ (Fin n) → EuclideanSpace ℝ (Fin n)}
-    (S : AdmissibleScaffold f) (m : ℕ) : 0 ≤ S.prefixTotalTime m := by
-  unfold prefixTotalTime
-  exact List.sum_nonneg fun x hx ↦ by
-    obtain ⟨st, _, rfl⟩ := List.mem_map.mp hx
-    exact st.hh.le
-
-private lemma prefix_enclosure_succ {n : ℕ}
-    {f : EuclideanSpace ℝ (Fin n) → EuclideanSpace ℝ (Fin n)}
-    (S : AdmissibleScaffold f) :
-    ∀ m (hm : m < S.stages.length),
-      IsEndEnclosure f (S.E₀ : Set (EuclideanSpace ℝ (Fin n))) (S.prefixTotalTime (m + 1))
-        ((S.stages[m]).E : Set (EuclideanSpace ℝ (Fin n))) ∧
-      IsFullEnclosure f (S.E₀ : Set (EuclideanSpace ℝ (Fin n))) (S.prefixTotalTime (m + 1))
-        (⋃ (k : Fin S.stages.length) (_ : k.1 ≤ m),
-          ((S.stages[k]).F : Set (EuclideanSpace ℝ (Fin n)))) := by
-  intro m
-  induction m with
-  | zero =>
-    intro hm
-    have h0 := S.admissible ⟨0, hm⟩
-    simp only [↓reduceDIte] at h0
-    have ht1 : S.prefixTotalTime 1 = (S.stages[0]).h := by
-      simp [prefixTotalTime, List.take_one, List.head?_eq_getElem?, hm]
-    rw [ht1]
-    refine ⟨h0.2, ?_⟩
-    rintro z hz
-    have hmem : z ∈ ((S.stages[0]).F : Set (EuclideanSpace ℝ (Fin n))) := h0.1.2 hz
-    exact Set.mem_iUnion₂.mpr ⟨⟨0, hm⟩, le_rfl, hmem⟩
-  | succ m ih =>
-    intro hm
-    have hm_lt : m < S.stages.length := Nat.lt_of_succ_lt hm
-    obtain ⟨hend_m, hfull_m⟩ := ih hm_lt
-    have hadm_s := S.admissible ⟨m + 1, hm⟩
-    have hne : ¬ ((m + 1 : ℕ) = 0) := Nat.succ_ne_zero m
-    simp only [hne, ↓reduceDIte, Nat.add_sub_cancel] at hadm_s
-    have hcomp := admissibleQuad_comp (S.prefixTotalTime_nonneg (m + 1)) (S.stages[m + 1]).hh.le
-      hfull_m hend_m hadm_s
-    rw [S.prefixTotalTime_succ hm]
-    refine ⟨hcomp.1, ?_⟩
-    rintro z hz
-    rcases hcomp.2 hz with hz1 | hz2
-    · obtain ⟨k, hk, hzk⟩ := Set.mem_iUnion₂.mp hz1
-      exact Set.mem_iUnion₂.mpr ⟨k, Nat.le_succ_of_le hk, hzk⟩
-    · exact Set.mem_iUnion₂.mpr ⟨⟨m + 1, hm⟩, le_rfl, hz2⟩
-
-/-- Terminal end-enclosure theorem (`\label{seqAB}`): `S.E_m` is an end-enclosure for
-`(S.E₀, S.t)`. -/
-theorem isEndEnclosure_terminal {n : ℕ}
-    {f : EuclideanSpace ℝ (Fin n) → EuclideanSpace ℝ (Fin n)}
-    (S : AdmissibleScaffold f) :
-    IsEndEnclosure f (S.E₀ : Set (EuclideanSpace ℝ (Fin n))) S.totalTime
-      (S.terminalBox : Set (EuclideanSpace ℝ (Fin n))) := by
-  unfold terminalBox totalTime
-  split_ifs with hlen
-  · rintro z ⟨x, hx, rfl⟩
-    have hsum0 : (S.stages.map ScaffoldStage.h).sum = 0 := by
-      have hnil : S.stages = [] := List.eq_nil_of_length_eq_zero hlen
-      simp [hnil]
-    rw [hsum0]
-    exact hx.1
-  · have hpos : 0 < S.stages.length := Nat.pos_of_ne_zero hlen
-    have hm : S.stages.length - 1 < S.stages.length := Nat.sub_lt hpos Nat.zero_lt_one
-    have hsucc : S.stages.length - 1 + 1 = S.stages.length := Nat.sub_add_cancel hpos
-    have htime : S.prefixTotalTime (S.stages.length - 1 + 1) =
-        (S.stages.map ScaffoldStage.h).sum := by
-      rw [hsucc]
-      simp [prefixTotalTime]
-    rw [← htime]
-    exact (S.prefix_enclosure_succ (S.stages.length - 1) hm).1
-
-/-- Full-enclosure theorem (`\label{seqAB}`): when `S.m ≥ 1`, `⋃_{i=1}^m Fᵢ` is a
-full-enclosure for `(S.E₀, S.t)`. -/
-theorem isFullEnclosure_iUnion {n : ℕ}
-    {f : EuclideanSpace ℝ (Fin n) → EuclideanSpace ℝ (Fin n)}
-    (S : AdmissibleScaffold f) (hne : S.stages ≠ []) :
-    IsFullEnclosure f (S.E₀ : Set (EuclideanSpace ℝ (Fin n))) S.totalTime
-      (⋃ k : Fin S.stages.length, ((S.stages[k]).F : Set (EuclideanSpace ℝ (Fin n)))) := by
-  have hpos : 0 < S.stages.length := List.length_pos_of_ne_nil hne
-  have hm : S.stages.length - 1 < S.stages.length := Nat.sub_lt hpos Nat.zero_lt_one
-  have hsucc : S.stages.length - 1 + 1 = S.stages.length := Nat.sub_add_cancel hpos
-  have htime : S.prefixTotalTime (S.stages.length - 1 + 1) = S.totalTime := by
-    rw [hsucc]
-    simp [prefixTotalTime, totalTime]
-  rw [← htime]
-  refine (S.prefix_enclosure_succ (S.stages.length - 1) hm).2.mono ?_
-  rintro z hz
-  obtain ⟨k, _, hzk⟩ := Set.mem_iUnion₂.mp hz
-  exact Set.mem_iUnion.mpr ⟨k, hzk⟩
-
-/-- Extending a scaffold `S` by appending a new admissible stage `(S.E_m, h_{m+1}, F_{m+1},
-E_{m+1})` (`S.Extend`, `inc/3-overview.tex`). -/
-def extend {n : ℕ} {f : EuclideanSpace ℝ (Fin n) → EuclideanSpace ℝ (Fin n)}
-    (S : AdmissibleScaffold f) (st : ScaffoldStage n)
-    (hadm : IsAdmissibleQuad f S.terminalBox st.h
-      (st.F : Set (EuclideanSpace ℝ (Fin n))) (st.E : Set (EuclideanSpace ℝ (Fin n)))) :
-    AdmissibleScaffold f where
-  E₀ := S.E₀
-  stages := S.stages ++ [st]
-  admissible k := by
-    simp only [Fin.getElem_fin]
-    by_cases hk : k.1 < S.stages.length
-    · by_cases hk0 : k.1 = 0
-      · have hget : (S.stages ++ [st])[k.1] = S.stages[k.1] := List.getElem_append_left hk
-        simp only [hk0, ↓reduceDIte] at hget ⊢
-        rw [hget]
-        have h0 := S.admissible ⟨k.1, hk⟩
-        simpa [hk0] using h0
-      · simp only [hk0, ↓reduceDIte]
-        have hget : (S.stages ++ [st])[k.1] = S.stages[k.1] := List.getElem_append_left hk
-        have hk1 : k.1 - 1 < S.stages.length := Nat.lt_of_le_of_lt (Nat.sub_le _ _) hk
-        have hget1 : (S.stages ++ [st])[k.1 - 1] = S.stages[k.1 - 1] :=
-          List.getElem_append_left hk1
-        rw [hget, hget1]
-        have h0 := S.admissible ⟨k.1, hk⟩
-        simpa [hk0] using h0
-    · have hk_lt : k.1 < S.stages.length + 1 := by simpa using k.2
-      have hkeq : k.1 = S.stages.length := Nat.le_antisymm (Nat.lt_succ_iff.mp hk_lt) (not_lt.mp hk)
-      by_cases hlen : S.stages.length = 0
-      · have hk0 : k.1 = 0 := hkeq.trans hlen
-        have hget : (S.stages ++ [st])[k.1] = st := by simp [hkeq]
-        simp only [hk0, ↓reduceDIte] at hget ⊢
-        rw [hget]
-        have hterm : S.terminalBox = S.E₀ := by
-          unfold terminalBox
-          simp [hlen]
-        rwa [← hterm]
-      · have hk0 : ¬ (k.1 = 0) := by omega
-        simp only [hk0, ↓reduceDIte]
-        have hget : (S.stages ++ [st])[k.1] = st := by simp [hkeq]
-        have hk1 : k.1 - 1 < S.stages.length := by omega
-        have hget1 : (S.stages ++ [st])[k.1 - 1] = S.stages[S.stages.length - 1] := by
-          rw [List.getElem_append_left hk1]
-          simp [hkeq]
-        rw [hget, hget1]
-        have hterm : S.terminalBox = (S.stages[S.stages.length - 1]).E := by
-          unfold terminalBox
-          simp [hlen]
-        rwa [← hterm]
-
-/-- Refining stage `idx` (`\label{refineStage}`): replacing `(E_{idx-1}, h_{idx}, F_{idx},
-E_{idx})` with `(E_{idx-1}, h_{idx}, F', E')` where `E' ⊆ E_{idx}` preserves admissibility
-of every stage in the scaffold. -/
-def refineStage {n : ℕ} {f : EuclideanSpace ℝ (Fin n) → EuclideanSpace ℝ (Fin n)}
-    (S : AdmissibleScaffold f) (idx : Fin S.stages.length)
-    (F' E' : IntervalBox n)
-    (hE' : (E' : Set (EuclideanSpace ℝ (Fin n))) ⊆
-      ((S.stages[idx]).E : Set (EuclideanSpace ℝ (Fin n))))
-    (hadm : IsAdmissibleQuad f
-      (if _ : idx.1 = 0 then S.E₀ else (S.stages[idx.1 - 1]).E)
-      (S.stages[idx]).h
-      (F' : Set (EuclideanSpace ℝ (Fin n)))
-      (E' : Set (EuclideanSpace ℝ (Fin n)))) :
-    AdmissibleScaffold f where
-  E₀ := S.E₀
-  stages := S.stages.set idx.1
-    { h := (S.stages[idx]).h, F := F', E := E', hh := (S.stages[idx]).hh }
-  admissible k := by
-    let st' : ScaffoldStage n :=
-      { h := (S.stages[idx]).h, F := F', E := E', hh := (S.stages[idx]).hh }
-    change IsAdmissibleQuad f
-      (if _ : (k : ℕ) = 0 then S.E₀ else (S.stages.set idx.1 st')[(k : ℕ) - 1].E)
-      (S.stages.set idx.1 st')[(k : ℕ)].h
-      ((S.stages.set idx.1 st')[(k : ℕ)].F : Set (EuclideanSpace ℝ (Fin n)))
-      ((S.stages.set idx.1 st')[(k : ℕ)].E : Set (EuclideanSpace ℝ (Fin n)))
-    have hk_lt : (k : ℕ) < S.stages.length := by simpa using k.2
-    by_cases hk_eq : (k : ℕ) = idx.1
-    · by_cases hk0 : (k : ℕ) = 0
-      · have hidx0 : idx.1 = 0 := hk_eq.symm.trans hk0
-        have hget : (S.stages.set idx.1 st')[(k : ℕ)] = st' := by simp [hk_eq]
-        simp only [hk0, ↓reduceDIte] at hget ⊢
-        rw [hget]
-        simpa [st', hidx0] using hadm
-      · have hidx0 : ¬ (idx.1 = 0) := fun h ↦ hk0 (hk_eq.trans h)
-        simp only [hk0, ↓reduceDIte]
-        have hget : (S.stages.set idx.1 st')[(k : ℕ)] = st' := by simp [hk_eq]
-        have hget1 : (S.stages.set idx.1 st')[(k : ℕ) - 1] = S.stages[idx.1 - 1] := by
-          have hb : (k : ℕ) - 1 < (S.stages.set idx.1 st').length := by simp; omega
-          rw [List.getElem_set_ne (by omega) hb]
-          simp [hk_eq]
-        rw [hget, hget1]
-        simpa [st', hidx0] using hadm
-    · have hb_k : (k : ℕ) < (S.stages.set idx.1 st').length := by simp [hk_lt]
-      have hget : (S.stages.set idx.1 st')[(k : ℕ)] = S.stages[(k : ℕ)] :=
-        List.getElem_set_ne (by omega) hb_k
-      by_cases hk0 : (k : ℕ) = 0
-      · simp only [hk0, ↓reduceDIte] at hget ⊢
-        rw [hget]
-        have h0 := S.admissible ⟨(k : ℕ), hk_lt⟩
-        simpa [hk0] using h0
-      · simp only [hk0, ↓reduceDIte]
-        rw [hget]
-        by_cases hprev : (k : ℕ) - 1 = idx.1
-        · have hget1 : (S.stages.set idx.1 st')[(k : ℕ) - 1] = st' := by simp [hprev]
-          rw [hget1]
-          have h0 := S.admissible ⟨(k : ℕ), hk_lt⟩
-          simp only [hk0, ↓reduceDIte, hprev] at h0
-          exact h0.mono hE' Set.Subset.rfl Set.Subset.rfl
-        · have hb1 : (k : ℕ) - 1 < (S.stages.set idx.1 st').length := by simp; omega
-          have hget1 : (S.stages.set idx.1 st')[(k : ℕ) - 1] = S.stages[(k : ℕ) - 1] :=
-            List.getElem_set_ne (by omega) hb1
-          rw [hget1]
-          have h0 := S.admissible ⟨(k : ℕ), hk_lt⟩
-          simpa [hk0] using h0
-
-/-- Stage refinement shrinks (or preserves) the terminal box (`\label{refineStage}`). -/
-theorem refineStage_terminalBox_subset {n : ℕ}
-    {f : EuclideanSpace ℝ (Fin n) → EuclideanSpace ℝ (Fin n)}
-    (S : AdmissibleScaffold f) (idx : Fin S.stages.length)
-    (F' E' : IntervalBox n)
-    (hE' : (E' : Set (EuclideanSpace ℝ (Fin n))) ⊆
-      ((S.stages[idx]).E : Set (EuclideanSpace ℝ (Fin n))))
-    (hadm : IsAdmissibleQuad f
-      (if _ : idx.1 = 0 then S.E₀ else (S.stages[idx.1 - 1]).E)
-      (S.stages[idx]).h
-      (F' : Set (EuclideanSpace ℝ (Fin n)))
-      (E' : Set (EuclideanSpace ℝ (Fin n)))) :
-    ((S.refineStage idx F' E' hE' hadm).terminalBox : Set (EuclideanSpace ℝ (Fin n))) ⊆
-      (S.terminalBox : Set (EuclideanSpace ℝ (Fin n))) := by
-  have hpos : 0 < S.stages.length := Nat.lt_of_le_of_lt (Nat.zero_le _) idx.2
-  have hlen : ¬ (S.stages.length = 0) := Nat.ne_of_gt hpos
-  unfold refineStage terminalBox
-  simp only [List.length_set, hlen, ↓reduceDIte]
-  by_cases hlast : idx.1 = S.stages.length - 1
-  · have hb_last : S.stages.length - 1 <
-        (S.stages.set idx.1 { S.stages[idx] with F := F', E := E' }).length := by
-      simp; omega
-    have hget : (S.stages.set idx.1 { S.stages[idx] with F := F', E := E' })[S.stages.length - 1] =
-        { S.stages[idx] with F := F', E := E' } := by
-      simp [hlast]
-    rw [hget]
-    simpa [hlast] using hE'
-  · have hb : S.stages.length - 1 <
-        (S.stages.set idx.1 { S.stages[idx] with F := F', E := E' }).length := by
-      simp; omega
-    have hget : (S.stages.set idx.1 { S.stages[idx] with F := F', E := E' })[S.stages.length - 1] =
-        S.stages[S.stages.length - 1] :=
-      List.getElem_set_ne (by omega) hb
-    rw [hget]
-
-/-- Subbox inheritance (`Split(E₀)`, `inc/3-overview.tex`): any subbox `E'₀ ⊆ S.E₀` inherits all
-stages of `S` as a valid `AdmissibleScaffold`. -/
-def restrictInit {n : ℕ} {f : EuclideanSpace ℝ (Fin n) → EuclideanSpace ℝ (Fin n)}
-    (S : AdmissibleScaffold f) (E'₀ : IntervalBox n)
-    (hsub : (E'₀ : Set (EuclideanSpace ℝ (Fin n))) ⊆ (S.E₀ : Set (EuclideanSpace ℝ (Fin n)))) :
-    AdmissibleScaffold f where
-  E₀ := E'₀
-  stages := S.stages
-  admissible k := by
-    by_cases hk : k.1 = 0
-    · simp only [hk, ↓reduceDIte]
-      have h0 := S.admissible k
-      simp only [hk, ↓reduceDIte] at h0
-      exact h0.mono hsub Set.Subset.rfl Set.Subset.rfl
-    · simp only [hk, ↓reduceDIte]
-      have h0 := S.admissible k
-      simpa [hk] using h0
-
-end AdmissibleScaffold
-
-end Scaffold
 
 end
 

@@ -79,18 +79,18 @@ Corresponds to `CayleyCharacterGeometry_Final_4_Sept.tex`:
   `cayleyCycle_values_of_even`, `cayleyCycle_values_of_odd`, `sparsestCut_div_glSDP_cayleyCycle`.
 - Section 6.2, Remark 6.2: `lambda2_cayleyCycle`,
   `glSDP_div_lambda2_cayleyCycle_bounds`.
-- Section 6.3, Proposition 6.3 (`\label{prop:torus}`, `\eqref{eq:torus-lambda}`–
-  `\eqref{eq:torus-gap}`): `torusCayley`, `torusCayley_eq_boxPower`, `lambda2_torusCayley`,
-  `cutSparsity_torusIntervalCut`, `sparsestCut_torusCayley_le`, `integrality_gap_torusCayley_le`,
-  `one_sub_cos_two_pi_div_five`, `integrality_gap_torusCayley_five_le`. Note that `3 ≤ r`
-  generalizes the paper's standing `5 ≤ r` in `\label{subsec:tori}`.
+- Section 6.3, Proposition 6.3 (Eqs. (26)–(28)): `torusCayley`, `torusCayley_eq_boxPower`,
+  `lambda2_torusCayley`, `cutSparsity_torusIntervalCut`, `sparsestCut_torusCayley_le`,
+  `integrality_gap_torusCayley_le`, `one_sub_cos_two_pi_div_five`,
+  `integrality_gap_torusCayley_five_le`. Note that `3 ≤ r` generalizes the paper's standing
+  `5 ≤ r` in Section 6.3.
 
 ## Formalization Notes
 
 None.
 -/
 
-@[expose] public section
+public section
 
 open scoped BigOperators
 
@@ -132,7 +132,7 @@ def boxMultiset {Γ : Type*} [AddCommGroup Γ] (k : ℕ) (S : Multiset Γ) :
 theorem boxMultiset_def {Γ : Type*} [AddCommGroup Γ] (k : ℕ) (S : Multiset Γ) :
     boxMultiset k S = (Finset.univ : Finset (Fin k)).val.bind fun i ↦
       S.map fun s : Γ ↦ (Pi.single i s : Fin k → Γ) :=
-  rfl
+  by rfl
 
 /-- The cardinality of `boxMultiset k S` equals `k * S.card`. -/
 @[simp, grind =]
@@ -174,7 +174,7 @@ theorem cayley_boxMultiset_eq_boxPower {Γ : Type*} [AddCommGroup Γ] [Fintype �
       edgeMult_cayleyMultigraph, boxMultiset_def, multiset_count_bind]
     have hsum : ((Finset.univ : Finset (Fin k)).val.map fun i ↦
           (S.map (fun s : Γ ↦ (Pi.single i s : Fin k → Γ))).count (y - x)).sum =
-        ∑ i : Fin k, (S.map (fun s : Γ ↦ (Pi.single i s : Fin k → Γ))).count (y - x) := rfl
+        ∑ i : Fin k, (S.map (fun s : Γ ↦ (Pi.single i s : Fin k → Γ))).count (y - x) := by rfl
     rw [hsum]
     refine Finset.sum_congr rfl fun i _ ↦ ?_
     by_cases hagree : ∀ j : Fin k, j ≠ i → x j = y j
@@ -272,11 +272,11 @@ def cayleyCycleMultiset (n : ℕ) : Multiset (ZMod n) :=
 /-- Definitional unfolding of `cayleyCycleMultiset`. -/
 theorem cayleyCycleMultiset_def (n : ℕ) :
     cayleyCycleMultiset n = (1 : ZMod n) ::ₘ (-1 : ZMod n) ::ₘ 0 :=
-  rfl
+  by rfl
 
 /-- Cardinality `(cayleyCycleMultiset n).card = 2`. -/
 @[simp, grind =]
-theorem card_cayleyCycleMultiset (n : ℕ) : (cayleyCycleMultiset n).card = 2 := rfl
+theorem card_cayleyCycleMultiset (n : ℕ) : (cayleyCycleMultiset n).card = 2 := by rfl
 
 /-- For `3 ≤ n`, `cayleyCycleMultiset n` is a valid loopless symmetric Cayley multiset. -/
 theorem isValidCayleyMultiset_cayleyCycleMultiset {n : ℕ} (hn : 3 ≤ n) :
@@ -298,7 +298,7 @@ noncomputable def cayleyCycle {n : ℕ} [NeZero n] (hn : 3 ≤ n) : RegularMulti
 
 /-- Definitional unfolding of `cayleyCycle`. -/
 theorem cayleyCycle_def {n : ℕ} [NeZero n] (hn : 3 ≤ n) :
-    cayleyCycle hn = (isValidCayleyMultiset_cayleyCycleMultiset hn).cayley := rfl
+    cayleyCycle hn = (isValidCayleyMultiset_cayleyCycleMultiset hn).cayley := by rfl
 
 /-- Regularity degree `(cayleyCycle hn).degree = 2`. -/
 @[simp, grind =]
@@ -562,7 +562,7 @@ def torusMultiset (r k : ℕ) : Multiset (Fin k → ZMod r) :=
 theorem torusMultiset_def (r k : ℕ) :
     torusMultiset r k = (Finset.univ : Finset (Fin k)).val.bind fun i ↦
       Pi.single i (1 : ZMod r) ::ₘ Pi.single i (-1 : ZMod r) ::ₘ 0 :=
-  rfl
+  by rfl
 
 private lemma torusMultiset_eq_boxMultiset (r k : ℕ) :
     torusMultiset r k = boxMultiset k (cayleyCycleMultiset r) := by
@@ -590,7 +590,7 @@ noncomputable def torusCayley {r : ℕ} [NeZero r] (hr : 3 ≤ r) (k : ℕ) [NeZ
 /-- Definitional unfolding of `torusCayley`. -/
 theorem torusCayley_def {r : ℕ} [NeZero r] (hr : 3 ≤ r) (k : ℕ) [NeZero k] :
     torusCayley hr k = (isValidCayleyMultiset_torusMultiset hr k).cayley :=
-  rfl
+  by rfl
 
 /-- The regularity degree of `torusCayley hr k` equals `2 * k`. -/
 @[simp, grind =]
@@ -632,7 +632,7 @@ def torusIntervalCut (r k : ℕ) [NeZero k] : Set (Fin k → ZMod r) :=
 @[simp, grind =]
 theorem mem_torusIntervalCut_iff {r k : ℕ} [NeZero k] (x : Fin k → ZMod r) :
     x ∈ torusIntervalCut r k ↔ (x 0).val < r / 2 :=
-  Iff.rfl
+  by rfl
 
 private lemma isNontrivialCut_dictator {V : Type*} (k : ℕ) [NeZero k] {B : Set V}
     (hB : IsNontrivialCut B) : IsNontrivialCut {x : Fin k → V | x 0 ∈ B} := by
@@ -733,8 +733,10 @@ private lemma cutNumerator_boxPower_dictator {V : Type*} [Fintype V] (H : Regula
 
 /-- The coordinate interval cut `torusIntervalCut r k` is nontrivial for `3 ≤ r` and `k ≥ 1`. -/
 theorem isNontrivialCut_torusIntervalCut {r : ℕ} (hr : 3 ≤ r) (k : ℕ) [NeZero k] :
-    IsNontrivialCut (torusIntervalCut r k) :=
-  isNontrivialCut_dictator k (isNontrivialCut_halfCircleZMod (by omega))
+    IsNontrivialCut (torusIntervalCut r k) := by
+  rw [show torusIntervalCut r k = {x : Fin k → ZMod r | x 0 ∈ halfCircleZMod r} by
+    ext x; simp [torusIntervalCut, mem_halfCircleZMod_iff]]
+  exact isNontrivialCut_dictator k (isNontrivialCut_halfCircleZMod (by omega))
 
 /-- Exact cut sparsity of the coordinate interval cut `torusIntervalCut r k` in `torusCayley hr k`:
 $\psi_{T_{r,k}}(A) = \frac{r}{k \cdot \lfloor r/2 \rfloor (r - \lfloor r/2 \rfloor)}$. -/

@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: John Byrne, Colby Sherwood, Brian Wilmarth,
-   "Clean handshake sequences", arXiv:2610.17602 (v1), https://arxiv.org/abs/2610.17602.
+   "Clean handshake sequences", arXiv:2610.17602 (v2), https://arxiv.org/abs/2610.17602.
    Original paper copyright (c) 2026 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -18,7 +18,7 @@ public import Mathlib.Data.Sym.Sym2
 
 This module formalizes oriented glove sides, single- and double-gloved handshakes, recursive
 contamination updates, and cleanliness from Byrne, Sherwood, and Wilmarth (*Clean handshake
-sequences*, `arXiv:2610.17602v1`), under standard Lean axioms.
+sequences*, `arXiv:2610.17602v2`), under standard Lean axioms.
 
 ## Main declarations
 
@@ -37,7 +37,7 @@ sequences*, `arXiv:2610.17602v1`), under standard Lean axioms.
 
 ## Source correspondence
 
-- `revised.tex` (`arXiv:2610.17602v1`, `\label{glove number}`): `Orientation`, `GloveSide`,
+- `revised.tex` (`arXiv:2610.17602v2`, `\label{glove number}`): `Orientation`, `GloveSide`,
   `Handshake`, `stepContam`, `stepIsClean`, `contamAfter`, `IsCleanFrom`, `IsClean`.
 - `revised.tex` (Remark, lines 214–216): `Handshake.flip`, `stepContam_flip`, `stepIsClean_flip`.
 - `revised.tex` (Sections 1.2 & 3.5, lines 273, 517–519):

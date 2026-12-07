@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Abdullah Guvendi, Omar Mustafa Semra Gurtas
    Dogan, Hassan Hassanabadi, "Electromagnetic wave propagation in static black hole spacetimes:
-   an effective refractive index description in Schwarzschild geometry", arXiv:2604.07371 (v1),
+   an effective refractive index description in Schwarzschild geometry", arXiv:2604.07371 (v2),
    https://arxiv.org/abs/2604.07371, DOI: https://doi.org/10.1088/1402-4896/ae8726. Original
    paper copyright (c) 2026 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
@@ -28,7 +28,7 @@ import Mathlib.Analysis.SpecialFunctions.Trigonometric.Deriv
 # Case-1 Source Discrepancy Counterexamples, Figure 1 Regimes, and Joint Non-Vacuity Witnesses
 
 Formalizes rigorous counterexamples to every Case-1 printed typographical/analytical discrepancy in
-the compiled source `main.tex` (`arXiv:2604.07371v1`), together
+the compiled source `main.tex` (`arXiv:2604.07371v2`), together
 with strict multipole monotonicity properties for Figure 1, the
 nine Figure 1 parameter regimes ($M = 1$, $\ell \in \{1, 2, 3\}$, $\omega \in \{0.1, 1, 10\}$),
 and explicit joint non-vacuity witnesses on the genuine Schwarzschild Lorentzian manifold

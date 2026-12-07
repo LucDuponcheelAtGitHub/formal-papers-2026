@@ -2,7 +2,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Antonino Favano, Mohammadamin Baniasadi,
    Ian Zieder, Luca Barletta, Alex Dytso, "The Binomial Channel: On Capacity, Optimal Inputs,
-   and Beta-Binomial Approximation", arXiv:2607.02683 (v1), https://arxiv.org/abs/2607.02683v1.
+   and Beta-Binomial Approximation", arXiv:2607.02683 (v2), https://arxiv.org/abs/2607.02683v2.
    Original paper copyright (c) 2026 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -26,7 +26,7 @@ point-mass characterization (Lemma 5 and Eqs. (124)–(125)), crest-factor lower
 `\label{prop:crest_factor_bounds}`, Eqs. (128)–(129)), exact support-cardinality formula
 (Proposition `\label{prop:ExactNumSup}`), and $\exp(C(n))$ lower bound
 (Eq. `\label{eq:sqrt(n) lower bound}`) for Favano, Baniasadi, Zieder, Barletta, and Dytso
-(`arXiv:2607.02683v1`, Sections VI-B, VI-E, and VI-F), formalized under standard Lean axioms.
+(`arXiv:2607.02683v2`, Sections VI-B, VI-E, and VI-F), formalized under standard Lean axioms.
 -/
 
 public section

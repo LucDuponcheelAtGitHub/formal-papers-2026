@@ -222,8 +222,322 @@ end SrGedCorollaries
 
 section TSP
 
+/-- A symmetric Traveling Salesperson Problem (TSP) instance on an arbitrary undirected graph
+`graph : SimpleGraph V` with nonnegative edge weights `weight` (`main.tex:156, 679-683`). -/
+@[ext]
+structure GraphTspInstance (V : Type*) where
+  /-- Underlying undirected graph `G` in which Hamiltonian cycles are sought. -/
+  graph : SimpleGraph V
+  /-- Edge weight function `w(u, v)` on vertex pairs. -/
+  weight : V → V → ℝ≥0
+  /-- Symmetry of edge weights. -/
+  weight_symm : ∀ u v, weight u v = weight v u
+
+/-- Predicate asserting that a vertex ordering `φ : Fin n ≃ V` forms a Hamiltonian cycle in `G`. -/
+def IsHamiltonianTour {V : Type*} {n : ℕ} (G : SimpleGraph V) (φ : Fin n ≃ V) : Prop :=
+  ∀ i : Fin n,
+    G.Adj (φ i) (φ ⟨(i.1 + 1) % n, Nat.mod_lt _ (Nat.lt_of_le_of_lt (Nat.zero_le _) i.2)⟩)
+
+/-- Weight of a cyclic ordering `φ : Fin n ≃ V` in a `GraphTspInstance`. -/
+def graphTspTourWeight {V : Type*} {n : ℕ} (inst : GraphTspInstance V) (φ : Fin n ≃ V) : ℝ≥0 :=
+  ∑ i : Fin n,
+    inst.weight (φ i) (φ ⟨(i.1 + 1) % n, Nat.mod_lt _ (Nat.lt_of_le_of_lt (Nat.zero_le _) i.2)⟩)
+
+/-- Prohibitive deletion penalty strictly exceeding the total weight of all potential edges
+(`main.tex:156`). -/
+noncomputable def graphTspPenalty {V : Type*} [Fintype V] (inst : GraphTspInstance V) : ℝ≥0 := by
+  classical
+  exact 1 + ∑ e ∈ potEdges V, Sym2.lift ⟨inst.weight, inst.weight_symm⟩ e
+
+/-- Optimal TSP tour weight over all Hamiltonian cycles in `inst.graph` (`⊤` when `inst.graph`
+has no Hamiltonian cycle). -/
+noncomputable def graphTspOpt {V : Type*} (n : ℕ) (inst : GraphTspInstance V) : WithTop ℝ≥0 :=
+  ⨅ φ : {φ : Fin n ≃ V // IsHamiltonianTour inst.graph φ},
+    (graphTspTourWeight inst φ.1 : WithTop ℝ≥0)
+
+/-- Semantic characterization of `IsHamiltonianTour`. -/
+theorem isHamiltonianTour_iff {V : Type*} {n : ℕ} (G : SimpleGraph V) (φ : Fin n ≃ V) :
+    IsHamiltonianTour G φ ↔
+      ∀ i : Fin n,
+        G.Adj (φ i) (φ ⟨(i.1 + 1) % n, Nat.mod_lt _ (Nat.lt_of_le_of_lt (Nat.zero_le _) i.2)⟩) :=
+  Iff.rfl
+
+/-- Semantic sum formula for `graphTspTourWeight`. -/
+theorem graphTspTourWeight_eq_sum {V : Type*} {n : ℕ} (inst : GraphTspInstance V)
+    (φ : Fin n ≃ V) :
+    graphTspTourWeight inst φ =
+      ∑ i : Fin n,
+        inst.weight (φ i)
+          (φ ⟨(i.1 + 1) % n, Nat.mod_lt _ (Nat.lt_of_le_of_lt (Nat.zero_le _) i.2)⟩) := by
+  unfold graphTspTourWeight
+  rfl
+
+/-- Semantic infimum formula for `graphTspOpt`. -/
+theorem graphTspOpt_eq_iInf {V : Type*} (n : ℕ) (inst : GraphTspInstance V) :
+    graphTspOpt n inst =
+      ⨅ φ : {φ : Fin n ≃ V // IsHamiltonianTour inst.graph φ},
+        (graphTspTourWeight inst φ.1 : WithTop ℝ≥0) := by
+  unfold graphTspOpt
+  rfl
+
+/-- Edge edit cost model encoding an arbitrary-graph TSP instance `(G, w)` as a GED instance
+between `cycleGraph n` and `G` (`main.tex:156, 679-683`): substituting a cycle edge by an edge
+`e ∈ E(G)` costs `w(e)`, deleting a cycle edge costs `graphTspPenalty inst`, and inserting any
+other edge costs `0`. -/
+noncomputable def graphTspToGedEdgeCost {V : Type*} [Fintype V] {n : ℕ}
+    (inst : GraphTspInstance V) : EdgeEditCost (cycleGraph n) inst.graph where
+  sub _ e' := Sym2.lift ⟨inst.weight, inst.weight_symm⟩ e'
+  del _ := graphTspPenalty inst
+  ins _ := 0
+
+private lemma cycleEdgeMap_injective {n : ℕ} (hn : 3 ≤ n) :
+    Function.Injective (fun i : Fin n ↦
+      s(i, (⟨(i.1 + 1) % n, Nat.mod_lt _ (Nat.lt_of_le_of_lt (Nat.zero_le _) i.2)⟩ : Fin n))) := by
+  intro i j hEq
+  rw [Sym2.eq_iff] at hEq
+  rcases hEq with ⟨h1, _⟩ | ⟨h1, h2⟩
+  · exact h1
+  · exfalso
+    have hv1 : i.1 = (j.1 + 1) % n := congrArg Fin.val h1
+    have hv2 : (i.1 + 1) % n = j.1 := congrArg Fin.val h2
+    by_cases hi : i.1 + 1 < n <;> by_cases hj : j.1 + 1 < n
+    · rw [Nat.mod_eq_of_lt hi] at hv2; rw [Nat.mod_eq_of_lt hj] at hv1; omega
+    · have hjeq : j.1 + 1 = n := by omega
+      rw [Nat.mod_eq_of_lt hi] at hv2; rw [hjeq, Nat.mod_self] at hv1; omega
+    · have hieq : i.1 + 1 = n := by omega
+      rw [hieq, Nat.mod_self] at hv2; rw [Nat.mod_eq_of_lt hj] at hv1; omega
+    · have hieq : i.1 + 1 = n := by omega
+      have hjeq : j.1 + 1 = n := by omega
+      rw [hieq, Nat.mod_self] at hv2; rw [hjeq, Nat.mod_self] at hv1; omega
+
+private lemma filter_potEdges_cycleGraph {n : ℕ} (hn : 3 ≤ n) :
+    (potEdges (Fin n)).filter (fun e ↦ e ∈ (cycleGraph n).edgeFinset) =
+      Finset.univ.image (fun i : Fin n ↦
+        s(i, (⟨(i.1 + 1) % n,
+          Nat.mod_lt _ (Nat.lt_of_le_of_lt (Nat.zero_le _) i.2)⟩ : Fin n))) := by
+  classical
+  have _ : NeZero n := ⟨by omega⟩
+  have hadd1 : ∀ x : Fin n, (x + 1).1 = (x.1 + 1) % n := fun x ↦ by
+    have h1n : (1 : Fin n).1 = 1 := by change 1 % n = 1; exact Nat.mod_eq_of_lt (by omega)
+    rw [Fin.val_add, h1n]
+  ext e
+  simp only [Finset.mem_filter, Finset.mem_image, Finset.mem_univ, true_and, mem_potEdges_iff,
+    SimpleGraph.mem_edgeFinset]
+  constructor
+  · rintro ⟨_, he⟩
+    refine Sym2.ind (fun u v huv ↦ ?_) e he
+    rcases TauCeti.eq_add_one_or_eq_add_one_of_cycleGraph_adj huv with h | h
+    · dsimp only at h; refine ⟨u, ?_⟩
+      have hsucc : u + 1 = ⟨(u.1 + 1) % n, Nat.mod_lt _ (Nat.lt_of_le_of_lt (Nat.zero_le _) u.2)⟩ :=
+        Fin.ext (hadd1 u)
+      rw [← hsucc, h]
+    · dsimp only at h; refine ⟨v, ?_⟩
+      have hsucc : v + 1 = ⟨(v.1 + 1) % n, Nat.mod_lt _ (Nat.lt_of_le_of_lt (Nat.zero_le _) v.2)⟩ :=
+        Fin.ext (hadd1 v)
+      rw [← hsucc, h, Sym2.eq_swap]
+  · rintro ⟨i, rfl⟩
+    have hsucc : i + 1 = ⟨(i.1 + 1) % n, Nat.mod_lt _ (Nat.lt_of_le_of_lt (Nat.zero_le _) i.2)⟩ :=
+      Fin.ext (hadd1 i)
+    have hadj : (cycleGraph n).Adj i (i + 1) := TauCeti.cycleGraph_adj_add_one hn i
+    rw [← hsucc]
+    exact ⟨by simp [hadj.ne], hadj⟩
+
+/-- Any bijection `φ : Fin n ≃ V` (`n ≥ 3`) has tour weight strictly below
+`graphTspPenalty inst`. -/
+theorem graphTspTourWeight_lt_penalty {V : Type*} [Fintype V] {n : ℕ} (hn : 3 ≤ n)
+    (inst : GraphTspInstance V) (φ : Fin n ≃ V) :
+    graphTspTourWeight inst φ < graphTspPenalty inst := by
+  classical
+  let f : Fin n → Sym2 V := fun i ↦
+    s(φ i, φ ⟨(i.1 + 1) % n, Nat.mod_lt _ (Nat.lt_of_le_of_lt (Nat.zero_le _) i.2)⟩)
+  have hf_inj : Function.Injective f := fun i j hij ↦ by
+    have hij' : Sym2.map φ s(i, ⟨(i.1 + 1) % n, _⟩) = Sym2.map φ s(j, ⟨(j.1 + 1) % n, _⟩) := hij
+    exact cycleEdgeMap_injective hn (Sym2.map.injective φ.injective hij')
+  have hf_mem : ∀ i : Fin n, f i ∈ potEdges V := fun i ↦ by
+    rw [mem_potEdges_iff]
+    change φ i ≠ φ ⟨(i.1 + 1) % n, _⟩
+    intro hEq
+    have hfin := φ.injective hEq
+    have hval := congrArg Fin.val hfin
+    dsimp only at hval
+    by_cases hi : i.1 + 1 < n
+    · rw [Nat.mod_eq_of_lt hi] at hval; omega
+    · have hieq : i.1 + 1 = n := by omega
+      rw [hieq, Nat.mod_self] at hval; omega
+  have hsum_le :
+      graphTspTourWeight inst φ ≤
+        ∑ e ∈ potEdges V, Sym2.lift ⟨inst.weight, inst.weight_symm⟩ e := by
+    calc
+      graphTspTourWeight inst φ
+        = ∑ i : Fin n, Sym2.lift ⟨inst.weight, inst.weight_symm⟩ (f i) := rfl
+      _ = ∑ e ∈ Finset.univ.image f, Sym2.lift ⟨inst.weight, inst.weight_symm⟩ e := by
+          rw [Finset.sum_image (fun a _ b _ h ↦ hf_inj h)]
+      _ ≤ ∑ e ∈ potEdges V, Sym2.lift ⟨inst.weight, inst.weight_symm⟩ e := by
+          refine Finset.sum_le_sum_of_subset ?_
+          intro e he
+          rcases Finset.mem_image.mp he with ⟨i, _, rfl⟩
+          exact hf_mem i
+  rw [graphTspPenalty]
+  exact lt_of_le_of_lt hsum_le (lt_add_of_pos_left _ zero_lt_one)
+
+/-- For `n ≥ 3` and any Hamiltonian tour `φ : Fin n ≃ V` in `inst.graph`, the induced edit cost of
+`φ` under `graphTspToGedEdgeCost inst` equals `graphTspTourWeight inst φ`. -/
+theorem inducedEditCost_graphTspToGed_of_tour {V : Type*} [Fintype V] {n : ℕ} (hn : 3 ≤ n)
+    (inst : GraphTspInstance V) {φ : Fin n ≃ V} (htour : IsHamiltonianTour inst.graph φ) :
+    inducedEditCost (G := cycleGraph n) (H := inst.graph)
+      (fun _ _ ↦ 0) (graphTspToGedEdgeCost inst) φ = graphTspTourWeight inst φ := by
+  classical
+  have _ : NeZero n := ⟨by omega⟩
+  rw [inducedEditCost_eq_add, nodeEditCost_eq_sum, edgeEditCost_eq_sum]
+  simp only [Finset.sum_const_zero, zero_add]
+  have hadd1 : ∀ x : Fin n, (x + 1).1 = (x.1 + 1) % n := fun x ↦ by
+    have h1n : (1 : Fin n).1 = 1 := by change 1 % n = 1; exact Nat.mod_eq_of_lt (by omega)
+    rw [Fin.val_add, h1n]
+  have hedge_eval : ∀ e ∈ potEdges (Fin n),
+      (graphTspToGedEdgeCost inst).eval e (Sym2.map φ e) =
+        if e ∈ (cycleGraph n).edgeFinset then
+          Sym2.lift ⟨inst.weight, inst.weight_symm⟩ (Sym2.map φ e)
+        else 0 := by
+    intro e _
+    by_cases hmem : e ∈ (cycleGraph n).edgeSet
+    · have hmem' : e ∈ (cycleGraph n).edgeFinset := SimpleGraph.mem_edgeFinset.mpr hmem
+      simp only [hmem', ↓reduceIte]
+      have he_H : Sym2.map φ e ∈ inst.graph.edgeSet := by
+        refine Sym2.ind (fun u v huv ↦ ?_) e hmem
+        rcases TauCeti.eq_add_one_or_eq_add_one_of_cycleGraph_adj huv with h | h
+        · dsimp only at h; subst h
+          have hsucc : u + 1 =
+              ⟨(u.1 + 1) % n, Nat.mod_lt _ (Nat.lt_of_le_of_lt (Nat.zero_le _) u.2)⟩ :=
+            Fin.ext (hadd1 u)
+          rw [hsucc]; exact htour u
+        · dsimp only at h; subst h
+          have hsucc : v + 1 =
+              ⟨(v.1 + 1) % n, Nat.mod_lt _ (Nat.lt_of_le_of_lt (Nat.zero_le _) v.2)⟩ :=
+            Fin.ext (hadd1 v)
+          rw [hsucc]; exact (htour v).symm
+      exact (graphTspToGedEdgeCost inst).eval_of_mem_of_mem hmem he_H
+    · have hmem' : e ∉ (cycleGraph n).edgeFinset := by rwa [SimpleGraph.mem_edgeFinset]
+      simp only [hmem', ↓reduceIte]
+      by_cases he_H : Sym2.map φ e ∈ inst.graph.edgeSet
+      · rw [(graphTspToGedEdgeCost inst).eval_of_notMem_of_mem hmem he_H]; rfl
+      · exact (graphTspToGedEdgeCost inst).eval_of_notMem_of_notMem hmem he_H
+  rw [Finset.sum_congr rfl hedge_eval, ← Finset.sum_filter, filter_potEdges_cycleGraph hn]
+  rw [Finset.sum_image (fun a _ b _ h ↦ cycleEdgeMap_injective hn h)]
+  rfl
+
+/-- For `n ≥ 3` and any bijection `φ : Fin n ≃ V` that is NOT a Hamiltonian tour in `inst.graph`,
+its induced edit cost under `graphTspToGedEdgeCost inst` is at least `graphTspPenalty inst`. -/
+theorem penalty_le_inducedEditCost_graphTspToGed_of_not_tour {V : Type*} [Fintype V] {n : ℕ}
+    (hn : 3 ≤ n) (inst : GraphTspInstance V) {φ : Fin n ≃ V}
+    (hnot : ¬ IsHamiltonianTour inst.graph φ) :
+    graphTspPenalty inst ≤
+      inducedEditCost (G := cycleGraph n) (H := inst.graph)
+        (fun _ _ ↦ 0) (graphTspToGedEdgeCost inst) φ := by
+  classical
+  have _ : NeZero n := ⟨by omega⟩
+  rw [IsHamiltonianTour] at hnot
+  push Not at hnot
+  obtain ⟨i, hi⟩ := hnot
+  let j : Fin n := ⟨(i.1 + 1) % n, Nat.mod_lt _ (Nat.lt_of_le_of_lt (Nat.zero_le _) i.2)⟩
+  let e₀ : Sym2 (Fin n) := s(i, j)
+  have he₀_pot : e₀ ∈ potEdges (Fin n) := by
+    rw [mem_potEdges_iff]
+    change i ≠ j
+    intro hEq
+    have hval := congrArg Fin.val hEq
+    change i.1 = (i.1 + 1) % n at hval
+    by_cases hlt : i.1 + 1 < n
+    · rw [Nat.mod_eq_of_lt hlt] at hval; omega
+    · have hieq : i.1 + 1 = n := by omega
+      rw [hieq, Nat.mod_self] at hval; omega
+  have he₀_cycle : e₀ ∈ (cycleGraph n).edgeSet := by
+    have hadd1 : (i + 1).1 = (i.1 + 1) % n := by
+      have h1n : (1 : Fin n).1 = 1 := by change 1 % n = 1; exact Nat.mod_eq_of_lt (by omega)
+      rw [Fin.val_add, h1n]
+    have hsucc : i + 1 = j := Fin.ext hadd1
+    dsimp only [e₀]
+    rw [← hsucc]
+    exact TauCeti.cycleGraph_adj_add_one hn i
+  have he₀_notH : Sym2.map φ e₀ ∉ inst.graph.edgeSet := hi
+  have heval : (graphTspToGedEdgeCost inst).eval e₀ (Sym2.map φ e₀) = graphTspPenalty inst :=
+    (graphTspToGedEdgeCost inst).eval_of_mem_of_notMem he₀_cycle he₀_notH
+  rw [inducedEditCost_eq_add, nodeEditCost_eq_sum, edgeEditCost_eq_sum]
+  calc
+    graphTspPenalty inst
+      = (graphTspToGedEdgeCost inst).eval e₀ (Sym2.map φ e₀) := heval.symm
+    _ ≤ ∑ e ∈ potEdges (Fin n), (graphTspToGedEdgeCost inst).eval e (Sym2.map φ e) :=
+        Finset.single_le_sum
+          (f := fun e ↦ (graphTspToGedEdgeCost inst).eval e (Sym2.map φ e))
+          (fun _ _ ↦ bot_le) he₀_pot
+    _ ≤ (∑ v : Fin n, (0 : ℝ≥0)) +
+          ∑ e ∈ potEdges (Fin n), (graphTspToGedEdgeCost inst).eval e (Sym2.map φ e) :=
+        le_add_self
+
+/-- **Arbitrary-Graph TSP Hamiltonicity Characterization (`main.tex:156, 679-683`)**:
+for `n ≥ 3` and `|V| = n`, `GED(C_n, G) < graphTspPenalty inst` if and only if `G` admits a
+Hamiltonian tour. -/
+theorem ged_graphTspToGed_lt_penalty_iff {V : Type*} [Fintype V] {n : ℕ} (hn : 3 ≤ n)
+    (hcard : Fintype.card V = n) (inst : GraphTspInstance V) :
+    ged (cycleGraph n) inst.graph (fun _ _ ↦ 0) (graphTspToGedEdgeCost inst) <
+        graphTspPenalty inst ↔
+      ∃ φ : Fin n ≃ V, IsHamiltonianTour inst.graph φ := by
+  constructor
+  · intro hlt
+    obtain ⟨φ, hφ⟩ := exists_optimal_nodeMap (G := cycleGraph n) (H := inst.graph)
+      (fun _ _ ↦ 0) (graphTspToGedEdgeCost inst) (by rw [Fintype.card_fin, hcard])
+    by_contra hnone
+    have hnot : ¬ IsHamiltonianTour inst.graph φ := fun ht ↦ hnone ⟨φ, ht⟩
+    have hge := penalty_le_inducedEditCost_graphTspToGed_of_not_tour hn inst hnot
+    rw [hφ] at hge
+    exact not_le_of_gt hlt hge
+  · rintro ⟨φ, hφ⟩
+    calc
+      ged (cycleGraph n) inst.graph (fun _ _ ↦ 0) (graphTspToGedEdgeCost inst)
+        ≤ inducedEditCost (G := cycleGraph n) (H := inst.graph)
+            (fun _ _ ↦ 0) (graphTspToGedEdgeCost inst) φ := ged_le_inducedEditCost _ _ φ
+      _ = graphTspTourWeight inst φ := inducedEditCost_graphTspToGed_of_tour hn inst hφ
+      _ < graphTspPenalty inst := graphTspTourWeight_lt_penalty hn inst φ
+
+/-- **Arbitrary-Graph TSP-to-GED Exact Equivalence (`main.tex:156, 679-683`)**:
+for `n ≥ 3` and `|V| = n`, whenever `inst.graph` has a Hamiltonian cycle,
+`GED(C_n, G)` under `graphTspToGedEdgeCost` equals the optimal Hamiltonian tour weight
+(and in `WithTop ℝ≥0`, `(ged ... : WithTop ℝ≥0) = graphTspOpt n inst`). -/
+theorem ged_graphTspToGed_eq_opt {V : Type*} [Fintype V] {n : ℕ} (hn : 3 ≤ n)
+    (hcard : Fintype.card V = n) (inst : GraphTspInstance V)
+    (hham : ∃ φ : Fin n ≃ V, IsHamiltonianTour inst.graph φ) :
+    (ged (cycleGraph n) inst.graph (fun _ _ ↦ 0) (graphTspToGedEdgeCost inst) : WithTop ℝ≥0) =
+      graphTspOpt n inst := by
+  obtain ⟨φ₀, hφ₀⟩ := hham
+  let _ : Nonempty {φ : Fin n ≃ V // IsHamiltonianTour inst.graph φ} := ⟨⟨φ₀, hφ₀⟩⟩
+  have hged_lt :
+      ged (cycleGraph n) inst.graph (fun _ _ ↦ 0) (graphTspToGedEdgeCost inst) <
+        graphTspPenalty inst :=
+    (ged_graphTspToGed_lt_penalty_iff hn hcard inst).mpr ⟨φ₀, hφ₀⟩
+  have hle_opt :
+      (ged (cycleGraph n) inst.graph (fun _ _ ↦ 0) (graphTspToGedEdgeCost inst) : WithTop ℝ≥0) ≤
+        graphTspOpt n inst := by
+    rw [graphTspOpt]
+    refine le_iInf fun φ ↦ ?_
+    rw [WithTop.coe_le_coe, ← inducedEditCost_graphTspToGed_of_tour hn inst φ.2]
+    exact ged_le_inducedEditCost _ _ φ.1
+  have hopt_le :
+      graphTspOpt n inst ≤
+        (ged (cycleGraph n) inst.graph (fun _ _ ↦ 0)
+          (graphTspToGedEdgeCost inst) : WithTop ℝ≥0) := by
+    obtain ⟨φ, hφ⟩ := exists_optimal_nodeMap (G := cycleGraph n) (H := inst.graph)
+      (fun _ _ ↦ 0) (graphTspToGedEdgeCost inst) (by rw [Fintype.card_fin, hcard])
+    have htour : IsHamiltonianTour inst.graph φ := by
+      by_contra hnot
+      have hge := penalty_le_inducedEditCost_graphTspToGed_of_not_tour hn inst hnot
+      rw [hφ] at hge
+      exact not_le_of_gt hged_lt hge
+    rw [← hφ, inducedEditCost_graphTspToGed_of_tour hn inst htour]
+    exact iInf_le (fun ψ : {ψ : Fin n ≃ V // IsHamiltonianTour inst.graph ψ} ↦
+      (graphTspTourWeight inst ψ.1 : WithTop ℝ≥0)) ⟨φ, htour⟩
+  exact le_antisymm hle_opt hopt_le
+
 /-- A symmetric Traveling Salesperson Problem (TSP) instance on vertex set `V` with nonnegative
-edge weights `dist`. -/
+edge weights `dist` (complete-graph specialization of `GraphTspInstance`). -/
 @[ext]
 structure TspInstance (V : Type*) where
   /-- Distance / edge weight between two cities. -/
@@ -231,10 +545,15 @@ structure TspInstance (V : Type*) where
   /-- Symmetry of distances. -/
   symm : ∀ u v, dist u v = dist v u
 
+/-- Embed a complete-graph `TspInstance` as a `GraphTspInstance` on `⊤ : SimpleGraph V`. -/
+def TspInstance.toGraphTsp {V : Type*} (inst : TspInstance V) : GraphTspInstance V where
+  graph := ⊤
+  weight := inst.dist
+  weight_symm := inst.symm
+
 /-- Weight of a cyclic Hamiltonian tour `φ : Fin n ≃ V`. -/
 def tspTourWeight {V : Type*} {n : ℕ} (inst : TspInstance V) (φ : Fin n ≃ V) : ℝ≥0 :=
-  ∑ i : Fin n,
-    inst.dist (φ i) (φ ⟨(i.1 + 1) % n, Nat.mod_lt _ (Nat.lt_of_le_of_lt (Nat.zero_le _) i.2)⟩)
+  graphTspTourWeight inst.toGraphTsp φ
 
 /-- Optimal symmetric TSP tour length over all cyclic orderings `φ : Fin n ≃ V`. -/
 noncomputable def tspOpt {V : Type*} (n : ℕ) (inst : TspInstance V) : ℝ≥0 :=
@@ -258,27 +577,6 @@ theorem inducedEditCost_tspToGed {V : Type*} {n : ℕ} (hn : 3 ≤ n) (inst : Ts
   have _ : NeZero n := ⟨by omega⟩
   rw [inducedEditCost_eq_add, nodeEditCost_eq_sum, edgeEditCost_eq_sum]
   simp only [Finset.sum_const_zero, zero_add]
-  have hadd1 : ∀ x : Fin n, (x + 1).1 = (x.1 + 1) % n := fun x ↦ by
-    have h1n : (1 : Fin n).1 = 1 := by change 1 % n = 1; exact Nat.mod_eq_of_lt (by omega)
-    rw [Fin.val_add, h1n]
-  let edgeMap : Fin n → Sym2 (Fin n) := fun i ↦ s(i, i + 1)
-  have hedgeMap_inj : Function.Injective edgeMap := by
-    intro i j hEq
-    rw [Sym2.eq_iff] at hEq
-    rcases hEq with ⟨h1, _⟩ | ⟨h1, h2⟩
-    · exact h1
-    · exfalso
-      have hv1 : i.1 = (j.1 + 1) % n := by rw [← hadd1 j]; exact congrArg Fin.val h1
-      have hv2 : (i.1 + 1) % n = j.1 := by rw [← hadd1 i]; exact congrArg Fin.val h2
-      by_cases hi : i.1 + 1 < n <;> by_cases hj : j.1 + 1 < n
-      · rw [Nat.mod_eq_of_lt hi] at hv2; rw [Nat.mod_eq_of_lt hj] at hv1; omega
-      · have hjeq : j.1 + 1 = n := by omega
-        rw [Nat.mod_eq_of_lt hi] at hv2; rw [hjeq, Nat.mod_self] at hv1; omega
-      · have hieq : i.1 + 1 = n := by omega
-        rw [hieq, Nat.mod_self] at hv2; rw [Nat.mod_eq_of_lt hj] at hv1; omega
-      · have hieq : i.1 + 1 = n := by omega
-        have hjeq : j.1 + 1 = n := by omega
-        rw [hieq, Nat.mod_self] at hv2; rw [hjeq, Nat.mod_self] at hv1; omega
   have hedge_eval : ∀ e ∈ potEdges (Fin n),
       (tspToGedEdgeCost inst).eval e (Sym2.map φ e) =
         if e ∈ (cycleGraph n).edgeFinset then Sym2.lift ⟨inst.dist, inst.symm⟩ (Sym2.map φ e)
@@ -298,28 +596,9 @@ theorem inducedEditCost_tspToGed {V : Type*} {n : ℕ} (hn : 3 ≤ n) (inst : Ts
       simp only [hmem', ↓reduceIte]
       rw [(tspToGedEdgeCost inst).eval_of_notMem_of_mem hmem he_top]
       rfl
-  rw [Finset.sum_congr rfl hedge_eval, ← Finset.sum_filter]
-  have hfilt : (potEdges (Fin n)).filter (fun e ↦ e ∈ (cycleGraph n).edgeFinset) =
-      Finset.univ.image edgeMap := by
-    ext e
-    simp only [Finset.mem_filter, Finset.mem_image, Finset.mem_univ, true_and, mem_potEdges_iff,
-      SimpleGraph.mem_edgeFinset]
-    constructor
-    · rintro ⟨_, he⟩
-      refine Sym2.ind (fun u v huv ↦ ?_) e he
-      rcases TauCeti.eq_add_one_or_eq_add_one_of_cycleGraph_adj huv with h | h
-      · dsimp only at h; exact ⟨u, by rw [h]⟩
-      · dsimp only at h; exact ⟨v, by rw [h]; exact Sym2.eq_swap⟩
-    · rintro ⟨i, rfl⟩
-      have hadj : (cycleGraph n).Adj i (i + 1) := TauCeti.cycleGraph_adj_add_one hn i
-      exact ⟨by simp [edgeMap, hadj.ne], hadj⟩
-  rw [hfilt, Finset.sum_image (fun a _ b _ h ↦ hedgeMap_inj h)]
-  refine Finset.sum_congr rfl fun i _ ↦ ?_
-  have hsucc : i + 1 =
-      (⟨(i.1 + 1) % n, Nat.mod_lt _ (Nat.lt_of_le_of_lt (Nat.zero_le _) i.2)⟩ : Fin n) :=
-    Fin.ext (hadd1 i)
-  change inst.dist (φ i) (φ (i + 1)) = _
-  rw [hsucc]
+  rw [Finset.sum_congr rfl hedge_eval, ← Finset.sum_filter, filter_potEdges_cycleGraph hn]
+  rw [Finset.sum_image (fun a _ b _ h ↦ cycleEdgeMap_injective hn h)]
+  rfl
 
 /-- **TSP-to-GED Exact Equivalence (`main.tex:679-683`)**: for `n ≥ 3`, `GED(C_n, K_n)` under the
 TSP edge-cost reduction equals `tspOpt n inst` (and hence `srGed` computes `tspOpt n inst`
@@ -470,6 +749,48 @@ theorem cycleGraph_isAlphaBalancedSeparable (n : ℕ) :
         · have hjeq : (emb j).1.1 + 1 = n := by have := (emb j).1.2; omega
           rw [hjeq, Nat.mod_self] at hval; omega
 
+/-- **Theorem — Exponential-Time / Polynomial-Space Arbitrary-Graph TSP (`main.tex:156, 681-683`)**:
+for every `ε > 0`, `SR-GED` solves TSP on arbitrary symmetric weighted graphs `(G, w)` of size
+`n ≥ 3` (deciding Hamiltonicity via `< graphTspPenalty inst` and computing `graphTspOpt` exactly
+whenever feasible) in `O*((4 + ε)^n)` time and polynomial space. -/
+theorem graphTsp_expTime_polySpace {ε : ℝ} {threshold : ℕ}
+    (params : SrGedCostParams) (hε : 0 < ε) :
+    ∃ (α : ℝ) (s' : ℕ → ℕ),
+      1 / 2 < α ∧ α < 1 ∧ Monotone s' ∧
+      (∀ (n : ℕ), 3 ≤ n → ∀ (inst : GraphTspInstance (Fin n)),
+        (srGedFin (balancedSeparatorStrategy α s' threshold) n
+            (cycleGraph n) inst.graph (fun _ _ ↦ 0) (graphTspToGedEdgeCost inst) <
+            graphTspPenalty inst ↔
+          ∃ φ : Fin n ≃ Fin n, IsHamiltonianTour inst.graph φ) ∧
+        ((∃ φ : Fin n ≃ Fin n, IsHamiltonianTour inst.graph φ) →
+          (srGedFin (balancedSeparatorStrategy α s' threshold) n
+            (cycleGraph n) inst.graph (fun _ _ ↦ 0) (graphTspToGedEdgeCost inst) : WithTop ℝ≥0) =
+            graphTspOpt n inst)) ∧
+      (∀ (H : ∀ n : ℕ, SimpleGraph (Fin n)),
+        IsBigOStar
+          (fun n ↦ (srGedTime (balancedSeparatorStrategy α s' threshold) params s' n
+            (cycleGraph n) (H n) : ℝ))
+          (fun n ↦ (4 + ε) ^ n) ∧
+        IsPolyBounded
+          (fun n ↦ (srGedSpace (balancedSeparatorStrategy α s' threshold) params n
+            (cycleGraph n) (H n) : ℝ))) := by
+  have h2O : (fun _ : ℕ ↦ ((2 : ℕ) : ℝ)) =O[atTop] (fun n : ℕ ↦ (n : ℝ) ^ (1 - (1 / 2 : ℝ))) := by
+    refine IsBigO.of_bound 2 ?_
+    filter_upwards [eventually_ge_atTop 1] with n hn
+    have hn1 : (1 : ℝ) ≤ (n : ℝ) := by exact_mod_cast hn
+    rw [Real.norm_of_nonneg (by positivity), Real.norm_of_nonneg (by positivity)]
+    have h1 : (1 : ℝ) ≤ (n : ℝ) ^ (1 - (1 / 2 : ℝ)) := Real.one_le_rpow hn1 (by norm_num)
+    linarith
+  obtain ⟨α, s', hlo, hhi, hs', -, hres⟩ :=
+    srGedTime_expTime_of_sublinear (threshold := threshold) params hε
+      (by norm_num : (0 : ℝ) < 2 / 3) (by norm_num : (2 / 3 : ℝ) < 1)
+      (by norm_num : (0 : ℝ) < 1 / 2) h2O
+  refine ⟨α, s', hlo, hhi, hs', fun n hn inst ↦ ?_, fun H ↦ ?_⟩
+  · rw [srGedFin_eq_ged]
+    exact ⟨ged_graphTspToGed_lt_penalty_iff hn (Fintype.card_fin n) inst,
+      ged_graphTspToGed_eq_opt hn (Fintype.card_fin n) inst⟩
+  · exact hres (fun n ↦ cycleGraph n) H (fun n ↦ cycleGraph_isAlphaBalancedSeparable n)
+
 /-- **Theorem — Exponential-Time / Polynomial-Space TSP (`main.tex:681-683`)**: for every `ε > 0`,
 `SR-GED` solves arbitrary symmetric TSP instances (computing `tspOpt` exactly for `n ≥ 3` via
 `cycleGraph n` and `⊤`) in `O*((4 + ε)^n)` time and polynomial space. -/
@@ -553,6 +874,27 @@ noncomputable def qapEdgeCost {V : Type*} (G : SimpleGraph V) (q : QapInstance V
       Sym2.lift ⟨q.dist, q.dist_symm⟩ e'
   del _ := 0
   ins _ := 0
+
+/-- Semantic characterization of adjacency in `qapFlowGraph`. -/
+theorem qapFlowGraph_adj {V : Type*} (q : QapInstance V) (i j : V) :
+    (qapFlowGraph q).Adj i j ↔ i ≠ j ∧ (q.flow i j ≠ 0 ∨ q.flow j i ≠ 0) := by
+  exact (Iff.rfl : (i ≠ j ∧ (q.flow i j ≠ 0 ∨ q.flow j i ≠ 0)) ↔ _)
+
+/-- Semantic formula for `qapNodeCost`. -/
+theorem qapNodeCost_eq {V : Type*} (q : QapInstance V) (i k : V) :
+    qapNodeCost q i k = q.cost i k + q.flow i i * q.dist k k := by rfl
+
+/-- Semantic formula for `(qapEdgeCost G q).sub` on unordered pairs. -/
+theorem qapEdgeCost_sub {V : Type*} (G : SimpleGraph V) (q : QapInstance V) (i j k l : V) :
+    (qapEdgeCost G q).sub s(i, j) s(k, l) = (q.flow i j + q.flow j i) * q.dist k l := by rfl
+
+/-- Semantic formula for `(qapEdgeCost G q).del`. -/
+theorem qapEdgeCost_del {V : Type*} (G : SimpleGraph V) (q : QapInstance V) (e : Sym2 V) :
+    (qapEdgeCost G q).del e = 0 := by rfl
+
+/-- Semantic formula for `(qapEdgeCost G q).ins`. -/
+theorem qapEdgeCost_ins {V : Type*} (G : SimpleGraph V) (q : QapInstance V) (f : Sym2 V) :
+    (qapEdgeCost G q).ins f = 0 := by rfl
 
 /-- Off-diagonal double-sum identity: summing `g i j + g j i` over unordered pairs `e ∈ potEdges V`
 equals summing `g i j` over all ordered pairs `i ≠ j`. -/
@@ -726,11 +1068,12 @@ theorem tsp_triangle_witness :
     refine le_antisymm ?_ ?_
     · refine (ciInf_le (OrderBot.bddBelow _) (Equiv.refl (Fin 3))).trans ?_
       change tspTourWeight tspTriangleInstance (Equiv.refl (Fin 3)) ≤ 6
-      simp only [tspTourWeight, Equiv.refl_apply, Fin.sum_univ_three]
+      simp only [tspTourWeight, graphTspTourWeight, TspInstance.toGraphTsp,
+        Equiv.refl_apply, Fin.sum_univ_three]
       norm_num [tspTriangleInstance]
     · refine le_ciInf fun φ ↦ ?_
       change 6 ≤ tspTourWeight tspTriangleInstance φ
-      simp only [tspTourWeight, Fin.sum_univ_three]
+      simp only [tspTourWeight, graphTspTourWeight, TspInstance.toGraphTsp, Fin.sum_univ_three]
       change 6 ≤ tspTriangleInstance.dist (φ 0) (φ 1) +
         tspTriangleInstance.dist (φ 1) (φ 2) + tspTriangleInstance.dist (φ 2) (φ 0)
       have h01 : φ 0 ≠ φ 1 := φ.injective.ne (by decide)
@@ -804,6 +1147,49 @@ theorem cycleGraph4_separator_witness :
       exact Set.disjoint_left.mp (hBdisj hne) (hBne u).some_mem (hEq ▸ (hBne v).some_mem)
     simp at hcard
   exact ⟨htw, ⟨hno5, hno33⟩, hno5, cycleGraph_isAlphaBalancedSeparable 4⟩
+
+/-- Concrete non-complete `4`-vertex arbitrary-graph TSP instance on `cycleGraph 4`. -/
+private def graphTspCycle4Instance : GraphTspInstance (Fin 4) where
+  graph := cycleGraph 4
+  weight i j := if (i.1 + j.1) % 2 = 1 then (i.1 + j.1 + 1 : ℕ) else 0
+  weight_symm i j := by simp only [add_comm]
+
+/-- Non-degenerate arbitrary-graph TSP witness on an incomplete graph (`cycleGraph 4`):
+there exists `inst : GraphTspInstance (Fin 4)` with `¬ inst.graph.Adj 0 2`, yet
+`GED(C_4, inst.graph) < graphTspPenalty inst` and `GED(C_4, inst.graph) = graphTspOpt 4 inst`. -/
+theorem graphTsp_cycle4_witness :
+    ∃ inst : GraphTspInstance (Fin 4),
+      ¬ inst.graph.Adj 0 2 ∧
+        ged (cycleGraph 4) inst.graph (fun _ _ ↦ 0) (graphTspToGedEdgeCost inst) <
+          graphTspPenalty inst ∧
+        (ged (cycleGraph 4) inst.graph (fun _ _ ↦ 0)
+          (graphTspToGedEdgeCost inst) : WithTop ℝ≥0) =
+          graphTspOpt 4 inst := by
+  have hnon_adj : ¬ graphTspCycle4Instance.graph.Adj 0 2 := by
+    change ¬ (cycleGraph 4).Adj 0 2
+    decide
+  have hham : ∃ φ : Fin 4 ≃ Fin 4, IsHamiltonianTour graphTspCycle4Instance.graph φ := by
+    refine ⟨Equiv.refl (Fin 4), fun i ↦ ?_⟩
+    change (cycleGraph 4).Adj _ _
+    fin_cases i <;> decide
+  exact ⟨graphTspCycle4Instance, hnon_adj,
+    (ged_graphTspToGed_lt_penalty_iff (by decide) (Fintype.card_fin 4)
+      graphTspCycle4Instance).mpr hham,
+    ged_graphTspToGed_eq_opt (by decide) (Fintype.card_fin 4)
+      graphTspCycle4Instance hham⟩
+
+/-- Non-Hamiltonian arbitrary-graph TSP witness: on a `4`-vertex graph with no edges (`⊥`),
+`graphTspPenalty ≤ GED(C_4, ⊥)`. -/
+theorem graphTsp_empty4_non_hamiltonian_witness :
+    let inst : GraphTspInstance (Fin 4) := ⟨⊥, fun _ _ ↦ 1, fun _ _ ↦ rfl⟩
+    graphTspPenalty inst ≤
+      ged (cycleGraph 4) inst.graph (fun _ _ ↦ 0) (graphTspToGedEdgeCost inst) := by
+  intro inst
+  by_contra hlt
+  push Not at hlt
+  obtain ⟨φ, hφ⟩ :=
+    (ged_graphTspToGed_lt_penalty_iff (by decide) (Fintype.card_fin 4) inst).mp hlt
+  exact (hφ 0 : (⊥ : SimpleGraph (Fin 4)).Adj _ _).elim
 
 end Witnesses
 

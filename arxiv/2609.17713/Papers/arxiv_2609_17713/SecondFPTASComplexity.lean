@@ -11,9 +11,12 @@ module
    authors is implied. See README.md.
 -/
 
+public import CslibFrontier.Foundations.Analysis.Asymptotics.CostBound
+public import Papers.arxiv_2609_17713.Defs
+public import Papers.arxiv_2609_17713.Structure
 public import Papers.arxiv_2609_17713.SecondFPTAS
-public import Mathlib.Data.Int.Interval
 
+import Mathlib.Data.Int.Interval
 import Mathlib.Tactic.FieldSimp
 import Mathlib.Tactic.Linarith
 import Mathlib.Tactic.Positivity
@@ -25,7 +28,7 @@ import Mathlib.Tactic.Ring
 This module formalizes Section 6 (Part C) of Ciccarelli and Furini (`arXiv:2609.17713v1`),
 establishing the $O(n^2 \Pi)$ inner-phase bound, the $O(n^3 \Pi^2)$ outer-phase bound, and the
 worst-case $O(n^5 / \varepsilon^2)$ (nonnegative profits) and $O(n^7 / \varepsilon^2)$ (general
-integer profits) work bounds of Algorithm 6.2 (Theorem 6.3 `\label{thm:secondDPtime}`) under
+integer profits) work bounds of Algorithm 6.2 (Theorem 6.3, `manuscript.tex:1123-1137`) under
 standard Lean axioms.
 
 ## Main declarations
@@ -39,27 +42,116 @@ standard Lean axioms.
   `ColoredKnapsack.secondFPTAS_profitLevels_nonneg_le`,
   `ColoredKnapsack.secondFPTAS_profitLevels_general_le`,
   `ColoredKnapsack.secondFPTAS_work_bound_nonneg`,
-  `ColoredKnapsack.secondFPTAS_work_bound_general`: Theorem 6.3.
+  `ColoredKnapsack.secondFPTAS_work_bound_general`: explicit bounds for Theorem 6.3.
+- `ColoredKnapsack.secondFPTAS_inner_work_costIsBigO`,
+  `ColoredKnapsack.secondFPTAS_outer_work_costIsBigO`,
+  `ColoredKnapsack.secondFPTAS_work_nonneg_costIsBigO`,
+  `ColoredKnapsack.secondFPTAS_work_general_costIsBigO`: `Cslib.CostIsBigO` asymptotic work
+  bounds for Theorem 6.3.
 
 ## Source correspondence
 
-- `\label{thm:secondDPtime}` (`manuscript.tex`, lines 1123–1137):
+- Theorem 6.3 (`manuscript.tex:1123-1137`):
   `ColoredKnapsack.profitLevels`, `ColoredKnapsack.secondFPTASInnerWork`,
   `ColoredKnapsack.secondFPTASOuterWork`, `ColoredKnapsack.secondFPTASWork`,
   `ColoredKnapsack.secondFPTAS_inner_work_le`, `ColoredKnapsack.secondFPTAS_outer_work_le`,
   `ColoredKnapsack.secondFPTAS_profitLevels_nonneg_le`,
   `ColoredKnapsack.secondFPTAS_profitLevels_general_le`,
   `ColoredKnapsack.secondFPTAS_work_bound_nonneg`,
-  `ColoredKnapsack.secondFPTAS_work_bound_general`.
+  `ColoredKnapsack.secondFPTAS_work_bound_general`,
+  `ColoredKnapsack.secondFPTAS_inner_work_costIsBigO`,
+  `ColoredKnapsack.secondFPTAS_outer_work_costIsBigO`,
+  `ColoredKnapsack.secondFPTAS_work_nonneg_costIsBigO`,
+  `ColoredKnapsack.secondFPTAS_work_general_costIsBigO`.
 
 ## Formalization Notes
 
 None.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2609_17713
+
+/-- Input bundle for the inner-phase work bound of Theorem 6.3. -/
+structure SecondFPTASInnerInput where
+  /-- Number of items $n \ge 1$. -/
+  n : ℕ
+  /-- Number of colors $m$. -/
+  m : ℕ
+  /-- Colored knapsack instance. -/
+  inst : ColoredKnapsack n m
+  /-- Lower bound parameter $\mathrm{LB}$. -/
+  LB : ℤ
+  /-- Accuracy parameter $\varepsilon$. -/
+  ε : ℝ
+  /-- Nonempty item set $n \ge 1$. -/
+  hn : 1 ≤ n
+
+/-- Input bundle for the outer-phase work bound of Theorem 6.3. -/
+structure SecondFPTASOuterInput where
+  /-- Number of items $n \ge 1$. -/
+  n : ℕ
+  /-- Number of colors $m$. -/
+  m : ℕ
+  /-- Colored knapsack instance. -/
+  inst : ColoredKnapsack n m
+  /-- Lower bound parameter $\mathrm{LB}$. -/
+  LB : ℤ
+  /-- Accuracy parameter $\varepsilon$. -/
+  ε : ℝ
+  /-- Nonempty item set $n \ge 1$. -/
+  hn : 1 ≤ n
+  /-- Nonemptiness of every color class. -/
+  hne : ∀ c : Fin m, (inst.colorClass c).Nonempty
+
+/-- Valid input bundle for Theorem 6.3 in the nonnegative-profit case. -/
+structure SecondFPTASNonnegInput where
+  /-- Number of items $n \ge 1$. -/
+  n : ℕ
+  /-- Number of colors $m$. -/
+  m : ℕ
+  /-- Colored knapsack instance. -/
+  inst : ColoredKnapsack n m
+  /-- Positive lower bound $\mathrm{LB} > 0$. -/
+  LB : ℤ
+  /-- Accuracy parameter $\varepsilon \in (0, 1)$. -/
+  ε : ℝ
+  /-- Nonempty item set $n \ge 1$. -/
+  hn : 1 ≤ n
+  /-- Nonemptiness of every color class. -/
+  hne : ∀ c : Fin m, (inst.colorClass c).Nonempty
+  /-- Nonnegativity of all item profits. -/
+  hnonneg : ∀ i : Fin n, 0 ≤ inst.profit i
+  /-- Positivity of the lower bound. -/
+  hLB : 0 < LB
+  /-- Positivity of $\varepsilon$. -/
+  hε_pos : 0 < ε
+  /-- Upper bound $\varepsilon < 1$. -/
+  hε_lt : ε < 1
+
+/-- Valid input bundle for Theorem 6.3 in the general integer-profit case. -/
+structure SecondFPTASGeneralInput where
+  /-- Number of items $n \ge 1$. -/
+  n : ℕ
+  /-- Number of colors $m$. -/
+  m : ℕ
+  /-- Colored knapsack instance. -/
+  inst : ColoredKnapsack n m
+  /-- Lower bound $\mathrm{LB} \ge p_{\max}$. -/
+  LB : ℤ
+  /-- Accuracy parameter $\varepsilon \in (0, 1)$. -/
+  ε : ℝ
+  /-- Nonempty item set $n \ge 1$. -/
+  hn : 1 ≤ n
+  /-- Nonemptiness of every color class. -/
+  hne : ∀ c : Fin m, (inst.colorClass c).Nonempty
+  /-- Bounded profit range Eq. (2.3) and $p_{\max} \le \mathrm{LB}$. -/
+  hrange : ∀ _ : NeZero n, inst.HasBoundedProfitRange ∧ inst.pMax ≤ LB
+  /-- Positivity of $\varepsilon$. -/
+  hε_pos : 0 < ε
+  /-- Upper bound $\varepsilon < 1$. -/
+  hε_lt : ε < 1
 
 open Finset
 
@@ -70,22 +162,38 @@ variable {n m : ℕ} (I : ColoredKnapsack n m)
 /-! ### Running-Time Work Bounds -/
 
 /-- Number of profit levels $\Pi = |\mathcal{Z}| = z_{\max} - z_{\min} + 1$ in Algorithm 6.2. -/
-noncomputable def profitLevels [NeZero n] (LB : ℤ) (ε : ℝ) : ℕ :=
+@[expose] noncomputable def profitLevels [NeZero n] (LB : ℤ) (ε : ℝ) : ℕ :=
   (Finset.Icc (I.zMin LB ε) (I.zMax LB ε)).card
 
+theorem profitLevels_def [NeZero n] (LB : ℤ) (ε : ℝ) :
+    I.profitLevels LB ε = (Finset.Icc (I.zMin LB ε) (I.zMax LB ε)).card := rfl
+
 /-- Total number of inner DP state updates across all color classes $c \in \mathcal{C}$. -/
-noncomputable def secondFPTASInnerWork [NeZero n] (LB : ℤ) (ε : ℝ) : ℕ :=
+@[expose] noncomputable def secondFPTASInnerWork [NeZero n] (LB : ℤ) (ε : ℝ) : ℕ :=
   ∑ c : Fin m, (I.colorClass c).card * ((I.colorClass c).card + 1) * I.profitLevels LB ε
+
+theorem secondFPTASInnerWork_def [NeZero n] (LB : ℤ) (ε : ℝ) :
+    I.secondFPTASInnerWork LB ε =
+      ∑ c : Fin m, (I.colorClass c).card * ((I.colorClass c).card + 1) * I.profitLevels LB ε := rfl
 
 /-- Total number of outer DP state-pair combinations across all color classes
 $c \in \mathcal{C}$. -/
-noncomputable def secondFPTASOuterWork [NeZero n] (LB : ℤ) (ε : ℝ) : ℕ :=
+@[expose] noncomputable def secondFPTASOuterWork [NeZero n] (LB : ℤ) (ε : ℝ) : ℕ :=
   ∑ c : Fin m,
     (n + 1) ^ 2 * I.profitLevels LB ε * (((I.colorClass c).card + 1) * I.profitLevels LB ε)
 
+theorem secondFPTASOuterWork_def [NeZero n] (LB : ℤ) (ε : ℝ) :
+    I.secondFPTASOuterWork LB ε =
+      ∑ c : Fin m,
+        (n + 1) ^ 2 * I.profitLevels LB ε *
+          (((I.colorClass c).card + 1) * I.profitLevels LB ε) := rfl
+
 /-- Combined DP work (inner and outer transitions) of Algorithm 6.2. -/
-noncomputable def secondFPTASWork [NeZero n] (LB : ℤ) (ε : ℝ) : ℕ :=
+@[expose] noncomputable def secondFPTASWork [NeZero n] (LB : ℤ) (ε : ℝ) : ℕ :=
   I.secondFPTASInnerWork LB ε + I.secondFPTASOuterWork LB ε
+
+theorem secondFPTASWork_def [NeZero n] (LB : ℤ) (ε : ℝ) :
+    I.secondFPTASWork LB ε = I.secondFPTASInnerWork LB ε + I.secondFPTASOuterWork LB ε := rfl
 
 private theorem sum_colorClass_card_eq : ∑ c : Fin m, (I.colorClass c).card = n := by
   have h := I.sum_colorCount Finset.univ
@@ -322,6 +430,129 @@ theorem secondFPTAS_work_bound_general [NeZero n] {LB : ℤ} {ε : ℝ}
     _ ≤ 10 * (n : ℝ) ^ 3 * (8 * (n : ℝ) ^ 2 / ε) ^ 2 :=
         mul_le_mul_of_nonneg_left hpi_sq (by positivity)
     _ = 640 * (n : ℝ) ^ 7 / ε ^ 2 := by ring
+
+/-- Theorem 6.3 (`manuscript.tex:1123-1137`): `Cslib.CostIsBigO` $O(n^2 \Pi)$ inner-phase
+work bound for Algorithm 6.2. -/
+theorem secondFPTAS_inner_work_costIsBigO :
+    Cslib.CostIsBigO Filter.atTop (fun p : ℕ × ℕ ↦ (p.1 : ℝ) ^ 2 * (p.2 : ℝ))
+      (fun inp : SecondFPTASInnerInput ↦
+        (inp.n,
+          let _ : NeZero inp.n := ⟨Nat.pos_iff_ne_zero.mp inp.hn⟩;
+          inp.inst.profitLevels inp.LB inp.ε))
+      (fun inp ↦
+        let _ : NeZero inp.n := ⟨Nat.pos_iff_ne_zero.mp inp.hn⟩;
+        inp.inst.secondFPTASInnerWork inp.LB inp.ε) := by
+  refine ⟨fun p : ℕ × ℕ ↦ 2 * (p.1 : ℝ) ^ 2 * (p.2 : ℝ), ?_, ?_, ?_, ?_⟩
+  · intro p q hpq
+    dsimp only
+    gcongr
+    · exact hpq.1
+    · exact hpq.2
+  · intro p
+    positivity
+  · simpa only [mul_assoc] using
+      (Asymptotics.isBigO_refl (fun p : ℕ × ℕ ↦ (p.1 : ℝ) ^ 2 * (p.2 : ℝ))
+        Filter.atTop).const_mul_left 2
+  · intro inp
+    dsimp only
+    let _ : NeZero inp.n := ⟨Nat.pos_iff_ne_zero.mp inp.hn⟩
+    exact_mod_cast inp.inst.secondFPTAS_inner_work_le inp.LB inp.ε
+
+/-- Theorem 6.3 (`manuscript.tex:1123-1137`): `Cslib.CostIsBigO` $O(n^3 \Pi^2)$ outer-phase
+work bound for Algorithm 6.2 when all color classes are nonempty. -/
+theorem secondFPTAS_outer_work_costIsBigO :
+    Cslib.CostIsBigO Filter.atTop (fun p : ℕ × ℕ ↦ (p.1 : ℝ) ^ 3 * (p.2 : ℝ) ^ 2)
+      (fun inp : SecondFPTASOuterInput ↦
+        (inp.n,
+          let _ : NeZero inp.n := ⟨Nat.pos_iff_ne_zero.mp inp.hn⟩;
+          inp.inst.profitLevels inp.LB inp.ε))
+      (fun inp ↦
+        let _ : NeZero inp.n := ⟨Nat.pos_iff_ne_zero.mp inp.hn⟩;
+        inp.inst.secondFPTASOuterWork inp.LB inp.ε) := by
+  refine ⟨fun p : ℕ × ℕ ↦ 8 * (p.1 : ℝ) ^ 3 * (p.2 : ℝ) ^ 2, ?_, ?_, ?_, ?_⟩
+  · intro p q hpq
+    dsimp only
+    gcongr
+    · exact hpq.1
+    · exact hpq.2
+  · intro p
+    positivity
+  · simpa only [mul_assoc] using
+      (Asymptotics.isBigO_refl (fun p : ℕ × ℕ ↦ (p.1 : ℝ) ^ 3 * (p.2 : ℝ) ^ 2)
+        Filter.atTop).const_mul_left 8
+  · intro inp
+    dsimp only
+    let _ : NeZero inp.n := ⟨Nat.pos_iff_ne_zero.mp inp.hn⟩
+    exact_mod_cast inp.inst.secondFPTAS_outer_work_le inp.LB inp.ε inp.hne
+
+/-- Theorem 6.3 (`manuscript.tex:1123-1137`): `Cslib.CostIsBigO` $O(n^5 / \varepsilon^2)$
+total work bound for Algorithm 6.2 on nonnegative-profit instances. -/
+theorem secondFPTAS_work_nonneg_costIsBigO :
+    Cslib.CostIsBigO Filter.atTop (fun p : ℕ × ℕ ↦ (p.1 : ℝ) ^ 5 * (p.2 : ℝ) ^ 2)
+      (fun inp : SecondFPTASNonnegInput ↦ (inp.n, Nat.ceil (1 / inp.ε)))
+      (fun inp ↦
+        let _ : NeZero inp.n := ⟨Nat.pos_iff_ne_zero.mp inp.hn⟩;
+        inp.inst.secondFPTASWork inp.LB inp.ε) := by
+  refine ⟨fun p : ℕ × ℕ ↦ 250 * (p.1 : ℝ) ^ 5 * (p.2 : ℝ) ^ 2, ?_, ?_, ?_, ?_⟩
+  · intro p q hpq
+    dsimp only
+    gcongr
+    · exact hpq.1
+    · exact hpq.2
+  · intro p
+    positivity
+  · simpa only [mul_assoc] using
+      (Asymptotics.isBigO_refl (fun p : ℕ × ℕ ↦ (p.1 : ℝ) ^ 5 * (p.2 : ℝ) ^ 2)
+        Filter.atTop).const_mul_left 250
+  · intro inp
+    rcases inp with ⟨n', m', I', LB', ε', hn', hne, hnonneg, hLB, hε_pos, hε_lt⟩
+    let _ : NeZero n' := ⟨Nat.pos_iff_ne_zero.mp hn'⟩
+    have hwork : (I'.secondFPTASWork LB' ε' : ℝ) ≤ 250 * (n' : ℝ) ^ 5 / ε' ^ 2 :=
+      I'.secondFPTAS_work_bound_nonneg hne hLB hε_pos hε_lt hnonneg
+    have hceil : 1 / ε' ≤ (Nat.ceil (1 / ε') : ℝ) := Nat.le_ceil (1 / ε')
+    have hsq : 1 / ε' ^ 2 ≤ (Nat.ceil (1 / ε') : ℝ) ^ 2 := by
+      have h1 : (1 / ε') ^ 2 ≤ (Nat.ceil (1 / ε') : ℝ) ^ 2 :=
+        pow_le_pow_left₀ (by positivity) hceil 2
+      simpa [div_pow] using h1
+    calc (I'.secondFPTASWork LB' ε' : ℝ)
+        ≤ 250 * (n' : ℝ) ^ 5 / ε' ^ 2 := hwork
+      _ = 250 * (n' : ℝ) ^ 5 * (1 / ε' ^ 2) := by ring
+      _ ≤ 250 * (n' : ℝ) ^ 5 * (Nat.ceil (1 / ε') : ℝ) ^ 2 := by gcongr
+
+/-- Theorem 6.3 (`manuscript.tex:1123-1137`): `Cslib.CostIsBigO` $O(n^7 / \varepsilon^2)$
+total work bound for Algorithm 6.2 on general integer-profit instances. -/
+theorem secondFPTAS_work_general_costIsBigO :
+    Cslib.CostIsBigO Filter.atTop (fun p : ℕ × ℕ ↦ (p.1 : ℝ) ^ 7 * (p.2 : ℝ) ^ 2)
+      (fun inp : SecondFPTASGeneralInput ↦ (inp.n, Nat.ceil (1 / inp.ε)))
+      (fun inp ↦
+        let _ : NeZero inp.n := ⟨Nat.pos_iff_ne_zero.mp inp.hn⟩;
+        inp.inst.secondFPTASWork inp.LB inp.ε) := by
+  refine ⟨fun p : ℕ × ℕ ↦ 640 * (p.1 : ℝ) ^ 7 * (p.2 : ℝ) ^ 2, ?_, ?_, ?_, ?_⟩
+  · intro p q hpq
+    dsimp only
+    gcongr
+    · exact hpq.1
+    · exact hpq.2
+  · intro p
+    positivity
+  · simpa only [mul_assoc] using
+      (Asymptotics.isBigO_refl (fun p : ℕ × ℕ ↦ (p.1 : ℝ) ^ 7 * (p.2 : ℝ) ^ 2)
+        Filter.atTop).const_mul_left 640
+  · intro inp
+    rcases inp with ⟨n', m', I', LB', ε', hn', hne, hgen, hε_pos, hε_lt⟩
+    let _ : NeZero n' := ⟨Nat.pos_iff_ne_zero.mp hn'⟩
+    have ⟨hrange, hLB⟩ := hgen inferInstance
+    have hwork : (I'.secondFPTASWork LB' ε' : ℝ) ≤ 640 * (n' : ℝ) ^ 7 / ε' ^ 2 :=
+      I'.secondFPTAS_work_bound_general hne hrange hLB hε_pos hε_lt
+    have hceil : 1 / ε' ≤ (Nat.ceil (1 / ε') : ℝ) := Nat.le_ceil (1 / ε')
+    have hsq : 1 / ε' ^ 2 ≤ (Nat.ceil (1 / ε') : ℝ) ^ 2 := by
+      have h1 : (1 / ε') ^ 2 ≤ (Nat.ceil (1 / ε') : ℝ) ^ 2 :=
+        pow_le_pow_left₀ (by positivity) hceil 2
+      simpa [div_pow] using h1
+    calc (I'.secondFPTASWork LB' ε' : ℝ)
+        ≤ 640 * (n' : ℝ) ^ 7 / ε' ^ 2 := hwork
+      _ = 640 * (n' : ℝ) ^ 7 * (1 / ε' ^ 2) := by ring
+      _ ≤ 640 * (n' : ℝ) ^ 7 * (Nat.ceil (1 / ε') : ℝ) ^ 2 := by gcongr
 
 end ColoredKnapsack
 

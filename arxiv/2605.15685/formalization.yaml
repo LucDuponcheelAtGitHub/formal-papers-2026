@@ -23,6 +23,7 @@ sources:
     url: "https://arxiv.org/abs/2605.15685"
     source_category: "arxiv"
     arxiv: "2605.15685"
+    arxiv_version: "v1"
     submitted_date: "2026-05-15"
     updated_date: "2026-05-18"
 

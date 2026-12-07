@@ -1,5 +1,7 @@
 # Higher Regularity of Solutions of an Iterative Functional Equation
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 ## Formalization Notes
 
 Source file: `Smooth_solu._func._equa.-latex-FT.tex` (`arXiv:2604.14244v1`, Liang Feng and Xiao Tang, *Higher regularity of solutions of an iterative functional equation*).

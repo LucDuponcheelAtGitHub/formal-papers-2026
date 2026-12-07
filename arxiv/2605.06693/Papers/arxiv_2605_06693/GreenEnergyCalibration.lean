@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Irshadullah Khan, Bilal Khan, "A
    Quadratic-Form Representation of the Scalar Casimir Trace from Codimension-Three Riesz
-   Reduction", arXiv:2605.06693 (v1), https://arxiv.org/abs/2605.06693. Original paper copyright
+   Reduction", arXiv:2605.06693 (v2), https://arxiv.org/abs/2605.06693. Original paper copyright
    (c) 2026 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -25,7 +25,7 @@ import Papers.arxiv_2605_06693.RieszReduction
 /-!
 # Aspect-Ratio Monotonicity of Flat Green Energy, Cube Box Integral, and Comparison Coefficient
 
-Formalization of Sections 8.4–8.5 and Appendix B of `arXiv:2605.06693v1` (*A Quadratic-Form
+Formalization of Sections 8.4–8.5 and Appendix B of `arXiv:2605.06693v2` (*A Quadratic-Form
 Representation of the Scalar Casimir Trace from Codimension-Three Riesz Reduction*):
 - Section 8.4 (`prop:aspect-ratio-green-monotonicity`): Schwinger overlap representation of
   `aspectGreenEnergy` ($\Delta(\alpha)$), involution symmetry
@@ -53,7 +53,7 @@ Representation of the Scalar Casimir Trace from Codimension-Three Riesz Reductio
 
 ## Source correspondence
 
-Corresponds to `brane_reisz_v18__1_.tex` (`arXiv:2605.06693v1`):
+Corresponds to `brane_reisz_v18__1_.tex` (`arXiv:2605.06693v2`):
 - Section 8.4:
   `prop:aspect-ratio-green-monotonicity` (`eq:delta-alpha-definition`,
   `eq:delta-alpha-symmetry`, `eq:delta-alpha-cube-max`,

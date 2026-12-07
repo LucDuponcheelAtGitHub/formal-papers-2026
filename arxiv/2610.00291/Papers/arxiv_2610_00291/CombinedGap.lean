@@ -19,18 +19,18 @@ import TauCeti.Probability.ProbabilityMassFunction.Finite
 /-!
 # Strict Physical Gap with Noisy Observations and Statistical-Kinetic Obstruction
 
-Formalization of Section 8, Theorem `\ref{thm:combined}`, the concrete
-three-sample finite-cap certificate (Section 8.1), and Proposition 8 (`\label{eq:feasibility}`,
+Formalization of Section 8, Theorem 8, the concrete
+three-sample finite-cap certificate (Section 8.1), and Proposition 9 (Eq. (67),
 Section 8.2) of *When Information Is Not Enough: Accuracy-Constrained Thermodynamic Costs of
 Binary Classification* (`arXiv:2610.00291v1`).
 
 ## Main declarations
 
-- **Theorem `\ref{thm:combined}`**:
+- **Theorem 8**:
   - `combined_physical_gap_certificate`: explicit finite-cap lower bound
     $C_{T,\Lambda}(\varepsilon) - C_{I,\Lambda}(R_D^Y(\varepsilon)) \ge
     \frac{q_T^2 - q^2}{\mathsf{B}} - \frac{q \ln(1 + c)}{\tau \Lambda}$
-    (`\eqref{eq:combined-certificate}`) from any interior-probability information and task
+    (Eq. (62)) from any interior-probability information and task
     witness encoders.
   - `strict_physical_gap_noisy_observations`: existence of a finite rate cap $\Lambda_0 > 0$ such
     that for every $\Lambda > \Lambda_0$, both problems are feasible and
@@ -42,10 +42,10 @@ Binary Classification* (`arXiv:2610.00291v1`).
     `threeSampleTaskWitness`, and `concrete_three_sample_certificate` for $n = 3$, $\nu = 1/5$,
     $\varepsilon = 1/5$, $\tau = \mathsf{B} = 1$, and $\Lambda = 50$, certifying
     $C_{T,50}(1/5) - C_{I,50}(R_D^Y(1/5)) \ge 20883 / 1000000 > 0$.
-- **Section 8.2 & Proposition 8**:
+- **Section 8.2 & Proposition 9**:
   - `terminalTraj_le_one_sub_exp`: $x_d(\tau) \le 1 - e^{-\Lambda \tau}$ under rate cap $\Lambda$.
   - `bayes_floor_obstruction`: $e(K_\Pi) \ge r + e^{-\Lambda \tau}(1/2 - r)$
-    (`\eqref{eq:feasibility}`).
+    (Eq. (67)).
   - `bayesFloor_unattainable_at_finite_rate` and `necessary_rate_duration_bound`: unattainability
     of exact data Bayes error at finite $\Lambda \tau$ and necessary bound
     $\Lambda \tau \ge \ln \frac{1/2 - r}{\varepsilon - r}$.
@@ -54,18 +54,18 @@ Binary Classification* (`arXiv:2610.00291v1`).
 
 In `main.tex` (`arXiv:2610.00291v1`):
 
-- Section 8: Theorem `\ref{thm:combined}` and
-  `\eqref{eq:combined-certificate}`.
+- Section 8: Theorem 8 and
+  Eq. (62).
 - Section 8.1 (`A concrete finite-cap, finite-sample certificate`).
-- Section 8.2 (`A statistical--kinetic feasibility obstruction`): Proposition 8 and
-  `\eqref{eq:feasibility}`.
+- Section 8.2 (`A statistical--kinetic feasibility obstruction`): Proposition 9 and
+  Eq. (67).
 
 ## Formalization Notes
 
 None.
 -/
 
-@[expose] public section
+public section
 
 noncomputable section
 
@@ -74,7 +74,7 @@ open MeasureTheory ProbabilityTheory Set InformationTheory
 
 namespace Papers.arxiv_2610_00291
 
-/-! ### Theorem 7: Strict physical gap with noisy observations and finite rates -/
+/-! ### Theorem 8: Strict physical gap with noisy observations and finite rates -/
 
 section Theorem7CombinedGap
 
@@ -99,8 +99,7 @@ private lemma taskOptTransport_le_encoderMass_of_feasible {W : DiscreteChannel B
     ⟨0, by rintro _ ⟨K', _, rfl⟩; exact encoderMass_nonneg W (isEncoder_encoderProb K')⟩
     ⟨K, hK, rfl⟩
 
-/-- **Explicit finite-cap certificate (`\eqref{eq:combined-certificate}`,
-Theorem `\ref{thm:combined}`)**:
+/-- **Explicit finite-cap certificate (Eq. (62), Theorem 8)**:
 given an informative symmetric experiment `(W, T)` with $r < \varepsilon < 1/2$, an
 information-feasible encoder `k_info` with $0 < q = q(k_{\mathrm{info}}) < q_T(\varepsilon)$ and
 $\max_d k_{\mathrm{info}}(d) \le \kappa_{\mathrm{info}} < 1$, and a task-feasible encoder `k_task`
@@ -223,7 +222,7 @@ theorem combined_physical_gap_certificate {W : DiscreteChannel Bool D} {T : D �
     linarith
   exact ⟨hgap_pos, hstrict_enn⟩
 
-/-- **Theorem 7 (`\label{thm:combined}`, Strict physical gap with noisy observations and finite
+/-- **Theorem 8 (Strict physical gap with noisy observations and finite
 rates)**: for every informative finite symmetric experiment `(W, T)`, interior error target
 $r < \varepsilon < 1/2$, duration $\tau > 0$, and mobility budget $\mathsf{B} > 0$, there exists
 a finite rate cap $\Lambda_0 > 0$ such that for all $\Lambda > \Lambda_0$, both physical writing
@@ -269,7 +268,7 @@ theorem strict_physical_gap_noisy_observations {W : DiscreteChannel Bool D} {T :
   let kT := thresholdKernel W (scoreOrder W) qT
   have hkT := isEncoder_thresholdKernel W (scoreOrder W) qT
   let k_info : D → ℝ := fun d ↦ α * kT d
-  have hk_info : IsEncoder k_info := fun d ↦
+  have hk_info : IsEncoder k_info := isEncoder_iff.mpr fun d ↦
     ⟨mul_nonneg hα_pos.le (hkT.nonneg d),
       (mul_le_mul_of_nonneg_left (hkT.le_one d) hα_pos.le).trans (by linarith)⟩
   have hk_info_le : ∀ d : D, k_info d ≤ α := fun d ↦ by
@@ -297,7 +296,7 @@ theorem strict_physical_gap_noisy_observations {W : DiscreteChannel Bool D} {T :
   let kB := bayesOptimalEncoder W
   have hkB := isEncoder_bayesOptimalEncoder W
   let k_task : D → ℝ := fun d ↦ β * kB d
-  have hk_task : IsEncoder k_task := fun d ↦
+  have hk_task : IsEncoder k_task := isEncoder_iff.mpr fun d ↦
     ⟨mul_nonneg hβ_pos.le (hkB.nonneg d),
       (mul_le_mul_of_nonneg_left (hkB.le_one d) hβ_pos.le).trans (by linarith)⟩
   have hk_task_le : ∀ d : D, k_task d ≤ β := fun d ↦ by
@@ -386,12 +385,12 @@ lemma threeSampleBSCChannel_def :
             · simp only [↓reduceIte, Bool.false_eq_true]
               rw [← ENNReal.ofReal_add (by norm_num) (by norm_num),
                 show (4 : ℝ) / 5 + 1 / 5 = 1 by norm_num, ENNReal.ofReal_one]
-        exact Finset.prod_eq_one fun i _ ↦ hfactor i) := rfl
+        exact Finset.prod_eq_one fun i _ ↦ hfactor i) := by rfl
 
 @[simp, grind =]
 theorem threeSampleBSCChannel_apply (y : Bool) (x : Fin 3 → Bool) :
     threeSampleBSCChannel y x =
-      ∏ i : Fin 3, if x i = y then ENNReal.ofReal (4 / 5) else ENNReal.ofReal (1 / 5) := rfl
+      ∏ i : Fin 3, if x i = y then ENNReal.ofReal (4 / 5) else ENNReal.ofReal (1 / 5) := by rfl
 
 /-- Real-valued transition probability of `threeSampleBSCChannel`. -/
 theorem toReal_threeSampleBSCChannel_apply (y : Bool) (x : Fin 3 → Bool) :
@@ -407,7 +406,7 @@ def threeSampleCount (x : Fin 3 → Bool) : ℕ :=
 
 /-- Definitional expansion of `threeSampleCount`. -/
 lemma threeSampleCount_def (x : Fin 3 → Bool) :
-    threeSampleCount x = (Finset.univ.filter fun i : Fin 3 ↦ x i = true).card := rfl
+    threeSampleCount x = (Finset.univ.filter fun i : Fin 3 ↦ x i = true).card := by rfl
 
 /-- `threeSampleCount x ≤ 3` for every `x : Fin 3 → Bool`. -/
 theorem threeSampleCount_le_three (x : Fin 3 → Bool) : threeSampleCount x ≤ 3 := by
@@ -419,7 +418,7 @@ def threeSampleInvolution (x : Fin 3 → Bool) : Fin 3 → Bool := fun i ↦ !(x
 
 /-- Definitional expansion of `threeSampleInvolution`. -/
 lemma threeSampleInvolution_def (x : Fin 3 → Bool) :
-    threeSampleInvolution x = fun i ↦ !(x i) := rfl
+    threeSampleInvolution x = fun i ↦ !(x i) := by rfl
 
 private def threeSampleTuple : Fin 8 → (Fin 3 → Bool)
   | ⟨0, _⟩ => ![true, true, true]
@@ -494,7 +493,8 @@ private lemma postScore_threeSample_eq_of_count (x : Fin 3 → Bool) :
 /-- `threeSampleBSCChannel` with bitwise negation is an informative symmetric binary experiment. -/
 theorem isSymmBinaryExperiment_threeSampleBSCChannel :
     IsSymmBinaryExperiment threeSampleBSCChannel threeSampleInvolution := by
-  refine ⟨fun x ↦ funext fun i ↦ Bool.not_not (x i), fun x ↦ ?_, fun x ↦ ?_, ?_⟩
+  refine isSymmBinaryExperiment_iff.mpr
+    ⟨fun x ↦ funext fun i ↦ Bool.not_not (x i), fun x ↦ ?_, fun x ↦ ?_, ?_⟩
   · rw [threeSampleBSCChannel_apply, threeSampleBSCChannel_apply]
     refine Finset.prod_congr rfl fun i _ ↦ ?_
     rw [threeSampleInvolution_def]
@@ -548,7 +548,8 @@ theorem taskOptTransport_threeSampleBSCChannel :
   let k17 : (Fin 3 → Bool) → ℝ := fun x ↦
     if threeSampleEquiv.symm x = ⟨0, by omega⟩ ∨ threeSampleEquiv.symm x = ⟨1, by omega⟩
     then 1 else 0
-  have hk17 : IsEncoder k17 := fun x ↦ by dsimp [k17]; split_ifs <;> constructor <;> norm_num
+  have hk17 : IsEncoder k17 := isEncoder_iff.mpr fun x ↦ by
+    dsimp [k17]; split_ifs <;> constructor <;> norm_num
   have hmass17 : encoderMass threeSampleBSCChannel k17 = 17 / 50 := by
     rw [encoderMass_def, ← threeSampleEquiv.sum_comp, Fin.sum_univ_eight]
     simp_rw [k17, Equiv.symm_apply_apply, obsWeight_threeSample_equiv]
@@ -560,8 +561,9 @@ theorem taskOptTransport_threeSampleBSCChannel :
   have hA17 : 1 / 2 - 1 / 5 ≤ confidenceFrontier threeSampleBSCChannel (17 / 50) := by
     have hle := encoderContrast_le_confidenceFrontier threeSampleBSCChannel hk17 hmass17
     linarith
-  have hle_17 : taskOptTransport threeSampleBSCChannel (1 / 5) ≤ 17 / 50 :=
-    csInf_le ⟨0, fun _ hq ↦ hq.1.1⟩ ⟨⟨by norm_num, by norm_num⟩, hA17⟩
+  have hle_17 : taskOptTransport threeSampleBSCChannel (1 / 5) ≤ 17 / 50 := by
+    rw [taskOptTransport_def]
+    exact csInf_le ⟨0, fun _ hq ↦ hq.1.1⟩ ⟨⟨by norm_num, by norm_num⟩, hA17⟩
   let kStar := thresholdKernel threeSampleBSCChannel (scoreOrder threeSampleBSCChannel)
     (taskOptTransport threeSampleBSCChannel (1 / 5))
   have hkStar := isEncoder_thresholdKernel threeSampleBSCChannel (scoreOrder threeSampleBSCChannel)
@@ -571,14 +573,14 @@ theorem taskOptTransport_threeSampleBSCChannel :
     rw [encoderContrast_def, encoderMass_def, ← threeSampleEquiv.sum_comp,
       ← threeSampleEquiv.sum_comp, Fin.sum_univ_eight, Fin.sum_univ_eight]
     simp_rw [obsWeight_threeSample_equiv, postScore_threeSample_equiv]
-    have h0 := hkStar (threeSampleEquiv 0)
-    have h1 := hkStar (threeSampleEquiv 1)
-    have h2 := hkStar (threeSampleEquiv 2)
-    have h3 := hkStar (threeSampleEquiv 3)
-    have h4 := hkStar (threeSampleEquiv 4)
-    have h5 := hkStar (threeSampleEquiv 5)
-    have h6 := hkStar (threeSampleEquiv 6)
-    have h7 := hkStar (threeSampleEquiv 7)
+    have h0 := isEncoder_iff.mp hkStar (threeSampleEquiv 0)
+    have h1 := isEncoder_iff.mp hkStar (threeSampleEquiv 1)
+    have h2 := isEncoder_iff.mp hkStar (threeSampleEquiv 2)
+    have h3 := isEncoder_iff.mp hkStar (threeSampleEquiv 3)
+    have h4 := isEncoder_iff.mp hkStar (threeSampleEquiv 4)
+    have h5 := isEncoder_iff.mp hkStar (threeSampleEquiv 5)
+    have h6 := isEncoder_iff.mp hkStar (threeSampleEquiv 6)
+    have h7 := isEncoder_iff.mp hkStar (threeSampleEquiv 7)
     norm_num at h0 h1 h2 h3 h4 h5 h6 h7 ⊢
     linarith
   rw [encoderContrast_thresholdKernel_scoreOrder, hqT_eq,
@@ -598,11 +600,12 @@ lemma threeSampleInfoWitness_def (x : Fin 3 → Bool) :
     threeSampleInfoWitness x =
       if threeSampleCount x = 3 then 23 / 25
       else if threeSampleCount x = 2 then 23 / 100
-      else 0 := rfl
+      else 0 := by rfl
 
 /-- `threeSampleInfoWitness` is a valid encoder with write probabilities at most `23 / 25`. -/
-theorem isEncoder_threeSampleInfoWitness : IsEncoder threeSampleInfoWitness := fun x ↦ by
-  rw [threeSampleInfoWitness_def]; split_ifs <;> constructor <;> norm_num
+theorem isEncoder_threeSampleInfoWitness : IsEncoder threeSampleInfoWitness :=
+  isEncoder_iff.mpr fun _ ↦ by
+    rw [threeSampleInfoWitness_def]; split_ifs <;> constructor <;> norm_num
 
 /-- Pointwise upper bound `threeSampleInfoWitness x ≤ 23 / 25`. -/
 theorem threeSampleInfoWitness_le (x : Fin 3 → Bool) : threeSampleInfoWitness x ≤ 23 / 25 := by
@@ -639,11 +642,12 @@ def threeSampleTaskWitness (x : Fin 3 → Bool) : ℝ :=
 /-- Definitional expansion of `threeSampleTaskWitness`. -/
 lemma threeSampleTaskWitness_def (x : Fin 3 → Bool) :
     threeSampleTaskWitness x =
-      if threeSampleCount x = 3 ∨ threeSampleCount x = 2 then 29 / 33 else 0 := rfl
+      if threeSampleCount x = 3 ∨ threeSampleCount x = 2 then 29 / 33 else 0 := by rfl
 
 /-- `threeSampleTaskWitness` is a valid encoder with write probabilities at most `29 / 33`. -/
-theorem isEncoder_threeSampleTaskWitness : IsEncoder threeSampleTaskWitness := fun x ↦ by
-  rw [threeSampleTaskWitness_def]; split_ifs <;> constructor <;> norm_num
+theorem isEncoder_threeSampleTaskWitness : IsEncoder threeSampleTaskWitness :=
+  isEncoder_iff.mpr fun _ ↦ by
+    rw [threeSampleTaskWitness_def]; split_ifs <;> constructor <;> norm_num
 
 /-- Pointwise upper bound `threeSampleTaskWitness x ≤ 29 / 33`. -/
 theorem threeSampleTaskWitness_le (x : Fin 3 → Bool) : threeSampleTaskWitness x ≤ 29 / 33 := by
@@ -938,7 +942,7 @@ theorem concrete_three_sample_certificate :
 
 end ConcreteThreeSampleCertificate
 
-/-! ### Section 8.2 & Proposition 8: Statistical--kinetic feasibility obstruction -/
+/-! ### Section 8.2 & Proposition 9: Statistical--kinetic feasibility obstruction -/
 
 section StatisticalKineticObstruction
 
@@ -1001,7 +1005,7 @@ theorem terminalTraj_le_one_sub_exp {D : Type*} {τ Λ : ℝ} {x rPlus rMinus : 
     show -Λ * τ + Λ * τ = 0 by ring, Real.exp_zero, one_mul] at hexp_mul
   linarith
 
-/-- **Proposition 8 (`\label{eq:feasibility}`, Bayes-floor obstruction at finite rate)**:
+/-- **Proposition 9 (Eq. (67), Bayes-floor obstruction at finite rate)**:
 for every admissible protocol with forward rate bounded by $\Lambda$ and duration $\tau$,
 $e(K_\Pi) \ge r + e^{-\Lambda \tau}(1/2 - r)$. -/
 theorem bayes_floor_obstruction {D : Type*} [Fintype D] (W : DiscreteChannel Bool D)
@@ -1011,7 +1015,8 @@ theorem bayes_floor_obstruction {D : Type*} [Fintype D] (W : DiscreteChannel Boo
   set γ : ℝ := 1 - Real.exp (-Λ * τ)
   have hγ_nonneg : 0 ≤ γ := by
     dsimp [γ]
-    have hneg : -Λ * τ ≤ 0 := by nlinarith [h.1, h.2.1]
+    have hΛ_pos : 0 < Λ := ((isAdmissibleProtocol_def _ _ _ _ _).mp h).2.1
+    have hneg : -Λ * τ ≤ 0 := by nlinarith [h.duration_pos, hΛ_pos]
     linarith [Real.exp_le_one_iff.mpr hneg]
   have hx_bound : ∀ d : D, 0 ≤ x d τ ∧ x d τ ≤ γ := fun d ↦
     ⟨h.traj_nonneg d ⟨h.duration_pos.le, le_rfl⟩, terminalTraj_le_one_sub_exp h d⟩
@@ -1070,7 +1075,7 @@ theorem bayesFloor_unattainable_at_finite_rate {D : Type*} [Fintype D]
     mul_pos (Real.exp_pos _) (sub_pos.mpr hr_lt)
   linarith [bayes_floor_obstruction W h]
 
-/-- **Necessary duration-rate bound (Proposition 8)**: achieving target classification error
+/-- **Necessary duration-rate bound (Proposition 9)**: achieving target classification error
 $\varepsilon \in (r, 1/2)$ requires $\Lambda \tau \ge \ln \frac{1/2 - r}{\varepsilon - r}$. -/
 theorem necessary_rate_duration_bound {D : Type*} [Fintype D] (W : DiscreteChannel Bool D)
     {τ Λ ε : ℝ} {x rPlus rMinus : D → ℝ → ℝ} (h : IsAdmissibleProtocol τ Λ x rPlus rMinus)

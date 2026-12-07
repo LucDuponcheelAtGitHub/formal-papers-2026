@@ -28,18 +28,18 @@ for `arXiv:2605.17232v5` under standard Lean axioms.
 
 ## Main definitions
 
-* `\label{table:IPM}`: `supBallClass`, `coordMarginal`, `perPosTestClass`, `perPosUnionTestClass`,
-  `blockMarginal`, `blockTestClass`, `kGramTestClass`, `boundedLipschitzClass`,
-  `hammingLipschitzClass`, `lipschitzOneClass`, `rkhsUnitBall`.
+* `Table 2` (`main.tex:307-325`): `supBallClass`, `coordMarginal`, `perPosTestClass`,
+  `perPosUnionTestClass`, `blockMarginal`, `blockTestClass`, `kGramTestClass`,
+  `boundedLipschitzClass`, `hammingLipschitzClass`, `lipschitzOneClass`, `rkhsUnitBall`.
 
 ## Main results
 
-* `\label{thm:spec}` (Cases 1 and 2(b)): `ipmDist_masked_le`, `ipmDist_uniform_le`,
+* `Theorem 3.1` (`main.tex:276-326`, Cases 1 and 2(b)): `ipmDist_masked_le`, `ipmDist_uniform_le`,
   `ipmDist_masked_of_osc_le`, `ipmDist_uniform_of_osc_le`, `exists_norm_le_of_fintype`.
-* `\label{table:IPM}`: `wassersteinEDist_toReal_eq_ipmDist`, `rkhs_mmd_eq_ipmDist`, and the
-  specialized masked and uniform convergence bounds across Rows 1–8. Both the half-unit sup-ball
-  (`R = 1 / 2`, `C_Ψ = 1 / 2`) and unit sup-ball (`R = 1`, `C_Ψ = 1`) conventions are proved for
-  Rows 1–3 (see `Papers/arxiv_2605_17232/Errata.lean` and `Papers/arxiv_2605_17232/README.md`).
+* `Table 2` (`main.tex:307-325`): `wassersteinEDist_toReal_eq_ipmDist`, `rkhs_mmd_eq_ipmDist`, and
+  the specialized masked and uniform convergence bounds across Rows 1–8. Both the half-unit
+  sup-ball (`R = 1 / 2`, `C_Ψ = 1 / 2`) and unit sup-ball (`R = 1`, `C_Ψ = 1`) conventions are
+  proved for Rows 1–3 (see `Papers/arxiv_2605_17232/Errata.lean` and `README.md`).
 
 ## References
 

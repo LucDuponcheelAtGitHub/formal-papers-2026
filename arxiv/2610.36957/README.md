@@ -1,5 +1,7 @@
 # Formalization of `arXiv:2610.36957v1`
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 This directory contains a complete Lean 4 formalization of every mathematical definition, cited background theorem, intermediate lemma, proposition, theorem, corollary, and mathematical remark in `Fourier_Char.tex` (`arXiv:2610.36957v1`), proved under **standard Lean axioms** (`propext`, `Classical.choice`, `Quot.sound`) using canonical shared carriers from `Mathlib`, `TauCeti`, and `PaperLib`.
 
 Several compiled hypotheses in the source manuscript exhibit minor mathematical or typographical discrepancies (such as omitted $n \ge 1$ or odd-$n$ bounds, omitted reflections in the triple product definition, and domain/Fourier-dual slips for $e_k$, $\delta_0^k$, and $\mathbb{1}_k$). Every such discrepancy is explicitly witnessed by a compiling counterexample on genuine carriers and paired with its amended theorem statement; see `## Formalization Notes`.

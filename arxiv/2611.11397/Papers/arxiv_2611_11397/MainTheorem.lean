@@ -44,7 +44,7 @@ open CategoryTheory WithConv
 
 section Lemma34
 
-/-- **Lemma 3.4** (`\label{result_original_7_3}`): If $G = V(I) \subseteq \mathrm{GL}_n(C)$ has
+/-- **Lemma 3.4**: If $G = V(I) \subseteq \mathrm{GL}_n(C)$ has
 cyclic component group $G / G^\circ$, then there exists a semisimple point $h \in G(C)$ whose
 image generates $G / G^\circ$. -/
 theorem exists_semisimple_generator_componentGroup {C : Type u} [Field C] [IsAlgClosed C]
@@ -846,11 +846,10 @@ end MainTheoremHelpers
 
 section MainTheorem
 
-/-- **Main Realization Theorem (Theorem 1.1, rigidity & $T_A = G$)**
-(`\label{result_original_8_1}`): Let $G = V(I) \subseteq \mathrm{GL}_n(C)$ be a closed linear
-algebraic group over an algebraically closed field $C$ of characteristic $0$ whose component group
-$G / G^\circ$ is cyclic. Then there exists $A \in G(C(x))$ satisfying the rigidity hypothesis and
-having coefficient group $T_A = G$. -/
+/-- **Main Realization Theorem (Theorem 1.1, rigidity & $T_A = G$)**: Let
+$G = V(I) \subseteq \mathrm{GL}_n(C)$ be a closed linear algebraic group over an algebraically
+closed field $C$ of characteristic $0$ whose component group $G / G^\circ$ is cyclic. Then there
+exists $A \in G(C(x))$ satisfying the rigidity hypothesis and having coefficient group $T_A = G$. -/
 theorem exists_rigidity_coeffMatrix_of_isCyclic_componentGroup {C : Type u} [Field C]
     [IsAlgClosed C] [CharZero C] {n : ℕ}
     (I : TauCeti.HopfIdeal C (TauCeti.GeneralLinear.coordinateHopfAlgebra C n))

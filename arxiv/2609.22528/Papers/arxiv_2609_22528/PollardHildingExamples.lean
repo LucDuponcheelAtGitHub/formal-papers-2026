@@ -2,8 +2,8 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Jyoti, Ruchi, Lalit Kumar Vashisht, "Nagy
-   and Pollard-Hilding-Type Stability of Hilbert-Schmidt Frames", arXiv:2609.22528v2,
-   https://arxiv.org/abs/2609.22528v2. Original paper copyright (c) 2026 the author(s), licensed
+   and Pollard-Hilding-Type Stability of Hilbert-Schmidt Frames", arXiv:2609.22528v1,
+   https://arxiv.org/abs/2609.22528v1. Original paper copyright (c) 2026 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
    statements and proofs translated and formalized in Lean 4; no endorsement by the original
@@ -18,7 +18,7 @@ public import Papers.arxiv_2609_22528.PollardHildingStability
 
 Formalizes all concrete $\ell^2(\mathbb{N})$ examples in Section 4 of
 Jyoti, Ruchi, and Lalit Kumar Vashisht, *Nagy and Pollard-Hilding-Type Stability of
-Hilbert-Schmidt Frames* (`arXiv:2609.22528v2`), under standard Lean axioms (`propext`,
+Hilbert-Schmidt Frames* (`arXiv:2609.22528v1`), under standard Lean axioms (`propext`,
 `Classical.choice`, `Quot.sound`).
 
 ## Main declarations
@@ -34,7 +34,7 @@ Hilbert-Schmidt Frames* (`arXiv:2609.22528v2`), under standard Lean axioms (`pro
 
 ## Source correspondence
 
-From `LalitKV.tex` (`arXiv:2609.22528v2`), Section 4:
+From `LalitKV.tex` (`arXiv:2609.22528v1`), Section 4:
 
 - Example 4.3 (lines 501–525): `isHSFrameWithBounds_exPerturbed_pollardHilding_ge_one`,
   `isHSFrameWithBounds_exPerturbed_pollardHilding_lt_one`.

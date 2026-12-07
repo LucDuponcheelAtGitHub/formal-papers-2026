@@ -21,7 +21,7 @@ import Mathlib.Analysis.SpecialFunctions.Trigonometric.Basic
 This module formalizes the concrete geometric and boundary witnesses from Section 5 Figure 1
 (`fig1a.eps` for $N = 11$, `fig1b.eps` for $N = 12$, `main.tex` lines 563–580) of Dmitrishin,
 Gray, and Stokolos, *Reciprocal Polynomials with Zeros on the Unit Circle and Derivatives of
-Chebyshev Polynomials of the Second Kind* (`arXiv:2602.19132v1`), proved in Lean with standard
+Chebyshev Polynomials of the Second Kind* (`arXiv:2602.19132v2`), proved in Lean with standard
 axioms:
 
 1. **Figure 1(a), $N = 11$, $s = 2$ (`fig1a.eps`)**:
@@ -57,7 +57,7 @@ axioms:
 
 ## Source correspondence
 
-* `main.tex` (`arXiv:2602.19132v1`), Section 5 (lines 563–580),
+* `main.tex` (`arXiv:2602.19132v2`), Section 5 (lines 563–580),
   Figure 1 (`fig1a.eps`, `fig1b.eps`): concrete $N = 11$ and $N = 12$ coefficient-space slices.
 
 ## Formalization Notes

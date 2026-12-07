@@ -64,7 +64,7 @@ e_i(\pm 3)\})$ from `arXiv:2609.05368v1` under standard Lean axioms:
 ## Source correspondence
 
 Corresponds to `CayleyCharacterGeometry_Final_4_Sept.tex`:
-- Section 1.1 (l. 235) & Section 6.4 (`\label{subsec:integrality}`, ll. 1301–1438):
+- Section 1.1 (l. 235) & Section 6.4 (ll. 1301–1438):
   `seedTenCayley`, `lambda2_seedTenCayley`, `seedTenMetric`, `isGLFeasible_seedTenMetric`,
   `glSDP_seedTenCayley`, `sparsestCut_seedTenCayley`, `integrality_gap_seedTenCayley`,
   `seedTenPower`, `seedTenPower_eq_boxPower`, `lambda2_seedTenPower`, `glSDP_seedTenPower`,
@@ -75,7 +75,7 @@ Corresponds to `CayleyCharacterGeometry_Final_4_Sept.tex`:
 None.
 -/
 
-@[expose] public section
+public section
 
 open scoped BigOperators
 
@@ -99,11 +99,11 @@ def seedTenMultiset : Multiset (ZMod 10) :=
 /-- Definitional unfolding of `seedTenMultiset`. -/
 theorem seedTenMultiset_def : seedTenMultiset =
     (1 : ZMod 10) ::ₘ (-1 : ZMod 10) ::ₘ (3 : ZMod 10) ::ₘ (-3 : ZMod 10) ::ₘ 0 :=
-  rfl
+  by rfl
 
 /-- The generator multiset `seedTenMultiset` has cardinality `4`. -/
 @[simp, grind =]
-theorem card_seedTenMultiset : seedTenMultiset.card = 4 := rfl
+theorem card_seedTenMultiset : seedTenMultiset.card = 4 := by rfl
 
 /-- `seedTenMultiset` is a valid primal Cayley generator multiset on `ZMod 10`. -/
 theorem isValidCayleyMultiset_seedTenMultiset : IsValidCayleyMultiset seedTenMultiset := by
@@ -116,11 +116,12 @@ noncomputable def seedTenCayley : RegularMultigraph (ZMod 10) :=
   isValidCayleyMultiset_seedTenMultiset.cayley
 
 /-- Definitional unfolding of `seedTenCayley`. -/
-theorem seedTenCayley_def : seedTenCayley = isValidCayleyMultiset_seedTenMultiset.cayley := rfl
+theorem seedTenCayley_def : seedTenCayley = isValidCayleyMultiset_seedTenMultiset.cayley := by rfl
 
 /-- The regularity degree of `seedTenCayley` equals `4`. -/
 @[simp, grind =]
-theorem degree_seedTenCayley : seedTenCayley.degree = 4 := rfl
+theorem degree_seedTenCayley : seedTenCayley.degree = 4 := by
+  rw [seedTenCayley_def, IsValidCayleyMultiset.degree_cayley, card_seedTenMultiset]
 
 /-- The 10-vertex seed graph `seedTenCayley` is walk-connected. -/
 theorem isConnected_seedTenCayley : seedTenCayley.IsConnected := by
@@ -295,7 +296,7 @@ theorem seedTenMetric_def (x y : ZMod 10) :
     seedTenMetric x y =
       (1 / 4) * charMetric (1 • (ZMod.stdAddChar : AddChar (ZMod 10) ℂ)) x y +
       (1 / 4) * charMetric (3 • (ZMod.stdAddChar : AddChar (ZMod 10) ℂ)) x y :=
-  rfl
+  by rfl
 
 private lemma nsmul_stdAddChar_apply {r : ℕ} [NeZero r] (n : ℕ) (t : ZMod r) :
     (n • (ZMod.stdAddChar : AddChar (ZMod r) ℂ)) t = ZMod.stdAddChar ((n : ZMod r) * t) := by
@@ -613,7 +614,7 @@ def seedTenPowerMultiset (k : ℕ) : Multiset (Fin k → ZMod 10) :=
 theorem seedTenPowerMultiset_def (k : ℕ) :
     seedTenPowerMultiset k =
       (Finset.univ : Finset (Fin k)).val.bind fun i ↦ seedTenMultiset.map (Pi.single i) :=
-  rfl
+  by rfl
 
 private lemma seedTenPowerMultiset_eq_boxMultiset (k : ℕ) :
     seedTenPowerMultiset k = boxMultiset k seedTenMultiset := by
@@ -638,7 +639,7 @@ noncomputable def seedTenPower (k : ℕ) [NeZero k] : RegularMultigraph (Fin k �
 /-- Definitional unfolding of `seedTenPower`. -/
 theorem seedTenPower_def (k : ℕ) [NeZero k] :
     seedTenPower k = (isValidCayleyMultiset_seedTenPowerMultiset k).cayley :=
-  rfl
+  by rfl
 
 /-- The regularity degree of `seedTenPower k` equals `4 * k`. -/
 @[simp, grind =]

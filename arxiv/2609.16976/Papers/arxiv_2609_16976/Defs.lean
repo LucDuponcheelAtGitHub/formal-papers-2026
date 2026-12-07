@@ -278,7 +278,7 @@ end GridAndMatrices
 
 section ModelDefinitions
 
-/-- Valid Hurst vector `H : Fin m → ℝ` with every `H_r ∈ (0, 1)` (Remark `re:half`). -/
+/-- Valid Hurst vector `H : Fin m → ℝ` with every `H_r ∈ (0, 1)` (Remark 2.2). -/
 def IsValidHurstVector {m : ℕ} (H : Fin m → ℝ) : Prop :=
   ∀ r : Fin m, H r ∈ Set.Ioo (0 : ℝ) 1
 
@@ -290,7 +290,7 @@ lemma isValidHurstVector_iff {m : ℕ} {H : Fin m → ℝ} :
     IsValidHurstVector H ↔ ∀ r : Fin m, H r ∈ Set.Ioo (0 : ℝ) 1 := by
   rw [isValidHurstVector_def]
 
-/-- Long-memory Hurst vector `H : Fin m → ℝ` with every `H_r ∈ (1/2, 1)` (`as:main`). -/
+/-- Long-memory Hurst vector `H : Fin m → ℝ` with every `H_r ∈ (1/2, 1)` (Assumption 2.1). -/
 def IsLongMemoryHurstVector {m : ℕ} (H : Fin m → ℝ) : Prop :=
   ∀ r : Fin m, H r ∈ Set.Ioo (1 / 2 : ℝ) 1
 
@@ -371,7 +371,7 @@ lemma IsMultiMixedFbmFamily.isProbabilityMeasure {Ω : Type*} [MeasurableSpace �
     (hB : IsMultiMixedFbmFamily H B P) : IsProbabilityMeasure P :=
   (hB.isFbm ⟨0, hm⟩).isProbabilityMeasure
 
-/-- Multi-mixed fractional Brownian motion superposition `U(t) = ∑ r, B^{H_r}(t)` (`eq:U`). -/
+/-- Multi-mixed fractional Brownian motion superposition `U(t) = ∑ r, B^{H_r}(t)` (Eq. (2.1)). -/
 def mmfbmProcess {Ω : Type*} {m : ℕ} (B : Fin m → ℝ≥0 → Ω → ℝ) (t : ℝ≥0) (ω : Ω) : ℝ :=
   ∑ r : Fin m, B r t ω
 
@@ -382,7 +382,7 @@ lemma mmfbmProcess_def {Ω : Type*} {m : ℕ} (B : Fin m → ℝ≥0 → Ω → 
 lemma mmfbmProcess_apply {Ω : Type*} {m : ℕ} (B : Fin m → ℝ≥0 → Ω → ℝ) (t : ℝ≥0) (ω : Ω) :
     mmfbmProcess B t ω = ∑ r : Fin m, B r t ω := by rfl
 
-/-- Drifted multi-mixed fractional Brownian motion `Z(t) = θ t + α U(t)` (`eq:model`). -/
+/-- Drifted multi-mixed fractional Brownian motion `Z(t) = θ t + α U(t)` (Eq. (1.4)). -/
 def driftedMmfbmProcess {Ω : Type*} {m : ℕ} (θ α : ℝ)
     (B : Fin m → ℝ≥0 → Ω → ℝ) (t : ℝ≥0) (ω : Ω) : ℝ :=
   θ * (t : ℝ) + α * mmfbmProcess B t ω
@@ -496,7 +496,7 @@ lemma isCovarianceKernel_mmfbmCovKernel {m : ℕ} {H : Fin m → ℝ}
     (fun _ _ ha hb ↦ ha.add hb) Matrix.PosSemidef.zero fun r _ ↦
       isCovarianceKernel_fbmCov (hH r).1 (hH r).2.le I
 
-/-- Single-component fBm covariance matrix `Γ_{H_r}` at `t_1, ..., t_N` (`eq:GammaHr`). -/
+/-- Single-component fBm covariance matrix `Γ_{H_r}` at `t_1, ..., t_N` (Eq. (1.5)). -/
 noncomputable def singleFbmCovMatrix (h H_r : ℝ) (N : ℕ) : Matrix (Fin N) (Fin N) ℝ :=
   Matrix.of fun i j ↦
     (1 / 2 : ℝ) *
@@ -527,7 +527,7 @@ lemma isSymm_singleFbmCovMatrix (h H_r : ℝ) (N : ℕ) :
   simp only [Matrix.transpose_apply, singleFbmCovMatrix_apply, abs_sub_comm]
   ring
 
-/-- Multi-mixed covariance matrix `Γ_H = ∑ r, Γ_{H_r}` (`eq:Zlaw`). -/
+/-- Multi-mixed covariance matrix `Γ_H = ∑ r, Γ_{H_r}` (Eq. (2.2)). -/
 noncomputable def mmfbmCovMatrix (h : ℝ) {m : ℕ} (H : Fin m → ℝ) (N : ℕ) :
     Matrix (Fin N) (Fin N) ℝ :=
   ∑ r : Fin m, singleFbmCovMatrix h (H r) N
@@ -545,7 +545,7 @@ lemma isSymm_mmfbmCovMatrix (h : ℝ) {m : ℕ} (H : Fin m → ℝ) (N : ℕ) :
   rw [mmfbmCovMatrix_def, Matrix.IsSymm, Matrix.transpose_sum]
   exact Finset.sum_congr rfl fun r _ ↦ (isSymm_singleFbmCovMatrix h (H r) N).eq
 
-/-- Stationary increment lag-`k` covariance `c(k)` (`eq:CN`). -/
+/-- Stationary increment lag-`k` covariance `c(k)` (Eq. (2.4)). -/
 noncomputable def incrCovCoeff (h : ℝ) {m : ℕ} (H : Fin m → ℝ) (k : ℕ) : ℝ :=
   (1 / 2 : ℝ) * ∑ r : Fin m,
     h ^ (2 * H r) *
@@ -559,7 +559,8 @@ lemma incrCovCoeff_def (h : ℝ) {m : ℕ} (H : Fin m → ℝ) (k : ℕ) :
           (((k : ℝ) + 1) ^ (2 * H r) + |((k : ℝ) - 1)| ^ (2 * H r) -
             2 * (k : ℝ) ^ (2 * H r)) := by rfl
 
-/-- Symmetric Toeplitz covariance matrix `C_N = (c(|i - j|))_{i,j=1}^N` of increments (`eq:CN`). -/
+/-- Symmetric Toeplitz covariance matrix `C_N = (c(|i - j|))_{i,j=1}^N` of increments
+(Eq. (2.4)). -/
 noncomputable def incrCovMatrix (h : ℝ) {m : ℕ} (H : Fin m → ℝ) (N : ℕ) :
     Matrix (Fin N) (Fin N) ℝ :=
   Matrix.of fun i j ↦ incrCovCoeff h H (Int.natAbs ((i : ℤ) - (j : ℤ)))
@@ -581,7 +582,7 @@ lemma isSymm_incrCovMatrix (h : ℝ) {m : ℕ} (H : Fin m → ℝ) (N : ℕ) :
   congr 1
   ring
 
-/-- Canonical statistical model `N(θ T, α² Γ_H)` on `EuclideanSpace ℝ (Fin N)` (`eq:Zlaw`). -/
+/-- Canonical statistical model `N(θ T, α² Γ_H)` on `EuclideanSpace ℝ (Fin N)` (Eq. (2.2)). -/
 noncomputable def modelLaw (h : ℝ) {m : ℕ} (H : Fin m → ℝ) (N : ℕ) (θ α : ℝ) :
     Measure (EuclideanSpace ℝ (Fin N)) :=
   multivariateGaussian (θ • obsTimeLp h N) (α ^ 2 • mmfbmCovMatrix h H N)
@@ -590,21 +591,21 @@ lemma modelLaw_def (h : ℝ) {m : ℕ} (H : Fin m → ℝ) (N : ℕ) (θ α : �
     modelLaw h H N θ α =
       multivariateGaussian (θ • obsTimeLp h N) (α ^ 2 • mmfbmCovMatrix h H N) := by rfl
 
-/-- Information scalar `d_N = Tᵀ Γ_H⁻¹ T` (`eq:dN`). -/
+/-- Information scalar `d_N = Tᵀ Γ_H⁻¹ T` (Eq. (3.2)). -/
 noncomputable def infoScalar (h : ℝ) {m : ℕ} (H : Fin m → ℝ) (N : ℕ) : ℝ :=
   obsTimeVec h N ⬝ᵥ ((mmfbmCovMatrix h H N)⁻¹ *ᵥ obsTimeVec h N)
 
 lemma infoScalar_def (h : ℝ) {m : ℕ} (H : Fin m → ℝ) (N : ℕ) :
     infoScalar h H N = obsTimeVec h N ⬝ᵥ ((mmfbmCovMatrix h H N)⁻¹ *ᵥ obsTimeVec h N) := by rfl
 
-/-- Exact finite-sample variance `v_N = α² / d_N` of `θ̂^{(N)}` (Section `se:asymp`). -/
+/-- Exact finite-sample variance `v_N = α² / d_N` of `θ̂^{(N)}` (Section 4). -/
 noncomputable def thetaVariance (h : ℝ) {m : ℕ} (H : Fin m → ℝ) (N : ℕ) (α : ℝ) : ℝ :=
   α ^ 2 / infoScalar h H N
 
 lemma thetaVariance_def (h : ℝ) {m : ℕ} (H : Fin m → ℝ) (N : ℕ) (α : ℝ) :
     thetaVariance h H N α = α ^ 2 / infoScalar h H N := by rfl
 
-/-- Maximum likelihood / GLS drift estimator `θ̂ = (Tᵀ Γ_H⁻¹ Z) / (Tᵀ Γ_H⁻¹ T)` (`eq:mle`). -/
+/-- Maximum likelihood / GLS drift estimator `θ̂ = (Tᵀ Γ_H⁻¹ Z) / (Tᵀ Γ_H⁻¹ T)` (Eq. (3.1)). -/
 noncomputable def thetaHat (h : ℝ) {m : ℕ} (H : Fin m → ℝ) (N : ℕ) (z : Fin N → ℝ) : ℝ :=
   (obsTimeVec h N ⬝ᵥ ((mmfbmCovMatrix h H N)⁻¹ *ᵥ z)) / infoScalar h H N
 
@@ -612,7 +613,8 @@ lemma thetaHat_def (h : ℝ) {m : ℕ} (H : Fin m → ℝ) (N : ℕ) (z : Fin N 
     thetaHat h H N z =
       (obsTimeVec h N ⬝ᵥ ((mmfbmCovMatrix h H N)⁻¹ *ᵥ z)) / infoScalar h H N := by rfl
 
-/-- Maximum likelihood scale estimator `α̂² = N⁻¹ (Zᵀ Γ_H⁻¹ Z - (Tᵀ Γ_H⁻¹ Z)² / d_N)` (`eq:mle`). -/
+/-- Maximum likelihood scale estimator `α̂² = N⁻¹ (Zᵀ Γ_H⁻¹ Z - (Tᵀ Γ_H⁻¹ Z)² / d_N)`
+(Eq. (3.1)). -/
 noncomputable def alphaSqHat (h : ℝ) {m : ℕ} (H : Fin m → ℝ) (N : ℕ) (z : Fin N → ℝ) : ℝ :=
   (N : ℝ)⁻¹ * (z ⬝ᵥ ((mmfbmCovMatrix h H N)⁻¹ *ᵥ z) -
     (obsTimeVec h N ⬝ᵥ ((mmfbmCovMatrix h H N)⁻¹ *ᵥ z)) ^ 2 / infoScalar h H N)
@@ -621,14 +623,14 @@ lemma alphaSqHat_def (h : ℝ) {m : ℕ} (H : Fin m → ℝ) (N : ℕ) (z : Fin 
     alphaSqHat h H N z = (N : ℝ)⁻¹ * (z ⬝ᵥ ((mmfbmCovMatrix h H N)⁻¹ *ᵥ z) -
       (obsTimeVec h N ⬝ᵥ ((mmfbmCovMatrix h H N)⁻¹ *ᵥ z)) ^ 2 / infoScalar h H N) := by rfl
 
-/-- Unbiased scale estimator `α̃² = (N / (N - 1)) α̂²` (`co:moments`). -/
+/-- Unbiased scale estimator `α̃² = (N / (N - 1)) α̂²` (Corollary 3.8). -/
 noncomputable def alphaSqTilde (h : ℝ) {m : ℕ} (H : Fin m → ℝ) (N : ℕ) (z : Fin N → ℝ) : ℝ :=
   ((N : ℝ) / ((N : ℝ) - 1)) * alphaSqHat h H N z
 
 lemma alphaSqTilde_def (h : ℝ) {m : ℕ} (H : Fin m → ℝ) (N : ℕ) (z : Fin N → ℝ) :
     alphaSqTilde h H N z = ((N : ℝ) / ((N : ℝ) - 1)) * alphaSqHat h H N z := by rfl
 
-/-- Square-root bias factor `b_N = √(2/N) Γ(N/2) / Γ((N-1)/2)` (`eq:bN`). -/
+/-- Square-root bias factor `b_N = √(2/N) Γ(N/2) / Γ((N-1)/2)` (Eq. (3.8)). -/
 noncomputable def biasFactor (N : ℕ) : ℝ :=
   Real.sqrt (2 / (N : ℝ)) * (Real.Gamma ((N : ℝ) / 2) / Real.Gamma (((N : ℝ) - 1) / 2))
 
@@ -637,7 +639,7 @@ lemma biasFactor_def (N : ℕ) :
       Real.sqrt (2 / (N : ℝ)) *
         (Real.Gamma ((N : ℝ) / 2) / Real.Gamma (((N : ℝ) - 1) / 2)) := by rfl
 
-/-- Mahalanobis residual quadratic form `Q(θ) = (Z - θ T)ᵀ Γ_H⁻¹ (Z - θ T)` (`th:mle`). -/
+/-- Mahalanobis residual quadratic form `Q(θ) = (Z - θ T)ᵀ Γ_H⁻¹ (Z - θ T)` (Theorem 3.1). -/
 noncomputable def quadResidual (h : ℝ) {m : ℕ} (H : Fin m → ℝ) (N : ℕ)
     (z : Fin N → ℝ) (θ : ℝ) : ℝ :=
   (z - θ • obsTimeVec h N) ⬝ᵥ ((mmfbmCovMatrix h H N)⁻¹ *ᵥ (z - θ • obsTimeVec h N))
@@ -647,7 +649,7 @@ lemma quadResidual_def (h : ℝ) {m : ℕ} (H : Fin m → ℝ) (N : ℕ) (z : Fi
       (z - θ • obsTimeVec h N) ⬝ᵥ ((mmfbmCovMatrix h H N)⁻¹ *ᵥ (z - θ • obsTimeVec h N)) := by
   rfl
 
-/-- Exact log-likelihood `ℓ(θ, s; Z)` with `s = α² > 0` (`eq:loglik`). -/
+/-- Exact log-likelihood `ℓ(θ, s; Z)` with `s = α² > 0` (Eq. (2.5)). -/
 noncomputable def logLik (h : ℝ) {m : ℕ} (H : Fin m → ℝ) (N : ℕ)
     (z : Fin N → ℝ) (θ s : ℝ) : ℝ :=
   -((N : ℝ) / 2) * Real.log (2 * Real.pi) - ((N : ℝ) / 2) * Real.log s -
@@ -660,7 +662,7 @@ lemma logLik_def (h : ℝ) {m : ℕ} (H : Fin m → ℝ) (N : ℕ) (z : Fin N �
         (1 / 2) * Real.log (mmfbmCovMatrix h H N).det -
         (1 / (2 * s)) * quadResidual h H N z θ := by rfl
 
-/-- Profile log-likelihood `ℓ_p(s) = ℓ(θ̂, s; Z)` (`th:mle`). -/
+/-- Profile log-likelihood `ℓ_p(s) = ℓ(θ̂, s; Z)` (Theorem 3.1). -/
 noncomputable def profileLogLik (h : ℝ) {m : ℕ} (H : Fin m → ℝ) (N : ℕ)
     (z : Fin N → ℝ) (s : ℝ) : ℝ :=
   logLik h H N z (thetaHat h H N z) s

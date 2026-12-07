@@ -38,7 +38,7 @@ This module formalizes Section 5 (*Removing torsion*) of Ruijun Wang,
    $P \subseteq \mathbb{Z}^r$ generating $\mathbb{Z}^r$ as a group.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2609_17177
 
@@ -48,7 +48,7 @@ universe u
 
 section FiniteTranslates
 
-/-- **Finite translates in generating submonoids** (`lem:translate`): if $P$ is an additive
+/-- **Finite translates in generating submonoids** (Lemma 5.1): if $P$ is an additive
 submonoid of an abelian group $\Gamma$ that generates $\Gamma$ as a group, then for every finite
 set $F \subseteq \Gamma$ there exists $b \in P$ such that $b + f \in P$ for all $f \in F$. -/
 theorem exists_add_finset_subset {Γ : Type*} [AddCommGroup Γ] {P : AddSubmonoid Γ}
@@ -94,6 +94,7 @@ section TorsionReduction
 /-- The torsion-free quotient monoid
 $\overline{P} = \mathrm{im}(P \to P^{\mathrm{gp}} / \mathrm{Tor}(P^{\mathrm{gp}}))$
 (Proposition 5.2). -/
+@[expose]
 def torsionFreeQuotient (P : Type*) [AddCommMonoid P] :
     AddSubmonoid
       (Algebra.GrothendieckAddGroup P ⧸
@@ -320,7 +321,7 @@ private lemma torsionSetoid_chain_identity {P X : Type*} [AddCommMonoid P] [AddA
     refine ⟨t₁ + t₂, fun u ↦ ?_⟩
     rw [ht₁ u, ht₂ (u - t₁), sub_sub]
 
-/-- **Torsion reduction** (`prop:torsion`): let $P$ be a finitely generated cancellative
+/-- **Torsion reduction** (Proposition 5.2): let $P$ be a finitely generated cancellative
 commutative monoid. Every bounded-to-one action $P \curvearrowright X$ is quasi-isometric to a
 bounded-to-one action of
 $\overline{P} = \mathrm{im}(P \to P^{\mathrm{gp}} / \mathrm{Tor}(P^{\mathrm{gp}}))$.
@@ -599,7 +600,7 @@ end TorsionReduction
 
 section LatticeReduction
 
-/-- **Lattice reduction** (`cor:lattice-reduction`): every bounded-to-one action of a finitely
+/-- **Lattice reduction** (Corollary 5.3): every bounded-to-one action of a finitely
 generated commutative monoid $M$ of rank $r = \mathrm{rank}(M)$ is quasi-isometric to a
 bounded-to-one action of a finitely generated submonoid $P \subseteq \mathbb{Z}^r$ that generates
 $\mathbb{Z}^r$ as a group. -/

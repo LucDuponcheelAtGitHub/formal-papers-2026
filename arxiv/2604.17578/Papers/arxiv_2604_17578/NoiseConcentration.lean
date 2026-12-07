@@ -4,7 +4,7 @@ module
    Adapted (AI-generated Lean 4 formalization) from: Liangzu Peng, Uday Kiran Reddy Tadipatri,
    Ziqing Xu, Eric Eaton, René Vidal, "Recovery Guarantees for Continual Learning of Dependent
    Tasks: Memory, Data-Dependent Regularization, and Data-Dependent Weights", arXiv:2604.17578
-   (v1), https://arxiv.org/abs/2604.17578. Original paper copyright (c) 2026 the author(s),
+   (v2), https://arxiv.org/abs/2604.17578. Original paper copyright (c) 2026 the author(s),
    licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without
    warranties (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications:
    mathematical statements and proofs translated and formalized in Lean 4; no endorsement by the
@@ -36,7 +36,7 @@ Formalizes pointwise and uniform concentration inequalities for the empirical no
 ## Source correspondence
 
 Formalizes `lemma:fixed_Mf`, `prop:final_e_2_n`, `lemma:fixed_Mf_t`, and `prop:Mf_t` in Appendices
-B.2 and C.1 of `CL_AISTATS_2026.tex` (arXiv:2604.17578v1).
+B.2 and C.1 of `CL_AISTATS_2026.tex` (arXiv:2604.17578v2).
 
 ## Formalization notes
 

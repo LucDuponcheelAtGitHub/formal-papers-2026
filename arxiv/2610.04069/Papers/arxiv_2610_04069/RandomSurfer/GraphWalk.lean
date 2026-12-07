@@ -683,7 +683,7 @@ def pawGraph : SimpleGraph (Fin 4) where
   symm := ⟨fun _ _ h ↦ ⟨h.1.symm, by rcases h.2 with ⟨hi, hj⟩ | ⟨rfl, rfl⟩ | ⟨rfl, rfl⟩ <;> tauto⟩⟩
   loopless := ⟨fun _ h ↦ h.1 rfl⟩
 
-instance decidableRel_pawGraph_adj : DecidableRel pawGraph.Adj := fun i j ↦
+instance instDecidableRelPawGraphAdj : DecidableRel pawGraph.Adj := fun i j ↦
   inferInstanceAs (Decidable (i ≠ j ∧ ((i.val < 3 ∧ j.val < 3) ∨ (i = 2 ∧ j = 3) ∨
     (i = 3 ∧ j = 2))))
 

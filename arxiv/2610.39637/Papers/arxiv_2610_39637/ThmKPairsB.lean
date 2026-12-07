@@ -20,12 +20,12 @@ import Mathlib.Topology.Metrizable.Urysohn
 /-!
 # Generic Pairs for Relative Products
 
-This module completes the proof of Lemma `\label{K:lem:pairs}`
+This module completes the proof of Lemma 2.15
 (`sections/thmK.tex`, lines 683–763) of Shisheng Li and Yong Su,
 *Solutions to several problems on infinite sumset configurations* (`arXiv:2610.39637v1`), proved
 unconditionally under standard Lean axioms:
 
-1. `tendsto_pair_l2` (`\eqref{K:eq:L2conv}`): for `f ∈ C(Y, ℂ)` and bounded Borel `g : Y → ℂ`,
+1. `tendsto_pair_l2` (equation (4)): for `f ∈ C(Y, ℂ)` and bounded Borel `g : Y → ℂ`,
    `𝔼_{γ ∈ Φ_N} f(γ +ᵥ y₀) g(γ +ᵥ y)` converges in `L²(μ)` to
    `∫ p, f p.1 * g p.2 ∂relativeProduct μ π (π y - π y₀)`.
 2. `exists_subseq_ae_tendsto_zero`: diagonal extraction of a common subsequence along which
@@ -46,10 +46,10 @@ unconditionally under standard Lean axioms:
 ## Source correspondence
 
 * `sections/thmK.tex`:
-  * Equation `\eqref{K:eq:L2conv}` (lines 696–755): `tendsto_pair_l2`.
+  * Equation (4) (lines 696–755): `tendsto_pair_l2`.
   * Diagonal subsequence & Stone–Weierstrass step (lines 756–763):
     `exists_subseq_ae_tendsto_zero`, `isFolnerGeneric_of_dense_prod`.
-  * Lemma `\label{K:lem:pairs}` (lines 683–693): `lem_pairs`, `lem_pairs_ae`.
+  * Lemma 2.15 (lines 683–693): `lem_pairs`, `lem_pairs_ae`.
 
 ## Formalization Notes
 
@@ -63,11 +63,11 @@ open scoped ComplexConjugate ENNReal Topology
 
 namespace Papers.arxiv_2610_39637
 
-/-! ### 1. Equation `\eqref{K:eq:L2conv}`: `L²(μ)` convergence of pair averages -/
+/-! ### 1. Equation (4): `L²(μ)` convergence of pair averages -/
 
 section PairL2
 
-/-- Equation `\eqref{K:eq:L2conv}` in the proof of Lemma `\label{K:lem:pairs}`: for continuous
+/-- Equation (4) in the proof of Lemma 2.15: for continuous
 `f : C(Y, ℂ)` and bounded Borel `g : Y → ℂ`, `𝔼_{γ ∈ Φ_N} f(γ +ᵥ y₀) g(γ +ᵥ y)` converges in
 `L²(μ)` to `∫ p, f p.1 * g p.2 ∂relativeProduct μ π (π y - π y₀)`. -/
 theorem tendsto_pair_l2 {Γ Y : Type*} [AddCommGroup Γ] [Countable Γ]
@@ -411,7 +411,7 @@ private noncomputable def pairErr {Γ Y : Type*} [AddCommGroup Γ] {α : Γ →+
   folnerSumAvg (Φ N) (fun γ ↦ toComplexMap (e k).1 (γ +ᵥ y0) * ((e k).2 (γ +ᵥ y) : ℂ)) -
     ∫ p, toComplexMap (e k).1 p.1 * ((e k).2 p.2 : ℂ) ∂relativeProduct μ π (π y - π y0)
 
-/-- Almost-everywhere form of Lemma `\label{K:lem:pairs}`: if `π : Y → AbelianKroneckerGroup α`
+/-- Almost-everywhere form of Lemma 2.15: if `π : Y → AbelianKroneckerGroup α`
 is a continuous everywhere-equivariant Kronecker map for `μ` and `y₀ ∈ gen(μ, Φ)`, then there is a
 strictly increasing subsequence `φ` along which `(y₀, y)` is generic for
 `relativeProduct μ π (π y - π y₀)` for `μ`-almost every `y`. -/
@@ -476,7 +476,8 @@ theorem lem_pairs_ae {Γ Y : Type*} [AddCommGroup Γ] [Countable Γ] {α : Γ �
   have hav : ∀ j,
       folnerSumAvg (Φ (φ j)) (fun γ ↦ toComplexMap f (γ +ᵥ y0) * (g (γ +ᵥ y) : ℂ)) =
         ((folnerSumAvg (Φ (φ j)) fun γ ↦ f (γ +ᵥ y0) * g (γ +ᵥ y) : ℝ) : ℂ) := fun j ↦ by
-    rw [← folnerSumAvg_ofReal]; congr 1; funext γ; simp [toComplexMap]
+    simp only [folnerSumAvg_def, Complex.real_smul, toComplexMap, ContinuousMap.coe_mk,
+      Complex.ofReal_mul, Complex.ofReal_sum, smul_eq_mul]
   simp only [hav] at hlim
   have hlim' : Tendsto
       (fun j ↦ (folnerSumAvg (Φ (φ j)) fun γ ↦ f (γ +ᵥ y0) * g (γ +ᵥ y)) -
@@ -487,7 +488,7 @@ theorem lem_pairs_ae {Γ Y : Type*} [AddCommGroup Γ] [Countable Γ] {α : Γ �
     rw [← Complex.ofReal_sub, Complex.norm_real]
   simpa using hlim'.add_const (∫ p, f p.1 * g p.2 ∂relativeProduct μ π (π y - π y0))
 
-/-- Full Borel-set statement of Lemma `\label{K:lem:pairs}` (Generic pairs): if
+/-- Full Borel-set statement of Lemma 2.15 (Generic pairs): if
 `π : Y → AbelianKroneckerGroup α` is a continuous everywhere-equivariant Kronecker map for `μ` and
 `y₀ ∈ gen(μ, Φ)`, then there exist a subsequence `Φ ∘ φ` (`StrictMono φ`) and a Borel set `Y₀ ⊆ Y`
 with `μ Y₀ = 1` such that `(y₀, y)` is generic for `relativeProduct μ π (π y - π y₀)` along

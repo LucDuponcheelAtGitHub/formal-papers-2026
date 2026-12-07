@@ -23,7 +23,7 @@ public import Mathlib.Combinatorics.SimpleGraph.CycleGraph
 # Structural Properties and Lower Bounds for the Two-Step Cheeger Constant
 
 This module formalizes the general structural properties and lower bounds for the two-step
-Cheeger constant `h̃(G)` of Beers–Mulas–Petr (`arXiv:2606.08061v1`), all proved under standard
+Cheeger constant `h̃(G)` of Beers–Mulas–Petr (`arXiv:2606.08061v2`), all proved under standard
 Lean axioms:
 
 1. **Sharp upper bound and equality characterization**: `h̃(S) ≤ 1`, `h̃(G) ≤ 1`, and
@@ -68,7 +68,7 @@ Lean axioms:
 
 ## Source correspondence
 
-Corresponds to Section 4 of `Cheeger.tex` (`arXiv:2606.08061v1`):
+Corresponds to Section 4 of `Cheeger.tex` (`arXiv:2606.08061v2`):
 - `\label{prop:h1}`, Remark 4.4 (`\label{rmk:geom}`, `Cheeger.tex:492-504`), Corollary 4.7
   (`Cheeger.tex:533-538`),
   Remark 4.11 (`Cheeger.tex:612-616`), and Proposition 4.12 (`Cheeger.tex:620-635`).

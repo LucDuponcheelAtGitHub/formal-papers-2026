@@ -59,25 +59,26 @@ carriers corresponding to Sections 1–3 of Beyn, Kavousanakis, and Kevrekidis
 
 ## Source correspondence
 
-* Section 1 & Section 2.1 (`\eqref{e1}`–`\eqref{e12}`, Remarks `\ref{rem1}`–`\ref{rem2}`,
-  Example `\ref{ex2}`, `\eqref{eq:dynsyst}`): `diffeoAction`, `diffeoActionLinearEquiv`,
+* Section 1 & Section 2.1 (Eqs. (1.1)–(1.4), Eqs. (2.1)–(2.16), Remarks 2.1–2.2,
+  Example 2.3, `diffeoequivariance_new.tex:105-468`): `diffeoAction`, `diffeoActionLinearEquiv`,
   `IsDiffeoEquivariant`, `IsDiffeoEquivariantOn`, `diffeoTangentLift`,
   `IsManifoldDiffeoEquivariant`, `nemytskiiOperator`, `manifoldNemytskiiField`,
   `IsEvolutionSolution`.
-* Section 2.2 (`\eqref{e37a}`–`\eqref{e37c}`): `IsReducedFreezingSolution`, `IsFreezingSolution`.
-* Section 3.1 (`\eqref{e30}`–`\eqref{e35d}`): `l2InnerM`, `l2NormSqM`, `orthoPhaseFunctional`,
+* Section 2.2 (Eqs. (2.19)–(2.21), `diffeoequivariance_new.tex:519-532`):
+  `IsReducedFreezingSolution`, `IsFreezingSolution`.
+* Section 3.1 (Eqs. (3.1)–(3.2) and unnumbered phase functionals,
+  `diffeoequivariance_new.tex:558-630`): `l2InnerM`, `l2NormSqM`, `orthoPhaseFunctional`,
   `fixedPhaseFunctional`, `energyPhaseFunctional`, `semiDiscreteEnergyPhaseFunctional`.
-* Section 3.2 (`\eqref{eq:orthphase}`, `\eqref{eq:fixedphase}`, `\eqref{eq:hidden}`,
-  `\eqref{eq:phaseenergy}`, `\eqref{eq:phaseenergy2}`, `\eqref{eq:semidiscrete}`,
-  `\eqref{eq:summarize}`): `modifiedEvolutionOp`, `orthoPhaseFunc`, `fixedPhaseConstraint`,
+* Section 3.2 (Eqs. (3.4)–(3.12) and summary display, `diffeoequivariance_new.tex:729-965`):
+  `modifiedEvolutionOp`, `orthoPhaseFunc`, `fixedPhaseConstraint`,
   `fixedPhaseHiddenFunc`, `energyPhaseConstraint`, `energyPhaseHiddenFunc`,
   `semiDiscreteEnergyPhaseFunc`.
 
 ## Formalization Notes
 
 None in the definitions contained in this file (note that `semiDiscreteEnergyPhaseFunc` follows
-`\eqref{eq:semidiscrete}`, restoring the tangent vector argument `X` omitted in the display
-summary `\eqref{eq:summarize}`).
+Eq. (3.12) at `diffeoequivariance_new.tex:941-949`, restoring the tangent vector argument `X`
+omitted in the unnumbered summary display at `diffeoequivariance_new.tex:963`).
 -/
 
 public section
@@ -247,7 +248,7 @@ theorem isDiffeoEquivariant_def (F : (M → V) → (M → V)) :
       ∀ (g : M ≃ₘ^n⟮I, I⟯ M) (u : M → V), F (diffeoAction g u) = diffeoAction g (F u) := by rfl
 
 /-- Pointwise/group characterization of `IsDiffeoEquivariant`. -/
-@[simp, grind =]
+@[grind =]
 theorem isDiffeoEquivariant_iff {F : (M → V) → (M → V)} :
     IsDiffeoEquivariant I M n V F ↔
       ∀ (g : M ≃ₘ^n⟮I, I⟯ M) (u : M → V), F (diffeoAction g u) = diffeoAction g (F u) := by
@@ -273,7 +274,7 @@ theorem isDiffeoEquivariantOn_def (S : Set (M → V)) (F : (M → V) → (M → 
       ∀ g : M ≃ₘ^n⟮I, I⟯ M, ∀ u ∈ S, F (diffeoAction g u) = diffeoAction g (F u) := by rfl
 
 /-- Characterization of `IsDiffeoEquivariantOn`. -/
-@[simp, grind =]
+@[grind =]
 theorem isDiffeoEquivariantOn_iff {S : Set (M → V)} {F : (M → V) → (M → V)} :
     IsDiffeoEquivariantOn I M n V S F ↔
       ∀ g : M ≃ₘ^n⟮I, I⟯ M, ∀ u ∈ S, F (diffeoAction g u) = diffeoAction g (F u) := by
@@ -335,7 +336,7 @@ theorem isManifoldDiffeoEquivariant_def (F : (u : M → N) → (x : M) → Tange
 end ManifoldTargetEquivariance
 
 /-- Equivalence characterization for `IsManifoldDiffeoEquivariant`. -/
-@[simp, grind =]
+@[grind =]
 theorem isManifoldDiffeoEquivariant_iff {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
     {H : Type*} [TopologicalSpace H] {I : ModelWithCorners ℝ E H}
     {M : Type*} [TopologicalSpace M] [ChartedSpace H M] {n : ℕ∞ω}
@@ -405,7 +406,7 @@ theorem isEvolutionSolution_def (F : (M → V) → (M → V)) (u : ℝ → M →
       (u 0 = u₀ ∧ ∀ t ∈ S, ∀ x : M, HasDerivAt (fun s ↦ u s x) (F (u t) x) t) := by rfl
 
 /-- Equivalence characterization for `IsEvolutionSolution`. -/
-@[simp, grind =]
+@[grind =]
 theorem isEvolutionSolution_iff {F : (M → V) → (M → V)} {u : ℝ → M → V} {u₀ : M → V}
     {S : Set ℝ} :
     IsEvolutionSolution F u u₀ S ↔
@@ -427,29 +428,33 @@ solving the reconstruction equation for $g$. -/
 def IsReducedFreezingSolution (F : (M → V) → (M → V)) (v : ℝ → M → V)
     (μ : ℝ → (x : M) → TangentSpace I x) (u₀ : M → V) (S : Set ℝ) : Prop :=
   v 0 = u₀ ∧
-    ∀ t ∈ S, ∀ x : M, HasDerivAt (fun s ↦ v s x) (F (v t) x + mvfderiv I (v t) x (μ t x)) t
+    ∀ t ∈ S, ∀ x : M,
+      HasDerivAt (fun s ↦ v s x) (F (v t) x + mvfderiv I (v t) x (μ t x)) t ∧
+      MDifferentiableAt I 𝓘(ℝ, V) (v t) x
 
 /-- Explicit defining formula for `IsReducedFreezingSolution`. -/
 theorem isReducedFreezingSolution_def (F : (M → V) → (M → V)) (v : ℝ → M → V)
     (μ : ℝ → (x : M) → TangentSpace I x) (u₀ : M → V) (S : Set ℝ) :
     IsReducedFreezingSolution I F v μ u₀ S =
       (v 0 = u₀ ∧
-        ∀ t ∈ S, ∀ x : M, HasDerivAt (fun s ↦ v s x) (F (v t) x + mvfderiv I (v t) x (μ t x)) t) :=
-  by rfl
+        ∀ t ∈ S, ∀ x : M,
+          HasDerivAt (fun s ↦ v s x) (F (v t) x + mvfderiv I (v t) x (μ t x)) t ∧
+          MDifferentiableAt I 𝓘(ℝ, V) (v t) x) := by rfl
 
 /-- Equivalence characterization for `IsReducedFreezingSolution`. -/
-@[simp, grind =]
+@[grind =]
 theorem isReducedFreezingSolution_iff {F : (M → V) → (M → V)} {v : ℝ → M → V}
     {μ : ℝ → (x : M) → TangentSpace I x} {u₀ : M → V} {S : Set ℝ} :
     IsReducedFreezingSolution I F v μ u₀ S ↔
       v 0 = u₀ ∧
-        ∀ t ∈ S, ∀ x : M, HasDerivAt (fun s ↦ v s x) (F (v t) x + mvfderiv I (v t) x (μ t x)) t :=
-  by rfl
+        ∀ t ∈ S, ∀ x : M,
+          HasDerivAt (fun s ↦ v s x) (F (v t) x + mvfderiv I (v t) x (μ t x)) t ∧
+          MDifferentiableAt I 𝓘(ℝ, V) (v t) x := by rfl
 
 /-- Predicate that $(v, g, \mu)$ solves the Freezing system
 $\partial_t v(t, x) = F(v(t))(x) + \partial_x v(t, x)\mu(t, x)$ and
 $\partial_t g(t, x) = \partial_x g(t, x)\mu(t, x)$ on a time set $S$ with initial conditions
-$v(0) = u_0$ and $g(0) = 1$. -/
+$v(0) = u_0$ and $g(0) = 1$, and spatial differentiability of $v(t)$ and $g(t)$. -/
 def IsFreezingSolution {n : ℕ∞ω} (F : (M → V) → (M → V))
     (v : ℝ → M → V) (g : ℝ → M ≃ₘ^n⟮I, I⟯ M)
     (μ : ℝ → (x : M) → TangentSpace I x) (u₀ : M → V) (S : Set ℝ) : Prop :=
@@ -457,7 +462,9 @@ def IsFreezingSolution {n : ℕ∞ω} (F : (M → V) → (M → V))
     ∀ t ∈ S, ∀ x : M,
       HasDerivAt (fun s ↦ v s x) (F (v t) x + mvfderiv I (v t) x (μ t x)) t ∧
       HasMFDerivAt 𝓘(ℝ, ℝ) I (fun s ↦ g s x) t
-        ((1 : ℝ →L[ℝ] ℝ).smulRight (mfderiv I I (g t) x (μ t x)))
+        ((1 : ℝ →L[ℝ] ℝ).smulRight (mfderiv I I (g t) x (μ t x))) ∧
+      MDifferentiableAt I 𝓘(ℝ, V) (v t) x ∧
+      MDifferentiableAt I I (g t) x
 
 /-- Explicit defining formula for `IsFreezingSolution`. -/
 theorem isFreezingSolution_def {n : ℕ∞ω} (F : (M → V) → (M → V))
@@ -468,10 +475,12 @@ theorem isFreezingSolution_def {n : ℕ∞ω} (F : (M → V) → (M → V))
         ∀ t ∈ S, ∀ x : M,
           HasDerivAt (fun s ↦ v s x) (F (v t) x + mvfderiv I (v t) x (μ t x)) t ∧
           HasMFDerivAt 𝓘(ℝ, ℝ) I (fun s ↦ g s x) t
-            ((1 : ℝ →L[ℝ] ℝ).smulRight (mfderiv I I (g t) x (μ t x)))) := by rfl
+            ((1 : ℝ →L[ℝ] ℝ).smulRight (mfderiv I I (g t) x (μ t x))) ∧
+          MDifferentiableAt I 𝓘(ℝ, V) (v t) x ∧
+          MDifferentiableAt I I (g t) x) := by rfl
 
 /-- Equivalence characterization for `IsFreezingSolution`. -/
-@[simp, grind =]
+@[grind =]
 theorem isFreezingSolution_iff {n : ℕ∞ω} {F : (M → V) → (M → V)}
     {v : ℝ → M → V} {g : ℝ → M ≃ₘ^n⟮I, I⟯ M}
     {μ : ℝ → (x : M) → TangentSpace I x} {u₀ : M → V} {S : Set ℝ} :
@@ -480,7 +489,9 @@ theorem isFreezingSolution_iff {n : ℕ∞ω} {F : (M → V) → (M → V)}
         ∀ t ∈ S, ∀ x : M,
           HasDerivAt (fun s ↦ v s x) (F (v t) x + mvfderiv I (v t) x (μ t x)) t ∧
           HasMFDerivAt 𝓘(ℝ, ℝ) I (fun s ↦ g s x) t
-            ((1 : ℝ →L[ℝ] ℝ).smulRight (mfderiv I I (g t) x (μ t x))) := by
+            ((1 : ℝ →L[ℝ] ℝ).smulRight (mfderiv I I (g t) x (μ t x))) ∧
+          MDifferentiableAt I 𝓘(ℝ, V) (v t) x ∧
+          MDifferentiableAt I I (g t) x := by
   rfl
 
 end FreezingSolution

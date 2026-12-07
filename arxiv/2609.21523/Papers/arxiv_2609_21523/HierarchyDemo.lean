@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Ronald Katende, "What Must Survive? Exact
-   Task-Information--State Frontiers Under Partial Task Revelation", arXiv:2609.21523 (v1),
+   Task-Information--State Frontiers Under Partial Task Revelation", arXiv:2609.21523 (v2),
    https://arxiv.org/abs/2609.21523. Original paper copyright (c) 2026 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -21,14 +21,14 @@ import Mathlib.Logic.Equiv.Fin.Basic
 # Hierarchical Multi-Task Realization and Numerical Table (Section 3.3)
 
 Formalizes the concrete Euclidean realization `hierarchyOp` of the two-level hierarchical
-task family $W_{j,\ell} = W_0 \oplus G_j \oplus V_{j,\ell}$ of Katende (arXiv:2609.21523v1,
+task family $W_{j,\ell} = W_0 \oplus G_j \oplus V_{j,\ell}$ of Katende (arXiv:2609.21523v2,
 Section 3.3), proves its closed-form and no-advice frontiers (`hierarchyOp_exactFrontier`,
 `hierarchyOp_exactFrontier_total`), and verifies the $(q = 8, L = 16, c = 64, h = 256, g = 8)$
 numerical table (`hierarchyOp_benchmark_table`).
 
 ## Source correspondence
 
-- `main.tex` (arXiv:2609.21523v1): Section 3.3 (L415–465),
+- `main.tex` (arXiv:2609.21523v2): Section 3.3 (L415–465),
   eq. `eq:hierarchy` (L416–423) and numerical table (L450–464).
 
 ## Formalization Notes

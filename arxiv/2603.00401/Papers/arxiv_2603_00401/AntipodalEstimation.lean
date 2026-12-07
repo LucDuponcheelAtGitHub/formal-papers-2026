@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Liam P. McGuinness, "Genuine certifiable
-   randomness from a black-box", arXiv:2603.00401 (v1), https://arxiv.org/abs/2603.00401.
+   randomness from a black-box", arXiv:2603.00401 (v3), https://arxiv.org/abs/2603.00401.
    Original paper copyright (c) 2026 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -23,7 +23,7 @@ import Mathlib.Topology.Algebra.InfiniteSum.Ring
 # Antipodal Probability Distributions and the No-Measurement Estimation Bound
 
 This module formalizes antipodal prior probability distributions and the universal no-measurement
-expected mean squared error bound from `arXiv:2603.00401v1` under standard Lean axioms.
+expected mean squared error bound from `arXiv:2603.00401v3` under standard Lean axioms.
 
 ## Main declarations
 
@@ -74,7 +74,7 @@ expected mean squared error bound from `arXiv:2603.00401v1` under standard Lean 
 
 ## Source correspondence
 
-- Definition 3 (lines 355–365 of `arXiv:2603.00401v1`), Footnote 6 (countable discrete
+- Definition 3 (lines 355–365 of `arXiv:2603.00401v3`), Footnote 6 (countable discrete
   distributions), and Glossary Definition 12 (lines 730–732): `IsDiscreteAntipodalPrior`,
   `IsCountableAntipodalPrior`, `IsContinuousAntipodalPrior`, `IsGeneralAntipodalPrior`,
   `IsAntipodalMeasure`, `IsDiscreteAntipodalPrior.to_general`,
@@ -82,7 +82,7 @@ expected mean squared error bound from `arXiv:2603.00401v1` under standard Lean 
   `isCountableAntipodalPrior_geometric`, `isContinuousAntipodalPrior_const_half`,
   `isAntipodalMeasure_twoPoint`, `isAntipodalMeasure_phaseCircle_zero_one`.
 - Theorem 1 (`\label{th:anti}`, lines 367–372, Footnote 6, and Appendix lines
-  500–520 of `arXiv:2603.00401v1`): `general_antipodal_mse_eq`,
+  500–520 of `arXiv:2603.00401v3`): `general_antipodal_mse_eq`,
   `no_measurement_general_antipodal_emse`, `discrete_antipodal_mse_eq_half`,
   `discrete_antipodal_half_sum`, `no_measurement_antipodal_emse_discrete`,
   `discreteNoMeasEMSE_antipodal_eq_half`, `discreteNoMeasEMSE_finset_eq_half`,
@@ -100,13 +100,13 @@ expected mean squared error bound from `arXiv:2603.00401v1` under standard Lean 
   `measureEMSE_of_isNoHiddenInfoEstimator_withDensity_eq_half`,
   `measureEMSE_of_isNoHiddenInfoEstimator_phaseCircle_eq_half`,
   `measureEMSE_of_isNoHiddenInfoEstimator_diam_eq`.
-- Arbitrary non-measurable estimator remark and Footnote 9 (line 374 of `arXiv:2603.00401v1`):
+- Arbitrary non-measurable estimator remark and Footnote 9 (line 374 of `arXiv:2603.00401v3`):
   `no_measurement_arbitrary_estimator_map`, `no_measurement_arbitrary_estimator_map_discrete`,
   `no_measurement_arbitrary_estimator_map_measure_pseudo`,
   `no_measurement_arbitrary_estimator_map_measure`,
   `no_measurement_arbitrary_estimator_map_measure_diam`.
 - Discussion deterministic `n`-round sequential phase selection remark (line 424 of
-  `arXiv:2603.00401v1`): `sequential_selection_average_eq`,
+  `arXiv:2603.00401v3`): `sequential_selection_average_eq`,
   `sequential_no_measurement_antipodal_emse`.
 -/
 

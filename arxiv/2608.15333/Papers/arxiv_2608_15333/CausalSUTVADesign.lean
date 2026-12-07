@@ -1,8 +1,8 @@
 module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Jinglong Zhao, "Optimal Control Variates
-   for Survey Sampling and Causal Inference", arXiv:2608.15333 (v1),
-   https://arxiv.org/abs/2608.15333v1. Original paper copyright (c) 2026 the author(s), licensed
+   for Survey Sampling and Causal Inference", arXiv:2608.15333 (v2),
+   https://arxiv.org/abs/2608.15333v2. Original paper copyright (c) 2026 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
    statements and proofs translated and formalized in Lean 4; no endorsement by the original
@@ -19,7 +19,7 @@ Finite-population causal inference under SUTVA, Horvitz–Thompson and two-basis
 estimators for the average treatment effect, Moore–Penrose variance-minimizing coefficients,
 plug-in estimation, optimal-coefficient growth bounds, consistency, first-order variance
 equivalence, and Studentized asymptotic normality from Section EC.1 of Jinglong Zhao, *"Optimal
-Control Variates for Survey Sampling and Causal Inference"* (`arXiv:2608.15333v1`), under standard
+Control Variates for Survey Sampling and Causal Inference"* (`arXiv:2608.15333v2`), under standard
 Lean axioms.
 
 ## Main declarations & source correspondence (`main.tex`)
@@ -31,16 +31,16 @@ Lean axioms.
   `sutvaBasisMatrix`, `sutvaCV`, `sutvaOptGamma`, `variance_sutvaCV_sutvaOptGamma_le`,
   `variance_sutvaCV_sutvaOptGamma_eq`.
 - Sec. EC.1.3, Asp. EC.2,
-  Lem. EC.7, & Thm. EC.1:
+  Lem. EC.8, & Thm. EC.1:
   `sutvaGHat`, `sutvaGammaHat`, `sutvaPlugInCV`, `IsSUTVARegularBases`, `abs_sutvaOptGamma_le`,
   `tendsto_sutvaPlugInCV_consistency`, `tendsto_sutvaPlugInCV_variance_sub`,
   `tendstoInDistribution_sutvaPlugInCV_studentized`.
 - Formalization notes (`Papers/arxiv_2608_15333/README.md`, `## Formalization Notes`):
-  Claim 3 of Theorem EC.1 invokes Lemma `\label{lem:DependencyNeighborhoodCLT}` via
+  Claim 3 of Theorem EC.1 invokes Lemma EC.2 via
   `HasDependencyNeighborhoods`.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2608_15333
 
@@ -56,9 +56,9 @@ variable {Ω : Type*} {n : ℕ}
 def sutvaObs (W : Fin n → Ω → Bool) (Y₁ Y₀ : Fin n → ℝ) (i : Fin n) (ω : Ω) : ℝ :=
   if W i ω then Y₁ i else Y₀ i
 theorem sutvaObs_def (W : Fin n → Ω → Bool) (Y₁ Y₀ : Fin n → ℝ) (i : Fin n) :
-    sutvaObs W Y₁ Y₀ i = fun ω ↦ if W i ω then Y₁ i else Y₀ i := rfl
+    sutvaObs W Y₁ Y₀ i = fun ω ↦ if W i ω then Y₁ i else Y₀ i := by rfl
 @[simp, grind =] theorem sutvaObs_apply (W : Fin n → Ω → Bool) (Y₁ Y₀ : Fin n → ℝ) (i : Fin n)
-    (ω : Ω) : sutvaObs W Y₁ Y₀ i ω = if W i ω then Y₁ i else Y₀ i := rfl
+    (ω : Ω) : sutvaObs W Y₁ Y₀ i ω = if W i ω then Y₁ i else Y₀ i := by rfl
 /-- Multiplying `sutvaObs` by the treatment indicator selects `Y₁ i`. -/
 theorem sutvaObs_mul_boolIndicator (W : Fin n → Ω → Bool) (Y₁ Y₀ : Fin n → ℝ) (i : Fin n)
     (ω : Ω) : sutvaObs W Y₁ Y₀ i ω * boolIndicator W i ω = Y₁ i * boolIndicator W i ω := by
@@ -71,7 +71,7 @@ theorem sutvaObs_mul_boolNegIndicator (W : Fin n → Ω → Bool) (Y₁ Y₀ : F
 /-- Finite-population average treatment effect $\tau = \frac{1}{n} \sum_i (Y_i(1) - Y_i(0))$. -/
 noncomputable def sutvaATE (Y₁ Y₀ : Fin n → ℝ) : ℝ := (1 / (n : ℝ)) * ∑ i : Fin n, (Y₁ i - Y₀ i)
 theorem sutvaATE_def (Y₁ Y₀ : Fin n → ℝ) :
-    sutvaATE Y₁ Y₀ = (1 / (n : ℝ)) * ∑ i : Fin n, (Y₁ i - Y₀ i) := rfl
+    sutvaATE Y₁ Y₀ = (1 / (n : ℝ)) * ∑ i : Fin n, (Y₁ i - Y₀ i) := by rfl
 
 section MeasurableDesign
 variable [MeasurableSpace Ω]
@@ -81,26 +81,29 @@ variable (P : Measure Ω) (W : Fin n → Ω → Bool)
 
 /-- Marginal treatment probability $\pi_i = \mathbb{P}(W_i = \mathrm{true})$ of unit $i$. -/
 noncomputable def sutvaPi (i : Fin n) : ℝ := P.real {ω | W i ω = true}
-theorem sutvaPi_def : sutvaPi P W = fun i ↦ P.real {ω | W i ω = true} := rfl
-theorem sutvaPi_apply (i : Fin n) : sutvaPi P W i = P.real {ω | W i ω = true} := rfl
+theorem sutvaPi_def : sutvaPi P W = fun i ↦ P.real {ω | W i ω = true} := by rfl
+theorem sutvaPi_apply (i : Fin n) : sutvaPi P W i = P.real {ω | W i ω = true} := by rfl
 /-- Diagonal matrix $\Pi(1) = \mathrm{diag}(\pi_1, \dots, \pi_n)$ of treatment probabilities. -/
 noncomputable def sutvaPi₁ : Matrix (Fin n) (Fin n) ℝ := Matrix.diagonal (sutvaPi P W)
-theorem sutvaPi₁_def : sutvaPi₁ P W = Matrix.diagonal (sutvaPi P W) := rfl
+theorem sutvaPi₁_def : sutvaPi₁ P W = Matrix.diagonal (sutvaPi P W) := by rfl
 @[simp, grind =] theorem sutvaPi₁_apply (i j : Fin n) :
-    sutvaPi₁ P W i j = if i = j then sutvaPi P W i else 0 := Matrix.diagonal_apply _ i j
+    sutvaPi₁ P W i j = if i = j then sutvaPi P W i else 0 := by
+  rw [sutvaPi₁_def, Matrix.diagonal_apply]
 /-- Control probability diagonal matrix $\Pi(0) = \mathrm{diag}(1 - \pi_1, \dots, 1 - \pi_n)$. -/
 noncomputable def sutvaPi₀ : Matrix (Fin n) (Fin n) ℝ := Matrix.diagonal fun i ↦ 1 - sutvaPi P W i
-theorem sutvaPi₀_def : sutvaPi₀ P W = Matrix.diagonal (fun i ↦ 1 - sutvaPi P W i) := rfl
+theorem sutvaPi₀_def : sutvaPi₀ P W = Matrix.diagonal (fun i ↦ 1 - sutvaPi P W i) := by rfl
 @[simp, grind =] theorem sutvaPi₀_apply (i j : Fin n) :
-    sutvaPi₀ P W i j = if i = j then 1 - sutvaPi P W i else 0 := Matrix.diagonal_apply _ i j
+    sutvaPi₀ P W i j = if i = j then 1 - sutvaPi P W i else 0 := by
+  rw [sutvaPi₀_def, Matrix.diagonal_apply]
 /-- Design covariance matrix $\Sigma = \mathrm{Cov}_P(D)$ of the treatment indicators. -/
 noncomputable def sutvaCovMatrix : Matrix (Fin n) (Fin n) ℝ := covMatrixOfRV P (boolIndicator W)
-theorem sutvaCovMatrix_def : sutvaCovMatrix P W = covMatrixOfRV P (boolIndicator W) := rfl
+theorem sutvaCovMatrix_def : sutvaCovMatrix P W = covMatrixOfRV P (boolIndicator W) := by rfl
 @[simp, grind =] theorem sutvaCovMatrix_apply (i j : Fin n) :
-    sutvaCovMatrix P W i j = covariance (boolIndicator W i) (boolIndicator W j) P := rfl
+    sutvaCovMatrix P W i j = covariance (boolIndicator W i) (boolIndicator W j) P := by
+  rw [sutvaCovMatrix_def, covMatrixOfRV_apply]
 /-- The design covariance matrix `sutvaCovMatrix P W` is symmetric. -/
-theorem isSymm_sutvaCovMatrix : (sutvaCovMatrix P W).IsSymm :=
-  isSymm_covMatrixOfRV P (boolIndicator W)
+theorem isSymm_sutvaCovMatrix : (sutvaCovMatrix P W).IsSymm := by
+  rw [sutvaCovMatrix_def]; exact isSymm_covMatrixOfRV P (boolIndicator W)
 end DesignDefs
 
 /-- When all marginal treatment probabilities are positive, `(sutvaPi₁ P W)⁻¹` is diagonal. -/
@@ -115,13 +118,14 @@ theorem inv_sutvaPi₀ {P : Measure Ω} {W : Fin n → Ω → Bool} (hpi : ∀ i
   convert Matrix.diagonal_one using 2; ext i; exact mul_inv_cancel₀ (sub_pos.mpr (hpi i)).ne'
 /-- On a probability space with measurable assignments, `sutvaCovMatrix P W` is PSD. -/
 theorem posSemidef_sutvaCovMatrix {P : Measure Ω} [IsProbabilityMeasure P]
-    {W : Fin n → Ω → Bool} (hW : ∀ i, Measurable (W i)) : (sutvaCovMatrix P W).PosSemidef :=
-  posSemidef_covMatrixOfRV (memLp_two_boolIndicator hW)
+    {W : Fin n → Ω → Bool} (hW : ∀ i, Measurable (W i)) : (sutvaCovMatrix P W).PosSemidef := by
+  rw [sutvaCovMatrix_def]; exact posSemidef_covMatrixOfRV (memLp_two_boolIndicator hW)
 /-- Control-indicator covariance matrix $\Sigma(0, 0)$ coincides with $\Sigma = \Sigma(1, 1)$. -/
 theorem covMatrixOfRV_boolNegIndicator_eq_sutvaCovMatrix {P : Measure Ω} [IsProbabilityMeasure P]
     {W : Fin n → Ω → Bool} (hW : ∀ i, Measurable (W i)) :
     covMatrixOfRV P (boolNegIndicator W) = sutvaCovMatrix P W := by
-  ext i j; exact covariance_boolNegIndicator_self_eq hW i j
+  ext i j; rw [covMatrixOfRV_apply, sutvaCovMatrix_apply]
+  exact covariance_boolNegIndicator_self_eq hW i j
 
 /-- Experimental-design positivity ($\pi_i, 1 - \pi_i \ge \underline{\pi} n^{-\beta}$) and
 dependency-neighborhood ($|N_i| \le \overline{d} n^\alpha$) conditions under SUTVA. -/
@@ -151,12 +155,15 @@ structure IsSUTVADesign (P : Measure Ω) (W : Fin n → Ω → Bool) (N : Fin n 
 /-- Every coordinate assignment `W i` in an `IsSUTVADesign` is measurable. -/
 theorem IsSUTVADesign.measurable {P : Measure Ω} {W : Fin n → Ω → Bool}
     {N : Fin n → Finset (Fin n)} {π_lo d_bar α β : ℝ} (h : IsSUTVADesign P W N π_lo d_bar α β)
-    (i : Fin n) : Measurable (W i) := h.dep.measurable i
+    (i : Fin n) : Measurable (W i) := by exact h.dep.measurable i
 /-- Under `IsSUTVADesign`, `{0, 1}` treatment indicators inherit dependency neighborhoods `N`. -/
 theorem IsSUTVADesign.dep_boolIndicator {P : Measure Ω} {W : Fin n → Ω → Bool}
     {N : Fin n → Finset (Fin n)} {π_lo d_bar α β : ℝ} (h : IsSUTVADesign P W N π_lo d_bar α β) :
-    HasDependencyNeighborhoods P (boolIndicator W) N :=
-  h.dep.comp fun _ ↦ Measurable.of_discrete (f := fun b : Bool ↦ if b then (1 : ℝ) else 0)
+    HasDependencyNeighborhoods P (boolIndicator W) N := by
+  have h1 : boolIndicator W = fun i ω ↦ (fun b : Bool ↦ if b then (1 : ℝ) else 0) (W i ω) := by
+    ext i ω; exact boolIndicator_apply W i ω
+  rw [h1]
+  exact h.dep.comp fun _ ↦ Measurable.of_discrete (f := fun b : Bool ↦ if b then (1 : ℝ) else 0)
 /-- Under `IsSUTVADesign`, every marginal treatment probability strictly lies in `(0, 1)`. -/
 theorem IsSUTVADesign.sutvaPi_pos_and_lt_one {P : Measure Ω} {W : Fin n → Ω → Bool}
     {N : Fin n → Finset (Fin n)} {π_lo d_bar α β : ℝ} (h : IsSUTVADesign P W N π_lo d_bar α β)
@@ -169,12 +176,13 @@ end MeasurableDesign
 /-- Marginal treatment probabilities under `bernoulliDesignMeasure π` equal `π i`. -/
 @[simp] theorem sutvaPi_bernoulliDesignMeasure (π : Fin n → unitInterval) (i : Fin n) :
     sutvaPi (bernoulliDesignMeasure π) bernoulliCoord i = (π i : ℝ) := by
-  rw [sutvaPi_apply]; exact bernoulliDesignMeasure_real_coord_true π i
+  rw [sutvaPi_apply]; simp only [bernoulliCoord_apply]
+  exact bernoulliDesignMeasure_real_coord_true π i
 /-- Design covariance matrix under `bernoulliDesignMeasure π` equals `diag(π_i (1 - π_i))`. -/
 theorem sutvaCovMatrix_bernoulliDesignMeasure (π : Fin n → unitInterval) :
     sutvaCovMatrix (bernoulliDesignMeasure π) bernoulliCoord =
-      Matrix.diagonal (fun i ↦ (π i : ℝ) * (1 - (π i : ℝ))) :=
-  covMatrixOfRV_bernoulliDesignMeasure π
+      Matrix.diagonal (fun i ↦ (π i : ℝ) * (1 - (π i : ℝ))) := by
+  rw [sutvaCovMatrix_def]; exact covMatrixOfRV_bernoulliDesignMeasure π
 /-- Independent Bernoulli experiments with propensities bounded away from `0` and `1` by `π_lo > 0`
 satisfy `IsSUTVADesign` with singleton neighborhoods `{i}` and `d_bar = 1`. -/
 theorem isSUTVADesign_bernoulliDesignMeasure (π : Fin n → unitInterval) {π_lo α β : ℝ}
@@ -199,25 +207,27 @@ variable {Ω : Type*} {n : ℕ}
 noncomputable def sutvaBasisCV₁ (W : Fin n → Ω → Bool) (a₁ : Fin n → ℝ) (ω : Ω) : ℝ :=
   (1 / (n : ℝ)) * ∑ i : Fin n, a₁ i * boolIndicator W i ω
 theorem sutvaBasisCV₁_def (W : Fin n → Ω → Bool) (a₁ : Fin n → ℝ) :
-    sutvaBasisCV₁ W a₁ = fun ω ↦ (1 / (n : ℝ)) * ∑ i : Fin n, a₁ i * boolIndicator W i ω := rfl
+    sutvaBasisCV₁ W a₁ = fun ω ↦ (1 / (n : ℝ)) * ∑ i : Fin n, a₁ i * boolIndicator W i ω := by
+  rfl
 @[simp, grind =] theorem sutvaBasisCV₁_apply (W : Fin n → Ω → Bool) (a₁ : Fin n → ℝ) (ω : Ω) :
-    sutvaBasisCV₁ W a₁ ω = (1 / (n : ℝ)) * ∑ i : Fin n, a₁ i * boolIndicator W i ω := rfl
+    sutvaBasisCV₁ W a₁ ω = (1 / (n : ℝ)) * ∑ i : Fin n, a₁ i * boolIndicator W i ω := by rfl
 
 /-- Control-arm indicator control variate $\widehat{X}(0) = \frac{1}{n} \sum_i a_i(0) (1 - D_i)$. -/
 noncomputable def sutvaBasisCV₀ (W : Fin n → Ω → Bool) (a₀ : Fin n → ℝ) (ω : Ω) : ℝ :=
   (1 / (n : ℝ)) * ∑ i : Fin n, a₀ i * boolNegIndicator W i ω
 theorem sutvaBasisCV₀_def (W : Fin n → Ω → Bool) (a₀ : Fin n → ℝ) :
-    sutvaBasisCV₀ W a₀ = fun ω ↦ (1 / (n : ℝ)) * ∑ i : Fin n, a₀ i * boolNegIndicator W i ω := rfl
+    sutvaBasisCV₀ W a₀ = fun ω ↦ (1 / (n : ℝ)) * ∑ i : Fin n, a₀ i * boolNegIndicator W i ω := by
+  rfl
 @[simp, grind =] theorem sutvaBasisCV₀_apply (W : Fin n → Ω → Bool) (a₀ : Fin n → ℝ) (ω : Ω) :
-    sutvaBasisCV₀ W a₀ ω = (1 / (n : ℝ)) * ∑ i : Fin n, a₀ i * boolNegIndicator W i ω := rfl
+    sutvaBasisCV₀ W a₀ ω = (1 / (n : ℝ)) * ∑ i : Fin n, a₀ i * boolNegIndicator W i ω := by rfl
 
 /-- Two-column control-variate basis matrix $A = [a(1), -a(0)] \in \mathbb{R}^{n \times 2}$. -/
 def sutvaBasisMatrix (a₁ a₀ : Fin n → ℝ) : Matrix (Fin n) (Fin 2) ℝ :=
   fun i r ↦ if r = 0 then a₁ i else -a₀ i
 theorem sutvaBasisMatrix_def (a₁ a₀ : Fin n → ℝ) :
-    sutvaBasisMatrix a₁ a₀ = fun i r ↦ if r = 0 then a₁ i else -a₀ i := rfl
+    sutvaBasisMatrix a₁ a₀ = fun i r ↦ if r = 0 then a₁ i else -a₀ i := by rfl
 @[simp, grind =] theorem sutvaBasisMatrix_apply (a₁ a₀ : Fin n → ℝ) (i : Fin n) (r : Fin 2) :
-    sutvaBasisMatrix a₁ a₀ i r = if r = 0 then a₁ i else -a₀ i := rfl
+    sutvaBasisMatrix a₁ a₀ i r = if r = 0 then a₁ i else -a₀ i := by rfl
 
 private lemma fin2_one_ne_zero : (1 : Fin 2) ≠ 0 := by decide
 private lemma sutvaBasisCV_eq_linear_add_const (W : Fin n → Ω → Bool) (a₁ a₀ : Fin n → ℝ)
@@ -240,9 +250,9 @@ variable (P : Measure Ω) (W : Fin n → Ω → Bool) (Y₁ Y₀ a₁ a₀ : Fin
 noncomputable def sutvaHT₁ (ω : Ω) : ℝ :=
   (1 / (n : ℝ)) * ∑ i : Fin n, sutvaObs W Y₁ Y₀ i ω * boolIndicator W i ω / sutvaPi P W i
 theorem sutvaHT₁_def : sutvaHT₁ P W Y₁ Y₀ = fun ω ↦
-  (1 / (n : ℝ)) * ∑ i : Fin n, sutvaObs W Y₁ Y₀ i ω * boolIndicator W i ω / sutvaPi P W i := rfl
+  (1 / (n : ℝ)) * ∑ i : Fin n, sutvaObs W Y₁ Y₀ i ω * boolIndicator W i ω / sutvaPi P W i := by rfl
 @[simp, grind =] theorem sutvaHT₁_apply (ω : Ω) : sutvaHT₁ P W Y₁ Y₀ ω =
-  (1 / (n : ℝ)) * ∑ i : Fin n, sutvaObs W Y₁ Y₀ i ω * boolIndicator W i ω / sutvaPi P W i := rfl
+  (1 / (n : ℝ)) * ∑ i : Fin n, sutvaObs W Y₁ Y₀ i ω * boolIndicator W i ω / sutvaPi P W i := by rfl
 /-- Potential-outcome form of `sutvaHT₁` in terms of `Y₁` alone. -/
 theorem sutvaHT₁_eq (ω : Ω) : sutvaHT₁ P W Y₁ Y₀ ω =
     (1 / (n : ℝ)) * ∑ i : Fin n, Y₁ i * boolIndicator W i ω / sutvaPi P W i := by
@@ -252,9 +262,9 @@ theorem sutvaHT₁_eq (ω : Ω) : sutvaHT₁ P W Y₁ Y₀ ω =
 noncomputable def sutvaHT₀ (ω : Ω) : ℝ :=
   (1 / (n : ℝ)) * ∑ i : Fin n, sutvaObs W Y₁ Y₀ i ω * boolNegIndicator W i ω / (1 - sutvaPi P W i)
 theorem sutvaHT₀_def : sutvaHT₀ P W Y₁ Y₀ = fun ω ↦ (1 / (n : ℝ)) *
-  ∑ i : Fin n, sutvaObs W Y₁ Y₀ i ω * boolNegIndicator W i ω / (1 - sutvaPi P W i) := rfl
+  ∑ i : Fin n, sutvaObs W Y₁ Y₀ i ω * boolNegIndicator W i ω / (1 - sutvaPi P W i) := by rfl
 @[simp, grind =] theorem sutvaHT₀_apply (ω : Ω) : sutvaHT₀ P W Y₁ Y₀ ω = (1 / (n : ℝ)) *
-  ∑ i : Fin n, sutvaObs W Y₁ Y₀ i ω * boolNegIndicator W i ω / (1 - sutvaPi P W i) := rfl
+  ∑ i : Fin n, sutvaObs W Y₁ Y₀ i ω * boolNegIndicator W i ω / (1 - sutvaPi P W i) := by rfl
 /-- Potential-outcome form of `sutvaHT₀` in terms of `Y₀` alone. -/
 theorem sutvaHT₀_eq (ω : Ω) : sutvaHT₀ P W Y₁ Y₀ ω =
     (1 / (n : ℝ)) * ∑ i : Fin n, Y₀ i * boolNegIndicator W i ω / (1 - sutvaPi P W i) := by
@@ -262,15 +272,16 @@ theorem sutvaHT₀_eq (ω : Ω) : sutvaHT₀ P W Y₁ Y₀ ω =
 
 /-- Horvitz–Thompson ATE contrast estimator $\widehat{\tau}^{\mathrm{HT}}$. -/
 noncomputable def sutvaHT (ω : Ω) : ℝ := sutvaHT₁ P W Y₁ Y₀ ω - sutvaHT₀ P W Y₁ Y₀ ω
-theorem sutvaHT_def : sutvaHT P W Y₁ Y₀ = fun ω ↦ sutvaHT₁ P W Y₁ Y₀ ω - sutvaHT₀ P W Y₁ Y₀ ω := rfl
+theorem sutvaHT_def : sutvaHT P W Y₁ Y₀ = fun ω ↦ sutvaHT₁ P W Y₁ Y₀ ω - sutvaHT₀ P W Y₁ Y₀ ω := by
+  rfl
 @[simp, grind =] theorem sutvaHT_apply (ω : Ω) :
-    sutvaHT P W Y₁ Y₀ ω = sutvaHT₁ P W Y₁ Y₀ ω - sutvaHT₀ P W Y₁ Y₀ ω := rfl
+    sutvaHT P W Y₁ Y₀ ω = sutvaHT₁ P W Y₁ Y₀ ω - sutvaHT₀ P W Y₁ Y₀ ω := by rfl
 
 /-- Baseline outcome vector $G = \Pi(1)^{-1} Y(1) + \Pi(0)^{-1} Y(0)$ under SUTVA. -/
 noncomputable def sutvaBaselineG : Fin n → ℝ :=
   (sutvaPi₁ P W)⁻¹.mulVec Y₁ + (sutvaPi₀ P W)⁻¹.mulVec Y₀
 theorem sutvaBaselineG_def :
-    sutvaBaselineG P W Y₁ Y₀ = (sutvaPi₁ P W)⁻¹.mulVec Y₁ + (sutvaPi₀ P W)⁻¹.mulVec Y₀ := rfl
+    sutvaBaselineG P W Y₁ Y₀ = (sutvaPi₁ P W)⁻¹.mulVec Y₁ + (sutvaPi₀ P W)⁻¹.mulVec Y₀ := by rfl
 
 /-- Two-basis SUTVA control variate estimator $\widehat{\tau}^{\mathrm{CV}}(\gamma)$. -/
 noncomputable def sutvaCV (γ : Fin 2 → ℝ) (ω : Ω) : ℝ := sutvaHT P W Y₁ Y₀ ω -
@@ -278,11 +289,12 @@ noncomputable def sutvaCV (γ : Fin 2 → ℝ) (ω : Ω) : ℝ := sutvaHT P W Y�
   γ 1 * (sutvaBasisCV₀ W a₀ ω - (1 / (n : ℝ)) * ∑ i : Fin n, a₀ i * (1 - sutvaPi P W i))
 theorem sutvaCV_def (γ : Fin 2 → ℝ) : sutvaCV P W Y₁ Y₀ a₁ a₀ γ = fun ω ↦ sutvaHT P W Y₁ Y₀ ω -
   γ 0 * (sutvaBasisCV₁ W a₁ ω - (1 / (n : ℝ)) * ∑ i : Fin n, a₁ i * sutvaPi P W i) -
-  γ 1 * (sutvaBasisCV₀ W a₀ ω - (1 / (n : ℝ)) * ∑ i : Fin n, a₀ i * (1 - sutvaPi P W i)) := rfl
+  γ 1 * (sutvaBasisCV₀ W a₀ ω - (1 / (n : ℝ)) * ∑ i : Fin n, a₀ i * (1 - sutvaPi P W i)) := by rfl
 @[simp, grind =] theorem sutvaCV_apply (γ : Fin 2 → ℝ) (ω : Ω) :
     sutvaCV P W Y₁ Y₀ a₁ a₀ γ ω = sutvaHT P W Y₁ Y₀ ω -
       γ 0 * (sutvaBasisCV₁ W a₁ ω - (1 / (n : ℝ)) * ∑ i : Fin n, a₁ i * sutvaPi P W i) -
-      γ 1 * (sutvaBasisCV₀ W a₀ ω - (1 / (n : ℝ)) * ∑ i : Fin n, a₀ i * (1 - sutvaPi P W i)) := rfl
+      γ 1 * (sutvaBasisCV₀ W a₀ ω - (1 / (n : ℝ)) * ∑ i : Fin n, a₀ i * (1 - sutvaPi P W i)) := by
+  rfl
 
 /-- Moore–Penrose variance-minimizing coefficients $\gamma^* = (A^T \Sigma A)^+ A^T \Sigma G$. -/
 noncomputable def sutvaOptGamma : Fin 2 → ℝ :=
@@ -290,7 +302,7 @@ noncomputable def sutvaOptGamma : Fin 2 → ℝ :=
     (((sutvaBasisMatrix a₁ a₀)ᵀ * sutvaCovMatrix P W).mulVec (sutvaBaselineG P W Y₁ Y₀))
 theorem sutvaOptGamma_def : sutvaOptGamma P W Y₁ Y₀ a₁ a₀ =
   (psdPinv ((sutvaBasisMatrix a₁ a₀)ᵀ * sutvaCovMatrix P W * sutvaBasisMatrix a₁ a₀)).mulVec
-    (((sutvaBasisMatrix a₁ a₀)ᵀ * sutvaCovMatrix P W).mulVec (sutvaBaselineG P W Y₁ Y₀)) := rfl
+    (((sutvaBasisMatrix a₁ a₀)ᵀ * sutvaCovMatrix P W).mulVec (sutvaBaselineG P W Y₁ Y₀)) := by rfl
 
 private noncomputable def sutvaXCentered (r : Fin 2) (ω : Ω) : ℝ :=
   if r = 0 then sutvaBasisCV₁ W a₁ ω - (1 / (n : ℝ)) * ∑ i : Fin n, a₁ i * sutvaPi P W i
@@ -434,11 +446,15 @@ theorem variance_sutvaHT_eq (hW : ∀ i, Measurable (W i))
     one_div_pow, variance_sum_mul_eq_dotProduct_covMatrixOfRV (memLp_two_boolIndicator hW)]; rfl
 
 private lemma memLp_two_sutvaBasisCV₁ (hW : ∀ i, Measurable (W i)) (a₁ : Fin n → ℝ) :
-    MemLp (sutvaBasisCV₁ W a₁) 2 P :=
-  (memLp_finsetSum Finset.univ fun i _ ↦ (memLp_two_boolIndicator hW i).const_mul _).const_mul _
+    MemLp (sutvaBasisCV₁ W a₁) 2 P := by
+  rw [sutvaBasisCV₁_def]
+  exact (memLp_finsetSum Finset.univ fun i _ ↦
+    (memLp_two_boolIndicator hW i).const_mul _).const_mul _
 private lemma memLp_two_sutvaBasisCV₀ (hW : ∀ i, Measurable (W i)) (a₀ : Fin n → ℝ) :
-    MemLp (sutvaBasisCV₀ W a₀) 2 P :=
-  (memLp_finsetSum Finset.univ fun i _ ↦ (memLp_two_boolNegIndicator hW i).const_mul _).const_mul _
+    MemLp (sutvaBasisCV₀ W a₀) 2 P := by
+  rw [sutvaBasisCV₀_def]
+  exact (memLp_finsetSum Finset.univ fun i _ ↦
+    (memLp_two_boolNegIndicator hW i).const_mul _).const_mul _
 private lemma memLp_two_sutvaBasisCV_ite (hW : ∀ i, Measurable (W i)) (a₁ a₀ : Fin n → ℝ)
     (r : Fin 2) : MemLp (if r = 0 then sutvaBasisCV₁ W a₁ else sutvaBasisCV₀ W a₀) 2 P := by
   by_cases hr : r = 0 <;> simp only [hr, ↓reduceIte]
@@ -470,7 +486,7 @@ theorem covMatrixOfRV_sutvaBasisCV (hW : ∀ i, Measurable (W i)) (a₁ a₀ : F
     covariance_const_mul_left, covariance_const_mul_right,
     covariance_sum_mul_eq_dotProduct_covMatrixOfRV (memLp_two_boolIndicator hW),
     Matrix.smul_apply, smul_eq_mul, gram_sutvaBasisMatrix_apply]
-  dsimp only [sutvaCovMatrix_def]; ring
+  rw [sutvaCovMatrix_def]; ring
 
 /-- Variance of `sutvaBasisCV₁` equals $\frac{1}{n^2} a(1)^T \Sigma a(1)$. -/
 theorem variance_sutvaBasisCV₁_eq (hW : ∀ i, Measurable (W i)) (a₁ : Fin n → ℝ) :
@@ -512,7 +528,7 @@ theorem covariance_sutvaHT₁_sutvaBasisCV₁_eq (hW : ∀ i, Measurable (W i))
     exact Finset.sum_congr rfl fun _ _ ↦ by rw [Matrix.mulVec_diagonal]; ring
   rw [h1, sutvaBasisCV₁_def, covariance_const_mul_left, covariance_const_mul_right,
     covariance_sum_mul_eq_dotProduct_covMatrixOfRV (memLp_two_boolIndicator hW)]
-  dsimp only [sutvaCovMatrix_def]; ring
+  rw [sutvaCovMatrix_def]; ring
 
 /-- Cross-covariance between `sutvaHT₀` and `sutvaBasisCV₀`. -/
 theorem covariance_sutvaHT₀_sutvaBasisCV₀_eq (hW : ∀ i, Measurable (W i))
@@ -545,7 +561,7 @@ theorem covariance_sutvaHT_sutvaBasisCV (hW : ∀ i, Measurable (W i))
     covariance_const_mul_left, covariance_const_mul_right,
     covariance_sum_mul_eq_dotProduct_covMatrixOfRV (memLp_two_boolIndicator hW),
     Pi.smul_apply, smul_eq_mul, transpose_mul_sutvaCovMatrix_mulVec]
-  dsimp only [sutvaCovMatrix_def]; ring
+  rw [sutvaCovMatrix_def]; ring
 
 private lemma sutvaCV_eq_controlVariate (hW : ∀ i, Measurable (W i)) (Y₁ Y₀ a₁ a₀ : Fin n → ℝ)
     (γ : Fin 2 → ℝ) : sutvaCV P W Y₁ Y₀ a₁ a₀ γ = controlVariate P (sutvaHT P W Y₁ Y₀)
@@ -636,10 +652,10 @@ noncomputable def sutvaGHat (i : Fin n) (ω : Ω) : ℝ := sutvaObs W Y₁ Y₀ 
   (boolIndicator W i ω / (sutvaPi P W i) ^ 2 + boolNegIndicator W i ω / (1 - sutvaPi P W i) ^ 2)
 theorem sutvaGHat_def (i : Fin n) : sutvaGHat P W Y₁ Y₀ i = fun ω ↦ sutvaObs W Y₁ Y₀ i ω *
   (boolIndicator W i ω / (sutvaPi P W i) ^ 2 +
-    boolNegIndicator W i ω / (1 - sutvaPi P W i) ^ 2) := rfl
+    boolNegIndicator W i ω / (1 - sutvaPi P W i) ^ 2) := by rfl
 @[simp, grind =] theorem sutvaGHat_apply (i : Fin n) (ω : Ω) : sutvaGHat P W Y₁ Y₀ i ω =
   sutvaObs W Y₁ Y₀ i ω * (boolIndicator W i ω / (sutvaPi P W i) ^ 2 +
-    boolNegIndicator W i ω / (1 - sutvaPi P W i) ^ 2) := rfl
+    boolNegIndicator W i ω / (1 - sutvaPi P W i) ^ 2) := by rfl
 
 /-- Potential-outcome expansion of `sutvaGHat`. -/
 theorem sutvaGHat_eq (i : Fin n) (ω : Ω) : sutvaGHat P W Y₁ Y₀ i ω =
@@ -655,11 +671,11 @@ noncomputable def sutvaGammaHat (ω : Ω) : Fin 2 → ℝ :=
 theorem sutvaGammaHat_def : sutvaGammaHat P W Y₁ Y₀ a₁ a₀ = fun ω ↦
   (psdPinv ((sutvaBasisMatrix a₁ a₀)ᵀ * sutvaCovMatrix P W * sutvaBasisMatrix a₁ a₀)).mulVec
     (((sutvaBasisMatrix a₁ a₀)ᵀ * sutvaCovMatrix P W).mulVec
-      (fun i ↦ sutvaGHat P W Y₁ Y₀ i ω)) := rfl
+      (fun i ↦ sutvaGHat P W Y₁ Y₀ i ω)) := by rfl
 @[simp, grind =] theorem sutvaGammaHat_apply (ω : Ω) : sutvaGammaHat P W Y₁ Y₀ a₁ a₀ ω =
   (psdPinv ((sutvaBasisMatrix a₁ a₀)ᵀ * sutvaCovMatrix P W * sutvaBasisMatrix a₁ a₀)).mulVec
     (((sutvaBasisMatrix a₁ a₀)ᵀ * sutvaCovMatrix P W).mulVec
-      (fun i ↦ sutvaGHat P W Y₁ Y₀ i ω)) := rfl
+      (fun i ↦ sutvaGHat P W Y₁ Y₀ i ω)) := by rfl
 
 private lemma sutvaGammaHat_eq_sum (r : Fin 2) (ω : Ω) : sutvaGammaHat P W Y₁ Y₀ a₁ a₀ ω r =
     ∑ i : Fin n, sutvaProjQ P W a₁ a₀ r i * sutvaGHat P W Y₁ Y₀ i ω := by
@@ -669,9 +685,9 @@ private lemma sutvaGammaHat_eq_sum (r : Fin 2) (ω : Ω) : sutvaGammaHat P W Y�
 noncomputable def sutvaPlugInCV (ω : Ω) : ℝ :=
   sutvaCV P W Y₁ Y₀ a₁ a₀ (sutvaGammaHat P W Y₁ Y₀ a₁ a₀ ω) ω
 theorem sutvaPlugInCV_def : sutvaPlugInCV P W Y₁ Y₀ a₁ a₀ =
-  fun ω ↦ sutvaCV P W Y₁ Y₀ a₁ a₀ (sutvaGammaHat P W Y₁ Y₀ a₁ a₀ ω) ω := rfl
+  fun ω ↦ sutvaCV P W Y₁ Y₀ a₁ a₀ (sutvaGammaHat P W Y₁ Y₀ a₁ a₀ ω) ω := by rfl
 @[simp, grind =] theorem sutvaPlugInCV_apply (ω : Ω) : sutvaPlugInCV P W Y₁ Y₀ a₁ a₀ ω =
-  sutvaCV P W Y₁ Y₀ a₁ a₀ (sutvaGammaHat P W Y₁ Y₀ a₁ a₀ ω) ω := rfl
+  sutvaCV P W Y₁ Y₀ a₁ a₀ (sutvaGammaHat P W Y₁ Y₀ a₁ a₀ ω) ω := by rfl
 
 private lemma sutvaPlugInCV_eq_sub_sum (ω : Ω) : sutvaPlugInCV P W Y₁ Y₀ a₁ a₀ ω =
     sutvaCV P W Y₁ Y₀ a₁ a₀ (sutvaOptGamma P W Y₁ Y₀ a₁ a₀) ω -
@@ -810,7 +826,7 @@ theorem abs_sutvaOptGamma_le (hn : 0 < n) {N : Fin n → Finset (Fin n)}
     (div_nonneg (mul_nonneg zero_le_two hy_nn) hdes.π_lo_pos.le) (Real.rpow_nonneg hn_pos.le β)
   have hGSG : dotProduct G (S.mulVec G) ≤
       (n : ℝ) * (d_bar * (n : ℝ) ^ α) * ((2 * y_bar / π_lo) * (n : ℝ) ^ β) ^ 2 := by
-    dsimp only [G, S, sutvaCovMatrix_def]
+    dsimp only [G, S]; rw [sutvaCovMatrix_def]
     simpa only [Fintype.card_fin] using dotProduct_covMatrixOfRV_mulVec_le hdes.dep_boolIndicator
       (boolIndicator_mem_Icc W) hdes.card_le hU_nn (abs_sutvaBaselineG_le hdes hY₁ hY₀)
   have hquad_le : dotProduct γOpt (M.mulVec γOpt) ≤ dotProduct G (S.mulVec G) := by

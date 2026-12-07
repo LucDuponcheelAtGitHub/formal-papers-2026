@@ -127,7 +127,7 @@ noncomputable def univLegHilbertBasis :
   hmeas ▸ univLegHilbertBasisAux
 
 end
-@[expose] public section
+public section
 
 section Completeness
 
@@ -917,7 +917,7 @@ def truncSeq {Y : Type*} [Zero Y] (S : Finset (ℕ →₀ ℕ)) (c : (ℕ →₀
 
 theorem truncSeq_def {Y : Type*} [Zero Y] (S : Finset (ℕ →₀ ℕ)) (c : (ℕ →₀ ℕ) → Y)
     (n : ℕ →₀ ℕ) :
-    truncSeq S c n = if n ∈ S then c n else 0 := rfl
+    truncSeq S c n = if n ∈ S then c n else 0 := by rfl
 
 theorem sub_truncSeq_apply {Y : Type*} [AddGroup Y] (S : Finset (ℕ →₀ ℕ))
     (c : (ℕ →₀ ℕ) → Y) (n : ℕ →₀ ℕ) :

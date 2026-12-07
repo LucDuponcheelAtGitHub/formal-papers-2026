@@ -17,11 +17,7 @@ public import Mathlib.LinearAlgebra.Matrix.ToLin
 public import Papers.arxiv_2603_19417.BfsBipartization
 public import Papers.arxiv_2603_19417.GraphTransform
 public import Papers.arxiv_2603_19417.MilpBipartization
-public import Papers.arxiv_2603_19417.ParallelSplitting
 public import TauCeti.Combinatorics.Network.Excess
-import all Papers.arxiv_2603_19417.BfsBipartization
-import all Papers.arxiv_2603_19417.Defs
-import all Papers.arxiv_2603_19417.EdgeSubdivision
 import Mathlib.Analysis.InnerProductSpace.Adjoint
 import Mathlib.Combinatorics.SimpleGraph.Connectivity.Connected
 import Mathlib.Combinatorics.SimpleGraph.Finite
@@ -62,7 +58,11 @@ Kaizhao Sun, Baihao Wu, Kun Yuan, and Wotao Yin, *Automating Reformulation for P
   `Papers.«arxiv-2603.19417».enlightHard_bfs_mixes_vars_and_constraints`: generic LP, naive
   two-block reformulation, deterministic co-clustering heuristic with slack augmentation, and the
   `enlight_hard` MILP-vs-BFS bipartition comparison (`main.tex` Section 3.1).
-- `Papers.«arxiv-2603.19417».networkFlowMBP`,
+- `Papers.«arxiv-2603.19417».networkFlowGeneralMBP`,
+  `Papers.«arxiv-2603.19417».networkFlowGeneralMBP_isFeasible_iff_excessFlow`,
+  `Papers.«arxiv-2603.19417».networkFlowGeneralMBP_isOptimal_iff`,
+  `Papers.«arxiv-2603.19417».networkFlowMBP`,
+  `Papers.«arxiv-2603.19417».networkFlowMBP_eq_networkFlowGeneralMBP`,
   `Papers.«arxiv-2603.19417».networkFlowMBP_isFeasible_iff_excessFlow`,
   `Papers.«arxiv-2603.19417».networkFlowMBP_isOptimal_iff_isMinCost`,
   `Papers.«arxiv-2603.19417».networkDualHypergraph`,
@@ -70,22 +70,25 @@ Kaizhao Sun, Baihao Wu, Kun Yuan, and Wotao Yin, *Automating Reformulation for P
   `Papers.«arxiv-2603.19417».equalityLp_admm_reduces_to_alm`,
   `Papers.«arxiv-2603.19417».incidence_gram_nondiagonal_witness`,
   `Papers.«arxiv-2603.19417».cycleUnion_connected_and_degree_ge_two`: network flow MBP
-  equivalence with `TauCeti.ExcessFlow` / `TauCeti.ExcessFlow.IsMinCost`, dual hypergraph
-  isomorphism, equality-LP ALM reduction with Hessian $\rho A^\top A$, and connectedness plus
-  $\deg \ge 2$ for cycles with extra edges (`main.tex` Example 2 and Section 3.2).
+  formulation for general arc costs $c_{ij}(f_{ij})$ (`main.tex` Example 2) and its linear-cost
+  specialization (`main.tex` Section 3.2), equivalence with `TauCeti.ExcessFlow` /
+  `TauCeti.ExcessFlow.IsMinCost`, dual hypergraph isomorphism, equality-LP ALM reduction with
+  Hessian $\rho A^\top A$, and connectedness plus $\deg \ge 2$ for cycles with extra edges.
 
 ## Source correspondence
 
-- `main.tex` Example 1, Fig. 1--2, and `\label{eq: circuit demo}` (lines 122--190):
+- `main.tex` Example 1, Fig. 1--2, and Eq. (1) (lines 122--190):
   `circuitResistorsGraphProblem`, `circuitKclFeasible_iff_sum_eq_zero`,
   `circuitOptimalCurrent_unique`, `circuitSplitTwoBlock`, `circuitSplitTwoBlock_isOptimal_iff`,
   `circuitSplitTwoBlock_other_splits_iff`, `circuitSplit_concrete_witness`.
-- `main.tex` Section 3.1, `\label{eq: lp}`, `\label{eq: naive}`, and `enlight_hard`
+- `main.tex` Section 3.1, Eq. (23), Eq. (24), and `enlight_hard`
   (lines 931--989): `naiveLpTwoBlockProblem`, `naiveLpTwoBlockProblem_isOptimal_iff`,
   `coClusterStep`, `coClusterLoop`, `coClusteredLp_eq_genericLp_iff`, `enlightHardMBP`,
   `enlightHard_milp_separates_all_vars`, `enlightHard_bfs_mixes_vars_and_constraints`.
-- `main.tex` Example 2 `\label{eq: network_flow}` (lines 358--373) and Section 3.2
-  (lines 1025--1050): `networkFlowMBP`, `networkFlowMBP_isFeasible_iff_excessFlow`,
+- `main.tex` Example 2 Eq. (7) (lines 358--373) and Section 3.2
+  (lines 1025--1050): `networkFlowGeneralMBP`, `networkFlowGeneralMBP_isFeasible_iff_excessFlow`,
+  `networkFlowGeneralMBP_isOptimal_iff`, `networkFlowMBP`,
+  `networkFlowMBP_eq_networkFlowGeneralMBP`, `networkFlowMBP_isFeasible_iff_excessFlow`,
   `networkFlowMBP_isOptimal_iff_isMinCost`, `networkFlow_dualHypergraph_equiv`,
   `equalityLp_admm_reduces_to_alm`, `incidence_gram_nondiagonal_witness`,
   `cycleUnion_connected_and_degree_ge_two`.
@@ -281,21 +284,21 @@ theorem circuitOptimalCurrent_unique {R J : Fin 3 → ℝ} (hR : ∀ i, 0 < R i)
     ← EReal.coe_add, ← EReal.coe_add, EReal.coe_le_coe_iff]
   simpa [Fin.sum_univ_three] using (hmin I' hkcl').1
 
-/-- Constraint matrix `A = [[1,0],[1,0],[0,1],[0,1]]` of `\eqref{eq: circuit demo}`. -/
+/-- Constraint matrix `A = [[1,0],[1,0],[0,1],[0,1]]` of Eq. (1). -/
 def circuitSplitMatA : Matrix (Fin 4) (Fin 2) ℝ :=
   Matrix.of fun i j ↦
     match i, j with
     | 0, 0 | 1, 0 | 2, 1 | 3, 1 => 1
     | _, _ => 0
 
-/-- Constraint matrix `B = [[-1,0],[0,-1],[-1,0],[0,-1]]` of `\eqref{eq: circuit demo}`. -/
+/-- Constraint matrix `B = [[-1,0],[0,-1],[-1,0],[0,-1]]` of Eq. (1). -/
 def circuitSplitMatB : Matrix (Fin 4) (Fin 2) ℝ :=
   Matrix.of fun i j ↦
     match i, j with
     | 0, 0 | 1, 1 | 2, 0 | 3, 1 => -1
     | _, _ => 0
 
-/-- Two-block reformulation `\eqref{eq: circuit demo}` (`main.tex` lines 140--165) splitting the
+/-- Two-block reformulation Eq. (1) (`main.tex` lines 140--165) splitting the
 first KCL constraint via auxiliary variable $z = I_0$, with $x = (z, I_1)$ and $z_{blk} = (I_0,
 I_2)$. -/
 noncomputable def circuitSplitTwoBlock (R J : Fin 3 → ℝ) :
@@ -317,7 +320,7 @@ theorem circuitSplitTwoBlock_objective (R J : Fin 3 → ℝ)
   change R 1 * (x.ofLp 1) ^ 2 + (R 0 * (z.ofLp 0) ^ 2 + R 2 * (z.ofLp 1) ^ 2) = _
   ring
 
-/-- Characterization of feasibility in `\eqref{eq: circuit demo}` (`circuitSplitTwoBlock`). -/
+/-- Characterization of feasibility in Eq. (1) (`circuitSplitTwoBlock`). -/
 theorem circuitSplitTwoBlock_isFeasible_iff (R J : Fin 3 → ℝ)
     (x z : EuclideanSpace ℝ (Fin 2)) :
     (circuitSplitTwoBlock R J).IsFeasible x z ↔
@@ -351,7 +354,7 @@ theorem circuitSplitTwoBlock_isFeasible_iff (R J : Fin 3 → ℝ)
   rw [hrow i]; fin_cases i <;> assumption
 
 /-- Eliminating auxiliary variable $z_{aux} = I_0$ yields an exact feasibility equivalence
-between `\eqref{eq: circuit demo}` and `circuitResistorsGraphProblem R J`. -/
+between Eq. (1) and `circuitResistorsGraphProblem R J`. -/
 theorem circuitSplitTwoBlock_isFeasible_equiv (R J : Fin 3 → ℝ) (I : Fin 3 → ℝ) :
     (∃ z_aux : ℝ,
       (circuitSplitTwoBlock R J).IsFeasible
@@ -367,7 +370,7 @@ theorem circuitSplitTwoBlock_isFeasible_equiv (R J : Fin 3 → ℝ) (I : Fin 3 �
     simp only [Matrix.cons_val_zero, Matrix.cons_val_one]
     exact ⟨by linarith, by linarith, by linarith, by linarith⟩
 
-/-- Exact global optimality equivalence between `\eqref{eq: circuit demo}`
+/-- Exact global optimality equivalence between Eq. (1)
 (`circuitSplitTwoBlock`) and `circuitResistorsGraphProblem` (`main.tex` lines 139--167). -/
 theorem circuitSplitTwoBlock_isOptimal_iff (R J : Fin 3 → ℝ)
     (x z : EuclideanSpace ℝ (Fin 2)) :
@@ -466,20 +469,20 @@ end CircuitExample
 
 section GenericLPAndCoClustering
 
-/-- Generic linear program `\eqref{eq: lp}` (`main.tex` line 934) feasibility predicate:
+/-- Generic linear program Eq. (23) (`main.tex` line 934) feasibility predicate:
 $\underline{b} \le A x \le \overline{b}$ and $l \le x \le u$. -/
 def GenericLpFeasible {m n : ℕ} (A : Matrix (Fin m) (Fin n) ℝ)
     (lb ub : Fin m → ℝ) (l u x : Fin n → ℝ) : Prop :=
   (∀ i, lb i ≤ (A *ᵥ x) i ∧ (A *ᵥ x) i ≤ ub i) ∧ ∀ j, l j ≤ x j ∧ x j ≤ u j
 
-/-- Global optimality in the generic linear program `\eqref{eq: lp}`. -/
+/-- Global optimality in the generic linear program Eq. (23). -/
 def GenericLpOptimal {m n : ℕ} (c : Fin n → ℝ) (A : Matrix (Fin m) (Fin n) ℝ)
     (lb ub : Fin m → ℝ) (l u x : Fin n → ℝ) : Prop :=
   GenericLpFeasible A lb ub l u x ∧
     ∀ x', GenericLpFeasible A lb ub l u x' → c ⬝ᵥ x ≤ c ⬝ᵥ x'
 
-/-- Naive slack-variable two-block reformulation `\eqref{eq: naive}` (`main.tex` line 938) of the
-generic linear program `\eqref{eq: lp}`: $\min_{x, z} \{c^\top x \mid A x - z = 0, x \in [l, u],
+/-- Naive slack-variable two-block reformulation Eq. (24) (`main.tex` line 938) of the
+generic linear program Eq. (23): $\min_{x, z} \{c^\top x \mid A x - z = 0, x \in [l, u],
 z \in [\underline{b}, \overline{b}]\}$. -/
 noncomputable def naiveLpTwoBlockProblem {m n : ℕ} (c : Fin n → ℝ)
     (A : Matrix (Fin m) (Fin n) ℝ) (lb ub : Fin m → ℝ) (l u : Fin n → ℝ) :
@@ -501,7 +504,7 @@ theorem naiveLpTwoBlockProblem_objective {m n : ℕ} (c : Fin n → ℝ)
   change c ⬝ᵥ x.ofLp + 0 = c ⬝ᵥ x.ofLp
   exact add_zero _
 
-/-- Exact feasibility equivalence between `\eqref{eq: lp}` and `\eqref{eq: naive}`. -/
+/-- Exact feasibility equivalence between Eq. (23) and Eq. (24). -/
 theorem naiveLpTwoBlockProblem_isFeasible_iff {m n : ℕ} (c : Fin n → ℝ)
     (A : Matrix (Fin m) (Fin n) ℝ) (lb ub : Fin m → ℝ) (l u : Fin n → ℝ)
     (x : EuclideanSpace ℝ (Fin n)) (z : EuclideanSpace ℝ (Fin m)) :
@@ -522,8 +525,8 @@ theorem naiveLpTwoBlockProblem_isFeasible_iff {m n : ℕ} (c : Fin n → ℝ)
   exact ⟨fun ⟨heq, hx, hz⟩ ↦ ⟨heq, ⟨fun i ↦ heq ▸ hz i, hx⟩⟩,
     fun ⟨heq, ⟨hAxb, hx⟩⟩ ↦ ⟨heq, hx, fun i ↦ heq.symm ▸ hAxb i⟩⟩
 
-/-- Exact global optimality equivalence between the generic LP `\eqref{eq: lp}` and
-`\eqref{eq: naive}` (`main.tex` lines 934--938). -/
+/-- Exact global optimality equivalence between the generic LP Eq. (23) and
+Eq. (24) (`main.tex` lines 934--938). -/
 theorem naiveLpTwoBlockProblem_isOptimal_iff {m n : ℕ} (c : Fin n → ℝ)
     (A : Matrix (Fin m) (Fin n) ℝ) (lb ub : Fin m → ℝ) (l u : Fin n → ℝ)
     (x : EuclideanSpace ℝ (Fin n)) (z : EuclideanSpace ℝ (Fin m)) :
@@ -590,7 +593,7 @@ theorem coClusterLoop_deterministic {m n k : ℕ} [NeZero k] (support : Fin m �
   ⟨Function.iterate_succ_apply' (coClusterStep support) iters _, fun _ _ h₁ h₂ ↦ h₁.trans h₂.symm⟩
 
 /-- Exact equivalence between the slack-augmented co-clustered block decomposition (`main.tex`
-line 948) and `\eqref{eq: lp}`. -/
+line 948) and Eq. (23). -/
 theorem coClusteredLp_eq_genericLp_iff {m n k : ℕ} (rowClus : Fin m → Fin k)
     (colClus : Fin n → Fin k) (A : Matrix (Fin m) (Fin n) ℝ)
     (lb ub : Fin m → ℝ) (l u x : Fin n → ℝ) :
@@ -708,160 +711,6 @@ private def enlightHardFin6Graph : SimpleGraph (Fin 6) where
 
 private instance instDecidableEnlightHardFin6Adj : DecidableRel enlightHardFin6Graph.Adj :=
   fun _ _ ↦ inferInstanceAs (Decidable (_ ∨ _))
-
-private lemma bfsVisitNeighbors_map {V W : Type*} [DecidableEq V] [DecidableEq W]
-    {G : SimpleGraph V} {H : SimpleGraph W} [DecidableRel G.Adj] [DecidableRel H.Adj]
-    (e : G ≃g H) (u : V) (p : Bool) (ws : List V) (st : BfsState G) (st' : BfsState H)
-    (acc : List V) (acc' : List W)
-    (hcol : ∀ v, st.color v = st'.color (e v))
-    (hedg : ∀ ed : G.edgeSet, st.edgeMap ed = st'.edgeMap ⟨Sym2.map e ed.1, by
-      rcases ed with ⟨s, hs⟩
-      induction s using Sym2.ind with | _ a b =>
-        simpa [SimpleGraph.mem_edgeSet] using e.map_rel_iff.mpr (G.mem_edgeSet.mp hs)⟩)
-    (hacc : acc' = acc.map e) :
-    let rG := bfsVisitNeighbors u p ws st acc
-    let rH := bfsVisitNeighbors (e u) p (ws.map e) st' acc'
-    (∀ v, rG.1.color v = rH.1.color (e v)) ∧
-      (∀ ed : G.edgeSet, rG.1.edgeMap ed = rH.1.edgeMap ⟨Sym2.map e ed.1, by
-        rcases ed with ⟨s, hs⟩
-        induction s using Sym2.ind with | _ a b =>
-          simpa [SimpleGraph.mem_edgeSet] using e.map_rel_iff.mpr (G.mem_edgeSet.mp hs)⟩) ∧
-      rH.2 = rG.2.map e := by
-  induction ws generalizing st st' acc acc' with
-  | nil =>
-    change (∀ v, st.color v = st'.color (e v)) ∧
-      (∀ ed : G.edgeSet, st.edgeMap ed = st'.edgeMap _) ∧ acc' = acc.map e
-    exact ⟨hcol, hedg, hacc⟩
-  | cons w ws ih =>
-    change let resG := bfsVisitStep u p w st acc
-      let resH := bfsVisitStep (e u) p (e w) st' acc'
-      let rG := bfsVisitNeighbors u p ws resG.1 resG.2
-      let rH := bfsVisitNeighbors (e u) p (ws.map e) resH.1 resH.2
-      (∀ v, rG.1.color v = rH.1.color (e v)) ∧
-        (∀ ed : G.edgeSet, rG.1.edgeMap ed = rH.1.edgeMap _) ∧ rH.2 = rG.2.map e
-    have hstep :
-        let sG := bfsVisitStep u p w st acc
-        let sH := bfsVisitStep (e u) p (e w) st' acc'
-        (∀ v, sG.1.color v = sH.1.color (e v)) ∧
-          (∀ ed : G.edgeSet, sG.1.edgeMap ed = sH.1.edgeMap ⟨Sym2.map e ed.1, by
-            rcases ed with ⟨s, hs⟩
-            induction s using Sym2.ind with | _ a b =>
-              simpa [SimpleGraph.mem_edgeSet] using e.map_rel_iff.mpr (G.mem_edgeSet.mp hs)⟩) ∧
-          sH.2 = sG.2.map e := by
-      have hG_def : bfsVisitStep u p w st acc =
-          if hadj : G.Adj u w then
-            match st.color w with
-            | none => ({ st with color := Function.update st.color w (some (!p)) }, acc ++ [w])
-            | some cw =>
-                let e₀ : G.edgeSet := ⟨s(u, w), G.mem_edgeSet.mpr hadj⟩
-                if cw = p ∧ st.edgeMap e₀ = (false, false) then
-                  ({ st with edgeMap := Function.update st.edgeMap e₀ (true, !p) }, acc)
-                else (st, acc)
-          else (st, acc) := rfl
-      have hH_def : bfsVisitStep (e u) p (e w) st' acc' =
-          if hadj : H.Adj (e u) (e w) then
-            match st'.color (e w) with
-            | none =>
-                ({ st' with color := Function.update st'.color (e w) (some (!p)) },
-                  acc' ++ [e w])
-            | some cw =>
-                let e₀ : H.edgeSet := ⟨s(e u, e w), H.mem_edgeSet.mpr hadj⟩
-                if cw = p ∧ st'.edgeMap e₀ = (false, false) then
-                  ({ st' with edgeMap := Function.update st'.edgeMap e₀ (true, !p) }, acc')
-                else (st', acc')
-          else (st', acc') := rfl
-      rw [hG_def, hH_def]
-      by_cases hadj : G.Adj u w
-      · have hadj' : H.Adj (e u) (e w) := e.map_rel_iff.mpr hadj
-        simp only [hadj, hadj', ↓reduceDIte]
-        rw [← hcol w]
-        cases hcw : st.color w with
-        | none =>
-          refine ⟨fun v ↦ ?_, fun ed ↦ hedg ed, by subst hacc; simp⟩
-          by_cases hvw : v = w
-          · subst hvw; simp
-          · have hevw : e v ≠ e w := fun h ↦ hvw (e.injective h)
-            simp [Function.update_of_ne hvw, Function.update_of_ne hevw, hcol v]
-        | some cw =>
-          dsimp only
-          let ed₀ : G.edgeSet := ⟨s(u, w), G.mem_edgeSet.mpr hadj⟩
-          let ed₀' : H.edgeSet := ⟨s(e u, e w), H.mem_edgeSet.mpr hadj'⟩
-          have hed_eq : st.edgeMap ed₀ = st'.edgeMap ed₀' := hedg ed₀
-          rw [hed_eq]
-          split_ifs with hcond
-          · refine ⟨hcol, fun ed ↦ ?_, hacc⟩
-            by_cases he : ed = ed₀
-            · subst he; simp [ed₀]
-            · have he' : (⟨Sym2.map e ed.1, by
-                  rcases ed with ⟨s, hs⟩
-                  induction s using Sym2.ind with | _ a b =>
-                    simpa [SimpleGraph.mem_edgeSet] using
-                      e.map_rel_iff.mpr (G.mem_edgeSet.mp hs)⟩ : H.edgeSet) ≠ ed₀' := by
-                intro h
-                apply he
-                ext1
-                have hmap := congrArg Subtype.val h
-                change Sym2.map e ed.1 = s(e u, e w) at hmap
-                rw [show s(e u, e w) = Sym2.map e s(u, w) from rfl] at hmap
-                exact (Sym2.map.injective e.injective) hmap
-              change Function.update st.edgeMap ed₀ (true, !p) ed =
-                Function.update st'.edgeMap ed₀' (true, !p) _
-              rw [Function.update_of_ne he, Function.update_of_ne he', hedg ed]
-          · exact ⟨hcol, hedg, hacc⟩
-      · have hadj' : ¬ H.Adj (e u) (e w) := fun h ↦ hadj (e.map_rel_iff.mp h)
-        simp only [hadj, hadj', ↓reduceDIte]
-        exact ⟨hcol, hedg, hacc⟩
-    exact ih _ _ _ _ hstep.1 hstep.2.1 hstep.2.2
-
-private lemma bfsQueueLoop_nil_aux {V : Type*} [Fintype V] [DecidableEq V] {G : SimpleGraph V}
-    [DecidableRel G.Adj] (nbrs : V → List V) (st : BfsState G) :
-    bfsQueueLoop nbrs [] st = st := by
-  refine @bfsQueueLoop.induct_unfolding V _ G _ _ nbrs (fun q st0 res => q = [] → res = st0)
-    (fun _ _ ↦ rfl) (fun _ _ _ _ h ↦ by cases h) [] st rfl
-
-private lemma bfsQueueLoop_cons_aux {V : Type*} [Fintype V] [DecidableEq V] {G : SimpleGraph V}
-    [DecidableRel G.Adj] (nbrs : V → List V) (u : V) (qrest : List V) (st : BfsState G) :
-    bfsQueueLoop nbrs (u :: qrest) st =
-      bfsQueueLoop nbrs
-        (qrest ++ (bfsVisitNeighbors u ((st.color u).getD false) (nbrs u) st []).2)
-        (bfsVisitNeighbors u ((st.color u).getD false) (nbrs u) st []).1 := by
-  refine @bfsQueueLoop.induct_unfolding V _ G _ _ nbrs
-    (fun q st0 res => ∀ u' qr', q = u' :: qr' → res = bfsQueueLoop nbrs
-      (qr' ++ (bfsVisitNeighbors u' ((st0.color u').getD false) (nbrs u') st0 []).2)
-      (bfsVisitNeighbors u' ((st0.color u').getD false) (nbrs u') st0 []).1)
-    (fun _ _ _ h ↦ by cases h) (fun _ _ _ _ u' qr' h ↦ by cases h; rfl)
-    (u :: qrest) st u qrest rfl
-
-private lemma bfsQueueLoop_map {V W : Type*} [Fintype V] [Fintype W] [DecidableEq V]
-    [DecidableEq W] {G : SimpleGraph V} {H : SimpleGraph W} [DecidableRel G.Adj]
-    [DecidableRel H.Adj] (e : G ≃g H) (nbrsG : V → List V) (nbrsH : W → List W)
-    (hnbr : ∀ u, nbrsH (e u) = (nbrsG u).map e) :
-    ∀ (q : List V) (st : BfsState G) (st' : BfsState H),
-      (∀ v, st.color v = st'.color (e v)) →
-      (∀ ed : G.edgeSet, st.edgeMap ed = st'.edgeMap ⟨Sym2.map e ed.1, by
-        rcases ed with ⟨s, hs⟩
-        induction s using Sym2.ind with | _ a b =>
-          simpa [SimpleGraph.mem_edgeSet] using e.map_rel_iff.mpr (G.mem_edgeSet.mp hs)⟩) →
-      (∀ v, (bfsQueueLoop nbrsG q st).color v = (bfsQueueLoop nbrsH (q.map e) st').color (e v)) ∧
-        (∀ ed : G.edgeSet, (bfsQueueLoop nbrsG q st).edgeMap ed =
-          (bfsQueueLoop nbrsH (q.map e) st').edgeMap ⟨Sym2.map e ed.1, by
-            rcases ed with ⟨s, hs⟩
-            induction s using Sym2.ind with | _ a b =>
-              simpa [SimpleGraph.mem_edgeSet] using
-                e.map_rel_iff.mpr (G.mem_edgeSet.mp hs)⟩) := by
-  intro q st st' hcol hedg
-  fun_induction bfsQueueLoop nbrsG q st generalizing st' with
-  | case1 st =>
-    rw [List.map_nil, bfsQueueLoop_nil_aux]
-    exact ⟨hcol, hedg⟩
-  | case2 st u qrest p res ih =>
-    rw [List.map_cons, bfsQueueLoop_cons_aux]
-    have hpu : p = (st'.color (e u)).getD false := by simp only [p]; rw [← hcol u]
-    have hvisit := bfsVisitNeighbors_map e u p (nbrsG u) st st' [] [] hcol hedg rfl
-    rw [← hnbr u] at hvisit
-    have ih' := ih (bfsVisitNeighbors (e u) p (nbrsH (e u)) st' []).1 hvisit.1 hvisit.2.1
-    rw [List.map_append, ← hvisit.2.2] at ih'
-    simpa [← hpu] using ih'
 
 /-- Contrast for `enlight_hard` (`main.tex` lines 986--988, Fig. 7(b)): running Algorithm 2
 (`bfsBipartize`) places variable block `0` in `leftPart` (`false`) while placing adjacent
@@ -985,162 +834,56 @@ theorem enlightHard_bfs_mixes_vars_and_constraints {X Y : Fin 4 → Type*}
     refine List.filter_congr fun w _ ↦ ?_
     change decide (enlightHardFin6Graph.Adj (eIso u) (eIso w)) = decide (G.Adj u w)
     simp [eIso.map_rel_iff]
-  have houter : ∀ (vs : List (StarNode mbp)) (s : Bool) (st : BfsState G)
-      (st' : BfsState enlightHardFin6Graph),
-      (∀ v, st.color v = st'.color (eIso v)) →
-      (∀ ed : G.edgeSet, st.edgeMap ed = st'.edgeMap ⟨Sym2.map eIso ed.1, by
-        rcases ed with ⟨s0, hs0⟩
-        induction s0 using Sym2.ind with | _ a b =>
-          simpa [SimpleGraph.mem_edgeSet] using eIso.map_rel_iff.mpr (G.mem_edgeSet.mp hs0)⟩) →
-      (∀ v, (bfsOuterLoop nbrs vs s st).color v =
-        (bfsOuterLoop nbrs6 (vs.map eIso) s st').color (eIso v)) := by
-    intro vs
-    induction vs with
-    | nil => intro _ _ _ hcol _ v; exact hcol v
-    | cons v₀ vs ih =>
-      intro s st st' hcol hedg v
-      have hG_cons : bfsOuterLoop nbrs (v₀ :: vs) s st =
-          match st.color v₀ with
-          | none =>
-              let st0 : BfsState G := { st with color := Function.update st.color v₀ (some s) }
-              bfsOuterLoop nbrs vs (!s) (bfsQueueLoop nbrs [v₀] st0)
-          | some _ => bfsOuterLoop nbrs vs s st := rfl
-      have hH_cons : bfsOuterLoop nbrs6 ((v₀ :: vs).map eIso) s st' =
-          match st'.color (eIso v₀) with
-          | none =>
-              let st0' : BfsState enlightHardFin6Graph :=
-                { st' with color := Function.update st'.color (eIso v₀) (some s) }
-              bfsOuterLoop nbrs6 (vs.map eIso) (!s) (bfsQueueLoop nbrs6 [eIso v₀] st0')
-          | some _ => bfsOuterLoop nbrs6 (vs.map eIso) s st' := rfl
-      rw [hG_cons, hH_cons]
-      have hcv : st'.color (eIso v₀) = st.color v₀ := (hcol v₀).symm
-      rw [hcv]
-      cases hc : st.color v₀ with
-      | none =>
-        let st1 : BfsState G := { st with color := Function.update st.color v₀ (some s) }
-        let st1' : BfsState enlightHardFin6Graph :=
-          { st' with color := Function.update st'.color (eIso v₀) (some s) }
-        have hcol1 : ∀ w, st1.color w = st1'.color (eIso w) := fun w ↦ by
-          by_cases hw : w = v₀
-          · subst hw; simp [st1, st1']
-          · have hew : eIso w ≠ eIso v₀ := fun h ↦ hw (eIso.injective h)
-            simp [st1, st1', Function.update_of_ne hw, Function.update_of_ne hew, hcol w]
-        have hq := bfsQueueLoop_map eIso nbrs nbrs6 hnbr_eq [v₀] st1 st1' hcol1 hedg
-        exact ih (!s) (bfsQueueLoop nbrs [v₀] st1) (bfsQueueLoop nbrs6 [eIso v₀] st1')
-          hq.1 hq.2 v
-      | some _ => exact ih s st st' hcol hedg v
-  have hcol_init : ∀ v : StarNode mbp, (BfsState.init G).color v =
-      (BfsState.init enlightHardFin6Graph).color (eIso v) := fun _ ↦ rfl
-  have hedg_init : ∀ ed : G.edgeSet, (BfsState.init G).edgeMap ed =
-      (BfsState.init enlightHardFin6Graph).edgeMap ⟨Sym2.map eIso ed.1, by
-        rcases ed with ⟨s0, hs0⟩
-        induction s0 using Sym2.ind with | _ a b =>
-          simpa [SimpleGraph.mem_edgeSet] using eIso.map_rel_iff.mpr (G.mem_edgeSet.mp hs0)⟩ :=
-    fun _ ↦ rfl
   have hbfs : ∀ v, bfsColor G verts nbrs v =
       bfsColor enlightHardFin6Graph verts6 nbrs6 (eIso v) :=
-    fun v ↦ congrArg (fun x ↦ Option.getD x false)
-      (houter verts false (BfsState.init G) (BfsState.init enlightHardFin6Graph)
-        hcol_init hedg_init v)
+    fun v ↦ bfsColor_map eIso verts verts6 nbrs nbrs6 hverts_eq hnbr_eq v
   have hstep_run : bfsColor enlightHardFin6Graph verts6 nbrs6 0 = false ∧
       bfsColor enlightHardFin6Graph verts6 nbrs6 1 = true ∧
       bfsColor enlightHardFin6Graph verts6 nbrs6 4 = true := by
-    have hnbr0 : nbrs6 0 = [1, 4, 5] := by decide
     let stInit : BfsState enlightHardFin6Graph := BfsState.init enlightHardFin6Graph
     let st0 : BfsState enlightHardFin6Graph :=
       { stInit with color := Function.update stInit.color 0 (some false) }
-    have hst0_none1 : st0.color 1 = none := rfl
-    have hst0_0 : st0.color 0 = some false := rfl
-    have h01 : enlightHardFin6Graph.Adj 0 1 := by decide
-    have h04 : enlightHardFin6Graph.Adj 0 4 := by decide
-    have h05 : enlightHardFin6Graph.Adj 0 5 := by decide
-    have hvisit0 : bfsVisitNeighbors 0 false [1, 4, 5] st0 [] =
-        ({ st0 with
-            color := Function.update
-              (Function.update (Function.update st0.color 1 (some true)) 4 (some true))
-              5 (some true) }, [1, 4, 5]) := by
-      have s1 : bfsVisitStep 0 false 1 st0 [] =
-          ({ st0 with color := Function.update st0.color 1 (some true) }, [1]) := by
-        change (if hadj : enlightHardFin6Graph.Adj 0 1 then _ else _) = _
-        simp only [h01, ↓reduceDIte, hst0_none1]
-        rfl
-      have s4_none : (Function.update st0.color 1 (some true)) 4 = none := by decide
-      have s4 : bfsVisitStep 0 false 4
-          { st0 with color := Function.update st0.color 1 (some true) } [1] =
-          ({ st0 with
-              color := Function.update (Function.update st0.color 1 (some true)) 4 (some true) },
-            [1, 4]) := by
-        change (if hadj : enlightHardFin6Graph.Adj 0 4 then _ else _) = _
-        simp only [h04, ↓reduceDIte, s4_none]
-        rfl
-      have s5_none :
-          (Function.update (Function.update st0.color 1 (some true)) 4 (some true)) 5 = none := by
-        decide
-      have s5 : bfsVisitStep 0 false 5
-          { st0 with
-              color := Function.update (Function.update st0.color 1 (some true)) 4 (some true) }
-          [1, 4] =
-          ({ st0 with
-              color := Function.update
-                (Function.update (Function.update st0.color 1 (some true)) 4 (some true))
-                5 (some true) }, [1, 4, 5]) := by
-        change (if hadj : enlightHardFin6Graph.Adj 0 5 then _ else _) = _
-        simp only [h05, ↓reduceDIte, s5_none]
-        rfl
-      have hvn0 : bfsVisitNeighbors 0 false [1, 4, 5] st0 [] =
-          bfsVisitNeighbors 0 false [4, 5] (bfsVisitStep 0 false 1 st0 []).1
-            (bfsVisitStep 0 false 1 st0 []).2 := rfl
-      have hvn1 : ∀ (stA : BfsState enlightHardFin6Graph) (accA : List (Fin 6)),
-          bfsVisitNeighbors 0 false [4, 5] stA accA =
-            bfsVisitNeighbors 0 false [5] (bfsVisitStep 0 false 4 stA accA).1
-              (bfsVisitStep 0 false 4 stA accA).2 := fun _ _ ↦ rfl
-      have hvn2 : ∀ (stA : BfsState enlightHardFin6Graph) (accA : List (Fin 6)),
-          bfsVisitNeighbors 0 false [5] stA accA =
-            bfsVisitStep 0 false 5 stA accA := fun _ _ ↦ rfl
-      rw [hvn0, s1, hvn1, s4, hvn2, s5]
+    have hstep : ∀ {k : Fin 6} {st : BfsState enlightHardFin6Graph} {acc : List (Fin 6)},
+        enlightHardFin6Graph.Adj 0 k → st.color k = none →
+        bfsVisitStep 0 false k st acc =
+          ({ st with color := Function.update st.color k (some true) }, acc ++ [k]) :=
+      fun hk hc ↦ bfsVisitStep_of_adj_none hk hc
+    let c1 := Function.update st0.color 1 (some true)
+    let c14 := Function.update c1 4 (some true)
     let stAfter0 : BfsState enlightHardFin6Graph :=
-      { st0 with
-          color := Function.update
-            (Function.update (Function.update st0.color 1 (some true)) 4 (some true))
-            5 (some true) }
-    have hc_after0_0 : (stAfter0.color 0).isSome = true := by decide
-    have hc_after0_1 : (stAfter0.color 1).isSome = true := by decide
-    have hc_after0_4 : (stAfter0.color 4).isSome = true := by decide
-    have hq0_eq : bfsQueueLoop nbrs6 [0] st0 =
-        bfsQueueLoop nbrs6 [1, 4, 5] stAfter0 := by
-      rw [bfsQueueLoop_cons_aux]
-      simp only [hst0_0, Option.getD_some, hnbr0, hvisit0, List.nil_append, stAfter0]
-    have hcol0 : (bfsBipartize enlightHardFin6Graph verts6 nbrs6).color 0 = some false := by
-      have hb : bfsBipartize enlightHardFin6Graph verts6 nbrs6 =
-          bfsOuterLoop nbrs6 [1, 2, 3, 4, 5] true (bfsQueueLoop nbrs6 [0] st0) := rfl
-      rw [hb, hq0_eq]
-      have hq := (bfsQueueLoop_color_isSome nbrs6 0 [1, 4, 5] stAfter0 hc_after0_0)
+      { st0 with color := Function.update c14 5 (some true) }
+    have hvisit0 : bfsVisitNeighbors 0 false [1, 4, 5] st0 [] = (stAfter0, [1, 4, 5]) := by
+      have s1 := hstep (k := 1) (st := st0) (acc := []) (by decide)
+        (by simp [st0, stInit])
+      have s4 := hstep (k := 4) (st := { st0 with color := c1 }) (acc := [1]) (by decide)
+        (by simp [c1, st0, stInit])
+      have s5 := hstep (k := 5) (st := { st0 with color := c14 }) (acc := [1, 4]) (by decide)
+        (by simp [c14, c1, st0, stInit])
+      rw [bfsVisitNeighbors_cons, s1]
+      dsimp only [List.nil_append]
+      rw [bfsVisitNeighbors_cons, s4]
+      dsimp only [List.cons_append, List.nil_append]
+      rw [bfsVisitNeighbors_cons, s5, bfsVisitNeighbors_nil]
+      rfl
+    have hq0_eq : bfsQueueLoop nbrs6 [0] st0 = bfsQueueLoop nbrs6 [1, 4, 5] stAfter0 := by
+      rw [bfsQueueLoop_cons]
+      simp only [show st0.color 0 = some false by simp [st0], Option.getD_some,
+        show nbrs6 0 = [1, 4, 5] by decide, hvisit0, List.nil_append]
+    have hcol_aux : ∀ v : Fin 6, (stAfter0.color v).isSome = true →
+        (bfsBipartize enlightHardFin6Graph verts6 nbrs6).color v = stAfter0.color v := by
+      intro v hv
+      have hq := bfsQueueLoop_color_isSome nbrs6 v [1, 4, 5] stAfter0 hv
       have ho := (bfsOuterLoop_color_isSome (nbrs := nbrs6) (vs := [1, 2, 3, 4, 5])
         (s := true) hq.1).2
-      rw [ho, hq.2]; decide
-    have hcol1 : (bfsBipartize enlightHardFin6Graph verts6 nbrs6).color 1 = some true := by
-      have hb : bfsBipartize enlightHardFin6Graph verts6 nbrs6 =
-          bfsOuterLoop nbrs6 [1, 2, 3, 4, 5] true (bfsQueueLoop nbrs6 [0] st0) := rfl
-      rw [hb, hq0_eq]
-      have hq := (bfsQueueLoop_color_isSome nbrs6 1 [1, 4, 5] stAfter0 hc_after0_1)
-      have ho := (bfsOuterLoop_color_isSome (nbrs := nbrs6) (vs := [1, 2, 3, 4, 5])
-        (s := true) hq.1).2
-      rw [ho, hq.2]; decide
-    have hcol4 : (bfsBipartize enlightHardFin6Graph verts6 nbrs6).color 4 = some true := by
-      have hb : bfsBipartize enlightHardFin6Graph verts6 nbrs6 =
-          bfsOuterLoop nbrs6 [1, 2, 3, 4, 5] true (bfsQueueLoop nbrs6 [0] st0) := rfl
-      rw [hb, hq0_eq]
-      have hq := (bfsQueueLoop_color_isSome nbrs6 4 [1, 4, 5] stAfter0 hc_after0_4)
-      have ho := (bfsOuterLoop_color_isSome (nbrs := nbrs6) (vs := [1, 2, 3, 4, 5])
-        (s := true) hq.1).2
-      rw [ho, hq.2]; decide
-    refine ⟨?_, ?_, ?_⟩
-    · change ((bfsBipartize enlightHardFin6Graph verts6 nbrs6).color 0).getD false = false
-      rw [hcol0]; rfl
-    · change ((bfsBipartize enlightHardFin6Graph verts6 nbrs6).color 1).getD false = true
-      rw [hcol1]; rfl
-    · change ((bfsBipartize enlightHardFin6Graph verts6 nbrs6).color 4).getD false = true
-      rw [hcol4]; rfl
+      have hb_eq : bfsBipartize enlightHardFin6Graph verts6 nbrs6 =
+          bfsOuterLoop nbrs6 [1, 2, 3, 4, 5] true (bfsQueueLoop nbrs6 [0] st0) := by
+        rw [bfsBipartize_def, show verts6 = [0, 1, 2, 3, 4, 5] from rfl, bfsOuterLoop_cons]
+        simp only [BfsState.init_color]
+        rfl
+      rw [hb_eq, hq0_eq, ho, hq.2]
+    refine ⟨?_, ?_, ?_⟩ <;>
+      · rw [bfsColor_def, hcol_aux _ (by simp [stAfter0, c14, c1, st0, stInit])]
+        simp [stAfter0, c14, c1, st0, stInit]
   refine ⟨hpart, ?_, ?_, ?_⟩
   · rw [mem_leftPart_iff, subdivSide_inl, hbfs]; exact hstep_run.1
   · rw [mem_rightPart_iff, subdivSide_inl, hbfs]; exact hstep_run.2.1
@@ -1160,9 +903,26 @@ noncomputable def networkNodeIncidentArcs {V : Type*} [DecidableEq V] [Fintype V
     (Q : V → V → Type*) [∀ x y, Fintype (Q x y)] (i : V) : Finset (NetworkArc Q) :=
   Finset.univ.filter (fun a ↦ a.1 = i ∨ a.2.1 = i)
 
-/-- Signed nodal incidence linear map $A^i_a : \mathbb{R} \to \mathbb{R}$ for `\eqref{eq:
-network_flow}` (`main.tex` line 364): `+x` if $a$ is outgoing ($a.1 = i$), `-x` if $a$ is
-incoming ($a.2.1 = i$), `0` on loops or non-incident arcs. -/
+/-- Membership characterization for `networkNodeIncidentArcs Q i`. -/
+theorem mem_networkNodeIncidentArcs_iff {V : Type*} [DecidableEq V] [Fintype V]
+    (Q : V → V → Type*) [∀ x y, Fintype (Q x y)] (i : V) (a : NetworkArc Q) :
+    a ∈ networkNodeIncidentArcs Q i ↔ a.1 = i ∨ a.2.1 = i := by
+  classical simp [networkNodeIncidentArcs]
+
+/-- Any two distinct incident arcs at node `i` certify `2 ≤ (networkNodeIncidentArcs Q i).card`. -/
+theorem two_le_card_networkNodeIncidentArcs {V : Type*} [DecidableEq V] [Fintype V]
+    (Q : V → V → Type*) [∀ x y, Fintype (Q x y)] {i : V} {a₁ a₂ : NetworkArc Q}
+    (hne : a₁ ≠ a₂) (h₁ : a₁.1 = i ∨ a₁.2.1 = i) (h₂ : a₂.1 = i ∨ a₂.2.1 = i) :
+    2 ≤ (networkNodeIncidentArcs Q i).card := by
+  classical
+  rw [← Finset.card_pair hne]
+  exact Finset.card_le_card (Finset.insert_subset_iff.mpr
+    ⟨(mem_networkNodeIncidentArcs_iff Q i a₁).mpr h₁,
+      Finset.singleton_subset_iff.mpr ((mem_networkNodeIncidentArcs_iff Q i a₂).mpr h₂)⟩)
+
+/-- Signed nodal incidence linear map $A^i_a : \mathbb{R} \to \mathbb{R}$ for Eq. (7)
+(`main.tex` line 364): `+x` if $a$ is outgoing ($a.1 = i$), `-x` if $a$ is incoming
+($a.2.1 = i$), `0` on loops or non-incident arcs. -/
 def networkIncidenceMap {V : Type*} [DecidableEq V] {Q : V → V → Type*} (i : V)
     (a : NetworkArc Q) : ℝ →ₗ[ℝ] ℝ :=
   if a.1 = i ∧ a.2.1 = i then 0
@@ -1170,22 +930,49 @@ def networkIncidenceMap {V : Type*} [DecidableEq V] {Q : V → V → Type*} (i :
   else if a.2.1 = i then -LinearMap.id
   else 0
 
-/-- Multiblock Problem (`MultiblockProblem`) formulation of `\eqref{eq: network_flow}`
-(`main.tex` lines 358--373) on a canonical `TauCeti.Network ℝ V` (`0 ≤ lo ≤ hi`), with arc flow
-variables $f_a \in [lo_a, hi_a]$, objective cost $\sum_a c_a f_a$, and nodal balance
+/-- Multiblock Problem (`MultiblockProblem`) formulation of Example 2 Eq. (7)
+(`main.tex` lines 358--373) on a canonical `TauCeti.Network ℝ V` (`lo ≤ hi`, specializing to
+`0 ≤ u` via `TauCeti.Network.ofCapacity`), with arc flow variables $f_a \in [lo_a, hi_a]$, general
+arc transportation cost $\sum_a c_a(f_a)$, and nodal balance
 $\sum_{j \in O(i)} f_{ij} - \sum_{j \in I(i)} f_{ji} = b_i$ whenever every node has at least 2
 incident arcs. -/
-noncomputable def networkFlowMBP {V : Type*} [DecidableEq V] [Fintype V]
+noncomputable def networkFlowGeneralMBP {V : Type*} [DecidableEq V] [Fintype V]
     (N : TauCeti.Network ℝ V) [∀ x y, Fintype (N.Hom x y)]
     (hdeg : ∀ i : V, 2 ≤ (networkNodeIncidentArcs N.Hom i).card)
-    (c : N.Assignment ℝ) (b : V → ℝ) :
+    (cost : ∀ ⦃x y : V⦄, N.Hom x y → ℝ → ℝ) (b : V → ℝ) :
     MultiblockProblem (NetworkArc N.Hom) V (fun _ ↦ ℝ) (fun _ ↦ ℝ) where
-  f a x := c a.2.2 * x
+  f a x := cost a.2.2 x
   g a x := VariationalAnalysis.charIndicator (Set.Icc (N.lower a.2.2) (N.upper a.2.2)) x
   S := networkNodeIncidentArcs N.Hom
   card_S_ge_two := hdeg
   A := networkIncidenceMap
   b := b
+
+/-- Linear-cost Section 3.2 specialization (`main.tex` line 1028) of Eq. (7)
+with arc cost $\sum_a c_a f_a$, matching `TauCeti.ExcessFlow.IsMinCost`. -/
+noncomputable def networkFlowMBP {V : Type*} [DecidableEq V] [Fintype V]
+    (N : TauCeti.Network ℝ V) [∀ x y, Fintype (N.Hom x y)]
+    (hdeg : ∀ i : V, 2 ≤ (networkNodeIncidentArcs N.Hom i).card)
+    (c : N.Assignment ℝ) (b : V → ℝ) :
+    MultiblockProblem (NetworkArc N.Hom) V (fun _ ↦ ℝ) (fun _ ↦ ℝ) :=
+  networkFlowGeneralMBP N hdeg (fun _ _ e x ↦ c e * x) b
+
+/-- `networkFlowMBP` (`main.tex` Section 3.2, line 1028) is the linear-cost specialization
+`cost e x = c e * x` of Example 2's `networkFlowGeneralMBP` (`main.tex` lines 358--373). -/
+theorem networkFlowMBP_eq_networkFlowGeneralMBP {V : Type*} [DecidableEq V] [Fintype V]
+    (N : TauCeti.Network ℝ V) [∀ x y, Fintype (N.Hom x y)]
+    (hdeg : ∀ i : V, 2 ≤ (networkNodeIncidentArcs N.Hom i).card)
+    (c : N.Assignment ℝ) (b : V → ℝ) :
+    networkFlowMBP N hdeg c b =
+      networkFlowGeneralMBP N hdeg (fun _ _ e x ↦ c e * x) b := by
+  unfold networkFlowMBP; rfl
+
+private lemma netFlow_sum_coe {α : Type*} (s : Finset α) (φ : α → ℝ) :
+    ((∑ a ∈ s, φ a : ℝ) : EReal) = ∑ a ∈ s, (φ a : EReal) := by
+  classical
+  induction s using Finset.induction_on with
+  | empty => simp
+  | insert a s ha ih => rw [Finset.sum_insert ha, Finset.sum_insert ha, EReal.coe_add, ih]
 
 private lemma networkFlow_sum_eq_neg_excessAt {V : Type*} [DecidableEq V] [Fintype V]
     (Q : V → V → Type*) [∀ x y, Fintype (Q x y)]
@@ -1199,99 +986,87 @@ private lemma networkFlow_sum_eq_neg_excessAt {V : Type*} [DecidableEq V] [Finty
     simp only [networkNodeIncidentArcs, Finset.mem_filter, Finset.mem_univ, true_and,
       not_or] at ha
     simp [networkIncidenceMap, ha.1, ha.2]
-  rw [hpart, TauCeti.excessAt_def]
   have hout : ∑ w : V, ∑ e : Q i w, f e =
       ∑ a : NetworkArc Q, (if a.1 = i then f a.2.2 else 0) := by
-    rw [Fintype.sum_sigma]
-    symm
+    rw [Fintype.sum_sigma]; symm
     refine (Finset.sum_eq_single i (fun x _ hx ↦ Finset.sum_eq_zero fun p _ ↦ by simp [hx])
       (fun h ↦ absurd (Finset.mem_univ i) h)).trans ?_
     rw [Fintype.sum_sigma]
     exact Finset.sum_congr rfl fun w _ ↦ Finset.sum_congr rfl fun e _ ↦ by simp
   have hin : ∑ w : V, ∑ e : Q w i, f e =
       ∑ a : NetworkArc Q, (if a.2.1 = i then f a.2.2 else 0) := by
-    rw [Fintype.sum_sigma]
-    refine Finset.sum_congr rfl fun x _ ↦ ?_
-    rw [Fintype.sum_sigma]
-    symm
+    rw [Fintype.sum_sigma]; refine Finset.sum_congr rfl fun x _ ↦ ?_; rw [Fintype.sum_sigma]; symm
     refine (Finset.sum_eq_single i (fun y _ hy ↦ Finset.sum_eq_zero fun e _ ↦ by simp [hy])
       (fun h ↦ absurd (Finset.mem_univ i) h)).trans ?_
     exact Finset.sum_congr rfl fun e _ ↦ by simp
-  rw [hout, hin, neg_sub, ← Finset.sum_sub_distrib]
+  rw [hpart, TauCeti.excessAt_def, hout, hin, neg_sub, ← Finset.sum_sub_distrib]
   refine Finset.sum_congr rfl fun a _ ↦ ?_
   by_cases h1 : a.1 = i <;> by_cases h2 : a.2.1 = i <;> simp [networkIncidenceMap, h1, h2]
 
-/-- Exact feasibility equivalence between `networkFlowMBP` (`\eqref{eq: network_flow}`) and
-`TauCeti.ExcessFlow N.lower N.upper (-b)` (since `TauCeti.excessAt f i` is incoming minus
-outgoing whereas `\eqref{eq: network_flow}` uses outgoing minus incoming `= b i`). -/
-theorem networkFlowMBP_isFeasible_iff_excessFlow {V : Type*} [DecidableEq V] [Fintype V]
+/-- Exact feasibility equivalence between `networkFlowGeneralMBP` (Example 2
+Eq. (7)) and `TauCeti.ExcessFlow N.lower N.upper (-b)` (since `TauCeti.excessAt`
+is incoming minus outgoing whereas Eq. (7) uses outgoing minus incoming
+`= b i`). -/
+theorem networkFlowGeneralMBP_isFeasible_iff_excessFlow {V : Type*} [DecidableEq V] [Fintype V]
     (N : TauCeti.Network ℝ V) [∀ x y, Fintype (N.Hom x y)]
     (hdeg : ∀ i : V, 2 ≤ (networkNodeIncidentArcs N.Hom i).card)
-    (c : N.Assignment ℝ) (b : V → ℝ) (f : N.Assignment ℝ) :
-    (networkFlowMBP N hdeg c b).IsFeasible (fun a ↦ f a.2.2) ↔
+    (cost : ∀ ⦃x y : V⦄, N.Hom x y → ℝ → ℝ) (b : V → ℝ) (f : N.Assignment ℝ) :
+    (networkFlowGeneralMBP N hdeg cost b).IsFeasible (fun a ↦ f a.2.2) ↔
       f ∈ Set.Icc N.lower N.upper ∧ TauCeti.excessAt f = -b := by
   rw [MultiblockProblem.isFeasible_iff, MultiblockProblem.isConstraintFeasible_iff]
   have hcon :
-      (∀ k : V, ∑ a ∈ (networkFlowMBP N hdeg c b).S k,
-          (networkFlowMBP N hdeg c b).A k a (f a.2.2) = (networkFlowMBP N hdeg c b).b k) ↔
+      (∀ k : V, ∑ a ∈ (networkFlowGeneralMBP N hdeg cost b).S k,
+          (networkFlowGeneralMBP N hdeg cost b).A k a (f a.2.2) =
+            (networkFlowGeneralMBP N hdeg cost b).b k) ↔
         TauCeti.excessAt f = -b := by
-    have heq : ∀ k : V,
-        ∑ a ∈ (networkFlowMBP N hdeg c b).S k,
-          (networkFlowMBP N hdeg c b).A k a (f a.2.2) = -TauCeti.excessAt f k :=
-      fun k ↦ networkFlow_sum_eq_neg_excessAt N.Hom f k
-    simp_rw [heq, funext_iff, Pi.neg_apply, neg_eq_iff_eq_neg]
+    simp_rw [show ∀ k, ∑ a ∈ (networkFlowGeneralMBP N hdeg cost b).S k,
+        (networkFlowGeneralMBP N hdeg cost b).A k a (f a.2.2) = -TauCeti.excessAt f k
+      from fun k ↦ networkFlow_sum_eq_neg_excessAt N.Hom f k, funext_iff, Pi.neg_apply,
+      neg_eq_iff_eq_neg]
     exact Iff.rfl
-  have hdom : (∀ a : NetworkArc N.Hom, (networkFlowMBP N hdeg c b).g a (f a.2.2) ≠ ⊤) ↔
+  have hdom : (∀ a : NetworkArc N.Hom, (networkFlowGeneralMBP N hdeg cost b).g a (f a.2.2) ≠ ⊤) ↔
       f ∈ Set.Icc N.lower N.upper := by
-    simp only [networkFlowMBP, ne_eq, VariationalAnalysis.charIndicator_eq_top_iff, not_not,
+    simp only [networkFlowGeneralMBP, ne_eq, VariationalAnalysis.charIndicator_eq_top_iff, not_not,
       Set.mem_Icc]
-    refine ⟨fun h ↦ ⟨fun {x y} e ↦ (h ⟨x, y, e⟩).1, fun {x y} e ↦ (h ⟨x, y, e⟩).2⟩,
+    exact ⟨fun h ↦ ⟨fun {x y} e ↦ (h ⟨x, y, e⟩).1, fun {x y} e ↦ (h ⟨x, y, e⟩).2⟩,
       fun ⟨hlo, hhi⟩ ⟨x, y, e⟩ ↦ ⟨@hlo x y e, @hhi x y e⟩⟩
   rw [hcon, hdom, and_comm]
 
-/-- Exact global optimality equivalence between `networkFlowMBP` and
-`TauCeti.ExcessFlow.IsMinCost` on `TauCeti.Network` (`main.tex` lines 358--373). -/
-theorem networkFlowMBP_isOptimal_iff_isMinCost {V : Type*} [DecidableEq V] [Fintype V]
+/-- Exact global optimality equivalence for Example 2 (`main.tex` lines 358--373) between
+`networkFlowGeneralMBP` and minimizing general arc transportation cost
+$\sum_{(i,j)\in\mathcal{A}} c_{ij}(f_{ij})$ over `TauCeti.ExcessFlow N.lower N.upper (-b)`. -/
+theorem networkFlowGeneralMBP_isOptimal_iff {V : Type*} [DecidableEq V] [Fintype V]
     (N : TauCeti.Network ℝ V) [∀ x y, Fintype (N.Hom x y)]
     (hdeg : ∀ i : V, 2 ≤ (networkNodeIncidentArcs N.Hom i).card)
-    (c : N.Assignment ℝ) (b : V → ℝ)
+    (cost : ∀ ⦃x y : V⦄, N.Hom x y → ℝ → ℝ) (b : V → ℝ)
     (f : TauCeti.ExcessFlow N.lower N.upper (-b)) :
-    (networkFlowMBP N hdeg c b).IsOptimal (fun a ↦ f.val a.2.2) ↔
-      TauCeti.ExcessFlow.IsMinCost c f := by
+    (networkFlowGeneralMBP N hdeg cost b).IsOptimal (fun a ↦ f.val a.2.2) ↔
+      ∀ g : TauCeti.ExcessFlow N.lower N.upper (-b),
+        (∑ x : V, ∑ y : V, ∑ e : N.Hom x y, cost e (f.val e)) ≤
+          ∑ x : V, ∑ y : V, ∑ e : N.Hom x y, cost e (g.val e) := by
   classical
   have hobj_eq : ∀ g : N.Assignment ℝ, g ∈ Set.Icc N.lower N.upper →
-      (networkFlowMBP N hdeg c b).objective (fun a ↦ g a.2.2) =
-        ((TauCeti.assignmentCost c g : ℝ) : EReal) := by
+      (networkFlowGeneralMBP N hdeg cost b).objective (fun a ↦ g a.2.2) =
+        ((∑ x : V, ∑ y : V, ∑ e : N.Hom x y, cost e (g e) : ℝ) : EReal) := by
     intro g hg
     rw [MultiblockProblem.objective_def]
-    have hterm : ∀ a : NetworkArc N.Hom,
-        ((networkFlowMBP N hdeg c b).f a (g a.2.2) : EReal) +
-          (networkFlowMBP N hdeg c b).g a (g a.2.2) =
-          ((c a.2.2 * g a.2.2 : ℝ) : EReal) := fun ⟨x, y, e⟩ ↦ by
+    simp_rw [show ∀ a : NetworkArc N.Hom,
+        ((networkFlowGeneralMBP N hdeg cost b).f a (g a.2.2) : EReal) +
+          (networkFlowGeneralMBP N hdeg cost b).g a (g a.2.2) =
+          ((cost a.2.2 (g a.2.2) : ℝ) : EReal) from fun ⟨x, y, e⟩ ↦ by
       have hmem : g e ∈ Set.Icc (N.lower e) (N.upper e) := ⟨hg.1 _ _ e, hg.2 _ _ e⟩
-      simp [networkFlowMBP, VariationalAnalysis.charIndicator_of_mem hmem]
-    simp_rw [hterm]
-    have hsum_coe : ∀ (s : Finset (NetworkArc N.Hom)) (φ : NetworkArc N.Hom → ℝ),
-        ∑ a ∈ s, (φ a : EReal) = ((∑ a ∈ s, φ a : ℝ) : EReal) := by
-      intro s φ
-      induction s using Finset.induction_on with
-      | empty => simp
-      | insert a s ha ih => rw [Finset.sum_insert ha, Finset.sum_insert ha, ih, EReal.coe_add]
-    rw [hsum_coe, EReal.coe_eq_coe_iff, TauCeti.assignmentCost_def, Fintype.sum_sigma]
-    refine Finset.sum_congr rfl fun x _ ↦ ?_
-    rw [Fintype.sum_sigma]
-    refine Finset.sum_congr rfl fun y _ ↦ Finset.sum_congr rfl fun e _ ↦ by
-      simp [smul_eq_mul, mul_comm]
-  rw [MultiblockProblem.isOptimal_iff, TauCeti.ExcessFlow.isMinCost_iff]
-  have hf_feas : (networkFlowMBP N hdeg c b).IsFeasible (fun a ↦ f.val a.2.2) :=
-    (networkFlowMBP_isFeasible_iff_excessFlow N hdeg c b f.val).mpr ⟨f.mem_Icc, f.property.2⟩
-  have hf_con := ((networkFlowMBP N hdeg c b).isFeasible_iff _).mp hf_feas |>.1
+      simp [networkFlowGeneralMBP, VariationalAnalysis.charIndicator_of_mem hmem]]
+    rw [← netFlow_sum_coe, EReal.coe_eq_coe_iff, Fintype.sum_sigma]
+    exact Finset.sum_congr rfl fun x _ ↦ Fintype.sum_sigma _
+  rw [MultiblockProblem.isOptimal_iff]
+  have hf_con := ((networkFlowGeneralMBP N hdeg cost b).isFeasible_iff _).mp
+    ((networkFlowGeneralMBP_isFeasible_iff_excessFlow N hdeg cost b f.val).mpr
+      ⟨f.mem_Icc, f.property.2⟩) |>.1
   constructor
   · rintro ⟨_, hmin⟩ g
-    have hg_con : (networkFlowMBP N hdeg c b).IsConstraintFeasible (fun a ↦ g.val a.2.2) :=
-      ((networkFlowMBP N hdeg c b).isFeasible_iff _ |>.mp
-        ((networkFlowMBP_isFeasible_iff_excessFlow N hdeg c b g.val).mpr
-          ⟨g.mem_Icc, g.property.2⟩)).1
+    have hg_con := ((networkFlowGeneralMBP N hdeg cost b).isFeasible_iff _ |>.mp
+      ((networkFlowGeneralMBP_isFeasible_iff_excessFlow N hdeg cost b g.val).mpr
+        ⟨g.mem_Icc, g.property.2⟩)).1
     have hle := hmin (fun a ↦ g.val a.2.2) hg_con
     rwa [hobj_eq f.val f.mem_Icc, hobj_eq g.val g.mem_Icc, EReal.coe_le_coe_iff] at hle
   · intro hmin
@@ -1300,15 +1075,11 @@ theorem networkFlowMBP_isOptimal_iff_isMinCost {V : Type*} [DecidableEq V] [Fint
     · let gVal : N.Assignment ℝ := fun {x y} e ↦ x' ⟨x, y, e⟩
       have hg_mem : gVal ∈ Set.Icc N.lower N.upper :=
         ⟨fun {x y} e ↦ (hdom ⟨x, y, e⟩).1, fun {x y} e ↦ (hdom ⟨x, y, e⟩).2⟩
-      have hg_ex : TauCeti.excessAt gVal = -b := by
-        have hfeas' : (networkFlowMBP N hdeg c b).IsFeasible (fun a ↦ gVal a.2.2) :=
-          ((networkFlowMBP N hdeg c b).isFeasible_iff _).mpr ⟨hx', fun ⟨x, y, e⟩ ↦ by
-            have ha := hdom ⟨x, y, e⟩
-            change VariationalAnalysis.charIndicator (Set.Icc (N.lower e) (N.upper e))
-              (x' ⟨x, y, e⟩) ≠ ⊤
-            rw [ne_eq, VariationalAnalysis.charIndicator_eq_top_iff, not_not]
-            exact ha⟩
-        exact ((networkFlowMBP_isFeasible_iff_excessFlow N hdeg c b gVal).mp hfeas').2
+      have hg_ex : TauCeti.excessAt gVal = -b :=
+        ((networkFlowGeneralMBP_isFeasible_iff_excessFlow N hdeg cost b gVal).mp
+          (((networkFlowGeneralMBP N hdeg cost b).isFeasible_iff _).mpr ⟨hx', fun ⟨x, y, e⟩ ↦ by
+            simpa [networkFlowGeneralMBP, ne_eq, VariationalAnalysis.charIndicator_eq_top_iff]
+              using hdom ⟨x, y, e⟩⟩)).2
       have hle := hmin ⟨gVal, hg_mem, hg_ex⟩
       have hx'_eq : (fun a ↦ gVal a.2.2) = x' := by ext a; rfl
       rw [hobj_eq f.val f.mem_Icc, ← hx'_eq, hobj_eq gVal hg_mem, EReal.coe_le_coe_iff]
@@ -1316,27 +1087,44 @@ theorem networkFlowMBP_isOptimal_iff_isMinCost {V : Type*} [DecidableEq V] [Fint
     · push Not at hdom
       rcases hdom with ⟨a₀, ha₀⟩
       rw [hobj_eq f.val f.mem_Icc, MultiblockProblem.objective_def,
-        ← Finset.add_sum_erase _ _ (Finset.mem_univ a₀)]
-      have htop : (networkFlowMBP N hdeg c b).g a₀ (x' a₀) = ⊤ := by
-        simp [networkFlowMBP, VariationalAnalysis.charIndicator_of_notMem ha₀]
-      rw [htop, EReal.coe_add_top]
+        ← Finset.add_sum_erase _ _ (Finset.mem_univ a₀),
+        show (networkFlowGeneralMBP N hdeg cost b).g a₀ (x' a₀) = ⊤ by
+          simp [networkFlowGeneralMBP, VariationalAnalysis.charIndicator_of_notMem ha₀],
+        EReal.coe_add_top]
       have hge : ((∑ a ∈ Finset.univ.erase a₀,
-          (networkFlowMBP N hdeg c b).f a (x' a) : ℝ) : EReal) ≤
+          (networkFlowGeneralMBP N hdeg cost b).f a (x' a) : ℝ) : EReal) ≤
           ∑ a ∈ Finset.univ.erase a₀,
-            (((networkFlowMBP N hdeg c b).f a (x' a) : EReal) +
-              (networkFlowMBP N hdeg c b).g a (x' a)) := by
-        have hsum_coe : ∀ s : Finset (NetworkArc N.Hom),
-            ((∑ a ∈ s, (networkFlowMBP N hdeg c b).f a (x' a) : ℝ) : EReal) =
-              ∑ a ∈ s, ((networkFlowMBP N hdeg c b).f a (x' a) : EReal) := fun s ↦ by
-          induction s using Finset.induction_on with
-          | empty => simp
-          | insert a s ha ih =>
-            rw [Finset.sum_insert ha, Finset.sum_insert ha, ← ih, EReal.coe_add]
-        rw [hsum_coe]
+            (((networkFlowGeneralMBP N hdeg cost b).f a (x' a) : EReal) +
+              (networkFlowGeneralMBP N hdeg cost b).g a (x' a)) := by
+        rw [netFlow_sum_coe]
         exact Finset.sum_le_sum fun a _ ↦ le_add_of_nonneg_right
-          (by simp [networkFlowMBP, VariationalAnalysis.charIndicator_nonneg])
+          (by simp [networkFlowGeneralMBP, VariationalAnalysis.charIndicator_nonneg])
       rw [EReal.top_add_of_ne_bot (ne_bot_of_le_ne_bot (EReal.coe_ne_bot _) hge)]
       exact le_top
+
+/-- Exact feasibility equivalence between `networkFlowMBP` (Eq. (7)) and
+`TauCeti.ExcessFlow N.lower N.upper (-b)` (since `TauCeti.excessAt f i` is incoming minus
+outgoing whereas Eq. (7) uses outgoing minus incoming `= b i`). -/
+theorem networkFlowMBP_isFeasible_iff_excessFlow {V : Type*} [DecidableEq V] [Fintype V]
+    (N : TauCeti.Network ℝ V) [∀ x y, Fintype (N.Hom x y)]
+    (hdeg : ∀ i : V, 2 ≤ (networkNodeIncidentArcs N.Hom i).card)
+    (c : N.Assignment ℝ) (b : V → ℝ) (f : N.Assignment ℝ) :
+    (networkFlowMBP N hdeg c b).IsFeasible (fun a ↦ f a.2.2) ↔
+      f ∈ Set.Icc N.lower N.upper ∧ TauCeti.excessAt f = -b :=
+  networkFlowGeneralMBP_isFeasible_iff_excessFlow N hdeg (fun _ _ e x ↦ c e * x) b f
+
+/-- Exact global optimality equivalence between `networkFlowMBP` and
+`TauCeti.ExcessFlow.IsMinCost` on `TauCeti.Network` (`main.tex` lines 358--373, 1028). -/
+theorem networkFlowMBP_isOptimal_iff_isMinCost {V : Type*} [DecidableEq V] [Fintype V]
+    (N : TauCeti.Network ℝ V) [∀ x y, Fintype (N.Hom x y)]
+    (hdeg : ∀ i : V, 2 ≤ (networkNodeIncidentArcs N.Hom i).card)
+    (c : N.Assignment ℝ) (b : V → ℝ)
+    (f : TauCeti.ExcessFlow N.lower N.upper (-b)) :
+    (networkFlowMBP N hdeg c b).IsOptimal (fun a ↦ f.val a.2.2) ↔
+      TauCeti.ExcessFlow.IsMinCost c f := by
+  rw [networkFlowMBP_eq_networkFlowGeneralMBP, networkFlowGeneralMBP_isOptimal_iff,
+    TauCeti.ExcessFlow.isMinCost_iff]
+  exact forall_congr' fun g ↦ by simp only [TauCeti.assignmentCost_def, smul_eq_mul, mul_comm]
 
 /-- Dual hypergraph of a loopless directed graph (`main.tex` line 372): vertices are arcs
 `NetworkArc Q`, and each node `i : V` yields the hyper-edge `{a | a.1 = i} ⊔ {a | a.2.1 = i}`. -/
@@ -1348,6 +1136,33 @@ def networkDualHypergraph {V : Type*} (Q : V → V → Type*) : Hypergraph (Netw
 
 /-- Exact isomorphism between the dual hypergraph `networkDualHypergraph N.Hom` (`main.tex` line
 372, with disjoint outgoing/incoming arc sets when `N.Hom` is loopless) and
+`(networkFlowGeneralMBP N hdeg cost b).couplingHypergraph`. -/
+theorem networkFlowGeneralMBP_dualHypergraph_equiv {V : Type*} [DecidableEq V] [Fintype V]
+    (N : TauCeti.Network ℝ V) [∀ x y, Fintype (N.Hom x y)]
+    (hloopless : ∀ v : V, IsEmpty (N.Hom v v))
+    (hdeg : ∀ i : V, 2 ≤ (networkNodeIncidentArcs N.Hom i).card)
+    (cost : ∀ ⦃x y : V⦄, N.Hom x y → ℝ → ℝ) (b : V → ℝ) :
+    (∀ i : V, Disjoint { a : NetworkArc N.Hom | a.1 = i } { a : NetworkArc N.Hom | a.2.1 = i }) ∧
+      (networkDualHypergraph N.Hom).image (Equiv.refl (NetworkArc N.Hom)) =
+        (networkFlowGeneralMBP N hdeg cost b).couplingHypergraph := by
+  refine ⟨fun i ↦ Set.disjoint_left.mpr fun ⟨x, y, e⟩ hx hy ↦ ?_, ?_⟩
+  · change x = i at hx; change y = i at hy; subst hx; rw [hy] at e; exact (hloopless x).false e
+  · ext s
+    · rw [Hypergraph.image_vertexSet, Equiv.coe_refl, Set.image_id,
+        MultiblockProblem.couplingHypergraph_vertexSet]
+      rfl
+    · simp only [Hypergraph.mem_edgeSet_image, Equiv.coe_refl, networkDualHypergraph,
+        MultiblockProblem.mem_couplingHypergraph_edgeSet_iff, Set.mem_range]
+      constructor
+      · rintro ⟨_, ⟨i, rfl⟩, heq⟩; refine ⟨i, ?_⟩
+        rw [← heq]; ext a; change a ∈ networkNodeIncidentArcs N.Hom i ↔ _
+        simp [networkNodeIncidentArcs]
+      · rintro ⟨i, hi⟩; refine ⟨_, ⟨i, rfl⟩, ?_⟩
+        rw [← hi]; ext a; change _ ↔ a ∈ networkNodeIncidentArcs N.Hom i
+        simp [networkNodeIncidentArcs]
+
+/-- Exact isomorphism between the dual hypergraph `networkDualHypergraph N.Hom` (`main.tex` line
+372, with disjoint outgoing/incoming arc sets when `N.Hom` is loopless) and
 `(networkFlowMBP N hdeg c b).couplingHypergraph`. -/
 theorem networkFlow_dualHypergraph_equiv {V : Type*} [DecidableEq V] [Fintype V]
     (N : TauCeti.Network ℝ V) [∀ x y, Fintype (N.Hom x y)]
@@ -1356,33 +1171,11 @@ theorem networkFlow_dualHypergraph_equiv {V : Type*} [DecidableEq V] [Fintype V]
     (c : N.Assignment ℝ) (b : V → ℝ) :
     (∀ i : V, Disjoint { a : NetworkArc N.Hom | a.1 = i } { a : NetworkArc N.Hom | a.2.1 = i }) ∧
       (networkDualHypergraph N.Hom).image (Equiv.refl (NetworkArc N.Hom)) =
-        (networkFlowMBP N hdeg c b).couplingHypergraph := by
-  refine ⟨fun i ↦ Set.disjoint_left.mpr fun ⟨x, y, e⟩ hx hy ↦ ?_, ?_⟩
-  · change x = i at hx; change y = i at hy
-    subst hx
-    rw [hy] at e
-    exact (hloopless x).false e
-  · ext s
-    · rw [Hypergraph.image_vertexSet, Equiv.coe_refl, Set.image_id]
-      have h1 : (networkDualHypergraph N.Hom).vertexSet = Set.univ := rfl
-      have h2 : (networkFlowMBP N hdeg c b).couplingHypergraph.vertexSet = Set.univ := rfl
-      rw [h1, h2]
-    · simp only [Hypergraph.mem_edgeSet_image, Equiv.coe_refl, networkDualHypergraph,
-        MultiblockProblem.mem_couplingHypergraph_edgeSet_iff, Set.mem_range]
-      constructor
-      · rintro ⟨e', ⟨i, rfl⟩, heq⟩
-        refine ⟨i, ?_⟩
-        rw [← heq]; ext a
-        change a ∈ networkNodeIncidentArcs N.Hom i ↔ _
-        simp [networkNodeIncidentArcs]
-      · rintro ⟨i, hi⟩
-        refine ⟨_, ⟨i, rfl⟩, ?_⟩
-        rw [← hi]; ext a
-        change _ ↔ a ∈ networkNodeIncidentArcs N.Hom i
-        simp [networkNodeIncidentArcs]
+        (networkFlowMBP N hdeg c b).couplingHypergraph :=
+  networkFlowGeneralMBP_dualHypergraph_equiv N hloopless hdeg (fun _ _ e x ↦ c e * x) b
 
 /-- Equality-LP ADMM reduction to Augmented Lagrangian Method (`main.tex` line 1028): when
-`lb = ub` in `\eqref{eq: naive}`, the `z`-block is uniquely pinned to `lb` on `Z`, ADMM's `x`-step
+`lb = ub` in Eq. (24), the `z`-block is uniquely pinned to `lb` on `Z`, ADMM's `x`-step
 reduces to minimizing the ALM objective whose quadratic term is
 `(ρ / 2) • ‖A x - lb‖ ^ 2 = (ρ / 2) • ⟪x, (Aᵀ * A) x⟫ + ...` with Hessian `ρ • (Aᵀ * A)`. -/
 theorem equalityLp_admm_reduces_to_alm {m n : ℕ} (c : Fin n → ℝ)
@@ -1399,13 +1192,10 @@ theorem equalityLp_admm_reduces_to_alm {m n : ℕ} (c : Fin n → ℝ)
         ⟪A.toEuclideanLin x, A.toEuclideanLin x⟫_ℝ = ⟪x, (Aᵀ * A).toEuclideanLin x⟫_ℝ) := by
   refine ⟨fun z hz ↦ ?_, fun hadmm ↦ ?_, fun x ↦ ?_⟩
   · apply WithLp.ofLp_injective 2; funext i
-    have hzi := hz i; change lb i ≤ z.ofLp i ∧ z.ofLp i ≤ lb i at hzi
-    exact le_antisymm hzi.2 hzi.1
+    exact le_antisymm (hz i).2 (hz i).1
   · rw [TwoBlockProblem.isADMMStep_iff] at hadmm
     have hz_eq : zNext_z = WithLp.toLp 2 lb := by
-      apply WithLp.ofLp_injective 2; funext i
-      have hzi := hadmm.2.2.1 i; change lb i ≤ zNext_z.ofLp i ∧ zNext_z.ofLp i ≤ lb i at hzi
-      exact le_antisymm hzi.2 hzi.1
+      apply WithLp.ofLp_injective 2; funext i; exact le_antisymm (hadmm.2.2.1 i).2 (hadmm.2.2.1 i).1
     refine ⟨hz_eq, ?_⟩
     have hlam : lamNext = lam + ρ • ((naiveLpTwoBlockProblem c A lb lb l u).A xNext +
         (naiveLpTwoBlockProblem c A lb lb l u).B zNext_z -
@@ -1416,9 +1206,7 @@ theorem equalityLp_admm_reduces_to_alm {m n : ℕ} (c : Fin n → ℝ)
   · have hadj : A.toEuclideanLin.adjoint = Aᵀ.toEuclideanLin := by
       rw [← Matrix.toEuclideanLin_conjTranspose_eq_adjoint]; rfl
     have hmul : (Aᵀ * A).toEuclideanLin = Aᵀ.toEuclideanLin.comp A.toEuclideanLin := by
-      ext v i
-      change ((Aᵀ * A) *ᵥ v.ofLp) i = (Aᵀ *ᵥ (A *ᵥ v.ofLp)) i
-      rw [Matrix.mulVec_mulVec]
+      ext v i; change ((Aᵀ * A) *ᵥ v.ofLp) i = (Aᵀ *ᵥ (A *ᵥ v.ofLp)) i; rw [Matrix.mulVec_mulVec]
     rw [hmul, LinearMap.comp_apply, ← hadj, LinearMap.adjoint_inner_right]
 
 /-- Concrete directed 3-node, 3-arc network incidence matrix `A` (`main.tex` line 1028) showing
@@ -1426,10 +1214,7 @@ that $A^\top A$ is non-diagonal (`(Aᵀ * A) 0 1 ≠ 0`). -/
 theorem incidence_gram_nondiagonal_witness :
     let A : Matrix (Fin 3) (Fin 3) ℝ := Matrix.of fun i j ↦
       match i, j with
-      | 0, 0 => 1 | 0, 2 => -1
-      | 1, 0 => -1 | 1, 1 => 1
-      | 2, 1 => -1 | 2, 2 => 1
-      | _, _ => 0
+      | 0, 0 => 1 | 0, 2 => -1 | 1, 0 => -1 | 1, 1 => 1 | 2, 1 => -1 | 2, 2 => 1 | _, _ => 0
     (Aᵀ * A) 0 1 = -1 ∧ (Aᵀ * A) 0 1 ≠ 0 := by
   intro A
   have hval : (Aᵀ * A) 0 1 = -1 := by
@@ -1448,11 +1233,57 @@ theorem cycleUnion_connected_and_degree_ge_two :
         ∀ v : Fin (m + 3), 2 ≤ (SimpleGraph.cycleGraph (m + 3) ⊔ Eextra).degree v) := by
   refine ⟨fun Eextra ↦ (SimpleGraph.connected_cycleGraph_add_one).mono le_sup_left,
     fun {m} Eextra _ ↦ ?_⟩
-  have hle :
-      SimpleGraph.cycleGraph (m + 3) ≤ SimpleGraph.cycleGraph (m + 3) ⊔ Eextra := le_sup_left
+  have hle := @le_sup_left _ _ (SimpleGraph.cycleGraph (m + 3)) Eextra
   refine ⟨(SimpleGraph.connected_cycleGraph_add_one (n := m + 2)).mono hle, fun v ↦ ?_⟩
-  have hdeg := SimpleGraph.degree_le_of_le (v := v) hle
-  rwa [SimpleGraph.cycleGraph_degree_three_le] at hdeg
+  simpa [SimpleGraph.cycleGraph_degree_three_le] using SimpleGraph.degree_le_of_le (v := v) hle
+
+/-- Concrete 3-node loopless directed-cycle witness for Example 2 & Sec. 3.2: unit circulation
+`f ≡ 1` optimizes both nonlinear `cost e x = x ^ 2` (`networkFlowGeneralMBP`) and linear `c ≡ 2`
+(`networkFlowMBP` / `TauCeti.ExcessFlow.IsMinCost`), matching `networkDualHypergraph`. -/
+theorem networkFlow_concrete_witness :
+    let N : TauCeti.Network ℝ (Fin 3) :=
+      { Hom := fun x y ↦ { _k : Fin 1 // y = x + 1 }, lower := fun _ _ _ ↦ 1,
+        upper := fun _ _ _ ↦ 3, lower_le_upper := fun _ ↦ by norm_num }
+    ∃ (hdeg : ∀ i : Fin 3, 2 ≤ (networkNodeIncidentArcs N.Hom i).card)
+      (f : TauCeti.ExcessFlow N.lower N.upper (-0)),
+      (networkFlowGeneralMBP N hdeg (fun _ _ _ x ↦ x ^ 2) 0).IsOptimal (fun a ↦ f.val a.2.2) ∧
+        (networkFlowMBP N hdeg (fun _ _ _ ↦ (2 : ℝ)) 0).IsOptimal (fun a ↦ f.val a.2.2) ∧
+        TauCeti.ExcessFlow.IsMinCost (fun _ _ _ ↦ (2 : ℝ)) f ∧
+        (networkDualHypergraph N.Hom).image (Equiv.refl (NetworkArc N.Hom)) =
+          (networkFlowGeneralMBP N hdeg (fun _ _ _ x ↦ x ^ 2) 0).couplingHypergraph := by
+  let N : TauCeti.Network ℝ (Fin 3) :=
+    { Hom := fun x y ↦ { _k : Fin 1 // y = x + 1 }, lower := fun _ _ _ ↦ 1,
+      upper := fun _ _ _ ↦ 3, lower_le_upper := fun _ ↦ by norm_num }
+  have hdeg : ∀ i : Fin 3, 2 ≤ (networkNodeIncidentArcs N.Hom i).card := fun i ↦
+    two_le_card_networkNodeIncidentArcs N.Hom
+      (a₁ := ⟨i, i + 1, ⟨0, rfl⟩⟩) (a₂ := ⟨i - 1, i, ⟨0, (sub_add_cancel i 1).symm⟩⟩)
+      (fun h ↦ absurd (sub_eq_self.mp (congr_arg Sigma.fst h).symm) (by decide))
+      (Or.inl rfl) (Or.inr rfl)
+  let fVal : N.Assignment ℝ := fun _ _ _ ↦ 1
+  have hcard : ∀ x y : Fin 3,
+      (∑ _e : N.Hom x y, (1 : ℝ)) = if y = x + 1 then 1 else 0 := fun x y ↦ by
+    by_cases h : y = x + 1
+    · have : Unique (N.Hom x y) := ⟨⟨⟨0, h⟩⟩, fun ⟨k, _⟩ ↦ Subtype.ext (Fin.eq_zero k)⟩
+      simp [h]
+    · have : IsEmpty (N.Hom x y) := ⟨fun ⟨_, hy⟩ ↦ h hy⟩; simp [h]
+  have hex : TauCeti.excessAt fVal = -0 := by
+    funext i; rw [TauCeti.excessAt_def]; simp_rw [fVal, hcard, Fin.sum_univ_three]
+    fin_cases i <;> simp
+  let f : TauCeti.ExcessFlow N.lower N.upper (-0) :=
+    ⟨fVal, ⟨fun _ _ _ ↦ le_rfl, fun _ _ _ ↦ by norm_num⟩, hex⟩
+  have hnl := (networkFlowGeneralMBP_isOptimal_iff N hdeg (fun _ _ _ x ↦ x ^ 2) 0 f).mpr fun g ↦
+    Finset.sum_le_sum fun x _ ↦ Finset.sum_le_sum fun y _ ↦ Finset.sum_le_sum fun e _ ↦ by
+      have hg : (1 : ℝ) ≤ g.val e := g.mem_Icc.1 _ _ e; nlinarith [sq_nonneg (g.val e - 1)]
+  have hmc : TauCeti.ExcessFlow.IsMinCost (fun _ _ _ ↦ (2 : ℝ)) f := by
+    rw [TauCeti.ExcessFlow.isMinCost_iff]
+    exact fun g ↦ Finset.sum_le_sum fun x _ ↦ Finset.sum_le_sum fun y _ ↦
+      Finset.sum_le_sum fun e _ ↦ by
+        simp only [smul_eq_mul]; linarith [show (1 : ℝ) ≤ g.val e from g.mem_Icc.1 _ _ e]
+  have hlin := (networkFlowMBP_isOptimal_iff_isMinCost N hdeg (fun _ _ _ ↦ (2 : ℝ)) 0 f).mpr hmc
+  have hloopless : ∀ v : Fin 3, IsEmpty (N.Hom v v) :=
+    fun v ↦ ⟨fun ⟨_, hv⟩ ↦ by fin_cases v <;> cases hv⟩
+  exact ⟨hdeg, f, hnl, hlin, hmc,
+    (networkFlowGeneralMBP_dualHypergraph_equiv N hloopless hdeg _ 0).2⟩
 
 end NetworkFlowSection
 

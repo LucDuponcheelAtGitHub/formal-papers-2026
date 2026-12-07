@@ -1,5 +1,7 @@
 # Blind Error Estimation for CUR Approximation (`arXiv:2609.23810`)
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of the paper *Blind error estimation for CUR approximation* (`arXiv:2609.23810`, staged 2026-09-20 source) by Lorenzo Lazzarino, Katherine J. Pearce, and Nathaniel Pritchard.
 
 ## Formalization Notes
@@ -12,7 +14,7 @@ None.
 
 - **Title**: *Blind error estimation for CUR approximation*
 - **Authors / Creators**: Lorenzo Lazzarino, Katherine J. Pearce, and Nathaniel Pritchard
-- **Source**: https://arxiv.org/abs/2609.23810 (`arXiv:2609.23810`, 2026-09-20)
+- **Source**: https://arxiv.org/abs/2609.23810 (`arXiv:2609.23810v1`, 2026-09-20)
 - **Copyright**: Copyright © 2026 Lorenzo Lazzarino, Katherine J. Pearce, and Nathaniel Pritchard (retained under the Creative Commons license).
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0), https://creativecommons.org/licenses/by/4.0/ (legal code: https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Disclaimer of Warranties**: The source material and this adapted work are provided "as-is" without warranties of any kind (Section 5 of CC BY 4.0).

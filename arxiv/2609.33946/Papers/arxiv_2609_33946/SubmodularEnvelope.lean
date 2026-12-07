@@ -22,12 +22,12 @@ covering:
 
 - **Scenario-requirement set function**: `submodularReqFn`,
   `submodularReqHyperFn`, Boolean-hypercube epigraph bridge `submodularHypercubeEpi` for
-  `\eqref{eq:genprob_chance}`, and  (`isSubmodular_submodularReqFn`,
+  Eq. (8), and Proposition 4.1 (`isSubmodular_submodularReqFn`,
   together with the sharpness counterexample `exists_not_isSubmodular_submodularReqFn_fin_two` when
   nonnegativity fails).
 - **Extended polymatroid and extended envelope**: `epmSet`
-  (, `\eqref{eq:epm}`), `extendedEnvFn` (, `\eqref{eq:ee}`),
-  and  (convexity, continuity, Boolean agreement, and the unit-cube
+  (Definition 4.1, Eq. (10)), `extendedEnvFn` (Definition 4.2, Eq. (11)),
+  and Proposition 4.2 (convexity, continuity, Boolean agreement, and the unit-cube
   epigraph hull `mem_convexHull_hypercubeEpigraph_submodularReqFn_iff`).
 
 ## Main declarations (in `namespace Papers.arxiv_2609_33946`)
@@ -41,12 +41,12 @@ covering:
 
 ## Formalization Notes
 
-Documents and resolves Erratum 1 in `main_R0.tex` (`arXiv:2609.33946v1`): missing $[0, 1]^N$ box
-restriction in (3)
+Documents and resolves Discrepancy 1 in `main_R0.tex` (`arXiv:2609.33946v1`): missing $[0, 1]^N$
+box restriction in Proposition 4.2(3) (`main_R0.tex:450`)
 (`exists_mem_epigraph_extendedEnvFn_notMem_convexHull`).
 -/
 
-@[expose] public section
+public section
 
 open scoped BigOperators Matrix ENNReal
 
@@ -65,7 +65,8 @@ noncomputable def submodularReqFn (h : Ω → ℝ) (S : Finset Ω) : ℝ := by
   classical exact if hS : S.Nonempty then S.sup' hS h else 0
 
 lemma submodularReqFn_def (h : Ω → ℝ) (S : Finset Ω) :
-    submodularReqFn h S = by classical exact if hS : S.Nonempty then S.sup' hS h else 0 := rfl
+    submodularReqFn h S = by classical exact if hS : S.Nonempty then S.sup' hS h else 0 := by
+  rw [submodularReqFn]
 
 @[simp, grind =]
 lemma submodularReqFn_empty (h : Ω → ℝ) : submodularReqFn h ∅ = 0 := by
@@ -157,7 +158,8 @@ noncomputable def submodularReqHyperFn [Fintype Ω] (h z : Ω → ℝ) : ℝ := 
 
 lemma submodularReqHyperFn_def [Fintype Ω] (h z : Ω → ℝ) :
     submodularReqHyperFn h z =
-      by classical exact submodularReqFn h (Finset.univ.filter fun ω ↦ z ω = 1) := rfl
+      by classical exact submodularReqFn h (Finset.univ.filter fun ω ↦ z ω = 1) := by
+  rw [submodularReqHyperFn]
 
 @[simp, grind =]
 lemma submodularReqHyperFn_zero [Fintype Ω] (h : Ω → ℝ) :
@@ -180,7 +182,8 @@ noncomputable def submodularHypercubeEpi [Fintype Ω] (h : Ω → ℝ) : Set (�
   Prod.swap '' hypercubeEpigraph (submodularReqFn h)
 
 lemma submodularHypercubeEpi_def [Fintype Ω] (h : Ω → ℝ) :
-    submodularHypercubeEpi h = Prod.swap '' hypercubeEpigraph (submodularReqFn h) := rfl
+    submodularHypercubeEpi h = Prod.swap '' hypercubeEpigraph (submodularReqFn h) := by
+  rw [submodularHypercubeEpi]
 
 @[simp, grind =]
 lemma mem_submodularHypercubeEpi_iff [Fintype Ω] {h : Ω → ℝ} {q : ℝ × (Ω → ℝ)} :
@@ -230,6 +233,7 @@ theorem isDetEquivFeasible_nonRecourse_mem_submodularHypercubeEpi {m n : Type*} 
     (hfeas : IsDetEquivFeasible X (fun ω ↦ nonRecourseScenarioSet A (b ω)) p ε x β) :
     ((A *ᵥ x) i, fun ω ↦ 1 - β ω) ∈ submodularHypercubeEpi (fun ω ↦ b ω i) := by
   classical
+  rw [isDetEquivFeasible_iff] at hfeas
   obtain ⟨-, hbin, himp, hbudget⟩ := hfeas
   have hex_zero : ∃ ω₀, β ω₀ = 0 := by
     by_contra hnone
@@ -238,7 +242,7 @@ theorem isDetEquivFeasible_nonRecourse_mem_submodularHypercubeEpi {m n : Type*} 
     have h1 : ∑ ω, p ω * β ω = 1 := by simp [hall1, hsum]
     linarith
   obtain ⟨ω₀, hω₀⟩ := hex_zero
-  have hy_nn : 0 ≤ (A *ᵥ x) i := (hb ω₀).trans ((himp ω₀ hω₀) i)
+  have hy_nn : 0 ≤ (A *ᵥ x) i := (hb ω₀).trans ((mem_nonRecourseScenarioSet_iff.mp (himp ω₀ hω₀)) i)
   rw [mem_submodularHypercubeEpi_iff]
   refine ⟨fun ω ↦ (hbin ω).one_sub, ?_⟩
   rw [submodularReqHyperFn_def, submodularReqFn_le_iff hy_nn]
@@ -246,7 +250,7 @@ theorem isDetEquivFeasible_nonRecourse_mem_submodularHypercubeEpi {m n : Type*} 
   have h0 : β ω = 0 := by
     have h1 := (Finset.mem_filter.mp hω).2
     linarith
-  exact (himp ω h0) i
+  exact (mem_nonRecourseScenarioSet_iff.mp (himp ω h0)) i
 
 end SubmodularReqFn
 
@@ -263,14 +267,15 @@ def epmSet (h : Ω → ℝ) : Set (Ω → ℝ) :=
 
 lemma epmSet_def (h : Ω → ℝ) :
     epmSet h =
-      {π | ∀ z : Ω → ℝ, (∀ ω, Optimization.IsBinary (z ω)) → π ⬝ᵥ z ≤ submodularReqHyperFn h z} :=
-  rfl
+      {π | ∀ z : Ω → ℝ,
+        (∀ ω, Optimization.IsBinary (z ω)) → π ⬝ᵥ z ≤ submodularReqHyperFn h z} := by
+  rw [epmSet]
 
 @[simp, grind =]
 lemma mem_epmSet_iff_hypercube {h : Ω → ℝ} {π : Ω → ℝ} :
     π ∈ epmSet h ↔
-      ∀ z : Ω → ℝ, (∀ ω, Optimization.IsBinary (z ω)) → π ⬝ᵥ z ≤ submodularReqHyperFn h z :=
-  Iff.rfl
+      ∀ z : Ω → ℝ, (∀ ω, Optimization.IsBinary (z ω)) → π ⬝ᵥ z ≤ submodularReqHyperFn h z := by
+  rw [epmSet_def]; rfl
 
 /-- `epmSet h` coincides identically with `extendedPolymatroid (submodularReqFn h)`. -/
 theorem epmSet_eq_extendedPolymatroid (h : Ω → ℝ) :
@@ -314,7 +319,8 @@ noncomputable def extendedEnvFn (h z : Ω → ℝ) : ℝ :=
 
 lemma extendedEnvFn_def (h z : Ω → ℝ) :
     extendedEnvFn h z =
-      sSup ((fun π : Ω → ℝ ↦ π ⬝ᵥ z) '' Set.extremePoints ℝ (epmSet h)) := rfl
+      sSup ((fun π : Ω → ℝ ↦ π ⬝ᵥ z) '' Set.extremePoints ℝ (epmSet h)) := by
+  rw [extendedEnvFn]
 
 @[simp, grind =]
 lemma extendedEnvFn_zero (h : Ω → ℝ) : extendedEnvFn h 0 = 0 := by
@@ -412,7 +418,7 @@ theorem mem_convexHull_hypercubeEpigraph_submodularReqFn_iff {h : Ω → ℝ}
   exact mem_convexHull_hypercubeEpigraph_iff (submodularReqFn_empty h)
     (isSubmodular_submodularReqFn hh)
 
-/-- **Erratum 1 counterexample**: the unboxed global epigraph `{q | extendedEnvFn h q.1 ≤ q.2}`
+/-- **Discrepancy 1 counterexample**: the unboxed global epigraph `{q | extendedEnvFn h q.1 ≤ q.2}`
 strictly contains `convexHull ℝ (hypercubeEpigraph (submodularReqFn h))` even when `0 ≤ h` and
 `h` is ordered (`h 0 ≥ h 1`): on `Fin 2` with `h = ![1, 1]`, `((2, 0), extendedEnvFn h (2, 0))` lies
 in the global epigraph but outside the convex hull. -/

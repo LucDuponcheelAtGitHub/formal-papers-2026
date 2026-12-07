@@ -1,7 +1,7 @@
 module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Leyou Xu, Bo Zhou, "Positive discrepancy of
-   graphs far from Turán graphs", arXiv:2610.02681 (v2), https://arxiv.org/abs/2610.02681v2. Original
+   graphs far from Turán graphs", arXiv:2610.02681 (v1), https://arxiv.org/abs/2610.02681v1. Original
    paper copyright (c) 2026 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -25,7 +25,7 @@ import TauCeti.Analysis.Matrix.EuclideanLin
 /-!
 # Spectral Tail Compression and Polynomial Tail Decay
 
-This module formalizes Appendix A (Lemmas A.1 and A.2) of `arXiv:2610.02681v2` under
+This module formalizes Appendix A (Lemmas A.1 and A.2) of `arXiv:2610.02681v1` under
 standard Lean axioms:
 
 * **Spectral tail sums and basic bounds** (`appendixNStar`, `eigTailSum`): monotonicity and

@@ -46,11 +46,10 @@ the MPIS-driven excessive decomposition, structural symmetry of the
 ## Source correspondence
 
 Corresponds to `GridModelFinal_rev.tex`:
-- Section 3 (, lines 335--337): DM-irreducibility.
-- Section 8 (, ,
-  , lines 1520--1600): $D/E$ symmetry, matching uniqueness, and
-  DM--excessive equivalence.
-- Section 8 (, lines 1826--1835): DM-irreducible--atomic equivalence.
+- Section 3 (Definition 3.8, lines 335--337): DM-irreducibility.
+- Section 8 (Theorem 8.1, Corollary 8.2, Theorem 8.3, lines 1520--1600): $D/E$ symmetry,
+  matching uniqueness, and DM--excessive equivalence.
+- Section 8 (Corollary 8.16, lines 1826--1835): DM-irreducible--atomic equivalence.
 
 ## Formalization Notes
 
@@ -71,7 +70,7 @@ def dmAltCol (G : SimpleGraph V) (T₀ : Brick V) (M₀ : Finset (V × V)) (u v 
 
 theorem dmAltCol_def (G : SimpleGraph V) (T₀ : Brick V) (M₀ : Finset (V × V)) (u v : V) :
     dmAltCol G T₀ M₀ u v ↔ ∃ y ∈ T₀.row, G.Adj u y ∧ (y, v) ∈ M₀ := Iff.rfl
-@[simp, grind =] theorem dmAltCol_iff {G : SimpleGraph V} {T₀ : Brick V}
+@[grind =] theorem dmAltCol_iff {G : SimpleGraph V} {T₀ : Brick V}
     {M₀ : Finset (V × V)} {u v : V} :
     dmAltCol G T₀ M₀ u v ↔ ∃ y ∈ T₀.row, G.Adj u y ∧ (y, v) ∈ M₀ := Iff.rfl
 
@@ -110,7 +109,7 @@ def dmAltRow (G : SimpleGraph V) (T₀ : Brick V) (M₀ : Finset (V × V)) (u v 
 
 theorem dmAltRow_def (G : SimpleGraph V) (T₀ : Brick V) (M₀ : Finset (V × V)) (u v : V) :
     dmAltRow G T₀ M₀ u v ↔ ∃ x ∈ T₀.col, G.Adj x u ∧ (v, x) ∈ M₀ := Iff.rfl
-@[simp, grind =] theorem dmAltRow_iff {G : SimpleGraph V} {T₀ : Brick V}
+@[grind =] theorem dmAltRow_iff {G : SimpleGraph V} {T₀ : Brick V}
     {M₀ : Finset (V × V)} {u v : V} :
     dmAltRow G T₀ M₀ u v ↔ ∃ x ∈ T₀.col, G.Adj x u ∧ (v, x) ∈ M₀ := Iff.rfl
 
@@ -385,10 +384,10 @@ private lemma dm_dCol_eq_head_of_btf [DecidableEq V] {G : SimpleGraph V} {T₀ D
   obtain ⟨x, hxD, hadj⟩ := (hno_b D hDmem).2 y hyD
   exact mem_dmDRow.mpr ⟨(hbtf.1.isSubBrick hDmem).1 hyD, x, hcol_eq ▸ hxD, hadj⟩
 
-/-- Theorem  (MPIS $\Rightarrow$ DM): for any `ExcessiveDecomp G T₀`
-(`hle`, `hno_blocks`) and any maximum grid matching `M₀` of `T₀`, the Dulmage--Mendelsohn
-construction from `(T₀, M₀)` coincides with `dec.dBlock`, `dec.eBlock`, and (via embedded SCCs)
-`dec.cBlocks`. -/
+/-- Theorem 8.3 (MPIS $\Rightarrow$ DM, `GridModelFinal_rev.tex:1550-1557`): for any
+`ExcessiveDecomp G T₀` (`hle`, `hno_blocks`) and any maximum grid matching `M₀` of `T₀`, the
+Dulmage--Mendelsohn construction from `(T₀, M₀)` coincides with `dec.dBlock`, `dec.eBlock`, and
+(via embedded SCCs) `dec.cBlocks`. -/
 theorem dm_eq_excessiveDecomp [DecidableEq V] {G : SimpleGraph V} {T₀ : Brick V}
     (dec : ExcessiveDecomp G T₀) (hle : T₀.col.card ≤ T₀.row.card)
     (hno_blocks : ∀ B ∈ dec.toList, NoIsolated G B) {M₀ : Finset (V × V)}
@@ -732,10 +731,10 @@ theorem excessiveDecomp_eBlock_eq_of_hstrip {G : SimpleGraph V} {T₀ E' : Brick
     · exact Option.some.inj (hE.symm.trans hBE) ▸ hxB
   rw [hE, Brick.ext hrow_eq.symm hcol_eq.symm]
 
-/-- Theorem  (DM $\Rightarrow$ MPIS): for any maximum matching `M₀`
-and any oracle `𝒜`, the DM-blocks `(dmDBrick, dmEBrick, dmCoreCols/dmCoreRows)` match
-`dec := (excessiveDecompWith 𝒜 hle).1`, and under `¬ IsExcessive G T₀` any `D'`/`E'` matching
-the DM strip-hole invariants equals `dec.dBlock`/`dec.eBlock`. -/
+/-- Theorem 8.3 (DM $\Rightarrow$ MPIS, `GridModelFinal_rev.tex:1550-1557`): for any maximum
+matching `M₀` and any oracle `𝒜`, the DM-blocks `(dmDBrick, dmEBrick, dmCoreCols/dmCoreRows)`
+match `dec := (excessiveDecompWith 𝒜 hle).1`, and under `¬ IsExcessive G T₀` any `D'`/`E'`
+matching the DM strip-hole invariants equals `dec.dBlock`/`dec.eBlock`. -/
 theorem dm_to_excessiveDecomp [DecidableEq V] {G : SimpleGraph V} (𝒜 : MaxHoleAlg G)
     {T₀ : Brick V} (hle : T₀.col.card ≤ T₀.row.card) (hno : NoIsolated G T₀)
     {M₀ : Finset (V × V)} (hM₀ : IsMaxGridMatching G T₀ M₀) :
@@ -803,7 +802,7 @@ private lemma component_all_of_partition {G : SimpleGraph V} {T₀ : Brick V} {W
     exact ⟨fun hhor B hB ↦ ⟨(hatom B hB).1, hh hhor B hB, (hatom B hB).2.1⟩,
       fun hver B hB ↦ ⟨(hatom B hB).1, hv hver B hB, (hatom B hB).2.1⟩⟩
 
-/-- Structural symmetry of `D` and `E` (`Theorem \ref{cor:DE-symmetry}`, lines 1520--1530):
+/-- Structural symmetry of `D` and `E` (Theorem 8.1 / Corollary 4.3, lines 1520--1530):
 `D.transpose` and `E` are both vertical excessive bricks of imbalances `(deficit G T₀).toNat`
 and `(T₀.row.card - T₀.col.card) + (deficit G T₀).toNat`, admitting component brick partitions
 `W_D` and `W_E` into horizontal (resp. vertical) unbalanced atomic blocks whose imbalances sum to
@@ -835,9 +834,9 @@ theorem dBlock_eBlock_structural_symmetry {G : SimpleGraph V} {T₀ D E : Brick 
     (hWD.sum_imb_eq_imb_of_isExcessive hDexc).trans hDimb,
     (hWE.sum_imb_eq_imb_of_isExcessive hEexc).trans hEimb⟩
 
-/-- Definition : a brick `T₀` is *DM-irreducible* if it is grid
-connected (`IsGridConnected G T₀`) and every MPIS-driven excessive decomposition returns `[T₀]`.
--/
+/-- Definition 3.8 (`GridModelFinal_rev.tex:335-337`): a brick `T₀` is *DM-irreducible* if it is
+grid connected (`IsGridConnected G T₀`) and every MPIS-driven excessive decomposition returns
+`[T₀]`. -/
 def IsDMIrreducible (G : SimpleGraph V) (T₀ : Brick V) : Prop :=
   IsGridConnected G T₀ ∧ ∀ 𝒜 : MaxHoleAlg G, btfDecompWith G 𝒜 T₀ = [T₀]
 
@@ -845,7 +844,7 @@ theorem isDMIrreducible_def (G : SimpleGraph V) (T₀ : Brick V) :
     IsDMIrreducible G T₀ ↔
       IsGridConnected G T₀ ∧ ∀ 𝒜 : MaxHoleAlg G, btfDecompWith G 𝒜 T₀ = [T₀] := Iff.rfl
 
-@[simp, grind =] theorem isDMIrreducible_iff {G : SimpleGraph V} {T₀ : Brick V} :
+@[grind =] theorem isDMIrreducible_iff {G : SimpleGraph V} {T₀ : Brick V} :
     IsDMIrreducible G T₀ ↔
       IsGridConnected G T₀ ∧ ∀ 𝒜 : MaxHoleAlg G, btfDecompWith G 𝒜 T₀ = [T₀] := Iff.rfl
 
@@ -876,17 +875,16 @@ theorem isDMIrreducible_iff_connected_and_isExcessive {G : SimpleGraph V} {T₀ 
     IsDMIrreducible G T₀ ↔ (T₀.induceGraph (brickGraph G T₀)).Connected ∧ IsExcessive G T₀ := by
   rw [isDMIrreducible_iff_isGridConnected_and_isExcessive, isGridConnected_iff_connected hno]
 
-/-- Corollary : under `NoIsolated G T₀`, DM-irreducibility is equivalent
-to atomicity (`IsAtomic G T₀`). -/
+/-- Corollary 8.16 (`GridModelFinal_rev.tex:1826-1828`): under `NoIsolated G T₀`, DM-irreducibility
+is equivalent to atomicity (`IsAtomic G T₀`). -/
 theorem isDMIrreducible_iff_isAtomic {G : SimpleGraph V} {T₀ : Brick V} (hno : NoIsolated G T₀) :
     IsDMIrreducible G T₀ ↔ IsAtomic G T₀ := by
   rw [isDMIrreducible_iff_connected_and_isExcessive hno, isAtomic_iff]
 
-/-- Definition  / Corollary  in
-`ExcessiveDecomp` form: under `hle` and `NoIsolated G T₀`, `T₀` is DM-irreducible iff it is
-connected and for every `𝒜`, `(excessiveDecompWith 𝒜 hle).1` has `dBlock = none` and either a
-single balanced `C`-block `[T₀]` (`eBlock = none`) or a single vertical `E`-block `some T₀`
-(`cBlocks = []`). -/
+/-- Definition 3.8 / Corollary 8.16 in `ExcessiveDecomp` form: under `hle` and `NoIsolated G T₀`,
+`T₀` is DM-irreducible iff it is connected and for every `𝒜`, `(excessiveDecompWith 𝒜 hle).1` has
+`dBlock = none` and either a single balanced `C`-block `[T₀]` (`eBlock = none`) or a single
+vertical `E`-block `some T₀` (`cBlocks = []`). -/
 theorem isDMIrreducible_iff_excessiveDecompWith {G : SimpleGraph V} {T₀ : Brick V}
     (hle : T₀.col.card ≤ T₀.row.card) (hno : NoIsolated G T₀) :
     IsDMIrreducible G T₀ ↔

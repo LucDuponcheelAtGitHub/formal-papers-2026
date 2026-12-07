@@ -45,12 +45,12 @@ variance test (`arXiv:2609.16976`).
 
 ## Source correspondence
 
-* `Corollary \ref{co:ci}` (`manuscript.tex:730–754`): `measureReal_alphaSq_mem_confInterval`,
+* Corollary 3.12 (`manuscript.tex:730–754`): `measureReal_alphaSq_mem_confInterval`,
   `hasLaw_studentPivot`, `measureReal_theta_mem_abs_confInterval`,
   `measureReal_theta_mem_pivotalConfInterval`.
-* `Corollary \ref{co:tests}` (`manuscript.tex:756–778`): `testPower_twoSidedTTest_null_modelLaw`,
+* Corollary 3.13 (`manuscript.tex:756–778`): `testPower_twoSidedTTest_null_modelLaw`,
   `measureReal_twoSidedTTest_reject_null`, `measureReal_chiSqTest_reject_null`.
-* `Remark \ref{re:cicomment}` (`manuscript.tex:780–787`): `infoScalar_incr_relation`,
+* Remark 3.14 (`manuscript.tex:780–787`): `infoScalar_incr_relation`,
   `studentCIHalfWidth_eq_incr`.
 -/
 
@@ -116,7 +116,7 @@ private lemma chiSquaredMeasure_real_quantile_Icc {N : ℕ} (hN : 2 ≤ N) {β :
       (by linarith [hβ.1]) (by linarith [hβ.2])]
   ring
 
-/-- **Corollary `co:ci` (`eq:ci-alpha`, canonical law)**: exact `(1 - β)` confidence interval for
+/-- **Corollary 3.12 (Eq. (3.11), canonical law)**: exact `(1 - β)` confidence interval for
 `α²` under `modelLaw h H N θ α`. -/
 theorem measureReal_alphaSq_mem_confInterval_modelLaw {h : ℝ} (hh : 0 < h) {m : ℕ} (hm : 0 < m)
     {H : Fin m → ℝ} (hH : IsValidHurstVector H) {N : ℕ} (hN : 2 ≤ N) (θ : ℝ)
@@ -140,7 +140,7 @@ theorem measureReal_alphaSq_mem_confInterval_modelLaw {h : ℝ} (hh : 0 < h) {m 
   rw [hev, hlaw.measureReal_eq (p := fun q ↦ q ∈ Set.Icc _ _) measurableSet_Icc]
   exact chiSquaredMeasure_real_quantile_Icc hN hβ
 
-/-- **Corollary `co:ci` (`eq:ci-alpha`, process form)**: exact `(1 - β)` confidence interval for
+/-- **Corollary 3.12 (Eq. (3.11), process form)**: exact `(1 - β)` confidence interval for
 `α²` on `(Ω, P)`. -/
 theorem measureReal_alphaSq_mem_confInterval {Ω : Type*} [MeasurableSpace Ω] {m : ℕ} (hm : 0 < m)
     {H : Fin m → ℝ} (hH : IsValidHurstVector H) {B : Fin m → ℝ≥0 → Ω → ℝ} {P : Measure Ω}
@@ -167,7 +167,7 @@ theorem measureReal_alphaSq_mem_confInterval {Ω : Type*} [MeasurableSpace Ω] {
   rw [hev, hlaw.measureReal_eq (p := fun q ↦ q ∈ Set.Icc _ _) measurableSet_Icc]
   exact chiSquaredMeasure_real_quantile_Icc hN hβ
 
-/-- **Corollary `co:ci` (`eq:ci-theta` pivot, canonical law)**: under `modelLaw h H N θ α`
+/-- **Corollary 3.12 (Eq. (3.12) pivot, canonical law)**: under `modelLaw h H N θ α`
 (`2 ≤ N`, `α > 0`), `√d_N (θ̂ - θ) / α̃ ~ t_{N-1}`. -/
 theorem hasLaw_studentPivot_modelLaw {h : ℝ} (hh : 0 < h) {m : ℕ} (hm : 0 < m)
     {H : Fin m → ℝ} (hH : IsValidHurstVector H) {N : ℕ} (hN : 2 ≤ N) (θ : ℝ)
@@ -201,7 +201,7 @@ theorem hasLaw_studentPivot_modelLaw {h : ℝ} (hh : 0 < h) {m : ℕ} (hm : 0 < 
   dsimp only [Function.comp_apply] at hT
   rwa [hfun] at hT
 
-/-- **Corollary `co:ci` (`eq:ci-theta` pivot, process form)**: `√d_N (θ̂(Z) - θ) / α̃(Z) ~ t_{N-1}`
+/-- **Corollary 3.12 (Eq. (3.12) pivot, process form)**: `√d_N (θ̂(Z) - θ) / α̃(Z) ~ t_{N-1}`
 on `(Ω, P)`. -/
 theorem hasLaw_studentPivot {Ω : Type*} [MeasurableSpace Ω] {m : ℕ} (hm : 0 < m)
     {H : Fin m → ℝ} (hH : IsValidHurstVector H) {B : Fin m → ℝ≥0 → Ω → ℝ} {P : Measure Ω}
@@ -234,7 +234,7 @@ private lemma abs_studentPivot_le_iff {d_pos s_pos c thhat th : ℝ} (hd : 0 < d
     mul_comm (Real.sqrt d_pos) |thhat - th|, ← le_div_iff₀ hsqrt_d]
   simp only [mul_div_assoc]
 
-/-- **Corollary `co:ci` (`eq:ci-theta`, canonical law)**: exact `(1 - β)` confidence interval for
+/-- **Corollary 3.12 (Eq. (3.12), canonical law)**: exact `(1 - β)` confidence interval for
 `θ` under `modelLaw h H N θ α`. -/
 theorem measureReal_theta_mem_abs_confInterval_modelLaw {h : ℝ} (hh : 0 < h) {m : ℕ} (hm : 0 < m)
     {H : Fin m → ℝ} (hH : IsValidHurstVector H) {N : ℕ} (hN : 2 ≤ N) (θ : ℝ)
@@ -262,7 +262,7 @@ theorem measureReal_theta_mem_abs_confInterval_modelLaw {h : ℝ} (hh : 0 < h) {
     exact (abs_studentPivot_le_iff hd hs).symm
   rw [measureReal_congr hae, hcov]
 
-/-- **Corollary `co:ci` (`eq:ci-theta`, process form)**: exact `(1 - β)` confidence interval for
+/-- **Corollary 3.12 (Eq. (3.12), process form)**: exact `(1 - β)` confidence interval for
 `θ` on `(Ω, P)`. -/
 theorem measureReal_theta_mem_abs_confInterval {Ω : Type*} [MeasurableSpace Ω] {m : ℕ}
     (hm : 0 < m) {H : Fin m → ℝ} (hH : IsValidHurstVector H) {B : Fin m → ℝ≥0 → Ω → ℝ}
@@ -311,7 +311,7 @@ theorem mem_studentPivotalConfInterval_iff {N : ℕ} (hN : 2 ≤ N) {β : ℝ} (
     ← studentTCritical_def, abs_sub_le_iff]
   constructor <;> rintro ⟨h1, h2⟩ <;> exact ⟨by linarith, by linarith⟩
 
-/-- **Corollary `co:ci` (`eq:ci-theta` via `Statistics.pivotalConfInterval`, canonical law)**:
+/-- **Corollary 3.12 (Eq. (3.12) via `Statistics.pivotalConfInterval`, canonical law)**:
 exact `(1 - β)` coverage under `modelLaw h H N θ α`. -/
 theorem measureReal_theta_mem_pivotalConfInterval_modelLaw {h : ℝ} (hh : 0 < h) {m : ℕ}
     (hm : 0 < m) {H : Fin m → ℝ} (hH : IsValidHurstVector H) {N : ℕ} (hN : 2 ≤ N) (θ : ℝ)
@@ -324,7 +324,7 @@ theorem measureReal_theta_mem_pivotalConfInterval_modelLaw {h : ℝ} (hh : 0 < h
   simp_rw [mem_studentPivotalConfInterval_iff hN hβ]
   exact measureReal_theta_mem_abs_confInterval_modelLaw hh hm hH hN θ hα hβ
 
-/-- **Corollary `co:ci` (`eq:ci-theta` via `Statistics.pivotalConfInterval`, process form)**:
+/-- **Corollary 3.12 (Eq. (3.12) via `Statistics.pivotalConfInterval`, process form)**:
 exact `(1 - β)` coverage on `(Ω, P)`. -/
 theorem measureReal_theta_mem_pivotalConfInterval {Ω : Type*} [MeasurableSpace Ω] {m : ℕ}
     (hm : 0 < m) {H : Fin m → ℝ} (hH : IsValidHurstVector H) {B : Fin m → ℝ≥0 → Ω → ℝ}
@@ -342,7 +342,7 @@ end ConfidenceIntervals
 
 section RemarkCiComment
 
-/-- **Remark `re:cicomment`**: `√d_N = h √(1ᵀ C_N⁻¹ 1)` (`infoScalar_eq_incr`). -/
+/-- **Remark 3.14**: `√d_N = h √(1ᵀ C_N⁻¹ 1)` (`infoScalar_eq_incr`). -/
 theorem infoScalar_incr_relation {h : ℝ} (hh : 0 < h) {m : ℕ} (hm : 0 < m)
     {H : Fin m → ℝ} (hH : IsValidHurstVector H) (N : ℕ) :
     Real.sqrt (infoScalar h H N) =
@@ -351,7 +351,7 @@ theorem infoScalar_incr_relation {h : ℝ} (hh : 0 < h) {m : ℕ} (hm : 0 < m)
     (posDef_incrCovMatrix hh hm hH N).inv.posSemidef.dotProduct_mulVec_nonneg _
   rw [infoScalar_eq_incr hh hm hH N, Real.sqrt_mul (sq_nonneg h), Real.sqrt_sq hh.le]
 
-/-- **Remark `re:cicomment`**: explicit Toeplitz increment form of the studentized `(1 - β)`
+/-- **Remark 3.14**: explicit Toeplitz increment form of the studentized `(1 - β)`
 confidence interval half-width for `θ`. -/
 theorem studentCIHalfWidth_eq_incr {h : ℝ} (hh : 0 < h) {m : ℕ} (hm : 0 < m)
     {H : Fin m → ℝ} (hH : IsValidHurstVector H) (N : ℕ) (β : ℝ) (z : Fin N → ℝ) :
@@ -367,7 +367,7 @@ end RemarkCiComment
 section HypothesisTests
 
 /-- Two-sided Student-`t` test for `H₀ : θ = θ₀` against `H₁ : θ ≠ θ₀` at level `β`
-(`Corollary \ref{co:tests}(i)`). -/
+(Corollary 3.13(i)). -/
 noncomputable def twoSidedTTest (h : ℝ) {m : ℕ} (H : Fin m → ℝ) (N : ℕ) (θ₀ β : ℝ)
     (z : EuclideanSpace ℝ (Fin N)) : ℝ :=
   if studentTCritical β ((N : ℝ) - 1) <
@@ -437,7 +437,7 @@ theorem isRandomizedTest_twoSidedTTest (h : ℝ) {m : ℕ} (H : Fin m → ℝ) (
   rw [heq]
   exact isRandomizedTest_indicator_one hs
 
-/-- **Corollary `co:tests` (part i, exact size on `modelLaw`)**: under `θ = θ₀`, for EVERY
+/-- **Corollary 3.13 (part i, exact size on `modelLaw`)**: under `θ = θ₀`, for EVERY
 `α > 0`, `twoSidedTTest` has exact size `β`. -/
 theorem testPower_twoSidedTTest_null_modelLaw {h : ℝ} (hh : 0 < h) {m : ℕ} (hm : 0 < m)
     {H : Fin m → ℝ} (hH : IsValidHurstVector H) {N : ℕ} (hN : 2 ≤ N) (θ₀ : ℝ)
@@ -456,7 +456,7 @@ theorem testPower_twoSidedTTest_null_modelLaw {h : ℝ} (hh : 0 < h) {m : ℕ} (
   exact (hasLaw_studentPivot_modelLaw hh hm hH hN θ₀ hα).measureReal_studentTCritical_lt_abs
     hN1 hβ
 
-/-- **Corollary `co:tests` (part i, exact size on `(Ω, P)`)**: under `θ = θ₀`, for EVERY `α > 0`,
+/-- **Corollary 3.13 (part i, exact size on `(Ω, P)`)**: under `θ = θ₀`, for EVERY `α > 0`,
 the two-sided `t`-test has exact rejection probability `β`. -/
 theorem measureReal_twoSidedTTest_reject_null {Ω : Type*} [MeasurableSpace Ω] {m : ℕ}
     (hm : 0 < m) {H : Fin m → ℝ} (hH : IsValidHurstVector H) {B : Fin m → ℝ≥0 → Ω → ℝ}
@@ -470,7 +470,7 @@ theorem measureReal_twoSidedTTest_reject_null {Ω : Type*} [MeasurableSpace Ω] 
   (hasLaw_studentPivot hm hH hB hh hN θ₀ hα).measureReal_studentTCritical_lt_abs
     (nat_sub_one_pos hN) hβ
 
-/-- **Corollary `co:tests` (part ii, canonical law)**: for every `θ : ℝ`, the chi-square test of
+/-- **Corollary 3.13 (part ii, canonical law)**: for every `θ : ℝ`, the chi-square test of
 `H₀ : α² = α₀²` has exact size `β` under `modelLaw h H N θ α₀`. -/
 theorem measureReal_chiSqTest_reject_null_modelLaw {h : ℝ} (hh : 0 < h) {m : ℕ} (hm : 0 < m)
     {H : Fin m → ℝ} (hH : IsValidHurstVector H) {N : ℕ} (hN : 2 ≤ N) (θ : ℝ)
@@ -508,7 +508,7 @@ theorem measureReal_chiSqTest_reject_null_modelLaw {h : ℝ} (hh : 0 < h) {m : �
     measureReal_alphaSq_mem_confInterval_modelLaw hh hm hH hN θ hα₀ hβ]
   ring
 
-/-- **Corollary `co:tests` (part ii, process form)**: for every `θ : ℝ`, the chi-square test of
+/-- **Corollary 3.13 (part ii, process form)**: for every `θ : ℝ`, the chi-square test of
 `H₀ : α² = α₀²` has exact rejection probability `β` on `(Ω, P)`. -/
 theorem measureReal_chiSqTest_reject_null {Ω : Type*} [MeasurableSpace Ω] {m : ℕ} (hm : 0 < m)
     {H : Fin m → ℝ} (hH : IsValidHurstVector H) {B : Fin m → ℝ≥0 → Ω → ℝ} {P : Measure Ω}

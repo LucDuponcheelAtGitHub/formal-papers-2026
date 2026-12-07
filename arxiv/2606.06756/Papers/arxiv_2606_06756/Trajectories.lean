@@ -24,7 +24,7 @@ Formalization of Section 3.2 ("Behaviour of the constraint functions", including
 `\eqref{eq:z_P1}`, Tables 4--7, and the worked Region I trajectory from `(1, 1)`) of
 Regina S. Burachik, C. Yalçın Kaya, and Xuemei Liu,
 *A Primal--Dual Penalty Algorithm and Optimal Control of the Double Integrator*,
-`arXiv:2606.06756v1`.
+`arXiv:2606.06756v2`.
 
 ## Main declarations
 

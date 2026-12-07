@@ -24,7 +24,7 @@ import Mathlib.MeasureTheory.Integral.Layercake
 # Bahadur Estimates, Generalized Estimators, and Pointwise Risk Impossibility
 
 Formalization in Lean with standard axioms of Section 2 of Paul W. Vos,
-*A New Look at the Classical Estimation Problem* (`arXiv:2607.24890v1`).
+*A New Look at the Classical Estimation Problem* (`arXiv:2607.24890v2`).
 
 ## Main declarations
 

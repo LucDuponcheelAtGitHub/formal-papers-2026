@@ -1,15 +1,17 @@
-# Formalization of `arXiv:2604.00340v1` — *Extended State Observer for Localized Fault Awareness in RF Accelerating Structures*
+# Formalization of `arXiv:2604.00340v3` — *Extended State Observer for Localized Fault Awareness in RF Accelerating Structures*
+
+> This formalization is of v3 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
 
 ## Formalization Notes
 
 The notes below record one sign-convention discrepancy encountered in the compiled LaTeX source of
 Luke S. Baker, Sungil Kwon, Kwame Jyamfi, Quinten Cole, Isaac Roybal, AJ Garcia, Phil Torrez,
 and Lawrence Castellano, *"Extended State Observer for Localized Fault Awareness in RF Accelerating
-Structures"* (`arXiv:2604.00340v1`, `IEEE.tex`).
+Structures"* (`arXiv:2604.00340v3`, `IEEE.tex`).
 
 ### 1. Sign Convention in the First-Order Gradient-Descent Detuning Update (Eq. (16))
 
-- **Source location**: `IEEE.tex` (`arXiv:2604.00340v1`),
+- **Source location**: `IEEE.tex` (`arXiv:2604.00340v3`),
   Section III-C (*Detuning Observer*), lines 494–501, Eq. (16) (together
   with Eq. (4) on line 378, Eq. (15) on lines 487–493, and Tables I–II
   on lines 592–614).
@@ -49,14 +51,14 @@ Structures"* (`arXiv:2604.00340v1`, `IEEE.tex`).
 - **Title**: *Extended State Observer for Localized Fault Awareness in RF Accelerating Structures*
 - **Authors**: Luke S. Baker, Sungil Kwon, Kwame Jyamfi, Quinten Cole, Isaac Roybal, AJ Garcia, Phil Torrez, and Lawrence Castellano (Accelerator Operations and Technology Division, Los Alamos National Laboratory, Los Alamos, NM, USA)
 - **Copyright & Provenance**: Copyright © 2026 Luke S. Baker, Sungil Kwon, Kwame Jyamfi, Quinten Cole, Isaac Roybal, AJ Garcia, Phil Torrez, and Lawrence Castellano, retained under CC BY 4.0 (Los Alamos National Laboratory Report No. LA-UR-26-22463, Contract No. 89233218CNA000001).
-- **Source**: https://arxiv.org/abs/2604.00340 — formalized version `arXiv:2604.00340v1` (`IEEE.tex`)
+- **Source**: https://arxiv.org/abs/2604.00340 — formalized version `arXiv:2604.00340v3` (`IEEE.tex`)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (`CC BY 4.0`), https://creativecommons.org/licenses/by/4.0/ (legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: The original source work is provided without warranties of any kind, as set forth in Section 5 of Creative Commons Attribution 4.0 International (https://creativecommons.org/licenses/by/4.0/legalcode).
-- **Modifications / Adaptation Notice**: The Lean 4 files `Papers/arxiv_2604_00340/*.lean`, together with `README.md`, are an AI-generated formalization adapted from `arXiv:2604.00340v1` that translates the mathematical definitions, equations, derivations, and analytical claims of the preprint into machine-checked Lean 4 code. No endorsement by, or affiliation with, the original authors, Los Alamos National Laboratory, or copyright holders is implied.
+- **Modifications / Adaptation Notice**: The Lean 4 files `Papers/arxiv_2604_00340/*.lean`, together with `README.md`, are an AI-generated formalization adapted from `arXiv:2604.00340v3` that translates the mathematical definitions, equations, derivations, and analytical claims of the preprint into machine-checked Lean 4 code. No endorsement by, or affiliation with, the original authors, Los Alamos National Laboratory, or copyright holders is implied.
 
 ## Mathematical Scope
 
-- **Analytical vs. Empirical Simulation Scope**: This formalization covers all analytical models, definitions, matrix and ODE equivalences, steady-state coupler-port identities, sensitivity derivatives, extended state and drift/detuning observers, deadbeat feedforward and one-step linear-quadratic feedback control laws, amplitude/phase error and false-localization probability functionals, steady-state receiver-drift phase-bias contrasts, multi-channel fault-identifiability and single-pickup aliasing theorems, and LANSCE 805 MHz parameter verifications across Sections II–V and Tables I–II of `arXiv:2604.00340v1`. The empirical 10,000-realization randomized Monte Carlo simulation plots in Section V (Figures 3–5) are numerical experiments outside formal theorem scope.
+- **Analytical vs. Empirical Simulation Scope**: This formalization covers all analytical models, definitions, matrix and ODE equivalences, steady-state coupler-port identities, sensitivity derivatives, extended state and drift/detuning observers, deadbeat feedforward and one-step linear-quadratic feedback control laws, amplitude/phase error and false-localization probability functionals, steady-state receiver-drift phase-bias contrasts, multi-channel fault-identifiability and single-pickup aliasing theorems, and LANSCE 805 MHz parameter verifications across Sections II–V and Tables I–II of `arXiv:2604.00340v3`. The empirical 10,000-realization randomized Monte Carlo simulation plots in Section V (Figures 3–5) are numerical experiments outside formal theorem scope.
 - **Formalization Note (`## Formalization Notes`)**: In Section III-C, Eq. (16) writes $+\alpha_\omega (r_k^{\mathrm{refl}})' J u_{k-1}^{\mathrm{fwd}}$ for first-order gradient descent on $\lVert u_k^{\mathrm{refl}} - \hat u_k^{\mathrm{refl}} \rVert_2^2$. Because the first-order sensitivity derivative has sign $+\frac{2\kappa}{\omega_{1/2}} (r_k^{\mathrm{refl}})' J u_{k-1}^{\mathrm{fwd}}$, the $+\alpha_\omega$ update steps in the positive gradient (ascent) direction for $\kappa > 0, \omega_{1/2} > 0, \alpha_\omega > 0$, whereas replacing $+\alpha_\omega$ by $-\alpha_\omega$ yields genuine first-order gradient descent and global geometric convergence across the open cavity half-bandwidth $|\Delta\omega|, |\hat\Delta\omega_0| < \omega_{1/2}$. Both the printed update (with counterexamples on the Table I–II LANSCE parameters) and the repaired gradient-descent update are formalized; see `## Formalization Notes`.
 
 ## Section-to-Module Mapping

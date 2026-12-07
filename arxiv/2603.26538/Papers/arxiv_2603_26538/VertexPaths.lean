@@ -457,6 +457,38 @@ private theorem processSuccessors_time_eq_of_notMem (u : W) (succs : List W)
     simp only [extendAlongEdge, List.length_cons]
     ring
 
+/-- Initialize `PathsTo[v] := [[v]]` for each vertex in `vs` (lines 2–5 of Algorithm 5). -/
+def initPathsLoop :
+    List W → (W → List (List W)) → TimeM ℕ (W → List (List W))
+  | [], paths => pure paths
+  | v :: vs, paths => do
+    TimeM.tick 1
+    initPathsLoop vs (fun w ↦ if w = v then [[v]] else paths w)
+
+private theorem initPathsLoop_ret
+    (vs : List W) (paths : W → List (List W)) (w : W) :
+    (initPathsLoop vs paths).ret w = if w ∈ vs then [[w]] else paths w := by
+  induction vs generalizing paths with
+  | nil => simp [initPathsLoop]
+  | cons v vs ih =>
+    simp only [initPathsLoop, TimeM.ret_bind, List.mem_cons]
+    rw [ih]
+    by_cases hmem : w ∈ vs
+    · simp [hmem]
+    · by_cases hwv : w = v
+      · subst hwv; simp [hmem]
+      · simp [hmem, hwv]
+
+private theorem initPathsLoop_time
+    (vs : List W) (paths : W → List (List W)) :
+    (initPathsLoop vs paths).time = vs.length := by
+  induction vs generalizing paths with
+  | nil => simp [initPathsLoop]
+  | cons v vs ih =>
+    simp only [initPathsLoop, TimeM.time_bind, TimeM.time_tick, List.length_cons]
+    rw [ih]
+    ring
+
 end VertexPathsStep
 
 section VertexPathsAlg
@@ -471,13 +503,23 @@ noncomputable def processTopoOrder (D : Digraph W) [DecidableRel D.Adj] :
     let paths' ← processSuccessors u (digraphAdjList D u) paths
     processTopoOrder D us paths'
 
+private theorem initPathsLoop_univ_ret :
+    (initPathsLoop (Finset.univ : Finset W).toList (fun _ ↦ [])).ret = fun w ↦ [[w]] := by
+  funext w
+  rw [initPathsLoop_ret]
+  simp
+
+private theorem initPathsLoop_univ_time :
+    (initPathsLoop (Finset.univ : Finset W).toList (fun _ ↦ [])).time = Fintype.card W := by
+  rw [initPathsLoop_time, Finset.length_toList, Finset.card_univ]
+
 /-- **Algorithm 5 (`ComputeAllVertexPaths`, `main.tex:1073-1096`)** in `TimeM ℕ`:
-initializes `PathsTo[v] := [[v]]` (`|W|` ops) and sweeps `dagTopoOrder D` appending each
+initializes `PathsTo[v] := [[v]]` for all `v ∈ V` and sweeps `dagTopoOrder D` appending each
 successor `v` to every path in `PathsTo[u]`. -/
 noncomputable def computeAllVertexPathsTimed (D : Digraph W) [DecidableRel D.Adj] :
     TimeM ℕ (W → List (List W)) := do
-  TimeM.tick (Fintype.card W)
-  processTopoOrder D (dagTopoOrder D) (fun v ↦ [[v]])
+  let initPaths ← initPathsLoop Finset.univ.toList (fun _ ↦ [])
+  processTopoOrder D (dagTopoOrder D) initPaths
 
 /-- Directed vertex-path ending at `v` whose non-final vertices all lie in `pref`. -/
 private def IsVertexPathInPrefix (D : Digraph W) (pref : List W) (v : W) (p : List W) : Prop :=
@@ -745,7 +787,7 @@ theorem mem_computeAllVertexPaths_iff (D : Digraph W) [DecidableRel D.Adj]
     htopo (fun w ↦ [[w]]) hinit v
   have hret : (computeAllVertexPathsTimed D).ret v =
       (processTopoOrder D (dagTopoOrder D) (fun w ↦ [[w]])).ret v := by
-    simp [computeAllVertexPathsTimed]
+    simp [computeAllVertexPathsTimed, initPathsLoop_univ_ret]
   rw [hret]
   refine ⟨hfull.1, fun p ↦ ?_⟩
   rw [hfull.2 p]
@@ -759,6 +801,17 @@ noncomputable def allVertexPaths (D : Digraph W) [DecidableRel D.Adj] : List (Li
 /-- Flat list of all directed vertex-paths of edge-length `≥ 1` (`length ≥ 2`) of `D`. -/
 noncomputable def allNontrivialVertexPaths (D : Digraph W) [DecidableRel D.Adj] : List (List W) :=
   (allVertexPaths D).filter (fun p ↦ 2 ≤ p.length)
+
+/-- Equation lemma for `allVertexPaths`. -/
+theorem allVertexPaths_eq (D : Digraph W) [DecidableRel D.Adj] :
+    allVertexPaths D =
+      Finset.univ.toList.flatMap (fun v ↦ (computeAllVertexPathsTimed D).ret v) := by
+  rw [allVertexPaths]
+
+/-- Equation lemma for `allNontrivialVertexPaths`. -/
+theorem allNontrivialVertexPaths_eq (D : Digraph W) [DecidableRel D.Adj] :
+    allNontrivialVertexPaths D = (allVertexPaths D).filter (fun p ↦ 2 ≤ p.length) := by
+  rw [allNontrivialVertexPaths]
 
 /-- `allVertexPaths D` is duplicate-free and contains every directed vertex-path of `D`. -/
 theorem allVertexPaths_nodup_and_mem (D : Digraph W) [DecidableRel D.Adj]
@@ -1034,50 +1087,15 @@ private theorem processTopoOrder_time_eq (D : Digraph W) [DecidableRel D.Adj]
     rw [processSuccessors_time_eq_of_notMem u (digraphAdjList D u) hu_not_adj paths,
       hsum_u, ih htopo' _ hstep.2]
 
-/-- **Appendix A exact worst-case operation bound (`main.tex:1109-1112`)**:
-For every finite acyclic digraph `D` on `N` vertices, the operation count of Algorithm 5
-(`ComputeAllVertexPaths`) satisfies
-`(computeAllVertexPathsTimed D).time ≤ N + vertexPathWorstCaseOps N`. -/
-theorem computeAllVertexPathsTimed_time_le (D : Digraph W) [DecidableRel D.Adj]
+/-- Exact Appendix A inner-loop sum bound (`main.tex:1103-1112`). -/
+theorem sum_length_computeAllVertexPaths_le (D : Digraph W) [DecidableRel D.Adj]
     (hacyc : Relation.Acyclic D.Adj) :
-    (computeAllVertexPathsTimed D).time ≤
-      Fintype.card W + vertexPathWorstCaseOps (Fintype.card W) := by
+    ∑ u : W, (digraphAdjList D u).length *
+      (((computeAllVertexPathsTimed D).ret u).map List.length).sum ≤
+      vertexPathWorstCaseOps (Fintype.card W) := by
   set topo := dagTopoOrder D
   set N := Fintype.card W
   have htopo := isTopologicalOrder_dagTopoOrder D hacyc
-  have hinit : ∀ w : W, ([[w]] : List (List W)).Nodup ∧
-      ∀ p : List W, p ∈ ([[w]] : List (List W)) ↔ IsVertexPathInPrefix D [] w p := by
-    intro w
-    refine ⟨List.nodup_singleton [w], fun p ↦ ?_⟩
-    simp only [List.mem_singleton, IsVertexPathInPrefix]
-    constructor
-    · rintro rfl
-      exact ⟨⟨List.cons_ne_nil _ _, List.isChain_singleton w⟩, rfl, fun _ h ↦ by simp at h⟩
-    · rintro ⟨hp, hlast, hdl⟩
-      cases p with
-      | nil => exact absurd rfl hp.ne_nil
-      | cons a rest =>
-        cases rest with
-        | nil =>
-          simp only [List.getLast?_singleton, Option.some.injEq] at hlast
-          rw [hlast]
-        | cons b tl =>
-          have : a ∈ (a :: b :: tl).dropLast := by simp
-          exact absurd (hdl a this) (by simp)
-  have htime : (computeAllVertexPathsTimed D).time =
-      N + ∑ u : W, (digraphAdjList D u).length *
-        (((computeAllVertexPathsTimed D).ret u).map List.length).sum := by
-    have hstep_time : (computeAllVertexPathsTimed D).time =
-        N + (processTopoOrder D topo (fun v ↦ [[v]])).time := by
-      simp only [computeAllVertexPathsTimed, TimeM.time_bind, TimeM.time_tick, N, topo]
-    rw [hstep_time, processTopoOrder_time_eq D hacyc (pref := []) (suf := topo) htopo _ hinit]
-    have huniv : topo.toFinset = Finset.univ := by
-      ext v
-      simp only [List.mem_toFinset, Finset.mem_univ, iff_true]
-      exact htopo.mem v
-    rw [← List.sum_toFinset _ htopo.nodup, huniv]
-  rw [htime]
-  refine Nat.add_le_add_left ?_ N
   have hdeg_le : ∀ u : W, (digraphAdjList D u).length ≤ N - (topo.idxOf u + 1) := by
     intro u
     have hlen_topo : topo.length = N := length_eq_card_of_isTopologicalOrder htopo
@@ -1129,6 +1147,52 @@ theorem computeAllVertexPathsTimed_time_le (D : Digraph W) [DecidableRel D.Adj]
             ext k; simp only [Finset.mem_Icc, Finset.mem_insert]; omega
           rw [hsplit, Finset.sum_insert (by simp only [Finset.mem_Icc]; omega)]
           simp
+
+/-- **Appendix A exact worst-case operation bound (`main.tex:1109-1112`)**:
+For every finite acyclic digraph `D` on `N` vertices, the operation count of Algorithm 5
+(`ComputeAllVertexPaths`) satisfies
+`(computeAllVertexPathsTimed D).time ≤ N + vertexPathWorstCaseOps N`. -/
+theorem computeAllVertexPathsTimed_time_le (D : Digraph W) [DecidableRel D.Adj]
+    (hacyc : Relation.Acyclic D.Adj) :
+    (computeAllVertexPathsTimed D).time ≤
+      Fintype.card W + vertexPathWorstCaseOps (Fintype.card W) := by
+  set topo := dagTopoOrder D
+  set N := Fintype.card W
+  have htopo := isTopologicalOrder_dagTopoOrder D hacyc
+  have hinit : ∀ w : W, ([[w]] : List (List W)).Nodup ∧
+      ∀ p : List W, p ∈ ([[w]] : List (List W)) ↔ IsVertexPathInPrefix D [] w p := by
+    intro w
+    refine ⟨List.nodup_singleton [w], fun p ↦ ?_⟩
+    simp only [List.mem_singleton, IsVertexPathInPrefix]
+    constructor
+    · rintro rfl
+      exact ⟨⟨List.cons_ne_nil _ _, List.isChain_singleton w⟩, rfl, fun _ h ↦ by simp at h⟩
+    · rintro ⟨hp, hlast, hdl⟩
+      cases p with
+      | nil => exact absurd rfl hp.ne_nil
+      | cons a rest =>
+        cases rest with
+        | nil =>
+          simp only [List.getLast?_singleton, Option.some.injEq] at hlast
+          rw [hlast]
+        | cons b tl =>
+          have : a ∈ (a :: b :: tl).dropLast := by simp
+          exact absurd (hdl a this) (by simp)
+  have htime : (computeAllVertexPathsTimed D).time =
+      N + ∑ u : W, (digraphAdjList D u).length *
+        (((computeAllVertexPathsTimed D).ret u).map List.length).sum := by
+    have hstep_time : (computeAllVertexPathsTimed D).time =
+        N + (processTopoOrder D topo (fun v ↦ [[v]])).time := by
+      simp only [computeAllVertexPathsTimed, TimeM.time_bind, initPathsLoop_univ_ret,
+        initPathsLoop_univ_time, N, topo]
+    rw [hstep_time, processTopoOrder_time_eq D hacyc (pref := []) (suf := topo) htopo _ hinit]
+    have huniv : topo.toFinset = Finset.univ := by
+      ext v
+      simp only [List.mem_toFinset, Finset.mem_univ, iff_true]
+      exact htopo.mem v
+    rw [← List.sum_toFinset _ htopo.nodup, huniv]
+  rw [htime]
+  exact Nat.add_le_add_left (sum_length_computeAllVertexPaths_le D hacyc) N
 
 /-- **Appendix A `O(N · 2^N)` complexity bound (`main.tex:690, 1112`)**:
 For every finite acyclic digraph `D` on `N` vertices,

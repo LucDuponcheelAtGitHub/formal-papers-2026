@@ -1,23 +1,25 @@
 # Constructing Deployment Scenarios for Reserve Deliverability via Adaptive Robust Optimization
 
+> This formalization is of v3 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Formalization in Lean 4 of Guillaume Van Caelenberg, Akylas Stratigakos, and Elina Spyrou,
 *"Constructing Deployment Scenarios for Reserve Deliverability via Adaptive Robust Optimization"*
-(`arXiv:2603.16752v1`).
+(`arXiv:2603.16752v3`).
 
 ## Formalization Notes
 
 The notes below record the three mathematical discrepancies identified during the formalization of
 Guillaume Van Caelenberg, Akylas Stratigakos, and Elina Spyrou, *"Constructing Deployment Scenarios
-for Reserve Deliverability via Adaptive Robust Optimization"*, `arXiv:2603.16752v1`
-(`main.tex`), together with their compiling Lean 4 counterexamples
-and repaired formalizations.
+for Reserve Deliverability via Adaptive Robust Optimization"*, `arXiv:2603.16752v3`
+(`main.tex`), together with their compiling Lean 4 counterexamples and repaired formalizations,
+plus notes on componentwise violation penalties and the illustrative 5-bus parameterization.
 
 ---
 
 ### 1. Bounded Equality Dual Multiplier in the Inner Real-Time Problem (Eq. (10) and Algorithm 2)
 
 #### Source Location
-`main.tex` (`arXiv:2603.16752v1`), Section III-C, Eq. (10) (specifically Eq. (10c)) and Algorithm 2
+`main.tex` (`arXiv:2603.16752v3`), Section III-C, Eq. (10) (specifically Eq. (10c)) and Algorithm 2
 (line 3), referencing the unnumbered compact real-time recourse display (`align*`) in Section II-B
 and the real-time power-balance constraint Eq. (3b).
 
@@ -35,38 +37,43 @@ feasibility slack, though Algorithm 2 line 3 still displays $\mathbf{0} \le \bol
 \mathbf{c}^{\mathrm{viol}}$).
 
 While the multipliers associated with the slack-bearing reserve and transmission-flow constraints are
-bounded above by $\mathbf{c}^{\mathrm{viol}}$ via dual feasibility with respect to $\mathbf{s} \ge
+bounded above componentwise by $\mathbf{c}^{\mathrm{viol}}$ (`violPenaltyGenUp`, `violPenaltyGenDown`,
+`violPenaltyLineUp`, `violPenaltyLineDown`) via dual feasibility with respect to $\mathbf{s} \ge
 \mathbf{0}$, the two opposite inequality multipliers $\pi_{\mathrm{eq}}^+, \pi_{\mathrm{eq}}^- \ge 0$
 for the equality power-balance constraint Eq. (3b) have zero columns in the slack matrix and
 therefore carry no upper bound $\mathbf{c}^{\mathrm{viol}}$. Their difference $\pi_{\mathrm{bal}} =
 \pi_{\mathrm{eq}}^- - \pi_{\mathrm{eq}}^+ \in \mathbb{R}$ (`DualMultipliers.balanceDual`) is
 sign-unrestricted and unbounded a priori in $\mathbb{R}$ (bounded indirectly by
-$(\sum_\ell |(\mathbf{M}\mathbf{A})_{\ell, g}| + 1) c^{\mathrm{viol}}$ through dual stationarity
-when $\mathcal{G} \neq \emptyset$). Enforcing $|\pi_{\mathrm{bal}}| \le c^{\mathrm{viol}}$ produces
-a strict duality gap whenever the marginal penalty of aggregate forecast error exceeds
-$c^{\mathrm{viol}}$.
+$(\sum_\ell |(\mathbf{M}\mathbf{A})_{\ell, g}| + 1) c_{\max}^{\mathrm{viol}}$ through dual
+stationarity when $\mathcal{G} \neq \emptyset$). Enforcing $|\pi_{\mathrm{bal}}| \le c^{\mathrm{viol}}$
+(when $\mathbf{c}^{\mathrm{viol}} = c^{\mathrm{viol}} \mathbf{1}$) produces a strict duality gap
+whenever the marginal penalty of aggregate forecast error exceeds $c^{\mathrm{viol}}$.
 
 #### Counterexample and Formalization
 - **Counterexample (`erratum_adm_inner_strict_duality_gap` in
   `Papers/arxiv_2603_16752/ErrataWitnesses.lean`)**: Constructs a KCL-consistent, day-ahead feasible
-  3-bus radial grid (`radial3Grid`, `radial3Inc`, `radial3Forecast`, `radial3Schedule`) with
-  `violPenalty = 1000` and forecast error `radial3Error = ![1, 0, 0] ∈ uncertaintySet
+  3-bus radial grid (`radial3Grid`, `radial3Inc`, `radial3Forecast`, `radial3Schedule`) with uniform
+  componentwise violation penalty `1000` (`violPenaltyGenUp = violPenaltyGenDown = violPenaltyLineUp =
+  violPenaltyLineDown = fun _ ↦ 1000`) and forecast error `radial3Error = ![1, 0, 0] ∈ uncertaintySet
   radial3Forecast`. The true second-stage recourse value is `rtValue radial3Grid radial3Forecast
   radial3Schedule radial3Error = 2000`, whereas every dual-feasible multiplier `π` satisfying
-  `|π.balanceDual| ≤ radial3Grid.violPenalty` has `rtDualObj radial3Grid radial3Forecast
-  radial3Schedule radial3Error π ≤ 1000`.
+  `|π.balanceDual| ≤ 1000` has `rtDualObj radial3Grid radial3Forecast radial3Schedule radial3Error
+  π ≤ 1000`.
 - **Repaired Formalization (`DualMultipliers`, `IsRtDualFeasible`, `rt_weak_duality`,
   `exists_isRtOptimal_and_isRtDualOptimal`, `rtValue_eq_sSup_rtDualObj` in
-  `Papers/arxiv_2603_16752/AdaptiveRobustReformulation.lean`)**: Models `balanceDual : ℝ` as
-  sign-unrestricted and unbounded above by `violPenalty`, matching the footnote caveat on Eq. (10c)
-  and recovering exact strong LP duality.
+  `Papers/arxiv_2603_16752/AdaptiveRobustReformulation.lean` and `PowerGrid` in
+  `Papers/arxiv_2603_16752/NetworkFramework.lean`)**: Models $\mathbf{c}^{\mathrm{viol}}$ via the
+  four componentwise penalty vectors `violPenaltyGenUp`, `violPenaltyGenDown`, `violPenaltyLineUp`,
+  `violPenaltyLineDown`, and models `balanceDual : ℝ` as sign-unrestricted and unbounded above by
+  $\mathbf{c}^{\mathrm{viol}}$, matching the footnote caveat on Eq. (10c) and recovering exact
+  strong LP duality.
 
 ---
 
 ### 2. Single-Vertex Closed-Form Rule for ADM Box Initialization (Eq. (11))
 
 #### Source Location
-`main.tex` (`arXiv:2603.16752v1`), Section III-C, Eq. (11) and the accompanying closed-form vertex
+`main.tex` (`arXiv:2603.16752v3`), Section III-C, Eq. (11) and the accompanying closed-form vertex
 rule.
 
 #### Note
@@ -106,7 +113,7 @@ flow, the opposite vertex achieves a strictly larger value.
 ### 3. Non-Strict Termination Guard in the CCG Loop (Algorithm 1)
 
 #### Source Location
-`main.tex` (`arXiv:2603.16752v1`), Section III-C, Algorithm 1 (`while` condition
+`main.tex` (`arXiv:2603.16752v3`), Section III-C, Algorithm 1 (`while` condition
 $\texttt{UB} - \texttt{LB} \ge 0$ in line 2 and conditional update `if`
 $\tilde{Q}(\dot{\mathbf{x}}_j) > 0$ in lines 6–8).
 
@@ -141,7 +148,7 @@ optimality.
 - **Title**: *Constructing Deployment Scenarios for Reserve Deliverability via Adaptive Robust Optimization*
 - **Author(s)**: Guillaume Van Caelenberg, Akylas Stratigakos, Elina Spyrou
 - **Copyright**: Copyright © 2026 Guillaume Van Caelenberg, Akylas Stratigakos, Elina Spyrou (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2603.16752 (`arXiv:2603.16752v1`); arXiv math.OC (2026)
+- **Source**: https://arxiv.org/abs/2603.16752 (`arXiv:2603.16752v3`); arXiv math.OC (2026)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` are an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
@@ -150,18 +157,19 @@ optimality.
 
 This formalization covers the mathematical model, analytical duality and regularity theorems,
 deployment scenario generation algorithms, and network reserve deliverability theory from
-Sections II–III and Sections IV-A–IV-C of `arXiv:2603.16752v1`, proved under standard Lean axioms
+Sections II–III and Sections IV-A–IV-C of `arXiv:2603.16752v3`, proved under standard Lean axioms
 (`propext`, `Classical.choice`, `Quot.sound`) and no custom axioms:
 
 - **Sections II-A–II-B (Operating Framework & ARO Reformulation)**: Empirical quantile reserve
   requirements $\hat{\rho}^+, \hat{\rho}^-$ (Eq. (1)), day-ahead (DA) scheduling polyhedron
   compactness and existence of optimal schedules (Eq. (2)), second-stage real-time (RT) recourse
-  with unconditional complete recourse (Eq. (3)), compact matrix representation, polyhedral
-  uncertainty set $\mathcal{U} = \mathcal{U}_\alpha^{\mathrm{agg}} \cap \mathcal{U}^{\mathrm{box}}$
-  (Eqs. (6)–(7)), repaired second-stage LP strong duality (Eq. (10)), convexity and global Lipschitz
-  continuity of the recourse value function $Q_{\mathrm{in}}(\mathbf{x}, \boldsymbol{\xi})$, Bauer
-  extreme-point attainment of worst-case penalty $Q(\mathbf{x})$ (Eq. (9)), and exact equivalence
-  between the two-stage ARO problem (Eq. (4)) and its finite vertex master reformulation (Eq. (5)).
+  with unconditional complete recourse and componentwise violation penalties $\mathbf{c}^{\mathrm{viol}}$
+  (Eq. (3)), compact matrix representation, polyhedral uncertainty set
+  $\mathcal{U} = \mathcal{U}_\alpha^{\mathrm{agg}} \cap \mathcal{U}^{\mathrm{box}}$ (Eqs. (6)–(7)),
+  repaired second-stage LP strong duality (Eq. (10)), convexity and global Lipschitz continuity of the
+  recourse value function $Q_{\mathrm{in}}(\mathbf{x}, \boldsymbol{\xi})$, Bauer extreme-point
+  attainment of worst-case penalty $Q(\mathbf{x})$ (Eq. (9)), and exact equivalence between the
+  two-stage ARO problem (Eq. (4)) and its finite vertex master reformulation (Eq. (5)).
 - **Sections III-B–III-C (Deployment Scenario Construction & Solution Algorithms)**: Nodal
   marginal-quantile allocation factors $e_j^+, e_j^-$ (Eq. (8)) and Euclidean metric projection onto
   $\mathcal{U}$ yielding extreme deployment scenarios $\boldsymbol{\xi}^+, \boldsymbol{\xi}^-$,
@@ -173,18 +181,26 @@ Sections II–III and Sections IV-A–IV-C of `arXiv:2603.16752v1`, proved under
 - **Sections IV-A–IV-C (Network Deliverability & Illustrative Benchmarks)**: General cut-set
   reserve deliverability slack lower bound, congestion-driven reserve undeliverability under cut
   bottlenecks, deliverability restoration via transmission headroom or local nodal reserves, exact
-  modified IEEE 5-bus DC-OPF benchmark (`5bus.tex`) contrasting `DSW` undeliverability with `CCG`
-  zero-violation scheduling, and a two-bus witness showing how DA energy-dispatch curtailment creates
-  recourse transmission headroom $f^{\max} - \dot{f}^e$.
+  stylized modified IEEE 5-bus DC-OPF benchmark (`5bus.tex`, whose external numerical generator/line
+  tables and 1,000-sample Gaussian draws are referenced externally via Mieth and Poor (2024); the
+  formalization verifies exact `1 / 11` PTDF entries, cost ordering with most expensive generator at
+  bus 3 and cheapest at bus 5, global DA optimality and congestion undeliverability of `DSW`, and
+  zero-violation global ARO optimality of `CCG` with unchanged DA energy dispatch), and a two-bus
+  witness showing how DA energy-dispatch curtailment creates recourse transmission headroom
+  $f^{\max} - \dot{f}^e$.
 
 ### Explicit Scope Boundaries
 
-1. **Empirical RTS-GMLC 2019 Simulation (Section IV-C)**: The large-scale annual numerical benchmark
-   on the 73-bus, 120-line RTS-GMLC 2019 system (500 probabilistic forecast scenarios across 8,760
-   hourly periods) is not executed in Lean. The qualitative mechanism highlighted in Section IV-C—DA
-   energy curtailment expanding recourse transmission headroom—is captured analytically by the
-   cut-set deliverability theorems (`cut_slack_lower_bound`, `deliverable_of_headroom_and_local_reserve`)
-   and verified concretely on `curtailment_eliminates_rt_violation`.
+1. **Empirical RTS-GMLC 2019 Simulation & External Monte Carlo Tables (Sections IV-B–IV-C)**: The
+   large-scale annual numerical benchmark on the 73-bus, 120-line RTS-GMLC 2019 system (500
+   probabilistic forecast scenarios across 8,760 hourly periods) and the 1,000 Gaussian Monte Carlo
+   draws in Section IV-B are not executed in Lean; external IEEE 5-bus parameter tables from
+   Mieth and Poor (2024) are represented via the exact stylized rational instance `fiveBusGrid` /
+   `fiveBusForecast` preserving the paper's topology, cost ordering, and `DSW` vs. `CCG` optimality
+   separation. The qualitative mechanism highlighted in Section IV-C—DA energy curtailment expanding
+   recourse transmission headroom—is captured analytically by the cut-set deliverability theorems
+   (`cut_slack_lower_bound`, `deliverable_of_headroom_and_local_reserve`) and verified concretely
+   on `curtailment_eliminates_rt_violation`.
 2. **Exact Worst-Case Oracle in CCG vs. Unconditional ADM Guarantees**: Finite convergence to global
    two-stage ARO optimality (`ccg_finite_termination`) assumes an exact worst-case extreme-point
    oracle at each CCG iteration (`CcgRun.xiWc_ext`, `CcgRun.xiWc_max`). In contrast, monotone
@@ -197,11 +213,10 @@ Sections II–III and Sections IV-A–IV-C of `arXiv:2603.16752v1`, proved under
 
 | Module | Paper Sections | Contents |
 |:--- |:--- |:--- |
-| `Papers/arxiv_2603_16752.lean` | All | Top-level module umbrella exporting all five submodules |
-| `Papers/arxiv_2603_16752/NetworkFramework.lean` | II-A, II-B | `PowerGrid`, `DemandForecast`, `DayAheadSchedule`, `RealTimeRecourse`, empirical quantiles, DA compactness & optimality, RT complete recourse, compact matrix form |
+| `Papers/arxiv_2603_16752/NetworkFramework.lean` | II-A, II-B | `PowerGrid` (with componentwise $\mathbf{c}^{\mathrm{viol}}$), `DemandForecast`, `DayAheadSchedule`, `RealTimeRecourse`, empirical quantiles, DA compactness & optimality, RT complete recourse, compact matrix form |
 | `Papers/arxiv_2603_16752/AdaptiveRobustReformulation.lean` | II-B, III-A, III-C | `uncertaintySet`, repaired `DualMultipliers` & strong LP duality, `rtValue` convexity & Lipschitz continuity, extreme-point attainment, ARO–master equivalence |
 | `Papers/arxiv_2603_16752/DeploymentAlgorithms.lean` | III-B, III-C | `extScenarios` via Euclidean projection, two-vertex box initialization, `AdmRun` convergence/stationarity/dominance, `CcgRun` finite termination |
-| `Papers/arxiv_2603_16752/NetworkDeliverability.lean` | II-A, IV-B, IV-C | `IsKclConsistentPTDF`, `cut_slack_lower_bound`, `undeliverable_of_cut_bottleneck`, 5-bus benchmark (`fiveBusGrid`), 2-bus curtailment headroom witness |
+| `Papers/arxiv_2603_16752/NetworkDeliverability.lean` | II-A, IV-B, IV-C | `IsKclConsistentPTDF`, `cut_slack_lower_bound`, `undeliverable_of_cut_bottleneck`, 5-bus benchmark (`fiveBusGrid`, `isDaOptimal_fiveBusDswSchedule`, `isAroOptimal_fiveBusCcgSchedule`), 2-bus curtailment headroom witness |
 | `Papers/arxiv_2603_16752/ErrataWitnesses.lean` | III-C, IV-B | Compiling KCL-consistent, DA-feasible counterexamples for the 3 formalization notes and 5-bus joint inhabitation certificate |
 
 ## Main Declarations
@@ -231,9 +246,9 @@ Sections II–III and Sections IV-A–IV-C of `arXiv:2603.16752v1`, proved under
   `IsKclConsistentPTDF`, `isKclConsistentPTDF_of_slackReducedPTDF`, `IsGenAtBus`, `cutHeadroom`,
   `cutSlack`, `cut_slack_lower_bound`, `undeliverable_of_cut_bottleneck`,
   `deliverable_of_headroom_and_local_reserve`, `deliverable_of_nodal_reserve`, `fiveBusGrid`,
-  `fiveBusPtdf_eq_slackReducedPTDF`, `isKclConsistentPTDF_fiveBus`,
+  `fiveBusPtdf_eq_slackReducedPTDF`, `isKclConsistentPTDF_fiveBus`, `isDaOptimal_fiveBusDswSchedule`,
   `fiveBusDswSchedule_undeliverable`, `worstCaseRtValue_fiveBusCcgSchedule`,
-  `curtailment_eliminates_rt_violation`.
+  `isAroOptimal_fiveBusCcgSchedule`, `curtailment_eliminates_rt_violation`.
 - **Formalization Notes Witnesses & Joint Inhabitation (`ErrataWitnesses.lean`)**:
   `erratum_adm_inner_strict_duality_gap`, `erratum_init_vertex_suboptimal`,
   `erratum_ccg_literal_nontermination`, `intended_domain_joint_inhabitation`.

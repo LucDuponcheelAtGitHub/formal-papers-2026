@@ -32,8 +32,7 @@ import TauCeti.InformationTheory.Coding.MinimumDistance.Basic
 /-!
 # Cat-Qubit Noise Model and Logical Capacity under Phase-Biased Hardware
 
-Formalization of Section 8 (`\label{sec:catqubit}`) of `arXiv:2603.22336v1` under standard Lean
-axioms:
+Formalization of Section 8 of `arXiv:2603.22336v1` under standard Lean axioms:
 1. **Uniform phase noise**: Cayley difference set `Ω - Ω = E_{2t}`, adjacency `0 < d_H(x, y) ≤ 2t`,
    independent-set distance characterization `d_H ≥ 2t + 1`, and `K_max(E_t) = α(G) = A_2(n, 2t+1)`
    (`catQubit_uniform_cayley`, `catQubit_harmonic_capacity`).
@@ -63,21 +62,21 @@ axioms:
 
 ## Source correspondence
 * `main_quantum.tex` (`arXiv:2603.22336v1`, Section 8):
-  * `\label{lem:catq_cayley}`: `catQubit_uniform_cayley`
-  * `\label{rem:catq_harmonic}`: `catQubit_harmonic_capacity`
-  * `\label{lem:catq_separation}`: `catQubit_nonlinear_separation`
-  * `\label{rem:catq_threshold}`: `catQubitThresholdProb`, `catQubit_threshold_prob`
-  * `\label{lem:catq_correlated}`: `corrPhaseErrors`, `catQubit_correlated_noise`,
+  * Lemma 8.1: `catQubit_uniform_cayley`
+  * Remark 8.2: `catQubit_harmonic_capacity`
+  * Lemma 8.3: `catQubit_nonlinear_separation`
+  * Remark 8.4: `catQubitThresholdProb`, `catQubit_threshold_prob`
+  * Lemma 8.5: `corrPhaseErrors`, `catQubit_correlated_noise`,
     `corrIndepWitness`, `cayleyNoiseGraph_corr_eight_indepNum`, `catQubit_correlated_eight`
-  * `\label{rem:regime_transition}`: `corrCollapseSubspace`, `catQubit_regime_transition`
-  * `\label{thm:catq_logical_capacity}`: `catQubit_logical_capacity`
+  * Remark 8.6: `corrCollapseSubspace`, `catQubit_regime_transition`
+  * Theorem 8.7: `catQubit_logical_capacity`
 
 ## Formalization notes
-* In `\label{rem:regime_transition}` (`arXiv:2603.22336v1`), prose states `E_2 \ {0}` contains no
+* In Remark 8.6 (`arXiv:2603.22336v1`), prose states `E_2 \ {0}` contains no
   subspace of positive dimension, whereas `span {e_0}` (`dim = 1`) and `span {e_0, e_1}` (`dim = 2`)
   lie in `E_2`; rather, `E_2 \ {0}` contains no `3`-dimensional subspace while `D_corr` contains
   `span {e_0, e_1, e_2}` (`e_0 + e_1 + e_2` has weight `3`).
-* In `\label{thm:catq_logical_capacity}` (`arXiv:2603.22336v1`), the table lists `(16, 2)` with
+* In Theorem 8.7 (`arXiv:2603.22336v1`), the table lists `(16, 2)` with
   `d = 6`, `B_2(16, 6) = 128`, `A_2(16, 6) = 256` (matching Section 4.3 where Nordstrom–Robinson
   achieves `t = 2` correction with margin `d = 6 > 5`, whereas at `d = 5` one has
   `B_2(16, 5) = A_2(16, 5) = 256`).
@@ -94,7 +93,7 @@ noncomputable local instance instLocallyFiniteCayleyNoiseGraph {F : Type*} [Fiel
     {n : ℕ} (Ω : Finset (Fin n → F)) : (cayleyNoiseGraph Ω).LocallyFinite :=
   fun _ ↦ Fintype.ofFinite _
 
-/-! ### 1. Uniform Cat-Qubit Phase Noise (`lem:catq_cayley`, `rem:catq_harmonic`) -/
+/-! ### 1. Uniform Cat-Qubit Phase Noise (Lemma 8.1, Remark 8.2) -/
 
 /-- Adjacency in `cayleyNoiseGraph (TauCeti.hammingBall (0 : Fin n → ZMod 2) t)` (Lemma 8.1(ii)).
 -/
@@ -123,8 +122,7 @@ theorem catQubit_uniform_indepNum (n t : ℕ) :
   rw [← cor_exact_capacity_identity, ← maxUniformPhaseCapacity_def,
     maxUniformPhaseCapacity_eq_maxHammingCodeCard, ZMod.card 2]
 
-/-- **Cayley-graph structure under uniform cat-qubit phase noise** (Lemma 8.1,
-`\label{lem:catq_cayley}`). -/
+/-- **Cayley-graph structure under uniform cat-qubit phase noise** (Lemma 8.1). -/
 theorem catQubit_uniform_cayley (n t : ℕ) :
     ((TauCeti.hammingBall (0 : Fin n → ZMod 2) t : Set (Fin n → ZMod 2)) -
         (TauCeti.hammingBall (0 : Fin n → ZMod 2) t : Set (Fin n → ZMod 2))) =
@@ -141,16 +139,15 @@ theorem catQubit_uniform_cayley (n t : ℕ) :
   ⟨hammingBall_zero_sub_hammingBall_zero (ZMod 2) n t, catQubit_uniform_adj n t,
     catQubit_uniform_isIndepSet n t, catQubit_uniform_indepNum n t⟩
 
-/-- **Connection with the harmonic framework** (Remark 8.2, `\label{rem:catq_harmonic}`). -/
+/-- **Connection with the harmonic framework** (Remark 8.2). -/
 theorem catQubit_harmonic_capacity (n t : ℕ) :
     maxUniformPhaseCapacity (ZMod 2) n t =
       (cayleyNoiseGraph (TauCeti.hammingBall (0 : Fin n → ZMod 2) t)).indepNum := by
   rw [maxUniformPhaseCapacity_def, cor_exact_capacity_identity]
 
-/-! ### 2. Nonlinear Separation and Thresholds (`lem:catq_separation`, `rem:catq_threshold`) -/
+/-! ### 2. Nonlinear Separation and Thresholds (Lemma 8.3, Remark 8.4) -/
 
-/-- **Separation between affine and nonlinear spectral supports** (Lemma 8.3,
-`\label{lem:catq_separation}`). -/
+/-- **Separation between affine and nonlinear spectral supports** (Lemma 8.3). -/
 theorem catQubit_nonlinear_separation (n t : ℕ) :
     (∀ (S : Finset (Fin n → ZMod 2)) (d : ℕ),
       2 * t + 1 ≤ d → (∀ x ∈ S, ∀ y ∈ S, x ≠ y → d ≤ hammingDist x y) →
@@ -209,7 +206,7 @@ private lemma card_filter_hammingNorm_zmod_two (n j : ℕ) :
     intro e _; have hle : hammingNorm e ≤ n := by simpa using hammingNorm_le_card_fintype (x := e)
     omega
 
-/-- **Threshold preservation** (Remark 8.4, `\label{rem:catq_threshold}`, and Theorem 8.7(iii)). -/
+/-- **Threshold preservation** (Remark 8.4 and Theorem 8.7(iii)). -/
 theorem catQubit_threshold_prob (n t : ℕ) (p : ℝ) :
     ((∑ e ∈ TauCeti.hammingBall (0 : Fin n → ZMod 2) t,
         p ^ hammingNorm e * (1 - p) ^ (n - hammingNorm e)) = catQubitThresholdProb n t p) ∧
@@ -253,7 +250,7 @@ theorem catQubit_threshold_prob (n t : ℕ) (p : ℝ) :
         exact Finset.sum_congr rfl fun _ _ ↦ by ring
     _ = 1 := by ring
 
-/-! ### 3. Correlated Nearest-Neighbor Phase Noise (`lem:catq_correlated`) -/
+/-! ### 3. Correlated Nearest-Neighbor Phase Noise (Lemma 8.5) -/
 
 /-- Nearest-neighbor correlated phase-error family
 `Ω_corr = {0} ∪ {e_i} ∪ {e_i + e_{(i + 1) mod n}}` on a periodic `n`-qubit ring (Lemma 8.5). -/
@@ -545,8 +542,7 @@ theorem cayleyNoiseGraph_corr_eight_indepNum :
   exact hS.isIndepSet hx hy hxy ((cayleyNoiseGraph_adj _ x y).mpr ⟨hxy, hm_word ▸
     (mem_noiseDiffSet_corr_eight_iff_testBit m).mpr hbit_m⟩)
 
-/-- **Capacity under correlated phase noise at `n = 8`** (Lemma 8.5, `\label{lem:catq_correlated}`).
--/
+/-- **Capacity under correlated phase noise at `n = 8`** (Lemma 8.5). -/
 theorem catQubit_correlated_eight :
     (noiseDiffSet (corrPhaseErrors 8)).ncard = 96 ∧
     {d ∈ noiseDiffSet (corrPhaseErrors 8) | hammingNorm d = 1}.ncard = 8 ∧
@@ -864,7 +860,7 @@ theorem maxHammingCodeCard_two_sixteen_six : TauCeti.maxHammingCodeCard 2 16 6 =
           rw [Finset.sum_sub_distrib, ← Finset.mul_sum]; simp
   exact_mod_cast (show (TauCeti.maxHammingCodeCard 2 16 6 : ℝ) ≤ 256 by linarith)
 
-/-! ### 6. Regime Transition & Synthesis (`rem:regime_transition`, `thm:catq_logical_capacity`) -/
+/-! ### 6. Regime Transition & Synthesis (Remark 8.6, Theorem 8.7) -/
 
 /-- Three-dimensional subspace `W = span_{𝔽_2} {e_0, e_1, e_2} ≤ 𝔽_2^8` inside `D_corr ∪ {0}`
 (Remark 8.6). -/
@@ -872,8 +868,7 @@ def corrCollapseSubspace : Submodule (ZMod 2) (Fin 8 → ZMod 2) :=
   Submodule.span (ZMod 2)
     (Set.range fun j : Fin 3 ↦ Pi.single (Fin.castLE (by decide : 3 ≤ 8) j) (1 : ZMod 2))
 
-/-- **Additive structure and capacity collapse under correlated noise**
-(Remark 8.6, `\label{rem:regime_transition}`). -/
+/-- **Additive structure and capacity collapse under correlated noise** (Remark 8.6). -/
 theorem catQubit_regime_transition :
     Module.finrank (ZMod 2) corrCollapseSubspace = 3 ∧
     (corrCollapseSubspace : Set (Fin 8 → ZMod 2)) \ {0} ⊆ noiseDiffSet (corrPhaseErrors 8) ∧
@@ -921,7 +916,7 @@ theorem catQubit_regime_transition :
     maxLinearCodeCard_zmod2_eight_three, maxUniformPhaseCapacity_zmod2_eight_one⟩
 
 /-- **Logical capacity of cat-qubit arrays under phase-biased noise**
-(Theorem 8.7, `\label{thm:catq_logical_capacity}`, of `arXiv:2603.22336v1`). -/
+(Theorem 8.7 of `arXiv:2603.22336v1`). -/
 theorem catQubit_logical_capacity :
     (∀ n t : ℕ,
       maxUniformPhaseCapacity (ZMod 2) n t = TauCeti.maxHammingCodeCard 2 n (2 * t + 1) ∧

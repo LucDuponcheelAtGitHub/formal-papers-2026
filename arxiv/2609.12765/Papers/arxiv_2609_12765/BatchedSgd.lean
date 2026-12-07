@@ -26,7 +26,7 @@ High-probability variance reduction for averages of independent zero-mean norm-s
 vectors, batch-noise definition and simultaneous high-probability norm-squared concentration,
 one-step-recurrence horizon bound, and final high-probability convergence rates for `Batched SGD`
 in both the strongly convex and smooth non-convex regimes from Feng Zhu, Robert W. Heath Jr.,
-and Aritra Mitra, *High-Probability Convergence of SGD via Batched Updates* (`arXiv:2609.12765v4`,
+and Aritra Mitra, *High-Probability Convergence of SGD via Batched Updates* (`arXiv:2609.12765v1`,
 `main_v4.tex`).
 
 ## Main declarations
@@ -45,7 +45,7 @@ and Aritra Mitra, *High-Probability Convergence of SGD via Batched Updates* (`ar
 
 ## Source correspondence
 
-From `main_v4.tex` (`arXiv:2609.12765v4`):
+From `main_v4.tex` (`arXiv:2609.12765v1`):
 
 * Lemma 4 / Eq. (17) (`main_v4.tex:473–478`):
   `Optimization.variance_reduced_normSubgaussian`.
@@ -62,7 +62,7 @@ From `main_v4.tex` (`arXiv:2609.12765v4`):
 
 ## Formalization notes
 
-* Theorem 2 (`arXiv:2609.12765v4`, `main_v4.tex:552–568`): statement discrepancy in the step-size
+* Theorem 2 (`arXiv:2609.12765v1`, `main_v4.tex:552–568`): statement discrepancy in the step-size
   hypothesis. The theorem statement writes `α ≤ 1 / (2 * L)` for `K = √T`, whereas line 563 of
   the proof explicitly selects `α = 1 / (2 * L)` to replace `4 * r^{(0)} / (α * K)` by
   `8 * L * r^{(0)} / K` (see `Optimization.not_batchedSgd_nonconvex_le_stepsize` in

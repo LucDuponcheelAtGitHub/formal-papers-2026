@@ -1,7 +1,7 @@
 module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Omer Angel, Gourab Ray, Yinon Spinka, "A
-   noisy min-max game on trees", arXiv:2605.11539, https://arxiv.org/abs/2605.11539. Original
+   noisy min-max game on trees", arXiv:2605.11539v1, https://arxiv.org/abs/2605.11539. Original
    paper copyright (c) 2026 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -20,32 +20,32 @@ import Mathlib.Tactic
 
 This module formalizes the outward-rounded interval-arithmetic verification of contraction for
 $3 \le d \le 15$ from Section 5.1, Section 5.2, and Appendix A of Angel, Ray, and Spinka
-(`arXiv:2605.11539`) in Lean with standard Lean axioms.
+(`arXiv:2605.11539v1`) in Lean with standard Lean axioms.
 
 ## Main declarations
 
-* `Papers.«arxiv-2605.11539».scaleS`, `Papers.«arxiv-2605.11539».NatBox5`,
-  `Papers.«arxiv-2605.11539».zInit`, `Papers.«arxiv-2605.11539».zStep`,
-  `Papers.«arxiv-2605.11539».zIter`, `Papers.«arxiv-2605.11539».zIterReal`,
-  `Papers.«arxiv-2605.11539».zIterExtReal`: outward-rounded scaled integer interval arithmetic
+* `Papers.arxiv_2605_11539.scaleS`, `Papers.arxiv_2605_11539.NatBox5`,
+  `Papers.arxiv_2605_11539.zInit`, `Papers.arxiv_2605_11539.zStep`,
+  `Papers.arxiv_2605_11539.zIter`, `Papers.arxiv_2605_11539.zIterReal`,
+  `Papers.arxiv_2605_11539.zIterExtReal`: outward-rounded scaled integer interval arithmetic
   implementing the central $5$-coordinate box iteration $z_{2n}$ and its $\mathbb{Z}$-extension
   $Z_{2n}$ bridged to `ScaledInterval` and `NumericalAnalysis.RealInterval`.
-* `Papers.«arxiv-2605.11539».dPsiApproxInterval`,
-  `Papers.«arxiv-2605.11539».intervalMatrixMul`,
-  `Papers.«arxiv-2605.11539».intervalMatrixInfNorm`,
-  `Papers.«arxiv-2605.11539».matrixPairMax`, `Papers.«arxiv-2605.11539».tailErr`:
+* `Papers.arxiv_2605_11539.dPsiApproxInterval`,
+  `Papers.arxiv_2605_11539.intervalMatrixMul`,
+  `Papers.arxiv_2605_11539.intervalMatrixInfNorm`,
+  `Papers.arxiv_2605_11539.matrixPairMax`, `Papers.arxiv_2605_11539.tailErr`:
   exact interval-matrix enclosure ${\mathsf D}^{[\,]}_{2n,\mathrm{approx}}$, interval matrix
   multiplication, and maximum absolute row-sum norm.
-* `Papers.«arxiv-2605.11539».fact_conjugation_existence`: verified trapping $Z_{2N+2} \subseteq
+* `Papers.arxiv_2605_11539.fact_conjugation_existence`: verified trapping $Z_{2N+2} \subseteq
   Z_{2N}$ and conjugation bounds (both the literal interval-matrix inequality and the sharp
   repaired operator-norm contraction bound) for every $3 \le d \le 15$.
-* `Papers.«arxiv-2605.11539».cl_conjugation_existence`,
-  `Papers.«arxiv-2605.11539».prop_derivative`: existence of the convex trapping CDF box $U$ and
+* `Papers.arxiv_2605_11539.cl_conjugation_existence`,
+  `Papers.arxiv_2605_11539.prop_derivative`: existence of the convex trapping CDF box $U$ and
   conjugating bounded linear equivalence $E$ on $\ell_\infty(2\mathbb{Z})$ for every
   $3 \le d \le 15$.
-* `Papers.«arxiv-2605.11539».tendsto_gameCdf_and_law_of_three_le_of_le_fifteen`,
-  `Papers.«arxiv-2605.11539».tendsto_probMeasureReal_gameCdf_of_three_le_of_le_fifteen`,
-  `Papers.«arxiv-2605.11539».tendsto_gameLaw_of_three_le_of_le_fifteen`: uniform CDF convergence
+* `Papers.arxiv_2605_11539.tendsto_gameCdf_and_law_of_three_le_of_le_fifteen`,
+  `Papers.arxiv_2605_11539.tendsto_probMeasureReal_gameCdf_of_three_le_of_le_fifteen`,
+  `Papers.arxiv_2605_11539.tendsto_gameLaw_of_three_le_of_le_fifteen`: uniform CDF convergence
   and weak convergence of the game value laws in `ProbabilityMeasure ℝ` for every $3 \le d \le 15$.
 
 ## Source correspondence
@@ -346,12 +346,18 @@ noncomputable def NatBox5.toReal (b : NatBox5) (hb : b.Valid) (i : Fin 5) :
 @[simp]
 theorem NatBox5.toReal_lo (b : NatBox5) (hb : b.Valid) (i : Fin 5) :
     (b.toReal hb i).lo = (b.lo i : ℝ) / scaleS := by
-  simp [NatBox5.toReal, NatBox5.toScaled, NumericalAnalysis.RealInterval.ofScaledInterval_lo]
+  rw [NatBox5.toReal,
+    NumericalAnalysis.RealInterval.ofScaledInterval_lo scaleS_pos (b.toScaled i)
+      (Int.ofNat_le.mpr (hb i).1)]
+  simp [NatBox5.toScaled]
 
 @[simp]
 theorem NatBox5.toReal_hi (b : NatBox5) (hb : b.Valid) (i : Fin 5) :
     (b.toReal hb i).hi = (b.hi i : ℝ) / scaleS := by
-  simp [NatBox5.toReal, NatBox5.toScaled, NumericalAnalysis.RealInterval.ofScaledInterval_hi]
+  rw [NatBox5.toReal,
+    NumericalAnalysis.RealInterval.ofScaledInterval_hi scaleS_pos (b.toScaled i)
+      (Int.ofNat_le.mpr (hb i).1)]
+  simp [NatBox5.toScaled]
 
 /-- Every coordinate interval of a valid `NatBox5` is contained in `[0, 1]`. -/
 theorem NatBox5.toReal_sub_Icc (b : NatBox5) (hb : b.Valid) (i : Fin 5) :
@@ -595,7 +601,7 @@ theorem gameCdf_mem_zIter_of_ge {d N : ℕ} (hd : 1 ≤ d)
 /-! ### 3. Interval Derivative Matrix, Interval Matrix Norm, and Diagonal Weights -/
 
 /-- Exact real interval enclosure for $\partial_x g$ over three subintervals of `[0, 1]`. -/
-noncomputable def dRoundStepG_x_interval (d : ℕ) {I₁ I₂ I₃ : NumericalAnalysis.RealInterval}
+noncomputable def dRoundStepGXInterval (d : ℕ) {I₁ I₂ I₃ : NumericalAnalysis.RealInterval}
     (h₁ : 0 ≤ I₁.lo ∧ I₁.hi ≤ 1) (h₂ : 0 ≤ I₂.lo ∧ I₂.hi ≤ 1) (h₃ : 0 ≤ I₃.lo ∧ I₃.hi ≤ 1) :
     NumericalAnalysis.RealInterval :=
   ⟨((d : ℝ) ^ 2 / 4) * innerH d I₁.lo I₂.lo I₃.lo ^ (d - 1) * factorJ d I₁.hi I₂.hi,
@@ -604,7 +610,7 @@ noncomputable def dRoundStepG_x_interval (d : ℕ) {I₁ I₂ I₃ : NumericalAn
      (dRoundStepG_x_mem_realInterval d h₁ h₂ h₃ I₁.mem_lo I₂.mem_lo I₃.mem_lo).2⟩
 
 /-- Exact real interval enclosure for $\partial_y g$ over three subintervals of `[0, 1]`. -/
-noncomputable def dRoundStepG_y_interval (d : ℕ) {I₁ I₂ I₃ : NumericalAnalysis.RealInterval}
+noncomputable def dRoundStepGYInterval (d : ℕ) {I₁ I₂ I₃ : NumericalAnalysis.RealInterval}
     (h₁ : 0 ≤ I₁.lo ∧ I₁.hi ≤ 1) (h₂ : 0 ≤ I₂.lo ∧ I₂.hi ≤ 1) (h₃ : 0 ≤ I₃.lo ∧ I₃.hi ≤ 1) :
     NumericalAnalysis.RealInterval :=
   ⟨((d : ℝ) ^ 2 / 4) * innerH d I₁.lo I₂.lo I₃.lo ^ (d - 1) *
@@ -615,7 +621,7 @@ noncomputable def dRoundStepG_y_interval (d : ℕ) {I₁ I₂ I₃ : NumericalAn
      (dRoundStepG_y_mem_realInterval d h₁ h₂ h₃ I₁.mem_lo I₂.mem_lo I₃.mem_lo).2⟩
 
 /-- Exact real interval enclosure for $\partial_z g$ over three subintervals of `[0, 1]`. -/
-noncomputable def dRoundStepG_z_interval (d : ℕ) {I₁ I₂ I₃ : NumericalAnalysis.RealInterval}
+noncomputable def dRoundStepGZInterval (d : ℕ) {I₁ I₂ I₃ : NumericalAnalysis.RealInterval}
     (h₁ : 0 ≤ I₁.lo ∧ I₁.hi ≤ 1) (h₂ : 0 ≤ I₂.lo ∧ I₂.hi ≤ 1) (h₃ : 0 ≤ I₃.lo ∧ I₃.hi ≤ 1) :
     NumericalAnalysis.RealInterval :=
   ⟨((d : ℝ) ^ 2 / 4) * innerH d I₁.lo I₂.lo I₃.lo ^ (d - 1) * factorJ d I₂.hi I₃.hi,
@@ -634,9 +640,9 @@ noncomputable def dPsiApproxInterval (d : ℕ) (I : Fin 5 → NumericalAnalysis.
     let h1 := extendBoxReal_sub_Icc I hI (k - 1)
     let h2 := extendBoxReal_sub_Icc I hI k
     let h3 := extendBoxReal_sub_Icc I hI (k + 1)
-    if m = k - 1 then dRoundStepG_x_interval d h1 h2 h3
-    else if m = k then dRoundStepG_y_interval d h1 h2 h3
-    else if m = k + 1 then dRoundStepG_z_interval d h1 h2 h3
+    if m = k - 1 then dRoundStepGXInterval d h1 h2 h3
+    else if m = k then dRoundStepGYInterval d h1 h2 h3
+    else if m = k + 1 then dRoundStepGZInterval d h1 h2 h3
     else NumericalAnalysis.RealInterval.singleton 0
 
 theorem dPsiApproxInterval_lo_nonneg (d : ℕ) (I : Fin 5 → NumericalAnalysis.RealInterval)
@@ -1043,11 +1049,11 @@ private lemma dPsiApproxInterval_hi_le_dApproxUp (d : ℕ) {b : NatBox5} (hb : b
     rw [centerIdx_def, centerIdx_def]; lia
   simp only [hiff1, hiff2, hiff3]
   split_ifs
-  · dsimp only [dRoundStepG_x_interval]; rw [hs1.1, hs1.2, hs2.1, hs2.2, hs3.2]
+  · dsimp only [dRoundStepGXInterval]; rw [hs1.1, hs1.2, hs2.1, hs2.2, hs3.2]
     exact dRoundStepG_x_hi_le_dgXUp d (hlo _) (hv _).2 (hlo _) (hv _).2 (hv _).2
-  · dsimp only [dRoundStepG_y_interval]; rw [hs1.1, hs1.2, hs2.1, hs2.2, hs3.1, hs3.2]
+  · dsimp only [dRoundStepGYInterval]; rw [hs1.1, hs1.2, hs2.1, hs2.2, hs3.1, hs3.2]
     exact dRoundStepG_y_hi_le_dgYUp d (hlo _) (hv _).2 (hlo _) (hv _).2 (hlo _) (hv _).2
-  · dsimp only [dRoundStepG_z_interval]; rw [hs1.2, hs2.1, hs2.2, hs3.1, hs3.2]
+  · dsimp only [dRoundStepGZInterval]; rw [hs1.2, hs2.1, hs2.2, hs3.1, hs3.2]
     exact dRoundStepG_z_hi_le_dgZUp d (hv _).2 (hlo _) (hv _).2 (hlo _) (hv _).2
   · simp
 
@@ -1211,7 +1217,7 @@ private lemma soundness_of_checkCert {d N : ℕ} {w : WeightCert} (hcert : check
     have hzr : zIterReal d N = b.toReal hb := rfl
     have hv := b.extN_valid hb
     have hlo : ∀ n, b.extLoN n ≤ scaleS := fun n ↦ (hv n).1.trans (hv n).2
-    have hdx0_le : dRoundStepG_x d (x (-3)) (x (-2)) (x (-1)) ≤ (dx0 : ℝ) / scaleS := by
+    have hdx0_le : dRoundStepGX d (x (-3)) (x (-2)) (x (-1)) ≤ (dx0 : ℝ) / scaleS := by
       have hbox := dRoundStepG_x_mem_realInterval d
         (extendBoxReal_sub_Icc _ (zIterReal_sub_Icc d N) (-3))
         (extendBoxReal_sub_Icc _ (zIterReal_sub_Icc d N) (-2))
@@ -1225,7 +1231,7 @@ private lemma soundness_of_checkCert {d N : ℕ} {w : WeightCert} (hcert : check
       norm_num at hs0 hs1 hs2
       refine hbox.2.trans ?_; simp only [hzr, hs0.1, hs0.2, hs1.1, hs1.2, hs2.2]
       exact dRoundStepG_x_hi_le_dgXUp d (hlo 0) (hv 0).2 (hlo 1) (hv 1).2 (hv 2).2
-    have hdz4_le : dRoundStepG_z d (x 1) (x 2) (x 3) ≤ (dz4 : ℝ) / scaleS := by
+    have hdz4_le : dRoundStepGZ d (x 1) (x 2) (x 3) ≤ (dz4 : ℝ) / scaleS := by
       have hbox := dRoundStepG_z_mem_realInterval d
         (extendBoxReal_sub_Icc _ (zIterReal_sub_Icc d N) 1)
         (extendBoxReal_sub_Icc _ (zIterReal_sub_Icc d N) 2)

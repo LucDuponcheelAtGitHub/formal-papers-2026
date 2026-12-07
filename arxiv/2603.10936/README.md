@@ -1,5 +1,7 @@
 # Formalization of *A Formalization of Abstract Rewriting in Agda* (`arXiv:2603.10936v1`)
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of the definitions, theorems, implication hierarchies, counterexamples, constructive vs. classical well-foundedness comparisons, and untyped $\lambda$-calculus application in Sam Arkle and Andrew Polonsky, *A Formalization of Abstract Rewriting in Agda* (`arXiv:2603.10936v1`).
 
 ## Source & Attribution

@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: K. Mahesh Krishna, "Quaternionic Kittaneh
-   Numerical Radius Inequalities", arXiv:2608.00020, https://arxiv.org/abs/2608.00020v1. Original
+   Numerical Radius Inequalities", arXiv:2608.00020, https://arxiv.org/abs/2608.00020v4. Original
    paper copyright (c) 2026 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -10,23 +10,26 @@ module
    authors is implied. See README.md.
 -/
 
-public import PaperLib.Analysis.CrouzeixPalencia.SpectralSet
+public import PaperLib.Analysis.CrouzeixPalencia.Basic
 public import PaperLib.Analysis.Matrix.NumericalRange
 public import PaperLib.Analysis.Quaternion.CrouzeixProblem
+
+import PaperLib.Analysis.CrouzeixPalencia.SpectralSet
 
 /-!
 # Complex Crouzeix--Palencia Bound and the Quaternionic Crouzeix Problem
 
 This module formalizes Section 4 of K. Mahesh Krishna, *Quaternionic Kittaneh Numerical Radius
-Inequalities* (`arXiv:2608.00020v1`, 2026):
+Inequalities* (`arXiv:2608.00020v4`, 2026):
 
 * Unconditional proof of the complex matrix Crouzeix--Palencia inequality
   `‖p(M)‖ ≤ (1 + √2) * sup_{z ∈ W_ℂ(M)} |p(z)|` for every `d ∈ ℕ`, `M : Matrix (Fin d) (Fin d) ℂ`,
   and `p : Polynomial ℂ` (including the empty-matrix case `d = 0`).
 * Canonical open-problem predicates `QuaternionicCrouzeixProblem` (existence of a universal
   dimension-free constant `R ≥ 0`) and `QuaternionicCrouzeixConjectureFour` (`R = 4`), together
-  with the implication from `R = 4`, unconditional low-dimensional proofs (`d = 0` and `d = 1`),
-  and the universal lower bound `1 ≤ R`.
+  with equivalence to the positive-dimension unguarded-`R` formulation, the implication from
+  `R = 4`, unconditional low-dimensional proofs (`d = 0` and `d = 1`), and the universal lower
+  bound `1 ≤ R`.
 
 ## Main declarations
 
@@ -37,6 +40,9 @@ Inequalities* (`arXiv:2608.00020v1`, 2026):
   uniform norm of `p` on `A.quatNumericalRange`.
 * `Papers.arxiv_2608_00020.QuaternionicCrouzeixConjectureFour`: the conjectured specialization
   with universal constant `R = 4`.
+* `Papers.arxiv_2608_00020.quaternionicCrouzeixProblem_iff_pos_dim`,
+  `Papers.arxiv_2608_00020.quaternionicCrouzeixConjectureFour_iff_pos_dim`: equivalence with the
+  positive-dimension (`0 < d`), unguarded-`R` formulation.
 * `Papers.arxiv_2608_00020.quaternionicCrouzeixProblem_of_four`,
   `Papers.arxiv_2608_00020.quatOpNorm_quatPolyEval_le_of_d_eq_zero`,
   `Papers.arxiv_2608_00020.quatOpNorm_quatPolyEval_le_of_d_eq_one`,
@@ -46,16 +52,18 @@ Inequalities* (`arXiv:2608.00020v1`, 2026):
 
 ## Source correspondence
 
-* Source file: `KITTANEH.tex` (`arXiv:2608.00020v1`).
-* Theorem `\label{CT}` (`KITTANEH.tex:339-344`):
+* Source file: `KITTANEH.tex` (`arXiv:2608.00020v4`).
+* Theorem 4.1 (`KITTANEH.tex:339-344`):
   `Papers.arxiv_2608_00020.crouzeix_palencia_complex_matrix`.
-* Quaternionic Crouzeix Problem and `R = 4` Conjecture (`KITTANEH.tex:353-360`):
+* Problem 4.2 (Quaternionic Crouzeix Problem and `R = 4` Conjecture, `KITTANEH.tex:353-360`):
   `Papers.arxiv_2608_00020.QuaternionicCrouzeixProblem`,
   `Papers.arxiv_2608_00020.quaternionicCrouzeixProblem_def`,
   `Papers.arxiv_2608_00020.quaternionicCrouzeixProblem_iff`,
+  `Papers.arxiv_2608_00020.quaternionicCrouzeixProblem_iff_pos_dim`,
   `Papers.arxiv_2608_00020.QuaternionicCrouzeixConjectureFour`,
   `Papers.arxiv_2608_00020.quaternionicCrouzeixConjectureFour_def`,
   `Papers.arxiv_2608_00020.quaternionicCrouzeixConjectureFour_iff`,
+  `Papers.arxiv_2608_00020.quaternionicCrouzeixConjectureFour_iff_pos_dim`,
   `Papers.arxiv_2608_00020.quaternionicCrouzeixProblem_of_four`,
   `Papers.arxiv_2608_00020.quatOpNorm_quatPolyEval_le_of_d_eq_zero`,
   `Papers.arxiv_2608_00020.quatOpNorm_quatPolyEval_le_of_d_eq_one`,
@@ -64,7 +72,11 @@ Inequalities* (`arXiv:2608.00020v1`, 2026):
 
 ## Formalization Notes
 
-None.
+* `QuaternionicCrouzeixProblem` explicitly records `0 ≤ R`, includes `d = 0` in `d : ℕ`, and
+  evaluates `p : Polynomial ℍ` with left coefficients (`∑ c_k A^k` via `Matrix.quatPolyEval`).
+  As shown in `quaternionicCrouzeixProblem_iff_pos_dim`, `one_le_of_quaternionicCrouzeixBound`,
+  and `quatOpNorm_quatPolyEval_le_of_d_eq_zero`, both `0 ≤ R` and `d = 0` are equivalent to the
+  unguarded positive-dimension (`0 < d`) formulation.
 -/
 
 public section
@@ -193,6 +205,60 @@ theorem one_le_of_quaternionicCrouzeixBound {R : ℝ}
         R * Matrix.quatUniformNormOn (fun z ↦ p.eval z) A.quatNumericalRange) :
     1 ≤ R :=
   Matrix.one_le_of_quaternionicCrouzeixBound hR
+
+/-- `QuaternionicCrouzeixProblem` is equivalent to the formulation without the explicit `0 ≤ R`
+guard and restricted to positive matrix dimensions `0 < d`. -/
+theorem quaternionicCrouzeixProblem_iff_pos_dim :
+    QuaternionicCrouzeixProblem ↔
+      ∃ R : ℝ, ∀ (d : ℕ), 0 < d → ∀ (A : Matrix (Fin d) (Fin d) ℍ) (p : Polynomial ℍ),
+        (A.quatPolyEval p).quatOpNorm ≤
+          R * Matrix.quatUniformNormOn (fun z ↦ p.eval z) A.quatNumericalRange := by
+  constructor
+  · rintro ⟨R, _, hR⟩
+    exact ⟨R, fun d _ A p ↦ hR d A p⟩
+  · rintro ⟨R, hR⟩
+    have hR1 : 1 ≤ R := by
+      let A1 : Matrix (Fin 1) (Fin 1) ℍ := 1
+      have h1 := hR 1 Nat.one_pos A1 (Polynomial.C 1)
+      have hnorm : (A1.quatPolyEval (Polynomial.C 1)).quatOpNorm = 1 := by
+        rw [Matrix.quatPolyEval_C, map_one, Matrix.quatOpNorm_one]
+      let x0 : PiLp 2 (fun _ : Fin 1 ↦ ℍ) := WithLp.toLp 2 (fun _ ↦ (1 : ℍ))
+      have hx0 : ‖x0‖ = 1 := by
+        have hsq : ‖x0‖ ^ 2 = 1 := by
+          rw [PiLp.norm_sq_eq_of_L2]
+          simp [x0]
+        nlinarith [norm_nonneg x0]
+      have hq : Quaternion.hermitianInner x0 (A1.toQuatCLM x0) ∈ A1.quatNumericalRange :=
+        ContinuousLinearMap.hermitianInner_mem_quatNumericalRange A1.toQuatCLM hx0
+      have hbdd : BddAbove ((fun w : ℍ ↦ ‖(Polynomial.C (1 : ℍ)).eval w‖) ''
+          A1.quatNumericalRange) :=
+        ⟨1, by rintro _ ⟨w, _, rfl⟩; simp⟩
+      have hunif : Matrix.quatUniformNormOn (fun z : ℍ ↦ (Polynomial.C (1 : ℍ)).eval z)
+          A1.quatNumericalRange = 1 := by
+        refine le_antisymm
+          (Matrix.quatUniformNormOn_le_of_forall_le zero_le_one fun w _ ↦ by simp) ?_
+        simpa using Matrix.norm_le_quatUniformNormOn_of_bddAbove hq hbdd
+      rw [hnorm, hunif, mul_one] at h1
+      exact h1
+    refine ⟨R, le_trans zero_le_one hR1, fun d A p ↦ ?_⟩
+    rcases Nat.eq_zero_or_pos d with rfl | hd
+    · exact quatOpNorm_quatPolyEval_le_of_d_eq_zero (le_trans zero_le_one hR1) A p
+    · exact hR d hd A p
+
+/-- `QuaternionicCrouzeixConjectureFour` is equivalent to its restriction to positive matrix
+dimensions `0 < d`. -/
+theorem quaternionicCrouzeixConjectureFour_iff_pos_dim :
+    QuaternionicCrouzeixConjectureFour ↔
+      ∀ (d : ℕ), 0 < d → ∀ (A : Matrix (Fin d) (Fin d) ℍ) (p : Polynomial ℍ),
+        (A.quatPolyEval p).quatOpNorm ≤
+          4 * Matrix.quatUniformNormOn (fun z ↦ p.eval z) A.quatNumericalRange := by
+  constructor
+  · intro h d _ A p
+    exact h d A p
+  · intro h d A p
+    rcases Nat.eq_zero_or_pos d with rfl | hd
+    · exact quatOpNorm_quatPolyEval_le_of_d_eq_zero (by norm_num) A p
+    · exact h d hd A p
 
 end QuaternionicCrouzeix
 

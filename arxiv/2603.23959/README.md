@@ -1,5 +1,7 @@
 # Formalization of Pillai (2026): *Microergodicity implies orthogonality of Matérn fields on bounded domains in $\mathbb{R}^4$* (`arXiv:2603.23959v1`)
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 ## Formalization Notes
 
 None. All compiled mathematical definitions, lemmas, propositions, theorems, and corollaries in `arXiv:2603.23959v1` (`arXiv:2603.23959v1`, `Maternd4.tex`) formalize faithfully as stated under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`).

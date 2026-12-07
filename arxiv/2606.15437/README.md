@@ -1,5 +1,7 @@
 # GPU-Accelerated Search and Certification of Bounded Indistinguishability in Finite Kripke Semantics (`arXiv:2606.15437`)
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Complete, unconditional Lean 4 (`v4.36.0`) formalization of all definitions, lemmas, propositions,
 theorems, corollaries, and algorithms in Faruk Alpay and Baris Basaran, *GPU-Accelerated Search
 and Certification of Bounded Indistinguishability in Finite Kripke Semantics* (`arXiv:2606.15437`),
@@ -11,7 +13,7 @@ proved under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`) 
 - **Title**: *GPU-Accelerated Search and Certification of Bounded Indistinguishability in Finite Kripke Semantics*
 - **Author(s)**: Faruk Alpay, Baris Basaran
 - **Copyright**: Copyright © 2026 Faruk Alpay, Baris Basaran (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2606.15437 (`arXiv:2606.15437`)
+- **Source**: https://arxiv.org/abs/2606.15437 (`arXiv:2606.15437v1`)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` are an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.

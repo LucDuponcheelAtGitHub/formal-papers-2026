@@ -22,7 +22,7 @@ import TauCeti.Probability.Independence.CondExp
 /-!
 # Random Perturbation Martingale and Azuma-Hoeffding Bounds
 
-This module formalizes the first half of Section 7 of `arXiv:2601.16311v3`: the complex
+This module formalizes the first half of Section 7 of `arXiv:2601.16311v1`: the complex
 perturbation martingale `\label{lem:martingale}`, the repaired two-sided Azuma-Hoeffding bounds
 `\label{lem:applyAzuma}` (plus a general split Azuma helper for downstream random-perturbation
 analysis), and an explicit counterexample refuting the literal bound in `\label{lem:applyAzuma}`.

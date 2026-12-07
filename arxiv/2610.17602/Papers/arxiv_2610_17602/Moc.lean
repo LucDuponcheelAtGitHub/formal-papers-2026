@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: John Byrne, Colby Sherwood, Brian Wilmarth,
-   "Clean handshake sequences", arXiv:2610.17602 (v1), https://arxiv.org/abs/2610.17602.
+   "Clean handshake sequences", arXiv:2610.17602 (v2), https://arxiv.org/abs/2610.17602.
    Original paper copyright (c) 2026 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -30,7 +30,7 @@ its equivalent characterizations (equal-sized two-clique covers, subgraph contai
 `K_p ∨ 2 K_q`, and the complement balanced-biclique formula
 `v'(G) - max {t : K_{t,t} ⊆ \overline{G'}}`), the general upper bound `gl(G) ≤ moc(G)`, and the
 definition of `moc`-stability for sequences of finite graphs from Byrne, Sherwood, and Wilmarth
-(*Clean handshake sequences*, `arXiv:2610.17602v1`), under standard Lean axioms.
+(*Clean handshake sequences*, `arXiv:2610.17602v2`), under standard Lean axioms.
 
 ## Main declarations
 
@@ -54,7 +54,7 @@ definition of `moc`-stability for sequences of finite graphs from Byrne, Sherwoo
 
 ## Source correspondence
 
-- `revised.tex` (`arXiv:2610.17602v1`, `\label{O2 definition}`): `cliqueOn`, `IsTwoCliqueCover`,
+- `revised.tex` (`arXiv:2610.17602v2`, `\label{O2 definition}`): `cliqueOn`, `IsTwoCliqueCover`,
   `moc`.
 - `revised.tex` (Section 1.2, lines 233–237): `moc_eq_sInf_equal_card`, `twoCliqueJoin`,
   `moc_eq_sInf_twoCliqueJoin`.

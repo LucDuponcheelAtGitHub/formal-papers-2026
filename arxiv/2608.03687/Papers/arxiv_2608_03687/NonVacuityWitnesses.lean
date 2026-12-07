@@ -2,8 +2,8 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Alexander Barvinok, "On the dependence of
-   the zero-free region of a partition function on the external field", arXiv:2608.03687 (v1),
-   https://arxiv.org/abs/2608.03687v1. Original paper copyright (c) 2026 the author(s), licensed
+   the zero-free region of a partition function on the external field", arXiv:2608.03687 (v2),
+   https://arxiv.org/abs/2608.03687v2. Original paper copyright (c) 2026 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
    statements and proofs translated and formalized in Lean 4; no endorsement by the original
@@ -50,7 +50,7 @@ sub-Gaussian (`theorem_1_2`), sparse-field (`theorem_1_3`), polynomial-approxima
 ## Source correspondence
 
 * Non-vacuity and sanity checks for Theorems `(1.2)`, `(1.3)`, and Sections `(1.4)–(1.6)`, `(2.2)`
-  of `fields.tex` (`arXiv:2608.03687v1`).
+  of `fields.tex` (`arXiv:2608.03687v2`).
 
 ## Formalization Notes
 

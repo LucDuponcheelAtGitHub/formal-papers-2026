@@ -1,5 +1,7 @@
 # Optimal Two-Round Communication Lower Bound for Graph Connectivity via Pointer Chasing (`lipics-itcs-2026-110`)
 
+> This formalization is of the published version of the paper (DOI `10.4230/LIPIcs.ITCS.2026.110`) — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then, e.g. in a subsequent revision or extended publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Formalization in Lean 4 of Jaikumar Radhakrishnan, Chaitanya Reddy, and Rakesh Venkat's paper establishing the tight $\Omega(N \log N)$ two-round public-coin randomized communication lower bound for two-party graph connectivity ($\mathrm{Conn}_N$) and bipartite Hamiltonian cycle ($\mathrm{HamCycle}(N)$) via bit-output pointer chasing $\mathrm{bPC}(n, 7)$, together with the full-output $\mathrm{PC}(n, 5)$ lower bound, $O(n k \log \log n)$ multi-round pointer-chasing upper bounds, and $O(n \log n)$ 1-round upper bounds for graph connectivity and Hamiltonian cycle.
 
 All modules compile unconditionally under **standard Lean axioms** (`propext`, `Classical.choice`, `Quot.sound`) with zero `sorry`, zero `admit`, and zero `native_decide`.

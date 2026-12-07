@@ -43,7 +43,7 @@ Geometry, and Inference"* (`arXiv:2602.13871`):
      conditioning (`repeated_obs_ne_single_bayesian_update`).
 -/
 
-@[expose] public section
+public section
 
 noncomputable section
 
@@ -290,7 +290,8 @@ theorem ensCGP_coincides_with_enkf_mean (f_ens : Fin E → EuclideanSpace ℝ ι
             (y - H.toEuclideanLin (ensMean f_ens)) ∧
       ensCGPCov f_ens H R = kalmanMeasUpdateCov H R (ensCov f_ens) ∧
       ∫ z, z ∂ensCGPLaw f_ens H R y = ensCGPMean f_ens H R y :=
-  ⟨rfl, cgpPosteriorCov_eq_kalmanMeasUpdateCov _ _ _, cgp_condMean_eq_posteriorMean _ _ _ _ _⟩
+  ⟨by rw [ensCGPMean, cgpPosteriorMean_def, cgpGain_eq_kalmanFilterGain],
+    cgpPosteriorCov_eq_kalmanMeasUpdateCov _ _ _, cgp_condMean_eq_posteriorMean _ _ _ _ _⟩
 
 /-- Memberwise perturbed-observation EnKF update
 `f^(e,a) := f^(e) + G (y + ε^(e) - H f^(e))`. -/

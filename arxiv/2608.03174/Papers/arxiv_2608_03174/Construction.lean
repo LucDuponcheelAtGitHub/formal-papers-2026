@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Miryam Mi-Ying Huang, Chung-Wei Lee, Max
    Raffel, Er-Cheng Tang, "Attribute-based Undetectable Watermarking for Generative AI Models",
-   arXiv:2608.03174, https://arxiv.org/abs/2608.03174. Original paper copyright (c) 2026 the
+   arXiv:2608.03174v1, https://arxiv.org/abs/2608.03174. Original paper copyright (c) 2026 the
    author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided
    without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
    Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
@@ -19,7 +19,7 @@ import CslibFrontier.Tactic.PolyTime
 # Construction 1: Attribute-Based Watermarking from CPRF, PRG, PRC, and Randomness Recovery
 
 Formalizes Section 3.1 (`sec:construction`, Construction 1, `main.tex:609–686`) of
-Huang–Lee–Raffel–Tang (`arXiv:2608.03174`).
+Huang–Lee–Raffel–Tang (`arXiv:2608.03174v1`).
 
 `ConstructionComponents` packages purely the syntactic algorithms and parameter-length
 compatibility (leaving all cryptographic security properties as explicit hypotheses on each
@@ -113,7 +113,8 @@ theorem eval_generateWithAttr (K : ConstructionComponents encSym) (κ : ℕ)
 theorem eval_generate (K : ConstructionComponents encSym) (κ : ℕ) (msk prompt : List Bool) :
     ProbComp.eval (K.generate κ msk prompt) =
       (ProbComp.eval (K.generateWithAttr κ msk prompt)).map Prod.fst := by
-  simp [generate, pmf_norm]
+  change ProbComp.eval (Prod.fst <$> K.generateWithAttr κ msk prompt) = _
+  simp [pmf_norm]
 
 /-- Policy-scoped detection `Detect(dk, out)` of Construction 1 (`main.tex:655–666`). -/
 @[expose] def detect (K : ConstructionComponents encSym) (κ : ℕ)
@@ -337,7 +338,10 @@ theorem eval_loggedGenHandler (K : ConstructionComponents encSym) (κ : ℕ) (ms
     ProbComp.eval (K.loggedGenHandler κ msk req log) =
       (ProbComp.eval (K.generateWithAttr κ msk req.2)).map fun p =>
         (encList encSym p.1, (p.1, p.2) :: log) := by
-  simp [loggedGenHandler, pmf_norm, PMF.map, Function.comp_def]
+  change ProbComp.eval (do
+    let (out, x) ← K.generateWithAttr κ msk req.2
+    return (encList encSym out, (out, x) :: log)) = _
+  simp [pmf_norm, PMF.map, Function.comp_def]
 
 /-- Unauthorized-generation adaptive robustness game for Construction 1 (matching `main.tex:546`,
 where the target watermarked output `out` was generated under an unauthorized attribute

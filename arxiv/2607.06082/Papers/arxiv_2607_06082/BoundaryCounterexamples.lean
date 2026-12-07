@@ -10,8 +10,11 @@ proofs translated and formalized in Lean 4; no endorsement by the original autho
 See README.md. -/
 
 public import Mathlib.Analysis.Asymptotics.Defs
-public import Papers.arxiv_2607_06082.ExtremalBounds
+public import Papers.arxiv_2607_06082.Defs
 public import Papers.arxiv_2607_06082.RandomHypergraph
+
+import Papers.arxiv_2607_06082.ExtremalBounds
+import Papers.arxiv_2607_06082.RandomColoring
 
 /-!
 # Boundary Counterexamples at Uniformity $r = 2$
@@ -24,8 +27,8 @@ uniformity boundary in Özkahya and Sarıyerli, *"Star Coloring of Hypergraphs"*
    `balancedTriangle 2` is $K_3$, which has no proper `2`-coloring. Thus every proper coloring is a
    `{balancedTriangle 2}`-coloring, yielding $\chi_{\{K_3\}}^2(d) = d + 1$ and showing the
    lower bound $\Omega((d^3 / \ln d)^{1 / (3r - 4)})$ fails at $r = 2$.
-2. **Uniformity boundary $r = 2$ in $G^2(n, p)$**: at the threshold sequence of Lemma
-   `\label{lem_linearpath}`, the maximum degree of $G^2(n, p_n)$ is a.a.s. below
+2. **Uniformity boundary $r = 2$ in $G^2(n, p)$**: at the threshold sequence of Lemma 8
+   (`submission_arxiv2026.tex:298-303`), the maximum degree of $G^2(n, p_n)$ is a.a.s. below
    $\lfloor n/2\rfloor$, so a greedy proper $\lfloor n/2\rfloor$-coloring avoids all
    at-most-bicolored balanced triangles with probability tending to `1` rather than `0`.
 
@@ -43,20 +46,20 @@ uniformity boundary in Özkahya and Sarıyerli, *"Star Coloring of Hypergraphs"*
 
 ## Source correspondence
 
-- `\label{thm:lwrbnd}` (`submission_arxiv2026.tex`, Sec. 1):
+- Theorem 2 (`submission_arxiv2026.tex:112-115`, Sec. 1):
   `isFamilyColoring_singleton_balancedTriangle_two_iff`,
   `maxFamilyChromaticNumber_singleton_balancedTriangle_two`,
   `not_isBigO_maxFamilyChromaticNumber_singleton_balancedTriangle_two`.
-- `\label{lem_linearpath}` (`submission_arxiv2026.tex`, Sec. 3.2):
+- Lemma 8 (`submission_arxiv2026.tex:298-303`, Sec. 3.2):
   `lemmaEightThresholdTwo`, `tendsto_binomialRandomUniform_two_exists_coloring_no_balancedTriangle`,
   `tendsto_binomialRandomUniform_two_no_bicolored_balancedTriangle`,
   `not_tendsto_zero_binomialRandomUniform_two_no_balancedTriangle`.
 
 ## Formalization Notes
 
-In `\label{thm:lwrbnd}` and `\label{lem_linearpath}`, the uniformity condition is stated as
-$r \ge 2$; these results demonstrate that $r \ge 3$ is required because $K_3$ (`balancedTriangle 2`)
-is not properly `2`-colorable.
+In Theorem 2 and Lemma 8 (`submission_arxiv2026.tex:112-115, 298-303`), the uniformity condition is
+stated as $r \ge 2$; these results demonstrate that $r \ge 3$ is required because $K_3$
+(`balancedTriangle 2`) is not properly `2`-colorable.
 -/
 
 public section

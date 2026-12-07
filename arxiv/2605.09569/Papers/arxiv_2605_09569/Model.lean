@@ -23,7 +23,7 @@ import Mathlib.Probability.Distributions.Gaussian.HasGaussianLaw.Independence
 /-!
 # Submatrix Detection Model, Matrix Normal Statistics, Rates, and Technical Lemmas
 
-Foundational objects for non-asymptotic submatrix detection (`arXiv:2605.09569v1`): observation
+Foundational objects for non-asymptotic submatrix detection (`arXiv:2605.09569v2`): observation
 model, alternative classes, binary tests, minimax risk/rate, matrix-normal entry/row/column/total/
 submatrix linear laws, detection rate functions, and Appendix C inequalities.
 

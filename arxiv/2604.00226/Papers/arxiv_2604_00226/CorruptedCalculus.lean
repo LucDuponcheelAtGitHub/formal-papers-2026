@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work): Adapted (AI-generated Lean 4
 formalization) from: Harbir Antil, Alonso J. Bustos, Sean P. Carney,
 Benjamín Venegas, "Risk-averse optimization under distributional
-uncertainty with Rockafellian relaxation", arXiv:2604.00226 (v1),
+uncertainty with Rockafellian relaxation", arXiv:2604.00226 (v2),
 https://arxiv.org/abs/2604.00226. Original paper copyright (c) 2026
 the author(s), licensed under CC BY 4.0
 (https://creativecommons.org/licenses/by/4.0/), provided without
@@ -39,7 +39,7 @@ import Mathlib.Topology.Instances.EReal.Lemmas
 
 This module formalizes the differentiability framework and partial Fréchet/scalar derivative
 calculus for the auxiliary smoothed-corrupted Rockafellian functional in risk-averse
-PDE-constrained optimization under distributional uncertainty (`arXiv:2604.00226v1`, Section 4.3),
+PDE-constrained optimization under distributional uncertainty (`arXiv:2604.00226v2`, Section 4.3),
 together with a joint-differentiability non-vacuity witness for Lemma 4.1.
 
 ## Main declarations
@@ -70,19 +70,18 @@ together with a joint-differentiability non-vacuity witness for Lemma 4.1.
 
 ## Source correspondence
 
-* `Preprint.tex` (`arXiv:2604.00226v1`),
-  `\label{subsec:optimality-conditions}` (adjoint notation):
+* `Preprint.tex` (`arXiv:2604.00226v2`),
+  Section 4.3 (adjoint notation):
   `Papers.«arxiv-2604.00226».clmAdjoint`, `Papers.«arxiv-2604.00226».clmAdjoint_apply`.
-* `Preprint.tex` (`arXiv:2604.00226v1`),
-  `\label{eq:auxiliary problem for optimality conditions}`,
-  `\label{eq:auxiliar functional for optimality conditions}`:
+* `Preprint.tex` (`arXiv:2604.00226v2`),
+  eq. (4.14) and eq. (4.15):
   `Papers.«arxiv-2604.00226».smoothedCorruptedAuxObj`,
   `Papers.«arxiv-2604.00226».smoothedCorruptedRockafellian_eq_coe_aux`.
-* `Preprint.tex` (`arXiv:2604.00226v1`),
-  `\label{as:on-differentiability}`: `Papers.«arxiv-2604.00226».stateLp`,
+* `Preprint.tex` (`arXiv:2604.00226v2`),
+  Assumption 4.4: `Papers.«arxiv-2604.00226».stateLp`,
   `Papers.«arxiv-2604.00226».qoiLp`, `Papers.«arxiv-2604.00226».DifferentiabilityAssump`.
-* `Preprint.tex` (`arXiv:2604.00226v1`),
-  `\label{lem:derivatives-of-Rockafellian}`:
+* `Preprint.tex` (`arXiv:2604.00226v2`),
+  Lemma 4.1:
   `Papers.«arxiv-2604.00226».hasFDerivAt_integral_smoothPosPart`,
   `Papers.«arxiv-2604.00226».hasFDerivAt_integral_comp_stateLp_of_integrableOn`,
   `Papers.«arxiv-2604.00226».hasFDerivAt_integral_comp_stateLp`,
@@ -95,12 +94,12 @@ together with a joint-differentiability non-vacuity witness for Lemma 4.1.
 
 ## Source notes
 
-* In `arXiv:2604.00226v1`, `\label{lem:derivatives-of-Rockafellian}` writes `I : \mathbf{T} \to
+* In `arXiv:2604.00226v2`, Lemma 4.1 writes `I : \mathbf{T} \to
   \mathbf{T}` in the partial derivative with respect to `t \in \mathrm{T}`, where pairing on
   `\mathrm{T} = L^q(\Xi)` (`h \mapsto \int_{\Xi_\varepsilon}
   \mathcal{J}_{+,\delta}(z,\gamma;\omega_\varepsilon(\psi))\, h\, d\mu`) is intended, matching
-  item (3) of `\label{thm:optimality-conditions}`.
-* In `arXiv:2604.00226v1`, `\label{as:on-differentiability}` item (2) states
+  item (3) of Theorem 4.2.
+* In `arXiv:2604.00226v2`, Assumption 4.4 item (2) states
   `s(\omega_\varepsilon(\psi), z) \in L^p(\Xi; U)` for `z \in Z_{\mathrm{ad}}` while item (5)
   differentiates `V \ni z \mapsto s(\psi, z) \in L^p(\Xi; U)` on `V \supset Z_{\mathrm{ad}}`, and
   items (4)–(5) omit `\omega_\varepsilon` around `\psi` and assume separate partial Fréchet
@@ -1066,7 +1065,7 @@ theorem hasFDerivAt_auxObj_tb (hq : q ≠ ⊤) (hSfin : μ S_set < ⊤)
   · ext dtb; simp only [add_apply, smul_apply, smul_eq_mul]; ring
 
 /-- Sharp repaired joint Fréchet derivative of `smoothedCorruptedAuxObj` on
-`(Z × ℝ) × (Lp ℝ q μ × Lp Ξ q' μ)` (`\label{lem:derivatives-of-Rockafellian}`): when in addition to
+`(Z × ℝ) × (Lp ℝ q μ × Lp Ξ q' μ)` (Lemma 4.1): when in addition to
 `DifferentiabilityAssump`, the state map `(tb', z') ↦ stateLp μ p (fun ξ ↦ s ((η_ε + tb') ξ) z')`
 is jointly Fréchet differentiable at `(tb, z)` (`z ∈ Z_ad`), `smoothedCorruptedAuxObj` is jointly
 Fréchet differentiable at `((z, γ), (t, tb))` with derivative equal to the sum of the four partial
@@ -1285,7 +1284,7 @@ section CalculusNonVacuityWitness
 `H (t, tb) = ‖t‖ ^ 2 + ‖tb‖ ^ 2`, and `ζ = chenMangasarianKernel`, verifying both
 `DifferentiabilityAssump` and joint Fréchet differentiability of `stateLp` and
 `smoothedCorruptedAuxObj`. -/
-theorem witness_hasFDerivAt_smoothedCorruptedAuxObj :
+theorem witness_hasFDerivAt_smoothedCorruptedAuxObj : (
     let μ : Measure ℝ := volume.restrict (Icc (0 : ℝ) 1)
     let Z_ad : Set ℝ := Icc (-1 : ℝ) 1
     let V : Set ℝ := Ioo (-2 : ℝ) 2
@@ -1330,7 +1329,7 @@ theorem witness_hasFDerivAt_smoothedCorruptedAuxObj :
                     (fderivQoi μ 2 2 g (stateLp μ 2 (fun ξ ↦ s ((η_ε + tb) ξ) z))))).comp
             ((ContinuousLinearMap.snd ℝ (Lp ℝ 2 μ) (Lp ℝ 2 μ)).comp
               (ContinuousLinearMap.snd ℝ (ℝ × ℝ) (Lp ℝ 2 μ × Lp ℝ 2 μ)))))
-          ((z, γ), (t, tb))) := by
+          ((z, γ), (t, tb)))) := by
   let μ : Measure ℝ := volume.restrict (Icc (0 : ℝ) 1)
   have hμ_univ : μ univ = 1 := by rw [Measure.restrict_apply_univ, Real.volume_Icc]; norm_num
   have : IsFiniteMeasure μ := ⟨hμ_univ ▸ ENNReal.one_lt_top⟩

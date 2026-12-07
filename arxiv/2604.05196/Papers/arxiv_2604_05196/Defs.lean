@@ -2,7 +2,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Yu Xing, Aneesh Raghavan, Michael T.
    Schaub, Karl H. Johansson, "Approximate Simulation-Based Verification of Compatibility of the
-   Friedkin-Johnsen Model with Binary Observations", arXiv:2604.05196 (v1),
+   Friedkin-Johnsen Model with Binary Observations", arXiv:2604.05196 (v3),
    https://arxiv.org/abs/2604.05196. Original paper copyright (c) 2026 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -20,7 +20,7 @@ public import Mathlib.LinearAlgebra.Matrix.Stochastic
 
 This module formalizes the notation and preliminary definitions of Yu Xing, Aneesh Raghavan,
 Michael T. Schaub, and Karl H. Johansson, *Approximate Simulation-Based Verification of
-Compatibility of the Friedkin–Johnsen Model with Binary Observations* (arXiv:2604.05196v1), in
+Compatibility of the Friedkin–Johnsen Model with Binary Observations* (arXiv:2604.05196v3), in
 standard Lean axioms.
 
 ## Main declarations
@@ -56,9 +56,9 @@ standard Lean axioms.
   simulation relation $\mathcal{T}_a \preceq_\delta \mathcal{T}_b$.
 * `Papers.arxiv_2604_05196.STLFormula`, `Papers.arxiv_2604_05196.stlSat`,
   `Papers.arxiv_2604_05196.obsFormula`, `Papers.arxiv_2604_05196.trajSatObs`,
-  `Papers.arxiv_2604_05196.sysSatObs`: Signal Temporal Logic (STL) syntax and semantics and the
-  binary observation compatibility specification $\mathcal{T}(\check{x}, \theta) \models
-  \Phi^\kappa$.
+  `Papers.arxiv_2604_05196.sysSatObs`: Signal Temporal Logic (STL) syntax (including bounded Until
+  $\varphi_1 \mathbf{U}_{[a, b]} \varphi_2$) and semantics and the binary observation compatibility
+  specification $\mathcal{T}(\check{x}, \theta) \models \Phi^\kappa$.
 
 ## Source correspondence
 
@@ -79,10 +79,16 @@ standard Lean axioms.
 
 ## Formalization Notes
 
-No mathematical errors were found in Sections I and II of the source paper.
+* In Section II-D (`root.tex`, lines 275–276), the displayed satisfaction clause for the bounded
+  Until operator $\varphi_1 \mathbf{U}_{[a, b]} \varphi_2$ contains a typographical omission of
+  the primed time arguments on the right-hand side (writing $(\mathbf{y}, t) \models \varphi_2$
+  and $(\mathbf{y}, t) \models \varphi_1$ instead of $(\mathbf{y}, t') \models \varphi_2$ and
+  $(\mathbf{y}, t'') \models \varphi_1$, contrasting with standard discrete-time STL semantics;
+  Raman et al., 2015). `stlSat` formalizes the standard intended semantics with $t'$ and $t''$
+  over discrete time intervals $[t + a, t + b]$ and $[t, t']$.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2604_05196
 
@@ -92,7 +98,7 @@ open scoped Matrix
 /-! ### Section I: Notation -/
 
 /-- The unit interval $\mathcal{I} = [0, 1] \subseteq \mathbb{R}$. -/
-def UnitInterval : Set ℝ := Set.Icc (0 : ℝ) 1
+@[expose] def UnitInterval : Set ℝ := Set.Icc (0 : ℝ) 1
 
 theorem unitInterval_def : UnitInterval = Set.Icc (0 : ℝ) 1 := rfl
 
@@ -101,7 +107,7 @@ theorem mem_unitInterval_iff {r : ℝ} : r ∈ UnitInterval ↔ 0 ≤ r ∧ r �
 
 /-- The $n$-dimensional unit cube $\mathcal{I}^n = [0, 1]^n \subseteq \mathbb{R}^n$, equipped with
 the Euclidean $L^2$ norm. -/
-def UnitCube (n : ℕ) : Set (EuclideanSpace ℝ (Fin n)) :=
+@[expose] def UnitCube (n : ℕ) : Set (EuclideanSpace ℝ (Fin n)) :=
   {x | ∀ i : Fin n, x i ∈ Set.Icc (0 : ℝ) 1}
 
 theorem unitCube_def (n : ℕ) :
@@ -113,7 +119,7 @@ theorem mem_unitCube_iff {n : ℕ} {x : EuclideanSpace ℝ (Fin n)} :
 
 /-- The $2n$-dimensional unit cube $\mathcal{I}^{2n} = [0, 1]^{2n} \subseteq \mathbb{R}^{2n}$
 indexed by $\mathrm{Fin}\,n \oplus \mathrm{Fin}\,n$. -/
-def UnitCube2 (n : ℕ) : Set (EuclideanSpace ℝ (Fin n ⊕ Fin n)) :=
+@[expose] def UnitCube2 (n : ℕ) : Set (EuclideanSpace ℝ (Fin n ⊕ Fin n)) :=
   {xchk | ∀ i : Fin n ⊕ Fin n, xchk i ∈ Set.Icc (0 : ℝ) 1}
 
 theorem unitCube2_def (n : ℕ) :
@@ -140,7 +146,8 @@ theorem norm_le_sqrt_of_mem_unitCube {n : ℕ} {x : EuclideanSpace ℝ (Fin n)}
 
 /-- Vertical stacking $[x^\top\ z^\top]^\top \in \mathbb{R}^{2n}$ of two $n$-dimensional Euclidean
 vectors $x, z \in \mathbb{R}^n$. -/
-def stackVec {n : ℕ} (x z : EuclideanSpace ℝ (Fin n)) : EuclideanSpace ℝ (Fin n ⊕ Fin n) :=
+@[expose] def stackVec {n : ℕ} (x z : EuclideanSpace ℝ (Fin n)) :
+    EuclideanSpace ℝ (Fin n ⊕ Fin n) :=
   WithLp.toLp 2 (Sum.elim x.ofLp z.ofLp)
 
 @[simp]
@@ -153,7 +160,7 @@ theorem stackVec_inr {n : ℕ} (x z : EuclideanSpace ℝ (Fin n)) (i : Fin n) :
 
 /-- Vector duplication $\mathrm{dup}(x) = [x^\top\ x^\top]^\top \in \mathbb{R}^{2n}$ obtained by
 vertically stacking $x \in \mathbb{R}^n$ twice. -/
-def dupVec {n : ℕ} (x : EuclideanSpace ℝ (Fin n)) : EuclideanSpace ℝ (Fin n ⊕ Fin n) :=
+@[expose] def dupVec {n : ℕ} (x : EuclideanSpace ℝ (Fin n)) : EuclideanSpace ℝ (Fin n ⊕ Fin n) :=
   stackVec x x
 
 theorem dupVec_def {n : ℕ} (x : EuclideanSpace ℝ (Fin n)) :
@@ -169,7 +176,7 @@ theorem dupVec_inr {n : ℕ} (x : EuclideanSpace ℝ (Fin n)) (i : Fin n) :
 
 /-- Set duplication $\mathrm{dup}(\mathcal{X}) = \{\mathrm{dup}(x) : x \in \mathcal{X}\} \subseteq
 \mathbb{R}^{2n}$ of a set $\mathcal{X} \subseteq \mathbb{R}^n$. -/
-def dupSet {n : ℕ} (X : Set (EuclideanSpace ℝ (Fin n))) :
+@[expose] def dupSet {n : ℕ} (X : Set (EuclideanSpace ℝ (Fin n))) :
     Set (EuclideanSpace ℝ (Fin n ⊕ Fin n)) :=
   dupVec '' X
 
@@ -183,12 +190,14 @@ theorem mem_dupSet_iff {n : ℕ} {X : Set (EuclideanSpace ℝ (Fin n))}
 
 /-- Projection $\check{x}_{1:n} \in \mathbb{R}^n$ extracting the first $n$ entries of a
 $2n$-dimensional vector $\check{x} \in \mathbb{R}^{2n}$. -/
-def fstHalf {n : ℕ} (xchk : EuclideanSpace ℝ (Fin n ⊕ Fin n)) : EuclideanSpace ℝ (Fin n) :=
+@[expose] def fstHalf {n : ℕ} (xchk : EuclideanSpace ℝ (Fin n ⊕ Fin n)) :
+    EuclideanSpace ℝ (Fin n) :=
   WithLp.toLp 2 (fun i : Fin n ↦ xchk.ofLp (Sum.inl i))
 
 /-- Projection $\check{x}_{n+1:2n} \in \mathbb{R}^n$ extracting the second $n$ entries of a
 $2n$-dimensional vector $\check{x} \in \mathbb{R}^{2n}$. -/
-def sndHalf {n : ℕ} (xchk : EuclideanSpace ℝ (Fin n ⊕ Fin n)) : EuclideanSpace ℝ (Fin n) :=
+@[expose] def sndHalf {n : ℕ} (xchk : EuclideanSpace ℝ (Fin n ⊕ Fin n)) :
+    EuclideanSpace ℝ (Fin n) :=
   WithLp.toLp 2 (fun i : Fin n ↦ xchk.ofLp (Sum.inr i))
 
 @[simp]
@@ -249,7 +258,7 @@ theorem dupVec_mem_unitCube2_iff {n : ℕ} {x : EuclideanSpace ℝ (Fin n)} :
   rw [dupVec, stackVec_mem_unitCube2_iff, and_self]
 
 /-- The set $\mathcal{S}_n$ of $n \times n$ real row-stochastic matrices. -/
-def StochasticMatrices (n : ℕ) : Set (Matrix (Fin n) (Fin n) ℝ) :=
+@[expose] def StochasticMatrices (n : ℕ) : Set (Matrix (Fin n) (Fin n) ℝ) :=
   (Matrix.rowStochastic ℝ (Fin n) : Set (Matrix (Fin n) (Fin n) ℝ))
 
 theorem stochasticMatrices_def (n : ℕ) :
@@ -265,7 +274,7 @@ theorem mem_stochasticMatrices_iff {n : ℕ} {A : Matrix (Fin n) (Fin n) ℝ} :
 
 /-- One-step opinion update of the $n$-agent Friedkin–Johnsen (FJ) model:
 $x(t+1) = (I - \Lambda) W x(t) + \Lambda x(0)$, where $\Lambda = \mathrm{diag}(\lambda)$. -/
-noncomputable def fjStep {n : ℕ} (lam : Fin n → ℝ) (W : Matrix (Fin n) (Fin n) ℝ)
+@[expose] noncomputable def fjStep {n : ℕ} (lam : Fin n → ℝ) (W : Matrix (Fin n) (Fin n) ℝ)
     (x0 x : EuclideanSpace ℝ (Fin n)) : EuclideanSpace ℝ (Fin n) :=
   WithLp.toLp 2 (((1 - Matrix.diagonal lam) * W) *ᵥ x.ofLp) +
     WithLp.toLp 2 (Matrix.diagonal lam *ᵥ x0.ofLp)
@@ -288,7 +297,7 @@ theorem fjStep_apply {n : ℕ} (lam : Fin n → ℝ) (W : Matrix (Fin n) (Fin n)
 
 /-- The opinion trajectory $t \mapsto x(t) \in \mathbb{R}^n$ of the Friedkin–Johnsen model with
 stubbornness vector $\lambda$, influence matrix $W$, and initial opinion vector $x(0) = x_0$. -/
-noncomputable def fjTrajectory {n : ℕ} (lam : Fin n → ℝ) (W : Matrix (Fin n) (Fin n) ℝ)
+@[expose] noncomputable def fjTrajectory {n : ℕ} (lam : Fin n → ℝ) (W : Matrix (Fin n) (Fin n) ℝ)
     (x0 : EuclideanSpace ℝ (Fin n)) : ℕ → EuclideanSpace ℝ (Fin n)
   | 0 => x0
   | t + 1 => fjStep lam W x0 (fjTrajectory lam W x0 t)
@@ -357,7 +366,7 @@ theorem norm_fjTrajectory_le_sqrt {n : ℕ} {lam : Fin n → ℝ} {W : Matrix (F
 /-- The $2n \times 2n$ block transition matrix
 $\begin{bmatrix} (I - \Lambda) W & \Lambda \\ 0 & I \end{bmatrix}$ of the lifted FJ state space
 representation. -/
-noncomputable def fjBlockMatrix {n : ℕ} (lam : Fin n → ℝ) (W : Matrix (Fin n) (Fin n) ℝ) :
+@[expose] noncomputable def fjBlockMatrix {n : ℕ} (lam : Fin n → ℝ) (W : Matrix (Fin n) (Fin n) ℝ) :
     Matrix (Fin n ⊕ Fin n) (Fin n ⊕ Fin n) ℝ :=
   Matrix.fromBlocks ((1 - Matrix.diagonal lam) * W) (Matrix.diagonal lam) 0 1
 
@@ -367,7 +376,7 @@ theorem fjBlockMatrix_def {n : ℕ} (lam : Fin n → ℝ) (W : Matrix (Fin n) (F
 
 /-- One-step linear transition $\check{x}^+ = \begin{bmatrix} (I - \Lambda) W & \Lambda \\
 0 & I \end{bmatrix} \check{x}$ on $\mathbb{R}^{2n}$. -/
-noncomputable def fjBlockStep {n : ℕ} (lam : Fin n → ℝ) (W : Matrix (Fin n) (Fin n) ℝ)
+@[expose] noncomputable def fjBlockStep {n : ℕ} (lam : Fin n → ℝ) (W : Matrix (Fin n) (Fin n) ℝ)
     (xchk : EuclideanSpace ℝ (Fin n ⊕ Fin n)) : EuclideanSpace ℝ (Fin n ⊕ Fin n) :=
   WithLp.toLp 2 (fjBlockMatrix lam W *ᵥ xchk.ofLp)
 
@@ -405,7 +414,7 @@ theorem sndHalf_fjBlockStep {n : ℕ} (lam : Fin n → ℝ) (W : Matrix (Fin n) 
 
 /-- The $2n$-dimensional lifted state trajectory $t \mapsto \check{x}(t) \in \mathbb{R}^{2n}$ of
 the FJ model starting from initial lifted state $\check{x}_{\mathrm{init}}$. -/
-noncomputable def fjStatePath {n : ℕ} (lam : Fin n → ℝ) (W : Matrix (Fin n) (Fin n) ℝ)
+@[expose] noncomputable def fjStatePath {n : ℕ} (lam : Fin n → ℝ) (W : Matrix (Fin n) (Fin n) ℝ)
     (xchk_init : EuclideanSpace ℝ (Fin n ⊕ Fin n)) : ℕ → EuclideanSpace ℝ (Fin n ⊕ Fin n)
   | 0 => xchk_init
   | t + 1 => fjBlockStep lam W (fjStatePath lam W xchk_init t)
@@ -497,7 +506,7 @@ theorem norm_fstHalf_fjStatePath_le_sqrt {n : ℕ} {lam : Fin n → ℝ} {W : Ma
   norm_le_sqrt_of_mem_unitCube (fstHalf_fjStatePath_mem_unitCube hlam hW hxchk t)
 
 /-- The set $Y = \{0, 1\}^n \subseteq \mathbb{R}^n$ of $n$-agent binary observation vectors. -/
-def BinaryOutputs (n : ℕ) : Set (Fin n → ℝ) :=
+@[expose] def BinaryOutputs (n : ℕ) : Set (Fin n → ℝ) :=
   {y | ∀ i : Fin n, y i = 0 ∨ y i = 1}
 
 theorem binaryOutputs_def (n : ℕ) :
@@ -509,7 +518,7 @@ theorem mem_binaryOutputs_iff {n : ℕ} {y : Fin n → ℝ} :
 
 /-- The threshold quantization function $\mathcal{Q}_\gamma \colon \mathbb{R}^n \to \{0, 1\}^n$
 mapping agent $i$'s opinion $x_i$ to $1$ if $x_i \ge \gamma$ and $0$ otherwise. -/
-noncomputable def quantize {n : ℕ} (γ : ℝ) (x : EuclideanSpace ℝ (Fin n)) : Fin n → ℝ :=
+@[expose] noncomputable def quantize {n : ℕ} (γ : ℝ) (x : EuclideanSpace ℝ (Fin n)) : Fin n → ℝ :=
   fun i ↦ if γ ≤ x i then 1 else 0
 
 theorem quantize_def {n : ℕ} (γ : ℝ) (x : EuclideanSpace ℝ (Fin n)) :
@@ -540,7 +549,7 @@ structure StateTransition (S P Out : Type*) where
   /-- The system parameter configuration $\theta \in \Theta$. -/
   params : P
   /-- The state transition relation $\to \subseteq \mathcal{X} \times \mathcal{X}$. -/
-  rel : S → S → Prop
+  rel : Set (S × S)
   /-- The set $Y$ of system outputs. -/
   outputs : Set Out
   /-- The output map $H \colon \mathcal{X} \to Y$. -/
@@ -549,13 +558,13 @@ structure StateTransition (S P Out : Type*) where
 /-- An infinite state sequence $\sigma = (\sigma(0), \sigma(1), \dots)$ is an execution path of a
 transition model $\mathcal{T}$ if $\sigma(0) \in X_0$, $\sigma(t) \in \mathcal{X}$ for all
 $t \in \mathbb{N}$, and $(\sigma(t), \sigma(t+1)) \in {\to}$ for every $t \in \mathbb{N}$. -/
-def IsPath {S P Out : Type*} (T : StateTransition S P Out) (σ : ℕ → S) : Prop :=
-  σ 0 ∈ T.initStates ∧ (∀ t : ℕ, σ t ∈ T.states) ∧ ∀ t : ℕ, T.rel (σ t) (σ (t + 1))
+@[expose] def IsPath {S P Out : Type*} (T : StateTransition S P Out) (σ : ℕ → S) : Prop :=
+  σ 0 ∈ T.initStates ∧ (∀ t : ℕ, σ t ∈ T.states) ∧ ∀ t : ℕ, (σ t, σ (t + 1)) ∈ T.rel
 
 theorem isPath_def {S P Out : Type*} (T : StateTransition S P Out) (σ : ℕ → S) :
     IsPath T σ ↔
-      σ 0 ∈ T.initStates ∧ (∀ t : ℕ, σ t ∈ T.states) ∧ ∀ t : ℕ, T.rel (σ t) (σ (t + 1)) :=
-  Iff.rfl
+      σ 0 ∈ T.initStates ∧ (∀ t : ℕ, σ t ∈ T.states) ∧
+        ∀ t : ℕ, (σ t, σ (t + 1)) ∈ T.rel := Iff.rfl
 
 /-- Parameter pair $\theta = (\lambda, W)$ of an $n$-agent Friedkin–Johnsen model, consisting of a
 stubbornness vector $\lambda \in \mathbb{R}^n$ and an influence matrix $W \in
@@ -563,7 +572,7 @@ stubbornness vector $\lambda \in \mathbb{R}^n$ and an influence matrix $W \in
 abbrev FJParams (n : ℕ) : Type := (Fin n → ℝ) × Matrix (Fin n) (Fin n) ℝ
 
 /-- The admissible FJ parameter space $\Theta = \mathcal{I}^n \times \mathcal{S}_n$. -/
-def FJParamSet (n : ℕ) : Set (FJParams n) :=
+@[expose] def FJParamSet (n : ℕ) : Set (FJParams n) :=
   {θ | (∀ i : Fin n, θ.1 i ∈ Set.Icc (0 : ℝ) 1) ∧ θ.2 ∈ StochasticMatrices n}
 
 theorem fjParamSet_def (n : ℕ) :
@@ -578,7 +587,7 @@ theorem mem_fjParamSet_iff {n : ℕ} {θ : FJParams n} :
 
 /-- The output map $H_\gamma(\check{x}) = \mathcal{Q}_\gamma(\check{x}_{1:n})$ of the lifted FJ
 transition model. -/
-noncomputable def fjOutputMap {n : ℕ} (γ : ℝ) (xchk : EuclideanSpace ℝ (Fin n ⊕ Fin n)) :
+@[expose] noncomputable def fjOutputMap {n : ℕ} (γ : ℝ) (xchk : EuclideanSpace ℝ (Fin n ⊕ Fin n)) :
     Fin n → ℝ :=
   quantize γ (fstHalf xchk)
 
@@ -593,17 +602,19 @@ theorem fjOutputMap_mem_binaryOutputs {n : ℕ} (γ : ℝ)
 
 /-- Deterministic state transition relation $\check{x} \to_\theta \check{x}^+$ of the lifted FJ
 model with parameters $\theta = (\lambda, W)$. -/
-def fjRel {n : ℕ} (θ : FJParams n) (xchk xchk_next : EuclideanSpace ℝ (Fin n ⊕ Fin n)) : Prop :=
-  xchk_next = fjBlockStep θ.1 θ.2 xchk
+@[expose] def fjRel {n : ℕ} (θ : FJParams n) :
+    Set (EuclideanSpace ℝ (Fin n ⊕ Fin n) × EuclideanSpace ℝ (Fin n ⊕ Fin n)) :=
+  {p | p.2 = fjBlockStep θ.1 θ.2 p.1}
 
 @[simp, grind =]
-theorem fjRel_iff {n : ℕ} (θ : FJParams n) (xchk xchk_next : EuclideanSpace ℝ (Fin n ⊕ Fin n)) :
-    fjRel θ xchk xchk_next ↔ xchk_next = fjBlockStep θ.1 θ.2 xchk := Iff.rfl
+theorem fjRel_iff {n : ℕ} (θ : FJParams n)
+    (xchk xchk_next : EuclideanSpace ℝ (Fin n ⊕ Fin n)) :
+    (xchk, xchk_next) ∈ fjRel θ ↔ xchk_next = fjBlockStep θ.1 θ.2 xchk := Iff.rfl
 
 /-- The reachable state set $\mathcal{X}_{\mathrm{res}}(\check{x}_{\mathrm{init}}, \theta) =
 \{\check{x}(t) : t \in \mathbb{N}\}$ visited along the unique trajectory of the FJ transition
 model starting from $\check{x}_{\mathrm{init}}$. -/
-noncomputable def fjVisitedStates {n : ℕ} (xchk_init : EuclideanSpace ℝ (Fin n ⊕ Fin n))
+@[expose] noncomputable def fjVisitedStates {n : ℕ} (xchk_init : EuclideanSpace ℝ (Fin n ⊕ Fin n))
     (θ : FJParams n) : Set (EuclideanSpace ℝ (Fin n ⊕ Fin n)) :=
   Set.range (fjStatePath θ.1 θ.2 xchk_init)
 
@@ -621,8 +632,8 @@ Friedkin–Johnsen model with singleton initial state $X_0 = \{\check{x}_{\mathr
 parameters $\theta = (\lambda, W)$, restricted state set $\mathcal{X}_{\mathrm{res}}$, binary
 output set $Y = \{0, 1\}^n$, and quantized output map $H(\check{x}) =
 \mathcal{Q}_\gamma(\check{x}_{1:n})$. -/
-noncomputable def fjTransition {n : ℕ} (γ : ℝ) (xchk_init : EuclideanSpace ℝ (Fin n ⊕ Fin n))
-    (θ : FJParams n) :
+@[expose] noncomputable def fjTransition {n : ℕ} (γ : ℝ)
+    (xchk_init : EuclideanSpace ℝ (Fin n ⊕ Fin n)) (θ : FJParams n) :
     StateTransition (EuclideanSpace ℝ (Fin n ⊕ Fin n)) (FJParams n) (Fin n → ℝ) where
   states := fjVisitedStates xchk_init θ
   initStates := {xchk_init}
@@ -699,7 +710,7 @@ theorem existsUnique_isPath_fjTransition {n : ℕ} (γ : ℝ)
 
 /-- The normalized Hamming distance $\|x - y\|_{\mathrm{H}} = \frac{1}{n} \sum_{i=1}^n |x_i - y_i|$
 between two $n$-dimensional signals $x, y \in \mathbb{R}^n$. -/
-noncomputable def normHammingDist {n : ℕ} (x y : Fin n → ℝ) : ℝ :=
+@[expose] noncomputable def normHammingDist {n : ℕ} (x y : Fin n → ℝ) : ℝ :=
   (1 / (n : ℝ)) * ∑ i : Fin n, |x i - y i|
 
 theorem normHammingDist_def {n : ℕ} (x y : Fin n → ℝ) :
@@ -771,7 +782,7 @@ simulation relation from $\mathcal{T}_a$ to $\mathcal{T}_b$ (for $\delta \ge 0$)
    $\|H_a(\check{x}^a) - H_b(\check{x}^b)\|_{\mathrm{H}} \le \delta$, and
 4. every transition $\check{x}^a \to_a (\check{x}^a)'$ is matched by some transition
    $\check{x}^b \to_b (\check{x}^b)'$ with $((\check{x}^a)', (\check{x}^b)') \in R$. -/
-def IsApproxSimRel {n : ℕ}
+@[expose] def IsApproxSimRel {n : ℕ}
     (Ta Tb : StateTransition (EuclideanSpace ℝ (Fin n ⊕ Fin n)) (FJParams n) (Fin n → ℝ))
     (δ : ℝ)
     (R : Set (EuclideanSpace ℝ (Fin n ⊕ Fin n) × EuclideanSpace ℝ (Fin n ⊕ Fin n))) : Prop :=
@@ -780,7 +791,8 @@ def IsApproxSimRel {n : ℕ}
   (∀ xchka0 ∈ Ta.initStates, ∃ xchkb0 ∈ Tb.initStates, (xchka0, xchkb0) ∈ R) ∧
   (∀ p ∈ R, ‖fstHalf p.1 - fstHalf p.2‖ ≤ δ * Real.sqrt (n : ℝ) ∧
     normHammingDist (Ta.outputMap p.1) (Tb.outputMap p.2) ≤ δ) ∧
-  (∀ p ∈ R, ∀ xchka', Ta.rel p.1 xchka' → ∃ xchkb', Tb.rel p.2 xchkb' ∧ (xchka', xchkb') ∈ R)
+  (∀ p ∈ R, ∀ xchka', (p.1, xchka') ∈ Ta.rel →
+    ∃ xchkb', (p.2, xchkb') ∈ Tb.rel ∧ (xchka', xchkb') ∈ R)
 
 theorem isApproxSimRel_def {n : ℕ}
     (Ta Tb : StateTransition (EuclideanSpace ℝ (Fin n ⊕ Fin n)) (FJParams n) (Fin n → ℝ))
@@ -792,13 +804,13 @@ theorem isApproxSimRel_def {n : ℕ}
       (∀ xchka0 ∈ Ta.initStates, ∃ xchkb0 ∈ Tb.initStates, (xchka0, xchkb0) ∈ R) ∧
       (∀ p ∈ R, ‖fstHalf p.1 - fstHalf p.2‖ ≤ δ * Real.sqrt (n : ℝ) ∧
         normHammingDist (Ta.outputMap p.1) (Tb.outputMap p.2) ≤ δ) ∧
-      (∀ p ∈ R, ∀ xchka', Ta.rel p.1 xchka' →
-        ∃ xchkb', Tb.rel p.2 xchkb' ∧ (xchka', xchkb') ∈ R) := Iff.rfl
+      (∀ p ∈ R, ∀ xchka', (p.1, xchka') ∈ Ta.rel →
+        ∃ xchkb', (p.2, xchkb') ∈ Tb.rel ∧ (xchka', xchkb') ∈ R) := Iff.rfl
 
 /-- Transition model $\mathcal{T}_a$ is $\delta$-approximately simulated by $\mathcal{T}_b$,
 denoted $\mathcal{T}_a \preceq_\delta \mathcal{T}_b$, if there exists a $\delta$-approximate
 simulation relation $R$ from $\mathcal{T}_a$ to $\mathcal{T}_b$. -/
-def ApproxSimulates {n : ℕ}
+@[expose] def ApproxSimulates {n : ℕ}
     (Ta Tb : StateTransition (EuclideanSpace ℝ (Fin n ⊕ Fin n)) (FJParams n) (Fin n → ℝ))
     (δ : ℝ) : Prop :=
   ∃ R, IsApproxSimRel Ta Tb δ R
@@ -932,9 +944,9 @@ theorem exists_close_states_normHammingDist_eq_one {n : ℕ} (hn : 0 < n) {γ : 
 
 /-! ### Section II-D: Specification and Problem Statement -/
 
-/-- Syntax of the negation/conjunction/predicate fragment of Signal Temporal Logic (STL) over
-an output alphabet `Out`:
-$\varphi ::= \mathrm{true} \mid \mu \mid \neg \varphi \mid \varphi_1 \wedge \varphi_2$. -/
+/-- Syntax of Signal Temporal Logic (STL) over an output alphabet `Out`:
+$\varphi ::= \mathrm{true} \mid \mu \mid \neg \varphi \mid \varphi_1 \wedge \varphi_2 \mid
+\varphi_1 \mathbf{U}_{[a, b]} \varphi_2$. -/
 inductive STLFormula (Out : Type*) : Type _
   /-- The constant truth formula $\mathrm{true}$. -/
   | true : STLFormula Out
@@ -945,19 +957,24 @@ inductive STLFormula (Out : Type*) : Type _
   | not (φ : STLFormula Out) : STLFormula Out
   /-- Logical conjunction $\varphi_1 \wedge \varphi_2$. -/
   | and (φ₁ φ₂ : STLFormula Out) : STLFormula Out
+  /-- Bounded temporal until $\varphi_1 \mathbf{U}_{[a, b]} \varphi_2$. -/
+  | until (a b : ℕ) (φ₁ φ₂ : STLFormula Out) : STLFormula Out
 
 /-- Derived disjunction operator $\varphi_1 \vee \varphi_2 = \neg(\neg \varphi_1 \wedge \neg
 \varphi_2)$ in Signal Temporal Logic. -/
-def STLFormula.or {Out : Type*} (φ₁ φ₂ : STLFormula Out) : STLFormula Out :=
+@[expose] def STLFormula.or {Out : Type*} (φ₁ φ₂ : STLFormula Out) : STLFormula Out :=
   .not (.and (.not φ₁) (.not φ₂))
 
 /-- Satisfaction semantics $(\mathbf{y}, t) \models \varphi$ of an STL formula $\varphi$ by an
 output trajectory $\mathbf{y} = (y(0), y(1), \dots)$ at time step $t \in \mathbb{N}$. -/
-def stlSat {Out : Type*} (y : ℕ → Out) (t : ℕ) : STLFormula Out → Prop
+@[expose] def stlSat {Out : Type*} (y : ℕ → Out) (t : ℕ) : STLFormula Out → Prop
   | .true => True
   | .pred g => 0 ≤ g (y t)
   | .not φ => ¬ stlSat y t φ
   | .and φ₁ φ₂ => stlSat y t φ₁ ∧ stlSat y t φ₂
+  | .until a b φ₁ φ₂ =>
+    ∃ t' : ℕ, t + a ≤ t' ∧ t' ≤ t + b ∧
+      stlSat y t' φ₂ ∧ ∀ t'' : ℕ, t ≤ t'' → t'' ≤ t' → stlSat y t'' φ₁
 
 @[simp, grind =]
 theorem stlSat_true {Out : Type*} (y : ℕ → Out) (t : ℕ) :
@@ -976,6 +993,12 @@ theorem stlSat_and {Out : Type*} (y : ℕ → Out) (t : ℕ) (φ₁ φ₂ : STLF
     stlSat y t (.and φ₁ φ₂) ↔ stlSat y t φ₁ ∧ stlSat y t φ₂ := Iff.rfl
 
 @[simp, grind =]
+theorem stlSat_until {Out : Type*} (y : ℕ → Out) (t a b : ℕ) (φ₁ φ₂ : STLFormula Out) :
+    stlSat y t (.until a b φ₁ φ₂) ↔
+      ∃ t' : ℕ, t + a ≤ t' ∧ t' ≤ t + b ∧
+        stlSat y t' φ₂ ∧ ∀ t'' : ℕ, t ≤ t'' → t'' ≤ t' → stlSat y t'' φ₁ := Iff.rfl
+
+@[simp, grind =]
 theorem stlSat_or {Out : Type*} (y : ℕ → Out) (t : ℕ) (φ₁ φ₂ : STLFormula Out) :
     stlSat y t (.or φ₁ φ₂) ↔ stlSat y t φ₁ ∨ stlSat y t φ₂ := by
   simp only [STLFormula.or, stlSat]
@@ -984,7 +1007,7 @@ theorem stlSat_or {Out : Type*} (y : ℕ → Out) (t : ℕ) (φ₁ φ₂ : STLFo
 /-- Predicate function $g_{\varphi^\kappa(t)}(y) = \kappa - \|y - \tilde{y}(t)\|_{\mathrm{H}}$
 encoding compatibility of output $y \in \{0, 1\}^n$ with the observed binary output $\tilde{y}(t)$
 at time $t$ up to tolerance $\kappa$. -/
-noncomputable def obsPredFun {n : ℕ} (y_obs : ℕ → Fin n → ℝ) (κ : ℝ) (t : ℕ)
+@[expose] noncomputable def obsPredFun {n : ℕ} (y_obs : ℕ → Fin n → ℝ) (κ : ℝ) (t : ℕ)
     (y : Fin n → ℝ) : ℝ :=
   κ - normHammingDist y (y_obs t)
 
@@ -994,7 +1017,7 @@ theorem obsPredFun_apply {n : ℕ} (y_obs : ℕ → Fin n → ℝ) (κ : ℝ) (t
 
 /-- Atomic STL predicate formula $\varphi^\kappa(t)$ encoding $\|y(t) - \tilde{y}(t)\|_{\mathrm{H}}
 \le \kappa$ at time $t$. -/
-noncomputable def obsFormula {n : ℕ} (y_obs : ℕ → Fin n → ℝ) (κ : ℝ) (t : ℕ) :
+@[expose] noncomputable def obsFormula {n : ℕ} (y_obs : ℕ → Fin n → ℝ) (κ : ℝ) (t : ℕ) :
     STLFormula (Fin n → ℝ) :=
   .pred (obsPredFun y_obs κ t)
 
@@ -1006,7 +1029,7 @@ theorem stlSat_obsFormula_iff {n : ℕ} (y y_obs : ℕ → Fin n → ℝ) (κ : 
 /-- Satisfaction $\mathbf{y} \models \Phi^\kappa$ of the finite-horizon observation specification
 $\Phi^\kappa = \{\varphi^\kappa(t) : 0 \le t \le T\}$ by an output sequence $\mathbf{y}$:
 $(\mathbf{y}, t) \models \varphi^\kappa(t)$ for all $0 \le t \le T$. -/
-def trajSatObs {n : ℕ} (y y_obs : ℕ → Fin n → ℝ) (T : ℕ) (κ : ℝ) : Prop :=
+@[expose] def trajSatObs {n : ℕ} (y y_obs : ℕ → Fin n → ℝ) (T : ℕ) (κ : ℝ) : Prop :=
   ∀ t ≤ T, stlSat y t (obsFormula y_obs κ t)
 
 @[simp, grind =]
@@ -1017,8 +1040,8 @@ theorem trajSatObs_iff {n : ℕ} (y y_obs : ℕ → Fin n → ℝ) (T : ℕ) (κ
 /-- The unique binary output sequence $t \mapsto y(t) = H_\gamma(\check{x}(t)) =
 \mathcal{Q}_\gamma(x(t))$ generated by the FJ transition model
 $\mathcal{T}(\check{x}_{\mathrm{init}}, \theta)$. -/
-noncomputable def fjOutputSeq {n : ℕ} (γ : ℝ) (xchk_init : EuclideanSpace ℝ (Fin n ⊕ Fin n))
-    (θ : FJParams n) (t : ℕ) : Fin n → ℝ :=
+@[expose] noncomputable def fjOutputSeq {n : ℕ} (γ : ℝ)
+    (xchk_init : EuclideanSpace ℝ (Fin n ⊕ Fin n)) (θ : FJParams n) (t : ℕ) : Fin n → ℝ :=
   fjOutputMap γ (fjStatePath θ.1 θ.2 xchk_init t)
 
 @[simp]
@@ -1034,8 +1057,8 @@ theorem fjOutputSeq_mem_binaryOutputs {n : ℕ} (γ : ℝ)
 /-- System-level observation compatibility $\mathcal{T}(\check{x}_{\mathrm{init}}, \theta) \models
 \Phi^\kappa$: the unique output sequence of $\mathcal{T}(\check{x}_{\mathrm{init}}, \theta)$
 satisfies $\Phi^\kappa$ over horizon $0 \le t \le T$. -/
-def sysSatObs {n : ℕ} (γ : ℝ) (xchk_init : EuclideanSpace ℝ (Fin n ⊕ Fin n)) (θ : FJParams n)
-    (y_obs : ℕ → Fin n → ℝ) (T : ℕ) (κ : ℝ) : Prop :=
+@[expose] def sysSatObs {n : ℕ} (γ : ℝ) (xchk_init : EuclideanSpace ℝ (Fin n ⊕ Fin n))
+    (θ : FJParams n) (y_obs : ℕ → Fin n → ℝ) (T : ℕ) (κ : ℝ) : Prop :=
   trajSatObs (fjOutputSeq γ xchk_init θ) y_obs T κ
 
 theorem sysSatObs_def {n : ℕ} (γ : ℝ) (xchk_init : EuclideanSpace ℝ (Fin n ⊕ Fin n))

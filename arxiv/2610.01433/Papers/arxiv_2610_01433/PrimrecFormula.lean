@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Yuki Nishimura, "Closure Semantics for Weak
    Modal Logics: Completeness and Representations", arXiv:2610.01433,
-   https://arxiv.org/abs/2610.01433v1. Original paper copyright (c) 2026 the author(s), licensed
+   https://arxiv.org/abs/2610.01433v2. Original paper copyright (c) 2026 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
    statements and proofs translated and formalized in Lean 4; no endorsement by the original
@@ -22,7 +22,7 @@ This module constructs the canonical `Encodable` and `Primcodable` instances on 
 of the syntactic constructors, destructors, subformula lists (`subList`, `subBoxList`,
 `subStarList`), and finite list powerset generation used in the primitive-recursive decision
 procedure of Yuki Nishimura, *Closure Semantics for Weak Modal Logics: Completeness and
-Representations* (`arXiv:2610.01433v1`), under standard Lean axioms.
+Representations* (`arXiv:2610.01433v2`), under standard Lean axioms.
 
 ## Main declarations
 

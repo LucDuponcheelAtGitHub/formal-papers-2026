@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work): Adapted (AI-generated Lean 4
 formalization) from: Harbir Antil, Alonso J. Bustos, Sean P. Carney,
 Benjamín Venegas, "Risk-averse optimization under distributional
-uncertainty with Rockafellian relaxation", arXiv:2604.00226 (v1),
+uncertainty with Rockafellian relaxation", arXiv:2604.00226 (v2),
 https://arxiv.org/abs/2604.00226. Original paper copyright (c) 2026
 the author(s), licensed under CC BY 4.0
 (https://creativecommons.org/licenses/by/4.0/), provided without
@@ -14,23 +14,25 @@ See README.md. -/
 
 public import Mathlib.Analysis.Normed.Operator.Compact.Basic
 public import Mathlib.MeasureTheory.Function.LpSpace.Basic
+public import Papers.arxiv_2604_00226.ConstrainedRockafellians
 public import Papers.arxiv_2604_00226.CorruptedCalculus
 public import Papers.arxiv_2604_00226.CorruptedFormulation
 public import Papers.arxiv_2604_00226.FiniteDimensionalLp
 public import Papers.arxiv_2604_00226.PerturbationSpaces
 public import Papers.arxiv_2604_00226.Preliminaries
 public import Papers.arxiv_2604_00226.Smoothing
-public import Papers.arxiv_2604_00226.WeakStrongGamma
+public import Papers.arxiv_2604_00226.UncorruptedObjectives
 
 import Papers.arxiv_2604_00226.CorruptedExistence
 import Papers.arxiv_2604_00226.CorruptedObjective
 import Papers.arxiv_2604_00226.CorruptedOptimality
+import Papers.arxiv_2604_00226.WeakStrongGamma
 
 /-!
 # Section 5.1: Finite-Dimensional Underlying Measure Space of Finite Measure
 
 This module formalizes the Section 5.1 specializations of Antil, Bustos, Carney, and Venegas
-(`arXiv:2604.00226v1`, `Preprint.tex`, `\label{subsec:finite-dimensional case}`), building on the
+(`arXiv:2604.00226v2`, `Preprint.tex`, Section 5.1), building on the
 `S_set = univ` space simplifications and finite-dimensional `L^r` embeddings in
 `Papers.«arxiv-2604.00226».FiniteDimensionalLp`: existence of minimizers for `φ_ε^δ`
 (`Proposition 4.1`), existence of minimizers for `Φ_ε^δ` (`Theorem 4.1`), first-order optimality
@@ -50,14 +52,14 @@ optimality_conditions_smoothedCorruptedRockafellian_finiteDim_paperDomains`,
 
 ## Source correspondence
 
-* `Preprint.tex` (`arXiv:2604.00226v1`),
-  `\label{subsec:finite-dimensional case}`: existence of minimizers for `φ_ε^δ`
+* `Preprint.tex` (`arXiv:2604.00226v2`),
+  Section 5.1: existence of minimizers for `φ_ε^δ`
   (`Preprint.tex`, lines 1727–1731, Proposition 4.1) and specialization of Theorems 4.1, 4.2,
   and 4.3.
 
 ## Source notes
 
-* In `arXiv:2604.00226v1`, Section 5.1 (`Preprint.tex`, lines 1720–1757) inherits the paper's
+* In `arXiv:2604.00226v2`, Section 5.1 (`Preprint.tex`, lines 1720–1757) inherits the paper's
   `P` domain (`probDensitySet`, requiring `MemLp ⊤`), which is not closed in `L^q`
   (`PerturbationSpaces.not_isClosed_probDensitySet_Icc`); accordingly,
   `exists_minimizer_smoothedCorruptedRockafellian_finiteDim` uses the closed convex `L^q`

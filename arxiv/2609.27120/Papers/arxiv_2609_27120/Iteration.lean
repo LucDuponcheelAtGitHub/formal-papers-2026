@@ -64,32 +64,30 @@ $\mathrm{supp}(p_{\mathrm{fwd}})$.
 ## Source correspondence
 
 In `main.tex` (`arXiv:2609.27120v1`):
-- Section `\label{sec:properties}`: `iterDBCI`, `iterDBCI_def`,
+- Section 7: `iterDBCI`, `iterDBCI_def`,
   `iterDBCI_apply`, `isProbDist_iterDBCI`, `isProbDist_iterDBCI_iterate`, `iterDBCI_iterate_eq`,
   `iterDBCI_iterate_boltzmann`.
-- Subsection `\label{sec:fixed-point-char}`, Proposition `\label{prop:fixed-point-char}`, and
-  Appendix `\label{app:proofs}`:
+- Subsection 7.1, Proposition 18, and Appendix A:
   `iterDBCI_fixed_point_iff`, `iterDBCI_fixed_point_iff_exists`.
-- Remark `\label{rem:fixed-point-char}`: `iterDBCI_eq_of_eqOn_support`,
+- Remark 19: `iterDBCI_eq_of_eqOn_support`,
   `iterDBCI_eq_self_of_support_subset_levelSet`,
   `exists_isProbDist_restrict_levelSet_fixed_point`,
   `exists_iterDBCI_fixed_point_nonconst_pbwd`.
-- Subsection `\label{sec:fixed-point}`, Equation `\label{eq:bwd-energy}`, Proposition
-  `\label{prop:fixed-point}`, and Appendix `\label{app:proofs}`:
+- Subsection 7.2, Eq. (12), Proposition 20, and Appendix A:
   `minSupportEnergy`, `minSupportEnergy_def`, `minSupportEnergy_isLeast`, `minEnergySupport`,
   `minEnergySupport_def`, `mem_minEnergySupport`, `iterLimitDist`, `iterLimitDist_def`,
   `iterLimitDist_apply`, `isProbDist_iterLimitDist`, `tendsto_iterDBCI_iterate_apply`,
   `tendsto_iterDBCI_iterate`, `iterDBCI_iterLimitDist`, `support_iterLimitDist`,
   `iterLimitDist_support`, `exists_boltzmann_param_of_pos`, `tendsto_iterDBCI_iterate_of_pos`,
   `iterLimitDist_add_const`.
-- Remark `\label{rem:fixed-point}`: `iterLimitDist_support`, `iterLimitDist_ratio_eq`.
+- Remark 21: `iterLimitDist_support`, `iterLimitDist_ratio_eq`.
 
 ## Formalization Notes
 
 None.
 -/
 
-@[expose] public section
+public section
 
 noncomputable section
 
@@ -104,6 +102,7 @@ variable {X : Type*}
 
 /-- Iterated DBCI operator $T[p](x) = \frac{p(x)\,p_{\mathrm{bwd}}(x)}{\sum_y
 p(y)\,p_{\mathrm{bwd}}(y)}$ holding the backward boundary weight $p_{\mathrm{bwd}}$ fixed. -/
+@[expose]
 def iterDBCI [Fintype X] (pbwd p : X → ℝ) : X → ℝ :=
   dbciOperator p pbwd
 
@@ -303,6 +302,7 @@ variable {X : Type*}
 
 /-- Minimum backward energy attained on the support of `pfwd`:
 $E_{\min}^{p_{\mathrm{fwd}}} = \inf \{E(x) : x \in \mathrm{supp}(p_{\mathrm{fwd}})\}$. -/
+@[expose]
 def minSupportEnergy (pfwd E : X → ℝ) : ℝ :=
   sInf (E '' Function.support pfwd)
 
@@ -330,6 +330,7 @@ lemma minSupportEnergy_le [Fintype X] {pfwd : X → ℝ} (hfwd : IsProbDist pfwd
 /-- Minimum-energy subset of the forward support:
 $M_{\min}^{p_{\mathrm{fwd}}} = \{x \in \mathrm{supp}(p_{\mathrm{fwd}}) :
 E(x) = E_{\min}^{p_{\mathrm{fwd}}}\}$. -/
+@[expose]
 def minEnergySupport (pfwd E : X → ℝ) : Set X :=
   {x | x ∈ Function.support pfwd ∧ E x = minSupportEnergy pfwd E}
 
@@ -355,6 +356,7 @@ lemma minEnergySupport_nonempty [Fintype X] {pfwd : X → ℝ} (hfwd : IsProbDis
 /-- Limiting distribution $p_\infty$ obtained by iterating `iterDBCI` under a Boltzmann backward
 weight with energy $E$: equal to $p_{\mathrm{fwd}}(x) / \sum_{y \in M_{\min}^{p_{\mathrm{fwd}}}}
 p_{\mathrm{fwd}}(y)$ on `minEnergySupport pfwd E` and $0$ elsewhere. -/
+@[expose]
 def iterLimitDist [Fintype X] (pfwd E : X → ℝ) (x : X) : ℝ :=
   normalizeWeight ((minEnergySupport pfwd E).indicator pfwd) x
 

@@ -28,8 +28,8 @@ import Mathlib.Analysis.SpecialFunctions.Exp
 This module constructs an explicit one-dimensional deterministic smooth nonlinear two-time-scale
 stochastic approximation (TTSA) system satisfying all standing assumptions (`A.1`--`A.4` and `B.1`)
 and refutes the fast transient decay exponent `e^{-\alpha \hat{c} (k - 1)} \|\hat{x}_0\|^2`
-stated in Theorem 3 (`Sections/bias.tex:28`, Eq. `\eqref{eq:bias bound}`) and
-`\eqref{eq:sequence-sum-mse}` (`Sections/Appendix_Sections/proof_thm_bias.tex:1360`) of Djamel
+stated in Theorem 3 (Eq. (7), `Sections/bias.tex:28`) and Appendix D
+(`Sections/Appendix_Sections/proof_thm_bias.tex:1360`) of Djamel
 Rassem Lamouri, Dorian Baudry, and Nicolas Gast, *"The Bias of Nonlinear Two-Time-scale Stochastic
 Approximation under Constant Step-Sizes"* (`arXiv:2609.20409v1`), under standard Lean axioms.
 
@@ -54,10 +54,10 @@ Approximation under Constant Step-Sizes"* (`arXiv:2609.20409v1`), under standard
 
 ## Source correspondence
 
-- Theorem 3 (`Sections/bias.tex:28`, Eq. `\eqref{eq:bias bound}`):
+- Theorem 3 (`Sections/bias.tex:28`, Eq. (7)):
   `erratum3_bias_transient_counterexample`.
-- Appendix C (`Sections/Appendix_Sections/proof_thm_bias.tex:1360`,
-  Eq. `\eqref{eq:sequence-sum-mse}`): `erratum3_sequence_sum_mse_counterexample`.
+- Appendix D (`Sections/Appendix_Sections/proof_thm_bias.tex:1360`):
+  `erratum3_sequence_sum_mse_counterexample`.
 -/
 
 public section
@@ -992,11 +992,11 @@ private lemma erratum3_mseInf_sum_le {n : ℕ} (hn : 2 ≤ n) :
   refine ⟨add_nonneg hEx_nn hEy_nn, (add_le_add hEx_le hEy_le).trans_eq ?_⟩
   dsimp only [erratum3MseSlope, α]; ring
 
-/-- **Erratum 3 Counterexample (Part 1 — Theorem 3 bias bound `\eqref{eq:bias bound}`)**:
+/-- **Erratum 3 Counterexample (Part 1 — Theorem 3 bias bound, Eq. (7))**:
 for any candidate constants `F_1, F_2, a, b, c_hat, d_hat, F_rem` with `c_hat > 0`
 (independent of `α, β, k`), there exist valid step-sizes `α < α^*`, `β < β^*`, `β / α < ω^*`,
 a step `k ≥ 1`, and unique Riccati and Sylvester solutions `U, X` in their respective balls
-such that the fast-rate transient bound `\eqref{eq:bias bound}` (`bias.tex:28`) is strictly
+such that the fast-rate transient bound (Eq. (7), `Sections/bias.tex:28`) is strictly
 violated. -/
 theorem erratum3_bias_transient_counterexample
     (F_1 F_2 a b c_hat d_hat F_rem : ℝ) (hc_hat : 0 < c_hat) :
@@ -1201,7 +1201,8 @@ theorem erratum3_bias_transient_counterexample
       M / (n : ℝ) ^ 2 := by linarith [ht1, ht3, ht5, ht6, ht7, hdiv_add]
   exact hlhs_le.trans_lt (hstrict.trans_le hrhs_ge)
 
-/-- **Erratum 3 Counterexample (Part 2 — MSE convolution sum `\eqref{eq:sequence-sum-mse}`)**:
+/-- **Erratum 3 Counterexample (Part 2 — MSE convolution sum, Appendix D,
+`Sections/Appendix_Sections/proof_thm_bias.tex:1360`)**:
 for the same TTSA system and any positive constant `C_pos > 0` and candidate parameters
 `a, b, c_hat, d_hat` with `c_hat > 0`, there exist `0 < β < α < 1/2` and `m : ℕ`
 such that `a e^{-\alpha \hat{c} m} \mathrm{MSE}^x_0 + b e^{-\beta \hat{d} m} \mathrm{MSE}^y_0`

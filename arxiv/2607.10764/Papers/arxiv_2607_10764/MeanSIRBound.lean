@@ -29,32 +29,34 @@ Formalizes Sections III-D, III-E (per-platform spatial processing), and III-F of
 ## Source correspondence
 
 Anchored to `_used_paper_TWC_FULL.tex`:
-- `\label{thm:bound}`, `\label{eq:bound-strict}` (lines 1801–1855): `optimalMeanSIR`,
+- Theorem 3 (Section III-D, lines 1801–1855): `optimalMeanSIR`,
   `posDef_spatialCovarianceMatrix_of_span`, `posDef_spatialCovarianceMatrix_of_isCompact_of_span`,
   `meanSIR_le_optimalMeanSIR`, `meanSIR_eq_optimalMeanSIR_iff`,
   `meanSIR_upper_bound_of_isCompact_of_span`.
-- `\label{cor:spectral}`, `\label{eq:spectral}` (lines 1857–1866): `spectralEnergyWeight`,
+- Corollary 4 (Section III-D, lines 1857–1866): `spectralEnergyWeight`,
   `weightedEigenvalueHarmonicMean`, `optimalMeanSIR_eq_sum_eigenvalues`,
   `optimalMeanSIR_eq_div_weightedEigenvalueHarmonicMean`, `optimalMeanSIR_spectral_bounds`,
   `optimalMeanSIR_eq_div_minEigenvalue_iff`.
-- `\label{rem:per-platform}`, `\label{tab:rho-star-regimes}` (lines
-  1043–1071, 2115–2183): `optimalMeanSIR_hierarchicalSteeringVec`,
-  `optimalMeanSIR_dB_hierarchicalSteeringVec`, `optimalMeanSIR_hierarchicalSteeringVec_cancel`,
-  `interPlatformSteeringVec`, `hierarchicalJointWeight`,
-  `optimalMeanSIR_interPlatformSteeringVec_le_joint`.
-- `\label{sec:robustness}`, `\label{eq:perturb-loss}` (lines
-  2236–2291): `effectivePhaseVar`, `integral_sum_sq_isotropicGaussian3`,
-  `integral_exp_los_isotropicGaussian3`, `abs_range_perturbation_sub_firstOrder_le`,
-  `phasePerturbedVec`, `coxPhasePerturbedMatrix`, `coxPhasePerturbedMatrix_expectation`,
-  `integral_re_quadForm_coxPhasePerturbedMatrix`, `integral_perturbed_target_power`,
-  `cox_perturbed_sir_ratio_lower_bound`.
+- Remark 5 and Table I (Sections II-A, III-E, lines 1043–1071, 2115–2183):
+  `optimalMeanSIR_hierarchicalSteeringVec`, `optimalMeanSIR_dB_hierarchicalSteeringVec`,
+  `optimalMeanSIR_hierarchicalSteeringVec_cancel`, `interPlatformSteeringVec`,
+  `hierarchicalJointWeight`, `optimalMeanSIR_interPlatformSteeringVec_le_joint`.
+- Section III-F (lines 2236–2291): `effectivePhaseVar`, `perAxisEffectivePhaseVar`,
+  `integral_sum_sq_isotropicGaussian3`, `integral_exp_los_isotropicGaussian3`,
+  `integral_sum_sq_perAxisGaussian3`, `integral_exp_los_perAxisGaussian3`,
+  `abs_range_perturbation_sub_firstOrder_le`, `phasePerturbedVec`, `coxPhasePerturbedMatrix`,
+  `coxPhasePerturbedMatrix_expectation`, `integral_re_quadForm_coxPhasePerturbedMatrix`,
+  `integral_perturbed_target_power`, `cox_perturbed_sir_ratio_lower_bound`.
 
 ## Formalization Notes
 
-None.
+Formalizes both the unit-LOS isotropic variance convention `effectivePhaseVar k σ_p =
+(k * σ_p)^2 / 3` (where $\mathbb{E}[\|\xi\|^2] = \sigma_p^2$) and the per-axis variance
+convention `perAxisEffectivePhaseVar k σ_p = (k * σ_p)^2` (where
+$\mathbb{E}[\xi\xi^T] = \sigma_p^2 I_3$).
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2607_10764
 
@@ -70,7 +72,7 @@ variable {M : ℕ} {Rg : Matrix (Fin M) (Fin M) ℂ}
 noncomputable def optimalMeanSIR (a_t : Fin M → ℂ) (Rg : Matrix (Fin M) (Fin M) ℂ) : ℝ :=
   (star a_t ⬝ᵥ (Rg⁻¹ *ᵥ a_t)).re
 theorem optimalMeanSIR_def (a_t : Fin M → ℂ) (Rg : Matrix (Fin M) (Fin M) ℂ) :
-    optimalMeanSIR a_t Rg = (star a_t ⬝ᵥ (Rg⁻¹ *ᵥ a_t)).re := rfl
+    optimalMeanSIR a_t Rg = (star a_t ⬝ᵥ (Rg⁻¹ *ᵥ a_t)).re := by rfl
 
 private theorem star_dotProduct_posDef_re_pos (hA : Rg.PosDef) {x : Fin M → ℂ} (hx : x ≠ 0) :
     0 < (star x ⬝ᵥ (Rg *ᵥ x)).re ∧ (star x ⬝ᵥ (Rg *ᵥ x)).im = 0 := by
@@ -243,14 +245,14 @@ noncomputable def spectralEnergyWeight (hRg : Rg.PosDef) (a_t : Fin M → ℂ) (
   ‖star (hRg.isHermitian.eigenvectorBasis i : Fin M → ℂ) ⬝ᵥ a_t‖ ^ 2 / vecNormSq a_t
 theorem spectralEnergyWeight_def (hRg : Rg.PosDef) (a_t : Fin M → ℂ) (i : Fin M) :
     spectralEnergyWeight hRg a_t i =
-      ‖star (hRg.isHermitian.eigenvectorBasis i : Fin M → ℂ) ⬝ᵥ a_t‖ ^ 2 / vecNormSq a_t := rfl
+      ‖star (hRg.isHermitian.eigenvectorBasis i : Fin M → ℂ) ⬝ᵥ a_t‖ ^ 2 / vecNormSq a_t := by rfl
 
 /-- Weighted harmonic mean $H_\alpha = (\sum_{i=1}^M \alpha_i \lambda_i^{-1})^{-1}$. -/
 noncomputable def weightedEigenvalueHarmonicMean (hRg : Rg.PosDef) (a_t : Fin M → ℂ) : ℝ :=
   (∑ i : Fin M, spectralEnergyWeight hRg a_t i * (hRg.isHermitian.eigenvalues i)⁻¹)⁻¹
 theorem weightedEigenvalueHarmonicMean_def (hRg : Rg.PosDef) (a_t : Fin M → ℂ) :
     weightedEigenvalueHarmonicMean hRg a_t =
-      (∑ i : Fin M, spectralEnergyWeight hRg a_t i * (hRg.isHermitian.eigenvalues i)⁻¹)⁻¹ := rfl
+      (∑ i : Fin M, spectralEnergyWeight hRg a_t i * (hRg.isHermitian.eigenvalues i)⁻¹)⁻¹ := by rfl
 
 private theorem inner_eigenvectorBasis_eq_star_dotProduct (hRg : Rg.PosDef) (a_t : Fin M → ℂ)
     (i : Fin M) : ⟪hRg.isHermitian.eigenvectorBasis i, WithLp.toLp 2 a_t⟫_ℂ =
@@ -262,6 +264,7 @@ private theorem sum_norm_sq_eigenvectorBasis_proj (hRg : Rg.PosDef) (a_t : Fin M
       vecNormSq a_t := by
   have h := hRg.isHermitian.eigenvectorBasis.sum_sq_norm_inner_right (WithLp.toLp 2 a_t)
   rw [EuclideanSpace.norm_sq_eq] at h
+  rw [vecNormSq_def]
   exact (Finset.sum_congr rfl fun i _ ↦ by
     rw [← inner_eigenvectorBasis_eq_star_dotProduct hRg a_t i]).trans h
 
@@ -457,14 +460,14 @@ omit [MeasurableSpace Q] in
 theorem interPlatformSteeringVec_apply (w_loc : Fin M → Fin N → ℂ)
     (a_joint : Q → (Fin M × Fin N) → ℂ) (q : Q) (m : Fin M) :
     interPlatformSteeringVec w_loc a_joint q m =
-      star (w_loc m) ⬝ᵥ fun n ↦ a_joint q (m, n) := rfl
+      star (w_loc m) ⬝ᵥ fun n ↦ a_joint q (m, n) := by rfl
 
 /-- Flattened joint $MN$-element weight for $(m, n) \mapsto w_m w_{\mathrm{loc}, m, n}$. -/
 def hierarchicalJointWeight (w : Fin M → ℂ) (w_loc : Fin M → Fin N → ℂ) : Fin (M * N) → ℂ :=
   fun idx ↦ let mn := finProdFinEquiv.symm idx; w mn.1 * w_loc mn.1 mn.2
 theorem hierarchicalJointWeight_def (w : Fin M → ℂ) (w_loc : Fin M → Fin N → ℂ) :
     hierarchicalJointWeight w w_loc =
-      fun idx ↦ let mn := finProdFinEquiv.symm idx; w mn.1 * w_loc mn.1 mn.2 := rfl
+      fun idx ↦ let mn := finProdFinEquiv.symm idx; w mn.1 * w_loc mn.1 mn.2 := by rfl
 
 omit [MeasurableSpace Q] in
 private theorem dotProduct_interPlatformSteeringVec_eq_joint (w_loc : Fin M → Fin N → ℂ)
@@ -527,10 +530,19 @@ end Hierarchical
 
 /-- Effective phase-error variance $\sigma_\phi^2 = (k \sigma_p)^2 / 3$ along a unit LOS vector. -/
 noncomputable def effectivePhaseVar (k σ_p : ℝ) : ℝ := (k * σ_p) ^ 2 / 3
-theorem effectivePhaseVar_def (k σ_p : ℝ) : effectivePhaseVar k σ_p = (k * σ_p) ^ 2 / 3 := rfl
+theorem effectivePhaseVar_def (k σ_p : ℝ) : effectivePhaseVar k σ_p = (k * σ_p) ^ 2 / 3 := by rfl
 /-- `effectivePhaseVar k σ_p` is non-negative. -/
 theorem effectivePhaseVar_nonneg (k σ_p : ℝ) : 0 ≤ effectivePhaseVar k σ_p := by
   rw [effectivePhaseVar_def]; positivity
+
+/-- Per-axis Gaussian effective phase-error variance $\sigma_\phi^2 = (k \sigma_p)^2$ when each
+coordinate has variance $\sigma_p^2$ ($\mathbb{E}[\xi \xi^T] = \sigma_p^2 I_3$). -/
+noncomputable def perAxisEffectivePhaseVar (k σ_p : ℝ) : ℝ := (k * σ_p) ^ 2
+theorem perAxisEffectivePhaseVar_def (k σ_p : ℝ) :
+    perAxisEffectivePhaseVar k σ_p = (k * σ_p) ^ 2 := by rfl
+/-- `perAxisEffectivePhaseVar k σ_p` is non-negative. -/
+theorem perAxisEffectivePhaseVar_nonneg (k σ_p : ℝ) : 0 ≤ perAxisEffectivePhaseVar k σ_p := by
+  rw [perAxisEffectivePhaseVar_def]; positivity
 
 /-- Quadratic remainder bound $|\|q - (p + \xi)\| - (r - \langle \xi, u \rangle)| \le 2 \|\xi\|^2 /
 r$ for $r = \|q - p\| > 0$, $u = r^{-1}(q - p)$, and $\|\xi\| \le r / 2$. -/
@@ -565,7 +577,8 @@ noncomputable def phasePerturbedVec {M : ℕ} {Ω : Type*} (v : Fin M → ℂ)
     (δφ : Fin M → Ω → ℝ) (ω : Ω) : Fin M → ℂ := fun m ↦ v m * Complex.exp (Complex.I * (δφ m ω : ℂ))
 @[simp, grind =]
 theorem phasePerturbedVec_apply {M : ℕ} {Ω : Type*} (v : Fin M → ℂ) (δφ : Fin M → Ω → ℝ) (ω : Ω)
-    (m : Fin M) : phasePerturbedVec v δφ ω m = v m * Complex.exp (Complex.I * (δφ m ω : ℂ)) := rfl
+    (m : Fin M) : phasePerturbedVec v δφ ω m = v m * Complex.exp (Complex.I * (δφ m ω : ℂ)) := by
+  rfl
 
 /-- Random phase-perturbed matrix $\hat{B}(\omega)_{m, n} = B_{m, n}
 e^{j (\delta\phi_m(\omega) - \delta\phi_n(\omega))}$. -/
@@ -575,7 +588,7 @@ noncomputable def coxPhasePerturbedMatrix {M : ℕ} {Ω : Type*} (B : Matrix (Fi
 @[simp, grind =]
 theorem coxPhasePerturbedMatrix_apply {M : ℕ} {Ω : Type*} (B : Matrix (Fin M) (Fin M) ℂ)
     (δφ : Fin M → Ω → ℝ) (ω : Ω) (m n : Fin M) : coxPhasePerturbedMatrix B δφ ω m n =
-      B m n * Complex.exp (Complex.I * ((δφ m ω - δφ n ω : ℝ) : ℂ)) := rfl
+      B m n * Complex.exp (Complex.I * ((δφ m ω - δφ n ω : ℝ) : ℂ)) := by rfl
 
 /-- `steeringOuterProd (phasePerturbedVec v δφ ω) = coxPhasePerturbedMatrix (steeringOuterProd v)
 δφ ω`. -/
@@ -651,6 +664,46 @@ theorem integral_exp_los_isotropicGaussian3 {ξ : Fin 3 → Ω → ℝ} {k σ_p 
       (-(v_p : ℝ) * k ^ 2 / 2) * ∑ j : Fin 3, u.ofLp j ^ 2 := by
     rw [Finset.mul_sum]; exact Finset.sum_congr rfl fun _ _ ↦ by ring
   rw [hfactor, hu_sq, mul_one, show (v_p : ℝ) = σ_p ^ 2 / 3 from rfl, effectivePhaseVar_def]; ring
+
+/-- Total mean-square displacement $\mathbb{E}[\|\xi\|^2] = 3 \sigma_p^2$ under the per-axis
+Gaussian convention $\xi_j \sim \mathcal{N}(0, \sigma_p^2)$ ($\mathbb{E}[\xi \xi^T] = \sigma_p^2
+I_3$). -/
+theorem integral_sum_sq_perAxisGaussian3 {ξ : Fin 3 → Ω → ℝ} {σ_p : ℝ}
+    (h_law : ∀ j : Fin 3, HasLaw (ξ j) (gaussianReal 0 ⟨σ_p ^ 2, by positivity⟩) P) :
+    ∫ ω, (∑ j : Fin 3, ξ j ω ^ 2) ∂P = 3 * σ_p ^ 2 := by
+  have hsq := fun j : Fin 3 ↦ integral_sq_zeroMean_gaussianReal (h_law j)
+  have hval : ∀ j : Fin 3, ∫ ω, ξ j ω ^ 2 ∂P = σ_p ^ 2 := fun j ↦ (hsq j).2
+  rw [integral_finsetSum Finset.univ fun j _ ↦ (hsq j).1]
+  simp_rw [hval, Finset.sum_const, Finset.card_univ, Fintype.card_fin, nsmul_eq_mul]; ring
+
+/-- Line-of-sight phase-factor expectation $\mathbb{E}[e^{-j k \langle \xi, u \rangle}] =
+e^{-(k \sigma_p)^2 / 2}$ under the per-axis Gaussian convention $\xi_j \sim \mathcal{N}(0,
+\sigma_p^2)$ and $\|u\| = 1$. -/
+theorem integral_exp_los_perAxisGaussian3 {ξ : Fin 3 → Ω → ℝ} {k σ_p : ℝ}
+    {u : EuclideanSpace ℝ (Fin 3)} (hu : ‖u‖ = 1) (h_indep : iIndepFun ξ P)
+    (h_law : ∀ j : Fin 3, HasLaw (ξ j) (gaussianReal 0 ⟨σ_p ^ 2, by positivity⟩) P) :
+    ∫ ω, Complex.exp (-Complex.I * (k : ℂ) * ((∑ j : Fin 3, u.ofLp j * ξ j ω : ℝ) : ℂ)) ∂P =
+      (Real.exp (-perAxisEffectivePhaseVar k σ_p / 2) : ℂ) := by
+  set v_p : ℝ≥0 := ⟨σ_p ^ 2, by positivity⟩
+  let f : Fin 3 → ℝ → ℂ := fun j x ↦ Complex.exp (((-k * u.ofLp j) * x : ℝ) * Complex.I)
+  have hrewrite : ∀ ω, Complex.exp (-Complex.I * (k : ℂ) *
+      ((∑ j : Fin 3, u.ofLp j * ξ j ω : ℝ) : ℂ)) = ∏ j : Fin 3, f j (ξ j ω) := fun ω ↦ by
+    dsimp only [f]; rw [← Complex.exp_sum]; congr 1; push_cast; rw [Finset.mul_sum]
+    exact Finset.sum_congr rfl fun _ _ ↦ by ring
+  simp_rw [hrewrite]
+  rw [h_indep.integral_fun_prod_comp (fun j ↦ (h_law j).aemeasurable) (fun j ↦ by fun_prop)]
+  have hcoord : ∀ j, ∫ ω, f j (ξ j ω) ∂P = (Real.exp (-(v_p : ℝ) * (-k * u.ofLp j) ^ 2 / 2) : ℂ) :=
+    fun j ↦ integral_cexp_mul_I_zeroMean_gaussianReal (h_law j) (-k * u.ofLp j)
+  simp_rw [hcoord, Complex.ofReal_exp, ← Complex.exp_sum]; congr 1; rw [← Complex.ofReal_sum]
+  congr 1
+  have hu_sq : ∑ j : Fin 3, u.ofLp j ^ 2 = 1 := by
+    have hnsq := EuclideanSpace.norm_sq_eq u; rw [hu, one_pow] at hnsq
+    simpa [Real.norm_eq_abs, sq_abs] using hnsq.symm
+  have hfactor : (∑ j : Fin 3, -(v_p : ℝ) * (-k * u.ofLp j) ^ 2 / 2) =
+      (-(v_p : ℝ) * k ^ 2 / 2) * ∑ j : Fin 3, u.ofLp j ^ 2 := by
+    rw [Finset.mul_sum]; exact Finset.sum_congr rfl fun _ _ ↦ by ring
+  rw [hfactor, hu_sq, mul_one, show (v_p : ℝ) = σ_p ^ 2 from rfl, perAxisEffectivePhaseVar_def]
+  ring
 
 variable [IsProbabilityMeasure P] {δφ : Fin M → Ω → ℝ} {v_φ : ℝ≥0} {σ_φ : ℝ}
 

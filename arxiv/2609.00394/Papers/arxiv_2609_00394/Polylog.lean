@@ -2,8 +2,8 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Sergey Ivanov, "Graphs with Long
-   Pseudosimilarity Chains under Consecutive Vertex Deletions", arXiv:2609.00394 (v2),
-   https://arxiv.org/abs/2609.00394v2. Original paper copyright (c) 2026 the author(s), licensed
+   Pseudosimilarity Chains under Consecutive Vertex Deletions", arXiv:2609.00394 (v1),
+   https://arxiv.org/abs/2609.00394v1. Original paper copyright (c) 2026 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
    statements and proofs translated and formalized in Lean 4; no endorsement by the original
@@ -26,7 +26,7 @@ import Mathlib.Tactic.Ring
 
 Formalization of Corollary 6.2 and Appendix A.11
 of Sergey Ivanov's paper *Graphs with Long Pseudosimilarity Chains under Consecutive Vertex
-Deletions* (`arXiv:2609.00394v2`), proved under standard Lean axioms:
+Deletions* (`arXiv:2609.00394v1`), proved under standard Lean axioms:
 
 1. **Prime clock moduli and vertex counts (`polylogModuli`, `polylogGraph`, `polylogOrder`)**:
    choosing $m_j = p_{j+3}$ ($7, 11, 13, \ldots$) to be the first $r$ primes at least $7$ yields
@@ -59,7 +59,7 @@ Deletions* (`arXiv:2609.00394v2`), proved under standard Lean axioms:
 ## Source correspondence
 
 - `Long_Pseudosimilarity_Chains_Ivanov_v2.tex`
-  (`arXiv:2609.00394v2`): Corollary 6.2 (`\label{cor:polylog}`, lines 366–374) and Appendix A.11
+  (`arXiv:2609.00394v1`): Corollary 6.2 (`\label{cor:polylog}`, lines 366–374) and Appendix A.11
   (`\label{app:polylog}`, lines 583–604).
 
 ## Formalization Notes

@@ -427,8 +427,7 @@ def inducedLogicalFromSymplectic (C : StabilizerCode ι) (enc : LogicalEncoding 
 theorem coe_inducedLogicalFromSymplectic (C : StabilizerCode ι) (enc : LogicalEncoding C)
     (M : symplecticCodeAut C) :
     (inducedLogicalFromSymplectic C enc M).1 =
-      LinearMap.toMatrix enc.basis enc.basis (logicalSymplecticEquiv C M).toLinearMap := by
-  rfl
+      LinearMap.toMatrix enc.basis enc.basis (logicalSymplecticEquiv C M).toLinearMap := by rfl
 
 /-- Induced logical projective Clifford homomorphism `logicalCliffordSubgroup C →* Sp(2k, 2)`
 for a stabilizer code `C` and logical encoding `enc`. -/
@@ -441,8 +440,7 @@ def inducedLogicalSymplectic (C : StabilizerCode ι) (enc : LogicalEncoding C) :
 theorem inducedLogicalSymplectic_apply (C : StabilizerCode ι) (enc : LogicalEncoding C)
     (U : logicalCliffordSubgroup C) :
     inducedLogicalSymplectic C enc U =
-      inducedLogicalFromSymplectic C enc (logicalCliffordToSymplecticAut C U) := by
-  rfl
+      inducedLogicalFromSymplectic C enc (logicalCliffordToSymplecticAut C U) := by rfl
 
 /-- `inducedLogicalSymplectic` factors through `cliffordToSymplectic` (§III.A, line 297). -/
 theorem inducedLogicalSymplectic_eq_one_of_mem_ker (C : StabilizerCode ι) (enc : LogicalEncoding C)
@@ -517,7 +515,16 @@ theorem implementsFullLogicalClifford_iff (C : StabilizerCode ι) (enc : Logical
     (G : Set (logicalCliffordSubgroup C)) :
     ImplementsFullLogicalClifford C enc G ↔
       Set.range (fun U : G ↦ inducedLogicalSymplectic C enc U.1) = Set.univ := by
-  simp [ImplementsFullLogicalClifford, Set.eq_univ_iff_forall]
+  constructor
+  · intro h
+    ext M
+    simp only [Set.mem_range, Set.mem_univ, iff_true]
+    obtain ⟨U, hUG, hU⟩ := h M
+    exact ⟨⟨U, hUG⟩, hU⟩
+  · intro h M
+    have hM : M ∈ Set.range (fun U : G ↦ inducedLogicalSymplectic C enc U.1) := by
+      rw [h]; exact Set.mem_univ M
+    simpa [Set.mem_range] using hM
 
 /-- Independence of `ImplementsFullLogicalClifford` from the choice of `LogicalEncoding C`. -/
 theorem implementsFullLogicalClifford_iff_of_encoding (C : StabilizerCode ι)

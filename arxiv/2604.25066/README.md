@@ -1,5 +1,7 @@
 # Invariant Measures in Hamiltonian Systems: The Analytical Foundations of Statistical Physics (`arXiv:2604.25066v2`)
 
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 ## Formalization Notes
 
 The following discrepancies in the compiled LaTeX source of Luis A. Cedeño-Pérez and Alexis E. López-Velázquez, *Invariant Measures in Hamiltonian Systems: The Analytical Foundations of Statistical Physics* (`arXiv:2604.25066v2`), were identified and resolved in the formalization. Each entry is accompanied by a compiling Lean 4 counterexample or repaired theorem statement on genuine phase-space or real-analysis carriers in `Papers/arxiv-2604.25066/ExamplesAndErrata.lean` and the main modules.

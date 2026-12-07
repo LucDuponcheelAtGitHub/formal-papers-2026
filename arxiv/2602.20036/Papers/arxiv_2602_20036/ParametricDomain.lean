@@ -3,8 +3,8 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Philemon Urbain Mballa, "A unified
    parametric approach to the Erdős–Straus conjecture with explicit solutions for a set of
-   integers of natural density one", arXiv:2602.20036v1 (dated 2026-03-22),
-   https://arxiv.org/abs/2602.20036v1. Original paper copyright (c) 2026 Philemon Urbain Mballa,
+   integers of natural density one", arXiv:2602.20036v2 (dated 2026-03-22),
+   https://arxiv.org/abs/2602.20036v2. Original paper copyright (c) 2026 Philemon Urbain Mballa,
    licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without
    warranties (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications:
    mathematical statements and proofs translated and formalized in Lean 4; no endorsement by the
@@ -22,7 +22,7 @@ import Mathlib.Tactic.Ring
 # Parametric Discriminant and Admissible Domain for Three-Term Egyptian Fractions
 
 Formalizes Sections 1–2 (`lines 54–360`) of Philemon Urbain Mballa's preprint
-(`arXiv:2602.20036v1`, dated 2026-03-22, `main.tex`) on top of
+(`arXiv:2602.20036v2`, dated 2026-03-22, `main.tex`) on top of
 `Papers.arxiv_2602_20036.Defs`: unit-fraction and discriminant characterizations, Propositions 1–2
 (`strictAntiOn_parametricDiscriminant_admissibleDomain`,
 `convergence_and_boundedness_on_admissibleDomain`), the `(2) ⇒ (1)` Quadratic Equivalence

@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Inês Aniceto, Job Feldbrugge, Christopher
    J. Howls, "Which Saddles Contribute? The South-East Rule for Multidimensional Integrals",
-   arXiv:2606.28271 (v1), https://arxiv.org/abs/2606.28271. Original paper copyright (c) 2026
+   arXiv:2606.28271 (v2), https://arxiv.org/abs/2606.28271. Original paper copyright (c) 2026
    the author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/),
    provided without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
    Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
@@ -36,7 +36,7 @@ This module establishes the analytical and dynamical foundations of multidimensi
 descent and ascent manifolds (Lefschetz thimbles and dual thimbles) on $\mathbb{C}^d$, Borel-plane
 ray projections and green-region bounds, Euclidean Wick-rotation flow invariance on $\mathbb{R}^d$
 at $\theta = \pi / 2$, and exact 1D and 2D complex Gaussian saddle-point integrals for
-`arXiv:2606.28271v1` under standard Lean axioms.
+`arXiv:2606.28271v2` under standard Lean axioms.
 
 ## Main declarations
 
@@ -77,6 +77,8 @@ at $\theta = \pi / 2$, and exact 1D and 2D complex Gaussian saddle-point integra
   `Papers.«arxiv-2606.28271».mem_realLocus_along_flow_pi_div_two_Iic`,
   `Papers.«arxiv-2606.28271».steepestAscent_pi_div_two_inter_realLocus_eq_empty`,
   `Papers.«arxiv-2606.28271».steepestDescent_pi_div_two_inter_realLocus_eq_empty`,
+  `Papers.«arxiv-2606.28271».steepestAscent_pi_div_two_inter_realLocus_of_strictLocalMin`,
+  `Papers.«arxiv-2606.28271».steepestAscent_pi_div_two_inter_realLocus_of_strictMin`,
   `Papers.«arxiv-2606.28271».mem_realLocus_along_flow_pi_div_two_Ici_witness`,
   `Papers.«arxiv-2606.28271».schwarzSymmetric_steepestAscent_pi_div_two_witness`.
 - **Exact 1D and 2D complex Gaussian saddle-point integrals**:
@@ -87,12 +89,12 @@ at $\theta = \pi / 2$, and exact 1D and 2D complex Gaussian saddle-point integra
 
 ## Source correspondence
 
-- `\label{sec:Crit}` (`main.tex` lines 125--213) and `\label{eq:sadlptapprox}` (lines 140--144):
+- Section II (`main.tex` lines 125--213) and Eq. (5) (lines 140--144):
   Cauchy--Riemann gradient orthogonality, conservation of $H_\theta$, Lyapunov monotonicity of
   $h_\theta$, real critical-point intersection, height bound $h(z_j) \le 0$, and 1D/2D Gaussian
   saddle evaluation.
-- `\label{sec:Borel}` (`main.tex` line 478) and `\label{sec:Relevance}` (`main.tex` lines
-  621--646, `\label{eq:Euclidean}`): horizontal Borel rays of $\mathcal{J}_j(\theta)$ and
+- Section III.C (`main.tex` line 478) and Section V (`main.tex` lines
+  621--646, Eq. (43)): horizontal Borel rays of $\mathcal{J}_j(\theta)$ and
   $\mathcal{K}_j(\theta)$, Borel green region to the right of $D$, and $\mathbb{R}^d$-invariance of
   the Euclidean downward flow at $\theta = \pi / 2$.
 -/
@@ -760,6 +762,74 @@ theorem steepestDescent_pi_div_two_inter_realLocus_eq_empty {d : ℕ}
   refine (isClosed_realLocus d).mem_of_tendsto hlim ?_
   filter_upwards [eventually_le_atBot (0 : ℝ)] with t ht
   exact mem_realLocus_along_flow_pi_div_two_Iic hC2 hS hγ hz₀ ht
+
+/-- Euclidean singleton dual-thimble intersection at a strict real local minimum: if $f$ is entire,
+Schwarz-symmetric, `rotatedActionRe f (π/2)` is $C^2$, and $z_j \in \mathbb{R}^d$ is a critical
+point that strictly minimizes $\mathrm{Re}(f)$ locally on $\mathbb{R}^d$, then
+$\mathcal{K}_j(\pi / 2) \cap \mathbb{R}^d = \{z_j\}$. -/
+theorem steepestAscent_pi_div_two_inter_realLocus_of_strictLocalMin {d : ℕ}
+    {f : EuclideanSpace ℂ (Fin d) → ℂ} (hf : Differentiable ℂ f)
+    (hC2 : ContDiff ℝ 2 (rotatedActionRe f (Real.pi / 2))) (hS : IsSchwarzSymmetric f)
+    {z_j : EuclideanSpace ℂ (Fin d)} (hz_real : z_j ∈ realLocus d)
+    (hcrit : IsHolomorphicCriticalPoint f z_j) {δ : ℝ} (hδ : 0 < δ)
+    (hmin : ∀ x : EuclideanSpace ℝ (Fin d), realToComplex d x ∈ Metric.ball z_j δ →
+      realToComplex d x ≠ z_j → (f z_j).re < (f (realToComplex d x)).re) :
+    steepestAscentManifold f (Real.pi / 2) z_j ∩ realLocus d = {z_j} := by
+  refine Set.Subset.antisymm ?_ (Set.singleton_subset_iff.mpr
+    ⟨mem_steepestAscent_self hcrit (Real.pi / 2), hz_real⟩)
+  rintro z ⟨⟨γ, hγ, rfl, hlim⟩, hz₀⟩
+  rw [Set.mem_singleton_iff]
+  obtain ⟨T₀, hT₀⟩ := Filter.eventually_atTop.mp (hlim.eventually (Metric.ball_mem_nhds z_j hδ))
+  let T : ℝ := max 0 T₀
+  have hT_nonneg : 0 ≤ T := le_max_left 0 T₀
+  have hT_ball : γ T ∈ Metric.ball z_j δ := hT₀ T (le_max_right 0 T₀)
+  have hT_real : γ T ∈ realLocus d :=
+    mem_realLocus_along_flow_pi_div_two_Ici hC2 hS hγ hz₀ hT_nonneg
+  have hanti := hγ.antitoneOn_comp_neg_gradient (convex_Ici 0) fun t _ ↦
+    differentiableAt_real_rotatedActionRe (hf (γ t)) (Real.pi / 2)
+  have hre_ge : rotatedActionRe f (Real.pi / 2) z_j ≤ rotatedActionRe f (Real.pi / 2) (γ T) := by
+    refine le_of_tendsto (((continuous_rotatedActionRe hf (Real.pi / 2)).tendsto z_j).comp hlim) ?_
+    filter_upwards [eventually_ge_atTop T] with t ht
+    exact hanti hT_nonneg (hT_nonneg.trans ht) ht
+  rw [rotatedActionRe_pi_div_two, rotatedActionRe_pi_div_two, neg_le_neg_iff] at hre_ge
+  rcases mem_realLocus_iff.mp hT_real with ⟨xT, hxT⟩
+  have hγT_eq : γ T = z_j := by
+    by_contra hne
+    exact absurd hre_ge (not_le.mpr (hmin xT (hxT.symm ▸ hT_ball) (hxT.symm ▸ hne) |>.trans_eq
+      (congrArg (fun p ↦ (f p).re) hxT)))
+  let v : EuclideanSpace ℂ (Fin d) → EuclideanSpace ℂ (Fin d) :=
+    fun p ↦ -gradient (rotatedActionRe f (Real.pi / 2)) p
+  have hv : ContDiff ℝ 1 v := (hC2.gradient_right (m := 1) le_rfl).neg
+  have hvz : v z_j = 0 := by
+    dsimp only [v]
+    rw [(isHolomorphicCriticalPoint_iff_gradient_rotatedActionRe_eq_zero (hf z_j)
+      (Real.pi / 2)).mp hcrit, neg_zero]
+  have hcont_γ : ContinuousOn γ (Icc 0 T) := (hγ.mono Icc_subset_Ici_self).continuousOn
+  have hcont_c : ContinuousOn (fun _ : ℝ ↦ z_j) (Icc 0 T) := continuousOn_const
+  let S : Set (EuclideanSpace ℂ (Fin d)) := γ '' Icc 0 T ∪ {z_j}
+  have hS_comp : IsCompact S :=
+    (isCompact_Icc.image_of_continuousOn hcont_γ).union isCompact_singleton
+  obtain ⟨L, hL⟩ := lipschitzOnWith_of_contDiff_on_compact hv hS_comp
+  have heq : EqOn γ (fun _ ↦ z_j) (Icc 0 T) :=
+    ODE_solution_unique_of_mem_Icc_left (v := fun _ p ↦ v p) (s := fun _ ↦ S)
+      (fun _ _ ↦ hL) hcont_γ
+      (fun t ht ↦ ((hγ t ht.1.le).hasDerivAt (Ici_mem_nhds ht.1)).hasDerivWithinAt)
+      (fun t ht ↦ Or.inl (mem_image_of_mem γ (Ioc_subset_Icc_self ht)))
+      hcont_c (fun t _ ↦ by rw [hvz]; exact (hasDerivAt_const t z_j).hasDerivWithinAt)
+      (fun _ _ ↦ Or.inr (Set.mem_singleton z_j)) hγT_eq
+  exact heq ⟨le_rfl, hT_nonneg⟩
+
+/-- Euclidean singleton dual-thimble intersection at a strict global real minimum. -/
+theorem steepestAscent_pi_div_two_inter_realLocus_of_strictMin {d : ℕ}
+    {f : EuclideanSpace ℂ (Fin d) → ℂ} (hf : Differentiable ℂ f)
+    (hC2 : ContDiff ℝ 2 (rotatedActionRe f (Real.pi / 2))) (hS : IsSchwarzSymmetric f)
+    {z_j : EuclideanSpace ℂ (Fin d)} (hz_real : z_j ∈ realLocus d)
+    (hcrit : IsHolomorphicCriticalPoint f z_j)
+    (hmin : ∀ x : EuclideanSpace ℝ (Fin d), realToComplex d x ≠ z_j →
+      (f z_j).re < (f (realToComplex d x)).re) :
+    steepestAscentManifold f (Real.pi / 2) z_j ∩ realLocus d = {z_j} :=
+  steepestAscent_pi_div_two_inter_realLocus_of_strictLocalMin hf hC2 hS hz_real hcrit
+    one_pos (fun x _ hx ↦ hmin x hx)
 
 private def coordCLM2 (i : Fin 2) : EuclideanSpace ℂ (Fin 2) →L[ℂ] ℂ :=
   EuclideanSpace.proj i

@@ -1,7 +1,7 @@
 module
 /- Source paper attribution (adapted work):
-   Adapted (AI-generated Lean 4 formalization) from: Timothy S. Trudgian, Sebastian Zuniga
-   Alterman, "Low Lying Zeros of Dedekind Zeta Functions", arXiv:2610.16010,
+   Adapted (AI-generated Lean 4 formalization) from: Timothy S. Trudgian, Sebastian
+   Zuniga-Alterman, "Low Lying Zeros of Dedekind Zeta Functions", arXiv:2610.16010,
    https://arxiv.org/abs/2610.16010. Original paper copyright (c) 2026 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -28,7 +28,7 @@ using seven kernel-verified adaptive 2D interval-arithmetic sub-boxes
 
 ## Source correspondence
 
-Source: `arXiv:2610.16010v5` (`Trudgian_Zuniga-Alterman_v5.tex`), §6.3
+Source: `arXiv:2610.16010v2` (`Trudgian_Zuniga-Alterman_v5.tex`), §6.3
 (Stechkin's trick parameter tuple and proof of Theorem 1.1).
 
 ## Formalization notes
@@ -40,18 +40,19 @@ public section
 
 namespace Papers.arxiv_2610_16010
 
-private lemma stechkin_omegaSq_low_box {fuel : ℕ} {b₀ b₁ y₀ y₁ : ℤ}
+private lemma stechkin_omegaSq_low_box {fuel : ℕ} {b₀ b₁ y₀ y₁ : ℤ} {br₀ br₁ yr₀ yr₁ : ℝ}
     (hb : b₀ ≤ b₁) (hy₀ : 0 < y₀) (hy : y₀ ≤ y₁)
+    (hbr₀ : (b₀ : ℝ) / (10 ^ 18 : ℕ) ≤ br₀) (hbr₁ : br₁ ≤ (b₁ : ℝ) / (10 ^ 18 : ℕ))
+    (hyr₀ : (y₀ : ℝ) / (10 ^ 18 : ℕ) ≤ yr₀) (hyr₁ : yr₁ ≤ (y₁ : ℝ) / (10 ^ 18 : ℕ))
     (hcert : checkOmegaAdaptive (10 ^ 18) 2
       (siOfFrac (10 ^ 18) 100001 100000) (siOfFrac (10 ^ 18) 100614 100000)
       (siOfFrac (10 ^ 18) 100205 100000) (siOfFrac (10 ^ 18) 7 10000)
       (siOfFrac (10 ^ 18) 99769 100000) fuel b₀ b₁ y₀ y₁ = true) :
-    ∀ b ∈ Set.Icc ((b₀ : ℝ) / (10 ^ 18 : ℕ)) ((b₁ : ℝ) / (10 ^ 18 : ℕ)),
-      ∀ y ∈ Set.Icc ((y₀ : ℝ) / (10 ^ 18 : ℕ)) ((y₁ : ℝ) / (10 ^ 18 : ℕ)),
-        omegaWeightSq (100001 / 100000, 100614 / 100000, 100205 / 100000)
-          b y (7 / 10000) (99769 / 100000) ≤ 0 := by
+    ∀ b ∈ Set.Icc br₀ br₁, ∀ y ∈ Set.Icc yr₀ yr₁,
+      omegaWeightSq (100001 / 100000, 100614 / 100000, 100205 / 100000)
+        b y (7 / 10000) (99769 / 100000) ≤ 0 := by
   have hS : 0 < (10 ^ 18 : ℕ) := by decide
-  exact omegaWeightSq_nonpos_of_adaptive_cert
+  have h := omegaWeightSq_nonpos_of_adaptive_cert
     (σ := (100001 / 100000, 100614 / 100000, 100205 / 100000))
     (h := 7 / 10000) (η := 99769 / 100000) hS
     (by simpa using mem_siOfFrac hS (p := 100001) (q := 100000) (by decide))
@@ -61,111 +62,72 @@ private lemma stechkin_omegaSq_low_box {fuel : ℕ} {b₀ b₁ y₀ y₁ : ℤ}
     (by norm_num)
     (by simpa using mem_siOfFrac hS (p := 99769) (q := 100000) (by decide))
     hb hy₀ hy hcert
+  intro b hbm y hym
+  exact h b ⟨le_trans hbr₀ hbm.1, le_trans hbm.2 hbr₁⟩
+    y ⟨le_trans hyr₀ hym.1, le_trans hym.2 hyr₁⟩
 
 private lemma stechkin_omegaSq_sub1a :
     ∀ b ∈ Set.Icc (1 / 2 : ℝ) (52 / 100), ∀ y ∈ Set.Icc (3364 / 10000 : ℝ) (48 / 100),
       omegaWeightSq (100001 / 100000, 100614 / 100000, 100205 / 100000)
-        b y (7 / 10000) (99769 / 100000) ≤ 0 := by
-  have hcert : checkOmegaAdaptive (10 ^ 18) 2
-      (siOfFrac (10 ^ 18) 100001 100000) (siOfFrac (10 ^ 18) 100614 100000)
-      (siOfFrac (10 ^ 18) 100205 100000) (siOfFrac (10 ^ 18) 7 10000)
-      (siOfFrac (10 ^ 18) 99769 100000) 12
-      (5000 * 10 ^ 14) (5200 * 10 ^ 14) (3364 * 10 ^ 14) (4800 * 10 ^ 14) = true := by
-    decide +kernel
-  have h := stechkin_omegaSq_low_box (by decide) (by decide) (by decide) hcert
-  intro b hb y hy
-  exact h b ⟨by norm_num; linarith [hb.1], by norm_num; linarith [hb.2]⟩
-    y ⟨by norm_num; linarith [hy.1], by norm_num; linarith [hy.2]⟩
+        b y (7 / 10000) (99769 / 100000) ≤ 0 :=
+  stechkin_omegaSq_low_box (fuel := 12) (b₀ := 5000 * 10 ^ 14) (b₁ := 5200 * 10 ^ 14)
+    (y₀ := 3364 * 10 ^ 14) (y₁ := 4800 * 10 ^ 14)
+    (by decide) (by decide) (by decide) (by norm_num) (by norm_num) (by norm_num) (by norm_num)
+    (by decide +kernel)
 
 private lemma stechkin_omegaSq_sub1b :
     ∀ b ∈ Set.Icc (52 / 100 : ℝ) (99 / 100), ∀ y ∈ Set.Icc (3364 / 10000 : ℝ) (48 / 100),
       omegaWeightSq (100001 / 100000, 100614 / 100000, 100205 / 100000)
-        b y (7 / 10000) (99769 / 100000) ≤ 0 := by
-  have hcert : checkOmegaAdaptive (10 ^ 18) 2
-      (siOfFrac (10 ^ 18) 100001 100000) (siOfFrac (10 ^ 18) 100614 100000)
-      (siOfFrac (10 ^ 18) 100205 100000) (siOfFrac (10 ^ 18) 7 10000)
-      (siOfFrac (10 ^ 18) 99769 100000) 12
-      (5200 * 10 ^ 14) (9900 * 10 ^ 14) (3364 * 10 ^ 14) (4800 * 10 ^ 14) = true := by
-    decide +kernel
-  have h := stechkin_omegaSq_low_box (by decide) (by decide) (by decide) hcert
-  intro b hb y hy
-  exact h b ⟨by norm_num; linarith [hb.1], by norm_num; linarith [hb.2]⟩
-    y ⟨by norm_num; linarith [hy.1], by norm_num; linarith [hy.2]⟩
+        b y (7 / 10000) (99769 / 100000) ≤ 0 :=
+  stechkin_omegaSq_low_box (fuel := 12) (b₀ := 5200 * 10 ^ 14) (b₁ := 9900 * 10 ^ 14)
+    (y₀ := 3364 * 10 ^ 14) (y₁ := 4800 * 10 ^ 14)
+    (by decide) (by decide) (by decide) (by norm_num) (by norm_num) (by norm_num) (by norm_num)
+    (by decide +kernel)
 
 private lemma stechkin_omegaSq_sub1c :
     ∀ b ∈ Set.Icc (99 / 100 : ℝ) 1, ∀ y ∈ Set.Icc (3364 / 10000 : ℝ) (48 / 100),
       omegaWeightSq (100001 / 100000, 100614 / 100000, 100205 / 100000)
-        b y (7 / 10000) (99769 / 100000) ≤ 0 := by
-  have hcert : checkOmegaAdaptive (10 ^ 18) 2
-      (siOfFrac (10 ^ 18) 100001 100000) (siOfFrac (10 ^ 18) 100614 100000)
-      (siOfFrac (10 ^ 18) 100205 100000) (siOfFrac (10 ^ 18) 7 10000)
-      (siOfFrac (10 ^ 18) 99769 100000) 12
-      (9900 * 10 ^ 14) (10000 * 10 ^ 14) (3364 * 10 ^ 14) (4800 * 10 ^ 14) = true := by
-    decide +kernel
-  have h := stechkin_omegaSq_low_box (by decide) (by decide) (by decide) hcert
-  intro b hb y hy
-  exact h b ⟨by norm_num; linarith [hb.1], by norm_num; linarith [hb.2]⟩
-    y ⟨by norm_num; linarith [hy.1], by norm_num; linarith [hy.2]⟩
+        b y (7 / 10000) (99769 / 100000) ≤ 0 :=
+  stechkin_omegaSq_low_box (fuel := 12) (b₀ := 9900 * 10 ^ 14) (b₁ := 10000 * 10 ^ 14)
+    (y₀ := 3364 * 10 ^ 14) (y₁ := 4800 * 10 ^ 14)
+    (by decide) (by decide) (by decide) (by norm_num) (by norm_num) (by norm_num) (by norm_num)
+    (by decide +kernel)
 
 private lemma stechkin_omegaSq_sub2a :
     ∀ b ∈ Set.Icc (1 / 2 : ℝ) (99 / 100), ∀ y ∈ Set.Icc (48 / 100 : ℝ) (65 / 100),
       omegaWeightSq (100001 / 100000, 100614 / 100000, 100205 / 100000)
-        b y (7 / 10000) (99769 / 100000) ≤ 0 := by
-  have hcert : checkOmegaAdaptive (10 ^ 18) 2
-      (siOfFrac (10 ^ 18) 100001 100000) (siOfFrac (10 ^ 18) 100614 100000)
-      (siOfFrac (10 ^ 18) 100205 100000) (siOfFrac (10 ^ 18) 7 10000)
-      (siOfFrac (10 ^ 18) 99769 100000) 10
-      (5000 * 10 ^ 14) (9900 * 10 ^ 14) (4800 * 10 ^ 14) (6500 * 10 ^ 14) = true := by
-    decide +kernel
-  have h := stechkin_omegaSq_low_box (by decide) (by decide) (by decide) hcert
-  intro b hb y hy
-  exact h b ⟨by norm_num; linarith [hb.1], by norm_num; linarith [hb.2]⟩
-    y ⟨by norm_num; linarith [hy.1], by norm_num; linarith [hy.2]⟩
+        b y (7 / 10000) (99769 / 100000) ≤ 0 :=
+  stechkin_omegaSq_low_box (fuel := 10) (b₀ := 5000 * 10 ^ 14) (b₁ := 9900 * 10 ^ 14)
+    (y₀ := 4800 * 10 ^ 14) (y₁ := 6500 * 10 ^ 14)
+    (by decide) (by decide) (by decide) (by norm_num) (by norm_num) (by norm_num) (by norm_num)
+    (by decide +kernel)
 
 private lemma stechkin_omegaSq_sub2b :
     ∀ b ∈ Set.Icc (99 / 100 : ℝ) 1, ∀ y ∈ Set.Icc (48 / 100 : ℝ) (525 / 1000),
       omegaWeightSq (100001 / 100000, 100614 / 100000, 100205 / 100000)
-        b y (7 / 10000) (99769 / 100000) ≤ 0 := by
-  have hcert : checkOmegaAdaptive (10 ^ 18) 2
-      (siOfFrac (10 ^ 18) 100001 100000) (siOfFrac (10 ^ 18) 100614 100000)
-      (siOfFrac (10 ^ 18) 100205 100000) (siOfFrac (10 ^ 18) 7 10000)
-      (siOfFrac (10 ^ 18) 99769 100000) 12
-      (9900 * 10 ^ 14) (10000 * 10 ^ 14) (4800 * 10 ^ 14) (5250 * 10 ^ 14) = true := by
-    decide +kernel
-  have h := stechkin_omegaSq_low_box (by decide) (by decide) (by decide) hcert
-  intro b hb y hy
-  exact h b ⟨by norm_num; linarith [hb.1], by norm_num; linarith [hb.2]⟩
-    y ⟨by norm_num; linarith [hy.1], by norm_num; linarith [hy.2]⟩
+        b y (7 / 10000) (99769 / 100000) ≤ 0 :=
+  stechkin_omegaSq_low_box (fuel := 12) (b₀ := 9900 * 10 ^ 14) (b₁ := 10000 * 10 ^ 14)
+    (y₀ := 4800 * 10 ^ 14) (y₁ := 5250 * 10 ^ 14)
+    (by decide) (by decide) (by decide) (by norm_num) (by norm_num) (by norm_num) (by norm_num)
+    (by decide +kernel)
 
 private lemma stechkin_omegaSq_sub2c :
     ∀ b ∈ Set.Icc (99 / 100 : ℝ) 1, ∀ y ∈ Set.Icc (525 / 1000 : ℝ) (535 / 1000),
       omegaWeightSq (100001 / 100000, 100614 / 100000, 100205 / 100000)
-        b y (7 / 10000) (99769 / 100000) ≤ 0 := by
-  have hcert : checkOmegaAdaptive (10 ^ 18) 2
-      (siOfFrac (10 ^ 18) 100001 100000) (siOfFrac (10 ^ 18) 100614 100000)
-      (siOfFrac (10 ^ 18) 100205 100000) (siOfFrac (10 ^ 18) 7 10000)
-      (siOfFrac (10 ^ 18) 99769 100000) 12
-      (9900 * 10 ^ 14) (10000 * 10 ^ 14) (5250 * 10 ^ 14) (5350 * 10 ^ 14) = true := by
-    decide +kernel
-  have h := stechkin_omegaSq_low_box (by decide) (by decide) (by decide) hcert
-  intro b hb y hy
-  exact h b ⟨by norm_num; linarith [hb.1], by norm_num; linarith [hb.2]⟩
-    y ⟨by norm_num; linarith [hy.1], by norm_num; linarith [hy.2]⟩
+        b y (7 / 10000) (99769 / 100000) ≤ 0 :=
+  stechkin_omegaSq_low_box (fuel := 12) (b₀ := 9900 * 10 ^ 14) (b₁ := 10000 * 10 ^ 14)
+    (y₀ := 5250 * 10 ^ 14) (y₁ := 5350 * 10 ^ 14)
+    (by decide) (by decide) (by decide) (by norm_num) (by norm_num) (by norm_num) (by norm_num)
+    (by decide +kernel)
 
 private lemma stechkin_omegaSq_sub2d :
     ∀ b ∈ Set.Icc (99 / 100 : ℝ) 1, ∀ y ∈ Set.Icc (535 / 1000 : ℝ) (65 / 100),
       omegaWeightSq (100001 / 100000, 100614 / 100000, 100205 / 100000)
-        b y (7 / 10000) (99769 / 100000) ≤ 0 := by
-  have hcert : checkOmegaAdaptive (10 ^ 18) 2
-      (siOfFrac (10 ^ 18) 100001 100000) (siOfFrac (10 ^ 18) 100614 100000)
-      (siOfFrac (10 ^ 18) 100205 100000) (siOfFrac (10 ^ 18) 7 10000)
-      (siOfFrac (10 ^ 18) 99769 100000) 12
-      (9900 * 10 ^ 14) (10000 * 10 ^ 14) (5350 * 10 ^ 14) (6500 * 10 ^ 14) = true := by
-    decide +kernel
-  have h := stechkin_omegaSq_low_box (by decide) (by decide) (by decide) hcert
-  intro b hb y hy
-  exact h b ⟨by norm_num; linarith [hb.1], by norm_num; linarith [hb.2]⟩
-    y ⟨by norm_num; linarith [hy.1], by norm_num; linarith [hy.2]⟩
+        b y (7 / 10000) (99769 / 100000) ≤ 0 :=
+  stechkin_omegaSq_low_box (fuel := 12) (b₀ := 9900 * 10 ^ 14) (b₁ := 10000 * 10 ^ 14)
+    (y₀ := 5350 * 10 ^ 14) (y₁ := 6500 * 10 ^ 14)
+    (by decide) (by decide) (by decide) (by norm_num) (by norm_num) (by norm_num) (by norm_num)
+    (by decide +kernel)
 
 /-- Certified 2D non-positivity $\Omega_{\mathrm{sq}}(\beta, y) \le 0$ on
 $[1/2, 1] \times [0.3364, 0.65]$ for Stechkin's parameters. -/

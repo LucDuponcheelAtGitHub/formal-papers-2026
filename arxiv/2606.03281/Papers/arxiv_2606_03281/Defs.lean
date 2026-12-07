@@ -22,14 +22,14 @@ import Mathlib.LinearAlgebra.Dimension.Constructions
 import TauCeti.Analysis.Normed.Lp.Basic
 
 /-!
-# Shared Rank, Sequence-Space, and $\ell_1$-Preserver Lemmas for `arXiv:2606.03281v4`
+# Shared Rank, Sequence-Space, and $\ell_1$-Preserver Lemmas for `arXiv:2606.03281v1`
 
 This module provides shared rank-one factorization and kernel existence helpers, standard
 coordinate basis decompositions on finite and infinite $\ell_p$ and $c_0$ spaces, and the
 characterizations of TEA and parallel pair preservers in $\mathcal{L}(\ell_1^n, \ell_1^m)$ and
 $\mathcal{L}(\ell_1^n, \ell_1)$ (Theorem 2.8, Theorem 2.9) for the formalization of
 Arpita Mal, *Linear maps in $\mathcal{L}(\ell_p, \mathcal{Y})$ preserving parallel and TEA pairs*
-(`arXiv:2606.03281v4`).
+(`arXiv:2606.03281v1`).
 
 ## Main declarations
 

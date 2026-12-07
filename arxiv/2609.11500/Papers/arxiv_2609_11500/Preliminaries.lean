@@ -2,8 +2,8 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Tom Adamczewski, William F. Klostermeyer,
-   "A Counterexample to an Eternal Domination Conjecture", arXiv:2609.11500,
-   https://arxiv.org/abs/2609.11500. Original paper copyright (c) 2026 the author(s), licensed
+   "A Counterexample to an Eternal Domination Conjecture", arXiv:2609.11500v1,
+   https://arxiv.org/abs/2609.11500v1. Original paper copyright (c) 2026 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
    statements and proofs translated and formalized in Lean 4; no endorsement by the original
@@ -19,7 +19,7 @@ public import PaperLib.Combinatorics.StructuralDecomposition.WeakPerfect
 
 Formalizes the background definitions, bounds, concrete small-graph witnesses, and conjecture
 statement from Sections 1–3 of Tom Adamczewski and William F. Klostermeyer, *"A Counterexample to
-an Eternal Domination Conjecture"* (`arXiv:2609.11500`), on canonical `SimpleGraph` carriers in
+an Eternal Domination Conjecture"* (`arXiv:2609.11500v1`), on canonical `SimpleGraph` carriers in
 Lean under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`).
 
 1. **Clique covering duality and perfect graphs (Section 1)**:
@@ -66,7 +66,7 @@ Lean under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`).
 
 ## Source correspondence
 
-Corresponds to `counterexample.tex` (`arXiv:2609.11500`, lines
+Corresponds to `counterexample.tex` (`arXiv:2609.11500v1`, lines
 80–167):
 - Section 1 (`Definitions`, lines 80–94):
   `Papers.arxiv_2609_11500.cliqueCoverNumber_eq_chromaticNumber_compl`,

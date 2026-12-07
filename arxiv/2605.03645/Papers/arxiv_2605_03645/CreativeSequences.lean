@@ -20,7 +20,7 @@ import Mathlib.Tactic.FinCases
 # Binary and Compact Creative Sequences
 
 Formalization of binary creative sequences (BCS), compact creative sequences (CCS), and equitable
-cell partitions of threshold bag graphs from Borg, Sciriha, and Sherman (`arXiv:2605.03645v1`).
+cell partitions of threshold bag graphs from Borg, Sciriha, and Sherman (`arXiv:2605.03645v2`).
 
 ## Main declarations
 

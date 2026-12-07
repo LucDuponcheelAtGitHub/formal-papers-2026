@@ -449,6 +449,10 @@ from Lemma A.2. -/
 noncomputable def expCouplingR (δ η : ℝ) : ℝ :=
   (1 / η) * ((1 - Real.log (2 * δ)) / (1 - Real.log (2 * δ) + Real.log η))
 
+lemma expCouplingR_def (δ η : ℝ) :
+    expCouplingR δ η = (1 / η) * ((1 - Real.log (2 * δ)) / (1 - Real.log (2 * δ) + Real.log η)) :=
+  by rfl
+
 /-- Explicit almost-maximal coupling measure on $\mathbb{R} \times \mathbb{R}$ between
 $\mathrm{Exp}(\theta)$ and $\mathrm{Exp}(\theta')$ constructed in the proof of Lemma A.2. -/
 noncomputable def expCouplingMeasure (θ θ' δ : ℝ) : Measure (ℝ × ℝ) :=
@@ -460,6 +464,19 @@ noncomputable def expCouplingMeasure (θ θ' δ : ℝ) : Measure (ℝ × ℝ) :=
     ENNReal.ofReal (δθ⁻¹) •
       ((volume.withDensity (fun x ↦ ENNReal.ofReal (f₁ x - h x))).prod
         (volume.withDensity (fun x ↦ ENNReal.ofReal (f₂ x - h x))))
+
+lemma expCouplingMeasure_def (θ θ' δ : ℝ) :
+    expCouplingMeasure θ θ' δ =
+      ((volume.withDensity fun x ↦
+          ENNReal.ofReal (max 0 ((if 0 ≤ x then θ * Real.exp (-θ * x) else 0) - 2 * δ))).map
+        (fun x ↦ (x, x))) +
+      ENNReal.ofReal ((expCouplingDelta θ δ)⁻¹) •
+        ((volume.withDensity fun x ↦ ENNReal.ofReal
+            ((if 0 ≤ x then θ * Real.exp (-θ * x) else 0) -
+              max 0 ((if 0 ≤ x then θ * Real.exp (-θ * x) else 0) - 2 * δ))).prod
+          (volume.withDensity fun x ↦ ENNReal.ofReal
+            ((if 0 ≤ x then θ' * Real.exp (-θ' * x) else 0) -
+              max 0 ((if 0 ≤ x then θ * Real.exp (-θ * x) else 0) - 2 * δ)))) := by rfl
 
 /-- Normalized probability density $g = \tilde g / \varepsilon$ depending only on $(\delta, \eta)$
 that dominates the conditional densities in Lemma A.2. -/
@@ -476,6 +493,12 @@ noncomputable def expCouplingCondDensity (θ δ : ℝ) (x : ℝ) : ℝ :=
   let h : ℝ := max 0 (f₁ - 2 * δ)
   (f₁ - h) / expCouplingDelta θ δ
 
+lemma expCouplingCondDensity_def (θ δ x : ℝ) :
+    expCouplingCondDensity θ δ x =
+      ((if 0 ≤ x then θ * Real.exp (-θ * x) else 0) -
+        max 0 ((if 0 ≤ x then θ * Real.exp (-θ * x) else 0) - 2 * δ)) /
+      expCouplingDelta θ δ := by rfl
+
 /-- Conditional density $(f_2 - h) / \delta_\theta$ of the second coordinate given $\{E \ne T\}$
 in Lemma A.2. -/
 noncomputable def expCouplingCondDensitySnd (θ θ' δ : ℝ) (x : ℝ) : ℝ :=
@@ -483,6 +506,12 @@ noncomputable def expCouplingCondDensitySnd (θ θ' δ : ℝ) (x : ℝ) : ℝ :=
   let f₂ : ℝ := if 0 ≤ x then θ' * Real.exp (-θ' * x) else 0
   let h : ℝ := max 0 (f₁ - 2 * δ)
   (f₂ - h) / expCouplingDelta θ δ
+
+lemma expCouplingCondDensitySnd_def (θ θ' δ x : ℝ) :
+    expCouplingCondDensitySnd θ θ' δ x =
+      ((if 0 ≤ x then θ' * Real.exp (-θ' * x) else 0) -
+        max 0 ((if 0 ≤ x then θ * Real.exp (-θ * x) else 0) - 2 * δ)) /
+      expCouplingDelta θ δ := by rfl
 
 private lemma expCouplingDelta_pos {θ δ : ℝ} (hδ : 0 < δ) (h2δ : 2 * δ < θ) :
     0 < expCouplingDelta θ δ := by

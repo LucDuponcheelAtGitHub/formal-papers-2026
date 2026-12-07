@@ -46,15 +46,14 @@ Pinta, and Qinyu Yan), formalized under standard Lean axioms inside
 ## Source correspondence
 
 In `LukPinYan_arxiv.tex` (`arXiv:2607.20677v1`):
-- `\label{th: cvg func value}`, `\label{eq: cvg func value}` (Theorem 3.12, lines 726–743):
+- Theorem 3.12, Eq. (32) (lines 726–743):
   `value_convergence_bounded_steps`, `theorem312_value_convergence`,
   `theorem312_value_convergence_of_bdSeq`.
-- `\label{th: cvg ite}`, `\label{eq: cvg ite}` (Theorem 3.13, lines 744–769):
+- Theorem 3.13, Eq. (33) (lines 744–769):
   `isStepSquareBoundSeq_iff_isStableBDSeq`, `theorem313_iterate_convergence_general`,
   `theorem313_iterate_convergence`, `theorem313_nonclosed_counterexample`.
-- `\label{cl: cvg ite for strongly cvx func}`, `\label{eq: cvg ite for strongly cvx func}`
-  (Corollary 3.14, lines 771–785): `corollary314_stronglyConvex_iterate_convergence`.
-- `\label{th: main summary 2}` (Theorem 1.2, lines 224–250, proof lines 797–812) &
+- Corollary 3.14, Eq. (35) (lines 771–785): `corollary314_stronglyConvex_iterate_convergence`.
+- Theorem 1.2 (lines 224–250, proof lines 797–812) &
   Corollary 3.15 (lines 814–823): `theorem12_main_summary_2_part1`, `theorem12_main_summary_2`,
   `theorem12_stronglyConvex_drop_completeness`, `corollary315_stronglyConvex_main_summary`,
   `corollary315_stronglyConvex_main_summary_nhds`,
@@ -235,8 +234,8 @@ private lemma ennreal_rpow_two_div_eq_sq (a : ℝ≥0∞) (p : ℝ) :
     a ^ (2 / (p - 1)) = (a ^ (1 / (p - 1))) ^ 2 := by
   rw [show (2 : ℝ) / (p - 1) = (1 / (p - 1)) * 2 by ring, ENNReal.rpow_mul, ENNReal.rpow_two]
 
-/-- Equivalence between `IsStepSquareBoundSeq` (`\eqref{eq: BD assm sl}`) and `IsStableBDSeq`
-(`\eqref{e:suff iterate descent}`). -/
+/-- Equivalence between `IsStepSquareBoundSeq` (Eq. (29)) and `IsStableBDSeq`
+(Eq. (9)). -/
 theorem isStepSquareBoundSeq_iff_isStableBDSeq
     {G : Type*} [MetricSpace G] [IsUniquelyGeodesicSpace G]
     {p δ : ℝ} {f : G → ℝ} {x : ℕ → G} :

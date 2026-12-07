@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Olivier Vu Thanh, Nicolas Gillis,
-   "Maximum-Volume Nonnegative Matrix Factorization", arXiv:2602.04795 (v1),
+   "Maximum-Volume Nonnegative Matrix Factorization", arXiv:2602.04795 (v3),
    https://arxiv.org/abs/2602.04795. Original paper copyright (c) 2026 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -30,7 +30,7 @@ Formalization under standard Lean axioms of the Fenchel conjugate of
 $f_0(G) = -\log\det(G + \delta I)$, large-$\lambda$ asymptotics and Lagrangian duality
 for MaxVol NMF and Normalized MaxVol NMF, and the volume criterion range and endpoint attainment
 theorems of Olivier Vu Thanh and Nicolas Gillis,
-*Maximum-Volume Nonnegative Matrix Factorization* (`arXiv:2602.04795v1`).
+*Maximum-Volume Nonnegative Matrix Factorization* (`arXiv:2602.04795v3`).
 
 ## Main declarations
 

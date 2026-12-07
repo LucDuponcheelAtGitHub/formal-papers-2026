@@ -2,7 +2,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Pravesh K. Kothari, Andrew D. Lin, "An
    Approximate Cauchy-Schwarz Inequality and Improved Bounds for Sherali-Adams Refutation of
-   Semirandom CSPs", arXiv:2608.18048, https://arxiv.org/abs/2608.18048. Original paper
+   Semirandom CSPs", arXiv:2608.18048v1, https://arxiv.org/abs/2608.18048. Original paper
    copyright (c) 2026 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -77,7 +77,7 @@ random and semirandom $k$-XOR Sherali–Adams refutation in Lean with standard a
 
 ## Source correspondence
 
-- `main.tex` (`arXiv:2608.18048`):
+- `main.tex` (`arXiv:2608.18048v1`):
   - Section 3 (`\section{Refuting Random $k$-XOR}`, lines 440–452, 468–472):
     Kikuchi matrix $A(\psi)$, quadratic form identity, slice sum-of-squares expansion, $\ell_1$
     bound, and $\delta$-spectral certificates (`kikuchiMatrix`, `quadForm_kikuchiMatrix`,
@@ -983,7 +983,7 @@ lemma isGammaDeltaSpectralCertificateAt_def {n k : ℕ} [NeZero k]
         (γ ^ 2 / 2) * ∑ i : Fin n, ∑ j : Fin (P.numParts i),
           ((P.part i j).card : ℝ) * (((P.part i j).card : ℝ) - 1) ∧
       realMatrixSpectralRadius (normWalkMatrix (zeroPadSubmatrix keep (partKikuchiMatrix H P b))) ≤
-        (n : ℝ) ^ (-δ / 2) := Iff.rfl
+        (n : ℝ) ^ (-δ / 2) := by rfl
 
 /-- Existence of a $(\gamma, \delta)$-spectral certificate of $\psi$ with respect to $P$. -/
 def IsGammaDeltaSpectralCertificate {n k : ℕ} [NeZero k]
@@ -996,7 +996,7 @@ lemma isGammaDeltaSpectralCertificate_def {n k : ℕ} [NeZero k]
     (H : Finset (Fin k → Fin n)) (P : RegularPartition H) (b : (Fin k → Fin n) → ℝ)
     (γ δ : ℝ) :
     IsGammaDeltaSpectralCertificate H P b γ δ ↔
-      ∃ keep : Finset (PairIdx n k), IsGammaDeltaSpectralCertificateAt H P b γ δ keep := Iff.rfl
+      ∃ keep : Finset (PairIdx n k), IsGammaDeltaSpectralCertificateAt H P b γ δ keep := by rfl
 
 /-- Pointwise quadratic-form pruning error bound for a $(\gamma, \delta)$-spectral certificate. -/
 theorem IsGammaDeltaSpectralCertificateAt.abs_quadForm_sub_le {n k : ℕ} [NeZero k] (hk : Odd k)

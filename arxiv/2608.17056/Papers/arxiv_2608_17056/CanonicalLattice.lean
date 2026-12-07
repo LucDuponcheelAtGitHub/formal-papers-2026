@@ -76,8 +76,8 @@ Corresponds to Section 4 of `first-paper_versao_17_ago.tex`
 - Canonical Euclidean embedding and norm squared: `canonicalEmbedding`, `canonicalLattice`,
   `norm_sq_canonicalEmbedding_of_isTotallyReal`, `norm_sq_canonicalEmbedding_of_isTotallyComplex`,
   `inner_canonicalEmbedding_of_isTotallyReal`, `inner_canonicalEmbedding_of_isTotallyComplex`.
-- `\label{densidade}`: `covolume_canonicalLattice`, `generalTraceFormMin`,
-  `centerDensity_canonicalLattice_eq`, `traceFormMin`,
+- Equation (3) (`first-paper_versao_17_ago.tex:223`): `covolume_canonicalLattice`,
+  `generalTraceFormMin`, `centerDensity_canonicalLattice_eq`, `traceFormMin`,
   `centerDensity_canonicalLattice_subfield_eq`.
 
 ## Formalization Notes

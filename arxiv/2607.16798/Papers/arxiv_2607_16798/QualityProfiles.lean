@@ -260,6 +260,34 @@ theorem weakQualityProfile_eq_one_of_ge_thresholdRatio {S : Finset σ} {τ : ℝ
   (forall_qualityProfile_eq_one_iff_maxQualityGapRatio_le S P solves fVal fInit fRef
     hS hP hsol hpos).2 hτ
 
+/-- Lemma 2.4 under the Section 2 choice `f_L^{(p)} = min_{s ∈ S} f_s^{(p)}(x^*)` and Eq. (2.2)
+(`f_s^{(p)}(x^*) ≤ f^{(p)}(x_0^{(p)})`): the literal Lemma 2.4 assumption
+`f^{(p)}(x_0^{(p)}) ≠ f_L^{(p)}` suffices to deduce `f_L^{(p)} < f^{(p)}(x_0^{(p)})` and hence
+`Q_s(τ) = 1` for all `s ∈ S` and `τ ≥ τ_M` (when every solver in `S` solves every problem in
+`P`). -/
+theorem weakQualityProfile_eq_one_of_ge_thresholdRatio_minSolverObj {S : Finset σ} {τ : ℝ}
+    (hS : S.Nonempty) (hP : P.Nonempty) (hsol : ∀ s ∈ S, ∀ p ∈ P, solves s p)
+    (hdesc : ∀ s ∈ S, ∀ p ∈ P, fVal s p ≤ fInit p)
+    (hne : ∀ p ∈ P, fInit p ≠ minSolverObj S solves fVal p)
+    (hτ : thresholdRatio P solves fVal fInit (minSolverObj S solves fVal) S ≤ τ) :
+    ∀ s ∈ S, weakQualityProfile P solves fVal fInit (minSolverObj S solves fVal) s τ = 1 := by
+  have ⟨s₀, hs₀⟩ := hS
+  have hpos : ∀ p ∈ P, minSolverObj S solves fVal p < fInit p := fun p hp ↦
+    lt_of_le_of_ne
+      (le_trans (minSolverObj_le S solves fVal hs₀ (hsol s₀ hs₀ p hp)) (hdesc s₀ hs₀ p hp))
+      (hne p hp).symm
+  exact weakQualityProfile_eq_one_of_ge_thresholdRatio P solves fVal fInit
+    (minSolverObj S solves fVal) hS hP hsol hpos hτ
+
+/-- Lemma 2.4 with possible solver failures: when `f_L^{(p)} < f^{(p)}(x_0^{(p)})` on `P`,
+for every `s ∈ S` and `τ ≥ τ_M`, `Q_s(τ)` equals solver `s`'s success rate `|P_s| / |P|`. -/
+theorem weakQualityProfile_eq_successRate_of_ge_thresholdRatio {S : Finset σ} {s : σ} {τ : ℝ}
+    [DecidablePred (solves s)] (hs : s ∈ S) (hpos : ∀ p ∈ P, fRef p < fInit p)
+    (hτ : thresholdRatio P solves fVal fInit fRef S ≤ τ) :
+    weakQualityProfile P solves fVal fInit fRef s τ =
+      ((P.filter (solves s)).card : ℝ) / (P.card : ℝ) :=
+  qualityProfile_eq_successRate_of_maxQualityGapRatio_le S P solves fVal fInit fRef hs hpos hτ
+
 /-- Counterexample to Lemma 2.4 when `f^{(p)}(x_0^{(p)}) ≠ f_L^{(p)}` is not strengthened to
 `f_L^{(p)} < f^{(p)}(x_0^{(p)})`: with `|S| = |P| = 1`, `f^{(0)}(x_0^{(0)}) = 0`,
 `f_0^{(0)}(x^*) = 0`, and `f_L^{(0)} = 1`, we have `f_L^{(0)} ≠ f^{(0)}(x_0^{(0)})` and
@@ -319,6 +347,72 @@ theorem counterexample_lem3_negative_gap :
     simp
   refine ⟨hne_ref, hdesc, htauM, by norm_num, hq, ?_⟩
   rw [hq]
+  norm_num
+
+/-- Two-solver (`|S| = 2 ≥ 2`, `|P| = 1 ≥ 1`) external-reference counterexample to Lemma 2.4
+when `f^{(p)}(x_0^{(p)}) ≠ f_L^{(p)}` is not strengthened to `f_L^{(p)} < f^{(p)}(x_0^{(p)})`:
+with `f^{(0)}(x_0^{(0)}) = 0`, `f_s^{(0)}(x^*) = 0` for `s ∈ Fin 2`, and exogenous `f_L^{(0)} = 1`,
+all standing cardinality, non-equality, and Eq. (2.2) assumptions hold, `τ_M = 1`, and
+`τ = 2 ≥ τ_M`, yet `Q_s(2) = 0 ≠ 1` for every `s ∈ S`. -/
+theorem counterexample_lem3_negative_gap_two_solvers :
+    let S : Finset (Fin 2) := Finset.univ
+    let P : Finset (Fin 1) := Finset.univ
+    let solves : Fin 2 → Fin 1 → Prop := fun _ _ ↦ True
+    let fInit : Fin 1 → ℝ := fun _ ↦ 0
+    let fVal : Fin 2 → Fin 1 → ℝ := fun _ _ ↦ 0
+    let fRef : Fin 1 → ℝ := fun _ ↦ 1
+    2 ≤ S.card ∧
+    1 ≤ P.card ∧
+    fRef 0 ≠ fInit 0 ∧
+    (∀ s ∈ S, ∀ p ∈ P, fVal s p ≤ fInit p) ∧
+    thresholdRatio P solves fVal fInit fRef S = 1 ∧
+    (1 : ℝ) ≤ 2 ∧
+    ∀ s ∈ S, weakQualityProfile P solves fVal fInit fRef s 2 = 0 ∧
+      weakQualityProfile P solves fVal fInit fRef s 2 ≠ 1 := by
+  classical
+  set S : Finset (Fin 2) := Finset.univ
+  set P : Finset (Fin 1) := Finset.univ
+  set solves : Fin 2 → Fin 1 → Prop := fun _ _ ↦ True
+  set fInit : Fin 1 → ℝ := fun _ ↦ 0
+  set fVal : Fin 2 → Fin 1 → ℝ := fun _ _ ↦ 0
+  set fRef : Fin 1 → ℝ := fun _ ↦ 1
+  have hS : 2 ≤ S.card := by simp [S]
+  have hP : 1 ≤ P.card := by simp [P]
+  have hne_ref : fRef 0 ≠ fInit 0 := by norm_num [fRef, fInit]
+  have hdesc : ∀ s ∈ S, ∀ p ∈ P, fVal s p ≤ fInit p := fun _ _ _ _ ↦ by norm_num [fVal, fInit]
+  have htauM : thresholdRatio P solves fVal fInit fRef S = 1 := by
+    have hne : ((S ×ˢ P).filter (fun sp : Fin 2 × Fin 1 ↦ solves sp.1 sp.2)).Nonempty :=
+      ⟨((0, 0) : Fin 2 × Fin 1), Finset.mem_filter.2
+        ⟨Finset.mem_product.2 ⟨Finset.mem_univ _, Finset.mem_univ _⟩, trivial⟩⟩
+    rw [thresholdRatio_def, maxQualityGapRatio_def _ _ _ _ _ _ hne]
+    refine le_antisymm ?_ ?_
+    · refine Finset.sup'_le hne _ fun sp _ ↦ ?_
+      rcases sp with ⟨s, p⟩
+      fin_cases s <;> fin_cases p <;> norm_num [fVal, fRef, fInit]
+    · have hm : ((0, 0) : Fin 2 × Fin 1) ∈
+          (S ×ˢ P).filter (fun sp : Fin 2 × Fin 1 ↦ solves sp.1 sp.2) :=
+        Finset.mem_filter.2
+          ⟨Finset.mem_product.2 ⟨Finset.mem_univ _, Finset.mem_univ _⟩, trivial⟩
+      have hle := Finset.le_sup' (fun sp : Fin 2 × Fin 1 ↦
+        (fVal sp.1 sp.2 - fRef sp.2) / (fInit sp.2 - fRef sp.2)) hm
+      convert hle using 1
+      norm_num [fVal, fRef, fInit]
+  have hq : ∀ s ∈ S, weakQualityProfile P solves fVal fInit fRef s 2 = 0 := by
+    intro s _
+    rw [weakQualityProfile_def, qualityProfile_def]
+    have hf : P.filter (fun p ↦ solves s p ∧
+        fVal s p - fRef p ≤ 2 * (fInit p - fRef p)) = ∅ := by
+      ext p
+      fin_cases p
+      rw [Finset.mem_filter]
+      change (0 : Fin 1) ∈ (Finset.univ : Finset (Fin 1)) ∧
+        (True ∧ (0 : ℝ) - 1 ≤ 2 * (0 - 1)) ↔ (0 : Fin 1) ∈ (∅ : Finset (Fin 1))
+      simp only [Finset.mem_univ, true_and, Finset.notMem_empty]
+      norm_num
+    rw [hf]
+    simp
+  refine ⟨hS, hP, hne_ref, hdesc, htauM, by norm_num, fun s hs ↦ ⟨hq s hs, ?_⟩⟩
+  rw [hq s hs]
   norm_num
 
 end ThresholdAndCounterexample
@@ -417,12 +511,13 @@ end ScalingAndRanking
 
 section RelativeAndAbsoluteAccuracy
 
-/-- Section 2.1 base-10 logarithmic accuracy bound: when `fRef < fVal < fInit`, `0 < τ ≤ 1`,
+/-- Section 2.1 base-10 logarithmic accuracy bound: when `fRef < fVal ≤ fInit`, `0 < τ ≤ 1`,
 `0 ≤ r₁`, and `fVal - fRef ≤ τ ^ r₁ * (fInit - fRef)`, the logarithmic accuracy gain satisfies
-`0 ≤ -(r₁ * log₁₀ τ) ≤ -log₁₀((fVal - fRef) / (fInit - fRef))`. -/
+`0 ≤ -(r₁ * log₁₀ τ) ≤ -log₁₀((fVal - fRef) / (fInit - fRef))` (strict `fRef < fVal` guards
+`Real.logb 10` away from `0`). -/
 theorem relative_absolute_log10_accuracy_bound {fVal fInit fRef τ r₁ : ℝ}
     (hτ0 : 0 < τ) (hτ1 : τ ≤ 1) (hr₁ : 0 ≤ r₁)
-    (hstrict : fRef < fVal) (hlt_init : fVal < fInit)
+    (hstrict : fRef < fVal) (hle_init : fVal ≤ fInit)
     (hle : fVal - fRef ≤ τ ^ r₁ * (fInit - fRef)) :
     0 ≤ -(r₁ * Real.logb 10 τ) ∧
       -(r₁ * Real.logb 10 τ) ≤ -Real.logb 10 ((fVal - fRef) / (fInit - fRef)) := by
@@ -432,17 +527,17 @@ theorem relative_absolute_log10_accuracy_bound {fVal fInit fRef τ r₁ : ℝ}
     rwa [Real.logb_one] at this
   have hleft : 0 ≤ -(r₁ * Real.logb 10 τ) := by
     nlinarith
-  exact ⟨hleft, log10_gap_ratio_le hτ0 (lt_trans hstrict hlt_init) hstrict hle⟩
+  exact ⟨hleft, log10_gap_ratio_le hτ0 (lt_of_lt_of_le hstrict hle_init) hstrict hle⟩
 
 /-- Section 2.1 exact-digit corollary (`τ = 1 / 10`, `r₁ = k : ℕ`): satisfying the scaled
-tolerance at `τ = 0.1` and exponent `k` guarantees at least `k` base-10 digits of relative
-gap reduction `-log₁₀((fVal - fRef) / (fInit - fRef)) ≥ k`. -/
+tolerance at `τ = 0.1` and exponent `k` with `fRef < fVal ≤ fInit` guarantees at least `k`
+base-10 digits of relative gap reduction `-log₁₀((fVal - fRef) / (fInit - fRef)) ≥ k`. -/
 theorem log10_accuracy_digits_bound {fVal fInit fRef : ℝ} {k : ℕ}
-    (hstrict : fRef < fVal) (hlt_init : fVal < fInit)
+    (hstrict : fRef < fVal) (hle_init : fVal ≤ fInit)
     (hle : fVal - fRef ≤ (1 / 10 : ℝ) ^ (k : ℝ) * (fInit - fRef)) :
     (k : ℝ) ≤ -Real.logb 10 ((fVal - fRef) / (fInit - fRef)) := by
   have h := (relative_absolute_log10_accuracy_bound (by norm_num : (0 : ℝ) < 1 / 10)
-    (by norm_num : (1 / 10 : ℝ) ≤ 1) (Nat.cast_nonneg k) hstrict hlt_init hle).2
+    (by norm_num : (1 / 10 : ℝ) ≤ 1) (Nat.cast_nonneg k) hstrict hle_init hle).2
   have hlog10 : Real.logb 10 (1 / 10 : ℝ) = -1 := by
     rw [one_div, Real.logb_inv, Real.logb_self_eq_one (by norm_num : (1 : ℝ) < 10)]
   rw [hlog10] at h
@@ -642,80 +737,85 @@ theorem reparamQualityProfile_unit_bijection_properties {φ₁ φ₂ : ℝ → �
   · exact reparamQualityProfile_le_iff P solves fVal fInit fRef hφ₂_mono s t τ
 
 /-- Pairwise squared separation integral in Eq. (2.5):
-`∫_0^1 ∑_{s ∈ S} ∑_{t ∈ S \ {s}} (φ₂(Q_s(τ)) - φ₂(Q_t(τ)))^2 dτ`. -/
+`∫_0^1 ∑_{s ∈ S} ∑_{t ∈ S \ {s}} (φ₂(Q_s(φ₁(τ))) - φ₂(Q_t(φ₁(τ))))^2 dτ`. -/
 noncomputable def pairwiseSeparationIntegral [DecidableEq σ] (S : Finset σ)
-    (φ₂ : ℝ → ℝ) : ℝ :=
+    (φ₁ φ₂ : ℝ → ℝ) : ℝ :=
   ∫ τ in (0 : ℝ)..(1 : ℝ),
     ∑ s ∈ S, ∑ t ∈ S.erase s,
-      (φ₂ (weakQualityProfile P solves fVal fInit fRef s τ) -
-        φ₂ (weakQualityProfile P solves fVal fInit fRef t τ)) ^ 2
+      (reparamQualityProfilePaper P solves fVal fInit fRef φ₁ φ₂ s τ -
+        reparamQualityProfilePaper P solves fVal fInit fRef φ₁ φ₂ t τ) ^ 2
 
 theorem pairwiseSeparationIntegral_def [DecidableEq σ] (S : Finset σ)
-    (φ₂ : ℝ → ℝ) :
-    pairwiseSeparationIntegral P solves fVal fInit fRef S φ₂ =
+    (φ₁ φ₂ : ℝ → ℝ) :
+    pairwiseSeparationIntegral P solves fVal fInit fRef S φ₁ φ₂ =
       ∫ τ in (0 : ℝ)..(1 : ℝ),
         ∑ s ∈ S, ∑ t ∈ S.erase s,
-          (φ₂ (weakQualityProfile P solves fVal fInit fRef s τ) -
-            φ₂ (weakQualityProfile P solves fVal fInit fRef t τ)) ^ 2 := by
+          (reparamQualityProfilePaper P solves fVal fInit fRef φ₁ φ₂ s τ -
+            reparamQualityProfilePaper P solves fVal fInit fRef φ₁ φ₂ t τ) ^ 2 := by
   unfold pairwiseSeparationIntegral; rfl
 
 /-- Nonnegativity of the Eq. (2.5) pairwise separation integral. -/
 theorem pairwiseSeparationIntegral_nonneg [DecidableEq σ] (S : Finset σ)
-    (φ₂ : ℝ → ℝ) :
-    0 ≤ pairwiseSeparationIntegral P solves fVal fInit fRef S φ₂ := by
+    (φ₁ φ₂ : ℝ → ℝ) :
+    0 ≤ pairwiseSeparationIntegral P solves fVal fInit fRef S φ₁ φ₂ := by
   rw [pairwiseSeparationIntegral_def]
   refine intervalIntegral.integral_nonneg zero_le_one fun τ _ ↦ ?_
   exact Finset.sum_nonneg fun s _ ↦ Finset.sum_nonneg fun t _ ↦ sq_nonneg _
 
 /-- Symmetry of the ordered-pair summation inside the Eq. (2.5) separation integral. -/
 theorem pairwiseSeparationIntegral_sum_symm [DecidableEq σ] (S : Finset σ)
-    (φ₂ : ℝ → ℝ) (τ : ℝ) :
+    (φ₁ φ₂ : ℝ → ℝ) (τ : ℝ) :
     (∑ s ∈ S, ∑ t ∈ S.erase s,
-      (φ₂ (weakQualityProfile P solves fVal fInit fRef s τ) -
-        φ₂ (weakQualityProfile P solves fVal fInit fRef t τ)) ^ 2) =
+      (reparamQualityProfilePaper P solves fVal fInit fRef φ₁ φ₂ s τ -
+        reparamQualityProfilePaper P solves fVal fInit fRef φ₁ φ₂ t τ) ^ 2) =
       ∑ s ∈ S, ∑ t ∈ S.erase s,
-        (φ₂ (weakQualityProfile P solves fVal fInit fRef t τ) -
-          φ₂ (weakQualityProfile P solves fVal fInit fRef s τ)) ^ 2 := by
+        (reparamQualityProfilePaper P solves fVal fInit fRef φ₁ φ₂ t τ -
+          reparamQualityProfilePaper P solves fVal fInit fRef φ₁ φ₂ s τ) ^ 2 := by
   have h1 : ∀ s ∈ S,
       (∑ t ∈ S.erase s,
-        (φ₂ (weakQualityProfile P solves fVal fInit fRef s τ) -
-          φ₂ (weakQualityProfile P solves fVal fInit fRef t τ)) ^ 2) =
+        (reparamQualityProfilePaper P solves fVal fInit fRef φ₁ φ₂ s τ -
+          reparamQualityProfilePaper P solves fVal fInit fRef φ₁ φ₂ t τ) ^ 2) =
       (∑ t ∈ S,
-        (φ₂ (weakQualityProfile P solves fVal fInit fRef s τ) -
-          φ₂ (weakQualityProfile P solves fVal fInit fRef t τ)) ^ 2) -
-        (φ₂ (weakQualityProfile P solves fVal fInit fRef s τ) -
-          φ₂ (weakQualityProfile P solves fVal fInit fRef s τ)) ^ 2 :=
+        (reparamQualityProfilePaper P solves fVal fInit fRef φ₁ φ₂ s τ -
+          reparamQualityProfilePaper P solves fVal fInit fRef φ₁ φ₂ t τ) ^ 2) -
+        (reparamQualityProfilePaper P solves fVal fInit fRef φ₁ φ₂ s τ -
+          reparamQualityProfilePaper P solves fVal fInit fRef φ₁ φ₂ s τ) ^ 2 :=
     fun _ hs ↦ Finset.sum_erase_eq_sub hs
   have h2 : ∀ s ∈ S,
       (∑ t ∈ S.erase s,
-        (φ₂ (weakQualityProfile P solves fVal fInit fRef t τ) -
-          φ₂ (weakQualityProfile P solves fVal fInit fRef s τ)) ^ 2) =
+        (reparamQualityProfilePaper P solves fVal fInit fRef φ₁ φ₂ t τ -
+          reparamQualityProfilePaper P solves fVal fInit fRef φ₁ φ₂ s τ) ^ 2) =
       (∑ t ∈ S,
-        (φ₂ (weakQualityProfile P solves fVal fInit fRef t τ) -
-          φ₂ (weakQualityProfile P solves fVal fInit fRef s τ)) ^ 2) -
-        (φ₂ (weakQualityProfile P solves fVal fInit fRef s τ) -
-          φ₂ (weakQualityProfile P solves fVal fInit fRef s τ)) ^ 2 :=
+        (reparamQualityProfilePaper P solves fVal fInit fRef φ₁ φ₂ t τ -
+          reparamQualityProfilePaper P solves fVal fInit fRef φ₁ φ₂ s τ) ^ 2) -
+        (reparamQualityProfilePaper P solves fVal fInit fRef φ₁ φ₂ s τ -
+          reparamQualityProfilePaper P solves fVal fInit fRef φ₁ φ₂ s τ) ^ 2 :=
     fun _ hs ↦ Finset.sum_erase_eq_sub hs
   rw [Finset.sum_congr rfl h1, Finset.sum_congr rfl h2,
     Finset.sum_sub_distrib, Finset.sum_sub_distrib, Finset.sum_comm]
 
 /-- Vanishing of the Eq. (2.5) separation integral when all solvers in `S` have identical
-quality profiles on `[0, 1]`. -/
+quality profiles along `φ₁([0, 1])`. -/
 theorem pairwiseSeparationIntegral_eq_zero_of_eq [DecidableEq σ] (S : Finset σ)
-    (φ₂ : ℝ → ℝ)
+    (φ₁ φ₂ : ℝ → ℝ)
     (heq : ∀ s ∈ S, ∀ t ∈ S, ∀ τ ∈ Set.Icc (0 : ℝ) 1,
-      weakQualityProfile P solves fVal fInit fRef s τ =
-        weakQualityProfile P solves fVal fInit fRef t τ) :
-    pairwiseSeparationIntegral P solves fVal fInit fRef S φ₂ = 0 := by
+      weakQualityProfile P solves fVal fInit fRef s (φ₁ τ) =
+        weakQualityProfile P solves fVal fInit fRef t (φ₁ τ)) :
+    pairwiseSeparationIntegral P solves fVal fInit fRef S φ₁ φ₂ = 0 := by
   rw [pairwiseSeparationIntegral_def]
   have hzero : ∀ τ ∈ Set.uIcc (0 : ℝ) 1,
       (∑ s ∈ S, ∑ t ∈ S.erase s,
-        (φ₂ (weakQualityProfile P solves fVal fInit fRef s τ) -
-          φ₂ (weakQualityProfile P solves fVal fInit fRef t τ)) ^ 2) = 0 := by
+        (reparamQualityProfilePaper P solves fVal fInit fRef φ₁ φ₂ s τ -
+          reparamQualityProfilePaper P solves fVal fInit fRef φ₁ φ₂ t τ) ^ 2) = 0 := by
     intro τ hτ
     rw [Set.uIcc_of_le zero_le_one] at hτ
     refine Finset.sum_eq_zero fun s hs ↦ Finset.sum_eq_zero fun t ht ↦ ?_
-    rw [heq s hs t (Finset.mem_of_mem_erase ht) τ hτ, sub_self, sq, zero_mul]
+    have hq : weakQualityProfile P solves fVal fInit fRef s (φ₁ τ) =
+        weakQualityProfile P solves fVal fInit fRef t (φ₁ τ) :=
+      heq s hs t (Finset.mem_of_mem_erase ht) τ hτ
+    simp only [reparamQualityProfilePaper_def, reparamQualityProfile_def,
+      ← weakQualityProfile_def] at *
+    rw [hq, sub_self, sq, zero_mul]
   rw [intervalIntegral.integral_congr hzero, intervalIntegral.integral_zero]
 
 end ObservationsAndArea

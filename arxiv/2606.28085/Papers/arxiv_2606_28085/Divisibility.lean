@@ -2,8 +2,8 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Anwesh Ray, Mishty Ray, "Average
-   divisibility in character tables of $\mathrm{GL}_2(\mathbb{F}_q)$", arXiv:2606.28085 (v3),
-   https://arxiv.org/abs/2606.28085v3. Original paper copyright (c) 2026 the author(s), licensed
+   divisibility in character tables of $\mathrm{GL}_2(\mathbb{F}_q)$", arXiv:2606.28085 (v1),
+   https://arxiv.org/abs/2606.28085v1. Original paper copyright (c) 2026 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
    statements and proofs translated and formalized in Lean 4; no endorsement by the original
@@ -69,7 +69,7 @@ $\ell^r$ for $r \ge 1$) under standard Lean axioms.
 ## Source correspondence
 
 * Section 1, Theorem 1.1 and prime-power corollary (`\label{thm:main}`,
-  `v3.tex`, lines 112–144 and 1240–1305, `arXiv:2606.28085v3`):
+  `v3.tex`, lines 112–144 and 1240–1305, `arXiv:2606.28085v1`):
   limiting proportions $\mathfrak{d}_\ell(q) \to 1 / 2$, $1 - \mathfrak{d}_\ell(q) \to 1 / 2$,
   $\mathfrak{a}_\ell(q) \to 1$, and extension to prime powers $\ell^r$ ($r \ge 1$).
 * Section 4, Lemma 4.1 (`\label{lemma quad count}`, `v3.tex`, lines 1000–1078): quadruple count

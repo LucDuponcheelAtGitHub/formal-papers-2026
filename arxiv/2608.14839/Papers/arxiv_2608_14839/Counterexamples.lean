@@ -16,7 +16,7 @@ public import Papers.arxiv_2608_14839.Examples
 # Formalization Notes Counterexamples on Finite Graphs
 
 This module formalizes concrete, machine-checked finite graph counterexamples demonstrating why
-two unguarded statements in `arXiv:2608.14839v5` require the sharpened hypotheses formalized in
+two unguarded statements in `arXiv:2608.14839v1` require the sharpened hypotheses formalized in
 `EdgeLifting` and `SteepestDescent`:
 
 1. **Counterexample to `\label{lem:adjacency-in-K}` on the 4-vertex diamond graph $D_4$ (`Fin 4`)**:
@@ -259,7 +259,7 @@ theorem canonicalTreeFlow_diaTree₄ :
     · exact absurd rfl hd
   · intro d; dsimp [J, Dart.symm]; fin_cases d <;> norm_num
 
-/-- **Counterexample to `\label{lem:adjacency-in-K}` (`arXiv:2608.14839v5`, Section 3)**:
+/-- **Counterexample to `\label{lem:adjacency-in-K}` (`arXiv:2608.14839v1`, Section 3)**:
 on the 4-vertex connected diamond graph `diamondGraph` with probability weight vectors
 `diaMu = (1/2, 0, 0, 1/2)` and `diaNu = (0, 1/2, 1/2, 0)`, the canonical tree flows
 `K₃ = canonicalTreeFlow diamondGraph diaMu diaNu diaTree₃` and
@@ -825,7 +825,7 @@ theorem treeTransportDist_trapTreeStar :
 
 /-- A walk in `stateGraph G` along which `cost` strictly decreases at every step, modeling the
 unmodified greedy descent algorithm claimed in `\label{thm:steepest-descent-convergence}` and
-`\label{thm:steepest-descent-empirical}` of `arXiv:2608.14839v5`. -/
+`\label{thm:steepest-descent-empirical}` of `arXiv:2608.14839v1`. -/
 inductive IsStrictDescentWalk {V : Type*} [Fintype V] [DecidableEq V]
     (G : SimpleGraph V) [DecidableRel G.Adj]
     (cost : SpanningTree G → ℝ) :
@@ -837,7 +837,7 @@ inductive IsStrictDescentWalk {V : Type*} [Fintype V] [DecidableEq V]
       IsStrictDescentWalk G cost (.cons hadj p)
 
 /-- **Counterexample to `\label{lem:descent-step}`,
-and `\label{thm:steepest-descent-empirical}` (`arXiv:2608.14839v5`, Sections 1 and 5)**:
+and `\label{thm:steepest-descent-empirical}` (`arXiv:2608.14839v1`, Sections 1 and 5)**:
 on the connected 5-vertex graph `fiveVertexTrapGraph` with Dirac empirical probability measures
 `trapMu = δ_0` and `trapNu = δ_3`, `trapTree₀` is strictly suboptimal
 (`graphTransportDist fiveVertexTrapGraph trapMu trapNu ≤ 2 < 3`), yet every neighbor

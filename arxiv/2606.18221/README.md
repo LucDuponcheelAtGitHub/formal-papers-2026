@@ -1,5 +1,7 @@
 # LGNO: A Local–Global Neural Operator for Hyperbolic Conservation Laws
 
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization (under standard Lean axioms: `propext`, `Classical.choice`, `Quot.sound`, with zero `sorry`s) of the mathematical formulations, neural operator architectures, conservation and null-space propositions, boundary-padding stencil theory, spectral training losses, PDE benchmarks, and scaling symmetries of **Hao Wang, Chi-Wang Shu, and Qi Tang**, *"LGNO: A Local–Global Neural Operator for Hyperbolic Conservation Laws"*, `arXiv:2606.18221v2`.
 
 ## Source & Attribution

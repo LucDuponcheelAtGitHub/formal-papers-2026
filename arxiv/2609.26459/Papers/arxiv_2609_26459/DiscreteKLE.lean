@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Nils Wildt, Wolfgang Nowak, "Fast
    Karhunen-Loève Expansions via FFT-Accelerated Toeplitz Operators", arXiv:2609.26459,
-   https://arxiv.org/abs/2609.26459v1. Original paper copyright (c) 2026 the author(s), licensed
+   https://arxiv.org/abs/2609.26459v2. Original paper copyright (c) 2026 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
    statements and proofs translated and formalized in Lean 4; no endorsement by the original
@@ -63,16 +63,15 @@ non-equispaced / partially-equispaced meshes break BTTB shift invariance.
 
 ## Source correspondence
 
-- `fft_kld.tex` (`arXiv:2609.26459`): Section 1 (lines 72--113),
-  Section 2 (`\label{sec-method}`, lines 183--196), and Section 4 (`\label{sec-discussion}`,
-  lines 508--513).
+- `fft_kld.tex` (`arXiv:2609.26459`): Section 1 (lines 72--113), Section 2 (lines 183--196),
+  and Section 4 (lines 508--513).
 
 ## Formalization Notes
 
 None.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2609_26459
 
@@ -109,18 +108,19 @@ instance instNonemptyGridIdx {d : ℕ} (grid : TensorGrid d) : Nonempty (GridIdx
   ⟨fun k ↦ ⟨0, grid.shape_pos k⟩⟩
 
 /-- Total number of cells `N = ∏ k, shape k` in the tensor grid. -/
-def cellCount {d : ℕ} (grid : TensorGrid d) : ℕ := ∏ k, grid.shape k
+@[expose] def cellCount {d : ℕ} (grid : TensorGrid d) : ℕ := ∏ k, grid.shape k
 theorem cellCount_def {d : ℕ} (grid : TensorGrid d) : grid.cellCount = ∏ k, grid.shape k := rfl
 /-- The total cell count of any tensor grid is strictly positive. -/
 theorem cellCount_pos {d : ℕ} (grid : TensorGrid d) : 0 < grid.cellCount :=
   Finset.prod_pos fun k _ ↦ grid.shape_pos k
 /-- The cardinality of `GridIdx grid` equals `grid.cellCount`. -/
 theorem card_gridIdx {d : ℕ} (grid : TensorGrid d) :
-    Fintype.card (GridIdx grid) = grid.cellCount := by simp [GridIdx, cellCount]
+    Fintype.card (GridIdx grid) = grid.cellCount := by
+  rw [cellCount_def grid]; simp [GridIdx]
 
 /-- Physical grid coordinate `x_i = (i_0 h_0, ..., i_{d-1} h_{d-1})` of cell `i` in `Fin d → ℝ`.
 -/
-def cellPoint {d : ℕ} (grid : TensorGrid d) (i : GridIdx grid) : Fin d → ℝ :=
+@[expose] def cellPoint {d : ℕ} (grid : TensorGrid d) (i : GridIdx grid) : Fin d → ℝ :=
   fun k ↦ (i k : ℝ) * grid.spacing k
 
 theorem cellPoint_def {d : ℕ} (grid : TensorGrid d) (i : GridIdx grid) :
@@ -136,7 +136,7 @@ theorem cellPoint_injective {d : ℕ} (grid : TensorGrid d) : Function.Injective
   exact Nat.cast_injective (mul_right_cancel₀ (grid.spacing_pos k).ne' hk)
 
 /-- Physical grid coordinate of cell `i` in `EuclideanSpace ℝ (Fin d)`. -/
-def cellPointEuclid {d : ℕ} (grid : TensorGrid d) (i : GridIdx grid) :
+@[expose] def cellPointEuclid {d : ℕ} (grid : TensorGrid d) (i : GridIdx grid) :
     EuclideanSpace ℝ (Fin d) := WithLp.toLp 2 (grid.cellPoint i)
 
 theorem cellPointEuclid_def {d : ℕ} (grid : TensorGrid d) (i : GridIdx grid) :
@@ -151,7 +151,7 @@ theorem cellPointEuclid_injective {d : ℕ} (grid : TensorGrid d) :
   (WithLp.toLp_injective 2).comp grid.cellPoint_injective
 
 /-- Common cell volume `V = ∏ k, spacing k` shared by every cell of the equispaced tensor grid. -/
-def cellVolume {d : ℕ} (grid : TensorGrid d) : ℝ := ∏ k, grid.spacing k
+@[expose] def cellVolume {d : ℕ} (grid : TensorGrid d) : ℝ := ∏ k, grid.spacing k
 
 theorem cellVolume_def {d : ℕ} (grid : TensorGrid d) : grid.cellVolume = ∏ k, grid.spacing k := rfl
 
@@ -160,21 +160,21 @@ theorem cellVolume_pos {d : ℕ} (grid : TensorGrid d) : 0 < grid.cellVolume :=
   Finset.prod_pos fun k _ ↦ grid.spacing_pos k
 
 /-- The 1D unit-cell tensor grid (`1` cell of spacing `1`). -/
-def unitGrid1D : TensorGrid 1 :=
+@[expose] def unitGrid1D : TensorGrid 1 :=
   ⟨![1], fun k ↦ by fin_cases k; norm_num, ![1], fun k ↦ by fin_cases k; norm_num⟩
 
 /-- A non-square, anisotropic 2D tensor grid of shape `2 × 3` on `[0, 1]^2`. -/
-noncomputable def grid2x3 : TensorGrid 2 :=
+@[expose] noncomputable def grid2x3 : TensorGrid 2 :=
   ⟨![2, 3], fun k ↦ by fin_cases k <;> norm_num, ![1 / 2, 1 / 3],
     fun k ↦ by fin_cases k <;> norm_num⟩
 
 /-- The `48 × 48` 2D tensor grid on `[0, 1]^2` (`N = 2304` cells). -/
-noncomputable def grid48x48 : TensorGrid 2 :=
+@[expose] noncomputable def grid48x48 : TensorGrid 2 :=
   ⟨![48, 48], fun k ↦ by fin_cases k <;> norm_num, ![1 / 48, 1 / 48],
     fun k ↦ by fin_cases k <;> norm_num⟩
 
 /-- The `8 × 8 × 8` 3D tensor grid on `[0, 1]^3` (`N = 512` cells). -/
-noncomputable def grid8x8x8 : TensorGrid 3 :=
+@[expose] noncomputable def grid8x8x8 : TensorGrid 3 :=
   ⟨![8, 8, 8], fun k ↦ by fin_cases k <;> norm_num, ![1 / 8, 1 / 8, 1 / 8],
     fun k ↦ by fin_cases k <;> norm_num⟩
 
@@ -221,7 +221,7 @@ theorem grid2x3_spacing_def : grid2x3.spacing = ![1 / 2, 1 / 3] := rfl
 
 /-- Piecewise-constant finite-element mass matrix `M = V • 1` for an equispaced tensor grid with
 uniform cell volume `V = grid.cellVolume`. -/
-def massMatrix {d : ℕ} (grid : TensorGrid d) : Matrix (GridIdx grid) (GridIdx grid) ℝ :=
+@[expose] def massMatrix {d : ℕ} (grid : TensorGrid d) : Matrix (GridIdx grid) (GridIdx grid) ℝ :=
   grid.cellVolume • (1 : Matrix (GridIdx grid) (GridIdx grid) ℝ)
 
 theorem massMatrix_def {d : ℕ} (grid : TensorGrid d) :
@@ -237,7 +237,7 @@ theorem massMatrix_posDef {d : ℕ} (grid : TensorGrid d) : grid.massMatrix.PosD
 
 /-- Piecewise-constant Galerkin covariance stiffness matrix `G = V^2 • K` associated with the
 pointwise covariance matrix `K` on the equispaced tensor grid. -/
-def galerkinCovMatrix {d : ℕ} (grid : TensorGrid d)
+@[expose] def galerkinCovMatrix {d : ℕ} (grid : TensorGrid d)
     (K : Matrix (GridIdx grid) (GridIdx grid) ℝ) : Matrix (GridIdx grid) (GridIdx grid) ℝ :=
   (grid.cellVolume ^ 2) • K
 
@@ -350,7 +350,7 @@ section TopEigenIdx
 
 /-- Indices of the top `min m |I|` eigenvalues in the canonical decreasing eigenvalue ordering
 `Matrix.IsHermitian.eigenvalues₀`. -/
-noncomputable def topEigenIdx (I : Type*) [Fintype I] (m : ℕ) : Finset I :=
+@[expose] noncomputable def topEigenIdx (I : Type*) [Fintype I] (m : ℕ) : Finset I :=
   Finset.univ.filter fun r : I ↦
     ((Fintype.equivOfCardEq (Fintype.card_fin (Fintype.card I))).symm r : ℕ) < m
 
@@ -470,7 +470,7 @@ variable {I Ω : Type*} [Fintype I]
 /-- The `r`-th Karhunen--Loève score (normalized principal-component projection) of a random vector
 `Z : Ω → EuclideanSpace ℝ I` relative to a positive-semidefinite covariance matrix `K`:
 `kleScore hK Z r ω = (Real.sqrt (λ_r))⁻¹ * ⟪Z ω, u_r⟫`. -/
-noncomputable def kleScore [DecidableEq I] {K : Matrix I I ℝ} (hK : K.PosSemidef)
+@[expose] noncomputable def kleScore [DecidableEq I] {K : Matrix I I ℝ} (hK : K.PosSemidef)
     (Z : Ω → EuclideanSpace ℝ I) (r : I) (ω : Ω) : ℝ :=
   (Real.sqrt (hK.isHermitian.eigenvalues r))⁻¹ * ⟪Z ω, hK.isHermitian.eigenvectorBasis r⟫
 
@@ -873,7 +873,7 @@ namespace TensorGrid
 
 /-- Stationary covariance matrix `K_{ij} = c(x_i - x_j)` evaluated on the cell points of an
 equispaced tensor grid `grid`. -/
-def stationaryCovMatrix {d : ℕ} (grid : TensorGrid d) (c : (Fin d → ℝ) → ℝ) :
+@[expose] def stationaryCovMatrix {d : ℕ} (grid : TensorGrid d) (c : (Fin d → ℝ) → ℝ) :
     Matrix (GridIdx grid) (GridIdx grid) ℝ :=
   Matrix.of fun i j ↦ c (grid.cellPoint i - grid.cellPoint j)
 theorem stationaryCovMatrix_def {d : ℕ} (grid : TensorGrid d) (c : (Fin d → ℝ) → ℝ) :
@@ -931,7 +931,7 @@ theorem stationaryCovMatrix_posDef_of_isStrictlyPositiveDefiniteSub {d : ℕ} (g
 
 /-- Canonical identification of 1D tensor-grid multi-indices `GridIdx grid` with
 `Fin (grid.shape 0)`. -/
-def finOneGridIdxEquiv (grid : TensorGrid 1) : GridIdx grid ≃ Fin (grid.shape 0) where
+@[expose] def finOneGridIdxEquiv (grid : TensorGrid 1) : GridIdx grid ≃ Fin (grid.shape 0) where
   toFun i := i 0
   invFun j k := Fin.cast (congrArg grid.shape (Fin.eq_zero k).symm) j
   left_inv i := funext fun k ↦ by obtain rfl : k = 0 := Fin.eq_zero k; rfl
@@ -965,6 +965,7 @@ theorem stationaryCovMatrix_nugget_posDef {d : ℕ} (grid : TensorGrid d) :
   rw [heq]; exact TauCeti.isStrictlyPositiveDefiniteSub_ite_zero
 
 /-- Non-stationary rank-one linear covariance matrix `K_{ij} = x_i * x_j` on a 1D tensor grid. -/
+@[expose]
 def nonstationaryLinearCovMatrix (grid : TensorGrid 1) : Matrix (GridIdx grid) (GridIdx grid) ℝ :=
   Matrix.of fun i j ↦ grid.cellPoint i 0 * grid.cellPoint j 0
 theorem nonstationaryLinearCovMatrix_def (grid : TensorGrid 1) :
@@ -1020,7 +1021,7 @@ end TensorGrid
 section ScopeCounterexamples
 
 /-- Smooth, even rational stationary kernel `c(h) = (1 + ∑ k, (h k)^2)⁻¹` on `Fin d → ℝ`. -/
-noncomputable def rationalStationaryKernel {d : ℕ} (h : Fin d → ℝ) : ℝ :=
+@[expose] noncomputable def rationalStationaryKernel {d : ℕ} (h : Fin d → ℝ) : ℝ :=
   (1 + ∑ k : Fin d, (h k) ^ 2)⁻¹
 
 theorem rationalStationaryKernel_def {d : ℕ} (h : Fin d → ℝ) :
@@ -1036,7 +1037,7 @@ theorem rationalStationaryKernel_even {d : ℕ} (h : Fin d → ℝ) :
 
 /-- Non-uniformly spaced 1D mesh `[0, 1, 3]` modeling local refinement / unstructured spacing
 (`arXiv:2609.26459`, lines 510--513). -/
-def nonuniformGrid1DPoints : Fin 3 → Fin 1 → ℝ :=
+@[expose] def nonuniformGrid1DPoints : Fin 3 → Fin 1 → ℝ :=
   fun i _ ↦ (![0, 1, 3] : Fin 3 → ℝ) i
 
 theorem nonuniformGrid1DPoints_def :
@@ -1091,7 +1092,7 @@ theorem nonuniformGrid1D_not_toeplitz :
 
 /-- Partially equispaced 2D Cartesian product grid: equispaced `[0, 1]` along axis `0`, but
 non-equispaced `[0, 1, 3]` along axis `1` (`arXiv:2609.26459`, lines 511--513). -/
-def partiallyEquispaced2DPoints : Fin 2 × Fin 3 → Fin 2 → ℝ :=
+@[expose] def partiallyEquispaced2DPoints : Fin 2 × Fin 3 → Fin 2 → ℝ :=
   fun p ↦ ![((p.1 : ℕ) : ℝ), (![0, 1, 3] : Fin 3 → ℝ) p.2]
 
 theorem partiallyEquispaced2DPoints_def :

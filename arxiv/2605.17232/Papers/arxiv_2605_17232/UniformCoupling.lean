@@ -56,7 +56,8 @@ Lean axioms.
 
 ## References
 
-* `main.tex` (`arXiv:2605.17232v5`): `\label{lem:coupling}`, `\label{thm:prior_noS_uniform}`.
+* `main.tex` (`arXiv:2605.17232v5`): `Lemma F.1` (`main.tex:1647-1661`),
+  `Theorem F.4` (`main.tex:1750-1757`).
 -/
 
 public section

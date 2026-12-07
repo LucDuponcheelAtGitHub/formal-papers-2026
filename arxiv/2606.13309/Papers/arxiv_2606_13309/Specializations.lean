@@ -64,7 +64,7 @@ full-game potential bounds under standard Lean axioms.
 
 ## Formalization Notes
 
-- In `biased.tex` (arXiv:2606.13309v1, Theorem 1.2, lines 196–232),
+- In `biased.tex` (arXiv:2606.13309v2, Theorem 1.2, lines 196–232),
   the introduction states Beck's uniform theorem with $\log m$ (without assuming $m \ge 2$ or
   $n \ge 1$) and $O(\cdot)$ without the $p,q$ subscript, whereas the Section 2 derivation (lines
   1059 and 1154–1158) uses $\Lambda = \log(2m)$ and $O_{p,q}(\cdot)$. When $m = 1$, $\log m = 0$

@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Imre Fekete, Ferenc Izsák, Vendel P.
    Kupás, "Neural Network-Assisted Refinement of Traditional Schemes for One-Dimensional Scalar
-   Conservation Laws", arXiv:2609.32887v2, https://arxiv.org/abs/2609.32887v2, DOI:
+   Conservation Laws", arXiv:2609.32887v1, https://arxiv.org/abs/2609.32887v1, DOI:
    https://doi.org/10.1007/s10444-026-10357-w. Original paper copyright (c) 2026 the author(s),
    licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without
    warranties (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications:

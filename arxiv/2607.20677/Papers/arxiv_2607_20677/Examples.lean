@@ -33,13 +33,13 @@ Descent* by D. Russell Luke, Titus Pinta, and Qinyu Yan), proved under standard 
 
 - **Section 5.1 (Fréchet means)**: radial directional differentiability of `frechetTerm p z` and
   `frechetSum s p pts` in any `p`-uniformly convex space `[IsPUniformlyConvexMetricSpace G p c]`,
-  normalized directional derivative upper bound `\eqref{eq:sd Frechet}`, minimization of the
+  normalized directional derivative upper bound (Eq. (52)), minimization of the
   sphere upper bound and steepest-descent coincidence along `uniqueGeodesic x z (ρ / dist x z)`,
-  and the multi-point sphere Fréchet bound `\eqref{eq:sd sum 2}` together with an explicit real
+  and the multi-point sphere Fréchet bound (Eq. (53)) together with an explicit real
   counterexample to the missing-exponent typo in the unnumbered display following
-  `\eqref{eq:sd sum 2}`.
+  Eq. (53).
 - **Section 5.2 (Tripod / Mercedes space and limitation of geodesic smoothness)**: construction of
-  the semimetric `tripodPreDist` (`\eqref{eq:definition-metric-mercedes}`) on
+  the semimetric `tripodPreDist` (Eq. (54)) on
   `{a, b, c} × [0, 1]` and its metric quotient `TripodSpace`, verification of compactness,
   properness, completeness, unique geodesicity, and `(2, 2)`-uniform convexity, Proposition 5.1
   showing every geodesically `C¹` function on `TripodSpace` has vanishing directional derivatives
@@ -109,9 +109,9 @@ In `LukPinYan_arxiv.tex` (`arXiv:2607.20677v1`):
 Two typographical slips in `LukPinYan_arxiv.tex`
 (`arXiv:2607.20677v1`) are repaired in our theorem statements and documented with explicit
 counterexamples under `## Formalization Notes` in `Papers/arxiv_2607_20677/README.md`:
-1. In the unnumbered display following `\eqref{eq:sd sum 2}` (lines 1185 and 1187), the terms
-   `d(\bar{y}, x_j)` and `d(y, x_j)` omit the exponent `p` present in `\eqref{eq:sd Frechet}` and
-   `\eqref{eq:sd sum 2}` (`frechet_sphere_typo_counterexample` exhibits failure at `p = 2, c = 2`
+1. In the unnumbered display following Eq. (53) (lines 1185 and 1187), the terms
+   `d(\bar{y}, x_j)` and `d(y, x_j)` omit the exponent `p` present in Eq. (52) and
+   Eq. (53) (`frechet_sphere_typo_counterexample` exhibits failure at `p = 2, c = 2`
    on `ℝ`, while `frechetSum_sphere_normDirDeriv_le` proves the exponentiated inequality).
 2. In Example 5.2 (line 1337), the displayed barycenter objective writes `(\alpha, 0)` for `(a, 0)`
    and repeats `(b, 1)` in the third summand in place of `(c, 1)` (`example52_typo_counterexample`
@@ -195,7 +195,7 @@ theorem hasRadialDirDerivAt_sum {ι : Type*} (s : Finset ι) (f : ι → G → �
     rw [← Finset.sum_div, ← Finset.sum_sub_distrib]
   exact (hasRadialDirDerivAt_of_tendsto htend).1
 
-/-- Normalized directional derivative of a finite sum (`\eqref{eq:sd sum}`). -/
+/-- Normalized directional derivative of a finite sum (Eq. (50)). -/
 theorem normDirDeriv_sum_of_hasRadialDirDerivAt {ι : Type*} (s : Finset ι) (f : ι → G → ℝ)
     (x : G) (γ : CenteredGeodesic G x)
     (hf : ∀ j ∈ s, HasRadialDirDerivAt (ofRealFn (f j)) x γ) :
@@ -350,7 +350,7 @@ theorem hasRadialDirDerivAt_frechetSum {ι : Type*} (s : Finset ι) (pts : ι �
   hasRadialDirDerivAt_sum s (fun j ↦ frechetTerm p (pts j)) x γ
     (fun j _ ↦ hasRadialDirDerivAt_frechetTerm (p := p) (c := c) (pts j) x γ)
 
-/-- Geodesic superslope upper bound from `\eqref{eq:sd Frechet}` for `frechetTerm p z`. -/
+/-- Geodesic superslope upper bound (Eq. (52)) for `frechetTerm p z`. -/
 theorem frechetTerm_geodesicSuperslope_le (z x y : G) :
     geodesicSuperslope (ofRealFn (frechetTerm p z)) x (CenteredGeodesic.ofEndpoint x y) ≤
       ((dist y z ^ p - dist x z ^ p - c / 2 * dist x y ^ p : ℝ) : EReal) := by
@@ -375,7 +375,7 @@ theorem frechetTerm_geodesicSuperslope_le (z x y : G) :
   dsimp only [B]
   linarith
 
-/-- Normalized directional derivative bound `\eqref{eq:sd Frechet}` for `frechetTerm p z`
+/-- Normalized directional derivative bound (Eq. (52)) for `frechetTerm p z`
 (assuming `HasRadialDirDerivAt`, which holds automatically via
 `hasRadialDirDerivAt_frechetTerm`). -/
 theorem frechetTerm_normDirDeriv_le_of_hasRadialDirDerivAt (z x y : G) (hxy : x ≠ y)
@@ -389,7 +389,7 @@ theorem frechetTerm_normDirDeriv_le_of_hasRadialDirDerivAt (z x y : G) (hxy : x 
     CenteredGeodesic.endpoint_ofEndpoint]
   exact (div_le_div_iff_of_pos_right (dist_pos.2 hxy)).2 hsup
 
-/-- Unconditional normalized directional derivative bound `\eqref{eq:sd Frechet}` for
+/-- Unconditional normalized directional derivative bound (Eq. (52)) for
 `frechetTerm p z` when `x ≠ y`. -/
 theorem frechetTerm_normDirDeriv_le (z x y : G) (hxy : x ≠ y) :
     normDirDeriv (ofRealFn (frechetTerm p z)) x (CenteredGeodesic.ofEndpoint x y) ≤
@@ -438,7 +438,7 @@ theorem frechetSphereMinimizer_upperBound_le {x z y : G} {ρ : ℝ} (hρ : 0 < �
   exact div_le_div_of_nonneg_right (by linarith) hρ.le
 
 /-- Exact normalized directional derivative `-p * dist x z ^ (p - 1)` of `frechetTerm p z` at `x`
-toward `z ≠ x` (`\eqref{eq:sd Frechet}`). -/
+toward `z ≠ x` (Eq. (52)). -/
 theorem frechetTerm_normDirDeriv_self {x z : G} (hxz : x ≠ z) :
     normDirDeriv (ofRealFn (frechetTerm p z)) x (CenteredGeodesic.ofEndpoint x z) =
       -p * dist x z ^ (p - 1) := by
@@ -555,7 +555,7 @@ theorem frechetSum_normDirDeriv_eq {ι : Type*} (s : Finset ι) (pts : ι → G)
   normDirDeriv_sum_of_hasRadialDirDerivAt s (fun j ↦ frechetTerm p (pts j)) x γ
     (fun j _ ↦ hasRadialDirDerivAt_frechetTerm (p := p) (c := c) (pts j) x γ)
 
-/-- Multi-point sphere Fréchet bound (`\eqref{eq:sd sum 2}` and repaired display lines 1184–1188):
+/-- Multi-point sphere Fréchet bound (Eq. (53) and repaired display lines 1184–1188):
 if `yBar` minimizes `frechetSum s p pts` on `sphere x ρ` (`0 < ρ`), then for every
 `y ∈ sphere x ρ`, the sum of normalized directional derivatives along `γ_{[x, yBar]}` is bounded
 above by the sphere Fréchet upper bound at `yBar`, which in turn is at most the sphere Fréchet
@@ -645,11 +645,11 @@ instance instFintypeTripodBranch : Fintype TripodBranch where
   elems := {.a, .b, .c}
   complete i := by cases i <;> simp
 
-/-- Unquotiented carrier `{a, b, c} × [0, 1]` for `\eqref{eq:definition-metric-mercedes}`. -/
+/-- Unquotiented carrier `{a, b, c} × [0, 1]` for Eq. (54). -/
 abbrev TripodRaw : Type := TripodBranch × Icc (0 : ℝ) 1
 
 /-- Semimetric `d((i, x), (j, y))` on `{a, b, c} × [0, 1]`
-(`\eqref{eq:definition-metric-mercedes}`). -/
+(Eq. (54)). -/
 noncomputable def tripodPreDist (p q : TripodRaw) : ℝ :=
   match p.1, q.1 with
   | .a, .a => |(p.2 : ℝ) - (q.2 : ℝ)|
@@ -728,7 +728,7 @@ instance instCompactSpaceTripodRaw : CompactSpace TripodRaw := by
     (isCompact_range (isometry_tripodRaw_branch .c).continuous)
 
 /-- The tripod ("Mercedes") metric space `({a, b, c} × [0, 1]) / d`
-(`\eqref{eq:definition-metric-mercedes}`). -/
+(Eq. (54)). -/
 abbrev TripodSpace : Type := SeparationQuotient TripodRaw
 
 /-- Canonical quotient constructor `(i, x) ↦ [(i, x)]` into `TripodSpace`. -/
@@ -1235,7 +1235,7 @@ private lemma tripod_c1_tendsto_zero_center {f : TripodSpace → ℝ}
     rw [slope_def_field, hγt, zero_mul, tripodRay_zero, sub_zero]
   rwa [hq_eq]
 
-/-- **Proposition 5.1** (directional derivative form, `arXiv:2607.20677` lines
+/-- **Proposition 5.1** (directional derivative form, `arXiv:2607.20677v1` lines
 1234–1325, 1331): every geodesically `C¹` function `f : TripodSpace → ℝ` is directionally
 differentiable in every direction at `tripodCenter` with directional derivative `0`. -/
 theorem tripod_c1_dirDeriv_center_eq_zero {f : TripodSpace → ℝ}
@@ -1361,7 +1361,7 @@ private lemma dirDeriv_tripodCenter_ray1 {f : TripodSpace → ℝ} (i : TripodBr
     rwa [hq]
   exact (hasRadialDirDerivAt_of_tendsto htend).2.2.2
 
-/-- **Example 5.2** (`arXiv:2607.20677` lines 1333–1340, 1407): the barycenter
+/-- **Example 5.2** (`arXiv:2607.20677v1` lines 1333–1340, 1407): the barycenter
 objective `tripodBarycenter α β γ` is geodesically `C¹` on `TripodSpace` if and only if
 `α = 0 ∧ β = 0 ∧ γ = 0`. -/
 theorem isGeodesicallyC1On_tripodBarycenter_iff (α β γ : ℝ) :

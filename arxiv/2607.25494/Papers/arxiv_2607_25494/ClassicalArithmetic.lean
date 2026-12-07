@@ -32,7 +32,7 @@ import Mathlib.Tactic.Ring
 
 Formalization of deterministic shadow-instrumentation invariance and classical scalar arithmetic
 stability controls from Xinye Chen, *Automated Numerical Stability Analysis of Deep Learning
-Operators* (`arXiv:2607.25494v1`), proved under standard Lean axioms:
+Operators* (`arXiv:2607.25494v4`), proved under standard Lean axioms:
 1. **Deterministic trajectory invariance**: `detTrainTrajectory`, `trainShadowStep`, and
    `trainShadowTraj` separate the deterministic optimizer update from synchronized post-update
    shadow evaluation, proving exact parameter synchronization and complete trajectory invariance.
@@ -59,7 +59,7 @@ Operators* (`arXiv:2607.25494v1`), proved under standard Lean axioms:
   `sqrtDiffStable`, `oneSubCosUnstable`, `oneSubCosStable`, `quadSmallRootUnstable`,
   `quadSmallRootStable`, and their equivalence, cancellation, FP32 collapse, and FP64 theorems.
 
-## Source correspondence (`main.tex`, `arXiv:2607.25494v1`)
+## Source correspondence (`main.tex`, `arXiv:2607.25494v4`)
 
 - Section 4.1:
   `detTrainTrajectory`, `trainShadowStep`, `trainShadowTraj`, and trajectory invariance lemmas.

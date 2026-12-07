@@ -59,7 +59,7 @@ $$\sum_{k=0}^\infty \left(\frac{6k}{3\sqrt{3}} + \frac{1}{3\sqrt{3}}\right)
 
 ## Source correspondence
 
-* Lemma 2, Eq. (2.2) (Section 2 of `arXiv:2604.03327v1`):
+* Lemma 2, Eq. (2.2) (Section 2 of `arXiv:2604.03327v2`):
   `Papers.arxiv_2604_03327.guillera_ramanujan_series`,
   `Papers.arxiv_2604_03327.guillera_ramanujan_tsum`.
 -/

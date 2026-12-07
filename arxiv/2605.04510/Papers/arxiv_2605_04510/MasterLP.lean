@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Leonard Boussioux, Alexandre Jacquillat,
    Ryne Reger, Jacob Wachspress, "Predictive and Prescriptive AI toward Optimizing Wildfire
-   Suppression", arXiv:2605.04510 (v1), https://arxiv.org/abs/2605.04510v1. Original paper copyright
+   Suppression", arXiv:2605.04510 (v2), https://arxiv.org/abs/2605.04510v2. Original paper copyright
    (c) 2026 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -28,7 +28,7 @@ Formalizes compact primal extraction (`argminPrimal`, `pickBetterPrimal`), self-
 Fourier-Motzkin feasibility and linear programming strong duality over `ℝ`, weak duality and
 Farkas dual-ray certificates for the robust-cut-augmented restricted master problem, and exact
 restricted-master cut LP and IP solvers (`solveRmpCutLP`, `solveRmpIP`) for
-`arXiv:2605.04510v1` under standard Lean axioms.
+`arXiv:2605.04510v2` under standard Lean axioms.
 
 ## Main declarations
 
@@ -64,7 +64,7 @@ restricted-master cut LP and IP solvers (`solveRmpCutLP`, `solveRmpIP`) for
 
 Corresponds to the restricted master LP/IP subproblem solves and dual-variable / Farkas ray
 extraction used across Sections 5.1–5.5 and Algorithms 1–2 and 7 of
-`main.tex` (`arXiv:2605.04510v1`).
+`main.tex` (`arXiv:2605.04510v2`).
 
 ## Formalization notes
 

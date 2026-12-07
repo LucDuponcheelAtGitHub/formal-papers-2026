@@ -34,7 +34,7 @@ This module formalizes the complex-analytic derivations in Sections 1 and 2 of A
   expansions on $|s - 1| < 1$ matching the Stieltjes-type constants $C_n$ (Eqs. 19–25).
 -/
 
-@[expose] public section
+public section
 
 open Asymptotics Complex Filter MeasureTheory Real Set Topology
 open scoped BigOperators Interval
@@ -369,7 +369,7 @@ theorem neg_one_pow_mul_iteratedDeriv_secondaryZetaSeries (m : ℕ) {s : ℂ} (h
 
 /-- Mellin-type integral $\int_1^\infty Q(t) t^{-s-1}\,dt$ in Equation (18)
 (`secondary_zeta_stieljes_paper_22mar26_final_update2.tex:L159-L162`). -/
-noncomputable def secondaryZetaMellinQ (s : ℂ) : ℂ :=
+@[expose] noncomputable def secondaryZetaMellinQ (s : ℂ) : ℂ :=
   ∫ t in Set.Ici (1 : ℝ), (zeroCountQ t : ℂ) * (t : ℂ) ^ (-s - 1)
 
 /-- Definitional formula for `secondaryZetaMellinQ`. -/
@@ -504,7 +504,7 @@ theorem differentiableOn_secondaryZetaMellinQ :
 (`secondary_zeta_stieljes_paper_22mar26_final_update2.tex:L154-L156`):
 $$\frac{1}{2\pi(s-1)^2} - \frac{\log(2\pi)}{2\pi(s-1)} + B_0 +
 s \int_1^\infty Q(t) t^{-s-1}\,dt.$$ -/
-noncomputable def secondaryZetaRightHalf (s : ℂ) : ℂ :=
+@[expose] noncomputable def secondaryZetaRightHalf (s : ℂ) : ℂ :=
   1 / (2 * (Real.pi : ℂ) * (s - 1) ^ 2) -
     (Real.log (2 * Real.pi) : ℂ) / (2 * (Real.pi : ℂ) * (s - 1)) +
     (lowerConstB 0 : ℂ) + s * secondaryZetaMellinQ s

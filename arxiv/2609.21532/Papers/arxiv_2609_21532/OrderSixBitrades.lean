@@ -49,7 +49,7 @@ Lean axioms inside `namespace Papers.arxiv_2609_21532`:
 ## Source correspondence
 
 `main_arxiv.tex` (`arXiv:2609.21532v1`):
-- Example `\label{example_conjugacy}` (lines 342--387): `ex213Rep1`, `ex213Rep2`,
+- Example 2.13 (lines 342--387): `ex213Rep1`, `ex213Rep2`,
   `ncard_entryOrbits_ex213Theta1`, `ncard_entryOrbits_ex213Theta2`, `ex213Critical1`,
   `ex213Critical2`, `ex213Critical1_mem_thetaCriticalSets`,
   `ex213Critical2_mem_thetaCriticalSets`, `filledCellCount_ex213Critical1`,

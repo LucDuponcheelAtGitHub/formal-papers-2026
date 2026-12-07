@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Pratik Shastri,
-   "A Quadratic Lower Bound for Noncommutative Circuits", arXiv:2604.20575v1,
+   "A Quadratic Lower Bound for Noncommutative Circuits", arXiv:2604.20575v2,
    https://arxiv.org/abs/2604.20575. Original paper copyright (c) 2026 Pratik Shastri,
    licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without
    warranties (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications:
@@ -22,7 +22,7 @@ import Mathlib.Tactic.Linarith
 # Fan-in 2 Noncommutative Arithmetic Circuits with Weighted Edges
 
 This module formalizes the fan-in 2 noncommutative arithmetic circuit model of
-`arXiv:2604.20575v1` (Definition 2.2, "Circuit model"), including scalar-weighted edges,
+`arXiv:2604.20575v2` (Definition 2.2, "Circuit model"), including scalar-weighted edges,
 syntactic degree, gate depth, in-place normalization eliminating syntactic-degree-`0` children of
 product gates without increasing circuit size, variable-dependence leaf bounds, and the canonical
 embedding from `Cslib.Circuits.Circuit (Cslib.Circuits.arithSignature F) m 1`.

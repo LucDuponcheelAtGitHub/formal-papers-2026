@@ -12,17 +12,12 @@ module
 
 public import Papers.arxiv_2609_00499.FPCSubst
 
-import all Papers.arxiv_2609_00499.FPCSubst
-import all Papers.arxiv_2609_00499.FPC
-import all Papers.arxiv_2609_00499.TupleEncoding
-import all Papers.arxiv_2609_00499.Logics
-
 /-!
 # Tuple Placement Helpers and Simultaneous 3-ary Fixed Points (`sifp3`)
 
 Shared context-placement helpers (`placeBinary`, `placeReplicate`, `placeReplicate2`,
 `placeReplicate3`, `atNumbIdx`, `eqSlice`, `exElem`) and compilation of simultaneous 3-ary
-inflationary fixed points (`sifp3_1`, `sifp3_2`, `sifp3_3`, `appendix.tex:149`) to single `ifp`
+inflationary fixed points (`sifp3_1`, `sifp3_2`, `sifp3Third`, `appendix.tex:149`) to single `ifp`
 over `FPOrdFormula`, valid uniformly for all finite domains including empty domains.
 -/
 
@@ -67,7 +62,7 @@ section Place
 variable {sig : TypedRelSig.{v}} {Δ : List (List VarSort)}
 
 /-- Shorthand for a numerical variable term at index `i` in context `Γ`. -/
-def numbVar {Γ : List VarSort} (i : Fin Γ.length) (hi : Γ[i] = .numb) :
+@[expose] def numbVar {Γ : List VarSort} (i : Fin Γ.length) (hi : Γ[i] = .numb) :
     FPOrdTerm sig Δ Γ .numb := varAt i hi
 
 lemma evalTerm_numbVar_heq {A : Type u} [Fintype A] [TypedStructure sig A]
@@ -77,7 +72,7 @@ lemma evalTerm_numbVar_heq {A : Type u} [Fintype A] [TypedStructure sig A]
   evalTerm_varAt_heq A I i hi v hx
 
 /-- Contiguous slice index block `[offset, offset + k)` in `Fin len`. -/
-def blockFin (offset k : ℕ) {len : ℕ} (h : offset + k ≤ len) : Fin k → Fin len :=
+@[expose] def blockFin (offset k : ℕ) {len : ℕ} (h : offset + k ≤ len) : Fin k → Fin len :=
   fun i ↦ ⟨offset + i.val, by omega⟩
 
 lemma getElem_all_numb {l : List VarSort} (hl : ∀ x ∈ l, x = .numb) (i : Fin l.length) :
@@ -97,7 +92,7 @@ lemma getElem_append2_left {α : Type*} (a b c : List α) (i : Fin (a ++ b).leng
       List.getElem_append_right (by omega)]
 
 /-- Concatenate two index maps into `Γ` across `w₁ ++ w₂`. -/
-def pairIdx {w₁ w₂ Γ : List VarSort} (p₁ : Fin w₁.length → Fin Γ.length)
+@[expose] def pairIdx {w₁ w₂ Γ : List VarSort} (p₁ : Fin w₁.length → Fin Γ.length)
     (p₂ : Fin w₂.length → Fin Γ.length) (i : Fin (w₁ ++ w₂).length) : Fin Γ.length :=
   if h : i.val < w₁.length then p₁ ⟨i.val, h⟩
   else p₂ ⟨i.val - w₁.length, by have := i.isLt; simp only [List.length_append] at this; omega⟩
@@ -129,7 +124,7 @@ lemma pairIdx_heq {A : Type u} [Fintype A] {w₁ w₂ Γ : List VarSort}
         (Nat.add_sub_of_le (Nat.le_of_not_lt h)).symm).symm
 
 /-- Embed a formula on `w₁ ++ w₂` into `Γ` along maps `p₁` and `p₂`. -/
-def placeBinary {w₁ w₂ Γ : List VarSort} (φ : FPOrdFormula sig Δ (w₁ ++ w₂))
+@[expose] def placeBinary {w₁ w₂ Γ : List VarSort} (φ : FPOrdFormula sig Δ (w₁ ++ w₂))
     (p₁ : Fin w₁.length → Fin Γ.length) (p₂ : Fin w₂.length → Fin Γ.length)
     (hp₁ : ∀ i, Γ[p₁ i] = w₁[i]) (hp₂ : ∀ i, Γ[p₂ i] = w₂[i]) : FPOrdFormula sig Δ Γ :=
   mapVarFormula (pairIdx p₁ p₂) (pairIdx_sort hp₁ hp₂) φ
@@ -152,7 +147,7 @@ lemma placeBinary_isFrag {a b : Bool} {w₁ w₂ Γ : List VarSort}
   mapVarFormula_isFrag _ _ h
 
 /-- Slice index map for `k` consecutive numerical variables at offset `o`. -/
-def repIdx {k : ℕ} {Γ : List VarSort} (o : ℕ) (ho : o + k ≤ Γ.length) :
+@[expose] def repIdx {k : ℕ} {Γ : List VarSort} (o : ℕ) (ho : o + k ≤ Γ.length) :
     Fin (List.replicate k VarSort.numb).length → Fin Γ.length :=
   fun i ↦ ⟨o + i.val, by have hi := i.isLt; simp only [List.length_replicate] at hi; omega⟩
 
@@ -164,7 +159,7 @@ lemma repSort {k : ℕ} {Γ : List VarSort} {o : ℕ} {ho : o + k ≤ Γ.length}
   simpa only [repIdx, Fin.getElem_fin, List.getElem_replicate] using hs ⟨i.val, hi⟩
 
 /-- Place a `k`-numerical formula at offset `off` inside context `Γ`. -/
-def placeReplicate {k : ℕ} {Γ : List VarSort}
+@[expose] def placeReplicate {k : ℕ} {Γ : List VarSort}
     (φ : FPOrdFormula sig Δ (List.replicate k VarSort.numb)) (off : ℕ) (hoff : off + k ≤ Γ.length)
     (hs : ∀ i : Fin k, Γ[off + i.val]'(by omega) = .numb) : FPOrdFormula sig Δ Γ :=
   mapVarFormula (repIdx off hoff) (repSort hs) φ
@@ -187,7 +182,7 @@ lemma placeReplicate_isFrag {a b : Bool} {k : ℕ} {Γ : List VarSort}
   mapVarFormula_isFrag _ _ h
 
 /-- Place a binary numerical-tuple formula at offsets `o₁, o₂` inside `Γ`. -/
-def placeReplicate2 {k₁ k₂ : ℕ} {Γ : List VarSort}
+@[expose] def placeReplicate2 {k₁ k₂ : ℕ} {Γ : List VarSort}
     (φ : FPOrdFormula sig Δ (List.replicate k₁ VarSort.numb ++ List.replicate k₂ VarSort.numb))
     (o₁ o₂ : ℕ) (h₁ : o₁ + k₁ ≤ Γ.length) (h₂ : o₂ + k₂ ≤ Γ.length)
     (hs₁ : ∀ i : Fin k₁, Γ[o₁ + i.val]'(by omega) = .numb)
@@ -218,7 +213,7 @@ lemma placeReplicate2_isFrag {a b : Bool} {k₁ k₂ : ℕ} {Γ : List VarSort}
   mapVarFormula_isFrag _ _ h
 
 /-- Place a ternary `k`-numerical-tuple formula at offsets `o₁, o₂, o₃` inside `Γ`. -/
-def placeReplicate3 {k : ℕ} {Γ : List VarSort}
+@[expose] def placeReplicate3 {k : ℕ} {Γ : List VarSort}
     (φ : FPOrdFormula sig Δ (List.replicate k VarSort.numb ++
       (List.replicate k VarSort.numb ++ List.replicate k VarSort.numb)))
     (o₁ o₂ o₃ : ℕ) (h₁ : o₁ + k ≤ Γ.length) (h₂ : o₂ + k ≤ Γ.length) (h₃ : o₃ + k ≤ Γ.length)
@@ -258,7 +253,7 @@ lemma placeReplicate3_isFrag {a b : Bool} {k : ℕ} {Γ : List VarSort}
   mapVarFormula_isFrag _ _ h
 
 /-- Place a unary numerical formula at variable index `i` inside `Γ`. -/
-def atNumbIdx {Γ : List VarSort} (φ : FPOrdFormula sig Δ [.numb]) (i : Fin Γ.length)
+@[expose] def atNumbIdx {Γ : List VarSort} (φ : FPOrdFormula sig Δ [.numb]) (i : Fin Γ.length)
     (hi : Γ[i] = .numb) : FPOrdFormula sig Δ Γ :=
   mapVarFormula (fun _ ↦ i) (fun ⟨0, _⟩ ↦ hi) φ
 
@@ -275,7 +270,7 @@ lemma atNumbIdx_isFrag {a b : Bool} {Γ : List VarSort} {φ : FPOrdFormula sig �
   mapVarFormula_isFrag _ _ h
 
 /-- Conjunction equating two slices of sort profile `w_t` starting at `o₁` and `o₂` in `Γ`. -/
-def eqSlice {w_t Γ : List VarSort} (o₁ o₂ : ℕ) (h₁ : o₁ + w_t.length ≤ Γ.length)
+@[expose] def eqSlice {w_t Γ : List VarSort} (o₁ o₂ : ℕ) (h₁ : o₁ + w_t.length ≤ Γ.length)
     (h₂ : o₂ + w_t.length ≤ Γ.length)
     (hs₁ : ∀ i : Fin w_t.length, Γ[o₁ + i.val]'(by have := i.isLt; omega) = w_t[i])
     (hs₂ : ∀ i : Fin w_t.length, Γ[o₂ + i.val]'(by have := i.isLt; omega) = w_t[i]) :
@@ -336,7 +331,7 @@ lemma heq_tail2 {A : Type u} [Fintype A] {a b c : List VarSort}
     (hij.trans (Nat.add_assoc _ _ _))).trans (appendTuple_get_right_heq xb xc rfl)
 
 /-- `FO` formula asserting that the element domain `A` is nonempty (`∃ x : .elem, ⊤`). -/
-def exElem {Γ : List VarSort} : FPOrdFormula sig Δ Γ := .ex .elem topFormula
+@[expose] def exElem {Γ : List VarSort} : FPOrdFormula sig Δ Γ := .ex .elem topFormula
 
 lemma exElem_isFO {Γ : List VarSort} : IsFO (exElem (sig := sig) (Δ := Δ) (Γ := Γ)) :=
   ex_isFO topFormula_isFO
@@ -351,6 +346,7 @@ end Place
 /-! ### Simultaneous 3-ary Inductive Fixed Points (`sifp3`, `appendix.tex:149`) -/
 
 /-- Simultaneous 3-ary inflationary fixed-point iteration (`appendix.tex:149`). -/
+@[expose]
 def ifpIter3 {α₁ α₂ α₃ : Type*}
     (F₁ : (α₁ → Prop) → (α₂ → Prop) → (α₃ → Prop) → α₁ → Prop)
     (F₂ : (α₁ → Prop) → (α₂ → Prop) → (α₃ → Prop) → α₂ → Prop)
@@ -1274,7 +1270,7 @@ def sifp3_2 {sig : TypedRelSig.{v}} {w₁ w₂ w₃ : List VarSort} {Δ : List (
     (sort_w2 w₁ w₂ w₃ (w₂ ++ Γ)) (sifpStep F₁ F₂ F₃) (unrollSifp3 F₁ F₂ F₃ 3).2.1 ts
 
 /-- Third component of simultaneous 3-ary fixed point `sifp3` (`appendix.tex:149`). -/
-def sifp3_3 {sig : TypedRelSig.{v}} {w₁ w₂ w₃ : List VarSort} {Δ : List (List VarSort)}
+def sifp3Third {sig : TypedRelSig.{v}} {w₁ w₂ w₃ : List VarSort} {Δ : List (List VarSort)}
     {Γ : List VarSort} (F₁ : FPOrdFormula sig ([w₁, w₂, w₃] ++ Δ) (w₁ ++ Γ))
     (F₂ : FPOrdFormula sig ([w₁, w₂, w₃] ++ Δ) (w₂ ++ Γ))
     (F₃ : FPOrdFormula sig ([w₁, w₂, w₃] ++ Δ) (w₃ ++ Γ))
@@ -1305,13 +1301,13 @@ lemma sifp3_2_isFPC (h₁ : IsFPC F₁) (h₂ : IsFPC F₂) (h₃ : IsFPC F₃)
     {ts : ∀ i : Fin w₂.length, FPOrdTerm sig Δ Γ (w₂[i])}
     (hts : ∀ i, IsTermFrag true true (ts i)) : IsFPC (sifp3_2 F₁ F₂ F₃ ts) :=
   sifpQueryCore_isFrag _ _ _ _ _ (sifpStep_isFrag h₁ h₂ h₃) (unrollSifp3_isFrag h₁ h₂ h₃ 3).2.1 hts
-lemma sifp3_3_isFP (h₁ : IsFP F₁) (h₂ : IsFP F₂) (h₃ : IsFP F₃)
+lemma sifp3Third_isFP (h₁ : IsFP F₁) (h₂ : IsFP F₂) (h₃ : IsFP F₃)
     {ts : ∀ i : Fin w₃.length, FPOrdTerm sig Δ Γ (w₃[i])}
-    (hts : ∀ i, IsTermFrag true false (ts i)) : IsFP (sifp3_3 F₁ F₂ F₃ ts) :=
+    (hts : ∀ i, IsTermFrag true false (ts i)) : IsFP (sifp3Third F₁ F₂ F₃ ts) :=
   sifpQueryCore_isFrag _ _ _ _ _ (sifpStep_isFrag h₁ h₂ h₃) (unrollSifp3_isFrag h₁ h₂ h₃ 3).2.2 hts
-lemma sifp3_3_isFPC (h₁ : IsFPC F₁) (h₂ : IsFPC F₂) (h₃ : IsFPC F₃)
+lemma sifp3Third_isFPC (h₁ : IsFPC F₁) (h₂ : IsFPC F₂) (h₃ : IsFPC F₃)
     {ts : ∀ i : Fin w₃.length, FPOrdTerm sig Δ Γ (w₃[i])}
-    (hts : ∀ i, IsTermFrag true true (ts i)) : IsFPC (sifp3_3 F₁ F₂ F₃ ts) :=
+    (hts : ∀ i, IsTermFrag true true (ts i)) : IsFPC (sifp3Third F₁ F₂ F₃ ts) :=
   sifpQueryCore_isFrag _ _ _ _ _ (sifpStep_isFrag h₁ h₂ h₃) (unrollSifp3_isFrag h₁ h₂ h₃ 3).2.2 hts
 end Sifp3Frag
 
@@ -1390,8 +1386,8 @@ lemma evalFormula_sifp3_2 (ts : ∀ i : Fin w₂.length, FPOrdTerm sig Δ Γ (w�
             (mkBig c₁ _ d₁ x d₃))) = x by simp [mkBig],
           .inr (.inl ⟨hc₁, rfl, by simpa [mkBig] using h⟩)⟩⟩)
 
-lemma evalFormula_sifp3_3 (ts : ∀ i : Fin w₃.length, FPOrdTerm sig Δ Γ (w₃[i])) (v : Tuple A Γ) :
-    evalFormula A I (sifp3_3 F₁ F₂ F₃ ts) v ↔
+lemma evalFormula_sifp3Third (ts : ∀ i : Fin w₃.length, FPOrdTerm sig Δ Γ (w₃[i])) (v : Tuple A Γ) :
+    evalFormula A I (sifp3Third F₁ F₂ F₃ ts) v ↔
       (ifpIter3
         (fun X₁ X₂ X₃ x ↦ evalFormula A (PredAssign.cons X₁ (PredAssign.cons X₂
           (PredAssign.cons X₃ I))) F₁ (appendTuple x v))

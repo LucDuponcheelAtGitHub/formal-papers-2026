@@ -58,7 +58,8 @@ discrete Fourier shell decomposition, and wave-equation Fourier mode orthogonali
   and spectral weights `ρ_n(Q)`:
   `fourierBasis`, `invFourierBasis`, `riemannDFT`, `riemannDFT_neg_eq_star`,
   `riemannDFT_shell_inversion`, `riemannCovariance`, `shellCovariance`,
-  `riemannCovariance_eq_sum_shellCovariance`, `shellPower`,
+  `riemannCovariance_eq_sum_shellCovariance`, `shellCovariance_isHermitian`,
+  `shellCovariance_eq_complex_of_neg_mem`, `shellPower`,
   `shellPower_shellCovariance_eq_sum`, `spectralWeight`,
   `sum_spectralWeight_eq_eigenvalue`, `spectralWeight_orthogonal_invariant`.
 - Wave equation orthonormal Fourier mode space-time inner product:
@@ -78,7 +79,9 @@ discrete Fourier shell decomposition, and wave-equation Fourier mode orthogonali
   `∑_x e^{i x (k + k')} = 2π δ_{k, -k'}`, and the displayed formula for `P(Q) = Tr(C^(Q))` at
   lines 440–445 omits the outer sample sum `∑_{l=1}^M` and factor `1 / (2π)` present in the
   definition of `C^(Q)` at lines 389–395. Both are restored in `riemannDFT`, `shellCovariance`,
-  and `shellPower_shellCovariance_eq_sum`; see `README.md#formalization-notes`.
+  and `shellPower_shellCovariance_eq_sum` (while `shellCovariance_isHermitian` and
+  `shellCovariance_eq_complex_of_neg_mem` confirm real symmetry and exactness of `Complex.re`
+  for symmetric shells `Q = -Q`); see `README.md#formalization-notes`.
 -/
 
 public section
@@ -947,6 +950,52 @@ theorem riemannDFT_neg_eq_star {Y : Type*} {n N : ℕ}
       ring
     rw [hconj]
     ring
+
+/-- The shell covariance matrix `shellCovariance H Q` is real symmetric for any `Q`. -/
+theorem shellCovariance_isHermitian {Y : Type*} [Fintype Y] {n N : ℕ}
+    (H : Fin N → Y → Fin n → ℝ) (Q : Finset (Fin N)) :
+    (shellCovariance H Q).IsHermitian := by
+  ext i j
+  simp only [Matrix.conjTranspose_apply, star_trivial, shellCovariance_apply]
+  have hstar :
+      star (∑ y : Y, ∑ k ∈ Q, (1 / (2 * Real.pi : ℂ)) * riemannDFT H k y i *
+          riemannDFT H (-k) y j) =
+        ∑ y : Y, ∑ k ∈ Q, (1 / (2 * Real.pi : ℂ)) * riemannDFT H k y j *
+          riemannDFT H (-k) y i := by
+    simp only [star_sum, star_mul, one_div, star_inv₀, Complex.star_def, map_ofNat,
+      Complex.conj_ofReal]
+    refine Finset.sum_congr rfl fun y _ ↦ Finset.sum_congr rfl fun k _ ↦ ?_
+    have h1 : (starRingEnd ℂ) (riemannDFT H k y i) = riemannDFT H (-k) y i :=
+      (riemannDFT_neg_eq_star H k y i).symm
+    have h2 : (starRingEnd ℂ) (riemannDFT H (-k) y j) = riemannDFT H k y j := by
+      simpa using (riemannDFT_neg_eq_star H (-k) y j).symm
+    rw [h1, h2]
+    ring
+  rw [← hstar, Complex.star_def, Complex.conj_re]
+
+/-- For symmetric shells (`∀ k ∈ Q, -k ∈ Q`), the complex shell-covariance sum is already real,
+so `Complex.re` in `shellCovariance` discards zero imaginary part. -/
+theorem shellCovariance_eq_complex_of_neg_mem {Y : Type*} [Fintype Y] {n N : ℕ}
+    (H : Fin N → Y → Fin n → ℝ) (Q : Finset (Fin N)) (hQ : ∀ k ∈ Q, -k ∈ Q)
+    (i j : Fin n) :
+    ((shellCovariance H Q i j : ℝ) : ℂ) =
+      ∑ y : Y, ∑ k ∈ Q, (1 / (2 * Real.pi : ℂ)) * riemannDFT H k y i *
+        riemannDFT H (-k) y j := by
+  rw [shellCovariance_apply]
+  set S : ℂ := ∑ y : Y, ∑ k ∈ Q, (1 / (2 * Real.pi : ℂ)) * riemannDFT H k y i *
+    riemannDFT H (-k) y j
+  refine (Complex.conj_eq_iff_re.mp ?_ : (S.re : ℂ) = S)
+  dsimp only [S]
+  simp only [map_sum, map_mul, one_div, map_inv₀, map_ofNat, Complex.conj_ofReal]
+  refine Finset.sum_congr rfl fun y _ ↦ ?_
+  refine Finset.sum_bij (fun k _ ↦ -k) (fun k hk ↦ hQ k hk)
+    (fun k₁ _ k₂ _ h ↦ neg_inj.mp h) (fun k hk ↦ ⟨-k, hQ k hk, neg_neg k⟩)
+    (fun k _ ↦ ?_)
+  have h1 : (starRingEnd ℂ) (riemannDFT H k y i) = riemannDFT H (-k) y i := by
+    simpa [Complex.star_def] using (riemannDFT_neg_eq_star H k y i).symm
+  have h2 : (starRingEnd ℂ) (riemannDFT H (-k) y j) = riemannDFT H k y j := by
+    simpa [Complex.star_def] using (riemannDFT_neg_eq_star H (-k) y j).symm
+  rw [h1, h2, neg_neg]
 
 /-- Explicit Fourier-mode energy identity for total shell power: for real-valued `H`,
 `P(Q) = Tr(C^(Q)) = ∑ y, ∑ k ∈ Q, ∑ i, (1 / (2π)) ‖H̃^i(k, y)‖²`

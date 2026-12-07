@@ -6,7 +6,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Nour-Eddine Fahssi, "The limits of Schur
-   multipliers in Pólya conversion problems for the $q$-permanent function", arXiv:2605.24349v1,
+   multipliers in Pólya conversion problems for the $q$-permanent function", arXiv:2605.24349v2,
    https://arxiv.org/abs/2605.24349v1. Original paper copyright (c) 2026 Nour-Eddine Fahssi,
    licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without
    warranties (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications:
@@ -26,7 +26,7 @@ import Mathlib.Topology.Order.IntermediateValue
 
 Formalization of Section 6 (characterizations, non-integer fixed-$q$ counterexample, coset
 decomposition, Remark 6.2 unit-circle behavior, and $n \ge 5$ dihedral obstruction) of
-`arXiv:2605.24349v1` inside `namespace Papers.arxiv_2605_24349` under standard Lean axioms.
+`arXiv:2605.24349v2` inside `namespace Papers.arxiv_2605_24349` under standard Lean axioms.
 Low-dimensional counts ($a_2 = 4, a_3 = 15, a_4 = 8$), Appendix A tables, Proposition 6.3,
 Table 2, Corollary 6.4, and Example 6.5 are formalized in
 `Papers.arxiv_2605_24349.MixedPolyaInvariants`.

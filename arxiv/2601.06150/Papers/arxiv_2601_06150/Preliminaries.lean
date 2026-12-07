@@ -1,7 +1,7 @@
 module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Jasem Hamoud, Duaa Abdullah, "Analysis of
-   the Density of Words under Morphism $\{a,b\}$", arXiv:2601.06150 (v1),
+   the Density of Words under Morphism $\{a,b\}$", arXiv:2601.06150 (v2),
    https://arxiv.org/abs/2601.06150. Original paper copyright (c) 2026 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -28,7 +28,7 @@ import Mathlib.Topology.Algebra.InfiniteSum.NatInt
 
 This module formalizes the preliminary definitions, combinatorial identities, generating series,
 and ultrametric word-space foundations from Section 2 of Jasem Hamoud and Duaa Abdullah,
-*"Analysis of the Density of Words under Morphism $\{a,b\}$"* (`arXiv:2601.06150v1`), under standard
+*"Analysis of the Density of Words under Morphism $\{a,b\}$"* (`arXiv:2601.06150v2`), under standard
 Lean axioms.
 
 ## Main declarations
@@ -68,7 +68,7 @@ Lean axioms.
 
 ## Source correspondence
 
-Corresponds to `Main.tex` (`arXiv:2601.06150v1`), Section 2
+Corresponds to `Main.tex` (`arXiv:2601.06150v2`), Section 2
 (`\label{sec2}`, lines 129–181):
 - Lines 133–137 (dynamical greedy base-$b$ expansion $T_b(y) = \{by\}$ and symbolic coding):
   `baseExpansionMap`, `Ico_zero_one_eq_iUnion_baseSubinterval`,
@@ -95,7 +95,7 @@ Corresponds to `Main.tex` (`arXiv:2601.06150v1`), Section 2
 
 ## Formalization Notes
 
-In `Main.tex` (`arXiv:2601.06150v1`), Definition 1
+In `Main.tex` (`arXiv:2601.06150v2`), Definition 1
 (`\label{defpren1}`, lines 139–141) defines a word $w = w_1 \cdots w_n$ over an ordered integer
 alphabet to have ordered first occurrences (`i < j` implies the first occurrence of `i` precedes
 that of `j`), and then states *"Equivalently, each letter satisfies $w_k \le k$ for all

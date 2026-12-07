@@ -52,11 +52,10 @@ Sekitani (`arXiv:2605.05860v1`), building on `ClassicalRgm` and the CRS technolo
 
 ## Source correspondence
 
-- Section 3 (`\label{sec:model}`):
-  - Färe–Lovell $E_{\mathrm{FGL}}$ (`\label{EFGL}`): `posIndicator`, `fglObjective`,
-    `fglMeasure`, `IsFglOptimal`.
-  - Levkoff–Russell–Schworm $\bar{E}_{\mathrm{FGL}}$ (`\label{barEFGL}`): `levkoffPsi`,
-    `levkoffObjective`, `levkoffMeasure`, `IsLevkoffOptimal`.
+- Section 3 (Russell Graph Measure DEA Model):
+  - Färe–Lovell $E_{\mathrm{FGL}}$: `posIndicator`, `fglObjective`, `fglMeasure`, `IsFglOptimal`.
+  - Levkoff–Russell–Schworm $\bar{E}_{\mathrm{FGL}}$: `levkoffPsi`, `levkoffObjective`,
+    `levkoffMeasure`, `IsLevkoffOptimal`.
   - Coincidence on positive domains, CRS boundary failure of `(I)` and `(WM)`, and target
     non-attainment for $\bar{E}_{\mathrm{FGL}}$:
     `levkoffMeasure_eq_fglMeasure_of_output_posOrthant`, `levkoffMeasure_crsPPS_eq_fglMeasure`,

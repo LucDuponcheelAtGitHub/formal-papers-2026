@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Dustin G. Mixon, Tom Needham, Nathan
-   Willey, "Certifiably Correct Fréchet Means in Orbit Spaces", arXiv:2610.24191 (v1),
+   Willey, "Certifiably Correct Fréchet Means in Orbit Spaces", arXiv:2610.24191 (v2),
    https://arxiv.org/abs/2610.24191. Original paper copyright (c) 2026 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -20,7 +20,7 @@ public import Papers.arxiv_2610_24191.Basic
 
 This file formalizes block matrix extraction, Frobenius inner products, and the orthogonal
 group-synchronization reformulations from Section 4 (`Relaxations.tex`) of Mixon, Needham, and
-Willey, *Certifiably Correct Fréchet Means in Orbit Spaces* (`arXiv:2610.24191v1`), under
+Willey, *Certifiably Correct Fréchet Means in Orbit Spaces* (`arXiv:2610.24191v2`), under
 standard Lean axioms:
 
 * Block matrix extraction `blockExtract`, stacked sample Gram matrix `stackedDataGram`, explicit

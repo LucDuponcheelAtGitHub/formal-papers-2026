@@ -21,7 +21,7 @@ import Mathlib.Analysis.SpecialFunctions.Trigonometric.Deriv
 # Errata Counterexamples: High-Voltage Refutation and Minor Discrepancies
 
 Compiling counterexamples on genuine `ACOPFGrid 1 2 1` and Euclidean spaces documenting five
-statement discrepancies in `arXiv:2609.30173v1`:
+statement discrepancies in `arXiv:2609.30173v2`:
 
 1. **Erratum 1 (omitted `vUpperMax ≤ 2` cap)**: `erratumHighVoltageGrid` is a passive zero-shunt
    `ACOPFGrid 1 2 1` with `vMax = 2000 > 2`, `B₀₁ = B₁₀ = 10⁻⁶`, `R₀ = 100`, `σMin = 1`
@@ -51,7 +51,7 @@ statement discrepancies in `arXiv:2609.30173v1`:
 
 ## Source correspondence
 
-Anchored to `main.tex` (`arXiv:2609.30173v1`):
+Anchored to `main.tex` (`arXiv:2609.30173v2`):
 `\label{eq:nodal-injections}` (`219-221`), `\label{eq:AC-OPF-projection}` (`264-268`),
 `\label{eq:merit-grad}` (`1237-1245`), `\label{assumption:main}` / `\label{eq:Mdelta}`
 (`1447-1478`), `\label{thm:proj}` (`1520-1532`), `\label{lem:reach}` (`1543-1552`), and

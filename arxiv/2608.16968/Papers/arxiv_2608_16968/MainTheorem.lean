@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Maksim V. Kukushkin, Mikhail S. Arbatskiy,
    Dmitriy E. Balandin, Alexey V. Churov, "Diagonal Multi-omics Integration of Heterogeneous
-   Datasets", arXiv:2608.16968 (v1), https://arxiv.org/abs/2608.16968. Original paper copyright
+   Datasets", arXiv:2608.16968 (v2), https://arxiv.org/abs/2608.16968. Original paper copyright
    (c) 2026 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -43,12 +43,11 @@ Lean axioms.
 
 ## Source correspondence
 
-`Kukushkin.tex` (`arXiv:2608.16968v1`), Section 3.1
-(`\eqref{10}`–`\eqref{11}` and Main Theorem 2):
-- Lemma `\ref{L3}`, `\eqref{10}`–`\eqref{11}`: `lemma_three_ambient_kyFan`,
-  `lemma_three_ambient_kyFan_sum_inner`, `scaledSectorialPencil_last_eigenvalue_eq_zero`,
-  `subspace_kyFan_max_eq`, `subspace_kyFan_min_eq`.
-- Main Theorem 2: `theorem_two_repaired`, `theorem_two_pi_unique_of_gap`,
+`Kukushkin.tex` (`arXiv:2608.16968v2`), Section 3.1 (`Kukushkin.tex:529–642`):
+- Lemma 3 (`Kukushkin.tex:535–539`) and Eq. (10)–(11) (`Kukushkin.tex:536–612`):
+  `lemma_three_ambient_kyFan`, `lemma_three_ambient_kyFan_sum_inner`,
+  `scaledSectorialPencil_last_eigenvalue_eq_zero`, `subspace_kyFan_max_eq`, `subspace_kyFan_min_eq`.
+- Theorem 2 (`Kukushkin.tex:624–642`): `theorem_two_repaired`, `theorem_two_pi_unique_of_gap`,
   `theorem_two_pii_unique_of_gap`, `theorem_two_scalar_connection`.
 
 ## Formalization Notes
@@ -58,7 +57,7 @@ for non-scalar `T_ζ` and a spectral gap (plus fixed optimal angle for PII) for 
 right `unitaryGroup (Fin m) ℂ`.
 -/
 
-@[expose] public section
+public section
 
 noncomputable section
 
@@ -91,16 +90,28 @@ theorem lemma_three_ambient_kyFan {n m : ℕ} {W : Matrix (Fin n) (Fin n) ℂ} {
   have hle : m ≤ Fintype.card (Fin n) := by simp [hm]
   obtain ⟨X₀, hX₀, htr₀⟩ := hT.exists_pencil_conjTranspose_mul_eq_one_re_trace_eq_sum_eigenvalues₀
     (isHermitian_sectorialHermitian W θ) (k := m) hle
+  have hsum_eq : ∑ i : Fin m, (Matrix.isHermitian_inv_cfcSqrt_mul_mul_inv_cfcSqrt
+      (isHermitian_sectorialHermitian W θ) (connectionMatrix W ζ)).eigenvalues₀
+        (Fin.castLE hle i) =
+      ∑ i : Fin m, (isHermitian_scaledSectorialPencil W ζ θ).eigenvalues₀
+        (Fin.castLE (by simp [hm]) i) :=
+    Finset.sum_congr rfl fun i _ ↦
+      eigenvalues₀_eq_of_eq (scaledSectorialPencil_def W ζ θ).symm _ _ rfl
+  have htr₀' : ((X₀ᴴ * sectorialHermitian W θ * X₀).trace).re =
+      ∑ i : Fin m, (isHermitian_scaledSectorialPencil W ζ θ).eigenvalues₀
+        (Fin.castLE (by simp [hm]) i) := by
+    rw [← RCLike.re_eq_complex_re, htr₀, hsum_eq]
   have hX₀' : X₀ ∈ ambientStiefelSet W ζ m := mem_ambientStiefelSet_iff.mpr hX₀
   have hle_all : ∀ X ∈ ambientStiefelSet W ζ m, ((Xᴴ * sectorialHermitian W θ * X).trace).re ≤
       ∑ i : Fin m, (isHermitian_scaledSectorialPencil W ζ θ).eigenvalues₀
-        (Fin.castLE (by simp [hm]) i) := fun X hX ↦
-    hT.re_trace_pencil_le_sum_eigenvalues₀ (isHermitian_sectorialHermitian W θ) (k := m) hle
+        (Fin.castLE (by simp [hm]) i) := fun X hX ↦ by
+    rw [← RCLike.re_eq_complex_re, ← hsum_eq]
+    exact hT.re_trace_pencil_le_sum_eigenvalues₀ (isHermitian_sectorialHermitian W θ) (k := m) hle
       (mem_ambientStiefelSet_iff.mp hX)
   exact ⟨le_antisymm
     (csSup_le ⟨_, X₀, hX₀', rfl⟩ (by rintro _ ⟨X, hX, rfl⟩; exact hle_all X hX))
-    (htr₀ ▸ le_csSup ⟨_, by rintro _ ⟨X, hX, rfl⟩; exact hle_all X hX⟩ (mem_image_of_mem _ hX₀')),
-    X₀, hX₀', htr₀⟩
+    (htr₀' ▸ le_csSup ⟨_, by rintro _ ⟨X, hX, rfl⟩; exact hle_all X hX⟩ (mem_image_of_mem _ hX₀')),
+    X₀, hX₀', htr₀'⟩
 
 private lemma re_trace_sectorialHermitian_eq_sum_inner {n m : ℕ} (W : Matrix (Fin n) (Fin n) ℂ)
     (θ : ℝ) (X : Matrix (Fin n) (Fin m) ℂ) :
@@ -226,12 +237,16 @@ theorem subspace_kyFan_max_eq {n m : ℕ} (hmn : m < n)
       2 * subspaceTopEnvelope W ζ V m (Nat.le_sub_one_of_lt hmn) θ := by
     rw [hsum_eq, show X₀ = V * Y₀ from rfl, Matrix.conjTranspose_mul_mul_frame_mul,
       ← RCLike.re_eq_complex_re]; exact htrY₀
-  refine ⟨sSup_image_eq_of_le_of_exists (fun X hX ↦ ?_) (e _).2 htrX₀, X₀, (e _).2, htrX₀⟩
-  have hVY : V * (e.symm ⟨X, hX⟩).1 = X := congrArg Subtype.val (e.right_inv ⟨X, hX⟩)
+  have hX₀_mem : X₀ ∈ coupledStiefelSet W ζ m := (coupledStiefelSet_def W ζ m).symm ▸ (e _).2
+  refine ⟨sSup_image_eq_of_le_of_exists (fun X hX ↦ ?_) hX₀_mem htrX₀, X₀, hX₀_mem, htrX₀⟩
+  have hX' : X ∈ Matrix.subspaceWeightedStiefelSet
+      (LinearMap.range (coupledLaplacian W).toEuclideanLin) (connectionMatrix W ζ) (Fin m) :=
+    coupledStiefelSet_def W ζ m ▸ hX
+  have hVY : V * (e.symm ⟨X, hX'⟩).1 = X := congrArg Subtype.val (e.right_inv ⟨X, hX'⟩)
   rw [← hVY, Matrix.conjTranspose_mul_mul_frame_mul, hsum_eq, ← RCLike.re_eq_complex_re]
   exact hTV.re_trace_pencil_le_sum_eigenvalues₀
     (Matrix.isHermitian_conjTranspose_mul_mul V (isHermitian_sectorialHermitian W θ)) hle
-    (Matrix.mem_weightedComplexStiefelSet_iff.mp (e.symm ⟨X, hX⟩).2)
+    (Matrix.mem_weightedComplexStiefelSet_iff.mp (e.symm ⟨X, hX'⟩).2)
 
 /-- Subspace-restricted dual Ky Fan minimum principle on `coupledStiefelSet W ζ m`. -/
 theorem subspace_kyFan_min_eq {n m : ℕ} (hmn : m < n)
@@ -264,12 +279,16 @@ theorem subspace_kyFan_min_eq {n m : ℕ} (hmn : m < n)
       2 * subspaceBottomEnvelope W ζ V m (Nat.le_sub_one_of_lt hmn) θ := by
     rw [hsum_eq, show X₀ = V * Y₀ from rfl, Matrix.conjTranspose_mul_mul_frame_mul,
       ← RCLike.re_eq_complex_re]; exact htrY₀
-  refine ⟨sInf_image_eq_of_ge_of_exists (fun X hX ↦ ?_) (e _).2 htrX₀, X₀, (e _).2, htrX₀⟩
-  have hVY : V * (e.symm ⟨X, hX⟩).1 = X := congrArg Subtype.val (e.right_inv ⟨X, hX⟩)
+  have hX₀_mem : X₀ ∈ coupledStiefelSet W ζ m := (coupledStiefelSet_def W ζ m).symm ▸ (e _).2
+  refine ⟨sInf_image_eq_of_ge_of_exists (fun X hX ↦ ?_) hX₀_mem htrX₀, X₀, hX₀_mem, htrX₀⟩
+  have hX' : X ∈ Matrix.subspaceWeightedStiefelSet
+      (LinearMap.range (coupledLaplacian W).toEuclideanLin) (connectionMatrix W ζ) (Fin m) :=
+    coupledStiefelSet_def W ζ m ▸ hX
+  have hVY : V * (e.symm ⟨X, hX'⟩).1 = X := congrArg Subtype.val (e.right_inv ⟨X, hX'⟩)
   rw [← hVY, Matrix.conjTranspose_mul_mul_frame_mul, hsum_eq, ← RCLike.re_eq_complex_re]
   exact hTV.sum_rev_eigenvalues₀_le_re_trace_pencil
     (Matrix.isHermitian_conjTranspose_mul_mul V (isHermitian_sectorialHermitian W θ)) hle
-    (Matrix.mem_weightedComplexStiefelSet_iff.mp (e.symm ⟨X, hX⟩).2)
+    (Matrix.mem_weightedComplexStiefelSet_iff.mp (e.symm ⟨X, hX'⟩).2)
 
 end KyFanSection
 
@@ -301,9 +320,11 @@ private lemma norm_coupledTrace_eq_sInf_of_mem_PI {n m : ℕ}
     ‖coupledTrace W X‖ = sInf (norm '' coupledNumericalRange W ζ m) := by
   obtain ⟨hX_st, hmin⟩ := mem_problemPISet_iff.mp hX
   exact le_antisymm
-    (le_csInf ⟨_, coupledTrace W X, ⟨X, hX_st, rfl⟩, rfl⟩
-      fun _ ⟨_, ⟨Y, hY, rfl⟩, h⟩ ↦ h ▸ hmin Y hY)
-    (csInf_le ⟨0, fun _ ⟨_, _, h⟩ ↦ h ▸ norm_nonneg _⟩ ⟨coupledTrace W X, ⟨X, hX_st, rfl⟩, rfl⟩)
+    (le_csInf ⟨_, coupledTrace W X, mem_coupledNumericalRange_iff.mpr ⟨X, hX_st, rfl⟩, rfl⟩
+      fun _ ⟨_, hmem, h⟩ ↦ by
+        obtain ⟨Y, hY, rfl⟩ := mem_coupledNumericalRange_iff.mp hmem; exact h ▸ hmin Y hY)
+    (csInf_le ⟨0, fun _ ⟨_, _, h⟩ ↦ h ▸ norm_nonneg _⟩
+      ⟨coupledTrace W X, mem_coupledNumericalRange_iff.mpr ⟨X, hX_st, rfl⟩, rfl⟩)
 
 private lemma norm_coupledTrace_eq_sSup_of_mem_PII {n m : ℕ}
     {W : Matrix (Fin n) (Fin n) ℂ} {ζ : Fin n → ℝ} {X : Matrix (Fin n) (Fin m) ℂ}
@@ -311,10 +332,12 @@ private lemma norm_coupledTrace_eq_sSup_of_mem_PII {n m : ℕ}
     ‖coupledTrace W X‖ = sSup (norm '' coupledNumericalRange W ζ m) := by
   obtain ⟨hX_st, hmax⟩ := mem_problemPIISet_iff.mp hX
   exact le_antisymm
-    (le_csSup ⟨‖coupledTrace W X‖, fun _ ⟨_, ⟨Y, hY, rfl⟩, h⟩ ↦ h ▸ hmax Y hY⟩
-      ⟨coupledTrace W X, ⟨X, hX_st, rfl⟩, rfl⟩)
-    (csSup_le ⟨_, coupledTrace W X, ⟨X, hX_st, rfl⟩, rfl⟩
-      fun _ ⟨_, ⟨Y, hY, rfl⟩, h⟩ ↦ h ▸ hmax Y hY)
+    (le_csSup ⟨‖coupledTrace W X‖, fun _ ⟨_, hmem, h⟩ ↦ by
+      obtain ⟨Y, hY, rfl⟩ := mem_coupledNumericalRange_iff.mp hmem; exact h ▸ hmax Y hY⟩
+      ⟨coupledTrace W X, mem_coupledNumericalRange_iff.mpr ⟨X, hX_st, rfl⟩, rfl⟩)
+    (csSup_le ⟨_, coupledTrace W X, mem_coupledNumericalRange_iff.mpr ⟨X, hX_st, rfl⟩, rfl⟩
+      fun _ ⟨_, hmem, h⟩ ↦ by
+        obtain ⟨Y, hY, rfl⟩ := mem_coupledNumericalRange_iff.mp hmem; exact h ▸ hmax Y hY)
 
 private lemma subspacePencil_eigenvalues₀_eq {n d : ℕ}
     (W : Matrix (Fin n) (Fin n) ℂ) (ζ : Fin n → ℝ) (V : Matrix (Fin n) (Fin d) ℂ)
@@ -358,7 +381,9 @@ private lemma sInf_norm_eq_sSup_subspaceBottomEnvelope {n m : ℕ} (hm : 0 < m) 
       sSup ((subspaceBottomEnvelope W ζ V m (Nat.le_sub_one_of_lt hmn)) ''
         Icc 0 (Real.pi / 2)) := by
   have h := Matrix.subspaceWeighted_min_norm_eq_max_kyFan (coupledLaplacian W) hT hV hrange
-    (Nat.le_sub_one_of_lt hmn) (coupledNumericalRange_subset_openFirstQuadrant (ζ := ζ) hW hm)
+    (Nat.le_sub_one_of_lt hmn) (fun z hz ↦
+      coupledNumericalRange_subset_openFirstQuadrant (ζ := ζ) hW hm z
+        ((coupledNumericalRange_def W ζ m).symm ▸ hz))
   rw [← coupledNumericalRange_def] at h
   exact h.trans (congrArg sSup (Set.image_congr fun θ _ ↦
     (subspaceBottomEnvelope_eq_pencil (Nat.le_sub_one_of_lt hmn) _ W ζ V θ).symm))
@@ -373,7 +398,9 @@ private lemma sSup_norm_eq_sSup_subspaceTopEnvelope {n m : ℕ} (hm : 0 < m) (hm
       sSup ((subspaceTopEnvelope W ζ V m (Nat.le_sub_one_of_lt hmn)) ''
         Icc 0 (Real.pi / 2)) := by
   have h := Matrix.subspaceWeighted_max_norm_eq_max_kyFan (coupledLaplacian W) hT hV hrange
-    (Nat.le_sub_one_of_lt hmn) (coupledNumericalRange_subset_openFirstQuadrant (ζ := ζ) hW hm)
+    (Nat.le_sub_one_of_lt hmn) (fun z hz ↦
+      coupledNumericalRange_subset_openFirstQuadrant (ζ := ζ) hW hm z
+        ((coupledNumericalRange_def W ζ m).symm ▸ hz))
   rw [← coupledNumericalRange_def] at h
   exact h.trans (congrArg sSup (Set.image_congr fun θ _ ↦
     (subspaceTopEnvelope_eq_pencil (Nat.le_sub_one_of_lt hmn) _ W ζ V θ).symm))
@@ -411,9 +438,14 @@ theorem theorem_two_pi_unique_of_gap {n m : ℕ} (hm : 0 < m) (hmn : m < n) (hmn
         (i := ⟨Fintype.card (Fin (n - 1)) - m - 1, by simp; omega⟩)
         (j := ⟨n - 1 - m - 1, by simp; omega⟩) (by simp)] at hgap
   exact Matrix.exists_unitaryGroup_mul_eq_of_subspaceWeighted_min_norm (coupledLaplacian W) hT hV
-    hrange hmn' (coupledNumericalRange_subset_openFirstQuadrant (ζ := ζ) hW hm) hθ₁ hmax' hm hgap
-    (mem_problemPISet_iff.mp hX₁).1 (mem_problemPISet_iff.mp hX₂).1
-    (norm_coupledTrace_eq_sInf_of_mem_PI hX₁) (norm_coupledTrace_eq_sInf_of_mem_PI hX₂)
+    hrange hmn' (fun z hz ↦ coupledNumericalRange_subset_openFirstQuadrant (ζ := ζ) hW hm z
+      ((coupledNumericalRange_def W ζ m).symm ▸ hz)) hθ₁ hmax' hm hgap
+    (coupledStiefelSet_def W ζ m ▸ (mem_problemPISet_iff.mp hX₁).1)
+    (coupledStiefelSet_def W ζ m ▸ (mem_problemPISet_iff.mp hX₂).1)
+    (by rw [← coupledTrace_def, ← coupledNumericalRange_def]
+        exact norm_coupledTrace_eq_sInf_of_mem_PI hX₁)
+    (by rw [← coupledTrace_def, ← coupledNumericalRange_def]
+        exact norm_coupledTrace_eq_sInf_of_mem_PI hX₂)
 
 /-- Spectral-gap uniqueness modulo right `unitaryGroup (Fin m) ℂ` for `problemPIISet W ζ m` at a
 fixed optimal angle `θ₂`. -/
@@ -446,10 +478,16 @@ theorem theorem_two_pii_unique_of_gap {n m : ℕ} (hm : 0 < m) (hmn : m < n) (hm
       ← subspacePencil_eigenvalues₀_eq W ζ V θ₂
         (i := ⟨m - 1, by simp; omega⟩) (j := ⟨m - 1, by simp; omega⟩) rfl] at hgap
   exact Matrix.exists_unitaryGroup_mul_eq_of_subspaceWeighted_max_norm (coupledLaplacian W) hT hV
-    hrange hmn' (coupledNumericalRange_subset_openFirstQuadrant (ζ := ζ) hW hm) hθ₂ hmax' hm hgap
-    (mem_problemPIISet_iff.mp hX₁).1 (mem_problemPIISet_iff.mp hX₂).1
-    (norm_coupledTrace_eq_sSup_of_mem_PII hX₁) (norm_coupledTrace_eq_sSup_of_mem_PII hX₂) harg₁
-    harg₂
+    hrange hmn' (fun z hz ↦ coupledNumericalRange_subset_openFirstQuadrant (ζ := ζ) hW hm z
+      ((coupledNumericalRange_def W ζ m).symm ▸ hz)) hθ₂ hmax' hm hgap
+    (coupledStiefelSet_def W ζ m ▸ (mem_problemPIISet_iff.mp hX₁).1)
+    (coupledStiefelSet_def W ζ m ▸ (mem_problemPIISet_iff.mp hX₂).1)
+    (by rw [← coupledTrace_def, ← coupledNumericalRange_def]
+        exact norm_coupledTrace_eq_sSup_of_mem_PII hX₁)
+    (by rw [← coupledTrace_def, ← coupledNumericalRange_def]
+        exact norm_coupledTrace_eq_sSup_of_mem_PII hX₂)
+    (by rw [← coupledTrace_def]; exact harg₁)
+    (by rw [← coupledTrace_def]; exact harg₂)
 
 /-- Repaired Main Theorem 2: existence of extrema, exact minimax and maximax modulus
 characterizations over `[0, π / 2]`, unique minimum-norm point `z₀` and optimal interior angle
@@ -702,7 +740,8 @@ private lemma coupledStiefel_mul_unitary {n m : ℕ} {W : Matrix (Fin n) (Fin n)
   · calc (X * Q)ᴴ * connectionMatrix W ζ * (X * Q) = Qᴴ * (Xᴴ * connectionMatrix W ζ * X) * Q := by
           simp only [Matrix.conjTranspose_mul, Matrix.mul_assoc]
       _ = 1 := by rw [(mem_coupledStiefelSet_iff.mp hX).2, Matrix.mul_one, hQQ]
-  · calc ((X * Q)ᴴ * coupledLaplacian W * (X * Q)).trace
+  · rw [coupledTrace_def]
+    calc ((X * Q)ᴴ * coupledLaplacian W * (X * Q)).trace
         = (Qᴴ * ((Xᴴ * coupledLaplacian W * X) * Q)).trace := by
           simp only [Matrix.conjTranspose_mul, Matrix.mul_assoc]
       _ = ((Xᴴ * coupledLaplacian W * X) * (Q * Qᴴ)).trace := by
@@ -811,7 +850,7 @@ theorem theorem_two_scalar_connection {n m : ℕ} (hm : 0 < m) (hmn : m < n)
           Icc 0 (Real.pi / 2)) = subspaceBottomEnvelope W ζ V m (Nat.le_sub_one_of_lt hmn) θ₁ :=
         sSup_image_eq_of_le_of_exists (fun θ hθ ↦
           ((theorem_two_repaired hm hmn hW hT hV hrange).2.2.2.2.2.2.2.2.1 (coupledTrace W X₁)
-            ⟨X₁, hX₁_st, rfl⟩ hmin₁).2 hθ) hθ₁_Icc rfl
+            (mem_coupledNumericalRange_iff.mpr ⟨X₁, hX₁_st, rfl⟩) hmin₁).2 hθ) hθ₁_Icc rfl
       have hsub := congrArg (2 * ·) (hmin₁.trans
         ((sInf_norm_eq_sSup_subspaceBottomEnvelope hm hmn hW hT hV hrange).trans hK_eq))
       rw [← hre_arg X₁, subspaceBottomEnvelope_def] at hsub; linarith
@@ -869,8 +908,9 @@ theorem theorem_two_scalar_connection {n m : ℕ} (hm : 0 < m) (hmn : m < n)
           (hTV₁.neg.mul_eq_mul_conjTranspose_mul_of_re_trace_eq hle_m hU₁ htr_neg)
     have heig_match := ((hTV₁.re_trace_conjTranspose_mul_eq_sum_rev_eigenvalues₀_iff hle_m hU₁).mp
       htr_U₁).2
-    refine ⟨hθ₁, hnorm_sum, Q₁, hQ₁, ⟨(coupledStiefel_mul_unitary hX₁_st hQ₁).1, fun X hX ↦ by
-      rw [(coupledStiefel_mul_unitary hX₁_st hQ₁).2]; exact (mem_problemPISet_iff.mp hX₁).2 X hX⟩,
+    refine ⟨hθ₁, hnorm_sum, Q₁, hQ₁, mem_problemPISet_iff.mpr
+      ⟨(coupledStiefel_mul_unitary hX₁_st hQ₁).1, fun X hX ↦ by
+        rw [(coupledStiefel_mul_unitary hX₁_st hQ₁).2]; exact (mem_problemPISet_iff.mp hX₁).2 X hX⟩,
       fun j ↦ ?_⟩
     have heig_TV : subspaceCompressedPencil W ζ V θ₁ *ᵥ (U₁ * Q₁).col j =
         (hM₁.eigenvalues₀ ⟨n - 1 - m + j.1, by simp; omega⟩ : ℂ) • (U₁ * Q₁).col j := by
@@ -912,7 +952,7 @@ theorem theorem_two_scalar_connection {n m : ℕ} (hm : 0 < m) (hmn : m < n)
         ← re_exp_neg_arg_mul (coupledTrace W X₂)]
       exact le_csSup ((isCompact_coupledNumericalRange hT).image
         (Complex.reCLM.continuous.comp (continuous_const.mul continuous_id))).bddAbove
-        ⟨coupledTrace W X₂, ⟨X₂, hX₂_st, rfl⟩, rfl⟩
+        ⟨coupledTrace W X₂, mem_coupledNumericalRange_iff.mpr ⟨X₂, hX₂_st, rfl⟩, rfl⟩
     have htop_ge : subspaceTopEnvelope W ζ V m (Nat.le_sub_one_of_lt hmn) θ₂ ≤
         ‖coupledTrace W X₂‖ := by
       rw [norm_coupledTrace_eq_sSup_of_mem_PII hX₂,
@@ -920,8 +960,10 @@ theorem theorem_two_scalar_connection {n m : ℕ} (hm : 0 < m) (hmn : m < n)
       refine le_csSup ⟨‖coupledTrace W X₂‖, ?_⟩ ⟨θ₂, hθ₂_Icc, rfl⟩
       rintro _ ⟨θ, _, rfl⟩
       rw [← subspaceTopEnvelope_eq_complexSupport hmn hT hV hrange θ, Matrix.complexSupport_def]
-      refine csSup_le ⟨_, coupledTrace W X₂, ⟨X₂, hX₂_st, rfl⟩, rfl⟩ ?_
-      rintro _ ⟨_, ⟨Y, hY, rfl⟩, rfl⟩
+      refine csSup_le
+        ⟨_, coupledTrace W X₂, mem_coupledNumericalRange_iff.mpr ⟨X₂, hX₂_st, rfl⟩, rfl⟩ ?_
+      rintro _ ⟨_, hmem, rfl⟩
+      obtain ⟨Y, hY, rfl⟩ := mem_coupledNumericalRange_iff.mp hmem
       calc (Complex.exp (-(θ : ℂ) * Complex.I) * coupledTrace W Y).re
           ≤ ‖Complex.exp (-(θ : ℂ) * Complex.I) * coupledTrace W Y‖ := Complex.re_le_norm _
         _ = ‖coupledTrace W Y‖ := by
@@ -947,8 +989,10 @@ theorem theorem_two_scalar_connection {n m : ℕ} (hm : 0 < m) (hmn : m < n)
       (hM₂.mul_eq_mul_conjTranspose_mul_of_re_trace_eq hle_n hU₂ htr_U₂)
     have heig_match := ((hM₂.re_trace_conjTranspose_mul_eq_sum_eigenvalues₀_iff hle_n hU₂).mp
       htr_U₂).2
-    refine ⟨hθ₂, hnorm_sum, Q₂, hQ₂, ⟨(coupledStiefel_mul_unitary hX₂_st hQ₂).1, fun X hX ↦ by
-      rw [(coupledStiefel_mul_unitary hX₂_st hQ₂).2]; exact (mem_problemPIISet_iff.mp hX₂).2 X hX⟩,
+    refine ⟨hθ₂, hnorm_sum, Q₂, hQ₂, mem_problemPIISet_iff.mpr
+      ⟨(coupledStiefel_mul_unitary hX₂_st hQ₂).1, fun X hX ↦ by
+        rw [(coupledStiefel_mul_unitary hX₂_st hQ₂).2]
+        exact (mem_problemPIISet_iff.mp hX₂).2 X hX⟩,
       fun j ↦ ?_⟩
     have hUQ₂ : (U₂ * Q₂).col j = CFC.sqrt (connectionMatrix W ζ) *ᵥ (X₂ * Q₂).col j := by
       rw [hsqrtT, smul_mulVec, one_mulVec,

@@ -1,5 +1,7 @@
 # The QAOA on the Ring of Disagrees (`arXiv:2606.29562`)
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 A complete, `sorry`-free Lean 4 (`v4.36.0`) formalization of Kunal Marwaha, *"The QAOA on the ring of disagrees"* (`arXiv:2606.29562`), proving the Farhi–Goldstone–Gutmann (2014) conjecture for the depth-$p$ Quantum Approximate Optimization Algorithm (QAOA) for MaxCut on the cycle graph $C_n$.
 
 ## Source & Attribution
@@ -7,7 +9,7 @@ A complete, `sorry`-free Lean 4 (`v4.36.0`) formalization of Kunal Marwaha, *"Th
 - **Title**: *The QAOA on the ring of disagrees*
 - **Author(s)**: Kunal Marwaha
 - **Copyright**: Copyright © 2026 Kunal Marwaha (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2606.29562 (`arXiv:2606.29562`)
+- **Source**: https://arxiv.org/abs/2606.29562 (`arXiv:2606.29562v1`)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` are an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.

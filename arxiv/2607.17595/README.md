@@ -1,5 +1,7 @@
 # Concentration and Mean-Square Bounds for Contractive Stochastic Approximation (`arXiv:2607.17595v1`)
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of Siddharth Chandak, *Concentration and Mean-Square Bounds for Contractive Stochastic Approximation: A Unified Elementary Approach* (`arXiv:2607.17595v1`, staged source `main_arXiv.tex`).
 
 ## Scope

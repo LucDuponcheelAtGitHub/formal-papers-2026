@@ -53,11 +53,10 @@ Approximation Models via Geometric Programming* (`arXiv:2603.16710v1`).
 
 ## Formalization Notes
 
-None (see `Papers/arxiv_2603_16710/Homogeneous.lean` for Section 2.4 Eq.
-`Eq_specialization_homnet_objective`).
+None (see `Papers/arxiv_2603_16710/Homogeneous.lean` for Section 2.4 Eq. (11)).
 -/
 
-@[expose] public section
+public section
 
 open scoped Topology
 
@@ -73,7 +72,7 @@ section GPBridge
 
 /-- Posynomial formed by filtering a finite family of candidate monomials with nonnegative
 coefficients to the strictly positive active terms `{k : κ // 0 < c k}`. -/
-noncomputable def nonnegPosynomial {ι κ : Type*} (c : κ → ℝ) (a : κ → ι → ℝ) :
+@[expose] noncomputable def nonnegPosynomial {ι κ : Type*} (c : κ → ℝ) (a : κ → ι → ℝ) :
     Posynomial ι {k : κ // 0 < c k} where
   terms k := ⟨c k.1, k.2, a k.1⟩
 
@@ -110,7 +109,7 @@ theorem nonempty_of_nonnegPosynomial_eval_pos {ι κ : Type*} [Fintype ι] [Fint
   exact lt_irrefl 0 hpos
 
 /-- Single-term posynomial `c * ∏ i, x i ^ (a i)` with `0 < c`. -/
-noncomputable def singleTermPosynomial {ι : Type*} (c : ℝ) (hc : 0 < c) (a : ι → ℝ) :
+@[expose] noncomputable def singleTermPosynomial {ι : Type*} (c : ℝ) (hc : 0 < c) (a : ι → ℝ) :
     Posynomial ι Unit where
   terms _ := ⟨c, hc, a⟩
 
@@ -195,7 +194,7 @@ section HomGP
 
 /-- Coefficients of the 17 monomial terms in the homogeneous total system cost
 `Z = Z_A / \mu + Z_P`. -/
-noncomputable def homnetTermCoeff (p : TransitParams) (lam : DemandField) : Fin 17 → ℝ :=
+@[expose] noncomputable def homnetTermCoeff (p : TransitParams) (lam : DemandField) : Fin 17 → ℝ :=
   ![2 * p.unitLineCost * p.sideLen ^ 2 / p.vot,
     2 * p.unitLineCost * p.sideLen ^ 2 / p.vot,
     4 * p.unitStopCost * p.sideLen ^ 2 / p.vot,
@@ -224,7 +223,7 @@ noncomputable def homnetTermCoeff (p : TransitParams) (lam : DemandField) : Fin 
 
 /-- Exponent vectors in `Fin 4 → ℝ` for the 17 homogeneous cost terms over
 `r = (\delta_{EW}, \delta_{NS}, h_{EW}, h_{NS})`. -/
-def homnetTermExp : Fin 17 → Fin 4 → ℝ :=
+@[expose] def homnetTermExp : Fin 17 → Fin 4 → ℝ :=
   ![![1, 0, 0, 0],
     ![0, 1, 0, 0],
     ![1, 1, 0, 0],
@@ -301,20 +300,20 @@ theorem homnetTermCoeff_nonneg {p : TransitParams} {lam : DemandField}
 
 /-- Normalized capacity constraint coefficients `\lambda_{fl}^{EW} / C` (`0`) and
 `\lambda_{fl}^{NS} / C` (`1`) for homogeneous networks. -/
-noncomputable def homnetCapCoeff (p : TransitParams) (lam : DemandField) : Fin 2 → ℝ
+@[expose] noncomputable def homnetCapCoeff (p : TransitParams) (lam : DemandField) : Fin 2 → ℝ
   | 0 => maxFluxHomEW p.sideLen lam / p.vehCapacity
   | 1 => maxFluxHomNS p.sideLen lam / p.vehCapacity
 
 /-- Exponent vectors for the normalized homogeneous capacity constraints
 `(\lambda_{fl}^{EW} / C) \delta_{EW}^{-1} h_{EW} \le 1` (`0`) and
 `(\lambda_{fl}^{NS} / C) \delta_{NS}^{-1} h_{NS} \le 1` (`1`). -/
-def homnetCapExp : Fin 2 → Fin 4 → ℝ
+@[expose] def homnetCapExp : Fin 2 → Fin 4 → ℝ
   | 0 => ![-1, 0, 1, 0]
   | 1 => ![0, -1, 0, 1]
 
 /-- Standard-form geometric program for homogeneous grid transit
 network design over `(\delta_{EW}, \delta_{NS}, h_{EW}, h_{NS}) \in \mathbb{R}_{++}^4`. -/
-noncomputable def homnetGP (p : TransitParams) (lam : DemandField) :
+@[expose] noncomputable def homnetGP (p : TransitParams) (lam : DemandField) :
     GeometricProgram (Fin 4) {k : Fin 17 // 0 < homnetTermCoeff p lam k}
       Empty {u : Fin 2 // 0 < homnetCapCoeff p lam u} (fun _ ↦ Unit) where
   obj := nonnegPosynomial (homnetTermCoeff p lam) homnetTermExp
@@ -652,7 +651,7 @@ section BenchmarkWitness
 /-- Spatially uniform positive passenger demand field calibrated to total demand `D` on a square
 city `[0, R]^2`, with uniform directional boarding/alighting/transferring density `D / (4 R^2)`
 and peak directional on-board flux `D / (4 R)`. -/
-noncomputable def uniformDemandField (D R : ℝ) : DemandField where
+@[expose] noncomputable def uniformDemandField (D R : ℝ) : DemandField where
   bo _ _ := D / (4 * R ^ 2)
   al _ _ := D / (4 * R ^ 2)
   fl _ _ := D / (4 * R)
@@ -699,7 +698,7 @@ when `R ≠ 0`. -/
 theorem transferCost_uniformDemandField (p : TransitParams) {D R : ℝ} (hR : R ≠ 0) :
     transferCost p (uniformDemandField D R) =
       p.transferPenalty * D * (p.sideLen / R) ^ 2 := by
-  rw [transferCost_def, sum_direction_eq]
+  rw [transferCost_def p (uniformDemandField D R), sum_direction_eq]
   simp only [uniformDemandField_tr_fun, rectIntegral_const]
   field_simp
   ring
@@ -751,7 +750,7 @@ theorem maxFluxHomNS_uniformDemandField {D R : ℝ} (hR : 0 ≤ R) :
 /-- Concrete feasible homogeneous policy for the `10 × 10` km benchmark city (`0.5` km line
 spacing and `0.1` hr = `6` min headways, giving vehicle flow `20` veh/(km·hr) and load `62.5 ≤ 80`
 pas/veh at `D = 50,000`). -/
-noncomputable def benchmarkHomPolicy : HomPolicy where
+@[expose] noncomputable def benchmarkHomPolicy : HomPolicy where
   deltaEW := 2
   deltaNS := 2
   hEW := 1 / 10

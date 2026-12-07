@@ -18,8 +18,8 @@ import Mathlib.Basic.Real.Basic
 /-!
 # Global Discrete Energy Stability (`arXiv:2609.05939`)
 
-This module formalizes the five remainder blocks (`\label{eq:R-h}`–`\label{eq:R-p}`), their
-non-positivity under the CFL bounds, and Theorem `\label{thm:eng-stable}` under
+This module formalizes the five remainder blocks (Eq. (3.38)–(3.42), `main.tex:1228-1266`), their
+non-positivity under the CFL bounds, and Theorem 3.4 (`main.tex:1052-1078`) under
 `RepairedCflCondition` (all `d ≥ 1`) as well as the verbatim
 1D special case under `CflCondition` from Barthwal and Ghorai, *"A structure-preserving
 implicit-explicit method for a hyperbolic approximation of fourth-order PDEs"* (`arXiv:2609.05939`),
@@ -37,18 +37,17 @@ under standard Lean axioms.
 * `Papers.arxiv_2609_05939.discrete_energy_stability_repaired`,
   `Papers.arxiv_2609_05939.discrete_energy_stability_repaired_normSq`,
   `Papers.arxiv_2609_05939.discrete_energy_stability_of_contDiff`,
-  `Papers.arxiv_2609_05939.discrete_energy_stability_1d`: Theorem `\label{thm:eng-stable}`.
+  `Papers.arxiv_2609_05939.discrete_energy_stability_1d`: Theorem 3.4 (`main.tex:1052-1078`).
 
 ## Source correspondence
 
 * `main.tex` (`arXiv:2609.05939`):
-  * `\label{thm:eng-stable}`, `\label{eq:disc_energy-ineq}`
-    (L1052–1078, L1196–1318): `remainderU`–`remainderP`, `discrete_energy_stability_repaired`,
-    `discrete_energy_stability_1d`.
+  * Theorem 3.4, Eq. (3.23) (`main.tex:1052-1078,1196-1318`): `remainderU`–`remainderP`,
+    `discrete_energy_stability_repaired`, `discrete_energy_stability_1d`.
 
 ## Formalization Notes
 
-The fifth CFL branch printed in `\label{eq:cfl_stability}` (`main.tex` L1063),
+The fifth CFL branch printed in Eq. (3.22) (`main.tex:1063`),
 $4\sqrt{d\gamma}\,\Delta t/\Delta x \le 1 - \theta$, is missing a factor of $\sqrt{d}$ for
 $d \ge 2$; see `Papers.arxiv_2609_05939.energy_stability_cfl_counterexample` in
 `ConcreteModels.lean` and `README.md#formalization-notes`.
@@ -65,7 +64,7 @@ namespace Papers.arxiv_2609_05939
 
 section EnergyStability
 
-/-- Scalar remainder block $R^{n+1}(u)$ (`\label{eq:R-h}`, weighted by $\Delta x^d$). -/
+/-- Scalar remainder block $R^{n+1}(u)$ (Eq. (3.38), `main.tex:1234`, weighted by $\Delta x^d$). -/
 noncomputable def remainderU {d N : ℕ} (P : ModelParams) (S : SchemeParams d N)
     (Ustar : GridState d N) (uMid : (Fin d → ZMod N) → ℝ) : ℝ :=
   let _ := S.neZeroN
@@ -83,7 +82,8 @@ theorem remainderU_def {d N : ℕ} [NeZero N] (P : ModelParams) (S : SchemeParam
         S.r1 * discreteGradNormSq S.dx (fun k ↦ P.pressure (Ustar.u k)) +
         S.dt * S.eps * discreteGradNormSq S.dx (fun k ↦ P.pressure (Ustar.u k)) := by rfl
 
-/-- Scalar remainder block $R^{n+1}(\psi)$ (`\label{eq:R-psi}`, weighted by $\Delta x^d$). -/
+/-- Scalar remainder block $R^{n+1}(\psi)$
+(Eq. (3.39), `main.tex:1241`, weighted by $\Delta x^d$). -/
 noncomputable def remainderPsi {d N : ℕ} (S : SchemeParams d N) (Ustar : GridState d N) : ℝ :=
   let _ := S.neZeroN
   S.dt * S.eps * S.r2 ^ 2 * discreteNormSq S.dx (laplacian S.dx Ustar.ψ) -
@@ -97,7 +97,8 @@ theorem remainderPsi_def {d N : ℕ} [NeZero N] (S : SchemeParams d N) (Ustar : 
         S.eps * S.r2 * discreteGradNormSq S.dx Ustar.ψ +
         S.dt * S.eps * discreteGradNormSq S.dx Ustar.ψ := by rfl
 
-/-- Flux remainder block $R^{n+1}(\mathbf{q})$ (`\label{eq:R-q}`, weighted by $\Delta x^d$). -/
+/-- Flux remainder block $R^{n+1}(\mathbf{q})$
+(Eq. (3.40), `main.tex:1248`, weighted by $\Delta x^d$). -/
 noncomputable def remainderQ {d N : ℕ} (P : ModelParams) (S : SchemeParams d N)
     (Ustar : GridState d N) (uMid : (Fin d → ZMod N) → ℝ) : ℝ :=
   let _ := S.neZeroN
@@ -115,7 +116,8 @@ theorem remainderQ_def {d N : ℕ} [NeZero N] (P : ModelParams) (S : SchemeParam
         S.dt * S.eps * discreteNormSq S.dx (divBwd S.dx Ustar.q) -
         S.r * discreteVecGradNormSq S.dx Ustar.q := by rfl
 
-/-- Auxiliary $w$ remainder block $R^{n+1}(w)$ (`\label{eq:R-w}`, weighted by $\Delta x^d$). -/
+/-- Auxiliary $w$ remainder block $R^{n+1}(w)$
+(Eq. (3.41), `main.tex:1254`, weighted by $\Delta x^d$). -/
 noncomputable def remainderW {d N : ℕ} (S : SchemeParams d N) (Ustar : GridState d N) : ℝ :=
   let _ := S.neZeroN
   S.dt * S.gamma * discreteGradNormSq S.dx Ustar.w - S.s * discreteGradNormSq S.dx Ustar.w
@@ -417,7 +419,7 @@ theorem remainderP_nonpos {d N : ℕ} (S : SchemeParams d N) (Ustar : GridState 
   exact hrem_bound.trans (mul_nonpos_of_nonpos_of_nonneg
     (mul_nonpos_of_nonneg_of_nonpos (by positivity) (by linarith)) hgrad_nn)
 
-/-- Equivalence between the vector-gradient dissipation term in `\label{eq:disc_energy-ineq}` and
+/-- Equivalence between the vector-gradient dissipation term in Eq. (3.23) and
 `theta * S.r * discreteVecGradNormSq S.dx v`. -/
 theorem vecGradDissipation_eq {d N : ℕ} [NeZero N] (S : SchemeParams d N)
     (v : (Fin d → ZMod N) → EuclideanSpace ℝ (Fin d)) (theta : ℝ) :
@@ -431,7 +433,7 @@ theorem vecGradDissipation_eq {d N : ℕ} [NeZero N] (S : SchemeParams d N)
   simp only [discreteVecGradNormSq_def, discreteGradNormSq_def, discreteVecNormSq_def,
     ← Finset.mul_sum]; field_simp [S.r_pos.ne']
 
-/-- Equivalence between the scalar-gradient dissipation term in `\label{eq:disc_energy-ineq}` and
+/-- Equivalence between the scalar-gradient dissipation term in Eq. (3.23) and
 `theta * S.s * discreteGradNormSq S.dx f`. -/
 theorem scalarGradDissipation_eq {d N : ℕ} [NeZero N] (S : SchemeParams d N)
     (f : (Fin d → ZMod N) → ℝ) (theta : ℝ) :
@@ -559,7 +561,7 @@ theorem discrete_energy_stability_of_contDiff {d N : ℕ} (P : ModelParams) (S :
       bound_q := fun j ↦ hbq j (uMid j) (huMid_mem j), bound_w := hbw, bound_p_repaired := hbp }
     htaylor
 
-/-- In 1D (`d = 1`), `CflCondition` implies `RepairedCflCondition`, so `\label{thm:eng-stable}`
+/-- In 1D (`d = 1`), `CflCondition` implies `RepairedCflCondition`, so Theorem 3.4
 holds verbatim. -/
 theorem discrete_energy_stability_1d {N : ℕ} (P : ModelParams) (S : SchemeParams 1 N)
     (Un Ustar Unext : GridState 1 N) {theta : ℝ} (uMid : (Fin 1 → ZMod N) → ℝ)

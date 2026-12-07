@@ -15,6 +15,7 @@ public import Papers.arxiv_2607_02534.Equations
 
 import Mathlib.Analysis.Calculus.Deriv.Add
 import Mathlib.Analysis.Calculus.Deriv.Comp
+import Mathlib.Analysis.Calculus.Deriv.CompMul
 import Mathlib.Analysis.Calculus.Deriv.Mul
 import Mathlib.Analysis.SpecialFunctions.Log.Deriv
 import Mathlib.Analysis.SpecialFunctions.Pow.Deriv
@@ -30,12 +31,12 @@ reductions in Section 4 of Manjit Singh and Radhika (`arXiv:2607.02534` (`v1`)),
 bidirectional (`↔`) equivalences between the governing coupled thermoelastic PDEs (in both
 divergence and expanded forms) and the reduced ordinary differential systems:
 
-1. **Characteristic-system invariance (`\eqref{thermo:char_sys}`)**: `IsInvariantUnder`.
-2. **Reduction 1 (`\eqref{thermo:red_X1_first}`–`\eqref{thermo:red_X1_second}`)**: scaling-shift
+1. **Characteristic-system invariance (Eq. (73))**: `IsInvariantUnder`.
+2. **Reduction 1 (Eq. (74)–(75))**: scaling-shift
    reduction under `vecX1` in the exponential constitutive class (`RedOdeX1`,
    `ansatzX1_invariant`, `solvesThermoelasticDiv_iff_redOdeX1`,
    `solvesThermoelastic_iff_redOdeX1`).
-3. **Reduction 2 (`\eqref{thermo:red_trans_first}`–`\eqref{thermo:red_trans_exp_second}`)**:
+3. **Reduction 2 (Eq. (76)–(79))**:
    travelling-wave / stationary reduction under `∂_t + ε ∂_w` for general and exponential
    constitutive laws (`RedOdeTw`, `RedOdeTwExp`, `ansatzTw_invariant`,
    `solvesThermoelasticDiv_iff_redOdeTw`, `solvesThermoelastic_iff_redOdeTw`,
@@ -57,11 +58,11 @@ divergence and expanded forms) and the reduced ordinary differential systems:
 ## Source correspondence
 
 * `main.tex` (`arXiv:2607.02534` (`v1`), Section 4):
-  - `\eqref{thermo:char_sys}`: `IsInvariantUnder`.
-  - `\eqref{thermo:red_X1_first}`–`\eqref{thermo:red_X1_second}`: `RedOdeX1`,
+  - Eq. (73): `IsInvariantUnder`.
+  - Eq. (74)–(75): `RedOdeX1`,
     `solvesThermoelasticDiv_iff_redOdeX1`, `solvesThermoelastic_iff_redOdeX1`.
-  - `\eqref{thermo:red_trans_first}`–`\eqref{thermo:red_trans_exp_second}` and
-    `\eqref{thermo:red_power_tw_first}`–`\eqref{thermo:red_power_tw_second}`: `RedOdeTw`,
+  - Eq. (76)–(79) and
+    Eq. (82)–(83): `RedOdeTw`,
     `RedOdeTwExp`, `solvesThermoelasticDiv_iff_redOdeTw`,
     `solvesThermoelasticDiv_iff_redOdeTwExp`.
 
@@ -72,7 +73,7 @@ that the profile `G` is differentiable in a neighborhood of the similarity coord
 on any `C^2` interval of definition).
 -/
 
-@[expose] public section
+public section
 
 noncomputable section
 
@@ -103,45 +104,17 @@ theorem isInvariantUnder_iff (X : (Fin 4 → ℝ) → (Fin 4 → ℝ)) (u w : �
   Iff.rfl
 
 private lemma deriv_const_add_uncond (c : ℝ) (f : ℝ → ℝ) (x : ℝ) :
-    deriv (fun y ↦ c + f y) x = deriv f x := by
-  by_cases h : DifferentiableAt ℝ f x
-  · exact (((hasDerivAt_const x c).add h.hasDerivAt).deriv).trans (zero_add _)
-  · have h' : ¬ DifferentiableAt ℝ (fun y ↦ c + f y) x := by
-      intro hcf; apply h
-      have heq : (fun y ↦ (c + f y) - c) = f := by ext y; ring
-      rw [← heq]; exact hcf.sub (differentiableAt_const c)
-    rw [deriv_zero_of_not_differentiableAt h, deriv_zero_of_not_differentiableAt h']
+    deriv (fun y ↦ c + f y) x = deriv f x :=
+  deriv_const_add c
 
 private lemma deriv_const_mul_uncond (c : ℝ) (f : ℝ → ℝ) (x : ℝ) :
-    deriv (fun y ↦ c * f y) x = c * deriv f x := by
-  by_cases hc : c = 0
-  · subst hc; simp
-  · by_cases h : DifferentiableAt ℝ f x
-    · exact (h.hasDerivAt.const_mul c).deriv
-    · have h' : ¬ DifferentiableAt ℝ (fun y ↦ c * f y) x := by
-        intro hcf; apply h
-        have heq : (fun y ↦ c⁻¹ * (c * f y)) = f := by ext y; field_simp [hc]
-        rw [← heq]; exact hcf.const_mul c⁻¹
-      rw [deriv_zero_of_not_differentiableAt h, deriv_zero_of_not_differentiableAt h', mul_zero]
+    deriv (fun y ↦ c * f y) x = c * deriv f x :=
+  deriv_const_mul_field c
 
-private lemma deriv_comp_mul_const_uncond (f : ℝ → ℝ) (c x : ℝ) (hc : c ≠ 0) :
+private lemma deriv_comp_mul_const_uncond (f : ℝ → ℝ) (c x : ℝ) (_hc : c ≠ 0) :
     deriv (fun y ↦ f (y * c)) x = c * deriv f (x * c) := by
-  by_cases h : DifferentiableAt ℝ f (x * c)
-  · have hlin : HasDerivAt (fun y : ℝ ↦ y * c) c x := by
-      simpa using (hasDerivAt_id x).mul_const c
-    exact ((h.hasDerivAt.comp x hlin).deriv).trans (mul_comm _ _)
-  · have h' : ¬ DifferentiableAt ℝ (fun y ↦ f (y * c)) x := by
-      intro hcomp; apply h
-      have hlin : DifferentiableAt ℝ (fun y : ℝ ↦ y * c⁻¹) (x * c) :=
-        differentiableAt_id.mul_const c⁻¹
-      have hcomp2 : DifferentiableAt ℝ (fun y ↦ f (y * c)) (x * c * c⁻¹) := by
-        simpa [mul_assoc, mul_inv_cancel₀ hc] using hcomp
-      have hcomp3 : DifferentiableAt ℝ ((fun y ↦ f (y * c)) ∘ (fun y ↦ y * c⁻¹)) (x * c) :=
-        hcomp2.comp (x * c) hlin
-      have heq2 : ((fun y ↦ f (y * c)) ∘ (fun y ↦ y * c⁻¹)) = f := by
-        ext y; simp [Function.comp_apply, mul_assoc, inv_mul_cancel₀ hc]
-      rwa [heq2] at hcomp3
-    rw [deriv_zero_of_not_differentiableAt h, deriv_zero_of_not_differentiableAt h', mul_zero]
+  simp_rw [mul_comm _ c]
+  exact deriv_comp_mul_left c f x
 
 private lemma hasDerivAt_sim_var {z t α : ℝ} (ht : 0 < t) :
     HasDerivAt (fun t' : ℝ ↦ z * t' ^ (-α)) (-α * (z * t ^ (-α)) / t) t := by
@@ -288,8 +261,7 @@ theorem ansatzX1_invariant (p q z t : ℝ) (F G : ℝ → ℝ) (hpq : p + q ≠ 
     linarith [hmul]
 
 /-- Exact equivalence between `SolvesThermoelasticDiv` for the `X^(1)` similarity ansatz and the
-reduced ODE system `RedOdeX1` on `0 < z`, `0 < t` (`\eqref{thermo:red_X1_first}`–
-`\eqref{thermo:red_X1_second}`). -/
+reduced ODE system `RedOdeX1` on `0 < z`, `0 < t` (Eq. (74)–(75)). -/
 theorem solvesThermoelasticDiv_iff_redOdeX1
     {C₀ K₀ E₀ ν γ ρ β p q : ℝ} {F G : ℝ → ℝ} {z t : ℝ}
     (hpq : p + q ≠ 0) (hz : 0 < z) (ht : 0 < t)
@@ -414,8 +386,7 @@ theorem solvesThermoelasticDiv_iff_redOdeX1
     exact ⟨mul_left_cancel₀ (Real.rpow_pos_of_pos ht (σ - 2)).ne', congrArg _⟩
 
 /-- Exact equivalence between `SolvesThermoelastic` for the `X^(1)` similarity ansatz and the
-reduced ODE system `RedOdeX1` on `0 < z`, `0 < t` (`\eqref{thermo:red_X1_first}`–
-`\eqref{thermo:red_X1_second}`). -/
+reduced ODE system `RedOdeX1` on `0 < z`, `0 < t` (Eq. (74)–(75)). -/
 theorem solvesThermoelastic_iff_redOdeX1
     {C₀ K₀ E₀ ν γ ρ β p q : ℝ} {F G : ℝ → ℝ} {z t : ℝ}
     (hpq : p + q ≠ 0) (hz : 0 < z) (ht : 0 < t)
@@ -511,7 +482,7 @@ theorem redOdeTw_iff (K E : ℝ → ℝ) (ν γ β ε : ℝ) (F G : ℝ → ℝ)
   Iff.rfl
 
 /-- Exponential constitutive specialization of `RedOdeTw`. -/
-def RedOdeTwExp (K₀ E₀ ν γ β q r ε : ℝ) (F G : ℝ → ℝ) (z : ℝ) : Prop :=
+@[expose] def RedOdeTwExp (K₀ E₀ ν γ β q r ε : ℝ) (F G : ℝ → ℝ) (z : ℝ) : Prop :=
   (z ^ ν)⁻¹ * deriv (fun z' ↦ K₀ * Real.exp (q * F z') * z' ^ ν * deriv F z') z + γ * ε = 0 ∧
   deriv (fun z' ↦ E₀ * Real.exp (r * F z') * deriv G z') z + β * deriv F z = 0
 
@@ -548,8 +519,7 @@ theorem ansatzTw_invariant (ε z t : ℝ) (F G : ℝ → ℝ) :
   constructor <;> ring
 
 /-- Exact equivalence between `SolvesThermoelasticDiv` for the `∂_t + ε ∂_w` travelling-wave
-ansatz and `RedOdeTw` for all `(z, t)` (`\eqref{thermo:red_trans_first}`–
-`\eqref{thermo:red_trans_second}`). -/
+ansatz and `RedOdeTw` for all `(z, t)` (Eq. (76)–(77)). -/
 theorem solvesThermoelasticDiv_iff_redOdeTw
     {C K E : ℝ → ℝ} {ν γ ρ β ε z t : ℝ} {F G : ℝ → ℝ} :
     SolvesThermoelasticDiv C K E ν γ ρ β (fun z' _ ↦ F z') (fun z' t' ↦ ε * t' + G z') z t ↔
@@ -600,7 +570,7 @@ theorem solvesThermoelastic_iff_redOdeTw_nu_zero
     solvesThermoelasticDiv_iff_redOdeTw
 
 /-- Exponential specialization of `solvesThermoelasticDiv_iff_redOdeTw`
-(`\eqref{thermo:red_trans_exp_first}`–`\eqref{thermo:red_trans_exp_second}`). -/
+(Eq. (78)–(79)). -/
 theorem solvesThermoelasticDiv_iff_redOdeTwExp
     {C₀ K₀ E₀ ν γ ρ β p q r ε z t : ℝ} {F G : ℝ → ℝ} :
     SolvesThermoelasticDiv (expConstitutive C₀ p) (expConstitutive K₀ q) (expConstitutive E₀ r)

@@ -23,7 +23,7 @@ import Mathlib.MeasureTheory.Measure.Lebesgue.EqHaar
 
 Formalizes Theorem 2, Corollary 1, and the
 finite-range Remark 1 from Section 3 and Section 4 of Daniela Flimmel, *Void probabilities for
-perturbed lattices under mixing* (`arXiv:2610.24650v3`):
+perturbed lattices under mixing* (`arXiv:2610.24650v1`):
 
 - **Growing observation sets with nonempty interior**: `innerCubeThreshold`,
   `innerCubeThreshold_pos`, `growingSetVoidConst`, `growingSetVoidConst_pos`,
@@ -37,7 +37,7 @@ All results are proved under standard Lean axioms (`propext`, `Classical.choice`
 
 ## Source correspondence
 
-- `void_probabilities_v3__1_.tex` (`arXiv:2610.24650v3`):
+- `void_probabilities_v3__1_.tex` (`arXiv:2610.24650v1`):
   - Section 3 & Section 4: `innerCubeThreshold`, `growingSetVoidConst`,
     `voidProb_smul_le_of_nonempty_interior_const`, `voidProb_smul_le_of_nonempty_interior`.
   - Section 3 & Section 4: `voidProb_smul_le_of_exp_mixing`,

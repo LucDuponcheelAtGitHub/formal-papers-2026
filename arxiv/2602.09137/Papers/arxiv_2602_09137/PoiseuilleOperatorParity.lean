@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Dušan Božić, Anubhav Dwivedi, Mihailo R.
    Jovanović, "From oblique-wave forcing to streak reinforcement: A perturbation-based
-   frequency-response framework", arXiv:2602.09137 (v1), https://arxiv.org/abs/2602.09137, DOI:
+   frequency-response framework", arXiv:2602.09137 (v3), https://arxiv.org/abs/2602.09137, DOI:
    https://doi.org/10.1103/sgrw-g148. Original paper copyright (c) 2026 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -21,7 +21,7 @@ import Mathlib.Analysis.Calculus.Deriv.Add
 
 Formalization of Appendix G (`\label{app.GalilTrEven}`, Eqs. `(G2)`–`(G4)`, lines 2449–2527) for
 the Poiseuille `(v, η)` state-space operators and bounded `3 × 3` Hilbert-space block parity of
-Dušan Božić, Anubhav Dwivedi, and Mihailo R. Jovanović (`arXiv:2602.09137v1`), under standard
+Dušan Božić, Anubhav Dwivedi, and Mihailo R. Jovanović (`arXiv:2602.09137v3`), under standard
 Lean axioms:
 
 1. **Poiseuille `(v, η)` state-space & forcing parity (`PRF2026:2449–2472`)**: `dirichletLapInv`
@@ -37,7 +37,7 @@ Lean axioms:
 ## Source correspondence
 
 * Appendix G (`\label{app.GalilTrEven}`, Eqs. `(G2)`–`(G4)`, lines 2449–2527) and Section 3.1
-  of `arXiv:2602.09137v1`.
+  of `arXiv:2602.09137v3`.
 
 ## Formalization notes
 

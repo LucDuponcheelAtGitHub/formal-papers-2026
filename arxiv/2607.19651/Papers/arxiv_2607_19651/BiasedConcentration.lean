@@ -19,15 +19,15 @@ import Mathlib.Tactic.Ring
 /-!
 # Biased Concentration of `\mu^{\alpha,\beta}` and Fast Ladder Hitting (`Theorem 2_2`)
 
-This module formalizes `Theorem \ref{Theorem 2_2}` from Appendix `\ref{ap:part2theorem4}` of
+This module formalizes Theorem 27 from Appendix C of
 Penafiel and Laxa (`arXiv:2607.19651`) for the communication-biased model (`0 < α < 1 / (M - 1)`):
 - `biased_totalRate_ne_zero_ge`: uniform exponential total-rate lower bound
-  `exp(β * (M - 1) * α)` on `BiasedState N M α` (from `Remark \ref{rem:jumpratelowerboundalpha}`).
-- `theorem_2_2_part1` (`Theorem \ref{Theorem 2_2}`, Part 1): concentration of the continuous-time
+  `exp(β * (M - 1) * α)` on `BiasedState N M α` (from Remark 8).
+- `theorem_2_2_part1` (Theorem 27, Part 1): concentration of the continuous-time
   invariant probability measure `\mu^{\alpha,\beta}` on `\mathcal{L}_\alpha` with deficit
   `O(e^{-\beta (M - 1) \alpha})`.
 - `theorem_2_2_part2_le`, `theorem_2_2_part2`, and `theorem_2_2_part2_uniform`
-  (`Theorem \ref{Theorem 2_2}`, Part 2): uniform fast hitting of `\mathcal{L}_\alpha` on the
+  (Theorem 27, Part 2): uniform fast hitting of `\mathcal{L}_\alpha` on the
   timescale `e^{-\beta (M - 1) \alpha (1 - \delta)}`.
 
 All results are proved under standard Lean axioms.
@@ -44,10 +44,10 @@ private theorem m_sub_one_pos_bc {M : ℕ} (hM : 2 ≤ M) : 0 < (M : ℝ) - 1 :=
   have : (2 : ℝ) ≤ M := by exact_mod_cast hM
   linarith
 
-/-! ### Jump-rate lower bound and `Theorem \ref{Theorem 2_2}` -/
+/-! ### Jump-rate lower bound and Theorem 27 -/
 
 /-- Every communication-biased state `u ∈ \mathcal{S}^\alpha` has total exit rate at least
-`exp(β * (M - 1) * α)` (`Remark \ref{rem:jumpratelowerboundalpha}`). -/
+`exp(β * (M - 1) * α)` (Remark 8). -/
 theorem biased_totalRate_ne_zero_ge {N M : ℕ} [NeZero M] (hN : 2 ≤ N) (hM : 2 ≤ M)
     {α β : ℝ} (hα0 : 0 ≤ α) (hα : α < 1 / ((M : ℝ) - 1)) (hβ : 0 ≤ β) (u : BiasedState N M α) :
     Real.exp (β * (((M : ℝ) - 1) * α)) ≤ (biasedProcess N M hM α β).totalRate u := by
@@ -55,7 +55,7 @@ theorem biased_totalRate_ne_zero_ge {N M : ℕ} [NeZero M] (hN : 2 ≤ N) (hM : 
   have hM0 : (0 : ℝ) ≤ M := Nat.cast_nonneg M
   linarith
 
-/-- Part 1 of `Theorem \ref{Theorem 2_2}`: for `3 ≤ N`, `2 ≤ M`, and `0 < α < 1 / (M - 1)`,
+/-- Part 1 of Theorem 27: for `3 ≤ N`, `2 ≤ M`, and `0 < α < 1 / (M - 1)`,
 there exists `C > 0` depending only on `M, N, α` such that
 `\mu^{\alpha,\beta}(\mathcal{L}_\alpha) ≥ 1 - C e^{-\beta (M - 1) \alpha}` for all `β ≥ 0`. -/
 theorem theorem_2_2_part1 {N M : ℕ} [NeZero N] [NeZero M] (hN : 3 ≤ N) (hM : 2 ≤ M)
@@ -289,7 +289,7 @@ theorem theorem_2_2_part1 {N M : ℕ} [NeZero N] [NeZero M] (hN : 3 ≤ N) (hM :
     rw [hπ_split]; linarith
 
 /-- Uniform explicit tail bound for hitting `\mathcal{L}_\alpha` from any state
-`u ∈ \mathcal{S}^\alpha` (`Theorem \ref{Theorem 2_2}`, Part 2 and `Lemma \ref{theo3lemm1_2}`). -/
+`u ∈ \mathcal{S}^\alpha` (Theorem 27, Part 2 and Lemma 28). -/
 theorem theorem_2_2_part2_le {N M : ℕ} [NeZero N] [NeZero M] (hN : 3 ≤ N) (hM : 2 ≤ M)
     {α : ℝ} (hα0 : 0 < α) (hα : α < 1 / ((M : ℝ) - 1)) {β : ℝ} (hβ : 0 ≤ β)
     (u : BiasedState N M α) {t : ℝ} (ht : 0 ≤ t) :
@@ -338,7 +338,7 @@ private lemma tendsto_theorem_2_2_part2_rhs {N M : ℕ} (hM : 2 ≤ M)
     (Nat.lt_of_lt_of_le Nat.zero_lt_one (one_le_biasedHorizon M N α))
     (zetaAlphaBeta_tendsto_one N M hα)
 
-/-- Part 2 of `Theorem \ref{Theorem 2_2}` (uniform supremum convergence): for `3 ≤ N`, `2 ≤ M`,
+/-- Part 2 of Theorem 27 (uniform supremum convergence): for `3 ≤ N`, `2 ≤ M`,
 `0 < α < 1 / (M - 1)`, and any fixed `δ > 0`,
 `\sup_{u ∈ \mathcal{S}^\alpha \setminus \{0\}} \mathbb{P}(R^{\alpha,\beta,u}(\mathcal{L}_\alpha) >`
 `e^{-\beta (M - 1) \alpha (1 - \delta)}) \to 0` as `\beta \to +\infty`. -/
@@ -363,7 +363,7 @@ theorem theorem_2_2_part2 {N M : ℕ} [NeZero N] [NeZero M] (hN : 3 ≤ N) (hM :
     (Filter.eventually_atTop.mpr ⟨0, fun β hβ ↦ csSup_le (hSne.image _) fun _ ⟨u, _, hu_eq⟩ ↦
       hu_eq ▸ theorem_2_2_part2_le hN hM hα0 hα hβ u (Real.exp_pos _).le⟩)
 
-/-- Uniform `ε`-`β₀` form of Part 2 of `Theorem \ref{Theorem 2_2}` for all
+/-- Uniform `ε`-`β₀` form of Part 2 of Theorem 27 for all
 `u : BiasedState N M α`. -/
 theorem theorem_2_2_part2_uniform {N M : ℕ} [NeZero N] [NeZero M] (hN : 3 ≤ N) (hM : 2 ≤ M)
     {α : ℝ} (hα0 : 0 < α) (hα : α < 1 / ((M : ℝ) - 1)) {δ : ℝ} (hδ : 0 < δ) :

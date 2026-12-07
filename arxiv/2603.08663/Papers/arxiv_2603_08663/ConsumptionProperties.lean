@@ -19,67 +19,78 @@ import Mathlib.MeasureTheory.Measure.Prod
 /-!
 # Properties of Optimal Consumption and Saving
 
-Formalizes Propositions 3.1–3.5 of `arXiv:2603.08663v1` (Section `\label{s:ifp_properties}`)
-together with joint non-vacuity instantiations on `calibratedBayesianModel`:
+Formalizes Propositions 3.1–3.5 of `arXiv:2603.08663v1` (Section 3) together with joint
+non-vacuity instantiations on `calibratedBayesianModel` and `calibratedContinuousBayesianModel`:
 
-1. **Monotonicity in wealth**: both `c*(·, z, θ)` and optimal savings
+1. **Monotonicity in wealth** (Proposition 3.1): both `c*(·, z, θ)` and optimal savings
    `w ↦ w - c*(w, z, θ)` are increasing on `M.wealthDomain`.
-2. **Monotonicity in income**: `Y₁ ≤ Y₂` implies `c₁* ≤ c₂*` pointwise.
-3. **Borrowing-constraint threshold**: characterization of the binding
-   threshold `bindingThreshold c z θ` where `Tc(w, z, θ) = w ↔ w ≤ bindingThreshold c z θ`.
-4. **Uniform lower bound on consumption**: under condition
-   `\eqref{eq:sbar}` for `s̄ ∈ (0, 1)`, `c*(w, z, θ) ≥ (1 - s̄) w`.
-5. **Concavity and asymptotic linearity under CRRA**: under CRRA utility,
+2. **Monotonicity in income** (Proposition 3.2): `Y₁ ≤ Y₂` implies `c₁* ≤ c₂*` pointwise.
+3. **Borrowing-constraint threshold** (Proposition 3.3): characterization of the binding threshold
+   `bindingThreshold c z θ` where `Tc(w, z, θ) = w ↔ w ≤ bindingThreshold c z θ` under
+   `u.marginalInf < bindingThresholdMarginal c z θ` (discharged when `u'(∞) = 0`), plus the
+   complementary always-binding regime when `bindingThresholdMarginal c z θ ≤ u.marginalInf`.
+4. **Uniform lower bound on consumption** (Proposition 3.4): for `s̄ ∈ (0, 1)` satisfying Eq. (11),
+   `c*(w, z, θ) ≥ (1 - s̄) w`.
+5. **Concavity and asymptotic linearity under CRRA** (Proposition 3.5): under CRRA utility,
    `c*(·, z, θ)` is concave on `(0, ∞)` and `c*(w, z, θ) / w → α(z, θ) ∈ [0, 1]` as `w → ∞`.
 6. **Calibrated Bayesian non-vacuity**: joint instantiation of Propositions 3.1–3.3 and 3.5 on
-   `calibratedBayesianModel`.
+   `calibratedBayesianModel` (via `FiniteExpectationAssump`) and continuous
+   `calibratedContinuousBayesianModel` (via `ExpectedMonotoneAssump`).
 
 ## Main declarations
 
-* `Papers.arxiv_2603_08663.SavingsModel.IsMonotoneSavings`,
-  `Papers.arxiv_2603_08663.SavingsModel.monotone_optimalPolicy_wealth`,
-  `Papers.arxiv_2603_08663.SavingsModel.monotone_optimalSavings_wealth`.
-* `Papers.arxiv_2603_08663.SavingsModel.withIncome`,
-  `Papers.arxiv_2603_08663.SavingsModel.optimalPolicy_withIncome_le`,
-  `Papers.arxiv_2603_08663.SavingsModel.optimalPolicy_le_of_income_le`.
-* `Papers.arxiv_2603_08663.SavingsModel.bindingThresholdMarginal`,
-  `Papers.arxiv_2603_08663.SavingsModel.bindingThreshold`,
-  `Papers.arxiv_2603_08663.SavingsModel.timeIter_eq_self_iff`,
-  `Papers.arxiv_2603_08663.SavingsModel.timeIter_eq_self_iff_of_marginalInf_eq_zero`,
-  `Papers.arxiv_2603_08663.SavingsModel.optimalPolicy_eq_self_iff`,
-  `Papers.arxiv_2603_08663.SavingsModel.optimalPolicy_eq_self_iff_of_marginalInf_eq_zero`.
-* `Papers.arxiv_2603_08663.SavingsModel.optimalPolicy_ge_one_sub_mul`.
-* `Papers.arxiv_2603_08663.SavingsModel.concaveOn_optimalPolicy_wealth`,
-  `Papers.arxiv_2603_08663.SavingsModel.tendsto_optimalPolicy_div_wealth`.
-* `Papers.arxiv_2603_08663.calibratedBayesianModel_optimalPolicy_monotone_wealth`,
-  `Papers.arxiv_2603_08663.calibratedBayesianModel_optimalSavings_monotone_wealth`,
-  `Papers.arxiv_2603_08663.calibratedBayesianModel_optimalPolicy_add_one_income_le`,
-  `Papers.arxiv_2603_08663.calibratedBayesianModel_optimalPolicy_bindingThreshold`,
-  `Papers.arxiv_2603_08663.calibratedBayesianModel_optimalPolicy_concave_and_asymptotic`.
+* `SavingsModel.IsMonotoneSavings`, `SavingsModel.monotone_optimalPolicy_wealth`,
+  `SavingsModel.monotone_optimalSavings_wealth` (and `*_of_expected`).
+* `SavingsModel.withIncome`, `SavingsModel.optimalPolicy_withIncome_le`,
+  `SavingsModel.optimalPolicy_le_of_income_le` (and `*_of_expected`).
+* `SavingsModel.bindingThresholdMarginal`, `SavingsModel.bindingThreshold`,
+  `SavingsModel.timeIter_eq_self_iff`,
+  `SavingsModel.timeIter_eq_self_of_bindingThresholdMarginal_le`,
+  `SavingsModel.timeIter_eq_self_iff_of_marginalInf_eq_zero`,
+  `SavingsModel.optimalPolicy_eq_self_iff`,
+  `SavingsModel.optimalPolicy_eq_self_of_bindingThresholdMarginal_le`,
+  `SavingsModel.optimalPolicy_eq_self_iff_of_marginalInf_eq_zero` (and `*_of_expected`).
+* `SavingsModel.optimalPolicy_ge_one_sub_mul` (and `*_of_expected`).
+* `SavingsModel.concaveOn_optimalPolicy_wealth`,
+  `SavingsModel.tendsto_optimalPolicy_div_wealth` (and `*_of_expected`).
+* `calibratedBayesianModel_optimalPolicy_monotone_wealth`,
+  `calibratedBayesianModel_optimalSavings_monotone_wealth`,
+  `calibratedBayesianModel_optimalPolicy_add_one_income_le`,
+  `calibratedBayesianModel_optimalPolicy_bindingThreshold`,
+  `calibratedBayesianModel_optimalPolicy_concave_and_asymptotic`,
+  `calibratedContinuousBayesianModel_optimalPolicy_monotone_wealth`,
+  `calibratedContinuousBayesianModel_optimalSavings_monotone_wealth`,
+  `calibratedContinuousBayesianModel_optimalPolicy_add_one_income_le`,
+  `calibratedContinuousBayesianModel_optimalPolicy_bindingThreshold`,
+  `calibratedContinuousBayesianModel_optimalPolicy_concave_and_asymptotic`.
 
 ## Source correspondence
 
-`arXiv:2603.08663v1` (`ifp_bayes.tex`, Section `\label{s:ifp_properties}` and Appendix B):
-* `\label{pr:monotonea}` (L594–598, L1731–1768): `monotone_optimalPolicy_wealth`,
+`arXiv:2603.08663v1` (`ifp_bayes.tex`, Section 3 and Appendix B):
+* Proposition 3.1 (L594–598, L1731–1768): `monotone_optimalPolicy_wealth`,
   `monotone_optimalSavings_wealth`.
-* `\label{pr:monotoneY}` (L600–606, L1771–1796): `optimalPolicy_withIncome_le`,
+* Proposition 3.2 (L600–606, L1771–1796): `optimalPolicy_withIncome_le`,
   `optimalPolicy_le_of_income_le`.
-* `\label{pr:binding}` (L612–626, L1799–1865): `bindingThreshold`, `timeIter_eq_self_iff`,
-  `optimalPolicy_eq_self_iff`, `optimalPolicy_eq_self_iff_of_marginalInf_eq_zero`.
-* `\label{pr:lb}`, `\label{eq:sbar}` (L632–642, L1868–1903): `optimalPolicy_ge_one_sub_mul`.
-* `\label{pr:concavity}` (L657–665, L1905–2010): `concaveOn_optimalPolicy_wealth`,
+* Proposition 3.3 (L612–626, L1799–1865): `bindingThreshold`, `timeIter_eq_self_iff`,
+  `timeIter_eq_self_of_bindingThresholdMarginal_le`, `optimalPolicy_eq_self_iff`,
+  `optimalPolicy_eq_self_of_bindingThresholdMarginal_le`,
+  `optimalPolicy_eq_self_iff_of_marginalInf_eq_zero`.
+* Proposition 3.4, Eq. (11) (L632–642, L1868–1903): `optimalPolicy_ge_one_sub_mul`.
+* Proposition 3.5 (L657–665, L1905–2010): `concaveOn_optimalPolicy_wealth`,
   `tendsto_optimalPolicy_div_wealth`.
 
 ## Formalization Notes
 
-1. In `\label{pr:binding}` (`arXiv:2603.08663v1`, L612–626, L1799–1865), the threshold formula
+1. In Proposition 3.3 (`arXiv:2603.08663v1`, L612–626, L1799–1865), the threshold formula
    `(u')⁻¹[min{𝔼_{z,θ} β̂ R̂ (u' ∘ c)(Ŷ, Ẑ, θ̂), u'(0)}]` requires
    `u.marginalInf < bindingThresholdMarginal c z θ` (automatic whenever `u.marginalInf = 0`, as
    for CRRA or CARA utility); when `bindingThresholdMarginal c z θ ≤ u.marginalInf`, the
    borrowing constraint binds identically for all `w ∈ M.wealthDomain` (`Tc(w, z, θ) = w`).
-2. In the appendix proof of `\label{pr:concavity}` (`arXiv:2603.08663v1`, L1985), the identity
+2. In the appendix proof of Proposition 3.5 (`arXiv:2603.08663v1`, L1985), the identity
    `𝔼_{z,θ}[h(ŵ_i, ν̂)]^{-γ} = ξ(w_i, z, θ)^{-1/γ}` is a typographical slip for
    `{𝔼_{z,θ}[h(ŵ_i, ν̂)]^{-γ}}^{-1/γ} = ξ(w_i, z, θ)` (used correctly in L2000–2005).
+3. All propositions generalize directly to `ExpectedMonotoneAssump` (`*_of_expected`), with
+   `FiniteExpectationAssump` versions delegating via `hfin.toExpectedMonotoneAssump`.
 -/
 
 public section
@@ -171,13 +182,15 @@ theorem isClosed_isMonotoneSavings :
   exact le_of_tendsto_of_tendsto (tendsto_const_nhds.sub h1) (tendsto_const_nhds.sub h2)
     (Eventually.of_forall fun k ↦ hcSeq k z θ hw)
 
-/-- Time iteration maps every candidate policy `c ∈ 𝒞` into the monotone-savings subspace `𝒞₀`. -/
-theorem isMonotoneSavings_timeIter (hfin : M.FiniteExpectationAssump) (c : M.CandidatePolicy) :
-    M.IsMonotoneSavings (M.timeIter hfin c) := by
+/-- Time iteration maps every candidate policy `c ∈ 𝒞` into the monotone-savings subspace `𝒞₀`
+under `ExpectedMonotoneAssump`. -/
+theorem isMonotoneSavings_timeIter_of_expected (hfin : M.ExpectedMonotoneAssump)
+    (c : M.CandidatePolicy) :
+    M.IsMonotoneSavings (M.timeIterOfExpected hfin c) := by
   intro z θ w₁ w₂ hw
   by_contra! hlt
-  have h1 := M.timeIterRaw_spec hfin c (w₁, z, θ)
-  have h2 := M.timeIterRaw_spec hfin c (w₂, z, θ)
+  have h1 := M.timeIterRaw_spec_of_expected hfin c (w₁, z, θ)
+  have h2 := M.timeIterRaw_spec_of_expected hfin c (w₂, z, θ)
   dsimp only at h1 h2
   set ξ₁ := M.timeIterRaw c (w₁, z, θ)
   set ξ₂ := M.timeIterRaw c (w₂, z, θ)
@@ -195,20 +208,40 @@ theorem isMonotoneSavings_timeIter (hfin : M.FiniteExpectationAssump) (c : M.Can
     exact min_le_min (hexp_le.trans (le_max_left _ _)) le_rfl
   exact (M.marginal_lt_of_lt h1.1 hξ_lt).not_ge hle_rhs2
 
+/-- Time iteration maps every candidate policy `c ∈ 𝒞` into the monotone-savings subspace `𝒞₀`. -/
+theorem isMonotoneSavings_timeIter (hfin : M.FiniteExpectationAssump) (c : M.CandidatePolicy) :
+    M.IsMonotoneSavings (M.timeIter hfin c) :=
+  M.isMonotoneSavings_timeIter_of_expected hfin.toExpectedMonotoneAssump c
+
+/-- **Proposition 3.1 (wealth monotonicity of optimal consumption)** under
+`ExpectedMonotoneAssump`. -/
+theorem monotone_optimalPolicy_wealth_of_expected (hfin : M.ExpectedMonotoneAssump)
+    (hunif : M.UniformSpectralAssump) (z : Z) (θ : StdSimplex ℝ (Fin N)) :
+    Monotone (fun w : M.wealthDomain ↦ M.optimalPolicyOfExpected hfin hunif (w, z, θ)) :=
+  fun _ _ hw ↦ (M.optimalPolicyOfExpected hfin hunif).monotone_wealth z θ hw
+
 /-- **Proposition 3.1 (wealth monotonicity of optimal consumption)**:
 for fixed `(z, θ)`, `w ↦ c*(w, z, θ)` is increasing on `M.wealthDomain`. -/
 theorem monotone_optimalPolicy_wealth (hfin : M.FiniteExpectationAssump)
     (hunif : M.UniformSpectralAssump) (z : Z) (θ : StdSimplex ℝ (Fin N)) :
     Monotone (fun w : M.wealthDomain ↦ M.optimalPolicy hfin hunif (w, z, θ)) :=
-  fun _ _ hw ↦ (M.optimalPolicy hfin hunif).monotone_wealth z θ hw
+  M.monotone_optimalPolicy_wealth_of_expected hfin.toExpectedMonotoneAssump hunif z θ
+
+/-- **Proposition 3.1 (wealth monotonicity of optimal savings)** under
+`ExpectedMonotoneAssump`. -/
+theorem monotone_optimalSavings_wealth_of_expected (hfin : M.ExpectedMonotoneAssump)
+    (hunif : M.UniformSpectralAssump) (z : Z) (θ : StdSimplex ℝ (Fin N)) :
+    Monotone (fun w : M.wealthDomain ↦ w.1 - M.optimalPolicyOfExpected hfin hunif (w, z, θ)) := by
+  have hfix := M.optimalPolicy_fixedPoint_of_expected hfin hunif
+  simpa only [hfix] using
+    M.isMonotoneSavings_timeIter_of_expected hfin (M.optimalPolicyOfExpected hfin hunif) z θ
 
 /-- **Proposition 3.1 (wealth monotonicity of optimal savings)**:
 for fixed `(z, θ)`, `w ↦ w - c*(w, z, θ)` is increasing on `M.wealthDomain`. -/
 theorem monotone_optimalSavings_wealth (hfin : M.FiniteExpectationAssump)
     (hunif : M.UniformSpectralAssump) (z : Z) (θ : StdSimplex ℝ (Fin N)) :
-    Monotone (fun w : M.wealthDomain ↦ w.1 - M.optimalPolicy hfin hunif (w, z, θ)) := by
-  have hfix := M.optimalPolicy_fixedPoint hfin hunif
-  simpa only [hfix] using M.isMonotoneSavings_timeIter hfin (M.optimalPolicy hfin hunif) z θ
+    Monotone (fun w : M.wealthDomain ↦ w.1 - M.optimalPolicy hfin hunif (w, z, θ)) :=
+  M.monotone_optimalSavings_wealth_of_expected hfin.toExpectedMonotoneAssump hunif z θ
 
 end MonotoneWealth
 
@@ -224,56 +257,39 @@ variable {Z : Type*} {N : ℕ} {E : Type*}
 preserving `wealthDomain`, `StateSpace`, and `CandidatePolicy` definitionally. -/
 @[expose] def withIncome (M : SavingsModel Z N E) (Y' : Z → E → ℝ)
     (hY'_meas : ∀ z, Measurable (Y' z)) (hY'_nonneg : ∀ z ε, 0 ≤ Y' z ε) :
-    SavingsModel Z N E where
-  P := M.P
-  stochastic_P := M.stochastic_P
-  π := M.π
-  prob_π := M.prob_π
-  u := M.u
-  β := M.β
-  R := M.R
-  Y := Y'
-  measurable_β := M.measurable_β
-  measurable_R := M.measurable_R
-  measurable_Y := hY'_meas
-  nonneg_β := M.nonneg_β
-  nonneg_R := M.nonneg_R
-  nonneg_Y := hY'_nonneg
+    SavingsModel Z N E :=
+  { M with Y := Y', measurable_Y := hY'_meas, nonneg_Y := hY'_nonneg }
 
 @[simp] lemma withIncome_P (M : SavingsModel Z N E) (Y' : Z → E → ℝ) (hm : ∀ z, Measurable (Y' z))
     (hn : ∀ z ε, 0 ≤ Y' z ε) : (M.withIncome Y' hm hn).P = M.P := rfl
-
 @[simp] lemma withIncome_pi (M : SavingsModel Z N E) (Y' : Z → E → ℝ) (hm : ∀ z, Measurable (Y' z))
     (hn : ∀ z ε, 0 ≤ Y' z ε) : (M.withIncome Y' hm hn).π = M.π := rfl
-
 @[simp] lemma withIncome_u (M : SavingsModel Z N E) (Y' : Z → E → ℝ) (hm : ∀ z, Measurable (Y' z))
     (hn : ∀ z ε, 0 ≤ Y' z ε) : (M.withIncome Y' hm hn).u = M.u := rfl
-
 @[simp] lemma withIncome_beta (M : SavingsModel Z N E) (Y' : Z → E → ℝ)
     (hm : ∀ z, Measurable (Y' z)) (hn : ∀ z ε, 0 ≤ Y' z ε) :
     (M.withIncome Y' hm hn).β = M.β := rfl
-
 @[simp] lemma withIncome_R (M : SavingsModel Z N E) (Y' : Z → E → ℝ) (hm : ∀ z, Measurable (Y' z))
     (hn : ∀ z ε, 0 ≤ Y' z ε) : (M.withIncome Y' hm hn).R = M.R := rfl
-
 @[simp] lemma withIncome_Y (M : SavingsModel Z N E) (Y' : Z → E → ℝ) (hm : ∀ z, Measurable (Y' z))
     (hn : ∀ z ε, 0 ≤ Y' z ε) : (M.withIncome Y' hm hn).Y = Y' := rfl
 
 /-- One-step comparison `T₁ c₁ ≤ T₂ c₂` when `M₂ = M₁.withIncome Y₂` has `Y₁ ≤ Y₂` and
-`c₁ ≤ c₂`. -/
-theorem timeIter_withIncome_le (M : SavingsModel Z N E) {Y₂ : Z → E → ℝ}
+`c₁ ≤ c₂` under `ExpectedMonotoneAssump`. -/
+theorem timeIter_withIncome_le_of_expected (M : SavingsModel Z N E) {Y₂ : Z → E → ℝ}
     (hmY₂ : ∀ z, Measurable (Y₂ z)) (hnY₂ : ∀ z ε, 0 ≤ Y₂ z ε)
     (hY : ∀ z ε, M.Y z ε ≤ Y₂ z ε)
-    (hfin₁ : M.FiniteExpectationAssump)
-    (hfin₂ : (M.withIncome Y₂ hmY₂ hnY₂).FiniteExpectationAssump)
+    (hfin₁ : M.ExpectedMonotoneAssump)
+    (hfin₂ : (M.withIncome Y₂ hmY₂ hnY₂).ExpectedMonotoneAssump)
     {c₁ : M.CandidatePolicy} {c₂ : (M.withIncome Y₂ hmY₂ hnY₂).CandidatePolicy}
     (hc : ∀ s : M.StateSpace, c₁ s ≤ c₂ s) (s : M.StateSpace) :
-    M.timeIter hfin₁ c₁ s ≤ (M.withIncome Y₂ hmY₂ hnY₂).timeIter hfin₂ c₂ s := by
+    M.timeIterOfExpected hfin₁ c₁ s ≤
+      (M.withIncome Y₂ hmY₂ hnY₂).timeIterOfExpected hfin₂ c₂ s := by
   let M₂ := M.withIncome Y₂ hmY₂ hnY₂
   by_contra! hlt
   rcases s with ⟨w, z, θ⟩
-  have h1 := M.timeIterRaw_spec hfin₁ c₁ (w, z, θ)
-  have h2 := M₂.timeIterRaw_spec hfin₂ c₂ (w, z, θ)
+  have h1 := M.timeIterRaw_spec_of_expected hfin₁ c₁ (w, z, θ)
+  have h2 := M₂.timeIterRaw_spec_of_expected hfin₂ c₂ (w, z, θ)
   change M₂.timeIterRaw c₂ (w, z, θ) < M.timeIterRaw c₁ (w, z, θ) at hlt
   set ξ₁ := M.timeIterRaw c₁ (w, z, θ)
   set ξ₂ := M₂.timeIterRaw c₂ (w, z, θ)
@@ -306,6 +322,36 @@ theorem timeIter_withIncome_le (M : SavingsModel Z N E) {Y₂ : Z → E → ℝ}
     exact (min_le_left _ _).trans (max_le_max hexp_le le_rfl)
   exact (M.marginal_lt_of_lt h2.1 hlt).not_ge hm_le
 
+/-- One-step comparison `T₁ c₁ ≤ T₂ c₂` when `M₂ = M₁.withIncome Y₂` has `Y₁ ≤ Y₂` and
+`c₁ ≤ c₂`. -/
+theorem timeIter_withIncome_le (M : SavingsModel Z N E) {Y₂ : Z → E → ℝ}
+    (hmY₂ : ∀ z, Measurable (Y₂ z)) (hnY₂ : ∀ z ε, 0 ≤ Y₂ z ε)
+    (hY : ∀ z ε, M.Y z ε ≤ Y₂ z ε)
+    (hfin₁ : M.FiniteExpectationAssump)
+    (hfin₂ : (M.withIncome Y₂ hmY₂ hnY₂).FiniteExpectationAssump)
+    {c₁ : M.CandidatePolicy} {c₂ : (M.withIncome Y₂ hmY₂ hnY₂).CandidatePolicy}
+    (hc : ∀ s : M.StateSpace, c₁ s ≤ c₂ s) (s : M.StateSpace) :
+    M.timeIter hfin₁ c₁ s ≤ (M.withIncome Y₂ hmY₂ hnY₂).timeIter hfin₂ c₂ s :=
+  M.timeIter_withIncome_le_of_expected hmY₂ hnY₂ hY hfin₁.toExpectedMonotoneAssump
+    hfin₂.toExpectedMonotoneAssump hc s
+
+/-- Iterated comparison `T₁^k c₁ ≤ T₂^k c₂` under `Y₁ ≤ Y₂` and `c₁ ≤ c₂`
+(`ExpectedMonotoneAssump`). -/
+theorem timeIter_iterate_withIncome_le_of_expected (M : SavingsModel Z N E) {Y₂ : Z → E → ℝ}
+    (hmY₂ : ∀ z, Measurable (Y₂ z)) (hnY₂ : ∀ z ε, 0 ≤ Y₂ z ε)
+    (hY : ∀ z ε, M.Y z ε ≤ Y₂ z ε)
+    (hfin₁ : M.ExpectedMonotoneAssump)
+    (hfin₂ : (M.withIncome Y₂ hmY₂ hnY₂).ExpectedMonotoneAssump)
+    {c₁ : M.CandidatePolicy} {c₂ : (M.withIncome Y₂ hmY₂ hnY₂).CandidatePolicy}
+    (hc : ∀ s : M.StateSpace, c₁ s ≤ c₂ s) (k : ℕ) (s : M.StateSpace) :
+    ((M.timeIterOfExpected hfin₁)^[k] c₁) s ≤
+      (((M.withIncome Y₂ hmY₂ hnY₂).timeIterOfExpected hfin₂)^[k] c₂) s := by
+  induction k generalizing s with
+  | zero => exact hc s
+  | succ k ih =>
+    rw [Function.iterate_succ_apply', Function.iterate_succ_apply']
+    exact M.timeIter_withIncome_le_of_expected hmY₂ hnY₂ hY hfin₁ hfin₂ ih s
+
 /-- Iterated comparison `T₁^k c₁ ≤ T₂^k c₂` under `Y₁ ≤ Y₂` and `c₁ ≤ c₂`. -/
 theorem timeIter_iterate_withIncome_le (M : SavingsModel Z N E) {Y₂ : Z → E → ℝ}
     (hmY₂ : ∀ z, Measurable (Y₂ z)) (hnY₂ : ∀ z ε, 0 ≤ Y₂ z ε)
@@ -314,12 +360,27 @@ theorem timeIter_iterate_withIncome_le (M : SavingsModel Z N E) {Y₂ : Z → E 
     (hfin₂ : (M.withIncome Y₂ hmY₂ hnY₂).FiniteExpectationAssump)
     {c₁ : M.CandidatePolicy} {c₂ : (M.withIncome Y₂ hmY₂ hnY₂).CandidatePolicy}
     (hc : ∀ s : M.StateSpace, c₁ s ≤ c₂ s) (k : ℕ) (s : M.StateSpace) :
-    ((M.timeIter hfin₁)^[k] c₁) s ≤ (((M.withIncome Y₂ hmY₂ hnY₂).timeIter hfin₂)^[k] c₂) s := by
-  induction k generalizing s with
-  | zero => exact hc s
-  | succ k ih =>
-    rw [Function.iterate_succ_apply', Function.iterate_succ_apply']
-    exact M.timeIter_withIncome_le hmY₂ hnY₂ hY hfin₁ hfin₂ ih s
+    ((M.timeIter hfin₁)^[k] c₁) s ≤ (((M.withIncome Y₂ hmY₂ hnY₂).timeIter hfin₂)^[k] c₂) s :=
+  M.timeIter_iterate_withIncome_le_of_expected hmY₂ hnY₂ hY hfin₁.toExpectedMonotoneAssump
+    hfin₂.toExpectedMonotoneAssump hc k s
+
+/-- **Proposition 3.2 (income monotonicity, `withIncome` form)** under `ExpectedMonotoneAssump`.
+-/
+theorem optimalPolicy_withIncome_le_of_expected (M : SavingsModel Z N E) {Y₂ : Z → E → ℝ}
+    (hmY₂ : ∀ z, Measurable (Y₂ z)) (hnY₂ : ∀ z ε, 0 ≤ Y₂ z ε)
+    (hY : ∀ z ε, M.Y z ε ≤ Y₂ z ε)
+    (hfin₁ : M.ExpectedMonotoneAssump) (hunif₁ : M.UniformSpectralAssump)
+    (hfin₂ : (M.withIncome Y₂ hmY₂ hnY₂).ExpectedMonotoneAssump)
+    (hunif₂ : (M.withIncome Y₂ hmY₂ hnY₂).UniformSpectralAssump)
+    (s : M.StateSpace) :
+    M.optimalPolicyOfExpected hfin₁ hunif₁ s ≤
+      (M.withIncome Y₂ hmY₂ hnY₂).optimalPolicyOfExpected hfin₂ hunif₂ s :=
+  le_of_tendsto_of_tendsto
+    (M.tendsto_timeIter_iterate_apply_of_expected hfin₁ hunif₁ M.idPolicy s)
+    ((M.withIncome Y₂ hmY₂ hnY₂).tendsto_timeIter_iterate_apply_of_expected hfin₂ hunif₂
+      (M.withIncome Y₂ hmY₂ hnY₂).idPolicy s)
+    (Eventually.of_forall fun k ↦
+      M.timeIter_iterate_withIncome_le_of_expected hmY₂ hnY₂ hY hfin₁ hfin₂ (fun _ ↦ le_rfl) k s)
 
 /-- **Proposition 3.2 (income monotonicity, `withIncome` form)**:
 increasing the nonfinancial income process pointwise raises the optimal consumption policy. -/
@@ -332,12 +393,31 @@ theorem optimalPolicy_withIncome_le (M : SavingsModel Z N E) {Y₂ : Z → E →
     (s : M.StateSpace) :
     M.optimalPolicy hfin₁ hunif₁ s ≤
       (M.withIncome Y₂ hmY₂ hnY₂).optimalPolicy hfin₂ hunif₂ s :=
-  le_of_tendsto_of_tendsto
-    (M.tendsto_timeIter_iterate_apply hfin₁ hunif₁ M.idPolicy s)
-    ((M.withIncome Y₂ hmY₂ hnY₂).tendsto_timeIter_iterate_apply hfin₂ hunif₂
-      (M.withIncome Y₂ hmY₂ hnY₂).idPolicy s)
-    (Eventually.of_forall fun k ↦
-      M.timeIter_iterate_withIncome_le hmY₂ hnY₂ hY hfin₁ hfin₂ (fun _ ↦ le_rfl) k s)
+  M.optimalPolicy_withIncome_le_of_expected hmY₂ hnY₂ hY hfin₁.toExpectedMonotoneAssump hunif₁
+    hfin₂.toExpectedMonotoneAssump hunif₂ s
+
+/-- **Proposition 3.2 (income monotonicity, general form)** under `ExpectedMonotoneAssump`. -/
+theorem optimalPolicy_le_of_income_le_of_expected {M₁ M₂ : SavingsModel Z N E}
+    (hP : M₁.P = M₂.P) (hπ : M₁.π = M₂.π) (hu : M₁.u = M₂.u)
+    (hβ : M₁.β = M₂.β) (hR : M₁.R = M₂.R)
+    (hY : ∀ z ε, M₁.Y z ε ≤ M₂.Y z ε)
+    (hfin₁ : M₁.ExpectedMonotoneAssump) (hunif₁ : M₁.UniformSpectralAssump)
+    (hfin₂ : M₂.ExpectedMonotoneAssump) (hunif₂ : M₂.UniformSpectralAssump)
+    {w : ℝ} (hw : w ∈ M₁.wealthDomain) (z : Z) (θ : StdSimplex ℝ (Fin N)) :
+    M₁.evalPolicyAt (M₁.optimalPolicyOfExpected hfin₁ hunif₁) w z θ ≤
+      M₂.evalPolicyAt (M₂.optimalPolicyOfExpected hfin₂ hunif₂) w z θ := by
+  rcases M₁ with ⟨P₁, hst₁, π₁, hp₁, u₁, β₁, R₁, Y₁, hmβ₁, hmR₁, hmY₁, hnβ₁, hnR₁, hnY₁⟩
+  rcases M₂ with ⟨P₂, hst₂, π₂, hp₂, u₂, β₂, R₂, Y₂, hmβ₂, hmR₂, hmY₂, hnβ₂, hnR₂, hnY₂⟩
+  dsimp only at hP hπ hu hβ hR hY
+  subst hP hπ hu hβ hR
+  let M₁' : SavingsModel Z N E :=
+    ⟨P₁, hst₁, π₁, hp₁, u₁, β₁, R₁, Y₁, hmβ₁, hmR₁, hmY₁, hnβ₁, hnR₁, hnY₁⟩
+  change M₁'.evalPolicyAt (M₁'.optimalPolicyOfExpected hfin₁ hunif₁) w z θ ≤
+    (M₁'.withIncome Y₂ hmY₂ hnY₂).evalPolicyAt
+      ((M₁'.withIncome Y₂ hmY₂ hnY₂).optimalPolicyOfExpected hfin₂ hunif₂) w z θ
+  rw [M₁'.evalPolicyAt_of_mem _ hw, (M₁'.withIncome Y₂ hmY₂ hnY₂).evalPolicyAt_of_mem _ hw]
+  exact M₁'.optimalPolicy_withIncome_le_of_expected hmY₂ hnY₂ hY hfin₁ hunif₁ hfin₂ hunif₂
+    (⟨w, hw⟩, z, θ)
 
 /-- **Proposition 3.2 (income monotonicity, general form)**:
 for two models `M₁, M₂` sharing `(P, π, u, β, R)` with `M₁.Y ≤ M₂.Y`, `c₁* ≤ c₂*` pointwise on
@@ -350,18 +430,9 @@ theorem optimalPolicy_le_of_income_le {M₁ M₂ : SavingsModel Z N E}
     (hfin₂ : M₂.FiniteExpectationAssump) (hunif₂ : M₂.UniformSpectralAssump)
     {w : ℝ} (hw : w ∈ M₁.wealthDomain) (z : Z) (θ : StdSimplex ℝ (Fin N)) :
     M₁.evalPolicyAt (M₁.optimalPolicy hfin₁ hunif₁) w z θ ≤
-      M₂.evalPolicyAt (M₂.optimalPolicy hfin₂ hunif₂) w z θ := by
-  rcases M₁ with ⟨P₁, hst₁, π₁, hp₁, u₁, β₁, R₁, Y₁, hmβ₁, hmR₁, hmY₁, hnβ₁, hnR₁, hnY₁⟩
-  rcases M₂ with ⟨P₂, hst₂, π₂, hp₂, u₂, β₂, R₂, Y₂, hmβ₂, hmR₂, hmY₂, hnβ₂, hnR₂, hnY₂⟩
-  dsimp only at hP hπ hu hβ hR hY
-  subst hP hπ hu hβ hR
-  let M₁' : SavingsModel Z N E :=
-    ⟨P₁, hst₁, π₁, hp₁, u₁, β₁, R₁, Y₁, hmβ₁, hmR₁, hmY₁, hnβ₁, hnR₁, hnY₁⟩
-  change M₁'.evalPolicyAt (M₁'.optimalPolicy hfin₁ hunif₁) w z θ ≤
-    (M₁'.withIncome Y₂ hmY₂ hnY₂).evalPolicyAt
-      ((M₁'.withIncome Y₂ hmY₂ hnY₂).optimalPolicy hfin₂ hunif₂) w z θ
-  rw [M₁'.evalPolicyAt_of_mem _ hw, (M₁'.withIncome Y₂ hmY₂ hnY₂).evalPolicyAt_of_mem _ hw]
-  exact M₁'.optimalPolicy_withIncome_le hmY₂ hnY₂ hY hfin₁ hunif₁ hfin₂ hunif₂ (⟨w, hw⟩, z, θ)
+      M₂.evalPolicyAt (M₂.optimalPolicy hfin₂ hunif₂) w z θ :=
+  optimalPolicy_le_of_income_le_of_expected hP hπ hu hβ hR hY hfin₁.toExpectedMonotoneAssump
+    hunif₁ hfin₂.toExpectedMonotoneAssump hunif₂ hw z θ
 
 end MonotoneIncome
 
@@ -423,9 +494,9 @@ lemma bindingThreshold_def (c : M.StateSpace → ℝ) (z : Z) (θ : StdSimplex �
 lemma bindingThreshold_nonneg (c : M.StateSpace → ℝ) (z : Z) (θ : StdSimplex ℝ (Fin N)) :
     0 ≤ M.bindingThreshold c z θ := M.u.invMarginal_nonneg _
 
-/-- Under `FiniteExpectationAssump`, `𝔼_{z,θ}[β̂ R̂ (u'_+ ∘ c)(Ŷ, Ẑ, θ̂)] > 0` for every candidate
-policy `c ∈ 𝒞`. -/
-theorem zero_lt_expectedNextMarginal_self (hfin : M.FiniteExpectationAssump)
+/-- Under `ExpectedMonotoneAssump`, `𝔼_{z,θ}[β̂ R̂ (u'_+ ∘ c)(Ŷ, Ẑ, θ̂)] > 0` for every
+candidate policy `c ∈ 𝒞`. -/
+theorem zero_lt_expectedNextMarginal_self_of_expected (hfin : M.ExpectedMonotoneAssump)
     (c : M.CandidatePolicy) (w : M.wealthDomain) (z : Z) (θ : StdSimplex ℝ (Fin N)) :
     0 < M.expectedNextMarginal c w.1 w z θ := by
   let _ := M.prob_π
@@ -466,20 +537,34 @@ theorem zero_lt_expectedNextMarginal_self (hfin : M.FiniteExpectationAssump)
           (bayesUpdate M.P (fun i a b ↦ (M.stochastic_P i).1 a b) θ z z'') ∂M.π)
     (fun _ _ ↦ bot_le) (Finset.mem_univ z'))
 
+/-- Under `FiniteExpectationAssump`, `𝔼_{z,θ}[β̂ R̂ (u'_+ ∘ c)(Ŷ, Ẑ, θ̂)] > 0` for every candidate
+policy `c ∈ 𝒞`. -/
+theorem zero_lt_expectedNextMarginal_self (hfin : M.FiniteExpectationAssump)
+    (c : M.CandidatePolicy) (w : M.wealthDomain) (z : Z) (θ : StdSimplex ℝ (Fin N)) :
+    0 < M.expectedNextMarginal c w.1 w z θ :=
+  M.zero_lt_expectedNextMarginal_self_of_expected hfin.toExpectedMonotoneAssump c w z θ
+
+/-- Under `ExpectedMonotoneAssump`, `M.bindingThresholdMarginal c z θ > 0` for every candidate
+policy `c ∈ 𝒞`. -/
+theorem zero_lt_bindingThresholdMarginal_of_expected (hfin : M.ExpectedMonotoneAssump)
+    (c : M.CandidatePolicy) (z : Z) (θ : StdSimplex ℝ (Fin N)) :
+    0 < M.bindingThresholdMarginal c z θ := by
+  rw [M.bindingThresholdMarginal_eq_min_self c ⟨1, M.mem_wealthDomain_of_pos zero_lt_one⟩]
+  exact lt_min (M.zero_lt_expectedNextMarginal_self_of_expected hfin c _ z θ) M.u.marginalAtZero_pos
+
 /-- Under `FiniteExpectationAssump`, `M.bindingThresholdMarginal c z θ > 0` for every candidate
 policy `c ∈ 𝒞`. -/
 theorem zero_lt_bindingThresholdMarginal (hfin : M.FiniteExpectationAssump)
     (c : M.CandidatePolicy) (z : Z) (θ : StdSimplex ℝ (Fin N)) :
-    0 < M.bindingThresholdMarginal c z θ := by
-  rw [M.bindingThresholdMarginal_eq_min_self c ⟨1, M.mem_wealthDomain_of_pos zero_lt_one⟩]
-  exact lt_min (M.zero_lt_expectedNextMarginal_self hfin c _ z θ) M.u.marginalAtZero_pos
+    0 < M.bindingThresholdMarginal c z θ :=
+  M.zero_lt_bindingThresholdMarginal_of_expected hfin.toExpectedMonotoneAssump c z θ
 
-/-- **Proposition 3.3 (binding threshold for `T c`)**: whenever
+/-- **Proposition 3.3 (binding threshold for `T c`)** under `ExpectedMonotoneAssump`: whenever
 `M.u.marginalInf < M.bindingThresholdMarginal c z θ`, `T c (w, z, θ) = w ↔ w ≤ w̄_c(z, θ)`. -/
-theorem timeIter_eq_self_iff (hfin : M.FiniteExpectationAssump) (c : M.CandidatePolicy)
+theorem timeIter_eq_self_iff_of_expected (hfin : M.ExpectedMonotoneAssump) (c : M.CandidatePolicy)
     (z : Z) (θ : StdSimplex ℝ (Fin N))
     (hlt : M.u.marginalInf < M.bindingThresholdMarginal c z θ) (w : M.wealthDomain) :
-    M.timeIter hfin c (w, z, θ) = w.1 ↔ w.1 ≤ M.bindingThreshold c z θ := by
+    M.timeIterOfExpected hfin c (w, z, θ) = w.1 ↔ w.1 ≤ M.bindingThreshold c z θ := by
   have hw0 := M.nonneg_of_mem_wealthDomain w.2
   have hw_le_zero : M.u.marginal w.1 ≤ M.u.marginalAtZero :=
     (M.u.marginal_antitone hw0).trans_eq M.u.marginal_zero
@@ -488,29 +573,55 @@ theorem timeIter_eq_self_iff (hfin : M.FiniteExpectationAssump) (c : M.Candidate
     M.bindingThresholdMarginal_eq_min_self c w z θ]
   constructor
   · intro heq
-    have hspec := (M.timeIter_eq_iff hfin c (w, z, θ) w.1).mp heq
+    have hspec := (M.timeIter_eq_iff_of_expected hfin c (w, z, θ) w.1).mp heq
     rw [hspec.2.2, eulerRHS_def]
     exact min_le_min (le_max_left _ _) le_rfl
   · intro hmin
-    refine (M.timeIter_eq_iff hfin c (w, z, θ) w.1).mpr ⟨hw0, le_rfl, ?_⟩
+    refine (M.timeIter_eq_iff_of_expected hfin c (w, z, θ) w.1).mpr ⟨hw0, le_rfl, ?_⟩
     rw [eulerRHS_def]
     exact (min_max_eq_of_min_le hw_le_zero hmin).symm
 
-/-- Boundary case of Proposition 3.3 when `M.bindingThresholdMarginal c z θ ≤ M.u.marginalInf`:
-the borrowing constraint binds identically for every `w ∈ M.wealthDomain`. -/
-theorem timeIter_eq_self_of_bindingThresholdMarginal_le (hfin : M.FiniteExpectationAssump)
-    (c : M.CandidatePolicy) (z : Z) (θ : StdSimplex ℝ (Fin N))
+/-- **Proposition 3.3 (binding threshold for `T c`)**: whenever
+`M.u.marginalInf < M.bindingThresholdMarginal c z θ`, `T c (w, z, θ) = w ↔ w ≤ w̄_c(z, θ)`. -/
+theorem timeIter_eq_self_iff (hfin : M.FiniteExpectationAssump) (c : M.CandidatePolicy)
+    (z : Z) (θ : StdSimplex ℝ (Fin N))
+    (hlt : M.u.marginalInf < M.bindingThresholdMarginal c z θ) (w : M.wealthDomain) :
+    M.timeIter hfin c (w, z, θ) = w.1 ↔ w.1 ≤ M.bindingThreshold c z θ :=
+  M.timeIter_eq_self_iff_of_expected hfin.toExpectedMonotoneAssump c z θ hlt w
+
+/-- Boundary case of Proposition 3.3 under `ExpectedMonotoneAssump` when
+`M.bindingThresholdMarginal c z θ ≤ M.u.marginalInf`. -/
+theorem timeIter_eq_self_of_bindingThresholdMarginal_le_of_expected
+    (hfin : M.ExpectedMonotoneAssump) (c : M.CandidatePolicy) (z : Z) (θ : StdSimplex ℝ (Fin N))
     (hle : M.bindingThresholdMarginal c z θ ≤ M.u.marginalInf) (w : M.wealthDomain) :
-    M.timeIter hfin c (w, z, θ) = w.1 := by
+    M.timeIterOfExpected hfin c (w, z, θ) = w.1 := by
   have hw0 := M.nonneg_of_mem_wealthDomain w.2
   have hw_le_zero : M.u.marginal w.1 ≤ M.u.marginalAtZero :=
     (M.u.marginal_antitone hw0).trans_eq M.u.marginal_zero
   have hmin : min (M.expectedNextMarginal c w.1 w z θ) M.u.marginalAtZero ≤ M.u.marginal w.1 := by
     rw [← M.bindingThresholdMarginal_eq_min_self c w z θ]
     exact hle.trans (M.marginalInf_lt_of_mem_wealthDomain).le
-  refine (M.timeIter_eq_iff hfin c (w, z, θ) w.1).mpr ⟨hw0, le_rfl, ?_⟩
+  refine (M.timeIter_eq_iff_of_expected hfin c (w, z, θ) w.1).mpr ⟨hw0, le_rfl, ?_⟩
   rw [eulerRHS_def]
   exact (min_max_eq_of_min_le hw_le_zero hmin).symm
+
+/-- Boundary case of Proposition 3.3 when `M.bindingThresholdMarginal c z θ ≤ M.u.marginalInf`:
+the borrowing constraint binds identically for every `w ∈ M.wealthDomain`. -/
+theorem timeIter_eq_self_of_bindingThresholdMarginal_le (hfin : M.FiniteExpectationAssump)
+    (c : M.CandidatePolicy) (z : Z) (θ : StdSimplex ℝ (Fin N))
+    (hle : M.bindingThresholdMarginal c z θ ≤ M.u.marginalInf) (w : M.wealthDomain) :
+    M.timeIter hfin c (w, z, θ) = w.1 :=
+  M.timeIter_eq_self_of_bindingThresholdMarginal_le_of_expected
+    hfin.toExpectedMonotoneAssump c z θ hle w
+
+/-- Unconditional Proposition 3.3 threshold equivalence for `T c` whenever `u'_+(∞) = 0` under
+`ExpectedMonotoneAssump`. -/
+theorem timeIter_eq_self_iff_of_marginalInf_eq_zero_of_expected (hfin : M.ExpectedMonotoneAssump)
+    (hinf : M.u.marginalInf = 0) (c : M.CandidatePolicy) (w : M.wealthDomain) (z : Z)
+    (θ : StdSimplex ℝ (Fin N)) :
+    M.timeIterOfExpected hfin c (w, z, θ) = w.1 ↔ w.1 ≤ M.bindingThreshold c z θ :=
+  M.timeIter_eq_self_iff_of_expected hfin c z θ
+    (hinf ▸ M.zero_lt_bindingThresholdMarginal_of_expected hfin c z θ) w
 
 /-- Unconditional Proposition 3.3 threshold equivalence for `T c` whenever `u'_+(∞) = 0` (such as
 CRRA or CARA utility). -/
@@ -518,7 +629,20 @@ theorem timeIter_eq_self_iff_of_marginalInf_eq_zero (hfin : M.FiniteExpectationA
     (hinf : M.u.marginalInf = 0) (c : M.CandidatePolicy) (w : M.wealthDomain) (z : Z)
     (θ : StdSimplex ℝ (Fin N)) :
     M.timeIter hfin c (w, z, θ) = w.1 ↔ w.1 ≤ M.bindingThreshold c z θ :=
-  M.timeIter_eq_self_iff hfin c z θ (hinf ▸ M.zero_lt_bindingThresholdMarginal hfin c z θ) w
+  M.timeIter_eq_self_iff_of_marginalInf_eq_zero_of_expected
+    hfin.toExpectedMonotoneAssump hinf c w z θ
+
+/-- **Proposition 3.3 (binding threshold for `c*`)** under `ExpectedMonotoneAssump`. -/
+theorem optimalPolicy_eq_self_iff_of_expected (hfin : M.ExpectedMonotoneAssump)
+    (hunif : M.UniformSpectralAssump) (z : Z) (θ : StdSimplex ℝ (Fin N))
+    (hlt : M.u.marginalInf < M.bindingThresholdMarginal
+      (M.optimalPolicyOfExpected hfin hunif) z θ)
+    (w : M.wealthDomain) :
+    M.optimalPolicyOfExpected hfin hunif (w, z, θ) = w.1 ↔
+      w.1 ≤ M.bindingThreshold (M.optimalPolicyOfExpected hfin hunif) z θ := by
+  have hfix := M.optimalPolicy_fixedPoint_of_expected hfin hunif
+  conv_lhs => rw [← hfix]
+  exact M.timeIter_eq_self_iff_of_expected hfin (M.optimalPolicyOfExpected hfin hunif) z θ hlt w
 
 /-- **Proposition 3.3 (binding threshold for `c*`)**: whenever
 `M.u.marginalInf < M.bindingThresholdMarginal c* z θ`, `c*(w, z, θ) = w ↔ w ≤ w̄(z, θ)`. -/
@@ -527,10 +651,22 @@ theorem optimalPolicy_eq_self_iff (hfin : M.FiniteExpectationAssump)
     (hlt : M.u.marginalInf < M.bindingThresholdMarginal (M.optimalPolicy hfin hunif) z θ)
     (w : M.wealthDomain) :
     M.optimalPolicy hfin hunif (w, z, θ) = w.1 ↔
-      w.1 ≤ M.bindingThreshold (M.optimalPolicy hfin hunif) z θ := by
-  have hfix := M.optimalPolicy_fixedPoint hfin hunif
+      w.1 ≤ M.bindingThreshold (M.optimalPolicy hfin hunif) z θ :=
+  M.optimalPolicy_eq_self_iff_of_expected hfin.toExpectedMonotoneAssump hunif z θ hlt w
+
+/-- Boundary case of Proposition 3.3 for `c*` under `ExpectedMonotoneAssump` when
+`M.bindingThresholdMarginal c* z θ ≤ u'_+(∞)`. -/
+theorem optimalPolicy_eq_self_of_bindingThresholdMarginal_le_of_expected
+    (hfin : M.ExpectedMonotoneAssump) (hunif : M.UniformSpectralAssump) (z : Z)
+    (θ : StdSimplex ℝ (Fin N))
+    (hle : M.bindingThresholdMarginal (M.optimalPolicyOfExpected hfin hunif) z θ ≤
+      M.u.marginalInf)
+    (w : M.wealthDomain) :
+    M.optimalPolicyOfExpected hfin hunif (w, z, θ) = w.1 := by
+  have hfix := M.optimalPolicy_fixedPoint_of_expected hfin hunif
   conv_lhs => rw [← hfix]
-  exact M.timeIter_eq_self_iff hfin (M.optimalPolicy hfin hunif) z θ hlt w
+  exact M.timeIter_eq_self_of_bindingThresholdMarginal_le_of_expected
+    hfin (M.optimalPolicyOfExpected hfin hunif) z θ hle w
 
 /-- Boundary case of Proposition 3.3 for `c*` when `M.bindingThresholdMarginal c* z θ ≤ u'_+(∞)`:
 `c*(w, z, θ) = w` for every `w ∈ M.wealthDomain`. -/
@@ -538,11 +674,20 @@ theorem optimalPolicy_eq_self_of_bindingThresholdMarginal_le (hfin : M.FiniteExp
     (hunif : M.UniformSpectralAssump) (z : Z) (θ : StdSimplex ℝ (Fin N))
     (hle : M.bindingThresholdMarginal (M.optimalPolicy hfin hunif) z θ ≤ M.u.marginalInf)
     (w : M.wealthDomain) :
-    M.optimalPolicy hfin hunif (w, z, θ) = w.1 := by
-  have hfix := M.optimalPolicy_fixedPoint hfin hunif
-  conv_lhs => rw [← hfix]
-  exact M.timeIter_eq_self_of_bindingThresholdMarginal_le
-    hfin (M.optimalPolicy hfin hunif) z θ hle w
+    M.optimalPolicy hfin hunif (w, z, θ) = w.1 :=
+  M.optimalPolicy_eq_self_of_bindingThresholdMarginal_le_of_expected
+    hfin.toExpectedMonotoneAssump hunif z θ hle w
+
+/-- Unconditional Proposition 3.3 threshold equivalence for `c*` whenever `u'_+(∞) = 0` under
+`ExpectedMonotoneAssump`. -/
+theorem optimalPolicy_eq_self_iff_of_marginalInf_eq_zero_of_expected
+    (hfin : M.ExpectedMonotoneAssump) (hunif : M.UniformSpectralAssump)
+    (hinf : M.u.marginalInf = 0) (w : M.wealthDomain) (z : Z) (θ : StdSimplex ℝ (Fin N)) :
+    M.optimalPolicyOfExpected hfin hunif (w, z, θ) = w.1 ↔
+      w.1 ≤ M.bindingThreshold (M.optimalPolicyOfExpected hfin hunif) z θ :=
+  M.optimalPolicy_eq_self_iff_of_expected hfin hunif z θ
+    (hinf ▸ M.zero_lt_bindingThresholdMarginal_of_expected hfin
+      (M.optimalPolicyOfExpected hfin hunif) z θ) w
 
 /-- Unconditional Proposition 3.3 threshold equivalence for `c*` whenever `u'_+(∞) = 0` (such as
 CRRA or CARA utility). -/
@@ -551,8 +696,8 @@ theorem optimalPolicy_eq_self_iff_of_marginalInf_eq_zero (hfin : M.FiniteExpecta
     (z : Z) (θ : StdSimplex ℝ (Fin N)) :
     M.optimalPolicy hfin hunif (w, z, θ) = w.1 ↔
       w.1 ≤ M.bindingThreshold (M.optimalPolicy hfin hunif) z θ :=
-  M.optimalPolicy_eq_self_iff hfin hunif z θ
-    (hinf ▸ M.zero_lt_bindingThresholdMarginal hfin (M.optimalPolicy hfin hunif) z θ) w
+  M.optimalPolicy_eq_self_iff_of_marginalInf_eq_zero_of_expected
+    hfin.toExpectedMonotoneAssump hunif hinf w z θ
 
 end BindingThreshold
 
@@ -565,8 +710,9 @@ variable {Z : Type*} {N : ℕ} {E : Type*}
   [MeasurableSpace Z] [MeasurableSingletonClass Z] [NeZero N] [MeasurableSpace E]
   (M : SavingsModel Z N E)
 
-/-- Invariance of the uniform linear lower-bound set `𝒞₁` under `T`. -/
-theorem timeIter_ge_one_sub_mul (hfin : M.FiniteExpectationAssump) {sBar : ℝ}
+/-- Invariance of the uniform linear lower-bound set `𝒞₁` under `T` (`ExpectedMonotoneAssump`).
+-/
+theorem timeIter_ge_one_sub_mul_of_expected (hfin : M.ExpectedMonotoneAssump) {sBar : ℝ}
     (hsBar : sBar ∈ Set.Ioo (0 : ℝ) 1)
     (hbound : ∀ (w : ℝ), 0 < w → ∀ z θ,
       (∑ z', ENNReal.ofReal (subjectiveTransition M.P θ z z') *
@@ -574,7 +720,7 @@ theorem timeIter_ge_one_sub_mul (hfin : M.FiniteExpectationAssump) {sBar : ℝ}
           M.u.marginal (sBar * M.R z' ε' * w) ∂M.π) ≤ M.u.marginal w)
     {c : M.CandidatePolicy} (hc : ∀ s : M.StateSpace, (1 - sBar) * s.1.1 ≤ c s)
     (s : M.StateSpace) :
-    (1 - sBar) * s.1.1 ≤ M.timeIter hfin c s := by
+    (1 - sBar) * s.1.1 ≤ M.timeIterOfExpected hfin c s := by
   by_contra! hlt
   rcases s with ⟨w, z, θ⟩
   have h1s_pos : 0 < 1 - sBar := sub_pos.mpr hsBar.2
@@ -582,13 +728,13 @@ theorem timeIter_ge_one_sub_mul (hfin : M.FiniteExpectationAssump) {sBar : ℝ}
     by_contra! hw_np
     have hw0 : w.1 = 0 := le_antisymm hw_np (M.nonneg_of_mem_wealthDomain w.2)
     rw [hw0, mul_zero] at hlt
-    exact hlt.not_ge ((M.timeIter hfin c).nonneg (w, z, θ))
+    exact hlt.not_ge ((M.timeIterOfExpected hfin c).nonneg (w, z, θ))
   have hlb_pos : 0 < (1 - sBar) * w.1 := mul_pos h1s_pos hw_pos
   have hlb_lt_w : (1 - sBar) * w.1 < w.1 := by nlinarith [hsBar.1]
-  set ξ := M.timeIter hfin c (w, z, θ)
-  have hξ_nn : 0 ≤ ξ := (M.timeIter hfin c).nonneg (w, z, θ)
+  set ξ := M.timeIterOfExpected hfin c (w, z, θ)
+  have hξ_nn : 0 ≤ ξ := (M.timeIterOfExpected hfin c).nonneg (w, z, θ)
   have hξ_lt_w : ξ < w.1 := hlt.trans hlb_lt_w
-  have hspec := (M.timeIter_eq_iff hfin c (w, z, θ) ξ).mp rfl
+  have hspec := (M.timeIter_eq_iff_of_expected hfin c (w, z, θ) ξ).mp rfl
   have hm_eq : M.u.marginal ξ = min (M.expectedNextMarginal c ξ w z θ) M.u.marginalAtZero :=
     clamp_eq_min_of_lt hspec.2.2 (M.marginal_lt_of_lt hξ_nn hξ_lt_w)
   have hexp_le : M.expectedNextMarginal c ξ w z θ ≤ M.u.marginal ((1 - sBar) * w.1) := by
@@ -613,19 +759,30 @@ theorem timeIter_ge_one_sub_mul (hfin : M.FiniteExpectationAssump) {sBar : ℝ}
   exact (M.marginal_lt_of_lt hξ_nn hlt).not_ge
     (hm_eq ▸ (min_le_left _ _).trans hexp_le)
 
-/-- **Proposition 3.4 (uniform lower bound on optimal consumption)**: if `s̄ ∈ (0, 1)` satisfies
-`\eqref{eq:sbar}`, then `c*(w, z, θ) ≥ (1 - s̄) w`
-everywhere on `M.StateSpace`. -/
-theorem optimalPolicy_ge_one_sub_mul (hfin : M.FiniteExpectationAssump)
+/-- Invariance of the uniform linear lower-bound set `𝒞₁` under `T`. -/
+theorem timeIter_ge_one_sub_mul (hfin : M.FiniteExpectationAssump) {sBar : ℝ}
+    (hsBar : sBar ∈ Set.Ioo (0 : ℝ) 1)
+    (hbound : ∀ (w : ℝ), 0 < w → ∀ z θ,
+      (∑ z', ENNReal.ofReal (subjectiveTransition M.P θ z z') *
+        ∫⁻ ε', ENNReal.ofReal (M.β z' ε' * M.R z' ε') *
+          M.u.marginal (sBar * M.R z' ε' * w) ∂M.π) ≤ M.u.marginal w)
+    {c : M.CandidatePolicy} (hc : ∀ s : M.StateSpace, (1 - sBar) * s.1.1 ≤ c s)
+    (s : M.StateSpace) :
+    (1 - sBar) * s.1.1 ≤ M.timeIter hfin c s :=
+  M.timeIter_ge_one_sub_mul_of_expected hfin.toExpectedMonotoneAssump hsBar hbound hc s
+
+/-- **Proposition 3.4 (uniform lower bound on optimal consumption)** under
+`ExpectedMonotoneAssump`. -/
+theorem optimalPolicy_ge_one_sub_mul_of_expected (hfin : M.ExpectedMonotoneAssump)
     (hunif : M.UniformSpectralAssump) {sBar : ℝ} (hsBar : sBar ∈ Set.Ioo (0 : ℝ) 1)
     (hbound : ∀ (w : ℝ), 0 < w → ∀ z θ,
       (∑ z', ENNReal.ofReal (subjectiveTransition M.P θ z z') *
         ∫⁻ ε', ENNReal.ofReal (M.β z' ε' * M.R z' ε') *
           M.u.marginal (sBar * M.R z' ε' * w) ∂M.π) ≤ M.u.marginal w)
     (s : M.StateSpace) :
-    (1 - sBar) * s.1.1 ≤ M.optimalPolicy hfin hunif s := by
+    (1 - sBar) * s.1.1 ≤ M.optimalPolicyOfExpected hfin hunif s := by
   have hiter : ∀ (k : ℕ) (s' : M.StateSpace),
-      (1 - sBar) * s'.1.1 ≤ ((M.timeIter hfin)^[k] M.idPolicy) s' := by
+      (1 - sBar) * s'.1.1 ≤ ((M.timeIterOfExpected hfin)^[k] M.idPolicy) s' := by
     intro k
     induction k with
     | zero =>
@@ -635,9 +792,23 @@ theorem optimalPolicy_ge_one_sub_mul (hfin : M.FiniteExpectationAssump)
     | succ k ih =>
       intro s'
       rw [Function.iterate_succ_apply']
-      exact M.timeIter_ge_one_sub_mul hfin hsBar hbound ih s'
-  exact ge_of_tendsto (M.tendsto_timeIter_iterate_apply hfin hunif M.idPolicy s)
+      exact M.timeIter_ge_one_sub_mul_of_expected hfin hsBar hbound ih s'
+  exact ge_of_tendsto
+    (M.tendsto_timeIter_iterate_apply_of_expected hfin hunif M.idPolicy s)
     (Eventually.of_forall fun k ↦ hiter k s)
+
+/-- **Proposition 3.4 (uniform lower bound on optimal consumption)**: if `s̄ ∈ (0, 1)` satisfies
+the uniform Euler bound (Eq. (11)), then `c*(w, z, θ) ≥ (1 - s̄) w` everywhere on `M.StateSpace`. -/
+theorem optimalPolicy_ge_one_sub_mul (hfin : M.FiniteExpectationAssump)
+    (hunif : M.UniformSpectralAssump) {sBar : ℝ} (hsBar : sBar ∈ Set.Ioo (0 : ℝ) 1)
+    (hbound : ∀ (w : ℝ), 0 < w → ∀ z θ,
+      (∑ z', ENNReal.ofReal (subjectiveTransition M.P θ z z') *
+        ∫⁻ ε', ENNReal.ofReal (M.β z' ε' * M.R z' ε') *
+          M.u.marginal (sBar * M.R z' ε' * w) ∂M.π) ≤ M.u.marginal w)
+    (s : M.StateSpace) :
+    (1 - sBar) * s.1.1 ≤ M.optimalPolicy hfin hunif s :=
+  M.optimalPolicy_ge_one_sub_mul_of_expected
+    hfin.toExpectedMonotoneAssump hunif hsBar hbound s
 
 end LowerBound
 
@@ -720,12 +891,12 @@ private lemma evalPolicyAt_monotone_real (M : SavingsModel Z N E) (c : M.Candida
     · rw [M.evalPolicyAt_of_notMem c h2]
 
 private lemma timeIter_crra_concaveOn_tail (M : SavingsModel Z N E) {γ : ℝ} (hγ : 0 < γ)
-    (hu : M.u = crraUtility γ hγ) (hfin : M.FiniteExpectationAssump)
+    (hu : M.u = crraUtility γ hγ) (hfin : M.ExpectedMonotoneAssump)
     {c : M.CandidatePolicy}
     (hc : ∀ z' θ', ConcaveOn ℝ M.wealthDomain (fun w ↦ M.evalPolicyAt c w z' θ'))
     (z : Z) (θ : StdSimplex ℝ (Fin N)) :
     ConcaveOn ℝ (Set.Ioi (M.bindingThreshold c z θ))
-      (fun w ↦ M.evalPolicyAt (M.timeIter hfin c) w z θ) := by
+      (fun w ↦ M.evalPolicyAt (M.timeIterOfExpected hfin c) w z θ) := by
   set wbar := M.bindingThreshold c z θ
   have hwbar_nn : 0 ≤ wbar := M.bindingThreshold_nonneg c z θ
   have hdom : M.wealthDomain = Set.Ioi 0 := M.wealthDomain_eq_Ioi_of_crra hγ hu
@@ -742,25 +913,30 @@ private lemma timeIter_crra_concaveOn_tail (M : SavingsModel Z N E) {γ : ℝ} (
   have hw_mem : w ∈ M.wealthDomain := hdom ▸ lt_of_le_of_lt hwbar_nn hw_gt
   rw [M.evalPolicyAt_of_mem _ hw₁_mem, M.evalPolicyAt_of_mem _ hw₂_mem,
     M.evalPolicyAt_of_mem _ hw_mem]
-  set ξ₁ := M.timeIter hfin c (⟨w₁, hw₁_mem⟩, z, θ)
-  set ξ₂ := M.timeIter hfin c (⟨w₂, hw₂_mem⟩, z, θ)
-  set ξw := M.timeIter hfin c (⟨w, hw_mem⟩, z, θ)
-  have hξ_lt_of : ∀ (x : M.wealthDomain), wbar < x.1 → M.timeIter hfin c (x, z, θ) < x.1 :=
-    fun x hx ↦ lt_of_le_of_ne ((M.timeIter hfin c).le_wealth _) fun heq ↦
-      not_le_of_gt hx ((M.timeIter_eq_self_iff_of_marginalInf_eq_zero hfin hm_inf c x z θ).mp heq)
-  have hξ₁_pos : 0 < ξ₁ := (M.timeIter hfin c).pos_of_marginalAtZero_eq_top hm_top _
-  have hξ₂_pos : 0 < ξ₂ := (M.timeIter hfin c).pos_of_marginalAtZero_eq_top hm_top _
-  have hξw_pos : 0 < ξw := (M.timeIter hfin c).pos_of_marginalAtZero_eq_top hm_top _
+  set ξ₁ := M.timeIterOfExpected hfin c (⟨w₁, hw₁_mem⟩, z, θ)
+  set ξ₂ := M.timeIterOfExpected hfin c (⟨w₂, hw₂_mem⟩, z, θ)
+  set ξw := M.timeIterOfExpected hfin c (⟨w, hw_mem⟩, z, θ)
+  have hξ_lt_of : ∀ (x : M.wealthDomain), wbar < x.1 →
+      M.timeIterOfExpected hfin c (x, z, θ) < x.1 :=
+    fun x hx ↦ lt_of_le_of_ne ((M.timeIterOfExpected hfin c).le_wealth _) fun heq ↦
+      not_le_of_gt hx
+        ((M.timeIter_eq_self_iff_of_marginalInf_eq_zero_of_expected hfin hm_inf c x z θ).mp heq)
+  have hξ₁_pos : 0 < ξ₁ := (M.timeIterOfExpected hfin c).pos_of_marginalAtZero_eq_top hm_top _
+  have hξ₂_pos : 0 < ξ₂ := (M.timeIterOfExpected hfin c).pos_of_marginalAtZero_eq_top hm_top _
+  have hξw_pos : 0 < ξw := (M.timeIterOfExpected hfin c).pos_of_marginalAtZero_eq_top hm_top _
   have hξ₁_lt : ξ₁ < w₁ := hξ_lt_of ⟨w₁, hw₁_mem⟩ hw₁
   have hξ₂_lt : ξ₂ < w₂ := hξ_lt_of ⟨w₂, hw₂_mem⟩ hw₂
   have hξw_lt : ξw < w := hξ_lt_of ⟨w, hw_mem⟩ hw_gt
-  have heul : ∀ (x : M.wealthDomain) (hx : M.timeIter hfin c (x, z, θ) < x.1),
-      M.u.marginal (M.timeIter hfin c (x, z, θ)) =
-        M.expectedNextMarginal c (M.timeIter hfin c (x, z, θ)) x z θ := fun x hx ↦ by
-    have hξ_pos := (M.timeIter hfin c).pos_of_marginalAtZero_eq_top hm_top (x, z, θ)
-    have hspec := (M.timeIter_eq_iff hfin c (x, z, θ) (M.timeIter hfin c (x, z, θ))).mp rfl
-    refine clamp_eq_of_lt_of_lt hspec.2.2 (M.marginal_lt_of_lt hξ_pos.le hx) ?_
-    rw [← M.u.marginal_zero]; exact M.marginal_lt_of_lt le_rfl hξ_pos
+  have heul : ∀ (x : M.wealthDomain) (hx : M.timeIterOfExpected hfin c (x, z, θ) < x.1),
+      M.u.marginal (M.timeIterOfExpected hfin c (x, z, θ)) =
+        M.expectedNextMarginal c (M.timeIterOfExpected hfin c (x, z, θ)) x z θ :=
+    fun x hx ↦ by
+      have hξ_pos :=
+        (M.timeIterOfExpected hfin c).pos_of_marginalAtZero_eq_top hm_top (x, z, θ)
+      have hspec := (M.timeIter_eq_iff_of_expected hfin c (x, z, θ)
+        (M.timeIterOfExpected hfin c (x, z, θ))).mp rfl
+      refine clamp_eq_of_lt_of_lt hspec.2.2 (M.marginal_lt_of_lt hξ_pos.le hx) ?_
+      rw [← M.u.marginal_zero]; exact M.marginal_lt_of_lt le_rfl hξ_pos
   by_contra! hlt
   let θ' : Z → StdSimplex ℝ (Fin N) :=
     fun z' ↦ bayesUpdate M.P (fun i a b ↦ (M.stochastic_P i).1 a b) θ z z'
@@ -930,12 +1106,12 @@ private lemma concaveOn_Ioi_of_linear_below_and_tail {f : ℝ → ℝ} {wbar : �
   · exact hsymm hx hy hxy ha_pos hb_pos hab
   · simpa only [add_comm] using hsymm hy hx hyx hb_pos ha_pos (by linarith)
 
-/-- Time iteration preserves CRRA wealth concavity. -/
-theorem concaveOn_timeIter_wealth (M : SavingsModel Z N E) {γ : ℝ} (hγ : 0 < γ)
-    (hu : M.u = crraUtility γ hγ) (hfin : M.FiniteExpectationAssump) {c : M.CandidatePolicy}
+/-- Time iteration preserves CRRA wealth concavity under `ExpectedMonotoneAssump`. -/
+theorem concaveOn_timeIter_wealth_of_expected (M : SavingsModel Z N E) {γ : ℝ} (hγ : 0 < γ)
+    (hu : M.u = crraUtility γ hγ) (hfin : M.ExpectedMonotoneAssump) {c : M.CandidatePolicy}
     (hc : ∀ z' θ', ConcaveOn ℝ M.wealthDomain (fun w ↦ M.evalPolicyAt c w z' θ'))
     (z : Z) (θ : StdSimplex ℝ (Fin N)) :
-    ConcaveOn ℝ M.wealthDomain (fun w ↦ M.evalPolicyAt (M.timeIter hfin c) w z θ) := by
+    ConcaveOn ℝ M.wealthDomain (fun w ↦ M.evalPolicyAt (M.timeIterOfExpected hfin c) w z θ) := by
   have hdom : M.wealthDomain = Set.Ioi 0 := M.wealthDomain_eq_Ioi_of_crra hγ hu
   have hm_top : M.u.marginalAtZero = ⊤ := by rw [hu, crraUtility_marginalAtZero hγ]
   have hm_inf : M.u.marginalInf = 0 := by rw [hu, crraUtility_marginalInf hγ]
@@ -944,61 +1120,126 @@ theorem concaveOn_timeIter_wealth (M : SavingsModel Z N E) {γ : ℝ} (hγ : 0 <
     have hlt_top : M.bindingThresholdMarginal c z θ < M.u.marginalAtZero := by
       rw [M.bindingThresholdMarginal_eq_min_self c ⟨1, M.mem_wealthDomain_of_pos zero_lt_one⟩,
         hm_top, min_top_right]
-      obtain ⟨K, hK_lt, hK⟩ := M.expectedNextMarginal_le_bound hfin c
+      obtain ⟨K, hK_lt, hK⟩ := M.expectedNextMarginal_le_bound_of_expected hfin c
       exact (hK _ 1 z θ le_rfl).trans_lt hK_lt
-    exact M.u.invMarginal_pos_of_lt (hm_inf ▸ M.zero_lt_bindingThresholdMarginal hfin c z θ) hlt_top
-  have hcont : ContinuousOn (fun w ↦ M.evalPolicyAt (M.timeIter hfin c) w z θ) (Set.Ioi 0) := by
-    have hcont_sub : Continuous (fun w : M.wealthDomain ↦ M.timeIter hfin c (w, z, θ)) :=
-      (M.timeIter hfin c).continuous_toFun.comp (continuous_id.prodMk continuous_const)
+    exact M.u.invMarginal_pos_of_lt
+      (hm_inf ▸ M.zero_lt_bindingThresholdMarginal_of_expected hfin c z θ) hlt_top
+  have hcont : ContinuousOn (fun w ↦ M.evalPolicyAt (M.timeIterOfExpected hfin c) w z θ)
+      (Set.Ioi 0) := by
+    have hcont_sub :
+        Continuous (fun w : M.wealthDomain ↦ M.timeIterOfExpected hfin c (w, z, θ)) :=
+      (M.timeIterOfExpected hfin c).continuous_toFun.comp (continuous_id.prodMk continuous_const)
     refine hdom ▸ (continuousOn_iff_continuous_domRestrict.mpr
       (hcont_sub.congr fun w ↦ (M.evalPolicyAt_of_mem _ w.2 z θ).symm))
-  have hlin : ∀ w, 0 < w → w ≤ wbar → M.evalPolicyAt (M.timeIter hfin c) w z θ = w := by
-    intro w hw hle
+  have hlin : ∀ w, 0 < w → w ≤ wbar →
+      M.evalPolicyAt (M.timeIterOfExpected hfin c) w z θ = w := fun w hw hle ↦ by
     have hmem : w ∈ M.wealthDomain := hdom ▸ hw
     rw [M.evalPolicyAt_of_mem _ hmem]
-    exact (M.timeIter_eq_self_iff_of_marginalInf_eq_zero hfin hm_inf c ⟨w, hmem⟩ z θ).mpr hle
-  have hle : ∀ w, 0 < w → M.evalPolicyAt (M.timeIter hfin c) w z θ ≤ w := fun w hw ↦ by
+    exact (M.timeIter_eq_self_iff_of_marginalInf_eq_zero_of_expected hfin hm_inf c ⟨w, hmem⟩ z
+      θ).mpr hle
+  have hle : ∀ w, 0 < w → M.evalPolicyAt (M.timeIterOfExpected hfin c) w z θ ≤ w := fun w hw ↦ by
     have hmem : w ∈ M.wealthDomain := hdom ▸ hw
-    rw [M.evalPolicyAt_of_mem _ hmem]; exact (M.timeIter hfin c).le_wealth _
+    rw [M.evalPolicyAt_of_mem _ hmem]; exact (M.timeIterOfExpected hfin c).le_wealth _
   rw [hdom]
   exact concaveOn_Ioi_of_linear_below_and_tail hwbar_pos hcont hlin hle
     (M.timeIter_crra_concaveOn_tail hγ hu hfin hc z θ)
+
+/-- Time iteration preserves CRRA wealth concavity. -/
+theorem concaveOn_timeIter_wealth (M : SavingsModel Z N E) {γ : ℝ} (hγ : 0 < γ)
+    (hu : M.u = crraUtility γ hγ) (hfin : M.FiniteExpectationAssump) {c : M.CandidatePolicy}
+    (hc : ∀ z' θ', ConcaveOn ℝ M.wealthDomain (fun w ↦ M.evalPolicyAt c w z' θ'))
+    (z : Z) (θ : StdSimplex ℝ (Fin N)) :
+    ConcaveOn ℝ M.wealthDomain (fun w ↦ M.evalPolicyAt (M.timeIter hfin c) w z θ) :=
+  M.concaveOn_timeIter_wealth_of_expected hγ hu hfin.toExpectedMonotoneAssump hc z θ
+
+/-- **Proposition 3.5 (concavity of optimal consumption under CRRA)** under
+`ExpectedMonotoneAssump`. -/
+theorem concaveOn_optimalPolicy_wealth_of_expected (M : SavingsModel Z N E) {γ : ℝ} (hγ : 0 < γ)
+    (hu : M.u = crraUtility γ hγ) (hfin : M.ExpectedMonotoneAssump)
+    (hunif : M.UniformSpectralAssump) (z : Z) (θ : StdSimplex ℝ (Fin N)) :
+    ConcaveOn ℝ M.wealthDomain
+      (fun w ↦ M.evalPolicyAt (M.optimalPolicyOfExpected hfin hunif) w z θ) := by
+  have hdom : M.wealthDomain = Set.Ioi 0 := M.wealthDomain_eq_Ioi_of_crra hγ hu
+  have hiter : ∀ (k : ℕ) (z' : Z) (θ' : StdSimplex ℝ (Fin N)), ConcaveOn ℝ M.wealthDomain
+      (fun w ↦ M.evalPolicyAt ((M.timeIterOfExpected hfin)^[k] M.idPolicy) w z' θ') := by
+    intro k; induction k with
+    | zero =>
+      intro z' θ'; rw [hdom]
+      refine ⟨convex_Ioi 0, fun x hx y hy a b ha hb hab ↦ ?_⟩
+      have hx' : x ∈ M.wealthDomain := hdom ▸ hx; have hy' : y ∈ M.wealthDomain := hdom ▸ hy
+      have hxy' : a • x + b • y ∈ M.wealthDomain := hdom ▸ convex_Ioi (0 : ℝ) hx hy ha hb hab
+      dsimp only; rw [M.evalPolicyAt_of_mem _ hx', M.evalPolicyAt_of_mem _ hy',
+        M.evalPolicyAt_of_mem _ hxy']; simp [smul_eq_mul]
+    | succ k ih =>
+      intro z' θ'; rw [Function.iterate_succ_apply']
+      exact M.concaveOn_timeIter_wealth_of_expected hγ hu hfin ih z' θ'
+  refine ⟨hdom ▸ convex_Ioi 0, fun x hx y hy a b ha hb hab ↦ ?_⟩
+  have hxy : a • x + b • y ∈ M.wealthDomain :=
+    hdom ▸ convex_Ioi (0 : ℝ) (hdom ▸ hx) (hdom ▸ hy) ha hb hab
+  dsimp only; rw [M.evalPolicyAt_of_mem _ hx, M.evalPolicyAt_of_mem _ hy,
+    M.evalPolicyAt_of_mem _ hxy]
+  have hx_lim := M.tendsto_timeIter_iterate_apply_of_expected hfin hunif M.idPolicy (⟨x, hx⟩, z, θ)
+  have hy_lim := M.tendsto_timeIter_iterate_apply_of_expected hfin hunif M.idPolicy (⟨y, hy⟩, z, θ)
+  have hxy_lim := M.tendsto_timeIter_iterate_apply_of_expected hfin hunif M.idPolicy
+    (⟨a • x + b • y, hxy⟩, z, θ)
+  refine le_of_tendsto_of_tendsto ((tendsto_const_nhds.mul hx_lim).add
+    (tendsto_const_nhds.mul hy_lim)) hxy_lim (Eventually.of_forall fun k ↦ ?_)
+  have hk := (hiter k z θ).2 hx hy ha hb hab; dsimp only at hk
+  rw [M.evalPolicyAt_of_mem _ hx, M.evalPolicyAt_of_mem _ hy, M.evalPolicyAt_of_mem _ hxy,
+    smul_eq_mul, smul_eq_mul] at hk; exact hk
 
 /-- **Proposition 3.5 (concavity of optimal consumption under CRRA)**:
 for CRRA preferences, `w ↦ c*(w, z, θ)` is concave on `M.wealthDomain = (0, ∞)`. -/
 theorem concaveOn_optimalPolicy_wealth (M : SavingsModel Z N E) {γ : ℝ} (hγ : 0 < γ)
     (hu : M.u = crraUtility γ hγ) (hfin : M.FiniteExpectationAssump)
     (hunif : M.UniformSpectralAssump) (z : Z) (θ : StdSimplex ℝ (Fin N)) :
-    ConcaveOn ℝ M.wealthDomain (fun w ↦ M.evalPolicyAt (M.optimalPolicy hfin hunif) w z θ) := by
+    ConcaveOn ℝ M.wealthDomain (fun w ↦ M.evalPolicyAt (M.optimalPolicy hfin hunif) w z θ) :=
+  M.concaveOn_optimalPolicy_wealth_of_expected hγ hu hfin.toExpectedMonotoneAssump hunif z θ
+
+/-- Under CRRA utility and `ExpectedMonotoneAssump`, the average propensity to consume
+`w ↦ c*(w, z, θ) / w` is antitone on `M.wealthDomain = (0, ∞)`. -/
+theorem antitoneOn_optimalPolicy_div_wealth_of_expected (M : SavingsModel Z N E) {γ : ℝ}
+    (hγ : 0 < γ) (hu : M.u = crraUtility γ hγ) (hfin : M.ExpectedMonotoneAssump)
+    (hunif : M.UniformSpectralAssump) (z : Z) (θ : StdSimplex ℝ (Fin N)) :
+    AntitoneOn (fun w ↦ M.evalPolicyAt (M.optimalPolicyOfExpected hfin hunif) w z θ / w)
+      M.wealthDomain := by
   have hdom : M.wealthDomain = Set.Ioi 0 := M.wealthDomain_eq_Ioi_of_crra hγ hu
-  have hiter : ∀ (k : ℕ) (z' : Z) (θ' : StdSimplex ℝ (Fin N)), ConcaveOn ℝ M.wealthDomain
-      (fun w ↦ M.evalPolicyAt ((M.timeIter hfin)^[k] M.idPolicy) w z' θ') := by
-    intro k; induction k with
-    | zero =>
-      intro z' θ'; rw [hdom]
-      refine ⟨convex_Ioi 0, fun x hx y hy a b ha hb hab ↦ ?_⟩
-      have hx' : x ∈ M.wealthDomain := hdom ▸ hx
-      have hy' : y ∈ M.wealthDomain := hdom ▸ hy
-      have hxy' : a • x + b • y ∈ M.wealthDomain := hdom ▸ convex_Ioi (0 : ℝ) hx hy ha hb hab
-      dsimp only; rw [M.evalPolicyAt_of_mem _ hx', M.evalPolicyAt_of_mem _ hy',
-        M.evalPolicyAt_of_mem _ hxy']; simp [smul_eq_mul]
-    | succ k ih =>
-      intro z' θ'; rw [Function.iterate_succ_apply']
-      exact M.concaveOn_timeIter_wealth hγ hu hfin ih z' θ'
-  refine ⟨hdom ▸ convex_Ioi 0, fun x hx y hy a b ha hb hab ↦ ?_⟩
-  have hxy : a • x + b • y ∈ M.wealthDomain :=
-    hdom ▸ convex_Ioi (0 : ℝ) (hdom ▸ hx) (hdom ▸ hy) ha hb hab
-  dsimp only; rw [M.evalPolicyAt_of_mem _ hx, M.evalPolicyAt_of_mem _ hy,
-    M.evalPolicyAt_of_mem _ hxy]
-  have hx_lim := M.tendsto_timeIter_iterate_apply hfin hunif M.idPolicy (⟨x, hx⟩, z, θ)
-  have hy_lim := M.tendsto_timeIter_iterate_apply hfin hunif M.idPolicy (⟨y, hy⟩, z, θ)
-  have hxy_lim :=
-    M.tendsto_timeIter_iterate_apply hfin hunif M.idPolicy (⟨a • x + b • y, hxy⟩, z, θ)
-  refine le_of_tendsto_of_tendsto ((tendsto_const_nhds.mul hx_lim).add
-    (tendsto_const_nhds.mul hy_lim)) hxy_lim (Eventually.of_forall fun k ↦ ?_)
-  have hk := (hiter k z θ).2 hx hy ha hb hab; dsimp only at hk
-  rw [M.evalPolicyAt_of_mem _ hx, M.evalPolicyAt_of_mem _ hy, M.evalPolicyAt_of_mem _ hxy,
-    smul_eq_mul, smul_eq_mul] at hk; exact hk
+  have hconc := M.concaveOn_optimalPolicy_wealth_of_expected hγ hu hfin hunif z θ
+  intro w₁ hw₁ w₂ hw₂ hw
+  rcases eq_or_lt_of_le hw with rfl | hlt; · exact le_rfl
+  have hw₁_pos : 0 < w₁ := Set.mem_Ioi.mp (hdom ▸ hw₁)
+  have hw₂_pos : 0 < w₂ := Set.mem_Ioi.mp (hdom ▸ hw₂)
+  have hsec : ∀ x ∈ Set.Ioo (0 : ℝ) w₁,
+      ((w₁ - x) / (w₂ - x)) * M.evalPolicyAt (M.optimalPolicyOfExpected hfin hunif) w₂ z θ ≤
+        M.evalPolicyAt (M.optimalPolicyOfExpected hfin hunif) w₁ z θ := by
+    intro x hx
+    have hx_mem : x ∈ M.wealthDomain := hdom ▸ hx.1
+    have hwx_pos : 0 < w₂ - x := sub_pos.mpr (hx.2.trans hlt)
+    have h1_nn : 0 ≤ (w₂ - w₁) / (w₂ - x) := div_nonneg (sub_pos.mpr hlt).le hwx_pos.le
+    have h2_nn : 0 ≤ (w₁ - x) / (w₂ - x) := div_nonneg (sub_pos.mpr hx.2).le hwx_pos.le
+    have hsum : (w₂ - w₁) / (w₂ - x) + (w₁ - x) / (w₂ - x) = 1 := by field_simp [hwx_pos.ne']; ring
+    have hpt : ((w₂ - w₁) / (w₂ - x)) * x + ((w₁ - x) / (w₂ - x)) * w₂ = w₁ := by
+      field_simp [hwx_pos.ne']; ring
+    have h2 := hconc.2 hx_mem hw₂ h1_nn h2_nn hsum; simp only [smul_eq_mul, hpt] at h2
+    have hfx_nn : 0 ≤ M.evalPolicyAt (M.optimalPolicyOfExpected hfin hunif) x z θ :=
+      M.evalPolicyAt_of_mem _ hx_mem z θ ▸ (M.optimalPolicyOfExpected hfin hunif).nonneg _
+    linarith [mul_nonneg h1_nn hfx_nn]
+  have hid : Tendsto (fun x : ℝ ↦ x) (𝓝[>] 0) (𝓝 0) := tendsto_id.mono_left nhdsWithin_le_nhds
+  have hlim : Tendsto (fun x : ℝ ↦
+        ((w₁ - x) / (w₂ - x)) * M.evalPolicyAt (M.optimalPolicyOfExpected hfin hunif) w₂ z θ)
+      (𝓝[>] 0)
+      (𝓝 ((w₁ / w₂) * M.evalPolicyAt (M.optimalPolicyOfExpected hfin hunif) w₂ z θ)) :=
+    ((by simpa using tendsto_const_nhds.sub hid : Tendsto (fun x ↦ w₁ - x) (𝓝[>] 0) (𝓝 w₁)).div
+      (by simpa using tendsto_const_nhds.sub hid : Tendsto (fun x ↦ w₂ - x) (𝓝[>] 0) (𝓝 w₂))
+      hw₂_pos.ne').mul tendsto_const_nhds
+  have hmul_le : (w₁ / w₂) * M.evalPolicyAt (M.optimalPolicyOfExpected hfin hunif) w₂ z θ ≤
+      M.evalPolicyAt (M.optimalPolicyOfExpected hfin hunif) w₁ z θ :=
+    le_of_tendsto hlim (Eventually.mono (Ioo_mem_nhdsGT hw₁_pos) hsec)
+  have hmul : w₁ * M.evalPolicyAt (M.optimalPolicyOfExpected hfin hunif) w₂ z θ ≤
+      M.evalPolicyAt (M.optimalPolicyOfExpected hfin hunif) w₁ z θ * w₂ := by
+    have h := mul_le_mul_of_nonneg_right hmul_le hw₂_pos.le
+    rwa [mul_assoc, mul_comm _ w₂, ← mul_assoc, div_mul_cancel₀ _ hw₂_pos.ne'] at h
+  exact (div_le_div_iff₀ hw₂_pos hw₁_pos).mpr (by linarith)
 
 /-- Under CRRA utility, the average propensity to consume `w ↦ c*(w, z, θ) / w` is antitone on
 `M.wealthDomain = (0, ∞)`. -/
@@ -1006,65 +1247,25 @@ theorem antitoneOn_optimalPolicy_div_wealth (M : SavingsModel Z N E) {γ : ℝ} 
     (hu : M.u = crraUtility γ hγ) (hfin : M.FiniteExpectationAssump)
     (hunif : M.UniformSpectralAssump) (z : Z) (θ : StdSimplex ℝ (Fin N)) :
     AntitoneOn (fun w ↦ M.evalPolicyAt (M.optimalPolicy hfin hunif) w z θ / w)
-      M.wealthDomain := by
-  have hdom : M.wealthDomain = Set.Ioi 0 := M.wealthDomain_eq_Ioi_of_crra hγ hu
-  have hconc := M.concaveOn_optimalPolicy_wealth hγ hu hfin hunif z θ
-  intro w₁ hw₁ w₂ hw₂ hw
-  rcases eq_or_lt_of_le hw with rfl | hlt
-  · exact le_rfl
-  have hw₁_pos : 0 < w₁ := Set.mem_Ioi.mp (hdom ▸ hw₁)
-  have hw₂_pos : 0 < w₂ := Set.mem_Ioi.mp (hdom ▸ hw₂)
-  have hsec : ∀ x ∈ Set.Ioo (0 : ℝ) w₁,
-      ((w₁ - x) / (w₂ - x)) * M.evalPolicyAt (M.optimalPolicy hfin hunif) w₂ z θ ≤
-        M.evalPolicyAt (M.optimalPolicy hfin hunif) w₁ z θ := by
-    intro x hx
-    have hx_mem : x ∈ M.wealthDomain := hdom ▸ hx.1
-    have hwx_pos : 0 < w₂ - x := sub_pos.mpr (hx.2.trans hlt)
-    have h1_nn : 0 ≤ (w₂ - w₁) / (w₂ - x) := div_nonneg (sub_pos.mpr hlt).le hwx_pos.le
-    have h2_nn : 0 ≤ (w₁ - x) / (w₂ - x) := div_nonneg (sub_pos.mpr hx.2).le hwx_pos.le
-    have hsum : (w₂ - w₁) / (w₂ - x) + (w₁ - x) / (w₂ - x) = 1 := by
-      field_simp [hwx_pos.ne']; ring
-    have hpt : ((w₂ - w₁) / (w₂ - x)) * x + ((w₁ - x) / (w₂ - x)) * w₂ = w₁ := by
-      field_simp [hwx_pos.ne']; ring
-    have h2 := hconc.2 hx_mem hw₂ h1_nn h2_nn hsum
-    simp only [smul_eq_mul, hpt] at h2
-    have hfx_nn : 0 ≤ M.evalPolicyAt (M.optimalPolicy hfin hunif) x z θ :=
-      M.evalPolicyAt_of_mem _ hx_mem z θ ▸ (M.optimalPolicy hfin hunif).nonneg _
-    linarith [mul_nonneg h1_nn hfx_nn]
-  have hid : Tendsto (fun x : ℝ ↦ x) (𝓝[>] 0) (𝓝 0) := tendsto_id.mono_left nhdsWithin_le_nhds
-  have hlim : Tendsto (fun x : ℝ ↦
-        ((w₁ - x) / (w₂ - x)) * M.evalPolicyAt (M.optimalPolicy hfin hunif) w₂ z θ)
-      (𝓝[>] 0) (𝓝 ((w₁ / w₂) * M.evalPolicyAt (M.optimalPolicy hfin hunif) w₂ z θ)) :=
-    ((by simpa using tendsto_const_nhds.sub hid : Tendsto (fun x ↦ w₁ - x) (𝓝[>] 0) (𝓝 w₁)).div
-      (by simpa using tendsto_const_nhds.sub hid : Tendsto (fun x ↦ w₂ - x) (𝓝[>] 0) (𝓝 w₂))
-      hw₂_pos.ne').mul tendsto_const_nhds
-  have hmul_le : (w₁ / w₂) * M.evalPolicyAt (M.optimalPolicy hfin hunif) w₂ z θ ≤
-      M.evalPolicyAt (M.optimalPolicy hfin hunif) w₁ z θ :=
-    le_of_tendsto hlim (Eventually.mono (Ioo_mem_nhdsGT hw₁_pos) hsec)
-  have hmul : w₁ * M.evalPolicyAt (M.optimalPolicy hfin hunif) w₂ z θ ≤
-      M.evalPolicyAt (M.optimalPolicy hfin hunif) w₁ z θ * w₂ := by
-    have h := mul_le_mul_of_nonneg_right hmul_le hw₂_pos.le
-    rwa [mul_assoc, mul_comm _ w₂, ← mul_assoc, div_mul_cancel₀ _ hw₂_pos.ne'] at h
-  exact (div_le_div_iff₀ hw₂_pos hw₁_pos).mpr (by linarith)
+      M.wealthDomain :=
+  M.antitoneOn_optimalPolicy_div_wealth_of_expected hγ hu hfin.toExpectedMonotoneAssump hunif z θ
 
-/-- **Proposition 3.5 (asymptotic linearity under CRRA)**: for CRRA
-utility and every `(z, θ)`, there exists `α(z, θ) ∈ [0, 1]` such that
-`c*(w, z, θ) / w → α(z, θ)` as `w → ∞`. -/
-theorem tendsto_optimalPolicy_div_wealth (M : SavingsModel Z N E) {γ : ℝ} (hγ : 0 < γ)
-    (hu : M.u = crraUtility γ hγ) (hfin : M.FiniteExpectationAssump)
+/-- **Proposition 3.5 (asymptotic linearity under CRRA)** under `ExpectedMonotoneAssump`. -/
+theorem tendsto_optimalPolicy_div_wealth_of_expected (M : SavingsModel Z N E) {γ : ℝ} (hγ : 0 < γ)
+    (hu : M.u = crraUtility γ hγ) (hfin : M.ExpectedMonotoneAssump)
     (hunif : M.UniformSpectralAssump) (z : Z) (θ : StdSimplex ℝ (Fin N)) :
     ∃ α ∈ Set.Icc (0 : ℝ) 1,
-      Tendsto (fun w ↦ M.evalPolicyAt (M.optimalPolicy hfin hunif) w z θ / w) atTop (𝓝 α) := by
+      Tendsto (fun w ↦ M.evalPolicyAt (M.optimalPolicyOfExpected hfin hunif) w z θ / w)
+        atTop (𝓝 α) := by
   have hdom : M.wealthDomain = Set.Ioi 0 := M.wealthDomain_eq_Ioi_of_crra hγ hu
-  have hanti := M.antitoneOn_optimalPolicy_div_wealth hγ hu hfin hunif z θ
-  let q : ℝ → ℝ := fun w ↦ M.evalPolicyAt (M.optimalPolicy hfin hunif) w z θ / w
+  have hanti := M.antitoneOn_optimalPolicy_div_wealth_of_expected hγ hu hfin hunif z θ
+  let q : ℝ → ℝ := fun w ↦ M.evalPolicyAt (M.optimalPolicyOfExpected hfin hunif) w z θ / w
   have hq_bounds : ∀ w, 0 < w → q w ∈ Set.Icc (0 : ℝ) 1 := fun w hw ↦ by
     have hw_mem : w ∈ M.wealthDomain := hdom ▸ hw
     dsimp only [q]; rw [M.evalPolicyAt_of_mem _ hw_mem]
-    exact ⟨div_nonneg ((M.optimalPolicy hfin hunif).nonneg _) hw.le,
-      (div_le_one hw).mpr ((M.optimalPolicy hfin hunif).le_wealth (⟨w, hw_mem⟩, z, θ))⟩
-  set S : Set ℝ := q '' Set.Ioi 0
-  have hS_ne : S.Nonempty := ⟨q 1, 1, zero_lt_one, rfl⟩
+    exact ⟨div_nonneg ((M.optimalPolicyOfExpected hfin hunif).nonneg _) hw.le,
+      (div_le_one hw).mpr ((M.optimalPolicyOfExpected hfin hunif).le_wealth (⟨w, hw_mem⟩, z, θ))⟩
+  set S : Set ℝ := q '' Set.Ioi 0; have hS_ne : S.Nonempty := ⟨q 1, 1, zero_lt_one, rfl⟩
   have hS_bdd : BddBelow S := ⟨0, by rintro _ ⟨w, hw, rfl⟩; exact (hq_bounds w hw).1⟩
   set α : ℝ := sInf S
   refine ⟨α, ⟨le_csInf hS_ne (by rintro _ ⟨w, hw, rfl⟩; exact (hq_bounds w hw).1),
@@ -1077,11 +1278,22 @@ theorem tendsto_optimalPolicy_div_wealth (M : SavingsModel Z N E) {γ : ℝ} (h�
   have hqw_le_qw0 : q w ≤ q w₀ := hanti (hdom ▸ hw₀) (hdom ▸ hw_pos) hw
   rw [Real.dist_eq, abs_lt]; constructor <;> linarith
 
+/-- **Proposition 3.5 (asymptotic linearity under CRRA)**: for CRRA
+utility and every `(z, θ)`, there exists `α(z, θ) ∈ [0, 1]` such that
+`c*(w, z, θ) / w → α(z, θ)` as `w → ∞`. -/
+theorem tendsto_optimalPolicy_div_wealth (M : SavingsModel Z N E) {γ : ℝ} (hγ : 0 < γ)
+    (hu : M.u = crraUtility γ hγ) (hfin : M.FiniteExpectationAssump)
+    (hunif : M.UniformSpectralAssump) (z : Z) (θ : StdSimplex ℝ (Fin N)) :
+    ∃ α ∈ Set.Icc (0 : ℝ) 1,
+      Tendsto (fun w ↦ M.evalPolicyAt (M.optimalPolicy hfin hunif) w z θ / w) atTop (𝓝 α) :=
+  M.tendsto_optimalPolicy_div_wealth_of_expected hγ hu hfin.toExpectedMonotoneAssump hunif z θ
+
 end CRRAConcavity
 
 end SavingsModel
 
-/-! ## Calibrated Bayesian Economy Non-Vacuity (`calibratedBayesianModel`) -/
+/-! ## Calibrated Bayesian Economy Non-Vacuity (`calibratedBayesianModel` &
+`calibratedContinuousBayesianModel`) -/
 
 section CalibratedNonVacuity
 
@@ -1090,8 +1302,7 @@ section CalibratedNonVacuity
 theorem calibratedBayesianModel_optimalPolicy_monotone_wealth
     (z : MacroRegime) (θ : StdSimplex ℝ (Fin 2)) :
     Monotone (fun w : calibratedBayesianModel.wealthDomain ↦
-      calibratedBayesianModel.optimalPolicy
-        calibratedBayesianModel_finiteExpectationAssump
+      calibratedBayesianModel.optimalPolicy calibratedBayesianModel_finiteExpectationAssump
         calibratedBayesianModel_uniformSpectralAssump (w, z, θ)) :=
   calibratedBayesianModel.monotone_optimalPolicy_wealth
     calibratedBayesianModel_finiteExpectationAssump
@@ -1102,8 +1313,7 @@ theorem calibratedBayesianModel_optimalPolicy_monotone_wealth
 theorem calibratedBayesianModel_optimalSavings_monotone_wealth
     (z : MacroRegime) (θ : StdSimplex ℝ (Fin 2)) :
     Monotone (fun w : calibratedBayesianModel.wealthDomain ↦
-      w.1 - calibratedBayesianModel.optimalPolicy
-        calibratedBayesianModel_finiteExpectationAssump
+      w.1 - calibratedBayesianModel.optimalPolicy calibratedBayesianModel_finiteExpectationAssump
         calibratedBayesianModel_uniformSpectralAssump (w, z, θ)) :=
   calibratedBayesianModel.monotone_optimalSavings_wealth
     calibratedBayesianModel_finiteExpectationAssump
@@ -1114,11 +1324,9 @@ lemma calibratedBayesianModel_withIncome_add_one_finiteExpectationAssump :
       (calibratedBayesianModel.withIncome (fun z b ↦ calibratedBayesianModel.Y z b + 1)
         (fun z ↦ (calibratedBayesianModel.measurable_Y z).add measurable_const)
         (fun z b ↦ add_nonneg (calibratedBayesianModel.nonneg_Y z b) zero_le_one)) := by
-  let h := calibratedBayesianModel_finiteExpectationAssump
-  let _ := calibratedBayesianModel.prob_π
+  let h := calibratedBayesianModel_finiteExpectationAssump; let _ := calibratedBayesianModel.prob_π
   refine ⟨h.pos_β, h.pos_R, h.mono_β, h.mono_R, h.integrable_β, h.integrable_βR,
-    fun z ↦ ?_, fun z ↦ ?_, fun z ↦ ?_⟩
-  · simp [SavingsModel.withIncome, mul_add]
+    fun z ↦ by simp [SavingsModel.withIncome, mul_add], fun z ↦ ?_, fun z ↦ ?_⟩
   · exact (lintegral_mono fun _ ↦ mul_le_mul_of_nonneg_left
       (calibratedBayesianModel.u.marginal_antitone (le_add_of_nonneg_right zero_le_one))
       bot_le).trans_lt (h.lintegral_β_marginalY_lt_top z)
@@ -1146,36 +1354,28 @@ theorem calibratedBayesianModel_optimalPolicy_add_one_income_le
     calibratedBayesianModel_uniformSpectralAssump s
 
 /-- Joint non-vacuity check (Proposition 3.3) on `calibratedBayesianModel`: exact borrowing
-threshold characterization `c*(w, z, θ) = w ↔ w ≤ w̄(z, θ)` (since CRRA `γ = 2` satisfies
-`u'_+(∞) = 0`). -/
+threshold characterization `c*(w, z, θ) = w ↔ w ≤ w̄(z, θ)`. -/
 theorem calibratedBayesianModel_optimalPolicy_bindingThreshold
     (w : calibratedBayesianModel.wealthDomain) (z : MacroRegime) (θ : StdSimplex ℝ (Fin 2)) :
-    calibratedBayesianModel.optimalPolicy
-        calibratedBayesianModel_finiteExpectationAssump
+    calibratedBayesianModel.optimalPolicy calibratedBayesianModel_finiteExpectationAssump
         calibratedBayesianModel_uniformSpectralAssump (w, z, θ) = w.1 ↔
       w.1 ≤ calibratedBayesianModel.bindingThreshold
-        (calibratedBayesianModel.optimalPolicy
-          calibratedBayesianModel_finiteExpectationAssump
+        (calibratedBayesianModel.optimalPolicy calibratedBayesianModel_finiteExpectationAssump
           calibratedBayesianModel_uniformSpectralAssump) z θ :=
   calibratedBayesianModel.optimalPolicy_eq_self_iff_of_marginalInf_eq_zero
-    calibratedBayesianModel_finiteExpectationAssump
-    calibratedBayesianModel_uniformSpectralAssump
+    calibratedBayesianModel_finiteExpectationAssump calibratedBayesianModel_uniformSpectralAssump
     (by rw [calibratedBayesianModel_u, crraUtility_marginalInf zero_lt_two]) w z θ
 
-/-- Joint non-vacuity check (Proposition 3.5) on `calibratedBayesianModel`: under CRRA `γ = 2`,
-`c*(·, z, θ)` is concave on `wealthDomain = (0, ∞)` and `c*(w, z, θ) / w → α(z, θ) ∈ [0, 1]` as
-`w → ∞`. -/
+/-- Joint non-vacuity check (Proposition 3.5) on `calibratedBayesianModel` under CRRA `γ = 2`. -/
 theorem calibratedBayesianModel_optimalPolicy_concave_and_asymptotic
     (z : MacroRegime) (θ : StdSimplex ℝ (Fin 2)) :
     ConcaveOn ℝ calibratedBayesianModel.wealthDomain
         (fun w ↦ calibratedBayesianModel.evalPolicyAt
-          (calibratedBayesianModel.optimalPolicy
-            calibratedBayesianModel_finiteExpectationAssump
+          (calibratedBayesianModel.optimalPolicy calibratedBayesianModel_finiteExpectationAssump
             calibratedBayesianModel_uniformSpectralAssump) w z θ) ∧
       ∃ α ∈ Set.Icc (0 : ℝ) 1,
         Tendsto (fun w ↦ calibratedBayesianModel.evalPolicyAt
-          (calibratedBayesianModel.optimalPolicy
-            calibratedBayesianModel_finiteExpectationAssump
+          (calibratedBayesianModel.optimalPolicy calibratedBayesianModel_finiteExpectationAssump
             calibratedBayesianModel_uniformSpectralAssump) w z θ / w) atTop (𝓝 α) :=
   ⟨calibratedBayesianModel.concaveOn_optimalPolicy_wealth zero_lt_two calibratedBayesianModel_u
       calibratedBayesianModel_finiteExpectationAssump
@@ -1183,6 +1383,110 @@ theorem calibratedBayesianModel_optimalPolicy_concave_and_asymptotic
     calibratedBayesianModel.tendsto_optimalPolicy_div_wealth zero_lt_two calibratedBayesianModel_u
       calibratedBayesianModel_finiteExpectationAssump
       calibratedBayesianModel_uniformSpectralAssump z θ⟩
+
+/-- Joint non-vacuity check (Proposition 3.1) on continuous `calibratedContinuousBayesianModel`:
+optimal consumption `c*(·, z, θ)` is monotone in wealth. -/
+theorem calibratedContinuousBayesianModel_optimalPolicy_monotone_wealth
+    (z : MacroRegime) (θ : StdSimplex ℝ (Fin 2)) :
+    Monotone (fun w : calibratedContinuousBayesianModel.wealthDomain ↦
+      calibratedContinuousBayesianModel.optimalPolicyOfExpected
+        calibratedContinuousBayesianModel_expectedMonotoneAssump
+        calibratedContinuousBayesianModel_uniformSpectralAssump (w, z, θ)) :=
+  calibratedContinuousBayesianModel.monotone_optimalPolicy_wealth_of_expected
+    calibratedContinuousBayesianModel_expectedMonotoneAssump
+    calibratedContinuousBayesianModel_uniformSpectralAssump z θ
+
+/-- Joint non-vacuity check (Proposition 3.1) on continuous `calibratedContinuousBayesianModel`:
+optimal savings `w ↦ w - c*(w, z, θ)` is monotone in wealth. -/
+theorem calibratedContinuousBayesianModel_optimalSavings_monotone_wealth
+    (z : MacroRegime) (θ : StdSimplex ℝ (Fin 2)) :
+    Monotone (fun w : calibratedContinuousBayesianModel.wealthDomain ↦
+      w.1 - calibratedContinuousBayesianModel.optimalPolicyOfExpected
+        calibratedContinuousBayesianModel_expectedMonotoneAssump
+        calibratedContinuousBayesianModel_uniformSpectralAssump (w, z, θ)) :=
+  calibratedContinuousBayesianModel.monotone_optimalSavings_wealth_of_expected
+    calibratedContinuousBayesianModel_expectedMonotoneAssump
+    calibratedContinuousBayesianModel_uniformSpectralAssump z θ
+
+lemma calibratedContinuousBayesianModel_withIncome_add_one_expectedMonotoneAssump :
+    SavingsModel.ExpectedMonotoneAssump
+      (calibratedContinuousBayesianModel.withIncome
+        (fun z ε ↦ calibratedContinuousBayesianModel.Y z ε + 1)
+        (fun z ↦ (calibratedContinuousBayesianModel.measurable_Y z).add measurable_const)
+        (fun z ε ↦ add_nonneg (calibratedContinuousBayesianModel.nonneg_Y z ε) zero_le_one)) := by
+  let h := calibratedContinuousBayesianModel_expectedMonotoneAssump
+  let _ := calibratedContinuousBayesianModel.prob_π
+  refine ⟨h.pos_β, h.pos_R, h.diagEntry_mono, h.integrable_β, h.integrable_βR,
+    fun z ↦ ?_, fun z ↦ ?_, fun z ↦ ?_⟩
+  · have hadd : (fun ε ↦ calibratedContinuousBayesianModel.β z ε *
+        (calibratedContinuousBayesianModel.Y z ε + 1)) = fun ε ↦
+        calibratedContinuousBayesianModel.β z ε * calibratedContinuousBayesianModel.Y z ε +
+          calibratedContinuousBayesianModel.β z ε := funext fun ε ↦ by ring
+    exact hadd ▸ (h.integrable_βY z).add (h.integrable_β z)
+  · exact (lintegral_mono fun _ ↦ mul_le_mul_of_nonneg_left
+      (calibratedContinuousBayesianModel.u.marginal_antitone (le_add_of_nonneg_right zero_le_one))
+      bot_le).trans_lt (h.lintegral_β_marginalY_lt_top z)
+  · exact (lintegral_mono fun _ ↦ mul_le_mul_of_nonneg_left
+      (calibratedContinuousBayesianModel.u.marginal_antitone (le_add_of_nonneg_right zero_le_one))
+      bot_le).trans_lt (h.lintegral_βR_marginalY_lt_top z)
+
+/-- Joint non-vacuity check (Proposition 3.2) on `calibratedContinuousBayesianModel`. -/
+theorem calibratedContinuousBayesianModel_optimalPolicy_add_one_income_le
+    (s : calibratedContinuousBayesianModel.StateSpace) :
+    calibratedContinuousBayesianModel.optimalPolicyOfExpected
+        calibratedContinuousBayesianModel_expectedMonotoneAssump
+        calibratedContinuousBayesianModel_uniformSpectralAssump s ≤
+      (calibratedContinuousBayesianModel.withIncome
+        (fun z ε ↦ calibratedContinuousBayesianModel.Y z ε + 1)
+        (fun z ↦ (calibratedContinuousBayesianModel.measurable_Y z).add measurable_const)
+        (fun z ε ↦ add_nonneg (calibratedContinuousBayesianModel.nonneg_Y z ε)
+          zero_le_one)).optimalPolicyOfExpected
+        calibratedContinuousBayesianModel_withIncome_add_one_expectedMonotoneAssump
+        calibratedContinuousBayesianModel_uniformSpectralAssump s :=
+  calibratedContinuousBayesianModel.optimalPolicy_withIncome_le_of_expected
+    (fun z ↦ (calibratedContinuousBayesianModel.measurable_Y z).add measurable_const)
+    (fun z ε ↦ add_nonneg (calibratedContinuousBayesianModel.nonneg_Y z ε) zero_le_one)
+    (fun _ _ ↦ le_add_of_nonneg_right zero_le_one)
+    calibratedContinuousBayesianModel_expectedMonotoneAssump
+    calibratedContinuousBayesianModel_uniformSpectralAssump
+    calibratedContinuousBayesianModel_withIncome_add_one_expectedMonotoneAssump
+    calibratedContinuousBayesianModel_uniformSpectralAssump s
+
+/-- Joint non-vacuity check (Proposition 3.3) on `calibratedContinuousBayesianModel`. -/
+theorem calibratedContinuousBayesianModel_optimalPolicy_bindingThreshold
+    (w : calibratedContinuousBayesianModel.wealthDomain) (z : MacroRegime)
+    (θ : StdSimplex ℝ (Fin 2)) :
+    calibratedContinuousBayesianModel.optimalPolicyOfExpected
+        calibratedContinuousBayesianModel_expectedMonotoneAssump
+        calibratedContinuousBayesianModel_uniformSpectralAssump (w, z, θ) = w.1 ↔
+      w.1 ≤ calibratedContinuousBayesianModel.bindingThreshold
+        (calibratedContinuousBayesianModel.optimalPolicyOfExpected
+          calibratedContinuousBayesianModel_expectedMonotoneAssump
+          calibratedContinuousBayesianModel_uniformSpectralAssump) z θ :=
+  calibratedContinuousBayesianModel.optimalPolicy_eq_self_iff_of_marginalInf_eq_zero_of_expected
+    calibratedContinuousBayesianModel_expectedMonotoneAssump
+    calibratedContinuousBayesianModel_uniformSpectralAssump
+    (by rw [calibratedContinuousBayesianModel_u, crraUtility_marginalInf zero_lt_two]) w z θ
+
+/-- Joint non-vacuity check (Proposition 3.5) on `calibratedContinuousBayesianModel`. -/
+theorem calibratedContinuousBayesianModel_optimalPolicy_concave_and_asymptotic
+    (z : MacroRegime) (θ : StdSimplex ℝ (Fin 2)) :
+    ConcaveOn ℝ calibratedContinuousBayesianModel.wealthDomain
+        (fun w ↦ calibratedContinuousBayesianModel.evalPolicyAt
+          (calibratedContinuousBayesianModel.optimalPolicyOfExpected
+            calibratedContinuousBayesianModel_expectedMonotoneAssump
+            calibratedContinuousBayesianModel_uniformSpectralAssump) w z θ) ∧
+      ∃ α ∈ Set.Icc (0 : ℝ) 1,
+        Tendsto (fun w ↦ calibratedContinuousBayesianModel.evalPolicyAt
+          (calibratedContinuousBayesianModel.optimalPolicyOfExpected
+            calibratedContinuousBayesianModel_expectedMonotoneAssump
+            calibratedContinuousBayesianModel_uniformSpectralAssump) w z θ / w) atTop (𝓝 α) :=
+  ⟨calibratedContinuousBayesianModel.concaveOn_optimalPolicy_wealth_of_expected zero_lt_two
+      calibratedContinuousBayesianModel_u calibratedContinuousBayesianModel_expectedMonotoneAssump
+      calibratedContinuousBayesianModel_uniformSpectralAssump z θ,
+    calibratedContinuousBayesianModel.tendsto_optimalPolicy_div_wealth_of_expected zero_lt_two
+      calibratedContinuousBayesianModel_u calibratedContinuousBayesianModel_expectedMonotoneAssump
+      calibratedContinuousBayesianModel_uniformSpectralAssump z θ⟩
 
 end CalibratedNonVacuity
 

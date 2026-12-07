@@ -20,7 +20,7 @@ public import Papers.arxiv_2609_06281.AnalyticProperties
 This module formalizes the second half of Section 3 (`BellPolynomialDraft06.tex:233-238, 263-297`)
 and the $\kappa \to 1^-$ boundary limits (`BellPolynomialDraft06.tex:613-621`) of Sophia Li and
 Shannon Starr, *About the Cramér Large Deviation Property for Bell Polynomials*
-(`arXiv:2609.06281v1`).
+(`arXiv:2609.06281v2`).
 
 ## Main declarations
 

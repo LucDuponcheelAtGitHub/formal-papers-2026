@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Miryam Mi-Ying Huang, Chung-Wei Lee, Max
    Raffel, Er-Cheng Tang, "Attribute-based Undetectable Watermarking for Generative AI Models",
-   arXiv:2608.03174, https://arxiv.org/abs/2608.03174. Original paper copyright (c) 2026 the
+   arXiv:2608.03174v1, https://arxiv.org/abs/2608.03174. Original paper copyright (c) 2026 the
    author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided
    without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
    Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
@@ -39,7 +39,7 @@ import Papers.arxiv_2608_03174.CPRFHybrid
 Builds the model `robCxModel`, output classifier `robCxClassifier`, and trapdoored secret-key PRC
 `robCxPRC` used to show that Construction 1 does not satisfy literal Definition 9
 `ABWatermarkingScheme.IsFullAdaptiveRobust` (`main.tex:548–566`) from the stated hypotheses of
-Lemma 15 / Theorem 1 alone (see `CounterexampleRobustnessPRC` and `CounterexampleRobustness`).
+Lemma 16 / Theorem 12 alone (see `CounterexampleRobustnessPRC` and `CounterexampleRobustness`).
 
 ## Main definitions
 
@@ -213,7 +213,8 @@ theorem robCxModel_admitsRandRecovery :
 /-- Output classifier on `33 * (κ + 1)`-bit strings `m = r ‖ v ‖ c₀`: outputs `[false]` iff
 `v = G₁(r)` and `[true]` otherwise. -/
 @[expose] def robCxClassifier (G₁ : List Bool → List Bool)
-    (hG₁ : PseudorandomGenerator G₁ (fun m => 16 * m)) : OutputClassifier encBool where
+    (hG₁ : PseudorandomGenerator G₁ (fun m => if m = 0 then 1 else 16 * m)) :
+    OutputClassifier encBool where
   attrLen _ := 1
   attrLen_polyTime := by polytime
   classify κ m :=
@@ -252,7 +253,8 @@ theorem robCxModel_admitsRandRecovery :
   classify_length _ m := by split_ifs <;> rfl
 
 lemma robCxClassifier_classify_eq_false_iff (G₁ : List Bool → List Bool)
-    (hG₁ : PseudorandomGenerator G₁ (fun m => 16 * m)) (κ : ℕ) (m : List Bool) :
+    (hG₁ : PseudorandomGenerator G₁ (fun m => if m = 0 then 1 else 16 * m))
+    (κ : ℕ) (m : List Bool) :
     (robCxClassifier G₁ hG₁).classify κ m = [false] ↔
       G₁ (padOrTake (κ + 1) m) = padOrTake (16 * (κ + 1)) (m.drop (κ + 1)) := by
   unfold robCxClassifier
@@ -262,7 +264,8 @@ lemma robCxClassifier_classify_eq_false_iff (G₁ : List Bool → List Bool)
   · simp [beq_iff_eq] at h; simp [h]
 
 lemma robCxClassifier_classify_eq_true_iff (G₁ : List Bool → List Bool)
-    (hG₁ : PseudorandomGenerator G₁ (fun m => 16 * m)) (κ : ℕ) (m : List Bool) :
+    (hG₁ : PseudorandomGenerator G₁ (fun m => if m = 0 then 1 else 16 * m))
+    (κ : ℕ) (m : List Bool) :
     (robCxClassifier G₁ hG₁).classify κ m = [true] ↔
       G₁ (padOrTake (κ + 1) m) ≠ padOrTake (16 * (κ + 1)) (m.drop (κ + 1)) := by
   unfold robCxClassifier
@@ -274,7 +277,8 @@ lemma robCxClassifier_classify_eq_true_iff (G₁ : List Bool → List Bool)
 /-- On a uniform `33 * (κ + 1)`-bit sample from `robCxModel`, `robCxClassifier` outputs `[false]`
 with probability exactly `2^{-(16 * (κ + 1))}`. -/
 theorem robCxClassifier_prob_false (G₁ : List Bool → List Bool)
-    (hG₁ : PseudorandomGenerator G₁ (fun m => 16 * m)) (κ : ℕ) (prompt : List Bool) :
+    (hG₁ : PseudorandomGenerator G₁ (fun m => if m = 0 then 1 else 16 * m))
+    (κ : ℕ) (prompt : List Bool) :
     Game.succProbability ((ProbComp.eval (robCxModel.sample κ prompt)).map fun m =>
       decide ((robCxClassifier G₁ hG₁).classify κ m = [false])) =
       ((2 : ℝ≥0)⁻¹) ^ (16 * (κ + 1)) := by
@@ -297,7 +301,7 @@ theorem robCxClassifier_prob_false (G₁ : List Bool → List Bool)
       (((2 : ℝ≥0)⁻¹) ^ (16 * (κ + 1)) : ℝ≥0∞) := by
     intro r hr
     have hrlen : r.length = κ + 1 := BitString.length_of_mem_support_uniformList hr
-    have hG1len : (G₁ r).length = 16 * (κ + 1) := by rw [hG₁.length_eq, hrlen]
+    have hG1len : (G₁ r).length = 16 * (κ + 1) := by rw [hG₁.length_eq, hrlen]; simp
     have hred : (((BitString.uniformList (16 * (κ + 1))).bind fun v =>
         (BitString.uniformList (16 * (κ + 1))).map fun c₀ => r ++ (v ++ c₀)).map fun m =>
           decide ((robCxClassifier G₁ hG₁).classify κ m = [false])) =
@@ -344,7 +348,7 @@ theorem robCxClassifier_prob_false (G₁ : List Bool → List Bool)
 /-- `robCxClassifier` is `η`-consistent on `robCxModel` with `1 - η κ = 2 · 2^{-16(κ+1)}`
 negligible. -/
 theorem robCxClassifier_isConsistent (G₁ : List Bool → List Bool)
-    (hG₁ : PseudorandomGenerator G₁ (fun m => 16 * m)) :
+    (hG₁ : PseudorandomGenerator G₁ (fun m => if m = 0 then 1 else 16 * m)) :
     (robCxClassifier G₁ hG₁).IsConsistent robCxModel
       (fun κ => 1 - 2 * ((2 : ℝ≥0)⁻¹) ^ (16 * (κ + 1))) ∧
     Negligible (fun κ => 1 - (1 - 2 * ((2 : ℝ≥0)⁻¹) ^ (16 * (κ + 1)))) := by
@@ -555,7 +559,7 @@ private lemma robCx_pow_cancel (κ : ℕ) :
 /-- Probability that a uniform `33 * (κ + 1)`-bit output `m` has its `v`-block within Hamming
 distance `3 * (κ + 1)` of `G₁(w)` for some `w ∈ {0, 1}^{κ + 1}` is at most `8^{-(κ + 1)}`. -/
 private lemma robCx_prob_near_G1_le (G₁ : List Bool → List Bool)
-    (hG₁ : PseudorandomGenerator G₁ (fun m => 16 * m)) (κ : ℕ) :
+    (hG₁ : PseudorandomGenerator G₁ (fun m => if m = 0 then 1 else 16 * m)) (κ : ℕ) :
     let bad (m : List Bool) : Bool :=
       decide (∃ w : BitString (κ + 1),
         countDiff (G₁ (List.ofFn w)) (padOrTake (16 * (κ + 1)) (m.drop (κ + 1))) ≤ 3 * (κ + 1))
@@ -625,7 +629,7 @@ private lemma robCx_prob_near_G1_le (G₁ : List Bool → List Bool)
       ((2 ^ (12 * (κ + 1)) : ℕ) : ℝ≥0∞) / ((2 ^ (16 * (κ + 1)) : ℕ) : ℝ≥0∞) := by
     let u : BitString (16 * (κ + 1)) := BitString.ofList (16 * (κ + 1)) (G₁ (List.ofFn w))
     have hulen : (G₁ (List.ofFn w)).length = 16 * (κ + 1) := by
-      rw [hG₁.length_eq, List.length_ofFn]
+      rw [hG₁.length_eq, List.length_ofFn]; simp
     have hu_eq : List.ofFn u = G₁ (List.ofFn w) := BitString.ofFn_ofList hulen
     have hcd_eq : ∀ v : BitString (16 * (κ + 1)),
         countDiff (G₁ (List.ofFn w)) (List.ofFn v) = hammingDist u v := fun v => by
@@ -681,7 +685,7 @@ private lemma robCx_prob_near_G1_le (G₁ : List Bool → List Bool)
 /-- `robCxClassifier` is `(1/16, 8^{-(κ+1)})`-adaptively adversarially robust on `robCxModel`
 (information-theoretically against every oracle adversary), and `8^{-(κ+1)}` is negligible. -/
 theorem robCxClassifier_isAdaptiveAdversariallyRobust (G₁ : List Bool → List Bool)
-    (hG₁ : PseudorandomGenerator G₁ (fun m => 16 * m)) :
+    (hG₁ : PseudorandomGenerator G₁ (fun m => if m = 0 then 1 else 16 * m)) :
     (robCxClassifier G₁ hG₁).IsAdaptiveAdversariallyRobust robCxModel (1 / 16)
       (fun κ => ((8 : ℝ≥0)⁻¹) ^ (κ + 1)) ∧
     Negligible (fun κ => ((8 : ℝ≥0)⁻¹) ^ (κ + 1)) := by
@@ -844,7 +848,7 @@ theorem robCxClassifier_isAdaptiveAdversariallyRobust (G₁ : List Bool → List
 /-! ### Trapdoored Secret-Key PRC `robCxPRC` -/
 
 /-- Trapdoored secret-key PRC built from an underlying PRC `P₀` (with `P₀.codeLen κ = 16*(κ+1)`),
-a PRF `F_prf`, and a length-`16m` PRG `G₁`:
+a PRF `F_prf`, and a PRG `G₁` with stretch `m ↦ if m = 0 then 1 else 16 * m`:
 * `gen κ seed = k_mask ‖ P₀.gen κ seed₀` where `k_mask` has length `κ + 1` and `seed₀` has length
   `P₀.randLen κ`;
 * `encode κ sk` samples `r ← {0,1}^{κ+1}` and `c₀ ← P₀.encode κ sk₀` and outputs
@@ -854,7 +858,7 @@ a PRF `F_prf`, and a length-`16m` PRG `G₁`:
     (F_prf : List Bool → List Bool → List Bool)
     (G₁ : List Bool → List Bool)
     (hPRF : PseudorandomFunction F_prf)
-    (hG₁ : PseudorandomGenerator G₁ (fun m => 16 * m))
+    (hG₁ : PseudorandomGenerator G₁ (fun m => if m = 0 then 1 else 16 * m))
     (hP₀Code : ∀ κ, P₀.codeLen κ = 16 * (κ + 1)) : SecretKeyPRC where
   randLen κ := P₀.randLen κ + (κ + 1)
   randLen_polyTime := by
@@ -963,7 +967,7 @@ a PRF `F_prf`, and a length-`16m` PRG `G₁`:
       have h := hPRF.length_eq (padOrTake (κ + 1) sk) r (by simp [hkm, hrlen])
       simpa [hkm] using h
     have hv : (G₁ (F_prf (padOrTake (κ + 1) sk) r)).length = 16 * (κ + 1) := by
-      rw [hG₁.length_eq, hw]
+      rw [hG₁.length_eq, hw]; simp
     have hc₀len : c₀.length = 16 * (κ + 1) := (P₀.encode_length κ _ c₀ hc₀).trans (hP₀Code κ)
     simp only [List.length_append, hrlen, hv, hc₀len]
     omega
@@ -990,13 +994,13 @@ a PRF `F_prf`, and a length-`16m` PRG `G₁`:
 
 theorem robCxPRC_codeLen (P₀ : SecretKeyPRC) (F_prf : List Bool → List Bool → List Bool)
     (G₁ : List Bool → List Bool) (hPRF : PseudorandomFunction F_prf)
-    (hG₁ : PseudorandomGenerator G₁ (fun m => 16 * m))
+    (hG₁ : PseudorandomGenerator G₁ (fun m => if m = 0 then 1 else 16 * m))
     (hP₀Code : ∀ κ, P₀.codeLen κ = 16 * (κ + 1)) (κ : ℕ) :
     (robCxPRC P₀ F_prf G₁ hPRF hG₁ hP₀Code).codeLen κ = 33 * (κ + 1) := rfl
 
 theorem robCxPRC_gen (P₀ : SecretKeyPRC) (F_prf : List Bool → List Bool → List Bool)
     (G₁ : List Bool → List Bool) (hPRF : PseudorandomFunction F_prf)
-    (hG₁ : PseudorandomGenerator G₁ (fun m => 16 * m))
+    (hG₁ : PseudorandomGenerator G₁ (fun m => if m = 0 then 1 else 16 * m))
     (hP₀Code : ∀ κ, P₀.codeLen κ = 16 * (κ + 1)) (κ : ℕ) (seed : List Bool) :
     (robCxPRC P₀ F_prf G₁ hPRF hG₁ hP₀Code).gen κ seed =
       padOrTake (κ + 1) (seed.drop (P₀.randLen κ)) ++
@@ -1004,14 +1008,14 @@ theorem robCxPRC_gen (P₀ : SecretKeyPRC) (F_prf : List Bool → List Bool → 
 
 theorem robCxPRC_decode (P₀ : SecretKeyPRC) (F_prf : List Bool → List Bool → List Bool)
     (G₁ : List Bool → List Bool) (hPRF : PseudorandomFunction F_prf)
-    (hG₁ : PseudorandomGenerator G₁ (fun m => 16 * m))
+    (hG₁ : PseudorandomGenerator G₁ (fun m => if m = 0 then 1 else 16 * m))
     (hP₀Code : ∀ κ, P₀.codeLen κ = 16 * (κ + 1)) (κ : ℕ) (sk word : List Bool) :
     (robCxPRC P₀ F_prf G₁ hPRF hG₁ hP₀Code).decode κ sk word =
       P₀.decode κ (sk.drop (κ + 1)) (word.drop (17 * (κ + 1))) := rfl
 
 theorem eval_robCxPRC_encode (P₀ : SecretKeyPRC) (F_prf : List Bool → List Bool → List Bool)
     (G₁ : List Bool → List Bool) (hPRF : PseudorandomFunction F_prf)
-    (hG₁ : PseudorandomGenerator G₁ (fun m => 16 * m))
+    (hG₁ : PseudorandomGenerator G₁ (fun m => if m = 0 then 1 else 16 * m))
     (hP₀Code : ∀ κ, P₀.codeLen κ = 16 * (κ + 1)) (κ : ℕ) (sk : List Bool) :
     ProbComp.eval ((robCxPRC P₀ F_prf G₁ hPRF hG₁ hP₀Code).encode κ sk) =
       (BitString.uniformList (κ + 1)).bind fun r =>
@@ -1025,7 +1029,7 @@ lemma eval_robCxPRC_genKey (P₀ : SecretKeyPRC)
     (F_prf : List Bool → List Bool → List Bool)
     (G₁ : List Bool → List Bool)
     (hPRF : PseudorandomFunction F_prf)
-    (hG₁ : PseudorandomGenerator G₁ (fun m => 16 * m))
+    (hG₁ : PseudorandomGenerator G₁ (fun m => if m = 0 then 1 else 16 * m))
     (hP₀Code : ∀ κ, P₀.codeLen κ = 16 * (κ + 1)) (κ : ℕ) :
     ProbComp.eval ((robCxPRC P₀ F_prf G₁ hPRF hG₁ hP₀Code).genKey κ) =
       (BitString.uniformList (κ + 1)).bind fun k_mask =>
@@ -1042,7 +1046,7 @@ theorem robCxPRC_isSound (P₀ : SecretKeyPRC)
     (F_prf : List Bool → List Bool → List Bool)
     (G₁ : List Bool → List Bool)
     (hPRF : PseudorandomFunction F_prf)
-    (hG₁ : PseudorandomGenerator G₁ (fun m => 16 * m))
+    (hG₁ : PseudorandomGenerator G₁ (fun m => if m = 0 then 1 else 16 * m))
     (hP₀Code : ∀ κ, P₀.codeLen κ = 16 * (κ + 1))
     (hP₀Sound : P₀.IsSound) :
     (robCxPRC P₀ F_prf G₁ hPRF hG₁ hP₀Code).IsSound := by
@@ -1107,7 +1111,7 @@ private theorem isOraclePPT_robCxPRCStepHandler
     (F_prf : List Bool → List Bool → List Bool)
     (G₁ : List Bool → List Bool)
     (hPRF : PseudorandomFunction F_prf)
-    (hG₁ : PseudorandomGenerator G₁ (fun m => 16 * m)) :
+    (hG₁ : PseudorandomGenerator G₁ (fun m => if m = 0 then 1 else 16 * m)) :
     IsOraclePPTOn (Operation := Unit)
       (encPair (encPair (encPair encUnary encBits) encBits)
         (encPair (encPair encUnit encBits) encUnit))
@@ -1169,7 +1173,7 @@ private theorem isOraclePPT_robCxPRCRobRed
     (F_prf : List Bool → List Bool → List Bool)
     (G₁ : List Bool → List Bool)
     (hPRF : PseudorandomFunction F_prf)
-    (hG₁ : PseudorandomGenerator G₁ (fun m => 16 * m))
+    (hG₁ : PseudorandomGenerator G₁ (fun m => if m = 0 then 1 else 16 * m))
     {adv : ℕ → List Bool → WordOracleComp Unit (List Bool)}
     (hadv : IsOraclePPT encBits adv) :
     IsOraclePPT encBits (robCxPRCRobRed F_prf G₁ adv) := by
@@ -1214,7 +1218,7 @@ private theorem isOraclePPT_robCxPRCRobRed
       have h := hPRF.length_eq (padOrTake (κ + 1) km) r (by simp [hpadlen, hrlen])
       simpa [hpadlen] using h
     have hvlen : (G₁ (F_prf (padOrTake (κ + 1) km) r)).length = 16 * (κ + 1) := by
-      rw [hG₁.length_eq, hwlen]
+      rw [hG₁.length_eq, hwlen]; simp
     have hc₀len : (List.take (16 * (κ + 1)) c₀).length ≤ 16 * (κ + 1) := List.length_take_le _ _
     refine ⟨trivial, ?_, by simp [encUnit_apply]⟩
     simp only [List.length_append, hrlen, hvlen, resFn]
@@ -1242,7 +1246,7 @@ theorem robCxPRC_isAdaptiveRobust (P₀ : SecretKeyPRC)
     (F_prf : List Bool → List Bool → List Bool)
     (G₁ : List Bool → List Bool)
     (hPRF : PseudorandomFunction F_prf)
-    (hG₁ : PseudorandomGenerator G₁ (fun m => 16 * m))
+    (hG₁ : PseudorandomGenerator G₁ (fun m => if m = 0 then 1 else 16 * m))
     (hP₀Code : ∀ κ, P₀.codeLen κ = 16 * (κ + 1))
     (hP₀Rob : P₀.IsAdaptiveRobust (1 / 3)) :
     (robCxPRC P₀ F_prf G₁ hPRF hG₁ hP₀Code).IsAdaptiveRobust (1 / 8) := by
@@ -1358,7 +1362,7 @@ theorem robCxPRC_isAdaptiveRobust (P₀ : SecretKeyPRC)
         have hwlen : (F_prf km r).length = κ + 1 := by
           have h := hPRF.length_eq km r (by simp [hkmlen, hrlen])
           simpa [hkmlen] using h
-        have hvlen : (G₁ (F_prf km r)).length = 16 * (κ + 1) := by rw [hG₁.length_eq, hwlen]
+        have hvlen : (G₁ (F_prf km r)).length = 16 * (κ + 1) := by rw [hG₁.length_eq, hwlen]; simp
         refine Probability.PMF.bind_congr_on_support _ _ _ fun c₀ hc₀ => ?_
         have hc₀len : c₀.length = 16 * (κ + 1) := (P₀.encode_length κ sk₀ c₀ hc₀).trans (hP₀Code κ)
         have hdrop_c : drop17 (r ++ G₁ (F_prf km r) ++ c₀) = c₀ := by

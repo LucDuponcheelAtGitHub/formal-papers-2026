@@ -25,7 +25,7 @@ import Mathlib.Tactic.Linarith
 Formalization of degree sequences, Ferrers–Young diagrams, conjugate degree sequences,
 Durfee square conditions, $P$-$Q$-$R^t$ shape decompositions, and the deduction of
 `IsThresholdGraph` and `{P₄, C₄, 2K₂}`-freeness from the Durfee condition from Borg, Sciriha,
-and Sherman (`arXiv:2605.03645v1`).
+and Sherman (`arXiv:2605.03645v2`).
 
 ## Main declarations
 

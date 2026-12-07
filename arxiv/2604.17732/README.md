@@ -1,5 +1,7 @@
 # Exact Simulation from Tempered Stable Distributions with Infinite Variation ($\alpha \ge 1$)
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of Michael Grabchak's paper `arXiv:2604.17732v1`, proving the analytical
 foundations, Zolotarev integral representation, piecewise half-normal rejection envelopes, exactness
 of simulation Algorithms 1--5, i.i.d. aggregation refinement, and right-skewed / two-sided /

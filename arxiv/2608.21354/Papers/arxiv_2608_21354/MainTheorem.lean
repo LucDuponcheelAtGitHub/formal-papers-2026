@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: William Verreault, "Almost sure upper bound
-   for sums of random multiplicative functions and critical chaos", arXiv:2608.21354 (v1),
+   for sums of random multiplicative functions and critical chaos", arXiv:2608.21354 (v2),
    https://arxiv.org/abs/2608.21354. Original paper copyright (c) 2026 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -20,7 +20,7 @@ import Mathlib.Analysis.PSeries
 This module formalizes Theorem 1.1 (`theorem_main`, `main.tex:82-94` and `1227-1391`) and the
 integral-test equivalence (`summable_main_iff_integrableOn`, `main.tex:98-101`) of William
 Verreault, *"Almost sure upper bound for sums of random multiplicative functions and critical
-chaos"* (`arXiv:2608.21354v1`), under standard Lean axioms:
+chaos"* (`arXiv:2608.21354v2`), under standard Lean axioms:
 
 * Equivalence between the discrete summability hypothesis `∑_{ℓ ≥ 3} ℓ log ℓ / G(ℓ)² < ∞` and the
   improper integral condition `∫_3^∞ t log t / G(t)² dt < ∞` (`summable_main_iff_integrableOn`);

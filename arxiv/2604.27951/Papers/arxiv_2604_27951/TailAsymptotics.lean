@@ -22,15 +22,15 @@ import TauCeti.Analysis.Complex.Conformal.Removability.Basic
 /-!
 # Boundary Tail Asymptotics and Phase Transitions
 
-This module formalizes Section 4.2 (`\label{thm:infty}` and Remark 4.4) of Jules Flin,
+This module formalizes Section 4.2 (Theorem 4.4 and Remark 4.5) of Jules Flin,
 *Stationary Distribution of Brownian Motion in the Half-Plane with Two-sided Reflections*
-(`arXiv:2604.27951`):
+(`arXiv:2604.27951v2`):
 
-1. **Critical reflection thresholds $r_\pm^\star$ and geometry (Remark 4.4)**:
+1. **Critical reflection thresholds $r_\pm^\star$ and geometry (Remark 4.5)**:
    * $r_\pm^\star = \rho \mp \sqrt{\rho^2 + 1}$ ($\rho = \mu_1 / \mu_2$), satisfying
      $r_+^\star r_-^\star = -1$ and $r_+^\star < \mu_1 / \mu_2 < r_-^\star$.
    * Orthogonality $\langle R_+^\star, R_-^\star \rangle = 0$ and angle-bisector property of
-     $R_+^\star = (1, r_+^\star)^\intercal$.
+     $R_+^\star = (r_+^\star, 1)^\intercal$.
 2. **Meromorphic continuation and singular regimes**:
    * Ordering $p \le x_+$ between the pole candidate $p = 2\frac{r_+\mu_2 - \mu_1}{1 + r_+^2}$ and
      the discriminant branch point $x_+ = \sqrt{\mu_1^2 + \mu_2^2} - \mu_1$, with equality iff
@@ -44,7 +44,7 @@ This module formalizes Section 4.2 (`\label{thm:infty}` and Remark 4.4) of Jules
      critical ($r_+ = r_+^\star$ and $r_- = r_-^\star$).
 -/
 
-@[expose] public section
+public section
 
 noncomputable section
 
@@ -53,7 +53,7 @@ open scoped Real
 
 namespace Papers.arxiv_2604_27951
 
-/-! ### 1. Critical Reflection Thresholds and Bisector Geometry (Remark 4.4) -/
+/-! ### 1. Critical Reflection Thresholds and Bisector Geometry (Remark 4.5) -/
 
 section CriticalThresholds
 
@@ -68,19 +68,27 @@ def critReflNeg (mu1 mu2 : ℝ) : ℝ :=
   (mu1 / mu2) + Real.sqrt ((mu1 / mu2) ^ 2 + 1)
 
 lemma critReflPos_def (mu1 mu2 : ℝ) :
-    critReflPos mu1 mu2 = (mu1 / mu2) - Real.sqrt ((mu1 / mu2) ^ 2 + 1) := rfl
+    critReflPos mu1 mu2 = (mu1 / mu2) - Real.sqrt ((mu1 / mu2) ^ 2 + 1) := by rfl
 
 lemma critReflNeg_def (mu1 mu2 : ℝ) :
-    critReflNeg mu1 mu2 = (mu1 / mu2) + Real.sqrt ((mu1 / mu2) ^ 2 + 1) := rfl
+    critReflNeg mu1 mu2 = (mu1 / mu2) + Real.sqrt ((mu1 / mu2) ^ 2 + 1) := by rfl
 
-/-- Critical right reflection vector $R_+^\star = (1, r_+^\star)^\intercal$ (Remark 4.4,
-line 592). -/
+/-- Critical right reflection vector $R_+^\star = (r_+^\star, 1)^\intercal$ pointing into
+$\mathbb{H}_+$ (matching $R_\pm = (r_\pm, 1)^\intercal$ from `main.tex`, line 62; correcting the
+coordinate-swap typo $(1, r_\pm^\star)^\intercal$ printed in Remark 4.5, line 592). -/
 def critReflVecPos (mu1 mu2 : ℝ) : Fin 2 → ℝ :=
-  ![1, critReflPos mu1 mu2]
+  ![critReflPos mu1 mu2, 1]
 
-/-- Critical left reflection vector $R_-^\star = (1, r_-^\star)^\intercal$ (Remark 4.4). -/
+/-- Critical left reflection vector $R_-^\star = (r_-^\star, 1)^\intercal$ pointing into
+$\mathbb{H}_+$. -/
 def critReflVecNeg (mu1 mu2 : ℝ) : Fin 2 → ℝ :=
-  ![1, critReflNeg mu1 mu2]
+  ![critReflNeg mu1 mu2, 1]
+
+lemma critReflVecPos_def (mu1 mu2 : ℝ) :
+    critReflVecPos mu1 mu2 = ![critReflPos mu1 mu2, 1] := by rfl
+
+lemma critReflVecNeg_def (mu1 mu2 : ℝ) :
+    critReflVecNeg mu1 mu2 = ![critReflNeg mu1 mu2, 1] := by rfl
 
 /-- Basic algebraic properties of the critical thresholds $r_\pm^\star$:
 $r_+^\star r_-^\star = -1$, $r_+^\star < 0 < r_-^\star$, and
@@ -109,11 +117,22 @@ theorem critRefl_props (mu1 mu2 : ℝ) :
   · dsimp [critReflPos]; linarith
   · dsimp [critReflNeg]; linarith
 
-/-- Remark 4.4 (Geometric interpretation, lines 592--593):
-1. The critical reflection vectors $R_+^\star$ and $R_-^\star$ are orthogonal:
+/-- Coordinate-swapped vector $(1, r_+^\star)^\intercal$ literally printed in Remark 4.5
+(`main.tex`, line 592). -/
+def printedCritReflVecPos (mu1 mu2 : ℝ) : Fin 2 → ℝ := ![1, critReflPos mu1 mu2]
+
+/-- Counterexample to the coordinate-swapped vector printed at `main.tex`, line 592:
+for all $(\mu_1, \mu_2) \in \mathbb{R}^2$, its vertical component $r_+^\star < 0$, so it always
+points into the lower half-plane $\{y < 0\}$ rather than $\mathbb{H}_+$. -/
+theorem printedCritReflVecPos_second_neg (mu1 mu2 : ℝ) :
+    printedCritReflVecPos mu1 mu2 1 < 0 := (critRefl_props mu1 mu2).2.1
+
+/-- Remark 4.5 (Geometric interpretation, lines 592--593):
+1. The critical reflection vectors $R_\pm^\star = (r_\pm^\star, 1)^\intercal$ are orthogonal:
    $\langle R_+^\star, R_-^\star \rangle = 0$.
-2. The direction of $R_+^\star$ bisects the angle $\frac{\pi}{2} + \arctan(\mu_1/\mu_2)$ between
-   the drift vector $\mu$ (with $\mu_2 < 0$) and the negative horizontal axis. -/
+2. The direction of $R_+^\star$ (at angle $\pi - \delta_+(r_+^\star)$ from $(-1, 0)$) bisects the
+   angle $\frac{\pi}{2} + \arctan(\mu_1/\mu_2)$ between $-\mu$ (with $\mu_2 < 0$, equivalently
+   between $\mu$ and $(+1, 0)$) and the negative horizontal axis $(-1, 0)$. -/
 theorem critReflVec_orthogonal_and_bisector (mu1 mu2 : ℝ) :
     (critReflVecPos mu1 mu2 0 * critReflVecNeg mu1 mu2 0 +
       critReflVecPos mu1 mu2 1 * critReflVecNeg mu1 mu2 1 = 0) ∧
@@ -164,7 +183,7 @@ theorem critReflVec_orthogonal_and_bisector (mu1 mu2 : ℝ) :
 
 end CriticalThresholds
 
-/-! ### 2. Branch Point vs. Pole Ordering and Singular Tail Regimes (Theorem `thm:infty`) -/
+/-! ### 2. Branch Point vs. Pole Ordering and Singular Tail Regimes (Theorem 4.4) -/
 
 section TailRegimes
 
@@ -184,7 +203,7 @@ def continuationPolePos (rPos mu1 mu2 : ℝ) : ℝ :=
   2 * (rPos * mu2 - mu1) / (1 + rPos ^ 2)
 
 /-- Exponential tail decay rate $\gamma$ of $\pi_+(u)$ as $u \to +\infty$ across the three
-regimes $r_+ < r_+^\star$, $r_+ = r_+^\star$, and $r_+ > r_+^\star$ (Theorem `thm:infty`,
+regimes $r_+ < r_+^\star$, $r_+ = r_+^\star$, and $r_+ > r_+^\star$ (Theorem 4.4,
 line 566). -/
 def tailDecayRatePos (rPos mu1 mu2 : ℝ) : ℝ :=
   if rPos < critReflPos mu1 mu2 then discriminantBranchPointPos mu1 mu2
@@ -192,7 +211,7 @@ def tailDecayRatePos (rPos mu1 mu2 : ℝ) : ℝ :=
   else continuationPolePos rPos mu1 mu2
 
 /-- Polynomial tail exponent $\kappa$ of $\pi_+(u)$ as $u \to +\infty$ across the three
-regimes $r_+ < r_+^\star$, $r_+ = r_+^\star$, and $r_+ > r_+^\star$ (Theorem `thm:infty`,
+regimes $r_+ < r_+^\star$, $r_+ = r_+^\star$, and $r_+ > r_+^\star$ (Theorem 4.4,
 line 568). -/
 def tailPolyExponentPos (rPos mu1 mu2 : ℝ) : ℝ :=
   if rPos < critReflPos mu1 mu2 then 3 / 2
@@ -200,25 +219,25 @@ def tailPolyExponentPos (rPos mu1 mu2 : ℝ) : ℝ :=
   else 0
 
 lemma discriminantBranchPointPos_def (mu1 mu2 : ℝ) :
-    discriminantBranchPointPos mu1 mu2 = Real.sqrt (mu1 ^ 2 + mu2 ^ 2) - mu1 := rfl
+    discriminantBranchPointPos mu1 mu2 = Real.sqrt (mu1 ^ 2 + mu2 ^ 2) - mu1 := by rfl
 
 lemma discriminantBranchPointNeg_def (mu1 mu2 : ℝ) :
-    discriminantBranchPointNeg mu1 mu2 = Real.sqrt (mu1 ^ 2 + mu2 ^ 2) + mu1 := rfl
+    discriminantBranchPointNeg mu1 mu2 = Real.sqrt (mu1 ^ 2 + mu2 ^ 2) + mu1 := by rfl
 
 lemma continuationPolePos_def (rPos mu1 mu2 : ℝ) :
-    continuationPolePos rPos mu1 mu2 = 2 * (rPos * mu2 - mu1) / (1 + rPos ^ 2) := rfl
+    continuationPolePos rPos mu1 mu2 = 2 * (rPos * mu2 - mu1) / (1 + rPos ^ 2) := by rfl
 
 lemma tailDecayRatePos_def (rPos mu1 mu2 : ℝ) :
     tailDecayRatePos rPos mu1 mu2 =
       if rPos < critReflPos mu1 mu2 then discriminantBranchPointPos mu1 mu2
       else if rPos = critReflPos mu1 mu2 then mu2 / rPos
-      else continuationPolePos rPos mu1 mu2 := rfl
+      else continuationPolePos rPos mu1 mu2 := by rfl
 
 lemma tailPolyExponentPos_def (rPos mu1 mu2 : ℝ) :
     tailPolyExponentPos rPos mu1 mu2 =
       if rPos < critReflPos mu1 mu2 then 3 / 2
       else if rPos = critReflPos mu1 mu2 then 1 / 2
-      else 0 := rfl
+      else 0 := by rfl
 
 /-- Discriminant factorization $\mu_2^2 - 2\mu_1 x - x^2 = (x_+ - x)(x + x_-)$, positivity
 $x_+ > 0, x_- > 0, p > 0$, and the exact ordering identity
@@ -353,6 +372,11 @@ def meromorphicContinuationPos (rPos rNeg mu1 mu2 : ℝ) (φNeg : ℝ → ℝ) (
   -((rNeg * x - mu2 - Real.sqrt (mu2 ^ 2 - 2 * mu1 * x - x ^ 2)) /
       (rPos * x - mu2 - Real.sqrt (mu2 ^ 2 - 2 * mu1 * x - x ^ 2))) * φNeg x
 
+lemma meromorphicContinuationPos_def (rPos rNeg mu1 mu2 : ℝ) (φNeg : ℝ → ℝ) (x : ℝ) :
+    meromorphicContinuationPos rPos rNeg mu1 mu2 φNeg x =
+      -((rNeg * x - mu2 - Real.sqrt (mu2 ^ 2 - 2 * mu1 * x - x ^ 2)) /
+          (rPos * x - mu2 - Real.sqrt (mu2 ^ 2 - 2 * mu1 * x - x ^ 2))) * φNeg x := by rfl
+
 private lemma denom_conjugate_identity (rPos mu1 mu2 x : ℝ)
     (hdisc_nonneg : 0 ≤ mu2 ^ 2 - 2 * mu1 * x - x ^ 2) :
     (rPos * x - mu2 - Real.sqrt (mu2 ^ 2 - 2 * mu1 * x - x ^ 2)) *
@@ -370,7 +394,7 @@ private lemma xPos_add_xNeg_eq (mu1 mu2 : ℝ) :
       2 * Real.sqrt (mu1 ^ 2 + mu2 ^ 2) := by
   dsimp [discriminantBranchPointPos, discriminantBranchPointNeg]; ring
 
-/-- Theorem `thm:infty` (Subcritical regime $r_+ < r_+^\star$, line 585):
+/-- Theorem 4.4 (Subcritical regime $r_+ < r_+^\star$, line 585):
 $\gamma = x_+ = \sqrt{\mu_1^2 + \mu_2^2} - \mu_1$, $\kappa = 3/2$, and as $x \to x_+^-$,
 $$\frac{\Phi_+^{\mathrm{cont}}(x) - \Phi_+^{\mathrm{cont}}(x_+)}{\sqrt{x_+ - x}} \longrightarrow
 -\frac{(r_- - r_+) x_+ \sqrt{2\sqrt{\mu_1^2 + \mu_2^2}}\,\phi_-(x_+)}{(r_+ x_+ - \mu_2)^2}.$$ -/
@@ -574,7 +598,7 @@ theorem meromorphicContinuationPos_asymp_subcritical {rPos rNeg mu1 mu2 : ℝ}
     simpa using (tendsto_const_nhds.mul hcont_sqrt_sub).mul hsl
   simpa using (ht1.neg.sub ht2).add ht3
 
-/-- Theorem `thm:infty` (Critical regime $r_+ = r_+^\star$, line 587):
+/-- Theorem 4.4 (Critical regime $r_+ = r_+^\star$, line 587):
 $\gamma = x_+ = p = \mu_2 / r_+^\star$, $\kappa = 1/2$, and as $x \to x_+^-$,
 $$\sqrt{x_+ - x}\,\Phi_+^{\mathrm{cont}}(x) \longrightarrow
 \frac{(r_- - r_+) x_+ \phi_-(x_+)}{\sqrt{2\sqrt{\mu_1^2 + \mu_2^2}}}.$$ -/
@@ -663,7 +687,7 @@ theorem meromorphicContinuationPos_asymp_critical {rPos rNeg mu1 mu2 : ℝ}
       (mul_pos zero_lt_two (Real.sqrt_pos.mpr (by nlinarith [sq_pos_of_neg hrec.1])))
   exact hnum.div hden hden_pos.ne'
 
-/-- Theorem `thm:infty` (Supercritical regime $r_+ > r_+^\star$, line 586):
+/-- Theorem 4.4 (Supercritical regime $r_+ > r_+^\star$, line 586):
 $\gamma = p = 2\frac{r_+ \mu_2 - \mu_1}{1 + r_+^2}$, $\kappa = 0$, and as $x \to p^-$,
 $$(p - x)\,\Phi_+^{\mathrm{cont}}(x) \longrightarrow
 \frac{2(r_- - r_+)(r_+ p - \mu_2)\,\phi_-(p)}{1 + r_+^2}.$$ -/
@@ -722,7 +746,6 @@ theorem meromorphicContinuationPos_asymp_supercritical {rPos rNeg mu1 mu2 : ℝ}
       rw [hdisc x]
       exact mul_pos (by linarith) (by linarith)
     have hconj := denom_conjugate_identity rPos mu1 mu2 x hdisc_x_pos.le
-    have hpmx_ne : p - x ≠ 0 := (sub_pos.mpr hx_lt).ne'
     have hden_ne : rPos * x - mu2 - Real.sqrt (mu2 ^ 2 - 2 * mu1 * x - x ^ 2) ≠ 0 := by
       intro h0
       rw [h0, zero_mul] at hconj
@@ -730,112 +753,98 @@ theorem meromorphicContinuationPos_asymp_supercritical {rPos rNeg mu1 mu2 : ℝ}
       linarith
     have h1_ne : (1 + rPos ^ 2) * x ≠ 0 := by positivity
     dsimp [meromorphicContinuationPos]
-    apply mul_right_cancel₀ h1_ne
-    calc (p - x) * (-((rNeg * x - mu2 - Real.sqrt (mu2 ^ 2 - 2 * mu1 * x - x ^ 2)) /
-            (rPos * x - mu2 - Real.sqrt (mu2 ^ 2 - 2 * mu1 * x - x ^ 2))) * φNeg x) *
-          ((1 + rPos ^ 2) * x)
-      _ = ((rNeg * x - mu2 - Real.sqrt (mu2 ^ 2 - 2 * mu1 * x - x ^ 2)) /
-            (rPos * x - mu2 - Real.sqrt (mu2 ^ 2 - 2 * mu1 * x - x ^ 2))) *
-          (-(1 + rPos ^ 2) * x * (p - x)) * φNeg x := by ring
-      _ = ((rNeg * x - mu2 - Real.sqrt (mu2 ^ 2 - 2 * mu1 * x - x ^ 2)) /
-            (rPos * x - mu2 - Real.sqrt (mu2 ^ 2 - 2 * mu1 * x - x ^ 2))) *
-          ((rPos * x - mu2 - Real.sqrt (mu2 ^ 2 - 2 * mu1 * x - x ^ 2)) *
-            (rPos * x - mu2 + Real.sqrt (mu2 ^ 2 - 2 * mu1 * x - x ^ 2))) * φNeg x := by
-          rw [← hconj]
-      _ = (rNeg * x - mu2 - Real.sqrt (mu2 ^ 2 - 2 * mu1 * x - x ^ 2)) *
-          (rPos * x - mu2 + Real.sqrt (mu2 ^ 2 - 2 * mu1 * x - x ^ 2)) * φNeg x := by
-          rw [← mul_assoc, div_mul_cancel₀ _ hden_ne]
-      _ = (rNeg * x - mu2 - Real.sqrt (mu2 ^ 2 - 2 * mu1 * x - x ^ 2)) *
-          (rPos * x - mu2 + Real.sqrt (mu2 ^ 2 - 2 * mu1 * x - x ^ 2)) * φNeg x /
-          ((1 + rPos ^ 2) * x) * ((1 + rPos ^ 2) * x) := by
-          rw [div_mul_cancel₀ _ h1_ne]
+    rw [eq_div_iff h1_ne,
+      show (p - x) * (-((rNeg * x - mu2 - Real.sqrt (mu2 ^ 2 - 2 * mu1 * x - x ^ 2)) /
+          (rPos * x - mu2 - Real.sqrt (mu2 ^ 2 - 2 * mu1 * x - x ^ 2))) * φNeg x) *
+          ((1 + rPos ^ 2) * x) =
+        ((rNeg * x - mu2 - Real.sqrt (mu2 ^ 2 - 2 * mu1 * x - x ^ 2)) /
+          (rPos * x - mu2 - Real.sqrt (mu2 ^ 2 - 2 * mu1 * x - x ^ 2))) *
+          (-(1 + rPos ^ 2) * x * (p - x)) * φNeg x by ring,
+      ← hconj, ← mul_assoc, div_mul_cancel₀ _ hden_ne]
   rw [tendsto_congr' hev_eq]
   have hnum : Tendsto (fun x : ℝ ↦
       (rNeg * x - mu2 - Real.sqrt (mu2 ^ 2 - 2 * mu1 * x - x ^ 2)) *
         (rPos * x - mu2 + Real.sqrt (mu2 ^ 2 - 2 * mu1 * x - x ^ 2)) * φNeg x)
-      (𝓝[<] p)
-      (𝓝 (((rNeg - rPos) * p) * (2 * (rPos * p - mu2)) * φNeg p)) := by
-    have hc : Continuous (fun x : ℝ ↦
+      (𝓝[<] p) (𝓝 (((rNeg - rPos) * p) * (2 * (rPos * p - mu2)) * φNeg p)) := by
+    have h1 := ((show Continuous (fun x : ℝ ↦
         (rNeg * x - mu2 - Real.sqrt (mu2 ^ 2 - 2 * mu1 * x - x ^ 2)) *
-          (rPos * x - mu2 + Real.sqrt (mu2 ^ 2 - 2 * mu1 * x - x ^ 2))) := by fun_prop
-    have h1 : Tendsto (fun x : ℝ ↦
-        (rNeg * x - mu2 - Real.sqrt (mu2 ^ 2 - 2 * mu1 * x - x ^ 2)) *
-          (rPos * x - mu2 + Real.sqrt (mu2 ^ 2 - 2 * mu1 * x - x ^ 2)))
-        (𝓝[<] p)
-        (𝓝 ((rNeg * p - mu2 - Real.sqrt (mu2 ^ 2 - 2 * mu1 * p - p ^ 2)) *
-          (rPos * p - mu2 + Real.sqrt (mu2 ^ 2 - 2 * mu1 * p - p ^ 2)))) :=
-      (hc.continuousAt (x := p)).tendsto.mono_left nhdsWithin_le_nhds
-    have hlim_eq :
-        (rNeg * p - mu2 - Real.sqrt (mu2 ^ 2 - 2 * mu1 * p - p ^ 2)) *
-          (rPos * p - mu2 + Real.sqrt (mu2 ^ 2 - 2 * mu1 * p - p ^ 2)) =
-        ((rNeg - rPos) * p) * (2 * (rPos * p - mu2)) := by
-      rw [hsqrt_p_eq]; ring
-    rw [hlim_eq] at h1
+          (rPos * x - mu2 + Real.sqrt (mu2 ^ 2 - 2 * mu1 * x - x ^ 2))) by
+      fun_prop).continuousAt (x := p)).tendsto.mono_left (nhdsWithin_le_nhds (s := Iio p))
+    rw [show (rNeg * p - mu2 - Real.sqrt (mu2 ^ 2 - 2 * mu1 * p - p ^ 2)) *
+        (rPos * p - mu2 + Real.sqrt (mu2 ^ 2 - 2 * mu1 * p - p ^ 2)) =
+        ((rNeg - rPos) * p) * (2 * (rPos * p - mu2)) by rw [hsqrt_p_eq]; ring] at h1
     exact h1.mul (hφ_cont.tendsto.mono_left nhdsWithin_le_nhds)
-  have hden : Tendsto (fun x : ℝ ↦ (1 + rPos ^ 2) * x)
-      (𝓝[<] p) (𝓝 ((1 + rPos ^ 2) * p)) := by
-    have hc : Continuous (fun x : ℝ ↦ (1 + rPos ^ 2) * x) := by fun_prop
-    exact (hc.continuousAt (x := p)).tendsto.mono_left nhdsWithin_le_nhds
-  have hden_ne : (1 + rPos ^ 2) * p ≠ 0 := by positivity
-  have hquot_eq :
-      (((rNeg - rPos) * p) * (2 * (rPos * p - mu2)) * φNeg p) / ((1 + rPos ^ 2) * p) =
-      2 * (rNeg - rPos) * (rPos * p - mu2) * φNeg p / (1 + rPos ^ 2) := by
-    have h1 : 1 + rPos ^ 2 ≠ 0 := by positivity
-    rw [eq_div_iff h1, div_mul_eq_mul_div, div_eq_iff (mul_ne_zero h1 hp_pos.ne')]
-    ring
-  rw [← hquot_eq]
-  exact hnum.div hden hden_ne
+  have hden : Tendsto (fun x : ℝ ↦ (1 + rPos ^ 2) * x) (𝓝[<] p) (𝓝 ((1 + rPos ^ 2) * p)) :=
+    ((show Continuous (fun x : ℝ ↦ (1 + rPos ^ 2) * x) by fun_prop).continuousAt
+      (x := p)).tendsto.mono_left nhdsWithin_le_nhds
+  rw [show 2 * (rNeg - rPos) * (rPos * p - mu2) * φNeg p / (1 + rPos ^ 2) =
+      (((rNeg - rPos) * p) * (2 * (rPos * p - mu2)) * φNeg p) / ((1 + rPos ^ 2) * p) by
+    rw [show (((rNeg - rPos) * p) * (2 * (rPos * p - mu2)) * φNeg p) =
+      (2 * (rNeg - rPos) * (rPos * p - mu2) * φNeg p) * p by ring,
+      mul_div_mul_right _ _ hp_pos.ne']]
+  exact hnum.div hden (by positivity)
 
 /-- Doubly critical property of the symmetric model (`main.tex`, line 603):
 for $(\mu_1, \mu_2, r_-, r_+) = (0, -1, 1, -1)$, $r_+ = r_+^\star = -1$ and $r_- = r_-^\star = 1$,
 giving exponential decay rate $\gamma = 1$ and polynomial exponent $\kappa = 1/2$, matching
-$\pi_\pm(u) = \frac{1}{2\sqrt{\pi}} |u|^{-1/2} e^{-|u|}$ from Proposition `prop:ex`. -/
+$\pi_\pm(u) = \frac{1}{2\sqrt{\pi}} |u|^{-1/2} e^{-|u|}$ from Proposition 3.7. -/
 theorem symmetric_is_doubly_critical :
     critReflPos 0 (-1) = -1 ∧
     critReflNeg 0 (-1) = 1 ∧
     tailDecayRatePos (-1) 0 (-1) = 1 ∧
     tailPolyExponentPos (-1) 0 (-1) = 1 / 2 := by
-  have hpos : critReflPos 0 (-1) = -1 := by
-    simp [critReflPos]
-  have hneg : critReflNeg 0 (-1) = 1 := by
-    simp [critReflNeg]
-  refine ⟨hpos, hneg, ?_, ?_⟩
-  · simp [tailDecayRatePos, hpos]
-  · simp [tailPolyExponentPos, hpos]
+  have hpos : critReflPos 0 (-1) = -1 := by simp [critReflPos]
+  exact ⟨hpos, by simp [critReflNeg], by simp [tailDecayRatePos, hpos],
+    by simp [tailPolyExponentPos, hpos]⟩
 
-/-- Counterexample to the uncentered positive-sign subcritical local asymptotic printed in
-`main.tex`, line 585: for the recurrent subcritical parameter tuple
-$(\mu_1, \mu_2, r_+, r_-) = (0, -1, -2, 1)$ ($r_+ = -2 < -1 = r_+^\star$, $x_+ = 1$) and
-$\phi_- \equiv 1$, we have $\Phi_+^{\mathrm{cont}}(1) = 2 \ne 0$ and the leading $\sqrt{1 - x}$
-coefficient of $\Phi_+^{\mathrm{cont}}(x) - \Phi_+^{\mathrm{cont}}(1)$ as $x \to 1^-$ is
-$-3\sqrt{2}$, opposite in sign to $+\frac{(r_- - r_+) x_+ \sqrt{2\|\mu\|_2}\phi_-(x_+)}
-{(r_+ x_+ - \mu_2)^2} = +3\sqrt{2}$. -/
-theorem meromorphicContinuationPos_subcritical_printed_rhs_ne :
-    IsRecurrent (-2) 1 0 (-1) ∧
-    (-2 : ℝ) < critReflPos 0 (-1) ∧
+private lemma not_exists_tendsto_div_sqrt_of_centered {f : ℝ → ℝ} {a c Lc : ℝ} (hc : 0 < c)
+    (htend : Tendsto (fun x : ℝ ↦ (f x - c) / Real.sqrt (a - x)) (𝓝[<] a) (𝓝 Lc)) :
+    ¬ ∃ L : ℝ, Tendsto (fun x : ℝ ↦ f x / Real.sqrt (a - x)) (𝓝[<] a) (𝓝 L) := by
+  rintro ⟨L, hL⟩
+  have hsub : Tendsto (fun x : ℝ ↦ c / Real.sqrt (a - x)) (𝓝[<] a) (𝓝 (L - Lc)) :=
+    (hL.sub htend).congr fun x ↦ by ring
+  have hsqrt0 : Tendsto (fun x : ℝ ↦ Real.sqrt (a - x)) (𝓝[<] a) (𝓝 0) := by
+    simpa using ((show Continuous (fun x : ℝ ↦ Real.sqrt (a - x)) by fun_prop).continuousAt
+      (x := a)).tendsto.mono_left nhdsWithin_le_nhds
+  have hmul0 : Tendsto (fun _ : ℝ ↦ c) (𝓝[<] a) (𝓝 0) := by
+    have h1 := (hsub.mul hsqrt0).congr' (by
+      filter_upwards [self_mem_nhdsWithin] with x (hx : x < a)
+      exact div_mul_cancel₀ _ (Real.sqrt_ne_zero'.mpr (sub_pos.mpr hx)))
+    rwa [mul_zero] at h1
+  linarith [tendsto_nhds_unique hmul0 tendsto_const_nhds]
+
+/-- Explicit subcritical parameter witness for the discrepancy in `main.tex`, line 585:
+for the recurrent subcritical tuple $(\mu_1, \mu_2, r_+, r_-) = (0, -1, -2, 1)$
+($r_+ = -2 < -1 = r_+^\star$, $x_+ = 1$) and any $\phi_-$ differentiable at $1$ with
+$\phi_-(1) > 0$ (in particular any stationary BAR lateral transform),
+$\Phi_+^{\mathrm{cont}}(1) = 2\phi_-(1) > 0$, the uncentered ratio has no finite limit as
+$x \to 1^-$, and the centered ratio tends to $-3\sqrt{2}\,\phi_-(1) < 0$ (opposite in sign to
+$+3\sqrt{2}\,\phi_-(1)$; see `bar_subcritical_printed_asymptotic_false` for the universal BAR
+refutation across all recurrent subcritical parameters). -/
+theorem meromorphicContinuationPos_subcritical_printed_rhs_ne {φNeg : ℝ → ℝ}
+    (hφ_diff : DifferentiableAt ℝ φNeg 1) (hφ_pos : 0 < φNeg 1) :
+    IsRecurrent (-2) 1 0 (-1) ∧ (-2 : ℝ) < critReflPos 0 (-1) ∧
     discriminantBranchPointPos 0 (-1) = 1 ∧
-    meromorphicContinuationPos (-2) 1 0 (-1) (fun _ ↦ 1) 1 = 2 ∧
+    meromorphicContinuationPos (-2) 1 0 (-1) φNeg 1 = 2 * φNeg 1 ∧
     Tendsto (fun x : ℝ ↦
-      (meromorphicContinuationPos (-2) 1 0 (-1) (fun _ ↦ 1) x - 2) / Real.sqrt (1 - x))
-      (𝓝[<] 1) (𝓝 (-3 * Real.sqrt 2)) := by
-  have hrec : IsRecurrent (-2) 1 0 (-1) := by
-    rw [IsRecurrent_iff]
-    norm_num
-  have hcrit : critReflPos 0 (-1) = -1 := by
-    simp [critReflPos]
-  have hxPos : discriminantBranchPointPos 0 (-1) = 1 := by
-    simp [discriminantBranchPointPos]
-  have hval1 : meromorphicContinuationPos (-2) 1 0 (-1) (fun _ ↦ 1) 1 = 2 := by
-    simp only [meromorphicContinuationPos]
-    norm_num
+      (meromorphicContinuationPos (-2) 1 0 (-1) φNeg x - 2 * φNeg 1) / Real.sqrt (1 - x))
+      (𝓝[<] 1) (𝓝 (-(3 * Real.sqrt 2 * φNeg 1))) ∧
+    ¬ ∃ L : ℝ, Tendsto (fun x : ℝ ↦
+      meromorphicContinuationPos (-2) 1 0 (-1) φNeg x / Real.sqrt (1 - x))
+      (𝓝[<] 1) (𝓝 L) := by
+  have hrec : IsRecurrent (-2) 1 0 (-1) := by rw [IsRecurrent_iff]; norm_num
+  have hcrit : critReflPos 0 (-1) = -1 := by simp [critReflPos]
+  have hxPos : discriminantBranchPointPos 0 (-1) = 1 := by simp [discriminantBranchPointPos]
+  have hval1 : meromorphicContinuationPos (-2) 1 0 (-1) φNeg 1 = 2 * φNeg 1 := by
+    simp only [meromorphicContinuationPos]; norm_num
   obtain ⟨_, _, htend⟩ := meromorphicContinuationPos_asymp_subcritical
-    (φNeg := fun _ ↦ 1) hrec (by linarith) (differentiableAt_const 1)
+    hrec (by linarith) (by simpa [hxPos] using hφ_diff)
   rw [hxPos, hval1] at htend
-  have hlim : -((1 - (-2 : ℝ)) * 1 * Real.sqrt (2 * Real.sqrt (0 ^ 2 + (-1) ^ 2)) * 1 /
-      ((-2) * 1 - (-1)) ^ 2) = -3 * Real.sqrt 2 := by
-    norm_num
+  have hlim : -((1 - (-2 : ℝ)) * 1 * Real.sqrt (2 * Real.sqrt (0 ^ 2 + (-1) ^ 2)) * φNeg 1 /
+      ((-2) * 1 - (-1)) ^ 2) = -(3 * Real.sqrt 2 * φNeg 1) := by norm_num
   rw [hlim] at htend
-  exact ⟨hrec, by linarith, hxPos, hval1, htend⟩
+  exact ⟨hrec, by linarith, hxPos, hval1, htend,
+    not_exists_tendsto_div_sqrt_of_centered (by positivity) htend⟩
 
 end TailRegimes
 
@@ -857,7 +866,7 @@ lemma complexMeromorphicContinuationPos_def (rPos rNeg mu1 mu2 : ℝ)
     complexMeromorphicContinuationPos rPos rNeg mu1 mu2 πPos πNeg x =
       if x.re ≤ 0 then lateralLaplacePos πPos x
       else -(boundaryPolyNeg rNeg x (kernelRootNeg mu1 mu2 x) /
-        boundaryPolyPos rPos x (kernelRootNeg mu1 mu2 x)) * lateralLaplaceNeg πNeg x := rfl
+        boundaryPolyPos rPos x (kernelRootNeg mu1 mu2 x)) * lateralLaplaceNeg πNeg x := by rfl
 
 lemma complexMeromorphicContinuationPos_eq_of_re_nonpos (rPos rNeg mu1 mu2 : ℝ)
     (πPos πNeg : Measure ℝ) {x : ℂ} (hx : x.re ≤ 0) :
@@ -1330,32 +1339,23 @@ theorem complexMeromorphicContinuationPos_ofReal_eq {rPos rNeg mu1 mu2 : ℝ}
     rw [hdisc x]; exact mul_nonneg (by linarith) (by linarith)
   have hint_c := integrable_exp_negAxis hsuppNeg (x := (x : ℂ)) (by simp [hx_pos.le])
   have hint_real : Integrable (fun u : ℝ ↦ Real.exp (x * u)) πNeg := by
-    have heq : (fun u : ℝ ↦ Real.exp (x * u)) =
-        fun u : ℝ ↦ (Complex.exp ((x : ℂ) * (u : ℂ))).re := by
-      ext u; rw [← Complex.ofReal_mul, ← Complex.ofReal_exp, Complex.ofReal_re]
-    rw [heq]
-    exact Complex.reCLM.integrable_comp hint_c
-  have hlat_real : lateralLaplaceNeg πNeg (x : ℂ) =
-      (((lateralLaplaceNeg πNeg (x : ℂ)).re : ℝ) : ℂ) := by
-    have hlat_eq : lateralLaplaceNeg πNeg (x : ℂ) =
-        (((∫ u : ℝ, Real.exp (x * u) ∂πNeg) : ℝ) : ℂ) := by
-      rw [lateralLaplaceNeg_def]
-      have h1 : (fun u : ℝ ↦ Complex.exp ((x : ℂ) * (u : ℂ))) =
-          fun u : ℝ ↦ Complex.ofRealCLM (Real.exp (x * u)) := by
-        ext u; simp [← Complex.ofReal_mul, Complex.ofReal_exp]
-      rw [h1, Complex.ofRealCLM.integral_comp_comm hint_real]
-      rfl
-    rw [hlat_eq, Complex.ofReal_re]
+    convert Complex.reCLM.integrable_comp hint_c using 1
+    ext u; simp [← Complex.ofReal_mul, ← Complex.ofReal_exp]
+  have hlat_eq : lateralLaplaceNeg πNeg (x : ℂ) =
+      (((∫ u : ℝ, Real.exp (x * u) ∂πNeg) : ℝ) : ℂ) := by
+    rw [lateralLaplaceNeg_def, show (fun u : ℝ ↦ Complex.exp ((x : ℂ) * (u : ℂ))) =
+        fun u : ℝ ↦ Complex.ofRealCLM (Real.exp (x * u)) by
+      ext u; simp [← Complex.ofReal_mul, Complex.ofReal_exp]]
+    exact Complex.ofRealCLM.integral_comp_comm hint_real
   rw [complexMeromorphicContinuationPos_eq_of_re_pos _ _ _ _ _ _ (by simpa using hx_pos),
     boundaryPolyNeg_def, boundaryPolyPos_def, kernelRootNeg_def,
     show (mu2 : ℂ) ^ 2 - 2 * (mu1 : ℂ) * (x : ℂ) - (x : ℂ) ^ 2 =
       ((mu2 ^ 2 - 2 * mu1 * x - x ^ 2 : ℝ) : ℂ) by push_cast; ring,
-    complex_sqrt_ofReal_nonneg hdisc_nn, hlat_real, meromorphicContinuationPos]
-  push_cast
-  ring
+    complex_sqrt_ofReal_nonneg hdisc_nn, meromorphicContinuationPos, hlat_eq, Complex.ofReal_re]
+  push_cast; ring
 
 /-- BAR-grounded local singular expansion of the meromorphic continuation of $\phi_+(x)$ across all
-three regimes (`\label{thm:infty}`, lines 584--589), with strict positivity $\phi_-(\gamma) > 0$
+three regimes (Theorem 4.4, lines 584--589), with strict positivity $\phi_-(\gamma) > 0$
 and without any detached external function parameter. -/
 theorem bar_lateralLaplacePos_singular_asymptotics {rPos rNeg mu1 mu2 : ℝ}
     (hrec : IsRecurrent rPos rNeg mu1 mu2)
@@ -1441,6 +1441,54 @@ theorem bar_lateralLaplacePos_singular_asymptotics {rPos rNeg mu1 mu2 : ℝ}
     have hx_le : x ≤ xPos := hx_lt.le.trans hp_le_xPos
     rw [complexMeromorphicContinuationPos_ofReal_eq hrec hsuppNeg hx_pos hx_le,
       Complex.ofReal_re]
+
+/-- Universal BAR-grounded refutation of the uncentered positive-sign subcritical local formula
+printed in `main.tex`, line 585: for every recurrent subcritical BAR probability triple,
+$\mathrm{Re}\,\Phi_+^{\mathrm{cont}}(x_+) > 0$ and $C_{\mathrm{sub}} > 0$, so the uncentered
+ratio $\mathrm{Re}\,\Phi_+^{\mathrm{cont}}(x)/\sqrt{x_+ - x}$ has no finite limit as
+$x \to x_+^-$, and the centered ratio does not tend to $+C_{\mathrm{sub}}$. -/
+theorem bar_subcritical_printed_asymptotic_false {rPos rNeg mu1 mu2 : ℝ}
+    (hrec : IsRecurrent rPos rNeg mu1 mu2) (hsub : rPos < critReflPos mu1 mu2)
+    {πMeasure : Measure (ℝ × ℝ)} [IsProbabilityMeasure πMeasure]
+    {πPos πNeg : Measure ℝ} [IsFiniteMeasure πPos] [IsFiniteMeasure πNeg]
+    (hsupp : ∀ᵐ p ∂πMeasure, p ∈ upperHalfPlane2D)
+    (hsuppPos : ∀ᵐ u ∂πPos, u ∈ posAxis) (hsuppNeg : ∀ᵐ u ∂πNeg, u ∈ negAxis)
+    (hbar : IsBasicAdjointMeasureTriple rPos rNeg mu1 mu2 πMeasure πPos πNeg) :
+    let F := complexMeromorphicContinuationPos rPos rNeg mu1 mu2 πPos πNeg
+    let xPos := discriminantBranchPointPos mu1 mu2
+    let C_sub := (rNeg - rPos) * xPos * Real.sqrt (2 * Real.sqrt (mu1 ^ 2 + mu2 ^ 2)) *
+      (lateralLaplaceNeg πNeg (xPos : ℂ)).re / (rPos * xPos - mu2) ^ 2
+    0 < (F (xPos : ℂ)).re ∧ 0 < C_sub ∧
+    (¬ ∃ L : ℝ, Tendsto (fun x : ℝ ↦ (F (x : ℂ)).re / Real.sqrt (xPos - x))
+      (𝓝[<] xPos) (𝓝 L)) ∧
+    ¬ Tendsto (fun x : ℝ ↦ ((F (x : ℂ) - F (xPos : ℂ)).re) / Real.sqrt (xPos - x))
+      (𝓝[<] xPos) (𝓝 C_sub) := by
+  intro F xPos C_sub
+  obtain ⟨hdisc, hxPos_pos, _, _, _, _, _, _, hdenom_xPos, _⟩ := branchPoint_and_pole_ordering hrec
+  obtain ⟨_, _, _, hsub_res, _, _⟩ :=
+    bar_lateralLaplacePos_singular_asymptotics hrec hsupp hsuppPos hsuppNeg hbar
+  obtain ⟨_, hC_pos, hC_eq, htend_cent⟩ := hsub_res hsub
+  rw [hC_eq] at hC_pos htend_cent
+  obtain ⟨_, hneg_props⟩ :=
+    lateralLaplaceNeg_real_pos_and_differentiable hrec hsupp hsuppPos hsuppNeg hbar
+  have hFx_pos : 0 < (F (xPos : ℂ)).re := by
+    have hre : (F (xPos : ℂ)).re = -((rNeg * xPos - mu2) / (rPos * xPos - mu2)) *
+        (lateralLaplaceNeg πNeg (xPos : ℂ)).re := by
+      dsimp only [F]
+      rw [complexMeromorphicContinuationPos_ofReal_eq hrec hsuppNeg hxPos_pos le_rfl,
+        Complex.ofReal_re, meromorphicContinuationPos, hdisc xPos, sub_self, zero_mul,
+        Real.sqrt_zero, sub_zero, sub_zero]
+    have hden_neg : rPos * xPos - mu2 < 0 := by
+      rw [hdenom_xPos]; exact mul_neg_of_pos_of_neg hxPos_pos (sub_neg.mpr hsub)
+    have hnum_pos : 0 < rNeg * xPos - mu2 := by
+      have hlt : critReflPos mu1 mu2 < rNeg := lt_trans (critRefl_props mu1 mu2).2.2.2.1 hrec.2.2
+      have hmu2 : mu2 = xPos * critReflPos mu1 mu2 := by linarith [hdenom_xPos]
+      rw [hmu2]; nlinarith [mul_pos hxPos_pos (sub_pos.mpr hlt)]
+    rw [hre, ← div_neg]
+    exact mul_pos (div_pos hnum_pos (neg_pos.mpr hden_neg)) (hneg_props xPos hxPos_pos).2.2.1
+  exact ⟨hFx_pos, hC_pos,
+    not_exists_tendsto_div_sqrt_of_centered hFx_pos (by simpa [Complex.sub_re] using htend_cent),
+    fun hpos ↦ by linarith [tendsto_nhds_unique hpos htend_cent]⟩
 
 end BarMeromorphicContinuation
 

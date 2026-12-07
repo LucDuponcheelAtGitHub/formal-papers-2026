@@ -9,9 +9,11 @@ mathematical statements and proofs translated and formalized in Lean 4; no endor
 original authors is implied. See README.md. -/
 
 public import PaperLib.Analysis.FormalizedPaper.BregmanDivergence
+public import Mathlib.Analysis.Calculus.ContDiff.Defs
 public import Mathlib.Analysis.Calculus.Gradient.Basic
 public import Papers.arxiv_2606_23841.BezierDistribution
 
+import Mathlib.Analysis.Calculus.ContDiff.Basic
 import Mathlib.Analysis.Calculus.Deriv.MeanValue
 import Mathlib.Analysis.InnerProductSpace.Calculus
 import Mathlib.Analysis.SpecialFunctions.Log.Deriv
@@ -55,12 +57,13 @@ under standard Lean axioms.
 
 Anchored to `main.tex` (`arXiv:2606.23841v1`, Section 4,
 Section 4.1, and Appendix B):
-- `\label{sec:mle}`, `\label{eq:obj-nll}`: `bezierNllObj`, `bezierNllObj_eq_sum_log_diff`.
-- `\label{eq:simplexprob}`: `probSimplex`, `posSimplex`, `posOrthant`, `controlDiffVec`,
+- Section 4 (`main.tex:396-407`, Eq. (13)): `bezierNllObj`, `bezierNllObj_eq_sum_log_diff`.
+- Eq. (14) (`main.tex:415-417`): `probSimplex`, `posSimplex`, `posOrthant`, `controlDiffVec`,
   `cumSumEndpoint`, `mleCoeffVec`, `bezierNllObj_eq_bezierSimplexNllObj_add_const`,
   `bezierSimplexNllObj`, `bezierSimplexNllGrad`, `bezierSimplexNllHessian`,
   `not_lipschitz_bezierSimplexNllGrad`.
-- Definition 1 and `\label{prop:relsmooth}` (Appendix B): `IsRelativelySmoothOn`,
+- Definition 1 (`main.tex:419-424`) and Proposition 2 (`main.tex:428-430`, Appendix B
+  `main.tex:1020-1029`): `IsRelativelySmoothOn`,
   `bregmanDivergence_le_of_isRelativelySmoothOn`, `burgBarrier`,
   `inner_bezierSimplexNllHessian_le_mul_burgBarrierHessian`,
   `isRelativelySmoothOn_posOrthant_bezierSimplexNllObj`,
@@ -72,7 +75,7 @@ Section 4.1, and Appendix B):
 None.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2606_23841
 
@@ -86,6 +89,7 @@ section SimplexReduction
 /-- Full negative log-likelihood objective
 $\mathcal{L}(\mathbf{x}, \mathbf{z}) = -\sum_{j=1}^m \ln f_X(t_{(j)}; n, \mathbf{x}, \mathbf{z})$
 for sample parameters $t : \mathrm{Fin}\, m \to \mathbb{R}$. -/
+@[expose]
 noncomputable def bezierNllObj (n : ℕ) {m : ℕ} (x z : Fin (n + 1) → ℝ)
     (t : Fin m → ℝ) : ℝ :=
   -∑ j : Fin m, Real.log (bezierParametricPdf n x z (t j))
@@ -115,6 +119,7 @@ theorem bezierNllObj_eq_sum_log_diff {n m : ℕ} (hn : 1 ≤ n)
   ring
 
 /-- The standard probability simplex $\Delta^{n-1} \subset \mathbb{R}^n$. -/
+@[expose]
 def probSimplex (n : ℕ) : Set (EuclideanSpace ℝ (Fin n)) :=
   {w : EuclideanSpace ℝ (Fin n) | (∀ i, 0 ≤ w i) ∧ ∑ i, w i = 1}
 
@@ -128,6 +133,7 @@ theorem mem_probSimplex_iff {n : ℕ} {w : EuclideanSpace ℝ (Fin n)} :
 
 /-- The relative interior $\mathrm{int}(\Delta^{n-1})$ consisting of strictly positive
 probability vectors in $\mathbb{R}^n$. -/
+@[expose]
 def posSimplex (n : ℕ) : Set (EuclideanSpace ℝ (Fin n)) :=
   {w : EuclideanSpace ℝ (Fin n) | (∀ i, 0 < w i) ∧ ∑ i, w i = 1}
 
@@ -140,6 +146,7 @@ theorem mem_posSimplex_iff {n : ℕ} {w : EuclideanSpace ℝ (Fin n)} :
     w ∈ posSimplex n ↔ (∀ i, 0 < w i) ∧ ∑ i, w i = 1 := Iff.rfl
 
 /-- The strictly positive orthant $\mathbb{R}_{++}^n \subset \mathbb{R}^n$. -/
+@[expose]
 def posOrthant (n : ℕ) : Set (EuclideanSpace ℝ (Fin n)) :=
   {w : EuclideanSpace ℝ (Fin n) | ∀ i, 0 < w i}
 
@@ -187,6 +194,7 @@ theorem convex_posSimplex (n : ℕ) : Convex ℝ (posSimplex n) := by
 
 /-- First-difference vector $\mathbf{w} = (\Delta z_0, \dots, \Delta z_{n-1}) \in \mathbb{R}^n$
 associated with control coordinates $\mathbf{z} \in \mathbb{R}^{n+1}$. -/
+@[expose]
 noncomputable def controlDiffVec {n : ℕ} (z : Fin (n + 1) → ℝ) :
     EuclideanSpace ℝ (Fin n) :=
   WithLp.toLp 2 (controlDiff z)
@@ -201,6 +209,7 @@ theorem controlDiffVec_apply {n : ℕ} (z : Fin (n + 1) → ℝ) (i : Fin n) :
 
 /-- Cumulative-sum inverse map sending $\mathbf{w} \in \mathbb{R}^n$ to
 $\mathbf{z} \in \mathbb{R}^{n+1}$ with $z_0 = 0$ and $z_k = \sum_{i < k} w_i$. -/
+@[expose]
 noncomputable def cumSumEndpoint {n : ℕ} (w : Fin n → ℝ) :
     EuclideanSpace ℝ (Fin (n + 1)) :=
   WithLp.toLp 2 fun k : Fin (n + 1) ↦
@@ -266,6 +275,7 @@ theorem controlDiffVec_mem_probSimplex_iff {n : ℕ} {z : EuclideanSpace ℝ (Fi
 
 /-- Coefficient vector $\mathbf{a}(s) \in \mathbb{R}^n$ with components
 $a_i(s) = B_{n-1, i}(s)$ for $i \in \mathrm{Fin}\, n$. -/
+@[expose]
 noncomputable def mleCoeffVec (n : ℕ) (s : ℝ) : EuclideanSpace ℝ (Fin n) :=
   WithLp.toLp 2 (fun i : Fin n ↦ (bernsteinPolynomial ℝ (n - 1) i).eval s)
 
@@ -323,6 +333,7 @@ theorem inner_mleCoeffVec_pos {n : ℕ} (hn : 1 ≤ n) {s : ℝ} (hs : s ∈ Set
 
 /-- Simplex-reduced negative log-likelihood objective
 $l(\mathbf{w}) = -\sum_{j=1}^m \ln \langle \mathbf{a}_j, \mathbf{w} \rangle$. -/
+@[expose]
 noncomputable def bezierSimplexNllObj (n : ℕ) {m : ℕ} (t : Fin m → ℝ)
     (w : EuclideanSpace ℝ (Fin n)) : ℝ :=
   -∑ j : Fin m, Real.log ⟪mleCoeffVec n (t j), w⟫_ℝ
@@ -363,6 +374,7 @@ section SimplexNllCalculus
 
 /-- Closed-form gradient
 $\nabla l(\mathbf{w}) = -\sum_{j=1}^m \frac{\mathbf{a}_j}{\mathbf{a}_j^\top \mathbf{w}}$. -/
+@[expose]
 noncomputable def bezierSimplexNllGrad (n : ℕ) {m : ℕ} (t : Fin m → ℝ)
     (w : EuclideanSpace ℝ (Fin n)) : EuclideanSpace ℝ (Fin n) :=
   -∑ j : Fin m, (⟪mleCoeffVec n (t j), w⟫_ℝ)⁻¹ • mleCoeffVec n (t j)
@@ -818,33 +830,55 @@ section RelativeSmoothness
 
 /-- **Definition 1 (Relative smoothness)**: on a domain $U \subseteq \mathbb{R}^n$, a potential
 $l : \mathbb{R}^n \to \mathbb{R}$ is $\beta$-smooth relative to $h : \mathbb{R}^n \to \mathbb{R}$
-if $\nabla^2 l(\mathbf{w}) \preceq \beta \nabla^2 h(\mathbf{w})$ as quadratic forms at every
+if $\beta > 0$, both $l$ and $h$ are twice continuously differentiable at every $\mathbf{w} \in U$,
+and $\nabla^2 l(\mathbf{w}) \preceq \beta \nabla^2 h(\mathbf{w})$ as quadratic forms at every
 $\mathbf{w} \in U$. -/
+@[expose]
 def IsRelativelySmoothOn {n : ℕ} (U : Set (EuclideanSpace ℝ (Fin n))) (β : ℝ)
     (l h : EuclideanSpace ℝ (Fin n) → ℝ) : Prop :=
-  ∀ w ∈ U, ∀ v : EuclideanSpace ℝ (Fin n),
-    ⟪v, fderiv ℝ (gradient l) w v⟫_ℝ ≤ β * ⟪v, fderiv ℝ (gradient h) w v⟫_ℝ
+  0 < β ∧
+    (∀ w ∈ U, ContDiffAt ℝ 2 l w ∧ ContDiffAt ℝ 2 h w) ∧
+    (∀ w ∈ U, ∀ v : EuclideanSpace ℝ (Fin n),
+      ⟪v, fderiv ℝ (gradient l) w v⟫_ℝ ≤ β * ⟪v, fderiv ℝ (gradient h) w v⟫_ℝ)
 
 /-- Definitional unfolding of `IsRelativelySmoothOn`. -/
 lemma isRelativelySmoothOn_def {n : ℕ} (U : Set (EuclideanSpace ℝ (Fin n))) (β : ℝ)
     (l h : EuclideanSpace ℝ (Fin n) → ℝ) :
     IsRelativelySmoothOn U β l h ↔
-      ∀ w ∈ U, ∀ v : EuclideanSpace ℝ (Fin n),
-        ⟪v, fderiv ℝ (gradient l) w v⟫_ℝ ≤ β * ⟪v, fderiv ℝ (gradient h) w v⟫_ℝ := Iff.rfl
+      0 < β ∧
+        (∀ w ∈ U, ContDiffAt ℝ 2 l w ∧ ContDiffAt ℝ 2 h w) ∧
+        (∀ w ∈ U, ∀ v : EuclideanSpace ℝ (Fin n),
+          ⟪v, fderiv ℝ (gradient l) w v⟫_ℝ ≤ β * ⟪v, fderiv ℝ (gradient h) w v⟫_ℝ) := Iff.rfl
 
-/-- Bregman descent inequality on an open convex set $U$: if $l$ and $h$ are twice
-differentiable on $U$ and $l$ is $\beta$-smooth relative to $h$ on $U$, then
-$D_l(\mathbf{x}, \mathbf{y}) \le \beta D_h(\mathbf{x}, \mathbf{y})$ for all
+private lemma differentiableAt_gradient_of_contDiffAt_two {n : ℕ}
+    {f : EuclideanSpace ℝ (Fin n) → ℝ} {w : EuclideanSpace ℝ (Fin n)}
+    (hf : ContDiffAt ℝ 2 f w) : DifferentiableAt ℝ (gradient f) w := by
+  have hf1 : DifferentiableAt ℝ (fderiv ℝ f) w :=
+    (hf.fderiv_right (by norm_num : (1 : WithTop ℕ∞) + 1 ≤ 2)).differentiableAt one_ne_zero
+  have heq : gradient f =
+      fun u ↦ (toDual ℝ (EuclideanSpace ℝ (Fin n))).symm.toContinuousLinearMap (fderiv ℝ f u) :=
+    funext fun _ ↦ rfl
+  rw [heq]
+  exact (toDual ℝ (EuclideanSpace ℝ (Fin n))).symm.toContinuousLinearMap.differentiableAt.comp
+    w hf1
+
+/-- Bregman descent inequality on a convex set $U$: if $l$ is $\beta$-smooth relative to $h$ on
+$U$, then $D_l(\mathbf{x}, \mathbf{y}) \le \beta D_h(\mathbf{x}, \mathbf{y})$ for all
 $\mathbf{x}, \mathbf{y} \in U$. -/
 theorem bregmanDivergence_le_of_isRelativelySmoothOn {n : ℕ}
-    {U : Set (EuclideanSpace ℝ (Fin n))} (_hU_open : IsOpen U) (hU_conv : Convex ℝ U)
+    {U : Set (EuclideanSpace ℝ (Fin n))} (hU_conv : Convex ℝ U)
     {β : ℝ} {l h : EuclideanSpace ℝ (Fin n) → ℝ}
-    (hl : ∀ w ∈ U, DifferentiableAt ℝ l w) (hh : ∀ w ∈ U, DifferentiableAt ℝ h w)
-    (hl2 : ∀ w ∈ U, DifferentiableAt ℝ (gradient l) w)
-    (hh2 : ∀ w ∈ U, DifferentiableAt ℝ (gradient h) w)
     (hsmooth : IsRelativelySmoothOn U β l h)
     {x y : EuclideanSpace ℝ (Fin n)} (hx : x ∈ U) (hy : y ∈ U) :
     bregmanDivergence l x y ≤ β * bregmanDivergence h x y := by
+  have hl : ∀ w ∈ U, DifferentiableAt ℝ l w :=
+    fun w hw ↦ (hsmooth.2.1 w hw).1.differentiableAt (by simp)
+  have hh : ∀ w ∈ U, DifferentiableAt ℝ h w :=
+    fun w hw ↦ (hsmooth.2.1 w hw).2.differentiableAt (by simp)
+  have hl2 : ∀ w ∈ U, DifferentiableAt ℝ (gradient l) w :=
+    fun w hw ↦ differentiableAt_gradient_of_contDiffAt_two (hsmooth.2.1 w hw).1
+  have hh2 : ∀ w ∈ U, DifferentiableAt ℝ (gradient h) w :=
+    fun w hw ↦ differentiableAt_gradient_of_contDiffAt_two (hsmooth.2.1 w hw).2
   let φ : EuclideanSpace ℝ (Fin n) → ℝ := fun w ↦ β * h w - l w
   let gφ : EuclideanSpace ℝ (Fin n) → EuclideanSpace ℝ (Fin n) :=
     fun w ↦ β • gradient h w - gradient l w
@@ -892,7 +926,7 @@ theorem bregmanDivergence_le_of_isRelativelySmoothOn {n : ℕ}
       simp only [sub_apply, smul_apply, inner_sub_left, inner_smul_left, conj_trivial]
       rw [real_inner_comm (u - v) ((fderiv ℝ (gradient h) (γ t)) (u - v)),
         real_inner_comm (u - v) ((fderiv ℝ (gradient l) (γ t)) (u - v))]
-      linarith [hsmooth (γ t) (hmaps ht_icc) (u - v)]
+      linarith [hsmooth.2.2 (γ t) (hmaps ht_icc) (u - v)]
     have h01 : ψ 0 ≤ ψ 1 :=
       hmono_ψ (left_mem_Icc.mpr zero_le_one) (right_mem_Icc.mpr zero_le_one) zero_le_one
     simp only [ψ, γ, AffineMap.lineMap_apply_zero, AffineMap.lineMap_apply_one,
@@ -909,6 +943,7 @@ theorem bregmanDivergence_le_of_isRelativelySmoothOn {n : ℕ}
   linarith
 
 /-- Burg logarithmic barrier $h(\mathbf{w}) = -\sum_{i=0}^{n-1} \ln(w_i)$ on $\mathbb{R}^n$. -/
+@[expose]
 noncomputable def burgBarrier {n : ℕ} (w : EuclideanSpace ℝ (Fin n)) : ℝ :=
   -∑ i : Fin n, Real.log (w i)
 
@@ -917,6 +952,7 @@ lemma burgBarrier_def {n : ℕ} (w : EuclideanSpace ℝ (Fin n)) :
     burgBarrier w = -∑ i : Fin n, Real.log (w i) := rfl
 
 /-- Closed-form gradient $\nabla h(\mathbf{w}) = (-1/w_0, \dots, -1/w_{n-1})$ of `burgBarrier`. -/
+@[expose]
 noncomputable def burgBarrierGrad {n : ℕ} (w : EuclideanSpace ℝ (Fin n)) :
     EuclideanSpace ℝ (Fin n) :=
   WithLp.toLp 2 (fun i : Fin n ↦ -(w i)⁻¹)
@@ -1127,23 +1163,56 @@ theorem inner_bezierSimplexNllHessian_le_mul_burgBarrierHessian {n m : ℕ} (hn 
         rw [Finset.mul_sum]
         refine Finset.sum_congr rfl fun i _ ↦ by ring
 
-/-- **Proposition 2 (on $\mathbb{R}_{++}^n$)**: `bezierSimplexNllObj n t` is $m$-smooth relative
-to `burgBarrier` on `posOrthant n`. -/
-theorem isRelativelySmoothOn_posOrthant_bezierSimplexNllObj {n m : ℕ} (hn : 1 ≤ n)
+private lemma contDiffAt_bezierSimplexNllObj {n m : ℕ} (hn : 1 ≤ n)
+    {t : Fin m → ℝ} (ht : ∀ j : Fin m, t j ∈ Set.Icc (0 : ℝ) 1)
+    {w : EuclideanSpace ℝ (Fin n)} (hw : w ∈ posOrthant n) :
+    ContDiffAt ℝ 2 (bezierSimplexNllObj n t) w := by
+  have hterm : ∀ j ∈ Finset.univ,
+      ContDiffAt ℝ 2 (fun u : EuclideanSpace ℝ (Fin n) ↦
+        Real.log ⟪mleCoeffVec n (t j), u⟫_ℝ) w := fun j _ ↦ by
+    have hlog : ContDiffAt ℝ 2 Real.log ⟪mleCoeffVec n (t j), w⟫_ℝ :=
+      Real.contDiffAt_log.mpr (inner_mleCoeffVec_pos hn (ht j) hw).ne'
+    have hlin : ContDiffAt ℝ 2 (fun u : EuclideanSpace ℝ (Fin n) ↦
+        ⟪mleCoeffVec n (t j), u⟫_ℝ) w :=
+      (innerSL ℝ (mleCoeffVec n (t j))).contDiff.contDiffAt
+    exact hlog.comp w hlin
+  have hsum : ContDiffAt ℝ 2 (fun u : EuclideanSpace ℝ (Fin n) ↦
+      ∑ j : Fin m, Real.log ⟪mleCoeffVec n (t j), u⟫_ℝ) w :=
+    ContDiffAt.sum hterm
+  exact hsum.neg
+
+private lemma contDiffAt_burgBarrier {n : ℕ} {w : EuclideanSpace ℝ (Fin n)}
+    (hw : w ∈ posOrthant n) :
+    ContDiffAt ℝ 2 burgBarrier w := by
+  have hterm : ∀ i ∈ Finset.univ,
+      ContDiffAt ℝ 2 (fun u : EuclideanSpace ℝ (Fin n) ↦ Real.log (u i)) w := fun i _ ↦ by
+    have hlog : ContDiffAt ℝ 2 Real.log (w i) := Real.contDiffAt_log.mpr (hw i).ne'
+    have hlin : ContDiffAt ℝ 2 (fun u : EuclideanSpace ℝ (Fin n) ↦ u i) w :=
+      (PiLp.proj (𝕜 := ℝ) 2 (fun _ : Fin n ↦ ℝ) i).contDiff.contDiffAt
+    exact hlog.comp w hlin
+  have hsum : ContDiffAt ℝ 2 (fun u : EuclideanSpace ℝ (Fin n) ↦
+      ∑ i : Fin n, Real.log (u i)) w :=
+    ContDiffAt.sum hterm
+  exact hsum.neg
+
+/-- **Proposition 2 (on $\mathbb{R}_{++}^n$)**: for $n \ge 1$ and $m \ge 1$,
+`bezierSimplexNllObj n t` is $m$-smooth relative to `burgBarrier` on `posOrthant n`. -/
+theorem isRelativelySmoothOn_posOrthant_bezierSimplexNllObj {n m : ℕ} (hn : 1 ≤ n) (hm : 1 ≤ m)
     {t : Fin m → ℝ} (ht : ∀ j : Fin m, t j ∈ Set.Icc (0 : ℝ) 1) :
     IsRelativelySmoothOn (posOrthant n) (m : ℝ) (bezierSimplexNllObj n t) burgBarrier := by
-  intro w hw v
+  refine ⟨by positivity, fun w hw ↦ ⟨contDiffAt_bezierSimplexNllObj hn ht hw,
+    contDiffAt_burgBarrier hw⟩, fun w hw v ↦ ?_⟩
   rw [fderiv_gradient_bezierSimplexNllObj hn ht hw, fderiv_gradient_burgBarrier hw]
   exact inner_bezierSimplexNllHessian_le_mul_burgBarrierHessian hn ht hw v
 
-/-- **Proposition 2 (on $\mathrm{int}(\Delta^{n-1})$)**: `bezierSimplexNllObj n t` is $m$-smooth
-relative to `burgBarrier` on `posSimplex n`. -/
-theorem isRelativelySmoothOn_posSimplex_bezierSimplexNllObj {n m : ℕ} (hn : 1 ≤ n)
+/-- **Proposition 2 (on $\mathrm{int}(\Delta^{n-1})$)**: for $n \ge 1$ and $m \ge 1$,
+`bezierSimplexNllObj n t` is $m$-smooth relative to `burgBarrier` on `posSimplex n`. -/
+theorem isRelativelySmoothOn_posSimplex_bezierSimplexNllObj {n m : ℕ} (hn : 1 ≤ n) (hm : 1 ≤ m)
     {t : Fin m → ℝ} (ht : ∀ j : Fin m, t j ∈ Set.Icc (0 : ℝ) 1) :
-    IsRelativelySmoothOn (posSimplex n) (m : ℝ) (bezierSimplexNllObj n t) burgBarrier :=
-  fun _ hw v ↦
-    isRelativelySmoothOn_posOrthant_bezierSimplexNllObj hn ht _
-      (posSimplex_subset_posOrthant n hw) v
+    IsRelativelySmoothOn (posSimplex n) (m : ℝ) (bezierSimplexNllObj n t) burgBarrier := by
+  have h := isRelativelySmoothOn_posOrthant_bezierSimplexNllObj hn hm ht
+  exact ⟨h.1, fun w hw ↦ h.2.1 w (posSimplex_subset_posOrthant n hw),
+    fun w hw v ↦ h.2.2 w (posSimplex_subset_posOrthant n hw) v⟩
 
 /-- Bregman descent inequality for `bezierSimplexNllObj n t` relative to `burgBarrier` on
 $\mathrm{int}(\Delta^{n-1})$:
@@ -1154,25 +1223,14 @@ theorem bregmanDivergence_bezierSimplexNllObj_le {n m : ℕ} (hn : 1 ≤ n)
     {x y : EuclideanSpace ℝ (Fin n)} (hx : x ∈ posSimplex n) (hy : y ∈ posSimplex n) :
     bregmanDivergence (bezierSimplexNllObj n t) x y ≤
       (m : ℝ) * bregmanDivergence burgBarrier x y := by
-  have hdl : ∀ w ∈ posOrthant n, DifferentiableAt ℝ (bezierSimplexNllObj n t) w :=
-    fun w hw ↦ (hasGradientAt_bezierSimplexNllObj hn ht hw).differentiableAt
-  have hdh : ∀ w ∈ posOrthant n, DifferentiableAt ℝ burgBarrier w :=
-    fun w hw ↦ (hasGradientAt_burgBarrier hw).differentiableAt
-  have hdl2 : ∀ w ∈ posOrthant n, DifferentiableAt ℝ (gradient (bezierSimplexNllObj n t)) w := by
-    intro w hw
-    have hev : gradient (bezierSimplexNllObj n t) =ᶠ[𝓝 w] bezierSimplexNllGrad n t := by
-      filter_upwards [(isOpen_posOrthant n).mem_nhds hw] with u hu
-      exact gradient_bezierSimplexNllObj hn ht hu
-    exact ((hasFDerivAt_bezierSimplexNllGrad hn ht hw).differentiableAt).congr_of_eventuallyEq hev
-  have hdh2 : ∀ w ∈ posOrthant n, DifferentiableAt ℝ (gradient burgBarrier) w := by
-    intro w hw
-    have hev : gradient burgBarrier =ᶠ[𝓝 w] burgBarrierGrad := by
-      filter_upwards [(isOpen_posOrthant n).mem_nhds hw] with u hu
-      exact gradient_burgBarrier hu
-    exact ((hasFDerivAt_burgBarrierGrad hw).differentiableAt).congr_of_eventuallyEq hev
-  exact bregmanDivergence_le_of_isRelativelySmoothOn (isOpen_posOrthant n) (convex_posOrthant n)
-    hdl hdh hdl2 hdh2 (isRelativelySmoothOn_posOrthant_bezierSimplexNllObj hn ht)
-    (posSimplex_subset_posOrthant n hx) (posSimplex_subset_posOrthant n hy)
+  rcases Nat.eq_zero_or_pos m with rfl | hm
+  · have hzero : bezierSimplexNllObj n t = 0 := by
+      ext u
+      simp [bezierSimplexNllObj_def]
+    simp [hzero, bregmanDivergence_def]
+  · exact bregmanDivergence_le_of_isRelativelySmoothOn (convex_posOrthant n)
+      (isRelativelySmoothOn_posOrthant_bezierSimplexNllObj hn hm ht)
+      (posSimplex_subset_posOrthant n hx) (posSimplex_subset_posOrthant n hy)
 
 end RelativeSmoothness
 

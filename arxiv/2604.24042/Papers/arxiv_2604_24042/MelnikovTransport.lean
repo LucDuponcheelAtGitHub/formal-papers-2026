@@ -16,7 +16,6 @@ public import Mathlib.Analysis.Calculus.Deriv.Basic
 public import Mathlib.Order.Monotone.Basic
 public import Papers.arxiv_2604_24042.HamiltonianSkeleton
 public import Papers.arxiv_2604_24042.MelnikovSplitting
-public import Papers.arxiv_2604_24042.Model
 
 import Mathlib.Analysis.Calculus.ContDiff.Defs
 import Mathlib.Analysis.Calculus.Deriv.Add
@@ -30,12 +29,13 @@ import Mathlib.MeasureTheory.Integral.Bochner.Set
 import Mathlib.Topology.MetricSpace.Pseudo.Lemmas
 import Mathlib.Topology.Order.DenselyOrdered
 import Mathlib.Topology.Order.IntermediateValue
+import Papers.arxiv_2604_24042.Model
 import TauCeti.Analysis.SpecialFunctions.Hyperbolic
 
 /-!
 # Melnikov Kernel Unimodality, Threshold Trichotomy, and Phase-Space Transport
 
-Formalizes Section 5.2 and the threshold/unimodality analysis of Appendix B.2 of Stephen Wiggins,
+Formalizes Section 5.2 and the threshold/unimodality analysis of Appendix A.2 of Stephen Wiggins,
 *Lobe Dynamics, Phase-Space Transport, and Non-Adiabatic Leakage Thresholds in the Nonautonomous
 Kerr-Cat Qubit* (`arXiv:2604.24042v1`):
 
@@ -55,8 +55,9 @@ Kerr-Cat Qubit* (`arXiv:2604.24042v1`):
 
 ## Axiom scope
 
-Sections 1 and 2 use only the standard Lean axioms. Section 3 additionally uses
-`Dynamics.malhotraWiggins_aperiodic_melnikov_splitting`.
+All sections (including Section 3 via `Dynamics.malhotraWiggins_aperiodic_melnikov_splitting`,
+which is proved in `PaperLib.Dynamics.Melnikov.AperiodicMelnikov` under standard Lean axioms)
+use only the standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`).
 -/
 
 public section
@@ -438,7 +439,7 @@ end MelnikovUnimodality
 
 section ThresholdTrichotomy
 
-/-- Global maximum `M_max(A, σ) = A * G_max(K, p₀, σ) - κ * A_lobe` (`eq:mmax_def`). -/
+/-- Global maximum `M_max(A, σ) = A * G_max(K, p₀, σ) - κ * A_lobe` (Eq. (38)). -/
 noncomputable def kpoMelnikovMax (K p₀ κ A σ : ℝ) : ℝ :=
   A * melnikovKernelMax K p₀ σ - κ * canonicalLobeArea K p₀
 

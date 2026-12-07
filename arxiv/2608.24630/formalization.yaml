@@ -30,6 +30,7 @@ sources:
     url: "https://arxiv.org/abs/2608.24630"
     source_category: "arxiv"
     arxiv: "2608.24630"
+    arxiv_version: "v1"
     doi: "10.4230/LIPIcs.ESA.2026.158"
     language: "en"
     note: "arXiv open-access under CC-BY-4.0 (http://creativecommons.org/licenses/by/4.0/)."

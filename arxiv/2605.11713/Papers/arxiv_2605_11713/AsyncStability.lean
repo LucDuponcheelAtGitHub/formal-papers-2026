@@ -49,23 +49,23 @@ self-interaction time delay $\tau \ge 0$, proved under standard Lean axioms.
 ## Source correspondence
 
 * `TCarlettiEtAl.tex` (`arXiv:2605.11713v1`), Section III.B.1
-  ("Stability of the async state", Eqs. (9)–(36)).
+  ("Stability of the async state", Eqs. (9)–(39)).
 
 ## Formalization notes
 
-* In Eq. (30) (Section III.B.1, lines 308–314), the source writes
+* In Eq. (31) (Section III.B.1, lines 419–425), the source writes
   $\tau_c^{\pm} = \frac{\pi}{2JK}[-(J+K) \pm \sqrt{(J+K)^2 - 8JK}]$ for $JK \neq 0$, whereas
-  rationalizing $\tau_c^{\pm} = \pi / (2\omega_{\pm})$ from Eq. (29) via
+  rationalizing $\tau_c^{\pm} = \pi / (2\omega_{\pm})$ from Eq. (30) via
   $\omega_+ \omega_- = JK / 8$ reverses the sign before the radical to $\mp$
   (`asyncCritDelayPlus_eq`, `asyncCritDelayMinus_eq`).
-* In Eqs. (18)–(20) ($\tau = 0$, Section III.B.1, lines 249–259),
+* In Eqs. (18)–(20) ($\tau = 0$, Section III.B.1, lines 352–363),
   $\Delta(\lambda) = \lambda(\lambda - (J+K)/4)$ has a double root at
   $\lambda = 0$ when $J + K = 0$ ($\Delta'(0) = 0$), so the characterization of nonzero
   eigenvalues requires $\Delta'(0) \neq 0$, equivalently $J + K \neq 0$
   (`async_tau_zero_stable_iff`).
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2605_11713
 
@@ -73,6 +73,7 @@ namespace Papers.arxiv_2605_11713
 
 /-- Stationary spatially and phase-uniform density $f_0(x, \theta) = \frac{1}{4\pi^2}$
 of the asynchronous state on $\mathbb{S}^1 \times \mathbb{S}^1$. -/
+@[expose]
 noncomputable def asyncUniformDensity (_ _ : ℝ) : ℝ :=
   1 / (4 * Real.pi ^ 2)
 
@@ -93,6 +94,7 @@ theorem integral_asyncUniformDensity :
 
 /-- Linearized integro-differential operator acting on spatial perturbations $u$ around the
 uniform asynchronous state under asymmetric self-interaction delay $\tau$. -/
+@[expose]
 noncomputable def asyncLinOpU (J : ℝ) (u_del v_cur : ℝ → ℝ → ℂ) (a b : ℝ) : ℂ :=
   ((J : ℂ) / (4 * (Real.pi : ℂ) ^ 2)) *
     ∫ a' in (0 : ℝ)..(2 * Real.pi), ∫ b' in (0 : ℝ)..(2 * Real.pi),
@@ -109,6 +111,7 @@ theorem asyncLinOpU_def (J : ℝ) (u_del v_cur : ℝ → ℝ → ℂ) (a b : ℝ
 
 /-- Linearized integro-differential operator acting on phase perturbations $v$ around the
 uniform asynchronous state under asymmetric self-interaction delay $\tau$. -/
+@[expose]
 noncomputable def asyncLinOpV (K : ℝ) (v_del u_cur : ℝ → ℝ → ℂ) (a b : ℝ) : ℂ :=
   ((K : ℂ) / (4 * (Real.pi : ℂ) ^ 2)) *
     ∫ a' in (0 : ℝ)..(2 * Real.pi), ∫ b' in (0 : ℝ)..(2 * Real.pi),
@@ -133,6 +136,7 @@ theorem asyncLinOpV_zero (K a b : ℝ) : asyncLinOpV K 0 0 a b = 0 := by
 
 /-- Torus Fourier mode $e^{\iota(ma + nb)}$ on $\mathbb{S}^1 \times \mathbb{S}^1$ for
 $(m, n) \in \mathbb{Z}^2$. -/
+@[expose]
 noncomputable def torusFourierMode (m n : ℤ) (a b : ℝ) : ℂ :=
   Complex.exp (Complex.I * ((m : ℝ) * a + (n : ℝ) * b))
 
@@ -338,6 +342,7 @@ theorem asyncLinOpV_torusFourierMode (K : ℝ) (m n : ℤ) (V_del U : ℂ) (a b 
 /-- Characteristic quasipolynomial $\Delta(\lambda) = (\lambda - \frac{J}{4}e^{-\lambda\tau})
 (\lambda - \frac{K}{4}e^{-\lambda\tau}) - \frac{JK}{16}$ governing the linear stability of the
 uniform asynchronous state. -/
+@[expose]
 noncomputable def asyncCharPoly (J K τ : ℝ) (z : ℂ) : ℂ :=
   (z - (J : ℂ) / 4 * Complex.exp (-z * τ)) * (z - (K : ℂ) / 4 * Complex.exp (-z * τ)) -
     ((J * K : ℝ) : ℂ) / 16
@@ -361,6 +366,7 @@ theorem asyncCharPoly_eq_expanded (J K τ : ℝ) (z : ℂ) :
 
 /-- Complex derivative $\Delta'(\lambda) = 2\lambda - \frac{J+K}{4}(e^{-\lambda\tau} -
 \tau\lambda e^{-\lambda\tau}) - \frac{\tau JK}{8} e^{-2\lambda\tau}$ of `asyncCharPoly`. -/
+@[expose]
 noncomputable def asyncCharPolyDeriv (J K τ : ℝ) (z : ℂ) : ℂ :=
   2 * z -
     ((J + K : ℝ) : ℂ) / 4 * (Complex.exp (-z * τ) - τ * z * Complex.exp (-z * τ)) -
@@ -563,6 +569,7 @@ theorem sin_mul_delay_eq_one_or_neg_one_of_async_hopf {J K τ ω : ℝ} (hω : 0
   Real.cos_eq_zero_iff_sin_eq.mp (cos_mul_delay_eq_zero_of_async_hopf hω h)
 
 /-- Discriminant $(J + K)^2 - 8JK$ of the Hopf frequency quadratic. -/
+@[expose]
 noncomputable def asyncHopfDisc (J K : ℝ) : ℝ :=
   (J + K) ^ 2 - 8 * J * K
 
@@ -571,6 +578,7 @@ theorem asyncHopfDisc_def (J K : ℝ) :
   rfl
 
 /-- Upper even-branch Hopf frequency $\omega_+ = \frac{-(J+K) + \sqrt{(J+K)^2 - 8JK}}{8}$. -/
+@[expose]
 noncomputable def asyncHopfFreqPlus (J K : ℝ) : ℝ :=
   (-(J + K) + Real.sqrt (asyncHopfDisc J K)) / 8
 
@@ -579,6 +587,7 @@ theorem asyncHopfFreqPlus_def (J K : ℝ) :
   rfl
 
 /-- Lower even-branch Hopf frequency $\omega_- = \frac{-(J+K) - \sqrt{(J+K)^2 - 8JK}}{8}$. -/
+@[expose]
 noncomputable def asyncHopfFreqMinus (J K : ℝ) : ℝ :=
   (-(J + K) - Real.sqrt (asyncHopfDisc J K)) / 8
 
@@ -587,6 +596,7 @@ theorem asyncHopfFreqMinus_def (J K : ℝ) :
   rfl
 
 /-- Principal ($k = 0$) critical delay $\tau_c^+ = \frac{\pi}{2\omega_+}$. -/
+@[expose]
 noncomputable def asyncCritDelayPlus (J K : ℝ) : ℝ :=
   Real.pi / (2 * asyncHopfFreqPlus J K)
 
@@ -595,6 +605,7 @@ theorem asyncCritDelayPlus_def (J K : ℝ) :
   rfl
 
 /-- Principal ($k = 0$) critical delay $\tau_c^- = \frac{\pi}{2\omega_-}$. -/
+@[expose]
 noncomputable def asyncCritDelayMinus (J K : ℝ) : ℝ :=
   Real.pi / (2 * asyncHopfFreqMinus J K)
 
@@ -604,6 +615,7 @@ theorem asyncCritDelayMinus_def (J K : ℝ) :
 
 /-- Upper odd-branch Hopf frequency $\omega_{\mathrm{odd},+} =
 \frac{(J+K) + \sqrt{(J+K)^2 - 8JK}}{8}$. -/
+@[expose]
 noncomputable def asyncOddHopfFreqPlus (J K : ℝ) : ℝ :=
   ((J + K) + Real.sqrt (asyncHopfDisc J K)) / 8
 
@@ -613,6 +625,7 @@ theorem asyncOddHopfFreqPlus_def (J K : ℝ) :
 
 /-- Lower odd-branch Hopf frequency $\omega_{\mathrm{odd},-} =
 \frac{(J+K) - \sqrt{(J+K)^2 - 8JK}}{8}$. -/
+@[expose]
 noncomputable def asyncOddHopfFreqMinus (J K : ℝ) : ℝ :=
   ((J + K) - Real.sqrt (asyncHopfDisc J K)) / 8
 
@@ -622,6 +635,7 @@ theorem asyncOddHopfFreqMinus_def (J K : ℝ) :
 
 /-- First odd-branch ($k = 1$, $\omega\tau = \frac{3\pi}{2}$) critical delay
 $\tau_{\mathrm{odd},1}^+ = \frac{3\pi}{2\omega_{\mathrm{odd},+}}$. -/
+@[expose]
 noncomputable def asyncOddCritDelayOne (J K : ℝ) : ℝ :=
   3 * Real.pi / (2 * asyncOddHopfFreqPlus J K)
 

@@ -1,8 +1,10 @@
 # Formalization of *On a Generalized Compartment Model for Ethanol Metabolism in the Human Body*
 
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 ## Formalization Notes
 
-Source file: `HoangMT_July2026_Updated.tex` (`arXiv:2606.30439v1`).
+Source file: `HoangMT_July2026_Updated.tex` (`arXiv:2606.30439v2`).
 
 ### 1. Missing `f'(0) > 0` Condition in Section 3, Theorem 3.2
 
@@ -34,14 +36,14 @@ Source file: `HoangMT_July2026_Updated.tex` (`arXiv:2606.30439v1`).
 - **Title**: *On a Generalized Compartment Model for Ethanol Metabolism in the Human Body*
 - **Author(s)**: Manh Tuan Hoang, Thi Kim Quy Ngo, Benjamin Wacker
 - **Copyright**: Copyright © 2026 Manh Tuan Hoang, Thi Kim Quy Ngo, Benjamin Wacker (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2606.30439 (`arXiv:2606.30439v1`); arXiv math.DS (2026)
+- **Source**: https://arxiv.org/abs/2606.30439 (`arXiv:2606.30439v2`); arXiv math.DS (2026)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` form an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
 
 ## Mathematical Scope
 
-This formalization verifies all analytical definitions, lemmas, theorems, remarks, and benchmark parameter checks in Sections 1–4 of `HoangMT_July2026_Updated.tex` (`arXiv:2606.30439v1`) under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`). All declarations are isolated inside `namespace Papers.arxiv_2606_30439` and stated on canonical `Mathlib` and `PaperLib` carriers (`EuclideanSpace ℝ (Fin 3)`, `EuclideanSpace ℝ (Fin 2)`, `ODE.nonnegOrthant`, `ODE.IsGlobalForwardODESol`, `ODE.IsPositivelyInvariant`, `ODE.IsForwardInvariant`, `ODE.IsLyapunovStableOn`, `ODE.IsAsympStableOn`, `Matrix.IsSchurStable`, `Dynamics.IsDiscreteLyapunovStableIn`, `Dynamics.IsDiscreteLocallyAsymptoticallyStable`, and `Dynamics.IsDiscreteGloballyAsymptoticallyStableIn`).
+This formalization verifies all analytical definitions, lemmas, theorems, remarks, and benchmark parameter checks in Sections 1–4 of `HoangMT_July2026_Updated.tex` (`arXiv:2606.30439v2`) under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`). All declarations are isolated inside `namespace Papers.arxiv_2606_30439` and stated on canonical `Mathlib` and `PaperLib` carriers (`EuclideanSpace ℝ (Fin 3)`, `EuclideanSpace ℝ (Fin 2)`, `ODE.nonnegOrthant`, `ODE.IsGlobalForwardODESol`, `ODE.IsPositivelyInvariant`, `ODE.IsForwardInvariant`, `ODE.IsLyapunovStableOn`, `ODE.IsAsympStableOn`, `Matrix.IsSchurStable`, `Dynamics.IsDiscreteLyapunovStableIn`, `Dynamics.IsDiscreteLocallyAsymptoticallyStable`, and `Dynamics.IsDiscreteGloballyAsymptoticallyStableIn`).
 
 The four-stage Runge–Kutta numerical integration plots in Section 4 are empirical illustrations and are not formally simulated; instead, the exact parameter families, local Lipschitz regularity, closed-form quotient extrema `m` and `M`, step-size admissibility, and theoretical stability guarantees for all Table 1 and Subsection 4.2 parameter sets are formally proved.
 

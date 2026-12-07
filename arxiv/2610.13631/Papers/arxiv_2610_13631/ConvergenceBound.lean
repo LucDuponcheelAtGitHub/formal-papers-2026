@@ -18,8 +18,7 @@ public import Papers.arxiv_2610_13631.TrajectoryMemLp
 /-!
 # Ergodic Convergence Bound for DP-Fed DRO
 
-Formalizes Section 6 and Appendix A.7 (`\label{app:proof_thm3}`, lines 3013–3348) of
-`arXiv:2610.13631v1`.
+Formalizes Section 6 and Appendix A.7 (lines 3013–3348) of `arXiv:2610.13631v1`.
 
 ## Main declarations
 - `Papers.arxiv_2610_13631.subgradBoundLam`, `Papers.arxiv_2610_13631.noiseSubgradM`,
@@ -36,7 +35,7 @@ Formalizes Section 6 and Appendix A.7 (`\label{app:proof_thm3}`, lines 3013–33
 - `main.tex`, lines 600–624 and 3013–3348.
 
 ## Formalization Notes
-- In `arXiv:2610.13631v1` (lines 600–608, 3095–3106), expectation step `\label{eq:thm6_pf_18}`
+- In `arXiv:2610.13631v1` (lines 600–608, 3095–3106), expectation step Eq. (178)
   uses `L²` penalty-subgradient bounds under Gaussian noise (`ergodic_convergence_dp_fed_dro`),
   whereas pathwise bounds hold under bounded Rademacher noise
   (`ergodic_convergence_dp_fed_dro_rademacher`).
@@ -71,11 +70,18 @@ theorem noiseSubgradM_def (L C : ℝ) (K P N_g : ℕ) (ε_M δ_M : ℝ) :
     noiseSubgradM L C K P N_g ε_M δ_M = Real.sqrt (2 * (L + C) ^ 2 +
       16 * (K : ℝ) * (P : ℝ) * L ^ 2 * Real.log (1.25 / δ_M) / ((N_g : ℝ) ^ 2 * ε_M ^ 2)) := by
   rfl
-/-- Strict positivity of `noiseSubgradM` for `0 ≤ L`, `0 < C`, and `δ_M ∈ (0, 1]`. -/
-theorem noiseSubgradM_pos {L C : ℝ} (hL : 0 ≤ L) (hC : 0 < C) (K P N_g : ℕ) (ε_M : ℝ) {δ_M : ℝ}
-    (hδ0 : 0 < δ_M) (hδ1 : δ_M ≤ 1) : 0 < noiseSubgradM L C K P N_g ε_M δ_M := by
-  rw [noiseSubgradM_def]; have hlog := (log_div_pos hδ0 hδ1).le; have hLC : 0 < L + C := by linarith
-  exact Real.sqrt_pos.mpr (add_pos_of_pos_of_nonneg (by positivity) (by positivity))
+/-- Strict positivity of `noiseSubgradM` for `0 ≤ L`, `0 < C`, `N_g ≠ 0`, `0 < ε_M`, and
+`δ_M ∈ (0, 1]`. -/
+theorem noiseSubgradM_pos {L C : ℝ} (hL : 0 ≤ L) (hC : 0 < C) (K P N_g : ℕ) [NeZero N_g]
+    {ε_M : ℝ} (hε : 0 < ε_M) {δ_M : ℝ} (hδ0 : 0 < δ_M) (hδ1 : δ_M ≤ 1) :
+    0 < noiseSubgradM L C K P N_g ε_M δ_M := by
+  rw [noiseSubgradM_def]
+  have hlog := (log_div_pos hδ0 hδ1).le
+  have hLC : 0 < L + C := by linarith
+  have hden : 0 < (N_g : ℝ) ^ 2 * ε_M ^ 2 :=
+    mul_pos (pow_pos (Nat.cast_pos.mpr (NeZero.pos N_g)) 2) (pow_pos hε 2)
+  exact Real.sqrt_pos.mpr
+    (add_pos_of_pos_of_nonneg (by positivity) (div_nonneg (by positivity) hden.le))
 
 /-- Effective noisy scalar-block subgradient constant `D_{λ,g}`. -/
 noncomputable def noiseSubgradLam (r_g κ V : ℝ) (N_g : ℕ) (ε_lam δ_lam : ℝ) : ℝ :=
@@ -85,13 +91,18 @@ noncomputable def noiseSubgradLam (r_g κ V : ℝ) (N_g : ℕ) (ε_lam δ_lam : 
 theorem noiseSubgradLam_def (r_g κ V : ℝ) (N_g : ℕ) (ε_lam δ_lam : ℝ) :
     noiseSubgradLam r_g κ V N_g ε_lam δ_lam = Real.sqrt ((subgradBoundLam r_g κ + V) ^ 2 +
       2 * κ ^ 2 * Real.log (1.25 / δ_lam) / ((N_g : ℝ) ^ 2 * ε_lam ^ 2)) := by rfl
-/-- Strict positivity of `noiseSubgradLam` for `0 ≤ κ`, `0 < V`, and `δ_lam ∈ (0, 1]`. -/
-theorem noiseSubgradLam_pos (r_g : ℝ) {κ V : ℝ} (hκ : 0 ≤ κ) (hV : 0 < V) (N_g : ℕ) (ε_lam : ℝ)
-    {δ_lam : ℝ} (hδ0 : 0 < δ_lam) (hδ1 : δ_lam ≤ 1) :
+/-- Strict positivity of `noiseSubgradLam` for `0 ≤ κ`, `0 < V`, `N_g ≠ 0`, `0 < ε_lam`, and
+`δ_lam ∈ (0, 1]`. -/
+theorem noiseSubgradLam_pos (r_g : ℝ) {κ V : ℝ} (hκ : 0 ≤ κ) (hV : 0 < V) (N_g : ℕ) [NeZero N_g]
+    {ε_lam : ℝ} (hε : 0 < ε_lam) {δ_lam : ℝ} (hδ0 : 0 < δ_lam) (hδ1 : δ_lam ≤ 1) :
     0 < noiseSubgradLam r_g κ V N_g ε_lam δ_lam := by
-  rw [noiseSubgradLam_def]; have hlog := (log_div_pos hδ0 hδ1).le
+  rw [noiseSubgradLam_def]
+  have hlog := (log_div_pos hδ0 hδ1).le
   have hSV : 0 < subgradBoundLam r_g κ + V := by linarith [subgradBoundLam_nonneg hκ r_g]
-  exact Real.sqrt_pos.mpr (add_pos_of_pos_of_nonneg (by positivity) (by positivity))
+  have hden : 0 < (N_g : ℝ) ^ 2 * ε_lam ^ 2 :=
+    mul_pos (pow_pos (Nat.cast_pos.mpr (NeZero.pos N_g)) 2) (pow_pos hε 2)
+  exact Real.sqrt_pos.mpr
+    (add_pos_of_pos_of_nonneg (by positivity) (div_nonneg (by positivity) hden.le))
 
 /-- Horizon-calibrated matrix-block proximal step size `η_g`. -/
 noncomputable def etaStep (c_M : ℝ) (T : ℕ) (L C : ℝ) (K P N_g : ℕ) (ε_M δ_M : ℝ) : ℝ :=
@@ -107,22 +118,24 @@ theorem etaStep_eq_div (c_M : ℝ) (T : ℕ) (L C : ℝ) (K P N_g : ℕ) (ε_M �
     etaStep c_M T L C K P N_g ε_M δ_M =
       c_M / (Real.sqrt (T : ℝ) * noiseSubgradM L C K P N_g ε_M δ_M) := by
   rw [etaStep_def, noiseSubgradM_def, Real.sqrt_mul (Nat.cast_nonneg T)]
-/-- Strict positivity of `etaStep` for `0 < c_M`, `1 ≤ T`, `0 ≤ L`, `0 < C`, `δ_M ∈ (0, 1]`. -/
+/-- Strict positivity of `etaStep` for `0 < c_M`, `1 ≤ T`, `0 ≤ L`, `0 < C`, `N_g ≠ 0`,
+`0 < ε_M`, and `δ_M ∈ (0, 1]`. -/
 theorem etaStep_pos {c_M : ℝ} (hcM : 0 < c_M) {T : ℕ} (hT : 1 ≤ T) {L C : ℝ} (hL : 0 ≤ L)
-    (hC : 0 < C) (K P N_g : ℕ) (ε_M : ℝ) {δ_M : ℝ} (hδ0 : 0 < δ_M) (hδ1 : δ_M ≤ 1) :
-    0 < etaStep c_M T L C K P N_g ε_M δ_M := by
+    (hC : 0 < C) (K P N_g : ℕ) [NeZero N_g] {ε_M : ℝ} (hε : 0 < ε_M) {δ_M : ℝ} (hδ0 : 0 < δ_M)
+    (hδ1 : δ_M ≤ 1) : 0 < etaStep c_M T L C K P N_g ε_M δ_M := by
   rw [etaStep_eq_div]; exact div_pos hcM (mul_pos (Real.sqrt_pos.mpr (Nat.cast_pos.mpr hT))
-    (noiseSubgradM_pos hL hC K P N_g ε_M hδ0 hδ1))
+    (noiseSubgradM_pos hL hC K P N_g hε hδ0 hδ1))
 /-- Antitone monotonicity of `etaStep` with respect to the matrix penalty constant `C`. -/
 theorem etaStep_antitone_C {c_M : ℝ} (hcM : 0 ≤ c_M) {T : ℕ} (hT : 1 ≤ T) {L C₁ C₂ : ℝ}
-    (hL : 0 ≤ L) (hC₁ : 0 < C₁) (hC : C₁ ≤ C₂) (K P N_g : ℕ) (ε_M : ℝ) {δ_M : ℝ}
-    (hδ0 : 0 < δ_M) (hδ1 : δ_M ≤ 1) :
+    (hL : 0 ≤ L) (hC₁ : 0 < C₁) (hC : C₁ ≤ C₂) (K P N_g : ℕ) [NeZero N_g] {ε_M : ℝ}
+    (hε : 0 < ε_M) {δ_M : ℝ} (hδ0 : 0 < δ_M) (hδ1 : δ_M ≤ 1) :
     etaStep c_M T L C₂ K P N_g ε_M δ_M ≤ etaStep c_M T L C₁ K P N_g ε_M δ_M := by
   rw [etaStep_eq_div, etaStep_eq_div]; have hTs := Real.sqrt_pos.mpr (Nat.cast_pos.mpr hT)
   have hD : noiseSubgradM L C₁ K P N_g ε_M δ_M ≤ noiseSubgradM L C₂ K P N_g ε_M δ_M := by
     rw [noiseSubgradM_def, noiseSubgradM_def]; exact Real.sqrt_le_sqrt (add_le_add
       (mul_le_mul_of_nonneg_left (sq_le_sq' (by linarith) (by linarith)) zero_le_two) le_rfl)
-  exact div_le_div_of_nonneg_left hcM (mul_pos hTs (noiseSubgradM_pos hL hC₁ K P N_g ε_M hδ0 hδ1))
+  exact div_le_div_of_nonneg_left hcM
+    (mul_pos hTs (noiseSubgradM_pos hL hC₁ K P N_g hε hδ0 hδ1))
     (mul_le_mul_of_nonneg_left hD hTs.le)
 
 /-- Horizon-calibrated scalar-block proximal step size `ν_g`. -/
@@ -139,16 +152,17 @@ theorem nuStep_eq_div (c_lam : ℝ) (T : ℕ) (r_g κ V : ℝ) (N_g : ℕ) (ε_l
     nuStep c_lam T r_g κ V N_g ε_lam δ_lam =
       c_lam / (Real.sqrt (T : ℝ) * noiseSubgradLam r_g κ V N_g ε_lam δ_lam) := by
   rw [nuStep_def, noiseSubgradLam_def, Real.sqrt_mul (Nat.cast_nonneg T)]
-/-- Strict positivity of `nuStep` for `0 < c_lam`, `1 ≤ T`, `0 ≤ κ`, `0 < V`, `δ_lam ∈ (0, 1]`. -/
+/-- Strict positivity of `nuStep` for `0 < c_lam`, `1 ≤ T`, `0 ≤ κ`, `0 < V`, `N_g ≠ 0`,
+`0 < ε_lam`, and `δ_lam ∈ (0, 1]`. -/
 theorem nuStep_pos {c_lam : ℝ} (hclam : 0 < c_lam) {T : ℕ} (hT : 1 ≤ T) (r_g : ℝ) {κ V : ℝ}
-    (hκ : 0 ≤ κ) (hV : 0 < V) (N_g : ℕ) (ε_lam : ℝ) {δ_lam : ℝ} (hδ0 : 0 < δ_lam)
-    (hδ1 : δ_lam ≤ 1) : 0 < nuStep c_lam T r_g κ V N_g ε_lam δ_lam := by
+    (hκ : 0 ≤ κ) (hV : 0 < V) (N_g : ℕ) [NeZero N_g] {ε_lam : ℝ} (hε : 0 < ε_lam) {δ_lam : ℝ}
+    (hδ0 : 0 < δ_lam) (hδ1 : δ_lam ≤ 1) : 0 < nuStep c_lam T r_g κ V N_g ε_lam δ_lam := by
   rw [nuStep_eq_div]; exact div_pos hclam (mul_pos (Real.sqrt_pos.mpr (Nat.cast_pos.mpr hT))
-    (noiseSubgradLam_pos r_g hκ hV N_g ε_lam hδ0 hδ1))
+    (noiseSubgradLam_pos r_g hκ hV N_g hε hδ0 hδ1))
 /-- Antitone monotonicity of `nuStep` with respect to the scalar penalty constant `V`. -/
 theorem nuStep_antitone_V {c_lam : ℝ} (hclam : 0 ≤ c_lam) {T : ℕ} (hT : 1 ≤ T) (r_g : ℝ)
-    {κ V₁ V₂ : ℝ} (hκ : 0 ≤ κ) (hV₁ : 0 < V₁) (hV : V₁ ≤ V₂) (N_g : ℕ) (ε_lam : ℝ)
-    {δ_lam : ℝ} (hδ0 : 0 < δ_lam) (hδ1 : δ_lam ≤ 1) :
+    {κ V₁ V₂ : ℝ} (hκ : 0 ≤ κ) (hV₁ : 0 < V₁) (hV : V₁ ≤ V₂) (N_g : ℕ) [NeZero N_g] {ε_lam : ℝ}
+    (hε : 0 < ε_lam) {δ_lam : ℝ} (hδ0 : 0 < δ_lam) (hδ1 : δ_lam ≤ 1) :
     nuStep c_lam T r_g κ V₂ N_g ε_lam δ_lam ≤ nuStep c_lam T r_g κ V₁ N_g ε_lam δ_lam := by
   rw [nuStep_eq_div, nuStep_eq_div]; have hS := subgradBoundLam_nonneg hκ r_g
   have hTs := Real.sqrt_pos.mpr (Nat.cast_pos.mpr hT)
@@ -156,8 +170,9 @@ theorem nuStep_antitone_V {c_lam : ℝ} (hclam : 0 ≤ c_lam) {T : ℕ} (hT : 1 
       noiseSubgradLam r_g κ V₂ N_g ε_lam δ_lam := by
     rw [noiseSubgradLam_def, noiseSubgradLam_def]
     exact Real.sqrt_le_sqrt (add_le_add (sq_le_sq' (by linarith) (by linarith)) le_rfl)
-  exact div_le_div_of_nonneg_left hclam (mul_pos hTs (noiseSubgradLam_pos r_g hκ hV₁ N_g ε_lam
-    hδ0 hδ1)) (mul_le_mul_of_nonneg_left hD hTs.le)
+  exact div_le_div_of_nonneg_left hclam
+    (mul_pos hTs (noiseSubgradLam_pos r_g hκ hV₁ N_g hε hδ0 hδ1))
+    (mul_le_mul_of_nonneg_left hD hTs.le)
 
 /-- Leading `O(1 / √T)` convergence rate constant `M_{1,T}`. -/
 noncomputable def convergenceConstM1 {G : ℕ} (α : Fin G → ℝ) (c_M : ℝ) (c_lam r : Fin G → ℝ)
@@ -178,32 +193,27 @@ theorem convergenceConstM2_def (ρ c_M β : ℝ) :
     convergenceConstM2 ρ c_M β = (ρ / 2) * c_M ^ 2 + β ^ 2 / (2 * ρ) := by rfl
 
 /-- Exact step-size cancellation for the DP-calibrated matrix perturbation variance. -/
-theorem calibrated_variance_M_eq (K P N_g : ℕ) (L : ℝ) {ρ η_g : ℝ} (hρ : 0 < ρ) (hη : 0 < η_g)
-    (ε_M : ℝ) {δ_M : ℝ} (hδ0 : 0 < δ_M) (hδ1 : δ_M ≤ 1) :
+theorem calibrated_variance_M_eq (K P N_g : ℕ) [NeZero N_g] (L : ℝ) {ρ η_g : ℝ} (hρ : 0 < ρ)
+    (hη : 0 < η_g) {ε_M : ℝ} (hε : 0 < ε_M) {δ_M : ℝ} (hδ0 : 0 < δ_M) (hδ1 : δ_M ≤ 1) :
     (ρ + η_g⁻¹) ^ 2 * ((K * P : ℝ) * sigmaM L N_g ρ η_g ε_M δ_M ^ 2) =
       16 * (K : ℝ) * (P : ℝ) * L ^ 2 * Real.log (1.25 / δ_M) / ((N_g : ℝ) ^ 2 * ε_M ^ 2) := by
   have hc := (add_pos hρ (inv_pos.mpr hη)).ne'
+  have hN : (N_g : ℝ) ≠ 0 := Nat.cast_ne_zero.mpr (NeZero.ne N_g)
   have hlog := mul_nonneg zero_le_two (log_div_pos hδ0 hδ1).le
-  rw [sigmaM_def, clientSensitivityM_def, one_div]; by_cases hden : (N_g : ℝ) ^ 2 * ε_M ^ 2 = 0
-  · rcases mul_eq_zero.mp hden with hN0 | hε0 <;> simp [sq_eq_zero_iff.mp ‹_›]
-  · rcases mul_ne_zero_iff.mp hden with ⟨hN2, hε2⟩
-    rw [div_pow, mul_pow, Real.sq_sqrt hlog, div_pow, mul_pow]
-    field_simp [hc, (fun h : (N_g : ℝ) = 0 ↦ hN2 (by simp [h])),
-      fun h : ε_M = 0 ↦ hε2 (by simp [h])]
-    rw [Real.sq_sqrt zero_le_two]; ring
+  rw [sigmaM_def, clientSensitivityM_def, one_div, div_pow, mul_pow, Real.sq_sqrt hlog,
+    div_pow, mul_pow]
+  field_simp [hc, hN, hε.ne']
+  rw [Real.sq_sqrt zero_le_two]; ring
 
 /-- Exact step-size cancellation for the DP-calibrated scalar perturbation variance. -/
-theorem calibrated_variance_lam_eq (κ : ℝ) {ν_g : ℝ} (hν : 0 < ν_g) (N_g : ℕ) (ε_lam : ℝ)
-    {δ_lam : ℝ} (hδ0 : 0 < δ_lam) (hδ1 : δ_lam ≤ 1) :
+theorem calibrated_variance_lam_eq (κ : ℝ) {ν_g : ℝ} (hν : 0 < ν_g) (N_g : ℕ) [NeZero N_g]
+    {ε_lam : ℝ} (hε : 0 < ε_lam) {δ_lam : ℝ} (hδ0 : 0 < δ_lam) (hδ1 : δ_lam ≤ 1) :
     sigmaLam κ ν_g N_g ε_lam δ_lam ^ 2 / ν_g ^ 2 =
       2 * κ ^ 2 * Real.log (1.25 / δ_lam) / ((N_g : ℝ) ^ 2 * ε_lam ^ 2) := by
+  have hN : (N_g : ℝ) ≠ 0 := Nat.cast_ne_zero.mpr (NeZero.ne N_g)
   have hlog := mul_nonneg zero_le_two (log_div_pos hδ0 hδ1).le
-  rw [sigmaLam_def, clientSensitivityLam_def]; by_cases hden : (N_g : ℝ) ^ 2 * ε_lam ^ 2 = 0
-  · rcases mul_eq_zero.mp hden with hN0 | hε0 <;> simp [sq_eq_zero_iff.mp ‹_›]
-  · rcases mul_ne_zero_iff.mp hden with ⟨hN2, hε2⟩
-    rw [div_pow, mul_pow, Real.sq_sqrt hlog, div_pow, mul_pow]
-    field_simp [hν.ne', (fun h : (N_g : ℝ) = 0 ↦ hN2 (by simp [h])),
-      fun h : ε_lam = 0 ↦ hε2 (by simp [h])]
+  rw [sigmaLam_def, clientSensitivityLam_def, div_pow, mul_pow, Real.sq_sqrt hlog, div_pow, mul_pow]
+  field_simp [hν.ne', hN, hε.ne']
 
 end ParametersAndCancellation
 
@@ -330,11 +340,11 @@ private lemma calibrated_sigma_ne_zero {G K P T : ℕ} {ρ κ L C V c_M ε_M δ_
       (κ = 0 ∨ ∀ g, sigmaLam κ (nuStep (c_lam g) T (r g) κ V (N g) ε_lam δ_lam) (N g)
         ε_lam δ_lam ≠ 0) := by
   refine ⟨fun g ↦ by have := hN g; exact (sigmaM_pos hL (N g) hρ
-    (etaStep_pos hcM hT hL.le hC K P (N g) ε_M hδM0 hδM1) hεM hδM0 hδM1).ne', ?_⟩
+    (etaStep_pos hcM hT hL.le hC K P (N g) hεM hδM0 hδM1) hεM hδM0 hδM1).ne', ?_⟩
   rcases hκ.eq_or_lt with rfl | hκ_pos
   · exact Or.inl rfl
   · refine Or.inr fun g ↦ ?_; have := hN g; exact (sigmaLam_pos (mul_pos hκ_pos
-      (nuStep_pos (hclam g) hT (r g) hκ_pos.le hV (N g) ε_lam hδlam0 hδlam1))
+      (nuStep_pos (hclam g) hT (r g) hκ_pos.le hV (N g) hεlam hδlam0 hδlam1))
       (N g) hεlam hδlam0 hδlam1).ne'
 
 section ModelContext
@@ -445,7 +455,8 @@ private lemma expected_ergodic_bound_of_round_bounds {Ω : Type*} [MeasurableSpa
     {κ γ ρ L C V c_M β ε_M δ_M ε_lam δ_lam : ℝ} {α c_lam : Fin G → ℝ} (N : Fin G → ℕ)
     (samples : ∀ g : Fin G, Fin (N g) → E × EuclideanSpace ℝ (Fin K))
     (ξ : Ω → ℕ → Fin G → Matrix (Fin K) (Fin P) ℝ) (ζ : Ω → ℕ → Fin G → ℝ)
-    (M_star : Matrix (Fin K) (Fin P) ℝ) (lam_star : Fin G → ℝ) (hγ : 0 < γ) (hρ : 0 < ρ)
+    (M_star : Matrix (Fin K) (Fin P) ℝ) (lam_star : Fin G → ℝ) (hN : ∀ g : Fin G, NeZero (N g))
+    (hγ : 0 < γ) (hρ : 0 < ρ)
     (hκ : 0 ≤ κ) (hα : ∀ g, 0 ≤ α g) (hα_sum : ∑ g, α g = 1) (hL : 0 ≤ L) (hC : 0 < C)
     (hV : 0 < V) (hcM : 0 < c_M) (hclam : ∀ g, 0 < c_lam g) (hM_star : ‖M_star‖ ≤ c_M)
     (hlam_star : ∀ g, |lam_star g| ≤ c_lam g) (hεM : 0 < ε_M) (hδM0 : 0 < δ_M) (hδM1 : δ_M ≤ 1)
@@ -457,10 +468,10 @@ private lemma expected_ergodic_bound_of_round_bounds {Ω : Type*} [MeasurableSpa
     (∀ (t : Fin T) (g : Fin G),
       let st := fun ω ↦ dpFedDROTrace e r κ γ ρ η ν α N samples (ξ ω) (ζ ω) t.1
       let R := fun ω ↦ clientRoundTerm (η g) (ν g) (ρ + (η g)⁻¹) (ν g)⁻¹
-        (subgradAugmentedObjM e κ γ (samples g) ((st ω).tau g) ((st ω).M_tilde g)
-          ((st ω).lam_tilde g)) (ξ ω t.1 g) (M_star - (st ω).M_tilde g)
-        (subgradAugmentedObjLam e (r g) κ γ (samples g) ((st ω).tau g) ((st ω).M_tilde g)
-          ((st ω).lam_tilde g)) (ζ ω t.1 g) (lam_star g - (st ω).lam_tilde g)
+        (subgradAugmentedObjM e κ γ (samples g) ((st ω).tau g) ((st ω).MTilde g)
+          ((st ω).lamTilde g)) (ξ ω t.1 g) (M_star - (st ω).MTilde g)
+        (subgradAugmentedObjLam e (r g) κ γ (samples g) ((st ω).tau g) ((st ω).MTilde g)
+          ((st ω).lamTilde g)) (ζ ω t.1 g) (lam_star g - (st ω).lamTilde g)
       Integrable R P_meas ∧ ∫ ω, R ω ∂P_meas ≤
         (η g / 2) * (2 * (L + C) ^ 2 +
           (ρ + (η g)⁻¹) ^ 2 * ((K * P : ℝ) * sigmaM L (N g) ρ (η g) ε_M δ_M ^ 2)) +
@@ -471,15 +482,17 @@ private lemma expected_ergodic_bound_of_round_bounds {Ω : Type*} [MeasurableSpa
       convergenceConstM1 α c_M c_lam r L C κ V K P N ε_M δ_M ε_lam δ_lam / Real.sqrt (T : ℝ) +
         convergenceConstM2 ρ c_M β / (T : ℝ) := by
   intro η ν hint_lhs hround; have hT_pos : (0 : ℝ) < (T : ℝ) := Nat.cast_pos.mpr hT
-  have hη : ∀ g, 0 < η g := fun g ↦ etaStep_pos hcM hT hL hC K P (N g) ε_M hδM0 hδM1
-  have hν : ∀ g, 0 < ν g := fun g ↦ nuStep_pos (hclam g) hT (r g) hκ hV (N g) ε_lam hδlam0 hδlam1
+  have hη : ∀ g, 0 < η g := fun g ↦ by
+    have := hN g; exact etaStep_pos hcM hT hL hC K P (N g) hεM hδM0 hδM1
+  have hν : ∀ g, 0 < ν g := fun g ↦ by
+    have := hN g; exact nuStep_pos (hclam g) hT (r g) hκ hV (N g) hεlam hδlam0 hδlam1
   let st := fun ω (k : ℕ) ↦ dpFedDROTrace e r κ γ ρ η ν α N samples (ξ ω) (ζ ω) k
   let R_tg := fun (t : Fin T) (g : Fin G) (ω : Ω) ↦ α g *
     clientRoundTerm (η g) (ν g) (ρ + (η g)⁻¹) (ν g)⁻¹
-      (subgradAugmentedObjM e κ γ (samples g) ((st ω t.1).tau g) ((st ω t.1).M_tilde g)
-        ((st ω t.1).lam_tilde g)) (ξ ω t.1 g) (M_star - (st ω t.1).M_tilde g)
-      (subgradAugmentedObjLam e (r g) κ γ (samples g) ((st ω t.1).tau g) ((st ω t.1).M_tilde g)
-        ((st ω t.1).lam_tilde g)) (ζ ω t.1 g) (lam_star g - (st ω t.1).lam_tilde g)
+      (subgradAugmentedObjM e κ γ (samples g) ((st ω t.1).tau g) ((st ω t.1).MTilde g)
+        ((st ω t.1).lamTilde g)) (ξ ω t.1 g) (M_star - (st ω t.1).MTilde g)
+      (subgradAugmentedObjLam e (r g) κ γ (samples g) ((st ω t.1).tau g) ((st ω t.1).MTilde g)
+        ((st ω t.1).lamTilde g)) (ζ ω t.1 g) (lam_star g - (st ω t.1).lamTilde g)
   let K_c : ℝ := (‖M_star‖ ^ 2 / (T : ℝ)) * (∑ g, α g * (2 * η g)⁻¹) +
     (2 * (T : ℝ))⁻¹ * (∑ g, α g * ((lam_star g) ^ 2 / ν g)) + (ρ / (2 * (T : ℝ))) * ‖M_star‖ ^ 2 +
     β ^ 2 / (2 * ρ * (T : ℝ))
@@ -506,10 +519,11 @@ private lemma expected_ergodic_bound_of_round_bounds {Ω : Type*} [MeasurableSpa
       ∑ g, (α g * ((η g / 2) * noiseSubgradM L C K P (N g) ε_M δ_M ^ 2) +
         α g * ((ν g / 2) * noiseSubgradLam (r g) κ V (N g) ε_lam δ_lam ^ 2)) := fun t ↦ by
     rw [integral_finsetSum _ fun g _ ↦ hR_int t g]; refine Finset.sum_le_sum fun g _ ↦ ?_
+    have := hN g
     have hDM : 2 * (L + C) ^ 2 + (ρ + (η g)⁻¹) ^ 2 * ((K * P : ℝ) *
         sigmaM L (N g) ρ (η g) ε_M δ_M ^ 2) = noiseSubgradM L C K P (N g) ε_M δ_M ^ 2 := by
       have hlog := (log_div_pos hδM0 hδM1).le
-      rw [calibrated_variance_M_eq K P (N g) L hρ (hη g) ε_M hδM0 hδM1, noiseSubgradM_def,
+      rw [calibrated_variance_M_eq K P (N g) L hρ (hη g) hεM hδM0 hδM1, noiseSubgradM_def,
         Real.sq_sqrt (add_nonneg (by positivity) (div_nonneg (by positivity) (by positivity)))]
     have hDl : (subgradBoundLam (r g) κ + V) ^ 2 + ((ν g)⁻¹) ^ 2 *
         sigmaLam κ (ν g) (N g) ε_lam δ_lam ^ 2 =
@@ -517,7 +531,7 @@ private lemma expected_ergodic_bound_of_round_bounds {Ω : Type*} [MeasurableSpa
       have hlog := (log_div_pos hδlam0 hδlam1).le
       rw [show ((ν g)⁻¹) ^ 2 * sigmaLam κ (ν g) (N g) ε_lam δ_lam ^ 2 =
           sigmaLam κ (ν g) (N g) ε_lam δ_lam ^ 2 / ν g ^ 2 by ring,
-        calibrated_variance_lam_eq κ (hν g) (N g) ε_lam hδlam0 hδlam1, noiseSubgradLam_def,
+        calibrated_variance_lam_eq κ (hν g) (N g) hεlam hδlam0 hδlam1, noiseSubgradLam_def,
         Real.sq_sqrt (add_nonneg (sq_nonneg _) (div_nonneg (by positivity) (by positivity)))]
     have hr := (hround t g).2; rw [hDM, hDl] at hr; dsimp only [R_tg]
     rw [integral_const_mul, ← mul_add]; exact mul_le_mul_of_nonneg_left hr (hα g)
@@ -536,12 +550,13 @@ private lemma expected_ergodic_bound_of_round_bounds {Ω : Type*} [MeasurableSpa
       convergenceConstM1_def, add_div, Finset.mul_sum, Finset.sum_div, Finset.sum_div,
       ← Finset.sum_add_distrib]
     refine Finset.sum_le_sum fun g _ ↦ ?_
-    have hm1 := step_tradeoff_le (hα g) hcM (noiseSubgradM_pos hL hC K P (N g) ε_M hδM0 hδM1)
+    have := hN g
+    have hm1 := step_tradeoff_le (hα g) hcM (noiseSubgradM_pos hL hC K P (N g) hεM hδM0 hδM1)
       hT_pos hM_sq (etaStep_eq_div c_M T L C K P (N g) ε_M δ_M)
     have hl_sq : (lam_star g) ^ 2 ≤ (c_lam g) ^ 2 := by
       rw [← sq_abs]; exact sq_le_sq' (by linarith [abs_nonneg (lam_star g), hclam g]) (hlam_star g)
     have hm2 := step_tradeoff_le (hα g) (hclam g)
-      (noiseSubgradLam_pos (r g) hκ hV (N g) ε_lam hδlam0 hδlam1) hT_pos hl_sq
+      (noiseSubgradLam_pos (r g) hκ hV (N g) hεlam hδlam0 hδlam1) hT_pos hl_sq
       (nuStep_eq_div (c_lam g) T (r g) κ V (N g) ε_lam δ_lam)
     have hc_comm : α g * c_M * noiseSubgradM L C K P (N g) ε_M δ_M / Real.sqrt (T : ℝ) =
         c_M * (α g * noiseSubgradM L C K P (N g) ε_M δ_M) / Real.sqrt (T : ℝ) := by ring
@@ -580,8 +595,8 @@ theorem integrable_ergodicConvergenceMetric_traceMeasure (e : E ≃ₗ[ℝ] (Fin
   let st := fun (k : ℕ) (ω : ConvergenceTraceSpace G K P T) ↦
     dpFedDROTrace e r κ γ ρ η ν α N samples (traceXi ω) (traceZeta ω) k
   change Integrable (fun ω ↦ (T : ℝ)⁻¹ * (∑ t : Fin T, ∑ g : Fin G, α g *
-    (localAugmentedObj e (r g) κ γ (samples g) ((st t.1 ω).tau g) ((st t.1 ω).M_tilde g)
-        ((st t.1 ω).lam_tilde g) -
+    (localAugmentedObj e (r g) κ γ (samples g) ((st t.1 ω).tau g) ((st t.1 ω).MTilde g)
+        ((st t.1 ω).lamTilde g) -
       localAugmentedObj e (r g) κ γ (samples g) ((st t.1 ω).tau g) M_star (lam_star g))) +
     β * ∑ g : Fin G, α g *
       ‖ergodicAverageClientM e r κ γ ρ η ν α N samples (traceXi ω) (traceZeta ω) T g -
@@ -593,7 +608,7 @@ theorem integrable_ergodicConvergenceMetric_traceMeasure (e : E ≃ₗ[ℝ] (Fin
     exact ((integrable_localAugmentedObj_of_memLp e (r g) κ γ (samples g) htau hMt hlt).sub
       (integrable_localAugmentedObj_of_memLp e (r g) κ γ (samples g) htau
         (memLp_const _) (memLp_const _))).const_mul _
-  · let diff_t := fun (t : Fin T) ω ↦ (matrixFrobeniusEquiv K P).symm ((st (t.1 + 1) ω).M_tilde g) -
+  · let diff_t := fun (t : Fin T) ω ↦ (matrixFrobeniusEquiv K P).symm ((st (t.1 + 1) ω).MTilde g) -
       (matrixFrobeniusEquiv K P).symm (st (t.1 + 1) ω).M
     have hsum : ∀ s : Finset (Fin T), MemLp (fun ω ↦ ∑ t ∈ s, diff_t t ω) 2 P_tr := fun s ↦
       Finset.induction_on s (by simp) fun t s ht ihs ↦ by
@@ -607,7 +622,7 @@ theorem integrable_ergodicConvergenceMetric_traceMeasure (e : E ≃ₗ[ℝ] (Fin
             ergodicAverageGlobalM e r κ γ ρ η ν α N samples (traceXi ω) (traceZeta ω) T)) =
           fun ω ↦ (T : ℝ)⁻¹ • ∑ t : Fin T, diff_t t ω from funext fun ω ↦ by
         change (matrixFrobeniusEquiv K P).symm
-          ((T : ℝ)⁻¹ • (∑ t : Fin T, (st (t.1 + 1) ω).M_tilde g) -
+          ((T : ℝ)⁻¹ • (∑ t : Fin T, (st (t.1 + 1) ω).MTilde g) -
             (T : ℝ)⁻¹ • ∑ t : Fin T, (st (t.1 + 1) ω).M) = _
         rw [← smul_sub, ← Finset.sum_sub_distrib, map_smul, map_sum]; simp_rw [map_sub]; rfl]
       exact (hsum Finset.univ).const_smul (T : ℝ)⁻¹
@@ -636,7 +651,7 @@ theorem ergodic_convergence_dp_fed_dro (e : E ≃ₗ[ℝ] (Fin P → ℝ)) (r : 
         (fun g ↦ sigmaLam κ (ν g) (N g) ε_lam δ_lam)
       let st := fun ω ↦ dpFedDROTrace e r κ γ ρ η ν α N samples (traceXi ω) (traceZeta ω)
       ∀ (t : Fin T) (g : Fin G), ∫ ω, ‖subgradBertsekasM e γ ((st ω t.1).tau g)
-        ((st ω t.1).M_tilde g) ((st ω t.1).lam_tilde g)‖ ^ 2 ∂P_tr ≤ 2 * C ^ 2)
+        ((st ω t.1).MTilde g) ((st ω t.1).lamTilde g)‖ ^ 2 ∂P_tr ≤ 2 * C ^ 2)
     (hpenLam :
       let η := fun g ↦ etaStep c_M T L C K P (N g) ε_M δ_M
       let ν := fun g ↦ nuStep (c_lam g) T (r g) κ V (N g) ε_lam δ_lam
@@ -644,7 +659,7 @@ theorem ergodic_convergence_dp_fed_dro (e : E ≃ₗ[ℝ] (Fin P → ℝ)) (r : 
         (fun g ↦ sigmaLam κ (ν g) (N g) ε_lam δ_lam)
       let st := fun ω ↦ dpFedDROTrace e r κ γ ρ η ν α N samples (traceXi ω) (traceZeta ω)
       ∀ (t : Fin T) (g : Fin G), ∫ ω, |subgradBertsekasLam e γ ((st ω t.1).tau g)
-        ((st ω t.1).M_tilde g) ((st ω t.1).lam_tilde g)| ^ 2 ∂P_tr ≤ V ^ 2) :
+        ((st ω t.1).MTilde g) ((st ω t.1).lamTilde g)| ^ 2 ∂P_tr ≤ V ^ 2) :
     let η := fun g ↦ etaStep c_M T L C K P (N g) ε_M δ_M
     let ν := fun g ↦ nuStep (c_lam g) T (r g) κ V (N g) ε_lam δ_lam
     let σ_M := fun g ↦ sigmaM L (N g) ρ (η g) ε_M δ_M
@@ -658,19 +673,19 @@ theorem ergodic_convergence_dp_fed_dro (e : E ≃ₗ[ℝ] (Fin P → ℝ)) (r : 
     hN hρ hκ hL hC hV hcM hclam hεM hδM0 hδM1 hεlam hδlam0 hδlam1 hT
   have hmem := memLp_two_dpFedDROTrace (T := T) e r κ γ ρ η ν α N samples hσM hσlam
   refine expected_ergodic_bound_of_round_bounds (P_meas := P_tr) e r N samples traceXi traceZeta
-    M_star lam_star hγ hρ hκ hα hα_sum hL.le hC hV hcM hclam hM_star hlam_star hεM hδM0 hδM1
+    M_star lam_star hN hγ hρ hκ hα hα_sum hL.le hC hV hcM hclam hM_star hlam_star hεM hδM0 hδM1
     hεlam hδlam0 hδlam1 hT hβ
     (integrable_ergodicConvergenceMetric_traceMeasure e r γ α N samples β M_star lam_star hN hρ hκ
       hL hC hV hcM hclam hεM hδM0 hδM1 hεlam hδlam0 hδlam1 hT) fun t g ↦ ?_
   intro st R; have := hN g
   let φA := fun s : DPFedDROState G K P ↦
-    subgradAugmentedObjM e κ γ (samples g) (s.tau g) (s.M_tilde g) (s.lam_tilde g)
+    subgradAugmentedObjM e κ γ (samples g) (s.tau g) (s.MTilde g) (s.lamTilde g)
   let φb := fun s : DPFedDROState G K P ↦
-    subgradAugmentedObjLam e (r g) κ γ (samples g) (s.tau g) (s.M_tilde g) (s.lam_tilde g)
+    subgradAugmentedObjLam e (r g) κ γ (samples g) (s.tau g) (s.MTilde g) (s.lamTilde g)
   let st_next := fun ω : ConvergenceTraceSpace G K P T ↦
     dpFedDROTrace e r κ γ ρ η ν α N samples (traceXi ω) (traceZeta ω) (t.1 + 1)
-  have hη_g := etaStep_pos hcM hT hL.le hC K P (N g) ε_M hδM0 hδM1
-  have hν_g := nuStep_pos (hclam g) hT (r g) hκ hV (N g) ε_lam hδlam0 hδlam1
+  have hη_g := etaStep_pos hcM hT hL.le hC K P (N g) hεM hδM0 hδM1
+  have hν_g := nuStep_pos (hclam g) hT (r g) hκ hV (N g) hεlam hδlam0 hδlam1
   have hc_ne := (add_pos hρ (inv_pos.mpr hη_g)).ne'
   obtain ⟨hM_t, hg_t⟩ := hmem t.1 (Nat.le_of_lt t.isLt)
   obtain ⟨hMt_t, hlt_t, hmu_t, _⟩ := hg_t g
@@ -681,23 +696,23 @@ theorem ergodic_convergence_dp_fed_dro (e : E ≃ₗ[ℝ] (Fin P → ℝ)) (r : 
     rw [show (fun ω ↦ (matrixFrobeniusEquiv K P).symm (φA (st ω))) =
         fun ω ↦ ρ • ((matrixFrobeniusEquiv K P).symm (st ω).M -
           (matrixFrobeniusEquiv K P).symm ((st ω).mu g)) +
-          (η g)⁻¹ • (matrixFrobeniusEquiv K P).symm ((st ω).M_tilde g) -
-          (ρ + (η g)⁻¹) • ((matrixFrobeniusEquiv K P).symm ((st_next ω).M_tilde g) -
+          (η g)⁻¹ • (matrixFrobeniusEquiv K P).symm ((st ω).MTilde g) -
+          (ρ + (η g)⁻¹) • ((matrixFrobeniusEquiv K P).symm ((st_next ω).MTilde g) -
             (matrixFrobeniusEquiv K P).symm (traceXi ω t.1 g)) from funext fun ω ↦ by
-      have hstep : (st_next ω).M_tilde g - traceXi ω t.1 g = (ρ + (η g)⁻¹)⁻¹ •
-          (-φA (st ω) + ρ • ((st ω).M - (st ω).mu g) + (η g)⁻¹ • (st ω).M_tilde g) := by
+      have hstep : (st_next ω).MTilde g - traceXi ω t.1 g = (ρ + (η g)⁻¹)⁻¹ •
+          (-φA (st ω) + ρ • ((st ω).M - (st ω).mu g) + (η g)⁻¹ • (st ω).MTilde g) := by
         dsimp [st_next, st, φA]; rw [add_sub_cancel_right, dpClientUpdateM_def]; rfl
-      have hid : φA (st ω) = ρ • ((st ω).M - (st ω).mu g) + (η g)⁻¹ • (st ω).M_tilde g -
-          (ρ + (η g)⁻¹) • ((st_next ω).M_tilde g - traceXi ω t.1 g) := by
+      have hid : φA (st ω) = ρ • ((st ω).M - (st ω).mu g) + (η g)⁻¹ • (st ω).MTilde g -
+          (ρ + (η g)⁻¹) • ((st_next ω).MTilde g - traceXi ω t.1 g) := by
         rw [hstep, smul_smul, mul_inv_cancel₀ hc_ne, one_smul]; abel
       rw [hid, map_sub, map_add, map_smul, map_sub, map_smul, map_smul, map_sub]]
     exact (((hM_t.sub hmu_t).const_smul ρ).add (hMt_t.const_smul (η g)⁻¹)).sub
       ((hMt_s.sub hξ_lp).const_smul (ρ + (η g)⁻¹))
   have hb_lp : MemLp (fun ω ↦ φb (st ω)) 2 P_tr := by
     rw [show (fun ω ↦ φb (st ω)) = fun ω ↦
-        (ν g)⁻¹ * ((st ω).lam_tilde g - ((st_next ω).lam_tilde g - traceZeta ω t.1 g)) by
-      ext ω; have hstep : (st_next ω).lam_tilde g - traceZeta ω t.1 g =
-          (st ω).lam_tilde g - ν g * φb (st ω) := by
+        (ν g)⁻¹ * ((st ω).lamTilde g - ((st_next ω).lamTilde g - traceZeta ω t.1 g)) by
+      ext ω; have hstep : (st_next ω).lamTilde g - traceZeta ω t.1 g =
+          (st ω).lamTilde g - ν g * φb (st ω) := by
         dsimp [st_next, st, φb]; rw [add_sub_cancel_right, dpClientUpdateLam_def]; rfl
       rw [hstep, sub_sub_cancel, ← mul_assoc, inv_mul_cancel₀ hν_g.ne', one_mul]]
     exact (hlt_t.sub (hlt_s.sub hζ_lp)).const_mul (ν g)⁻¹
@@ -719,9 +734,9 @@ theorem ergodic_convergence_dp_fed_dro (e : E ≃ₗ[ℝ] (Fin P → ℝ)) (r : 
       (by simp_rw [sq_abs]; exact hb_lp.integrable_sq)
       (by simp_rw [← Real.norm_eq_abs]; exact hbertLam_lp.norm) (fun _ ↦ abs_nonneg _)
       (fun ω ↦ (subgradAugmentedObj_pt_bounds e (r g) hκ γ L (hx g) _ _ _).2) (hpenLam t g)
-  have huM_lp : MemLp (fun ω ↦ (matrixFrobeniusEquiv K P).symm (M_star - (st ω).M_tilde g))
+  have huM_lp : MemLp (fun ω ↦ (matrixFrobeniusEquiv K P).symm (M_star - (st ω).MTilde g))
       2 P_tr := by simp_rw [map_sub]; exact (memLp_const _).sub hMt_t
-  have hYl_lp : MemLp (fun ω ↦ lam_star g - (st ω).lam_tilde g) 2 P_tr := (memLp_const _).sub hlt_t
+  have hYl_lp : MemLp (fun ω ↦ lam_star g - (st ω).lamTilde g) 2 P_tr := (memLp_const _).sub hlt_t
   refine round_expectation_le hη_g hν_g (ρ + (η g)⁻¹) (ν g)⁻¹ (2 * (L + C) ^ 2)
     ((subgradBoundLam (r g) κ + V) ^ 2) ((K * P : ℝ) * σ_M g ^ 2) (σ_lam g ^ 2) ?_ ?_ ha_lp huM_lp
     hb_lp hYl_lp hξ_lp hζ_lp ha_sq hb_sq (integral_traceXi_euclid σ_M σ_lam t g)
@@ -763,8 +778,8 @@ theorem ergodic_convergence_dp_fed_dro_rademacher (e : E ≃ₗ[ℝ] (Fin P → 
         (rademacherXi (fun g ↦ sigmaM L (N g) ρ (η g) ε_M δ_M) ω)
         (rademacherZeta (fun g ↦ sigmaLam κ (ν g) (N g) ε_lam δ_lam) ω)
       ∀ (ω : RademacherTraceSpace G K P T) (t : Fin T) (g : Fin G),
-        ‖subgradBertsekasM e γ ((st ω t.1).tau g) ((st ω t.1).M_tilde g)
-          ((st ω t.1).lam_tilde g)‖ ≤ Real.sqrt 2 * C)
+        ‖subgradBertsekasM e γ ((st ω t.1).tau g) ((st ω t.1).MTilde g)
+          ((st ω t.1).lamTilde g)‖ ≤ Real.sqrt 2 * C)
     (hpenLam :
       let η := fun g ↦ etaStep c_M T L C K P (N g) ε_M δ_M
       let ν := fun g ↦ nuStep (c_lam g) T (r g) κ V (N g) ε_lam δ_lam
@@ -772,8 +787,8 @@ theorem ergodic_convergence_dp_fed_dro_rademacher (e : E ≃ₗ[ℝ] (Fin P → 
         (rademacherXi (fun g ↦ sigmaM L (N g) ρ (η g) ε_M δ_M) ω)
         (rademacherZeta (fun g ↦ sigmaLam κ (ν g) (N g) ε_lam δ_lam) ω)
       ∀ (ω : RademacherTraceSpace G K P T) (t : Fin T) (g : Fin G),
-        |subgradBertsekasLam e γ ((st ω t.1).tau g) ((st ω t.1).M_tilde g)
-          ((st ω t.1).lam_tilde g)| ≤ V) :
+        |subgradBertsekasLam e γ ((st ω t.1).tau g) ((st ω t.1).MTilde g)
+          ((st ω t.1).lamTilde g)| ≤ V) :
     let η := fun g ↦ etaStep c_M T L C K P (N g) ε_M δ_M
     let ν := fun g ↦ nuStep (c_lam g) T (r g) κ V (N g) ε_lam δ_lam
     let σ_M := fun g ↦ sigmaM L (N g) ρ (η g) ε_M δ_M
@@ -784,15 +799,15 @@ theorem ergodic_convergence_dp_fed_dro_rademacher (e : E ≃ₗ[ℝ] (Fin P → 
         convergenceConstM2 ρ c_M β / (T : ℝ) := by
   intro η ν σ_M σ_lam; let P_rad := rademacherTraceMeasure G K P T
   refine expected_ergodic_bound_of_round_bounds (P_meas := P_rad) e r N samples (rademacherXi σ_M)
-    (rademacherZeta σ_lam) M_star lam_star hγ hρ hκ hα hα_sum hL.le hC hV hcM hclam hM_star
+    (rademacherZeta σ_lam) M_star lam_star hN hγ hρ hκ hα hα_sum hL.le hC hV hcM hclam hM_star
     hlam_star hεM hδM0 hδM1 hεlam hδlam0 hδlam1 hT hβ .of_finite fun t g ↦ ?_
   intro st R; have := hN g
   let φA := fun s : DPFedDROState G K P ↦
-    subgradAugmentedObjM e κ γ (samples g) (s.tau g) (s.M_tilde g) (s.lam_tilde g)
+    subgradAugmentedObjM e κ γ (samples g) (s.tau g) (s.MTilde g) (s.lamTilde g)
   let φb := fun s : DPFedDROState G K P ↦
-    subgradAugmentedObjLam e (r g) κ γ (samples g) (s.tau g) (s.M_tilde g) (s.lam_tilde g)
-  have hη_g := etaStep_pos hcM hT hL.le hC K P (N g) ε_M hδM0 hδM1
-  have hν_g := nuStep_pos (hclam g) hT (r g) hκ hV (N g) ε_lam hδlam0 hδlam1
+    subgradAugmentedObjLam e (r g) κ γ (samples g) (s.tau g) (s.MTilde g) (s.lamTilde g)
+  have hη_g := etaStep_pos hcM hT hL.le hC K P (N g) hεM hδM0 hδM1
+  have hν_g := nuStep_pos (hclam g) hT (r g) hκ hV (N g) hεlam hδlam0 hδlam1
   have hξ_mean : ∫ ω, (matrixFrobeniusEquiv K P).symm (rademacherXi σ_M ω t.1 g) ∂P_rad = 0 := by
     let X := fun ω : RademacherTraceSpace G K P T ↦
       (matrixFrobeniusEquiv K P).symm (rademacherXi σ_M ω t.1 g)
@@ -838,7 +853,7 @@ theorem ergodic_convergence_dp_fed_dro_rademacher (e : E ≃ₗ[ℝ] (Fin P → 
       ext ω p; simp [rademacherXi_apply_lt]]
     refine (indepFun_past_rademacherRound t
       (fun ω ↦ (η g * (ρ + (η g)⁻¹)) • (matrixFrobeniusEquiv K P).symm (φA (st ω)) +
-        (ρ + (η g)⁻¹) • (matrixFrobeniusEquiv K P).symm (M_star - (st ω).M_tilde g))
+        (ρ + (η g)⁻¹) • (matrixFrobeniusEquiv K P).symm (M_star - (st ω).MTilde g))
       fun ω₁ ω₂ hs ↦ by simp only [hst_past ω₁ ω₂ hs]).comp
       measurable_id (measurable_of_finite _)
   · rw [show (fun ω : RademacherTraceSpace G K P T ↦ rademacherZeta σ_lam ω t.1 g) =
@@ -846,7 +861,7 @@ theorem ergodic_convergence_dp_fed_dro_rademacher (e : E ≃ₗ[ℝ] (Fin P → 
           fun ω ↦ ω t) by
       ext ω; exact rademacherZeta_apply_lt σ_lam ω t g]
     refine (indepFun_past_rademacherRound t
-      (fun ω ↦ (ν g * (ν g)⁻¹) * φb (st ω) + (ν g)⁻¹ * (lam_star g - (st ω).lam_tilde g))
+      (fun ω ↦ (ν g * (ν g)⁻¹) * φb (st ω) + (ν g)⁻¹ * (lam_star g - (st ω).lamTilde g))
       fun ω₁ ω₂ hs ↦ by simp only [hst_past ω₁ ω₂ hs]).comp
       measurable_id (measurable_of_finite _)
 

@@ -1,8 +1,8 @@
 module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Muskan Khaneja, Prasant Singh, "Minimum
-   Schubert Codewords and Second-Minimum Grassmann Codewords", arXiv:2609.04916 (v1),
-   https://arxiv.org/abs/2609.04916v1. Public domain dedication under CC0 1.0
+   Schubert Codewords and Second-Minimum Grassmann Codewords", arXiv:2609.04916 (v2),
+   https://arxiv.org/abs/2609.04916v2. Public domain dedication under CC0 1.0
    (https://creativecommons.org/publicdomain/zero/1.0/), provided without warranties (see
    https://creativecommons.org/publicdomain/zero/1.0/legalcode). Modifications: formalized in
    Lean 4; no endorsement by the original authors is implied. See
@@ -21,7 +21,7 @@ import TauCeti.LinearAlgebra.ExteriorPower.WedgePairing
 This module formalizes the evaluation maps, Grassmann codes $C(\ell, m)$, Schubert codes
 $C_\alpha(\ell, m)$, codeword supports $W(f)$ and $W_\alpha(f)$, and the kernel subspace
 $E \le A_\ell$ from Sections 2–3 of Muskan Khaneja and Prasant Singh, *Minimum Schubert Codewords
-and Second-Minimum Grassmann Codewords* (`arXiv:2609.04916v1`):
+and Second-Minimum Grassmann Codewords* (`arXiv:2609.04916v2`):
 
 1. **Plücker representatives**: `pluckerRep L` for $L \in G(\ell, V)$, decomposability,
    $V_{\mathrm{pluckerRep}\,L} = L$, and scalar proportionality for any basis of $L$.

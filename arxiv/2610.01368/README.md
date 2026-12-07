@@ -1,5 +1,7 @@
 # Communication and Sensing Coverage of UAV Corridor under Beam Misalignment Error
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Formalization in Lean 4 of Harris K. Armeniakos, Petros S. Bithas, Konstantinos Maliatsos, Christos Masouros, and Athanasios G. Kanatas, *Communication and Sensing Coverage of UAV Corridor under Beam Misalignment Error* (`arXiv:2610.01368v1`, `main_v2.tex`).
 
 All definitions, intermediate derivations, coverage-probability identities, non-vacuity witnesses, and formal counterexamples to compiled typographical discrepancies are proved inside `namespace Papers.arxiv_2610_01368` under **standard Lean axioms** (`propext`, `Classical.choice`, `Quot.sound`), with zero `sorry` and zero extra axioms.

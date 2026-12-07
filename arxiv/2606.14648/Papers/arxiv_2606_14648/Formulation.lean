@@ -25,7 +25,7 @@ import Mathlib.Topology.Order.Compact
 # Problem Setup, Support Representation, and Performance Gap (`arXiv:2606.14648v1`)
 
 Lean 4 formalization under standard Lean axioms of Section 2, Section 4.1 (support coverage
-functional), Appendices C.1–C.2, and Appendix F.3 of Pedro
+functional), Appendices D.1–D.2, and Appendix H.4 of Pedro
 Chumpitaz-Flores, My Duong, Juan S. Borrero, and Kaixun Hua, *Which Directions Matter? Sparse
 Design for Affine Robust Optimization* (`arXiv:2606.14648v1`, <https://arxiv.org/abs/2606.14648v1>).
 
@@ -56,19 +56,17 @@ Design for Affine Robust Optimization* (`arXiv:2606.14648v1`, <https://arxiv.org
 
 ## Source correspondence
 
-`arXiv:2606.14648v1`: Section 2.1 (`content/1_Method.tex`,
-`\eqref{eq:US}`, `\eqref{eq:support}`), Section 2.2 (`\label{asp:lin-u}`,
-`\eqref{eq:Phi_definition}`, `\eqref{eq:diseno}`, optional convexity remark), Section 2.3 and
-Appendices C.1–C.2 (`content/0_appendix_theo_1.tex`, `\eqref{eq:gap-ptwise}`,
-`\eqref{eq:gap-optvals}`), Section 4.1 (`\eqref{eq:F}`), and
-Appendix F.3 (`content/0_appendix_exp.tex`).
+`arXiv:2606.14648v1`: Section 2.1 (`content/1_Method.tex`, Equations (1)–(2)), Section 2.2
+(Assumption 2.1, Equations (3)–(4), Remark 2.2), Section 2.3 (Proposition 2.3, Equations (5)–(6),
+Corollary 2.4) and Appendices D.1–D.2 (`content/0_appendix_theo_1.tex`), Section 4.1
+(Equation (9)), and Appendix H.4 (`content/0_appendix_exp.tex`).
 
 ## Formalization Notes
 
 None.
 -/
 
-@[expose] public section
+public section
 
 noncomputable section
 
@@ -82,20 +80,21 @@ namespace Papers.arxiv_2606_14648
 section AtomicSets
 
 /-- Augmented dictionary atom mapping `none` to the null atom `0` and `some i` to `d i`. -/
-def augAtom {p N : ℕ} (d : Fin N → EuclideanSpace ℝ (Fin p)) :
+@[expose] def augAtom {p N : ℕ} (d : Fin N → EuclideanSpace ℝ (Fin p)) :
     Option (Fin N) → EuclideanSpace ℝ (Fin p)
   | none => 0
   | some i => d i
 lemma augAtom_def {p N : ℕ} (d : Fin N → EuclideanSpace ℝ (Fin p)) (k : Option (Fin N)) :
-    augAtom d k = match k with | none => 0 | some i => d i := rfl
+    augAtom d k = match k with | none => 0 | some i => d i := by rfl
 @[simp, grind =] lemma augAtom_none {p N : ℕ} (d : Fin N → EuclideanSpace ℝ (Fin p)) :
-    augAtom d none = 0 := rfl
+    augAtom d none = 0 := by rfl
 @[simp, grind =] lemma augAtom_some {p N : ℕ} (d : Fin N → EuclideanSpace ℝ (Fin p)) (i : Fin N) :
-    augAtom d (some i) = d i := rfl
+    augAtom d (some i) = d i := by rfl
 
 /-- Augmented index set obtained by adjoining `none` (representing the null atom) to `S`. -/
-def augSet {N : ℕ} (S : Finset (Fin N)) : Finset (Option (Fin N)) := insert none (S.image some)
-lemma augSet_def {N : ℕ} (S : Finset (Fin N)) : augSet S = insert none (S.image some) := rfl
+@[expose] def augSet {N : ℕ} (S : Finset (Fin N)) : Finset (Option (Fin N)) :=
+  insert none (S.image some)
+lemma augSet_def {N : ℕ} (S : Finset (Fin N)) : augSet S = insert none (S.image some) := by rfl
 @[simp] lemma augSet_nonempty {N : ℕ} (S : Finset (Fin N)) : (augSet S).Nonempty :=
   ⟨none, Finset.mem_insert_self none _⟩
 @[simp, grind =] lemma mem_augSet_iff {N : ℕ} (S : Finset (Fin N)) (k : Option (Fin N)) :
@@ -113,10 +112,10 @@ def atomicSet {p N : ℕ} (d : Fin N → EuclideanSpace ℝ (Fin p))
   {u | ∃ α : Fin N → ℝ, (∀ i ∈ S, 0 ≤ α i) ∧ (∑ i ∈ S, α i ≤ r) ∧ u = ∑ i ∈ S, α i • d i}
 lemma atomicSet_def {p N : ℕ} (d : Fin N → EuclideanSpace ℝ (Fin p)) (S : Finset (Fin N)) (r : ℝ) :
     atomicSet d S r = {u | ∃ α : Fin N → ℝ, (∀ i ∈ S, 0 ≤ α i) ∧
-      (∑ i ∈ S, α i ≤ r) ∧ u = ∑ i ∈ S, α i • d i} := rfl
+      (∑ i ∈ S, α i ≤ r) ∧ u = ∑ i ∈ S, α i • d i} := by rfl
 @[simp, grind =] lemma mem_atomicSet_iff {p N : ℕ} (d : Fin N → EuclideanSpace ℝ (Fin p))
     (S : Finset (Fin N)) (r : ℝ) (u : EuclideanSpace ℝ (Fin p)) : u ∈ atomicSet d S r ↔
-      ∃ α : Fin N → ℝ, (∀ i ∈ S, 0 ≤ α i) ∧ (∑ i ∈ S, α i ≤ r) ∧ u = ∑ i ∈ S, α i • d i := Iff.rfl
+      ∃ α : Fin N → ℝ, (∀ i ∈ S, 0 ≤ α i) ∧ (∑ i ∈ S, α i ≤ r) ∧ u = ∑ i ∈ S, α i • d i := by rfl
 
 /-- The origin belongs to `atomicSet d S r` whenever `0 ≤ r`. -/
 lemma zero_mem_atomicSet {p N : ℕ} (d : Fin N → EuclideanSpace ℝ (Fin p)) (S : Finset (Fin N))
@@ -221,7 +220,7 @@ def dirSupport {p N : ℕ} (d : Fin N → EuclideanSpace ℝ (Fin p))
   (augSet S).sup' (augSet_nonempty S) fun k ↦ ⟪augAtom d k, s⟫_ℝ
 lemma dirSupport_def {p N : ℕ} (d : Fin N → EuclideanSpace ℝ (Fin p)) (S : Finset (Fin N))
     (s : EuclideanSpace ℝ (Fin p)) :
-    dirSupport d S s = (augSet S).sup' (augSet_nonempty S) fun k ↦ ⟪augAtom d k, s⟫_ℝ := rfl
+    dirSupport d S s = (augSet S).sup' (augSet_nonempty S) fun k ↦ ⟪augAtom d k, s⟫_ℝ := by rfl
 
 lemma inner_augAtom_le_dirSupport {p N : ℕ} (d : Fin N → EuclideanSpace ℝ (Fin p))
     (S : Finset (Fin N)) (s : EuclideanSpace ℝ (Fin p)) {k : Option (Fin N)}
@@ -319,7 +318,7 @@ def supportCoverage {p N : ℕ} (d : Fin N → EuclideanSpace ℝ (Fin p))
 
 lemma supportCoverage_def {p N : ℕ} (d : Fin N → EuclideanSpace ℝ (Fin p))
     (T : Finset (EuclideanSpace ℝ (Fin p))) (S : Finset (Fin N)) :
-    supportCoverage d T S = (T.card : ℝ)⁻¹ * ∑ s ∈ T, dirSupport d S s := rfl
+    supportCoverage d T S = (T.card : ℝ)⁻¹ * ∑ s ∈ T, dirSupport d S s := by rfl
 
 @[simp] lemma supportCoverage_empty {p N : ℕ} (d : Fin N → EuclideanSpace ℝ (Fin p))
     (T : Finset (EuclideanSpace ℝ (Fin p))) : supportCoverage d T ∅ = 0 := by
@@ -368,22 +367,22 @@ lemma AffineRobustProblem.r_nonneg {n p N : ℕ} (prob : AffineRobustProblem n p
   prob.r_pos.le
 
 /-- Unbundled robust objective `Φ_S(x) = b(x) + r * dirSupport d S (q x)`. -/
-def robustObjFun {n p N : ℕ} (b : EuclideanSpace ℝ (Fin n) → ℝ)
+@[expose] def robustObjFun {n p N : ℕ} (b : EuclideanSpace ℝ (Fin n) → ℝ)
     (q : EuclideanSpace ℝ (Fin n) → EuclideanSpace ℝ (Fin p)) (d : Fin N → EuclideanSpace ℝ (Fin p))
     (r : ℝ) (S : Finset (Fin N)) (x : EuclideanSpace ℝ (Fin n)) : ℝ :=
   b x + r * dirSupport d S (q x)
 lemma robustObjFun_def {n p N : ℕ} (b : EuclideanSpace ℝ (Fin n) → ℝ)
     (q : EuclideanSpace ℝ (Fin n) → EuclideanSpace ℝ (Fin p)) (d : Fin N → EuclideanSpace ℝ (Fin p))
     (r : ℝ) (S : Finset (Fin N)) (x : EuclideanSpace ℝ (Fin n)) :
-    robustObjFun b q d r S x = b x + r * dirSupport d S (q x) := rfl
+    robustObjFun b q d r S x = b x + r * dirSupport d S (q x) := by rfl
 
 /-- Robust objective `Φ_S(x) = b(x) + r * max_{i ∈ S₀} ⟪d_i, q(x)⟫` for an
 `AffineRobustProblem`. -/
-def robustObj {n p N : ℕ} (prob : AffineRobustProblem n p N) (S : Finset (Fin N))
+@[expose] def robustObj {n p N : ℕ} (prob : AffineRobustProblem n p N) (S : Finset (Fin N))
     (x : EuclideanSpace ℝ (Fin n)) : ℝ := robustObjFun prob.b prob.q prob.d prob.r S x
 lemma robustObj_def {n p N : ℕ} (prob : AffineRobustProblem n p N) (S : Finset (Fin N))
     (x : EuclideanSpace ℝ (Fin n)) :
-    robustObj prob S x = prob.b x + prob.r * dirSupport prob.d S (prob.q x) := rfl
+    robustObj prob S x = prob.b x + prob.r * dirSupport prob.d S (prob.q x) := by rfl
 
 lemma isGreatest_affine_robustObjFun {n p N : ℕ} (b : EuclideanSpace ℝ (Fin n) → ℝ)
     (q : EuclideanSpace ℝ (Fin n) → EuclideanSpace ℝ (Fin p)) (d : Fin N → EuclideanSpace ℝ (Fin p))
@@ -493,7 +492,7 @@ def alignDeficit {p N : ℕ} (d : Fin N → EuclideanSpace ℝ (Fin p))
   dirSupport d Finset.univ s - dirSupport d S s
 lemma alignDeficit_def {p N : ℕ} (d : Fin N → EuclideanSpace ℝ (Fin p))
     (S : Finset (Fin N)) (s : EuclideanSpace ℝ (Fin p)) :
-    alignDeficit d S s = dirSupport d Finset.univ s - dirSupport d S s := rfl
+    alignDeficit d S s = dirSupport d Finset.univ s - dirSupport d S s := by rfl
 
 /-- Non-negativity of the directional alignment deficit `Δ_S(s) ≥ 0`. -/
 @[simp] lemma alignDeficit_nonneg {p N : ℕ} (d : Fin N → EuclideanSpace ℝ (Fin p))
@@ -571,7 +570,8 @@ def classifierPenalty {p N : ℕ} (d : Fin N → EuclideanSpace ℝ (Fin p))
   if hS : S.Nonempty then S.sup' hS fun i ↦ |⟪d i, w⟫_ℝ| else 0
 lemma classifierPenalty_def {p N : ℕ} (d : Fin N → EuclideanSpace ℝ (Fin p))
     (S : Finset (Fin N)) (w : EuclideanSpace ℝ (Fin p)) :
-    classifierPenalty d S w = if hS : S.Nonempty then S.sup' hS fun i ↦ |⟪d i, w⟫_ℝ| else 0 := rfl
+    classifierPenalty d S w =
+      if hS : S.Nonempty then S.sup' hS fun i ↦ |⟪d i, w⟫_ℝ| else 0 := by rfl
 
 @[simp] lemma classifierPenalty_empty {p N : ℕ} (d : Fin N → EuclideanSpace ℝ (Fin p))
     (w : EuclideanSpace ℝ (Fin p)) : classifierPenalty d ∅ w = 0 := by simp [classifierPenalty]
@@ -699,7 +699,7 @@ end PerformanceGap
 section Witness
 
 /-- Concrete two-dimensional dictionary `{(3, 0), (-3, 0)}` in `EuclideanSpace ℝ (Fin 2)`. -/
-def witnessDict : Fin 2 → EuclideanSpace ℝ (Fin 2) :=
+@[expose] def witnessDict : Fin 2 → EuclideanSpace ℝ (Fin 2) :=
   ![WithLp.toLp 2 ![3, 0], WithLp.toLp 2 ![-3, 0]]
 
 private lemma inner_witness_vec (a b : ℝ) (x : EuclideanSpace ℝ (Fin 2)) :
@@ -723,7 +723,7 @@ private lemma mem_unitClosedBall_iff_sq (x : EuclideanSpace ℝ (Fin 2)) :
 /-- Concrete nontrivial affine robust optimization problem on the closed unit disk in
 `EuclideanSpace ℝ (Fin 2)` with linear baseline `3 x₀ + 4 x₁`, identity sensitivity `q(x) = x`,
 antipodal dictionary `witnessDict`, and unit radius `r = 1`. -/
-def witnessProb : AffineRobustProblem 2 2 2 where
+@[expose] def witnessProb : AffineRobustProblem 2 2 2 where
   X := Metric.closedBall (0 : EuclideanSpace ℝ (Fin 2)) 1
   nonempty_X := ⟨0, Metric.mem_closedBall_self zero_le_one⟩
   isCompact_X := isCompact_closedBall 0 1

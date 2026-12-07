@@ -87,7 +87,7 @@ Smoothness, and Intrinsic Dimension* (`arXiv:2609.19079`):
 None.
 -/
 
-@[expose] public section
+public section
 
 open Filter Function Set Topology WithLp
 open scoped ContDiff
@@ -119,7 +119,7 @@ noncomputable def blockSeqEquiv (k d : ℕ) :
 
 @[simp]
 theorem blockSeqEquiv_apply (k d : ℕ) (v : EuclideanSpace ℝ (Fin (k * d))) (i : Fin k) (j : Fin d) :
-    blockSeqEquiv k d v i j = v (finProdFinEquiv (i, j)) := rfl
+    blockSeqEquiv k d v i j = v (finProdFinEquiv (i, j)) := by rfl
 
 @[simp]
 theorem blockSeqEquiv_symm_apply (k d : ℕ) (f : Fin k → EuclideanSpace ℝ (Fin d))
@@ -137,7 +137,7 @@ noncomputable def blockAt (k d : ℕ) (i : Fin k) :
     (blockSeqEquiv k d).toContinuousLinearMap
 
 theorem blockAt_apply (k d : ℕ) (i : Fin k) (v : EuclideanSpace ℝ (Fin (k * d))) :
-    blockAt k d i v = blockSeqEquiv k d v i := rfl
+    blockAt k d i v = blockSeqEquiv k d v i := by rfl
 
 @[simp]
 theorem blockAt_symm_blockSeqEquiv (k d : ℕ) (i : Fin k) (f : Fin k → EuclideanSpace ℝ (Fin d)) :
@@ -153,7 +153,7 @@ noncomputable def stateInputEquiv (n m : ℕ) :
 
 /-- Defining formula for `Papers.arxiv_2609_19079.stateInputEquiv`. -/
 theorem stateInputEquiv_def (n m : ℕ) :
-    stateInputEquiv n m = EuclideanSpace.finAddEquivProd := rfl
+    stateInputEquiv n m = EuclideanSpace.finAddEquivProd := by rfl
 
 @[simp]
 theorem stateInputEquiv_symm_fst_castAdd {n m : ℕ} (x : EuclideanSpace ℝ (Fin n))
@@ -238,10 +238,14 @@ noncomputable def trajectoryStepPair {n m N : ℕ} (k : Fin N) :
     ((trajectoryStateAt k.castSucc).prod (trajectoryInputAt k))
 
 theorem trajectoryInputs_apply {m n N : ℕ} (w : EuclideanSpace ℝ (Fin (N * m + (N + 1) * n))) :
-    trajectoryInputs w = (trajectorySplitEquiv m n N w).1 := rfl
+    trajectoryInputs w = (trajectorySplitEquiv m n N w).1 := by rfl
 
 theorem trajectoryStates_apply {m n N : ℕ} (w : EuclideanSpace ℝ (Fin (N * m + (N + 1) * n))) :
-    trajectoryStates w = (trajectorySplitEquiv m n N w).2 := rfl
+    trajectoryStates w = (trajectorySplitEquiv m n N w).2 := by rfl
+
+theorem trajectoryStateAt_apply {m n N : ℕ} (k : Fin (N + 1))
+    (w : EuclideanSpace ℝ (Fin (N * m + (N + 1) * n))) :
+    trajectoryStateAt k w = blockAt (N + 1) n k (trajectoryStates w) := by rfl
 
 @[simp]
 theorem trajectoryInputs_symm_split {m n N : ℕ} (u : EuclideanSpace ℝ (Fin (N * m)))
@@ -259,7 +263,8 @@ theorem trajectoryStates_symm_split {m n N : ℕ} (u : EuclideanSpace ℝ (Fin (
 theorem trajectoryStepPair_apply {n m N : ℕ} (k : Fin N)
     (w : EuclideanSpace ℝ (Fin (N * m + (N + 1) * n))) :
     trajectoryStepPair k w =
-      (stateInputEquiv n m).symm (trajectoryStateAt k.castSucc w, trajectoryInputAt k w) := rfl
+      (stateInputEquiv n m).symm (trajectoryStateAt k.castSucc w, trajectoryInputAt k w) := by
+  rfl
 
 /-- Two stacked finite-horizon trajectory vectors coincide if and only if they have the same
 stacked input sequence and matching state blocks at every step `0 ≤ k ≤ N`. -/
@@ -296,10 +301,10 @@ noncomputable def freeInputAt {n m N : ℕ} (k : Fin N) :
   (blockAt N m k).comp freeInputSeq
 
 theorem freeInitState_apply {n m N : ℕ} (q : EuclideanSpace ℝ (Fin (n + N * m))) :
-    freeInitState q = (freeCoordEquiv n m N q).1 := rfl
+    freeInitState q = (freeCoordEquiv n m N q).1 := by rfl
 
 theorem freeInputSeq_apply {n m N : ℕ} (q : EuclideanSpace ℝ (Fin (n + N * m))) :
-    freeInputSeq q = (freeCoordEquiv n m N q).2 := rfl
+    freeInputSeq q = (freeCoordEquiv n m N q).2 := by rfl
 
 @[simp]
 theorem freeInitState_symm {n m N : ℕ} (x₀ : EuclideanSpace ℝ (Fin n))
@@ -401,13 +406,13 @@ theorem behaviorSplitEquiv_apply (n m N : ℕ)
     behaviorSplitEquiv n m N w =
       ((freeCoordEquiv n m N).symm
         ((stateSeqSplitEquiv n N (trajectoryStates w)).1, trajectoryInputs w),
-        (stateSeqSplitEquiv n N (trajectoryStates w)).2) := rfl
+        (stateSeqSplitEquiv n N (trajectoryStates w)).2) := by rfl
 
 theorem behaviorSplitEquiv_symm_apply (n m N : ℕ)
     (q : EuclideanSpace ℝ (Fin (n + N * m))) (y : EuclideanSpace ℝ (Fin (N * n))) :
     (behaviorSplitEquiv n m N).symm (q, y) =
       (trajectorySplitEquiv m n N).symm
-        (freeInputSeq q, (stateSeqSplitEquiv n N).symm (freeInitState q, y)) := rfl
+        (freeInputSeq q, (stateSeqSplitEquiv n N).symm (freeInitState q, y)) := by rfl
 
 @[simp]
 theorem freeInitState_behaviorSplitEquiv {n m N : ℕ}
@@ -513,7 +518,7 @@ theorem augmentedBehavior_def
     (𝒪 : Set (EuclideanSpace ℝ (Fin (n + m)))) (N : ℕ) :
     augmentedBehavior f 𝒪 N =
       {w | ∀ k : Fin N, trajectoryStepPair k w ∈ 𝒪 ∧
-        trajectoryStateAt k.succ w = f (trajectoryStepPair k w)} := rfl
+        trajectoryStateAt k.succ w = f (trajectoryStepPair k w)} := by rfl
 
 /-- Membership characterization for `Papers.arxiv_2609_19079.augmentedBehavior`. -/
 @[simp, grind =]
@@ -645,7 +650,7 @@ noncomputable def rolloutState
 theorem rolloutState_zero
     (f : EuclideanSpace ℝ (Fin (n + m)) → EuclideanSpace ℝ (Fin n)) (N : ℕ)
     (q : EuclideanSpace ℝ (Fin (n + N * m))) :
-    rolloutState f N 0 q = freeInitState q := rfl
+    rolloutState f N 0 q = freeInitState q := by rfl
 
 @[simp]
 theorem rolloutState_succ_of_lt
@@ -668,7 +673,7 @@ theorem rolloutStepInput_apply
     (f : EuclideanSpace ℝ (Fin (n + m)) → EuclideanSpace ℝ (Fin n)) (N : ℕ)
     (k : Fin N) (q : EuclideanSpace ℝ (Fin (n + N * m))) :
     rolloutStepInput f N k q =
-      (stateInputEquiv n m).symm (rolloutState f N k.1 q, freeInputAt k q) := rfl
+      (stateInputEquiv n m).symm (rolloutState f N k.1 q, freeInputAt k q) := by rfl
 
 /-- Intermediate admissible parameter domain `𝒜_k ⊆ ℝ^(n + Nm)` on which the first `k`
 transitions of the rollout lie in `𝒪`. -/
@@ -687,7 +692,7 @@ noncomputable def admissibleStage
 theorem admissibleStage_zero
     (f : EuclideanSpace ℝ (Fin (n + m)) → EuclideanSpace ℝ (Fin n))
     (𝒪 : Set (EuclideanSpace ℝ (Fin (n + m)))) (N : ℕ) :
-    admissibleStage f 𝒪 N 0 = univ := rfl
+    admissibleStage f 𝒪 N 0 = univ := by rfl
 
 @[simp]
 theorem admissibleStage_succ_of_lt
@@ -729,7 +734,7 @@ def rolloutDomain
 theorem rolloutDomain_def
     (f : EuclideanSpace ℝ (Fin (n + m)) → EuclideanSpace ℝ (Fin n))
     (𝒪 : Set (EuclideanSpace ℝ (Fin (n + m)))) (N : ℕ) :
-    rolloutDomain f 𝒪 N = {q | ∀ k : Fin N, rolloutStepInput f N k q ∈ 𝒪} := rfl
+    rolloutDomain f 𝒪 N = {q | ∀ k : Fin N, rolloutStepInput f N k q ∈ 𝒪} := by rfl
 
 @[simp, grind =]
 theorem mem_rolloutDomain_iff
@@ -843,6 +848,11 @@ noncomputable def rolloutMap
     EuclideanSpace ℝ (Fin (N * m + (N + 1) * n)) :=
   (behaviorSplitEquiv n m N).symm (q, futureRollout f N q)
 
+/-- Defining formula for `Papers.arxiv_2609_19079.rolloutMap`. -/
+theorem rolloutMap_def
+    (f : EuclideanSpace ℝ (Fin (n + m)) → EuclideanSpace ℝ (Fin n)) (N : ℕ) :
+    rolloutMap f N = fun q ↦ (behaviorSplitEquiv n m N).symm (q, futureRollout f N q) := by rfl
+
 /-- Permutation graph form of the rollout map: splitting `Φ_N(q)` yields `(q, G_N(q))`. -/
 @[simp]
 theorem behaviorSplitEquiv_rolloutMap
@@ -898,7 +908,7 @@ noncomputable def freeCoordProj (n m N : ℕ) :
 @[simp]
 theorem freeCoordProj_apply (n m N : ℕ)
     (w : EuclideanSpace ℝ (Fin (N * m + (N + 1) * n))) :
-    freeCoordProj n m N w = (behaviorSplitEquiv n m N w).1 := rfl
+    freeCoordProj n m N w = (behaviorSplitEquiv n m N w).1 := by rfl
 
 /-- Left-inverse identity `π(Φ_N(q)) = q` for the coordinate projection `freeCoordProj` and
 rollout map `rolloutMap`. -/

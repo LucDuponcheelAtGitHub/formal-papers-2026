@@ -1,5 +1,7 @@
 # Multistage Stochastic Programming for Rare Event Risk Mitigation in Power Systems Management
 
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Formalization in Lean 4 (`v4.36.0`) of the mathematical framework and theoretical properties in Daniel Mastropietro and Vyacheslav Kungurtsev, *"Multistage Stochastic Programming for Rare Event Risk Mitigation in Power Systems Management"* (`arXiv:2603.04734v2`; compiled source `main_withbib.tex`).
 
 ## Formalization Notes

@@ -1,15 +1,17 @@
 # A Space-Time Dual-Pairing Summation-by-Parts Framework for Forward and Adjoint Wave Equations
 
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of Kenny Wiratama, Kenneth Duru, and Yunho Kim,
 *A space-time dual-pairing summation-by-parts framework for forward and adjoint wave equations*
-(`arXiv:2603.17014v1`, compiled from `template.tex`).
+(`arXiv:2603.17014v2`, compiled from `template.tex`).
 
 ## Formalization Notes
 
 This file records discrepancies and formal domain clarifications identified while formalizing
 Kenny Wiratama, Kenneth Duru, and Yunho Kim,
 *A space-time dual-pairing summation-by-parts framework for forward and adjoint wave equations*
-(`arXiv:2603.17014v1`, `template.tex`).
+(`arXiv:2603.17014v2`, `template.tex`).
 Every mathematical discrepancy below (Items 1–5) is a minor, repairable algebraic or notational
 omission; each is paired with a machine-checked counterexample under standard Lean axioms and a
 sharp amended theorem. Item 6 documents standing domain and regularity hypotheses left implicit in
@@ -84,7 +86,7 @@ the preprint prose.
 
 ### 4. Dual-operator index and weight symmetry in discrete time reversal (Section 3.2.2, Lemma 4, `template.tex:812-818`)
 
-- **Source statement**: Lemma 3 (`template.tex:804-807`, `arXiv:2603.17014v1`) defines the
+- **Source statement**: Lemma 3 (`template.tex:804-807`, `arXiv:2603.17014v2`) defines the
   adjoint operator $\widehat{D}_t^{(k)} = D_t^+ - H_t^{-1} e_M e_M^\top$ when $D_t^{(k)} = D_t^-$
   (and $D_t - H_t^{-1} e_M e_M^\top$ when $D_t^{(k)} = D_t$). Lemma 4 (`template.tex:813-816`)
   writes $D_\tau^{(k)} = -R D_t^{(k)} R$ and asserts that
@@ -129,9 +131,9 @@ the preprint prose.
 
 ---
 
-### 6. Explicit domain, quadrature, and regularity hypotheses (`arXiv:2603.17014v1`)
+### 6. Explicit domain, quadrature, and regularity hypotheses (`arXiv:2603.17014v2`)
 
-- **Targeted source version**: This formalization targets `arXiv:2603.17014v1` (`template.tex`), in
+- **Targeted source version**: This formalization targets `arXiv:2603.17014v2` (`template.tex`), in
   which Lemma 3 (`Eq. (52)`, `template.tex:803-808`) considers the two temporal difference choices
   $D_t^{(k)} \in \{D_t^-, D_t\}$.
 - **Continuous regularity**: Solutions in `Continuous.lean` and `ContinuousAdjoint.lean` take
@@ -154,14 +156,14 @@ the preprint prose.
 - **Title**: *A space-time dual-pairing summation-by-parts framework for forward and adjoint wave equations*
 - **Author(s)**: Kenny Wiratama, Kenneth Duru, Yunho Kim
 - **Copyright**: Copyright © 2026 Kenny Wiratama, Kenneth Duru, Yunho Kim (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2603.17014 (`arXiv:2603.17014v1`); arXiv math.NA
+- **Source**: https://arxiv.org/abs/2603.17014 (`arXiv:2603.17014v2`); arXiv math.NA
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
-- **Modifications / Adaptation Notice**: These Lean 4 modules and companion [Formalization Notes](#formalization-notes) sections are an AI-generated mathematical formalization adapted from `arXiv:2603.17014v1`. No endorsement by or affiliation with the original authors or copyright holders is implied.
+- **Modifications / Adaptation Notice**: These Lean 4 modules and companion [Formalization Notes](#formalization-notes) sections are an AI-generated mathematical formalization adapted from `arXiv:2603.17014v2`. No endorsement by or affiliation with the original authors or copyright holders is implied.
 
 ## Scope
 
-- **Mathematical scope**: All mathematical definitions, assumptions, lemmas, propositions, theorems, corollaries, remarks, exact convergence-test solutions, time-multiblock coupling, and adjoint-state gradient formulas from Sections 2, 3, and Appendices A–C of `template.tex` (`arXiv:2603.17014v1`) are formalized. Five minor repairable algebraic/notation discrepancies in the source preprint (missing wave-speed factors in adjoint source norms, a boundary-data sign in Eq. (31), and the dual-operator index in Lemma 4) are documented in [Formalization Notes](#formalization-notes) with machine-checked counterexamples and adjusted formulations.
+- **Mathematical scope**: All mathematical definitions, assumptions, lemmas, propositions, theorems, corollaries, remarks, exact convergence-test solutions, time-multiblock coupling, and adjoint-state gradient formulas from Sections 2, 3, and Appendices A–C of `template.tex` (`arXiv:2603.17014v2`) are formalized. Five minor repairable algebraic/notation discrepancies in the source preprint (missing wave-speed factors in adjoint source norms, a boundary-data sign in Eq. (31), and the dual-operator index in Lemma 4) are documented in [Formalization Notes](#formalization-notes) with machine-checked counterexamples and adjusted formulations.
 - **Numerical experiments**: Section 4 and Appendix D report empirical MATLAB/`fminunc` convergence plots, tables, and 1D/2D Gaussian inverse reconstructions rather than mathematical theorems; the analytical exact solutions from Appendix B and the discrete misfit, adjoint gradient, and Euclidean reparameterization from Appendix C / Algorithm 1 are formalized, while empirical plots and numerical simulation tables are outside formal proof scope.
 
 ## Canonical Shared Carriers Reused

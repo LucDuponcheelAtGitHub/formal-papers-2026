@@ -1,5 +1,7 @@
 # Dynamics of Self-Maps in Their Primal Topologies (`arXiv:2601.15264`)
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Formalization of José C. Martín, *"Dynamics of self-maps in their primal topologies"* (`arXiv:2601.15264`, 2026-01-21) in Lean 4.
 
 ## Formalization Notes
@@ -27,7 +29,7 @@ Two minor statement discrepancies occur in Section 2 (`sec-prel`). Both have Lea
 - **Title**: *Dynamics of self-maps in their primal topologies*
 - **Author(s)**: José C. Martín
 - **Copyright**: Copyright © 2026 José C. Martín (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2601.15264 (`arXiv:2601.15264`, 2026-01-21; arXiv math.DS (2026))
+- **Source**: https://arxiv.org/abs/2601.15264 (`arXiv:2601.15264v1`, 2026-01-21; arXiv math.DS (2026))
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` are an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.

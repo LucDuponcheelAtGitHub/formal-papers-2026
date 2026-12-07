@@ -1,8 +1,8 @@
 module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Muskan Khaneja, Prasant Singh, "Minimum
-   Schubert Codewords and Second-Minimum Grassmann Codewords", arXiv:2609.04916 (v1),
-   https://arxiv.org/abs/2609.04916v1. Public domain dedication under CC0 1.0
+   Schubert Codewords and Second-Minimum Grassmann Codewords", arXiv:2609.04916 (v2),
+   https://arxiv.org/abs/2609.04916v2. Public domain dedication under CC0 1.0
    (https://creativecommons.org/publicdomain/zero/1.0/), provided without warranties (see
    https://creativecommons.org/publicdomain/zero/1.0/legalcode). Modifications: formalized in
    Lean 4; no endorsement by the original authors is implied. See
@@ -18,13 +18,16 @@ This module proves that every Schubert decomposable element $f \in \bigwedge^{m-
 respect to a partial flag $A$ adapted to $\alpha \in I(\ell, m)$ yields a Schubert codeword
 `schubertEval A b hℓ f` of Hamming weight $q^{\delta(\alpha)}$, as cited in Section 2 of Muskan
 Khaneja and Prasant Singh, *Minimum Schubert Codewords and Second-Minimum Grassmann Codewords*
-(`arXiv:2609.04916v1`).
+(`arXiv:2609.04916v2`).
 
 ## Main declarations
 
 - `Papers.arxiv_2609_04916.hammingNorm_schubertEval_of_isSchubertDecomposable`:
   if `IsSchubertDecomposable A f`, then
   `hammingNorm (schubertEval A b hℓ f) = Fintype.card F ^ α.delta`.
+- `Papers.arxiv_2609_04916.counterexample_def21_omits_last_zero_codeword`:
+  counterexample showing that omitting the terminal endpoint $p_{u+1} = \ell$ in Definition 2.1
+  (`main.tex:178`) admits a zero codeword of weight $0 \ne q^{\delta(\alpha)}$.
 
 ## Source correspondence
 
@@ -33,7 +36,10 @@ Khaneja and Prasant Singh, *Minimum Schubert Codewords and Second-Minimum Grassm
 
 ## Formalization Notes
 
-None.
+- Section 2 (`main.tex`, line 178): Definition 2.1 writes $i = 1, \dots, u$, omitting the terminal
+  endpoint $p_{u+1} = \ell$ defined at line 164; `counterexample_def21_omits_last_zero_codeword`
+  shows that without $p_{u+1} = \ell$ the weight formula $q^{\delta(\alpha)}$ fails even for
+  non-consecutive $\alpha = (1, 3) \in I(2, 4)$.
 -/
 
 public section
@@ -355,6 +361,126 @@ theorem hammingNorm_schubertEval_of_isSchubertDecomposable [Fintype F] [Decidabl
       ext i; simp only [Finset.mem_filter, Finset.mem_univ, true_and, iff_true]
       exact Fin.mk_le_mk.mpr (Nat.le_sub_one_of_lt i.2)
     rw [hbij, card_isValidPrefix A hf last.1 last rfl hlast_bp, huniv, ← DimensionSeq.delta_def]
+
+/-- **Codeword-weight counterexample for printed Definition 2.1 (`main.tex:178`)**: over any
+finite field $\mathbb{F}_q$ with basis $b_0, b_1, b_2, b_3$ of $V$, taking $\ell = 2$, $m = 4$,
+$\alpha = (1, 3) \in I(2, 4)$ ($u = 1$, $p_1 = 1$, $p_2 = 2$), the coordinate flag $A$ with
+$A_1 = \langle b_0 \rangle$ and $A_2 = \langle b_0, b_1, b_2 \rangle$, and
+$f = b_1 \wedge b_2 \in \bigwedge^2 V$, $f$ is completely decomposable and satisfies
+$\dim(V_f \cap A_{p_i}) = \alpha_{p_i} - p_i$ at every interior block endpoint ($i = 1, \dots, u$),
+yet $c_f = 0 \in C_\alpha(2, 4)$ has Hamming weight $0 \ne q^{\delta(\alpha)} = q$. -/
+theorem counterexample_def21_omits_last_zero_codeword [Fintype F] [DecidableEq F]
+    [FiniteDimensional F V] (b : Module.Basis (Fin 4) F V) :
+    let α : DimensionSeq 2 4 :=
+      ⟨![1, 3], fun i ↦ by fin_cases i <;> decide, fun i ↦ by fin_cases i <;> decide,
+        fun i j hij ↦ by fin_cases i <;> fin_cases j <;> simp_all⟩
+    ∃ A : PartialFlag F V α,
+      let f : ⋀[F]^(4 - 2) V := exteriorPower.ιMulti F (4 - 2) ![b 1, b 2]
+      IsDecomposable f ∧
+        (∀ p : Fin 2, p.1 + 1 < 2 → α.IsBlockEndpoint p →
+          Module.finrank F ↥(annihilatorSubspace f ⊓ A.subspace p) = α p - (p.1 + 1)) ∧
+        schubertEval A b (by decide : 2 ≤ 4) f = 0 ∧
+        hammingNorm (schubertEval A b (by decide : 2 ≤ 4) f) = 0 ∧
+        hammingNorm (schubertEval A b (by decide : 2 ≤ 4) f) ≠ Fintype.card F ^ α.delta := by
+  let α : DimensionSeq 2 4 :=
+    ⟨![1, 3], fun i ↦ by fin_cases i <;> decide, fun i ↦ by fin_cases i <;> decide,
+      fun i j hij ↦ by fin_cases i <;> fin_cases j <;> simp_all⟩
+  let S : Fin 2 → Finset (Fin 4) := fun i ↦ Finset.univ.filter (fun j : Fin 4 ↦ j.1 < α i)
+  have hcard : ∀ i : Fin 2, (S i).card = α i := fun i ↦ by fin_cases i <;> decide
+  have hfin : ∀ T : Finset (Fin 4),
+      Module.finrank F (Submodule.span F (b '' (T : Set (Fin 4)))) = T.card := fun T ↦ by
+    have himg : b '' (T : Set (Fin 4)) = Set.range (fun j : T ↦ b j.1) := by ext x; simp
+    have hli : LinearIndependent F (fun j : T ↦ b j.1) :=
+      b.linearIndependent.comp Subtype.val Subtype.val_injective
+    rw [himg, finrank_span_eq_card hli, Fintype.card_coe]
+  let A : PartialFlag F V α :=
+    { subspace := fun i ↦ Submodule.span F (b '' (S i : Set (Fin 4)))
+      finiteDimensional := inferInstance
+      mono := fun _ _ hij ↦ Submodule.span_mono (Set.image_mono fun j hj ↦ by
+        simp only [S, Finset.mem_coe, Finset.mem_filter, Finset.mem_univ, true_and] at hj ⊢
+        exact lt_of_lt_of_le hj (α.strictMono.monotone hij))
+      finrank_subspace := fun i ↦ (hfin (S i)).trans (hcard i) }
+  let idx : Fin 2 → Fin 4 := ![1, 2]
+  have hidx_inj : Function.Injective idx := fun i j hij ↦ by
+    fin_cases i <;> fin_cases j <;> simp_all [idx]
+  have hli : LinearIndependent F (b ∘ idx) := b.linearIndependent.comp idx hidx_inj
+  let f : ⋀[F]^(4 - 2) V := exteriorPower.ιMulti F (4 - 2) (b ∘ idx)
+  have hf_eq : f = exteriorPower.ιMulti F (4 - 2) ![b 1, b 2] := by
+    congr 1
+  have hf_dec : IsDecomposable f := isDecomposable_ιMulti_of_linearIndependent hli
+  have hf_ann : annihilatorSubspace f = Submodule.span F (b '' ({1, 2} : Finset (Fin 4))) := by
+    rw [annihilatorSubspace_ιMulti hli]
+    congr 1; ext x; simp only [Set.mem_range, Function.comp_apply, Set.mem_image, Finset.mem_coe,
+      Finset.mem_insert, Finset.mem_singleton]
+    constructor
+    · rintro ⟨i, rfl⟩; fin_cases i <;> [exact ⟨1, Or.inl rfl, rfl⟩; exact ⟨2, Or.inr rfl, rfl⟩]
+    · rintro ⟨j, rfl | rfl, rfl⟩ <;> [exact ⟨0, rfl⟩; exact ⟨1, rfl⟩]
+  have hf_le_A1 : annihilatorSubspace f ≤ A.subspace ⟨1, by decide⟩ := by
+    rw [hf_ann]
+    refine Submodule.span_mono (Set.image_mono fun j hj ↦ ?_)
+    simp only [Finset.mem_coe, Finset.mem_insert, Finset.mem_singleton] at hj
+    simp only [S, Finset.mem_coe, Finset.mem_filter, Finset.mem_univ, true_and]
+    rcases hj with rfl | rfl <;> decide
+  have hzero : schubertEval A b (by decide : 2 ≤ 4) f = 0 := by
+    ext L
+    simp only [schubertEval_apply, Pi.zero_apply,
+      evalOnBasis_pluckerRep_eq_zero_iff_of_isDecomposable b (by decide : 2 ≤ 4) hf_dec]
+    have hL_le : L.1.submodule ≤ A.subspace ⟨1, by decide⟩ :=
+      le_last_of_mem_schubertVariety L.2 (by decide)
+    have hsup_le : annihilatorSubspace f ⊔ L.1.submodule ≤ A.subspace ⟨1, by decide⟩ :=
+      sup_le hf_le_A1 hL_le
+    have hsup_dim :
+        Module.finrank F ↥(annihilatorSubspace f ⊔ L.1.submodule) ≤ 3 := by
+      calc Module.finrank F ↥(annihilatorSubspace f ⊔ L.1.submodule)
+          ≤ Module.finrank F (A.subspace ⟨1, by decide⟩) := Submodule.finrank_mono hsup_le
+        _ = 3 := (A.finrank_subspace ⟨1, by decide⟩).trans (by decide)
+    have hmod := Submodule.finrank_sup_add_finrank_inf_eq (annihilatorSubspace f) L.1.submodule
+    rw [hf_dec.finrank_annihilatorSubspace, L.1.finrank_submodule] at hmod
+    intro hbot
+    rw [hbot, finrank_bot, add_zero] at hmod
+    omega
+  refine ⟨A, ?_⟩
+  rw [← hf_eq]
+  refine ⟨hf_dec, fun p hp _ ↦ ?_, hzero, ?_, ?_⟩
+  · have hp0 : p = 0 := Fin.ext (by omega)
+    subst hp0
+    have hbot : annihilatorSubspace f ⊓ A.subspace 0 = ⊥ := by
+      rw [eq_bot_iff]
+      intro x ⟨hx1, hx2⟩
+      rw [hf_ann] at hx1
+      have hrepr : ∀ k : Fin 4, b.repr x k = 0 := fun k ↦ by
+        have h1 : x ∈ Submodule.span F (b '' ({1, 2} : Finset (Fin 4))) := hx1
+        have h2 : x ∈ Submodule.span F (b '' (S 0 : Set (Fin 4))) := hx2
+        have hsub1 : ∀ y ∈ Submodule.span F (b '' ({1, 2} : Finset (Fin 4))),
+            ∀ r : Fin 4, r ∉ ({1, 2} : Finset (Fin 4)) → b.repr y r = 0 := by
+          intro y hy
+          induction hy using Submodule.span_induction with
+          | mem z hz =>
+            rcases hz with ⟨j, hj, rfl⟩
+            intro r hr; rw [b.repr_self]; exact Finsupp.single_eq_of_ne (fun h ↦ hr (h ▸ hj))
+          | zero => intro r _; simp
+          | add _ _ _ _ ih1 ih2 => intro r hr; simp [ih1 r hr, ih2 r hr]
+          | smul c _ _ ih => intro r hr; simp [ih r hr]
+        have hsub2 : ∀ y ∈ Submodule.span F (b '' (S 0 : Set (Fin 4))),
+            ∀ r : Fin 4, r ∉ S 0 → b.repr y r = 0 := by
+          intro y hy
+          induction hy using Submodule.span_induction with
+          | mem z hz =>
+            rcases hz with ⟨j, hj, rfl⟩
+            intro r hr; rw [b.repr_self]; exact Finsupp.single_eq_of_ne (fun h ↦ hr (h ▸ hj))
+          | zero => intro r _; simp
+          | add _ _ _ _ ih1 ih2 => intro r hr; simp [ih1 r hr, ih2 r hr]
+          | smul c _ _ ih => intro r hr; simp [ih r hr]
+        fin_cases k
+        · exact hsub1 x h1 0 (by decide)
+        · exact hsub2 x h2 1 (by decide)
+        · exact hsub2 x h2 2 (by decide)
+        · exact hsub1 x h1 3 (by decide)
+      exact b.repr.injective (Finsupp.ext fun k ↦ by simpa using hrepr k)
+    rw [hbot, finrank_bot]; decide
+  · rw [hzero, hammingNorm_zero]
+  · rw [hzero, hammingNorm_zero]
+    exact (pow_ne_zero α.delta Fintype.card_pos.ne').symm
 
 end SchubertDecomposableWeight
 

@@ -1,5 +1,7 @@
 # McShane–Whitney Extensions for Fuzzy Lipschitz Maps (`arXiv:2605.00047v1`)
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 ## Formalization Notes
 
 The notes below record statement discrepancies and minor typographical notes encountered while formalizing `arXiv:2605.00047v1` (*A revised and extended version of McShane-Whitney extensions for fuzzy Lipschitz maps*, *Fuzzy Sets and Systems* 529 (2026) 109731, DOI `10.1016/j.fss.2025.109731`).

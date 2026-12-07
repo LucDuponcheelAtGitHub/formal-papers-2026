@@ -1,5 +1,7 @@
 # l'Hôpital Rules for Complex-Valued Functions in Higher Dimensions
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of Albert Chern and Sadashige Ishida, *l'Hôpital rules for complex-valued functions in higher dimensions* (`arXiv:2602.09958v1`), built directly on Mathlib and TauCeti under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`).
 
 ## Formalization Notes

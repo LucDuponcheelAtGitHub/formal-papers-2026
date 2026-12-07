@@ -1,8 +1,10 @@
 # Costs of Arbitrary Real Matrix Factorizations for Pure-DP Continual Counting
 
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Formalization in Lean 4 (with standard Lean axioms `propext`, `Classical.choice`, `Quot.sound`) of
 **Awnon Bhowmik** and **Mahmudul Hasan**, *Costs of Arbitrary Real Matrix Factorizations for
-Pure-DP Continual Counting* (`arXiv:2607.28703v1`).
+Pure-DP Continual Counting* (`arXiv:2607.28703v2`).
 
 ## Source & Attribution
 
@@ -10,7 +12,7 @@ Pure-DP Continual Counting* (`arXiv:2607.28703v1`).
 - **Author(s)**: Awnon Bhowmik, Mahmudul Hasan
 - **Copyright**: Copyright © 2026 Awnon Bhowmik, Mahmudul Hasan (retained under CC BY 4.0).
 - **Source**: [`https://arxiv.org/abs/2607.28703`](https://arxiv.org/abs/2607.28703)
-  (`arXiv:2607.28703v1`); arXiv cs.CR, cs.DS, math.FA (2026); source file
+  (`arXiv:2607.28703v2`); arXiv cs.CR, cs.DS, math.FA (2026); source file
   `Paper.tex`
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) —
   [`https://creativecommons.org/licenses/by/4.0/`](https://creativecommons.org/licenses/by/4.0/)
@@ -28,13 +30,13 @@ Pure-DP Continual Counting* (`arXiv:2607.28703v1`).
 ## Scope
 
 - **Scope**: Every formalizable definition, lemma, proposition, theorem, corollary, and
-  mathematical remark in `Paper.tex` (`arXiv:2607.28703v1`) is formalized
+  mathematical remark in `Paper.tex` (`arXiv:2607.28703v2`) is formalized
   under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`), zero `sorry`, and
   zero custom axioms.
 
 ## Section-to-Module Mapping
 
-| Source location (`Paper.tex`, `arXiv:2607.28703v1`) | Topic / Statement | Lean module & main declaration(s) |
+| Source location (`Paper.tex`, `arXiv:2607.28703v2`) | Topic / Statement | Lean module & main declaration(s) |
 |:--- |:--- |:--- |
 | Sec. 1, Eq. (1.1) | Lower-triangular prefix-sum matrix $T_n$, determinant $1$, rank $n$ | [`Prelims.lean`](Papers/arxiv_2607_28703/Prelims.lean): `Papers.arxiv_2607_28703.prefixMatrix`, `det_prefixMatrix`, `rank_prefixMatrix` |
 | Sec. 1, Eqs. (1.2)–(1.3) | Pure-DP matrix factorization costs $c_{\mathrm{F}}(M)$ and $c_2(M)$ | [`Prelims.lean`](Papers/arxiv_2607_28703/Prelims.lean): `Papers.arxiv_2607_28703.cfrob`, `Papers.arxiv_2607_28703.ctwo` |

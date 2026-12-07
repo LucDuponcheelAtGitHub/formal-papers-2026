@@ -1,7 +1,7 @@
 module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Angshul Majumdar, "Universal NP-Hardness of
-   Clustering under General Utilities", arXiv:2603.00210, https://arxiv.org/abs/2603.00210.
+   Clustering under General Utilities", arXiv:2603.00210 (v1), https://arxiv.org/abs/2603.00210.
    Original paper copyright (c) 2026 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -670,7 +670,7 @@ def uConfArithSystem : ArithmetizedUCPSystem where
     have hc2 := computable_decodedConflicts.comp (Computable.pair q1 q22)
     exact computable_decide_le hc1 hc2
 
-/-! ### 4. Case-2 Refutations of Over-Claimed Appendix A Theorems (`main.tex:1795–1888`) -/
+/-! ### 4. Refutations of Over-Claimed Appendix A Theorems (`main.tex:1795–1888`) -/
 
 /-- **Refutation of Theorem A.6 (`thm:undef_opt`, `main.tex:1795`)**:
 contrary to the claim that no arithmetical formula `Good(i, p)` satisfies

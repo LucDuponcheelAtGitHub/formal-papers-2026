@@ -22,15 +22,15 @@ import Mathlib.Tactic.Ring
 # Generic Markov Exit-Time Decay, Scale Calibration, and Basin Sandwich
 
 This module factors the generic `MarkJumpProcess` exit-time machinery shared between the unbiased
-(`Theorem \ref{Theorem 3}`) and communication-biased (`Theorem \ref{Theorem 3_2}`) metastability
-proofs in Penafiel and Laxa (`arXiv:2607.19651`):
+(`Theorem 3`) and communication-biased (`Theorem 31`) metastability
+proofs in Penafiel and Laxa (`arXiv:2607.19651v1`):
 - `markJump_hittingTime_tail_tendsto_zero` and
   `markJump_hittingTime_tail_tendsto_zero_of_prefix_marks`: geometric hitting-time tail decay and
   almost-sure finiteness from uniform prefix + fixed-mark-path reachability.
 - `markJump_calibrated_scale`: existence of a positive calibrated time scale `c > 0` satisfying
   `P_{l₀}(R(l₀, θ) > c) = exp (-1)`.
 - `markJump_basin_sandwich_evamonm`: full transfer of `approx_exp_and_mean_ratio_of_basin_sandwich`
-  (Proposition `\ref{prop:evamonm}`) to a non-explosive `MarkJumpProcess`.
+  (Proposition 12) to a non-explosive `MarkJumpProcess`.
 -/
 
 public section
@@ -96,6 +96,32 @@ private theorem markJump_postTime_survival_le_mul (θ : Set S)
   · rw [Set.indicator_of_notMem (by simpa using hv)]; exact bot_le
   · rw [Set.indicator_of_mem (show v ∈ {v | v ∉ θ} from hv)]; gcongr; exact hstep v hv
 
+/-- Uniform geometric hitting-time tail bound from a uniform finite-horizon hitting probability
+lower bound `P_u(R(u, θ) ≤ L) ≥ q`. -/
+theorem markJump_hittingTime_geom_of_unif (θ : Set S) {L q : ℝ} (hL : 0 ≤ L)
+    (hq0 : 0 ≤ q) (hq1 : q ≤ 1)
+    (hexp : ∀ u : S, ∀ᵐ ω ∂markJumpClockMeasure ι, M.explosionTime u ω = ⊤)
+    (hunif : ∀ u : S, ENNReal.ofReal q ≤
+      markJumpClockMeasure ι {ω | M.hittingTime u θ ω ≤ ENNReal.ofReal L})
+    (m : ℕ) (u : S) :
+    markJumpClockMeasure ι {ω | ENNReal.ofReal ((m : ℝ) * L) < M.hittingTime u θ ω} ≤
+      ENNReal.ofReal ((1 - q) ^ m) := by
+  let P := markJumpClockMeasure ι
+  have hsurv_L : ∀ v : S,
+      P {ω | ENNReal.ofReal L < M.hittingTime v θ ω} ≤ ENNReal.ofReal (1 - q) := fun v ↦ by
+    rw [show {ω : JumpClockSpace ι | ENNReal.ofReal L < M.hittingTime v θ ω} =
+        {ω | M.hittingTime v θ ω ≤ ENNReal.ofReal L}ᶜ by ext ω; simp,
+      measure_compl (measurableSet_le (M.measurable_hittingTime v θ) measurable_const)
+        (measure_ne_top P _), measure_univ, ENNReal.ofReal_sub 1 hq0, ENNReal.ofReal_one]
+    exact tsub_le_tsub_left (hunif v) 1
+  induction m generalizing u with
+  | zero => simp [prob_le_one]
+  | succ m ih =>
+    rw [show ((m + 1 : ℕ) : ℝ) * L = (m : ℝ) * L + L by push_cast; ring, pow_succ,
+      ENNReal.ofReal_mul (pow_nonneg (sub_nonneg.mpr hq1) m)]
+    exact (markJump_postTime_survival_le_mul M θ hexp u (mul_nonneg (Nat.cast_nonneg m) hL)
+      hL fun w _ ↦ hsurv_L w).trans (mul_le_mul' (ih u) le_rfl)
+
 /-- Uniform hitting-time tail decay from a uniform finite-horizon hitting probability lower bound
 `P_u(R(u, θ) ≤ L) ≥ q > 0`. -/
 theorem markJump_hittingTime_tail_tendsto_zero (θ : Set S) {L q : ℝ} (hL : 0 < L)
@@ -108,23 +134,10 @@ theorem markJump_hittingTime_tail_tendsto_zero (θ : Set S) {L q : ℝ} (hL : 0 
         Filter.atTop (nhds 0) ∧
       markJumpClockMeasure ι {ω | M.hittingTime u θ ω = ⊤} = 0 := by
   let P := markJumpClockMeasure ι
-  have hsurv_L : ∀ v : S,
-      P {ω | ENNReal.ofReal L < M.hittingTime v θ ω} ≤ ENNReal.ofReal (1 - q) := fun v ↦ by
-    rw [show {ω : JumpClockSpace ι | ENNReal.ofReal L < M.hittingTime v θ ω} =
-        {ω | M.hittingTime v θ ω ≤ ENNReal.ofReal L}ᶜ by ext ω; simp,
-      measure_compl (measurableSet_le (M.measurable_hittingTime v θ) measurable_const)
-        (measure_ne_top P _), measure_univ, ENNReal.ofReal_sub 1 hq0.le, ENNReal.ofReal_one]
-    exact tsub_le_tsub_left (hunif v) 1
   have hgeom : ∀ m : ℕ, ∀ v : S,
       P {ω | ENNReal.ofReal ((m : ℝ) * L) < M.hittingTime v θ ω} ≤
-        ENNReal.ofReal ((1 - q) ^ m) := fun m ↦ by
-    induction m with
-    | zero => intro v; simp [prob_le_one]
-    | succ m ih =>
-      intro v; rw [show ((m + 1 : ℕ) : ℝ) * L = (m : ℝ) * L + L by push_cast; ring, pow_succ,
-        ENNReal.ofReal_mul (pow_nonneg (sub_nonneg.mpr hq1) m)]
-      exact (markJump_postTime_survival_le_mul M θ hexp v (mul_nonneg (Nat.cast_nonneg m) hL.le)
-        hL.le fun w _ ↦ hsurv_L w).trans (mul_le_mul' (ih v) le_rfl)
+        ENNReal.ofReal ((1 - q) ^ m) :=
+    fun m v ↦ markJump_hittingTime_geom_of_unif M θ hL.le hq0.le hq1 hexp hunif m v
   have htend : Filter.Tendsto (fun t : ℝ ↦ P.real {ω | ENNReal.ofReal t < M.hittingTime u θ ω})
       Filter.atTop (nhds 0) := by
     rw [Metric.tendsto_atTop]; intro ε hε
@@ -208,10 +221,11 @@ private theorem markPathSet_prob_and_hit (B : ℕ → Set S) {q₁ : ℝ} (hq₁
         exact ENNReal.ofReal_le_ofReal hstep0.2
       exact mul_le_mul' hF₁_prob hprob_tail
 
-/-- Hitting-time tail decay and a.s. finiteness from a `K`-prefix event entering a graded box
-`B 0` followed by a fixed finite sequence of marks hitting `θ` under a uniform total-rate lower
-bound. -/
-theorem markJump_hittingTime_tail_tendsto_zero_of_prefix_marks (θ : Set S) {K : ℕ} (hK : 1 ≤ K)
+omit [Countable S] in
+/-- Uniform finite-horizon hitting probability lower bound from a `K`-prefix event entering a
+graded box `B 0` followed by a fixed finite sequence of marks hitting `θ` under a uniform
+total-rate lower bound. -/
+theorem markJump_hittingTime_unif_of_prefix_marks (θ : Set S) {K : ℕ} (hK : 1 ≤ K)
     (B : ℕ → Set S) (F : S → Set (JumpClockSpace ι)) (ms : List ι) {q₀ q₁ Λ : ℝ}
     (hq₀ : 0 < q₀) (hq₁ : 0 < q₁) (hΛ : 0 < Λ)
     (hF_pre : ∀ u : S, IsPrefixMeasurableSet K (F u))
@@ -219,12 +233,13 @@ theorem markJump_hittingTime_tail_tendsto_zero_of_prefix_marks (θ : Set S) {K :
     (hF_mem : ∀ u : S, ∀ ω ∈ F u, M.stateAtStep u ω K ∈ B 0)
     (hms_step : ∀ k : ℕ, ∀ hk : k < ms.length, ∀ s ∈ B k,
       M.step ms[k] s ∈ B (k + 1) ∧ q₁ ≤ M.rate s ms[k] / M.totalRate s)
-    (hB_hit : B ms.length ⊆ θ) (htot : ∀ s : S, Λ ≤ M.totalRate s)
-    (hexp : ∀ u : S, ∀ᵐ ω ∂markJumpClockMeasure ι, M.explosionTime u ω = ⊤) (u : S) :
-    Filter.Tendsto
-        (fun t : ℝ ↦ (markJumpClockMeasure ι).real {ω | ENNReal.ofReal t < M.hittingTime u θ ω})
-        Filter.atTop (nhds 0) ∧
-      markJumpClockMeasure ι {ω | M.hittingTime u θ ω = ⊤} = 0 := by
+    (hB_hit : B ms.length ⊆ θ) (htot : ∀ s : S, Λ ≤ M.totalRate s) :
+    let q_G : ℝ := min 1 (q₀ * q₁ ^ ms.length)
+    let K_tot : ℕ := K + ms.length
+    let L_t : ℝ := (K_tot : ℝ) / Λ * Real.log (2 * (K_tot : ℝ) / q_G)
+    0 < L_t ∧ 0 < q_G / 2 ∧ q_G / 2 ≤ 1 ∧
+      ∀ v : S, ENNReal.ofReal (q_G / 2) ≤
+        markJumpClockMeasure ι {ω | M.hittingTime v θ ω ≤ ENNReal.ofReal L_t} := by
   classical
   let P := markJumpClockMeasure ι; let q_G : ℝ := min 1 (q₀ * q₁ ^ ms.length)
   have hqG_pos : 0 < q_G := lt_min zero_lt_one (mul_pos hq₀ (pow_pos hq₁ _))
@@ -235,8 +250,7 @@ theorem markJump_hittingTime_tail_tendsto_zero_of_prefix_marks (θ : Set S) {K :
   have hLt_pos : 0 < L_t := mul_pos (div_pos hKtot_pos hΛ) <| Real.log_pos <|
     (one_lt_div hqG_pos).mpr
       (by linarith [hqG_le1, show (1 : ℝ) ≤ K_tot from by exact_mod_cast hKtot])
-  refine markJump_hittingTime_tail_tendsto_zero M θ hLt_pos (half_pos hqG_pos) (by linarith)
-    hexp (fun v ↦ ?_) u
+  refine ⟨hLt_pos, half_pos hqG_pos, by linarith, fun v ↦ ?_⟩
   let stateOfMarks : (Fin K → ι) → S := fun σ ↦ Fin.foldl K (fun s j ↦ M.step (σ j) s) v
   have hmarks_const : ∀ (σ : Fin K → ι) (ω : JumpClockSpace ι),
       (∀ j : Fin K, M.markAtStep v ω j.1 = σ j) → M.stateAtStep v ω K = stateOfMarks σ := by
@@ -326,6 +340,27 @@ theorem markJump_hittingTime_tail_tendsto_zero_of_prefix_marks (θ : Set S) {K :
             {ω | ENNReal.ofReal L_t < M.hittingTime v θ ω}ᶜ by ext ω; simp,
           measure_compl (measurableSet_lt measurable_const (M.measurable_hittingTime v θ))
             (measure_ne_top P _), measure_univ]
+
+/-- Hitting-time tail decay and a.s. finiteness from a `K`-prefix event entering a graded box
+`B 0` followed by a fixed finite sequence of marks hitting `θ` under a uniform total-rate lower
+bound. -/
+theorem markJump_hittingTime_tail_tendsto_zero_of_prefix_marks (θ : Set S) {K : ℕ} (hK : 1 ≤ K)
+    (B : ℕ → Set S) (F : S → Set (JumpClockSpace ι)) (ms : List ι) {q₀ q₁ Λ : ℝ}
+    (hq₀ : 0 < q₀) (hq₁ : 0 < q₁) (hΛ : 0 < Λ)
+    (hF_pre : ∀ u : S, IsPrefixMeasurableSet K (F u))
+    (hF_prob : ∀ u : S, ENNReal.ofReal q₀ ≤ markJumpClockMeasure ι (F u))
+    (hF_mem : ∀ u : S, ∀ ω ∈ F u, M.stateAtStep u ω K ∈ B 0)
+    (hms_step : ∀ k : ℕ, ∀ hk : k < ms.length, ∀ s ∈ B k,
+      M.step ms[k] s ∈ B (k + 1) ∧ q₁ ≤ M.rate s ms[k] / M.totalRate s)
+    (hB_hit : B ms.length ⊆ θ) (htot : ∀ s : S, Λ ≤ M.totalRate s)
+    (hexp : ∀ u : S, ∀ᵐ ω ∂markJumpClockMeasure ι, M.explosionTime u ω = ⊤) (u : S) :
+    Filter.Tendsto
+        (fun t : ℝ ↦ (markJumpClockMeasure ι).real {ω | ENNReal.ofReal t < M.hittingTime u θ ω})
+        Filter.atTop (nhds 0) ∧
+      markJumpClockMeasure ι {ω | M.hittingTime u θ ω = ⊤} = 0 := by
+  obtain ⟨hLt, hq0, hq1, hunif⟩ := markJump_hittingTime_unif_of_prefix_marks M θ hK B F ms
+    hq₀ hq₁ hΛ hF_pre hF_prob hF_mem hms_step hB_hit htot
+  exact markJump_hittingTime_tail_tendsto_zero M θ hLt hq0 hq1 hexp hunif u
 
 omit [Countable S] in
 /-- Existence and positivity of a calibrated exit time scale `c > 0` satisfying

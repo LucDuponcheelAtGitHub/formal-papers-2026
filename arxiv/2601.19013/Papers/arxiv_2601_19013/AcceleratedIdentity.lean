@@ -1,7 +1,7 @@
 module
 /- Source paper attribution (adapted work): Adapted (AI-generated Lean 4 formalization) from:
 Zeyi Xu and Long Chen, "Adaptive Accelerated Gradient Descent Methods for Convex Optimization",
-arXiv:2601.19013 (2026-02-08), https://arxiv.org/abs/2601.19013. Original paper copyright (c) 2026
+arXiv:2601.19013v2 (2026-02-08), https://arxiv.org/abs/2601.19013. Original paper copyright (c) 2026
 Zeyi Xu and Long Chen, licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/),
 provided without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
 Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
@@ -61,39 +61,39 @@ their Hilbert-space proximal operator instantiation.
 
 ## Source correspondence
 
-Anchored to `arXiv:2601.19013` (`arXiv:2601.19013`, 2026-02-08):
+Anchored to `arXiv:2601.19013v2` (`arXiv:2601.19013v2`, 2026-02-08):
 
-- `section_HNAG.tex`: `\eqref{eq:Hagf-intro}` (`hnagVectorField`, `hnagLyapunov`,
-  `hnagLyapunovGrad`, `hasFDerivAt_hnagLyapunov`), `\eqref{eq:ex-HNAG}` and
-  `\label{alg:adaptiveHNAG}` (`hnagStepX`, `hnagStepY`, `hnagStepX_iff_imex`,
-  `hnagStepY_iff_imex`), `\label{lem:identityHNAG}` (`lemma31_missing_two_counterexample`).
-- `appendix_AGD_identity.tex`: `\eqref{eq:A-HNAG}` (`hnag_continuous_lyapunov_identity`),
-  `\label{lem:identityA2GD}` (`hnag_discrete_lyapunov_identity`,
-  `hnag_discrete_lyapunov_identity_sqrt`), `\label{lem:continuousODEcomposite}`
+- `section_HNAG.tex`: Eq. (15) (`hnagVectorField`, `hnagLyapunov`,
+  `hnagLyapunovGrad`, `hasFDerivAt_hnagLyapunov`), Eq. (16) and
+  Algorithm 1 (`hnagStepX`, `hnagStepY`, `hnagStepX_iff_imex`,
+  `hnagStepY_iff_imex`), Lemma 3.1 (`lemma31_missing_two_counterexample`).
+- `appendix_AGD_identity.tex`: Eq. (25) (`hnag_continuous_lyapunov_identity`),
+  Lemma 4.3 (`hnag_discrete_lyapunov_identity`,
+  `hnag_discrete_lyapunov_identity_sqrt`), Lemma 4.5
   (`compositeLyapunov`, `compositeVectorField`, `composite_continuous_lyapunov_identity`,
-  `composite_continuous_lyapunov_le`), `\eqref{eq:Elambda}` and composite discrete lemma
+  `composite_continuous_lyapunov_le`), Eq. (28) and Lemma 4.6
   (`compositePreProx`, `compositeStepY`, `composite_discrete_lyapunov_identity`,
   `composite_discrete_lyapunov_subgrad_le`, `composite_discrete_lyapunov_le`,
-  `composite_discrete_lyapunov_le_sqrt`), and `\label{alg:adaptiveHNAGcomposite}`
+  `composite_discrete_lyapunov_le_sqrt`), and Algorithm 3
   (`compositeStepX`, `compositeSubgrad`, `compositeSubgrad_mem_hilbertSubdiff`,
   `composite_proximal_lyapunov_subgrad_le`, `composite_proximal_lyapunov_le`,
   `composite_proximal_lyapunov_le_sqrt`).
 
 ## Formalization Notes
 
-- **Factor on `D_f(x^*, x_{k+1})` in `\label{lem:identityHNAG}` vs. `\label{lem:identityA2GD}`**:
+- **Factor on `D_f(x^*, x_{k+1})` in Lemma 3.1 vs. Lemma 4.3**:
   In `section_HNAG.tex`, term `(III)` writes
   `(\alpha_k \mu_k / 2) (\|x_{k+1} - x^*\|^2 - (1 / \mu_k) D_f(x^*, x_{k+1}) - ...)`, whereas
   `appendix_AGD_identity.tex` writes `- (2 / \mu_k) D_f(x^*, x_{k+1})`
   inside the same factor `(\alpha_k \mu_k / 2)`. Expanding `-(\alpha_k \mu_k / 2) (2 / \mu_k) =
   -\alpha_k` matches the derivation in `appendix_AGD_identity.tex` and makes `(2 / \mu_k) D_f`
   upper-bound `\|x_{k+1} - x^*\|^2` under `\mu_k`-strong convexity. We formalize
-  `\label{lem:identityA2GD}` as `hnag_discrete_lyapunov_identity` and record a one-dimensional
+  Lemma 4.3 as `hnag_discrete_lyapunov_identity` and record a one-dimensional
   quadratic witness (`lemma31_missing_two_counterexample`) showing that omitting the factor of `2`
   produces a `1 / 16` discrepancy at `\alpha_k = L_k = \mu_k = 1` and `x_0 = y_0 = e_0`.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2601_19013
 
@@ -111,10 +111,10 @@ noncomputable def hnagLyapunov (f : E → ℝ) (xStar : E) (μ : ℝ) (x y : E) 
   f x - f xStar + (μ / 2) * ‖y - xStar‖ ^ 2
 
 theorem hnagLyapunov_def (f : E → ℝ) (xStar : E) (μ : ℝ) (x y : E) :
-    hnagLyapunov f xStar μ x y = f x - f xStar + (μ / 2) * ‖y - xStar‖ ^ 2 := rfl
+    hnagLyapunov f xStar μ x y = f x - f xStar + (μ / 2) * ‖y - xStar‖ ^ 2 := by rfl
 
 @[simp, grind =] theorem hnagLyapunov_apply (f : E → ℝ) (xStar : E) (μ : ℝ) (x y : E) :
-    hnagLyapunov f xStar μ x y = f x - f xStar + (μ / 2) * ‖y - xStar‖ ^ 2 := rfl
+    hnagLyapunov f xStar μ x y = f x - f xStar + (μ / 2) * ‖y - xStar‖ ^ 2 := by rfl
 
 /-- Monotonicity of `hnagLyapunov` with respect to the parameter `μ`. -/
 theorem hnagLyapunov_mono_mu (f : E → ℝ) (xStar : E) {μ₁ μ₂ : ℝ} (hμ : μ₁ ≤ μ₂) (x y : E) :
@@ -144,11 +144,11 @@ noncomputable def hnagVectorField (β μ : ℝ) (g : E → E)
 
 theorem hnagVectorField_def (β μ : ℝ) (g : E → E) (z : WithLp 2 (E × E)) :
     hnagVectorField β μ g z = WithLp.toLp 2
-      (z.ofLp.2 - z.ofLp.1 - β • g z.ofLp.1, z.ofLp.1 - z.ofLp.2 - (1 / μ) • g z.ofLp.1) := rfl
+      (z.ofLp.2 - z.ofLp.1 - β • g z.ofLp.1, z.ofLp.1 - z.ofLp.2 - (1 / μ) • g z.ofLp.1) := by rfl
 
 @[simp, grind =] theorem hnagVectorField_apply (β μ : ℝ) (g : E → E) (z : WithLp 2 (E × E)) :
     hnagVectorField β μ g z = WithLp.toLp 2
-      (z.ofLp.2 - z.ofLp.1 - β • g z.ofLp.1, z.ofLp.1 - z.ofLp.2 - (1 / μ) • g z.ofLp.1) := rfl
+      (z.ofLp.2 - z.ofLp.1 - β • g z.ofLp.1, z.ofLp.1 - z.ofLp.2 - (1 / μ) • g z.ofLp.1) := by rfl
 
 /-- Phase-space Riesz gradient `∇ℰ(z; μ) = (g x, μ • (y - xStar))` of `hnagLyapunov` on
 `WithLp 2 (E × E)`. -/
@@ -157,11 +157,11 @@ noncomputable def hnagLyapunovGrad (μ : ℝ) (g : E → E) (xStar : E)
   WithLp.toLp 2 (g z.ofLp.1, μ • (z.ofLp.2 - xStar))
 
 theorem hnagLyapunovGrad_def (μ : ℝ) (g : E → E) (xStar : E) (z : WithLp 2 (E × E)) :
-    hnagLyapunovGrad μ g xStar z = WithLp.toLp 2 (g z.ofLp.1, μ • (z.ofLp.2 - xStar)) := rfl
+    hnagLyapunovGrad μ g xStar z = WithLp.toLp 2 (g z.ofLp.1, μ • (z.ofLp.2 - xStar)) := by rfl
 
 @[simp, grind =] theorem hnagLyapunovGrad_apply (μ : ℝ) (g : E → E) (xStar : E)
     (z : WithLp 2 (E × E)) :
-    hnagLyapunovGrad μ g xStar z = WithLp.toLp 2 (g z.ofLp.1, μ • (z.ofLp.2 - xStar)) := rfl
+    hnagLyapunovGrad μ g xStar z = WithLp.toLp 2 (g z.ofLp.1, μ • (z.ofLp.2 - xStar)) := by rfl
 
 /-- Genuine Fréchet derivative of `w ↦ hnagLyapunov f xStar μ w.ofLp.1 w.ofLp.2` on
 `WithLp 2 (E × E)` when `f` has Fréchet derivative `innerSL ℝ (g z.ofLp.1)` at `z.ofLp.1`. -/
@@ -238,11 +238,11 @@ noncomputable def hnagStepX (α L_k : ℝ) (g : E → E) (x y : E) : E :=
 
 theorem hnagStepX_def (α L_k : ℝ) (g : E → E) (x y : E) :
     hnagStepX α L_k g x y =
-      (1 / (α + 1)) • x + (α / (α + 1)) • y - (1 / (L_k * (α + 1))) • g x := rfl
+      (1 / (α + 1)) • x + (α / (α + 1)) • y - (1 / (L_k * (α + 1))) • g x := by rfl
 
 @[simp, grind =] theorem hnagStepX_apply (α L_k : ℝ) (g : E → E) (x y : E) :
     hnagStepX α L_k g x y =
-      (1 / (α + 1)) • x + (α / (α + 1)) • y - (1 / (L_k * (α + 1))) • g x := rfl
+      (1 / (α + 1)) • x + (α / (α + 1)) • y - (1 / (L_k * (α + 1))) • g x := by rfl
 
 /-- Explicit `y`-update of the discrete IMEX HNAG scheme:
 `y_{k+1} = (α / (α + 1)) • xNext + (1 / (α + 1)) • y - (α / (μ_k * (α + 1))) • g xNext`. -/
@@ -251,11 +251,11 @@ noncomputable def hnagStepY (α μ_k : ℝ) (g : E → E) (xNext y : E) : E :=
 
 theorem hnagStepY_def (α μ_k : ℝ) (g : E → E) (xNext y : E) :
     hnagStepY α μ_k g xNext y =
-      (α / (α + 1)) • xNext + (1 / (α + 1)) • y - (α / (μ_k * (α + 1))) • g xNext := rfl
+      (α / (α + 1)) • xNext + (1 / (α + 1)) • y - (α / (μ_k * (α + 1))) • g xNext := by rfl
 
 @[simp, grind =] theorem hnagStepY_apply (α μ_k : ℝ) (g : E → E) (xNext y : E) :
     hnagStepY α μ_k g xNext y =
-      (α / (α + 1)) • xNext + (1 / (α + 1)) • y - (α / (μ_k * (α + 1))) • g xNext := rfl
+      (α / (α + 1)) • xNext + (1 / (α + 1)) • y - (α / (μ_k * (α + 1))) • g xNext := by rfl
 
 private lemma step_eq_iff_imex_core {α c : ℝ} {u v w d : E} (hα : α + 1 ≠ 0) (hc : c ≠ 0) :
     w = (1 / (α + 1)) • u + (α / (α + 1)) • v - (1 / (c * (α + 1))) • d ↔
@@ -484,11 +484,11 @@ noncomputable def compositeLyapunov (h g : E → ℝ) (xStar : E) (μ : ℝ) (x 
   hnagLyapunov (fun z ↦ h z + g z) xStar μ x y
 
 theorem compositeLyapunov_def (h g : E → ℝ) (xStar : E) (μ : ℝ) (x y : E) :
-    compositeLyapunov h g xStar μ x y = hnagLyapunov (fun z ↦ h z + g z) xStar μ x y := rfl
+    compositeLyapunov h g xStar μ x y = hnagLyapunov (fun z ↦ h z + g z) xStar μ x y := by rfl
 
 @[simp, grind =] theorem compositeLyapunov_apply (h g : E → ℝ) (xStar : E) (μ : ℝ) (x y : E) :
     compositeLyapunov h g xStar μ x y =
-      h x + g x - (h xStar + g xStar) + (μ / 2) * ‖y - xStar‖ ^ 2 := rfl
+      h x + g x - (h xStar + g xStar) + (μ / 2) * ‖y - xStar‖ ^ 2 := by rfl
 
 /-- Additive splitting of `compositeLyapunov` into `hnagLyapunov h xStar μ x y` and
 `g x - g xStar`. -/
@@ -524,12 +524,12 @@ noncomputable def compositeVectorField (β μ : ℝ) (gh : E → E) (q : E)
 theorem compositeVectorField_def (β μ : ℝ) (gh : E → E) (q : E) (z : WithLp 2 (E × E)) :
     compositeVectorField β μ gh q z = WithLp.toLp 2
       (z.ofLp.2 - z.ofLp.1 - β • (gh z.ofLp.1 + q),
-        z.ofLp.1 - z.ofLp.2 - (1 / μ) • (gh z.ofLp.1 + q)) := rfl
+        z.ofLp.1 - z.ofLp.2 - (1 / μ) • (gh z.ofLp.1 + q)) := by rfl
 
 @[simp, grind =] theorem compositeVectorField_apply (β μ : ℝ) (gh : E → E) (q : E)
     (z : WithLp 2 (E × E)) : compositeVectorField β μ gh q z = WithLp.toLp 2
       (z.ofLp.2 - z.ofLp.1 - β • (gh z.ofLp.1 + q),
-        z.ofLp.1 - z.ofLp.2 - (1 / μ) • (gh z.ofLp.1 + q)) := rfl
+        z.ofLp.1 - z.ofLp.2 - (1 / μ) • (gh z.ofLp.1 + q)) := by rfl
 
 /-- Exact continuous-time composite HNAG Lyapunov identity retaining
 `subgradBregmanDiv g q xStar z.ofLp.1`. -/
@@ -577,11 +577,11 @@ noncomputable def compositePreProx (α L_k : ℝ) (gh : E → E) (x y : E) : E :
 
 theorem compositePreProx_def (α L_k : ℝ) (gh : E → E) (x y : E) :
     compositePreProx α L_k gh x y =
-      (1 / (α + 1)) • x + (α / (α + 1)) • y - (1 / (L_k * (α + 1))) • gh x := rfl
+      (1 / (α + 1)) • x + (α / (α + 1)) • y - (1 / (L_k * (α + 1))) • gh x := by rfl
 
 @[simp, grind =] theorem compositePreProx_apply (α L_k : ℝ) (gh : E → E) (x y : E) :
     compositePreProx α L_k gh x y =
-      (1 / (α + 1)) • x + (α / (α + 1)) • y - (1 / (L_k * (α + 1))) • gh x := rfl
+      (1 / (α + 1)) • x + (α / (α + 1)) • y - (1 / (L_k * (α + 1))) • gh x := by rfl
 
 /-- Explicit `y`-update `y_{k+1}` of the composite IMEX HNAG scheme. -/
 noncomputable def compositeStepY (α μ_k : ℝ) (gh : E → E) (qNext xNext y : E) : E :=
@@ -589,11 +589,13 @@ noncomputable def compositeStepY (α μ_k : ℝ) (gh : E → E) (qNext xNext y :
 
 theorem compositeStepY_def (α μ_k : ℝ) (gh : E → E) (qNext xNext y : E) :
     compositeStepY α μ_k gh qNext xNext y =
-      (α / (α + 1)) • xNext + (1 / (α + 1)) • y - (α / (μ_k * (α + 1))) • (gh xNext + qNext) := rfl
+      (α / (α + 1)) • xNext + (1 / (α + 1)) • y - (α / (μ_k * (α + 1))) • (gh xNext + qNext) := by
+  rfl
 
 @[simp, grind =] theorem compositeStepY_apply (α μ_k : ℝ) (gh : E → E) (qNext xNext y : E) :
     compositeStepY α μ_k gh qNext xNext y =
-      (α / (α + 1)) • xNext + (1 / (α + 1)) • y - (α / (μ_k * (α + 1))) • (gh xNext + qNext) := rfl
+      (α / (α + 1)) • xNext + (1 / (α + 1)) • y - (α / (μ_k * (α + 1))) • (gh xNext + qNext) := by
+  rfl
 
 /-- Equivalence between `xNext = compositePreProx α L_k gh x y - (1 / (L_k * (α + 1))) • qNext`
 and `qNext = (L_k * (α + 1)) • (compositePreProx α L_k gh x y - xNext)`. -/
@@ -711,11 +713,11 @@ noncomputable def compositeStepX (α L_k : ℝ) (gh : E → E) (g : E → ℝ) (
 
 theorem compositeStepX_def (α L_k : ℝ) (gh : E → E) (g : E → ℝ) (x y : E) :
     compositeStepX α L_k gh g x y = VariationalAnalysis.proximalOp (fun z ↦ (g z : EReal))
-      (Real.toNNReal (1 / (L_k * (α + 1)))) (compositePreProx α L_k gh x y) := rfl
+      (Real.toNNReal (1 / (L_k * (α + 1)))) (compositePreProx α L_k gh x y) := by rfl
 
 @[simp, grind =] theorem compositeStepX_apply (α L_k : ℝ) (gh : E → E) (g : E → ℝ) (x y : E) :
     compositeStepX α L_k gh g x y = VariationalAnalysis.proximalOp (fun z ↦ (g z : EReal))
-      (Real.toNNReal (1 / (L_k * (α + 1)))) (compositePreProx α L_k gh x y) := rfl
+      (Real.toNNReal (1 / (L_k * (α + 1)))) (compositePreProx α L_k gh x y) := by rfl
 
 /-- Moreau-resolvent subgradient `q_{k+1} = (L_k * (α + 1)) • (w_{k+1} - x_{k+1})`. -/
 noncomputable def compositeSubgrad (α L_k : ℝ) (gh : E → E) (g : E → ℝ) (x y : E) : E :=
@@ -723,11 +725,11 @@ noncomputable def compositeSubgrad (α L_k : ℝ) (gh : E → E) (g : E → ℝ)
 
 theorem compositeSubgrad_def (α L_k : ℝ) (gh : E → E) (g : E → ℝ) (x y : E) :
     compositeSubgrad α L_k gh g x y =
-      (L_k * (α + 1)) • (compositePreProx α L_k gh x y - compositeStepX α L_k gh g x y) := rfl
+      (L_k * (α + 1)) • (compositePreProx α L_k gh x y - compositeStepX α L_k gh g x y) := by rfl
 
 @[simp, grind =] theorem compositeSubgrad_apply (α L_k : ℝ) (gh : E → E) (g : E → ℝ) (x y : E) :
     compositeSubgrad α L_k gh g x y =
-      (L_k * (α + 1)) • (compositePreProx α L_k gh x y - compositeStepX α L_k gh g x y) := rfl
+      (L_k * (α + 1)) • (compositePreProx α L_k gh x y - compositeStepX α L_k gh g x y) := by rfl
 
 /-- Semi-implicit step relation for `compositeStepX` and `compositeSubgrad`. -/
 theorem compositeStepX_eq_sub_smul_subgrad {α L_k : ℝ} (hα : α + 1 ≠ 0) (hL : L_k ≠ 0)

@@ -16,7 +16,7 @@ import Mathlib.Topology.Order.IntermediateValue
 # Implicit Random-Coding Rate-Distortion Curves
 
 This module formalizes the implicit random-coding distortion-rate and rate-distortion curves from
-`arXiv:2602.05790v1` under standard Lean axioms:
+`arXiv:2602.05790v2` under standard Lean axioms:
 
 * Implicit random-coding parameter of rate `rcParamOfRate`, vector curve `rcDistortionVec`
   ($\mathbf{D}_{\mathrm{rc}}^\lambda(V, R)$), Gaussian-input curve `rcDistortion`

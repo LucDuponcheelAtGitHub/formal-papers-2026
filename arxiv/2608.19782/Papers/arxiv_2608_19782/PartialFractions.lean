@@ -47,16 +47,18 @@ of $\arctan(1/2)$ is at most $8.585166$* (`arXiv:2608.19782v1`).
   `map_numPoly_complex`, `map_denPoly_complex`, `quotPoly`, `remPoly`, `natDegree_quotPoly`,
   `exists_even_quotPoly`, `coeffA`, `numPoly_map_rat_eq_partial_fractions`,
   `integrandR_eq_partial_fractions`.
-- `main.tex`, lines 43--176, Lemma 1 & Eq. (4): `exists_int_coeffA_scaled`,
+- `main.tex`, lines 43--176, Lemma 1, Eq. (4) & Eq. (20): `exists_int_coeffA_scaled`,
   `exists_int_seventeen_mul_zpow_coeffA`, `quotPoly_map_rat_eq_shifted_sum`,
   `quotPoly_eval_eq_shifted_sum`; line 184: `map_numPoly_quad_complex`.
 
 ## Formalization Notes
 
-None.
+- Degree domain guard (`main.tex`, line 41): at $n = 0$, $P_0(x) = 0$ (`quotPoly_zero`), whose
+  degree is $-\infty$ rather than $4n - 2 = -2$. Accordingly, `natDegree_quotPoly` explicitly
+  assumes `1 ≤ n`.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2608_19782
 
@@ -65,6 +67,7 @@ open Complex MeasureTheory Polynomial
 /-! ### Complex segment integration and centered test integrals -/
 
 /-- Complex line integral of `f` along the directed affine segment from `a` to `b`. -/
+@[expose]
 noncomputable def segmentIntegral (f : ℂ → ℂ) (a b : ℂ) : ℂ :=
   ∫ t in (0 : ℝ)..1, (b - a) * f ((1 - (t : ℂ)) * a + (t : ℂ) * b)
 
@@ -148,6 +151,7 @@ theorem segmentIntegral_vertical (f : ℂ → ℂ) (c : ℝ) :
 /-! ### Numerator and denominator polynomials and rational integrands -/
 
 /-- The integer numerator polynomial $X^{2n}(X^4 + 30X^2 + 289)^{2n}$ of the centered integrand. -/
+@[expose]
 noncomputable def numPoly (n : ℕ) : Polynomial ℤ :=
   Polynomial.X ^ (2 * n) * (Polynomial.X ^ 4 + 30 * Polynomial.X ^ 2 + 289) ^ (2 * n)
 
@@ -157,6 +161,7 @@ theorem numPoly_def (n : ℕ) : numPoly n =
 @[simp, grind =] theorem numPoly_zero : numPoly 0 = 1 := by simp [numPoly]
 
 /-- The integer denominator polynomial $(289 - X^2)^{3n+1}$ of the centered integrand. -/
+@[expose]
 noncomputable def denPoly (n : ℕ) : Polynomial ℤ := (289 - Polynomial.X ^ 2) ^ (3 * n + 1)
 
 /-- Explicit formula for `denPoly`. -/
@@ -197,6 +202,7 @@ theorem map_denPoly_complex (n : ℕ) : (denPoly n).map (Int.castRingHom ℂ) =
     Polynomial.map_X, ← mul_pow]; congr 1; ring
 
 /-- The centered rational integrand $R_n(z)$ with poles at $z = \pm 17$. -/
+@[expose]
 noncomputable def integrandR (n : ℕ) (z : ℂ) : ℂ :=
   (z ^ (2 * n) * (z + 1 + 4 * Complex.I) ^ (2 * n) * (z + 1 - 4 * Complex.I) ^ (2 * n) *
     (z - 1 + 4 * Complex.I) ^ (2 * n) * (z - 1 - 4 * Complex.I) ^ (2 * n)) /
@@ -209,6 +215,7 @@ theorem integrandR_def (n : ℕ) (z : ℂ) : integrandR n z =
       ((17 + z) ^ (3 * n + 1) * (17 - z) ^ (3 * n + 1)) := rfl
 
 /-- The unshifted rational integrand before centering via $z \mapsto z + 17$. -/
+@[expose]
 noncomputable def origIntegrand (n : ℕ) (z : ℂ) : ℂ :=
   ((z - 17) ^ (2 * n) * (z - 16 - 4 * Complex.I) ^ (2 * n) *
     (z - 16 + 4 * Complex.I) ^ (2 * n) * (z - 18 - 4 * Complex.I) ^ (2 * n) *
@@ -240,6 +247,7 @@ theorem origIntegrand_add_seventeen (n : ℕ) (z : ℂ) :
     h1, show ((-z) ^ 4 : ℂ) = z ^ 4 by ring, h3]
 
 /-- The original unshifted test integral from $16 - 4i$ to $16 + 4i$. -/
+@[expose]
 noncomputable def origTestIntegral (n : ℕ) : ℂ :=
   segmentIntegral (origIntegrand n) (16 - 4 * Complex.I) (16 + 4 * Complex.I)
 
@@ -248,6 +256,7 @@ theorem origTestIntegral_def (n : ℕ) : origTestIntegral n =
     segmentIntegral (origIntegrand n) (16 - 4 * Complex.I) (16 + 4 * Complex.I) := rfl
 
 /-- The centered test integral $I_n$ from $-1 - 4i$ to $-1 + 4i$. -/
+@[expose]
 noncomputable def testIntegral (n : ℕ) : ℂ :=
   segmentIntegral (integrandR n) (-1 - 4 * Complex.I) (-1 + 4 * Complex.I)
 
@@ -289,6 +298,7 @@ private lemma natDegree_numPoly (n : ℕ) : (numPoly n).natDegree = 10 * n := by
     natDegree_X_pow, hq_monic.natDegree_pow, hq_deg]; omega
 
 /-- The polynomial quotient $P_n(X) \in \mathbb{Z}[X]$ of `numPoly n` divided by `denPoly n`. -/
+@[expose]
 noncomputable def quotPoly (n : ℕ) : Polynomial ℤ :=
   (-1) ^ (3 * n + 1) * (numPoly n /ₘ (Polynomial.X ^ 2 - 289) ^ (3 * n + 1))
 
@@ -297,6 +307,7 @@ theorem quotPoly_def (n : ℕ) :
     quotPoly n = (-1) ^ (3 * n + 1) * (numPoly n /ₘ (Polynomial.X ^ 2 - 289) ^ (3 * n + 1)) := rfl
 
 /-- The polynomial remainder of `numPoly n` divided by `denPoly n`. -/
+@[expose]
 noncomputable def remPoly (n : ℕ) : Polynomial ℤ :=
   numPoly n %ₘ (Polynomial.X ^ 2 - 289) ^ (3 * n + 1)
 
@@ -405,6 +416,7 @@ theorem exists_even_quotPoly (n : ℕ) :
 /-! ### Laurent coefficients $A_j(n)$, partial fractions, and shifted expansion of $P_n$ -/
 
 /-- The Laurent series coefficients $A_j(n) \in \mathbb{Q}$ of $R_n(x)$ at $x = -17$. -/
+@[expose]
 noncomputable def coeffA (n : ℕ) (j : ℤ) : ℚ :=
   if 3 * (n : ℤ) < j then 0
   else ∑ m₀ ∈ Finset.range ((3 * (n : ℤ) - j).toNat + 1),

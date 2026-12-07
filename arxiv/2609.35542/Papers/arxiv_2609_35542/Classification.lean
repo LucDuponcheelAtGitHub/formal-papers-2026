@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Marco Damele, "Classification of finite
-   left-simple skew braces", arXiv:2609.35542, https://arxiv.org/abs/2609.35542. Public domain
+   left-simple skew braces", arXiv:2609.35542v1, https://arxiv.org/abs/2609.35542v1. Public domain
    dedication under CC0 1.0 (https://creativecommons.org/publicdomain/zero/1.0/), provided
    without warranties (see https://creativecommons.org/publicdomain/zero/1.0/legalcode).
    Modifications: formalized in Lean 4; no endorsement by the original authors is implied. See
@@ -22,7 +22,7 @@ import Mathlib.GroupTheory.Sylow
 # Classification of Finite Left-Simple Skew Braces and Corollaries
 
 This module formalizes Section 3 and Theorem A of Marco Damele, *Classification of finite
-left-simple skew braces* (`arXiv:2609.35542`), completely inside `Papers.arxiv_2609_35542`:
+left-simple skew braces* (`arXiv:2609.35542v1`), completely inside `Papers.arxiv_2609_35542`:
 
 1. **Exclusion of proper direct powers (`prop:no-power`)**:
    `not_isLeftSimple_of_multiplicative_mulEquiv_finPi` rules out finite left-simple skew braces
@@ -71,16 +71,16 @@ left-simple skew braces* (`arXiv:2609.35542`), completely inside `Papers.arxiv_2
 
 ## Source correspondence
 
-- Proposition 3.1 (`\label{prop:no-power}`, `mainA.tex`, lines 271–409):
+- Proposition 3.1 (`mainA.tex`, lines 271–409):
   `not_isLeftSimple_of_multiplicative_mulEquiv_finPi`.
-- Theorem A (`Theorem~A`, `mainA.tex`, lines 86–92 and 411–416):
+- Theorem A (`mainA.tex`, lines 86–92 and 411–416):
   `exists_skewLeftBraceEquiv_trivial_zmod_of_isLeftSimple_of_prime_power`,
   `isAlmostTrivial_of_isLeftSimple_of_isNonabelianSimple`,
   `classification_leftSimple_skewLeftBrace`,
   `isLeftSimple_iff_exists_equiv_trivial_zmod_or_almostTrivial`.
-- Corollary 3.2 (`\label{cor:subbracefree}`, `mainA.tex`, lines 420–426):
+- Corollary 3.2 (`mainA.tex`, lines 420–426):
   `exists_skewLeftBraceEquiv_trivial_zmod_of_subbraceFree`.
-- Corollary 3.3 (`\label{cor:HG}`, `mainA.tex`, lines 430–440):
+- Corollary 3.3 (`mainA.tex`, lines 430–440):
   `isMinimalFieldHopfGalois_iff_classical_zmod_xor_canonicalNonclassical_simple`,
   `isMinimalFieldHopfGalois_iff`,
   `isMinimalFieldHopfGalois_canonicalNonclassical_of_isNonabelianSimple`,
@@ -339,15 +339,17 @@ private lemma noPower_step5_surj_proj {S : Type*} [Group S]
         Finset.sum_congr rfl fun j _ ↦ hcard_blocks j j₀
       rw [heq, Finset.sum_const, Finset.card_univ, Fintype.card_fin, smul_eq_mul]
     exact (hsum.trans hsum_const).symm
+  have hCardM' : Nat.card M = Nat.card S ^ r := by
+    rw [← Nat.card_congr eL.toEquiv, Nat.card_pi]; simp [Finset.prod_const]
   have hc_ge_two : 2 ≤ c := by
     by_contra hlt
     have hc1 : c = 1 := by omega
     have hrn : r = n := by rw [hc1, mul_one] at hrc; exact hrc
-    have hCardM' : Nat.card M = Nat.card S ^ n := by rw [natCard_of_mulEquiv_finPi eL, hrn]
+    have hCardM'' : Nat.card M = Nat.card S ^ n := by rw [hCardM', hrn]
     have hCardG : Nat.card (Fin n → S) = Nat.card S ^ n := by rw [Nat.card_pi]; simp
     have hM_idx : M.index = 1 := by
       have hLag := M.card_mul_index
-      rw [hCardM', hCardG] at hLag
+      rw [hCardM'', hCardG] at hLag
       exact Nat.eq_of_mul_eq_mul_left (pow_pos Nat.card_pos n) (hLag.trans (mul_one _).symm)
     have hH_bot : H = ⊥ := Subgroup.card_eq_one.mp (hCardM.symm.trans hM_idx)
     have hK_bot : K.map (MulAut.coordPermHom (T := S) (k := n)) = ⊥ := by
@@ -361,7 +363,6 @@ private lemma noPower_step5_surj_proj {S : Type*} [Group S]
   have hn_le_sub : n ≤ 2 * (n - r) := by
     have h2r : 2 * r ≤ n := by nlinarith
     omega
-  have hCardM' : Nat.card M = Nat.card S ^ r := natCard_of_mulEquiv_finPi eL
   have hM_idx : M.index = Nat.card S ^ (n - r) := by
     have hLag := M.card_mul_index
     have hCardG : Nat.card (Fin n → S) = Nat.card S ^ n := by rw [Nat.card_pi]; simp

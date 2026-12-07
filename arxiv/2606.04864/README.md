@@ -1,5 +1,7 @@
 # An algebraic multiscale preconditioner for large sparse SPD matrices
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of the mathematical definitions, constructions, lemmas, and convergence theorems of:
 
 > Yingjie Zhou, Shubin Fu, Eric Tsz Shun Chung, *An algebraic multiscale preconditioner for large sparse SPD matrices*, `arXiv:2606.04864v1` (staged 2026-06-03).

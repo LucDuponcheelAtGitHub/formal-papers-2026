@@ -20,8 +20,8 @@ import Mathlib.Tactic.Linarith
 Combines the convex-hull memory-sharing achievability (`Papers.arxiv_2610_13914.Achievability`)
 and the information-theoretic converse (`Papers.arxiv_2610_13914.Converse`) to establish the
 exact demand-private memory–rate trade-off for two users and two files ($N = K = 2$) with
-heterogeneous file sizes and cache capacities (`results.tex`, Theorem 2 `\label{thm:exact_tradeoff}`
-and Corollary 1 `\label{cor:thm_exact_N_K_2}`), together with operational cache-saturation and
+heterogeneous file sizes and cache capacities (`results.tex`, Theorem 2
+and Corollary 1), together with operational cache-saturation and
 zero-privacy-penalty corollaries (`discussion.tex`, Section V).
 
 ## Main declarations
@@ -34,8 +34,10 @@ zero-privacy-penalty corollaries (`discussion.tex`, Section V).
   `exact_tradeoff_swap_files_iff_nonneg`: Corollary 1, characterizing the achievable region for
   $0 \le F_0 \le F_1$
   by exchanging $F_0$ and $F_1$ in `(DP1)`–`(DP8)`.
-- `Papers.arxiv_2610_13914.exact_tradeoff_general_iff`: complete $N = K = 2$ characterization
-  for arbitrary nonnegative file sizes $F_0, F_1 \ge 0$ via `max F₀ F₁` and `min F₀ F₁`.
+- `Papers.arxiv_2610_13914.exact_tradeoff_general_iff`,
+  `Papers.arxiv_2610_13914.exact_tradeoff_general_iff_nonneg`: complete $N = K = 2$
+  characterization for arbitrary nonnegative file sizes $F_0, F_1 \ge 0$ via `max F₀ F₁` and
+  `min F₀ F₁`.
 - `Papers.arxiv_2610_13914.optPrivateRate`,
   `Papers.arxiv_2610_13914.optPrivateRate_eq_dpMinRate`,
   `Papers.arxiv_2610_13914.optPrivateRate_eq_satThreshold_of_ge`,
@@ -46,15 +48,17 @@ zero-privacy-penalty corollaries (`discussion.tex`, Section V).
 - `Papers.arxiv_2610_13914.oneShot_drs_overhead_example`: concrete witness showing the $2$-bit
   one-shot broadcast overhead of `RestrictedDemandNonPrivateScheme.toDemandPrivateScheme` on
   `schemeV6 ![1, 1]` versus normalized rate $0$ (`apdx.tex`, line 17).
+- `Papers.arxiv_2610_13914.exact_tradeoff_heterogeneous_witness`: unconditional non-degenerate
+  strictly heterogeneous witness ($0 < F_1 < F_0$, $0 < M_0 < M_1$, $R > 0$) for Theorem 2.
 
 ## Source correspondence
 
 In `results.tex`, `discussion.tex`, and `apdx.tex`:
 - Theorem 2 (`results.tex`, Section III-B):
-  `exact_tradeoff_iff`, `exact_tradeoff_iff_nonneg`.
+  `exact_tradeoff_iff`, `exact_tradeoff_iff_nonneg`, `exact_tradeoff_heterogeneous_witness`.
 - Corollary 1 (`results.tex`, Section III-B):
   `exact_tradeoff_swap_files_iff`, `exact_tradeoff_swap_files_iff_nonneg`,
-  `exact_tradeoff_general_iff`.
+  `exact_tradeoff_general_iff`, `exact_tradeoff_general_iff_nonneg`.
 - Section V (`discussion.tex`): `optPrivateRate`, `optPrivateRate_eq_dpMinRate`,
   `optPrivateRate_eq_satThreshold_of_ge`, `optPrivateRate_eq_nonPrivate_of_mem_upper`.
 - Appendix A (`apdx.tex`, line 17): `oneShot_drs_overhead_example`.
@@ -68,7 +72,7 @@ Both one-shot vs. blocklength-normalized discrepancies (`model.tex` eqs. (6)–(
 normalized blocklength-$n$ formulation `IsAchievablePrivateTuple`.
 -/
 
-@[expose] public section
+public section
 
 noncomputable section
 
@@ -155,13 +159,25 @@ theorem exact_tradeoff_general_iff {F₀ F₁ M₀ M₁ R : ℝ}
   · rw [max_eq_right h, min_eq_left h]
     exact exact_tradeoff_swap_files_iff hF₀ h hM₀ hM₁ hR
 
+/-- Complete $N = K = 2$ demand-private trade-off for arbitrary nonnegative file sizes
+$F_0, F_1 \ge 0$ and arbitrary $(M_0, M_1, R) \in \mathbb{R}^3$. -/
+theorem exact_tradeoff_general_iff_nonneg {F₀ F₁ : ℝ} (hF₀ : 0 ≤ F₀) (hF₁ : 0 ≤ F₁)
+    (M₀ M₁ R : ℝ) :
+    IsAchievablePrivateTuple 2 2 ![M₀, M₁] ![F₀, F₁] R ↔
+      0 ≤ M₀ ∧ 0 ≤ M₁ ∧ 0 ≤ R ∧ SatisfiesDPBounds (max F₀ F₁) (min F₀ F₁) M₀ M₁ R := by
+  rcases le_total F₁ F₀ with h | h
+  · rw [max_eq_left h, min_eq_right h]
+    exact exact_tradeoff_iff_nonneg hF₁ h M₀ M₁ R
+  · rw [max_eq_right h, min_eq_left h]
+    exact exact_tradeoff_swap_files_iff_nonneg hF₀ h M₀ M₁ R
+
 end ExactTradeoff
 
 section OptimalRateAndDiscussion
 
 /-- Optimal normalized demand-private transmission rate $R^{*p}(M_0, M_1; F_0, F_1) =
 \inf \{R \in \mathbb{R} : (2, 2, (M_0, M_1), (F_0, F_1), R) \text{ is achievable}\}$. -/
-def optPrivateRate (F₀ F₁ M₀ M₁ : ℝ) : ℝ :=
+@[expose] def optPrivateRate (F₀ F₁ M₀ M₁ : ℝ) : ℝ :=
   sInf {R : ℝ | IsAchievablePrivateTuple 2 2 ![M₀, M₁] ![F₀, F₁] R}
 
 /-- Definitional unfolding of `optPrivateRate`. -/
@@ -296,6 +312,16 @@ theorem oneShot_drs_overhead_example :
       le_rfl).2 (by intro i; fin_cases i <;> simp [dpBound_def] <;> norm_num)
 
 end OneShotOverheadWitness
+
+/-- Unconditional non-degenerate strictly heterogeneous witness ($0 < F_1 < F_0$, $0 < M_0 < M_1$,
+$R > 0$) for Theorem 2: $(M_0, M_1, R) = (3, 6, 7)$ is demand-private achievable for
+$(F_0, F_1) = (7, 6)$ and satisfies `(DP1)`–`(DP8)`. -/
+theorem exact_tradeoff_heterogeneous_witness :
+    IsAchievablePrivateTuple 2 2 ![3, 6] ![7, 6] 7 ∧ SatisfiesDPBounds 7 6 3 6 7 := by
+  have hdp : SatisfiesDPBounds 7 6 3 6 7 := by
+    intro i; fin_cases i <;> simp [dpBound_def] <;> norm_num
+  exact ⟨(exact_tradeoff_iff (by norm_num) (by norm_num) (by norm_num) (by norm_num)
+    (by norm_num)).2 hdp, hdp⟩
 
 end Papers.arxiv_2610_13914
 end

@@ -2,8 +2,8 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Adam Piaseczny, Md Kamran Chowdhury
    Shisher, Shiqiang Wang, Christopher G. Brinton, "Distributed Learning with Selective State
-   Space Models: Architecture-Aware Convergence Analysis", arXiv:2610.02659 (v1),
-   https://arxiv.org/abs/2610.02659v1. Original paper copyright (c) 2026 the author(s), licensed
+   Space Models: Architecture-Aware Convergence Analysis", arXiv:2610.02659 (v2),
+   https://arxiv.org/abs/2610.02659v2. Original paper copyright (c) 2026 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
    statements and proofs translated and formalized in Lean 4; no endorsement by the original
@@ -58,7 +58,7 @@ verifying strict RHS positivity and concrete instantiated rate bounds under stan
 
 ## Source correspondence
 
-Supports the asymptotic scaling corollaries of `arXiv:2610.02659v1`:
+Supports the asymptotic scaling corollaries of `arXiv:2610.02659v2`:
 - `section_files/theoretical_analysis.tex`.
 - `appendix.tex`.
 

@@ -63,14 +63,14 @@ Mitchell, *Quantum LDPC Codes from Polynomial Minors* (`arXiv:2610.19459v1`):
 ## Source correspondence
 
 * `Minors-Code-latest.tex` (`arXiv:2610.19459v1`), Sections III-C,
-  III-D, III-E, and IV-C: `\label{prop:residues}`, `\label{eq:smallcodewords}`.
+  III-D, III-E, and IV-C: Proposition 6, Eq. (31).
 
 ## Formalization Notes
 
 None.
 -/
 
-@[expose] public section
+public section
 
 open Polynomial Matrix Finset
 open scoped BigOperators
@@ -80,14 +80,14 @@ namespace Papers.arxiv_2610_19459
 /-! ### 1. Shifted `2 × 3` minors in `(ZMod 2)[X]` -/
 
 /-- First shifted `2 × 3` minor `Δ₁(a, b, c) = b² + a c` in `(ZMod 2)[X]`. -/
-noncomputable def shiftMinor1 (a b c : (ZMod 2)[X]) : (ZMod 2)[X] := b ^ 2 + a * c
+@[expose] noncomputable def shiftMinor1 (a b c : (ZMod 2)[X]) : (ZMod 2)[X] := b ^ 2 + a * c
 
 /-- Second shifted `2 × 3` minor `Δ₂(t; a, b, c) = a b + Xᵗ c²` in `(ZMod 2)[X]`. -/
-noncomputable def shiftMinor2 (t : ℕ) (a b c : (ZMod 2)[X]) : (ZMod 2)[X] :=
+@[expose] noncomputable def shiftMinor2 (t : ℕ) (a b c : (ZMod 2)[X]) : (ZMod 2)[X] :=
   a * b + X ^ t * c ^ 2
 
 /-- Third shifted `2 × 3` minor `Δ₃(t; a, b, c) = a² + Xᵗ b c` in `(ZMod 2)[X]`. -/
-noncomputable def shiftMinor3 (t : ℕ) (a b c : (ZMod 2)[X]) : (ZMod 2)[X] :=
+@[expose] noncomputable def shiftMinor3 (t : ℕ) (a b c : (ZMod 2)[X]) : (ZMod 2)[X] :=
   a ^ 2 + X ^ t * b * c
 
 /-- Defining equation for `shiftMinor1`. -/
@@ -572,24 +572,32 @@ private lemma dvd_of_dvd_finset_prod_irreducible (T : Finset (ZMod 2)[X])
       exact ih hirrT (hcop.symm.dvd_of_dvd_mul_left hd) fun q hq hqd ↦
         hm q (Finset.mem_insert_of_mem hq) hqd
 
-/-- **Section III-D CRT existence theorem**: for odd `N`, if `g * f ∣ X^N + 1` and for each
-irreducible factor `p` of `f` we are given residues `(a_p, b_p, c_p)` satisfying the `t = 0`
-rank-one condition modulo `p`, then the Chinese Remainder Theorem produces `a, b, c ∈ 𝔽₂[X]`
-divisible by `g` whose shifted minors have `gcd(Δ₁, Δ₂, Δ₃, X^N + 1) = g * f`. -/
-theorem exists_poly_of_crt_residue_conditions {N : ℕ} [NeZero N] (hN : Odd N)
+/-- **Section III-D CRT existence theorem**: for odd `N`, any shift `t`, and factors `g, f` with
+`g * f ∣ X^N + 1`, if for each irreducible factor `p` of `f` we are given residues
+`(a_p, b_p, c_p)` not all divisible by `p` and satisfying the shift-`t` rank-one minor
+conditions modulo `p`, then the Chinese Remainder Theorem produces `a, b, c ∈ 𝔽₂[X]` satisfying
+the local residue conditions modulo `g` and `f` with exact entry gcd
+`gcd(a, b, c, X^N + 1) = g` and exact minor gcd `gcd(Δ₁, Δ₂, Δ₃, X^N + 1) = g * f`. -/
+theorem exists_poly_of_crt_residue_conditions {N : ℕ} [NeZero N] (hN : Odd N) (t : ℕ)
     {g f : (ZMod 2)[X]} (hgf : g * f ∣ polyModulus N)
     (res : ∀ p : (ZMod 2)[X], Irreducible p → p ∣ f →
       (ZMod 2)[X] × (ZMod 2)[X] × (ZMod 2)[X])
     (hres : ∀ p (hp : Irreducible p) (hpf : p ∣ f),
       ¬ (p ∣ (res p hp hpf).1 ∧ p ∣ (res p hp hpf).2.1 ∧ p ∣ (res p hp hpf).2.2) ∧
       p ∣ shiftMinor1 (res p hp hpf).1 (res p hp hpf).2.1 (res p hp hpf).2.2 ∧
-      p ∣ shiftMinor2 0 (res p hp hpf).1 (res p hp hpf).2.1 (res p hp hpf).2.2 ∧
-      p ∣ shiftMinor3 0 (res p hp hpf).1 (res p hp hpf).2.1 (res p hp hpf).2.2) :
+      p ∣ shiftMinor2 t (res p hp hpf).1 (res p hp hpf).2.1 (res p hp hpf).2.2 ∧
+      p ∣ shiftMinor3 t (res p hp hpf).1 (res p hp hpf).2.1 (res p hp hpf).2.2) :
     ∃ a b c : (ZMod 2)[X],
       g ∣ a ∧ g ∣ b ∧ g ∣ c ∧
+      (∀ p (hp : Irreducible p) (hpf : p ∣ f),
+        p ∣ a - (res p hp hpf).1 ∧
+        p ∣ b - (res p hp hpf).2.1 ∧
+        p ∣ c - (res p hp hpf).2.2) ∧
+      EuclideanDomain.gcd a
+        (EuclideanDomain.gcd b (EuclideanDomain.gcd c (polyModulus N))) = g ∧
       EuclideanDomain.gcd (shiftMinor1 a b c)
-        (EuclideanDomain.gcd (shiftMinor2 0 a b c)
-          (EuclideanDomain.gcd (shiftMinor3 0 a b c) (polyModulus N))) = g * f := by
+        (EuclideanDomain.gcd (shiftMinor2 t a b c)
+          (EuclideanDomain.gcd (shiftMinor3 t a b c) (polyModulus N))) = g * f := by
   classical
   let P := polyModulus N
   have hP0 : P ≠ 0 := polyModulus_ne_zero N
@@ -615,8 +623,9 @@ theorem exists_poly_of_crt_residue_conditions {N : ℕ} [NeZero N] (hN : Odd N)
   have ha_dvd : ∀ p : S, p.1 ∣ a - (target p).1 := fun p ↦ Ideal.mem_span_singleton.mp (ha p)
   have hb_dvd : ∀ p : S, p.1 ∣ b - (target p).2.1 := fun p ↦ Ideal.mem_span_singleton.mp (hb p)
   have hc_dvd : ∀ p : S, p.1 ∣ c - (target p).2.2 := fun p ↦ Ideal.mem_span_singleton.mp (hc p)
+  have hg_dvd_P : g ∣ P := dvd_of_mul_right_dvd hgf
   have hg_of_dvd : ∀ x : (ZMod 2)[X], (∀ p ∈ S, p ∣ g → p ∣ x) → g ∣ x := fun x hx ↦
-    dvd_of_dvd_finset_prod_irreducible S hS_irr (hS_prod.symm ▸ dvd_of_mul_right_dvd hgf) hx
+    dvd_of_dvd_finset_prod_irreducible S hS_irr (hS_prod.symm ▸ hg_dvd_P) hx
   have hg_abc : g ∣ a ∧ g ∣ b ∧ g ∣ c := by
     refine ⟨hg_of_dvd a fun p hp hpg ↦ ?_, hg_of_dvd b fun p hp hpg ↦ ?_,
       hg_of_dvd c fun p hp hpg ↦ ?_⟩
@@ -636,6 +645,50 @@ theorem exists_poly_of_crt_residue_conditions {N : ℕ} [NeZero N] (hN : Odd N)
     have h1 := ha_dvd ⟨p, hp⟩; have h2 := hb_dvd ⟨p, hp⟩; have h3 := hc_dvd ⟨p, hp⟩
     simp only [target, hnotg, hpf, ↓reduceDIte] at h1 h2 h3
     exact ⟨h1, h2, h3⟩
+  have hf_sub_all : ∀ p (hp : Irreducible p) (hpf : p ∣ f),
+      p ∣ a - (res p hp hpf).1 ∧
+      p ∣ b - (res p hp hpf).2.1 ∧
+      p ∣ c - (res p hp hpf).2.2 := by
+    intro p hp hpf
+    have hpP : p ∣ ∏ q ∈ S, q := hS_prod.symm ▸ dvd_trans hpf (dvd_of_mul_left_dvd hgf)
+    obtain ⟨q, hqS, hpq⟩ := prime_dvd_finset_prod
+      (UniqueFactorizationMonoid.irreducible_iff_prime.mp hp) S hpP
+    have hpS : p ∈ S :=
+      (associated_eq_self_zmod2 (hp.associated_of_dvd (hS_irr q hqS) hpq)) ▸ hqS
+    exact hf_sub hpS hpf
+  let D_abc := EuclideanDomain.gcd a (EuclideanDomain.gcd b (EuclideanDomain.gcd c P))
+  have hg_dvd_D_abc : g ∣ D_abc :=
+    EuclideanDomain.dvd_gcd hg_abc.1
+      (EuclideanDomain.dvd_gcd hg_abc.2.1 (EuclideanDomain.dvd_gcd hg_abc.2.2 hg_dvd_P))
+  have hD_abc_dvd_P : D_abc ∣ P := dvd_trans (EuclideanDomain.gcd_dvd_right _ _)
+    (dvd_trans (EuclideanDomain.gcd_dvd_right _ _) (EuclideanDomain.gcd_dvd_right _ _))
+  have hD_abc_dvd_g : D_abc ∣ g := by
+    refine dvd_of_dvd_finset_prod_irreducible S hS_irr (hS_prod.symm ▸ hD_abc_dvd_P)
+      fun p hp hpD ↦ ?_
+    by_contra hnotg
+    have hpa : p ∣ a := dvd_trans hpD (EuclideanDomain.gcd_dvd_left _ _)
+    have hpb : p ∣ b := dvd_trans hpD
+      (dvd_trans (EuclideanDomain.gcd_dvd_right _ _) (EuclideanDomain.gcd_dvd_left _ _))
+    have hpc : p ∣ c := dvd_trans hpD (dvd_trans (EuclideanDomain.gcd_dvd_right _ _)
+      (dvd_trans (EuclideanDomain.gcd_dvd_right _ _) (EuclideanDomain.gcd_dvd_left _ _)))
+    by_cases hpf : p ∣ f
+    · obtain ⟨ha_sub, hb_sub, hc_sub⟩ := hf_sub hp hpf
+      have ha_res : p ∣ (res p (hS_irr p hp) hpf).1 := by
+        rw [show (res p (hS_irr p hp) hpf).1 = a - (a - (res p (hS_irr p hp) hpf).1) by ring]
+        exact dvd_sub hpa ha_sub
+      have hb_res : p ∣ (res p (hS_irr p hp) hpf).2.1 := by
+        rw [show (res p (hS_irr p hp) hpf).2.1 = b - (b - (res p (hS_irr p hp) hpf).2.1) by ring]
+        exact dvd_sub hpb hb_sub
+      have hc_res : p ∣ (res p (hS_irr p hp) hpf).2.2 := by
+        rw [show (res p (hS_irr p hp) hpf).2.2 = c - (c - (res p (hS_irr p hp) hpf).2.2) by ring]
+        exact dvd_sub hpc hc_sub
+      exact (hres p (hS_irr p hp) hpf).1 ⟨ha_res, hb_res, hc_res⟩
+    · have h1 := ha_dvd ⟨p, hp⟩
+      simp only [target, hnotg, hpf, ↓reduceDIte] at h1
+      have hp1 : p ∣ (1 : (ZMod 2)[X]) := by
+        rw [show (1 : (ZMod 2)[X]) = a - (a - 1) by ring]
+        exact dvd_sub hpa h1
+      exact (hS_irr p hp).not_isUnit (isUnit_of_dvd_one hp1)
   have hgf_of_dvd : ∀ M : (ZMod 2)[X], (∀ p ∈ S, p ∣ g → p ∣ M) →
       (∀ p (hp : p ∈ S) (hpf : p ∣ f), p ∣ M) → g * f ∣ M := by
     intro M hMg hMf
@@ -645,7 +698,7 @@ theorem exists_poly_of_crt_residue_conditions {N : ℕ} [NeZero N] (hN : Odd N)
     · exact hMg p hp hpg
     · exact hMf p hp hpf
   let D := EuclideanDomain.gcd (shiftMinor1 a b c)
-    (EuclideanDomain.gcd (shiftMinor2 0 a b c) (EuclideanDomain.gcd (shiftMinor3 0 a b c) P))
+    (EuclideanDomain.gcd (shiftMinor2 t a b c) (EuclideanDomain.gcd (shiftMinor3 t a b c) P))
   have hgf_dvd_D : g * f ∣ D := by
     refine EuclideanDomain.dvd_gcd (hgf_of_dvd _ (fun p _ hpg ↦ ?_) (fun p hp hpf ↦ ?_))
       (EuclideanDomain.dvd_gcd (hgf_of_dvd _ (fun p _ hpg ↦ ?_) (fun p hp hpf ↦ ?_))
@@ -661,24 +714,24 @@ theorem exists_poly_of_crt_residue_conditions {N : ℕ} [NeZero N] (hN : Odd N)
     · rw [shiftMinor2_def]; exact dvd_add (dvd_mul_of_dvd_left (dvd_trans hpg hg_abc.1) b)
         (dvd_mul_of_dvd_right (dvd_pow (dvd_trans hpg hg_abc.2.2) two_ne_zero) _)
     · obtain ⟨h1, h2, h3⟩ := hf_sub hp hpf
-      rw [show shiftMinor2 0 a b c =
-          (shiftMinor2 0 a b c - shiftMinor2 0 (res p (hS_irr p hp) hpf).1
+      rw [show shiftMinor2 t a b c =
+          (shiftMinor2 t a b c - shiftMinor2 t (res p (hS_irr p hp) hpf).1
             (res p (hS_irr p hp) hpf).2.1 (res p (hS_irr p hp) hpf).2.2) +
-          shiftMinor2 0 (res p (hS_irr p hp) hpf).1 (res p (hS_irr p hp) hpf).2.1
+          shiftMinor2 t (res p (hS_irr p hp) hpf).1 (res p (hS_irr p hp) hpf).2.1
             (res p (hS_irr p hp) hpf).2.2 by ring]
-      exact dvd_add (shiftMinor2_sub_dvd 0 h1 h2 h3) (hres p (hS_irr p hp) hpf).2.2.1
+      exact dvd_add (shiftMinor2_sub_dvd t h1 h2 h3) (hres p (hS_irr p hp) hpf).2.2.1
     · rw [shiftMinor3_def]; exact dvd_add (dvd_pow (dvd_trans hpg hg_abc.1) two_ne_zero)
         (dvd_mul_of_dvd_left (dvd_mul_of_dvd_right (dvd_trans hpg hg_abc.2.1) _) _)
     · obtain ⟨h1, h2, h3⟩ := hf_sub hp hpf
-      rw [show shiftMinor3 0 a b c =
-          (shiftMinor3 0 a b c - shiftMinor3 0 (res p (hS_irr p hp) hpf).1
+      rw [show shiftMinor3 t a b c =
+          (shiftMinor3 t a b c - shiftMinor3 t (res p (hS_irr p hp) hpf).1
             (res p (hS_irr p hp) hpf).2.1 (res p (hS_irr p hp) hpf).2.2) +
-          shiftMinor3 0 (res p (hS_irr p hp) hpf).1 (res p (hS_irr p hp) hpf).2.1
+          shiftMinor3 t (res p (hS_irr p hp) hpf).1 (res p (hS_irr p hp) hpf).2.1
             (res p (hS_irr p hp) hpf).2.2 by ring]
-      exact dvd_add (shiftMinor3_sub_dvd 0 h1 h2 h3) (hres p (hS_irr p hp) hpf).2.2.2
+      exact dvd_add (shiftMinor3_sub_dvd t h1 h2 h3) (hres p (hS_irr p hp) hpf).2.2.2
   have hD_dvd_P : D ∣ P := dvd_trans (EuclideanDomain.gcd_dvd_right _ _)
     (dvd_trans (EuclideanDomain.gcd_dvd_right _ _) (EuclideanDomain.gcd_dvd_right _ _))
-  have hD_dvd_m3 : D ∣ shiftMinor3 0 a b c := dvd_trans (EuclideanDomain.gcd_dvd_right _ _)
+  have hD_dvd_m3 : D ∣ shiftMinor3 t a b c := dvd_trans (EuclideanDomain.gcd_dvd_right _ _)
     (dvd_trans (EuclideanDomain.gcd_dvd_right _ _) (EuclideanDomain.gcd_dvd_left _ _))
   have hD_dvd_gf : D ∣ g * f := by
     refine dvd_of_dvd_finset_prod_irreducible S hS_irr (hS_prod.symm ▸ hD_dvd_P) fun p hp hpD ↦ ?_
@@ -687,20 +740,21 @@ theorem exists_poly_of_crt_residue_conditions {N : ℕ} [NeZero N] (hN : Odd N)
     have hnotf : ¬ (p ∣ f) := fun hpf ↦ hnotgf (dvd_mul_of_dvd_right hpf g)
     have h1 := ha_dvd ⟨p, hp⟩; have h2 := hb_dvd ⟨p, hp⟩; have h3 := hc_dvd ⟨p, hp⟩
     simp only [target, hnotg, hnotf, ↓reduceDIte] at h1 h2 h3
-    have hm_diff := shiftMinor3_sub_dvd 0 h1 h2 h3
-    rw [show shiftMinor3 0 1 0 0 = 1 by rw [shiftMinor3_def]; ring] at hm_diff
+    have hm_diff := shiftMinor3_sub_dvd t h1 h2 h3
+    rw [show shiftMinor3 t 1 0 0 = 1 by rw [shiftMinor3_def]; ring] at hm_diff
     have hp1 : p ∣ (1 : (ZMod 2)[X]) := by
-      rw [show (1 : (ZMod 2)[X]) = shiftMinor3 0 a b c - (shiftMinor3 0 a b c - 1) by ring]
+      rw [show (1 : (ZMod 2)[X]) = shiftMinor3 t a b c - (shiftMinor3 t a b c - 1) by ring]
       exact dvd_sub (dvd_trans hpD hD_dvd_m3) hm_diff
     exact (hS_irr p hp).not_isUnit (isUnit_of_dvd_one hp1)
-  exact ⟨a, b, c, hg_abc.1, hg_abc.2.1, hg_abc.2.2,
+  exact ⟨a, b, c, hg_abc.1, hg_abc.2.1, hg_abc.2.2, hf_sub_all,
+    associated_eq_self_zmod2 (associated_of_dvd_dvd hD_abc_dvd_g hg_dvd_D_abc),
     associated_eq_self_zmod2 (associated_of_dvd_dvd hD_dvd_gf hgf_dvd_D)⟩
 
 /-! ### 4. Section III-E: Multiplier invariance criterion (Proposition 7) -/
 
 /-- Greatest common divisor `g₁ = gcd(Δ₁, Δ₂, Δ₃, X^N + 1)` of the canonical representatives of
 `z = (Δ₁, Δ₂, Δ₃) ∈ (R_N)³` with `polyModulus N`. -/
-noncomputable def minorGcdModulus (N : ℕ) [NeZero N] (z : Fin 3 → PolyQuotRing N) :
+@[expose] noncomputable def minorGcdModulus (N : ℕ) [NeZero N] (z : Fin 3 → PolyQuotRing N) :
     (ZMod 2)[X] :=
   EuclideanDomain.gcd (polyRep N (z 0))
     (EuclideanDomain.gcd (polyRep N (z 1))
@@ -936,7 +990,7 @@ theorem blockCirculant_smul_checkedBy_eq_iff (N : ℕ) [NeZero N]
 /-! ### 5. Section IV-C: Remainder collision and small-weight codewords -/
 
 /-- Remainder `r(S) = (∑ i ∈ S, X^i) mod g` of an exponent set `S` modulo `g`. -/
-noncomputable def remSum (g : (ZMod 2)[X]) (S : Finset ℕ) : (ZMod 2)[X] :=
+@[expose] noncomputable def remSum (g : (ZMod 2)[X]) (S : Finset ℕ) : (ZMod 2)[X] :=
   (∑ i ∈ S, X ^ i) %ₘ g
 
 /-- Defining equation for `remSum`. -/

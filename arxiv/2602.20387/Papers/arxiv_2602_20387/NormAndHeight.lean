@@ -64,7 +64,7 @@ height bounds used in Baker–Matveev linear forms in logarithms from Herbert Ba
   record the exact signed norm and use absolute values of norms in the nonvanishing proof.
 -/
 
-@[expose] public section
+public section
 
 open Polynomial IntermediateField
 
@@ -74,7 +74,7 @@ section AuxiliaryRationalFunction
 
 /-- The real auxiliary rational function $f_k(x) = \frac{x - 1}{2 + (k + 1)(x - 2)}$ appearing in
 the Binet formula for the $k$-generalized Lucas sequence. -/
-noncomputable def auxRatFun (k : ℕ) (x : ℝ) : ℝ :=
+@[expose] noncomputable def auxRatFun (k : ℕ) (x : ℝ) : ℝ :=
   (x - 1) / (2 + ((k : ℝ) + 1) * (x - 2))
 
 /-- Definitional unfolding of `auxRatFun`. -/
@@ -82,7 +82,7 @@ theorem auxRatFun_def (k : ℕ) (x : ℝ) :
     auxRatFun k x = (x - 1) / (2 + ((k : ℝ) + 1) * (x - 2)) := rfl
 
 /-- The complex auxiliary rational function $f_k(z) = \frac{z - 1}{2 + (k + 1)(z - 2)}$. -/
-noncomputable def auxRatFunC (k : ℕ) (z : ℂ) : ℂ :=
+@[expose] noncomputable def auxRatFunC (k : ℕ) (z : ℂ) : ℂ :=
   (z - 1) / (2 + ((k : ℂ) + 1) * (z - 2))
 
 /-- Definitional unfolding of `auxRatFunC`. -/

@@ -65,27 +65,27 @@ function system attractor theorem from the preliminaries of Pandey, Singh, Katiy
 
 ## Source correspondence
 
-- Section 2.2, graph definition (`\label{Gf1}`, lines 216–221): `graphSet`, `isCompact_graphSet`,
-  `graphCompacts`.
+- Section 2.2, graph definition (Definition 1 and Eq. (1), lines 216–221): `graphSet`,
+  `isCompact_graphSet`, `graphCompacts`.
 - Section 2.2, contraction definitions (lines 223–238): `IsGeneralPhiContraction`,
   `IsMatkowskiContraction`, `IsRakotchControl`, `IsRakotchContractionWith`,
   `IsRakotchContraction`.
-- Section 2.2, Rakotch-to-Matkowski and concave characterization (`\label{concave}`, lines
-  239–245): `IsRakotchContraction.isMatkowskiContraction`,
+- Section 2.2, Rakotch-to-Matkowski and concave characterization (Remarks 1–2, lines 239–245):
+  `IsRakotchContraction.isMatkowskiContraction`,
   `isRakotchContraction_iff_exists_strictMonoOn_concaveOn`,
   `exists_common_concave_rakotchControl`, `doubleDivMap`.
 - Section 2.2, rational and non-Rakotch examples (lines 247–265): `invAddOneMap`,
   `sqDivAddOnePhi`, `sqDivAddOneMap`, `MaxUltrametricNat`, `predUltrametricMap`.
-- Section 2.2, Jensen's inequality (`\label{jensendefinition}`, lines 266–273):
+- Section 2.2, Jensen's inequality (Definition 5 and Eq. (2), lines 266–273):
   `jensen_integral_le_of_convexOn`, `integral_le_jensen_of_concaveOn`,
   `integral_comp_le_of_concave_rakotch`.
-- Section 2.2, Matkowski IFS attractor theorem (`\label{attractor}`, lines 275–280):
+- Section 2.2, Matkowski IFS attractor theorem (Theorem 2.1, lines 275–280):
   `matkowskiHutchinsonOp`, `existsUnique_attractor_of_isMatkowskiContraction`,
   `matkowskiAttractor`, `tendsto_iterate_matkowskiHutchinsonOp`.
 
 ## Formalization Notes
 
-- In Section 2.2 (`\label{concave}`, lines 242–245 of `arXiv:2608.17991v1`), the characterization
+- In Section 2.2 (Remark 2, lines 242–245 of `arXiv:2608.17991v1`), the characterization
   citing Jachymski–Jóźwik (2007, Theorem 1) omits the contractive condition $\varphi(t) < t$ for
   $t > 0$; `doubleDivMap` ($x \mapsto 2x / (1 + x)$ on $[0, \infty)$) satisfies the unguarded
   statement with strictly increasing concave $\varphi(t) = 2t / (1 + t)$ while having two distinct

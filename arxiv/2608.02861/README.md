@@ -1,5 +1,7 @@
 # Topological Recursion and Quantum Path Signatures (`arXiv:2608.02861v1`)
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 ## Formalization Notes
 
 No mathematical divergences exist between this Lean 4 formalization and `arXiv:2608.02861v1`: all 11 theorem, proposition, lemma, and corollary targets (along with supporting definitions, remarks, and mathematical examples) are formalized faithfully in `Papers.arxiv_2608_02861` with zero `sorry`s under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`).

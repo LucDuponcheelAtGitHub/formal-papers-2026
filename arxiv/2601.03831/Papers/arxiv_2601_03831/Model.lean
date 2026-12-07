@@ -21,7 +21,7 @@ public import TauCeti.Analysis.Matrix.Cayley
 # Beyond-Diagonal RIS Multiport Network and Graph-Theoretical Model
 
 Formalizes Section II of *Low-Complexity Planar Beyond-Diagonal RIS Architecture Design Using Graph
-Theory* (`arXiv:2601.03831v1`) by M. Nerini, Z. Wu, S. Shen, and B. Clerckx, together with
+Theory* (`arXiv:2601.03831v2`) by M. Nerini, Z. Wu, S. Shen, and B. Clerckx, together with
 the canonical simple-graph carriers for the existing and newly proposed BD-RIS architectures
 analyzed in Sections III–V:
 
@@ -73,7 +73,7 @@ analyzed in Sections III–V:
 
 ## Source correspondence
 
-* `main.tex` (`arXiv:2601.03831v1`), Section II
+* `main.tex` (`arXiv:2601.03831v2`), Section II
   (`\label{eq:T(Y)}`, Eq. (3)), Section III (architecture definitions), and
   Section IV (Examples 1–3 and Fig. 3 `\label{fig:y}`).
 

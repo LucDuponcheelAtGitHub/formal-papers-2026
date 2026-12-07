@@ -2,8 +2,8 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Sergey Ivanov, "Graphs with Long
-   Pseudosimilarity Chains under Consecutive Vertex Deletions", arXiv:2609.00394 (v2),
-   https://arxiv.org/abs/2609.00394v2. Original paper copyright (c) 2026 the author(s), licensed
+   Pseudosimilarity Chains under Consecutive Vertex Deletions", arXiv:2609.00394 (v1),
+   https://arxiv.org/abs/2609.00394v1. Original paper copyright (c) 2026 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
    statements and proofs translated and formalized in Lean 4; no endorsement by the original
@@ -31,7 +31,7 @@ import Mathlib.Tactic.Ring
 
 Formalization of the $2m$-vertex cyclic clock graph $Q_m$ and the classification of its
 automorphism group in Sergey Ivanov's paper *Graphs with Long Pseudosimilarity Chains under
-Consecutive Vertex Deletions* (`arXiv:2609.00394v2`), proved under standard Lean axioms:
+Consecutive Vertex Deletions* (`arXiv:2609.00394v1`), proved under standard Lean axioms:
 
 1. **The $m$-clock $Q_m$ (`clockGraph`)**: defined on `ZMod m ⊕ ZMod m`, where `.inl i`
    represents the outer cycle vertices $a_0, \ldots, a_{m-1}$ forming the cycle
@@ -67,7 +67,7 @@ Consecutive Vertex Deletions* (`arXiv:2609.00394v2`), proved under standard Lean
 ## Source correspondence
 
 - `Long_Pseudosimilarity_Chains_Ivanov_v2.tex`
-  (`arXiv:2609.00394v2`):
+  (`arXiv:2609.00394v1`):
   - Section 4 (`Q_m` definition, lines 183–196): `clockGraph`, `clockGraph_natCard_verts`,
     `clockGraph_card_verts`, `clockGraph_degree_inl`, `clockGraph_degree_inr`,
     `clockGraph_connected`, `clockGraph_not_isUniversal`.

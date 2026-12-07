@@ -7,7 +7,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Emiliano Dall'Anese,
    "Local Safety Filters for Networked Systems via Two-Time-Scale Design",
-   arXiv:2603.03632 (v1), https://arxiv.org/abs/2603.03632. Original paper
+   arXiv:2603.03632 (v3), https://arxiv.org/abs/2603.03632. Original paper
    copyright (c) 2026 Emiliano Dall'Anese, licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications:
@@ -22,7 +22,7 @@ public import Papers.arxiv_2603_03632.Defs
 
 Formalizes the centralized CBF quadratic program, closed-form ReLU projection, well-posedness
 assumptions, and filtered vector field of Section 2 of
-*Local Safety Filters for Networked Systems via Two-Time-Scale Design* (`arXiv:2603.03632v1`,
+*Local Safety Filters for Networked Systems via Two-Time-Scale Design* (`arXiv:2603.03632v3`,
 lines 299–391):
 
 1. **Centralized CBF quadratic program (`eq:qp`, `eq:qp-cost`, `eq:qp-constraints`)**:
@@ -59,7 +59,7 @@ lines 299–391):
 
 ## Source correspondence
 
-* `main_final_long.tex` (`arXiv:2603.03632v1`), Section 2
+* `main_final_long.tex` (`arXiv:2603.03632v3`), Section 2
   (lines 299–391): `eq:qp`, `as:static_wellposed`, `eq:filtered_system`, and
   `eq:qp_solutionReLU`.
 

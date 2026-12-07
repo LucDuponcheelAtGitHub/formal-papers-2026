@@ -1,5 +1,7 @@
 # Asymptotically Sharp Hardy–Rellich Inequalities on Lattices (`arXiv:2607.23057v1`)
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of the paper *Asymptotically sharp Hardy-Rellich inequalities on lattices* by Xia Huang and Dong Ye (`arXiv:2607.23057v1`, `Huang-Ye.tex`).
 
 All definitions, intermediate estimates, lemmas, propositions, and main theorems of the paper are proved in Lean 4 under **standard Lean axioms** (`propext`, `Classical.choice`, `Quot.sound`), with no custom axioms or unproved external pillars.

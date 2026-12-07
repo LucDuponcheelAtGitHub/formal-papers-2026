@@ -19,7 +19,7 @@ public import Mathlib.Basic.Real.Basic
 # Model and Definitions for `arXiv:2602.05356`
 
 This module defines the synchronous distributed computing models and agreement specifications
-from Section 2 (`\label{setup}`, `main.tex:147-265`) of Andrew Lewis-Pye,
+from Section 2 (`main.tex:147-265`) of Andrew Lewis-Pye,
 *Reaching Univalency with Subquadratic Communication* (`arXiv:2602.05356`), building directly on
 `Cslib.Distributed.Byzantine.Protocol` from `CslibFrontier`.
 
@@ -397,16 +397,12 @@ Byzantine Agreement against at most `f` authenticated Byzantine faults with term
 
 Here `consistency` captures the monotonicity property stated in `main.tex:259`
 (`∀ M₁ ⊆ M₂ ⊆ M_a, extract M₁ ⪯ extract M₂`), which strengthens the literal `M ⊆ M_a` clause of
-`main.tex:252` and is required for Proposition 2 (`prop:extractable-to-ba`). -/
+`main.tex:252` and is required for Proposition 4 (`prop:extractable-to-ba`). -/
 structure SolvesExtractableBA {P S : Type*} [DecidableEq P]
     (π : Protocol P S (Option (AuthMsg P))) (extract : Set (AuthMsg P) → Option Bool)
     (f tStar : ℕ) : Prop where
   /-- Correct processors obey signature unforgeability. -/
   wellSigned : WellSigned π
-  /-- Correct processors cease sending messages after round `tStar` (finite termination). -/
-  silent_after : ∀ (F : Finset P) (adv : ℕ → P → P → Option (AuthMsg P)) (x : P → Bool)
-    (r : ℕ), tStar ≤ r → ∀ (j : P), j ∉ F → ∀ (i : P),
-      π.send r j (π.state F adv x r j) i = none
   /-- Monotonic consistency on subsets of `M_a` (`main.tex:252, 259`). -/
   consistency : ∀ (F : Finset P), F.card ≤ f →
     ∀ (adv : ℕ → P → P → Option (AuthMsg P)) (x : P → Bool),
@@ -503,6 +499,7 @@ theorem omissionState_succ {P S M : Type*} [DecidableEq P]
     (π : Protocol P S (Option M)) (sched : OmissionSchedule P) (x : P → Bool) (r : ℕ) (i : P) :
     omissionState π sched x (r + 1) i =
       π.update r i (omissionState π sched x r i) (fun j => omissionRecv π sched x r j i) := by
+  rcases sched with ⟨faulty, recvMask, sendMask⟩
   simp only [omissionState, omissionRecv, omissionSent]
   congr 1
   funext j
@@ -557,7 +554,7 @@ structure CrashSchedule (P : Type*) where
 theorem crashCanSend_iff {P : Type*} (sched : CrashSchedule P) (r : ℕ) (j i : P) :
     crashCanSend sched r j i ↔
       j ≠ i ∧ (j ∉ sched.faulty ∨ r < sched.crashTime j ∨
-        (r = sched.crashTime j ∧ sched.crashSend j i = true)) := Iff.rfl
+        (r = sched.crashTime j ∧ sched.crashSend j i = true)) := by rfl
 
 instance instDecidableCrashCanSend {P : Type*} [DecidableEq P]
     (sched : CrashSchedule P) (r : ℕ) (j i : P) : Decidable (crashCanSend sched r j i) := by

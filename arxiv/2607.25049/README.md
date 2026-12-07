@@ -1,10 +1,12 @@
 # FIRMGrasp: A Friction-Informed Risk Margin for Robust Grasp Synthesis
 
-Formalization in Lean 4 of Clinton Enwerem, John S. Baras, and Calin Belta, *FIRMGrasp: A Friction-Informed Risk Margin for Robust Grasp Synthesis* (`arXiv:2607.25049v1`).
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
+Formalization in Lean 4 of Clinton Enwerem, John S. Baras, and Calin Belta, *FIRMGrasp: A Friction-Informed Risk Margin for Robust Grasp Synthesis* (`arXiv:2607.25049v2`).
 
 ## Formalization Notes
 
-All notes below refer to the compiled LaTeX source `preprint.tex` (`arXiv:2607.25049v1`, up to `\end{document}` at line 1519). Each discrepancy is accompanied by a compiling counterexample on genuine `HardFingerGrasp` / `Measure ℝ` objects and a repaired Lean theorem proved under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`).
+All notes below refer to the compiled LaTeX source `preprint.tex` (`arXiv:2607.25049v2`, up to `\end{document}` at line 1519). Each discrepancy is accompanied by a compiling counterexample on genuine `HardFingerGrasp` / `Measure ℝ` objects and a repaired Lean theorem proved under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`).
 
 ---
 
@@ -57,7 +59,7 @@ All notes below refer to the compiled LaTeX source `preprint.tex` (`arXiv:2607.2
 - **Title**: *FIRMGrasp: A Friction-Informed Risk Margin for Robust Grasp Synthesis*
 - **Author(s)**: Clinton Enwerem, John S. Baras, Calin Belta
 - **Copyright**: Copyright © 2026 Clinton Enwerem, John S. Baras, Calin Belta (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2607.25049 (`arXiv:2607.25049v1`); arXiv cs.RO (2026)
+- **Source**: https://arxiv.org/abs/2607.25049 (`arXiv:2607.25049v2`); arXiv cs.RO (2026)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` are an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
@@ -66,7 +68,7 @@ All notes below refer to the compiled LaTeX source `preprint.tex` (`arXiv:2607.2
 
 All definitions, constructions, theorems, corollaries, and counterexamples in `Papers.arxiv_2607_25049` (together with the reusable upstream convex-body and lower-tail CVaR prerequisites in `PaperLib.Geometry.Convex.PolytopeInscribedRadius` and `PaperLib.Probability.Decision.LowerCvar`) are proved strictly under **standard Lean axioms** (`propext`, `Classical.choice`, `Quot.sound`), with zero `sorry`s and zero external axioms.
 
-- **Repaired source statements**: Three source statements in `arXiv:2607.25049v1` (Lemma 1 diameter equality and Minkowski-affinity, Theorem 3 unguarded envelope gradient at an atom, and Remark 2 global piecewise linearity of $\varepsilon(g, \mu)$) fail as stated in the preprint and are proved in sharp amended form alongside concrete counterexamples in [Formalization Notes](#formalization-notes).
+- **Repaired source statements**: Three source statements in `arXiv:2607.25049v2` (Lemma 1 diameter equality and Minkowski-affinity, Theorem 3 unguarded envelope gradient at an atom, and Remark 2 global piecewise linearity of $\varepsilon(g, \mu)$) fail as stated in the preprint and are proved in sharp amended form alongside concrete counterexamples in [Formalization Notes](#formalization-notes).
 - **Empirical simulation and benchmark studies**: The empirical simulator rollouts, robot hardware/dataset benchmarks (LEAP, Allegro, RealHand L6, Shadow Hand; FRoGGeR and DexGraspNet datasets; Drake six-axis shake and gravity-on pick trials), Pearson correlations, ROC AUC numbers, and experimental plots/tables in Sections 7.1–7.3, 7.7, 8.1–8.2, 8.4–8.5, 9, and Appendices A–B are empirical studies rather than mathematical theorems; the analytical baseline metrics ($\varepsilon_{\mathrm{nom}}$, unit-force rescaling, FRoGGeR min-weight $\ell^*$, risk-adjusted min-weight $\ell^{*(\beta)}$), the synthesis algorithm (Algorithm 1), the unit-normal-force GWS convention ($f^{(i)}_{n,j} = 1$, `preprint.tex:320`), and the nominal Gaussian and adverse bimodal uniform-mixture friction priors (including the exact calculation $v_{0.9} = 0.12 = 3/25$) are fully formalized.
 
 ## Module Architecture

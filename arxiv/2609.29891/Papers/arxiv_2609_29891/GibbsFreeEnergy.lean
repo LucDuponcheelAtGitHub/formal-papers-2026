@@ -2,7 +2,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Jens Scholten,
    "Long Time Behaviour of the Two-Component Becker--Döring System",
-   arXiv:2609.29891 (v1), https://arxiv.org/abs/2609.29891v1.
+   arXiv:2609.29891 (v2), https://arxiv.org/abs/2609.29891v2.
    Original paper copyright (c) 2026 Jens Scholten, licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see Section 5 of https://creativecommons.org/licenses/by/4.0/legalcode).
@@ -19,7 +19,7 @@ import Mathlib.Analysis.SpecialFunctions.Pow.Real
 
 This module formalizes Proposition 3.5 (`propositions/mainAssumptions.tex` and
 `proofs/mainAssumptions.tex`) of Jens Scholten, *Long Time Behaviour of the Two-Component
-Becker--Döring System*, `arXiv:2609.29891v1`, deriving the direct hypotheses on $Q$ (root bounds,
+Becker--Döring System*, `arXiv:2609.29891v2`, deriving the direct hypotheses on $Q$ (root bounds,
 combinatorial boundary bounds, eventual discrete log-concavity, uniform relative convergence of
 $m_n(z, w)$ and $q_n(z, w)$ to $m_\infty(z, w)$, and the binding-energy supremum formula) from
 `HasGibbsFreeEnergyDecomp Q Φ f g`.
@@ -47,7 +47,7 @@ $m_n(z, w)$ and $q_n(z, w)$ to $m_\infty(z, w)$, and the binding-energy supremum
 None.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2609_29891
 

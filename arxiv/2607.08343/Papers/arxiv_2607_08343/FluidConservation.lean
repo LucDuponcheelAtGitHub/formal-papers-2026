@@ -4,7 +4,7 @@ Source paper attribution (adapted work):
 Adapted (AI-generated Lean 4 formalization) from:
   Alexandre Landry,
   "Chaplygin and Polytropic Kantowski--Sachs Solutions in Teleparallel F(T) Gravity",
-  arXiv:2607.08343 (v1), https://arxiv.org/abs/2607.08343v1.
+  arXiv:2607.08343 (v2), https://arxiv.org/abs/2607.08343v2.
 Original paper copyright (c) 2026 the author(s), licensed under
 Creative Commons Attribution 4.0 International (CC BY 4.0)
 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
@@ -23,8 +23,8 @@ import Mathlib.Analysis.SpecialFunctions.Pow.Deriv
 # Chaplygin Fluid Conservation Laws in Kantowski–Sachs Geometry
 
 Formalizes the autonomous Kantowski–Sachs perfect-fluid conservation law and the generalized
-and modified Chaplygin gas sectors from Section 3 (`\label{sect3}`, Subsection 3.1, and Table 1)
-of `arXiv:2607.08343v1`.
+and modified Chaplygin gas sectors from Section 3 (Subsection 3.1, Eqs. (22)–(33), and Table 1)
+of `arXiv:2607.08343v2`.
 
 ## Main declarations
 
@@ -53,20 +53,23 @@ of `arXiv:2607.08343v1`.
 ## Source correspondence
 
 * Section 3, Subsection 3.1, Table 1:
-  - Eq. `\label{CLfluid}`: `IsKSFluidConservedOn`.
-  - Eq. `\label{CLV}`: `IsVolumeConservedOn`, `hasDerivAt_comp_volume_conservation`,
-    `isKSFluidConservedOn_of_isVolumeConservedOn`, `hasDerivAt_comp_exp_of_isVolumeConservedOn`.
-  - Eq. `\label{GCG_EOS}`: `chaplyginPressure`, `chaplyginPressure_one`, `chaplyginPressure_zero`.
-  - Eq. `\label{rhoChaplyginV}`: `chaplyginDensityV`, `chaplyginDensityV_pos`,
-    `rpow_chaplyginDensityV`, `hasDerivAt_chaplyginDensityV`, `mul_deriv_chaplyginDensityV`,
-    `isVolumeConservedOn_chaplyginDensityV`, `tendsto_mul_chaplyginDensityV_nhdsWithin_zero`,
-    `tendsto_chaplyginDensityV_atTop`, `tendsto_chaplyginPressure_comp_chaplyginDensityV_atTop`,
-    `chaplyginSoundSpeedSq`, `hasDerivAt_chaplyginPressure`, `deriv_chaplyginPressure`,
-    `chaplyginSoundSpeedSq_nonneg`.
-  - Eq. `\label{MCG_EOS}`: `modChaplyginPressure`, `modChaplyginPressure_zero`,
-    `tendsto_modChaplyginPressure_zero`, `tendsto_modChaplyginPressure_div_atTop`.
-  - Eq. `\label{rhoMCGV}`: `modChaplyginDensityV`, `modChaplyginDensityV_zero`,
-    `tendsto_modChaplyginDensityV_zero`, `modChaplyginDensityV_pos`,
+  - Eq. (22) (`chaplygin_polytropic_KS_FTvarxiv.tex:461-464`): `IsKSFluidConservedOn`.
+  - Eq. (23) (`chaplygin_polytropic_KS_FTvarxiv.tex:466-469`): `IsVolumeConservedOn`,
+    `hasDerivAt_comp_volume_conservation`, `isKSFluidConservedOn_of_isVolumeConservedOn`,
+    `hasDerivAt_comp_exp_of_isVolumeConservedOn`.
+  - Eq. (24) (`chaplygin_polytropic_KS_FTvarxiv.tex:478-481`): `chaplyginPressure`,
+    `chaplyginPressure_one`, `chaplyginPressure_zero`.
+  - Eq. (25) (`chaplygin_polytropic_KS_FTvarxiv.tex:483-486`): `chaplyginDensityV`,
+    `chaplyginDensityV_pos`, `rpow_chaplyginDensityV`, `hasDerivAt_chaplyginDensityV`,
+    `mul_deriv_chaplyginDensityV`, `isVolumeConservedOn_chaplyginDensityV`,
+    `tendsto_mul_chaplyginDensityV_nhdsWithin_zero`, `tendsto_chaplyginDensityV_atTop`,
+    `tendsto_chaplyginPressure_comp_chaplyginDensityV_atTop`, `chaplyginSoundSpeedSq`,
+    `hasDerivAt_chaplyginPressure`, `deriv_chaplyginPressure`, `chaplyginSoundSpeedSq_nonneg`.
+  - Eq. (30) (`chaplygin_polytropic_KS_FTvarxiv.tex:513-516`): `modChaplyginPressure`,
+    `modChaplyginPressure_zero`, `tendsto_modChaplyginPressure_zero`,
+    `tendsto_modChaplyginPressure_div_atTop`.
+  - Eq. (32) (`chaplygin_polytropic_KS_FTvarxiv.tex:522-526`): `modChaplyginDensityV`,
+    `modChaplyginDensityV_zero`, `tendsto_modChaplyginDensityV_zero`, `modChaplyginDensityV_pos`,
     `hasDerivAt_modChaplyginDensityV`, `mul_deriv_modChaplyginDensityV`,
     `isVolumeConservedOn_modChaplyginDensityV`, `modChaplyginSoundSpeedSq`,
     `modChaplyginSoundSpeedSq_zero`, `tendsto_modChaplyginSoundSpeedSq_zero`,

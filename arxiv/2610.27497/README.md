@@ -1,14 +1,16 @@
-# Formalization of *On a Notion of Density Related to Restricted Diophantine Approximation* (`arXiv:2610.27497`)
+# Formalization of *On a Notion of Density Related to Restricted Diophantine Approximation* (`arXiv:2610.27497v1`)
+
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
 
 Lean 4 (`v4.36.0`) formalization of:
 
 > Chance Sanford, *On a Notion of Density Related to Restricted Diophantine Approximation*,
-> `arXiv:2610.27497` (`main_generalized.tex`).
+> `arXiv:2610.27497v1` (`main_generalized.tex`).
 
 ## Formalization Notes
 
 Source file: `main_generalized.tex` (Chance Sanford, *On a Notion of Density Related to Restricted
-Diophantine Approximation*, `arXiv:2610.27497`).
+Diophantine Approximation*, `arXiv:2610.27497v1`).
 
 ---
 
@@ -56,7 +58,7 @@ Diophantine Approximation*, `arXiv:2610.27497`).
 - **Title**: *On a Notion of Density Related to Restricted Diophantine Approximation*
 - **Author(s)**: Chance Sanford
 - **Copyright**: Copyright © 2026 Chance Sanford (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2610.27497 (`arXiv:2610.27497`)
+- **Source**: https://arxiv.org/abs/2610.27497v1 (`arXiv:2610.27497v1`)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` are an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.

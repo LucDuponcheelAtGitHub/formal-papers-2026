@@ -1,5 +1,7 @@
 # Layer-Respecting Linear Graph Layouts (`arXiv:2607.06968`)
 
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Complete, `sorry`-free Lean 4 formalization of all nine lemmas and theorems in *Layer-Respecting Linear Graph Layouts* by Alvin Chiu, David Eppstein, Michael T. Goodrich, and Songyu Liu (`arXiv:2607.06968`), proved strictly under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`).
 
 ## Source & Attribution
@@ -7,7 +9,7 @@ Complete, `sorry`-free Lean 4 formalization of all nine lemmas and theorems in *
 - **Title**: *Layer-Respecting Linear Graph Layouts*
 - **Author(s)**: Alvin Chiu, David Eppstein, Michael T. Goodrich, Songyu Liu
 - **Copyright**: Copyright © 2026 Alvin Chiu, David Eppstein, Michael T. Goodrich, Songyu Liu (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2607.06968 (`arXiv:2607.06968`)
+- **Source**: https://arxiv.org/abs/2607.06968 (`arXiv:2607.06968v2`)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` are an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.

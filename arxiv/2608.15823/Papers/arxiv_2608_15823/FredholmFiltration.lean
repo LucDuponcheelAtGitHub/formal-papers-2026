@@ -19,6 +19,7 @@ public import Mathlib.Topology.Homotopy.Equiv
 public import TauCeti.Geometry.Manifold.SmoothEmbedding.Basic
 public import TauCeti.Geometry.Manifold.SmoothEmbedding.NormalSpace.Basic
 public import TauCeti.Geometry.Manifold.SmoothEmbedding.NormalSpace.Topology
+public import TauCeti.Geometry.Manifold.SmoothEmbedding.NormalSpace.Trivialization
 public import TauCeti.Topology.Algebra.Module.ContinuousLinearMap.Index
 
 import Mathlib.Analysis.Normed.Ring.Units
@@ -28,7 +29,7 @@ import Mathlib.Geometry.Manifold.MFDeriv.Tangent
 import Mathlib.Topology.Algebra.Module.FiniteDimension
 import TauCeti.Geometry.Manifold.SmoothEmbedding.NormalSpace.Complement
 import TauCeti.Geometry.Manifold.SmoothEmbedding.NormalSpace.Coordinates
-import TauCeti.Geometry.Manifold.SmoothEmbedding.NormalSpace.Trivialization
+import TauCeti.Geometry.Manifold.SmoothEmbedding.NormalSpace.Transition
 
 /-!
 # Fredholm Maps, Transversality, and Fredholm Δ-Filtrations of Fredholm Groups
@@ -42,14 +43,15 @@ Banach space `E`.
    `IsFredholmMap`, `IsFredholmMapOfIndex`, `IsTransverseToSubspace`, `IsTransverseToDeltaFlag`,
    `HasTrivialNormalBundleWith`, and `HasTrivialNormalBundle` using Mathlib's `IsFredholm`,
    `mvfderiv`, `Manifold.IsSmoothEmbedding`, `TauCeti.SmoothEmbedding`, and `TauCeti`'s intrinsic
-   normal bundle `NormalSpace` / `Trivialization`.
+   normal bundle `NormalSpace` / `Trivialization` (requiring `C^∞`-smooth transitions with all
+   complementary normal charts).
 2. **Fredholm `Δ`-filtrations**:
    `FredholmDeltaFiltrationWith` and `FredholmDeltaFiltration`, capturing conditions (a)–(f) of
    Definition 5.
 3. **Finite-dimensional general linear submanifolds `GL(n)`**:
    Explicit global open-embedding charts `glChartMap F P n : GL(n) → EuclideanSpace ℝ (Fin (n^2))`,
    smooth submanifold structures `glChartedSpace`, smooth embeddings `GL(n) ↪ GL(n+1)` and
-   `GL(n) ↪ GL_P(E)`, global linear normal-bundle trivializations via
+   `GL(n) ↪ GL_P(E)`, global `C^∞`-smooth linear normal-bundle trivializations via
    `TauCeti.SmoothEmbedding.normalSpaceTrivializationOfComplement`, density when `M(∞)` is dense
    in `P.Carrier`, strict filtration inclusions `GL(n) < GL(n+1)`, and Fredholmness (index `0`)
    plus flag transversality of `toOffset : GL_P(E) → P.Carrier`.
@@ -214,9 +216,10 @@ section TrivialNormalBundle
 
 universe u
 
-/-- A smooth embedding `ι : M → N` has a **trivial normal bundle with fiber model `P`** if its
-intrinsic normal bundle `TotalSpace P (fun x ↦ ι.NormalSpace x ...)` admits a global linear vector
-bundle trivialization over `Set.univ`. -/
+/-- A smooth embedding `ι : M → N` has a **smoothly trivial normal bundle with fiber model `P`**
+if its intrinsic normal bundle `TotalSpace P (fun x ↦ ι.NormalSpace x ...)` admits a global
+fiberwise-linear vector bundle trivialization over `Set.univ` whose transition operators with
+every local complementary normal chart are `C^∞` in both directions. -/
 def HasTrivialNormalBundleWith
     {𝕜 : Type*} [NontriviallyNormedField 𝕜]
     {E : Type*} {F : Type*} {H G : Type*}
@@ -224,14 +227,28 @@ def HasTrivialNormalBundleWith
     [NormedAddCommGroup F] [NormedSpace 𝕜 F]
     [TopologicalSpace H] [TopologicalSpace G]
     {I : ModelWithCorners 𝕜 E H} {J : ModelWithCorners 𝕜 F G}
-    {M N : Type*} [TopologicalSpace M] [ChartedSpace H M]
-    [TopologicalSpace N] [ChartedSpace G N] [IsManifold J 1 N]
+    {M N : Type*} [TopologicalSpace M] [ChartedSpace H M] [IsManifold I ∞ M]
+    [TopologicalSpace N] [ChartedSpace G N] [IsManifold J ∞ N]
     (P : Type*) [NormedAddCommGroup P] [NormedSpace 𝕜 P]
     (ι : TauCeti.SmoothEmbedding I J ∞ M N) : Prop :=
   let hinf : (∞ : ℕ∞ω) ≠ 0 := by simp
   let _ := ι.instTopologicalSpaceNormalBundle (K := P) hinf
-  ∃ e : Trivialization P (π P (fun x ↦ ι.NormalSpace x hinf)),
-    e.baseSet = Set.univ ∧ e.IsLinear 𝕜
+  ∃ (e : Trivialization P (π P (fun x ↦ ι.NormalSpace x hinf))) (he : e.IsLinear 𝕜),
+    let _ := he
+    e.baseSet = Set.univ ∧
+    ∀ (x₀ : M) (U : Set M) (hUopen : IsOpen U)
+      (hU : U ⊆ (chartAt H x₀).source ∩ ι ⁻¹' (chartAt G (ι x₀)).source)
+      (B : P →L[𝕜] F)
+      (hB : ∀ x ∈ U, ((inTangentCoordinates I J _root_.id (ι : M → N)
+        (mfderiv I J (ι : M → N)) x₀ x).coprod B).IsInvertible)
+      (hcoord : Continuous (fun p : U × F ↦
+        (inTangentCoordinates I J _root_.id (ι : M → N)
+          (mfderiv I J (ι : M → N)) x₀ p.1).quotientRangeCoordinate B p.2)),
+      let e' := ι.normalSpaceTrivializationOfComplement hinf x₀ U hUopen hU B hB hcoord
+      ContMDiffOn I 𝓘(𝕜, P →L[𝕜] P) ∞
+        (fun x ↦ (e.coordChangeL 𝕜 e' x : P →L[𝕜] P)) U ∧
+      ContMDiffOn I 𝓘(𝕜, P →L[𝕜] P) ∞
+        (fun x ↦ (e'.coordChangeL 𝕜 e x : P →L[𝕜] P)) U
 
 /-- Unfolding characterization of `HasTrivialNormalBundleWith`. -/
 theorem hasTrivialNormalBundleWith_iff
@@ -241,20 +258,34 @@ theorem hasTrivialNormalBundleWith_iff
     [NormedAddCommGroup F] [NormedSpace 𝕜 F]
     [TopologicalSpace H] [TopologicalSpace G]
     {I : ModelWithCorners 𝕜 E H} {J : ModelWithCorners 𝕜 F G}
-    {M N : Type*} [TopologicalSpace M] [ChartedSpace H M]
-    [TopologicalSpace N] [ChartedSpace G N] [IsManifold J 1 N]
+    {M N : Type*} [TopologicalSpace M] [ChartedSpace H M] [IsManifold I ∞ M]
+    [TopologicalSpace N] [ChartedSpace G N] [IsManifold J ∞ N]
     (P : Type*) [NormedAddCommGroup P] [NormedSpace 𝕜 P]
     (ι : TauCeti.SmoothEmbedding I J ∞ M N) :
     HasTrivialNormalBundleWith P ι ↔
       let hinf : (∞ : ℕ∞ω) ≠ 0 := by simp
       let _ := ι.instTopologicalSpaceNormalBundle (K := P) hinf
-      ∃ e : Trivialization P (π P (fun x ↦ ι.NormalSpace x hinf)),
-        e.baseSet = Set.univ ∧ e.IsLinear 𝕜 :=
+      ∃ (e : Trivialization P (π P (fun x ↦ ι.NormalSpace x hinf))) (he : e.IsLinear 𝕜),
+        let _ := he
+        e.baseSet = Set.univ ∧
+        ∀ (x₀ : M) (U : Set M) (hUopen : IsOpen U)
+          (hU : U ⊆ (chartAt H x₀).source ∩ ι ⁻¹' (chartAt G (ι x₀)).source)
+          (B : P →L[𝕜] F)
+          (hB : ∀ x ∈ U, ((inTangentCoordinates I J _root_.id (ι : M → N)
+            (mfderiv I J (ι : M → N)) x₀ x).coprod B).IsInvertible)
+          (hcoord : Continuous (fun p : U × F ↦
+            (inTangentCoordinates I J _root_.id (ι : M → N)
+              (mfderiv I J (ι : M → N)) x₀ p.1).quotientRangeCoordinate B p.2)),
+          let e' := ι.normalSpaceTrivializationOfComplement hinf x₀ U hUopen hU B hB hcoord
+          ContMDiffOn I 𝓘(𝕜, P →L[𝕜] P) ∞
+            (fun x ↦ (e.coordChangeL 𝕜 e' x : P →L[𝕜] P)) U ∧
+          ContMDiffOn I 𝓘(𝕜, P →L[𝕜] P) ∞
+            (fun x ↦ (e'.coordChangeL 𝕜 e x : P →L[𝕜] P)) U :=
   Iff.rfl
 
 /-- A smooth embedding `ι : M → N` has a **trivial normal bundle** if there exists a normed fiber
-model `P` (in the universe of the ambient model space) for which `ι` admits a global linear normal
-bundle trivialization. -/
+model `P` (in the universe of the ambient model space) for which `ι` admits a global smooth linear
+normal bundle trivialization. -/
 def HasTrivialNormalBundle
     {𝕜 : Type*} [NontriviallyNormedField 𝕜]
     {E : Type*} {F : Type u} {H G : Type*}
@@ -262,11 +293,27 @@ def HasTrivialNormalBundle
     [NormedAddCommGroup F] [NormedSpace 𝕜 F]
     [TopologicalSpace H] [TopologicalSpace G]
     {I : ModelWithCorners 𝕜 E H} {J : ModelWithCorners 𝕜 F G}
-    {M N : Type*} [TopologicalSpace M] [ChartedSpace H M]
-    [TopologicalSpace N] [ChartedSpace G N] [IsManifold J 1 N]
+    {M N : Type*} [TopologicalSpace M] [ChartedSpace H M] [IsManifold I ∞ M]
+    [TopologicalSpace N] [ChartedSpace G N] [IsManifold J ∞ N]
     (ι : TauCeti.SmoothEmbedding I J ∞ M N) : Prop :=
   ∃ (P : Type u) (_ : NormedAddCommGroup P) (_ : NormedSpace 𝕜 P),
     HasTrivialNormalBundleWith P ι
+
+/-- Unfolding characterization of `HasTrivialNormalBundle`. -/
+theorem hasTrivialNormalBundle_iff
+    {𝕜 : Type*} [NontriviallyNormedField 𝕜]
+    {E : Type*} {F : Type u} {H G : Type*}
+    [NormedAddCommGroup E] [NormedSpace 𝕜 E]
+    [NormedAddCommGroup F] [NormedSpace 𝕜 F]
+    [TopologicalSpace H] [TopologicalSpace G]
+    {I : ModelWithCorners 𝕜 E H} {J : ModelWithCorners 𝕜 F G}
+    {M N : Type*} [TopologicalSpace M] [ChartedSpace H M] [IsManifold I ∞ M]
+    [TopologicalSpace N] [ChartedSpace G N] [IsManifold J ∞ N]
+    (ι : TauCeti.SmoothEmbedding I J ∞ M N) :
+    HasTrivialNormalBundle ι ↔
+      ∃ (P : Type u) (_ : NormedAddCommGroup P) (_ : NormedSpace 𝕜 P),
+        HasTrivialNormalBundleWith P ι :=
+  Iff.rfl
 
 /-- Introduce `HasTrivialNormalBundle` from an explicit trivializing fiber model `P`. -/
 theorem hasTrivialNormalBundle_of_with
@@ -276,8 +323,8 @@ theorem hasTrivialNormalBundle_of_with
     [NormedAddCommGroup F] [NormedSpace 𝕜 F]
     [TopologicalSpace H] [TopologicalSpace G]
     {I : ModelWithCorners 𝕜 E H} {J : ModelWithCorners 𝕜 F G}
-    {M N : Type*} [TopologicalSpace M] [ChartedSpace H M]
-    [TopologicalSpace N] [ChartedSpace G N] [IsManifold J 1 N]
+    {M N : Type*} [TopologicalSpace M] [ChartedSpace H M] [IsManifold I ∞ M]
+    [TopologicalSpace N] [ChartedSpace G N] [IsManifold J ∞ N]
     {P : Type u} [NormedAddCommGroup P] [NormedSpace 𝕜 P]
     {ι : TauCeti.SmoothEmbedding I J ∞ M N}
     (h : HasTrivialNormalBundleWith P ι) :
@@ -327,12 +374,14 @@ structure FredholmDeltaFiltrationWith
   trivialNormal_step : ∀ n : ℕ+,
     let _ := cs n
     let _ := cs (n + 1)
+    let _ := isManifold_step n
     let _ := isManifold_step (n + 1)
     HasTrivialNormalBundle
       (TauCeti.SmoothEmbedding.ofIsSmoothEmbedding _ (isSmoothEmbedding_step n))
   /-- Each ambient embedding `M_n ↪ M` has trivial normal bundle. -/
   trivialNormal_ambient : ∀ n : ℕ+,
     let _ := cs n
+    let _ := isManifold_step n
     HasTrivialNormalBundle
       (TauCeti.SmoothEmbedding.ofIsSmoothEmbedding _ (isSmoothEmbedding_ambient n))
   /-- Density of `M_∞ = ⋃ n, M_n` in `M`. -/
@@ -388,28 +437,20 @@ end FredholmDeltaFiltration
 
 section SingletonEmbeddings
 
-private lemma singleton_smoothEmbedding_and_trivialNormal
+private lemma singleton_smoothEmbedding
     {EM EN : Type*} [NormedAddCommGroup EM] [NormedSpace ℝ EM]
     [NormedAddCommGroup EN] [NormedSpace ℝ EN]
-    {M N : Type*} [TopologicalSpace M] [Nonempty M] [TopologicalSpace N]
+    {M N : Type*} [TopologicalSpace M] [TopologicalSpace N]
     [ChartedSpace EM M] [ChartedSpace EN N]
     [IsManifold 𝓘(ℝ, EM) ∞ M] [IsManifold 𝓘(ℝ, EN) ∞ N]
-    {φM : M → EM} (hφM_cont : ContMDiff 𝓘(ℝ, EM) 𝓘(ℝ, EM) ∞ φM)
-    (hφM_eq : ∀ x₀ x : M, chartAt EM x₀ x = φM x)
-    (hφM_src : ∀ x₀ : M, (chartAt EM x₀).source = Set.univ)
-    (hφM_mfderiv : ∀ x : M, mfderiv 𝓘(ℝ, EM) 𝓘(ℝ, EM) φM x = ContinuousLinearMap.id ℝ EM)
-    {φN : N → EN} (hφN_cont : ContMDiff 𝓘(ℝ, EN) 𝓘(ℝ, EN) ∞ φN)
-    (hφN_eq : ∀ y₀ y : N, chartAt EN y₀ y = φN y)
-    (hφN_src : ∀ y₀ : N, (chartAt EN y₀).source = Set.univ)
-    (hφN_mfderiv : ∀ y : N, mfderiv 𝓘(ℝ, EN) 𝓘(ℝ, EN) φN y = ContinuousLinearMap.id ℝ EN)
+    {φM : M → EM} (hφM_eq : ∀ x₀ x : M, chartAt EM x₀ x = φM x)
+    {φN : N → EN} (hφN_eq : ∀ y₀ y : N, chartAt EN y₀ y = φN y)
     {ι : M → N} (hι_emb : Topology.IsEmbedding ι)
     {P : Type*} [NormedAddCommGroup P] [NormedSpace ℝ P]
     (L : EM →L[ℝ] EN) (B : P →L[ℝ] EN)
     (hinv : (L.coprod B).IsInvertible)
     (hcomm : ∀ x : M, φN (ι x) = L (φM x)) :
-    ∃ (hse : Manifold.IsSmoothEmbedding 𝓘(ℝ, EM) 𝓘(ℝ, EN) ∞ ι),
-      HasTrivialNormalBundleWith P
-        (TauCeti.SmoothEmbedding.ofIsSmoothEmbedding ι hse) := by
+    Manifold.IsSmoothEmbedding 𝓘(ℝ, EM) 𝓘(ℝ, EN) ∞ ι := by
   obtain ⟨equiv, hequiv⟩ := hinv
   have hcont_ι : Continuous ι := hι_emb.continuous
   have himm : Manifold.IsImmersionOfComplement P 𝓘(ℝ, EM) 𝓘(ℝ, EN) ∞ ι := by
@@ -431,8 +472,33 @@ private lemma singleton_smoothEmbedding_and_trivialNormal
     have hev : equiv (y, (0 : P)) = (L.coprod B) (y, (0 : P)) :=
       congrArg (fun f : EM × P →L[ℝ] EN ↦ f (y, 0)) hequiv
     rw [hev, ContinuousLinearMap.coprod_apply, map_zero, add_zero]
+  exact ⟨himm.isImmersion, hι_emb⟩
+
+private lemma singleton_smoothEmbedding_and_trivialNormal
+    {EM EN : Type*} [NormedAddCommGroup EM] [NormedSpace ℝ EM] [CompleteSpace EM]
+    [NormedAddCommGroup EN] [NormedSpace ℝ EN]
+    {M N : Type*} [TopologicalSpace M] [Nonempty M] [TopologicalSpace N]
+    [ChartedSpace EM M] [ChartedSpace EN N]
+    [IsManifold 𝓘(ℝ, EM) ∞ M] [IsManifold 𝓘(ℝ, EN) ∞ N]
+    {φM : M → EM} (hφM_cont : ContMDiff 𝓘(ℝ, EM) 𝓘(ℝ, EM) ∞ φM)
+    (hφM_eq : ∀ x₀ x : M, chartAt EM x₀ x = φM x)
+    (hφM_src : ∀ x₀ : M, (chartAt EM x₀).source = Set.univ)
+    (hφM_mfderiv : ∀ x : M, mfderiv 𝓘(ℝ, EM) 𝓘(ℝ, EM) φM x = ContinuousLinearMap.id ℝ EM)
+    {φN : N → EN} (hφN_cont : ContMDiff 𝓘(ℝ, EN) 𝓘(ℝ, EN) ∞ φN)
+    (hφN_eq : ∀ y₀ y : N, chartAt EN y₀ y = φN y)
+    (hφN_src : ∀ y₀ : N, (chartAt EN y₀).source = Set.univ)
+    (hφN_mfderiv : ∀ y : N, mfderiv 𝓘(ℝ, EN) 𝓘(ℝ, EN) φN y = ContinuousLinearMap.id ℝ EN)
+    {ι : M → N} (hι_emb : Topology.IsEmbedding ι)
+    {P : Type*} [NormedAddCommGroup P] [NormedSpace ℝ P] [CompleteSpace P]
+    (L : EM →L[ℝ] EN) (B : P →L[ℝ] EN)
+    (hinv : (L.coprod B).IsInvertible)
+    (hcomm : ∀ x : M, φN (ι x) = L (φM x)) :
+    ∃ (hse : Manifold.IsSmoothEmbedding 𝓘(ℝ, EM) 𝓘(ℝ, EN) ∞ ι),
+      HasTrivialNormalBundleWith P
+        (TauCeti.SmoothEmbedding.ofIsSmoothEmbedding ι hse) := by
+  obtain ⟨equiv, hequiv⟩ := hinv
   have hse : Manifold.IsSmoothEmbedding 𝓘(ℝ, EM) 𝓘(ℝ, EN) ∞ ι :=
-    ⟨himm.isImmersion, hι_emb⟩
+    singleton_smoothEmbedding hφM_eq hφN_eq hι_emb L B ⟨equiv, hequiv⟩ hcomm
   refine ⟨hse, ?_⟩
   let f := TauCeti.SmoothEmbedding.ofIsSmoothEmbedding ι hse
   let x₀ : M := Classical.arbitrary M
@@ -510,10 +576,21 @@ private lemma singleton_smoothEmbedding_and_trivialNormal
     rw [hfun]
     exact (L.quotientRangeCoordinate B).continuous.comp continuous_snd
   dsimp [HasTrivialNormalBundleWith]
-  exact ⟨f.normalSpaceTrivializationOfComplement _ x₀ Set.univ isOpen_univ hUsub B hB hcoord,
-    f.normalSpaceTrivializationOfComplement_baseSet _ x₀ Set.univ isOpen_univ hUsub B hB hcoord,
+  refine ⟨f.normalSpaceTrivializationOfComplement _ x₀ Set.univ isOpen_univ hUsub B hB hcoord,
     f.instIsLinearNormalSpaceTrivializationOfComplement _ x₀ Set.univ isOpen_univ hUsub B hB
-      hcoord⟩
+      hcoord,
+    f.normalSpaceTrivializationOfComplement_baseSet _ x₀ Set.univ isOpen_univ hUsub B hB hcoord,
+    fun x₁ U hUopen hU C hC hcoordC ↦ ?_⟩
+  have hinf_add : (∞ : ℕ∞ω) + 1 = ∞ := by simp
+  have : IsManifold 𝓘(ℝ, EM) ((∞ : ℕ∞ω) + 1) M := hinf_add ▸ ‹IsManifold 𝓘(ℝ, EM) ∞ M›
+  have : IsManifold 𝓘(ℝ, EN) ((∞ : ℕ∞ω) + 1) N := hinf_add ▸ ‹IsManifold 𝓘(ℝ, EN) ∞ N›
+  have h12 := f.contMDiffOn_normalSpaceTrivializationOfComplement_coordChangeL
+    x₀ x₁ Set.univ U isOpen_univ hUopen hUsub hU B C (m := ∞) (by simp) hB hC hcoord hcoordC
+  have h21 := f.contMDiffOn_normalSpaceTrivializationOfComplement_coordChangeL
+    x₁ x₀ U Set.univ hUopen isOpen_univ hU hUsub C B (m := ∞) (by simp) hC hB hcoordC hcoord
+  rw [Set.univ_inter] at h12
+  rw [Set.inter_univ] at h21
+  exact ⟨h12, h21⟩
 
 end SingletonEmbeddings
 
@@ -655,7 +732,7 @@ private lemma mfderiv_glChartMap [CompleteSpace E] (F : NatFlag ℝ E)
   exact mfderiv_extChartAt_self
 
 private lemma finiteGL_ambient_embedding_and_normal [CompleteSpace E] (F : NatFlag ℝ E)
-    (P : NormedPerturbationClass ℝ E) (n : ℕ+) :
+    (P : NormedPerturbationClass ℝ E) [CompleteSpace P.Carrier] (n : ℕ+) :
     let _ := glChartedSpace F P n
     let _ := isManifold_finiteGLSubgroup F P n
     ∃ hse : Manifold.IsSmoothEmbedding (𝓡 (sqDimSeq n)) 𝓘(ℝ, P.Carrier) ∞
@@ -666,6 +743,7 @@ private lemma finiteGL_ambient_embedding_and_normal [CompleteSpace E] (F : NatFl
   let _ := isManifold_finiteGLSubgroup F P n
   have : Nonempty ↥(F.finiteGLSubgroup P n : Set P.FredholmGroup) :=
     ⟨⟨1, (F.finiteGLSubgroup P n).one_mem⟩⟩
+  have : CompleteSpace (F.matrixCompl P n) := (F.isClosed_matrixCompl P n).completeSpace_coe
   let e_n := matrixSubmoduleEuclideanEquiv F P n
   let L : EuclideanSpace ℝ (Fin (sqDimSeq n)) →L[ℝ] P.Carrier :=
     (F.matrixSubmodule P n).subtypeL.comp e_n.symm.toContinuousLinearMap
@@ -704,13 +782,39 @@ theorem isSmoothEmbedding_finiteGL_ambient [CompleteSpace E] (F : NatFlag ℝ E)
     Manifold.IsSmoothEmbedding (𝓡 (sqDimSeq n)) 𝓘(ℝ, P.Carrier) ∞
       (Subtype.val : ↥(F.finiteGLSubgroup P n : Set P.FredholmGroup) → P.FredholmGroup) := by
   let _ := glChartedSpace F P n
-  exact (finiteGL_ambient_embedding_and_normal F P n).1
+  let _ := isManifold_finiteGLSubgroup F P n
+  let e_n := matrixSubmoduleEuclideanEquiv F P n
+  let L : EuclideanSpace ℝ (Fin (sqDimSeq n)) →L[ℝ] P.Carrier :=
+    (F.matrixSubmodule P n).subtypeL.comp e_n.symm.toContinuousLinearMap
+  let B : F.matrixCompl P n →L[ℝ] P.Carrier := (F.matrixCompl P n).subtypeL
+  let equiv : (EuclideanSpace ℝ (Fin (sqDimSeq n)) × F.matrixCompl P n) ≃L[ℝ] P.Carrier :=
+    (e_n.symm.prodCongr (ContinuousLinearEquiv.refl ℝ (F.matrixCompl P n))).trans
+      (Submodule.prodEquivOfIsTopCompl (F.matrixSubmodule P n) (F.matrixCompl P n)
+        (F.isTopCompl_matrixSubmodule_matrixCompl P n))
+  have hequiv : (equiv : _ →L[ℝ] P.Carrier) = L.coprod B := by
+    apply ContinuousLinearMap.ext
+    rintro ⟨v, w⟩
+    change (e_n.symm v : P.Carrier) + (w : P.Carrier) =
+      (L v : P.Carrier) + (B w : P.Carrier)
+    rfl
+  have hcomm : ∀ x : ↥(F.finiteGLSubgroup P n : Set P.FredholmGroup),
+      NormedPerturbationClass.FredholmGroup.toOffset (x : P.FredholmGroup) =
+        L (glChartMap F P n x) := by
+    intro x
+    change x.1.toOffset =
+      ((e_n.symm (e_n ⟨x.1.toOffset, (F.mem_finiteGLSubgroup_iff P n).1 x.2⟩) :
+        F.matrixSubmodule P n) : P.Carrier)
+    rw [e_n.symm_apply_apply]
+  exact singleton_smoothEmbedding (glChartedSpace_chartAt_apply F P n)
+    NormedPerturbationClass.FredholmGroup.chartAt_apply
+    Topology.IsEmbedding.subtypeVal L B ⟨equiv, hequiv⟩ hcomm
 
 /-- The ambient smooth embedding `GL(n) ↪ GL_P(E)` has trivial normal bundle with fiber
 `M^{\infty - n}`. -/
 theorem hasTrivialNormalBundleWith_finiteGL_ambient [CompleteSpace E] (F : NatFlag ℝ E)
-    (P : NormedPerturbationClass ℝ E) (n : ℕ+) :
+    (P : NormedPerturbationClass ℝ E) [CompleteSpace P.Carrier] (n : ℕ+) :
     let _ := glChartedSpace F P n
+    let _ := isManifold_finiteGLSubgroup F P n
     HasTrivialNormalBundleWith (F.matrixCompl P n)
       (TauCeti.SmoothEmbedding.ofIsSmoothEmbedding _
         (isSmoothEmbedding_finiteGL_ambient F P n)) := by
@@ -720,12 +824,14 @@ theorem hasTrivialNormalBundleWith_finiteGL_ambient [CompleteSpace E] (F : NatFl
 
 /-- The ambient smooth embedding `GL(n) ↪ GL_P(E)` has trivial normal bundle. -/
 theorem hasTrivialNormalBundle_finiteGL_ambient [CompleteSpace E] (F : NatFlag ℝ E)
-    (P : NormedPerturbationClass ℝ E) (n : ℕ+) :
+    (P : NormedPerturbationClass ℝ E) [CompleteSpace P.Carrier] (n : ℕ+) :
     let _ := glChartedSpace F P n
+    let _ := isManifold_finiteGLSubgroup F P n
     HasTrivialNormalBundle
       (TauCeti.SmoothEmbedding.ofIsSmoothEmbedding _
         (isSmoothEmbedding_finiteGL_ambient F P n)) := by
   let _ := glChartedSpace F P n
+  let _ := isManifold_finiteGLSubgroup F P n
   exact hasTrivialNormalBundle_of_with (hasTrivialNormalBundleWith_finiteGL_ambient F P n)
 
 private lemma finiteGL_step_embedding_and_normal [CompleteSpace E] (F : NatFlag ℝ E)
@@ -862,6 +968,7 @@ theorem hasTrivialNormalBundleWith_finiteGL_step [CompleteSpace E] (F : NatFlag 
     (P : NormedPerturbationClass ℝ E) (n : ℕ+) :
     let _ := glChartedSpace F P n
     let _ := glChartedSpace F P (n + 1)
+    let _ := isManifold_finiteGLSubgroup F P n
     let _ := isManifold_finiteGLSubgroup F P (n + 1)
     HasTrivialNormalBundleWith
       (EuclideanSpace ℝ (Fin (sqDimSeq (n + 1) - sqDimSeq n)))
@@ -877,11 +984,13 @@ theorem hasTrivialNormalBundle_finiteGL_step [CompleteSpace E] (F : NatFlag ℝ 
     (P : NormedPerturbationClass ℝ E) (n : ℕ+) :
     let _ := glChartedSpace F P n
     let _ := glChartedSpace F P (n + 1)
+    let _ := isManifold_finiteGLSubgroup F P n
     let _ := isManifold_finiteGLSubgroup F P (n + 1)
     HasTrivialNormalBundle
       (TauCeti.SmoothEmbedding.ofIsSmoothEmbedding _ (isSmoothEmbedding_finiteGL_step F P n)) := by
   let _ := glChartedSpace F P n
   let _ := glChartedSpace F P (n + 1)
+  let _ := isManifold_finiteGLSubgroup F P n
   let _ := isManifold_finiteGLSubgroup F P (n + 1)
   exact hasTrivialNormalBundle_of_with (hasTrivialNormalBundleWith_finiteGL_step F P n)
 

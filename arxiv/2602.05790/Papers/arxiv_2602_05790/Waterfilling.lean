@@ -26,7 +26,7 @@ This module formalizes Proposition 2.1 (`\label{prop:oracle_wf}`: lower bound `\
 and re-exported upper bound `\label{eq:ub_wf}` via `WaterfillingUpper`) and the colored-source
 additive rate-distortion characterization (Appendix G `\label{sec:colo_x}`) from Alina Harbuzova,
 Or Ordentlich, and Yury Polyanskiy,
-*"Price of metric universality in vector quantization is at most 0.11 bit"*, `arXiv:2602.05790v1`,
+*"Price of metric universality in vector quantization is at most 0.11 bit"*, `arXiv:2602.05790v2`,
 under standard Lean axioms:
 * **Oracle waterfilling lower bound** (`oracleQuantizer_distortion_ge_wfDistortion`,
   `oracleQuantizer_distortion_ge_wfDistortion_exactRate`): for any positive semidefinite

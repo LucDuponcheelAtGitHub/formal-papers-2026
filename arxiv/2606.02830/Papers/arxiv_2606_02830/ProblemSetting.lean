@@ -59,7 +59,7 @@ Fazla and Hashemi (`arXiv:2606.02830v1`).
   Algorithm 5 (`alg:select-hist`, `selectHist`).
 -/
 
-@[expose] public section
+public section
 
 open Filter MeasureTheory ProbabilityTheory Real
 open scoped BigOperators RealInnerProductSpace Topology
@@ -71,17 +71,17 @@ namespace Papers.arxiv_2606_02830
 section DatasetStructure
 
 /-- Predicate asserting that every coordinate of `v : ι → ℝ` lies in `{-1, 1}`. -/
-def IsBinarySign {ι : Type*} (v : ι → ℝ) : Prop :=
+@[expose] def IsBinarySign {ι : Type*} (v : ι → ℝ) : Prop :=
   ∀ i, v i = 1 ∨ v i = -1
 
 /-- Unfolding lemma for `IsBinarySign`. -/
 lemma isBinarySign_def {ι : Type*} (v : ι → ℝ) :
-    IsBinarySign v = (∀ i, v i = 1 ∨ v i = -1) := rfl
+    IsBinarySign v = (∀ i, v i = 1 ∨ v i = -1) := by rfl
 
 /-- Characterization of `IsBinarySign`. -/
 @[simp, grind =]
 lemma isBinarySign_iff {ι : Type*} (v : ι → ℝ) :
-    IsBinarySign v ↔ ∀ i, v i = 1 ∨ v i = -1 := Iff.rfl
+    IsBinarySign v ↔ ∀ i, v i = 1 ∨ v i = -1 := by exact Iff.rfl
 
 /-- Every coordinate of a binary sign vector squares to `1`. -/
 lemma IsBinarySign.sq_eq_one {ι : Type*} {v : ι → ℝ} (hv : IsBinarySign v) (i : ι) :
@@ -128,12 +128,12 @@ lemma IsBinarySign.mul_eq_neg_one_iff {ι : Type*} {u v : ι → ℝ}
   rcases hu i with h1 | h1 <;> rcases hv i with h2 | h2 <;> simp [h1, h2]; norm_num
 
 /-- Majority group `G₁ = {i : y i = a i}`. -/
-noncomputable def majorityGroup {n : ℕ} (y a : Fin n → ℝ) : Finset (Fin n) :=
+@[expose] noncomputable def majorityGroup {n : ℕ} (y a : Fin n → ℝ) : Finset (Fin n) :=
   Finset.univ.filter fun i ↦ y i = a i
 
 /-- Unfolding lemma for `majorityGroup`. -/
 lemma majorityGroup_def {n : ℕ} (y a : Fin n → ℝ) :
-    majorityGroup y a = Finset.univ.filter fun i ↦ y i = a i := rfl
+    majorityGroup y a = Finset.univ.filter fun i ↦ y i = a i := by rfl
 
 /-- Membership characterization for `majorityGroup`. -/
 @[simp, grind =]
@@ -142,12 +142,12 @@ lemma mem_majorityGroup_iff {n : ℕ} (y a : Fin n → ℝ) (i : Fin n) :
   simp [majorityGroup_def]
 
 /-- Minority group `G₂ = {i : y i = -a i}`. -/
-noncomputable def minorityGroup {n : ℕ} (y a : Fin n → ℝ) : Finset (Fin n) :=
+@[expose] noncomputable def minorityGroup {n : ℕ} (y a : Fin n → ℝ) : Finset (Fin n) :=
   Finset.univ.filter fun i ↦ y i = -a i
 
 /-- Unfolding lemma for `minorityGroup`. -/
 lemma minorityGroup_def {n : ℕ} (y a : Fin n → ℝ) :
-    minorityGroup y a = Finset.univ.filter fun i ↦ y i = -a i := rfl
+    minorityGroup y a = Finset.univ.filter fun i ↦ y i = -a i := by rfl
 
 /-- Membership characterization for `minorityGroup`. -/
 @[simp, grind =]
@@ -156,12 +156,12 @@ lemma mem_minorityGroup_iff {n : ℕ} (y a : Fin n → ℝ) (i : Fin n) :
   simp [minorityGroup_def]
 
 /-- Empirical majority fraction `α = |G₁| / n`. -/
-noncomputable def majorityFraction {n : ℕ} (y a : Fin n → ℝ) : ℝ :=
+@[expose] noncomputable def majorityFraction {n : ℕ} (y a : Fin n → ℝ) : ℝ :=
   ((majorityGroup y a).card : ℝ) / (n : ℝ)
 
 /-- Unfolding lemma for `majorityFraction`. -/
 lemma majorityFraction_def {n : ℕ} (y a : Fin n → ℝ) :
-    majorityFraction y a = ((majorityGroup y a).card : ℝ) / (n : ℝ) := rfl
+    majorityFraction y a = ((majorityGroup y a).card : ℝ) / (n : ℝ) := by rfl
 
 /-- Majority and minority groups are disjoint whenever `a i ≠ 0` everywhere. -/
 lemma majorityGroup_disjoint {n : ℕ} {y a : Fin n → ℝ} (ha : IsBinarySign a) :
@@ -216,20 +216,20 @@ theorem sum_spurious_mul_label_eq_sub {n : ℕ} {y a : Fin n → ℝ}
 /-- Spurious dataset structure matching Assumption 3 (`assum:data_structure`):
 nonempty dataset of size `n` with binary sign labels `y`, binary sign spurious attributes `a`,
 and empirical majority fraction `α ∈ (1/2, 1]`. -/
-def IsSpuriousDataset (n : ℕ) (y a : Fin n → ℝ) (α : ℝ) : Prop :=
+@[expose] def IsSpuriousDataset (n : ℕ) (y a : Fin n → ℝ) (α : ℝ) : Prop :=
   0 < n ∧ IsBinarySign y ∧ IsBinarySign a ∧
     α = majorityFraction y a ∧ 1 / 2 < α ∧ α ≤ 1
 
 /-- Unfolding lemma for `IsSpuriousDataset`. -/
 lemma isSpuriousDataset_def (n : ℕ) (y a : Fin n → ℝ) (α : ℝ) :
     IsSpuriousDataset n y a α = (0 < n ∧ IsBinarySign y ∧ IsBinarySign a ∧
-      α = majorityFraction y a ∧ 1 / 2 < α ∧ α ≤ 1) := rfl
+      α = majorityFraction y a ∧ 1 / 2 < α ∧ α ≤ 1) := by rfl
 
 /-- Characterization of `IsSpuriousDataset`. -/
 @[simp, grind =]
 lemma isSpuriousDataset_iff (n : ℕ) (y a : Fin n → ℝ) (α : ℝ) :
     IsSpuriousDataset n y a α ↔ 0 < n ∧ IsBinarySign y ∧ IsBinarySign a ∧
-      α = majorityFraction y a ∧ 1 / 2 < α ∧ α ≤ 1 := Iff.rfl
+      α = majorityFraction y a ∧ 1 / 2 < α ∧ α ≤ 1 := by exact Iff.rfl
 
 /-- Under `IsSpuriousDataset`, `∑ i, a i * y i = n * (2 * α - 1)`. -/
 theorem sum_spurious_mul_label_eq {n : ℕ} {y a : Fin n → ℝ} {α : ℝ}
@@ -261,19 +261,19 @@ end DatasetStructure
 section LossAndMetrics
 
 /-- Binary logistic loss `ℓ(y, h) = log (1 + exp (-y * h))`. -/
-noncomputable def logisticLoss (y h : ℝ) : ℝ :=
+@[expose] noncomputable def logisticLoss (y h : ℝ) : ℝ :=
   Real.log (1 + Real.exp (-y * h))
 
 /-- Unfolding lemma for `logisticLoss`. -/
 lemma logisticLoss_def (y h : ℝ) :
-    logisticLoss y h = Real.log (1 + Real.exp (-y * h)) := rfl
+    logisticLoss y h = Real.log (1 + Real.exp (-y * h)) := by rfl
 
 /-- Margin logistic loss `ℓ(m) = log (1 + exp (-m))`. -/
-noncomputable def marginLoss (m : ℝ) : ℝ :=
+@[expose] noncomputable def marginLoss (m : ℝ) : ℝ :=
   Real.log (1 + Real.exp (-m))
 
 /-- Unfolding lemma for `marginLoss`. -/
-lemma marginLoss_def (m : ℝ) : marginLoss m = Real.log (1 + Real.exp (-m)) := rfl
+lemma marginLoss_def (m : ℝ) : marginLoss m = Real.log (1 + Real.exp (-m)) := by rfl
 
 /-- `logisticLoss y h` equals `marginLoss (y * h)`. -/
 @[simp]
@@ -315,12 +315,12 @@ theorem marginLoss_gt_log_two_iff {m : ℝ} : Real.log 2 < marginLoss m ↔ m < 
   exact strictAnti_marginLoss.lt_iff_gt
 
 /-- Derivative of `logisticLoss y` with respect to logit `h`: `-y * σ(-y * h)`. -/
-noncomputable def logisticLossDeriv (y h : ℝ) : ℝ :=
+@[expose] noncomputable def logisticLossDeriv (y h : ℝ) : ℝ :=
   -y * Real.sigmoid (-y * h)
 
 /-- Unfolding lemma for `logisticLossDeriv`. -/
 lemma logisticLossDeriv_def (y h : ℝ) :
-    logisticLossDeriv y h = -y * Real.sigmoid (-y * h) := rfl
+    logisticLossDeriv y h = -y * Real.sigmoid (-y * h) := by rfl
 
 /-- Exact derivative of `h ↦ logisticLoss y h`. -/
 theorem hasDerivAt_logisticLoss (y h : ℝ) :
@@ -347,14 +347,14 @@ lemma abs_logisticLossDeriv_le (y h : ℝ) : |logisticLossDeriv y h| ≤ |y| := 
     _ = |y| := mul_one _
 
 /-- Empirical risk minimization (ERM) objective `(1 / n) ∑ i, ℓ (y i) (f (x i) w)`. -/
-noncomputable def ermLoss {X P : Type*} {n : ℕ} (ℓ : ℝ → ℝ → ℝ) (f : X → P → ℝ)
+@[expose] noncomputable def ermLoss {X P : Type*} {n : ℕ} (ℓ : ℝ → ℝ → ℝ) (f : X → P → ℝ)
     (x : Fin n → X) (y : Fin n → ℝ) (w : P) : ℝ :=
   (n : ℝ)⁻¹ * ∑ i : Fin n, ℓ (y i) (f (x i) w)
 
 /-- Unfolding lemma for `ermLoss`. -/
 lemma ermLoss_def {X P : Type*} {n : ℕ} (ℓ : ℝ → ℝ → ℝ) (f : X → P → ℝ)
     (x : Fin n → X) (y : Fin n → ℝ) (w : P) :
-    ermLoss ℓ f x y w = (n : ℝ)⁻¹ * ∑ i : Fin n, ℓ (y i) (f (x i) w) := rfl
+    ermLoss ℓ f x y w = (n : ℝ)⁻¹ * ∑ i : Fin n, ℓ (y i) (f (x i) w) := by rfl
 
 /-- Weighted mini-batch loss `∑ i ∈ B, λ i * ℓ (y i) (f (x i) w)` (Eq. (1),
 `eq:mini_batch_loss`). -/
@@ -365,7 +365,7 @@ noncomputable def miniBatchLoss {X P ι : Type*} (B : Finset ι) (lam : ι → �
 /-- Unfolding lemma for `miniBatchLoss`. -/
 lemma miniBatchLoss_def {X P ι : Type*} (B : Finset ι) (lam : ι → ℝ)
     (ℓ : ℝ → ℝ → ℝ) (f : X → P → ℝ) (x : ι → X) (y : ι → ℝ) (w : P) :
-    miniBatchLoss B lam ℓ f x y w = ∑ i ∈ B, lam i * ℓ (y i) (f (x i) w) := rfl
+    miniBatchLoss B lam ℓ f x y w = ∑ i ∈ B, lam i * ℓ (y i) (f (x i) w) := by rfl
 
 /-- Single stochastic gradient descent (SGD) parameter update `w - η • gradL`. -/
 def sgdStep {P : Type*} [Sub P] [SMul ℝ P] (η : ℝ) (gradL w : P) : P :=
@@ -373,7 +373,7 @@ def sgdStep {P : Type*} [Sub P] [SMul ℝ P] (η : ℝ) (gradL w : P) : P :=
 
 /-- Unfolding lemma for `sgdStep`. -/
 lemma sgdStep_def {P : Type*} [Sub P] [SMul ℝ P] (η : ℝ) (gradL w : P) :
-    sgdStep η gradL w = w - η • gradL := rfl
+    sgdStep η gradL w = w - η • gradL := by rfl
 
 /-- Measure-theoretic average test accuracy `P.real {ω | pred ω = y ω}`. -/
 noncomputable def testAcc {Ω ι : Type*} [MeasurableSpace Ω]
@@ -383,7 +383,7 @@ noncomputable def testAcc {Ω ι : Type*} [MeasurableSpace Ω]
 /-- Unfolding lemma for `testAcc`. -/
 lemma testAcc_def {Ω ι : Type*} [MeasurableSpace Ω]
     (P : Measure Ω) (pred y : Ω → ι) :
-    testAcc P pred y = P.real {ω | pred ω = y ω} := rfl
+    testAcc P pred y = P.real {ω | pred ω = y ω} := by rfl
 
 /-- Group-conditioned test accuracy `(P[| {ω | y ω = y₀ ∧ a ω = a₀}]).real {ω | pred ω = y ω}`. -/
 noncomputable def groupAcc {Ω ι κ : Type*} [MeasurableSpace Ω]
@@ -393,7 +393,7 @@ noncomputable def groupAcc {Ω ι κ : Type*} [MeasurableSpace Ω]
 /-- Unfolding lemma for `groupAcc`. -/
 lemma groupAcc_def {Ω ι κ : Type*} [MeasurableSpace Ω]
     (P : Measure Ω) (pred y : Ω → ι) (a : Ω → κ) (y₀ : ι) (a₀ : κ) :
-    groupAcc P pred y a y₀ a₀ = (P[|{ω | y ω = y₀ ∧ a ω = a₀}]).real {ω | pred ω = y ω} := rfl
+    groupAcc P pred y a y₀ a₀ = (P[|{ω | y ω = y₀ ∧ a ω = a₀}]).real {ω | pred ω = y ω} := by rfl
 
 /-- Worst-group accuracy (WGA) across the four `(y₀, a₀) ∈ {±1} × {±1}` groups. -/
 noncomputable def testWGA {Ω : Type*} [MeasurableSpace Ω]
@@ -406,7 +406,7 @@ lemma testWGA_def {Ω : Type*} [MeasurableSpace Ω]
     (P : Measure Ω) (pred y a : Ω → ℝ) :
     testWGA P pred y a =
       min (min (groupAcc P pred y a 1 1) (groupAcc P pred y a 1 (-1)))
-          (min (groupAcc P pred y a (-1) 1) (groupAcc P pred y a (-1) (-1))) := rfl
+          (min (groupAcc P pred y a (-1) 1) (groupAcc P pred y a (-1) (-1))) := by rfl
 
 /-- `testWGA` is bounded above by the accuracy on every `(y₀, a₀)` group in `{±1} × {±1}`. -/
 theorem testWGA_le_groupAcc {Ω : Type*} [MeasurableSpace Ω]
@@ -427,7 +427,7 @@ noncomputable def finiteGroupAcc {n : ℕ} (pred y a : Fin n → ℝ) (y₀ a₀
 /-- Unfolding lemma for `finiteGroupAcc`. -/
 lemma finiteGroupAcc_def {n : ℕ} (pred y a : Fin n → ℝ) (y₀ a₀ : ℝ) :
     finiteGroupAcc pred y a y₀ a₀ =
-      classificationAccuracy (Finset.univ.filter fun i ↦ y i = y₀ ∧ a i = a₀) pred y := rfl
+      classificationAccuracy (Finset.univ.filter fun i ↦ y i = y₀ ∧ a i = a₀) pred y := by rfl
 
 /-- Finite-sample worst-group accuracy over `(±1, ±1)` groups. -/
 noncomputable def finiteWGA {n : ℕ} (pred y a : Fin n → ℝ) : ℝ :=
@@ -438,7 +438,7 @@ noncomputable def finiteWGA {n : ℕ} (pred y a : Fin n → ℝ) : ℝ :=
 lemma finiteWGA_def {n : ℕ} (pred y a : Fin n → ℝ) :
     finiteWGA pred y a =
       min (min (finiteGroupAcc pred y a 1 1) (finiteGroupAcc pred y a 1 (-1)))
-          (min (finiteGroupAcc pred y a (-1) 1) (finiteGroupAcc pred y a (-1) (-1))) := rfl
+          (min (finiteGroupAcc pred y a (-1) 1) (finiteGroupAcc pred y a (-1) (-1))) := by rfl
 
 /-- `finiteWGA` lies in `[0, 1]`. -/
 theorem finiteWGA_mem_Icc {n : ℕ} (pred y a : Fin n → ℝ) :
@@ -463,7 +463,7 @@ noncomputable def stageOneWeight (loss : ℝ) (medLoss : ℝ) : ℝ :=
 
 /-- Unfolding lemma for `stageOneWeight`. -/
 lemma stageOneWeight_def (loss medLoss : ℝ) :
-    stageOneWeight loss medLoss = Real.exp (-(loss / medLoss)) := rfl
+    stageOneWeight loss medLoss = Real.exp (-(loss / medLoss)) := by rfl
 
 /-- Stage-1 sample weights are strictly positive. -/
 lemma stageOneWeight_pos (loss medLoss : ℝ) : 0 < stageOneWeight loss medLoss :=
@@ -484,7 +484,7 @@ noncomputable def stageTwoBatchLoss {X P ι : Type*} (B : Finset ι) (lam : ι �
 lemma stageTwoBatchLoss_def {X P ι : Type*} (B : Finset ι) (lam : ι → ℝ)
     (ℓ : ℝ → ℝ → ℝ) (fc : X → P → ℝ) (fsProb : X → ℝ) (x : ι → X) (y : ι → ℝ) (wc : P) :
     stageTwoBatchLoss B lam ℓ fc fsProb x y wc =
-      ∑ i ∈ B, lam i * ℓ (y i) (fc (x i) wc + Real.log (fsProb (x i))) := rfl
+      ∑ i ∈ B, lam i * ℓ (y i) (fc (x i) wc + Real.log (fsProb (x i))) := by rfl
 
 /-- Feldman's memorization score `P_{D}(correct on i) - P_{D \ i}(correct on i)` (Appendix B). -/
 noncomputable def memScore {Ω : Type*} [MeasurableSpace Ω]
@@ -494,7 +494,7 @@ noncomputable def memScore {Ω : Type*} [MeasurableSpace Ω]
 /-- Unfolding lemma for `memScore`. -/
 lemma memScore_def {Ω : Type*} [MeasurableSpace Ω]
     (P_full P_loo : Measure Ω) (correct : Ω → Prop) :
-    memScore P_full P_loo correct = P_full.real {ω | correct ω} - P_loo.real {ω | correct ω} :=
+    memScore P_full P_loo correct = P_full.real {ω | correct ω} - P_loo.real {ω | correct ω} := by
   rfl
 
 /-- For probability measures, `memScore` lies in `[-1, 1]`. -/
@@ -515,20 +515,33 @@ noncomputable def csl (T : ℕ) (ℓ : ℝ → ℝ → ℝ) (y : ℝ) (traj : Fi
 
 /-- Unfolding lemma for `csl`. -/
 lemma csl_def (T : ℕ) (ℓ : ℝ → ℝ → ℝ) (y : ℝ) (traj : Fin T → ℝ) :
-    csl T ℓ y traj = (T : ℝ)⁻¹ * ∑ t : Fin T, ℓ y (traj t) := rfl
+    csl T ℓ y traj = (T : ℝ)⁻¹ * ∑ t : Fin T, ℓ y (traj t) := by rfl
 
 /-- Spurious component `TCSL_s(x)` of Two-Stage Cumulative Sample Loss (Section 3.2). -/
-noncomputable def tcslS (Ts : ℕ) (ℓ : ℝ → ℝ → ℝ) (y : ℝ) (trajS : Fin Ts → ℝ) : ℝ :=
+@[expose] noncomputable def tcslS (Ts : ℕ) (ℓ : ℝ → ℝ → ℝ) (y : ℝ) (trajS : Fin Ts → ℝ) : ℝ :=
   csl Ts ℓ y trajS
 
+/-- Unfolding lemma for `tcslS`. -/
+lemma tcslS_def (Ts : ℕ) (ℓ : ℝ → ℝ → ℝ) (y : ℝ) (trajS : Fin Ts → ℝ) :
+    tcslS Ts ℓ y trajS = csl Ts ℓ y trajS := by rfl
+
 /-- Core component `TCSL_c(x)` of Two-Stage Cumulative Sample Loss (Section 3.2). -/
-noncomputable def tcslC (Tc : ℕ) (ℓ : ℝ → ℝ → ℝ) (y : ℝ) (trajC : Fin Tc → ℝ) : ℝ :=
+@[expose] noncomputable def tcslC (Tc : ℕ) (ℓ : ℝ → ℝ → ℝ) (y : ℝ) (trajC : Fin Tc → ℝ) : ℝ :=
   csl Tc ℓ y trajC
 
+/-- Unfolding lemma for `tcslC`. -/
+lemma tcslC_def (Tc : ℕ) (ℓ : ℝ → ℝ → ℝ) (y : ℝ) (trajC : Fin Tc → ℝ) :
+    tcslC Tc ℓ y trajC = csl Tc ℓ y trajC := by rfl
+
 /-- Two-Stage Cumulative Sample Loss pair `(TCSL_s(x), TCSL_c(x))`. -/
-noncomputable def tcsl (Ts Tc : ℕ) (ℓ : ℝ → ℝ → ℝ) (y : ℝ)
+@[expose] noncomputable def tcsl (Ts Tc : ℕ) (ℓ : ℝ → ℝ → ℝ) (y : ℝ)
     (trajS : Fin Ts → ℝ) (trajC : Fin Tc → ℝ) : ℝ × ℝ :=
   (tcslS Ts ℓ y trajS, tcslC Tc ℓ y trajC)
+
+/-- Unfolding lemma for `tcsl`. -/
+lemma tcsl_def (Ts Tc : ℕ) (ℓ : ℝ → ℝ → ℝ) (y : ℝ)
+    (trajS : Fin Ts → ℝ) (trajC : Fin Tc → ℝ) :
+    tcsl Ts Tc ℓ y trajS trajC = (tcslS Ts ℓ y trajS, tcslC Tc ℓ y trajC) := by rfl
 
 /-- Nonnegativity of `csl` for nonnegative loss functions. -/
 lemma csl_nonneg (T : ℕ) {ℓ : ℝ → ℝ → ℝ} (hℓ : ∀ y h, 0 ≤ ℓ y h)
@@ -562,13 +575,13 @@ noncomputable def weightedClusterWCSS [NormedAddCommGroup E]
 
 /-- Unfolding lemma for `weightedClusterWCSS`. -/
 lemma weightedClusterWCSS_def [NormedAddCommGroup E] (w : κ → ℝ) (s : Finset κ) (x : κ → E) :
-    weightedClusterWCSS w s x = fun μ ↦ ∑ k ∈ s, w k * ‖x k - μ‖ ^ 2 := rfl
+    weightedClusterWCSS w s x = fun μ ↦ ∑ k ∈ s, w k * ‖x k - μ‖ ^ 2 := by rfl
 
 /-- Pointwise evaluation of `weightedClusterWCSS`. -/
 @[simp, grind =]
 lemma weightedClusterWCSS_apply [NormedAddCommGroup E]
     (w : κ → ℝ) (s : Finset κ) (x : κ → E) (μ : E) :
-    weightedClusterWCSS w s x μ = ∑ k ∈ s, w k * ‖x k - μ‖ ^ 2 := rfl
+    weightedClusterWCSS w s x μ = ∑ k ∈ s, w k * ‖x k - μ‖ ^ 2 := by rfl
 
 /-- Weighted mean centroid `(∑ k ∈ s, w k)⁻¹ • ∑ k ∈ s, w k • x k` (Algorithm 3 update step). -/
 noncomputable def weightedCentroid [AddCommGroup E] [Module ℝ E]
@@ -578,7 +591,7 @@ noncomputable def weightedCentroid [AddCommGroup E] [Module ℝ E]
 /-- Unfolding lemma for `weightedCentroid`. -/
 lemma weightedCentroid_def [AddCommGroup E] [Module ℝ E]
     (w : κ → ℝ) (s : Finset κ) (x : κ → E) :
-    weightedCentroid w s x = (∑ k ∈ s, w k)⁻¹ • ∑ k ∈ s, w k • x k := rfl
+    weightedCentroid w s x = (∑ k ∈ s, w k)⁻¹ • ∑ k ∈ s, w k • x k := by rfl
 
 /-- Weighted deviations from `weightedCentroid` sum to zero when total weight is nonzero. -/
 theorem sum_smul_sub_weightedCentroid [AddCommGroup E] [Module ℝ E]
@@ -627,7 +640,7 @@ noncomputable def weightedPartitionWCSS [NormedAddCommGroup E]
 /-- Unfolding lemma for `weightedPartitionWCSS`. -/
 lemma weightedPartitionWCSS_def [NormedAddCommGroup E]
     (w : κ → ℝ) (C : Finset α) (K : α → Finset κ) (x : κ → E) (μ : α → E) :
-    weightedPartitionWCSS w C K x μ = ∑ c ∈ C, weightedClusterWCSS w (K c) x (μ c) := rfl
+    weightedPartitionWCSS w C K x μ = ∑ c ∈ C, weightedClusterWCSS w (K c) x (μ c) := by rfl
 
 /-- Voronoi reassignment in `wKMeans` monotonically non-increases `weightedPartitionWCSS`. -/
 theorem weightedPartitionWCSS_voronoiCluster_le [NormedAddCommGroup E]
@@ -686,7 +699,7 @@ def selectBot {α : Type*} (G : List α) (nTilde : ℕ) : List α :=
 
 /-- Unfolding lemma for `selectBot`. -/
 lemma selectBot_def {α : Type*} (G : List α) (nTilde : ℕ) :
-    selectBot G nTilde = G.take nTilde := rfl
+    selectBot G nTilde = G.take nTilde := by rfl
 
 /-- Length of `selectBot G nTilde`. -/
 @[simp]
@@ -695,7 +708,7 @@ lemma selectBot_length {α : Type*} (G : List α) (nTilde : ℕ) :
   List.length_take
 
 /-- Partition a list into `B` contiguous bins of approximately equal size for `SelectHist`. -/
-def equalSizeBins {α : Type*} (G : List α) (B : ℕ) : List (List α) :=
+@[expose] def equalSizeBins {α : Type*} (G : List α) (B : ℕ) : List (List α) :=
   if B = 0 then []
   else
     let q := G.length / B
@@ -705,8 +718,20 @@ def equalSizeBins {α : Type*} (G : List α) (B : ℕ) : List (List α) :=
       let sz := q + if b.1 < r then 1 else 0
       (G.drop start).take sz
 
+/-- Unfolding lemma for `equalSizeBins`. -/
+lemma equalSizeBins_def {α : Type*} (G : List α) (B : ℕ) :
+    equalSizeBins G B =
+      if B = 0 then []
+      else
+        let q := G.length / B
+        let r := G.length % B
+        List.ofFn fun b : Fin B ↦
+          let start := b.1 * q + min b.1 r
+          let sz := q + if b.1 < r then 1 else 0
+          (G.drop start).take sz := by rfl
+
 /-- Round-robin pop across bins used by `SelectHist` (Algorithm 5). -/
-def roundRobinSelect {α : Type*} : List (List α) → ℕ → ℕ → List α
+@[expose] def roundRobinSelect {α : Type*} : List (List α) → ℕ → ℕ → List α
   | _, 0, _ => []
   | _, _, 0 => []
   | bins, nTilde + 1, fuel + 1 =>
@@ -719,8 +744,12 @@ def roundRobinSelect {α : Type*} : List (List α) → ℕ → ℕ → List α
         takeNow
 
 /-- Histogram-based selection `SelectHist(G, ñ, B)` (Algorithm 5). -/
-def selectHist {α : Type*} (G : List α) (nTilde B : ℕ) : List α :=
+@[expose] def selectHist {α : Type*} (G : List α) (nTilde B : ℕ) : List α :=
   roundRobinSelect (equalSizeBins G B) nTilde (G.length + 1)
+
+/-- Unfolding lemma for `selectHist`. -/
+lemma selectHist_def {α : Type*} (G : List α) (nTilde B : ℕ) :
+    selectHist G nTilde B = roundRobinSelect (equalSizeBins G B) nTilde (G.length + 1) := by rfl
 
 /-- Length of `roundRobinSelect` is bounded above by the quota `nTilde`. -/
 lemma roundRobinSelect_length_le {α : Type*} (bins : List (List α)) (nTilde fuel : ℕ) :
@@ -775,18 +804,31 @@ lemma selectHist_length_le {α : Type*} (G : List α) (nTilde B : ℕ) :
 /-- Deterministic Stage-2 fill step of TCSL-guided Coreset Selection (Algorithm 2):
 given sorted `gLow`, remaining quota `nTilde`, selection ratio `r`, threshold `τ`, and bin count
 `B`, select via `selectBot` when `r ≥ τ` and `selectHist` otherwise. -/
-noncomputable def tcslCoresetStageTwo {α : Type*} (gLow : List α) (nTilde : ℕ) (r τ : ℝ) (B : ℕ) :
-    List α :=
+@[expose] noncomputable def tcslCoresetStageTwo {α : Type*} (gLow : List α) (nTilde : ℕ) (r τ : ℝ)
+    (B : ℕ) : List α :=
   if τ ≤ r then selectBot gLow nTilde else selectHist gLow nTilde B
+
+/-- Unfolding lemma for `tcslCoresetStageTwo`. -/
+lemma tcslCoresetStageTwo_def {α : Type*} (gLow : List α) (nTilde : ℕ) (r τ : ℝ) (B : ℕ) :
+    tcslCoresetStageTwo gLow nTilde r τ B =
+      if τ ≤ r then selectBot gLow nTilde else selectHist gLow nTilde B := by rfl
 
 /-- Full TCSL-guided Coreset Selection combining a Stage-1 selection `dHigh` from `G_high` with
 Stage-2 quota completion from `G_low` (Algorithm 2, `alg:tcsl_coreset`). -/
-noncomputable def tcslCoreset {α : Type*} (dHigh gLow : List α) (targetSize : ℕ) (r τ : ℝ)
-    (B : ℕ) : List α :=
+@[expose] noncomputable def tcslCoreset {α : Type*} (dHigh gLow : List α) (targetSize : ℕ)
+    (r τ : ℝ) (B : ℕ) : List α :=
   if dHigh.length < targetSize then
     dHigh ++ tcslCoresetStageTwo gLow (targetSize - dHigh.length) r τ B
   else
     dHigh.take targetSize
+
+/-- Unfolding lemma for `tcslCoreset`. -/
+lemma tcslCoreset_def {α : Type*} (dHigh gLow : List α) (targetSize : ℕ) (r τ : ℝ) (B : ℕ) :
+    tcslCoreset dHigh gLow targetSize r τ B =
+      if dHigh.length < targetSize then
+        dHigh ++ tcslCoresetStageTwo gLow (targetSize - dHigh.length) r τ B
+      else
+        dHigh.take targetSize := by rfl
 
 /-- Total size of `tcslCoreset` never exceeds `targetSize`. -/
 theorem tcslCoreset_length_le {α : Type*} (dHigh gLow : List α) (targetSize : ℕ)
@@ -809,53 +851,67 @@ end CoresetAlgorithms
 
 section Witnesses
 
-/-- Concrete `Fin 4` spurious dataset (`3` majority samples with `a = y` and `1` minority sample
-with `a = -y`, `α = 3 / 4 > 1 / 2`) witnessing joint satisfiability of `IsSpuriousDataset`,
-`sum_spurious_mul_label_eq`, `finiteGroupAcc`, and `finiteWGA`. -/
+/-- Concrete `Fin 6` spurious dataset (`4` majority samples with `a = y` and `2` minority samples
+with `a = -y`, `α = 2 / 3 > 1 / 2`) in which all four `(±1, ±1)` groups are nonempty, witnessing
+joint satisfiability of `IsSpuriousDataset`, `sum_spurious_mul_label_eq`, `finiteGroupAcc`, and
+non-vacuous `finiteWGA` (`1` for the oracle predictor `y` and `0` for the spurious predictor
+`pred = a`). -/
 theorem exists_nontrivial_spuriousDataset_witness :
-    ∃ (y a pred : Fin 4 → ℝ),
-      IsSpuriousDataset 4 y a (3 / 4) ∧
-      ∑ i : Fin 4, a i * y i = 2 ∧
+    ∃ (y a pred : Fin 6 → ℝ),
+      IsSpuriousDataset 6 y a (2 / 3) ∧
+      ∑ i : Fin 6, a i * y i = 2 ∧
+      finiteWGA y y a = 1 ∧
       finiteGroupAcc pred y a 1 1 = 1 ∧
       finiteWGA pred y a = 0 := by
-  let y : Fin 4 → ℝ := ![1, 1, -1, 1]
-  let a : Fin 4 → ℝ := ![1, 1, -1, -1]
-  let pred : Fin 4 → ℝ := ![1, 1, -1, -1]
-  refine ⟨y, a, pred, ?_, ?_, ?_, ?_⟩
+  let y : Fin 6 → ℝ := ![1, 1, 1, -1, -1, -1]
+  let a : Fin 6 → ℝ := ![1, 1, -1, -1, -1, 1]
+  let pred : Fin 6 → ℝ := ![1, 1, -1, -1, -1, 1]
+  refine ⟨y, a, pred, ?_, ?_, ?_, ?_, ?_⟩
   · refine ⟨by norm_num, ?_, ?_, ?_, by norm_num, by norm_num⟩
     · intro i; fin_cases i <;> simp [y]
     · intro i; fin_cases i <;> simp [a]
     · rw [majorityFraction_def, majorityGroup_def]
-      have hcard : (Finset.univ.filter fun i : Fin 4 ↦ y i = a i).card = 3 := by
-        rw [Finset.card_filter, Fin.sum_univ_four]
-        simp only [y, a, Matrix.cons_val_zero, Matrix.cons_val_one, Matrix.cons_val_two,
-          Matrix.cons_val_three]
+      have hcard : (Finset.univ.filter fun i : Fin 6 ↦ y i = a i).card = 4 := by
+        rw [Finset.card_filter, Fin.sum_univ_six]
+        simp [y, a]
         norm_num
       rw [hcard]
       norm_num
-  · simp [Fin.sum_univ_four, y, a]
+  · simp [Fin.sum_univ_six, y, a]
+    norm_num
+  · have hgrp : ∀ y₀ a₀ : ℝ, (y₀ = 1 ∨ y₀ = -1) → (a₀ = 1 ∨ a₀ = -1) →
+        finiteGroupAcc y y a y₀ a₀ = 1 := by
+      intro y₀ a₀ hy₀ ha₀
+      simp only [finiteGroupAcc_def, classificationAccuracy_apply, Finset.filter_true]
+      have hne : 0 < (Finset.univ.filter fun i : Fin 6 ↦ y i = y₀ ∧ a i = a₀).card := by
+        rw [Finset.card_pos]
+        rcases hy₀ with rfl | rfl <;> rcases ha₀ with rfl | rfl
+        · exact ⟨0, by simp [y, a]⟩
+        · exact ⟨2, by simp [y, a]⟩
+        · exact ⟨5, by simp [y, a]⟩
+        · exact ⟨3, by simp [y, a]⟩
+      exact div_self (Nat.cast_ne_zero.mpr hne.ne')
+    rw [finiteWGA_def, hgrp 1 1 (Or.inl rfl) (Or.inl rfl), hgrp 1 (-1) (Or.inl rfl) (Or.inr rfl),
+      hgrp (-1) 1 (Or.inr rfl) (Or.inl rfl), hgrp (-1) (-1) (Or.inr rfl) (Or.inr rfl)]
     norm_num
   · simp only [finiteGroupAcc_def, classificationAccuracy_apply]
-    have hnum : ((Finset.univ.filter fun i : Fin 4 ↦ y i = 1 ∧ a i = 1).filter
+    have hnum : ((Finset.univ.filter fun i : Fin 6 ↦ y i = 1 ∧ a i = 1).filter
         fun i ↦ pred i = y i).card = 2 := by
-      rw [Finset.filter_filter, Finset.card_filter, Fin.sum_univ_four]
-      simp only [y, a, pred, Matrix.cons_val_zero, Matrix.cons_val_one, Matrix.cons_val_two,
-        Matrix.cons_val_three]
+      rw [Finset.filter_filter, Finset.card_filter, Fin.sum_univ_six]
+      simp [y, a, pred]
       norm_num
-    have hden : (Finset.univ.filter fun i : Fin 4 ↦ y i = 1 ∧ a i = 1).card = 2 := by
-      rw [Finset.card_filter, Fin.sum_univ_four]
-      simp only [y, a, Matrix.cons_val_zero, Matrix.cons_val_one, Matrix.cons_val_two,
-        Matrix.cons_val_three]
+    have hden : (Finset.univ.filter fun i : Fin 6 ↦ y i = 1 ∧ a i = 1).card = 2 := by
+      rw [Finset.card_filter, Fin.sum_univ_six]
+      simp [y, a]
       norm_num
     rw [hnum, hden]
     norm_num
   · have h1m1 : finiteGroupAcc pred y a 1 (-1) = 0 := by
       simp only [finiteGroupAcc_def, classificationAccuracy_apply]
-      have hnum : ((Finset.univ.filter fun i : Fin 4 ↦ y i = 1 ∧ a i = -1).filter
+      have hnum : ((Finset.univ.filter fun i : Fin 6 ↦ y i = 1 ∧ a i = -1).filter
           fun i ↦ pred i = y i).card = 0 := by
-        rw [Finset.filter_filter, Finset.card_filter, Fin.sum_univ_four]
-        simp only [y, a, pred, Matrix.cons_val_zero, Matrix.cons_val_one, Matrix.cons_val_two,
-          Matrix.cons_val_three]
+        rw [Finset.filter_filter, Finset.card_filter, Fin.sum_univ_six]
+        simp [y, a, pred]
         norm_num
       rw [hnum]
       simp

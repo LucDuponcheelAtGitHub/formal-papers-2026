@@ -1,5 +1,7 @@
 # On Existence of Generalised Lehmer Numbers Modulo Primes (`arXiv:2609.24082`)
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of Bikram Misra, Bidisha Roy, and B. Sury, *On existence of generalised Lehmer numbers modulo primes* (`arXiv:2609.24082v1`), covering all compiled definitions, lemmas, propositions, theorems, corollaries, and mathematical remarks in `main.tex` (lines 1–896 up to `\end{document}`) under **standard Lean axioms** (`propext`, `Classical.choice`, `Quot.sound`), with no external axiom extensions.
 
 ## Source & Attribution

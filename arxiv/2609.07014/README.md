@@ -1,5 +1,7 @@
 # Bounds for the Vertex Chromatic Number of Connected Triangle-Free Graphs (`arXiv:2609.07014`)
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of Saieed Akbari and Arash Beikmohammadi, *Bounds for the Vertex Chromatic Number of Connected Triangle-Free Graphs*.
 
 ## Formalization Notes
@@ -15,7 +17,7 @@ None.
 - **Title**: *Bounds for the Vertex Chromatic Number of Connected Triangle-Free Graphs*
 - **Author(s)**: Saieed Akbari, Arash Beikmohammadi
 - **Copyright**: Copyright © 2026 Saieed Akbari and Arash Beikmohammadi (retained by the authors under CC BY 4.0; no explicit copyright notice line appears in `main.tex`).
-- **Source**: [`https://arxiv.org/abs/2609.07014`](https://arxiv.org/abs/2609.07014) (`arXiv:2609.07014`, 2026-09-07; arXiv math.CO (2026); `main.tex`).
+- **Source**: [`https://arxiv.org/abs/2609.07014`](https://arxiv.org/abs/2609.07014) (`arXiv:2609.07014v1`, 2026-09-07; arXiv math.CO (2026); `main.tex`).
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) — canonical URL [`https://creativecommons.org/licenses/by/4.0/`](https://creativecommons.org/licenses/by/4.0/), legal code [`https://creativecommons.org/licenses/by/4.0/legalcode`](https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Disclaimer of Warranties**: The underlying work and this formalization are provided as-is without warranties of any kind (see Section 5 of CC BY 4.0, [`https://creativecommons.org/licenses/by/4.0/legalcode`](https://creativecommons.org/licenses/by/4.0/legalcode)).
 - **Modifications / Adaptation Notice**: The Lean 4 modules (`Papers/arxiv_2609_07014.lean`, `Papers/arxiv_2609_07014/*.lean`) and accompanying `README.md` are an AI-generated mathematical formalization adapted from the source preprint, translating and formalizing its mathematical definitions, theorems, and proofs in Lean 4. No endorsement by or affiliation with the original authors or copyright holders is implied.

@@ -1,18 +1,20 @@
 # Rate-Distortion Theory for Deductive Sources under Closure Fidelity
 
-Lean 4 formalization under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`) of **Jianfeng Xu, *"Rate-Distortion Theory for Deductive Sources under Closure Fidelity"*, `arXiv:2604.15698v1`** (https://arxiv.org/abs/2604.15698).
+> This formalization is of v4 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
+Lean 4 formalization under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`) of **Jianfeng Xu, *"Rate-Distortion Theory for Deductive Sources under Closure Fidelity"*, `arXiv:2604.15698v4`** (https://arxiv.org/abs/2604.15698).
 
 ## Formalization Notes
 
-The notes below record one mathematical discrepancy in Theorem 7.4 (`main.tex:2060-2113`, Appendix A.7 `main.tex:2975-3078`) noted during the Lean 4 formalization of Jianfeng Xu, *"Rate-Distortion Theory for Deductive Sources under Closure Fidelity"*, `arXiv:2604.15698v1` (https://arxiv.org/abs/2604.15698).
+The notes below record one mathematical discrepancy in Theorem 7.4 (`main.tex:2060-2113`, Appendix A.7 `main.tex:2975-3078`) noted during the Lean 4 formalization of Jianfeng Xu, *"Rate-Distortion Theory for Deductive Sources under Closure Fidelity"*, `arXiv:2604.15698v4` (https://arxiv.org/abs/2604.15698).
 
 ---
 
-### 1. Theorem 7.4 (Section VII.B, `main.tex:2060-2113`, and Appendix A.7, `main.tex:2975-3078` of `arXiv:2604.15698v1`)
+### 1. Theorem 7.4 (Section VII.B, `main.tex:2060-2113`, and Appendix A.7, `main.tex:2975-3078` of `arXiv:2604.15698v4`)
 
 #### Source Statement and Proof Step
 
-In `arXiv:2604.15698v1`, Theorem 7.4 (Section VII.B) assumes that $(S_O, P_O)$ has full support on $S_O$, $\hat{S}_O \subseteq \mathrm{Cn}(S_O) \cap \mathbb{S}_O$, $|A| \ge 2$ where $A = \mathrm{Atom}(S_O)$, and Assumption 3.1 (pairwise disjointness of $\{R_{\mathrm{Cn}}(a) : a \in A\}$) holds. For any reconstruction random variable $\hat{\mathsf{S}}_o$ taking values in $\hat{S}_O$ with closure error probability
+In `arXiv:2604.15698v4`, Theorem 7.4 (Section VII.B) assumes that $(S_O, P_O)$ has full support on $S_O$, $\hat{S}_O \subseteq \mathrm{Cn}(S_O) \cap \mathbb{S}_O$, $|A| \ge 2$ where $A = \mathrm{Atom}(S_O)$, and Assumption 3.1 (pairwise disjointness of $\{R_{\mathrm{Cn}}(a) : a \in A\}$) holds. For any reconstruction random variable $\hat{\mathsf{S}}_o$ taking values in $\hat{S}_O$ with closure error probability
 $$\epsilon_{\mathrm{Cn}} := \Pr[d_{\mathrm{Cn}}(\mathsf{S}_o, \hat{\mathsf{S}}_o \mid S_O) > 0],$$
 Equation (7.11) states:
 $$I(\mathsf{S}_o; \hat{\mathsf{S}}_o) \ge P_A H(\pi_A) - h_b(\epsilon_{\mathrm{Cn}}) - \epsilon_{\mathrm{Cn}} \log_2(|A| - 1).$$
@@ -49,14 +51,14 @@ Both natural sharp versions of Theorem 7.4 are proved in [`Papers/arxiv_2604_156
 - **Title**: *Rate-Distortion Theory for Deductive Sources under Closure Fidelity*
 - **Author(s)**: Jianfeng Xu
 - **Copyright**: Copyright © 2026 Jianfeng Xu (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2604.15698 (`arXiv:2604.15698v1`); arXiv cs.IT (2026)
+- **Source**: https://arxiv.org/abs/2604.15698 (`arXiv:2604.15698v4`); arXiv cs.IT (2026)
 - **Source Paper License**: [Creative Commons Attribution 4.0 International (CC BY 4.0)](https://creativecommons.org/licenses/by/4.0/) ([legal code](https://creativecommons.org/licenses/by/4.0/legalcode))
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` are an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
 
 ## Scope & Summary
 
-Every theorem, proposition, lemma, corollary, definition, standing assumption, and concrete example in `arXiv:2604.15698v1` (Sections II–VII and Appendices A–C) is formalized under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`) with no unproven axioms or open-conjecture hypotheses, subject to one documented discrepancy in Theorem 7.4 (documented in `## Formalization Notes` together with the compiling counterexample `exMinimal_semantic_fano_counterexample` and both sharp amended bounds `semantic_fano_tight_of_support_subset_biUnion` and `semantic_fano_tight_unconditional`):
+Every theorem, proposition, lemma, corollary, definition, standing assumption, and concrete example in `arXiv:2604.15698v4` (Sections II–VII and Appendices A–C) is formalized under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`) with no unproven axioms or open-conjecture hypotheses, subject to one documented discrepancy in Theorem 7.4 (documented in `## Formalization Notes` together with the compiling counterexample `exMinimal_semantic_fano_counterexample` and both sharp amended bounds `semantic_fano_tight_of_support_subset_biUnion` and `semantic_fano_tight_unconditional`):
 
 - **Section II & Appendices C.1–C.2** (`Papers/arxiv_2604_15698/DeductiveSourceDefs.lean`, `Papers/arxiv_2604_15698/DeductiveSource.lean`): deductive source model `(S_O, P_O)` (`DeductiveSource`) over a closure operator $\mathrm{Cn}$ (`ClosureOperator (Finset S)`), greedy order-fixed core extraction $\mathrm{Atom}(S_O)$ (`atomCore`) and redundant part $J = S_O \setminus \mathrm{Atom}(S_O)$ (`redundantPart`), Proposition 2.1 (`atomCore_correct`), essential set $\mathrm{Ess}(S_O)$ (`essentialSet`) and Proposition 11.1 (Appendix C, `atomCore_eq_essentialSet_of_closure_eq`), Example 11.1 (Appendix C, `exOrderDependence_atomCore_pqr`, `exOrderDependence_atomCore_qpr`, `exOrderDependenceSource`), closure fidelity (`closureFidelity`), symbolwise Hamming distortion (`hammingDistortion`, reusing `InformationTheory.hammingDistortion`), single-letter closure distortion (`closureDistortion`), Proposition 2.2 (`closureDistortion_eq_zero_of_mem_redundantPart`), and rate–distortion functions (`expectedDistortion` reusing `InformationTheory.expectedDistortion`, `rateDistortion`, `semanticRateDistortion`, `semanticRateDistortionEReal`).
 - **Section III & Appendices A.1, C.3** (`Papers/arxiv_2604_15698/CondSubSource.lean`, `Papers/arxiv_2604_15698/ExactZeroRate.lean`): conditional sub-source laws (`sourceMass`, `condPMF`, `homogenizeChannel`, `uniformOnFinset`), zero-distortion reconstruction sets $R_{\mathrm{Cn}}(s)$ (`zeroDistortionSet`), Assumption 3.1 (`IsCoreDisjoint`), Proposition 3.1 (`semanticRateDistortion_zero_le`), Theorem 3.1 (`semanticRateDistortion_zero_eq`: $R_{\mathrm{sem}}(0) = P_A H(\pi_A)$), Corollary 3.1 (`semanticRateDistortion_zero_uniform`, `semanticRateDistortion_zero_lt_hamming`), and Example 11.2 (Appendix C, `exMinimalSource`, `exMinimalZeroRate_value`, `exMinimalZeroRate_lt_hamming`).

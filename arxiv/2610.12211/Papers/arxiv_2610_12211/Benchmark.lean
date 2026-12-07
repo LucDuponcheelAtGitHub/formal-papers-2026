@@ -27,7 +27,7 @@ Formalizes eqs. (1)–(2) and Proposition 1 (`prop:coverage`) of Section 2:
   `Vg_le_Vn`, and the unique-answer top-$(n + 1)$ characterization `Vn_uniq_top`.
 -/
 
-@[expose] public section
+public section
 
 noncomputable section
 
@@ -48,7 +48,7 @@ def coverageVal (f : Θ → Y → Bool) (n : ℕ) (w : Θ → ℝ) : ℝ :=
 lemma coverageVal_def (f : Θ → Y → Bool) (n : ℕ) (w : Θ → ℝ) :
     coverageVal f n w =
       Finset.univ.sup' Finset.univ_nonempty fun L : ListCand Y n ↦
-        ∑ θ : Θ, w θ * cov f θ L.val := rfl
+        ∑ θ : Θ, w θ * cov f θ L.val := by rfl
 
 lemma sum_cov_le_coverageVal (f : Θ → Y → Bool) (n : ℕ) (w : Θ → ℝ) (L : ListCand Y n) :
     ∑ θ : Θ, w θ * cov f θ L.val ≤ coverageVal f n w :=
@@ -110,7 +110,7 @@ end LocalBenchmark
 section Blind
 
 /-- A protocol is blind when every auxiliary call kernel is independent of the world `Θ`. -/
-def Proto.IsBlind {Θ Y Z : Type*} : Proto Θ Y Z → Prop
+@[expose] def Proto.IsBlind {Θ Y Z : Type*} : Proto Θ Y Z → Prop
   | .stop _ => True
   | .verify _ next => IsBlind (next true) ∧ IsBlind (next false)
   | .call K next => (∀ θ θ', K θ = K θ') ∧ ∀ z, IsBlind (next z)
@@ -136,7 +136,7 @@ def stopVal (f : Θ → Y → Bool) (w : Θ → ℝ) : ℝ :=
 lemma stopVal_def (f : Θ → Y → Bool) (w : Θ → ℝ) :
     stopVal f w =
       Finset.univ.sup' Finset.univ_nonempty fun y : Y ↦
-        ∑ θ : Θ, w θ * (if f θ y then 1 else 0) := rfl
+        ∑ θ : Θ, w θ * (if f θ y then 1 else 0) := by rfl
 
 lemma exists_stopVal (f : Θ → Y → Bool) (w : Θ → ℝ) :
     ∃ y : Y, ∑ θ : Θ, w θ * (if f θ y then 1 else 0) = stopVal f w := by
@@ -405,7 +405,7 @@ section ExactAndGarbling
 
 /-- Sequential target-only protocol verifying entries of `L` in turn and outputting the last
 (defaulting to `d` when `L = []`). -/
-def listProto {Θ Y Z : Type*} (d : Y) : List Y → Proto Θ Y Z
+@[expose] def listProto {Θ Y Z : Type*} (d : Y) : List Y → Proto Θ Y Z
   | [] => .stop d
   | [y] => .stop y
   | y :: y' :: rest => .verify y fun b ↦ if b then .stop y else listProto d (y' :: rest)
@@ -721,9 +721,10 @@ end ExactAndGarbling
 section UniqueAnswers
 
 /-- Unique-answer acceptance predicate $f_\theta(y) = \mathbf{1}\{\theta = y\}$ on $Y = \Theta$. -/
-def uniqAcc {Θ : Type*} [DecidableEq Θ] (θ y : Θ) : Bool := decide (θ = y)
+@[expose] def uniqAcc {Θ : Type*} [DecidableEq Θ] (θ y : Θ) : Bool := decide (θ = y)
 
-lemma uniqAcc_def {Θ : Type*} [DecidableEq Θ] (θ y : Θ) : uniqAcc θ y = decide (θ = y) := rfl
+lemma uniqAcc_def {Θ : Type*} [DecidableEq Θ] (θ y : Θ) :
+    uniqAcc θ y = decide (θ = y) := by rfl
 
 @[simp] lemma uniqAcc_eq_true {Θ : Type*} [DecidableEq Θ] (θ y : Θ) :
     uniqAcc θ y = true ↔ θ = y := by

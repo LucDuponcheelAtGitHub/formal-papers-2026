@@ -2,7 +2,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Pravesh K. Kothari, Andrew D. Lin, "An
    Approximate Cauchy-Schwarz Inequality and Improved Bounds for Sherali-Adams Refutation of
-   Semirandom CSPs", arXiv:2608.18048, https://arxiv.org/abs/2608.18048. Original paper
+   Semirandom CSPs", arXiv:2608.18048v1, https://arxiv.org/abs/2608.18048. Original paper
    copyright (c) 2026 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -16,7 +16,7 @@ public import Papers.arxiv_2608_18048.OS19Refutation
 # Zero-Row-Tolerant and Tensor-Power O'Donnell–Schramm Sherali–Adams Refutation
 
 This module extends `Papers.arxiv_2608_18048.OS19Refutation` with zero-row support reduction,
-tensor-power quadratic-form Sherali–Adams refutation (Lemma 3.6),
+tensor-power quadratic-form Sherali–Adams refutation (Lemma 3.9),
 and explicit locality upper bounds for integer-entry matrices.
 
 ## Main declarations
@@ -29,8 +29,8 @@ and explicit locality upper bounds for integer-entry matrices.
 
 ## Source correspondence
 
-- `main.tex` (`arXiv:2608.18048`):
-  - Section 3 & Appendix A, Lemma 3.6 (`\label{lemma:os19corollary}`, lines 461–464, 719–735):
+- `main.tex` (`arXiv:2608.18048v1`):
+  - Section 3 & Appendix A, Lemma 3.9 (lines 461–464, 719–735):
     `os19TensorLocality`, `os19TensorPosLocality`, `os19_tensor_quadForm_refutation`,
     `os19_tensor_quadForm_refutation_allow_zero_rows`.
 -/
@@ -272,7 +272,7 @@ quadratic forms. -/
     (η : ℝ) : ℕ :=
   t * os19PosLocality A η
 
-/-- Lemma 3.6: tensor-power Sherali–Adams spectral quadratic-form
+/-- Lemma 3.9: tensor-power Sherali–Adams spectral quadratic-form
 refutation for a symmetric matrix $A$ on $[n]^t$ with strictly positive minimum row $\ell_1$ norm
 and threshold $\eta > \frac{5}{2} \rho(D^{-1} A)$. -/
 theorem os19_tensor_quadForm_refutation {n t : ℕ}
@@ -299,7 +299,7 @@ theorem os19_tensor_quadForm_refutation {n t : ℕ}
     (h := fun y ↦ matrixQuadForm A (boolSignVec y))]
   exact os19_two_xor_refutation hA hmin hρ hD'
 
-/-- Zero-row-tolerant tensor-power Sherali–Adams spectral quadratic-form refutation (Lemma 3.6):
+/-- Zero-row-tolerant tensor-power Sherali–Adams spectral quadratic-form refutation (Lemma 3.9):
 drops any zero rows of $A$ before applying the
 O'Donnell–Schramm $2$-XOR bound. -/
 theorem os19_tensor_quadForm_refutation_allow_zero_rows {n t : ℕ}

@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Jules Pitcho, "On the existence of
-   Markovian measures on continuous paths", arXiv:2605.29036v4 (v4),
+   Markovian measures on continuous paths", arXiv:2605.29036v2 (v4),
    https://arxiv.org/abs/2605.29036. Original paper copyright (c) 2026 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -20,7 +20,7 @@ import Mathlib.Topology.Sequences
 
 Formalization of Section 6.5 (`\label{lem_compact_valued}`, existence of subset orderings) and
 Theorem 1.2 of Jules Pitcho, *On the existence of Markovian measures on
-continuous paths* (`arXiv:2605.29036v4`), proved under standard Lean axioms.
+continuous paths* (`arXiv:2605.29036v2`), proved under standard Lean axioms.
 
 ## Main declarations
 
@@ -46,7 +46,7 @@ continuous paths* (`arXiv:2605.29036v4`), proved under standard Lean axioms.
 
 ## Source correspondence
 
-Source: `markov_measure_v4.tex` (`arXiv:2605.29036v4`),
+Source: `markov_measure_v4.tex` (`arXiv:2605.29036v2`),
 Section 1.3.9 (`\label{thm_main_strong_markov}`, lines 378–380) and Section 6.5 (lines 2108–2259):
 `\label{lem_compact_valued}` (lines 2108–2124), subset orderings (line 2126),
 `\label{lem_precompact}` (lines 2130–2144), `\label{lem_markov_all_times}` (lines 2171–2197), and
@@ -54,7 +54,7 @@ Section 1.3.9 (`\label{thm_main_strong_markov}`, lines 378–380) and Section 6.
 
 ## Formalization Notes
 
-- In `markov_measure_v4.tex` (`arXiv:2605.29036v4`, `\label{def_markov_regular}` and Lemmas
+- In `markov_measure_v4.tex` (`arXiv:2605.29036v2`, `\label{def_markov_regular}` and Lemmas
   `\label{lem_compact_valued}`, lines
   2105–2173), Markov regularity is phrased for `η ∈ 𝒴_μ`, whereas Section 1.3.8 (line 375) and
   `\label{thm_main_strong_markov}` (lines 378–380) assume only `η ∈ ℳ_μ(Γ)` is Markov regular.

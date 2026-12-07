@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Jeffrey Humpherys, "Riccati Stability
-   Without Auxiliary Matrices", arXiv:2609.06275, https://arxiv.org/abs/2609.06275v1. Public
+   Without Auxiliary Matrices", arXiv:2609.06275, https://arxiv.org/abs/2609.06275v2. Public
    domain dedication under CC0 1.0 (https://creativecommons.org/publicdomain/zero/1.0/),
    provided without warranties (see
    https://creativecommons.org/publicdomain/zero/1.0/legalcode). Modifications: formalized in
@@ -42,7 +42,7 @@ Hermitian matrices, and deduces the single-matrix reduction
 
 ## Source correspondence
 
-`arXiv:2609.06275v1`, Section 2 (lines 134–189 of `Riccati_final.tex`):
+`arXiv:2609.06275v2`, Section 2 (lines 134–189 of `Riccati_final.tex`):
 - `\label{thm:covdual}`, `\label{eq:covdual}` (lines 134–176): `ellipsoidalConj`,
   `norm_ellipsoidalConj_le_iff_of_posDef`, `covRadius_eq_sInf_sSup_ellipsoidalNorm`.
 - `\label{rem:single}` (lines 180–189): `sInf_ellipsoidalNorm_eq_spectralRadius`,

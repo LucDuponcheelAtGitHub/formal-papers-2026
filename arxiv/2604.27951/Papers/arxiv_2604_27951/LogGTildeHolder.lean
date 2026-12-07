@@ -22,13 +22,13 @@ import Mathlib.Basic.Real.Basic
 /-!
 # Compactified Hölder Regularity of $\log \widetilde{G}$
 
-This module formalizes Lemma `lemma:holder` of Jules Flin, *Stationary Distribution of Brownian
-Motion in the Half-Plane with Two-sided Reflections* (`arXiv:2604.27951`), proving that the
+This module formalizes Lemma 3.4 of Jules Flin, *Stationary Distribution of Brownian
+Motion in the Half-Plane with Two-sided Reflections* (`arXiv:2604.27951v2`), proving that the
 continuous determination $\log \widetilde{G}$ of the logarithm of the corrected boundary
 coefficient belongs to $\breve{H}^1$.
 -/
 
-@[expose] public section
+public section
 
 noncomputable section
 
@@ -37,7 +37,7 @@ open scoped Real
 
 namespace Papers.arxiv_2604_27951
 
-/-! ### 3. Compactified Hölder Regularity of $\log \widetilde{G}$ (Lemma `lemma:holder`) -/
+/-! ### 3. Compactified Hölder Regularity of $\log \widetilde{G}$ (Lemma 3.4) -/
 
 section LogGTildeBreveHolder
 
@@ -205,7 +205,9 @@ private lemma bvpCoeffG_eq_auxRatio {rPos rNeg mu1 mu2 : ℝ} (hrec : IsRecurren
       rw [h1, hsq]
       dsimp [deltaComplex]; rw [mul_pow, Complex.I_sq]; ring
     have hk : kernelRootNeg mu1 mu2 (Complex.I * (t : ℂ)) = (t : ℂ) * auxRatio mu1 mu2 t := by
-      rw [hmul_aux]; rfl
+      rw [hmul_aux, kernelRootNeg_def,
+        show (mu2 : ℂ) ^ 2 - 2 * (mu1 : ℂ) * (Complex.I * (t : ℂ)) - (Complex.I * (t : ℂ)) ^ 2 =
+          deltaComplex mu1 mu2 t by dsimp [deltaComplex]]
     rw [bvpCoeffG_def, boundaryPolyNeg_def, boundaryPolyPos_def]
     simp only [ite_eq_right ht, hk]
     congr 1
@@ -297,8 +299,10 @@ private lemma bvpCoeffG_inv_of_pos (rPos rNeg mu1 mu2 : ℝ) {s : ℝ} (hs : 0 <
   have hsc : (s : ℂ) ≠ 0 := Complex.ofReal_ne_zero.mpr hs.ne'
   have hk : kernelRootNeg mu1 mu2 (Complex.I * (s⁻¹ : ℝ)) =
       -(mu2 : ℂ) - (s : ℂ)⁻¹ * Complex.sqrt (deltaInvComplex mu1 mu2 s) := by
-    change -(mu2 : ℂ) - Complex.sqrt (deltaComplex mu1 mu2 s⁻¹) = _
-    rw [sqrt_deltaComplex_inv_of_pos hs]
+    rw [kernelRootNeg_def,
+      show (mu2 : ℂ) ^ 2 - 2 * (mu1 : ℂ) * (Complex.I * (s⁻¹ : ℝ)) - (Complex.I * (s⁻¹ : ℝ)) ^ 2 =
+        deltaComplex mu1 mu2 s⁻¹ by dsimp [deltaComplex],
+      sqrt_deltaComplex_inv_of_pos hs]
   rw [bvpCoeffG_def, boundaryPolyNeg_def, boundaryPolyPos_def]
   simp only [ite_eq_right (inv_ne_zero hs.ne'), hk, gInvPos]
   congr 1
@@ -330,8 +334,10 @@ private lemma bvpCoeffG_inv_of_neg (rPos rNeg mu1 mu2 : ℝ) {s : ℝ} (hs : s <
   have hsc : (s : ℂ) ≠ 0 := Complex.ofReal_ne_zero.mpr hs.ne
   have hk : kernelRootNeg mu1 mu2 (Complex.I * (s⁻¹ : ℝ)) =
       -(mu2 : ℂ) + (s : ℂ)⁻¹ * Complex.sqrt (deltaInvComplex mu1 mu2 s) := by
-    change -(mu2 : ℂ) - Complex.sqrt (deltaComplex mu1 mu2 s⁻¹) = _
-    rw [sqrt_deltaComplex_inv_of_neg hs]; ring
+    rw [kernelRootNeg_def,
+      show (mu2 : ℂ) ^ 2 - 2 * (mu1 : ℂ) * (Complex.I * (s⁻¹ : ℝ)) - (Complex.I * (s⁻¹ : ℝ)) ^ 2 =
+        deltaComplex mu1 mu2 s⁻¹ by dsimp [deltaComplex],
+      sqrt_deltaComplex_inv_of_neg hs]; ring
   rw [bvpCoeffG_def, boundaryPolyNeg_def, boundaryPolyPos_def]
   simp only [ite_eq_right (inv_ne_zero hs.ne), hk, gInvNeg]
   congr 1
@@ -445,7 +451,7 @@ private lemma gInvNeg_mem_slitPlane {rPos rNeg mu1 mu2 : ℝ}
   · rw [← bvpCoeffG_inv_of_neg rPos rNeg mu1 mu2 hs_neg]
     exact bvpCoeffG_mem_slitPlane hrec s⁻¹
 
-/-- Lemma `lemma:holder`: $\log \widetilde{G}$ satisfies the compactified Hölder condition
+/-- Lemma 3.4: $\log \widetilde{G}$ satisfies the compactified Hölder condition
 $\breve{H}^1$. -/
 theorem continuousLogGTilde_isBreveHolder {rPos rNeg mu1 mu2 : ℝ}
     (hrec : IsRecurrent rPos rNeg mu1 mu2) :

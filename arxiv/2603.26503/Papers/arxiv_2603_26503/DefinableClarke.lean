@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Jérôme Bolte, Edouard Pauwels, Cheik
    Traoré, "The adjoint state method for parametric definable optimization without smoothness or
-   uniqueness", arXiv:2603.26503v1, https://arxiv.org/abs/2603.26503v1. Original paper copyright (c)
+   uniqueness", arXiv:2603.26503, https://arxiv.org/abs/2603.26503. Original paper copyright (c)
    2026 the author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/),
    provided without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
    Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
@@ -33,19 +33,20 @@ Establishes that for any o-minimal definable scalar function `f` on a finite-dim
 space, its Clarke generalized gradient `VariationalAnalysis.clarkeGradSubdiff f` is o-minimal
 definable (`isDefinableSetValuedIn_clarkeGradSubdiff`), and whenever `f` is locally Lipschitz it
 is a conservative field for `f` (`clarkeGradSubdiff_isPaperConservativeField`, matching
-`\label{ex:clarkecase}` citing `[Davis et al. 2020]`) for `arXiv:2603.26503` (2026-04-22 snapshot)
-under standard Lean axioms.
+Example 4.10, `paper.tex:847–850`, citing `[Davis et al. 2020]`) for `arXiv:2603.26503`
+(2026-04-22 snapshot) under standard Lean axioms.
 
 ## Main declarations
 
 - `isDefinableSetValuedIn_clarkeGradSubdiff`: o-minimal definability of `clarkeGradSubdiff f`.
 - `clarkeGradSubdiff_isPaperConservativeField`: conservativity of `clarkeGradSubdiff f` for locally
-  Lipschitz o-minimal definable functions (`ex:clarkecase`).
+  Lipschitz o-minimal definable functions (Example 4.10, `paper.tex:847–850`).
 
 ## Source correspondence
 
 - `paper.tex` (`arXiv:2603.26503`, 2026-04-22 snapshot):
-  - `\label{def:clarkesubdiff}`, `\label{def:definable}`, `\label{ex:clarkecase}`.
+  - Definition 3.1 (`paper.tex:592–599`), Definition 3.4 (`paper.tex:639–643`), Example 4.10
+    (`paper.tex:847–850`).
 -/
 
 public section
@@ -1431,8 +1432,8 @@ private lemma limitingGrad_isPaperConservativeField {E : Type*} [NormedAddCommGr
     exact hle
   rwa [heq]
 
-/-- Conservativity of the Clarke generalized gradient (`\label{ex:clarkecase}`): for any locally
-Lipschitz scalar function `f : E → ℝ` definable in an o-minimal structure `O` on a
+/-- Conservativity of the Clarke generalized gradient (Example 4.10, `paper.tex:847–850`): for any
+locally Lipschitz scalar function `f : E → ℝ` definable in an o-minimal structure `O` on a
 finite-dimensional Euclidean space `E`, `VariationalAnalysis.clarkeGradSubdiff f` is a conservative
 set-valued field for `f`. -/
 theorem clarkeGradSubdiff_isPaperConservativeField {E : Type*} [NormedAddCommGroup E]

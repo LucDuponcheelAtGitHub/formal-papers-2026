@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Benedikt Klein, Mario Ohlberger, Thomas
    Schuster, "Adaptive Reduced-Basis Trust-Region Methods for Defect Identification in Elastic
-   Materials", arXiv:2605.19896 (v1), https://arxiv.org/abs/2605.19896. Original paper copyright
+   Materials", arXiv:2605.19896 (v2), https://arxiv.org/abs/2605.19896. Original paper copyright
    (c) 2026 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -14,12 +14,12 @@ module
 public import Papers.arxiv_2605_19896.StoredEnergy
 
 /-!
-# Aluminum Thin-Plate Geometry, Trilinear B-Splines, and Stored Energy (`arXiv:2605.19896v1`)
+# Aluminum Thin-Plate Geometry, Trilinear B-Splines, and Stored Energy (`arXiv:2605.19896v2`)
 
 Formalization of the Section 5.1 aluminum thin-plate geometry, physical parameters, admissible
 box `\mathscr{Q}_{\mathrm{ad}}`, trilinear hat/B-spline partition of unity `\nu_{ijk}`, and
 induced stored-energy and affine elasticity systems from *Adaptive Reduced-Basis Trust-Region
-Methods for Defect Identification in Elastic Materials* (`arXiv:2605.19896v1`) under standard
+Methods for Defect Identification in Elastic Materials* (`arXiv:2605.19896v2`) under standard
 Lean axioms:
 
 * Thin-plate spatial domain `\Omega = (-0.1, 0.1) \times (-15, 15) \times (-15, 15)` clamped on
@@ -44,7 +44,7 @@ Lean axioms:
 
 ## Source correspondence
 
-Corresponds to `main.tex` (`arXiv:2605.19896v1`), Section 5.1
+Corresponds to `main.tex` (`arXiv:2605.19896v2`), Section 5.1
 (`main.tex:1150-1199`).
 
 ## Formalization Notes

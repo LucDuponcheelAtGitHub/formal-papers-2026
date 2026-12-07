@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Witold Bednorz, Rafał Martynek, Rafał
    Meller, "Operator-norm Sudakov minoration for Gaussian chaos of order two",
-   arXiv:2609.23558 (v1), https://arxiv.org/abs/2609.23558. Original paper copyright (c) 2026
+   arXiv:2609.23558 (v2), https://arxiv.org/abs/2609.23558. Original paper copyright (c) 2026
    the author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/),
    provided without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
    Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
@@ -22,7 +22,7 @@ import TauCeti.Analysis.Matrix.L2OpNorm
 Self-contained thin SVD for real matrices built directly on
 `TauCeti.Analysis.InnerProductSpace.SingularValues` and
 `PaperLib.Analysis.Matrix.LowRankTangent`, together with the two nuclear-norm consequences
-used in Section 4 (`DualCoverCross.lean` and `DualCover.lean`) of `arXiv:2609.23558v1`:
+used in Section 4 (`DualCoverCross.lean` and `DualCover.lean`) of `arXiv:2609.23558v2`:
 
 1. `exists_thinSVD_real`: every `A : Matrix (Fin m) (Fin n) ℝ` factors as
    `A = U * Matrix.diagonal s * Vᵀ` with `Uᵀ * U = 1`, `Vᵀ * V = 1`, `0 ≤ s j`,

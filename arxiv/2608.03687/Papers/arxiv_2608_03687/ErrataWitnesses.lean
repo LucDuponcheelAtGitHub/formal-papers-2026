@@ -2,8 +2,8 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Alexander Barvinok, "On the dependence of
-   the zero-free region of a partition function on the external field", arXiv:2608.03687 (v1),
-   https://arxiv.org/abs/2608.03687v1. Original paper copyright (c) 2026 the author(s), licensed
+   the zero-free region of a partition function on the external field", arXiv:2608.03687 (v2),
+   https://arxiv.org/abs/2608.03687v2. Original paper copyright (c) 2026 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
    statements and proofs translated and formalized in Lean 4; no endorsement by the original
@@ -25,7 +25,7 @@ import TauCeti.Analysis.Complex.ContinuousLog.Basic
 
 Compiling counterexamples on canonical Boolean-cube, solid-cube, and Bernoulli product measure
 carriers demonstrating the exact mathematical falsity of four assertions in
-`fields.tex` (`arXiv:2608.03687v1`) under all standing
+`fields.tex` (`arXiv:2608.03687v2`) under all standing
 assumptions of the paper.
 
 ## Main declarations
@@ -54,7 +54,7 @@ assumptions of the paper.
 
 ## Source correspondence
 
-* `fields.tex`, `arXiv:2608.03687v1`, lines 514--515, 549,
+* `fields.tex`, `arXiv:2608.03687v2`, lines 514--515, 549,
   551, 580, and 586.
 -/
 

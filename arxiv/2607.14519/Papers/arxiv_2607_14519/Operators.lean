@@ -56,17 +56,17 @@ specializations on `EuclideanSpace ℝ (Fin n)` for Mohammed Alshahrani,
 
 Anchored to `main.tex` (`arXiv:2607.14519v1`):
 
-- `\label{sec:notation}`, `\label{eq:VI}`: `IsStateMetricOn`.
-- `\label{ass:metric_bounds}`, `\label{ass:metric_regular}`: `IsUniformMetricBounded`,
+- Section 2, Eq. (1) (`main.tex:228-260`): `IsStateMetricOn`.
+- Section 2, Assumptions 1–2 (`main.tex:314-336`): `IsUniformMetricBounded`,
   `locallyLipschitzOn_inv_of_isUniformMetricBounded`.
-- `\label{eq:SD_dynamics}`, `\label{eq:SD_dynamics_T}`:
+- Section 2, Eq. (4) and Section 4.1, Eq. (8) (`main.tex:343-352, 515-520`):
   `sdspnnForwardStep`, `sdspnnStep`, `sdspnnField`, `sdspnnRHS`, `IsSDSPNNTrajectoryOn`.
-- `\label{sec:well-posed}`, `\label{eq:residual}`:
+- Section 3, Eq. (6) (`main.tex:373-495`):
   `sdspnnResidual`, `sdspnnStep_eq_self_iff_isVariationalInequalitySol`,
   `sdspnnField_eq_zero_iff_isVariationalInequalitySol`,
   `sdspnnRHS_eq_zero_iff_isVariationalInequalitySol`,
   `sdspnnResidual_eq_zero_iff_isVariationalInequalitySol`.
-- `\label{lem:forward_Lipschitz}`: `locallyLipschitzOn_sdspnnForwardStep`,
+- Section 4.3, Lemma 7 (`main.tex:640-688`): `locallyLipschitzOn_sdspnnForwardStep`,
   `norm_sdspnnForwardStep_sub_le`, `isLittleO_sdspnnForwardStep_excess`.
 
 ## Formalization Notes
@@ -74,7 +74,7 @@ Anchored to `main.tex` (`arXiv:2607.14519v1`):
 See `README.md#formalization-notes`.
 -/
 
-@[expose] public section
+public section
 
 open Asymptotics Filter Matrix Metric Set Topology
 open scoped InnerProductSpace Matrix.Norms.L2Operator NNReal
@@ -89,7 +89,7 @@ variable {n : ℕ}
 
 /-- A state-dependent matrix field `M` is a state metric on `S` if `M x` is symmetric positive
 definite at every `x ∈ S`. -/
-def IsStateMetricOn (S : Set (EuclideanSpace ℝ (Fin n)))
+@[expose] def IsStateMetricOn (S : Set (EuclideanSpace ℝ (Fin n)))
     (M : EuclideanSpace ℝ (Fin n) → Matrix (Fin n) (Fin n) ℝ) : Prop :=
   ∀ x ∈ S, (M x).PosDef
 
@@ -98,7 +98,6 @@ theorem isStateMetricOn_def (S : Set (EuclideanSpace ℝ (Fin n)))
     IsStateMetricOn S M = (∀ x ∈ S, (M x).PosDef) :=
   rfl
 
-@[simp, grind =]
 theorem isStateMetricOn_iff {S : Set (EuclideanSpace ℝ (Fin n))}
     {M : EuclideanSpace ℝ (Fin n) → Matrix (Fin n) (Fin n) ℝ} :
     IsStateMetricOn S M ↔ ∀ x ∈ S, (M x).PosDef :=
@@ -301,7 +300,7 @@ theorem IsUniformMetricBounded.sdMetricNorm_inv_sq_le
   sdMetricNorm_inv_sq_distortion_aux hM hB hx hxbar hKM_nn (norm_nonneg _) hM_lip v
 
 /-- Forward preconditioned step $G(x) := x - \alpha M(x) F(x)$. -/
-noncomputable def sdspnnForwardStep (α : ℝ)
+@[expose] noncomputable def sdspnnForwardStep (α : ℝ)
     (M : EuclideanSpace ℝ (Fin n) → Matrix (Fin n) (Fin n) ℝ)
     (F : EuclideanSpace ℝ (Fin n) → EuclideanSpace ℝ (Fin n))
     (x : EuclideanSpace ℝ (Fin n)) : EuclideanSpace ℝ (Fin n) :=
@@ -325,7 +324,7 @@ theorem sdspnnForwardStep_apply (α : ℝ)
   rfl
 
 /-- State-dependent scaled projected map $T(x) := P_{S, M(x)^{-1}}(x - \alpha M(x) F(x))$. -/
-noncomputable def sdspnnStep (S : Set (EuclideanSpace ℝ (Fin n))) (α : ℝ)
+@[expose] noncomputable def sdspnnStep (S : Set (EuclideanSpace ℝ (Fin n))) (α : ℝ)
     (M : EuclideanSpace ℝ (Fin n) → Matrix (Fin n) (Fin n) ℝ)
     (F : EuclideanSpace ℝ (Fin n) → EuclideanSpace ℝ (Fin n))
     (x : EuclideanSpace ℝ (Fin n)) : EuclideanSpace ℝ (Fin n) :=
@@ -356,7 +355,7 @@ theorem sdspnnStep_mem {S : Set (EuclideanSpace ℝ (Fin n))}
   sdMetricProj_mem hS_ne hS_closed hS_conv (hM x hx).inv (sdspnnForwardStep α M F x)
 
 /-- State-dependent projection vector field $\Phi(x) := T(x) - x$. -/
-noncomputable def sdspnnField (S : Set (EuclideanSpace ℝ (Fin n))) (α : ℝ)
+@[expose] noncomputable def sdspnnField (S : Set (EuclideanSpace ℝ (Fin n))) (α : ℝ)
     (M : EuclideanSpace ℝ (Fin n) → Matrix (Fin n) (Fin n) ℝ)
     (F : EuclideanSpace ℝ (Fin n) → EuclideanSpace ℝ (Fin n))
     (x : EuclideanSpace ℝ (Fin n)) : EuclideanSpace ℝ (Fin n) :=
@@ -378,7 +377,7 @@ theorem sdspnnField_apply (S : Set (EuclideanSpace ℝ (Fin n))) (α : ℝ)
   rfl
 
 /-- Right-hand side of the SD-SPNN ODE $\lambda \Phi(x) = \lambda (T(x) - x)$. -/
-noncomputable def sdspnnRHS (S : Set (EuclideanSpace ℝ (Fin n))) (lam α : ℝ)
+@[expose] noncomputable def sdspnnRHS (S : Set (EuclideanSpace ℝ (Fin n))) (lam α : ℝ)
     (M : EuclideanSpace ℝ (Fin n) → Matrix (Fin n) (Fin n) ℝ)
     (F : EuclideanSpace ℝ (Fin n) → EuclideanSpace ℝ (Fin n))
     (x : EuclideanSpace ℝ (Fin n)) : EuclideanSpace ℝ (Fin n) :=
@@ -400,7 +399,7 @@ theorem sdspnnRHS_apply (S : Set (EuclideanSpace ℝ (Fin n))) (lam α : ℝ)
   rfl
 
 /-- State-dependent projection residual $r(x) := \alpha^{-1}(x - T(x))$. -/
-noncomputable def sdspnnResidual (S : Set (EuclideanSpace ℝ (Fin n))) (α : ℝ)
+@[expose] noncomputable def sdspnnResidual (S : Set (EuclideanSpace ℝ (Fin n))) (α : ℝ)
     (M : EuclideanSpace ℝ (Fin n) → Matrix (Fin n) (Fin n) ℝ)
     (F : EuclideanSpace ℝ (Fin n) → EuclideanSpace ℝ (Fin n))
     (x : EuclideanSpace ℝ (Fin n)) : EuclideanSpace ℝ (Fin n) :=
@@ -423,7 +422,7 @@ theorem sdspnnResidual_apply (S : Set (EuclideanSpace ℝ (Fin n))) (α : ℝ)
 
 /-- A curve `x : ℝ → EuclideanSpace ℝ (Fin n)` is a trajectory of the SD-SPNN ODE on `I : Set ℝ`
 if `x t ∈ S` and `HasDerivWithinAt x (sdspnnRHS S lam α M F (x t)) I t` for all `t ∈ I`. -/
-def IsSDSPNNTrajectoryOn (S : Set (EuclideanSpace ℝ (Fin n))) (lam α : ℝ)
+@[expose] def IsSDSPNNTrajectoryOn (S : Set (EuclideanSpace ℝ (Fin n))) (lam α : ℝ)
     (M : EuclideanSpace ℝ (Fin n) → Matrix (Fin n) (Fin n) ℝ)
     (F : EuclideanSpace ℝ (Fin n) → EuclideanSpace ℝ (Fin n))
     (x : ℝ → EuclideanSpace ℝ (Fin n)) (I : Set ℝ) : Prop :=
@@ -437,7 +436,6 @@ theorem isSDSPNNTrajectoryOn_def (S : Set (EuclideanSpace ℝ (Fin n))) (lam α 
       (∀ t ∈ I, x t ∈ S ∧ HasDerivWithinAt x (sdspnnRHS S lam α M F (x t)) I t) :=
   rfl
 
-@[simp, grind =]
 theorem isSDSPNNTrajectoryOn_iff {S : Set (EuclideanSpace ℝ (Fin n))} {lam α : ℝ}
     {M : EuclideanSpace ℝ (Fin n) → Matrix (Fin n) (Fin n) ℝ}
     {F : EuclideanSpace ℝ (Fin n) → EuclideanSpace ℝ (Fin n)}

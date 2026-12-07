@@ -1,16 +1,18 @@
 # TACO: Ternary Absolute-max Column-wise One-sparse Optimizer for LLM Fine-Tuning
 
-Lean 4 formalization of the mathematical theory of **TACO** (`arXiv:2610.02199v1`), isolated inside `namespace Papers.arxiv_2610_02199` and verified under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`).
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
+Lean 4 formalization of the mathematical theory of **TACO** (`arXiv:2610.02199v2`), isolated inside `namespace Papers.arxiv_2610_02199` and verified under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`).
 
 ## Formalization Notes
 
-The notes below record two minor statement discrepancies encountered while formalizing `arXiv:2610.02199v1` (*TACO: Ternary Absolute-max Column-wise One-sparse Optimizer for LLM Fine-Tuning* by Jichao Jiang, Cristian McGee, El Houcine Bergou, HanQin Cai, and Aritra Dutta), together with Lean counterexamples on canonical matrix carriers and the corresponding amended statements.
+The notes below record two minor statement discrepancies encountered while formalizing `arXiv:2610.02199v2` (*TACO: Ternary Absolute-max Column-wise One-sparse Optimizer for LLM Fine-Tuning* by Jichao Jiang, Cristian McGee, El Houcine Bergou, HanQin Cai, and Aritra Dutta), together with Lean counterexamples on canonical matrix carriers and the corresponding amended statements.
 
 ---
 
 ### 1. Sign of the Multilayer Steepest-Descent Minimizer (Appendix A.1.1)
 
-- **Source location (`arXiv:2610.02199v1`)**: `Appendix.tex`, Section A.1.1 (*Multilayer analysis*), lines 83–98.
+- **Source location (`arXiv:2610.02199v2`)**: `Appendix.tex`, Section A.1.1 (*Multilayer analysis*), lines 83–98.
 - **Note**: Lines 83–85 pose the multilayer linear steepest-descent problem over $W = (W^{(1)}, \dots, W^{(L)}) \in \mathbb{R}^{m_1 \times n_1} \times \cdots \times \mathbb{R}^{m_L \times n_L}$ equipped with $\mathcal{N}(D) = \max_\ell \|D^{(\ell)}\|_{(1, n_\ell \to 1, m_\ell)}$:
   $$\min_{D} \sum_{\ell=1}^L \langle G^{(\ell)}, D^{(\ell)} \rangle_F \quad \text{s.t. } \mathcal{N}(D) \le 1.$$
   Lines 91–94 then write
@@ -26,7 +28,7 @@ The notes below record two minor statement discrepancies encountered while forma
 
 ### 2. Zero-Column Case in the Spectral Norm Identity and $\mu$P Scaling (Section 4 & Appendix A.2)
 
-- **Source location (`arXiv:2610.02199v1`)**: `taco.tex`, Assumption 4 (lines 444–446) and Theorem 4 (lines 448–454); `Appendix.tex`, Theorem 4 and proof, lines 351–377.
+- **Source location (`arXiv:2610.02199v2`)**: `taco.tex`, Assumption 4 (lines 444–446) and Theorem 4 (lines 448–454); `Appendix.tex`, Theorem 4 and proof, lines 351–377.
 - **Note**: Assumption 4 defines $c_i$ as the number of columns of $G \in \mathbb{R}^{m \times n}$ whose TACO winner lies in row $i$, and Theorem 4 (`taco.tex` line 449; `Appendix.tex` lines 353 and 369–372) states that $D = \frac{m}{n}\mathcal{S}(G)$ satisfies
   $$\|D\|_2 = \frac{m}{n}\sqrt{\max_i c_i}$$
   for every $G \in \mathbb{R}^{m \times n}$ (with `Appendix.tex` line 362 writing $\mathcal{S}(G)\mathcal{S}(G)^\top = \mathrm{diag}(c_1, \dots, c_m)$ and line 372 noting that the identity holds for every $G$ without assumptions). By the definition of the ternary selector (`taco.tex` lines 313–318, equation (4), $\mathcal{S}(G)_{ij} = \mathrm{sign}(G_{ij})$ if $i = i_j$ and $0$ otherwise, with $\mathrm{sign}(0) = 0$; cf. `Appendix.tex` line 192), an identically zero column $g_j = 0$ still selects a winning row $i_j \in \arg\max_i |G_{ij}|$ (contributing $+1$ to $c_{i_j}$), but sets $\mathcal{S}(G)_{i_j, j} = \mathrm{sign}(0) = 0$, contributing $0$ rather than $1$ to $(\mathcal{S}(G)\mathcal{S}(G)^\top)_{i_j, i_j}$. Consequently, $(\mathcal{S}(G)\mathcal{S}(G)^\top)_{ii}$ equals the active winner count $c_i^{\mathrm{act}}(G) = |\{j : i_j = i \text{ and } G_{i_j, j} \ne 0\}|$; this coincides with $c_i(G)$ when every column of $G$ is nonzero, but can differ when $G$ has zero columns.
@@ -43,20 +45,20 @@ The notes below record two minor statement discrepancies encountered while forma
 - **Title**: *TACO: Ternary Absolute-max Column-wise One-sparse Optimizer for LLM Fine-Tuning*
 - **Author(s)**: Jichao Jiang, Cristian McGee, El Houcine Bergou, HanQin Cai, Aritra Dutta
 - **Copyright**: Copyright © 2026 Jichao Jiang, Cristian McGee, El Houcine Bergou, HanQin Cai, Aritra Dutta (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2610.02199 (`arXiv:2610.02199v1`); arXiv cs.LG (2026)
+- **Source**: https://arxiv.org/abs/2610.02199 (`arXiv:2610.02199v2`); arXiv cs.LG (2026)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` are an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
 
 ## Scope
 
-This formalization covers the mathematical content of `arXiv:2610.02199v1` across Sections 3–5 (`taco.tex`, `TACOalgorithm.tex`, `Figures/hk_then_selector_cleanlabels.pdf`) and Appendix A (`Appendix.tex` lines 27–460) under standard Lean axioms, with zero external megatheorems or open-conjecture hypotheses:
+This formalization covers the mathematical content of `arXiv:2610.02199v2` across Sections 3–5 (`taco.tex`, `TACOalgorithm.tex`, `Figures/hk_then_selector_cleanlabels.pdf`) and Appendix A (`Appendix.tex` lines 27–460) under standard Lean axioms, with zero external megatheorems or open-conjecture hypotheses:
 
 - **Section 3 & Appendix A.1 (Steepest-descent geometry, TACO selector, nonconvex stationarity, and multilayer extension)**: dimension-normalized vector norms $\|x\|_{r,d}$, induced $(p,n \to q,m)$ matrix operator norms, the TACO norm $\|D\|_{(1,n \to 1,m)} = \frac{n}{m}\max_j \|d_j\|_1$ and its dual $\|G\|_{(1,n \to 1,m)^*} = \frac{m}{n}\sum_j \|g_j\|_\infty$, the ternary columnwise one-sparse selector $\mathcal{S}(G)$, exact local linear minimization over the unit TACO ball (alongside Muon's polar-factor minimizer over the spectral ball), nonconvex descent and $\mathcal{O}(\varepsilon^{-2})$ first-order stationarity (Theorem 1), and product-space multilayer geometry.
 - **Section 4 & Appendix A.2 (Continuation geometry, implicit bias, layerwise fine-tuning, least-squares example, and $\mu$P spectral scaling)**: rank-1 affine continuation manifolds $\mathcal{C}(W_0, w)$, coherent rank-1 gradient factorization for $F(W) = \phi(Wz)$, equivalence of TACO and zero-$\epsilon$ Adam continuation trajectories and limiting solutions (Theorem 2), separation from Muon's polar-factor continuation trajectory and endpoint (Theorem 3), inductive depth-$L$ sequential layerwise network equivalence (Remark 4), minimum max-norm vs. minimum spectral-norm displacement optimality in the least-squares specialization $F_{\mathrm{LS}}(W) = \frac{1}{2}\|Wz - u^\star\|_2^2$ with an explicit $2 \times 3$ joint trajectory witness, and width-dependent $\mu$P spectral scaling (Theorem 4).
 - **Section 5 & Appendix A.3 (Dynamic heavy-hitter hard thresholding and sparse gradient history)**: columnwise top-$k$ hard thresholding $\mathcal{H}_k$ (including exact selector preservation $\mathcal{S}(\mathcal{H}_k(X)) = \mathcal{S}(X)$ for $k \ge 1$ and the concrete $8 \times 6$ workflow of Figure 2), and dense-vs.-sparse EMA winner-margin preservation under $\gamma_{t,j} > 2\varepsilon_{t,j}$ (Theorem 5).
 
-Empirical LLM fine-tuning experiments, memory/throughput measurements, and hyperparameter ablation tables in Section 6 (`taco.tex` lines 637–883) and Appendix B (`Appendix.tex` lines 465–688) contain no mathematical theorems or proofs and are outside the scope of this formalization. Two minor statement discrepancies in `arXiv:2610.02199v1` (an omitted leading minus sign in the displayed multilayer minimizer in Appendix A.1.1, and the zero-column case in the spectral norm identity of Theorem 4) are documented with counterexamples and amended statements in `## Formalization Notes`.
+Empirical LLM fine-tuning experiments, memory/throughput measurements, and hyperparameter ablation tables in Section 6 (`taco.tex` lines 637–883) and Appendix B (`Appendix.tex` lines 465–688) contain no mathematical theorems or proofs and are outside the scope of this formalization. Two minor statement discrepancies in `arXiv:2610.02199v2` (an omitted leading minus sign in the displayed multilayer minimizer in Appendix A.1.1, and the zero-column case in the spectral norm identity of Theorem 4) are documented with counterexamples and amended statements in `## Formalization Notes`.
 
 ## Canonical Upstream Carriers
 

@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Huy Pham, Hoang Ta, "A Fast Hierarchical
-   Splitting Approach for Non-Adaptive Learning of Random Hypergraphs", arXiv:2605.09970 (v1),
+   Splitting Approach for Non-Adaptive Learning of Random Hypergraphs", arXiv:2605.09970 (v2),
    https://arxiv.org/abs/2605.09970. Original paper copyright (c) 2026 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -24,7 +24,7 @@ public import Papers.arxiv_2605_09970.LevelHypergraph
 This module sets up the finite uniform probability spaces on single-round and multi-round
 hierarchical splitting test designs and establishes the single-round collision and false-positive
 bounds used in Appendix C (`\label{section:analysis_of_level_hypergraph}`) of Pham and Ta
-(arXiv:2605.09970v1):
+(arXiv:2605.09970v2):
 
 1. **Finite uniform indicator and multi-round product identities**:
    `roundUnifMeasure ℓ B` on `RoundDesign ℓ B`, `levelUnifMeasure ℓ R B` on `LevelDesign ℓ R B`,

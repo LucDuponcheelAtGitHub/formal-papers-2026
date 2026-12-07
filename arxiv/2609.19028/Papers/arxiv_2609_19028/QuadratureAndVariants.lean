@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Ilya Archakov, Peter Reinhard Hansen, "Fast
    inversion of the generalized Fisher transformation of correlation matrices", arXiv:2609.19028
-   (v1), https://arxiv.org/abs/2609.19028v1. Original paper copyright (c) 2026 the author(s),
+   (v2), https://arxiv.org/abs/2609.19028v2. Original paper copyright (c) 2026 the author(s),
    licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without
    warranties (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications:
    mathematical statements and proofs translated and formalized in Lean 4; no endorsement by the
@@ -11,11 +11,14 @@ module
 -/
 
 public import Papers.arxiv_2609_19028.Defs
+public import Papers.arxiv_2609_19028.ReducedObjective
 public import Papers.arxiv_2609_19028.SpectralBounds
+public import Papers.arxiv_2609_19028.Variational
 
 import PaperLib.Analysis.Matrix.SchurProduct
 import Mathlib.Analysis.InnerProductSpace.PiL2
 import Mathlib.Analysis.SpecialFunctions.ExpDeriv
+import Mathlib.Analysis.SpecialFunctions.Log.Deriv
 import Mathlib.Analysis.SpecialFunctions.Trigonometric.DerivHyp
 import Mathlib.Analysis.SpecialFunctions.Trigonometric.Series
 import Mathlib.MeasureTheory.Integral.IntervalIntegral.FundThmCalculus
@@ -25,17 +28,21 @@ import Mathlib.MeasureTheory.Integral.IntervalIntegral.FundThmCalculus
 
 Formalization of auxiliary numerical identities, merit-function descent, reduced-problem Hessian
 bounds, and quadrature preconditioning certificates for the generalized Fisher transformation
-inverse problem:
+inverse problem (building on the reduced objective $F$, $\nabla F$, and $\nabla^2 F$ defined in
+`ReducedObjective.lean`):
 
 1. **Cancellation-free evaluation identities**: integral representation and symmetric
    $\mathrm{expm1}$ evaluation of the exponential divided difference
    $L(a, b) = \int_0^1 e^{s a + (1-s) b} \, ds$, and row-wise log-sum-exp representation of the
    log-diagonal residual $\ell_i(x) = \log (e^{A[x; z]})_{ii}$.
-2. **Merit descent and reduced-objective Hessian bounds**: global directional descent of the
-   overflow-free residual merit function $\psi(x) = \frac{1}{2}\|\ell(x)\|^2$ under the
-   preconditioned inexact Newton forcing condition, and spectral/Loewner bounds
+2. **Merit descent and reduced-objective Hessian bounds**: Fréchet derivative and global
+   directional descent of the overflow-free residual merit function
+   $\psi(x) = \frac{1}{2}\|\ell(x)\|^2$ under the preconditioned inexact Newton forcing condition;
+   exact kernel $\ker(M_{\mathrm{red}}) = \mathrm{span}(\mathbf{1})$ and spectral/Loewner bounds
    $0 \preceq H(y) - \frac{1}{n} d d^{\mathsf{T}} \preceq D - \frac{1}{n} d d^{\mathsf{T}} \preceq
-   \frac{n}{2} I$ with null vector $\mathbf{1}$ at normalized points $\sum_{i=1}^n d_i = n$.
+   \frac{n}{2} I$ at normalized points $\sum_{i=1}^n d_i = n$, global bounds
+   $0 \preceq \nabla^2 F(y) \preceq \frac{n}{2} I$, and global $\frac{n}{2}$-Lipschitz continuity
+   of $\nabla F$.
 3. **Quadrature preconditioning and spectral certificates**: positive definiteness of
    $M_r = \sum_{j=1}^r a_j (e^{t_j A} \circ e^{(1-t_j) A})$ via the Schur product theorem, the
    midpoint lower bound $e^{A/2} \circ e^{A/2} \preceq H(x)$, the two-sided spectral spread
@@ -50,10 +57,14 @@ inverse problem:
   divided difference, integral identity, and cancellation-free symmetric $\mathrm{expm1}$ formula.
 - `support_row_nonempty_of_mul_transpose_eq_one`, `logDiagResidual_eq_logSumExp`: row-wise
   weighted log-sum-exp representation of $\ell_i(x)$.
-- `psi_descent_of_inexact_newton`: directional derivative bound and strict descent of
-  $\psi(x) = \frac{1}{2}\|\ell(x)\|^2$ under the preconditioned inexact Newton residual test.
-- `reducedObj_hessian_bounds`: null-space, positive-semidefiniteness, diagonal domination, and
-  sharp $\frac{n}{2} I$ smoothness bound for $H(y) - \frac{1}{n} d d^{\mathsf{T}}$.
+- `residualMerit`, `hasFDerivAt_residualMerit`, `fderiv_residualMerit_apply`,
+  `psi_descent_of_inexact_newton`: residual merit function $\psi(x) = \frac{1}{2}\|\ell(x)\|^2$,
+  its Fréchet derivative, directional derivative bound, and strict descent under the
+  preconditioned inexact Newton residual test.
+- `reducedObj_hessian_bounds`, `reducedHessian_bounds`, `gradReducedObj_lipschitz`: exact null
+  space $\mathrm{span}(\mathbf{1})$, positive-semidefiniteness, diagonal domination, global
+  Loewner bounds $0 \preceq \nabla^2 F \preceq \frac{n}{2} I$, and global $\frac{n}{2}$-Lipschitz
+  gradient of $F$.
 - `quadraturePrecond`, `quadraturePrecond_def`, `quadraturePrecond_apply`,
   `isSymm_quadraturePrecond`, `posDef_quadraturePrecond`, `midpointPrecond_le_hessian`,
   `quadratureRatio`, `quadratureRatio_def`, `quadraturePrecond_certificate`,
@@ -62,14 +73,17 @@ inverse problem:
 
 ## Source correspondence
 
-- `arXiv:2609.19028v1`, Section 4 (`\label{sec:algorithm}`, lines 340–353):
+- `arXiv:2609.19028v2`, Section 4 (lines 340–353):
   `quadraturePrecond`, `posDef_quadraturePrecond`, `quadraturePrecond_certificate`.
-- `arXiv:2609.19028v1`, Appendix Section S2 (`\label{sec:s2}`, lines 978–1026):
+- `arXiv:2609.19028v2`, Appendix Section S2 (lines 978–1026):
   `logDiagResidual_eq_logSumExp`, `dividedDiffExp`, `dividedDiffExp_eq_integral`,
   `dividedDiffExp_eq_expm1`.
-- `arXiv:2609.19028v1`, Appendix Section S5 (`\label{sec:variants}`, lines 1215–1221 & 1356–1363):
-  `psi_descent_of_inexact_newton`, `reducedObj_hessian_bounds`.
-- `arXiv:2609.19028v1`, Appendix Section S6 (`\label{sec:quad}`, lines 1367–1405):
+- `arXiv:2609.19028v2`, Appendix Section S5 (lines 1215–1221 & 1356–1363):
+  `residualMerit`, `hasFDerivAt_residualMerit`, `psi_descent_of_inexact_newton`,
+  `reducedObj`, `gradReducedObj`, `reducedHessian`, `reducedObj_min_varObj`,
+  `hasFDerivAt_reducedObj`, `hasFDerivAt_gradReducedObj`, `reducedObj_hessian_bounds`,
+  `gradReducedObj_lipschitz`.
+- `arXiv:2609.19028v2`, Appendix Section S6 (lines 1367–1405):
   `quadraturePrecond`, `posDef_quadraturePrecond`, `midpointPrecond_le_hessian`,
   `quadratureRatio`, `quadraturePrecond_certificate`, `twoPointGaussLegendre_underestimates_exp`.
 
@@ -264,6 +278,101 @@ theorem logDiagResidual_eq_logSumExp {n : ℕ} (z : Fin (strictLowerDim n) → �
 
 /-! ### Section S5: Merit Function Descent and Reduced-Objective Hessian Bounds -/
 
+/-- Overflow-free residual merit function $\psi(x) = \frac{1}{2} \|\ell(x)\|_2^2$. -/
+@[expose] def residualMerit {n : ℕ} (z : Fin (strictLowerDim n) → ℝ) (x : Fin n → ℝ) : ℝ :=
+  (1 / 2 : ℝ) * ∑ i : Fin n, (logDiagResidual z x i) ^ 2
+
+/-- Definitional expansion of `residualMerit`. -/
+theorem residualMerit_def {n : ℕ} (z : Fin (strictLowerDim n) → ℝ) (x : Fin n → ℝ) :
+    residualMerit z x = (1 / 2 : ℝ) * ∑ i : Fin n, (logDiagResidual z x i) ^ 2 :=
+  rfl
+
+/-- Fréchet derivative of the residual merit function $\psi(x) = \frac{1}{2} \|\ell(x)\|_2^2$:
+$\mathrm{D}\psi(x) = \ell(x)^{\mathsf{T}} D(x)^{-1} H(x)$. -/
+theorem hasFDerivAt_residualMerit {n : ℕ} (z : Fin (strictLowerDim n) → ℝ) (x : Fin n → ℝ) :
+    HasFDerivAt (residualMerit z)
+      (∑ i : Fin n,
+        (logDiagResidual z x i * Real.exp (-logDiagResidual z x i)) •
+          ((ContinuousLinearMap.proj (R := ℝ) (φ := fun _ : Fin n ↦ ℝ) i).comp
+            (Matrix.toLin' (hessianMat z x)).toContinuousLinearMap)) x := by
+  have hdiag :
+      HasFDerivAt (fun y i ↦ (matExp (symmWithDiag z y)) i i)
+        (Matrix.toLin' (hessianMat z x)).toContinuousLinearMap x := by
+    have hsub := (hasFDerivAt_gradVarObj z x).add_const (fun _ : Fin n ↦ (1 : ℝ))
+    convert hsub using 1
+    ext y i
+    simp
+  have hterm : ∀ i : Fin n,
+      HasFDerivAt (fun y ↦ (logDiagResidual z y i) ^ 2)
+        ((2 * logDiagResidual z x i * Real.exp (-logDiagResidual z x i)) •
+          ((ContinuousLinearMap.proj (R := ℝ) (φ := fun _ : Fin n ↦ ℝ) i).comp
+            (Matrix.toLin' (hessianMat z x)).toContinuousLinearMap)) x := by
+    intro i
+    have hi :
+        HasFDerivAt (fun y ↦ (matExp (symmWithDiag z y)) i i)
+          ((ContinuousLinearMap.proj (R := ℝ) (φ := fun _ : Fin n ↦ ℝ) i).comp
+            (Matrix.toLin' (hessianMat z x)).toContinuousLinearMap) x := by
+      have h1 :
+          HasFDerivAt
+            (fun y ↦ (ContinuousLinearMap.proj (R := ℝ) (φ := fun _ : Fin n ↦ ℝ) i)
+              (fun j ↦ (matExp (symmWithDiag z y)) j j))
+            ((ContinuousLinearMap.proj (R := ℝ) (φ := fun _ : Fin n ↦ ℝ) i).comp
+              (Matrix.toLin' (hessianMat z x)).toContinuousLinearMap) x :=
+        (ContinuousLinearMap.proj (R := ℝ) (φ := fun _ : Fin n ↦ ℝ) i).hasFDerivAt.comp x hdiag
+      exact h1
+    have hpos : (matExp (symmWithDiag z x)) i i ≠ 0 :=
+      (matExp_diag_pos (isSymm_symmWithDiag z x) i).ne'
+    have hlog_fn :
+        HasFDerivAt (fun y ↦ logDiagResidual z y i)
+          ((matExp (symmWithDiag z x) i i)⁻¹ •
+            ((ContinuousLinearMap.proj (R := ℝ) (φ := fun _ : Fin n ↦ ℝ) i).comp
+              (Matrix.toLin' (hessianMat z x)).toContinuousLinearMap)) x :=
+      (Real.hasDerivAt_log hpos).comp_hasFDerivAt x hi
+    have hsq := (hasDerivAt_pow 2 (logDiagResidual z x i)).comp_hasFDerivAt x hlog_fn
+    have hderiv_eq :
+        (((2 : ℕ) : ℝ) * logDiagResidual z x i ^ (2 - 1)) •
+            ((matExp (symmWithDiag z x) i i)⁻¹ •
+              ((ContinuousLinearMap.proj (R := ℝ) (φ := fun _ : Fin n ↦ ℝ) i).comp
+                (Matrix.toLin' (hessianMat z x)).toContinuousLinearMap)) =
+          (2 * logDiagResidual z x i * Real.exp (-logDiagResidual z x i)) •
+            ((ContinuousLinearMap.proj (R := ℝ) (φ := fun _ : Fin n ↦ ℝ) i).comp
+              (Matrix.toLin' (hessianMat z x)).toContinuousLinearMap) := by
+      ext δ
+      have hexp : ((matExp (symmWithDiag z x)) i i)⁻¹ = Real.exp (-logDiagResidual z x i) := by
+        rw [← exp_logDiagResidual_apply z x i, Real.exp_neg]
+      simp only [Nat.cast_ofNat, Nat.add_one_sub_one, pow_one, FunLike.coe_smul, Pi.smul_apply,
+        ContinuousLinearMap.comp_apply, ContinuousLinearMap.proj_apply, smul_eq_mul, hexp]
+      ring
+    rw [← hderiv_eq]
+    exact hsq
+  have hsum :
+      HasFDerivAt (fun y ↦ ∑ i : Fin n, (logDiagResidual z y i) ^ 2)
+        (∑ i : Fin n,
+          (2 * logDiagResidual z x i * Real.exp (-logDiagResidual z x i)) •
+            ((ContinuousLinearMap.proj (R := ℝ) (φ := fun _ : Fin n ↦ ℝ) i).comp
+              (Matrix.toLin' (hessianMat z x)).toContinuousLinearMap)) x :=
+    HasFDerivAt.fun_sum fun i _ ↦ hterm i
+  have hhalf := hsum.const_mul (1 / 2 : ℝ)
+  change HasFDerivAt (fun y ↦ (1 / 2 : ℝ) * ∑ i : Fin n, (logDiagResidual z y i) ^ 2) _ x
+  convert hhalf using 1
+  ext δ
+  simp only [FunLike.coe_smul, FunLike.coe_sum, Pi.smul_apply,
+    Finset.sum_apply, smul_eq_mul, Finset.mul_sum]
+  refine Finset.sum_congr rfl fun i _ ↦ ?_
+  ring
+
+/-- Directional derivative evaluation of $\psi(x) = \frac{1}{2}\|\ell(x)\|^2$:
+$\nabla \psi(x)^{\mathsf{T}} \delta = \ell(x)^{\mathsf{T}} D(x)^{-1} H(x) \delta$. -/
+theorem fderiv_residualMerit_apply {n : ℕ} (z : Fin (strictLowerDim n) → ℝ)
+    (x δ : Fin n → ℝ) :
+    fderiv ℝ (residualMerit z) x δ =
+      ∑ i : Fin n,
+        logDiagResidual z x i * Real.exp (-logDiagResidual z x i) * (hessianMat z x *ᵥ δ) i := by
+  rw [(hasFDerivAt_residualMerit z x).fderiv]
+  simp only [FunLike.coe_sum, FunLike.coe_smul, Finset.sum_apply,
+    Pi.smul_apply, ContinuousLinearMap.comp_apply, ContinuousLinearMap.proj_apply,
+    LinearMap.coe_toContinuousLinearMap', Matrix.toLin'_apply, smul_eq_mul, mul_assoc]
+
 /-- Under the preconditioned inexact Newton residual test
 $\|D^{-1}(H\delta + D\ell)\|_2 \le \eta \|\ell\|_2$ with $\eta < 1$, the directional derivative of
 $\psi(x) = \frac{1}{2}\|\ell(x)\|^2$ satisfies
@@ -277,16 +386,17 @@ theorem psi_descent_of_inexact_newton {n : ℕ} (z : Fin (strictLowerDim n) → 
           ((hessianMat z x *ᵥ δ) i + Real.exp (logDiagResidual z x i) * logDiagResidual z x i)
       Real.sqrt (∑ i : Fin n, r_pre i ^ 2) ≤
         η * Real.sqrt (∑ i : Fin n, logDiagResidual z x i ^ 2)) :
-    (∑ i : Fin n,
-      logDiagResidual z x i * Real.exp (-logDiagResidual z x i) * (hessianMat z x *ᵥ δ) i) ≤
-      -(1 - η) * ∑ i : Fin n, logDiagResidual z x i ^ 2 ∧
-    (logDiagResidual z x ≠ 0 →
+    fderiv ℝ (residualMerit z) x δ =
       (∑ i : Fin n,
-        logDiagResidual z x i * Real.exp (-logDiagResidual z x i) *
-          (hessianMat z x *ᵥ δ) i) < 0) := by
+        logDiagResidual z x i * Real.exp (-logDiagResidual z x i) * (hessianMat z x *ᵥ δ) i) ∧
+    fderiv ℝ (residualMerit z) x δ ≤ -(1 - η) * ∑ i : Fin n, logDiagResidual z x i ^ 2 ∧
+    (logDiagResidual z x ≠ 0 → fderiv ℝ (residualMerit z) x δ < 0) := by
   let ℓ : Fin n → ℝ := logDiagResidual z x
   let r_pre : Fin n → ℝ := fun i ↦
     Real.exp (-ℓ i) * ((hessianMat z x *ᵥ δ) i + Real.exp (ℓ i) * ℓ i)
+  have hfderiv : fderiv ℝ (residualMerit z) x δ =
+      ∑ i : Fin n, ℓ i * Real.exp (-ℓ i) * (hessianMat z x *ᵥ δ) i :=
+    fderiv_residualMerit_apply z x δ
   have hres' : Real.sqrt (∑ i : Fin n, r_pre i ^ 2) ≤ η * Real.sqrt (∑ i : Fin n, ℓ i ^ 2) := hres
   have hterm : ∀ i : Fin n,
       ℓ i * Real.exp (-ℓ i) * (hessianMat z x *ᵥ δ) i = ℓ i * r_pre i - ℓ i ^ 2 := by
@@ -331,13 +441,14 @@ theorem psi_descent_of_inexact_newton {n : ℕ} (z : Fin (strictLowerDim n) → 
         -(1 - η) * ∑ i : Fin n, ℓ i ^ 2 := by
     rw [hsum_eq]
     linarith
-  refine ⟨hmain, fun hne ↦ ?_⟩
+  refine ⟨hfderiv, hfderiv ▸ hmain, fun hne ↦ ?_⟩
   have hℓ_pos : 0 < ∑ i : Fin n, ℓ i ^ 2 := by
     refine Finset.sum_pos' (fun i _ ↦ sq_nonneg (ℓ i)) ?_
     obtain ⟨i, hi⟩ := Function.ne_iff.mp hne
     exact ⟨i, Finset.mem_univ i, sq_pos_of_ne_zero hi⟩
   have h1η : 0 < 1 - η := sub_pos.mpr hη
   have hneg : -(1 - η) * ∑ i : Fin n, ℓ i ^ 2 < 0 := by nlinarith
+  rw [hfderiv]
   exact lt_of_le_of_lt hmain hneg
 
 private lemma reduced_bound_polynomial_identity (n d₀ q t s : ℝ) (hn : n ≠ 0) (hdq : d₀ + q = n) :
@@ -461,21 +572,24 @@ private lemma diag_sub_rankOne_quadForm_le_half_n {n : ℕ} [NeZero n] (d : Fin 
         add_le_add_right hW'_le' (d i₀ * t ^ 2)
       linarith
 
+
 /-- Reduced-objective Hessian bounds at a normalized point $y \in \mathbb{R}^n$ with
 $\sum_{i=1}^n (e^{A[y; z]})_{ii} = n$: let $d = \mathrm{diag}(e^{A[y; z]})$,
 $D = \mathrm{diag}(d)$, $H = H(y)$, and
 $M_{\mathrm{red}} = H - \frac{1}{n} d d^{\mathsf{T}}$. Then:
-1. $M_{\mathrm{red}} \mathbf{1} = 0$,
-2. $0 \preceq M_{\mathrm{red}}$,
-3. $M_{\mathrm{red}} \preceq D - \frac{1}{n} d d^{\mathsf{T}}$,
-4. $D - \frac{1}{n} d d^{\mathsf{T}} \preceq \frac{n}{2} I$. -/
+1. $M_{\mathrm{red}} = \nabla^2 F(y)$,
+2. $\ker(M_{\mathrm{red}}) = \mathrm{span}(\mathbf{1})$,
+3. $0 \preceq M_{\mathrm{red}}$,
+4. $M_{\mathrm{red}} \preceq D - \frac{1}{n} d d^{\mathsf{T}}$,
+5. $D - \frac{1}{n} d d^{\mathsf{T}} \preceq \frac{n}{2} I$. -/
 theorem reducedObj_hessian_bounds {n : ℕ} [NeZero n] (z : Fin (strictLowerDim n) → ℝ)
     (y : Fin n → ℝ) (hnorm : ∑ i : Fin n, (matExp (symmWithDiag z y)) i i = (n : ℝ)) :
     let d : Fin n → ℝ := (matExp (symmWithDiag z y)).diag
     let D : Matrix (Fin n) (Fin n) ℝ := Matrix.diagonal d
     let H : Matrix (Fin n) (Fin n) ℝ := hessianMat z y
     let M_red : Matrix (Fin n) (Fin n) ℝ := H - ((n : ℝ)⁻¹) • Matrix.of (fun i j ↦ d i * d j)
-    M_red *ᵥ 1 = 0 ∧
+    reducedHessian z y = M_red ∧
+      LinearMap.ker (Matrix.toLin' M_red) = Submodule.span ℝ {(1 : Fin n → ℝ)} ∧
       0 ≤ M_red ∧
       M_red ≤ D - ((n : ℝ)⁻¹) • Matrix.of (fun i j ↦ d i * d j) ∧
       D - ((n : ℝ)⁻¹) • Matrix.of (fun i j ↦ d i * d j) ≤
@@ -514,8 +628,8 @@ theorem reducedObj_hessian_bounds {n : ℕ} [NeZero n] (z : Fin (strictLowerDim 
     simp_rw [hmul, ← Finset.mul_sum]
     rw [sq]
     ring
-  refine ⟨?_, ?_, ?_, ?_⟩
-  · ext i
+  have hM_one : M_red *ᵥ 1 = 0 := by
+    ext i
     change ((H - P) *ᵥ 1) i = (0 : ℝ)
     rw [Matrix.sub_mulVec, Pi.sub_apply, hessianMat_mulVec_one_apply, hP_mulVec]
     have hsum1 : ∑ j : Fin n, d j * (1 : Fin n → ℝ) j = (n : ℝ) := by
@@ -523,10 +637,63 @@ theorem reducedObj_hessian_bounds {n : ℕ} [NeZero n] (z : Fin (strictLowerDim 
     have hd_eq : (matExp (symmWithDiag z y)) i i = d i := rfl
     rw [hd_eq, hsum1, inv_mul_cancel₀ hn_ne]
     simp only [one_mul, sub_self]
+  have hH1_symm : ∀ u : Fin n → ℝ, (1 : Fin n → ℝ) ⬝ᵥ (H *ᵥ u) = u ⬝ᵥ (H *ᵥ 1) := by
+    intro u
+    have hvec : (1 : Fin n → ℝ) ᵥ* H = H *ᵥ (1 : Fin n → ℝ) := by
+      rw [← Matrix.mulVec_transpose, hH_symm.eq]
+    rw [Matrix.dotProduct_mulVec, hvec, dotProduct_comm]
+  have h_expand : ∀ u : Fin n → ℝ,
+      let c : ℝ := (n : ℝ)⁻¹ * ∑ i : Fin n, d i * u i
+      (u - c • (1 : Fin n → ℝ)) ⬝ᵥ (H *ᵥ (u - c • (1 : Fin n → ℝ))) =
+        u ⬝ᵥ (M_red *ᵥ u) := by
+    intro u c
+    have hH_sub : H *ᵥ (u - c • (1 : Fin n → ℝ)) = H *ᵥ u - c • (H *ᵥ (1 : Fin n → ℝ)) := by
+      rw [Matrix.mulVec_sub, Matrix.mulVec_smul]
+    rw [hH_sub, sub_dotProduct, dotProduct_sub, dotProduct_sub, smul_dotProduct,
+      dotProduct_smul, dotProduct_smul, smul_dotProduct, smul_eq_mul, smul_eq_mul, smul_eq_mul,
+      smul_eq_mul, hH1_symm u, hessianMat_mulVec_one z y]
+    have hd1 : (1 : Fin n → ℝ) ⬝ᵥ d = (n : ℝ) := by
+      simpa [dotProduct] using hd_sum
+    have hud : u ⬝ᵥ d = ∑ i : Fin n, d i * u i := by
+      simp only [dotProduct]
+      refine Finset.sum_congr rfl fun i _ ↦ mul_comm _ _
+    rw [hd1, hud]
+    change u ⬝ᵥ (H *ᵥ u) - c * (∑ i : Fin n, d i * u i) -
+        (c * (∑ i : Fin n, d i * u i) - c * (c * (n : ℝ))) =
+      u ⬝ᵥ ((H - P) *ᵥ u)
+    rw [Matrix.sub_mulVec, dotProduct_sub, hP_quad]
+    dsimp only [c]
+    have hinv : (n : ℝ)⁻¹ * (n : ℝ) = 1 := inv_mul_cancel₀ hn_ne
+    let S : ℝ := ∑ i : Fin n, d i * u i
+    calc
+      u ⬝ᵥ (H *ᵥ u) - ((n : ℝ)⁻¹ * S) * S -
+          (((n : ℝ)⁻¹ * S) * S - ((n : ℝ)⁻¹ * S) * (((n : ℝ)⁻¹ * S) * (n : ℝ))) =
+        u ⬝ᵥ (H *ᵥ u) - ((n : ℝ)⁻¹ * S) * S -
+          (((n : ℝ)⁻¹ * S) * S - ((n : ℝ)⁻¹ * (n : ℝ)) * (((n : ℝ)⁻¹ * S) * S)) := by
+        ring
+      _ = u ⬝ᵥ (H *ᵥ u) - (n : ℝ)⁻¹ * S ^ 2 := by
+        rw [hinv]; ring
+  refine ⟨reducedHessian_eq_of_normalized z y hnorm, ?_, ?_, ?_, ?_⟩
+  · ext u
+    rw [LinearMap.mem_ker, Matrix.toLin'_apply, Submodule.mem_span_singleton]
+    constructor
+    · intro hu
+      let c : ℝ := (n : ℝ)⁻¹ * ∑ i : Fin n, d i * u i
+      let v : Fin n → ℝ := u - c • (1 : Fin n → ℝ)
+      have hv_quad : v ⬝ᵥ (H *ᵥ v) = 0 := by
+        rw [h_expand u, hu, dotProduct_zero]
+      have hv_zero : v = 0 := by
+        by_contra hv_ne
+        have hpos : 0 < star v ⬝ᵥ (H *ᵥ v) := (posDef_hessianMat z y).dotProduct_mulVec_pos hv_ne
+        simp only [star_trivial] at hpos
+        linarith
+      refine ⟨c, ?_⟩
+      exact (sub_eq_zero.mp hv_zero).symm
+    · rintro ⟨c, rfl⟩
+      rw [Matrix.mulVec_smul, hM_one, smul_zero]
   · rw [isSymm_le_iff_dotProduct_mulVec Matrix.isSymm_zero hM_symm]
     intro u
-    simp only [Matrix.zero_mulVec, dotProduct_zero, M_red, Matrix.sub_mulVec, dotProduct_sub,
-      sub_nonneg]
+    simp only [Matrix.zero_mulVec, dotProduct_zero]
     let c : ℝ := (n : ℝ)⁻¹ * ∑ i : Fin n, d i * u i
     let v : Fin n → ℝ := u - c • (1 : Fin n → ℝ)
     have hE_pd := posDef_matExp (isSymm_symmWithDiag z y)
@@ -536,38 +703,7 @@ theorem reducedObj_hessian_bounds {n : ℕ} [NeZero n] (z : Fin (strictLowerDim 
     have hH_nonneg : 0 ≤ v ⬝ᵥ (H *ᵥ v) :=
       le_trans (mul_nonneg hmin_pos.le (dotProduct_self_star_nonneg v |>.trans_eq (by simp)))
         (hessianMat_dotProduct_mulVec_bounds z y v).1
-    have hH1_symm : (1 : Fin n → ℝ) ⬝ᵥ (H *ᵥ u) = u ⬝ᵥ (H *ᵥ 1) := by
-      have hvec : (1 : Fin n → ℝ) ᵥ* H = H *ᵥ (1 : Fin n → ℝ) := by
-        rw [← Matrix.mulVec_transpose, hH_symm.eq]
-      rw [Matrix.dotProduct_mulVec, hvec, dotProduct_comm]
-    have h_expand : v ⬝ᵥ (H *ᵥ v) = u ⬝ᵥ (H *ᵥ u) - u ⬝ᵥ (P *ᵥ u) := by
-      have hv_def : v = u - c • (1 : Fin n → ℝ) := rfl
-      have hH_sub : H *ᵥ (u - c • (1 : Fin n → ℝ)) = H *ᵥ u - c • (H *ᵥ (1 : Fin n → ℝ)) := by
-        rw [Matrix.mulVec_sub, Matrix.mulVec_smul]
-      rw [hv_def, hH_sub, sub_dotProduct, dotProduct_sub, dotProduct_sub, smul_dotProduct,
-        dotProduct_smul, dotProduct_smul, smul_dotProduct, smul_eq_mul, smul_eq_mul, smul_eq_mul,
-        smul_eq_mul, hH1_symm, hessianMat_mulVec_one z y]
-      have hd1 : (1 : Fin n → ℝ) ⬝ᵥ d = (n : ℝ) := by
-        simpa [dotProduct] using hd_sum
-      have hud : u ⬝ᵥ d = ∑ i : Fin n, d i * u i := by
-        simp only [dotProduct]
-        refine Finset.sum_congr rfl fun i _ ↦ mul_comm _ _
-      rw [hd1, hud, hP_quad]
-      dsimp only [c]
-      have hinv : (n : ℝ)⁻¹ * (n : ℝ) = 1 := inv_mul_cancel₀ hn_ne
-      let S : ℝ := ∑ i : Fin n, d i * u i
-      change u ⬝ᵥ (H *ᵥ u) - ((n : ℝ)⁻¹ * S) * S -
-          (((n : ℝ)⁻¹ * S) * S - ((n : ℝ)⁻¹ * S) * (((n : ℝ)⁻¹ * S) * (n : ℝ))) =
-        u ⬝ᵥ (H *ᵥ u) - (n : ℝ)⁻¹ * S ^ 2
-      calc
-        u ⬝ᵥ (H *ᵥ u) - ((n : ℝ)⁻¹ * S) * S -
-            (((n : ℝ)⁻¹ * S) * S - ((n : ℝ)⁻¹ * S) * (((n : ℝ)⁻¹ * S) * (n : ℝ))) =
-          u ⬝ᵥ (H *ᵥ u) - ((n : ℝ)⁻¹ * S) * S -
-            (((n : ℝ)⁻¹ * S) * S - ((n : ℝ)⁻¹ * (n : ℝ)) * (((n : ℝ)⁻¹ * S) * S)) := by
-          ring
-        _ = u ⬝ᵥ (H *ᵥ u) - (n : ℝ)⁻¹ * S ^ 2 := by
-          rw [hinv]; ring
-    linarith
+    exact (h_expand u).symm ▸ hH_nonneg
   · exact sub_le_sub_right (hessianMat_loewner_bounds z y).2.1 P
   · rw [isSymm_le_iff_dotProduct_mulVec hDP_symm
       (by ext i j; simp [Matrix.one_apply, eq_comm])]
@@ -582,6 +718,167 @@ theorem reducedObj_hessian_bounds {n : ℕ} [NeZero n] (z : Fin (strictLowerDim 
     rw [hD_quad, hu_quad]
     exact diag_sub_rankOne_quadForm_le_half_n d
       (fun i ↦ matExp_diag_pos (isSymm_symmWithDiag z y) i) hd_sum u
+
+/-- Global Loewner bounds on the reduced Hessian at any point $y \in \mathbb{R}^n$:
+$0 \preceq \nabla^2 F(y) \preceq \frac{n}{2} I$. -/
+theorem reducedHessian_bounds {n : ℕ} [NeZero n] (z : Fin (strictLowerDim n) → ℝ)
+    (y : Fin n → ℝ) :
+    0 ≤ reducedHessian z y ∧
+      reducedHessian z y ≤ ((n : ℝ) / 2) • (1 : Matrix (Fin n) (Fin n) ℝ) := by
+  have hn_pos : (0 : ℝ) < (n : ℝ) := Nat.cast_pos.mpr (NeZero.pos n)
+  have htr_pos : 0 < (matExp (symmWithDiag z y)).trace :=
+    Finset.sum_pos (fun i _ ↦ matExp_diag_pos (isSymm_symmWithDiag z y) i) Finset.univ_nonempty
+  let s : ℝ := Real.log ((matExp (symmWithDiag z y)).trace / (n : ℝ))
+  let yNorm : Fin n → ℝ := y + fun _ ↦ -s
+  have hnorm : ∑ i : Fin n, (matExp (symmWithDiag z yNorm)) i i = (n : ℝ) := by
+    have hcomm : Commute (symmWithDiag z y) ((-s) • (1 : Matrix (Fin n) (Fin n) ℝ)) := by
+      ext i j; simp [Matrix.mul_apply, Matrix.one_apply, mul_comm]
+    have hdiag : (-s) • (1 : Matrix (Fin n) (Fin n) ℝ) = Matrix.diagonal (fun _ : Fin n ↦ -s) := by
+      ext i j; by_cases hij : i = j <;> simp [hij]
+    have hexp_shift :
+        matExp (symmWithDiag z yNorm) = Real.exp (-s) • matExp (symmWithDiag z y) := by
+      rw [show yNorm = y + fun _ ↦ -s from rfl, symmWithDiag_add_const, matExp_def,
+        Matrix.exp_add_of_commute _ _ hcomm, hdiag, Matrix.exp_diagonal]
+      ext i j
+      have hexp : NormedSpace.exp (fun _ : Fin n ↦ -s) = fun _ ↦ Real.exp (-s) := by
+        rw [Pi.exp_def]
+        ext i
+        exact (congrFun Real.exp_eq_exp_ℝ (-s)).symm
+      simp [Matrix.mul_apply, Matrix.diagonal_apply, hexp, mul_comm, matExp_def]
+    have htr : (matExp (symmWithDiag z yNorm)).trace =
+        Real.exp (-s) * (matExp (symmWithDiag z y)).trace := by
+      rw [hexp_shift, Matrix.trace_smul, smul_eq_mul]
+    change (matExp (symmWithDiag z yNorm)).trace = (n : ℝ)
+    rw [htr, Real.exp_neg, show Real.exp s = (matExp (symmWithDiag z y)).trace / (n : ℝ) from
+      Real.exp_log (div_pos htr_pos hn_pos), inv_div,
+      div_mul_cancel₀ _ htr_pos.ne']
+  have hred := reducedObj_hessian_bounds z yNorm hnorm
+  have heq : reducedHessian z y = reducedHessian z yNorm :=
+    (reducedHessian_add_const z y (-s)).symm
+  rw [heq, hred.1]
+  exact ⟨hred.2.2.1, hred.2.2.2.1.trans hred.2.2.2.2⟩
+
+/-- Global Lipschitz continuity of $\nabla F$ with constant $n / 2$ in the Euclidean norm:
+$\|\nabla F(y_1) - \nabla F(y_2)\|_2 \le \frac{n}{2} \|y_1 - y_2\|_2$. -/
+theorem gradReducedObj_lipschitz {n : ℕ} [NeZero n] (z : Fin (strictLowerDim n) → ℝ)
+    (y₁ y₂ : Fin n → ℝ) :
+    Real.sqrt ((gradReducedObj z y₁ - gradReducedObj z y₂) ⬝ᵥ
+        (gradReducedObj z y₁ - gradReducedObj z y₂)) ≤
+      ((n : ℝ) / 2) * Real.sqrt ((y₁ - y₂) ⬝ᵥ (y₁ - y₂)) := by
+  let e := PiLp.continuousLinearEquiv 2 ℝ (fun _ : Fin n ↦ ℝ)
+  let g : EuclideanSpace ℝ (Fin n) → EuclideanSpace ℝ (Fin n) :=
+    fun x ↦ e.symm (gradReducedObj z (e x))
+  have hnorm_sq : ∀ v : EuclideanSpace ℝ (Fin n), ‖v‖ ^ 2 = (e v) ⬝ᵥ (e v) := by
+    intro v
+    rw [EuclideanSpace.norm_sq_eq]
+    simp only [Real.norm_eq_abs, sq_abs]
+    simp only [dotProduct, sq]
+    rfl
+  have hderiv : ∀ x : EuclideanSpace ℝ (Fin n),
+      HasFDerivAt g
+        (e.symm.toContinuousLinearMap.comp
+          ((Matrix.toLin' (reducedHessian z (e x))).toContinuousLinearMap.comp
+            e.toContinuousLinearMap)) x := by
+    intro x
+    exact e.symm.hasFDerivAt.comp x
+      ((hasFDerivAt_gradReducedObj z (e x)).comp x e.hasFDerivAt)
+  have hbound : ∀ x : EuclideanSpace ℝ (Fin n), ‖fderiv ℝ g x‖ ≤ (n : ℝ) / 2 := by
+    intro x
+    rw [(hderiv x).fderiv]
+    refine ContinuousLinearMap.opNorm_le_bound _ (by positivity) fun v ↦ ?_
+    let M : Matrix (Fin n) (Fin n) ℝ := reducedHessian z (e x)
+    have hM_symm : M.IsSymm := by
+      ext i j
+      simp only [M, reducedHessian_def, Matrix.transpose_apply, Matrix.sub_apply,
+        Matrix.smul_apply, Matrix.of_apply, smul_eq_mul]
+      rw [(isSymm_hessianMat z (e x)).apply i j]
+      ring
+    have hM_bounds := reducedHessian_bounds z (e x)
+    have hH : M.IsHermitian := Matrix.isHermitian_iff_isSymm.mpr hM_symm
+    let U : Matrix (Fin n) (Fin n) ℝ := hH.eigenvectorUnitary
+    have hUU : U * Uᵀ = 1 := by
+      simpa [U, Matrix.star_eq_conjTranspose] using
+        Matrix.mem_unitaryGroup_iff.mp hH.eigenvectorUnitary.prop
+    have hU'U : Uᵀ * U = 1 := by
+      simpa [U, Matrix.star_eq_conjTranspose] using
+        Matrix.mem_unitaryGroup_iff'.mp hH.eigenvectorUnitary.prop
+    have hspec : M = U * Matrix.diagonal hH.eigenvalues * Uᵀ := by
+      simpa [U, Matrix.star_eq_conjTranspose, Unitary.conjStarAlgAut_apply] using
+        hH.spectral_theorem
+    have heig_nonneg : ∀ k : Fin n, 0 ≤ hH.eigenvalues k := by
+      intro k
+      have hpos : M.PosSemidef := by
+        rw [← Matrix.nonneg_iff_posSemidef]
+        exact hM_bounds.1
+      exact hpos.eigenvalues_nonneg k
+    have heig_le : ∀ k : Fin n, hH.eigenvalues k ≤ (n : ℝ) / 2 := by
+      intro k
+      have h1 := le_symmMaxEig_of_mulVec_eq hM_symm
+        (v := fun i ↦ U i k) (μ := hH.eigenvalues k) ?_ ?_
+      · exact h1.trans (le_symmMaxEig_of_le_smul_one hM_symm hM_bounds.2)
+      · intro h0
+        have hcol : (Uᵀ * U) k k = 0 := by
+          simp [Matrix.mul_apply, congrFun h0]
+        rw [hU'U, Matrix.one_apply_eq] at hcol
+        norm_num at hcol
+      · ext i
+        conv_lhs => rw [hspec, Matrix.mul_assoc, ← Matrix.mulVec_mulVec, ← Matrix.mulVec_mulVec]
+        have hU'k : Uᵀ *ᵥ (fun j ↦ U j k) = Pi.single k 1 := by
+          ext j
+          have := congrArg (fun A : Matrix (Fin n) (Fin n) ℝ ↦ A j k) hU'U
+          simpa [Matrix.mul_apply, Matrix.one_apply, Pi.single_apply, eq_comm,
+            Matrix.mulVec, dotProduct] using this
+        rw [hU'k]
+        simp [Matrix.mulVec, dotProduct, Matrix.diagonal_apply, Pi.single_apply, mul_comm]
+    let w : Fin n → ℝ := Uᵀ *ᵥ (e v)
+    have hMw_eq : M *ᵥ (e v) = U *ᵥ (fun k ↦ hH.eigenvalues k * w k) := by
+      conv_lhs => rw [hspec, Matrix.mul_assoc, ← Matrix.mulVec_mulVec, ← Matrix.mulVec_mulVec]
+      congr 1
+      ext k
+      simp [w, Matrix.mulVec, dotProduct, Matrix.diagonal_apply]
+    have hw_norm : w ⬝ᵥ w = (e v) ⬝ᵥ (e v) := by
+      change (Uᵀ *ᵥ (e v)) ⬝ᵥ (Uᵀ *ᵥ (e v)) = (e v) ⬝ᵥ (e v)
+      rw [Matrix.dotProduct_mulVec, Matrix.vecMul_transpose, Matrix.mulVec_mulVec, hUU,
+        Matrix.one_mulVec]
+    have hM_norm_sq : (M *ᵥ (e v)) ⬝ᵥ (M *ᵥ (e v)) =
+        ∑ k : Fin n, (hH.eigenvalues k * w k) ^ 2 := by
+      rw [hMw_eq, Matrix.dotProduct_mulVec, ← Matrix.mulVec_transpose, Matrix.mulVec_mulVec, hU'U,
+        Matrix.one_mulVec]
+      simp [dotProduct, sq]
+    have h_sq_le :
+        ‖e.symm (M *ᵥ e v)‖ ^ 2 ≤ (((n : ℝ) / 2) * ‖v‖) ^ 2 := by
+      rw [hnorm_sq, show e (e.symm (M *ᵥ e v)) = M *ᵥ e v from e.apply_symm_apply _,
+        hM_norm_sq, mul_pow, hnorm_sq, ← hw_norm]
+      calc
+        ∑ k : Fin n, (hH.eigenvalues k * w k) ^ 2 =
+            ∑ k : Fin n, hH.eigenvalues k ^ 2 * w k ^ 2 := by
+          refine Finset.sum_congr rfl fun k _ ↦ by ring
+        _ ≤ ∑ k : Fin n, ((n : ℝ) / 2) ^ 2 * w k ^ 2 := by
+          refine Finset.sum_le_sum fun k _ ↦ ?_
+          exact mul_le_mul_of_nonneg_right (pow_le_pow_left₀ (heig_nonneg k) (heig_le k) 2)
+            (sq_nonneg _)
+        _ = ((n : ℝ) / 2) ^ 2 * (w ⬝ᵥ w) := by
+          rw [← Finset.mul_sum]
+          simp [dotProduct, sq]
+    have hrhs_nn : 0 ≤ ((n : ℝ) / 2) * ‖v‖ := by positivity
+    exact le_of_sq_le_sq h_sq_le hrhs_nn
+  have hlip := convex_univ.norm_image_sub_le_of_norm_fderiv_le
+    (fun x _ ↦ (hderiv x).differentiableAt) (fun x _ ↦ hbound x)
+    (Set.mem_univ (e.symm y₂)) (Set.mem_univ (e.symm y₁))
+  have hlhs_nn : 0 ≤ (gradReducedObj z y₁ - gradReducedObj z y₂) ⬝ᵥ
+      (gradReducedObj z y₁ - gradReducedObj z y₂) :=
+    Finset.sum_nonneg fun _ _ ↦ mul_self_nonneg _
+  have hlhs : Real.sqrt ((gradReducedObj z y₁ - gradReducedObj z y₂) ⬝ᵥ
+      (gradReducedObj z y₁ - gradReducedObj z y₂)) = ‖g (e.symm y₁) - g (e.symm y₂)‖ := by
+    rw [Real.sqrt_eq_iff_mul_self_eq hlhs_nn (norm_nonneg _), ← sq, hnorm_sq]
+    simp [g, e.apply_symm_apply]
+  have hrhs_nn : 0 ≤ (y₁ - y₂) ⬝ᵥ (y₁ - y₂) :=
+    Finset.sum_nonneg fun _ _ ↦ mul_self_nonneg _
+  have hrhs : Real.sqrt ((y₁ - y₂) ⬝ᵥ (y₁ - y₂)) = ‖e.symm y₁ - e.symm y₂‖ := by
+    rw [Real.sqrt_eq_iff_mul_self_eq hrhs_nn (norm_nonneg _), ← sq, hnorm_sq]
+    simp [e.apply_symm_apply]
+  rw [hlhs, hrhs]
+  exact hlip
 
 /-! ### Section S6: Quadrature Preconditioning and Spectral Certificates -/
 

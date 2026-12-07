@@ -1,5 +1,7 @@
 # Formalization of `arXiv:2605.08170v2`: Quantitative Sobolev Approximation Bounds for Neural Operators
 
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 ## Formalization Notes
 
 This note records two mathematical discrepancies in the compiled source of Nicole Hao, *Quantitative Sobolev Approximation Bounds for Neural Operators with Empirical Validation on Burgers’ Equation* (`arXiv:2605.08170v2`, `main.tex`), together with formal disproofs and amended formulations in `Papers/arxiv_2605_08170/`.
@@ -19,6 +21,7 @@ This note records two mathematical discrepancies in the compiled source of Nicol
   - `repaired_quantitative_bound_hilbert_lipschitz` and `repaired_quantitative_bound_sobolev`: establish explicit parameter-complexity bounds (retaining the true exponential dependence on the modal dimension $N$) for $L$-Lipschitz operators $\mathcal{G}: H^s(\Omega_1) \to H^t(\Omega_2)$ under algebraic input and output basis-truncation decay rates $\mathcal{O}(N^{-r_{\mathrm{in}}})$ and $\mathcal{O}(M^{-r_{\mathrm{out}}})$.
   - `repaired_quantitative_bound_one_mode_lipschitz`: recovers the exact $\mathcal{O}(\varepsilon^{-1})$ ($\mathcal{O}(\varepsilon^{-d/s})$ for $d = s = 1$) parameter bound when $\mathcal{K}$ lies in a $1$-dimensional modal subspace and $\mathcal{G}(\mathcal{K})$ has finite modal rank.
   - `exists_joint_witness_repaired_quantitative_bound_sobolev` and `exists_joint_witness_repaired_quantitative_bound_one_mode_lipschitz`: instantiate both amended theorems on non-degenerate operators over $H^1((0,1))$.
+- **Downstream dependent prose omitted**: Remark 4 (`main.tex:321-327`, prose remark on the scope of the polynomial rate) and the inverted $\mathcal{O}(N^{-s/d})$ a priori rate statements in Section 5 (`main.tex:372-388`) and Section 7 (`main.tex:737-753`); no downstream theorem, lemma, proposition, or corollary in `main.tex` depends on Theorem 3.
 
 ---
 
@@ -31,12 +34,6 @@ This note records two mathematical discrepancies in the compiled source of Nicol
   - `Papers.arxiv_2605_08170.not_isCompact_closedBall_hilbertSobolevOne` and `Papers.arxiv_2605_08170.not_isCompact_burgersInitBall_pointThree`: prove that `burgersInitBall R` is not compact in `HilbertSobolevSpace unitIntervalOpen 1` for any $R > 0$, and in particular for $R = 0.3$.
   - `Papers.arxiv_2605_08170.exists_seq_burgersInitBall_dist_eq`: exhibits an explicit sequence in `burgersInitBall R` at pairwise distance $\sqrt{2}\,R > 0$, hence having no $H^1$-convergent subsequence.
   - `Papers.arxiv_2605_08170.isPrecompact_sobolevEmbed_closedBall_two_to_one` and `Papers.arxiv_2605_08170.universal_approximation_burgers_h2_ball`: prove the repaired compactness statement that the image of any closed $H^2((0,1))$-ball under `sobolevEmbedL` is precompact in `HilbertSobolevSpace unitIntervalOpen 1`, yielding uniform neural-operator approximation on that precompact set.
-
-## Refuted Key Results
-
-- **Theorem 3 (, `main.tex:219-319`, `arXiv:2605.08170v2`)**: Formally refuted under all standing and local hypotheses by `Papers.arxiv_2605_08170.exists_counterexample_section4_param_scaling` (standing-hypothesis non-vacuity witness: `Papers.arxiv_2605_08170.exists_joint_witness_theorem3_hypotheses`).
-  - Downstream dependent prose omitted (depends on refuted ): Remark 4 (, `main.tex:321-327`, prose remark on the scope of the polynomial rate) and the inverted $\mathcal{O}(N^{-s/d})$ a priori rate statements in Section 5 (`main.tex:372-388`) and Section 7 (`main.tex:737-753`); no downstream theorem, lemma, proposition, or corollary in `main.tex` depends on Theorem 3.
-- **Closed `H^1`-Ball Compactness Claim (Section 5 `main.tex:390-398` and Section 6.1 `main.tex:425-431`, `arXiv:2605.08170v2`)**: Formally refuted by `Papers.arxiv_2605_08170.not_isCompact_closedBall_hilbertSobolevOne` and `Papers.arxiv_2605_08170.not_isCompact_burgersInitBall_pointThree`, with sharp Rellich–Kondrachov precompactness repair `Papers.arxiv_2605_08170.isPrecompact_sobolevEmbed_closedBall_two_to_one` and `Papers.arxiv_2605_08170.universal_approximation_burgers_h2_ball`.
 
 ## Source & Attribution
 
@@ -52,7 +49,7 @@ This note records two mathematical discrepancies in the compiled source of Nicol
 
 This directory contains a Lean 4 formalization of the mathematical definitions, lemmas, propositions, and theorems from Nicole Hao, *Quantitative Sobolev Approximation Bounds for Neural Operators with Empirical Validation on Burgers’ Equation* (`arXiv:2605.08170v2`). Every declaration is verified under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`) with zero `sorry`s.
 
-All sound mathematical results in Sections 2–3, Sections 5–6.1, and Appendices A–B are formalized, together with formal disproofs and sharp repaired statements for the two discrepancies documented in [Formalization Notes](#formalization-notes) and [Refuted Key Results](#refuted-key-results):
+All sound mathematical results in Sections 2–3, Sections 5–6.1, and Appendices A–B are formalized, together with formal disproofs and sharp repaired statements for the two discrepancies documented in [Formalization Notes](#formalization-notes):
 - Section 4 (, Theorem 3 ): `Section4Counterexample.lean` and `OperatorPseudoDim.lean` refute the `O(ε^{-d/s})` parameter-scaling claim under all v2 hypotheses of Theorem 3, while `QuantitativeBounds.lean` proves repaired quantitative bounds retaining the finite-dimensional modal dimension dependence (and recovering the exact `O(ε^{-1})` / `s = d = 1` scaling in the 1-mode finite-rank regime).
 - Sections 5 and 6.1 (`burgersInitBall`): `BurgersSetup.lean` refutes the claim that a closed `H^1((0,1))`-ball of radius `R = 0.3` is compact in `H^1((0,1))`, and proves the sharp Rellich–Kondrachov precompactness repair from `H^2((0,1))` to `H^1((0,1))`.
 

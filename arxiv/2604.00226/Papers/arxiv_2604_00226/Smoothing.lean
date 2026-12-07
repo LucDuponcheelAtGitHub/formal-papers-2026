@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work): Adapted (AI-generated Lean 4
 formalization) from: Harbir Antil, Alonso J. Bustos, Sean P. Carney,
 Benjamín Venegas, "Risk-averse optimization under distributional
-uncertainty with Rockafellian relaxation", arXiv:2604.00226 (v1),
+uncertainty with Rockafellian relaxation", arXiv:2604.00226 (v2),
 https://arxiv.org/abs/2604.00226. Original paper copyright (c) 2026
 the author(s), licensed under CC BY 4.0
 (https://creativecommons.org/licenses/by/4.0/), provided without
@@ -29,7 +29,7 @@ import Mathlib.MeasureTheory.Measure.Lebesgue.Integral
 
 This module formalizes the kernel-based smoothing of the positive part function
 `x ↦ max 0 x` used in the `δ`-smoothed risk-averse optimization formulation of
-Antil, Bustos, Carney, and Venegas (`arXiv:2604.00226v1`).
+Antil, Bustos, Carney, and Venegas (`arXiv:2604.00226v2`).
 
 ## Main declarations
 
@@ -57,17 +57,17 @@ Antil, Bustos, Carney, and Venegas (`arXiv:2604.00226v1`).
 
 ## Source correspondence
 
-Corresponds to Section 3.2 (`\label{subsec:delta-smoothed-uncorrupted-problem}`)
-of `arXiv:2604.00226v1`:
+Corresponds to Section 3.2
+of `arXiv:2604.00226v2`:
 
-- `\label{as:smoothing of the positive part}` → `SmoothingKernelAssump`
-- `\label{eq:definition of smoothing}` → `smoothingDeriv`, `smoothPosPart`
-- `\label{eq:derivatives of smoothing}` → `hasDerivAt_smoothingDeriv`,
+- Assumption 3.2 → `SmoothingKernelAssump`
+- eq. (3.5) → `smoothingDeriv`, `smoothPosPart`
+- eq. (3.6) → `hasDerivAt_smoothingDeriv`,
   `hasDerivAt_smoothPosPart`, `contDiff_smoothPosPart_two`
-- `\label{eq:id for bounds of smoothing}` → `smoothPosPart_eq_ibp`
-- `\label{eq:Delta-bound-smoothing-of-positive-part}` →
+- eq. (3.7) → `smoothPosPart_eq_ibp`
+- eq. (3.8) →
   `smoothPosPart_sub_posPart_bounds`
-- `\label{lem:props of smoothing}` →
+- Lemma 3.1 →
   `smoothPosPart_tendstoUniformly` (i),
   `smoothPosPart_le_posPart_or_posPart_le_smoothPosPart` and
   `not_smoothPosPart_eq_posPart` (ii).

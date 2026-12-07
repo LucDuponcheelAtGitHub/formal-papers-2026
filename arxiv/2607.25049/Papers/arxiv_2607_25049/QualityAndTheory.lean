@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Clinton Enwerem, John S. Baras, Calin
    Belta, "FIRMGrasp: A Friction-Informed Risk Margin for Robust Grasp Synthesis",
-   arXiv:2607.25049 (v1), https://arxiv.org/abs/2607.25049. Original paper copyright (c) 2026
+   arXiv:2607.25049 (v2), https://arxiv.org/abs/2607.25049. Original paper copyright (c) 2026
    the author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/),
    provided without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
    Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
@@ -21,7 +21,7 @@ import Mathlib.Analysis.Convex.Function
 
 This module formalizes Sections 5, 6, 7.4, 7.6, and 8.3 (including the repaired envelope
 differentiability theorem and repaired piecewise-linear quality curve remark) of
-Enwerem–Baras–Belta (`arXiv:2607.25049v1`) under standard Lean axioms (`propext`,
+Enwerem–Baras–Belta (`arXiv:2607.25049v2`) under standard Lean axioms (`propext`,
 `Classical.choice`, `Quot.sound`).
 
 ## Main declarations
@@ -55,7 +55,7 @@ Enwerem–Baras–Belta (`arXiv:2607.25049v1`) under standard Lean axioms (`prop
 
 ## Source correspondence
 
-Corresponds to `preprint.tex` (`arXiv:2607.25049v1`):
+Corresponds to `preprint.tex` (`arXiv:2607.25049v2`):
 
 * `\label{prob:rsrgs}` and `\label{eq:rsrgs}` (`preprint.tex:460-467`):
   `HandKinematics.feasibleSet`, `IsRiskSensitiveOptimal`,

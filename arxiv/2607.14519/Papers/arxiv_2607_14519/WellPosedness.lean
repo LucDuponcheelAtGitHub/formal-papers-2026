@@ -29,14 +29,14 @@ equilibria, zero projection residual, and variational inequality solutions.
 ## Source correspondence
 
 Anchored to `main.tex` (`arXiv:2607.14519v1`):
-- `\label{sec:well-posed}`, `\label{lem:Phi_cont}`: `continuousOn_sdspnnField`,
+- Section 3, Lemma 2 (`main.tex:373-415`): `continuousOn_sdspnnField`,
   `continuousOn_sdspnnField_of_locallyLipschitzOn`, `continuousOn_sdspnnRHS`.
-- `\label{lem:existence}`: `mem_of_hasDerivWithinAt_hilbertProjection_rhs`,
+- Section 3, Lemma 3 (`main.tex:417-427`): `mem_of_hasDerivWithinAt_hilbertProjection_rhs`,
   `exists_isSDSPNNTrajectoryOn_of_continuousOn`, `exists_isSDSPNNTrajectoryOn`,
   `exists_isSDSPNNTrajectoryOn_of_locallyLipschitzOn`.
-- `\label{lem:unique}`: `locallyLipschitzOn_sdspnnField`, `locallyLipschitzOn_sdspnnRHS`,
-  `eqOn_of_isSDSPNNTrajectoryOn`.
-- `\label{prop:equilibrium_VI}`, `\label{eq:residual}`: `IsSDSPNNEquilibrium`,
+- Section 3, Lemma 4 (`main.tex:429-445`): `locallyLipschitzOn_sdspnnField`,
+  `locallyLipschitzOn_sdspnnRHS`, `eqOn_of_isSDSPNNTrajectoryOn`.
+- Section 3, Proposition 5 and Eq. (6) (`main.tex:453-491`): `IsSDSPNNEquilibrium`,
   `isSDSPNNEquilibrium_iff_isVariationalInequalitySol`,
   `sdspnnResidual_eq_zero_iff_isVariationalInequalitySol_of_isStateMetricOn`.
 
@@ -45,7 +45,7 @@ Anchored to `main.tex` (`arXiv:2607.14519v1`):
 See `README.md#formalization-notes`.
 -/
 
-@[expose] public section
+public section
 
 open Filter Matrix MeasureTheory Metric Set Topology
 open scoped InnerProductSpace Matrix.Norms.L2Operator NNReal
@@ -280,7 +280,7 @@ variable {F : EuclideanSpace ℝ (Fin n) → EuclideanSpace ℝ (Fin n)} {L : �
 
 /-- Retracted ODE right-hand side obtained by composing `sdspnnRHS S lam α M F` with the Euclidean
 metric projection onto `S`. -/
-noncomputable def sdspnnRetractedRHS (S : Set (EuclideanSpace ℝ (Fin n)))
+@[expose] noncomputable def sdspnnRetractedRHS (S : Set (EuclideanSpace ℝ (Fin n)))
     (hS_ne : S.Nonempty) (hS_closed : IsClosed S) (hS_conv : Convex ℝ S) (lam α : ℝ)
     (M : EuclideanSpace ℝ (Fin n) → Matrix (Fin n) (Fin n) ℝ)
     (F : EuclideanSpace ℝ (Fin n) → EuclideanSpace ℝ (Fin n))
@@ -730,7 +730,7 @@ variable {F : EuclideanSpace ℝ (Fin n) → EuclideanSpace ℝ (Fin n)}
 
 /-- A point `xbar` is an equilibrium of the SD-SPNN dynamics on `S` if `xbar ∈ S` and
 $T(\bar x) = \bar x$. -/
-def IsSDSPNNEquilibrium (S : Set (EuclideanSpace ℝ (Fin n))) (α : ℝ)
+@[expose] def IsSDSPNNEquilibrium (S : Set (EuclideanSpace ℝ (Fin n))) (α : ℝ)
     (M : EuclideanSpace ℝ (Fin n) → Matrix (Fin n) (Fin n) ℝ)
     (F : EuclideanSpace ℝ (Fin n) → EuclideanSpace ℝ (Fin n))
     (xbar : EuclideanSpace ℝ (Fin n)) : Prop :=
@@ -743,7 +743,6 @@ theorem isSDSPNNEquilibrium_def (S : Set (EuclideanSpace ℝ (Fin n))) (α : ℝ
     IsSDSPNNEquilibrium S α M F xbar = (xbar ∈ S ∧ sdspnnStep S α M F xbar = xbar) :=
   rfl
 
-@[simp, grind =]
 theorem isSDSPNNEquilibrium_iff {α : ℝ} {xbar : EuclideanSpace ℝ (Fin n)} :
     IsSDSPNNEquilibrium S α M F xbar ↔ xbar ∈ S ∧ sdspnnStep S α M F xbar = xbar :=
   Iff.rfl

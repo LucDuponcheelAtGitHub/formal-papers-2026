@@ -12,8 +12,8 @@ module
    authors is implied. See README.md.
 -/
 
-
 public import Papers.arxiv_2607_24830.PrimeSymbolShift
+public import Papers.arxiv_2607_24830.WeilForm
 
 import PaperLib.Analysis.Fourier.PaleyWienerEntire
 import Mathlib.Analysis.Complex.ExponentialBounds
@@ -45,7 +45,7 @@ Sections 3.5–3.6, Results R4–R5).
   `exists_weilQuadraticForm_primeScrewKernel_pos`.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2607_24830
 

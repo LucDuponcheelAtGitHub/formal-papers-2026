@@ -8,16 +8,20 @@ provided without warranties (see https://creativecommons.org/licenses/by/4.0/leg
 Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
 endorsement by the original author is implied. See README.md. -/
 
+public import Papers.arxiv_2609_26162.GraphConnectivity
+public import Papers.arxiv_2609_26162.SpatialGeometry
 public import Papers.arxiv_2609_26162.SpatialMastUpper
 
+import Papers.arxiv_2609_26162.Distributions
+import Papers.arxiv_2609_26162.MastUpper
 import PaperLib.Probability.Concentration.MultiplicativeChernoff
 import Mathlib.Analysis.SpecialFunctions.Pow.Asymptotics
 
 /-!
 # Spatial Maximum-Cost Spanning Trees on the Unit Square
 
-Formalization of Theorem 3(a) (`thm_spat_mast_a`), the combined Theorem 3 (`thm_spat_mast`),
-Section 6 (`\label{sec_pf_mast_spat_thm}`), and the single-$\theta$ counterexample
+Formalization of Theorem 2.3(a) (`thm_spat_mast_a`), the combined Theorem 2.3 (`thm_spat_mast`),
+Section 6, and the single-$\theta$ counterexample
 (`thm_spat_mast_a_single_theta_counterexample`) of Ghurumuruhan Ganesan, *"Extremal Spanning Trees
 of Random Marked Graphs with Independent Edge Weights"* (`arXiv:2609.26162v1`), building on the
 upper-bound results in `SpatialMastUpper`.
@@ -25,16 +29,16 @@ upper-bound results in `SpatialMastUpper`.
 ## Main declarations
 
 - `thm_spat_mast_a`: high-probability connectivity and lower bound for spatial MASTs on $[0, 1]^2$
-  via grid matchings and truncated Chernoff concentration (Theorem 3(a), `(2.18)`).
-- `thm_spat_mast`: combined statement of Theorem 3 (`\label{thm_spat_mast}`), combining
+  via grid matchings and truncated Chernoff concentration (Theorem 2.3(a), `(2.18)`).
+- `thm_spat_mast`: combined statement of Theorem 2.3, combining
   `thm_spat_mast_a` with `thm_spat_mast_b` and `spatialMast_edgeCostMeasure_sq_not_integrable`
   from `SpatialMastUpper`.
 - `thm_spat_mast_a_single_theta_counterexample`: counterexample proving that the literal
-  single-$\theta$ formulation of Theorem 3(a) fails for every $\theta > 0$.
+  single-$\theta$ formulation of Theorem 2.3(a) fails for every $\theta > 0$.
 
 ## Formalization notes
 
-In `arXiv:2609.26162v1`, Theorem 3(a) (`\label{thm_spat_mast}`, lines 336–338) writes a single
+In `arXiv:2609.26162v1`, Theorem 2.3(a) (lines 336–338) writes a single
 constant $\theta > 0$ in both $p \ge \theta (\log n) / n$ and the small-constant bound `(2.18)`,
 whereas Section 6 (line 1238) chooses a separate supercritical threshold $n p \ge M \log n$.
 `thm_spat_mast_a` states `∃ M > 0, ∃ θ > 0, ∃ N₀ : ℕ`, and
@@ -976,7 +980,7 @@ theorem thm_spat_mast_a {ε₁ ε₂ α δ₀ δ₁ : ℝ} {f : Pt → ℝ}
     dsimp [P, A] at hsum_A hA_compl ⊢
     linarith
 
-/-! ### 2. Combined Statement of Theorem 3 (`thm_spat_mast`) -/
+/-! ### 2. Combined Statement of Theorem 2.3 (`thm_spat_mast`) -/
 
 /-- Combined spatial MAST theorem uniting the lower deviation bound (`thm_spat_mast_a`), the
 upper deviation, expectation, and variance bounds (`thm_spat_mast_b`), and the unbounded second

@@ -2,7 +2,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Abdessatar Souissi, Amenallah Andolsi,
    "AKLT State is Indeed the Observation Process of a causal Hidden quantum Markov Model",
-   arXiv:2605.24431 (v1), https://arxiv.org/abs/2605.24431. Original paper copyright (c) 2026
+   arXiv:2605.24431 (v2), https://arxiv.org/abs/2605.24431. Original paper copyright (c) 2026
    the author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/),
    provided without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
    Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
@@ -25,7 +25,7 @@ import Mathlib.Analysis.SpecificLimits.Basic
 
 This module formalizes Section 2 and Appendix A of
 Abdessatar Souissi and Amenallah Andolsi, *"AKLT State is Indeed the Observation Process of a
-causal Hidden quantum Markov Model"* (`arXiv:2605.24431v1`), verified under standard Lean axioms.
+causal Hidden quantum Markov Model"* (`arXiv:2605.24431v2`), verified under standard Lean axioms.
 
 ## Main definitions
 
@@ -33,19 +33,19 @@ causal Hidden quantum Markov Model"* (`arXiv:2605.24431v1`), verified under stan
   `S_1 · S_2 + (1/3) (S_1 · S_2)^2`.
 - `Papers.arxiv_2605_24431.akltProd`, `Papers.arxiv_2605_24431.akltMPS`,
   `Papers.arxiv_2605_24431.akltFiniteExpectation`: ordered AKLT matrix-word products, finite
-  periodic MPS wave function `|ψ_AKLT^(n)⟩` (`\eqref{eq:AKLT_MPS_finite}`), and finite-volume
+  periodic MPS wave function `|ψ_AKLT^(n)⟩` (Eq. (2)), and finite-volume
   expectation functional `ω_n(Y) = ⟨ψ_AKLT^(n)|Y|ψ_AKLT^(n)⟩`.
-- `Papers.arxiv_2605_24431.superopTrace`: superoperator trace `\eqref{eq:superop_trace_def}`
+- `Papers.arxiv_2605_24431.superopTrace`: superoperator trace (Eq. (5))
   and its basis-independent identification with `LinearMap.trace`.
 - `Papers.arxiv_2605_24431.akltHatOp`, `Papers.arxiv_2605_24431.blockTensor`,
   `Papers.arxiv_2605_24431.bulkEmbed`: dual Kraus insertion superoperator `\widehat{Y}`
-  (`\eqref{eq:hatY_def_lemma}`) and spatial block concatenation.
+  (Eq. (6)) and spatial block concatenation.
 - `Papers.arxiv_2605_24431.akltLocalState`, `Papers.arxiv_2605_24431.akltLocalWeakState`,
   `Papers.arxiv_2605_24431.extendLeftOne`: infinite-volume local AKLT expectation functional
-  `\eqref{eq:omega_infinite_formula_second_linear}`, C*-state wrapper in `TauCeti.stateSpace`,
+  (Eq. (10)), C*-state wrapper in `TauCeti.stateSpace`,
   and left-shift algebra embedding `Y ↦ 1 ⊗ Y`.
 - `Papers.arxiv_2605_24431.akltFCSTransition`, `Papers.arxiv_2605_24431.akltFCSSlice`:
-  finitely-correlated-state transition expectation `\eqref{eq:E_def_AKLT}` and local observable
+  finitely-correlated-state transition expectation (Eq. (12)) and local observable
   slice maps `\mathbb{E}_Y`.
 
 ## Main results
@@ -55,17 +55,18 @@ causal Hidden quantum Markov Model"* (`arXiv:2605.24431v1`), verified under stan
 - `Papers.arxiv_2605_24431.akltFiniteExpectation_eq_superopTrace_akltHatOp`,
   `Papers.arxiv_2605_24431.akltHatOp_one`,
   `Papers.arxiv_2605_24431.akltFiniteExpectation_one_eq_superopTrace_pow`, and
-  `Papers.arxiv_2605_24431.akltHatOp_blockTensor`: Lemma `\label{lem:hatY_properties}` (parts
-  (a) and sharp contravariant (b), matching Appendix `\ref{app:B}` line 1009).
+  `Papers.arxiv_2605_24431.akltHatOp_blockTensor`: Lemma 2.2 (parts (a) and sharp
+  contravariant (b), matching Appendix A line 1009).
 - `Papers.arxiv_2605_24431.tendsto_akltFiniteExpectation_bulkEmbed`,
   `Papers.arxiv_2605_24431.existsUnique_akltInfiniteState`, and
-  `Papers.arxiv_2605_24431.akltInfiniteState_shift_invariant`: Theorem
-  `\label{thm:AKLT_infinite_volume}` (`\eqref{omega_AKLT_limit}` and
-  `\eqref{eq:omega_infinite_formula_second_linear}`), proving two-sided thermodynamic convergence
+  `Papers.arxiv_2605_24431.akltInfiniteState_shift_invariant`: Theorem 2.3
+  (Eq. (9) and Eq. (10)), proving two-sided thermodynamic convergence
   independent of how `(m, p) → (∞, ∞)` and unique extension to a translation-invariant state on
   the quasi-local C*-algebra `B(H_1)^{⊗ ℕ}`.
-- `Papers.arxiv_2605_24431.akltLocalState_piKronecker_eq_fcs`: normalized FCS representation of
-  `\eqref{eq:AKLT_FCS_expectation}`.
+- `Papers.arxiv_2605_24431.isTransitionExpectation_akltFCSTransition` and
+  `Papers.arxiv_2605_24431.akltLocalState_piKronecker_eq_fcs`: complete positivity and unitality
+  of the repaired FCS transition expectation (Eq. (12)), and the normalized FCS
+  representation (Eq. (13)).
 -/
 
 public section
@@ -184,7 +185,7 @@ private def snocCfgEquiv (α : Type*) (n : ℕ) : (Fin n → α) × α ≃ (Fin 
     cases i using Fin.lastCases <;> simp
 
 /-- Iterated unitality gauge identity `∑ k, akltProd n k * (akltProd n k)ᴴ = 1`
-(`X_n = 1_2` in the proof of Theorem `\ref{thm:AKLT_infinite_volume}`). -/
+(`X_n = 1_2` in the proof of Theorem 2.3). -/
 @[simp]
 theorem sum_akltProd_mul_conjTranspose (n : ℕ) :
     ∑ k : Fin n → Fin 3, akltProd n k * (akltProd n k)ᴴ = 1 := by
@@ -313,7 +314,7 @@ theorem blockTensor_one_one {α : Type*} [DecidableEq α] (n m : ℕ) :
   exact Matrix.submatrix_one_equiv _
 
 /-- Two-sided bulk embedding `1^{⊗ m} ⊗ Y ⊗ 1^{⊗ p}` of an `n`-site observable `Y` into the
-`(m + n + p)`-site chain (`\eqref{omega_AKLT_limit}`). -/
+`(m + n + p)`-site chain (Eq. (9)). -/
 def bulkEmbed {α : Type*} [DecidableEq α] (m n p : ℕ)
     (Y : Matrix (Fin n → α) (Fin n → α) ℂ) :
     Matrix (Fin (m + n + p) → α) (Fin (m + n + p) → α) ℂ :=
@@ -327,7 +328,7 @@ theorem bulkEmbed_def {α : Type*} [DecidableEq α] (m n p : ℕ)
 /-! ### 4. Superoperator Trace and Basis Independence -/
 
 /-- Superoperator trace `\mathrm{Tr}_{\mathrm{so}}(F) = ∑ α, ∑ β, ⟨α|F(|α⟩⟨β|)|β⟩` of a
-linear map `F : Matrix d d ℂ →ₗ[ℂ] Matrix d d ℂ` (`\eqref{eq:superop_trace_def}`). -/
+linear map `F : Matrix d d ℂ →ₗ[ℂ] Matrix d d ℂ` (Eq. (5)). -/
 def superopTrace {d : Type*} [Fintype d] [DecidableEq d] :
     (Matrix d d ℂ →ₗ[ℂ] Matrix d d ℂ) →ₗ[ℂ] ℂ where
   toFun F := ∑ α : d, ∑ β : d, F (Matrix.single α β 1) α β
@@ -429,7 +430,7 @@ theorem superopTrace_akltLimitChannel : superopTrace akltLimitChannel = 1 := by
 /-! ### 5. Finite-Volume AKLT MPS and Lemma 2.2 -/
 
 /-- Length-`n` periodic AKLT matrix product state vector `|ψ_AKLT^(n)⟩` in the spin-1 basis
-`Fin n → Fin 3` (`\eqref{eq:AKLT_MPS_finite}`). -/
+`Fin n → Fin 3` (Eq. (2)). -/
 def akltMPS (n : ℕ) : (Fin n → Fin 3) → ℂ :=
   fun k ↦ (akltProd n k).trace
 
@@ -472,7 +473,7 @@ theorem akltFiniteExpectation_piKronecker (n : ℕ)
   ring
 
 /-- Dual Kraus insertion superoperator `\widehat{Y}` associated with an `n`-site observable `Y`
-(`\eqref{eq:hatY_def_lemma}`). -/
+(Eq. (6)). -/
 def akltHatOp (n : ℕ) (Y : Matrix (Fin n → Fin 3) (Fin n → Fin 3) ℂ) :
     Matrix (Fin 2) (Fin 2) ℂ →ₗ[ℂ] Matrix (Fin 2) (Fin 2) ℂ where
   toFun M :=
@@ -493,8 +494,7 @@ theorem akltHatOp_apply (n : ℕ) (Y : Matrix (Fin n → Fin 3) (Fin n → Fin 3
         Y k l • ((akltProd n k)ᴴ * M * akltProd n l) := by
   rfl
 
-/-- **Lemma 2.2(a), first identity (`\label{lem:hatY_properties}`,
-`\eqref{eq:AKLT_expectation_hatY_correct}`):** for every `n`-site observable `Y`,
+/-- **Lemma 2.2(a), first identity (Eq. (7)):** for every `n`-site observable `Y`,
 `⟨ψ_AKLT^(n)|Y|ψ_AKLT^(n)⟩ = Tr_so(\widehat{Y})`. -/
 theorem akltFiniteExpectation_eq_superopTrace_akltHatOp (n : ℕ)
     (Y : Matrix (Fin n → Fin 3) (Fin n → Fin 3) ℂ) :
@@ -582,9 +582,9 @@ theorem akltFiniteExpectation_not_consistent :
   rw [map_one (extendRightOne 1), akltFiniteExpectation_one_eq, akltFiniteExpectation_one_eq]
   norm_num
 
-/-- **Lemma 2.2(b), sharp contravariant composition (`\label{lem:hatY_properties}`, Appendix
-`\ref{app:B}` line 1009):** for observables `Y` on `n` sites and `Z` on the next `m` consecutive
-sites, `\widehat{Y ⊗ Z} = \widehat{Z} ∘ \widehat{Y}`. -/
+/-- **Lemma 2.2(b), sharp contravariant composition (Appendix A line 1009):** for observables `Y` on
+`n` sites and `Z` on the next `m` consecutive sites,
+`\widehat{Y ⊗ Z} = \widehat{Z} ∘ \widehat{Y}`. -/
 theorem akltHatOp_blockTensor (n m : ℕ)
     (Y : Matrix (Fin n → Fin 3) (Fin n → Fin 3) ℂ)
     (Z : Matrix (Fin m → Fin 3) (Fin m → Fin 3) ℂ) :
@@ -614,7 +614,7 @@ theorem akltHatOp_blockTensor (n m : ℕ)
           refine Finset.sum_congr rfl fun r _ ↦ ?_
           rw [Finset.sum_comm]
 
-/-- Finite-chain transfer-operator identity (`\eqref{eq:transfer_rep_second_linear_proof}`):
+/-- Finite-chain transfer-operator identity (Eq. (11)):
 `⟨ψ_AKLT^(m+n+p)| 1^{⊗ m} ⊗ Y ⊗ 1^{⊗ p} |ψ_AKLT^(m+n+p)⟩ = Tr_so(Φ^p ∘ \widehat{Y} ∘ Φ^m)`. -/
 theorem akltFiniteExpectation_bulkEmbed (m n p : ℕ)
     (Y : Matrix (Fin n → Fin 3) (Fin n → Fin 3) ℂ) :
@@ -626,7 +626,7 @@ theorem akltFiniteExpectation_bulkEmbed (m n p : ℕ)
 /-! ### 6. Theorem 2.3: Infinite-Volume AKLT State -/
 
 /-- Closed-form infinite-volume local AKLT expectation functional
-(`\eqref{eq:omega_infinite_formula_second_linear}`):
+(Eq. (10)):
 `ω(Y) = (1/2) ∑_{k, l} Y_{k, l} Tr(A_{k_1} ⋯ A_{k_n} A_{l_n}ᴴ ⋯ A_{l_1}ᴴ)`. -/
 def akltLocalState (n : ℕ) :
     Matrix (Fin n → Fin 3) (Fin n → Fin 3) ℂ →ₗ[ℂ] ℂ where
@@ -719,8 +719,8 @@ private lemma tendsto_neg_one_third_pow :
   simp_rw [hnorm]
   exact tendsto_pow_atTop_nhds_zero_of_lt_one (by positivity) (by norm_num)
 
-/-- **Theorem 2.3, joint thermodynamic limit (`\label{thm:AKLT_infinite_volume}`,
-`\eqref{omega_AKLT_limit}`):** for every `n`-site observable `Y`, the two-sided bulk expectation
+/-- **Theorem 2.3, joint thermodynamic limit (Eq. (9)):** for every `n`-site observable `Y`,
+the two-sided bulk expectation
 `ω_{m+n+p}(1^{⊗ m} ⊗ Y ⊗ 1^{⊗ p})` converges to `akltLocalState n Y` along the product filter
 `atTop ×ˢ atTop` on `ℕ × ℕ` (independently of how `m, p → ∞`). -/
 theorem tendsto_akltFiniteExpectation_bulkEmbed (n : ℕ)
@@ -1180,49 +1180,52 @@ theorem akltInfiniteState_shift_invariant
   rw [TauCeti.pullbackFunctional_apply, hτ n Y, hω (n + 1), hω n Y, akltLocalWeakState_apply,
     akltLocalWeakState_apply, ofMatrix_symm_cstarExtendLeftOne, akltLocalState_extendLeftOne]
 
-/-! ### 8. C*-Finitely Correlated State Representation (`\eqref{eq:E_def_AKLT}`,
-`\eqref{eq:AKLT_FCS_expectation}`) -/
+/-! ### 8. C*-Finitely Correlated State Representation (Eq. (12), Eq. (13)) -/
 
-/-- FCS transition expectation `\mathbb{E} : B_H ⊗ B_O → B_H` given on `X ⊗ Y` by
-`∑ k, ∑ k', ⟨k'|Y|k⟩ A_kᴴ X A_{k'}` (`\eqref{eq:E_def_AKLT}`). -/
+/-- Repaired FCS transition expectation `\mathbb{E} : B_H ⊗ B_O → B_H` given on `X ⊗ Y` by
+`∑ k, ∑ k', ⟨k|Y|k'⟩ A_kᴴ X A_{k'}` (repairing the transposed matrix-element typo `⟨k'|Y|k⟩` in
+Eq. (12) so that `\mathbb{E}` is completely positive as claimed at
+`AKLT_as_observation_of_HQMM.tex:431`; see `README.md#formalization-notes` and
+`ErrataCounterexamples.lean`). -/
 def akltFCSTransition :
-    Matrix (Fin 2 × Fin 3) (Fin 2 × Fin 3) ℂ →ₗ[ℂ] Matrix (Fin 2) (Fin 2) ℂ where
-  toFun M := ∑ k : Fin 3, ∑ k' : Fin 3, (akltA k)ᴴ * M.submatrix (·, k') (·, k) * akltA k'
-  map_add' M N := by
-    simp only [show ∀ k' k, (M + N).submatrix (·, k') (·, k) =
-        M.submatrix (·, k') (·, k) + N.submatrix (·, k') (·, k) from fun _ _ ↦ rfl,
-      Matrix.mul_add, Matrix.add_mul, Finset.sum_add_distrib]
-  map_smul' c M := by
-    simp only [show ∀ k' k, (c • M).submatrix (·, k') (·, k) =
-        c • M.submatrix (·, k') (·, k) from fun _ _ ↦ rfl,
-      Matrix.mul_smul, Matrix.smul_mul, Finset.smul_sum, RingHom.id_apply]
+    Matrix (Fin 2 × Fin 3) (Fin 2 × Fin 3) ℂ →ₗ[ℂ] Matrix (Fin 2) (Fin 2) ℂ :=
+  krausEmissionMap (fun k : Fin 3 ↦ (akltA k)ᴴ)
 
-/-- Evaluation of `akltFCSTransition` on `X ⊗ₖ Y` (`\eqref{eq:E_def_AKLT}`). -/
+/-- Definitional expansion of `akltFCSTransition`. -/
+theorem akltFCSTransition_def :
+    akltFCSTransition = krausEmissionMap (fun k : Fin 3 ↦ (akltA k)ᴴ) := by rfl
+
+/-- Entrywise Kraus formula for `akltFCSTransition`. -/
+theorem akltFCSTransition_apply (M : Matrix (Fin 2 × Fin 3) (Fin 2 × Fin 3) ℂ) :
+    akltFCSTransition M =
+      ∑ k : Fin 3, ∑ k' : Fin 3, (akltA k)ᴴ * M.submatrix (·, k) (·, k') * akltA k' := by
+  rw [akltFCSTransition_def, krausEmissionMap_apply]
+  simp only [Matrix.conjTranspose_conjTranspose]
+
+/-- Evaluation of `akltFCSTransition` on `X ⊗ₖ Y` (repaired Eq. (12)). -/
 @[simp]
 theorem akltFCSTransition_kron (X : Matrix (Fin 2) (Fin 2) ℂ) (Y : Matrix (Fin 3) (Fin 3) ℂ) :
     akltFCSTransition (X ⊗ₖ Y) =
-      ∑ k : Fin 3, ∑ k' : Fin 3, Y k' k • ((akltA k)ᴴ * X * akltA k') := by
-  change (∑ k : Fin 3, ∑ k' : Fin 3,
-      (akltA k)ᴴ * (X ⊗ₖ Y).submatrix (·, k') (·, k) * akltA k') = _
-  refine Finset.sum_congr rfl fun k _ ↦ Finset.sum_congr rfl fun k' _ ↦ ?_
-  have hsub : (X ⊗ₖ Y).submatrix (·, k') (·, k) = Y k' k • X := by
-    ext i j
-    simp [mul_comm]
-  rw [hsub, Matrix.mul_smul, Matrix.smul_mul]
+      ∑ k : Fin 3, ∑ k' : Fin 3, Y k k' • ((akltA k)ᴴ * X * akltA k') := by
+  rw [akltFCSTransition_def, krausEmissionMap_kron]
+  simp only [Matrix.conjTranspose_conjTranspose]
+
+/-- Complete positivity and unitality of `akltFCSTransition`
+(`AKLT_as_observation_of_HQMM.tex:431-438`). -/
+theorem isTransitionExpectation_akltFCSTransition :
+    IsTransitionExpectation akltFCSTransition := by
+  refine isTransitionExpectation_krausEmissionMap ?_
+  simp only [Matrix.conjTranspose_conjTranspose, sum_akltA_conjTranspose_mul]
+
+/-- Complete positivity of `akltFCSTransition` (`AKLT_as_observation_of_HQMM.tex:431`). -/
+theorem isCompletelyPositiveMap_akltFCSTransition :
+    Matrix.IsCompletelyPositiveMap akltFCSTransition :=
+  isTransitionExpectation_akltFCSTransition.isCompletelyPositiveMap
 
 /-- Unitality `\mathbb{E}(1_2 ⊗ 1_3) = 1_2` (`AKLT_as_observation_of_HQMM.tex:433-438`). -/
 @[simp]
-theorem akltFCSTransition_one : akltFCSTransition 1 = 1 := by
-  rw [← Matrix.one_kronecker_one, akltFCSTransition_kron]
-  have hdiag (k : Fin 3) :
-      ∑ k' : Fin 3, (1 : Matrix (Fin 3) (Fin 3) ℂ) k' k • ((akltA k)ᴴ * 1 * akltA k') =
-        (akltA k)ᴴ * akltA k := by
-    rw [Finset.sum_eq_single k]
-    · simp
-    · intro k' _ hk'
-      rw [Matrix.one_apply_ne hk', zero_smul]
-    · simp
-  simp_rw [hdiag, sum_akltA_conjTranspose_mul]
+theorem akltFCSTransition_one : akltFCSTransition 1 = 1 :=
+  isTransitionExpectation_akltFCSTransition.map_one
 
 /-- Local FCS observable slice map `\mathbb{E}_Y(X) = \mathbb{E}(X ⊗ Y)`
 (`AKLT_as_observation_of_HQMM.tex:441-446`). -/
@@ -1234,7 +1237,7 @@ def akltFCSSlice (Y : Matrix (Fin 3) (Fin 3) ℂ) :
 
 @[simp]
 theorem akltFCSSlice_apply (Y : Matrix (Fin 3) (Fin 3) ℂ) (X : Matrix (Fin 2) (Fin 2) ℂ) :
-    akltFCSSlice Y X = ∑ k : Fin 3, ∑ k' : Fin 3, Y k' k • ((akltA k)ᴴ * X * akltA k') :=
+    akltFCSSlice Y X = ∑ k : Fin 3, ∑ k' : Fin 3, Y k k' • ((akltA k)ᴴ * X * akltA k') :=
   akltFCSTransition_kron X Y
 
 /-- `\mathbb{E}_{1_3} = Φ* = Φ` (`AKLT_as_observation_of_HQMM.tex:447`). -/
@@ -1246,7 +1249,7 @@ theorem akltFCSSlice_one : akltFCSSlice 1 = akltChannel := by
   rw [Finset.sum_eq_single k]
   · simp
   · intro k' _ hk'
-    rw [Matrix.one_apply_ne hk', zero_smul]
+    rw [Matrix.one_apply_ne hk'.symm, zero_smul]
   · simp
 
 private def spinFlipSymplectic : Matrix (Fin 2) (Fin 2) ℂ :=
@@ -1294,12 +1297,40 @@ private lemma spinFlip_conj_akltA_conjTranspose (x : Fin 3) :
     ext i j
     fin_cases i <;> fin_cases j <;> simp [spinFlipSymplectic, Matrix.mul_apply, Fin.sum_univ_two]
 
+private lemma fcs_foldr_term_eq (m : ℕ) (Y : Fin (m + 1) → Matrix (Fin 3) (Fin 3) ℂ)
+    (k₀ l₀ : Fin 3) :
+    Y 0 k₀ l₀ •
+        (akltA k₀ *
+          (∑ k : Fin m → Fin 3, ∑ l : Fin m → Fin 3,
+            (∏ i : Fin m, Y i.succ (k i) (l i)) • (akltProd m k * (akltProd m l)ᴴ)) *
+          (akltA l₀)ᴴ) =
+      ∑ k' : Fin m → Fin 3, ∑ l' : Fin m → Fin 3,
+        (∏ i : Fin (m + 1),
+            Y i (Fin.cons (α := fun _ ↦ Fin 3) k₀ k' i)
+              (Fin.cons (α := fun _ ↦ Fin 3) l₀ l' i)) •
+          (akltProd (m + 1) (Fin.cons k₀ k') * (akltProd (m + 1) (Fin.cons l₀ l'))ᴴ) := by
+  rw [Matrix.mul_sum, Matrix.sum_mul, Finset.smul_sum]
+  refine Finset.sum_congr rfl fun k' _ ↦ ?_
+  rw [Matrix.mul_sum, Matrix.sum_mul, Finset.smul_sum]
+  refine Finset.sum_congr rfl fun l' _ ↦ ?_
+  rw [Fin.prod_univ_succ, Fin.cons_zero, Fin.cons_zero, akltProd_cons, akltProd_cons,
+    Matrix.conjTranspose_mul, Matrix.mul_smul, Matrix.smul_mul, smul_smul]
+  have htail_prod :
+      (∏ i : Fin m,
+          Y i.succ (Fin.cons (α := fun _ ↦ Fin 3) k₀ k' i.succ)
+            (Fin.cons (α := fun _ ↦ Fin 3) l₀ l' i.succ)) =
+        ∏ i : Fin m, Y i.succ (k' i) (l' i) := by
+    simp
+  rw [htail_prod]
+  congr 1
+  simp only [Matrix.mul_assoc]
+
 private lemma spinFlip_conj_fcs_foldr :
     ∀ (m : ℕ) (Y : Fin m → Matrix (Fin 3) (Fin 3) ℂ),
       spinFlipSymplectic * (Fin.foldr m (fun i X ↦ akltFCSSlice (Y i) X) 1) *
           (-spinFlipSymplectic) =
         ∑ k : Fin m → Fin 3, ∑ l : Fin m → Fin 3,
-          (∏ i : Fin m, Y i (k i) (l i)) • (akltProd m l * (akltProd m k)ᴴ)
+          (∏ i : Fin m, Y i (k i) (l i)) • (akltProd m k * (akltProd m l)ᴴ)
   | 0, Y => by
       rw [Fin.foldr_zero, Matrix.mul_one, spinFlipSymplectic_mul_neg]
       simp
@@ -1309,78 +1340,49 @@ private lemma spinFlip_conj_fcs_foldr :
       have hM₀ :
           spinFlipSymplectic * M₀ * (-spinFlipSymplectic) =
             ∑ k : Fin m → Fin 3, ∑ l : Fin m → Fin 3,
-              (∏ i : Fin m, Y i.succ (k i) (l i)) • (akltProd m l * (akltProd m k)ᴴ) :=
+              (∏ i : Fin m, Y i.succ (k i) (l i)) • (akltProd m k * (akltProd m l)ᴴ) :=
         spinFlip_conj_fcs_foldr m (Y ∘ Fin.succ)
-      have hterm (l₀ k₀ : Fin 3) :
-          spinFlipSymplectic * (Y 0 k₀ l₀ • ((akltA l₀)ᴴ * M₀ * akltA k₀)) *
+      have hterm (k₀ l₀ : Fin 3) :
+          spinFlipSymplectic * (Y 0 k₀ l₀ • ((akltA k₀)ᴴ * M₀ * akltA l₀)) *
               (-spinFlipSymplectic) =
             Y 0 k₀ l₀ •
-              (akltA l₀ * (spinFlipSymplectic * M₀ * (-spinFlipSymplectic)) * (akltA k₀)ᴴ) := by
+              (akltA k₀ * (spinFlipSymplectic * M₀ * (-spinFlipSymplectic)) * (akltA l₀)ᴴ) := by
         rw [Matrix.mul_smul, Matrix.smul_mul]
         congr 1
-        calc spinFlipSymplectic * ((akltA l₀)ᴴ * M₀ * akltA k₀) * (-spinFlipSymplectic)
-            = (spinFlipSymplectic * (akltA l₀)ᴴ * (-spinFlipSymplectic)) *
+        calc spinFlipSymplectic * ((akltA k₀)ᴴ * M₀ * akltA l₀) * (-spinFlipSymplectic)
+            = (spinFlipSymplectic * (akltA k₀)ᴴ * (-spinFlipSymplectic)) *
                 (spinFlipSymplectic * M₀ * (-spinFlipSymplectic)) *
-                (spinFlipSymplectic * akltA k₀ * (-spinFlipSymplectic)) := by
+                (spinFlipSymplectic * akltA l₀ * (-spinFlipSymplectic)) := by
                   simp only [Matrix.mul_assoc]
                   rw [← Matrix.mul_assoc (-spinFlipSymplectic) spinFlipSymplectic,
                     neg_mul_spinFlipSymplectic, Matrix.one_mul,
                     ← Matrix.mul_assoc (-spinFlipSymplectic) spinFlipSymplectic,
                     neg_mul_spinFlipSymplectic, Matrix.one_mul]
-          _ = (-akltA l₀) * (spinFlipSymplectic * M₀ * (-spinFlipSymplectic)) * -(akltA k₀)ᴴ := by
+          _ = (-akltA k₀) * (spinFlipSymplectic * M₀ * (-spinFlipSymplectic)) * -(akltA l₀)ᴴ := by
                 rw [spinFlip_conj_akltA_conjTranspose, spinFlip_conj_akltA]
-          _ = akltA l₀ * (spinFlipSymplectic * M₀ * (-spinFlipSymplectic)) * (akltA k₀)ᴴ := by
+          _ = akltA k₀ * (spinFlipSymplectic * M₀ * (-spinFlipSymplectic)) * (akltA l₀)ᴴ := by
                 simp
-      have hsum_step (l₀ : Fin 3) :
-          spinFlipSymplectic * (∑ k₀ : Fin 3, Y 0 k₀ l₀ • ((akltA l₀)ᴴ * M₀ * akltA k₀)) *
+      have hsum_step (k₀ : Fin 3) :
+          spinFlipSymplectic * (∑ l₀ : Fin 3, Y 0 k₀ l₀ • ((akltA k₀)ᴴ * M₀ * akltA l₀)) *
               (-spinFlipSymplectic) =
-            ∑ k₀ : Fin 3,
+            ∑ l₀ : Fin 3,
               Y 0 k₀ l₀ •
-                (akltA l₀ *
+                (akltA k₀ *
                   (∑ k : Fin m → Fin 3, ∑ l : Fin m → Fin 3,
-                    (∏ i : Fin m, Y i.succ (k i) (l i)) • (akltProd m l * (akltProd m k)ᴴ)) *
-                  (akltA k₀)ᴴ) := by
+                    (∏ i : Fin m, Y i.succ (k i) (l i)) • (akltProd m k * (akltProd m l)ᴴ)) *
+                  (akltA l₀)ᴴ) := by
         rw [Matrix.mul_sum, Matrix.sum_mul]
-        refine Finset.sum_congr rfl fun k₀ _ ↦ ?_
-        rw [hterm l₀ k₀, hM₀]
-      simp_rw [hsum_step]
+        refine Finset.sum_congr rfl fun l₀ _ ↦ ?_
+        rw [hterm k₀ l₀, hM₀]
+      simp_rw [hsum_step, fcs_foldr_term_eq]
       symm
       rw [← (consCfgEquiv (Fin 3) m).sum_comp, Fintype.sum_prod_type]
+      refine Finset.sum_congr rfl fun k₀ _ ↦ ?_
       simp_rw [← (consCfgEquiv (Fin 3) m).sum_comp, Fintype.sum_prod_type]
       dsimp only [consCfgEquiv, Equiv.coe_fn_mk]
-      have hswap4
-          (F : Fin 3 → (Fin m → Fin 3) → Fin 3 → (Fin m → Fin 3) → Matrix (Fin 2) (Fin 2) ℂ) :
-          (∑ k₀ : Fin 3, ∑ k' : Fin m → Fin 3, ∑ l₀ : Fin 3, ∑ l' : Fin m → Fin 3,
-              F k₀ k' l₀ l') =
-            ∑ l₀ : Fin 3, ∑ k₀ : Fin 3, ∑ k' : Fin m → Fin 3, ∑ l' : Fin m → Fin 3,
-              F k₀ k' l₀ l' := by
-        calc ∑ k₀ : Fin 3, ∑ k' : Fin m → Fin 3, ∑ l₀ : Fin 3, ∑ l' : Fin m → Fin 3, F k₀ k' l₀ l'
-            = ∑ k₀ : Fin 3, ∑ l₀ : Fin 3, ∑ k' : Fin m → Fin 3, ∑ l' : Fin m → Fin 3,
-                F k₀ k' l₀ l' :=
-                Finset.sum_congr rfl fun _ _ ↦ Finset.sum_comm
-          _ = ∑ l₀ : Fin 3, ∑ k₀ : Fin 3, ∑ k' : Fin m → Fin 3, ∑ l' : Fin m → Fin 3,
-                F k₀ k' l₀ l' :=
-                Finset.sum_comm
-      rw [hswap4]
-      refine Finset.sum_congr rfl fun l₀ _ ↦ ?_
-      refine Finset.sum_congr rfl fun k₀ _ ↦ ?_
-      rw [Matrix.mul_sum, Matrix.sum_mul, Finset.smul_sum]
-      refine Finset.sum_congr rfl fun k' _ ↦ ?_
-      rw [Matrix.mul_sum, Matrix.sum_mul, Finset.smul_sum]
-      refine Finset.sum_congr rfl fun l' _ ↦ ?_
-      rw [Fin.prod_univ_succ, Fin.cons_zero, Fin.cons_zero, akltProd_cons, akltProd_cons,
-        Matrix.conjTranspose_mul, Matrix.mul_smul, Matrix.smul_mul, smul_smul]
-      have htail_prod :
-          (∏ i : Fin m,
-              Y i.succ (Fin.cons (α := fun _ ↦ Fin 3) k₀ k' i.succ)
-                (Fin.cons (α := fun _ ↦ Fin 3) l₀ l' i.succ)) =
-            ∏ i : Fin m, Y i.succ (k' i) (l' i) := by
-        simp
-      rw [htail_prod]
-      congr 1
-      simp only [Matrix.mul_assoc]
+      exact Finset.sum_comm
 
-/-- **Normalized C*-finitely correlated state formula (`\eqref{eq:AKLT_FCS_expectation}` with
+/-- **Normalized C*-finitely correlated state formula (Eq. (13) with
 normalized trace `(1/2) Tr`):** for every `m : ℕ` and factorized observable
 `Y_0 ⊗ ⋯ ⊗ Y_{m-1}`, `ω_AKLT(Y_0 ⊗ ⋯ ⊗ Y_{m-1}) = (1/2) Tr(E_{Y_0} ∘ ⋯ ∘ E_{Y_{m-1}}(1_2))`. -/
 theorem akltLocalState_piKronecker_eq_fcs (m : ℕ) (Y : Fin m → Matrix (Fin 3) (Fin 3) ℂ) :
@@ -1394,7 +1396,6 @@ theorem akltLocalState_piKronecker_eq_fcs (m : ℕ) (Y : Fin m → Matrix (Fin 3
   refine Finset.sum_congr rfl fun k _ ↦ ?_
   rw [Matrix.trace_sum]
   refine Finset.sum_congr rfl fun l _ ↦ ?_
-  rw [Matrix.trace_smul, smul_eq_mul, Matrix.piKronecker_apply,
-    trace_akltProd_mul_conjTranspose_comm]
+  rw [Matrix.trace_smul, smul_eq_mul, Matrix.piKronecker_apply]
 
 end Papers.arxiv_2605_24431

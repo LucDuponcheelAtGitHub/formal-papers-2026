@@ -1,5 +1,7 @@
 # Cesàro Means along Polynomial Subsequences of Fourier Partial Sums at Lebesgue Points
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of **Ushangi Goginava**, *"Cesàro Means along Polynomial Subsequences of Fourier Partial Sums at Lebesgue Points"*, `arXiv:2608.14008v1`.
 
 ## Formalization Notes

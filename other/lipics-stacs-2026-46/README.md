@@ -1,5 +1,7 @@
 # Smaller Circuits for Bit Addition (`lipics-stacs-2026-46`)
 
+> This formalization is of the published version of the paper (DOI `10.4230/LIPIcs.STACS.2026.46`) — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then, e.g. in a subsequent revision or extended publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 (`v4.36.0`) formalization of *Smaller Circuits for Bit Addition*, proving upper and lower bounds for general bit-addition functions $\mathrm{BA}_n^s : \{0,1\}^n \to \{0,1\}^m$ over the full binary basis $B_2$ under standard Lean axioms.
 
 ## Source & Attribution

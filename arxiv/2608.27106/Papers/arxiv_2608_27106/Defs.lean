@@ -25,8 +25,8 @@ import TauCeti.Analysis.Convex.EffectiveDomain
 /-!
 # Section 2 Preliminaries: Bregman Divergences, Exact/Noisy Setup, and Generalized Schmidt Lemma
 
-Shared mathematical definitions and Section 2 results for `arXiv:2608.27106` (compiled `.tex`
-Section `\ref{sect:Preliminaries}` and Appendix `\ref{appendix:proof-aux-result}`):
+Shared mathematical definitions and Section 2 results for `arXiv:2608.27106v1` (compiled `.tex`
+Section 2, lines 321–538, and Appendix A.1, lines 2699–2731):
 
 ## Main declarations
 - Subgradient-based Bregman divergence `bregmanDiv` and symmetric Bregman divergence
@@ -41,16 +41,14 @@ Section `\ref{sect:Preliminaries}` and Appendix `\ref{appendix:proof-aux-result}
   `lemma_schmidt`.
 
 ## Source correspondence
-- `(A4)` (`IsExpSmooth`), `(A5)` (`exact_optimality_from_A5`), `(A6)` (`\label{source-condition}`,
-  `SourceCondition`).
-- Equations `\label{intitial-pb-exact}`, `\label{optim}`, `\label{h_f-formula}`,
-  `\label{incl-init}`, `\label{opt-con}`, `\label{OC1-gen-n}`, `\label{dualpb}`,
-  `\label{saddle-point-problem}`.
-- `\label{lemma-Schmidt-gen}` (Appendix `\label{appendix:proof-aux-result}`): `lemma_schmidt_gen`.
-- `\label{lemma-Schmidt}`: `lemma_schmidt`.
+- `(A4)` (`IsExpSmooth`), `(A5)` (`exact_optimality_from_A5`), `(A6)` (`SourceCondition`).
+- Equations (3)–(9) and (14) (constrained/composite problem, `H_f`, optimality conditions,
+  Fenchel dual, and saddle-point problem).
+- Theorem 2.1 (`lemma_schmidt_gen`, L513; proof in Appendix A.1, L2699) and Proposition 2.2
+  (`lemma_schmidt`, L529).
 -/
 
-@[expose] public section
+public section
 
 open Filter Finset Set Topology
 open scoped InnerProductSpace
@@ -68,7 +66,7 @@ variable {E F : Type*} [AddCommGroup E] [Module ℝ E] [AddCommMonoid F] [Module
 `g : E → EReal` anchored at `y` with subgradient `ξ : F`, evaluated via real representatives;
 analytical properties are guarded by finiteness (`g x ≠ ⊥`, `g x ≠ ⊤`) or subgradient
 membership. -/
-noncomputable def bregmanDiv (g : E → EReal) (ξ : F) (x y : E) : ℝ :=
+@[expose] noncomputable def bregmanDiv (g : E → EReal) (ξ : F) (x y : E) : ℝ :=
   (g x).toReal - (g y).toReal - B (x - y) ξ
 
 theorem bregmanDiv_def (g : E → EReal) (ξ : F) (x y : E) :
@@ -81,7 +79,7 @@ theorem bregmanDiv_self (g : E → EReal) (ξ : F) (x : E) :
 
 /-- Symmetric Bregman divergence `D_g^s(x, y) = D_g(x, y) + D_g(y, x)` anchored by `ξx` at `x`
 and `ξy` at `y`. -/
-noncomputable def symmBregmanDiv (g : E → EReal) (ξx ξy : F) (x y : E) : ℝ :=
+@[expose] noncomputable def symmBregmanDiv (g : E → EReal) (ξx ξy : F) (x y : E) : ℝ :=
   bregmanDiv B g ξy x y + bregmanDiv B g ξx y x
 
 theorem symmBregmanDiv_def (g : E → EReal) (ξx ξy : F) (x y : E) :
@@ -248,7 +246,7 @@ section SmoothnessA4
 
 /-- Exponent-smoothness condition for a Fréchet differentiable convex functional `G : E → ℝ` with
 exponent `p` and constant `L ≥ 0`: `D_G(u₁, u₂) ≤ (L / p) ‖u₁ - u₂‖ ^ p` everywhere. -/
-def IsExpSmooth {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
+@[expose] def IsExpSmooth {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
     (G : E → ℝ) (p L : ℝ) : Prop :=
   0 ≤ L ∧ Differentiable ℝ G ∧ ConvexOn ℝ Set.univ G ∧
     ∀ u₁ u₂ : E, bregmanDivergence G u₁ u₂ ≤ L / p * ‖u₁ - u₂‖ ^ p
@@ -344,7 +342,7 @@ end SmoothnessA4
 section ExactFidelity
 
 /-- Exact equality-constraint data fidelity `H_f = i_{\{f\}}`. -/
-noncomputable def exactDataFidelity {Y : Type*} (f : Y) : Y → EReal :=
+@[expose] noncomputable def exactDataFidelity {Y : Type*} (f : Y) : Y → EReal :=
   VariationalAnalysis.charIndicator {f}
 
 theorem exactDataFidelity_def {Y : Type*} (f : Y) :
@@ -385,7 +383,7 @@ theorem exact_problem_equiv_composite (K : X →L[ℝ] Y) (f : Y) (R : X → ERe
       iInf_le (fun w : X ↦ exactDataFidelity f (K w) + R w + (G w : EReal)) u
 
 /-- Primal–dual source condition `-K^* v† ∈ ∂(R + G)(u†)`. -/
-def SourceCondition [CompleteSpace X] [CompleteSpace Y] (K : X →L[ℝ] Y) (R : X → EReal)
+@[expose] def SourceCondition [CompleteSpace X] [CompleteSpace Y] (K : X →L[ℝ] Y) (R : X → EReal)
     (G : X → ℝ) (uDag : X) (vDag : Y) : Prop :=
   -(ContinuousLinearMap.adjoint K vDag) ∈
     TauCeti.subdifferential (innerₗ X) (fun u ↦ R u + (G u : EReal)) uDag
@@ -453,7 +451,7 @@ theorem exact_optimality_from_A5 [CompleteSpace X] (K : X →L[ℝ] Y) {H_f : Y 
   exact hη
 
 /-- Fenchel dual objective `-H_f^*(v) - (R + G)^*(-K^* v)`. -/
-noncomputable def fenchelDualObj [CompleteSpace X] [CompleteSpace Y] (H_f : Y → EReal)
+@[expose] noncomputable def fenchelDualObj [CompleteSpace X] [CompleteSpace Y] (H_f : Y → EReal)
     (R : X → EReal) (G : X → ℝ) (K : X →L[ℝ] Y) (v : Y) : EReal :=
   -TauCeti.fenchelConjugate (innerₗ Y) H_f v -
     TauCeti.fenchelConjugate (innerₗ X) (fun u ↦ R u + (G u : EReal))
@@ -466,7 +464,7 @@ theorem fenchelDualObj_def [CompleteSpace X] [CompleteSpace Y] (H_f : Y → ERea
         (-(ContinuousLinearMap.adjoint K v)) := rfl
 
 /-- Primal–dual Lagrangian `L(u, v) = R(u) + G(u) + ⟨v, K u⟩ - H_f^*(v)`. -/
-noncomputable def lagrangian (H_f : Y → EReal) (R : X → EReal) (G : X → ℝ)
+@[expose] noncomputable def lagrangian (H_f : Y → EReal) (R : X → EReal) (G : X → ℝ)
     (K : X →L[ℝ] Y) (u : X) (v : Y) : EReal :=
   R u + (G u : EReal) + ((⟪v, K u⟫_ℝ : ℝ) : EReal) -
     TauCeti.fenchelConjugate (innerₗ Y) H_f v

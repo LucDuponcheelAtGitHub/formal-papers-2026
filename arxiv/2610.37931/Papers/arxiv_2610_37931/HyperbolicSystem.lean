@@ -30,7 +30,7 @@ import Mathlib.Tactic.Ring
 
 This module formalizes the analytic and differential-equation results of Sections 1, 1.2, and 2.1 of
 Bishal Deb, *Generalised hyperbolic polynomials: combinatorial interpretation and real-rootedness*
-(`arXiv:2610.37931v2`):
+(`arXiv:2610.37931v1`):
 
 * The $(p, q)$-hyperbolic ODE system `\eqref{eq.pqODE}`, its conservation law
   `\eqref{eq.firstcurve}` $b q \, x(t)^p - a p \, y(t)^q = b q \, x_0^p - a p \, y_0^q$, the

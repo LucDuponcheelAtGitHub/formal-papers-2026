@@ -1,20 +1,22 @@
-# Maximizing the Algebraic Connectivity of Graphs of Given Order and Size (`arXiv:2608.09879v1`)
+# Maximizing the Algebraic Connectivity of Graphs of Given Order and Size (`arXiv:2608.09879v2`)
 
-Lean 4 formalization of *Maximizing the algebraic connectivity of graphs of given order and size: a proof of a conjecture of Kolokolnikov* (`arXiv:2608.09879v1`) by Sebastian M. Cioabă, Abhay Jayarajan, M. Rajesh Kannan, and Rahul Roy.
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
+Lean 4 formalization of *Maximizing the algebraic connectivity of graphs of given order and size: a proof of a conjecture of Kolokolnikov* (`arXiv:2608.09879v2`) by Sebastian M. Cioabă, Abhay Jayarajan, M. Rajesh Kannan, and Rahul Roy.
 
 ## Source & Attribution
 
 - **Title**: *Maximizing the algebraic connectivity of graphs of given order and size: a proof of a conjecture of Kolokolnikov*
 - **Author(s)**: Sebastian M. Cioabă, Abhay Jayarajan, M. Rajesh Kannan, Rahul Roy
 - **Copyright**: Copyright © 2026 Sebastian M. Cioabă, Abhay Jayarajan, M. Rajesh Kannan, Rahul Roy (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2608.09879 (`arXiv:2608.09879v1`, 2026-08-13); arXiv math.CO (2026)
+- **Source**: https://arxiv.org/abs/2608.09879 (`arXiv:2608.09879v2`, 2026-08-13); arXiv math.CO (2026)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` is an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
 
 ## Mathematical Scope
 
-All results proved in `arXiv:2608.09879v1` are formalized under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`), with zero `sorry`s and zero external axioms:
+All results proved in `arXiv:2608.09879v2` are formalized under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`), with zero `sorry`s and zero external axioms:
 
 1. **Main Theorem (`Theorem 1.1`, )**: For every finite simple graph $G$ on $n \ge 12$ vertices with $2n - 4$ edges, $a(G) \le 2$ (`Papers.arxiv_2608_09879.algebraicConnectivity_le_two`, `algebraicConnectivity_le_two_of_ncard`), and the extremal algebraic connectivity satisfies $\alpha(n, 2n - 4) = 2$ (`maxAlgebraicConnectivity_eq_two`), attained by the complete bipartite graph $K_{2, n - 2}$.
 2. **Kolokolnikov's Conjecture (`Conjecture 1.1`, )**: Stated for all $n \ge 4$ (`KolokolnikovConjectureAt`, `KolokolnikovConjecture`), proved equivalent to $\alpha(n, 2n - 4) = 2$ (`kolokolnikovConjectureAt_iff_maxAlgebraicConnectivity`), established structurally for all $n \ge 12$ (`kolokolnikovConjectureAt_of_twelve_le`) and directly for $4 \le n \le 7$ (`kolokolnikovConjectureAt_of_le_seven`). As in the source paper, Kolokolnikov's external `nauty` computation [Kolo15] for the remaining small orders $8 \le n \le 11$ is cited background rather than proved structurally in the manuscript.

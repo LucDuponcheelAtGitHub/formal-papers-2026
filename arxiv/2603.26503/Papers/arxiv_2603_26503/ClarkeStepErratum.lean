@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Jérôme Bolte, Edouard Pauwels, Cheik
    Traoré, "The adjoint state method for parametric definable optimization without smoothness or
-   uniqueness", arXiv:2603.26503v1, https://arxiv.org/abs/2603.26503v1. Original paper copyright (c)
+   uniqueness", arXiv:2603.26503, https://arxiv.org/abs/2603.26503. Original paper copyright (c)
    2026 the author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/),
    provided without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
    Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
@@ -32,30 +32,30 @@ import Mathlib.Analysis.SpecificLimits.Basic
 import Papers.arxiv_2603_26503.DefinableToolkit
 
 /-!
-# Counterexample to Clarke Criticality Under Non-Summable Step Sizes (`cor:smallStepMethod`)
+# Counterexample to Clarke Criticality Under Non-Summable Step Sizes (Proposition 4.11)
 
-Establishes a compiling counterexample demonstrating why the literal formulation of
-`\label{cor:smallStepMethod}` in `arXiv:2603.26503` (2026-04-22 snapshot) fails even when
-non-summability `¬ Summable α` (`α_k = 1 / (k + 2)`) is supplied: the smooth semialgebraic NLP
-with objective `F(x, θ) = (θ + 1)² / 2 + x₀ x₁` and constraints
+Establishes a compiling counterexample demonstrating why the literal formulation of Proposition 4.11
+(`paper.tex:931–939`) in `arXiv:2603.26503` (2026-04-22 snapshot) fails even when non-summability
+`¬ Summable α` (`α_k = 1 / (k + 2)`) is supplied: the smooth semialgebraic NLP with objective
+`F(x, θ) = (θ + 1)² / 2 + x₀ x₁` and constraints
 `x₀ ≤ 0, x₁ ≤ θ, x₁ ≤ -θ, -2 ≤ x₀, -θ² - 2 ≤ x₁` satisfies `SmoothStandingAssumptions` and
 `StandingAssumptions`, yet for every `θ₀ > 0` there are infinitely many `s > 0` for which the ASM
 recursion hits `0 ∈ D_f(0) \ ∂^c f(0)` and remains bounded and convergent to `0 ∉ ∂^c f(0)`.
 
 ## Main declarations
 
-- `clarkeFailStepNLP`: bounded smooth semialgebraic parametric NLP adapting `ex:failclarke`.
+- `clarkeFailStepNLP`: bounded smooth semialgebraic parametric NLP adapting Example 2.7.
 - `not_smallStepMethod_clarke_all_but_finitely_many_s`: disproof of literal Clarke criticality
-  claim in `cor:smallStepMethod` even under `¬ Summable α`.
+  claim in Proposition 4.11 even under `¬ Summable α`.
 
 ## Source correspondence
 
 - `paper.tex` (`arXiv:2603.26503`, 2026-04-22 snapshot):
-  - `\label{cor:smallStepMethod}`, `\label{ex:failclarke}`.
+  - Proposition 4.11 (`paper.tex:931–939`), Example 2.7 (`paper.tex:509–531`).
 
 ## Formalization notes
 
-- `\label{cor:smallStepMethod}` asserts `0 ∈ ∂^c f(θ̄)` instead of `0 ∈ conv D_f(θ̄)`;
+- Proposition 4.11 (`paper.tex:931–939`) asserts `0 ∈ ∂^c f(θ̄)` instead of `0 ∈ conv D_f(θ̄)`;
   `not_smallStepMethod_clarke_all_but_finitely_many_s` refutes this literal conclusion on a
   `SmoothStandingAssumptions` problem for all `θ₀ > 0` and infinitely many `s > 0`.
 -/
@@ -181,8 +181,9 @@ private lemma smoothStandingToConic {n q m p : ℕ} {P : ParamNLP n q m p}
   exact standingAssumptions_iff.mpr ⟨hDF_cons, P.toConic_objF ▸ hF_def, hDF_def,
     contDiff_toConic_conC hG_cd hH_cd, hC_def, hK_def, hRCQ, hne', hbdd'⟩
 
-/-- Bounded semialgebraic NLP adapting `ex:failclarke` with objective `(θ₀ + 1)² / 2 + x₀ x₁`
-and constraints `x₀ ≤ 0`, `x₁ ≤ θ₀`, `x₁ ≤ -θ₀`, `-x₀ - 2 ≤ 0`, `-x₁ - θ₀² - 2 ≤ 0`. -/
+/-- Bounded semialgebraic NLP adapting Example 2.7 (`paper.tex:509–531`) with objective
+`(θ₀ + 1)² / 2 + x₀ x₁` and constraints
+`x₀ ≤ 0`, `x₁ ≤ θ₀`, `x₁ ≤ -θ₀`, `-x₀ - 2 ≤ 0`, `-x₁ - θ₀² - 2 ≤ 0`. -/
 noncomputable def clarkeFailStepNLP : ParamNLP 2 1 5 0 where
   objF z := (z.snd.ofLp 0 + 1) ^ 2 / 2 + z.fst.ofLp 0 * z.fst.ofLp 1
   ineqG z := (euclToFin 5).symm
@@ -836,10 +837,11 @@ private lemma exists_seq_hitting_zero (r : ℝ) (hr : 0 < r) (α : ℕ → ℝ) 
         · have hne1 : m - 1 ≠ n + 1 := by omega
           simpa [sSeq, hm, hne1] using hsMono m hm2 (by omega)
 
-/-- **Erratum 2 (`cor:smallStepMethod`)**: even with non-summable diminishing step sizes
-`α_k = 1 / (k + 2)` (`¬ Summable α`) and under both `SmoothStandingAssumptions` and
-`StandingAssumptions`, the ASM recursion can hit an artifact fixed point `0 ∈ D_f(0) \ ∂^c f(0)`
-for every `θ₀ > 0` and infinitely many `s > 0`, refuting the literal `0 ∈ ∂^c f(θ̄)` claim. -/
+/-- **Formalization note 2 (Proposition 4.11, `paper.tex:931–939`)**: even with non-summable
+diminishing step sizes `α_k = 1 / (k + 2)` (`¬ Summable α`) and under both
+`SmoothStandingAssumptions` and `StandingAssumptions`, the ASM recursion can hit an artifact fixed
+point `0 ∈ D_f(0) \ ∂^c f(0)` for every `θ₀ > 0` and infinitely many `s > 0`, refuting the
+literal `0 ∈ ∂^c f(θ̄)` claim. -/
 theorem not_smallStepMethod_clarke_all_but_finitely_many_s :
     let P := clarkeFailStepNLP
     let D_F : JointSpace 2 1 → Set (JointSpace 2 1) := fun z ↦ {gradient P.objF z}

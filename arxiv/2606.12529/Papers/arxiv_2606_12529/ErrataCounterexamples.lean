@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Inês Aniceto, Paolo Arnaudo, Alex
    Ratcliffe, Michał Spaliński, "Analytic approaches to perturbations of strongly coupled
-   Yang-Mills plasma", arXiv:2606.12529 (v1), https://arxiv.org/abs/2606.12529. Original paper
+   Yang-Mills plasma", arXiv:2606.12529 (v2), https://arxiv.org/abs/2606.12529. Original paper
    copyright (c) 2026 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -36,7 +36,7 @@ import Mathlib.Tactic.Ring
 # Source Discrepancy Counterexamples
 
 This module proves concrete, standard-Lean-axioms counterexample theorems for every algebraic and
-analytic equation discrepancy in `article.tex` (`arXiv:2606.12529v1`)
+analytic equation discrepancy in `article.tex` (`arXiv:2606.12529v2`)
 under `## Formalization Notes` in `Papers/arxiv_2606_12529/README.md`.
 
 ## Main declarations

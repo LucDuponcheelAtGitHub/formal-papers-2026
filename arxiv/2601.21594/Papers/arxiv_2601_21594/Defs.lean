@@ -40,12 +40,12 @@ simplification, and exact difference identities.
 ## Source correspondence
 
 Corresponds to `pams.tex` (`arXiv:2601.21594`):
-* `\eqref{Mooney}` and `\Gamma_p(f,g)`: `Papers.arxiv_2601_21594.mooneyGamma`,
+* Eq. (1.4) and `\Gamma_p(f,g)`: `Papers.arxiv_2601_21594.mooneyGamma`,
   `Papers.arxiv_2601_21594.mooneyBound`.
-* Definitions before `\ref{main}`: `Papers.arxiv_2601_21594.conjExpReal`,
+* Definitions before Theorem 1.1: `Papers.arxiv_2601_21594.conjExpReal`,
   `Papers.arxiv_2601_21594.upperJRatio`, `Papers.arxiv_2601_21594.lowerJRatio`,
   `Papers.arxiv_2601_21594.upperJ`, `Papers.arxiv_2601_21594.lowerJ`.
-* `\ref{equality}`: `Papers.arxiv_2601_21594.abs_upperJ_sub_lowerJ_eq`,
+* Remark 2.4: `Papers.arxiv_2601_21594.abs_upperJ_sub_lowerJ_eq`,
   `Papers.arxiv_2601_21594.upperJ_eq_lowerJ_iff_ratio_eq`.
 
 ## Formalization Notes
@@ -53,7 +53,7 @@ Corresponds to `pams.tex` (`arXiv:2601.21594`):
 None.
 -/
 
-@[expose] public section
+public section
 
 open MeasureTheory Set
 open scoped ENNReal
@@ -65,7 +65,7 @@ namespace Papers.arxiv_2601_21594
 section ConjugateExponent
 
 /-- The real Hölder conjugate exponent `q = p / (p - 1)` of `p : ℝ`. -/
-noncomputable def conjExpReal (p : ℝ) : ℝ := p / (p - 1)
+@[expose] noncomputable def conjExpReal (p : ℝ) : ℝ := p / (p - 1)
 
 /-- Definitional unfolding of `MeasureTheory.conjExpReal`. -/
 theorem conjExpReal_def (p : ℝ) : conjExpReal p = p / (p - 1) := rfl
@@ -113,7 +113,7 @@ private lemma lpNorm_ae_congr {p : ℝ≥0∞} {μ : Measure α} {f₁ f₂ : α
   rw [← toReal_eLpNorm, ← toReal_eLpNorm, eLpNorm_congr_ae h]
 
 /-- Upper `J`-ratio `‖f * g ^ (1 / (p - 1))‖_{p - 1} / ‖g ^ (p / (p - 1))‖_{p - 1}`. -/
-noncomputable def upperJRatio (p : ℝ) (μ : Measure α) (f g : α → ℝ) : ℝ :=
+@[expose] noncomputable def upperJRatio (p : ℝ) (μ : Measure α) (f g : α → ℝ) : ℝ :=
   lpNorm (fun x ↦ f x * g x ^ (1 / (p - 1))) (ENNReal.ofReal (p - 1)) μ /
     lpNorm (fun x ↦ g x ^ (p / (p - 1))) (ENNReal.ofReal (p - 1)) μ
 
@@ -124,7 +124,7 @@ theorem upperJRatio_def (p : ℝ) (μ : Measure α) (f g : α → ℝ) :
         lpNorm (fun x ↦ g x ^ (p / (p - 1))) (ENNReal.ofReal (p - 1)) μ := rfl
 
 /-- Lower `J`-ratio `‖f * g ^ (p - 1)‖_1 / ‖g‖_p ^ p`. -/
-noncomputable def lowerJRatio (p : ℝ) (μ : Measure α) (f g : α → ℝ) : ℝ :=
+@[expose] noncomputable def lowerJRatio (p : ℝ) (μ : Measure α) (f g : α → ℝ) : ℝ :=
   lpNorm (fun x ↦ f x * g x ^ (p - 1)) 1 μ / lpNorm g (ENNReal.ofReal p) μ ^ p
 
 /-- Definitional unfolding of `MeasureTheory.lowerJRatio`. -/
@@ -134,7 +134,7 @@ theorem lowerJRatio_def (p : ℝ) (μ : Measure α) (f g : α → ℝ) :
 
 /-- Upper `L^p` sum-bound functional `1 + ((1 + R_u)^p - 1 - R_u^p) / (1 + (‖f‖_p / ‖g‖_p)^p)`,
 where `R_u = upperJRatio p μ f g`. -/
-noncomputable def upperJ (p : ℝ) (μ : Measure α) (f g : α → ℝ) : ℝ :=
+@[expose] noncomputable def upperJ (p : ℝ) (μ : Measure α) (f g : α → ℝ) : ℝ :=
   1 + ((1 + upperJRatio p μ f g) ^ p - 1 - upperJRatio p μ f g ^ p) /
     (1 + (lpNorm f (ENNReal.ofReal p) μ / lpNorm g (ENNReal.ofReal p) μ) ^ p)
 
@@ -146,7 +146,7 @@ theorem upperJ_def (p : ℝ) (μ : Measure α) (f g : α → ℝ) :
 
 /-- Lower `L^p` sum-bound functional `1 + ((1 + R_l)^p - 1 - R_l^p) / (1 + (‖f‖_p / ‖g‖_p)^p)`,
 where `R_l = lowerJRatio p μ f g`. -/
-noncomputable def lowerJ (p : ℝ) (μ : Measure α) (f g : α → ℝ) : ℝ :=
+@[expose] noncomputable def lowerJ (p : ℝ) (μ : Measure α) (f g : α → ℝ) : ℝ :=
   1 + ((1 + lowerJRatio p μ f g) ^ p - 1 - lowerJRatio p μ f g ^ p) /
     (1 + (lpNorm f (ENNReal.ofReal p) μ / lpNorm g (ENNReal.ofReal p) μ) ^ p)
 
@@ -157,7 +157,7 @@ theorem lowerJ_def (p : ℝ) (μ : Measure α) (f g : α → ℝ) :
         (1 + (lpNorm f (ENNReal.ofReal p) μ / lpNorm g (ENNReal.ofReal p) μ) ^ p) := rfl
 
 /-- The Ivanisvili–Mooney interaction ratio `2 ‖f * g‖_{p/2}^{p/2} / (‖f‖_p^p + ‖g‖_p^p)`. -/
-noncomputable def mooneyGamma (p : ℝ) (μ : Measure α) (f g : α → ℝ) : ℝ :=
+@[expose] noncomputable def mooneyGamma (p : ℝ) (μ : Measure α) (f g : α → ℝ) : ℝ :=
   (2 * lpNorm (fun x ↦ f x * g x) (ENNReal.ofReal (p / 2)) μ ^ (p / 2)) /
     (lpNorm f (ENNReal.ofReal p) μ ^ p + lpNorm g (ENNReal.ofReal p) μ ^ p)
 
@@ -168,7 +168,7 @@ theorem mooneyGamma_def (p : ℝ) (μ : Measure α) (f g : α → ℝ) :
         (lpNorm f (ENNReal.ofReal p) μ ^ p + lpNorm g (ENNReal.ofReal p) μ ^ p) := rfl
 
 /-- The Ivanisvili–Mooney envelope bound for `‖f + g‖_p^p`. -/
-noncomputable def mooneyBound (p : ℝ) (μ : Measure α) (f g : α → ℝ) : ℝ :=
+@[expose] noncomputable def mooneyBound (p : ℝ) (μ : Measure α) (f g : α → ℝ) : ℝ :=
   (((1 + √(1 - mooneyGamma p μ f g ^ 2)) / 2) ^ (1 / p) +
     ((1 - √(1 - mooneyGamma p μ f g ^ 2)) / 2) ^ (1 / p)) ^ p *
       (lpNorm f (ENNReal.ofReal p) μ ^ p + lpNorm g (ENNReal.ofReal p) μ ^ p)

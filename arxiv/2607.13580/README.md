@@ -1,5 +1,7 @@
 # Filon Methods for Highly Oscillatory Controlled Quantum Systems
 
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of Spencer Lee and Daniel Appelö, *Filon Methods for Highly Oscillatory Controlled Quantum Systems* (`arXiv:2607.13580v2`, 2026).
 
 ## Formalization Notes

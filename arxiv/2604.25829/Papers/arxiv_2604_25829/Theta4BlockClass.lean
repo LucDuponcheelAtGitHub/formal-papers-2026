@@ -21,7 +21,7 @@ import Mathlib.Tactic.Linarith
 /-!
 # Classification and Discharging Bound for Triangular Blocks
 
-Formalizes `Proposition \ref{tr-blocksinTheta4-free}` (`Proposition 2.3`, `main.tex:357-403`)
+Formalizes Proposition 2.3 (`main.tex:357-403`)
 for $\Theta_4^{\mathrm{ind}}$-free planar graphs without assuming finiteness, `5 ≤ |V|`, or
 `2`-vertex-connectivity (`triangularBlock_classification`), together with the core discharging
 inequality `8 * f(B) - 5 * e(B) ≤ 0` (`main.tex:543`) for `2`-vertex-connected
@@ -32,7 +32,7 @@ $\Theta_4^{\mathrm{ind}}$-free planar graphs on `5 ≤ |V|` vertices
 
 * `four_le_minimalPeriod_of_not_threeFace`, `card_dartFinset_eq_two_mul_edgeCount`,
   `faceContribution_le_of_ext`, `iso_of_subgraph_edges`.
-* `triangularBlock_classification` (`Proposition 2.3`, `\label{tr-blocksinTheta4-free}`).
+* `triangularBlock_classification` (Proposition 2.3).
 * `eight_mul_faceContribution_sub_five_mul_edgeCount_le_zero`.
 -/
 
@@ -770,7 +770,7 @@ private lemma twoFaces_classification_ne_bd (hpl : G.IsTopologicallyPlanar)
     have hth4 := thetaFour_classification_of_edges_eq P hne_all hab hbc hcd hda hac hfive
     exact ⟨hth4.1, Or.inl hth4.2⟩
 
-/-- **Proposition 2.3 (`\label{tr-blocksinTheta4-free}`)**: in any
+/-- **Proposition 2.3**: in any
 $\Theta_4^{\mathrm{ind}}$-free planar graph (without assuming finiteness, `5 ≤ |V|`, or
 `2`-connectivity), every triangular block has at most `4` vertices and is isomorphic to `K_2`,
 `K_3`, `thetaFourGraph`, or `K_4`. -/

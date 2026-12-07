@@ -2,7 +2,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Pavel Grinfeld, "Power sums of critical
    points of gap polynomials for symmetric and pseudo-symmetric numerical semigroups",
-   arXiv:2609.03049, https://arxiv.org/abs/2609.03049v1. Public domain dedication under CC0 1.0
+   arXiv:2609.03049, https://arxiv.org/abs/2609.03049v2. Public domain dedication under CC0 1.0
    (https://creativecommons.org/publicdomain/zero/1.0/), provided without warranties (see
    https://creativecommons.org/publicdomain/zero/1.0/legalcode). Modifications: formalized in
    Lean 4; no endorsement by the original authors is implied. See
@@ -19,7 +19,7 @@ import TauCeti.RingTheory.MvPolynomial.Symmetric.PowerSum.Basis
 # Symmetric-Polynomial and Critical-Value Corollaries
 
 This module formalizes the Section 4 corollaries of Pavel Grinfeld, *"Power sums of critical points
-of gap polynomials for symmetric and pseudo-symmetric numerical semigroups"* (`arXiv:2609.03049v1`,
+of gap polynomials for symmetric and pseudo-symmetric numerical semigroups"* (`arXiv:2609.03049v2`,
 `arXiv:2609.03049`), together with concrete complex instantiations on `⟨4, 5⟩` and `⟨4, 5, 7⟩`,
 under standard Lean axioms.
 
@@ -44,7 +44,7 @@ under standard Lean axioms.
 
 ## Source correspondence
 
-Source file: `PowerSumsOfCriticalPoints.tex` (`arXiv:2609.03049v1`,
+Source file: `PowerSumsOfCriticalPoints.tex` (`arXiv:2609.03049v2`,
 `arXiv:2609.03049`).
 
 - Section 4, Corollary 1 (lines 181–186): vanishing of power-sum products with a gap exponent

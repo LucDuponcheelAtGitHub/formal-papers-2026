@@ -55,7 +55,7 @@ Section 3.2.3 of Herbert Batte, "On Wagstaff primes in the $k$-Lucas number sequ
 None.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2602_20387
 
@@ -68,7 +68,7 @@ def artanhPartialQ (N : ℕ) (x : ℚ) : ℚ :=
 
 /-- Certified rational remainder bound
 `2 * |x| ^ (2 * N + 1) / ((2 * N + 1) * (1 - x ^ 2))` for `artanhPartialQ N x`. -/
-def artanhErrQ (N : ℕ) (x : ℚ) : ℚ :=
+@[expose] def artanhErrQ (N : ℕ) (x : ℚ) : ℚ :=
   2 * |x| ^ (2 * N + 1) / (((2 * N + 1 : ℕ) : ℚ) * (1 - x ^ 2))
 
 private lemma geom_sum_even_mul (N : ℕ) (t : ℝ) :
@@ -228,10 +228,10 @@ def smallPrime : Fin 6 → ℕ
   | 5 => 13
 
 /-- Common denominator `10 ^ 60` for the certified rational enclosures of `log p`. -/
-def primeLogScale : ℕ := 10 ^ 60
+@[expose] def primeLogScale : ℕ := 10 ^ 60
 
 /-- Certified 60-digit rational lower bound for `Real.log (smallPrime i)`. -/
-def primeLogLo : Fin 6 → ℚ
+@[expose] def primeLogLo : Fin 6 → ℚ
   | 0 => 693147180559945309417232121458176568075500134360255254120680 / (primeLogScale : ℚ)
   | 1 => 1098612288668109691395245236922525704647490557822749451734694 / (primeLogScale : ℚ)
   | 2 => 1609437912434100374600759333226187639525601354268517721912647 / (primeLogScale : ℚ)
@@ -240,7 +240,7 @@ def primeLogLo : Fin 6 → ℚ
   | 5 => 2564949357461536736053487441565318604805267944760207116419045 / (primeLogScale : ℚ)
 
 /-- Certified 60-digit rational upper bound for `Real.log (smallPrime i)`. -/
-def primeLogHi : Fin 6 → ℚ
+@[expose] def primeLogHi : Fin 6 → ℚ
   | 0 => 693147180559945309417232121458176568075500134360255254120681 / (primeLogScale : ℚ)
   | 1 => 1098612288668109691395245236922525704647490557822749451734695 / (primeLogScale : ℚ)
   | 2 => 1609437912434100374600759333226187639525601354268517721912648 / (primeLogScale : ℚ)
@@ -492,7 +492,7 @@ theorem dominantRoot_mem_Ioo_of_poly_signs {k : ℕ} (hk : 2 ≤ k) {L U : ℚ}
 
 /-- Rational version of the auxiliary function
 `f_k(x) = (x - 1) / (2 + (k + 1) * (x - 2))`. -/
-def auxRatFunQ (k : ℕ) (x : ℚ) : ℚ :=
+@[expose] def auxRatFunQ (k : ℕ) (x : ℚ) : ℚ :=
   (x - 1) / (2 + ((k : ℚ) + 1) * (x - 2))
 
 /-- Coercing `auxRatFunQ k x` to `ℝ` agrees with `auxRatFun k (x : ℝ)`. -/
@@ -529,25 +529,25 @@ structure SmoothExp where
   deriving DecidableEq, Repr
 
 /-- The positive `13`-smooth rational number associated to `e : SmoothExp`. -/
-def smoothRat (e : SmoothExp) : ℚ :=
+@[expose] def smoothRat (e : SmoothExp) : ℚ :=
   (2 : ℚ) ^ e.e2 * (3 : ℚ) ^ e.e3 * (5 : ℚ) ^ e.e5 *
     (7 : ℚ) ^ e.e7 * (11 : ℚ) ^ e.e11 * (13 : ℚ) ^ e.e13
 
 /-- Certified lower bound for a single signed prime-logarithm term `c * log (smallPrime i)`. -/
-def smoothTermLogLo (c : ℤ) (i : Fin 6) : ℚ :=
+@[expose] def smoothTermLogLo (c : ℤ) (i : Fin 6) : ℚ :=
   if 0 ≤ c then (c : ℚ) * primeLogLo i else (c : ℚ) * primeLogHi i
 
 /-- Certified upper bound for a single signed prime-logarithm term `c * log (smallPrime i)`. -/
-def smoothTermLogHi (c : ℤ) (i : Fin 6) : ℚ :=
+@[expose] def smoothTermLogHi (c : ℤ) (i : Fin 6) : ℚ :=
   if 0 ≤ c then (c : ℚ) * primeLogHi i else (c : ℚ) * primeLogLo i
 
 /-- Certified rational lower bound for `Real.log (smoothRat e)`. -/
-def smoothLogLo (e : SmoothExp) : ℚ :=
+@[expose] def smoothLogLo (e : SmoothExp) : ℚ :=
   smoothTermLogLo e.e2 0 + smoothTermLogLo e.e3 1 + smoothTermLogLo e.e5 2 +
     smoothTermLogLo e.e7 3 + smoothTermLogLo e.e11 4 + smoothTermLogLo e.e13 5
 
 /-- Certified rational upper bound for `Real.log (smoothRat e)`. -/
-def smoothLogHi (e : SmoothExp) : ℚ :=
+@[expose] def smoothLogHi (e : SmoothExp) : ℚ :=
   smoothTermLogHi e.e2 0 + smoothTermLogHi e.e3 1 + smoothTermLogHi e.e5 2 +
     smoothTermLogHi e.e7 3 + smoothTermLogHi e.e11 4 + smoothTermLogHi e.e13 5
 
@@ -602,13 +602,13 @@ private lemma log_smoothRat_mem_Icc (e : SmoothExp) :
 
 /-- Certified degree-9 rational lower bound for `log ((1 + u) / (1 - u))`, evaluated in Horner
 form for fast kernel reduction. -/
-def artanh5Lo (u : ℚ) : ℚ :=
+@[expose] def artanh5Lo (u : ℚ) : ℚ :=
   let u2 := u * u
   2 * u * (1 + u2 * (1 / 3 + u2 * (1 / 5 + u2 * (1 / 7 + u2 / 9)))) - artanhErrQ 5 u
 
 /-- Certified degree-9 rational upper bound for `log ((1 + u) / (1 - u))`, evaluated in Horner
 form for fast kernel reduction. -/
-def artanh5Hi (u : ℚ) : ℚ :=
+@[expose] def artanh5Hi (u : ℚ) : ℚ :=
   let u2 := u * u
   2 * u * (1 + u2 * (1 / 3 + u2 * (1 / 5 + u2 * (1 / 7 + u2 / 9)))) + artanhErrQ 5 u
 
@@ -713,7 +713,7 @@ structure SmallKCert where
   deriving DecidableEq, Repr
 
 /-- Decidable rational verifier for a Baker–Davenport reduction certificate `c : SmallKCert`. -/
-def verifySmallKCert (c : SmallKCert) : Bool :=
+@[expose] def verifySmallKCert (c : SmallKCert) : Bool :=
   let gLo := 3 * (2 * c.alphaLo - 1) * auxRatFunQ c.k c.alphaHi
   let gHi := 3 * (2 * c.alphaHi - 1) * auxRatFunQ c.k c.alphaLo
   let rA := smoothRat c.expAlpha

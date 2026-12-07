@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Ehsan Roohi and Christopher J. McDevitt,
    "Regional accuracy of physics-informed neural networks (PINNs) for recirculation in a deep
-   lid-driven cavity", arXiv:2610.38814 (v1), https://arxiv.org/abs/2610.38814. Original paper
+   lid-driven cavity", arXiv:2610.38814 (v2), https://arxiv.org/abs/2610.38814. Original paper
    copyright (c) 2026 Ehsan Roohi, Christopher J. McDevitt, licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -33,7 +33,7 @@ import Mathlib.Analysis.SpecialFunctions.Trigonometric.Bounds
 This module instantiates the main definitions, architectural predicates, PDE governing equations,
 hard boundary constraints, regional collocation maps, weak Helmholtz variational solvers, and
 stagnation-point criteria on concrete, non-degenerate objects from the `D / W = 5`, `Re = 1000`
-deep lid-driven cavity formulation of Roohi and McDevitt (`arXiv:2610.38814v1`):
+deep lid-driven cavity formulation of Roohi and McDevitt (`arXiv:2610.38814v2`):
 
 1. **Six-layer width-64 `tanh` MLP witness (`deepCavityWitnessNet`)**:
    explicit 7-layer feedforward `NeuralNetwork.ANN` with non-zero weights and biases across all
@@ -82,7 +82,7 @@ deep lid-driven cavity formulation of Roohi and McDevitt (`arXiv:2610.38814v1`):
 
 ## Source correspondence
 
-* `main.tex`, Sections 2--5 (`arXiv:2610.38814v1`).
+* `main.tex`, Sections 2--5 (`arXiv:2610.38814v2`).
 -/
 
 public section

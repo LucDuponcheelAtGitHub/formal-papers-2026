@@ -1,13 +1,14 @@
 # A Predictive Model for Synergistic Oncolytic Virotherapy (`arXiv:2601.10405v1`)
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of the mathematical models, non-dimensionalization and quasi-steady-state
 approximation (QSSA) reduction, well-posedness, viral basic reproduction numbers, sensitivity
 elasticities, and monotherapy and combined equilibrium stability analyses from
 `arXiv:2601.10405v1`. Several compiled stability, coexistence, and calibrated steady-state claims
 in Theorems 2(3), 3(3), and 4(3)–(5), Table 3, and Appendices D.2–D.4 do not hold as stated; all
 sound definitions, upstream results, amended criteria, positive witnesses, and standard-Lean-axioms
-refutations are proved in `namespace Papers.arxiv_2601_10405` (see
-[Refuted Key Results](#refuted-key-results) and `## Formalization Notes`).
+refutations are proved in `namespace Papers.arxiv_2601_10405` (see `## Formalization Notes`).
 
 ## Formalization Notes
 
@@ -45,20 +46,26 @@ theorems in `namespace Papers.arxiv_2601_10405` proved under standard Lean axiom
   prints `>` in place of `<` in its final sentence.)
 - **Counterexamples & amended theorems**:
   - Compiling existential and universal counterexamples on strictly positive parameters
-    (`NondimParams.IsStrictlyPositive`):
-    `exists_pos_vvOnlyEquilibrium_not_isHurwitzStable` and
-    `not_forall_pos_vvOnlyEquilibrium_isHurwitzStable` (`MonotherapyVV.lean`),
-    `exists_pos_vsvOnlyEquilibrium_not_isHurwitzStable` and
-    `not_forall_pos_vsvOnlyEquilibrium_isHurwitzStable` (`MonotherapyVSV.lean`), and on
-    `baselineNondimParams` itself in `pos_vvOnlyEquilibrium_baselineNondimParams_unstable` and
-    `existsUnique_pos_vsvOnlyEquilibrium_baselineNondimParams_unstable`
+    (`NondimParams.IsStrictlyPositive`, with standing non-vacuity
+    `Papers.arxiv_2601_10405.isStrictlyPositive_baselineNondimParams`):
+    `Papers.arxiv_2601_10405.exists_pos_vvOnlyEquilibrium_not_isHurwitzStable` and
+    `Papers.arxiv_2601_10405.not_forall_pos_vvOnlyEquilibrium_isHurwitzStable` (`MonotherapyVV.lean`),
+    `Papers.arxiv_2601_10405.exists_pos_vsvOnlyEquilibrium_not_isHurwitzStable` and
+    `Papers.arxiv_2601_10405.not_forall_pos_vsvOnlyEquilibrium_isHurwitzStable` (`MonotherapyVSV.lean`),
+    and on `baselineNondimParams` itself in
+    `Papers.arxiv_2601_10405.pos_vvOnlyEquilibrium_baselineNondimParams_unstable` and
+    `Papers.arxiv_2601_10405.existsUnique_pos_vsvOnlyEquilibrium_baselineNondimParams_unstable`
     (`CombinedCoexistence.lean`).
   - Repaired Routh–Hurwitz equivalences, nonlinear local exponential decay theorems, and positive
-    Hurwitz-stable witnesses: `isHurwitzStable_vvOnlyJacobianAt_iff`,
-    `exists_ball_localExpDecay_vvOnly_coexistence`, `exists_pos_vvOnlyEquilibrium_isHurwitzStable`
-    (`MonotherapyVV.lean`); `isHurwitzStable_vsvOnlyJacobianAt_iff`,
+    Hurwitz-stable witnesses: `Papers.arxiv_2601_10405.isHurwitzStable_vvOnlyJacobianAt_iff`,
+    `exists_ball_localExpDecay_vvOnly_coexistence`,
+    `Papers.arxiv_2601_10405.exists_pos_vvOnlyEquilibrium_isHurwitzStable`
+    (`MonotherapyVV.lean`); `Papers.arxiv_2601_10405.isHurwitzStable_vsvOnlyJacobianAt_iff`,
     `exists_ball_localExpDecay_vsvOnly_coexistence`,
-    `exists_pos_vsvOnlyEquilibrium_isHurwitzStable` (`MonotherapyVSV.lean`).
+    `Papers.arxiv_2601_10405.exists_pos_vsvOnlyEquilibrium_isHurwitzStable` (`MonotherapyVSV.lean`).
+  - Downstream results not formalized (depend on Theorem 2(3) or Theorem 3(3)): None (all
+    existence, uniqueness, Routh–Hurwitz characterization, and positive stability witness results
+    are formalized).
 
 ---
 
@@ -88,19 +95,24 @@ theorems in `namespace Papers.arxiv_2601_10405` proved under standard Lean axiom
 - **Counterexamples & amended theorems** (`CombinedBoundary.lean`):
   - Compiling existential and universal counterexamples to unconditional 5D stability
     (3D-Hurwitz-stable monotherapy states destabilized by transverse partner-virus invasion):
-    `exists_pos_vvOnlyEquilibrium_hurwitz3D_not_hurwitz5D`,
-    `exists_pos_vsvOnlyEquilibrium_hurwitz3D_not_hurwitz5D`,
-    `not_forall_pos_vvOnlyEquilibrium_hurwitz5D`, and
-    `not_forall_pos_vsvOnlyEquilibrium_hurwitz5D`.
+    `Papers.arxiv_2601_10405.exists_pos_vvOnlyEquilibrium_hurwitz3D_not_hurwitz5D`,
+    `Papers.arxiv_2601_10405.exists_pos_vsvOnlyEquilibrium_hurwitz3D_not_hurwitz5D`,
+    `Papers.arxiv_2601_10405.not_forall_pos_vvOnlyEquilibrium_hurwitz5D`, and
+    `Papers.arxiv_2601_10405.not_forall_pos_vsvOnlyEquilibrium_hurwitz5D`.
   - Compiling existential and universal counterexamples to instability under dual
     supercriticality (`IsStrongSynergyRegime p` with 5D-Hurwitz-stable boundary exclusion):
-    `exists_pos_vvOnlyEquilibrium_strongSynergy_hurwitz5D`,
-    `exists_pos_vsvOnlyEquilibrium_strongSynergy_hurwitz5D`, and
-    `not_forall_strongSynergy_monotherapyBoundary_unstable`.
+    `Papers.arxiv_2601_10405.exists_pos_vvOnlyEquilibrium_strongSynergy_hurwitz5D`,
+    `Papers.arxiv_2601_10405.exists_pos_vsvOnlyEquilibrium_strongSynergy_hurwitz5D`, and
+    `Papers.arxiv_2601_10405.not_forall_strongSynergy_monotherapyBoundary_unstable`.
   - Exact repaired 5D Hurwitz and nonlinear exponential stability theorems:
-    `isHurwitzStable_qssaJacobianAt_embedVVOnly_iff`, `exists_ball_localExpDecay_embedVVOnly`,
-    `isHurwitzStable_qssaJacobianAt_embedVSVOnly_iff`, and
+    `isHurwitzStable_qssaJacobianAt_embedVVOnly_iff`,
+    `Papers.arxiv_2601_10405.isHurwitzStable_qssaJacobianAt_embedVVOnly_iff_routhHurwitz`,
+    `exists_ball_localExpDecay_embedVVOnly`,
+    `isHurwitzStable_qssaJacobianAt_embedVSVOnly_iff`,
+    `Papers.arxiv_2601_10405.isHurwitzStable_qssaJacobianAt_embedVSVOnly_iff_routhHurwitz`, and
     `exists_ball_localExpDecay_embedVSVOnly`.
+  - Downstream results not formalized (depend on Theorem 4(3)–(4)): None (exact 5D characteristic
+    polynomial factorizations, transverse invasion criteria, and boundary witnesses are formalized).
 
 ---
 
@@ -145,13 +157,17 @@ theorems in `namespace Papers.arxiv_2601_10405` proved under standard Lean axiom
     `replicationAsymmetry_of_isPosCombinedEquilibrium`.
   - Positive Hurwitz-stable and locally exponentially stable 5D coexistence witness:
     `exists_posCombinedEquilibrium_isHurwitzStable` and
-    `exists_posCombinedEquilibrium_localExpDecay`.
-  - Calibrated baseline disproofs and steady-state audit:
-    `not_exists_isPosCombinedEquilibrium_baselineNondimParams`, `vsvOnly_equilibrium_y2_lt_one`,
-    `existsUnique_pos_vsvOnlyEquilibrium_baselineNondimParams_unstable`,
-    `pos_vvOnlyEquilibrium_baselineNondimParams_unstable`,
-    `baseline_equilibrium_stability_summary`, and
-    `not_forall_unstableBoundary_exists_posCombinedEquilibrium`.
+    `Papers.arxiv_2601_10405.exists_posCombinedEquilibrium_localExpDecay`.
+  - Calibrated baseline disproofs and steady-state audit (under standing non-vacuity
+    `Papers.arxiv_2601_10405.isStrictlyPositive_baselineNondimParams`):
+    `Papers.arxiv_2601_10405.not_exists_isPosCombinedEquilibrium_baselineNondimParams`,
+    `Papers.arxiv_2601_10405.vsvOnly_equilibrium_y2_lt_one`,
+    `Papers.arxiv_2601_10405.existsUnique_pos_vsvOnlyEquilibrium_baselineNondimParams_unstable`,
+    `Papers.arxiv_2601_10405.pos_vvOnlyEquilibrium_baselineNondimParams_unstable`,
+    `Papers.arxiv_2601_10405.baseline_equilibrium_stability_summary`, and
+    `Papers.arxiv_2601_10405.not_forall_unstableBoundary_exists_posCombinedEquilibrium`.
+  - Downstream results not formalized (depend on Theorem 4(5) or Table 3): None (algebraic
+    characterization, necessary conditions, and Hurwitz-stable witness are formalized).
 
 ---
 
@@ -160,7 +176,7 @@ theorems in `namespace Papers.arxiv_2601_10405` proved under standard Lean axiom
 - **Source location**: Section 6.1, Table 4
   (`Main_file.tex:725, 736-737`), Section 6.2 (`Main_file.tex:765`), Appendix B.2
   (Table 9, `Main_file.tex:1071-1097`), Appendix E.3 (Table 11, `Main_file.tex:1402-1422`),
-  Section 6.3 (`Main_file.tex:779-795, 820`), Section 6.4 and Figure 13
+  Section 6.3 (`Main_file.tex:779-795, 820`), Section 6.4 and Figure 12
   (`PhasePlotForR.png`, `Main_file.tex:830, 837`), Appendix A Tables 5 and 8
   (`Main_file.tex:915, 995`), and Appendix E.2 (`Main_file.tex:1392-1396`).
 - **Source statement**:
@@ -175,7 +191,7 @@ theorems in `namespace Papers.arxiv_2601_10405` proved under standard Lean axiom
      $\mathcal{R}_1 = 1855.07$, $\mathcal{R}_2 = 363.64$, ratio $0.196$, and 4T1 values
      $\mathcal{R}_1 = 347.83$, $\mathcal{R}_2 = 51.02$, ratio $0.147$.
   3. Section 6.4 (`Main_file.tex:830`) describes the optimal point as lying inside the Partial
-     Response regime ($\mathcal{R}_0^1 > 1, \mathcal{R}_0^2 < 1$), whereas Figure 13
+     Response regime ($\mathcal{R}_0^1 > 1, \mathcal{R}_0^2 < 1$), whereas Figure 12
      (`PhasePlotForR.png`, `Main_file.tex:837`) plots the star
      `(5.1, 1.0)` on the boundary $\mathcal{R}_0^2 = 1$. Appendix A Table 5
      (`Main_file.tex:915`) lists VSV tumor lysis rate $1/24 \approx 0.0417$, while Table 8
@@ -268,8 +284,8 @@ theorems in `namespace Papers.arxiv_2601_10405` proved under standard Lean axiom
 
 ## Scope
 
-All declarations live in `namespace Papers.arxiv_2601_10405` (re-exported by
-`Papers/arxiv_2601_10405.lean`) and are verified under **standard Lean axioms** (`propext`,
+All declarations live in `namespace Papers.arxiv_2601_10405` across the concrete modules under
+`Papers/arxiv_2601_10405/` and are verified under **standard Lean axioms** (`propext`,
 `Classical.choice`, `Quot.sound`) with zero external megatheorems and zero open-conjecture or
 preprint hypotheses.
 
@@ -285,11 +301,14 @@ preprint hypotheses.
     and asymptotic viral upper bounds.
   - Theorems 2 and 3 (Section 4.2.1–4.2.2 & Appendix D.2–D.3): 3-dimensional VV and VSV
     monotherapy subsystems, equilibria $X^i_0, X^i_1, X^i_c$, exact $3 \times 3$ Jacobians and
-    characteristic polynomials, repaired cubic Routh–Hurwitz Hopf stability equivalences, nonlinear
-    Poincaré–Lyapunov local exponential stability, and positive witnesses and counterexamples.
+    characteristic polynomials, both linearized ($\lambda = 1$) and nonlinear Lyapunov instability
+    with trajectory escape for $X^1_0, X^2_0$, repaired cubic Routh–Hurwitz Hopf stability
+    equivalences, nonlinear Poincaré–Lyapunov local exponential stability, and positive witnesses and
+    counterexamples.
   - Theorem 4 and Section 4.3 (Table 3 & Appendix D.4): 5-dimensional combined equilibria
     $X^3_0, X^3_1, X^1_c, X^2_c, X^3_c$, exact $5 \times 5$ Jacobians and block-factored
-    characteristic polynomials, transverse viral invasion reproduction numbers, repaired 5D Hurwitz
+    characteristic polynomials, linearized and nonlinear Lyapunov instability with trajectory escape
+    inside $\Omega$ for $X^3_0$, transverse viral invasion reproduction numbers, repaired 5D Hurwitz
     and local exponential stability criteria, a Hurwitz-stable 5D interior coexistence witness, and
     an exact steady-state and stability audit on the calibrated baseline parameters.
   - Section 6, Appendix B.2, and Appendix E: $2 \times 2$ next-generation matrices $\mathbf{F}_i,
@@ -306,73 +325,6 @@ preprint hypotheses.
   direct-plug reproduction numbers, critical burst sizes, and Appendix C.1–C.2 scaling/parameter
   formulas are documented with exact evaluations and counterexamples in `## Formalization Notes`.
 
-## Refuted Key Results
-
-- **Theorem 2(3) (`Main_file.tex:466`; Appendix D.2, `Main_file.tex:1264-1267`, `arXiv:2601.10405v1`)**:
-  Local asymptotic stability of the VV-only coexistence equilibrium $X^1_c$ whenever
-  $a_1 (\delta_1 + \beta_1 + \delta_1 \kappa_1) < b_1 \beta_1$ is refuted under all strictly
-  positive parameter assumptions by
-  `Papers.arxiv_2601_10405.not_forall_pos_vvOnlyEquilibrium_isHurwitzStable` (with explicit
-  witnesses `Papers.arxiv_2601_10405.exists_pos_vvOnlyEquilibrium_not_isHurwitzStable` and
-  `Papers.arxiv_2601_10405.pos_vvOnlyEquilibrium_baselineNondimParams_unstable`, standing
-  non-vacuity `Papers.arxiv_2601_10405.isStrictlyPositive_baselineNondimParams`, stable witness
-  `Papers.arxiv_2601_10405.exists_pos_vvOnlyEquilibrium_isHurwitzStable`, and amended criterion
-  `Papers.arxiv_2601_10405.isHurwitzStable_vvOnlyJacobianAt_iff`; see `## Formalization Notes`
-  Section 1). Downstream results not formalized (depend on refuted Theorem 2(3)):
-  None (all existence, uniqueness, Routh–Hurwitz characterization, and positive stability witness
-  results are formalized).
-- **Theorem 3(3) (`Main_file.tex:481`; Appendix D.3, `Main_file.tex:1286`, `arXiv:2601.10405v1`)**:
-  Local asymptotic stability of the VSV-only coexistence equilibrium $X^2_c$ whenever
-  $a_2 (\delta_2 + \beta_2 + \delta_2 \kappa_2) < b_2 \beta_2$ is refuted under all strictly
-  positive parameter assumptions by
-  `Papers.arxiv_2601_10405.not_forall_pos_vsvOnlyEquilibrium_isHurwitzStable` (with explicit
-  witnesses `Papers.arxiv_2601_10405.exists_pos_vsvOnlyEquilibrium_not_isHurwitzStable` and
-  `Papers.arxiv_2601_10405.existsUnique_pos_vsvOnlyEquilibrium_baselineNondimParams_unstable`,
-  standing non-vacuity `Papers.arxiv_2601_10405.isStrictlyPositive_baselineNondimParams`, stable
-  witness `Papers.arxiv_2601_10405.exists_pos_vsvOnlyEquilibrium_isHurwitzStable`, and repaired
-  criterion `Papers.arxiv_2601_10405.isHurwitzStable_vsvOnlyJacobianAt_iff`; see
-  `## Formalization Notes` Section 1). Downstream results not formalized (depend on refuted
-  Theorem 3(3)): None (all existence, Routh–Hurwitz characterization, and positive stability
-  witness results are formalized).
-- **Theorem 4(3)–(4) (`Main_file.tex:498-499`; Appendix D.4, `Main_file.tex:1309, 1313`, `arXiv:2601.10405v1`)**:
-  Both the claim that embedded $X^1_c$ (resp. $X^2_c$) is 5D-stable whenever
-  $a_i (\delta_i + \beta_i + \delta_i \kappa_i) < b_i \beta_i$ and the converse claim in
-  Appendix D.4 that both are unstable whenever both inequalities hold are refuted by
-  `Papers.arxiv_2601_10405.not_forall_pos_vvOnlyEquilibrium_hurwitz5D`,
-  `Papers.arxiv_2601_10405.not_forall_pos_vsvOnlyEquilibrium_hurwitz5D`, and
-  `Papers.arxiv_2601_10405.not_forall_strongSynergy_monotherapyBoundary_unstable` (with
-  witnesses `Papers.arxiv_2601_10405.exists_pos_vvOnlyEquilibrium_hurwitz3D_not_hurwitz5D`,
-  `Papers.arxiv_2601_10405.exists_pos_vsvOnlyEquilibrium_hurwitz3D_not_hurwitz5D`,
-  `Papers.arxiv_2601_10405.exists_pos_vvOnlyEquilibrium_strongSynergy_hurwitz5D`,
-  `Papers.arxiv_2601_10405.exists_pos_vsvOnlyEquilibrium_strongSynergy_hurwitz5D`, and repaired
-  characterizations
-  `Papers.arxiv_2601_10405.isHurwitzStable_qssaJacobianAt_embedVVOnly_iff_routhHurwitz`,
-  `Papers.arxiv_2601_10405.isHurwitzStable_qssaJacobianAt_embedVSVOnly_iff_routhHurwitz`; see
-  `## Formalization Notes` Section 2). Downstream results not formalized (depend on refuted
-  Theorem 4(3)–(4)): None (exact 5D characteristic polynomial factorizations, transverse invasion
-  criteria, and boundary witnesses are formalized).
-- **Theorem 4(5) (`Main_file.tex:500`; Appendix D.4, `Main_file.tex:1311-1314`, `arXiv:2601.10405v1`)**:
-  Existence of full 5D coexistence equilibria $X^3_c$ whenever both monotherapy coexistence states
-  are unstable (and $1 < \mathcal{R}_0^1, \mathcal{R}_0^2$) is refuted at the paper's own
-  calibrated baseline parameters by
-  `Papers.arxiv_2601_10405.not_forall_unstableBoundary_exists_posCombinedEquilibrium` and
-  `Papers.arxiv_2601_10405.not_exists_isPosCombinedEquilibrium_baselineNondimParams` (with
-  standing non-vacuity `Papers.arxiv_2601_10405.isStrictlyPositive_baselineNondimParams` and
-  stable 5D coexistence witness
-  `Papers.arxiv_2601_10405.exists_posCombinedEquilibrium_localExpDecay`; see
-  `## Formalization Notes` Section 3). Downstream results not formalized (depend on refuted
-  Theorem 4(5)): None (algebraic characterization, necessary conditions, and Hurwitz-stable witness
-  are formalized).
-- **Section 4.3 & Table 3 (`Main_file.tex:512-550`, `arXiv:2601.10405v1`)**:
-  The reported **Stable** classification of the baseline VSV-only equilibrium ($y_u \approx
-  8 \times 10^{-6}$, $x_2 \approx 4.205$) and the two VSV-only steady-state rows with $y_2 = 2.73,
-  4.771$ are refuted under `Papers.arxiv_2601_10405.isStrictlyPositive_baselineNondimParams` by
-  `Papers.arxiv_2601_10405.baseline_equilibrium_stability_summary`,
-  `Papers.arxiv_2601_10405.existsUnique_pos_vsvOnlyEquilibrium_baselineNondimParams_unstable`,
-  `Papers.arxiv_2601_10405.pos_vvOnlyEquilibrium_baselineNondimParams_unstable`, and
-  `Papers.arxiv_2601_10405.vsvOnly_equilibrium_y2_lt_one` (see `## Formalization Notes` Section
-  3). Downstream results not formalized (depend on refuted Table 3): None.
-
 ## Module Structure
 
 | Module | Contents |
@@ -380,9 +332,8 @@ preprint hypotheses.
 | `Papers/arxiv_2601_10405/Defs.lean` | 7D dimensional model (`FullParams`, `synergyBeta2`, `fullVectorField`), Gaussian delayed injection (`gaussianKernel`, `delayedInjectionVectorField`), calibrated parameters (`ht29FullParams`, `fourT1FullParams`, `baselineNondimParams`), non-dimensionalization, 5D QSSA reduction (`qssaVectorField`, `qssaVectorField_of_fullVectorField_scaling`), and Appendix C.1–C.2 scale-choice/formula disproofs (`fullVectorField_scaling_ne_qssaVectorField_of_V1Star_eq_one`, `toNondimParams_θ₁_ne_printed_ht29`, `toNondimParams_θ₂_ne_printed_ht29`). |
 | `Papers/arxiv_2601_10405/WellPosedness.lean` | Theorem 1 & Appendix D.1: `regularDomain` $C^1$ smoothness, maximal and global forward existence/uniqueness (`exists_maximal_qssaSolution`, `existsUnique_global_qssaSolution_nonnegOrthant`), positivity (`positivity_of_qssaSolution`), positive invariance of $\Omega$ (`boundedDomain_invariant`), viral differential bounds (`qssaVectorField_virus_le_of_totalTumor_le_one`), and explicit $\limsup$ asymptotic bounds (`eventually_virus_le_add_eps`, `limsup_virus_le_of_qssaSolution`, `limsup_virus_le_of_qssaSolution_boundedDomain`). |
 | `Papers/arxiv_2601_10405/ReproductionNumbers.lean` | Section 6, Appendix B.2, & Appendix E: `viralR0`, `vvR0`, `vsvR0`, `nextGenF`, `nextGenV`, `nextGenMatrix`, `vvR0_toNondimParams_eq_nextGenMatrix`, `criticalBurstSize`, HT29/4T1 rational evaluations and fold margins, partial derivatives, `elasticity` identities, and the four therapeutic regimes (`IsTreatmentFailureRegime`, `IsPartialResponseRegime`, `IsVSVDominantRegime`, `IsStrongSynergyRegime`). |
-| `Papers/arxiv_2601_10405/MonotherapyVV.lean` | Theorem 2 & Appendix D.2: 3D VV monotherapy subsystem (`vvOnlyVectorField`, `vvOnlyJacobianAt`), instability of $X^1_0$, stability equivalence for $X^1_1$, quadratic coexistence state `vvCoexistenceState` (`existsUnique_pos_vvOnlyEquilibrium_iff`), trace/determinant negativity, Routh–Hurwitz Hopf criterion, positive witnesses, and universal stability disproof (`not_forall_pos_vvOnlyEquilibrium_isHurwitzStable`). |
-| `Papers/arxiv_2601_10405/MonotherapyVSV.lean` | Theorem 3 & Appendix D.3: 3D VSV monotherapy subsystem (`vsvOnlyVectorField`, `vsvOnlyJacobianAt`), instability of $X^2_0$, stability equivalence for $X^2_1$, existence equivalence `exists_pos_vsvOnlyEquilibrium_iff`, Routh–Hurwitz criterion, local exponential decay, positive witnesses, and universal stability disproof (`not_forall_pos_vsvOnlyEquilibrium_isHurwitzStable`). |
+| `Papers/arxiv_2601_10405/MonotherapyVV.lean` | Theorem 2 & Appendix D.2: 3D VV monotherapy subsystem (`vvOnlyVectorField`, `vvOnlyJacobianAt`), linearized and nonlinear Lyapunov instability of $X^1_0$ (`exists_trajectory_escape_vvOnlyX0`, `not_lyapunovStable_vvOnlyX0`), stability equivalence for $X^1_1$, quadratic coexistence state `vvCoexistenceState` (`existsUnique_pos_vvOnlyEquilibrium_iff`), trace/determinant negativity, Routh–Hurwitz Hopf criterion, positive witnesses, and universal stability disproof (`not_forall_pos_vvOnlyEquilibrium_isHurwitzStable`). |
+| `Papers/arxiv_2601_10405/MonotherapyVSV.lean` | Theorem 3 & Appendix D.3: 3D VSV monotherapy subsystem (`vsvOnlyVectorField`, `vsvOnlyJacobianAt`), linearized and nonlinear Lyapunov instability of $X^2_0$ (`exists_trajectory_escape_vsvOnlyX0`, `not_lyapunovStable_vsvOnlyX0`), stability equivalence for $X^2_1$, existence equivalence `exists_pos_vsvOnlyEquilibrium_iff`, Routh–Hurwitz criterion, local exponential decay, positive witnesses, and universal stability disproof (`not_forall_pos_vsvOnlyEquilibrium_isHurwitzStable`). |
 | `Papers/arxiv_2601_10405/CombinedJacobian.lean` | Explicit $5 \times 5$ Jacobian matrix `qssaJacobianAt` and Fréchet derivative theorems `hasFDerivAt_qssaVectorField_at` and `hasFDerivAt_qssaVectorField_of_mem_regularDomain`. |
-| `Papers/arxiv_2601_10405/CombinedBoundary.lean` | Theorem 4(1)–(4) & Appendix D.4: 5D boundary equilibria `combinedX0`, `combinedX1`, `embedVVOnly X`, and `embedVSVOnly X`, factored characteristic polynomials, transverse invasion blocks (`vsvInvasionBlock`, `vvInvasionBlock`) and reproduction numbers (`vsvInvasionR0`, `vvInvasionR0`), repaired 5D stability equivalences, invasion/exclusion witnesses, and universal disproofs (`not_forall_pos_vvOnlyEquilibrium_hurwitz5D`, `not_forall_pos_vsvOnlyEquilibrium_hurwitz5D`, `not_forall_strongSynergy_monotherapyBoundary_unstable`). |
+| `Papers/arxiv_2601_10405/CombinedBoundary.lean` | Theorem 4(1)–(4) & Appendix D.4: 5D boundary equilibria `combinedX0`, `combinedX1`, `embedVVOnly X`, and `embedVSVOnly X`, nonlinear Lyapunov instability and trajectory escape from $X^3_0$ (`exists_trajectory_escape_combinedX0`, `not_lyapunovStable_combinedX0`), factored characteristic polynomials, transverse invasion blocks (`vsvInvasionBlock`, `vvInvasionBlock`) and reproduction numbers (`vsvInvasionR0`, `vvInvasionR0`), repaired 5D stability equivalences, invasion/exclusion witnesses, and universal disproofs (`not_forall_pos_vvOnlyEquilibrium_hurwitz5D`, `not_forall_pos_vsvOnlyEquilibrium_hurwitz5D`, `not_forall_strongSynergy_monotherapyBoundary_unstable`). |
 | `Papers/arxiv_2601_10405/CombinedCoexistence.lean` | Theorem 4(5), Section 4.3, & Table 3: positive 5D coexistence `IsPosCombinedEquilibrium`, algebraic reduction, necessary supercriticality and replication-asymmetry laws, Hurwitz-stable 5D coexistence witness (`exists_posCombinedEquilibrium_isHurwitzStable`), calibrated baseline steady-state audit (`baseline_equilibrium_stability_summary`), and universal coexistence disproof (`not_forall_unstableBoundary_exists_posCombinedEquilibrium`). |
-| `Papers/arxiv_2601_10405.lean` | Top-level umbrella module re-exporting all eight modules. |

@@ -24,7 +24,7 @@ import Mathlib.MeasureTheory.VectorMeasure.Operations
 Formalization of generalized $T$-permutant signed measures, the associated operator $F_\mu$,
 Proposition `\ref{prop:GEOperm}`, and Examples `\ref{newexample1}` and `\ref{newexample2}` from
 Section 3 of Francesco Conti, Patrizio Frosini, and Nicola Quercioli, *An Algebraic Representation
-Theorem for Linear GENEOs in Machine Learning* (`arXiv:2601.03910v1`):
+Theorem for Linear GENEOs in Machine Learning* (`arXiv:2601.03910v3`):
 
 1. **Finite signed measures on discrete finite sets**: genuine finite signed measures
    `MeasureTheory.SignedMeasure α` on the power-set $\sigma$-algebra `⊤` constructed from point
@@ -62,7 +62,7 @@ Theorem for Linear GENEOs in Machine Learning* (`arXiv:2601.03910v1`):
 
 ## Source correspondence
 
-- `main.tex` (`arXiv:2601.03910v1`), Section 3:
+- `main.tex` (`arXiv:2601.03910v3`), Section 3:
   - Section 3 definition: `Papers.arxiv_2601_03910.IsTPermutantMeasure`,
     `Papers.arxiv_2601_03910.isTPermutantMeasure_iff_singleton`.
   - `\label{newexample1}`: `Papers.arxiv_2601_03910.isTPermutantMeasure_imageCardMeasure`.

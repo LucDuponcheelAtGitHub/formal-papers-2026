@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Miao Lu, Yuxuan Han, Han Zhong, Zhengyuan
    Zhou, Jose Blanchet, "Robust Assortment Optimization from Observational Data",
-   arXiv:2602.10696 (v1), https://arxiv.org/abs/2602.10696. Original paper copyright (c) 2026
+   arXiv:2602.10696 (v3), https://arxiv.org/abs/2602.10696. Original paper copyright (c) 2026
    the author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/),
    provided without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
    Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
@@ -17,7 +17,7 @@ public import Papers.arxiv_2602_10696.UpperBoundsSharp
 
 This module establishes Theorems B.1 and 1 (general effective-weight, non-uniform `O(K)`, and
 uniform `O(√K)` suboptimality upper bounds) for Algorithm 1 (PR²B-C) from Lu, Han, Zhong, Zhou,
-and Blanchet, *Robust Assortment Optimization from Observational Data* (`arXiv:2602.10696v1`),
+and Blanchet, *Robust Assortment Optimization from Observational Data* (`arXiv:2602.10696v3`),
 proved under standard Lean axioms.
 
 ## Main declarations

@@ -2,8 +2,8 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Daniel Shiu, "Admissible sets of integers
-   in imaginary quadratic fields of class number 1", arXiv:2610.34556,
-   https://arxiv.org/abs/2610.34556. Original paper copyright (c) 2026 the author(s), licensed
+   in imaginary quadratic fields of class number 1", arXiv:2610.34556v2,
+   https://arxiv.org/abs/2610.34556v2. Original paper copyright (c) 2026 Daniel Shiu, licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
    statements and proofs translated and formalized in Lean 4; no endorsement by the original
@@ -27,7 +27,8 @@ import TauCeti.RingTheory.Norm.Quadratic
 # Canonical Quadratic Models, Norm Primality, and Prime-Counting Discs
 
 This module develops the algebraic number field infrastructure for Daniel Shiu's
-*Admissible sets of integers in imaginary quadratic fields of class number 1* (`arXiv:2610.34556`).
+*Admissible sets of integers in imaginary quadratic fields of class number 1*
+(`arXiv:2610.34556v2`).
 It establishes the canonical rational quadratic models $\mathbb{Q}(\sqrt{-\Delta})$ for the nine
 Heegner discriminants $\Delta \in \{3, 4, 7, 8, 11, 19, 43, 67, 163\}$, constructs explicit
 integral coordinate rings matching the generators $i$, $\sqrt{-2}$, and

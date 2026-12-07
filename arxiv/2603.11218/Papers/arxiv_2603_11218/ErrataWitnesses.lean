@@ -10,13 +10,13 @@ module
    authors is implied. See README.md.
 -/
 
+public import Mathlib.Algebra.Lie.Classical
 public import Mathlib.Data.ZMod.Basic
 public import Papers.arxiv_2603_11218.CyclicAndSymmetric
-public import Papers.arxiv_2603_11218.Sl2Structures
 public import Papers.arxiv_2603_11218.StructureConstants
-public import Papers.arxiv_2603_11218.Universality
 
 import Mathlib.Tactic.Ring
+import TauCeti.Algebra.Lie.Sl2.Basic
 
 /-!
 # Formalization Notes: Counterexamples on Genuine Carriers
@@ -26,13 +26,13 @@ recorded in `README.md#formalization-notes` for `csa1.tex`
 (`arXiv:2603.11218v1`).
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2603_11218
 
 open LinearMap LieAlgebra
 
-/-! ### Item 1: Sign in Eq. (4) (`\label{eq:jacobi_identity}`, lines 126–129) -/
+/-! ### Item 1: Sign in Eq. (4) (`csa1.tex:126–129`) -/
 
 /-- Non-Lie-admissible bilinear multiplication on `Fin 3 → ℝ` (`e₁ · e₂ = e₁`, `e₁ · e₃ = e₂`,
 all other basis products zero). -/
@@ -44,7 +44,7 @@ def nonLieAdmissibleTriadMul : (Fin 3 → ℝ) →ₗ[ℝ] (Fin 3 → ℝ) →�
     (fun x y₁ y₂ ↦ by ext i; fin_cases i <;> simp <;> ring)
     (fun c x y ↦ by ext i; fin_cases i <;> simp <;> ring)
 
-/-- Counterexample to Eq. (4) (`\label{eq:jacobi_identity}`): on `Fin 3 → ℝ` equipped with
+/-- Counterexample to Eq. (4) (`csa1.tex:126–129`): on `Fin 3 → ℝ` equipped with
 `nonLieAdmissibleTriadMul`, `[e₁, [e₂, e₃]] + [e₂, [e₃, e₁]] + [e₃, [e₁, e₂]]` does not equal
 `∑_{σ ∈ S₃} sgn(σ) (e_{σ(1)}, e_{σ(2)}, e_{σ(3)})`; rather, they are negatives of each other. -/
 theorem errata1_eq4_sign_counterexample :
@@ -71,7 +71,7 @@ theorem errata1_eq4_sign_counterexample :
   · ext i
     fin_cases i <;> simp [commBracket_apply, mulAssociator_apply, nonLieAdmissibleTriadMul]
 
-/-! ### Item 2: Proposition 2.3 (`\label{prop: commutative_symmetric_algebra}`, lines 199–212) -/
+/-! ### Item 2: Proposition 2.3 (`csa1.tex:199–212`) -/
 
 /-- Counterexample 2a to Proposition 2.3: over `ℂ`, the standard multiplication `LinearMap.mul ℂ ℂ`
 is commutative (`x * y = y * x`), yet it satisfies the associator identities for an LSA, RSA, and
@@ -102,7 +102,7 @@ theorem errata2b_char_two_dihedral_quandle :
   ext i
   exact hneg2 _
 
-/-! ### Item 3: Proposition 2.4 (`\label{prop:csa_equivalences}`, lines 218–243) -/
+/-! ### Item 3: Proposition 2.4 (`csa1.tex:218–243`) -/
 
 /-- Counterexample to Proposition 2.4 without pre-algebraic compatibility: on the genuine
 3-dimensional simple complex Lie algebra `LieAlgebra.SpecialLinear.sl (Fin 2) ℂ` equipped with

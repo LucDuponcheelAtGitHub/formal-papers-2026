@@ -1,5 +1,7 @@
 # $L_2$ Turán Problems for Small Tournaments and Stability
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of Daniel Iľkovič, *"$L_2$ Turán Problems for Small Tournaments and Stability"* (`arXiv:2609.05042`).
 
 ## Formalization Notes
@@ -22,7 +24,7 @@ Lean 4 formalization of Daniel Iľkovič, *"$L_2$ Turán Problems for Small Tour
 - **Title**: *$L_2$ Turán Problems for Small Tournaments and Stability*
 - **Author(s)**: Daniel Iľkovič
 - **Copyright**: Copyright © 2026 Daniel Iľkovič (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2609.05042 (`arXiv:2609.05042`, `arXiv math.CO`, submitted 2026-09-04)
+- **Source**: https://arxiv.org/abs/2609.05042 (`arXiv:2609.05042v1`, `arXiv math.CO`, submitted 2026-09-04)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` are an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original author or copyright holders is implied.

@@ -3,8 +3,8 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Richard De la cruz, Rakib Mondal, Wladimir
    Neves, "Wave interactions and stability of Riemann solutions for a nonautonomous
-   Chromatography-type system of Langmuir isotherm", arXiv:2607.29029,
-   https://arxiv.org/abs/2607.29029. Original paper copyright (c) 2026 the author(s), licensed
+   Chromatography-type system of Langmuir isotherm", arXiv:2607.29029v1,
+   https://arxiv.org/abs/2607.29029v1. Original paper copyright (c) 2026 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
    statements and proofs translated and formalized in Lean 4; no endorsement by the original
@@ -68,22 +68,22 @@ with measurability, nonnegativity, and compact-set uniform bounds.
 
 ## Source correspondence
 
-* `\label{sys}` — `langmuirFluxV`, `langmuirFluxW`, `dampingFactor`,
+* Eq. (1) — `langmuirFluxV`, `langmuirFluxW`, `dampingFactor`,
   `classicalBalance_iff_auxConservative`.
-* `\label{PRP}` — `perturbedInitV`, `perturbedInitW`.
-* `\label{sec:prelim}` — rescaled time `rescaledTime`, eigenstructure `auxJacobian`, `charSpeed1`,
+* Eq. (2) — `perturbedInitV`, `perturbedInitW`.
+* Section 2 — rescaled time `rescaledTime`, eigenstructure `auxJacobian`, `charSpeed1`,
   `charSpeed2`, `rightEigvec1`, `rightEigvec2`, and elementary wave curves.
-* `\label{AuxSys}` — `auxFluxV`, `auxFluxW`, `classicalBalance_iff_auxConservative`,
+* Eq. (3) — `auxFluxV`, `auxFluxW`, `classicalBalance_iff_auxConservative`,
   `auxConservative_iff_quasilinear`.
-* `\label{1-shock}` — `shockCurve1`, `hasDerivAt_shockCurve1_rescaledTime`,
+* 1-shock `S₁` (`main.tex`, line 178) — `shockCurve1`, `hasDerivAt_shockCurve1_rescaledTime`,
   `rankineHugoniot_auxFluxV`, `rankineHugoniot_auxFluxW_shock`.
-* `\label{ContDisc}` — `contactCurve2`, `hasDerivAt_contactCurve2_rescaledTime`,
-  `rankineHugoniot_auxFluxW_contact`.
-* `\label{RP}` — `riemannInitV`, `riemannInitW`.
-* `\label{S+J}` — `riemannSolV`, `riemannSolWReg`, `riemannSolV_of_shock_left`,
+* 2-contact discontinuity `J₂` (`main.tex`, line 187) — `contactCurve2`,
+  `hasDerivAt_contactCurve2_rescaledTime`, `rankineHugoniot_auxFluxW_contact`.
+* Eq. (4) — `riemannInitV`, `riemannInitW`.
+* Eq. (5) — `riemannSolV`, `riemannSolWReg`, `riemannSolV_of_shock_left`,
   `riemannSolWReg_of_shock_mid`, `riemannSolWReg_of_shock_right`.
-* `\label{deltaS}` — `riemannSolV`, `riemannSolWReg`, `riemannDeltaWeight`,
-  `riemannSolV_on_deltaShock`, `rankineHugoniot_deltaShock_w`,
+* delta-shock Riemann solution (`main.tex`, line 227) — `riemannSolV`, `riemannSolWReg`,
+  `riemannDeltaWeight`, `riemannSolV_on_deltaShock`, `rankineHugoniot_deltaShock_w`,
   `hasDerivAt_riemannDeltaWeight_pos`.
 
 ## Formalization Notes

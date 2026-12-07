@@ -4,7 +4,7 @@ version: "v0.4"
 
 project:
   name: "arxiv-2609.37489"
-  description: "Lean 4 formalization of \"A Two-Stage Stochastic Facility Location Problem with Endogenous Demand Learning\" (arXiv:2609.37489)."
+  description: "Lean 4 formalization of \"A Two-Stage Stochastic Facility Location Problem with Endogenous Demand Learning\" (arXiv:2609.37489v1)."
   authors:
     - "Google DeepMind"
   license: "Apache-2.0"
@@ -47,9 +47,9 @@ automation:
 
 status:
   axioms:
-    - "propext"
-    - "Classical.choice"
-    - "Quot.sound"
+    - propext
+    - Classical.choice
+    - Quot.sound
   sorry_count: 0
   sorry_in_definitions: 0
 

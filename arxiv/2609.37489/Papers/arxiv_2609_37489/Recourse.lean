@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Mahbod Abtahi, Hamed Rahimian, Amin
    Khademi, "A Two-Stage Stochastic Facility Location Problem with Endogenous Demand Learning",
-   arXiv:2609.37489, https://arxiv.org/abs/2609.37489. Original paper copyright (c) 2026 the
+   arXiv:2609.37489v1, https://arxiv.org/abs/2609.37489. Original paper copyright (c) 2026 the
    author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided
    without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
    Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
@@ -26,7 +26,7 @@ import TauCeti.Probability.Distributions.Gaussian.Moments
 Formalization of the single-customer second-stage recourse LP reformulation, piecewise-linear
 structure, Gaussian expectation formulas, blockwise convexity in `(x, n)`, and standard-normal
 sample-average integral identities from Abtahi, Rahimian, and Khademi, *A Two-Stage Stochastic
-Facility Location Problem with Endogenous Demand Learning* (`arXiv:2609.37489`).
+Facility Location Problem with Endogenous Demand Learning* (`arXiv:2609.37489v1`).
 
 ## Main declarations
 
@@ -96,7 +96,7 @@ Facility Location Problem with Endogenous Demand Learning* (`arXiv:2609.37489`).
   arbitrary per-customer sorting permutations `π j`.
 -/
 
-@[expose] public section
+public section
 
 open Filter MeasureTheory ProbabilityTheory Set
 open scoped Topology NNReal

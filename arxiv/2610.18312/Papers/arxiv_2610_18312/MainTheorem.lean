@@ -57,9 +57,9 @@ and every bad-line density $\delta < 1$:
 ## Source correspondence
 
 Corresponds to `main.tex` (`arXiv:2610.18312`):
-- `\label{sec:renormperc}`, `\label{prop:renormperc}` (lines 1520–1532, 1695–1908):
+- Section 7.2.3, Proposition 7.6 (lines 1520–1532, 1695–1908):
   `exists_renorm_percolation_pos`.
-- `\label{thm:main}`, `\label{eq:quenched}` (lines 144–157, 1910–1924): `percolationTheta_pos`,
+- Theorem 1.1, Equation (1) (lines 144–157, 1910–1924): `percolationTheta_pos`,
   `ae_quenchedMeasure_crit_infinite_pos`, `main_theorem`.
 
 ## Formalization notes

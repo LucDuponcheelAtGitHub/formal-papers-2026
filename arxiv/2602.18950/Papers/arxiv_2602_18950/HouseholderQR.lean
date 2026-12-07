@@ -9,7 +9,7 @@ module
    endorsement by the original authors is implied. See README.md.
 -/
 
-public import Papers.arxiv_2602_18950.Defs
+public import PaperLib.NumericalAnalysis.LinearAlgebra.Householder
 
 /-!
 # Constructive Householder QR Decomposition

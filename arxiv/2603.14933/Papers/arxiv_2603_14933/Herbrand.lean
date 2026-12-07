@@ -23,6 +23,9 @@ witnesses:
 
 - `extractHerbrandTerms`: recursive extraction of a finite nonempty list of closed `L`-terms from
   any closed normal-form `L⁺`-term of type `ι` (`main.tex:1635-1641`).
+- `herbrand_from_termTransformer` / `herbrand_from_termTransformer_of_closed`: Herbrand
+  disjunction extraction for an arbitrary `TermTransformer` satisfying the winning formula of
+  `∃ x A` (`main.tex:1631-1641`).
 - `herbrand_theorem_oneSided`: **Theorem 2** (`main.tex:1644-1647`) for one-sided proofs of
   closed existential sentences `∃ x A` with `A` quantifier-free.
 - `herbrand_theorem`: **Theorem 2 (Herbrand's Theorem)** (`main.tex:1644-1647`) for two-sided
@@ -134,6 +137,60 @@ theorem extractHerbrandTerms (hL : Nonempty L.Constants) (A : FOFormula L 1)
 
 /-! ### Theorem 2: Herbrand's Theorem (`main.tex:1644-1647`) -/
 
+/-- **Herbrand extraction from a term transformer at a closed counter-evidence term**
+(`main.tex:1631-1641`): given any `TermTransformer` `F` of signature `(⟨∃ x A⟩, [∃ x A])` and a
+closed term `v : ⟨∃ x A⟩` satisfying `QF ⊢ |∃ x A|^{F v}_v` (with `A` quantifier-free), there
+exist closed `L`-terms `t₁, ..., tₙ` (`n ≥ 1`) such that `QF ⊢ A[t₁/x] ∨ ... ∨ A[tₙ/x]`. -/
+theorem herbrand_from_termTransformer_of_closed (hL : Nonempty L.Constants) (A : FOFormula L 1)
+    (hQF : A.IsQuantifierFree)
+    (F : TermTransformer L (fun _ : Fin 1 ↦ counterEvidenceTy A.toFormula.ex)
+      (evidenceTy A.toFormula.ex))
+    (v : Term L [] (counterEvidenceTy A.toFormula.ex)) (hv : v.IsClosed)
+    (hwin : Qfs (winForm A.toFormula.ex (F.toFun (fun _ ↦ v)) v)) :
+    ∃ ts : List (L.Term Empty), ts ≠ [] ∧
+      Qfs (QfProp.disj (ts.map fun s ↦
+        (A.substClosed s).toQfProp (A.isQuantifierFree_substClosed hQF s))) := by
+  rw [winForm_ex] at hwin
+  let t0 : Term L [] .iota := (F.toFun (fun _ ↦ v)).fst
+  have hFcl : (F.toFun (fun _ ↦ v)).IsClosed := F.isClosed (fun _ ↦ hv)
+  have ht0_cl : t0.IsClosed := by
+    rw [Term.isClosed_iff, Finset.eq_empty_iff_forall_notMem]
+    intro α hα
+    have hmem : α ∈ (F.toFun (fun _ ↦ v)).freeIndVars := hα
+    rw [Term.isClosed_iff.mp hFcl] at hmem
+    exact Finset.notMem_empty α hmem
+  have hqf_sub : (A.toFormula.subst0 t0).IsQuantifierFree :=
+    Formula.isQuantifierFree_subst0 (FOFormula.isQuantifierFree_toFormula hQF) t0
+  rw [winForm_of_quantifierFree_closed (A.toFormula.subst0 t0) hqf_sub,
+    Formula.toQfProp_subst0 (FOFormula.isQuantifierFree_toFormula hQF) t0] at hwin
+  obtain ⟨t, hsteps, hnf, ht_cl⟩ := exists_closed_normal_form hL t0 ht0_cl
+  have heq : Qfs.Equiv
+      ((A.toFormula.toQfProp (FOFormula.isQuantifierFree_toFormula hQF)).subst0 t0)
+      ((A.toFormula.toQfProp (FOFormula.isQuantifierFree_toFormula hQF)).subst0 t) :=
+    Qfs.equiv_subst0 _ (.conv (steps_toConv hsteps))
+  have hnf_prov := Qfs.of_equiv_left heq hwin
+  obtain ⟨ts, hne, himp⟩ := extractHerbrandTerms hL A hQF t ht_cl hnf
+  exact ⟨ts, hne, Qfs.mp hnf_prov himp⟩
+
+/-- **Herbrand extraction from an arbitrary term transformer** (`main.tex:1631-1641`): given any
+`TermTransformer` `F` of signature `(⟨∃ x A⟩, [∃ x A])` (with `A` quantifier-free) such that
+`QF ⊢ |∃ x A|^{F v}_v` for every closed `v : ⟨∃ x A⟩`, there exist closed `L`-terms
+`t₁, ..., tₙ` (`n ≥ 1`) such that `QF ⊢ A[t₁/x] ∨ ... ∨ A[tₙ/x]`. -/
+theorem herbrand_from_termTransformer (hL : Nonempty L.Constants) (A : FOFormula L 1)
+    (hQF : A.IsQuantifierFree)
+    (F : TermTransformer L (fun _ : Fin 1 ↦ counterEvidenceTy A.toFormula.ex)
+      (evidenceTy A.toFormula.ex))
+    (hwin : ∀ v : Term L [] (counterEvidenceTy A.toFormula.ex), v.IsClosed →
+      Qfs (winForm A.toFormula.ex (F.toFun (fun _ ↦ v)) v)) :
+    ∃ ts : List (L.Term Empty), ts ≠ [] ∧
+      Qfs (QfProp.disj (ts.map fun s ↦
+        (A.substClosed s).toQfProp (A.isQuantifierFree_substClosed hQF s))) := by
+  obtain ⟨c⟩ := hL
+  let v : Term L [] (counterEvidenceTy A.toFormula.ex) :=
+    Term.inhabitant c (counterEvidenceTy A.toFormula.ex)
+  have hv : v.IsClosed := Term.freeIndVars_inhabitant c _
+  exact herbrand_from_termTransformer_of_closed ⟨c⟩ A hQF F v hv (hwin v hv)
+
 /-- **Theorem 2 (Herbrand's Theorem, one-sided form)** (`main.tex:1631-1647`): if a closed
 existential sentence `∃ x A` with quantifier-free matrix `A` has a one-sided proof, then there
 exist closed `L`-terms `t₁, ..., tₙ` (`n ≥ 1`) such that `QF ⊢ A[t₁/x] ∨ ... ∨ A[tₙ/x]`. -/
@@ -147,34 +204,29 @@ theorem herbrand_theorem_oneSided (hL : Nonempty L.Constants) (A : FOFormula L 1
   have hseqCl : seqFreeVars [A.toFormula.ex] = ∅ := by
     simpa using FOFormula.isClosed_iff.mp hclosed
   obtain ⟨q, hreg, hfv⟩ := p.closeFreeVars c hseqCl
-  let u : ∀ i : Fin [A.toFormula.ex].length, Term L [] (counterEvidenceTy [A.toFormula.ex][i]) :=
-    fun i ↦ Term.inhabitant c (counterEvidenceTy [A.toFormula.ex][i])
-  have hu : ∀ i, (u i).IsClosed := fun i ↦ Term.freeIndVars_inhabitant c _
-  have hsound : Qfs (winForm A.toFormula.ex (termTransformer c q u ⟨0, by simp⟩)
-      (u ⟨0, by simp⟩)) := soundness c q hreg u hu
-  rw [winForm_ex] at hsound
-  let t0 : Term L [] .iota := (termTransformer c q u ⟨0, by simp⟩).fst
-  have ht0_cl : t0.IsClosed := by
-    rw [Term.isClosed_iff, Finset.eq_empty_iff_forall_notMem]
-    intro α hα
-    rcases Finset.mem_union.mp (termTransformer_freeIndVars_subset c q u ⟨0, by simp⟩ hα)
-      with hp | hu'
-    · rw [hfv] at hp; exact Finset.notMem_empty α hp
-    · rw [Finset.mem_biUnion] at hu'
-      rcases hu' with ⟨j, _, hj⟩
-      rw [hu j] at hj; exact Finset.notMem_empty α hj
-  have hqf_sub : (A.toFormula.subst0 t0).IsQuantifierFree :=
-    Formula.isQuantifierFree_subst0 (FOFormula.isQuantifierFree_toFormula hQF) t0
-  rw [winForm_of_quantifierFree_closed (A.toFormula.subst0 t0) hqf_sub,
-    Formula.toQfProp_subst0 (FOFormula.isQuantifierFree_toFormula hQF) t0] at hsound
-  obtain ⟨t, hsteps, hnf, ht_cl⟩ := exists_closed_normal_form ⟨c⟩ t0 ht0_cl
-  have heq : Qfs.Equiv
-      ((A.toFormula.toQfProp (FOFormula.isQuantifierFree_toFormula hQF)).subst0 t0)
-      ((A.toFormula.toQfProp (FOFormula.isQuantifierFree_toFormula hQF)).subst0 t) :=
-    Qfs.equiv_subst0 _ (.conv (steps_toConv hsteps))
-  have hnf_prov := Qfs.of_equiv_left heq hsound
-  obtain ⟨ts, hne, himp⟩ := extractHerbrandTerms ⟨c⟩ A hQF t ht_cl hnf
-  exact ⟨ts, hne, Qfs.mp hnf_prov himp⟩
+  let F0 := proofTermTransformer c q hfv ⟨0, by simp⟩
+  let castArg {Δ : List Ty} (w : Term L Δ (counterEvidenceTy A.toFormula.ex)) :
+      ∀ j : Fin [A.toFormula.ex].length, Term L Δ (counterEvidenceTy [A.toFormula.ex][j]) :=
+    fun j ↦ w.castTy (by have hj : j = ⟨0, by simp⟩ := Fin.eq_zero j; subst hj; rfl)
+  let F : TermTransformer L (fun _ : Fin 1 ↦ counterEvidenceTy A.toFormula.ex)
+      (evidenceTy A.toFormula.ex) :=
+    { toFun := fun v ↦ F0.toFun (castArg (v ⟨0, by simp⟩))
+      freeIndVars_subset := fun v α hα ↦ by
+        have hsub := F0.freeIndVars_subset (castArg (v ⟨0, by simp⟩)) hα
+        rw [Finset.mem_biUnion] at hsub ⊢
+        rcases hsub with ⟨j, _, hj⟩
+        simp only [castArg, Term.castTy_freeIndVars] at hj
+        exact ⟨⟨0, by simp⟩, Finset.mem_univ _, hj⟩
+      conv_congr := fun huv ↦
+        F0.conv_congr fun j ↦ (huv ⟨0, by simp⟩).castTy _
+      ren_nat := fun ρ v ↦ by
+        simpa [castArg] using F0.ren_nat ρ (castArg (v ⟨0, by simp⟩)) }
+  refine herbrand_from_termTransformer ⟨c⟩ A hQF F (fun v hv ↦ ?_)
+  have hsound := soundness c q hreg (castArg v) (fun j ↦ by
+    have hj : j = ⟨0, by simp⟩ := Fin.eq_zero j
+    subst hj
+    exact hv)
+  simpa [F, F0, castArg, proofTermTransformer_toFun] using hsound
 
 /-- **Theorem 2 (Herbrand's Theorem)** (`main.tex:1644-1647`): if a closed existential sentence
 `∃ x A` with quantifier-free matrix `A` is provable in Gentzen's sequent calculus `G1c`, then

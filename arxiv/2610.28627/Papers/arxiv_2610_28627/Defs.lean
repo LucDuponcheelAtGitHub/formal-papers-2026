@@ -1,7 +1,7 @@
 module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Rafael Pass, "Matrix Multiplication from
-   Polynomial Packings: A Constructive and Elementary Proof of $ω\le9/4$", arXiv:2610.28627 (v1),
+   Polynomial Packings: A Constructive and Elementary Proof of $ω\le9/4$", arXiv:2610.28627 (v2),
    https://arxiv.org/abs/2610.28627. Original paper copyright (c) 2026 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -19,7 +19,7 @@ import Batteries.Tactic.Lint
 
 Exact and modulo-`ε` (over `K[ε, ε⁻¹]`, `LaurentPolynomial K`) polynomial packings (PP),
 same-left polynomial packings (SL-PP), rational bilinear algorithms, and the canonical scalar
-coordinate bridge to `Cslib.Tensor` for Rafael Pass (`arXiv:2610.28627v1`), Section 2.2
+coordinate bridge to `Cslib.Tensor` for Rafael Pass (`arXiv:2610.28627v2`), Section 2.2
 (`MM-rewritten-updated.tex:741–813`, Definition 2.2, eq. (3)), under standard Lean axioms.
 
 ## Main definitions

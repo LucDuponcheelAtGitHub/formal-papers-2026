@@ -2,7 +2,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Jens Scholten,
    "Long Time Behaviour of the Two-Component Becker--Döring System",
-   arXiv:2609.29891 (v1), https://arxiv.org/abs/2609.29891v1.
+   arXiv:2609.29891 (v2), https://arxiv.org/abs/2609.29891v2.
    Original paper copyright (c) 2026 Jens Scholten, licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see Section 5 of https://creativecommons.org/licenses/by/4.0/legalcode).
@@ -29,7 +29,7 @@ maximizers, and establishes the boundary derivative limits, continuous boundary 
 strict monotonicity/concavity estimates for the Gibbs chemical potential factors $\varphi, \psi$
 from Section 3.2 (`MainTheorem.tex`, `lemmas/cbarDirac.tex`, `proofs/cbarDirac.tex`) of
 Jens Scholten, *Long Time Behaviour of the Two-Component Becker--Döring System*,
-`arXiv:2609.29891v1`.
+`arXiv:2609.29891v2`.
 
 ## Main declarations
 
@@ -68,7 +68,7 @@ Jens Scholten, *Long Time Behaviour of the Two-Component Becker--Döring System*
 None.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2609_29891
 
@@ -683,6 +683,7 @@ theorem cbarDirac {Q : ℕ × ℕ → ℝ} {c : ℝ} (hQ : ∀ p ∈ Omega, 0 < 
 
 /-- Continuous extension of $\xi \varphi(\xi)$ to $[0, 1]$, taking the right-hand limit at
 $\xi = 0$. -/
+@[expose]
 noncomputable def xiPhiGibbs (Φ : ℝ → ℝ) (ξ : ℝ) : ℝ :=
   if ξ = 0 then Filter.limUnder (nhdsWithin 0 (Set.Ioi 0)) (fun t ↦ t * phiGibbs Φ t)
   else ξ * phiGibbs Φ ξ
@@ -702,6 +703,7 @@ lemma xiPhiGibbs_one (Φ : ℝ → ℝ) : xiPhiGibbs Φ 1 = Real.exp (Φ 1) := b
 
 /-- Continuous extension of $(1 - \xi) \psi(\xi)$ to $[0, 1]$, taking the left-hand limit at
 $\xi = 1$. -/
+@[expose]
 noncomputable def oneSubPsiGibbs (Φ : ℝ → ℝ) (ξ : ℝ) : ℝ :=
   if ξ = 1 then Filter.limUnder (nhdsWithin 1 (Set.Iio 1)) (fun t ↦ (1 - t) * psiGibbs Φ t)
   else (1 - ξ) * psiGibbs Φ ξ

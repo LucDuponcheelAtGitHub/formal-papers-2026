@@ -1,5 +1,7 @@
 # Characteristic Quasi-Polynomials of Truncated Arrangements (`arXiv:2601.02912v1`)
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Formalization in Lean 4 (`v4.36.0`) of Ying Cao and Houshan Fu, *Characteristic
 quasi-polynomials of truncated arrangements*, covering the compiled body of
 `Manuscript.tex` (lines 1–1256, through `\end{document}`) under

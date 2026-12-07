@@ -73,11 +73,11 @@ cumulative sibling computation remark, the Greedy Multi-Path
 Block Verification algorithm and its `K = 1` equivalence with block
 verification, and the greedy polymatroid connection of Thomas,
 Hidary, and Pal, "Greedy Multi-Path Block Verification for Faster Decoding in Speculative Sampling"
-(`arXiv:2602.16961v1`).
+(`arXiv:2602.16961v2`).
 
 ## Formalization Notes
 
-* **Non-injectivity of local likelihood-ratio scores (`arXiv:2602.16961v1`, `\label{alg:gmpbv}` and
+* **Non-injectivity of local likelihood-ratio scores (`arXiv:2602.16961v2`, `\label{alg:gmpbv}` and
   `\label{eqn:compute-greedy-q}`):** Algorithm 1 uses `p(· | X_{1:i}) / q(· | X_{1:i})` directly,
   assuming injectivity of each local scoring function. `gbvRule` and `gbvAlg` incorporate the
   lexicographic token tie-breaker `gbvLocalKey`, restoring unconditional validity and on-path

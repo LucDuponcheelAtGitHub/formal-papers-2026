@@ -1,7 +1,7 @@
 module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: J. T. Korley, "A Bayesian Longitudinal
-   Spatial Normative Model for Individualized Brain Deviation Mapping", arXiv:2605.14565 (v1),
+   Spatial Normative Model for Individualized Brain Deviation Mapping", arXiv:2605.14565 (v2),
    https://arxiv.org/abs/2605.14565. Original paper copyright (c) 2026 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -24,7 +24,7 @@ import TauCeti.Probability.Distributions.Gaussian.Multivariate
 This module formalizes Supplementary Proposition S2 (posterior predictive distribution),
 Supplementary Proposition S3 (oracle standardization), simulation calibration moments, and
 abnormal-signal standardized-score shift from J. T. Korley, *A Bayesian Longitudinal Spatial
-Normative Model for Individualized Brain Deviation Mapping* (`arXiv:2605.14565v1`), under
+Normative Model for Individualized Brain Deviation Mapping* (`arXiv:2605.14565v2`), under
 standard Lean axioms.
 
 ## Main declarations
@@ -63,7 +63,7 @@ standard Lean axioms.
 
 ## Source correspondence
 
-From `main.tex` (`arXiv:2605.14565v1`):
+From `main.tex` (`arXiv:2605.14565v2`):
 
 - Supplementary Proposition S2 (`main.tex:1385-1454`): `posteriorPredictiveKernel`,
   `posteriorPredictiveKernelJoint`, `condDistrib_predictive_*`.

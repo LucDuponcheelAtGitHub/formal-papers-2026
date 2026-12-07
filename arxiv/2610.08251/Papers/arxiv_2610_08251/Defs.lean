@@ -61,17 +61,18 @@ characters of Feigin--Stoyanovsky type subspaces of standard $B_2^{(1)}$-modules
 
 - `Character_recurrences_and_level_one_formulas_for_B2.tex`
   (`arXiv:2610.08251v1`):
-  - `\label{S:setting}`: `Color`, `ColoredPartition`, `partA`, `partB`, `partC`,
-    `DifferenceCondition`, `InitialCondition`, `admissiblePartitions`, `colorCount`, `deg`,
-    `charSeries`.
-  - `\label{SS:uniqueness}`: `finite_deg_eq`, `degFiber`, `shiftZ`, `shiftQ`, `zCoeff`.
+  - Section 2 (`Character_recurrences_and_level_one_formulas_for_B2.tex:108-222`): `Color`,
+    `ColoredPartition`, `partA`, `partB`, `partC`, `DifferenceCondition`, `InitialCondition`,
+    `admissiblePartitions`, `colorCount`, `deg`, `charSeries`.
+  - Section 4.2 (`Character_recurrences_and_level_one_formulas_for_B2.tex:551-602`):
+    `finite_deg_eq`, `degFiber`, `shiftZ`, `shiftQ`, `zCoeff`.
 
 ## Formalization Notes
 
 None.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2610_08251
 
@@ -91,7 +92,7 @@ instance instFintypeColor : Fintype Color where
   complete γ := by cases γ <;> decide
 
 /-- Equivalence identifying `Color` with `Fin 3` via `.two ↔ 0`, `.zero ↔ 1`, `.negTwo ↔ 2`. -/
-def colorFin : Color ≃ Fin 3 where
+@[expose] def colorFin : Color ≃ Fin 3 where
   toFun
     | .two => 0
     | .zero => 1
@@ -134,16 +135,16 @@ lemma sum_color {M : Type*} [AddCommMonoid M] (f : Color → M) :
 abbrev ColoredPartition : Type := (Color × ℕ+) →₀ ℕ
 
 /-- Multiplicity $a_j = \pi(x_2(-j))$ of color $2$ at degree $-j$. -/
-def partA (π : ColoredPartition) (j : ℕ+) : ℕ := π (.two, j)
+@[expose] def partA (π : ColoredPartition) (j : ℕ+) : ℕ := π (.two, j)
 
 /-- Multiplicity $b_j = \pi(x_0(-j))$ of color $0$ at degree $-j$. -/
-def partB (π : ColoredPartition) (j : ℕ+) : ℕ := π (.zero, j)
+@[expose] def partB (π : ColoredPartition) (j : ℕ+) : ℕ := π (.zero, j)
 
 /-- Multiplicity $c_j = \pi(x_{\underline{2}}(-j))$ of color $\underline{2}$ at degree $-j$. -/
-def partC (π : ColoredPartition) (j : ℕ+) : ℕ := π (.negTwo, j)
+@[expose] def partC (π : ColoredPartition) (j : ℕ+) : ℕ := π (.negTwo, j)
 
 /-- The degree-$-1$ multiplicity triple $(a_1, b_1, c_1)$ of `π`. -/
-def degOneTriple (π : ColoredPartition) : ℕ × ℕ × ℕ :=
+@[expose] def degOneTriple (π : ColoredPartition) : ℕ × ℕ × ℕ :=
   (partA π 1, partB π 1, partC π 1)
 
 /-- Definitional unfolding of `partA`. -/
@@ -203,7 +204,7 @@ private lemma one_notMem_range_shift (γ : Color) :
 
 /-- Delete the degree-$-1$ triple and shift all higher parts down by $1$:
 `j ↦ π (·, j + 1)`. -/
-noncomputable def shiftDown (π : ColoredPartition) : ColoredPartition :=
+@[expose] noncomputable def shiftDown (π : ColoredPartition) : ColoredPartition :=
   Finsupp.comapDomain (Prod.map id (· + 1)) π prod_map_id_add_one_injective.injOn
 
 /-- Definitional unfolding of `shiftDown`. -/
@@ -222,7 +223,8 @@ lemma shiftDown_zero : shiftDown 0 = 0 := by
   rfl
 
 /-- Prepend a degree-$-1$ triple `t = (a₁, b₁, c₁)` at `j = 1` and shift `π'` up to `j + 1`. -/
-noncomputable def consTriple (t : ℕ × ℕ × ℕ) (π' : ColoredPartition) : ColoredPartition :=
+@[expose] noncomputable def consTriple (t : ℕ × ℕ × ℕ) (π' : ColoredPartition) :
+    ColoredPartition :=
   Finsupp.single (.two, 1) t.1 +
     Finsupp.single (.zero, 1) t.2.1 +
     Finsupp.single (.negTwo, 1) t.2.2 +
@@ -342,7 +344,7 @@ lemma consTriple_eq_iff (t₁ t₂ : ℕ × ℕ × ℕ) (π₁ π₂ : ColoredPa
 
 /-- Total multiplicity $|\pi|_\gamma = \sum_{j \ge 1} \pi(x_\gamma(-j))$ of color $\gamma$ in
 `π`. -/
-def colorCount (π : ColoredPartition) (γ : Color) : ℕ :=
+@[expose] def colorCount (π : ColoredPartition) (γ : Color) : ℕ :=
   ∑ p ∈ π.support with p.1 = γ, π p
 
 /-- Definitional unfolding of `colorCount`. -/
@@ -449,7 +451,7 @@ lemma colorCount_eq_zero_iff {π : ColoredPartition} :
     simp
 
 /-- Total degree $\deg(\pi) = \sum_{\gamma \in \Gamma} \sum_{j \ge 1} j\,\pi(x_\gamma(-j))$. -/
-def deg (π : ColoredPartition) : ℕ :=
+@[expose] def deg (π : ColoredPartition) : ℕ :=
   ∑ p ∈ π.support, (p.2 : ℕ) * π p
 
 /-- Definitional unfolding of `deg`. -/
@@ -601,7 +603,7 @@ theorem finite_deg_eq (d : ℕ) : {π : ColoredPartition | deg π = d}.Finite :=
   exact Set.toFinite _
 
 /-- The finite set of all colored partitions of degree `d`. -/
-noncomputable def degFiber (d : ℕ) : Finset ColoredPartition :=
+@[expose] noncomputable def degFiber (d : ℕ) : Finset ColoredPartition :=
   (finite_deg_eq d).toFinset
 
 /-- Definitional unfolding of `degFiber`. -/
@@ -619,6 +621,7 @@ lemma degFiber_zero : degFiber 0 = {0} := by
 /-! ### Difference conditions, initial conditions, and admissible partitions -/
 
 /-- The level $k = k_0 + k_1 + k_2$ of a highest-weight coefficient triple $K = (k_0, k_1, k_2)$. -/
+@[expose]
 def weightLevel (K : ℕ × ℕ × ℕ) : ℕ := K.1 + K.2.1 + K.2.2
 
 /-- Definitional unfolding of `weightLevel`. -/
@@ -630,7 +633,7 @@ lemma weightLevel_mk (k₀ k₁ k₂ : ℕ) : weightLevel (k₀, k₁, k₂) = k
 /-- The level-`k` difference conditions on a colored partition `π`:
 for all $j \ge 1$, $c_{j+1}+b_{j+1}+c_j \le k$, $b_{j+1}+a_{j+1}+c_j \le k$,
 $a_{j+1}+c_j+b_j \le k$, and $a_{j+1}+b_j+a_j \le k$. -/
-def DifferenceCondition (k : ℕ) (π : ColoredPartition) : Prop :=
+@[expose] def DifferenceCondition (k : ℕ) (π : ColoredPartition) : Prop :=
   ∀ j : ℕ+,
     partC π (j + 1) + partB π (j + 1) + partC π j ≤ k ∧
     partB π (j + 1) + partA π (j + 1) + partC π j ≤ k ∧
@@ -681,7 +684,7 @@ lemma differenceCondition_consTriple_iff (k a b c : ℕ) (π' : ColoredPartition
 /-- The initial conditions for $K = (k_0, k_1, k_2)$
 on a colored partition `π`: $a_1 \le k_0$, $b_1 + a_1 \le k_0 + k_2$, and
 $c_1 + b_1 \le k_0 + k_2$. -/
-def InitialCondition (K : ℕ × ℕ × ℕ) (π : ColoredPartition) : Prop :=
+@[expose] def InitialCondition (K : ℕ × ℕ × ℕ) (π : ColoredPartition) : Prop :=
   partA π 1 ≤ K.1 ∧
   partB π 1 + partA π 1 ≤ K.1 + K.2.2 ∧
   partC π 1 + partB π 1 ≤ K.1 + K.2.2
@@ -705,7 +708,7 @@ lemma initialCondition_consTriple_iff (K : ℕ × ℕ × ℕ) (t : ℕ × ℕ ×
   simp [InitialCondition]
 
 /-- The set $\Pi_K$ of admissible colored partitions for $K = (k_0, k_1, k_2)$. -/
-def admissiblePartitions (K : ℕ × ℕ × ℕ) : Set ColoredPartition :=
+@[expose] def admissiblePartitions (K : ℕ × ℕ × ℕ) : Set ColoredPartition :=
   {π | DifferenceCondition (weightLevel K) π ∧ InitialCondition K π}
 
 /-- Definitional unfolding of `admissiblePartitions`. -/
@@ -735,7 +738,7 @@ theorem deg_zero_mem_admissiblePartitions_iff (K : ℕ × ℕ × ℕ) (π : Colo
 
 /-- The formal color variable $z_{i+1}$ (`zVar 0` for $z_1$, `zVar 1` for $z_2$, `zVar 2` for
 $z_3$) in $\mathbb{Z}[z_1, z_2, z_3]$. -/
-noncomputable def zVar (i : Fin 3) : MvPolynomial (Fin 3) ℤ :=
+@[expose] noncomputable def zVar (i : Fin 3) : MvPolynomial (Fin 3) ℤ :=
   MvPolynomial.X i
 
 /-- Definitional unfolding of `zVar`. -/
@@ -743,7 +746,7 @@ lemma zVar_def (i : Fin 3) : zVar i = MvPolynomial.X i := rfl
 
 /-- The exponent vector `(colorCount π .two, colorCount π .zero, colorCount π .negTwo)` of `π`
 as an element of `Fin 3 →₀ ℕ`. -/
-noncomputable def colorExponents (π : ColoredPartition) : Fin 3 →₀ ℕ :=
+@[expose] noncomputable def colorExponents (π : ColoredPartition) : Fin 3 →₀ ℕ :=
   Finsupp.equivFunOnFinite.symm fun i ↦ colorCount π (colorFin.symm i)
 
 /-- Definitional unfolding of `colorExponents`. -/
@@ -786,7 +789,7 @@ lemma colorExponents_eq_zero_iff {π : ColoredPartition} :
     fin_cases i <;> assumption
 
 /-- The monomial $z_1^{|\pi|_2} z_2^{|\pi|_0} z_3^{|\pi|_{\underline{2}}}$ associated to `π`. -/
-noncomputable def partitionMonomial (π : ColoredPartition) : MvPolynomial (Fin 3) ℤ :=
+@[expose] noncomputable def partitionMonomial (π : ColoredPartition) : MvPolynomial (Fin 3) ℤ :=
   MvPolynomial.monomial (colorExponents π) 1
 
 /-- Definitional unfolding of `partitionMonomial`. -/
@@ -819,7 +822,7 @@ lemma partitionMonomial_consTriple (a b c : ℕ) (π' : ColoredPartition) :
 
 /-- The multigraded generating series $\sum_{\pi \in S} \mathbf{z}^{|\pi|} q^{\deg(\pi)}$ of a
 set `S : Set ColoredPartition` in `PowerSeries (MvPolynomial (Fin 3) ℤ)`. -/
-noncomputable def partitionGeneratingSeries (S : Set ColoredPartition) :
+@[expose] noncomputable def partitionGeneratingSeries (S : Set ColoredPartition) :
     PowerSeries (MvPolynomial (Fin 3) ℤ) := by
   classical
   exact PowerSeries.mk fun d ↦ ∑ π ∈ (degFiber d).filter (· ∈ S), partitionMonomial π
@@ -843,7 +846,7 @@ theorem coeff_partitionGeneratingSeries (S : Set ColoredPartition) [DecidablePre
 
 /-- The formal character $\chi_K(\mathbf{z}, q)$ of the Feigin--Stoyanovsky type subspace for
 $K = (k_0, k_1, k_2)$. -/
-noncomputable def charSeries (K : ℕ × ℕ × ℕ) : PowerSeries (MvPolynomial (Fin 3) ℤ) :=
+@[expose] noncomputable def charSeries (K : ℕ × ℕ × ℕ) : PowerSeries (MvPolynomial (Fin 3) ℤ) :=
   partitionGeneratingSeries (admissiblePartitions K)
 
 /-- Definitional unfolding of `charSeries`. -/
@@ -1008,7 +1011,7 @@ private lemma shiftZ_mul_coeff_aux (m : Fin 3 → ℕ) (D : ℕ) (e : Fin 3 →�
 
 /-- The ring endomorphism of `PowerSeries (MvPolynomial (Fin 3) ℤ)` substituting
 $z_i \mapsto z_i q^{m_i}$ and $q \mapsto q$. -/
-noncomputable def shiftZ (m : Fin 3 → ℕ) :
+@[expose] noncomputable def shiftZ (m : Fin 3 → ℕ) :
     PowerSeries (MvPolynomial (Fin 3) ℤ) →+* PowerSeries (MvPolynomial (Fin 3) ℤ) where
   toFun f := PowerSeries.mk fun D ↦
     ∑ d ∈ Finset.range (D + 1),
@@ -1209,7 +1212,7 @@ lemma shiftZ_zero (f : PowerSeries (MvPolynomial (Fin 3) ℤ)) : shiftZ 0 f = f 
   simp
 
 /-- The uniform shift $z_i \mapsto z_i q$ (`shiftZ (fun _ ↦ 1)`). -/
-noncomputable def shiftQ :
+@[expose] noncomputable def shiftQ :
     PowerSeries (MvPolynomial (Fin 3) ℤ) →+* PowerSeries (MvPolynomial (Fin 3) ℤ) :=
   shiftZ (fun _ ↦ 1)
 
@@ -1227,7 +1230,7 @@ lemma coeff_coeff_shiftQ (D : ℕ) (e : Fin 3 →₀ ℕ)
 
 /-- Extraction of the coefficient of $\mathbf{z}^e$ as a formal power series in
 $\mathbb{Z}[[q]]$. -/
-noncomputable def zCoeff (e : Fin 3 →₀ ℕ) :
+@[expose] noncomputable def zCoeff (e : Fin 3 →₀ ℕ) :
     PowerSeries (MvPolynomial (Fin 3) ℤ) →ₗ[ℤ] PowerSeries ℤ where
   toFun f := PowerSeries.mk fun d ↦ (PowerSeries.coeff d f).coeff e
   map_add' f g := PowerSeries.ext fun d ↦ by

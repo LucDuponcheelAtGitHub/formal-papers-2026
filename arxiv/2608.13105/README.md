@@ -1,5 +1,7 @@
 # Limits of the Inverse Scattering Problem (`arXiv:2608.13105v1`)
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 (`v4.36.0`) formalization of **arXiv:2608.13105v1** (*Limits of the inverse
 scattering problem*, Matvei Fedin, Kirill Gubarev, and Andrey Morozov) inside namespace
 `Papers.arxiv_2608_13105`, verified strictly under standard Lean axioms (`propext`,
@@ -9,8 +11,8 @@ This formalization covers every mathematical definition, analytical theorem, exa
 perturbative scattering expansion, filtered-backprojection inversion identity,
 critical-velocity threshold, hypothetical general relation test, evaluation metric, loss
 functional, energy-scale diagnostic, and synthetic potential-field construction in the
-compiled manuscript `Tomography.tex` (with the two
-`\input`ed PGFPlots coordinate files containing empirical plots only). Five local formula
+compiled manuscript `Tomography.tex` (with the two included
+PGFPlots coordinate files containing empirical plots only). Five local formula
 discrepancies in `Tomography.tex` are formally disproved by counterexample and repaired
 throughout the formalization; see [Formalization Notes](#formalization-notes). Pure CUDA/PyTorch training
 experiments, RK4 numerical simulations, and prose-only discussion sections carry numerical
@@ -28,8 +30,8 @@ results rather than deductive theorems and are not asserted as axioms.
 
 ## Module Map
 
-All declarations live in `namespace Papers.arxiv_2608_13105` and are re-exported by the
-root umbrella [Papers/arxiv_2608_13105.lean](Papers/arxiv_2608_13105/).
+All public declarations live in `namespace Papers.arxiv_2608_13105` across the leaf modules under
+`Papers/arxiv_2608_13105/`.
 
 | Module | Paper Section(s) | Key Formalized Contents |
 | :--- | :--- | :--- |
@@ -37,8 +39,8 @@ root umbrella [Papers/arxiv_2608_13105.lean](Papers/arxiv_2608_13105/).
 | [RadonAndNewton.lean](Papers/arxiv_2608_13105/RadonAndNewton.lean) | §§2, 3, 3.1 | Equivalence of 2D unit-disk X-ray/vector ray integrals with planar Radon transforms, Fourier slice theorem, scalar/vector FBP inversion, potential gauge invariance (`conservativeForce_add_const`), dimensionless Newton ODE (`newton_rescaled_ode`), and infinite-speed asymptotic convergence (`tendsto_vectorRayIntegral_atTop`, full nonzero-force ODE witness `exists_newton_infinite_speed_witness`). |
 | [Perturbation.lean](Papers/arxiv_2608_13105/Perturbation.lean) | §3.2 | Pinned Green-operator BVP and uniqueness (`ode_bvp_repr`, `pinnedGreenOp_unique`, `pertY1_bvp`, `pertY2_bvp`), `T²` expansion (`time_sq_expansion`), ODE source check & Note 1 (`pertY2Source_eq_ode_rhs`, `erratum_pertY2Source_coeff_counterexample`), initial-speed and time conditions (`pert_initial_velocity_expansion`, `pertT1_eq_arcLength_integral`, `pertT2_from_speed_cond`), and Taylor/compactness estimates. |
 | [PerturbationInversion.lean](Papers/arxiv_2608_13105/PerturbationInversion.lean) | §3.2 | Effective reconstructed field `effectiveField`, linearized FBP expansion (`effectiveField_expansion`), first- and second-order single-speed iteration (`singleSpeed_first_iteration_cancel`, `secondOrder_iteration_cancel`), two- and three-speed extrapolations (`twoSpeed_extrapolation_error`, `threeSpeed_quadratic_extrapolation`), critical speed `criticalSpeed_eq_sqrt_two_div_mass`, and the footnote counterexample (`erratum_criticalSpeed_footnote_counterexample`). |
-| [PerturbationExpansion.lean](Papers/arxiv_2608_13105/PerturbationExpansion.lean) | §3.2 | Coefficient matching (`pert_coeff_match`), main second-order expansion theorem `pert_Jv_expansion`, and full ODE/expansion non-vacuity witness `exists_pert_Jv_expansion_witness`. |
-| [HarmonicOrbits.lean](Papers/arxiv_2608_13105/HarmonicOrbits.lean) | §4.1 | Harmonic force `harmonicForce`, energy condition `harmonic_energy_condition_iff`, closed-form shoot orbit and polar ellipse (`harmonicOrbit_polar_eq`), exit time/angle (`harmonicExitTime`, `harmonicExitAngle`), infinite-speed limit, low-speed two-to-one arc (`harmonicExitAngle_lowSpeed_image`, `harmonicExitAngle_lowSpeed_two_preimages`), high-speed bijection (`harmonicExitAngle_highSpeed_bijOn`), critical-speed formula and Note 2 (`harmonicExitAngle_critical_eq`, `erratum_harmonic_critical_limit_ne_zero`). |
+| [PerturbationExpansion.lean](Papers/arxiv_2608_13105/PerturbationExpansion.lean) | §3.2 | Main second-order expansion and coefficient-matching theorem `pert_Jv_expansion`, and full ODE/expansion non-vacuity witness `exists_pert_Jv_expansion_witness`. |
+| [HarmonicOrbits.lean](Papers/arxiv_2608_13105/HarmonicOrbits.lean) | §4.1 | Harmonic force `harmonicForce`, energy condition `harmonic_energy_condition_iff`, closed-form shoot orbit and polar ellipse (`harmonicOrbit_polar_eq`), exit time/angle (`harmonicExitTime`, `harmonicExitAngle`), infinite-speed limit, low-speed two-to-one arc (`harmonicExitAngle_lowSpeed_image`, `harmonicExitAngle_lowSpeed_two_preimages`), high-speed bijection (`harmonicExitAngleExt_highSpeed_bijOn`), critical-speed formula and Note 2 (`harmonicExitAngle_critical_eq`, `harmonicExitAngle_critical_tendsto`, `erratum_harmonic_critical_limit_ne_zero`). |
 | [HarmonicPotential.lean](Papers/arxiv_2608_13105/HarmonicPotential.lean) | §§4.2–4.3 | Infinite-speed integral (`harmonic_infVectorRayIntegral`), exact finite-speed chord orbit and traversal time `harmonicChordTime`, exact `harmonicExactJv`, `O(v⁻⁸)` expansion (`harmonicExactJv_series_bound`, `harmonicExactJv_order_two_tendsto`, `harmonicExactJv_order_four_tendsto`), Maclaurin series convergence (`iteratedDeriv_halfArcsin_eq`, `harmonic_series_converges_of_disc`, uniform convergence for `v > √2` in `harmonic_series_converges_above_critical`), and open-set divergence below `v_c = √2` (`harmonic_criticalVelocity_peak`, `harmonic_series_diverges_below_critical`). |
 | [HarmonicPotentialInversion.lean](Papers/arxiv_2608_13105/HarmonicPotentialInversion.lean) | §4.3 | Polynomial/Chebyshev evaluation of `pinnedGreenOp` and `pertP`, proofs of `harmonic_pertQ_eq_zero`, `harmonic_pertG1_eq_zero`, `harmonic_pertP_eq`, `harmonic_pertG2_eq`, exact FBP of `J_∞³` (`vecFilteredBackprojection_harmonicJInf_cube`), inversion bound `harmonic_effectiveField_inversion_bound`, and single-iteration `O(v⁻⁸)` cancellation (`harmonic_single_iteration_cancel`). |
 | [ConstantForce.lean](Papers/arxiv_2608_13105/ConstantForce.lean) | §5 | Exact constant-force trajectory, traversal time `constForceTime`, repaired `constForce_Jv_exact` (Note 3: `erratum_constForce_Jv_extra_factor`), repaired `y₁`/`Q`/`P` and `O(v⁻⁶)` series (`constForce_pertQ`, `constForce_pertP`, `constForce_Jv_series_bound`; Note 4: `erratum_constForce_series_coeffs`, `erratum_constForce_Jv_series_counterexample`), and fixed-length vs. global critical velocity (Note 5: `constForce_global_critical_velocity`, `erratum_constForce_critical_velocity_general`). |
@@ -119,7 +121,7 @@ repaired statements below are formally verified in Lean 4 inside namespace
 
 ### 2. Critical-Speed Tangential Exit-Angle Limit for the Harmonic Potential (§4.1)
 
-- **Source location**: `Tomography.tex:687` (Section 4.1 `\label{subsec:hpgeometry}`,
+- **Source location**: `Tomography.tex:687` (Section 4.1,
   third bullet), `arXiv:2608.13105v1`.
 - **Printed claim**: At the critical velocity $v = v_c = \sqrt{2}$, the exit angle is
   described as satisfying $\Phi \to 0$ as the injection angle approaches tangential
@@ -143,16 +145,16 @@ repaired statements below are formally verified in Lean 4 inside namespace
 
 ### 3. Extra Factor in the Exact Constant-Force Ray Integral (§5.1)
 
-- **Source location**: `Tomography.tex:869–871` (Section 5.1 `\label{subsec:constfgeom}`,
-  Eq. (5.8) `\label{eq:Jv_const}`), `arXiv:2608.13105v1`.
+- **Source location**: `Tomography.tex:869–871` (Section 5.1,
+  Eq. (5.8)), `arXiv:2608.13105v1`.
 - **Printed claim**: The exact constant-force vector ray integral is printed as
   $$\mathbf{J}_v(L) = \frac{\sqrt{2}\,v^2}{g}\sqrt{v^2 + L g_\parallel - \sqrt{(v^2 + L g_\parallel)^2 - g^2 L^2}}\;\frac{\mathbf{g}}{g}.$$
 - **Discrepancy**: Because $T = \frac{\sqrt{2}}{g}\sqrt{v^2 + L g_\parallel - \sqrt{(v^2 + L g_\parallel)^2 - g^2 L^2}}$
   (`Tomography.tex:861`) and $\mathbf{J}_v(L) = v T\,\mathbf{g}$ (`Tomography.tex:865`),
   replacing $\mathbf{g}$ by $g \cdot (\mathbf{g}/g)$ cancels the $g^{-1}$ in $T$, leaving a
   scalar prefactor $\sqrt{2}\,v$, not $\sqrt{2}\,v^2 / g$. The printed formula carries an
-  extra factor $v / g$ and diverges like $v^2 L / g$ rather than tending to $L\mathbf{g}$
-  as $v \to \infty$.
+  extra factor $v / g$ and diverges linearly like $v L (\mathbf{g}/g)$ rather than tending
+  to $L\mathbf{g}$ as $v \to \infty$.
 - **Formal refutations**:
   - `Papers.arxiv_2608_13105.constForce_Jv_printed_eq_mul` (proving the general factor
     `v / ‖g‖` between printed Eq. (5.8) and `vectorRayIntegral 1 v v_in v_out`), and
@@ -166,20 +168,20 @@ repaired statements below are formally verified in Lean 4 inside namespace
 
 ### 4. Signs and Coefficients in the Constant-Force Perturbative Expansion (§5.2)
 
-- **Source location**: `Tomography.tex:883–892` (Section 5.2 `\label{subsec:constfRadon}`,
-  Eq. (5.10) `\label{eq:Jconst}` and following paragraph), `arXiv:2608.13105v1`.
+- **Source location**: `Tomography.tex:883–892` (Section 5.2,
+  Eq. (5.10) and following paragraph), `arXiv:2608.13105v1`.
 - **Printed claims** (with $m = \delta U = 1$):
   1. `Tomography.tex:892` states $\mathbf{y}_1(s) = \frac{1}{2} s(L - s)\,\mathbf{g}$.
-  2. `Tomography.tex:883, 890, 892` state $\mathbf{Q}[\mathbf{F}](L) = +\frac{L^2}{2} g_\parallel \mathbf{g}$
+  2. `Tomography.tex:883, 890, 892` state $\mathbf{Q}[\mathbf{F}] (L) = +\frac{L^2}{2} g_\parallel \mathbf{g}$
      (with a sign flip at the end of line 892 when evaluating $-\frac{\mathbf{J}_\infty}{L}\int_0^L (L-u) g_\parallel\,du$).
   3. `Tomography.tex:884` prints the $v^{-4}$ coefficient in Eq. (5.10) as
      $\frac{L^3}{8 v^4}(3 g_\parallel^2 - g_\perp^2)\,\mathbf{g}$.
 - **Discrepancies**:
   1. The pinned BVP gives $\mathbf{y}_1(s/L) = -\frac{1}{2} s(L - s)\,\mathbf{g} = \frac{1}{2} s(s - L)\,\mathbf{g}$.
   2. Both the exact expansion of `constForce_Jv_exact` and `pertQ` give
-     $\mathbf{Q}[\mathbf{F}](L) = -\frac{L^2}{2} g_\parallel \mathbf{g}$.
+     $\mathbf{Q}[\mathbf{F}] (L) = -\frac{L^2}{2} g_\parallel \mathbf{g}$.
   3. Both the exact $v^{-2}$ expansion of `constForce_Jv_exact` and `pertP` give
-     $\mathbf{P}[\mathbf{F}](L) = +\frac{L^3}{8}(4 g_\parallel^2 + g_\perp^2)\,\mathbf{g}$,
+     $\mathbf{P}[\mathbf{F}] (L) = +\frac{L^3}{8}(4 g_\parallel^2 + g_\perp^2)\,\mathbf{g}$,
      so the $v^{-4}$ coefficient is $+\frac{L^3}{8}(4 g_\parallel^2 + g_\perp^2)\,\mathbf{g}$.
 - **Formal refutations**:
   - `Papers.arxiv_2608_13105.erratum_constForce_pertY1_sign`,
@@ -197,7 +199,7 @@ repaired statements below are formally verified in Lean 4 inside namespace
 
 ### 5. Fixed-Length vs. Global Critical Velocity for Constant Force (§5.2)
 
-- **Source location**: `Tomography.tex:898` (Section 5.2 `\label{subsec:constfRadon}`),
+- **Source location**: `Tomography.tex:898` (Section 5.2),
   `arXiv:2608.13105v1`.
 - **Printed claim**: States that maximizing $\sqrt{L(g - g_\parallel)}$ over all chords
   $(\rho, \theta)$ gives $v_c = \max_{\rho,\theta}\sqrt{L(g - g_\parallel)} = \sqrt{2 L g}$.
@@ -254,5 +256,5 @@ module hygiene and axiom usage via:
 lake build
 lake exe runLinter --no-build
 lake exe module-system 'Papers.arxiv_2608_13105'
-lake exe axioms --module 'Papers.arxiv_2608_13105'
+lake exe axioms --root Papers
 ```

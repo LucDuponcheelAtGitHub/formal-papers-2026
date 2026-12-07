@@ -38,7 +38,7 @@ axioms:
 4. **Counterexample to unconditioned 1D projected tail**:
    `m_estimation_projected_tail_counterexample` at `d = 256, n = 1, μ = 1, σS = 1, L_H = 1 / 32`.
 5. **Positive Gaussian quadratic witness**: `quadraticGaussianMEstimator_subgaussian_tail` proving
-   `\label{eq:sub-gaussian}` with `Cτ = 1` and `τ = σS`.
+   Eq. (2.1) with `Cτ = 1` and `τ = σS`.
 
 ## Main declarations
 
@@ -52,12 +52,12 @@ axioms:
 
 ## Source correspondence
 
-- `setup_v3.tex` (`arXiv:2605.09471v1`): `\label{eq:sub-gaussian}`, `\label{example:m-estimation}`
+- `setup_v3.tex` (`arXiv:2605.09471v1`): Eq. (2.1), Example 3
   -> `quadraticGaussianMEstimator_subgaussian_tail`.
-- `m-est.tex` (`arXiv:2605.09471v1`): `\label{assmp:m-estimation}` ->
+- `m-est.tex` (`arXiv:2605.09471v1`): Assumption 24 ->
   `IsMEstimationScoreSubgaussian`, `IsStrongConvexHessian`, `HasLipschitzHessian`;
-  `\label{eq:norm_bound}` -> `mEstimator_self_bounding_norm_bound`, `mEstimator_norm_tail`,
-  `mEstimator_norm_tail_one`; `\label{thm:main}`, `\label{eq:main}` -> refuted by
+  Eq. (A.8) -> `mEstimator_self_bounding_norm_bound`, `mEstimator_norm_tail`,
+  `mEstimator_norm_tail_one`; Theorem 25, Eq. (A.1) -> refuted by
   `m_estimation_projected_tail_counterexample`, repaired in `mEstimator_proj_tail_of_hessian_conc`.
 
 ## Formalization notes
@@ -68,12 +68,12 @@ Step 3 deduces `⟨v, θ̃ - θ*⟩ ≤ 2 μ |S_n(v)|` from `θ̃ - θ* = -Ĥ_n
 individual coordinate projections when the random Hessian `Ĥ_n(θ̄)` aligns eigenvectors with
 `∇L̂_n(θ*)`. `m_estimation_projected_tail_counterexample` exhibits a convex quadratic loss on
 `EuclideanSpace ℝ (Fin 256)` with `n = 1, μ = 1, σ_S = 1, L_H = 1 / 32` satisfying every assumption
-and `‖θ̃ - θ*‖ ≤ 1 / (2 μ L_H) = 16` deterministically, yet failing `\label{eq:main}` at `t = 4`.
+and `‖θ̃ - θ*‖ ≤ 1 / (2 μ L_H) = 16` deterministically, yet failing Eq. (A.1) at `t = 4`.
 Valid substitutes are `mEstimator_norm_tail`, `mEstimator_norm_tail_one`, and
 `mEstimator_proj_tail_of_hessian_conc`.
 -/
 
-@[expose] public section
+public section
 
 noncomputable section
 
@@ -86,10 +86,10 @@ open scoped ENNReal InnerProductSpace NNReal ProbabilityTheory Topology
 
 section Assumptions
 
-/-- Score sub-Gaussianity (`\label{assmp:m-estimation}` (1)): `0 < σS`, and for every unit vector
+/-- Score sub-Gaussianity (Assumption 24 (1)): `0 < σS`, and for every unit vector
 `v` (`‖v‖ = 1`), the directional score `z ↦ ⟪v, gradLoss θStar z⟫_ℝ` has a centered sub-Gaussian
 MGF with variance proxy `σS ^ 2` under `P`. -/
-def IsMEstimationScoreSubgaussian {d : ℕ} {𝒵 : Type*} [MeasurableSpace 𝒵]
+@[expose] def IsMEstimationScoreSubgaussian {d : ℕ} {𝒵 : Type*} [MeasurableSpace 𝒵]
     (gradLoss : EuclideanSpace ℝ (Fin d) → 𝒵 → EuclideanSpace ℝ (Fin d))
     (θStar : EuclideanSpace ℝ (Fin d)) (σS : ℝ) (P : Measure 𝒵) : Prop :=
   0 < σS ∧ ∀ v : EuclideanSpace ℝ (Fin d), ‖v‖ = 1 →
@@ -205,10 +205,10 @@ theorem IsMEstimationScoreSubgaussian.isSubgaussianVec_empScore {d n : ℕ} (hn 
     apply NNReal.eq; simp only [NNReal.coe_mul, NNReal.coe_pow, coe_nnNorm, NNReal.coe_mk]; ring
   rw [hproxy]; exact hScore.hasSubgaussianMGF_empScore_inner hn hMeas hZ_indep hZ_law u
 
-/-- Uniform strong convexity of the Hessian (`\label{assmp:m-estimation}` (2)): `0 < μ`, each
+/-- Uniform strong convexity of the Hessian (Assumption 24 (2)): `0 < μ`, each
 operator `hess θ z` is symmetric, and for every unit vector `v` (`‖v‖ = 1`), parameter `θ`,
 and sample `z`, `μ⁻¹ ≤ ⟪v, hess θ z v⟫_ℝ`. -/
-def IsStrongConvexHessian {d : ℕ} {𝒵 : Type*} (μ : ℝ)
+@[expose] def IsStrongConvexHessian {d : ℕ} {𝒵 : Type*} (μ : ℝ)
     (hess : EuclideanSpace ℝ (Fin d) → 𝒵 →
       EuclideanSpace ℝ (Fin d) →L[ℝ] EuclideanSpace ℝ (Fin d)) : Prop :=
   0 < μ ∧
@@ -267,9 +267,9 @@ theorem IsStrongConvexHessian.inner_ge {d : ℕ} {𝒵 : Type*} {μ : ℝ}
     μ⁻¹ * ‖w‖ ^ 2 ≤ ⟪w, hess θ z w⟫_ℝ :=
   inner_ge_inv_mul_norm_sq_of_unit (hess θ z) (fun v hv ↦ h.2.2 v θ z hv) w
 
-/-- Lipschitz Hessian regularity (`\label{assmp:m-estimation}` (3)): `0 ≤ L_H`, and `P`-almost
+/-- Lipschitz Hessian regularity (Assumption 24 (3)): `0 ≤ L_H`, and `P`-almost
 surely `θ ↦ hess θ z` is `L_H`-Lipschitz in operator norm. -/
-def HasLipschitzHessian {d : ℕ} {𝒵 : Type*} [MeasurableSpace 𝒵] (L_H : ℝ)
+@[expose] def HasLipschitzHessian {d : ℕ} {𝒵 : Type*} [MeasurableSpace 𝒵] (L_H : ℝ)
     (hess : EuclideanSpace ℝ (Fin d) → 𝒵 →
       EuclideanSpace ℝ (Fin d) →L[ℝ] EuclideanSpace ℝ (Fin d)) (P : Measure 𝒵) : Prop :=
   0 ≤ L_H ∧ ∀ᵐ z ∂P, ∀ θ θ' : EuclideanSpace ℝ (Fin d), ‖hess θ z - hess θ' z‖ ≤ L_H * ‖θ - θ'‖
@@ -667,7 +667,7 @@ private lemma norm_le_mul_of_strongConvex {d : ℕ}
 
 /-- Continuous linear equivalence inverting a strongly convex operator `HStar` on
 `EuclideanSpace ℝ (Fin d)`. -/
-def strongConvexSymmCLMEquiv {d : ℕ}
+@[expose] def strongConvexSymmCLMEquiv {d : ℕ}
     (HStar : EuclideanSpace ℝ (Fin d) →L[ℝ] EuclideanSpace ℝ (Fin d)) {μ : ℝ} (hμ : 0 < μ)
     (hCurv : ∀ w : EuclideanSpace ℝ (Fin d), μ⁻¹ * ‖w‖ ^ 2 ≤ ⟪w, HStar w⟫_ℝ) :
     EuclideanSpace ℝ (Fin d) ≃L[ℝ] EuclideanSpace ℝ (Fin d) :=
@@ -1115,11 +1115,11 @@ private lemma counterexample_A_props (ω : Fin 256 → Bool) :
     ring
   exact ⟨hlin, hsymm, hcurv, hmul, Matrix.inv_eq_right_inv hmul⟩
 
-/-- **Counterexample (`\label{thm:main}` without Hessian concentration)**:
+/-- **Counterexample (Theorem 25 without Hessian concentration)**:
 at `d = 256`, `n = 1`, `μ = 1`, `σS = 1`, `L_H = 1 / 32` (`τ ^ 2 = 4 * μ ^ 2 * σS ^ 2 = 4`)
 on `Ω := Fin 256 → Bool` with `P := rademacherProductMeasure (Fin 256)`, the convex quadratic
 loss `ℓ θ ω := (1 / 2) * ⟪θ, (A ω).toEuclideanLin θ⟫_ℝ - ⟪g ω, θ⟫_ℝ` satisfies every hypothesis
-of `\label{assmp:m-estimation}`, has `θStar = 0` minimizing `L θ := ∫ ω, ℓ θ ω ∂P`, has
+of Assumption 24, has `θStar = 0` minimizing `L θ := ∫ ω, ℓ θ ω ∂P`, has
 `θHat ω := (A ω)⁻¹.toEuclideanLin (g ω) = (1 / 2) • g ω + ((1 / 2) * ⟪u ω, g ω⟫_ℝ) • u ω`
 globally minimizing `ℓ · ω` with `‖θHat ω - 0‖ ≤ 16 = 1 / (2 * μ * L_H)` for all `ω`, yet
 `P.real {ω | 4 ≤ ⟪e₀, θHat ω - 0⟫_ℝ} ≥ 1 / 2 > 2 * exp (-1 * 4 ^ 2 / (2 * (4 * 1 ^ 2 * 1 ^ 2)))`. -/
@@ -1303,9 +1303,9 @@ private lemma hasSubgaussianMGF_id_gaussianReal_zero (v : ℝ≥0) :
 /-- **Positive Gaussian quadratic M-estimator witness**:
 for the quadratic loss `ℓ θ z := (1 / 2) * ‖θ - z‖ ^ 2` with i.i.d. observations
 `Z 1, ..., Z n ~ multivariateGaussian θStar (σS ^ 2 • 1)` (`1 ≤ n`, `0 < σS`), all conditions of
-`\label{assmp:m-estimation}` hold with `μ = 1`, `σS`, and `L_H = 0`; `θStar` minimizes population
+Assumption 24 hold with `μ = 1`, `σS`, and `L_H = 0`; `θStar` minimizes population
 risk; `θHat ω := n⁻¹ • ∑ i, Z i ω` minimizes empirical risk; and `θHat` satisfies
-`\label{eq:sub-gaussian}` with `Cτ = 1` and `τ = σS`. -/
+Eq. (2.1) with `Cτ = 1` and `τ = σS`. -/
 theorem quadraticGaussianMEstimator_subgaussian_tail {d n : ℕ} (hn : 1 ≤ n)
     (θStar : EuclideanSpace ℝ (Fin d)) {σS : ℝ} (hσ : 0 < σS)
     {Ω : Type*} [MeasurableSpace Ω] {μProb : Measure Ω} [IsProbabilityMeasure μProb]

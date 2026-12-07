@@ -1,5 +1,7 @@
 # Learning Suffers More Than the Policy Class Under Partial Observability: A Closed-Form Analysis (`arXiv:2608.07228v1`)
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Standalone Lean 4 formalization of the mathematical theory in `arXiv:2608.07228v1`. All declarations live strictly inside `namespace Papers.arxiv_2608_07228`.
 
 ## Source & Attribution

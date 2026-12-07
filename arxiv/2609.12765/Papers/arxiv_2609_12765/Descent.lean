@@ -28,7 +28,7 @@ import Mathlib.Analysis.InnerProductSpace.Calculus
 Algorithms, prefix trajectory factorizations, measurability, Polyak–Łojasiewicz gradient
 dominance, one-step smooth descent inequalities, and deterministic contraction and telescoping
 bounds for standard SGD, `Batched SGD`, and `Batched FL` from Feng Zhu, Robert W. Heath Jr., and
-Aritra Mitra, *High-Probability Convergence of SGD via Batched Updates* (`arXiv:2609.12765v4`,
+Aritra Mitra, *High-Probability Convergence of SGD via Batched Updates* (`arXiv:2609.12765v1`,
 `main_v4.tex`).
 
 ## Main declarations
@@ -66,7 +66,7 @@ Aritra Mitra, *High-Probability Convergence of SGD via Batched Updates* (`arXiv:
 
 ## Source correspondence
 
-From `main_v4.tex` (`arXiv:2609.12765v4`):
+From `main_v4.tex` (`arXiv:2609.12765v1`):
 
 * Eq. (2) (`main_v4.tex:283–285`): `Optimization.sgdIter`.
 * Lemma 1 / Eq. (7) (`main_v4.tex:326–332`): `Optimization.sgd_one_step_descent`.

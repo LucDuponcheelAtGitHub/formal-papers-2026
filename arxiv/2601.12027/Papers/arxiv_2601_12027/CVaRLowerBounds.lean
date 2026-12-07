@@ -17,12 +17,13 @@ import Papers.arxiv_2601_12027.BoundedTransformFano
 # Bayesian Conditional Value-at-Risk Lower Bounds via Generalized Interactive Fano
 
 This module formalizes the hinge excess-loss lower bound and the resulting Bayesian Conditional
-Value-at-Risk (`CVaR` / `ProbabilityTheory.rvExpectedShortfall`) lower bounds for bounded losses:
-the hinge sublevel lower bound (`hingeExcessExpectation_lower`,
-`hingeExcessExpectation_lower_kernel`), the general $f$-divergence variational `CVaR` lower bounds
-(`cvarSublevelObj_le_rockafellarUryasevObj`, `cvar_lower_bt_sInf`, `cvar_lower_bt_isMinOn`, and
-kernel-integral counterparts), and the explicit Kullback–Leibler + mixture mutual-information `CVaR`
-lower bounds (`cvar_lower_kl_mixture_Icc`, `cvar_lower_kl_mixture`, `cvar_lower_kl_mixture_sInf`).
+Value-at-Risk (`CVaR` / `ProbabilityTheory.rvExpectedShortfall`) lower bounds for bounded losses
+under the Polyanskiy–Wu Csiszár $f$-divergence `csiszarFDiv`: the hinge sublevel lower bound
+(`hingeExcessExpectation_lower`, `hingeExcessExpectation_lower_kernel`), the general $f$-divergence
+variational `CVaR` lower bounds (`cvarSublevelObj_le_rockafellarUryasevObj`, `cvar_lower_bt_sInf`,
+`cvar_lower_bt_isMinOn`, and kernel-integral counterparts), and the explicit Kullback–Leibler +
+mixture mutual-information `CVaR` lower bounds (`cvar_lower_kl_mixture_Icc`,
+`cvar_lower_kl_mixture`, `cvar_lower_kl_mixture_sInf`, `cvar_lower_kl_mixture_kernel`).
 
 ## Main declarations
 
@@ -38,9 +39,8 @@ lower bounds (`cvar_lower_kl_mixture_Icc`, `cvar_lower_kl_mixture`, `cvar_lower_
   `Papers.arxiv_2601_12027.cvar_lower_bt_sInf_Ici_kernel`,
   `Papers.arxiv_2601_12027.cvar_lower_bt_isMinOn`,
   `Papers.arxiv_2601_12027.cvar_lower_bt_isMinOn_kernel`: general $f$-divergence variational
-  `CVaR` lower bounds (both unconditional infimum formulations over `[0, Lmax]` / `[0, ∞)` and
-  attained minimum formulations when `hingeBenchmarkProb μ Q L hLmax hL_mem le_rfl < 1` or
-  `B = ⊤`).
+  `CVaR` lower bounds (both infimum and unconditionally attained minimum formulations over
+  `[0, Lmax]` / `[0, ∞)`).
 * `Papers.arxiv_2601_12027.cvar_lower_kl_mixture_Icc`,
   `Papers.arxiv_2601_12027.cvar_lower_kl_mixture`,
   `Papers.arxiv_2601_12027.cvar_lower_kl_mixture_sInf`,
@@ -51,15 +51,16 @@ lower bounds (`cvar_lower_kl_mixture_Icc`, `cvar_lower_kl_mixture`, `cvar_lower_
 ## Source correspondence
 
 * `bare_jrnl.tex` (`arXiv:2601.12027v1`, Section 6,
-  , , ).
+  Corollary 2, Corollary 3, and Corollary 4).
 
 ## Formalization Notes
 
 See `README.md#formalization-notes` and `Papers/arxiv_2601_12027/Errata.lean` regarding the
-`t ≥ 0` domain condition in  /  and infimum vs.
-attained minimum at `b 0 = 1` under the strict absolute-continuity `InformationTheory.fDiv`
-convention in  (`bare_jrnl.tex` line 623 leaves `0 * f(p/0)`
-unspecified).
+`t ≥ 0` domain condition in Corollary 2 / Corollary 3 (`bare_jrnl.tex`, lines 1363–1398). Under
+the Polyanskiy–Wu recession convention (`InformationTheory.csiszarFDiv`, matching the citation at
+`bare_jrnl.tex` line 848), `q ↦ csiszarBinaryFDivSublevelInf f B q` is lower semicontinuous on
+all of `[0, 1]`, so the minimum in Corollary 3 is attained unconditionally on `[0, Lmax]` and
+`[0, ∞)`.
 -/
 
 public section
@@ -83,8 +84,8 @@ theorem hingeExcessExpectation_eq_mul_transformExpectation {ℳ 𝒳 : Type*}
 
 /-- **Hinge excess-loss lower bound**: for `0 < Lmax`, measurable loss `L` taking values in
 `[0, Lmax]`, and `0 ≤ t`,
-`Lmax * binaryFDivSublevelInf f (fDiv f (μ ⊗ₘ κ) (μ.prod Q)) (hingeBenchmarkProb ...) ≤
-hingeExcessExpectation (μ ⊗ₘ κ) L t`. -/
+`Lmax * csiszarBinaryFDivSublevelInf f (csiszarFDiv f (μ ⊗ₘ κ) (μ.prod Q))
+  (hingeBenchmarkProb ...) ≤ hingeExcessExpectation (μ ⊗ₘ κ) L t`. -/
 theorem hingeExcessExpectation_lower {ℳ 𝒳 : Type*}
     [MeasurableSpace ℳ] [MeasurableSpace 𝒳]
     {f : ℝ → ℝ} (hf : ConvexOn ℝ (Set.Ioi 0) f) (hf1 : f 1 = 0)
@@ -94,8 +95,8 @@ theorem hingeExcessExpectation_lower {ℳ 𝒳 : Type*}
     (L : ℳ × 𝒳 → ℝ) (hL : Measurable L)
     {Lmax : ℝ} (hLmax : 0 < Lmax) (hL_mem : ∀ p, L p ∈ Set.Icc (0 : ℝ) Lmax)
     {t : ℝ} (ht : 0 ≤ t) :
-    Lmax * binaryFDivSublevelInf f (fDiv f (μ ⊗ₘ κ) (μ.prod Q))
-        (hingeBenchmarkProb μ Q L hLmax hL_mem ht) ≤
+    Lmax * csiszarBinaryFDivSublevelInf f (csiszarFDiv f (μ ⊗ₘ κ) (μ.prod Q))
+        (hingeBenchmarkProb μ Q L hL hLmax hL_mem ht) ≤
       hingeExcessExpectation (μ ⊗ₘ κ) L t := by
   let φ : ℝ → ℝ := fun r ↦ hingeTransform Lmax t (max 0 (min r Lmax))
   have hφm : Measurable φ :=
@@ -106,13 +107,13 @@ theorem hingeExcessExpectation_lower {ℳ 𝒳 : Type*}
   have hφ_eq : ∀ p, φ (L p) = hingeTransform Lmax t (L p) := fun p ↦ by
     dsimp [φ]
     rw [min_eq_left (hL_mem p).2, max_eq_right (hL_mem p).1]
-  have ht_eq : (transformProb μ κ L φ hφb : ℝ) =
+  have ht_eq : (transformProb μ κ L hL φ hφm hφb : ℝ) =
       hingeExcessExpectation (μ ⊗ₘ κ) L t / Lmax := by
     rw [coe_transformProb, transformExpectation_def]
     simp_rw [hφ_eq]
     rw [← transformExpectation_def, transformExpectation_hingeTransform]
-  have hb_eq : benchmarkTransformProb μ Q L φ hφb =
-      hingeBenchmarkProb μ Q L hLmax hL_mem ht := by
+  have hb_eq : benchmarkTransformProb μ Q L hL φ hφm hφb =
+      hingeBenchmarkProb μ Q L hL hLmax hL_mem ht := by
     ext
     rw [coe_benchmarkTransformProb, benchmarkTransformExpectation_def]
     simp_rw [hφ_eq]
@@ -123,13 +124,12 @@ theorem hingeExcessExpectation_lower {ℳ 𝒳 : Type*}
   have hmul := mul_le_mul_of_nonneg_left hgen hLmax.le
   rwa [mul_div_cancel₀ _ hLmax.ne'] at hmul
 
-/-- **Hinge excess-loss lower bound (kernel-integral form)**: under
-`CountableOrCountablyGenerated ℳ 𝒳`, for `0 < Lmax`, `L` taking values in `[0, Lmax]`, and `0 ≤ t`,
-`Lmax * binaryFDivSublevelInf f (∫⁻ m, fDiv f (κ m) Q ∂μ) (hingeBenchmarkProb ...) ≤
+/-- **Hinge excess-loss lower bound (kernel-integral form)**: on arbitrary measurable spaces,
+for `0 < Lmax`, `L` taking values in `[0, Lmax]`, and `0 ≤ t`,
+`Lmax * csiszarBinaryFDivSublevelInf f (∫⁻ m, csiszarFDiv f (κ m) Q ∂μ) (hingeBenchmarkProb ...) ≤
 hingeExcessExpectation (μ ⊗ₘ κ) L t`. -/
 theorem hingeExcessExpectation_lower_kernel {ℳ 𝒳 : Type*}
     [MeasurableSpace ℳ] [MeasurableSpace 𝒳]
-    [MeasurableSpace.CountableOrCountablyGenerated ℳ 𝒳]
     {f : ℝ → ℝ} (hf : ConvexOn ℝ (Set.Ioi 0) f) (hf1 : f 1 = 0)
     (μ : Measure ℳ) [IsProbabilityMeasure μ]
     (κ : Kernel ℳ 𝒳) [IsMarkovKernel κ]
@@ -137,11 +137,17 @@ theorem hingeExcessExpectation_lower_kernel {ℳ 𝒳 : Type*}
     (L : ℳ × 𝒳 → ℝ) (hL : Measurable L)
     {Lmax : ℝ} (hLmax : 0 < Lmax) (hL_mem : ∀ p, L p ∈ Set.Icc (0 : ℝ) Lmax)
     {t : ℝ} (ht : 0 ≤ t) :
-    Lmax * binaryFDivSublevelInf f (∫⁻ m, fDiv f (κ m) Q ∂μ)
-        (hingeBenchmarkProb μ Q L hLmax hL_mem ht) ≤
+    Lmax * csiszarBinaryFDivSublevelInf f (∫⁻ m, csiszarFDiv f (κ m) Q ∂μ)
+        (hingeBenchmarkProb μ Q L hL hLmax hL_mem ht) ≤
       hingeExcessExpectation (μ ⊗ₘ κ) L t := by
-  rw [← fDiv_compProd_prod_const hf hf1 μ κ Q]
-  exact hingeExcessExpectation_lower hf hf1 μ κ Q L hL hLmax hL_mem ht
+  have hle : Lmax * csiszarBinaryFDivSublevelInf f (∫⁻ m, csiszarFDiv f (κ m) Q ∂μ)
+      (hingeBenchmarkProb μ Q L hL hLmax hL_mem ht) ≤
+      Lmax * csiszarBinaryFDivSublevelInf f (csiszarFDiv f (μ ⊗ₘ κ) (μ.prod Q))
+      (hingeBenchmarkProb μ Q L hL hLmax hL_mem ht) :=
+    mul_le_mul_of_nonneg_left
+      (csiszarBinaryFDivSublevelInf_anti hf1 (csiszarFDiv_compProd_prod_le hf hf1 μ κ Q) _)
+      hLmax.le
+  exact hle.trans (hingeExcessExpectation_lower hf hf1 μ κ Q L hL hLmax hL_mem ht)
 
 end HingeLowerBound
 
@@ -202,105 +208,24 @@ private lemma hingeExcessExpectation_eq_zero_of_le {ℳ 𝒳 : Type*}
     exact max_eq_right (sub_nonpos.mpr ((hL_mem p).2.trans ht))
   rw [hzero, integral_zero]
 
-private lemma binaryFDivSublevelInf_zero {f : ℝ → ℝ} (hf1 : f 1 = 0) (B : ℝ≥0∞) :
-    binaryFDivSublevelInf f B 0 = 0 :=
-  le_antisymm (binaryFDivSublevelInf_le_self hf1 B 0)
-    (binaryFDivSublevelInf_mem_Icc f B 0).1
+private lemma csiszarBinaryFDivSublevelInf_zero {f : ℝ → ℝ} (hf1 : f 1 = 0) (B : ℝ≥0∞) :
+    csiszarBinaryFDivSublevelInf f B 0 = 0 :=
+  le_antisymm (csiszarBinaryFDivSublevelInf_le_self hf1 B 0)
+    (csiszarBinaryFDivSublevelInf_mem_Icc f B 0).1
 
-private lemma binaryFDivSublevelInf_top (f : ℝ → ℝ) (q : unitInterval) :
-    binaryFDivSublevelInf f ⊤ q = 0 :=
-  le_antisymm (binaryFDivSublevelInf_le_of_le f ⊤ (p := 0) le_top)
-    (binaryFDivSublevelInf_mem_Icc f ⊤ q).1
-
-private lemma lowerSemicontinuousOn_binaryFDivSublevelInf {f : ℝ → ℝ}
-    (hf : ConvexOn ℝ (Set.Ioi 0) f) (hf1 : f 1 = 0) (B : ℝ≥0∞) :
-    LowerSemicontinuousOn (fun q : unitInterval ↦ binaryFDivSublevelInf f B q)
-      {q : unitInterval | (q : ℝ) < 1} := by
-  intro q₀ hq₀ y hy
-  by_cases hy0 : y < 0
-  · exact Eventually.of_forall fun q ↦ hy0.trans_le (binaryFDivSublevelInf_mem_Icc f B q).1
-  · have hy_nn : 0 ≤ y := le_of_not_gt hy0
-    have hq₀_lt_one : (q₀ : ℝ) < 1 := hq₀
-    have hq₀_ne : q₀ ≠ 0 := by
-      rintro rfl
-      have h0 := binaryFDivSublevelInf_le_self hf1 B 0
-      change binaryFDivSublevelInf f B 0 ≤ (0 : ℝ) at h0
-      linarith
-    have hq₀_pos : 0 < (q₀ : ℝ) := lt_of_le_of_ne q₀.2.1 (Subtype.coe_ne_coe.mpr hq₀_ne).symm
-    have hy_lt_q₀ : y < (q₀ : ℝ) := hy.trans_le (binaryFDivSublevelInf_le_self hf1 B q₀)
-    have hy_lt_one : y < 1 := hy_lt_q₀.trans hq₀_lt_one
-    let p₀ : unitInterval := ⟨y, hy_nn, hy_lt_one.le⟩
-    have hp₀_lt_q₀ : (p₀ : ℝ) < (q₀ : ℝ) := hy_lt_q₀
-    have hB_lt : B < binaryFDiv f p₀ q₀ :=
-      lt_of_not_ge fun hle ↦ hy.not_ge (binaryFDivSublevelInf_le_of_le f B hle)
-    have hc_int : ContinuousOn (fDivIntegrand f) (Set.Ici 0) := by
-      rw [show fDivIntegrand f = fDivShifted f (fDivSubgrad f) from funext (fDivIntegrand_def f)]
-      exact continuousOn_fDivShifted hf hf1 (fun _ ht ↦ fDivSubgrad_spec hf hf1 ht)
-    let U : Set unitInterval := {q : unitInterval | 0 < (q : ℝ) ∧ (q : ℝ) < 1}
-    have hU_nhds : U ∈ 𝓝 q₀ :=
-      (isOpen_Ioo.preimage continuous_subtype_val).mem_nhds ⟨hq₀_pos, hq₀_lt_one⟩
-    have hg₁ : ContinuousAt (fun q : unitInterval ↦ ENNReal.ofReal (q : ℝ)) q₀ :=
-      (ENNReal.continuous_ofReal.comp continuous_subtype_val).continuousAt
-    have hg₃ : ContinuousAt (fun q : unitInterval ↦ ENNReal.ofReal (1 - (q : ℝ))) q₀ :=
-      (ENNReal.continuous_ofReal.comp
-        (continuous_const.sub continuous_subtype_val)).continuousAt
-    have hg₂ : ContinuousAt
-        (fun q : unitInterval ↦ fDivIntegrand f ((p₀ : ℝ) / (q : ℝ))) q₀ :=
-      (hc_int ((p₀ : ℝ) / (q₀ : ℝ)) (div_nonneg p₀.2.1 q₀.2.1)).tendsto.comp
-        (tendsto_nhdsWithin_of_tendsto_nhds_of_eventually_within _
-          (continuousAt_const.div continuous_subtype_val.continuousAt hq₀_pos.ne')
-          (Eventually.of_forall fun q ↦ div_nonneg p₀.2.1 q.2.1))
-    have h1q₀_pos : 0 < 1 - (q₀ : ℝ) := sub_pos.mpr hq₀_lt_one
-    have hg₄ : ContinuousAt
-        (fun q : unitInterval ↦ fDivIntegrand f ((1 - (p₀ : ℝ)) / (1 - (q : ℝ)))) q₀ :=
-      (hc_int ((1 - (p₀ : ℝ)) / (1 - (q₀ : ℝ)))
-        (div_nonneg (sub_nonneg.mpr p₀.2.2) (sub_nonneg.mpr q₀.2.2))).tendsto.comp
-        (tendsto_nhdsWithin_of_tendsto_nhds_of_eventually_within _
-          ((continuousAt_const.sub continuousAt_const).div
-            (continuousAt_const.sub continuous_subtype_val.continuousAt) h1q₀_pos.ne')
-          (Eventually.of_forall fun q ↦
-            div_nonneg (sub_nonneg.mpr p₀.2.2) (sub_nonneg.mpr q.2.2)))
-    have hmul₁ := ENNReal.Tendsto.mul hg₁.tendsto
-      (Or.inl (ENNReal.ofReal_pos.mpr hq₀_pos).ne') hg₂.tendsto (Or.inr ENNReal.ofReal_ne_top)
-    have hmul₂ := ENNReal.Tendsto.mul hg₃.tendsto
-      (Or.inl (ENNReal.ofReal_pos.mpr h1q₀_pos).ne') hg₄.tendsto (Or.inr ENNReal.ofReal_ne_top)
-    have hsum := hmul₁.add hmul₂
-    have heq_on : (fun q : unitInterval ↦ binaryFDiv f p₀ q) =ᶠ[𝓝 q₀]
-        fun q : unitInterval ↦
-          ENNReal.ofReal (q : ℝ) * fDivIntegrand f ((p₀ : ℝ) / (q : ℝ)) +
-            ENNReal.ofReal (1 - (q : ℝ)) *
-              fDivIntegrand f ((1 - (p₀ : ℝ)) / (1 - (q : ℝ))) := by
-      filter_upwards [hU_nhds] with q hq
-      rw [binaryFDiv_of_pos_of_lt_one f p₀ hq.1 hq.2]
-      have hq_nn : (unitInterval.toNNReal q : ℝ≥0∞) = ENNReal.ofReal (q : ℝ) := by
-        rw [← ENNReal.ofReal_coe_nnreal, unitInterval.coe_toNNReal]
-      have hq_symm : (unitInterval.toNNReal (unitInterval.symm q) : ℝ≥0∞) =
-          ENNReal.ofReal (1 - (q : ℝ)) := by
-        rw [← ENNReal.ofReal_coe_nnreal, unitInterval.coe_toNNReal, unitInterval.coe_symm_eq]
-      rw [hq_nn, hq_symm]
-    have hcont : ContinuousAt (fun q : unitInterval ↦ binaryFDiv f p₀ q) q₀ := by
-      have hval := heq_on.eq_of_nhds
-      rw [ContinuousAt, hval]
-      exact hsum.congr' heq_on.symm
-    have hev_lt : ∀ᶠ q in 𝓝 q₀, B < binaryFDiv f p₀ q :=
-      hcont.tendsto (Ioi_mem_nhds hB_lt)
-    have hev_pq : ∀ᶠ q : unitInterval in 𝓝 q₀, (p₀ : ℝ) < (q : ℝ) :=
-      (continuous_subtype_val.continuousAt (x := q₀)).tendsto (Ioi_mem_nhds hp₀_lt_q₀)
-    refine ((hev_lt.and hev_pq).filter_mono nhdsWithin_le_nhds).mono fun q ⟨hBq, hpq⟩ ↦ ?_
-    by_contra hnot
-    have hle_y : binaryFDivSublevelInf f B q ≤ y := le_of_not_gt hnot
-    let pInf : unitInterval :=
-      ⟨binaryFDivSublevelInf f B q, binaryFDivSublevelInf_mem_Icc f B q⟩
-    have hpInf_p₀ : pInf ≤ p₀ := hle_y
-    have hp₀_q : p₀ ≤ q := hpq.le
-    have hdiv_le : binaryFDiv f p₀ q ≤ B :=
-      (binaryFDiv_le_of_le_of_le' hf hf1 hpInf_p₀ hp₀_q).trans
-        (binaryFDiv_binaryFDivSublevelInf_le hf hf1 B q)
-    exact hBq.not_ge hdiv_le
+private lemma cvarSublevelObj_anti_B {f : ℝ → ℝ} (hf1 : f 1 = 0) {B₁ B₂ : ℝ≥0∞}
+    (hB : B₁ ≤ B₂) {Lmax α : ℝ} (hLmax : 0 < Lmax) (hα : α ∈ Set.Ioo (0 : ℝ) 1)
+    (b : ℝ → unitInterval) (t : ℝ) :
+    cvarSublevelObj f B₂ Lmax α b t ≤ cvarSublevelObj f B₁ Lmax α b t := by
+  rw [cvarSublevelObj_apply, cvarSublevelObj_apply]
+  exact add_le_add_right
+    (mul_le_mul_of_nonneg_left (csiszarBinaryFDivSublevelInf_anti hf1 hB (b t))
+      (div_nonneg hLmax.le (sub_pos.mpr hα.2).le)) t
 
 /-- **Pointwise `CVaR` variational inequality**: for `0 < Lmax`, measurable loss `L` taking
 values in `[0, Lmax]`, `α ∈ (0, 1)`, and any `t ≥ 0`,
-`cvarSublevelObj f (fDiv f (μ ⊗ₘ κ) (μ.prod Q)) Lmax α (hingeBenchmarkProbFun μ Q L hLmax hL_mem) t`
+`cvarSublevelObj f (csiszarFDiv f (μ ⊗ₘ κ) (μ.prod Q)) Lmax α
+  (hingeBenchmarkProbFun μ Q L hLmax hL_mem) t`
 is at most `t + (1 - α)⁻¹ * hingeExcessExpectation (μ ⊗ₘ κ) L t`. -/
 theorem cvarSublevelObj_le_rockafellarUryasevObj {ℳ 𝒳 : Type*}
     [MeasurableSpace ℳ] [MeasurableSpace 𝒳]
@@ -312,31 +237,30 @@ theorem cvarSublevelObj_le_rockafellarUryasevObj {ℳ 𝒳 : Type*}
     {Lmax : ℝ} (hLmax : 0 < Lmax) (hL_mem : ∀ p, L p ∈ Set.Icc (0 : ℝ) Lmax)
     {α : ℝ} (hα : α ∈ Set.Ioo (0 : ℝ) 1)
     {t : ℝ} (ht : 0 ≤ t) :
-    cvarSublevelObj f (fDiv f (μ ⊗ₘ κ) (μ.prod Q)) Lmax α
-        (hingeBenchmarkProbFun μ Q L hLmax hL_mem) t ≤
+    cvarSublevelObj f (csiszarFDiv f (μ ⊗ₘ κ) (μ.prod Q)) Lmax α
+        (hingeBenchmarkProbFun μ Q L hL hLmax hL_mem) t ≤
       t + (1 - α)⁻¹ * hingeExcessExpectation (μ ⊗ₘ κ) L t := by
   have hlow := hingeExcessExpectation_lower hf hf1 μ κ Q L hL hLmax hL_mem ht
   have h1α : 0 ≤ (1 - α)⁻¹ := inv_nonneg.mpr (sub_pos.mpr hα.2).le
   have hmul := mul_le_mul_of_nonneg_left hlow h1α
   have hassoc : (1 - α)⁻¹ * (Lmax *
-      binaryFDivSublevelInf f (fDiv f (μ ⊗ₘ κ) (μ.prod Q))
-        (hingeBenchmarkProb μ Q L hLmax hL_mem ht)) =
+      csiszarBinaryFDivSublevelInf f (csiszarFDiv f (μ ⊗ₘ κ) (μ.prod Q))
+        (hingeBenchmarkProb μ Q L hL hLmax hL_mem ht)) =
       (Lmax / (1 - α)) *
-        binaryFDivSublevelInf f (fDiv f (μ ⊗ₘ κ) (μ.prod Q))
-          (hingeBenchmarkProb μ Q L hLmax hL_mem ht) := by
+        csiszarBinaryFDivSublevelInf f (csiszarFDiv f (μ ⊗ₘ κ) (μ.prod Q))
+          (hingeBenchmarkProb μ Q L hL hLmax hL_mem ht) := by
     ring
   rw [hassoc] at hmul
-  rw [cvarSublevelObj_apply, hingeBenchmarkProbFun_of_nonneg μ Q L hLmax hL_mem ht]
+  rw [cvarSublevelObj_apply, hingeBenchmarkProbFun_of_nonneg μ Q L hL hLmax hL_mem ht]
   linarith
 
-/-- **Pointwise `CVaR` variational inequality (kernel-integral form)**: under
-`CountableOrCountablyGenerated ℳ 𝒳`, for `0 < Lmax`, `L` taking values in `[0, Lmax]`,
-`α ∈ (0, 1)`, and `t ≥ 0`,
-`cvarSublevelObj f (∫⁻ m, fDiv f (κ m) Q ∂μ) Lmax α (hingeBenchmarkProbFun μ Q L hLmax hL_mem) t ≤
+/-- **Pointwise `CVaR` variational inequality (kernel-integral form)**: on arbitrary measurable
+spaces, for `0 < Lmax`, `L` taking values in `[0, Lmax]`, `α ∈ (0, 1)`, and `t ≥ 0`,
+`cvarSublevelObj f (∫⁻ m, csiszarFDiv f (κ m) Q ∂μ) Lmax α
+  (hingeBenchmarkProbFun μ Q L hL hLmax hL_mem) t ≤
 t + (1 - α)⁻¹ * hingeExcessExpectation (μ ⊗ₘ κ) L t`. -/
 theorem cvarSublevelObj_le_rockafellarUryasevObj_kernel {ℳ 𝒳 : Type*}
     [MeasurableSpace ℳ] [MeasurableSpace 𝒳]
-    [MeasurableSpace.CountableOrCountablyGenerated ℳ 𝒳]
     {f : ℝ → ℝ} (hf : ConvexOn ℝ (Set.Ioi 0) f) (hf1 : f 1 = 0)
     (μ : Measure ℳ) [IsProbabilityMeasure μ]
     (κ : Kernel ℳ 𝒳) [IsMarkovKernel κ]
@@ -345,11 +269,12 @@ theorem cvarSublevelObj_le_rockafellarUryasevObj_kernel {ℳ 𝒳 : Type*}
     {Lmax : ℝ} (hLmax : 0 < Lmax) (hL_mem : ∀ p, L p ∈ Set.Icc (0 : ℝ) Lmax)
     {α : ℝ} (hα : α ∈ Set.Ioo (0 : ℝ) 1)
     {t : ℝ} (ht : 0 ≤ t) :
-    cvarSublevelObj f (∫⁻ m, fDiv f (κ m) Q ∂μ) Lmax α
-        (hingeBenchmarkProbFun μ Q L hLmax hL_mem) t ≤
-      t + (1 - α)⁻¹ * hingeExcessExpectation (μ ⊗ₘ κ) L t := by
-  rw [← fDiv_compProd_prod_const hf hf1 μ κ Q]
-  exact cvarSublevelObj_le_rockafellarUryasevObj hf hf1 μ κ Q L hL hLmax hL_mem hα ht
+    cvarSublevelObj f (∫⁻ m, csiszarFDiv f (κ m) Q ∂μ) Lmax α
+        (hingeBenchmarkProbFun μ Q L hL hLmax hL_mem) t ≤
+      t + (1 - α)⁻¹ * hingeExcessExpectation (μ ⊗ₘ κ) L t :=
+  (cvarSublevelObj_anti_B hf1 (csiszarFDiv_compProd_prod_le hf hf1 μ κ Q)
+    hLmax hα _ t).trans
+    (cvarSublevelObj_le_rockafellarUryasevObj hf hf1 μ κ Q L hL hLmax hL_mem hα ht)
 
 private lemma cvarSublevelObj_nonneg {f : ℝ → ℝ} {B : ℝ≥0∞} {Lmax α : ℝ}
     (hLmax : 0 < Lmax) (hα : α ∈ Set.Ioo (0 : ℝ) 1) (b : ℝ → unitInterval)
@@ -357,12 +282,12 @@ private lemma cvarSublevelObj_nonneg {f : ℝ → ℝ} {B : ℝ≥0∞} {Lmax α
     0 ≤ cvarSublevelObj f B Lmax α b t := by
   rw [cvarSublevelObj_apply]
   exact add_nonneg ht (mul_nonneg (div_nonneg hLmax.le (sub_pos.mpr hα.2).le)
-    (binaryFDivSublevelInf_mem_Icc f B (b t)).1)
+    (csiszarBinaryFDivSublevelInf_mem_Icc f B (b t)).1)
 
 /-- **Bayesian `CVaR` lower bound via generalized interactive Fano (compact interval infimum)**:
 for `0 < Lmax`, measurable loss `L` taking values in `[0, Lmax]`, and `α ∈ (0, 1)`,
-`sInf (cvarSublevelObj f (fDiv f (μ ⊗ₘ κ) (μ.prod Q)) Lmax α (hingeBenchmarkProbFun ...) ''
-Set.Icc 0 Lmax) ≤ rvExpectedShortfall (μ ⊗ₘ κ) α L`. -/
+`sInf (cvarSublevelObj f (csiszarFDiv f (μ ⊗ₘ κ) (μ.prod Q)) Lmax α
+  (hingeBenchmarkProbFun ...) '' Set.Icc 0 Lmax) ≤ rvExpectedShortfall (μ ⊗ₘ κ) α L`. -/
 theorem cvar_lower_bt_sInf {ℳ 𝒳 : Type*}
     [MeasurableSpace ℳ] [MeasurableSpace 𝒳]
     {f : ℝ → ℝ} (hf : ConvexOn ℝ (Set.Ioi 0) f) (hf1 : f 1 = 0)
@@ -372,28 +297,51 @@ theorem cvar_lower_bt_sInf {ℳ 𝒳 : Type*}
     (L : ℳ × 𝒳 → ℝ) (hL : Measurable L)
     {Lmax : ℝ} (hLmax : 0 < Lmax) (hL_mem : ∀ p, L p ∈ Set.Icc (0 : ℝ) Lmax)
     {α : ℝ} (hα : α ∈ Set.Ioo (0 : ℝ) 1) :
-    sInf (cvarSublevelObj f (fDiv f (μ ⊗ₘ κ) (μ.prod Q)) Lmax α
-        (hingeBenchmarkProbFun μ Q L hLmax hL_mem) '' Set.Icc 0 Lmax) ≤
+    sInf (cvarSublevelObj f (csiszarFDiv f (μ ⊗ₘ κ) (μ.prod Q)) Lmax α
+        (hingeBenchmarkProbFun μ Q L hL hLmax hL_mem) '' Set.Icc 0 Lmax) ≤
       rvExpectedShortfall (μ ⊗ₘ κ) α L := by
-  let b := hingeBenchmarkProbFun μ Q L hLmax hL_mem
+  let b := hingeBenchmarkProbFun μ Q L hL hLmax hL_mem
   rw [rvExpectedShortfall_eq_sInf_Icc hL hL_mem hα]
   refine le_csInf ⟨_, 0, ⟨le_rfl, hLmax.le⟩, rfl⟩ ?_
   rintro _ ⟨t, ht, rfl⟩
   have hbdd : BddBelow
-      (cvarSublevelObj f (fDiv f (μ ⊗ₘ κ) (μ.prod Q)) Lmax α b '' Set.Icc 0 Lmax) :=
+      (cvarSublevelObj f (csiszarFDiv f (μ ⊗ₘ κ) (μ.prod Q)) Lmax α b '' Set.Icc 0 Lmax) :=
     ⟨0, by rintro _ ⟨s, hs, rfl⟩; exact cvarSublevelObj_nonneg hLmax hα b hs.1⟩
   dsimp only
   rw [← hingeExcessExpectation_apply (μ ⊗ₘ κ) L t]
   exact (csInf_le hbdd ⟨t, ht, rfl⟩).trans
     (cvarSublevelObj_le_rockafellarUryasevObj hf hf1 μ κ Q L hL hLmax hL_mem hα ht.1)
 
+private lemma cvar_lower_bt_sInf_of_le {ℳ 𝒳 : Type*}
+    [MeasurableSpace ℳ] [MeasurableSpace 𝒳]
+    {f : ℝ → ℝ} (hf : ConvexOn ℝ (Set.Ioi 0) f) (hf1 : f 1 = 0)
+    (μ : Measure ℳ) [IsProbabilityMeasure μ]
+    (κ : Kernel ℳ 𝒳) [IsMarkovKernel κ]
+    (Q : Measure 𝒳) [IsProbabilityMeasure Q]
+    (L : ℳ × 𝒳 → ℝ) (hL : Measurable L)
+    {Lmax : ℝ} (hLmax : 0 < Lmax) (hL_mem : ∀ p, L p ∈ Set.Icc (0 : ℝ) Lmax)
+    {α : ℝ} (hα : α ∈ Set.Ioo (0 : ℝ) 1)
+    (B : ℝ≥0∞) (hB : csiszarFDiv f (μ ⊗ₘ κ) (μ.prod Q) ≤ B) :
+    sInf (cvarSublevelObj f B Lmax α
+        (hingeBenchmarkProbFun μ Q L hL hLmax hL_mem) '' Set.Icc 0 Lmax) ≤
+      rvExpectedShortfall (μ ⊗ₘ κ) α L := by
+  let b := hingeBenchmarkProbFun μ Q L hL hLmax hL_mem
+  have hle : sInf (cvarSublevelObj f B Lmax α b '' Set.Icc 0 Lmax) ≤
+      sInf (cvarSublevelObj f (csiszarFDiv f (μ ⊗ₘ κ) (μ.prod Q)) Lmax α b ''
+        Set.Icc 0 Lmax) := by
+    refine le_csInf ⟨_, 0, ⟨le_rfl, hLmax.le⟩, rfl⟩ ?_
+    rintro _ ⟨t, ht, rfl⟩
+    have hbdd : BddBelow (cvarSublevelObj f B Lmax α b '' Set.Icc 0 Lmax) :=
+      ⟨0, by rintro _ ⟨s, hs, rfl⟩; exact cvarSublevelObj_nonneg hLmax hα b hs.1⟩
+    exact (csInf_le hbdd ⟨t, ht, rfl⟩).trans (cvarSublevelObj_anti_B hf1 hB hLmax hα b t)
+  exact hle.trans (cvar_lower_bt_sInf hf hf1 μ κ Q L hL hLmax hL_mem hα)
+
 /-- **Bayesian `CVaR` lower bound via generalized interactive Fano (compact interval infimum,
-kernel-integral form)**: under `CountableOrCountablyGenerated ℳ 𝒳`,
-`sInf (cvarSublevelObj f (∫⁻ m, fDiv f (κ m) Q ∂μ) Lmax α (hingeBenchmarkProbFun ...) ''
+kernel-integral form)**: on arbitrary measurable spaces,
+`sInf (cvarSublevelObj f (∫⁻ m, csiszarFDiv f (κ m) Q ∂μ) Lmax α (hingeBenchmarkProbFun ...) ''
 Set.Icc 0 Lmax) ≤ rvExpectedShortfall (μ ⊗ₘ κ) α L`. -/
 theorem cvar_lower_bt_sInf_kernel {ℳ 𝒳 : Type*}
     [MeasurableSpace ℳ] [MeasurableSpace 𝒳]
-    [MeasurableSpace.CountableOrCountablyGenerated ℳ 𝒳]
     {f : ℝ → ℝ} (hf : ConvexOn ℝ (Set.Ioi 0) f) (hf1 : f 1 = 0)
     (μ : Measure ℳ) [IsProbabilityMeasure μ]
     (κ : Kernel ℳ 𝒳) [IsMarkovKernel κ]
@@ -401,16 +349,16 @@ theorem cvar_lower_bt_sInf_kernel {ℳ 𝒳 : Type*}
     (L : ℳ × 𝒳 → ℝ) (hL : Measurable L)
     {Lmax : ℝ} (hLmax : 0 < Lmax) (hL_mem : ∀ p, L p ∈ Set.Icc (0 : ℝ) Lmax)
     {α : ℝ} (hα : α ∈ Set.Ioo (0 : ℝ) 1) :
-    sInf (cvarSublevelObj f (∫⁻ m, fDiv f (κ m) Q ∂μ) Lmax α
-        (hingeBenchmarkProbFun μ Q L hLmax hL_mem) '' Set.Icc 0 Lmax) ≤
-      rvExpectedShortfall (μ ⊗ₘ κ) α L := by
-  rw [← fDiv_compProd_prod_const hf hf1 μ κ Q]
-  exact cvar_lower_bt_sInf hf hf1 μ κ Q L hL hLmax hL_mem hα
+    sInf (cvarSublevelObj f (∫⁻ m, csiszarFDiv f (κ m) Q ∂μ) Lmax α
+        (hingeBenchmarkProbFun μ Q L hL hLmax hL_mem) '' Set.Icc 0 Lmax) ≤
+      rvExpectedShortfall (μ ⊗ₘ κ) α L :=
+  cvar_lower_bt_sInf_of_le hf hf1 μ κ Q L hL hLmax hL_mem hα _
+    (csiszarFDiv_compProd_prod_le hf hf1 μ κ Q)
 
 /-- **Bayesian `CVaR` lower bound via generalized interactive Fano (`[0, ∞)` infimum)**:
 for `0 < Lmax`, measurable loss `L` taking values in `[0, Lmax]`, and `α ∈ (0, 1)`,
-`sInf (cvarSublevelObj f (fDiv f (μ ⊗ₘ κ) (μ.prod Q)) Lmax α (hingeBenchmarkProbFun ...) ''
-Set.Ici 0) ≤ rvExpectedShortfall (μ ⊗ₘ κ) α L`. -/
+`sInf (cvarSublevelObj f (csiszarFDiv f (μ ⊗ₘ κ) (μ.prod Q)) Lmax α
+  (hingeBenchmarkProbFun ...) '' Set.Ici 0) ≤ rvExpectedShortfall (μ ⊗ₘ κ) α L`. -/
 theorem cvar_lower_bt_sInf_Ici {ℳ 𝒳 : Type*}
     [MeasurableSpace ℳ] [MeasurableSpace 𝒳]
     {f : ℝ → ℝ} (hf : ConvexOn ℝ (Set.Ioi 0) f) (hf1 : f 1 = 0)
@@ -420,12 +368,13 @@ theorem cvar_lower_bt_sInf_Ici {ℳ 𝒳 : Type*}
     (L : ℳ × 𝒳 → ℝ) (hL : Measurable L)
     {Lmax : ℝ} (hLmax : 0 < Lmax) (hL_mem : ∀ p, L p ∈ Set.Icc (0 : ℝ) Lmax)
     {α : ℝ} (hα : α ∈ Set.Ioo (0 : ℝ) 1) :
-    sInf (cvarSublevelObj f (fDiv f (μ ⊗ₘ κ) (μ.prod Q)) Lmax α
-        (hingeBenchmarkProbFun μ Q L hLmax hL_mem) '' Set.Ici 0) ≤
+    sInf (cvarSublevelObj f (csiszarFDiv f (μ ⊗ₘ κ) (μ.prod Q)) Lmax α
+        (hingeBenchmarkProbFun μ Q L hL hLmax hL_mem) '' Set.Ici 0) ≤
       rvExpectedShortfall (μ ⊗ₘ κ) α L := by
-  let b := hingeBenchmarkProbFun μ Q L hLmax hL_mem
-  have hle : sInf (cvarSublevelObj f (fDiv f (μ ⊗ₘ κ) (μ.prod Q)) Lmax α b '' Set.Ici 0) ≤
-      sInf (cvarSublevelObj f (fDiv f (μ ⊗ₘ κ) (μ.prod Q)) Lmax α b '' Set.Icc 0 Lmax) :=
+  let b := hingeBenchmarkProbFun μ Q L hL hLmax hL_mem
+  have hle : sInf (cvarSublevelObj f (csiszarFDiv f (μ ⊗ₘ κ) (μ.prod Q)) Lmax α b '' Set.Ici 0) ≤
+      sInf (cvarSublevelObj f (csiszarFDiv f (μ ⊗ₘ κ) (μ.prod Q)) Lmax α b ''
+        Set.Icc 0 Lmax) :=
     csInf_le_csInf
       ⟨0, by rintro _ ⟨t, ht, rfl⟩; exact cvarSublevelObj_nonneg hLmax hα b ht⟩
       ⟨_, ⟨0, ⟨le_rfl, hLmax.le⟩, rfl⟩⟩
@@ -433,12 +382,11 @@ theorem cvar_lower_bt_sInf_Ici {ℳ 𝒳 : Type*}
   exact hle.trans (cvar_lower_bt_sInf hf hf1 μ κ Q L hL hLmax hL_mem hα)
 
 /-- **Bayesian `CVaR` lower bound via generalized interactive Fano (`[0, ∞)` infimum,
-kernel-integral form)**: under `CountableOrCountablyGenerated ℳ 𝒳`,
-`sInf (cvarSublevelObj f (∫⁻ m, fDiv f (κ m) Q ∂μ) Lmax α (hingeBenchmarkProbFun ...) ''
+kernel-integral form)**: on arbitrary measurable spaces,
+`sInf (cvarSublevelObj f (∫⁻ m, csiszarFDiv f (κ m) Q ∂μ) Lmax α (hingeBenchmarkProbFun ...) ''
 Set.Ici 0) ≤ rvExpectedShortfall (μ ⊗ₘ κ) α L`. -/
 theorem cvar_lower_bt_sInf_Ici_kernel {ℳ 𝒳 : Type*}
     [MeasurableSpace ℳ] [MeasurableSpace 𝒳]
-    [MeasurableSpace.CountableOrCountablyGenerated ℳ 𝒳]
     {f : ℝ → ℝ} (hf : ConvexOn ℝ (Set.Ioi 0) f) (hf1 : f 1 = 0)
     (μ : Measure ℳ) [IsProbabilityMeasure μ]
     (κ : Kernel ℳ 𝒳) [IsMarkovKernel κ]
@@ -446,18 +394,19 @@ theorem cvar_lower_bt_sInf_Ici_kernel {ℳ 𝒳 : Type*}
     (L : ℳ × 𝒳 → ℝ) (hL : Measurable L)
     {Lmax : ℝ} (hLmax : 0 < Lmax) (hL_mem : ∀ p, L p ∈ Set.Icc (0 : ℝ) Lmax)
     {α : ℝ} (hα : α ∈ Set.Ioo (0 : ℝ) 1) :
-    sInf (cvarSublevelObj f (∫⁻ m, fDiv f (κ m) Q ∂μ) Lmax α
-        (hingeBenchmarkProbFun μ Q L hLmax hL_mem) '' Set.Ici 0) ≤
+    sInf (cvarSublevelObj f (∫⁻ m, csiszarFDiv f (κ m) Q ∂μ) Lmax α
+        (hingeBenchmarkProbFun μ Q L hL hLmax hL_mem) '' Set.Ici 0) ≤
       rvExpectedShortfall (μ ⊗ₘ κ) α L := by
-  rw [← fDiv_compProd_prod_const hf hf1 μ κ Q]
-  exact cvar_lower_bt_sInf_Ici hf hf1 μ κ Q L hL hLmax hL_mem hα
+  let b := hingeBenchmarkProbFun μ Q L hL hLmax hL_mem
+  have hle : sInf (cvarSublevelObj f (∫⁻ m, csiszarFDiv f (κ m) Q ∂μ) Lmax α b '' Set.Ici 0) ≤
+      sInf (cvarSublevelObj f (∫⁻ m, csiszarFDiv f (κ m) Q ∂μ) Lmax α b '' Set.Icc 0 Lmax) :=
+    csInf_le_csInf
+      ⟨0, by rintro _ ⟨t, ht, rfl⟩; exact cvarSublevelObj_nonneg hLmax hα b ht⟩
+      ⟨_, ⟨0, ⟨le_rfl, hLmax.le⟩, rfl⟩⟩
+      (Set.image_mono Set.Icc_subset_Ici_self)
+  exact hle.trans (cvar_lower_bt_sInf_kernel hf hf1 μ κ Q L hL hLmax hL_mem hα)
 
-/-- **Bayesian `CVaR` lower bound via generalized interactive Fano (attained minimum)**: when
-`(hingeBenchmarkProb μ Q L hLmax hL_mem le_rfl : ℝ) < 1` or `fDiv f (μ ⊗ₘ κ) (μ.prod Q) = ⊤`,
-`cvarSublevelObj f (fDiv f (μ ⊗ₘ κ) (μ.prod Q)) Lmax α (hingeBenchmarkProbFun ...)` attains its
-minimum over `[0, Lmax]` and `[0, ∞)` at some `tMin ∈ [0, Lmax]`, and that minimum value is at
-most `rvExpectedShortfall (μ ⊗ₘ κ) α L`. -/
-theorem cvar_lower_bt_isMinOn {ℳ 𝒳 : Type*}
+private lemma cvar_lower_bt_isMinOn_of_le {ℳ 𝒳 : Type*}
     [MeasurableSpace ℳ] [MeasurableSpace 𝒳]
     {f : ℝ → ℝ} (hf : ConvexOn ℝ (Set.Ioi 0) f) (hf1 : f 1 = 0)
     (μ : Measure ℳ) [IsProbabilityMeasure μ]
@@ -466,65 +415,51 @@ theorem cvar_lower_bt_isMinOn {ℳ 𝒳 : Type*}
     (L : ℳ × 𝒳 → ℝ) (hL : Measurable L)
     {Lmax : ℝ} (hLmax : 0 < Lmax) (hL_mem : ∀ p, L p ∈ Set.Icc (0 : ℝ) Lmax)
     {α : ℝ} (hα : α ∈ Set.Ioo (0 : ℝ) 1)
-    (hreg : (hingeBenchmarkProb μ Q L hLmax hL_mem le_rfl : ℝ) < 1 ∨
-      fDiv f (μ ⊗ₘ κ) (μ.prod Q) = ⊤) :
+    (B : ℝ≥0∞) (hB : csiszarFDiv f (μ ⊗ₘ κ) (μ.prod Q) ≤ B) :
     ∃ tMin ∈ Set.Icc 0 Lmax,
-      IsMinOn (cvarSublevelObj f (fDiv f (μ ⊗ₘ κ) (μ.prod Q)) Lmax α
-        (hingeBenchmarkProbFun μ Q L hLmax hL_mem)) (Set.Icc 0 Lmax) tMin ∧
-      IsMinOn (cvarSublevelObj f (fDiv f (μ ⊗ₘ κ) (μ.prod Q)) Lmax α
-        (hingeBenchmarkProbFun μ Q L hLmax hL_mem)) (Set.Ici 0) tMin ∧
-      cvarSublevelObj f (fDiv f (μ ⊗ₘ κ) (μ.prod Q)) Lmax α
-        (hingeBenchmarkProbFun μ Q L hLmax hL_mem) tMin ≤
+      IsMinOn (cvarSublevelObj f B Lmax α
+        (hingeBenchmarkProbFun μ Q L hL hLmax hL_mem)) (Set.Icc 0 Lmax) tMin ∧
+      IsMinOn (cvarSublevelObj f B Lmax α
+        (hingeBenchmarkProbFun μ Q L hL hLmax hL_mem)) (Set.Ici 0) tMin ∧
+      cvarSublevelObj f B Lmax α
+        (hingeBenchmarkProbFun μ Q L hL hLmax hL_mem) tMin ≤
         rvExpectedShortfall (μ ⊗ₘ κ) α L := by
-  let b : ℝ → unitInterval := hingeBenchmarkProbFun μ Q L hLmax hL_mem
-  set B : ℝ≥0∞ := fDiv f (μ ⊗ₘ κ) (μ.prod Q)
+  let b : ℝ → unitInterval := hingeBenchmarkProbFun μ Q L hL hLmax hL_mem
   set g : ℝ → ℝ := cvarSublevelObj f B Lmax α b
   have hb_cont_Ici : ContinuousOn (fun t ↦ (b t : ℝ)) (Set.Ici 0) :=
     ((continuous_hingeExcessExpectation (μ.prod Q) hL hLmax.le hL_mem).div_const
       Lmax).continuousOn.congr fun t ht ↦ by
       dsimp [b]
-      rw [coe_hingeBenchmarkProbFun_of_nonneg μ Q L hLmax hL_mem ht, hingeExcessExpectation_apply]
+      rw [coe_hingeBenchmarkProbFun_of_nonneg μ Q L hL hLmax hL_mem ht,
+        hingeExcessExpectation_apply]
   have hb_sub_cont : ContinuousOn b (Set.Icc 0 Lmax) :=
     continuousOn_iff_continuous_domRestrict.mpr
       ((continuousOn_iff_continuous_domRestrict.mp
         (hb_cont_Ici.mono Set.Icc_subset_Ici_self)).subtype_mk _)
   have hlsc_g : LowerSemicontinuousOn g (Set.Icc 0 Lmax) := by
-    rcases hreg with hb0 | hB_top
-    · have hb_lt : ∀ t ∈ Set.Icc 0 Lmax, (b t : ℝ) < 1 := fun t ht ↦ by
-        have hle : (b t : ℝ) ≤ (hingeBenchmarkProb μ Q L hLmax hL_mem le_rfl : ℝ) := by
-          dsimp [b]
-          rw [coe_hingeBenchmarkProbFun_of_nonneg μ Q L hLmax hL_mem ht.1,
-            coe_hingeBenchmarkProb]
-          refine div_le_div_of_nonneg_right ?_ hLmax.le
-          rw [hingeExcessExpectation_def, hingeExcessExpectation_def]
-          exact integral_mono
-            (integrable_hingeExcess (μ.prod Q) hL hLmax.le hL_mem t)
-            (integrable_hingeExcess (μ.prod Q) hL hLmax.le hL_mem 0)
-            fun p ↦ max_le_max_right 0 (sub_le_sub_left ht.1 (L p))
-        exact hle.trans_lt hb0
-      have hcomp := (lowerSemicontinuousOn_binaryFDivSublevelInf hf hf1 B).comp
-        hb_sub_cont hb_lt
-      have hmul := (continuous_const_mul (Lmax / (1 - α))).comp_lowerSemicontinuousOn
-        hcomp (monotone_mul_left_of_nonneg (div_nonneg hLmax.le (sub_pos.mpr hα.2).le))
-      have hg_eq : g = fun t ↦ t + (Lmax / (1 - α)) * binaryFDivSublevelInf f B (b t) :=
-        funext fun t ↦ cvarSublevelObj_apply f B Lmax α b t
-      rw [hg_eq]
-      exact continuousOn_id.lowerSemicontinuousOn.add hmul
-    · have hcont_g : ContinuousOn g (Set.Icc 0 Lmax) :=
-        continuousOn_id.congr fun t _ ↦ by
-          dsimp [g]
-          rw [cvarSublevelObj_apply, hB_top, binaryFDivSublevelInf_top, mul_zero, add_zero]
-      exact hcont_g.lowerSemicontinuousOn
+    have hcomp : LowerSemicontinuousOn
+        (fun t ↦ csiszarBinaryFDivSublevelInf f B (b t)) (Set.Icc 0 Lmax) :=
+      LowerSemicontinuousOn.comp
+        ((lowerSemicontinuous_csiszarBinaryFDivSublevelInf hf hf1 B).lowerSemicontinuousOn
+          Set.univ)
+        hb_sub_cont fun _ _ ↦ Set.mem_univ _
+    have hmul := (continuous_const_mul (Lmax / (1 - α))).comp_lowerSemicontinuousOn
+      hcomp (monotone_mul_left_of_nonneg (div_nonneg hLmax.le (sub_pos.mpr hα.2).le))
+    have hg_eq : g = fun t ↦ t + (Lmax / (1 - α)) * csiszarBinaryFDivSublevelInf f B (b t) :=
+      funext fun t ↦ cvarSublevelObj_apply f B Lmax α b t
+    rw [hg_eq]
+    exact continuousOn_id.lowerSemicontinuousOn.add hmul
   obtain ⟨tMin, htMin_mem, htMin_min⟩ :=
     hlsc_g.exists_isMinOn ⟨0, left_mem_Icc.mpr hLmax.le⟩ isCompact_Icc
   have hg_tail : ∀ t, Lmax ≤ t → g t = t := fun t ht ↦ by
     have hb_zero : b t = 0 := by
       ext
       dsimp [b]
-      rw [coe_hingeBenchmarkProbFun_of_nonneg μ Q L hLmax hL_mem (hLmax.le.trans ht),
+      rw [coe_hingeBenchmarkProbFun_of_nonneg μ Q L hL hLmax hL_mem (hLmax.le.trans ht),
         hingeExcessExpectation_eq_zero_of_le (μ.prod Q) hL_mem ht, zero_div]
     dsimp [g]
-    rw [cvarSublevelObj_apply, hb_zero, binaryFDivSublevelInf_zero hf1 B, mul_zero, add_zero]
+    rw [cvarSublevelObj_apply, hb_zero, csiszarBinaryFDivSublevelInf_zero hf1 B, mul_zero,
+      add_zero]
   have htMin_min_Ici : IsMinOn g (Set.Ici 0) tMin := by
     intro t ht
     rcases le_total t Lmax with ht_le | hLmax_le
@@ -535,57 +470,71 @@ theorem cvar_lower_bt_isMinOn {ℳ 𝒳 : Type*}
     have hle_inf : g tMin ≤ sInf (g '' Set.Icc 0 Lmax) :=
       le_csInf ⟨g 0, 0, left_mem_Icc.mpr hLmax.le, rfl⟩ fun y ⟨t, ht, hy⟩ ↦
         hy ▸ htMin_min ht
-    exact hle_inf.trans (cvar_lower_bt_sInf hf hf1 μ κ Q L hL hLmax hL_mem hα)
+    exact hle_inf.trans (cvar_lower_bt_sInf_of_le hf hf1 μ κ Q L hL hLmax hL_mem hα B hB)
   exact ⟨tMin, htMin_mem, htMin_min, htMin_min_Ici, hle_cvar⟩
 
-/-- **Bayesian `CVaR` lower bound via generalized interactive Fano (attained minimum,
-kernel-integral form)**: under `CountableOrCountablyGenerated ℳ 𝒳`, when
-`(hingeBenchmarkProb μ Q L hLmax hL_mem le_rfl : ℝ) < 1` or `(∫⁻ m, fDiv f (κ m) Q ∂μ) = ⊤`,
-`cvarSublevelObj f (∫⁻ m, fDiv f (κ m) Q ∂μ) Lmax α (hingeBenchmarkProbFun ...)` attains its
-minimum over `[0, Lmax]` and `[0, ∞)` at some `tMin ∈ [0, Lmax]`, bounded above by
+/-- **Bayesian `CVaR` lower bound via generalized interactive Fano (attained minimum)**:
+for any convex `f` on `(0, ∞)` with `f 1 = 0`, `cvarSublevelObj f
+(csiszarFDiv f (μ ⊗ₘ κ) (μ.prod Q)) Lmax α (hingeBenchmarkProbFun ...)` attains its minimum
+over `[0, Lmax]` and `[0, ∞)` at some `tMin ∈ [0, Lmax]`, and that minimum value is at most
 `rvExpectedShortfall (μ ⊗ₘ κ) α L`. -/
-theorem cvar_lower_bt_isMinOn_kernel {ℳ 𝒳 : Type*}
+theorem cvar_lower_bt_isMinOn {ℳ 𝒳 : Type*}
     [MeasurableSpace ℳ] [MeasurableSpace 𝒳]
-    [MeasurableSpace.CountableOrCountablyGenerated ℳ 𝒳]
     {f : ℝ → ℝ} (hf : ConvexOn ℝ (Set.Ioi 0) f) (hf1 : f 1 = 0)
     (μ : Measure ℳ) [IsProbabilityMeasure μ]
     (κ : Kernel ℳ 𝒳) [IsMarkovKernel κ]
     (Q : Measure 𝒳) [IsProbabilityMeasure Q]
     (L : ℳ × 𝒳 → ℝ) (hL : Measurable L)
     {Lmax : ℝ} (hLmax : 0 < Lmax) (hL_mem : ∀ p, L p ∈ Set.Icc (0 : ℝ) Lmax)
-    {α : ℝ} (hα : α ∈ Set.Ioo (0 : ℝ) 1)
-    (hreg : (hingeBenchmarkProb μ Q L hLmax hL_mem le_rfl : ℝ) < 1 ∨
-      (∫⁻ m, fDiv f (κ m) Q ∂μ) = ⊤) :
+    {α : ℝ} (hα : α ∈ Set.Ioo (0 : ℝ) 1) :
     ∃ tMin ∈ Set.Icc 0 Lmax,
-      IsMinOn (cvarSublevelObj f (∫⁻ m, fDiv f (κ m) Q ∂μ) Lmax α
-        (hingeBenchmarkProbFun μ Q L hLmax hL_mem)) (Set.Icc 0 Lmax) tMin ∧
-      IsMinOn (cvarSublevelObj f (∫⁻ m, fDiv f (κ m) Q ∂μ) Lmax α
-        (hingeBenchmarkProbFun μ Q L hLmax hL_mem)) (Set.Ici 0) tMin ∧
-      cvarSublevelObj f (∫⁻ m, fDiv f (κ m) Q ∂μ) Lmax α
-        (hingeBenchmarkProbFun μ Q L hLmax hL_mem) tMin ≤
-        rvExpectedShortfall (μ ⊗ₘ κ) α L := by
-  rw [← fDiv_compProd_prod_const hf hf1 μ κ Q] at hreg ⊢
-  exact cvar_lower_bt_isMinOn hf hf1 μ κ Q L hL hLmax hL_mem hα hreg
+      IsMinOn (cvarSublevelObj f (csiszarFDiv f (μ ⊗ₘ κ) (μ.prod Q)) Lmax α
+        (hingeBenchmarkProbFun μ Q L hL hLmax hL_mem)) (Set.Icc 0 Lmax) tMin ∧
+      IsMinOn (cvarSublevelObj f (csiszarFDiv f (μ ⊗ₘ κ) (μ.prod Q)) Lmax α
+        (hingeBenchmarkProbFun μ Q L hL hLmax hL_mem)) (Set.Ici 0) tMin ∧
+      cvarSublevelObj f (csiszarFDiv f (μ ⊗ₘ κ) (μ.prod Q)) Lmax α
+        (hingeBenchmarkProbFun μ Q L hL hLmax hL_mem) tMin ≤
+        rvExpectedShortfall (μ ⊗ₘ κ) α L :=
+  cvar_lower_bt_isMinOn_of_le hf hf1 μ κ Q L hL hLmax hL_mem hα _ le_rfl
+
+/-- **Bayesian `CVaR` lower bound via generalized interactive Fano (attained minimum,
+kernel-integral form)**: on arbitrary measurable spaces, for any convex `f` on `(0, ∞)` with
+`f 1 = 0`, `cvarSublevelObj f (∫⁻ m, csiszarFDiv f (κ m) Q ∂μ) Lmax α
+(hingeBenchmarkProbFun ...)` attains its minimum over `[0, Lmax]` and `[0, ∞)` at some
+`tMin ∈ [0, Lmax]`, bounded above by `rvExpectedShortfall (μ ⊗ₘ κ) α L`. -/
+theorem cvar_lower_bt_isMinOn_kernel {ℳ 𝒳 : Type*}
+    [MeasurableSpace ℳ] [MeasurableSpace 𝒳]
+    {f : ℝ → ℝ} (hf : ConvexOn ℝ (Set.Ioi 0) f) (hf1 : f 1 = 0)
+    (μ : Measure ℳ) [IsProbabilityMeasure μ]
+    (κ : Kernel ℳ 𝒳) [IsMarkovKernel κ]
+    (Q : Measure 𝒳) [IsProbabilityMeasure Q]
+    (L : ℳ × 𝒳 → ℝ) (hL : Measurable L)
+    {Lmax : ℝ} (hLmax : 0 < Lmax) (hL_mem : ∀ p, L p ∈ Set.Icc (0 : ℝ) Lmax)
+    {α : ℝ} (hα : α ∈ Set.Ioo (0 : ℝ) 1) :
+    ∃ tMin ∈ Set.Icc 0 Lmax,
+      IsMinOn (cvarSublevelObj f (∫⁻ m, csiszarFDiv f (κ m) Q ∂μ) Lmax α
+        (hingeBenchmarkProbFun μ Q L hL hLmax hL_mem)) (Set.Icc 0 Lmax) tMin ∧
+      IsMinOn (cvarSublevelObj f (∫⁻ m, csiszarFDiv f (κ m) Q ∂μ) Lmax α
+        (hingeBenchmarkProbFun μ Q L hL hLmax hL_mem)) (Set.Ici 0) tMin ∧
+      cvarSublevelObj f (∫⁻ m, csiszarFDiv f (κ m) Q ∂μ) Lmax α
+        (hingeBenchmarkProbFun μ Q L hL hLmax hL_mem) tMin ≤
+        rvExpectedShortfall (μ ⊗ₘ κ) α L :=
+  cvar_lower_bt_isMinOn_of_le hf hf1 μ κ Q L hL hLmax hL_mem hα _
+    (csiszarFDiv_compProd_prod_le hf hf1 μ κ Q)
 
 end GeneralCVaRLowerBounds
 
 section KLMixtureCVaRLowerBounds
 
-/-- **KL + mixture explicit `CVaR` lower bound (compact interval infimum)**: for `0 < Lmax`,
-measurable loss `L` taking values in `[0, Lmax]`, `α ∈ (0, 1)`, and finite channel mutual
-information `channelMutualInfo μ κ ≠ ⊤`,
-`sInf (cvarKlMixtureObj Lmax α (channelMutualInfo μ κ).toReal (fun t ↦
-benchmarkTransformExpectation μ (κ ∘ₘ μ) L (hingeTransform Lmax t)) '' Set.Icc 0 Lmax) ≤
-rvExpectedShortfall (μ ⊗ₘ κ) α L`. -/
-theorem cvar_lower_kl_mixture_Icc {ℳ 𝒳 : Type*}
+private lemma cvar_lower_kl_mixture_Icc_of_ge {ℳ 𝒳 : Type*}
     [MeasurableSpace ℳ] [MeasurableSpace 𝒳]
     (μ : Measure ℳ) [IsProbabilityMeasure μ]
     (κ : Kernel ℳ 𝒳) [IsMarkovKernel κ]
     (L : ℳ × 𝒳 → ℝ) (hL : Measurable L)
     {Lmax : ℝ} (hLmax : 0 < Lmax) (hL_mem : ∀ p, L p ∈ Set.Icc (0 : ℝ) Lmax)
     {α : ℝ} (hα : α ∈ Set.Ioo (0 : ℝ) 1)
-    (hfin : channelMutualInfo μ κ ≠ ⊤) :
-    sInf (cvarKlMixtureObj Lmax α (channelMutualInfo μ κ).toReal
+    (Ival : ℝ) (hI_le : channelMutualInfo μ κ ≤ ENNReal.ofReal Ival) :
+    sInf (cvarKlMixtureObj Lmax α Ival
         (fun t ↦ benchmarkTransformExpectation μ (κ ∘ₘ μ) L (hingeTransform Lmax t)) ''
         Set.Icc 0 Lmax) ≤
       rvExpectedShortfall (μ ⊗ₘ κ) α L := by
@@ -594,27 +543,27 @@ theorem cvar_lower_kl_mixture_Icc {ℳ 𝒳 : Type*}
     convexOn_mul_log.subset (Set.Ioi_subset_Ici le_rfl) (convex_Ioi (0 : ℝ))
   have hf1 : f 1 = 0 := by simp [f]
   let Qstar : Measure 𝒳 := κ ∘ₘ μ
-  let Ival : ℝ := (channelMutualInfo μ κ).toReal
   let b : ℝ → ℝ := fun t ↦ benchmarkTransformExpectation μ Qstar L (hingeTransform Lmax t)
-  let bUnit : ℝ → unitInterval := hingeBenchmarkProbFun μ Qstar L hLmax hL_mem
-  have hB_eq : fDiv f (μ ⊗ₘ κ) (μ.prod Qstar) = ENNReal.ofReal Ival := by
-    rw [fDiv_mul_log, ← channelMutualInfo_eq_klDiv_compProd_prod,
-      ENNReal.ofReal_toReal hfin]
+  let bUnit : ℝ → unitInterval := hingeBenchmarkProbFun μ Qstar L hL hLmax hL_mem
+  have hB_le : csiszarFDiv f (μ ⊗ₘ κ) (μ.prod Qstar) ≤ ENNReal.ofReal Ival := by
+    rw [csiszarFDiv_mul_log, ← channelMutualInfo_eq_klDiv_compProd_prod]
+    exact hI_le
   have hpt : ∀ t ∈ Set.Icc 0 Lmax,
       cvarKlMixtureObj Lmax α Ival b t ≤
-        cvarSublevelObj f (fDiv f (μ ⊗ₘ κ) (μ.prod Qstar)) Lmax α bUnit t := by
+        cvarSublevelObj f (csiszarFDiv f (μ ⊗ₘ κ) (μ.prod Qstar)) Lmax α bUnit t := by
     intro t ht
     have hb_match : (bUnit t : ℝ) = b t := by
       dsimp [bUnit, b]
-      rw [coe_hingeBenchmarkProbFun_of_nonneg μ Qstar L hLmax hL_mem ht.1,
+      rw [coe_hingeBenchmarkProbFun_of_nonneg μ Qstar L hL hLmax hL_mem ht.1,
         benchmarkTransformExpectation_hingeTransform]
-    have hpinsker := sub_sqrt_le_binaryFDivSublevelInf_mul_log Ival (bUnit t)
-    rw [hb_match, ← hB_eq] at hpinsker
+    have hpinsker := (sub_sqrt_le_csiszarBinaryFDivSublevelInf_mul_log Ival (bUnit t)).trans
+      (csiszarBinaryFDivSublevelInf_anti hf1 hB_le (bUnit t))
+    rw [hb_match] at hpinsker
     rw [cvarKlMixtureObj_apply, cvarSublevelObj_apply]
     exact add_le_add_right
       (mul_le_mul_of_nonneg_left hpinsker (div_nonneg hLmax.le (sub_pos.mpr hα.2).le)) t
   have hle_sInf : sInf (cvarKlMixtureObj Lmax α Ival b '' Set.Icc 0 Lmax) ≤
-      sInf (cvarSublevelObj f (fDiv f (μ ⊗ₘ κ) (μ.prod Qstar)) Lmax α bUnit ''
+      sInf (cvarSublevelObj f (csiszarFDiv f (μ ⊗ₘ κ) (μ.prod Qstar)) Lmax α bUnit ''
         Set.Icc 0 Lmax) := by
     refine le_csInf ⟨_, 0, ⟨le_rfl, hLmax.le⟩, rfl⟩ ?_
     rintro _ ⟨t, ht, rfl⟩
@@ -627,29 +576,22 @@ theorem cvar_lower_kl_mixture_Icc {ℳ 𝒳 : Type*}
     exact (csInf_le hbdd ⟨t, ht, rfl⟩).trans (hpt t ht)
   exact hle_sInf.trans (cvar_lower_bt_sInf hcvx hf1 μ κ Qstar L hL hLmax hL_mem hα)
 
-/-- **KL + mixture explicit `CVaR` lower bound (attained global minimum on `ℝ`)**: for `0 < Lmax`,
-measurable loss `L` taking values in `[0, Lmax]`, `α ∈ (0, 1)`, and finite channel mutual
-information `channelMutualInfo μ κ ≠ ⊤`,
-`cvarKlMixtureObj Lmax α (channelMutualInfo μ κ).toReal (fun t ↦
-benchmarkTransformExpectation μ (κ ∘ₘ μ) L (hingeTransform Lmax t))` attains a global minimum on
-`ℝ` at some `tMin : ℝ`, and that minimum value is at most `rvExpectedShortfall (μ ⊗ₘ κ) α L`. -/
-theorem cvar_lower_kl_mixture {ℳ 𝒳 : Type*}
+private lemma cvar_lower_kl_mixture_of_ge {ℳ 𝒳 : Type*}
     [MeasurableSpace ℳ] [MeasurableSpace 𝒳]
     (μ : Measure ℳ) [IsProbabilityMeasure μ]
     (κ : Kernel ℳ 𝒳) [IsMarkovKernel κ]
     (L : ℳ × 𝒳 → ℝ) (hL : Measurable L)
     {Lmax : ℝ} (hLmax : 0 < Lmax) (hL_mem : ∀ p, L p ∈ Set.Icc (0 : ℝ) Lmax)
     {α : ℝ} (hα : α ∈ Set.Ioo (0 : ℝ) 1)
-    (hfin : channelMutualInfo μ κ ≠ ⊤) :
+    (Ival : ℝ) (hI_le : channelMutualInfo μ κ ≤ ENNReal.ofReal Ival) :
     ∃ tMin : ℝ,
-      IsMinOn (cvarKlMixtureObj Lmax α (channelMutualInfo μ κ).toReal
+      IsMinOn (cvarKlMixtureObj Lmax α Ival
         (fun t ↦ benchmarkTransformExpectation μ (κ ∘ₘ μ) L (hingeTransform Lmax t)))
         Set.univ tMin ∧
-      cvarKlMixtureObj Lmax α (channelMutualInfo μ κ).toReal
+      cvarKlMixtureObj Lmax α Ival
         (fun t ↦ benchmarkTransformExpectation μ (κ ∘ₘ μ) L (hingeTransform Lmax t)) tMin ≤
         rvExpectedShortfall (μ ⊗ₘ κ) α L := by
   let Qstar : Measure 𝒳 := κ ∘ₘ μ
-  let Ival : ℝ := (channelMutualInfo μ κ).toReal
   let b : ℝ → ℝ := fun t ↦ benchmarkTransformExpectation μ Qstar L (hingeTransform Lmax t)
   let g : ℝ → ℝ := cvarKlMixtureObj Lmax α Ival b
   have hb_eq : ∀ t : ℝ, b t = hingeExcessExpectation (μ.prod Qstar) L t / Lmax := fun t ↦
@@ -728,8 +670,51 @@ theorem cvar_lower_kl_mixture {ℳ 𝒳 : Type*}
     have hle_inf : g tMin ≤ sInf (g '' Set.Icc 0 Lmax) :=
       le_csInf ⟨g 0, 0, left_mem_Icc.mpr hLmax.le, rfl⟩ fun y ⟨t, _, hy⟩ ↦
         hy ▸ htMin_univ (Set.mem_univ t)
-    exact hle_inf.trans (cvar_lower_kl_mixture_Icc μ κ L hL hLmax hL_mem hα hfin)
+    exact hle_inf.trans (cvar_lower_kl_mixture_Icc_of_ge μ κ L hL hLmax hL_mem hα Ival hI_le)
   exact ⟨tMin, htMin_univ, hle_cvar⟩
+
+/-- **KL + mixture explicit `CVaR` lower bound (compact interval infimum)**: for `0 < Lmax`,
+measurable loss `L` taking values in `[0, Lmax]`, `α ∈ (0, 1)`, and finite channel mutual
+information `channelMutualInfo μ κ ≠ ⊤`,
+`sInf (cvarKlMixtureObj Lmax α (channelMutualInfo μ κ).toReal (fun t ↦
+benchmarkTransformExpectation μ (κ ∘ₘ μ) L (hingeTransform Lmax t)) '' Set.Icc 0 Lmax) ≤
+rvExpectedShortfall (μ ⊗ₘ κ) α L`. -/
+theorem cvar_lower_kl_mixture_Icc {ℳ 𝒳 : Type*}
+    [MeasurableSpace ℳ] [MeasurableSpace 𝒳]
+    (μ : Measure ℳ) [IsProbabilityMeasure μ]
+    (κ : Kernel ℳ 𝒳) [IsMarkovKernel κ]
+    (L : ℳ × 𝒳 → ℝ) (hL : Measurable L)
+    {Lmax : ℝ} (hLmax : 0 < Lmax) (hL_mem : ∀ p, L p ∈ Set.Icc (0 : ℝ) Lmax)
+    {α : ℝ} (hα : α ∈ Set.Ioo (0 : ℝ) 1)
+    (hfin : channelMutualInfo μ κ ≠ ⊤) :
+    sInf (cvarKlMixtureObj Lmax α (channelMutualInfo μ κ).toReal
+        (fun t ↦ benchmarkTransformExpectation μ (κ ∘ₘ μ) L (hingeTransform Lmax t)) ''
+        Set.Icc 0 Lmax) ≤
+      rvExpectedShortfall (μ ⊗ₘ κ) α L :=
+  cvar_lower_kl_mixture_Icc_of_ge μ κ L hL hLmax hL_mem hα _ (ENNReal.ofReal_toReal hfin).ge
+
+/-- **KL + mixture explicit `CVaR` lower bound (attained global minimum on `ℝ`)**: for `0 < Lmax`,
+measurable loss `L` taking values in `[0, Lmax]`, `α ∈ (0, 1)`, and finite channel mutual
+information `channelMutualInfo μ κ ≠ ⊤`,
+`cvarKlMixtureObj Lmax α (channelMutualInfo μ κ).toReal (fun t ↦
+benchmarkTransformExpectation μ (κ ∘ₘ μ) L (hingeTransform Lmax t))` attains a global minimum on
+`ℝ` at some `tMin : ℝ`, and that minimum value is at most `rvExpectedShortfall (μ ⊗ₘ κ) α L`. -/
+theorem cvar_lower_kl_mixture {ℳ 𝒳 : Type*}
+    [MeasurableSpace ℳ] [MeasurableSpace 𝒳]
+    (μ : Measure ℳ) [IsProbabilityMeasure μ]
+    (κ : Kernel ℳ 𝒳) [IsMarkovKernel κ]
+    (L : ℳ × 𝒳 → ℝ) (hL : Measurable L)
+    {Lmax : ℝ} (hLmax : 0 < Lmax) (hL_mem : ∀ p, L p ∈ Set.Icc (0 : ℝ) Lmax)
+    {α : ℝ} (hα : α ∈ Set.Ioo (0 : ℝ) 1)
+    (hfin : channelMutualInfo μ κ ≠ ⊤) :
+    ∃ tMin : ℝ,
+      IsMinOn (cvarKlMixtureObj Lmax α (channelMutualInfo μ κ).toReal
+        (fun t ↦ benchmarkTransformExpectation μ (κ ∘ₘ μ) L (hingeTransform Lmax t)))
+        Set.univ tMin ∧
+      cvarKlMixtureObj Lmax α (channelMutualInfo μ κ).toReal
+        (fun t ↦ benchmarkTransformExpectation μ (κ ∘ₘ μ) L (hingeTransform Lmax t)) tMin ≤
+        rvExpectedShortfall (μ ⊗ₘ κ) α L :=
+  cvar_lower_kl_mixture_of_ge μ κ L hL hLmax hL_mem hα _ (ENNReal.ofReal_toReal hfin).ge
 
 /-- **KL + mixture explicit `CVaR` lower bound (global infimum over `ℝ`)**: for `0 < Lmax`,
 measurable loss `L` taking values in `[0, Lmax]`, `α ∈ (0, 1)`, and finite channel mutual
@@ -756,13 +741,12 @@ theorem cvar_lower_kl_mixture_sInf {ℳ 𝒳 : Type*}
     ⟨obj tMin, by rintro _ ⟨t, rfl⟩; exact htMin_univ (Set.mem_univ t)⟩
   exact (csInf_le hbdd ⟨tMin, rfl⟩).trans hle
 
-/-- **KL + mixture explicit `CVaR` lower bound (kernel-expectation form)**: under
-`CountableOrCountablyGenerated ℳ 𝒳`, when `(∫⁻ m, klDiv (κ m) (κ ∘ₘ μ) ∂μ) ≠ ⊤`, the variational
-objective with `(∫⁻ m, klDiv (κ m) (κ ∘ₘ μ) ∂μ).toReal` attains a global minimum on `ℝ` bounded
-above by `rvExpectedShortfall (μ ⊗ₘ κ) α L`. -/
+/-- **KL + mixture explicit `CVaR` lower bound (kernel-expectation form)**: on arbitrary
+measurable spaces, when `(∫⁻ m, klDiv (κ m) (κ ∘ₘ μ) ∂μ) ≠ ⊤`, the variational objective with
+`(∫⁻ m, klDiv (κ m) (κ ∘ₘ μ) ∂μ).toReal` attains a global minimum on `ℝ` bounded above by
+`rvExpectedShortfall (μ ⊗ₘ κ) α L`. -/
 theorem cvar_lower_kl_mixture_kernel {ℳ 𝒳 : Type*}
     [MeasurableSpace ℳ] [MeasurableSpace 𝒳]
-    [MeasurableSpace.CountableOrCountablyGenerated ℳ 𝒳]
     (μ : Measure ℳ) [IsProbabilityMeasure μ]
     (κ : Kernel ℳ 𝒳) [IsMarkovKernel κ]
     (L : ℳ × 𝒳 → ℝ) (hL : Measurable L)
@@ -775,9 +759,9 @@ theorem cvar_lower_kl_mixture_kernel {ℳ 𝒳 : Type*}
         Set.univ tMin ∧
       cvarKlMixtureObj Lmax α (∫⁻ m, klDiv (κ m) (κ ∘ₘ μ) ∂μ).toReal
         (fun t ↦ benchmarkTransformExpectation μ (κ ∘ₘ μ) L (hingeTransform Lmax t)) tMin ≤
-        rvExpectedShortfall (μ ⊗ₘ κ) α L := by
-  rw [← channelMutualInfo_eq_lintegral_klDiv μ κ] at hfin ⊢
-  exact cvar_lower_kl_mixture μ κ L hL hLmax hL_mem hα hfin
+        rvExpectedShortfall (μ ⊗ₘ κ) α L :=
+  cvar_lower_kl_mixture_of_ge μ κ L hL hLmax hL_mem hα _
+    ((channelMutualInfo_le_lintegral_klDiv_general μ κ).trans_eq (ENNReal.ofReal_toReal hfin).symm)
 
 end KLMixtureCVaRLowerBounds
 

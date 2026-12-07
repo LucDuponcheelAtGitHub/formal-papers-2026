@@ -25,7 +25,7 @@ import TauCeti.Analysis.SpecialFunctions.Hyperbolic
 
 This module formalizes Sections 4.1 and 5 (quadratic baseline) of Stephen Wiggins,
 "Symplectic Constraints in Quantum Reaction Dynamics: Squeezed-State Suppression and Candidate
-Width Scales" (`arXiv:2604.10625v1`).
+Width Scales" (`arXiv:2604.10625v2`).
 
 ## Main declarations
 
@@ -46,7 +46,7 @@ Width Scales" (`arXiv:2604.10625v1`).
 ## Source correspondence
 
 Compiled source: `QM_symplectic_camel_Arxiv_resubmission.tex`
-(`arXiv:2604.10625v1`):
+(`arXiv:2604.10625v2`):
 * Sec. 4.1 (L410--L422): `bathEnergyLevel`, `kembleFactor`.
 * `\label{eq:squeezed_number_distribution}` (L426--L432): `squeezedNumberProb`,
   `squeezedNumberProb_even`, `squeezedNumberProb_odd`, `hasSum_squeezedNumberProb`,

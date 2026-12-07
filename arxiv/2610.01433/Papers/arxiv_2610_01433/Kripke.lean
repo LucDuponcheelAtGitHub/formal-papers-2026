@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Yuki Nishimura, "Closure Semantics for Weak
    Modal Logics: Completeness and Representations", arXiv:2610.01433,
-   https://arxiv.org/abs/2610.01433v1. Original paper copyright (c) 2026 the author(s), licensed
+   https://arxiv.org/abs/2610.01433v2. Original paper copyright (c) 2026 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
    statements and proofs translated and formalized in Lean 4; no endorsement by the original
@@ -20,7 +20,7 @@ import Mathlib.Data.Fintype.EquivFin
 # Kripke Representability and Truth-Preserving Translations with Kripke Semantics
 
 This module formalizes Subsection 4.3 (`main.tex:840-1081`) of Yuki Nishimura, *Closure Semantics
-for Weak Modal Logics: Completeness and Representations* (`arXiv:2610.01433v1`), under standard
+for Weak Modal Logics: Completeness and Representations* (`arXiv:2610.01433v2`), under standard
 Lean axioms.
 
 Ordinary relational Kripke frames and models are defined on `SetRel W W` and bridged to

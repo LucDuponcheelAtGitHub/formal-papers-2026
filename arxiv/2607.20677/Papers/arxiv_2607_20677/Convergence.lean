@@ -37,10 +37,10 @@ Theorems 1.2, 3.12, 3.13 and Corollaries 3.14, 3.15 live in
 ## Source correspondence
 
 In `LukPinYan_arxiv.tex` (`arXiv:2607.20677v1`):
-- `\label{alg: BD}` (lines 131–139, 450–453): `IsBDSequenceOn.eq_of_ge`,
+- Algorithm 1 (lines 131–139, 450–453): `IsBDSequenceOn.eq_of_ge`,
   `IsBDSequenceOn.convergesFinitelyOn_of_empty`, `IsBDSequenceOn.mem_of_isGeodesicallyConvex`,
   `isBDSequenceOn_not_convergesFinitely_iff`, `IsBDSequenceOn.dist_succ_eq`.
-- `\label{as: gen assm}` & `\label{lm: proto descent}` (lines 455–515):
+- Assumption 3.1 & Lemma 3.2 (lines 455–515):
   `lemma32_proto_descent_on`, `lemma32_proto_descent`,
   `lemma32_limsup_dirSubderiv_eq_zero_of_bdd`.
 
@@ -512,13 +512,14 @@ theorem lemma32_limsup_dirSubderiv_eq_zero_of_bdd {f : G → WithTop ℝ} {x y :
         (limsup (fun k ↦ dirSubderiv f (x k) (CenteredGeodesic.ofEndpoint (x k) (y k)))
             atTop = 0 ∧
           limsup (fun k ↦ normDirSubderiv f (x k) (CenteredGeodesic.ofEndpoint (x k) (y k)))
-            atTop = 0)) := by
+            atTop = 0 ∧
+          ∀ k : ℕ, normDirSubderiv f (x k) (CenteredGeodesic.ofEndpoint (x k) (y k)) < 0)) := by
   have hmain := lemma32_proto_descent hx0 hbd hbdd hsteps hdec hsuff
   refine ⟨hmain.1, hmain.2.imp id fun ⟨hsup, hneg⟩ ↦ ?_⟩
-  exact ⟨limsup_dirSubderiv_eq_zero_of_bdd_aux hneg hsup hbdd_step, hsup⟩
+  exact ⟨limsup_dirSubderiv_eq_zero_of_bdd_aux hneg hsup hbdd_step, hsup, hneg⟩
 
-/-- Bounded-step refinement of **Lemma 3.2** on a subset `U` when `U ∈ 𝓝 xBar` at any finite
-termination point `xBar` (or directly in case `(ii)`). -/
+/-- Bounded-step refinement of **Lemma 3.2** on a subset `U`, adding `limsup dirSubderiv = 0` in
+case `(ii)`. -/
 theorem lemma32_limsup_dirSubderiv_eq_zero_on_of_bdd {U : Set G} {f : G → WithTop ℝ}
     {x y : ℕ → G} {lam : ℕ → ℝ}
     (hx0 : x 0 ∈ effDom f) (hbd : IsBDSequenceOn U f x y lam)
@@ -540,10 +541,11 @@ theorem lemma32_limsup_dirSubderiv_eq_zero_on_of_bdd {U : Set G} {f : G → With
         (limsup (fun k ↦ dirSubderiv f (x k) (CenteredGeodesic.ofEndpoint (x k) (y k)))
             atTop = 0 ∧
           limsup (fun k ↦ normDirSubderiv f (x k) (CenteredGeodesic.ofEndpoint (x k) (y k)))
-            atTop = 0)) := by
+            atTop = 0 ∧
+          ∀ k : ℕ, normDirSubderiv f (x k) (CenteredGeodesic.ofEndpoint (x k) (y k)) < 0)) := by
   have hmain := lemma32_proto_descent_on hx0 hbd hbdd hsteps hdec hsuff
   refine ⟨hmain.1, hmain.2.imp id fun ⟨hsup, hneg⟩ ↦ ?_⟩
-  exact ⟨limsup_dirSubderiv_eq_zero_of_bdd_aux hneg hsup hbdd_step, hsup⟩
+  exact ⟨limsup_dirSubderiv_eq_zero_of_bdd_aux hneg hsup hbdd_step, hsup, hneg⟩
 
 end Lemma32
 

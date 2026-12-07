@@ -1,11 +1,13 @@
 # Formalization of arXiv:2609.35836 (*A Tight Fractional Version of Generalized Tuza's Conjecture*)
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 ## Source & Attribution
 
 - **Title**: A Tight Fractional Version of Generalized Tuza's Conjecture
 - **Author**: Sichen Wang
 - **Copyright**: Copyright © 2026 Sichen Wang (retained under the Creative Commons Attribution 4.0 International License)
-- **Source**: [arXiv:2609.35836](https://arxiv.org/abs/2609.35836) (`arXiv:2609.35836`, staged from `fractional-tuza.tex`; no separate version metadata file is present in the staged source directory)
+- **Source**: [arXiv:2609.35836v1](https://arxiv.org/abs/2609.35836) (`arXiv:2609.35836`, staged from `fractional-tuza.tex`; no separate version metadata file is present in the staged source directory)
 - **Source Paper License**: [Creative Commons Attribution 4.0 International (CC BY 4.0)](https://creativecommons.org/licenses/by/4.0/) ([legalcode](https://creativecommons.org/licenses/by/4.0/legalcode))
 - **Disclaimer of Warranties**: The underlying source work and this adapted formalization are provided as-is without warranties of any kind (see Section 5 of CC BY 4.0, [https://creativecommons.org/licenses/by/4.0/legalcode](https://creativecommons.org/licenses/by/4.0/legalcode)).
 - **Modifications / Adaptation Notice**: These Lean 4 modules (`Papers/arxiv_2609_35836.lean`, `Papers/arxiv_2609_35836/*.lean`) and companion documentation (`README.md`) are an AI-generated Lean 4 formalization adapted from the source preprint. No endorsement by or affiliation with the original author or copyright holder is implied.

@@ -36,10 +36,11 @@ and defines Hyers–Ulam stability (`HasNablaHUSConstant`, `IsNablaHyersUlamStab
   `Papers.arxiv_2606_02635.isNablaStable_iff_norm_nablaBase_le_one`,
   `Papers.arxiv_2606_02635.isNablaUnstable_iff_one_lt_norm_nablaBase`: Lyapunov equilibrium
   stability definitions and step-base modulus criteria for `x^∇(t) = λ x(t)`.
-- `Papers.arxiv_2606_02635.HasNablaHUSConstant`,
+- `Papers.arxiv_2606_02635.IsLdContinuous`,
+  `Papers.arxiv_2606_02635.HasNablaHUSConstant`,
   `Papers.arxiv_2606_02635.IsNablaHyersUlamStable`,
-  `Papers.arxiv_2606_02635.IsBestNablaHUSConstant`: Hyers–Ulam stability predicates and
-  best-constant API for `x^∇(t) = λ x(t)`.
+  `Papers.arxiv_2606_02635.IsBestNablaHUSConstant`: left-dense continuity (`C_ld`),
+  Hyers–Ulam stability predicates, and best-constant API for `x^∇(t) = λ x(t)`.
 
 ## Source correspondence
 
@@ -48,8 +49,8 @@ Corresponds to `Equilibrium-DashGap.tex`:
   `IsDeltaAsymptoticallyStable`, `IsDeltaUnstable`.
 - Section 2, Remark 2.4: `IsNablaStable`, `IsNablaAsymptoticallyStable`,
   `IsNablaUnstable`.
-- Section 3, Theorems 3.1 & 3.3 (`\label{complexTHM}`, step-base modulus
-  equivalence): `isDeltaAsymptoticallyStable_iff_norm_deltaBase_lt_one`,
+- Section 3, Theorems 3.1 & 3.3 (step-base modulus equivalence):
+  `isDeltaAsymptoticallyStable_iff_norm_deltaBase_lt_one`,
   `isDeltaStable_iff_norm_deltaBase_le_one`, `isDeltaUnstable_iff_one_lt_norm_deltaBase`,
   `isNablaAsymptoticallyStable_iff_norm_nablaBase_lt_one`,
   `isNablaStable_iff_norm_nablaBase_le_one`, `isNablaUnstable_iff_one_lt_norm_nablaBase`.
@@ -390,20 +391,206 @@ theorem IsNablaAsymptoticallyStable.isNablaStable {α β : ℝ} {lam : ℂ}
   rw [isNablaStable_iff_norm_nablaBase_le_one hα hβ hlam]
   exact ((isNablaAsymptoticallyStable_iff_norm_nablaBase_lt_one hα hβ hlam).mp h).le
 
-/-! ### 2. Nabla Hyers–Ulam Stability Definitions and Constant API -/
+/-! ### 2. Left-Dense Continuity (`C_ld`) and Nabla Hyers–Ulam Stability API -/
+
+/-- Predicate that `f : ℝ → ℂ` is left-dense continuous (`C_ld`) on `timeScale α β`: on each
+closed dash `[m (α + β), m (α + β) + α]`, `f` agrees on `(m (α + β), m (α + β) + α]` with a
+function continuous on `[m (α + β), m (α + β) + α]`. -/
+def IsLdContinuous (α β : ℝ) (f : ℝ → ℂ) : Prop :=
+  ∀ m : ℕ, ∃ G : ℝ → ℂ,
+    ContinuousOn G (Set.Icc ((m : ℝ) * (α + β)) ((m : ℝ) * (α + β) + α)) ∧
+      Set.EqOn f G (Set.Ioc ((m : ℝ) * (α + β)) ((m : ℝ) * (α + β) + α))
+
+theorem isLdContinuous_def (α β : ℝ) (f : ℝ → ℂ) :
+    IsLdContinuous α β f =
+      ∀ m : ℕ, ∃ G : ℝ → ℂ,
+        ContinuousOn G (Set.Icc ((m : ℝ) * (α + β)) ((m : ℝ) * (α + β) + α)) ∧
+          Set.EqOn f G (Set.Ioc ((m : ℝ) * (α + β)) ((m : ℝ) * (α + β) + α)) := by rfl
+
+@[simp, grind =]
+theorem isLdContinuous_iff (α β : ℝ) (f : ℝ → ℂ) :
+    IsLdContinuous α β f ↔
+      ∀ m : ℕ, ∃ G : ℝ → ℂ,
+        ContinuousOn G (Set.Icc ((m : ℝ) * (α + β)) ((m : ℝ) * (α + β) + α)) ∧
+          Set.EqOn f G (Set.Ioc ((m : ℝ) * (α + β)) ((m : ℝ) * (α + β) + α)) := by rfl
+
+/-- Any function continuous on `timeScale α β` is `ld`-continuous on `timeScale α β`. -/
+theorem ContinuousOn.isLdContinuous {α β : ℝ} {f : ℝ → ℂ}
+    (hf : ContinuousOn f (timeScale α β)) : IsLdContinuous α β f := fun m ↦
+  ⟨f, hf.mono fun _ hs ↦ by rw [timeScale_def]; exact Set.mem_iUnion.mpr ⟨m, hs⟩,
+    Set.eqOn_refl _ _⟩
+
+/-- Equivalence between `IsLdContinuous` and the Bohner–Peterson topological characterization of
+`C_ld(ℙ_{α, β})`: continuity at every left-dense point and existence of a finite right-sided
+limit at every right-dense point. -/
+theorem isLdContinuous_iff_continuousWithinAt_and_tendsto {α β : ℝ}
+    (hα : 0 < α) (hβ : 0 < β) (f : ℝ → ℂ) :
+    IsLdContinuous α β f ↔
+      (∀ t ∈ timeScale α β, (𝓝[<] t ⊓ Filter.principal (timeScale α β)).NeBot →
+        ContinuousWithinAt f (timeScale α β) t) ∧
+      (∀ t ∈ timeScale α β, (𝓝[>] t ⊓ Filter.principal (timeScale α β)).NeBot →
+        ∃ L : ℂ, Filter.Tendsto f (𝓝[>] t ⊓ Filter.principal (timeScale α β)) (𝓝 L)) := by
+  constructor
+  · intro hf
+    refine ⟨fun t ht hne ↦ ?_, fun t ht hne ↦ ?_⟩
+    · set m := stepIndex α β t
+      set j := stepOffset α β t
+      have hj := stepOffset_mem_Icc hα hβ ht
+      have ht_eq : t = (m : ℝ) * (α + β) + j := (stepIndex_mul_add_stepOffset α β t).symm
+      have hj_pos : 0 < j := by
+        rcases eq_or_lt_of_le hj.1 with hj0 | hpos
+        · exfalso
+          have htm : t = (m : ℝ) * (α + β) := by linarith
+          rcases Nat.eq_zero_or_pos m with hm0 | hmpos
+          · have ht0 : t = 0 := by rw [htm, hm0]; simp
+            rw [ht0] at hne
+            have hemp : (𝓝[<] (0 : ℝ) ⊓ Filter.principal (timeScale α β)) = ⊥ := by
+              rw [Filter.inf_eq_bot_iff]
+              refine ⟨Set.Iio 0, self_mem_nhdsWithin, timeScale α β,
+                Filter.mem_principal_self _, ?_⟩
+              exact Set.eq_empty_iff_forall_notMem.mpr fun s hs ↦
+                not_le_of_gt hs.1 (nonneg_of_mem_timeScale hα.le hβ.le hs.2)
+            exact hne.ne hemp
+          · have hemp : (𝓝[<] t ⊓ Filter.principal (timeScale α β)) = ⊥ := by
+              rw [Filter.inf_eq_bot_iff]
+              refine ⟨Set.Ioo (t - β) t, ?_, timeScale α β, Filter.mem_principal_self _, ?_⟩
+              · rw [mem_nhdsWithin_iff_exists_mem_nhds_inter]
+                exact ⟨Set.Ioo (t - β) (t + 1), Ioo_mem_nhds (by linarith) (by linarith),
+                  fun s hs ↦ ⟨hs.1.1, hs.2⟩⟩
+              · refine Set.eq_empty_iff_forall_notMem.mpr fun s hs ↦ ?_
+                have hmem : s ∈ timeScale α β ∩ Set.Ioo ((m : ℝ) * (α + β) - β)
+                    ((m : ℝ) * (α + β) + α + β) :=
+                  ⟨hs.2, by linarith [hs.1.1], by linarith [hs.1.2]⟩
+                rw [timeScale_inter_Ioo_eq_Icc hα hβ m] at hmem
+                linarith [hmem.1, hs.1.2]
+            exact hne.ne hemp
+        · exact hpos
+      obtain ⟨G, hG_cont, hG_eq⟩ := hf m
+      have ht_Icc : t ∈ Set.Icc ((m : ℝ) * (α + β)) ((m : ℝ) * (α + β) + α) :=
+        ⟨by linarith, by linarith [hj.2]⟩
+      have ht_Ioc : t ∈ Set.Ioc ((m : ℝ) * (α + β)) ((m : ℝ) * (α + β) + α) :=
+        ⟨by linarith, by linarith [hj.2]⟩
+      rw [ContinuousWithinAt, nhdsWithin_timeScale_eq_nhdsWithin_Icc hα hβ ht_Icc]
+      refine (hG_cont t ht_Icc).congr_of_eventuallyEq ?_ (hG_eq ht_Ioc)
+      filter_upwards [nhdsWithin_le_nhds (Ioi_mem_nhds (by linarith : (m : ℝ) * (α + β) < t)),
+        self_mem_nhdsWithin] with s hs_gt hs_Icc
+      exact hG_eq ⟨hs_gt, hs_Icc.2⟩
+    · set m := stepIndex α β t
+      set j := stepOffset α β t
+      have hj := stepOffset_mem_Icc hα hβ ht
+      have ht_eq : t = (m : ℝ) * (α + β) + j := (stepIndex_mul_add_stepOffset α β t).symm
+      have hj_lt : j < α := by
+        rcases eq_or_lt_of_le hj.2 with hjα | hlt
+        · exfalso
+          have htm : t = (m : ℝ) * (α + β) + α := by linarith
+          have hemp : (𝓝[>] t ⊓ Filter.principal (timeScale α β)) = ⊥ := by
+            rw [Filter.inf_eq_bot_iff]
+            refine ⟨Set.Ioo t (t + β), ?_, timeScale α β, Filter.mem_principal_self _, ?_⟩
+            · rw [mem_nhdsWithin_iff_exists_mem_nhds_inter]
+              exact ⟨Set.Ioo (t - 1) (t + β), Ioo_mem_nhds (by linarith) (by linarith),
+                fun s hs ↦ ⟨hs.2, hs.1.2⟩⟩
+            · refine Set.eq_empty_iff_forall_notMem.mpr fun s hs ↦ ?_
+              have hmem : s ∈ timeScale α β ∩ Set.Ioo ((m : ℝ) * (α + β) - β)
+                  ((m : ℝ) * (α + β) + α + β) :=
+                ⟨hs.2, by linarith [hs.1.1], by linarith [hs.1.2]⟩
+              rw [timeScale_inter_Ioo_eq_Icc hα hβ m] at hmem
+              linarith [hmem.2, hs.1.1]
+          exact hne.ne hemp
+        · exact hlt
+      obtain ⟨G, hG_cont, hG_eq⟩ := hf m
+      refine ⟨G t, ?_⟩
+      have ht_Icc : t ∈ Set.Icc ((m : ℝ) * (α + β)) ((m : ℝ) * (α + β) + α) :=
+        ⟨by linarith [hj.1], by linarith [hj.2]⟩
+      have hG_tend : Filter.Tendsto G (𝓝[>] t ⊓ Filter.principal (timeScale α β)) (𝓝 (G t)) := by
+        refine (hG_cont t ht_Icc).tendsto.mono_left ?_
+        rw [← nhdsWithin_timeScale_eq_nhdsWithin_Icc hα hβ ht_Icc, nhdsWithin]
+        exact inf_le_inf_right _ nhdsWithin_le_nhds
+      refine hG_tend.congr' ?_
+      have hsub_mem : Set.Ioo t ((m : ℝ) * (α + β) + α) ∈
+          𝓝[>] t ⊓ Filter.principal (timeScale α β) := by
+        refine Filter.mem_inf_of_left ?_
+        rw [mem_nhdsWithin_iff_exists_mem_nhds_inter]
+        exact ⟨Set.Iio ((m : ℝ) * (α + β) + α), Iio_mem_nhds (by linarith),
+          fun s hs ↦ ⟨hs.2, hs.1⟩⟩
+      filter_upwards [hsub_mem] with s hs
+      exact (hG_eq ⟨by linarith [hj.1, hs.1], hs.2.le⟩).symm
+  · rintro ⟨hleft, hright⟩ m
+    set a : ℝ := (m : ℝ) * (α + β)
+    set b : ℝ := (m : ℝ) * (α + β) + α
+    have ha_mem : a ∈ timeScale α β := mul_period_mem_timeScale hα.le m
+    have ha_neBot : (𝓝[>] a ⊓ Filter.principal (timeScale α β)).NeBot := by
+      have h_tend : Filter.Tendsto (fun n : ℕ ↦ a + α / ((n + 2 : ℕ) : ℝ))
+          Filter.atTop (𝓝[>] a ⊓ Filter.principal (timeScale α β)) := by
+        refine Filter.tendsto_inf.mpr
+          ⟨tendsto_nhdsWithin_of_tendsto_nhds_of_eventually_within _ ?_ ?_, ?_⟩
+        · simpa using tendsto_const_nhds.add
+            ((tendsto_const_div_atTop_nhds_zero_nat α).comp (Filter.tendsto_add_atTop_nat 2))
+        · exact Filter.Eventually.of_forall fun n ↦ lt_add_of_pos_right a (by positivity)
+        · rw [Filter.tendsto_principal]
+          exact Filter.Eventually.of_forall fun n ↦ mem_timeScale_of_mem_Icc m
+            ⟨by positivity, div_le_self hα.le (by norm_cast; omega)⟩
+      exact h_tend.neBot
+    obtain ⟨L, hL⟩ := hright a ha_mem ha_neBot
+    refine ⟨fun s ↦ if s = a then L else f s, ?_, fun s hs ↦ by simp [hs.1.ne']⟩
+    intro t ht
+    rcases eq_or_lt_of_le ht.1 with rfl | ht_gt
+    · rw [ContinuousWithinAt, ite_eq_left rfl]
+      rw [Metric.tendsto_nhds] at hL ⊢
+      intro ε hε
+      have hL' := hL ε hε
+      rw [Filter.Eventually, Filter.mem_inf_iff] at hL'
+      rcases hL' with ⟨U, hU, V, hV, hsub⟩
+      rw [mem_nhdsWithin_iff_exists_mem_nhds_inter] at hU
+      rcases hU with ⟨W, hW, hWU⟩
+      rw [Filter.mem_principal] at hV
+      filter_upwards [nhdsWithin_le_nhds hW, self_mem_nhdsWithin] with s hsW hs_Icc
+      rcases eq_or_lt_of_le hs_Icc.1 with rfl | hs_gt
+      · simpa using hε
+      · rw [ite_eq_right hs_gt.ne']
+        have hs_T : s ∈ timeScale α β := by
+          rw [timeScale_def]; exact Set.mem_iUnion.mpr ⟨m, hs_Icc⟩
+        have hs_inter : s ∈ U ∩ V := ⟨hWU ⟨hsW, hs_gt⟩, hV hs_T⟩
+        rw [← hsub] at hs_inter
+        exact hs_inter
+    · have ht_T : t ∈ timeScale α β := by
+        rw [timeScale_def]; exact Set.mem_iUnion.mpr ⟨m, ht⟩
+      have ht_neBot : (𝓝[<] t ⊓ Filter.principal (timeScale α β)).NeBot := by
+        have h_tend : Filter.Tendsto (fun n : ℕ ↦ t - (t - a) / ((n + 2 : ℕ) : ℝ))
+            Filter.atTop (𝓝[<] t ⊓ Filter.principal (timeScale α β)) := by
+          refine Filter.tendsto_inf.mpr
+            ⟨tendsto_nhdsWithin_of_tendsto_nhds_of_eventually_within _ ?_ ?_, ?_⟩
+          · simpa using tendsto_const_nhds.sub
+              ((tendsto_const_div_atTop_nhds_zero_nat (t - a)).comp
+                (Filter.tendsto_add_atTop_nat 2))
+          · exact Filter.Eventually.of_forall fun n ↦
+              sub_lt_self t (div_pos (sub_pos.mpr ht_gt) (by positivity))
+          · rw [Filter.tendsto_principal]
+            refine Filter.Eventually.of_forall fun n ↦ ?_
+            have hle : (t - a) / ((n + 2 : ℕ) : ℝ) ≤ t - a :=
+              div_le_self (sub_pos.mpr ht_gt).le (by norm_cast; omega)
+            rw [timeScale_def]
+            exact Set.mem_iUnion.mpr ⟨m, by dsimp [a] at hle ⊢; linarith,
+              (sub_lt_self t (div_pos (sub_pos.mpr ht_gt) (by positivity))).le.trans ht.2⟩
+        exact h_tend.neBot
+      have hcont : ContinuousWithinAt f (Set.Icc a b) t := by
+        have hc := hleft t ht_T ht_neBot
+        rwa [ContinuousWithinAt, nhdsWithin_timeScale_eq_nhdsWithin_Icc hα hβ ht] at hc
+      refine hcont.congr_of_eventuallyEq ?_ (ite_eq_right ht_gt.ne')
+      filter_upwards [nhdsWithin_le_nhds (Ioi_mem_nhds ht_gt)] with s hs_gt
+      exact ite_eq_right hs_gt.ne'
 
 /-- Predicate that `K > 0` is a Hyers–Ulam stability (HUS) constant for the nabla dynamic equation
 `x^∇(t) = λ x(t)` on `timeScale α β` (for `C^1_ld` test functions `φ`). -/
 def HasNablaHUSConstant (α β : ℝ) (lam : ℂ) (K : ℝ) : Prop :=
   0 < K ∧ ∀ ε > 0, ∀ φ : ℝ → ℂ, IsNablaDifferentiableOn α β φ →
-    ContinuousOn (nablaDeriv α β φ) (timeScale α β) →
+    IsLdContinuous α β (nablaDeriv α β φ) →
     (∀ t ∈ timeScale α β, ‖nablaDeriv α β φ t - lam * φ t‖ ≤ ε) →
       ∃ x : ℝ → ℂ, IsNablaSolution α β lam x ∧ ∀ t ∈ timeScale α β, ‖φ t - x t‖ ≤ K * ε
 
 theorem hasNablaHUSConstant_def (α β : ℝ) (lam : ℂ) (K : ℝ) :
     HasNablaHUSConstant α β lam K =
       (0 < K ∧ ∀ ε > 0, ∀ φ : ℝ → ℂ, IsNablaDifferentiableOn α β φ →
-        ContinuousOn (nablaDeriv α β φ) (timeScale α β) →
+        IsLdContinuous α β (nablaDeriv α β φ) →
         (∀ t ∈ timeScale α β, ‖nablaDeriv α β φ t - lam * φ t‖ ≤ ε) →
           ∃ x : ℝ → ℂ, IsNablaSolution α β lam x ∧
             ∀ t ∈ timeScale α β, ‖φ t - x t‖ ≤ K * ε) := by rfl
@@ -412,7 +599,7 @@ theorem hasNablaHUSConstant_def (α β : ℝ) (lam : ℂ) (K : ℝ) :
 theorem hasNablaHUSConstant_iff (α β : ℝ) (lam : ℂ) (K : ℝ) :
     HasNablaHUSConstant α β lam K ↔
       0 < K ∧ ∀ ε > 0, ∀ φ : ℝ → ℂ, IsNablaDifferentiableOn α β φ →
-        ContinuousOn (nablaDeriv α β φ) (timeScale α β) →
+        IsLdContinuous α β (nablaDeriv α β φ) →
         (∀ t ∈ timeScale α β, ‖nablaDeriv α β φ t - lam * φ t‖ ≤ ε) →
           ∃ x : ℝ → ℂ, IsNablaSolution α β lam x ∧
             ∀ t ∈ timeScale α β, ‖φ t - x t‖ ≤ K * ε := by rfl

@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Michael Bücker, "The price of a weak shadow
    variable: inference under nonignorable missingness as relevance vanishes", arXiv:2610.14695
-   (v1), https://arxiv.org/abs/2610.14695. Original paper copyright (c) 2026 the author(s),
+   (v3), https://arxiv.org/abs/2610.14695. Original paper copyright (c) 2026 the author(s),
    licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without
    warranties (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications:
    mathematical statements and proofs translated and formalized in Lean 4; no endorsement by the
@@ -22,11 +22,11 @@ import Mathlib.Probability.Independence.Integration
 /-!
 # Representer Influence Function Variance Order and Threshold Scaling
 
-This module completes the relevance-order analysis in Section 5.3 (`\label{thm-orders}`,
-`\label{eq-orders}` Order 2, `\label{eq-threshold}`, `manuscript.tex:1244-1257, 1287-1294,
-1303-1316`) and the leading asymptotic variance formula `σ₀² = κ / (n ρ²)` (`\label{prp-sdlambda}`)
+This module completes the relevance-order analysis in Section 5.3 (Theorem 5.1,
+eq. (17) Order 2, eq. (19), `manuscript.tex:1247-1260, 1280-1293,
+1339-1352`) and the leading asymptotic variance formula `σ₀² = κ / (n ρ²)` (Proposition 5.2)
 of Michael Bücker's "The price of a weak shadow variable: inference under nonignorable missingness
-as relevance vanishes" (`arXiv:2610.14695v1`):
+as relevance vanishes" (`arXiv:2610.14695v3`):
 
 - **Exact `ρ`-free influence decomposition (`representerIF_relevance_decomp`)**:
   under `relevanceSieve ρ S ν b₀ k`, splitting `IF(ω) = IF_base(ω) + (√(1 - ρ²) / ρ) IF_noise(ω)`
@@ -57,7 +57,7 @@ open scoped Topology ProbabilityTheory ENNReal
 section InfluenceDecomposition
 
 /-- Baseline `ρ`-free component `IF_base` of the representer influence function under the
-continuous relevance parametrization (`\label{thm-orders}`). -/
+continuous relevance parametrization (Theorem 5.1). -/
 @[expose] noncomputable def representerIFBase {Ω κ B : Type*} {d₁ d₂ : ℕ} [MeasurableSpace Ω]
     (P : Measure Ω) (R : Ω → ℝ) (a : Ω → Fin d₁ ⊕ Fin d₂ → ℝ)
     (b₀ : Ω → Fin d₁ → ℝ) (k : Ω → Fin d₂ → ℝ) (S : Ω → ℝ)
@@ -97,7 +97,7 @@ theorem representerIFBase_apply {Ω κ B : Type*} {d₁ d₂ : ℕ} [MeasurableS
         R ω * (ψ ω β₀ j - δ_tilde₀ j) * (a ω ⬝ᵥ q_tilde) := rfl
 
 /-- Centered `ν`-linear noise component `IF_noise` in
-`IF = IF_base + (√(1 - ρ²) / ρ) IF_noise` (`\label{thm-orders}`). -/
+`IF = IF_base + (√(1 - ρ²) / ρ) IF_noise` (Theorem 5.1). -/
 @[expose] noncomputable def representerIFNoise {Ω κ B : Type*} {d₁ d₂ : ℕ} [MeasurableSpace Ω]
     (P : Measure Ω) (R : Ω → ℝ) (a : Ω → Fin d₁ ⊕ Fin d₂ → ℝ)
     (b₀ : Ω → Fin d₁ → ℝ) (k : Ω → Fin d₂ → ℝ) (S ν : Ω → ℝ)
@@ -134,7 +134,7 @@ theorem representerIFNoise_apply {Ω κ B : Type*} {d₁ d₂ : ℕ} [Measurable
       ((1 - R ω) - R ω * (a ω ⬝ᵥ q_tilde)) * (C₂ᵀ *ᵥ (fun r ↦ ν ω * k ω r)) j := rfl
 
 /-- **Exact pointwise decomposition of the representer influence function**
-(`\label{thm-orders}`, `manuscript.tex:1287-1294`): for `ρ ≠ 0`,
+(Theorem 5.1, `manuscript.tex:1280-1293`): for `ρ ≠ 0`,
 `representerIF ... ω j =
   representerIFBase ... ω j + (√(1 - ρ²) / ρ) * representerIFNoise ... ω j`. -/
 theorem representerIF_relevance_decomp {Ω κ B : Type*} {d₁ d₂ : ℕ} [MeasurableSpace Ω]
@@ -393,7 +393,7 @@ private lemma measurable_noiseUnitFactor_coord {κ B : Type*} {d₁ d₂ : ℕ}
   dsimp only [Matrix.mulVec, dotProduct]
   fun_prop
 
-/-- **Zero expectation of `H⁻¹ *ᵥ IF_noise`** (`\label{thm-orders}`): since `ν` is centered and
+/-- **Zero expectation of `H⁻¹ *ᵥ IF_noise`** (Theorem 5.1): since `ν` is centered and
 independent of `(R, a, b₀, k, S, ψ(β₀))`, `E[H⁻¹ *ᵥ representerIFNoise] = 0`. -/
 theorem integral_mulVec_representerIFNoise_eq_zero {Ω κ B : Type*} {d₁ d₂ : ℕ}
     [MeasurableSpace Ω] [Fintype κ] [DecidableEq κ] {P : Measure Ω} [IsProbabilityMeasure P]
@@ -416,7 +416,7 @@ theorem integral_mulVec_representerIFNoise_eq_zero {Ω κ B : Type*} {d₁ d₂ 
   rw [heq]
   exact (integral_relevanceNoise_mul_eq_zero hν_indep hν_int hν_mean hφ_meas hg_int).2
 
-/-- **Exact orthogonality between `H⁻¹ *ᵥ IF_base` and `H⁻¹ *ᵥ IF_noise`** (`\label{thm-orders}`):
+/-- **Exact orthogonality between `H⁻¹ *ᵥ IF_base` and `H⁻¹ *ᵥ IF_noise`** (Theorem 5.1):
 every entry `(i, j)` of their cross-covariance vanishes. -/
 theorem cov_mulVec_representerIFBase_representerIFNoise_eq_zero {Ω κ B : Type*} {d₁ d₂ : ℕ}
     [MeasurableSpace Ω] [Fintype κ] [DecidableEq κ] {P : Measure Ω} [IsProbabilityMeasure P]
@@ -525,7 +525,7 @@ private lemma covMatrix_map_smul_add_local {Ω κ : Type*} [MeasurableSpace Ω] 
     ProbabilityTheory.covariance_comm (fun ω ↦ R ω i) (fun ω ↦ L ω j)]
   ring
 
-/-- **Exact covariance matrix decomposition** (`\label{thm-orders}`, `manuscript.tex:1287-1294`):
+/-- **Exact covariance matrix decomposition** (Theorem 5.1, `manuscript.tex:1280-1293`):
 for all `ρ ∈ (0, 1]`,
 `covMatrix(P.map (H⁻¹ *ᵥ IF)) =
   covMatrix(P.map (H⁻¹ *ᵥ IF_base)) + ((1 - ρ²) / ρ²) • covMatrix(P.map (H⁻¹ *ᵥ IF_noise))`. -/
@@ -601,8 +601,8 @@ end CovarianceDecomposition
 
 section StandardDeviationOrder
 
-/-- **Order 2 of Theorem `thm-orders` (`\label{thm-orders}`, `\label{eq-orders}`, and
-`σ₀² = κ / (n ρ²)` in `\label{prp-sdlambda}`)**:
+/-- **Order 2 of Theorem 5.1 ( eq. (17), and
+`σ₀² = κ / (n ρ²)` in Proposition 5.2)**:
 exact variance decomposition, two-sided `O(n⁻¹ᐟ² / ρ)` standard deviation bounds, and small-`ρ`
 asymptotic limit `ρ² tr(var(H⁻¹ IF)) → κ_var` as `ρ → 0⁺`. -/
 theorem orders_representerIF_sd {Ω κ B : Type*} {d₁ d₂ : ℕ} [MeasurableSpace Ω]
@@ -722,8 +722,8 @@ theorem orders_representerIF_sd {Ω κ B : Type*} {d₁ d₂ : ℕ} [MeasurableS
     rw [htr_eq hρ]
     field_simp [hρ.1.ne']
 
-/-- **Relevance cancellation in the bias-to-standard-deviation ratio** (`\label{eq-threshold}`,
-`manuscript.tex:1303-1316`): combining `orders_popEstimatingFn` (`‖G_λ(β₀)‖ ≍ λ / ρ`) and
+/-- **Relevance cancellation in the bias-to-standard-deviation ratio** (eq. (19),
+`manuscript.tex:1339-1352`): combining `orders_popEstimatingFn` (`‖G_λ(β₀)‖ ≍ λ / ρ`) and
 `orders_representerIF_sd` (`sd₀(n, ρ) ≍ n⁻¹ᐟ² / ρ`) yields `ρ`-free constants `K_lo, K_hi > 0`
 such that `K_lo * (λ √n) ≤ ‖G_λ(β₀)‖ / sd₀(n, ρ) ≤ K_hi * (λ √n)` uniformly for `ρ ∈ (0, ρ₀]`
 and `0 ≤ λ ≤ c₀ ρ`. -/

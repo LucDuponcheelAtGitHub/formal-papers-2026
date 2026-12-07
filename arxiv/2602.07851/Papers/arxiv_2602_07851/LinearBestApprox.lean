@@ -2,8 +2,8 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Regina S. Burachik, Bethany I. Caldwell, C.
    Yalçın Kaya, Walaa M. Moursi, "Best Approximation Optimal Control for Infeasible Double
-   Integrator and Douglas--Rachford Algorithm", arXiv:2602.07851,
-   https://arxiv.org/abs/2602.07851. Original paper copyright (c) 2026 the author(s), licensed
+   Integrator and Douglas--Rachford Algorithm", arXiv:2602.07851v2,
+   https://arxiv.org/abs/2602.07851v2. Original paper copyright (c) 2026 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
    statements and proofs translated and formalized in Lean 4; no endorsement by the original
@@ -20,6 +20,8 @@ import Mathlib.Analysis.CStarAlgebra.Matrix
 import Mathlib.Analysis.Convex.Uniform
 import Mathlib.Analysis.InnerProductSpace.Calculus
 import Mathlib.Analysis.InnerProductSpace.Dual
+import Mathlib.Analysis.SpecialFunctions.ExpDeriv
+import Mathlib.MeasureTheory.Integral.IntervalIntegral.FundThmCalculus
 import TauCeti.Analysis.Convex.Uniform.Basic
 import TauCeti.Analysis.Normed.Module.Dual.Reflexive.WeakCompact
 import TauCeti.Analysis.Normed.Module.WeakSpace.SeqCompact
@@ -27,47 +29,46 @@ import TauCeti.Analysis.Normed.Module.WeakSpace.SeqCompact
 /-!
 # Best Approximation Pairs, Problem `(Pf)`, Hilbert Projection, and Componentwise Controllability
 
-Formalization of Sections 2.2–2.4 (`\label{subsec:controllability}`, `\label{subsec:best_approx}`,
-lines 247–333) of Burachik--Caldwell--Kaya--Moursi (*Best Approximation Optimal Control for
-Infeasible Double Integrator and Douglas--Rachford Algorithm*, `arXiv:2602.07851`):
+Formalization of Sections 2.2–2.4 (lines 247–333) of Burachik--Caldwell--Kaya--Moursi
+(*Best Approximation Optimal Control for Infeasible Double Integrator and Douglas--Rachford
+Algorithm*, `arXiv:2602.07851v2`):
 
-1. Best approximation pairs (`\eqref{prob:min_dist}`), gap vector `v = u_A - u_B` (`\eqref{gap_v}`),
+1. Best approximation pairs (eq. (9)), gap vector `v = u_A - u_B` (eq. (10)),
    and exact equivalence with the gap optimal control problem `(Pf)`
    (`isBestApproxPair_iff_isGapProblemOptimal`).
 2. Unconditional existence of a best approximation pair (`exists_isBestApproxPair`), uniqueness of
    the gap vector (`gap_eq_of_isBestApproxPair`), and Hilbert projection characterizations
-   `u_A = P_{\mathcal{A}}(u_B)` (`nearestPointProj_controlAffineSet_eq`, Corollary 2 /
-   `\eqref{eq:proj_uB_A}`) and `u_B = P_{\mathcal{B}}(u_A)`.
-3. Componentwise controllability (`IsComponentwiseControllableOn`, `\eqref{contr_sys_ui}`), Kalman
+   `u_A = P_{\mathcal{A}}(u_B)` (`nearestPointProj_controlAffineSet_eq`, Corollary 2 / eq. (15))
+   and `u_B = P_{\mathcal{B}}(u_A)`.
+3. Componentwise controllability (`IsComponentwiseControllableOn`, eq. (11)), Kalman
    controllability matrix rank criterion for time-invariant systems
    (`isComponentwiseControllableOn_const_of_rank_eq`), and adjoint observability
    (`eq_zero_of_inner_col_adjoint_eq_zero`).
 
 ## Main declarations
 
-* `Papers.«arxiv-2602.07851».IsBestApproxPair`,
-  `Papers.«arxiv-2602.07851».IsGapProblemFeasible`,
-  `Papers.«arxiv-2602.07851».isBestApproxPair_iff_isGapProblemOptimal`,
-  `Papers.«arxiv-2602.07851».exists_isBestApproxPair_of_closed_convex_bounded`,
-  `Papers.«arxiv-2602.07851».exists_isBestApproxPair`,
-  `Papers.«arxiv-2602.07851».gap_eq_of_isBestApproxPair`,
-  `Papers.«arxiv-2602.07851».nearestPointProj_controlAffineSet_eq`,
-  `Papers.«arxiv-2602.07851».nearestPointProj_controlBoxSet_eq`
-* `Papers.«arxiv-2602.07851».IsComponentwiseControllableOn`,
-  `Papers.«arxiv-2602.07851».kalmanColMatrix`,
-  `Papers.«arxiv-2602.07851».isControllable_replicateCol_iff_rank_eq`,
-  `Papers.«arxiv-2602.07851».isComponentwiseControllableOn_const_of_isControllable`,
-  `Papers.«arxiv-2602.07851».isComponentwiseControllableOn_const_of_rank_eq`,
-  `Papers.«arxiv-2602.07851».eq_zero_of_inner_col_adjoint_eq_zero`
+* `Papers.arxiv_2602_07851.IsBestApproxPair`,
+  `Papers.arxiv_2602_07851.IsGapProblemFeasible`,
+  `Papers.arxiv_2602_07851.isBestApproxPair_iff_isGapProblemOptimal`,
+  `Papers.arxiv_2602_07851.exists_isBestApproxPair_of_closed_convex_bounded`,
+  `Papers.arxiv_2602_07851.exists_isBestApproxPair`,
+  `Papers.arxiv_2602_07851.gap_eq_of_isBestApproxPair`,
+  `Papers.arxiv_2602_07851.nearestPointProj_controlAffineSet_eq`,
+  `Papers.arxiv_2602_07851.nearestPointProj_controlBoxSet_eq`
+* `Papers.arxiv_2602_07851.IsComponentwiseControllableOn`,
+  `Papers.arxiv_2602_07851.kalmanColMatrix`,
+  `Papers.arxiv_2602_07851.isControllable_replicateCol_iff_rank_eq`,
+  `Papers.arxiv_2602_07851.isComponentwiseControllableOn_const_of_isControllable`,
+  `Papers.arxiv_2602_07851.isComponentwiseControllableOn_const_of_rank_eq`,
+  `Papers.arxiv_2602_07851.eq_zero_of_inner_col_adjoint_eq_zero`
 
 ## Source correspondence
 
-* `infeasible_DI.tex`, Section `\label{sec:review}` (lines 247–333):
-  `\eqref{prob:min_dist}`, `\eqref{gap_v}`, Problem `(Pf)`, `\label{subsec:controllability}`,
-  `\eqref{contr_sys_ui}`, and Corollary 2 (`\eqref{eq:proj_uB_A}`).
+* `infeasible_DI.tex`, Sections 2.2–2.4 (lines 247–333):
+  eqs. (9)–(10), Problem `(Pf)`, Section 2.3 (eq. (11)), and Corollary 2 (eq. (15)).
 -/
 
-@[expose] public section
+public section
 
 open Filter MeasureTheory Set Topology
 open scoped ENNReal InnerProductSpace Matrix Matrix.Norms.L2Operator Pointwise
@@ -78,7 +79,7 @@ namespace Papers.arxiv_2602_07851
 
 section BestApproximation
 
-/-- A pair `(uA, uB) ∈ A × B` is a **best approximation pair** (`\eqref{prob:min_dist}`) if
+/-- A pair `(uA, uB) ∈ A × B` is a **best approximation pair** (eq. (9)) if
 `uA ∈ A`, `uB ∈ B`, and `(1 / 2) * ‖uA - uB‖² ≤ (1 / 2) * ‖wA - wB‖²` for all `wA ∈ A, wB ∈ B`. -/
 def IsBestApproxPair {E : Type*} [SeminormedAddCommGroup E] (A_set B_set : Set E) (uA uB : E) :
     Prop :=
@@ -89,16 +90,16 @@ lemma isBestApproxPair_def {E : Type*} [SeminormedAddCommGroup E] (A_set B_set :
     (uA uB : E) :
     IsBestApproxPair A_set B_set uA uB =
       (uA ∈ A_set ∧ uB ∈ B_set ∧
-        ∀ wA ∈ A_set, ∀ wB ∈ B_set, (1 / 2 : ℝ) * ‖uA - uB‖ ^ 2 ≤ (1 / 2 : ℝ) * ‖wA - wB‖ ^ 2) :=
-  rfl
+        ∀ wA ∈ A_set, ∀ wB ∈ B_set, (1 / 2 : ℝ) * ‖uA - uB‖ ^ 2 ≤ (1 / 2 : ℝ) * ‖wA - wB‖ ^ 2) := by
+  unfold IsBestApproxPair; rfl
 
-@[simp, grind =]
+@[grind =]
 lemma isBestApproxPair_iff {E : Type*} [SeminormedAddCommGroup E] {A_set B_set : Set E}
     {uA uB : E} :
     IsBestApproxPair A_set B_set uA uB ↔
       uA ∈ A_set ∧ uB ∈ B_set ∧
-        ∀ wA ∈ A_set, ∀ wB ∈ B_set, (1 / 2 : ℝ) * ‖uA - uB‖ ^ 2 ≤ (1 / 2 : ℝ) * ‖wA - wB‖ ^ 2 :=
-  Iff.rfl
+        ∀ wA ∈ A_set, ∀ wB ∈ B_set, (1 / 2 : ℝ) * ‖uA - uB‖ ^ 2 ≤ (1 / 2 : ℝ) * ‖wA - wB‖ ^ 2 := by
+  unfold IsBestApproxPair; rfl
 
 lemma isBestApproxPair_iff_norm_le {E : Type*} [SeminormedAddCommGroup E]
     {A_set B_set : Set E} {uA uB : E} :
@@ -137,20 +138,24 @@ lemma isGapProblemFeasible_iff {n m r : ℕ} {A : ℝ → Matrix (Fin n) (Fin n)
       (v + uB) ∈ controlAffineSet A B φ ∧ uB ∈ controlBoxSet aLo aHi := by
   constructor
   · rintro ⟨huB, x, hode, hbc⟩
-    refine ⟨⟨x, ?_, hbc⟩, huB⟩
+    refine ⟨?_, huB⟩
+    rw [mem_controlAffineSet_iff]
+    refine ⟨x, ?_, hbc⟩
     filter_upwards [hode, Lp.coeFn_add v uB] with t ht hadd
     rw [ht, toEuclideanLin_apply_eq_sum_smul_matrixColVec,
       toEuclideanLin_apply_eq_sum_smul_matrixColVec]
     simp only [hadd, Pi.add_apply, PiLp.add_apply]
-  · rintro ⟨⟨x, hode, hbc⟩, huB⟩
+  · rintro ⟨hmem, huB⟩
+    rw [mem_controlAffineSet_iff] at hmem
+    obtain ⟨x, hode, hbc⟩ := hmem
     refine ⟨huB, x, ?_, hbc⟩
     filter_upwards [hode, Lp.coeFn_add v uB] with t ht hadd
     rw [ht, toEuclideanLin_apply_eq_sum_smul_matrixColVec,
       toEuclideanLin_apply_eq_sum_smul_matrixColVec]
     simp only [hadd, Pi.add_apply, PiLp.add_apply]
 
-/-- Equivalence between best approximation pairs (`\eqref{prob:min_dist}`) and optimal solutions of
-Problem `(Pf)` under the change of variables `v = uA - uB` (`\eqref{gap_v}`). -/
+/-- Equivalence between best approximation pairs (eq. (9)) and optimal solutions of
+Problem `(Pf)` under the change of variables `v = uA - uB` (eq. (10)). -/
 theorem isBestApproxPair_iff_isGapProblemOptimal {n m r : ℕ} {A : ℝ → Matrix (Fin n) (Fin n) ℝ}
     {B : ℝ → Matrix (Fin n) (Fin m) ℝ}
     {φ : (EuclideanSpace ℝ (Fin n) × EuclideanSpace ℝ (Fin n)) →ᵃ[ℝ]
@@ -325,7 +330,7 @@ lemma inner_sub_le_zero_of_isBestApproxPair_right {H : Type*} [NormedAddCommGrou
     exact ⟨h1.2.1, fun w hw ↦ h1.2.2 uA h1.1 w hw⟩
   exact ((Metric.mem_metricProjSet_iff_inner_le_zero hB_conv).mp hproj).2 wB hwB
 
-/-- **Corollary 2 (`\eqref{eq:proj_uB_A}`)** from Section 2.4: for any best approximation pair
+/-- **Corollary 2 (eq. (15))** from Section 2.4: for any best approximation pair
 `(uA, uB)`, `uA` is the Hilbert metric projection of `uB` onto `controlAffineSet A B φ`. -/
 theorem nearestPointProj_controlAffineSet_eq {n m r : ℕ} {A : ℝ → Matrix (Fin n) (Fin n) ℝ}
     {B : ℝ → Matrix (Fin n) (Fin m) ℝ} (hA : ContinuousOn A (Icc 0 1))
@@ -365,7 +370,7 @@ end BestApproximation
 
 section ComponentwiseControllability
 
-/-- Componentwise controllability (`\label{subsec:controllability}`, `\eqref{contr_sys_ui}`):
+/-- Componentwise controllability (Section 2.3, eq. (11)):
 for every initial state `x₀`, there exists a continuous scalar control `w` on `[t₀, t₁]` steering
 the solution of `x'(t) = A(t) x(t) + b(t) w(t)` from `x(t₀) = x₀` to `x(t₁) = 0`. -/
 def IsComponentwiseControllableOn {n : ℕ} (A : ℝ → Matrix (Fin n) (Fin n) ℝ)
@@ -384,7 +389,8 @@ lemma isComponentwiseControllableOn_def {n : ℕ} (A : ℝ → Matrix (Fin n) (F
           ContinuousOn w (Icc t₀ t₁) ∧ ContinuousOn x (Icc t₀ t₁) ∧
           x t₀ = x₀ ∧ x t₁ = 0 ∧
           ∀ t ∈ Icc t₀ t₁,
-            HasDerivWithinAt x ((A t).toEuclideanLin (x t) + w t • b t) (Icc t₀ t₁) t) := rfl
+            HasDerivWithinAt x ((A t).toEuclideanLin (x t) + w t • b t) (Icc t₀ t₁) t) := by
+  unfold IsComponentwiseControllableOn; rfl
 
 /-- Single-input Kalman controllability matrix `[b | A b | ... | A^(n-1) b]`. -/
 def kalmanColMatrix {n : ℕ} (A : Matrix (Fin n) (Fin n) ℝ) (b : EuclideanSpace ℝ (Fin n)) :
@@ -392,12 +398,14 @@ def kalmanColMatrix {n : ℕ} (A : Matrix (Fin n) (Fin n) ℝ) (b : EuclideanSpa
   Matrix.of fun j (k : Fin n) ↦ (A ^ (k : ℕ) *ᵥ b.ofLp) j
 
 lemma kalmanColMatrix_def {n : ℕ} (A : Matrix (Fin n) (Fin n) ℝ) (b : EuclideanSpace ℝ (Fin n)) :
-    kalmanColMatrix A b = Matrix.of fun j (k : Fin n) ↦ (A ^ (k : ℕ) *ᵥ b.ofLp) j := rfl
+    kalmanColMatrix A b = Matrix.of fun j (k : Fin n) ↦ (A ^ (k : ℕ) *ᵥ b.ofLp) j := by
+  unfold kalmanColMatrix; rfl
 
 @[simp, grind =]
 lemma kalmanColMatrix_apply {n : ℕ} (A : Matrix (Fin n) (Fin n) ℝ) (b : EuclideanSpace ℝ (Fin n))
     (j k : Fin n) :
-    kalmanColMatrix A b j k = (A ^ (k : ℕ) *ᵥ b.ofLp) j := rfl
+    kalmanColMatrix A b j k = (A ^ (k : ℕ) *ᵥ b.ofLp) j := by
+  unfold kalmanColMatrix; rfl
 
 theorem isControllable_replicateCol_iff_rank_eq {n : ℕ} (A : Matrix (Fin n) (Fin n) ℝ)
     (b : EuclideanSpace ℝ (Fin n)) :
@@ -621,8 +629,8 @@ theorem eq_zero_of_inner_col_adjoint_eq_zero {n : ℕ} {A : ℝ → Matrix (Fin 
           ⟪-((A t)ᵀ.toEuclideanLin (lam t)), x t⟫_ℝ = 0 := by
         have hadj : ⟪(A t)ᵀ.toEuclideanLin (lam t), x t⟫_ℝ =
             ⟪lam t, (A t).toEuclideanLin (x t)⟫_ℝ := by
-          change ⟪matrixCLM (A t)ᵀ (lam t), x t⟫_ℝ = ⟪lam t, matrixCLM (A t) (x t)⟫_ℝ
-          rw [← adjoint_matrixCLM, ContinuousLinearMap.adjoint_inner_left]
+          rw [← matrixCLM_apply, ← matrixCLM_apply, ← adjoint_matrixCLM,
+            ContinuousLinearMap.adjoint_inner_left]
         rw [inner_add_right, inner_smul_right, inner_neg_left, hadj,
           real_inner_comm (b t) (lam t), horth t ht_mem, mul_zero, add_zero, add_neg_cancel]
       rwa [hzero] at hd

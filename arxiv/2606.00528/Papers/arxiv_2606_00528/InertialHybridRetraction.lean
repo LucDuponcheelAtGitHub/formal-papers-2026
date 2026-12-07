@@ -17,7 +17,7 @@ public import Papers.arxiv_2606_00528.DualityAndRetractions
 
 This module formalizes Section 3 (`\section{Inertial hybrid retraction theorem}`) of Markjoe O.
 Uba's *Perturbation-resilient inertial Krasnosel'skii-type hybrid retractions for generalized
-nonexpansive mappings* (`arXiv:2606.00528v2`) under standard Lean axioms.
+nonexpansive mappings* (`arXiv:2606.00528v3`) under standard Lean axioms.
 
 ## Main declarations
 
@@ -51,7 +51,7 @@ nonexpansive mappings* (`arXiv:2606.00528v2`) under standard Lean axioms.
 
 ## Source correspondence
 
-- `Inertial_Bregman-Fejer__Arxiv_v2.tex` (`arXiv:2606.00528v2`),
+- `Inertial_Bregman-Fejer__Arxiv_v2.tex` (`arXiv:2606.00528v3`),
   Section 3.
 
 ## Formalization Notes

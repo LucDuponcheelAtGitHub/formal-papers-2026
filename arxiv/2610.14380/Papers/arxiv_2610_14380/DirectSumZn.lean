@@ -36,8 +36,8 @@ $p > p_0 \approx 2.1397$, as well as $\lim_{p \to \infty} \alpha_{p,1} = 2$.
 
 ## Source correspondence
 
-- `\label{thm: new G/A for Zn}`: `goodCount_div_annoyingCount_stdIntLattice_ge`
-- `\label{thm:large p}`: `exists_isExactLocallyDense_stdIntLattice_pow`,
+- Theorem 5.1 (`goodCount_div_annoyingCount_stdIntLattice_ge`): $G / A \ge \alpha_{p,1}^n$
+- Corollary 5.2: `exists_isExactLocallyDense_stdIntLattice_pow`,
   `maxKissingNumber_eventually_ge_alphaZn_pow`
 
 ## Formalization Notes
@@ -45,7 +45,7 @@ $p > p_0 \approx 2.1397$, as well as $\lim_{p \to \infty} \alpha_{p,1} = 2$.
 None.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2610_14380
 
@@ -61,16 +61,18 @@ noncomputable def alphaZn (p : ℝ) : ℝ :=
   2 / intPointBoundConst p
 
 /-- Definitional equation for `alphaZn`. -/
-theorem alphaZn_def (p : ℝ) : alphaZn p = 2 / intPointBoundConst p := rfl
+theorem alphaZn_def (p : ℝ) : alphaZn p = 2 / intPointBoundConst p := by
+  unfold alphaZn; rfl
 
 /-- The half-integer target vector $\vec{t} = (1/2, \ldots, 1/2)^\top \in \mathbb{R}^n$. -/
 noncomputable def targetHalf (n : ℕ) : Fin n → ℝ := fun _ ↦ 1 / 2
 
 /-- Definitional equation for `targetHalf`. -/
-theorem targetHalf_def (n : ℕ) : targetHalf n = fun _ : Fin n ↦ (1 / 2 : ℝ) := rfl
+theorem targetHalf_def (n : ℕ) : targetHalf n = fun _ : Fin n ↦ (1 / 2 : ℝ) := by
+  unfold targetHalf; rfl
 
-@[simp]
-lemma targetHalf_apply (n : ℕ) (i : Fin n) : targetHalf n i = 1 / 2 := rfl
+lemma targetHalf_apply (n : ℕ) (i : Fin n) : targetHalf n i = 1 / 2 := by
+  unfold targetHalf; rfl
 
 /-- When $p > p_0$, we have $\alpha_{p,1} > 1$. -/
 theorem one_lt_alphaZn {p : ℝ} (hp : znCriticalP < p) : 1 < alphaZn p := by
@@ -238,8 +240,7 @@ theorem goodCount_div_annoyingCount_stdIntLattice_ge {p : ℝ} (hp : 1 ≤ p) {n
   have hA_pos : (0 : ℝ) < (annoyingCount p (stdIntLattice n) (targetHalf n) r : ℝ) := by
     exact_mod_cast one_le_annoyingCount hp0 hr hAfin
   have hG_eq : goodCount p (stdIntLattice n) (targetHalf n) r = 2 ^ n := by
-    rw [goodCount_def, ← hcvp_card, cvpSet_def, hdist]
-    rfl
+    rw [goodCount_def, goodSet_def, ← hcvp_card, cvpSet_def, hdist]
   rw [hG_eq, Nat.cast_pow, Nat.cast_ofNat, alphaZn_def, div_pow, le_div_iff₀ hA_pos,
     div_mul_eq_mul_div, div_le_iff₀ (pow_pos (intPointBoundConst_pos hp) n)]
   exact mul_le_mul_of_nonneg_left hA_lt.le (by positivity)
@@ -342,12 +343,13 @@ theorem maxKissingNumber_eventually_ge_alphaZn_pow {p : ℝ} (hp : znCriticalP <
   have hle_ambient : Module.finrank ℤ M ≤ n := by
     have hsp : Submodule.span ℤ (M : Set (Fin n → ℝ)) = M := Submodule.span_eq M
     have hdisc : DiscreteTopology (Submodule.span ℤ (M : Set (Fin n → ℝ))) := by
-      rwa [hsp]
+      rw [hsp]; exact (isLattice_def _).mp hlat
     have hfr := Real.finrank_eq_int_finrank_of_discrete (s := (M : Set (Fin n → ℝ))) hdisc
     rw [Set.finrank, Set.finrank, (LinearEquiv.ofEq _ _ hsp).finrank_eq] at hfr
     rw [← hfr]
     simpa using Submodule.finrank_le (Submodule.span ℝ (M : Set (Fin n → ℝ)))
-  have hrank : IsRankLattice n M := ⟨hlat, le_antisymm hle_ambient hlo'⟩
+  have hrank : IsRankLattice n M :=
+    (isRankLattice_def _ _).mpr ⟨(isLattice_def _).mp hlat, le_antisymm hle_ambient hlo'⟩
   exact hkn.trans (by exact_mod_cast kissingNumber_le_maxKissingNumber hp1 hrank)
 
 end ZnConstruction

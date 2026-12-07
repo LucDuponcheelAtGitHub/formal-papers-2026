@@ -12,16 +12,16 @@ module
 -/
 
 public import Mathlib.Analysis.Calculus.LocalExtr.Basic
-public import Mathlib.Analysis.Calculus.MeanValue
 public import Mathlib.LinearAlgebra.Matrix.PosDef
 public import Papers.arxiv_2607_06536.Defs
-public import TauCeti.Geometry.Manifold.MFDeriv.Curve
 
+import Mathlib.Analysis.Calculus.MeanValue
 import Mathlib.Analysis.Calculus.ParametricIntegral
 import Mathlib.Analysis.InnerProductSpace.Calculus
 import Mathlib.Geometry.Manifold.BumpFunction
 import Mathlib.LinearAlgebra.Matrix.NonsingularInverse
 import TauCeti.Geometry.Manifold.IntegralCurve.GlobalFlow
+import TauCeti.Geometry.Manifold.MFDeriv.Curve
 import TauCeti.Geometry.Manifold.MFDeriv.NormedSpace
 import TauCeti.Geometry.Manifold.MFDeriv.Parametric.Basic
 import TauCeti.Geometry.Manifold.Riemannian.Basic
@@ -55,12 +55,14 @@ solvability, initial-time automatic satisfaction, and convex-interval constraint
 
 ## Source correspondence
 
-* Section 3.1 (`\eqref{e35c}`): Frobenius identity and integrated representation.
-* Section 3.2, Lemma `\ref{lem3.1}` (`\eqref{eq3:fundlem}`): fundamental lemma on $TM$.
-* Section 3.2, Item (1) (`\eqref{eortho}`, `\eqref{eq:orthphase}`, `\eqref{eq:orthphase2}`,
-  `\eqref{eq:mateq}`): orthogonal phase condition, Gram matrix, and index-$1$ solvability.
-* Section 3.2, Item (2) (`\eqref{efixed}`, `\eqref{eq:fixedphase}`, `\eqref{eq:hidden}`): fixed
-  phase condition, hidden index-$2$ solvability, and convex-interval constraint propagation.
+* Section 3.1 (unnumbered energy functional, `diffeoequivariance_new.tex:612-621`):
+  Frobenius identity and integrated representation.
+* Section 3.2, Lemma 3.1 (Eq. (3.3), `diffeoequivariance_new.tex:682-694`):
+  fundamental lemma on $TM$.
+* Section 3.2, Item (1) (Eqs. (3.4)–(3.6), `diffeoequivariance_new.tex:706-773`):
+  orthogonal phase condition, Gram matrix, and index-$1$ solvability.
+* Section 3.2, Item (2) (Eqs. (3.7)–(3.8), `diffeoequivariance_new.tex:854-890`):
+  fixed phase condition, hidden index-$2$ solvability, and convex-interval constraint propagation.
 
 ## Formalization Notes
 

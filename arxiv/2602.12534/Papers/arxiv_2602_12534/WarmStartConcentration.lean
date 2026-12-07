@@ -22,7 +22,7 @@ Population and empirical second/cross moments (`obsSecondMomentMatrix`, `obsCros
 infinite-sample closeness (`lem:wTildeWStarCloseness`), vector and matrix concentration
 (`lem:vectorConcentration`, `lem:matrixConcentration`), finite-sample OLS closeness
 (`lem:wHatWTidleCloseness`, `lem:wHatWStarCloseness`), and projection-ball coverage
-(`eq:projectionSetDefinition`) for `arXiv:2602.12534v1`.
+(`eq:projectionSetDefinition`) for `arXiv:2602.12534v2`.
 
 ## Formalization notes
 

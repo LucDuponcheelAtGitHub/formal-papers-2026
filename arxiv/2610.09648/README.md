@@ -1,5 +1,7 @@
 # Lean 4 Formalization of `arXiv:2610.09648v1`
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Formalization of Jiangdong Ai, Yaojun Chen, Yaokun Feng, Hui Lei, Jifu Lin, Zijian Ren, Xiaolin Wang, and Ruilin Zheng, *"An asymptotically tight bound on oriented diameter"* (`arXiv:2610.09648v1`, `math.CO`, October 2026).
 
 ## Main Result

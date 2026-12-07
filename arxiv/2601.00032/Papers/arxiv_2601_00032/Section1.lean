@@ -15,11 +15,14 @@ public import PaperLib.Dynamics.Hamiltonian.Nonholonomic.IntegratingFactor
 public import PaperLib.Dynamics.Hamiltonian.Nonholonomic.Nonlinear
 public import PaperLib.Dynamics.Hamiltonian.Nonholonomic.Variational
 
+import Mathlib.Analysis.Calculus.ContDiff.Deriv
 import Mathlib.Analysis.Calculus.ContDiff.Operations
 import Mathlib.Analysis.Calculus.Deriv.Add
 import Mathlib.Analysis.Calculus.Deriv.Mul
 import Mathlib.Analysis.Calculus.Deriv.Pow
+import Mathlib.Analysis.InnerProductSpace.PiL2
 import Mathlib.MeasureTheory.Integral.IntervalIntegral.FundThmCalculus
+import PaperLib.Analysis.Variational.EulerLagrange
 
 /-!
 # Section 1: Physical Framework, Transpositional Rule, and Equations of Motion
@@ -54,8 +57,8 @@ Formalization under standard Lean axioms of Section 1 of Federico Talamucci,
   - `Papers.arxiv_2601_00032.section1_hamiltonSuslov_eulerLagrange`: derivation of the
     Euler–Lagrange equations from the Hamilton–Suslov integral principle.
   - `Papers.arxiv_2601_00032.section1_modifiedVakonomic_of_constrainedAction`: equivalence between
-    Hamilton's constrained action principle with linear non-commutation rule and the modified
-    vakonomic equations.
+    Hamilton's constrained action principle with time-dependent linear non-commutation rule
+    $W(t)$ and the modified vakonomic equations.
   - `Papers.arxiv_2601_00032.section1_standardVakonomic_of_zero_matrix`: reduction of the
     modified vakonomic equations to the standard vakonomic equations when the transpositional
     matrix vanishes.
@@ -103,12 +106,12 @@ Two formula discrepancies in Section 1.3 of `IMtransprid.tex`
    `section1_erratum_eqllibre2_counterexample`).
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2601_00032
 
 open PaperLib.Dynamics MeasureTheory Set
-open scoped ContDiff Matrix Topology
+open scoped ContDiff Interval InnerProductSpace Matrix Topology
 
 /-! ### Section 1.1: The physical framework -/
 
@@ -278,27 +281,339 @@ theorem section1_hamiltonSuslov_eulerLagrange
     ∀ t ∈ Icc a b, ∀ i : Fin n, lagrangianDeriv i L q t = 0 :=
   lagrangianDeriv_eq_zero_of_integral_hamiltonSuslovIntegrand_eq_zero L q hab hL hq hint
 
+private lemma velPartial_eq_fderiv {F : (Fin n → ℝ) → (Fin n → ℝ) → ℝ → ℝ}
+    {q v : Fin n → ℝ} {t : ℝ} (i : Fin n)
+    (hF : DifferentiableAt ℝ (fun p : (Fin n → ℝ) × (Fin n → ℝ) × ℝ ↦ F p.1 p.2.1 p.2.2)
+      (q, v, t)) :
+    velPartial i F q v t =
+      fderiv ℝ (fun p : (Fin n → ℝ) × (Fin n → ℝ) × ℝ ↦ F p.1 p.2.1 p.2.2)
+        (q, v, t) (0, Pi.single i 1, 0) := by
+  have hs := (hasFDerivAt_const (𝕜 := ℝ) q v).prodMk
+    ((hasFDerivAt_id (𝕜 := ℝ) v).prodMk (hasFDerivAt_const (𝕜 := ℝ) t v))
+  rw [velPartial_apply, partialDeriv_apply,
+    show (fun v' ↦ F q v' t) =
+      (fun p : (Fin n → ℝ) × (Fin n → ℝ) × ℝ ↦ F p.1 p.2.1 p.2.2) ∘ (fun v' ↦ (q, v', t))
+      from rfl,
+    (HasFDerivAt.comp (f := fun v' : Fin n → ℝ ↦ (q, v', t)) v hF.hasFDerivAt hs).fderiv]
+  rfl
+
+private lemma posPartial_eq_fderiv {F : (Fin n → ℝ) → (Fin n → ℝ) → ℝ → ℝ}
+    {q v : Fin n → ℝ} {t : ℝ} (i : Fin n)
+    (hF : DifferentiableAt ℝ (fun p : (Fin n → ℝ) × (Fin n → ℝ) × ℝ ↦ F p.1 p.2.1 p.2.2)
+      (q, v, t)) :
+    posPartial i F q v t =
+      fderiv ℝ (fun p : (Fin n → ℝ) × (Fin n → ℝ) × ℝ ↦ F p.1 p.2.1 p.2.2)
+        (q, v, t) (Pi.single i 1, 0, 0) := by
+  rw [posPartial_apply, partialDeriv_apply,
+    show (fun q' ↦ F q' v t) =
+      (fun p : (Fin n → ℝ) × (Fin n → ℝ) × ℝ ↦ F p.1 p.2.1 p.2.2) ∘ (fun q' ↦ (q', v, t))
+      from rfl,
+    (HasFDerivAt.comp (f := fun q' : Fin n → ℝ ↦ (q', v, t)) q hF.hasFDerivAt
+      (hasFDerivAt_prodMk_left (𝕜 := ℝ) q (v, t))).fderiv]
+  rfl
+
+private lemma contDiff_deriv_of_two {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
+    {f : ℝ → E} (hf : ContDiff ℝ 2 f) : ContDiff ℝ 1 (deriv f) :=
+  ((contDiff_succ_iff_deriv (n := 1)).mp hf).2.2
+
+private lemma continuous_deriv_of_one {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
+    {f : ℝ → E} (hf : ContDiff ℝ 1 f) : Continuous (deriv f) :=
+  ((contDiff_succ_iff_deriv (n := 0)).mp hf).2.2.continuous
+
+private lemma continuous_sum_univ {ι α : Type*} [Fintype ι] [TopologicalSpace α]
+    [AddCommMonoid α] [ContinuousAdd α] {f : ι → ℝ → α} (hf : ∀ i, Continuous (f i)) :
+    Continuous (fun t ↦ ∑ i : ι, f i t) := by
+  classical
+  have h : ∀ s : Finset ι, Continuous (fun t ↦ ∑ i ∈ s, f i t) := fun s ↦
+    Finset.induction_on s (by simp [continuous_const]) fun a s ha ih ↦ by
+      simp only [Finset.sum_insert ha]; exact (hf a).add ih
+  exact h Finset.univ
+
+private lemma continuousOn_sum_univ {ι α : Type*} [Fintype ι] [TopologicalSpace α]
+    [AddCommMonoid α] [ContinuousAdd α] {s : Set ℝ} {f : ι → ℝ → α}
+    (hf : ∀ i, ContinuousOn (f i) s) :
+    ContinuousOn (fun t ↦ ∑ i : ι, f i t) s := by
+  classical
+  have h : ∀ u : Finset ι, ContinuousOn (fun t ↦ ∑ i ∈ u, f i t) s := fun u ↦
+    Finset.induction_on u (by simp [continuousOn_const]) fun a u ha ih ↦ by
+      simp only [Finset.sum_insert ha]; exact (hf a).add ih
+  exact h Finset.univ
+
+private lemma contDiff_fderiv_along
+    {F : (Fin n → ℝ) → (Fin n → ℝ) → ℝ → ℝ} {q : ℝ → Fin n → ℝ}
+    (hF : ContDiff ℝ 2 (fun p : (Fin n → ℝ) × (Fin n → ℝ) × ℝ ↦ F p.1 p.2.1 p.2.2))
+    (hq : ContDiff ℝ 2 q) (e : (Fin n → ℝ) × (Fin n → ℝ) × ℝ) :
+    ContDiff ℝ 1 (fun s ↦
+      fderiv ℝ (fun p : (Fin n → ℝ) × (Fin n → ℝ) × ℝ ↦ F p.1 p.2.1 p.2.2)
+        (q s, deriv q s, s) e) := by
+  have hγ : ContDiff ℝ 1 (fun s ↦ (q s, deriv q s, s)) :=
+    (hq.of_le (by norm_num)).prodMk ((contDiff_deriv_of_two hq).prodMk contDiff_id)
+  exact ((hF.fderiv_right (m := 1) (by norm_num)).comp hγ).clm_apply contDiff_const
+
+private lemma contDiff_velPartial_along (i : Fin n)
+    {F : (Fin n → ℝ) → (Fin n → ℝ) → ℝ → ℝ} {q : ℝ → Fin n → ℝ}
+    (hF : ContDiff ℝ 2 (fun p : (Fin n → ℝ) × (Fin n → ℝ) × ℝ ↦ F p.1 p.2.1 p.2.2))
+    (hq : ContDiff ℝ 2 q) :
+    ContDiff ℝ 1 (fun s ↦ velPartial i F (q s) (deriv q s) s) := by
+  have heq : (fun s ↦ velPartial i F (q s) (deriv q s) s) =
+      fun s ↦ fderiv ℝ (fun p : (Fin n → ℝ) × (Fin n → ℝ) × ℝ ↦ F p.1 p.2.1 p.2.2)
+        (q s, deriv q s, s) (0, Pi.single i 1, 0) :=
+    funext fun s ↦ velPartial_eq_fderiv i (hF.differentiable (by norm_num) _)
+  rw [heq]
+  exact contDiff_fderiv_along hF hq (0, Pi.single i 1, 0)
+
+private lemma contDiff_posPartial_along (i : Fin n)
+    {F : (Fin n → ℝ) → (Fin n → ℝ) → ℝ → ℝ} {q : ℝ → Fin n → ℝ}
+    (hF : ContDiff ℝ 2 (fun p : (Fin n → ℝ) × (Fin n → ℝ) × ℝ ↦ F p.1 p.2.1 p.2.2))
+    (hq : ContDiff ℝ 2 q) :
+    ContDiff ℝ 1 (fun s ↦ posPartial i F (q s) (deriv q s) s) := by
+  have heq : (fun s ↦ posPartial i F (q s) (deriv q s) s) =
+      fun s ↦ fderiv ℝ (fun p : (Fin n → ℝ) × (Fin n → ℝ) × ℝ ↦ F p.1 p.2.1 p.2.2)
+        (q s, deriv q s, s) (Pi.single i 1, 0, 0) :=
+    funext fun s ↦ posPartial_eq_fderiv i (hF.differentiable (by norm_num) _)
+  rw [heq]
+  exact contDiff_fderiv_along hF hq (Pi.single i 1, 0, 0)
+
+private lemma continuous_lagrangianDeriv (i : Fin n)
+    {F : (Fin n → ℝ) → (Fin n → ℝ) → ℝ → ℝ} {q : ℝ → Fin n → ℝ}
+    (hF : ContDiff ℝ 2 (fun p : (Fin n → ℝ) × (Fin n → ℝ) × ℝ ↦ F p.1 p.2.1 p.2.2))
+    (hq : ContDiff ℝ 2 q) :
+    Continuous (fun t ↦ lagrangianDeriv i F q t) := by
+  have heq : (fun t ↦ lagrangianDeriv i F q t) =
+      fun t ↦ deriv (fun s ↦ velPartial i F (q s) (deriv q s) s) t -
+        posPartial i F (q t) (deriv q t) t :=
+    funext fun t ↦ lagrangianDeriv_apply i F q t
+  rw [heq]
+  exact (continuous_deriv_of_one (contDiff_velPartial_along i hF hq)).sub
+    (contDiff_posPartial_along i hF hq).continuous
+
+private lemma contDiffOn_coord {f : ℝ → Fin n → ℝ} {s : Set ℝ}
+    (hf : ContDiffOn ℝ 1 f s) (i : Fin n) : ContDiffOn ℝ 1 (fun t ↦ f t i) s :=
+  (ContinuousLinearMap.proj (R := ℝ) (ι := Fin n) (φ := fun _ ↦ ℝ) i).contDiff.comp_contDiffOn hf
+
+private lemma ae_uIoc_of_forall_Ioo {α : Type*} {a b : ℝ} (hab : a ≤ b)
+    {p : ℝ → α} {q : ℝ → α} (h : ∀ t ∈ Ioo a b, p t = q t) :
+    ∀ᵐ t ∂volume, t ∈ Ι a b → p t = q t := by
+  filter_upwards [(Ioo_ae_eq_Ioc : (Ioo a b : Set ℝ) =ᵐ[volume] Ioc a b).mem_iff]
+    with t ht htIoc
+  rw [uIoc_of_le hab] at htIoc
+  exact h t (ht.2 htIoc)
+
+private lemma integral_deriv_sub_sum_eq {a b : ℝ} (hab : a ≤ b)
+    {Φ integrand rhs : ℝ → ℝ}
+    (hΦ : ContDiffOn ℝ 1 Φ (Icc a b)) (hΦa : Φ a = 0) (hΦb : Φ b = 0)
+    (hae : ∀ t ∈ Ioo a b, integrand t = deriv Φ t - rhs t)
+    (hint_rhs : IntervalIntegrable rhs volume a b) :
+    (∫ t in a..b, integrand t) = - ∫ t in a..b, rhs t := by
+  rcases eq_or_lt_of_le hab with rfl | hab'
+  · simp
+  have hu := uniqueDiffOn_Icc hab'
+  have hderiv : ∀ t ∈ Ioo a b, HasDerivAt Φ (deriv Φ t) t := fun t ht ↦
+    ((hΦ.differentiableOn one_ne_zero t (Ioo_subset_Icc_self ht)).differentiableAt
+      (Icc_mem_nhds ht.1 ht.2)).hasDerivAt
+  have hae_deriv : deriv Φ =ᵐ[volume.restrict (Ι a b)] derivWithin Φ (Icc a b) :=
+    (ae_restrict_iff' measurableSet_uIoc).mpr (ae_uIoc_of_forall_Ioo hab fun t ht ↦
+      (derivWithin_of_mem_nhds (Icc_mem_nhds ht.1 ht.2)).symm)
+  have hint_deriv : IntervalIntegrable (deriv Φ) volume a b :=
+    ((hΦ.continuousOn_derivWithin hu le_rfl).intervalIntegrable_of_Icc hab).congr_ae
+      hae_deriv.symm
+  have hint_eq : (∫ t in a..b, deriv Φ t) = 0 := by
+    rw [intervalIntegral.integral_eq_sub_of_hasDerivAt_of_le hab hΦ.continuousOn hderiv hint_deriv,
+      hΦa, hΦb, sub_zero]
+  rw [intervalIntegral.integral_congr_ae (ae_uIoc_of_forall_Ioo hab hae),
+    intervalIntegral.integral_sub hint_deriv hint_rhs, hint_eq, zero_sub]
+
+private lemma differentiableAt_vel_slice {F : (Fin n → ℝ) → (Fin n → ℝ) → ℝ → ℝ}
+    {q v : Fin n → ℝ} {t : ℝ}
+    (hF : DifferentiableAt ℝ (fun p : (Fin n → ℝ) × (Fin n → ℝ) × ℝ ↦ F p.1 p.2.1 p.2.2)
+      (q, v, t)) :
+    DifferentiableAt ℝ (fun v' ↦ F q v' t) v := by
+  rw [show (fun v' ↦ F q v' t) =
+    (fun p : (Fin n → ℝ) × (Fin n → ℝ) × ℝ ↦ F p.1 p.2.1 p.2.2) ∘
+      (fun v' ↦ (q, v', t)) from rfl]
+  exact DifferentiableAt.comp (f := fun v' : Fin n → ℝ ↦ (q, v', t)) v hF
+    ((hasFDerivAt_const (𝕜 := ℝ) q v).prodMk
+      ((hasFDerivAt_id (𝕜 := ℝ) v).prodMk (hasFDerivAt_const (𝕜 := ℝ) t v))).differentiableAt
+
+private lemma continuousOn_modifiedVakonomicResidual (i : Fin n)
+    (L : (Fin n → ℝ) → (Fin n → ℝ) → ℝ → ℝ)
+    (g : Fin κ → (Fin n → ℝ) → (Fin n → ℝ) → ℝ → ℝ)
+    (W : ℝ → Matrix (Fin n) (Fin n) ℝ)
+    (q : ℝ → Fin n → ℝ) (lam : ℝ → Fin κ → ℝ) {a b : ℝ}
+    (hL : ContDiff ℝ 2 (fun p : (Fin n → ℝ) × (Fin n → ℝ) × ℝ ↦ L p.1 p.2.1 p.2.2))
+    (hg : ∀ ν : Fin κ, ContDiff ℝ 2
+      (fun p : (Fin n → ℝ) × (Fin n → ℝ) × ℝ ↦ g ν p.1 p.2.1 p.2.2))
+    (hW : ContinuousOn W (Icc a b))
+    (hq : ContDiff ℝ 2 q) (hlam : ContDiff ℝ 1 lam) :
+    ContinuousOn (fun t ↦
+      lagrangianDeriv i (constrainedLagrangian L g lam) q t -
+        ∑ j : Fin n,
+          W t j i * velPartial j (constrainedLagrangian L g lam) (q t) (deriv q t) t)
+      (Icc a b) := by
+  have hlag : Continuous (fun t ↦ lagrangianDeriv i (constrainedLagrangian L g lam) q t) := by
+    have heq : (fun t ↦ lagrangianDeriv i (constrainedLagrangian L g lam) q t) =
+        fun t ↦ lagrangianDeriv i L q t +
+          ∑ ν : Fin κ, (lam t ν * lagrangianDeriv i (g ν) q t +
+            deriv (fun s ↦ lam s ν) t * velPartial i (g ν) (q t) (deriv q t) t) := by
+      ext t
+      exact lagrangianDeriv_constrainedLagrangian i L g lam hL.contDiffAt
+        (fun ν ↦ (hg ν).contDiffAt)
+        (fun ν ↦ ((ContinuousLinearMap.proj (R := ℝ) (ι := Fin κ) (φ := fun _ ↦ ℝ) ν).contDiff.comp
+          hlam).differentiable one_ne_zero t)
+        (hq.differentiable (by norm_num) t)
+        ((contDiff_deriv_of_two hq).differentiable one_ne_zero t)
+    rw [heq]
+    refine (continuous_lagrangianDeriv i hL hq).add (continuous_sum_univ fun ν ↦ ?_)
+    have hlamν : ContDiff ℝ 1 (fun s ↦ lam s ν) :=
+      (ContinuousLinearMap.proj (R := ℝ) (ι := Fin κ) (φ := fun _ ↦ ℝ) ν).contDiff.comp hlam
+    exact (hlamν.continuous.mul (continuous_lagrangianDeriv i (hg ν) hq)).add
+      ((continuous_deriv_of_one hlamν).mul (contDiff_velPartial_along i (hg ν) hq).continuous)
+  have hvel : ∀ j : Fin n,
+      Continuous (fun t ↦ velPartial j (constrainedLagrangian L g lam) (q t) (deriv q t) t) := by
+    intro j
+    have heq :
+        (fun t ↦ velPartial j (constrainedLagrangian L g lam) (q t) (deriv q t) t) =
+          fun t ↦ velPartial j L (q t) (deriv q t) t +
+            ∑ ν : Fin κ, lam t ν * velPartial j (g ν) (q t) (deriv q t) t := by
+      ext t
+      exact velPartial_constrainedLagrangian j L g lam
+        (differentiableAt_vel_slice (hL.differentiable (by norm_num) _))
+        fun ν ↦ differentiableAt_vel_slice ((hg ν).differentiable (by norm_num) _)
+    rw [heq]
+    exact (contDiff_velPartial_along j hL hq).continuous.add
+      (continuous_sum_univ fun ν ↦
+        ((continuous_apply ν).comp hlam.continuous).mul
+          (contDiff_velPartial_along j (hg ν) hq).continuous)
+  refine hlag.continuousOn.sub (continuousOn_sum_univ fun j ↦ ?_)
+  exact (((continuous_apply i).comp (continuous_apply j)).comp_continuousOn hW).mul
+    (hvel j).continuousOn
+
+private lemma integral_totalVar_constrainedLagrangian_timeDep_eq
+    (L : (Fin n → ℝ) → (Fin n → ℝ) → ℝ → ℝ)
+    (g : Fin κ → (Fin n → ℝ) → (Fin n → ℝ) → ℝ → ℝ)
+    (W : ℝ → Matrix (Fin n) (Fin n) ℝ)
+    (q dq ddq : ℝ → Fin n → ℝ) (lam : ℝ → Fin κ → ℝ) {a b : ℝ} (hab : a ≤ b)
+    (hL : ContDiff ℝ 2 (fun p : (Fin n → ℝ) × (Fin n → ℝ) × ℝ ↦ L p.1 p.2.1 p.2.2))
+    (hg : ∀ ν : Fin κ, ContDiff ℝ 2
+      (fun p : (Fin n → ℝ) × (Fin n → ℝ) × ℝ ↦ g ν p.1 p.2.1 p.2.2))
+    (hW : ContinuousOn W (Icc a b))
+    (hq : ContDiff ℝ 2 q) (hlam : ContDiff ℝ 1 lam)
+    (hdq : ContDiffOn ℝ 1 dq (Icc a b)) (hdqa : dq a = 0) (hdqb : dq b = 0)
+    (hW_rel : ∀ t ∈ Icc a b, SatisfiesTranspositionalMatrix (W t) dq ddq t) :
+    (∫ t in a..b, totalVar (constrainedLagrangian L g lam) q dq ddq t) =
+      - ∫ t in a..b, ∑ i : Fin n,
+        (lagrangianDeriv i (constrainedLagrangian L g lam) q t -
+          ∑ j : Fin n,
+            W t j i * velPartial j (constrainedLagrangian L g lam) (q t) (deriv q t) t) *
+        dq t i := by
+  rcases eq_or_lt_of_le hab with rfl | hab'
+  · simp
+  let Lc := constrainedLagrangian L g lam
+  let Φ : ℝ → ℝ := fun s ↦ cetaevVar Lc q dq s
+  have hΦ : ContDiffOn ℝ 1 Φ (Icc a b) := by
+    have heq : Φ = fun s ↦ ∑ i : Fin n,
+        (velPartial i L (q s) (deriv q s) s +
+          ∑ ν : Fin κ, lam s ν * velPartial i (g ν) (q s) (deriv q s) s) * dq s i := by
+      ext s
+      dsimp only [Φ]
+      rw [cetaevVar_apply]
+      refine Finset.sum_congr rfl fun i _ ↦ ?_
+      rw [velPartial_constrainedLagrangian i L g lam
+        (differentiableAt_vel_slice (hL.differentiable (by norm_num) _))
+        fun ν ↦ differentiableAt_vel_slice ((hg ν).differentiable (by norm_num) _)]
+    rw [heq]
+    refine ContDiffOn.sum fun i _ ↦ ((contDiff_velPartial_along i hL hq).contDiffOn.add
+      (ContDiffOn.sum fun ν _ ↦
+        (contDiffOn_coord hlam.contDiffOn ν).mul
+          (contDiff_velPartial_along i (hg ν) hq).contDiffOn)).mul
+      (contDiffOn_coord hdq i)
+  have hΦa : Φ a = 0 := by simp [Φ, cetaevVar_apply, hdqa]
+  have hΦb : Φ b = 0 := by simp [Φ, cetaevVar_apply, hdqb]
+  have hint_rhs : IntervalIntegrable (fun t ↦ ∑ i : Fin n,
+      (lagrangianDeriv i Lc q t -
+        ∑ j : Fin n, W t j i * velPartial j Lc (q t) (deriv q t) t) * dq t i) volume a b :=
+    (continuousOn_sum_univ fun i ↦
+      (continuousOn_modifiedVakonomicResidual i L g W q lam hL hg hW hq hlam).mul
+        (contDiffOn_coord hdq i).continuousOn).intervalIntegrable_of_Icc hab
+  refine integral_deriv_sub_sum_eq hab hΦ hΦa hΦb (fun t ht ↦ ?_) hint_rhs
+  have hlamt : ∀ ν : Fin κ, DifferentiableAt ℝ (fun s ↦ lam s ν) t := fun ν ↦
+    ((contDiffOn_coord hlam.contDiffOn ν).differentiableOn one_ne_zero t
+      (Ioo_subset_Icc_self ht)).differentiableAt (Icc_mem_nhds ht.1 ht.2)
+  have hdqt : DifferentiableAt ℝ dq t :=
+    (hdq.differentiableOn one_ne_zero t (Ioo_subset_Icc_self ht)).differentiableAt
+      (Icc_mem_nhds ht.1 ht.2)
+  exact totalVar_constrainedLagrangian_eq L g (W t) q dq ddq lam t hL.contDiffAt
+    (fun ν ↦ (hg ν).contDiffAt) hlamt (hq.differentiable (by norm_num) t)
+    ((contDiff_deriv_of_two hq).differentiable one_ne_zero t) hdqt
+    (hW_rel t (Ioo_subset_Icc_self ht))
+
+private lemma eq_zero_of_integral_sum_mul_eq_zero_on {a b : ℝ} (hab : a < b)
+    {r : ℝ → Fin n → ℝ} (hr : ∀ i : Fin n, ContinuousOn (fun t ↦ r t i) (Icc a b))
+    (hint : ∀ dq : ℝ → Fin n → ℝ, ContDiffOn ℝ 1 dq (Icc a b) → dq a = 0 → dq b = 0 →
+      (∫ t in a..b, ∑ i : Fin n, r t i * dq t i) = 0) :
+    ∀ t ∈ Icc a b, ∀ i : Fin n, r t i = 0 := by
+  let e := (WithLp.linearEquiv 2 ℝ (Fin n → ℝ)).toContinuousLinearEquiv
+  let f : ℝ → EuclideanSpace ℝ (Fin n) := fun t ↦ e.symm (r t)
+  have hf : ContinuousOn f (Icc a b) :=
+    e.symm.continuous.comp_continuousOn (continuousOn_pi.mpr hr)
+  have hfl : ∀ t ∈ Icc a b, f t = 0 := by
+    refine (TauCeti.fundamental_lemma_calculus_of_variations_iff hab hf).mp
+      fun η hη hηa hηb ↦ ?_
+    let dq : ℝ → Fin n → ℝ := fun t ↦ e (η t)
+    have hdq : ContDiffOn ℝ 1 dq (Icc a b) := e.contDiff.comp_contDiffOn hη
+    rw [← hint dq hdq (by simp [dq, hηa]) (by simp [dq, hηb])]
+    refine intervalIntegral.integral_congr fun t _ ↦ ?_
+    change inner ℝ (WithLp.toLp 2 (r t)) (WithLp.toLp 2 (WithLp.ofLp (η t))) = _
+    rw [WithLp.toLp_ofLp]
+    simp only [EuclideanSpace.inner_eq_star_dotProduct, star_trivial]
+    exact dotProduct_comm _ _
+  intro t ht i
+  exact congrArg (fun v : EuclideanSpace ℝ (Fin n) ↦ e v i) (hfl t ht)
+
 /-- **Modified vakonomic variational principle**: for $a < b$, $C^2$ Lagrangian $L$, constraints
-$g$, and trajectory $q$, and $C^1$ multipliers $\lambda$, stationarity of Hamilton's constrained
-action integral $\int_a^b \delta^{(v)} \mathcal{L}_R \, dt = 0$ over all $C^1$ variations `dq`
-vanishing at $a$ and $b$ and all velocity variations `ddq` satisfying the linear non-commutation
-rule $\delta \dot{q}_i - \frac{d}{dt}\delta q_i = \sum_j W_{ij}\,\delta q_j$ holds if and only if
-the modified vakonomic equations hold on $[a, b]$. -/
+$g$, and trajectory $q$, $C^1$ multipliers $\lambda$, and a continuous time-dependent
+transpositional matrix $W : \mathbb{R} \to \mathrm{M}_n(\mathbb{R})$ on $[a, b]$, stationarity of
+Hamilton's constrained action integral $\int_a^b \delta^{(v)} \mathcal{L}_R \, dt = 0$ over all
+$C^1$ variations `dq` vanishing at $a$ and $b$ and all velocity variations `ddq` satisfying the
+linear non-commutation rule
+$\delta \dot{q}_i - \frac{d}{dt}\delta q_i = \sum_j W_{ij}(t)\,\delta q_j$
+holds if and only if the modified vakonomic equations hold on $[a, b]$. -/
 theorem section1_modifiedVakonomic_of_constrainedAction
     (L : (Fin n → ℝ) → (Fin n → ℝ) → ℝ → ℝ)
     (g : Fin κ → (Fin n → ℝ) → (Fin n → ℝ) → ℝ → ℝ)
-    (W : Matrix (Fin n) (Fin n) ℝ)
+    (W : ℝ → Matrix (Fin n) (Fin n) ℝ)
     (q : ℝ → Fin n → ℝ) (lam : ℝ → Fin κ → ℝ) {a b : ℝ} (hab : a < b)
     (hL : ContDiff ℝ 2 (fun p : (Fin n → ℝ) × (Fin n → ℝ) × ℝ ↦ L p.1 p.2.1 p.2.2))
     (hg : ∀ ν : Fin κ, ContDiff ℝ 2
       (fun p : (Fin n → ℝ) × (Fin n → ℝ) × ℝ ↦ g ν p.1 p.2.1 p.2.2))
+    (hW : ContinuousOn W (Icc a b))
     (hq : ContDiff ℝ 2 q) (hlam : ContDiff ℝ 1 lam) :
     (∀ dq : ℝ → Fin n → ℝ, ContDiffOn ℝ 1 dq (Icc a b) → dq a = 0 → dq b = 0 →
       ∀ ddq : ℝ → Fin n → ℝ,
-        (∀ t ∈ Icc a b, SatisfiesTranspositionalMatrix W dq ddq t) →
+        (∀ t ∈ Icc a b, SatisfiesTranspositionalMatrix (W t) dq ddq t) →
           (∫ t in a..b, totalVar (constrainedLagrangian L g lam) q dq ddq t) = 0) ↔
-      ∀ t ∈ Icc a b, SatisfiesModifiedVakonomic L g W q lam t :=
-  satisfiesModifiedVakonomic_iff_integral_totalVar_eq_zero L g W q lam hab hL hg hq hlam
+      ∀ t ∈ Icc a b, SatisfiesModifiedVakonomic L g (W t) q lam t := by
+  constructor
+  · intro hint t ht
+    rw [satisfiesModifiedVakonomic_iff]
+    refine eq_zero_of_integral_sum_mul_eq_zero_on hab
+      (fun i ↦ continuousOn_modifiedVakonomicResidual i L g W q lam hL hg hW hq hlam)
+      (fun dq hdq hdqa hdqb ↦ ?_) t ht
+    let ddq : ℝ → Fin n → ℝ := fun t i ↦
+      deriv (fun s ↦ dq s i) t + ∑ j : Fin n, W t i j * dq t j
+    have hW_rel : ∀ t ∈ Icc a b, SatisfiesTranspositionalMatrix (W t) dq ddq t :=
+      fun t _ ↦ satisfiesTranspositionalMatrix_iff.mpr fun i ↦ by simp [ddq]
+    have hint0 := hint dq hdq hdqa hdqb ddq hW_rel
+    rwa [integral_totalVar_constrainedLagrangian_timeDep_eq L g W q dq ddq lam hab.le
+      hL hg hW hq hlam hdq hdqa hdqb hW_rel, neg_eq_zero] at hint0
+  · intro hvak dq hdq hdqa hdqb ddq hW_rel
+    rw [integral_totalVar_constrainedLagrangian_timeDep_eq L g W q dq ddq lam hab.le
+      hL hg hW hq hlam hdq hdqa hdqb hW_rel, neg_eq_zero]
+    rw [← intervalIntegral.integral_zero (a := a) (b := b) (μ := volume)]
+    refine intervalIntegral.integral_congr fun t ht ↦ ?_
+    rw [uIcc_of_le hab.le] at ht
+    exact Finset.sum_eq_zero fun i _ ↦ by
+      rw [(satisfiesModifiedVakonomic_iff.mp (hvak t ht)) i, zero_mul]
 
 /-- **Reduction to standard vakonomic equations**: when the transpositional matrix $W$ vanishes,
 the modified vakonomic equations at time `t` are equivalent to the standard vakonomic equations

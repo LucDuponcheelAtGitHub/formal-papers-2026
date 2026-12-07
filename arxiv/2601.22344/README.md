@@ -1,5 +1,7 @@
 # Low-Rank Approximation by Randomly Pivoted LU (`arXiv:2601.22344`)
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of Marc Aurèle Gilles and Heather Wilber, *"Low-Rank Approximation by Randomly Pivoted LU"* (`arXiv:2601.22344v1`). All theorems, propositions, lemmas, corollaries, algorithms, and formalization notes counterexamples are formalized inside `namespace Papers.arxiv_2601_22344` (exported by [`Papers.arxiv_2601_22344`](Papers/arxiv_2601_22344/)) using **standard Lean axioms** (`propext`, `Classical.choice`, `Quot.sound`) alone, with zero additional axioms or megatheorems.
 
 ## Formalization Notes

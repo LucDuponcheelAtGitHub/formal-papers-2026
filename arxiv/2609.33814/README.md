@@ -1,5 +1,7 @@
 # Annealed Sinkhorn with Momentum: Certified Unregularized Optimal Transport in Linear Memory
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of Samuel J. K. Chin and Maximilian Schiffer, *"Annealed Sinkhorn with
 Momentum: Certified Unregularized Optimal Transport in Linear Memory"*
 ([`arXiv:2609.33814v1`](https://arxiv.org/abs/2609.33814), `math.OC`), verified under standard Lean

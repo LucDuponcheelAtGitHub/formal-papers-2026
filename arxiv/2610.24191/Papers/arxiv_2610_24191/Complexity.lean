@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Dustin G. Mixon, Tom Needham, Nathan
-   Willey, "Certifiably Correct Fréchet Means in Orbit Spaces", arXiv:2610.24191 (v1),
+   Willey, "Certifiably Correct Fréchet Means in Orbit Spaces", arXiv:2610.24191 (v2),
    https://arxiv.org/abs/2610.24191. Original paper copyright (c) 2026 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -27,7 +27,7 @@ import PaperLib.Computability.Complexity.PolynomialTime.Composition
 This file formalizes the computational complexity of computing Fréchet means in the sign-invariant
 orbit space $\mathbb{R}^d / \pm$ when the dimension $d$ is part of the input, from Section 2.3
 (`CurrentState.tex`) of Mixon, Needham, and Willey,
-*Certifiably Correct Fréchet Means in Orbit Spaces* (`arXiv:2610.24191v1`), building on the
+*Certifiably Correct Fréchet Means in Orbit Spaces* (`arXiv:2610.24191v2`), building on the
 oriented incidence matrix and MaxCut recovery theorems in
 `Papers.arxiv_2610_24191.IncidenceMaxCut` under standard Lean axioms:
 

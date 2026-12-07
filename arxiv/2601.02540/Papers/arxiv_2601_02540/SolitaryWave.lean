@@ -25,9 +25,9 @@ import Mathlib.Analysis.SpecialFunctions.Trigonometric.DerivHyp
 /-!
 # Exact Solitary-Wave Solution of the Classical 2D SGN System
 
-Analytical solitary-wave benchmark of Section 5.1.1 (`Hyp_SGN_2D__arXiv.tex:947-967`,
-`\label{sec:convergence_1d_soliton}`) of `arXiv:2601.02540v2`, verified under standard Lean
-axioms:
+Analytical solitary-wave benchmark of Section 5 and Section 6.1.1
+(`Hyp_SGN_2D__arXiv.tex:937-948, 1072-1096`, Eq. (5.1)--Eq. (5.2)) of `arXiv:2601.02540v2`,
+verified under standard Lean axioms:
 
 1. **Solitary-wave profile** (`solitonWaveNumber`, `solitonSpeed`, `solitonHeight`,
    `solitonVelocityX`): wave number $\kappa$, propagation speed $C$, strictly positive $C^\infty$

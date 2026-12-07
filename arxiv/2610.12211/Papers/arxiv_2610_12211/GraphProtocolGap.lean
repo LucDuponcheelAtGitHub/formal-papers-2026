@@ -19,7 +19,7 @@ import TauCeti.Probability.ProbabilityMassFunction.Finite
 # Binary-Reply Protocol Lower Bound via Chromatic Entropy and Index Pairing
 
 Formalizes the protocol-to-coloring derandomization and index-pairing lower bound of
-Proposition 5 (`\label{prop:general}`) and Appendix I (`\label{app:calls}`) from
+Proposition 5 (Section 2.2) and Appendix I from
 `arXiv:2610.12211v1` under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`):
 - Finite-mixture derandomization `proto_derand` and the `n = 0` lower bound
   `prop5_ecalls_ge_chromaticEntropy` and `prop5_n0_gap`.

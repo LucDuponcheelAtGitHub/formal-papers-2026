@@ -21,7 +21,7 @@ import Mathlib.MeasureTheory.Measure.Prod
 /-!
 # Model Selection Estimator and General Adaptation Cost Upper Bounds
 
-Formalizes `\label{subsubsec:model-selection}`, and `\label{cor:adaptation-cost-ub-general-m}`
+Formalizes Section 3.2.2, and Corollary 12
 (`adapt-temp.tex`,
 `supp-sec-3.tex`), plus the gated unsplit `intrinsicCost` bound on `unitCubeBiasClass m`.
 

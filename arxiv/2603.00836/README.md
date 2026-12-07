@@ -1,5 +1,7 @@
 # Formalization of `arXiv:2603.00836v3`
 
+> This formalization is of v3 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of Cetin Hakimoglu-Brown, *On a conjecture due to Kanade related to Nahm sums* (`arXiv:2603.00836v3` / `arXiv:2603.00836`, submitted 2026-09-01, updated 2026-09-03; source `main.tex`), verified under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`).
 
 ## Source & Attribution

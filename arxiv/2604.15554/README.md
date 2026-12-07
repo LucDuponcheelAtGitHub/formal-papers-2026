@@ -1,5 +1,7 @@
 # Natural Gradient Descent with Momentum (`arXiv:2604.15554v1`)
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of the mathematical theory of natural gradient descent and functional
 momentum methods (Natural Heavy-Ball, Quasi-Natural Heavy-Ball, Natural Heavy-Ball with
 Functional Difference, and Natural Nesterov I & II) on parametrized function-space manifolds.

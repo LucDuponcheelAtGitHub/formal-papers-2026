@@ -2,7 +2,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Pravesh K. Kothari, Andrew D. Lin, "An
    Approximate Cauchy-Schwarz Inequality and Improved Bounds for Sherali-Adams Refutation of
-   Semirandom CSPs", arXiv:2608.18048, https://arxiv.org/abs/2608.18048. Original paper
+   Semirandom CSPs", arXiv:2608.18048v1, https://arxiv.org/abs/2608.18048. Original paper
    copyright (c) 2026 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -15,9 +15,9 @@ public import Papers.arxiv_2608_18048.RandomSpecNorm
 import Mathlib.Analysis.Complex.ExponentialBounds
 
 /-!
-# Random Kikuchi Minimum Row $\ell_1$ Norm (Proposition A.2) and Lemma 3.5
+# Random Kikuchi Minimum Row $\ell_1$ Norm (Proposition A.2) and Lemma 3.7
 
-This module proves Proposition A.2 and Lemma 3.5 of `arXiv:2608.18048` under standard Lean axioms.
+This module proves Proposition A.2 and Lemma 3.7 of `arXiv:2608.18048v1` under standard Lean axioms.
 
 ## Main declarations
 
@@ -1396,9 +1396,9 @@ theorem random_kikuchi_minRowL1Norm_whp {Ω : Type*} [MeasurableSpace Ω] {P : M
     _ = 4 * (n : ℝ) ^ (k - 1) * Real.exp (-(n : ℝ) ^ (2 * δ) / 1344) := by
         simp [Finset.sum_const, Fintype.card_congr (pairIdxEquivTuple hk), nsmul_eq_mul]; ring
 
-/-! ### 5. Lemma 3.5: Existence of Random $(\delta / 2)$-Spectral Certificates -/
+/-! ### 5. Lemma 3.7: Existence of Random $(\delta / 2)$-Spectral Certificates -/
 
-/-- **Lemma 3.5**: for an odd-$k$ ($k \ge 3$) random
+/-- **Lemma 3.7**: for an odd-$k$ ($k \ge 3$) random
 $k$-XOR instance with $p = n^{-k/2 + \delta}$ ($0 < \delta < 1/2$), $50 \le n^{1/2 - \delta}$,
 and $2688 k^2 \log^3 n \le n^{\delta / 2}$, $A(\psi)$ is a $(\delta / 2)$-spectral certificate
 with high probability. -/

@@ -1,10 +1,12 @@
-# The Sharp Constant in the Chang--Marshall Inequality (`arXiv:2610.15378v1`)
+# The Sharp Constant in the Chang--Marshall Inequality (`arXiv:2610.15378v2`)
 
-Lean 4 formalization of Rupert L. Frank and Paata Ivanisvili, *The sharp constant in the Chang--Marshall inequality* (`arXiv:2610.15378v1`).
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
+Lean 4 formalization of Rupert L. Frank and Paata Ivanisvili, *The sharp constant in the Chang--Marshall inequality* (`arXiv:2610.15378v2`).
 
 ## Formalization Notes
 
-**Paper:** Rupert L. Frank and Paata Ivanisvili, *The sharp constant in the Chang--Marshall inequality*, `arXiv:2610.15378v1` (dated October 10, 2026; posted October 14, 2026), https://arxiv.org/abs/2610.15378.
+**Paper:** Rupert L. Frank and Paata Ivanisvili, *The sharp constant in the Chang--Marshall inequality*, `arXiv:2610.15378v2` (dated October 10, 2026; posted October 14, 2026), https://arxiv.org/abs/2610.15378.
 
 None.
 
@@ -13,14 +15,14 @@ None.
 - **Title:** The sharp constant in the Chang--Marshall inequality
 - **Authors:** Rupert L. Frank and Paata Ivanisvili
 - **Copyright:** Copyright © 2026 Rupert L. Frank and Paata Ivanisvili (retained under the Creative Commons Attribution 4.0 International license)
-- **Source:** https://arxiv.org/abs/2610.15378 (`arXiv:2610.15378v1`, manuscript dated October 10, 2026; posted October 14, 2026)
+- **Source:** https://arxiv.org/abs/2610.15378 (`arXiv:2610.15378v2`, manuscript dated October 10, 2026; posted October 14, 2026)
 - **Source Paper License:** Creative Commons Attribution 4.0 International (`CC BY 4.0`) — canonical license summary at https://creativecommons.org/licenses/by/4.0/ and full legal code at https://creativecommons.org/licenses/by/4.0/legalcode
 - **Disclaimer of Warranties:** Consistent with Section 5 of the Creative Commons Attribution 4.0 International Public License (https://creativecommons.org/licenses/by/4.0/legalcode), the original work is provided "as-is" and "as-available", without warranties or representations of any kind.
-- **Modifications / Adaptation Notice:** The Lean 4 formalization modules in `Papers/arxiv_2610_15378.lean` and `Papers/arxiv_2610_15378/*.lean`, together with `Papers/arxiv_2610_15378/README.md`, constitute an AI-generated mathematical formalization adapted from the source preprint `arXiv:2610.15378v1` by translating its definitions, lemmas, propositions, theorems, corollaries, and proofs into machine-checked Lean 4. No endorsement by, or affiliation with, the original authors or copyright holders is implied.
+- **Modifications / Adaptation Notice:** The Lean 4 formalization modules in `Papers/arxiv_2610_15378.lean` and `Papers/arxiv_2610_15378/*.lean`, together with `Papers/arxiv_2610_15378/README.md`, constitute an AI-generated mathematical formalization adapted from the source preprint `arXiv:2610.15378v2` by translating its definitions, lemmas, propositions, theorems, corollaries, and proofs into machine-checked Lean 4. No endorsement by, or affiliation with, the original authors or copyright holders is implied.
 
 ## Mathematical Scope & Verification Summary
 
-Every definition, lemma, proposition, theorem, and corollary in `arXiv:2610.15378v1` is formalized unconditionally under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`), with zero `sorry`s, zero external `megatheorem` axioms, and zero conditional conjecture assumptions.
+Every definition, lemma, proposition, theorem, and corollary in `arXiv:2610.15378v2` is formalized unconditionally under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`), with zero `sorry`s, zero external `megatheorem` axioms, and zero conditional conjecture assumptions.
 
 For an analytic function $f$ on the open unit disk $\mathbb{D} = \{z \in \mathbb{C} : |z| < 1\}$, let
 $$D(f) := \int_{\mathbb{D}} |f'(z)|^2 \,\frac{\mathrm{d}A(z)}{\pi}, \qquad J(f) := \int_0^{2\pi} \exp\bigl(|f(e^{i\theta})|^2\bigr)\,\frac{\mathrm{d}\theta}{2\pi},$$

@@ -31,14 +31,13 @@ random graphs after deleting a bounded deterministic vertex set.
 ## Source correspondence
 
 - `mst_cmb_pap16.tex` (`arXiv:2609.26162`, `v1`):
-  - Section 2 (`\label{p_cond_new}`): `UniformEdgeProb`, `uniformEdgeProb_const`.
-  - Section 3 (`\label{lemma_deg}`, `\label{p_low_up}`, `\label{p_cond_max_ax}`,
-    `\label{e_deg_est_max}`, `\label{e_con_est_max}`): `BoundedAvgEdgeProb`, `graphRemove`,
-    `degRemove`, `eventDeg`, `eventConn`, `lemma_deg_a`, `lemma_deg_b_degCond`, `lemma_deg_b`,
+  - Section 2: `UniformEdgeProb`, `uniformEdgeProb_const`.
+  - Section 3 (Lemma 3): `BoundedAvgEdgeProb`, `graphRemove`, `degRemove`, `eventDeg`,
+    `eventConn`, `lemma_deg_a`, `lemma_deg_b_degCond`, `lemma_deg_b`,
     `prob_induce_connected_const`.
 -/
 
-@[expose] public section
+public section
 
 noncomputable section
 
@@ -81,7 +80,7 @@ theorem uniformEdgeProb_iff {n : ℕ} {pEdge : Edge n → ℝ} {a₀ b₀ γ₀ 
       0 < p ∧ p < 1 ∧ (∀ e, pEdge e ∈ Set.Ioo (0 : ℝ) 1) ∧
       ∀ u : Fin n, ∀ S : Finset (Fin n), γ₀ * (n : ℝ) ≤ (S.card : ℝ) →
         a₀ * (n : ℝ) * p ≤ (∑ v ∈ S.erase u, edgeProb pEdge u v) ∧
-          (∑ v ∈ Finset.univ.erase u, edgeProb pEdge u v) ≤ b₀ * (n : ℝ) * p := Iff.rfl
+          (∑ v ∈ Finset.univ.erase u, edgeProb pEdge u v) ≤ b₀ * (n : ℝ) * p := by rfl
 
 /-- Vertex degree-expectation condition bounding average incident edge probability at every vertex
 between `A₀ * p` and `B₀ * p`. -/
@@ -94,7 +93,7 @@ theorem boundedAvgEdgeProb_iff {n : ℕ} {pEdge : Edge n → ℝ} {A₀ B₀ p :
     BoundedAvgEdgeProb pEdge A₀ B₀ p ↔ 0 < A₀ ∧ 0 < B₀ ∧ 0 < p ∧ p < 1 ∧
       (∀ e, pEdge e ∈ Set.Ioo (0 : ℝ) 1) ∧ ∀ v : Fin n,
         A₀ * ((n - 1 : ℕ) : ℝ) * p ≤ (∑ u ∈ Finset.univ.erase v, edgeProb pEdge u v) ∧
-          (∑ u ∈ Finset.univ.erase v, edgeProb pEdge u v) ≤ B₀ * ((n - 1 : ℕ) : ℝ) * p := Iff.rfl
+          (∑ u ∈ Finset.univ.erase v, edgeProb pEdge u v) ≤ B₀ * ((n - 1 : ℕ) : ℝ) * p := by rfl
 
 /-- Homogeneous `pEdge = fun _ ↦ p` (`0 < p < 1`) satisfies `UniformEdgeProb`
 when `n ≥ 4`. -/
@@ -127,7 +126,7 @@ def graphRemove {n : ℕ} (G : SimpleGraph (Fin n)) (B : Finset (Fin n)) :
 
 /-- Definitional unfolding of `graphRemove`. -/
 theorem graphRemove_def {n : ℕ} (G : SimpleGraph (Fin n)) (B : Finset (Fin n)) :
-    graphRemove G B = G.induce {v | v ∉ B} := rfl
+    graphRemove G B = G.induce {v | v ∉ B} := by rfl
 
 /-- Degree of vertex `v` in `G` counting only neighbors outside `B`. -/
 def degRemove {n : ℕ} (G : SimpleGraph (Fin n)) (B : Finset (Fin n)) (v : Fin n)
@@ -135,7 +134,7 @@ def degRemove {n : ℕ} (G : SimpleGraph (Fin n)) (B : Finset (Fin n)) (v : Fin 
 
 /-- Definitional unfolding of `degRemove`. -/
 theorem degRemove_def {n : ℕ} (G : SimpleGraph (Fin n)) (B : Finset (Fin n)) (v : Fin n)
-    [Fintype (G.neighborSet v)] : degRemove G B v = (G.neighborFinset v \ B).card := rfl
+    [Fintype (G.neighborSet v)] : degRemove G B v = (G.neighborFinset v \ B).card := by rfl
 
 /-- Event `E_{deg}(B)` of high `degRemove` and bounded total degree at all vertices. -/
 def eventDeg {n : ℕ} {S : Type} (B : Finset (Fin n)) (A₀ B₀ p : ℝ) : Set (GraphConfig n S) :=
@@ -146,7 +145,7 @@ def eventDeg {n : ℕ} {S : Type} (B : Finset (Fin n)) (A₀ B₀ p : ℝ) : Set
 theorem eventDeg_def {n : ℕ} {S : Type} (B : Finset (Fin n)) (A₀ B₀ p : ℝ) :
     eventDeg (S := S) B A₀ B₀ p =
       {ω | ∀ v : Fin n, (3 * A₀ * (n : ℝ) * p) / 4 ≤ (degRemove (randomGraph ω) B v : ℝ) ∧
-        ((randomGraph ω).degree v : ℝ) ≤ 2 * B₀ * (n : ℝ) * p} := rfl
+        ((randomGraph ω).degree v : ℝ) ≤ 2 * B₀ * (n : ℝ) * p} := by rfl
 
 /-- Event `E_{con}(B)` that `graphRemove (randomGraph ω) B` is connected. -/
 def eventConn {n : ℕ} {S : Type} (B : Finset (Fin n)) : Set (GraphConfig n S) :=
@@ -154,7 +153,7 @@ def eventConn {n : ℕ} {S : Type} (B : Finset (Fin n)) : Set (GraphConfig n S) 
 
 /-- Definitional unfolding of `eventConn`. -/
 theorem eventConn_def {n : ℕ} {S : Type} (B : Finset (Fin n)) :
-    eventConn (S := S) B = {ω | (graphRemove (randomGraph ω) B).Connected} := rfl
+    eventConn (S := S) B = {ω | (graphRemove (randomGraph ω) B).Connected} := by rfl
 
 private lemma measurableSet_of_randomGraph_pred {n : ℕ} {S : Type} [MeasurableSpace S]
     (P : SimpleGraph (Fin n) → Prop) : MeasurableSet {ω : GraphConfig n S | P (randomGraph ω)} := by
@@ -247,7 +246,8 @@ private lemma lemma_deg_a_vertex {n : ℕ} {S : Type} [MeasurableSpace S]
   let X : {u : Fin n // u ≠ v} → GraphConfig n S → ℝ :=
     fun u ω ↦ if edgeState ω (mkEdge v u.1 u.2.symm) = true then 1 else 0
   have hinj : Function.Injective (fun u : {u : Fin n // u ≠ v} ↦ mkEdge v u.1 u.2.symm) :=
-    fun _ _ heq ↦ Subtype.ext (Sym2.congr_right.mp (congrArg Subtype.val heq))
+    fun _ _ heq ↦ Subtype.ext <| Sym2.congr_right.mp <| by
+      simpa only [mkEdge_val] using congrArg Subtype.val heq
   have hind : iIndepFun X μ := ((iIndepFun_edgeState μX μW hp).precomp hinj).comp
     (fun _ b ↦ if b = true then (1 : ℝ) else 0) (fun _ ↦ Measurable.of_discrete)
   have hX_meas : ∀ u, Measurable (X u) := fun u ↦ Measurable.ite
@@ -506,7 +506,7 @@ private lemma prob_cross_cut_le {n : ℕ} {S₀ : Type} [MeasurableSpace S₀]
         have huv : u.1 ≠ v.1 := fun heq ↦ Finset.disjoint_left.mp hST u.2 (heq ▸ v.2)
         have hnadj := h u.1 u.2 v.1 v.2; rw [randomGraph_adj_of_ne ω huv] at hnadj
         cases hval : edgeState ω (fST (u, v))
-        · exact ⟨hval, trivial⟩
+        · exact ⟨by simpa [edgeState_def] using hval, trivial⟩
         · exact absurd hval hnadj
       · trivial
     · have huv : u ≠ v := fun heq ↦ Finset.disjoint_left.mp hST hu (heq ▸ hv)
@@ -515,7 +515,8 @@ private lemma prob_cross_cut_le {n : ℕ} {S₀ : Type} [MeasurableSpace S₀]
       have hmem : fST (⟨u, hu⟩, ⟨v, hv⟩) ∈ E_ST :=
         Finset.mem_image_of_mem fST (Finset.mem_univ _)
       dsimp only [boxE] at hspec; rw [ite_eq_left_iff.mpr fun h ↦ absurd hmem h] at hspec
-      rw [randomGraph_adj_of_ne ω huv, show edgeState ω (mkEdge u v huv) = false from hspec.1]
+      rw [randomGraph_adj_of_ne ω huv,
+        show edgeState ω (mkEdge u v huv) = false by simpa [edgeState_def] using hspec.1]
       simp
   rw [hevent_eq, measureReal_def, graphMeasure_def, Measure.pi_pi, Fintype.prod_sum_type]
   have hleft : ∏ v : Fin n, graphCoordMeasure μX μW pEdge (.inl v) (box (.inl v)) = 1 :=
@@ -524,7 +525,8 @@ private lemma prob_cross_cut_le {n : ℕ} {S₀ : Type} [MeasurableSpace S₀]
       ∏ e ∈ E_ST, ENNReal.ofReal (1 - pEdge e) := by
     have hite : ∀ e : Edge n, graphCoordMeasure μX μW pEdge (.inr e) (box (.inr e)) =
         if e ∈ E_ST then ENNReal.ofReal (1 - pEdge e) else 1 := fun e ↦ by
-      change ((bernoulliBoolMeasure (pEdge e)).prod μW) (boxE e) = _
+      refine (congrArg (fun m : Measure (Bool × ℝ) ↦ m (boxE e))
+        (graphCoordMeasure_inr μX μW pEdge e)).trans ?_
       dsimp only [boxE]; split_ifs
       · rw [Measure.prod_prod, measure_univ, mul_one, bernoulliBoolMeasure_singleton_false]
       · have := isProbabilityMeasure_bernoulliBoolMeasure (Set.Ioo_subset_Icc_self (hp e))

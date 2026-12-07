@@ -35,8 +35,8 @@ stationary-vector invariance under equal link-communication probabilities for `a
 
 ## Source correspondence
 
-Corresponds to `example_paper.tex` (`\label{theorem:constant}`,
-`Eqs. (17)–(18)`) and `appendix.tex` (`Appendix H`).
+Corresponds to `example_paper.tex` (`Theorem 4.10`, `Eqs. (17)–(18)`) and `appendix.tex`
+(`Appendix H`).
 
 ## Formalization Notes
 
@@ -44,7 +44,7 @@ Corresponds to `example_paper.tex` (`\label{theorem:constant}`,
   (`finTwo_resolvent_bounds`). See `README.md#formalization-notes`.
 -/
 
-@[expose] public section
+public section
 
 open Filter MeasureTheory ProbabilityTheory
 open scoped Matrix NNReal RealInnerProductSpace Topology
@@ -231,11 +231,13 @@ variable {m n : ℕ} {P : DecentralizedLoss m n} (G : GradDiversity P) {M : Mixi
 
 /-- Sporadic `O(ρ̂_{0,A})` numerator coefficient for the initial model consensus error in
 `Theorem 4.10`. -/
+@[expose]
 def convInitModelSpNum : ℝ :=
   (globalLip P / 2) * rho0A S * (8 / (1 - rhoTildeA S R_A))
 
 /-- Step-size-linear numerator coefficient for the initial model consensus error in
 `Theorem 4.10`. -/
+@[expose]
 def convInitModelLinNum : ℝ :=
   have : NeZero m := ⟨by have hm := M.hm; omega⟩
   let H0 := lrBoundSharp S R_A R_B / Real.sqrt 2
@@ -251,6 +253,7 @@ def convInitModelLinNum : ℝ :=
   c01Lin * r00 + c02Lin * r10
 
 /-- Numerator coefficient for the initial gradient-tracking consensus term in `Theorem 4.10`. -/
+@[expose]
 def convInitGTNum : ℝ :=
   have : NeZero m := ⟨by have hm := M.hm; omega⟩
   let H0 := lrBoundSharp S R_A R_B / Real.sqrt 2
@@ -265,6 +268,7 @@ def convInitGTNum : ℝ :=
   psi01Cap * r01c * H0 + c02Lin * r11
 
 /-- Numerator coefficient for the `max(η_i^(0))^2` noise term in `Theorem 4.10`. -/
+@[expose]
 def convSqNum : ℝ :=
   have : NeZero m := ⟨by have hm := M.hm; omega⟩
   let H0 := lrBoundSharp S R_A R_B / Real.sqrt 2
@@ -287,6 +291,7 @@ def convSqNum : ℝ :=
     c02Lin * r11 * om2EtaCoeff
 
 /-- Numerator coefficient for the `O(1)` noise term in `Theorem 4.10`. -/
+@[expose]
 def convConstNum : ℝ :=
   have : NeZero m := ⟨by have hm := M.hm; omega⟩
   let H0 := lrBoundSharp S R_A R_B / Real.sqrt 2
@@ -307,22 +312,27 @@ def convConstNum : ℝ :=
     (globalLip P / 2) * (m : ℝ) ^ 2 * kappa3 S * H0
 
 /-- Normalized coefficient for initial model consensus error in `Theorem 4.10`. -/
+@[expose]
 def convInitModelCoeff (Γ₂ Γ₃ : ℝ) : ℝ :=
   (convInitModelLinNum S R_A R_B + convInitModelSpNum S R_A / maxEta S 0) / qSharp S R_B Γ₂ Γ₃
 
 /-- Normalized coefficient for initial gradient-tracking consensus error in `Theorem 4.10`. -/
+@[expose]
 def convInitGTCoeff (Γ₂ Γ₃ : ℝ) : ℝ :=
   convInitGTNum S R_A R_B / qSharp S R_B Γ₂ Γ₃
 
 /-- Normalized coefficient for the `max(η_i^(0))^2` noise term in `Theorem 4.10`. -/
+@[expose]
 def convSqCoeff (Γ₂ Γ₃ : ℝ) : ℝ :=
   convSqNum S R_A R_B / qSharp S R_B Γ₂ Γ₃
 
 /-- Normalized coefficient for the `O(1)` noise term in `Theorem 4.10`. -/
+@[expose]
 def convConstCoeff (Γ₂ Γ₃ : ℝ) : ℝ :=
   convConstNum S R_A R_B / qSharp S R_B Γ₂ Γ₃
 
 /-- Asymptotic stationarity gap (`Eq. (18)`) for `Theorem 4.10`. -/
+@[expose]
 def asymptoticGap (Γ₂ Γ₃ : ℝ) : ℝ :=
   convSqCoeff S R_A R_B Γ₂ Γ₃ * (avgSigma0Sq S + 3 * avgDelta0Sq G S) * maxEta S 0 ^ 2 +
     convConstCoeff S R_A R_B Γ₂ Γ₃ * (avgSigma0Sq S + 5 * avgDelta0Sq G S)

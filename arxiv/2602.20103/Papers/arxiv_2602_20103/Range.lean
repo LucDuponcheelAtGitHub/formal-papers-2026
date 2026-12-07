@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Shucheng Kang, Heng Yang, "Local
    Second-Order Limit Dynamics of the Alternating Direction Method of Multipliers for
-   Semidefinite Programming", arXiv:2602.20103 (v1), https://arxiv.org/abs/2602.20103. Original
+   Semidefinite Programming", arXiv:2602.20103 (v3), https://arxiv.org/abs/2602.20103. Original
    paper copyright (c) 2026 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -21,7 +21,7 @@ import TauCeti.Analysis.Convex.Intrinsic
 # Range of the Second-Order Limit Map $\Psi(\bar{Z}; \cdot)$ (Section 7.2)
 
 Formalizes Section 7.2 (`sections/mdvZ_range.tex`, lines 47–177) of Kang & Yang
-(`arXiv:2602.20103v1`) under standard Lean axioms:
+(`arXiv:2602.20103v3`) under standard Lean axioms:
 
 1. **Lemmas 8–10** (`lem:mdvZ-range:ri-aff-1`, `lem:mdvZ-range:ri-aff-2`,
    `lem:mdvZ-range:ri-aff-3`): 1-to-1 recalls `lem_mdvZ_range_ri_aff_1`,

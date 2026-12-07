@@ -1,11 +1,13 @@
-# `arXiv:2602.09127v1`: *Epistemic Throughput: Fundamental Limits of Attention-Constrained Inference*
+# `arXiv:2602.09127v2`: *Epistemic Throughput: Fundamental Limits of Attention-Constrained Inference*
+
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
 
 ## Source & Attribution
 
 - **Title**: *Epistemic Throughput: Fundamental Limits of Attention-Constrained Inference*
 - **Author(s)**: Lei You
 - **Copyright**: Copyright © 2026 Lei You (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2602.09127 (`arXiv:2602.09127v1`); arXiv cs.LG (2026)
+- **Source**: https://arxiv.org/abs/2602.09127 (`arXiv:2602.09127v2`); arXiv cs.LG (2026)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` are an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
@@ -16,7 +18,7 @@
 
 All mathematical definitions, assumptions, lemmas, propositions, theorems, and corollaries of
 Lei You, *Epistemic Throughput: Fundamental Limits of Attention-Constrained Inference*
-(`arXiv:2602.09127v1`), together with non-vacuity witnesses on canonical probability spaces, are
+(`arXiv:2602.09127v2`), together with non-vacuity witnesses on canonical probability spaces, are
 formalized inside `namespace Papers.arxiv_2602_09127` under **standard Lean axioms**
 (`propext`, `Classical.choice`, `Quot.sound`).
 
@@ -94,7 +96,7 @@ depicted in those figures (`thm:ver-tradeoff`, `thm:score-achievability`, `cor:t
 
 ---
 
-## Correspondence to `arXiv:2602.09127v1`
+## Correspondence to `arXiv:2602.09127v2`
 
 | Source Label | Source Location | Lean Declaration(s) (`Papers.arxiv_2602_09127.*`) | Notes |
 |---|---|---|---|
@@ -121,7 +123,7 @@ depicted in those figures (`thm:ver-tradeoff`, `thm:score-achievability`, `cor:t
 ## Formalization Notes
 
 This document records statement discrepancies identified in Lei You, *Epistemic Throughput:
-Fundamental Limits of Attention-Constrained Inference* (`arXiv:2602.09127v1`), together with
+Fundamental Limits of Attention-Constrained Inference* (`arXiv:2602.09127v2`), together with
 formal disproofs under standard Lean axioms and exact repaired formalizations in
 `namespace Papers.arxiv_2602_09127`.
 

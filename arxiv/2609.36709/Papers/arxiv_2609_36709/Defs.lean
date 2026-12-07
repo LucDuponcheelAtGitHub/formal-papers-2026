@@ -47,7 +47,7 @@ Corresponds to `arXiv_main_renamed.tex` (`§1.2`, `§2.1–2.2`,
 `§3.1`, `§4.1`) and `arXiv_supplement_renamed.tex` (`§A.1–A.3`).
 -/
 
-@[expose] public section
+public section
 
 open scoped BigOperators ENNReal NNReal Topology
 open Filter MeasureTheory ProbabilityTheory Set
@@ -61,7 +61,7 @@ section DomainAndMeasure
 /-- Joukowsky inverse $\zeta(\omega) = \omega + \sqrt{\omega^2 - 1}$ for $\omega \ge 1$. -/
 noncomputable def zeta (ω : ℝ) : ℝ := ω + Real.sqrt (ω ^ 2 - 1)
 
-theorem zeta_def (ω : ℝ) : zeta ω = ω + Real.sqrt (ω ^ 2 - 1) := rfl
+theorem zeta_def (ω : ℝ) : zeta ω = ω + Real.sqrt (ω ^ 2 - 1) := by rfl
 
 @[simp] theorem zeta_one : zeta 1 = 1 := by simp [zeta]
 
@@ -127,17 +127,17 @@ theorem monotoneOn_zeta : MonotoneOn zeta (Set.Ici 1) :=
 
 /-- Hyperrectangle $D_{\bm{\omega}} = \prod_{i \in \mathbb{N}} [-\omega_i, \omega_i]$ in
 $\mathbb{R}^{\mathbb{N}}$. -/
-def hyperrectBox (ω : ℕ → ℝ) : Set (ℕ → ℝ) := {x | ∀ i : ℕ, |x i| ≤ ω i}
+@[expose] def hyperrectBox (ω : ℕ → ℝ) : Set (ℕ → ℝ) := {x | ∀ i : ℕ, |x i| ≤ ω i}
 
-theorem hyperrectBox_def (ω : ℕ → ℝ) : hyperrectBox ω = {x | ∀ i : ℕ, |x i| ≤ ω i} := rfl
+theorem hyperrectBox_def (ω : ℕ → ℝ) : hyperrectBox ω = {x | ∀ i : ℕ, |x i| ≤ ω i} := by rfl
 
 @[simp] theorem mem_hyperrectBox_iff {ω : ℕ → ℝ} {x : ℕ → ℝ} :
     x ∈ hyperrectBox ω ↔ ∀ i : ℕ, |x i| ≤ ω i := Iff.rfl
 
 /-- Unit hypercube $[-1, 1]^{\mathbb{N}}$ in $\mathbb{R}^{\mathbb{N}}$. -/
-def unitCube : Set (ℕ → ℝ) := hyperrectBox (fun _ ↦ 1)
+@[expose] def unitCube : Set (ℕ → ℝ) := hyperrectBox (fun _ ↦ 1)
 
-theorem unitCube_def : unitCube = hyperrectBox (fun _ ↦ 1) := rfl
+theorem unitCube_def : unitCube = hyperrectBox (fun _ ↦ 1) := by rfl
 
 @[simp] theorem mem_unitCube_iff {x : ℕ → ℝ} :
     x ∈ unitCube ↔ ∀ i : ℕ, |x i| ≤ 1 := Iff.rfl
@@ -147,12 +147,12 @@ theorem unitCube_subset_hyperrectBox {ω : ℕ → ℝ} (hω : ∀ i, 1 ≤ ω i
 
 /-- The canonical uniform probability measure $\varrho = \mathcal{U}([-1, 1]^{\mathbb{N}})$
 constructed via `Measure.infinitePi` of `TauCeti.Probability.uniformMeasure (-1) 1`. -/
-noncomputable def uniformProdMeasure : Measure (ℕ → ℝ) :=
+@[expose] noncomputable def uniformProdMeasure : Measure (ℕ → ℝ) :=
   Measure.infinitePi (fun _ : ℕ ↦ TauCeti.Probability.uniformMeasure (-1) 1)
 
 theorem uniformProdMeasure_def :
     uniformProdMeasure =
-      Measure.infinitePi (fun _ : ℕ ↦ TauCeti.Probability.uniformMeasure (-1) 1) := rfl
+      Measure.infinitePi (fun _ : ℕ ↦ TauCeti.Probability.uniformMeasure (-1) 1) := by rfl
 
 scoped instance instIsProbabilityMeasureUniformFactor :
     IsProbabilityMeasure (TauCeti.Probability.uniformMeasure (-1) 1) :=
@@ -197,12 +197,12 @@ section TensorLegendreBasis
 
 /-- Univariate $L^2_{\mathcal{U}([-1, 1])}$-orthonormal Legendre polynomial
 $\psi_n(x) = \sqrt{2n + 1}\, P_n(x)$. -/
-noncomputable def univLegPoly (n : ℕ) (x : ℝ) : ℝ :=
+@[expose] noncomputable def univLegPoly (n : ℕ) (x : ℝ) : ℝ :=
   Real.sqrt (2 * (n : ℝ) + 1) * Polynomial.aeval x (PaperLib.Polynomial.legendre n)
 
 theorem univLegPoly_def (n : ℕ) (x : ℝ) :
     univLegPoly n x =
-      Real.sqrt (2 * (n : ℝ) + 1) * Polynomial.aeval x (PaperLib.Polynomial.legendre n) := rfl
+      Real.sqrt (2 * (n : ℝ) + 1) * Polynomial.aeval x (PaperLib.Polynomial.legendre n) := by rfl
 
 @[simp] theorem univLegPoly_zero (x : ℝ) : univLegPoly 0 x = 1 := by simp [univLegPoly]
 
@@ -238,7 +238,7 @@ noncomputable def tensorLegPoly (n : ℕ →₀ ℕ) (x : ℕ → ℝ) : ℝ :=
   ∏ j ∈ n.support, univLegPoly (n j) (x j)
 
 theorem tensorLegPoly_def (n : ℕ →₀ ℕ) (x : ℕ → ℝ) :
-    tensorLegPoly n x = ∏ j ∈ n.support, univLegPoly (n j) (x j) := rfl
+    tensorLegPoly n x = ∏ j ∈ n.support, univLegPoly (n j) (x j) := by rfl
 
 @[simp] theorem tensorLegPoly_zero (x : ℕ → ℝ) : tensorLegPoly 0 x = 1 := by
   simp [tensorLegPoly]
@@ -266,7 +266,7 @@ noncomputable def idWeight (n : ℕ →₀ ℕ) : ℝ :=
   ∏ j ∈ n.support, Real.sqrt (2 * (n j : ℝ) + 1)
 
 theorem idWeight_def (n : ℕ →₀ ℕ) :
-    idWeight n = ∏ j ∈ n.support, Real.sqrt (2 * (n j : ℝ) + 1) := rfl
+    idWeight n = ∏ j ∈ n.support, Real.sqrt (2 * (n j : ℝ) + 1) := by rfl
 
 @[simp] theorem idWeight_zero : idWeight 0 = 1 := by simp [idWeight]
 
@@ -280,7 +280,7 @@ noncomputable def oodWeight (ω : ℕ → ℝ) (n : ℕ →₀ ℕ) : ℝ :=
   ∏ j ∈ n.support, Real.sqrt (2 * (n j : ℝ) + 1) * (zeta (ω j)) ^ (n j)
 
 theorem oodWeight_def (ω : ℕ → ℝ) (n : ℕ →₀ ℕ) :
-    oodWeight ω n = ∏ j ∈ n.support, Real.sqrt (2 * (n j : ℝ) + 1) * (zeta (ω j)) ^ (n j) := rfl
+    oodWeight ω n = ∏ j ∈ n.support, Real.sqrt (2 * (n j : ℝ) + 1) * (zeta (ω j)) ^ (n j) := by rfl
 
 @[simp] theorem oodWeight_zero (ω : ℕ → ℝ) : oodWeight ω 0 = 1 := by simp [oodWeight]
 
@@ -381,7 +381,7 @@ theorem integral_tensorLegPoly_mul (m n : ℕ →₀ ℕ) :
 
 /-- Polynomial subspace $\mathcal{P}_{S ; \mathcal{Y}} = \mathrm{span}\{\Psi_{\bm{n}} c :
 c \in \mathcal{Y}, \bm{n} \in S\}$. -/
-def polySubspace (S : Finset (ℕ →₀ ℕ)) (Y : Type*) [AddCommMonoid Y] [Module ℝ Y] :
+@[expose] def polySubspace (S : Finset (ℕ →₀ ℕ)) (Y : Type*) [AddCommMonoid Y] [Module ℝ Y] :
     Set ((ℕ → ℝ) → Y) :=
   {P | ∃ c : (ℕ →₀ ℕ) → Y, P = fun x ↦ ∑ n ∈ S, tensorLegPoly n x • c n}
 
@@ -392,23 +392,23 @@ theorem mem_polySubspace_iff {S : Finset (ℕ →₀ ℕ)} {Y : Type*} [AddCommM
 
 /-- Hilbert-valued Legendre expansion coefficient
 $c_{\bm{n}}(f) = \int \Psi_{\bm{n}}(\bm{x})\, f(\bm{x})\, d\varrho(\bm{x})$. -/
-noncomputable def legCoeff {Y : Type*} [NormedAddCommGroup Y] [NormedSpace ℝ Y]
+@[expose] noncomputable def legCoeff {Y : Type*} [NormedAddCommGroup Y] [NormedSpace ℝ Y]
     (f : (ℕ → ℝ) → Y) (n : ℕ →₀ ℕ) : Y :=
   ∫ x, tensorLegPoly n x • f x ∂uniformProdMeasure
 
 theorem legCoeff_def {Y : Type*} [NormedAddCommGroup Y] [NormedSpace ℝ Y]
     (f : (ℕ → ℝ) → Y) (n : ℕ →₀ ℕ) :
-    legCoeff f n = ∫ x, tensorLegPoly n x • f x ∂uniformProdMeasure := rfl
+    legCoeff f n = ∫ x, tensorLegPoly n x • f x ∂uniformProdMeasure := by rfl
 
 /-- Truncated Legendre expansion $f_S(\bm{x}) = \sum_{\bm{n} \in S} c_{\bm{n}}(f)
 \Psi_{\bm{n}}(\bm{x})$. -/
-noncomputable def partialLegExpansion {Y : Type*} [NormedAddCommGroup Y] [NormedSpace ℝ Y]
+@[expose] noncomputable def partialLegExpansion {Y : Type*} [NormedAddCommGroup Y] [NormedSpace ℝ Y]
     (f : (ℕ → ℝ) → Y) (S : Finset (ℕ →₀ ℕ)) (x : ℕ → ℝ) : Y :=
   ∑ n ∈ S, tensorLegPoly n x • legCoeff f n
 
 theorem partialLegExpansion_def {Y : Type*} [NormedAddCommGroup Y] [NormedSpace ℝ Y]
     (f : (ℕ → ℝ) → Y) (S : Finset (ℕ →₀ ℕ)) (x : ℕ → ℝ) :
-    partialLegExpansion f S x = ∑ n ∈ S, tensorLegPoly n x • legCoeff f n := rfl
+    partialLegExpansion f S x = ∑ n ∈ S, tensorLegPoly n x • legCoeff f n := by rfl
 
 theorem partialLegExpansion_mem_polySubspace {Y : Type*} [NormedAddCommGroup Y] [NormedSpace ℝ Y]
     (f : (ℕ → ℝ) → Y) (S : Finset (ℕ →₀ ℕ)) :
@@ -438,7 +438,7 @@ end TensorLegendreBasis
 section SequenceSpacesAndHolomorphy
 
 /-- Unweighted $\ell^p$ membership ($0 < p < \infty$): $\sum_{\iota} |z_i|^p < \infty$. -/
-def InLpSeq {ι : Type*} (p : ℝ) (z : ι → ℝ) : Prop :=
+@[expose] def InLpSeq {ι : Type*} (p : ℝ) (z : ι → ℝ) : Prop :=
   Summable (fun i : ι ↦ |z i| ^ p)
 
 theorem inLpSeq_iff {ι : Type*} {p : ℝ} {z : ι → ℝ} :
@@ -449,18 +449,18 @@ noncomputable def lpQuasiNorm {ι : Type*} (p : ℝ) (z : ι → ℝ) : ℝ :=
   (∑' i : ι, |z i| ^ p) ^ (1 / p)
 
 theorem lpQuasiNorm_def {ι : Type*} (p : ℝ) (z : ι → ℝ) :
-    lpQuasiNorm p z = (∑' i : ι, |z i| ^ p) ^ (1 / p) := rfl
+    lpQuasiNorm p z = (∑' i : ι, |z i| ^ p) ^ (1 / p) := by rfl
 
 /-- Minimal monotone majorant $\tilde{z}_i = \sup_{j \ge i} |z_j|$. -/
-noncomputable def monotoneMajorant (z : ℕ → ℝ) (i : ℕ) : ℝ :=
+@[expose] noncomputable def monotoneMajorant (z : ℕ → ℝ) (i : ℕ) : ℝ :=
   ⨆ j : {j : ℕ // i ≤ j}, |z j.1|
 
 theorem monotoneMajorant_def (z : ℕ → ℝ) (i : ℕ) :
-    monotoneMajorant z i = ⨆ j : {j : ℕ // i ≤ j}, |z j.1| := rfl
+    monotoneMajorant z i = ⨆ j : {j : ℕ // i ≤ j}, |z j.1| := by rfl
 
 /-- Monotone $\ell^p_{\mathsf{M}}(\mathbb{N})$ membership, guarded by `BddAbove` to rule out
 `ciSup` junk values on unbounded sequences. -/
-def InMonotoneLp (p : ℝ) (z : ℕ → ℝ) : Prop :=
+@[expose] def InMonotoneLp (p : ℝ) (z : ℕ → ℝ) : Prop :=
   BddAbove (Set.range (fun i : ℕ ↦ |z i|)) ∧ Summable (fun i : ℕ ↦ (monotoneMajorant z i) ^ p)
 
 theorem inMonotoneLp_iff {p : ℝ} {z : ℕ → ℝ} :
@@ -475,7 +475,7 @@ noncomputable def monotoneLpQuasiNorm (p : ℝ) (z : ℕ → ℝ) : ℝ :=
   (∑' i : ℕ, (monotoneMajorant z i) ^ p) ^ (1 / p)
 
 theorem monotoneLpQuasiNorm_def (p : ℝ) (z : ℕ → ℝ) :
-    monotoneLpQuasiNorm p z = (∑' i : ℕ, (monotoneMajorant z i) ^ p) ^ (1 / p) := rfl
+    monotoneLpQuasiNorm p z = (∑' i : ℕ, (monotoneMajorant z i) ^ p) ^ (1 / p) := by rfl
 
 theorem monotoneMajorant_antitone {z : ℕ → ℝ} (hbdd : BddAbove (Set.range (fun i : ℕ ↦ |z i|))) :
     Antitone (monotoneMajorant z) := by
@@ -499,7 +499,7 @@ theorem monotoneMajorant_eq_self_of_antitone {z : ℕ → ℝ} (hnn : ∀ i, 0 �
   simpa [abs_of_nonneg (hnn j.1)] using hant j.2
 
 /-- Weighted $\ell^p_{\bm{w}}$-membership for $1 \le p \le 2$ (and quasi-norm for $0 < p \le 2$). -/
-def InWeightedLpw {Y : Type*} [NormedAddCommGroup Y] (p : ℝ) (w : (ℕ →₀ ℕ) → ℝ)
+@[expose] def InWeightedLpw {Y : Type*} [NormedAddCommGroup Y] (p : ℝ) (w : (ℕ →₀ ℕ) → ℝ)
     (c : (ℕ →₀ ℕ) → Y) : Prop :=
   Summable (fun n : ℕ →₀ ℕ ↦ w n ^ (2 - p) * ‖c n‖ ^ p)
 
@@ -515,14 +515,14 @@ noncomputable def weightedLpwNorm {Y : Type*} [NormedAddCommGroup Y] (p : ℝ)
 
 theorem weightedLpwNorm_def {Y : Type*} [NormedAddCommGroup Y] (p : ℝ)
     (w : (ℕ →₀ ℕ) → ℝ) (c : (ℕ →₀ ℕ) → Y) :
-    weightedLpwNorm p w c = (∑' n : ℕ →₀ ℕ, w n ^ (2 - p) * ‖c n‖ ^ p) ^ (1 / p) := rfl
+    weightedLpwNorm p w c = (∑' n : ℕ →₀ ℕ, w n ^ (2 - p) * ‖c n‖ ^ p) ^ (1 / p) := by rfl
 
 /-- Weighted cardinality $|S|_{\bm{w}} = \sum_{\bm{n} \in S} w_{\bm{n}}^2$. -/
 noncomputable def weightedCard (w : (ℕ →₀ ℕ) → ℝ) (S : Finset (ℕ →₀ ℕ)) : ℝ :=
   ∑ n ∈ S, w n ^ 2
 
 theorem weightedCard_def (w : (ℕ →₀ ℕ) → ℝ) (S : Finset (ℕ →₀ ℕ)) :
-    weightedCard w S = ∑ n ∈ S, w n ^ 2 := rfl
+    weightedCard w S = ∑ n ∈ S, w n ^ 2 := by rfl
 
 @[simp] theorem weightedCard_empty (w : (ℕ →₀ ℕ) → ℝ) : weightedCard w ∅ = 0 := by
   simp [weightedCard]
@@ -533,14 +533,14 @@ theorem card_le_weightedCard {w : (ℕ →₀ ℕ) → ℝ} (hw : ∀ n, 1 ≤ w
   simpa using Finset.sum_le_sum fun n _ ↦ show (1 : ℝ) ≤ w n ^ 2 by nlinarith [hw n]
 
 /-- Lower multi-index set predicate on $\mathcal{F} = (\mathbb{N} \to_0 \mathbb{N})$. -/
-def IsLowerIndexSet (S : Set (ℕ →₀ ℕ)) : Prop :=
+@[expose] def IsLowerIndexSet (S : Set (ℕ →₀ ℕ)) : Prop :=
   ∀ n ∈ S, ∀ m : ℕ →₀ ℕ, m ≤ n → m ∈ S
 
 theorem isLowerIndexSet_iff {S : Set (ℕ →₀ ℕ)} :
     IsLowerIndexSet S ↔ ∀ n ∈ S, ∀ m : ℕ →₀ ℕ, m ≤ n → m ∈ S := Iff.rfl
 
 /-- Anchored multi-index set predicate on $\mathcal{F}$. -/
-def IsAnchoredIndexSet (S : Set (ℕ →₀ ℕ)) : Prop :=
+@[expose] def IsAnchoredIndexSet (S : Set (ℕ →₀ ℕ)) : Prop :=
   IsLowerIndexSet S ∧ ∀ j : ℕ, Finsupp.single j 1 ∈ S → ∀ i ≤ j, Finsupp.single i 1 ∈ S
 
 theorem isAnchoredIndexSet_iff {S : Set (ℕ →₀ ℕ)} :
@@ -549,14 +549,14 @@ theorem isAnchoredIndexSet_iff {S : Set (ℕ →₀ ℕ)} :
   Iff.rfl
 
 /-- Monotonically nonincreasing scalar sequence on $\mathcal{F}$. -/
-def IsMonotoneSeq (d : (ℕ →₀ ℕ) → ℝ) : Prop :=
+@[expose] def IsMonotoneSeq (d : (ℕ →₀ ℕ) → ℝ) : Prop :=
   ∀ ⦃m n : ℕ →₀ ℕ⦄, m ≤ n → d n ≤ d m
 
 theorem isMonotoneSeq_iff {d : (ℕ →₀ ℕ) → ℝ} :
     IsMonotoneSeq d ↔ ∀ ⦃m n : ℕ →₀ ℕ⦄, m ≤ n → d n ≤ d m := Iff.rfl
 
 /-- Anchored scalar sequence on $\mathcal{F}$. -/
-def IsAnchoredSeq (d : (ℕ →₀ ℕ) → ℝ) : Prop :=
+@[expose] def IsAnchoredSeq (d : (ℕ →₀ ℕ) → ℝ) : Prop :=
   IsMonotoneSeq d ∧ ∀ ⦃i j : ℕ⦄, i ≤ j → d (Finsupp.single j 1) ≤ d (Finsupp.single i 1)
 
 theorem isAnchoredSeq_iff {d : (ℕ →₀ ℕ) → ℝ} :
@@ -583,7 +583,7 @@ theorem minAnchoredMajorant_def {Y : Type*} [NormedAddCommGroup Y] (c : (ℕ →
             Classical.choose h ≤ p.1 ∧ Finsupp.single p.1 1 ≤ p.2},
           ‖c p.1.2‖
       else
-        ⨆ μ : {μ : ℕ →₀ ℕ // n ≤ μ}, ‖c μ.1‖ := rfl
+        ⨆ μ : {μ : ℕ →₀ ℕ // n ≤ μ}, ‖c μ.1‖ := by rfl
 
 theorem minAnchoredMajorant_of_exists_single {Y : Type*} [NormedAddCommGroup Y]
     {c : (ℕ →₀ ℕ) → Y} {n : ℕ →₀ ℕ} (h : ∃ j : ℕ, n = Finsupp.single j 1) :
@@ -603,7 +603,7 @@ theorem minAnchoredMajorant_of_not_single {Y : Type*} [NormedAddCommGroup Y]
   exact dite_eq_right_of_eq_false (eq_false h)
 
 /-- Anchored $\ell^p_{\mathsf{A}}$ membership, guarded by global boundedness of `‖c n‖`. -/
-def InAnchoredLp {Y : Type*} [NormedAddCommGroup Y] (p : ℝ) (c : (ℕ →₀ ℕ) → Y) : Prop :=
+@[expose] def InAnchoredLp {Y : Type*} [NormedAddCommGroup Y] (p : ℝ) (c : (ℕ →₀ ℕ) → Y) : Prop :=
   BddAbove (Set.range (fun n : ℕ →₀ ℕ ↦ ‖c n‖)) ∧
     Summable (fun n : ℕ →₀ ℕ ↦ (minAnchoredMajorant c n) ^ p)
 
@@ -619,17 +619,17 @@ noncomputable def anchoredLpNorm {Y : Type*} [NormedAddCommGroup Y] (p : ℝ)
   (∑' n : ℕ →₀ ℕ, (minAnchoredMajorant c n) ^ p) ^ (1 / p)
 
 theorem anchoredLpNorm_def {Y : Type*} [NormedAddCommGroup Y] (p : ℝ) (c : (ℕ →₀ ℕ) → Y) :
-    anchoredLpNorm p c = (∑' n : ℕ →₀ ℕ, (minAnchoredMajorant c n) ^ p) ^ (1 / p) := rfl
+    anchoredLpNorm p c = (∑' n : ℕ →₀ ℕ, (minAnchoredMajorant c n) ^ p) ^ (1 / p) := by rfl
 
 /-- Exponential OOD scaling sequence $r_{p, j} = \zeta(\omega_j)^{2/p - 1}$. -/
 noncomputable def extrapScale (ω : ℕ → ℝ) (p : ℝ) (i : ℕ) : ℝ :=
   (zeta (ω i)) ^ (2 / p - 1)
 
 theorem extrapScale_def (ω : ℕ → ℝ) (p : ℝ) (i : ℕ) :
-    extrapScale ω p i = (zeta (ω i)) ^ (2 / p - 1) := rfl
+    extrapScale ω p i = (zeta (ω i)) ^ (2 / p - 1) := by rfl
 
 /-- Non-monotone extrapolation condition (`eq:b-r-cond-main` / `eq:b-r-cond-1`). -/
-def ExtrapCondMain (b ω : ℕ → ℝ) (ε p : ℝ) : Prop :=
+@[expose] def ExtrapCondMain (b ω : ℕ → ℝ) (ε p : ℝ) : Prop :=
   0 < p ∧ p < 1 ∧ 0 < ε ∧ (∀ i, 0 ≤ b i) ∧ (∀ i, 1 ≤ ω i) ∧
     InLpSeq p (fun i ↦ b i * extrapScale ω p i) ∧
     Summable (fun i ↦ b i * (extrapScale ω p i - 1)) ∧
@@ -643,7 +643,7 @@ theorem extrapCondMain_iff {b ω : ℕ → ℝ} {ε p : ℝ} :
         (∑' i : ℕ, b i * (extrapScale ω p i - 1)) < ε := Iff.rfl
 
 /-- Monotone extrapolation condition (`eq:b-r-cond-intro` / `eq:b-r-cond-2-main`). -/
-def ExtrapCondMonotone (b ω : ℕ → ℝ) (ε p : ℝ) : Prop :=
+@[expose] def ExtrapCondMonotone (b ω : ℕ → ℝ) (ε p : ℝ) : Prop :=
   0 < p ∧ p < 1 ∧ 0 < ε ∧ (∀ i, 0 ≤ b i) ∧ (∀ i, 1 ≤ ω i) ∧
     InMonotoneLp p (fun i ↦ b i * extrapScale ω p i) ∧
     Summable (fun i ↦ b i * (extrapScale ω p i - 1)) ∧
@@ -665,12 +665,12 @@ theorem ExtrapCondMonotone.toMain {b ω : ℕ → ℝ} {ε p : ℝ} (h : ExtrapC
 
 /-- Bernstein polyellipse slice: open `Complex.bernsteinEllipse ρ` when $\rho > 1$, or $[-1, 1]$
 embedded in $\mathbb{C}$ when $\rho \le 1$. -/
-noncomputable def bernsteinSlice (ρ : ℝ) : Set ℂ :=
+@[expose] noncomputable def bernsteinSlice (ρ : ℝ) : Set ℂ :=
   if 1 < ρ then Complex.bernsteinEllipse ρ else ((↑) : ℝ → ℂ) '' Set.Icc (-1 : ℝ) 1
 
 theorem bernsteinSlice_def (ρ : ℝ) :
     bernsteinSlice ρ =
-      if 1 < ρ then Complex.bernsteinEllipse ρ else ((↑) : ℝ → ℂ) '' Set.Icc (-1 : ℝ) 1 := rfl
+      if 1 < ρ then Complex.bernsteinEllipse ρ else ((↑) : ℝ → ℂ) '' Set.Icc (-1 : ℝ) 1 := by rfl
 
 theorem mem_bernsteinSlice_of_mem_Icc (ρ : ℝ) {x : ℝ} (hx : x ∈ Set.Icc (-1 : ℝ) 1) :
     (x : ℂ) ∈ bernsteinSlice ρ := by
@@ -681,7 +681,7 @@ theorem mem_bernsteinSlice_of_mem_Icc (ρ : ℝ) {x : ℝ} (hx : x ∈ Set.Icc (
 
 /-- Infinite-dimensional Bernstein polyellipse
 $\mathcal{E}_{\bm{\rho}} = \prod_{i} \mathcal{E}_{\rho_i}$. -/
-def bernsteinPolyEllipse (ρ : ℕ → ℝ) : Set (ℕ → ℂ) :=
+@[expose] def bernsteinPolyEllipse (ρ : ℕ → ℝ) : Set (ℕ → ℂ) :=
   {z | ∀ i : ℕ, z i ∈ bernsteinSlice (ρ i)}
 
 @[simp] theorem mem_bernsteinPolyEllipse_iff {ρ : ℕ → ℝ} {z : ℕ → ℂ} :
@@ -692,7 +692,7 @@ theorem unitCube_subset_bernsteinPolyEllipse (ρ : ℕ → ℝ) {x : ℕ → ℝ
   mem_bernsteinSlice_of_mem_Icc (ρ i) (abs_le.mp (hx i))
 
 /-- Admissibility of $\bm{\rho} \in [1, \infty)^{\mathbb{N}}$ (`eq:b-eps-holo`). -/
-def IsAdmissibleRho (b : ℕ → ℝ) (ε : ℝ) (ρ : ℕ → ℝ) : Prop :=
+@[expose] def IsAdmissibleRho (b : ℕ → ℝ) (ε : ℝ) (ρ : ℕ → ℝ) : Prop :=
   (∀ i, 1 ≤ ρ i) ∧ Summable (fun i : ℕ ↦ ((ρ i + (ρ i)⁻¹) / 2 - 1) * b i) ∧
     (∑' i : ℕ, ((ρ i + (ρ i)⁻¹) / 2 - 1) * b i) ≤ ε
 
@@ -703,7 +703,7 @@ theorem isAdmissibleRho_iff {b : ℕ → ℝ} {ε : ℝ} {ρ : ℕ → ℝ} :
 
 /-- Region $\mathcal{R}_{\bm{b}, \varepsilon} = \bigcup \{\mathcal{E}_{\bm{\rho}} : \bm{\rho}
 \text{ admissible}\}$. -/
-def holoDomain (b : ℕ → ℝ) (ε : ℝ) : Set (ℕ → ℂ) :=
+@[expose] def holoDomain (b : ℕ → ℝ) (ε : ℝ) : Set (ℕ → ℂ) :=
   ⋃ (ρ : ℕ → ℝ) (_ : IsAdmissibleRho b ε ρ), bernsteinPolyEllipse ρ
 
 theorem mem_holoDomain_iff {b : ℕ → ℝ} {ε : ℝ} {z : ℕ → ℂ} :
@@ -714,7 +714,7 @@ theorem mem_holoDomain_iff {b : ℕ → ℝ} {ε : ℝ} {z : ℕ → ℂ} :
 \to \mathcal{Y}$ into the complexification `TauCeti.Complexification Y`: continuous on every
 admissible polyellipse $\mathcal{E}_{\bm{\rho}}$ and holomorphic in each variable $z_j$ for which
 $\rho_j > 1$, agreeing with `ofReal (f x)` on real points in $\mathcal{R}_{\bm{b}, \varepsilon}$. -/
-def IsBEpsHolomorphicExt (b : ℕ → ℝ) (ε : ℝ) {Y : Type*} [NormedAddCommGroup Y]
+@[expose] def IsBEpsHolomorphicExt (b : ℕ → ℝ) (ε : ℝ) {Y : Type*} [NormedAddCommGroup Y]
     [NormedSpace ℝ Y] (f : (ℕ → ℝ) → Y) (F : (ℕ → ℂ) → TauCeti.Complexification Y) : Prop :=
   (∀ x : ℕ → ℝ, (fun i ↦ (x i : ℂ)) ∈ holoDomain b ε →
       F (fun i ↦ (x i : ℂ)) = TauCeti.Complexification.ofReal (f x)) ∧
@@ -738,7 +738,7 @@ theorem isBEpsHolomorphicExt_iff {b : ℕ → ℝ} {ε : ℝ} {Y : Type*} [Norme
 /-- The class $\mathcal{H}(\bm{b}, \varepsilon; \mathcal{Y})$ of
 $(\bm{b}, \varepsilon; \mathcal{Y})$-holomorphic functions with uniform norm $\le 1$ on
 $\mathcal{R}_{\bm{b}, \varepsilon}$. -/
-def UnitHoloBall (b : ℕ → ℝ) (ε : ℝ) (Y : Type*) [NormedAddCommGroup Y]
+@[expose] def UnitHoloBall (b : ℕ → ℝ) (ε : ℝ) (Y : Type*) [NormedAddCommGroup Y]
     [NormedSpace ℝ Y] : Set ((ℕ → ℝ) → Y) :=
   {f | ∃ F : (ℕ → ℂ) → TauCeti.Complexification Y,
     IsBEpsHolomorphicExt b ε f F ∧ ∀ z ∈ holoDomain b ε, ‖F z‖ ≤ 1}
@@ -762,13 +762,13 @@ end SequenceSpacesAndHolomorphy
 section BochnerAndShift
 
 /-- `ℝ≥0∞`-valued Lebesgue-Bochner norm `MeasureTheory.eLpNorm` bridge. -/
-noncomputable def bochnerNorm {Ω Y : Type*} [MeasurableSpace Ω] [NormedAddCommGroup Y]
+@[expose] noncomputable def bochnerNorm {Ω Y : Type*} [MeasurableSpace Ω] [NormedAddCommGroup Y]
     (μ : Measure Ω) (q : ℝ≥0∞) (g : Ω → Y) : ℝ :=
   (MeasureTheory.eLpNorm g q μ).toReal
 
 theorem bochnerNorm_def {Ω Y : Type*} [MeasurableSpace Ω] [NormedAddCommGroup Y]
     (μ : Measure Ω) (q : ℝ≥0∞) (g : Ω → Y) :
-    bochnerNorm μ q g = (MeasureTheory.eLpNorm g q μ).toReal := rfl
+    bochnerNorm μ q g = (MeasureTheory.eLpNorm g q μ).toReal := by rfl
 
 theorem bochnerNorm_nonneg {Ω Y : Type*} [MeasurableSpace Ω] [NormedAddCommGroup Y]
     (μ : Measure Ω) (q : ℝ≥0∞) (g : Ω → Y) : 0 ≤ bochnerNorm μ q g :=
@@ -799,7 +799,7 @@ theorem distShiftConstENN_def {Ω Y : Type*} [MeasurableSpace Ω] [NormedAddComm
     (M : Set (Ω → Y)) (ϱ μ : Measure Ω) :
     distShiftConstENN M ϱ μ =
       ⨆ (g₁ ∈ M) (g₂ ∈ M),
-        MeasureTheory.eLpNorm (g₁ - g₂) ⊤ μ / MeasureTheory.eLpNorm (g₁ - g₂) 2 ϱ := rfl
+        MeasureTheory.eLpNorm (g₁ - g₂) ⊤ μ / MeasureTheory.eLpNorm (g₁ - g₂) 2 ϱ := by rfl
 
 /-- Real-valued distribution shift constant $\Delta(\mathcal{M}; \varrho, \mu)$. -/
 noncomputable def distShiftConst {Ω Y : Type*} [MeasurableSpace Ω] [NormedAddCommGroup Y]
@@ -808,7 +808,7 @@ noncomputable def distShiftConst {Ω Y : Type*} [MeasurableSpace Ω] [NormedAddC
 
 theorem distShiftConst_def {Ω Y : Type*} [MeasurableSpace Ω] [NormedAddCommGroup Y]
     (M : Set (Ω → Y)) (ϱ μ : Measure Ω) :
-    distShiftConst M ϱ μ = (distShiftConstENN M ϱ μ).toReal := rfl
+    distShiftConst M ϱ μ = (distShiftConstENN M ϱ μ).toReal := by rfl
 
 theorem distShiftConst_nonneg {Ω Y : Type*} [MeasurableSpace Ω] [NormedAddCommGroup Y]
     (M : Set (Ω → Y)) (ϱ μ : Measure Ω) : 0 ≤ distShiftConst M ϱ μ :=

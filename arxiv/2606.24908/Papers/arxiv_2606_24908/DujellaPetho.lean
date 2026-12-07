@@ -78,7 +78,7 @@ theorem le_distInt_of_Icc {x l u : ℝ} {m : ℤ}
     rw [abs_of_nonpos (by linarith)]
     exact (min_le_right _ _).trans (by linarith)
 
-/-- **Lemma 2.2 (`\label{Lem1}`, Dujella–Pethő reduction lemma)**:
+/-- **Lemma 2.2 (Dujella–Pethő reduction lemma)**:
 Let $M$ be a positive integer, let $p/q = \gamma.\mathrm{convergent}\, s$ be a convergent of the
 continued fraction expansion of the irrational number $\gamma$ such that $q > 6M$, and let
 $A, B, \mu$ be real numbers with $A > 0$ and $B > 1$. Let

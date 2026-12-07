@@ -36,9 +36,9 @@ prove the row-coverage lower bound under standard Lean axioms:
 
 ## Source correspondence
 
-Formalizes `\label{lem:distribution}` from `main/`:
+Formalizes Lemma 8 from `main/`:
 
-- Statement (`main/averaging_lemma.tex`, lines 89–94, `\label{lem:distribution}`).
+- Statement (`main/averaging_lemma.tex`, lines 89–94, Lemma 8).
 - Random-walk row-sampling proof from the reduced derivation DAG
   (`main/sampling_distributions.tex`, lines 244–286).
 -/

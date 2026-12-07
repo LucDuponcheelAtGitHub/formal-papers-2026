@@ -2,8 +2,8 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Mingen Pan, "Strict Optimality of Frequency
-   and Distribution Estimation Under Local Differential Privacy", arXiv:2603.11523 (v1),
-   https://arxiv.org/abs/2603.11523v1. Original paper copyright (c) 2026 the author(s), licensed
+   and Distribution Estimation Under Local Differential Privacy", arXiv:2603.11523 (v2),
+   https://arxiv.org/abs/2603.11523v2. Original paper copyright (c) 2026 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
    statements and proofs translated and formalized in Lean 4; no endorsement by the original
@@ -20,10 +20,10 @@ import Mathlib.Tactic.Positivity
 import Mathlib.Tactic.Ring
 
 /-!
-# Extremal and Symmetric LDP Configurations (`arXiv:2603.11523v1`)
+# Extremal and Symmetric LDP Configurations (`arXiv:2603.11523v2`)
 
 This module formalizes Sections 2.4–2.5 of Mingen Pan, *"Strict Optimality of Frequency and
-Distribution Estimation Under Local Differential Privacy"* (`arXiv:2603.11523v1`):
+Distribution Estimation Under Local Differential Privacy"* (`arXiv:2603.11523v2`):
 
 ## Main declarations
 - `ExtremalMechanism`: extremal $\varepsilon$-LDP configuration (`def:extremal`, `def:support_set`,
@@ -34,7 +34,7 @@ Distribution Estimation Under Local Differential Privacy"* (`arXiv:2603.11523v1`
   expectation/variance formulas (`thm:sym_exp_var`).
 
 ## Source correspondence
-- `usenix.tex` lines 223–268 and 280–320 (`arXiv:2603.11523v1`).
+- `usenix.tex` lines 223–268 and 280–320 (`arXiv:2603.11523v2`).
 
 ## Formalization Notes
 None.

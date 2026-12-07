@@ -1,7 +1,7 @@
 module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Jasem Hamoud, Duaa Abdullah, "Analysis of
-   the Density of Words under Morphism $\{a,b\}$", arXiv:2601.06150 (v1),
+   the Density of Words under Morphism $\{a,b\}$", arXiv:2601.06150 (v2),
    https://arxiv.org/abs/2601.06150. Original paper copyright (c) 2026 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -23,7 +23,7 @@ import Mathlib.Tactic.Positivity
 Word
 
 This module formalizes Section 3 and Sections 4.1–4.4 of Jasem Hamoud and Duaa Abdullah,
-*"Analysis of the Density of Words under Morphism $\{a,b\}$"* (`arXiv:2601.06150v1`), in Lean with
+*"Analysis of the Density of Words under Morphism $\{a,b\}$"* (`arXiv:2601.06150v2`), in Lean with
 standard axioms. It establishes the complementary Beatty representation of the infinite Fibonacci
 word in terms of $\varphi = (1 + \sqrt{5}) / 2$ and $\varphi^2 = \varphi + 1$, exact closed-form
 and asymptotic letter densities, local factor structure and length-$3$ factor classification,
@@ -76,7 +76,7 @@ geometric staircase and finite Beatty coordinate properties.
 
 ## Source correspondence
 
-Corresponds to `Main.tex` (`arXiv:2601.06150v1`), Section 3
+Corresponds to `Main.tex` (`arXiv:2601.06150v2`), Section 3
 (`\label{sec:main}`, lines 183–375) and Sections 4.1–4.4 (`\label{sec:series-products}`,
 lines 377–551):
 - Lemma 3.1 (`\label{lem:mechanical}`, lines 203–223): `beattyPhiSet`, `beattyPhiSqSet`,
@@ -122,7 +122,7 @@ lines 377–551):
 
 ## Formalization Notes
 
-In `Main.tex` (`arXiv:2601.06150v1`), Lemma 3.3
+In `Main.tex` (`arXiv:2601.06150v2`), Lemma 3.3
 (`\label{lem:local}`, lines 311–320) and Theorem 3.5(iii) (`\label{thm:summary-density}`,
 lines 372–373) state that every length-$3$ factor of the infinite Fibonacci word $F$ contains
 exactly one symbol $1$ and two symbols $0$. While this holds for every length-$3$ factor of the
@@ -137,7 +137,7 @@ factor contains either one $1$ and two $0$'s, or two $1$'s and one $0$
 (`count_length_three_factor_fibonacciWord`).
 
 In addition, the schematic TikZ diagram in Figure 1 (`\label{fig001Morphism}`, lines 460–498 of
-`arXiv:2601.06150v1`) draws the $10$-vertex polyline
+`arXiv:2601.06150v2`) draws the $10$-vertex polyline
 `[(0, 0), (1, 0), (2, 0), (3, 1), (4, 1), (5, 1), (6, 2), (7, 2), (8, 3), (9, 3)]`
 (`fig1TikzVertices`) above the $10$ letter nodes `a, b, a, a, a, b, a, b, a, a`
 (`fig1TikzLabels`). Relative to the prefix staircase path `wordStaircasePath List.fibonacciWord`

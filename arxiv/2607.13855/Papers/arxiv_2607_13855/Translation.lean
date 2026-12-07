@@ -19,7 +19,7 @@ public import Papers.arxiv_2607_13855.Games
 Formalization of the mutual structural translations between atomic trees / arenas and base rules /
 bases (Definition 12) and their mutual-inverse property (Lemma 13), following Section 5 and
 Appendix B of Waddington, Gheorghiu, and Pym (*Inferentialist Game Semantics*,
-`arXiv:2607.13855v1`).
+`arXiv:2607.13855v2`).
 
 All results are proved under standard Lean axioms over an arbitrary universe-polymorphic atom
 carrier `At : Type u`.
@@ -37,7 +37,7 @@ carrier `At : Type u`.
 
 ## Source correspondence
 
-- `arxiv__2_.tex` (`arXiv:2607.13855v1`):
+- `arxiv__2_.tex` (`arXiv:2607.13855v2`):
   - Definition 12 (`\label{def:arena-rule-function}`, lines 707–727): `toBaseTree`, `toArenaRule`,
     `toBase`, `toArena`.
   - Lemma 13 (`\label{lemma:inverse}`, lines 732–740; proof in `\label{app:sec-arenas-and-bases}`,

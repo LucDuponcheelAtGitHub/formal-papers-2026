@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Jérôme Bolte, Edouard Pauwels, Cheik
    Traoré, "The adjoint state method for parametric definable optimization without smoothness
-   or uniqueness", arXiv:2603.26503v1, https://arxiv.org/abs/2603.26503v1. Original paper copyright
+   or uniqueness", arXiv:2603.26503, https://arxiv.org/abs/2603.26503. Original paper copyright
    (c) 2026 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -52,15 +52,17 @@ snapshot) under standard Lean axioms.
 ## Source correspondence
 
 - `paper.tex` (`arXiv:2603.26503`, 2026-04-22 snapshot):
-  - `\label{rem:jointMFCQ}`, `\label{eq:adjceatwo}`.
-  - `\label{lem:normalConeCone}`, `\label{lem:eqmfcqrcq}`, `\label{lem:complementarityCurves}`.
+  - Remark 2.2 (`paper.tex:404–412`), Equation (2.8) (`paper.tex:464–466`).
+  - Lemma 4.2 (`paper.tex:686–689`), Lemma 4.3 (`paper.tex:697–699`), Lemma 4.8
+    (`paper.tex:785–789`).
 
 ## Formalization notes
 
-- `\label{rem:jointMFCQ}` omits the condition $\lambda_i = 0$ for inactive inequality indices
-  $i \notin I(x, \theta)$; `jointMFCQRepaired_of_hasMFCQ` proves the repaired joint implication
-  and `exists_smoothStandingAssumptions_not_unrepairedJointMFCQ` exhibits a smooth semialgebraic
-  counterexample satisfying all standing assumptions where the literal statement fails.
+- Remark 2.2 (`paper.tex:404–412`) omits the condition $\lambda_i = 0$ for inactive inequality
+  indices $i \notin I(x, \theta)$; `jointMFCQRepaired_of_hasMFCQ` proves the repaired joint
+  implication and `exists_smoothStandingAssumptions_not_unrepairedJointMFCQ` exhibits a smooth
+  semialgebraic counterexample satisfying all standing assumptions where the literal statement
+  fails.
 -/
 
 public section

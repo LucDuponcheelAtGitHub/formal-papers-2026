@@ -86,7 +86,7 @@ Anchored to `main.tex` (Section 3) and
 
 ## Formalization notes
 
-- In `\label{lem:F well defined}` (`appendix.tex`, lines 163--203 of `arXiv:2602.04378v1`), the
+- In `\label{lem:F well defined}` (`appendix.tex`, lines 163--203 of `arXiv:2602.04378v3`), the
   domain `M` defined in `\label{eq: def M}` permits `s = 0` while requiring `0 < r`, whereas the
   proof step on line 184 claims `r₊ = r s > 0` for arbitrary `(r, s) ∈ M`. At any boundary point
   `(r, 0) ∈ M` (such as `(1, 0)`), `F(r, 0) = (0, 1 / √2) ∉ M` because its first coordinate is

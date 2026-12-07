@@ -20,7 +20,7 @@ import Mathlib.Analysis.SpecialFunctions.Log.NegMulLog
 # Linear Tangent Envelopes, Gibbs' Inequality, and Smoothed Label Compositions
 
 This module formalizes the convex-analytic foundations for distribution-free entropy auditing
-from `arXiv:2610.33262v1`:
+from `arXiv:2610.33262v2`:
 
 - **Concave score tangent envelope (`ent:eq:tangent`)**: `concaveTangentCoeff`,
   `concave_le_tangent_linearScore`, `sum_mul_concaveTangentCoeff_self`,

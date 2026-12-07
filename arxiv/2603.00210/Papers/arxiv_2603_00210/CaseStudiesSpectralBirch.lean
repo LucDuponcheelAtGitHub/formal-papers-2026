@@ -1,7 +1,7 @@
 module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Angshul Majumdar, "Universal NP-Hardness of
-   Clustering under General Utilities", arXiv:2603.00210, https://arxiv.org/abs/2603.00210.
+   Clustering under General Utilities", arXiv:2603.00210 (v1), https://arxiv.org/abs/2603.00210.
    Original paper copyright (c) 2026 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -39,10 +39,10 @@ Clustering under General Utilities"* (`arXiv:2603.00210`), under standard Lean a
   `main.tex:970`).
 - **Section 4.6 — BIRCH CF-Tree Summarization** (`birch_cf_identity` for `eq:birch:cf_identity` at
   `main.tex:1052`, `birch_opt_centroid` for `lem:birch:opt_centroid` at `main.tex:1058`, `RatCF`,
-  `birchRatPartitionCost`, `uBirch`, `BIRCHUCPDecision`, `birch_ucp_specialization` and
-  `birchUCPDecision_mem_NP` for `prop:birch:ucp_fixed` at `main.tex:1112`, and
-  `birchUCPDecision_npComplete` for `thm:birch:nphard_fixed` at `main.tex:1123`).
--/
+  `birchRatPartitionCost`, `uBirch`, `BIRCHUCPDecision`, `birch_ucp_specialization`,
+  `mem_birchUCPDecision_iff_le_optUCP`, and `birchUCPDecision_mem_NP` for `prop:birch:ucp_fixed`
+  at `main.tex:1112`, and `birchUCPDecision_npComplete` for `thm:birch:nphard_fixed` at
+  `main.tex:1123`). -/
 
 public section
 
@@ -135,7 +135,7 @@ private def uBisectEvalCode (ε : ℚ) (p : UCPInput × List ℕ) : ℚ :=
             then (1 : ℚ) else 0).sum).sum)
   else - ((n : ℚ) * (n : ℚ))
 
-/-- `uBisect ε` satisfies Assumption 2.1 (`PolyTimeVerifiable`, `main.tex:951`). -/
+/-- `uBisect ε` satisfies Assumption 3.2 (`PolyTimeVerifiable`, `main.tex:951`). -/
 theorem polyTimeVerifiable_uBisect (ε : ℚ) : PolyTimeVerifiable (uBisect ε) := by
   let E := encPair encUCPInput (encList encNat)
   have hx : ComputableInPolyTime (fun p : UCPInput × List ℕ ↦ p.1) E encUCPInput := fst _ _
@@ -299,7 +299,7 @@ theorem polyTimeVerifiable_uBisect (ε : ℚ) : PolyTimeVerifiable (uBisect ε) 
     ring
 
 /-- **Proposition 4.11 (`prop:spectral:ucp`, `main.tex:953`) — UCP Specialization for Spectral
-Balanced-Cut Clustering**: `uBisect ε` satisfies Assumption 2.1 and
+Balanced-Cut Clustering**: `uBisect ε` satisfies Assumption 3.2 and
 `UCPDecision (uBisect ε) ∈ NP`. -/
 theorem spectral_ucp_specialization (ε : ℚ) :
     PolyTimeVerifiable (uBisect ε) ∧
@@ -595,7 +595,7 @@ theorem polyTimeReducible_MinimumBisection_ucpDecision_uBisect :
       rw [hcard_V] at hScard
       omega
 
-/-- **Theorem 4.12 (`thm:spectral:nphard`, `main.tex:970`) — NP-Hardness and NP-Completeness of
+/-- **Theorem 4.13 (`thm:spectral:nphard`, `main.tex:970`) — NP-Hardness and NP-Completeness of
 Spectral Balanced-Cut Optimality**: `UCPDecision (uBisect 1)` is `NP`-hard and `NP`-complete. -/
 theorem ucpDecision_uBisect_npHard : NPHard encUCPInput (UCPDecision (uBisect 1)) :=
   MinimumBisection_npHard.trans polyTimeReducible_MinimumBisection_ucpDecision_uBisect
@@ -614,7 +614,7 @@ theorem birch_cf_identity {E ι : Type*} [NormedAddCommGroup E] [InnerProductSpa
       (∑ i ∈ pts, ‖x i‖ ^ 2) - 2 * ⟪∑ i ∈ pts, x i, μ⟫_ℝ + (pts.card : ℝ) * ‖μ‖ ^ 2 :=
   sum_norm_sub_sq_eq_cf pts x μ
 
-/-- **Lemma 4.13 (`lem:birch:opt_centroid`, `main.tex:1058`) — Optimal Centers Given a Partition**:
+/-- **Lemma 4.14 (`lem:birch:opt_centroid`, `main.tex:1058`) — Optimal Centers Given a Partition**:
 for any macrocluster partition `P` of microclusters with positive counts `0 < (cf r).count`, the
 aggregated centroid `cfOptimalCentroid cf C = LS(C) / N(C)` minimizes `birchWeightedCost` over all
 center tuples `μ : P.parts → E` and attains minimum value `birchPartitionCost cf P`. -/
@@ -992,9 +992,10 @@ theorem birchUCPDecision_mem_NP : BIRCHUCPDecision ∈ NP encBIRCHUCPInput := by
       rw [hval.2.2.1] at h1
       nlinarith
 
-/-- **Proposition 4.14 (`prop:birch:ucp_fixed`, `main.tex:1112`) — UCP Specialization for BIRCH
+/-- **Proposition 4.15 (`prop:birch:ucp_fixed`, `main.tex:1112`) — UCP Specialization for BIRCH
 Final-Stage Optimization**: maximizing `uBirch` over `kPartitions (Fin M) k` is equivalent to
-minimizing `birchRatPartitionCost`, and `BIRCHUCPDecision ∈ NP`. -/
+minimizing `birchRatPartitionCost`, and `BIRCHUCPDecision ∈ NP` (per `main.tex:1110`, `uBirch` keeps
+the `U(Π; d)` signature while evaluating directly from CF statistics). -/
 theorem birch_ucp_specialization {M p k : ℕ} (cfs : List RatCF) (dist : Fin M → Fin M → ℚ)
     (hk1 : 1 ≤ k) (hkle : k ≤ Fintype.card (Fin M)) :
     (∀ B : ℚ, (-B ≤ optUCP dist k (uBirch M p cfs) hk1 hkle ↔
@@ -1005,6 +1006,25 @@ theorem birch_ucp_specialization {M p k : ℕ} (cfs : List RatCF) (dist : Fin M 
   refine exists_congr fun P ↦ and_congr_right fun _ ↦ ?_
   unfold uBirch
   exact neg_le_neg_iff
+
+/-- Exact `optUCP` threshold equivalence for `BIRCHUCPDecision` (`main.tex:1110–1125`). -/
+theorem mem_birchUCPDecision_iff_le_optUCP (x : BIRCHUCPInput)
+    (hk1 : 1 ≤ x.k) (hkle : x.k ≤ x.M) (dist : Fin x.M → Fin x.M → ℚ) :
+    x ∈ BIRCHUCPDecision ↔
+      (∀ r : Fin x.M, 1 ≤ ratCFCount x.cfs r.1) ∧
+      x.threshold ≤ optUCP dist x.k (uBirch x.M x.p x.cfs) hk1
+        (by simpa [Fintype.card_fin] using hkle) := by
+  unfold BIRCHUCPDecision
+  dsimp only [Set.mem_ofPred_eq]
+  constructor
+  · rintro ⟨hcnt, _, _, P, hPk, hge⟩
+    refine ⟨hcnt, ?_⟩
+    rw [le_optUCP_iff]
+    exact ⟨P, hPk, by simpa [uBirch] using hge⟩
+  · rintro ⟨hcnt, hopt⟩
+    rw [le_optUCP_iff] at hopt
+    obtain ⟨P, hPk, hge⟩ := hopt
+    exact ⟨hcnt, hk1, hkle, P, hPk, by simpa [uBirch] using hge⟩
 
 /-- Singleton CF list constructed from an `n × d` point matrix (`main.tex:1135`):
 `CF_r = (1, x_r, ‖x_r‖₂²)`. -/
@@ -1218,7 +1238,7 @@ theorem polyTimeReducible_EuclideanKMeans_BIRCHUCPDecision :
       · rw [Fintype.card_fin] at hkle
         exact (hkrange ⟨hk1, hkle⟩).elim
 
-/-- **Theorem 4.15 (`thm:birch:nphard_fixed`, `main.tex:1123`) — NP-Hardness and NP-Completeness of
+/-- **Theorem 4.16 (`thm:birch:nphard_fixed`, `main.tex:1123`) — NP-Hardness and NP-Completeness of
 Optimal BIRCH Final-Stage Clustering**: `BIRCHUCPDecision` is `NP`-hard and `NP`-complete. -/
 theorem birchUCPDecision_npHard : NPHard encBIRCHUCPInput BIRCHUCPDecision :=
   EuclideanKMeans_npHard.trans polyTimeReducible_EuclideanKMeans_BIRCHUCPDecision

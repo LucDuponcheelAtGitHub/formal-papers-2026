@@ -54,23 +54,23 @@ State Dependent Riccati Equation* (`arXiv:2605.21885`).
 ## Source correspondence
 
 Corresponds to `main.tex`:
-* Section 3, Eq. `\label{cpd2}` and lines 203–218: `TensorCP.Tensor3`, `TensorCP.outerProd3`,
+* Section 3, Eq. (11) and lines 203–218: `TensorCP.Tensor3`, `TensorCP.outerProd3`,
   `TensorCP.cpReconstruct3`, `TensorCP.khatriRao`, `TensorCP.mat1`, `TensorCP.mat2`,
   `TensorCP.mat3`, `TensorCP.mat1_cpReconstruct3`, `TensorCP.mat2_cpReconstruct3`,
   `TensorCP.mat3_cpReconstruct3`.
-* Section 3.1, Eq. `\label{alphahOPT}` (lines 238–244): `TensorCP.vec3`,
+* Section 3.1, Eq. (13) (lines 238–244): `TensorCP.vec3`,
   `TensorCP.cpDesignMatrix`, `TensorCP.frobeniusNorm_sub_cpReconstruct3_sq`.
-* Section 4.3, Algorithm 1 `\label{alg:als}` (lines 286–301): `TensorCP.alsMode1Update`,
+* Section 4.3, Algorithm 1 (lines 286–301): `TensorCP.alsMode1Update`,
   `TensorCP.alsMode2Update`, `TensorCP.alsMode3Update`, `TensorCP.alsStep`, `TensorCP.alsIter`,
   `TensorCP.frobeniusNorm_alsMode1Update_le`, `TensorCP.frobeniusNorm_alsMode2Update_le`,
   `TensorCP.frobeniusNorm_alsMode3Update_le`, `TensorCP.frobeniusNorm_alsStep_le`,
   `TensorCP.antitone_frobeniusNorm_alsIter`, `TensorCP.tendsto_frobeniusNorm_alsIter`.
-* Section 4.3, Algorithm 2 `\label{alg:pgs}` (line 306): `TensorCP.cpRank_le_min_mul`.
+* Section 4.3, Algorithm 2 (line 306): `TensorCP.cpRank_le_min_mul`.
 
-See `Papers/arxiv_2605_21885/README.md` for formalization notes.
+See `README.md` for formalization notes.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2605_21885.TensorCP
 
@@ -90,17 +90,18 @@ compatible with `Matrix.outerProd`, `Matrix.IsCPDecomp`, `Matrix.cpRank`, and
 abbrev Tensor3 (I J K : ℕ) := ((d : Fin 3) → Fin (Dim3 I J K d)) → ℝ
 
 /-- Packs mode indices `(i, j, k)` into a multi-index `(d : Fin 3) → Fin (Dim3 I J K d)`. -/
-def idx3 {I J K : ℕ} (i : Fin I) (j : Fin J) (k : Fin K) : (d : Fin 3) → Fin (Dim3 I J K d) :=
+@[expose] def idx3 {I J K : ℕ} (i : Fin I) (j : Fin J) (k : Fin K) :
+    (d : Fin 3) → Fin (Dim3 I J K d) :=
   Fin.cons i (Fin.cons j (Fin.cons k finZeroElim))
 /-- Definitional expansion of `TensorCP.idx3`. -/
 theorem idx3_def {I J K : ℕ} (i : Fin I) (j : Fin J) (k : Fin K) :
-    idx3 i j k = Fin.cons i (Fin.cons j (Fin.cons k finZeroElim)) := rfl
+    idx3 i j k = Fin.cons i (Fin.cons j (Fin.cons k finZeroElim)) := (rfl)
 @[simp, grind =] theorem idx3_zero {I J K : ℕ} (i : Fin I) (j : Fin J) (k : Fin K) :
-    idx3 i j k 0 = i := rfl
+    idx3 i j k 0 = i := (rfl)
 @[simp, grind =] theorem idx3_one {I J K : ℕ} (i : Fin I) (j : Fin J) (k : Fin K) :
-    idx3 i j k 1 = j := rfl
+    idx3 i j k 1 = j := (rfl)
 @[simp, grind =] theorem idx3_two {I J K : ℕ} (i : Fin I) (j : Fin J) (k : Fin K) :
-    idx3 i j k 2 = k := rfl
+    idx3 i j k 2 = k := (rfl)
 /-- Every multi-index `θ : (d : Fin 3) → Fin (Dim3 I J K d)` decomposes via `TensorCP.idx3`. -/
 theorem idx3_eta {I J K : ℕ} (θ : (d : Fin 3) → Fin (Dim3 I J K d)) :
     idx3 (θ 0) (θ 1) (θ 2) = θ := by funext d; fin_cases d <;> rfl
@@ -118,18 +119,18 @@ theorem tensor3Equiv_def {I J K : ℕ} :
     (tensor3Equiv (I := I) (J := J) (K := K)) =
       { toFun := fun A θ ↦ A (θ 0) (θ 1) (θ 2), invFun := fun T i j k ↦ T (idx3 i j k)
         left_inv := fun _ ↦ rfl, right_inv := fun T ↦ funext fun θ ↦ congr_arg T (idx3_eta θ)
-        map_add' := fun _ _ ↦ rfl, map_smul' := fun _ _ ↦ rfl } := rfl
+        map_add' := fun _ _ ↦ rfl, map_smul' := fun _ _ ↦ rfl } := (rfl)
 @[simp, grind =] theorem tensor3Equiv_apply {I J K : ℕ} (A : Fin I → Fin J → Fin K → ℝ)
-    (θ : (d : Fin 3) → Fin (Dim3 I J K d)) : tensor3Equiv A θ = A (θ 0) (θ 1) (θ 2) := rfl
+    (θ : (d : Fin 3) → Fin (Dim3 I J K d)) : tensor3Equiv A θ = A (θ 0) (θ 1) (θ 2) := (rfl)
 @[simp, grind =] theorem tensor3Equiv_symm_apply {I J K : ℕ} (T : Tensor3 I J K)
-    (i : Fin I) (j : Fin J) (k : Fin K) : tensor3Equiv.symm T i j k = T (idx3 i j k) := rfl
+    (i : Fin I) (j : Fin J) (k : Fin K) : tensor3Equiv.symm T i j k = T (idx3 i j k) := (rfl)
 
 /-- Rank-one third-order outer product `x ∘ y ∘ z : Tensor3 I J K` via `Matrix.outerProd`. -/
 def outerProd3 {I J K : ℕ} (x : Fin I → ℝ) (y : Fin J → ℝ) (z : Fin K → ℝ) : Tensor3 I J K :=
   Matrix.outerProd (Fin.cons x (Fin.cons y (Fin.cons z finZeroElim)))
 /-- Definitional expansion of `TensorCP.outerProd3`. -/
 theorem outerProd3_def {I J K : ℕ} (x : Fin I → ℝ) (y : Fin J → ℝ) (z : Fin K → ℝ) :
-    outerProd3 x y z = Matrix.outerProd (Fin.cons x (Fin.cons y (Fin.cons z finZeroElim))) := rfl
+    outerProd3 x y z = Matrix.outerProd (Fin.cons x (Fin.cons y (Fin.cons z finZeroElim))) := (rfl)
 @[simp, grind =] theorem outerProd3_apply {I J K : ℕ} (x : Fin I → ℝ) (y : Fin J → ℝ)
     (z : Fin K → ℝ) (θ : (d : Fin 3) → Fin (Dim3 I J K d)) :
     outerProd3 x y z θ = x (θ 0) * y (θ 1) * z (θ 2) := by
@@ -146,7 +147,7 @@ def cpReconstruct3 {I J K R : ℕ} (α : Fin R → ℝ) (X : Matrix (Fin I) (Fin
 theorem cpReconstruct3_def {I J K R : ℕ} (α : Fin R → ℝ) (X : Matrix (Fin I) (Fin R) ℝ)
     (Y : Matrix (Fin J) (Fin R) ℝ) (Z : Matrix (Fin K) (Fin R) ℝ) :
     cpReconstruct3 α X Y Z =
-      ∑ r : Fin R, α r • outerProd3 (fun i ↦ X i r) (fun j ↦ Y j r) (fun k ↦ Z k r) := rfl
+      ∑ r : Fin R, α r • outerProd3 (fun i ↦ X i r) (fun j ↦ Y j r) (fun k ↦ Z k r) := (rfl)
 @[simp, grind =] theorem cpReconstruct3_apply {I J K R : ℕ} (α : Fin R → ℝ)
     (X : Matrix (Fin I) (Fin R) ℝ) (Y : Matrix (Fin J) (Fin R) ℝ) (Z : Matrix (Fin K) (Fin R) ℝ)
     (θ : (d : Fin 3) → Fin (Dim3 I J K d)) :
@@ -213,13 +214,13 @@ private def mat3Equiv (I J K : ℕ) :
 
 /-- Mode-1 matricization `T_{(1)} : Matrix (Fin I) (Fin K × Fin J) ℝ` with entry
 `mat1 T i (k, j) = T (idx3 i j k)`. -/
-def mat1 {I J K : ℕ} (T : Tensor3 I J K) : Matrix (Fin I) (Fin K × Fin J) ℝ :=
+@[expose] def mat1 {I J K : ℕ} (T : Tensor3 I J K) : Matrix (Fin I) (Fin K × Fin J) ℝ :=
   Matrix.of fun i p ↦ T (idx3 i p.2 p.1)
 /-- Definitional expansion of `TensorCP.mat1`. -/
 theorem mat1_def {I J K : ℕ} (T : Tensor3 I J K) :
-    mat1 T = Matrix.of fun i p ↦ T (idx3 i p.2 p.1) := rfl
+    mat1 T = Matrix.of fun i p ↦ T (idx3 i p.2 p.1) := (rfl)
 @[simp, grind =] theorem mat1_apply {I J K : ℕ} (T : Tensor3 I J K) (i : Fin I)
-    (p : Fin K × Fin J) : mat1 T i p = T (idx3 i p.2 p.1) := rfl
+    (p : Fin K × Fin J) : mat1 T i p = T (idx3 i p.2 p.1) := (rfl)
 @[simp, grind =] theorem mat1_zero {I J K : ℕ} : mat1 (0 : Tensor3 I J K) = 0 := by ext; simp
 @[simp, grind =] theorem mat1_neg {I J K : ℕ} (T : Tensor3 I J K) : mat1 (-T) = -mat1 T := by
   ext; simp
@@ -240,19 +241,19 @@ theorem mat1LinearEquiv_def (I J K : ℕ) :
     mat1LinearEquiv I J K =
       { toFun := mat1, invFun := fun M θ ↦ M (θ 0) (θ 2, θ 1)
         left_inv := fun T ↦ funext fun θ ↦ congr_arg T (idx3_eta θ), right_inv := fun _ ↦ rfl
-        map_add' := mat1_add, map_smul' := mat1_smul } := rfl
+        map_add' := mat1_add, map_smul' := mat1_smul } := (rfl)
 @[simp, grind =] theorem mat1LinearEquiv_apply {I J K : ℕ} (T : Tensor3 I J K) :
-    mat1LinearEquiv I J K T = mat1 T := rfl
+    mat1LinearEquiv I J K T = mat1 T := (rfl)
 
 /-- Mode-2 matricization `T_{(2)} : Matrix (Fin J) (Fin K × Fin I) ℝ` with entry
 `mat2 T j (k, i) = T (idx3 i j k)`. -/
-def mat2 {I J K : ℕ} (T : Tensor3 I J K) : Matrix (Fin J) (Fin K × Fin I) ℝ :=
+@[expose] def mat2 {I J K : ℕ} (T : Tensor3 I J K) : Matrix (Fin J) (Fin K × Fin I) ℝ :=
   Matrix.of fun j p ↦ T (idx3 p.2 j p.1)
 /-- Definitional expansion of `TensorCP.mat2`. -/
 theorem mat2_def {I J K : ℕ} (T : Tensor3 I J K) :
-    mat2 T = Matrix.of fun j p ↦ T (idx3 p.2 j p.1) := rfl
+    mat2 T = Matrix.of fun j p ↦ T (idx3 p.2 j p.1) := (rfl)
 @[simp, grind =] theorem mat2_apply {I J K : ℕ} (T : Tensor3 I J K) (j : Fin J)
-    (p : Fin K × Fin I) : mat2 T j p = T (idx3 p.2 j p.1) := rfl
+    (p : Fin K × Fin I) : mat2 T j p = T (idx3 p.2 j p.1) := (rfl)
 @[simp, grind =] theorem mat2_zero {I J K : ℕ} : mat2 (0 : Tensor3 I J K) = 0 := by ext; simp
 @[simp, grind =] theorem mat2_neg {I J K : ℕ} (T : Tensor3 I J K) : mat2 (-T) = -mat2 T := by
   ext; simp
@@ -273,19 +274,19 @@ theorem mat2LinearEquiv_def (I J K : ℕ) :
     mat2LinearEquiv I J K =
       { toFun := mat2, invFun := fun M θ ↦ M (θ 1) (θ 2, θ 0)
         left_inv := fun T ↦ funext fun θ ↦ congr_arg T (idx3_eta θ), right_inv := fun _ ↦ rfl
-        map_add' := mat2_add, map_smul' := mat2_smul } := rfl
+        map_add' := mat2_add, map_smul' := mat2_smul } := (rfl)
 @[simp, grind =] theorem mat2LinearEquiv_apply {I J K : ℕ} (T : Tensor3 I J K) :
-    mat2LinearEquiv I J K T = mat2 T := rfl
+    mat2LinearEquiv I J K T = mat2 T := (rfl)
 
 /-- Mode-3 matricization `T_{(3)} : Matrix (Fin K) (Fin J × Fin I) ℝ` with entry
 `mat3 T k (j, i) = T (idx3 i j k)`. -/
-def mat3 {I J K : ℕ} (T : Tensor3 I J K) : Matrix (Fin K) (Fin J × Fin I) ℝ :=
+@[expose] def mat3 {I J K : ℕ} (T : Tensor3 I J K) : Matrix (Fin K) (Fin J × Fin I) ℝ :=
   Matrix.of fun k p ↦ T (idx3 p.2 p.1 k)
 /-- Definitional expansion of `TensorCP.mat3`. -/
 theorem mat3_def {I J K : ℕ} (T : Tensor3 I J K) :
-    mat3 T = Matrix.of fun k p ↦ T (idx3 p.2 p.1 k) := rfl
+    mat3 T = Matrix.of fun k p ↦ T (idx3 p.2 p.1 k) := (rfl)
 @[simp, grind =] theorem mat3_apply {I J K : ℕ} (T : Tensor3 I J K) (k : Fin K)
-    (p : Fin J × Fin I) : mat3 T k p = T (idx3 p.2 p.1 k) := rfl
+    (p : Fin J × Fin I) : mat3 T k p = T (idx3 p.2 p.1 k) := (rfl)
 @[simp, grind =] theorem mat3_zero {I J K : ℕ} : mat3 (0 : Tensor3 I J K) = 0 := by ext; simp
 @[simp, grind =] theorem mat3_neg {I J K : ℕ} (T : Tensor3 I J K) : mat3 (-T) = -mat3 T := by
   ext; simp
@@ -306,9 +307,9 @@ theorem mat3LinearEquiv_def (I J K : ℕ) :
     mat3LinearEquiv I J K =
       { toFun := mat3, invFun := fun M θ ↦ M (θ 2) (θ 1, θ 0)
         left_inv := fun T ↦ funext fun θ ↦ congr_arg T (idx3_eta θ), right_inv := fun _ ↦ rfl
-        map_add' := mat3_add, map_smul' := mat3_smul } := rfl
+        map_add' := mat3_add, map_smul' := mat3_smul } := (rfl)
 @[simp, grind =] theorem mat3LinearEquiv_apply {I J K : ℕ} (T : Tensor3 I J K) :
-    mat3LinearEquiv I J K T = mat3 T := rfl
+    mat3LinearEquiv I J K T = mat3 T := (rfl)
 
 /-- Mode-1 matricization preserves the squared Frobenius norm. -/
 theorem sum_sq_mat1 {I J K : ℕ} (T : Tensor3 I J K) :
@@ -505,9 +506,9 @@ def vec3 {I J K : ℕ} (T : Tensor3 I J K) : EuclideanSpace ℝ (Fin I × Fin J 
   WithLp.toLp 2 fun p ↦ T (idx3 p.1 p.2.1 p.2.2)
 /-- Definitional expansion of `TensorCP.vec3`. -/
 theorem vec3_def {I J K : ℕ} (T : Tensor3 I J K) :
-    vec3 T = WithLp.toLp 2 fun p ↦ T (idx3 p.1 p.2.1 p.2.2) := rfl
+    vec3 T = WithLp.toLp 2 fun p ↦ T (idx3 p.1 p.2.1 p.2.2) := (rfl)
 @[simp, grind =] theorem vec3_apply {I J K : ℕ} (T : Tensor3 I J K)
-    (p : Fin I × Fin J × Fin K) : vec3 T p = T (idx3 p.1 p.2.1 p.2.2) := rfl
+    (p : Fin I × Fin J × Fin K) : vec3 T p = T (idx3 p.1 p.2.1 p.2.2) := (rfl)
 @[simp, grind =] theorem vec3_zero {I J K : ℕ} : vec3 (0 : Tensor3 I J K) = 0 := by ext; simp
 /-- `TensorCP.vec3` commutes with addition. -/
 theorem vec3_add {I J K : ℕ} (T S : Tensor3 I J K) : vec3 (T + S) = vec3 T + vec3 S := by ext; simp
@@ -529,11 +530,11 @@ def cpDesignMatrix {I J K R : ℕ} (X : Matrix (Fin I) (Fin R) ℝ)
 /-- Definitional expansion of `TensorCP.cpDesignMatrix`. -/
 theorem cpDesignMatrix_def {I J K R : ℕ} (X : Matrix (Fin I) (Fin R) ℝ)
     (Y : Matrix (Fin J) (Fin R) ℝ) (Z : Matrix (Fin K) (Fin R) ℝ) :
-    cpDesignMatrix X Y Z = Matrix.of fun r p ↦ X p.1 r * Y p.2.1 r * Z p.2.2 r := rfl
+    cpDesignMatrix X Y Z = Matrix.of fun r p ↦ X p.1 r * Y p.2.1 r * Z p.2.2 r := (rfl)
 @[simp, grind =] theorem cpDesignMatrix_apply {I J K R : ℕ} (X : Matrix (Fin I) (Fin R) ℝ)
     (Y : Matrix (Fin J) (Fin R) ℝ) (Z : Matrix (Fin K) (Fin R) ℝ)
     (r : Fin R) (p : Fin I × Fin J × Fin K) :
-    cpDesignMatrix X Y Z r p = X p.1 r * Y p.2.1 r * Z p.2.2 r := rfl
+    cpDesignMatrix X Y Z r p = X p.1 r * Y p.2.1 r * Z p.2.2 r := (rfl)
 
 /-- Each row `r` of `TensorCP.cpDesignMatrix X Y Z` is the vectorization of the `r`-th rank-one
 outer product `outerProd3 (X.col r) (Y.col r) (Z.col r)`. -/
@@ -633,7 +634,7 @@ noncomputable def alsMode1Update {I J K R : ℕ} (T : Tensor3 I J K)
 /-- Definitional expansion of `TensorCP.alsMode1Update`. -/
 theorem alsMode1Update_def {I J K R : ℕ} (T : Tensor3 I J K)
     (Y : Matrix (Fin J) (Fin R) ℝ) (Z : Matrix (Fin K) (Fin R) ℝ) :
-    alsMode1Update T Y Z = mat1 T * (khatriRao Z Y).pinvᵀ := rfl
+    alsMode1Update T Y Z = mat1 T * (khatriRao Z Y).pinvᵀ := (rfl)
 @[simp, grind =] theorem alsMode1Update_apply {I J K R : ℕ} (T : Tensor3 I J K)
     (Y : Matrix (Fin J) (Fin R) ℝ) (Z : Matrix (Fin K) (Fin R) ℝ) (i : Fin I) (r : Fin R) :
     alsMode1Update T Y Z i r = ∑ p : Fin K × Fin J, mat1 T i p * (khatriRao Z Y).pinv r p := by
@@ -646,7 +647,7 @@ noncomputable def alsMode2Update {I J K R : ℕ} (T : Tensor3 I J K)
 /-- Definitional expansion of `TensorCP.alsMode2Update`. -/
 theorem alsMode2Update_def {I J K R : ℕ} (T : Tensor3 I J K)
     (X : Matrix (Fin I) (Fin R) ℝ) (Z : Matrix (Fin K) (Fin R) ℝ) :
-    alsMode2Update T X Z = mat2 T * (khatriRao Z X).pinvᵀ := rfl
+    alsMode2Update T X Z = mat2 T * (khatriRao Z X).pinvᵀ := (rfl)
 @[simp, grind =] theorem alsMode2Update_apply {I J K R : ℕ} (T : Tensor3 I J K)
     (X : Matrix (Fin I) (Fin R) ℝ) (Z : Matrix (Fin K) (Fin R) ℝ) (j : Fin J) (r : Fin R) :
     alsMode2Update T X Z j r = ∑ p : Fin K × Fin I, mat2 T j p * (khatriRao Z X).pinv r p := by
@@ -659,7 +660,7 @@ noncomputable def alsMode3Update {I J K R : ℕ} (T : Tensor3 I J K)
 /-- Definitional expansion of `TensorCP.alsMode3Update`. -/
 theorem alsMode3Update_def {I J K R : ℕ} (T : Tensor3 I J K)
     (X : Matrix (Fin I) (Fin R) ℝ) (Y : Matrix (Fin J) (Fin R) ℝ) :
-    alsMode3Update T X Y = mat3 T * (khatriRao Y X).pinvᵀ := rfl
+    alsMode3Update T X Y = mat3 T * (khatriRao Y X).pinvᵀ := (rfl)
 @[simp, grind =] theorem alsMode3Update_apply {I J K R : ℕ} (T : Tensor3 I J K)
     (X : Matrix (Fin I) (Fin R) ℝ) (Y : Matrix (Fin J) (Fin R) ℝ) (k : Fin K) (r : Fin R) :
     alsMode3Update T X Y k r = ∑ p : Fin J × Fin I, mat3 T k p * (khatriRao Y X).pinv r p := by
@@ -679,7 +680,7 @@ theorem alsStep_def {I J K R : ℕ} (T : Tensor3 I J K)
     alsStep T factors =
       let X' := alsMode1Update T factors.2.1 factors.2.2
       let Y' := alsMode2Update T X' factors.2.2
-      (X', Y', alsMode3Update T X' Y') := rfl
+      (X', Y', alsMode3Update T X' Y') := (rfl)
 
 /-- `n`-step iterate of Alternating Least-Squares starting from `init`. -/
 noncomputable def alsIter {I J K R : ℕ} (T : Tensor3 I J K)
@@ -689,10 +690,10 @@ noncomputable def alsIter {I J K R : ℕ} (T : Tensor3 I J K)
   | n + 1 => alsStep T (alsIter T init n)
 @[simp, grind =] theorem alsIter_zero {I J K R : ℕ} (T : Tensor3 I J K)
     (init : Matrix (Fin I) (Fin R) ℝ × Matrix (Fin J) (Fin R) ℝ × Matrix (Fin K) (Fin R) ℝ) :
-    alsIter T init 0 = init := rfl
+    alsIter T init 0 = init := (rfl)
 @[simp, grind =] theorem alsIter_succ {I J K R : ℕ} (T : Tensor3 I J K)
     (init : Matrix (Fin I) (Fin R) ℝ × Matrix (Fin J) (Fin R) ℝ × Matrix (Fin K) (Fin R) ℝ)
-    (n : ℕ) : alsIter T init (n + 1) = alsStep T (alsIter T init n) := rfl
+    (n : ℕ) : alsIter T init (n + 1) = alsStep T (alsIter T init n) := (rfl)
 
 private lemma sum_sq_sub_mul_pinv_le {m n r : Type*} [Fintype m] [Fintype n] [Fintype r]
     (M : Matrix m n ℝ) (B : Matrix n r ℝ) (X : Matrix m r ℝ) :
@@ -812,9 +813,9 @@ def idTensor3FinTwo : Tensor3 2 2 2 :=
 /-- Definitional expansion of `TensorCP.idTensor3FinTwo`. -/
 theorem idTensor3FinTwo_def :
     idTensor3FinTwo = fun θ : (d : Fin 3) → Fin (Dim3 2 2 2 d) ↦
-      if (θ 0 : ℕ) = (θ 1 : ℕ) ∧ (θ 1 : ℕ) = (θ 2 : ℕ) then (1 : ℝ) else 0 := rfl
+      if (θ 0 : ℕ) = (θ 1 : ℕ) ∧ (θ 1 : ℕ) = (θ 2 : ℕ) then (1 : ℝ) else 0 := (rfl)
 @[simp, grind =] theorem idTensor3FinTwo_apply (θ : (d : Fin 3) → Fin (Dim3 2 2 2 d)) :
-    idTensor3FinTwo θ = if (θ 0 : ℕ) = (θ 1 : ℕ) ∧ (θ 1 : ℕ) = (θ 2 : ℕ) then 1 else 0 := rfl
+    idTensor3FinTwo θ = if (θ 0 : ℕ) = (θ 1 : ℕ) ∧ (θ 1 : ℕ) = (θ 2 : ℕ) then 1 else 0 := (rfl)
 
 private lemma idTensor3FinTwo_eq_cpReconstruct3 :
     idTensor3FinTwo = cpReconstruct3 (fun _ ↦ 1) (1 : Matrix (Fin 2) (Fin 2) ℝ) 1 1 := by

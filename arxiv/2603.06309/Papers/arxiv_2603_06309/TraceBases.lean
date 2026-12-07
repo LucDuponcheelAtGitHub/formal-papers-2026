@@ -27,7 +27,7 @@ import TauCeti.FieldTheory.Finite.FrobeniusFixed
 Formalization of the trace-orthogonal, self-dual, and almost self-dual basis theory (Lemma 8.5,
 citing Jungnickel--Menezes--Vanstone and Seroussi--Lempel) from Sections 8 and 9 of Abdukhalikov
 and Verma, *Quasi-twisted codes and their connection with additive constacyclic codes over finite
-fields* (`arXiv:2603.06309v1`), in Lean under standard Lean axioms.
+fields* (`arXiv:2603.06309v2`), in Lean under standard Lean axioms.
 
 Using the Frobenius Moore matrix $M_{j,i} = w_i^{q^j}$ and `finRotate l`, the Gram determinant of
 the field trace form $\mathrm{Tr}_{\mathbb{F}_{q^l}/\mathbb{F}_q}(x y)$ satisfies $\det G =

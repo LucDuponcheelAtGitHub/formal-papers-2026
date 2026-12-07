@@ -57,11 +57,11 @@ standard Lean axioms.
 
 Formalizes single-path block verification and its unconditional validity from the background
 section and the block verification optimality appendix of Thomas, Hidary, and Pal, "Greedy
-Multi-Path Block Verification for Faster Decoding in Speculative Sampling" (`arXiv:2602.16961v1`).
+Multi-Path Block Verification for Faster Decoding in Speculative Sampling" (`arXiv:2602.16961v2`).
 
 ## Formalization Notes
 
-* **Background residual mass formula (`arXiv:2602.16961v1`, Section 2, Eq. (5)):**
+* **Background residual mass formula (`arXiv:2602.16961v2`, Section 2, Eq. (5)):**
   The background display writes the unnormalized residual mass without the on-path weight factor
   `w(a_{1:i} | c)` that appears in the residual distribution formula Eq. (7),
   `max(w(a_{1:i} | c) p(· | c, a_{1:i}) - q(· | c, a_{1:i}), 0)`. Here we formalize the weighted

@@ -3,24 +3,12 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Marco Artiano, Hendrik Ranocha, "On
    Affordable High-Order Entropy-Conservative/Stable and Well-Balanced Methods for
-   Nonconservative Hyperbolic Systems", arXiv:2603.18978, https://arxiv.org/abs/2603.18978v1.
-   Original paper copyright (c) 2026 the author(s), licensed under CC BY 4.0
-   (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
-   https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
-   statements and proofs translated and formalized in Lean 4; no endorsement by the original
-   authors is implied. See README.md.
--/
-
-/-
-Source paper attribution (adapted work):
-Adapted (AI-generated Lean 4 formalization) from: Marco Artiano, Hendrik Ranocha,
-"On Affordable High-Order Entropy-Conservative/Stable and Well-Balanced Methods for
-Nonconservative Hyperbolic Systems", arXiv:2603.18978 (v1), https://arxiv.org/abs/2603.18978v1.
-Original paper copyright (c) 2026 Marco Artiano, Hendrik Ranocha, licensed under CC BY 4.0
-(https://creativecommons.org/licenses/by/4.0/), provided without warranties (see Section 5 of
-https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical statements
-and proofs translated and formalized in Lean 4; no endorsement by the original authors is
-implied. See README.md.
+   Nonconservative Hyperbolic Systems", arXiv:2603.18978 (v3), https://arxiv.org/abs/2603.18978v3.
+   Original paper copyright (c) 2026 Marco Artiano, Hendrik Ranocha, licensed under CC BY 4.0
+   (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see Section 5 of
+   https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical statements
+   and proofs translated and formalized in Lean 4; no endorsement by the original authors is
+   implied. See README.md.
 -/
 
 public import PaperLib.NumericalAnalysis.SummationByParts.Accuracy
@@ -38,10 +26,12 @@ import Mathlib.Tactic.Ring
 /-!
 # Multidimensional SBP Operators, Nonconservative Split Forms, and Volume Accuracy
 
-Formalization of Sections 5.1 and 5.2 of Artiano–Ranocha (`arXiv:2603.18978` v1):
+Formalization of Sections 5.1 and 5.2 of Artiano–Ranocha (`arXiv:2603.18978v3`):
 multidimensional summation-by-parts (SBP) operators, the four high-order SBP nonconservative
 volume discretizations, scalar split-form equivalences for quadratic products, constant-`g`
-vanishing properties, and design-order accuracy without assuming the SBP property.
+vanishing properties, and design-order accuracy in the 1D directional vector-valued setting
+without assuming the SBP property (the full `d`-dimensional accuracy theorems for Theorem 5.5
+reside in `Papers.arxiv_2603_18978.SBPMultidimAccuracy`).
 
 ## Main declarations
 
@@ -56,27 +46,30 @@ vanishing properties, and design-order accuracy without assuming the SBP propert
   `split_form_fourth_form_arith`, `split_form_fourth_form_prod_arith`,
   `split_form_fourth_form_prodMean`, `split_form_fourth_form_linear_comb`,
   `split_form_fourth_form_two_thirds`.
-* **Design-order volume accuracy**: `ncVolForm2_accuracy`, `ncVolForm3_accuracy`,
+* **Design-order volume accuracy (1D directional)**: `ncVolForm2_accuracy`, `ncVolForm3_accuracy`,
   `ncVolForm1_accuracy`, `ncVolForm4_accuracy`, `ncVolForm3_accuracy_scaledTrapezoidal_witness`.
 
 ## Source correspondence
 
 * `5_sbp_cartesian.tex`:
-  - Section 5.1 (`\label{sbp_property}`, L10–23): `IsMultidimSBPOperator`, 1D bridge, GLL and
+  - Section 5.1 (Definition 5.1, Eq. (195), L10–23): `IsMultidimSBPOperator`, 1D bridge, GLL and
     trapezoidal witnesses.
-  - Section 5.2 (`\label{volume_noncons1}`–`\label{volume_noncons4}`, L47–149):
-    `sbpNCVolForm1`–`sbpNCVolForm4`, `discrete_nc_split_form1`–`3`,
-    `\label{lemma:split_form_fourth_form}` (`split_form_fourth_form_*`), linear-combination and
+  - Section 5.2 (Eqs. (198)–(201), L47–149): `sbpNCVolForm1`–`sbpNCVolForm4`,
+    `discrete_nc_split_form1`–`3`, Lemma 5.3 (`split_form_fourth_form_*`), linear-combination and
     constant-`g` remarks.
-  - Section 5.2.1 (Order of accuracy theorem, L191–207): `ncVolForm1_accuracy`–`4_accuracy`,
-    `ncVolForm3_accuracy_scaledTrapezoidal_witness`.
+  - Section 5.2.1 (Theorem 5.5, L191–207): `ncVolForm1_accuracy`–`4_accuracy` and
+    `ncVolForm3_accuracy_scaledTrapezoidal_witness` (1D directional reduction); see
+    `Papers.arxiv_2603_18978.SBPMultidimAccuracy` for the `d`-dimensional statements.
 
 ## Formalization Notes
 
-None.
+Theorem 5.5 (`5_sbp_cartesian.tex:191-207`) is formalized both in the 1D directional vector-valued
+setting matching the paper's proof reduction at line 195 (`ncVolForm1_accuracy`–`4_accuracy` here)
+and in the full `d`-dimensional setting in `Papers.arxiv_2603_18978.SBPMultidimAccuracy`
+(`multidim_ncVolForm1_accuracy`–`4_accuracy`).
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2603_18978
 
@@ -93,7 +86,7 @@ variable {d N Nb : ℕ}
 (SBP) operator of polynomial degree `p` on nodal coordinates `nodes : Fin N → Fin d → ℝ`:
 (i) `M * D j + (D j)ᵀ * M = Rᵀ * B * N_op j * R` in every coordinate direction `j`, and
 (ii) `D j` differentiates every multivariate monomial of total degree `≤ p` exactly at all nodes. -/
-def IsMultidimSBPOperator (p : ℕ) (D : Fin d → Matrix (Fin N) (Fin N) ℝ)
+@[expose] def IsMultidimSBPOperator (p : ℕ) (D : Fin d → Matrix (Fin N) (Fin N) ℝ)
     (M : Matrix (Fin N) (Fin N) ℝ) (R : Matrix (Fin Nb) (Fin N) ℝ)
     (B : Matrix (Fin Nb) (Fin Nb) ℝ) (N_op : Fin d → Matrix (Fin Nb) (Fin Nb) ℝ)
     (nodes : Fin N → Fin d → ℝ) : Prop :=
@@ -250,6 +243,7 @@ variable {N n m : ℕ}
 
 /-- First SBP nonconservative volume discretization at node `i`:
 `∑ k, D i k • (H (u i) *ᵥ vecJump (g (u i)) (g (u k)))`. -/
+@[expose]
 def sbpNCVolForm1 (D : Matrix (Fin N) (Fin N) ℝ) (H : (Fin n → ℝ) → Matrix (Fin n) (Fin m) ℝ)
     (g : (Fin n → ℝ) → (Fin m → ℝ)) (u : Fin N → Fin n → ℝ) (i : Fin N) : Fin n → ℝ :=
   ∑ k : Fin N, D i k • (H (u i) *ᵥ vecJump (g (u i)) (g (u k)))
@@ -269,6 +263,7 @@ theorem sbpNCVolForm1_apply (D : Matrix (Fin N) (Fin N) ℝ)
 
 /-- Second SBP nonconservative volume discretization at node `i`:
 `∑ k, (2 * D i k) • (H (u i) *ᵥ gVol (u i) (u k))`. -/
+@[expose]
 def sbpNCVolForm2 (D : Matrix (Fin N) (Fin N) ℝ) (H : (Fin n → ℝ) → Matrix (Fin n) (Fin m) ℝ)
     (gVol : (Fin n → ℝ) → (Fin n → ℝ) → (Fin m → ℝ)) (u : Fin N → Fin n → ℝ) (i : Fin N) :
     Fin n → ℝ :=
@@ -289,7 +284,7 @@ theorem sbpNCVolForm2_apply (D : Matrix (Fin N) (Fin N) ℝ)
 
 /-- Third SBP nonconservative volume discretization at node `i`:
 `∑ k, D i k • (HVol (u i) (u k) *ᵥ vecJump (g (u i)) (g (u k)))`. -/
-def sbpNCVolForm3 (D : Matrix (Fin N) (Fin N) ℝ)
+@[expose] def sbpNCVolForm3 (D : Matrix (Fin N) (Fin N) ℝ)
     (HVol : (Fin n → ℝ) → (Fin n → ℝ) → Matrix (Fin n) (Fin m) ℝ)
     (g : (Fin n → ℝ) → (Fin m → ℝ)) (u : Fin N → Fin n → ℝ) (i : Fin N) : Fin n → ℝ :=
   ∑ k : Fin N, D i k • (HVol (u i) (u k) *ᵥ vecJump (g (u i)) (g (u k)))
@@ -309,7 +304,7 @@ theorem sbpNCVolForm3_apply (D : Matrix (Fin N) (Fin N) ℝ)
 
 /-- Fourth SBP nonconservative volume discretization at node `i`:
 `∑ k, (2 * D i k) • (HgVol (u i) (u k) - HVol (u i) (u k) *ᵥ g (u i))`. -/
-def sbpNCVolForm4 (D : Matrix (Fin N) (Fin N) ℝ)
+@[expose] def sbpNCVolForm4 (D : Matrix (Fin N) (Fin N) ℝ)
     (HgVol : (Fin n → ℝ) → (Fin n → ℝ) → (Fin n → ℝ))
     (HVol : (Fin n → ℝ) → (Fin n → ℝ) → Matrix (Fin n) (Fin m) ℝ)
     (g : (Fin n → ℝ) → (Fin m → ℝ)) (u : Fin N → Fin n → ℝ) (i : Fin N) : Fin n → ℝ :=

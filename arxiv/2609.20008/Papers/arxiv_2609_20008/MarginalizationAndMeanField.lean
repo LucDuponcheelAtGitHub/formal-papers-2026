@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Junda Ying, Zhiwei Zeng, Peijie Zhou, Lei
-   Zhang, "Dynamic Generalized Gromov-Wasserstein Optimal Transport", arXiv:2609.20008 (v1),
+   Zhang, "Dynamic Generalized Gromov-Wasserstein Optimal Transport", arXiv:2609.20008 (v2),
    https://arxiv.org/abs/2609.20008. Original paper copyright (c) 2026 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -22,7 +22,7 @@ import TauCeti.MeasureTheory.OptimalTransport.ContinuityEquation.TestFunction
 
 This module formalizes Section 5.1 (pair and single-particle marginalization theory) and Appendices
 A.5–A.6 of Junda Ying, Zhiwei Zeng, Peijie Zhou, and Lei Zhang, *Dynamic Generalized
-Gromov-Wasserstein Optimal Transport* (`arXiv:2609.20008v1`), under standard Lean axioms.
+Gromov-Wasserstein Optimal Transport* (`arXiv:2609.20008v2`), under standard Lean axioms.
 
 ## Main declarations
 

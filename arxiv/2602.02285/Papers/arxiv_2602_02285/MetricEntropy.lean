@@ -18,7 +18,7 @@ public import PaperLib.Probability.EmpiricalProcess.Chaining
 
 Formalization of external $\varepsilon$-nets, separated sets, covering numbers (bridged to
 `Metric.externalCoveringNumber`), metric entropy, square-root metric entropy, and the two-level
-Dudley entropy integral from `arXiv:2602.02285v1` under standard Lean axioms.
+Dudley entropy integral from `arXiv:2602.02285v2` under standard Lean axioms.
 
 ## Main declarations
 

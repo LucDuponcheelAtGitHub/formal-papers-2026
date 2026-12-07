@@ -55,17 +55,17 @@ identities for fractional powers of $\zeta$" (`arXiv:2608.07198`).
 ## Source correspondence
 
 `main_HB_fractional.tex` (`arXiv:2608.07198`):
-- :
-  `tauFunc`, `tauFunc_isMultiplicative`, `tauFunc_prime_pow`, `tauFunc_le_tau_pow`.
-- : `tauFunc_mul_le`.
-- : `tauFunc_mul_tauFunc_le`.
-- : `exists_tau_le_exp_log_div_log_log`,
+- Lemma 2.1 (`lem:tau-basic`): `tauFunc`, `tauFunc_isMultiplicative`, `tauFunc_prime_pow`,
+  `tauFunc_le_tau_pow`.
+- Lemma 2.2 (`lem:submult`): `tauFunc_mul_le`.
+- Lemma 2.3 (`lem:taujk`): `tauFunc_mul_tauFunc_le`.
+- Lemma 2.4 (`lem:tau-max`): `exists_tau_le_exp_log_div_log_log`,
   `exists_tauFunc_le_exp_log_div_log_log`.
-- : `exists_sum_tauFunc_le`.
-- : `exists_sum_tauFunc_sq_le`.
-- : `arithmeticFunction_mul_ne_zero`,
+- Lemma 2.5 (`lem:tau-mean`): `exists_sum_tauFunc_le`.
+- Lemma 2.6 (`lem:tau-meansq`): `exists_sum_tauFunc_sq_le`.
+- Lemma 2.9 (`lem:domain`): `arithmeticFunction_mul_ne_zero`,
   `arithmeticFunction_isDomain`, `arithmeticFunction_mul_left_cancel`.
-- : `eq_of_pow_eq_of_apply_one_eq_one`.
+- Lemma 2.10 (`lem:root`): `eq_of_pow_eq_of_apply_one_eq_one`.
 
 ## Formalization Notes
 

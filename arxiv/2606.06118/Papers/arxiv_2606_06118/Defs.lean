@@ -25,7 +25,7 @@ Core definitions, structural parity and permutation-invariance lemmas, upper and
 bounds for the generalized power-of-two set $\mathcal{A}$, lower asymptotic density bridges, and
 statements of Chen's conjecture, the weak uniform Hardy--Littlewood conjecture, and the open
 section-3 problem from Yuchen Ding and Liangxun Li, *On a conjecture on Romanoff type sumsets*
-(`arXiv:2606.06118`).
+(`arXiv:2606.06118v2`).
 
 ## Main declarations
 
@@ -41,29 +41,37 @@ section-3 problem from Yuchen Ding and Liangxun Li, *On a conjecture on Romanoff
 - `Papers.arxiv_2606_06118.ChenRomanoffConjecture`,
   `Papers.arxiv_2606_06118.WeakUniformHardyLittlewoodConjecture`,
   `Papers.arxiv_2606_06118.UnconditionalRomanoffTwinLogDivProblem`: formal statements of
-  Conjecture 1.1, Conjecture 1.2, and Problem 3.1.
+  Conjecture 1.1, Conjecture 1.2, and Problem 1.
 - `Papers.arxiv_2606_06118.romanoffExpCount_le_rpow_log`,
-  `Papers.arxiv_2606_06118.romanoffExpCount_ge_rpow_log`: upper bound `\eqref{eq-add-1}` and
-  lower bound Lemma 2.1 on $\mathcal{A}(x)$.
+  `Papers.arxiv_2606_06118.romanoffExpCount_ge_rpow_log`: upper bound (Eq. (3.20)) and
+  lower bound (Lemma 2.1) on $\mathcal{A}(x)$.
+- `Papers.arxiv_2606_06118.not_romanoffExpCount_ge_rpow_log_of_zero`,
+  `Papers.arxiv_2606_06118.not_romanoffExpCount_ge_rpow_log_half`: counterexamples showing
+  that $t \ge 1$ and $r_i \ge 1$ are genuinely needed in Lemma 2.1.
 
 ## Source correspondence
 
 - `Ding-Li.tex`:
-  - Eq. `\eqref{eq-1-1}` (line 157): `romanoffExpSet`, `romanoffExpCount`.
-  - Eq. `\eqref{eq-1-2}` (line 161): `romanoffSumset`, `romanoffTwinSet`.
-  - Conjecture 1.1 (`\label{conjecture-1}`, line 166): `ChenRomanoffConjecture`.
-  - Conjecture 1.2 (`\label{conjecture-2}`, line 176): `WeakUniformHardyLittlewoodConjecture`.
-  - Section 2 (`f_{\mathcal{A}}(n)`, line 227): `romanoffRepCount`.
-  - Lemma 2.1 (`\label{lem1}`, line 252): `romanoffExpCount_ge_rpow_log`.
-  - Eq. `\eqref{eq-add-1}` (line 562): `romanoffExpCount_le_rpow_log`.
-  - Problem 3.1 (line 688): `UnconditionalRomanoffTwinLogDivProblem`.
+  - Eq. (1.1) (`Ding-Li.tex:157`): `romanoffExpSet`, `romanoffExpCount`.
+  - Eq. (1.2) (`Ding-Li.tex:161`): `romanoffSumset`, `romanoffTwinSet`.
+  - Conjecture 1.1 (`Ding-Li.tex:166`): `ChenRomanoffConjecture`.
+  - Conjecture 1.2 (`Ding-Li.tex:176`): `WeakUniformHardyLittlewoodConjecture`.
+  - Section 2 (`Ding-Li.tex:227`): `romanoffRepCount`.
+  - Lemma 2.1 (`Ding-Li.tex:252`): `romanoffExpCount_ge_rpow_log`.
+  - Eq. (3.20) (`Ding-Li.tex:562`): `romanoffExpCount_le_rpow_log`.
+  - Problem 1 (`Ding-Li.tex:688`): `UnconditionalRomanoffTwinLogDivProblem`.
 
 ## Formalization Notes
 
-None.
+- **Lemma 2.1 (`Ding-Li.tex:252-258`)**: The source lemma states
+  $\mathcal{A}(x) \gg (\log x)^{1/r_1 + \cdots + 1/r_t}$ for arbitrary positive $r_i$, omitting the
+  Section 1 standing assumptions $t \ge 1$ and $r_i \ge 1$ (`Ding-Li.tex:156`). Without these
+  assumptions the bound fails (witnessed at $t = 0$ by `not_romanoffExpCount_ge_rpow_log_of_zero`
+  and at $t = 1, r_1 = 1/2$ by `not_romanoffExpCount_ge_rpow_log_half`). The formalized theorem
+  `romanoffExpCount_ge_rpow_log` restores `1 ≤ t` and `∀ i, 1 ≤ r i`.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2606_06118
 
@@ -77,8 +85,8 @@ section CoreDefinitions
 /-- The generalized power-of-two set
 $$\mathcal{A} = \left\{2^{\lfloor m_1^{r_1} \rfloor} + \cdots + 2^{\lfloor m_t^{r_t} \rfloor} :
   m_i \in \mathbb{N}_{\ge 1},\ 1 \le i \le t\right\}$$
-for a tuple $r = (r_1, \dots, r_t)$ of real exponents (`\eqref{eq-1-1}`). -/
-def romanoffExpSet {t : ℕ} (r : Fin t → ℝ) : Set ℕ :=
+for a tuple $r = (r_1, \dots, r_t)$ of real exponents (Eq. (1.1)). -/
+@[expose] def romanoffExpSet {t : ℕ} (r : Fin t → ℝ) : Set ℕ :=
   {a : ℕ | ∃ m : Fin t → ℕ, (∀ i, 1 ≤ m i) ∧ a = ∑ i, 2 ^ ⌊(m i : ℝ) ^ r i⌋₊}
 
 /-- Definitional unfolding of `romanoffExpSet`. -/
@@ -92,7 +100,7 @@ lemma romanoffExpSet_def {t : ℕ} (r : Fin t → ℝ) :
       ∃ m : Fin t → ℕ, (∀ i, 1 ≤ m i) ∧ a = ∑ i, 2 ^ ⌊(m i : ℝ) ^ r i⌋₊ := Iff.rfl
 
 /-- Counting function $\mathcal{A}(x) = \#\{a \in \mathcal{A} : 1 \le a \le x\}$. -/
-noncomputable def romanoffExpCount {t : ℕ} (r : Fin t → ℝ) (x : ℝ) : ℕ := by
+@[expose] noncomputable def romanoffExpCount {t : ℕ} (r : Fin t → ℝ) (x : ℝ) : ℕ := by
   classical
   exact ((Finset.Icc 1 ⌊x⌋₊).filter fun a ↦ a ∈ romanoffExpSet r).card
 
@@ -102,8 +110,8 @@ lemma romanoffExpCount_def {t : ℕ} (r : Fin t → ℝ) (x : ℝ) :
       (by classical exact ((Finset.Icc 1 ⌊x⌋₊).filter fun a ↦ a ∈ romanoffExpSet r).card) := rfl
 
 /-- The Romanoff-type sumset $\mathcal{R}_{\mathcal{A}} = \mathbb{P} + \mathcal{A}$
-(`\eqref{eq-1-2}`). -/
-def romanoffSumset {t : ℕ} (r : Fin t → ℝ) : Set ℕ :=
+(Eq. (1.2)). -/
+@[expose] def romanoffSumset {t : ℕ} (r : Fin t → ℝ) : Set ℕ :=
   {n : ℕ | ∃ p a, p.Prime ∧ a ∈ romanoffExpSet r ∧ p + a = n}
 
 /-- Definitional unfolding of `romanoffSumset`. -/
@@ -116,7 +124,7 @@ lemma romanoffSumset_def {t : ℕ} (r : Fin t → ℝ) :
 
 /-- The twin Romanoff-type intersection
 $\mathcal{R}_{\mathcal{A}} \cap (\mathcal{R}_{\mathcal{A}} + 2)$. -/
-def romanoffTwinSet {t : ℕ} (r : Fin t → ℝ) : Set ℕ :=
+@[expose] def romanoffTwinSet {t : ℕ} (r : Fin t → ℝ) : Set ℕ :=
   romanoffSumset r ∩ {m : ℕ | ∃ n ∈ romanoffSumset r, n + 2 = m}
 
 /-- Definitional unfolding of `romanoffTwinSet`. -/
@@ -129,7 +137,7 @@ lemma romanoffTwinSet_def {t : ℕ} (r : Fin t → ℝ) :
 
 /-- Representation function $f_{\mathcal{A}}(n) = \#\{(p, a) \in \mathbb{P} \times \mathcal{A} :
 n = p + a\}$. -/
-noncomputable def romanoffRepCount {t : ℕ} (r : Fin t → ℝ) (n : ℕ) : ℕ := by
+@[expose] noncomputable def romanoffRepCount {t : ℕ} (r : Fin t → ℝ) (n : ℕ) : ℕ := by
   classical
   exact ((Nat.primesLE n).filter fun p ↦ n - p ∈ romanoffExpSet r).card
 
@@ -142,7 +150,7 @@ lemma romanoffRepCount_def {t : ℕ} (r : Fin t → ℝ) (n : ℕ) :
 positive integers ($t \ge 1$) with $r_1^{-1} + \cdots + r_t^{-1} \ge 1$, then
 $\mathcal{R}_{\mathcal{A}} \cap (\mathcal{R}_{\mathcal{A}} + 2)$ has positive lower asymptotic
 density. -/
-def ChenRomanoffConjecture : Prop :=
+@[expose] def ChenRomanoffConjecture : Prop :=
   ∀ (t : ℕ) (r : Fin t → ℕ), 1 ≤ t → (∀ i, 1 ≤ r i) →
     (1 : ℝ) ≤ ∑ i, ((r i : ℝ))⁻¹ →
       0 < ProbabilityTheory.lowerAsymptoticDensity (romanoffTwinSet fun i ↦ (r i : ℝ))
@@ -150,16 +158,16 @@ def ChenRomanoffConjecture : Prop :=
 /-- Weak uniform Hardy–Littlewood conjecture (Ding–Li, Conjecture 1.2): there exist $\delta > 0$,
 $c > 0$, and $X_0 \ge 2$ such that $\#\{p \le x : p, p + h \in \mathbb{P}\} \ge c x / (\log x)^2$
 uniformly for all $x \ge X_0$ and all even integers $2 \le h \le x^\delta$. -/
-def WeakUniformHardyLittlewoodConjecture : Prop :=
+@[expose] def WeakUniformHardyLittlewoodConjecture : Prop :=
   ∃ δ : ℝ, 0 < δ ∧ ∃ c : ℝ, 0 < c ∧ ∃ X₀ : ℝ, 2 ≤ X₀ ∧
     ∀ x : ℝ, X₀ ≤ x → ∀ h : ℕ, 2 ≤ h → Even h → (h : ℝ) ≤ x ^ δ →
       c * (x / (Real.log x) ^ 2) ≤
         (((Nat.primesLE ⌊x⌋₊).filter fun p ↦ (p + h).Prime).card : ℝ)
 
-/-- Open problem posed at the end of Section 3 of Ding–Li (Problem 3.1): prove unconditionally
+/-- Open problem posed at the end of Section 3 of Ding–Li (Problem 1): prove unconditionally
 that $\#\{n \le x : n, n + 2 \in \mathbb{P} + \{2^m : m \ge 1\}\} / (x / \log x) \to \infty$ as
 $x \to \infty$. -/
-noncomputable def UnconditionalRomanoffTwinLogDivProblem : Prop := by
+@[expose] noncomputable def UnconditionalRomanoffTwinLogDivProblem : Prop := by
   classical
   exact Tendsto
     (fun x : ℝ ↦
@@ -331,7 +339,7 @@ theorem lowerAsymptoticDensity_romanoffTwinSet_pos_of_eventually {t : ℕ} {r : 
 
 end StructuralProperties
 
-/-! ### 3. Upper and Lower Bounds on $\mathcal{A}(x)$ (`\eqref{eq-add-1}` and Lemma 2.1) -/
+/-! ### 3. Upper and Lower Bounds on $\mathcal{A}(x)$ (Eq. (3.20) and Lemma 2.1) -/
 
 section CountingBounds
 
@@ -361,7 +369,7 @@ theorem nat_le_rpow_two_mul_log_div_log_two {m : ℕ} (_hm : 1 ≤ m) {r x : ℝ
     _ ≤ (2 * Real.log x / Real.log 2) ^ r⁻¹ :=
       Real.rpow_le_rpow hm_nonneg hmr_le (inv_nonneg.mpr hr.le)
 
-/-- Upper bound `\eqref{eq-add-1}` on $\mathcal{A}(x)$: for $t \ge 1$, $r_i > 0$, and $x \ge 2$,
+/-- Upper bound Eq. (3.20) on $\mathcal{A}(x)$: for $t \ge 1$, $r_i > 0$, and $x \ge 2$,
 $$\mathcal{A}(x) \le \left(\frac{2}{\log 2}\right)^{\sum_{i=1}^t r_i^{-1}}
   (\log x)^{\sum_{i=1}^t r_i^{-1}}.$$ -/
 theorem romanoffExpCount_le_rpow_log {t : ℕ} {r : Fin t → ℝ}
@@ -778,6 +786,94 @@ theorem romanoffExpCount_ge_rpow_log {t : ℕ} (ht : 1 ≤ t) {r : Fin t → ℝ
     rw [romanoffExpCount_def]
     exact_mod_cast Finset.card_le_card_of_injOn F hmaps hinj
   exact le_trans hprod_le hbox_le_count
+
+/-- Counterexample showing $t \ge 1$ is required in Lemma 2.1 (`Ding-Li.tex:252-258`): at $t = 0$,
+$\mathcal{A} = \{0\}$ so $\mathcal{A}(x) = 0$ for all $x$, whereas $(\log x)^0 = 1$. -/
+theorem not_romanoffExpCount_ge_rpow_log_of_zero :
+    ¬ ∃ c : ℝ, 0 < c ∧ ∃ X₀ : ℝ, 2 ≤ X₀ ∧
+      ∀ x : ℝ, X₀ ≤ x →
+        c * (Real.log x) ^ (∑ i : Fin 0, (Fin.elim0 i : ℝ)⁻¹) ≤
+          (romanoffExpCount (Fin.elim0 : Fin 0 → ℝ) x : ℝ) := by
+  classical
+  rintro ⟨c, hc, X₀, hX₀, hbound⟩
+  have h0 : romanoffExpCount (Fin.elim0 : Fin 0 → ℝ) X₀ = 0 := by
+    rw [romanoffExpCount_def, Finset.card_eq_zero, Finset.filter_eq_empty_iff]
+    intro a ha hmem
+    rw [Finset.mem_Icc] at ha
+    rcases mem_romanoffExpSet_iff.mp hmem with ⟨m, _, hsum⟩
+    simp only [Finset.univ_eq_empty, Finset.sum_empty] at hsum
+    omega
+  have h1 := hbound X₀ le_rfl
+  rw [h0, Nat.cast_zero, Finset.univ_eq_empty, Finset.sum_empty, Real.rpow_zero, mul_one] at h1
+  linarith
+
+/-- Counterexample showing $r_i \ge 1$ is required in Lemma 2.1 (`Ding-Li.tex:252-258`): for
+$t = 1$ and $r_1 = 1/2 > 0$, $\mathcal{A} = \{2^e : e \ge 1\}$ has $\mathcal{A}(x) \le
+\log x / \log 2 = o((\log x)^2)$ as $x \to \infty$. -/
+theorem not_romanoffExpCount_ge_rpow_log_half :
+    ¬ ∃ c : ℝ, 0 < c ∧ ∃ X₀ : ℝ, 2 ≤ X₀ ∧
+      ∀ x : ℝ, X₀ ≤ x →
+        c * (Real.log x) ^ (∑ _i : Fin 1, ((1 / 2 : ℝ))⁻¹) ≤
+          (romanoffExpCount (fun _ : Fin 1 ↦ (1 / 2 : ℝ)) x : ℝ) := by
+  classical
+  rintro ⟨c, hc, X₀, _, hbound⟩
+  let r : Fin 1 → ℝ := fun _ ↦ 1 / 2
+  have hlog2 := log_two_pos
+  let x : ℝ := max (max X₀ 2) (Real.exp (2 / (c * Real.log 2)))
+  have hx_X₀ : X₀ ≤ x := le_trans (le_max_left _ _) (le_max_left _ _)
+  have hx_2 : 2 ≤ x := le_trans (le_max_right _ _) (le_max_left _ _)
+  have hx_exp : Real.exp (2 / (c * Real.log 2)) ≤ x := le_max_right _ _
+  have hx_pos : 0 < x := by linarith
+  have hlogx_pos : 0 < Real.log x := lt_of_lt_of_le hlog2 (Real.log_le_log two_pos hx_2)
+  have hlogx_ge : 2 / (c * Real.log 2) ≤ Real.log x := by
+    have h1 := Real.log_le_log (Real.exp_pos _) hx_exp
+    rwa [Real.log_exp] at h1
+  have hcard_le : (romanoffExpCount r x : ℝ) ≤ Real.log x / Real.log 2 := by
+    rw [romanoffExpCount_def]
+    let E := Finset.Icc 1 ⌊Real.log x / Real.log 2⌋₊
+    have hsub : ((Finset.Icc 1 ⌊x⌋₊).filter fun a ↦ a ∈ romanoffExpSet r) ⊆
+        E.image (fun e : ℕ ↦ 2 ^ e) := by
+      intro a ha
+      rw [Finset.mem_filter, Finset.mem_Icc] at ha
+      rcases mem_romanoffExpSet_iff.mp ha.2 with ⟨m, hm1, ha_eq⟩
+      simp only [Finset.univ_unique, Fin.default_eq_zero, Finset.sum_singleton] at ha_eq
+      set e : ℕ := ⌊(m 0 : ℝ) ^ (1 / 2 : ℝ)⌋₊
+      have hm_ge1 : (1 : ℝ) ≤ (m 0 : ℝ) := by exact_mod_cast hm1 0
+      have he_ge1 : 1 ≤ e :=
+        Nat.le_floor (by exact_mod_cast Real.one_le_rpow hm_ge1 (by norm_num : (0 : ℝ) ≤ 1 / 2))
+      have ha_le_x : (2 ^ e : ℝ) ≤ x := by
+        have h1 : (a : ℝ) ≤ (⌊x⌋₊ : ℝ) := by exact_mod_cast ha.1.2
+        have h2 : (⌊x⌋₊ : ℝ) ≤ x := Nat.floor_le hx_pos.le
+        have h3 : (a : ℝ) = (2 ^ e : ℝ) := by exact_mod_cast ha_eq
+        linarith
+      have he_le : e ≤ ⌊Real.log x / Real.log 2⌋₊ := by
+        refine Nat.le_floor ?_
+        rw [le_div_iff₀ hlog2, ← Real.log_pow]
+        exact Real.log_le_log (by positivity) ha_le_x
+      exact Finset.mem_image.mpr ⟨e, Finset.mem_Icc.mpr ⟨he_ge1, he_le⟩, ha_eq.symm⟩
+    have h1 : ((Finset.Icc 1 ⌊x⌋₊).filter fun a ↦ a ∈ romanoffExpSet r).card ≤ E.card :=
+      (Finset.card_le_card hsub).trans Finset.card_image_le
+    have h2 : (E.card : ℝ) ≤ Real.log x / Real.log 2 := by
+      have h3 : E.card = ⌊Real.log x / Real.log 2⌋₊ := by simp [E]
+      rw [h3]
+      exact Nat.floor_le (div_nonneg hlogx_pos.le hlog2.le)
+    exact (Nat.cast_le.mpr h1).trans h2
+  have hsum_eq : (∑ _i : Fin 1, ((1 / 2 : ℝ))⁻¹) = 2 := by norm_num
+  have hbd := hbound x hx_X₀
+  change c * (Real.log x) ^ (∑ _i : Fin 1, ((1 / 2 : ℝ))⁻¹) ≤ (romanoffExpCount r x : ℝ) at hbd
+  rw [hsum_eq, show (2 : ℝ) = ((2 : ℕ) : ℝ) by norm_num, Real.rpow_natCast] at hbd
+  have hlt : Real.log x / Real.log 2 < c * (Real.log x) ^ 2 := by
+    have hmul : 2 / Real.log 2 ≤ c * Real.log x := by
+      rw [div_le_iff₀ hlog2]
+      calc 2 = (2 / (c * Real.log 2)) * (c * Real.log 2) := by
+            field_simp [hc.ne', hlog2.ne']
+        _ ≤ Real.log x * (c * Real.log 2) :=
+            mul_le_mul_of_nonneg_right hlogx_ge (by positivity)
+        _ = c * Real.log x * Real.log 2 := by ring
+    have hpos_div : 0 < Real.log x / Real.log 2 := div_pos hlogx_pos hlog2
+    nlinarith [show (Real.log x) ^ 2 = Real.log x * Real.log x by ring,
+      show (2 / Real.log 2) * Real.log x = 2 * (Real.log x / Real.log 2) by ring]
+  linarith
 
 end CountingBounds
 

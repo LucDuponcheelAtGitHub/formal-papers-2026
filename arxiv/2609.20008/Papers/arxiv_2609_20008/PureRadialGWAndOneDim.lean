@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Junda Ying, Zhiwei Zeng, Peijie Zhou, Lei
-   Zhang, "Dynamic Generalized Gromov-Wasserstein Optimal Transport", arXiv:2609.20008 (v1),
+   Zhang, "Dynamic Generalized Gromov-Wasserstein Optimal Transport", arXiv:2609.20008 (v2),
    https://arxiv.org/abs/2609.20008. Original paper copyright (c) 2026 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -26,7 +26,7 @@ import Mathlib.Topology.Order.IntermediateValue
 Formalization of Appendix D.1.2 (pure-distortion standard GW-OT in dimension $d \ge 2$ and
 rotational non-uniqueness, Eqs. (98)–(100)) and Appendix D.1.4 (1D GW-OT and radial-kinetic
 reductions on `E = ℝ`, Eqs. (105)–(106)) of Junda Ying, Zhiwei Zeng, Peijie Zhou, and Lei Zhang,
-*Dynamic Generalized Gromov-Wasserstein Optimal Transport* (`arXiv:2609.20008v1`), under standard
+*Dynamic Generalized Gromov-Wasserstein Optimal Transport* (`arXiv:2609.20008v2`), under standard
 Lean axioms.
 
 ## Main declarations

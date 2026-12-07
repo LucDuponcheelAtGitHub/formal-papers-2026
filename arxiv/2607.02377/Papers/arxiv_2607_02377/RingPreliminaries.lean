@@ -2,7 +2,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Jianhua Zheng, Yang Xu, Yidan Chen, Haibin
    Kan, Guangyue Han, "Generalized Rank Weight and Extended Generalized Poset Weight Defined For
-   Codes Over Rings: A Galois Connection Approach", arXiv:2607.02377 (v1),
+   Codes Over Rings: A Galois Connection Approach", arXiv:2607.02377 (v4),
    https://arxiv.org/abs/2607.02377. Original paper copyright (c) 2026 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -27,7 +27,7 @@ import TauCeti.RingTheory.Length
 /-!
 # Basics on Rings, Modules, Chain Rings, and Bilinear Pairings
 
-This module formalizes Section 2.2 of `arXiv:2607.02377v1` under standard Lean axioms on
+This module formalizes Section 2.2 of `arXiv:2607.02377v4` under standard Lean axioms on
 canonical shared carriers (`Submodule.spanFinrank`, `Module.length`, `Ring.IsQuasiFrobenius`,
 `Ring.IsLeftChainRing`, `Ring.IsRightChainRing`, `Ring.IsChainRing`, `Ring.leftAnnihilator`,
 `Ring.rightAnnihilator`, `Ring.IsBilinearPairing`, `Ring.IsNondegeneratePairing`,
@@ -79,7 +79,7 @@ canonical shared carriers (`Submodule.spanFinrank`, `Module.length`, `Ring.IsQua
 
 ## Formalization Notes
 
-* In Section 2.2, Lemma 2.4 (lines 310–312), `arXiv:2607.02377v1` states that over any left chain
+* In Section 2.2, Lemma 2.4 (lines 310–312), `arXiv:2607.02377v4` states that over any left chain
   ring `R`, every submodule `B` of a finitely generated free left `R`-module `M` embeds into a
   free submodule `H` of the same minimal generator rank. While valid for finite rings (where left
   and right chain conditions coincide) and for general two-sided chain rings (`Ring.IsChainRing`,

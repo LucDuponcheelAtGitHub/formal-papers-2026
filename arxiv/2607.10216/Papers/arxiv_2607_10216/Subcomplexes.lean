@@ -25,37 +25,41 @@ under standard Lean axioms on TauCeti's canonical `PreAbstractSimplicialComplex.
 
 ## Main declarations
 
-- `Papers.arxiv_2607_10216.link_simplicialIso`, `link_simplicialUnion`, `link_simplicialInter`,
+- `Papers.arxiv_2607_10216.linkSimplicialIso`, `link_simplicialUnion`, `link_simplicialInter`,
   `link_simplicialCoe_image`, `link_simplicialCoe_restrict_image`, `link_of_face_complement`:
   preservation of links under simplicial isomorphisms and coercions, distributivity over
   unions and intersections, and iterated links over subface complements.
 - `Papers.arxiv_2607_10216.faceBoundary_mem_iff_subset`, `faceBoundary_subface_subcomplex`,
-  `faceBoundary_simplicialIso`, `faceBoundary_simplicialIso_of_equiv`,
+  `faceBoundarySimplicialIso`, `faceBoundarySimplicialIsoOfEquiv`,
   `faceBoundary_simplicialIso_of_card_eq`, `faceBoundary_simplicialCoe_image`,
   `faceBoundary_map_simplicialCoe`, `faceBoundary_simplicialCoe_restrict_image`:
   characterization, monotonicity, isomorphism invariance, and coercion equivariance for simplex
   boundaries.
-- `Papers.arxiv_2607_10216.star_simplicialIso`, `starComplement_simplicialIso`,
+- `Papers.arxiv_2607_10216.starSimplicialIso`, `starComplementSimplicialIso`,
   `starComplement_simplicialCoe_image`, `starComplement_simplicialCoe_restrict_image`:
   invariance of closed stars and deletions (star complements) under simplicial isomorphisms and
   commutativity of deletions with simplicial coercions.
 
 ## Source correspondence
 
-- `main.tex`, `arXiv:2607.10216v1`
-  (, lines 326–444):
-  - Lines 329–366: `link_simplicialIso`, `link_simplicialUnion`, `link_simplicialInter`,
+- `main.tex`, `arXiv:2607.10216v1` (Section 2.2, lines 326–444):
+  - Lines 329–366: `linkSimplicialIso`, `link_simplicialUnion`, `link_simplicialInter`,
     `link_simplicialCoe_image`, `link_simplicialCoe_restrict_image`, `link_of_face_complement`.
   - Lines 375–402: `faceBoundary_mem_iff_subset`, `faceBoundary_subface_subcomplex`,
-    `faceBoundary_simplicialIso`, `faceBoundary_simplicialIso_of_equiv`,
+    `faceBoundarySimplicialIso`, `faceBoundarySimplicialIsoOfEquiv`,
     `faceBoundary_simplicialIso_of_card_eq`, `faceBoundary_simplicialCoe_image`,
     `faceBoundary_map_simplicialCoe`, `faceBoundary_simplicialCoe_restrict_image`.
-  - Lines 403–444: `star_simplicialIso`, `starComplement_simplicialIso`,
+  - Lines 403–444: `starSimplicialIso`, `starComplementSimplicialIso`,
     `starComplement_simplicialCoe_image`, `starComplement_simplicialCoe_restrict_image`.
 
 ## Formalization Notes
 
-None in this module.
+- `linkSimplicialIso` (Proposition 2.7, `main.tex:338`), `link_simplicialCoe_image`
+  (Proposition 2.9, `main.tex:353`), `starSimplicialIso` (Proposition 2.15, `main.tex:415`),
+  `starComplementSimplicialIso` (Proposition 2.16, `main.tex:431`), and
+  `starComplement_simplicialCoe_image` (Proposition 2.17, `main.tex:438`) make explicit the
+  tacit vertex-subset condition `(s : Set E) ⊆ K.vertices`, since `SimplicialIso` and
+  `SimplicialCoe` only constrain maps on `K.vertices`.
 -/
 
 public section
@@ -70,7 +74,7 @@ variable {E F : Type*}
 
 /-- A simplicial isomorphism `e : SimplicialIso K L` restricts to a simplicial isomorphism between
 `link K s` and `link L (s.image e.toFun)` whenever `s ⊆ K.vertices`. -/
-def link_simplicialIso [DecidableEq E] [DecidableEq F]
+def linkSimplicialIso [DecidableEq E] [DecidableEq F]
     {K : PreAbstractSimplicialComplex E} {L : PreAbstractSimplicialComplex F}
     (e : SimplicialIso K L) {s : Finset E} (hs : (s : Set E) ⊆ K.vertices) :
     SimplicialIso (link K s) (link L (s.image e.toFun)) where
@@ -105,21 +109,19 @@ def link_simplicialIso [DecidableEq E] [DecidableEq F]
   left_inv hx := e.left_inv (vertices_mono link_le hx)
   right_inv hy := e.right_inv (vertices_mono link_le hy)
 
-/-- The forward underlying function of `link_simplicialIso` agrees with `e.toFun`. -/
+/-- The forward underlying function of `linkSimplicialIso` agrees with `e.toFun`. -/
 @[simp]
 theorem toFun_link_simplicialIso_apply [DecidableEq E] [DecidableEq F]
     {K : PreAbstractSimplicialComplex E} {L : PreAbstractSimplicialComplex F}
     (e : SimplicialIso K L) {s : Finset E} (hs : (s : Set E) ⊆ K.vertices) (x : E) :
-    (link_simplicialIso e hs).toFun x = e.toFun x := by
-  rfl
+    (linkSimplicialIso e hs).toFun x = e.toFun x := by rfl
 
-/-- The inverse underlying function of `link_simplicialIso` agrees with `e.invFun`. -/
+/-- The inverse underlying function of `linkSimplicialIso` agrees with `e.invFun`. -/
 @[simp]
 theorem invFun_link_simplicialIso_apply [DecidableEq E] [DecidableEq F]
     {K : PreAbstractSimplicialComplex E} {L : PreAbstractSimplicialComplex F}
     (e : SimplicialIso K L) {s : Finset E} (hs : (s : Set E) ⊆ K.vertices) (y : F) :
-    (link_simplicialIso e hs).invFun y = e.invFun y := by
-  rfl
+    (linkSimplicialIso e hs).invFun y = e.invFun y := by rfl
 
 /-- Taking the link of a simplex distributes over the union of two simplicial complexes. -/
 theorem link_simplicialUnion [DecidableEq E]
@@ -216,7 +218,7 @@ theorem faceBoundary_subface_subcomplex {s t : Finset E} (h : s ⊆ t) :
 
 /-- Every simplicial isomorphism between two simplices `simplex s` and `simplex t` restricts to a
 simplicial isomorphism between their boundaries `simplexBoundary s` and `simplexBoundary t`. -/
-def faceBoundary_simplicialIso [DecidableEq E] [DecidableEq F]
+def faceBoundarySimplicialIso [DecidableEq E] [DecidableEq F]
     {s : Finset E} {t : Finset F} (e : SimplicialIso (simplex s) (simplex t)) :
     SimplicialIso (simplexBoundary s) (simplexBoundary t) where
   toFun :=
@@ -274,26 +276,24 @@ def faceBoundary_simplicialIso [DecidableEq E] [DecidableEq F]
   left_inv hx := e.left_inv (vertices_mono simplexBoundary_le_simplex hx)
   right_inv hy := e.right_inv (vertices_mono simplexBoundary_le_simplex hy)
 
-/-- The forward underlying function of `faceBoundary_simplicialIso` agrees with `e.toFun`. -/
+/-- The forward underlying function of `faceBoundarySimplicialIso` agrees with `e.toFun`. -/
 @[simp]
 theorem toFun_faceBoundary_simplicialIso_apply [DecidableEq E] [DecidableEq F]
     {s : Finset E} {t : Finset F} (e : SimplicialIso (simplex s) (simplex t)) (x : E) :
-    (faceBoundary_simplicialIso e).toFun x = e.toFun x := by
-  rfl
+    (faceBoundarySimplicialIso e).toFun x = e.toFun x := by rfl
 
-/-- The inverse underlying function of `faceBoundary_simplicialIso` agrees with `e.invFun`. -/
+/-- The inverse underlying function of `faceBoundarySimplicialIso` agrees with `e.invFun`. -/
 @[simp]
 theorem invFun_faceBoundary_simplicialIso_apply [DecidableEq E] [DecidableEq F]
     {s : Finset E} {t : Finset F} (e : SimplicialIso (simplex s) (simplex t)) (y : F) :
-    (faceBoundary_simplicialIso e).invFun y = e.invFun y := by
-  rfl
+    (faceBoundarySimplicialIso e).invFun y = e.invFun y := by rfl
 
 /-- Any bijection `s ≃ t` between vertex finsets (over nonempty ambient vertex types) induces a
 simplicial isomorphism between their boundaries `simplexBoundary s` and `simplexBoundary t`. -/
-noncomputable def faceBoundary_simplicialIso_of_equiv [DecidableEq E] [DecidableEq F]
+noncomputable def faceBoundarySimplicialIsoOfEquiv [DecidableEq E] [DecidableEq F]
     [Nonempty E] [Nonempty F] {s : Finset E} {t : Finset F} (e : s ≃ t) :
     SimplicialIso (simplexBoundary s) (simplexBoundary t) :=
-  faceBoundary_simplicialIso
+  faceBoundarySimplicialIso
     { toFun :=
         { toFun := fun x ↦ if hx : x ∈ s then (e ⟨x, hx⟩ : F) else Classical.arbitrary F
           map_face' := fun u hu ↦ by
@@ -331,7 +331,7 @@ theorem faceBoundary_simplicialIso_of_card_eq [DecidableEq E] [DecidableEq F]
   have he : Nonempty (s ≃ t) := by
     refine ⟨Fintype.equivOfCardEq ?_⟩
     simpa only [Fintype.card_coe] using hcard
-  exact he.elim fun e ↦ ⟨faceBoundary_simplicialIso_of_equiv e⟩
+  exact he.elim fun e ↦ ⟨faceBoundarySimplicialIsoOfEquiv e⟩
 
 /-- Taking the image of a simplex boundary under a map injective on its vertex set yields the
 boundary of the image simplex. -/
@@ -383,7 +383,7 @@ variable {E F : Type*}
 
 /-- A simplicial isomorphism `e : SimplicialIso K L` restricts to a simplicial isomorphism between
 `closedStar K s` and `closedStar L (s.image e.toFun)` whenever `s ⊆ K.vertices`. -/
-def star_simplicialIso [DecidableEq E] [DecidableEq F]
+def starSimplicialIso [DecidableEq E] [DecidableEq F]
     {K : PreAbstractSimplicialComplex E} {L : PreAbstractSimplicialComplex F}
     (e : SimplicialIso K L) {s : Finset E} (hs : (s : Set E) ⊆ K.vertices) :
     SimplicialIso (closedStar K s) (closedStar L (s.image e.toFun)) where
@@ -406,26 +406,24 @@ def star_simplicialIso [DecidableEq E] [DecidableEq F]
   left_inv hx := e.left_inv (vertices_mono closedStar_le hx)
   right_inv hy := e.right_inv (vertices_mono closedStar_le hy)
 
-/-- The forward underlying function of `star_simplicialIso` agrees with `e.toFun`. -/
+/-- The forward underlying function of `starSimplicialIso` agrees with `e.toFun`. -/
 @[simp]
 theorem toFun_star_simplicialIso_apply [DecidableEq E] [DecidableEq F]
     {K : PreAbstractSimplicialComplex E} {L : PreAbstractSimplicialComplex F}
     (e : SimplicialIso K L) {s : Finset E} (hs : (s : Set E) ⊆ K.vertices) (x : E) :
-    (star_simplicialIso e hs).toFun x = e.toFun x := by
-  rfl
+    (starSimplicialIso e hs).toFun x = e.toFun x := by rfl
 
-/-- The inverse underlying function of `star_simplicialIso` agrees with `e.invFun`. -/
+/-- The inverse underlying function of `starSimplicialIso` agrees with `e.invFun`. -/
 @[simp]
 theorem invFun_star_simplicialIso_apply [DecidableEq E] [DecidableEq F]
     {K : PreAbstractSimplicialComplex E} {L : PreAbstractSimplicialComplex F}
     (e : SimplicialIso K L) {s : Finset E} (hs : (s : Set E) ⊆ K.vertices) (y : F) :
-    (star_simplicialIso e hs).invFun y = e.invFun y := by
-  rfl
+    (starSimplicialIso e hs).invFun y = e.invFun y := by rfl
 
 /-- A simplicial isomorphism `e : SimplicialIso K L` restricts to a simplicial isomorphism between
 the star complements `deletion K s` and `deletion L (s.image e.toFun)` whenever
 `s ⊆ K.vertices`. -/
-def starComplement_simplicialIso [DecidableEq E] [DecidableEq F]
+def starComplementSimplicialIso [DecidableEq E] [DecidableEq F]
     {K : PreAbstractSimplicialComplex E} {L : PreAbstractSimplicialComplex F}
     (e : SimplicialIso K L) {s : Finset E} (hs : (s : Set E) ⊆ K.vertices) :
     SimplicialIso (deletion K s) (deletion L (s.image e.toFun)) where
@@ -449,21 +447,19 @@ def starComplement_simplicialIso [DecidableEq E] [DecidableEq F]
   left_inv hx := e.left_inv (vertices_mono deletion_le hx)
   right_inv hy := e.right_inv (vertices_mono deletion_le hy)
 
-/-- The forward underlying function of `starComplement_simplicialIso` agrees with `e.toFun`. -/
+/-- The forward underlying function of `starComplementSimplicialIso` agrees with `e.toFun`. -/
 @[simp]
 theorem toFun_starComplement_simplicialIso_apply [DecidableEq E] [DecidableEq F]
     {K : PreAbstractSimplicialComplex E} {L : PreAbstractSimplicialComplex F}
     (e : SimplicialIso K L) {s : Finset E} (hs : (s : Set E) ⊆ K.vertices) (x : E) :
-    (starComplement_simplicialIso e hs).toFun x = e.toFun x := by
-  rfl
+    (starComplementSimplicialIso e hs).toFun x = e.toFun x := by rfl
 
-/-- The inverse underlying function of `starComplement_simplicialIso` agrees with `e.invFun`. -/
+/-- The inverse underlying function of `starComplementSimplicialIso` agrees with `e.invFun`. -/
 @[simp]
 theorem invFun_starComplement_simplicialIso_apply [DecidableEq E] [DecidableEq F]
     {K : PreAbstractSimplicialComplex E} {L : PreAbstractSimplicialComplex F}
     (e : SimplicialIso K L) {s : Finset E} (hs : (s : Set E) ⊆ K.vertices) (y : F) :
-    (starComplement_simplicialIso e hs).invFun y = e.invFun y := by
-  rfl
+    (starComplementSimplicialIso e hs).invFun y = e.invFun y := by rfl
 
 /-- A simplicial coercion `φ : SimplicialCoe K F` commutes with taking the star complement
 (deletion) of any subset `s ⊆ K.vertices`:

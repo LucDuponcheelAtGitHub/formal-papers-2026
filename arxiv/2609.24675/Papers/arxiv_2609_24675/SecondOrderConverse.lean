@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Qiaosheng Zhang, Lin Zhou, Xuelong Li,
    "Exact Second-Order Asymptotics for Covert Communication over DMCs with Variational Distance
-   Constraints", arXiv:2609.24675 (v1), https://arxiv.org/abs/2609.24675v1. Public domain
+   Constraints", arXiv:2609.24675 (v2), https://arxiv.org/abs/2609.24675v2. Public domain
    dedication under CC0 1.0 (https://creativecommons.org/publicdomain/zero/1.0/), provided
    without warranties (see https://creativecommons.org/publicdomain/zero/1.0/legalcode).
    Modifications: formalized in Lean 4; no endorsement by the original authors is implied. See
@@ -24,7 +24,7 @@ import TauCeti.Probability.ProbabilityMassFunction.Finite
 # Second-Order Converse for Covert Communication under Variational Distance
 
 This module formalizes the second-order converse bound for covert communication over binary-input
-discrete memoryless channels under a variational distance constraint (`arXiv:2609.24675v1`,
+discrete memoryless channels under a variational distance constraint (`arXiv:2609.24675v2`,
 Theorem 2 converse matching Tahmasbi & Bloch 2019, Eq. (29)), proved completely in Lean with
 standard axioms (`propext`, `Classical.choice`, `Quot.sound`).
 
@@ -47,7 +47,7 @@ standard axioms (`propext`, `Classical.choice`, `Quot.sound`).
 ## Source correspondence
 
 * Section II.C (Theorem 2 converse) and Section IV.B of
-  `latex_0920.tex` (`arXiv:2609.24675v1`), implementing the converse
+  `latex_0920.tex` (`arXiv:2609.24675v2`), implementing the converse
   argument of Tahmasbi & Bloch (2019, Eq. (29)).
 
 ## Formalization Notes

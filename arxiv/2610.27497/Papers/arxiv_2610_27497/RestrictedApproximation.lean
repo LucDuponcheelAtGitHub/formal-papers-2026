@@ -2,8 +2,8 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Chance Sanford, "On a Notion of Density
-   Related to Restricted Diophantine Approximation", arXiv:2610.27497,
-   https://arxiv.org/abs/2610.27497. Original paper copyright (c) 2026 the author(s), licensed
+   Related to Restricted Diophantine Approximation", arXiv:2610.27497v1,
+   https://arxiv.org/abs/2610.27497v1. Original paper copyright (c) 2026 Chance Sanford, licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
    statements and proofs translated and formalized in Lean 4; no endorsement by the original
@@ -19,7 +19,7 @@ import TauCeti.NumberTheory.DiophantineApproximation.ContinuedFractions.Basic
 # Restricted Diophantine Approximation and Restricted Irrationality Exponent
 
 Formalizes Section 5 of *On a Notion of Density Related to Restricted Diophantine Approximation*
-(`arXiv:2610.27497`, `main_generalized.tex`):
+(`arXiv:2610.27497v1`, `main_generalized.tex`):
 
 - **Restricted Dirichlet approximation (Theorem 7)**: for every subset
   $\mathcal{A} \subseteq \mathbb{N}^+$ of positive Diophantine density, every irrational
@@ -74,7 +74,7 @@ Formalizes Section 5 of *On a Notion of Density Related to Restricted Diophantin
     `ofReal_one_add_diophantineDensity_le_restrictedIrrationalityExponent`.
 -/
 
-@[expose] public section
+public section
 
 open Filter Set
 open scoped ENNReal Topology
@@ -321,6 +321,7 @@ section RestrictedIrrationalityExponent
 with respect to $\mathcal{A} \subseteq \mathbb{N}^+$: the supremum in $\mathbb{R}_{\ge 0}^\infty$
 of all $\mu \in \mathbb{R}$ for which $|\xi - p/q| < q^{-\mu}$ has infinitely many solutions
 $(p, q) \in \mathbb{Z} \times \mathcal{A}$. -/
+@[expose]
 noncomputable def restrictedIrrationalityExponent (A : Set ℕ+) (ξ : ℝ) : ℝ≥0∞ :=
   ⨆ (μ : ℝ) (_ : {(p, q) : ℤ × A |
     |ξ - (p : ℝ) / ((q : ℕ+) : ℕ)| < (((q : ℕ+) : ℕ) : ℝ) ^ (-μ)}.Infinite),

@@ -1,7 +1,7 @@
 module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Rafael Pass, "Matrix Multiplication from
-   Polynomial Packings: A Constructive and Elementary Proof of $ω\le9/4$", arXiv:2610.28627 (v1),
+   Polynomial Packings: A Constructive and Elementary Proof of $ω\le9/4$", arXiv:2610.28627 (v2),
    https://arxiv.org/abs/2610.28627. Original paper copyright (c) 2026 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -21,7 +21,7 @@ import Mathlib.Tactic.Ring
 Formalizes Lemma 2.7 (`lem:combine`), Lemma 2.8 (`lem:role-exchanges`), and Lemma 2.10
 (`lem:isomorphism`), together with the Appendix A.2 proofs (`MM-rewritten-updated.tex:876–952` and
 `1745–1889`), of Rafael Pass, *"Matrix Multiplication from Polynomial Packings: A Constructive and
-Elementary Proof of $\omega \le 9/4$"* (`arXiv:2610.28627v1`), under standard Lean axioms.
+Elementary Proof of $\omega \le 9/4$"* (`arXiv:2610.28627v2`), under standard Lean axioms.
 
 ## Main definitions & results
 

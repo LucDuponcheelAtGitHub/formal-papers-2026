@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Maciej Tadej, Ricardo Martinez-Garcia,
    Michael Hecht, "Extinction and persistence criteria in non-local Klausmeier model of
-   vegetation dynamics on flat landscapes", arXiv:2601.06681 (v1),
+   vegetation dynamics on flat landscapes", arXiv:2601.06681 (v2),
    https://arxiv.org/abs/2601.06681. Original paper copyright (c) 2026 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -31,10 +31,10 @@ import TauCeti.Analysis.Normed.Operator.Exponential
 import TauCeti.Analysis.Semigroups.Resolvent.Basic
 
 /-!
-# Semigroup Generators for the Non-Local Klausmeier Model (arXiv:2601.06681v1)
+# Semigroup Generators for the Non-Local Klausmeier Model (arXiv:2601.06681v2)
 
 This module formalizes the linear semigroup generators from Section 2.1 of Tadej,
-Martinez-Garcia, and Hecht (`arXiv:2601.06681v1`), proved under standard Lean axioms:
+Martinez-Garcia, and Hecht (`arXiv:2601.06681v2`), proved under standard Lean axioms:
 
 - **Vegetation dispersal semigroup**: $\mathcal{A} v = d_v \mathcal{L} v - B v$ is a bounded
   linear operator on $C_{0,\Omega}(\mathbb{R}^n)$ generating the uniformly continuous contraction

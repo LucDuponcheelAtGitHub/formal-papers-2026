@@ -2,7 +2,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Fernando Martin-Maroto, Nabil Abderrahaman,
    Gonzalo G. de Polavieja, "Beyond ECE: Calibrated Size Ratio, Risk Assessment, and
-   Confidence-Weighted Metrics", arXiv:2605.01796 (v1), https://arxiv.org/abs/2605.01796v1.
+   Confidence-Weighted Metrics", arXiv:2605.01796 (v2), https://arxiv.org/abs/2605.01796v2.
    Original paper copyright (c) 2026 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -17,7 +17,7 @@ public import Papers.arxiv_2605_01796.CalibratedSizeRatio
 
 Bin-based calibration definitions, equivalent indicator-sum representation, fine-binning limit, and
 orthogonality between Expected Calibration Error (`ece`) and Calibrated Size Ratio
-(`calibratedSizeRatio`) (`arXiv:2605.01796v1`):
+(`calibratedSizeRatio`) (`arXiv:2605.01796v2`):
 
 - Bin sample sets (`binSamples`), within-bin empirical accuracy (`binAcc`), within-bin mean
   confidence (`binConf`), interval bin partitions (`IsIntervalBinPartition`), equal-width bins

@@ -20,7 +20,7 @@ import Papers.arxiv_2607_13855.GameSoundnessSim
 
 Formalization of soundness of the game interpretation with respect to atomic derivability in a
 base (Theorem 14), following Section 5 of Waddington, Gheorghiu, and
-Pym (*Inferentialist Game Semantics*, `arXiv:2607.13855v1`).
+Pym (*Inferentialist Game Semantics*, `arXiv:2607.13855v2`).
 
 All results are proved under standard Lean axioms over an arbitrary universe-polymorphic atom
 carrier `At : Type u`.
@@ -32,7 +32,7 @@ carrier `At : Type u`.
 
 ## Source correspondence
 
-- `arxiv__2_.tex` (`arXiv:2607.13855v1`):
+- `arxiv__2_.tex` (`arXiv:2607.13855v2`):
   - Theorem 14 (`\label{thm:game-soundness}`, lines 765–892):
     `hasWinningStrategy_toArena_of_baseDerivable`.
 -/

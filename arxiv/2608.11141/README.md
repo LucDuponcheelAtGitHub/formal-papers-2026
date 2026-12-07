@@ -1,5 +1,7 @@
 # Formalization of `arXiv:2608.11141`: *Certificate-based Synthesis of Coordinated Droop Control for Heterogeneous Radial Distribution Networks*
 
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 ## Formalization Notes
 
 - Prosumers $\mathcal{N} = \{1, \dots, N\}$ and feeder segments $\mathcal{N}_- = \{0, \dots, N - 1\}$ are indexed uniformly 0-based by `Fin N` (so `i : Fin N` corresponds to customer $i + 1$, feeder segment $i$, and lateral impedance $Z'_i$), while junction flows $(P_0, \dots, P_N)$, $(Q_0, \dots, Q_N)$ and squared feeder voltages $(\hat{v}_0^2, \dots, \hat{v}_N^2)$ are indexed by `Fin (N + 1)`.
@@ -10,7 +12,7 @@
 - **Title**: *Certificate-based Synthesis of Coordinated Droop Control for Heterogeneous Radial Distribution Networks*
 - **Author(s)**: Georgios Pantazis, Michelle Chong
 - **Copyright**: Copyright © 2026 Georgios Pantazis, Michelle Chong (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2608.11141 (`arXiv:2608.11141`, submitted 2026-09-21); arXiv math.OC (2026)
+- **Source**: https://arxiv.org/abs/2608.11141 (`arXiv:2608.11141v2`, submitted 2026-09-21); arXiv math.OC (2026)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules (`Papers/arxiv_2608_11141.lean` and `Papers/arxiv_2608_11141/*.lean`) and companion `README.md` is an AI-generated mathematical formalization adapted from the source preprint by translating and formalizing its radial power-flow models, sector-bounded droop laws, ODE differential-inequality and forward-invariance guarantees, voltage certificates, linear-program controller synthesis formulations, sparse-actuation extensions, and benchmark feeder configurations in Lean 4. No endorsement by or affiliation with the original authors or copyright holders is implied.

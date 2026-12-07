@@ -47,7 +47,7 @@ in the Oriented Chromatic Number* (`arXiv:2607.22915`):
 None.
 -/
 
-@[expose] public section
+public section
 
 open Finset Function
 
@@ -60,24 +60,14 @@ section ExtendedPartition
 variable {V : Type*}
 
 /-- High-degree vertices of `exDigraph D d`: retained original vertices with
-`3 * d ≤ digraphTotalDegree D a.1` (corresponding to `A` in `paper.tex:533, 632`). -/
+`3 * d ≤ D.totalDegree a.1` (corresponding to `A` in `paper.tex:533, 632`). -/
 abbrev ExHighVert [Fintype V] (D : Digraph V) (d : ℕ) : Type _ :=
-  {a : ExKeep D d // 3 * d ≤ digraphTotalDegree D a.1}
+  {a : ExKeep D d // 3 * d ≤ Digraph.totalDegree D a.1}
 
 /-- Low-degree vertices of `exDigraph D d`: vertices of total degree at most `2` in
 `exDigraph D d` (corresponding to `B` in `paper.tex:533, 633`). -/
 abbrev ExLowVert [Fintype V] (D : Digraph V) (d : ℕ) : Type _ :=
-  {x : ExVertex D d // digraphTotalDegree (exDigraph D d) x ≤ 2}
-
-/-- Noncomputable `Fintype` instance on `ExHighVert D d`. -/
-noncomputable instance instFintypeExHighVert [Fintype V] (D : Digraph V) (d : ℕ) :
-    Fintype (ExHighVert D d) :=
-  Fintype.ofFinite _
-
-/-- Noncomputable `Fintype` instance on `ExLowVert D d`. -/
-noncomputable instance instFintypeExLowVert [Fintype V] (D : Digraph V) (d : ℕ) :
-    Fintype (ExLowVert D d) :=
-  Fintype.ofFinite _
+  {x : ExVertex D d // Digraph.totalDegree (exDigraph D d) x ≤ 2}
 
 private lemma smallestCounterexample_sep_low {d : ℕ} (hd : 2 ≤ d) {V : Type*} [Fintype V]
     {D : Digraph V} (hD : IsSmallestCounterexample d D) (u v : V)
@@ -97,20 +87,20 @@ vertex `Sum.inl a.1` (`a : ExHighVert D d`) or a degree-`2` vertex `b : ExLowVer
 lemma exVertex_high_or_low {d : ℕ} (hd : 2 ≤ d) {V : Type*} [Fintype V] {D : Digraph V}
     (hD : IsSmallestCounterexample d D) (x : ExVertex D d) :
     (∃ a : ExHighVert D d, x = Sum.inl a.1) ∨
-      digraphTotalDegree (exDigraph D d) x = 2 := by
+      Digraph.totalDegree (exDigraph D d) x = 2 := by
   obtain ⟨_, hDG, _, _, _, _, _, _⟩ := hD.1
   have hsep := smallestCounterexample_sep_low hd hD
   cases x with
   | inl a =>
-    by_cases hhigh : 3 * d ≤ digraphTotalDegree D a.1
+    by_cases hhigh : 3 * d ≤ Digraph.totalDegree D a.1
     · exact Or.inl ⟨⟨a, hhigh⟩, rfl⟩
     · right
       have ha_not_low := a.2
       simp only [isLowElimVertex_def, not_and_or, not_le] at ha_not_low
-      have ha_le2 : digraphTotalDegree D a.1 ≤ 2 := by omega
-      have ha_ge2 : 2 ≤ digraphTotalDegree D a.1 :=
+      have ha_le2 : Digraph.totalDegree D a.1 ≤ 2 := by omega
+      have ha_ge2 : 2 ≤ Digraph.totalDegree D a.1 :=
         hD.two_le_totalDegree hd a.1 (by omega)
-      have ha_eq2 : digraphTotalDegree D a.1 = 2 := by omega
+      have ha_eq2 : Digraph.totalDegree D a.1 = 2 := by omega
       have hno_low : ∀ u, (D.Adj a.1 u ∨ D.Adj u a.1) → ¬ IsLowElimVertex D d u := by
         intro u hadj hu
         have hdeg := counter_low_neighbours hd hD hadj hu.2
@@ -134,17 +124,17 @@ lemma exLowVert_exists_unique_in_out {d : ℕ} (hd : 2 ≤ d) {V : Type*} [Finty
   cases hb : b.1 with
   | inl c =>
     have hc_not_low := c.2
-    have hdeg_ex : digraphTotalDegree (exDigraph D d) (Sum.inl c) ≤ 2 := hb ▸ b.2
-    have hdeg_c_le : digraphTotalDegree D c.1 ≤ 2 :=
-      (exDigraph_totalDegree_inl_ge hDG.isOriented
+    have hdeg_ex : Digraph.totalDegree (exDigraph D d) (Sum.inl c) ≤ 2 := hb ▸ b.2
+    have hdeg_c_le : Digraph.totalDegree D c.1 ≤ 2 :=
+      (exDigraph_totalDegree_inl_ge
         (smallestCounterexample_no_oneway_low hd hD) c).trans hdeg_ex
     obtain ⟨hout1, hin1⟩ := counter_no_oneway hd hD c.1 (by omega)
-    have hdeg_c_eq2 : digraphTotalDegree D c.1 = 2 := by
-      rw [digraphTotalDegree_def] at hdeg_c_le ⊢; omega
+    have hdeg_c_eq2 : Digraph.totalDegree D c.1 = 2 := by
+      rw [Digraph.totalDegree_def] at hdeg_c_le ⊢; omega
     have hout_eq1 : D.outDegree c.1 = 1 := by
-      rw [digraphTotalDegree_def] at hdeg_c_eq2; omega
+      rw [Digraph.totalDegree_def] at hdeg_c_eq2; omega
     have hin_eq1 : D.inDegree c.1 = 1 := by
-      rw [digraphTotalDegree_def] at hdeg_c_eq2; omega
+      rw [Digraph.totalDegree_def] at hdeg_c_eq2; omega
     rw [Digraph.inDegree_eq_card_filter, Finset.card_eq_one] at hin_eq1
     obtain ⟨u₀, hu₀_eq⟩ := hin_eq1
     have hu₀_adj : D.Adj u₀ c.1 := by
@@ -155,13 +145,13 @@ lemma exLowVert_exists_unique_in_out {d : ℕ} (hd : 2 ≤ d) {V : Type*} [Finty
     have hw₀_adj : D.Adj c.1 w₀ := by
       have : w₀ ∈ Finset.univ.filter fun w ↦ D.Adj c.1 w := by rw [hw₀_eq]; simp
       exact (Finset.mem_filter.mp this).2
-    have hu₀_high : 3 * d ≤ digraphTotalDegree D u₀ := by
+    have hu₀_high : 3 * d ≤ Digraph.totalDegree D u₀ := by
       have := counter_low_neighbours hd hD (Or.inl hu₀_adj)
-        (by omega : digraphTotalDegree D c.1 ≤ 3 * d - 1)
+        (by omega : Digraph.totalDegree D c.1 ≤ 3 * d - 1)
       omega
-    have hw₀_high : 3 * d ≤ digraphTotalDegree D w₀ := by
+    have hw₀_high : 3 * d ≤ Digraph.totalDegree D w₀ := by
       have := counter_low_neighbours hd hD (Or.inr hw₀_adj)
-        (by omega : digraphTotalDegree D c.1 ≤ 3 * d - 1)
+        (by omega : Digraph.totalDegree D c.1 ≤ 3 * d - 1)
       omega
     let u : ExHighVert D d := ⟨⟨u₀, by simp [isLowElimVertex_def]; omega⟩, hu₀_high⟩
     let w : ExHighVert D d := ⟨⟨w₀, by simp [isLowElimVertex_def]; omega⟩, hw₀_high⟩
@@ -213,10 +203,10 @@ lemma exLowVert_exists_unique_in_out {d : ℕ} (hd : 2 ≤ d) {V : Type*} [Finty
           omega
         · intro h; cases h
   | inr p =>
-    have hu₀_high : 3 * d ≤ digraphTotalDegree D p.1.2.1 := by
+    have hu₀_high : 3 * d ≤ Digraph.totalDegree D p.1.2.1 := by
       have := counter_low_neighbours hd hD (Or.inl p.2.2.1) p.2.1.2
       omega
-    have hw₀_high : 3 * d ≤ digraphTotalDegree D p.1.2.2 := by
+    have hw₀_high : 3 * d ≤ Digraph.totalDegree D p.1.2.2 := by
       have := counter_low_neighbours hd hD (Or.inr p.2.2.2) p.2.1.2
       omega
     let u : ExHighVert D d := ⟨⟨p.1.2.1, hsep p.1.1 p.1.2.1 p.2.1 (Or.inr p.2.2.1)⟩, hu₀_high⟩
@@ -240,13 +230,13 @@ lemma exLowVert_exists_unique_in_out {d : ℕ} (hd : 2 ≤ d) {V : Type*} [Finty
       | inr _ => simp
 
 /-- Unique high-degree in-neighbor of `b : ExLowVert D d`. -/
-noncomputable def exLowVertInHigh {d : ℕ} (hd : 2 ≤ d) {V : Type*} [Fintype V] {D : Digraph V}
-    (hD : IsSmallestCounterexample d D) (b : ExLowVert D d) : ExHighVert D d :=
+@[expose] noncomputable def exLowVertInHigh {d : ℕ} (hd : 2 ≤ d) {V : Type*} [Fintype V]
+    {D : Digraph V} (hD : IsSmallestCounterexample d D) (b : ExLowVert D d) : ExHighVert D d :=
   (exLowVert_exists_unique_in_out hd hD b).choose
 
 /-- Unique high-degree out-neighbor of `b : ExLowVert D d`. -/
-noncomputable def exLowVertOutHigh {d : ℕ} (hd : 2 ≤ d) {V : Type*} [Fintype V] {D : Digraph V}
-    (hD : IsSmallestCounterexample d D) (b : ExLowVert D d) : ExHighVert D d :=
+@[expose] noncomputable def exLowVertOutHigh {d : ℕ} (hd : 2 ≤ d) {V : Type*} [Fintype V]
+    {D : Digraph V} (hD : IsSmallestCounterexample d D) (b : ExLowVert D d) : ExHighVert D d :=
   (exLowVert_exists_unique_in_out hd hD b).choose_spec.choose
 
 lemma exLowVertInHigh_ne_outHigh {d : ℕ} (hd : 2 ≤ d) {V : Type*} [Fintype V] {D : Digraph V}
@@ -277,35 +267,47 @@ and `B = ExLowVert D d` be the set of vertices of degree `≤ 2`. For every `v �
 distinct vertices `w ∈ A` sharing a common neighbor `b ∈ B` with `v` in `exDigraph D d`. -/
 theorem the_fun_bit {d : ℕ} (hd : 2 ≤ d) {V : Type*} [Fintype V] {D : Digraph V}
     (hD : IsSmallestCounterexample d D) (v : ExHighVert D d)
-    (hk_le : ∀ [DecidablePred fun w : ExHighVert D d ↦
+    (hk_le : ({w : ExHighVert D d |
         (exDigraph D d).Adj (Sum.inl v.1) (Sum.inl w.1) ∨
-        (exDigraph D d).Adj (Sum.inl w.1) (Sum.inl v.1)],
-      #(Finset.univ.filter fun w : ExHighVert D d ↦
+        (exDigraph D d).Adj (Sum.inl w.1) (Sum.inl v.1)} : Set (ExHighVert D d)).ncard ≤
+        3 * d - 1) :
+    let k : ℕ := ({w : ExHighVert D d |
         (exDigraph D d).Adj (Sum.inl v.1) (Sum.inl w.1) ∨
-        (exDigraph D d).Adj (Sum.inl w.1) (Sum.inl v.1)) ≤ 3 * d - 1) :
-    let k : ℕ := by
-      classical
-      exact #(Finset.univ.filter fun w : ExHighVert D d ↦
-        (exDigraph D d).Adj (Sum.inl v.1) (Sum.inl w.1) ∨
-        (exDigraph D d).Adj (Sum.inl w.1) (Sum.inl v.1))
-    let W_shared : Finset (ExHighVert D d) := by
-      classical
-      exact Finset.univ.filter fun w : ExHighVert D d ↦
+        (exDigraph D d).Adj (Sum.inl w.1) (Sum.inl v.1)} : Set (ExHighVert D d)).ncard
+    let W_shared : Set (ExHighVert D d) := {w : ExHighVert D d |
         w ≠ v ∧ ∃ b : ExLowVert D d,
           ((exDigraph D d).Adj (Sum.inl v.1) b.1 ∨ (exDigraph D d).Adj b.1 (Sum.inl v.1)) ∧
-          ((exDigraph D d).Adj (Sum.inl w.1) b.1 ∨ (exDigraph D d).Adj b.1 (Sum.inl w.1))
+          ((exDigraph D d).Adj (Sum.inl w.1) b.1 ∨ (exDigraph D d).Adj b.1 (Sum.inl w.1))}
     coeffD d * Real.sqrt (Fintype.card V) *
         (2 : ℝ) ^ (-(k : ℤ) + ((3 * d - 1 : ℕ) : ℤ)) ≤
-      (#W_shared : ℝ) := by
+      (W_shared.ncard : ℝ) := by
   classical
+  let : Fintype (ExHighVert D d) := Fintype.ofFinite _
+  let : Fintype (ExLowVert D d) := Fintype.ofFinite _
   dsimp only
-  set k : ℕ := #(Finset.univ.filter fun w : ExHighVert D d ↦
+  set kFin : Finset (ExHighVert D d) := Finset.univ.filter fun w : ExHighVert D d ↦
     (exDigraph D d).Adj (Sum.inl v.1) (Sum.inl w.1) ∨
-    (exDigraph D d).Adj (Sum.inl w.1) (Sum.inl v.1))
+    (exDigraph D d).Adj (Sum.inl w.1) (Sum.inl v.1)
+  have hk_eq : ({w : ExHighVert D d |
+      (exDigraph D d).Adj (Sum.inl v.1) (Sum.inl w.1) ∨
+      (exDigraph D d).Adj (Sum.inl w.1) (Sum.inl v.1)} : Set (ExHighVert D d)).ncard =
+      #kFin := by
+    rw [← Set.ncard_coe_finset]
+    congr 1; ext w; simp [kFin]
   set W_shared : Finset (ExHighVert D d) := Finset.univ.filter fun w : ExHighVert D d ↦
     w ≠ v ∧ ∃ b : ExLowVert D d,
       ((exDigraph D d).Adj (Sum.inl v.1) b.1 ∨ (exDigraph D d).Adj b.1 (Sum.inl v.1)) ∧
       ((exDigraph D d).Adj (Sum.inl w.1) b.1 ∨ (exDigraph D d).Adj b.1 (Sum.inl w.1))
+  have hW_eq : ({w : ExHighVert D d |
+      w ≠ v ∧ ∃ b : ExLowVert D d,
+        ((exDigraph D d).Adj (Sum.inl v.1) b.1 ∨ (exDigraph D d).Adj b.1 (Sum.inl v.1)) ∧
+        ((exDigraph D d).Adj (Sum.inl w.1) b.1 ∨ (exDigraph D d).Adj b.1 (Sum.inl w.1))} :
+      Set (ExHighVert D d)).ncard = #W_shared := by
+    rw [← Set.ncard_coe_finset]
+    congr 1; ext w; simp [W_shared]
+  rw [hk_eq] at hk_le ⊢
+  rw [hW_eq]
+  set k : ℕ := #kFin
   have hk_bound : k ≤ 3 * d - 1 := hk_le
   by_contra hlt
   push Not at hlt
@@ -313,18 +315,15 @@ theorem the_fun_bit {d : ℕ} (hd : 2 ≤ d) {V : Type*} [Fintype V] {D : Digrap
   have hn : 2 ≤ Fintype.card V := hD.two_le_card hd
   let ExG := (exDigraph D d).toSimpleGraphInclusive
   have hExDG : (exDigraph D d).IsOrientationOf ExG := exDigraph_isOrientationOf hDG.isOriented d
-  have hdeg_v_ex : 3 * d ≤ digraphTotalDegree (exDigraph D d) (Sum.inl v.1) :=
-    v.2.trans (exDigraph_totalDegree_inl_ge hDG.isOriented
+  have hdeg_v_ex : 3 * d ≤ Digraph.totalDegree (exDigraph D d) (Sum.inl v.1) :=
+    v.2.trans (exDigraph_totalDegree_inl_ge
       (smallestCounterexample_no_oneway_low hd hD) v.1)
   have hex_b0 : ∃ b₀ : ExLowVert D d,
       (exDigraph D d).Adj (Sum.inl v.1) b₀.1 ∨ (exDigraph D d).Adj b₀.1 (Sum.inl v.1) := by
     by_contra hno_b
     push Not at hno_b
     have hsub : ExG.neighborFinset (Sum.inl v.1) ⊆
-        (Finset.univ.filter fun w : ExHighVert D d ↦
-          (exDigraph D d).Adj (Sum.inl v.1) (Sum.inl w.1) ∨
-          (exDigraph D d).Adj (Sum.inl w.1) (Sum.inl v.1)).image
-        (fun w : ExHighVert D d ↦ (Sum.inl w.1 : ExVertex D d)) := by
+        kFin.image (fun w : ExHighVert D d ↦ (Sum.inl w.1 : ExVertex D d)) := by
       intro x hx
       rw [SimpleGraph.mem_neighborFinset] at hx
       simp only [ExG, Digraph.toSimpleGraphInclusive, SimpleGraph.fromRel_adj, ne_eq] at hx
@@ -337,18 +336,19 @@ theorem the_fun_bit {d : ℕ} (hd : 2 ≤ d) {V : Type*} [Fintype V] {D : Digrap
         · exact False.elim ((hno_b ⟨x, hlow_x.le⟩).1 h1)
         · exact False.elim ((hno_b ⟨x, hlow_x.le⟩).2 h2)
     have hcard_nb : #(ExG.neighborFinset (Sum.inl v.1)) =
-        digraphTotalDegree (exDigraph D d) (Sum.inl v.1) := by
+        Digraph.totalDegree (exDigraph D d) (Sum.inl v.1) := by
       rw [ExG.card_neighborFinset_eq_degree, ← digraphTotalDegree_eq_degree hExDG (Sum.inl v.1)]
+      rfl
     have hle_k := (Finset.card_le_card hsub).trans Finset.card_image_le
     omega
   obtain ⟨b₀, hb₀_adj⟩ := hex_b0
-  have hex_z : ∃ z : V, digraphTotalDegree D z ≤ 3 * d - 1 ∧
+  have hex_z : ∃ z : V, Digraph.totalDegree D z ≤ 3 * d - 1 ∧
       (D.Adj v.1.1 z ∨ D.Adj z v.1.1) := by
     cases hb₀_val : b₀.1 with
     | inl c =>
-      have hc_ex : digraphTotalDegree (exDigraph D d) (Sum.inl c) ≤ 2 := hb₀_val ▸ b₀.2
-      have hc_le : digraphTotalDegree D c.1 ≤ 2 :=
-        (exDigraph_totalDegree_inl_ge hDG.isOriented
+      have hc_ex : Digraph.totalDegree (exDigraph D d) (Sum.inl c) ≤ 2 := hb₀_val ▸ b₀.2
+      have hc_le : Digraph.totalDegree D c.1 ≤ 2 :=
+        (exDigraph_totalDegree_inl_ge
           (smallestCounterexample_no_oneway_low hd hD) c).trans hc_ex
       rw [hb₀_val] at hb₀_adj
       exact ⟨c.1, by omega, hb₀_adj⟩
@@ -376,9 +376,9 @@ theorem the_fun_bit {d : ℕ} (hd : 2 ≤ d) {V : Type*} [Fintype V] {D : Digrap
       · exact ⟨(v.1.1, z), by simp [hvz], by simp [H]⟩
       · exact ⟨(z, v.1.1), by simp [hzv], by simp [H]⟩
   obtain ⟨φH⟩ := hD.hom_of_lt_arcCount hDG hdegG hH_le harc_lt hT
-  have hdegH_le_D : ∀ u : V, digraphTotalDegree H u ≤ digraphTotalDegree D u := by
+  have hdegH_le_D : ∀ u : V, Digraph.totalDegree H u ≤ Digraph.totalDegree D u := by
     intro u
-    rw [digraphTotalDegree_def, digraphTotalDegree_def,
+    rw [Digraph.totalDegree_def, Digraph.totalDegree_def,
       Digraph.outDegree_eq_card_filter, Digraph.outDegree_eq_card_filter,
       Digraph.inDegree_eq_card_filter, Digraph.inDegree_eq_card_filter]
     have h1 : #(Finset.univ.filter fun w ↦ H.Adj u w) ≤
@@ -391,7 +391,7 @@ theorem the_fun_bit {d : ℕ} (hd : 2 ≤ d) {V : Type*} [Fintype V] {D : Digrap
         Finset.mem_filter.mpr ⟨Finset.mem_univ _, (Finset.mem_filter.mp hw).2.1⟩
     omega
   have hdegH_eq_D : ∀ u : V, u ≠ v.1.1 → u ≠ z →
-      digraphTotalDegree H u = digraphTotalDegree D u := by
+      Digraph.totalDegree H u = Digraph.totalDegree D u := by
     intro u huv huz
     have hout : H.outDegree u = D.outDegree u := by
       rw [Digraph.outDegree_eq_card_filter, Digraph.outDegree_eq_card_filter]
@@ -399,8 +399,8 @@ theorem the_fun_bit {d : ℕ} (hd : 2 ≤ d) {V : Type*} [Fintype V] {D : Digrap
     have hin : H.inDegree u = D.inDegree u := by
       rw [Digraph.inDegree_eq_card_filter, Digraph.inDegree_eq_card_filter]
       congr 1; ext w; simp [H, huv, huz]
-    rw [digraphTotalDegree_def, digraphTotalDegree_def, hout, hin]
-  have hdegH_v_ge : digraphTotalDegree D v.1.1 ≤ digraphTotalDegree H v.1.1 + 1 := by
+    rw [Digraph.totalDegree_def, Digraph.totalDegree_def, hout, hin]
+  have hdegH_v_ge : Digraph.totalDegree D v.1.1 ≤ Digraph.totalDegree H v.1.1 + 1 := by
     rcases hvz_adj with hvz | hzv
     · have hout : D.outDegree v.1.1 ≤ H.outDegree v.1.1 + 1 := by
         rw [Digraph.outDegree_eq_card_filter, Digraph.outDegree_eq_card_filter]
@@ -418,7 +418,7 @@ theorem the_fun_bit {d : ℕ} (hd : 2 ≤ d) {V : Type*} [Fintype V] {D : Digrap
         rintro (⟨_, h2⟩ | ⟨rfl, _⟩)
         · exact hvz_ne h2
         · exact hDG.isOriented.not_adj_symm hvz hw
-      rw [digraphTotalDegree_def, digraphTotalDegree_def]; omega
+      rw [Digraph.totalDegree_def, Digraph.totalDegree_def]; omega
     · have hout : D.outDegree v.1.1 = H.outDegree v.1.1 := by
         rw [Digraph.outDegree_eq_card_filter, Digraph.outDegree_eq_card_filter]
         congr 1; ext w
@@ -435,8 +435,8 @@ theorem the_fun_bit {d : ℕ} (hd : 2 ≤ d) {V : Type*} [Fintype V] {D : Digrap
           simp only [Finset.mem_filter, Finset.mem_univ, true_and, Finset.mem_insert, H] at hw ⊢
           exact if hwz : w = z then Or.inl hwz else Or.inr ⟨hw, by tauto⟩
         exact (Finset.card_le_card hsub).trans (Finset.card_insert_le _ _)
-      rw [digraphTotalDegree_def, digraphTotalDegree_def]; omega
-  have hdegH_z : digraphTotalDegree H z + 1 = digraphTotalDegree D z := by
+      rw [Digraph.totalDegree_def, Digraph.totalDegree_def]; omega
+  have hdegH_z : Digraph.totalDegree H z + 1 = Digraph.totalDegree D z := by
     have hsum_out : H.outDegree z + (if D.Adj z v.1.1 then 1 else 0) = D.outDegree z := by
       rw [Digraph.outDegree_eq_card_filter, Digraph.outDegree_eq_card_filter]
       by_cases hzv : D.Adj z v.1.1
@@ -499,12 +499,12 @@ theorem the_fun_bit {d : ℕ} (hd : 2 ≤ d) {V : Type*} [Fintype V] {D : Digrap
         simp [hvz, hnot]
       · have hnot : ¬ D.Adj v.1.1 z := fun h ↦ hDG.isOriented.not_adj_symm hzv h
         simp [hzv, hnot]
-    change H.outDegree z + H.inDegree z + 1 = D.outDegree z + D.inDegree z
+    rw [Digraph.totalDegree_def, Digraph.totalDegree_def]
     omega
-  have hH_indep : ∀ u w : V, digraphTotalDegree H u ≤ 3 * d - 1 →
-      digraphTotalDegree H w ≤ 3 * d - 1 → ¬ H.Adj u w := by
+  have hH_indep : ∀ u w : V, Digraph.totalDegree H u ≤ 3 * d - 1 →
+      Digraph.totalDegree H w ≤ 3 * d - 1 → ¬ H.Adj u w := by
     intro u w hu_le hw_le huw
-    have hu_D : digraphTotalDegree D u ≤ 3 * d - 1 := by
+    have hu_D : Digraph.totalDegree D u ≤ 3 * d - 1 := by
       by_cases huv : u = v.1.1
       · subst huv
         have h1 := counter_low_neighbours hd hD hvz_adj hz_deg
@@ -513,7 +513,7 @@ theorem the_fun_bit {d : ℕ} (hd : 2 ≤ d) {V : Type*} [Fintype V] {D : Digrap
         · exact huz ▸ hz_deg
         · rw [hdegH_eq_D u huv huz] at hu_le; exact hu_le
     have hw_D := counter_low_neighbours hd hD (Or.inr huw.1) hu_D
-    have hw_H : 3 * d ≤ digraphTotalDegree H w := by
+    have hw_H : 3 * d ≤ Digraph.totalDegree H w := by
       by_cases hwv : w = v.1.1
       · subst hwv; omega
       · by_cases hwz : w = z
@@ -524,16 +524,16 @@ theorem the_fun_bit {d : ℕ} (hd : 2 ≤ d) {V : Type*} [Fintype V] {D : Digrap
   obtain ⟨φExH⟩ := (extendedEquiv hd hHor hT.1 hT1 hH_indep).mp ⟨φH⟩
   let S_rem : Finset (ExVertex D d) := Finset.univ.filter fun x : ExVertex D d ↦
     x ≠ Sum.inl v.1 ∧
-      ¬ (digraphTotalDegree (exDigraph D d) x ≤ 2 ∧
+      ¬ (Digraph.totalDegree (exDigraph D d) x ≤ 2 ∧
         ((exDigraph D d).Adj (Sum.inl v.1) x ∨ (exDigraph D d).Adj x (Sum.inl v.1)))
   have hnot_z_in_Srem : ∀ a : ExKeep D d, Sum.inl a ∈ S_rem → a.1 ≠ z := by
     intro a ha haz
     have ha_props := (Finset.mem_filter.mp ha).2
     apply ha_props.2
-    have ha_le2 : digraphTotalDegree D a.1 ≤ 2 := by
-      have ha_D : digraphTotalDegree D a.1 ≤ 3 * d - 1 := haz ▸ hz_deg
+    have ha_le2 : Digraph.totalDegree D a.1 ≤ 2 := by
+      have ha_D : Digraph.totalDegree D a.1 ≤ 3 * d - 1 := haz ▸ hz_deg
       have := a.2; simp only [isLowElimVertex_def, not_and_or, not_le] at this; omega
-    have ha_ex_le2 : digraphTotalDegree (exDigraph D d) (Sum.inl a) ≤ 2 := by
+    have ha_ex_le2 : Digraph.totalDegree (exDigraph D d) (Sum.inl a) ≤ 2 := by
       have hno_low : ∀ u, (D.Adj a.1 u ∨ D.Adj u a.1) → ¬ IsLowElimVertex D d u := by
         intro u hadj hu
         have := counter_low_neighbours hd hD hadj hu.2; omega
@@ -546,9 +546,9 @@ theorem the_fun_bit {d : ℕ} (hd : 2 ≤ d) {V : Type*} [Fintype V] {D : Digrap
       (∀ a : ExKeep D d, x.1 = Sum.inl a →
         ∃ hlow : ¬ IsLowElimVertex H d a.1, y = Sum.inl ⟨a.1, hlow⟩) ∧
       (∀ p : ExSubdiv D d, x.1 = Sum.inr p →
-        (p.1.1 = z ∧ digraphTotalDegree D z = 3 →
+        (p.1.1 = z ∧ Digraph.totalDegree D z = 3 →
           ∃ hlow : ¬ IsLowElimVertex H d z, y = Sum.inl ⟨z, hlow⟩) ∧
-        (∀ hnot3 : ¬ (p.1.1 = z ∧ digraphTotalDegree D z = 3),
+        (∀ hnot3 : ¬ (p.1.1 = z ∧ Digraph.totalDegree D z = 3),
           ∃ hpH : IsLowElimVertex H d p.1.1 ∧ H.Adj p.1.2.1 p.1.1 ∧ H.Adj p.1.1 p.1.2.2,
             y = Sum.inr ⟨p.1, hpH⟩)) := by
     intro x
@@ -562,14 +562,14 @@ theorem the_fun_bit {d : ℕ} (hd : 2 ≤ d) {V : Type*} [Fintype V] {D : Digrap
       obtain rfl : a' = a := Sum.inl.inj ha'.symm
       exact ⟨_, rfl⟩
     | inr p =>
-      by_cases hcase : p.1.1 = z ∧ digraphTotalDegree D z = 3
+      by_cases hcase : p.1.1 = z ∧ Digraph.totalDegree D z = 3
       · refine Exists.intro (Sum.inl ⟨z, by simp [isLowElimVertex_def]; omega⟩)
           ⟨(fun _ h ↦ nomatch h), fun p' hp' ↦ ?_⟩
         obtain rfl : p' = p := Sum.inr.inj hp'.symm
         exact ⟨fun _ ↦ ⟨_, rfl⟩, fun h ↦ False.elim (h hcase)⟩
       · have hp_ne_v : v.1.1 ≠ p.1.2.1 ∧ v.1.1 ≠ p.1.2.2 := by
           have hnot_nb := (Finset.mem_filter.mp (hx ▸ x.2)).2.2
-          have hlow_p : digraphTotalDegree (exDigraph D d) (Sum.inr p) ≤ 2 :=
+          have hlow_p : Digraph.totalDegree (exDigraph D d) (Sum.inr p) ≤ 2 :=
             (exDigraph_totalDegree_inr (smallestCounterexample_sep_low hd hD) p).le
           refine ⟨fun h ↦ hnot_nb ⟨hlow_p, Or.inl h⟩, fun h ↦ hnot_nb ⟨hlow_p, Or.inr h⟩⟩
         have hH21 : H.Adj p.1.2.1 p.1.1 := ⟨p.2.2.1, fun h ↦ by
@@ -589,7 +589,7 @@ theorem the_fun_bit {d : ℕ} (hd : 2 ≤ d) {V : Type*} [Fintype V] {D : Digrap
         have hlowH : IsLowElimVertex H d p.1.1 := by
           refine ⟨?_, (hdegH_le_D p.1.1).trans p.2.1.2⟩
           by_cases hpz : p.1.1 = z
-          · have hp3 : digraphTotalDegree D z ≠ 3 := fun h3 ↦ hcase ⟨hpz, h3⟩
+          · have hp3 : Digraph.totalDegree D z ≠ 3 := fun h3 ↦ hcase ⟨hpz, h3⟩
             have hp_ge3 := p.2.1.1
             rw [hpz] at hp_ge3 ⊢
             omega
@@ -628,7 +628,7 @@ theorem the_fun_bit {d : ℕ} (hd : 2 ≤ d) {V : Type*} [Fintype V] {D : Digrap
         · exact hb_ne_v h2
       | inr p =>
         rw [exDigraph_adj_inl_inr] at hxy
-        by_cases hcase : p.1.1 = z ∧ digraphTotalDegree D z = 3
+        by_cases hcase : p.1.1 = z ∧ Digraph.totalDegree D z = 3
         · obtain ⟨_, hιy⟩ := (hy_spec.2 p rfl).1 hcase
           rw [hιx, hιy]
           rw [exDigraph_adj_inl_inl]
@@ -645,7 +645,7 @@ theorem the_fun_bit {d : ℕ} (hd : 2 ≤ d) {V : Type*} [Fintype V] {D : Digrap
       cases y_val with
       | inl b =>
         rw [exDigraph_adj_inr_inl] at hxy
-        by_cases hcase : p.1.1 = z ∧ digraphTotalDegree D z = 3
+        by_cases hcase : p.1.1 = z ∧ Digraph.totalDegree D z = 3
         · obtain ⟨_, hιx⟩ := (hx_spec.2 p rfl).1 hcase
           obtain ⟨_, hιy⟩ := hy_spec.1 b rfl
           rw [hιx, hιy]
@@ -732,7 +732,7 @@ theorem the_fun_bit {d : ℕ} (hd : 2 ≤ d) {V : Type*} [Fintype V] {D : Digrap
     · intro heq
       exact hwv (Subtype.ext (Sum.inl.inj heq))
     · rintro ⟨hlow_w, _⟩
-      have hge := w.2.trans (exDigraph_totalDegree_inl_ge hDG.isOriented
+      have hge := w.2.trans (exDigraph_totalDegree_inl_ge
         (smallestCounterexample_no_oneway_low hd hD) w.1)
       omega
   let F_forbid : Finset W := W_shared.attach.image fun w ↦
@@ -746,7 +746,7 @@ theorem the_fun_bit {d : ℕ} (hd : 2 ≤ d) {V : Type*} [Fintype V] {D : Digrap
     · have hno_Srem_nb : ∀ x : S_rem,
           ¬ ((exDigraph D d).Adj (Sum.inl v.1) x.1 ∨ (exDigraph D d).Adj x.1 (Sum.inl v.1)) := by
         intro x hadj
-        by_cases hlow : digraphTotalDegree (exDigraph D d) x.1 ≤ 2
+        by_cases hlow : Digraph.totalDegree (exDigraph D d) x.1 ≤ 2
         · exact (Finset.mem_filter.mp x.2).2.2 ⟨hlow, hadj⟩
         · rcases exVertex_high_or_low hd hD x.1 with ⟨w, hxw⟩ | hlow'
           · have hw_mem : w ∈ Finset.univ.filter fun w : ExHighVert D d ↦
@@ -829,7 +829,7 @@ theorem the_fun_bit {d : ℕ} (hd : 2 ≤ d) {V : Type*} [Fintype V] {D : Digrap
     intro b hbS₁
     have hb_not_v : b ≠ Sum.inl v.1 := fun h ↦ hbS₁ (Finset.mem_insert.mpr (Or.inl h))
     have hb_not_Srem : b ∉ S_rem := fun h ↦ hbS₁ (Finset.mem_insert.mpr (Or.inr h))
-    have hb_low : digraphTotalDegree (exDigraph D d) b ≤ 2 ∧
+    have hb_low : Digraph.totalDegree (exDigraph D d) b ≤ 2 ∧
         ((exDigraph D d).Adj (Sum.inl v.1) b ∨ (exDigraph D d).Adj b (Sum.inl v.1)) := by
       simp only [S_rem, Finset.mem_filter, Finset.mem_univ, true_and, not_and] at hb_not_Srem
       refine ⟨?_, ?_⟩
@@ -905,24 +905,24 @@ theorem the_fun_bit {d : ℕ} (hd : 2 ≤ d) {V : Type*} [Fintype V] {D : Digrap
     · exfalso
       have hx_not_v : x ≠ Sum.inl v.1 := fun h ↦ hx (Finset.mem_insert.mpr (Or.inl h))
       have hx_not_Srem : x ∉ S_rem := fun h ↦ hx (Finset.mem_insert.mpr (Or.inr h))
-      have hx_low : digraphTotalDegree (exDigraph D d) x ≤ 2 := by
+      have hx_low : Digraph.totalDegree (exDigraph D d) x ≤ 2 := by
         simp only [S_rem, Finset.mem_filter, Finset.mem_univ, true_and, not_and] at hx_not_Srem
         by_contra hnot
         exact hx_not_Srem hx_not_v fun hle _ ↦ hnot hle
       have hy_eq := (exLowVert_adj_out_iff hd hD ⟨x, hx_low⟩ y).mp hxy
       have hy_not_v : y ≠ Sum.inl v.1 := fun h ↦ hy (Finset.mem_insert.mpr (Or.inl h))
       have hy_not_Srem : y ∉ S_rem := fun h ↦ hy (Finset.mem_insert.mpr (Or.inr h))
-      have hy_low : digraphTotalDegree (exDigraph D d) y ≤ 2 := by
+      have hy_low : Digraph.totalDegree (exDigraph D d) y ≤ 2 := by
         simp only [S_rem, Finset.mem_filter, Finset.mem_univ, true_and, not_and] at hy_not_Srem
         by_contra hnot
         exact hy_not_Srem hy_not_v fun hle _ ↦ hnot hle
       have hge := (exLowVertOutHigh hd hD ⟨x, hx_low⟩).2.trans
-        (exDigraph_totalDegree_inl_ge hDG.isOriented
+        (exDigraph_totalDegree_inl_ge
           (smallestCounterexample_no_oneway_low hd hD) (exLowVertOutHigh hd hD ⟨x, hx_low⟩).1)
       rw [hy_eq] at hy_low
       omega
-  have hD_indep : ∀ u w : V, digraphTotalDegree D u ≤ 3 * d - 1 →
-      digraphTotalDegree D w ≤ 3 * d - 1 → ¬ D.Adj u w := by
+  have hD_indep : ∀ u w : V, Digraph.totalDegree D u ≤ 3 * d - 1 →
+      Digraph.totalDegree D w ≤ 3 * d - 1 → ¬ D.Adj u w := by
     intro u w hu_le _ huw
     have := counter_low_neighbours hd hD (Or.inr huw) hu_le
     omega
@@ -950,6 +950,8 @@ theorem critical_upper {d : ℕ} (hd : 2 ≤ d) {V : Type*} [Fintype V] {D : Dig
   rw [not_nonempty_iff] at hno
   have hce : IsCounterexample d D := isCounterexample_of_arbitrary_universe hDG hdeg hT hno
   obtain ⟨n, D₀, hD₀⟩ := exists_isSmallestCounterexample_of_isCounterexample hce
+  let : Fintype (ExHighVert D₀ d) := Fintype.ofFinite _
+  let : Fintype (ExLowVert D₀ d) := Fintype.ofFinite _
   have hn : 2 ≤ n := by simpa [Fintype.card_fin] using hD₀.two_le_card hd
   obtain ⟨G₀, hDG₀, hdegG₀, _, _, _, _, _⟩ := hD₀.1
   let A := ExHighVert D₀ d
@@ -981,7 +983,7 @@ theorem critical_upper {d : ℕ} (hd : 2 ≤ d) {V : Type*} [Fintype V] {D : Dig
           | inr tw₂ =>
             change Sum.inl a₁.1 = (hex_witness tw₂).choose.1 at heq
             have hlow := (hex_witness tw₂).choose.2
-            have hhigh := a₁.2.trans (exDigraph_totalDegree_inl_ge hDG₀.isOriented
+            have hhigh := a₁.2.trans (exDigraph_totalDegree_inl_ge
               (smallestCounterexample_no_oneway_low hd hD₀) a₁.1)
             rw [← heq] at hlow
             omega
@@ -990,7 +992,7 @@ theorem critical_upper {d : ℕ} (hd : 2 ≤ d) {V : Type*} [Fintype V] {D : Dig
           | inl a₂ =>
             change (hex_witness tw₁).choose.1 = Sum.inl a₂.1 at heq
             have hlow := (hex_witness tw₁).choose.2
-            have hhigh := a₂.2.trans (exDigraph_totalDegree_inl_ge hDG₀.isOriented
+            have hhigh := a₂.2.trans (exDigraph_totalDegree_inl_ge
               (smallestCounterexample_no_oneway_low hd hD₀) a₂.1)
             rw [heq] at hlow
             omega
@@ -1032,7 +1034,7 @@ theorem critical_upper {d : ℕ} (hd : 2 ≤ d) {V : Type*} [Fintype V] {D : Dig
           have hy_eq := (exLowVert_adj_out_iff hd hD₀ (hex_witness tw₁).choose
             (hex_witness tw₂).choose.1).mp hadj
           have hhigh := (exLowVertOutHigh hd hD₀ (hex_witness tw₁).choose).2.trans
-            (exDigraph_totalDegree_inl_ge hDG₀.isOriented
+            (exDigraph_totalDegree_inl_ge
               (smallestCounterexample_no_oneway_low hd hD₀)
               (exLowVertOutHigh hd hD₀ (hex_witness tw₁).choose).1)
           rw [hy_eq] at hlow
@@ -1058,7 +1060,8 @@ theorem critical_upper {d : ℕ} (hd : 2 ≤ d) {V : Type*} [Fintype V] {D : Dig
     have huniv0 : (Finset.univ : Finset (Fin n)).Nonempty :=
       ⟨⟨0, by omega⟩, Finset.mem_univ _⟩
     obtain ⟨v₀, hv₀_deg⟩ := hdegG₀ Finset.univ huniv0
-    have hv₀_le : digraphTotalDegree D₀ v₀.1 ≤ 3 * d - 1 := by
+    have hv₀_le : Digraph.totalDegree D₀ v₀.1 ≤ 3 * d - 1 := by
+      change digraphTotalDegree D₀ v₀.1 ≤ 3 * d - 1
       rw [digraphTotalDegree_eq_degree hDG₀ v₀.1]
       have hdeg_eq : G₀.degree v₀.1 =
           (G₀.induce ((Finset.univ : Finset (Fin n)) : Set (Fin n))).degree v₀ := by
@@ -1079,7 +1082,7 @@ theorem critical_upper {d : ℕ} (hd : 2 ≤ d) {V : Type*} [Fintype V] {D : Dig
     obtain ⟨u₀, hu₀⟩ := Finset.card_pos.mp
       (by omega : 0 < #(Finset.univ.filter fun w ↦ D₀.Adj v₀.1 w))
     have hvu₀ : D₀.Adj v₀.1 u₀ := (Finset.mem_filter.mp hu₀).2
-    have hu₀_high : 3 * d + 1 ≤ digraphTotalDegree D₀ u₀ :=
+    have hu₀_high : 3 * d + 1 ≤ Digraph.totalDegree D₀ u₀ :=
       counter_low_neighbours hd hD₀ (Or.inr hvu₀) hv₀_le
     exact ⟨⟨⟨u₀, by simp [isLowElimVertex_def]; omega⟩, by dsimp only; omega⟩⟩
   have hN_pos : 1 ≤ Fintype.card A := Fintype.card_pos
@@ -1136,7 +1139,7 @@ theorem critical_upper {d : ℕ} (hd : 2 ≤ d) {V : Type*} [Fintype V] {D : Dig
       (1 + 9 * (d : ℝ) ^ 2 / 4) * (n : ℝ) := by
     have h1 : (Fintype.card (A ⊕ TwinPairs) : ℝ) ≤ (Fintype.card (ExVertex D₀ d) : ℝ) :=
       Nat.cast_le.mpr hH_le_ex
-    have h2 := exDigraph_card_le hDG₀.isOriented d
+    have h2 := exDigraph_card_le D₀ d
     simpa [Fintype.card_fin] using h1.trans h2
   let HA := GH.induce (Set.range (Sum.inl : A → A ⊕ TwinPairs))
   let eA : A ≃ Set.range (Sum.inl : A → A ⊕ TwinPairs) :=
@@ -1196,21 +1199,20 @@ theorem critical_upper {d : ℕ} (hd : 2 ≤ d) {V : Type*} [Fintype V] {D : Dig
           rcases hw_eq ▸ hadj_ex with h1 | h1 <;>
             exact Digraph.IsOriented.not_adj_symm (exDigraph_isOriented hDG₀.isOriented d) h1 h1
         exact ⟨hne_w, hadj_ex⟩
-    have hk_le_a : ∀ [DecidablePred fun w : A ↦
+    have hk_le_a : ({w : A |
           (exDigraph D₀ d).Adj (Sum.inl a.1) (Sum.inl w.1) ∨
-          (exDigraph D₀ d).Adj (Sum.inl w.1) (Sum.inl a.1)],
-        #(Finset.univ.filter fun w : A ↦
-          (exDigraph D₀ d).Adj (Sum.inl a.1) (Sum.inl w.1) ∨
-          (exDigraph D₀ d).Adj (Sum.inl w.1) (Sum.inl a.1)) ≤ 3 * d - 1 := by
-      intro _
-      have hcongr :
-          #(Finset.univ.filter fun w : A ↦
+          (exDigraph D₀ d).Adj (Sum.inl w.1) (Sum.inl a.1)} : Set A).ncard ≤ 3 * d - 1 := by
+      have hcongr : ({w : A |
             (exDigraph D₀ d).Adj (Sum.inl a.1) (Sum.inl w.1) ∨
-            (exDigraph D₀ d).Adj (Sum.inl w.1) (Sum.inl a.1)) = HA.degree (eA a) := by
-        rw [hdegHA_eq]
-        congr 1
-        ext w
-        simp only [Finset.mem_filter]
+            (exDigraph D₀ d).Adj (Sum.inl w.1) (Sum.inl a.1)} : Set A).ncard =
+          HA.degree (eA a) := by
+        have hset : ((Finset.univ.filter fun w : A ↦
+            (exDigraph D₀ d).Adj (Sum.inl a.1) (Sum.inl w.1) ∨
+            (exDigraph D₀ d).Adj (Sum.inl w.1) (Sum.inl a.1) : Finset A) : Set A) =
+            {w : A | (exDigraph D₀ d).Adj (Sum.inl a.1) (Sum.inl w.1) ∨
+              (exDigraph D₀ d).Adj (Sum.inl w.1) (Sum.inl a.1)} := by
+          ext w; simp
+        rw [← hset, Set.ncard_coe_finset, hdegHA_eq]
       omega
     have hfun := the_fun_bit hd hD₀ a hk_le_a
     dsimp only at hfun
@@ -1293,13 +1295,25 @@ theorem critical_upper {d : ℕ} (hd : 2 ≤ d) {V : Type*} [Fintype V] {D : Dig
       one_le_zpow₀ (by norm_num) hexp_nonneg
     have hcoeff_nonneg : 0 ≤ coeffD d * Real.sqrt (n : ℝ) := by
       have := coeffD_nonneg d; positivity
+    have hk_ncard_eq : ({w : A |
+          (exDigraph D₀ d).Adj (Sum.inl a.1) (Sum.inl w.1) ∨
+          (exDigraph D₀ d).Adj (Sum.inl w.1) (Sum.inl a.1)} : Set A).ncard = k_a := by
+      have hset : ((Finset.univ.filter fun w : A ↦
+          (exDigraph D₀ d).Adj (Sum.inl a.1) (Sum.inl w.1) ∨
+          (exDigraph D₀ d).Adj (Sum.inl w.1) (Sum.inl a.1) : Finset A) : Set A) =
+          {w : A | (exDigraph D₀ d).Adj (Sum.inl a.1) (Sum.inl w.1) ∨
+            (exDigraph D₀ d).Adj (Sum.inl w.1) (Sum.inl a.1)} := by
+        ext w; simp
+      rw [← hset, Set.ncard_coe_finset]
+    have hW_ncard_eq : ({w : A | w ≠ a ∧ ∃ b : B,
+          ((exDigraph D₀ d).Adj (Sum.inl a.1) b.1 ∨ (exDigraph D₀ d).Adj b.1 (Sum.inl a.1)) ∧
+          ((exDigraph D₀ d).Adj (Sum.inl w.1) b.1 ∨ (exDigraph D₀ d).Adj b.1 (Sum.inl w.1))} :
+          Set A).ncard = #W_shared := by
+      rw [← Set.ncard_coe_finset]
+      congr 1; ext w; simp [W_shared]
     have hfun' : coeffD d * Real.sqrt (n : ℝ) *
         (2 : ℝ) ^ (-(k_a : ℤ) + ((3 * d - 1 : ℕ) : ℤ)) ≤ (#W_shared : ℝ) := by
-      convert hfun using 2
-      congr 1
-      ext w
-      simp only [W_shared, Finset.mem_filter]
-      exact Iff.rfl
+      rwa [hk_ncard_eq, hW_ncard_eq] at hfun
     calc coeffD d * Real.sqrt (n : ℝ)
         = coeffD d * Real.sqrt (n : ℝ) * 1 := by ring
       _ ≤ coeffD d * Real.sqrt (n : ℝ) *

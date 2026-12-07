@@ -14,36 +14,46 @@ public import PaperLib.NumberTheory.EulerProduct.MeisselMertens
 public import PaperLib.NumberTheory.Sieve.LinearFormSieve
 public import Mathlib.Algebra.Order.Archimedean.Real.Basic
 public import Mathlib.Analysis.SpecialFunctions.Pow.Real
-public import Papers.arxiv_2606_06118.MultiDivisor
 
 import PaperLib.NumberTheory.Sieve.PrimeModulusEquidistribution
+import Papers.arxiv_2606_06118.MultiDivisor
 import Mathlib.Algebra.Field.ZMod
 import Mathlib.Analysis.Complex.ExponentialBounds
 import Mathlib.Analysis.SpecialFunctions.Log.Basic
+import Mathlib.NumberTheory.Chebyshev
 
 /-!
 # Halberstam–Richert Selberg Upper-Bound Sieve for Linear Forms
 
-Formalization of Lemma 3.1 (`\label{lem-2}`, Halberstam–Richert Theorem 2.4) from Yuchen Ding and
-Liangxun Li, *On a conjecture on Romanoff type sumsets* (`arXiv:2606.06118`).
+Formalization of Lemma 3.2 (`Ding-Li.tex:331-345`, Halberstam–Richert Theorem 2.4) from Yuchen
+Ding and Liangxun Li, *On a conjecture on Romanoff type sumsets* (`arXiv:2606.06118v2`).
 
 ## Main declarations
 
 - `Papers.arxiv_2606_06118.primeLinearFormsCount_le_eulerProd_mul_div_log`: Halberstam–Richert
-  Selberg upper bound for $g$ linear forms $q_i p + b_i \in \mathbb{P}$ (Ding–Li, Lemma 3.1).
+  Selberg upper bound for $g$ linear forms $q_i p + b_i \in \mathbb{P}$ (Ding–Li, Lemma 3.2).
+- `Papers.arxiv_2606_06118.not_primeLinearFormsCount_le_eulerProd_of_b_eq_zero`: counterexample
+  showing the non-degeneracy hypothesis $b_i \neq 0$ is necessary.
 
 ## Source correspondence
 
 - `Ding-Li.tex`:
-  - Lemma 3.1 (`\label{lem-2}`, lines 331–345):
+  - Lemma 3.2 (`Ding-Li.tex:331-345`):
     `primeLinearFormsCount_le_eulerProd_mul_div_log`.
 
 ## Formalization Notes
 
-None.
+- **Non-degeneracy $b_i \neq 0$ in Lemma 3.2**: The preprint statement (citing Halberstam–Richert,
+  Theorem 2.4) writes $\prod_{p \mid b_1 \cdots b_g} (1 - 1/p)^{-1}$ without explicitly stating
+  $b_i \neq 0$. Without $b_i \neq 0$, Mathlib's totalized `Nat.primeFactors 0 = ∅` collapses this
+  product to $1$, making the bound false (e.g., at $g = 1, q_0 = 1, b_0 = 0$, where $E = 1 \neq 0$,
+  the left-hand side is $\pi(y) \gg y / \log y$ whereas the right-hand side is $C y / (\log y)^2$;
+  see `not_primeLinearFormsCount_le_eulerProd_of_b_eq_zero`). Conversely, no coprimality condition
+  $\gcd(q_i, b_i) = 1$ is needed: if $\gcd(q_i, b_i) > 1$ for some $i$, then at most one prime
+  $p$ can make $q_i p + b_i$ prime, and the bound holds unconditionally.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2606_06118
 
@@ -62,106 +72,6 @@ private lemma div_totient_eq_prod_primeFactors {n : ℕ} (hn : n ≠ 0) :
   rw [Finset.prod_inv_distrib, inv_eq_one_div, div_eq_div_iff htot_pos.ne' hprod_ne,
     htot, one_mul, mul_comm]
 
-private lemma multiDivisorCount_add : ∀ (a b m : ℕ), 1 ≤ a → 1 ≤ b →
-    multiDivisorCount (a + b) m =
-      ∑ d ∈ m.divisors, multiDivisorCount a d * multiDivisorCount b (m / d)
-  | 0, _, _, ha, _ => by omega
-  | _, 0, _, _, hb => by omega
-  | 1, b + 1, m, _, _ => by
-    rcases eq_or_ne m 0 with rfl | hm0
-    · simp [multiDivisorCount_zero_right]
-    rw [Nat.add_comm 1 (b + 1), multiDivisorCount_succ_succ]
-    have hbij : ∑ d ∈ m.divisors, multiDivisorCount (b + 1) d =
-        ∑ d ∈ m.divisors, multiDivisorCount (b + 1) (m / d) :=
-      Finset.sum_bij (fun d _ ↦ m / d)
-        (fun d hd ↦ Nat.mem_divisors.mpr ⟨Nat.div_dvd_of_dvd (Nat.mem_divisors.mp hd).1, hm0⟩)
-        (fun d₁ hd₁ d₂ hd₂ heq ↦ by
-          have hdvd1 := (Nat.mem_divisors.mp hd₁).1
-          have hdvd2 := (Nat.mem_divisors.mp hd₂).1
-          rw [← Nat.div_div_self hdvd1 hm0, ← Nat.div_div_self hdvd2 hm0, heq])
-        (fun d hd ↦ ⟨m / d,
-          Nat.mem_divisors.mpr ⟨Nat.div_dvd_of_dvd (Nat.mem_divisors.mp hd).1, hm0⟩,
-          Nat.div_div_self (Nat.mem_divisors.mp hd).1 hm0⟩)
-        (fun d hd ↦ by rw [Nat.div_div_self (Nat.mem_divisors.mp hd).1 hm0])
-    rw [hbij]
-    refine Finset.sum_congr rfl fun d hd ↦ ?_
-    have hd1 : 1 ≤ d := Nat.pos_of_mem_divisors hd
-    simp [multiDivisorCount_one, hd1]
-  | a + 2, b + 1, m, _, _ => by
-    rcases eq_or_ne m 0 with rfl | hm0
-    · simp [multiDivisorCount_zero_right]
-    have hsum_eq : a + 2 + (b + 1) = (a + b + 1) + 2 := by omega
-    have hsum2 : a + b + 2 = (a + 1) + (b + 1) := by omega
-    rw [hsum_eq, multiDivisorCount_succ_succ]
-    simp_rw [hsum2, multiDivisorCount_add (a + 1) (b + 1) _ (by omega) (by omega)]
-    have hsigma :
-        (∑ e ∈ m.divisors, ∑ d ∈ e.divisors,
-          multiDivisorCount (a + 1) d * multiDivisorCount (b + 1) (e / d)) =
-        ∑ k ∈ m.divisors,
-          (∑ d ∈ (m / k).divisors, multiDivisorCount (a + 1) d) *
-            multiDivisorCount (b + 1) k := by
-      let S1 := m.divisors.sigma fun e ↦ e.divisors
-      let S2 := m.divisors.sigma fun k ↦ (m / k).divisors
-      have h1 : (∑ e ∈ m.divisors, ∑ d ∈ e.divisors,
-          multiDivisorCount (a + 1) d * multiDivisorCount (b + 1) (e / d)) =
-          ∑ p ∈ S1, multiDivisorCount (a + 1) p.2 * multiDivisorCount (b + 1) (p.1 / p.2) :=
-        (Finset.sum_sigma m.divisors (fun e ↦ e.divisors)
-          (fun p ↦ multiDivisorCount (a + 1) p.2 * multiDivisorCount (b + 1) (p.1 / p.2))).symm
-      have h2 : (∑ k ∈ m.divisors,
-          (∑ d ∈ (m / k).divisors, multiDivisorCount (a + 1) d) *
-            multiDivisorCount (b + 1) k) =
-          ∑ p ∈ S2, multiDivisorCount (a + 1) p.2 * multiDivisorCount (b + 1) p.1 := by
-        simp_rw [Finset.sum_mul]
-        exact (Finset.sum_sigma m.divisors (fun k ↦ (m / k).divisors)
-          (fun p ↦ multiDivisorCount (a + 1) p.2 * multiDivisorCount (b + 1) p.1)).symm
-      rw [h1, h2]
-      refine Finset.sum_bij (fun p _ ↦ ⟨p.1 / p.2, p.2⟩) (fun p hp ↦ ?_)
-        (fun p₁ hp₁ p₂ hp₂ heq ↦ ?_) (fun q hq ↦ ?_) (fun _ _ ↦ rfl)
-      · rcases Finset.mem_sigma.mp hp with ⟨he, hd⟩
-        obtain ⟨hem, he0⟩ := Nat.mem_divisors.mp he
-        have hde := (Nat.mem_divisors.mp hd).1
-        have hk_dvd : p.1 / p.2 ∣ m := (Nat.div_dvd_of_dvd hde).trans hem
-        have hd_dvd_mk : p.2 ∣ m / (p.1 / p.2) := by
-          rw [Nat.dvd_div_iff_mul_dvd hk_dvd, mul_comm, Nat.mul_div_cancel' hde]; exact hem
-        have hp1_pos : 0 < p.fst := Nat.pos_of_mem_divisors he
-        have hp2_pos : 0 < p.snd := Nat.pos_of_mem_divisors hd
-        exact Finset.mem_sigma.mpr ⟨Nat.mem_divisors.mpr ⟨hk_dvd, hm0⟩,
-          Nat.mem_divisors.mpr ⟨hd_dvd_mk, (Nat.div_ne_zero_iff_of_dvd hk_dvd).mpr
-            ⟨hm0, Nat.ne_of_gt (Nat.div_pos (Nat.le_of_dvd hp1_pos hde) hp2_pos)⟩⟩⟩
-      · rcases Finset.mem_sigma.mp hp₁ with ⟨_, hd₁⟩
-        rcases Finset.mem_sigma.mp hp₂ with ⟨_, hd₂⟩
-        obtain ⟨heq1, heq2⟩ := Sigma.mk.inj_iff.mp heq
-        replace heq2 := eq_of_heq heq2
-        have he1_eq : p₁.1 = p₂.1 := by
-          calc p₁.1 = p₁.1 / p₁.2 * p₁.2 := (Nat.div_mul_cancel (Nat.mem_divisors.mp hd₁).1).symm
-            _ = p₂.1 / p₂.2 * p₂.2 := by rw [heq1, heq2]
-            _ = p₂.1 := Nat.div_mul_cancel (Nat.mem_divisors.mp hd₂).1
-        exact Sigma.ext he1_eq (heq_of_eq heq2)
-      · rcases Finset.mem_sigma.mp hq with ⟨hk, hd⟩
-        obtain ⟨hkm, _⟩ := Nat.mem_divisors.mp hk
-        have hd_pos : 0 < q.2 := Nat.pos_of_mem_divisors hd
-        refine ⟨⟨q.1 * q.2, q.2⟩, Finset.mem_sigma.mpr
-          ⟨Nat.mem_divisors.mpr ⟨(Nat.dvd_div_iff_mul_dvd hkm).mp (Nat.mem_divisors.mp hd).1, hm0⟩,
-           Nat.mem_divisors.mpr ⟨dvd_mul_left q.2 q.1,
-             mul_ne_zero (fun h0 ↦ hm0 (zero_dvd_iff.mp (h0 ▸ hkm))) hd_pos.ne'⟩⟩, ?_⟩
-        simp [Nat.mul_div_cancel _ hd_pos]
-    rw [hsigma]
-    have hbij : ∑ k ∈ m.divisors,
-        (∑ d ∈ (m / k).divisors, multiDivisorCount (a + 1) d) * multiDivisorCount (b + 1) k =
-        ∑ d ∈ m.divisors, multiDivisorCount (a + 2) d * multiDivisorCount (b + 1) (m / d) :=
-      Finset.sum_bij (fun k _ ↦ m / k)
-        (fun k hk ↦ Nat.mem_divisors.mpr ⟨Nat.div_dvd_of_dvd (Nat.mem_divisors.mp hk).1, hm0⟩)
-        (fun k₁ hk₁ k₂ hk₂ heq ↦ by
-          have hdvd1 := (Nat.mem_divisors.mp hk₁).1
-          have hdvd2 := (Nat.mem_divisors.mp hk₂).1
-          rw [← Nat.div_div_self hdvd1 hm0, ← Nat.div_div_self hdvd2 hm0, heq])
-        (fun d hd ↦ ⟨m / d,
-          Nat.mem_divisors.mpr ⟨Nat.div_dvd_of_dvd (Nat.mem_divisors.mp hd).1, hm0⟩,
-          Nat.div_div_self (Nat.mem_divisors.mp hd).1 hm0⟩)
-        (fun k hk ↦ by
-          rw [multiDivisorCount_succ_succ, Nat.div_div_self (Nat.mem_divisors.mp hk).1 hm0])
-    exact hbij
-
 private lemma prime_le_of_dvd_factorial {p : ℕ} (hp : p.Prime) :
     ∀ {n : ℕ}, p ∣ n.factorial → p ≤ n
   | 0, hd => absurd (Nat.dvd_one.mp hd) hp.ne_one
@@ -169,183 +79,6 @@ private lemma prime_le_of_dvd_factorial {p : ℕ} (hp : p.Prime) :
     rcases hp.dvd_mul.mp hd with h1 | h2
     · exact Nat.le_of_dvd (Nat.succ_pos n) h1
     · exact (prime_le_of_dvd_factorial hp h2).trans (Nat.le_succ n)
-
-private noncomputable def multWeight (γ : ℕ → ℕ) (m : ℕ) : ℕ :=
-  if m = 0 then 0 else ∏ p ∈ m.primeFactors, multiDivisorCount (γ p) (p ^ m.factorization p)
-
-private lemma multWeight_one (γ : ℕ → ℕ) : multWeight γ 1 = 1 := by simp [multWeight]
-
-private lemma multWeight_prime_pow (γ : ℕ → ℕ) {p : ℕ} (hp : p.Prime) (e : ℕ) :
-    multWeight γ (p ^ e) = if e = 0 then 1 else multiDivisorCount (γ p) (p ^ e) := by
-  rcases eq_or_ne e 0 with rfl | he0
-  · simp [multWeight]
-  · simp [multWeight, Nat.primeFactors_pow p he0, Nat.Prime.primeFactors hp,
-      hp.ne_zero, Nat.Prime.factorization_self hp, he0]
-
-private lemma multWeight_prime_pow_of_one_le (γ : ℕ → ℕ) {p : ℕ} (hp : p.Prime) (hγ : 1 ≤ γ p)
-    (e : ℕ) : multWeight γ (p ^ e) = multiDivisorCount (γ p) (p ^ e) := by
-  rw [multWeight_prime_pow γ hp e]
-  split_ifs with he0
-  · subst he0; simp [multiDivisorCount_one_right (γ p) hγ]
-  · rfl
-
-private lemma multWeight_mul_of_coprime (γ : ℕ → ℕ) {m k : ℕ} (hcop : m.Coprime k) :
-    multWeight γ (m * k) = multWeight γ m * multWeight γ k := by
-  rcases eq_or_ne m 0 with rfl | hm0; · simp [multWeight]
-  rcases eq_or_ne k 0 with rfl | hk0; · simp [multWeight]
-  simp only [multWeight, mul_ne_zero hm0 hk0, hm0, hk0, ↓reduceIte,
-    Nat.primeFactors_mul hm0 hk0, Finset.prod_union hcop.disjoint_primeFactors]
-  congr 1
-  · refine Finset.prod_congr rfl fun p hp ↦ ?_
-    have hk_not : p ∉ k.factorization.support := by
-      rw [Nat.support_factorization]; exact Finset.disjoint_left.mp hcop.disjoint_primeFactors hp
-    rw [Nat.factorization_mul hm0 hk0, Finsupp.add_apply,
-      Finsupp.notMem_support_iff.mp hk_not, add_zero]
-  · refine Finset.prod_congr rfl fun p hp ↦ ?_
-    have hm_not : p ∉ m.factorization.support := by
-      rw [Nat.support_factorization]; exact Finset.disjoint_right.mp hcop.disjoint_primeFactors hp
-    rw [Nat.factorization_mul hm0 hk0, Finsupp.add_apply,
-      Finsupp.notMem_support_iff.mp hm_not, zero_add]
-
-private lemma multiDivisorCount_eq_sum_divisors_multWeight {w : ℕ} (hw : 1 ≤ w)
-    {γ : ℕ → ℕ} (hγ : ∀ p : ℕ, p.Prime → 1 ≤ γ p ∧ γ p ≤ w) :
-    ∀ {m : ℕ}, 1 ≤ m →
-      multiDivisorCount w m =
-        ∑ d ∈ m.divisors, multWeight γ (m / d) * multWeight (fun p ↦ w - γ p) d := by
-  let δ : ℕ → ℕ := fun p ↦ w - γ p
-  have hpp : ∀ {p : ℕ} (hp : p.Prime) (e : ℕ),
-      multiDivisorCount w (p ^ e) =
-        ∑ a ∈ (p ^ e).divisors, multWeight γ (p ^ e / a) * multWeight δ a := by
-    intro p hp e
-    rcases eq_or_ne e 0 with rfl | he0
-    · simp [multiDivisorCount_one_right w hw, multWeight_one]
-    have hγp := hγ p hp
-    rcases eq_or_lt_of_le hγp.2 with hγ_eq | hγ_lt
-    · have hδ0 : δ p = 0 := by dsimp [δ]; omega
-      have hterm : ∀ a ∈ (p ^ e).divisors,
-          multWeight γ (p ^ e / a) * multWeight δ a =
-            if a = 1 then multiDivisorCount w (p ^ e) else 0 := by
-        intro a ha
-        obtain ⟨i, hi_le, rfl⟩ := (Nat.dvd_prime_pow hp).mp (Nat.mem_divisors.mp ha).1
-        rcases eq_or_ne i 0 with rfl | hi0
-        · simp [multWeight_one, multWeight_prime_pow γ hp e, he0, hγ_eq]
-        · simp [multWeight_prime_pow δ hp i, hi0, hδ0, hp.ne_one]
-      rw [Finset.sum_congr rfl hterm, Finset.sum_ite_eq']
-      simp [Nat.one_mem_divisors.mpr (pow_ne_zero e hp.ne_zero)]
-    · have hδ1 : 1 ≤ δ p := by dsimp [δ]; omega
-      have hsum_w : γ p + δ p = w := by dsimp [δ]; omega
-      rw [← hsum_w, multiDivisorCount_add (γ p) (δ p) (p ^ e) hγp.1 hδ1]
-      have hpe0 : p ^ e ≠ 0 := pow_ne_zero e hp.ne_zero
-      refine Finset.sum_bij (fun a _ ↦ p ^ e / a)
-        (fun a ha ↦ Nat.mem_divisors.mpr ⟨Nat.div_dvd_of_dvd (Nat.mem_divisors.mp ha).1, hpe0⟩)
-        (fun a₁ ha₁ a₂ ha₂ heq ↦ by
-          have h1 := (Nat.mem_divisors.mp ha₁).1
-          have h2 := (Nat.mem_divisors.mp ha₂).1
-          rw [← Nat.div_div_self h1 hpe0, ← Nat.div_div_self h2 hpe0, heq])
-        (fun b hb ↦ ⟨p ^ e / b,
-          Nat.mem_divisors.mpr ⟨Nat.div_dvd_of_dvd (Nat.mem_divisors.mp hb).1, hpe0⟩,
-          Nat.div_div_self (Nat.mem_divisors.mp hb).1 hpe0⟩)
-        (fun a ha ↦ ?_)
-      have hadvd := (Nat.mem_divisors.mp ha).1
-      obtain ⟨i, hi_le, rfl⟩ := (Nat.dvd_prime_pow hp).mp hadvd
-      have hdiv1 : p ^ e / p ^ i = p ^ (e - i) := Nat.pow_div hi_le hp.pos
-      have hdiv2 : p ^ e / p ^ (e - i) = p ^ i := by
-        rw [Nat.pow_div (Nat.sub_le e i) hp.pos, Nat.sub_sub_self hi_le]
-      rw [hdiv1, hdiv2, multWeight_prime_pow_of_one_le γ hp hγp.1 i,
-        multWeight_prime_pow_of_one_le δ hp hδ1 (e - i)]
-  intro m hm1
-  have hm0 : m ≠ 0 := by omega
-  induction m using Nat.recOnPrimePow with
-  | zero => omega
-  | one => simp [multiDivisorCount_one_right w hw, multWeight_one]
-  | prime_pow_mul k p e hp hndvd _ ih =>
-    have hpe0 : p ^ e ≠ 0 := pow_ne_zero e hp.ne_zero
-    have hk0 : k ≠ 0 := fun h0 ↦ hndvd (h0 ▸ dvd_zero p)
-    have hk1 : 1 ≤ k := Nat.pos_of_ne_zero hk0
-    have hcop : (p ^ e).Coprime k :=
-      ((Nat.Prime.coprime_iff_not_dvd hp).mpr hndvd).pow_left e
-    rw [multiDivisorCount_mul_of_coprime w hcop, hpp hp e, ih hk1 hk0, Finset.sum_mul]
-    simp_rw [Finset.mul_sum]
-    rw [← Finset.sum_product']
-    refine Finset.sum_bij (fun ab _ ↦ ab.1 * ab.2) (fun ab hab ↦ ?_)
-      (fun ab₁ hab₁ ab₂ hab₂ heq ↦ ?_) (fun d hd ↦ ?_) (fun ab hab ↦ ?_)
-    · rcases Finset.mem_product.mp hab with ⟨ha, hb⟩
-      exact Nat.mem_divisors.mpr ⟨mul_dvd_mul (Nat.mem_divisors.mp ha).1
-        (Nat.mem_divisors.mp hb).1, mul_ne_zero hpe0 hk0⟩
-    · rcases Finset.mem_product.mp hab₁ with ⟨ha₁, hb₁⟩
-      rcases Finset.mem_product.mp hab₂ with ⟨ha₂, hb₂⟩
-      have hcop1 : ab₁.1.Coprime ab₂.2 :=
-        (hcop.coprime_dvd_left (Nat.mem_divisors.mp ha₁).1).coprime_dvd_right
-          (Nat.mem_divisors.mp hb₂).1
-      have hcop2 : ab₂.1.Coprime ab₁.2 :=
-        (hcop.coprime_dvd_left (Nat.mem_divisors.mp ha₂).1).coprime_dvd_right
-          (Nat.mem_divisors.mp hb₁).1
-      have ha_eq : ab₁.1 = ab₂.1 := Nat.dvd_antisymm
-        (hcop1.dvd_of_dvd_mul_right (heq ▸ dvd_mul_right ab₁.1 ab₁.2))
-        (hcop2.dvd_of_dvd_mul_right (heq.symm ▸ dvd_mul_right ab₂.1 ab₂.2))
-      have hb_eq : ab₁.2 = ab₂.2 := by
-        rw [ha_eq] at heq
-        exact mul_left_cancel₀ (Nat.pos_of_mem_divisors ha₂).ne' heq
-      exact Prod.ext ha_eq hb_eq
-    · obtain ⟨a, b, ha, hb, rfl⟩ := Nat.dvd_mul.mp (Nat.mem_divisors.mp hd).1
-      exact ⟨(a, b), Finset.mem_product.mpr ⟨Nat.mem_divisors.mpr ⟨ha, hpe0⟩,
-        Nat.mem_divisors.mpr ⟨hb, hk0⟩⟩, rfl⟩
-    · rcases Finset.mem_product.mp hab with ⟨ha, hb⟩
-      have hadvd := (Nat.mem_divisors.mp ha).1
-      have hbdvd := (Nat.mem_divisors.mp hb).1
-      have hcop_ab : ab.1.Coprime ab.2 :=
-        (hcop.coprime_dvd_left hadvd).coprime_dvd_right hbdvd
-      have hcop_div : (p ^ e / ab.1).Coprime (k / ab.2) :=
-        (hcop.coprime_dvd_left (Nat.div_dvd_of_dvd hadvd)).coprime_dvd_right
-          (Nat.div_dvd_of_dvd hbdvd)
-      rw [Nat.mul_div_mul_comm hadvd hbdvd,
-        multWeight_mul_of_coprime γ hcop_div, multWeight_mul_of_coprime δ hcop_ab]
-      ring
-
-private lemma sum_multWeight_div_primeFactors_subset_le (γ : ℕ → ℕ)
-    {S : Finset ℕ} (hS : ∀ p ∈ S, p.Prime) (N : ℕ) :
-    (∑ m ∈ (Finset.Icc 1 N).filter (fun m : ℕ ↦ m.primeFactors ⊆ S),
-      (multWeight γ m : ℝ) / (m : ℝ)) ≤
-      ∏ p ∈ S, ∑ e ∈ Finset.range (N + 1), (multWeight γ (p ^ e) : ℝ) / ((p : ℝ) ^ e) := by
-  classical
-  let F : (∀ p ∈ S, ℕ) → ℕ := fun f ↦ ∏ p ∈ S.attach, p.1 ^ f p.1 p.2
-  have hsub : (Finset.Icc 1 N).filter (fun m : ℕ ↦ m.primeFactors ⊆ S) ⊆
-      (S.pi fun _ ↦ Finset.range (N + 1)).image F := fun m hm ↦ by
-    rcases Finset.mem_filter.mp hm with ⟨hmIcc, hmS⟩
-    rcases Finset.mem_Icc.mp hmIcc with ⟨hm1, hmN⟩
-    refine Finset.mem_image.mpr ⟨fun p _ ↦ m.factorization p, Finset.mem_pi.mpr fun p hp ↦
-      Finset.mem_range.mpr (Nat.lt_succ_of_le (((Nat.lt_pow_self (hS p hp).one_lt).le.trans
-        (Nat.le_of_dvd hm1 (Nat.ordProj_dvd m p))).trans hmN)), ?_⟩
-    dsimp [F]
-    rw [Finset.prod_attach S (fun p ↦ p ^ m.factorization p),
-      ← Finset.prod_subset hmS fun p _ hnot ↦ by rw [Finsupp.notMem_support_iff.mp hnot, pow_zero]]
-    exact (Nat.prod_primeFactors_pow_factorization (by omega)).symm
-  refine (Finset.sum_le_sum_of_subset_of_nonneg hsub fun _ _ _ ↦ by positivity).trans
-    ((Finset.sum_image_le_of_nonneg fun _ _ ↦ by positivity).trans_eq ?_)
-  rw [Finset.prod_sum]
-  refine Finset.sum_congr rfl fun f _ ↦ ?_
-  have hF_eval : (multWeight γ (F f) : ℝ) / (F f : ℝ) =
-      ∏ p ∈ S.attach, (multWeight γ (p.1 ^ f p.1 p.2) : ℝ) / ((p.1 : ℝ) ^ f p.1 p.2) := by
-    have hcop_pair :
-        Pairwise (Function.onFun Nat.Coprime fun p : {p // p ∈ S} ↦ p.1 ^ f p.1 p.2) := by
-      intro p₁ p₂ hne
-      have hp1 := hS p₁.1 p₁.2
-      have hp2 := hS p₂.1 p₂.2
-      have hne' : p₁.1 ≠ p₂.1 := fun h ↦ hne (Subtype.ext h)
-      exact ((Nat.coprime_primes hp1 hp2).mpr hne').pow _ _
-    have hF_ne : F f ≠ 0 :=
-      Finset.prod_ne_zero_iff.mpr fun p _ ↦ pow_ne_zero _ (hS p.1 p.2).ne_zero
-    have hmw : multWeight γ (F f) = ∏ p ∈ S.attach, multWeight γ (p.1 ^ f p.1 p.2) := by
-      dsimp [F]
-      induction S.attach using Finset.cons_induction with
-      | empty => simp [multWeight_one]
-      | cons a T haT ih =>
-        rw [Finset.prod_cons, Finset.prod_cons, multWeight_mul_of_coprime, ih]
-        exact Nat.Coprime.prod_right fun b hb ↦ hcop_pair (fun h ↦ haT (h ▸ hb))
-    dsimp [F] at hmw ⊢
-    rw [hmw, Nat.cast_prod, Nat.cast_prod, ← Finset.prod_div_distrib]
-    exact Finset.prod_congr rfl fun p _ ↦ by rw [Nat.cast_pow]
-  exact hF_eval
 
 private lemma linearFormSolutionCount_cons_prime_bounds {g : ℕ} {q b : Fin g → ℤ}
     (hcop : ∀ i : Fin g, IsCoprime (q i) (b i)) {p : ℕ} (hp : p.Prime) :
@@ -620,7 +353,80 @@ private lemma prod_primeFactors_zpow_solutionCount_sub_eq
     simp only [hpE, hpB, ↓reduceIte, mul_one]
     congr 1; push_cast; ring
 
-/-- **Halberstam–Richert linear-form sieve upper bound** (Ding–Li, Lemma 3.1):
+private lemma one_div_four_le_one_sub_inv_pow {p : ℕ} (hp : 2 ≤ p) :
+    (1 / 4 : ℝ) ≤ (1 - 1 / (p : ℝ)) ^ p := by
+  rcases eq_or_lt_of_le hp with rfl | hp3; · norm_num
+  rcases eq_or_lt_of_le (Nat.succ_le_of_lt hp3) with rfl | hp4; · norm_num
+  have hpR : (4 : ℝ) ≤ (p : ℝ) := by exact_mod_cast Nat.succ_le_of_lt hp4
+  have hpos : 0 < 1 - 1 / (p : ℝ) := by
+    rw [sub_pos, one_div]; exact inv_lt_one_of_one_lt₀ (by linarith)
+  have hinv_eq : (1 - 1 / (p : ℝ))⁻¹ = 1 + 1 / ((p : ℝ) - 1) := by
+    field_simp [show (p : ℝ) ≠ 0 by linarith, show (p : ℝ) - 1 ≠ 0 by linarith]; ring
+  have hexp_le : (1 - 1 / (p : ℝ))⁻¹ ≤ Real.exp (1 / ((p : ℝ) - 1)) := by
+    rw [hinv_eq, add_comm]; exact Real.add_one_le_exp _
+  have hpow_exp : ((1 - 1 / (p : ℝ))⁻¹) ^ p ≤ Real.exp (4 / 3 : ℝ) := by
+    calc ((1 - 1 / (p : ℝ))⁻¹) ^ p
+        ≤ (Real.exp (1 / ((p : ℝ) - 1))) ^ p :=
+          pow_le_pow_left₀ (inv_pos.mpr hpos).le hexp_le p
+      _ = Real.exp ((p : ℝ) / ((p : ℝ) - 1)) := by
+          rw [← Real.exp_nat_mul]; congr 1; ring
+      _ ≤ Real.exp (4 / 3 : ℝ) := Real.exp_le_exp.mpr (by
+          rw [div_le_div_iff₀ (by linarith) three_pos]; linarith)
+  have hexp43 : Real.exp (4 / 3 : ℝ) < 4 := by
+    have h3 : (Real.exp (4 / 3 : ℝ)) ^ 3 < 4 ^ 3 := by
+      calc (Real.exp (4 / 3 : ℝ)) ^ 3 = (Real.exp 1) ^ 4 := by
+            rw [← Real.exp_nat_mul, ← Real.exp_nat_mul]; norm_num
+        _ < (2.72 : ℝ) ^ 4 := pow_lt_pow_left₀ (Real.exp_one_lt_d9.trans (by norm_num))
+            (Real.exp_pos 1).le (by decide)
+        _ < 4 ^ 3 := by norm_num
+    exact lt_of_pow_lt_pow_left₀ 3 (by norm_num) h3
+  have hinv_le : ((1 - 1 / (p : ℝ)) ^ p)⁻¹ ≤ 4 := by
+    rw [← inv_pow]; exact hpow_exp.trans hexp43.le
+  exact (by norm_num : (1 / 4 : ℝ) = (4 : ℝ)⁻¹).trans_le
+    ((inv_le_comm₀ (pow_pos hpos p) (by norm_num)).mp hinv_le)
+
+private lemma linearFormSolutionCount_le_of_not_common_dvd {g : ℕ} {q b : Fin g → ℤ}
+    {p : ℕ} (hp : p.Prime) (hnc : ∀ i : Fin g, ¬ ((p : ℤ) ∣ q i ∧ (p : ℤ) ∣ b i)) :
+    Int.linearFormSolutionCount g q b p ≤ g := by
+  have : Fact p.Prime := ⟨hp⟩
+  rw [Int.linearFormSolutionCount_eq_card_zmod]
+  refine (Finset.card_le_card (t := Finset.univ.image fun i : Fin g ↦
+      -(b i : ZMod p) * (q i : ZMod p)⁻¹) fun x hx ↦ ?_).trans
+    (Finset.card_image_le.trans_eq (Finset.card_fin g))
+  simp only [Finset.mem_filter, Finset.mem_univ, true_and] at hx
+  rw [Finset.prod_eq_zero_iff] at hx
+  rcases hx with ⟨i, -, hi⟩
+  have hqi : (q i : ZMod p) ≠ 0 := fun hq0 ↦ by
+    rw [hq0, zero_mul, zero_add] at hi
+    exact hnc i ⟨(ZMod.intCast_zmod_eq_zero_iff_dvd _ p).mp hq0,
+      (ZMod.intCast_zmod_eq_zero_iff_dvd _ p).mp hi⟩
+  refine Finset.mem_image.mpr ⟨i, Finset.mem_univ i, ?_⟩
+  have hqx : (q i : ZMod p) * x = -(b i : ZMod p) := eq_neg_of_add_eq_zero_left hi
+  calc -(b i : ZMod p) * (q i : ZMod p)⁻¹
+      = (q i : ZMod p) * x * (q i : ZMod p)⁻¹ := by rw [hqx]
+    _ = (q i : ZMod p)⁻¹ * ((q i : ZMod p) * x) := mul_comm _ _
+    _ = x := inv_mul_cancel_left₀ hqi x
+
+private lemma one_div_pow_le_div_log_pow {y : ℝ} (hy : 2 ≤ y) {w : ℕ} (hw : 1 ≤ w) :
+    1 / (w : ℝ) ^ w ≤ y / (Real.log y) ^ w := by
+  have hy_pos : 0 < y := by linarith
+  have hw_pos : (0 : ℝ) < (w : ℝ) := by exact_mod_cast hw
+  have hlogy_pos : 0 < Real.log y := Real.log_pos (by linarith)
+  have hlog_le : Real.log y ≤ (w : ℝ) * y ^ (1 / (w : ℝ)) := by
+    have h1 : Real.log (y ^ (1 / (w : ℝ))) ≤ y ^ (1 / (w : ℝ)) :=
+      (Real.log_le_sub_one_of_pos (Real.rpow_pos_of_pos hy_pos _)).trans (by linarith)
+    rw [Real.log_rpow hy_pos, one_div_mul_eq_div] at h1
+    exact (div_le_iff₀' hw_pos).mp h1
+  have hpow_le : (Real.log y) ^ w ≤ (w : ℝ) ^ w * y := by
+    calc (Real.log y) ^ w ≤ ((w : ℝ) * y ^ (1 / (w : ℝ))) ^ w :=
+          pow_le_pow_left₀ hlogy_pos.le hlog_le w
+      _ = (w : ℝ) ^ w * y := by
+          rw [mul_pow, ← Real.rpow_natCast (_ ^ _) w, ← Real.rpow_mul hy_pos.le,
+            one_div_mul_cancel hw_pos.ne', Real.rpow_one]
+  rw [div_le_div_iff₀ (by positivity) (pow_pos hlogy_pos w)]
+  nlinarith [pow_pos hw_pos w]
+
+/-- **Halberstam–Richert linear-form sieve upper bound** (Ding–Li, Lemma 3.2):
 let $g \in \mathbb{N}$ and $q_i, b_i \in \mathbb{Z}$ ($1 \le i \le g$) satisfy
 $E = (\prod_i q_i) \prod_{h < s} (q_h b_s - q_s b_h) \ne 0$ and $b_i \ne 0$ for all $i$. Then there
 exists $C > 0$ depending only on $g$ such that for all $y \ge 2$,
@@ -631,7 +437,6 @@ $$\#\{p \le y : q_i p + b_i \in \mathbb{P},\ 1 \le i \le g\} \le
 theorem primeLinearFormsCount_le_eulerProd_mul_div_log (g : ℕ) :
     ∃ C : ℝ, 0 < C ∧ ∀ {q b : Fin g → ℤ},
       Int.linearFormDiscriminant g q b ≠ 0 → (∀ i : Fin g, b i ≠ 0) →
-        (∀ i : Fin g, IsCoprime (q i) (b i)) →
         ∀ y : ℝ, 2 ≤ y →
           (Int.primeLinearFormsCount g q b y : ℝ) ≤
             C *
@@ -641,7 +446,7 @@ theorem primeLinearFormsCount_le_eulerProd_mul_div_log (g : ℕ) :
                 ((1 : ℝ) - 1 / (p : ℝ)) ^ (-1 : ℤ)) *
               (y / (Real.log y) ^ (g + 1)) := by
   rcases eq_or_ne g 0 with rfl | hg0
-  · refine ⟨8, by norm_num, fun {q b} _ _ _ y hy ↦ ?_⟩
+  · refine ⟨8, by norm_num, fun {q b} _ _ y hy ↦ ?_⟩
     have hdisc0 : Int.linearFormDiscriminant 0 q b = 1 := by
       have : IsEmpty {p : Fin 0 × Fin 0 // p.1 < p.2} := ⟨fun ⟨⟨i, _⟩, _⟩ ↦ Fin.elim0 i⟩
       simp [Int.linearFormDiscriminant_def]
@@ -685,13 +490,9 @@ theorem primeLinearFormsCount_le_eulerProd_mul_div_log (g : ℕ) :
     ((6 * (w : ℝ)) ^ (3 * w) * ((3 * w).factorial : ℝ))
   let C_lin : ℝ := (w : ℝ) * ((2 * (w : ℝ)) ^ w * (w.factorial : ℝ))
   let C_tot : ℝ := C_fact * ((4 * (w : ℝ) ^ 2) ^ w + C_rem + C_lin)
-  refine ⟨C_tot, by positivity, fun {q b} hE hb hcop y hy ↦ ?_⟩
-  let a' : Fin w → ℤ := Fin.cons 1 q
-  let b' : Fin w → ℤ := Fin.cons 0 b
-  have hE_star : Int.primeLinearFormDiscriminant g q b ≠ 0 :=
-    (Int.primeLinearFormDiscriminant_ne_zero_iff g q b).mpr ⟨hb, hE⟩
-  let E_star_abs : ℕ := (Int.primeLinearFormDiscriminant g q b).natAbs
-  have hE_star_pos : 1 ≤ E_star_abs := Int.natAbs_pos.mpr hE_star
+  let C_noncop : ℝ := (4 : ℝ) ^ g * (w : ℝ) ^ w
+  refine ⟨max C_tot C_noncop, lt_of_lt_of_le (by positivity) (le_max_left _ _),
+    fun {q b} hE hb y hy ↦ ?_⟩
   let E_prod : ℝ :=
     (∏ p ∈ (Int.linearFormDiscriminant g q b).natAbs.primeFactors,
       ((1 : ℝ) - 1 / (p : ℝ)) ^ ((Int.linearFormSolutionCount g q b p : ℤ) - (g : ℤ))) *
@@ -701,6 +502,168 @@ theorem primeLinearFormsCount_le_eulerProd_mul_div_log (g : ℕ) :
   have hlog2 : 0 < Real.log 2 := Real.log_pos one_lt_two
   have hlogy_ge : Real.log 2 ≤ Real.log y := Real.log_le_log two_pos hy
   have hlogy_pos : 0 < Real.log y := lt_of_lt_of_le hlog2 hlogy_ge
+  have hE_prod_nn : 0 ≤ E_prod := by
+    refine mul_nonneg (Finset.prod_nonneg fun p hp ↦ ?_) (Finset.prod_nonneg fun p hp ↦ ?_)
+    · have hp2 : (2 : ℝ) ≤ (p : ℝ) := by
+        exact_mod_cast (Nat.prime_of_mem_primeFactors hp).two_le
+      exact zpow_nonneg (by rw [sub_nonneg, one_div]; exact inv_le_one_of_one_le₀ (by linarith)) _
+    · have hp2 : (2 : ℝ) ≤ (p : ℝ) := by
+        exact_mod_cast (Nat.prime_of_mem_primeFactors hp).two_le
+      exact zpow_nonneg (by rw [sub_nonneg, one_div]; exact inv_le_one_of_one_le₀ (by linarith)) _
+  have hgoal_eq :
+      max C_tot C_noncop * E_prod * (y / (Real.log y) ^ w) =
+        max C_tot C_noncop *
+          (∏ p ∈ (Int.linearFormDiscriminant g q b).natAbs.primeFactors,
+            ((1 : ℝ) - 1 / (p : ℝ)) ^ ((Int.linearFormSolutionCount g q b p : ℤ) - (g : ℤ))) *
+          (∏ p ∈ (∏ i : Fin g, b i).natAbs.primeFactors,
+            ((1 : ℝ) - 1 / (p : ℝ)) ^ (-1 : ℤ)) *
+          (y / (Real.log y) ^ (g + 1)) := by
+    dsimp [E_prod, w]; ring
+  have hq_ne0 : ∀ i : Fin g, q i ≠ 0 := by
+    have hq_prod : (∏ i : Fin g, q i) ≠ 0 := by
+      rw [Int.linearFormDiscriminant_def] at hE; exact left_ne_zero_of_mul hE
+    exact fun i ↦ Finset.prod_ne_zero_iff.mp hq_prod i (Finset.mem_univ i)
+  by_cases hcop : ∀ i : Fin g, IsCoprime (q i) (b i)
+  swap
+  · rw [← hgoal_eq]
+    obtain ⟨i₀, hnot_cop⟩ := not_forall.mp hcop
+    let d : ℕ := Int.gcd (q i₀) (b i₀)
+    have hd_ne1 : d ≠ 1 := fun hd1 ↦ hnot_cop ⟨Int.gcdA (q i₀) (b i₀), Int.gcdB (q i₀) (b i₀), by
+      have hbez := Int.gcd_eq_gcd_ab (q i₀) (b i₀)
+      rw [show Int.gcd (q i₀) (b i₀) = 1 from hd1, Nat.cast_one] at hbez
+      linarith⟩
+    have hd_ne0 : d ≠ 0 := fun hd0 ↦ hb i₀ ((Int.gcd_eq_zero_iff.mp hd0).2)
+    have hd2 : 2 ≤ d := by omega
+    have hcard_le1 : Int.primeLinearFormsCount g q b y ≤ 1 := by
+      rw [Int.primeLinearFormsCount_def]
+      refine Finset.card_le_one.mpr fun p₁ hp₁ p₂ hp₂ ↦ ?_
+      obtain ⟨r₁, hr₁, hform₁⟩ := (Int.mem_primeLinearFormsFinset_iff.mp hp₁).2.2 i₀
+      obtain ⟨r₂, hr₂, hform₂⟩ := (Int.mem_primeLinearFormsFinset_iff.mp hp₂).2.2 i₀
+      have hdvd₁ : d ∣ r₁ := Int.ofNat_dvd.mp
+        (hform₁ ▸ dvd_add ((Int.gcd_dvd_left (q i₀) (b i₀)).mul_right _)
+          (Int.gcd_dvd_right (q i₀) (b i₀)))
+      have hdvd₂ : d ∣ r₂ := Int.ofNat_dvd.mp
+        (hform₂ ▸ dvd_add ((Int.gcd_dvd_left (q i₀) (b i₀)).mul_right _)
+          (Int.gcd_dvd_right (q i₀) (b i₀)))
+      have hr₁_eq : d = r₁ := ((Nat.dvd_prime hr₁).mp hdvd₁).resolve_left hd_ne1
+      have hr₂_eq : d = r₂ := ((Nat.dvd_prime hr₂).mp hdvd₂).resolve_left hd_ne1
+      have hlin : q i₀ * (p₁ : ℤ) + b i₀ = q i₀ * (p₂ : ℤ) + b i₀ := by
+        rw [hform₁, hform₂, ← hr₁_eq, ← hr₂_eq]
+      have hpZ : (p₁ : ℤ) = (p₂ : ℤ) := mul_left_cancel₀ (hq_ne0 i₀) (by linarith)
+      exact_mod_cast hpZ
+    rcases (Int.primeLinearFormsFinset g q b y).eq_empty_or_nonempty with hemp | ⟨p₀, hp₀⟩
+    · have h0 : Int.primeLinearFormsCount g q b y = 0 := by
+        rw [Int.primeLinearFormsCount_def, hemp, Finset.card_empty]
+      rw [h0, Nat.cast_zero]
+      exact mul_nonneg (mul_nonneg (lt_of_lt_of_le (by positivity)
+        (le_max_left C_tot C_noncop)).le hE_prod_nn) (by positivity)
+    · let r : Fin g → ℕ := fun i ↦
+        Classical.choose ((Int.mem_primeLinearFormsFinset_iff.mp hp₀).2.2 i)
+      let Bad : Finset ℕ := Finset.univ.image r
+      let S_E := (Int.linearFormDiscriminant g q b).natAbs.primeFactors
+      have hE_split : (∏ p ∈ S_E, ((1 : ℝ) - 1 / (p : ℝ)) ^
+          ((Int.linearFormSolutionCount g q b p : ℤ) - (g : ℤ))) =
+          (∏ p ∈ S_E.filter (· ∈ Bad), ((1 : ℝ) - 1 / (p : ℝ)) ^
+            ((Int.linearFormSolutionCount g q b p : ℤ) - (g : ℤ))) *
+          (∏ p ∈ S_E.filter (· ∉ Bad), ((1 : ℝ) - 1 / (p : ℝ)) ^
+            ((Int.linearFormSolutionCount g q b p : ℤ) - (g : ℤ))) :=
+        (Finset.prod_filter_mul_prod_filter_not S_E (· ∈ Bad) _).symm
+      have hBad_part : (1 / 4 : ℝ) ^ g ≤ ∏ p ∈ S_E.filter (· ∈ Bad),
+          ((1 : ℝ) - 1 / (p : ℝ)) ^ ((Int.linearFormSolutionCount g q b p : ℤ) - (g : ℤ)) := by
+        have hterm : ∀ p ∈ S_E.filter (· ∈ Bad), (1 / 4 : ℝ) ≤
+            ((1 : ℝ) - 1 / (p : ℝ)) ^ ((Int.linearFormSolutionCount g q b p : ℤ) - (g : ℤ)) := by
+          intro p hp
+          have hp_pr := Nat.prime_of_mem_primeFactors (Finset.mem_filter.mp hp).1
+          have hp2R : (2 : ℝ) ≤ (p : ℝ) := by exact_mod_cast hp_pr.two_le
+          have hpos : 0 < 1 - 1 / (p : ℝ) := by
+            rw [sub_pos, one_div]; exact inv_lt_one_of_one_lt₀ (by linarith)
+          have hle1 : 1 - 1 / (p : ℝ) ≤ 1 := sub_le_self 1 (by positivity)
+          have hsol_le : Int.linearFormSolutionCount g q b p ≤ p := by
+            rw [Int.linearFormSolutionCount_def]
+            exact (Finset.card_filter_le _ _).trans_eq (Finset.card_range p)
+          calc (1 / 4 : ℝ) ≤ (1 - 1 / (p : ℝ)) ^ p := one_div_four_le_one_sub_inv_pow hp_pr.two_le
+            _ = (1 - 1 / (p : ℝ)) ^ (p : ℤ) := (zpow_natCast _ p).symm
+            _ ≤ (1 - 1 / (p : ℝ)) ^ ((Int.linearFormSolutionCount g q b p : ℤ) - (g : ℤ)) :=
+                zpow_le_zpow_right_of_le_one₀ hpos hle1 (by omega)
+        have hprod_le : ∀ (T : Finset ℕ), (∀ p ∈ T, (1 / 4 : ℝ) ≤
+            ((1 : ℝ) - 1 / (p : ℝ)) ^ ((Int.linearFormSolutionCount g q b p : ℤ) - (g : ℤ))) →
+            ∏ _p ∈ T, (1 / 4 : ℝ) ≤ ∏ p ∈ T, ((1 : ℝ) - 1 / (p : ℝ)) ^
+              ((Int.linearFormSolutionCount g q b p : ℤ) - (g : ℤ)) := by
+          intro T hT
+          induction T using Finset.induction_on with
+          | empty => simp
+          | insert a s ha ih =>
+            rw [Finset.prod_insert ha, Finset.prod_insert ha]
+            exact mul_le_mul (hT a (Finset.mem_insert_self a s))
+              (ih fun p hp ↦ hT p (Finset.mem_insert_of_mem hp))
+              (Finset.prod_nonneg fun _ _ ↦ by norm_num)
+              ((by norm_num : (0 : ℝ) ≤ 1 / 4).trans (hT a (Finset.mem_insert_self a s)))
+        calc (1 / 4 : ℝ) ^ g
+            ≤ (1 / 4 : ℝ) ^ (S_E.filter (· ∈ Bad)).card :=
+              pow_le_pow_of_le_one (by norm_num) (by norm_num)
+                ((Finset.card_le_card (fun p hp ↦ (Finset.mem_filter.mp hp).2)).trans
+                  ((Finset.card_image_le).trans_eq (Finset.card_fin g)))
+          _ = ∏ _p ∈ S_E.filter (· ∈ Bad), (1 / 4 : ℝ) := by simp
+          _ ≤ ∏ p ∈ S_E.filter (· ∈ Bad), ((1 : ℝ) - 1 / (p : ℝ)) ^
+                ((Int.linearFormSolutionCount g q b p : ℤ) - (g : ℤ)) :=
+              hprod_le _ hterm
+      have hGood_part : (1 : ℝ) ≤ ∏ p ∈ S_E.filter (· ∉ Bad),
+          ((1 : ℝ) - 1 / (p : ℝ)) ^ ((Int.linearFormSolutionCount g q b p : ℤ) - (g : ℤ)) := by
+        refine Finset.prod_induction _ (fun x : ℝ ↦ 1 ≤ x)
+          (fun _ _ ha hb ↦ one_le_mul_of_one_le_of_one_le ha hb) le_rfl fun p hp ↦ ?_
+        rw [Finset.mem_filter] at hp
+        have hp_pr := Nat.prime_of_mem_primeFactors hp.1
+        have hp2R : (2 : ℝ) ≤ (p : ℝ) := by exact_mod_cast hp_pr.two_le
+        have hpos : 0 < 1 - 1 / (p : ℝ) := by
+          rw [sub_pos, one_div]; exact inv_lt_one_of_one_lt₀ (by linarith)
+        have hnc : ∀ i : Fin g, ¬ ((p : ℤ) ∣ q i ∧ (p : ℤ) ∣ b i) := by
+          intro i ⟨hpq, hpb⟩
+          have hr_spec := Classical.choose_spec ((Int.mem_primeLinearFormsFinset_iff.mp hp₀).2.2 i)
+          have hpr : p ∣ r i := Int.ofNat_dvd.mp
+            (hr_spec.2 ▸ dvd_add (hpq.mul_right _) hpb)
+          have hpeq : p = r i := ((Nat.dvd_prime hr_spec.1).mp hpr).resolve_left hp_pr.ne_one
+          exact hp.2 (Finset.mem_image.mpr ⟨i, Finset.mem_univ i, hpeq.symm⟩)
+        have hsol_le := linearFormSolutionCount_le_of_not_common_dvd hp_pr hnc
+        exact one_le_zpow_of_nonpos₀ hpos (sub_le_self 1 (by positivity)) (by omega)
+      have hB_part : (1 : ℝ) ≤ ∏ p ∈ (∏ i : Fin g, b i).natAbs.primeFactors,
+          ((1 : ℝ) - 1 / (p : ℝ)) ^ (-1 : ℤ) := by
+        refine Finset.prod_induction _ (fun x : ℝ ↦ 1 ≤ x)
+          (fun _ _ ha hb ↦ one_le_mul_of_one_le_of_one_le ha hb) le_rfl fun p hp ↦ ?_
+        have hp2R : (2 : ℝ) ≤ (p : ℝ) := by
+          exact_mod_cast (Nat.prime_of_mem_primeFactors hp).two_le
+        have hpos : 0 < 1 - 1 / (p : ℝ) := by
+          rw [sub_pos, one_div]; exact inv_lt_one_of_one_lt₀ (by linarith)
+        exact one_le_zpow_of_nonpos₀ hpos (sub_le_self 1 (by positivity)) (by decide)
+      have hBad_nn : 0 ≤ ∏ p ∈ S_E.filter (· ∈ Bad), ((1 : ℝ) - 1 / (p : ℝ)) ^
+          ((Int.linearFormSolutionCount g q b p : ℤ) - (g : ℤ)) :=
+        (by positivity : (0 : ℝ) ≤ (1 / 4 : ℝ) ^ g).trans hBad_part
+      have hE_ge : (1 / 4 : ℝ) ^ g ≤ E_prod := by
+        dsimp [E_prod]; rw [hE_split]
+        have h12 := (mul_one _).symm.trans_le (mul_le_mul hBad_part hGood_part zero_le_one hBad_nn)
+        exact (mul_one _).symm.trans_le
+          (mul_le_mul h12 hB_part zero_le_one (mul_nonneg hBad_nn (zero_le_one.trans hGood_part)))
+      have hy_ge := one_div_pow_le_div_log_pow hy hw_pos
+      have h1_le_noncop : 1 ≤ C_noncop * E_prod * (y / (Real.log y) ^ w) := by
+        calc (1 : ℝ) = ((4 : ℝ) * (1 / 4)) ^ g * ((w : ℝ) ^ w * (1 / (w : ℝ) ^ w)) := by
+              rw [mul_one_div_cancel (pow_pos (by positivity : (0 : ℝ) < w) w).ne', mul_one]
+              norm_num
+          _ = C_noncop * ((1 / 4 : ℝ) ^ g) * (1 / (w : ℝ) ^ w) := by
+              dsimp [C_noncop]; rw [mul_pow]; ring
+          _ ≤ C_noncop * E_prod * (y / (Real.log y) ^ w) := by gcongr
+      exact (by exact_mod_cast hcard_le1 : (Int.primeLinearFormsCount g q b y : ℝ) ≤ 1).trans
+        (h1_le_noncop.trans (mul_le_mul_of_nonneg_right
+          (mul_le_mul_of_nonneg_right (le_max_right C_tot C_noncop) hE_prod_nn) (by positivity)))
+  suffices hbound_cop : (Int.primeLinearFormsCount g q b y : ℝ) ≤
+      C_tot * E_prod * (y / (Real.log y) ^ w) by
+    rw [← hgoal_eq]
+    exact hbound_cop.trans (mul_le_mul_of_nonneg_right
+      (mul_le_mul_of_nonneg_right (le_max_left _ _) hE_prod_nn) (by positivity))
+  let a' : Fin w → ℤ := Fin.cons 1 q
+  let b' : Fin w → ℤ := Fin.cons 0 b
+  have hE_star : Int.primeLinearFormDiscriminant g q b ≠ 0 :=
+    (Int.primeLinearFormDiscriminant_ne_zero_iff g q b).mpr ⟨hb, hE⟩
+  let E_star_abs : ℕ := (Int.primeLinearFormDiscriminant g q b).natAbs
+  have hE_star_pos : 1 ≤ E_star_abs := Int.natAbs_pos.mpr hE_star
   let R : ℝ := y ^ (1 / (2 * (w : ℝ)))
   have hR_pos : 0 < R := Real.rpow_pos_of_pos hy_pos _
   have hR_gt1 : 1 < R := Real.one_lt_rpow (by linarith) (by positivity)
@@ -933,12 +896,7 @@ theorem primeLinearFormsCount_le_eulerProd_mul_div_log (g : ℕ) :
             dsimp [γ]; rw [ite_eq_right_iff.mpr (hnot_fact · |>.elim)]
             exact linearFormSolutionCount_cons_prime_eq hp_pr hnot_E
           have hδp : δ p = 0 := by dsimp [δ]; omega
-          have hd0 : d ≠ 0 := by have := (Finset.mem_Icc.mp hd).1; omega
-          have he_pos : 1 ≤ d.factorization p :=
-            Nat.Prime.factorization_pos_of_dvd hp_pr hd0 (Nat.dvd_of_mem_primeFactors hpd)
-          dsimp [multWeight]
-          rw [ite_eq_right_iff.mpr (hd0 · |>.elim)]
-          exact Finset.prod_eq_zero hpd (by simp [hδp, multiDivisorCount_zero_left])
+          exact multWeight_eq_zero_of_mem_primeFactors δ hpd hδp
       have hsum_le1 : (∑ d ∈ Finset.Icc 1 z, (multWeight δ d : ℝ) / (d : ℝ)) ≤
           ∑ d ∈ (Finset.Icc 1 z).filter (fun d : ℕ ↦ d.primeFactors ⊆ S_Δ),
             (multWeight δ d : ℝ) / (d : ℝ) := by
@@ -1141,14 +1099,10 @@ theorem primeLinearFormsCount_le_eulerProd_mul_div_log (g : ℕ) :
               have hu_eq : ∀ u ∈ U_w, (multWeight γ u : ℝ) / (u : ℝ) = (u : ℝ)⁻¹ := fun u hu ↦ by
                 have hu1 : 1 ≤ u := (Finset.mem_Icc.mp (Finset.mem_filter.mp hu).1).1
                 have hu_pf := (Finset.mem_filter.mp hu).2
-                have hmw_u : multWeight γ u = 1 := by
-                  dsimp [multWeight]
-                  rw [ite_eq_right_iff.mpr (by omega)]
-                  exact Finset.prod_eq_one fun p hp ↦ by
+                have hmw_u : multWeight γ u = 1 :=
+                  multWeight_eq_one_of_forall_mem_primeFactors γ hu1 fun p hp ↦ by
                     have hpf : p ∣ w.factorial := Nat.dvd_of_mem_primeFactors (hu_pf hp)
-                    have hγ1 : γ p = 1 := by dsimp [γ]; simp [hpf]
-                    rw [hγ1, multiDivisorCount_one]
-                    simp [Nat.one_le_pow _ _ (Nat.prime_of_mem_primeFactors hp).pos]
+                    dsimp [γ]; simp [hpf]
                 rw [hmw_u, Nat.cast_one, one_div]
               rw [Finset.sum_congr rfl hu_eq,
                 div_totient_eq_prod_primeFactors (Nat.factorial_ne_zero w)]
@@ -1443,10 +1397,6 @@ theorem primeLinearFormsCount_le_eulerProd_mul_div_log (g : ℕ) :
     rcases (hp.prime.dvd_finsetProd_iff id).mp hpP with ⟨r, hrS, hpr⟩
     have hpeq : p = r := ((Finset.mem_filter.mp hrS).2.1.dvd_iff_eq hp.ne_one).mp hpr |>.symm
     exact hpeq ▸ (Finset.mem_Icc.mp (Finset.mem_filter.mp hrS).1).2
-  have hq_ne0 : ∀ i : Fin g, q i ≠ 0 := by
-    have hq_prod : (∏ i : Fin g, q i) ≠ 0 := by
-      rw [Int.linearFormDiscriminant_def] at hE; exact left_ne_zero_of_mul hE
-    exact fun i ↦ Finset.prod_ne_zero_iff.mp hq_prod i (Finset.mem_univ i)
   have ha'_ne0 : ∀ i : Fin w, a' i ≠ 0 :=
     Fin.forall_fin_succ.mpr ⟨one_ne_zero, fun i ↦ by simpa [a'] using hq_ne0 i⟩
   have hsift1 : (Int.primeLinearFormsCount g q b y : ℝ) ≤
@@ -1482,11 +1432,64 @@ theorem primeLinearFormsCount_le_eulerProd_mul_div_log (g : ℕ) :
           mul_le_mul_of_nonneg_right (le_mul_of_one_le_left (by positivity) hprod_ge1)
             (by positivity)
         linarith
-    _ = C_tot *
-          (∏ p ∈ (Int.linearFormDiscriminant g q b).natAbs.primeFactors,
-            ((1 : ℝ) - 1 / (p : ℝ)) ^ ((Int.linearFormSolutionCount g q b p : ℤ) - (g : ℤ))) *
-          (∏ p ∈ (∏ i : Fin g, b i).natAbs.primeFactors,
+    _ = C_tot * E_prod * (y / (Real.log y) ^ w) := by dsimp [C_tot]; ring
+
+/-- Counterexample showing `∀ i, b i ≠ 0` is required in Lemma 3.2 (`Ding-Li.tex:331-345`):
+at $g = 1, q_0 = 1, b_0 = 0$, $E = 1 \neq 0$ and the count is $\pi(y) \gg y / \log y$, whereas
+Mathlib's totalized `Nat.primeFactors 0 = ∅` gives right-hand side $C y / (\log y)^2$. -/
+theorem not_primeLinearFormsCount_le_eulerProd_of_b_eq_zero :
+    ¬ ∃ C : ℝ, 0 < C ∧ ∀ y : ℝ, 2 ≤ y →
+      (Int.primeLinearFormsCount 1 (fun _ ↦ 1) (fun _ ↦ 0) y : ℝ) ≤
+        C *
+          (∏ p ∈ (Int.linearFormDiscriminant 1 (fun _ ↦ 1) (fun _ ↦ 0)).natAbs.primeFactors,
+            ((1 : ℝ) - 1 / (p : ℝ)) ^
+              ((Int.linearFormSolutionCount 1 (fun _ ↦ 1) (fun _ ↦ 0) p : ℤ) - (1 : ℤ))) *
+          (∏ p ∈ (∏ _i : Fin 1, (0 : ℤ)).natAbs.primeFactors,
             ((1 : ℝ) - 1 / (p : ℝ)) ^ (-1 : ℤ)) *
-          (y / (Real.log y) ^ (g + 1)) := by dsimp [C_tot, E_prod, w]; ring
+          (y / (Real.log y) ^ (1 + 1)) := by
+  rintro ⟨C, _, hbound⟩
+  have hlog2 : 0 < Real.log 2 := Real.log_pos one_lt_two
+  let n : ℕ := ⌈Real.exp (C / Real.log 2)⌉₊ + 4
+  have hn4 : 4 ≤ n := by omega
+  have hn_pos : (0 : ℝ) < (n : ℝ) := by exact_mod_cast (by omega : 0 < n)
+  have hlogn_pos : 0 < Real.log (n : ℝ) := Real.log_pos (by exact_mod_cast (by omega : 1 < n))
+  have h1 := hbound (n : ℝ) (by exact_mod_cast (by omega : 2 ≤ n))
+  have hdisc : Int.linearFormDiscriminant 1 (fun _ ↦ 1) (fun _ ↦ 0) = 1 := by
+    have : IsEmpty {p : Fin 1 × Fin 1 // p.1 < p.2} := ⟨fun ⟨⟨i, j⟩, hij⟩ ↦ by omega⟩
+    simp [Int.linearFormDiscriminant_def]
+  have hcnt : Int.primeLinearFormsCount 1 (fun _ ↦ 1) (fun _ ↦ 0) (n : ℝ) =
+      Nat.primeCounting n := by
+    rw [Int.primeLinearFormsCount_def]
+    have hset : Int.primeLinearFormsFinset 1 (fun _ ↦ 1) (fun _ ↦ 0) (n : ℝ) =
+        Nat.primesLE n := by
+      ext p
+      simp only [Int.mem_primeLinearFormsFinset_iff, Nat.mem_primesLE, Nat.floor_natCast,
+        one_mul, add_zero]
+      refine ⟨fun ⟨h1, h2⟩ ↦ ⟨h1.2, h2.1⟩, fun ⟨h1, h2⟩ ↦ ⟨⟨h2.one_le, h1⟩, h2, fun _ ↦ ?_⟩⟩
+      exact ⟨p, h2, rfl⟩
+    rw [hset, Nat.primesLE_card_eq_primeCounting]
+  rw [hcnt, hdisc] at h1
+  simp only [Int.natAbs_one, Nat.primeFactors_one, Finset.prod_empty, Finset.univ_unique,
+    Fin.default_eq_zero, Finset.prod_singleton, Int.natAbs_zero, Nat.primeFactors_zero,
+    mul_one] at h1
+  have hpi := Chebyshev.pi_ge_of_four_le hn4
+  have hle : (n : ℝ) * Real.log 2 / Real.log (n : ℝ) ≤
+      C * ((n : ℝ) / (Real.log (n : ℝ)) ^ 2) := hpi.trans h1
+  have hmul : (n : ℝ) * (Real.log (n : ℝ) * Real.log 2) ≤ (n : ℝ) * C := by
+    have := mul_le_mul_of_nonneg_right hle (pow_pos hlogn_pos 2).le
+    have h1_eq : (n : ℝ) * Real.log 2 / Real.log (n : ℝ) * (Real.log (n : ℝ)) ^ 2 =
+        (n : ℝ) * (Real.log (n : ℝ) * Real.log 2) := by field_simp [hlogn_pos.ne']
+    have h2_eq : C * ((n : ℝ) / (Real.log (n : ℝ)) ^ 2) * (Real.log (n : ℝ)) ^ 2 = (n : ℝ) * C := by
+      field_simp [hlogn_pos.ne']
+    linarith
+  have hlog_le_C : Real.log (n : ℝ) * Real.log 2 ≤ C := le_of_mul_le_mul_left hmul hn_pos
+  have hexp_lt : Real.exp (C / Real.log 2) < (n : ℝ) := by
+    have hceil : Real.exp (C / Real.log 2) ≤ (⌈Real.exp (C / Real.log 2)⌉₊ : ℝ) := Nat.le_ceil _
+    have h4 : (n : ℝ) = (⌈Real.exp (C / Real.log 2)⌉₊ : ℝ) + 4 := by push_cast [n]; rfl
+    linarith
+  have hlogn_gt : C / Real.log 2 < Real.log (n : ℝ) := by
+    simpa only [Real.log_exp] using Real.log_lt_log (Real.exp_pos _) hexp_lt
+  linarith [(div_lt_iff₀ hlog2).mp hlogn_gt]
+
 end LinearFormSieveBound
 end Papers.arxiv_2606_06118

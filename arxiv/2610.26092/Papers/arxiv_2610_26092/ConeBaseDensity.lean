@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Ben Gripaios, "Millicharged particles and
-   the degree-3 Prouhet-Tarry-Escott problem", arXiv:2610.26092 (v1),
+   the degree-3 Prouhet-Tarry-Escott problem", arXiv:2610.26092 (v2),
    https://arxiv.org/abs/2610.26092. Original paper copyright (c) 2026 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -40,7 +40,7 @@ irreducibility of the reduced diagonal cubic $\sum_{k=0}^{m-2} X_k^3 - (\sum_{k=
 over $\mathbb{R}$ for $m \ge 5$, and deduces Euclidean and projective Zariski density of
 $\mathbb{Q}$-points on $V(\sum v_i, \sum v_i^3)(\mathbb{R})$ (Footnote 5 and line 277 of Ben
 Gripaios, *Millicharged particles and the degree-3 Prouhet-Tarry-Escott problem*,
-`arXiv:2610.26092v1`), under standard Lean axioms.
+`arXiv:2610.26092v2`), under standard Lean axioms.
 
 ## Main declarations
 
@@ -57,7 +57,7 @@ Gripaios, *Millicharged particles and the degree-3 Prouhet-Tarry-Escott problem*
 
 ## Source correspondence
 
-* `millicharge.tex` (`arXiv:2610.26092v1`), Footnote 5
+* `millicharge.tex` (`arXiv:2610.26092v2`), Footnote 5
   (line 246) and lines 275–277.
 -/
 

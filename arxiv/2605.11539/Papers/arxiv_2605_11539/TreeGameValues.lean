@@ -1,7 +1,7 @@
 module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Omer Angel, Gourab Ray, Yinon Spinka, "A
-   noisy min-max game on trees", arXiv:2605.11539, https://arxiv.org/abs/2605.11539. Original
+   noisy min-max game on trees", arXiv:2605.11539v1, https://arxiv.org/abs/2605.11539. Original
    paper copyright (c) 2026 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -20,21 +20,21 @@ import Mathlib.Tactic
 # Cookie Probability Space, Game Values, and Extensive-Form Saddle-Point Equivalence
 
 This module defines the i.i.d. uniform $\{\pm 1\}$ edge cookie measure on the infinite $d$-ary tree
-$\mathbb{T}_d$ (`CookieSpace`, `cookieMeasure`), establishes its measure-preserving symmetries
-(`cookieFlip`, `subtreeShift`), defines the recursive finite-horizon game values $V_n(v)$,
+$\mathbb{T}_d$ (`CookieSpace`, `cookieBaseMeasure`, `cookieMeasure`), establishes its
+measure-preserving symmetries (`cookieFlip`, `subtreeShift`), defines the recursive finite-horizon
 $V'_n(v)$, and $V_n^\tau(v)$, and proves their parity, locality, distributional invariance,
 boundary monotonicity/stability bounds, and two-player extensive-form saddle-point equivalence
 under standard Lean axioms.
 
 ## Main declarations
 
-* `Papers.«arxiv-2605.11539».CookieSpace`, `cookieBaseMeasure`, `cookieMeasure`, `edgeCookie`,
+* `Papers.arxiv_2605_11539.CookieSpace`, `cookieBaseMeasure`, `cookieMeasure`, `edgeCookie`,
   `childCookie`, `cookieFlip`, `subtreeShift`: i.i.d. uniform $\{\pm 1\}$ edge cookies on
   $\mathbb{T}_d$ and their measure-preserving transformations.
-* `Papers.«arxiv-2605.11539».horizonGameValue`, `gameValueAt`, `gameValue`,
+* `Papers.arxiv_2605_11539.horizonGameValue`, `gameValueAt`, `gameValue`,
   `oddHorizonGameValueAt`, `boundaryGameValueAt`: finite-horizon min-max game values on
   $\mathbb{T}_d$.
-* `Papers.«arxiv-2605.11539».Player1Strategy`, `Player2Strategy`, `playGame`, `strategyPayoff`,
+* `Papers.arxiv_2605_11539.Player1Strategy`, `Player2Strategy`, `playGame`, `strategyPayoff`,
   `gameValue_eq_saddle_point`: extensive-form zero-sum game formulation and minimax
   characterization.
 

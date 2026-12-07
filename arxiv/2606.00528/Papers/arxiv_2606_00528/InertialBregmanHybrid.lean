@@ -20,7 +20,7 @@ import TauCeti.Analysis.Normed.Module.Dual.Reflexive.Basic
 This module formalizes the Section 4 inertial Bregman-projection hybrid shrinking algorithm and
 its strong convergence theorem for Markjoe O. Uba's *Perturbation-resilient inertial
 Krasnosel'skii-type hybrid retractions for generalized nonexpansive mappings*
-(`arXiv:2606.00528v2`) under standard Lean axioms.
+(`arXiv:2606.00528v3`) under standard Lean axioms.
 
 ## Main declarations
 
@@ -37,7 +37,7 @@ Krasnosel'skii-type hybrid retractions for generalized nonexpansive mappings*
 
 ## Source correspondence
 
-- `Inertial_Bregman-Fejer__Arxiv_v2.tex` (`arXiv:2606.00528v2`),
+- `Inertial_Bregman-Fejer__Arxiv_v2.tex` (`arXiv:2606.00528v3`),
   Section 4: `\label{eq:bregman-algorithm}`, `\label{eq:bregman-residual}`.
 
 ## Formalization Notes

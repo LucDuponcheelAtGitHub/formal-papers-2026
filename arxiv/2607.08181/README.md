@@ -1,23 +1,25 @@
-# Finite Convergence of the Modal μ-Calculus on Almost-Periodic Words (`arXiv:2607.08181`)
+# Finite Convergence of the Modal μ-Calculus on Almost-Periodic Words (`arXiv:2607.08181v1`)
+
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
 
 Lean 4 (`v4.36.0`) formalization of Fabian Lehr and Florian Bruse, *"Finite Convergence of the
-Modal μ-Calculus on Almost-Periodic Words"* (`arXiv:2607.08181`), proved unconditionally under
-standard Lean axioms with zero `sorry`s and zero megatheorem axioms.
+Modal μ-Calculus on Almost-Periodic Words"* (`arXiv:2607.08181v1`), proved unconditionally under
+standard Lean axioms with zero `sorry`s.
 
 ## Source & Attribution
 
 - **Title**: *Finite Convergence of the Modal Mu-Calculus on Almost-Periodic Words*
 - **Author(s)**: Fabian Lehr, Florian Bruse
 - **Copyright**: Copyright © 2026 Fabian Lehr, Florian Bruse (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2607.08181 (`arXiv:2607.08181`)
+- **Source**: https://arxiv.org/abs/2607.08181 (`arXiv:2607.08181v1`)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` are an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
 
 ## Overview of Formalized Results
 
-All definitions and theorems live inside `namespace Papers.arxiv_2607_08181` and are re-exported
-from [`Papers/arxiv_2607_08181.lean`](Papers/arxiv_2607_08181/) (modules under `Papers/arxiv_2607_08181/`).
+All definitions and theorems live inside `namespace Papers.arxiv_2607_08181` across the modules
+under [`Papers/arxiv_2607_08181/`](Papers/arxiv_2607_08181/).
 Canonical upstream carriers are reused throughout: `Cslib.ωSequence`, `Cslib.ωLanguage`,
 `Cslib.ωLanguage.IsRegular`, `Cslib.Automata.NA.Buchi`, `Cslib.LTS.OmegaExecution`, `Language`,
 `RegularExpression`, `InformationTheory.IsPrefixFree`, `OrderHom.lfp`/`OrderHom.gfp`,
@@ -72,12 +74,12 @@ Canonical upstream carriers are reused throughout: `Cslib.ωSequence`, `Cslib.ω
 
 ## Formalization Notes
 
-Three minor formulation discrepancies in the compiled source preprint (`arXiv:2607.08181`) were
+Three minor formulation discrepancies in the compiled source preprint (`arXiv:2607.08181v1`) were
 identified during formalization. In each case, the literal statement is refuted by an unconditional
 counterexample theorem under standard Lean axioms, and the intended corrected statement is proved
 and used throughout all downstream results.
 
-1. **Lemma 7 (`main.tex:374`, `arXiv:2607.08181`)**:
+1. **Lemma 7 (`main.tex:374`, `arXiv:2607.08181v1`)**:
    The printed statement concludes that $L^* L \cap F(w)$ is finite under the hypothesis that $L$
    and $L'$ are finite and $L^* L'$ is prefix-free, whereas the proof (`main.tex:377-405`) and all
    downstream applications (Lemma 14, Theorem 15) establish and use
@@ -88,7 +90,7 @@ and used throughout all downstream results.
    - Repaired theorem: `Papers.arxiv_2607_08181.lemma_fac_finite` (`Words.lean`), proving
      `Set.Finite (L∗ * L' ⊓ factors w)`.
 
-2. **Definition 9 (`main.tex:434`, `arXiv:2607.08181`)**:
+2. **Definition 9 (`main.tex:434`, `arXiv:2607.08181v1`)**:
    The transition update in Definition 9 requires a self-loop $(q, r_2, q) \in \delta$ in order to
    add bypass transitions $(p, r_1 r_2^* r_3, p')$. When the eliminated state $q$ has no self-loop,
    no bypass transition is added, so paths traversing $q$ once are lost and language preservation
@@ -98,7 +100,7 @@ and used throughout all downstream results.
      `(p, r₁ * r₃, p')` when `q` has no self-loop and `(p, r₁ * r₂.star * r₃, p')` when `(q, r₂, q) ∈ δ`)
      and `Papers.arxiv_2607_08181.convStep_lang_eq` / `exists_conv_to_init_final` (`NFAreg.lean`).
 
-3. **Remark 17 (`main.tex:608-611`, `arXiv:2607.08181`)**:
+3. **Remark 17 (`main.tex:608-611`, `arXiv:2607.08181v1`)**:
    The literal wording states that any ω-regular expression $\bigcup_{i=0}^{n-1} r_i s_i^\omega$
    can be rewritten into a single expression $r \Sigma^\omega$ agreeing with it simultaneously on
    the entire set of almost-periodic words. Because $r \Sigma^\omega$ is open in the Cantor
@@ -111,3 +113,18 @@ and used throughout all downstream results.
    on $w$ and every suffix $w^i$ of $w$.
    - Disproof of uniform literal reading: `Papers.arxiv_2607_08181.remark_nf_literal_false` (`OmegaNormalForm.lean`).
    - Repaired per-word normal form: `Papers.arxiv_2607_08181.remark_nf_per_word` (`OmegaNormalForm.lean`).
+
+4. **Lean representation and typeclass conventions**:
+   - **Distinct outgoing transitions in `NFAreg.IsGood`** (`NFAreg.lean`): Item 3 of Definition 11
+     (`main.tex:472`) is stated for distinct outgoing transitions `(r₁, q₁) ≠ (r₂, q₂)` rather than
+     literally for all $r_1, r_2 \in \mathrm{out}(q)$, matching the intended disjointness condition
+     used in Lemma 13 (`main.tex:529-531`; self-comparison $r_1 = r_2$ would otherwise force all
+     outgoing languages to be empty).
+   - **Total `step` ignored on `final` states in `TrivialAutomaton`** (`TrivialAutomata.lean`):
+     `step : Q → α → Q` is a total function on `Q` whose transitions out of `final` states are
+     ignored by `StopsAtFrom`, `StopsOnList`, `HasFiniteRunFrom`, and `HasBoundedRuns`, faithfully
+     modeling a transition function deterministic on $Q \setminus F$ (`main.tex:214-220, 338`).
+   - **Canonical typeclasses**: `[Primcodable α]` is used for computability (`EffectivelyConstructible`,
+     `EffectivelyAlmostPeriodic` in `Words.lean`, and Proposition 16 in `Decidability.lean`), and
+     `[Inhabited α]` is required by `Cslib`'s `^ω` (`omegaPow`) in `omegaRegexLang` and Remark 17
+     (`OmegaNormalForm.lean`).

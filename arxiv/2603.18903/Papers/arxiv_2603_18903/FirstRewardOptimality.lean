@@ -12,7 +12,7 @@ module
 
 public import «Papers».arxiv_2603_18903.AuxiliaryMDP
 public import PaperLib.Optimization.Control.DiscountedMDP
-public import Mathlib.Data.Real.Basic
+public import Mathlib.Basic.Real.Basic
 public import Mathlib.Data.Finset.Basic
 
 import Mathlib.Algebra.BigOperators.Group.Finset.Basic
@@ -22,16 +22,14 @@ import Mathlib.Tactic.NormNum
 import Mathlib.Tactic.Ring
 
 /-!
-# Optimal Policy Characterization for Hitting-Time Reward `r̂₁` (Theorem 2.4)
+# Optimal Policy Characterization for Hitting-Time Reward `r̂₁` (Theorem 2.2)
 
-Formalizes Theorem 2.4 (`\label{thm1}`) and Section 3.1 (`lines 747–885`) of Baldassarri and
-de Jongh (`arXiv:2603.18903`):
+Formalizes Theorem 2.2 (`Final_2.0__October_2025_.tex:713-723`) and Section 3.1 (`lines 747–885`)
+of Baldassarri and de Jongh (`arXiv:2603.18903v1`):
 
 1. **Closed-form optimal value function** `optValue1 L lam`: exact rational-power solution of
-   the Bellman optimality equations for `auxMDP1 L lam` (equations
-   `\eqref{pi1_rec1}`–`\eqref{pi1_rec4}`, `\eqref{pi1_LLmin2}`, `\eqref{pi1_Lmin2Lmin2}`,
-   `\eqref{pi1_Lmin2Lmin3}`, `\eqref{pi1_LLmin3}`, `\eqref{pi1_Lmin3Lmin3}`,
-   `\eqref{pi1_Lmin3Lmin4}`).
+   the Bellman optimality equations for `auxMDP1 L lam` (equations `(3.1)–(3.4)` and
+   `(3.15)–(3.21)`).
 2. **Boundary-consistent optimal action correspondence** `optActions1 L`: assigns `{0}` at
    `(L, L)`, `{b₁}` on `i = L` (`j ≤ L - 2`) and `j = 2` (`3 ≤ i ≤ L - 2`), `{b₂}` on `j = L`
    (`i ≤ L - 2`) and `i = 2` (`3 ≤ j ≤ L - 2`), `{b₁', b₂'}` at `(2, 2)`, and `{b₁, b₂}` on
@@ -43,28 +41,28 @@ de Jongh (`arXiv:2603.18903`):
 
 ## Main declarations
 
-- `Papers.«arxiv-2603.18903».stepRatio1`, `Papers.«arxiv-2603.18903».optValue1`: Closed-form
+- `Papers.arxiv_2603_18903.stepRatio1`, `Papers.arxiv_2603_18903.optValue1`: Closed-form
   optimal value function `v^*_λ` for `r̂₁`.
-- `Papers.«arxiv-2603.18903».optActions1`: Boundary-consistent optimal action set `A^*_1(s)`.
-- `Papers.«arxiv-2603.18903».optActions1_subset_auxAvail`,
-  `Papers.«arxiv-2603.18903».bellmanOptOp_optValue1_eq`,
-  `Papers.«arxiv-2603.18903».optimalActions_auxMDP1_eq`,
-  `Papers.«arxiv-2603.18903».thm1_optimal_policy_iff`: Full characterization of optimal policies
+- `Papers.arxiv_2603_18903.optActions1`: Boundary-consistent optimal action set `A^*_1(s)`.
+- `Papers.arxiv_2603_18903.optActions1_subset_auxAvail`,
+  `Papers.arxiv_2603_18903.bellmanOptOp_optValue1_eq`,
+  `Papers.arxiv_2603_18903.optimalActions_auxMDP1_eq`,
+  `Papers.arxiv_2603_18903.thm1_optimal_policy_iff`: Full characterization of optimal policies
   under `r̂₁`.
-- `Papers.«arxiv-2603.18903».not_thm1_literal_boundary_example`: Boundary availability
+- `Papers.arxiv_2603_18903.not_thm1_literal_boundary_example`: Boundary availability
   counterexample at `(2, 2)`.
 
 ## Source correspondence
 
-Anchored to `Final_2.0__October_2025_.tex` (`arXiv:2603.18903`):
-- Theorem 2.4 (`\label{thm1}`, lines 713–723): `optActions1`, `thm1_optimal_policy_iff`.
-- Section 3.1 (`lines 747–885`, equations `\eqref{pi1_rec1}`–`\eqref{pi1_Lmin3Lmin4}`):
+Anchored to `Final_2.0__October_2025_.tex` (`arXiv:2603.18903v1`):
+- Theorem 2.2 (lines 713–723): `optActions1`, `thm1_optimal_policy_iff`.
+- Section 3.1 (lines 747–885, equations `(3.1)–(3.21)`):
   `optValue1`, `bellmanOptOp_optValue1_eq`, `optimalActions_auxMDP1_eq`.
 
 ## Formalization Notes
 
-Theorem 2.4 (`\label{thm1}`, lines 716–721) omits `(L, L)` (where `Â(L, L) = {0}`) and assigns
-`{b₁, b₂}` on `i = 2` or `j = 2` despite `b₁ ∉ Â(2, j)` and `b₂ ∉ Â(i, 2)` in `(2.21a)`;
+Theorem 2.2 (lines 716–721) omits `(L, L)` (where `Â(L, L) = {0}`) and assigns `{b₁, b₂}` on
+`i = 2` or `j = 2` despite `b₁ ∉ Â(2, j)` and `b₂ ∉ Â(i, 2)` in Section 2.3 (lines 575–585);
 `optActions1` intersects with `Â(s)`, while `not_thm1_literal_boundary_example` and
 `not_thm1_literal` record the literal boundary incompatibility.
 -/
@@ -74,11 +72,15 @@ public section
 namespace Papers.arxiv_2603_18903
 
 open Optimization
+open scoped Papers.arxiv_2603_18903 Papers.arxiv_2603_18903.AuxAction
 
 /-- Geometric step ratio `α(λ) = 5λ / (7 - 2λ)` appearing in the recursive value function
 expressions of Section 3.1. -/
 noncomputable def stepRatio1 (lam : ℝ) : ℝ :=
   (5 * lam) / (7 - 2 * lam)
+
+theorem stepRatio1_def (lam : ℝ) :
+    stepRatio1 lam = (5 * lam) / (7 - 2 * lam) := by rfl
 
 theorem stepRatio1_pos {lam : ℝ} (hlam0 : 0 < lam) (hlam1 : lam < 1) :
     0 < stepRatio1 lam := by
@@ -102,6 +104,21 @@ noncomputable def optValue1 (L : ℕ) (lam : ℝ) (s : AuxState L) : ℝ :=
     (36 * lam ^ 2 / ((1 - lam) * (7 - lam) ^ 2)) *
       (stepRatio1 lam) ^ ((L - 2 - s.i) + (L - 2 - s.j))
 
+theorem optValue1_def (L : ℕ) (lam : ℝ) (s : AuxState L) :
+    optValue1 L lam s =
+      if s.i = L ∧ s.j = L then
+        1 / (1 - lam)
+      else if s.i = L then
+        (6 * lam / ((1 - lam) * (7 - lam))) * (stepRatio1 lam) ^ (L - 2 - s.j)
+      else if s.j = L then
+        (6 * lam / ((1 - lam) * (7 - lam))) * (stepRatio1 lam) ^ (L - 2 - s.i)
+      else if s.i = 2 ∧ s.j = 2 then
+        (lam / (2 - lam)) * (36 * lam ^ 2 / ((1 - lam) * (7 - lam) ^ 2)) *
+          (stepRatio1 lam) ^ (2 * L - 9)
+      else
+        (36 * lam ^ 2 / ((1 - lam) * (7 - lam) ^ 2)) *
+          (stepRatio1 lam) ^ ((L - 2 - s.i) + (L - 2 - s.j)) := by rfl
+
 theorem optValue1_swap (L : ℕ) (lam : ℝ) (s : AuxState L) :
     optValue1 L lam s.swap = optValue1 L lam s := by
   unfold optValue1
@@ -110,9 +127,9 @@ theorem optValue1_swap (L : ℕ) (lam : ℝ) (s : AuxState L) :
     by_cases hi2 : s.i = 2 <;> by_cases hj2 : s.j = 2 <;>
     simp_all [add_comm]
 
-/-- Boundary-consistent optimal action set `A^*_1(i, j)` for `r̂₁`, matching Theorem 2.4 on
-`3 ≤ i, j ≤ L - 2` and respecting the availability constraints of `(2.21a)` on `i = 2`, `j = 2`,
-and `(L, L)`. -/
+/-- Boundary-consistent optimal action set `A^*_1(i, j)` for `r̂₁`, matching Theorem 2.2 on
+`3 ≤ i, j ≤ L - 2` and respecting the availability constraints of Section 2.3 (lines 575–585) on
+`i = 2`, `j = 2`, and `(L, L)`. -/
 def optActions1 (L : ℕ) (s : AuxState L) : Finset AuxAction :=
   if s.i = L ∧ s.j = L then {AuxAction.zero}
   else if s.i = L then {AuxAction.b1}
@@ -121,6 +138,16 @@ def optActions1 (L : ℕ) (s : AuxState L) : Finset AuxAction :=
   else if s.i = 2 then {AuxAction.b2}
   else if s.j = 2 then {AuxAction.b1}
   else {AuxAction.b1, AuxAction.b2}
+
+theorem optActions1_def (L : ℕ) (s : AuxState L) :
+    optActions1 L s =
+      if s.i = L ∧ s.j = L then {AuxAction.zero}
+      else if s.i = L then {AuxAction.b1}
+      else if s.j = L then {AuxAction.b2}
+      else if s.i = 2 ∧ s.j = 2 then {AuxAction.b1', AuxAction.b2'}
+      else if s.i = 2 then {AuxAction.b2}
+      else if s.j = 2 then {AuxAction.b1}
+      else {AuxAction.b1, AuxAction.b2} := by rfl
 
 theorem optActions1_nonempty (L : ℕ) (s : AuxState L) :
     (optActions1 L s).Nonempty := by
@@ -752,10 +779,11 @@ theorem optimalActions_auxMDP1_eq {L : ℕ} (hL : 5 ≤ L) {lam : ℝ} (hlam0 : 
   · intro hmem
     exact ⟨optActions1_subset_auxAvail L s hmem, qValue_optValue1_eq_of_mem hL hlam0 hlam1 s hmem⟩
 
-/-- **Theorem 2.4 (`\label{thm1}`)** — Exact characterization of optimal policies for the
-efficiency reward `r̂₁`: for all `5 ≤ L` and `λ ∈ (0, 1)`, a stationary deterministic decision
-rule `d* : AuxState L → AuxAction` is optimal in `auxMDP1 L λ` if and only if
-`d*(s) ∈ optActions1 L s` for every state `s ∈ Ŝ` (with optimal value function `optValue1 L λ`). -/
+/-- **Theorem 2.2 (`Final_2.0__October_2025_.tex:713-723`)** — Exact characterization of optimal
+policies for the efficiency reward `r̂₁`: for all `5 ≤ L` and `λ ∈ (0, 1)`, a stationary
+deterministic decision rule `d* : AuxState L → AuxAction` is optimal in `auxMDP1 L λ` if and
+only if `d*(s) ∈ optActions1 L s` for every state `s ∈ Ŝ` (with optimal value function
+`optValue1 L λ`). -/
 theorem thm1_optimal_policy_iff {L : ℕ} (hL : 5 ≤ L) {lam : ℝ} (hlam0 : 0 < lam)
     (hlam1 : lam < 1) (dStar : AuxState L → AuxAction) :
     (auxMDP1 L lam hL hlam0.le hlam1).IsOptimal dStar ↔ ∀ s, dStar s ∈ optActions1 L s := by
@@ -775,9 +803,10 @@ theorem thm1_optimal_policy_iff {L : ℕ} (hL : 5 ≤ L) {lam : ℝ} (hlam0 : 0 
     rw [optimalActions_auxMDP1_eq hL hlam0 hlam1 s]
     exact hmem s
 
-/-- Boundary counterexample to the literal formula of Theorem 2.4 (`\label{thm1}`, line 720):
-for `L = 5` and `s = (2, 2)`, the literal set `{b₁, b₂}` assigns actions outside
-`Â(2, 2) = {b₁', b₂'}`, so choosing `d(2, 2) = b₁` is not an admissible policy. -/
+/-- Boundary counterexample to the literal formula of Theorem 2.2
+(`Final_2.0__October_2025_.tex:720`): for `L = 5` and `s = (2, 2)`, the literal set `{b₁, b₂}`
+assigns actions outside `Â(2, 2) = {b₁', b₂'}`, so choosing `d(2, 2) = b₁` is not an admissible
+policy. -/
 theorem not_thm1_literal_boundary_example :
     ∃ s : AuxState 5, s.i = 2 ∧ s.j = 2 ∧ AuxAction.b1 ∉ auxAvail 5 s ∧
       AuxAction.b2 ∉ auxAvail 5 s := by
@@ -811,7 +840,7 @@ theorem exists_optimal_auxMDP1 {L : ℕ} (hL : 5 ≤ L) {lam : ℝ} (hlam0 : 0 <
   choose dStar hdStar using hex
   exact ⟨dStar, (thm1_optimal_policy_iff hL hlam0 hlam1 dStar).mpr hdStar⟩
 
-/-- Literal action set `A^*(i, j)` stated in Theorem 2.4 (`\label{thm1}`, lines 716–721),
+/-- Literal action set `A^*(i, j)` stated in Theorem 2.2 (`Final_2.0__October_2025_.tex:716-721`),
 omitting `(L, L)` and assigning `{b₁, b₂}` for all `2 ≤ i, j ≤ L - 2`. -/
 def literalOptActions1 (L : ℕ) (s : AuxState L) : Finset AuxAction :=
   if s.i = L ∧ s.j = L then ∅
@@ -819,7 +848,14 @@ def literalOptActions1 (L : ℕ) (s : AuxState L) : Finset AuxAction :=
   else if s.j = L then {AuxAction.b2}
   else {AuxAction.b1, AuxAction.b2}
 
-/-- Literal action set of Theorem 2.4 augmented with `(L, L) ↦ {0}`, still assigning `{b₁, b₂}`
+theorem literalOptActions1_def (L : ℕ) (s : AuxState L) :
+    literalOptActions1 L s =
+      if s.i = L ∧ s.j = L then ∅
+      else if s.i = L then {AuxAction.b1}
+      else if s.j = L then {AuxAction.b2}
+      else {AuxAction.b1, AuxAction.b2} := by rfl
+
+/-- Literal action set of Theorem 2.2 augmented with `(L, L) ↦ {0}`, still assigning `{b₁, b₂}`
 at `(2, 2)`. -/
 def literalOptActions1WithTerminal (L : ℕ) (s : AuxState L) : Finset AuxAction :=
   if s.i = L ∧ s.j = L then {AuxAction.zero}
@@ -827,7 +863,14 @@ def literalOptActions1WithTerminal (L : ℕ) (s : AuxState L) : Finset AuxAction
   else if s.j = L then {AuxAction.b2}
   else {AuxAction.b1, AuxAction.b2}
 
-/-- Formal refutation of the literal display of Theorem 2.4 (`\label{thm1}`, lines 716–721)
+theorem literalOptActions1WithTerminal_def (L : ℕ) (s : AuxState L) :
+    literalOptActions1WithTerminal L s =
+      if s.i = L ∧ s.j = L then {AuxAction.zero}
+      else if s.i = L then {AuxAction.b1}
+      else if s.j = L then {AuxAction.b2}
+      else {AuxAction.b1, AuxAction.b2} := by rfl
+
+/-- Formal refutation of the literal display of Theorem 2.2 (`Final_2.0__October_2025_.tex:716-721`)
 for every `5 ≤ L` and `0 < lam < 1`: an optimal policy exists by `exists_optimal_auxMDP1`,
 whereas `literalOptActions1 L (L, L)` is empty. -/
 theorem not_thm1_literal {L : ℕ} (hL : 5 ≤ L) {lam : ℝ} (hlam0 : 0 < lam)
@@ -841,7 +884,7 @@ theorem not_thm1_literal {L : ℕ} (hL : 5 ≤ L) {lam : ℝ} (hlam0 : 0 < lam)
     (AuxState.mk' L L (self_mem_auxIndexSet L) (self_mem_auxIndexSet L))
   simp [literalOptActions1] at hmem
 
-/-- Formal refutation of Theorem 2.4 even when `(L, L) ↦ {0}` is supplied: at `s = (2, 2)`, an
+/-- Formal refutation of Theorem 2.2 even when `(L, L) ↦ {0}` is supplied: at `s = (2, 2)`, an
 optimal policy must choose `d*(2, 2) ∈ {b₁', b₂'}` (`optActions1 L (2, 2)`), outside `{b₁, b₂}`. -/
 theorem not_thm1_literal_with_terminal {L : ℕ} (hL : 5 ≤ L) {lam : ℝ} (hlam0 : 0 < lam)
     (hlam1 : lam < 1) :

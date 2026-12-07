@@ -1,5 +1,7 @@
 # The $\mathrm{v}$-Number of Powers of Ideals Associated with Chessboard Complexes
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of Wenjie Huo, Guangjun Zhu, and Jiaxin Li, *"The $\mathrm{v}$-number of powers of ideals associated with chessboard complexes"* (`arXiv:2609.37112v1`).
 
 ## Formalization Notes

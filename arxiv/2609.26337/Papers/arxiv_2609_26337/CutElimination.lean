@@ -26,25 +26,24 @@ definitions (`thm_cut_free_completeness`, `thm_cut_elimination`).
 
 ## Main declarations
 
-- `Papers.«arxiv-2609.26337».FOIDDef.IsPositive.not_isElementaryCutFormula`,
-  `Papers.«arxiv-2609.26337».InfDerivation.isECDerivation_iff_isCutFree_of_isPositive`,
-  `Papers.«arxiv-2609.26337».FOIDSequent.isECInfProvable_iff_isCutFreeInfProvable_of_isPositive`:
+- `Papers.arxiv_2609_26337.FOIDDef.IsPositive.not_isElementaryCutFormula`,
+  `Papers.arxiv_2609_26337.InfDerivation.isECDerivation_iff_isCutFree_of_isPositive`,
+  `Papers.arxiv_2609_26337.FOIDSequent.isECInfProvable_iff_isCutFreeInfProvable_of_isPositive`:
   Equivalence of elementary-cut derivations/provability and cut-free derivations/provability
   for positive $\mathrm{FO(ID)}$-definitions.
-- `Papers.«arxiv-2609.26337».thm_ec_completeness`: Elementary-cut completeness of
+- `Papers.arxiv_2609_26337.thm_ec_completeness`: Elementary-cut completeness of
   $\mathrm{SC}_{\mathrm{FO(ID)}}^\infty$ for sequents with stratified definitions.
-- `Papers.«arxiv-2609.26337».thm_cut_restriction`: Cut-restriction of
+- `Papers.arxiv_2609_26337.thm_cut_restriction`: Cut-restriction of
   $\mathrm{SC}_{\mathrm{FO(ID)}}^\infty$ to elementary cuts for stratified definitions.
-- `Papers.«arxiv-2609.26337».thm_cut_free_completeness`: Cut-free completeness of
+- `Papers.arxiv_2609_26337.thm_cut_free_completeness`: Cut-free completeness of
   $\mathrm{SC}_{\mathrm{FO(ID)}}^\infty$ for sequents with positive definitions.
-- `Papers.«arxiv-2609.26337».thm_cut_elimination`: Cut-elimination for
+- `Papers.arxiv_2609_26337.thm_cut_elimination`: Cut-elimination for
   $\mathrm{SC}_{\mathrm{FO(ID)}}^\infty$ on sequents with positive definitions.
 
 ## Source correspondence
 
-- `cut-elimination.tex`: `\label{sec:cut-elimination}`,
-  `\label{thm:cut-free-completeness}`, `\label{thm:cut-elimination}`,
-  `\label{thm:ec-completeness}`, `\label{thm:cut-restriction}`, and lines 45–49, 64–65.
+- `cut-elimination.tex`: Section 7, Theorems 7.1, 7.2, 7.4, and 7.5, Definition 7.3, and
+  lines 45–49, 64–65.
 -/
 
 public section
@@ -1409,7 +1408,7 @@ end ECBranchTheory
 
 /-! ### Section 4: EC-Completeness, Cut-Restriction, Cut-Free Completeness, and Cut-Elimination -/
 
-/-- Theorem 14 (EC-Completeness, `\label{thm:ec-completeness}`, `cut-elimination.tex`
+/-- Theorem 7.4 (EC-Completeness, `cut-elimination.tex`
 lines 51–55): every well-founded-valid $\mathrm{FO(ID)}$-sequent with a stratified definition
 is EC-provable in $\mathrm{SC}_{\mathrm{FO(ID)}}^\infty$. -/
 theorem thm_ec_completeness (S : FOIDSequent) (hstrat : S.defn.IsStratified)
@@ -1443,14 +1442,14 @@ theorem thm_ec_completeness (S : FOIDSequent) (hstrat : S.defn.IsStratified)
     (hhint φ).1 (lhs_subset_limitLhs hbr hφ)
   exact (hhint ψ).2 (rhs_subset_limitRhs hbr hψR) hψmod
 
-/-- Theorem 15 (Cut-Restriction, `\label{thm:cut-restriction}`, `cut-elimination.tex`
+/-- Theorem 7.5 (Cut-Restriction, `cut-elimination.tex`
 lines 57–61): every $\mathrm{SC}_{\mathrm{FO(ID)}}^\infty$-provable sequent with a stratified
 definition is EC-provable in $\mathrm{SC}_{\mathrm{FO(ID)}}^\infty$. -/
 theorem thm_cut_restriction (S : FOIDSequent) (hstrat : S.defn.IsStratified)
     (hprov : S.IsInfProvable) : S.IsECInfProvable :=
   thm_ec_completeness S hstrat (thm_soundness_inf hprov)
 
-/-- Theorem 11 (Cut-Free Completeness, `\label{thm:cut-free-completeness}`, `cut-elimination.tex`
+/-- Theorem 7.1 (Cut-Free Completeness, `cut-elimination.tex`
 lines 21–24): every well-founded-valid $\mathrm{FO(ID)}$-sequent with a positive definition is
 cut-free provable in $\mathrm{SC}_{\mathrm{FO(ID)}}^\infty$. -/
 theorem thm_cut_free_completeness (S : FOIDSequent) (hpos : S.defn.IsPositive)
@@ -1458,7 +1457,7 @@ theorem thm_cut_free_completeness (S : FOIDSequent) (hpos : S.defn.IsPositive)
   (S.isECInfProvable_iff_isCutFreeInfProvable_of_isPositive hpos).mp
     (thm_ec_completeness S (S.defn.isStratified_of_isPositive hpos) hvalid)
 
-/-- Theorem 12 (Cut-Elimination, `\label{thm:cut-elimination}`, `cut-elimination.tex`
+/-- Theorem 7.2 (Cut-Elimination, `cut-elimination.tex`
 lines 27–31): every $\mathrm{SC}_{\mathrm{FO(ID)}}^\infty$-provable sequent with a positive
 definition is cut-free provable in $\mathrm{SC}_{\mathrm{FO(ID)}}^\infty$. -/
 theorem thm_cut_elimination (S : FOIDSequent) (hpos : S.defn.IsPositive)

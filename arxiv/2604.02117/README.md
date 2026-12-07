@@ -1,8 +1,10 @@
 # Formalization of *The Bures metric and the quantum metric on the density space of a C\*-algebra: the non-unital case*
 
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 ## Formalization Notes
 
-The notes below record statement discrepancies and minor typographical slips encountered in `arXiv:2604.02117v1` (`main2.tex`) during formalization in Lean 4 under standard Lean axioms.
+The notes below record statement discrepancies and minor typographical slips encountered in `arXiv:2604.02117v2` (`main2.tex`) during formalization in Lean 4 under standard Lean axioms.
 
 ### 1. Range of the Minimal Unitization Embedding into $C(\overline{X}, \mathcal{A})$
 
@@ -23,7 +25,7 @@ The notes below record statement discrepancies and minor typographical slips enc
 
 ### 3. Minor Typographical Notes
 
-The following typographical slips in `arXiv:2604.02117v1` do not affect any theorem statements:
+The following typographical slips in `arXiv:2604.02117v2` do not affect any theorem statements:
 
 - `main2.tex` line 589 (proof of Theorem 3.9): writes $d_1^\tau(x_n, x) \le 2\sqrt{1 - F_\tau(x_n, x)}$, omitting the exponent $2$ on $F_\tau(x_n, x)$ from the Fuchs–van de Graaf inequality at line 562; both $2\sqrt{1 - F_\tau(x_n, x)^2}$ and $2\sqrt{2}\sqrt{1 - F_\tau(x_n, x)}$ tend to $0$ as $F_\tau(x_n, x) \to 1$ (`fuchs_van_de_graaf_bures` and `buresTopology_eq_l1Topology` in `BuresMetric.lean`).
 - `main2.tex` line 687 (proof of Proposition 3.13): writes $\tau(a(x))$ for $\rho(a(x))$ inside the integral defining $\tau(a) = \int_X \rho(a(x))\,d\mu(x)$ (`integralTrace` in `BuresExamples.lean`).
@@ -37,18 +39,18 @@ The following typographical slips in `arXiv:2604.02117v1` do not affect any theo
 - **Title**: *The Bures metric and the quantum metric on the density space of a C\*-algebra: the non-unital case*
 - **Author(s)**: Konrad Aguilar, Karina Behera, Katrine von Bornemann Hjelmborg, Tron Omland, Gregory Wickham, Nicole Wu, Adam M. Yassine
 - **Copyright**: Copyright © 2026 Konrad Aguilar, Karina Behera, Katrine von Bornemann Hjelmborg, Tron Omland, Gregory Wickham, Nicole Wu, Adam M. Yassine (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2604.02117 (`arXiv:2604.02117v1`); arXiv `math.OA`
+- **Source**: https://arxiv.org/abs/2604.02117 (`arXiv:2604.02117v2`); arXiv `math.OA`
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` are an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
 
 ## Overview & Scope
 
-This directory contains a complete Lean 4 (`v4.36.0`) formalization of `arXiv:2604.02117v1` (`main2.tex`), verified **under standard Lean axioms** (`propext`, `Classical.choice`, `Quot.sound`) with zero additional axioms and zero `sorry` placeholders. All declarations reside inside `namespace Papers.arxiv_2604_02117` and are exported through [`Papers/arxiv_2604_02117.lean`](Papers/arxiv_2604_02117/).
+This directory contains a complete Lean 4 (`v4.36.0`) formalization of `arXiv:2604.02117v2` (`main2.tex`), verified **under standard Lean axioms** (`propext`, `Classical.choice`, `Quot.sound`) with zero additional axioms and zero `sorry` placeholders. All declarations reside inside `namespace Papers.arxiv_2604_02117` and are exported through [`Papers/arxiv_2604_02117.lean`](Papers/arxiv_2604_02117/).
 
 All cited external theorems used in the paper—including Farenick–Rahaman (2017) on the trace $L^1$-norm, fidelity, Fuchs–van de Graaf inequalities, and unital Bures metric; Davidson on units in finite-dimensional C\*-algebras; Aguilar–Behera–Omland–Wu (2025) on compactness of finite-dimensional unital Bures density spaces; Ozawa (2005) on norm-boundedness of state-centered self-adjoint Lipschitz unit balls; Aguilar–Latrémolière (2015) on AF compact quantum metric spaces; Aguilar (2019) on inductive limits of quantum metric spaces; and Aguilar–von Bornemann Hjelmborg–Latrémolière on the scalar quantized interval—are proved from first principles under standard Lean axioms.
 
-Two statement discrepancies in the compiled preprint (`arXiv:2604.02117v1`)—the non-surjectivity of the minimal unitization embedding $C_0(X, \mathcal{A})^{+1} \to C(\overline{X}, \mathcal{A})$ when $\dim_{\mathbb{C}} \mathcal{A} \ge 2$, and the $n = 0, N \ge 2$ case of the amplified conditional expectation identity—are documented with compiling Lean counterexamples and adjusted formulations in `## Formalization Notes`.
+Two statement discrepancies in the compiled preprint (`arXiv:2604.02117v2`)—the non-surjectivity of the minimal unitization embedding $C_0(X, \mathcal{A})^{+1} \to C(\overline{X}, \mathcal{A})$ when $\dim_{\mathbb{C}} \mathcal{A} \ge 2$, and the $n = 0, N \ge 2$ case of the amplified conditional expectation identity—are documented with compiling Lean counterexamples and adjusted formulations in `## Formalization Notes`.
 
 ## Module Map
 

@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Roberto Vila, Eduardo Nakano, Cecilia
    Castro, "Tail representations for absolute, signed-power, inverse, and logarithmic moments",
-   arXiv:2606.14019 (v1), https://arxiv.org/abs/2606.14019. Original paper copyright (c) 2026
+   arXiv:2606.14019 (v2), https://arxiv.org/abs/2606.14019. Original paper copyright (c) 2026
    the author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/),
    provided without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
    Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
@@ -30,7 +30,7 @@ import TauCeti.NumberTheory.LSeries.RiemannZeta
 This module formalizes Sections 3.4, 3.5, and 3.6 (Examples 3.4, 3.5, and 3.6, together with
 Table 1, `\label{tab:skellam}`) of Roberto Vila, Eduardo Nakano, and Cecilia Castro, *Tail
 representations for absolute, signed-power, inverse, and logarithmic moments*
-(`arXiv:2606.14019v1`).
+(`arXiv:2606.14019v2`).
 
 ## Main definitions and results
 

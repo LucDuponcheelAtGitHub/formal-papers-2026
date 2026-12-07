@@ -8,61 +8,62 @@ provided without warranties (see https://creativecommons.org/licenses/by/4.0/leg
 Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
 endorsement by the original author is implied. See README.md. -/
 
-public import Papers.arxiv_2609_26162.MstLightSubgraph
-public import Papers.arxiv_2609_26162.GreedyPath
+public import Papers.arxiv_2609_26162.Distributions
+public import Papers.arxiv_2609_26162.GraphConnectivity
+public import Papers.arxiv_2609_26162.RandomMarkedGraph
 
 import Mathlib.Analysis.Complex.ExponentialBounds
+import Papers.arxiv_2609_26162.GreedyPath
+import Papers.arxiv_2609_26162.MstLightSubgraph
 
 /-!
 # Strong Upper Bounds for Minimum Spanning Trees (`arXiv:2609.26162`, Section 9)
 
 Strong high-probability and expectation upper bounds for the minimum spanning tree cost `mstCost`
 of homogeneous random marked graphs with uniformly bounded edge-cost factor `r(x, y) ≤ B` and
-small-argument edge-weight CDF scaling `CdfLogScaling` (Theorem 5, `\label{thm_min_cst_strong}`).
+small-argument edge-weight CDF scaling `CdfLogScaling` (Theorem 2.5, lines 433–451).
 
 ## Main declarations
 
 - `nuWt`, `nuWt_def`, `nuWt_nonneg`, `muWt`, `muWt_def`, `muWt_nonneg`: inverse-CDF scale sums
-  `\nu_{wt}` and `\mu_{wt}` (`\label{nu_wt_def}`, `(2.31)`).
+  `\nu_{wt}` and `\mu_{wt}` (eq. `(2.31)`).
 - `thm_min_cst_strong_prob`: high-probability connectivity and MST upper bound `(2.29)` under
-  standing hypotheses `(A)` and `(B)` of Theorem 5 without upper-tail moment assumptions on `μW`.
+  standing hypotheses `(A)` and `(B)` of Theorem 2.5 without upper-tail moment assumptions on `μW`.
 - `thm_min_cst_strong`: joint high-probability `(2.29)` and expectation `(2.30)` upper bounds under
   `(A)`, `(B)`, and finite second moment `Integrable (fun w : ℝ ↦ w ^ 2) μW`.
 - `thm_min_cst_strong_not_integrable_counterexample`: genuine counterexample showing that `(2.30)`
   fails under `(A)` and `(B)` alone when `μW` has infinite mean (`∫⁻ ω, ofReal (mstCost r ω) = ⊤`).
-- `thm_min_cst_strong_boundary_counterexample`: `Exp(1)` counterexample showing the `H(1)`
-  boundary and lower-index pathology of Theorem 5 when `np = κ log n` or `j₀ = κ log n / p`.
+- `thm_min_cst_strong_boundary_counterexample`: domain-ill-definedness and lower-index lemma
+  for Theorem 2.5 when `np = κ log n` or `j₀ = κ log n / p`
 
 ## Source correspondence
 
 - `mst_cmb_pap16.tex` (`arXiv:2609.26162v1`):
-  - Section 2, Theorem 5 (`\label{thm_min_cst_strong}`, lines 433–451, `(2.28)`–`(2.31)`):
+  - Section 2, Theorem 2.5 (lines 433–451, eqs. `(2.28)`–`(2.31)`):
     `nuWt`, `muWt`, `thm_min_cst_strong_prob`, `thm_min_cst_strong`.
-  - Section 9 (`\label{sec_pf_min_strong}`, lines 1775–1906): greedy minimum-weight path
-    exploration, binomial unexplored-degree bounds, conditional order-statistic domination,
-    truncated one-sided Hoeffding concentration, and light-subgraph tree completion
-    (`GreedyPath.lean`).
+  - Section 9 (lines 1775–1906): greedy minimum-weight path exploration, binomial unexplored-degree
+    bounds, conditional order-statistic domination, truncated one-sided Hoeffding concentration,
+    and light-subgraph tree completion (`GreedyPath.lean`).
 
 ## Formalization notes
 
-- In `arXiv:2609.26162v1`, Theorem 5 (`\label{thm_min_cst_strong}`, lines 433–451, eq. `(2.30)`)
-  states a finite expectation upper bound for `\tau_n` under hypotheses `(A)` and `(B)`, which
-  constrain `F(x)` only near `0` (`(0, x_0)`). In Section 9, eq. `(9.25)` (`\label{thmix_ax_3}`,
-  line 1903) invokes Cauchy–Schwarz on `E_{nice}^c`, which requires `\mathbb{E}[W^2] < \infty`.
-  Without a moment assumption on `W`, `thm_min_cst_strong_prob` establishes `(2.29)`
-  unconditionally, `thm_min_cst_strong_not_integrable_counterexample` exhibits a probability measure
-  `μW` satisfying `(A)` and `(B)` for which `\mathbb{E}[\tau_n] = +\infty` for all `n \ge 2` and
-  `p \in (0, 1)`, and `thm_min_cst_strong` proves `(2.30)` under
+- In `arXiv:2609.26162v1`, Theorem 2.5 (lines 433–451, eq. `(2.30)`) states a finite expectation
+  upper bound for `\tau_n` under hypotheses `(A)` and `(B)`, which constrain `F(x)` only near `0`
+  (`(0, x_0)`). In Section 9, line 1903 invokes Cauchy–Schwarz on `E_{nice}^c`, which requires
+  `\mathbb{E}[W^2] < \infty`. Without a moment assumption on `W`, `thm_min_cst_strong_prob`
+  establishes `(2.29)` unconditionally, `thm_min_cst_strong_not_integrable_counterexample` exhibits
+  a probability measure `μW` satisfying `(A)` and `(B)` for which `\mathbb{E}[\tau_n] = +\infty`
+  for all `n \ge 2` and `p \in (0, 1)`, and `thm_min_cst_strong` proves `(2.30)` under
   `Integrable (fun w : ℝ ↦ w ^ 2) μW`.
-- In `arXiv:2609.26162v1`, Theorem 5 (`\label{thm_min_cst_strong}`, lines 440–450, eqs.
-  `(2.29)`–`(2.31)`) permits `np = \kappa \log n` and indexes `\nu_{wt}` and `\mu_{wt}` from
-  `j = \kappa \log n / p`, so `\varphi_n = H(\kappa \log n / (np))` and the initial summand
-  `H(\kappa \log n / (jp))` hit `H(1) := \max \{x > 0 : F(x) \le 1\}`, which does not exist for
-  unbounded weights (`{x > 0 : F(x) \le 1}` is unbounded above, giving `invCdf μW 1 = 0` in Lean),
-  while `nuWt` and `muWt` vanish at `np = \kappa \log n`
-  (`thm_min_cst_strong_boundary_counterexample`). Following Section 9 (lines 1793, 1804, 1895),
-  `thm_min_cst_strong_prob` and `thm_min_cst_strong` require `4 * κ * Real.log n / n ≤ p` and
-  index from `Nat.floor (κ * Real.log n / p) + 1`.
+- In `arXiv:2609.26162v1`, Theorem 2.5 (lines 440–450, eqs. `(2.29)`–`(2.31)`) permits
+  `np = \kappa \log n` and indexes `\nu_{wt}` and `\mu_{wt}` from `j = \kappa \log n / p`, so
+  `\varphi_n = H(\kappa \log n / (np))` and the initial summand `H(\kappa \log n / (jp))` hit
+  `H(1) := \max \{x > 0 : F(x) \le 1\}`, which does not exist in `ℝ` for any probability measure
+  (`{x > 0 : F(x) \le 1} = (0, \infty)` is not bounded above), while `nuWt` and `muWt` become
+  empty sums at `np = \kappa \log n` (making `\nu_{wt}^2 / (\kappa \mu_{wt})` an indeterminate
+  `0 / 0`; `thm_min_cst_strong_boundary_counterexample`). Following Section 9 (lines 1793, 1804,
+  1895), `thm_min_cst_strong_prob` and `thm_min_cst_strong` require `4 * κ * Real.log n / n ≤ p`
+  and index from `Nat.floor (κ * Real.log n / p) + 1`.
 -/
 
 public section
@@ -282,7 +283,7 @@ private lemma sum_mStep_scales_le (μW : Measure ℝ) {κ_path κ lam_z : ℝ}
 
 end ScaleSums
 
-/-! ### 2. Strong High-Probability and Expectation MST Bounds (Theorem 5) -/
+/-! ### 2. Strong High-Probability and Expectation MST Bounds (Theorem 2.5) -/
 
 section StrongMstBounds
 
@@ -552,15 +553,13 @@ private lemma mst_strong_core {B D x₀ θ γ κ_min : ℝ} (hB : 0 < B) (hγ : 
   have : MeasurableSingletonClass (SimpleGraph (Fin n)) := ⟨measurableSet_singleton_simpleGraph⟩
   let H := lightSubgraph (n := n) r K_L (2 * φ_L)
   let E_light : Set (GraphConfig n S) := {ω | (graphRemove (H ω) ∅).Connected ∧
-    ∀ v : Fin n, lam_L * (1 / 6) / 8 * Real.log n ≤ (degRemove (H ω) ∅ v : ℝ)}
-  have hEl_meas : MeasurableSet E_light := by
-    have heq : E_light = H ⁻¹' {G | (graphRemove G ∅).Connected ∧
-        ∀ v : Fin n, lam_L * (1 / 6) / 8 * Real.log n ≤
-          ((G.neighborSet v \ ((∅ : Finset (Fin n)) : Set (Fin n))).ncard : ℝ)} := by
-      ext ω; simp only [E_light, Set.mem_preimage, Set.mem_ofPred_eq]
-      exact and_congr_right' (forall_congr' fun v ↦ by
-        rw [degRemove_def, ← Set.ncard_coe_finset, Finset.coe_sdiff, coe_neighborFinset])
-    rw [heq]; exact MeasurableSet.of_discrete.preimage (measurable_lightSubgraph hr_meas _ _)
+    ∀ v : Fin n, lam_L * (1 / 6) / 8 * Real.log n ≤
+      (((H ω).neighborSet v \ ((∅ : Finset (Fin n)) : Set (Fin n))).ncard : ℝ)}
+  have hEl_meas : MeasurableSet E_light :=
+    (MeasurableSet.of_discrete (s := {G | (graphRemove G ∅).Connected ∧
+      ∀ v : Fin n, lam_L * (1 / 6) / 8 * Real.log n ≤
+        ((G.neighborSet v \ ((∅ : Finset (Fin n)) : Set (Fin n))).ncard : ℝ)})).preimage
+      (measurable_lightSubgraph hr_meas _ _)
   have hr_int2 : ∀ x : S, Integrable (fun y ↦ (r x y) ^ 2) μX ∧ ∫ y, (r x y) ^ 2 ∂μX ≤ B ^ 2 :=
     fun x ↦ integrable_and_integral_le_of_lintegral_le
       ((hr_meas.comp ((measurable_const (a := x)).prodMk measurable_id)).pow_const 2)
@@ -585,6 +584,7 @@ private lemma mst_strong_core {B D x₀ θ γ κ_min : ℝ} (hB : 0 < B) (hγ : 
     (proj ⁻¹' (goodPrefix hn1 p k ∩ {bw | pathWtSum hn1 bw k ≤ 4 * γ_z * ν_wt}))
   have hgood_sub : E_good ⊆ target := by
     rintro ω ⟨⟨⟨hconn_rem, _⟩, hW_nn⟩, hg_k, hsum_k⟩
+    classical
     have hconnG_rem : (graphRemove (randomGraph ω) ∅).Connected :=
       hconn_rem.mono fun _ _ h ↦ by
         rw [graphRemove_def] at h ⊢; exact lightSubgraph_le_randomGraph _ _ _ ω h
@@ -1187,16 +1187,21 @@ theorem thm_min_cst_strong_not_integrable_counterexample :
       mstCost_nonneg (fun _ _ ↦ hB.le) hW
   exact ENNReal.ofReal_ne_top ((ofReal_integral_eq_lintegral_ofReal hint hae_nn).trans hlin_top)
 
-/-- **Boundary and lower-index counterexample for `invCdf μW 1` degeneracy**: taking
-`μW = expMeasure 1`, `μX = Measure.dirac ()`, `r = fun _ _ ↦ 1`, and `B = 1` satisfies boundedness,
-`CdfLogScaling`, and finite second moment `Integrable (fun w ↦ w ^ 2) μW`, yet
-`{x > 0 : F(x) ≤ 1}` is unbounded above so `invCdf μW 1 = 0 < invCdf μW z` for all `z ∈ (0, 1)`.
-For every `κ, γ > 0`: at the exact boundary `pSeq n = κ * log n / n`,
-`invCdf μW (κ * log n / (n * pSeq n))`, `nuWt`, and `muWt` vanish, the upper-bound event has
-probability `0`, and the formal RHS degenerates to `-1 / n ^ (1 + γ) < 0` via `0 / 0 = 0`; even at
-even sizes `n = 2 * m` strictly above the threshold (`p_even m = κ * log (2 * m) / m`), the
-unshifted starting index `j₀ = κ * log n / p = m` evaluates `invCdf μW 1 = 0`. -/
+/-- **Boundary and lower-index domain-ill-definedness lemma for `H(1)`**:
+for **every** probability measure `ν : Measure ℝ`, `{x : ℝ | 0 < x ∧ cdf ν x ≤ 1} = Set.Ioi 0`
+is not bounded above, so `max {x > 0 : F(x) ≤ 1}` fails to exist in `ℝ`. Taking
+`μW = expMeasure 1`, `μX = Measure.dirac ()`, `r = fun _ _ ↦ 1`, and `B = 1` satisfies
+boundedness, `CdfLogScaling`, and finite second moment `Integrable (fun w ↦ w ^ 2) μW`.
+For every `κ > 0`: at the boundary `pSeq n = κ * log n / n`, the argument
+`κ * log n / (n * pSeq n)` equals `1` (hitting the undefined endpoint `H(1)`) while both `nuWt`
+and `muWt` are empty sums (`nuWt = 0`, `muWt = 0`, making `ν_wt^2 / (κ * μ_wt)` an
+indeterminate `0 / 0`); even at even sizes `n = 2 * m` strictly above threshold
+(`p_even m = κ * log (2 * m) / m`), the unshifted starting index `j₀ = κ * log n / p = m` hits
+the undefined `H(1)` argument `κ * log (2 * m) / (m * p_even m) = 1`. -/
 theorem thm_min_cst_strong_boundary_counterexample :
+    (∀ (ν : Measure ℝ) [IsProbabilityMeasure ν],
+      {x : ℝ | 0 < x ∧ ProbabilityTheory.cdf ν x ≤ 1} = Set.Ioi (0 : ℝ) ∧
+      ¬ BddAbove {x : ℝ | 0 < x ∧ ProbabilityTheory.cdf ν x ≤ 1}) ∧
     let μW : Measure ℝ := ProbabilityTheory.expMeasure 1
     let μX : Measure Unit := Measure.dirac ()
     let r : Unit → Unit → ℝ := fun _ _ ↦ (1 : ℝ)
@@ -1208,31 +1213,32 @@ theorem thm_min_cst_strong_boundary_counterexample :
       CdfLogScaling μW ((1 - Real.exp (-1)) / 4) 1 1 ∧
       Integrable (fun w : ℝ ↦ w ^ 2) μW ∧
       ¬ BddAbove {x : ℝ | 0 < x ∧ ProbabilityTheory.cdf μW x ≤ 1} ∧
-      invCdf μW 1 = 0 ∧
-      (∀ z ∈ Set.Ioo (0 : ℝ) 1, invCdf μW 1 < invCdf μW z) ∧
-      ∀ {κ γ : ℝ}, 0 < κ → 0 < γ →
+      ∀ {κ : ℝ}, 0 < κ →
         let pSeq : ℕ → ℝ := fun n ↦ κ * Real.log n / n
         let p_even : ℕ → ℝ := fun m ↦ κ * Real.log ((2 * m : ℕ) : ℝ) / (m : ℝ)
         (∀ᶠ n : ℕ in Filter.atTop,
           pSeq n ∈ Set.Ioo (0 : ℝ) 1 ∧
           κ * Real.log n ≤ (n : ℝ) * pSeq n ∧
-          invCdf μW (κ * Real.log n / ((n : ℝ) * pSeq n)) = 0 ∧
+          κ * Real.log n / ((n : ℝ) * pSeq n) = 1 ∧
           nuWt μW κ n (pSeq n) = 0 ∧
-          muWt μW κ n (pSeq n) = 0 ∧
-          (graphMeasure μX μW (fun _ : Edge n ↦ pSeq n)).real
-            (eventConn ∅ ∩ {ω | mstCost r ω ≤ κ * nuWt μW κ n (pSeq n) +
-              κ * invCdf μW (κ * Real.log n / ((n : ℝ) * pSeq n)) *
-                Real.log n / pSeq n}) = 0 ∧
-          0 < 1 - 1 / (n : ℝ) ^ (1 + γ) ∧
-          1 - 1 / (n : ℝ) ^ (1 + γ) -
-            Real.exp (-(nuWt μW κ n (pSeq n) ^ 2) / (κ * muWt μW κ n (pSeq n))) < 0) ∧
+          muWt μW κ n (pSeq n) = 0) ∧
         (∀ᶠ m : ℕ in Filter.atTop,
           p_even m ∈ Set.Ioo (0 : ℝ) 1 ∧
           ((2 * m : ℕ) : ℝ) * p_even m = 2 * κ * Real.log ((2 * m : ℕ) : ℝ) ∧
           κ * Real.log ((2 * m : ℕ) : ℝ) ≤ ((2 * m : ℕ) : ℝ) * p_even m ∧
           κ * Real.log ((2 * m : ℕ) : ℝ) / p_even m = (m : ℝ) ∧
-          invCdf μW (κ * Real.log ((2 * m : ℕ) : ℝ) / ((m : ℝ) * p_even m)) = invCdf μW 1 ∧
-          invCdf μW (κ * Real.log ((2 * m : ℕ) : ℝ) / ((m : ℝ) * p_even m)) = 0) := by
+          κ * Real.log ((2 * m : ℕ) : ℝ) / ((m : ℝ) * p_even m) = 1) := by
+  have hall : ∀ (ν : Measure ℝ) [IsProbabilityMeasure ν],
+      {x : ℝ | 0 < x ∧ ProbabilityTheory.cdf ν x ≤ 1} = Set.Ioi (0 : ℝ) ∧
+      ¬ BddAbove {x : ℝ | 0 < x ∧ ProbabilityTheory.cdf ν x ≤ 1} := by
+    intro ν _
+    have hset : {x : ℝ | 0 < x ∧ ProbabilityTheory.cdf ν x ≤ 1} = Set.Ioi (0 : ℝ) := by
+      ext x
+      simp only [Set.mem_ofPred_eq, Set.mem_Ioi, and_iff_left_iff_imp]
+      intro _
+      exact cdf_le_one ν x
+    exact ⟨hset, hset ▸ not_bddAbove_Ioi 0⟩
+  refine ⟨hall, ?_⟩
   intro μW μX r B
   have hW_prob : IsProbabilityMeasure μW :=
     ProbabilityTheory.isProbabilityMeasure_expMeasure (r := 1) zero_lt_one
@@ -1319,23 +1325,10 @@ theorem thm_min_cst_strong_boundary_counterexample :
   have hW_iio : μW (Set.Iio 0) = 0 := measure_mono_null Set.Iio_subset_Iic_self hW_pos
   have hW_sq : Integrable (fun w : ℝ ↦ w ^ 2) μW :=
     (lemma_hz_c μW hW_iio hC₀ zero_lt_one (by norm_num) hccdf_scale).1
-  have hS_eq : {x : ℝ | 0 < x ∧ ProbabilityTheory.cdf μW x ≤ 1} = Set.Ioi (0 : ℝ) := by
-    ext x
-    simp only [Set.mem_ofPred_eq, Set.mem_Ioi, and_iff_left_iff_imp]
-    intro _
-    exact cdf_le_one μW x
-  have hnot_bdd : ¬ BddAbove {x : ℝ | 0 < x ∧ ProbabilityTheory.cdf μW x ≤ 1} := by
-    rw [hS_eq]
-    exact not_bddAbove_Ioi 0
-  have hinv_one : invCdf μW 1 = 0 := by
-    rw [invCdf_def]
-    exact Real.sSup_of_not_bddAbove hnot_bdd
-  have hinv_lt : ∀ z ∈ Set.Ioo (0 : ℝ) 1, invCdf μW 1 < invCdf μW z := fun z hz ↦ by
-    rw [hinv_one]
-    exact invCdf_pos μW hW_pos hz.1 hz.2
+  have hnot_bdd : ¬ BddAbove {x : ℝ | 0 < x ∧ ProbabilityTheory.cdf μW x ≤ 1} := (hall μW).2
   refine ⟨hW_prob, hX_prob, zero_lt_one, measurable_const, fun _ _ ↦ zero_lt_one,
-    fun _ _ ↦ rfl, fun _ _ ↦ le_rfl, hW_pos, hscale, hW_sq, hnot_bdd, hinv_one, hinv_lt, ?_⟩
-  intro κ γ hκ hγ pSeq p_even
+    fun _ _ ↦ rfl, fun _ _ ↦ le_rfl, hW_pos, hscale, hW_sq, hnot_bdd, ?_⟩
+  intro κ hκ pSeq p_even
   have hlog_div_tendsto :
       Filter.Tendsto (fun n : ℕ ↦ Real.log (n : ℝ) / (n : ℝ)) Filter.atTop (nhds 0) := by
     have h1 : Filter.Tendsto (fun x : ℝ ↦ Real.log x ^ 1 / (1 * x + 0))
@@ -1373,75 +1366,15 @@ theorem thm_min_cst_strong_boundary_counterexample :
     have hratio : κ * Real.log (n : ℝ) / pSeq n = (n : ℝ) := by
       dsimp [pSeq]
       field_simp
-    have hφ : invCdf μW (κ * Real.log (n : ℝ) / ((n : ℝ) * pSeq n)) = 0 := by
-      rw [hnp, div_self (mul_pos hκ hlog_pos).ne', hinv_one]
+    have harg1 : κ * Real.log (n : ℝ) / ((n : ℝ) * pSeq n) = 1 := by
+      rw [hnp, div_self (mul_pos hκ hlog_pos).ne']
     have hnu : nuWt μW κ n (pSeq n) = 0 := by
       rw [nuWt_def, hratio, Nat.floor_natCast, Finset.Ico_eq_empty (by omega : ¬ n + 1 < n),
         Finset.sum_empty]
     have hmu : muWt μW κ n (pSeq n) = 0 := by
       rw [muWt_def, hratio, Nat.floor_natCast, Finset.Ico_eq_empty (by omega : ¬ n + 1 < n),
         Finset.sum_empty]
-    have hprob0 : (graphMeasure μX μW (fun _ : Edge n ↦ pSeq n)).real
-        (eventConn ∅ ∩ {ω | mstCost r ω ≤ κ * nuWt μW κ n (pSeq n) +
-          κ * invCdf μW (κ * Real.log n / ((n : ℝ) * pSeq n)) *
-            Real.log n / pSeq n}) = 0 := by
-      rw [hnu, hφ, mul_zero, zero_mul, zero_div, add_zero]
-      let P := graphMeasure μX μW (fun _ : Edge n ↦ pSeq n)
-      have hpIcc : pSeq n ∈ Set.Icc (0 : ℝ) 1 := Set.Ioo_subset_Icc_self hp_Ioo
-      have : IsProbabilityMeasure P := isProbabilityMeasure_graphMeasure μX μW fun _ ↦ hpIcc
-      have hae_pos : ∀ᵐ ω ∂P, ∀ e : Edge n, 0 < edgeWeight ω e := by
-        rw [ae_all_iff]
-        intro e
-        rw [ae_iff]
-        have hpre : {ω : GraphConfig n Unit | ¬ 0 < edgeWeight ω e} =
-            (fun ω ↦ edgeWeight ω e) ⁻¹' Set.Iic 0 := by
-          ext ω
-          simp
-        rw [hpre, ← Measure.map_apply (measurable_edgeWeight e) measurableSet_Iic,
-          (hasLaw_edgeWeight μX μW (fun _ ↦ hpIcc) e).map_eq]
-        exact hW_pos
-      have hnull : P (eventConn ∅ ∩ {ω | mstCost r ω ≤ 0}) = 0 := by
-        refine measure_mono_null
-          (t := {ω : GraphConfig n Unit | ¬ ∀ e : Edge n, 0 < edgeWeight ω e})
-          (fun ω ⟨hconn, hmst⟩ hW_all ↦ ?_) (ae_iff.mp hae_pos)
-        have hisoG : randomGraph ω ≃g graphRemove (randomGraph ω) ∅ :=
-          ⟨⟨fun v ↦ ⟨v, Finset.notMem_empty v⟩, Subtype.val, fun _ ↦ rfl, fun _ ↦ rfl⟩, by
-            rw [graphRemove_def]
-            exact Iff.rfl⟩
-        have hconnG : (randomGraph ω).Connected := hisoG.connected_iff.mpr hconn
-        obtain ⟨T, _, hT, hT_min⟩ :=
-          exists_isTree_edgeCost_eq_minSpanningTreeCost hconnG (edgeCostFn r ω)
-        let _ : DecidableRel T.Adj := Classical.decRel T.Adj
-        let v₀ : Fin n := ⟨0, by omega⟩
-        let v₁ : Fin n := ⟨1, by omega⟩
-        have hne01 : v₀ ≠ v₁ := Fin.ext_iff.not.mpr (by simp [v₀, v₁])
-        obtain ⟨wlk⟩ := hT.1.preconnected v₀ v₁
-        have hnnil : ¬ wlk.Nil := fun h ↦ hne01 (Walk.Nil.eq h)
-        have hadj : T.Adj v₀ wlk.snd := (wlk.firstDart hnnil).adj
-        have hne_snd : v₀ ≠ wlk.snd := hadj.ne
-        have hmem_e : s(v₀, wlk.snd) ∈ T.edgeFinset := by
-          rw [mem_edgeFinset, mem_edgeSet]
-          exact hadj
-        have hcost_pos : 0 < edgeCostFn r ω s(v₀, wlk.snd) := by
-          rw [edgeCostFn_mk (fun _ _ ↦ rfl) ω hne_snd]
-          dsimp [r]
-          rw [one_mul]
-          exact hW_all (mkEdge v₀ wlk.snd hne_snd)
-        have hmst_pos : 0 < mstCost r ω := by
-          rw [mstCost_def, ← hT_min, edgeCost_def]
-          exact hcost_pos.trans_le (Finset.single_le_sum
-            (fun e _ ↦ edgeCostFn_nonneg (fun _ _ ↦ zero_le_one)
-              (fun e' ↦ (hW_all e').le) e) hmem_e)
-        exact hmst_pos.not_ge hmst
-      rw [measureReal_def, hnull, ENNReal.toReal_zero]
-    have hrpow_gt1 : (1 : ℝ) < (n : ℝ) ^ (1 + γ) := Real.one_lt_rpow hn1_lt (by linarith)
-    have hinv_lt1 : 1 / (n : ℝ) ^ (1 + γ) < 1 := (div_lt_one (by positivity)).mpr hrpow_gt1
-    have hneg_rhs : 1 - 1 / (n : ℝ) ^ (1 + γ) -
-        Real.exp (-(nuWt μW κ n (pSeq n) ^ 2) / (κ * muWt μW κ n (pSeq n))) < 0 := by
-      rw [hnu, hmu]
-      norm_num
-      positivity
-    exact ⟨hp_Ioo, hnp.ge, hφ, hnu, hmu, hprob0, sub_pos.mpr hinv_lt1, hneg_rhs⟩
+    exact ⟨hp_Ioo, hnp.ge, harg1, hnu, hmu⟩
   · have h_ev_pe : ∀ᶠ m : ℕ in Filter.atTop, p_even m < 1 :=
       hp_even_tendsto (Iio_mem_nhds zero_lt_one)
     filter_upwards [Filter.eventually_ge_atTop 1, h_ev_pe] with m hm1 hpe1
@@ -1466,7 +1399,7 @@ theorem thm_min_cst_strong_boundary_counterexample :
       exact mul_div_cancel₀ _ hm_pos.ne'
     have harg1 : κ * Real.log ((2 * m : ℕ) : ℝ) / ((m : ℝ) * p_even m) = 1 := by
       rw [hm_pe_eq, div_self (mul_pos hκ hlog_pos).ne']
-    exact ⟨⟨hpe_pos, hpe1⟩, hnp_eq, hnp_ge, hj0_eq, by rw [harg1], by rw [harg1, hinv_one]⟩
+    exact ⟨⟨hpe_pos, hpe1⟩, hnp_eq, hnp_ge, hj0_eq, harg1⟩
 
 end Counterexample
 

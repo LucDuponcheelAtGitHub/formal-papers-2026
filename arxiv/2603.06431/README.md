@@ -1,5 +1,7 @@
 # Certified and Accurate Computation of Function Space Norms of Deep Neural Networks (`arXiv:2603.06431v2`)
 
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of *Certified and accurate computation of function space norms of deep neural networks* (`arXiv:2603.06431v2`, 2026-04-17, superseding `v1` of 2026-04-16) by Johannes Gründler, Moritz Maibaum, and Philipp Petersen.
 
 ## Scope

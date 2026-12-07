@@ -1,5 +1,7 @@
 # Formalization of *Hybridizing 0/1 Knapsack and Priority-Aware TSP for Vehicle Routing: an Applied Variant of the TSP with Profits* (`arXiv:2610.36526v1`)
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of the mathematical models, dynamic programming and heuristic routing
 algorithms, complexity bounds, hierarchical decomposition analysis, and Euclidean base-scenario
 properties presented in `arXiv:2610.36526v1` (`arXiv:2610.36526v1`).

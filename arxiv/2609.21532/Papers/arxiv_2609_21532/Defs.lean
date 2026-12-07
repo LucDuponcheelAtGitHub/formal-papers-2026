@@ -61,15 +61,14 @@ Latin squares based on autoparatopisms*), proved under standard Lean axioms insi
 ## Source correspondence
 
 `main_arxiv.tex` (`arXiv:2609.21532v1`):
-- Equations `\label{eq_paratopism}`, `\label{eq_inverse}`
-  (lines 93--115): `Paratopism`, `Paratopism.ofPair`, `Paratopism.ofPair_mul`,
+- Equations (1)--(3) (lines 93--115): `Paratopism`, `Paratopism.ofPair`, `Paratopism.ofPair_mul`,
   `Paratopism.ofPair_inv`, `actPartial`, `actLatinSquare`, `partialAutoparatopisms`,
   `autoparatopismGroup`, `autotopismGroup`.
-- Definition `\label{definition_CriticalSet}` (lines 120--125): `fixedLatinSquares`,
+- Definition 2.1 (lines 120--125): `fixedLatinSquares`,
   `IsThetaCompletableTo`, `IsThetaCompletable`, `IsUniquelyThetaCompletableTo`,
   `IsUniquelyThetaCompletable`, `IsThetaCriticalSet`, `thetaCriticalSets`, `scsTheta`,
   `lcsTheta`, `scsThetaOrder`, `lcsThetaOrder`.
-- Definition `\label{definition_orbit}` (lines 166--169) and Section 2/3 predicates
+- Definition 2.6 (lines 166--169) and Section 2/3 predicates
   (lines 274--282, 423--434): `entryOrbit`, `entryOrbits`, `fixRow`, `fixCol`, `fixSym`,
   `aparSwapSubgroup`, `IsIsotopism`, `IsIsomorphism`, `IsParastrophism`, `IsTypeI`, `IsTypeII`,
   `InNormalForm`.

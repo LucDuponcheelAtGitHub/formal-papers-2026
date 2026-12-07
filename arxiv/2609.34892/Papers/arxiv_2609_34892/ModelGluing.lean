@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Ádám Kurucz, Péter Bereczky, Dániel
-   Horpácsi, "Dependently Typed Model Composition for Matching Logic", arXiv:2609.34892,
+   Horpácsi, "Dependently Typed Model Composition for Matching Logic", arXiv:2609.34892v1,
    https://arxiv.org/abs/2609.34892, DOI: https://doi.org/10.4204/EPTCS.452.13 (EPTCS 452, 2026,
    pp. 191-216). Original paper copyright (c) 2026 Á. Kurucz, P. Bereczky & D. Horpácsi, licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
@@ -21,7 +21,7 @@ $\mu$-logic models, variable valuation unlifting along the signature and model o
 impossibility of lifting valuations via a partial isomorphism when sorts lie outside the smaller
 signature, semantic preservation of pattern evaluation and closed-pattern validity under syntax
 lifting, gluability conditions and glued model construction over combinable signatures, and the
-preservation (and conservativity) of theory satisfaction under model gluing in Lean with standard
+preservation (and conservativity) of theory satisfaction under model gluing under standard Lean
 axioms.
 
 ## Main declarations
@@ -39,22 +39,24 @@ axioms.
   and two-way conservativity of pattern satisfaction.
 * `Papers.arxiv_2609_34892.transportSharedHList`, `Gluable`, `defaultSumGluable`, `combineM`,
   `modelLeLeft`, `modelLeRight`, `unliftValuationLeft`, `unliftValuationRight`, `gluableComm`,
-  `combineM_comm`: gluable model witnesses, glued models, constituent embeddings, and commutativity.
+  `combineMComm`: gluable model witnesses, glued models, constituent embeddings, and commutativity.
 * `Papers.arxiv_2609_34892.combineM_satisfies_combineT`, `combineM_satisfies_combineT_iff`,
   `exists_untyped_app_bijection_violates_satisfaction`: preservation and conservativity of theory
   satisfaction under model gluing, plus the counterexample to untyped subset-bijection agreement.
 
 ## Source correspondence
 
-* `\label{operators}` — Equivalence and order of models omitting `inh` (`ModelEquiv`, `ModelLe`).
-* Section 3.3 (`gluableM` and `\label{def:glueM}`) — Gluable models and model gluing (`Gluable`,
-  `defaultSumGluable`, `combineM`, `modelLeLeft`, `modelLeRight`, `gluableComm`, `combineM_comm`).
-* `\label{app:simpltwo}` — Argument and return conversions (`combineM_app_of_sub₁`,
+* Section 3 (`main.tex:650–686`) — Equivalence and order of models omitting `inh` (`ModelEquiv`,
+  `ModelLe`).
+* Section 3.3 (Definition 13 `main.tex:931–942` and Definition 14 `main.tex:949–972`) — Gluable
+  models and model gluing (`Gluable`, `defaultSumGluable`, `combineM`, `modelLeLeft`,
+  `modelLeRight`, `gluableComm`, `combineMComm`).
+* Appendix D (`main.tex:981–1018`) — Argument and return conversions (`combineM_app_of_sub₁`,
   `combineM_app_of_sub₂`).
-* Section 3.4 (`deval` / `unlift^eval`) — Valuation unlifting (`unliftValuation`,
+* Section 3.4 (Definition 16, `main.tex:1041–1047`) — Valuation unlifting (`unliftValuation`,
   `unliftValuation_surjective`, `no_valuation_partialIso_of_outside_sort`).
-* `\label{prop:satisfaction}` and `\label{app:satisfactionsketch}` — Preservation of pattern
-  evaluation and theory satisfaction (`eval_lift_eq_image`, `combineM_satisfies_combineT`).
+* Proposition 3 (`main.tex:1053–1055`) and Appendix E (`main.tex:1058–1091`) — Preservation of
+  pattern evaluation and theory satisfaction (`eval_lift_eq_image`, `combineM_satisfies_combineT`).
 
 ## Formalization Notes
 
@@ -62,9 +64,12 @@ axioms.
   formulated as equivariance under `carrierAgree` rather than an untyped subset bijection
   `M₁.app σ₁ xs₁ ≃ M₂.app σ₂ xs₂`, as witnessed on genuine models by
   `exists_untyped_app_bijection_violates_satisfaction` (see `README.md#formalization-notes`).
+* In Definition 16 (`main.tex` lines 1041–1047), `unliftValuation` requires a carrier-equivalence
+  witness `HM : ModelLe H M₁ M` (instantiated automatically on glued models via
+  `unliftValuationLeft` and `unliftValuationRight`).
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2609_34892
 
@@ -237,7 +242,7 @@ structure ModelEquiv {sig₁ sig₂ : Signature.{u}} (E : SigEquiv sig₁ sig₂
               (xs.map fun s ↦ carrierEquiv s)))
 
 /-- Reflexive model equivalence on `M` over `SigEquiv.refl sig`. -/
-def ModelEquiv.refl {sig : Signature.{u}} (M : Model sig) :
+@[expose] def ModelEquiv.refl {sig : Signature.{u}} (M : Model sig) :
     ModelEquiv (SigEquiv.refl sig) M M where
   carrierEquiv _ := Equiv.refl _
   app_eq := by
@@ -247,7 +252,7 @@ def ModelEquiv.refl {sig : Signature.{u}} (M : Model sig) :
 
 @[simp] theorem ModelEquiv.refl_carrierEquiv {sig : Signature.{u}} (M : Model sig)
     (s : sig.Sorts) :
-    (ModelEquiv.refl M).carrierEquiv s = Equiv.refl (M.carrier s) := rfl
+    (ModelEquiv.refl M).carrierEquiv s = Equiv.refl (M.carrier s) := by rfl
 
 private theorem modelEquiv_symm_app {sig₁ sig₂ : Signature.{u}} {E : SigEquiv sig₁ sig₂}
     {M₁ : Model sig₁} {M₂ : Model sig₂} (EM : ModelEquiv E M₁ M₂)
@@ -279,7 +284,7 @@ private theorem modelEquiv_symm_app {sig₁ sig₂ : Signature.{u}} {E : SigEqui
   exact symmCarrier_ret_image E.sortEquiv EM.carrierEquiv (E.ret_eq τ₁) hret' (M₁.app τ₁ xs)
 
 /-- Symmetric inverse of a model equivalence `EM : ModelEquiv E M₁ M₂` over `E.symm`. -/
-def ModelEquiv.symm {sig₁ sig₂ : Signature.{u}} {E : SigEquiv sig₁ sig₂}
+@[expose] def ModelEquiv.symm {sig₁ sig₂ : Signature.{u}} {E : SigEquiv sig₁ sig₂}
     {M₁ : Model sig₁} {M₂ : Model sig₂} (EM : ModelEquiv E M₁ M₂) :
     ModelEquiv E.symm M₂ M₁ where
   carrierEquiv s₂ :=
@@ -291,7 +296,7 @@ def ModelEquiv.symm {sig₁ sig₂ : Signature.{u}} {E : SigEquiv sig₁ sig₂}
       (E.symbEquiv.apply_symm_apply σ₂) rfl (E.symm.ret_eq σ₂) (E.symm.params_eq σ₂) ys
 
 /-- Transitive composition of model equivalences along `E₁₂.trans E₂₃`. -/
-def ModelEquiv.trans {sig₁ sig₂ sig₃ : Signature.{u}}
+@[expose] def ModelEquiv.trans {sig₁ sig₂ sig₃ : Signature.{u}}
     {E₁₂ : SigEquiv sig₁ sig₂} {E₂₃ : SigEquiv sig₂ sig₃}
     {M₁ : Model sig₁} {M₂ : Model sig₂} {M₃ : Model sig₃}
     (EM₁₂ : ModelEquiv E₁₂ M₁ M₂) (EM₂₃ : ModelEquiv E₂₃ M₂ M₃) :
@@ -330,7 +335,7 @@ structure ModelLe {sig₁ sig : Signature.{u}} (H : SigLe sig₁ sig)
               (xs.map fun s ↦ carrierEquiv s)))
 
 /-- Reflexive model-order witness on `M` along `SigLe.refl sig`. -/
-def ModelLe.refl {sig : Signature.{u}} (M : Model sig) :
+@[expose] def ModelLe.refl {sig : Signature.{u}} (M : Model sig) :
     ModelLe (SigLe.refl sig) M M where
   carrierEquiv _ := Equiv.refl _
   app_eq := by
@@ -340,10 +345,10 @@ def ModelLe.refl {sig : Signature.{u}} (M : Model sig) :
 
 @[simp] theorem ModelLe.refl_carrierEquiv {sig : Signature.{u}} (M : Model sig)
     (s : sig.Sorts) :
-    (ModelLe.refl M).carrierEquiv s = Equiv.refl (M.carrier s) := rfl
+    (ModelLe.refl M).carrierEquiv s = Equiv.refl (M.carrier s) := by rfl
 
 /-- Transitive composition of model-order embeddings along `H₁₂.trans H₂₃`. -/
-def ModelLe.trans {sig₁ sig₂ sig₃ : Signature.{u}}
+@[expose] def ModelLe.trans {sig₁ sig₂ sig₃ : Signature.{u}}
     {H₁₂ : SigLe sig₁ sig₂} {H₂₃ : SigLe sig₂ sig₃}
     {M₁ : Model sig₁} {M₂ : Model sig₂} {M₃ : Model sig₃}
     (HM₁₂ : ModelLe H₁₂ M₁ M₂) (HM₂₃ : ModelLe H₂₃ M₂ M₃) :
@@ -365,14 +370,14 @@ def ModelLe.trans {sig₁ sig₂ sig₃ : Signature.{u}}
         (H₂₃.params_eq (H₁₂.symbPartial.toFun σ)) ((H₁₂.trans H₂₃).params_eq σ) xs))
 
 /-- Signature-order witness induced by a signature equivalence `E : SigEquiv sig₁ sig₂`. -/
-def SigEquiv.toSigLe {sig₁ sig₂ : Signature.{u}} (E : SigEquiv sig₁ sig₂) :
+@[expose] def SigEquiv.toSigLe {sig₁ sig₂ : Signature.{u}} (E : SigEquiv sig₁ sig₂) :
     SigLe sig₁ sig₂ :=
   SigLe.ofEmbedding (PartialIso.ofEquiv E.sortEquiv) (PartialIso.ofEquiv E.symbEquiv)
     E.evEquiv E.svEquiv E.params_eq E.ret_eq
 
 /-- Every model equivalence `ModelEquiv E M₁ M₂` induces a model-order embedding along
 `E.toSigLe`. -/
-def ModelLe.ofModelEquiv {sig₁ sig₂ : Signature.{u}} {E : SigEquiv sig₁ sig₂}
+@[expose] def ModelLe.ofModelEquiv {sig₁ sig₂ : Signature.{u}} {E : SigEquiv sig₁ sig₂}
     {M₁ : Model sig₁} {M₂ : Model sig₂} (EM : ModelEquiv E M₁ M₂) :
     ModelLe E.toSigLe M₁ M₂ where
   carrierEquiv := EM.carrierEquiv
@@ -393,7 +398,7 @@ def ModelLe.ofModelEquiv {sig₁ sig₂ : Signature.{u}} {E : SigEquiv sig₁ si
 /-- Unlift a variable valuation `ρ : Valuation sig M` along `HM : ModelLe H M₁ M` to a valuation in
 `M₁` over `sig₁`, pulling back free element and set variables along `H.evEquiv`, `H.svEquiv`, and
 `(HM.carrierEquiv s).symm`. -/
-def unliftValuation {sig₁ sig : Signature.{u}} {H : SigLe sig₁ sig}
+@[expose] def unliftValuation {sig₁ sig : Signature.{u}} {H : SigLe sig₁ sig}
     {M₁ : Model sig₁} {M : Model sig} (HM : ModelLe H M₁ M)
     (ρ : Valuation sig M) : Valuation sig₁ M₁ where
   evarVal s x :=
@@ -408,13 +413,13 @@ variable {sig₁ sig : Signature.{u}} {H : SigLe sig₁ sig} {M₁ : Model sig�
 @[simp] theorem unliftValuation_evarVal (HM : ModelLe H M₁ M) (ρ : Valuation sig M)
     (s : sig₁.Sorts) (x : sig₁.EV s) :
     (unliftValuation HM ρ).evarVal s x =
-      (HM.carrierEquiv s).symm (ρ.evarVal (H.sortPartial.toFun s) (H.evEquiv s x)) := rfl
+      (HM.carrierEquiv s).symm (ρ.evarVal (H.sortPartial.toFun s) (H.evEquiv s x)) := by rfl
 
 /-- Set-variable component of `unliftValuation`. -/
 @[simp] theorem unliftValuation_svarVal (HM : ModelLe H M₁ M) (ρ : Valuation sig M)
     (s : sig₁.Sorts) (X : sig₁.SV s) :
     (unliftValuation HM ρ).svarVal s X =
-      (HM.carrierEquiv s).symm '' ρ.svarVal (H.sortPartial.toFun s) (H.svEquiv s X) := rfl
+      (HM.carrierEquiv s).symm '' ρ.svarVal (H.sortPartial.toFun s) (H.svEquiv s X) := by rfl
 
 private def extendValuationByInh (HM : ModelLe H M₁ M) (ρ₁ : Valuation sig₁ M₁) :
     Valuation sig M where
@@ -495,7 +500,7 @@ theorem no_valuation_partialIso_of_outside_sort (HM : ModelLe H M₁ M)
     (hvars : (Nonempty (sig.EV s₀) ∧ Nontrivial (M.carrier s₀)) ∨ Nonempty (sig.SV s₀))
     (g : Valuation sig₁ M₁ → Option (Valuation sig M)) :
     ¬ ∀ ρ : Valuation sig M, g (unliftValuation HM ρ) = some ρ := by
-  intro hg
+  intro (hg : ∀ ρ : Valuation sig M, g (unliftValuation HM ρ) = some ρ)
   refine unliftValuation_not_injective_of_outside_sort HM hs₀ hvars fun ρa ρb heq ↦ ?_
   exact Option.some.inj (by rw [← hg ρa, heq, hg ρb])
 
@@ -662,7 +667,7 @@ theorem evalListAux_liftList_eq_image {sig₁ sig : Signature.{u}} {H : SigLe si
         (HList.mapMoveEquiv (fun s' ↦ Set (M.carrier s')) H.sortPartial.toFun xs).symm
           ((evalListAux M₁ (unliftValuation HM ρ) benvE₁ benvS₁ args).map
             fun r A ↦ HM.carrierEquiv r '' A)
-  | _, _, _, _, _, _, _, _, _, .nil => rfl
+  | _, _, _, _, _, _, _, _, _, .nil => by rfl
   | _, _, _, benvE₁, benvS₁, benvE, benvS, hbE, hbS, .cons φ φs => by
       simp only [liftList_cons, evalListAux_cons, HList.map_hcons,
         HList.mapMoveEquiv_symm_apply_hcons]
@@ -707,7 +712,7 @@ theorem satisfiesPattern_lift_iff {sig₁ sig : Signature.{u}} {H : SigLe sig₁
 /-- Transport a heterogeneous tuple `HList M₁.carrier l₁` to `HList M₂.carrier l₂` across shared
 parameter sort lists satisfying `l₁.map G.subSorts₁.toFun = l₂.map G.subSorts₂.toFun`, applying
 `cAgree` entrywise. -/
-def transportSharedHList {sig₁ sig₂ : Signature.{u}} {M₁ : Model sig₁} {M₂ : Model sig₂}
+@[expose] def transportSharedHList {sig₁ sig₂ : Signature.{u}} {M₁ : Model sig₁} {M₂ : Model sig₂}
     (G : Combinable sig₁ sig₂)
     (cAgree :
       ∀ (s : G.UnitedSorts) (s₁ : sig₁.Sorts) (s₂ : sig₂.Sorts),
@@ -731,7 +736,7 @@ def transportSharedHList {sig₁ sig₂ : Signature.{u}} {M₁ : Model sig₁} {
         (M₁.carrier s₁ ≃ M₂.carrier s₂))
     (h : ([] : List sig₁.Sorts).map G.subSorts₁.toFun =
       ([] : List sig₂.Sorts).map G.subSorts₂.toFun) :
-    transportSharedHList G cAgree h .hnil = .hnil := rfl
+    transportSharedHList G cAgree h .hnil = .hnil := by rfl
 
 /-- Non-empty-tuple reduction for `transportSharedHList`. -/
 @[simp] theorem transportSharedHList_hcons {sig₁ sig₂ : Signature.{u}}
@@ -744,7 +749,7 @@ def transportSharedHList {sig₁ sig₂ : Signature.{u}} {M₁ : Model sig₁} {
     transportSharedHList G cAgree h (.hcons a as) =
       .hcons (cAgree (G.subSorts₁.toFun s₁) s₁ s₂ (G.subSorts₁.left_inv s₁)
         (by rw [(List.cons.inj h).1]; exact G.subSorts₂.left_inv s₂) a)
-        (transportSharedHList G cAgree (List.cons.inj h).2 as) := rfl
+        (transportSharedHList G cAgree (List.cons.inj h).2 as) := by rfl
 
 /-- Witness that two models `M₁ : Model sig₁` and `M₂ : Model sig₂` can be glued into a composite
 model over `combine combinable`, bundling a signature combinability witness `combinable`, carrier
@@ -794,7 +799,7 @@ private theorem carrierAgree_congr_sort {u u' : G.combinable.UnitedSorts} (hu : 
 
 /-- Sort-indexed carrier family of the glued model `combineM G`, preferring `M₁.carrier` when
 `G.combinable.subSorts₁.invFun` returns `some` and dispatching to `M₂.carrier` otherwise. -/
-def combineMCarrier (s : G.combinable.UnitedSorts) : Type u :=
+@[expose] def combineMCarrier (s : G.combinable.UnitedSorts) : Type u :=
   match h₁ : G.combinable.subSorts₁.invFun s with
   | some s₁ => M₁.carrier s₁
   | none =>
@@ -822,7 +827,7 @@ theorem combineMCarrier_of_none_of_sub₂ {s : G.combinable.UnitedSorts} {s₂ :
 
 /-- Carrier equivalence `M₁.carrier s₁ ≃ combineMCarrier G s` whenever
 `G.combinable.subSorts₁.invFun s = some s₁`. -/
-def combineMCarrierEquivOfSub₁ {s : G.combinable.UnitedSorts} {s₁ : sig₁.Sorts}
+@[expose] def combineMCarrierEquivOfSub₁ {s : G.combinable.UnitedSorts} {s₁ : sig₁.Sorts}
     (h₁ : G.combinable.subSorts₁.invFun s = some s₁) :
     M₁.carrier s₁ ≃ combineMCarrier G s :=
   Equiv.cast (combineMCarrier_of_sub₁ G h₁).symm
@@ -830,7 +835,7 @@ def combineMCarrierEquivOfSub₁ {s : G.combinable.UnitedSorts} {s₁ : sig₁.S
 /-- Carrier equivalence `M₂.carrier s₂ ≃ combineMCarrier G s` whenever
 `G.combinable.subSorts₂.invFun s = some s₂`, routing through `(G.carrierAgree s s₁ s₂ h₁ h₂).symm`
 on shared sorts and `Equiv.cast` on sorts exclusive to `sig₂`. -/
-def combineMCarrierEquivOfSub₂ {s : G.combinable.UnitedSorts} {s₂ : sig₂.Sorts}
+@[expose] def combineMCarrierEquivOfSub₂ {s : G.combinable.UnitedSorts} {s₂ : sig₂.Sorts}
     (h₂ : G.combinable.subSorts₂.invFun s = some s₂) :
     M₂.carrier s₂ ≃ combineMCarrier G s :=
   match h₁ : G.combinable.subSorts₁.invFun s with
@@ -839,13 +844,13 @@ def combineMCarrierEquivOfSub₂ {s : G.combinable.UnitedSorts} {s₂ : sig₂.S
 
 /-- Left constituent carrier equivalence
 `M₁.carrier s₁ ≃ combineMCarrier G (G.combinable.subSorts₁.toFun s₁)`. -/
-def combineMCarrierEquiv₁ (s₁ : sig₁.Sorts) :
+@[expose] def combineMCarrierEquiv₁ (s₁ : sig₁.Sorts) :
     M₁.carrier s₁ ≃ combineMCarrier G (G.combinable.subSorts₁.toFun s₁) :=
   combineMCarrierEquivOfSub₁ G (G.combinable.subSorts₁.left_inv s₁)
 
 /-- Right constituent carrier equivalence
 `M₂.carrier s₂ ≃ combineMCarrier G (G.combinable.subSorts₂.toFun s₂)`. -/
-def combineMCarrierEquiv₂ (s₂ : sig₂.Sorts) :
+@[expose] def combineMCarrierEquiv₂ (s₂ : sig₂.Sorts) :
     M₂.carrier s₂ ≃ combineMCarrier G (G.combinable.subSorts₂.toFun s₂) :=
   combineMCarrierEquivOfSub₂ G (G.combinable.subSorts₂.left_inv s₂)
 
@@ -892,7 +897,7 @@ private theorem transportSharedHList_eq_combineMCarrier :
             (xs₁.map fun s₁ ↦ combineMCarrierEquiv₁ G s₁)))).map
         fun s₂ ↦ (combineMCarrierEquiv₂ G s₂).symm) =
       transportSharedHList G.combinable G.carrierAgree hl xs₁
-  | [], [], _, .hnil => rfl
+  | [], [], _, .hnil => by rfl
   | s₁ :: l₁, s₂ :: l₂, hl, .hcons a as => by
     have hs : G.combinable.subSorts₁.toFun s₁ = G.combinable.subSorts₂.toFun s₂ :=
       (List.cons.inj hl).1
@@ -968,7 +973,7 @@ end CombineMHelpers
 `G : Gluable sig₁ sig₂ M₁ M₂` into a composite model over `combine G.combinable`, dispatching sort
 carriers, witness elements, and symbol interpretations to `M₁` when `sub₁.invFun` succeeds and to
 `M₂` otherwise. -/
-def combineM {sig₁ sig₂ : Signature.{u}} {M₁ : Model sig₁} {M₂ : Model sig₂}
+@[expose] def combineM {sig₁ sig₂ : Signature.{u}} {M₁ : Model sig₁} {M₂ : Model sig₂}
     (G : Gluable sig₁ sig₂ M₁ M₂) : Model (combine G.combinable) where
   carrier := combineMCarrier G
   inh s :=
@@ -998,7 +1003,7 @@ section CombineMAPI
 variable {sig₁ sig₂ : Signature.{u}} {M₁ : Model sig₁} {M₂ : Model sig₂}
   (G : Gluable sig₁ sig₂ M₁ M₂)
 
-@[simp] theorem combineM_carrier_eq : (combineM G).carrier = combineMCarrier G := rfl
+@[simp] theorem combineM_carrier_eq : (combineM G).carrier = combineMCarrier G := by rfl
 
 /-- At an embedded left sort `G.combinable.subSorts₁.toFun s₁`, `(combineM G).carrier` equals
 `M₁.carrier s₁`. -/
@@ -1075,7 +1080,7 @@ private theorem constituent_app_cancel {S U : Type u} {C₁ : S → Type u} {C :
   rw [(HList.map_congr xs₁ (fun s a ↦ (e s).symm_apply_apply a)).trans (HList.map_id xs₁)]
 
 /-- Left constituent model-order embedding `ModelLe (sigLeLeft G.combinable) M₁ (combineM G)`. -/
-def modelLeLeft : ModelLe (sigLeLeft G.combinable) M₁ (combineM G) where
+@[expose] def modelLeLeft : ModelLe (sigLeLeft G.combinable) M₁ (combineM G) where
   carrierEquiv := combineMCarrierEquiv₁ G
   app_eq := by
     intro σ₁ xs₁
@@ -1088,10 +1093,10 @@ def modelLeLeft : ModelLe (sigLeLeft G.combinable) M₁ (combineM G) where
       (combineM_app_of_sub₁ G (G.combinable.subSymb₁.left_inv σ₁) _).symm
 
 @[simp] theorem modelLeLeft_carrierEquiv (s₁ : sig₁.Sorts) :
-    (modelLeLeft G).carrierEquiv s₁ = combineMCarrierEquiv₁ G s₁ := rfl
+    (modelLeLeft G).carrierEquiv s₁ = combineMCarrierEquiv₁ G s₁ := by rfl
 
 /-- Right constituent model-order embedding `ModelLe (sigLeRight G.combinable) M₂ (combineM G)`. -/
-def modelLeRight : ModelLe (sigLeRight G.combinable) M₂ (combineM G) where
+@[expose] def modelLeRight : ModelLe (sigLeRight G.combinable) M₂ (combineM G) where
   carrierEquiv := combineMCarrierEquiv₂ G
   app_eq := by
     intro σ₂ xs₂
@@ -1104,25 +1109,25 @@ def modelLeRight : ModelLe (sigLeRight G.combinable) M₂ (combineM G) where
       (combineM_app_of_sub₂ G (G.combinable.subSymb₂.left_inv σ₂) _).symm
 
 @[simp] theorem modelLeRight_carrierEquiv (s₂ : sig₂.Sorts) :
-    (modelLeRight G).carrierEquiv s₂ = combineMCarrierEquiv₂ G s₂ := rfl
+    (modelLeRight G).carrierEquiv s₂ = combineMCarrierEquiv₂ G s₂ := by rfl
 
 /-- Unlift a valuation on `combineM G` to the left constituent model `M₁`. -/
-def unliftValuationLeft :
+@[expose] def unliftValuationLeft :
     Valuation (combine G.combinable) (combineM G) → Valuation sig₁ M₁ :=
   unliftValuation (modelLeLeft G)
 
 /-- Unlift a valuation on `combineM G` to the right constituent model `M₂`. -/
-def unliftValuationRight :
+@[expose] def unliftValuationRight :
     Valuation (combine G.combinable) (combineM G) → Valuation sig₂ M₂ :=
   unliftValuation (modelLeRight G)
 
 @[simp] theorem unliftValuationLeft_apply
     (ρ : Valuation (combine G.combinable) (combineM G)) :
-    unliftValuationLeft G ρ = unliftValuation (modelLeLeft G) ρ := rfl
+    unliftValuationLeft G ρ = unliftValuation (modelLeLeft G) ρ := by rfl
 
 @[simp] theorem unliftValuationRight_apply
     (ρ : Valuation (combine G.combinable) (combineM G)) :
-    unliftValuationRight G ρ = unliftValuation (modelLeRight G) ρ := rfl
+    unliftValuationRight G ρ = unliftValuation (modelLeRight G) ρ := by rfl
 
 end CombineMAPI
 
@@ -1136,7 +1141,7 @@ private theorem transportSharedHList_comm_cancel {sig₁ sig₂ : Signature.{u}}
       transportSharedHList G.combinable G.carrierAgree hl
         (transportSharedHList (combineCommCombinable G.combinable)
           (fun s s₂ s₁ h₂ h₁ ↦ (G.carrierAgree s s₁ s₂ h₁ h₂).symm) hl.symm xs₂) = xs₂
-  | [], [], _, .hnil => rfl
+  | [], [], _, .hnil => by rfl
   | s₁ :: l₁, s₂ :: l₂, hl, .hcons b bs => by
     refine congrArg₂ (HList.hcons (F := M₂.carrier)) ?_
       (transportSharedHList_comm_cancel G (List.cons.inj hl).2 bs)
@@ -1152,7 +1157,7 @@ private theorem transportSharedHList_comm_cancel {sig₁ sig₂ : Signature.{u}}
 
 /-- Symmetric gluability witness `Gluable sig₂ sig₁ M₂ M₁` obtained by swapping the constituent
 models and inverting `carrierAgree`. -/
-def gluableComm {sig₁ sig₂ : Signature.{u}} {M₁ : Model sig₁} {M₂ : Model sig₂}
+@[expose] def gluableComm {sig₁ sig₂ : Signature.{u}} {M₁ : Model sig₁} {M₂ : Model sig₂}
     (G : Gluable sig₁ sig₂ M₁ M₂) : Gluable sig₂ sig₁ M₂ M₁ where
   combinable := combineCommCombinable G.combinable
   carrierAgree s s₂ s₁ h₂ h₁ := (G.carrierAgree s s₁ s₂ h₁ h₂).symm
@@ -1300,14 +1305,14 @@ private theorem comm_symb_branch {U S : Type u} {F : S → Type u} {C₁ C₂ : 
   exact comm_ret_set_eq f e₁ e₂ eComm r (hce r) hrE hr₁ hr₂ _
 
 /-- Model gluing is commutative up to `ModelEquiv`: for any `G : Gluable sig₁ sig₂ M₁ M₂`,
-`combineM G` is equivalent to `combineM (gluableComm G)` over `(combine_comm G.combinable).2`. -/
-def combineM_comm {sig₁ sig₂ : Signature.{u}} {M₁ : Model sig₁} {M₂ : Model sig₂}
+`combineM G` is equivalent to `combineM (gluableComm G)` over `(combineComm G.combinable).2`. -/
+def combineMComm {sig₁ sig₂ : Signature.{u}} {M₁ : Model sig₁} {M₂ : Model sig₂}
     (G : Gluable sig₁ sig₂ M₁ M₂) :
-    ModelEquiv (combine_comm G.combinable).2 (combineM G) (combineM (gluableComm G)) where
+    ModelEquiv (combineComm G.combinable).2 (combineM G) (combineM (gluableComm G)) where
   carrierEquiv := combineMCommCarrierEquiv G
   app_eq := by
     intro σ xs
-    let E := (combine_comm G.combinable).2
+    let E := (combineComm G.combinable).2
     let ys := HList.castIdx (E.params_eq σ)
       ((HList.mapMoveEquiv (combineM (gluableComm G)).carrier E.sortEquiv
         ((combine G.combinable).params σ)).symm (xs.map fun s ↦ combineMCommCarrierEquiv G s))
@@ -1386,6 +1391,10 @@ theorem exists_untyped_app_bijection_violates_satisfaction :
       (e₁ : ∀ s₁, M₁.carrier s₁ ≃ M_glue.carrier (G_sig.subSorts₁.toFun s₁))
       (e₂ : ∀ s₂, M₂.carrier s₂ ≃ M_glue.carrier (G_sig.subSorts₂.toFun s₂)),
       Γ₁.Nonempty ∧ Γ₂.Nonempty ∧
+      (∀ s s₁ s₂ (h₁ : G_sig.subSorts₁.invFun s = some s₁)
+        (h₂ : G_sig.subSorts₂.invFun s = some s₂) (x : M₁.carrier s₁),
+        (G_sig.subSorts₁.right_inv s s₁ h₁ ▸ e₁ s₁ x : M_glue.carrier s) =
+          G_sig.subSorts₂.right_inv s s₂ h₂ ▸ e₂ s₂ (cAgree s s₁ s₂ h₁ h₂ x)) ∧
       (∀ σ σ₁ σ₂ (hσ₁ : G_sig.subSymb₁.invFun σ = some σ₁)
         (hσ₂ : G_sig.subSymb₂.invFun σ = some σ₂)
         (xs₁ : HList M₁.carrier (sig₁.params σ₁)),
@@ -1430,6 +1439,7 @@ theorem exists_untyped_app_bijection_violates_satisfaction :
     fun _ ↦ ⟨inferInstance, inferInstance⟩, M₁, M₂, fun _ _ _ _ _ ↦ Equiv.refl Bool,
     {⟨PUnit.unit, φ₁⟩}, {⟨PUnit.unit, φ₂⟩}, M_glue, fun _ ↦ Equiv.refl Bool,
     fun _ ↦ Equiv.refl Bool, ⟨⟨PUnit.unit, φ₁⟩, rfl⟩, ⟨⟨PUnit.unit, φ₂⟩, rfl⟩,
+    fun s s₁ s₂ _ _ _ ↦ by cases s; cases s₁; cases s₂; rfl,
     ?_, ?_, ?_, ?_, ?_, ?_⟩
   · intro _ σ₁ _ _ _ xs₁; cases σ₁; cases xs₁
     exact ⟨{

@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Qijun Gu, Minh Quang Nguyên, "An explicit
    power-saving bound for Sárközy's Theorem on shifted primes, assuming GRH",
-   arXiv:2609.14471v4, https://arxiv.org/abs/2609.14471. Original paper copyright (c) 2026 the
+   arXiv:2609.14471v2, https://arxiv.org/abs/2609.14471. Original paper copyright (c) 2026 the
    author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided
    without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
    Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
@@ -20,7 +20,7 @@ import Mathlib.Data.Fintype.Pi
 import Papers.arxiv_2609_14471.FejerKernel
 
 /-!
-# Product Approximation for $\gamma(\kappa)$ in `arXiv:2609.14471v4`
+# Product Approximation for $\gamma(\kappa)$ in `arXiv:2609.14471v2`
 
 This module formalizes Proposition 6.1 in Section 6
 of `conditional_paper_v4.tex`, establishing the power-saving Euler-product approximation
@@ -36,15 +36,14 @@ evaluation (`tsum_inv_rpow_cube_tail`), and Rankin's trick.
 - `Papers.arxiv_2609_14471.gammaSum_sub_gammaApprox_abs_le_explicit`:
   Explicit-constant form with $C_\theta = 72$.
 - `Papers.arxiv_2609_14471.gammaSum_sub_gammaApprox_abs_le`:
-  Existential constant form matching `\label{prop:product form for gamma(kappa)}`.
+  Existential constant form matching Proposition 6.1.
 
 ## Source correspondence
 
-- `conditional_paper_v4.tex`, Section 6, Proposition 6.1
-  (`\label{prop:product form for gamma(kappa)}`, lines 1009–1070).
+- `conditional_paper_v4.tex`, Section 6, Proposition 6.1 (lines 1009–1070).
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2609_14471
 

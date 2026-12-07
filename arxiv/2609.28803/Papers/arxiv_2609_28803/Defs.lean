@@ -1,25 +1,14 @@
 module
 
 /- Source paper attribution (adapted work):
-   Adapted (AI-generated Lean 4 formalization) from: S. Shahsavand, M. Abolghasemi, "New
-   Generalized Dual Banach Frames", arXiv:2609.28803, https://arxiv.org/abs/2609.28803. Original
-   paper copyright (c) 2026 the author(s), licensed under CC BY 4.0
-   (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
-   https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
-   statements and proofs translated and formalized in Lean 4; no endorsement by the original
-   authors is implied. See README.md.
--/
-
-/-
-Source paper attribution (adapted work):
-Adapted (AI-generated Lean 4 formalization) from: S. Shahsavand and M. Abolghasemi,
-"New Generalized Dual Banach Frames", arXiv:2609.28803 (v1),
-https://arxiv.org/abs/2609.28803.
-Original paper copyright (c) 2026 S. Shahsavand and M. Abolghasemi, licensed under
-CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
-(see Section 5 of https://creativecommons.org/licenses/by/4.0/legalcode).
-Modifications: mathematical statements and proofs translated and formalized in Lean 4;
-no endorsement by the original authors is implied. See README.md.
+   Adapted (AI-generated Lean 4 formalization) from: S. Shahsavand and M. Abolghasemi,
+   "New Generalized Dual Banach Frames", arXiv:2609.28803 (v1),
+   https://arxiv.org/abs/2609.28803.
+   Original paper copyright (c) 2026 S. Shahsavand and M. Abolghasemi, licensed under
+   CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
+   (see Section 5 of https://creativecommons.org/licenses/by/4.0/legalcode).
+   Modifications: mathematical statements and proofs translated and formalized in Lean 4;
+   no endorsement by the original authors is implied. See README.md.
 -/
 
 public import PaperLib.Analysis.SequenceSpace.BKSpace
@@ -34,7 +23,7 @@ import TauCeti.Analysis.Normed.Lp.Reflexive
 
 This module develops the foundational sequence-space, Bessel-operator, and Banach-frame definitions
 and operator characterizations for S. Shahsavand and M. Abolghasemi, *New Generalized Dual Banach
-Frames* (`arXiv:2609.28803`), built over BK/AK sequence spaces (`SequenceSpace.IsBKSpace`,
+Frames* (`arXiv:2609.28803v1`), built over BK/AK sequence spaces (`SequenceSpace.IsBKSpace`,
 `SequenceSpace.IsAKSpace`) and Schauder basis and Banach duality libraries
 (`SchauderBasis.IsShrinking.dualBasis`, `ContinuousLinearMap.precomp`).
 
@@ -47,10 +36,10 @@ Frames* (`arXiv:2609.28803`), built over BK/AK sequence spaces (`SequenceSpace.I
   `isAnalysisBessel_iff_exists_bound`, `isAnalysisBessel_iff_forall_mem_range`,
   `IsSynthesisBessel`, `synthesisCLM`, `isSynthesisBessel_iff_forall_tendsto`,
   `isSynthesisBessel_of_isAKSpace_map`, `tendsto_sum_dual_of_isRCBSpace`.
-* **Banach frames and `$X_a$-frame` operators**: `IsBanachFrame`, `banachFrameAnalysisCLM`,
+* **Banach frames and `$X_a$-frame` operators/maps**: `IsBanachFrame`, `banachFrameAnalysisCLM`,
   `one_div_le_opNorm_reconstruction`, `inv_opNorm_mul_norm_le_norm_analysis`,
   `IsDualSpaceBanachFrame`, `dualSpaceBanachFrameAnalysisCLM`, `xaFrameOperator`,
-  `canonicalDualVec`.
+  `canonicalDualVec`, `xaFrameMap`, `IsNormalizedDualityMap`.
 * **Dual, $g$-dual, pseudo-dual, and approximately dual Banach frames**: `IsDualBanachFrame`,
   `IsDualSpaceDualBanachFrame`, `IsGDualBanachFrameWith`, `IsGDualBanachFrame`,
   `IsDualSpaceGDualBanachFrameWith`, `IsDualSpaceGDualBanachFrame`,
@@ -64,7 +53,8 @@ Frames* (`arXiv:2609.28803`), built over BK/AK sequence spaces (`SequenceSpace.I
     `IsRCBSpace`.
   - Banach frames in `X` and `X*`: `IsBanachFrame`, `banachFrameAnalysisCLM`,
     `IsDualSpaceBanachFrame`, `dualSpaceBanachFrameAnalysisCLM`.
-  - `$X_a$-frame` operator and canonical dual: `xaFrameOperator`, `canonicalDualVec`.
+  - `$X_a$-frame` operator/map and canonical dual: `xaFrameOperator`, `xaFrameMap`,
+    `IsNormalizedDualityMap`, `canonicalDualVec`.
 * Section 2 (`g-Dual Banach Frames`):
   - `$X_a$-Bessel` sequences and dual Banach frames: `IsAnalysisBessel`, `IsSynthesisBessel`,
     `IsDualBanachFrame`, `IsDualSpaceDualBanachFrame`.
@@ -920,7 +910,44 @@ theorem canonicalDualVec_def (S_T : X ≃L[𝕜] StrongDual 𝕜 X) (f : ℕ →
     (f : ℕ → StrongDual 𝕜 X) (i : ℕ) : S_T (canonicalDualVec S_T f i) = f i :=
   S_T.apply_symm_apply (f i)
 
+/-- The general (possibly nonlinear) **`X_a`-frame map** `S_T = U* ∘ φ_Xa ∘ U : X → StrongDual 𝕜 X`
+associated with a bounded analysis operator `U : X →L[𝕜] X_a` and an arbitrary duality mapping
+`φ_Xa : X_a → StrongDual 𝕜 X_a`. -/
+def xaFrameMap (U : X →L[𝕜] X_a) (φ_Xa : X_a → StrongDual 𝕜 X_a) (x : X) :
+    StrongDual 𝕜 X :=
+  (ContinuousLinearMap.precomp 𝕜 U : StrongDual 𝕜 X_a →L[𝕜] StrongDual 𝕜 X) (φ_Xa (U x))
+
+/-- Definitional unfolding of `xaFrameMap`. -/
+theorem xaFrameMap_def (U : X →L[𝕜] X_a) (φ_Xa : X_a → StrongDual 𝕜 X_a) (x : X) :
+    xaFrameMap U φ_Xa x =
+      (ContinuousLinearMap.precomp 𝕜 U : StrongDual 𝕜 X_a →L[𝕜] StrongDual 𝕜 X)
+        (φ_Xa (U x)) := (rfl)
+
+/-- Pointwise pairing evaluation `xaFrameMap U φ_Xa x y = φ_Xa (U x) (U y)`. -/
+@[simp, grind =] theorem xaFrameMap_apply (U : X →L[𝕜] X_a)
+    (φ_Xa : X_a → StrongDual 𝕜 X_a) (x y : X) :
+    xaFrameMap U φ_Xa x y = φ_Xa (U x) (U y) := (rfl)
+
+/-- When `φ_Xa` is continuous linear, `xaFrameMap` coincides with `xaFrameOperator`. -/
+theorem xaFrameMap_eq_xaFrameOperator (U : X →L[𝕜] X_a) (φ_Xa : X_a →L[𝕜] StrongDual 𝕜 X_a)
+    (x : X) : xaFrameMap U φ_Xa x = xaFrameOperator U φ_Xa x := (rfl)
+
 end BanachFrame
+
+section NormalizedDualityMap
+
+variable {𝕜 E : Type*} [RCLike 𝕜] [NormedAddCommGroup E] [NormedSpace 𝕜 E]
+
+/-- A (possibly nonlinear) map `φ : E → StrongDual 𝕜 E` is a **single-valued normalized duality
+mapping** if `‖φ c‖ = ‖c‖` and `φ c c = ‖c‖^2` for every `c : E`. -/
+def IsNormalizedDualityMap (φ : E → StrongDual 𝕜 E) : Prop :=
+  ∀ c : E, ‖φ c‖ = ‖c‖ ∧ φ c c = ((‖c‖ ^ 2 : ℝ) : 𝕜)
+
+/-- Definitional unfolding of `IsNormalizedDualityMap`. -/
+theorem isNormalizedDualityMap_def (φ : E → StrongDual 𝕜 E) :
+    IsNormalizedDualityMap φ ↔ ∀ c : E, ‖φ c‖ = ‖c‖ ∧ φ c c = ((‖c‖ ^ 2 : ℝ) : 𝕜) := Iff.rfl
+
+end NormalizedDualityMap
 
 /-! ### Section 4: Dual, `g`-dual, pseudo-dual, and approximately dual Banach frames -/
 

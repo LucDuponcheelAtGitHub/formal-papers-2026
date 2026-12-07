@@ -31,7 +31,7 @@ Euclidean inclusion `Nat.subtractiveEuclidSet M.e M.d ⊆ M.semigroup.deltaSet`.
 ## Main declarations
 
 - `GenArithMonoid.arithComponent`, `GenArithMonoid.arithComponent_subset_deltaSet`: the
-  arithmetic boundary component `{M_val - e * r | e * r < M_val}`.
+  arithmetic boundary component `{mVal - e * r | e * r < mVal}`.
 - `GenArithMonoid.euclid_eq_of_dvd`, `GenArithMonoid.euclid_subset_arithComponent_of_dvd`,
   `GenArithMonoid.euclid_subset_deltaSet_of_dvd`: exact characterization and Euclidean inclusion in
   the divisible case `M.e ∣ M.d`.
@@ -62,7 +62,7 @@ See `README.md#formalization-notes` Section 3 regarding `E(e, d mod e) = E(e, d)
 (`main.tex` lines 1130–1174).
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2610_02495
 
@@ -199,18 +199,18 @@ section EuclideanAndThreeGap
 
 variable (M : GenArithMonoid)
 
-/-- The arithmetic boundary component `{M_val - e * r | e * r < M_val}` of `M`. -/
-def arithComponent : Set ℕ :=
-  {δ : ℕ | ∃ r : ℕ, M.e * r < M.M_val ∧ δ = M.M_val - M.e * r}
+/-- The arithmetic boundary component `{mVal - e * r | e * r < mVal}` of `M`. -/
+@[expose] def arithComponent : Set ℕ :=
+  {δ : ℕ | ∃ r : ℕ, M.e * r < M.mVal ∧ δ = M.mVal - M.e * r}
 
 /-- Definitional unfolding of `GenArithMonoid.arithComponent`. -/
 theorem arithComponent_def :
-    M.arithComponent = {δ : ℕ | ∃ r : ℕ, M.e * r < M.M_val ∧ δ = M.M_val - M.e * r} := rfl
+    M.arithComponent = {δ : ℕ | ∃ r : ℕ, M.e * r < M.mVal ∧ δ = M.mVal - M.e * r} := rfl
 
 /-- Membership characterization for `GenArithMonoid.arithComponent`. -/
 @[simp, grind =]
 theorem mem_arithComponent_iff (δ : ℕ) :
-    δ ∈ M.arithComponent ↔ ∃ r : ℕ, M.e * r < M.M_val ∧ δ = M.M_val - M.e * r := Iff.rfl
+    δ ∈ M.arithComponent ↔ ∃ r : ℕ, M.e * r < M.mVal ∧ δ = M.mVal - M.e * r := Iff.rfl
 
 /-- The arithmetic boundary component is contained in `M.semigroup.deltaSet`. -/
 theorem arithComponent_subset_deltaSet : M.arithComponent ⊆ M.semigroup.deltaSet :=
@@ -234,7 +234,7 @@ theorem euclid_subset_arithComponent_of_dvd (hdvd : M.e ∣ M.d) :
   rw [M.euclid_eq_of_dvd hdvd]
   rintro δ ⟨i, hi1, hic, rfl⟩
   have hc_eq : (M.d / M.e) * M.e = M.d := Nat.div_mul_cancel hdvd
-  have hmul : M.e * (M.q + M.d / M.e - i) + i * M.e = M.M_val := by
+  have hmul : M.e * (M.q + M.d / M.e - i) + i * M.e = M.mVal := by
     rw [M.M_val_def]
     calc M.e * (M.q + M.d / M.e - i) + i * M.e
         = (M.q + M.d / M.e - i + i) * M.e := by rw [Nat.add_mul, mul_comm M.e _]

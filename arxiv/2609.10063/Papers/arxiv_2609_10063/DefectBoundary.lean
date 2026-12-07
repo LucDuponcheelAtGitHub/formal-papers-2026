@@ -2,7 +2,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Aksel Eruysal, S. Kaan Gürbüzer,
    "Asymptotic Bounds for Irredundant Covers of Square Grids by 2 x 2 Cards", arXiv:2609.10063
-   (v1), https://arxiv.org/abs/2609.10063v1. Original paper copyright (c) 2026 the author(s),
+   (v2), https://arxiv.org/abs/2609.10063v2. Original paper copyright (c) 2026 the author(s),
    licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without
    warranties (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications:
    mathematical statements and proofs translated and formalized in Lean 4; no endorsement by the
@@ -24,7 +24,7 @@ import Mathlib.Tactic.Ring
 This module formalizes the multiplicity-counting defect framework and boundary-cancellation
 identities of Aksel Eruysal and S. Kaan Gürbüzer,
 *"Asymptotic Bounds for Irredundant Covers of Square Grids by `2 × 2` Cards"*
-(`arXiv:2609.10063v1`), under standard Lean axioms.
+(`arXiv:2609.10063v2`), under standard Lean axioms.
 
 ## Main declarations
 
@@ -56,9 +56,9 @@ identities of Aksel Eruysal and S. Kaan Gürbüzer,
 
 ## Source correspondence
 
-- `\label{sec:defect-identity}` (`arXiv:2609.10063v1`, lines 329–398, Equations (1)–(2),
+- `\label{sec:defect-identity}` (`arXiv:2609.10063v2`, lines 329–398, Equations (1)–(2),
   Theorem 3.1 `\label{D_U theo}`, Corollary 3.2, Remark 3.3).
-- Section 3.2 (`arXiv:2609.10063v1`, lines 412–624, Equation (3) `\label{eq:N-split}`,
+- Section 3.2 (`arXiv:2609.10063v2`, lines 412–624, Equation (3) `\label{eq:N-split}`,
   Lemmas 3.4–3.5, Equations (4)–(7) `\label{eq:Pb}`, Theorem 3.6
   `\label{eq:cancellation-general}`) and Section 4 (lines 1252–1255).
 

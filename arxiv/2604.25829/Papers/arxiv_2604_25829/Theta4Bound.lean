@@ -24,7 +24,7 @@ import Mathlib.Tactic.Linarith
 /-!
 # Upper Bound for $\mathrm{ex}_{\mathcal{P}}(n, \Theta_4^{\mathrm{ind}})$
 
-Formalizes Section 2 (`Theorem \ref{theta4}`, upper bound) of `arXiv:2604.25829`
+Formalizes Section 2 (Theorem 1.1, upper bound) of `arXiv:2604.25829`
 (`main.tex:268-270, 540-565`), proving
 $\mathrm{ex}_{\mathcal{P}}(n, \Theta_4^{\mathrm{ind}}) \le \frac{8}{3}(n - 2)$ for every
 `5 ≤ n` under strictly standard Lean axioms (`[propext, Classical.choice, Quot.sound]`).
@@ -46,7 +46,7 @@ blocks, two-face blocks, and block classification) live in `Theta4CommonNeighbor
 ## Source correspondence
 
 Corresponds to `main.tex` (arXiv:2604.25829):
-* Lines 268–270, 540–565 (`\label{theta4}` upper bound):
+* Lines 268–270, 540–565 (Theorem 1.1 upper bound):
   `ncard_edgeSet_thetaFour_free_of_isVertexConnected_two`, `ncard_edgeSet_thetaFour_free_le`,
   `inducedPlanarExtremalNumber_thetaFour_le`, `inducedPlanarExtremalNumber_thetaFour_le_real`.
 
@@ -344,7 +344,7 @@ private lemma ncard_edgeSet_thetaFour_free_aux.{u} :
         rw [hedge]
         omega
 
-/-- **Theorem 1.1 (`\label{theta4}`, upper bound on graphs)**: every finite
+/-- **Theorem 1.1 (upper bound on graphs)**: every finite
 $\Theta_4^{\mathrm{ind}}$-free planar graph on `5 ≤ |V|` vertices satisfies
 `3 * |E(G)| ≤ 8 * (|V| - 2)` (`main.tex:268-270, 540-565`). -/
 theorem ncard_edgeSet_thetaFour_free_le {V : Type*} [Finite V] {G : SimpleGraph V}
@@ -353,7 +353,7 @@ theorem ncard_edgeSet_thetaFour_free_le {V : Type*} [Finite V] {G : SimpleGraph 
     3 * G.edgeSet.ncard ≤ 8 * (Nat.card V - 2) :=
   ncard_edgeSet_thetaFour_free_aux (Nat.card V) rfl hpl hfree hV
 
-/-- **Theorem 1.1 (`\label{theta4}`, upper bound)**: for every `5 ≤ n`,
+/-- **Theorem 1.1 (upper bound)**: for every `5 ≤ n`,
 `3 * inducedPlanarExtremalNumber n thetaFourGraph ≤ 8 * (n - 2)`. -/
 theorem inducedPlanarExtremalNumber_thetaFour_le {n : ℕ} (hn : 5 ≤ n) :
     3 * inducedPlanarExtremalNumber n thetaFourGraph ≤ 8 * (n - 2) := by
@@ -365,7 +365,7 @@ theorem inducedPlanarExtremalNumber_thetaFour_le {n : ℕ} (hn : 5 ≤ n) :
     omega
   omega
 
-/-- Real-division formulation of the upper bound in **Theorem 1.1 (`\label{theta4}`)**:
+/-- Real-division formulation of the upper bound in **Theorem 1.1**:
 for every `5 ≤ n`,
 `(inducedPlanarExtremalNumber n thetaFourGraph : ℝ) ≤ (8 : ℝ) / 3 * ((n : ℝ) - 2)`. -/
 theorem inducedPlanarExtremalNumber_thetaFour_le_real {n : ℕ} (hn : 5 ≤ n) :

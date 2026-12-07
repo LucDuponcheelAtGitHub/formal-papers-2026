@@ -1,8 +1,10 @@
 # The $V/L$ Recursion for Macdonald's 7th Variation Schur Polynomials
 
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of Darij Grinberg's paper *"The $V/L$ recursion for Macdonald's 7th Variation
-Schur polynomials"* (`arXiv:2605.26775v1`, June 1, 2026). Every compiled definition, lemma,
-proposition, remark, and theorem in `arXiv:2605.26775v1` is formalized and proved under standard
+Schur polynomials"* (`arXiv:2605.26775v2`, June 1, 2026). Every compiled definition, lemma,
+proposition, remark, and theorem in `arXiv:2605.26775v2` is formalized and proved under standard
 Lean axioms (`propext`, `Classical.choice`, `Quot.sound`), with zero additional axioms or unproved
 hypotheses.
 
@@ -10,7 +12,7 @@ hypotheses.
 
 - **Title**: *The $V/L$ recursion for Macdonald's 7th Variation Schur polynomials*
 - **Author**: Darij Grinberg
-- **Source**: `arXiv:2605.26775v1` (June 1, 2026), https://arxiv.org/abs/2605.26775
+- **Source**: `arXiv:2605.26775v2` (June 1, 2026), https://arxiv.org/abs/2605.26775
 
 None.
 
@@ -20,7 +22,7 @@ None.
 - **Author(s)**: Darij Grinberg
 - **Copyright**: Dedicated to the public domain under CC0 1.0 Universal (CC0 1.0) Public Domain
   Dedication.
-- **Source**: https://arxiv.org/abs/2605.26775 (`arXiv:2605.26775v1`); arXiv math.CO (2026)
+- **Source**: https://arxiv.org/abs/2605.26775 (`arXiv:2605.26775v2`); arXiv math.CO (2026)
 - **Source Paper License**: CC0 1.0 Universal (CC0 1.0) Public Domain Dedication
   (https://creativecommons.org/publicdomain/zero/1.0/, legal code:
   https://creativecommons.org/publicdomain/zero/1.0/legalcode)
@@ -40,7 +42,7 @@ subspace $U \subseteq V$, the subspace polynomial $f_U(t) = \prod_{u \in U} (t +
 $F$-linear evaluation map $\widetilde{f}_U : \mathbf{A} \to \mathbf{A}$ whose image
 $V \sslash U = \widetilde{f}_U(V)$ is the *internal quotient* of $V$ by $U$.
 
-This formalization establishes all results of `arXiv:2605.26775v1` under standard Lean axioms:
+This formalization establishes all results of `arXiv:2605.26775v2` under standard Lean axioms:
 
 1. **Skew $V \sslash L$ recursion** (Theorem 1.3): when $\mathbf{A}$ is an
    integral domain whose Frobenius endomorphism $\varphi(a) = a^q$ is bijective and

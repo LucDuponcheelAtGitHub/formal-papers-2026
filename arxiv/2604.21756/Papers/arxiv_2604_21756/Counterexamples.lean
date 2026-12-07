@@ -200,18 +200,19 @@ theorem erratum_step6_thermal_mean_not_conserved :
       (∀ s : ℝ, 1 ≤ k s ∧ k s ≤ 1) ∧
       HasKineticRateBounds K_d K_r ∧
       IsDoubleWellPotential F ∧
-      HasPositiveParameters 1 1 1 1 1 1 1 1 (1 / 4) 0 1 ∧
+      HasPositiveParameters 1 1 1 1 1 1 1 1 (1 / 4) 1 1 ∧
       0 < m_F ∧
+      (1 / 4 : ℝ) < alphaThreshold 1 1 1 1 1 1 1 m_F 1 1 ∧
       (∃ δ_F > 0, ∀ z : ℝ, |z| ≤ δ_F →
         m_F * z ^ 2 ≤ residualPotentialG F φ_bar z ∧
           2 * m_F * z ^ 2 ≤ (deriv F (φ_bar + z) - deriv F φ_bar) * z) ∧
       InAdmissibleDomain θ_bar c_bar φ_bar ∧
       HasThermalSourceBounds (Ω_open : Set (EuclideanSpace ℝ (Fin 1))) 𝒯
-        (fun t x ↦ (0 : ℝ) + (1 / 4) * 0 * dt_c t x + (1 / 4) * 1 * dt_φ t x) ∧
+        (fun t x ↦ (0 : ℝ) + (1 / 4) * 1 * dt_c t x + (1 / 4) * 1 * dt_φ t x) ∧
       HasAdmissibleInitialData Ω_open θ₀ c₀ φ₀ ∧
-      HasStabilityHypotheses Ω_open 1 1 1 1 1 1 1 1 (1 / 4) 0 1 1 1 m_F
+      HasStabilityHypotheses Ω_open 1 1 1 1 1 1 1 1 (1 / 4) 1 1 1 1 m_F
         K_d K_r F (fun _ _ ↦ 0) θ₀ θ_bar c_bar φ_bar ∧
-      IsThermoReactionPhaseSolution Ω_open 1 1 1 1 1 1 1 1 (1 / 4) 0 1
+      IsThermoReactionPhaseSolution Ω_open 1 1 1 1 1 1 1 1 (1 / 4) 1 1
         k K_d K_r F (fun _ _ ↦ 0) θ₀ c₀ φ₀ 𝒯 θ c φ dt_θ dt_c dt_φ ∧
       (∀ t ∈ Set.Icc 0 𝒯,
         ∀ᵐ x ∂volume.restrict (Ω_open : Set (EuclideanSpace ℝ (Fin 1))),
@@ -221,7 +222,7 @@ theorem erratum_step6_thermal_mean_not_conserved :
       (∀ t ∈ Set.Ioc 0 𝒯,
         (∫ x in Ω_open, (TauCeti.W1p.value (θ t) x - θ_bar)) ≠ 0) := by
   obtain ⟨Ω_open, k, K_d, K_r, F, θ_bar, c_bar, φ_bar, m_F,
-    hC11, hconn, hfin, hk, hk_bnd, hK, hF, hparam, hmF_pos, hF_loc, hadm, hall⟩ :=
+    hC11, hconn, hfin, hk, hk_bnd, hK, hF, hparam, hmF_pos, hα_lt, hF_loc, hadm, hall⟩ :=
     theorem43_local_asymptotic_stability_false
   have := hfin
   obtain ⟨𝒯, θ₀, c₀, φ₀, θ, c, φ, dt_θ, dt_c, dt_φ,
@@ -235,8 +236,8 @@ theorem erratum_step6_thermal_mean_not_conserved :
     rw [integral_congr_ae hae]
     exact hstab.2.2.2.1
   exact ⟨Ω_open, k, K_d, K_r, F, θ_bar, c_bar, φ_bar, m_F, 𝒯, θ₀, c₀, φ₀, θ, c, φ,
-    dt_θ, dt_c, dt_φ, h𝒯_pos, hC11, hconn, hk, hk_bnd, hK, hF, hparam, hmF_pos, hF_loc, hadm,
-    hS, hinit, hstab, hsol, hdom, hmean0, hmean_ne⟩
+    dt_θ, dt_c, dt_φ, h𝒯_pos, hC11, hconn, hk, hk_bnd, hK, hF, hparam, hmF_pos, hα_lt,
+    hF_loc, hadm, hS, hinit, hstab, hsol, hdom, hmean0, hmean_ne⟩
 
 /-- Derivative of an Arrhenius rate `fun θ ↦ (a * exp E) * exp (-(E / (1 * θ)))` at `θ = 1`. -/
 private lemma hasDerivAt_arrhenius_at_one (a E : ℝ) :

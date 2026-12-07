@@ -22,7 +22,7 @@ minimum on `h.Dom`, that minimum equals the minimum of `y_k - x_k` across the br
 and the earliest minimizer in `h.Dom` equals the earliest abscissa of `β` attaining that minimum,
 for Florian Rascoussier, Romain Billot, Lina Fahed, and Christine Solnon, *KAYROS: An Anytime and
 Exact Solver for the Time-Dependent Vehicle Routing Problem with Time Windows - Extended Version*
-(`arXiv:2609.29597v2`).
+(`arXiv:2609.29597v3`).
 
 ## Main declarations
 
@@ -39,7 +39,7 @@ Exact Solver for the Time-Dependent Vehicle Routing Problem with Time Windows - 
 
 ## Source correspondence
 
-- `main.tex` (`arXiv:2609.29597v2`):
+- `main.tex` (`arXiv:2609.29597v3`):
   - `lemma:minimum` (`app:taxonomy-proofs`, `subsec:taxonomy`): `minDurationPFun`,
     `dispatchTimePFun`, `chainMinDuration`, `chainDispatchTime`,
     `minDurationPFun_eq_chainMinDuration`, `dispatchTimePFun_eq_chainDispatchTime`,

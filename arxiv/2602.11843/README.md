@@ -1,5 +1,7 @@
 # Fast Evaluation of Truncated Neumann Series by Low-Product Radix Kernels (`arXiv:2602.11843v1`)
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of Piyush Sao, *Fast Evaluation of Truncated Neumann Series by Low-Product Radix Kernels* (`arXiv:2602.11843v1`, submitted 2026-02-12).
 
 All definitions, theorems, lemmas, corollaries, remarks, and numerical certificate checks are formalized under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`) inside `namespace Papers.arxiv_2602_11843`, built on Mathlib's polynomial (`Polynomial`), matrix (`Matrix`), normed-ring, and real-logarithm libraries.

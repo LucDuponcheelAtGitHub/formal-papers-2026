@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Debojjal Bagchi, Stephen D. Boyles,
    "Spectral analysis of the logit mapping and implications for stochastic user equilibrium
-   algorithms", arXiv:2605.21843 (v1), https://arxiv.org/abs/2605.21843v1. Original paper
+   algorithms", arXiv:2605.21843 (v2), https://arxiv.org/abs/2605.21843v2. Original paper
    copyright (c) 2026 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -23,7 +23,7 @@ import TauCeti.Analysis.Matrix.EuclideanLin
 /-!
 # Full and Reduced Newton Methods for Logit Stochastic User Equilibrium
 
-Formalizes Sections 6.1 and 6.2 of Bagchi and Boyles (`arXiv:2605.21843v1`): the full and reduced
+Formalizes Sections 6.1 and 6.2 of Bagchi and Boyles (`arXiv:2605.21843v2`): the full and reduced
 Newton systems for logit stochastic user equilibrium (`SUE`), singularity of `F'(h)`, uniqueness
 of the demand-preserving Newton step, projection-free local feasibility, and local Q-quadratic and
 Q-superlinear convergence with Armijo residual decrease on `N.activeDemandZeroSubspace` under
@@ -46,7 +46,7 @@ in `Papers.arxiv_2605_21843.GMRESNewton`.
 
 ## Source correspondence
 
-- `assignment_paper.tex` (`arXiv:2605.21843v1`):
+- `assignment_paper.tex` (`arXiv:2605.21843v2`):
   - `\label{subsec:4_update}`,
     `\label{thm:4_demand_unique}`: `IsFullNewtonStep`, `IsReducedNewtonStep`, `reducedNewtonStep`,
     `ones_vecMul_residualMapJac`, `det_residualMapJac_eq_zero`, `not_isUnit_residualMapJac`,

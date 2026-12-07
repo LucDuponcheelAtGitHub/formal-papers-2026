@@ -55,20 +55,19 @@ $\phi$, its inverse root $q_\epsilon$, and the binary symmetric channel frontier
 
 In `main.tex` (`arXiv:2610.00291v1`):
 
-* Section 4: `\eqref{eq:IA}`, `\eqref{eq:207}` (`miCurve` and derivative),
-  `\eqref{eq:RD}` (`rateDistortion`), Theorem `\ref{thm:stat-gap}` (`rateDistortion_lt_miCurve`),
-  and `\eqref{eq:242}` (`bscFrontier`, `bscFrontier_strictMonoOn`).
+* Section 4: Eq. (10), Eq. (18) (`miCurve` and derivative),
+  Eq. (16) (`rateDistortion`), Theorem 3 (`rateDistortion_lt_miCurve`),
+  and Eq. (21) (`bscFrontier`, `bscFrontier_strictMonoOn`).
 * Section 5 and Appendix A:
-  `\eqref{eq:binary-rd}`, `\eqref{eq:phi}`, `\eqref{eq:q-root}`, `\eqref{eq:strict-gap}`,
-  `\eqref{eq:phi-derivative}`, and Step 4 derivative (`directInfoBoundary`, `directInfoOptCost`,
-  `directInfoOptCost_lt_half_sub`).
+  Eqs. (26), (29), (30), (32), (75), and Step 4 derivative
+  (`directInfoBoundary`, `directInfoOptCost`, `directInfoOptCost_lt_half_sub`).
 
 ## Formalization Notes
 
 None.
 -/
 
-@[expose] public section
+public section
 
 noncomputable section
 
@@ -85,7 +84,7 @@ def rateDistortion (ε : ℝ) : ℝ := Real.log 2 - Real.binEntropy ε
 
 /-- Definitional expansion of `rateDistortion`. -/
 theorem rateDistortion_def (ε : ℝ) :
-    rateDistortion ε = Real.log 2 - Real.binEntropy ε := rfl
+    rateDistortion ε = Real.log 2 - Real.binEntropy ε := by rfl
 
 @[simp, grind =]
 theorem rateDistortion_zero : rateDistortion 0 = Real.log 2 := by
@@ -172,7 +171,7 @@ def miCurve (q A : ℝ) : ℝ :=
 /-- Definitional expansion of `miCurve`. -/
 theorem miCurve_def (q A : ℝ) :
     miCurve q A =
-      Real.binEntropy q - (Real.binEntropy (q - A) + Real.binEntropy (q + A)) / 2 := rfl
+      Real.binEntropy q - (Real.binEntropy (q - A) + Real.binEntropy (q + A)) / 2 := by rfl
 
 @[simp, grind =]
 theorem miCurve_zero_right (q : ℝ) : miCurve q 0 = 0 := by
@@ -444,7 +443,7 @@ def directInfoBoundary (q : ℝ) : ℝ := Real.binEntropy q - (1 / 2) * Real.bin
 
 /-- Definitional expansion of `directInfoBoundary`. -/
 theorem directInfoBoundary_def (q : ℝ) :
-    directInfoBoundary q = Real.binEntropy q - (1 / 2) * Real.binEntropy (2 * q) := rfl
+    directInfoBoundary q = Real.binEntropy q - (1 / 2) * Real.binEntropy (2 * q) := by rfl
 
 /-- `directInfoBoundary q` equals `miCurve q q`. -/
 theorem directInfoBoundary_eq_miCurve (q : ℝ) : directInfoBoundary q = miCurve q q := by
@@ -554,7 +553,7 @@ def directInfoOptCost (ε : ℝ) : ℝ :=
 /-- Definitional expansion of `directInfoOptCost`. -/
 theorem directInfoOptCost_def (ε : ℝ) :
     directInfoOptCost ε =
-      sInf {q ∈ Icc (0 : ℝ) (1 / 2) | rateDistortion ε ≤ directInfoBoundary q} := rfl
+      sInf {q ∈ Icc (0 : ℝ) (1 / 2) | rateDistortion ε ≤ directInfoBoundary q} := by rfl
 
 private lemma directInfoOptCost_set_eq_Icc {ε q₀ : ℝ}
     (hq₀_mem : q₀ ∈ Icc (0 : ℝ) (1 / 2)) (hq₀_eq : directInfoBoundary q₀ = rateDistortion ε) :
@@ -735,7 +734,8 @@ def bscFrontier (ν q : ℝ) : ℝ :=
 /-- Definitional expansion of `bscFrontier`. -/
 theorem bscFrontier_def (ν q : ℝ) :
     bscFrontier ν q =
-      Real.binEntropy q - (Real.binEntropy (2 * ν * q) + Real.binEntropy (2 * (1 - ν) * q)) / 2 :=
+      Real.binEntropy q -
+        (Real.binEntropy (2 * ν * q) + Real.binEntropy (2 * (1 - ν) * q)) / 2 := by
   rfl
 
 /-- `bscFrontier ν q` equals `miCurve q ((1 - 2 * ν) * q)`. -/

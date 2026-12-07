@@ -62,10 +62,10 @@ Shisheng Li and Yong Su, *Solutions to several problems on infinite sumset confi
 
 ## Source correspondence
 
-* `sections/integers_A2.tex` (`\label{IA:sec:q324}`, lines 622–665):
-  * `\label{IA:q:324}` and `\eqref{IA:eq:324}` (lines 622–628): `HasHarmonicLogDensity`,
+* `sections/integers_A2.tex` (Subsection 9.3, lines 622–665):
+  * Question 3.24 and (21) (lines 622–628): `HasHarmonicLogDensity`,
     `IsLogEquidistributed`, `Question324`.
-  * `\label{IA:lem:logsum}` (lines 645–665): `lem_logsum`, `lem_logsum_of_family`.
+  * Lemma 9.16 (lines 645–665): `lem_logsum`, `lem_logsum_of_family`.
 
 ## Formalization Notes
 

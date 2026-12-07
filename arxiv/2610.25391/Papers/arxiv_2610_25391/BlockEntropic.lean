@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Zhidan Li, Kuan Yang, "Rapid Mixing for
    Sampling Colorings of Random Graphs up to Tree Uniqueness Threshold", arXiv:2610.25391,
-   https://arxiv.org/abs/2610.25391v1. Original paper copyright (c) 2026 the author(s), licensed
+   https://arxiv.org/abs/2610.25391v2. Original paper copyright (c) 2026 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
    statements and proofs translated and formalized in Lean 4; no endorsement by the original
@@ -27,7 +27,7 @@ import Mathlib.Data.Nat.Choose.Sum
 Downward induction and local-to-global spectral independence entropy contraction (`[CLV26]`),
 block entropic factorization (`thm:entropic-factorization`, `eq:block-entropic-factorization`),
 explicit product and asymptotic bounds, and the Poincaré / relaxation-time implication
-(`prop:entropic-factorization-to-relaxation-time`, `[CLV26, Fact 3.5]`) for `arXiv:2610.25391v1`.
+(`prop:entropic-factorization-to-relaxation-time`, `[CLV26, Fact 3.5]`) for `arXiv:2610.25391v2`.
 All declarations reside in `namespace Papers.arxiv_2610_25391`.
 
 * Source correspondence: `section/rapid-mixing.tex`, lines 191--224.

@@ -32,34 +32,34 @@ Ferruh Özbudak, *Some structural properties of mixed orthogonal arrays and thei
   alphabet `(𝔽_4, 𝔽_2, ..., 𝔽_2)` and explicit coordinate equivalences to finite types.
 - `exampleE1`, `exampleE1_isMOA`, `exampleE1_subarrayIndex`, `exampleE1_minHammingDist`,
   `exampleE1_isMOAMDS`, `exampleE1_minIndex`, `exampleE1_strict_last_singleton_ineq`:
-  Examples `\ref{e1}` and `\ref{ma50}`, an MDS `MOA(8, 5, (2^2, 2, 2, 2, 2), 2)` with explicit
+  Examples 3.2 and 3.6, an MDS `MOA(8, 5, (2^2, 2, 2, 2, 2), 2)` with explicit
   subset indices `λ_{i_1, i_2} ∈ {1, 2}` and strict final Singleton inequality `8 < 16`.
-- `exampleLh1`, `exampleLh2`: Example `\ref{Lh}`, separating `minIndex = 1` from the MDS
+- `exampleLh1`, `exampleLh2`: Example 3.9, separating `minIndex = 1` from the MDS
   property for `MOA(8, 3, (2^2, 2, 2), 2)` and `MOA(16, 3, (2^2, 2, 2), 2)`.
 - `exampleNearMDS`, `exampleNearMDS_isMOA`, `exampleNearMDS_minHammingDist`,
-  `exampleNearMDS_almostMDS`: Example `\ref{ex:nearMDS}`, an almost-MDS
+  `exampleNearMDS_almostMDS`: Example 3.11, an almost-MDS
   `MOA(16, 4, (2^2, 2, 2, 2), 3)` with `d_H = 1`, `minIndex = 1`, and Singleton defect `1`.
 
 ## Source correspondence
 
-- Example `\ref{e1}` and Example `\ref{ma50}`: `exampleE1`, `exampleE1_subarrayIndex`, and
+- Example 3.2 and Example 3.6: `exampleE1`, `exampleE1_subarrayIndex`, and
   accompanying theorems.
-- Example `\ref{Lh}`: `exampleLh1` and `exampleLh2`.
-- Example `\ref{ex:nearMDS}`: `exampleNearMDS` and accompanying theorems.
+- Example 3.9: `exampleLh1` and `exampleLh2`.
+- Example 3.11: `exampleNearMDS` and accompanying theorems.
 
 ## Formalization Notes
 
 None.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2603_18568
 
 /-! ### Heterogeneous Alphabet `(𝔽_4, 𝔽_2, ..., 𝔽_2)` -/
 
 /-- Heterogeneous alphabet `(𝔽_4, 𝔽_2, ..., 𝔽_2)` of length `s + 1`. -/
-def mixedAlphabet (s : ℕ) : Fin (s + 1) → Type :=
+@[expose] def mixedAlphabet (s : ℕ) : Fin (s + 1) → Type :=
   Fin.cases (GaloisField 2 2) (fun _ ↦ ZMod 2)
 
 /-- Local `Fintype` instance on `GaloisField 2 2`. -/
@@ -70,12 +70,14 @@ noncomputable local instance instFintypeGF4 : Fintype (GaloisField 2 2) :=
 noncomputable local instance instDecidableEqGF4 : DecidableEq (GaloisField 2 2) :=
   Classical.decEq (GaloisField 2 2)
 
-noncomputable instance instFintypeMixedAlphabet (s : ℕ) :
+/-- Scoped `Fintype` instance on `mixedAlphabet s j`. -/
+noncomputable scoped instance instFintypeMixedAlphabet (s : ℕ) :
     ∀ j : Fin (s + 1), Fintype (mixedAlphabet s j) :=
   Fin.cases (inferInstance : Fintype (GaloisField 2 2))
     (fun _ ↦ (inferInstance : Fintype (ZMod 2)))
 
-noncomputable instance instDecidableEqMixedAlphabet (s : ℕ) :
+/-- Scoped `DecidableEq` instance on `mixedAlphabet s j`. -/
+noncomputable scoped instance instDecidableEqMixedAlphabet (s : ℕ) :
     ∀ j : Fin (s + 1), DecidableEq (mixedAlphabet s j) :=
   Fin.cases (inferInstance : DecidableEq (GaloisField 2 2))
     (fun _ ↦ (inferInstance : DecidableEq (ZMod 2)))
@@ -97,7 +99,7 @@ lemma exists_gf4_alpha : ∃ x : GaloisField 2 2, x ≠ 0 ∧ x ≠ 1 := by
   exact ⟨x, hx.1, hx.2⟩
 
 /-- A primitive element `α ∈ 𝔽_4 \ {0, 1}`. -/
-noncomputable def gf4Alpha : GaloisField 2 2 :=
+@[expose] noncomputable def gf4Alpha : GaloisField 2 2 :=
   Classical.choose exists_gf4_alpha
 
 lemma gf4Alpha_ne_zero : gf4Alpha ≠ 0 :=
@@ -121,7 +123,7 @@ lemma gf4Alpha_add_one_ne_self : gf4Alpha + 1 ≠ gf4Alpha := by
   exact one_ne_zero (add_left_cancel (h.trans (add_zero gf4Alpha).symm))
 
 /-- Bijection between `GaloisField 2 2` and `Fin 4` sending `0, 1, α, α + 1` to `0, 1, 2, 3`. -/
-noncomputable def gf4EquivFin4 : GaloisField 2 2 ≃ Fin 4 := by
+@[expose] noncomputable def gf4EquivFin4 : GaloisField 2 2 ≃ Fin 4 := by
   let f : Fin 4 → GaloisField 2 2 := ![0, 1, gf4Alpha, gf4Alpha + 1]
   have hinj : Function.Injective f := by
     intro i j hij
@@ -145,7 +147,7 @@ noncomputable def gf4EquivFin4 : GaloisField 2 2 ≃ Fin 4 := by
     ⟨hinj, by rw [Fintype.card_fin, card_gf4]⟩)).symm
 
 /-- Bijection between `ZMod 2` and `Fin 2`. -/
-noncomputable def zmod2EquivFin2 : ZMod 2 ≃ Fin 2 := by
+@[expose] noncomputable def zmod2EquivFin2 : ZMod 2 ≃ Fin 2 := by
   let f : Fin 2 → ZMod 2 := ![0, 1]
   have hinj : Function.Injective f := by
     intro i j hij; fin_cases i <;> fin_cases j <;> simp [f] at hij ⊢
@@ -153,7 +155,7 @@ noncomputable def zmod2EquivFin2 : ZMod 2 ≃ Fin 2 := by
     ⟨hinj, by rw [Fintype.card_fin, ZMod.card]⟩)).symm
 
 /-- Coordinatewise equivalence between `mixedAlphabet s j` and `Fin (if j = 0 then 4 else 2)`. -/
-noncomputable def mixedAlphaEquivFin (s : ℕ) (j : Fin (s + 1)) :
+@[expose] noncomputable def mixedAlphaEquivFin (s : ℕ) (j : Fin (s + 1)) :
     mixedAlphabet s j ≃ Fin (if j = 0 then 4 else 2) :=
   Fin.cases gf4EquivFin4 (fun _ ↦ zmod2EquivFin2) j
 
@@ -260,10 +262,10 @@ private lemma minHammingDist_eq_one_of_pair {M s : ℕ}
   · exact Nat.succ_le_of_lt (Set.hammingMinDist_pos_iff.mpr
       ⟨B r₁, Set.mem_range_self r₁, B r₂, Set.mem_range_self r₂, hne⟩)
 
-/-! ### Examples `\ref{e1}` and `\ref{ma50}` -/
+/-! ### Examples 3.2 and 3.6 -/
 
 /-- Coordinate table for `exampleE1`. -/
-def tableE1 : Fin 8 → ∀ j : Fin 5, Fin (if j = 0 then 4 else 2) := fun r j ↦
+@[expose] def tableE1 : Fin 8 → ∀ j : Fin 5, Fin (if j = 0 then 4 else 2) := fun r j ↦
   match r, j with
   | 0, 0 => 0 | 0, 1 => 0 | 0, 2 => 0 | 0, 3 => 0 | 0, 4 => 0
   | 1, 0 => 0 | 1, 1 => 1 | 1, 2 => 1 | 1, 3 => 1 | 1, 4 => 1
@@ -276,7 +278,7 @@ def tableE1 : Fin 8 → ∀ j : Fin 5, Fin (if j = 0 then 4 else 2) := fun r j �
 
 /-- An `MOA(8, 5, (2^2, 2, 2, 2, 2), 2)` attaining the Singleton-type bound (`MDS`) with
 `minIndex = 1` and strict final Singleton inequality `8 < 16`. -/
-noncomputable def exampleE1 : Fin 8 → ∀ j : Fin 5, mixedAlphabet 4 j := fun r j ↦
+@[expose] noncomputable def exampleE1 : Fin 8 → ∀ j : Fin 5, mixedAlphabet 4 j := fun r j ↦
   (mixedAlphaEquivFin 4 j).symm (tableE1 r j)
 
 theorem exampleE1_isMOA : IsMixedOrthogonalArray exampleE1 2 := by
@@ -286,7 +288,7 @@ theorem exampleE1_isMOA : IsMixedOrthogonalArray exampleE1 2 := by
   rw [hcomp]
   exact moa_two_of_pairwise tableE1 (by decide)
 
-/-- Explicit subset indices `λ_{i_1, i_2}` for Example `\ref{e1}`: `1` when column `0` is
+/-- Explicit subset indices `λ_{i_1, i_2}` for Example 3.2: `1` when column `0` is
 selected and `2` when both selected columns lie in `{1, 2, 3, 4}`. -/
 theorem exampleE1_subarrayIndex (cols : Fin 2 ↪ Fin 5) :
     subarrayIndex exampleE1 cols = if 0 ∈ Finset.univ.image cols then 1 else 2 := by
@@ -330,10 +332,10 @@ theorem exampleE1_strict_last_singleton_ineq :
         2 ^ (if i = 0 then 2 else 1) := by
   rw [exampleE1_minHammingDist]; decide
 
-/-! ### Example `\ref{Lh}` -/
+/-! ### Example 3.9 -/
 
 /-- Coordinate table for `exampleLh1`. -/
-def tableLh1 : Fin 8 → ∀ j : Fin 3, Fin (if j = 0 then 4 else 2) := fun r j ↦
+@[expose] def tableLh1 : Fin 8 → ∀ j : Fin 3, Fin (if j = 0 then 4 else 2) := fun r j ↦
   match r, j with
   | 0, 0 => 0 | 0, 1 => 0 | 0, 2 => 0
   | 1, 0 => 0 | 1, 1 => 1 | 1, 2 => 1
@@ -345,7 +347,7 @@ def tableLh1 : Fin 8 → ∀ j : Fin 3, Fin (if j = 0 then 4 else 2) := fun r j 
   | 7, 0 => 3 | 7, 1 => 1 | 7, 2 => 0
 
 /-- An `MOA(8, 3, (2^2, 2, 2), 2)` with `minIndex = 1` and `d_H = 1` that is not MDS. -/
-noncomputable def exampleLh1 : Fin 8 → ∀ j : Fin 3, mixedAlphabet 2 j := fun r j ↦
+@[expose] noncomputable def exampleLh1 : Fin 8 → ∀ j : Fin 3, mixedAlphabet 2 j := fun r j ↦
   (mixedAlphaEquivFin 2 j).symm (tableLh1 r j)
 
 theorem exampleLh1_isMOA : IsMixedOrthogonalArray exampleLh1 2 := by
@@ -368,13 +370,13 @@ theorem exampleLh1_minIndex_and_not_mds : minIndex exampleLh1 2 = 1 ∧ ¬ IsMOA
   simp_rw [mixedAlphabet_card]; decide
 
 /-- Coordinate table for `exampleLh2`. -/
-def tableLh2 : Fin 16 → ∀ j : Fin 3, Fin (if j = 0 then 4 else 2) := fun r j ↦
+@[expose] def tableLh2 : Fin 16 → ∀ j : Fin 3, Fin (if j = 0 then 4 else 2) := fun r j ↦
   Fin.cases (⟨r.1 / 4, Nat.div_lt_of_lt_mul (by omega)⟩ : Fin 4)
     (fun j' ↦ Fin.cases (⟨(r.1 / 2) % 2, Nat.mod_lt _ (by decide)⟩ : Fin 2)
       (fun _ ↦ (⟨r.1 % 2, Nat.mod_lt _ (by decide)⟩ : Fin 2)) j') j
 
 /-- An `MOA(16, 3, (2^2, 2, 2), 2)` with `minIndex = 2` and `d_H = 1` that is MDS. -/
-noncomputable def exampleLh2 : Fin 16 → ∀ j : Fin 3, mixedAlphabet 2 j := fun r j ↦
+@[expose] noncomputable def exampleLh2 : Fin 16 → ∀ j : Fin 3, mixedAlphabet 2 j := fun r j ↦
   (mixedAlphaEquivFin 2 j).symm (tableLh2 r j)
 
 theorem exampleLh2_isMOA : IsMixedOrthogonalArray exampleLh2 2 := by
@@ -396,10 +398,10 @@ theorem exampleLh2_minIndex_and_mds : minIndex exampleLh2 2 = 2 ∧ IsMOAMDS exa
     isMOAMDS_iff, exampleLh2_minHammingDist, Fintype.card_fin]
   simp_rw [mixedAlphabet_card]; decide
 
-/-! ### Example `\ref{ex:nearMDS}` -/
+/-! ### Example 3.11 -/
 
 /-- Coordinate table for `exampleNearMDS`. -/
-def tableNearMDS : Fin 16 → ∀ j : Fin 4, Fin (if j = 0 then 4 else 2) := fun r j ↦
+@[expose] def tableNearMDS : Fin 16 → ∀ j : Fin 4, Fin (if j = 0 then 4 else 2) := fun r j ↦
   let b₀ := (r.1 / 8) % 2
   let b₁ := (r.1 / 4) % 2
   let b₂ := (r.1 / 2) % 2
@@ -411,7 +413,7 @@ def tableNearMDS : Fin 16 → ∀ j : Fin 4, Fin (if j = 0 then 4 else 2) := fun
         (fun _ ↦ (⟨b₃, Nat.mod_lt _ (by decide)⟩ : Fin 2)) j₂) j₁) j
 
 /-- An `MOA(16, 4, (2^2, 2, 2, 2), 3)` with `d_H = 1` and `minIndex = 1` that is almost-MDS. -/
-noncomputable def exampleNearMDS : Fin 16 → ∀ j : Fin 4, mixedAlphabet 3 j := fun r j ↦
+@[expose] noncomputable def exampleNearMDS : Fin 16 → ∀ j : Fin 4, mixedAlphabet 3 j := fun r j ↦
   (mixedAlphaEquivFin 3 j).symm (tableNearMDS r j)
 
 theorem exampleNearMDS_isMOA : IsMixedOrthogonalArray exampleNearMDS 3 := by

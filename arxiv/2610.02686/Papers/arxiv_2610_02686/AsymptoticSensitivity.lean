@@ -34,26 +34,29 @@ Section 4 of Newey and Whitehead (`arXiv:2610.02686`).
 - `norm_obs_error_le`, `norm_deriv_nudged_le`, `integral_exp_mul_norm_deriv_le`:
   Lemma 4.1 (`lem:dvdt_bounded`), bounding `‖I_h (v - u)‖`, `‖dv/dt‖`, and the exponentially
   weighted integral `∫₀ᵗ e^{-γ(t - s)} ‖dv/ds‖ ds` with `μ`-independent constants.
-- `opNorm_sensitivity_le`: Lemma 4.2 (`lemma:Wsmall`), proving `‖W(t)‖ ≤ C_w / μ` via Duhamel's
-  representation, the backward state transition ODE, and integration by parts.
-- `opNorm_obs_sensitivity_sub_asymp_le`: Theorem 4.1 (`thm:asymptotic_sensitivity`), proving
-  `‖I_h W(t) - asympObsSensitivity I_h D_bF μ (v(b, t)) b‖ ≤ C_ζ / μ²` for `μ > max μ₀ 2` and
-  `t > (2 / μ) ln μ`.
+- `opNorm_sensitivity_le_of_intBound`, `opNorm_sensitivity_le`: Lemma 4.2 (`lemma:Wsmall`),
+  proving `‖W(t)‖ ≤ C_w / μ` via Duhamel's representation, the backward state transition ODE,
+  and integration by parts.
+- `opNorm_obs_sensitivity_sub_asymp_le_of_bounds`, `opNorm_obs_sensitivity_sub_asymp_le`:
+  Theorem 4.3 (`thm:asymptotic_sensitivity`), proving
+  `‖I_h W(t) - asympObsSensitivity I_h D_bF μ (v(b, t)) b‖ ≤ C_ζ / μ²` for `μ ≥ μ₀`, `μ > 2`,
+  and `t > (2 / μ) ln μ`.
 
 ## Source correspondence
 
-Anchored to `main.tex` (`arXiv:2610.02686`):
-- : `norm_obs_error_le`, `norm_deriv_nudged_le`,
+Anchored to `main.tex` (`arXiv:2610.02686`, Section 4):
+- Lemma 4.1 (`lem:dvdt_bounded`): `norm_obs_error_le`, `norm_deriv_nudged_le`,
   `integral_exp_mul_norm_deriv_le`.
-- : `opNorm_sensitivity_le`.
-- : `opNorm_obs_sensitivity_sub_asymp_le`.
+- Lemma 4.2 (`lemma:Wsmall`): `opNorm_sensitivity_le_of_intBound`, `opNorm_sensitivity_le`.
+- Theorem 4.3 (`thm:asymptotic_sensitivity`): `opNorm_obs_sensitivity_sub_asymp_le_of_bounds`,
+  `opNorm_obs_sensitivity_sub_asymp_le`.
 
 ## Formalization Notes
 
 None.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2610_02686
 
@@ -568,11 +571,11 @@ section SensitivityBound
 variable {E : Type*} [NormedAddCommGroup E] [InnerProductSpace ℝ E] [CompleteSpace E]
 variable {Θ : Type*} [NormedAddCommGroup Θ] [InnerProductSpace ℝ Θ]
 
-/-- **Lemma 4.2 (`lemma:Wsmall`) — `O(1 / μ)` uniform bound on the sensitivity operator**:
-when `‖W(0)‖ ≤ C_0 / μ` and the exponentially weighted integral of `‖v'(s)‖` is bounded by
-`C_v / γ_φ + E_0`, for all `t ≥ 0` we have `‖W(t)‖ ≤ C_w / μ` with explicit `μ`-independent
-constant `C_w = C_φ C_0 + (1 + C_φ) C_F + C_φ L_Fb (C_v / γ_φ + E_0) + C_φ L_F C_F / γ_φ`. -/
-theorem opNorm_sensitivity_le
+/-- **Lemma 4.2 (`lemma:Wsmall`), modular form**: when `‖W(0)‖ ≤ C_0 / μ` and the
+exponentially weighted integral of `‖v'(s)‖` is bounded by `C_v / γ_φ + E_0`, for all `t ≥ 0`
+we have `‖W(t)‖ ≤ C_w / μ` with explicit `μ`-independent constant
+`C_w = C_φ C_0 + (1 + C_φ) C_F + C_φ L_Fb (C_v / γ_φ + E_0) + C_φ L_F C_F / γ_φ`. -/
+theorem opNorm_sensitivity_le_of_intBound
     {F : E → Θ → E} {D_vF : E → Θ → E →L[ℝ] E}
     {D_bF : E → Θ → Θ →L[ℝ] E} {D_bvF : E → Θ → E →L[ℝ] (Θ →L[ℝ] E)}
     {I_h J_h P : E →L[ℝ] E} {B : Set Θ} {μ₀ R L_F C_F L_Fb α lamMin lamMax C_0 C_v E_0 : ℝ}
@@ -586,7 +589,6 @@ theorem opNorm_sensitivity_le
     (hv'_eq : ∀ s : ℝ, 0 ≤ s → HasDerivAt (v b) (v' s) s)
     (hball : HasAbsorbingBall u v B μ₀ R)
     (htech : HasTechnicalBounds F D_vF D_bF D_bvF (Metric.closedBall (0 : E) R) B L_F C_F L_Fb)
-    (hDbv_cont : ContinuousOn (fun w ↦ D_bvF w b) (Metric.closedBall (0 : E) R))
     (hdiss : HasJacobianDissipation D_vF I_h (Metric.closedBall (0 : E) R) B μ₀ α P lamMin lamMax)
     (hΦ : IsStateTransitionOp D_vF I_h μ (v b) b Φ)
     (hW : IsSensitivitySolution D_vF D_bF I_h μ (v b) b W)
@@ -655,45 +657,8 @@ theorem opNorm_sensitivity_le
   have hφ_deriv : ∀ s ∈ uIcc (0 : ℝ) t, HasDerivAt φ (φ' s) s := by
     intro s hs
     simpa using HasDerivAt.inner (𝕜 := ℝ) (hY_deriv s hs) (hasDerivAt_const s e)
-  have hφ'_int : IntervalIntegrable φ' volume 0 t := by
-    refine ContinuousOn.intervalIntegrable ?_
-    rw [uIcc_of_le ht]
-    have hΦ_cont : ContinuousOn (fun s ↦ Φ t s) (Icc 0 t) :=
-      fun s hs ↦ (hΦ.backward_deriv s t hs.1 hs.2).continuousAt.continuousWithinAt
-    have hv_cont : ContinuousOn (v b) (Icc 0 t) :=
-      fun s hs ↦ (hv_sol s hs.1).continuousAt.continuousWithinAt
-    have hu_cont : ContinuousOn u (Icc 0 t) :=
-      fun s hs ↦ (hu_sol s hs.1).continuousAt.continuousWithinAt
-    have hv_maps : MapsTo (v b) (Icc 0 t) (Metric.closedBall (0 : E) R) :=
-      fun s hs ↦ hv_mem s hs.1
-    have hFb_ball : ContinuousOn (fun w ↦ F w b) (Metric.closedBall (0 : E) R) :=
-      fun w hw ↦ (htech.hasFDerivAt_state w hw b hb).continuousAt.continuousWithinAt
-    have hFv_cont : ContinuousOn (fun s ↦ F (v b s) b) (Icc 0 t) :=
-      hFb_ball.comp hv_cont hv_maps
-    have hv'_on : EqOn v' (fun s ↦ -F (v b s) b - μ • I_h (v b s - u s)) (Icc 0 t) :=
-      fun s hs ↦ (hv'_eq s hs.1).unique (hv_sol s hs.1)
-    have hv'_cont : ContinuousOn v' (Icc 0 t) :=
-      ContinuousOn.congr
-        (hFv_cont.neg.sub ((I_h.continuous.comp_continuousOn (hv_cont.sub hu_cont)).const_smul μ))
-        hv'_on
-    have hDvF_cont : ContinuousOn (fun s ↦ D_vF (v b s) b) (Icc 0 t) :=
-      (htech.continuousOn_D_vF b hb).comp hv_cont hv_maps
-    have hDbF_cont : ContinuousOn (fun s ↦ D_bF (v b s) b) (Icc 0 t) :=
-      fun s hs ↦ (htech.hasDerivAt_D_bF_comp b hb (v b) v' s (hv_mem s hs.1)
-        (hv'_eq s hs.1)).continuousAt.continuousWithinAt
-    have hDbvF_cont : ContinuousOn (fun s ↦ D_bvF (v b s) b) (Icc 0 t) :=
-      hDbv_cont.comp hv_cont hv_maps
-    have hterm1 : ContinuousOn (fun s ↦ D_vF (v b s) b (D_bF (v b s) b x₀)) (Icc 0 t) :=
-      hDvF_cont.clm_apply
-        ((ContinuousLinearMap.apply ℝ E x₀).continuous.comp_continuousOn hDbF_cont)
-    have hterm2 : ContinuousOn (fun s ↦ D_bvF (v b s) b (v' s) x₀) (Icc 0 t) :=
-      (ContinuousLinearMap.apply ℝ E x₀).continuous.comp_continuousOn
-        (hDbvF_cont.clm_apply hv'_cont)
-    have hR_cont : ContinuousOn R_op (Icc 0 t) :=
-      (hΦ_cont.clm_apply (hterm1.add hterm2)).const_smul μ⁻¹
-    exact continuous_inner.comp_continuousOn (hR_cont.prodMk continuousOn_const)
-  have hftc : ∫ s in (0 : ℝ)..t, φ' s = φ t - φ 0 :=
-    intervalIntegral.integral_eq_sub_of_hasDerivAt hφ_deriv hφ'_int
+  have hφ_cont : ContinuousOn φ (Icc 0 t) := fun s hs ↦
+    (hφ_deriv s (uIcc_of_le ht ▸ hs)).continuousAt.continuousWithinAt
   -- Express `⟪W(t) x₀, e⟫` via `φ(t) - φ(0)`.
   have hYt : Y t = W t x₀ + μ⁻¹ • D_bF (v b t) b x₀ := by
     dsimp [Y, Z]
@@ -704,8 +669,7 @@ theorem opNorm_sensitivity_le
   have hWt_decomp : ⟪W t x₀, e⟫ =
       ⟪Φ t 0 (W 0 x₀), e⟫ +
         μ⁻¹ * (⟪Φ t 0 (D_bF (v b 0) b x₀), e⟫ - ⟪D_bF (v b t) b x₀, e⟫) +
-        ∫ s in (0 : ℝ)..t, φ' s := by
-    rw [hftc]
+        (φ t - φ 0) := by
     dsimp [φ]
     rw [hYt, hY0, inner_add_left, inner_smul_left, RCLike.conj_to_real,
       inner_add_left, inner_smul_left, RCLike.conj_to_real]
@@ -808,21 +772,24 @@ theorem opNorm_sensitivity_le
       _ = rhs_int s := by
           dsimp [rhs_int]
           field_simp [hμ_pos.ne']
+  have hv'_cont : ContinuousOn v' (Icc 0 t) :=
+    continuousOn_nudged_deriv hb hμ hu_sol hv_sol hv'_eq hball htech
+  have hexp_cont : Continuous (fun s : ℝ ↦ Real.exp (-γ_φ * (t - s))) :=
+    Real.continuous_exp.comp (continuous_const.mul (continuous_const.sub continuous_id))
   have hv'_norm_int :
       IntervalIntegrable (fun s : ℝ ↦ Real.exp (-γ_φ * (t - s)) * ‖v' s‖) volume 0 t := by
     refine ContinuousOn.intervalIntegrable ?_
     rw [uIcc_of_le ht]
-    have hv'_cont : ContinuousOn v' (Icc 0 t) :=
-      continuousOn_nudged_deriv hb hμ hu_sol hv_sol hv'_eq hball htech
-    have hexp_cont : Continuous (fun s : ℝ ↦ Real.exp (-γ_φ * (t - s))) :=
-      Real.continuous_exp.comp (continuous_const.mul (continuous_const.sub continuous_id))
     exact hexp_cont.continuousOn.mul hv'_cont.norm
   have hexp_int : IntervalIntegrable (fun s : ℝ ↦ Real.exp (-γ_φ * (t - s))) volume 0 t :=
-    (Real.continuous_exp.comp
-      (continuous_const.mul (continuous_const.sub continuous_id))).intervalIntegrable 0 t
-  have hrhs_int : IntervalIntegrable rhs_int volume 0 t :=
-    (hexp_int.const_mul _).add (hv'_norm_int.const_mul _)
-  have hint_mono := intervalIntegral.integral_mono_on ht hφ'_int hrhs_int hpt
+    hexp_cont.intervalIntegrable 0 t
+  have hrhs_cont : ContinuousOn rhs_int (Icc 0 t) :=
+    (hexp_cont.continuousOn.const_mul _).add
+      ((hexp_cont.continuousOn.mul hv'_cont.norm).const_mul _)
+  have hint_mono : φ t - φ 0 ≤ ∫ s in (0 : ℝ)..t, rhs_int s :=
+    intervalIntegral.sub_le_integral_of_hasDeriv_right_of_le_Ico ht hφ_cont
+      (fun s hs ↦ (hφ_deriv s (uIcc_of_le ht ▸ Ico_subset_Icc_self hs)).hasDerivWithinAt)
+      hrhs_cont.integrableOn_Icc (fun s hs ↦ hpt s (Ico_subset_Icc_self hs))
   have hint_exp : ∫ s in (0 : ℝ)..t, Real.exp (-γ_φ * (t - s)) ≤ 1 / γ_φ := by
     have hderiv : ∀ s ∈ uIcc (0 : ℝ) t,
         HasDerivAt (fun τ : ℝ ↦ (1 / γ_φ) * Real.exp (-γ_φ * (t - τ)))
@@ -842,7 +809,7 @@ theorem opNorm_sensitivity_le
     dsimp [rhs_int]
     rw [intervalIntegral.integral_add (hexp_int.const_mul _) (hv'_norm_int.const_mul _),
       intervalIntegral.integral_const_mul, intervalIntegral.integral_const_mul]
-  have hint_bound : ∫ s in (0 : ℝ)..t, φ' s ≤
+  have hint_bound : φ t - φ 0 ≤
       (C_φ * L_Fb * (C_v / γ_φ + E_0) + C_φ * L_F * C_F / γ_φ) / μ := by
     have h1 : (C_φ * L_F * C_F / μ) * (∫ s in (0 : ℝ)..t, Real.exp (-γ_φ * (t - s))) ≤
         (C_φ * L_F * C_F / γ_φ) / μ := by
@@ -869,26 +836,81 @@ theorem opNorm_sensitivity_le
     ring
   linarith
 
-/-- **Theorem 4.1 (`thm:asymptotic_sensitivity`) — `O(1 / μ²)` asymptotic sensitivity accuracy**:
-for `μ > max μ₀ 2` and `t > (2 / μ) ln μ`, the observable sensitivity `I_h W(t)` differs from
-`asympObsSensitivity I_h D_bF μ (v(b, t)) b = -(1 / μ) I_h D_b F(v(b, t); b)` by at most
-`C_ζ / μ²`, with explicit `μ`-independent constant
-`C_ζ = C_0 + C_F + L_F C_w + L_Fb (C_v + E_0)`. -/
-theorem opNorm_obs_sensitivity_sub_asymp_le
+/-- **Lemma 4.2 (`lemma:Wsmall`) — `O(1 / μ)` uniform bound on the sensitivity operator**:
+under Assumptions 2.1–2.5 (`μ > 0`, `μ ≥ μ₀`) and initial condition `‖W(0)‖ ≤ C_0 / μ`, for all
+`t ≥ 0` we have `‖W(t)‖ ≤ C_w / μ` with explicit `μ`-independent constant `C_w`. -/
+theorem opNorm_sensitivity_le
     {F : E → Θ → E} {D_vF : E → Θ → E →L[ℝ] E}
     {D_bF : E → Θ → Θ →L[ℝ] E} {D_bvF : E → Θ → E →L[ℝ] (Θ →L[ℝ] E)}
-    {I_h J_h : E →L[ℝ] E} {B : Set Θ} {μ₀ R L_F C_F L_Fb C_0 C_v E_0 C_w : ℝ}
-    {u : ℝ → E} {v : Θ → ℝ → E} {v' : ℝ → E} {a b : Θ} {μ : ℝ}
-    {W : ℝ → Θ →L[ℝ] E}
-    (hb : b ∈ B) (hμ : max μ₀ 2 < μ)
+    {I_h J_h P : E →L[ℝ] E} {B : Set Θ} {μ₀ R L_F C_F L_Fb α lamMin lamMax C_0 : ℝ}
+    {u : ℝ → E} {v : Θ → ℝ → E} {a b : Θ} {μ : ℝ}
+    {Φ : ℝ → ℝ → E →L[ℝ] E} {W : ℝ → Θ →L[ℝ] E}
+    (ha : a ∈ B) (hb : b ∈ B) (hμ_pos : 0 < μ) (hμ : μ₀ ≤ μ)
     (hproj : IsOrthogonalObsProj I_h J_h)
     (hobs : IsObservableParam D_bF J_h (Metric.closedBall (0 : E) R) B)
     (hu_sol : IsDriveSolution F a u)
     (hv_sol : IsNudgedSolution F I_h μ u b (v b))
+    (hball : HasAbsorbingBall u v B μ₀ R)
+    (htech : HasTechnicalBounds F D_vF D_bF D_bvF (Metric.closedBall (0 : E) R) B L_F C_F L_Fb)
+    (hdiss : HasJacobianDissipation D_vF I_h (Metric.closedBall (0 : E) R) B μ₀ α P lamMin lamMax)
+    (hΦ : IsStateTransitionOp D_vF I_h μ (v b) b Φ)
+    (hW : IsSensitivitySolution D_vF D_bF I_h μ (v b) b W)
+    (hC0 : 0 ≤ C_0) (hW0 : ‖W 0‖ ≤ C_0 / μ) :
+    let C_φ : ℝ := Real.sqrt (lamMax / lamMin)
+    let γ_φ : ℝ := α / (2 * lamMax)
+    let M_F : ℝ := ‖F 0 b‖ + L_F * R
+    let E_0 : ℝ := ‖I_h (v b 0 - u 0)‖
+    let C_v : ℝ := M_F + L_F * (2 * R) + C_F * ‖b - a‖
+    let C_w : ℝ := C_φ * C_0 + (1 + C_φ) * C_F +
+      C_φ * L_Fb * (C_v / γ_φ + E_0) + C_φ * L_F * C_F / γ_φ
+    0 ≤ C_w ∧ ∀ t : ℝ, 0 ≤ t → ‖W t‖ ≤ C_w / μ := by
+  intro C_φ γ_φ M_F E_0 C_v C_w
+  let v' : ℝ → E := fun s ↦ -F (v b s) b - μ • I_h (v b s - u s)
+  have hv'_eq : ∀ s : ℝ, 0 ≤ s → HasDerivAt (v b) (v' s) s := hv_sol
+  have hz_bound : ∀ t : ℝ, 0 ≤ t → ‖v b t - u t‖ ≤ 2 * R := fun t ht ↦ by
+    have hv_mem : ‖v b t‖ ≤ R := by
+      simpa [Metric.mem_closedBall, dist_zero_right] using hball.nudged_mem b hb μ hμ t ht
+    have hu_mem : ‖u t‖ ≤ R := by
+      simpa [Metric.mem_closedBall, dist_zero_right] using hball.drive_mem t ht
+    calc
+      ‖v b t - u t‖ ≤ ‖v b t‖ + ‖u t‖ := norm_sub_le _ _
+      _ ≤ R + R := add_le_add hv_mem hu_mem
+      _ = 2 * R := by ring
+  have hMF : ∀ t : ℝ, 0 ≤ t → ‖F (v b t) b‖ ≤ M_F :=
+    fun t ht ↦ norm_F_le_of_absorbingBall hb hμ hball htech ht
+  have hlamMax_pos : 0 < lamMax := lt_of_lt_of_le hdiss.lamMin_pos hdiss.lamMin_le_lamMax
+  have hγ_pos : 0 < γ_φ := div_pos hdiss.alpha_pos (mul_pos two_pos hlamMax_pos)
+  have hv'_int_bound : ∀ t : ℝ, 0 ≤ t →
+      ∫ s in (0 : ℝ)..t, Real.exp (-γ_φ * (t - s)) * ‖v' s‖ ≤ C_v / γ_φ + E_0 :=
+    fun t ht ↦ integral_exp_mul_norm_deriv_le ha hb hμ_pos hμ hproj hu_sol hv_sol hv'_eq
+      hball htech hz_bound hMF hγ_pos ht
+  have hCv : 0 ≤ C_v := by
+    have hLF_nn := htech.L_F_nonneg
+    have hCF_nn := htech.C_F_nonneg
+    have hR_nn := hball.radius_pos.le
+    dsimp [C_v, M_F]
+    positivity
+  exact opNorm_sensitivity_le_of_intBound hb hμ_pos hμ hproj hobs hu_sol hv_sol hv'_eq
+    hball htech hdiss hΦ hW hC0 hCv (norm_nonneg _) hW0 hv'_int_bound
+
+/-- **Theorem 4.3 (`thm:asymptotic_sensitivity`), modular form**: for `μ ≥ μ₀`, `μ > 2`, and
+`t > (2 / μ) ln μ`, assuming the uniform sensitivity bound `‖W(s)‖ ≤ C_w / μ` and derivative
+bound `‖v'(s)‖ ≤ C_v + μ E_0 e^{-μ s}`, the observable sensitivity `I_h W(t)` differs from
+`asympObsSensitivity I_h D_bF μ (v(b, t)) b = -(1 / μ) I_h D_b F(v(b, t); b)` by at most
+`C_ζ / μ²`, with explicit `μ`-independent constant
+`C_ζ = C_0 + C_F + L_F C_w + L_Fb (C_v + E_0)`. -/
+theorem opNorm_obs_sensitivity_sub_asymp_le_of_bounds
+    {F : E → Θ → E} {D_vF : E → Θ → E →L[ℝ] E}
+    {D_bF : E → Θ → Θ →L[ℝ] E} {D_bvF : E → Θ → E →L[ℝ] (Θ →L[ℝ] E)}
+    {I_h J_h : E →L[ℝ] E} {B : Set Θ} {μ₀ R L_F C_F L_Fb C_0 C_v E_0 C_w : ℝ}
+    {u : ℝ → E} {v : Θ → ℝ → E} {v' : ℝ → E} {b : Θ} {μ : ℝ}
+    {W : ℝ → Θ →L[ℝ] E}
+    (hb : b ∈ B) (hμ₀ : μ₀ ≤ μ) (hμ : 2 < μ)
+    (hproj : IsOrthogonalObsProj I_h J_h)
+    (hobs : IsObservableParam D_bF J_h (Metric.closedBall (0 : E) R) B)
     (hv'_eq : ∀ s : ℝ, 0 ≤ s → HasDerivAt (v b) (v' s) s)
     (hball : HasAbsorbingBall u v B μ₀ R)
     (htech : HasTechnicalBounds F D_vF D_bF D_bvF (Metric.closedBall (0 : E) R) B L_F C_F L_Fb)
-    (hDbv_cont : ContinuousOn (fun w ↦ D_bvF w b) (Metric.closedBall (0 : E) R))
     (hW : IsSensitivitySolution D_vF D_bF I_h μ (v b) b W)
     (hC0 : 0 ≤ C_0) (hCv : 0 ≤ C_v) (hE0 : 0 ≤ E_0) (hCw : 0 ≤ C_w)
     (hW0 : ‖W 0‖ ≤ C_0 / μ)
@@ -897,8 +919,7 @@ theorem opNorm_obs_sensitivity_sub_asymp_le
     {t : ℝ} (ht : (2 / μ) * Real.log μ < t) :
     ‖I_h.comp (W t) - asympObsSensitivity I_h D_bF μ (v b t) b‖ ≤
       (C_0 + C_F + L_F * C_w + L_Fb * (C_v + E_0)) / μ ^ 2 := by
-  have hμ₀ : μ₀ ≤ μ := (le_max_left μ₀ 2).trans hμ.le
-  have hμ_gt2 : 2 < μ := (le_max_right μ₀ 2).trans_lt hμ
+  have hμ_gt2 : 2 < μ := hμ
   have hμ_pos : 0 < μ := by linarith
   have hμ_gt1 : 1 < μ := by linarith
   have ht_pos : 0 < t := by
@@ -960,34 +981,8 @@ theorem opNorm_obs_sensitivity_sub_asymp_le
     dsimp [η', ξ']
     simp only [inner_add_left, inner_sub_left, inner_smul_left, inner_neg_left, RCLike.conj_to_real]
     ring
-  have hη'_int : IntervalIntegrable η' volume 0 t := by
-    refine ContinuousOn.intervalIntegrable ?_
-    rw [uIcc_of_le ht_nn]
-    have hv_cont : ContinuousOn (v b) (Icc 0 t) :=
-      fun s hs ↦ (hv_sol s hs.1).continuousAt.continuousWithinAt
-    have hv_maps : MapsTo (v b) (Icc 0 t) (Metric.closedBall (0 : E) R) :=
-      fun s hs ↦ hv_mem s hs.1
-    have hv'_cont : ContinuousOn v' (Icc 0 t) :=
-      continuousOn_nudged_deriv hb hμ₀ hu_sol hv_sol hv'_eq hball htech
-    have hW_cont : ContinuousOn W (Icc 0 t) :=
-      fun s hs ↦ (hW s hs.1).continuousAt.continuousWithinAt
-    have hDvF_cont : ContinuousOn (fun s ↦ D_vF (v b s) b) (Icc 0 t) :=
-      (htech.continuousOn_D_vF b hb).comp hv_cont hv_maps
-    have hDbvF_cont : ContinuousOn (fun s ↦ D_bvF (v b s) b) (Icc 0 t) :=
-      hDbv_cont.comp hv_cont hv_maps
-    have ht1 : ContinuousOn (fun s ↦ I_h (D_vF (v b s) b (W s x₀))) (Icc 0 t) :=
-      I_h.continuous.comp_continuousOn
-        (hDvF_cont.clm_apply
-          ((ContinuousLinearMap.apply ℝ E x₀).continuous.comp_continuousOn hW_cont))
-    have ht2 : ContinuousOn (fun s ↦ μ⁻¹ • D_bvF (v b s) b (v' s) x₀) (Icc 0 t) :=
-      ((ContinuousLinearMap.apply ℝ E x₀).continuous.comp_continuousOn
-        (hDbvF_cont.clm_apply hv'_cont)).const_smul μ⁻¹
-    have hinner : ContinuousOn (fun s ↦
-        ⟪-I_h (D_vF (v b s) b (W s x₀)) + μ⁻¹ • D_bvF (v b s) b (v' s) x₀, e⟫) (Icc 0 t) :=
-      continuous_inner.comp_continuousOn ((ht1.neg.add ht2).prodMk continuousOn_const)
-    exact ((Real.continuous_exp.comp (continuous_const.mul continuous_id)).continuousOn).mul hinner
-  have hftc : ∫ s in (0 : ℝ)..t, η' s = η t - η 0 :=
-    intervalIntegral.integral_eq_sub_of_hasDerivAt hη_deriv hη'_int
+  have hη_cont : ContinuousOn η (Icc 0 t) := fun s hs ↦
+    (hη_deriv s (uIcc_of_le ht_nn ▸ hs)).continuousAt.continuousWithinAt
   set rhs_η : ℝ → ℝ := fun s ↦ ((L_F * C_w + L_Fb * C_v) / μ) * Real.exp (μ * s) + L_Fb * E_0
   have hpt : ∀ s ∈ Icc (0 : ℝ) t, η' s ≤ rhs_η s := by
     intro s hs
@@ -1056,10 +1051,14 @@ theorem opNorm_obs_sensitivity_sub_asymp_le
       _ = ((L_F * C_w + L_Fb * C_v) / μ) * Real.exp (μ * s) +
             Real.exp (μ * s) * (μ⁻¹ * (L_Fb * (μ * E_0 * Real.exp (-μ * s)))) := by ring
       _ = ((L_F * C_w + L_Fb * C_v) / μ) * Real.exp (μ * s) + L_Fb * E_0 := by rw [hexp_prod]
-  have hrhs_int : IntervalIntegrable rhs_η volume 0 t :=
-    ((continuous_const.mul (Real.continuous_exp.comp (continuous_const.mul continuous_id))).add
-      continuous_const).intervalIntegrable 0 t
-  have hint_mono := intervalIntegral.integral_mono_on ht_nn hη'_int hrhs_int hpt
+  have hrhs_cont : Continuous rhs_η :=
+    (continuous_const.mul (Real.continuous_exp.comp (continuous_const.mul continuous_id))).add
+      continuous_const
+  have hrhs_int : IntervalIntegrable rhs_η volume 0 t := hrhs_cont.intervalIntegrable 0 t
+  have hint_mono : η t - η 0 ≤ ∫ s in (0 : ℝ)..t, rhs_η s :=
+    intervalIntegral.sub_le_integral_of_hasDeriv_right_of_le_Ico ht_nn hη_cont
+      (fun s hs ↦ (hη_deriv s (uIcc_of_le ht_nn ▸ Ico_subset_Icc_self hs)).hasDerivWithinAt)
+      hrhs_cont.continuousOn.integrableOn_Icc (fun s hs ↦ hpt s (Ico_subset_Icc_self hs))
   have hint_rhs : ∫ s in (0 : ℝ)..t, rhs_η s =
       ((L_F * C_w + L_Fb * C_v) / μ ^ 2) * (Real.exp (μ * t) - 1) + L_Fb * E_0 * t := by
     set G_anti : ℝ → ℝ := fun s ↦
@@ -1078,7 +1077,7 @@ theorem opNorm_obs_sensitivity_sub_asymp_le
     dsimp [G_anti]
     simp only [mul_zero, Real.exp_zero, mul_one, add_zero]
     ring
-  rw [hftc, hint_rhs] at hint_mono
+  rw [hint_rhs] at hint_mono
   have hξ0 : ⟪ξ 0, e⟫ ≤ (C_0 + C_F) / μ := by
     have h1 : ⟪I_h (W 0 x₀), e⟫ ≤ C_0 / μ := by
       calc
@@ -1177,6 +1176,73 @@ theorem opNorm_obs_sensitivity_sub_asymp_le
     dsimp [C_ζ]
     ring
   exact hξt_le.trans (by linarith)
+
+/-- **Theorem 4.3 (`thm:asymptotic_sensitivity`) — `O(1 / μ²)` asymptotic sensitivity accuracy**:
+for `μ ≥ μ₀`, `μ > 2`, and `t > (2 / μ) ln μ` under Assumptions 2.1–2.5 and `‖W(0)‖ ≤ C_0 / μ`,
+the observable sensitivity `I_h W(t)` differs from
+`asympObsSensitivity I_h D_bF μ (v(b, t)) b = -(1 / μ) I_h D_b F(v(b, t); b)` by at most
+`C_ζ / μ²`, with explicit `μ`-independent constant
+`C_ζ = C_0 + C_F + L_F C_w + L_Fb (C_v + E_0)`. -/
+theorem opNorm_obs_sensitivity_sub_asymp_le
+    {F : E → Θ → E} {D_vF : E → Θ → E →L[ℝ] E}
+    {D_bF : E → Θ → Θ →L[ℝ] E} {D_bvF : E → Θ → E →L[ℝ] (Θ →L[ℝ] E)}
+    {I_h J_h P : E →L[ℝ] E} {B : Set Θ} {μ₀ R L_F C_F L_Fb α lamMin lamMax C_0 : ℝ}
+    {u : ℝ → E} {v : Θ → ℝ → E} {a b : Θ} {μ : ℝ}
+    {Φ : ℝ → ℝ → E →L[ℝ] E} {W : ℝ → Θ →L[ℝ] E}
+    (ha : a ∈ B) (hb : b ∈ B) (hμ₀ : μ₀ ≤ μ) (hμ : 2 < μ)
+    (hproj : IsOrthogonalObsProj I_h J_h)
+    (hobs : IsObservableParam D_bF J_h (Metric.closedBall (0 : E) R) B)
+    (hu_sol : IsDriveSolution F a u)
+    (hv_sol : IsNudgedSolution F I_h μ u b (v b))
+    (hball : HasAbsorbingBall u v B μ₀ R)
+    (htech : HasTechnicalBounds F D_vF D_bF D_bvF (Metric.closedBall (0 : E) R) B L_F C_F L_Fb)
+    (hdiss : HasJacobianDissipation D_vF I_h (Metric.closedBall (0 : E) R) B μ₀ α P lamMin lamMax)
+    (hΦ : IsStateTransitionOp D_vF I_h μ (v b) b Φ)
+    (hW : IsSensitivitySolution D_vF D_bF I_h μ (v b) b W)
+    (hC0 : 0 ≤ C_0) (hW0 : ‖W 0‖ ≤ C_0 / μ)
+    {t : ℝ} (ht : (2 / μ) * Real.log μ < t) :
+    let C_φ : ℝ := Real.sqrt (lamMax / lamMin)
+    let γ_φ : ℝ := α / (2 * lamMax)
+    let M_F : ℝ := ‖F 0 b‖ + L_F * R
+    let E_0 : ℝ := ‖I_h (v b 0 - u 0)‖
+    let C_v : ℝ := M_F + L_F * (2 * R) + C_F * ‖b - a‖
+    let C_w : ℝ := C_φ * C_0 + (1 + C_φ) * C_F +
+      C_φ * L_Fb * (C_v / γ_φ + E_0) + C_φ * L_F * C_F / γ_φ
+    let C_ζ : ℝ := C_0 + C_F + L_F * C_w + L_Fb * (C_v + E_0)
+    0 ≤ C_ζ ∧
+      ‖I_h.comp (W t) - asympObsSensitivity I_h D_bF μ (v b t) b‖ ≤ C_ζ / μ ^ 2 := by
+  intro C_φ γ_φ M_F E_0 C_v C_w C_ζ
+  have hμ_pos : 0 < μ := by linarith
+  let v' : ℝ → E := fun s ↦ -F (v b s) b - μ • I_h (v b s - u s)
+  have hv'_eq : ∀ s : ℝ, 0 ≤ s → HasDerivAt (v b) (v' s) s := hv_sol
+  have hz_bound : ∀ s : ℝ, 0 ≤ s → ‖v b s - u s‖ ≤ 2 * R := fun s hs ↦ by
+    have hv_mem : ‖v b s‖ ≤ R := by
+      simpa [Metric.mem_closedBall, dist_zero_right] using hball.nudged_mem b hb μ hμ₀ s hs
+    have hu_mem : ‖u s‖ ≤ R := by
+      simpa [Metric.mem_closedBall, dist_zero_right] using hball.drive_mem s hs
+    calc
+      ‖v b s - u s‖ ≤ ‖v b s‖ + ‖u s‖ := norm_sub_le _ _
+      _ ≤ R + R := add_le_add hv_mem hu_mem
+      _ = 2 * R := by ring
+  have hMF : ∀ s : ℝ, 0 ≤ s → ‖F (v b s) b‖ ≤ M_F :=
+    fun s hs ↦ norm_F_le_of_absorbingBall hb hμ₀ hball htech hs
+  have hv'_bound : ∀ s : ℝ, 0 ≤ s → ‖v' s‖ ≤ C_v + μ * E_0 * Real.exp (-μ * s) :=
+    fun s hs ↦ norm_deriv_nudged_le ha hb hμ_pos hμ₀ hproj hu_sol hv_sol hv'_eq
+      hball htech hz_bound hMF hs
+  have ⟨hCw_nn, hW_bound⟩ :=
+    opNorm_sensitivity_le ha hb hμ_pos hμ₀ hproj hobs hu_sol hv_sol hball htech hdiss hΦ hW hC0 hW0
+  have hLF_nn := htech.L_F_nonneg
+  have hCF_nn := htech.C_F_nonneg
+  have hLFb_nn := htech.L_Fb_nonneg
+  have hR_nn := hball.radius_pos.le
+  have hCv_nn : 0 ≤ C_v := by
+    dsimp [C_v, M_F]
+    positivity
+  have hCζ_nn : 0 ≤ C_ζ := by
+    dsimp [C_ζ]
+    positivity
+  refine ⟨hCζ_nn, opNorm_obs_sensitivity_sub_asymp_le_of_bounds hb hμ₀ hμ hproj hobs hv'_eq
+    hball htech hW hC0 hCv_nn (norm_nonneg _) hCw_nn hW0 hW_bound hv'_bound ht⟩
 
 end SensitivityBound
 

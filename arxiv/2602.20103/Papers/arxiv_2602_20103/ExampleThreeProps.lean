@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Shucheng Kang, Heng Yang, "Local
    Second-Order Limit Dynamics of the Alternating Direction Method of Multipliers for
-   Semidefinite Programming", arXiv:2602.20103 (v1), https://arxiv.org/abs/2602.20103. Original
+   Semidefinite Programming", arXiv:2602.20103 (v3), https://arxiv.org/abs/2602.20103. Original
    paper copyright (c) 2026 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -19,7 +19,7 @@ public import Papers.arxiv_2602_20103.ExampleThree
 Completes the Example III second-order analysis (`sections/toy_3.tex:380-458`), **Proposition 7**
 (`prop:mdvZ-range:general-case`, `sections/mdvZ_range.tex:15`), and **Proposition 9**
 (`prop:mdvZ-continuity:discontinuity`, `sections/mdvZ_continuity.tex:13`) of Kang & Yang
-(`arXiv:2602.20103v1`) under standard Lean axioms:
+(`arXiv:2602.20103v3`) under standard Lean axioms:
 
 1. Explicit closed-form `mdvZ` formulas (`exampleThreeSdp_mdvZ_case1_zero`,
    `exampleThreeSdp_mdvZ_case1_pos`, `exampleThreeSdp_mdvZ_case2`) and penalty update laws

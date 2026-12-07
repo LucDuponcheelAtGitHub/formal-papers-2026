@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Ronald Katende, "What Must Survive? Exact
-   Task-Information--State Frontiers Under Partial Task Revelation", arXiv:2609.21523 (v1),
+   Task-Information--State Frontiers Under Partial Task Revelation", arXiv:2609.21523 (v2),
    https://arxiv.org/abs/2609.21523. Original paper copyright (c) 2026 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -21,7 +21,7 @@ import Mathlib.Analysis.Normed.Operator.ContinuousLinearMap
 # Exact Task-Information--State Frontier, Common Core, and Overlap Near-Tightness
 
 Formalizes Theorem 2.2 (`thm:exact`), Corollary 2.3 (`cor:core`), and Proposition 2.4
-(`prop:overlap`) of Katende (arXiv:2609.21523v1):
+(`prop:overlap`) of Katende (arXiv:2609.21523v2):
 
 - **Theorem 2.2 (`thm:exact`)**: Exact recovery through $K$ advice symbols and $p$ retained
   coordinates holds iff $\mathcal{U}$ admits a partition into at most $K$ cells of stacked rank
@@ -37,7 +37,7 @@ Formalizes Theorem 2.2 (`thm:exact`), Corollary 2.3 (`cor:core`), and Propositio
 
 ## Source correspondence
 
-- `main.tex` (arXiv:2609.21523v1): Theorem 2.2 (`thm:exact`,
+- `main.tex` (arXiv:2609.21523v2): Theorem 2.2 (`thm:exact`,
   L112–144), Corollary 2.3 (`cor:core`, L148–192), Proposition 2.4 (`prop:overlap`, L196–221).
 
 ## Formalization Notes

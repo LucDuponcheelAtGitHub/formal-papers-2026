@@ -11,7 +11,6 @@ module
    authors is implied. See README.md.
 -/
 
-public import CslibFrontier.Algorithms.Lean.TwoSAT
 public import CslibFrontier.Logics.Propositional.CNF
 public import CslibFrontier.Logics.Propositional.CNF.TwoCNF
 public import CslibFrontier.Logics.Propositional.CSP.Boolean
@@ -21,12 +20,17 @@ public import Mathlib.Data.ZMod.Basic
 public import Mathlib.LinearAlgebra.AffineSpace.AffineSubspace.Defs
 public import Mathlib.LinearAlgebra.Dimension.Finrank
 public import Mathlib.LinearAlgebra.Matrix.ToLin
+public import PaperLib.Computability.Complexity.PolynomialTime.BinaryGaussian
+public import PaperLib.Computability.Complexity.PolynomialTime.Defs
+public import PaperLib.Computability.Complexity.TwoSAT
 public import Papers.arxiv_2606_16063.Defs
+public import Papers.arxiv_2606_16063.PolyEnum
+public import Papers.arxiv_2606_16063.XorGaussian
 import Cslib.Probability.PMF
 import CslibFrontier.Probability.PMF.Uniform
 import Mathlib.Algebra.Field.ZMod
+import Mathlib.Basic.Finite.Sum
 import Mathlib.Data.Fintype.BigOperators
-import Mathlib.Data.Fintype.Pi
 import Mathlib.Data.Nat.Prime.Defs
 import Mathlib.Data.ZMod.Defs
 import Mathlib.LinearAlgebra.Basis.VectorSpace
@@ -36,6 +40,9 @@ import Mathlib.LinearAlgebra.FiniteDimensional.Defs
 import Mathlib.LinearAlgebra.StdBasis
 import Mathlib.Tactic.Linarith
 import Mathlib.Tactic.Ring
+import PaperLib.Computability.Complexity.PolynomialTime.ArrayMachine
+import PaperLib.Computability.Complexity.PolynomialTime.Basic
+import PaperLib.Computability.Complexity.PolynomialTime.Composition
 
 /-!
 # Polynomial Controls (XORSAT, 2-SAT), Safe Coordinate Exposers, UCSC, and Polymorphisms
@@ -51,10 +58,11 @@ Selectors: Local Ambiguity, Normal Forms, and Backtracking Cost in Random Constr
 * `Papers.arxiv_2606_16063.xorUnitProp`: local unit propagation for parity equations
   (`main.tex:366-368`).
 * `Papers.arxiv_2606_16063.equalityChain`: the 2-SAT equality chain `F_n` (`main.tex:375-378`).
-* `Papers.arxiv_2606_16063.SearchSCE`, `ParametricSCE`: search and parametric safe coordinate
-  exposers (Definitions 8.1 and 8.2, `main.tex:385-393`).
-* `Papers.arxiv_2606_16063.ucsc`, `expectedUCSC`: unavoidable contested selector cost
-  (Definition 8.3, `main.tex:395-403`).
+* `Papers.arxiv_2606_16063.SearchSCE`, `ParametricSCE`: polynomial-time search and parametric safe
+  coordinate exposers (Definitions 8.1 and 8.2, `main.tex:385-393`).
+* `Papers.arxiv_2606_16063.ResidualSelectorModel`, `ucsc`, `expectedUCSC`: residual selector model
+  via `IsLocallyContested` and unavoidable contested selector cost (Definition 8.3,
+  `main.tex:395-403`).
 * `Papers.arxiv_2606_16063.threeSATSem`: the full 3-SAT Boolean constraint language.
 
 ## Main results
@@ -72,12 +80,15 @@ Selectors: Local Ambiguity, Normal Forms, and Backtracking Cost in Random Constr
   `equalityChain_isNonBackbone`, `equalityChain_tv_zero`: exact properties of the 2-SAT chain
   `F_n` (`main.tex:375-379`).
 * `Papers.arxiv_2606_16063.searchFromSCE_sound_complete`,
-  `Papers.arxiv_2606_16063.trivialSearchSCE_of_search`,
-  `Papers.arxiv_2606_16063.twoSAT_searchSCE`,
-  `Papers.arxiv_2606_16063.xorsat_parametricSCE`: SCE equivalence, 2-SAT zero-selector SCE, and
-  XORSAT parametric SCE (`main.tex:385-393`).
-* `Papers.arxiv_2606_16063.ucsc_antitone`, `ucsc_eq_zero_iff`, `exists_ucsc_attained`: basic
-  order and attainment properties of `UCSC` (`main.tex:395-403`).
+  `Papers.arxiv_2606_16063.searchFromSCEBounded_computableInPolyTime`,
+  `Papers.arxiv_2606_16063.exists_polyTime_search_of_log_selector`,
+  `Papers.arxiv_2606_16063.trivialSearchSCEOfSearch`,
+  `Papers.arxiv_2606_16063.twoSATSearchSCE`,
+  `Papers.arxiv_2606_16063.xorsatParametricSCE`: SCE polynomial-time search equivalence, 2-SAT
+  zero-selector SCE, and XORSAT polynomial-time parametric SCE (`main.tex:385-393`).
+* `Papers.arxiv_2606_16063.ucsc_antitone`, `ucsc_eq_zero_iff`, `exists_ucsc_attained`,
+  `ucsc_eq_zero_of_empty_decisions`, `xorsat_ucsc_zero`: basic order, attainment, and vanishing
+  theorems for `UCSC` (`main.tex:395-403`).
 * `Papers.arxiv_2606_16063.xorsat_hasSchaeferPolymorphism` and
   `Papers.arxiv_2606_16063.threeSAT_not_hasSchaeferPolymorphism`: algebraic polymorphism
   separation between 3-XORSAT and full 3-SAT (`main.tex:407-412`).
@@ -90,16 +101,14 @@ namespace Papers.arxiv_2606_16063
 open Cslib.Logic.PL
 open Cslib.Probability.PMF
 open scoped Cslib.Probability.PMF ENNReal
+open _root_.Computability
+open PaperLib.Computability (boolToZMod2 boolToZMod2_xor)
 
 section XORSATControl
 
 /-- Convert between `ZMod 2` and `Bool` (`0 ↔ false`, `1 ↔ true`). -/
 def zmod2ToBool (x : ZMod 2) : Bool :=
   decide (x = 1)
-
-/-- Convert between `Bool` and `ZMod 2` (`false ↔ 0`, `true ↔ 1`). -/
-def boolToZMod2 (b : Bool) : ZMod 2 :=
-  if b then 1 else 0
 
 @[simp]
 theorem zmod2ToBool_boolToZMod2 (b : Bool) : zmod2ToBool (boolToZMod2 b) = b := by
@@ -489,49 +498,59 @@ theorem equalityChain_width (n : ℕ) : ∀ c ∈ equalityChain n, c.length ≤ 
   simp only [equalityChain, List.mem_flatMap, List.mem_cons, List.not_mem_nil, or_false] at hc
   obtain ⟨_, _, rfl | rfl⟩ := hc <;> simp
 
-/-- **Exact solution set of `F_n` (`main.tex:379`)**: For `n ≥ 1`, an assignment satisfies
-`equalityChain n` iff it is identically `false` (`0^n`) or identically `true` (`1^n`). -/
-theorem equalityChain_eval_iff {n : ℕ} (hn : 1 ≤ n) (σ : Fin n → Bool) :
+/-- **Exact solution set of `F_n` (`main.tex:379`)**: An assignment satisfies `equalityChain n`
+iff it is identically `false` (`0^n`) or identically `true` (`1^n`). -/
+theorem equalityChain_eval_iff {n : ℕ} (σ : Fin n → Bool) :
     σ ∈ solSet (equalityChain n) ↔ σ = (fun _ ↦ false) ∨ σ = (fun _ ↦ true) := by
-  constructor
-  · intro hσ
-    have hadj : ∀ (k : ℕ) (hk : k + 1 < n), σ ⟨k, by omega⟩ = σ ⟨k + 1, hk⟩ := by
-      intro k hk
-      have h1 : [(⟨k, by omega⟩, false), (⟨k + 1, hk⟩, true)] ∈ equalityChain n := by
-        simp only [equalityChain, List.mem_flatMap]
-        exact ⟨⟨k, by omega⟩, List.mem_finRange _, by simp⟩
-      have h2 : [(⟨k, by omega⟩, true), (⟨k + 1, hk⟩, false)] ∈ equalityChain n := by
-        simp only [equalityChain, List.mem_flatMap]
-        exact ⟨⟨k, by omega⟩, List.mem_finRange _, by simp⟩
-      have hc1 := (Clause.eval_eq_true_iff σ _).mp
-        ((CNF.eval_eq_true_iff σ _).mp (mem_solSet_iff.mp hσ) _ h1)
-      have hc2 := (Clause.eval_eq_true_iff σ _).mp
-        ((CNF.eval_eq_true_iff σ _).mp (mem_solSet_iff.mp hσ) _ h2)
-      simp only [List.mem_cons, List.not_mem_nil, or_false, exists_eq_or_imp,
-        exists_eq_left] at hc1 hc2
-      cases hL : σ ⟨k, by omega⟩ <;> cases hR : σ ⟨k + 1, hk⟩ <;> simp_all
-    have hconst : ∀ i : Fin n, σ i = σ ⟨0, hn⟩ := by
-      intro ⟨k, hk⟩
-      induction k with
-      | zero => rfl
-      | succ k ih =>
-        rw [← hadj k hk, ih (by omega)]
-    cases h0 : σ ⟨0, hn⟩
-    · left; funext i; exact (hconst i).trans h0
-    · right; funext i; exact (hconst i).trans h0
-  · rintro (rfl | rfl)
-    · rw [mem_solSet_iff, CNF.eval_eq_true_iff]
-      intro c hc
-      simp only [equalityChain, List.mem_flatMap, List.mem_cons, List.not_mem_nil, or_false] at hc
-      obtain ⟨i, _, rfl | rfl⟩ := hc
-      · rw [Clause.eval_eq_true_iff]; exact ⟨(⟨i.1, by omega⟩, false), by simp, rfl⟩
-      · rw [Clause.eval_eq_true_iff]; exact ⟨(⟨i.1 + 1, by omega⟩, false), by simp, rfl⟩
-    · rw [mem_solSet_iff, CNF.eval_eq_true_iff]
-      intro c hc
-      simp only [equalityChain, List.mem_flatMap, List.mem_cons, List.not_mem_nil, or_false] at hc
-      obtain ⟨i, _, rfl | rfl⟩ := hc
-      · rw [Clause.eval_eq_true_iff]; exact ⟨(⟨i.1 + 1, by omega⟩, true), by simp, rfl⟩
-      · rw [Clause.eval_eq_true_iff]; exact ⟨(⟨i.1, by omega⟩, true), by simp, rfl⟩
+  cases n with
+  | zero =>
+    have hnil : equalityChain 0 = [] := rfl
+    constructor
+    · intro _; left; funext i; exact Fin.elim0 i
+    · intro _; rw [mem_solSet_iff, hnil, CNF.eval_nil]
+  | succ m =>
+    have hn : 1 ≤ m + 1 := Nat.succ_pos m
+    constructor
+    · intro hσ
+      have hadj : ∀ (k : ℕ) (hk : k + 1 < m + 1), σ ⟨k, by omega⟩ = σ ⟨k + 1, hk⟩ := by
+        intro k hk
+        have h1 : [(⟨k, by omega⟩, false), (⟨k + 1, hk⟩, true)] ∈ equalityChain (m + 1) := by
+          simp only [equalityChain, List.mem_flatMap]
+          exact ⟨⟨k, by omega⟩, List.mem_finRange _, by simp⟩
+        have h2 : [(⟨k, by omega⟩, true), (⟨k + 1, hk⟩, false)] ∈ equalityChain (m + 1) := by
+          simp only [equalityChain, List.mem_flatMap]
+          exact ⟨⟨k, by omega⟩, List.mem_finRange _, by simp⟩
+        have hc1 := (Clause.eval_eq_true_iff σ _).mp
+          ((CNF.eval_eq_true_iff σ _).mp (mem_solSet_iff.mp hσ) _ h1)
+        have hc2 := (Clause.eval_eq_true_iff σ _).mp
+          ((CNF.eval_eq_true_iff σ _).mp (mem_solSet_iff.mp hσ) _ h2)
+        simp only [List.mem_cons, List.not_mem_nil, or_false, exists_eq_or_imp,
+          exists_eq_left] at hc1 hc2
+        cases hL : σ ⟨k, by omega⟩ <;> cases hR : σ ⟨k + 1, hk⟩ <;> simp_all
+      have hconst : ∀ i : Fin (m + 1), σ i = σ ⟨0, hn⟩ := by
+        intro ⟨k, hk⟩
+        induction k with
+        | zero => rfl
+        | succ k ih =>
+          rw [← hadj k hk, ih (by omega)]
+      cases h0 : σ ⟨0, hn⟩
+      · left; funext i; exact (hconst i).trans h0
+      · right; funext i; exact (hconst i).trans h0
+    · rintro (rfl | rfl)
+      · rw [mem_solSet_iff, CNF.eval_eq_true_iff]
+        intro c hc
+        simp only [equalityChain, List.mem_flatMap, List.mem_cons, List.not_mem_nil, or_false]
+          at hc
+        obtain ⟨i, _, rfl | rfl⟩ := hc
+        · rw [Clause.eval_eq_true_iff]; exact ⟨(⟨i.1, by omega⟩, false), by simp, rfl⟩
+        · rw [Clause.eval_eq_true_iff]; exact ⟨(⟨i.1 + 1, by omega⟩, false), by simp, rfl⟩
+      · rw [mem_solSet_iff, CNF.eval_eq_true_iff]
+        intro c hc
+        simp only [equalityChain, List.mem_flatMap, List.mem_cons, List.not_mem_nil, or_false]
+          at hc
+        obtain ⟨i, _, rfl | rfl⟩ := hc
+        · rw [Clause.eval_eq_true_iff]; exact ⟨(⟨i.1 + 1, by omega⟩, true), by simp, rfl⟩
+        · rw [Clause.eval_eq_true_iff]; exact ⟨(⟨i.1, by omega⟩, true), by simp, rfl⟩
 
 /-- For `n ≥ 1`, `equalityChain n` has exactly two satisfying assignments: `0^n` and `1^n`
 (`main.tex:379`). -/
@@ -542,19 +561,18 @@ theorem equalityChain_solSet_card {n : ℕ} (hn : 1 ≤ n) :
     ext σ
     simp only [Finset.mem_filter, Finset.mem_univ, true_and, Finset.mem_insert,
       Finset.mem_singleton]
-    exact equalityChain_eval_iff hn σ
+    exact equalityChain_eval_iff σ
   rw [heq, Finset.card_pair]
   intro h
   have h0 := congr_fun h ⟨0, hn⟩
   exact Bool.false_ne_true h0
 
-/-- For `n ≥ 1`, every variable `i : Fin n` in `equalityChain n` is non-backbone
-(`main.tex:374`). -/
-theorem equalityChain_isNonBackbone {n : ℕ} (hn : 1 ≤ n) (i : Fin n) :
+/-- Every variable `i : Fin n` in `equalityChain n` is non-backbone (`main.tex:374`). -/
+theorem equalityChain_isNonBackbone {n : ℕ} (i : Fin n) :
     IsNonBackbone (equalityChain n) i :=
   (isNonBackbone_iff _ i).mpr
-    ⟨fun _ ↦ false, (equalityChain_eval_iff hn _).mpr (Or.inl rfl),
-      fun _ ↦ true, (equalityChain_eval_iff hn _).mpr (Or.inr rfl), Bool.false_ne_true⟩
+    ⟨fun _ ↦ false, (equalityChain_eval_iff _).mpr (Or.inl rfl),
+      fun _ ↦ true, (equalityChain_eval_iff _).mpr (Or.inr rfl), Bool.false_ne_true⟩
 
 /-- **Local ambiguity of `F_n` (`main.tex:379`)**: Under uniform sampling over the two solutions
 `0^n` and `1^n`, any flip-invariant local neighborhood view `localView` (`localView (0^n) =
@@ -624,157 +642,541 @@ end TwoSATControl
 
 section SafeCoordinateExposersAndUCSC
 
+/-- Convert a variable-size `XorInstance` into the fixed-dimension `XorSystem` over `𝔽₂`. -/
+def XorInstance.toXorSystem (sys : XorInstance) : XorSystem sys.numEqs sys.numVars where
+  A := Matrix.of fun r c ↦ boolToZMod2 (sys.coeff r c)
+  rhs := fun r ↦ boolToZMod2 (sys.rhs r)
+
+private lemma mem_toXorSystem_solSet_iff (sys : XorInstance) (σ : Fin sys.numVars → Bool) :
+    (fun c ↦ boolToZMod2 (σ c)) ∈ sys.toXorSystem.solSet ↔
+      ∀ r : Fin sys.numEqs,
+        ∑ c : Fin sys.numVars,
+          boolToZMod2 (sys.coeff r c) * boolToZMod2 (σ c) = boolToZMod2 (sys.rhs r) := by
+  simp only [XorSystem.solSet, Set.mem_ofPred_eq, funext_iff, Matrix.mulVec, dotProduct,
+    XorInstance.toXorSystem, Matrix.of_apply]
+
+/-- For every `sys : XorInstance`, the Gauss–Jordan free-column set `xorFreeCols sys` has
+cardinality equal to `dim(ker A)` (`main.tex:392`). -/
+theorem xorFreeCols_card_eq_finrank_ker (sys : XorInstance) :
+    (xorFreeCols sys).card =
+      Module.finrank (ZMod 2) (LinearMap.ker sys.toXorSystem.A.mulVecLin) := by
+  classical
+  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
+  let sys0 : XorInstance := ⟨sys.numVars, sys.numEqs, sys.coeff, fun _ ↦ false⟩
+  have hfree_eq : xorFreeCols sys0 = xorFreeCols sys := xorFreeCols_zeroRhs sys
+  have hA_eq : sys0.toXorSystem.A = sys.toXorSystem.A := rfl
+  obtain ⟨_, hdec_some, hdec_rec⟩ := xorDecoderRaw_sound_and_recover sys0
+  have hcons0 : PaperLib.Computability.binaryGaussJordanConsistent sys0.numEqs sys0.numVars
+      (xorGJState sys0) = true :=
+    (xorDecoderRaw_sound_and_recover sys0).1.mpr
+      ⟨fun _ ↦ 0, fun r ↦ by simp [sys0]⟩
+  have hdec_some_eq : ∀ τ : xorFreeCols sys0 → Bool,
+      xorDecoderRaw (sys0, encodeSelectorAssign (xorFreeCols sys0) τ) =
+        some ((xorDecoderRaw (sys0, encodeSelectorAssign (xorFreeCols sys0) τ)).getD []) := by
+    intro τ
+    cases h : xorDecoderRaw (sys0, encodeSelectorAssign (xorFreeCols sys0) τ) with
+    | none =>
+      rw [xorDecoderRaw_eq_none_iff] at h
+      rw [h] at hcons0
+      exact absurd hcons0 (by decide)
+    | some xs => rfl
+  let decodeKer : (xorFreeCols sys0 → Bool) →
+      LinearMap.ker sys0.toXorSystem.A.mulVecLin := fun τ ↦
+    let xs := (xorDecoderRaw (sys0, encodeSelectorAssign (xorFreeCols sys0) τ)).getD []
+    ⟨fun c ↦ boolToZMod2 (xs.getD c.1 false), by
+      rw [LinearMap.mem_ker, Matrix.mulVecLin_apply]
+      funext r
+      have hsol := (hdec_some τ xs (hdec_some_eq τ)).2.1 r
+      have hrhs : boolToZMod2 (sys0.rhs r) = 0 := rfl
+      simp only [XorInstance.toXorSystem, Matrix.mulVec, dotProduct, Matrix.of_apply,
+        Pi.zero_apply]
+      rw [← hrhs]
+      exact hsol⟩
+  have hinj : Function.Injective decodeKer := by
+    intro τ₁ τ₂ heq
+    funext v
+    have hv1 := (hdec_some τ₁ _ (hdec_some_eq τ₁)).2.2 v
+    have hv2 := (hdec_some τ₂ _ (hdec_some_eq τ₂)).2.2 v
+    have hval := congr_fun (congrArg Subtype.val heq) v.1
+    have hbool := Equiv.injective zmod2EquivBool.symm hval
+    change _ = _ at hbool
+    rw [← hv1, ← hv2, hbool]
+  have hsurj : Function.Surjective decodeKer := by
+    intro ⟨w, hw⟩
+    have hsat : ∀ r : Fin sys0.numEqs,
+        ∑ c : Fin sys0.numVars,
+          boolToZMod2 (sys0.coeff r c) * boolToZMod2 (zmod2ToBool (w c)) =
+          boolToZMod2 (sys0.rhs r) := by
+      intro r
+      have hr := congr_fun hw r
+      have hrhs : boolToZMod2 false = (0 : ZMod 2) := rfl
+      simp only [Matrix.mulVecLin_apply, Matrix.mulVec, dotProduct, XorInstance.toXorSystem,
+        Matrix.of_apply, Pi.zero_apply] at hr
+      simp only [sys0, boolToZMod2_zmod2ToBool, hrhs]
+      exact hr
+    obtain ⟨xs, hxs, hrec⟩ := hdec_rec (fun c ↦ zmod2ToBool (w c)) hsat
+    refine ⟨fun v ↦ zmod2ToBool (w v.1), ?_⟩
+    apply Subtype.ext
+    funext c
+    dsimp only [decodeKer]
+    rw [hxs, Option.getD_some, hrec c, boolToZMod2_zmod2ToBool]
+  have hcard : Fintype.card (xorFreeCols sys0 → Bool) =
+      Fintype.card (LinearMap.ker sys0.toXorSystem.A.mulVecLin) :=
+    Fintype.card_of_bijective ⟨hinj, hsurj⟩
+  have hpow : (2 : ℕ) ^ (xorFreeCols sys0).card =
+      (2 : ℕ) ^ Module.finrank (ZMod 2) (LinearMap.ker sys0.toXorSystem.A.mulVecLin) := by
+    have h1 : Fintype.card (xorFreeCols sys0 → Bool) = 2 ^ (xorFreeCols sys0).card := by
+      simp
+    let b := Module.Basis.ofVectorSpace (ZMod 2) (LinearMap.ker sys0.toXorSystem.A.mulVecLin)
+    let e : LinearMap.ker sys0.toXorSystem.A.mulVecLin ≃
+        (Module.Basis.ofVectorSpaceIndex (ZMod 2)
+          (LinearMap.ker sys0.toXorSystem.A.mulVecLin) → ZMod 2) :=
+      b.repr.toEquiv.trans Finsupp.equivFunOnFinite
+    have h2 : Fintype.card (LinearMap.ker sys0.toXorSystem.A.mulVecLin) =
+        2 ^ Module.finrank (ZMod 2) (LinearMap.ker sys0.toXorSystem.A.mulVecLin) := by
+      rw [Fintype.card_congr e, Fintype.card_fun, ZMod.card, Module.finrank_eq_card_basis b]
+    omega
+  rw [← hfree_eq, ← hA_eq]
+  exact Nat.pow_right_injective (by norm_num) hpow
+
 /-- **Definition 8.1 (`main.tex:385-387`)**: A search *safe coordinate exposer* (SCE) for a class
-`C` of instances with satisfaction relation `Sat` outputs a selector set `selectorSet I` and a
-decoder `decoder I` that, for every selector assignment `τ : selectorSet I → Bool`, either returns
-a satisfying assignment extending `τ` or certifies that no satisfying assignment extends `τ`. -/
-structure SearchSCE (Inst V : Type*) (C : Set Inst) (Sat : Inst → (V → Bool) → Prop) where
+`C` of instances with satisfaction relation `Sat` provides:
+- a polynomial-time preprocessing algorithm outputting the selector set `selectorSet I` (encoded
+  via `encodeSelectorSet`), and
+- a polynomial-time decoder `decoderRaw (I, τList)` returning either `some xs` (a satisfying
+  assignment extending `τ`) or `none` (certifying that no satisfying assignment extends `τ`). -/
+structure SearchSCE (Inst : Type) (numVars : Inst → ℕ) (encInst : Inst → List Bool)
+    (C : Set Inst) (Sat : (I : Inst) → (Fin (numVars I) → Bool) → Prop) where
   /-- Preprocessing map outputting the selector coordinate set `S(I)`. -/
-  selectorSet : Inst → Finset V
-  /-- Decoder `D_I(τ)` returning either `some σ` extending `τ` or `none` (UNSAT). -/
-  decoder : (I : Inst) → (selectorSet I → Bool) → Option (V → Bool)
-  /-- Soundness: any returned assignment satisfies `I` and agrees with `τ` on `S(I)`. -/
-  decoder_some : ∀ I ∈ C, ∀ τ σ, decoder I τ = some σ →
-    Sat I σ ∧ ∀ v : selectorSet I, σ v.1 = τ v
+  selectorSet : (I : Inst) → Finset (Fin (numVars I))
+  /-- Raw polynomial-time decoder taking `(I, encodeSelectorAssign (selectorSet I) τ)` to
+  `Option (List Bool)`. -/
+  decoderRaw : Inst × List Bool → Option (List Bool)
+  /-- Preprocessing `I ↦ encodeSelectorSet (selectorSet I)` is computable in polynomial time. -/
+  selectorSet_polyTime : ComputableInPolyTime encInst (id : List Bool → List Bool)
+    (fun I ↦ encodeSelectorSet (selectorSet I))
+  /-- Decoder `(I, τList) ↦ decoderRaw (I, τList)` is computable in polynomial time. -/
+  decoder_polyTime : ComputableInPolyTime
+    (encodeProdList encInst (id : List Bool → List Bool)) encodeOptBits decoderRaw
+  /-- Soundness: any returned assignment has length `numVars I`, satisfies `I`, and extends `τ`. -/
+  decoder_some : ∀ I ∈ C, ∀ (τ : selectorSet I → Bool) (xs : List Bool),
+    decoderRaw (I, encodeSelectorAssign (selectorSet I) τ) = some xs →
+    xs.length = numVars I ∧ Sat I (fun v ↦ xs.getD v.1 false) ∧
+      ∀ v : selectorSet I, xs.getD v.1.1 false = τ v
   /-- Completeness: returning `none` certifies no satisfying assignment extends `τ`. -/
-  decoder_none : ∀ I ∈ C, ∀ τ, decoder I τ = none →
+  decoder_none : ∀ I ∈ C, ∀ (τ : selectorSet I → Bool),
+    decoderRaw (I, encodeSelectorAssign (selectorSet I) τ) = none →
     ¬ ∃ σ, Sat I σ ∧ ∀ v : selectorSet I, σ v.1 = τ v
+
+/-- Semantic decoder `D_I : (S(I) → Bool) → Option (Fin (numVars I) → Bool)` induced by
+`sce.decoderRaw`. -/
+def SearchSCE.decoder {Inst : Type} {numVars : Inst → ℕ} {encInst : Inst → List Bool}
+    {C : Set Inst} {Sat : (I : Inst) → (Fin (numVars I) → Bool) → Prop}
+    (sce : SearchSCE Inst numVars encInst C Sat) (I : Inst)
+    (τ : sce.selectorSet I → Bool) : Option (Fin (numVars I) → Bool) :=
+  (sce.decoderRaw (I, encodeSelectorAssign (sce.selectorSet I) τ)).map
+    fun xs v ↦ xs.getD v.1 false
+
+theorem SearchSCE.decoder_some_assign {Inst : Type} {numVars : Inst → ℕ}
+    {encInst : Inst → List Bool} {C : Set Inst}
+    {Sat : (I : Inst) → (Fin (numVars I) → Bool) → Prop}
+    (sce : SearchSCE Inst numVars encInst C Sat) {I : Inst} (hI : I ∈ C)
+    {τ : sce.selectorSet I → Bool} {σ : Fin (numVars I) → Bool}
+    (h : sce.decoder I τ = some σ) :
+    Sat I σ ∧ ∀ v : sce.selectorSet I, σ v.1 = τ v := by
+  unfold SearchSCE.decoder at h
+  rcases Option.map_eq_some_iff.mp h with ⟨xs, hxs, rfl⟩
+  exact (sce.decoder_some I hI τ xs hxs).2
+
+theorem SearchSCE.decoder_none_assign {Inst : Type} {numVars : Inst → ℕ}
+    {encInst : Inst → List Bool} {C : Set Inst}
+    {Sat : (I : Inst) → (Fin (numVars I) → Bool) → Prop}
+    (sce : SearchSCE Inst numVars encInst C Sat) {I : Inst} (hI : I ∈ C)
+    {τ : sce.selectorSet I → Bool} (h : sce.decoder I τ = none) :
+    ¬ ∃ σ, Sat I σ ∧ ∀ v : sce.selectorSet I, σ v.1 = τ v := by
+  unfold SearchSCE.decoder at h
+  rw [Option.map_eq_none_iff] at h
+  exact sce.decoder_none I hI τ h
 
 /-- Search procedure induced by enumerating all `2 ^ |S(I)|` selector assignments of a
 `SearchSCE` (`main.tex:389`). -/
-noncomputable def searchFromSCE {Inst V : Type*} {C : Set Inst}
-    {Sat : Inst → (V → Bool) → Prop} (sce : SearchSCE Inst V C Sat) (I : Inst) :
-    Option (V → Bool) := by
-  classical
-  exact (Finset.univ : Finset (sce.selectorSet I → Bool)).toList.findSome? (sce.decoder I)
+def searchFromSCE {Inst : Type} {numVars : Inst → ℕ} {encInst : Inst → List Bool}
+    {C : Set Inst} {Sat : (I : Inst) → (Fin (numVars I) → Bool) → Prop}
+    (sce : SearchSCE Inst numVars encInst C Sat) (I : Inst) :
+    Option (Fin (numVars I) → Bool) :=
+  ((List.range (2 ^ (sce.selectorSet I).card)).findSome? fun j ↦
+    sce.decoderRaw (I, nthSelectorAssign (encodeSelectorSet (sce.selectorSet I)) j)).map
+    fun xs v ↦ xs.getD v.1 false
 
 /-- **Enumeration soundness & completeness (`main.tex:389`)**: Enumerating all `2 ^ |S(I)|`
 assignments to a `SearchSCE`'s selector set yields a sound and complete search algorithm for `C`. -/
-theorem searchFromSCE_sound_complete {Inst V : Type*} {C : Set Inst}
-    {Sat : Inst → (V → Bool) → Prop} (sce : SearchSCE Inst V C Sat)
-    {I : Inst} (hI : I ∈ C) :
+theorem searchFromSCE_sound_complete {Inst : Type} {numVars : Inst → ℕ}
+    {encInst : Inst → List Bool} {C : Set Inst}
+    {Sat : (I : Inst) → (Fin (numVars I) → Bool) → Prop}
+    (sce : SearchSCE Inst numVars encInst C Sat) {I : Inst} (hI : I ∈ C) :
     (∀ σ, searchFromSCE sce I = some σ → Sat I σ) ∧
     ((searchFromSCE sce I).isSome ↔ ∃ σ, Sat I σ) := by
-  classical
   constructor
   · intro σ hσ
     unfold searchFromSCE at hσ
-    obtain ⟨τ, _, hdec⟩ := List.exists_of_findSome?_eq_some hσ
-    exact (sce.decoder_some I hI τ σ hdec).1
+    rcases Option.map_eq_some_iff.mp hσ with ⟨xs, hxs, rfl⟩
+    obtain ⟨j, _, hdec⟩ := List.exists_of_findSome?_eq_some hxs
+    rw [nthSelectorAssign_eq_encodeSelectorAssign_self] at hdec
+    exact (sce.decoder_some I hI _ xs hdec).2.1
   · constructor
     · intro hsome
       obtain ⟨σ, hσ⟩ := Option.isSome_iff_exists.mp hsome
       unfold searchFromSCE at hσ
-      obtain ⟨τ, _, hdec⟩ := List.exists_of_findSome?_eq_some hσ
-      exact ⟨σ, (sce.decoder_some I hI τ σ hdec).1⟩
+      rcases Option.map_eq_some_iff.mp hσ with ⟨xs, hxs, rfl⟩
+      obtain ⟨j, _, hdec⟩ := List.exists_of_findSome?_eq_some hxs
+      rw [nthSelectorAssign_eq_encodeSelectorAssign_self] at hdec
+      exact ⟨_, (sce.decoder_some I hI _ xs hdec).2.1⟩
     · rintro ⟨σ, hσ⟩
       let τ : sce.selectorSet I → Bool := fun v ↦ σ v.1
-      have hne : sce.decoder I τ ≠ none := fun hnone ↦
-        sce.decoder_none I hI τ hnone ⟨σ, hσ, fun _ ↦ rfl⟩
-      obtain ⟨σ', hσ'⟩ := Option.ne_none_iff_exists'.mp hne
-      have hmem : τ ∈ (Finset.univ : Finset (sce.selectorSet I → Bool)).toList := by simp
-      have hfind : (Finset.univ : Finset (sce.selectorSet I → Bool)).toList.findSome?
-          (sce.decoder I) ≠ none := by
-        intro hnone
-        have := List.findSome?_eq_none_iff.mp hnone τ hmem
-        exact hne this
-      exact Option.isSome_iff_ne_none.mpr hfind
+      obtain ⟨j, hj_lt, hj_eq⟩ := nthSelectorAssign_eq_encodeSelectorAssign (sce.selectorSet I) τ
+      have hne : sce.decoderRaw (I, nthSelectorAssign (encodeSelectorSet (sce.selectorSet I)) j) ≠
+          none := fun hnone ↦ by
+        rw [hj_eq] at hnone
+        exact sce.decoder_none I hI τ hnone ⟨σ, hσ, fun _ ↦ rfl⟩
+      unfold searchFromSCE
+      rw [Option.isSome_map]
+      apply Option.isSome_iff_ne_none.mpr
+      intro hnone
+      have hmem : j ∈ List.range (2 ^ (sce.selectorSet I).card) := List.mem_range.mpr hj_lt
+      exact hne (List.findSome?_eq_none_iff.mp hnone j hmem)
 
-/-- **Trivial zero-selector SCE (`main.tex:389`)**: Any sound and complete search procedure for a
-class `C` immediately yields a `SearchSCE` with empty selector set `S(I) = ∅`. -/
-def trivialSearchSCE_of_search {Inst V : Type*} {C : Set Inst}
-    {Sat : Inst → (V → Bool) → Prop}
-    (search : Inst → Option (V → Bool))
-    (hsound : ∀ I ∈ C, ∀ σ, search I = some σ → Sat I σ)
+/-- Polynomial-time bounded enumeration procedure corresponding to `searchFromSCE` when the
+enumeration budget `2 ^ |S(I)|` is capped against `q.eval (encInst I).length` (`main.tex:389`). -/
+def searchFromSCEBounded {Inst : Type} {numVars : Inst → ℕ} {encInst : Inst → List Bool}
+    {C : Set Inst} {Sat : (I : Inst) → (Fin (numVars I) → Bool) → Prop}
+    (sce : SearchSCE Inst numVars encInst C Sat) (q : Polynomial ℕ) (I : Inst) :
+    Option (List Bool) :=
+  let mask := encodeSelectorSet (sce.selectorSet I)
+  let card := ((List.range mask.length).filter fun u ↦ mask.getD u false).length
+  let bound := cappedPow2 card (q.eval (encInst I).length)
+  (List.range bound).findSome? fun j ↦
+    sce.decoderRaw (I,
+      (List.range mask.length).map fun i ↦
+        mask.getD i false &&
+          decide ((j / cappedPow2 ((List.range i).filter fun u ↦ mask.getD u false).length
+            (q.eval (encInst I).length)) % 2 = 1))
+
+private lemma iterUnary_findSome_eq {α : Type} (f : α × ℕ → Option (List Bool)) (x : α) :
+    ∀ k : ℕ,
+      iterUnary (fun p : (α × ℕ) × List Bool ↦
+          if p.2.headD false then p.2 else encodeOptBits (f p.1))
+        (fun _ ↦ [false]) x k =
+        encodeOptBits ((List.range k).findSome? fun j ↦ f (x, j))
+  | 0 => by simp
+  | k + 1 => by
+    rw [iterUnary_succ, iterUnary_findSome_eq f x k, List.range_succ, List.findSome?_append]
+    rcases hprev : (List.range k).findSome? fun j ↦ f (x, j) with _ | xs
+    · cases hfxk : f (x, k) <;> simp [hfxk, List.findSome?]
+    · simp
+
+/-- `searchFromSCEBounded sce q` is unconditionally computable in polynomial time. -/
+theorem searchFromSCEBounded_computableInPolyTime {Inst : Type} {numVars : Inst → ℕ}
+    {encInst : Inst → List Bool} {C : Set Inst}
+    {Sat : (I : Inst) → (Fin (numVars I) → Bool) → Prop}
+    (sce : SearchSCE Inst numVars encInst C Sat) (q : Polynomial ℕ) :
+    ComputableInPolyTime encInst encodeOptBits (searchFromSCEBounded sce q) := by
+  let hmask := sce.selectorSet_polyTime
+  let encU := encodeProdList encInst unaryUnit
+  have hlenMask : ComputableInPolyTime encInst unaryUnit
+      (fun I ↦ (encodeSelectorSet (sce.selectorSet I)).length) :=
+    hmask.comp (computableInPolyTime_length (id : List Bool → List Bool))
+  have hmaskU : ComputableInPolyTime encU (id : List Bool → List Bool)
+      (fun p : Inst × ℕ ↦ encodeSelectorSet (sce.selectorSet p.1)) :=
+    (computableInPolyTime_fst encInst unaryUnit).comp hmask
+  have hcard : ComputableInPolyTime encInst unaryUnit
+      (fun I ↦ ((List.range (encodeSelectorSet (sce.selectorSet I)).length).filter fun u ↦
+        (encodeSelectorSet (sce.selectorSet I)).getD u false).length) :=
+    hlenMask.count_lt
+      ((hmaskU.prodMk (computableInPolyTime_snd encInst unaryUnit)).comp
+        computableInPolyTime_list_getD)
+  have hbound : ComputableInPolyTime encInst unaryUnit
+      (fun I ↦ cappedPow2
+        ((List.range (encodeSelectorSet (sce.selectorSet I)).length).filter fun u ↦
+          (encodeSelectorSet (sce.selectorSet I)).getD u false).length
+        (q.eval (encInst I).length)) :=
+    computableInPolyTime_cappedPow2 hcard q
+  let assignFn : Inst × ℕ → List Bool := fun p ↦
+    let mask := encodeSelectorSet (sce.selectorSet p.1)
+    (List.range mask.length).map fun i ↦
+      mask.getD i false &&
+        decide ((p.2 / cappedPow2 ((List.range i).filter fun u ↦ mask.getD u false).length
+          (q.eval (encInst p.1).length)) % 2 = 1)
+  have hassign : ComputableInPolyTime encU (id : List Bool → List Bool) assignFn :=
+    computableInPolyTime_nthSelectorAssign hmask q
+  let fDec : Inst × ℕ → Option (List Bool) := fun p ↦ sce.decoderRaw (p.1, assignFn p)
+  have hfDec : ComputableInPolyTime encU encodeOptBits fDec :=
+    ((computableInPolyTime_fst encInst unaryUnit).prodMk hassign).comp sce.decoder_polyTime
+  have hinit : ComputableInPolyTime encInst (id : List Bool → List Bool) (fun _ ↦ [false]) :=
+    computableInPolyTime_const encInst _ [false]
+  let encStep := encodeProdList encU (id : List Bool → List Bool)
+  let stepFn : (Inst × ℕ) × List Bool → List Bool := fun q' ↦
+    if q'.2.headD false then q'.2 else encodeOptBits (fDec q'.1)
+  have hstep : ComputableInPolyTime encStep (id : List Bool → List Bool) stepFn := by
+    have hst : ComputableInPolyTime encStep (id : List Bool → List Bool) (fun q' ↦ q'.2) :=
+      computableInPolyTime_snd _ _
+    have hhead : ComputableInPolyTime encStep encodeBool (fun q' ↦ q'.2.headD false) :=
+      (hst.comp computableInPolyTime_list_headD).of_eq fun _ ↦ rfl
+    have hfDecRaw : ComputableInPolyTime encU (id : List Bool → List Bool)
+        (fun p ↦ encodeOptBits (fDec p)) := by
+      rcases computableInPolyTime_iff.mp hfDec with ⟨M⟩
+      exact computableInPolyTime_iff.mpr ⟨{ M with outputsFun := M.outputsFun }⟩
+    have hfDecStep : ComputableInPolyTime encStep (id : List Bool → List Bool)
+        (fun q' ↦ encodeOptBits (fDec q'.1)) :=
+      (computableInPolyTime_fst encU (id : List Bool → List Bool)).comp hfDecRaw
+    exact ComputableInPolyTime.ite hhead hst hfDecStep
+  rcases hbound.exists_output_length_poly with ⟨Bbound, hBbound⟩
+  rcases hfDec.exists_output_length_poly with ⟨Bdec, hBdec⟩
+  let S : Polynomial ℕ := Bdec.comp (Polynomial.X + Bbound) + Polynomial.C 1
+  have hiter := hbound.iterate_unary hinit hstep S fun I j hj ↦ by
+    have hprev : ∀ k ≤ j, (iterUnary stepFn (fun _ ↦ [false]) I k).length ≤
+        S.eval (encInst I).length := by
+      intro k hk
+      induction k with
+      | zero =>
+        rw [iterUnary_zero]
+        simp [S]
+      | succ k ih =>
+        rw [iterUnary_succ]
+        dsimp only [stepFn]
+        split_ifs
+        · exact ih (Nat.le_of_lt hk)
+        · have hk_lt_bound : k < cappedPow2
+              ((List.range (encodeSelectorSet (sce.selectorSet I)).length).filter fun u ↦
+                (encodeSelectorSet (sce.selectorSet I)).getD u false).length
+              (q.eval (encInst I).length) :=
+            lt_of_lt_of_le hk hj
+          have hk_le_B : k ≤ Bbound.eval (encInst I).length := by
+            have hb := hBbound I
+            simp only [length_unaryUnit] at hb
+            omega
+          have hd := hBdec (I, k)
+          simp only [length_encodeProdList, length_unaryUnit, encU] at hd
+          have hmono : Bdec.eval ((encInst I).length + k) ≤
+              Bdec.eval ((encInst I).length + Bbound.eval (encInst I).length) :=
+            Bdec.monotone_eval_nat (Nat.add_le_add_left hk_le_B _)
+          have hS : Bdec.eval ((encInst I).length + Bbound.eval (encInst I).length) ≤
+              S.eval (encInst I).length := by
+            simp only [S, Polynomial.eval_add, Polynomial.eval_comp, Polynomial.eval_X,
+              Polynomial.eval_C]
+            omega
+          exact hd.trans (hmono.trans hS)
+    exact hprev j le_rfl
+  have hraw : ComputableInPolyTime encInst (id : List Bool → List Bool)
+      (fun I ↦ encodeOptBits (searchFromSCEBounded sce q I)) := by
+    refine hiter.of_eq fun I ↦ ?_
+    rw [iterUnary_findSome_eq fDec I]
+    rfl
+  rcases computableInPolyTime_iff.mp hraw with ⟨M⟩
+  exact computableInPolyTime_iff.mpr ⟨{ M with outputsFun := M.outputsFun }⟩
+
+/-- **Logarithmic-selector polynomial-time search (`main.tex:389`)**: If a `SearchSCE` satisfies
+`|S(I)| = O(log |I|)` (namely `2 ^ |S(I)| ≤ q.eval (encInst I).length` for some polynomial `q`),
+then enumerating all `2 ^ |S(I)|` selector assignments yields a polynomial-time sound and complete
+search algorithm for `C`. -/
+theorem exists_polyTime_search_of_log_selector {Inst : Type} {numVars : Inst → ℕ}
+    {encInst : Inst → List Bool} {C : Set Inst}
+    {Sat : (I : Inst) → (Fin (numVars I) → Bool) → Prop}
+    (sce : SearchSCE Inst numVars encInst C Sat)
+    (hlog : ∃ q : Polynomial ℕ,
+      ∀ I ∈ C, 2 ^ (sce.selectorSet I).card ≤ q.eval (encInst I).length) :
+    ∃ search : Inst → Option (List Bool),
+      ComputableInPolyTime encInst encodeOptBits search ∧
+      (∀ I ∈ C, ∀ xs, search I = some xs →
+        xs.length = numVars I ∧ Sat I (fun v ↦ xs.getD v.1 false)) ∧
+      (∀ I ∈ C, (search I).isSome ↔ ∃ σ, Sat I σ) := by
+  obtain ⟨q, hq⟩ := hlog
+  refine ⟨searchFromSCEBounded sce q, searchFromSCEBounded_computableInPolyTime sce q, ?_, ?_⟩
+  · intro I hI xs hxs
+    have hcapI : 2 ^ (sce.selectorSet I).card ≤ q.eval (encInst I).length := hq I hI
+    unfold searchFromSCEBounded at hxs
+    dsimp only at hxs
+    obtain ⟨j, _, hj⟩ := List.exists_of_findSome?_eq_some hxs
+    rw [map_cappedPow2_eq_nthSelectorAssign (sce.selectorSet I) _ hcapI j,
+      nthSelectorAssign_eq_encodeSelectorAssign_self] at hj
+    exact ⟨(sce.decoder_some I hI _ xs hj).1, (sce.decoder_some I hI _ xs hj).2.1⟩
+  · intro I hI
+    have hcapI : 2 ^ (sce.selectorSet I).card ≤ q.eval (encInst I).length := hq I hI
+    have hcard : ((List.range (encodeSelectorSet (sce.selectorSet I)).length).filter fun u ↦
+        (encodeSelectorSet (sce.selectorSet I)).getD u false).length =
+        (sce.selectorSet I).card :=
+      count_encodeSelectorSet (sce.selectorSet I)
+    have hbound_eq : cappedPow2
+        ((List.range (encodeSelectorSet (sce.selectorSet I)).length).filter fun u ↦
+          (encodeSelectorSet (sce.selectorSet I)).getD u false).length
+        (q.eval (encInst I).length) = 2 ^ (sce.selectorSet I).card := by
+      rw [hcard, cappedPow2_eq_pow hcapI]
+    have hsame : searchFromSCEBounded sce q I =
+        (List.range (2 ^ (sce.selectorSet I).card)).findSome? fun j ↦
+          sce.decoderRaw (I, nthSelectorAssign (encodeSelectorSet (sce.selectorSet I)) j) := by
+      unfold searchFromSCEBounded
+      dsimp only
+      rw [hbound_eq]
+      congr 1
+      ext j
+      rw [map_cappedPow2_eq_nthSelectorAssign (sce.selectorSet I) _ hcapI j]
+    rw [hsame]
+    have hsc := (searchFromSCE_sound_complete sce hI).2
+    unfold searchFromSCE at hsc
+    rwa [Option.isSome_map] at hsc
+
+/-- **Trivial zero-selector SCE (`main.tex:389`)**: Any polynomial-time sound and complete
+search procedure for a class `C` immediately yields a `SearchSCE` with empty selector set
+`S(I) = ∅`. -/
+def trivialSearchSCEOfSearch {Inst : Type} {numVars : Inst → ℕ} {encInst : Inst → List Bool}
+    {C : Set Inst} {Sat : (I : Inst) → (Fin (numVars I) → Bool) → Prop}
+    (hnum : ComputableInPolyTime encInst unaryUnit numVars)
+    (search : Inst → Option (List Bool))
+    (hpoly : ComputableInPolyTime encInst encodeOptBits search)
+    (hsound : ∀ I ∈ C, ∀ xs, search I = some xs →
+      xs.length = numVars I ∧ Sat I (fun v ↦ xs.getD v.1 false))
     (hcomp : ∀ I ∈ C, search I = none → ¬ ∃ σ, Sat I σ) :
-    SearchSCE Inst V C Sat where
+    SearchSCE Inst numVars encInst C Sat where
   selectorSet _ := ∅
-  decoder I _ := search I
-  decoder_some I hI _ σ hσ := ⟨hsound I hI σ hσ, fun v ↦ absurd v.2 (Finset.notMem_empty v.1)⟩
+  decoderRaw p := search p.1
+  selectorSet_polyTime :=
+    ((hnum.prodMk (computableInPolyTime_const encInst encodeBool false)).comp
+      computableInPolyTime_list_replicate).of_eq fun I ↦ (encodeSelectorSet_empty (numVars I)).symm
+  decoder_polyTime :=
+    (computableInPolyTime_fst encInst (id : List Bool → List Bool)).comp hpoly
+  decoder_some I hI _ xs hxs :=
+    ⟨(hsound I hI xs hxs).1, (hsound I hI xs hxs).2,
+      fun v ↦ absurd v.2 (Finset.notMem_empty v.1)⟩
   decoder_none I hI _ hnone := fun ⟨σ, hσ, _⟩ ↦ hcomp I hI hnone ⟨σ, hσ⟩
 
-/-- **2-SAT zero-selector SCE (`main.tex:379,389`)**: SCC condensation via
-`Cslib.Algorithms.Lean.TwoSAT.solveFin` yields a `SearchSCE` for 2-SAT on `Fin n` with
-`S(I) = ∅`. -/
-def twoSAT_searchSCE (n : ℕ) :
-    SearchSCE (CNF (Fin n)) (Fin n) {φ | ∀ c ∈ φ, c.length ≤ 2}
-      (fun φ σ ↦ φ.eval σ = true) :=
-  trivialSearchSCE_of_search
-    (Cslib.Algorithms.Lean.TwoSAT.solveFin n)
-    (fun _ _ _ h ↦ (Cslib.Algorithms.Lean.TwoSAT.solveFin_eq_some h).2)
-    (fun φ hφ hnone hsat ↦ by
-      have hsome := (Cslib.Algorithms.Lean.TwoSAT.isSome_solveFin_iff n φ).mpr ⟨hφ, hsat⟩
-      simp [hnone] at hsome)
+/-- **2-SAT zero-selector SCE (`main.tex:379,389`)**: Implication-graph condensation
+(`decTwoSAT` and `solveTwoSAT`) yields a polynomial-time `SearchSCE` for all `TwoSATInstance`s
+with `S(Φ) = ∅`. -/
+def twoSATSearchSCE :
+    SearchSCE TwoSATInstance TwoSATInstance.numVars encodeTwoSAT Set.univ
+      (fun Φ σ ↦ ∀ c ∈ Φ.clauses, c.Satisfies σ) :=
+  trivialSearchSCEOfSearch
+    computableInPolyTime_numVars_twoSAT
+    (fun Φ ↦ if decTwoSAT Φ then some (solveTwoSAT Φ) else none)
+    (by
+      have hsome : ComputableInPolyTime encodeTwoSAT (id : List Bool → List Bool)
+          (fun Φ ↦ true :: solveTwoSAT Φ) :=
+        ((computableInPolyTime_const encodeTwoSAT encodeBool true).prodMk
+          computableInPolyTime_solveTwoSAT).comp computableInPolyTime_list_cons
+      have hraw : ComputableInPolyTime encodeTwoSAT (id : List Bool → List Bool)
+          (fun Φ ↦ encodeOptBits (if decTwoSAT Φ then some (solveTwoSAT Φ) else none)) :=
+        (ComputableInPolyTime.ite computableInPolyTime_decTwoSAT hsome
+          (computableInPolyTime_const encodeTwoSAT _ [false])).of_eq fun Φ ↦ by
+          split_ifs <;> rfl
+      rcases computableInPolyTime_iff.mp hraw with ⟨M⟩
+      exact computableInPolyTime_iff.mpr ⟨{ M with outputsFun := M.outputsFun }⟩)
+    (fun Φ _ xs hxs ↦ by
+      split_ifs at hxs with hdec
+      obtain rfl := Option.some.inj hxs
+      have hsat : Φ.IsSatisfiable := (decTwoSAT_eq_true_iff Φ).mp hdec
+      exact ⟨length_solveTwoSAT Φ, solveTwoSAT_satisfies_of_isSatisfiable hsat⟩)
+    (fun Φ _ hnone hsat ↦ by
+      split_ifs at hnone with hdec
+      have htrue : decTwoSAT Φ = true := (decTwoSAT_eq_true_iff Φ).mpr hsat
+      exact hdec htrue)
 
 /-- **Definition 8.2 (`main.tex:391-393`)**: A *parametric safe coordinate exposer* extends a
-`SearchSCE` with an equivalence relation `rel I` on assignments (equality for all solutions, or
-cluster equivalence for all clusters) so that selector assignments address all equivalence classes
-without duplication. -/
-structure ParametricSCE (Inst V : Type*) (C : Set Inst) (Sat : Inst → (V → Bool) → Prop)
-    extends SearchSCE Inst V C Sat where
+polynomial-time `SearchSCE` with an equivalence relation `rel I` on assignments (equality for all
+solutions, or cluster equivalence for all clusters) so that selector assignments address all
+equivalence classes without duplication. -/
+structure ParametricSCE (Inst : Type) (numVars : Inst → ℕ) (encInst : Inst → List Bool)
+    (C : Set Inst) (Sat : (I : Inst) → (Fin (numVars I) → Bool) → Prop)
+    extends SearchSCE Inst numVars encInst C Sat where
   /-- Allowed equivalence relation on solutions (e.g. equality or cluster identity). -/
-  rel : Inst → Setoid (V → Bool)
+  rel : (I : Inst) → Setoid (Fin (numVars I) → Bool)
   /-- Surjectivity: every satisfying assignment is equivalent to some decoded selector choice. -/
   addresses_all : ∀ I ∈ C, ∀ σ, Sat I σ →
-    ∃ τ σ', decoder I τ = some σ' ∧ (rel I).r σ' σ
+    ∃ (τ : selectorSet I → Bool) (σ' : Fin (numVars I) → Bool),
+      toSearchSCE.decoder I τ = some σ' ∧ (rel I).r σ' σ
   /-- No duplication beyond `rel`: distinct selector assignments map to inequivalent solutions. -/
-  no_duplication : ∀ I ∈ C, ∀ τ₁ τ₂ σ₁ σ₂,
-    decoder I τ₁ = some σ₁ → decoder I τ₂ = some σ₂ → (rel I).r σ₁ σ₂ → τ₁ = τ₂
+  no_duplication : ∀ I ∈ C, ∀ (τ₁ τ₂ : selectorSet I → Bool) σ₁ σ₂,
+    toSearchSCE.decoder I τ₁ = some σ₁ → toSearchSCE.decoder I τ₂ = some σ₂ →
+      (rel I).r σ₁ σ₂ → τ₁ = τ₂
 
-/-- **XORSAT Parametric SCE (`main.tex:392`)**: Free-coordinate parameterization yields a
-`ParametricSCE` (with equality as equivalence relation) for the class of satisfiable `XorSystem`s,
-with `|S(sys)| = dim(ker A)`. -/
-noncomputable def xorsat_parametricSCE (m n : ℕ) :
-    ParametricSCE (XorSystem m n) (Fin n) {sys | sys.Satisfiable}
-      (fun sys σ ↦ (fun i ↦ boolToZMod2 (σ i)) ∈ sys.solSet) := by
+/-- **XORSAT Parametric SCE (`main.tex:392`)**: Executable polynomial-time Gauss–Jordan elimination
+yields a computable `ParametricSCE` (with equality as equivalence relation) for all `XorInstance`s
+(returning `none` when inconsistent and `some σ` otherwise). -/
+def xorsatParametricSCE :
+    ParametricSCE XorInstance XorInstance.numVars encodeXor Set.univ
+      (fun sys σ ↦ (fun c ↦ boolToZMod2 (σ c)) ∈ sys.toXorSystem.solSet) where
+  selectorSet := xorFreeCols
+  decoderRaw := xorDecoderRaw
+  selectorSet_polyTime := computableInPolyTime_xorFreeCols
+  decoder_polyTime := computableInPolyTime_xorDecoderRaw
+  decoder_some := fun sys _ τ xs hxs ↦ by
+    have h := (xorDecoderRaw_sound_and_recover sys).2.1 τ xs hxs
+    refine ⟨h.1, ?_, h.2.2⟩
+    rw [mem_toXorSystem_solSet_iff]
+    exact h.2.1
+  decoder_none := fun sys _ τ hnone ⟨σ, hσ, hτ⟩ ↦ by
+    have hcons :
+        PaperLib.Computability.binaryGaussJordanConsistent sys.numEqs sys.numVars
+          (xorGJState sys) = true := by
+      rw [(xorDecoderRaw_sound_and_recover sys).1]
+      rw [mem_toXorSystem_solSet_iff] at hσ
+      exact ⟨fun c ↦ boolToZMod2 (σ c), hσ⟩
+    rw [xorDecoderRaw_eq_none_iff] at hnone
+    rw [hnone] at hcons
+    exact Bool.false_ne_true hcons
+  rel := fun _ ↦ ⟨Eq, ⟨fun _ ↦ rfl, Eq.symm, Eq.trans⟩⟩
+  addresses_all := fun sys _ σ hσ ↦ by
+    rw [mem_toXorSystem_solSet_iff] at hσ
+    obtain ⟨xs, hxs, hrec⟩ := (xorDecoderRaw_sound_and_recover sys).2.2 σ hσ
+    refine ⟨fun v ↦ σ v.1, fun v ↦ xs.getD v.1 false, ?_, ?_⟩
+    · simp only [SearchSCE.decoder, hxs, Option.map_some]
+    · funext c; exact hrec c
+  no_duplication := fun sys _ τ₁ τ₂ σ₁ σ₂ h₁ h₂ heq ↦ by
+    unfold SearchSCE.decoder at h₁ h₂
+    rcases Option.map_eq_some_iff.mp h₁ with ⟨xs₁, hxs₁, rfl⟩
+    rcases Option.map_eq_some_iff.mp h₂ with ⟨xs₂, hxs₂, rfl⟩
+    have hv1 := (xorDecoderRaw_sound_and_recover sys).2.1 τ₁ xs₁ hxs₁ |>.2.2
+    have hv2 := (xorDecoderRaw_sound_and_recover sys).2.1 τ₂ xs₂ hxs₂ |>.2.2
+    funext v
+    have hc := congr_fun heq v.1
+    rw [← hv1 v, ← hv2 v, hc]
+
+/-- The selector set size of `xorsatParametricSCE` equals `dim(ker A)` (`main.tex:392`). -/
+theorem xorsatParametricSCE_selectorSet_card (sys : XorInstance) :
+    (xorsatParametricSCE.selectorSet sys).card =
+      Module.finrank (ZMod 2) (LinearMap.ker sys.toXorSystem.A.mulVecLin) :=
+  xorFreeCols_card_eq_finrank_ker sys
+
+/-- Residual selector decision model induced after applying a preprocessing/decoding procedure:
+a finite set `decisions : Finset V` of residual branching coordinates together with the posterior
+distribution `μ : PMF Ω`, true coordinate values `val : Ω → V → Bool`, local propagation process
+`msg : Ω → V → Option Bool`, and local contestation thresholds `(ρ, ε)`. -/
+structure ResidualSelectorModel (V Ω : Type*) where
+  /-- Residual selector decisions remaining after preprocessing. -/
+  decisions : Finset V
+  /-- Posterior distribution over residual executions/solutions. -/
+  μ : PMF Ω
+  /-- True coordinate values along execution `ω`. -/
+  val : Ω → V → Bool
+  /-- Local propagation transcript along execution `ω` on decision coordinate `v`. -/
+  msg : Ω → V → Option Bool
+  /-- Firing-probability threshold `ρ` for local contestation. -/
+  ρ : ℝ
+  /-- Bias margin `ε` for local contestation. -/
+  ε : ℝ
+
+/-- Number of residual selector decisions remaining locally contested (`IsLocallyContested`) after
+preprocessing (`main.tex:398-400`). -/
+noncomputable def ResidualSelectorModel.contestedCount {V Ω : Type*}
+    (M : ResidualSelectorModel V Ω) : ℕ := by
   classical
-  have hchoice : ∀ sys : XorSystem m n,
-      ∃ (S : Finset (Fin n)) (dec : (S → ZMod 2) → (Fin n → ZMod 2)),
-        sys.Satisfiable →
-          S.card = Module.finrank (ZMod 2) (LinearMap.ker sys.A.mulVecLin) ∧
-          (∀ τ, dec τ ∈ sys.solSet) ∧
-          (∀ τ (i : S), dec τ i.1 = τ i) ∧
-          (∀ x ∈ sys.solSet, dec (fun i ↦ x i.1) = x) := by
-    intro sys
-    by_cases hsat : sys.Satisfiable
-    · obtain ⟨S, dec, h⟩ := exists_xorsat_freeCoordinates sys hsat
-      exact ⟨S, dec, fun _ ↦ h⟩
-    · exact ⟨∅, fun _ _ ↦ 0, fun h ↦ absurd h hsat⟩
-  choose S dec hspec using hchoice
-  refine
-    { selectorSet := S
-      decoder := fun sys τ ↦
-        some fun i ↦ zmod2ToBool (dec sys (fun j ↦ boolToZMod2 (τ j)) i)
-      decoder_some := fun sys hsat τ σ hσ ↦ by
-        obtain rfl := Option.some.inj hσ
-        obtain ⟨_, hsol, hext, _⟩ := hspec sys hsat
-        refine ⟨?_, fun v ↦ ?_⟩
-        · simpa only [boolToZMod2_zmod2ToBool] using hsol (fun j ↦ boolToZMod2 (τ j))
-        · dsimp only
-          rw [hext _ v, zmod2ToBool_boolToZMod2]
-      decoder_none := fun _ _ _ h ↦ by cases h
-      rel := fun _ ↦ ⟨Eq, ⟨fun _ ↦ rfl, Eq.symm, Eq.trans⟩⟩
-      addresses_all := fun sys hsat σ hσ ↦ by
-        obtain ⟨_, _, _, hrec⟩ := hspec sys hsat
-        refine ⟨fun i ↦ σ i.1, fun i ↦ zmod2ToBool (dec sys (fun j ↦ boolToZMod2 (σ j.1)) i),
-          rfl, ?_⟩
-        funext i
-        have hrec' := congr_fun (hrec (fun j ↦ boolToZMod2 (σ j)) hσ) i
-        rw [hrec', zmod2ToBool_boolToZMod2]
-      no_duplication := fun sys hsat τ₁ τ₂ σ₁ σ₂ h₁ h₂ heq ↦ by
-        obtain rfl := Option.some.inj h₁
-        obtain rfl := Option.some.inj h₂
-        obtain ⟨_, _, hext, _⟩ := hspec sys hsat
-        funext v
-        have hv := congr_fun heq v.1
-        rw [hext _ v, hext _ v, zmod2ToBool_boolToZMod2, zmod2ToBool_boolToZMod2] at hv
-        exact hv }
+  exact (M.decisions.filter fun v ↦
+    IsLocallyContested M.μ (fun ω ↦ M.val ω v) (fun ω ↦ M.msg ω v) M.ρ M.ε).card
 
 /-- **Definition 8.3 (`main.tex:395-401`)**: Unavoidable contested selector cost `UCSC_A(F)` as the
-minimum number of locally contested selector decisions remaining across procedures `P ∈ A`
+minimum number of residual selector decisions remaining locally contested across procedures `P ∈ A`
 (valued in `ℕ∞` to guard against the empty-class totalization `sInf ∅ = 0`). -/
-noncomputable def ucsc {Proc : Type*} (A : Set Proc) (contestedCount : Proc → ℕ) : ℕ∞ :=
-  ⨅ P ∈ A, (contestedCount P : ℕ∞)
+noncomputable def ucsc {Proc V Ω : Type*} (A : Set Proc)
+    (residual : Proc → ResidualSelectorModel V Ω) : ℕ∞ :=
+  ⨅ P ∈ A, ((residual P).contestedCount : ℕ∞)
 
 /-- Distributional expected UCSC over a finite instance distribution `D` (`main.tex:402`). -/
 noncomputable def expectedUCSC {Inst : Type*} [Fintype Inst]
@@ -782,40 +1184,68 @@ noncomputable def expectedUCSC {Inst : Type*} [Fintype Inst]
   ∑ F : Inst, (D F).toReal * (ucscVal F : ℝ)
 
 /-- Expanding the allowed preprocessing class `A₁ ⊆ A₂` can only decrease `UCSC`. -/
-theorem ucsc_antitone {Proc : Type*} {A₁ A₂ : Set Proc} (h : A₁ ⊆ A₂)
-    (contestedCount : Proc → ℕ) :
-    ucsc A₂ contestedCount ≤ ucsc A₁ contestedCount :=
+theorem ucsc_antitone {Proc V Ω : Type*} {A₁ A₂ : Set Proc} (h : A₁ ⊆ A₂)
+    (residual : Proc → ResidualSelectorModel V Ω) :
+    ucsc A₂ residual ≤ ucsc A₁ residual :=
   biInf_mono h
 
-/-- `UCSC_A(F) = 0` holds iff some allowed procedure `P ∈ A` eliminates all residual contested
-selectors (`main.tex:405`). -/
-theorem ucsc_eq_zero_iff {Proc : Type*} (A : Set Proc) (contestedCount : Proc → ℕ) :
-    ucsc A contestedCount = 0 ↔ ∃ P ∈ A, contestedCount P = 0 := by
+/-- `UCSC_A(F) = 0` holds iff some allowed procedure `P ∈ A` eliminates all residual locally
+contested selector decisions (`main.tex:405`). -/
+theorem ucsc_eq_zero_iff {Proc V Ω : Type*} (A : Set Proc)
+    (residual : Proc → ResidualSelectorModel V Ω) :
+    ucsc A residual = 0 ↔ ∃ P ∈ A, (residual P).contestedCount = 0 := by
   constructor
   · intro h0
     by_contra hnone
     push Not at hnone
-    have hge : (1 : ℕ∞) ≤ ucsc A contestedCount := by
+    have hge : (1 : ℕ∞) ≤ ucsc A residual := by
       refine le_iInf₂ fun P hP ↦ ?_
-      have hpos : 1 ≤ contestedCount P := Nat.pos_of_ne_zero (hnone P hP)
+      have hpos : 1 ≤ (residual P).contestedCount := Nat.pos_of_ne_zero (hnone P hP)
       exact_mod_cast hpos
     rw [h0] at hge
     exact absurd hge (by decide)
   · rintro ⟨P, hP, h0⟩
     refine le_antisymm ?_ bot_le
     calc
-      ucsc A contestedCount ≤ (contestedCount P : ℕ∞) := iInf₂_le P hP
+      ucsc A residual ≤ ((residual P).contestedCount : ℕ∞) := iInf₂_le P hP
       _ = 0 := by simp [h0]
 
 /-- Whenever `A` is nonempty, `UCSC_A(F)` is attained by some procedure `P ∈ A`. -/
-theorem exists_ucsc_attained {Proc : Type*} {A : Set Proc} (hA : A.Nonempty)
-    (contestedCount : Proc → ℕ) :
-    ∃ P ∈ A, (contestedCount P : ℕ∞) = ucsc A contestedCount := by
+theorem exists_ucsc_attained {Proc V Ω : Type*} {A : Set Proc} (hA : A.Nonempty)
+    (residual : Proc → ResidualSelectorModel V Ω) :
+    ∃ P ∈ A, ((residual P).contestedCount : ℕ∞) = ucsc A residual := by
   have : Nonempty A := hA.to_subtype
   obtain ⟨⟨P, hP⟩, hmin⟩ :=
-    ENat.exists_eq_iInf (f := fun x : A ↦ (contestedCount x.1 : ℕ∞))
+    ENat.exists_eq_iInf (f := fun x : A ↦ ((residual x.1).contestedCount : ℕ∞))
   refine ⟨P, hP, ?_⟩
   rw [hmin, ucsc, iInf_subtype]
+
+/-- Any class `A` containing a procedure with empty residual decision set (`decisions = ∅`, such
+as `twoSATSearchSCE` or `trivialSearchSCEOfSearch`) achieves `UCSC = 0` (`main.tex:379,389`). -/
+theorem ucsc_eq_zero_of_empty_decisions {Proc V Ω : Type*} (A : Set Proc)
+    (residual : Proc → ResidualSelectorModel V Ω)
+    (hP : ∃ P ∈ A, (residual P).decisions = ∅) :
+    ucsc A residual = 0 := by
+  obtain ⟨P, hPA, hdec⟩ := hP
+  rw [ucsc_eq_zero_iff]
+  refine ⟨P, hPA, ?_⟩
+  simp [ResidualSelectorModel.contestedCount, hdec]
+
+/-- Any procedure whose residual free-variable decisions are locally silent under `msg` (as for
+XORSAT free coordinates under `xorUnitProp`, Observation 7.1) achieves zero residual contested cost
+and therefore `UCSC = 0` (`main.tex:366-368,392`). -/
+theorem xorsat_ucsc_zero {Proc V Ω : Type*} (A : Set Proc)
+    (residual : Proc → ResidualSelectorModel V Ω)
+    (hsilent : ∃ P ∈ A, ∀ v ∈ (residual P).decisions,
+      ∀ ω ∈ (residual P).μ.support, (residual P).msg ω v = none) :
+    ucsc A residual = 0 := by
+  obtain ⟨P, hPA, hs⟩ := hsilent
+  rw [ucsc_eq_zero_iff]
+  refine ⟨P, hPA, ?_⟩
+  classical
+  rw [ResidualSelectorModel.contestedCount, Finset.card_eq_zero, Finset.filter_eq_empty_iff]
+  intro v hv
+  exact not_isLocallyContested_of_silent (hs v hv) (residual P).ρ (residual P).ε
 
 /-- **3-XORSAT polymorphism (`main.tex:409-411`)**: The 3-XORSAT constraint language
 (`Cslib.Logic.PL.CSP.paritySem` at arity `3`) admits the ternary affine/parity polymorphism and
@@ -839,11 +1269,9 @@ theorem xorsat_hasSchaeferPolymorphism :
   have hrearr :
       ((a 0 0 ^^ a 1 0 ^^ a 2 0) ^^ (a 0 1 ^^ a 1 1 ^^ a 2 1) ^^ (a 0 2 ^^ a 1 2 ^^ a 2 2)) =
       ((a 0 0 ^^ a 0 1 ^^ a 0 2) ^^ (a 1 0 ^^ a 1 1 ^^ a 1 2) ^^ (a 2 0 ^^ a 2 1 ^^ a 2 2)) := by
-    have hxor : ∀ x y : Bool, boolToZMod2 (x ^^ y) = boolToZMod2 x + boolToZMod2 y := by
-      intro x y; cases x <;> cases y <;> rfl
     apply zmod2EquivBool.symm.injective
     change boolToZMod2 _ = boolToZMod2 _
-    simp only [hxor]
+    simp only [boolToZMod2_xor]
     ring
   rw [hrearr, h0, h1, h2]
   cases b <;> rfl

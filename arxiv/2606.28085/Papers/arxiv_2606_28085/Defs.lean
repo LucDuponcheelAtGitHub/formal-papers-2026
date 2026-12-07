@@ -2,8 +2,8 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Anwesh Ray, Mishty Ray, "Average
-   divisibility in character tables of $\mathrm{GL}_2(\mathbb{F}_q)$", arXiv:2606.28085 (v3),
-   https://arxiv.org/abs/2606.28085v3. Original paper copyright (c) 2026 the author(s), licensed
+   divisibility in character tables of $\mathrm{GL}_2(\mathbb{F}_q)$", arXiv:2606.28085 (v1),
+   https://arxiv.org/abs/2606.28085v1. Original paper copyright (c) 2026 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
    statements and proofs translated and formalized in Lean 4; no endorsement by the original
@@ -75,7 +75,7 @@ equidistribution quantities for `GL₂(𝔽_q)` under standard Lean axioms.
 
 ## Source correspondence
 
-* Section 1 (`v3.tex`, lines 95–292, `arXiv:2606.28085v3`):
+* Section 1 (`v3.tex`, lines 95–292, `arXiv:2606.28085v1`):
   definitions of `N_ℓ(q)`, `M_0(q)`, `M_0'(q)`, `𝔡_ℓ(q)`, `𝔞_ℓ(q)`, prime-power divisibility
   monotonicity, `arg(z) ∈ [0, 2π)`, and `P_q(I)`.
 * Section 2.1–2.2 (`v3.tex`, lines 344–419): odd prime powers `q`, `𝔽_q`, `𝔽_{q^2}`, and

@@ -18,7 +18,7 @@ import Mathlib.Combinatorics.SimpleGraph.Paths
 /-!
 # Berge's 2-Switch Theorem, Taylor's Connected 2-Switch Theorem, and Tree/Unicyclic Corollaries
 
-This module formalizes Section 1 of `arXiv:2603.07439v1` (*2-switch: transition and stability on
+This module formalizes Section 1 of `arXiv:2603.07439v3` (*2-switch: transition and stability on
 forests and pseudoforests* by Victor N. Schvöllner, Adrián Pastine, and Daniel A. Jaume) under
 standard Lean axioms: Berge's 2-switch theorem (`BergeTeo`, connectedness of $\mathcal{G}(d)$),
 Taylor's constrained 2-switch theorem (`Teo_Tay`, connectedness of $\mathcal{K}(d)$), and the

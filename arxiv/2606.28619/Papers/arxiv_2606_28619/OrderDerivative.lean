@@ -719,7 +719,7 @@ theorem hasDerivAt_ordinaryHypergeometric_jacobi_order {a b x : ℝ} (hx : x ∈
 
 /-! ### Main order-derivative theorem (`jacder`) -/
 
-/-- Main order-derivative theorem (`\label{jacder}`, lines 203–215 of `jac_par.tex`):
+/-- Main order-derivative theorem (Equation (13), lines 203–215 of `jac_par.tex`):
 the real-order Jacobi extension $P_\mu^{(a,b)}(x)$ is differentiable with respect to $\mu$ at
 every nonnegative integer $n$ for $x \in (-1, 3)$, with derivative `jacobiOrderDeriv a b n x`. -/
 theorem hasDerivAt_jacobiOrderExt_natCast {a b x : ℝ} (hx : x ∈ Set.Ioo (-1) 3)

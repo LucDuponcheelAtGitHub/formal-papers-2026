@@ -20,11 +20,12 @@ import Mathlib.Data.List.Range
 /-!
 # Block SAT Encodings (`X` and `Xa`) for the Bandwidth Coloring Problem
 
-This module formalizes Section 3.5 (`main.tex:441-585`) of Nguyen, Kieu, and To, *SAT Encodings
+This module formalizes Section 4.5 (`main.tex:441-585`) of Nguyen, Kieu, and To, *SAT Encodings
 for Bandwidth Coloring: A Systematic Design Study* (`arXiv:2602.08423`), including the staircase
 block structure (`fig:block-structure`), fixed-width and vary-width block strategies, range-sum
-decompositions (Cases 1–3, Eqs. (9)–(12)), sliding-window distance constraints (Eq. (8)), and both
-subtraction encodings (`X` without auxiliary variables and `Xa` with reused auxiliary variables).
+decompositions (Cases 1–3, Eqs. (16)–(19)), sliding-window distance constraints (Eq. (15)), and
+both subtraction encodings (`X` without auxiliary variables and `Xa` with reused auxiliary
+variables).
 
 ## Main definitions
 
@@ -42,7 +43,7 @@ subtraction encodings (`X` without auxiliary variables and `Xa` with reused auxi
 ## Main results
 
 * `eq_block_dist_iff`, `eq_block_dist_clamped_iff`, `eq_block_dist_unclamped_counterexample`:
-  exact equivalence of Eq. (8) for `d ≤ k`, clamped equivalence for all `d ≥ 1`, and a
+  exact equivalence of Eq. (15) for `d ≤ k`, clamped equivalence for all `d ≥ 1`, and a
   counterexample for unclamped `d > k`.
 * `xaSubClauses_eval_iff`, `xaSubClauses_unconstrained_counterexample`: exact logical
   characterization of the four `Xa` subtraction clauses (`main.tex:578-581`).
@@ -194,9 +195,9 @@ private lemma blockEnd_last {k w : ℕ} (hk : 1 ≤ k) (hw : 1 ≤ w) :
   rw [Nat.mul_comm] at hmod
   omega
 
-/-! ### Sliding-Window Distance Constraint Equivalence (Eq. (8), `main.tex:517-524`) -/
+/-! ### Sliding-Window Distance Constraint Equivalence (Eq. (15), `main.tex:517-524`) -/
 
-/-- Exact Eq. (8) (`eq:block-dist`, `main.tex:520-523`) for `1 ≤ d ≤ k`: `|a - b| ≥ d` holds iff no
+/-- Exact Eq. (15) (`eq:block-dist`, `main.tex:520-523`) for `1 ≤ d ≤ k`: `|a - b| ≥ d` holds iff no
 window `[c, c + d - 1]` with `c ∈ [1, k - d + 1]` contains both `a` and `b`. -/
 theorem eq_block_dist_iff {k d a b : ℕ} (ha1 : 1 ≤ a) (hak : a ≤ k)
     (hb1 : 1 ≤ b) (hbk : b ≤ k) (hd1 : 1 ≤ d) (hdk : d ≤ k) :
@@ -217,7 +218,7 @@ theorem eq_block_dist_iff {k d a b : ℕ} (ha1 : 1 ≤ a) (hak : a ≤ k)
     have hck : c ≤ k - d + 1 := Nat.min_le_right _ _
     exact hwin c hc1 hck ⟨by omega, by omega, by omega, by omega⟩
 
-/-- Clamped Eq. (8) valid for ALL `d ≥ 1` and `k ≥ 1` (including `d > k`, where the single window
+/-- Clamped Eq. (15) valid for ALL `d ≥ 1` and `k ≥ 1` (including `d > k`, where the single window
 `[1, k]` forbids all pairs `(a, b)` in `[1, k]`). -/
 theorem eq_block_dist_clamped_iff {k d a b : ℕ} (ha1 : 1 ≤ a) (hak : a ≤ k)
     (hb1 : 1 ≤ b) (hbk : b ≤ k) (hd1 : 1 ≤ d) :
@@ -241,7 +242,7 @@ theorem eq_block_dist_clamped_iff {k d a b : ℕ} (ha1 : 1 ≤ a) (hak : a ≤ k
       have hmin : min k (1 + d - 1) = k := by omega
       exact hwin 1 le_rfl hc ⟨ha1, by omega, hb1, by omega⟩
 
-/-- Counterexample showing that the literal unclamped offset range `c ∈ [1, k - d + 1]` in Eq. (8)
+/-- Counterexample showing that the literal unclamped offset range `c ∈ [1, k - d + 1]` in Eq. (15)
 (`main.tex:523`) becomes empty when `d > k`: for `k = 1, d = 2, a = b = 1`, the unclamped
 constraint holds vacuously even though `|a - b| = 0 < 2`. -/
 theorem eq_block_dist_unclamped_counterexample :
@@ -634,7 +635,7 @@ theorem eval_staircaseClauses_complete {V : Type*} [DecidableEq V] {k w : ℕ} (
       rw [hEqR]
       exact ⟨blockStart_blockOf_le hc1, le_blockEnd_blockOf hw hc1 hck⟩
 
-/-! ### Range-Sum Decomposition (Cases 1–3, Eqs. (9)–(12), `main.tex:525-556`) -/
+/-! ### Range-Sum Decomposition (Cases 1–3, Eqs. (16)–(19), `main.tex:525-556`) -/
 
 /-- A term in the block decomposition of a range sum `∑_{i=a}^b x_{u, i}`: either a single
 staircase range variable `R_{u, a, b}` or a nested subtraction `R_{u, a, b} - R_{u, a', b'}`. -/
@@ -649,7 +650,7 @@ inductive RangeTerm : Type
   | .sub a b a' b' => σ (.range u a b) && !σ (.range u a' b')
 
 /-- Decompose any nonempty subinterval `[a, b] ⊆ [1, k]` into staircase `RangeTerm`s for block
-width `w ≥ 1` (unifying Cases 1, 2, and 3 of Section 3.5.3, `main.tex:525-556`). -/
+width `w ≥ 1` (unifying Cases 1, 2, and 3 of Section 4.5.3, `main.tex:525-556`). -/
 def rangeDecomp (k w a b : ℕ) : List RangeTerm :=
   let m := numBlocks k w
   let r₁ := blockOf w a
@@ -854,7 +855,7 @@ theorem eval_pairClauseX_iff {V : Type*} (σ : VarBlockX V → Bool) (u v : V)
       cases σ (.range u a b) <;> cases σ (.range u a' b') <;>
         cases σ (.range v c d) <;> cases σ (.range v c' d') <;> simp
 
-/-- The direct block SAT encoding `X` (without auxiliary subtraction variables, Section 3.5,
+/-- The direct block SAT encoding `X` (without auxiliary subtraction variables, Section 4.5,
 `main.tex:441-573`), supporting arbitrary positive block-width strategies `w : V → ℕ`. -/
 noncomputable def encodeX {V : Type*} [Fintype V] [DecidableEq V] (G : SimpleGraph V)
     [DecidableRel G.Adj] (d : Sym2 V → ℕ) (w : V → ℕ) (k : ℕ) : CNF (VarBlockX V) :=
@@ -957,7 +958,7 @@ theorem eval_encodeX_complete {V : Type*} [Fintype V] [DecidableEq V] {G : Simpl
     have hwin := (eq_block_dist_clamped_iff (hpos u) (hle u) (hpos v) (hle v) hduv).1 (hdist huv)
     exact hwin off hoff1 (by omega) ⟨hcu.1, hcu.2, hcv.1, hcv.2⟩
 
-/-- Correctness of the direct block encoding `X` (Section 3.5): for any finite graph `G` with
+/-- Correctness of the direct block encoding `X` (Section 4.5): for any finite graph `G` with
 positive edge weights `d`, any positive width strategy `w` (`fixedWidth` or `varyWidth`), and any
 span bound `k`, `encodeX G d w k` is satisfiable iff a valid BCP coloring of span `≤ k` exists. -/
 theorem encodeX_satisfiable_iff {V : Type*} [Fintype V] [DecidableEq V] {G : SimpleGraph V}
@@ -1013,7 +1014,7 @@ theorem xaSubClauses_unconstrained_counterexample :
   | .sub a b a' b' =>
       xaSubClauses (.base (.range u a b)) (.base (.range u a' b')) (.sub u a b a' b')
 
-/-- The auxiliary-variable block SAT encoding `Xa` (Section 3.5, `main.tex:575-585`). -/
+/-- The auxiliary-variable block SAT encoding `Xa` (Section 4.5, `main.tex:575-585`). -/
 noncomputable def encodeXa {V : Type*} [Fintype V] [DecidableEq V] (G : SimpleGraph V)
     [DecidableRel G.Adj] (d : Sym2 V → ℕ) (w : V → ℕ) (k : ℕ) : CNF (VarBlockXa V) :=
   let stairs := CNF.relabel VarBlockXa.base
@@ -1172,7 +1173,7 @@ theorem eval_encodeXa_complete {V : Type*} [Fintype V] [DecidableEq V] {G : Simp
       · left
         exact Bool.eq_false_iff.2 h1
 
-/-- Correctness of the auxiliary-variable block encoding `Xa` (Section 3.5): for any finite graph
+/-- Correctness of the auxiliary-variable block encoding `Xa` (Section 4.5): for any finite graph
 `G` with positive edge weights `d`, any positive width strategy `w`, and any span bound `k`,
 `encodeXa G d w k` is satisfiable iff a valid BCP coloring of span `≤ k` exists. -/
 theorem encodeXa_satisfiable_iff {V : Type*} [Fintype V] [DecidableEq V] {G : SimpleGraph V}

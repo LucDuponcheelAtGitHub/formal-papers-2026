@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Matteo Nerini, Bruno Clerckx, "Capacity of
-   Two-User Wireless Systems Aided by Movable Signals", arXiv:2601.22358 (v1),
+   Two-User Wireless Systems Aided by Movable Signals", arXiv:2601.22358 (v2),
    https://arxiv.org/abs/2601.22358. Original paper copyright (c) 2026 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -34,7 +34,7 @@ import Mathlib.Topology.Order.Compact
 # Frequency Optimization Under Limited Range and End-to-End Capacity Achievement
 
 This module formalizes Section 5 and the end-to-end achievability integration of Nerini and
-Clerckx (`arXiv:2601.22358v1`), established under standard Lean axioms.
+Clerckx (`arXiv:2601.22358v2`), established under standard Lean axioms.
 
 ## Main declarations
 
@@ -61,7 +61,7 @@ Clerckx (`arXiv:2601.22358v1`), established under standard Lean axioms.
 
 ## Source correspondence
 
-- `main.tex`, Section 5 (`arXiv:2601.22358v1`), together with
+- `main.tex`, Section 5 (`arXiv:2601.22358v2`), together with
   end-to-end integration of Sections `\label{sec:mac}` and `\label{sec:bc}`.
 
 ## Formalization Notes

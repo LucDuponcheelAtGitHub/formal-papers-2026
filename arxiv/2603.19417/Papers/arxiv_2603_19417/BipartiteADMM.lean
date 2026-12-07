@@ -17,7 +17,7 @@ public import Papers.arxiv_2603_19417.EdgeSubdivision
 This module formalizes the canonical two-block reformulation induced by a bipartite `GraphProblem`,
 its exact feasibility, objective, and optimality equivalence, the parallel nodal separability of
 both ADMM primal subproblems, and Example 3 continued (including the explicit 6-row two-block
-system `\eqref{eq: two_block_reformulation}`) in Kaizhao Sun, Baihao Wu, Kun Yuan, and Wotao Yin,
+system Eq. (10)) in Kaizhao Sun, Baihao Wu, Kun Yuan, and Wotao Yin,
 *Automating Reformulation for Parallel ADMM* (`arXiv:2603.19417v1`).
 
 ## Main declarations
@@ -27,30 +27,47 @@ system `\eqref{eq: two_block_reformulation}`) in Kaizhao Sun, Baihao Wu, Kun Yua
   `Papers.«arxiv-2603.19417».leftEndpoint`, `Papers.«arxiv-2603.19417».rightEndpoint`,
   `Papers.«arxiv-2603.19417».bipartiteCombine`: unique left/right endpoints of edges under
   `SimpleGraph.IsFullBipartition` and primal block recombination.
+- `Papers.«arxiv-2603.19417».bipartiteLeftErealObj`,
+  `Papers.«arxiv-2603.19417».bipartiteRightErealObj`,
+  `Papers.«arxiv-2603.19417».bipartiteEreal_isFeasible_iff`,
+  `Papers.«arxiv-2603.19417».bipartiteEreal_objective_eq`,
+  `Papers.«arxiv-2603.19417».bipartiteEreal_isOptimal_iff`: general extended-real bipartite
+  reformulation (Eq. (12)) for arbitrary nodal nonsmooth terms $g_w$,
+  without indicator specialization.
 - `Papers.«arxiv-2603.19417».bipartiteToTwoBlockProblem`,
   `Papers.«arxiv-2603.19417».bipartiteToTwoBlockProblem_isFeasible_iff`,
   `Papers.«arxiv-2603.19417».bipartiteToTwoBlockProblem_objective_eq`,
   `Papers.«arxiv-2603.19417».bipartiteToTwoBlockProblem_isOptimal_iff`: canonical
-  `TwoBlockProblem` `\eqref{eq: bipartite_formulation}` and exact equivalence with `GraphProblem`.
+  `TwoBlockProblem` Eq. (12) for indicator domains and exact equivalence
+  with `GraphProblem`.
 - `Papers.«arxiv-2603.19417».localLeftAugLag`, `Papers.«arxiv-2603.19417».localRightAugLag`,
+  `Papers.«arxiv-2603.19417».localLeftErealAugLag`,
+  `Papers.«arxiv-2603.19417».localRightErealAugLag`,
   `Papers.«arxiv-2603.19417».admm_left_subproblem_separable`,
   `Papers.«arxiv-2603.19417».admm_right_subproblem_separable`,
+  `Papers.«arxiv-2603.19417».admm_left_ereal_subproblem_separable`,
+  `Papers.«arxiv-2603.19417».admm_right_ereal_subproblem_separable`,
   `Papers.«arxiv-2603.19417».isADMMStep_bipartiteToTwoBlockProblem_iff`: exact decomposition of
-  the augmented Lagrangian and parallel nodal separability of standard ADMM updates.
+  the augmented Lagrangian and parallel nodal separability of standard ADMM updates (both indicator
+  and general extended-real cases).
 - `Papers.«arxiv-2603.19417».example3CouplingGraph`,
   `Papers.«arxiv-2603.19417».example3_isEdgeBipartization`,
   `Papers.«arxiv-2603.19417».example3_twoBlock_system_iff`: Example 3 continued (Fig. 4 and
-  `\eqref{eq: two_block_reformulation}`).
+  Eq. (10)).
 
 ## Source correspondence
 
-- `main.tex` `\label{eq: admm}` (lines 245--268) and `\label{eq: bipartite_formulation}`
-  (lines 598--621): `bipartiteToTwoBlockProblem`, `localLeftAugLag`, `localRightAugLag`,
+- `main.tex` Eq. (4) (lines 245--268) and Eq. (12)
+  (lines 598--621): `bipartiteLeftErealObj`, `bipartiteRightErealObj`,
+  `bipartiteEreal_isFeasible_iff`, `bipartiteEreal_objective_eq`,
+  `bipartiteEreal_isOptimal_iff`, `bipartiteToTwoBlockProblem`, `localLeftAugLag`,
+  `localRightAugLag`, `localLeftErealAugLag`, `localRightErealAugLag`,
   `augLagrangian_eq_sum_localLeftAugLag`, `augLagrangian_eq_sum_localRightAugLag`,
   `admm_left_subproblem_separable`, `admm_right_subproblem_separable`,
+  `admm_left_ereal_subproblem_separable`, `admm_right_ereal_subproblem_separable`,
   `isADMMStep_bipartiteToTwoBlockProblem_iff`.
-- `main.tex` Example 3 continued, Fig. 4 `\label{fig: bipartite}`, and
-  `\label{eq: two_block_reformulation}` (lines 521--596): `example3CouplingGraph`,
+- `main.tex` Example 3 continued, Fig. 4, and
+  Eq. (10) (lines 521--596): `example3CouplingGraph`,
   `example3SubdivColor`, `example3SubdivEdgeMap`, `example3_isEdgeBipartization`,
   `example3_isBipartiteWith`, `example3_card_subdivVertex`, `example3_card_edgeFinset`,
   `example3_twoBlock_system_iff`.
@@ -166,7 +183,7 @@ variable {W : Type*} {H : SimpleGraph W} {L R : Set W} [Fintype L] [Fintype R]
   [∀ w, AddCommGroup (X w)] [∀ w, Module ℝ (X w)]
   [∀ e, AddCommGroup (Ye e)] [∀ e, Module ℝ (Ye e)]
 
-/-- Canonical `TwoBlockProblem` `\eqref{eq: bipartite_formulation}` (`main.tex` lines 598--611)
+/-- Canonical `TwoBlockProblem` Eq. (12) (`main.tex` lines 598--611)
 induced by a `GraphProblem` on a bipartite graph `H` with `hLR : H.IsFullBipartition L R`. -/
 noncomputable def bipartiteToTwoBlockProblem (hLR : H.IsFullBipartition L R)
     (gp : GraphProblem W H X Ye) (domX : ∀ w, Set (X w)) :
@@ -225,12 +242,10 @@ theorem bipartiteToTwoBlockProblem_b_ofLp (hLR : H.IsFullBipartition L R)
     (gp : GraphProblem W H X Ye) (domX : ∀ w, Set (X w)) (e : H.edgeSet) :
     (bipartiteToTwoBlockProblem hLR gp domX).b.ofLp e = gp.b e := by rfl
 
-@[simp]
 theorem mem_bipartiteToTwoBlockProblem_X_iff (hLR : H.IsFullBipartition L R)
     (gp : GraphProblem W H X Ye) (domX : ∀ w, Set (X w)) (x : ∀ i : L, X i.1) :
     x ∈ (bipartiteToTwoBlockProblem hLR gp domX).X ↔ ∀ i : L, x i ∈ domX i.1 := by rfl
 
-@[simp]
 theorem mem_bipartiteToTwoBlockProblem_Z_iff (hLR : H.IsFullBipartition L R)
     (gp : GraphProblem W H X Ye) (domX : ∀ w, Set (X w)) (z : ∀ j : R, X j.1) :
     z ∈ (bipartiteToTwoBlockProblem hLR gp domX).Z ↔ ∀ j : R, z j ∈ domX j.1 := by rfl
@@ -390,6 +405,135 @@ theorem bipartiteToTwoBlockProblem_isOptimal_iff [Fintype W] (hLR : H.IsFullBipa
     rwa [bipartiteToTwoBlockProblem_objective_eq hLR gp domX hg hx hz,
       bipartiteToTwoBlockProblem_objective_eq hLR gp domX hg hx' hz', EReal.coe_le_coe_iff] at hle
 
+/-- Extended-real left-partition objective
+$\sum_{i \in L} (f_i(x_i) + g_i(x_i))$ for Eq. (12)
+(`main.tex` lines 604--606) with arbitrary nodal nonsmooth terms `gp.g`. -/
+noncomputable def bipartiteLeftErealObj (gp : GraphProblem W H X Ye)
+    (x : ∀ i : L, X i.1) : EReal :=
+  ∑ i : L, ((gp.f i.1 (x i) : EReal) + gp.g i.1 (x i))
+
+/-- Extended-real right-partition objective
+$\sum_{j \in R} (f_j(z_j) + g_j(z_j))$ for Eq. (12)
+(`main.tex` lines 604--606) with arbitrary nodal nonsmooth terms `gp.g`. -/
+noncomputable def bipartiteRightErealObj (gp : GraphProblem W H X Ye)
+    (z : ∀ j : R, X j.1) : EReal :=
+  ∑ j : R, ((gp.f j.1 (z j) : EReal) + gp.g j.1 (z j))
+
+theorem bipartiteLeftErealObj_def (gp : GraphProblem W H X Ye) (x : ∀ i : L, X i.1) :
+    bipartiteLeftErealObj gp x = ∑ i : L, ((gp.f i.1 (x i) : EReal) + gp.g i.1 (x i)) := by
+  rfl
+
+theorem bipartiteRightErealObj_def (gp : GraphProblem W H X Ye) (z : ∀ j : R, X j.1) :
+    bipartiteRightErealObj gp z = ∑ j : R, ((gp.f j.1 (z j) : EReal) + gp.g j.1 (z j)) := by
+  rfl
+
+/-- Coupling constraint equivalence $A x + B z = b \iff \mathrm{IsEdgeFeasible}$ for any
+`GraphProblem`, independent of the nonsmooth terms `gp.g`. -/
+theorem bipartiteToTwoBlockProblem_isEdgeFeasible_iff (hLR : H.IsFullBipartition L R)
+    (gp : GraphProblem W H X Ye) (domX : ∀ w, Set (X w))
+    (x : ∀ i : L, X i.1) (z : ∀ j : R, X j.1) :
+    (bipartiteToTwoBlockProblem hLR gp domX).A x +
+        (bipartiteToTwoBlockProblem hLR gp domX).B z =
+        (bipartiteToTwoBlockProblem hLR gp domX).b ↔
+      gp.IsEdgeFeasible (bipartiteCombine hLR x z) := by
+  rw [GraphProblem.isEdgeFeasible_def]
+  refine ⟨fun hAB e w₁ w₂ hw ↦ ?_, fun hgp ↦ ?_⟩
+  · have heq :
+        gp.Q e (leftEndpoint hLR e).1 (x (leftEndpoint hLR e)) +
+          gp.Q e (rightEndpoint hLR e).1 (z (rightEndpoint hLR e)) = gp.b e :=
+      congrFun (congrArg WithLp.ofLp hAB) e
+    rcases Sym2.eq_iff.mp (hw.symm.trans (sym2_eq_leftEndpoint_rightEndpoint hLR e)) with
+      ⟨rfl, rfl⟩ | ⟨rfl, rfl⟩
+    · rw [bipartiteCombine_left, bipartiteCombine_right]
+      exact heq
+    · rw [bipartiteCombine_left, bipartiteCombine_right, add_comm]
+      exact heq
+  · apply WithLp.ofLp_injective 2
+    funext e
+    rw [WithLp.ofLp_add, Pi.add_apply, bipartiteToTwoBlockProblem_A_ofLp,
+      bipartiteToTwoBlockProblem_B_ofLp, bipartiteToTwoBlockProblem_b_ofLp]
+    have h := hgp e (leftEndpoint hLR e).1 (rightEndpoint hLR e).1
+      (sym2_eq_leftEndpoint_rightEndpoint hLR e)
+    rwa [bipartiteCombine_left, bipartiteCombine_right] at h
+
+/-- General primal feasibility equivalence for Eq. (12) without
+specializing `gp.g` to `charIndicator`. -/
+theorem bipartiteEreal_isFeasible_iff (hLR : H.IsFullBipartition L R)
+    (gp : GraphProblem W H X Ye) (x : ∀ i : L, X i.1) (z : ∀ j : R, X j.1) :
+    let p := bipartiteToTwoBlockProblem hLR gp (fun _ ↦ Set.univ)
+    (p.A x + p.B z = p.b ∧ (∀ i : L, gp.g i.1 (x i) ≠ ⊤) ∧
+        (∀ j : R, gp.g j.1 (z j) ≠ ⊤)) ↔
+      gp.IsFeasible (bipartiteCombine hLR x z) := by
+  intro p
+  rw [GraphProblem.isFeasible_iff, bipartiteToTwoBlockProblem_isEdgeFeasible_iff]
+  refine and_congr Iff.rfl ⟨fun ⟨hx, hz⟩ w ↦ ?_, fun hall ↦ ⟨fun i ↦ ?_, fun j ↦ ?_⟩⟩
+  · by_cases hw : w ∈ L
+    · change gp.g (⟨w, hw⟩ : L).1 (bipartiteCombine hLR x z (⟨w, hw⟩ : L).1) ≠ ⊤
+      rw [bipartiteCombine_left]
+      exact hx ⟨w, hw⟩
+    · have hwR : w ∈ R := hLR.notMem_left_iff.mp hw
+      change gp.g (⟨w, hwR⟩ : R).1 (bipartiteCombine hLR x z (⟨w, hwR⟩ : R).1) ≠ ⊤
+      rw [bipartiteCombine_right]
+      exact hz ⟨w, hwR⟩
+  · rw [← bipartiteCombine_left hLR x z i]
+    exact hall i.1
+  · rw [← bipartiteCombine_right hLR x z j]
+    exact hall j.1
+
+/-- General extended-real objective decomposition
+`gp.objective (bipartiteCombine hLR x z) = bipartiteLeftErealObj gp x + bipartiteRightErealObj gp z`
+for arbitrary `gp.g` (Eq. (12), `main.tex` lines 604--606). -/
+theorem bipartiteEreal_objective_eq [Fintype W] (hLR : H.IsFullBipartition L R)
+    (gp : GraphProblem W H X Ye) (x : ∀ i : L, X i.1) (z : ∀ j : R, X j.1) :
+    gp.objective (bipartiteCombine hLR x z) =
+      bipartiteLeftErealObj gp x + bipartiteRightErealObj gp z := by
+  classical
+  rw [GraphProblem.objective_def, bipartiteLeftErealObj_def, bipartiteRightErealObj_def]
+  have hdisj := hLR.disjoint
+  have hunion := hLR.union_eq
+  let sL : Finset W := (Finset.univ : Finset L).map ⟨Subtype.val, Subtype.val_injective⟩
+  let sR : Finset W := (Finset.univ : Finset R).map ⟨Subtype.val, Subtype.val_injective⟩
+  have hdisj_fin : Disjoint sL sR := Finset.disjoint_left.mpr fun w hwL hwR ↦ by
+    rcases Finset.mem_map.mp hwL with ⟨i, _, rfl⟩
+    rcases Finset.mem_map.mp hwR with ⟨j, _, hj⟩
+    change j.1 = i.1 at hj
+    exact Set.disjoint_left.mp hdisj i.2 (hj ▸ j.2)
+  have huniv_eq : (Finset.univ : Finset W) = sL.disjUnion sR hdisj_fin := by
+    ext w
+    simp only [Finset.mem_univ, Finset.mem_disjUnion, Finset.mem_map, Function.Embedding.coeFn_mk,
+      true_and, true_iff, sL, sR]
+    exact (hunion ▸ Set.mem_univ w).imp (fun hwL ↦ ⟨⟨w, hwL⟩, rfl⟩) (fun hwR ↦ ⟨⟨w, hwR⟩, rfl⟩)
+  rw [huniv_eq, Finset.sum_disjUnion, Finset.sum_map, Finset.sum_map]
+  simp
+
+/-- General global optimality equivalence for Eq. (12)
+(`main.tex` lines 601--611) with arbitrary nodal nonsmooth terms `gp.g : ∀ w, X w → EReal`,
+without specializing to `VariationalAnalysis.charIndicator`. -/
+theorem bipartiteEreal_isOptimal_iff [Fintype W] (hLR : H.IsFullBipartition L R)
+    (gp : GraphProblem W H X Ye) (x : ∀ i : L, X i.1) (z : ∀ j : R, X j.1) :
+    let p := bipartiteToTwoBlockProblem hLR gp (fun _ ↦ Set.univ)
+    (p.A x + p.B z = p.b ∧
+      ∀ x' z', p.A x' + p.B z' = p.b →
+        bipartiteLeftErealObj gp x + bipartiteRightErealObj gp z ≤
+          bipartiteLeftErealObj gp x' + bipartiteRightErealObj gp z') ↔
+      gp.IsOptimal (bipartiteCombine hLR x z) := by
+  intro p
+  rw [GraphProblem.isOptimal_iff, bipartiteToTwoBlockProblem_isEdgeFeasible_iff]
+  constructor
+  · rintro ⟨hedge, hmin⟩
+    refine ⟨hedge, fun u' hu' ↦ ?_⟩
+    have hp : p.A (fun i ↦ u' i.1) + p.B (fun j ↦ u' j.1) = p.b :=
+      (bipartiteToTwoBlockProblem_isEdgeFeasible_iff hLR gp _ _ _).mpr
+        (by rwa [bipartiteCombine_restrict])
+    rw [bipartiteEreal_objective_eq hLR gp x z, ← bipartiteCombine_restrict hLR u',
+      bipartiteEreal_objective_eq hLR gp (fun i ↦ u' i.1) (fun j ↦ u' j.1)]
+    exact hmin _ _ hp
+  · rintro ⟨hedge, hmin⟩
+    refine ⟨hedge, fun x' z' hp' ↦ ?_⟩
+    have hu' : gp.IsEdgeFeasible (bipartiteCombine hLR x' z') :=
+      (bipartiteToTwoBlockProblem_isEdgeFeasible_iff hLR gp _ _ _).mp hp'
+    simpa only [bipartiteEreal_objective_eq] using hmin (bipartiteCombine hLR x' z') hu'
+
 end BipartiteTwoBlock
 
 /-! ### Incident Edges and Parallel ADMM Subproblem Separability -/
@@ -456,6 +600,32 @@ noncomputable def localRightAugLag (hLR : H.IsFullBipartition L R)
         gp.Q e (leftEndpoint hLR e).1 (x (leftEndpoint hLR e)) + gp.Q e j.1 z_j - gp.b e⟫_ℝ +
       (ρ / 2) *
         ‖gp.Q e (leftEndpoint hLR e).1 (x (leftEndpoint hLR e)) + gp.Q e j.1 z_j - gp.b e‖ ^ 2)
+
+/-- Unfolding lemma for `localLeftAugLag` for external `module` callers. -/
+theorem localLeftAugLag_eq (hLR : H.IsFullBipartition L R)
+    (gp : GraphProblem W H X Ye) (ρ : ℝ) (i : L) (x_i : X i.1) (z : ∀ j : R, X j.1)
+    (lam : PiLp 2 (fun e : H.edgeSet ↦ Ye e)) :
+    localLeftAugLag hLR gp ρ i x_i z lam =
+      gp.f i.1 x_i + ∑ e ∈ incidentLeftEdges hLR i,
+        (⟪lam.ofLp e,
+            gp.Q e i.1 x_i + gp.Q e (rightEndpoint hLR e).1 (z (rightEndpoint hLR e)) - gp.b e⟫_ℝ +
+          (ρ / 2) *
+            ‖gp.Q e i.1 x_i +
+              gp.Q e (rightEndpoint hLR e).1 (z (rightEndpoint hLR e)) - gp.b e‖ ^ 2) := by
+  rfl
+
+/-- Unfolding lemma for `localRightAugLag` for external `module` callers. -/
+theorem localRightAugLag_eq (hLR : H.IsFullBipartition L R)
+    (gp : GraphProblem W H X Ye) (ρ : ℝ) (j : R) (x : ∀ i : L, X i.1) (z_j : X j.1)
+    (lam : PiLp 2 (fun e : H.edgeSet ↦ Ye e)) :
+    localRightAugLag hLR gp ρ j x z_j lam =
+      gp.f j.1 z_j + ∑ e ∈ incidentRightEdges hLR j,
+        (⟪lam.ofLp e,
+            gp.Q e (leftEndpoint hLR e).1 (x (leftEndpoint hLR e)) + gp.Q e j.1 z_j - gp.b e⟫_ℝ +
+          (ρ / 2) *
+            ‖gp.Q e (leftEndpoint hLR e).1 (x (leftEndpoint hLR e)) +
+              gp.Q e j.1 z_j - gp.b e‖ ^ 2) := by
+  rfl
 
 variable [Fintype L] [Fintype R]
 
@@ -555,7 +725,7 @@ private lemma isMinOn_pi_sum_add_const_iff {α : Type*} [Fintype α] {β : α �
     change (∑ a, φ a (xStar a)) + c ≤ (∑ a, φ a (x a)) + c
     linarith [Finset.sum_le_sum fun a (_ : a ∈ Finset.univ) ↦ (hcoord a (hx a) : φ a (xStar a) ≤ _)]
 
-/-- Parallel separability of the left ADMM primal update `\eqref{eq: admm_x}`
+/-- Parallel separability of the left ADMM primal update Eq. (4a)
 (`main.tex` lines 268, 615--620). -/
 theorem admm_left_subproblem_separable (hLR : H.IsFullBipartition L R)
     (gp : GraphProblem W H X Ye) (domX : ∀ w, Set (X w)) (ρ : ℝ)
@@ -574,7 +744,7 @@ theorem admm_left_subproblem_separable (hLR : H.IsFullBipartition L R)
     (fun i x_i ↦ localLeftAugLag hLR gp ρ i x_i z lam) _
     ((mem_bipartiteToTwoBlockProblem_X_iff hLR gp domX xStar).mp hxStar)
 
-/-- Parallel separability of the right ADMM primal update `\eqref{eq: admm_z}`
+/-- Parallel separability of the right ADMM primal update Eq. (4b)
 (`main.tex` lines 268, 615--620). -/
 theorem admm_right_subproblem_separable (hLR : H.IsFullBipartition L R)
     (gp : GraphProblem W H X Ye) (domX : ∀ w, Set (X w)) (ρ : ℝ)
@@ -594,7 +764,7 @@ theorem admm_right_subproblem_separable (hLR : H.IsFullBipartition L R)
     (fun j z_j ↦ localRightAugLag hLR gp ρ j x z_j lam) _
     ((mem_bipartiteToTwoBlockProblem_Z_iff hLR gp domX zStar).mp hzStar)
 
-/-- Full node- and edge-parallel characterization of one standard ADMM iteration `\eqref{eq: admm}`
+/-- Full node- and edge-parallel characterization of one standard ADMM iteration Eq. (4)
 on `bipartiteToTwoBlockProblem hLR gp domX`. -/
 theorem isADMMStep_bipartiteToTwoBlockProblem_iff (hLR : H.IsFullBipartition L R)
     (gp : GraphProblem W H X Ye) (domX : ∀ w, Set (X w)) (ρ : ℝ)
@@ -626,6 +796,241 @@ theorem isADMMStep_bipartiteToTwoBlockProblem_iff (hLR : H.IsFullBipartition L R
     apply WithLp.ofLp_injective 2
     funext e
     exact hlam e
+
+/-- Extended-real local augmented Lagrangian term for left-partition node `i : L`
+(`main.tex` lines 268, 615--620) with general nonsmooth term `gp.g i.1`. -/
+noncomputable def localLeftErealAugLag (hLR : H.IsFullBipartition L R)
+    (gp : GraphProblem W H X Ye) (ρ : ℝ) (i : L) (x_i : X i.1) (z : ∀ j : R, X j.1)
+    (lam : PiLp 2 (fun e : H.edgeSet ↦ Ye e)) : EReal :=
+  ((localLeftAugLag hLR gp ρ i x_i z lam : ℝ) : EReal) + gp.g i.1 x_i
+
+/-- Extended-real local augmented Lagrangian term for right-partition node `j : R`
+(`main.tex` lines 268, 615--620) with general nonsmooth term `gp.g j.1`. -/
+noncomputable def localRightErealAugLag (hLR : H.IsFullBipartition L R)
+    (gp : GraphProblem W H X Ye) (ρ : ℝ) (j : R) (x : ∀ i : L, X i.1) (z_j : X j.1)
+    (lam : PiLp 2 (fun e : H.edgeSet ↦ Ye e)) : EReal :=
+  ((localRightAugLag hLR gp ρ j x z_j lam : ℝ) : EReal) + gp.g j.1 z_j
+
+omit [Fintype L] [Fintype R] in
+/-- Unfolding lemma for `localLeftErealAugLag` for external `module` callers. -/
+theorem localLeftErealAugLag_eq (hLR : H.IsFullBipartition L R)
+    (gp : GraphProblem W H X Ye) (ρ : ℝ) (i : L) (x_i : X i.1) (z : ∀ j : R, X j.1)
+    (lam : PiLp 2 (fun e : H.edgeSet ↦ Ye e)) :
+    localLeftErealAugLag hLR gp ρ i x_i z lam =
+      ((localLeftAugLag hLR gp ρ i x_i z lam : ℝ) : EReal) + gp.g i.1 x_i := by
+  rfl
+
+omit [Fintype L] [Fintype R] in
+/-- Unfolding lemma for `localRightErealAugLag` for external `module` callers. -/
+theorem localRightErealAugLag_eq (hLR : H.IsFullBipartition L R)
+    (gp : GraphProblem W H X Ye) (ρ : ℝ) (j : R) (x : ∀ i : L, X i.1) (z_j : X j.1)
+    (lam : PiLp 2 (fun e : H.edgeSet ↦ Ye e)) :
+    localRightErealAugLag hLR gp ρ j x z_j lam =
+      ((localRightAugLag hLR gp ρ j x z_j lam : ℝ) : EReal) + gp.g j.1 z_j := by
+  rfl
+
+/-- Exact extended-real decomposition of the bipartite augmented Lagrangian across left-partition
+nodes `i : L` for arbitrary `gp.g`. -/
+theorem augLagrangian_ereal_eq_sum_localLeft (hLR : H.IsFullBipartition L R)
+    (gp : GraphProblem W H X Ye) (ρ : ℝ)
+    (x : ∀ i : L, X i.1) (z : ∀ j : R, X j.1) (lam : PiLp 2 (fun e : H.edgeSet ↦ Ye e)) :
+    let p := bipartiteToTwoBlockProblem hLR gp (fun _ ↦ Set.univ)
+    bipartiteLeftErealObj gp x + bipartiteRightErealObj gp z +
+        ((⟪lam, p.A x + p.B z - p.b⟫_ℝ + (ρ / 2) * ‖p.A x + p.B z - p.b‖ ^ 2 : ℝ) : EReal) =
+      (∑ i : L, localLeftErealAugLag hLR gp ρ i (x i) z lam) + bipartiteRightErealObj gp z := by
+  classical
+  intro p
+  have hreal := augLagrangian_eq_sum_localLeftAugLag hLR gp (fun _ ↦ Set.univ) ρ x z lam
+  rw [TwoBlockProblem.augLagrangian_def] at hreal
+  have hreal' : (∑ i : L, gp.f i.1 (x i)) +
+      (⟪lam, p.A x + p.B z - p.b⟫_ℝ + (ρ / 2) * ‖p.A x + p.B z - p.b‖ ^ 2) =
+      ∑ i : L, localLeftAugLag hLR gp ρ i (x i) z lam := by
+    change p.f x + p.h z + ⟪lam, p.A x + p.B z - p.b⟫_ℝ +
+      (ρ / 2) * ‖p.A x + p.B z - p.b‖ ^ 2 = _ at hreal
+    have hf : p.f x = ∑ i : L, gp.f i.1 (x i) := rfl
+    linarith
+  have hL : bipartiteLeftErealObj gp x =
+      ((∑ i : L, gp.f i.1 (x i) : ℝ) : EReal) + ∑ i : L, gp.g i.1 (x i) := by
+    rw [bipartiteLeftErealObj_def, Finset.sum_add_distrib, sum_coe_real_to_ereal]
+  have hLoc : (∑ i : L, localLeftErealAugLag hLR gp ρ i (x i) z lam) =
+      ((∑ i : L, localLeftAugLag hLR gp ρ i (x i) z lam : ℝ) : EReal) +
+        ∑ i : L, gp.g i.1 (x i) := by
+    simp_rw [localLeftErealAugLag, Finset.sum_add_distrib, sum_coe_real_to_ereal]
+  rw [hL, hLoc]
+  calc
+    (((∑ i : L, gp.f i.1 (x i) : ℝ) : EReal) + ∑ i : L, gp.g i.1 (x i)) +
+        bipartiteRightErealObj gp z +
+        ((⟪lam, p.A x + p.B z - p.b⟫_ℝ + (ρ / 2) * ‖p.A x + p.B z - p.b‖ ^ 2 : ℝ) : EReal)
+      = (((∑ i : L, gp.f i.1 (x i) : ℝ) : EReal) +
+          ((⟪lam, p.A x + p.B z - p.b⟫_ℝ + (ρ / 2) * ‖p.A x + p.B z - p.b‖ ^ 2 : ℝ) : EReal)) +
+          (∑ i : L, gp.g i.1 (x i)) + bipartiteRightErealObj gp z := by ac_rfl
+    _ = ((∑ i : L, localLeftAugLag hLR gp ρ i (x i) z lam : ℝ) : EReal) +
+          (∑ i : L, gp.g i.1 (x i)) + bipartiteRightErealObj gp z := by
+        rw [← EReal.coe_add, hreal']
+
+/-- Exact extended-real decomposition of the bipartite augmented Lagrangian across right-partition
+nodes `j : R` for arbitrary `gp.g`. -/
+theorem augLagrangian_ereal_eq_sum_localRight (hLR : H.IsFullBipartition L R)
+    (gp : GraphProblem W H X Ye) (ρ : ℝ)
+    (x : ∀ i : L, X i.1) (z : ∀ j : R, X j.1) (lam : PiLp 2 (fun e : H.edgeSet ↦ Ye e)) :
+    let p := bipartiteToTwoBlockProblem hLR gp (fun _ ↦ Set.univ)
+    bipartiteLeftErealObj gp x + bipartiteRightErealObj gp z +
+        ((⟪lam, p.A x + p.B z - p.b⟫_ℝ + (ρ / 2) * ‖p.A x + p.B z - p.b‖ ^ 2 : ℝ) : EReal) =
+      bipartiteLeftErealObj gp x + ∑ j : R, localRightErealAugLag hLR gp ρ j x (z j) lam := by
+  classical
+  intro p
+  have hreal := augLagrangian_eq_sum_localRightAugLag hLR gp (fun _ ↦ Set.univ) ρ x z lam
+  rw [TwoBlockProblem.augLagrangian_def] at hreal
+  have hreal' : (∑ j : R, gp.f j.1 (z j)) +
+      (⟪lam, p.A x + p.B z - p.b⟫_ℝ + (ρ / 2) * ‖p.A x + p.B z - p.b‖ ^ 2) =
+      ∑ j : R, localRightAugLag hLR gp ρ j x (z j) lam := by
+    change p.f x + p.h z + ⟪lam, p.A x + p.B z - p.b⟫_ℝ +
+      (ρ / 2) * ‖p.A x + p.B z - p.b‖ ^ 2 = _ at hreal
+    have hh : p.h z = ∑ j : R, gp.f j.1 (z j) := rfl
+    linarith
+  have hR : bipartiteRightErealObj gp z =
+      ((∑ j : R, gp.f j.1 (z j) : ℝ) : EReal) + ∑ j : R, gp.g j.1 (z j) := by
+    rw [bipartiteRightErealObj_def, Finset.sum_add_distrib, sum_coe_real_to_ereal]
+  have hLoc : (∑ j : R, localRightErealAugLag hLR gp ρ j x (z j) lam) =
+      ((∑ j : R, localRightAugLag hLR gp ρ j x (z j) lam : ℝ) : EReal) +
+        ∑ j : R, gp.g j.1 (z j) := by
+    simp_rw [localRightErealAugLag, Finset.sum_add_distrib, sum_coe_real_to_ereal]
+  rw [hR, hLoc]
+  calc
+    bipartiteLeftErealObj gp x +
+        (((∑ j : R, gp.f j.1 (z j) : ℝ) : EReal) + ∑ j : R, gp.g j.1 (z j)) +
+        ((⟪lam, p.A x + p.B z - p.b⟫_ℝ + (ρ / 2) * ‖p.A x + p.B z - p.b‖ ^ 2 : ℝ) : EReal)
+      = bipartiteLeftErealObj gp x +
+          ((((∑ j : R, gp.f j.1 (z j) : ℝ) : EReal) +
+            ((⟪lam, p.A x + p.B z - p.b⟫_ℝ + (ρ / 2) * ‖p.A x + p.B z - p.b‖ ^ 2 : ℝ) : EReal)) +
+            ∑ j : R, gp.g j.1 (z j)) := by ac_rfl
+    _ = bipartiteLeftErealObj gp x +
+          (((∑ j : R, localRightAugLag hLR gp ρ j x (z j) lam : ℝ) : EReal) +
+            ∑ j : R, gp.g j.1 (z j)) := by
+        rw [← EReal.coe_add, hreal']
+
+private lemma ereal_sum_ne_bot_and_ne_top {α : Type*} (s : Finset α) (φ : α → EReal)
+    (hbot : ∀ a ∈ s, φ a ≠ ⊥) (htop : ∀ a ∈ s, φ a ≠ ⊤) :
+    (∑ a ∈ s, φ a) ≠ ⊥ ∧ (∑ a ∈ s, φ a) ≠ ⊤ := by
+  classical
+  induction s using Finset.induction_on with
+  | empty => simp
+  | insert a t ha ih =>
+    have h1 := ih (fun b hb ↦ hbot b (Finset.mem_insert_of_mem hb))
+      (fun b hb ↦ htop b (Finset.mem_insert_of_mem hb))
+    rw [Finset.sum_insert ha]
+    have ha_bot := hbot a (Finset.mem_insert_self a t)
+    have ha_top := htop a (Finset.mem_insert_self a t)
+    exact ⟨EReal.add_ne_bot_iff.mpr ⟨ha_bot, h1.1⟩, EReal.add_ne_top ha_top h1.2⟩
+
+private lemma ereal_le_of_add_le_add_right {a b c : EReal} (hc_bot : c ≠ ⊥) (hc_top : c ≠ ⊤)
+    (h : a + c ≤ b + c) : a ≤ b := by
+  have hc : c = (c.toReal : EReal) := (EReal.coe_toReal hc_top hc_bot).symm
+  rw [hc] at h
+  have h1 := add_le_add h (le_refl ((-c.toReal : ℝ) : EReal))
+  rw [add_assoc, add_assoc, ← EReal.coe_add, add_neg_cancel, EReal.coe_zero,
+    add_zero, add_zero] at h1
+  exact h1
+
+private lemma isMinOn_pi_sum_ereal_add_const_iff {α : Type*} [Fintype α] {β : α → Type*}
+    (φ : ∀ a, β a → EReal) (c : EReal) (hc_bot : c ≠ ⊥) (hc_top : c ≠ ⊤)
+    {xStar : ∀ a, β a} (hbot : ∀ a v, φ a v ≠ ⊥) (hxStar_top : ∀ a, φ a (xStar a) ≠ ⊤) :
+    (∀ x : ∀ a, β a, (∑ a, φ a (xStar a)) + c ≤ (∑ a, φ a (x a)) + c) ↔
+      ∀ a (v : β a), φ a (xStar a) ≤ φ a v := by
+  classical
+  constructor
+  · intro hmin a₀ v
+    let x' : ∀ a, β a := Function.update xStar a₀ v
+    have hsum_le : ∑ a, φ a (xStar a) ≤ ∑ a, φ a (x' a) :=
+      ereal_le_of_add_le_add_right hc_bot hc_top (hmin x')
+    rw [← Finset.add_sum_erase _ _ (Finset.mem_univ a₀),
+      ← Finset.add_sum_erase _ (fun a ↦ φ a (x' a)) (Finset.mem_univ a₀)] at hsum_le
+    have herase : ∑ a ∈ Finset.univ.erase a₀, φ a (x' a) =
+        ∑ a ∈ Finset.univ.erase a₀, φ a (xStar a) :=
+      Finset.sum_congr rfl fun a ha ↦ by simp [x', Finset.ne_of_mem_erase ha]
+    rw [herase] at hsum_le
+    simp only [x', Function.update_self] at hsum_le
+    have hS := ereal_sum_ne_bot_and_ne_top (Finset.univ.erase a₀) (fun a ↦ φ a (xStar a))
+      (fun a _ ↦ hbot a (xStar a)) (fun a _ ↦ hxStar_top a)
+    exact ereal_le_of_add_le_add_right hS.1 hS.2 hsum_le
+  · intro hcoord x
+    exact add_le_add (Finset.sum_le_sum fun a _ ↦ hcoord a (x a)) le_rfl
+
+/-- Parallel nodal separability of the left ADMM subproblem for arbitrary extended-real `gp.g`
+(`main.tex` lines 268, 615--620), generalizing `admm_left_subproblem_separable` beyond
+indicators. -/
+theorem admm_left_ereal_subproblem_separable (hLR : H.IsFullBipartition L R)
+    (gp : GraphProblem W H X Ye) (ρ : ℝ)
+    (hg_bot : ∀ w v, gp.g w v ≠ ⊥)
+    {xStar : ∀ i : L, X i.1} (hxStar_top : ∀ i : L, gp.g i.1 (xStar i) ≠ ⊤)
+    {z : ∀ j : R, X j.1} (hz_top : ∀ j : R, gp.g j.1 (z j) ≠ ⊤)
+    (lam : PiLp 2 (fun e : H.edgeSet ↦ Ye e)) :
+    let p := bipartiteToTwoBlockProblem hLR gp (fun _ ↦ Set.univ)
+    (∀ x : ∀ i : L, X i.1,
+        bipartiteLeftErealObj gp xStar + bipartiteRightErealObj gp z +
+            ((⟪lam, p.A xStar + p.B z - p.b⟫_ℝ +
+              (ρ / 2) * ‖p.A xStar + p.B z - p.b‖ ^ 2 : ℝ) : EReal) ≤
+          bipartiteLeftErealObj gp x + bipartiteRightErealObj gp z +
+            ((⟪lam, p.A x + p.B z - p.b⟫_ℝ +
+              (ρ / 2) * ‖p.A x + p.B z - p.b‖ ^ 2 : ℝ) : EReal)) ↔
+      ∀ i : L, ∀ v : X i.1,
+        localLeftErealAugLag hLR gp ρ i (xStar i) z lam ≤
+          localLeftErealAugLag hLR gp ρ i v z lam := by
+  intro p
+  have hfun : ∀ x : ∀ i : L, X i.1,
+      bipartiteLeftErealObj gp x + bipartiteRightErealObj gp z +
+          ((⟪lam, p.A x + p.B z - p.b⟫_ℝ +
+            (ρ / 2) * ‖p.A x + p.B z - p.b‖ ^ 2 : ℝ) : EReal) =
+        (∑ i : L, localLeftErealAugLag hLR gp ρ i (x i) z lam) + bipartiteRightErealObj gp z :=
+    fun x ↦ augLagrangian_ereal_eq_sum_localLeft hLR gp ρ x z lam
+  simp_rw [hfun]
+  have hRz := ereal_sum_ne_bot_and_ne_top Finset.univ
+    (fun j : R ↦ ((gp.f j.1 (z j) : EReal) + gp.g j.1 (z j)))
+    (fun j _ ↦ EReal.add_ne_bot_iff.mpr ⟨EReal.coe_ne_bot _, hg_bot j.1 (z j)⟩)
+    (fun j _ ↦ EReal.add_ne_top (EReal.coe_ne_top _) (hz_top j))
+  exact isMinOn_pi_sum_ereal_add_const_iff
+    (fun i v ↦ localLeftErealAugLag hLR gp ρ i v z lam)
+    (bipartiteRightErealObj gp z) hRz.1 hRz.2
+    (fun i v ↦ EReal.add_ne_bot_iff.mpr ⟨EReal.coe_ne_bot _, hg_bot i.1 v⟩)
+    (fun i ↦ EReal.add_ne_top (EReal.coe_ne_top _) (hxStar_top i))
+
+/-- Parallel nodal separability of the right ADMM subproblem for arbitrary extended-real `gp.g`
+(`main.tex` lines 268, 615--620), generalizing `admm_right_subproblem_separable` beyond
+indicators. -/
+theorem admm_right_ereal_subproblem_separable (hLR : H.IsFullBipartition L R)
+    (gp : GraphProblem W H X Ye) (ρ : ℝ)
+    (hg_bot : ∀ w v, gp.g w v ≠ ⊥)
+    {x : ∀ i : L, X i.1} (hx_top : ∀ i : L, gp.g i.1 (x i) ≠ ⊤)
+    {zStar : ∀ j : R, X j.1} (hzStar_top : ∀ j : R, gp.g j.1 (zStar j) ≠ ⊤)
+    (lam : PiLp 2 (fun e : H.edgeSet ↦ Ye e)) :
+    let p := bipartiteToTwoBlockProblem hLR gp (fun _ ↦ Set.univ)
+    (∀ z : ∀ j : R, X j.1,
+        bipartiteLeftErealObj gp x + bipartiteRightErealObj gp zStar +
+            ((⟪lam, p.A x + p.B zStar - p.b⟫_ℝ +
+              (ρ / 2) * ‖p.A x + p.B zStar - p.b‖ ^ 2 : ℝ) : EReal) ≤
+          bipartiteLeftErealObj gp x + bipartiteRightErealObj gp z +
+            ((⟪lam, p.A x + p.B z - p.b⟫_ℝ +
+              (ρ / 2) * ‖p.A x + p.B z - p.b‖ ^ 2 : ℝ) : EReal)) ↔
+      ∀ j : R, ∀ v : X j.1,
+        localRightErealAugLag hLR gp ρ j x (zStar j) lam ≤
+          localRightErealAugLag hLR gp ρ j x v lam := by
+  intro p
+  have hfun : ∀ z : ∀ j : R, X j.1,
+      bipartiteLeftErealObj gp x + bipartiteRightErealObj gp z +
+          ((⟪lam, p.A x + p.B z - p.b⟫_ℝ +
+            (ρ / 2) * ‖p.A x + p.B z - p.b‖ ^ 2 : ℝ) : EReal) =
+        (∑ j : R, localRightErealAugLag hLR gp ρ j x (z j) lam) + bipartiteLeftErealObj gp x :=
+    fun z ↦ (augLagrangian_ereal_eq_sum_localRight hLR gp ρ x z lam).trans (add_comm _ _)
+  simp_rw [hfun]
+  have hLx := ereal_sum_ne_bot_and_ne_top Finset.univ
+    (fun i : L ↦ ((gp.f i.1 (x i) : EReal) + gp.g i.1 (x i)))
+    (fun i _ ↦ EReal.add_ne_bot_iff.mpr ⟨EReal.coe_ne_bot _, hg_bot i.1 (x i)⟩)
+    (fun i _ ↦ EReal.add_ne_top (EReal.coe_ne_top _) (hx_top i))
+  exact isMinOn_pi_sum_ereal_add_const_iff
+    (fun j v ↦ localRightErealAugLag hLR gp ρ j x v lam)
+    (bipartiteLeftErealObj gp x) hLx.1 hLx.2
+    (fun j v ↦ EReal.add_ne_bot_iff.mpr ⟨EReal.coe_ne_bot _, hg_bot j.1 v⟩)
+    (fun j ↦ EReal.add_ne_top (EReal.coe_ne_top _) (hzStar_top j))
 
 end BipartiteTwoBlockAndSeparability
 
@@ -684,13 +1089,13 @@ theorem example3_card_subdivVertex :
     Fintype.card (SubdivVertex example3CouplingGraph example3SubdivEdgeMap) = 5 := by decide
 
 /-- The subdivided graph of Example 3 continued has `6` coupling edges, matching the `6` block rows
-of `\eqref{eq: two_block_reformulation_constraint}` (`main.tex` lines 553--585). -/
+of Eq. (10) (`main.tex` lines 553--585). -/
 theorem example3_card_edgeFinset :
     (bipartiteConstructedGraph example3CouplingGraph example3SubdivEdgeMap).edgeFinset.card = 6 :=
   by decide
 
 /-- Exact algebraic equivalence of the 6-row two-block system
-`\eqref{eq: two_block_reformulation_constraint}` (`main.tex` lines 550--595) with the 3-block
+Eq. (10) (`main.tex` lines 550--595) with the 3-block
 constraints of Example 3 (`A₁ x₁ + A₂ x₂ + A₃ x₃ = a`, `B₁ x₁ + B₂ x₂ = b`,
 `C₂ x₂ + C₃ x₃ = c`). -/
 theorem example3_twoBlock_system_iff {X₁ X₂ X₃ Y₀ Y₁ Y₂ : Type*}

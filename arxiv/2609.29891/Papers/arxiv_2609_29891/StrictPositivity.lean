@@ -2,7 +2,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Jens Scholten,
    "Long Time Behaviour of the Two-Component Becker--Döring System",
-   arXiv:2609.29891 (v1), https://arxiv.org/abs/2609.29891v1.
+   arXiv:2609.29891 (v2), https://arxiv.org/abs/2609.29891v2.
    Original paper copyright (c) 2026 Jens Scholten, licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see Section 5 of https://creativecommons.org/licenses/by/4.0/legalcode).
@@ -18,7 +18,7 @@ import Mathlib.MeasureTheory.Integral.IntervalIntegral.Basic
 # Strict Positivity of Global Mild Solutions on $(0, \infty)$
 
 This module establishes strict positivity on $(0, \infty) \times \Omega$ for global mild solutions
-of the two-component Becker--Döring system (`arXiv:2609.29891v1`, Introduction, Theorem 1.3
+of the two-component Becker--Döring system (`arXiv:2609.29891v2`, Introduction, Theorem 1.3
 statement): under sublinear strictly positive coagulation rates, strictly positive fragmentation
 rates, and strictly positive initial Type I and Type II monomer masses, every global mild solution
 satisfies $c_p(t) > 0$ for all $t > 0$ and all $p \in \Omega$.
@@ -29,14 +29,14 @@ satisfies $c_p(t) > 0$ for all $t > 0$ and all $p \in \Omega$.
 
 ## Source correspondence
 
-* Strict positivity on $(0, \infty)$: `Introduction.tex` line 99 (`arXiv:2609.29891v1`).
+* Strict positivity on $(0, \infty)$: `Introduction.tex` line 99 (`arXiv:2609.29891v2`).
 
 ## Formalization Notes
 
 None.
 -/
 
-@[expose] public section
+public section
 
 open scoped ENNReal Interval
 

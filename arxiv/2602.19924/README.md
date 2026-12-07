@@ -1,5 +1,7 @@
 # Recovery Problem of Parametrizations from Legendre Data (`arXiv:2602.19924`)
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of C. Muñoz-Cabello, T. Nishimura, and R. Oset Sinha, *Recovery problem of
 parametrizations from Legendre data* (`arXiv:2602.19924`, submitted 2026-02-23, `math.DG`).
 

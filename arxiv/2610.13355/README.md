@@ -1,10 +1,12 @@
 # Mesh-Free Discretization of a Non-Linear Bond-Based Peridynamic Model with Bond Breakage (`arXiv:2610.13355`)
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Formalization in Lean 4 (`namespace Papers.arxiv_2610_13355`) of:
 
 - **Title:** *On the Convergence of the Mesh-Free Discretization of a Non-Linear Bond-Based Peridynamic Model with a Bond-Breakage Criterion*
 - **Authors:** Lukas Pflug, Michael Stingl, Max Zetzmann
-- **Source:** [arXiv:2610.13355](https://arxiv.org/abs/2610.13355) (`math.NA`, October 2026)
+- **Source:** [arXiv:2610.13355v1](https://arxiv.org/abs/2610.13355) (`math.NA`, October 2026)
 
 ## Source & Attribution
 

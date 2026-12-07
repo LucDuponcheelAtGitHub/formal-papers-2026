@@ -2,18 +2,19 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Regina S. Burachik, Bethany I. Caldwell, C.
    Yalçın Kaya, Walaa M. Moursi, "Best Approximation Optimal Control for Infeasible Double
-   Integrator and Douglas--Rachford Algorithm", arXiv:2602.07851,
-   https://arxiv.org/abs/2602.07851. Original paper copyright (c) 2026 the author(s), licensed
+   Integrator and Douglas--Rachford Algorithm", arXiv:2602.07851v2,
+   https://arxiv.org/abs/2602.07851v2. Original paper copyright (c) 2026 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
    statements and proofs translated and formalized in Lean 4; no endorsement by the original
    authors is implied. See README.md.
 -/
 
-public import PaperLib.Analysis.ODE.Caratheodory
 public import Mathlib.Analysis.InnerProductSpace.PiL2
+public import Mathlib.MeasureTheory.Function.AbsolutelyContinuous
 public import Mathlib.MeasureTheory.Function.L2Space
 
+import PaperLib.Analysis.ODE.Caratheodory
 import Mathlib.Analysis.InnerProductSpace.ProdL2
 import Mathlib.MeasureTheory.Integral.IntervalIntegral.FundThmCalculus
 import TauCeti.MeasureTheory.Function.L2Space
@@ -24,9 +25,9 @@ import TauCeti.MeasureTheory.Integral.IntervalIntegral.CauchySchwarz
 # Sobolev Space $W^{1,2}([0, 1]; \mathbb{R}^q)$ and Control Space $L^2([0, 1]; \mathbb{R}^m)$
 
 Foundational Hilbert spaces on the compact time horizon `[0, 1]` from Section 2.1
-(`\label{sec:review}`, lines 219–229) of Burachik--Caldwell--Kaya--Moursi
+(lines 219–229) of Burachik--Caldwell--Kaya--Moursi
 (*Best Approximation Optimal Control for Infeasible Double Integrator and Douglas--Rachford
-Algorithm*, `arXiv:2602.07851`):
+Algorithm*, `arXiv:2602.07851v2`):
 
 1. `unitIntervalMeasure` and `L2Control m`: the Lebesgue measure restricted to `[0, 1]` and the
    real Hilbert space $L^2([0, 1]; \mathbb{R}^m)$.
@@ -38,21 +39,21 @@ Algorithm*, `arXiv:2602.07851`):
 
 ## Main declarations
 
-* `Papers.«arxiv-2602.07851».unitIntervalMeasure`
-* `Papers.«arxiv-2602.07851».L2Control`
-* `Papers.«arxiv-2602.07851».SobolevW12`
-* `Papers.«arxiv-2602.07851».SobolevW12.norm_sq_eq`, `Papers.«arxiv-2602.07851».SobolevW12.norm_eq`,
-  `Papers.«arxiv-2602.07851».SobolevW12.inner_eq`, `Papers.«arxiv-2602.07851».SobolevW12.eval`
-* `Papers.«arxiv-2602.07851».exists_sobolevW12_of_absolutelyContinuousOnInterval`
+* `Papers.arxiv_2602_07851.unitIntervalMeasure`
+* `Papers.arxiv_2602_07851.L2Control`
+* `Papers.arxiv_2602_07851.SobolevW12`
+* `Papers.arxiv_2602_07851.SobolevW12.norm_sq_eq`, `Papers.arxiv_2602_07851.SobolevW12.norm_eq`,
+  `Papers.arxiv_2602_07851.SobolevW12.inner_eq`, `Papers.arxiv_2602_07851.SobolevW12.eval`
+* `Papers.arxiv_2602_07851.exists_sobolevW12_of_absolutelyContinuousOnInterval`
 
 ## Source correspondence
 
-* `infeasible_DI.tex`, Section `\label{sec:review}` (lines 219–229):
+* `infeasible_DI.tex`, Section 2.1 (lines 219–229):
   definition of $\mathcal{L}^2([0, 1]; \mathbb{R}^m)$ and $W^{1,2}([0, 1]; \mathbb{R}^q)$ with
   norm $\|z\|_{W^{1,2}} := (\|z\|_{\mathcal{L}^2}^2 + \|\dot{z}\|_{\mathcal{L}^2}^2)^{1/2}$.
 -/
 
-@[expose] public section
+public section
 
 open Filter MeasureTheory Set Topology
 open scoped ENNReal InnerProductSpace
@@ -64,7 +65,7 @@ namespace Papers.arxiv_2602_07851
 section UnitIntervalAndL2
 
 /-- Lebesgue measure restricted to the compact time horizon `[0, 1]`. -/
-noncomputable def unitIntervalMeasure : Measure ℝ :=
+@[expose] noncomputable def unitIntervalMeasure : Measure ℝ :=
   volume.restrict (Icc (0 : ℝ) 1)
 
 /-- Definitional unfolding of `unitIntervalMeasure`. -/
@@ -402,14 +403,15 @@ lemma toL2_smul (c : ℝ) (z : SobolevW12 q) : (c • z).toL2 = c • z.toL2 := 
   rw [hcz, hsmul, Pi.smul_apply, hz, smul_apply]
 
 /-- Linear embedding of `SobolevW12 q` into `WithLp 2 (L2Control q × L2Control q)`. -/
-noncomputable def toL2Prod (z : SobolevW12 q) : WithLp 2 (L2Control q × L2Control q) :=
+@[expose] noncomputable def toL2Prod (z : SobolevW12 q) :
+    WithLp 2 (L2Control q × L2Control q) :=
   WithLp.toLp 2 (z.toL2, z.derivLp)
 
 lemma toL2Prod_def (z : SobolevW12 q) :
     toL2Prod z = WithLp.toLp 2 (z.toL2, z.derivLp) := rfl
 
 /-- Linear map version of `SobolevW12.toL2Prod`. -/
-noncomputable def toL2ProdLinearMap :
+@[expose] noncomputable def toL2ProdLinearMap :
     SobolevW12 q →ₗ[ℝ] WithLp 2 (L2Control q × L2Control q) where
   toFun := toL2Prod
   map_add' z₁ z₂ := by
@@ -558,7 +560,11 @@ noncomputable def eval (t : ℝ) (ht : t ∈ Icc (0 : ℝ) 1) :
 
 @[simp]
 lemma eval_apply (t : ℝ) (ht : t ∈ Icc (0 : ℝ) 1) (z : SobolevW12 q) :
-    eval t ht z = z t := rfl
+    eval t ht z = z t := by
+  have h : eval t ht z = z.toContinuousMap ⟨t, ht⟩ := by
+    unfold eval
+    exact coe_apply_mem z ht
+  exact h.trans (coe_apply_mem z ht).symm
 
 noncomputable instance instCompleteSpace : CompleteSpace (SobolevW12 q) :=
   UniformSpace.complete_of_cauchySeq_tendsto fun u hu ↦ by

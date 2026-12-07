@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Inês Aniceto, Job Feldbrugge, Christopher
    J. Howls, "Which Saddles Contribute? The South-East Rule for Multidimensional Integrals",
-   arXiv:2606.28271 (v1), https://arxiv.org/abs/2606.28271. Original paper copyright (c) 2026
+   arXiv:2606.28271 (v2), https://arxiv.org/abs/2606.28271. Original paper copyright (c) 2026
    the author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/),
    provided without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
    Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
@@ -19,7 +19,7 @@ public import Mathlib.Topology.Order.IntermediateValue
 # Quantitative Complex and Real Root Localization Helpers
 
 This module provides reusable root-localization and polynomial-factorization lemmas for the
-saddle-point examples of `arXiv:2606.28271v1` under standard Lean axioms.
+saddle-point examples of `arXiv:2606.28271v2` under standard Lean axioms.
 
 ## Main declarations
 

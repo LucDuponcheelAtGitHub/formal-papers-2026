@@ -20,15 +20,15 @@ import Mathlib.Tactic.Positivity
 /-!
 # Section 2 Reductions (`arXiv:2602.05356`)
 
-This module formalizes the three propositions of Section 2 (`\label{setup}`, `main.tex:211-284`):
+This module formalizes the three propositions of Section 2 (`main.tex:211-284`):
 
-* **Proposition 1** (`\label{prop:epsilon-to-ba}`, `main.tex:226-232`): extending any `ε`-BA
+* **Proposition 3** (`main.tex:226-232`): extending any `ε`-BA
   protocol to full BA via one all-to-all dissemination round and majority vote when
   `ε ∈ (0, 1/2)` and `f < n (1/2 - ε)`.
-* **Proposition 2** (`\label{prop:extractable-to-ba}`, `main.tex:266-273`): extending any finitely
+* **Proposition 4** (`main.tex:266-273`): extending any finitely
   terminating Extractable BA protocol to full authenticated BA via one all-to-all dissemination
   round followed by applying the extraction function.
-* **Proposition 3** (`\label{prop:reduction}`, `main.tex:277-283`): reducing Extractable BA on `n`
+* **Proposition 5** (`main.tex:277-283`): reducing Extractable BA on `n`
   processors to `ε`-BA on a committee of size `m = ⌊f / (1/3 - ε)⌋ + 1` with communication
   complexity `C(m) + m`.
 -/
@@ -78,7 +78,7 @@ private theorem card_filter_notMem_add {P : Type*} [Fintype P] [DecidableEq P] (
     ext j; simp
   rw [h1, card_sdiff_add_card_eq_card (subset_univ F), card_univ]
 
-/-! ### Proposition 1 (`\label{prop:epsilon-to-ba}`, `main.tex:226-232`) -/
+/-! ### Proposition 3 (`main.tex:226-232`) -/
 
 /-- Extend an `R`-round `ε`-BA protocol `π` to an `(R + 1)`-round BA protocol by adding a single
 all-to-all dissemination round and majority vote (`main.tex:226-228`). -/
@@ -128,7 +128,7 @@ private theorem epsilonToBA_state_fst {P S M : Type*} [Fintype P] [DecidableEq P
     · change π.send r j ((epsilonToBA π R).state F adv x r j).1 i = _
       rw [hprev j]
 
-/-- **Proposition 1 (`\label{prop:epsilon-to-ba}`, `main.tex:226-232`)**: for `ε ∈ (0, 1/2)` and
+/-- **Proposition 3 (`main.tex:226-232`)**: for `ε ∈ (0, 1/2)` and
 `f < n (1/2 - ε)`, any `R`-round protocol for `ε`-BA extends to an `(R + 1)`-round protocol for
 full Byzantine Agreement. -/
 theorem prop_epsilon_to_ba {P S M : Type*} [Fintype P] [DecidableEq P]
@@ -225,7 +225,7 @@ theorem prop_epsilon_to_ba {P S M : Type*} [Fintype P] [DecidableEq P]
     obtain ⟨v, hv, hval⟩ := hmain F hF adv x
     rw [hv i hi, hval b hb]
 
-/-! ### Proposition 2 (`\label{prop:extractable-to-ba}`, `main.tex:266-273`) -/
+/-! ### Proposition 4 (`main.tex:266-273`) -/
 
 /-- Unwrap an optional authenticated dissemination transmission into a list of contained
 messages (`bundle ms` yields `ms`; any other `some m` yields `[m]`; `none` yields `[]`). -/
@@ -447,7 +447,7 @@ theorem mem_extractableToBA_log_iff {P S : Type*} [Fintype P] [DecidableEq P]
               extractableToBA_state_fst π extract tStar F adv x r' hrlt.le j]
             exact hrecv
 
-/-- **Proposition 2 (`\label{prop:extractable-to-ba}`, `main.tex:266-273`)**: any finitely
+/-- **Proposition 4 (`main.tex:266-273`)**: any finitely
 terminating protocol for Extractable BA extends to a full authenticated BA protocol by adding a
 single all-to-all dissemination round followed by applying `extract`. -/
 theorem prop_extractable_to_ba {P S : Type*} [Fintype P] [DecidableEq P]
@@ -614,9 +614,9 @@ theorem prop_extractable_to_ba {P S : Type*} [Fintype P] [DecidableEq P]
     obtain ⟨v, hv, hval⟩ := hmain F hF adv x hadv
     rw [hv i hi, hval b hb]
 
-/-! ### Proposition 3 (`\label{prop:reduction}`, `main.tex:277-283`) -/
+/-! ### Proposition 5 (`main.tex:277-283`) -/
 
-/-- Committee size `m = ⌊f / (1/3 - ε)⌋ + 1` in Proposition 3 (`main.tex:278`). -/
+/-- Committee size `m = ⌊f / (1/3 - ε)⌋ + 1` in Proposition 5 (`main.tex:278`). -/
 @[expose] noncomputable def committeeSize (ε : ℝ) (f : ℕ) : ℕ :=
   Nat.floor ((f : ℝ) / (1 / 3 - ε)) + 1
 
@@ -726,7 +726,7 @@ private theorem reductionToExtractableBA_send_none {S : Type*} {n m : ℕ}
   change (if hi' : i.val < m then _ else none) = none
   split_ifs <;> rfl
 
-/-- Extraction function for Proposition 3 (`main.tex:282-283`): given `M`, count distinct committee
+/-- Extraction function for Proposition 5 (`main.tex:282-283`): given `M`, count distinct committee
 members with signed outputs in `M`; if at least `m - f` distinct committee members have signed
 outputs in `M`, return the majority signed bit, else return `none` (empty string). -/
 noncomputable def reductionExtract {n m : ℕ} (hm_le : m ≤ n) (f : ℕ)
@@ -801,7 +801,7 @@ private theorem reductionToExtractableBA_state {S : Type*} {n m : ℕ}
       simp only [Fin.val_castLE, Fin.eta]
       cases π.send r u (π.state Fc advc xc r u) j <;> rfl
 
-/-- **Proposition 3 (`\label{prop:reduction}`, `main.tex:277-283`)**: for `ε ∈ (0, 1/3)` and
+/-- **Proposition 5 (`main.tex:277-283`)**: for `ε ∈ (0, 1/3)` and
 `f < n (1/3 - ε)`, if `ε`-BA on `m = ⌊f / (1/3 - ε)⌋ + 1` processors can be solved in `R` rounds
 with communication complexity at most `C`, then Extractable BA on `n` processors can be solved with
 finite termination bound `R + 1` and communication complexity at most `C + m`. -/
@@ -857,15 +857,6 @@ theorem prop_reduction {S : Type*} {ε : ℝ} {n f R C : ℕ}
           simp at hmem
     · rw [reductionToExtractableBA_send_of_ge hm_pos hm_le π R r j i _ hj_lt] at hmem
       simp at hmem
-  have hsilent : ∀ (F : Finset (Fin n)) adv x r, R + 1 ≤ r → ∀ j ∉ F, ∀ i,
-      πE.send r j (πE.state F adv x r j) i = none := by
-    intro F adv x r hr j _ i
-    by_cases hj_lt : j.val < committeeSize ε f
-    · cases πE.state F adv x r j with
-      | none => exact reductionToExtractableBA_send_none hm_pos hm_le π R r j i
-      | some s =>
-        exact reductionToExtractableBA_send_some_gt hm_pos hm_le π (by omega) j i hj_lt s
-    · exact reductionToExtractableBA_send_of_ge hm_pos hm_le π R r j i _ hj_lt
   have hcore :
       ∀ (F : Finset (Fin n)), F.card ≤ f →
         ∀ (adv : ℕ → Fin n → Fin n → Option (AuthMsg (Fin n))) (x : Fin n → Bool),
@@ -1051,7 +1042,7 @@ theorem prop_reduction {S : Type*} {ε : ℝ} {n f R C : ℕ}
       have hm_real : (0 : ℝ) < committeeSize ε f :=
         Nat.cast_pos.mpr (lt_of_lt_of_le Nat.zero_lt_one hm_pos)
       positivity
-  refine ⟨⟨hws, hsilent, ?_, ?_, ?_⟩, ?_⟩
+  refine ⟨⟨hws, ?_, ?_, ?_⟩, ?_⟩
   · intro F hF adv x hadv M₁ M₂ h12 h2a
     obtain ⟨v, hex, _, _⟩ := hcore F hF adv x hadv
     change OptionPrefix (extract M₁) (extract M₂)

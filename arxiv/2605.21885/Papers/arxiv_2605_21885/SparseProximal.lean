@@ -21,12 +21,12 @@ import Mathlib.Analysis.InnerProductSpace.Calculus
 /-!
 # Sparse CP Optimization, ISTA Majorization-Minimization, Golub-Kahan Hybrid Reduction, and PGS
 
-Formalization of Section 3.1 (Tensor Rank via Sparse Optimization, Eq. `\label{prob}`, Eq.
-`\label{alphahOPT}`, Majorization-Minimization / Iterative Soft Thresholding Algorithm, and Flexible
-Hybrid / Golub-Kahan bidiagonalization reduction) and Section 4.3 Algorithm 2 (`\label{alg:pgs}`,
-Proximal Gradient-Sparse and `PGS+ALSk`) of Jiang and Navasca (2026), `arXiv:2605.21885`:
+Formalization of Section 3.1 (Tensor Rank via Sparse Optimization, Eq. (12a), Eq. (13),
+Majorization-Minimization / Iterative Soft Thresholding Algorithm, and Flexible Hybrid /
+Golub-Kahan bidiagonalization reduction) and Section 4.3 Algorithm 2 (Proximal Gradient-Sparse
+and `PGS+ALSk`) of Jiang and Navasca (2026), `arXiv:2605.21885`:
 
-1. **Sparse CP objective and smooth gradient (`\label{prob}`, `\label{alphahOPT}`)**:
+1. **Sparse CP objective and smooth gradient (Eq. (12a), Eq. (13))**:
    `SparseProximal.cpSmoothLoss`, `SparseProximal.cpSparseObj`, `SparseProximal.cpNormObj`,
    `SparseProximal.cpSmoothLoss_eq_half_frobeniusNorm_sq`,
    `SparseProximal.hasGradientAt_cpSmoothLoss`, and Lipschitz gradient bound
@@ -40,12 +40,15 @@ Proximal Gradient-Sparse and `PGS+ALSk`) of Jiang and Navasca (2026), `arXiv:260
 3. **Flexible hybrid reweighting and Golub-Kahan bidiagonalization reduction**:
    `SparseProximal.hybridReweightedObj`, `SparseProximal.hybridHatObj`,
    `SparseProximal.hybridReweightedObj_eq_hybridHatObj`,
-   `SparseProximal.golubKahanReducedSqObj`, `SparseProximal.golubKahanReducedNormObj`,
+   `SparseProximal.golubKahanReducedObj`, `SparseProximal.hybrid_subspace_reduction_iff`,
+   `SparseProximal.hybridTikhonovObj`, `SparseProximal.hybridTikhonovHatObj`,
+   `SparseProximal.hybridTikhonovObj_eq_hybridTikhonovHatObj`,
+   `SparseProximal.golubKahanReducedNormObj`,
    `SparseProximal.sq_norm_design_sub_target_eq_golubKahan`,
    `SparseProximal.hybrid_subspace_reduction_sq_iff`,
    `SparseProximal.hybrid_subspace_reduction_norm_iff`, and tridiagonal normal-equation
-   structure for bidiagonal `M_k`.
-4. **Proximal Gradient-Sparse (Algorithm 2 `\label{alg:pgs}`) & `PGS+ALSk`**:
+   structure `SparseProximal.golubKahan_tridiagonal_normal_eq` for lower bidiagonal `M_k`.
+4. **Proximal Gradient-Sparse (Algorithm 2) & `PGS+ALSk`**:
    `SparseProximal.pgsStep`, `SparseProximal.pgsIter`, `SparseProximal.estimatedRank`,
    `SparseProximal.pgsAlsK`, monotone objective descent `SparseProximal.cpSparseObj_pgsStep_le`,
    and concrete `2 × 2 × 2` rank-selection and Golub-Kahan witnesses.
@@ -62,19 +65,24 @@ Proximal Gradient-Sparse and `PGS+ALSk`) of Jiang and Navasca (2026), `arXiv:260
   `SparseProximal.istaAlphaStep_apply_eq_zero_iff`, `SparseProximal.l0Norm_istaAlphaStep_le`.
 * `SparseProximal.hybridReweightedObj`, `SparseProximal.hybridHatObj`,
   `SparseProximal.hybridReweightedObj_eq_hybridHatObj`,
+  `SparseProximal.golubKahanReducedObj`, `SparseProximal.hybrid_subspace_reduction_iff`,
+  `SparseProximal.hybridTikhonovObj`, `SparseProximal.hybridTikhonovHatObj`,
+  `SparseProximal.hybridTikhonovObj_eq_hybridTikhonovHatObj`,
   `SparseProximal.golubKahanReducedNormObj`,
   `SparseProximal.sq_norm_design_sub_target_eq_golubKahan`,
   `SparseProximal.hybrid_subspace_reduction_sq_iff`,
-  `SparseProximal.hybrid_subspace_reduction_norm_iff`.
+  `SparseProximal.hybrid_subspace_reduction_norm_iff`,
+  `SparseProximal.golubKahan_tridiagonal_normal_eq`.
 * `SparseProximal.pgsStep`, `SparseProximal.pgsIter`, `SparseProximal.estimatedRank`,
   `SparseProximal.pgsAlsK`, `SparseProximal.cpSparseObj_pgsStep_le`,
   `SparseProximal.exists_ista_rank_recovery_fin_two`,
+  `SparseProximal.exists_pgsStep_descent_fin_two`,
   `SparseProximal.exists_golubKahan_reduction_witness`.
 
 ## Source correspondence
 
 Corresponds to `main.tex` (`arXiv:2605.21885`, dated 2026-05-21):
-* Section 3.1, Eq. `\label{prob}` & `\label{alphahOPT}` (lines 230-245):
+* Section 3.1, Eq. (12a) & Eq. (13) (lines 230-245):
   `SparseProximal.cpSmoothLoss`, `SparseProximal.cpSparseObj`, `SparseProximal.cpNormObj`,
   `SparseProximal.cpSmoothLoss_eq_half_frobeniusNorm_sq`,
   `SparseProximal.hasGradientAt_cpSmoothLoss`.
@@ -85,32 +93,34 @@ Corresponds to `main.tex` (`arXiv:2605.21885`, dated 2026-05-21):
 * Section 3.1, Flexible Hybrid & Golub-Kahan bidiagonalization (lines 255-263):
   `SparseProximal.hybridReweightedObj`, `SparseProximal.hybridHatObj`,
   `SparseProximal.hybridReweightedObj_eq_hybridHatObj`,
+  `SparseProximal.golubKahanReducedObj`, `SparseProximal.hybrid_subspace_reduction_iff`,
+  `SparseProximal.hybridTikhonovObj`, `SparseProximal.hybridTikhonovHatObj`,
   `SparseProximal.sq_norm_design_sub_target_eq_golubKahan`,
   `SparseProximal.hybrid_subspace_reduction_sq_iff`,
-  `SparseProximal.hybrid_subspace_reduction_norm_iff`.
-* Section 4.3, Algorithm 2 `\label{alg:pgs}` and `PGS+ALSk` (lines 283-325):
+  `SparseProximal.hybrid_subspace_reduction_norm_iff`,
+  `SparseProximal.golubKahan_tridiagonal_normal_eq`.
+* Section 4.3, Algorithm 2 and `PGS+ALSk` (lines 283-325):
   `SparseProximal.pgsStep`, `SparseProximal.pgsIter`, `SparseProximal.estimatedRank`,
   `SparseProximal.pgsAlsK`, `SparseProximal.cpSparseObj_pgsStep_le`.
 
-See `Papers/arxiv_2605_21885/README.md` for formalization notes.
+See `README.md` for formalization notes.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2605_21885.SparseProximal
 
 open Filter
 open scoped InnerProductSpace Matrix
 
-/-! ### 1. Sparse CP Objective (`\label{prob}`, `\label{alphahOPT}`) and Exact Gradient -/
+/-! ### 1. Sparse CP Objective (Eq. (12a), Eq. (13)) and Exact Gradient -/
 
 section SparseCPObjective
 
 variable {I J K R : ℕ}
 
 /-- Smooth quadratic data-fidelity term
-`f(α) = (1 / 2) * ‖Qᵀ *ᵥ α - t‖₂² = (1 / 2) * ‖T - [α; X, Y, Z]_R‖_F²` in Eq.
-`\label{alphahOPT}`. -/
+`f(α) = (1 / 2) * ‖Qᵀ *ᵥ α - t‖₂² = (1 / 2) * ‖T - [α; X, Y, Z]_R‖_F²` in Eq. (13). -/
 noncomputable def cpSmoothLoss (T : TensorCP.Tensor3 I J K) (X : Matrix (Fin I) (Fin R) ℝ)
     (Y : Matrix (Fin J) (Fin R) ℝ) (Z : Matrix (Fin K) (Fin R) ℝ)
     (α : EuclideanSpace ℝ (Fin R)) : ℝ :=
@@ -121,7 +131,7 @@ theorem cpSmoothLoss_def (T : TensorCP.Tensor3 I J K) (X : Matrix (Fin I) (Fin R
     (α : EuclideanSpace ℝ (Fin R)) :
     cpSmoothLoss T X Y Z α =
       (1 / 2 : ℝ) * ‖(TensorCP.cpDesignMatrix X Y Z)ᵀ.toEuclideanLin α - TensorCP.vec3 T‖ ^ 2 :=
-  rfl
+  (rfl)
 
 /-- Exact equality between `cpSmoothLoss` and
 `(1 / 2) * Matrix.frobeniusNorm (T - [α; X, Y, Z]_R) ^ 2`. -/
@@ -133,7 +143,7 @@ theorem cpSmoothLoss_eq_half_frobeniusNorm_sq (T : TensorCP.Tensor3 I J K)
   rw [cpSmoothLoss_def, TensorCP.frobeniusNorm_sub_cpReconstruct3_sq]
 
 /-- Composite sparse CP objective `F(α) = cpSmoothLoss T X Y Z α + lam * EuclideanSpace.l1Norm α`
-for the LASSO weight subproblem `\label{alphahOPT}`. -/
+for the LASSO weight subproblem Eq. (13). -/
 noncomputable def cpSparseObj (T : TensorCP.Tensor3 I J K) (X : Matrix (Fin I) (Fin R) ℝ)
     (Y : Matrix (Fin J) (Fin R) ℝ) (Z : Matrix (Fin K) (Fin R) ℝ) (lam : ℝ)
     (α : EuclideanSpace ℝ (Fin R)) : ℝ :=
@@ -142,10 +152,10 @@ noncomputable def cpSparseObj (T : TensorCP.Tensor3 I J K) (X : Matrix (Fin I) (
 theorem cpSparseObj_def (T : TensorCP.Tensor3 I J K) (X : Matrix (Fin I) (Fin R) ℝ)
     (Y : Matrix (Fin J) (Fin R) ℝ) (Z : Matrix (Fin K) (Fin R) ℝ) (lam : ℝ)
     (α : EuclideanSpace ℝ (Fin R)) :
-    cpSparseObj T X Y Z lam α = cpSmoothLoss T X Y Z α + lam * EuclideanSpace.l1Norm α := rfl
+    cpSparseObj T X Y Z lam α = cpSmoothLoss T X Y Z α + lam * EuclideanSpace.l1Norm α := (rfl)
 
-/-- Non-squared Frobenius-plus-`ℓ₁` objective `‖T - [α; X, Y, Z]_R‖_F + lam * ‖α‖₁` in Eq.
-`\label{prob}`. -/
+/-- Non-squared Frobenius-plus-`ℓ₁` objective `‖T - [α; X, Y, Z]_R‖_F + lam * ‖α‖₁` in
+Eq. (12a). -/
 noncomputable def cpNormObj (T : TensorCP.Tensor3 I J K) (X : Matrix (Fin I) (Fin R) ℝ)
     (Y : Matrix (Fin J) (Fin R) ℝ) (Z : Matrix (Fin K) (Fin R) ℝ) (lam : ℝ)
     (α : EuclideanSpace ℝ (Fin R)) : ℝ :=
@@ -157,7 +167,7 @@ theorem cpNormObj_def (T : TensorCP.Tensor3 I J K) (X : Matrix (Fin I) (Fin R) �
     (α : EuclideanSpace ℝ (Fin R)) :
     cpNormObj T X Y Z lam α =
       Matrix.frobeniusNorm (T - TensorCP.cpReconstruct3 α.ofLp X Y Z) +
-        lam * EuclideanSpace.l1Norm α := rfl
+        lam * EuclideanSpace.l1Norm α := (rfl)
 
 /-- Exact Euclidean gradient of `cpSmoothLoss`:
 `∇_α f(α) = Q *ᵥ (Qᵀ *ᵥ α - t)`, matching `(αᵀ Q - t) Qᵀ` in Section 3.1 (line 244). -/
@@ -172,7 +182,7 @@ theorem cpSmoothLossGrad_def (T : TensorCP.Tensor3 I J K) (X : Matrix (Fin I) (F
     (α : EuclideanSpace ℝ (Fin R)) :
     cpSmoothLossGrad T X Y Z α =
       (TensorCP.cpDesignMatrix X Y Z).toEuclideanLin
-        ((TensorCP.cpDesignMatrix X Y Z)ᵀ.toEuclideanLin α - TensorCP.vec3 T) := rfl
+        ((TensorCP.cpDesignMatrix X Y Z)ᵀ.toEuclideanLin α - TensorCP.vec3 T) := (rfl)
 
 private lemma inner_cpDesignMatrix_toEuclideanLin (X : Matrix (Fin I) (Fin R) ℝ)
     (Y : Matrix (Fin J) (Fin R) ℝ) (Z : Matrix (Fin K) (Fin R) ℝ)
@@ -268,7 +278,7 @@ theorem cpQuadraticMajorizer_def (T : TensorCP.Tensor3 I J K) (X : Matrix (Fin I
     (α₀ α : EuclideanSpace ℝ (Fin R)) :
     cpQuadraticMajorizer T X Y Z τ α₀ α =
       cpSmoothLoss T X Y Z α₀ + ⟪cpSmoothLossGrad T X Y Z α₀, α - α₀⟫_ℝ +
-        (τ / 2) * ‖α - α₀‖ ^ 2 := rfl
+        (τ / 2) * ‖α - α₀‖ ^ 2 := (rfl)
 
 @[simp, grind =] theorem cpQuadraticMajorizer_self (T : TensorCP.Tensor3 I J K)
     (X : Matrix (Fin I) (Fin R) ℝ) (Y : Matrix (Fin J) (Fin R) ℝ) (Z : Matrix (Fin K) (Fin R) ℝ)
@@ -327,7 +337,7 @@ theorem istaAlphaStep_def (T : TensorCP.Tensor3 I J K) (X : Matrix (Fin I) (Fin 
     (Y : Matrix (Fin J) (Fin R) ℝ) (Z : Matrix (Fin K) (Fin R) ℝ) (τ lam : ℝ)
     (α₀ : EuclideanSpace ℝ (Fin R)) :
     istaAlphaStep T X Y Z τ lam α₀ =
-      EuclideanSpace.softThreshold (lam / τ) (α₀ - (1 / τ) • cpSmoothLossGrad T X Y Z α₀) := rfl
+      EuclideanSpace.softThreshold (lam / τ) (α₀ - (1 / τ) • cpSmoothLossGrad T X Y Z α₀) := (rfl)
 
 private lemma mmSurrogate_eq_scaled_proximal (T : TensorCP.Tensor3 I J K)
     (X : Matrix (Fin I) (Fin R) ℝ) (Y : Matrix (Fin J) (Fin R) ℝ) (Z : Matrix (Fin K) (Fin R) ℝ)
@@ -436,35 +446,35 @@ section FlexibleHybridGolubKahan
 
 variable {I J K R k : ℕ}
 
-/-- Flexible hybrid `L_k`-reweighted squared objective
-`‖Qᵀ α - t‖₂² + lam * ‖L_k α‖₂²` (lines 255-257). -/
+/-- Flexible hybrid `L_k`-reweighted objective
+`‖Qᵀ α - t‖₂² + lam * ‖L_k α‖₂` (matching `main.tex:255-257` literally). -/
 noncomputable def hybridReweightedObj (T : TensorCP.Tensor3 I J K) (X : Matrix (Fin I) (Fin R) ℝ)
     (Y : Matrix (Fin J) (Fin R) ℝ) (Z : Matrix (Fin K) (Fin R) ℝ)
     (L : Matrix (Fin R) (Fin R) ℝ) (lam : ℝ) (α : EuclideanSpace ℝ (Fin R)) : ℝ :=
   ‖(TensorCP.cpDesignMatrix X Y Z)ᵀ.toEuclideanLin α - TensorCP.vec3 T‖ ^ 2 +
-    lam * ‖L.toEuclideanLin α‖ ^ 2
+    lam * ‖L.toEuclideanLin α‖
 
 theorem hybridReweightedObj_def (T : TensorCP.Tensor3 I J K) (X : Matrix (Fin I) (Fin R) ℝ)
     (Y : Matrix (Fin J) (Fin R) ℝ) (Z : Matrix (Fin K) (Fin R) ℝ)
     (L : Matrix (Fin R) (Fin R) ℝ) (lam : ℝ) (α : EuclideanSpace ℝ (Fin R)) :
     hybridReweightedObj T X Y Z L lam α =
       ‖(TensorCP.cpDesignMatrix X Y Z)ᵀ.toEuclideanLin α - TensorCP.vec3 T‖ ^ 2 +
-        lam * ‖L.toEuclideanLin α‖ ^ 2 := rfl
+        lam * ‖L.toEuclideanLin α‖ := (rfl)
 
 /-- Transformed hybrid objective in `αHat = L_k α`:
-`‖Qᵀ L_k⁻¹ αHat - t‖₂² + lam * ‖αHat‖₂²` (lines 256-258). -/
+`‖Qᵀ L_k⁻¹ αHat - t‖₂² + lam * ‖αHat‖₂` (matching `main.tex:256-258` literally). -/
 noncomputable def hybridHatObj (T : TensorCP.Tensor3 I J K) (X : Matrix (Fin I) (Fin R) ℝ)
     (Y : Matrix (Fin J) (Fin R) ℝ) (Z : Matrix (Fin K) (Fin R) ℝ)
     (L : Matrix (Fin R) (Fin R) ℝ) (lam : ℝ) (αHat : EuclideanSpace ℝ (Fin R)) : ℝ :=
   ‖(TensorCP.cpDesignMatrix X Y Z)ᵀ.toEuclideanLin (L⁻¹.toEuclideanLin αHat) -
-      TensorCP.vec3 T‖ ^ 2 + lam * ‖αHat‖ ^ 2
+      TensorCP.vec3 T‖ ^ 2 + lam * ‖αHat‖
 
 theorem hybridHatObj_def (T : TensorCP.Tensor3 I J K) (X : Matrix (Fin I) (Fin R) ℝ)
     (Y : Matrix (Fin J) (Fin R) ℝ) (Z : Matrix (Fin K) (Fin R) ℝ)
     (L : Matrix (Fin R) (Fin R) ℝ) (lam : ℝ) (αHat : EuclideanSpace ℝ (Fin R)) :
     hybridHatObj T X Y Z L lam αHat =
       ‖(TensorCP.cpDesignMatrix X Y Z)ᵀ.toEuclideanLin (L⁻¹.toEuclideanLin αHat) -
-          TensorCP.vec3 T‖ ^ 2 + lam * ‖αHat‖ ^ 2 := rfl
+          TensorCP.vec3 T‖ ^ 2 + lam * ‖αHat‖ := (rfl)
 
 private lemma toEuclideanLin_mul_apply {m n p : Type*} [Fintype n] [DecidableEq n]
     [Fintype p] [DecidableEq p] (A : Matrix m n ℝ) (B : Matrix n p ℝ)
@@ -493,6 +503,63 @@ theorem hybridReweightedObj_eq_hybridHatObj (T : TensorCP.Tensor3 I J K)
       toEuclideanLin_one_apply]
   rw [hmul]
 
+/-- Standard squared-penalty Tikhonov / IRLS flexible hybrid objective
+`‖Qᵀ α - t‖₂² + lam * ‖L_k α‖₂²`. -/
+noncomputable def hybridTikhonovObj (T : TensorCP.Tensor3 I J K) (X : Matrix (Fin I) (Fin R) ℝ)
+    (Y : Matrix (Fin J) (Fin R) ℝ) (Z : Matrix (Fin K) (Fin R) ℝ)
+    (L : Matrix (Fin R) (Fin R) ℝ) (lam : ℝ) (α : EuclideanSpace ℝ (Fin R)) : ℝ :=
+  ‖(TensorCP.cpDesignMatrix X Y Z)ᵀ.toEuclideanLin α - TensorCP.vec3 T‖ ^ 2 +
+    lam * ‖L.toEuclideanLin α‖ ^ 2
+
+theorem hybridTikhonovObj_def (T : TensorCP.Tensor3 I J K) (X : Matrix (Fin I) (Fin R) ℝ)
+    (Y : Matrix (Fin J) (Fin R) ℝ) (Z : Matrix (Fin K) (Fin R) ℝ)
+    (L : Matrix (Fin R) (Fin R) ℝ) (lam : ℝ) (α : EuclideanSpace ℝ (Fin R)) :
+    hybridTikhonovObj T X Y Z L lam α =
+      ‖(TensorCP.cpDesignMatrix X Y Z)ᵀ.toEuclideanLin α - TensorCP.vec3 T‖ ^ 2 +
+        lam * ‖L.toEuclideanLin α‖ ^ 2 := (rfl)
+
+/-- Transformed squared-penalty Tikhonov / IRLS objective in `αHat = L_k α`:
+`‖Qᵀ L_k⁻¹ αHat - t‖₂² + lam * ‖αHat‖₂²`. -/
+noncomputable def hybridTikhonovHatObj (T : TensorCP.Tensor3 I J K) (X : Matrix (Fin I) (Fin R) ℝ)
+    (Y : Matrix (Fin J) (Fin R) ℝ) (Z : Matrix (Fin K) (Fin R) ℝ)
+    (L : Matrix (Fin R) (Fin R) ℝ) (lam : ℝ) (αHat : EuclideanSpace ℝ (Fin R)) : ℝ :=
+  ‖(TensorCP.cpDesignMatrix X Y Z)ᵀ.toEuclideanLin (L⁻¹.toEuclideanLin αHat) -
+      TensorCP.vec3 T‖ ^ 2 + lam * ‖αHat‖ ^ 2
+
+theorem hybridTikhonovHatObj_def (T : TensorCP.Tensor3 I J K) (X : Matrix (Fin I) (Fin R) ℝ)
+    (Y : Matrix (Fin J) (Fin R) ℝ) (Z : Matrix (Fin K) (Fin R) ℝ)
+    (L : Matrix (Fin R) (Fin R) ℝ) (lam : ℝ) (αHat : EuclideanSpace ℝ (Fin R)) :
+    hybridTikhonovHatObj T X Y Z L lam αHat =
+      ‖(TensorCP.cpDesignMatrix X Y Z)ᵀ.toEuclideanLin (L⁻¹.toEuclideanLin αHat) -
+          TensorCP.vec3 T‖ ^ 2 + lam * ‖αHat‖ ^ 2 := (rfl)
+
+/-- **Change-of-variables equivalence (`αHat = L_k α`) for `hybridTikhonovObj`**: when
+`IsUnit L`, substituting `α = L⁻¹ αHat` identifies `hybridTikhonovObj` with
+`hybridTikhonovHatObj`. -/
+theorem hybridTikhonovObj_eq_hybridTikhonovHatObj (T : TensorCP.Tensor3 I J K)
+    (X : Matrix (Fin I) (Fin R) ℝ) (Y : Matrix (Fin J) (Fin R) ℝ) (Z : Matrix (Fin K) (Fin R) ℝ)
+    {L : Matrix (Fin R) (Fin R) ℝ} (hL : IsUnit L) (lam : ℝ)
+    (αHat : EuclideanSpace ℝ (Fin R)) :
+    hybridTikhonovObj T X Y Z L lam (L⁻¹.toEuclideanLin αHat) =
+      hybridTikhonovHatObj T X Y Z L lam αHat := by
+  rw [hybridTikhonovObj_def, hybridTikhonovHatObj_def]
+  have hmul : L.toEuclideanLin (L⁻¹.toEuclideanLin αHat) = αHat := by
+    rw [← toEuclideanLin_mul_apply,
+      Matrix.mul_nonsing_inv L ((Matrix.isUnit_iff_isUnit_det L).mp hL),
+      toEuclideanLin_one_apply]
+  rw [hmul]
+
+/-- Golub-Kahan projected `(k + 1) × k` objective with squared residual and unsquared penalty
+`‖M_k y - β₁ e₁‖₂² + lam * ‖y‖₂`, matching the literal penalty convention of `main.tex:257`. -/
+noncomputable def golubKahanReducedObj (M : Matrix (Fin (k + 1)) (Fin k) ℝ) (β₁ lam : ℝ)
+    (y : EuclideanSpace ℝ (Fin k)) : ℝ :=
+  ‖M.toEuclideanLin y - EuclideanSpace.single 0 β₁‖ ^ 2 + lam * ‖y‖
+
+theorem golubKahanReducedObj_def (M : Matrix (Fin (k + 1)) (Fin k) ℝ) (β₁ lam : ℝ)
+    (y : EuclideanSpace ℝ (Fin k)) :
+    golubKahanReducedObj M β₁ lam y =
+      ‖M.toEuclideanLin y - EuclideanSpace.single 0 β₁‖ ^ 2 + lam * ‖y‖ := (rfl)
+
 /-- Golub-Kahan projected `(k + 1) × k` non-squared objective
 `‖M_k y - β₁ e₁‖₂ + lam * ‖y‖₂` (line 260). -/
 noncomputable def golubKahanReducedNormObj (M : Matrix (Fin (k + 1)) (Fin k) ℝ) (β₁ lam : ℝ)
@@ -502,7 +569,7 @@ noncomputable def golubKahanReducedNormObj (M : Matrix (Fin (k + 1)) (Fin k) ℝ
 theorem golubKahanReducedNormObj_def (M : Matrix (Fin (k + 1)) (Fin k) ℝ) (β₁ lam : ℝ)
     (y : EuclideanSpace ℝ (Fin k)) :
     golubKahanReducedNormObj M β₁ lam y =
-      ‖M.toEuclideanLin y - EuclideanSpace.single 0 β₁‖ + lam * ‖y‖ := rfl
+      ‖M.toEuclideanLin y - EuclideanSpace.single 0 β₁‖ + lam * ‖y‖ := (rfl)
 
 private lemma inner_toEuclideanLin_transpose_apply {m n : Type*} [Fintype m] [DecidableEq m]
     [Fintype n] [DecidableEq n] (A : Matrix m n ℝ)
@@ -563,11 +630,42 @@ theorem sq_norm_design_sub_target_eq_golubKahan (T : TensorCP.Tensor3 I J K)
   rw [hdecomp, norm_sub_sq_real, horth, norm_orthonormal_cols_toEuclideanLin hU]
   ring
 
+/-- **Exact Golub-Kahan subspace reduction for the literal `main.tex:257` objective**:
+under `IsUnit L`, `Uᵀ * U = 1`, `Vᵀ * V = 1`, `Z_k = L⁻¹ * V`, `Qᵀ * Z_k = U * M_k`, and
+`Uᵀ *ᵥ t = β₁ e₁`, `y` minimizes `golubKahanReducedObj M β₁ lam` iff `Z_k y` minimizes
+`hybridReweightedObj T X Y Z L lam` over the subspace `Set.range Zk.toEuclideanLin`. -/
+theorem hybrid_subspace_reduction_iff (T : TensorCP.Tensor3 I J K)
+    (X : Matrix (Fin I) (Fin R) ℝ) (Y : Matrix (Fin J) (Fin R) ℝ) (Z : Matrix (Fin K) (Fin R) ℝ)
+    (L : Matrix (Fin R) (Fin R) ℝ) (V : Matrix (Fin R) (Fin k) ℝ)
+    (U : Matrix (Fin I × Fin J × Fin K) (Fin (k + 1)) ℝ)
+    (M : Matrix (Fin (k + 1)) (Fin k) ℝ) (β₁ lam : ℝ)
+    (hL : IsUnit L) (hU : Uᵀ * U = 1) (hV : Vᵀ * V = 1)
+    (hGK : (TensorCP.cpDesignMatrix X Y Z)ᵀ * (L⁻¹ * V) = U * M)
+    (ht : Uᵀ.toEuclideanLin (TensorCP.vec3 T) = EuclideanSpace.single 0 β₁)
+    (y : EuclideanSpace ℝ (Fin k)) :
+    IsMinOn (golubKahanReducedObj M β₁ lam) Set.univ y ↔
+      IsMinOn (hybridReweightedObj T X Y Z L lam)
+        (Set.range (L⁻¹ * V).toEuclideanLin) ((L⁻¹ * V).toEuclideanLin y) := by
+  let Zk := L⁻¹ * V
+  let c := ‖TensorCP.vec3 T - U.toEuclideanLin (EuclideanSpace.single 0 β₁)‖ ^ 2
+  have hval (z : EuclideanSpace ℝ (Fin k)) :
+      hybridReweightedObj T X Y Z L lam (Zk.toEuclideanLin z) =
+        golubKahanReducedObj M β₁ lam z + c := by
+    rw [hybridReweightedObj_def, golubKahanReducedObj_def,
+      sq_norm_design_sub_target_eq_golubKahan T X Y Z Zk U M β₁ hU hGK ht z,
+      norm_L_mulVec_Z_mulVec hL hV z]
+    dsimp only [c]; ring
+  simp only [IsMinOn, IsMinFilter, Filter.eventually_principal, Set.mem_univ, forall_true_left,
+    Set.mem_range, forall_exists_index, forall_apply_eq_imp_iff]
+  refine ⟨fun h z ↦ ?_, fun h z ↦ ?_⟩
+  · rw [hval y, hval z]; linarith [h z]
+  · have hz := h z; rw [hval y, hval z] at hz; linarith
+
 /-- **Exact Golub-Kahan Tikhonov subspace reduction (lines 257-262)**:
 under `IsUnit L`, `Uᵀ * U = 1`, `Vᵀ * V = 1`, `Z_k = L⁻¹ * V`, `Qᵀ * Z_k = U * M_k`, and
 `Uᵀ *ᵥ t = β₁ e₁`, `y` minimizes the projected `(k + 1) × k` Tikhonov objective
 `M.tikhonovObjective (EuclideanSpace.single 0 β₁) lam` iff `Z_k y` minimizes
-`hybridReweightedObj T X Y Z L lam` over the subspace `Set.range Zk.toEuclideanLin`. -/
+`hybridTikhonovObj T X Y Z L lam` over the subspace `Set.range Zk.toEuclideanLin`. -/
 theorem hybrid_subspace_reduction_sq_iff (T : TensorCP.Tensor3 I J K)
     (X : Matrix (Fin I) (Fin R) ℝ) (Y : Matrix (Fin J) (Fin R) ℝ) (Z : Matrix (Fin K) (Fin R) ℝ)
     (L : Matrix (Fin R) (Fin R) ℝ) (V : Matrix (Fin R) (Fin k) ℝ)
@@ -578,14 +676,14 @@ theorem hybrid_subspace_reduction_sq_iff (T : TensorCP.Tensor3 I J K)
     (ht : Uᵀ.toEuclideanLin (TensorCP.vec3 T) = EuclideanSpace.single 0 β₁)
     (y : EuclideanSpace ℝ (Fin k)) :
     IsMinOn (M.tikhonovObjective (EuclideanSpace.single 0 β₁) lam) Set.univ y ↔
-      IsMinOn (hybridReweightedObj T X Y Z L lam)
+      IsMinOn (hybridTikhonovObj T X Y Z L lam)
         (Set.range (L⁻¹ * V).toEuclideanLin) ((L⁻¹ * V).toEuclideanLin y) := by
   let Zk := L⁻¹ * V
   let c := ‖TensorCP.vec3 T - U.toEuclideanLin (EuclideanSpace.single 0 β₁)‖ ^ 2
   have hval (z : EuclideanSpace ℝ (Fin k)) :
-      hybridReweightedObj T X Y Z L lam (Zk.toEuclideanLin z) =
+      hybridTikhonovObj T X Y Z L lam (Zk.toEuclideanLin z) =
         M.tikhonovObjective (EuclideanSpace.single 0 β₁) lam z + c := by
-    rw [hybridReweightedObj_def, Matrix.tikhonovObjective_def,
+    rw [hybridTikhonovObj_def, Matrix.tikhonovObjective_def,
       sq_norm_design_sub_target_eq_golubKahan T X Y Z Zk U M β₁ hU hGK ht z,
       norm_L_mulVec_Z_mulVec hL hV z]
     dsimp only [c]; ring
@@ -634,26 +732,30 @@ theorem hybrid_subspace_reduction_norm_iff (T : TensorCP.Tensor3 I J K)
       norm_L_mulVec_Z_mulVec hL hV z] at hz
     exact hz
 
-/-- When `M_k` is upper (or lower) bidiagonal, its normal-equation Gram matrix `M_kᵀ * M_k` is
-tridiagonal. -/
+/-- When `M_k : Matrix (Fin (k + 1)) (Fin k) ℝ` is lower bidiagonal (the standard rectangular
+Golub-Kahan bidiagonal shape), both normal-equation Gram matrices `M_kᵀ * M_k` and `M_k * M_kᵀ`
+are tridiagonal. -/
 theorem golubKahan_tridiagonal_normal_eq {M : Matrix (Fin (k + 1)) (Fin k) ℝ}
-    (hM : M.IsUpperBidiagonal) : (Mᵀ * M).IsTridiagonal ∧ (M * Mᵀ).IsTridiagonal :=
-  ⟨hM.isTridiagonal_transpose_mul_self, hM.isTridiagonal_mul_transpose_self⟩
+    (hM : M.IsLowerBidiagonal) : (Mᵀ * M).IsTridiagonal ∧ (M * Mᵀ).IsTridiagonal := by
+  have hMt : Mᵀ.IsUpperBidiagonal :=
+    Matrix.isLowerBidiagonal_transpose_iff.mp (by simpa using hM)
+  exact ⟨by simpa using hMt.isTridiagonal_mul_transpose_self,
+    by simpa using hMt.isTridiagonal_transpose_mul_self⟩
 
 end FlexibleHybridGolubKahan
 
-/-! ### 4. Proximal Gradient-Sparse (Algorithm 2 `\label{alg:pgs}`) and `PGS+ALSk` -/
+/-! ### 4. Proximal Gradient-Sparse (Algorithm 2) and `PGS+ALSk` -/
 
 section AlgorithmPGS
 
 variable {I J K R : ℕ}
 
-/-- State tuple `(X, Y, Z, α)` for Algorithm 2 (`\label{alg:pgs}`, Proximal Gradient-Sparse). -/
+/-- State tuple `(X, Y, Z, α)` for Algorithm 2 (Proximal Gradient-Sparse). -/
 abbrev PGSState (I J K R : ℕ) :=
   Matrix (Fin I) (Fin R) ℝ × Matrix (Fin J) (Fin R) ℝ × Matrix (Fin K) (Fin R) ℝ ×
     EuclideanSpace ℝ (Fin R)
 
-/-- One sweep of Algorithm 2 (`\label{alg:pgs}`): updates `X`, `Y`, `Z` via ALS least-squares
+/-- One sweep of Algorithm 2: updates `X`, `Y`, `Z` via ALS least-squares
 steps on the scaled factor matrices `X * diag(α)`, `Y * diag(α)`, `Z * diag(α)` and updates
 `α` via `istaAlphaStep` with step-curvature `τ`. -/
 noncomputable def pgsStep (T : TensorCP.Tensor3 I J K) (τ lam : ℝ)
@@ -665,25 +767,58 @@ noncomputable def pgsStep (T : TensorCP.Tensor3 I J K) (τ lam : ℝ)
   let α' := istaAlphaStep T X' Y' Z' τ lam st.2.2.2
   (X', Y', Z', α')
 
-/-- `n`-step iterate of Algorithm 2 (`\label{alg:pgs}`). -/
+/-- Definitional expansion of `SparseProximal.pgsStep`. -/
+theorem pgsStep_def (T : TensorCP.Tensor3 I J K) (τ lam : ℝ) (st : PGSState I J K R) :
+    pgsStep T τ lam st =
+      let D := Matrix.diagonal st.2.2.2.ofLp
+      let X' := TensorCP.alsMode1Update T (st.2.1 * D) st.2.2.1
+      let Y' := TensorCP.alsMode2Update T X' (st.2.2.1 * D)
+      let Z' := TensorCP.alsMode3Update T X' (Y' * D)
+      let α' := istaAlphaStep T X' Y' Z' τ lam st.2.2.2
+      (X', Y', Z', α') := (rfl)
+
+/-- First factor component of `SparseProximal.pgsStep` (independent of `τ` and `lam`). -/
+theorem pgsStep_fst (T : TensorCP.Tensor3 I J K) (τ lam : ℝ) (st : PGSState I J K R) :
+    (pgsStep T τ lam st).1 =
+      TensorCP.alsMode1Update T (st.2.1 * Matrix.diagonal st.2.2.2.ofLp) st.2.2.1 := (rfl)
+
+/-- Second factor component of `SparseProximal.pgsStep` (independent of `τ` and `lam`). -/
+theorem pgsStep_snd_fst (T : TensorCP.Tensor3 I J K) (τ lam : ℝ) (st : PGSState I J K R) :
+    (pgsStep T τ lam st).2.1 =
+      TensorCP.alsMode2Update T (pgsStep T τ lam st).1
+        (st.2.2.1 * Matrix.diagonal st.2.2.2.ofLp) := (rfl)
+
+/-- Third factor component of `SparseProximal.pgsStep` (independent of `τ` and `lam`). -/
+theorem pgsStep_snd_snd_fst (T : TensorCP.Tensor3 I J K) (τ lam : ℝ) (st : PGSState I J K R) :
+    (pgsStep T τ lam st).2.2.1 =
+      TensorCP.alsMode3Update T (pgsStep T τ lam st).1
+        ((pgsStep T τ lam st).2.1 * Matrix.diagonal st.2.2.2.ofLp) := (rfl)
+
+/-- Weight-vector component of `SparseProximal.pgsStep`. -/
+theorem pgsStep_snd_snd_snd (T : TensorCP.Tensor3 I J K) (τ lam : ℝ) (st : PGSState I J K R) :
+    (pgsStep T τ lam st).2.2.2 =
+      istaAlphaStep T (pgsStep T τ lam st).1 (pgsStep T τ lam st).2.1
+        (pgsStep T τ lam st).2.2.1 τ lam st.2.2.2 := (rfl)
+
+/-- `n`-step iterate of Algorithm 2. -/
 noncomputable def pgsIter (T : TensorCP.Tensor3 I J K) (τ lam : ℝ)
     (init : PGSState I J K R) : ℕ → PGSState I J K R
   | 0 => init
   | n + 1 => pgsStep T τ lam (pgsIter T τ lam init n)
 
 @[simp, grind =] theorem pgsIter_zero (T : TensorCP.Tensor3 I J K) (τ lam : ℝ)
-    (init : PGSState I J K R) : pgsIter T τ lam init 0 = init := rfl
+    (init : PGSState I J K R) : pgsIter T τ lam init 0 = init := (rfl)
 
 @[simp, grind =] theorem pgsIter_succ (T : TensorCP.Tensor3 I J K) (τ lam : ℝ)
     (init : PGSState I J K R) (n : ℕ) :
-    pgsIter T τ lam init (n + 1) = pgsStep T τ lam (pgsIter T τ lam init n) := rfl
+    pgsIter T τ lam init (n + 1) = pgsStep T τ lam (pgsIter T τ lam init n) := (rfl)
 
-/-- Estimated tensor rank `R = ‖α‖₀` returned by Algorithm 2 (`\label{alg:pgs}`, line 323). -/
+/-- Estimated tensor rank `R = ‖α‖₀` returned by Algorithm 2 (line 323). -/
 noncomputable def estimatedRank (α : EuclideanSpace ℝ (Fin R)) : ℕ :=
   EuclideanSpace.l0Norm α
 
 theorem estimatedRank_def (α : EuclideanSpace ℝ (Fin R)) :
-    estimatedRank α = EuclideanSpace.l0Norm α := rfl
+    estimatedRank α = EuclideanSpace.l0Norm α := (rfl)
 
 /-- Combined `PGS+ALSk` refinement (Section 4.3, lines 284-285): given the PGS weight vector `α`
 with estimated rank `R_est = estimatedRank α` and `k ≥ 1`, runs `n_als` sweeps of ALS at target
@@ -697,6 +832,14 @@ noncomputable def pgsAlsK (T : TensorCP.Tensor3 I J K) (α : EuclideanSpace ℝ 
       Matrix (Fin J) (Fin (estimatedRank α + (k - 1))) ℝ ×
       Matrix (Fin K) (Fin (estimatedRank α + (k - 1))) ℝ :=
   TensorCP.alsIter T init n_als
+
+/-- Definitional expansion of `SparseProximal.pgsAlsK`. -/
+theorem pgsAlsK_def (T : TensorCP.Tensor3 I J K) (α : EuclideanSpace ℝ (Fin R)) (k : ℕ)
+    (init : Matrix (Fin I) (Fin (estimatedRank α + (k - 1))) ℝ ×
+      Matrix (Fin J) (Fin (estimatedRank α + (k - 1))) ℝ ×
+      Matrix (Fin K) (Fin (estimatedRank α + (k - 1))) ℝ)
+    (n_als : ℕ) :
+    pgsAlsK T α k init n_als = TensorCP.alsIter T init n_als := (rfl)
 
 private lemma cpReconstruct3_mul_diagonal_left (α : Fin R → ℝ)
     (X : Matrix (Fin I) (Fin R) ℝ) (Y : Matrix (Fin J) (Fin R) ℝ) (Z : Matrix (Fin K) (Fin R) ℝ) :
@@ -722,7 +865,7 @@ private lemma cpReconstruct3_mul_diagonal_right (α : Fin R → ℝ)
   rw [TensorCP.mat3LinearEquiv_apply, TensorCP.mat3LinearEquiv_apply,
     TensorCP.mat3_cpReconstruct3_ones, TensorCP.mat3_cpReconstruct3]
 
-/-- **Monotone composite objective descent of a full PGS sweep (Algorithm 2 `\label{alg:pgs}`)**:
+/-- **Monotone composite objective descent of a full PGS sweep (Algorithm 2)**:
 when `0 < τ`, `‖Q_newᵀ‖² ≤ τ`, and `0 ≤ lam`, `pgsStep T τ lam st` never increases
 `cpSparseObj T X Y Z lam α`. -/
 theorem cpSparseObj_pgsStep_le (T : TensorCP.Tensor3 I J K) {τ lam : ℝ} (hτ : 0 < τ)
@@ -772,11 +915,13 @@ section Witnesses
 
 /-- **Concrete `2 × 2 × 2` ISTA rank-selection witness**: starting from rank-`2` factors where
 component `0` matches the rank-`1` tensor `e₀ ∘ e₀ ∘ e₀` and component `1` is zero, one ISTA step
-with `τ = 2`, `lam = 1 / 2`, and `α₀ = ![1, 1 / 8]` shrinks component `1` to `0` while keeping
-component `0` nonzero, recovering exact estimated rank `estimatedRank α₁ = 1 < 2`. -/
+with `τ = 2`, `lam = 1 / 2`, and `α₀ = ![1, 1 / 8]` (so `estimatedRank α₀ = 2` and `T ≠ 0`) shrinks
+component `1` to `0` while keeping component `0` nonzero, recovering exact estimated rank
+`estimatedRank α₁ = 1 < 2`. -/
 theorem exists_ista_rank_recovery_fin_two :
     ∃ (T : TensorCP.Tensor3 2 2 2) (X Y Z : Matrix (Fin 2) (Fin 2) ℝ)
       (α₀ α₁ : EuclideanSpace ℝ (Fin 2)),
+      T ≠ 0 ∧ estimatedRank α₀ = 2 ∧
       α₁ = istaAlphaStep T X Y Z 2 (1 / 2) α₀ ∧
       α₁ 0 ≠ 0 ∧ α₁ 1 = 0 ∧ estimatedRank α₁ = 1 ∧
       cpSparseObj T X Y Z (1 / 2) α₁ ≤ cpSparseObj T X Y Z (1 / 2) α₀ := by
@@ -812,6 +957,16 @@ theorem exists_ista_rank_recovery_fin_two :
     simp only [PiLp.sub_apply, PiLp.smul_apply, smul_eq_mul, hgrad1, mul_zero, sub_zero, α₀,
       Matrix.cons_val_one]
     norm_num
+  have hTne : T ≠ 0 := by
+    intro h
+    have h0 := congrFun h (TensorCP.idx3 0 0 0)
+    simp [T, TensorCP.cpReconstruct3_apply, e₀] at h0
+  have hrank0 : estimatedRank α₀ = 2 := by
+    classical
+    rw [estimatedRank_def, EuclideanSpace.l0Norm_def]
+    have hfilt : (Finset.univ.filter fun r : Fin 2 ↦ α₀ r ≠ 0) = Finset.univ := by
+      ext r; fin_cases r <;> simp [α₀]
+    rw [hfilt, Finset.card_fin]
   have hrank : estimatedRank α₁ = 1 := by
     classical
     rw [estimatedRank_def, EuclideanSpace.l0Norm_def]
@@ -830,26 +985,33 @@ theorem exists_ista_rank_recovery_fin_two :
       norm_num
       nlinarith [sq_nonneg (v 0), sq_nonneg (v 1)]
     nlinarith [norm_nonneg Qtclm]
-  refine ⟨T, e₀, e₀, e₀, α₀, α₁, rfl, ?_, hα₁1, hrank,
+  refine ⟨T, e₀, e₀, e₀, α₀, α₁, hTne, hrank0, rfl, ?_, hα₁1, hrank,
     cpSparseObj_istaAlphaStep_le T e₀ e₀ e₀ (by norm_num) hLip (by norm_num) α₀⟩
   rw [hα₁0]; norm_num
 
 /-- **Concrete Golub-Kahan subspace reduction witness**: for `k = 1`, `R = 2`, invertible
-diagonal weight `L = diag(2, 1)`, lower bidiagonal `M₁ : Matrix (Fin 2) (Fin 1) ℝ`,
-and `β₁ = 6`, `hybrid_subspace_reduction_sq_iff` reduces the `2`-variable reweighted Tikhonov
-problem to the `1`-variable `2 × 1` bidiagonal problem. -/
+diagonal weight `L = diag(2, 1)`, lower bidiagonal `M₁ : Matrix (Fin 2) (Fin 1) ℝ`
+(with tridiagonal normal-equation Gram matrices `M₁ᵀ * M₁` and `M₁ * M₁ᵀ`), and `β₁ = 6`,
+`hybrid_subspace_reduction_iff` reduces the literal `2`-variable objective `hybridReweightedObj`
+and `hybrid_subspace_reduction_sq_iff` reduces the squared-Tikhonov objective `hybridTikhonovObj`
+to the corresponding `1`-variable `2 × 1` bidiagonal problem. -/
 theorem exists_golubKahan_reduction_witness :
     ∃ (T : TensorCP.Tensor3 1 1 2) (X Y : Matrix (Fin 1) (Fin 2) ℝ)
       (Z : Matrix (Fin 2) (Fin 2) ℝ) (L : Matrix (Fin 2) (Fin 2) ℝ)
       (V : Matrix (Fin 2) (Fin 1) ℝ) (U : Matrix (Fin 1 × Fin 1 × Fin 2) (Fin 2) ℝ)
       (M : Matrix (Fin 2) (Fin 1) ℝ),
       IsUnit L ∧ Uᵀ * U = 1 ∧ Vᵀ * V = 1 ∧ M.IsLowerBidiagonal ∧
+      (Mᵀ * M).IsTridiagonal ∧ (M * Mᵀ).IsTridiagonal ∧
       (TensorCP.cpDesignMatrix X Y Z)ᵀ * (L⁻¹ * V) = U * M ∧
       Uᵀ.toEuclideanLin (TensorCP.vec3 T) = EuclideanSpace.single 0 (6 : ℝ) ∧
-      ∀ y : EuclideanSpace ℝ (Fin 1),
-        IsMinOn (M.tikhonovObjective (EuclideanSpace.single 0 (6 : ℝ)) 1) Set.univ y ↔
+      (∀ y : EuclideanSpace ℝ (Fin 1),
+        IsMinOn (golubKahanReducedObj M 6 1) Set.univ y ↔
           IsMinOn (hybridReweightedObj T X Y Z L 1)
-            (Set.range (L⁻¹ * V).toEuclideanLin) ((L⁻¹ * V).toEuclideanLin y) := by
+            (Set.range (L⁻¹ * V).toEuclideanLin) ((L⁻¹ * V).toEuclideanLin y)) ∧
+      (∀ y : EuclideanSpace ℝ (Fin 1),
+        IsMinOn (M.tikhonovObjective (EuclideanSpace.single 0 (6 : ℝ)) 1) Set.univ y ↔
+          IsMinOn (hybridTikhonovObj T X Y Z L 1)
+            (Set.range (L⁻¹ * V).toEuclideanLin) ((L⁻¹ * V).toEuclideanLin y)) := by
   let X : Matrix (Fin 1) (Fin 2) ℝ := Matrix.of fun _ _ ↦ 1
   let Y : Matrix (Fin 1) (Fin 2) ℝ := Matrix.of fun _ _ ↦ 1
   let Z : Matrix (Fin 2) (Fin 2) ℝ := (6 : ℝ) • 1
@@ -870,6 +1032,10 @@ theorem exists_golubKahan_reduction_witness :
       simp [U, Matrix.mul_apply, Fintype.sum_prod_type]
   have hV : Vᵀ * V = 1 := by
     ext a b; fin_cases a; fin_cases b; simp [V, Matrix.mul_apply]
+  have hM : M.IsLowerBidiagonal :=
+    Matrix.isLowerBidiagonal_transpose_iff.mpr (Matrix.isUpperBidiagonal_rectUpperBidiag _ _)
+  have hMtri : (Mᵀ * M).IsTridiagonal ∧ (M * Mᵀ).IsTridiagonal :=
+    golubKahan_tridiagonal_normal_eq hM
   have hGK : (TensorCP.cpDesignMatrix X Y Z)ᵀ * (L⁻¹ * V) = U * M := by
     ext ⟨i, j, k⟩ c
     fin_cases i; fin_cases j; fin_cases k
@@ -885,9 +1051,154 @@ theorem exists_golubKahan_reduction_witness :
       simp [U, T, TensorCP.vec3_apply, TensorCP.cpReconstruct3_apply, X, Y, Z,
         Matrix.toEuclideanLin, Matrix.toLpLin_apply, Matrix.mulVec, dotProduct,
         Fintype.sum_prod_type, Fin.sum_univ_two]
-  exact ⟨T, X, Y, Z, L, V, U, M, hL, hU, hV,
-    Matrix.isLowerBidiagonal_transpose_iff.mpr (Matrix.isUpperBidiagonal_rectUpperBidiag _ _),
-    hGK, ht, hybrid_subspace_reduction_sq_iff T X Y Z L V U M 6 1 hL hU hV hGK ht⟩
+  exact ⟨T, X, Y, Z, L, V, U, M, hL, hU, hV, hM, hMtri.1, hMtri.2, hGK, ht,
+    hybrid_subspace_reduction_iff T X Y Z L V U M 6 1 hL hU hV hGK ht,
+    hybrid_subspace_reduction_sq_iff T X Y Z L V U M 6 1 hL hU hV hGK ht⟩
+
+open scoped ComplexOrder in
+private lemma pinv_diagProdFinTwo (c : ℝ) (hc : c ≠ 0) :
+    (Matrix.of fun (p : Fin 2 × Fin 2) (r : Fin 2) ↦ if p = (r, r) then c else 0).pinv =
+      Matrix.of fun r (p : Fin 2 × Fin 2) ↦ if p = (r, r) then c⁻¹ else 0 := by
+  let A : Matrix (Fin 2 × Fin 2) (Fin 2) ℝ :=
+    Matrix.of fun p r ↦ if p = (r, r) then c else 0
+  let G : Matrix (Fin 2) (Fin 2 × Fin 2) ℝ :=
+    Matrix.of fun r p ↦ if p = (r, r) then c⁻¹ else 0
+  refine Matrix.pinv_eq_iff_isMoorePenroseInverse.mpr
+    (Matrix.isMoorePenroseInverse_iff.mpr ⟨?_, ?_, ?_, ?_⟩)
+  · ext ⟨k, j⟩ r
+    fin_cases k <;> fin_cases j <;> fin_cases r <;>
+      simp [Matrix.mul_apply, Fin.sum_univ_two, hc]
+  · ext r ⟨k, j⟩
+    fin_cases r <;> fin_cases k <;> fin_cases j <;>
+      simp [Matrix.mul_apply, Fin.sum_univ_two, hc]
+  · refine Matrix.IsHermitian.ext fun ⟨k₁, j₁⟩ ⟨k₂, j₂⟩ ↦ ?_
+    fin_cases k₁ <;> fin_cases j₁ <;> fin_cases k₂ <;> fin_cases j₂ <;>
+      simp [Matrix.mul_apply, Fin.sum_univ_two, hc]
+  · refine Matrix.IsHermitian.ext fun r₁ r₂ ↦ ?_
+    fin_cases r₁ <;> fin_cases r₂ <;>
+      simp [Matrix.mul_apply, hc]
+
+/-- **Concrete `2 × 2 × 2` PGS monotone-descent witness (`cpSparseObj_pgsStep_le`)**:
+starting from the rank-`2` tensor `TensorCP.idTensor3FinTwo` (`T ≠ 0`), initial factors `(1, 1, 1)`,
+and weights `α₀ = ![2, 2]`, one full `pgsStep` with `τ = 1` and `lam = 1 / 2` satisfies the
+step-size bound `‖Q_newᵀ‖² ≤ τ`, instantiates `cpSparseObj_pgsStep_le`, and strictly decreases
+the composite objective `cpSparseObj` from `3` to `25 / 16`. -/
+theorem exists_pgsStep_descent_fin_two :
+    ∃ (T : TensorCP.Tensor3 2 2 2) (τ lam : ℝ) (st₀ st₁ : PGSState 2 2 2 2),
+      T ≠ 0 ∧ 0 < τ ∧ 0 < lam ∧
+      ‖(TensorCP.cpDesignMatrix (pgsStep T τ lam st₀).1 (pgsStep T τ lam st₀).2.1
+        (pgsStep T τ lam st₀).2.2.1)ᵀ.toEuclideanLin.toContinuousLinearMap‖ ^ 2 ≤ τ ∧
+      st₁ = pgsStep T τ lam st₀ ∧
+      cpSparseObj T st₁.1 st₁.2.1 st₁.2.2.1 lam st₁.2.2.2 ≤
+        cpSparseObj T st₀.1 st₀.2.1 st₀.2.2.1 lam st₀.2.2.2 ∧
+      cpSparseObj T st₁.1 st₁.2.1 st₁.2.2.1 lam st₁.2.2.2 <
+        cpSparseObj T st₀.1 st₀.2.1 st₀.2.2.1 lam st₀.2.2.2 := by
+  let T : TensorCP.Tensor3 2 2 2 := TensorCP.idTensor3FinTwo
+  let α₀ : EuclideanSpace ℝ (Fin 2) := WithLp.toLp 2 ![2, 2]
+  let st₀ : PGSState 2 2 2 2 := (1, 1, 1, α₀)
+  let τ : ℝ := 1
+  let lam : ℝ := 1 / 2
+  let st₁ : PGSState 2 2 2 2 := pgsStep T τ lam st₀
+  let D : Matrix (Fin 2) (Fin 2) ℝ := Matrix.diagonal α₀.ofLp
+  let X' : Matrix (Fin 2) (Fin 2) ℝ := Matrix.of fun i r ↦ if i = r then (1 / 2 : ℝ) else 0
+  let Y' : Matrix (Fin 2) (Fin 2) ℝ := 1
+  let Z' : Matrix (Fin 2) (Fin 2) ℝ := 1
+  have hKR1 : TensorCP.khatriRao (1 : Matrix (Fin 2) (Fin 2) ℝ) (1 * D) =
+      Matrix.of fun (p : Fin 2 × Fin 2) (r : Fin 2) ↦ if p = (r, r) then (2 : ℝ) else 0 := by
+    ext ⟨k, j⟩ r
+    fin_cases k <;> fin_cases j <;> fin_cases r <;>
+      simp [TensorCP.khatriRao_apply, D, α₀]
+  have hX' : (pgsStep T τ lam st₀).1 = X' := by
+    rw [pgsStep_fst]
+    change TensorCP.alsMode1Update T (1 * D) 1 = X'
+    ext i r
+    rw [TensorCP.alsMode1Update_apply, hKR1, pinv_diagProdFinTwo 2 (by norm_num)]
+    fin_cases i <;> fin_cases r <;>
+      simp [T, TensorCP.mat1_apply, TensorCP.idTensor3FinTwo_apply, X']
+  have hKR2 : TensorCP.khatriRao (1 * D) X' =
+      Matrix.of fun (p : Fin 2 × Fin 2) (r : Fin 2) ↦ if p = (r, r) then (1 : ℝ) else 0 := by
+    ext ⟨k, i⟩ r
+    fin_cases k <;> fin_cases i <;> fin_cases r <;>
+      simp [TensorCP.khatriRao_apply, D, α₀, X']
+  have hY' : (pgsStep T τ lam st₀).2.1 = Y' := by
+    rw [pgsStep_snd_fst, hX']
+    change TensorCP.alsMode2Update T X' (1 * D) = Y'
+    ext j r
+    rw [TensorCP.alsMode2Update_apply, hKR2, pinv_diagProdFinTwo 1 one_ne_zero]
+    fin_cases j <;> fin_cases r <;>
+      simp [T, TensorCP.mat2_apply, TensorCP.idTensor3FinTwo_apply, Y']
+  have hKR3 : TensorCP.khatriRao (Y' * D) X' =
+      Matrix.of fun (p : Fin 2 × Fin 2) (r : Fin 2) ↦ if p = (r, r) then (1 : ℝ) else 0 := by
+    ext ⟨j, i⟩ r
+    fin_cases j <;> fin_cases i <;> fin_cases r <;>
+      simp [TensorCP.khatriRao_apply, D, α₀, X', Y']
+  have hZ' : (pgsStep T τ lam st₀).2.2.1 = Z' := by
+    rw [pgsStep_snd_snd_fst, hX', hY']
+    change TensorCP.alsMode3Update T X' (Y' * D) = Z'
+    ext k r
+    rw [TensorCP.alsMode3Update_apply, hKR3, pinv_diagProdFinTwo 1 one_ne_zero]
+    fin_cases k <;> fin_cases r <;>
+      simp [T, TensorCP.mat3_apply, TensorCP.idTensor3FinTwo_apply, Z']
+  have hQ' : TensorCP.cpDesignMatrix X' Y' Z' =
+      Matrix.of fun (r : Fin 2) (p : Fin 2 × Fin 2 × Fin 2) ↦
+        if p = (r, r, r) then (1 / 2 : ℝ) else 0 := by
+    ext r ⟨i, j, k⟩
+    fin_cases r <;> fin_cases i <;> fin_cases j <;> fin_cases k <;>
+      simp [TensorCP.cpDesignMatrix_apply, X', Y', Z']
+  let Qtclm := (TensorCP.cpDesignMatrix (pgsStep T τ lam st₀).1 (pgsStep T τ lam st₀).2.1
+    (pgsStep T τ lam st₀).2.2.1)ᵀ.toEuclideanLin.toContinuousLinearMap
+  have hLip : ‖Qtclm‖ ^ 2 ≤ τ := by
+    have hop : ‖Qtclm‖ ≤ 1 := by
+      refine ContinuousLinearMap.opNorm_le_bound _ zero_le_one fun v ↦ ?_
+      rw [one_mul, ← sq_le_sq₀ (norm_nonneg _) (norm_nonneg _),
+        EuclideanSpace.real_norm_sq_eq, EuclideanSpace.real_norm_sq_eq]
+      simp only [Qtclm, hX', hY', hZ', LinearMap.coe_toContinuousLinearMap',
+        Matrix.toEuclideanLin, Matrix.toLpLin_apply, Matrix.mulVec, dotProduct,
+        Matrix.transpose_apply, hQ', Matrix.of_apply, Fintype.sum_prod_type, Fin.sum_univ_two,
+        Fin.isValue]
+      norm_num
+      nlinarith [sq_nonneg (v 0), sq_nonneg (v 1)]
+    dsimp only [τ]
+    nlinarith [norm_nonneg Qtclm]
+  have hle := cpSparseObj_pgsStep_le T (τ := τ) (lam := lam) (by norm_num) (by norm_num) st₀ hLip
+  have hgrad : cpSmoothLossGrad T X' Y' Z' α₀ = 0 := by
+    ext r
+    fin_cases r <;>
+      simp [cpSmoothLossGrad_def, Matrix.toEuclideanLin, Matrix.toLpLin_apply, Matrix.mulVec,
+        dotProduct, hQ', T, TensorCP.vec3_apply, TensorCP.idTensor3FinTwo_apply, α₀,
+        Matrix.vecHead, Matrix.vecTail]
+  have hα' : (pgsStep T τ lam st₀).2.2.2 = WithLp.toLp 2 ![3 / 2, 3 / 2] := by
+    rw [pgsStep_snd_snd_snd, hX', hY', hZ']
+    change istaAlphaStep T X' Y' Z' τ lam α₀ = WithLp.toLp 2 ![3 / 2, 3 / 2]
+    ext r
+    rw [istaAlphaStep_def, EuclideanSpace.softThreshold_apply]
+    simp only [PiLp.sub_apply, PiLp.smul_apply, smul_eq_mul, hgrad, PiLp.zero_apply, mul_zero,
+      sub_zero, τ, lam, α₀, Real.softThreshold_def]
+    fin_cases r <;> norm_num
+  have hTne : T ≠ 0 := by
+    intro h
+    have h0 := congrFun h (TensorCP.idx3 0 0 0)
+    simp [T, TensorCP.idTensor3FinTwo_apply] at h0
+  have hobj0 : cpSparseObj T st₀.1 st₀.2.1 st₀.2.2.1 lam st₀.2.2.2 = 3 := by
+    simp [cpSparseObj_def, cpSmoothLoss_def, EuclideanSpace.l1Norm_def, Matrix.toEuclideanLin,
+      Matrix.toLpLin_apply, Matrix.mulVec, dotProduct, Matrix.transpose_apply,
+      TensorCP.cpDesignMatrix_apply, TensorCP.vec3_apply, TensorCP.idTensor3FinTwo_apply,
+      EuclideanSpace.real_norm_sq_eq, st₀, T, α₀, lam, Fintype.sum_prod_type, Fin.sum_univ_two]
+    norm_num
+  have hobj1 : cpSparseObj T st₁.1 st₁.2.1 st₁.2.2.1 lam st₁.2.2.2 = 25 / 16 := by
+    have hs1 : st₁.1 = X' := hX'
+    have hs2 : st₁.2.1 = Y' := hY'
+    have hs3 : st₁.2.2.1 = Z' := hZ'
+    have hs4 : st₁.2.2.2 = WithLp.toLp 2 ![3 / 2, 3 / 2] := hα'
+    rw [cpSparseObj_def, cpSmoothLoss_def, EuclideanSpace.l1Norm_def, hs1, hs2, hs3, hs4,
+      EuclideanSpace.real_norm_sq_eq]
+    simp [Matrix.toEuclideanLin, Matrix.toLpLin_apply, hQ', T, TensorCP.vec3_apply,
+      TensorCP.idTensor3FinTwo_apply, lam, Fintype.sum_prod_type, Fin.sum_univ_two,
+      Matrix.vecHead, Matrix.vecTail]
+    norm_num
+  refine ⟨T, τ, lam, st₀, st₁, hTne, by norm_num, by norm_num, hLip, rfl, hle, ?_⟩
+  rw [hobj0, hobj1]
+  norm_num
 
 end Witnesses
 

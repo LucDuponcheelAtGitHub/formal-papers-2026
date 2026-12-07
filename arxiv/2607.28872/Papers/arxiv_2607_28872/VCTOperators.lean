@@ -54,11 +54,11 @@ SPH (BFE-SPH), and $\sigma$-coordinate SPH ($\sigma$-SPH).
 
 ## Source correspondence
 
-* `\label{eq:grad_VCT}` (`main.tex`, lines 338–345):
+* Eq. (5) (`main.tex`, lines 338–345):
   `coordinateDeriv_comp_vctMap`, `gradient_comp_vctMap`, `vctDiv`, `physDiv_comp_vctMap`.
-* `\label{eq:lap_VCT}` (`main.tex`, lines 346–372): `projDerivVec`, `vctLapCoeffVec`,
+* Eq. (6) (`main.tex`, lines 346–372): `projDerivVec`, `vctLapCoeffVec`,
   `laplacian_comp_vctMap`.
-* `\label{sec2-2:Applications_of_VCTs}` (`main.tex`, lines 377–410): `esphAlpha`, `esphBeta`,
+* Section 2.2 (`main.tex`, lines 377–410): `esphAlpha`, `esphBeta`,
   `esph_sphere_iff_ellipsoid`, `bfsphAlpha`, `bfsphBeta`, `bfsph_bottom_flattening`,
   `bfesphAlpha`, `bfesphBeta`, `bfesph_bottom_flattening`, `sigmaSphAlpha`, `sigmaSphBeta`,
   `sigmaSph_bottom_flattening`, `sigmaSph_surface_flattening`.

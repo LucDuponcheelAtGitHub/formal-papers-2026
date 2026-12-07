@@ -2,8 +2,8 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Rafael Pass, "The Value of a Prompt: An
-   LLM-Relative Kolmogorov-Complexity Approach", arXiv:2608.16438 (v1),
-   https://arxiv.org/abs/2608.16438v1. Original paper copyright (c) 2026 the author(s), licensed
+   LLM-Relative Kolmogorov-Complexity Approach", arXiv:2608.16438 (v2),
+   https://arxiv.org/abs/2608.16438v2. Original paper copyright (c) 2026 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
    statements and proofs translated and formalized in Lean 4; no endorsement by the original
@@ -21,7 +21,7 @@ import Mathlib.Topology.Algebra.InfiniteSum.ENNReal
 # Prompt Value and Token-Equivalent Reproduction Cost
 
 This module formalizes Section 5 (`\label{sec:tokencost}`, lines 1269–1476) of Rafael Pass,
-*"The Value of a Prompt: An LLM-Relative Kolmogorov-Complexity Approach"* (`arXiv:2608.16438v1`),
+*"The Value of a Prompt: An LLM-Relative Kolmogorov-Complexity Approach"* (`arXiv:2608.16438v2`),
 under standard Lean axioms.
 
 ## Main declarations

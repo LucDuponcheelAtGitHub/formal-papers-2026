@@ -15,7 +15,7 @@ public import Papers.arxiv_2603_14933.Reduction
 /-!
 # Strong Normalization and Closed Normal-Form Shape (Proposition 2)
 
-This module proves **Proposition 2** (`\label{p:strong-normalization}`, `main.tex:467-494`) of
+This module proves **Proposition 2** (`p:strong-normalization`, `main.tex:467-494`) of
 Sebastian Enqvist-Pyk, *From Herbrand schemes to functional interpretation* (`arXiv:2603.14933`),
 for the repaired reduction relation `Step` / `PropStep` (adding projection and function-symbol
 case-commutation rules to the five rules of `main.tex:450-463`):
@@ -1137,7 +1137,7 @@ end
 
 /-! ### Proposition 2: Strong Normalization and Shape of Closed Normal Forms -/
 
-/-- **Proposition 2 (Part 1, strong normalization on terms)** (`\label{p:strong-normalization}`,
+/-- **Proposition 2 (Part 1, strong normalization on terms)** (`p:strong-normalization`,
 `main.tex:467-494`): the repaired reduction relation `Step` is strongly normalizing
 (`Relation.Terminating`) on all well-typed `L⁺`-terms (open or closed). -/
 theorem step_terminating (hL : Nonempty L.Constants) {Γ : List Ty} {U : Ty} :
@@ -1210,7 +1210,7 @@ def ClosedNFShape : ∀ {U : Ty}, Term L [] U → Prop
   | .prod _ _, t => (∃ v w, t = .pair v w) ∨ (∃ A u v, t = .ite A u v)
   | .arrow _ _, t => (∃ w, t = .lam w) ∨ (∃ A u v, t = .ite A u v)
 
-/-- **Proposition 2 (Part 2, closed normal-form shape)** (`\label{p:strong-normalization}`,
+/-- **Proposition 2 (Part 2, closed normal-form shape)** (`p:strong-normalization`,
 `main.tex:469-478`): every closed normal form term of type `U` is either a case distinction
 `[u if A else v]` or has the canonical introduction form for `U`. -/
 theorem closed_normal_form_shape (hL : Nonempty L.Constants) {U : Ty} (t : Term L [] U)

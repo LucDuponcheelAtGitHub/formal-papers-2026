@@ -2,8 +2,8 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Junghoon Seo, "Sharp Stationary Gaussian
-   Approximation for Constant-Stepsize SGD", arXiv:2609.39144 (v1),
-   https://arxiv.org/abs/2609.39144v1. Original paper copyright (c) 2026 the author(s), licensed
+   Approximation for Constant-Stepsize SGD", arXiv:2609.39144 (v2),
+   https://arxiv.org/abs/2609.39144v2. Original paper copyright (c) 2026 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
    statements and proofs translated and formalized in Lean 4; no endorsement by the original
@@ -29,7 +29,7 @@ import TauCeti.Probability.Process.MarkovChain
 Formalization of Appendix E.2 (`app:joint-proof`, `main.tex` L1190--1244),
 `\eqref{eq:absorbing-main}` (`L1196`), `\eqref{eq:stationary-support-main}` (`L1213`), and
 unscaled `Π_α` (`L147`, `L182`, `L1272`) for Junghoon Seo, *Sharp Stationary Gaussian
-Approximation for Constant-Stepsize SGD* (`arXiv:2609.39144v1`):
+Approximation for Constant-Stepsize SGD* (`arXiv:2609.39144v2`):
 
 - **Two-sided chain (`L1192`)**: `twoSidedChainFamily`,
   `isProjectiveMeasureFamily_twoSidedChainFamily`, `twoSidedChainLaw`,

@@ -60,16 +60,18 @@ Vishesh Jain and Duan Tu, *"On graphically local versions of metric embeddings"*
 ## Source correspondence
 
 Anchored to `main.tex` (`arXiv:2608.15779v1`):
-- Corollary 3.5 (`\label[corollary]{cor:l1-embedding}`, lines 783–792):
-  `exists_degree_three_l2_local_distortion_omega_log`.
-- Corollary 3.6 (`\label[corollary]{cor:local-JL}`, lines 796–807 and 823–844):
+- Corollary 3.5 (lines 783–792): `exists_degree_three_l2_local_distortion_omega_log`.
+- Corollary 3.6 (lines 796–807 and 823–844):
   `equivSimpleGraph`, `degree_equivSimpleGraph`,
   `exists_degree_three_isLocalEmbedding_jl_dimension_lower_bound`,
   `exists_degree_three_local_jl_dimension_lower_bound`.
 
 ## Formalization Notes
 
-None.
+See `README.md#formalization-notes`: Corollaries 3.5 and 3.6 state `∀ v : Z, G.degree v ≤ 3`,
+matching the paper's `reductionGraph` construction (which has maximum degree `2` when `N = 2` for
+`2 ≤ n ≤ 8` in Corollary 3.5, and uses a `2`-point degree-`1` fallback in Corollary 3.6's
+bounded-`n` regime, while attaining degree `3` in the asymptotic regime).
 -/
 
 public section

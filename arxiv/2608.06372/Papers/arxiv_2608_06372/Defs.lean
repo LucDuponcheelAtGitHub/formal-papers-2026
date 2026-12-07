@@ -83,19 +83,19 @@ Invariant of Alternating Knots and Links* (`arXiv:2608.06372`,
 ## Source correspondence
 
 Corresponds to `p19_grmat_17d.tex` (`arXiv:2608.06372`),
-Section 2 (`\label{sec:cwr-background}`, lines 344–703):
-* Definitions (lines 349–460): `IsReducedAlternatingLinkDiagram`, `AlternatingLink`, `cbLink`,
-  `cwLink`, `cwr`, `cwrTrimmed`.
-* Theorem 2.4 (`\label{thm:cwr-invariance}`, lines 466–477):
+Section 2 (lines 344–703):
+* Definitions 2.1–2.3 (lines 349–460): `IsReducedAlternatingLinkDiagram`, `AlternatingLink`,
+  `cbLink`, `cwLink`, `cwr`, `cwrTrimmed`.
+* Theorem 2.4 (lines 466–477):
   `cwrPair_eq_of_isReducedAlternatingLinkDiagram`, `cwrPair_eq_of_presents`,
   `cwr_eq_cwrPair_of_presents`, `cwr_reverseLink`, `cwrTrimmed_reverseLink`.
-* Remark 2.6 (`\label{rem:cr-writhe}`, lines 511–529): `eval_pderiv_add_cbLink_two`,
+* Remark 2.6 (lines 511–529): `eval_pderiv_add_cbLink_two`,
   `eval_pderiv_sub_cbLink_two`, `eval_pderiv_add_cwLink_two`, `eval_pderiv_sub_cwLink_two`.
-* Equation (2.1) (`\label{eq:wrp-cwr}`, lines 569–589): `wrp_eq_sum_of_crossingNumber_add_two_le`,
+* Equation (2.1) (lines 569–589): `wrp_eq_sum_of_crossingNumber_add_two_le`,
   `wrp_eq_sum_faceCount_of_presents`, `cwrTrimmed_trefoilLink`, `wrp_trefoilLink`.
-* Equation (2.2) (`\label{eq:mirror-cwr}`, lines 618–629): `cbLink_mirrorLink`, `cwLink_mirrorLink`,
+* Equation (2.2) (lines 618–629): `cbLink_mirrorLink`, `cwLink_mirrorLink`,
   `cwr_mirrorLink`, `wrp_mirrorLink`.
-* Proposition 2.10 (`\label{prop:cwr23}`, lines 676–694): `two_mul_cwr_two_eq_trace_of_presents`,
+* Proposition 2.10 (lines 676–694): `two_mul_cwr_two_eq_trace_of_presents`,
   `six_mul_cwr_three_eq_trace_of_presents`, `cwrRat_two_eq_half_trace_of_presents`,
   `cwrRat_three_eq_sixth_trace_of_presents`.
 

@@ -1,5 +1,7 @@
 # Formalization of arXiv:2611.24628 — *Capacity-Aware Redistribution Control for Mitigation of Cascading Failures in Networks*
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Formalization under standard Lean axioms (`[propext, Classical.choice, Quot.sound]`, with no `sorry` or custom axioms) of Ujjwal Pratap and Christian A. Hans, *Capacity-Aware Redistribution Control for Mitigation of Cascading Failures in Networks*, [arXiv:2611.24628](https://arxiv.org/abs/2611.24628) (`arXiv:2611.24628v1`), built on `Mathlib` and `TauCeti` (`lake build`).
 
 **Scope**: All definitions, models, and analytical results in Sections 2–4 (Propositions 1–3, Theorem 1, Problems 1–2, Example 1, and Remarks 1 and 3), together with the equal and residual-capacity heuristic definitions, uniform-capacity cascade stopping guarantee, and a four-node shared-receiver control witness in Section 5, are formalized in Lean 4. The empirical Python/SciPy/HiGHS Monte Carlo simulations and numerical plots on $10 \times 10$ grid and Barabási–Albert scale-free networks in Section 5 (`fig:simulation-results`) are outside the formalization scope.

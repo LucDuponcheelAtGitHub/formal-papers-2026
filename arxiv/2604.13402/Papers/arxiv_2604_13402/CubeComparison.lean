@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Zixuan Xu, "Affine Subspace Statistics in
-   the Hypercube", arXiv:2604.13402 (v2), https://arxiv.org/abs/2604.13402v2. Original paper
+   the Hypercube", arXiv:2604.13402 (v1), https://arxiv.org/abs/2604.13402v1. Original paper
    copyright (c) 2026 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -23,7 +23,7 @@ import Mathlib.LinearAlgebra.Dimension.RankNullity
 
 This module completes the formalization of the Alon–Axenovich–Goldwasser comparison bounds for
 the axis-aligned subcube intersection statistic $\lambda(d, s)$ cited in Zixuan Xu's
-*Affine Subspace Statistics in the Hypercube* (`arXiv:2604.13402v2`), building on
+*Affine Subspace Statistics in the Hypercube* (`arXiv:2604.13402v1`), building on
 `CubeExtremal` (Item 1) and `CubeTuran` (Item 2).
 
 ## Main declarations
@@ -39,7 +39,7 @@ the axis-aligned subcube intersection statistic $\lambda(d, s)$ cited in Zixuan 
 
 ## Source correspondence
 
-- Zixuan Xu, *Affine Subspace Statistics in the Hypercube*, `arXiv:2604.13402v2`:
+- Zixuan Xu, *Affine Subspace Statistics in the Hypercube*, `arXiv:2604.13402v1`:
   - Section 1.1 (`\label{thm:AAG}` Items 1–5):
     - Item 1 (`CubeExtremal`): `subcubeLimit_eq_one_iff`.
     - Item 2 (`CubeTuran`): `maxSubcubeStat_add_two_le_turan`, `subcubeLimit_le_turan`.

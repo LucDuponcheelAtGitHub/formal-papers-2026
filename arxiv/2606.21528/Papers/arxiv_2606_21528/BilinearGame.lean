@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Motahareh Sohrabi, Jianxin You, Simon
    Lacoste-Julien, Eduard Gorbunov, Gauthier Gidel, "Accelerated and Stable Convergence with
-   Anchored Generalized Optimistic Method", arXiv:2606.21528v1, https://arxiv.org/abs/2606.21528.
+   Anchored Generalized Optimistic Method", arXiv:2606.21528v2, https://arxiv.org/abs/2606.21528.
    Original paper copyright (c) 2026 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -21,10 +21,10 @@ import Mathlib.Analysis.Complex.Basic
 import Mathlib.Analysis.Complex.Norm
 
 /-!
-# Bilinear Game Asymptotics and Negative-Comonotone Benchmark (`arXiv:2606.21528v1`)
+# Bilinear Game Asymptotics and Negative-Comonotone Benchmark (`arXiv:2606.21528v2`)
 
 Formalization of the bilinear asymptotic analysis and negative-comonotonicity benchmark from
-Sohrabi, You, Lacoste-Julien, Gorbunov, and Gidel (`arXiv:2606.21528v1`):
+Sohrabi, You, Lacoste-Julien, Gorbunov, and Gidel (`arXiv:2606.21528v2`):
 
 1. **Bilinear game asymptotic analysis (Appendix A.5, `app:bilinear`, `eq:bilinear-rate`)**:
    - Exact divergence counterexample at `\theta = 1` (`L = 1`, `a = 1`, `b = 2`, `x_0 = (0, 1)`),
@@ -60,7 +60,7 @@ Sohrabi, You, Lacoste-Julien, Gorbunov, and Gidel (`arXiv:2606.21528v1`):
 
 ## Source correspondence
 
-Anchored to the compiled LaTeX source of `arXiv:2606.21528v1`:
+Anchored to the compiled LaTeX source of `arXiv:2606.21528v2`:
 
 - Appendix A.5.
 - Section 6.1 & Appendix C.1.

@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: James Hazelden, Laura Driscoll, Eli
    Shlizerman, Eric Shea-Brown, "The Global Empirical NTK: Self-Referential Bias and
-   Dimensionality of Gradient Descent Learning", arXiv:2605.08746 (v1),
+   Dimensionality of Gradient Descent Learning", arXiv:2605.08746 (v2),
    https://arxiv.org/abs/2605.08746. Original paper copyright (c) 2026 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -27,7 +27,7 @@ import TauCeti.Analysis.Calculus.Gradient
 # Implicit Global-State Models and the Global Empirical Neural Tangent Kernel
 
 This module formalizes the global implicit-constraint framework and operator factorization of
-`arXiv:2605.08746v1` under standard Lean axioms. Given a complete real inner product space $S$
+`arXiv:2605.08746v2` under standard Lean axioms. Given a complete real inner product space $S$
 (the global state space), an input type $X$ (the task input space), a complete real inner product
 space $P$ (the parameter space), a global model constraint $\mathcal{F} : S \to X \to P \to S$
 satisfying $\mathcal{F}(h, x, \theta) = 0$, and a scalar loss $L : S \to \mathbb{R}$, we define:
@@ -82,7 +82,7 @@ satisfying $\mathcal{F}(h, x, \theta) = 0$, and a scalar loss $L : S \to \mathbb
 
 ## Source correspondence
 
-Corresponds to `main_arxiv.tex` (`arXiv:2605.08746v1`), Section 3.1
+Corresponds to `main_arxiv.tex` (`arXiv:2605.08746v2`), Section 3.1
 and Section 3.2:
 - `\label{eqn:implicit}` (`main_arxiv.tex:214-216`): implicit global constraint `F h x θ = 0`.
 - `\label{eqn:pkdef}` (`main_arxiv.tex:242-245`): `stateJacobian`, `paramJacobian`, `propagator`,

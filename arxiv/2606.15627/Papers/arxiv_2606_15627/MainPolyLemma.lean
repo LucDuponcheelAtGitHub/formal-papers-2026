@@ -15,7 +15,7 @@ import TauCeti.Analysis.Convex.Intrinsic
 /-!
 # Main Polyhedral Package Lemma, Facet Reduction, and $\ell^\infty$ Counterexamples
 
-Formalization of Section 3.4 (`\label{lem:mainpoly}`, lines 684–830) from Su Gao and Tianhao Wang,
+Formalization of Section 3.6 (Lemma 3.8, lines 684–830) from Su Gao and Tianhao Wang,
 *Strong Marker Sets for Arbitrary Generating Sets* (`arXiv:2606.15627`), plus Section 4 helpers:
 
 1. **Deduplication & hyperplane thickening**: `isNDimLeMHedron_of_normals_subset`,
@@ -24,21 +24,22 @@ Formalization of Section 3.4 (`\label{lem:mainpoly}`, lines 684–830) from Su G
 3. **Explicit failures of Gao–Wang's `‖v‖_∞` displacement**:
    `not_mainpoly_supNorm_explicit_displacement` (`6D` `7`-facet simplex infimum `(3)` failure) and
    `not_mainpoly_supNorm_box_hausdorff` (`[0, 100]^{50}` Hausdorff `(3)` failure).
-4. **Repaired `\label{lem:mainpoly}` & witness**: `exists_mainpoly_packages` (`‖v‖_2` scaling,
+4. **Repaired Lemma 3.8 & witness**: `exists_mainpoly_packages` (`‖v‖_2` scaling,
    Hausdorff `(3)`, normal provenance) and `exists_two_dim_mainpoly_packages_witness`.
 
 ## Source correspondence
 
-- `SMLAG.tex` (Section 3.4, lines 684–830):
-  `\label{lem:mainpoly}` (lines 691–720) and package assembly (lines 722–830).
+- `SMLAG.tex` (Section 3.6, lines 684–830):
+  Lemma 3.8 (lines 691–720) and package assembly (lines 722–830).
 
 ## Formalization Notes
 
-In `\label{lem:mainpoly}` (`SMLAG.tex`, lines 700, 711–713, 740–753, 813–827), Gao and Wang scale
-facet displacements and the `d`-bound using `‖v‖_∞` instead of `‖v‖_2` (`euclidNorm v`), omitting
-up to a `√n` factor. Both infimum `(3)` (`not_mainpoly_supNorm_explicit_displacement`) and the
-Hausdorff bound needed in Section 4 (`not_mainpoly_supNorm_box_hausdorff`) fail under all literal
-hypotheses; using `euclidNorm v` yields full Hausdorff `(3)` (`exists_mainpoly_packages`).
+In Lemma 3.8 (`SMLAG.tex`, lines 700, 711–713, 740–753, 813–827), Gao and Wang scale facet
+displacements and the `d`-bound using `‖v‖_∞` instead of `‖v‖_2` (`euclidNorm v`), omitting up to
+a `√n` factor. Both infimum `(3)` (`not_mainpoly_supNorm_explicit_displacement`) and the Hausdorff
+bound needed in Section 4 (`not_mainpoly_supNorm_box_hausdorff`) fail for the Step-1 explicit
+`‖v‖_∞` displacement construction under all literal hypotheses; using `euclidNorm v` yields full
+Hausdorff `(3)` (`exists_mainpoly_packages`).
 -/
 
 public section

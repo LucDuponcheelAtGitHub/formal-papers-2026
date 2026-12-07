@@ -1,5 +1,7 @@
 # Formalization of *When Self-Protection Backfires: Adaptive Contact Behavior Expands the Endemic Basin in an Addiction Model with Nonlinear Relapse*
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 ## Formalization Notes
 
 ### Formalization Note 1: Parameter Box in Sentence 2 of Lemma `\ref{lem:m1pos}` (`arXiv:2607.00421v1` v1)

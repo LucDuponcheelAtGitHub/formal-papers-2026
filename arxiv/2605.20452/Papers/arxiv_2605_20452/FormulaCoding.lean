@@ -51,7 +51,7 @@ subtypes `ClosedNAForm`, `MAForm`, and `ClosedMAForm`, together with primitive r
 
 ## Source correspondence
 
-- `ATrans.tex` (`arXiv:2605.20452v1`, Section 2.1, Definitions 2.5
+- `ATrans.tex` (`arXiv:2605.20452v3`, Section 2.1, Definitions 2.5
   and 2.6; Section 2.3, Definition 2.11; Section 3.1, Proposition 3.3; Section 3.2,
   Proposition 3.7).
 

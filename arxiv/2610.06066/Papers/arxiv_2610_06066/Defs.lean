@@ -57,16 +57,12 @@ rescalings.
 
 ## Source correspondence
 
-* `SCL_density_design_SCL_ready_v2_arxiv.tex` (`arXiv:2610.06066`):
-  - Section 2: , ,
-    .
-  - Section 3: , , ,
-    , , , ,
-    .
+* `SCL_density_design_SCL_ready_v2_arxiv.tex` (`arXiv:2610.06066v1`):
+  - Section 2: Eqs. (1)–(3), Proposition 1, Remark 1.
+  - Section 3: Eqs. (4)–(19), Theorem 1, Propositions 2–4, Corollary 1.
   - Section 4: Jordan measurability definition (line 455).
-  - Section 5: , ,
-    .
-  - Section 6: , .
+  - Section 5: Eqs. (23)–(26), Theorem 3.
+  - Section 6: Section 6 setup (`δ_N`, `M_{N,θ}`).
   - Section 7: conformal metric definition (line 595).
 
 ## Formalization Notes
@@ -74,7 +70,7 @@ rescalings.
 None.
 -/
 
-@[expose] public section
+public section
 
 noncomputable section
 
@@ -88,6 +84,7 @@ section DensitySetup
 variable {M : Type*} {p : ℕ}
 
 /-- Parameterized log-affine reference density `ρ_θ(x) = exp ⟪θ, ψ(x)⟫`. -/
+@[expose]
 def density (ψ : M → EuclideanSpace ℝ (Fin p)) (θ : EuclideanSpace ℝ (Fin p)) (x : M) : ℝ :=
   Real.exp (inner ℝ θ (ψ x))
 
@@ -126,6 +123,7 @@ variable {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] [FiniteDimension
   {M : Type*} [TopologicalSpace M] [ChartedSpace H M]
 
 /-- Density-weighted Riemannian measure `μ_θ = ρ_θ dV_g`. -/
+@[expose]
 def weightedMeasure [IsManifold I 1 M] [MeasurableSpace M] [BorelSpace M] [LindelofSpace M]
     [RiemannianBundle (fun x : M ↦ TangentSpace I x)]
     [IsContinuousRiemannianBundle E (fun x : M ↦ TangentSpace I x)] {p : ℕ}
@@ -140,6 +138,7 @@ theorem weightedMeasure_def [IsManifold I 1 M] [MeasurableSpace M] [BorelSpace M
       (TauCeti.riemannianVolume I M).withDensity (fun x ↦ ENNReal.ofReal (density ψ θ x)) := rfl
 
 /-- Density-weighted volume `μ_θ(D) = ∫ x in D, ρ_θ(x) dV_g(x)` of a subset `D ⊆ M`. -/
+@[expose]
 def weightedVolume [IsManifold I 1 M] [MeasurableSpace M] [BorelSpace M] [LindelofSpace M]
     [RiemannianBundle (fun x : M ↦ TangentSpace I x)]
     [IsContinuousRiemannianBundle E (fun x : M ↦ TangentSpace I x)] {p : ℕ}
@@ -153,6 +152,7 @@ theorem weightedVolume_def [IsManifold I 1 M] [MeasurableSpace M] [BorelSpace M]
     weightedVolume (I := I) ψ θ D = ∫ x in D, density ψ θ x ∂TauCeti.riemannianVolume I M := rfl
 
 /-- Baseline divergence `a(x) = div_g f(x)` of the vector field `f`. -/
+@[expose]
 def baseDiv [IsManifold I 2 M]
     [RiemannianBundle (fun x : M ↦ TangentSpace I x)]
     [IsContMDiffRiemannianBundle I 1 E (fun x : M ↦ TangentSpace I x)]
@@ -166,6 +166,7 @@ theorem baseDiv_def [IsManifold I 2 M]
     baseDiv (I := I) f x = TauCeti.Manifold.divergence I f x := rfl
 
 /-- Directional derivative vector `b(x) = L_f ψ(x) = dψ_x(f(x)) ∈ ℝ^p`. -/
+@[expose]
 def baseLie {p : ℕ} (f : (x : M) → TangentSpace I x)
     (ψ : M → EuclideanSpace ℝ (Fin p)) (x : M) : EuclideanSpace ℝ (Fin p) :=
   mvfderiv I ψ x (f x)
@@ -176,6 +177,7 @@ theorem baseLie_def {p : ℕ} (f : (x : M) → TangentSpace I x)
     baseLie (I := I) f ψ x = mvfderiv I ψ x (f x) := rfl
 
 /-- Density divergence `D_θ f(x) = div_g f(x) + ⟪θ, L_f ψ(x)⟫`. -/
+@[expose]
 def densityDiv [IsManifold I 2 M]
     [RiemannianBundle (fun x : M ↦ TangentSpace I x)]
     [IsContMDiffRiemannianBundle I 1 E (fun x : M ↦ TangentSpace I x)] {p : ℕ}
@@ -292,6 +294,7 @@ variable {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] [FiniteDimension
   [IsContMDiffRiemannianBundle I 1 E (fun x : M ↦ TangentSpace I x)]
 
 /-- Certified uniform contraction margin `q_K(θ) = inf_{x ∈ K} (-D_θ f(x))`. -/
+@[expose]
 def contractionMargin {p : ℕ} (f : (x : M) → TangentSpace I x)
     (ψ : M → EuclideanSpace ℝ (Fin p)) (K : Set M) (θ : EuclideanSpace ℝ (Fin p)) : ℝ :=
   sInf ((fun x ↦ -densityDiv (I := I) f ψ θ x) '' K)
@@ -303,18 +306,21 @@ theorem contractionMargin_def {p : ℕ} (f : (x : M) → TangentSpace I x)
 
 /-- Admissible parameter set `A_K(λ) = {θ ∈ Θ | ∀ x ∈ K, D_θ f(x) ≤ -λ}` for a prescribed
 contraction rate `λ`. -/
+@[expose]
 def admissibleSet {p : ℕ} (f : (x : M) → TangentSpace I x)
     (ψ : M → EuclideanSpace ℝ (Fin p)) (Θ : Set (EuclideanSpace ℝ (Fin p)))
     (K : Set M) (lam : ℝ) : Set (EuclideanSpace ℝ (Fin p)) :=
   {θ ∈ Θ | ∀ x ∈ K, densityDiv (I := I) f ψ θ x ≤ -lam}
 
 /-- Optimal constrained contraction margin `q_K^* = sup_{θ ∈ Θ} q_K(θ)`. -/
+@[expose]
 def optimalMargin {p : ℕ} (f : (x : M) → TangentSpace I x)
     (ψ : M → EuclideanSpace ℝ (Fin p)) (K : Set M)
     (Θ : Set (EuclideanSpace ℝ (Fin p))) : ℝ :=
   sSup ((contractionMargin (I := I) f ψ K) '' Θ)
 
 /-- Oscillation `osc_K(h) = sup_{x ∈ K} h(x) - inf_{x ∈ K} h(x)` of a scalar function on `K`. -/
+@[expose]
 def oscillation (K : Set M) (h : M → ℝ) : ℝ :=
   sSup (h '' K) - sInf (h '' K)
 
@@ -324,6 +330,7 @@ theorem oscillation_def (K : Set M) (h : M → ℝ) :
 
 /-- Conditioning-restricted parameter set
 `Θ_{κ_ρ} = {θ ∈ Θ | osc_K(⟪θ, ψ(·)⟫) ≤ log κ_ρ}`. -/
+@[expose]
 def conditioningRestrictedSet {p : ℕ} (ψ : M → EuclideanSpace ℝ (Fin p))
     (Θ : Set (EuclideanSpace ℝ (Fin p))) (K : Set M) (kappa : ℝ) :
     Set (EuclideanSpace ℝ (Fin p)) :=
@@ -331,6 +338,7 @@ def conditioningRestrictedSet {p : ℕ} (ψ : M → EuclideanSpace ℝ (Fin p))
 
 /-- Active point set `X(θ) = {x ∈ K | -a(x) - ⟪θ, b(x)⟫ = q_K(θ)}` attaining the worst-case
 margin at `θ`. -/
+@[expose]
 def activeSet {p : ℕ} (f : (x : M) → TangentSpace I x)
     (ψ : M → EuclideanSpace ℝ (Fin p)) (K : Set M)
     (θ : EuclideanSpace ℝ (Fin p)) : Set M :=
@@ -338,18 +346,21 @@ def activeSet {p : ℕ} (f : (x : M) → TangentSpace I x)
     contractionMargin (I := I) f ψ K θ}
 
 /-- Convex hull `C_K = co{(a(x), b(x)) : x ∈ K} ⊂ ℝ × ℝ^p` of baseline divergence-Lie pairs. -/
+@[expose]
 def momentConvexHull {p : ℕ} (f : (x : M) → TangentSpace I x)
     (ψ : M → EuclideanSpace ℝ (Fin p)) (K : Set M) :
     Set (ℝ × EuclideanSpace ℝ (Fin p)) :=
   convexHull ℝ ((fun x ↦ (baseDiv (I := I) f x, baseLie (I := I) f ψ x)) '' K)
 
 /-- Support function `σ_Θ(y) = sup_{θ ∈ Θ} ⟪θ, y⟫` of a parameter set `Θ ⊂ ℝ^p`. -/
+@[expose]
 def supportFun {p : ℕ} (Θ : Set (EuclideanSpace ℝ (Fin p)))
     (y : EuclideanSpace ℝ (Fin p)) : ℝ :=
   sSup ((fun θ ↦ inner ℝ θ y) '' Θ)
 
 /-- Extended-real lower bound `L_λ ∈ [-∞, +∞]` for feasible exponents in the scalar power
 family `ρ_α = w^α`. -/
+@[expose]
 def lowerPowerBound (f : (x : M) → TangentSpace I x) (w : M → ℝ) (K : Set M) (lam : ℝ) : EReal :=
   sSup ((fun x ↦ (((-lam - baseDiv (I := I) f x) /
       mvfderiv I (fun y ↦ Real.log (w y)) x (f x) : ℝ) : EReal)) ''
@@ -357,12 +368,14 @@ def lowerPowerBound (f : (x : M) → TangentSpace I x) (w : M → ℝ) (K : Set 
 
 /-- Extended-real upper bound `U_λ ∈ [-∞, +∞]` for feasible exponents in the scalar power
 family `ρ_α = w^α`. -/
+@[expose]
 def upperPowerBound (f : (x : M) → TangentSpace I x) (w : M → ℝ) (K : Set M) (lam : ℝ) : EReal :=
   sInf ((fun x ↦ (((-lam - baseDiv (I := I) f x) /
       mvfderiv I (fun y ↦ Real.log (w y)) x (f x) : ℝ) : EReal)) ''
     {x ∈ K | 0 < mvfderiv I (fun y ↦ Real.log (w y)) x (f x)})
 
 /-- Set `I_λ` of finite exponents `α ∈ ℝ` certifying `D_α f ≤ -λ` on `K`. -/
+@[expose]
 def feasiblePowerSet (f : (x : M) → TangentSpace I x) (w : M → ℝ) (K : Set M)
     (lam : ℝ) : Set ℝ :=
   {α : ℝ | ∀ x ∈ K, baseDiv (I := I) f x +
@@ -379,6 +392,7 @@ variable {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] [FiniteDimension
 variable (I M) in
 /-- A compact subset `A ⊆ M` is Jordan measurable when its topological frontier has zero
 Riemannian volume. -/
+@[expose]
 def IsJordanMeasurable [IsManifold I 1 M] [MeasurableSpace M] [BorelSpace M] [LindelofSpace M]
     [RiemannianBundle (fun x : M ↦ TangentSpace I x)]
     [IsContinuousRiemannianBundle E (fun x : M ↦ TangentSpace I x)] (A : Set M) : Prop :=
@@ -393,6 +407,7 @@ theorem isJordanMeasurable_iff [IsManifold I 1 M] [MeasurableSpace M] [BorelSpac
 
 /-- Positive Riemannian Jacobian `J_P(x) = |det dP_x|` of a map `P : M → M` with respect to the
 Riemannian inner product on tangent spaces. -/
+@[expose]
 def discreteJacobian [RiemannianBundle (fun x : M ↦ TangentSpace I x)] (P : M → M) (x : M) : ℝ :=
   LinearMap.normDet (mfderiv I I P x).toLinearMap
 
@@ -405,6 +420,7 @@ theorem discreteJacobian_nonneg [RiemannianBundle (fun x : M ↦ TangentSpace I 
   LinearMap.normDet_nonneg _
 
 /-- Density-weighted discrete Jacobian `J_θ P(x) = J_P(x) ρ_θ(P(x)) / ρ_θ(x)`. -/
+@[expose]
 def weightedDiscreteJacobian [RiemannianBundle (fun x : M ↦ TangentSpace I x)] {p : ℕ}
     (ψ : M → EuclideanSpace ℝ (Fin p)) (θ : EuclideanSpace ℝ (Fin p))
     (P : M → M) (x : M) : ℝ :=
@@ -417,6 +433,7 @@ theorem weightedDiscreteJacobian_def [RiemannianBundle (fun x : M ↦ TangentSpa
       discreteJacobian (I := I) P x * (density ψ θ (P x) / density ψ θ x) := rfl
 
 /-- Log weighted discrete Jacobian `ℓ_θ(x) = log J_θ P(x)`. -/
+@[expose]
 def logWeightedJacobian [RiemannianBundle (fun x : M ↦ TangentSpace I x)] {p : ℕ}
     (ψ : M → EuclideanSpace ℝ (Fin p)) (θ : EuclideanSpace ℝ (Fin p))
     (P : M → M) (x : M) : ℝ :=
@@ -442,6 +459,7 @@ theorem logWeightedJacobian_eq [RiemannianBundle (fun x : M ↦ TangentSpace I x
     log_density, log_density, inner_sub_right]
 
 /-- Discrete-time contraction margin `q_K^P(θ) = inf_{x ∈ K} (-ℓ_θ(x))`. -/
+@[expose]
 def discreteContractionMargin [RiemannianBundle (fun x : M ↦ TangentSpace I x)] {p : ℕ}
     (ψ : M → EuclideanSpace ℝ (Fin p)) (P : M → M) (K : Set M)
     (θ : EuclideanSpace ℝ (Fin p)) : ℝ :=
@@ -455,6 +473,7 @@ theorem discreteContractionMargin_def [RiemannianBundle (fun x : M ↦ TangentSp
 
 omit [TopologicalSpace M] in
 /-- Squared distance `δ_N(x) = dist(x, N)^2` to a subset `N ⊆ M`. -/
+@[expose]
 def sqDistToSet [PseudoMetricSpace M] (N : Set M) (x : M) : ℝ :=
   Metric.infDist x N ^ 2
 
@@ -468,6 +487,7 @@ theorem sqDistToSet_nonneg [PseudoMetricSpace M] (N : Set M) (x : M) :
   sq_nonneg _
 
 /-- Distance-weighted moment `M_{N, θ}(D) = ∫ x in D, δ_N(x) ρ_θ(x) dV_g(x)`. -/
+@[expose]
 def distanceMoment [PseudoMetricSpace M] [IsManifold I 1 M] [MeasurableSpace M]
     [BorelSpace M] [LindelofSpace M]
     [RiemannianBundle (fun x : M ↦ TangentSpace I x)]
@@ -486,6 +506,7 @@ theorem distanceMoment_def [PseudoMetricSpace M] [IsManifold I 1 M] [MeasurableS
       ∫ x in D, sqDistToSet N x * density ψ θ x ∂TauCeti.riemannianVolume I M := rfl
 
 /-- Conformal Riemannian metric `g̃_θ = ρ_θ^(2/n) g` in dimension `n`. -/
+@[expose]
 def conformalMetric {n_reg : ℕ∞ω} [IsManifold I 1 M]
     (g : ContMDiffRiemannianMetric I n_reg E (fun x : M ↦ TangentSpace I x)) {p : ℕ}
     (ψ : M → EuclideanSpace ℝ (Fin p)) (θ : EuclideanSpace ℝ (Fin p)) (n : ℕ)

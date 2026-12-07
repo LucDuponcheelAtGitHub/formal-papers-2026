@@ -19,7 +19,7 @@ import Mathlib.Tactic.FinCases
 /-!
 # Finite Stabilization and Extremal Stabilization Time on `InversionSequence n`
 
-Formalization of Section 3 of `arXiv:2608.24476v1`:
+Formalization of Section 3 of `arXiv:2608.24476v2`:
 
 1. **Pointwise monotonicity and stability under $\Theta$**: zero preservation
    (`prop:zeros_preserved`), entrywise non-decrease $\sigma_p \le \Theta(\sigma)_p$

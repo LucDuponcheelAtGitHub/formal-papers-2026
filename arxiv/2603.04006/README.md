@@ -1,5 +1,7 @@
 # Proving and Computing: The Infinite Pigeonhole Principle and Countable Choice (`arXiv:2603.04006`)
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 (`v4.36.0`) formalization of *Proving and Computing: The Infinite Pigeonhole Principle and Countable Choice* by Zena M. Ariola, Paul Downen, and Hugo Herbelin (`arXiv:2603.04006`, DOI `10.4204/EPTCS.441.1`, LTT 2026 / EPTCS 441.1).
 
 All definitions, proofs, operational evaluations, and universal soundness theorems are formalized under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`), with zero `sorry`, zero custom axioms, and zero megatheorem axioms. Every declaration resides in `namespace Papers.arxiv_2603_04006` and is exported through [`Papers/arxiv_2603_04006.lean`](Papers/arxiv_2603_04006/).
@@ -9,7 +11,7 @@ All definitions, proofs, operational evaluations, and universal soundness theore
 - **Title**: *Proving and Computing: The Infinite Pigeonhole Principle and Countable Choice*
 - **Author(s)**: Zena M. Ariola, Paul Downen, Hugo Herbelin
 - **Copyright**: Copyright © 2026 Zena M. Ariola, Paul Downen, Hugo Herbelin (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2603.04006 (`arXiv:2603.04006`); DOI: https://doi.org/10.4204/EPTCS.441.1
+- **Source**: https://arxiv.org/abs/2603.04006 (`arXiv:2603.04006v1`); DOI: https://doi.org/10.4204/EPTCS.441.1
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` are an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.

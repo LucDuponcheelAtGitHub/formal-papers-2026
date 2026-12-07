@@ -18,7 +18,7 @@ public import Papers.arxiv_2604_23217.MultiObserver
 
 This module establishes:
 
-1. **Principal-block restriction theorems** for Theorem 2 (`\label{prop:multi-observer}`):
+1. **Principal-block restriction theorems** for Theorem 2 (`main-v1.tex:416-422`):
    `Papers.«arxiv-2604.23217».posDef_neg_lmiCombined1_submatrix`,
    `Papers.«arxiv-2604.23217».posDef_neg_lmiCombined2_submatrix`, and their stacked
    multi-observer specializations `Papers.«arxiv-2604.23217».posDef_neg_lmiCombined1_single` and
@@ -33,9 +33,9 @@ This module establishes:
      `(4, 6) = P2 ≠ 0`.
    - `Papers.«arxiv-2604.23217».not_posSemidef_neg_r1_add_r2` and
      `Papers.«arxiv-2604.23217».not_posSemidef_neg_r1_add_r3`: separated conditions
-     `\eqref{eq:seperate-conditions}` have positive `(4, 4)` block `T̄ P₂ > 0`.
+     Eq. `(38)` (`main-v1.tex:872`) have positive `(4, 4)` block `T̄ P₂ > 0`.
    - `Papers.«arxiv-2604.23217».not_eq_lmiCond2Raw_schur_example`: printed row/col 7 swap in
-     `\eqref{eq:LMI-cond-1}` gives `P₂ A P₂⁻¹ Aᵀ P₂ ≠ Aᵀ P₂ A`.
+     Eq. `(11)` (`main-v1.tex:388-389`) gives `P₂ A P₂⁻¹ Aᵀ P₂ ≠ Aᵀ P₂ A`.
 
 ## Main declarations
 
@@ -52,13 +52,12 @@ This module establishes:
 
 ## Source correspondence
 
-- `main-v1.tex`, equations `\label{eq:simplified-LMI-cond}`–`\label{eq:LMI-cond-2}`,
-  Theorem 2 (`\label{prop:multi-observer}`), and Appendix A (`\label{eq:seperate-conditions}`).
-- Includes infeasibility/discrepancy witnesses for `\eqref{eq:simplified-LMI-cond}`,
-  `\eqref{eq:LMI-cond-1}`, `\eqref{eq:LMI-cond-2}`, and `\eqref{eq:seperate-conditions}`.
+- `main-v1.tex`, Eqs. `(10)`–`(12)` (`main-v1.tex:367-409`),
+  Theorem 2 (`main-v1.tex:416-422`), and Appendix A (Eq. `(38)`, `main-v1.tex:872`).
+- Includes infeasibility/discrepancy witnesses for Eqs. `(10)`, `(11)`, `(12)`, and `(38)`.
 -/
 
-@[expose] public section
+public section
 
 open Matrix WithLp Set
 open scoped ComplexOrder
@@ -654,7 +653,7 @@ section Counterexamples
 
 variable {ι μ : Type*} [Fintype ι] [Fintype μ]
 
-/-- Literally printed `\eqref{eq:simplified-LMI-cond}` with `+U * EBar⁻¹` in block `(6, 6)` is
+/-- Literally printed Eq. (10) (`main-v1.tex:367`) with `+U * EBar⁻¹` in block `(6, 6)` is
 never negative semidefinite when `Nonempty ι`, `u > 0`, and `ζ > 0`. -/
 theorem not_posSemidef_neg_lmiCond1Raw [DecidableEq ι] [Nonempty ι]
     (A B C P1 : Matrix ι ι ℝ) (CStar : Matrix μ ι ℝ)
@@ -717,9 +716,9 @@ private lemma twoBlockQuad {k : ℕ} (M : Fin k → Fin k → Matrix ι ι ℝ)
   simp only [hva, hvb]
   ring
 
-/-- Separated LMI `\eqref{eq:LMI-cond-1}` (`lmiCond2 < 0`) is never negative semidefinite whenever
-`Nonempty ι`, `0 < Tmax`, and `P2.PosDef` because block `(4, 4)` vanishes while block `(4, 6)` is
-`P2`. -/
+/-- Separated Eq. (11) (`main-v1.tex:380`, `lmiCond2 < 0`) is never negative semidefinite
+whenever `Nonempty ι`, `0 < Tmax`, and `P2.PosDef` because block `(4, 4)` vanishes while block
+`(4, 6)` is `P2`. -/
 theorem not_posSemidef_neg_lmiCond2 [Nonempty ι]
     (A B : Matrix ι ι ℝ) (CStar : Matrix μ ι ℝ) (L : Matrix ι μ ℝ)
     {P2 P3 : Matrix ι ι ℝ} (N : Fin 6 → Matrix ι ι ℝ) {Tmax : ℝ}
@@ -762,9 +761,9 @@ theorem not_posSemidef_neg_lmiCond2 [Nonempty ι]
   simp only [star_trivial] at hnn
   linarith
 
-/-- Separated LMI `\eqref{eq:LMI-cond-2}` (`lmiCond3 < 0`) is never negative semidefinite whenever
-`Nonempty ι`, `0 < Tmax`, and `P2.PosDef` because block `(4, 4)` vanishes while block `(4, 6)` is
-`P2`. -/
+/-- Separated Eq. (12) (`main-v1.tex:392`, `lmiCond3 < 0`) is never negative semidefinite
+whenever `Nonempty ι`, `0 < Tmax`, and `P2.PosDef` because block `(4, 4)` vanishes while block
+`(4, 6)` is `P2`. -/
 theorem not_posSemidef_neg_lmiCond3 [Nonempty ι]
     (A B : Matrix ι ι ℝ) (CStar : Matrix μ ι ℝ) (L : Matrix ι μ ℝ)
     {P2 P3 : Matrix ι ι ℝ} (N : Fin 6 → Matrix ι ι ℝ) {Tmax : ℝ}
@@ -811,7 +810,7 @@ theorem not_posSemidef_neg_lmiCond3 [Nonempty ι]
   simp only [star_trivial] at hnn
   linarith
 
-/-- Separated condition `R₁ + T̄ R₃ < 0` (`\eqref{eq:seperate-conditions}`) is never negative
+/-- Separated condition `R₁ + T̄ R₃ < 0` (Eq. (38), `main-v1.tex:871`) is never negative
 semidefinite whenever `Nonempty ι`, `0 < Tmax`, and `P2.PosDef`, because its `(4, 4)` block is
 `Tmax • P2 > 0`. -/
 theorem not_posSemidef_neg_r1_add_r3 [DecidableEq ι] [Nonempty ι]
@@ -853,7 +852,7 @@ theorem not_posSemidef_neg_r1_add_r3 [DecidableEq ι] [Nonempty ι]
   simp only [star_trivial] at hnn
   linarith
 
-/-- Separated condition `R₁ + T̄ R₂ < 0` (`\eqref{eq:seperate-conditions}`) is also never negative
+/-- Separated condition `R₁ + T̄ R₂ < 0` (Eq. (38), `main-v1.tex:871`) is also never negative
 semidefinite whenever `Nonempty ι`, `0 < Tmax`, and `P2.PosDef` (e.g. `N 4 = 0`, or because
 the `(4, 4)` block is `Tmax • (P2 + N 4 * P2⁻¹ * (N 4)ᵀ) > 0`). -/
 theorem not_posSemidef_neg_r1_add_r2 [DecidableEq ι] [Nonempty ι]
@@ -904,9 +903,9 @@ theorem not_posSemidef_neg_r1_add_r2 [DecidableEq ι] [Nonempty ι]
   simp only [star_trivial] at hnn
   linarith
 
-/-- Witness showing that literally printed `lmiCond2Raw` (`\eqref{eq:LMI-cond-1}`) does not match
-its intended Lyapunov quadratic term because row 6 and column 6 are transposed relative to `P₂`:
-its `(0, 0)` Schur term is `P₂ * A * P₂⁻¹ * Aᵀ * P₂` instead of `Aᵀ * P₂ * A`. -/
+/-- Witness showing that literally printed `lmiCond2Raw` (Eq. (11), `main-v1.tex:380`) does not
+match its intended Lyapunov quadratic term because row 6 and column 6 are transposed relative to
+`P₂`: its `(0, 0)` Schur term is `P₂ * A * P₂⁻¹ * Aᵀ * P₂` instead of `Aᵀ * P₂ * A`. -/
 theorem not_eq_lmiCond2Raw_schur_example :
     let P2 : Matrix (Fin 2) (Fin 2) ℝ := Matrix.diagonal ![1, 2]
     let A : Matrix (Fin 2) (Fin 2) ℝ := Matrix.of ![![0, 1], ![0, 0]]

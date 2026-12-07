@@ -62,11 +62,11 @@ In `results.tex`, `plots.tex`, `discussion.tex`, and `apdx2.tex`:
   `dpBound`, `SatisfiesDPBounds`, `dpMinRate`.
 - Table II (`results.tex`): `dpVertex`, `dpVertex_mem_square`,
   `dpMinRate_dpVertex`.
-- Equation `\label{eq:def_region}` and Table III (`plots.tex`):
-  `dpRegion`, `dpRegion_eq_table_zero` through `dpRegion_eq_table_seven`.
+- Active-facet regions $\mathcal{R}_1, \dots, \mathcal{R}_8$ (`results.tex`, Section IV-A) and
+  Table III (`plots.tex`): `dpRegion`, `dpRegion_eq_table_zero` through `dpRegion_eq_table_seven`.
 - Claim 1 (`results.tex`, proved in `apdx2.tex`): `iUnion_dpRegion_eq_square`,
   `disjoint_interior_dpRegion`.
-- Subsection `\label{sec:convex_hull_synthesis}` (`results.tex`): `exists_convex_comb_dpVertex`.
+- Convex-hull memory-sharing synthesis (`results.tex`, Section IV-A): `exists_convex_comb_dpVertex`.
 - Section V (`discussion.tex`): `satThreshold`, `dpMinRate_eq_satThreshold_of_ge`,
   `satThreshold_le_peak`, `max_nonPrivate_le_dpMinRate`, `dpMinRate_eq_nonPrivate_of_mem_upper`.
 
@@ -76,7 +76,7 @@ None for the polyhedral geometry once the standing parameter domain $0 \le F_1 \
 $F_0 \ge F_1 > 0$ in `apdx2.tex` line 741) is made explicit.
 -/
 
-@[expose] public section
+public section
 
 noncomputable section
 
@@ -88,7 +88,7 @@ section BoundsAndVertices
 
 /-- The eight affine lower-bound functions $f_1, \dots, f_8$ appearing on the right-hand sides
 of `(DP1)`–`(DP8)`. -/
-def dpBound (F₀ F₁ M₀ M₁ : ℝ) : Fin 8 → ℝ
+@[expose] def dpBound (F₀ F₁ M₀ M₁ : ℝ) : Fin 8 → ℝ
   | 0 => F₀ + F₁ - 2 * M₀
   | 1 => F₀ + F₁ - 2 * M₁
   | 2 => (3 * F₀ + 2 * F₁ - 2 * M₀ - M₁) / 3
@@ -136,7 +136,7 @@ lemma dpBound_def (F₀ F₁ M₀ M₁ : ℝ) (i : Fin 8) :
     dpBound F₀ F₁ M₀ M₁ 7 = (F₀ + F₁ - M₁) / 2 := rfl
 
 /-- Predicate stating that `(M₀, M₁, R)` satisfies all eight linear inequalities `(DP1)`–`(DP8)`. -/
-def SatisfiesDPBounds (F₀ F₁ M₀ M₁ R : ℝ) : Prop :=
+@[expose] def SatisfiesDPBounds (F₀ F₁ M₀ M₁ R : ℝ) : Prop :=
   ∀ i : Fin 8, dpBound F₀ F₁ M₀ M₁ i ≤ R
 
 /-- Definitional unfolding of `SatisfiesDPBounds`. -/
@@ -144,7 +144,7 @@ lemma satisfiesDPBounds_def (F₀ F₁ M₀ M₁ R : ℝ) :
     SatisfiesDPBounds F₀ F₁ M₀ M₁ R = ∀ i : Fin 8, dpBound F₀ F₁ M₀ M₁ i ≤ R := rfl
 
 /-- Pointwise maximum $\max_{i \in \{1,\dots,8\}} f_i(M_0, M_1)$ of the eight rate bounds. -/
-def dpMinRate (F₀ F₁ M₀ M₁ : ℝ) : ℝ :=
+@[expose] def dpMinRate (F₀ F₁ M₀ M₁ : ℝ) : ℝ :=
   Finset.univ.sup' Finset.univ_nonempty (fun i => dpBound F₀ F₁ M₀ M₁ i)
 
 /-- Definitional unfolding of `dpMinRate`. -/
@@ -164,7 +164,7 @@ theorem dpBound_le_dpMinRate (F₀ F₁ M₀ M₁ : ℝ) (i : Fin 8) :
 
 /-- Index involution on `Fin 8` pairing `(DP1)↔(DP2)`, `(DP3)↔(DP4)`, `(DP5)↔(DP6)`, and
 `(DP7)↔(DP8)` under user exchange `M₀ ↔ M₁`. -/
-def swapBoundIdx : Fin 8 ≃ Fin 8 where
+@[expose] def swapBoundIdx : Fin 8 ≃ Fin 8 where
   toFun
     | 0 => 1 | 1 => 0 | 2 => 3 | 3 => 2
     | 4 => 5 | 5 => 4 | 6 => 7 | 7 => 6
@@ -192,7 +192,7 @@ theorem dpMinRate_swap (F₀ F₁ M₀ M₁ : ℝ) :
 demand-private rate-memory polytope for $F_0 \ge F_1 \ge 0$: indices `0..8` are the symmetric and
 upper-triangle vertices $V_1, \dots, V_9$, and indices `9..13` are their user-swapped
 counterparts $V_3', V_4', V_7', V_8', V_9'$. -/
-def dpVertex (F₀ F₁ : ℝ) : Fin 14 → ℝ × ℝ × ℝ
+@[expose] def dpVertex (F₀ F₁ : ℝ) : Fin 14 → ℝ × ℝ × ℝ
   | 0 => (0, 0, F₀ + F₁)
   | 1 => (F₁ / 3, F₁ / 3, F₀ + F₁ / 3)
   | 2 => (F₁ / 2, F₁, F₀)
@@ -292,7 +292,7 @@ section RegionsAndPartition
 
 /-- The $i$-th active-facet region $\mathcal{R}_i \subseteq [0, F_0 + F_1]^2$ where the
 $i$-th affine lower bound `dpBound F₀ F₁ p.1 p.2 i` attains the pointwise maximum `dpMinRate`. -/
-def dpRegion (F₀ F₁ : ℝ) (i : Fin 8) : Set (ℝ × ℝ) :=
+@[expose] def dpRegion (F₀ F₁ : ℝ) (i : Fin 8) : Set (ℝ × ℝ) :=
   {p | p.1 ∈ Icc 0 (F₀ + F₁) ∧ p.2 ∈ Icc 0 (F₀ + F₁) ∧
     ∀ j : Fin 8, dpBound F₀ F₁ p.1 p.2 j ≤ dpBound F₀ F₁ p.1 p.2 i}
 
@@ -867,7 +867,7 @@ section DiscussionProperties
 
 /-- Piecewise-linear cache saturation threshold $M_1^{\mathrm{sat}}(M_0)$ for User 1 when
 $M_0 \le M_1$ and $0 \le F_1 \le F_0$. -/
-def satThreshold (F₀ F₁ M₀ : ℝ) : ℝ :=
+@[expose] def satThreshold (F₀ F₁ M₀ : ℝ) : ℝ :=
   if M₀ ≤ F₁ / 3 then M₀
   else if M₀ ≤ F₁ / 2 then 4 * M₀ - F₁
   else if M₀ ≤ F₀ then M₀ + F₁ / 2

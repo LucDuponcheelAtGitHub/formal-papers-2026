@@ -16,30 +16,26 @@ public import Papers.arxiv_2606_16937.GalvinMiller
 /-!
 # $\mathfrak{b}_\kappa$-Scale Sets and the $\kappa$-Hurewicz Conjecture
 
-Formalization (under standard Lean axioms) of Section 3 (`\label{sec:HC}`,
-"$\kappa$-Hurewicz Conjecture") of `arXiv:2606.16937v1`:
+Formalization (under standard Lean axioms) of Section 3 ("$\kappa$-Hurewicz Conjecture") of
+`arXiv:2606.16937v1`:
 
 1. **$\mathfrak{b}_\kappa$-scale sets**: `scaleSet κ X` ($X \cup \mathsf{Q}_\kappa$ as a subspace
    of `Topology.KappaPowerset κ`), with membership and subset API.
 2. **Combinatorial characterizations and $\mathfrak{b}_\kappa$ uniformities**:
-   - Proposition `\label{prp:H_char}` (`isKappaHurewicz_iff_lindelof_and_bounded`),
-   - Corollary (`nonKappaProp_kappaHurewicz_eq_kappaBoundingNumber`),
-   - Lemma `\label{lem:spaces_smaller_than_bkap_are_S1(G,G)}`
-     (`nonKappaProp_gammaSingleSelection_eq_kappaBoundingNumber`) and following Remark
+   - Proposition 3.1 (`isKappaHurewicz_iff_lindelof_and_bounded`),
+   - Corollary 3.2 (`nonKappaProp_kappaHurewicz_eq_kappaBoundingNumber`),
+   - Lemma 3.3 (`nonKappaProp_gammaSingleSelection_eq_kappaBoundingNumber`) and Remark 3.4
      (`exists_bound_gammaKappa_seq_below_kappaBoundingNumber`),
-   - Corollary `\label{cor:union_of_kappa_many_Kappa_Hur_is_bounded}`
-     (`isKappaHurewicz_iUnion_of_zeroDimensional_isPKappaSpace`).
-3. **$\kappa$-Hurewicz property of $\mathfrak{b}_\kappa$-scale sets**
-   (Theorem `\label{thm:bkscale}`): for every strongly inaccessible cardinal `κ` and every
-   $\mathfrak{b}_\kappa$-scale `X`, `scaleSet κ X` is $\kappa$-Hurewicz
-   (`isKappaHurewicz_scaleSet`, together with the ZFC existence corollary
+   - Corollary 3.5 (`isKappaHurewicz_iUnion_of_zeroDimensional_isPKappaSpace`).
+3. **$\kappa$-Hurewicz property of $\mathfrak{b}_\kappa$-scale sets** (Theorem 3.6): for every
+   strongly inaccessible cardinal `κ` and every $\mathfrak{b}_\kappa$-scale `X`, `scaleSet κ X`
+   is $\kappa$-Hurewicz (`isKappaHurewicz_scaleSet`, together with the ZFC existence corollary
    `exists_isBoundingScale_scaleSet_isKappaHurewicz`).
 4. **$\mathfrak{b}_\kappa$-concentration under weak compactness**:
-   - Fact `\label{lem:image_of_compact_is_compact}` / `\label{lem:compact_image_bounded}`
-     (`compact_image_bounded_in_ord`),
-   - Unlabelled concentration lemma (`isLambdaConcentratedOn_scaleSet_of_isWeaklyCompactCardinal`):
-     when `κ` is a weakly compact cardinal and `X` is a $\mathfrak{b}_\kappa$-scale, `scaleSet κ X`
-     is $\mathfrak{b}_\kappa$-concentrated on `smallSubsetsSpace κ`.
+   - Fact 3.7 (`compact_image_bounded_in_ord`),
+   - Lemma 3.8 (`isLambdaConcentratedOn_scaleSet_of_isWeaklyCompactCardinal`): when `κ` is a
+     weakly compact cardinal and `X` is a $\mathfrak{b}_\kappa$-scale, `scaleSet κ X` is
+     $\mathfrak{b}_\kappa$-concentrated on `smallSubsetsSpace κ`.
 
 ## Main declarations
 
@@ -62,22 +58,22 @@ Formalization (under standard Lean axioms) of Section 3 (`\label{sec:HC}`,
 - `HBS_v1.tex` (`arXiv:2606.16937v1`), Section 3:
   - Definition of $\mathfrak{b}_\kappa$-scale set $X \cup \mathsf{Q}_\kappa$ (L365):
     `Papers.arxiv_2606_16937.scaleSet`.
-  - Proposition `\label{prp:H_char}` (L373–377):
+  - Proposition 3.1 (L373–377):
     `Papers.arxiv_2606_16937.isKappaHurewicz_iff_lindelof_and_bounded`.
-  - Unlabelled Corollary $\mathrm{non}(\kappa\text{-Hurewicz}) = \mathfrak{b}_\kappa$ (L379–381):
+  - Corollary 3.2 $\mathrm{non}(\kappa\text{-Hurewicz}) = \mathfrak{b}_\kappa$ (L379–381):
     `Papers.arxiv_2606_16937.nonKappaProp_kappaHurewicz_eq_kappaBoundingNumber`.
-  - Lemma `\label{lem:spaces_smaller_than_bkap_are_S1(G,G)}` (L385–399):
+  - Lemma 3.3 (L385–399):
     `Papers.arxiv_2606_16937.nonKappaProp_gammaSingleSelection_eq_kappaBoundingNumber`.
-  - Unlabelled Remark (L401–403):
+  - Remark 3.4 (L401–403):
     `Papers.arxiv_2606_16937.exists_bound_gammaKappa_seq_below_kappaBoundingNumber`.
-  - Corollary `\label{cor:union_of_kappa_many_Kappa_Hur_is_bounded}` (L408–411):
+  - Corollary 3.5 (L408–411):
     `Papers.arxiv_2606_16937.isKappaHurewicz_iUnion_of_zeroDimensional_isPKappaSpace`.
-  - Theorem `\label{thm:bkscale}` (L416–483):
+  - Theorem 3.6 (L416–483):
     `Papers.arxiv_2606_16937.isKappaHurewicz_scaleSet`,
     `Papers.arxiv_2606_16937.exists_isBoundingScale_scaleSet_isKappaHurewicz`.
-  - Fact `\label{lem:image_of_compact_is_compact}` / `\label{lem:compact_image_bounded}`
-    (L490–494): `Papers.arxiv_2606_16937.compact_image_bounded_in_ord`.
-  - Unlabelled Lemma on $\mathfrak{b}_\kappa$-concentration (L496–532):
+  - Fact 3.7 (L490–494):
+    `Papers.arxiv_2606_16937.compact_image_bounded_in_ord`.
+  - Lemma 3.8 on $\mathfrak{b}_\kappa$-concentration (L496–532):
     `Papers.arxiv_2606_16937.isLambdaConcentratedOn_scaleSet_of_isWeaklyCompactCardinal`.
 
 ## Formalization Notes

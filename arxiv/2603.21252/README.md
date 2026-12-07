@@ -1,5 +1,7 @@
 # A Sharp Logarithmic Condition for the Hardy Operator on $L^1(0,\infty)$ and $\ell^1$
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of **Samson Owusu-Ensaw, Benoît F. Sehba, and Ransford T. Tweneboanah**,
 *A sharp logarithmic condition for the Hardy operator on $L^{1}(0,\infty)$ and $\ell^1$*,
 `arXiv:2603.21252v1` (submitted 2026-03-22).

@@ -21,7 +21,7 @@ import Mathlib.Analysis.PSeries
 # Independent Pair Correlation Variance Bound and Almost-Sure Limit
 
 This module formalizes the second half of Lemma 3.1 (`\label{lemma for theorem 1.2}`) of
-Tang and Zhou (`arXiv:2607.10773v1`), proved under standard Lean axioms:
+Tang and Zhou (`arXiv:2607.10773v2`), proved under standard Lean axioms:
 
 - **Variance bound (`variance_weakPairCorrFn_le`)**: expresses $R_N(\gamma, s, \delta)$ as a scaled
   sum of indicator variables over `(Finset.Icc 1 N).offDiag`, shows disjoint index pairs have zero

@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Junda Ying, Zhiwei Zeng, Peijie Zhou, Lei
-   Zhang, "Dynamic Generalized Gromov-Wasserstein Optimal Transport", arXiv:2609.20008 (v1),
+   Zhang, "Dynamic Generalized Gromov-Wasserstein Optimal Transport", arXiv:2609.20008 (v2),
    https://arxiv.org/abs/2609.20008. Original paper copyright (c) 2026 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -21,7 +21,7 @@ import TauCeti.MeasureTheory.Function.ConditionalExpectation
 This module formalizes interaction velocity regression (`\label{eq:bf loss}`, Theorem 5.6
 `\label{thm:bf loss}`, Appendix A.10) and velocity decomposition gauges (Appendix E, Eqs.
 (119)–(124), `\label{velocity decomposition gauges}`) of Junda Ying, Zhiwei Zeng, Peijie Zhou, and
-Lei Zhang, *Dynamic Generalized Gromov-Wasserstein Optimal Transport* (`arXiv:2609.20008v1`), under
+Lei Zhang, *Dynamic Generalized Gromov-Wasserstein Optimal Transport* (`arXiv:2609.20008v2`), under
 standard Lean axioms.
 
 ## Main declarations

@@ -52,12 +52,12 @@ and `Π` are `C^∞`, and `Π(x)` solves the SDRE identically at every state `x 
 ## Source correspondence
 
 Corresponds to `main.tex` (`arXiv:2605.21885`, dated 2026-05-21),
-Section 2.2 (`\label{sdre}` and lines 199-200).
+Section 2.2 (SDRE, lines 188-200).
 
-See `Papers/arxiv_2605_21885/README.md` for formalization notes.
+See `README.md` for formalization notes.
 -/
 
-@[expose] public section
+public section
 
 open Filter Topology
 open scoped Matrix
@@ -75,30 +75,30 @@ def rotScale (y : Fin 2 → ℝ) : Matrix (Fin 2) (Fin 2) ℝ :=
 
 theorem rotScale_def (y : Fin 2 → ℝ) :
     rotScale y = Matrix.of fun i j ↦
-      if i = 0 then (if j = 0 then y 0 else -y 1) else (if j = 0 then y 1 else y 0) := rfl
+      if i = 0 then (if j = 0 then y 0 else -y 1) else (if j = 0 then y 1 else y 0) := (rfl)
 
 @[simp, grind =] theorem rotScale_apply (y : Fin 2 → ℝ) (i j : Fin 2) :
     rotScale y i j =
-      if i = 0 then (if j = 0 then y 0 else -y 1) else (if j = 0 then y 1 else y 0) := rfl
+      if i = 0 then (if j = 0 then y 0 else -y 1) else (if j = 0 then y 1 else y 0) := (rfl)
 
 /-- Coordinate-swap matrix `[[0, 1], [1, 0]]`. -/
 def swapMat : Matrix (Fin 2) (Fin 2) ℝ :=
   Matrix.of fun i j ↦ if i = j then 0 else 1
 
-theorem swapMat_def : swapMat = Matrix.of fun i j ↦ if i = j then 0 else 1 := rfl
+theorem swapMat_def : swapMat = Matrix.of fun i j ↦ if i = j then 0 else 1 := (rfl)
 
 @[simp, grind =] theorem swapMat_apply (i j : Fin 2) :
-    swapMat i j = if i = j then 0 else 1 := rfl
+    swapMat i j = if i = j then 0 else 1 := (rfl)
 
 /-- Skew-symmetric rotation generator `[[0, 1], [-1, 0]]`. -/
 def skewJ : Matrix (Fin 2) (Fin 2) ℝ :=
   Matrix.of fun i j ↦ if i = j then 0 else if i = 0 then 1 else -1
 
 theorem skewJ_def :
-    skewJ = Matrix.of fun i j ↦ if i = j then 0 else if i = 0 then 1 else -1 := rfl
+    skewJ = Matrix.of fun i j ↦ if i = j then 0 else if i = 0 then 1 else -1 := (rfl)
 
 @[simp, grind =] theorem skewJ_apply (i j : Fin 2) :
-    skewJ i j = if i = j then 0 else if i = 0 then 1 else -1 := rfl
+    skewJ i j = if i = j then 0 else if i = 0 then 1 else -1 := (rfl)
 
 /-- State-dependent positive-definite Riccati solution
 `(1 + (y 0 ^ 2 + y 1 ^ 2) ^ 2) • 1 + rotScale y * swapMat * (rotScale y)ᵀ`. -/
@@ -108,7 +108,7 @@ def piErrata (y : Fin 2 → ℝ) : Matrix (Fin 2) (Fin 2) ℝ :=
 
 theorem piErrata_def (y : Fin 2 → ℝ) :
     piErrata y = (1 + (y 0 ^ 2 + y 1 ^ 2) ^ 2) • (1 : Matrix (Fin 2) (Fin 2) ℝ) +
-      rotScale y * swapMat * (rotScale y)ᵀ := rfl
+      rotScale y * swapMat * (rotScale y)ᵀ := (rfl)
 
 @[simp, grind =] theorem piErrata_zero_zero (y : Fin 2 → ℝ) :
     piErrata y 0 0 = 1 + (y 0 ^ 2 + y 1 ^ 2) ^ 2 - 2 * y 0 * y 1 := by
@@ -145,43 +145,43 @@ noncomputable def sErrata (y : Fin 2 → ℝ) : Matrix (Fin 2) (Fin 2) ℝ :=
   -(1 / 2 : ℝ) • (piErrata y * piErrata y + (3 : ℝ) • 1) + (6 : ℝ) • skewJ
 
 theorem sErrata_def (y : Fin 2 → ℝ) :
-    sErrata y = -(1 / 2 : ℝ) • (piErrata y * piErrata y + (3 : ℝ) • 1) + (6 : ℝ) • skewJ := rfl
+    sErrata y = -(1 / 2 : ℝ) • (piErrata y * piErrata y + (3 : ℝ) • 1) + (6 : ℝ) • skewJ := (rfl)
 
 /-- Closed-loop matrix `(piErrata y)⁻¹ * sErrata y`. -/
 noncomputable def mErrata (y : Fin 2 → ℝ) : Matrix (Fin 2) (Fin 2) ℝ :=
   (piErrata y)⁻¹ * sErrata y
 
-theorem mErrata_def (y : Fin 2 → ℝ) : mErrata y = (piErrata y)⁻¹ * sErrata y := rfl
+theorem mErrata_def (y : Fin 2 → ℝ) : mErrata y = (piErrata y)⁻¹ * sErrata y := (rfl)
 
 /-- Open-loop drift matrix `mErrata y + piErrata y`. -/
 noncomputable def aErrata (y : Fin 2 → ℝ) : Matrix (Fin 2) (Fin 2) ℝ :=
   mErrata y + piErrata y
 
-theorem aErrata_def (y : Fin 2 → ℝ) : aErrata y = mErrata y + piErrata y := rfl
+theorem aErrata_def (y : Fin 2 → ℝ) : aErrata y = mErrata y + piErrata y := (rfl)
 
 /-- Constant input matrix `fun _ ↦ 1`. -/
 def bErrata : (Fin 2 → ℝ) → Matrix (Fin 2) (Fin 2) ℝ := fun _ ↦ 1
 
-theorem bErrata_def : bErrata = fun _ : Fin 2 → ℝ ↦ (1 : Matrix (Fin 2) (Fin 2) ℝ) := rfl
+theorem bErrata_def : bErrata = fun _ : Fin 2 → ℝ ↦ (1 : Matrix (Fin 2) (Fin 2) ℝ) := (rfl)
 
-@[simp, grind =] theorem bErrata_apply (y : Fin 2 → ℝ) : bErrata y = 1 := rfl
+@[simp, grind =] theorem bErrata_apply (y : Fin 2 → ℝ) : bErrata y = 1 := (rfl)
 
 /-- Positive-definite state-cost matrix `(3 : ℝ) • 1`. -/
 def qErrata : Matrix (Fin 2) (Fin 2) ℝ := (3 : ℝ) • 1
 
-theorem qErrata_def : qErrata = (3 : ℝ) • (1 : Matrix (Fin 2) (Fin 2) ℝ) := rfl
+theorem qErrata_def : qErrata = (3 : ℝ) • (1 : Matrix (Fin 2) (Fin 2) ℝ) := (rfl)
 
 /-- Positive-definite control-cost matrix `1`. -/
 def rErrata : Matrix (Fin 2) (Fin 2) ℝ := 1
 
-theorem rErrata_def : rErrata = (1 : Matrix (Fin 2) (Fin 2) ℝ) := rfl
+theorem rErrata_def : rErrata = (1 : Matrix (Fin 2) (Fin 2) ℝ) := (rfl)
 
 /-- State-dependent SDRE feedback gain `-rErrata⁻¹ * (bErrata y)ᵀ * piErrata y`. -/
 noncomputable def kErrata (y : Fin 2 → ℝ) : Matrix (Fin 2) (Fin 2) ℝ :=
   -rErrata⁻¹ * (bErrata y)ᵀ * piErrata y
 
 theorem kErrata_def (y : Fin 2 → ℝ) :
-    kErrata y = -rErrata⁻¹ * (bErrata y)ᵀ * piErrata y := rfl
+    kErrata y = -rErrata⁻¹ * (bErrata y)ᵀ * piErrata y := (rfl)
 
 @[simp, grind =] theorem kErrata_eq (y : Fin 2 → ℝ) : kErrata y = -piErrata y := by
   rw [kErrata_def, rErrata_def, bErrata_apply]
@@ -190,11 +190,11 @@ theorem kErrata_def (y : Fin 2 → ℝ) :
 /-- Unit-circle periodic trajectory `t ↦ ![Real.cos (4 * t), -Real.sin (4 * t)]`. -/
 noncomputable def xErrata : ℝ → Fin 2 → ℝ := fun t ↦ ![Real.cos (4 * t), -Real.sin (4 * t)]
 
-theorem xErrata_def : xErrata = fun t ↦ ![Real.cos (4 * t), -Real.sin (4 * t)] := rfl
+theorem xErrata_def : xErrata = fun t ↦ ![Real.cos (4 * t), -Real.sin (4 * t)] := (rfl)
 
-@[simp, grind =] theorem xErrata_zero (t : ℝ) : xErrata t 0 = Real.cos (4 * t) := rfl
+@[simp, grind =] theorem xErrata_zero (t : ℝ) : xErrata t 0 = Real.cos (4 * t) := (rfl)
 
-@[simp, grind =] theorem xErrata_one (t : ℝ) : xErrata t 1 = -Real.sin (4 * t) := rfl
+@[simp, grind =] theorem xErrata_one (t : ℝ) : xErrata t 1 = -Real.sin (4 * t) := (rfl)
 
 end CounterexampleDefs
 

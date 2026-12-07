@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Hideaki Iiduka, "Muon Converges under
    Heavy-Tailed Noise: Nonconvex Hölder-Smooth Empirical Risk Minimization", arXiv:2603.15059
-   (v1), https://arxiv.org/abs/2603.15059. Original paper copyright (c) 2026 the author(s),
+   (v2), https://arxiv.org/abs/2603.15059. Original paper copyright (c) 2026 the author(s),
    licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without
    warranties (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications:
    mathematical statements and proofs translated and formalized in Lean 4; no endorsement by the
@@ -15,13 +15,13 @@ public import Papers.arxiv_2603_15059.MiniBatchProperties
 import TauCeti.MeasureTheory.MeasurableSpace.Selection
 
 /-!
-# Measurable Stiefel Selector and Muon Trajectory Properties (`arXiv:2603.15059v1`)
+# Measurable Stiefel Selector and Muon Trajectory Properties (`arXiv:2603.15059v2`)
 
 Formalizes the Borel-measurable Stiefel metric projection selector, the canonical Muon trajectory
 with momentum $\beta \in [0, 1)$, and the automatic measurability, norm boundedness, and
 integrability of Muon iterates from Section 4 (`\eqref{Muon}`, `L753–763`) and Section 5
 (`L1050–1056`) of Hideaki Iiduka's *"Muon Converges under Heavy-Tailed Noise: Nonconvex
-Hölder-Smooth Empirical Risk Minimization"* (`arXiv:2603.15059v1`) under standard Lean axioms:
+Hölder-Smooth Empirical Risk Minimization"* (`arXiv:2603.15059v2`) under standard Lean axioms:
 
 - **Measurable Stiefel metric projection selector (`exists_measurable_stiefelProjSelector`,
   `stiefelProjSelector`)**: proves via Kuratowski–Ryll-Nardzewski measurable selection
@@ -48,7 +48,7 @@ Hölder-Smooth Empirical Risk Minimization"* (`arXiv:2603.15059v1`) under standa
 ## Source correspondence
 
 - `\eqref{Muon}` (`L753–763`) and `\label{sec:5}` (`L1050–1056`) in
-  `iiduka2026_v1.tex` (`arXiv:2603.15059v1`).
+  `iiduka2026_v1.tex` (`arXiv:2603.15059v2`).
 
 ## Formalization Notes
 

@@ -48,7 +48,7 @@ $H_n = K_3 \vee (K_2 \cup I_{n-5})$.
 
 ## Source correspondence
 
-Corresponds to Theorem 1.1 (`\label{thm:main}`, lines 98–104) and its proof (lines 921–964) in
+Corresponds to Theorem 1.1 (`thm:main`, lines 98–104) and its proof (lines 921–964) in
 `Count_C6_full_rewrite_v8.tex` (`arXiv:2607.03856`). Verified under
 the standard Lean axioms.
 
@@ -411,7 +411,7 @@ theorem copyCount_cycleGraph_six_le_benchmarkC6Count_of_eventually.{u} :
     exact terminal_copyCount_le_and_iso_of_eq G hN8 hfree hA (Finset.card_eq_zero.mp hQ_zero)
   · exact ⟨by omega, fun heq ↦ False.elim (hR (by omega))⟩
 
-/-- **Theorem 1.1, Part 1 (`\label{thm:main}` — threshold form)**: there exists
+/-- **Theorem 1.1, Part 1 (`thm:main` — threshold form)**: there exists
 $N_0 \in \mathbb{N}$ such that for every $n \ge N_0$,
 $$\mathrm{ex}(n, C_6, C_8) = 6\binom{n - 3}{3} + 12(n - 5).$$ -/
 theorem exists_threshold_generalizedExtremalNumber_cycleGraph_six_eight :
@@ -425,7 +425,7 @@ theorem exists_threshold_generalizedExtremalNumber_cycleGraph_six_eight :
     simpa only [Fintype.card_fin] using (hmain G (by simpa using hn) hfree).1
   · exact benchmarkC6Count_le_generalizedExtremalNumber_cycleGraph_six_eight (by omega)
 
-/-- **Theorem 1.1, Part 1 (`\label{thm:main}` — asymptotic filter form)**: for all sufficiently
+/-- **Theorem 1.1, Part 1 (`thm:main` — asymptotic filter form)**: for all sufficiently
 large $n$, $\mathrm{ex}(n, C_6, C_8) = 6\binom{n - 3}{3} + 12(n - 5)$. -/
 theorem eventually_generalizedExtremalNumber_cycleGraph_six_eight :
     ∀ᶠ n : ℕ in Filter.atTop,
@@ -435,7 +435,7 @@ theorem eventually_generalizedExtremalNumber_cycleGraph_six_eight :
   filter_upwards [eventually_ge_atTop N₀] with n hn
   exact hN₀ n hn
 
-/-- **Theorem 1.1, Part 2 (`\label{thm:main}` — threshold uniqueness form)**: there exists
+/-- **Theorem 1.1, Part 2 (`thm:main` — threshold uniqueness form)**: there exists
 $N_0 \in \mathbb{N}$ such that every finite $C_8$-free graph $G$ on $n \ge N_0$ vertices attaining
 $\mathrm{N}(C_6, G) = \mathrm{ex}(n, C_6, C_8)$ is isomorphic to
 $H_n = K_3 \vee (K_2 \cup I_{n-5})$. -/
@@ -455,7 +455,7 @@ theorem exists_threshold_unique_extremal_cycleGraph_six_eight.{u} :
   rw [hex (Fintype.card V) hN₂] at heq
   exact (hmain G hN₁ hfree).2 heq
 
-/-- **Theorem 1.1, Part 2 (`\label{thm:main}` — `Filter.atTop` / `SimpleGraph (Fin n)` form)**:
+/-- **Theorem 1.1, Part 2 (`thm:main` — `Filter.atTop` / `SimpleGraph (Fin n)` form)**:
 for all sufficiently large $n$, every $C_8$-free graph $G$ on `Fin n` attaining
 $\mathrm{N}(C_6, G) = \mathrm{ex}(n, C_6, C_8)$ is isomorphic to
 $H_n = K_3 \vee (K_2 \cup I_{n-5})$. -/

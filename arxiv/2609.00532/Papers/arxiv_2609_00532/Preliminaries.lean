@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Xiaoqiang Wang, Jiawei He, Boru Yi, Dabin
    Zheng, "Solutions to Three Conjectures and an Open Problem on Binary BCH Codes",
-   arXiv:2609.00532 (v1), https://arxiv.org/abs/2609.00532. Original paper copyright (c) 2026
+   arXiv:2609.00532 (v2), https://arxiv.org/abs/2609.00532. Original paper copyright (c) 2026
    the author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/),
    provided without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
    Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
@@ -20,7 +20,7 @@ import Mathlib.FieldTheory.SplittingField.Construction
 # Section II Preliminaries for Binary BCH Codes
 
 Formalizes Section II of Xiaoqiang Wang, Jiawei He, Boru Yi, and Dabin Zheng,
-*Solutions to Three Conjectures and an Open Problem on Binary BCH Codes* (`arXiv:2609.00532v1`),
+*Solutions to Three Conjectures and an Open Problem on Binary BCH Codes* (`arXiv:2609.00532v2`),
 together with shared finite-field root-of-unity bridges used throughout Section III:
 
 1. **Root criteria for binary BCH codes**:
@@ -51,7 +51,7 @@ together with shared finite-field root-of-unity bridges used throughout Section 
 
 ## Source correspondence
 
-* Compiled LaTeX source of `arXiv:2609.00532v1`: `\label{lem:rootcriterion}`, Section II
+* Compiled LaTeX source of `arXiv:2609.00532v2`: `\label{lem:rootcriterion}`, Section II
   unlabelled Hamming-BCH lemma, and `\label{eq:5pri}`.
 
 ## Formalization Notes

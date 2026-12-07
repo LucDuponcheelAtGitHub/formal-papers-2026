@@ -1,5 +1,7 @@
 # Asymmetric Nash Seeking via Best Response Maps (`arXiv:2603.17058v1`)
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of *"Asymmetric Nash Seeking via Best Response Maps: Global Linear Convergence
 and Robustness to Inexact Reaction Models"* by Mahdis Rabbani, Navid Mojahed, and Shima Nazari
 (`arXiv:2603.17058v1`).
@@ -16,8 +18,8 @@ repairs in `LinearConvergence.lean` and `Robustness.lean`.
 
 ### 1. Lower Endpoint of $\rho(\alpha)$ When $m = L_G$ (`root.tex:666, 738, 962`)
 
-- **Source statement**: Theorem 3 (`\label{thm:linear_conv}`, `root.tex:666`), its proof
-  (`root.tex:738`), and Theorem 4 (`\label{thm:robust_inexact}`, `root.tex:962`) state that for
+- **Source statement**: Theorem 3 (`root.tex:666`), its proof
+  (`root.tex:738`), and Theorem 4 (`root.tex:962`) state that for
   $m = \mu - L_{12} L_2 > 0$, $L_G = L_1 + L_{12} L_2$, and any stepsize
   $\alpha \in (0, 2m / L_G^2)$, the squared factor $q(\alpha) = 1 - 2\alpha m + \alpha^2 L_G^2$ and
   contraction modulus $\rho(\alpha) = \sqrt{q(\alpha)}$ satisfy $q(\alpha) \in (0, 1)$ and
@@ -44,10 +46,9 @@ repairs in `LinearConvergence.lean` and `Robustness.lean`.
 
 ### 2. Singleton Feasible Sets and Nonnegativity of $q(\alpha)$ (`root.tex:618–667, 947–963`)
 
-- **Source statement**: Assumption A.1 (`\label{assum:X_sets}`, `root.tex:335–338`) requires
+- **Source statement**: Assumption A.1 (`root.tex:335–338`) requires
   $\mathrm{X}_1$ and $\mathrm{X}_2$ to be nonempty, convex, and compact, which permits singleton
-  sets $\mathrm{X}_1 = \{x_0\}$, while Assumption C.1 (`\label{assum:J1 Lipschitz on x1}`,
-  `root.tex:618–624`) requires $\|\nabla_{x_1} J_1(x_1, x_2) - \nabla_{x_1} J_1(y_1, x_2)\| \le
+  sets $\mathrm{X}_1 = \{x_0\}$, while Assumption C.1 (`root.tex:618–624`) requires $\|\nabla_{x_1} J_1(x_1, x_2) - \nabla_{x_1} J_1(y_1, x_2)\| \le
   L_1 \|x_1 - y_1\|$ for all $x_1, y_1 \in \mathrm{X}_1$.
 - **Boundary behavior**: Whenever $\mathrm{X}_1$ contains at least two distinct points
   (`X₁.Nontrivial`), combining $\mu$-strong convexity (Assumption B.1) with $L_1$-smoothness
@@ -68,11 +69,23 @@ repairs in `LinearConvergence.lean` and `Robustness.lean`.
   assuming `X₁.Nontrivial` (`linear_convergence`, `robust_inexact`, requiring no additional
   inequality on $L_1$).
 
+### 3. Inexact Reaction Codomain Supersets and Staged `v1` Benchmark (`root.tex:889–985, 1336–1368`)
+
+- In `arXiv:2603.17058v1` (`root.tex:889`), $\widehat{\mathrm{BR}}_2 : \mathrm{X}_1 \to \mathrm{X}_2$
+  is formalized verbatim by `robust_inexact` (`Robustness.lean`). In addition,
+  `robust_inexact_superset` and `robust_inexact_superset_of_margin_le` extend Theorem 4 to any
+  codomain superset $\widetilde{\mathrm{X}}_2 \supseteq \mathrm{X}_2$ whenever cross-gradient
+  $L_{12}$-Lipschitzness holds on $\widetilde{\mathrm{X}}_2$, while `robust_inexact_univ` covers
+  ambient cross-Lipschitz perturbations over the full space.
+- `TugOfWarBenchmark.lean` instantiates the Section VI numerical benchmark from the staged
+  `arXiv:2603.17058v1` manuscript (`root.tex:1336–1368`), with $N = 5$, $|u| \le 3$, and
+  $(\Delta t, m, b) = (0.2, 1.0, 0.6)$.
+
 ## Source & Attribution
 
 - **Title**: *Asymmetric Nash Seeking via Best Response Maps: Global Linear Convergence and Robustness to Inexact Reaction Models*
-- **Author(s)**: Mahdis Rabbani, Navid Mojahed, Shima Nazari
-- **Copyright**: Copyright © 2026 Mahdis Rabbani, Navid Mojahed, Shima Nazari (retained under CC BY 4.0).
+- **Author(s)**: Mahdis Rabbani, Navid Mojahed, and Shima Nazari
+- **Copyright**: Copyright © 2026 Mahdis Rabbani, Navid Mojahed, and Shima Nazari (retained under CC BY 4.0).
 - **Source**: https://arxiv.org/abs/2603.17058 (`arXiv:2603.17058v1`); arXiv cs.GT (2026)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
@@ -106,9 +119,11 @@ and zero open-conjecture hypotheses:
 - **Inexact Best Response & Robustness** (`Robustness.lean`): step perturbation bound
   $\|\widehat{T}(x_1) - T(x_1)\| \le \alpha L_{12} \varepsilon$, one-step error recursion,
   closed-form geometric-series envelope, boundedness-guarded `Filter.limsup` neighborhood bounds,
-  **Theorem 4** (`robust_inexact`, `robust_inexact_of_margin_le`), ambient cross-Lipschitz and
-  additive-perturbation corollaries (`robust_inexact_univ`, `robust_inexact_add_const`), and linear
-  convergence to the perturbed Nash equilibrium (`perturbed_game_linear_convergence`).
+  **Theorem 4** (`robust_inexact`, `robust_inexact_of_margin_le`), arbitrary codomain-superset
+  generalizations (`robust_inexact_superset`, `robust_inexact_superset_of_margin_le`), ambient
+  cross-Lipschitz and additive-perturbation corollaries (`robust_inexact_univ`,
+  `robust_inexact_add_const`), and linear convergence to the perturbed Nash equilibrium
+  (`perturbed_game_linear_convergence`).
 - **Tug-of-War Cart Dynamic Game & Concrete $N = 5$ Benchmark** (`TugOfWarExample.lean`,
   `TugOfWarBenchmark.lean`): analytical formalization of the Section VI discrete-time point-mass
   cart rollout, stacked quadratic-bilinear cost, box and $\ell_\infty$-ball feasible sets,
@@ -126,11 +141,10 @@ and zero open-conjecture hypotheses:
 
 | Module | Source section | Key declarations |
 |:--- |:--- |:--- |
-| `Papers/arxiv_2603_17058/Defs.lean` | Sections II--V (`prob:asym_game`, `def:nash`, Assumptions A--C) | `player1BestResponse`, `IsNashEquilibrium`, `jointBestResponse`, `pgBrStep`, `pgBrIter₁`, `pgBrIter₂`, `contractionFactor` |
-| `Papers/arxiv_2603_17058/ExistenceUniqueness.lean` | Section III (`thm:existence`, `thm:uniqueness`) | `exists_isNashEquilibrium`, `eq_of_isNashEquilibrium`, `existsUnique_isNashEquilibrium`, `existsUnique_isNashEquilibrium_singletonCorrespondence` |
-| `Papers/arxiv_2603_17058/LinearConvergence.lean` | Section IV (`thm:linear_conv`) | `norm_effectiveGradOp_sub_le`, `isStronglyMonotoneOperatorOn_effectiveGradOp`, `pgBrStep_eq_self_iff_isNashEquilibrium`, `linear_convergence` |
-| `Papers/arxiv_2603_17058/Robustness.lean` | Section V (`thm:robust_inexact`) | `norm_pgBrStep_approx_sub_le`, `norm_pgBrIter₁_approx_sub_le`, `robust_inexact`, `robust_inexact_add_const`, `perturbed_game_linear_convergence` |
+| `Papers/arxiv_2603_17058/Defs.lean` | Sections II--V (Problem 1, Definition 1, Assumptions A--C) | `player1BestResponse`, `IsNashEquilibrium`, `jointBestResponse`, `pgBrStep`, `pgBrIter₁`, `pgBrIter₂`, `contractionFactor` |
+| `Papers/arxiv_2603_17058/ExistenceUniqueness.lean` | Section III (Theorems 1--2) | `exists_isNashEquilibrium`, `eq_of_isNashEquilibrium`, `existsUnique_isNashEquilibrium`, `existsUnique_isNashEquilibrium_singletonCorrespondence` |
+| `Papers/arxiv_2603_17058/LinearConvergence.lean` | Section IV (Theorem 3) | `norm_effectiveGradOp_sub_le`, `isStronglyMonotoneOperatorOn_effectiveGradOp`, `pgBrStep_eq_self_iff_isNashEquilibrium`, `linear_convergence` |
+| `Papers/arxiv_2603_17058/Robustness.lean` | Section V (Theorem 4) | `norm_pgBrStep_approx_sub_le`, `norm_pgBrIter₁_approx_sub_le`, `robust_inexact`, `robust_inexact_superset`, `robust_inexact_add_const`, `perturbed_game_linear_convergence` |
 | `Papers/arxiv_2603_17058/TugOfWarExample.lean` | Section VI (general-$N$ cart model) | `cartState`, `tugOfWarCost`, `tugOfWarBR₂`, `tugOfWarApproxBR₂`, `norm_tugOfWarApproxBR₂_sub_le`, `isStronglyConvexDiffCostOn_boxControlSet_tugOfWarCost` |
 | `Papers/arxiv_2603_17058/TugOfWarBenchmark.lean` | Section VI ($N = 5$ benchmark) | `benchmark_exists_isNashEquilibrium`, `benchmark_existsUnique_isNashEquilibrium`, `benchmark_linear_convergence`, `benchmark_joint_instantiation`, `benchmark_robust_inexact_taylor`, `benchmark_robust_inexact_add_const` |
 | `Papers/arxiv_2603_17058/Counterexamples.lean` | Boundary notes & sharpness | `exists_nondegenerate_game_contractionFactor_eq_zero`, `exists_singleton_game_contractionSq_neg`, `not_existsUnique_isNashEquilibrium_boundaryNonuniqueCost` |
-| `Papers/arxiv_2603_17058.lean` | Umbrella export | Re-exports all seven modules |

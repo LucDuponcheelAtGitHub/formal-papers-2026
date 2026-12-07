@@ -2,7 +2,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Jun Sur Richard Park, Auroni Huque Hashim,
    Siu Wun Cheung, Youngsoo Choi, Yeonjong Shin, "WGFINNs: Weak formulation-based GENERIC
-   formalism informed neural networks", arXiv:2604.02601 (v1), https://arxiv.org/abs/2604.02601.
+   formalism informed neural networks", arXiv:2604.02601 (v2), https://arxiv.org/abs/2604.02601.
    Original paper copyright (c) 2026 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -22,7 +22,7 @@ This module provides the foundational definitions, algebraic decompositions, det
 limits, lag-1 autocovariance strong law of large numbers, and asymptotic bias limit expressions
 for Section 4.1 (`Analysis.tex`, lines 1–80) and Appendix A.1 (`Appendix.tex`, lines 6–125) of
 *WGFINNs: Weak formulation-based GENERIC formalism informed neural networks*
-(`arXiv:2604.02601v1`) under standard Lean axioms.
+(`arXiv:2604.02601v2`) under standard Lean axioms.
 
 ## Main declarations
 

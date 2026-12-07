@@ -49,7 +49,7 @@ kernel algebra from Fazla and Hashemi (`arXiv:2606.02830v1`):
   `multiSpikedCovariance_eq_sum_vecMulVec`.
 -/
 
-@[expose] public section
+public section
 
 open Filter MeasureTheory ProbabilityTheory Real
 open scoped BigOperators Gradient InnerProductSpace Matrix RealInnerProductSpace Topology
@@ -62,14 +62,14 @@ section NTKAndFlow
 
 /-- Empirical Neural Tangent Kernel `K(x, x'; W) = ⟪∇_W h(x; W), ∇_W h(x'; W)⟫_ℝ`
 (Appendix A.4.1). -/
-noncomputable def empiricalNTK {X W : Type*} [NormedAddCommGroup W] [InnerProductSpace ℝ W]
-    [CompleteSpace W] (h : X → W → ℝ) (w : W) (x x' : X) : ℝ :=
+@[expose] noncomputable def empiricalNTK {X W : Type*} [NormedAddCommGroup W]
+    [InnerProductSpace ℝ W] [CompleteSpace W] (h : X → W → ℝ) (w : W) (x x' : X) : ℝ :=
   ⟪gradient (h x) w, gradient (h x') w⟫_ℝ
 
 /-- Unfolding lemma for `empiricalNTK`. -/
 lemma empiricalNTK_def {X W : Type*} [NormedAddCommGroup W] [InnerProductSpace ℝ W]
     [CompleteSpace W] (h : X → W → ℝ) (w : W) (x x' : X) :
-    empiricalNTK h w x x' = ⟪gradient (h x) w, gradient (h x') w⟫_ℝ := rfl
+    empiricalNTK h w x x' = ⟪gradient (h x) w, gradient (h x') w⟫_ℝ := by rfl
 
 /-- Symmetry of the empirical NTK in its input arguments. -/
 lemma empiricalNTK_symm {X W : Type*} [NormedAddCommGroup W] [InnerProductSpace ℝ W]
@@ -239,13 +239,14 @@ section SymmetricInit
 
 /-- **Assumption 1 (`assum:sym_init`)**: a random initial logit `H₀ : Ω → ℝ` is measurable
 and has a distribution symmetric about zero (`P.map (-H₀) = P.map H₀`). -/
-def SymmetricLogitInit {Ω : Type*} [MeasurableSpace Ω] (P : Measure Ω) (H₀ : Ω → ℝ) : Prop :=
+@[expose] def SymmetricLogitInit {Ω : Type*} [MeasurableSpace Ω] (P : Measure Ω) (H₀ : Ω → ℝ) :
+    Prop :=
   AEMeasurable H₀ P ∧ P.map (fun ω ↦ -H₀ ω) = P.map H₀
 
 /-- Unfolding lemma for `SymmetricLogitInit`. -/
 lemma symmetricLogitInit_def {Ω : Type*} [MeasurableSpace Ω] (P : Measure Ω) (H₀ : Ω → ℝ) :
     SymmetricLogitInit P H₀ =
-      (AEMeasurable H₀ P ∧ P.map (fun ω ↦ -H₀ ω) = P.map H₀) := rfl
+      (AEMeasurable H₀ P ∧ P.map (fun ω ↦ -H₀ ω) = P.map H₀) := by rfl
 
 /-- Any centered real Gaussian random variable satisfies `SymmetricLogitInit`. -/
 theorem SymmetricLogitInit.of_gaussianReal {Ω : Type*} [MeasurableSpace Ω]
@@ -267,9 +268,10 @@ theorem SymmetricLogitInit.of_isGaussian {Ω : Type*} [MeasurableSpace Ω]
     ← AEMeasurable.map_map_of_aemeasurable measurable_neg.aemeasurable hm]
   exact IsGaussian.map_neg_eq_self (P.map H₀) hmean
 
-/-- Any `SymmetricLogitInit` random variable has zero expectation. -/
+/-- Any integrable `SymmetricLogitInit` random variable has zero expectation. -/
 theorem SymmetricLogitInit.integral_eq_zero {Ω : Type*} [MeasurableSpace Ω]
-    {P : Measure Ω} {H₀ : Ω → ℝ} (hH : SymmetricLogitInit P H₀) :
+    {P : Measure Ω} {H₀ : Ω → ℝ} (hH : SymmetricLogitInit P H₀)
+    (_h_int : Integrable H₀ P) :
     ∫ ω, H₀ ω ∂P = 0 := by
   have hneg_int : ∫ ω, -H₀ ω ∂P = ∫ ω, H₀ ω ∂P := by
     calc ∫ ω, -H₀ ω ∂P
@@ -344,14 +346,14 @@ section KernelDecomposition
 /-- **Assumption 2 (`assum:decomp`)**: additively decomposed logit `h_c(x^c; W^c) + h_s(x^s; W^s)`
 over the Hilbert direct-sum parameter space `WithLp 2 (E × F)` with disjoint parameter blocks
 `w.fst : E` and `w.snd : F`. -/
-def decomposedLogit {X Xc Xs E F : Type*} (projC : X → Xc) (projS : X → Xs)
+@[expose] def decomposedLogit {X Xc Xs E F : Type*} (projC : X → Xc) (projS : X → Xs)
     (hc : Xc → E → ℝ) (hs : Xs → F → ℝ) (x : X) (w : WithLp 2 (E × F)) : ℝ :=
   hc (projC x) w.fst + hs (projS x) w.snd
 
 /-- Unfolding lemma for `decomposedLogit`. -/
 lemma decomposedLogit_def {X Xc Xs E F : Type*} (projC : X → Xc) (projS : X → Xs)
     (hc : Xc → E → ℝ) (hs : Xs → F → ℝ) (x : X) (w : WithLp 2 (E × F)) :
-    decomposedLogit projC projS hc hs x w = hc (projC x) w.fst + hs (projS x) w.snd := rfl
+    decomposedLogit projC projS hc hs x w = hc (projC x) w.fst + hs (projS x) w.snd := by rfl
 
 private theorem hasGradientAt_separatedSum_aux {E F : Type*}
     [NormedAddCommGroup E] [InnerProductSpace ℝ E] [CompleteSpace E]
@@ -411,7 +413,7 @@ theorem empiricalNTK_decomposedLogit {X Xc Xs E F : Type*}
 /-- Multi-spurious additive model logit
 `h_c(x^c; W^c) + ∑ m, h_{s,m}(x^{s,m}; W^{s,m})` over the `M + 1`-block Hilbert direct sum
 `WithLp 2 (E × PiLp 2 F)` (Appendix A.3.3). -/
-def multiDecomposedLogit {X Xc : Type*} {M : ℕ} {Xs : Fin M → Type*}
+@[expose] def multiDecomposedLogit {X Xc : Type*} {M : ℕ} {Xs : Fin M → Type*}
     {E : Type*} {F : Fin M → Type*} (projC : X → Xc) (projS : ∀ m, X → Xs m)
     (hc : Xc → E → ℝ) (hs : ∀ m, Xs m → F m → ℝ) (x : X)
     (w : WithLp 2 (E × PiLp 2 F)) : ℝ :=
@@ -423,7 +425,7 @@ lemma multiDecomposedLogit_def {X Xc : Type*} {M : ℕ} {Xs : Fin M → Type*}
     (hc : Xc → E → ℝ) (hs : ∀ m, Xs m → F m → ℝ) (x : X)
     (w : WithLp 2 (E × PiLp 2 F)) :
     multiDecomposedLogit projC projS hc hs x w =
-      hc (projC x) w.fst + ∑ m : Fin M, hs m (projS m x) (w.snd m) := rfl
+      hc (projC x) w.fst + ∑ m : Fin M, hs m (projS m x) (w.snd m) := by rfl
 
 private theorem hasGradientAt_piSum {M : ℕ} {F : Fin M → Type*}
     [∀ m, NormedAddCommGroup (F m)] [∀ m, InnerProductSpace ℝ (F m)] [∀ m, CompleteSpace (F m)]
@@ -504,13 +506,13 @@ theorem multiSpikedCovariance_eq_sum_vecMulVec {p r : Type*} [DecidableEq p]
     RCLike.ofReal_real_eq_id, id_eq, mul_ite, mul_one, mul_zero]
 
 /-- Homogeneous two-spike NTK Gram matrix `K = βc • y yᵀ + βs • a aᵀ` (Appendix A.4.2). -/
-noncomputable def twoSpikeNTK {n : ℕ} (y a : Fin n → ℝ) (βc βs : ℝ) :
+@[expose] noncomputable def twoSpikeNTK {n : ℕ} (y a : Fin n → ℝ) (βc βs : ℝ) :
     Matrix (Fin n) (Fin n) ℝ :=
   βc • Matrix.vecMulVec y y + βs • Matrix.vecMulVec a a
 
 /-- Unfolding lemma for `twoSpikeNTK`. -/
 lemma twoSpikeNTK_def {n : ℕ} (y a : Fin n → ℝ) (βc βs : ℝ) :
-    twoSpikeNTK y a βc βs = βc • Matrix.vecMulVec y y + βs • Matrix.vecMulVec a a := rfl
+    twoSpikeNTK y a βc βs = βc • Matrix.vecMulVec y y + βs • Matrix.vecMulVec a a := by rfl
 
 /-- Entrywise evaluation of `twoSpikeNTK`. -/
 @[simp]

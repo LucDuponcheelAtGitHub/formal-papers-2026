@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Alexandru F. Radu, "Uniqueness in Lorentz
-   Spaces of the 2d Navier-Stokes equation", arXiv:2603.02354v2, https://arxiv.org/abs/2603.02354.
+   Spaces of the 2d Navier-Stokes equation", arXiv:2603.02354v1, https://arxiv.org/abs/2603.02354.
    Original paper copyright (c) 2026 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -22,53 +22,59 @@ import Mathlib.MeasureTheory.Function.Holder
 
 This module establishes the spatial carriers on the two-dimensional flat torus
 `𝕋² := UnitAddTorus (Fin 2)` equipped with its normalized Haar probability measure `μT2`,
-the `L^{2,q}(𝕋²) ↪ L²(𝕋²)` continuous linear embedding for `1 ≤ q ≤ 2` (`\label{lem:L2q-into-L2}`),
+the `L^{2,q}(𝕋²) ↪ L²(𝕋²)` continuous linear embedding for `1 ≤ q ≤ 2`
+(Lemma 2.2, `lem:L2q-into-L2`),
 the `L²(𝕋²) ↪ L¹(𝕋²)` continuous linear embedding on the probability torus,
 the `L² × L² → L¹` bilinear outer product `outerL1`, and the `L∞ × L² → L²` product and tensor
-estimates (`\label{lem:Linfty-L2}`).
+estimates (Lemma 2.3, `lem:Linfty-L2`).
 
 ## Main declarations
 
-* `Papers.«arxiv-2603.02354».Torus2`, `Papers.«arxiv-2603.02354».μT2`,
-  `Papers.«arxiv-2603.02354».μT2_eq_pi`, `Papers.«arxiv-2603.02354».Vec2`,
-  `Papers.«arxiv-2603.02354».Mat2`:
+* `Papers.arxiv_2603_02354.Torus2`, `Papers.arxiv_2603_02354.μT2`,
+  `Papers.arxiv_2603_02354.μT2_eq_pi`, `Papers.arxiv_2603_02354.Vec2`,
+  `Papers.arxiv_2603_02354.Mat2`:
   the two-dimensional torus, its normalized Haar measure, and real `2`-vector / `2 × 2` tensor
   fibers.
-* `Papers.«arxiv-2603.02354».vecOuter`, `Papers.«arxiv-2603.02354».norm_vecOuter`:
+* `Papers.arxiv_2603_02354.vecOuter`, `Papers.arxiv_2603_02354.norm_vecOuter`:
   the outer product `a ⊗ b` of two `2`-vectors and its exact Frobenius norm identity
   `‖vecOuter a b‖ = ‖a‖ * ‖b‖`.
-* `Papers.«arxiv-2603.02354».eLpNorm_two_mul_le_essSup_mul`,
-  `Papers.«arxiv-2603.02354».norm_outerLp_le_essSup_mul`:
-  the `L∞ × L² → L²` scalar and tensor product bounds (`\label{lem:Linfty-L2}`).
-* `Papers.«arxiv-2603.02354».lp2ToLp1`, `Papers.«arxiv-2603.02354».toL1Mat`,
-  `Papers.«arxiv-2603.02354».toL1Real`, `Papers.«arxiv-2603.02354».toL1Vec`,
-  `Papers.«arxiv-2603.02354».outerL1`, `Papers.«arxiv-2603.02354».norm_outerL1_le`:
+* `Papers.arxiv_2603_02354.eLpNorm_two_mul_le_essSup_mul`,
+  `Papers.arxiv_2603_02354.norm_outerLp_le_essSup_mul`:
+  the `L∞ × L² → L²` scalar and tensor product bounds (Lemma 2.3, `lem:Linfty-L2`).
+* `Papers.arxiv_2603_02354.lp2ToLp1`, `Papers.arxiv_2603_02354.toL1Mat`,
+  `Papers.arxiv_2603_02354.toL1Real`, `Papers.arxiv_2603_02354.toL1Vec`,
+  `Papers.arxiv_2603_02354.outerL1`, `Papers.arxiv_2603_02354.norm_outerL1_le`:
   continuous linear `L² → L¹` embedding on `(𝕋², μT2)` and unconditional `L² × L² → L¹`
   outer product `a ⊗ b`.
-* `Papers.«arxiv-2603.02354».lorentz2qEmbeddingConst`,
-  `Papers.«arxiv-2603.02354».eLpNorm_two_le_const_mul_eLorentzNorm`,
-  `Papers.«arxiv-2603.02354».memLp_two_of_memLorentz`,
-  `Papers.«arxiv-2603.02354».Lorentz2q`,
-  `Papers.«arxiv-2603.02354».lorentz2qToL2`,
-  `Papers.«arxiv-2603.02354».continuousOn_lorentz2qToL2_comp`:
-  continuous linear embedding `L^{2,q}(𝕋²) ↪ L²(𝕋²)` for `1 ≤ q ≤ 2` and induced continuity
-  `C([0, T), L^{2,q}(𝕋²)) → C([0, T), L²(𝕋²))` (`\label{lem:L2q-into-L2}`).
+* `Papers.arxiv_2603_02354.lorentz2qEmbeddingConst`,
+  `Papers.arxiv_2603_02354.eLpNorm_two_le_const_mul_eLorentzNorm`,
+  `Papers.arxiv_2603_02354.memLp_two_of_memLorentz`,
+  `Papers.arxiv_2603_02354.Lorentz2q`,
+  `Papers.arxiv_2603_02354.lorentz2qToL2`,
+  `Papers.arxiv_2603_02354.continuousOn_lorentz2qToL2_comp`,
+  `Papers.arxiv_2603_02354.eLorentzNorm_lorentz2q_le_norm`,
+  `Papers.arxiv_2603_02354.norm_lorentz2q_le_two_mul_eLorentzNorm`,
+  `Papers.arxiv_2603_02354.continuousOn_lorentz2q_iff_tendsto_eLorentzNorm`:
+  continuous linear embedding `L^{2,q}(𝕋²) ↪ L²(𝕋²)` for `1 ≤ q ≤ 2`, induced continuity
+  `C([0, T), L^{2,q}(𝕋²)) → C([0, T), L²(𝕋²))` (Lemma 2.2, `lem:L2q-into-L2`), and exact
+  equivalence between the Calderón Banach norm and the `f*`-based quasi-norm `eLorentzNorm`.
 
 ## Source correspondence
 
 * `Uniqueness_in_Lorentz_Spaces_of_the_2d_NSE_tex_file.tex`
-  (`arXiv:2603.02354v2`, Section 2):
-  * `\label{eq:lorentz-monotone}`, `\label{lem:L2q-into-L2}`:
+  (`arXiv:2603.02354v1`, Section 2):
+  * `Eq. (15)` (`eq:lorentz-monotone`), Lemma 2.2 (`lem:L2q-into-L2`):
     `lorentz2qEmbeddingConst`, `eLpNorm_two_le_const_mul_eLorentzNorm`,
     `memLp_two_of_memLorentz`, `Lorentz2q`, `lorentz2qToL2`,
-    `continuousOn_lorentz2qToL2_comp`.
-  * `\label{lem:Linfty-L2}`:
+    `continuousOn_lorentz2qToL2_comp`, `eLorentzNorm_lorentz2q_le_norm`,
+    `norm_lorentz2q_le_two_mul_eLorentzNorm`, `continuousOn_lorentz2q_iff_tendsto_eLorentzNorm`.
+  * Lemma 2.3 (`lem:Linfty-L2`):
     `eLpNorm_two_mul_le_essSup_mul`, `memLp_two_vecOuter`,
     `outerLp`, `norm_outerLp_le_essSup_mul`.
 
 -/
 
-@[expose] public section
+public section
 
 noncomputable section
 
@@ -80,9 +86,11 @@ open scoped ENNReal NNReal
 /-! ### Section 1: Two-dimensional torus `𝕋²` and vector/tensor fibers -/
 
 /-- The two-dimensional flat torus `𝕋² = ℝ² / ℤ²`. -/
+@[nolint defsWithUnderscore]
 abbrev Torus2 := UnitAddTorus (Fin 2)
 
 /-- The normalized Haar probability measure on `𝕋² = UnitAddTorus (Fin 2)`. -/
+@[nolint defsWithUnderscore]
 def μT2 : Measure Torus2 :=
   Measure.pi fun _ : Fin 2 ↦ AddCircle.haarAddCircle
 
@@ -99,12 +107,15 @@ instance instIsProbabilityMeasureμT2 : IsProbabilityMeasure μT2 :=
   Measure.pi.instIsProbabilityMeasure _
 
 /-- Two-dimensional Euclidean velocity space `ℝ²`. -/
+@[nolint defsWithUnderscore]
 abbrev Vec2 := EuclideanSpace ℝ (Fin 2)
 
 /-- Four-dimensional Euclidean space of `2 × 2` real tensors equipped with the Frobenius norm. -/
+@[nolint defsWithUnderscore]
 abbrev Mat2 := EuclideanSpace ℝ (Fin 2 × Fin 2)
 
 /-- The outer product `a ⊗ b` of two vectors `a, b ∈ ℝ²`, with `(a ⊗ b)_{ij} = a_i b_j`. -/
+@[nolint defsWithUnderscore]
 def vecOuter (a b : Vec2) : Mat2 :=
   WithLp.toLp 2 fun p : Fin 2 × Fin 2 ↦ a.ofLp p.1 * b.ofLp p.2
 
@@ -156,9 +167,9 @@ theorem aestronglyMeasurable_vecOuter {a b : Torus2 → Vec2}
       ((continuous_apply j).comp ((PiLp.continuous_ofLp 2 _).comp continuous_snd))
   exact hcont.comp_aestronglyMeasurable (ha.prodMk hb)
 
-/-! ### Section 2: `L∞ × L² → L²` product and tensor bounds (`\label{lem:Linfty-L2}`) -/
+/-! ### Section 2: `L∞ × L² → L²` product and tensor bounds (Lemma 2.3, `lem:Linfty-L2`) -/
 
-/-- Scalar `L∞ × L² → L²` product bound (`\label{lem:Linfty-L2}`):
+/-- Scalar `L∞ × L² → L²` product bound (Lemma 2.3, `lem:Linfty-L2`):
 `eLpNorm (fun x ↦ f x * g x) 2 μT2 ≤ eLpNormEssSup f μT2 * eLpNorm g 2 μT2`. -/
 theorem eLpNorm_two_mul_le_essSup_mul {f g : Torus2 → ℝ}
     (hf : AEStronglyMeasurable f μT2) (hg : AEStronglyMeasurable g μT2) :
@@ -182,7 +193,7 @@ theorem eLpNorm_two_mul_le_essSup_mul {f g : Torus2 → ℝ}
       _ = eLpNormEssSup f μT2 * eLpNorm g 2 μT2 := by
           rw [Real.eNorm_eq_ofReal hM, ENNReal.ofReal_toReal htop]
 
-/-- Tensor `L∞ × L² → L²` bound (`\label{lem:Linfty-L2}`):
+/-- Tensor `L∞ × L² → L²` bound (Lemma 2.3, `lem:Linfty-L2`):
 `eLpNorm (fun x ↦ vecOuter (a x) (b x)) 2 μT2 ≤ eLpNormEssSup a μT2 * eLpNorm b 2 μT2`. -/
 theorem eLpNorm_two_vecOuter_le_essSup_mul {a b : Torus2 → Vec2}
     (ha : AEStronglyMeasurable a μT2) (hb : AEStronglyMeasurable b μT2) :
@@ -210,6 +221,7 @@ theorem memLp_two_vecOuter {a b : Torus2 → Vec2}
 
 /-- Bundled `L²(𝕋²; ℝ^{2×2})` element `a ⊗ b` for `a ∈ L∞` and `b ∈ L²` (defaulting to `0` if
 the hypotheses fail). -/
+@[nolint defsWithUnderscore]
 def outerLp (a b : Torus2 → Vec2) : Lp Mat2 2 μT2 := by
   classical
   exact if h : MemLp (fun x ↦ vecOuter (a x) (b x)) 2 μT2 then h.toLp _ else 0
@@ -221,7 +233,7 @@ theorem coeFn_outerLp {a b : Torus2 → Vec2}
   simp only [outerLp, h, ↓reduceDIte]
   exact h.coeFn_toLp
 
-/-- `L²` norm estimate for `outerLp a b` (`\label{lem:Linfty-L2}`):
+/-- `L²` norm estimate for `outerLp a b` (Lemma 2.3, `lem:Linfty-L2`):
 `‖outerLp a b‖ ≤ (eLpNormEssSup a μT2).toReal * (eLpNorm b 2 μT2).toReal`. -/
 theorem norm_outerLp_le_essSup_mul {a b : Torus2 → Vec2}
     (ha_meas : AEStronglyMeasurable a μT2) (ha_inf : eLpNormEssSup a μT2 < ∞)
@@ -285,6 +297,7 @@ theorem outerLp_sub_self {v₁ v₂ : Torus2 → Vec2}
 
 /-- Continuous linear embedding `L²(𝕋²; F) ↪ L¹(𝕋²; F)` on the probability torus `(𝕋², μT2)`,
 with operator norm `≤ 1`. -/
+@[nolint defsWithUnderscore]
 def lp2ToLp1 (F : Type*) [NormedAddCommGroup F] [NormedSpace ℝ F] :
     Lp F 2 μT2 →L[ℝ] Lp F 1 μT2 :=
   LinearMap.mkContinuous
@@ -347,12 +360,15 @@ theorem compLpL_comp_lp2ToLp1 {E F : Type*} [NormedAddCommGroup E] [NormedSpace 
   simp only [ContinuousLinearMap.comp_apply, h1, h2, h3, h4]
 
 /-- Continuous linear embedding `L²(𝕋²; ℝ^{2×2}) ↪ L¹(𝕋²; ℝ^{2×2})`. -/
+@[nolint defsWithUnderscore]
 abbrev toL1Mat : Lp Mat2 2 μT2 →L[ℝ] Lp Mat2 1 μT2 := lp2ToLp1 Mat2
 
 /-- Continuous linear embedding `L²(𝕋²; ℝ) ↪ L¹(𝕋²; ℝ)`. -/
+@[nolint defsWithUnderscore]
 abbrev toL1Real : Lp ℝ 2 μT2 →L[ℝ] Lp ℝ 1 μT2 := lp2ToLp1 ℝ
 
 /-- Continuous linear embedding `L²(𝕋²; ℝ²) ↪ L¹(𝕋²; ℝ²)`. -/
+@[nolint defsWithUnderscore]
 abbrev toL1Vec : Lp Vec2 2 μT2 →L[ℝ] Lp Vec2 1 μT2 := lp2ToLp1 Vec2
 
 /-- Unconditional `L¹(𝕋²; ℝ^{2×2})` membership of the outer product `a ⊗ b` for
@@ -371,6 +387,7 @@ theorem memLp_one_vecOuter (a b : Lp Vec2 2 μT2) :
     _ < ∞ := hprod.eLpNorm_lt_top
 
 /-- Unconditional bundled `L¹(𝕋²; ℝ^{2×2})` outer product `a ⊗ b` for `a, b ∈ L²(𝕋²; ℝ²)`. -/
+@[nolint defsWithUnderscore]
 def outerL1 (a b : Lp Vec2 2 μT2) : Lp Mat2 1 μT2 :=
   (memLp_one_vecOuter a b).toLp _
 
@@ -440,10 +457,12 @@ theorem outerL1_const (c : Vec2) :
     Lp.coeFn_const 2 μT2 c, Lp.coeFn_const 1 μT2 (vecOuter c c)] with x h1 h2 h3
   simp only [h1, h2, h3, Function.const_apply]
 
-/-! ### Section 4: Lorentz space `L^{2,q}(𝕋²)` and `L²(𝕋²)` embedding (`\label{lem:L2q-into-L2}`) -/
+/-! ### Section 4: Lorentz space `L^{2,q}(𝕋²)` and `L²(𝕋²)` embedding
+(Lemma 2.2, `lem:L2q-into-L2`) -/
 
 /-- The Lorentz-staircase embedding constant `C_q = (q / 2)^{1/q - 1/2}` from `L^{2,q}` into
 `L^{2,2} = L²` for `1 ≤ q ≤ 2`. -/
+@[nolint defsWithUnderscore]
 def lorentz2qEmbeddingConst (q : ℝ) : ℝ :=
   (q / 2) ^ (q⁻¹ - 1 / 2)
 
@@ -452,7 +471,8 @@ theorem lorentz2qEmbeddingConst_pos {q : ℝ} (hq1 : 1 ≤ q) :
     0 < lorentz2qEmbeddingConst q :=
   Real.rpow_pos_of_pos (by linarith) _
 
-/-- Monotonicity of Lorentz norms (`\label{eq:lorentz-monotone}` & `\label{lem:L2q-into-L2}`):
+/-- Monotonicity of Lorentz norms (`Eq. (15)` / `eq:lorentz-monotone` &
+Lemma 2.2, `lem:L2q-into-L2`):
 for `1 ≤ q ≤ 2` and any `AEStronglyMeasurable` `f : Torus2 → Vec2`,
 `eLpNorm f 2 μT2` is bounded by `lorentz2qEmbeddingConst q` times
 `eLorentzNorm f 2 (ENNReal.ofReal q) μT2`. -/
@@ -476,7 +496,7 @@ theorem eLpNorm_two_le_const_mul_eLorentzNorm {q : ℝ} (hq1 : 1 ≤ q) (hq2 : q
     norm_num [lorentz2qEmbeddingConst]
   rwa [hconst] at hstair
 
-/-- Continuous embedding at the membership level (`\label{lem:L2q-into-L2}`):
+/-- Continuous embedding at the membership level (Lemma 2.2, `lem:L2q-into-L2`):
 for `1 ≤ q ≤ 2`, `MemLorentz f 2 (ENNReal.ofReal q) μT2` implies `MemLp f 2 μT2`. -/
 theorem memLp_two_of_memLorentz {q : ℝ} (hq1 : 1 ≤ q) (hq2 : q ≤ 2)
     {f : Torus2 → Vec2} (hf : MemLorentz f 2 (ENNReal.ofReal q) μT2) :
@@ -491,6 +511,7 @@ theorem memLp_two_of_memLorentz {q : ℝ} (hq1 : 1 ≤ q) (hq2 : q ≤ 2)
 
 /-- Canonical coercion of a function `f : Torus2 → Vec2` into `Lp Vec2 2 μT2` (defaulting to `0`
 if `¬ MemLp f 2 μT2`). -/
+@[nolint defsWithUnderscore]
 def toL2Vec (f : Torus2 → Vec2) : Lp Vec2 2 μT2 := by
   classical
   exact if h : MemLp f 2 μT2 then h.toLp f else 0
@@ -588,11 +609,13 @@ scoped instance instFactOneLtTwoENNReal : Fact ((1 : ℝ≥0∞) < 2) := ⟨by n
 
 /-- Canonical Lorentz Banach space `L^{2,q}(𝕋²; ℝ²)` equipped with the Calderón maximal
 rearrangement norm. -/
+@[nolint defsWithUnderscore]
 abbrev Lorentz2q (q : ℝ) : Type :=
   MeasureTheory.Lorentz Vec2 2 (ENNReal.ofReal q) μT2
 
 /-- Continuous linear embedding `L^{2,q}(𝕋²; ℝ²) ↪ L²(𝕋²; ℝ²)` for `1 ≤ q ≤ 2`
-(`\label{lem:L2q-into-L2}`), with operator norm bounded by `lorentz2qEmbeddingConst q`. -/
+(Lemma 2.2, `lem:L2q-into-L2`), with operator norm bounded by `lorentz2qEmbeddingConst q`. -/
+@[nolint defsWithUnderscore]
 def lorentz2qToL2 (q : ℝ) [Fact (1 ≤ ENNReal.ofReal q)] (hq1 : 1 ≤ q) (hq2 : q ≤ 2) :
     Lorentz2q q →L[ℝ] Lp Vec2 2 μT2 :=
   LinearMap.mkContinuous
@@ -661,7 +684,7 @@ theorem norm_lorentz2qToL2_le (q : ℝ) [Fact (1 ≤ ENNReal.ofReal q)] (hq1 : 1
   LinearMap.mkContinuous_norm_le _ (lorentz2qEmbeddingConst_pos hq1).le _
 
 /-- Continuity transfer `C([0, T), L^{2,q}(𝕋²)) → C([0, T), L²(𝕋²))` for `1 ≤ q ≤ 2`
-(`\label{lem:L2q-into-L2}`). -/
+(Lemma 2.2, `lem:L2q-into-L2`). -/
 theorem continuousOn_lorentz2qToL2_comp {T : ℝ≥0∞} (q : ℝ) [Fact (1 ≤ ENNReal.ofReal q)]
     (hq1 : 1 ≤ q) (hq2 : q ≤ 2) {u : ℝ → Lorentz2q q}
     (hu : ContinuousOn u {t : ℝ | 0 ≤ t ∧ ENNReal.ofReal t < T}) :
@@ -669,6 +692,7 @@ theorem continuousOn_lorentz2qToL2_comp {T : ℝ≥0∞} (q : ℝ) [Fact (1 ≤ 
   (lorentz2qToL2 q hq1 hq2).continuous.comp_continuousOn hu
 
 /-- Constant vector field in `L^{2,q}(𝕋²; ℝ²)`. -/
+@[nolint defsWithUnderscore]
 def constLorentz2q (q : ℝ) (c : Vec2) : Lorentz2q q :=
   MeasureTheory.Lorentz.indicatorConst 2 (ENNReal.ofReal q) MeasurableSet.univ (by simp)
     (by norm_num) c
@@ -707,5 +731,76 @@ theorem eLpNormEssSup_lorentz2qToL2 (q : ℝ) [Fact (1 ≤ ENNReal.ofReal q)]
     eLpNormEssSup ((lorentz2qToL2 q hq1 hq2 f : Lp Vec2 2 μT2) : Torus2 → Vec2) μT2 =
       eLpNormEssSup (f : Torus2 → Vec2) μT2 :=
   eLpNormEssSup_congr_ae (coeFn_lorentz2qToL2 q hq1 hq2 f)
+
+/-- Lower Calderón norm equivalence (`Eq. (15)`): the `f*`-based Lorentz quasi-norm
+`eLorentzNorm` is bounded above by the Calderón Banach norm on `Lorentz2q q`. -/
+theorem eLorentzNorm_lorentz2q_le_norm (q : ℝ) [Fact (1 ≤ ENNReal.ofReal q)] (f : Lorentz2q q) :
+    (eLorentzNorm (f : Torus2 → Vec2) 2 (ENNReal.ofReal q) μT2).toReal ≤ ‖f‖ := by
+  rw [Lorentz.norm_def]
+  exact ENNReal.toReal_mono (Lorentz.eMaximalLorentzNorm_ne_top f)
+    (eLorentzNorm_le_eMaximalLorentzNorm (⇑f) 2 (ENNReal.ofReal q) μT2)
+
+/-- Upper Calderón norm equivalence (`Eq. (15)`): for `1 ≤ q`, the Calderón Banach norm on
+`Lorentz2q q` is bounded above by `2` times the `f*`-based quasi-norm `eLorentzNorm`. -/
+theorem norm_lorentz2q_le_two_mul_eLorentzNorm (q : ℝ) [Fact (1 ≤ ENNReal.ofReal q)]
+    (f : Lorentz2q q) :
+    ‖f‖ ≤ 2 * (eLorentzNorm (f : Torus2 → Vec2) 2 (ENNReal.ofReal q) μT2).toReal := by
+  have hle : eMaximalLorentzNorm (f : Torus2 → Vec2) 2 (ENNReal.ofReal q) μT2 ≤
+      2 * eLorentzNorm (f : Torus2 → Vec2) 2 (ENNReal.ofReal q) μT2 := by
+    have h := eMaximalLorentzNorm_le_const_mul_eLorentzNorm
+      (p := (2 : ℝ≥0∞)) (q := ENNReal.ofReal q) (by norm_num) Fact.out (⇑f) μT2
+    have hconst : (if (2 : ℝ≥0∞) = ∞ then (1 : ℝ≥0∞) else
+        ENNReal.ofReal ((2 : ℝ≥0∞).toReal / ((2 : ℝ≥0∞).toReal - 1))) = 2 := by
+      norm_num
+    rwa [hconst] at h
+  have hfin : (2 : ℝ≥0∞) * eLorentzNorm (f : Torus2 → Vec2) 2 (ENNReal.ofReal q) μT2 ≠ ∞ :=
+    ENNReal.mul_ne_top (by norm_num) (Lorentz.eLorentzNorm_ne_top f)
+  rw [Lorentz.norm_def]
+  calc (eMaximalLorentzNorm (f : Torus2 → Vec2) 2 (ENNReal.ofReal q) μT2).toReal
+      ≤ ((2 : ℝ≥0∞) * eLorentzNorm (f : Torus2 → Vec2) 2 (ENNReal.ofReal q) μT2).toReal :=
+        ENNReal.toReal_mono hfin hle
+    _ = 2 * (eLorentzNorm (f : Torus2 → Vec2) 2 (ENNReal.ofReal q) μT2).toReal := by
+        rw [ENNReal.toReal_mul]
+        norm_num
+
+/-- Topological equivalence on `Lorentz2q q`: `ContinuousOn` with respect to the Calderón
+Banach norm coincides with continuity in the `f*`-based Lorentz quasi-norm `eLorentzNorm`. -/
+theorem continuousOn_lorentz2q_iff_tendsto_eLorentzNorm (q : ℝ)
+    [Fact (1 ≤ ENNReal.ofReal q)] {u : ℝ → Lorentz2q q} {S : Set ℝ} :
+    ContinuousOn u S ↔
+      ∀ t ∈ S, Tendsto
+        (fun s ↦ eLorentzNorm (fun x ↦ u s x - u t x) 2 (ENNReal.ofReal q) μT2)
+        (𝓝[S] t) (𝓝 0) := by
+  have heq (s t : ℝ) :
+      eLorentzNorm (fun x ↦ u s x - u t x) 2 (ENNReal.ofReal q) μT2 =
+        eLorentzNorm ((u s - u t : Lorentz2q q) : Torus2 → Vec2) 2 (ENNReal.ofReal q) μT2 :=
+    (eLorentzNorm_congr_ae (Lorentz.coeFn_sub (u s) (u t)) 2 (ENNReal.ofReal q)).symm
+  constructor
+  · intro hu t ht
+    have hnorm : Tendsto (fun s ↦ ‖u s - u t‖) (𝓝[S] t) (𝓝 0) :=
+      tendsto_iff_norm_sub_tendsto_zero.1 (hu t ht)
+    have henorm : Tendsto (fun s ↦ ENNReal.ofReal ‖u s - u t‖) (𝓝[S] t) (𝓝 0) := by
+      rw [← ENNReal.ofReal_zero]
+      exact (ENNReal.continuous_ofReal.tendsto 0).comp hnorm
+    refine tendsto_of_tendsto_of_tendsto_of_le_of_le tendsto_const_nhds henorm
+      (fun _ ↦ bot_le) (fun s ↦ ?_)
+    rw [heq s t, Lorentz.ofReal_norm (u s - u t)]
+    exact eLorentzNorm_le_eMaximalLorentzNorm _ 2 (ENNReal.ofReal q) μT2
+  · intro h t ht
+    refine tendsto_iff_norm_sub_tendsto_zero.2 ?_
+    have hreal : Tendsto
+        (fun s ↦ 2 * (eLorentzNorm ((u s - u t : Lorentz2q q) : Torus2 → Vec2)
+          2 (ENNReal.ofReal q) μT2).toReal) (𝓝[S] t) (𝓝 0) := by
+      have h0 : Tendsto (fun s ↦ (eLorentzNorm ((u s - u t : Lorentz2q q) : Torus2 → Vec2)
+          2 (ENNReal.ofReal q) μT2).toReal) (𝓝[S] t) (𝓝 0) := by
+        have h' : Tendsto
+            (fun s ↦ eLorentzNorm ((u s - u t : Lorentz2q q) : Torus2 → Vec2)
+              2 (ENNReal.ofReal q) μT2) (𝓝[S] t) (𝓝 0) := by
+          simpa only [← heq] using h t ht
+        have hcomp := (ENNReal.continuousAt_toReal ENNReal.zero_ne_top).tendsto.comp h'
+        simpa only [Function.comp_def, ENNReal.toReal_zero] using hcomp
+      simpa using tendsto_const_nhds.mul h0
+    exact tendsto_of_tendsto_of_tendsto_of_le_of_le tendsto_const_nhds hreal
+      (fun s ↦ norm_nonneg _) (fun s ↦ norm_lorentz2q_le_two_mul_eLorentzNorm q (u s - u t))
 
 end Papers.arxiv_2603_02354

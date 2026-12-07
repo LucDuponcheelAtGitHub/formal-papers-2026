@@ -51,9 +51,9 @@ Puzzles II.1: Counterexamples to Jain's Second Unit Vector Flows Conjecture*
 
 ## Source correspondence
 
-- `\label{sec:ce2}` (square-root candidate coordinate generation, candidate sphere points via
-  permutations and sign changes, 7 distinct absolute coordinate values, and the 36-point subset on
-  $S^2$): `ce2RatCandidate`, `ce2SqrtCandidate`, `ce2CandidateCoords`, `ce2AbsVal`,
+- Section 3.2 (*Counterexample 2*, square-root candidate coordinate generation, candidate sphere
+  points via permutations and sign changes, 7 distinct absolute coordinate values, and the 36-point
+  subset on $S^2$): `ce2RatCandidate`, `ce2SqrtCandidate`, `ce2CandidateCoords`, `ce2AbsVal`,
   `ce2AbsVal_mem_candidateCoords`, `ce2CandidateSphereSet`, `ce2CandidateSphereSet_eq_perm_sign`,
   `ce2Rep`, `ce2Point`, `counterexample2Set`, `ncard_counterexample2Set`,
   `counterexample2Set_subset_ce2CandidateSphereSet`,

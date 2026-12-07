@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Qijun Gu, Minh Quang Nguyên, "An explicit
    power-saving bound for Sárközy's Theorem on shifted primes, assuming GRH",
-   arXiv:2609.14471v4, https://arxiv.org/abs/2609.14471. Original paper copyright (c) 2026 the
+   arXiv:2609.14471v2, https://arxiv.org/abs/2609.14471. Original paper copyright (c) 2026 the
    author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided
    without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
    Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
@@ -20,11 +20,11 @@ import Mathlib.Data.Nat.Squarefree
 import Papers.arxiv_2609_14471.Appendix
 
 /-!
-# Section 4 Minor Arc Bound for $\widehat{gw}$ (`arXiv:2609.14471v4`)
+# Section 4 Minor Arc Bound for $\widehat{gw}$ (`arXiv:2609.14471v2`)
 
 This module formalizes Section 4 and Proposition 2.2 of
 Qijun Gu and Minh Quang Nguyễn's conditional power-saving bound for Sárközy's theorem on shifted
-primes (`arXiv:2609.14471v4`, `conditional_paper_v4.tex`, lines 234–239 and 601–668) under
+primes (`arXiv:2609.14471v2`, `conditional_paper_v4.tex`, lines 234–239 and 601–668) under
 standard Lean axioms:
 
 - An $L^\infty$ bound `abs_sieveLambda_le` for Heath-Brown's sieve weights $\lambda_X(d)$, proved
@@ -42,7 +42,7 @@ standard Lean axioms:
   minimum sum bound `sum_min_repaired`.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2609_14471
 
@@ -293,7 +293,7 @@ theorem tripleDivisorRho_le_rpow {ε : ℝ} (hε : 0 < ε) (T : ℝ) (d : ℕ) :
 
 /-- Restricted $3$-fold divisor count
 $\tau'_3(d) = \#\{(d_1, d_2, d_3) \in \mathcal{G} : d_1 d_2 d_3 = d\}$. -/
-noncomputable def tauThreePrime (R Q T : ℝ) (d : ℕ) : ℕ :=
+@[expose] noncomputable def tauThreePrime (R Q T : ℝ) (d : ℕ) : ℕ :=
   ((crtTripleSet R Q T).filter (fun p ↦ p.1 * p.2.1 * p.2.2 = d)).card
 
 /-- Definitional expansion of `tauThreePrime`. -/

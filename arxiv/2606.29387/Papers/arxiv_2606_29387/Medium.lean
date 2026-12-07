@@ -31,9 +31,9 @@ Alpay and Basaran (`arXiv:2606.29387v1`).
 - `ScatteringMedium`: optical coefficients $(\sigma_a, \sigma_s, g, F_{dr})$ of a homogeneous
   strongly scattering medium with extrapolated boundary condition.
 - `ScatteringMedium.dipoleReflectance`: semi-infinite dipole radial diffuse-reflectance profile
-  $R_d(r)$ (`\eqref{eq:dipole}`).
+  $R_d(r)$ (Eq. (3)).
 - `ScatteringMedium.multipoleReflectance`: finite-slab multipole radial diffuse-reflectance
-  profile $R_d(r; T)$ (`\eqref{eq:multipole}`).
+  profile $R_d(r; T)$ (Eq. (4)).
 - `ScatteringMedium.summable_multipoleSummand` and
   `ScatteringMedium.tendsto_multipoleReflectance_atTop`: convergence of the infinite image train
   and recovery of the semi-infinite dipole profile in the thick-slab limit $T \to \infty$.
@@ -42,16 +42,15 @@ Alpay and Basaran (`arXiv:2606.29387v1`).
 
 ## Source correspondence
 
-- `main.tex`, Section 2 (`\label{sec:bg}`, lines 281–340),
-  Equations `\eqref{eq:diffusion}`, `\eqref{eq:screened}`, `\eqref{eq:dipole}`,
-  `\eqref{eq:multipole}`, and `table_media.tex`.
+- `main.tex`, Section 2 (lines 281–340),
+  Equations (1), (2), (3), (4), and `table_media.tex`.
 
 ## Formalization Notes
 
 None.
 -/
 
-@[expose] public section
+public section
 
 noncomputable section
 
@@ -90,7 +89,7 @@ namespace ScatteringMedium
 variable (m : ScatteringMedium)
 
 /-- Reduced scattering coefficient $\sigma_s' = \sigma_s (1 - g)$. -/
-def sigmaSPrime : ℝ := m.sigmaS * (1 - m.anisotropy)
+@[expose] def sigmaSPrime : ℝ := m.sigmaS * (1 - m.anisotropy)
 
 theorem sigmaSPrime_def : m.sigmaSPrime = m.sigmaS * (1 - m.anisotropy) := rfl
 
@@ -99,7 +98,7 @@ theorem sigmaSPrime_pos : 0 < m.sigmaSPrime :=
   mul_pos m.sigmaS_pos (sub_pos.mpr m.anisotropy_lt_one)
 
 /-- Total extinction coefficient $\sigma_t = \sigma_a + \sigma_s$. -/
-def sigmaT : ℝ := m.sigmaA + m.sigmaS
+@[expose] def sigmaT : ℝ := m.sigmaA + m.sigmaS
 
 theorem sigmaT_def : m.sigmaT = m.sigmaA + m.sigmaS := rfl
 
@@ -107,7 +106,7 @@ theorem sigmaT_def : m.sigmaT = m.sigmaA + m.sigmaS := rfl
 theorem sigmaT_pos : 0 < m.sigmaT := add_pos m.sigmaA_pos m.sigmaS_pos
 
 /-- Reduced extinction coefficient $\sigma_t' = \sigma_a + \sigma_s'$. -/
-def sigmaTPrime : ℝ := m.sigmaA + m.sigmaSPrime
+@[expose] def sigmaTPrime : ℝ := m.sigmaA + m.sigmaSPrime
 
 theorem sigmaTPrime_def : m.sigmaTPrime = m.sigmaA + m.sigmaSPrime := rfl
 
@@ -115,7 +114,7 @@ theorem sigmaTPrime_def : m.sigmaTPrime = m.sigmaA + m.sigmaSPrime := rfl
 theorem sigmaTPrime_pos : 0 < m.sigmaTPrime := add_pos m.sigmaA_pos m.sigmaSPrime_pos
 
 /-- Reduced single-scattering albedo $\alpha' = \sigma_s' / \sigma_t'$. -/
-def alphaPrime : ℝ := m.sigmaSPrime / m.sigmaTPrime
+@[expose] def alphaPrime : ℝ := m.sigmaSPrime / m.sigmaTPrime
 
 theorem alphaPrime_def : m.alphaPrime = m.sigmaSPrime / m.sigmaTPrime := rfl
 
@@ -128,7 +127,7 @@ theorem alphaPrime_lt_one : m.alphaPrime < 1 := by
   linarith [m.sigmaA_pos]
 
 /-- Classical diffusion constant $D = \frac{1}{3\sigma_t'}$. -/
-def diffusionCoeff : ℝ := 1 / (3 * m.sigmaTPrime)
+@[expose] def diffusionCoeff : ℝ := 1 / (3 * m.sigmaTPrime)
 
 theorem diffusionCoeff_def : m.diffusionCoeff = 1 / (3 * m.sigmaTPrime) := rfl
 
@@ -138,7 +137,7 @@ theorem diffusionCoeff_pos : 0 < m.diffusionCoeff :=
 
 /-- Screening constant $c = \sigma_a / D = 3\sigma_a\sigma_t'$ of the modified Helmholtz
 operator $\nabla^2 \phi - c \phi = -f$. -/
-def screeningConst : ℝ := 3 * m.sigmaA * m.sigmaTPrime
+@[expose] def screeningConst : ℝ := 3 * m.sigmaA * m.sigmaTPrime
 
 theorem screeningConst_def : m.screeningConst = 3 * m.sigmaA * m.sigmaTPrime := rfl
 
@@ -151,7 +150,7 @@ theorem screeningConst_pos : 0 < m.screeningConst :=
   mul_pos (mul_pos (by norm_num) m.sigmaA_pos) m.sigmaTPrime_pos
 
 /-- Effective transport coefficient $\kappa = \sqrt{c} = \sqrt{3\sigma_a\sigma_t'}$. -/
-def transportCoeff : ℝ := Real.sqrt m.screeningConst
+@[expose] def transportCoeff : ℝ := Real.sqrt m.screeningConst
 
 theorem transportCoeff_def : m.transportCoeff = Real.sqrt m.screeningConst := rfl
 
@@ -164,7 +163,7 @@ theorem transportCoeff_sq : m.transportCoeff ^ 2 = m.screeningConst :=
   Real.sq_sqrt m.screeningConst_pos.le
 
 /-- Diffusion length $\ell_d = 1 / \kappa = 1 / \sqrt{3\sigma_a\sigma_t'}$. -/
-def diffusionLength : ℝ := 1 / m.transportCoeff
+@[expose] def diffusionLength : ℝ := 1 / m.transportCoeff
 
 theorem diffusionLength_def : m.diffusionLength = 1 / m.transportCoeff := rfl
 
@@ -181,7 +180,7 @@ theorem diffusionLength_mul_transportCoeff : m.diffusionLength * m.transportCoef
   one_div_mul_cancel m.transportCoeff_pos.ne'
 
 /-- Extrapolated-boundary factor $A = (1 + F_{dr}) / (1 - F_{dr})$. -/
-def boundaryFactor : ℝ := (1 + m.fresnelReflectance) / (1 - m.fresnelReflectance)
+@[expose] def boundaryFactor : ℝ := (1 + m.fresnelReflectance) / (1 - m.fresnelReflectance)
 
 theorem boundaryFactor_def :
     m.boundaryFactor = (1 + m.fresnelReflectance) / (1 - m.fresnelReflectance) := rfl
@@ -195,7 +194,7 @@ theorem boundaryFactor_pos : 0 < m.boundaryFactor :=
   lt_of_lt_of_le zero_lt_one m.one_le_boundaryFactor
 
 /-- Extrapolated-boundary offset $z_b = 2 A D$. -/
-def extrapolationDist : ℝ := 2 * m.boundaryFactor * m.diffusionCoeff
+@[expose] def extrapolationDist : ℝ := 2 * m.boundaryFactor * m.diffusionCoeff
 
 theorem extrapolationDist_def :
     m.extrapolationDist = 2 * m.boundaryFactor * m.diffusionCoeff := rfl
@@ -205,7 +204,7 @@ theorem extrapolationDist_pos : 0 < m.extrapolationDist :=
   mul_pos (mul_pos (by norm_num) m.boundaryFactor_pos) m.diffusionCoeff_pos
 
 /-- Depth $z_r = 1 / \sigma_t'$ of the primary point source below the surface. -/
-def realSourceDepth : ℝ := 1 / m.sigmaTPrime
+@[expose] def realSourceDepth : ℝ := 1 / m.sigmaTPrime
 
 theorem realSourceDepth_def : m.realSourceDepth = 1 / m.sigmaTPrime := rfl
 
@@ -214,7 +213,7 @@ theorem realSourceDepth_pos : 0 < m.realSourceDepth :=
   one_div_pos.mpr m.sigmaTPrime_pos
 
 /-- Depth $z_v = z_r + 2 z_b$ of the mirror virtual source in the semi-infinite dipole. -/
-def virtualSourceDepth : ℝ := m.realSourceDepth + 2 * m.extrapolationDist
+@[expose] def virtualSourceDepth : ℝ := m.realSourceDepth + 2 * m.extrapolationDist
 
 theorem virtualSourceDepth_def :
     m.virtualSourceDepth = m.realSourceDepth + 2 * m.extrapolationDist := rfl
@@ -239,13 +238,13 @@ theorem transportCoeff_mul_realSourceDepth :
   rw [← hsq, Real.sqrt_sq (mul_nonneg m.transportCoeff_pos.le m.realSourceDepth_pos.le)]
 
 /-- Exitant radiant exitance $M = \phi / (2 A)$ from boundary fluence $\phi$. -/
-def radiantExitance (phi : ℝ) : ℝ := phi / (2 * m.boundaryFactor)
+@[expose] def radiantExitance (phi : ℝ) : ℝ := phi / (2 * m.boundaryFactor)
 
 theorem radiantExitance_def (phi : ℝ) :
     m.radiantExitance phi = phi / (2 * m.boundaryFactor) := rfl
 
 /-- Lambertian diffuse exitant radiance $L_o = (1 - F_{dr}) \phi / (2 \pi A)$. -/
-def diffuseRadiance (phi : ℝ) : ℝ :=
+@[expose] def diffuseRadiance (phi : ℝ) : ℝ :=
   (1 - m.fresnelReflectance) * phi / (2 * Real.pi * m.boundaryFactor)
 
 theorem diffuseRadiance_def (phi : ℝ) :
@@ -254,7 +253,7 @@ theorem diffuseRadiance_def (phi : ℝ) :
 
 /-- Single point-source radial kernel
 $z (\kappa d + 1) \frac{e^{-\kappa d}}{d^3}$ with $d = \sqrt{r^2 + z^2}$. -/
-def dipoleTerm (κ z r : ℝ) : ℝ :=
+@[expose] def dipoleTerm (κ z r : ℝ) : ℝ :=
   let d := Real.sqrt (r ^ 2 + z ^ 2)
   z * (κ * d + 1) * Real.exp (-κ * d) / d ^ 3
 
@@ -269,8 +268,8 @@ theorem dipoleTerm_pos {κ z : ℝ} (hκ : 0 < κ) (hz : 0 < z) (r : ℝ) :
   rw [dipoleTerm_def]
   positivity
 
-/-- Semi-infinite dipole radial diffuse-reflectance profile $R_d(r)$ (`\eqref{eq:dipole}`). -/
-def dipoleReflectance (r : ℝ) : ℝ :=
+/-- Semi-infinite dipole radial diffuse-reflectance profile $R_d(r)$ (Eq. (3)). -/
+@[expose] def dipoleReflectance (r : ℝ) : ℝ :=
   (m.alphaPrime / (4 * Real.pi)) *
     (dipoleTerm m.transportCoeff m.realSourceDepth r +
       dipoleTerm m.transportCoeff m.virtualSourceDepth r)
@@ -290,7 +289,7 @@ theorem dipoleReflectance_pos (r : ℝ) : 0 < m.dipoleReflectance r := by
       (dipoleTerm_pos m.transportCoeff_pos m.virtualSourceDepth_pos r))
 
 /-- Real image source depth $z_{r,i} = 2i(T + 2z_b) + z_r$ in a slab of thickness $T$. -/
-def multipoleRealDepth (T : ℝ) (i : ℤ) : ℝ :=
+@[expose] def multipoleRealDepth (T : ℝ) (i : ℤ) : ℝ :=
   2 * (i : ℝ) * (T + 2 * m.extrapolationDist) + m.realSourceDepth
 
 theorem multipoleRealDepth_def (T : ℝ) (i : ℤ) :
@@ -298,7 +297,7 @@ theorem multipoleRealDepth_def (T : ℝ) (i : ℤ) :
   rfl
 
 /-- Virtual image source depth $z_{v,i} = 2i(T + 2z_b) - z_r - 2z_b$ in a slab of thickness $T$. -/
-def multipoleVirtualDepth (T : ℝ) (i : ℤ) : ℝ :=
+@[expose] def multipoleVirtualDepth (T : ℝ) (i : ℤ) : ℝ :=
   2 * (i : ℝ) * (T + 2 * m.extrapolationDist) - m.realSourceDepth - 2 * m.extrapolationDist
 
 theorem multipoleVirtualDepth_def (T : ℝ) (i : ℤ) :
@@ -307,7 +306,7 @@ theorem multipoleVirtualDepth_def (T : ℝ) (i : ℤ) :
   rfl
 
 /-- Signed $i$-th image-dipole contribution to $R_d(r; T)$ before scaling by $\alpha'/(4\pi)$. -/
-def multipoleSummand (T r : ℝ) (i : ℤ) : ℝ :=
+@[expose] def multipoleSummand (T r : ℝ) (i : ℤ) : ℝ :=
   dipoleTerm m.transportCoeff (m.multipoleRealDepth T i) r -
     dipoleTerm m.transportCoeff (m.multipoleVirtualDepth T i) r
 
@@ -330,8 +329,8 @@ theorem multipoleSummand_zero_eq (T r : ℝ) :
   ring
 
 /-- Finite-slab multipole radial diffuse-reflectance profile $R_d(r; T)$
-(`\eqref{eq:multipole}`). -/
-def multipoleReflectance (T r : ℝ) : ℝ :=
+(Eq. (4)). -/
+@[expose] def multipoleReflectance (T r : ℝ) : ℝ :=
   (m.alphaPrime / (4 * Real.pi)) * ∑' i : ℤ, m.multipoleSummand T r i
 
 theorem multipoleReflectance_def (T r : ℝ) :
@@ -627,7 +626,7 @@ private lemma abs_dipoleTerm_shift_tail_le {κ L z₀ r : ℝ} (hκ : 0 < κ) (h
   exact le_trans hle (mul_le_mul h1 h2 (Real.exp_pos _).le h_nn)
 
 /-- As the slab thickness $T \to \infty$, the multipole reflectance profile $R_d(r; T)$
-converges pointwise to the semi-infinite dipole profile $R_d(r)$ (`\eqref{eq:multipole}`). -/
+converges pointwise to the semi-infinite dipole profile $R_d(r)$ (Eq. (4)). -/
 theorem tendsto_multipoleReflectance_atTop (r : ℝ) :
     Tendsto (fun T ↦ m.multipoleReflectance T r) atTop (𝓝 (m.dipoleReflectance r)) := by
   have h_coeff : m.dipoleReflectance r =

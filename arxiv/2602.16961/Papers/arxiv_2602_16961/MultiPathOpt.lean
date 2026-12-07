@@ -66,7 +66,7 @@ standard Lean axioms.
 
 Formalizes the optimal valid multi-path verification characterization,
 its appendix proof, and the ratio lower bound of Thomas, Hidary, and Pal, "Greedy
-Multi-Path Block Verification for Faster Decoding in Speculative Sampling" (`arXiv:2602.16961v1`).
+Multi-Path Block Verification for Faster Decoding in Speculative Sampling" (`arXiv:2602.16961v2`).
 
 ## Formalization Notes
 

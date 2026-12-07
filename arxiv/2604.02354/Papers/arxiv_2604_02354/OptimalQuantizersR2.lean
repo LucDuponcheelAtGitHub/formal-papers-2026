@@ -92,8 +92,7 @@ private lemma tendsto_finset_sum_seq {ι : Type*} (s : Finset ι) {f : ι → �
   induction s using Finset.induction_on with
   | empty => simp
   | insert a t ha ih =>
-    simp_rw [Finset.sum_insert ha]
-    exact (hf a (Finset.mem_insert_self a t)).add
+    simpa [ha] using (hf a (Finset.mem_insert_self a t)).add
       (ih fun b hb ↦ hf b (Finset.mem_insert_of_mem hb))
 
 /-- The barycenter `(P.real A)⁻¹ • ∫ ξ in A, ξ ∂P` of a set `A` with respect to `P`. -/
@@ -623,22 +622,20 @@ private lemma bregmanQuantizer_r2_cell_inter_closed_null
     if l = k then yk else if l = m then ym else x l
   have hx'U : ∀ l, x' l ∈ U := fun l ↦ by
     dsimp only [x']; split_ifs <;> [exact hykU; exact hymU; exact hxU l]
-  have hx'k : x' k = yk := ite_eq_left_iff.mpr fun h ↦ absurd rfl h
-  have hx'm : x' m = ym := by
-    dsimp only [x']; split_ifs with h1 h2 <;> [exact absurd h1.symm hkm; rfl; exact absurd rfl h2]
-  have hx'l : ∀ l, l ≠ k → l ≠ m → x' l = x l := fun l hlk hlm ↦ by
-    dsimp only [x']; split_ifs <;> first | contradiction | rfl
+  have hx'k : x' k = yk := by simp [x']
+  have hx'm : x' m = ym := by simp [x', hkm.symm]
+  have hx'l : ∀ l, l ≠ k → l ≠ m → x' l = x l := fun l h1 h2 ↦ by simp [x', h1, h2]
   let Pset : Fin n → Set (EuclideanSpace ℝ (Fin d)) := fun l ↦
     if l = k then B else if l = m then D else bregmanVoronoiCell F U x l
-  have hPk : Pset k = B := ite_eq_left_iff.mpr fun h ↦ absurd rfl h
-  have hPm : Pset m = D := by
-    dsimp only [Pset]
-    split_ifs with h1 h2 <;> [exact absurd h1.symm hkm; rfl; exact absurd rfl h2]
-  have hPl : ∀ l, l ≠ k → l ≠ m → Pset l = bregmanVoronoiCell F U x l := fun l hlk hlm ↦ by
-    dsimp only [Pset]; split_ifs <;> first | contradiction | rfl
+  have hPk : Pset k = B := by simp [Pset]
+  have hPm : Pset m = D := by simp [Pset, hkm.symm]
+  have hPl : ∀ l, l ≠ k → l ≠ m → Pset l = bregmanVoronoiCell F U x l := fun l h1 h2 ↦ by
+    simp [Pset, h1, h2]
   have hPset_m : ∀ l, MeasurableSet (Pset l) := fun l ↦ by
-    dsimp only [Pset]; split_ifs <;>
-      [exact hB_m; exact hD_m; exact measurableSet_bregmanVoronoiCell F hU.measurableSet x l]
+    dsimp only [Pset]; split_ifs
+    · exact hB_m
+    · exact hD_m
+    · exact measurableSet_bregmanVoronoiCell F hU.measurableSet x l
   have hdisj_km : Disjoint Ck Cm := pairwiseDisjoint_bregmanVoronoiCell F U x hkm
   have hPset_disj : Pairwise (Disjoint on Pset) := by
     have hdisj := fun {a b} (hab : a ≠ b) ↦
@@ -669,37 +666,34 @@ private lemma bregmanQuantizer_r2_cell_inter_closed_null
     · by_cases hlk : l = k
       · rw [hlk, hPk]; exact Set.sdiff_subset.trans (Set.subset_iUnion _ k)
       · by_cases hlm : l = m
-        · rw [hlm, hPm]
-          exact Set.union_subset (Set.subset_iUnion _ m)
+        · rw [hlm, hPm]; exact Set.union_subset (Set.subset_iUnion _ m)
             (Set.inter_subset_left.trans (Set.subset_iUnion _ k))
         · rw [hPl l hlk hlm]; exact Set.subset_iUnion _ l
     · by_cases hlk : l = k
       · rw [hlk] at hξ
         by_cases hA : ξ ∈ A
-        · exact Set.mem_iUnion.mpr ⟨m, by rw [hPm]; exact Or.inr hA⟩
-        · exact Set.mem_iUnion.mpr ⟨k, by rw [hPk]; exact ⟨hξ, hA⟩⟩
+        · exact Set.mem_iUnion.mpr ⟨m, hPm ▸ Or.inr hA⟩
+        · exact Set.mem_iUnion.mpr ⟨k, hPk ▸ ⟨hξ, hA⟩⟩
       · by_cases hlm : l = m
-        · rw [hlm] at hξ; exact Set.mem_iUnion.mpr ⟨m, by rw [hPm]; exact Or.inl hξ⟩
-        · exact Set.mem_iUnion.mpr ⟨l, by rw [hPl l hlk hlm]; exact hξ⟩
+        · rw [hlm] at hξ; exact Set.mem_iUnion.mpr ⟨m, hPm ▸ Or.inl hξ⟩
+        · exact Set.mem_iUnion.mpr ⟨l, hPl l hlk hlm ▸ hξ⟩
   have hle_x' := realBregmanTupleDistortion_le_sum_setIntegral_partition hFstrict.convexOn hU hFd
     hP hmom hn hx'U hPset_m hPset_disj hPset_union
   have heq_x := realBregmanTupleDistortion_eq_sum_setIntegral hFstrict.convexOn hU hFd hP hmom
     hn hxU
   have hint_div := integrable_bregmanDiv_r2 hU hFd hP hmom
-  have hdisj_BA : Disjoint B A := disjoint_sdiff_self_left
-  have hCk_eq_BA : Ck = B ∪ A := (Set.sdiff_union_of_subset Set.inter_subset_left).symm
-  have hdisj_CmA : Disjoint Cm A := hdisj_km.symm.mono_right Set.inter_subset_left
   have hint_Ck_split : ∫ ξ in Ck, bregmanDiv F ξ (x k) ∂P =
       ∫ ξ in B, bregmanDiv F ξ (x k) ∂P + ∫ ξ in A, bregmanDiv F ξ (x k) ∂P := by
-    rw [hCk_eq_BA]
-    exact setIntegral_union hdisj_BA hA_m (hint_div _).integrableOn (hint_div _).integrableOn
+    rw [show Ck = B ∪ A from (Set.sdiff_union_of_subset Set.inter_subset_left).symm]
+    exact setIntegral_union disjoint_sdiff_self_left hA_m (hint_div _).integrableOn
+      (hint_div _).integrableOn
   have hint_D_eq : ∫ ξ in Cm, bregmanDiv F ξ (x m) ∂P + ∫ ξ in A, bregmanDiv F ξ (x k) ∂P =
       ∫ ξ in D, bregmanDiv F ξ (x m) ∂P := by
     rw [setIntegral_congr_fun hA_m fun ξ hξ ↦ le_antisymm
       ((mem_bregmanVoronoiClosed_iff.mp (bregmanVoronoiCell_subset_closed F U x k hξ.1)).2 m)
       ((mem_bregmanVoronoiClosed_iff.mp hξ.2).2 k)]
-    exact (setIntegral_union hdisj_CmA hA_m (hint_div _).integrableOn
-      (hint_div _).integrableOn).symm
+    exact (setIntegral_union (hdisj_km.symm.mono_right Set.inter_subset_left) hA_m
+      (hint_div _).integrableOn (hint_div _).integrableOn).symm
   have hterm_m : ∫ ξ in D, bregmanDiv F ξ (x' m) ∂P + P.real D * bregmanDiv F ym (x m) =
       ∫ ξ in D, bregmanDiv F ξ (x m) ∂P := by
     rw [hx'm]
@@ -723,8 +717,7 @@ private lemma bregmanQuantizer_r2_cell_inter_closed_null
       rw [← Finset.add_sum_erase Finset.univ f₁ (Finset.mem_univ k),
         ← Finset.add_sum_erase (Finset.univ.erase k) f₁
           (Finset.mem_erase.mpr ⟨hkm.symm, Finset.mem_univ m⟩), Finset.erase_right_comm]; ring
-    have hrest :
-        ∑ l ∈ (Finset.univ.erase m).erase k, ∫ ξ in Pset l, bregmanDiv F ξ (x' l) ∂P =
+    have hrest : ∑ l ∈ (Finset.univ.erase m).erase k, ∫ ξ in Pset l, bregmanDiv F ξ (x' l) ∂P =
         ∑ l ∈ (Finset.univ.erase m).erase k,
           ∫ ξ in bregmanVoronoiCell F U x l, bregmanDiv F ξ (x l) ∂P :=
       Finset.sum_congr rfl fun l hl ↦ by
@@ -746,8 +739,8 @@ private lemma bregmanQuantizer_r2_cell_inter_closed_null
   have hk_0 : P.real B * bregmanDiv F yk (x k) = 0 := by linarith
   have hym_eq := (bregmanDiv_eq_zero_iff hFstrict hU hFd hymU (hxU m)).mp
     ((mul_eq_zero.mp hm_0).resolve_left (ENNReal.toReal_pos hD_pos.ne' (measure_ne_top P _)).ne')
-  have hD_int : P.real D • x m = ∫ ξ in D, ξ ∂P := by
-    rw [← hym_eq]; exact measureReal_smul_cellBarycenter hD_pos
+  have hD_int : P.real D • x m = ∫ ξ in D, ξ ∂P :=
+    hym_eq ▸ measureReal_smul_cellBarycenter hD_pos
   have hB_int : P.real B • x k = ∫ ξ in B, ξ ∂P := by
     by_cases hBp : 0 < P B
     · have hyk_eq := (bregmanDiv_eq_zero_iff hFstrict hU hFd hykU (hxU k)).mp
@@ -762,14 +755,16 @@ private lemma bregmanQuantizer_r2_cell_inter_closed_null
   have hCm_eq : P.real Cm • x m = ∫ ξ in Cm, ξ ∂P :=
     sub_eq_zero.mp (bregmanQuantizer_r2_masterEq hFstrict hU hFd hP hmom hn hxU hopt m)
   have hA_int_k : P.real A • x k = ∫ ξ in A, ξ ∂P := by
-    rw [hCk_eq_BA, measureReal_union hdisj_BA hA_m, add_smul,
-      setIntegral_union hdisj_BA hA_m hint_id.integrableOn hint_id.integrableOn, hB_int] at hCk_eq
+    rw [show Ck = B ∪ A from (Set.sdiff_union_of_subset Set.inter_subset_left).symm,
+      measureReal_union disjoint_sdiff_self_left hA_m, add_smul,
+      setIntegral_union disjoint_sdiff_self_left hA_m hint_id.integrableOn hint_id.integrableOn,
+      hB_int] at hCk_eq
     exact add_left_cancel hCk_eq
   have hA_int_m : P.real A • x m = ∫ ξ in A, ξ ∂P := by
+    have hdisj : Disjoint Cm A := hdisj_km.symm.mono_right Set.inter_subset_left
     change P.real (Cm ∪ A) • x m = ∫ ξ in Cm ∪ A, ξ ∂P at hD_int
-    rw [measureReal_union hdisj_CmA hA_m, add_smul,
-      setIntegral_union hdisj_CmA hA_m hint_id.integrableOn hint_id.integrableOn,
-      hCm_eq] at hD_int
+    rw [measureReal_union hdisj hA_m, add_smul,
+      setIntegral_union hdisj hA_m hint_id.integrableOn hint_id.integrableOn, hCm_eq] at hD_int
     exact add_left_cancel hD_int
   exact hkm_ne (smul_right_injective (EuclideanSpace ℝ (Fin d))
     (ENNReal.toReal_pos hA_pos.ne' (measure_ne_top P _)).ne' (hA_int_k.trans hA_int_m.symm))
@@ -950,22 +945,20 @@ private lemma exists_optimal_bregmanQuantizer_r2_min
     exact tendsto_nhds_unique hlim tendsto_const_nhds
   let Ipos : Finset (Fin n) := Finset.univ.filter (fun i ↦ 0 < p_lim i)
   have hIpos_ne : Ipos.Nonempty := by
-    by_contra hEmp
-    rw [Finset.not_nonempty_iff_eq_empty] at hEmp
-    have hsum_le : ∑ i : Fin n, p_lim i ≤ 0 := Finset.sum_nonpos fun i _ ↦ not_lt.mp fun hgt ↦
-      Finset.notMem_empty i (hEmp ▸ Finset.mem_filter.mpr ⟨Finset.mem_univ i, hgt⟩)
-    linarith [hp_lim_sum]
+    by_contra hEmp; rw [Finset.not_nonempty_iff_eq_empty] at hEmp
+    have hsum_le : ∑ i : Fin n, p_lim i ≤ 0 := Finset.sum_nonpos fun i _ ↦
+      not_lt.mp fun hgt ↦ Finset.notMem_empty i
+        (by rw [← hEmp]; exact Finset.mem_filter.mpr ⟨Finset.mem_univ i, hgt⟩)
+    linarith
   let m₀ : ℝ := (Ipos.inf' hIpos_ne p_lim) / 2
   have hm₀_pos : 0 < m₀ :=
     half_pos ((Finset.lt_inf'_iff hIpos_ne).mpr fun i hi ↦ (Finset.mem_filter.mp hi).2)
-  have hev_p : ∀ᶠ k in atTop, ∀ i ∈ Ipos, m₀ ≤ p (φ₀ k) i := by
-    rw [Finset.eventually_all]
-    intro i hi
-    have hm_lt : m₀ < p_lim i := by
-      have h1 := Finset.inf'_le p_lim hi; have h2 := (Finset.mem_filter.mp hi).2
-      dsimp only [m₀]; linarith
-    exact (((continuous_apply i).continuousAt.tendsto.comp hp_tend).eventually
-      (Ioi_mem_nhds hm_lt)).mono fun _ h ↦ h.le
+  have hev_p : ∀ᶠ k in atTop, ∀ i ∈ Ipos, m₀ ≤ p (φ₀ k) i :=
+    Filter.eventually_all.mpr fun i ↦ if hi : i ∈ Ipos then
+      (((continuous_apply i).continuousAt.tendsto.comp hp_tend).eventually (Ioi_mem_nhds (by
+        have h1 := Finset.inf'_le p_lim hi; have h2 := (Finset.mem_filter.mp hi).2
+        dsimp only [m₀]; linarith))).mono fun _ h _ ↦ h.le
+    else Filter.Eventually.of_forall fun _ hi' ↦ absurd hi' hi
   obtain ⟨K₀, hK₀⟩ := eventually_atTop.mp hev_p
   have hint_id := integrable_id_of_lintegral_max_lt_top hmom
   have hint_F_abs := (integrable_F_of_lintegral_max_lt_top hU hFd hP hmom).abs
@@ -976,19 +969,17 @@ private lemma exists_optimal_bregmanQuantizer_r2_min
     if i ∈ Ipos then cellBarycenter P (C (φ₀ (k + K₀)) i) else 0
   have hw_mem : ∀ k, w k ∈ Set.pi Set.univ
       (fun _ ↦ Metric.closedBall (0 : EuclideanSpace ℝ (Fin d)) R) := fun k i _ ↦ by
-    rw [Metric.mem_closedBall, dist_zero_right]
-    dsimp only [w]
+    rw [Metric.mem_closedBall, dist_zero_right]; dsimp only [w]
     split_ifs with hi
     · have hp_ge := hK₀ (k + K₀) (Nat.le_add_left K₀ k) i hi
       rw [cellBarycenter_def, norm_smul, Real.norm_eq_abs, abs_inv,
         abs_of_nonneg measureReal_nonneg]
-      have hnorm_int : ‖∫ ξ in C (φ₀ (k + K₀)) i, ξ ∂P‖ ≤ ∫ ξ, ‖ξ‖ ∂P := by
-        refine (norm_integral_le_integral_norm _).trans ?_
-        conv_rhs => rw [← setIntegral_univ]
-        exact setIntegral_mono_set (s := C (φ₀ (k + K₀)) i) (t := Set.univ)
+      have hnorm_int : ‖∫ ξ in C (φ₀ (k + K₀)) i, ξ ∂P‖ ≤ ∫ ξ, ‖ξ‖ ∂P :=
+        (norm_integral_le_integral_norm _).trans (setIntegral_univ (μ := P)
+          (f := fun ξ ↦ ‖ξ‖) ▸ setIntegral_mono_set
           ((show Integrable (fun ξ : EuclideanSpace ℝ (Fin d) ↦ ξ) P from
             hint_id).norm.integrableOn (s := Set.univ))
-          (Eventually.of_forall fun _ ↦ norm_nonneg _) (Eventually.of_forall fun _ _ ↦ trivial)
+          (Eventually.of_forall fun _ ↦ norm_nonneg _) (Eventually.of_forall fun _ _ ↦ trivial))
       exact mul_le_mul (by gcongr) hnorm_int (norm_nonneg _) (inv_nonneg.mpr hm₀_pos.le)
     · simpa using hR_nn
   obtain ⟨z₀, _, φ₁, hφ₁_mono, hz₀_tend⟩ :=
@@ -1146,13 +1137,11 @@ private lemma support_inter_subset_range_of_cell_null
   let Γ := Finset.univ.image x
   have hΓne : Γ.Nonempty := Finset.univ_nonempty.image x
   have hΓU : (Γ : Set _) ⊆ U := by simp [Γ, Set.range_subset_iff, hxU]
-  have hz₀_not_Γ : z₀ ∉ Γ := fun hmem ↦ by
-    rcases Finset.mem_image.mp hmem with ⟨k, _, rfl⟩; exact hz₀_not ⟨k, rfl⟩
   have hlt := realBregmanQuantDistortion_insert_lt_of_mem_support hFstrict hU hFd hP hmom hΓne hΓU
-    hz₀_mem.1 hz₀_mem.2 hz₀_not_Γ
+    hz₀_mem.1 hz₀_mem.2 fun hmem ↦ by
+      rcases Finset.mem_image.mp hmem with ⟨k, _, rfl⟩; exact hz₀_not ⟨k, rfl⟩
   let x' := Function.update x i z₀
-  have hx'U : ∀ l, x' l ∈ U := fun l ↦ by
-    by_cases h : l = i <;> simp [x', h, hz₀_mem.2, hxU]
+  have hx'U : ∀ l, x' l ∈ U := fun l ↦ by by_cases h : l = i <;> simp [x', h, hz₀_mem.2, hxU]
   let Γ' := Finset.univ.image x'
   have hΓ'ne : Γ'.Nonempty := Finset.univ_nonempty.image x'
   have hΓ'U : (Γ' : Set _) ⊆ U := by simp [Γ', Set.range_subset_iff, hx'U]
@@ -1169,9 +1158,9 @@ private lemma support_inter_subset_range_of_cell_null
       (integrable_finset_inf'_bregmanDiv hFstrict.convexOn hU hFd hP hmom hΓ'ne hΓ'U)
       (integrable_finset_inf'_bregmanDiv hFstrict.convexOn hU hFd hP hmom
         (Finset.insert_nonempty z₀ Γ) hΓ''U) ?_
-    have hae_nCi : ∀ᵐ ξ ∂P, ξ ∉ bregmanVoronoiCell F U x i := by
-      rw [ae_iff]; simp only [not_not]; exact hCi_zero
-    filter_upwards [ae_iff.mpr hP, hae_nCi] with ξ hξU hξnCi
+    filter_upwards [ae_iff.mpr hP, ae_iff.mpr (by
+      simp only [not_not, Set.ofPred_mem_eq, hCi_zero] :
+      P {ξ | ¬ξ ∉ bregmanVoronoiCell F U x i} = 0)] with ξ hξU hξnCi
     rw [← iUnion_bregmanVoronoiCell_eq F U hn x, Set.mem_iUnion] at hξU
     rcases hξU with ⟨j, hξCj⟩
     have hji : j ≠ i := fun h ↦ hξnCi (h ▸ hξCj)
@@ -1234,14 +1223,12 @@ theorem injective_and_pos_interior_of_optimal_bregmanQuantizer_r2
   by_contra h0
   have hint_zero : P (interior (bregmanVoronoiCell F U x i)) = 0 :=
     nonpos_iff_eq_zero.mp (not_lt.mp h0)
-  have hfr_zero : P (frontier (bregmanVoronoiCell F U x i)) = 0 :=
-    measure_mono_null (Set.subset_iUnion (fun j ↦ frontier (bregmanVoronoiCell F U x j)) i)
-      (measure_iUnion_frontier_bregmanVoronoiCell_eq_zero_r2 hFstrict hU hFd hP hmom hn hxU hopt)
   have hCi_zero : P (bregmanVoronoiCell F U x i) = 0 :=
-    measure_mono_null (fun ξ hξ ↦ by
-      by_cases h : ξ ∈ interior (bregmanVoronoiCell F U x i)
-      · exact Or.inl h
-      · exact Or.inr ⟨subset_closure hξ, h⟩) (measure_union_null hint_zero hfr_zero)
+    measure_mono_null (fun ξ hξ ↦ Classical.em (ξ ∈ interior (bregmanVoronoiCell F U x i))
+      |>.imp_right fun hn ↦ ⟨subset_closure hξ, hn⟩) (measure_union_null hint_zero
+      (measure_mono_null (Set.subset_iUnion (fun j ↦ frontier (bregmanVoronoiCell F U x j)) i)
+        (measure_iUnion_frontier_bregmanVoronoiCell_eq_zero_r2 hFstrict hU hFd hP hmom hn
+          hxU hopt)))
   have hsub_range :=
     support_inter_subset_range_of_cell_null hFstrict hU hFd hP hmom hn hxU hopt hCi_zero
   let g : Fin n → Fin n := fun k ↦ Classical.choose (hsub_range (hfsupp k))
@@ -1377,7 +1364,7 @@ distortion converges to `0` as the quantization level `n → ∞`. -/
 theorem tendsto_realBregmanOptQuantDistortion_r2_zero {U : Set (EuclideanSpace ℝ (Fin d))}
     (hUne : U.Nonempty) (hU : IsOpen U) {F : EuclideanSpace ℝ (Fin d) → ℝ}
     (hFconv : ConvexOn ℝ U F) (hFd : DifferentiableOn ℝ F U)
-    (hFcont : ContinuousOn (gradient F) U) {P : Measure (EuclideanSpace ℝ (Fin d))}
+    {P : Measure (EuclideanSpace ℝ (Fin d))}
     [IsProbabilityMeasure P] (hP : P Uᶜ = 0)
     (hmom : ∫⁻ ξ, ENNReal.ofReal (max |F ξ| ‖ξ‖) ∂P < ⊤) :
     Tendsto (fun n ↦ realBregmanOptQuantDistortion F P U 2 n) atTop (𝓝 0) := by
@@ -1393,53 +1380,93 @@ theorem tendsto_realBregmanOptQuantDistortion_r2_zero {U : Set (EuclideanSpace �
       ⟨0, measure_ne_top P _⟩
   have hint_x₀ := integrable_bregmanDiv_r2 hU hFd hP hmom x₀
   have hKc_tend := hint_x₀.hasFiniteIntegral.tendsto_setIntegral_nhds_zero hP_tend
-  obtain ⟨k₁, hk₁⟩ : ∃ k₁ : ℕ, x₀ ∈ compactExhaustion U k₁ := by
-    have h := hx₀U; rw [← iUnion_compactExhaustion_eq hU, Set.mem_iUnion] at h; exact h
+  obtain ⟨k₁, hk₁⟩ : ∃ k₁ : ℕ, x₀ ∈ compactExhaustion U k₁ :=
+    Set.mem_iUnion.mp ((iUnion_compactExhaustion_eq hU).symm ▸ hx₀U)
   obtain ⟨k₂, hk₂⟩ := eventually_atTop.mp (hKc_tend (Iio_mem_nhds (half_pos hε)))
-  let k₀ := max k₁ k₂
-  let K := compactExhaustion U k₀
-  have hK_comp := isCompact_compactExhaustion U k₀
-  have hK_U := compactExhaustion_subset U k₀
+  let k₀ := max k₁ k₂; let K := compactExhaustion U k₀
+  have hK_comp := isCompact_compactExhaustion U k₀; have hK_U := compactExhaustion_subset U k₀
   have hx₀K : x₀ ∈ K := monotone_compactExhaustion U (le_max_left k₁ k₂) hk₁
   have hKc_lt : ∫ ξ in Kᶜ, bregmanDiv F ξ x₀ ∂P < ε / 2 := hk₂ k₀ (le_max_right k₁ k₂)
-  obtain ⟨m_pt, _, hm_max⟩ := hK_comp.exists_isMaxOn ⟨x₀, hx₀K⟩ (hFcont.mono hK_U).norm
-  let M₀ := max ‖gradient F m_pt‖ 0
-  have hM_le : ∀ a ∈ K, ‖gradient F a‖ ≤ M₀ := fun a ha ↦ (hm_max ha).trans (le_max_left _ _)
-  have hunif : UniformContinuousOn F K :=
-    hK_comp.uniformContinuousOn_of_continuous (hFd.continuousOn.mono hK_U)
-  rw [Metric.uniformContinuousOn_iff] at hunif
-  obtain ⟨δ₁, hδ₁, hδ₁_prop⟩ := hunif (ε / 4) (by linarith)
+  let ρ : ℝ := 1 / (4 * ((k₀ : ℝ) + 1)); have hρ_pos : 0 < ρ := by positivity
+  let K_thick := symmBox d ((k₀ : ℝ) + ρ) ∩ closure (epsInterior U (ρ / 2))
+  have hKthick_U : K_thick ⊆ U := fun _ hy ↦
+    epsInterior_subset U 0 (closure_epsInterior_subset_of_lt (half_pos hρ_pos)
+      (half_pos hρ_pos) hy.2)
+  have hKthick_comp : IsCompact K_thick :=
+    (symmBox_eq_boxClosed d ((k₀ : ℝ) + ρ) ▸ isCompact_boxClosed _ _).inter_right
+      isClosed_closure
+  have hK_thick : K ⊆ K_thick := fun a ha ↦ by
+    rw [show K = compactExhaustion U k₀ from rfl, compactExhaustion_def] at ha
+    have hle : ρ / 2 ≤ 1 / ((k₀ : ℝ) + 1) := by
+      rw [show ρ / 2 = 1 / (8 * ((k₀ : ℝ) + 1)) by dsimp only [ρ]; field_simp; ring]
+      gcongr; linarith
+    exact ⟨fun i ↦ ⟨by linarith [(ha.1 i).1], by linarith [(ha.1 i).2]⟩,
+      closure_mono (epsInterior_anti hle) ha.2⟩
+  obtain ⟨z_max, _, hz_max⟩ :=
+    hKthick_comp.exists_isMaxOn ⟨x₀, hK_thick hx₀K⟩ (hFd.continuousOn.mono hKthick_U)
+  obtain ⟨z_min, _, hz_min⟩ :=
+    hKthick_comp.exists_isMinOn ⟨x₀, hK_thick hx₀K⟩ (hFd.continuousOn.mono hKthick_U)
+  let M₀ : ℝ := max ((F z_max - F z_min) / ρ) 0
+  have hM_le : ∀ a ∈ K, ‖gradient F a‖ ≤ M₀ := fun a ha ↦ by
+    by_cases hg : gradient F a = 0
+    · simp [hg, M₀]
+    · have hgn : 0 < ‖gradient F a‖ := norm_pos_iff.mpr hg
+      let y := a + (ρ / ‖gradient F a‖) • gradient F a
+      have hy_dist : ‖y - a‖ = ρ := by
+        simp only [y, add_sub_cancel_left, norm_smul, Real.norm_eq_abs,
+          abs_of_pos (div_pos hρ_pos hgn)]
+        field_simp [hgn.ne']
+      have hy_thick : y ∈ K_thick := by
+        have ha' := ha; rw [show K = compactExhaustion U k₀ from rfl, compactExhaustion_def] at ha'
+        have hlt2ρ : 2 * ρ < 1 / ((k₀ : ℝ) + 1) := by
+          rw [show 2 * ρ = 1 / (2 * ((k₀ : ℝ) + 1)) by dsimp only [ρ]; field_simp; ring]
+          gcongr; linarith
+        obtain ⟨r, hr, hball⟩ := ball_subset_of_mem_epsInterior
+          (closure_epsInterior_subset_of_lt hlt2ρ (by positivity) ha'.2)
+        refine ⟨fun i ↦ ?_, subset_closure (mem_epsInterior_iff.mpr ⟨hball ?_, ?_⟩)⟩
+        · have hya : |y i - a i| ≤ ρ :=
+            (Real.norm_eq_abs _ ▸ PiLp.norm_apply_le (y - a) i).trans_eq hy_dist
+          exact ⟨by linarith [(abs_le.mp hya).1, (ha'.1 i).1],
+            by linarith [(abs_le.mp hya).2, (ha'.1 i).2]⟩
+        · rw [Metric.mem_ball, dist_eq_norm]; linarith
+        · refine ((ENNReal.ofReal_lt_ofReal_iff hρ_pos).mpr (by linarith)).trans_le
+            (Metric.le_infEDist.mpr fun w hw ↦ ?_)
+          have hnw : r ≤ dist a w :=
+            not_lt.mp fun h ↦ hw (hball (Metric.mem_ball.mpr (dist_comm a w ▸ h)))
+          have hay : dist a y = ρ := by rw [dist_comm, dist_eq_norm, hy_dist]
+          rw [edist_dist]; exact ENNReal.ofReal_le_ofReal (by linarith [dist_triangle a y w])
+      have hdiv_nn := bregmanDiv_nonneg_of_convexOn hFconv hU hFd (hKthick_U hy_thick) (hK_U ha)
+      rw [bregmanDiv_def, show ⟪gradient F a, y - a⟫_ℝ = ρ * ‖gradient F a‖ by
+        simp only [y, add_sub_cancel_left, real_inner_smul_right, real_inner_self_eq_norm_sq]
+        field_simp [hgn.ne']] at hdiv_nn
+      have hyF : F y ≤ F z_max := hz_max hy_thick
+      have haF : F z_min ≤ F a := hz_min (hK_thick ha)
+      exact ((le_div_iff₀' hρ_pos).mpr (by linarith)).trans (le_max_left _ _)
+  obtain ⟨δ₁, hδ₁, hδ₁_prop⟩ := Metric.uniformContinuousOn_iff.mp
+    (hK_comp.uniformContinuousOn_of_continuous (hFd.continuousOn.mono hK_U)) (ε / 4) (by linarith)
   let δ : ℝ := min δ₁ (ε / (4 * (M₀ + 1)))
   have hδ : 0 < δ := lt_min hδ₁ (div_pos hε (by positivity))
   obtain ⟨T, hTK, hTfin, hTcover⟩ := finite_cover_balls_of_compact hK_comp hδ
-  let Γ := insert x₀ hTfin.toFinset
-  have hΓne : Γ.Nonempty := Finset.insert_nonempty x₀ _
-  have hΓU : (Γ : Set _) ⊆ U := by
-    simpa [Γ, Set.insert_subset_iff, hx₀U] using hTK.trans hK_U
+  let Γ := insert x₀ hTfin.toFinset; have hΓne : Γ.Nonempty := Finset.insert_nonempty x₀ _
+  have hΓU : (Γ : Set _) ⊆ U := by simpa [Γ, Set.insert_subset_iff, hx₀U] using hTK.trans hK_U
   let f : EuclideanSpace ℝ (Fin d) → ℝ := fun ξ ↦ Γ.inf' hΓne fun a ↦ bregmanDiv F ξ a
   have hf_int := integrable_finset_inf'_bregmanDiv hFconv hU hFd hP hmom hΓne hΓU
   have hf_K : ∀ ξ ∈ K, f ξ < ε / 2 := fun ξ hξK ↦ by
-    have hcov := hTcover hξK
-    rw [Set.mem_iUnion₂] at hcov
-    rcases hcov with ⟨a, haT, hball⟩
+    obtain ⟨a, haT, hball⟩ := Set.mem_iUnion₂.mp (hTcover hξK)
     have hdist : dist ξ a < δ := by simpa [Metric.mem_ball, dist_comm] using hball
     have hF_diff : |F ξ - F a| < ε / 4 := by
       simpa [Real.dist_eq] using hδ₁_prop ξ hξK a (hTK haT) (hdist.trans_le (min_le_left _ _))
-    have hnorm_diff : ‖ξ - a‖ < ε / (4 * (M₀ + 1)) := by
-      rw [← dist_eq_norm]; exact hdist.trans_le (min_le_right _ _)
-    have hgrad_bd : |⟪gradient F a, ξ - a⟫_ℝ| ≤ M₀ * ‖ξ - a‖ :=
-      (abs_real_inner_le_norm _ _).trans
-        (mul_le_mul_of_nonneg_right (hM_le a (hTK haT)) (norm_nonneg _))
+    have hnorm_diff : ‖ξ - a‖ < ε / (4 * (M₀ + 1)) :=
+      (dist_eq_norm ξ a ▸ hdist).trans_le (min_le_right _ _)
     have hgrad_lt : |⟪gradient F a, ξ - a⟫_ℝ| < ε / 4 := by
-      have hM_lt : M₀ * ‖ξ - a‖ < (M₀ + 1) * (ε / (4 * (M₀ + 1))) :=
-        (mul_le_mul_of_nonneg_right (by linarith) (norm_nonneg _)).trans_lt
-          (mul_lt_mul_of_pos_left hnorm_diff (by positivity))
-      have hne : M₀ + 1 ≠ 0 := by positivity
-      have heq : (M₀ + 1) * (ε / (4 * (M₀ + 1))) = ε / 4 := by field_simp [hne]
-      linarith
+      have hM_lt : M₀ * ‖ξ - a‖ < ε / 4 :=
+        ((mul_le_mul_of_nonneg_right (le_add_of_nonneg_right zero_le_one : M₀ ≤ M₀ + 1)
+          (norm_nonneg _)).trans_lt (mul_lt_mul_of_pos_left hnorm_diff (by positivity))).trans_eq
+            (by field_simp [(by positivity : M₀ + 1 ≠ 0)])
+      exact ((abs_real_inner_le_norm _ _).trans
+        (mul_le_mul_of_nonneg_right (hM_le a (hTK haT)) (norm_nonneg _))).trans_lt hM_lt
     have hdiv_lt : bregmanDiv F ξ a < ε / 2 := by
-      rw [bregmanDiv_def]
-      linarith [le_abs_self (F ξ - F a), neg_le_abs ⟪gradient F a, ξ - a⟫_ℝ]
+      rw [bregmanDiv_def]; linarith [le_abs_self (F ξ - F a), neg_le_abs ⟪gradient F a, ξ - a⟫_ℝ]
     exact (Finset.inf'_le (fun b ↦ bregmanDiv F ξ b)
       (Finset.mem_insert_of_mem (hTfin.mem_toFinset.mpr haT))).trans_lt hdiv_lt
   have hK_meas := hK_comp.isClosed.measurableSet
@@ -1456,17 +1483,12 @@ theorem tendsto_realBregmanOptQuantDistortion_r2_zero {U : Set (EuclideanSpace �
         Finset.inf'_le (fun a ↦ bregmanDiv F ξ a) (Finset.mem_insert_self x₀ _)
     linarith [(integral_add_compl hK_meas hf_int).symm]
   refine ⟨max Γ.card 1, fun n hn ↦ ?_⟩
-  have hopt_le :
-      realBregmanOptQuantDistortion F P U 2 n ≤ realBregmanQuantDistortion F P 2 Γ := by
-    rw [realBregmanOptQuantDistortion_def, realBregmanQuantDistortion_def]
-    exact ENNReal.toReal_mono
-      (bregmanQuantDistortion_lt_top_r2 hFconv hU hFd P hP hmom hΓne hΓU).ne
-      (bregmanOptQuantDistortion_le_of_subset F P U 2 hΓU hΓne ((le_max_left _ _).trans hn))
-  rw [Real.dist_eq, sub_zero, abs_of_nonneg (realBregmanOptQuantDistortion_nonneg F P U 2 n)]
-  exact hopt_le.trans_lt hdist_Γ
-
+  rw [Real.dist_eq, sub_zero, abs_of_nonneg (realBregmanOptQuantDistortion_nonneg F P U 2 n),
+    realBregmanOptQuantDistortion_def]
+  refine lt_of_le_of_lt (ENNReal.toReal_mono
+    (bregmanQuantDistortion_lt_top_r2 hFconv hU hFd P hP hmom hΓne hΓU).ne
+    (bregmanOptQuantDistortion_le_of_subset F P U 2 hΓU hΓne ((le_max_left _ _).trans hn)))
+    (realBregmanQuantDistortion_def F P 2 Γ ▸ hdist_Γ)
 end MonotonicityAndConvergence
-
 end Papers.arxiv_2604_02354
-
 end

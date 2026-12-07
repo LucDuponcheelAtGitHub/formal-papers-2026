@@ -25,7 +25,7 @@ import TauCeti.Probability.Moments.Mixture
 # Bayesian Hierarchical Model and Two-Level Shrinkage Predictions
 
 This module formalizes the two-level shrinkage prediction hierarchy and the hierarchical
-Dirichlet–multinomial Bayesian auditing model from `arXiv:2610.33262v1`:
+Dirichlet–multinomial Bayesian auditing model from `arXiv:2610.33262v2`:
 
 - **Two-level shrinkage predictions (`app:linear`, `eq:pred-row`, `eq:pred-stratum`)**: smoothed
   pooled verified-label shares `pooledVerifiedShare` (`\bar g_t`) and `addOnePooledShare`, row

@@ -208,7 +208,8 @@ private lemma setIntegral_rpow_sub_one_smul_sub_eq_zero_of_partition
   simp [innerSL_apply_apply] at happ
   by_contra hv₀
   have hpos_v₀ : 0 < ⟪hessianOp F (x i) v₀, v₀⟫_ℝ :=
-    (posDef_hessianMatrix_iff hU (hF.differentiableOn two_ne_zero) (hxU i)).mp
+    (posDef_hessianMatrix_iff hU (hF.differentiableOn two_ne_zero) (hxU i)
+      (differentiableAt_gradient_of_contDiffOn hU hF (hxU i))).mp
       (hPos (x i) (hxU i)) v₀ hv₀
   rw [real_inner_comm] at hpos_v₀
   exact hpos_v₀.ne' (happ.resolve_left hr0.ne')

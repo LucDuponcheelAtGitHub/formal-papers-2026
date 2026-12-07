@@ -8,15 +8,17 @@ provided without warranties (see https://creativecommons.org/licenses/by/4.0/leg
 Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
 endorsement by the original authors is implied. See README.md. -/
 
+public import PaperLib.GroupTheory.BoundedConjugacy.Basic
 public import PaperLib.GroupTheory.SpecificGroups.Affine
 public import Mathlib.FieldTheory.Finite.GaloisField
 public import Mathlib.GroupTheory.Solvable
-public import Papers.arxiv_2609_31387.MainTheorem
 
 import Mathlib.Analysis.Complex.ExponentialBounds
 import Mathlib.Algebra.Group.TransferInstance
 import Mathlib.Algebra.Group.ULift
 import Mathlib.Tactic.NormNum.Prime
+import Papers.arxiv_2609_31387.MainTheorem
+import Papers.arxiv_2609_31387.Preliminaries
 import TauCeti.Algebra.Group.Conj
 
 /-!
@@ -42,7 +44,7 @@ $\mathrm{AGL}(1, 19)$ ($|G| = 342$, $n = 19$, ratio $\approx 1.9816$) and $\math
 
 ## Main declarations
 
-- **Centerless BFC conjectures and Grün reduction (`NVL`, `conj:sharp`, `prim`, `cor:conjC`)**:
+- **Centerless BFC conjectures and Grün reduction (Conjectures 5–6, Corollaries 7 and 17)**:
   `Papers.arxiv_2609_31387.neumannVaughanLeeConjecture_iff`,
   `Papers.arxiv_2609_31387.CenterlessBFCConjecture`,
   `Papers.arxiv_2609_31387.centerlessBFCConjecture_def`,
@@ -55,7 +57,7 @@ $\mathrm{AGL}(1, 19)$ ($|G| = 342$, $n = 19$, ratio $\approx 1.9816$) and $\math
   `Papers.arxiv_2609_31387.index_center_le_sq_sub_of_centerlessBFCConjecture`,
   `Papers.arxiv_2609_31387.natCard_le_sq_of_centerlessBFCConjecture`,
   `Papers.arxiv_2609_31387.centerlessBFCConjecture_implies_neumannVaughanLee`.
-- **Extremal affine series $\mathrm{AGL}(1, q)$ (`prop:agl`, Remark 18, non-vacuity)**:
+- **Extremal affine series $\mathrm{AGL}(1, q)$ (Proposition 16, Remark 18, non-vacuity)**:
   `Papers.arxiv_2609_31387.conj_left_toAdd_affineGroup`,
   `Papers.arxiv_2609_31387.conj_right_affineGroup`,
   `Papers.arxiv_2609_31387.carrier_conjClass_affineGroup_of_right_eq_one`,
@@ -73,7 +75,7 @@ $\mathrm{AGL}(1, 19)$ ($|G| = 342$, $n = 19$, ratio $\approx 1.9816$) and $\math
   `Papers.arxiv_2609_31387.not_isPerfect_affineGroup`,
   `Papers.arxiv_2609_31387.main_theorem_witness_affine_zmod_three`,
   `Papers.arxiv_2609_31387.main_theorem_witness_affine_galoisField_two_two`.
-- **Logarithmic ratio limit and table checks (`sec:sharp`)**:
+- **Logarithmic ratio limit and table checks (Section 4)**:
   `Papers.arxiv_2609_31387.logb_ratio_eq_log_ratio`,
   `Papers.arxiv_2609_31387.log_ratio_affineGroup`,
   `Papers.arxiv_2609_31387.log_ratio_affineGroup_tendsto_two`,
@@ -82,7 +84,7 @@ $\mathrm{AGL}(1, 19)$ ($|G| = 342$, $n = 19$, ratio $\approx 1.9816$) and $\math
   `Papers.arxiv_2609_31387.agl_nineteen_log_ratio_bounds`,
   `Papers.arxiv_2609_31387.agl_thirtyTwo_spec`,
   `Papers.arxiv_2609_31387.agl_thirtyTwo_log_ratio_bounds`.
-- **Open questions (`sec:open`)**:
+- **Open questions (Section 5, Questions 19–21)**:
   `Papers.arxiv_2609_31387.PolynomialOrderBoundQuestion`,
   `Papers.arxiv_2609_31387.polynomialOrderBoundQuestion_def`,
   `Papers.arxiv_2609_31387.polynomialOrderBoundQuestion_iff`,
@@ -101,8 +103,8 @@ $\mathrm{AGL}(1, 19)$ ($|G| = 342$, $n = 19$, ratio $\approx 1.9816$) and $\math
 ## Source correspondence
 
 - `centerless-bfc-en_1.tex` (`arXiv:2609.31387v1`):
-  - `\label{NVL}`: `Papers.arxiv_2609_31387.neumannVaughanLeeConjecture_iff`.
-  - `\label{conj:sharp}`:
+  - Conjecture 5: `Papers.arxiv_2609_31387.neumannVaughanLeeConjecture_iff`.
+  - Conjecture 6:
     `Papers.arxiv_2609_31387.CenterlessBFCConjecture`,
     `Papers.arxiv_2609_31387.centerlessBFCConjecture_def`,
     `Papers.arxiv_2609_31387.centerlessBFCConjecture_iff`,
@@ -111,11 +113,11 @@ $\mathrm{AGL}(1, 19)$ ($|G| = 342$, $n = 19$, ratio $\approx 1.9816$) and $\math
     `Papers.arxiv_2609_31387.centerlessBFCConjecture_iff_two_le`,
     `Papers.arxiv_2609_31387.centerlessBFCConjecture_iff_bfcNumber`,
     `Papers.arxiv_2609_31387.centerlessBFCConjecture_univ_iff`.
-  - `\label{prim}`, `\label{cor:conjC}`:
+  - Corollaries 7 and 17:
     `Papers.arxiv_2609_31387.index_center_le_sq_sub_of_centerlessBFCConjecture`,
     `Papers.arxiv_2609_31387.natCard_le_sq_of_centerlessBFCConjecture`,
     `Papers.arxiv_2609_31387.centerlessBFCConjecture_implies_neumannVaughanLee`.
-  - `\label{prop:agl}` and Section 4 remark on solvability vs. perfection:
+  - Proposition 16 and Remark 18 (solvability vs. perfection):
     `Papers.arxiv_2609_31387.conj_left_toAdd_affineGroup`,
     `Papers.arxiv_2609_31387.conj_right_affineGroup`,
     `Papers.arxiv_2609_31387.carrier_conjClass_affineGroup_of_right_eq_one`,
@@ -137,12 +139,12 @@ $\mathrm{AGL}(1, 19)$ ($|G| = 342$, $n = 19$, ratio $\approx 1.9816$) and $\math
     `Papers.arxiv_2609_31387.log_ratio_affineGroup`,
     `Papers.arxiv_2609_31387.log_ratio_affineGroup_tendsto_two`,
     `Papers.arxiv_2609_31387.exists_prime_pow_affineGroup_log_ratio_gt`.
-  - `\label{sec:sharp}` table entries ($\mathrm{AGL}(1, 19)$ and $\mathrm{AGL}(1, 32)$):
+  - Section 4 computational-check table entries ($\mathrm{AGL}(1, 19)$ and $\mathrm{AGL}(1, 32)$):
     `Papers.arxiv_2609_31387.agl_nineteen_spec`,
     `Papers.arxiv_2609_31387.agl_nineteen_log_ratio_bounds`,
     `Papers.arxiv_2609_31387.agl_thirtyTwo_spec`,
     `Papers.arxiv_2609_31387.agl_thirtyTwo_log_ratio_bounds`.
-  - `\label{sec:open}` (polynomial bound, soluble case, linear rank bound):
+  - Section 5, Questions 19–21 (polynomial bound, soluble case, linear rank bound):
     `Papers.arxiv_2609_31387.PolynomialOrderBoundQuestion`,
     `Papers.arxiv_2609_31387.polynomialOrderBoundQuestion_def`,
     `Papers.arxiv_2609_31387.polynomialOrderBoundQuestion_iff`,
@@ -160,11 +162,11 @@ $\mathrm{AGL}(1, 19)$ ($|G| = 342$, $n = 19$, ratio $\approx 1.9816$) and $\math
 
 ## Formalization notes
 
-- Conjecture 6 (`\label{conj:sharp}`) and its soluble restriction in Section 5 (`\label{sec:open}`)
-  omit the non-degeneracy hypothesis $G \ne 1$ (equivalently $n \ge 2$) in the source text, where
-  the trivial $1$-BFC group fails $|G| = 1 \le 1^2 - 1 = 0$ (`not_natCard_le_sq_sub_punit_one`).
-  Both `CenterlessBFCConjecture` and `SolubleCenterlessBFCQuestion` include `[Nontrivial G]`,
-  proved equivalent to `2 ≤ n` in `centerlessBFCConjecture_iff_two_le`.
+- Conjecture 6 and its soluble restriction in Question 20 (Section 5) omit the non-degeneracy
+  hypothesis $G \ne 1$ (equivalently $n \ge 2$) in the source text, where the trivial $1$-BFC group
+  fails $|G| = 1 \le 1^2 - 1 = 0$ (`not_natCard_le_sq_sub_punit_one`). Both
+  `CenterlessBFCConjecture` and `SolubleCenterlessBFCQuestion` include `[Nontrivial G]`, proved
+  equivalent to `2 ≤ n` in `centerlessBFCConjecture_iff_two_le`.
 -/
 
 public section

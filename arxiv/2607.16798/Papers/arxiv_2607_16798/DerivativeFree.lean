@@ -51,9 +51,8 @@ quality profiles.
 
 Formalizes Section 3, including the simplex
 gradient definition, the Conn--Scheinberg--Vicente Lipschitz gradient approximation bound, the
-Armijo-type sufficient decrease condition `\label{equ:armijo-type}`, the uniform per-iteration
-evaluation bound `\label{equ:max_feval_x_iteration}`, and the budget monotonicity discussed in
-Section 3.1.
+Armijo-type sufficient decrease condition Eq. (3.2), the uniform per-iteration
+evaluation bound Eq. (3.3), and the budget monotonicity discussed in Section 3.1.
 
 ## Formalization Notes
 

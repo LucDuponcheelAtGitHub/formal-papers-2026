@@ -1,5 +1,7 @@
 # Formalization of *A new equivalence to the Riemann Hypothesis by means of the Salem integral equation* (`arXiv:2604.15396v1`)
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 ## Formalization Notes
 
 No mathematical statement discrepancies or formalization notes were encountered in `arXiv:2604.15396v1` (`arXiv-5.tex`, lines 1–159). All definitions, preliminary identities, the main equivalence theorem, and the concluding equivalence formalize verbatim on canonical Mathlib and PaperLib carriers.
@@ -33,7 +35,7 @@ This formalization covers all mathematical definitions, preliminary identities, 
   - `CriticalStripRiemannHypothesis` & `riemannHypothesis_iff_criticalStripRiemannHypothesis`: equivalence between Mathlib's `RiemannHypothesis` and the critical-strip formulation on $0 < \mathrm{Re} s < 1$.
   - `salemIntegral`, `SalemBoundedCondition`, `salemPureMode`, & `SalemModeCondition`: the Salem integral operator $\int_{(0, \infty)} \frac{t^{\delta - 1}}{e^{xt} + 1} f(t)\,\mathrm{d}t$, Salem's bounded-measurable uniqueness condition, and the pure-imaginary power family $f_\gamma(t) = t^{i\gamma}$.
   - `salemPureMode_eq_exp`, `norm_salemPureMode`, `aestronglyMeasurable_salemPureMode`, & `salemBoundedCondition_imp_salemModeCondition`: measurability and unit modulus of $t^{i\gamma} = e^{i\gamma \ln t}$ on $(0, \infty)$.
-  - `riemannZeta_eq_tsum_of_one_lt_re`, `tendsto_dirichletEta_partialSum`, `dirichletEta_eq_one_sub_two_cpow_mul_riemannZeta`, & `salemIntegral_salemPureMode_eq`: Dirichlet series and continuation identities for $\zeta(s)$ and $\eta(s)$ together with Eq. `(1.1)` evaluated on $f(t) = t^{i\gamma}$.
+  - `riemannZeta_eq_tsum_of_one_lt_re`, `tendsto_dirichletEta_partialSum`, `dirichletEta_eq_one_sub_two_cpow_mul_riemannZeta`, & `salemIntegral_salemPureMode_eq`: Dirichlet series and continuation identities for $\zeta(s)$ and $\eta(s)$ together with Eq. (1) evaluated on $f(t) = t^{i\gamma}$.
 - [`Papers/arxiv_2604_15396/Equivalence.lean`](Papers/arxiv_2604_15396/Equivalence.lean):
   - `riemannZeta_eq_zero_iff_forall_salemIntegral_eq_zero`: zero characterization $\zeta(\delta + i\gamma) = 0 \iff \forall x > 0,\; \int_0^\infty \frac{t^{\delta - 1}}{e^{xt} + 1} t^{i\gamma}\,\mathrm{d}t = 0$ on $0 < \delta < 1$.
   - `riemannHypothesis_iff_forall_ne_half_salemModeCondition`: equivalence of the Riemann Hypothesis with non-existence of pure-imaginary power solutions for all $\delta \in (0, 1) \setminus \{1/2\}$.

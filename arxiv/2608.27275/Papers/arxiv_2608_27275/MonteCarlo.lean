@@ -85,32 +85,32 @@ difference bounds, and asymptotic sample-complexity rates from Rubén Aylwin and
 
 ## Source correspondence
 
-- `article_arx.tex` (`arXiv:2608.27275v1`, ):
+- `article_arx.tex` (`arXiv:2608.27275v1`, Section 3):
   - Definition 4 (lines 296--304): `hilbertMonteCarloApprox`,
     `hilbertMonteCarloApprox_eq_finiteMean`,
     `hilbertMonteCarloApprox_real_eq_mcSampleMean`,
     `integral_hilbertMonteCarloApprox`, `mcWork`.
-  -  and Section 3.1 error decompositions (lines 307--319, 381):
+  - Eq. (16) and Section 3.1 error decompositions (lines 307--319, 381):
     `integral_sq_hilbertMonteCarloApprox_sub_eq`,
     `integral_sq_hilbertMonteCarloApprox_sub_le`,
     `rmse_hilbertMonteCarloApprox_real_le`,
     `rmse_hilbertMonteCarloApprox_real_le_eLpNorm`,
     `rmse_failureIndicator_mc_le_add`,
     `rmse_failureIndicator_mc_le_bias_add_std`.
-  - Lemma 7 (, lines 340--364):
+  - Lemma 7 (lines 340--364):
     `exists_failureIndicator_bias_and_l2_bound`.
-  - Proposition 8 (, lines 365--397):
+  - Proposition 8 (lines 365--397):
     `exists_mc_sample_rate`.
-  - Definition 9 (, lines 402--414) and variance inequality (lines 416--419):
+  - Definition 9 (lines 402--414) and variance inequality (lines 416--419):
     `MLMCSampleSpace`, `mlmcSampleMeasure`,
     `mlmcApprox`, `mlmcWork`,
     `mlmcWork_le_two_mul_sum`,
     `integral_sq_mlmcApprox_sub_eq_sum`,
     `integral_sq_mlmcApprox_sub_le_sum`.
-  - Lemma 10 (, lines 422--431):
+  - Lemma 10 (lines 422--431):
     `exists_failureIndicator_levelDiff_l2_bound`,
     `exists_mlmcLevelDiff_failureIndicator_l2_bound`.
-  - Proposition 11 (, lines 437--451):
+  - Proposition 11 (lines 437--451):
     `mlmcPaperWorkEnvelope`, `mlmcUniformWorkEnvelope`,
     `exists_mlmc_sample_rate_of_one_le`,
     `exists_mlmc_sample_rate_uniform`,
@@ -119,7 +119,7 @@ difference bounds, and asymptotic sample-complexity rates from Rubén Aylwin and
 
 ## Formalization Notes
 
-- **Statement discrepancy at $L = 0$ in  when $q = r$**: Proposition 11
+- **Statement discrepancy at $L = 0$ in Proposition 11 when $q = r$**: Proposition 11
   quantifies over all $L \in \mathbb{N}_0 = \{0, 1, 2, \dots\}$ and states the critical-regime
   ($q = r$) work bound as $\mathrm{Wk}(\mathrm{MLMC}_{\mathcal{N}_L}(\mathbb{H}_{\mathcal{G}}))
   \lesssim L^2 \alpha^{-2 q L}$ with a constant independent of $L$. At $L = 0$, the right-hand side
@@ -134,7 +134,7 @@ difference bounds, and asymptotic sample-complexity rates from Rubén Aylwin and
   uniform bound.
 -/
 
-@[expose] public section
+public section
 
 open Finset MeasureTheory
 open scoped ENNReal
@@ -156,13 +156,13 @@ noncomputable def hilbertMonteCarloApprox {P X : Type*} [AddCommMonoid X] [Modul
 
 lemma hilbertMonteCarloApprox_def {P X : Type*} [AddCommMonoid X] [Module ℝ X]
     (N : ℕ) (f : P → X) :
-    hilbertMonteCarloApprox N f = fun ω : Fin N → P ↦ (N : ℝ)⁻¹ • ∑ i : Fin N, f (ω i) :=
+    hilbertMonteCarloApprox N f = fun ω : Fin N → P ↦ (N : ℝ)⁻¹ • ∑ i : Fin N, f (ω i) := by
   rfl
 
 @[simp, grind =]
 lemma hilbertMonteCarloApprox_apply {P X : Type*} [AddCommMonoid X] [Module ℝ X]
     (N : ℕ) (f : P → X) (ω : Fin N → P) :
-    hilbertMonteCarloApprox N f ω = (N : ℝ)⁻¹ • ∑ i : Fin N, f (ω i) :=
+    hilbertMonteCarloApprox N f ω = (N : ℝ)⁻¹ • ∑ i : Fin N, f (ω i) := by
   rfl
 
 lemma hilbertMonteCarloApprox_zero {P X : Type*} [AddCommMonoid X] [Module ℝ X]
@@ -211,11 +211,11 @@ whose per-sample evaluation cost is $W_\ell$. -/
 noncomputable def mcWork (N : ℕ) (Wℓ : ℝ) : ℝ :=
   (N : ℝ) * Wℓ
 
-lemma mcWork_def (N : ℕ) (Wℓ : ℝ) : mcWork N Wℓ = (N : ℝ) * Wℓ :=
+lemma mcWork_def (N : ℕ) (Wℓ : ℝ) : mcWork N Wℓ = (N : ℝ) * Wℓ := by
   rfl
 
 @[simp, grind =]
-lemma mcWork_apply (N : ℕ) (Wℓ : ℝ) : mcWork N Wℓ = (N : ℝ) * Wℓ :=
+lemma mcWork_apply (N : ℕ) (Wℓ : ℝ) : mcWork N Wℓ = (N : ℝ) * Wℓ := by
   rfl
 
 lemma mcWork_zero_left (Wℓ : ℝ) : mcWork 0 Wℓ = 0 := by
@@ -651,7 +651,7 @@ noncomputable def mlmcSampleMeasure {P : Type*} [MeasurableSpace P] (μ : Measur
 lemma mlmcSampleMeasure_def {P : Type*} [MeasurableSpace P] (μ : Measure P)
     (L : ℕ) (N : ℕ → ℕ) :
     mlmcSampleMeasure μ L N =
-      Measure.pi (fun ℓ : Fin (L + 1) ↦ Measure.pi (fun _ : Fin (N ℓ) ↦ μ)) :=
+      Measure.pi (fun ℓ : Fin (L + 1) ↦ Measure.pi (fun _ : Fin (N ℓ) ↦ μ)) := by
   rfl
 
 /-- `mlmcSampleMeasure` is a probability measure whenever $\mu$ is a probability
@@ -671,14 +671,14 @@ noncomputable def mlmcApprox {P : Type*} (fApprox : ℕ → P → ℝ) (L : ℕ)
 
 lemma mlmcApprox_def {P : Type*} (fApprox : ℕ → P → ℝ) (L : ℕ) (N : ℕ → ℕ) :
     mlmcApprox fApprox L N = fun ω : MLMCSampleSpace P L N ↦
-      ∑ ℓ : Fin (L + 1), hilbertMonteCarloApprox (N ℓ) (mlmcLevelDiff fApprox ℓ) (ω ℓ) :=
+      ∑ ℓ : Fin (L + 1), hilbertMonteCarloApprox (N ℓ) (mlmcLevelDiff fApprox ℓ) (ω ℓ) := by
   rfl
 
 @[simp, grind =]
 lemma mlmcApprox_apply {P : Type*} (fApprox : ℕ → P → ℝ) (L : ℕ) (N : ℕ → ℕ)
     (ω : MLMCSampleSpace P L N) :
     mlmcApprox fApprox L N ω =
-      ∑ ℓ : Fin (L + 1), hilbertMonteCarloApprox (N ℓ) (mlmcLevelDiff fApprox ℓ) (ω ℓ) :=
+      ∑ ℓ : Fin (L + 1), hilbertMonteCarloApprox (N ℓ) (mlmcLevelDiff fApprox ℓ) (ω ℓ) := by
   rfl
 
 lemma mlmcApprox_zero {P : Type*} (fApprox : ℕ → P → ℝ) (N : ℕ → ℕ)
@@ -707,12 +707,12 @@ noncomputable def mlmcWork (L : ℕ) (N : ℕ → ℕ) (W : ℕ → ℝ) : ℝ :
   (N 0 : ℝ) * W 0 + ∑ ℓ ∈ Ico 1 (L + 1), (N ℓ : ℝ) * (W ℓ + W (ℓ - 1))
 
 lemma mlmcWork_def (L : ℕ) (N : ℕ → ℕ) (W : ℕ → ℝ) :
-    mlmcWork L N W = (N 0 : ℝ) * W 0 + ∑ ℓ ∈ Ico 1 (L + 1), (N ℓ : ℝ) * (W ℓ + W (ℓ - 1)) :=
+    mlmcWork L N W = (N 0 : ℝ) * W 0 + ∑ ℓ ∈ Ico 1 (L + 1), (N ℓ : ℝ) * (W ℓ + W (ℓ - 1)) := by
   rfl
 
 @[simp, grind =]
 lemma mlmcWork_apply (L : ℕ) (N : ℕ → ℕ) (W : ℕ → ℝ) :
-    mlmcWork L N W = (N 0 : ℝ) * W 0 + ∑ ℓ ∈ Ico 1 (L + 1), (N ℓ : ℝ) * (W ℓ + W (ℓ - 1)) :=
+    mlmcWork L N W = (N 0 : ℝ) * W 0 + ∑ ℓ ∈ Ico 1 (L + 1), (N ℓ : ℝ) * (W ℓ + W (ℓ - 1)) := by
   rfl
 
 lemma mlmcWork_zero (N : ℕ → ℕ) (W : ℕ → ℝ) :
@@ -975,7 +975,7 @@ lemma mlmcPaperWorkEnvelope_def (α q r : ℝ) (L : ℕ) :
     mlmcPaperWorkEnvelope α q r L =
       if r < q then α ^ (-2 * q * (L : ℝ))
       else if q = r then (L : ℝ) ^ 2 * α ^ (-2 * q * (L : ℝ))
-      else α ^ (-(q + r) * (L : ℝ)) :=
+      else α ^ (-(q + r) * (L : ℝ)) := by
   rfl
 
 lemma mlmcPaperWorkEnvelope_of_gt (α : ℝ) {q r : ℝ} (h : r < q) (L : ℕ) :
@@ -1011,7 +1011,7 @@ lemma mlmcUniformWorkEnvelope_def (α q r : ℝ) (L : ℕ) :
     mlmcUniformWorkEnvelope α q r L =
       if r < q then α ^ (-2 * q * (L : ℝ))
       else if q = r then ((L : ℝ) + 1) ^ 2 * α ^ (-2 * q * (L : ℝ))
-      else α ^ (-(q + r) * (L : ℝ)) :=
+      else α ^ (-(q + r) * (L : ℝ)) := by
   rfl
 
 lemma mlmcUniformWorkEnvelope_of_gt (α : ℝ) {q r : ℝ} (h : r < q) (L : ℕ) :
@@ -1371,7 +1371,7 @@ noncomputable def symmetricUnitIntervalMeasure : Measure (Set.Icc (-1 : ℝ) 1) 
 
 lemma symmetricUnitIntervalMeasure_def :
     symmetricUnitIntervalMeasure =
-      (2 : ℝ≥0∞)⁻¹ • Measure.comap Subtype.val (volume.restrict (Set.Icc (-1 : ℝ) 1)) :=
+      (2 : ℝ≥0∞)⁻¹ • Measure.comap Subtype.val (volume.restrict (Set.Icc (-1 : ℝ) 1)) := by
   rfl
 
 /-- `symmetricUnitIntervalMeasure` is a probability measure on

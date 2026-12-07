@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Ronald Katende, "What Must Survive? Exact
-   Task-Information--State Frontiers Under Partial Task Revelation", arXiv:2609.21523 (v1),
+   Task-Information--State Frontiers Under Partial Task Revelation", arXiv:2609.21523 (v2),
    https://arxiv.org/abs/2609.21523. Original paper copyright (c) 2026 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -22,7 +22,7 @@ import Mathlib.Data.Fin.Tuple.Sort
 Formalizes the direct-sum equivalence between retained-state minimization and identical-machine
 makespan scheduling $P \parallel C_{\max}$ as well as Graham's 1969 longest-processing-time-first
 (LPT) guarantee $(4/3 - 1/(3K))$ in Proposition 2.6 (`prop:ptas`, eq. `eq:lpt`) of Katende
-(arXiv:2609.21523v1).
+(arXiv:2609.21523v2).
 
 ## Main declarations
 
@@ -35,7 +35,7 @@ makespan scheduling $P \parallel C_{\max}$ as well as Graham's 1969 longest-proc
 
 ## Source correspondence
 
-- `main.tex` (arXiv:2609.21523v1): Proposition 2.6 (`prop:ptas`,
+- `main.tex` (arXiv:2609.21523v2): Proposition 2.6 (`prop:ptas`,
   L239–257), eq. `eq:lpt` (L241–245).
 
 ## Formalization Notes

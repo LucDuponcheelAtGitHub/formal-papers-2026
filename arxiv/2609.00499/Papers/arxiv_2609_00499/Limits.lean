@@ -14,9 +14,6 @@ public import Papers.arxiv_2609_00499.FPC
 public import Papers.arxiv_2609_00499.SchreierSims
 public import Papers.arxiv_2609_00499.PermEncoding
 
-import all Papers.arxiv_2609_00499.Logics
-import all Papers.arxiv_2609_00499.TupleEncoding
-import all Papers.arxiv_2609_00499.FPC
 import Mathlib.Tactic.FinCases
 
 /-!
@@ -27,12 +24,12 @@ Order Logic* (`arXiv:2609.00499`):
 
 ## Source correspondence
 
-- `limits.tex:12-24` (`\label[lemma]{lem:canonical_generating_set}`):
+- `limits.tex:12-24` (`lem:canonical_generating_set`):
   `lem_canonical_generating_set_strict_lt_false`, `lem_canonical_generating_set_nonvacuous`.
-- `limits.tex:29-56` (`\label[lemma]{lem:symmetric_generators_limit}`):
+- `limits.tex:29-56` (`lem:symmetric_generators_limit`):
   `IsKnnGraph`, `IsCanonicalPermSet`, `lem_symmetric_generators_limit_lower`,
   `lem_symmetric_generators_limit_no_logic`, `lem_symmetric_generators_limit`.
-- `limits.tex:76-156` (`\label[theorem]{thm:strong_limit}`):
+- `limits.tex:76-156` (`thm:strong_limit`):
   `colourGraphSig`, `AnStruct`, `StrongLimitClass`, `strongLimitG`, `strongLimitH`,
   `strongLimitGFormula`, `strongLimitAccessFormula`, `strongLimit_witnessesAccessibility`,
   `strongLimit_canonical_lower_bound`, `thm_strong_limit`, `strongLimit_no_logic`.
@@ -159,7 +156,7 @@ private lemma eval_transpositionFormula_iff {sig : TypedRelSig.{0}} {A : Type u}
     fun h ↦ by first | exact Or.inl ⟨hsa, h.symm⟩ | exact Or.inr (Or.inl ⟨hsb, h.symm⟩) |
       exact Or.inr (Or.inr ⟨h, hsa, hsb⟩)⟩
 
-/-! ### Case-1 Disproof and Sharp Repair of `lem:canonical_generating_set` -/
+/-! ### Sharp Repair and Strict-Inequality Counterexample for `lem:canonical_generating_set` -/
 
 /-- Unary relational signature `{P}` with a single predicate of sort profile `[.elem]`. -/
 @[expose] def unaryPredSig : TypedRelSig.{0} where Rel w := PLift (w = [.elem])
@@ -241,9 +238,9 @@ theorem lem_canonical_generating_set_counterexample_ncard :
   rw [unaryPermFormula_definedPermSet_eq,
     Set.ncard_pair (one_ne_mapTuple_swap (by decide : (0 : Fin 2) ≠ 1)), Fintype.card_fin, pow_one]
 
-/-- **Case-1 Disproof of `lem:canonical_generating_set` (`limits.tex:17`)**: the literal claim
-`|S| < |A|^k` is false because `|S| = |A|^k` is attained (`FO` on `Fin 2` with a unary predicate,
-`k = 1`). -/
+/-- **Strict-inequality counterexample for `lem:canonical_generating_set` (`limits.tex:17`)**:
+the literal claim `|S| < |A|^k` is false because `|S| = |A|^k` is attained (`FO` on `Fin 2` with a
+unary predicate, `k = 1`). -/
 theorem lem_canonical_generating_set_strict_lt_false :
     ¬ ∀ (ℒ : TypedLogic.{0, 0, 0}) (sig : TypedRelSig.{0}) (k : ℕ) (wt : List VarSort)
       (φ : ℒ.Formula sig (List.replicate k .elem ++ (wt ++ wt)))
@@ -487,6 +484,19 @@ theorem lem_symmetric_generators_limit :
       exact ⟨alg, hfp, fun hn G ⟨_, C, D, hC, hD, hAdj⟩ ↦ hok hn G C D hC hD hAdj⟩,
     fun hn _ _ _ hG _ hgen hcan ↦ lem_symmetric_generators_limit_lower hn hG hgen hcan,
     lem_symmetric_generators_limit_no_logic⟩
+
+/-- **Boundary counterexample at `n = 0` for `lem:symmetric_generators_limit` (`limits.tex:38`)**:
+for `K_{0,0}` on `Fin 0`, `T = ∅` is a canonical generating set of `Aut(K_{0,0})` of size
+`0 < (0 / 2)! = 1`, necessitating the `1 ≤ n` domain guard. -/
+theorem lem_symmetric_generators_limit_n_zero_false :
+    let G : SimpleGraph (Fin 0) := ⊥
+    let T : Set (Equiv.Perm (Fin 0)) := ∅
+    IsKnnGraph 0 G ∧
+      Subgroup.closure T = @autSubgroup graphSig (Fin 0) _ (typedStructOfGraph G) ∧
+      IsCanonicalPermSet (@autSubgroup graphSig (Fin 0) _ (typedStructOfGraph G)) T ∧
+      ¬ (Fintype.card (Fin 0) / 2).factorial ≤ T.ncard := by
+  refine ⟨⟨rfl, ∅, ∅, rfl, rfl, fun x ↦ Fin.elim0 x⟩, ?_, fun _ _ _ h ↦ False.elim h, by simp⟩
+  ext σ; simp [Subsingleton.elim σ 1]
 
 /-! ### Strong Limit (`thm:strong_limit`): Structures `A_n`, Groups `G` and `H` -/
 
@@ -1448,5 +1458,20 @@ theorem strongLimit_no_logic (ℒ : TypedLogic.{0, u, s}) (k : ℕ) :
   have hcard : Fintype.card A = 4 * n := by simp [A, mul_comm]
   rw [hcard, Nat.mul_div_cancel_left n (by decide)] at hlow; rw [hcard] at hcan
   have := hlow.trans hcan.1; omega
+
+/-- **Boundary counterexample at `n = 0` for `thm:strong_limit` (`limits.tex:87`)**:
+on `AnStruct 0` (`Fin 0 × Fin 4`), `T = ∅` is a canonical generating set of `strongLimitH` of
+size `0 < 2 ^ (0 / 4) = 1`, necessitating `1 ≤ n` in `StrongLimitClass`. -/
+theorem thm_strong_limit_n_zero_false :
+    let _ : TypedStructure colourGraphSig (Fin 0 × Fin 4) := AnStruct 0
+    let T : Set (Equiv.Perm (Tuple (Fin 0 × Fin 4) [.elem])) := ∅
+    Subgroup.closure T = strongLimitH (Fin 0 × Fin 4) ∧
+      IsCanonicalPermSet (strongLimitH (Fin 0 × Fin 4)) T ∧
+      ¬ 2 ^ (Fintype.card (Fin 0 × Fin 4) / 4) ≤ T.ncard := by
+  let _ : TypedStructure colourGraphSig (Fin 0 × Fin 4) := AnStruct 0
+  have hsub : Subsingleton (Equiv.Perm (Tuple (Fin 0 × Fin 4) [.elem])) :=
+    ⟨fun σ₁ σ₂ ↦ Equiv.ext fun x ↦ funext fun i ↦ Fin.elim0 ((elemTupleEquiv _ x).1)⟩
+  refine ⟨?_, fun _ _ _ h ↦ False.elim h, by simp⟩
+  ext σ; simp [Subsingleton.elim σ 1]
 
 end Papers.arxiv_2609_00499

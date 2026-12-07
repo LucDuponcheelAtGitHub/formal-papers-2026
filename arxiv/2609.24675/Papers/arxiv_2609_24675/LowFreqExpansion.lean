@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Qiaosheng Zhang, Lin Zhou, Xuelong Li,
    "Exact Second-Order Asymptotics for Covert Communication over DMCs with Variational Distance
-   Constraints", arXiv:2609.24675 (v1), https://arxiv.org/abs/2609.24675v1. Public domain
+   Constraints", arXiv:2609.24675 (v2), https://arxiv.org/abs/2609.24675v2. Public domain
    dedication under CC0 1.0 (https://creativecommons.org/publicdomain/zero/1.0/), provided
    without warranties (see https://creativecommons.org/publicdomain/zero/1.0/legalcode).
    Modifications: formalized in Lean 4; no endorsement by the original authors is implied. See
@@ -29,7 +29,7 @@ This module formalizes the law of the midpoint block log-likelihood ratio sum $L
 smoothed Fourier error density $\mathcal{E}_{m,\ell}(t)$, the complex block moment generating
 function $M_m(s)$, the uniform expansion of $M_m(s)$ and $\log M_m(s)$ on the vertical strip
 $1/4 \le \mathrm{Re}(s) \le 3/4$, and the low-frequency $O(m^{-1})$ integral bound
-(Proposition 1) from Zhang, Zhou, and Li (`arXiv:2609.24675v1`).
+(Proposition 1) from Zhang, Zhou, and Li (`arXiv:2609.24675v2`).
 
 ## Main declarations
 
@@ -50,7 +50,7 @@ $1/4 \le \mathrm{Re}(s) \le 3/4$, and the low-frequency $O(m^{-1})$ integral bou
 
 ## Source correspondence
 
-`latex_0920.tex` (`arXiv:2609.24675v1`):
+`latex_0920.tex` (`arXiv:2609.24675v2`):
 * Section III.D: `fourierErrDensity`.
 * Appendix B: `momentGenBlock`,
   `log_momentGenBlock_expansion` (Lemma 2), and `proposition1_lowFreq_bound` (Proposition 1).

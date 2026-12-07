@@ -3,8 +3,8 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Richard De la cruz, Rakib Mondal, Wladimir
    Neves, "Wave interactions and stability of Riemann solutions for a nonautonomous
-   Chromatography-type system of Langmuir isotherm", arXiv:2607.29029,
-   https://arxiv.org/abs/2607.29029. Original paper copyright (c) 2026 the author(s), licensed
+   Chromatography-type system of Langmuir isotherm", arXiv:2607.29029v1,
+   https://arxiv.org/abs/2607.29029v1. Original paper copyright (c) 2026 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
    statements and proofs translated and formalized in Lean 4; no endorsement by the original
@@ -41,12 +41,12 @@ fields, uniform local bounds, and locally finite signed Radon measures for Case 
 ## Source correspondence
 
 * Case 5 kinematics, delta-contact splitting `\delta S \to S_1 + \delta J_2`, rarefaction
-  penetration, and Subcases 5.1–5.2 post-interaction structures: Section 3, `\label{case5}`–
-  `\label{sol_case5.2}` (`main.tex`, lines 737–887).
+  penetration, and Subcases 5.1–5.2 post-interaction structures: Section 3, Case 5
+  (Eq. (27)–Eq. (32), `main.tex`, lines 737–887).
 
 ## Formalization Notes
 
-* Section 3, Case 5 (`\label{sol_rp_x1t1}`, `main.tex` lines 810, 825, 838): writes the
+* Section 3, Case 5 (Eq. (29), `main.tex` lines 810, 825, 838): writes the
   unnormalized post-interaction weight `\alpha(t_{*1}) h(t)` instead of
   `(\alpha(t_{*1}) / h(t_{*1})) h(t) = 2 \epsilon w_\sim h(t)` used in `case5DeltaWeight`.
 -/

@@ -52,14 +52,11 @@ for Sections 3–5 of Pazarci, Ghazanfari, and Gahramanov (`arXiv:2609.22066v1`)
 Supports the concrete field decompositions, equations of motion, and parity-symmetry analyses of
 Sections 3–5 of `article_arxiv.tex` (`arXiv:2609.22066v1`):
 
-* Section 3 (`\label{AM formalism}`, Eqs. `\eqref{eq:AM-NLS}`, `\eqref{eq:decomposition}`,
-  `\eqref{eom-psi}`–`\eqref{eom-phi}`): `sechSoliton`, `sechSolitonRealField`,
+* Section 3 (Eqs. (17), (21), (23)–(24)): `sechSoliton`, `sechSolitonRealField`,
   `sechSoliton_nls_identity`, `sechSoliton_am_solution`, `sechSolitonRealField_eom_first`,
   `sechSolitonRealField_eom_second`.
-* Section 4 (`\label{LN1 formalism}`, Eqs. `\eqref{LN1 equation}`,
-  `\eqref{EL1-LN1}`–`\eqref{EL2-LN1}`): `sechSoliton_ln1_solution`, `asymSchwartz`, `asymField`.
-* Section 5 (`\label{LN2 formalism}`, Eqs. `\eqref{LN2 equation}`,
-  `\eqref{EL1-LN2}`–`\eqref{EL2-LN2}`, `\eqref{ln2_reduced_complex}`): `sechSoliton_ln2_solution`,
+* Section 4 (Eqs. (59), (63)–(64)): `sechSoliton_ln1_solution`, `asymSchwartz`, `asymField`.
+* Section 5 (Eqs. (77), (80)–(81), (93)): `sechSoliton_ln2_solution`,
   `asymSchwartz_sq_neg_ne`, `asymField_normSq_neg_ne`, `integral_asymSchwartz_sq_ne_reflected`.
 
 ## Formalization Notes

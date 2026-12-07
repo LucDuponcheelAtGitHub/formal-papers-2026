@@ -1,5 +1,7 @@
 # Critical Coupling Thresholds for Tilted Kuramoto–Vicsek Models with a Confining Potential (`arXiv:2603.18185v1`)
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of the mathematical results in Benedetta Bertoli, Benjamin D. Goddard, and Grigorios A. Pavliotis, *"Critical coupling thresholds for tilted Kuramoto-Vicsek models with a confining potential"* (`arXiv:2603.18185v1`, `main_draft.tex`), proved **under standard Lean axioms** (`propext`, `Classical.choice`, `Quot.sound`) with zero `sorry`s and zero custom axioms.
 
 ## Source & Attribution

@@ -51,26 +51,26 @@ pseudoinverse repairs:
 
 ## Main declarations
 
-- `Papers.«arxiv-2605.09211».witnessA`, `Papers.«arxiv-2605.09211».witnessA_def`,
-  `Papers.«arxiv-2605.09211».witnessB`, `Papers.«arxiv-2605.09211».witnessB_def`,
-  `Papers.«arxiv-2605.09211».witnessX`, `Papers.«arxiv-2605.09211».witnessX_def`,
-  `Papers.«arxiv-2605.09211».witnessR`, `Papers.«arxiv-2605.09211».witnessR_def`.
-- `Papers.«arxiv-2605.09211».rank_deficient_witness_setup`.
-- `Papers.«arxiv-2605.09211».exists_cor_backward_error_fixed_point_counterexample`.
-- `Papers.«arxiv-2605.09211».exists_thm_main_single_rhs_counterexample`.
+- `Papers.arxiv_2605_09211.witnessA`, `Papers.arxiv_2605_09211.witnessA_def`,
+  `Papers.arxiv_2605_09211.witnessB`, `Papers.arxiv_2605_09211.witnessB_def`,
+  `Papers.arxiv_2605_09211.witnessX`, `Papers.arxiv_2605_09211.witnessX_def`,
+  `Papers.arxiv_2605_09211.witnessR`, `Papers.arxiv_2605_09211.witnessR_def`.
+- `Papers.arxiv_2605_09211.rank_deficient_witness_setup`.
+- `Papers.arxiv_2605_09211.exists_cor_backward_error_fixed_point_counterexample`.
+- `Papers.arxiv_2605_09211.exists_thm_main_single_rhs_counterexample`.
 
 ## Source correspondence
 
 - `main.tex`:
-  - Condition `\label{assumption:rank}` and Eq. `\label{def:backward_error}`:
+  - Condition 1 (`main.tex:154-157`) and Eq. (1) (`main.tex:138-140`):
     `rank_deficient_witness_setup`.
-  - Corollary `\label{cor:backward_error_fixed_point}` (lines 394–399):
+  - Corollary 1 (`main.tex:394-399`):
     `exists_cor_backward_error_fixed_point_counterexample`.
-  - Theorem `\label{thm:main_single_rhs}` (lines 467–473):
+  - Theorem 4 (`main.tex:467-473`):
     `exists_thm_main_single_rhs_counterexample`.
 -/
 
-@[expose] public section
+public section
 
 open scoped ComplexOrder InnerProductSpace Matrix Matrix.Norms.Frobenius
 
@@ -82,7 +82,7 @@ section WitnessSetup
 
 /-- Rank-deficient `2 × 2` design matrix `Matrix.of fun i j ↦ if i = 0 ∧ j = 0 then √2 else 0`
 (`= Matrix.diagonal ![√2, 0]`). -/
-noncomputable def witnessA : Matrix (Fin 2) (Fin 2) ℝ :=
+@[expose] noncomputable def witnessA : Matrix (Fin 2) (Fin 2) ℝ :=
   Matrix.of fun i j ↦ if i = 0 ∧ j = 0 then Real.sqrt 2 else 0
 
 /-- Definitional expansion of `witnessA`. -/
@@ -90,7 +90,7 @@ theorem witnessA_def :
     witnessA = Matrix.of fun i j ↦ if i = 0 ∧ j = 0 then Real.sqrt 2 else 0 := rfl
 
 /-- Right-hand-side column vector `Matrix.of fun i _ ↦ if i = 0 then (-1 : ℝ) else 0`. -/
-def witnessB : Matrix (Fin 2) (Fin 1) ℝ :=
+@[expose] def witnessB : Matrix (Fin 2) (Fin 1) ℝ :=
   Matrix.of fun i _ ↦ if i = 0 then (-1 : ℝ) else 0
 
 /-- Definitional expansion of `witnessB`. -/
@@ -98,13 +98,13 @@ theorem witnessB_def :
     witnessB = Matrix.of fun i _ ↦ if i = 0 then (-1 : ℝ) else 0 := rfl
 
 /-- Zero approximate solution `0 : Matrix (Fin 2) (Fin 1) ℝ`. -/
-def witnessX : Matrix (Fin 2) (Fin 1) ℝ := 0
+@[expose] def witnessX : Matrix (Fin 2) (Fin 1) ℝ := 0
 
 /-- Definitional expansion of `witnessX`. -/
 theorem witnessX_def : witnessX = (0 : Matrix (Fin 2) (Fin 1) ℝ) := rfl
 
 /-- Normalized single right-hand-side residual vector `![1, 0] : Fin 2 → ℝ`. -/
-def witnessR : Fin 2 → ℝ := ![1, 0]
+@[expose] def witnessR : Fin 2 → ℝ := ![1, 0]
 
 /-- Definitional expansion of `witnessR`. -/
 theorem witnessR_def : witnessR = (![1, 0] : Fin 2 → ℝ) := rfl

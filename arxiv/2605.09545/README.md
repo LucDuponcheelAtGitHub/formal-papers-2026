@@ -1,16 +1,18 @@
-# Diagnostic Certificates of Data Quality and Regression Identifiability for Koopman Identification (`arXiv:2605.09545`)
+# Diagnostic Certificates of Data Quality and Regression Identifiability for Koopman Identification (`arXiv:2605.09545v1`)
 
-Lean 4 formalization of the mathematical definitions, theoretical guarantees, structural counterexamples, and submodular experimental-design results of `arXiv:2605.09545` in `namespace Papers.arxiv_2605_09545`.
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
+Lean 4 formalization of the mathematical definitions, theoretical guarantees, structural counterexamples, and submodular experimental-design results of `arXiv:2605.09545v1` in `namespace Papers.arxiv_2605_09545`.
 
 ## Formalization Notes
 
-The notes below record statement discrepancies and formalization notes encountered when translating `main.tex` (`arXiv:2605.09545`) into Lean 4 under standard Lean axioms.
+The notes below record statement discrepancies and formalization notes encountered when translating `main.tex` (`arXiv:2605.09545v1`) into Lean 4 under standard Lean axioms.
 
 ---
 
 ### 1. Section 5.1, Equations (16)–(17) (`main.tex`, lines 260–272): Noisy vs. Noiseless Empirical Projection Target
 
-- **Source statement (`arXiv:2605.09545`, Section 5.1, lines 260–272)**:
+- **Source statement (`arXiv:2605.09545v1`, Section 5.1, lines 260–272)**:
   Section 5.1 defines the empirical projection target on the observed response matrix $\bar{Y}$ via
   $$K_N^\star = \arg\min_K \|\bar{Y} - \bar{\Phi} K\|_F^2$$
   and simultaneously writes the decomposition
@@ -27,7 +29,7 @@ The notes below record statement discrepancies and formalization notes encounter
 
 ### 2. Section 5.2, Equations (25)–(28) (`main.tex`, lines 335–354): Matrix Bernstein vs. Matrix Chernoff Sample-Complexity Scaling
 
-- **Source statement (`arXiv:2605.09545`, Section 5.2, lines 335–354)**:
+- **Source statement (`arXiv:2605.09545v1`, Section 5.2, lines 335–354)**:
   Section 5.2 considers independent standardized regressor samples satisfying $\lambda_{\min}(G_\rho) \ge \mu > 0$ and $\|\bar{\xi}_{\rho, k}\|_2 \le R$, introduces the two-sided operator-norm deviation event
   $$\left\| \frac{1}{N} \sum_{k=1}^N \bar{\xi}_{\rho, k} \bar{\xi}_{\rho, k}^\top - G_\rho \right\|_2 \le \frac{\mu}{2}$$
   to deduce $C_{\mathrm{reg}}^\rho(\mathcal{D}_N) \ge \mu / 2$, and states that a matrix Bernstein-type inequality yields sample complexity
@@ -42,10 +44,12 @@ The notes below record statement discrepancies and formalization notes encounter
 
 ---
 
-### 3. Section 4.2, Equation (15) & Section 5.3, Equation (31): Omitted Inline Formulas / Coupling Scaling
+### 3. Section 4.2, Equation (15), Section 5.1, Equation (23) & Section 5.3, Equation (31): Parameter Disambiguations
 
 - **Radial coverage $C_{\mathrm{rad}}$ (`main.tex`, Section 4.2, line 247)**:
   Equation (15) defines the composite diagnostic profile $C_{\mathrm{GPE}} = \min\{C_{\mathrm{dir}}, C_{\mathrm{fr}}, C_{\mathrm{rad}}, C_{\mathrm{state}}/\tau_{\mathrm{state}}, C_{\mathrm{lift}}/\tau_{\mathrm{lift}}, C_{\mathrm{reg}}/\tau_{\mathrm{reg}}\}$, whereas Section 4.1 provides explicit formulas for $C_{\mathrm{dir}}$, $C_{\mathrm{fr}}$, and $C_{\mathrm{state}}$ without giving an inline formula for $C_{\mathrm{rad}}$. Accordingly, `Papers.arxiv_2605_09545.compositeGPE` takes `cRad : ℝ` alongside the other five certificate values.
+- **Deterministic active-column subset $S$ in conditional OLS MSE (`main.tex`, Section 5.1, lines 305–316)**:
+  Equation (23) states $\mathbb{E}[\|\widehat{K}_0 - K_N^\star\|_F^2 \mid \bar{\Phi}] \le \sigma^2 q p / (N C_{\mathrm{reg}}(\mathcal{D}_N))$ under a fixed active regressor dimension $p$. In `Papers/arxiv_2605_09545/RegressionStability.lean`, `condExp_olsEstimator_activeStdMatrix_edmdc_mse_le` formalizes the random-matrix EDMDc specialization on a deterministic active column finset `S` (`hS_eq : ∀ ω, activeCols (edmdcDesignMatrix ψ (X ω) (U ω)) θ = S`) via `stdSubmatrix` so the parameter matrix `Kstar` has a fixed column subtype, alongside the general matrix-level conditional-expectation theorems `condExp_olsEstimator_mse_le_of_condMoments`, `condExp_olsEstimator_mse_le`, and `condExp_olsEstimator_mse_le_comap` and fixed-design `integral_olsEstimator_activeStdMatrix_edmdc_mse_le`.
 - **Standardized Schur-complement coupling constant $\gamma_\rho$ (`main.tex`, Section 5.3, line 378)**:
   Section 5.3 states $\lambda_{\min}(G_\rho) \ge \min\{\alpha, \beta\} / (1 + \gamma_\rho)^2$ from the unstandardized Loewner bounds $A_\rho \succeq \alpha I$ and $S_{U \mid \Psi, \rho} \succeq \beta I$ without writing out the formula for $\gamma_\rho$ across the diagonal standardization $G_\rho = D_\rho^{-1} \Sigma_\rho D_\rho^{-1}$. In `Papers/arxiv_2605_09545/SchurIdentifiability.lean`, we prove both the unstandardized bound $\lambda_{\min}(\Sigma_\rho) \ge \min\{\alpha, \beta\} / (1 + \|A_\rho^{-1} B_\rho\|_2)^2$ (`lambdaMin_popCenteredRegGram_ge`) and the standardized bound $\lambda_{\min}(G_\rho) \ge \min\{\alpha, \beta\} / (1 + \gamma_\rho)^2$ (`lambdaMin_popStdRegGram_ge`) with explicit `popStdCoupling` $\gamma_\rho = \max(1, \|\sigma_\rho\|_\infty)(1 + \|A_\rho^{-1} B_\rho\|_2) - 1$, which simplifies to $\|A_\rho^{-1} B_\rho\|_2$ whenever all coordinate standard deviations satisfy $\sigma_{\rho, j} \le 1$ (`popStdCoupling_eq_norm_of_stdDev_le_one`).
 
@@ -54,21 +58,21 @@ The notes below record statement discrepancies and formalization notes encounter
 - **Title**: *Diagnostic Certificates of Data Quality and Regression Identifiability for Koopman Identification*
 - **Author(s)**: Yue Wu
 - **Copyright**: Copyright © 2026 Yue Wu (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2605.09545 (`arXiv:2605.09545`); arXiv math.OC (2026)
+- **Source**: https://arxiv.org/abs/2605.09545 (`arXiv:2605.09545v1`); arXiv math.OC (2026)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` are an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
 
 ## Mathematical Scope
 
-All declarations in `Papers/arxiv_2605_09545.lean` and `Papers/arxiv_2605_09545/*.lean` are proved **under standard Lean axioms** (`propext`, `Classical.choice`, `Quot.sound`), with **zero** external megatheorem axioms and **zero** unproven conjecture hypotheses.
+All declarations in `Papers/arxiv_2605_09545/*.lean` are proved **under standard Lean axioms** (`propext`, `Classical.choice`, `Quot.sound`), with **zero** external megatheorem axioms and **zero** unproven conjecture hypotheses.
 
 - **Formalized scope (Sections 3, 4, 5, 6, and Appendix Figure A1)**:
   - **Section 3 (`EDMDc.lean`, `ActiveCoordinates.lean`)**: discrete-time controlled trajectories $x_{k+1} = f(x_k, u_k)$, stacked lifted and augmented EDMDc design matrices $\Psi$, $\Phi = [\Psi, U]$, $Y$, Frobenius objective $\|Y - \Phi K\|_F^2$, empirical column centering and variance screening, active standardized matrix $\bar{\Phi}$, exact scale factorization $\Phi = \mathbf{1}\mu_\Phi^\top + \bar{\Phi} D_\Phi$, rank characterizations, and unscreened Gram singularity under zero-variance columns.
-  - **Section 4 (`DirectionalCoverage.lean`, `FrostmanCertificates.lean`, `Certificates.lean`)**: normalized trajectory displacements, greedy and maximum $\delta$-separated direction counts, directional coverage $C_{\mathrm{dir}}$, Frostman-type empirical density and non-clustering certificate $C_{\mathrm{fr}}$, spectral isotropy certificates $C_{\mathrm{state}}, C_{\mathrm{lift}}, C_{\mathrm{reg}}$, principal-submatrix inequalities, a `Fin 4` non-interchangeability witness, and the bottleneck composite certificate $C_{\mathrm{GPE}}$ (with $C_{\mathrm{rad}}$ passed explicitly as a scalar argument because Equation (15) omits an inline formula for $C_{\mathrm{rad}}$; see `## Formalization Notes`).
+  - **Section 4 (`DirectionalCoverage.lean`, `FrostmanCertificates.lean`, `Certificates.lean`)**: normalized trajectory displacements (filtering zero displacements before greedy angular separation), greedy and maximum $\delta$-separated direction counts, directional coverage $C_{\mathrm{dir}}$, Frostman-type empirical density and non-clustering certificate $C_{\mathrm{fr}}$, spectral isotropy certificates $C_{\mathrm{state}}, C_{\mathrm{lift}}, C_{\mathrm{reg}}$, principal-submatrix inequalities, a `Fin 4` non-interchangeability witness, and the bottleneck composite certificate $C_{\mathrm{GPE}}$ (with $C_{\mathrm{rad}}$ passed explicitly as a scalar argument because Equation (15) omits an inline formula for $C_{\mathrm{rad}}$; see `## Formalization Notes`).
   - **Section 5.1 & Appendix Figure A1 (`ProjectionTarget.lean`, `FisherInformation.lean`, `RegressionStability.lean`)**: active singular-value identity $\sigma_{\min}(\bar{\Phi}) = \sqrt{N C_{\mathrm{reg}}(\mathcal{D}_N)}$, algebraic incompatibility and repaired noiseless formulation of the empirical projection target $K_N^\star$ (`## Formalization Notes` Note 1), conditional Gaussian regression log-likelihood score mean/variance identities and Fisher-information spectral lower bound $\lambda_{\min}(\mathcal{I}_N) \ge N C_{\mathrm{reg}}(\mathcal{D}_N) / \lambda_{\max}(\Sigma_e)$, ridge estimator Frobenius perturbation bound, fixed-design and conditional-expectation least-squares MSE bounds $\mathbb{E}[\|\widehat{K}_0 - K_N^\star\|_F^2 \mid \bar{\Phi}] \le \sigma^2 q p / (N C_{\mathrm{reg}}(\mathcal{D}_N))$, and one-step stability boundary witnesses.
   - **Section 5.2 (`PopulationStandardization.lean`, `SamplingConcentration.lean`, `BernsteinRateCounterexample.lean`)**: population standardization $\bar{\xi}_\rho = D_\rho^{-1}(\xi - \mu_\rho)$, population second-moment matrix $G_\rho$, Weyl eigenvalue perturbation $C_{\mathrm{reg}}^\rho(\mathcal{D}_N) \ge \mu / 2$, Matrix Bernstein concentration with repaired variance-dependent sample complexity for the two-sided operator-norm deviation event, direct lower-tail Matrix Chernoff sample complexity $N \ge (8 R^2 / \mu) \log(p / \delta)$ for $C_{\mathrm{reg}}^\rho(\mathcal{D}_N) \ge \mu / 2$, and a compiling counterexample documenting the rate discrepancy between the two events (`## Formalization Notes` Note 2).
-  - **Section 5.3 (`CompactIdentifiability.lean`, `SchurIdentifiability.lean`)**: compact $L^2(\Omega)$ identifiability bridge $A_\rho \succeq \alpha I$ under a positive density lower bound and linear independence modulo constants, block Schur-complement congruence and spectral lower bound $\lambda_{\min}(G_\rho) \ge \min\{\alpha, \beta\} / (1 + \gamma_\rho)^2$ under conditional input residual excitation $S_{U \mid \Psi, \rho} \succeq \beta I$, end-to-end composition to finite-sample regression isotropy, and a continuous probability-space non-vacuity witness on $[-1, 1]$.
+  - **Section 5.3 (`CompactIdentifiability.lean`, `SchurIdentifiability.lean`)**: compact $L^2(\Omega)$ identifiability bridge $A_\rho \succeq \alpha I$ under a positive density lower bound and linear independence modulo constants (both almost everywhere and on general compact sets $\Omega \subseteq \overline{\mathrm{int}(\Omega)}$), block Schur-complement congruence and spectral lower bound $\lambda_{\min}(G_\rho) \ge \min\{\alpha, \beta\} / (1 + \gamma_\rho)^2$ under conditional input residual excitation $S_{U \mid \Psi, \rho} \succeq \beta I$, end-to-end composition to finite-sample regression isotropy (`identifiability_to_sample_isotropy_of_ae`, `identifiability_to_sample_isotropy_of_isCompact`, `identifiability_to_sample_isotropy`), and a continuous probability-space non-vacuity witness on $[-1, 1]$.
   - **Section 5.4 (`LayerSeparation.lean`)**: four-point two-dimensional cross sample set $\mathcal{X} = \{(1, 0), (-1, 0), (0, 1), (0, -1)\}$ with quadratic dictionary $\psi(x) = [x_1, x_2, x_1^2, x_1 x_2, x_2^2]^\top$, proving $\Sigma_x = \frac{1}{2} I_2$ and $C_{\mathrm{state}} = 1$ while both unscreened and active-screened lifted and regression Gram spectra vanish for every control matrix $U$.
   - **Section 5.5 & Section 6 (`DOptimalSubmodular.lean`)**: positive definiteness, Loewner monotonicity, monotonicity, submodularity, polymatroid rank structure, and $(1 - 1/e)$ greedy maximization guarantee for $F(S) = \log\det(\epsilon I + \sum_{i \in S} \Phi_i^\top \Phi_i)$, contrasted with a concrete counterexample showing that minimum-eigenvalue Gram objectives ($\lambda_{\min}(\epsilon I + \sum_{i \in S} \Phi_i^\top \Phi_i)$) appearing in mixed IGPE-DOPT scoring are not submodular.
 - **Unformalized empirical material (Section 7 & Appendix A–B)**: numerical ODE simulation tables, bootstrap confidence intervals, and runtime benchmarks on Duffing, Van der Pol, and Lorenz trajectories (except Appendix Figure A1's definitional singular-value identity, proved in `ProjectionTarget.lean`).

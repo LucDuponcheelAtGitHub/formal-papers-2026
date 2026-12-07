@@ -1,20 +1,22 @@
-# Low Lying Zeros of Dedekind Zeta Functions (`arXiv:2610.16010v5`)
+# Low Lying Zeros of Dedekind Zeta Functions (`arXiv:2610.16010v2`)
 
-Lean 4 formalization of **Timothy S. Trudgian** and **Sebastian Zuniga Alterman** (Sebastian Zuniga-Alterman), *"Low Lying Zeros of Dedekind Zeta Functions"*, `arXiv:2610.16010v5`.
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
+Lean 4 formalization of **Timothy S. Trudgian** and **Sebastian Zuniga-Alterman**, *"Low Lying Zeros of Dedekind Zeta Functions"*, `arXiv:2610.16010v2`.
 
 ## Formalization Notes
 
-**Paper**: Timothy S. Trudgian, Sebastian Zuniga Alterman, *"Low Lying Zeros of Dedekind Zeta Functions"*, `arXiv:2610.16010v5` (`Trudgian_Zuniga-Alterman_v5.tex`).
+**Paper**: Timothy S. Trudgian, Sebastian Zuniga-Alterman, *"Low Lying Zeros of Dedekind Zeta Functions"*, `arXiv:2610.16010v2` (`Trudgian_Zuniga-Alterman_v5.tex`).
 
 ## Source & Attribution
 
 - **Title**: *Low Lying Zeros of Dedekind Zeta Functions*
-- **Author(s)**: Timothy S. Trudgian, Sebastian Zuniga Alterman
-- **Copyright**: Copyright © 2026 Timothy S. Trudgian, Sebastian Zuniga Alterman (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2610.16010 (`arXiv:2610.16010v5`); arXiv math.NT (2026)
+- **Author(s)**: Timothy S. Trudgian, Sebastian Zuniga-Alterman
+- **Copyright**: Copyright © 2026 Timothy S. Trudgian, Sebastian Zuniga-Alterman (retained under CC BY 4.0).
+- **Source**: https://arxiv.org/abs/2610.16010 (`arXiv:2610.16010v2`); arXiv math.NT (2026)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
-- **Modifications / Adaptation Notice**: These Lean 4 modules and companion [Formalization Notes](#formalization-notes) files are an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
+- **Modifications / Adaptation Notice**: These Lean 4 modules and [Formalization Notes](#formalization-notes) are an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
 
 ## Scope & Conditional Hypotheses
 
@@ -48,7 +50,7 @@ All 17 modules under `Papers/arxiv_2610_16010/` are built by Lake (`globs = ["Pa
 
 ## Paper-to-Lean Correspondence
 
-All declarations live in `namespace Papers.arxiv_2610_16010` (source: `Trudgian_Zuniga-Alterman_v5.tex`, `arXiv:2610.16010v5`):
+All declarations live in `namespace Papers.arxiv_2610_16010` (source: `Trudgian_Zuniga-Alterman_v5.tex`, `arXiv:2610.16010v2`):
 
 - **§1 — Introduction, Definitions, Theorem 1.1 & Theorem 1.2**:
   - $h(K)$, $\tau(K)$: `firstZeroHeight`, `firstCriticalLineZeroHeight`, `isLeast_firstZeroHeight`, `isLeast_firstCriticalLineZeroHeight_of_GRH` (`DedekindZetaZeros.lean`).

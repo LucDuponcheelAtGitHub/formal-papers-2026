@@ -57,12 +57,15 @@ $\mathrm{Tr}_{L/\mathbb{Q}}(x \overline{x})$ and $\mathrm{Tr}_{K/\mathbb{Q}}(x \
 Corresponds to Section 3 of `first-paper_versao_17_ago.tex`
 (`arXiv:2608.17056v1`):
 - Trace of $\zeta_p^k$: `trace_zeta_pow`, `trace_zeta_zpow`.
-- `\label{expxxbarra}`: `traceFormCoeff`, `mul_conjL_eq_sum_pairs`.
-- `\label{teo-2}` and `\label{eqtra1}`: `trace_mul_conjL_eq`, `trace_mul_conjL_eq_sum_sq`.
+- Equation (1) (`first-paper_versao_17_ago.tex:184`): `traceFormCoeff`,
+  `mul_conjL_eq_sum_pairs`.
+- Theorem 7 (`first-paper_versao_17_ago.tex:187`) and Equation (2)
+  (`first-paper_versao_17_ago.tex:193`): `trace_mul_conjL_eq`, `trace_mul_conjL_eq_sum_sq`.
 - Minimum of $\mathrm{Tr}_{L/\mathbb{Q}}(x \overline{x})$ on $\mathcal{O}_L \setminus \{0\}$:
   `pred_le_trace_mul_conjL`, `trace_one_mul_conjL`, `isLeast_trace_mul_conjL`.
-- `\label{prop500}`: `trace_mul_conjSubfield_eq`, `trace_mul_conjSubfield_eq_int`,
-  `trace_mul_conjSubfield_eq_sum_sq`, `trace_mul_conjSubfield_normalBasisZ`.
+- Theorem 8 (`first-paper_versao_17_ago.tex:204`): `trace_mul_conjSubfield_eq`,
+  `trace_mul_conjSubfield_eq_int`, `trace_mul_conjSubfield_eq_sum_sq`,
+  `trace_mul_conjSubfield_normalBasisZ`.
 
 ## Formalization Notes
 

@@ -1,5 +1,7 @@
 # Fer Expansion of Driven Spins: Closed-Form Recursion and No-Go Theorems for Termination (`arXiv:2610.27979v2`)
 
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of Lorenzo Bagnasacco, Daniel Burgarth, Vittorio Giovannetti, and Kazuya Yuasa, *"Fer expansion of driven spins: closed-form recursion and no-go theorems for termination"*, `arXiv:2610.27979v2`.
 
 ## Source & Attribution

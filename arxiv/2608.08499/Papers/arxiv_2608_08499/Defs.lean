@@ -46,7 +46,7 @@ of Max-$k$-Cut and node-feature representations (`arXiv:2608.08499`, Sections 2-
 None.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2608_08499
 
@@ -56,7 +56,7 @@ section WeightedGraph
 
 /-- A symmetric matrix $W \in \mathbb{S}^V$ represents a loopless undirected weighted graph when
 all diagonal entries vanish. -/
-def IsWeightedGraphMatrix {V : Type*} (W : Matrix.SymmFrobenius V) : Prop :=
+@[expose] def IsWeightedGraphMatrix {V : Type*} (W : Matrix.SymmFrobenius V) : Prop :=
   ∀ i : V, W.toMatrix i i = 0
 
 @[simp, grind =]
@@ -73,12 +73,12 @@ noncomputable def cutVal {V : Type*} [Fintype V] (W : Matrix.SymmFrobenius V) {k
 theorem cutVal_def {V : Type*} [Fintype V] (W : Matrix.SymmFrobenius V) {k : ℕ}
     (c : V → Fin k) :
     cutVal W c =
-      (1 / 2 : ℝ) * ∑ i : V, ∑ j : V, if c i ≠ c j then W.toMatrix i j else 0 :=
+      (1 / 2 : ℝ) * ∑ i : V, ∑ j : V, if c i ≠ c j then W.toMatrix i j else 0 := by
   rfl
 
 /-- Optimal Max-$k$-Cut objective value
 $\mathrm{OPT} = \max_{c : V \to \mathrm{Fin}\ k} \mathrm{Cut}(c)$ for $k \ge 1$. -/
-noncomputable def maxKCutOpt {V : Type*} [Fintype V] (W : Matrix.SymmFrobenius V)
+@[expose] noncomputable def maxKCutOpt {V : Type*} [Fintype V] (W : Matrix.SymmFrobenius V)
     (k : ℕ) : ℝ :=
   sSup (Set.range (fun c : V → Fin k ↦ cutVal W c))
 
@@ -100,7 +100,7 @@ section Elliptope
 /-- The $k$-way elliptope $\mathcal{L}_{V,k} \subseteq \mathbb{S}^V$, consisting of positive
 semidefinite symmetric matrices with unit diagonal and off-diagonal entries at least
 $-1 / (k - 1)$. -/
-def kWayElliptope (V : Type*) (k : ℕ) : Set (Matrix.SymmFrobenius V) :=
+@[expose] def kWayElliptope (V : Type*) (k : ℕ) : Set (Matrix.SymmFrobenius V) :=
   {X | (∀ i : V, X.toMatrix i i = 1) ∧
     (∀ i j : V, i ≠ j → -(1 / ((k : ℝ) - 1)) ≤ X.toMatrix i j) ∧
     X.toMatrix.PosSemidef}
@@ -109,7 +109,7 @@ theorem kWayElliptope_def (V : Type*) (k : ℕ) :
     kWayElliptope V k =
       {X | (∀ i : V, X.toMatrix i i = 1) ∧
         (∀ i j : V, i ≠ j → -(1 / ((k : ℝ) - 1)) ≤ X.toMatrix i j) ∧
-        X.toMatrix.PosSemidef} :=
+        X.toMatrix.PosSemidef} := by
   rfl
 
 @[simp, grind =]
@@ -152,7 +152,7 @@ theorem fjObj_def {V : Type*} [Fintype V] (W : Matrix.SymmFrobenius V) (k : ℕ)
     (X : Matrix.SymmFrobenius V) :
     fjObj W k X =
       (((k : ℝ) - 1) / (2 * (k : ℝ))) *
-        ∑ i : V, ∑ j : V, W.toMatrix i j * (1 - X.toMatrix i j) :=
+        ∑ i : V, ∑ j : V, W.toMatrix i j * (1 - X.toMatrix i j) := by
   rfl
 
 /-- Expresses `fjObj W k X` in terms of the total edge weight and the Frobenius inner product
@@ -210,7 +210,7 @@ theorem fjObj_partitionMatrix {V : Type*} [Fintype V] (W : Matrix.SymmFrobenius 
     ring
 
 /-- The set $\mathcal{Q}_{V,k} \subseteq \mathbb{S}^V$ of all $k$-partition matrices. -/
-noncomputable def partitionMatrices (V : Type*) (k : ℕ) : Set (Matrix.SymmFrobenius V) :=
+@[expose] noncomputable def partitionMatrices (V : Type*) (k : ℕ) : Set (Matrix.SymmFrobenius V) :=
   Set.range (partitionMatrix V k)
 
 @[simp, grind =]
@@ -274,7 +274,7 @@ noncomputable def diagMatrix {V : Type*} (d : V → ℝ) : Matrix.SymmFrobenius 
 @[simp, grind =]
 theorem toMatrix_diagMatrix_apply {V : Type*} (d : V → ℝ) (i j : V) :
     (diagMatrix d).toMatrix i j = @ite _ (i = j) (Classical.propDecidable _) (d i) 0 := by
-  simp [diagMatrix]
+  rw [diagMatrix]; rfl
 
 /-- Any diagonal matrix $D \in \mathrm{DIAG}_V$ is orthogonal in Frobenius inner product to
 $Y - Z$ whenever $Y, Z \in \mathcal{L}_{V,k}$. -/
@@ -310,12 +310,12 @@ noncomputable def featureGram {V : Type*} {r : ℕ}
 theorem toMatrix_featureGram_apply {V : Type*} {r : ℕ}
     (f : V → EuclideanSpace ℝ (Fin r)) (i j : V) :
     (featureGram f).toMatrix i j = inner ℝ (f i) (f j) := by
-  simp [featureGram]
+  rw [featureGram]; rfl
 
 /-- Feature vectors $f : V \to \mathrm{EuclideanSpace}\ \mathbb{R}\ (\mathrm{Fin}\ r)$ represent
 the weighted graph matrix $W \in \mathbb{S}^V$ when $W_{ij} = \langle f_i, f_j \rangle$ for all
 $i \neq j$. -/
-def IsFeatureRep {V : Type*} {r : ℕ} (W : Matrix.SymmFrobenius V)
+@[expose] def IsFeatureRep {V : Type*} {r : ℕ} (W : Matrix.SymmFrobenius V)
     (f : V → EuclideanSpace ℝ (Fin r)) : Prop :=
   ∀ i j : V, i ≠ j → W.toMatrix i j = inner ℝ (f i) (f j)
 
@@ -326,7 +326,7 @@ theorem isFeatureRep_iff {V : Type*} {r : ℕ} {W : Matrix.SymmFrobenius V}
   Iff.rfl
 
 /-- A family of feature vectors is coordinatewise non-negative ($f_i \in \mathbb{R}_+^r$). -/
-def IsNonnegFeatures {V : Type*} {r : ℕ} (f : V → EuclideanSpace ℝ (Fin r)) : Prop :=
+@[expose] def IsNonnegFeatures {V : Type*} {r : ℕ} (f : V → EuclideanSpace ℝ (Fin r)) : Prop :=
   ∀ (i : V) (p : Fin r), 0 ≤ f i p
 
 @[simp, grind =]
@@ -335,7 +335,7 @@ theorem isNonnegFeatures_iff {V : Type*} {r : ℕ} {f : V → EuclideanSpace ℝ
   Iff.rfl
 
 /-- Aggregate feature vector $s_\ell = \sum_{c(i) = \ell} f_i$ assigned to part $\ell$. -/
-def partFeatureSum {V : Type*} [Fintype V] {r : ℕ}
+@[expose] def partFeatureSum {V : Type*} [Fintype V] {r : ℕ}
     (f : V → EuclideanSpace ℝ (Fin r)) {k : ℕ} (c : V → Fin k)
     (ℓ : Fin k) : EuclideanSpace ℝ (Fin r) :=
   ∑ i ∈ Finset.univ.filter (fun v ↦ c v = ℓ), f i
@@ -343,7 +343,7 @@ def partFeatureSum {V : Type*} [Fintype V] {r : ℕ}
 theorem partFeatureSum_def {V : Type*} [Fintype V] {r : ℕ}
     (f : V → EuclideanSpace ℝ (Fin r)) {k : ℕ} (c : V → Fin k)
     (ℓ : Fin k) :
-    partFeatureSum f c ℓ = ∑ i ∈ Finset.univ.filter (fun v ↦ c v = ℓ), f i :=
+    partFeatureSum f c ℓ = ∑ i ∈ Finset.univ.filter (fun v ↦ c v = ℓ), f i := by
   rfl
 
 @[simp, grind =]
@@ -380,12 +380,12 @@ noncomputable def featureEnergy {V : Type*} [Fintype V] {r : ℕ}
 
 theorem featureEnergy_def {V : Type*} [Fintype V] {r : ℕ}
     (f : V → EuclideanSpace ℝ (Fin r)) {k : ℕ} (c : V → Fin k) :
-    featureEnergy f c = ∑ ℓ : Fin k, ‖partFeatureSum f c ℓ‖ ^ 2 :=
+    featureEnergy f c = ∑ ℓ : Fin k, ‖partFeatureSum f c ℓ‖ ^ 2 := by
   rfl
 
 /-- A $k$-partition $c : V \to \mathrm{Fin}\ k$ is perfectly feature balanced when all parts have
 identical aggregate feature sums. -/
-def IsPerfectFeatureBalanced {V : Type*} [Fintype V] {r : ℕ}
+@[expose] def IsPerfectFeatureBalanced {V : Type*} [Fintype V] {r : ℕ}
     (f : V → EuclideanSpace ℝ (Fin r)) {k : ℕ} (c : V → Fin k) : Prop :=
   ∀ ℓ m : Fin k, partFeatureSum f c ℓ = partFeatureSum f c m
 
@@ -397,7 +397,7 @@ theorem isPerfectFeatureBalanced_iff {V : Type*} [Fintype V] {r : ℕ}
 
 /-- A subset $I \subseteq V$ of cardinality $k - 1$ is feature-dominating when every $i \in I$
 coordinatewise dominates $\sum_{j \notin I} f_j$. -/
-def IsFeatureDominating {V : Type*} [Fintype V] {r : ℕ}
+@[expose] def IsFeatureDominating {V : Type*} [Fintype V] {r : ℕ}
     (f : V → EuclideanSpace ℝ (Fin r)) (k : ℕ) (I : Finset V) : Prop :=
   I.card = k - 1 ∧
     ∀ i ∈ I, ∀ p : Fin r,
@@ -414,7 +414,7 @@ theorem isFeatureDominating_iff {V : Type*} [Fintype V] {r : ℕ}
   Iff.rfl
 
 /-- Existence of a feature-dominating set of cardinality $k - 1$. -/
-def HasFeatureDominance {V : Type*} [Fintype V] {r : ℕ}
+@[expose] def HasFeatureDominance {V : Type*} [Fintype V] {r : ℕ}
     (f : V → EuclideanSpace ℝ (Fin r)) (k : ℕ) : Prop :=
   ∃ I : Finset V, IsFeatureDominating f k I
 

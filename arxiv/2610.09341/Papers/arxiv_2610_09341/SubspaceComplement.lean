@@ -1,7 +1,7 @@
 module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Bohan Lu, Kenneth R. Brown, "Building codes
-   with transversal CCZ using projective geometry and SAT solvers", arXiv:2610.09341 (v1),
+   with transversal CCZ using projective geometry and SAT solvers", arXiv:2610.09341 (v2),
    https://arxiv.org/abs/2610.09341. Original paper copyright (c) 2026 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -18,7 +18,7 @@ public import TauCeti.InformationTheory.Coding.Weight.Enumerator
 /-!
 # Subspace-Complement Stabilizer Construction and Uniqueness of FG48
 
-Formalizes Section 2 (`\label{sec:exp-fg48}`) of Lu and Brown (`arXiv:2610.09341v1`):
+Formalizes Section 2 (`\label{sec:exp-fg48}`) of Lu and Brown (`arXiv:2610.09341v2`):
 
 1. **`8`-divisibility ladder and stabilizer Campbell–Howard conditions**
    (`\label{eq:exp-divladder}`): any `8`-divisible binary linear code has codeword weights
@@ -61,7 +61,7 @@ Formalizes Section 2 (`\label{sec:exp-fg48}`) of Lu and Brown (`arXiv:2610.09341
 
 ## Source correspondence
 
-* `arXiv:2610.09341v1`, Section 2 (`sections/expedited_fg48_spine.tex`, `\label{sec:exp-fg48}`):
+* `arXiv:2610.09341v2`, Section 2 (`sections/expedited_fg48_spine.tex`, `\label{sec:exp-fg48}`):
   `\label{eq:exp-divladder}`, `\label{eq:exp-dZ}`, `\label{lem:exp-fiber}`,
   `\label{eq:exp-weight-section}`, `\label{def:exp-flatcomplement}`,
   `\label{prop:exp-uniqueness}`, `\label{eq:exp-blockform}`, `\label{cor:exp-blockform}`.

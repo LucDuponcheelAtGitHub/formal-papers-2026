@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Artem Alexandrov, "Duck hunting with
-   quantum mechanics", arXiv:2608.00579 (v1), https://arxiv.org/abs/2608.00579v1. Original paper
+   quantum mechanics", arXiv:2608.00579 (v3), https://arxiv.org/abs/2608.00579v3. Original paper
    copyright (c) 2026 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -33,7 +33,7 @@ import TauCeti.Analysis.SpecialFunctions.Trigonometric.Bounds
 
 This module evaluates the real-axis part $\int_{\tau_-}^{\pi} \sqrt{1 - (B + A \cos \tau)^2}\,d\tau$
 of the $\beta$-cycle action integral in the $A > 0, B > 0$ single-fold regime (`SFP`) of
-`main.tex` (`arXiv:2608.00579v1`), matching the real part of
+`main.tex` (`arXiv:2608.00579v3`), matching the real part of
 the Dehn-twisted 2FP $\beta$-cycle continuation from Appendix D (`lines 937–954`).
 
 ## Main declarations

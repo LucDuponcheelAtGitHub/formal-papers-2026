@@ -1,5 +1,7 @@
 # OSFP4: Joint Optimization of Diagonal Smoothing and Block Scales for NVFP4 Quantization (`arXiv:2610.08231v2`)
 
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of the mathematical results, loss derivations, continuous optimization surrogates, and quantization algorithms in `arXiv:2610.08231v2`.
 
 ## Formalization Notes

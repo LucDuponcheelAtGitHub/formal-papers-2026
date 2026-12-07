@@ -28,7 +28,7 @@ axioms):
 1. **Coordinate reversal and two-source oracle rates**: `swapTwoSource`, closed-form evaluation of
    `oracleRate` for `m = 2`, permutation invariance under equal source sample sizes, and sharp
    two-sided comparisons against `min (d τ² / n₀) (d τ² / n_src + min h₀ h₁ ^ 2)`.
-2. **Paper's maximal benign set `𝒢_max` and structured class `ℋ₀` (`\label{fig:adaptable-bias-1}`,
+2. **Paper's maximal benign set `𝒢_max` and structured class `ℋ₀` (Figure 1,
    `adapt-temp.tex:319-378`)**: `orderedPairRatioConstraint`, `paperMaximalBenignSet`,
    `paperMaximalBenignSet_inter_le_one_eq_ratioConstraint`,
    `paperMaximalBenignSet_eq_ratioConstraint`, and `paperStructuredTwoSourceClass`.
@@ -38,8 +38,8 @@ axioms):
 4. **Solid-ball counterexample to un-repaired `ℋ₀` and repaired structured class**:
    `paperStructuredTwoSourceClass_intrinsicCost_linear_lower_bound`,
    `paperStructuredTwoSourceClass_refutes_logSq_bound`, `repairedMaximalBenignSet`, and
-   `repairedStructuredTwoSourceClass` (repairing the third piece of `𝒢_max` and Figure
-   `\ref{fig:adaptable-bias-1}`).
+   `repairedStructuredTwoSourceClass` (repairing the third piece of `𝒢_max` and
+   Figure 1).
 
 ## Main declarations
 
@@ -59,7 +59,7 @@ axioms):
 
 - `JMLR-sections/adapt-temp.tex` (`arXiv:2605.09471v1`):
   - Step 1 Necessity (lines 260–278): `intrinsicCost_pair_swap_ge`.
-  - `\label{fig:adaptable-bias-1}` and `𝒢_max`, `ℋ₀` (lines 279–378):
+  - Figure 1 and `𝒢_max`, `ℋ₀` (lines 279–378):
     `orderedPairRatioConstraint`, `paperMaximalBenignSet`,
     `paperMaximalBenignSet_eq_ratioConstraint`, `paperStructuredTwoSourceClass`,
     `repairedMaximalBenignSet`, `repairedStructuredTwoSourceClass`.
@@ -70,13 +70,13 @@ axioms):
 
 In `adapt-temp.tex:352-354` (`arXiv:2605.09471v1`), the third piece of `\mathcal{G}_{\max}` is
 written `\{ (g_1, g_2) : \tau / \sqrt{n_0} < g_2 \le 1, 0 \le g_1 \le g_2 \}` (permitting `g_1 = 0`
-while `g_2 = 1`), and Figure `\ref{fig:adaptable-bias-1}` (`images/fig4.pdf`) correspondingly
+while `g_2 = 1`), and Figure 1 (`images/fig4.pdf`) correspondingly
 shades the full strip `\tau / \sqrt{n_0} < h_1 \le 1, 0 \le h_2 < h_1` down to `h_2 = 0` in the
 reverse-ordered region. Because `biasBall` is a solid Euclidean ball (`\|\theta_k - \theta_0\|_2
 \le h_k`), including `(0, 1)` in `\mathcal{G}_{\max}` places both `(0, 1)` and `(1, 0)` in
 `\mathcal{H}_0`, forcing linear intrinsic adaptation cost `\Omega(n / n_0)`
 (`paperStructuredTwoSourceClass_intrinsicCost_linear_lower_bound`) and refuting the
-`O((\log n)^2)` bound of `\label{lemma:upper-bound-cost-m2-restricted}`
+`O((\log n)^2)` bound of Lemma 7
 (`paperStructuredTwoSourceClass_refutes_logSq_bound`). Restricting the third piece to
 `\tau / \sqrt{n_0} < g_1 \le g_2 \le 1` (`repairedMaximalBenignSet`,
 `repairedStructuredTwoSourceClass`) trims the reverse-ordered third region to
@@ -781,7 +781,7 @@ private lemma log_sq_le_sixteen_mul_sqrt {x : ℝ} (hx : 1 ≤ x) :
     _ = 16 * u ^ 2 := by ring
     _ = 16 * Real.sqrt x := by dsimp [u]; rw [Real.sq_sqrt hsqrt_nn]
 
-/-- **Refutation of `\label{lemma:upper-bound-cost-m2-restricted}` on un-repaired `\mathcal{H}_0`**:
+/-- **Refutation of Lemma 7 on un-repaired `\mathcal{H}_0`**:
 there do not exist positive constants `(C, c_U)` such that `intrinsicCost 1 2
 (paperStructuredTwoSourceClass 1 4 n_src 1) ![4, n_src, n_src] 1 (1 / 2) ≤
 ENNReal.ofReal (c_U * (Real.log n_src) ^ 2)` holds for all `n_src ≥ 2` satisfying the paper's
@@ -830,7 +830,7 @@ theorem paperStructuredTwoSourceClass_refutes_logSq_bound :
   linarith
 
 /-- **Repaired maximal benign set `\mathcal{G}_{\max}^{\mathrm{repaired}}`** repairing Piece 3
-of `\mathcal{G}_{\max}` and Figure `\ref{fig:adaptable-bias-1}` (`adapt-temp.tex:279-356`):
+of `\mathcal{G}_{\max}` and Figure 1 (`adapt-temp.tex:279-356`):
 Piece 3 requires **both** source biases to exceed the target-noise scale
 (`τ / √n₀ < g 0 ≤ g 1 ≤ 1`), preventing `(0, 1)` and `(1, 0)` from simultaneously entering the
 symmetrized class. -/
@@ -862,7 +862,7 @@ theorem repairedMaximalBenignSet_subset_paperMaximalBenignSet (d n₀ n : ℕ) {
     exact Or.inr (Or.inr ⟨h0_gt.trans_le h01, h1_le, htnn.trans h0_gt.le, h01⟩)
 
 /-- **Repaired structured two-source class `\mathcal{H}_0^{\mathrm{repaired}}`** repairing Piece 3
-of `\mathcal{H}_0` and Figure `\ref{fig:adaptable-bias-1}` (`adapt-temp.tex:365-378`). -/
+of `\mathcal{H}_0` and Figure 1 (`adapt-temp.tex:365-378`). -/
 def repairedStructuredTwoSourceClass (d n₀ n : ℕ) (τ : ℝ) : Set (Fin 2 → ℝ) :=
   repairedMaximalBenignSet d n₀ n τ ∪ (swapTwoSource '' repairedMaximalBenignSet d n₀ n τ) ∪
     {g | 0 ≤ g 0 ∧ g 0 ≤ g 1 ∧ g 1 ≤ 1}

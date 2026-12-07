@@ -14,7 +14,6 @@ public import Papers.arxiv_2610_30382.AppendixLemmas
 public import Papers.arxiv_2610_30382.Defs
 public import Papers.arxiv_2610_30382.ExponentialAndLuce
 public import Papers.arxiv_2610_30382.SuperuniformityAndUpperBound
-import all Papers.arxiv_2610_30382.Defs
 import Mathlib.Analysis.SpecialFunctions.Pow.Asymptotics
 import Mathlib.MeasureTheory.Constructions.Pi
 import Mathlib.MeasureTheory.Measure.Prod

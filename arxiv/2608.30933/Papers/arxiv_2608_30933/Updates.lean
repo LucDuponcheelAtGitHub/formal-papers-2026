@@ -72,7 +72,7 @@ Anchored to Section 6 (`sections/s6_updates.tex`):
   `packedUpperOffset_lt`, `packedUpperOffset_injective_on_upper`, `packedUpperOffset_bijective`.
 -/
 
-@[expose] public section
+public section
 
 open Matrix
 open scoped BigOperators
@@ -121,7 +121,7 @@ variable {n k : ℕ}
 def appendCol (A : Matrix (Fin n) (Fin k) ℝ) (nStar : Fin n → ℝ) :
     Matrix (Fin n) (Fin (k + 1)) ℝ := Matrix.of fun i ↦ Fin.snoc (A i) (nStar i)
 lemma appendCol_def (A : Matrix (Fin n) (Fin k) ℝ) (nStar : Fin n → ℝ) :
-    appendCol A nStar = Matrix.of fun i ↦ Fin.snoc (A i) (nStar i) := rfl
+    appendCol A nStar = Matrix.of fun i ↦ Fin.snoc (A i) (nStar i) := by rfl
 @[simp, grind =] lemma appendCol_apply_castSucc (A : Matrix (Fin n) (Fin k) ℝ)
     (nStar : Fin n → ℝ) (i : Fin n) (j : Fin k) :
     appendCol A nStar i j.castSucc = A i j := by simp [appendCol_def]
@@ -137,7 +137,8 @@ def borderUpper (R : Matrix (Fin k) (Fin k) ℝ) (d1 : Fin k → ℝ) (α : ℝ)
     Matrix (Fin (k + 1)) (Fin (k + 1)) ℝ :=
   Matrix.of (Fin.snoc (fun i ↦ Fin.snoc (R i) (d1 i)) (Fin.snoc 0 α))
 lemma borderUpper_def (R : Matrix (Fin k) (Fin k) ℝ) (d1 : Fin k → ℝ) (α : ℝ) :
-    borderUpper R d1 α = Matrix.of (Fin.snoc (fun i ↦ Fin.snoc (R i) (d1 i)) (Fin.snoc 0 α)) := rfl
+    borderUpper R d1 α =
+      Matrix.of (Fin.snoc (fun i ↦ Fin.snoc (R i) (d1 i)) (Fin.snoc 0 α)) := by rfl
 @[simp, grind =] lemma borderUpper_castSucc_castSucc (R : Matrix (Fin k) (Fin k) ℝ)
     (d1 : Fin k → ℝ) (α : ℝ) (i j : Fin k) :
     borderUpper R d1 α i.castSucc j.castSucc = R i j := by simp [borderUpper_def]
@@ -195,7 +196,7 @@ lemma insertBlockW_def (hk1 : k + 1 ≤ n) (W₂ : Matrix (Fin (n - k)) (Fin (n 
     insertBlockW hk1 W₂ = Matrix.of fun i j ↦
       if hi : i.1 < k then
         if hj : j.1 < k then (1 : Matrix (Fin k) (Fin k) ℝ) ⟨i.1, hi⟩ ⟨j.1, hj⟩ else 0
-      else if hj : j.1 < k then 0 else W₂ ⟨i.1 - k, by omega⟩ ⟨j.1 - k, by omega⟩ := rfl
+      else if hj : j.1 < k then 0 else W₂ ⟨i.1 - k, by omega⟩ ⟨j.1 - k, by omega⟩ := by rfl
 
 @[simp, grind =] theorem insertBlockW_one (hk1 : k + 1 ≤ n) :
     insertBlockW hk1 (1 : Matrix (Fin (n - k)) (Fin (n - k)) ℝ) = 1 := by
@@ -254,7 +255,7 @@ private lemma mul_insertBlockW_eq_joinCols (hk1 : k + 1 ≤ n) (J : Matrix (Fin 
       Finset.sum_const_zero, add_zero]
     have h1 := congrFun (congrFun (Matrix.mul_one (splitJ1 hkn J)) i) ⟨j.1, hj⟩
     rw [Matrix.mul_apply] at h1; refine (Finset.sum_congr rfl fun l _ ↦ ?_).trans h1
-    rw [show (⟨(Fin.castLE hkn l).1, hl l⟩ : Fin k) = l from Fin.ext rfl]; rfl
+    rw [show (⟨(Fin.castLE hkn l).1, hl l⟩ : Fin k) = l from Fin.ext rfl, splitJ1_apply]
   · simp only [insertBlockW_def, Matrix.of_apply, hl, hnk, hj, ↓reduceDIte, mul_zero,
       Finset.sum_const_zero, zero_add, Matrix.mul_apply, splitJ2_apply]
     exact Finset.sum_congr rfl fun l _ ↦ by congr 2; exact Fin.ext (by dsimp; omega)
@@ -432,7 +433,7 @@ section HouseholderInsertion
 /-- Nonvanishing sign `nzSign x = 1` if `0 ≤ x` and `-1` if `x < 0` (`nzSign 0 = 1`), matching
 `Matrix.householderPhase` on `ℝ` and avoiding zero-division / degeneracy at `x = 0`. -/
 noncomputable def nzSign (x : ℝ) : ℝ := if 0 ≤ x then 1 else -1
-lemma nzSign_def (x : ℝ) : nzSign x = if 0 ≤ x then 1 else -1 := rfl
+lemma nzSign_def (x : ℝ) : nzSign x = if 0 ≤ x then 1 else -1 := by rfl
 @[simp, grind =] lemma nzSign_zero : nzSign 0 = 1 := by simp [nzSign_def]
 lemma nzSign_of_nonneg {x : ℝ} (hx : 0 ≤ x) : nzSign x = 1 := by simp [nzSign_def, hx]
 lemma nzSign_of_neg {x : ℝ} (hx : x < 0) : nzSign x = -1 := by simp [nzSign_def, not_le.mpr hx]
@@ -514,7 +515,7 @@ theorem householder_textbook_sign {m : ℕ} (d₂ : Fin (m + 1) → ℝ) :
 /-- Trailing squared norm `τ = ∑_{j=1}^m (d₂)_j²` (`rem:sign`). -/
 def householderInsertTau {m : ℕ} (d₂ : Fin (m + 1) → ℝ) : ℝ := ∑ j : Fin m, (d₂ j.succ) ^ 2
 lemma householderInsertTau_def {m : ℕ} (d₂ : Fin (m + 1) → ℝ) :
-    householderInsertTau d₂ = ∑ j : Fin m, (d₂ j.succ) ^ 2 := rfl
+    householderInsertTau d₂ = ∑ j : Fin m, (d₂ j.succ) ^ 2 := by rfl
 lemma householderInsertTau_nonneg {m : ℕ} (d₂ : Fin (m + 1) → ℝ) : 0 ≤ householderInsertTau d₂ :=
   Finset.sum_nonneg fun _ _ ↦ sq_nonneg _
 
@@ -522,7 +523,7 @@ lemma householderInsertTau_nonneg {m : ℕ} (d₂ : Fin (m + 1) → ℝ) : 0 ≤
 noncomputable def householderInsertNu {m : ℕ} (d₂ : Fin (m + 1) → ℝ) : ℝ :=
   Real.sqrt ((d₂ 0) ^ 2 + householderInsertTau d₂)
 lemma householderInsertNu_def {m : ℕ} (d₂ : Fin (m + 1) → ℝ) :
-    householderInsertNu d₂ = Real.sqrt ((d₂ 0) ^ 2 + householderInsertTau d₂) := rfl
+    householderInsertNu d₂ = Real.sqrt ((d₂ 0) ^ 2 + householderInsertTau d₂) := by rfl
 
 /-- `ν = householderInsertNu d₂` equals the Euclidean norm `‖WithLp.toLp 2 d₂‖`. -/
 theorem householderInsertNu_eq_norm {m : ℕ} (d₂ : Fin (m + 1) → ℝ) :
@@ -544,7 +545,7 @@ theorem abs_add_householderInsertNu_pos {m : ℕ} {d₂ : Fin (m + 1) → ℝ} (
 noncomputable def householderInsertAlpha {m : ℕ} (d₂ : Fin (m + 1) → ℝ) : ℝ :=
   nzSign (d₂ 0) * householderInsertNu d₂
 lemma householderInsertAlpha_def {m : ℕ} (d₂ : Fin (m + 1) → ℝ) :
-    householderInsertAlpha d₂ = nzSign (d₂ 0) * householderInsertNu d₂ := rfl
+    householderInsertAlpha d₂ = nzSign (d₂ 0) * householderInsertNu d₂ := by rfl
 @[simp, grind =] lemma abs_householderInsertAlpha {m : ℕ} (d₂ : Fin (m + 1) → ℝ) :
     |householderInsertAlpha d₂| = ‖WithLp.toLp 2 d₂‖ := by
   rw [householderInsertAlpha_def, abs_mul, abs_nzSign, one_mul, householderInsertNu_eq_norm,
@@ -555,7 +556,7 @@ lemma householderInsertAlpha_def {m : ℕ} (d₂ : Fin (m + 1) → ℝ) :
 noncomputable def householderInsertV1 {m : ℕ} (d₂ : Fin (m + 1) → ℝ) : ℝ :=
   (-nzSign (d₂ 0) * householderInsertTau d₂) / (|d₂ 0| + householderInsertNu d₂)
 lemma householderInsertV1_def {m : ℕ} (d₂ : Fin (m + 1) → ℝ) : householderInsertV1 d₂ =
-    (-nzSign (d₂ 0) * householderInsertTau d₂) / (|d₂ 0| + householderInsertNu d₂) := rfl
+    (-nzSign (d₂ 0) * householderInsertTau d₂) / (|d₂ 0| + householderInsertNu d₂) := by rfl
 
 /-- **Cancellation-free algebraic identity (`eq:nocancel`)**: for all `d₂ : Fin (m + 1) → ℝ`,
 `v₁ = (-nzSign (d₂ 0) * τ) / (|d₂ 0| + ν)` equals `d₂ 0 - nzSign (d₂ 0) * ν`. -/
@@ -586,11 +587,11 @@ theorem householderInsertV1_eq_nocancel {m : ℕ} (d₂ : Fin (m + 1) → ℝ) :
 noncomputable def householderInsertVec {m : ℕ} (d₂ : Fin (m + 1) → ℝ) : Fin (m + 1) → ℝ :=
   Fin.cons (householderInsertV1 d₂) (fun j ↦ d₂ j.succ)
 lemma householderInsertVec_def {m : ℕ} (d₂ : Fin (m + 1) → ℝ) :
-    householderInsertVec d₂ = Fin.cons (householderInsertV1 d₂) (fun j ↦ d₂ j.succ) := rfl
+    householderInsertVec d₂ = Fin.cons (householderInsertV1 d₂) (fun j ↦ d₂ j.succ) := by rfl
 @[simp, grind =] lemma householderInsertVec_zero {m : ℕ} (d₂ : Fin (m + 1) → ℝ) :
-    householderInsertVec d₂ 0 = householderInsertV1 d₂ := rfl
+    householderInsertVec d₂ 0 = householderInsertV1 d₂ := by rfl
 @[simp, grind =] lemma householderInsertVec_succ {m : ℕ} (d₂ : Fin (m + 1) → ℝ) (j : Fin m) :
-    householderInsertVec d₂ j.succ = d₂ j.succ := rfl
+    householderInsertVec d₂ j.succ = d₂ j.succ := by rfl
 
 /-- `householderInsertVec d₂ = d₂ - α e₁` (`eq:householder`). -/
 theorem householderInsertVec_eq_sub {m : ℕ} (d₂ : Fin (m + 1) → ℝ) :
@@ -627,7 +628,7 @@ noncomputable def householderInsertW2 {m : ℕ} (d₂ : Fin (m + 1) → ℝ) :
     Matrix (Fin (m + 1)) (Fin (m + 1)) ℝ :=
   Matrix.householder (WithLp.toLp 2 (householderInsertVec d₂))
 lemma householderInsertW2_def {m : ℕ} (d₂ : Fin (m + 1) → ℝ) :
-    householderInsertW2 d₂ = Matrix.householder (WithLp.toLp 2 (householderInsertVec d₂)) := rfl
+    householderInsertW2 d₂ = Matrix.householder (WithLp.toLp 2 (householderInsertVec d₂)) := by rfl
 
 /-- `householderInsertW2 d₂` is symmetric (`W₂ᵀ = W₂`). -/
 theorem householderInsertW2_isSymm {m : ℕ} (d₂ : Fin (m + 1) → ℝ) :
@@ -687,7 +688,7 @@ noncomputable def insertJ {n k : ℕ} (hk1 : k + 1 ≤ n) (J : Matrix (Fin n) (F
   J * insertBlockW hk1 (insertHouseholderBlock hk1 J nStar)
 lemma insertJ_def {n k : ℕ} (hk1 : k + 1 ≤ n) (J : Matrix (Fin n) (Fin n) ℝ)
     (nStar : Fin n → ℝ) :
-    insertJ hk1 J nStar = J * insertBlockW hk1 (insertHouseholderBlock hk1 J nStar) := rfl
+    insertJ hk1 J nStar = J * insertBlockW hk1 (insertHouseholderBlock hk1 J nStar) := by rfl
 
 /-- Constructive updated upper-triangular factor `R' = [R, d₁; 0, α]` after active-set insertion. -/
 noncomputable def insertR {n k : ℕ} (hk1 : k + 1 ≤ n) (J : Matrix (Fin n) (Fin n) ℝ)
@@ -699,7 +700,7 @@ lemma insertR_def {n k : ℕ} (hk1 : k + 1 ≤ n) (J : Matrix (Fin n) (Fin n) �
     (R : Matrix (Fin k) (Fin k) ℝ) (nStar : Fin n → ℝ) :
     insertR hk1 J R nStar = borderUpper R (giVecD1 (Nat.le_of_succ_le hk1) J nStar)
       (householderInsertAlpha (giVecD2 (Nat.le_of_succ_le hk1) J nStar ∘
-        finCongr (show (n - k - 1) + 1 = n - k by omega))) := rfl
+        finCongr (show (n - k - 1) + 1 = n - k by omega))) := by rfl
 
 private lemma insertHouseholderBlock_props {n k : ℕ} (hk1 : k + 1 ≤ n)
     (J : Matrix (Fin n) (Fin n) ℝ) (nStar : Fin n → ℝ) :
@@ -768,19 +769,19 @@ section Deletion
 def deleteCol {n k : ℕ} (A : Matrix (Fin n) (Fin (k + 1)) ℝ) (p : Fin (k + 1)) :
     Matrix (Fin n) (Fin k) ℝ := A.submatrix id p.succAbove
 lemma deleteCol_def {n k : ℕ} (A : Matrix (Fin n) (Fin (k + 1)) ℝ) (p : Fin (k + 1)) :
-    deleteCol A p = A.submatrix id p.succAbove := rfl
+    deleteCol A p = A.submatrix id p.succAbove := by rfl
 @[simp, grind =] lemma deleteCol_apply {n k : ℕ} (A : Matrix (Fin n) (Fin (k + 1)) ℝ)
-    (p : Fin (k + 1)) (i : Fin n) (j : Fin k) : deleteCol A p i j = A i (p.succAbove j) := rfl
+    (p : Fin (k + 1)) (i : Fin n) (j : Fin k) : deleteCol A p i j = A i (p.succAbove j) := by rfl
 
 /-- Shifted `(k + 1) × k` upper-Hessenberg matrix `R̃` obtained by deleting column `p` of `R`
 (`ssec:delete`). -/
 def shiftedR {k : ℕ} (R : Matrix (Fin (k + 1)) (Fin (k + 1)) ℝ) (p : Fin (k + 1)) :
     Matrix (Fin (k + 1)) (Fin k) ℝ := R.submatrix id p.succAbove
 lemma shiftedR_def {k : ℕ} (R : Matrix (Fin (k + 1)) (Fin (k + 1)) ℝ) (p : Fin (k + 1)) :
-    shiftedR R p = R.submatrix id p.succAbove := rfl
+    shiftedR R p = R.submatrix id p.succAbove := by rfl
 @[simp, grind =] lemma shiftedR_apply {k : ℕ} (R : Matrix (Fin (k + 1)) (Fin (k + 1)) ℝ)
     (p : Fin (k + 1)) (i : Fin (k + 1)) (j : Fin k) :
-    shiftedR R p i j = R i (p.succAbove j) := rfl
+    shiftedR R p i j = R i (p.succAbove j) := by rfl
 
 /-- Upper-Hessenberg sparsity of `shiftedR R p`: when `R` is upper triangular,
 `(shiftedR R p)_{i j} = 0` whenever `j + 1 < i` (`ssec:delete`). -/
@@ -805,8 +806,8 @@ theorem shiftedR_eq_zero_of_lt_left {k : ℕ} {R : Matrix (Fin (k + 1)) (Fin (k 
 /-- Signed hypotenuse `h = nzSign x * √(x² + y²)` of the `2 × 2` symmetric reflection (`eq:refl2`).
 -/
 noncomputable def refl2Hypot (x y : ℝ) : ℝ := nzSign x * Real.sqrt (x ^ 2 + y ^ 2)
-lemma refl2Hypot_def (x y : ℝ) : refl2Hypot x y = nzSign x * Real.sqrt (x ^ 2 + y ^ 2) := rfl
-@[simp, grind =] theorem refl2Hypot_eq_zero_iff (x y : ℝ) :
+lemma refl2Hypot_def (x y : ℝ) : refl2Hypot x y = nzSign x * Real.sqrt (x ^ 2 + y ^ 2) := by rfl
+@[grind =] theorem refl2Hypot_eq_zero_iff (x y : ℝ) :
     refl2Hypot x y = 0 ↔ x = 0 ∧ y = 0 := by
   rw [refl2Hypot_def, mul_eq_zero, or_iff_right (nzSign_ne_zero x),
     Real.sqrt_eq_zero (add_nonneg (sq_nonneg x) (sq_nonneg y))]
@@ -816,12 +817,12 @@ lemma refl2Hypot_def (x y : ℝ) : refl2Hypot x y = nzSign x * Real.sqrt (x ^ 2 
 /-- Cosine-like parameter `c = x / h` (`1` at `x = y = 0`) of `refl2Block` (`eq:refl2`). -/
 noncomputable def refl2Cos (x y : ℝ) : ℝ := if x = 0 ∧ y = 0 then 1 else x / refl2Hypot x y
 lemma refl2Cos_def (x y : ℝ) :
-    refl2Cos x y = if x = 0 ∧ y = 0 then 1 else x / refl2Hypot x y := rfl
+    refl2Cos x y = if x = 0 ∧ y = 0 then 1 else x / refl2Hypot x y := by rfl
 
 /-- Sine-like parameter `s = y / h` (`0` at `x = y = 0`) of `refl2Block` (`eq:refl2`). -/
 noncomputable def refl2Sin (x y : ℝ) : ℝ := if x = 0 ∧ y = 0 then 0 else y / refl2Hypot x y
 lemma refl2Sin_def (x y : ℝ) :
-    refl2Sin x y = if x = 0 ∧ y = 0 then 0 else y / refl2Hypot x y := rfl
+    refl2Sin x y = if x = 0 ∧ y = 0 then 0 else y / refl2Hypot x y := by rfl
 
 /-- Symmetric `2 × 2` planar reflection `W^{(2)} = [c, s; s, -c]` (`eq:refl2`), guarded at
 `x = y = 0` by `[1, 0; 0, -1]` so symmetry, orthogonality, and `[x, y] ↦ [h, 0]` hold everywhere. -/
@@ -831,7 +832,7 @@ noncomputable def refl2Block (x y : ℝ) : Matrix (Fin 2) (Fin 2) ℝ :=
     else (if j = 0 then refl2Sin x y else -refl2Cos x y)
 lemma refl2Block_def (x y : ℝ) : refl2Block x y = Matrix.of fun i j ↦
     if i = 0 then (if j = 0 then refl2Cos x y else refl2Sin x y)
-    else (if j = 0 then refl2Sin x y else -refl2Cos x y) := rfl
+    else (if j = 0 then refl2Sin x y else -refl2Cos x y) := by rfl
 
 private lemma refl2_cs_props (x y : ℝ) :
     (refl2Cos x y) ^ 2 + (refl2Sin x y) ^ 2 = 1 ∧
@@ -857,10 +858,10 @@ theorem refl2Block_isSymm (x y : ℝ) : (refl2Block x y).IsSymm := by
 /-- Every `refl2Block x y` is involutive (`refl2Block x y * refl2Block x y = 1`). -/
 @[simp, grind =] theorem refl2Block_mul_self (x y : ℝ) : refl2Block x y * refl2Block x y = 1 := by
   obtain ⟨hcs, -, -⟩ := refl2_cs_props x y
-  have h00 : refl2Block x y 0 0 = refl2Cos x y := rfl
-  have h01 : refl2Block x y 0 1 = refl2Sin x y := rfl
-  have h10 : refl2Block x y 1 0 = refl2Sin x y := rfl
-  have h11 : refl2Block x y 1 1 = -refl2Cos x y := rfl
+  have h00 : refl2Block x y 0 0 = refl2Cos x y := by rfl
+  have h01 : refl2Block x y 0 1 = refl2Sin x y := by rfl
+  have h10 : refl2Block x y 1 0 = refl2Sin x y := by rfl
+  have h11 : refl2Block x y 1 1 = -refl2Cos x y := by rfl
   ext i j; rw [Matrix.mul_apply, Fin.sum_univ_two]
   fin_cases i <;> fin_cases j <;> simp only [Fin.zero_eta, Fin.mk_one, Fin.isValue,
     h00, h01, h10, h11, Matrix.one_apply_eq, Matrix.one_apply_ne, ne_eq, zero_ne_one,
@@ -885,7 +886,7 @@ theorem refl2Block_transpose_mul_self (x y : ℝ) : (refl2Block x y)ᵀ * refl2B
 /-- Plain `2 × 2` row/column exchange `[0, 1; 1, 0]` used in the degenerate deletion step `x = 0`
 (`ssec:delete`, Remark *The degenerate step*). -/
 def swapBlock2 : Matrix (Fin 2) (Fin 2) ℝ := Matrix.of fun i j ↦ if i = j then 0 else 1
-lemma swapBlock2_def : swapBlock2 = Matrix.of fun i j ↦ if i = j then 0 else 1 := rfl
+lemma swapBlock2_def : swapBlock2 = Matrix.of fun i j ↦ if i = j then 0 else 1 := by rfl
 
 /-- `swapBlock2` is symmetric, orthogonal, and maps `![0, y]` to `![y, 0]`; when `x = 0` and
 `y ≠ 0`, `refl2Block 0 y` and `swapBlock2` differ by a sign-diagonal matrix (nontrivial when
@@ -909,8 +910,8 @@ theorem swapBlock2_degenerate_step (y : ℝ) :
     · rw [abs_of_neg hlt, div_neg, div_self hy]; simp [s, nzSign_of_neg hlt]
     · rw [abs_of_pos hgt, div_self hy]; simp [s, nzSign_of_nonneg hgt.le]
   let S : Matrix (Fin 2) (Fin 2) ℝ := Matrix.diagonal ![s, s]
-  refine ⟨S, ⟨![s, s], fun i ↦ by fin_cases i <;> simpa using nzSign_eq_one_or_neg_one y, rfl⟩,
-    ?_, fun hlt hS1 ↦ ?_⟩
+  refine ⟨S, (isSignDiag_iff S).mpr ⟨![s, s], fun i ↦ ?_, rfl⟩, ?_, fun hlt hS1 ↦ ?_⟩
+  · fin_cases i <;> simpa using nzSign_eq_one_or_neg_one y
   · ext i j; fin_cases i <;> fin_cases j <;>
       simp [S, swapBlock2_def, refl2Block, refl2Cos, refl2Sin, hy, hdiv, Matrix.diagonal_mul]
   · have h00 := congrFun (congrFun hS1 0) 0
@@ -934,7 +935,7 @@ lemma planeReflMatrix_def {m : ℕ} (j : ℕ) (hj : j + 1 < m) (x y : ℝ) :
         if c.1 = j then refl2Block x y 0 0 else if c.1 = j + 1 then refl2Block x y 0 1 else 0
       else if r.1 = j + 1 then
         if c.1 = j then refl2Block x y 1 0 else if c.1 = j + 1 then refl2Block x y 1 1 else 0
-      else if r = c then 1 else 0 := rfl
+      else if r = c then 1 else 0 := by rfl
 
 /-- `planeReflMatrix j hj x y` is symmetric. -/
 theorem planeReflMatrix_isSymm {m : ℕ} (j : ℕ) (hj : j + 1 < m) (x y : ℝ) :
@@ -1052,7 +1053,8 @@ noncomputable def deleteChaseJ {n k : ℕ} (hk1 : k + 1 ≤ n) (J : Matrix (Fin 
   (deleteChaseAux hk1 p (k - p.1) (by omega) J (shiftedR R p)).1
 lemma deleteChaseJ_def {n k : ℕ} (hk1 : k + 1 ≤ n) (J : Matrix (Fin n) (Fin n) ℝ)
     (R : Matrix (Fin (k + 1)) (Fin (k + 1)) ℝ) (p : Fin (k + 1)) :
-    deleteChaseJ hk1 J R p = (deleteChaseAux hk1 p (k - p.1) (by omega) J (shiftedR R p)).1 := rfl
+    deleteChaseJ hk1 J R p =
+      (deleteChaseAux hk1 p (k - p.1) (by omega) J (shiftedR R p)).1 := by rfl
 
 /-- Updated `k × k` upper-triangular factor `R'` (leading `k` rows after the `k - p.1` planar
 reflection chase on `shiftedR R p`) after deleting column `p` (`ssec:delete`). -/
@@ -1062,7 +1064,8 @@ noncomputable def deleteChaseR {k : ℕ} (R : Matrix (Fin (k + 1)) (Fin (k + 1))
     (1 : Matrix (Fin (k + 1)) (Fin (k + 1)) ℝ) (shiftedR R p)).2.submatrix Fin.castSucc id
 lemma deleteChaseR_def {k : ℕ} (R : Matrix (Fin (k + 1)) (Fin (k + 1)) ℝ) (p : Fin (k + 1)) :
     deleteChaseR R p = (deleteChaseAux (Nat.le_refl (k + 1)) p (k - p.1) (by omega)
-      (1 : Matrix (Fin (k + 1)) (Fin (k + 1)) ℝ) (shiftedR R p)).2.submatrix Fin.castSucc id := rfl
+      (1 : Matrix (Fin (k + 1)) (Fin (k + 1)) ℝ) (shiftedR R p)).2.submatrix Fin.castSucc id := by
+  rfl
 
 private lemma deleteChaseAux_snd_indep {n₁ n₂ k : ℕ} (hk1₁ : k + 1 ≤ n₁) (hk1₂ : k + 1 ≤ n₂)
     (p : Fin (k + 1)) : ∀ (t : ℕ) (ht : p.1 + t ≤ k)
@@ -1109,7 +1112,7 @@ private lemma deleteChaseAux_loop_inv {n k : ℕ} (hk1 : k + 1 ≤ n)
         (∀ (i : Fin n) (c : Fin k),
           (st.1ᵀ * deleteCol A p) i c = if hi : i.1 < k + 1 then st.2 ⟨i.1, hi⟩ c else 0)
   | 0, _ => by
-    refine ⟨h.1, fun r c hrc ↦ shiftedR_eq_zero_of_lt h.isUpperTriangular p hrc,
+    refine ⟨h.inv1, fun r c hrc ↦ shiftedR_eq_zero_of_lt h.isUpperTriangular p hrc,
       fun r c _ hcr ↦ shiftedR_eq_zero_of_lt_left h.isUpperTriangular (by omega) hcr,
       fun i c ↦ ?_⟩
     change (Jᵀ * deleteCol A p) i c = if hi : i.1 < k + 1 then shiftedR R p ⟨i.1, hi⟩ c else 0
@@ -1212,7 +1215,7 @@ theorem isUnit_deleteChaseR {n k : ℕ} (hk1 : k + 1 ≤ n)
 /-- Packed column-major upper-triangular storage offset `j * (j + 1) / 2 + i` for `i ≤ j`
 (`ssec:delete`, Remark *Where the storage cost lands*). -/
 def packedUpperOffset (i j : ℕ) : ℕ := j * (j + 1) / 2 + i
-lemma packedUpperOffset_def (i j : ℕ) : packedUpperOffset i j = j * (j + 1) / 2 + i := rfl
+lemma packedUpperOffset_def (i j : ℕ) : packedUpperOffset i j = j * (j + 1) / 2 + i := by rfl
 
 private lemma tri_succ (j : ℕ) : (j + 1) * (j + 2) / 2 = j * (j + 1) / 2 + (j + 1) := by
   rw [show (j + 1) * (j + 2) = j * (j + 1) + 2 * (j + 1) by ring,

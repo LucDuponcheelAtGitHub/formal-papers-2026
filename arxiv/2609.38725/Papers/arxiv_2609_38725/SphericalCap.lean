@@ -2,7 +2,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Adeel Mahmood, "Joint Source-Channel Coding
    of Gaussian Sources over Block Erasure Channels: Nonasymptotic Bounds and Channel-Uniform
-   Normal Approximations", arXiv:2609.38725 (v1), https://arxiv.org/abs/2609.38725v1. Original
+   Normal Approximations", arXiv:2609.38725 (v2), https://arxiv.org/abs/2609.38725v2. Original
    paper copyright (c) 2026 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -27,7 +27,7 @@ import TauCeti.Probability.Distributions.Uniform.Sphere.OneDimensional
 
 Exact finite-dimensional spherical-cap probability formulas, polar disintegration of the
 memoryless Gaussian source law, and incomplete-beta factorization with Bohr–Mollerup log-Gamma
-asymptotics for `arXiv:2609.38725v1` under standard Lean axioms:
+asymptotics for `arXiv:2609.38725v2` under standard Lean axioms:
 
 1. **Unit-sphere cap area and coordinate law**: range, antitonicity, Borel measurability, and
    exact identification of `sphericalCapArea k t` with the `uniformSphereMeasure` tail probability
@@ -66,7 +66,7 @@ asymptotics for `arXiv:2609.38725v1` under standard Lean axioms:
 
 ## Source correspondence
 
-Corresponds to `main.tex` (`arXiv:2609.38725v1`):
+Corresponds to `main.tex` (`arXiv:2609.38725v2`):
 - Section II, Lemma 1 and Corollary 1,
 - Appendix A, Proof of Lemma 1,
 - Section II / Section III / Appendix F radial–spherical source decomposition,

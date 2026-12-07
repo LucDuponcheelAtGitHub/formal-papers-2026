@@ -104,7 +104,7 @@ Corresponds to `ChaosPaperPhaseDelays.tex`, Section III.A:
 None.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2609_08619
 
@@ -119,12 +119,12 @@ def phaseLagMatrix {ι : Type*} (τ : ι → ι → ℝ) (Ω : ℝ) (ϕ : ι →
 
 theorem phaseLagMatrix_def {ι : Type*} (τ : ι → ι → ℝ) (Ω : ℝ) (ϕ : ι → ℝ) (i j : ι) :
     phaseLagMatrix τ Ω ϕ i j = ϕ j - ϕ i - Ω * τ i j :=
-  rfl
+  by rfl
 
 @[simp]
 theorem phaseLagMatrix_apply {ι : Type*} (τ : ι → ι → ℝ) (Ω : ℝ) (ϕ : ι → ℝ) (i j : ι) :
     phaseLagMatrix τ Ω ϕ i j = ϕ j - ϕ i - Ω * τ i j :=
-  rfl
+  by rfl
 
 /-- Uniform phase translations $\phi \mapsto \phi + c$ leave
 `Papers.arxiv_2609_08619.phaseLagMatrix`
@@ -147,7 +147,7 @@ theorem linearizedPhaseRHS_def (σ : ℝ) {ι : Type*} [Fintype ι]
     (δθNow : ι → ℝ) (δθDel : ι → ι → ℝ) (i : ι) :
     linearizedPhaseRHS σ W τ H Ω ϕ δθNow δθDel i =
       σ * ∑ j : ι, W i j * deriv H (phaseLagMatrix τ Ω ϕ i j) * (δθDel i j - δθNow i) :=
-  rfl
+  by rfl
 
 @[simp]
 theorem linearizedPhaseRHS_zero (σ : ℝ) {ι : Type*} [Fintype ι]
@@ -195,7 +195,7 @@ theorem isLinearizedPhaseDDESolution_def (σ : ℝ) {ι : Type*} [Fintype ι]
       (∀ (t : ℝ) (i : ι),
         HasDerivAt (fun r ↦ δθ r i)
           (linearizedPhaseRHS σ W τ H Ω ϕ (δθ t) (fun i' j' ↦ δθ (t - τ i' j') j') i) t) :=
-  rfl
+  by rfl
 
 @[simp]
 theorem isLinearizedPhaseDDESolution_iff (σ : ℝ) {ι : Type*} [Fintype ι]
@@ -326,7 +326,7 @@ theorem delayJacobian_def (σ : ℝ) {ι : Type*} (W τ : ι → ι → ℝ)
       Matrix.of fun i j ↦
         ((σ * W i j * deriv H (phaseLagMatrix τ Ω ϕ i j) : ℝ) : ℂ) *
           Complex.exp (-z * (τ i j : ℂ)) :=
-  rfl
+  by rfl
 
 @[simp]
 theorem delayJacobian_apply (σ : ℝ) {ι : Type*} (W τ : ι → ι → ℝ)
@@ -334,7 +334,7 @@ theorem delayJacobian_apply (σ : ℝ) {ι : Type*} (W τ : ι → ι → ℝ)
     delayJacobian σ W τ H Ω ϕ z i j =
       ((σ * W i j * deriv H (phaseLagMatrix τ Ω ϕ i j) : ℝ) : ℂ) *
         Complex.exp (-z * (τ i j : ℂ)) :=
-  rfl
+  by rfl
 
 @[simp 1100]
 theorem delayJacobian_zero_apply (σ : ℝ) {ι : Type*} (W τ : ι → ι → ℝ)
@@ -362,7 +362,7 @@ noncomputable def rowSumZero (σ : ℝ) {ι : Type*} [Fintype ι] (W τ : ι →
 theorem rowSumZero_def (σ : ℝ) {ι : Type*} [Fintype ι] (W τ : ι → ι → ℝ)
     (H : ℝ → ℝ) (Ω : ℝ) (ϕ : ι → ℝ) (i : ι) :
     rowSumZero σ W τ H Ω ϕ i = ∑ j : ι, σ * W i j * deriv H (phaseLagMatrix τ Ω ϕ i j) :=
-  rfl
+  by rfl
 
 /-- Coercing `Papers.arxiv_2609_08619.rowSumZero` to $\mathbb{C}$ matches the $i$-th row sum
 $\sum_j \mathcal{J}_{ij}(0)$ of `Papers.arxiv_2609_08619.delayJacobian` at $z = 0$. -/
@@ -393,7 +393,7 @@ theorem delayLaplacian_def (σ : ℝ) {ι : Type*} [Fintype ι] [DecidableEq ι]
     (W τ : ι → ι → ℝ) (H : ℝ → ℝ) (Ω : ℝ) (ϕ : ι → ℝ) (z : ℂ) :
     delayLaplacian σ W τ H Ω ϕ z =
       Matrix.diagonal (fun i ↦ (rowSumZero σ W τ H Ω ϕ i : ℂ)) - delayJacobian σ W τ H Ω ϕ z :=
-  rfl
+  by rfl
 
 theorem delayLaplacian_apply (σ : ℝ) {ι : Type*} [Fintype ι] [DecidableEq ι]
     (W τ : ι → ι → ℝ) (H : ℝ → ℝ) (Ω : ℝ) (ϕ : ι → ℝ) (z : ℂ) (i j : ι) :
@@ -426,7 +426,7 @@ noncomputable def charMatrix (σ : ℝ) {ι : Type*} [Fintype ι] [DecidableEq �
 theorem charMatrix_def (σ : ℝ) {ι : Type*} [Fintype ι] [DecidableEq ι]
     (W τ : ι → ι → ℝ) (H : ℝ → ℝ) (Ω : ℝ) (ϕ : ι → ℝ) (z : ℂ) :
     charMatrix σ W τ H Ω ϕ z = z • (1 : Matrix ι ι ℂ) + delayLaplacian σ W τ H Ω ϕ z :=
-  rfl
+  by rfl
 
 theorem charMatrix_apply (σ : ℝ) {ι : Type*} [Fintype ι] [DecidableEq ι]
     (W τ : ι → ι → ℝ) (H : ℝ → ℝ) (Ω : ℝ) (ϕ : ι → ℝ) (z : ℂ) (i j : ι) :
@@ -468,7 +468,7 @@ noncomputable def charDet (σ : ℝ) {ι : Type*} [Fintype ι] [DecidableEq ι]
 theorem charDet_def (σ : ℝ) {ι : Type*} [Fintype ι] [DecidableEq ι]
     (W τ : ι → ι → ℝ) (H : ℝ → ℝ) (Ω : ℝ) (ϕ : ι → ℝ) (z : ℂ) :
     charDet σ W τ H Ω ϕ z = (charMatrix σ W τ H Ω ϕ z).det :=
-  rfl
+  by rfl
 
 /-- Uniform phase translations $\phi \mapsto \phi + c$ leave `Papers.arxiv_2609_08619.charDet`
 invariant. -/
@@ -490,12 +490,12 @@ noncomputable def expMode {ι : Type*} (u : ι → ℂ) (z : ℂ) (t : ℝ) (i :
 
 theorem expMode_def {ι : Type*} (u : ι → ℂ) (z : ℂ) (t : ℝ) (i : ι) :
     expMode u z t i = u i * Complex.exp (z * (t : ℂ)) :=
-  rfl
+  by rfl
 
 @[simp]
 theorem expMode_apply {ι : Type*} (u : ι → ℂ) (z : ℂ) (t : ℝ) (i : ι) :
     expMode u z t i = u i * Complex.exp (z * (t : ℂ)) :=
-  rfl
+  by rfl
 
 /-- Time derivative of a separable exponential mode:
 $\frac{\mathrm{d}}{\mathrm{d}t}(u_i \mathrm{e}^{z t}) = z u_i \mathrm{e}^{z t}$. -/

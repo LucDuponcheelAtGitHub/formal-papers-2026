@@ -1,5 +1,7 @@
 # Average Steps Until Absorption on Random Walks on Sea Dragon Trees (`arXiv:2604.23379v1`)
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of Lillian Ates, Zachary Chapman, John Estes, and Tyler Jackson,
 *Average Steps Until Absorption on Random Walks on Sea Dragon Trees* (`arXiv:2604.23379v1`,
 submitted 2026-04-25, updated 2026-04-28; compiled LaTeX source in `main.tex`). All

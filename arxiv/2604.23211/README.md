@@ -1,5 +1,7 @@
 # Formalizing $A_1^{(1)}$ Curve Neighborhoods in Lean 4
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of the Coxeter-group, moment-graph, combinatorial curve neighborhood, and
 executable `Finset` constructions of `arXiv:2604.23211v1`.
 

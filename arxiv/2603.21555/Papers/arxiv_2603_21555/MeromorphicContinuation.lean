@@ -40,7 +40,7 @@ secondary zeta function $Z(s)$ from Section 1 (`arXiv:2603.21555v2`,
   $s = -1$).
 -/
 
-@[expose] public section
+public section
 
 open Asymptotics Complex Filter MeasureTheory Real Set Topology
 open scoped BigOperators ENNReal NNReal
@@ -52,7 +52,7 @@ namespace Papers.arxiv_2603_21555
 /-- Polar set $\{1\} \cup \{-(2j + 1) \mid j \in \mathbb{N}\} = \{1, -1, -3, -5, \ldots\}$ of the
 meromorphically continued secondary zeta function
 (`secondary_zeta_stieljes_paper_22mar26_final_update2.tex:L45-L46`). -/
-def secondaryZetaPoles : Set ℂ :=
+@[expose] def secondaryZetaPoles : Set ℂ :=
   {(1 : ℂ)} ∪ {s : ℂ | ∃ j : ℕ, s = -(2 * (j : ℂ) + 1)}
 
 /-- $s = 1$ belongs to `secondaryZetaPoles`. -/

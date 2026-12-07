@@ -578,54 +578,60 @@ theorem IsTautology.standardValid {A : QfProp L []} (h : IsTautology A) :
 
 /-- The literal quantifier-free calculus of `main.tex:504-521`, where equality substitution is
 formulated as an unconditional inference rule rather than a Leibniz implication axiom. -/
-inductive QfsLiteral : QfProp L [] → Prop where
+inductive QfsLiteral {Γ : List Ty} : QfProp L Γ → Prop where
   /-- Every instance of a propositional tautology. -/
-  | taut {A : QfProp L []} : IsTautology A → QfsLiteral A
+  | taut {A : QfProp L Γ} : IsTautology A → QfsLiteral A
   /-- Every equation `u ≡ v` for convertible terms `u, v`. -/
-  | conv {U : Ty} {u v : Term L [] U} : Conv u v → QfsLiteral (.eq u v)
+  | conv {U : Ty} {u v : Term L Γ U} : Conv u v → QfsLiteral (.eq u v)
   /-- Positive case axiom `A → [u if A else v] ≡ u`. -/
-  | iteTrue {U : Ty} (A : QfProp L []) (u v : Term L [] U) :
+  | iteTrue {U : Ty} (A : QfProp L Γ) (u v : Term L Γ U) :
       QfsLiteral (A.imp (.eq (.ite A u v) u))
   /-- Negative case axiom `¬A → [u if A else v] ≡ v`. -/
-  | iteFalse {U : Ty} (A : QfProp L []) (u v : Term L [] U) :
+  | iteFalse {U : Ty} (A : QfProp L Γ) (u v : Term L Γ U) :
       QfsLiteral (A.not.imp (.eq (.ite A u v) v))
   /-- Unconditional substitution rule: from `A[u/x]` and `u ≡ v`, infer `A[v/x]`. -/
-  | subst {U : Ty} (A : QfProp L [U]) (u v : Term L [] U) :
+  | subst {U : Ty} (A : QfProp L (U :: Γ)) (u v : Term L Γ U) :
       QfsLiteral (A.subst0 u) → QfsLiteral (.eq u v) → QfsLiteral (A.subst0 v)
   /-- Modus ponens. -/
-  | mp {A B : QfProp L []} : QfsLiteral A → QfsLiteral (A.imp B) → QfsLiteral B
+  | mp {A B : QfProp L Γ} : QfsLiteral A → QfsLiteral (A.imp B) → QfsLiteral B
 
-/-- Every theorem of `QfsLiteral` is `StandardValid`. -/
-theorem QfsLiteral.standardValid {A : QfProp L []} (h : QfsLiteral A) : StandardValid A := by
+/-- Every theorem of `QfsLiteral` in context `Γ` holds in every `L`-structure and `λ`-valuation. -/
+theorem QfsLiteral.standardValid_env {Γ : List Ty} {A : QfProp L Γ} (h : QfsLiteral A) :
+    ∀ (M : Type max u v) [L.Structure M] (indEnv : ℕ → M) (env : TyEnv M Γ),
+      A.eval indEnv env := by
   induction h with
-  | taut ht => exact ht.standardValid
+  | taut ht => exact fun M _ indEnv env ↦ ht.eval indEnv env
   | conv hc =>
-    intro M _ indEnv
+    intro M _ indEnv env
     rw [QfProp.eval_eq]
-    exact Conv.eval_eq indEnv (fun x ↦ x.elim0) hc
+    exact Conv.eval_eq indEnv env hc
   | iteTrue A u v =>
-    intro M _ indEnv
+    intro M _ indEnv env
     simp only [QfProp.imp, QfProp.eval_or, QfProp.eval_not, QfProp.eval_eq, Term.eval]
     rw [QfProp.eval]
-    cases (A.evalBool indEnv (fun x ↦ x.elim0)).down <;> simp
+    cases (A.evalBool indEnv env).down <;> simp
   | iteFalse A u v =>
-    intro M _ indEnv
+    intro M _ indEnv env
     simp only [QfProp.imp, QfProp.eval_or, QfProp.eval_not, QfProp.eval_eq, Term.eval]
     rw [QfProp.eval]
-    cases (A.evalBool indEnv (fun x ↦ x.elim0)).down <;> simp
+    cases (A.evalBool indEnv env).down <;> simp
   | subst A u v _ _ ihA iheq =>
-    intro M _ indEnv
-    have h1 := ihA M indEnv
-    have h2 : u.eval indEnv (fun x ↦ x.elim0) = v.eval indEnv (fun x ↦ x.elim0) :=
-      (QfProp.eval_eq indEnv (fun x ↦ x.elim0) u v).mp (iheq M indEnv)
+    intro M _ indEnv env
+    have h1 := ihA M indEnv env
+    have h2 : u.eval indEnv env = v.eval indEnv env :=
+      (QfProp.eval_eq indEnv env u v).mp (iheq M indEnv env)
     rw [QfProp.eval_subst0] at h1 ⊢
     rwa [← h2]
   | mp _ _ ihA ihAB =>
-    intro M _ indEnv
-    have h12 := (QfProp.eval_or indEnv (fun x ↦ x.elim0) _ _).mp (ihAB M indEnv)
+    intro M _ indEnv env
+    have h12 := (QfProp.eval_or indEnv env _ _).mp (ihAB M indEnv env)
     rcases h12 with hnA | hB
-    · exact False.elim (((QfProp.eval_not indEnv (fun x ↦ x.elim0) _).mp hnA) (ihA M indEnv))
+    · exact False.elim (((QfProp.eval_not indEnv env _).mp hnA) (ihA M indEnv env))
     · exact hB
+
+/-- Every theorem of `QfsLiteral` at the empty `λ`-context is `StandardValid`. -/
+theorem QfsLiteral.standardValid {A : QfProp L []} (h : QfsLiteral A) : StandardValid A :=
+  fun M _ indEnv ↦ h.standardValid_env M indEnv (fun x ↦ x.elim0)
 
 /-- Non-standard atomic Boolean valuation making every `u ≡ v` atom true and interpreting atomic
 relation formulas via any predicate `relVal` invariant under `StandardValid` term equality. -/
@@ -758,80 +764,88 @@ theorem qfs_literal_contraction_counterexample (c : L.Constants) (P : L.Relation
 
 /-! ### Repaired Quantifier-Free Calculus `Qfs` -/
 
-/-- Repaired quantifier-free calculus `QF` (`main.tex:504-521`), where equality substitution is
-axiomatized via the Leibniz implication axiom `(u ≡ v) → (A[u/x] → A[v/x])`. -/
-inductive Qfs : QfProp L [] → Prop where
+/-- Repaired quantifier-free calculus `QF` (`main.tex:504-521`), over arbitrary `λ`-contexts `Γ`,
+where equality substitution is axiomatized via the Leibniz implication axiom
+`(u ≡ v) → (A[u/x] → A[v/x])`. -/
+inductive Qfs {Γ : List Ty} : QfProp L Γ → Prop where
   /-- Every instance of a propositional tautology. -/
-  | taut {A : QfProp L []} : IsTautology A → Qfs A
+  | taut {A : QfProp L Γ} : IsTautology A → Qfs A
   /-- Every equation `u ≡ v` for convertible terms `u, v`. -/
-  | conv {U : Ty} {u v : Term L [] U} : Conv u v → Qfs (.eq u v)
+  | conv {U : Ty} {u v : Term L Γ U} : Conv u v → Qfs (.eq u v)
   /-- Positive case axiom `A → [u if A else v] ≡ u`. -/
-  | iteTrue {U : Ty} (A : QfProp L []) (u v : Term L [] U) :
+  | iteTrue {U : Ty} (A : QfProp L Γ) (u v : Term L Γ U) :
       Qfs (A.imp (.eq (.ite A u v) u))
   /-- Negative case axiom `¬A → [u if A else v] ≡ v`. -/
-  | iteFalse {U : Ty} (A : QfProp L []) (u v : Term L [] U) :
+  | iteFalse {U : Ty} (A : QfProp L Γ) (u v : Term L Γ U) :
       Qfs (A.not.imp (.eq (.ite A u v) v))
   /-- Leibniz equality axiom `(u ≡ v) → (A[u/x] → A[v/x])`. -/
-  | leibniz {U : Ty} (A : QfProp L [U]) (u v : Term L [] U) :
+  | leibniz {U : Ty} (A : QfProp L (U :: Γ)) (u v : Term L Γ U) :
       Qfs ((QfProp.eq u v).imp ((A.subst0 u).imp (A.subst0 v)))
   /-- Modus ponens. -/
-  | mp {A B : QfProp L []} : Qfs A → Qfs (A.imp B) → Qfs B
+  | mp {A B : QfProp L Γ} : Qfs A → Qfs (A.imp B) → Qfs B
 
 /-- Equivalence in `QF`: `A ≡ B` (`⊢_QF A ↔ B`, `main.tex:524`). -/
-abbrev Qfs.Equiv (A B : QfProp L []) : Prop :=
+abbrev Qfs.Equiv {Γ : List Ty} (A B : QfProp L Γ) : Prop :=
   Qfs (A.iff B)
 
 /-- Sequent-style entailment in `QF`: `A₁, ..., Aₙ ⊢_QF B` (`main.tex:524`). -/
-abbrev Qfs.Entails (Γ : List (QfProp L [])) (B : QfProp L []) : Prop :=
-  Qfs ((QfProp.conj Γ).imp B)
+abbrev Qfs.Entails {Γ : List Ty} (Δ : List (QfProp L Γ)) (B : QfProp L Γ) : Prop :=
+  Qfs ((QfProp.conj Δ).imp B)
 
-/-- Every theorem of `Qfs` is `StandardValid` (sound in every `L`-structure). -/
-theorem Qfs.sound {A : QfProp L []} (h : Qfs A) : StandardValid A := by
+/-- Every theorem of `Qfs` in context `Γ` is sound in every `L`-structure and `λ`-valuation. -/
+theorem Qfs.sound_env {Γ : List Ty} {A : QfProp L Γ} (h : Qfs A) :
+    ∀ (M : Type max u v) [L.Structure M] (indEnv : ℕ → M) (env : TyEnv M Γ),
+      A.eval indEnv env := by
   induction h with
-  | taut ht => exact ht.standardValid
+  | taut ht => exact fun M _ indEnv env ↦ ht.eval indEnv env
   | conv hc =>
-    intro M _ indEnv
+    intro M _ indEnv env
     rw [QfProp.eval_eq]
-    exact Conv.eval_eq indEnv (fun x ↦ x.elim0) hc
+    exact Conv.eval_eq indEnv env hc
   | iteTrue A u v =>
-    intro M _ indEnv
+    intro M _ indEnv env
     simp only [QfProp.imp, QfProp.eval_or, QfProp.eval_not, QfProp.eval_eq, Term.eval]
     rw [QfProp.eval]
-    cases (A.evalBool indEnv (fun x ↦ x.elim0)).down <;> simp
+    cases (A.evalBool indEnv env).down <;> simp
   | iteFalse A u v =>
-    intro M _ indEnv
+    intro M _ indEnv env
     simp only [QfProp.imp, QfProp.eval_or, QfProp.eval_not, QfProp.eval_eq, Term.eval]
     rw [QfProp.eval]
-    cases (A.evalBool indEnv (fun x ↦ x.elim0)).down <;> simp
+    cases (A.evalBool indEnv env).down <;> simp
   | leibniz A u v =>
-    intro M _ indEnv
+    intro M _ indEnv env
     classical
     simp only [QfProp.imp, QfProp.eval_or, QfProp.eval_not, QfProp.eval_eq]
-    by_cases heq : u.eval indEnv (fun x ↦ x.elim0) = v.eval indEnv (fun x ↦ x.elim0)
+    by_cases heq : u.eval indEnv env = v.eval indEnv env
     · right
-      by_cases hA : (A.subst0 u).eval indEnv (fun x ↦ x.elim0)
+      by_cases hA : (A.subst0 u).eval indEnv env
       · right
         rw [QfProp.eval_subst0] at hA ⊢
         rwa [← heq]
       · exact Or.inl hA
     · exact Or.inl heq
   | mp _ _ ihA ihAB =>
-    intro M _ indEnv
-    have h12 := (QfProp.eval_or indEnv (fun x ↦ x.elim0) _ _).mp (ihAB M indEnv)
+    intro M _ indEnv env
+    have h12 := (QfProp.eval_or indEnv env _ _).mp (ihAB M indEnv env)
     rcases h12 with hnA | hB
-    · exact False.elim (((QfProp.eval_not indEnv (fun x ↦ x.elim0) _).mp hnA) (ihA M indEnv))
+    · exact False.elim (((QfProp.eval_not indEnv env _).mp hnA) (ihA M indEnv env))
     · exact hB
+
+/-- Every theorem of `Qfs` at the empty `λ`-context is `StandardValid` (sound in every
+`L`-structure). -/
+theorem Qfs.sound {A : QfProp L []} (h : Qfs A) : StandardValid A :=
+  fun M _ indEnv ↦ h.sound_env M indEnv (fun x ↦ x.elim0)
 
 /-! ### Derived Propositional and Equational Rules in `Qfs` -/
 
 /-- The unconditional substitution inference rule of `main.tex:510-514` is derived in `Qfs`. -/
-theorem Qfs.substRule {U : Ty} (A : QfProp L [U]) (u v : Term L [] U)
+theorem Qfs.substRule {Γ : List Ty} {U : Ty} (A : QfProp L (U :: Γ)) (u v : Term L Γ U)
     (hA : Qfs (A.subst0 u)) (heq : Qfs (.eq u v)) :
     Qfs (A.subst0 v) :=
   .mp hA (.mp heq (.leibniz A u v))
 
 /-- Every `QfsLiteral` derivation embeds into `Qfs`. -/
-theorem QfsLiteral.toQfs {A : QfProp L []} (h : QfsLiteral A) : Qfs A := by
+theorem QfsLiteral.toQfs {Γ : List Ty} {A : QfProp L Γ} (h : QfsLiteral A) : Qfs A := by
   induction h with
   | taut ht => exact .taut ht
   | conv hc => exact .conv hc
@@ -841,7 +855,8 @@ theorem QfsLiteral.toQfs {A : QfProp L []} (h : QfsLiteral A) : Qfs A := by
   | mp _ _ ihA ihAB => exact .mp ihA ihAB
 
 /-- Propositional syllogism in `Qfs`: from `A → B` and `B → C`, infer `A → C`. -/
-theorem Qfs.imp_trans {A B C : QfProp L []} (h₁ : Qfs (A.imp B)) (h₂ : Qfs (B.imp C)) :
+theorem Qfs.imp_trans {Γ : List Ty} {A B C : QfProp L Γ}
+    (h₁ : Qfs (A.imp B)) (h₂ : Qfs (B.imp C)) :
     Qfs (A.imp C) := by
   have ht : IsTautology ((A.imp B).imp ((B.imp C).imp (A.imp C))) := by
     intro val
@@ -850,12 +865,12 @@ theorem Qfs.imp_trans {A B C : QfProp L []} (h₁ : Qfs (A.imp B)) (h₂ : Qfs (
   exact .mp h₂ (.mp h₁ (.taut ht))
 
 /-- Symmetry of equality inside `Qfs`: `(u ≡ v) → (v ≡ u)`. -/
-theorem Qfs.eq_symm_imp {U : Ty} (u v : Term L [] U) :
+theorem Qfs.eq_symm_imp {Γ : List Ty} {U : Ty} (u v : Term L Γ U) :
     Qfs ((QfProp.eq u v).imp (QfProp.eq v u)) := by
-  let A : QfProp L [U] := .eq (.bvar .vz) u.liftClosed
+  let A : QfProp L (U :: Γ) := .eq (.bvar .vz) (u.weaken (W := U))
   have hleib := Qfs.leibniz A u v
-  have hu : A.subst0 u = .eq u u := by simp [A]
-  have hv : A.subst0 v = .eq v u := by simp [A]
+  have hu : A.subst0 u = .eq u u := by simp [A, Term.subst0_weaken]
+  have hv : A.subst0 v = .eq v u := by simp [A, Term.subst0_weaken]
   rw [hu, hv] at hleib
   have hflip : IsTautology
       (((QfProp.eq u v).imp ((QfProp.eq u u).imp (QfProp.eq v u))).imp
@@ -867,7 +882,7 @@ theorem Qfs.eq_symm_imp {U : Ty} (u v : Term L [] U) :
   exact .mp (.conv (.refl u)) (.mp hleib (.taut hflip))
 
 /-- Bidirectional Leibniz equivalence: `(u ≡ v) → (A[u/x] ↔ A[v/x])`. -/
-theorem Qfs.leibniz_iff {U : Ty} (A : QfProp L [U]) (u v : Term L [] U) :
+theorem Qfs.leibniz_iff {Γ : List Ty} {U : Ty} (A : QfProp L (U :: Γ)) (u v : Term L Γ U) :
     Qfs ((QfProp.eq u v).imp ((A.subst0 u).iff (A.subst0 v))) := by
   have h1 := Qfs.leibniz A u v
   have h2 := Qfs.imp_trans (Qfs.eq_symm_imp u v) (Qfs.leibniz A v u)
@@ -882,17 +897,17 @@ theorem Qfs.leibniz_iff {U : Ty} (A : QfProp L [U]) (u v : Term L [] U) :
   exact .mp h2 (.mp h1 (.taut ht))
 
 /-- Equivalence of `A[u/x]` and `A[v/x]` from `Qfs (u ≡ v)`. -/
-theorem Qfs.equiv_subst0 {U : Ty} (A : QfProp L [U]) {u v : Term L [] U}
+theorem Qfs.equiv_subst0 {Γ : List Ty} {U : Ty} (A : QfProp L (U :: Γ)) {u v : Term L Γ U}
     (heq : Qfs (.eq u v)) : Qfs.Equiv (A.subst0 u) (A.subst0 v) :=
   .mp heq (Qfs.leibniz_iff A u v)
 
-/-- Congruence of `Qfs` equality through any term context `t : Term L [U] V`. -/
-theorem Qfs.eq_congr_imp {U V : Ty} (t : Term L [U] V) (u v : Term L [] U) :
+/-- Congruence of `Qfs` equality through any term context `t : Term L (U :: Γ) V`. -/
+theorem Qfs.eq_congr_imp {Γ : List Ty} {U V : Ty} (t : Term L (U :: Γ) V) (u v : Term L Γ U) :
     Qfs ((QfProp.eq u v).imp (QfProp.eq (t.subst0 u) (t.subst0 v))) := by
-  let B : QfProp L [U] := .eq (t.subst0 u).liftClosed t
+  let B : QfProp L (U :: Γ) := .eq ((t.subst0 u).weaken (W := U)) t
   have hleib := Qfs.leibniz B u v
-  have hBu : B.subst0 u = .eq (t.subst0 u) (t.subst0 u) := by simp [B]
-  have hBv : B.subst0 v = .eq (t.subst0 u) (t.subst0 v) := by simp [B]
+  have hBu : B.subst0 u = .eq (t.subst0 u) (t.subst0 u) := by simp [B, Term.subst0_weaken]
+  have hBv : B.subst0 v = .eq (t.subst0 u) (t.subst0 v) := by simp [B, Term.subst0_weaken]
   rw [hBu, hBv] at hleib
   have hflip : IsTautology
       (((QfProp.eq u v).imp
@@ -908,19 +923,22 @@ theorem Qfs.eq_congr_imp {U V : Ty} (t : Term L [U] V) (u v : Term L [] U) :
 
 /-- Conditional case-branch equivalence (positive branch): `A → (B[[u if A else v]/x] ↔ B[u/x])`.
 -/
-theorem Qfs.ite_true_iff {U : Ty} (A : QfProp L []) (B : QfProp L [U]) (u v : Term L [] U) :
+theorem Qfs.ite_true_iff {Γ : List Ty} {U : Ty} (A : QfProp L Γ) (B : QfProp L (U :: Γ))
+    (u v : Term L Γ U) :
     Qfs (A.imp ((B.subst0 (.ite A u v)).iff (B.subst0 u))) :=
   Qfs.imp_trans (.iteTrue A u v) (Qfs.leibniz_iff B (.ite A u v) u)
 
 /-- Conditional case-branch equivalence (negative branch): `¬A → (B[[u if A else v]/x] ↔ B[v/x])`.
 -/
-theorem Qfs.ite_false_iff {U : Ty} (A : QfProp L []) (B : QfProp L [U]) (u v : Term L [] U) :
+theorem Qfs.ite_false_iff {Γ : List Ty} {U : Ty} (A : QfProp L Γ) (B : QfProp L (U :: Γ))
+    (u v : Term L Γ U) :
     Qfs (A.not.imp ((B.subst0 (.ite A u v)).iff (B.subst0 v))) :=
   Qfs.imp_trans (.iteFalse A u v) (Qfs.leibniz_iff B (.ite A u v) v)
 
 /-- Case-split elimination for any proposition context `B`:
 `B[[u if A else v]/x] → B[u/x] ∨ B[v/x]` (`main.tex:1636, 1638`). -/
-theorem Qfs.ite_elim {U : Ty} (A : QfProp L []) (B : QfProp L [U]) (u v : Term L [] U) :
+theorem Qfs.ite_elim {Γ : List Ty} {U : Ty} (A : QfProp L Γ) (B : QfProp L (U :: Γ))
+    (u v : Term L Γ U) :
     Qfs ((B.subst0 (.ite A u v)).imp ((B.subst0 u).or (B.subst0 v))) := by
   have h1 := Qfs.ite_true_iff A B u v
   have h2 := Qfs.ite_false_iff A B u v
@@ -935,18 +953,19 @@ theorem Qfs.ite_elim {U : Ty} (A : QfProp L []) (B : QfProp L [U]) (u v : Term L
   exact .mp h2 (.mp h1 (.taut ht))
 
 /-- Reflexivity of `Qfs.Equiv`. -/
-theorem Qfs.equiv_refl (A : QfProp L []) : Qfs.Equiv A A :=
+theorem Qfs.equiv_refl {Γ : List Ty} (A : QfProp L Γ) : Qfs.Equiv A A :=
   .taut fun val ↦ by simp
 
 /-- Symmetry of `Qfs.Equiv`. -/
-theorem Qfs.equiv_symm {A B : QfProp L []} (h : Qfs.Equiv A B) : Qfs.Equiv B A := by
+theorem Qfs.equiv_symm {Γ : List Ty} {A B : QfProp L Γ} (h : Qfs.Equiv A B) : Qfs.Equiv B A := by
   have ht : IsTautology ((A.iff B).imp (B.iff A)) := by
     intro val; simp only [propEval_imp, propEval_iff]
     cases propEval val A <;> cases propEval val B <;> rfl
   exact .mp h (.taut ht)
 
 /-- Transitivity of `Qfs.Equiv`. -/
-theorem Qfs.equiv_trans {A B C : QfProp L []} (h₁ : Qfs.Equiv A B) (h₂ : Qfs.Equiv B C) :
+theorem Qfs.equiv_trans {Γ : List Ty} {A B C : QfProp L Γ}
+    (h₁ : Qfs.Equiv A B) (h₂ : Qfs.Equiv B C) :
     Qfs.Equiv A C := by
   have ht : IsTautology ((A.iff B).imp ((B.iff C).imp (A.iff C))) := by
     intro val; simp only [propEval_imp, propEval_iff]
@@ -954,18 +973,20 @@ theorem Qfs.equiv_trans {A B C : QfProp L []} (h₁ : Qfs.Equiv A B) (h₂ : Qfs
   exact .mp h₂ (.mp h₁ (.taut ht))
 
 /-- Transport provability left-to-right across `Qfs.Equiv`. -/
-theorem Qfs.of_equiv_left {A B : QfProp L []} (heq : Qfs.Equiv A B) (hA : Qfs A) : Qfs B := by
+theorem Qfs.of_equiv_left {Γ : List Ty} {A B : QfProp L Γ}
+    (heq : Qfs.Equiv A B) (hA : Qfs A) : Qfs B := by
   have ht : IsTautology ((A.iff B).imp (A.imp B)) := by
     intro val; simp only [propEval_imp, propEval_iff]
     cases propEval val A <;> cases propEval val B <;> rfl
   exact .mp hA (.mp heq (.taut ht))
 
 /-- Transport provability right-to-left across `Qfs.Equiv`. -/
-theorem Qfs.of_equiv_right {A B : QfProp L []} (heq : Qfs.Equiv A B) (hB : Qfs B) : Qfs A :=
+theorem Qfs.of_equiv_right {Γ : List Ty} {A B : QfProp L Γ}
+    (heq : Qfs.Equiv A B) (hB : Qfs B) : Qfs A :=
   Qfs.of_equiv_left (Qfs.equiv_symm heq) hB
 
 /-- Congruence of `Qfs.Equiv` for disjunction. -/
-theorem Qfs.equiv_or {A₁ A₂ B₁ B₂ : QfProp L []}
+theorem Qfs.equiv_or {Γ : List Ty} {A₁ A₂ B₁ B₂ : QfProp L Γ}
     (hA : Qfs.Equiv A₁ A₂) (hB : Qfs.Equiv B₁ B₂) :
     Qfs.Equiv (A₁.or B₁) (A₂.or B₂) := by
   have ht : IsTautology ((A₁.iff A₂).imp ((B₁.iff B₂).imp ((A₁.or B₁).iff (A₂.or B₂)))) := by
@@ -975,7 +996,7 @@ theorem Qfs.equiv_or {A₁ A₂ B₁ B₂ : QfProp L []}
   exact .mp hB (.mp hA (.taut ht))
 
 /-- Congruence of `Qfs.Equiv` for conjunction. -/
-theorem Qfs.equiv_and {A₁ A₂ B₁ B₂ : QfProp L []}
+theorem Qfs.equiv_and {Γ : List Ty} {A₁ A₂ B₁ B₂ : QfProp L Γ}
     (hA : Qfs.Equiv A₁ A₂) (hB : Qfs.Equiv B₁ B₂) :
     Qfs.Equiv (A₁.and B₁) (A₂.and B₂) := by
   have ht : IsTautology ((A₁.iff A₂).imp ((B₁.iff B₂).imp ((A₁.and B₁).iff (A₂.and B₂)))) := by
@@ -985,7 +1006,7 @@ theorem Qfs.equiv_and {A₁ A₂ B₁ B₂ : QfProp L []}
   exact .mp hB (.mp hA (.taut ht))
 
 /-- Congruence of `Qfs.Equiv` for negation. -/
-theorem Qfs.equiv_not {A₁ A₂ : QfProp L []} (hA : Qfs.Equiv A₁ A₂) :
+theorem Qfs.equiv_not {Γ : List Ty} {A₁ A₂ : QfProp L Γ} (hA : Qfs.Equiv A₁ A₂) :
     Qfs.Equiv A₁.not A₂.not := by
   have ht : IsTautology ((A₁.iff A₂).imp (A₁.not.iff A₂.not)) := by
     intro val; simp only [propEval_imp, propEval_iff, propEval]
@@ -993,7 +1014,7 @@ theorem Qfs.equiv_not {A₁ A₂ : QfProp L []} (hA : Qfs.Equiv A₁ A₂) :
   exact .mp hA (.taut ht)
 
 /-- Propositional cut in `Qfs`: from `D₁ ∨ C` and `D₂ ∨ ¬C`, infer `D₁ ∨ D₂`. -/
-theorem Qfs.propositional_cut {D₁ D₂ C : QfProp L []}
+theorem Qfs.propositional_cut {Γ : List Ty} {D₁ D₂ C : QfProp L Γ}
     (h₁ : Qfs (D₁.or C)) (h₂ : Qfs (D₂.or C.not)) : Qfs (D₁.or D₂) := by
   have ht : IsTautology ((D₁.or C).imp ((D₂.or C.not).imp (D₁.or D₂))) := by
     intro val; simp only [propEval_imp, propEval]
@@ -1001,7 +1022,7 @@ theorem Qfs.propositional_cut {D₁ D₂ C : QfProp L []}
   exact .mp h₂ (.mp h₁ (.taut ht))
 
 /-- Propositional disjunction-of-list equivalence under list permutation. -/
-theorem Qfs.disj_perm {l₁ l₂ : List (QfProp L [])} (h : l₁.Perm l₂) :
+theorem Qfs.disj_perm {Γ : List Ty} {l₁ l₂ : List (QfProp L Γ)} (h : l₁.Perm l₂) :
     Qfs.Equiv (QfProp.disj l₁) (QfProp.disj l₂) := by
   refine .taut (fun val ↦ ?_)
   rw [propEval_iff, beq_iff_eq]
@@ -1010,7 +1031,7 @@ theorem Qfs.disj_perm {l₁ l₂ : List (QfProp L [])} (h : l₁.Perm l₂) :
   exact ⟨fun ⟨A, hA, hv⟩ ↦ ⟨A, h.subset hA, hv⟩, fun ⟨A, hA, hv⟩ ↦ ⟨A, h.symm.subset hA, hv⟩⟩
 
 /-- Disjunction of an appended list is equivalent to the disjunction of the two parts. -/
-theorem Qfs.disj_append (l₁ l₂ : List (QfProp L [])) :
+theorem Qfs.disj_append {Γ : List Ty} (l₁ l₂ : List (QfProp L Γ)) :
     Qfs.Equiv (QfProp.disj (l₁ ++ l₂)) ((QfProp.disj l₁).or (QfProp.disj l₂)) := by
   refine .taut (fun val ↦ ?_)
   rw [propEval_iff, beq_iff_eq]
@@ -1025,7 +1046,7 @@ theorem Qfs.disj_append (l₁ l₂ : List (QfProp L [])) :
     · exact ⟨A, Or.inr hA, hv⟩
 
 /-- Pointwise equivalence of two lists yields `Qfs.Equiv` of their disjunctions. -/
-theorem Qfs.disj_equiv_of_forall₂ {l₁ l₂ : List (QfProp L [])}
+theorem Qfs.disj_equiv_of_forall₂ {Γ : List Ty} {l₁ l₂ : List (QfProp L Γ)}
     (h : List.Forall₂ Qfs.Equiv l₁ l₂) :
     Qfs.Equiv (QfProp.disj l₁) (QfProp.disj l₂) := by
   induction h with
@@ -1038,7 +1059,8 @@ theorem Qfs.disj_equiv_of_forall₂ {l₁ l₂ : List (QfProp L [])}
     exact Qfs.equiv_trans heq₁ (Qfs.equiv_trans (Qfs.equiv_or hhead ih) (Qfs.equiv_symm heq₂))
 
 /-- Disjunction of a sublist implies disjunction of the superlist. -/
-theorem Qfs.disj_imp_of_subset {l₁ l₂ : List (QfProp L [])} (h : ∀ A ∈ l₁, A ∈ l₂) :
+theorem Qfs.disj_imp_of_subset {Γ : List Ty} {l₁ l₂ : List (QfProp L Γ)}
+    (h : ∀ A ∈ l₁, A ∈ l₂) :
     Qfs ((QfProp.disj l₁).imp (QfProp.disj l₂)) := by
   refine .taut (fun val ↦ ?_)
   rw [propEval_imp]
@@ -1051,12 +1073,13 @@ theorem Qfs.disj_imp_of_subset {l₁ l₂ : List (QfProp L [])} (h : ∀ A ∈ l
     simp [h2]
 
 /-- Single-element implication into a disjunction of a list. -/
-theorem Qfs.imp_disj_of_mem {A : QfProp L []} {l : List (QfProp L [])} (h : A ∈ l) :
+theorem Qfs.imp_disj_of_mem {Γ : List Ty} {A : QfProp L Γ} {l : List (QfProp L Γ)}
+    (h : A ∈ l) :
     Qfs (A.imp (QfProp.disj l)) :=
   Qfs.disj_imp_of_subset (l₁ := [A]) (fun _ hB ↦ by simp only [List.mem_singleton] at hB; rwa [hB])
 
 /-- Combining two implications into a disjunction of concatenated lists. -/
-theorem Qfs.imp_disj_or {A B C D : QfProp L []}
+theorem Qfs.imp_disj_or {Γ : List Ty} {A B C D : QfProp L Γ}
     (h₁ : Qfs (A.imp C)) (h₂ : Qfs (B.imp D)) :
     Qfs ((A.or B).imp (C.or D)) := by
   have ht : IsTautology ((A.imp C).imp ((B.imp D).imp ((A.or B).imp (C.or D)))) := by

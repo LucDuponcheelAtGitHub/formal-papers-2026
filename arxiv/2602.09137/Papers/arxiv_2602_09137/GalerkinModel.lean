@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Dušan Božić, Anubhav Dwivedi, Mihailo R.
    Jovanović, "From oblique-wave forcing to streak reinforcement: A perturbation-based
-   frequency-response framework", arXiv:2602.09137 (v1), https://arxiv.org/abs/2602.09137, DOI:
+   frequency-response framework", arXiv:2602.09137 (v3), https://arxiv.org/abs/2602.09137, DOI:
    https://doi.org/10.1103/sgrw-g148. Original paper copyright (c) 2026 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -28,7 +28,7 @@ import TauCeti.Analysis.SpecialFunctions.Hyperbolic
 # Galerkin Projection, Eq. (I5) Closed Form, and Mode-Gain Crossover
 
 Formalization of Appendix I (`\label{app.Galerkin}`) of Dušan Božić, Anubhav Dwivedi, and
-Mihailo R. Jovanović (`arXiv:2602.09137v1`), under standard Lean axioms (`propext`,
+Mihailo R. Jovanović (`arXiv:2602.09137v3`), under standard Lean axioms (`propext`,
 `Classical.choice`, `Quot.sound`):
 
 1. **Modal Galerkin projection & `1-OS-2-Sq` truncation** (`\label{eq.Galerkin}`,
@@ -71,7 +71,7 @@ Mihailo R. Jovanović (`arXiv:2602.09137v1`), under standard Lean axioms (`prope
 
 ## Source correspondence
 
-From `PRF2026_channel_wnl_arxiv_final.tex` (`arXiv:2602.09137v1`):
+From `PRF2026_channel_wnl_arxiv_final.tex` (`arXiv:2602.09137v3`):
 * `\label{app.Galerkin}` (`\label{eq.Galerkin}`, `\label{eq.psi-u-os-sq}`): Section 1.
 * 1-OS-2-Sq truncation (lines 2771--2785): `galerkinOneOSTwoSq_truncation`.
 * Gain comparison (lines 2814--2835): Section 3.
@@ -79,7 +79,7 @@ From `PRF2026_channel_wnl_arxiv_final.tex` (`arXiv:2602.09137v1`):
 
 ## Formalization notes
 
-* **Printed gain inequality direction in Appendix I** (`arXiv:2602.09137v1`, lines 2831--2835):
+* **Printed gain inequality direction in Appendix I** (`arXiv:2602.09137v3`, lines 2831--2835):
   Appendix I states that equating $A_1(2k_z)/(\lambda_1(2k_z)\gamma_2(2k_z))$ and
   $B_2(2k_z)/(\lambda_2(2k_z)\gamma_1(2k_z))$ yields $2k_z \approx 0.9$, and writes that for
   $2k_z > 0.9$ one has
@@ -599,7 +599,7 @@ theorem neg_four_sq_osRoot_add_sq_ne_zero {m' : ℕ} (hm' : 1 ≤ m') {kz : ℝ}
     exact_mod_cast (by nlinarith [hmem.2] : (m : ℝ) < (2 * m' + 1 : ℝ))
   omega
 
-/-- Literal printed coefficient from Appendix I, Eq. `(I5)` (`arXiv:2602.09137v1`, lines
+/-- Literal printed coefficient from Appendix I, Eq. `(I5)` (`arXiv:2602.09137v3`, lines
 2867--2882), including the `sin(m * π)` terms that vanish identically for integer `m`. -/
 def galerkinI5TermPrinted (kz : ℝ) (m m' : ℕ) : ℝ :=
   let p := osRoot (2 * m') (2 * kz)
@@ -1178,7 +1178,7 @@ private lemma osOddRoot_zero_two_gt : 4 * Real.pi / 3 < osOddRoot 0 2 := by
   rw [osOddRoot_eq_of_mem_Ioo (n := 0) (by norm_num) hmem heq]
   exact hpIoo.1
 
-/-- Appendix I erratum counterexample (`arXiv:2602.09137v1`, lines 2831--2835): at $k_z = 1$
+/-- Appendix I erratum counterexample (`arXiv:2602.09137v3`, lines 2831--2835): at $k_z = 1$
 ($2k_z = 2 > 0.9$), the antisymmetric gain estimate is strictly smaller than the symmetric gain
 estimate, opposite to the printed inequality direction. -/
 theorem erratum_galerkin_gain_ineq_reversed_at_one :

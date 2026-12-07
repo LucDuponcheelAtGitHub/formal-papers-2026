@@ -1,5 +1,7 @@
 # Linear Sofic Representations of Amenable Algebras (`arXiv:2602.05039v3`)
 
+> This formalization is of v3 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 ## Formalization Notes
 
 This section records mathematical discrepancies found in compiled statements of Benjamin Bachner, *Linear sofic representations of amenable algebras* (`arXiv:2602.05039v3`; `Linear_sofic_representations_of_amenable_algebras_12.tex`), together with compiling Lean 4 counterexamples under all standing assumptions and the amended theorems formalized in `Papers.arxiv_2602_05039`. (In `v3`, the author updated the terminology from "sofic approximations" / "linear sofic approximations" to "sofic representations" / "linear sofic representations", noting in Footnote 1 that both terms are used in the literature; our Lean identifiers `IsSoficApproxSeq` and `IsLinearSoficApprox` formalize these exact definitions.)

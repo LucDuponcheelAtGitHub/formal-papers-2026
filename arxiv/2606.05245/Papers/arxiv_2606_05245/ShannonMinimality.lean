@@ -26,7 +26,7 @@ on `Dynamics.PreisachGrid`, `Dynamics.NonemptyWord`, `Dynamics.ExtremumStack`,
 ## Main declarations and source correspondence
 
 - **Section 6.1 (`\label{thm:mi}`, lines 960–989)**:
-  - Case-2 disproof `not_thm_mi` (and `not_thm_mi_grid`, `not_thm_mi_forall`): for every `L ≥ 2`,
+  - Disproof `not_thm_mi` (and `not_thm_mi_grid`, `not_thm_mi_forall`): for every `L ≥ 2`,
     on the two-point uniform measure `miTwoPointMeasure hL` on `Fin 5 → PreisachGrid L`,
     `totalVariationRat` (and `totalVariationGrid`, `totalVariationReal`) is computable and
     stuttering rate-independent, yet `mutualInfoRV stack F P = 0` while
@@ -314,7 +314,7 @@ private theorem mutualInfoRV_twoPoint_eq_log_two {α β : Type*} [Finite α]
 
 end MeasureAndEntropyHelpers
 
-/-! ### 2. Theorem 6.1: Case-2 Disproof and Stack-Factorizable Repair -/
+/-! ### 2. Theorem 6.1: Disproof and Stack-Factorizable Repair -/
 
 section MutualInformationEquality
 
@@ -502,7 +502,7 @@ theorem mutualInfoRV_id_eq_log_two_of_miTwoPoint {L : ℕ} (hL : 2 ≤ L) {β : 
   rw [miTwoPointMeasure_def]
   exact mutualInfoRV_twoPoint_eq_log_two (miWitnessU_ne_miWitnessV hL) Y hsep
 
-/-- Case-2 disproof of Theorem 6.1 (`\label{thm:mi}`, lines 960–989) for `totalVariationRat`
+/-- Disproof of Theorem 6.1 (`\label{thm:mi}`, lines 960–989) for `totalVariationRat`
 (and `totalVariationReal`): for every `L ≥ 2`, there exists a computable rate-independent and
 stuttering rate-independent functional and a probability measure `P` on `Fin 5 → PreisachGrid L`
 for which `MI(stack; F) = 0` whereas `MI(u; F) = ENNReal.ofReal (Real.log 2) ≠ 0`. -/
@@ -542,7 +542,7 @@ theorem not_thm_mi {L : ℕ} (hL : 2 ≤ L) :
     (isComputableRIRat_def L c totalVariationRat).mpr ⟨hc, hri⟩, hst, hmi_stack, hmi_id,
     by rw [hmi_id, hmi_stack]; exact hne0⟩
 
-/-- Case-2 disproof of Theorem 6.1 formulated directly for the discrete
+/-- Disproof of Theorem 6.1 formulated directly for the discrete
 computable rate-independent functional `totalVariationGrid`. -/
 theorem not_thm_mi_grid {L : ℕ} (hL : 2 ≤ L) :
     Computable (totalVariationGrid (L := L)) ∧
@@ -692,7 +692,7 @@ theorem isRSufficient_iff_condEntropyRVReal_eq_zero {L n : ℕ} {Ω σ : Type*}
   refine forall₂_congr fun _ F ↦ imp_congr_right fun _ ↦ ?_
   exact ae_factor_iff_condEntropyRVReal_range_eq_zero hu hS (fun x ↦ F (NonemptyWord.ofFn x))
 
-/-- Case-2 refutation of Remark 6.4 (lines 1012–1017): for every `L ≥ 2`, the terminal extremum
+/-- Refutation of Remark 6.4 (lines 1012–1017): for every `L ≥ 2`, the terminal extremum
 stack is not `IsRSufficient` on `miTwoPointMeasure hL`. -/
 theorem not_isRSufficient_stack {L : ℕ} (hL : 2 ≤ L) :
     ¬ IsRSufficient (id : (Fin 5 → PreisachGrid L) → Fin 5 → PreisachGrid L)

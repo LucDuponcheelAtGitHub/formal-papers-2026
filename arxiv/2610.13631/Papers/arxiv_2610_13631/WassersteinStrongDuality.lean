@@ -38,8 +38,7 @@ Distributionally Robust Federated Multiclass Classification"*):
 
 ## Source correspondence
 
-- `main.tex`, Section `\label{sec:formulation}` (lines 250–285)
-  and Appendix `\label{app:proof_prop_client}` (lines 880–925).
+- `main.tex`, Section 3 (lines 250–285) and Appendix A.1 (lines 880–925).
 
 ## Formalization Notes
 

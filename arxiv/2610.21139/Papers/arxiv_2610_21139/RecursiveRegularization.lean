@@ -2,7 +2,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Swati Gupta, Tianjiao Li, "When is a better
    LLM worth paying for? Stochastic Optimization with Switching Mixed-Fidelity Oracles",
-   arXiv:2610.21139, https://arxiv.org/abs/2610.21139. Original paper copyright (c) 2026 the
+   arXiv:2610.21139v1, https://arxiv.org/abs/2610.21139. Original paper copyright (c) 2026 the
    author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided
    without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
    Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
@@ -24,12 +24,12 @@ Recursive-regularization framework on `EuclideanSpace ℝ (Fin d)` under standar
 ## Source correspondence
 
 Anchored to Swati Gupta and Tianjiao Li, *When is a better LLM worth paying for? Stochastic
-Optimization with Switching Mixed-Fidelity Oracles*, `arXiv:2610.21139`
+Optimization with Switching Mixed-Fidelity Oracles*, `arXiv:2610.21139v1`
 (`main_arXiv.tex`):
 - Section 5.2 (Algorithm 4 setup): `rrLevelCount`, `rrRho`, `rrObj`, `rrOptPoint`, `rrOptVal`.
-- Section 5.2, Lemma 4 (`\label{lem:rr-noise}`) & Appendix B.2: `rrEffVarSq`, `rrOracle`,
+- Section 5.2, Lemma 4 & Appendix B.2: `rrEffVarSq`, `rrOracle`,
   `rrOracle_isMixedFidelityOracle`, `rrEffVarSq_expectation_le`.
-- Section 5.2, Proposition 3 (`\label{prop:rr-pg}`, `\eqref{eq:RR_reduction}`) & Appendix B.3:
+- Section 5.2, Proposition 3 (`Eq. (5.21)`) & Appendix B.3:
   `rrDrift`, `rrDrift_sub_le`, `rr_pg_transfer_pointwise`, `rr_final_pg_sq_le`,
   `rrDrift_expectation_le`, `rr_pg_reduction`.
 

@@ -1,7 +1,7 @@
 module
 /- Source paper attribution (adapted work): Adapted (AI-generated Lean 4 formalization) from:
 Diana Vieira Fernandes and Carlos Santos Silva, "Distributed Vector Assembly via Selector-Anchored
-Diffusion with Local Innovation", arXiv:2609.10201 (v1), https://arxiv.org/abs/2609.10201v1.
+Diffusion with Local Innovation", arXiv:2609.10201 (v2), https://arxiv.org/abs/2609.10201v2.
 Original paper copyright (c) 2026 the authors, licensed under CC BY 4.0
 (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see Section 5 of
 https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical statements and
@@ -16,7 +16,7 @@ public import Mathlib.Analysis.SpecialFunctions.Log.Basic
 Scalar gain parameters, block-map Lipschitz aggregates, Lyapunov-descent coefficients, unrolled
 contractive affine recurrences, guarded limit-superior tracking estimates, finite-horizon zero-start
 tracking bounds, causal geometric $\ell_2$-gain estimates, and closed-form inner-round absorption
-thresholds for selector-anchored diffusion with local innovation (`arXiv:2609.10201v1`).
+thresholds for selector-anchored diffusion with local innovation (`arXiv:2609.10201v2`).
 
 ## Main declarations
 
@@ -68,7 +68,7 @@ thresholds for selector-anchored diffusion with local innovation (`arXiv:2609.10
 
 ## Source correspondence
 
-- `arXiv_version_1.tex` (`arXiv:2609.10201v1`):
+- `arXiv_version_1.tex` (`arXiv:2609.10201v2`):
   - Block Lipschitz aggregates (`ass:smooth_c`): `maxBlockLip`, `sumSqBlockLip`,
     `sumSqBlockLip_le_sqrt_mul_maxBlockLip`.
   - Two-time-scale small-gain and bounded-variation tracking (`eq:small_gain_2ts`,

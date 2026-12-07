@@ -22,7 +22,7 @@ import Mathlib.Analysis.SpecialFunctions.Log.Deriv
 # Logarithmic Helpers and Dense-Regime Rate Simplification
 
 Logarithmic and calculus helper lemmas and the Appendix A.3.1 dense-regime rate simplification
-and `mainRate`-controlled tail MGF bound (`lem_simplify_dense_allrates`) of `arXiv:2605.09569v1`.
+and `mainRate`-controlled tail MGF bound (`lem_simplify_dense_allrates`) of `arXiv:2605.09569v2`.
 
 ## Main declarations
 

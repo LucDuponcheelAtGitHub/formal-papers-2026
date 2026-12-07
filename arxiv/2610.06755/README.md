@@ -1,5 +1,7 @@
 # The Grothendieck Game and Self-Testing Continuous Groups
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of *The Grothendieck Game and Self-Testing Continuous Groups* by Alexander Kulpe, Giulio Malavolta, Simon Schmidt, and Michael Walter (`arXiv:2610.06755v1`).
 
 All definitions, constructions, lemmas, propositions, theorems, corollaries, and proof remarks across the compiled LaTeX source (`main.tex`, `intro.tex`, `preliminaries.tex`, `self-testing.tex`) are formalized in `Papers/arxiv_2610_06755/` inside `namespace Papers.arxiv_2610_06755` under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`), with no external `megatheorem` axioms or open-conjecture hypotheses.

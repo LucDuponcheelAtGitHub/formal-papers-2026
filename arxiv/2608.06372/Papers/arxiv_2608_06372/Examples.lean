@@ -87,8 +87,8 @@ and `cwrRat`.
 ## Source correspondence
 
 Corresponds to `p19_grmat_17d.tex` (`arXiv:2608.06372`),
-Section 6 (`\label{sec:low-order}`):
-* Example 6.4 (`\label{ex:k7a1-again}`, lines 1429–1470):
+Section 6:
+* Example 6.4 (lines 1429–1470):
   `k7a1WhiteGraph`, `k7a1WhiteWeight`, `k7a1WhiteMatrix`, `weightedAdjMatrix_k7a1WhiteGraph`,
   `trace_k7a1WhiteMatrix_pow_four`,
   `sum_powersetCard_three_trace_submatrix_k7a1WhiteMatrix`,
@@ -99,7 +99,7 @@ Section 6 (`\label{sec:low-order}`):
   `squarefreeExtract_coeff_four_neg_logOf_k7a1WhiteMatrix`,
   `vecSqSum_k7a1WhiteMatrix`, `trace_hadamardSq_sq_k7a1WhiteMatrix`,
   `eightPhiFour_k7a1WhiteMatrix`, `phiFour_k7a1WhiteMatrix`.
-* Example 6.7 (`\label{ex:k7a1-cwr5}`, lines 1620–1657):
+* Example 6.7 (lines 1620–1657):
   `k7a1BlackGraph`, `k7a1BlackWeight`, `k7a1BlackMatrix`, `weightedAdjMatrix_k7a1BlackGraph`,
   `trace_k7a1BlackMatrix_pow_five`, `trace_sqDegreeDiag_mul_cube_k7a1BlackMatrix`,
   `trace_hadamardCube_mul_sq_k7a1BlackMatrix`, `tenPhiFive_k7a1BlackMatrix`,

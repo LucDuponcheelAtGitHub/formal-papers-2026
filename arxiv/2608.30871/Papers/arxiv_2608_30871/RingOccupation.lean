@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Giuseppe Del Vecchio Del Vecchio, "On the
-   relaxation problem in statistical mechanics", arXiv:2608.30871 (v1),
+   relaxation problem in statistical mechanics", arXiv:2608.30871 (v2),
    https://arxiv.org/abs/2608.30871. Original paper copyright (c) 2026 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -20,7 +20,7 @@ import Mathlib.MeasureTheory.Measure.Lebesgue.EqHaar
 # Finite-Horizon Occupation Measure of a Free Particle on a Ring
 
 Formalizes the single-particle ring model from *On the relaxation problem in statistical
-mechanics* (`arXiv:2608.30871v1`, End Matter §2 and Supplementary Material §§1, 5): phase space
+mechanics* (`arXiv:2608.30871v2`, End Matter §2 and Supplementary Material §§1, 5): phase space
 $\mathbb{T}_{2\pi} \times \mathbb{R}$, autonomous free-rotation flow, time reversal
 $(\theta, \omega) \mapsto (\theta, -\omega)$, kinetic energy conservation, lap-count and
 fractional-lap decomposition $T = (n + r)\tau$, finite-horizon joint and angular occupation

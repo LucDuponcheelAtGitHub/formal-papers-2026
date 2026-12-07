@@ -86,8 +86,7 @@ Corresponds to `CayleyCharacterGeometry_Final_4_Sept.tex`:
 - Section 4.1:
   `isGLFeasible_charMetric_of_le_four`, `isGLFeasible_charMetric_iff_le_four`,
   `forall_isGLFeasible_charMetric_iff_exponent_le_four`.
-- Section 4.2 (`\label{lem:low-order-rounding}`, and `C_4` order-four kernel example on lines
-  758–760):
+- Section 4.2 (Lemma 4.5, and `C_4` order-four kernel example on lines 758–760):
   `charFourHalf0`, `charFourHalf1`, `charMetric_eq_two_mul_cutMetric_charFourHalf`,
   `cutSparsity_charKer_of_charImageCard_eq_two`, `cutSparsity_charKer_of_charImageCard_eq_three`,
   `charLapEigenvalue_eq_avg_cutSparsity_charFourHalf`, `roundVal_le_min_cutSparsity_charFourHalf`,
@@ -107,7 +106,7 @@ Corresponds to `CayleyCharacterGeometry_Final_4_Sept.tex`:
 None.
 -/
 
-@[expose] public section
+public section
 
 open scoped BigOperators
 
@@ -215,13 +214,11 @@ private def zmodHalf1 (q : ℕ) : Set (ZMod q) :=
 
 private lemma zmodHalf0_four_eq : zmodHalf0 4 = zmodFourHalf0 := by
   have h : ∀ a : ZMod 4, (a.val = 0 ∨ a.val = 1) ↔ (a = 0 ∨ a = 1) := by decide
-  ext a
-  exact h a
+  ext a; simp only [zmodHalf0, Set.mem_ofPred_eq, mem_zmodFourHalf0_iff]; exact h a
 
 private lemma zmodHalf1_four_eq : zmodHalf1 4 = zmodFourHalf1 := by
   have h : ∀ a : ZMod 4, (a.val = 1 ∨ a.val = 2) ↔ (a = 1 ∨ a = 2) := by decide
-  ext a
-  exact h a
+  ext a; simp only [zmodHalf1, Set.mem_ofPred_eq, mem_zmodFourHalf1_iff]; exact h a
 
 /-- The first half-circle cut `zmodFourHalf0 = {0, 1}` on `ZMod 4` is nontrivial. -/
 theorem isNontrivialCut_zmodFourHalf0 : IsNontrivialCut zmodFourHalf0 := by
@@ -354,7 +351,8 @@ private lemma cutNumerator_zmod_three_singleton_zero {q : ℕ} [NeZero q] (hq : 
       ring
     rw [hrew, hpull]
     ring
-  have hchord : chordalDist 3 = charMetric (ZMod.stdAddChar (N := 3)) := rfl
+  have hchord : chordalDist 3 = charMetric (ZMod.stdAddChar (N := 3)) := by
+    ext a b; rw [chordalDist_def, charMetric_apply]
   rw [(cayleyMultigraph T hT_ne hT_symm).cutNumerator_eq_metricNumerator_cutMetric, hnum_eq,
     hchord, metricNumerator_charMetric hT_ne hT_symm]
   ring
@@ -393,13 +391,13 @@ noncomputable def charFourHalf0 (χ : AddChar Γ ℂ) : Set Γ :=
 /-- Definitional unfolding of `charFourHalf0`. -/
 theorem charFourHalf0_def (χ : AddChar Γ ℂ) :
     charFourHalf0 χ = {x : Γ | (charPhase χ x).val = 0 ∨ (charPhase χ x).val = 1} :=
-  rfl
+  by rfl
 
 /-- Membership characterization for `charFourHalf0 χ`. -/
 @[simp, grind =]
 theorem mem_charFourHalf0_iff {χ : AddChar Γ ℂ} {x : Γ} :
     x ∈ charFourHalf0 χ ↔ (charPhase χ x).val = 0 ∨ (charPhase χ x).val = 1 :=
-  Iff.rfl
+  by rfl
 
 /-- Second lifted half-circle cut $\{x \in \Gamma \mid \mathrm{charPhase}_\chi(x) \in \{1, 2\}\}$
 associated with a complex additive character `χ`. -/
@@ -409,21 +407,21 @@ noncomputable def charFourHalf1 (χ : AddChar Γ ℂ) : Set Γ :=
 /-- Definitional unfolding of `charFourHalf1`. -/
 theorem charFourHalf1_def (χ : AddChar Γ ℂ) :
     charFourHalf1 χ = {x : Γ | (charPhase χ x).val = 1 ∨ (charPhase χ x).val = 2} :=
-  rfl
+  by rfl
 
 /-- Membership characterization for `charFourHalf1 χ`. -/
 @[simp, grind =]
 theorem mem_charFourHalf1_iff {χ : AddChar Γ ℂ} {x : Γ} :
     x ∈ charFourHalf1 χ ↔ (charPhase χ x).val = 1 ∨ (charPhase χ x).val = 2 :=
-  Iff.rfl
+  by rfl
 
 private lemma charFourHalf0_eq_pullback (χ : AddChar Γ ℂ) :
-    charFourHalf0 χ = charPullback χ (zmodHalf0 (charImageCard χ)) :=
-  rfl
+    charFourHalf0 χ = charPullback χ (zmodHalf0 (charImageCard χ)) := by
+  ext x; simp [charFourHalf0, zmodHalf0, mem_charPullback_iff]
 
 private lemma charFourHalf1_eq_pullback (χ : AddChar Γ ℂ) :
-    charFourHalf1 χ = charPullback χ (zmodHalf1 (charImageCard χ)) :=
-  rfl
+    charFourHalf1 χ = charPullback χ (zmodHalf1 (charImageCard χ)) := by
+  ext x; simp [charFourHalf1, zmodHalf1, mem_charPullback_iff]
 
 /-- When `charImageCard χ = 4`, `charFourHalf0 χ` is the pullback `charPullback χ B₀` of a
 nontrivial cyclic-quotient cut `B₀` of uniform density `1 / 2`. -/
@@ -431,7 +429,7 @@ theorem exists_charPullback_eq_charFourHalf0 {χ : AddChar Γ ℂ} (hq : charIma
     ∃ B₀ : Set (ZMod (charImageCard χ)),
       IsNontrivialCut B₀ ∧ cutDensity B₀ = 1 / 2 ∧ charFourHalf0 χ = charPullback χ B₀ :=
   ⟨zmodHalf0 (charImageCard χ), (isNontrivialCut_zmodHalf_of_eq_four hq).1,
-    (cutDensity_zmodHalf_of_eq_four hq).1, rfl⟩
+    (cutDensity_zmodHalf_of_eq_four hq).1, charFourHalf0_eq_pullback χ⟩
 
 /-- When `charImageCard χ = 4`, `charFourHalf1 χ` is the pullback `charPullback χ B₁` of a
 nontrivial cyclic-quotient cut `B₁` of uniform density `1 / 2`. -/
@@ -439,7 +437,7 @@ theorem exists_charPullback_eq_charFourHalf1 {χ : AddChar Γ ℂ} (hq : charIma
     ∃ B₁ : Set (ZMod (charImageCard χ)),
       IsNontrivialCut B₁ ∧ cutDensity B₁ = 1 / 2 ∧ charFourHalf1 χ = charPullback χ B₁ :=
   ⟨zmodHalf1 (charImageCard χ), (isNontrivialCut_zmodHalf_of_eq_four hq).2,
-    (cutDensity_zmodHalf_of_eq_four hq).2, rfl⟩
+    (cutDensity_zmodHalf_of_eq_four hq).2, charFourHalf1_eq_pullback χ⟩
 
 /-- When `charImageCard χ = 4`, the first lifted half-circle cut `charFourHalf0 χ` is nontrivial. -/
 theorem isNontrivialCut_charFourHalf0 {χ : AddChar Γ ℂ} (hq : charImageCard χ = 4) :
@@ -828,7 +826,7 @@ def cayleyCycleFourMultiset : Multiset (ZMod 4) :=
 /-- Definitional unfolding of `cayleyCycleFourMultiset`. -/
 theorem cayleyCycleFourMultiset_def :
     cayleyCycleFourMultiset = (1 : ZMod 4) ::ₘ (-1 : ZMod 4) ::ₘ 0 :=
-  rfl
+  by rfl
 
 /-- `cayleyCycleFourMultiset` is a valid (nonempty, symmetric, loopless) Cayley generator multiset
 on `ZMod 4`. -/
@@ -845,7 +843,7 @@ noncomputable def cayleyCycleFour : RegularMultigraph (ZMod 4) :=
 /-- Definitional unfolding of `cayleyCycleFour`. -/
 theorem cayleyCycleFour_def :
     cayleyCycleFour = isValidCayleyMultiset_cayleyCycleFourMultiset.cayley :=
-  rfl
+  by rfl
 
 private lemma cutNumerator_cayleyCycleFour_eq (A : Set (ZMod 4)) :
     cayleyCycleFour.cutNumerator A =
@@ -1110,7 +1108,7 @@ def hypercubeMultiset (k : ℕ) : Multiset (Fin k → ZMod 2) :=
 theorem hypercubeMultiset_def (k : ℕ) :
     hypercubeMultiset k =
       (Finset.univ : Finset (Fin k)).val.map fun i ↦ Pi.single i (1 : ZMod 2) :=
-  rfl
+  by rfl
 
 /-- The generator multiset `hypercubeMultiset k` has cardinality `k`. -/
 @[simp, grind =]
@@ -1136,12 +1134,12 @@ noncomputable def hypercubeCayley (k : ℕ) [NeZero k] : RegularMultigraph (Fin 
 /-- Definitional unfolding of `hypercubeCayley`. -/
 theorem hypercubeCayley_def (k : ℕ) [NeZero k] :
     hypercubeCayley k = (isValidCayleyMultiset_hypercubeMultiset k).cayley :=
-  rfl
+  by rfl
 
 /-- The regularity degree of `hypercubeCayley k` equals `k`. -/
 @[simp, grind =]
-theorem degree_hypercubeCayley (k : ℕ) [NeZero k] : (hypercubeCayley k).degree = k :=
-  card_hypercubeMultiset k
+theorem degree_hypercubeCayley (k : ℕ) [NeZero k] : (hypercubeCayley k).degree = k := by
+  rw [hypercubeCayley_def, IsValidCayleyMultiset.degree_cayley, card_hypercubeMultiset]
 
 private lemma closure_hypercubeMultiset_eq_top (k : ℕ) :
     AddSubgroup.closure {s : Fin k → ZMod 2 | s ∈ hypercubeMultiset k} = ⊤ := by
@@ -1173,7 +1171,7 @@ noncomputable def hypercubeCoordChar {k : ℕ} (i : Fin k) : AddChar (Fin k → 
 @[simp, grind =]
 theorem hypercubeCoordChar_apply {k : ℕ} (i : Fin k) (x : Fin k → ZMod 2) :
     hypercubeCoordChar i x = ZMod.stdAddChar (x i) :=
-  rfl
+  by rfl
 
 private lemma stdAddChar_zmod_two_one : ZMod.stdAddChar (1 : ZMod 2) = -1 := by
   have hsq : (ZMod.stdAddChar (1 : ZMod 2)) ^ 2 = 1 := by
@@ -1237,7 +1235,7 @@ private lemma two_div_le_charLapEigenvalue_hypercube {k : ℕ} [NeZero k]
     intro s hs
     rw [Set.mem_ofPred_eq, hypercubeMultiset_def, Multiset.mem_map] at hs
     obtain ⟨i, _, rfl⟩ := hs
-    exact hall i
+    exact mem_charKer_iff.mpr (hall i)
   obtain ⟨i₀, hi₀⟩ := hex_ne
   have hval : ∀ j : Fin k, χ (Pi.single j 1) = 1 ∨ χ (Pi.single j 1) = -1 := fun j ↦ by
     have hsq : (χ (Pi.single j 1)) ^ 2 = 1 := by

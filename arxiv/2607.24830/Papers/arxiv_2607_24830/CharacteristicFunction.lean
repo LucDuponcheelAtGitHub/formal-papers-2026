@@ -384,7 +384,7 @@ theorem intervalIntegral_mul_exp_eq_angularInvFourier {a : ℝ} (ha : 0 < a)
 
 private lemma integrable_zeroExtend {a : ℝ} {v : ℝ → ℂ} (hv : ContinuousOn v (Set.Icc (-a) a)) :
     Integrable (zeroExtend a v) volume :=
-  (show zeroExtend a v = (Set.Icc (-a) a).indicator v from funext fun _ ↦ rfl) ▸
+  (zeroExtend_def a v) ▸
     (hv.integrableOn_compact isCompact_Icc).integrable_indicator measurableSet_Icc
 
 private lemma ae_zero_zeroExtend (a : ℝ) (v : ℝ → ℂ) :

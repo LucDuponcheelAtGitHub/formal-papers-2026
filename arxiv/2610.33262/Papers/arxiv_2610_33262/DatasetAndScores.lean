@@ -23,7 +23,7 @@ import Mathlib.Analysis.SpecialFunctions.Log.NegMulLog
 # Dataset Formulation, Confusion Matrices, and Downstream Score Functions
 
 This module formalizes the finite-population categorical label-auditing setup and downstream score
-functions from `arXiv:2610.33262v1`:
+functions from `arXiv:2610.33262v2`:
 
 - **Labeled populations and confusion matrices**: records partitioned into strata with known
   submitted labels `y_i` and unknown verified labels `v_i`, confusion matrix counts `C⋆_{rs}`,

@@ -16,12 +16,12 @@ public import PaperLib.Optimization.SteepestDescent.RootConvergence
 import Mathlib.Algebra.Order.Star.Real
 
 /-!
-# Full-Support Three-Spectral Period-Two Counterexample (`arXiv:2610.00939v1`, Section 3.2)
+# Full-Support Three-Spectral Period-Two Counterexample (`arXiv:2610.00939v2`, Section 3.2)
 
 Formalization of the genuinely three-dimensional full-support cyclic steepest descent (CSD)
 counterexample at the proposed threshold $n = 3$, $m = 2 = \lceil (3 + 1) / 2 \rceil$ from Yu Li
 and Qihang Wang, *Counterexamples to $R$-Superlinear Convergence of Cyclic Steepest Descent*
-(`arXiv:2610.00939v1`, Section 3.2):
+(`arXiv:2610.00939v2`, Section 3.2):
 
 - **Three-spectral data and initial state**: diagonal Hessian `Optimization.threeSpecMatrix`
   ($A = \mathrm{diag}(1, 2, 3)$), initial gradient `Optimization.threeSpecGradInit`
@@ -92,7 +92,7 @@ and Qihang Wang, *Counterexamples to $R$-Superlinear Convergence of Cyclic Steep
 
 ## Source correspondence
 
-Anchored to `main.tex` (`arXiv:2610.00939v1`, Section 3.2):
+Anchored to `main.tex` (`arXiv:2610.00939v2`, Section 3.2):
 - : `threeSpecEigenval`, `threeSpecMatrix`,
   `threeSpecMatrix_posDef`, `threeSpec_minimizer`, `threeSpec_threshold`.
 - : `threeSpecGradInit`, `threeSpecInit`,

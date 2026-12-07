@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: SeungJu Lee, "The Hardy-Littlewood
    asymptotic for prime pairs of fixed even difference from a uniform zeta-ratios conjecture",
-   arXiv:2610.32672, https://arxiv.org/abs/2610.32672. Original paper copyright (c) 2026 the
+   arXiv:2610.32672v2, https://arxiv.org/abs/2610.32672v2. Original paper copyright (c) 2026 the
    author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided
    without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
    Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
@@ -22,37 +22,37 @@ import Mathlib.Topology.Algebra.InfiniteSum.Ring
 import TauCeti.Analysis.Contour.Residue.SimplePole
 
 /-!
-# Singular-Series Dirichlet Series and Continuation (`§5`, `Lemma \ref{lem:singular-Dirichlet}`)
+# Singular-Series Dirichlet Series and Continuation (`§5`, `Lemma 5.1`)
 
 Formalization of the singular-series Dirichlet series `D_𝔖(z)` (`§5`, `(5.1)`--`(5.3)`) from
 SeungJu Lee, *The Hardy--Littlewood asymptotic for prime pairs of fixed even difference from a
-uniform zeta-ratios conjecture* (`arXiv:2610.32672`):
+uniform zeta-ratios conjecture* (`arXiv:2610.32672v2`):
 
-- `Papers.«arxiv-2610.32672».singularSeriesDirichlet`:
+- `Papers.arxiv_2610_32672.singularSeriesDirichlet`:
   `D_𝔖(z) = ∑_{k ≥ 1} 𝔖(k) k^{-z}` (`Re z > 1`).
-- `Papers.«arxiv-2610.32672».singularSeriesDirichletCont`: meromorphic continuation
+- `Papers.arxiv_2610_32672.singularSeriesDirichletCont`: meromorphic continuation
   `ζ(z) ζ(1 + z) A(z)` (`(5.2)`).
-- `Papers.«arxiv-2610.32672».zetaFunctionalFactorOneSub`: functional-equation factor
+- `Papers.arxiv_2610_32672.zetaFunctionalFactorOneSub`: functional-equation factor
   `χ(1 - z) = 2 (2 π)^{-z} Γ(z) cos(π z / 2)` (`(5.3)`).
-- `Papers.«arxiv-2610.32672».singularSeriesDirichlet_eq_cont`,
-  `Papers.«arxiv-2610.32672».singularSeriesDirichlet_eq_euler`:
-  `Lemma \ref{lem:singular-Dirichlet}` Euler products and continuation identity `(5.2)`.
-- `Papers.«arxiv-2610.32672».ratiosConstantFactor_eq_chi_mul_singularSeriesDirichletCont`: `(5.3)`
+- `Papers.arxiv_2610_32672.singularSeriesDirichlet_eq_cont`,
+  `Papers.arxiv_2610_32672.singularSeriesDirichlet_eq_euler`:
+  `Lemma 5.1` Euler products and continuation identity `(5.2)`.
+- `Papers.arxiv_2610_32672.ratiosConstantFactor_eq_chi_mul_singularSeriesDirichletCont`: `(5.3)`
   `C(z) = χ(1 - z) D_𝔖(z)`.
-- `Papers.«arxiv-2610.32672».singularSeriesDirichletCont_residue_one`: simple pole of residue `1`
+- `Papers.arxiv_2610_32672.singularSeriesDirichletCont_residue_one`: simple pole of residue `1`
   at `z = 1`.
 
 ## Source correspondence
 
 - `prime_pairs_fixed_even_difference.tex`, Section 5
-  (`\label{sec:singular}`, `Lemma \ref{lem:singular-Dirichlet}`, `(5.1)`--`(5.3)`).
+  (`Lemma 5.1`, `(5.1)`--`(5.3)`).
 
 ## Formalization notes
 
 None.
 -/
 
-@[expose] public section
+public section
 
 open Complex Real Filter Set Finset MeasureTheory Topology
 open scoped ArithmeticFunction.vonMangoldt BigOperators Interval
@@ -60,7 +60,7 @@ open scoped ArithmeticFunction.vonMangoldt BigOperators Interval
 namespace Papers.arxiv_2610_32672
 
 /-- The singular-series Dirichlet series `D_𝔖(z) = ∑_{k ≥ 1} 𝔖(k) k^{-z}` (`§5`, `Re z > 1`). -/
-noncomputable def singularSeriesDirichlet (z : ℂ) : ℂ :=
+@[expose] noncomputable def singularSeriesDirichlet (z : ℂ) : ℂ :=
   ∑' k : ℕ, if 1 ≤ k then (singularSeries k : ℂ) * (k : ℂ) ^ (-z) else 0
 
 /-- Definitional unfolding of `singularSeriesDirichlet`. -/
@@ -69,7 +69,7 @@ theorem singularSeriesDirichlet_def (z : ℂ) :
       ∑' k : ℕ, if 1 ≤ k then (singularSeries k : ℂ) * (k : ℂ) ^ (-z) else 0 := rfl
 
 /-- Meromorphic continuation `ζ(z) ζ(1 + z) A(z)` of `D_𝔖(z)` to `Re z > 0` (`(5.2)`). -/
-noncomputable def singularSeriesDirichletCont (z : ℂ) : ℂ :=
+@[expose] noncomputable def singularSeriesDirichletCont (z : ℂ) : ℂ :=
   riemannZeta z * riemannZeta (1 + z) * primePairEulerProduct z
 
 /-- Definitional unfolding of `singularSeriesDirichletCont`. -/
@@ -78,7 +78,7 @@ theorem singularSeriesDirichletCont_def (z : ℂ) :
       riemannZeta z * riemannZeta (1 + z) * primePairEulerProduct z := rfl
 
 /-- The functional-equation factor `χ(1 - z) = 2 (2 π)^{-z} Γ(z) cos(π z / 2)` (`(5.3)`). -/
-noncomputable def zetaFunctionalFactorOneSub (z : ℂ) : ℂ :=
+@[expose] noncomputable def zetaFunctionalFactorOneSub (z : ℂ) : ℂ :=
   2 * (2 * (Real.pi : ℂ)) ^ (-z) * Complex.Gamma z * Complex.cos ((Real.pi : ℂ) * z / 2)
 
 /-- Definitional unfolding of `zetaFunctionalFactorOneSub`. -/
@@ -444,7 +444,7 @@ private lemma primePairEulerFactor_mul_inv_zeta_eq {z : ℂ} (hz : 1 < z.re) (p 
     push_cast
     ring
 
-/-- **`Lemma \ref{lem:singular-Dirichlet}` (`(5.2)`)**: for `Re z > 1`, `D_𝔖(z)` converges
+/-- **`Lemma 5.1` (`(5.2)`)**: for `Re z > 1`, `D_𝔖(z)` converges
 absolutely and equals `ζ(z) ζ(1 + z) A(z)`. -/
 theorem singularSeriesDirichlet_eq_cont {z : ℂ} (hz : 1 < z.re) :
     Summable (fun k : ℕ ↦ if 1 ≤ k then (singularSeries k : ℂ) * (k : ℂ) ^ (-z) else 0) ∧
@@ -803,7 +803,7 @@ theorem singularSeriesDirichlet_eq_cont {z : ℂ} (hz : 1 < z.re) :
   rw [htprod_G, htprod_rhs]
   ring
 
-/-- Middle Euler product identity in `(5.2)` (`Lemma \ref{lem:singular-Dirichlet}`): for `Re z > 1`,
+/-- Middle Euler product identity in `(5.2)` (`Lemma 5.1`): for `Re z > 1`,
 `D_𝔖(z) = 2^{1 - z} C_2 ζ(z) ∏_{p > 2} (1 + p^{-z} / (p - 2))`. -/
 theorem singularSeriesDirichlet_eq_euler {z : ℂ} (hz : 1 < z.re) :
     singularSeriesDirichlet z =
@@ -938,7 +938,7 @@ theorem ratiosConstantFactor_eq_chi_mul_singularSeriesDirichletCont {z : ℂ} (h
   ring
 
 /-- The meromorphic continuation `singularSeriesDirichletCont` is analytic on
-`{z : ℂ | 0 < z.re ∧ z ≠ 1}` (`Lemma \ref{lem:singular-Dirichlet}`). -/
+`{z : ℂ | 0 < z.re ∧ z ≠ 1}` (`Lemma 5.1`). -/
 theorem analyticOnNhd_singularSeriesDirichletCont :
     AnalyticOnNhd ℂ singularSeriesDirichletCont {z : ℂ | 0 < z.re ∧ z ≠ 1} := by
   intro z hz
@@ -1043,7 +1043,7 @@ theorem analyticOnNhd_singularSeriesDirichletCont :
   exact (hζ₁.mul hζ₂).mul hA
 
 /-- The meromorphic continuation `singularSeriesDirichletCont` has a simple pole of residue `1`
-at `z = 1` (`Lemma \ref{lem:singular-Dirichlet}`). -/
+at `z = 1` (`Lemma 5.1`). -/
 theorem singularSeriesDirichletCont_residue_one :
     MeromorphicAt singularSeriesDirichletCont 1 ∧
     meromorphicOrderAt singularSeriesDirichletCont 1 = (-1 : ℤ) ∧

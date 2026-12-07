@@ -1,5 +1,7 @@
 # Ratio of the Number of 1-Nearly Independent Vertex Subsets and the Merrifield–Simmons Index
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of **Audace A. V. Dossou-Olory, Eric O. D. Andriantiana, Valisoa R. M. Rakotonarivo, and Zekhaya B. Shozi**, *"Ratio of the number of $\mathbf{1}$-nearly independent vertex subsets and the Merrifield-Simmons index"* (`arXiv:2604.11813v1`).
 
 ## Formalization Notes

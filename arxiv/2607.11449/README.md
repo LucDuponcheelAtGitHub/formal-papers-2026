@@ -1,5 +1,7 @@
 # Formalization of `arXiv:2607.11449`
 
+> This formalization is of v3 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 - **Title**: *Robust sensor coverage in the presence of spatial obstacles and exclusion zones*
 - **Authors**: Vanshika Datta and C. Nahak (Department of Mathematics, IIT Kharagpur)
 - **Source**: `arXiv:2607.11449v3` (`math.OC`, August 2026; source `main.tex`)

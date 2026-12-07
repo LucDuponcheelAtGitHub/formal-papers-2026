@@ -20,7 +20,7 @@ import Mathlib.GroupTheory.SpecificGroups.Cyclic
 /-!
 # Finite-Field Directions, Megyesi's Subgroup Indicator, and Prime-Power MOQLS
 
-This module formalizes Section 4.1 and Corollary `cor:construction` of `arXiv:2607.12933v1`,
+This module formalizes Section 4.1 and Corollary `cor:construction` of `arXiv:2607.12933v2`,
 connecting undetermined directions of maps `f : F → F` over finite fields to the Frobenius-ring
 slope construction of mutually orthogonal quantum Latin squares (MOQLS). We prove the equivalence
 between undetermined directions and slope permutations, establish Megyesi's multiplicative-subgroup
@@ -29,7 +29,7 @@ non-affine-additivity when `H ≠ ⊤`, derive Rédei's `(q + 3) / 2` bound for 
 Corollary `cor:construction` and the `(q - 3) / 2` lower bound for odd prime powers `q ≥ 7`. All
 results are proved under standard Lean axioms.
 
-## Source correspondence (`arXiv:2607.12933v1`)
+## Source correspondence (`arXiv:2607.12933v2`)
 
 - Section 4.1 (L383–385): `notMem_directionSet_iff_bijective_sub_mul`,
   `exists_moqls_of_finiteField_undeterminedDirections`.

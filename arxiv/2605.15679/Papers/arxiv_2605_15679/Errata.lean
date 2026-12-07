@@ -21,7 +21,7 @@ import Mathlib.Analysis.SpecialFunctions.Trigonometric.Deriv
 # Compiled-Source Counterexamples for `arXiv:2605.15679v1`
 
 This module formalizes compiling counterexamples on canonical `EuclideanSpace ℝ (Fin n)` and
-`Matrix (Fin n) (Fin n) ℝ` carriers for the eight mathematical discrepancies identified in Mattia
+`Matrix (Fin n) (Fin n) ℝ` carriers for the ten mathematical discrepancies identified in Mattia
 Scomparin, *Spectral separation of variables from equivalent Lagrangian systems*
 (`arXiv:2605.15679v1`), as documented in `README.md#formalization-notes`.
 
@@ -44,10 +44,14 @@ Scomparin, *Spectral separation of variables from equivalent Lagrangian systems*
 * `erratum_transcendental_counterexample`: counterexamples to Section 4.3 (Eq. (60)
   `e^{q₁} sin(q₂)` non-separability, singular non-commuting `A_paper`, and incomplete `E₁ + E₂`).
 * `erratum_inverse_variational_nonSymm_counterexample`: global trajectory counterexample to the
-  non-symmetric variational Euler--Lagrange claim in Section 5, Proposition 7 (`eq:Lagasym`).
+  non-symmetric variational Euler--Lagrange claim in Section 5, Proposition 5.1 (`eq:Lagasym`).
 * `erratum_inverse_quadratic_without_offDiag_counterexample`: invertible non-symmetric
-  counterexample to Section 5, Proposition 8 (`eq:potentialU`) without off-diagonal column
+  counterexample to Section 5, Proposition 5.2 (`eq:potentialU`) without off-diagonal column
   coupling.
+* `erratum_weakSeparation_dimZero_counterexample`: dimension `n = 0` counterexample showing that
+  `1 ≤ n` is necessary in Theorem 3.3 (`th:weak`) and `full_spectral_separation_with_const`.
+* `erratum_henonHeiles_eigenspace_d_nondegen_counterexample`: counterexample showing that `μ ≠ 0`
+  and `q_{1:n-1} ≠ 0` are necessary in Section 4.2, Proposition 4.1 (`prop:avlavtHH`).
 
 ## Source correspondence
 
@@ -549,7 +553,7 @@ theorem erratum_inverse_variational_nonSymm_counterexample :
     norm_num at h0
   exact ⟨hnsym, hdet, hUtC2, hfC2, hcompat, hcan, hquad, hgen_sep, hnot_gen⟩
 
-/-! ### Discrepancy 8: Necessity of off-diagonal coupling in Proposition 8 -/
+/-! ### Discrepancy 8: Necessity of off-diagonal coupling in Proposition 5.2 -/
 
 /-- Counterexample showing that without a column off-diagonal coupling hypothesis such as
 `HasOffDiagColEntry A`, an invertible non-symmetric matrix `A = [[1, 1], [0, 1]]` and `C²`
@@ -620,5 +624,122 @@ theorem erratum_inverse_quadratic_without_offDiag_counterexample :
       Matrix.cons_val_one, mul_zero, add_zero, zero_mul] at e0 e1 em1 e2
     norm_num at e0 e1 em1 e2
     linarith
+
+/-! ### Discrepancy 9: Non-empty configuration space (`1 ≤ n`) in Theorems 3.3 and 3.4 -/
+
+/-- Counterexample showing that the hypothesis `1 ≤ n` in `weak_spectral_separation`,
+`weak_spectral_separation_of_sameEulerLagrangeEqs`, and `full_spectral_separation_with_const` is
+necessary: when `n = 0`, `A = 1`, `F = SpectralFramework.ofIsSymm hA` has `F.numBlocks = 0`,
+`U ≡ 1` and `Ũ ≡ 0` satisfy `SameEulerLagrangeEqs A U Utilde` and the spectral partial-derivative
+compatibility condition vacuously, yet `U 0 = 1 ≠ 0 = ∑ k, H k (...)`. -/
+theorem erratum_weakSeparation_dimZero_counterexample :
+    let A : Matrix (Fin 0) (Fin 0) ℝ := 1
+    let hA : A.IsSymm := by rw [Matrix.IsSymm, Matrix.transpose_one]
+    let F : SpectralFramework A := SpectralFramework.ofIsSymm hA
+    let U : EuclideanSpace ℝ (Fin 0) → ℝ := fun _ ↦ 1
+    let Utilde : EuclideanSpace ℝ (Fin 0) → ℝ := fun _ ↦ 0
+    A.IsSymm ∧ IsUnit A.det ∧ F.numBlocks = 0 ∧ Function.Injective F.eigenvalue ∧
+      ContDiff ℝ 2 U ∧ ContDiff ℝ 2 Utilde ∧ SameEulerLagrangeEqs A U Utilde ∧
+      (∀ x i, partialDeriv (spectralPotential F.Q Utilde) i x =
+        F.eigenvalue i * partialDeriv (spectralPotential F.Q U) i x) ∧
+      (¬ ∃ H : (k : Fin F.numBlocks) → EuclideanSpace ℝ (F.BlockIdx k) → ℝ,
+        ∀ q, U q = ∑ k, H k (F.blockCoord k (spectralCoord F.Q q))) ∧
+      (¬ ∃ f : Fin 0 → ℝ → ℝ,
+        ∀ q, U q = ∑ k, f k ((spectralCoord F.Q q).ofLp k)) := by
+  dsimp only
+  let A : Matrix (Fin 0) (Fin 0) ℝ := 1
+  let hA : A.IsSymm := by rw [Matrix.IsSymm, Matrix.transpose_one]
+  let F : SpectralFramework A := SpectralFramework.ofIsSymm hA
+  let U : EuclideanSpace ℝ (Fin 0) → ℝ := fun _ ↦ 1
+  let Utilde : EuclideanSpace ℝ (Fin 0) → ℝ := fun _ ↦ 0
+  have hdet : IsUnit A.det := by simp [A]
+  have hnum : F.numBlocks = 0 := SpectralFramework.ofIsSymm_numBlocks_zero hA
+  have hInj : Function.Injective F.eigenvalue := fun i _ _ ↦ Fin.elim0 i
+  have hEq : SameEulerLagrangeEqs A U Utilde := by
+    rw [sameEulerLagrangeEqs_iff]
+    intro q a
+    constructor <;> intro _ <;> ext i <;> exact Fin.elim0 i
+  have hcompat : ∀ x i, partialDeriv (spectralPotential F.Q Utilde) i x =
+      F.eigenvalue i * partialDeriv (spectralPotential F.Q U) i x := fun _ i ↦ Fin.elim0 i
+  refine ⟨hA, hdet, hnum, hInj, contDiff_const, contDiff_const, hEq, hcompat, ?_, ?_⟩
+  · rintro ⟨H, hU⟩
+    have h0 := hU 0
+    have hzero : ∑ k : Fin F.numBlocks, H k (F.blockCoord k (spectralCoord F.Q 0)) = 0 :=
+      Finset.sum_eq_zero fun k _ ↦
+        False.elim (Nat.not_lt_zero k.1 (Nat.lt_of_lt_of_eq k.2 hnum))
+    rw [hzero] at h0
+    norm_num [U] at h0
+  · rintro ⟨f, hU⟩
+    have h0 := hU 0
+    rw [Fin.sum_univ_zero] at h0
+    norm_num [U] at h0
+
+/-! ### Discrepancy 10: Non-degeneracy hypotheses in Proposition 4.1 (`prop:avlavtHH`) -/
+
+/-- Counterexample showing that both `μ ≠ 0` and `v ≠ 0` (`q_{1:n-1} ≠ 0`) are necessary in the
+eigenspace characterization `mem_eigenspace_d_iff` (and `v ≠ 0` in
+`finrank_henonHeilesDegenerateSubspace`) of Proposition 4.1 (`prop:avlavtHH`):
+(1) when `μ = 0` (even with `v ≠ 0`), `w = e_{n}` is a `d`-eigenvector outside
+`henonHeilesDegenerateSubspace v`;
+(2) when `v = 0` (even with `μ ≠ 0`), `w = e_{n}` is a `d`-eigenvector outside
+`henonHeilesDegenerateSubspace 0`, and `dim (henonHeilesDegenerateSubspace 0) = m + 1 ≠ m`. -/
+theorem erratum_henonHeiles_eigenspace_d_nondegen_counterexample (m : ℕ) (d : ℝ) :
+    let v₁ : EuclideanSpace ℝ (Fin (m + 1)) := EuclideanSpace.single 0 (1 : ℝ)
+    let w : EuclideanSpace ℝ (Fin (m + 2)) := EuclideanSpace.single (Fin.last (m + 1)) (1 : ℝ)
+    (v₁ ≠ 0 ∧ henonHeilesBorderedMatrix d 0 v₁ *ᵥ w.ofLp = d • w.ofLp ∧
+      w ∉ henonHeilesDegenerateSubspace v₁) ∧
+    ((1 : ℝ) ≠ 0 ∧ henonHeilesBorderedMatrix d 1 (0 : EuclideanSpace ℝ (Fin (m + 1))) *ᵥ w.ofLp =
+      d • w.ofLp ∧
+      w ∉ henonHeilesDegenerateSubspace (0 : EuclideanSpace ℝ (Fin (m + 1))) ∧
+      Module.finrank ℝ (henonHeilesDegenerateSubspace (0 : EuclideanSpace ℝ (Fin (m + 1)))) =
+        m + 1) := by
+  dsimp only
+  let v₁ : EuclideanSpace ℝ (Fin (m + 1)) := EuclideanSpace.single 0 (1 : ℝ)
+  let w : EuclideanSpace ℝ (Fin (m + 2)) := EuclideanSpace.single (Fin.last (m + 1)) (1 : ℝ)
+  have hv₁ : v₁ ≠ 0 := fun h ↦ by
+    have h0 := congrArg (fun z : EuclideanSpace ℝ (Fin (m + 1)) ↦ z.ofLp 0) h
+    simp [v₁] at h0
+  have hw_not_mem : ∀ v : EuclideanSpace ℝ (Fin (m + 1)), w ∉ henonHeilesDegenerateSubspace v :=
+    fun v h ↦ by
+      have hw0 := ((mem_henonHeilesDegenerateSubspace_iff v w).mp h).1
+      simp [w] at hw0
+  have hmul_zero_mu : henonHeilesBorderedMatrix d 0 v₁ *ᵥ w.ofLp = d • w.ofLp := by
+    ext r
+    refine Fin.lastCases ?_ (fun i ↦ ?_) r
+    · simp [mulVec, dotProduct, Fin.sum_univ_succAbove _ (Fin.last (m + 1)),
+        Fin.succAbove_last, w]
+    · simp [mulVec, dotProduct, Fin.sum_univ_succAbove _ (Fin.last (m + 1)),
+        Fin.succAbove_last, w, Fin.castSucc_ne_last]
+  have hmul_zero_v :
+      henonHeilesBorderedMatrix d 1 (0 : EuclideanSpace ℝ (Fin (m + 1))) *ᵥ w.ofLp =
+        d • w.ofLp := by
+    ext r
+    refine Fin.lastCases ?_ (fun i ↦ ?_) r
+    · simp [mulVec, dotProduct, Fin.sum_univ_succAbove _ (Fin.last (m + 1)),
+        Fin.succAbove_last, w]
+    · simp [mulVec, dotProduct, Fin.sum_univ_succAbove _ (Fin.last (m + 1)),
+        Fin.succAbove_last, w, Fin.castSucc_ne_last]
+  let e : EuclideanSpace ℝ (Fin (m + 1)) ≃ₗ[ℝ]
+      henonHeilesDegenerateSubspace (0 : EuclideanSpace ℝ (Fin (m + 1))) :=
+    { toFun := fun y ↦ ⟨WithLp.toLp 2 (Fin.lastCases 0 fun i ↦ y.ofLp i), by
+        simp [mem_henonHeilesDegenerateSubspace_iff]⟩
+      invFun := fun u ↦ WithLp.toLp 2 (fun i ↦ u.1.ofLp i.castSucc)
+      map_add' := fun y₁ y₂ ↦ by
+        apply Subtype.ext; ext i
+        refine Fin.lastCases ?_ (fun j ↦ ?_) i <;> simp
+      map_smul' := fun c y ↦ by
+        apply Subtype.ext; ext i
+        refine Fin.lastCases ?_ (fun j ↦ ?_) i <;> simp
+      left_inv := fun y ↦ by ext i; simp
+      right_inv := fun u ↦ by
+        apply Subtype.ext; ext i
+        refine Fin.lastCases ?_ (fun j ↦ ?_) i
+        · simp [((mem_henonHeilesDegenerateSubspace_iff _ _).mp u.2).1]
+        · simp }
+  have hfin : Module.finrank ℝ
+      (henonHeilesDegenerateSubspace (0 : EuclideanSpace ℝ (Fin (m + 1)))) = m + 1 := by
+    rw [← e.finrank_eq, finrank_euclideanSpace_fin]
+  exact ⟨⟨hv₁, hmul_zero_mu, hw_not_mem v₁⟩,
+    ⟨one_ne_zero, hmul_zero_v, hw_not_mem 0, hfin⟩⟩
 
 end Papers.arxiv_2605_15679

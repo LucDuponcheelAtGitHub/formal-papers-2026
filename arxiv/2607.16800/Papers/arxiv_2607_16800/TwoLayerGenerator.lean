@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Athanasios Hadjidimoulas, Tirthak Patel,
    Anastasios Kyrillidis, "Identity-Paired Progressive Depth Training: When Trainability
-   Persists Beyond Expressibility", arXiv:2607.16800 (v1), https://arxiv.org/abs/2607.16800.
+   Persists Beyond Expressibility", arXiv:2607.16800 (v2), https://arxiv.org/abs/2607.16800.
    Original paper copyright (c) 2026 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -38,7 +38,7 @@ import TauCeti.Analysis.Normed.Algebra.MatrixExponential
 This module formalizes spectral ($L^2$ operator) norm invariance, single-qubit wire embeddings,
 and the closed-form Hermitian matrix-logarithm generator $\mathbf{G}(\boldsymbol{\phi})$ of two
 appended rotation layers on $\mathrm{SU}(2)^{\otimes n}$ from Appendices A.2 and B.2 of
-Hadjidimoulas, Patel, and Kyrillidis (`arXiv:2607.16800v1`).
+Hadjidimoulas, Patel, and Kyrillidis (`arXiv:2607.16800v2`).
 
 ## Source correspondence (`IP-PDT_new.tex`)
 

@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work): Adapted (AI-generated Lean 4
 formalization) from: Harbir Antil, Alonso J. Bustos, Sean P. Carney,
 Benjamín Venegas, "Risk-averse optimization under distributional
-uncertainty with Rockafellian relaxation", arXiv:2604.00226 (v1),
+uncertainty with Rockafellian relaxation", arXiv:2604.00226 (v2),
 https://arxiv.org/abs/2604.00226. Original paper copyright (c) 2026
 the author(s), licensed under CC BY 4.0
 (https://creativecommons.org/licenses/by/4.0/), provided without
@@ -28,7 +28,7 @@ import Mathlib.Topology.Instances.EReal.Lemmas
 This module establishes the `liminf` stability properties (for both vanishing `δ_n ↓ 0` and
 fixed `δ > 0`) and uniform `1`-Lipschitz continuity of the smoothed positive part `(·)_{+, δ}`,
 together with verification of `SmoothingKernelAssump` for the concrete Chen–Mangasarian logistic
-density kernel (`arXiv:2604.00226v1`, Section 3.2).
+density kernel (`arXiv:2604.00226v2`, Section 3.2).
 
 ## Main declarations
 
@@ -45,13 +45,13 @@ density kernel (`arXiv:2604.00226v1`, Section 3.2).
 
 ## Source correspondence
 
-Corresponds to Section 3.2 (`\label{subsec:delta-smoothed-uncorrupted-problem}`)
-of `arXiv:2604.00226v1`:
+Corresponds to Section 3.2
+of `arXiv:2604.00226v2`:
 
-- `\label{lem:props of smoothing}` →
+- Lemma 3.1 →
   `posPart_le_liminf_smoothPosPart` (iii),
   `lipschitzWith_one_smoothPosPart` (iv)
-- Chen–Mangasarian example (`\cite{CM}`, Section 3.2) →
+- Chen–Mangasarian example (Chen–Mangasarian 1996, Section 3.2) →
   `chenMangasarianKernel`, `smoothingKernelAssump_chenMangasarian`
 
 ## Source notes

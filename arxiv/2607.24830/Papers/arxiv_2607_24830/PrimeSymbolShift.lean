@@ -12,9 +12,11 @@ module
    authors is implied. See README.md.
 -/
 
+public import PaperLib.Analysis.Sobolev.IntervalComplex
+public import Mathlib.MeasureTheory.Integral.IntervalIntegral.Basic
+public import Mathlib.NumberTheory.ArithmeticFunction.VonMangoldt
 
-public import Papers.arxiv_2607_24830.WeilForm
-
+import Papers.arxiv_2607_24830.WeilForm
 import Mathlib.Analysis.SpecialFunctions.Complex.LogDeriv
 import Mathlib.Analysis.SpecialFunctions.Log.Deriv
 import Mathlib.Analysis.SpecialFunctions.Trigonometric.Complex
@@ -46,7 +48,7 @@ Kim, Choi, Jang, and Kim (`arXiv:2607.24830v3`, Sections 3.5–3.6, Results R4�
 * Sections 3.5–3.6 (Results R4–R5): `truncPrimeSymbol` through `integral_max_zero_sub_deriv_eq`.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2607_24830
 
@@ -66,13 +68,13 @@ noncomputable def truncPrimeSymbol (X ξ : ℝ) : ℝ :=
 /-- Definitional unfolding of `truncPrimeSymbol`. -/
 theorem truncPrimeSymbol_def (X ξ : ℝ) : truncPrimeSymbol X ξ =
     ∑ n ∈ Finset.Icc 1 ⌊X⌋₊,
-      (ArithmeticFunction.vonMangoldt n / Real.sqrt n) * Real.cos (ξ * Real.log n) := rfl
+      (ArithmeticFunction.vonMangoldt n / Real.sqrt n) * Real.cos (ξ * Real.log n) := by rfl
 
 /-- Pointwise evaluation of `truncPrimeSymbol`. -/
 @[simp, grind =]
 theorem truncPrimeSymbol_apply (X ξ : ℝ) : truncPrimeSymbol X ξ =
     ∑ n ∈ Finset.Icc 1 ⌊X⌋₊,
-      (ArithmeticFunction.vonMangoldt n / Real.sqrt n) * Real.cos (ξ * Real.log n) := rfl
+      (ArithmeticFunction.vonMangoldt n / Real.sqrt n) * Real.cos (ξ * Real.log n) := by rfl
 
 /-- Off-critical truncated prime Dirichlet polynomial
 `∑_{1 ≤ n ≤ X} Λ(n) * n^{-(σ + iξ)}`. -/
@@ -83,14 +85,14 @@ noncomputable def offCriticalPrimeSymbol (X σ ξ : ℝ) : ℂ :=
 /-- Definitional unfolding of `offCriticalPrimeSymbol`. -/
 theorem offCriticalPrimeSymbol_def (X σ ξ : ℝ) : offCriticalPrimeSymbol X σ ξ =
     ∑ n ∈ Finset.Icc 1 ⌊X⌋₊,
-      (ArithmeticFunction.vonMangoldt n : ℂ) * (n : ℂ) ^ (-((σ : ℂ) + (ξ : ℂ) * Complex.I)) :=
+      (ArithmeticFunction.vonMangoldt n : ℂ) * (n : ℂ) ^ (-((σ : ℂ) + (ξ : ℂ) * Complex.I)) := by
   rfl
 
 /-- Pointwise evaluation of `offCriticalPrimeSymbol`. -/
 @[simp, grind =]
 theorem offCriticalPrimeSymbol_apply (X σ ξ : ℝ) : offCriticalPrimeSymbol X σ ξ =
     ∑ n ∈ Finset.Icc 1 ⌊X⌋₊,
-      (ArithmeticFunction.vonMangoldt n : ℂ) * (n : ℂ) ^ (-((σ : ℂ) + (ξ : ℂ) * Complex.I)) :=
+      (ArithmeticFunction.vonMangoldt n : ℂ) * (n : ℂ) ^ (-((σ : ℂ) + (ξ : ℂ) * Complex.I)) := by
   rfl
 
 /-- Truncated Dirichlet logarithmic derivative `∑_{1 ≤ n ≤ X} Λ(n) * n^{-s}` on `ℂ`. -/
@@ -99,12 +101,12 @@ noncomputable def truncDirichletLogDeriv (X : ℝ) (s : ℂ) : ℂ :=
 
 /-- Definitional unfolding of `truncDirichletLogDeriv`. -/
 theorem truncDirichletLogDeriv_def (X : ℝ) (s : ℂ) : truncDirichletLogDeriv X s =
-    ∑ n ∈ Finset.Icc 1 ⌊X⌋₊, (ArithmeticFunction.vonMangoldt n : ℂ) * (n : ℂ) ^ (-s) := rfl
+    ∑ n ∈ Finset.Icc 1 ⌊X⌋₊, (ArithmeticFunction.vonMangoldt n : ℂ) * (n : ℂ) ^ (-s) := by rfl
 
 /-- Pointwise evaluation of `truncDirichletLogDeriv`. -/
 @[simp, grind =]
 theorem truncDirichletLogDeriv_apply (X : ℝ) (s : ℂ) : truncDirichletLogDeriv X s =
-    ∑ n ∈ Finset.Icc 1 ⌊X⌋₊, (ArithmeticFunction.vonMangoldt n : ℂ) * (n : ℂ) ^ (-s) := rfl
+    ∑ n ∈ Finset.Icc 1 ⌊X⌋₊, (ArithmeticFunction.vonMangoldt n : ℂ) * (n : ℂ) ^ (-s) := by rfl
 
 /-- On the critical line `σ = 1 / 2`, the real part of `offCriticalPrimeSymbol X (1 / 2) ξ`
 equals `truncPrimeSymbol X ξ`. -/
@@ -139,7 +141,7 @@ theorem re_offCriticalPrimeSymbol_half (X ξ : ℝ) :
 /-- Evaluation of `truncDirichletLogDeriv X` at `σ + ξ * I` equals `offCriticalPrimeSymbol`. -/
 theorem truncDirichletLogDeriv_add_mul_I (X σ ξ : ℝ) :
     truncDirichletLogDeriv X ((σ : ℂ) + (ξ : ℂ) * Complex.I) =
-      offCriticalPrimeSymbol X σ ξ := rfl
+      offCriticalPrimeSymbol X σ ξ := by rfl
 
 /-- For every cutoff `X : ℝ`, `truncDirichletLogDeriv X` is entire on `ℂ` (having no poles, in
 contrast to `-ζ'(s) / ζ(s)`). -/
@@ -192,12 +194,12 @@ noncomputable def intervalFourier (a : ℝ) (v : ℝ → ℂ) (ξ : ℝ) : ℂ :
 
 /-- Definitional unfolding of `intervalFourier`. -/
 theorem intervalFourier_def (a : ℝ) (v : ℝ → ℂ) (ξ : ℝ) : intervalFourier a v ξ =
-    ∫ x in (-a)..a, v x * Complex.exp (-Complex.I * (ξ : ℂ) * (x : ℂ)) := rfl
+    ∫ x in (-a)..a, v x * Complex.exp (-Complex.I * (ξ : ℂ) * (x : ℂ)) := by rfl
 
 /-- Pointwise evaluation of `intervalFourier`. -/
 @[simp, grind =]
 theorem intervalFourier_apply (a : ℝ) (v : ℝ → ℂ) (ξ : ℝ) : intervalFourier a v ξ =
-    ∫ x in (-a)..a, v x * Complex.exp (-Complex.I * (ξ : ℂ) * (x : ℂ)) := rfl
+    ∫ x in (-a)..a, v x * Complex.exp (-Complex.I * (ξ : ℂ) * (x : ℂ)) := by rfl
 
 /-- Extension by zero of `v : ℝ → ℂ` outside `[-a, a]`. -/
 noncomputable def zeroExtend (a : ℝ) (v : ℝ → ℂ) : ℝ → ℂ :=
@@ -205,12 +207,12 @@ noncomputable def zeroExtend (a : ℝ) (v : ℝ → ℂ) : ℝ → ℂ :=
 
 /-- Definitional unfolding of `zeroExtend`. -/
 theorem zeroExtend_def (a : ℝ) (v : ℝ → ℂ) :
-    zeroExtend a v = Set.indicator (Set.Icc (-a) a) v := rfl
+    zeroExtend a v = Set.indicator (Set.Icc (-a) a) v := by rfl
 
 /-- Pointwise evaluation of `zeroExtend`. -/
 @[simp, grind =]
 theorem zeroExtend_apply (a : ℝ) (v : ℝ → ℂ) (x : ℝ) :
-    zeroExtend a v x = Set.indicator (Set.Icc (-a) a) v x := rfl
+    zeroExtend a v x = Set.indicator (Set.Icc (-a) a) v x := by rfl
 
 /-- Continuity of the zero extension `zeroExtend a v` for `v ∈ H₀¹(-a, a; ℂ)`. -/
 theorem continuous_zeroExtend {a : ℝ} (ha : 0 < a) {v : ℝ → ℂ}

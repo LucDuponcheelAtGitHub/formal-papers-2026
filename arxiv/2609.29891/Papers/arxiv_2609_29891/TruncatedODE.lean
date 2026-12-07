@@ -2,7 +2,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Jens Scholten,
    "Long Time Behaviour of the Two-Component Becker--Döring System",
-   arXiv:2609.29891 (v1), https://arxiv.org/abs/2609.29891v1.
+   arXiv:2609.29891 (v2), https://arxiv.org/abs/2609.29891v2.
    Original paper copyright (c) 2026 Jens Scholten, licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see Section 5 of https://creativecommons.org/licenses/by/4.0/legalcode).
@@ -49,7 +49,7 @@ and establishes their fundamental a priori properties under standard Lean axioms
 None.
 -/
 
-@[expose] public section
+public section
 
 open scoped NNReal
 
@@ -58,6 +58,7 @@ namespace Papers.arxiv_2609_29891
 /-! ### Truncated Fluxes, Right-Hand Side, and Weak Form Identity -/
 
 /-- Truncated Type I flux at $p \in \Omega$, cut off to zero outside `omegaLe (N - 1)`. -/
+@[expose]
 def truncFluxR (a b : ℕ × ℕ → ℝ) (N : ℕ) (c : ℕ × ℕ → ℝ) (p : ℕ × ℕ) : ℝ :=
   if p ∈ omegaLe (N - 1) then fluxR a b c p else 0
 
@@ -65,6 +66,7 @@ lemma truncFluxR_def (a b : ℕ × ℕ → ℝ) (N : ℕ) (c : ℕ × ℕ → �
     truncFluxR a b N c p = if p ∈ omegaLe (N - 1) then fluxR a b c p else 0 := rfl
 
 /-- Truncated Type II flux at $p \in \Omega$, cut off to zero outside `omegaLe (N - 1)`. -/
+@[expose]
 def truncFluxS (aDot bDot : ℕ × ℕ → ℝ) (N : ℕ) (c : ℕ × ℕ → ℝ) (p : ℕ × ℕ) : ℝ :=
   if p ∈ omegaLe (N - 1) then fluxS aDot bDot c p else 0
 
@@ -72,6 +74,7 @@ lemma truncFluxS_def (aDot bDot : ℕ × ℕ → ℝ) (N : ℕ) (c : ℕ × ℕ 
     truncFluxS aDot bDot N c p = if p ∈ omegaLe (N - 1) then fluxS aDot bDot c p else 0 := rfl
 
 /-- Right-hand side of the $N$-truncated two-component Becker--Döring ODE at cluster $p$. -/
+@[expose]
 def truncRHS (a aDot b bDot : ℕ × ℕ → ℝ) (N : ℕ) (c : ℕ × ℕ → ℝ) (p : ℕ × ℕ) : ℝ :=
   if p = (1, 0) then
     -(truncFluxR a b N c (1, 0) + truncFluxS aDot bDot N c (1, 0) +

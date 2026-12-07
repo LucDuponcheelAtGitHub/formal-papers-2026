@@ -1,5 +1,7 @@
 # Arithmetic Properties Satisfied by a Recent Integer Partition Function of Dombos (`arXiv:2606.17440`)
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Complete Lean 4 (`v4.36.0`, standard Lean axioms only) formalization of the preprint
 *Arithmetic Properties Satisfied by a Recent Integer Partition Function of Dombos* by Robson da Silva
 and James A. Sellers (`arXiv:2606.17440`).
@@ -65,7 +67,7 @@ Lean witnesses and repaired intermediate identities.
 - **Title**: *Arithmetic Properties Satisfied by a Recent Integer Partition Function of Dombos*
 - **Authors**: Robson da Silva and James A. Sellers
 - **Copyright**: Copyright © 2026 Robson da Silva and James A. Sellers (retained under CC BY 4.0)
-- **Source**: https://arxiv.org/abs/2606.17440 (`arXiv:2606.17440`, dated 16 June 2026; staged source file `DombosPartitionCongruences_daSilvaSellers_BSMM_15June2026.tex` without an explicit `vN` suffix)
+- **Source**: https://arxiv.org/abs/2606.17440 (`arXiv:2606.17440v1`, dated 16 June 2026; staged source file `DombosPartitionCongruences_daSilvaSellers_BSMM_15June2026.tex` without an explicit `vN` suffix)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (`CC BY 4.0`), https://creativecommons.org/licenses/by/4.0/ (full legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Pursuant to Section 5 of the CC BY 4.0 license (https://creativecommons.org/licenses/by/4.0/legalcode), the original work is provided "as-is" and "as-available", without warranties or conditions of any kind.
 - **Modifications / Adaptation Notice**: The Lean 4 modules in `Papers/arxiv_2606_17440/`, `Papers/arxiv_2606_17440.lean`, and the accompanying documentation (`README.md`) constitute an AI-generated formalization adapted from the source preprint by translating and proving its mathematical definitions, identities, and theorems in Lean 4. No endorsement by or affiliation with the original authors or copyright holders is implied.

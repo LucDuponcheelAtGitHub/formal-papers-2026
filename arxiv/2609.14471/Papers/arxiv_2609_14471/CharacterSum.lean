@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Qijun Gu, Minh Quang Nguyên, "An explicit
    power-saving bound for Sárközy's Theorem on shifted primes, assuming GRH",
-   arXiv:2609.14471v4, https://arxiv.org/abs/2609.14471. Original paper copyright (c) 2026 the
+   arXiv:2609.14471v2, https://arxiv.org/abs/2609.14471. Original paper copyright (c) 2026 the
    author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided
    without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
    Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
@@ -20,7 +20,7 @@ import Mathlib.NumberTheory.Chebyshev
 import Mathlib.NumberTheory.DirichletCharacter.Orthogonality
 
 /-!
-# Conditional GRH Character-Twisted Prime Sum for `arXiv:2609.14471v4`
+# Conditional GRH Character-Twisted Prime Sum for `arXiv:2609.14471v2`
 
 This module formalizes Appendix A `Lemma A.6` of
 `conditional_paper_v4.tex`, bounding the character-twisted prime sum $\Psi(X, r, n)$ under
@@ -46,7 +46,7 @@ Dirichlet GRH pillar (`PaperLib.DirichletCharacter.generalizedRiemannHypothesis`
 ## Source correspondence
 
 - `conditional_paper_v4.tex`, Appendix A,
-  `\label{lem: character sum}` (lines 1572–1621).
+  Lemma A.6 (lines 1572–1621).
 
 ## Formalization Notes
 
@@ -55,7 +55,7 @@ so `exists_psiCharTwist_bound_of_grh` is stated for $X \ge 2$ while
 `exists_psiCharTwist_bound_nonneg_of_grh` handles all $X \ge 0$ via $\log(2 r \max X 1)$.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2609_14471
 
@@ -64,7 +64,7 @@ open scoped BigOperators
 /-- The character-twisted prime sum
 $\Psi(X, r, n) = \sum_{u \in (\mathbb{Z}/r\mathbb{Z})^\times} e_r(u n)
 \sum_{1 \le m \le \lfloor X \rfloor_+} \Lambda(m)\,e_r(-u m)$. -/
-noncomputable def psiCharTwist (X : ℝ) (r : ℕ) [NeZero r] (n : ℤ) : ℂ :=
+@[expose] noncomputable def psiCharTwist (X : ℝ) (r : ℕ) [NeZero r] (n : ℤ) : ℂ :=
   ∑ u : (ZMod r)ˣ,
     ZMod.stdAddChar ((u : ZMod r) * (n : ZMod r)) *
       ∑ m ∈ Finset.Icc 1 ⌊X⌋₊,

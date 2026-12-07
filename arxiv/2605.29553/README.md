@@ -1,14 +1,16 @@
 # Sharp Threshold for Hamilton Cycles in Randomly Perturbed Sparse Graphs
 
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 ## Source & Attribution
 
 - **Title**: Sharp threshold for Hamilton cycles in randomly perturbed sparse graphs
 - **Authors**: Guorui Ma, Zhifei Yan
 - **Copyright**: Copyright © 2026 Guorui Ma and Zhifei Yan (retained by the original authors)
-- **Source**: [https://arxiv.org/abs/2605.29553](https://arxiv.org/abs/2605.29553) (`arXiv:2605.29553v1`, submitted 29 May 2026; compiled source `HCbbl2.tex`)
+- **Source**: [https://arxiv.org/abs/2605.29553](https://arxiv.org/abs/2605.29553) (`arXiv:2605.29553v2`, submitted 29 May 2026; compiled source `HCbbl2.tex`)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (`CC BY 4.0`), [https://creativecommons.org/licenses/by/4.0/](https://creativecommons.org/licenses/by/4.0/) (legal code: [https://creativecommons.org/licenses/by/4.0/legalcode](https://creativecommons.org/licenses/by/4.0/legalcode))
 - **Disclaimer of Warranties**: The original work and this adapted formalization are provided without warranties of any kind (see Section 5 of the CC BY 4.0 Public License at [https://creativecommons.org/licenses/by/4.0/legalcode](https://creativecommons.org/licenses/by/4.0/legalcode)).
-- **Modifications / Adaptation Notice**: This Lean 4 formalization (`Papers/arxiv_2605_29553.lean`, `Papers/arxiv_2605_29553/*.lean`, and `README.md`) is an AI-generated mathematical translation and formalization adapted from the preprint `arXiv:2605.29553v1`. All mathematical definitions, statements, and proofs have been formalized in Lean 4; no endorsement by or affiliation with the original authors or copyright holders is implied.
+- **Modifications / Adaptation Notice**: This Lean 4 formalization (`Papers/arxiv_2605_29553.lean`, `Papers/arxiv_2605_29553/*.lean`, and `README.md`) is an AI-generated mathematical translation and formalization adapted from the preprint `arXiv:2605.29553v2`. All mathematical definitions, statements, and proofs have been formalized in Lean 4; no endorsement by or affiliation with the original authors or copyright holders is implied.
 
 ## Mathematical Overview & Scope
 
@@ -24,7 +26,7 @@ This formalization establishes the sharp probability threshold for Hamilton cycl
 ### 1. Pósa's Booster Lemma (Lemma 2.1, Section 2)
 
 #### Source Statement
-In Section 2 (lines 192–196 of `HCbbl2.tex` in `arXiv:2605.29553v1`), Lemma 2.1 states:
+In Section 2 (lines 192–196 of `HCbbl2.tex` in `arXiv:2605.29553v2`), Lemma 2.1 states:
 > Let $G$ be a connected non-Hamiltonian graph on $n$ vertices. Suppose that for some integer $k$, $|N_G(X) \setminus X| \ge 2|X|$ for every $X \subseteq V(G)$, $|X| \le k$. Then $G$ has at least $(k + 1)^2 / 2$ boosters.
 
 #### Boundary Cases and Amended Hypotheses

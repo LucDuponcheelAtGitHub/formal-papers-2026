@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Jules Pitcho, "On the existence of
-   Markovian measures on continuous paths", arXiv:2605.29036v4 (v4),
+   Markovian measures on continuous paths", arXiv:2605.29036v2 (v4),
    https://arxiv.org/abs/2605.29036. Original paper copyright (c) 2026 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -21,7 +21,7 @@ import PaperLib.MeasureTheory.Measure.VagueCompactness
 Formalization of Sections 6.2 and 6.3 (`\label{subsec_C_c(R;Z_mu)}`, and
 `\label{subsec_uniform_C_c(R;X_mu)}`, plus the first half of
 `\label{lem_iota*}`) of Jules Pitcho, *On the existence of Markovian measures on continuous paths*
-(`arXiv:2605.29036v4`): uniform continuity and range compactness of the disintegration map
+(`arXiv:2605.29036v2`): uniform continuity and range compactness of the disintegration map
 `disintegrationMap Γ μ` (`δ`) from `MuInvariantMeasure Γ μ` to `C(ℝ, DisintegrationClass Γ μ)`, and
 the compact-convergence space `ContinuousDisintegration Γ μ` (`𝒳_μ`) with its uniformly continuous
 injective canonical maps `canonicalInjection` (`ι`) and `compCanonicalInjection` (`ι*`).
@@ -50,7 +50,7 @@ injective canonical maps `canonicalInjection` (`ι`) and `compCanonicalInjection
 
 ## Source correspondence
 
-Source: `markov_measure_v4.tex` (`arXiv:2605.29036v4`).
+Source: `markov_measure_v4.tex` (`arXiv:2605.29036v2`).
 
 - Section 6.2: `disintegrationAt`,
   `disintegrationMap`, `uniformContinuous_disintegrationMap`,
@@ -66,7 +66,7 @@ Source: `markov_measure_v4.tex` (`arXiv:2605.29036v4`).
 
 ## Formalization Notes
 
-- In `markov_measure_v4.tex` (`arXiv:2605.29036v4`,
+- In `markov_measure_v4.tex` (`arXiv:2605.29036v2`,
   lines 1736–1766),
   `{ℐ_φ ∘ ι : 𝒳_μ → 𝒫(Γ)}_{φ ∈ 𝒯}` is stated to be uniformly equicontinuous by fixing one compact
   `K ⊆ supp μ` and restricting `∫ · φ dμ` to `K` for all `φ ∈ 𝒯`. On `Y = ℝ`, `μ = volume`,

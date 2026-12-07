@@ -1,5 +1,7 @@
 # On Parallel and Batch-Cutting Strategies for Norm-Minimization-Based Convex Vector Optimization
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 - **Author:** Mohammed Alshahrani
 - **Source:** `arXiv:2606.05617v1` (`DOI: 10.1016/j.cam.2026.118013`)
 - **Umbrella module:** `Papers.arxiv_2606_05617` (`Papers/arxiv_2606_05617.lean`)

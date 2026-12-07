@@ -27,20 +27,20 @@ This module formalizes Section 2 and Section 2.1 of the paper:
 1. Repaired holomorphic-functional-calculus conjugation invariance for commutator-constrained
    solutions `commutatorSolSet A Y₀` (`commutatorSolSet_holomorphic_mul`,
    `commutatorSolSet_holomorphic_inv`).
-2. The commutator power expansion `\eqref{mSylAXA}` (`pow_mul_sub_mul_pow`) and Lemma
-   `\label{necesY}` (`\eqref{tY}`, `necesY`).
-3. Theorem `\label{core-nilpotent}` (`\eqref{CN}`, `\eqref{cnA}`, L225): complementary splitting
+2. The commutator power expansion Eq. (8) (`pow_mul_sub_mul_pow`) and
+   Lemma 2.1 (Eq. (5), `necesY`).
+3. Theorem 2.1 (Eqs. (11)–(12), L225): complementary splitting
    $\mathbb{C}^N = \mathcal{N}(A^2) \oplus \mathcal{R}(A^2)$
    (`isCompl_ker_range_sq_of_pow_eq_smul_sq`) and block-diagonal core–nilpotent similarity
    decomposition (`core_nilpotent_decomp`, `core_nilpotent_decomp_fin`).
 4. Block-matrix reduction (`mem_commutatorSolSet_conj_submatrix_iff`,
-   `mem_ybmeSolSet_fromBlocks_iff`, `commutator_fromBlocks_eq_iff`), Theorem `\label{nil_inv_Syl}`
+   `mem_ybmeSolSet_fromBlocks_iff`, `commutator_fromBlocks_eq_iff`), Theorem 2.2
    (`nil_inv_Syl_left`, `nil_inv_Syl_right`), and the off-diagonal solutions `hatY₂`
    (`hatY₂_def`, `hatY₂_eq`, `hatY₂_zero`, `sylvester_eq_iff_eq_hatY₂`, `eq_hatY₂_of_sylvester`)
    and `hatY₃` (`hatY₃_def`, `hatY₃_eq`, `hatY₃_zero`, `sylvester_eq_iff_eq_hatY₃`,
    `eq_hatY₃_of_sylvester`).
-5. Lemma `\label{necesY1Y4}` (`necesY1Y4_nil`, `necesY1Y4_inv_tY2`, `necesY1Y4_inv`, `necesY1Y4`,
-   `necesY1Y4_of_sqc`) and the reduced system `\eqref{XYsystem}`
+5. Lemma 2.2 (`necesY1Y4_nil`, `necesY1Y4_inv_tY2`, `necesY1Y4_inv`, `necesY1Y4`,
+   `necesY1Y4_of_sqc`) and the reduced system Eq. (27)
    (`mem_commutatorSolSet_fromBlocks_iff`).
 
 ## Source correspondence
@@ -48,20 +48,20 @@ This module formalizes Section 2 and Section 2.1 of the paper:
 * `Djordjevic_Dincic_Djuric-Manuscript.tex`:
   - Section 2 Corollary (L135–143, repaired): `commutatorSolSet_holomorphic_inv`,
     `commutatorSolSet_holomorphic_mul`.
-  - `\eqref{mSylAXA}` and Lemma `\label{necesY}` (`\eqref{tY}`): `pow_mul_sub_mul_pow`, `necesY`.
-  - Theorem `\label{core-nilpotent}` (`\eqref{CN}`, `\eqref{cnA}`, L225):
+  - Eq. (8) and Lemma 2.1 (Eq. (5)): `pow_mul_sub_mul_pow`, `necesY`.
+  - Theorem 2.1 (Eqs. (11)–(12), L225):
     `isCompl_ker_range_sq_of_pow_eq_smul_sq`, `core_nilpotent_decomp`,
     `core_nilpotent_decomp_fin`.
-  - `\eqref{system}`, `\eqref{AXXAYmat}`, `\eqref{Sylsystem}`:
+  - Eq. (14), Eq. (16), Eq. (17):
     `mem_commutatorSolSet_conj_submatrix_iff`, `mem_ybmeSolSet_fromBlocks_iff`,
     `commutator_fromBlocks_eq_iff`.
-  - Theorem `\label{nil_inv_Syl}` and `\eqref{X2series}`–`\eqref{X3}`:
+  - Theorem 2.2 and Eqs. (18)–(21):
     `nil_inv_Syl_left`, `nil_inv_Syl_right`, `hatY₂`, `hatY₂_def`, `hatY₂_eq`, `hatY₂_zero`,
     `hatY₃`, `hatY₃_def`, `hatY₃_eq`, `hatY₃_zero`, `sylvester_eq_iff_eq_hatY₂`,
     `eq_hatY₂_of_sylvester`, `sylvester_eq_iff_eq_hatY₃`, `eq_hatY₃_of_sylvester`.
-  - Lemma `\label{necesY1Y4}` (`\eqref{A1Y1=Y1A1}`–`\eqref{0tY2}`):
+  - Lemma 2.2 (Eqs. (22)–(25)):
     `necesY1Y4_nil`, `necesY1Y4_inv_tY2`, `necesY1Y4_inv`, `necesY1Y4`, `necesY1Y4_of_sqc`.
-  - `\eqref{XYsystem}`: `mem_commutatorSolSet_fromBlocks_iff`.
+  - Eq. (27): `mem_commutatorSolSet_fromBlocks_iff`.
 
 ## Formalization notes
 
@@ -211,7 +211,7 @@ end HolomorphicConjugation
 
 section NecessaryY
 
-/-- Standard commutator power expansion `\eqref{mSylAXA}`: if `A * M - M * A = C`, then for
+/-- Standard commutator power expansion Eq. (8): if `A * M - M * A = C`, then for
 every `k : ℕ`, `A ^ k * M - M * A ^ k = ∑ s ∈ Finset.range k, A ^ s * C * A ^ (k - 1 - s)`. -/
 theorem pow_mul_sub_mul_pow {m R : Type*} [Fintype m] [DecidableEq m] [Ring R]
     {A M C : Matrix m m R} (hC : A * M - M * A = C) (k : ℕ) :
@@ -230,7 +230,7 @@ theorem pow_mul_sub_mul_pow {m R : Type*} [Fintype m] [DecidableEq m] [Ring R]
     refine Finset.sum_congr rfl fun s _ ↦ ?_
     rw [pow_succ', Nat.sub_sub, Nat.add_comm 1 s]; simp only [Matrix.mul_assoc]
 
-/-- Lemma `\label{necesY}` (`\eqref{tY}`): if `2 < n`, `A ^ n = t • A ^ 2`, and
+/-- Lemma 2.1 (Eq. (5)): if `2 < n`, `A ^ n = t • A ^ 2`, and
 `A * X - X * A = Y`, then
 `t • (A * Y * A) = ∑ s ∈ Finset.Icc 1 (n - 1), A ^ s * Y * A ^ (n - s)`.
 (The source statement also includes `t ≠ 0`, which is not needed for this algebraic identity.)
@@ -297,7 +297,7 @@ private lemma range_mulVecLin_cubed_eq {m 𝕜 : Type*} [Fintype m] [DecidableEq
       show 3 + (n - 3) = n by omega, hA, Matrix.smul_mulVec, smul_smul, inv_mul_cancel₀ ht,
       one_smul]
 
-/-- Complementary splitting `\eqref{CN}` in Theorem `\label{core-nilpotent}`: if `2 < n`, `t ≠ 0`,
+/-- Complementary splitting Eq. (11) in Theorem 2.1: if `2 < n`, `t ≠ 0`,
 and `A ^ n = t • A ^ 2`, then `ker (A ^ 2)` and `range (A ^ 2)` are complementary subspaces. -/
 theorem isCompl_ker_range_sq_of_pow_eq_smul_sq {m 𝕜 : Type*} [Fintype m] [DecidableEq m]
     [Field 𝕜] {A : Matrix m m 𝕜} {n : ℕ} {t : 𝕜} (hn : 2 < n) (ht : t ≠ 0)
@@ -474,7 +474,7 @@ private lemma core_nilpotent_decomp_of_equiv {m 𝕜 : Type*} [Fintype m] [Decid
       Set.sdiff_singleton_eq_self h0_not_mem]
   exact ⟨Q, A₁, A₂, hQunit, hA₁_sq, hA₂_unit, hsubmat, hA₂_sqc, hA₂_pow, hspec⟩
 
-/-- Theorem `\label{core-nilpotent}` (`\eqref{CN}`, `\eqref{cnA}`, and L225): for any
+/-- Theorem 2.1 (Eq. (11), Eq. (12), and L225): for any
 square-cyclic matrix `A` (`A ^ n = t • A ^ 2` with `2 < n` and `t ≠ 0`), there exist
 `N₁ = dim ker (A ^ 2)`, `N₂ = dim range (A ^ 2)`, a block-splitting equivalence
 `e : Fin N₁ ⊕ Fin N₂ ≃ m`, an invertible matrix `Q`, a nilpotent block `A₁` (`A₁ ^ 2 = 0`), and
@@ -500,7 +500,7 @@ theorem core_nilpotent_decomp {m 𝕜 : Type*} [Fintype m] [DecidableEq m] [Fiel
     core_nilpotent_decomp_of_equiv hn ht hA e
   exact ⟨_, _, e, Q, A₁, A₂, rfl, rfl, hQ, hA₁, hA₂, hsub, hsqc, hpow, hspec⟩
 
-/-- Specialization of Theorem `\label{core-nilpotent}` to `m = Fin N` using the canonical block
+/-- Specialization of Theorem 2.1 to `m = Fin N` using the canonical block
 identification `finSumFinEquiv.trans (finCongr hN)`. -/
 theorem core_nilpotent_decomp_fin {N : ℕ} {𝕜 : Type*} [Field 𝕜]
     {A : Matrix (Fin N) (Fin N) 𝕜} {n : ℕ} {t : 𝕜} (hn : 2 < n) (ht : t ≠ 0)
@@ -528,7 +528,7 @@ end CoreNilpotent
 section BlockReduction
 
 /-- Similarity and reindexing preserve membership in `commutatorSolSet`, matching the WLOG
-block-diagonal reduction in `\eqref{cnA}`–`\eqref{cnX}`. -/
+block-diagonal reduction in Eqs. (12)–(13). -/
 theorem mem_commutatorSolSet_conj_submatrix_iff {m n R : Type*} [Fintype m] [DecidableEq m]
     [Fintype n] [CommRing R] {Q A Y X : Matrix m m R} (hQ : IsUnit Q) (e : n ≃ m) :
     (Q⁻¹ * X * Q).submatrix e e ∈
@@ -546,7 +546,7 @@ theorem mem_commutatorSolSet_conj_submatrix_iff {m n R : Type*} [Fintype m] [Dec
     show ∀ M N : Matrix m m R, M.submatrix e e = N.submatrix e e ↔ M = N from
       fun _ _ ↦ ⟨fun h ↦ hinj h, fun h ↦ by rw [h]⟩]
 
-/-- Block-matrix expansion `\eqref{system}` of the homogeneous Yang–Baxter equation
+/-- Block-matrix expansion Eq. (14) of the homogeneous Yang–Baxter equation
 `A * X * A = X * A * X` for `A = fromBlocks A₁ 0 0 A₂` and `X = fromBlocks X₁ X₂ X₃ X₄`. -/
 theorem mem_ybmeSolSet_fromBlocks_iff {n p R : Type*} [Fintype n] [Fintype p] [Semiring R]
     {A₁ : Matrix n n R} {A₂ : Matrix p p R}
@@ -560,7 +560,7 @@ theorem mem_ybmeSolSet_fromBlocks_iff {n p R : Type*} [Fintype n] [Fintype p] [S
   simp only [fromBlocks_multiply, Matrix.mul_zero, Matrix.zero_mul, add_zero, zero_add]
   exact Matrix.fromBlocks_inj
 
-/-- Block-matrix expansion `\eqref{AXXAYmat}` / `\eqref{Sylsystem}` of the commutator equation
+/-- Block-matrix expansion Eq. (16) / Eq. (17) of the commutator equation
 `A * X - X * A = Y` for block-diagonal `A = fromBlocks A₁ 0 0 A₂`. -/
 theorem commutator_fromBlocks_eq_iff {n p R : Type*} [Fintype n] [Fintype p] [Ring R]
     {A₁ : Matrix n n R} {A₂ : Matrix p p R}
@@ -580,7 +580,7 @@ theorem commutator_fromBlocks_eq_iff {n p R : Type*} [Fintype n] [Fintype p] [Ri
   simp only [fromBlocks_multiply, Matrix.mul_zero, Matrix.zero_mul, add_zero, zero_add, hsub]
   exact Matrix.fromBlocks_inj
 
-/-- Theorem `\label{nil_inv_Syl}` (i): when `T` is invertible and `L ^ 2 = 0`, the Sylvester
+/-- Theorem 2.2 (i): when `T` is invertible and `L ^ 2 = 0`, the Sylvester
 equation `T * Z - Z * L = D` holds if and only if `Z = T⁻¹ * (D + T⁻¹ * D * L)`. -/
 theorem nil_inv_Syl_left {r l R : Type*} [Fintype r] [Fintype l]
     [DecidableEq r] [DecidableEq l] [CommRing R]
@@ -604,7 +604,7 @@ theorem nil_inv_Syl_left {r l R : Type*} [Fintype r] [Fintype l]
     simp only [Matrix.mul_add, Matrix.add_mul, Matrix.mul_assoc, ← sq L, hL, Matrix.mul_zero,
       add_zero, add_sub_cancel_right]
 
-/-- Theorem `\label{nil_inv_Syl}` (ii): when `L` is invertible and `T ^ 2 = 0`, the Sylvester
+/-- Theorem 2.2 (ii): when `L` is invertible and `T ^ 2 = 0`, the Sylvester
 equation `T * Z - Z * L = D` holds if and only if `Z = -(D + T * D * L⁻¹) * L⁻¹`. -/
 theorem nil_inv_Syl_right {r l R : Type*} [Fintype r] [Fintype l]
     [DecidableEq r] [DecidableEq l] [CommRing R]
@@ -632,7 +632,7 @@ theorem nil_inv_Syl_right {r l R : Type*} [Fintype r] [Fintype l]
       rw [Matrix.mul_assoc, hLinvL, Matrix.mul_one]]
     abel
 
-/-- Canonical unique solution `\eqref{X2series}` / `\eqref{X2}` for `X₂` in terms of `Y₂` from
+/-- Canonical unique solution Eq. (18) / Eq. (20) for `X₂` in terms of `Y₂` from
 `A₁ * X₂ - X₂ * A₂ = Y₂`: `hatY₂ A₁ A₂ Y₂ = -(Y₂ + A₁ * Y₂ * A₂⁻¹) * A₂⁻¹`. -/
 @[expose]
 noncomputable def hatY₂ {n p R : Type*} [Fintype n] [Fintype p] [DecidableEq p] [CommRing R]
@@ -658,7 +658,7 @@ theorem hatY₂_zero {n p R : Type*} [Fintype n] [Fintype p] [DecidableEq p] [Co
     hatY₂ A₁ A₂ 0 = 0 := by
   simp [hatY₂]
 
-/-- Canonical unique solution `\eqref{X3series}` / `\eqref{X3}` for `X₃` in terms of `Y₃` from
+/-- Canonical unique solution Eq. (19) / Eq. (21) for `X₃` in terms of `Y₃` from
 `A₂ * X₃ - X₃ * A₁ = Y₃`: `hatY₃ A₁ A₂ Y₃ = A₂⁻¹ * (Y₃ + A₂⁻¹ * Y₃ * A₁)`. -/
 @[expose]
 noncomputable def hatY₃ {n p R : Type*} [Fintype n] [Fintype p] [DecidableEq p] [CommRing R]
@@ -722,7 +722,7 @@ end BlockReduction
 
 section NecessaryY1Y4AndReducedSystem
 
-/-- Nilpotent part (`\eqref{A1Y1=Y1A1}` and `\eqref{A1Y1A1}`) of Lemma `\label{necesY1Y4}`: if
+/-- Nilpotent part (Eq. (22) and Eq. (23)) of Lemma 2.2: if
 `A₁ ^ 2 = 0` and `A₁ * X₁ - X₁ * A₁ = Y₁`, then `A₁ * Y₁ + Y₁ * A₁ = 0` and `A₁ * Y₁ * A₁ = 0`.
 -/
 theorem necesY1Y4_nil {n R : Type*} [Fintype n] [DecidableEq n] [Ring R]
@@ -736,7 +736,7 @@ theorem necesY1Y4_nil {n R : Type*} [Fintype n] [DecidableEq n] [Ring R]
   refine ⟨by rw [hL, hR, neg_add_cancel], ?_⟩
   rw [hL, Matrix.neg_mul, Matrix.mul_assoc, ← sq, hA₁, Matrix.mul_zero, neg_zero]
 
-/-- Equation `\eqref{tY2}` of Lemma `\label{necesY1Y4}`: if `A₂` is invertible, `2 < n`,
+/-- Eq. (24) of Lemma 2.2: if `A₂` is invertible, `2 < n`,
 `A₂ ^ n = t • A₂ ^ 2`, and `A₂ * X₄ - X₄ * A₂ = Y₄`, then
 `t • Y₄ = ∑ s ∈ Finset.range (n - 1), A₂ ^ s * Y₄ * A₂ ^ (n - 2 - s)`.
 (Does not require `t ≠ 0`.) -/
@@ -768,7 +768,7 @@ theorem necesY1Y4_inv_tY2 {p R : Type*} [Fintype p] [DecidableEq p] [CommRing R]
   simp only [Matrix.mul_assoc] at *
   rw [← Matrix.mul_assoc A₂⁻¹ (A₂ ^ s), hs1, hs2]
 
-/-- Invertible part (`\eqref{tY2}` and `\eqref{0tY2}`) of Lemma `\label{necesY1Y4}`: if `A₂` is
+/-- Invertible part (Eq. (24) and Eq. (25)) of Lemma 2.2: if `A₂` is
 invertible, `2 < n`, `t ≠ 0`, `A₂ ^ n = t • A₂ ^ 2`, and `A₂ * X₄ - X₄ * A₂ = Y₄`, then both
 `t • Y₄ = ∑ s ∈ Finset.range (n - 1), A₂ ^ s * Y₄ * A₂ ^ (n - 2 - s)` and
 `0 = Y₄ + ∑ s ∈ Finset.Icc 1 (n - 3), A₂ ^ s * Y₄ * (A₂⁻¹) ^ s` hold. -/
@@ -820,8 +820,8 @@ theorem necesY1Y4_inv {p R : Type*} [Fintype p] [DecidableEq p] [Field R]
     simpa [sub_self, add_sub_cancel_left] using congrArg (fun M ↦ M - t • Y₄) htY₂
   simpa [smul_smul, inv_mul_cancel₀ ht, one_smul] using congrArg (fun M ↦ t⁻¹ • M) ht_zero
 
-/-- Lemma `\label{necesY1Y4}` on the block decomposition `\eqref{cnA}`, `\eqref{cnX}`,
-`\eqref{Ymat}` with `A₁ ^ 2 = 0`, `IsUnit A₂`, and `A₂ ^ n = t • A₂ ^ 2`. -/
+/-- Lemma 2.2 on the block decomposition Eq. (12), Eq. (13),
+Eq. (15) with `A₁ ^ 2 = 0`, `IsUnit A₂`, and `A₂ ^ n = t • A₂ ^ 2`. -/
 theorem necesY1Y4 {n₁ n₂ R : Type*} [Fintype n₁] [Fintype n₂]
     [DecidableEq n₁] [DecidableEq n₂] [Field R]
     {A₁ : Matrix n₁ n₁ R} {A₂ : Matrix n₂ n₂ R}
@@ -841,7 +841,7 @@ theorem necesY1Y4 {n₁ n₂ R : Type*} [Fintype n₁] [Fintype n₂]
   have hn2 := necesY1Y4_inv hA₂ hn ht hA₂_sqc hY₄
   exact ⟨hn1.1, hn1.2, hn2.1, hn2.2⟩
 
-/-- Variant of Lemma `\label{necesY1Y4}` deriving `A₂ ^ n = t • A₂ ^ 2` directly from the
+/-- Variant of Lemma 2.2 deriving `A₂ ^ n = t • A₂ ^ 2` directly from the
 square-cyclic condition on the block matrix `fromBlocks A₁ 0 0 A₂`. -/
 theorem necesY1Y4_of_sqc {n₁ n₂ R : Type*} [Fintype n₁] [Fintype n₂]
     [DecidableEq n₁] [DecidableEq n₂] [Field R]
@@ -862,7 +862,7 @@ theorem necesY1Y4_of_sqc {n₁ n₂ R : Type*} [Fintype n₁] [Fintype n₂]
       Matrix.fromBlocks_inj] at hA_sqc
     exact hA_sqc.2.2.2) hY
 
-/-- Full reduction `\eqref{XYsystem}` of `commutatorSolSet (fromBlocks A₁ 0 0 A₂)
+/-- Full reduction Eq. (27) of `commutatorSolSet (fromBlocks A₁ 0 0 A₂)
 (fromBlocks Y₁ Y₂ Y₃ Y₄)` when `A₁ ^ 2 = 0` and `IsUnit A₂`. -/
 theorem mem_commutatorSolSet_fromBlocks_iff {n₁ n₂ R : Type*} [Fintype n₁] [Fintype n₂]
     [DecidableEq n₁] [DecidableEq n₂] [CommRing R]

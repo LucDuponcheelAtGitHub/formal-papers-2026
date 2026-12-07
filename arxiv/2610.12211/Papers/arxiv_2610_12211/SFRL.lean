@@ -20,8 +20,8 @@ import TauCeti.Probability.ProbabilityMassFunction.Finite
 /-!
 # Proposition 5 Upper Bound: Logarithmic Call Excess and Chromatic-Körner Bound
 
-Formalizes the constructive upper-bound half of Proposition 5 (`\label{prop:general}`, Appendix I
-`\label{app:calls}`) from `arXiv:2610.12211v1` strictly under standard Lean axioms (`propext`,
+Formalizes the constructive upper-bound half of Proposition 5 (Section 2.2, Appendix I)
+from `arXiv:2610.12211v1` strictly under standard Lean axioms (`propext`,
 `Classical.choice`, `Quot.sound`):
 - Two-point LP support reduction `two_point_coverage_entropy` and zero-error 1-point
   specialization `one_point_coverage_entropy`.

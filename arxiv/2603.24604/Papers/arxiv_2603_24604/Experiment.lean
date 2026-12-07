@@ -1,7 +1,7 @@
 module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Matteo Nerini, Xuekang Liu, Bruno Clerckx,
-   "Analog Computing with Hybrid Couplers and Phase Shifters", arXiv:2603.24604 (v1),
+   "Analog Computing with Hybrid Couplers and Phase Shifters", arXiv:2603.24604 (v2),
    https://arxiv.org/abs/2603.24604. Original paper copyright (c) 2026 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -21,7 +21,7 @@ Monte Carlo error statistics, global phase calibration, vector-based multiport c
 objective, closed-form least-squares initialization, multi-start selection, and analog physical
 realizability from Section IX of *"Analog Computing with Hybrid
 Couplers and Phase Shifters"* by Matteo Nerini, Xuekang Liu, and Bruno Clerckx
-(`arXiv:2603.24604v1`), in Lean with standard Lean axioms.
+(`arXiv:2603.24604v2`), in Lean with standard Lean axioms.
 
 ## Main declarations
 - `idealDftOutput`, `rawMeasuredOutput`, `phaseCalibratedOutput`, `tableInputVec`: Ideal DFT

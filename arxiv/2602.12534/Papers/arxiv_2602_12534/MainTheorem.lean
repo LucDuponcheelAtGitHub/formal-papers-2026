@@ -19,7 +19,7 @@ import Mathlib.Analysis.Complex.ExponentialBounds
 
 Formalization of the main parameter estimation theorem (`thm:main`, `main.tex` L366--385) and its
 informal polynomial-regime specialization (`infthm:main`, `main.tex` L125--132) for *Linear
-Regression with Unknown Truncation Beyond Gaussian Features* (`arXiv:2602.12534v1`), proved under
+Regression with Unknown Truncation Beyond Gaussian Features* (`arXiv:2602.12534v2`), proved under
 standard Lean axioms by composing Phase I positive-only clipped set learning
 (`TruncationSetLearning` and `EndpointExtraction`), the shared Phase II boosted-PSGD driver
 (`PhaseTwoPSGD`), and the explicit complexity schedules (`MainAlgorithm` and `MainSchedule`):

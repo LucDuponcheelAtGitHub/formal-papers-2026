@@ -1,5 +1,7 @@
 # Geometry Conflict: Explaining and Controlling Forgetting in LLM Continual Post-Training (`arXiv:2605.09608v1`)
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 ## Formalization Notes
 
 In Lemma 1 and Theorem 1 (Appendix C), the pairwise weight normalization `w_{ij,t} = ω_{i,t} ω_{j,t} / Z_t` with `∑_{i<j} w_{ij,t} = 1` implicitly requires `Z_t = ∑_{i<j} ω_{i,t} ω_{j,t} > 0`; the Lean statements make this non-degeneracy hypothesis (`hZ : 0 < pairWeightNorm ω`) explicit. No substantive mathematical divergences from `arXiv:2605.09608v1` were required.

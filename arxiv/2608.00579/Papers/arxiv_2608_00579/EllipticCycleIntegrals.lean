@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Artem Alexandrov, "Duck hunting with
-   quantum mechanics", arXiv:2608.00579 (v1), https://arxiv.org/abs/2608.00579v1. Original paper
+   quantum mechanics", arXiv:2608.00579 (v3), https://arxiv.org/abs/2608.00579v3. Original paper
    copyright (c) 2026 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -35,7 +35,7 @@ import TauCeti.Analysis.SpecialFunctions.Trigonometric.Bounds
 This module evaluates the $\alpha$-cycle action integral `rsjHalfAlphaIntegral` across both
 positive-`A` 2FP and `A > 0, B > 0` SFP regimes (including T-duality to Legendre integrals) and
 evaluates the 2FP $\beta$-cycle action integral `rsjBetaIntegral` in Appendix D of
-`main.tex` (`arXiv:2608.00579v1`).
+`main.tex` (`arXiv:2608.00579v3`).
 
 ## Main declarations
 

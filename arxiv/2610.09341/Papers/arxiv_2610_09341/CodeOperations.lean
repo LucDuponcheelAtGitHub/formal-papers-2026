@@ -1,7 +1,7 @@
 module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Bohan Lu, Kenneth R. Brown, "Building codes
-   with transversal CCZ using projective geometry and SAT solvers", arXiv:2610.09341 (v1),
+   with transversal CCZ using projective geometry and SAT solvers", arXiv:2610.09341 (v2),
    https://arxiv.org/abs/2610.09341. Original paper copyright (c) 2026 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -18,7 +18,7 @@ public import TauCeti.InformationTheory.Coding.RowOperations
 # Code Operations, Puncturing, and Candidate Label Search Space
 
 Formalizes Appendix A.2 (`\label{app:exp-facts-generators}`) and Appendix B
-(`\label{app:exp-search}`) of Lu and Brown (`arXiv:2610.09341v1`):
+(`\label{app:exp-search}`) of Lu and Brown (`arXiv:2610.09341v2`):
 
 1. **Code-space characterization of the nine Campbell–Howard conditions**
    (`\label{cor:exp-ch-codes}`): equivalence of `SatisfiesCH K S` with pairwise/triple codeword
@@ -64,7 +64,7 @@ Formalizes Appendix A.2 (`\label{app:exp-facts-generators}`) and Appendix B
 
 ## Source correspondence
 
-* `arXiv:2610.09341v1`:
+* `arXiv:2610.09341v2`:
   * Appendix A.2 (`sections/expedited_appendix_artifacts.tex`): `\label{cor:exp-ch-codes}`,
     `\label{def:exp-puncturing}`, `\label{lem:exp-generator-operations}`,
     `\label{eq:exp-puncture-rank}`.

@@ -1,5 +1,7 @@
 # Asymptotic Subspace Consensus in Dynamic Networks
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of Matthias Függer and Thomas Nowak, *Asymptotic Subspace Consensus in Dynamic Networks* (`arXiv:2602.19121v1`). Every compiled definition, algorithm, lemma, theorem, and corollary in `main.tex` — including the `((π² + 6) / 6) * n + 1` rooted-to-broadcastable bound (Theorem 1), the impossibility theorem (Theorem 2), the codimension-one convergence and volume contraction rate (Theorem 6), the macro-round and arbitrary-round relayed convergence bounds (Corollary 12), the general `d`-to-`(k - 1)` subspace convergence theorem (Theorem 13), and the complete solvability characterization (Corollary 20) — is formalized in `namespace Papers.arxiv_2602_19121` and verified under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`) with zero `sorry`s and zero megatheorem axioms.
 
 ## Source & Attribution

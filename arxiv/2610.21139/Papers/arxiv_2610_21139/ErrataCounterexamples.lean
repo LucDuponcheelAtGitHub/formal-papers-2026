@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Swati Gupta, Tianjiao Li, "When is a better
    LLM worth paying for? Stochastic Optimization with Switching Mixed-Fidelity Oracles",
-   arXiv:2610.21139, https://arxiv.org/abs/2610.21139. Original paper copyright (c) 2026 the
+   arXiv:2610.21139v1, https://arxiv.org/abs/2610.21139. Original paper copyright (c) 2026 the
    author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided
    without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
    Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
@@ -17,27 +17,24 @@ public import Papers.arxiv_2610_21139.BudgetedCost
 # Genuine-Carrier Errata Counterexamples
 
 Compiling, genuine-carrier counterexamples on `EuclideanSpace ℝ (Fin 1)` (satisfying all standing
-paper assumptions) for the compiled source discrepancies documented in
-`Papers/arxiv-2610.21139/README.md` (`## Formalization Notes`) for Swati Gupta and Tianjiao Li,
-*When is a better LLM worth paying for? Stochastic Optimization with Switching Mixed-Fidelity
-Oracles*, `arXiv:2610.21139` (`main_arXiv.tex`), proved under
-standard Lean axioms.
+paper assumptions) for the compiled source discrepancies documented in `README.md`
+(`## Formalization Notes`) for Swati Gupta and Tianjiao Li, *When is a better LLM worth paying
+for? Stochastic Optimization with Switching Mixed-Fidelity Oracles*, `arXiv:2610.21139v1`
+(`main_arXiv.tex`), proved under standard Lean axioms.
 
 ## Main declarations
 
-- `sge_general_recursion_false_without_alpha_one_zero`: Proposition 4
-  (`\label{prop:general_convergence}`, `\eqref{eq:prop_GEM_main_general}`) strictly fails without
-  `\alpha_1 = 0` on `X = Set.univ`, `f(x) = ‖x‖² / 2` (`μ = L = 1`), exact noiseless unbiased
-  oracle, and `k = 3`, `α_1 = 100`.
+- `sge_general_recursion_false_without_alpha_one_zero`: Proposition 4 (`Eq. (A.5)`) strictly
+  fails without `\alpha_1 = 0` on `X = Set.univ`, `f(x) = ‖x‖² / 2` (`μ = L = 1`), exact noiseless
+  unbiased oracle, and `k = 3`, `α_1 = 100`.
 - `biasedSge_both_rates_false_for_large_eta`: both the first and second inequalities of Theorem 1
-  (`\label{thm:sge}`, `\eqref{eq:sge-rate}`) strictly fail simultaneously without an upper bound on
-  `\eta_0` on `X = Set.univ`, `f(x) = ‖x‖² / 2`, `k = 13`, `η_0 = 10000`.
+  (`Eq. (3.2)`) strictly fail simultaneously without an upper bound on `\eta_0` on `X = Set.univ`,
+  `f(x) = ‖x‖² / 2`, `k = 13`, `η_0 = 10000`.
 - `biasedSge_contraction_false_for_large_eta`: Theorem 1's distance-contraction guarantee
-  (`\label{thm:sge}`, `\eqref{sge_contraction}`) also strictly fails without an upper bound on
-  `\eta_0` on `X = Set.univ`, `f(x) = ‖x‖² / 2`, `k = 98 = T^{SGE}(1)`, `η_0 = 1000000`.
+  (`Eq. (3.3)`) also strictly fails without an upper bound on `\eta_0` on `X = Set.univ`,
+  `f(x) = ‖x‖² / 2`, `k = 98 = T^{SGE}(1)`, `η_0 = 1000000`.
 - `budgeted_cost_and_u_shape_false_without_pool_retention`: pool retention, literal Theorem 3
-  (`\label{thm:budgeted-cost}`, `\eqref{eq:budgeted-cost-first}`), and literal Corollary 2
-  (`\label{cor:budgeted-U}`, `\eqref{eq:budgeted-clean-U}`) all strictly fail on
+  (`Eq. (5.33)`), and literal Corollary 2 (`Eq. (5.39)`) all strictly fail on
   `noFalseEliminationEvent` in Proposition 2's regime (`ε = 1 / 8`, `K = 3`, `δ = 5 / 16`,
   `Rrep = 2`) with SGE stage costs (`c = (1/98, 100/98)`) at `B = 10` (`234 < 311` and
   `276.4 < 311`).
@@ -47,7 +44,7 @@ standard Lean axioms.
 
 ## Formalization notes
 
-See `Papers/arxiv-2610.21139/README.md` (`## Formalization Notes`).
+See `README.md` (`## Formalization Notes`).
 -/
 
 public section
@@ -96,13 +93,12 @@ private lemma sge_quad_step_smul (α η τ : ℕ → ℝ) (t : ℕ) {cx cxp cz :
   rw [sgeX_succ, hz', hx]
   module
 
-/-- Genuine-carrier counterexample showing Proposition 4 (`\label{prop:general_convergence}`,
-`\eqref{eq:prop_GEM_main_general}`) fails without `\alpha_1 = 0`: on `X = Set.univ ⊆ ℝ¹` with
-`f(x) = ‖x‖² / 2` (`μ = L = 1`), exact noiseless unbiased oracle `G_t(u) = g(u) = ∇f(u) = u`,
-`x = 0`, `x₀ = e₀`, `k = 3`, `α_1 = 100`, `α_2 = 1 / 2`, `α_3 = 2 / 3`, `θ_t = t`,
-`τ_t = (t - 1) / 3`, and `(η_1, η_2, η_3, η_4) = (24, 62, 40, 1)`, every stated hypothesis of
-Proposition 4 holds while the right-hand side of `\eqref{eq:prop_GEM_main_general}` is strictly
-less than the left-hand side. -/
+/-- Genuine-carrier counterexample showing Proposition 4 (`Eq. (A.5)`) fails without `\alpha_1 = 0`:
+on `X = Set.univ ⊆ ℝ¹` with `f(x) = ‖x‖² / 2` (`μ = L = 1`), exact noiseless unbiased oracle
+`G_t(u) = g(u) = ∇f(u) = u`, `x = 0`, `x₀ = e₀`, `k = 3`, `α_1 = 100`, `α_2 = 1 / 2`, `α_3 = 2 / 3`,
+`θ_t = t`, `τ_t = (t - 1) / 3`, and `(η_1, η_2, η_3, η_4) = (24, 62, 40, 1)`, every stated
+hypothesis of Proposition 4 holds while the right-hand side of `Eq. (A.5)` is strictly less than
+the left-hand side. -/
 theorem sge_general_recursion_false_without_alpha_one_zero :
     let X : Set (EuclideanSpace ℝ (Fin 1)) := Set.univ
     let f : EuclideanSpace ℝ (Fin 1) → ℝ := fun x ↦ (1 / 2 : ℝ) * ‖x - 0‖ ^ 2
@@ -239,12 +235,12 @@ theorem sge_general_recursion_false_without_alpha_one_zero :
 
 end PropTwoCounterexample
 
-/-! ### 2. Theorem 1 counterexample (both inequalities of `\eqref{eq:sge-rate}`) -/
+/-! ### 2. Theorem 1 counterexample (both inequalities of `Eq. (3.2)`) -/
 
 section TheoremOneCounterexample
 
 /-- Genuine-carrier counterexample showing that BOTH the first and second inequalities of
-Theorem 1 (`\label{thm:sge}`, `\eqref{eq:sge-rate}`) strictly fail simultaneously without an upper
+Theorem 1 (`Eq. (3.2)`) strictly fail simultaneously without an upper
 bound on `η₀`, on `X = Set.univ ⊆ ℝ¹` with `f(x) = ‖x‖² / 2` (`μ = L = 1`, `xStar = 0`,
 `∇f(0) = 0`), the exact noiseless unbiased gradient oracle (`cL = σ_*² = B = 0`), `m = 1`,
 `‖x₀ - xStar‖ = 1`, `k = 13 ≥ 3`, and `η₀ = 10000 ≥ sgeEtaMin 1 1 0 1`. -/
@@ -381,7 +377,7 @@ private lemma sge_quad_drift_le_contraction {x₀ : EuclideanSpace ℝ (Fin 1)} 
     exact ⟨by dsimp only [xp]; rw [sgeXPrev_succ]; push_cast; linarith, hx_next, hz_next⟩
 
 /-- Genuine-carrier counterexample showing that Theorem 1's distance-contraction guarantee
-(`\label{thm:sge}`, `\eqref{sge_contraction}`) also strictly fails without an upper bound on `η₀`,
+(Theorem 1, `Eq. (3.3)`) also strictly fails without an upper bound on `η₀`,
 on `X = Set.univ ⊆ ℝ¹` with `f(x) = ‖x‖² / 2` (`μ = L = 1`, `xStar = 0`, `∇f(0) = 0`), the exact
 noiseless unbiased gradient oracle (`cL = σ_*² = B = 0`), `m = 1`, `x₀ = e₀` (`‖x₀ - 0‖ = 1`),
 `k = 98 = T^{SGE}(1)` (`3 ≤ k`), and `η₀ = 1000000 ≥ sgeEtaMin 1 1 0 1`. -/
@@ -721,23 +717,6 @@ private lemma certifiedLevel_zero_succ (s : ℕ) :
       rw [projGradMapCanonical_ceF, norm_zero, show s + 1 - 1 = s by omega]
       have := stageRadius_pos zero_lt_one s; positivity)
 
-private lemma seqBlockOutcome_two_eq (s t : ℕ) (lam : Fin 2)
-    (y : EuclideanSpace ℝ (Fin 1)) (ωb : Fin 2 → BlockTrialSpace Unit Unit) :
-    let z0 := blockRun ceContract cePGReduce 1 s t lam y (ωb 0)
-    let l0 := certifiedLevel Set.univ Set.univ_nonempty isClosed_univ convex_univ 1 1 ceF 1 s t z0
-    let z1 := blockRun ceContract cePGReduce 1 s t lam y (ωb 1)
-    let l1 := certifiedLevel Set.univ Set.univ_nonempty isClosed_univ convex_univ 1 1 ceF 1 s t z1
-    let out1 : SeqBlockOutcome 1 :=
-      if l0 = t then ⟨t, z0, 1, true⟩
-      else if s < l0 then ⟨l0, z0, 1, false⟩
-      else ⟨s, y, 1, false⟩
-    seqBlockOutcome Set.univ Set.univ_nonempty isClosed_univ convex_univ 1 1 ceF
-      ceContract cePGReduce 1 s t lam y 2 ωb =
-      if out1.succeeded then out1
-      else if l1 = t then ⟨t, z1, out1.trialsUsed + 1, true⟩
-      else if out1.bestLevel < l1 then ⟨l1, z1, out1.trialsUsed + 1, false⟩
-      else ⟨out1.bestLevel, out1.bestPoint, out1.trialsUsed + 1, false⟩ := rfl
-
 private lemma ce_budgetedRun_trace {B : ℝ} (hB_lo : 3 ≤ B) (hB_hi : B < 100) :
     let br0 : BlockRecord (Fin 2) := ⟨0, 3, 0, Finset.univ, 2, false, .finalTarget⟩
     let br1 : BlockRecord (Fin 2) := ⟨0, 1, 1, {1}, 1, true, .budget⟩
@@ -754,7 +733,8 @@ private lemma ce_budgetedRun_trace {B : ℝ} (hB_lo : 3 ≤ B) (hB_hi : B < 100)
       ceOmega ∈ noFalseEliminationEvent Set.univ Set.univ_nonempty isClosed_univ convex_univ 1 1
         ceF ceContract cePGReduce ceCost B 1 3 2 ceBias ceAdm ceAdm 0 Finset.univ 5 := by
   intro br0 br1 br2 br3 run
-  have hst0 : run 0 (by decide) = ⟨0, 0, Finset.univ, []⟩ := rfl
+  have hst0 : run 0 (by decide) = ⟨0, 0, Finset.univ, []⟩ := by
+    dsimp only [run]; rw [budgetedRun_zero]
   have hbr0_block : ∀ r : Fin 2, blockRun ceContract cePGReduce 1 0 3 0 0 (ceOmega 0 r) = e0 := by
     intro r
     rw [blockRun_def]
@@ -763,14 +743,14 @@ private lemma ce_budgetedRun_trace {B : ℝ} (hB_lo : 3 ≤ B) (hB_hi : B < 100)
     rw [ite_eq_left_iff]; intro h; exfalso; norm_num at h
   have hout0 : seqBlockOutcome Set.univ Set.univ_nonempty isClosed_univ convex_univ 1 1 ceF
       ceContract cePGReduce 1 0 3 0 0 2 (ceOmega 0) = ⟨0, 0, 2, false⟩ := by
-    rw [seqBlockOutcome_two_eq]
+    rw [seqBlockOutcome_two]
     simp [hbr0_block, certifiedLevel_e0_zero_three]
   have hplan0 := planBlock_univ_zero hB_lo
   have herase0 : (Finset.univ : Finset (Fin 2)).erase 0 = {1} := by decide
   have hst1 : run 1 (by decide) = ⟨0, 0, {1}, [br0]⟩ := by
-    change budgetedStep Set.univ Set.univ_nonempty isClosed_univ convex_univ 1 1 ceF ceContract
-      cePGReduce ceCost B 1 3 2 (run 0 (by decide)) (ceOmega 0) = _
-    rw [hst0, budgetedStep_of_active _ _ _ _ _ _ _ _ _ _ _ _ _ _ ⟨by decide, Finset.univ_nonempty⟩]
+    dsimp only [run]; rw [budgetedRun_succ]
+    have hst0' := hst0; dsimp only [run] at hst0'
+    rw [hst0', budgetedStep_of_active _ _ _ _ _ _ _ _ _ _ _ _ _ _ ⟨by decide, Finset.univ_nonempty⟩]
     simp only [selectBlockOracle_univ_zero, hplan0.1, hplan0.2, hout0, Bool.false_eq_true,
       ↓reduceIte, herase0, List.nil_append, br0]
   have hstep1_succ : ∀ (s : ℕ) (hs : s < 3) (blks : List (BlockRecord (Fin 2)))
@@ -786,21 +766,25 @@ private lemma ce_budgetedRun_trace {B : ℝ} (hB_lo : 3 ≤ B) (hB_hi : B < 100)
       intro r; rw [blockRun_def]; simp [cePGReduce]
     have hout_s : seqBlockOutcome Set.univ Set.univ_nonempty isClosed_univ convex_univ 1 1 ceF
         ceContract cePGReduce 1 s (s + 1) 1 0 2 ωb = ⟨s + 1, 0, 1, true⟩ := by
-      rw [seqBlockOutcome_two_eq]
+      rw [seqBlockOutcome_two]
       simp [hbr_s, certifiedLevel_zero_succ]
     simp only [selectBlockOracle_singleton_one, hpl.1, hpl.2, hout_s, ↓reduceIte]
   have hst2 : run 2 (by decide) = ⟨1, 0, {1}, [br0, br1]⟩ := by
-    change budgetedStep _ _ _ _ _ _ _ _ _ _ _ _ _ _ (run 1 (by decide)) (ceOmega 1) = _
-    rw [hst1, hstep1_succ 0 (by decide)]; rfl
+    dsimp only [run]; rw [budgetedRun_succ]
+    have hst1' := hst1; dsimp only [run] at hst1'
+    rw [hst1', hstep1_succ 0 (by decide)]; rfl
   have hst3 : run 3 (by decide) = ⟨2, 0, {1}, [br0, br1, br2]⟩ := by
-    change budgetedStep _ _ _ _ _ _ _ _ _ _ _ _ _ _ (run 2 (by decide)) (ceOmega 2) = _
-    rw [hst2, hstep1_succ 1 (by decide)]; rfl
+    dsimp only [run]; rw [budgetedRun_succ]
+    have hst2' := hst2; dsimp only [run] at hst2'
+    rw [hst2', hstep1_succ 1 (by decide)]; rfl
   have hst4 : run 4 (by decide) = ⟨3, 0, {1}, [br0, br1, br2, br3]⟩ := by
-    change budgetedStep _ _ _ _ _ _ _ _ _ _ _ _ _ _ (run 3 (by decide)) (ceOmega 3) = _
-    rw [hst3, hstep1_succ 2 (by decide)]; rfl
+    dsimp only [run]; rw [budgetedRun_succ]
+    have hst3' := hst3; dsimp only [run] at hst3'
+    rw [hst3', hstep1_succ 2 (by decide)]; rfl
   have hst5 : run 5 (by decide) = ⟨3, 0, {1}, [br0, br1, br2, br3]⟩ := by
-    change budgetedStep _ _ _ _ _ _ _ _ _ _ _ _ _ _ (run 4 (by decide)) (ceOmega 4) = _
-    rw [hst4, budgetedStep_of_inactive _ _ _ _ _ _ _ _ _ _ _ _ _ _ (by simp)]
+    dsimp only [run]; rw [budgetedRun_succ]
+    have hst4' := hst4; dsimp only [run] at hst4'
+    rw [hst4', budgetedStep_of_inactive _ _ _ _ _ _ _ _ _ _ _ _ _ _ (by simp)]
   have hgood : ceOmega ∈ noFalseEliminationEvent Set.univ Set.univ_nonempty isClosed_univ
       convex_univ 1 1 ceF ceContract cePGReduce ceCost B 1 3 2 ceBias ceAdm ceAdm 0 Finset.univ 5 :=
     (mem_noFalseEliminationEvent_iff ..).mpr fun b ↦ by
@@ -894,8 +878,7 @@ private lemma ceCost_eq_sgeStageCost (lam : Fin 2) (k : ℕ) :
   fin_cases lam <;> norm_num [ceCost, cePerQueryCost]
 
 /-- Genuine-carrier counterexample showing that pool retention (`main_arXiv.tex:1730`), literal
-Theorem 3 (`\label{thm:budgeted-cost}`, `\eqref{eq:budgeted-cost-first}`), and literal Corollary 2
-(`\label{cor:budgeted-U}`, `\eqref{eq:budgeted-clean-U}`) all strictly fail on
+Theorem 3 (`Eq. (5.33)`), and literal Corollary 2 (`Eq. (5.39)`) all strictly fail on
 `noFalseEliminationEvent` in Proposition 2's regime when `B > 0`: on `X = Set.univ ⊆ ℝ¹` with
 `f(x) = ‖x‖² / 2` (`μ = L = 1`, `xStar = 0`), two oracles with biases `(3 / 5, 0)`, two-piece SGE
 stage costs `(1, 100)` realized by per-query prices `(1 / 98, 100 / 98)`, `R₀ = 1`, `ε = 1 / 8`
@@ -1004,7 +987,7 @@ theorem budgeted_cost_and_u_shape_false_without_pool_retention :
     norm_num
 
 /-- Genuine-carrier counterexample showing that Corollary 2's optimal-budget bound
-(`\label{cor:budgeted-U}`) at `B^* = budgetedOptimalBudget 1 C_sw^PG ℓ = √51` (`0 < B^* ≤ 102`)
+(Corollary 2) at `B^* = budgetedOptimalBudget 1 C_sw^PG ℓ = √51` (`0 < B^* ≤ 102`)
 also strictly fails on `noFalseEliminationEvent` in Proposition 2's regime (`ε = 1 / 8`, `K = 3`,
 `δ = 5 / 16 ∈ (0, 1)`, `Rrep = 2 ≥ ⌈log₄((K + ℓ) / δ)⌉ = 2`, `C_bad^PG = 1`) with SGE stage costs
 realized by per-query prices `(1 / 98, 100 / 98)` without pool retention

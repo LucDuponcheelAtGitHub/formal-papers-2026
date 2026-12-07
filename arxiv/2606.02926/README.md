@@ -1,5 +1,7 @@
 # Diamonds Are Forever: Stabilization Semantics for Unrestricted Aggregation and Recursion in Logica (`arXiv:2606.02926`)
 
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of Skvortsov, Xia, Garg, Bowers, and Ludäscher, *Diamonds Are Forever: Stabilization Semantics for Unrestricted Aggregation and Recursion in Logica* (`arXiv:2606.02926`), verified under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`) with zero `sorry`s and zero external megatheorems.
 
 **Scope summary:** All compiled definitions, observations, lemmas, theorems, and corollaries of `main.tex` (including Appendix A syntax) are formalized. Three statements require standard hypotheses omitted in the source text (order-monotonicity in the Section 3.6 observation on inflationary systems, and finiteness of `wfsTrue` / `M` in Theorems `thm:wfs` and `thm:stable`), for each of which we include both a compiling counterexample under standard Lean axioms and the sharp repaired theorem. The literal separate-predicate sine/cosine theorem (`thm:sincos`) is disproved under the paper's per-predicate snapshot rewrite semantics (`sincos_separate_not_omegaLimit`), accompanied by a faithfulness witness (`sincos_separate_reaches_euler_grid`) and a proved coupled-predicate version (`sincos_coupled_omegaLimit`).
@@ -13,11 +15,6 @@ Lean 4 formalization of Skvortsov, Xia, Garg, Bowers, and Ludäscher, *Diamonds 
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` are an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
-
-## Refuted Key Results
-
-- **Theorem `thm:sincos`** (`main.tex:693-695`, `arXiv:2606.02926`): Disproved under the paper's literal separate-predicate program (`main.tex:257-261`) and per-predicate snapshot rewrite semantics (`def:logica-system`) by `Papers.arxiv_2606_02926.sincos_separate_not_omegaLimit` (paired with faithfulness/non-vacuity witness `Papers.arxiv_2606_02926.sincos_separate_reaches_euler_grid`, and a repaired single-predicate coupled Euler version `Papers.arxiv_2606_02926.sincos_coupled_omegaLimit`).
-  - Downstream results not formalized (depend on refuted Theorem `thm:sincos`): None.
 
 ## Formalization Notes
 

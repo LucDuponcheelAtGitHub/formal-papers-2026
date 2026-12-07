@@ -55,27 +55,27 @@ All `*_of_rh` conditional companions are proved strictly under standard Lean axi
 ## Source correspondence
 
 * `even_odd_secondary_zeta_values_final.tex`:
-  * `\label{eq:Z2evenintegral}`, `\label{eq:Z2referenceintegral}`:
+  * Eq. (3.4), Eq. (6.9):
     `secondaryZetaReal_two_referenceintegral`
-  * `\label{eq:Z2ordinaryxi}`: `secondaryZetaReal_two_ordinaryxi`
-  * `\label{eq:Z3remainder}`: `secondaryZetaReal_three_remainder`
-  * `\label{eq:Z3xi}`: `secondaryZetaReal_three_xi`
-  * `\label{eq:Z3quick}`, `\label{eq:Z3derivative}`: `secondaryZetaReal_three_derivative`
-  * `\label{eq:Z3ordinaryxi}`: `secondaryZetaReal_three_ordinaryxi`
-  * `\label{eq:Z4evenintegral}`, `\label{eq:Z4referenceintegral}`:
+  * Eq. (6.10): `secondaryZetaReal_two_ordinaryxi`
+  * Eq. (6.11): `secondaryZetaReal_three_remainder`
+  * Eq. (6.12): `secondaryZetaReal_three_xi`
+  * Eq. (5.5), Eq. (6.13): `secondaryZetaReal_three_derivative`
+  * Eq. (6.14): `secondaryZetaReal_three_ordinaryxi`
+  * Eq. (3.5), Eq. (6.16):
     `secondaryZetaReal_four_referenceintegral`
-  * `\label{eq:Z4ordinaryxi}`: `secondaryZetaReal_four_ordinaryxi`
-  * `\label{eq:Z5remainder}`: `secondaryZetaReal_five_remainder`
-  * `\label{eq:Z5xi}`: `secondaryZetaReal_five_xi`
-  * `\label{eq:Z5quick}`, `\label{eq:Z5derivative}`: `secondaryZetaReal_five_derivative`
-  * `\label{eq:Z5ordinaryxi}`: `secondaryZetaReal_five_ordinaryxi`
-  * `\label{eq:Z6evenintegral}`, `\label{eq:Z6referenceintegral}`:
+  * Eq. (6.17): `secondaryZetaReal_four_ordinaryxi`
+  * Eq. (6.18): `secondaryZetaReal_five_remainder`
+  * Eq. (6.19): `secondaryZetaReal_five_xi`
+  * Eq. (5.6), Eq. (6.20): `secondaryZetaReal_five_derivative`
+  * Eq. (6.21): `secondaryZetaReal_five_ordinaryxi`
+  * Eq. (3.6), Eq. (6.23):
     `secondaryZetaReal_six_referenceintegral`
-  * `\label{eq:Z6ordinaryxi}`: `secondaryZetaReal_six_ordinaryxi`
-  * `\label{eq:Z7remainder}`: `secondaryZetaReal_seven_remainder`
-  * `\label{eq:Z7xi}`: `secondaryZetaReal_seven_xi`
-  * `\label{eq:Z7quick}`, `\label{eq:Z7derivative}`: `secondaryZetaReal_seven_derivative`
-  * `\label{eq:Z7ordinaryxi}`: `secondaryZetaReal_seven_ordinaryxi`
+  * Eq. (6.24): `secondaryZetaReal_six_ordinaryxi`
+  * Eq. (6.25): `secondaryZetaReal_seven_remainder`
+  * Eq. (6.26): `secondaryZetaReal_seven_xi`
+  * Eq. (5.7), Eq. (6.27): `secondaryZetaReal_seven_derivative`
+  * Eq. (6.28): `secondaryZetaReal_seven_ordinaryxi`
 
 ## Formalization Notes
 
@@ -96,8 +96,8 @@ private lemma const_mul_setIntegral_Ioi_eq {c₁ c₂ : ℝ} {f g : ℝ → ℝ}
 
 /-! ### 1. Reference integral formulas for $Z(2)$ -/
 
-/-- Convergent derivative integral formula `\label{eq:Z2evenintegral}` /
-`\label{eq:Z2referenceintegral}` for $Z(2)$ (explicit RH hypothesis form):
+/-- Convergent derivative integral formula Eq. (3.4) /
+Eq. (6.9) for $Z(2)$ (explicit RH hypothesis form):
 $Z(2) = \frac{1}{2}\int_0^\infty \left(\frac{L'(x)}{x^2} - \frac{L''(x)}{x}\right)\,\mathrm{d}x$. -/
 theorem secondaryZetaReal_two_referenceintegral_of_rh (hRH : RiemannHypothesis) :
     secondaryZetaReal 2 =
@@ -110,8 +110,8 @@ theorem secondaryZetaReal_two_referenceintegral_of_rh (hRH : RiemannHypothesis) 
   convert Z2_integrand_eq (mem_Ioi.mp hx).ne' using 1
   norm_num
 
-/-- Convergent derivative integral formula `\label{eq:Z2evenintegral}` /
-`\label{eq:Z2referenceintegral}` for $Z(2)$:
+/-- Convergent derivative integral formula Eq. (3.4) /
+Eq. (6.9) for $Z(2)$:
 $Z(2) = \frac{1}{2}\int_0^\infty \left(\frac{L'(x)}{x^2} - \frac{L''(x)}{x}\right)\,\mathrm{d}x$
 (discharging `RiemannHypothesis` via `PaperLib.RiemannZeta.re_eq_half_of_eq_zero`). -/
 theorem secondaryZetaReal_two_referenceintegral :
@@ -120,7 +120,7 @@ theorem secondaryZetaReal_two_referenceintegral :
         (iteratedDeriv 1 centeredLogXi x / x ^ 2 - iteratedDeriv 2 centeredLogXi x / x) :=
   secondaryZetaReal_two_referenceintegral_of_rh PaperLib.RiemannZeta.re_eq_half_of_eq_zero
 
-/-- Ordinary-$\xi$ integral formula `\label{eq:Z2ordinaryxi}` for $Z(2)$ (explicit RH hypothesis
+/-- Ordinary-$\xi$ integral formula Eq. (6.10) for $Z(2)$ (explicit RH hypothesis
 form). -/
 theorem secondaryZetaReal_two_ordinaryxi_of_rh (hRH : RiemannHypothesis) :
     secondaryZetaReal 2 =
@@ -134,7 +134,7 @@ theorem secondaryZetaReal_two_ordinaryxi_of_rh (hRH : RiemannHypothesis) :
   rw [secondaryZetaReal_two_referenceintegral_of_rh hRH]
   exact const_mul_setIntegral_Ioi_eq fun x hx ↦ Z2_ordinaryxi_integrand_eq (mem_Ioi.mp hx).ne'
 
-/-- Ordinary-$\xi$ integral formula `\label{eq:Z2ordinaryxi}` for $Z(2)$ (discharging
+/-- Ordinary-$\xi$ integral formula Eq. (6.10) for $Z(2)$ (discharging
 `RiemannHypothesis` via `PaperLib.RiemannZeta.re_eq_half_of_eq_zero`). -/
 theorem secondaryZetaReal_two_ordinaryxi :
     secondaryZetaReal 2 =
@@ -149,7 +149,7 @@ theorem secondaryZetaReal_two_ordinaryxi :
 
 /-! ### 2. Reference integral formulas for $Z(3)$ -/
 
-/-- Remainder integral formula `\label{eq:Z3remainder}` for $Z(3)$ (explicit RH hypothesis form):
+/-- Remainder integral formula Eq. (6.11) for $Z(3)$ (explicit RH hypothesis form):
 $Z(3) = \frac{3}{\pi}\int_0^\infty \frac{Z(2) x^2 - L(x)}{x^4}\,\mathrm{d}x$. -/
 theorem secondaryZetaReal_three_remainder_of_rh (hRH : RiemannHypothesis) :
     secondaryZetaReal 3 =
@@ -162,7 +162,7 @@ theorem secondaryZetaReal_three_remainder_of_rh (hRH : RiemannHypothesis) :
   convert Z3_remainder_integrand_eq x using 1
   norm_num
 
-/-- Remainder integral formula `\label{eq:Z3remainder}` for $Z(3)$:
+/-- Remainder integral formula Eq. (6.11) for $Z(3)$:
 $Z(3) = \frac{3}{\pi}\int_0^\infty \frac{Z(2) x^2 - L(x)}{x^4}\,\mathrm{d}x$ (discharging
 `RiemannHypothesis` via `PaperLib.RiemannZeta.re_eq_half_of_eq_zero`). -/
 theorem secondaryZetaReal_three_remainder :
@@ -171,7 +171,7 @@ theorem secondaryZetaReal_three_remainder :
         ((secondaryZetaReal 2 * x ^ 2 - centeredLogXi x) / x ^ 4) :=
   secondaryZetaReal_three_remainder_of_rh PaperLib.RiemannZeta.re_eq_half_of_eq_zero
 
-/-- Direct $\xi$-function integral formula `\label{eq:Z3xi}` for $Z(3)$ (explicit RH hypothesis
+/-- Direct $\xi$-function integral formula Eq. (6.12) for $Z(3)$ (explicit RH hypothesis
 form). -/
 theorem secondaryZetaReal_three_xi_of_rh (hRH : RiemannHypothesis) :
     secondaryZetaReal 3 =
@@ -181,7 +181,7 @@ theorem secondaryZetaReal_three_xi_of_rh (hRH : RiemannHypothesis) :
   rw [secondaryZetaReal_three_remainder_of_rh hRH]
   exact const_mul_setIntegral_Ioi_eq fun x _ ↦ Z3_xi_integrand_eq x
 
-/-- Direct $\xi$-function integral formula `\label{eq:Z3xi}` for $Z(3)$ (discharging
+/-- Direct $\xi$-function integral formula Eq. (6.12) for $Z(3)$ (discharging
 `RiemannHypothesis` via `PaperLib.RiemannZeta.re_eq_half_of_eq_zero`). -/
 theorem secondaryZetaReal_three_xi :
     secondaryZetaReal 3 =
@@ -190,7 +190,7 @@ theorem secondaryZetaReal_three_xi :
           Real.log ((riemannXi ((x : ℂ) + 1 / 2)).re / (riemannXi (1 / 2)).re)) / x ^ 4) :=
   secondaryZetaReal_three_xi_of_rh PaperLib.RiemannZeta.re_eq_half_of_eq_zero
 
-/-- Expanded operator integral formula `\label{eq:Z3quick}` / `\label{eq:Z3derivative}`
+/-- Expanded operator integral formula Eq. (5.5) / Eq. (6.13)
 for $Z(3)$ (explicit RH hypothesis form):
 $Z(3) = \frac{1}{\pi}\int_0^\infty \left(\frac{L'(x)}{x^3} - \frac{L''(x)}{x^2}\right)
 \,\mathrm{d}x$. -/
@@ -206,7 +206,7 @@ theorem secondaryZetaReal_three_derivative_of_rh (hRH : RiemannHypothesis) :
   convert Z3_derivative_integrand_eq (mem_Ioi.mp hx).ne' using 1
   norm_num
 
-/-- Expanded operator integral formula `\label{eq:Z3quick}` / `\label{eq:Z3derivative}`
+/-- Expanded operator integral formula Eq. (5.5) / Eq. (6.13)
 for $Z(3)$:
 $Z(3) = \frac{1}{\pi}\int_0^\infty \left(\frac{L'(x)}{x^3} - \frac{L''(x)}{x^2}\right)
 \,\mathrm{d}x$ (discharging `RiemannHypothesis` via
@@ -217,7 +217,7 @@ theorem secondaryZetaReal_three_derivative :
         (iteratedDeriv 1 centeredLogXi x / x ^ 3 - iteratedDeriv 2 centeredLogXi x / x ^ 2) :=
   secondaryZetaReal_three_derivative_of_rh PaperLib.RiemannZeta.re_eq_half_of_eq_zero
 
-/-- Ordinary-$\xi$ integral formula `\label{eq:Z3ordinaryxi}` for $Z(3)$ (explicit RH hypothesis
+/-- Ordinary-$\xi$ integral formula Eq. (6.14) for $Z(3)$ (explicit RH hypothesis
 form). -/
 theorem secondaryZetaReal_three_ordinaryxi_of_rh (hRH : RiemannHypothesis) :
     secondaryZetaReal 3 =
@@ -231,7 +231,7 @@ theorem secondaryZetaReal_three_ordinaryxi_of_rh (hRH : RiemannHypothesis) :
   rw [secondaryZetaReal_three_derivative_of_rh hRH]
   exact const_mul_setIntegral_Ioi_eq fun x hx ↦ Z3_ordinaryxi_integrand_eq (mem_Ioi.mp hx).ne'
 
-/-- Ordinary-$\xi$ integral formula `\label{eq:Z3ordinaryxi}` for $Z(3)$ (discharging
+/-- Ordinary-$\xi$ integral formula Eq. (6.14) for $Z(3)$ (discharging
 `RiemannHypothesis` via `PaperLib.RiemannZeta.re_eq_half_of_eq_zero`). -/
 theorem secondaryZetaReal_three_ordinaryxi :
     secondaryZetaReal 3 =
@@ -246,8 +246,8 @@ theorem secondaryZetaReal_three_ordinaryxi :
 
 /-! ### 3. Reference integral formulas for $Z(4)$ -/
 
-/-- Convergent derivative integral formula `\label{eq:Z4evenintegral}` /
-`\label{eq:Z4referenceintegral}` for $Z(4)$ (explicit RH hypothesis form):
+/-- Convergent derivative integral formula Eq. (3.5) /
+Eq. (6.16) for $Z(4)$ (explicit RH hypothesis form):
 $Z(4) = \frac{1}{4}\int_0^\infty \left(\frac{L'''(x)}{x^2} - \frac{3 L''(x)}{x^3}
 + \frac{3 L'(x)}{x^4}\right)\,\mathrm{d}x$. -/
 theorem secondaryZetaReal_four_referenceintegral_of_rh (hRH : RiemannHypothesis) :
@@ -263,8 +263,8 @@ theorem secondaryZetaReal_four_referenceintegral_of_rh (hRH : RiemannHypothesis)
   convert Z4_integrand_eq (mem_Ioi.mp hx).ne' using 1
   norm_num
 
-/-- Convergent derivative integral formula `\label{eq:Z4evenintegral}` /
-`\label{eq:Z4referenceintegral}` for $Z(4)$:
+/-- Convergent derivative integral formula Eq. (3.5) /
+Eq. (6.16) for $Z(4)$:
 $Z(4) = \frac{1}{4}\int_0^\infty \left(\frac{L'''(x)}{x^2} - \frac{3 L''(x)}{x^3}
 + \frac{3 L'(x)}{x^4}\right)\,\mathrm{d}x$ (discharging `RiemannHypothesis` via
 `PaperLib.RiemannZeta.re_eq_half_of_eq_zero`). -/
@@ -276,7 +276,7 @@ theorem secondaryZetaReal_four_referenceintegral :
           3 * iteratedDeriv 1 centeredLogXi x / x ^ 4) :=
   secondaryZetaReal_four_referenceintegral_of_rh PaperLib.RiemannZeta.re_eq_half_of_eq_zero
 
-/-- Ordinary-$\xi$ integral formula `\label{eq:Z4ordinaryxi}` for $Z(4)$ (explicit RH hypothesis
+/-- Ordinary-$\xi$ integral formula Eq. (6.17) for $Z(4)$ (explicit RH hypothesis
 form). -/
 theorem secondaryZetaReal_four_ordinaryxi_of_rh (hRH : RiemannHypothesis) :
     secondaryZetaReal 4 =
@@ -297,7 +297,7 @@ theorem secondaryZetaReal_four_ordinaryxi_of_rh (hRH : RiemannHypothesis) :
   rw [secondaryZetaReal_four_referenceintegral_of_rh hRH]
   exact const_mul_setIntegral_Ioi_eq fun x hx ↦ Z4_ordinaryxi_integrand_eq (mem_Ioi.mp hx).ne'
 
-/-- Ordinary-$\xi$ integral formula `\label{eq:Z4ordinaryxi}` for $Z(4)$ (discharging
+/-- Ordinary-$\xi$ integral formula Eq. (6.17) for $Z(4)$ (discharging
 `RiemannHypothesis` via `PaperLib.RiemannZeta.re_eq_half_of_eq_zero`). -/
 theorem secondaryZetaReal_four_ordinaryxi :
     secondaryZetaReal 4 =
@@ -319,7 +319,7 @@ theorem secondaryZetaReal_four_ordinaryxi :
 
 /-! ### 4. Reference integral formulas for $Z(5)$ -/
 
-/-- Remainder integral formula `\label{eq:Z5remainder}` for $Z(5)$ (explicit RH hypothesis form):
+/-- Remainder integral formula Eq. (6.18) for $Z(5)$ (explicit RH hypothesis form):
 $Z(5) = \frac{5}{\pi}\int_0^\infty \frac{L(x) - Z(2) x^2 + \tfrac{1}{2} Z(4) x^4}{x^6}
 \,\mathrm{d}x$. -/
 theorem secondaryZetaReal_five_remainder_of_rh (hRH : RiemannHypothesis) :
@@ -335,7 +335,7 @@ theorem secondaryZetaReal_five_remainder_of_rh (hRH : RiemannHypothesis) :
   convert Z5_remainder_integrand_eq x using 1
   norm_num
 
-/-- Remainder integral formula `\label{eq:Z5remainder}` for $Z(5)$:
+/-- Remainder integral formula Eq. (6.18) for $Z(5)$:
 $Z(5) = \frac{5}{\pi}\int_0^\infty \frac{L(x) - Z(2) x^2 + \tfrac{1}{2} Z(4) x^4}{x^6}
 \,\mathrm{d}x$ (discharging `RiemannHypothesis` via
 `PaperLib.RiemannZeta.re_eq_half_of_eq_zero`). -/
@@ -346,7 +346,7 @@ theorem secondaryZetaReal_five_remainder :
           x ^ 6) :=
   secondaryZetaReal_five_remainder_of_rh PaperLib.RiemannZeta.re_eq_half_of_eq_zero
 
-/-- Direct $\xi$-function integral formula `\label{eq:Z5xi}` for $Z(5)$ (explicit RH hypothesis
+/-- Direct $\xi$-function integral formula Eq. (6.19) for $Z(5)$ (explicit RH hypothesis
 form). -/
 theorem secondaryZetaReal_five_xi_of_rh (hRH : RiemannHypothesis) :
     secondaryZetaReal 5 =
@@ -356,7 +356,7 @@ theorem secondaryZetaReal_five_xi_of_rh (hRH : RiemannHypothesis) :
   rw [secondaryZetaReal_five_remainder_of_rh hRH]
   exact const_mul_setIntegral_Ioi_eq fun x _ ↦ Z5_xi_integrand_eq x
 
-/-- Direct $\xi$-function integral formula `\label{eq:Z5xi}` for $Z(5)$ (discharging
+/-- Direct $\xi$-function integral formula Eq. (6.19) for $Z(5)$ (discharging
 `RiemannHypothesis` via `PaperLib.RiemannZeta.re_eq_half_of_eq_zero`). -/
 theorem secondaryZetaReal_five_xi :
     secondaryZetaReal 5 =
@@ -365,7 +365,7 @@ theorem secondaryZetaReal_five_xi :
             secondaryZetaReal 2 * x ^ 2 + 1 / 2 * secondaryZetaReal 4 * x ^ 4) / x ^ 6) :=
   secondaryZetaReal_five_xi_of_rh PaperLib.RiemannZeta.re_eq_half_of_eq_zero
 
-/-- Expanded operator integral formula `\label{eq:Z5quick}` / `\label{eq:Z5derivative}`
+/-- Expanded operator integral formula Eq. (5.6) / Eq. (6.20)
 for $Z(5)$ (explicit RH hypothesis form):
 $Z(5) = \frac{1}{3\pi}\int_0^\infty \left(\frac{L'''(x)}{x^3} - \frac{3 L''(x)}{x^4}
 + \frac{3 L'(x)}{x^5}\right)\,\mathrm{d}x$. -/
@@ -383,7 +383,7 @@ theorem secondaryZetaReal_five_derivative_of_rh (hRH : RiemannHypothesis) :
   convert Z5_derivative_integrand_eq (mem_Ioi.mp hx).ne' using 1
   norm_num
 
-/-- Expanded operator integral formula `\label{eq:Z5quick}` / `\label{eq:Z5derivative}`
+/-- Expanded operator integral formula Eq. (5.6) / Eq. (6.20)
 for $Z(5)$:
 $Z(5) = \frac{1}{3\pi}\int_0^\infty \left(\frac{L'''(x)}{x^3} - \frac{3 L''(x)}{x^4}
 + \frac{3 L'(x)}{x^5}\right)\,\mathrm{d}x$ (discharging `RiemannHypothesis` via
@@ -396,7 +396,7 @@ theorem secondaryZetaReal_five_derivative :
           3 * iteratedDeriv 1 centeredLogXi x / x ^ 5) :=
   secondaryZetaReal_five_derivative_of_rh PaperLib.RiemannZeta.re_eq_half_of_eq_zero
 
-/-- Ordinary-$\xi$ integral formula `\label{eq:Z5ordinaryxi}` for $Z(5)$ (explicit RH hypothesis
+/-- Ordinary-$\xi$ integral formula Eq. (6.21) for $Z(5)$ (explicit RH hypothesis
 form). -/
 theorem secondaryZetaReal_five_ordinaryxi_of_rh (hRH : RiemannHypothesis) :
     secondaryZetaReal 5 =
@@ -417,7 +417,7 @@ theorem secondaryZetaReal_five_ordinaryxi_of_rh (hRH : RiemannHypothesis) :
   rw [secondaryZetaReal_five_derivative_of_rh hRH]
   exact const_mul_setIntegral_Ioi_eq fun x hx ↦ Z5_ordinaryxi_integrand_eq (mem_Ioi.mp hx).ne'
 
-/-- Ordinary-$\xi$ integral formula `\label{eq:Z5ordinaryxi}` for $Z(5)$ (discharging
+/-- Ordinary-$\xi$ integral formula Eq. (6.21) for $Z(5)$ (discharging
 `RiemannHypothesis` via `PaperLib.RiemannZeta.re_eq_half_of_eq_zero`). -/
 theorem secondaryZetaReal_five_ordinaryxi :
     secondaryZetaReal 5 =
@@ -439,8 +439,8 @@ theorem secondaryZetaReal_five_ordinaryxi :
 
 /-! ### 5. Reference integral formulas for $Z(6)$ -/
 
-/-- Convergent derivative integral formula `\label{eq:Z6evenintegral}` /
-`\label{eq:Z6referenceintegral}` for $Z(6)$ (explicit RH hypothesis form):
+/-- Convergent derivative integral formula Eq. (3.6) /
+Eq. (6.23) for $Z(6)$ (explicit RH hypothesis form):
 $Z(6) = -\frac{1}{16}\int_0^\infty \left(\frac{L^{(4)}(x)}{x^3} - \frac{6 L'''(x)}{x^4}
 + \frac{15 L''(x)}{x^5} - \frac{15 L'(x)}{x^6}\right)\,\mathrm{d}x$. -/
 theorem secondaryZetaReal_six_referenceintegral_of_rh (hRH : RiemannHypothesis) :
@@ -457,8 +457,8 @@ theorem secondaryZetaReal_six_referenceintegral_of_rh (hRH : RiemannHypothesis) 
   convert Z6_integrand_eq (mem_Ioi.mp hx).ne' using 1
   norm_num
 
-/-- Convergent derivative integral formula `\label{eq:Z6evenintegral}` /
-`\label{eq:Z6referenceintegral}` for $Z(6)$:
+/-- Convergent derivative integral formula Eq. (3.6) /
+Eq. (6.23) for $Z(6)$:
 $Z(6) = -\frac{1}{16}\int_0^\infty \left(\frac{L^{(4)}(x)}{x^3} - \frac{6 L'''(x)}{x^4}
 + \frac{15 L''(x)}{x^5} - \frac{15 L'(x)}{x^6}\right)\,\mathrm{d}x$ (discharging
 `RiemannHypothesis` via `PaperLib.RiemannZeta.re_eq_half_of_eq_zero`). -/
@@ -471,7 +471,7 @@ theorem secondaryZetaReal_six_referenceintegral :
           15 * iteratedDeriv 1 centeredLogXi x / x ^ 6) :=
   secondaryZetaReal_six_referenceintegral_of_rh PaperLib.RiemannZeta.re_eq_half_of_eq_zero
 
-/-- Ordinary-$\xi$ integral formula `\label{eq:Z6ordinaryxi}` for $Z(6)$ (explicit RH hypothesis
+/-- Ordinary-$\xi$ integral formula Eq. (6.24) for $Z(6)$ (explicit RH hypothesis
 form). -/
 theorem secondaryZetaReal_six_ordinaryxi_of_rh (hRH : RiemannHypothesis) :
     secondaryZetaReal 6 =
@@ -504,7 +504,7 @@ theorem secondaryZetaReal_six_ordinaryxi_of_rh (hRH : RiemannHypothesis) :
   rw [secondaryZetaReal_six_referenceintegral_of_rh hRH]
   exact const_mul_setIntegral_Ioi_eq fun x hx ↦ Z6_ordinaryxi_integrand_eq (mem_Ioi.mp hx).ne'
 
-/-- Ordinary-$\xi$ integral formula `\label{eq:Z6ordinaryxi}` for $Z(6)$ (discharging
+/-- Ordinary-$\xi$ integral formula Eq. (6.24) for $Z(6)$ (discharging
 `RiemannHypothesis` via `PaperLib.RiemannZeta.re_eq_half_of_eq_zero`). -/
 theorem secondaryZetaReal_six_ordinaryxi :
     secondaryZetaReal 6 =
@@ -538,7 +538,7 @@ theorem secondaryZetaReal_six_ordinaryxi :
 
 /-! ### 6. Reference integral formulas for $Z(7)$ -/
 
-/-- Remainder integral formula `\label{eq:Z7remainder}` for $Z(7)$ (explicit RH hypothesis form):
+/-- Remainder integral formula Eq. (6.25) for $Z(7)$ (explicit RH hypothesis form):
 $Z(7) = \frac{7}{\pi}\int_0^\infty \frac{Z(2) x^2 - \tfrac{1}{2} Z(4) x^4
 + \tfrac{1}{3} Z(6) x^6 - L(x)}{x^8}\,\mathrm{d}x$. -/
 theorem secondaryZetaReal_seven_remainder_of_rh (hRH : RiemannHypothesis) :
@@ -554,7 +554,7 @@ theorem secondaryZetaReal_seven_remainder_of_rh (hRH : RiemannHypothesis) :
   convert Z7_remainder_integrand_eq x using 1
   norm_num
 
-/-- Remainder integral formula `\label{eq:Z7remainder}` for $Z(7)$:
+/-- Remainder integral formula Eq. (6.25) for $Z(7)$:
 $Z(7) = \frac{7}{\pi}\int_0^\infty \frac{Z(2) x^2 - \tfrac{1}{2} Z(4) x^4
 + \tfrac{1}{3} Z(6) x^6 - L(x)}{x^8}\,\mathrm{d}x$ (discharging `RiemannHypothesis` via
 `PaperLib.RiemannZeta.re_eq_half_of_eq_zero`). -/
@@ -565,7 +565,7 @@ theorem secondaryZetaReal_seven_remainder :
             1 / 3 * secondaryZetaReal 6 * x ^ 6 - centeredLogXi x) / x ^ 8) :=
   secondaryZetaReal_seven_remainder_of_rh PaperLib.RiemannZeta.re_eq_half_of_eq_zero
 
-/-- Direct $\xi$-function integral formula `\label{eq:Z7xi}` for $Z(7)$ (explicit RH hypothesis
+/-- Direct $\xi$-function integral formula Eq. (6.26) for $Z(7)$ (explicit RH hypothesis
 form). -/
 theorem secondaryZetaReal_seven_xi_of_rh (hRH : RiemannHypothesis) :
     secondaryZetaReal 7 =
@@ -576,7 +576,7 @@ theorem secondaryZetaReal_seven_xi_of_rh (hRH : RiemannHypothesis) :
   rw [secondaryZetaReal_seven_remainder_of_rh hRH]
   exact const_mul_setIntegral_Ioi_eq fun x _ ↦ Z7_xi_integrand_eq x
 
-/-- Direct $\xi$-function integral formula `\label{eq:Z7xi}` for $Z(7)$ (discharging
+/-- Direct $\xi$-function integral formula Eq. (6.26) for $Z(7)$ (discharging
 `RiemannHypothesis` via `PaperLib.RiemannZeta.re_eq_half_of_eq_zero`). -/
 theorem secondaryZetaReal_seven_xi :
     secondaryZetaReal 7 =
@@ -586,7 +586,7 @@ theorem secondaryZetaReal_seven_xi :
             Real.log ((riemannXi ((x : ℂ) + 1 / 2)).re / (riemannXi (1 / 2)).re)) / x ^ 8) :=
   secondaryZetaReal_seven_xi_of_rh PaperLib.RiemannZeta.re_eq_half_of_eq_zero
 
-/-- Expanded operator integral formula `\label{eq:Z7quick}` / `\label{eq:Z7derivative}`
+/-- Expanded operator integral formula Eq. (5.7) / Eq. (6.27)
 for $Z(7)$ (explicit RH hypothesis form):
 $Z(7) = -\frac{1}{15\pi}\int_0^\infty \left(\frac{L^{(4)}(x)}{x^4} - \frac{6 L'''(x)}{x^5}
 + \frac{15 L''(x)}{x^6} - \frac{15 L'(x)}{x^7}\right)\,\mathrm{d}x$. -/
@@ -605,7 +605,7 @@ theorem secondaryZetaReal_seven_derivative_of_rh (hRH : RiemannHypothesis) :
   convert Z7_derivative_integrand_eq (mem_Ioi.mp hx).ne' using 1
   norm_num
 
-/-- Expanded operator integral formula `\label{eq:Z7quick}` / `\label{eq:Z7derivative}`
+/-- Expanded operator integral formula Eq. (5.7) / Eq. (6.27)
 for $Z(7)$:
 $Z(7) = -\frac{1}{15\pi}\int_0^\infty \left(\frac{L^{(4)}(x)}{x^4} - \frac{6 L'''(x)}{x^5}
 + \frac{15 L''(x)}{x^6} - \frac{15 L'(x)}{x^7}\right)\,\mathrm{d}x$ (discharging
@@ -619,7 +619,7 @@ theorem secondaryZetaReal_seven_derivative :
           15 * iteratedDeriv 1 centeredLogXi x / x ^ 7) :=
   secondaryZetaReal_seven_derivative_of_rh PaperLib.RiemannZeta.re_eq_half_of_eq_zero
 
-/-- Ordinary-$\xi$ integral formula `\label{eq:Z7ordinaryxi}` for $Z(7)$ (explicit RH hypothesis
+/-- Ordinary-$\xi$ integral formula Eq. (6.28) for $Z(7)$ (explicit RH hypothesis
 form). -/
 theorem secondaryZetaReal_seven_ordinaryxi_of_rh (hRH : RiemannHypothesis) :
     secondaryZetaReal 7 =
@@ -652,7 +652,7 @@ theorem secondaryZetaReal_seven_ordinaryxi_of_rh (hRH : RiemannHypothesis) :
   rw [secondaryZetaReal_seven_derivative_of_rh hRH]
   exact const_mul_setIntegral_Ioi_eq fun x hx ↦ Z7_ordinaryxi_integrand_eq (mem_Ioi.mp hx).ne'
 
-/-- Ordinary-$\xi$ integral formula `\label{eq:Z7ordinaryxi}` for $Z(7)$ (discharging
+/-- Ordinary-$\xi$ integral formula Eq. (6.28) for $Z(7)$ (discharging
 `RiemannHypothesis` via `PaperLib.RiemannZeta.re_eq_half_of_eq_zero`). -/
 theorem secondaryZetaReal_seven_ordinaryxi :
     secondaryZetaReal 7 =

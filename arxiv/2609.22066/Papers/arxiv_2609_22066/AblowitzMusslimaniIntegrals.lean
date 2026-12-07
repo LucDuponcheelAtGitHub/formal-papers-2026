@@ -35,7 +35,7 @@ import Mathlib.MeasureTheory.Integral.Bochner.ContinuousLinearMap
 Formalizes Section 3 (lines 337–384) of Pazarci, Ghazanfari, and Gahramanov (`arXiv:2609.22066v1`)
 under standard Lean axioms: the complex AM Hamiltonian, the complex conjugate-Wirtinger Hamilton
 equation `i q_t = δH_AM / δq^*(-x)`, the three integrals of motion `I_1, I_2, I_3`
-(`\label{IEone}`–`\label{IEthree}`), parity antisymmetry and vanishing of their imaginary parts,
+(Eqs. (54)–(56), lines 359–367), parity antisymmetry and vanishing of their imaginary parts,
 Poisson involution `{I_i, H_AM} ≈ 0`, and the symmetrization identity
 `H_AM = 1/2 (I_3 + I_3|_{x ↦ -x})`.
 
@@ -65,7 +65,7 @@ Poisson involution `{I_i, H_AM} ≈ 0`, and the symmetrization identity
 
 ## Source correspondence
 
-Section 3 (`\label{AM formalism}`, lines 337–384) of
+Section 3 (lines 337–384) of
 `article_arxiv.tex` (`arXiv:2609.22066v1`).
 
 ## Formalization Notes
@@ -217,7 +217,7 @@ private lemma iter2_complex_re_im {q : ℝ → ℂ} (hq : ContDiff ℝ 2 q) (x :
     exact (Complex.imCLM.hasFDerivAt.comp_hasDerivAt x hd2.hasDerivAt).deriv.symm
 
 /-- Real-pair flattening compatibility for `amReducedHamComplex`
-(`\label{AME hamiltonian written in complex fields}`, line 344). -/
+(Eq. (49), line 344). -/
 theorem amReducedHamComplex_eq_ofReal (σ : ℝ) (p : ComplexSpatialJet 1 × ComplexSpatialJet 1) :
     amReducedHamComplex σ p = (amReducedHamReal σ (complexJetPairToRealCLM 1 p) : ℂ) := by
   rw [amReducedHamComplex_def, amReducedHamReal_def,
@@ -268,7 +268,7 @@ theorem conjWirtingerGenFuncDeriv_amReducedHamComplex (σ : ℝ) {q : ℝ → �
   all_goals ring
 
 /-- Complex conjugate-Wirtinger generalized functional derivative at the reflected point
-`δH_AM / δq^*(-x)` (`\label{Complex Hamilton eom}`, line 348). -/
+`δH_AM / δq^*(-x)` (Eq. (50), line 348). -/
 theorem conjWirtingerGenFuncDeriv_amReducedHamComplex_neg (σ : ℝ) {q : ℝ → ℂ}
     (hq : ContDiff ℝ 2 q) (x : ℝ) :
     conjWirtingerGenFuncDeriv (amReducedHamComplex σ) q (-x) =
@@ -283,7 +283,7 @@ theorem amComplexPDE_eq_sub_conjWirtinger (σ : ℝ) {q : ℝ → ℝ → ℂ} {
   rw [amComplexPDE_def, conjWirtingerGenFuncDeriv_amReducedHamComplex_neg σ hx x]; ring
 
 /-- Equivalence of the AM equation `amComplexPDE σ q x t = 0` with the complex Hamilton equation
-`i q_t = δH_AM / δq^*(-x)` (`\label{Complex Hamilton eom}`, line 348). -/
+`i q_t = δH_AM / δq^*(-x)` (Eq. (50), line 348). -/
 theorem amComplexPDE_eq_zero_iff_complex_hamilton (σ : ℝ) {q : ℝ → ℝ → ℂ} {x t : ℝ}
     (hx : ContDiff ℝ 2 (fun y ↦ q y t)) :
     amComplexPDE σ q x t = 0 ↔
@@ -738,14 +738,14 @@ theorem integral_amIntegral3Complex_schwartz_eq_ofReal (σ : ℝ) (q : 𝓢(ℝ,
   let hp := integrable_amIntegral3_parts_of_schwartz σ q
   integral_amIntegral3Complex_eq_ofReal σ (q.smooth 1) hp.1 hp.2
 
-/-- Pointwise symmetrization identity `H_AM = 1/2 (I_3 + I_3|_{x ↦ -x})` (Eq. 378–383). -/
+/-- Pointwise symmetrization identity `H_AM = 1/2 (I_3 + I_3|_{x ↦ -x})` (lines 378–383). -/
 theorem half_amIntegral3Complex_add_refl (σ : ℝ) (p₁ p₂ : ComplexSpatialJet 1) :
     amReducedHamComplex σ (p₁, p₂) =
       (1 / 2 : ℂ) * (amIntegral3Complex σ (p₁, p₂) + amIntegral3Complex σ (p₂, p₁)) := by
   simp only [amReducedHamComplex_def, amIntegral3Complex_def]; ring
 
 /-- Integrated symmetrization `∫ H_AM = 1/2 (∫ I_3(x) + ∫ I_3(-x)) = ∫ I_3` for Schwartz fields
-(Eqs. 378–383). -/
+(lines 378–383). -/
 theorem integral_amReducedHamComplex_eq_half_sum_refl_of_schwartz (σ : ℝ) (q : 𝓢(ℝ, ℂ)) :
     (∫ x : ℝ, amReducedHamComplex σ (complexSpatialJetPair 1 q x)) =
       (1 / 2 : ℂ) * ((∫ x : ℝ, amIntegral3Complex σ (complexSpatialJetPair 1 q x)) +

@@ -2,7 +2,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Igor Sokolov, Laurent Condat, Peter
    Richtárik, "SILAGE: Memory-Efficient, Full-Gradient-Free Nonconvex Optimization for Nested
-   Finite Sums", arXiv:2606.15832 (v1), https://arxiv.org/abs/2606.15832v1. Original paper
+   Finite Sums", arXiv:2606.15832 (v2), https://arxiv.org/abs/2606.15832v2. Original paper
    copyright (c) 2026 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -18,7 +18,7 @@ public import Papers.arxiv_2606_15832.Defs
 
 Algorithmic recursions for SILAGE in both shape regimes (`m ≥ n` and `n > m`), exact pathwise
 equivalence with the implementation-efficient shifted accumulator recursion, and boundary
-reductions (`n = 1`, `b_grp = 1`, and `b_grp = n`) for `arXiv:2606.15832v1` under standard Lean
+reductions (`n = 1`, `b_grp = 1`, and `b_grp = n`) for `arXiv:2606.15832v2` under standard Lean
 axioms.
 
 ## Main declarations
@@ -34,7 +34,7 @@ axioms.
 
 ## Source correspondence
 
-From `arXiv_SILAGE.tex` (`arXiv:2606.15832v1`):
+From `arXiv_SILAGE.tex` (`arXiv:2606.15832v2`):
 * `\label{algsilage1}`: `Alg1StepDraw`, `alg1NextTable`, `alg1Run`, `alg1IterX`, `alg1IterTable`,
   `alg1IterEst`, `alg1Run_depend_prefix`, `alg1NextTable_single_group`.
 * `\label{algsilage2a}`: `AnchoredSubset`, `Alg2StepDraw`, `activeGroups`, `alg2Drift`,

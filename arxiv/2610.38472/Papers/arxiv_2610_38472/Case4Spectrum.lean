@@ -2,7 +2,7 @@ module
 /- Source paper attribution (adapted work):
 Adapted (AI-generated Lean 4 formalization) from: Jiaqi Liao, "EKR Results for Cuspidal
 Representations of GL_2(q)" ("EKR Results for Some Cuspidal Representations"),
-arXiv:2610.38472 (v1), https://arxiv.org/abs/2610.38472. Original paper copyright (c) 2026
+arXiv:2610.38472 (v3), https://arxiv.org/abs/2610.38472. Original paper copyright (c) 2026
 Jiaqi Liao, licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided
 without warranties (see Section 5 of https://creativecommons.org/licenses/by/4.0/legalcode).
 Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
@@ -25,7 +25,7 @@ import TauCeti.NumberTheory.LegendreSymbol.AddCharacter
 # Case 4 Spectral Weight, Eigenvalues, and Upper Bound
 
 This module formalizes Section 4.4 (`\label{case4}`, `Proposition \ref{last}`, and `Remark 4.3`)
-of `arXiv:2610.38472v1` for the odd-`q`, `χ(-1) = -1` regime:
+of `arXiv:2610.38472v3` for the odd-`q`, `χ(-1) = -1` regime:
 
 1. **Torus weight `case4U` (`u(z)`)**: piecewise weight on `Kˣ` depending on
    `TauCeti.cyclicLog ω hω z` modulo `2 * ℓ`, invariant under inversion and (for odd `q`, odd `m`)
@@ -61,7 +61,7 @@ of `arXiv:2610.38472v1` for the odd-`q`, `χ(-1) = -1` regime:
 
 ## Source correspondence
 
-Corresponds to `EKR06.tex` (`arXiv:2610.38472v1`):
+Corresponds to `EKR06.tex` (`arXiv:2610.38472v3`):
 * Section 4.4 (`\label{case4}`, lines 414–513).
 
 ## Formalization Notes

@@ -1,7 +1,7 @@
 module
 /- Source paper attribution (adapted work):
-   Adapted (AI-generated Lean 4 formalization) from: Timothy S. Trudgian, Sebastian Zuniga
-   Alterman, "Low Lying Zeros of Dedekind Zeta Functions", arXiv:2610.16010,
+   Adapted (AI-generated Lean 4 formalization) from: Timothy S. Trudgian, Sebastian
+   Zuniga-Alterman, "Low Lying Zeros of Dedekind Zeta Functions", arXiv:2610.16010,
    https://arxiv.org/abs/2610.16010. Original paper copyright (c) 2026 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -27,16 +27,15 @@ conjugate-grouped Hadamard product and logarithmic derivative (Lemma 2.2), and t
 
 ## Source correspondence
 
-Source: `arXiv:2610.16010v2` (`Trudgian_Zuniga-Alterman_v2.tex`).
+Source: `arXiv:2610.16010v2` (`Trudgian_Zuniga-Alterman_v5.tex`).
 
-* §2.1 (`\label{Lambda}`, `\label{functional}`): `paperLambda`, `paperLambda_eq_of_one_lt_re`,
+* §2.1 (eqs. (5)–(6)): `paperLambda`, `paperLambda_eq_of_one_lt_re`,
   `paperLambda_one_sub`.
-* §2.2 (`\label{Hadamard}`, Lemma 2.2 `\label{Hadamard:grouped}` / `\label{pound}` /
-  `\label{stone}`): `paperXi`, `paperXi_eq_grouped_tprod`, `logDeriv_paperXi_eq_grouped_tsum`,
-  `deriv_logDeriv_paperXi_eq_grouped_tsum`.
-* §2.2 Theorem 2.3 (`\label{Landau-Stark}`): `landau_stark`, `landau_stark_deriv`,
+* §2.2 (eq. (7), Lemma 2.2, eqs. (8)–(9)): `paperXi`, `paperXi_eq_grouped_tprod`,
+  `logDeriv_paperXi_eq_grouped_tsum`, `deriv_logDeriv_paperXi_eq_grouped_tsum`.
+* §2.2 Theorem 2.3 (eq. (11)): `landau_stark`, `landau_stark_deriv`,
   `landau_stark_real`, `landau_stark_deriv_real`.
-* §2.2 Theorem 2.4 (`\label{Landau-Stark-Stechkin-Derivative}`): `landau_stark_stechkin`,
+* §2.2 Theorem 2.4 (eq. (13)): `landau_stark_stechkin`,
   `landau_stark_stechkin_deriv`, `landau_stark_stechkin_real`, `landau_stark_stechkin_deriv_real`.
 
 ## Formalization notes
@@ -59,7 +58,7 @@ namespace Papers.arxiv_2610_16010
 section HadamardGrouped
 
 
-/-- The paper's completed Dedekind zeta function $\Lambda_K(s)$ (`\label{Lambda}`), differing from
+/-- The paper's completed Dedekind zeta function $\Lambda_K(s)$ (eq. (5)), differing from
 `NumberField.Hecke.completedDedekindZeta K s` by $2^{-r_2}$. -/
 def paperLambda (K : Type*) [Field K] [NumberField K]
     (s : ℂ) : ℂ := ((2 : ℂ) ^ nrComplexPlaces K)⁻¹ * completedDedekindZeta K s
@@ -68,7 +67,7 @@ def paperLambda (K : Type*) [Field K] [NumberField K]
 theorem paperLambda_def (K : Type*) [Field K] [NumberField K] (s : ℂ) :
     paperLambda K s = ((2 : ℂ) ^ nrComplexPlaces K)⁻¹ * completedDedekindZeta K s := by rfl
 
-/-- Explicit archimedean-factor formula (`\label{Lambda}`) for $\Lambda_K(s)$ on
+/-- Explicit archimedean-factor formula (eq. (5)) for $\Lambda_K(s)$ on
 $\mathrm{Re}\,s > 1$. -/
 theorem paperLambda_eq_of_one_lt_re {K : Type*} [Field K] [NumberField K] {s : ℂ} (hs : 1 < s.re) :
     paperLambda K s =
@@ -83,12 +82,12 @@ theorem paperLambda_eq_of_one_lt_re {K : Type*} [Field K] [NumberField K] {s : �
       rw [Gammaℂ_def, Complex.cpow_neg, div_eq_mul_inv]; ring, mul_pow]
   field_simp [pow_ne_zero (nrComplexPlaces K) (two_ne_zero : (2 : ℂ) ≠ 0)]
 
-/-- Functional equation $\Lambda_K(1 - s) = \Lambda_K(s)$ (`\label{functional}`). -/
+/-- Functional equation $\Lambda_K(1 - s) = \Lambda_K(s)$ (eq. (6)). -/
 theorem paperLambda_one_sub {K : Type*} [Field K] [NumberField K] (s : ℂ) :
     paperLambda K (1 - s) = paperLambda K s := by
   rw [paperLambda_def, paperLambda_def, completedDedekindZeta_one_sub]
 
-/-- The paper's entire completed function $\xi_K(s) = s(s - 1)\Lambda_K(s)$ (`\label{Hadamard}`). -/
+/-- The paper's entire completed function $\xi_K(s) = s(s - 1)\Lambda_K(s)$ (eq. (7)). -/
 def paperXi (K : Type*) [Field K] [NumberField K]
     (s : ℂ) : ℂ := (2 : ℂ) * ((2 : ℂ) ^ nrComplexPlaces K)⁻¹ * dedekindXi K s
 
@@ -102,7 +101,7 @@ private lemma paperXi_scale_ne_zero {K : Type*} [Field K] [NumberField K]
     : (2 : ℂ) * ((2 : ℂ) ^ nrComplexPlaces K)⁻¹ ≠ 0 :=
   mul_ne_zero two_ne_zero (inv_ne_zero (pow_ne_zero _ two_ne_zero))
 
-/-- Factorization $\xi_K(s) = s(s - 1)\Lambda_K(s)$ away from $s = 0, 1$ (`\label{Hadamard}`). -/
+/-- Factorization $\xi_K(s) = s(s - 1)\Lambda_K(s)$ away from $s = 0, 1$ (eq. (7)). -/
 theorem paperXi_eq_mul_paperLambda (K : Type*) [Field K] [NumberField K]
     {s : ℂ} (hs0 : s ≠ 0) (hs1 : s ≠ 1) :
     paperXi K s = s * (s - 1) * paperLambda K s := by
@@ -329,7 +328,7 @@ private lemma hadamard_constant_cancel (K : Type*) [Field K] [NumberField K] :
   simp only [← zeroMult_def] at hhad1 hsplit
   rw [hhad1, hsplit, hreal1, hup1] at hld1; linear_combination (1 / 2 : ℂ) * hld1
 
-/-- **Lemma 2.2 (grouped logarithmic derivative, `\label{stone}`)** for $\xi_K(s) \ne 0$. -/
+/-- **Lemma 2.2 (grouped logarithmic derivative, eq. (9))** for $\xi_K(s) \ne 0$. -/
 theorem logDeriv_paperXi_eq_grouped_tsum (K : Type*) [Field K] [NumberField K]
     {s : ℂ} (hs : paperXi K s ≠ 0) :
     Summable (fun ρ : upperNontrivialZeros K ↦
@@ -450,7 +449,7 @@ theorem multipliable_upperZeros_pair (K : Type*) [Field K] [NumberField K] (s : 
   rw [weierstrass_pair_mul, mul_assoc, ← Complex.exp_add, add_neg_cancel, Complex.exp_zero,
     mul_one]
 
-/-- **Lemma 2.2 (grouped Hadamard product, `\label{pound}`)**: there exists $C > 0$ such that for
+/-- **Lemma 2.2 (grouped Hadamard product, eq. (8))**: there exists $C > 0$ such that for
 all $s \in \mathbb{C}$, $\xi_K(s) = C \prod_{\rho = \beta} (1 - s/\rho) \prod_{\gamma > 0}
 (1 - s/\rho)(1 - s/\bar{\rho})$, counted with multiplicity. -/
 theorem paperXi_eq_grouped_tprod (K : Type*) [Field K] [NumberField K] :
@@ -750,7 +749,7 @@ private lemma logDeriv_paperXi_eq_arch_terms {s : ℂ} (hs0 : 0 < s.re) (hs1 : s
     hld_poly, hDpow_ld, logDeriv_pow_eq hGR_diff hGR_ne, logDeriv_pow_eq hGC_diff hGC_ne,
     hld_GR, hld_GC]; ring
 
-/-- **Theorem 2.3 (Landau–Stark identity, `\label{Landau-Stark}`)** for $\mathrm{Re}\,s > 0$,
+/-- **Theorem 2.3 (Landau–Stark identity, eq. (11))** for $\mathrm{Re}\,s > 0$,
 $s \neq 1$, $\zeta_K(s) \neq 0$. -/
 theorem landau_stark {s : ℂ} (hs0 : 0 < s.re) (hs1 : s ≠ 1) (hz : dedekindZetaC K s ≠ 0) :
     ((Real.log ((discr K).natAbs : ℝ) : ℝ) : ℂ) =
@@ -987,7 +986,7 @@ theorem landau_stark_stechkin {η : ℝ} {s sStar : ℂ}
     (η : ℂ) * landau_stark (K := K) hsStar0 hsStar1 hzStar
 
 /-- **Theorem 2.4 (differentiated Landau–Stark–Stechkin identity, complex form,
-`\label{Landau-Stark-Stechkin-Derivative}`)**; setting $\eta = 0$ recovers `landau_stark_deriv`. -/
+eq. (13))**; setting $\eta = 0$ recovers `landau_stark_deriv`. -/
 theorem landau_stark_stechkin_deriv {η : ℝ} {s sStar : ℂ}
     (hs0 : 0 < s.re) (hs1 : s ≠ 1) (hz : dedekindZetaC K s ≠ 0)
     (hsStar0 : 0 < sStar.re) (hsStar1 : sStar ≠ 1) (hzStar : dedekindZetaC K sStar ≠ 0) :

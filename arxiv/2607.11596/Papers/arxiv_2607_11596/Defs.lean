@@ -52,7 +52,7 @@ finite-difference operators on periodic grids, following Sections 2–4 of Mahmu
 ## Source correspondence
 
 - Section 2 (`sec:background`), Eq. (`eq:stencil-operator`), Proposition `prop:shift-lcu`(i).
-- Section 3 (`sec:moments`), Definition `def:moments`, Example 3.2 (5-point Laplacian),
+- Section 3 (`sec:moments`), Definition `def:moments`, Example III.2 (5-point Laplacian),
   Definitions `def:2norm`–`def:L2norm`, Lemma `lemma:discrete-continuous-norm`.
 - Section 4 (`sec:spectral_analysis`), Eq. (`eq:symbol`).
 
@@ -61,7 +61,7 @@ finite-difference operators on periodic grids, following Sections 2–4 of Mahmu
 None.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2607_11596
 
@@ -79,7 +79,7 @@ noncomputable def gridStep (N : ℕ) : ℝ :=
   (N : ℝ)⁻¹
 
 /-- Definitional formula $h = N^{-1}$ for `gridStep`. -/
-theorem gridStep_def (N : ℕ) : gridStep N = (N : ℝ)⁻¹ :=
+theorem gridStep_def (N : ℕ) : gridStep N = (N : ℝ)⁻¹ := by
   rfl
 
 /-- For $[NeZero\ N]$, the grid step $h = 1/N$ is strictly positive. -/
@@ -92,7 +92,7 @@ theorem gridStep_nonneg (N : ℕ) : 0 ≤ gridStep N :=
 
 /-- $\mathbb{Z}^d$-periodicity predicate for a function $v : \mathbb{R}^d \to \mathbb{C}$ on the
 flat torus $\mathbb{T}^d = \mathbb{R}^d / \mathbb{Z}^d$. -/
-def IsZPeriodic (d : ℕ) (v : (Fin d → ℝ) → ℂ) : Prop :=
+@[expose] def IsZPeriodic (d : ℕ) (v : (Fin d → ℝ) → ℂ) : Prop :=
   ∀ (x : Fin d → ℝ) (k : Fin d → ℤ), v (fun i ↦ x i + (k i : ℝ)) = v x
 
 /-- Shifting a $\mathbb{Z}^d$-periodic function by an integer lattice vector leaves its value
@@ -118,7 +118,7 @@ noncomputable def sampleGrid {d : ℕ} (N : ℕ) (v : (Fin d → ℝ) → ℂ)
 
 /-- Definitional evaluation formula for `sampleGrid`. -/
 theorem sampleGrid_def {d : ℕ} (N : ℕ) (v : (Fin d → ℝ) → ℂ) (j : Fin d → ZMod N) :
-    sampleGrid N v j = v (fun i ↦ ((j i).val : ℝ) * gridStep N) :=
+    sampleGrid N v j = v (fun i ↦ ((j i).val : ℝ) * gridStep N) := by
   rfl
 
 private lemma zmod_sub_intCast_val_real (N : ℕ) [NeZero N] (a : ZMod N) (b : ℤ) :
@@ -179,7 +179,7 @@ structure ShiftStencil (d : ℕ) where
 
 /-- Construct a `ShiftStencil` from a finite offset set $T \subset \mathbb{Z}^d$ and an arbitrary
 coefficient map $c : \mathbb{Z}^d \to \mathbb{C}$ by restricting $c$ to $T$. -/
-def ShiftStencil.ofFinset {d : ℕ} (T : Finset (Fin d → ℤ)) (c : (Fin d → ℤ) → ℂ) :
+@[expose] def ShiftStencil.ofFinset {d : ℕ} (T : Finset (Fin d → ℤ)) (c : (Fin d → ℤ) → ℂ) :
     ShiftStencil d where
   offsets := T
   coeff t := by classical exact if t ∈ T then c t else 0
@@ -209,9 +209,9 @@ def ShiftStencil.foldedCoeff {d : ℕ} (N : ℕ) (S : ShiftStencil d) (r : Fin d
 /-- Definitional formula for `ShiftStencil.foldedCoeff`. -/
 theorem ShiftStencil.foldedCoeff_def {d : ℕ} (N : ℕ) (S : ShiftStencil d)
     (r : Fin d → ZMod N) :
-    S.foldedCoeff N r =
-      by classical exact ∑ t ∈ S.offsets with (fun i ↦ (t i : ZMod N)) = r, S.coeff t :=
-  rfl
+    S.foldedCoeff N r = by
+      classical
+      exact ∑ t ∈ S.offsets with (fun i ↦ (t i : ZMod N)) = r, S.coeff t := by rfl
 
 /-- Periodic lattice shift linear map $S_t$ on $\ell^2(G_N)$, defined in coordinates by
 $(S_t \psi)(j) = \psi((j - t) \bmod N)$ so that $S_t \ket{j} = \ket{(j + t) \bmod N}$. -/
@@ -228,7 +228,7 @@ noncomputable def shiftLM (d N : ℕ) (t : Fin d → ℤ) :
 /-- Pointwise coordinate evaluation of `shiftLM`. -/
 @[simp, grind =]
 theorem shiftLM_apply (d N : ℕ) (t : Fin d → ℤ) (ψ : SystemSpace d N) (j : Fin d → ZMod N) :
-    (shiftLM d N t ψ).ofLp j = ψ.ofLp (fun i ↦ j i - (t i : ZMod N)) :=
+    (shiftLM d N t ψ).ofLp j = ψ.ofLp (fun i ↦ j i - (t i : ZMod N)) := by
   rfl
 
 /-- The zero shift $S_0$ is the identity operator. -/
@@ -288,7 +288,8 @@ theorem stencilLM_apply (d N : ℕ) (S : ShiftStencil d) (ψ : SystemSpace d N)
     (j : Fin d → ZMod N) :
     (stencilLM d N S ψ).ofLp j =
       ∑ t ∈ S.offsets, S.coeff t * ψ.ofLp (fun i ↦ j i - (t i : ZMod N)) := by
-  rw [stencilLM, LinearMap.sum_apply, WithLp.ofLp_sum]
+  rw [show stencilLM d N S = ∑ t ∈ S.offsets, S.coeff t • shiftLM d N t from rfl,
+    LinearMap.sum_apply, WithLp.ofLp_sum]
   simp only [Finset.sum_apply, LinearMap.smul_apply, WithLp.ofLp_smul, Pi.smul_apply,
     smul_eq_mul, shiftLM_apply]
 
@@ -296,8 +297,9 @@ theorem stencilLM_apply (d N : ℕ) (S : ShiftStencil d) (ψ : SystemSpace d N)
 theorem stencilCLM_toLinearMap (d N : ℕ) [NeZero N] (S : ShiftStencil d) :
     (stencilCLM d N S).toLinearMap = stencilLM d N S := by
   ext ψ j
-  rw [ContinuousLinearMap.coe_coe, stencilCLM, sum_apply, WithLp.ofLp_sum, stencilLM_apply,
-    Finset.sum_apply]
+  rw [ContinuousLinearMap.coe_coe,
+    show stencilCLM d N S = ∑ t ∈ S.offsets, S.coeff t • shiftCLM d N t from rfl,
+    sum_apply, WithLp.ofLp_sum, stencilLM_apply, Finset.sum_apply]
   refine Finset.sum_congr rfl fun t _ ↦ ?_
   rw [smul_apply, WithLp.ofLp_smul, Pi.smul_apply, smul_eq_mul, shiftCLM_apply]
 
@@ -361,13 +363,13 @@ noncomputable def subnormalization {d : ℕ} (S : ShiftStencil d) : ℝ :=
 
 /-- Definitional formula $\lambda = \sum_{t \in T} \|c_t\|$ for `subnormalization`. -/
 theorem subnormalization_def {d : ℕ} (S : ShiftStencil d) :
-    subnormalization S = ∑ t ∈ S.offsets, ‖S.coeff t‖ :=
-  rfl
+    subnormalization S = ∑ t ∈ S.offsets, ‖S.coeff t‖ := by rfl
 
 /-- Subnormalization $\lambda$ is always nonnegative. -/
 theorem subnormalization_nonneg {d : ℕ} (S : ShiftStencil d) :
-    0 ≤ subnormalization S :=
-  Finset.sum_nonneg fun _ _ ↦ norm_nonneg _
+    0 ≤ subnormalization S := by
+  rw [subnormalization_def S]
+  exact Finset.sum_nonneg fun _ _ ↦ norm_nonneg _
 
 /-- Subnormalization $\lambda = 0$ if and only if every coefficient $c_t$ vanishes. -/
 theorem subnormalization_eq_zero_iff {d : ℕ} (S : ShiftStencil d) :
@@ -386,8 +388,7 @@ def ancillaQubits {d : ℕ} (S : ShiftStencil d) : ℕ :=
 
 /-- Definitional formula $m_a = \lceil \log_2 |T| \rceil$ for `ancillaQubits`. -/
 theorem ancillaQubits_def {d : ℕ} (S : ShiftStencil d) :
-    ancillaQubits S = Nat.clog 2 S.offsets.card :=
-  rfl
+    ancillaQubits S = Nat.clog 2 S.offsets.card := by rfl
 
 /-- The ancilla Hilbert space dimension $2^{m_a}$ accommodates all $|T|$ stencil offsets:
 $|T| \le 2^{m_a}$. -/
@@ -407,20 +408,21 @@ noncomputable def fourierSymbol {d : ℕ} (S : ShiftStencil d) (θ : Fin d → �
 /-- Definitional sum formula for `fourierSymbol`. -/
 theorem fourierSymbol_def {d : ℕ} (S : ShiftStencil d) (θ : Fin d → ℝ) :
     fourierSymbol S θ =
-      ∑ t ∈ S.offsets, S.coeff t * Complex.exp (-Complex.I * ∑ i : Fin d, (θ i : ℂ) * (t i : ℂ)) :=
-  rfl
+      ∑ t ∈ S.offsets,
+        S.coeff t *
+          Complex.exp (-Complex.I * ∑ i : Fin d, (θ i : ℂ) * (t i : ℂ)) := by rfl
 
 /-- Evaluation of the Fourier symbol at the origin: $\widehat{H}(0) = \sum_{t \in T} c_t$. -/
 @[simp, grind =]
 theorem fourierSymbol_zero {d : ℕ} (S : ShiftStencil d) :
     fourierSymbol S 0 = ∑ t ∈ S.offsets, S.coeff t := by
-  simp [fourierSymbol]
+  simp [fourierSymbol_def S]
 
 /-- $2\pi \mathbb{Z}^d$-periodicity of the Fourier symbol $\widehat{H}(\theta + 2\pi k) =
 \widehat{H}(\theta)$. -/
 theorem fourierSymbol_periodic {d : ℕ} (S : ShiftStencil d) (θ : Fin d → ℝ) (k : Fin d → ℤ) :
     fourierSymbol S (fun i ↦ θ i + 2 * Real.pi * (k i : ℝ)) = fourierSymbol S θ := by
-  simp only [fourierSymbol_def]
+  simp only [fourierSymbol_def S]
   refine Finset.sum_congr rfl fun t _ ↦ ?_
   congr 1
   have hsum_k :
@@ -445,6 +447,7 @@ theorem fourierSymbol_periodic {d : ℕ} (S : ShiftStencil d) (θ : Fin d → �
 $\widehat{H} : \mathbb{R}^d \to \mathbb{C}$. -/
 theorem contDiff_fourierSymbol {d : ℕ} (S : ShiftStencil d) {n : WithTop ℕ∞} :
     ContDiff ℝ n (fourierSymbol S) := by
+  rw [funext (fourierSymbol_def S)]
   refine ContDiff.sum fun t _ ↦ ContDiff.mul contDiff_const ?_
   refine Complex.contDiff_exp.comp (ContDiff.mul contDiff_const ?_)
   refine ContDiff.sum fun i _ ↦ ContDiff.mul ?_ contDiff_const
@@ -454,7 +457,7 @@ theorem contDiff_fourierSymbol {d : ℕ} (S : ShiftStencil d) {n : WithTop ℕ�
 $\theta \in \mathbb{R}^d$. -/
 theorem norm_fourierSymbol_le_subnormalization {d : ℕ} (S : ShiftStencil d) (θ : Fin d → ℝ) :
     ‖fourierSymbol S θ‖ ≤ subnormalization S := by
-  rw [fourierSymbol_def, subnormalization_def]
+  rw [fourierSymbol_def S, subnormalization_def S]
   refine (norm_sum_le _ _).trans (Finset.sum_le_sum fun t _ ↦ ?_)
   rw [norm_mul]
   have harg : -Complex.I * ∑ i : Fin d, (θ i : ℂ) * (t i : ℂ) =
@@ -471,14 +474,13 @@ def discreteMoment {d : ℕ} (S : ShiftStencil d) (α : MultiIndex d) : ℂ :=
 /-- Definitional formula $\mu_\alpha = \sum_{t \in T} c_t t^\alpha$ for `discreteMoment`. -/
 theorem discreteMoment_def {d : ℕ} (S : ShiftStencil d) (α : MultiIndex d) :
     discreteMoment S α =
-      ∑ t ∈ S.offsets, S.coeff t * MultiIndex.monomial (fun i ↦ (t i : ℂ)) α :=
-  rfl
+      ∑ t ∈ S.offsets, S.coeff t * MultiIndex.monomial (fun i ↦ (t i : ℂ)) α := by rfl
 
 /-- Zeroth discrete moment $\mu_0 = \sum_{t \in T} c_t$. -/
 @[simp, grind =]
 theorem discreteMoment_zero {d : ℕ} (S : ShiftStencil d) :
     discreteMoment S 0 = ∑ t ∈ S.offsets, S.coeff t := by
-  simp [discreteMoment]
+  simp [discreteMoment_def S]
 
 /-- Homogeneous moment polynomial $P_m(\xi) := \sum_{|\alpha| = m} \frac{\mu_\alpha}{\alpha!}
 \xi^\alpha$ of degree $m$. -/
@@ -492,14 +494,13 @@ theorem momentPoly_def {d : ℕ} (S : ShiftStencil d) (m : ℕ) (ξ : Fin d → 
     momentPoly S m ξ =
       ∑ α ∈ Finset.piAntidiag Finset.univ m,
         (discreteMoment S α / (MultiIndex.factorial α : ℂ)) *
-          MultiIndex.monomial (fun i ↦ (ξ i : ℂ)) α :=
-  rfl
+          MultiIndex.monomial (fun i ↦ (ξ i : ℂ)) α := by rfl
 
 /-- Degree-$m$ homogeneity of `momentPoly`: $P_m(c \cdot \xi) = c^m P_m(\xi)$ for
 $c \in \mathbb{R}$. -/
 theorem momentPoly_smul {d : ℕ} (S : ShiftStencil d) (m : ℕ) (c : ℝ) (ξ : Fin d → ℝ) :
     momentPoly S m (c • ξ) = (c : ℂ) ^ m * momentPoly S m ξ := by
-  simp only [momentPoly_def, Finset.mul_sum]
+  simp only [momentPoly_def S, Finset.mul_sum]
   refine Finset.sum_congr rfl fun α hα ↦ ?_
   have hdeg : MultiIndex.degree α = m := by
     rw [Finset.mem_piAntidiag] at hα
@@ -526,9 +527,9 @@ theorem continuous_momentPoly {d : ℕ} (S : ShiftStencil d) (m : ℕ) :
     (fun _ _ ha hb ↦ ha.mul hb) continuous_const fun i _ ↦ ?_
   exact (Complex.continuous_ofReal.comp (continuous_apply i)).pow (α i)
 
-/-- Moment order predicate (Definition 3.1): a stencil has moment order $m \ge 0$ if
+/-- Moment order predicate (Definition III.1): a stencil has moment order $m \ge 0$ if
 $\mu_\alpha = 0$ for all $|\alpha| < m$ and $\mu_\alpha \neq 0$ for some $|\alpha| = m$. -/
-def HasMomentOrder {d : ℕ} (S : ShiftStencil d) (m : ℕ) : Prop :=
+@[expose] def HasMomentOrder {d : ℕ} (S : ShiftStencil d) (m : ℕ) : Prop :=
   (∀ α : MultiIndex d, MultiIndex.degree α < m → discreteMoment S α = 0) ∧
     ∃ α : MultiIndex d, MultiIndex.degree α = m ∧ discreteMoment S α ≠ 0
 
@@ -736,7 +737,7 @@ private lemma coeff_eq_zero_of_homog_poly_eq_zero {d : ℕ} (l : List (Fin d)) :
     rwa [hβ_eq] at hres
 
 /-- Equivalence between nonvanishing of some order-$m$ discrete moment and nonvanishing of the
-homogeneous moment polynomial $P_m(\xi)$ (Definition 3.1). -/
+homogeneous moment polynomial $P_m(\xi)$ (Definition III.1). -/
 theorem exists_moment_ne_zero_iff_exists_momentPoly_ne_zero {d m : ℕ} (S : ShiftStencil d) :
     (∃ α : MultiIndex d, MultiIndex.degree α = m ∧ discreteMoment S α ≠ 0) ↔
       ∃ ξ : Fin d → ℝ, momentPoly S m ξ ≠ 0 := by
@@ -765,25 +766,25 @@ theorem exists_moment_ne_zero_iff_exists_momentPoly_ne_zero {d m : ℕ} (S : Shi
   exact hμ₀ hzero
 
 /-- Equivalent characterization of `HasMomentOrder` in terms of the homogeneous moment
-polynomial $P_m(\xi) \not\equiv 0$ (Definition 3.1). -/
+polynomial $P_m(\xi) \not\equiv 0$ (Definition III.1). -/
 theorem hasMomentOrder_iff_momentPoly_ne_zero {d m : ℕ} (S : ShiftStencil d) :
     HasMomentOrder S m ↔
       (∀ α : MultiIndex d, MultiIndex.degree α < m → discreteMoment S α = 0) ∧
         ∃ ξ : Fin d → ℝ, momentPoly S m ξ ≠ 0 := by
-  rw [HasMomentOrder, exists_moment_ne_zero_iff_exists_momentPoly_ne_zero]
+  rw [HasMomentOrder, exists_moment_ne_zero_iff_exists_momentPoly_ne_zero S]
 
 end SymbolAndMoments
 
 section GridNorms
 
 /-- Scaled discrete grid norm $\|x\|_{\ell_h^2} := \left(h^d \sum_{j \in G_N} |x(j)|^2\right)^{1/2}$
-with $h = 1/N$ (Lemma 3.4). -/
+with $h = 1/N$ (Lemma III.5). -/
 noncomputable def scaledGridNorm {d N : ℕ} [NeZero N] (x : (Fin d → ZMod N) → ℂ) : ℝ :=
   Real.sqrt ((gridStep N) ^ d * ∑ j : Fin d → ZMod N, ‖x j‖ ^ 2)
 
 /-- Definitional formula for `scaledGridNorm`. -/
 theorem scaledGridNorm_def {d N : ℕ} [NeZero N] (x : (Fin d → ZMod N) → ℂ) :
-    scaledGridNorm x = Real.sqrt ((gridStep N) ^ d * ∑ j : Fin d → ZMod N, ‖x j‖ ^ 2) :=
+    scaledGridNorm x = Real.sqrt ((gridStep N) ^ d * ∑ j : Fin d → ZMod N, ‖x j‖ ^ 2) := by
   rfl
 
 /-- `scaledGridNorm` is always nonnegative. -/
@@ -797,7 +798,7 @@ noncomputable def gridSupNorm {d N : ℕ} [NeZero N] (x : (Fin d → ZMod N) →
 
 /-- Definitional formula for `gridSupNorm`. -/
 theorem gridSupNorm_def {d N : ℕ} [NeZero N] (x : (Fin d → ZMod N) → ℂ) :
-    gridSupNorm x = Finset.sup' Finset.univ Finset.univ_nonempty (fun j ↦ ‖x j‖) :=
+    gridSupNorm x = Finset.sup' Finset.univ Finset.univ_nonempty (fun j ↦ ‖x j‖) := by
   rfl
 
 /-- Pointwise bound $|x(j)| \le \|x\|_{\ell^\infty(G_N)}$ for every grid point $j \in G_N$. -/
@@ -806,7 +807,7 @@ theorem norm_le_gridSupNorm {d N : ℕ} [NeZero N] (x : (Fin d → ZMod N) → �
     ‖x j‖ ≤ gridSupNorm x :=
   Finset.le_sup' (fun k ↦ ‖x k‖) (Finset.mem_univ j)
 
-/-- **Lemma 3.4** (`lemma:discrete-continuous-norm`): the scaled $\ell_h^2$ norm of any grid
+/-- **Lemma III.5** (`lemma:discrete-continuous-norm`): the scaled $\ell_h^2$ norm of any grid
 function $x : G_N \to \mathbb{C}$ is bounded above by its $\ell^\infty(G_N)$ norm:
 $\|x\|_{\ell_h^2} \le \|x\|_{\ell^\infty(G_N)}$. -/
 theorem scaledGridNorm_le_gridSupNorm {d N : ℕ} [NeZero N] (x : (Fin d → ZMod N) → ℂ) :
@@ -835,7 +836,7 @@ theorem scaledGridNorm_le_gridSupNorm {d N : ℕ} [NeZero N] (x : (Fin d → ZMo
         mul_le_mul_of_nonneg_left hsum (pow_nonneg (gridStep_nonneg N) d)
     _ = (gridSupNorm x) ^ 2 := hhd
 
-/-- Pointwise consequence of Lemma 3.4: if $\|x(j)\| \le \varepsilon_h$ for all $j \in G_N$, then
+/-- Pointwise consequence of Lemma III.5: if $\|x(j)\| \le \varepsilon_h$ for all $j \in G_N$, then
 $\|x\|_{\ell_h^2} \le \varepsilon_h$. -/
 theorem scaledGridNorm_le_of_pointwise {d N : ℕ} [NeZero N] (x : (Fin d → ZMod N) → ℂ)
     {ε : ℝ} (hx : ∀ j : Fin d → ZMod N, ‖x j‖ ≤ ε) :
@@ -849,17 +850,17 @@ end GridNorms
 section FivePointLaplacianExample
 
 /-- Offset set $T = \{(0,0), (1,0), (-1,0), (0,1), (0,-1)\} \subset \mathbb{Z}^2$ of the
-five-point Laplacian stencil (Example 3.2). -/
+five-point Laplacian stencil (Example III.2). -/
 def laplacian5Offsets : Finset (Fin 2 → ℤ) :=
   {![0, 0], ![1, 0], ![-1, 0], ![0, 1], ![0, -1]}
 
 /-- Five-point 2D Laplacian stencil on $T = \{(0,0), (\pm 1, 0), (0, \pm 1)\}$ with weights
-$c_{(0,0)} = -4$ and $c_{(\pm 1, 0)} = c_{(0, \pm 1)} = 1$ (Example 3.2). -/
+$c_{(0,0)} = -4$ and $c_{(\pm 1, 0)} = c_{(0, \pm 1)} = 1$ (Example III.2). -/
 def laplacian5Stencil : ShiftStencil 2 :=
   ShiftStencil.ofFinset laplacian5Offsets fun t ↦
     if t = ![0, 0] then (-4 : ℂ) else 1
 
-/-- Example 3.2: all moments of the five-point Laplacian stencil of degree $< 2$ vanish. -/
+/-- Example III.2: all moments of the five-point Laplacian stencil of degree $< 2$ vanish. -/
 theorem laplacian5Stencil_moment_lt_two (α : MultiIndex 2) (hα : MultiIndex.degree α < 2) :
     discreteMoment laplacian5Stencil α = 0 := by
   have hsum : α 0 + α 1 < 2 := by
@@ -882,7 +883,7 @@ theorem laplacian5Stencil_moment_lt_two (α : MultiIndex 2) (hα : MultiIndex.de
   · simp [h0, h1]
   · simp [h0, h1]
 
-/-- Example 3.2: the second-order discrete moments of the five-point Laplacian satisfy
+/-- Example III.2: the second-order discrete moments of the five-point Laplacian satisfy
 $\mu_{(2,0)} = 2$, $\mu_{(1,1)} = 0$, and $\mu_{(0,2)} = 2$. -/
 theorem laplacian5Stencil_moments_two :
     discreteMoment laplacian5Stencil ![2, 0] = 2 ∧
@@ -914,7 +915,7 @@ theorem laplacian5Stencil_moments_two :
     simp [MultiIndex.monomial_def, Fin.prod_univ_two]
     norm_num
 
-/-- Example 3.2: the five-point Laplacian stencil has moment order $m = 2$. -/
+/-- Example III.2: the five-point Laplacian stencil has moment order $m = 2$. -/
 theorem laplacian5Stencil_hasMomentOrder_two :
     HasMomentOrder laplacian5Stencil 2 := by
   refine ⟨laplacian5Stencil_moment_lt_two, ![2, 0], ?_, ?_⟩
@@ -922,7 +923,7 @@ theorem laplacian5Stencil_hasMomentOrder_two :
   · rw [laplacian5Stencil_moments_two.1]
     norm_num
 
-/-- Example 3.2: the homogeneous moment polynomial of the five-point Laplacian at $m = 2$ is
+/-- Example III.2: the homogeneous moment polynomial of the five-point Laplacian at $m = 2$ is
 $P_2(\xi) = \xi_1^2 + \xi_2^2$. -/
 theorem laplacian5Stencil_momentPoly_two (ξ : Fin 2 → ℝ) :
     momentPoly laplacian5Stencil 2 ξ = (ξ 0 : ℂ) ^ 2 + (ξ 1 : ℂ) ^ 2 := by

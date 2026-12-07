@@ -27,7 +27,7 @@ characterization `isClassical_frobeniusQLS_iff`, the slope squares `rightSlopeQL
 an explicit `Matrix (Fin 2) (Fin 2) (ZMod 2)` counterexample for left-slope squares, and the main
 slope-family MOQLS construction theorems. All results are proved under standard Lean axioms.
 
-## Source correspondence (`arXiv:2607.12933v1`)
+## Source correspondence (`arXiv:2607.12933v2`)
 
 - Section 2.5 (`lem:frobenius`, L239–246): `sum_generatingCharacter_leftMul_eq_zero`,
   `sum_generatingCharacter_rightMul_eq_zero`.
@@ -50,7 +50,7 @@ slope-family MOQLS construction theorems. All results are proved under standard 
 
 ## Formalization Notes
 
-In Section 4 of `arXiv:2607.12933v1` (L359–373), finite Frobenius rings are defined in Section 2.5
+In Section 4 of `arXiv:2607.12933v2` (L359–373), finite Frobenius rings are defined in Section 2.5
 (L233–235) without commutativity, while `Φ^(m)` uses left multiplication `|m * i + j⟩`
 (`leftSlopeQLS`). Over `M₂(𝔽₂)` (`Matrix (Fin 2) (Fin 2) (ZMod 2)`), `leftSlopeQLS` fails Fourier
 isotopy and orthogonality (`not_orthogonal_frobeniusQLS_leftSlopeQLS_mat2_f2`). Right multiplication

@@ -1,15 +1,17 @@
-# Exponential Convergence of (Stochastic) Gradient Descent for Separable Logistic Regression (`arXiv:2602.18946v1`)
+# Exponential Convergence of (Stochastic) Gradient Descent for Separable Logistic Regression (`arXiv:2602.18946v2`)
+
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
 
 Lean 4 formalization of the mathematical definitions, assumptions, lemmas, theorems, and proofs
 in *Exponential Convergence of (Stochastic) Gradient Descent for Separable Logistic Regression*
-(`arXiv:2602.18946v1`, version `v1`, `main.tex`). All results are
+(`arXiv:2602.18946v2`, version `v1`, `main.tex`). All results are
 proved with zero `sorry`s under standard Lean axioms (`propext`, `Classical.choice`,
 `Quot.sound`).
 
 ## Formalization Notes
 
 This note records mathematical statement and domain discrepancies identified in the compiled LaTeX
-source `main.tex` (`arXiv:2602.18946v1`) while formalizing the results in Lean 4, together with the
+source `main.tex` (`arXiv:2602.18946v2`) while formalizing the results in Lean 4, together with the
 amended Lean statements and machine-checked counterexamples in
 `Papers/arxiv_2602_18946/WitnessesAndErrata.lean`.
 
@@ -44,7 +46,7 @@ amended Lean statements and machine-checked counterexamples in
 - **Title**: *Exponential Convergence of (Stochastic) Gradient Descent for Separable Logistic Regression*
 - **Author(s)**: Sacchit Kale, Piyushi Manupriya, Pierre Marion, Francis Bach, Anant Raj
 - **Copyright**: Copyright © 2026 Sacchit Kale, Piyushi Manupriya, Pierre Marion, Francis Bach, Anant Raj (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2602.18946 (`arXiv:2602.18946v1`); arXiv cs.LG (2026)
+- **Source**: https://arxiv.org/abs/2602.18946 (`arXiv:2602.18946v2`); arXiv cs.LG (2026)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` are an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
@@ -69,6 +71,6 @@ amended Lean statements and machine-checked counterexamples in
 
 ## Scope Notes
 
-- All mathematical definitions, assumptions, lemmas, and theorems in `arXiv:2602.18946v1` are formalized with zero `sorry`s under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`).
+- All mathematical definitions, assumptions, lemmas, and theorems in `arXiv:2602.18946v2` are formalized with zero `sorry`s under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`).
 - Section 4 (`main.tex:700-833`, Figures 1–4 at `main.tex:682-773`) reports empirical synthetic and MNIST experiments, and Section 5 (`main.tex:835-840`) is a non-theorem discussion and conclusion; analytical non-vacuity of the main theorems is verified in `WitnessesAndErrata.lean` (`witness_all_main_theorems`).
-- Minor boundary-regime discrepancies in intermediate statements of `arXiv:2602.18946v1` (such as $\tau_1 = 0$ when $\gamma \ge \sqrt{\ln 2}$, the base index $S_{\tau_1} b^{t-\tau_1}$ and strict $<$ in Lemma A.4, and the $\varepsilon = 4n$ edge case in the strict inequality of Theorem 3.4) are documented with machine-checked counterexamples (`erratum_tau1_upper_false`, `erratum_overshoot_upper_false`, `erratum_tau_final_bound_false`, `erratum_tau_bound_formula_false`, `erratum_tau2_strict_upper_false`, `erratum_sgd_tail_at_4n_false`) in `## Formalization Notes`.
+- Minor boundary-regime discrepancies in intermediate statements of `arXiv:2602.18946v2` (such as $\tau_1 = 0$ when $\gamma \ge \sqrt{\ln 2}$, the base index $S_{\tau_1} b^{t-\tau_1}$ and strict $<$ in Lemma A.4, and the $\varepsilon = 4n$ edge case in the strict inequality of Theorem 3.4) are documented with machine-checked counterexamples (`erratum_tau1_upper_false`, `erratum_overshoot_upper_false`, `erratum_tau_final_bound_false`, `erratum_tau_bound_formula_false`, `erratum_tau2_strict_upper_false`, `erratum_sgd_tail_at_4n_false`) in `## Formalization Notes`.

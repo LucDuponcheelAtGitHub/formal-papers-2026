@@ -21,16 +21,19 @@ import TauCeti.Probability.Kernel.Invariance
 /-!
 # Parametric Transition Kernel with Discontinuous Ergodic Regime: `θ = 0` Regime
 
-Formalizes the `θ = 0` behavior of `paramEscapeKernel 0` from Proposition 1.1
-(`\label{prop:no-continuity}`) in `arXiv:2610.04069v1`:
+Formalizes the `θ = 0` behavior of `paramEscapeKernel 0` from Proposition 1.1 (`prop:no-continuity`,
+`sec-introduction.tex:136-160`) in `arXiv:2610.04069v1`:
 
-* Ambient-`ℤ` boundary behavior (Source Erratum 1): states `x` with `|x| ≥ 2` are never reached
+* Ambient-`ℤ` counting-measure boundary behavior: states `x` with `|x| ≥ 2` are never reached
   at positive times (`not_isIrreducible_paramEscapeKernel_zero`,
   `not_isAperiodic_paramEscapeKernel_zero`, `isTransient_paramEscapeKernel_zero_of_abs_ge_two`,
   `not_isPositiveRecurrent_paramEscapeKernel_zero_two`).
-* Global Doeblin minorization by `(1 / 2) δ_0` on `ℤ`, uniform geometric total-variation mixing
+* Global Doeblin minorization by `(1 / 2) δ_0` on `ℤ`, `δ_0`- and `π_0`-irreducibility on `ℤ`
+  (`isIrreducible_dirac_zero_paramEscapeKernel_zero`,
+  `isIrreducible_invariant_paramEscapeKernel_zero`), uniform geometric total-variation mixing
   `tvDist ((paramEscapeKernel 0 ^ n) ∘ₘ μ) paramEscapeInvariant₀ ≤ 2 * (1 / 2)^n`, and uniqueness
-  of `paramEscapeInvariant₀ = (1 / 6) δ_{-1} + (2 / 3) δ_0 + (1 / 6) δ_1`.
+  of `paramEscapeInvariant₀ = (1 / 6) δ_{-1} + (2 / 3) δ_0 + (1 / 6) δ_1`
+  (`paramEscapeInvariant₀_def`).
 * Restriction `paramEscapeSupportKernel` to the closed support `ParamEscapeSupport = {-1, 0, 1}`,
   which is counting-measure irreducible, aperiodic, positive recurrent, Doeblin-minorized, and
   uniquely stationary.
@@ -274,6 +277,75 @@ theorem isDoeblinMinorized_paramEscapeKernel_zero :
   rw [ENNReal.toReal_mul, ENNReal.toReal_ofNat] at htr
   rw [ENNReal.toReal_mul, ENNReal.toReal_ofReal (by norm_num)]
   linarith
+
+/-- At `θ = 0`, `paramEscapeKernel 0` is `δ_0`-irreducible on ambient `ℤ` in the Meyn–Tweedie
+sense (`sec-introduction.tex:157-160`). -/
+theorem isIrreducible_dirac_zero_paramEscapeKernel_zero :
+    (paramEscapeKernel 0).IsIrreducible (Measure.dirac 0) := by
+  refine ⟨fun A hA hpos x ↦ ⟨1, ?_⟩⟩
+  rw [pow_one]
+  have h0 : (0 : ℤ) ∈ A := by
+    by_contra h0
+    rw [Measure.dirac_apply' _ hA, Set.indicator_of_notMem h0] at hpos
+    exact lt_irrefl 0 hpos
+  have h1 : (1 : ℝ≥0∞) ≤ 2 * paramEscapeKernel 0 x A := by
+    simpa [Measure.dirac_apply_of_mem h0] using dirac_zero_le_two_mul_paramEscapeKernel_zero x hA
+  by_contra hle
+  simp only [not_lt, nonpos_iff_eq_zero] at hle
+  rw [hle, mul_zero] at h1
+  exact not_le.mpr zero_lt_one h1
+
+/-- At `θ = 0`, `paramEscapeKernel 0` is `π_0`-irreducible on ambient `ℤ` with respect to its
+unique stationary distribution `paramEscapeInvariant₀`. -/
+theorem isIrreducible_invariant_paramEscapeKernel_zero :
+    (paramEscapeKernel 0).IsIrreducible paramEscapeInvariant₀ := by
+  refine ⟨fun A hA hpos x ↦ ?_⟩
+  have hmem : (-1 : ℤ) ∈ A ∨ (0 : ℤ) ∈ A ∨ (1 : ℤ) ∈ A := by
+    by_contra hnone
+    push Not at hnone
+    rcases hnone with ⟨hm1, h0, h1⟩
+    rw [paramEscapeInvariant₀_def, _root_.add_apply, _root_.add_apply, _root_.smul_apply,
+      _root_.smul_apply, _root_.smul_apply, Measure.dirac_apply' _ hA,
+      Set.indicator_of_notMem hm1, Measure.dirac_apply' _ hA, Set.indicator_of_notMem h0,
+      Measure.dirac_apply' _ hA, Set.indicator_of_notMem h1] at hpos
+    simp at hpos
+  have hx0 : (0 : ℝ≥0∞) < paramEscapeKernel 0 x {0} := by
+    have hle : (1 : ℝ≥0∞) ≤ 2 * paramEscapeKernel 0 x {0} := by
+      simpa [Measure.dirac_apply_of_mem (Set.mem_singleton (0 : ℤ))] using
+        dirac_zero_le_two_mul_paramEscapeKernel_zero x (measurableSet_singleton 0)
+    by_contra hle0
+    simp only [not_lt, nonpos_iff_eq_zero] at hle0
+    rw [hle0, mul_zero] at hle
+    exact not_le.mpr zero_lt_one hle
+  have hrestrict : (paramEscapeKernel 0 0 A) * (paramEscapeKernel 0 x {0}) ≤
+      ∫⁻ y, paramEscapeKernel 0 y A ∂(paramEscapeKernel 0 x) := by
+    calc (paramEscapeKernel 0 0 A) * (paramEscapeKernel 0 x {0})
+        = ∫⁻ _ in ({0} : Set ℤ), paramEscapeKernel 0 0 A ∂(paramEscapeKernel 0 x) := by
+            rw [lintegral_const, Measure.restrict_apply MeasurableSet.univ, Set.univ_inter]
+      _ ≤ ∫⁻ y in ({0} : Set ℤ), paramEscapeKernel 0 y A ∂(paramEscapeKernel 0 x) :=
+            lintegral_mono_ae ((ae_restrict_mem (measurableSet_singleton (0 : ℤ))).mono
+              fun y hy ↦ by rw [Set.mem_singleton_iff.mp hy])
+      _ ≤ ∫⁻ y, paramEscapeKernel 0 y A ∂(paramEscapeKernel 0 x) :=
+            lintegral_mono' Measure.restrict_le_self le_rfl
+  rcases hmem with hm1 | h0 | h1
+  · refine ⟨2, ?_⟩
+    rw [show (2 : ℕ) = 1 + 1 from rfl, Kernel.pow_add, pow_one, Kernel.comp_apply' _ _ _ hA]
+    have h0m1 : (0 : ℝ≥0∞) < paramEscapeKernel 0 0 A := by
+      rw [paramEscapeKernel_zero_state, _root_.add_apply, _root_.add_apply, _root_.smul_apply,
+        smul_eq_mul, Measure.dirac_apply_of_mem hm1, mul_one]
+      have h4 : (0 : ℝ≥0∞) < 1 / 4 := by norm_num
+      exact lt_of_lt_of_le h4 (le_self_add.trans le_self_add)
+    exact lt_of_lt_of_le (ENNReal.mul_pos h0m1.ne' hx0.ne') hrestrict
+  · exact isIrreducible_dirac_zero_paramEscapeKernel_zero.irreducible hA
+      (by simp [Measure.dirac_apply_of_mem h0]) x
+  · refine ⟨2, ?_⟩
+    rw [show (2 : ℕ) = 1 + 1 from rfl, Kernel.pow_add, pow_one, Kernel.comp_apply' _ _ _ hA]
+    have h01 : (0 : ℝ≥0∞) < paramEscapeKernel 0 0 A := by
+      rw [paramEscapeKernel_zero_state, _root_.add_apply, _root_.smul_apply,
+        smul_eq_mul, Measure.dirac_apply_of_mem h1, mul_one]
+      have h4 : (0 : ℝ≥0∞) < 1 / 4 := by norm_num
+      exact lt_of_lt_of_le h4 le_add_self
+    exact lt_of_lt_of_le (ENNReal.mul_pos h01.ne' hx0.ne') hrestrict
 
 /-- Uniform geometric total-variation mixing of `paramEscapeKernel 0` on `ℤ`: for every initial
 probability measure `μ` and step `n : ℕ`,

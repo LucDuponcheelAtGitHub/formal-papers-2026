@@ -49,8 +49,7 @@ Lean axioms (`propext`, `Classical.choice`, `Quot.sound`).
 ## Source correspondence
 
 - `main.tex` (`arXiv:2607.03389v1`), Section III-A Theorem 3
-  (`\eqref{eq23}`–`\eqref{eq26}`) and Appendix C (`\label{AppendixC}`, `\eqref{appC1}`,
-  `\eqref{appC2}`).
+  (Eqs. (25)–(28)) and Appendix C (Eqs. (41)–(42)).
 
 ## Formalization Notes
 
@@ -331,7 +330,7 @@ lemma gradWRadarSNRTot_apply {Nd Ne K M : ℕ} (σrSq : Fin M → ℝ)
   simp only [gradWRadarSNRTot_def, Matrix.smul_apply, smul_eq_mul]
 
 /-- Expanded matrix product form of $\nabla_{\mathbf{W}_m} \gamma^{\mathsf r,\mathsf{tot}}$
-matching `\eqref{eq25}` directly. -/
+matching Eq. (27) directly. -/
 lemma gradWRadarSNRTot_eq_expanded {Nd Ne K M : ℕ} (σrSq : Fin M → ℝ)
     (Gr H : Fin M → Matrix (Fin Nd × Fin Ne) (Fin Nd × Fin Ne) ℂ)
     (F : Fin Nd → Fin Ne → ℝ) (fm : Fin M → ℝ) (fR κ : Fin Nd → Fin Ne → ℝ)
@@ -471,7 +470,8 @@ private lemma hasFDerivAt_userSINR_Wm {Nd K : ℕ}
       (DifferentiableAt.fun_sum fun j _ ↦ differentiable_normSq_colDot v (Sum.inl j) Wm)).add
       (differentiableAt_const _)
   have hden_eq : ∀ X, den X =
-      userSINRDenom v (wuBlock (Matrix.of X)) (wrBlock (Matrix.of X)) σSq k := fun _ ↦ rfl
+      userSINRDenom v (wuBlock (Matrix.of X)) (wrBlock (Matrix.of X)) σSq k :=
+    fun _ ↦ by simp only [den, userSINRDenom_def, wuBlock_apply, wrBlock_apply, Matrix.of_apply]
   have hden_ne : den Wm ≠ 0 := by
     rw [hden_eq]; exact (userSINRDenom_pos v (wuBlock (Matrix.of Wm))
       (wrBlock (Matrix.of Wm)) hσ k).ne'
@@ -479,8 +479,14 @@ private lemma hasFDerivAt_userSINR_Wm {Nd K : ℕ}
     have heq : (fun X ↦ num X / den X) = fun X ↦ num X * (den X)⁻¹ :=
       funext fun X ↦ div_eq_mul_inv _ _
     rw [heq]; exact hnum_diff.mul (hden_diff.inv hden_ne)
+  have heq_sinr :
+      (fun X ↦ userSINR v (wuBlock (Matrix.of X)) (wrBlock (Matrix.of X)) σSq k) =
+        fun X ↦ num X / den X := by
+    ext X
+    simp only [userSINR_def, num, den, userSINRDenom_def, wuBlock_apply, wrBlock_apply,
+      Matrix.of_apply]
+  rw [heq_sinr]
   refine ⟨hdiff, fun ΔW ↦ ?_⟩
-  change fderiv ℝ (fun X ↦ num X / den X) Wm ΔW = _
   rw [fderiv_re_eq_two_re_conjWirtingerDeriv hdiff ΔW,
     conjWirtingerDeriv_realDiv hnum_diff hden_diff hden_ne ΔW]
   have hnum_cw : TauCeti.conjWirtingerDeriv (fun X ↦ (num X : ℂ)) Wm ΔW =
@@ -726,7 +732,11 @@ private lemma userSINR_wuCol_spec {Nd K : ℕ} (v : Fin Nd → ℂ)
       ((fderiv ℝ (fun X : Fin Nd → (Fin Nd ⊕ Fin K) → ℂ ↦
         userSINR v (wuBlock (Matrix.of X)) (wrBlock (Matrix.of X)) σSq j) Wm0).comp
         (embedWuColCLM k)) (fun n ↦ Wu n k) := by
-    convert houter1.comp (fun n ↦ Wu n k) hemb using 3; simp only [Function.comp_def]; rfl
+    convert houter1.comp (fun n ↦ Wu n k) hemb using 3
+    simp only [Function.comp_def]
+    congr 1
+    · ext n i; simp
+    · ext n r; simp
   refine ⟨hcomp.differentiableAt, fun Δw ↦ ?_⟩
   rw [hcomp.fderiv, ContinuousLinearMap.comp_apply, houter.2]
   congr 1; refine Finset.sum_congr rfl fun n _ ↦ ?_
@@ -775,7 +785,11 @@ private lemma userSINR_wrCol_spec {Nd K : ℕ} (v : Fin Nd → ℂ)
       ((fderiv ℝ (fun X : Fin Nd → (Fin Nd ⊕ Fin K) → ℂ ↦
         userSINR v (wuBlock (Matrix.of X)) (wrBlock (Matrix.of X)) σSq k) Wm0).comp
         (embedWrColCLM j)) (fun n ↦ Wr n j) := by
-    convert houter1.comp (fun n ↦ Wr n j) hemb using 3; simp only [Function.comp_def]; rfl
+    convert houter1.comp (fun n ↦ Wr n j) hemb using 3
+    simp only [Function.comp_def]
+    congr 1
+    · ext n i; simp
+    · ext n r; simp
   refine ⟨hcomp.differentiableAt, fun Δw ↦ ?_⟩
   rw [hcomp.fderiv, ContinuousLinearMap.comp_apply, houter.2]
   congr 1; refine Finset.sum_congr rfl fun n _ ↦ ?_

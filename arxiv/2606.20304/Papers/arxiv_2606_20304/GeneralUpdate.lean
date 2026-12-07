@@ -11,10 +11,13 @@ module
    authors is implied. See README.md.
 -/
 
-public import Papers.arxiv_2606_20304.ConjugacyModel
 public import Mathlib.Basic.Real.Sign
+public import Mathlib.LinearAlgebra.Matrix.IsDiag
+public import Papers.arxiv_2606_20304.Defs
+public import Papers.arxiv_2606_20304.OperationalCost
 
 import Mathlib.Topology.Order.IntermediateValue
+import Papers.arxiv_2606_20304.ConjugacyModel
 
 /-!
 # General Higher-Order Conjugacy Update, Bisection Solver, and Linear Complexity
@@ -23,9 +26,10 @@ Formalization of the general higher-order diagonal Hessian conjugacy update (`ar
 Section 2.3 and Section 4): scalar conjugacy reduction, existence and uniqueness of the positive
 scalar root and signed scalar solution, one-dimensional monotone bisection with
 dimension-independent convergence rate, the closed-form two-branch diagonal matrix update and its
-global optimality and uniqueness among diagonal matrices for all admissible penalty parameters, the
-twelve experimental `DMADFO1..12` order schedules, linear `O(n)` arithmetic and storage complexity,
-and a concrete non-degenerate quartic `Fin 2` witness.
+convergence from bisection approximations, global optimality and uniqueness among diagonal matrices
+for all admissible penalty parameters, the twelve experimental `DMADFO1..12` order schedules,
+operational `O(n)` arithmetic and storage complexity via `OpProg`, and a concrete non-degenerate
+quartic `Fin 2` witness.
 
 ## Main declarations
 
@@ -53,7 +57,9 @@ and a concrete non-degenerate quartic `Fin 2` witness.
   `Papers.arxiv_2606_20304.exists_generalBisect_iter_bound_indep_space`:
   one-dimensional monotone bisection with `O(2^(-k))` error and dimension-independent iteration
   complexity.
-* `Papers.arxiv_2606_20304.generalUpdateVec`, `Papers.arxiv_2606_20304.generalUpdateMat`,
+* `Papers.arxiv_2606_20304.generalUpdateVec`, `Papers.arxiv_2606_20304.generalUpdateBisectVec`,
+  `Papers.arxiv_2606_20304.tendsto_generalUpdateBisectVec`,
+  `Papers.arxiv_2606_20304.generalUpdateMat`,
   `generalUpdateMat_eq_diagonal`, `isDiag_generalUpdateMat`,
   `Papers.arxiv_2606_20304.generalUpdateVec_of_inner_eq_zero`,
   `Papers.arxiv_2606_20304.generalUpdateMat_of_inner_eq_zero`,
@@ -62,55 +68,56 @@ and a concrete non-degenerate quartic `Fin 2` witness.
   `Papers.arxiv_2606_20304.eq_generalUpdateVec_of_isMinOn`,
   `Papers.arxiv_2606_20304.isMinOn_matrixPenaltyObj_diag_generalUpdateMat`,
   `Papers.arxiv_2606_20304.eq_generalUpdateMat_of_isDiag_isMinOn`:
-  two-branch general diagonal Hessian update, first-order optimality satisfaction, and unique
-  global diagonal optimality for arbitrary admissible penalty parameters.
+  two-branch general diagonal Hessian update, bisection convergence, first-order optimality
+  satisfaction, and unique global diagonal optimality for arbitrary admissible penalty parameters.
 * `Papers.arxiv_2606_20304.dmadfoVariantP`, `Papers.arxiv_2606_20304.one_le_dmadfoVariantP`,
   `Papers.arxiv_2606_20304.isAdmissible_dmadfoVariantP`,
   `Papers.arxiv_2606_20304.isMinOn_matrixPenaltyObj_diag_dmadfoVariantP`:
   the twelve `DMADFO1..12` penalty-order parameters `p ∈ {1, ..., 10, 15, 20}` and their
   admissibility and optimality.
-* `Papers.arxiv_2606_20304.generalUpdateArithOps`, `Papers.arxiv_2606_20304.generalUpdateStorage`,
-  `generalUpdateArithOps_eq_affine`, `generalUpdateStorage_eq_affine`,
-  `generalUpdateArithOps_isBigO`, `generalUpdateStorage_isBigO`:
-  exact affine operation and storage counts and asymptotic `O(n)` complexity.
+* `Papers.arxiv_2606_20304.generalUpdateBisectProg`,
+  `Papers.arxiv_2606_20304.generalUpdateArithOps`,
+  `Papers.arxiv_2606_20304.generalUpdateStorage`, `generalUpdateArithOps_eq_affine`,
+  `generalUpdateStorage_eq_affine`, `generalUpdateArithOps_isBigO`,
+  `generalUpdateStorage_isBigO`:
+  operational `OpProg` implementation of the bisected general update, exact affine operation and
+  storage counts, and asymptotic `O(n)` complexity.
 * `finTwoQuarticParams`, `finTwo_quartic_generalUpdate_witness`,
   `Papers.arxiv_2606_20304.finTwo_quartic_bisect_witness`:
   concrete non-degenerate quartic `(p, z) = (2, 0)` witness on `Fin 2`.
 
 ## Source correspondence
 
-* `DMADFO.tex`, Section 2.3 (lines 646–730) and Section 4
-  (lines 1076–1087):
-  - `\eqref{generalFOC}` -> `Papers.arxiv_2606_20304.generalUpdateVec_solves_generalFOC`
-  - `\eqref{generalScalar}` -> `generalScalarEta`, `generalScalarFn`,
+* `DMADFO.tex`, Section 2.3 (lines 646–730) and Section 4 (lines 1076–1087):
+  - Eq. (2.22) (lines 650–657) -> `Papers.arxiv_2606_20304.generalUpdateVec_solves_generalFOC`
+  - Eq. (2.23) (lines 660–668) -> `generalScalarEta`, `generalScalarFn`,
     `generalGammaSol_solves_equation`, `existsUnique_generalGammaSol`
-  - `\eqref{sign}` -> `Papers.arxiv_2606_20304.sign_generalGammaSol_eq`
-  - `\eqref{LHS}` -> `Papers.arxiv_2606_20304.generalScalarPosFn`,
+  - Eq. (2.18) (lines 617–619, 670) -> `Papers.arxiv_2606_20304.sign_generalGammaSol_eq`
+  - Eq. (2.24) (lines 673–681) -> `Papers.arxiv_2606_20304.generalScalarPosFn`,
     `existsUnique_generalScalarPosRoot`, `generalPosRoot`
   - Monotone bisection (lines 684–687) -> `Papers.arxiv_2606_20304.generalBisectStep`,
     `Papers.arxiv_2606_20304.generalBisectIter`, `Papers.arxiv_2606_20304.generalBisectMidpoint`,
     `generalBisectIter_invariant`, `generalBisectIter_width`,
     `abs_generalBisectMidpoint_sub_le`, `tendsto_generalBisectMidpoint`,
     `Papers.arxiv_2606_20304.exists_generalBisect_iter_bound_indep`
-  - `\eqref{pGeneral}`, `\eqref{PGeneral}` -> `Papers.arxiv_2606_20304.generalUpdateVec`,
-    `generalUpdateMat`, `generalUpdateMat_eq_diagonal`,
+  - Eq. (2.25), Eq. (2.26) (lines 688–717) -> `Papers.arxiv_2606_20304.generalUpdateVec`,
+    `Papers.arxiv_2606_20304.generalUpdateBisectVec`, `generalUpdateMat`,
+    `generalUpdateMat_eq_diagonal`,
     `Papers.arxiv_2606_20304.isMinOn_matrixPenaltyObj_diag_generalUpdateMat`,
     `Papers.arxiv_2606_20304.eq_generalUpdateMat_of_isDiag_isMinOn`
-  - Cost remark (lines 727–729) -> `Papers.arxiv_2606_20304.generalUpdateArithOps`,
-    `generalUpdateStorage`, `generalUpdateArithOps_isBigO`,
-    `Papers.arxiv_2606_20304.generalUpdateStorage_isBigO`
+  - Remark 2 (lines 727–729) -> `Papers.arxiv_2606_20304.generalUpdateBisectProg`,
+    `Papers.arxiv_2606_20304.generalUpdateArithOps`, `generalUpdateStorage`,
+    `generalUpdateArithOps_isBigO`, `Papers.arxiv_2606_20304.generalUpdateStorage_isBigO`
   - `DMADFO1..12` variants (lines 1076–1086) -> `Papers.arxiv_2606_20304.dmadfoVariantP`,
     `Papers.arxiv_2606_20304.isAdmissible_dmadfoVariantP`,
     `Papers.arxiv_2606_20304.isMinOn_matrixPenaltyObj_diag_dmadfoVariantP`
 -/
 
-@[expose] public section
+public section
 
 open scoped InnerProductSpace
 
 namespace Papers.arxiv_2606_20304
-
-open PaperLib.Optimization.FirstOrder
 
 /-! ### General scalar conjugacy equation -/
 
@@ -120,7 +127,7 @@ variable {ι : Type*} [Fintype ι]
 
 /-- Scalar conjugacy coefficient `(μ / (1 + ρ)) * ‖τ‖ ^ 2` appearing in the reduced
 one-dimensional conjugacy equation. -/
-noncomputable def generalScalarEta (prm : PenaltyParams) (tau : EuclideanSpace ℝ ι) : ℝ :=
+@[expose] noncomputable def generalScalarEta (prm : PenaltyParams) (tau : EuclideanSpace ℝ ι) : ℝ :=
   (prm.mu / (1 + prm.rho)) * ‖tau‖ ^ 2
 
 /-- Definitional unfolding of `generalScalarEta`. -/
@@ -142,7 +149,7 @@ end GeneralScalarEta
 section ScalarRoot
 
 /-- Signed scalar conjugacy map `γ ↦ γ + η * |γ| ^ (m - 2) * γ`. -/
-noncomputable def generalScalarFn (eta : ℝ) (m : ℕ) (gamma : ℝ) : ℝ :=
+@[expose] noncomputable def generalScalarFn (eta : ℝ) (m : ℕ) (gamma : ℝ) : ℝ :=
   gamma + eta * |gamma| ^ (m - 2) * gamma
 
 /-- Definitional unfolding of `generalScalarFn`. -/
@@ -209,7 +216,7 @@ theorem sign_generalScalarFn {eta : ℝ} {m : ℕ} (heta : 0 ≤ eta) (hm : 2 �
     rw [Real.sign_of_pos hf, Real.sign_of_pos hgt]
 
 /-- Nonnegative scalar conjugacy map `u ↦ u + η * u ^ (m - 1)`. -/
-noncomputable def generalScalarPosFn (eta : ℝ) (m : ℕ) (u : ℝ) : ℝ :=
+@[expose] noncomputable def generalScalarPosFn (eta : ℝ) (m : ℕ) (u : ℝ) : ℝ :=
   u + eta * u ^ (m - 1)
 
 /-- Definitional unfolding of `generalScalarPosFn`. -/
@@ -355,6 +362,7 @@ variable {ι : Type*} [Fintype ι]
 /-- Signed solution
 `Real.sign ⟪τ, b⟫_ℝ * generalPosRoot (generalScalarEta prm τ) prm.order |⟪τ, b⟫_ℝ|`
 of the scalar conjugacy equation. -/
+@[expose]
 noncomputable def generalGammaSol (prm : PenaltyParams) (tau b : EuclideanSpace ℝ ι) : ℝ :=
   Real.sign ⟪tau, b⟫_ℝ * generalPosRoot (generalScalarEta prm tau) prm.order |⟪tau, b⟫_ℝ|
 
@@ -449,7 +457,7 @@ section MonotoneBisection
 
 /-- One step of one-dimensional bisection for `generalScalarPosFn eta m u = rhs` on a
 bracketing interval `(a, b)`. -/
-noncomputable def generalBisectStep (eta : ℝ) (m : ℕ) (rhs : ℝ) (ab : ℝ × ℝ) : ℝ × ℝ :=
+@[expose] noncomputable def generalBisectStep (eta : ℝ) (m : ℕ) (rhs : ℝ) (ab : ℝ × ℝ) : ℝ × ℝ :=
   let c := (ab.1 + ab.2) / 2
   if generalScalarPosFn eta m c < rhs then (c, ab.2) else (ab.1, c)
 
@@ -461,7 +469,7 @@ theorem generalBisectStep_def (eta : ℝ) (m : ℕ) (rhs : ℝ) (ab : ℝ × ℝ
   rfl
 
 /-- `k`-th bisection bracketing pair `(a_k, b_k)` initialized at `(0, rhs)`. -/
-noncomputable def generalBisectIter (eta : ℝ) (m : ℕ) (rhs : ℝ) (k : ℕ) : ℝ × ℝ :=
+@[expose] noncomputable def generalBisectIter (eta : ℝ) (m : ℕ) (rhs : ℝ) (k : ℕ) : ℝ × ℝ :=
   (generalBisectStep eta m rhs)^[k] (0, rhs)
 
 /-- Definitional unfolding of `generalBisectIter`. -/
@@ -482,7 +490,7 @@ theorem generalBisectIter_succ (eta : ℝ) (m : ℕ) (rhs : ℝ) (k : ℕ) :
   Function.iterate_succ_apply' (generalBisectStep eta m rhs) k (0, rhs)
 
 /-- Midpoint `(a_k + b_k) / 2` of the `k`-th bisection bracket `generalBisectIter eta m rhs k`. -/
-noncomputable def generalBisectMidpoint (eta : ℝ) (m : ℕ) (rhs : ℝ) (k : ℕ) : ℝ :=
+@[expose] noncomputable def generalBisectMidpoint (eta : ℝ) (m : ℕ) (rhs : ℝ) (k : ℕ) : ℝ :=
   let ab := generalBisectIter eta m rhs k
   (ab.1 + ab.2) / 2
 
@@ -623,7 +631,7 @@ variable {ι : Type*} [Fintype ι]
 
 /-- General conjugacy vector update
 `b_k - ((μ / (1 + ρ)) * |γ_k|^(2p + z - 2) * γ_k) • τ_k`. -/
-noncomputable def generalUpdateVec (prm : PenaltyParams)
+@[expose] noncomputable def generalUpdateVec (prm : PenaltyParams)
     (pCurr tau : EuclideanSpace ℝ ι) : EuclideanSpace ℝ ι :=
   let b := bVec prm.rho pCurr
   let gamma := generalGammaSol prm tau b
@@ -648,6 +656,73 @@ theorem generalUpdateVec_apply (prm : PenaltyParams) (pCurr tau : EuclideanSpace
           |generalGammaSol prm tau (bVec prm.rho pCurr)| ^ (prm.order - 2) *
           generalGammaSol prm tau (bVec prm.rho pCurr)) * tau i :=
   rfl
+
+/-- Bisection-approximated general conjugacy vector update using `k` bisection iterations on
+`[0, |⟪τ_k, b_k⟫_ℝ|]` for Eq. (2.24)–(2.25). -/
+@[expose] noncomputable def generalUpdateBisectVec (prm : PenaltyParams)
+    (pCurr tau : EuclideanSpace ℝ ι) (k : ℕ) : EuclideanSpace ℝ ι :=
+  let b := bVec prm.rho pCurr
+  let uMid := generalBisectMidpoint (generalScalarEta prm tau) prm.order |⟪tau, b⟫_ℝ| k
+  let gammaApprox := Real.sign ⟪tau, b⟫_ℝ * uMid
+  b - ((prm.mu / (1 + prm.rho)) * |gammaApprox| ^ (prm.order - 2) * gammaApprox) • tau
+
+/-- Definitional unfolding of `generalUpdateBisectVec`. -/
+theorem generalUpdateBisectVec_def (prm : PenaltyParams) (pCurr tau : EuclideanSpace ℝ ι)
+    (k : ℕ) :
+    generalUpdateBisectVec prm pCurr tau k =
+      let b := bVec prm.rho pCurr
+      let uMid := generalBisectMidpoint (generalScalarEta prm tau) prm.order |⟪tau, b⟫_ℝ| k
+      let gammaApprox := Real.sign ⟪tau, b⟫_ℝ * uMid
+      b - ((prm.mu / (1 + prm.rho)) * |gammaApprox| ^ (prm.order - 2) * gammaApprox) • tau :=
+  rfl
+
+/-- Coordinate evaluation of `generalUpdateBisectVec prm pCurr tau k`. -/
+@[simp, grind =]
+theorem generalUpdateBisectVec_apply (prm : PenaltyParams) (pCurr tau : EuclideanSpace ℝ ι)
+    (k : ℕ) (i : ι) :
+    generalUpdateBisectVec prm pCurr tau k i =
+      let b := bVec prm.rho pCurr
+      let uMid := generalBisectMidpoint (generalScalarEta prm tau) prm.order |⟪tau, b⟫_ℝ| k
+      let gammaApprox := Real.sign ⟪tau, b⟫_ℝ * uMid
+      b i - ((prm.mu / (1 + prm.rho)) * |gammaApprox| ^ (prm.order - 2) * gammaApprox) * tau i :=
+  rfl
+
+/-- As the bisection step count `k → ∞`, `generalUpdateBisectVec prm pCurr tau k` converges in
+`EuclideanSpace ℝ ι` to the exact minimizer `generalUpdateVec prm pCurr tau`. -/
+theorem tendsto_generalUpdateBisectVec {prm : PenaltyParams} (h : prm.IsAdmissible)
+    (pCurr tau : EuclideanSpace ℝ ι) :
+    Filter.Tendsto (fun k ↦ generalUpdateBisectVec prm pCurr tau k) Filter.atTop
+      (nhds (generalUpdateVec prm pCurr tau)) := by
+  let b := bVec prm.rho pCurr
+  have hmid :
+      Filter.Tendsto
+        (fun k ↦ generalBisectMidpoint (generalScalarEta prm tau) prm.order |⟪tau, b⟫_ℝ| k)
+        Filter.atTop
+        (nhds (generalPosRoot (generalScalarEta prm tau) prm.order |⟪tau, b⟫_ℝ|)) :=
+    tendsto_generalBisectMidpoint (generalScalarEta_nonneg h tau)
+      (PenaltyParams.two_le_order h) (abs_nonneg _)
+  have hgamma :
+      Filter.Tendsto
+        (fun k ↦ Real.sign ⟪tau, b⟫_ℝ *
+          generalBisectMidpoint (generalScalarEta prm tau) prm.order |⟪tau, b⟫_ℝ| k)
+        Filter.atTop (nhds (generalGammaSol prm tau b)) := by
+    simpa [generalGammaSol_def] using hmid.const_mul (Real.sign ⟪tau, b⟫_ℝ)
+  have hcoeff :
+      Filter.Tendsto
+        (fun k ↦
+          let gammaApprox := Real.sign ⟪tau, b⟫_ℝ *
+            generalBisectMidpoint (generalScalarEta prm tau) prm.order |⟪tau, b⟫_ℝ| k
+          (prm.mu / (1 + prm.rho)) * |gammaApprox| ^ (prm.order - 2) * gammaApprox)
+        Filter.atTop
+        (nhds ((prm.mu / (1 + prm.rho)) * |generalGammaSol prm tau b| ^ (prm.order - 2) *
+          generalGammaSol prm tau b)) := by
+    have hcont : Continuous (fun t : ℝ ↦
+        (prm.mu / (1 + prm.rho)) * |t| ^ (prm.order - 2) * t) := by
+      fun_prop
+    exact (hcont.tendsto (generalGammaSol prm tau b)).comp hgamma
+  have hsmul := hcoeff.smul_const tau
+  simpa [generalUpdateBisectVec_def, generalUpdateVec_def, b] using
+    tendsto_const_nhds.sub hsmul
 
 /-- For admissible penalty parameters, the inner product `⟪tau, generalUpdateVec prm pCurr tau⟫_ℝ`
 equals `generalGammaSol prm tau (bVec prm.rho pCurr)`. -/
@@ -693,7 +768,7 @@ theorem eq_generalUpdateVec_of_isMinOn {prm : PenaltyParams} (h : prm.IsAdmissib
 /-- Two-branch general conjugacy diagonal matrix update:
 `B_k - ((μ / (1 + ρ)) * |γ_k|^(2p + z - 2) * γ_k) • T_k` when `⟪b_k, τ_k⟫_ℝ ≠ 0`, and `B_k`
 otherwise. -/
-noncomputable def generalUpdateMat [DecidableEq ι] (prm : PenaltyParams)
+@[expose] noncomputable def generalUpdateMat [DecidableEq ι] (prm : PenaltyParams)
     (pCurr tau : EuclideanSpace ℝ ι) : Matrix ι ι ℝ :=
   let b := bVec prm.rho pCurr
   let gamma := generalGammaSol prm tau b
@@ -802,7 +877,7 @@ section DmadfoVariants
 
 /-- Penalty half-order parameters `p ∈ {1, ..., 10, 15, 20}` for the twelve experimental variants
 `DMADFO1..12`. -/
-def dmadfoVariantP : Fin 12 → ℕ :=
+@[expose] def dmadfoVariantP : Fin 12 → ℕ :=
   ![1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 15, 20]
 
 /-- Definitional unfolding of `dmadfoVariantP`. -/
@@ -841,54 +916,241 @@ theorem isMinOn_matrixPenaltyObj_diag_dmadfoVariantP {ι : Type*} [Fintype ι] [
 
 end DmadfoVariants
 
-/-! ### Linear `O(n)` arithmetic and storage cost -/
+/-! ### Operational `O(n)` arithmetic and storage complexity (`OpProg`) -/
 
 section LinearCost
 
-/-- Arithmetic operation count for one general diagonal conjugacy update in dimension `n` with
-`k` bisection iterations: `n` entries for `τ_k = d_{k-1} ⊙ d_k`, `3n + 1` entries for `b_k`,
-`2n` each for `⟨τ_k, b_k⟩` and `‖τ_k‖ ^ 2`, `4k + 7` dimension-independent scalar operations for
-setup, bisection, and coefficient recovery, and `2n` entries to form the diagonal update. -/
-def generalUpdateArithOps (n k : ℕ) : ℕ :=
-  10 * n + 4 * k + 8
+/-- Operational `LoopProg` encoding one bisection step on bracket `ab = (a, b)`:
+computes midpoint `c = (a + b) / 2` (`2` ops), evaluates `c + η * c ^ (m - 1)` via explicit
+repeated multiplications (`(m - 1) + 2` ops), and tests `< rhs` (`1` op), reusing `2` scalar
+slots. -/
+@[expose] noncomputable def generalBisectStepProg (eta : ℝ) (m : ℕ) (rhs : ℝ) (ab : ℝ × ℝ) :
+    LoopProg (ℝ × ℝ) :=
+  .step (.scalarEval (.div (.add (.arg 0) (.arg 1)) (.lit 2)) ![ab.1, ab.2]) fun c ↦
+  .step (.scalarEval (.add (.arg 1) (.mul (.arg 0) (.pow (.arg 1) (m - 1)))) ![eta, c])
+    fun lhs ↦
+  .step (.scalarLt lhs rhs) fun lt ↦
+  .pure (if lt then (c, ab.2) else (ab.1, c))
+
+/-- Exact operational execution semantics of `generalBisectStepProg`. -/
+theorem generalBisectStepProg_run (eta : ℝ) (m : ℕ) (rhs : ℝ) (ab : ℝ × ℝ) :
+    (generalBisectStepProg eta m rhs ab).run =
+      (generalBisectStep eta m rhs ab, (m - 1) + 5, 2, 0) := by
+  simp only [generalBisectStepProg, LoopProg.run_step, LoopProg.run_pure, BaseOp.run_scalarEval,
+    BaseOp.run_scalarLt, ScalarTerm.eval_arg, ScalarTerm.eval_lit, ScalarTerm.eval_add,
+    ScalarTerm.eval_mul, ScalarTerm.eval_div, ScalarTerm.eval_pow, ScalarTerm.ops_arg,
+    ScalarTerm.ops_lit, ScalarTerm.ops_add, ScalarTerm.ops_mul, ScalarTerm.ops_div,
+    ScalarTerm.ops_pow, Matrix.cons_val_zero, Matrix.cons_val_one, generalBisectStep_def,
+    generalScalarPosFn_def, decide_eq_true_eq]
+  refine Prod.ext rfl (Prod.ext ?_ (Prod.ext rfl rfl))
+  dsimp only
+  omega
+
+/-- Operational `OpProg` core for the general conjugacy update (without re-allocating the three
+input vectors `pCurr`, `dPrev`, `dCurr`), computing `τ = dPrev ⊙ dCurr`, `b_k`, `⟨τ, b⟩`,
+`‖τ‖ ^ 2`, `k` bisection steps for Eq. (2.24), the recovery coefficient
+`(μ / (1 + ρ)) * |γ| ^ (m - 2) * γ`, and `p_{k+1} = b_k - coeff • τ`. -/
+@[expose] noncomputable def generalUpdateBisectCoreProg (m : ℕ) (rho mu : ℝ) {n : ℕ}
+    (pCurr dPrev dCurr : EuclideanSpace ℝ (Fin n)) (k : ℕ) :
+    OpProg (EuclideanSpace ℝ (Fin n)) :=
+  .step (.vecMap2 (.mul (.arg 0) (.arg 1)) dPrev dCurr) fun tau ↦
+  .step (.scalarEval (.add (.lit 1) (.lit rho)) Fin.elim0) fun onePlusRho ↦
+  .step (.vecMap1 (.div (.add (.arg 0) (.div (.lit rho) (.arg 0))) (.lit onePlusRho)) pCurr)
+    fun b ↦
+  .step (.vecDot tau b) fun tb ↦
+  .step (.vecDot tau tau) fun tauNormSq ↦
+  .step (.scalarEval (.mul (.div (.lit mu) (.lit onePlusRho)) (.arg 0)) ![tauNormSq])
+    fun eta ↦
+  .step (.scalarEval (.abs (.arg 0)) ![tb]) fun rhs ↦
+  .repeatLoop k (generalBisectStepProg eta m rhs) (0, rhs) fun ab ↦
+  .step (.scalarEval (.div (.add (.arg 0) (.arg 1)) (.lit 2)) ![ab.1, ab.2]) fun uMid ↦
+  .step (.scalarEval (.mul (.sign (.arg 0)) (.arg 1)) ![tb, uMid]) fun gammaApprox ↦
+  .step (.scalarEval
+    (.mul (.mul (.div (.lit mu) (.lit onePlusRho)) (.pow (.abs (.arg 0)) (m - 2))) (.arg 0))
+    ![gammaApprox]) fun coeff ↦
+  .step (.vecMap2 (.sub (.arg 0) (.mul (.lit coeff) (.arg 1))) b tau) fun pNext ↦
+  .pure pNext
+
+/-- Standalone operational `OpProg` for the general diagonal conjugacy update, accounting for input
+storage of `(pCurr, dPrev, dCurr)` (`3 * n` entries) followed by `generalUpdateBisectCoreProg`. -/
+@[expose] noncomputable def generalUpdateBisectProg (prm : PenaltyParams) {n : ℕ}
+    (pCurr dPrev dCurr : EuclideanSpace ℝ (Fin n)) (k : ℕ) :
+    OpProg (EuclideanSpace ℝ (Fin n)) :=
+  .step (.readVec pCurr) fun p' ↦
+  .step (.readVec dPrev) fun dp' ↦
+  .step (.readVec dCurr) fun dc' ↦
+  generalUpdateBisectCoreProg prm.order prm.rho prm.mu p' dp' dc' k
+
+/-- Exact operational execution semantics of `generalUpdateBisectCoreProg`: evaluates to
+`generalUpdateBisectVec ⟨rho, mu, 0, m⟩ pCurr (hadamardProd dPrev dCurr) k` in
+`10 * n + k * ((m - 1) + 5) + (m - 2) + 12` arithmetic operations, `≤ 3 * n + 10` storage entries
+(`= 3 * n + 10` when `0 < k`), and `0` oracle calls. -/
+theorem generalUpdateBisectCoreProg_run (m : ℕ) (rho mu : ℝ) {n : ℕ}
+    (pCurr dPrev dCurr : EuclideanSpace ℝ (Fin n)) (k : ℕ) :
+    let tau := hadamardProd dPrev dCurr
+    let b := bVec rho pCurr
+    let eta := (mu / (1 + rho)) * ‖tau‖ ^ 2
+    let uMid := generalBisectMidpoint eta m |⟪tau, b⟫_ℝ| k
+    let gammaApprox := Real.sign ⟪tau, b⟫_ℝ * uMid
+    let pOut := b - ((mu / (1 + rho)) * |gammaApprox| ^ (m - 2) * gammaApprox) • tau
+    (generalUpdateBisectCoreProg m rho mu pCurr dPrev dCurr k).run.1 = pOut ∧
+      (generalUpdateBisectCoreProg m rho mu pCurr dPrev dCurr k).run.2.1 =
+        10 * n + k * ((m - 1) + 5) + (m - 2) + 12 ∧
+      (generalUpdateBisectCoreProg m rho mu pCurr dPrev dCurr k).run.2.2.1 ≤ 3 * n + 10 ∧
+      (0 < k → (generalUpdateBisectCoreProg m rho mu pCurr dPrev dCurr k).run.2.2.1 = 3 * n + 10) ∧
+      (generalUpdateBisectCoreProg m rho mu pCurr dPrev dCurr k).run.2.2.2 = 0 := by
+  intro tau b eta uMid gammaApprox pOut
+  have hrep := LoopProg.repeatRun_spec k
+    (generalBisectStepProg ((mu / (1 + rho)) * ‖tau‖ ^ 2) m |⟪tau, b⟫_ℝ|)
+    (generalBisectStep ((mu / (1 + rho)) * ‖tau‖ ^ 2) m |⟪tau, b⟫_ℝ|) ((m - 1) + 5) 2
+    (generalBisectStepProg_run ((mu / (1 + rho)) * ‖tau‖ ^ 2) m |⟪tau, b⟫_ℝ|)
+    (0, |⟪tau, b⟫_ℝ|)
+  have htau : WithLp.toLp 2 (fun i : Fin n ↦ dPrev i * dCurr i) = tau := rfl
+  have hb : WithLp.toLp 2 (fun i : Fin n ↦ (pCurr i + rho / pCurr i) / (1 + rho)) = b := rfl
+  have hnorm : ⟪tau, tau⟫_ℝ = ‖tau‖ ^ 2 := real_inner_self_eq_norm_sq tau
+  have hp : WithLp.toLp 2 (fun i : Fin n ↦
+      b i - (mu / (1 + rho) * |gammaApprox| ^ (m - 2) * gammaApprox) * tau i) = pOut := rfl
+  have hmid : (LoopProg.repeatRun k
+      (generalBisectStepProg ((mu / (1 + rho)) * ‖tau‖ ^ 2) m |⟪tau, b⟫_ℝ|)
+      (0, |⟪tau, b⟫_ℝ|)).1 = generalBisectIter eta m |⟪tau, b⟫_ℝ| k := hrep.1
+  have hops : (LoopProg.repeatRun k
+      (generalBisectStepProg ((mu / (1 + rho)) * ‖tau‖ ^ 2) m |⟪tau, b⟫_ℝ|)
+      (0, |⟪tau, b⟫_ℝ|)).2.1 = k * ((m - 1) + 5) := hrep.2.1
+  have hst_le : (LoopProg.repeatRun k
+      (generalBisectStepProg ((mu / (1 + rho)) * ‖tau‖ ^ 2) m |⟪tau, b⟫_ℝ|)
+      (0, |⟪tau, b⟫_ℝ|)).2.2.1 ≤ 2 := hrep.2.2.1
+  have hst_pos : 0 < k → (LoopProg.repeatRun k
+      (generalBisectStepProg ((mu / (1 + rho)) * ‖tau‖ ^ 2) m |⟪tau, b⟫_ℝ|)
+      (0, |⟪tau, b⟫_ℝ|)).2.2.1 = 2 := hrep.2.2.2.1
+  have horc : (LoopProg.repeatRun k
+      (generalBisectStepProg ((mu / (1 + rho)) * ‖tau‖ ^ 2) m |⟪tau, b⟫_ℝ|)
+      (0, |⟪tau, b⟫_ℝ|)).2.2.2 = 0 := hrep.2.2.2.2
+  simp only [generalUpdateBisectCoreProg, OpProg.run_step, OpProg.run_repeatLoop, OpProg.run_pure,
+    BaseOp.run_vecMap2, BaseOp.run_scalarEval, BaseOp.run_vecMap1, BaseOp.run_vecDot,
+    ScalarTerm.eval_arg, ScalarTerm.eval_lit, ScalarTerm.eval_add, ScalarTerm.eval_sub,
+    ScalarTerm.eval_mul, ScalarTerm.eval_div, ScalarTerm.eval_abs, ScalarTerm.eval_sign,
+    ScalarTerm.eval_pow, ScalarTerm.ops_arg, ScalarTerm.ops_lit, ScalarTerm.ops_add,
+    ScalarTerm.ops_sub, ScalarTerm.ops_mul, ScalarTerm.ops_div, ScalarTerm.ops_abs,
+    ScalarTerm.ops_sign, ScalarTerm.ops_pow, Matrix.cons_val_zero, Matrix.cons_val_one, htau, hb,
+    hnorm]
+  change (
+    let r1 := LoopProg.repeatRun k
+      (generalBisectStepProg ((mu / (1 + rho)) * ‖tau‖ ^ 2) m |⟪tau, b⟫_ℝ|) (0, |⟪tau, b⟫_ℝ|)
+    let uM := (r1.1.1 + r1.1.2) / 2
+    let gA := Real.sign ⟪tau, b⟫_ℝ * uM
+    let c := mu / (1 + rho) * |gA| ^ (m - 2) * gA
+    (WithLp.toLp 2 fun i ↦ b i - c * tau i,
+     n * (0 + 0 + 1) + (1 + (n * (0 + (0 + 0 + 1) + 1 + 0 + 1) +
+       (2 * n + (2 * n + (2 + (1 + (r1.2.1 + (2 + (2 + (0 + 0 + 1 + (0 + (m - 2)) + 1 + 1 +
+         (n * (0 + (0 + 0 + 1) + 1) + 0))))))))))),
+     n + (1 + (n + (1 + (1 + (1 + (1 + (r1.2.2.1 + (1 + (1 + (1 + (n + 0))))))))))),
+     0)).1 = pOut ∧ _
+  dsimp only
+  rw [hmid, hops, horc]
+  have huMid' : ((generalBisectIter eta m |⟪tau, b⟫_ℝ| k).1 +
+      (generalBisectIter eta m |⟪tau, b⟫_ℝ| k).2) / 2 = uMid := rfl
+  refine ⟨?_, by omega, by omega, fun hk ↦ by rw [hst_pos hk]; omega, rfl⟩
+  simpa only [huMid'] using hp
+
+/-- Exact semantic correctness of `generalUpdateBisectProg`: its evaluated vector equals
+`generalUpdateBisectVec prm pCurr (hadamardProd dPrev dCurr) k`. -/
+theorem generalUpdateBisectProg_eval (prm : PenaltyParams) {n : ℕ}
+    (pCurr dPrev dCurr : EuclideanSpace ℝ (Fin n)) (k : ℕ) :
+    (generalUpdateBisectProg prm pCurr dPrev dCurr k).eval =
+      generalUpdateBisectVec prm pCurr (hadamardProd dPrev dCurr) k := by
+  have haux := generalUpdateBisectCoreProg_run prm.order prm.rho prm.mu pCurr dPrev dCurr k
+  simpa [generalUpdateBisectProg, OpProg.eval_def, OpProg.run_step, BaseOp.run_readVec,
+    generalUpdateBisectVec_def, generalScalarEta_def] using haux.1
+
+/-- Arithmetic operation count for the general diagonal conjugacy update of order `m` in dimension
+`n` with `k` bisection steps, defined directly from `OpProg.arithOps` of
+`generalUpdateBisectProg`. -/
+@[expose] noncomputable def generalUpdateArithOps (m n k : ℕ) : ℕ :=
+  (generalUpdateBisectProg ⟨0, 1, 0, m⟩ (0 : EuclideanSpace ℝ (Fin n)) 0 0 k).arithOps
 
 /-- Definitional unfolding of `generalUpdateArithOps`. -/
-theorem generalUpdateArithOps_def (n k : ℕ) :
-    generalUpdateArithOps n k = 10 * n + 4 * k + 8 :=
+theorem generalUpdateArithOps_def (m n k : ℕ) :
+    generalUpdateArithOps m n k =
+      (generalUpdateBisectProg ⟨0, 1, 0, m⟩ (0 : EuclideanSpace ℝ (Fin n)) 0 0 k).arithOps :=
   rfl
 
-/-- Exact affine-in-`n` formula for `(generalUpdateArithOps n k : ℝ)`. -/
-theorem generalUpdateArithOps_eq_affine (n k : ℕ) :
-    (generalUpdateArithOps n k : ℝ) = 10 * (n : ℝ) + (4 * (k : ℝ) + 8) := by
+/-- Exact operation-count agreement: for every parameter record `prm` and vectors `pCurr`, `dPrev`,
+`dCurr`, `(generalUpdateBisectProg prm pCurr dPrev dCurr k).arithOps` equals
+`generalUpdateArithOps prm.order n k`. -/
+theorem generalUpdateBisectProg_arithOps (prm : PenaltyParams) {n : ℕ}
+    (pCurr dPrev dCurr : EuclideanSpace ℝ (Fin n)) (k : ℕ) :
+    (generalUpdateBisectProg prm pCurr dPrev dCurr k).arithOps =
+      generalUpdateArithOps prm.order n k := by
+  have h1 := (generalUpdateBisectCoreProg_run prm.order prm.rho prm.mu pCurr dPrev dCurr k).2.1
+  have h2 := (generalUpdateBisectCoreProg_run (PenaltyParams.order ⟨0, 1, 0, prm.order⟩)
+    0 1 (0 : EuclideanSpace ℝ (Fin n)) 0 0 k).2.1
+  have hord : PenaltyParams.order ⟨0, 1, 0, prm.order⟩ = prm.order := by
+    simp [PenaltyParams.order_def]
+  simp only [generalUpdateArithOps_def, generalUpdateBisectProg, OpProg.arithOps_def,
+    OpProg.run_step, BaseOp.run_readVec, Nat.zero_add]
+  rw [hord] at h2 ⊢
+  rw [h1, h2]
+
+/-- Exact affine-in-`n` formula for `(generalUpdateArithOps m n k : ℝ)`, showing explicit linear
+dependence on both the bisection step count `k` and the exponentiation order `m`. -/
+theorem generalUpdateArithOps_eq_affine (m n k : ℕ) :
+    (generalUpdateArithOps m n k : ℝ) =
+      10 * (n : ℝ) + ((k : ℝ) * (((m - 1 : ℕ) : ℝ) + 5) + ((m - 2 : ℕ) : ℝ) + 12) := by
+  have h := (generalUpdateBisectCoreProg_run (PenaltyParams.order ⟨0, 1, 0, m⟩)
+    0 1 (0 : EuclideanSpace ℝ (Fin n)) 0 0 k).2.1
+  have hord : PenaltyParams.order ⟨0, 1, 0, m⟩ = m := by simp [PenaltyParams.order_def]
   rw [generalUpdateArithOps_def]
+  simp only [generalUpdateBisectProg, OpProg.arithOps_def, OpProg.run_step, BaseOp.run_readVec,
+    Nat.zero_add]
+  rw [h, hord]
   push_cast
   ring
 
-/-- Scalar-entry storage count in dimension `n` for the general diagonal conjugacy update: six
-vectors (`p_k`, `d_{k-1}`, `d_k`, `τ_k`, `b_k`, `p_{k+1}`) plus eight scalar workspace registers. -/
-def generalUpdateStorage (n : ℕ) : ℕ :=
-  6 * n + 8
+/-- Scalar-entry storage count in dimension `n` for the general diagonal conjugacy update, defined
+directly from `OpProg.storage` of `generalUpdateBisectProg` (`6 * n + 10` entries). -/
+@[expose] noncomputable def generalUpdateStorage (n : ℕ) : ℕ :=
+  (generalUpdateBisectProg ⟨0, 1, 1, 0⟩ (0 : EuclideanSpace ℝ (Fin n)) 0 0 1).storage
 
 /-- Definitional unfolding of `generalUpdateStorage`. -/
 theorem generalUpdateStorage_def (n : ℕ) :
-    generalUpdateStorage n = 6 * n + 8 :=
+    generalUpdateStorage n =
+      (generalUpdateBisectProg ⟨0, 1, 1, 0⟩ (0 : EuclideanSpace ℝ (Fin n)) 0 0 1).storage :=
   rfl
 
 /-- Exact affine-in-`n` formula for `(generalUpdateStorage n : ℝ)`. -/
 theorem generalUpdateStorage_eq_affine (n : ℕ) :
-    (generalUpdateStorage n : ℝ) = 6 * (n : ℝ) + 8 := by
+    (generalUpdateStorage n : ℝ) = 6 * (n : ℝ) + 10 := by
+  have h := (generalUpdateBisectCoreProg_run (PenaltyParams.order ⟨0, 1, 1, 0⟩)
+    0 1 (0 : EuclideanSpace ℝ (Fin n)) 0 0 1).2.2.2.1 Nat.one_pos
   rw [generalUpdateStorage_def]
+  simp only [generalUpdateBisectProg, OpProg.storage_def, OpProg.run_step, BaseOp.run_readVec]
+  rw [h]
   push_cast
   ring
 
-/-- Linear `O(n)` arithmetic complexity of `generalUpdateArithOps n k` for any fixed bisection
-step count `k`. -/
-theorem generalUpdateArithOps_isBigO (k : ℕ) :
-    (fun n : ℕ ↦ (generalUpdateArithOps n k : ℝ)) =O[Filter.atTop] (fun n : ℕ ↦ (n : ℝ)) := by
+/-- Storage upper bound: `(generalUpdateBisectProg prm pCurr dPrev dCurr k).storage ≤
+generalUpdateStorage n` for all `prm`, inputs, and `k`, with equality for `0 < k`. -/
+theorem generalUpdateBisectProg_storage_le (prm : PenaltyParams) {n : ℕ}
+    (pCurr dPrev dCurr : EuclideanSpace ℝ (Fin n)) (k : ℕ) :
+    (generalUpdateBisectProg prm pCurr dPrev dCurr k).storage ≤ generalUpdateStorage n := by
+  have h1 := (generalUpdateBisectCoreProg_run prm.order prm.rho prm.mu
+    pCurr dPrev dCurr k).2.2.1
+  have h2 := (generalUpdateBisectCoreProg_run (PenaltyParams.order ⟨0, 1, 1, 0⟩)
+    0 1 (0 : EuclideanSpace ℝ (Fin n)) 0 0 1).2.2.2.1 Nat.one_pos
+  rw [generalUpdateStorage_def]
+  simp only [generalUpdateBisectProg, OpProg.storage_def, OpProg.run_step, BaseOp.run_readVec]
+  omega
+
+/-- Linear `O(n)` arithmetic complexity of `generalUpdateArithOps m n k` for fixed penalty order
+`m` and bisection step count `k`. -/
+theorem generalUpdateArithOps_isBigO (m k : ℕ) :
+    (fun n : ℕ ↦ (generalUpdateArithOps m n k : ℝ)) =O[Filter.atTop] (fun n : ℕ ↦ (n : ℝ)) := by
   rw [Asymptotics.isBigO_iff]
-  refine ⟨10 + (4 * (k : ℝ) + 8), Filter.eventually_atTop.mpr ⟨1, fun n hn ↦ ?_⟩⟩
+  refine ⟨10 + ((k : ℝ) * (((m - 1 : ℕ) : ℝ) + 5) + ((m - 2 : ℕ) : ℝ) + 12),
+    Filter.eventually_atTop.mpr ⟨1, fun n hn ↦ ?_⟩⟩
   have hn1 : (1 : ℝ) ≤ (n : ℝ) := by exact_mod_cast hn
-  have hk_nn : (0 : ℝ) ≤ 4 * (k : ℝ) + 8 := by positivity
+  have hk_nn : (0 : ℝ) ≤ (k : ℝ) * (((m - 1 : ℕ) : ℝ) + 5) + ((m - 2 : ℕ) : ℝ) + 12 := by
+    positivity
   rw [generalUpdateArithOps_eq_affine, Real.norm_of_nonneg (by positivity),
     Real.norm_of_nonneg (by positivity)]
   nlinarith
@@ -897,7 +1159,7 @@ theorem generalUpdateArithOps_isBigO (k : ℕ) :
 theorem generalUpdateStorage_isBigO :
     (fun n : ℕ ↦ (generalUpdateStorage n : ℝ)) =O[Filter.atTop] (fun n : ℕ ↦ (n : ℝ)) := by
   rw [Asymptotics.isBigO_iff]
-  refine ⟨14, Filter.eventually_atTop.mpr ⟨1, fun n hn ↦ ?_⟩⟩
+  refine ⟨16, Filter.eventually_atTop.mpr ⟨1, fun n hn ↦ ?_⟩⟩
   have hn1 : (1 : ℝ) ≤ (n : ℝ) := by exact_mod_cast hn
   rw [generalUpdateStorage_eq_affine, Real.norm_of_nonneg (by positivity),
     Real.norm_of_nonneg (by positivity)]
@@ -911,7 +1173,7 @@ section Witness
 
 /-- Concrete quartic (`p = 2, z = 0`, `order = 4`) penalty parameters `(rho, mu) = (2, 9 / 4)`
 matching the `DMADFO2` variant `dmadfoVariantP 1 = 2`. -/
-noncomputable def finTwoQuarticParams : PenaltyParams :=
+@[expose] noncomputable def finTwoQuarticParams : PenaltyParams :=
   ⟨2, 9 / 4, 2, 0⟩
 
 /-- Admissibility and order evaluation of `finTwoQuarticParams`. -/

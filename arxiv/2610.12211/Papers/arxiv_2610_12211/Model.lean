@@ -27,7 +27,7 @@ rate–distortion function `Rn` on canonical `InformationTheory.DiscreteChannel`
 pathwise verification-cap pruning (`Proto.prune`).
 -/
 
-@[expose] public section
+public section
 
 noncomputable section
 
@@ -58,7 +58,7 @@ def binEntropyBase2 (p : ℝ) : ℝ :=
   Real.binEntropy p / Real.log 2
 
 lemma binEntropyBase2_def (p : ℝ) :
-    binEntropyBase2 p = Real.binEntropy p / Real.log 2 := rfl
+    binEntropyBase2 p = Real.binEntropy p / Real.log 2 := by rfl
 
 lemma binEntropyBase2_eq_qaryEntropyBase (p : ℝ) :
     binEntropyBase2 p = Real.qaryEntropyBase 2 p := by
@@ -99,7 +99,7 @@ def klb (a b : ℝ) : ℝ :=
   InformationTheory.binaryKLDiv a b / Real.log 2
 
 lemma klb_def (a b : ℝ) :
-    klb a b = InformationTheory.binaryKLDiv a b / Real.log 2 := rfl
+    klb a b = InformationTheory.binaryKLDiv a b / Real.log 2 := by rfl
 
 lemma klb_eq_logb (a b : ℝ) :
     klb a b = a * Real.logb 2 (a / b) + (1 - a) * Real.logb 2 ((1 - a) / (1 - b)) := by
@@ -109,7 +109,7 @@ lemma klb_eq_logb (a b : ℝ) :
 $\mathrm{kl}_+(a \| b) = \mathrm{kl}(a \| b)\,\mathbf{1}\{a > b\}$ in bits. -/
 def klp (a b : ℝ) : ℝ := if b < a then klb a b else 0
 
-lemma klp_def (a b : ℝ) : klp a b = if b < a then klb a b else 0 := rfl
+lemma klp_def (a b : ℝ) : klp a b = if b < a then klb a b else 0 := by rfl
 
 lemma klp_of_le {a b : ℝ} (h : a ≤ b) : klp a b = 0 := by simp [klp, not_lt.mpr h]
 
@@ -279,7 +279,7 @@ def klPMF {Θ : Type*} [Fintype Θ] (q r : PMF Θ) : ℝ :=
 lemma klPMF_def {Θ : Type*} [Fintype Θ] (q r : PMF Θ) :
     klPMF q r =
       InformationTheory.discreteKLDiv (fun θ ↦ (q θ).toReal) (fun θ ↦ (r θ).toReal) /
-        Real.log 2 := rfl
+        Real.log 2 := by rfl
 
 lemma klPMF_eq_sum {Θ : Type*} [Fintype Θ] (q r : PMF Θ) :
     klPMF q r = ∑ θ : Θ, (q θ).toReal * Real.logb 2 ((q θ).toReal / (r θ).toReal) := by
@@ -313,7 +313,10 @@ section ListsAndRD
   val : Finset Y
   /-- Cardinality bound $|L| \le n + 1$. -/
   card_le : val.card ≤ n + 1
-  deriving DecidableEq
+
+instance {Y : Type*} [DecidableEq Y] {n : ℕ} : DecidableEq (ListCand Y n) :=
+  fun a b ↦ if h : a.val = b.val then isTrue (ListCand.ext h)
+    else isFalse fun h' ↦ h (congrArg ListCand.val h')
 
 instance {Y : Type*} (n : ℕ) : Inhabited (ListCand Y n) := ⟨⟨∅, Nat.zero_le _⟩⟩
 
@@ -325,7 +328,7 @@ instance {Y : Type*} [Fintype Y] (n : ℕ) : Fintype (ListCand Y n) :=
       right_inv := fun ⟨_, _⟩ ↦ rfl }
 
 /-- Predicate expressing that candidate set `L` contains an accepted response for world `θ`. -/
-def Covers {Θ Y : Type*} (f : Θ → Y → Bool) (θ : Θ) (L : Finset Y) : Prop :=
+@[expose] def Covers {Θ Y : Type*} (f : Θ → Y → Bool) (θ : Θ) (L : Finset Y) : Prop :=
   ∃ y ∈ L, f θ y = true
 
 instance {Θ Y : Type*} (f : Θ → Y → Bool) (θ : Θ) (L : Finset Y) :
@@ -356,7 +359,7 @@ def cov {Θ Y : Type*} (f : Θ → Y → Bool) (θ : Θ) (L : Finset Y) : ℝ :=
   if Covers f θ L then 1 else 0
 
 lemma cov_def {Θ Y : Type*} (f : Θ → Y → Bool) (θ : Θ) (L : Finset Y) :
-    cov f θ L = if Covers f θ L then 1 else 0 := rfl
+    cov f θ L = if Covers f θ L then 1 else 0 := by rfl
 
 @[simp] lemma cov_of_covers {Θ Y : Type*} {f : Θ → Y → Bool} {θ : Θ} {L : Finset Y}
     (h : Covers f θ L) : cov f θ L = 1 := by simp [cov, h]
@@ -398,7 +401,7 @@ def listCov {Θ Y : Type*} [Fintype Θ] [Fintype Y] {n : ℕ}
 lemma listCov_def {Θ Y : Type*} [Fintype Θ] [Fintype Y] {n : ℕ}
     (f : Θ → Y → Bool) (q : PMF Θ) (W : DiscreteChannel Θ (ListCand Y n)) :
     listCov f q W =
-      ∑ θ : Θ, ∑ L : ListCand Y n, (q θ).toReal * (W θ L).toReal * cov f θ L.val := rfl
+      ∑ θ : Θ, ∑ L : ListCand Y n, (q θ).toReal * (W θ L).toReal * cov f θ L.val := by rfl
 
 lemma listCov_nonneg {Θ Y : Type*} [Fintype Θ] [Fintype Y] {n : ℕ}
     (f : Θ → Y → Bool) (q : PMF Θ) (W : DiscreteChannel Θ (ListCand Y n)) :
@@ -431,7 +434,7 @@ lemma Rn_def {Θ Y : Type*} [Fintype Θ] [Fintype Y]
     (f : Θ → Y → Bool) (n : ℕ) (q : PMF Θ) (s : ℝ) :
     Rn f n q s =
       sInf {x : ℝ | ∃ W : DiscreteChannel Θ (ListCand Y n),
-        s ≤ listCov f q W ∧ x = channelMutualInfo q W} := rfl
+        s ≤ listCov f q W ∧ x = channelMutualInfo q W} := by rfl
 
 end ListsAndRD
 
@@ -452,9 +455,9 @@ inductive Proto (Θ : Type*) (Y : Type*) (Z : Type*) : Type _ where
   | rand (μ : PMF Z) (next : Z → Proto Θ Y Z) : Proto Θ Y Z
 
 /-- Exact binary verification channel `G(a) = PMF.pure a`. -/
-def exactVerifier : DiscreteChannel Bool Bool := fun b ↦ PMF.pure b
+@[expose] def exactVerifier : DiscreteChannel Bool Bool := fun b ↦ PMF.pure b
 
-lemma exactVerifier_def (b : Bool) : exactVerifier b = PMF.pure b := rfl
+lemma exactVerifier_def (b : Bool) : exactVerifier b = PMF.pure b := by rfl
 
 @[simp] lemma exactVerifier_apply (a b : Bool) :
     (exactVerifier a b).toReal = if a = b then 1 else 0 := by
@@ -465,8 +468,8 @@ lemma exactVerifier_def (b : Bool) : exactVerifier b = PMF.pure b := rfl
 namespace Proto
 
 /-- Probability of the joint event `{acc = 1, N ≤ n}` in world `θ`. -/
-def succ {Θ Y Z : Type*} [Fintype Z] (f : Θ → Y → Bool) (G : DiscreteChannel Bool Bool) :
-    Proto Θ Y Z → Θ → ℕ → ℝ
+@[expose] def succ {Θ Y Z : Type*} [Fintype Z] (f : Θ → Y → Bool)
+    (G : DiscreteChannel Bool Bool) : Proto Θ Y Z → Θ → ℕ → ℝ
   | .stop out, θ, _ => if f θ out then 1 else 0
   | .verify _ _, _, 0 => 0
   | .verify y next, θ, n + 1 =>
@@ -475,16 +478,16 @@ def succ {Θ Y Z : Type*} [Fintype Z] (f : Θ → Y → Bool) (G : DiscreteChann
   | .rand μ next, θ, n => ∑ z : Z, (μ z).toReal * succ f G (next z) θ n
 
 /-- Unconstrained acceptance probability `P(acc = 1 | Θ = θ)` in world `θ`. -/
-def acc {Θ Y Z : Type*} [Fintype Z] (f : Θ → Y → Bool) (G : DiscreteChannel Bool Bool) :
-    Proto Θ Y Z → Θ → ℝ
+@[expose] def acc {Θ Y Z : Type*} [Fintype Z] (f : Θ → Y → Bool)
+    (G : DiscreteChannel Bool Bool) : Proto Θ Y Z → Θ → ℝ
   | .stop out, θ => if f θ out then 1 else 0
   | .verify y next, θ => ∑ b : Bool, (G (f θ y) b).toReal * acc f G (next b) θ
   | .call K next, θ => ∑ z : Z, (K θ z).toReal * acc f G (next z) θ
   | .rand μ next, θ => ∑ z : Z, (μ z).toReal * acc f G (next z) θ
 
 /-- Probability `P(N ≤ n | Θ = θ)` of making at most `n` verifications in world `θ`. -/
-def haltLe {Θ Y Z : Type*} [Fintype Z] (f : Θ → Y → Bool) (G : DiscreteChannel Bool Bool) :
-    Proto Θ Y Z → Θ → ℕ → ℝ
+@[expose] def haltLe {Θ Y Z : Type*} [Fintype Z] (f : Θ → Y → Bool)
+    (G : DiscreteChannel Bool Bool) : Proto Θ Y Z → Θ → ℕ → ℝ
   | .stop _, _, _ => 1
   | .verify _ _, _, 0 => 0
   | .verify y next, θ, n + 1 =>
@@ -493,22 +496,22 @@ def haltLe {Θ Y Z : Type*} [Fintype Z] (f : Θ → Y → Bool) (G : DiscreteCha
   | .rand μ next, θ, n => ∑ z : Z, (μ z).toReal * haltLe f G (next z) θ n
 
 /-- Expected number of auxiliary calls `E[Q | Θ = θ]` in world `θ`. -/
-def ecalls {Θ Y Z : Type*} [Fintype Z] (f : Θ → Y → Bool) (G : DiscreteChannel Bool Bool) :
-    Proto Θ Y Z → Θ → ℝ
+@[expose] def ecalls {Θ Y Z : Type*} [Fintype Z] (f : Θ → Y → Bool)
+    (G : DiscreteChannel Bool Bool) : Proto Θ Y Z → Θ → ℝ
   | .stop _, _ => 0
   | .verify y next, θ => ∑ b : Bool, (G (f θ y) b).toReal * ecalls f G (next b) θ
   | .call K next, θ => 1 + ∑ z : Z, (K θ z).toReal * ecalls f G (next z) θ
   | .rand μ next, θ => ∑ z : Z, (μ z).toReal * ecalls f G (next z) θ
 
 /-- Maximum number of target verifications along any path of a protocol. -/
-def vdepth {Θ Y Z : Type*} [Fintype Z] : Proto Θ Y Z → ℕ
+@[expose] def vdepth {Θ Y Z : Type*} [Fintype Z] : Proto Θ Y Z → ℕ
   | .stop _ => 0
   | .verify _ next => 1 + max (vdepth (next true)) (vdepth (next false))
   | .call _ next => Finset.univ.sup fun z ↦ vdepth (next z)
   | .rand _ next => Finset.univ.sup fun z ↦ vdepth (next z)
 
 /-- Maximum number of auxiliary calls along any path of a protocol. -/
-def qdepth {Θ Y Z : Type*} [Fintype Z] : Proto Θ Y Z → ℕ
+@[expose] def qdepth {Θ Y Z : Type*} [Fintype Z] : Proto Θ Y Z → ℕ
   | .stop _ => 0
   | .verify _ next => max (qdepth (next true)) (qdepth (next false))
   | .call _ next => 1 + Finset.univ.sup fun z ↦ qdepth (next z)
@@ -516,7 +519,7 @@ def qdepth {Θ Y Z : Type*} [Fintype Z] : Proto Θ Y Z → ℕ
 
 /-- Maximum total number of calls `Q + N` (auxiliary calls plus target verifications) along any
 path of a protocol. -/
-def tdepth {Θ Y Z : Type*} [Fintype Z] : Proto Θ Y Z → ℕ
+@[expose] def tdepth {Θ Y Z : Type*} [Fintype Z] : Proto Θ Y Z → ℕ
   | .stop _ => 0
   | .verify _ next => 1 + max (tdepth (next true)) (tdepth (next false))
   | .call _ next => 1 + Finset.univ.sup fun z ↦ tdepth (next z)
@@ -524,7 +527,7 @@ def tdepth {Θ Y Z : Type*} [Fintype Z] : Proto Θ Y Z → ℕ
 
 /-- A protocol is target-only when it makes no auxiliary calls (though it may draw private
 randomness `rand`). -/
-def IsTargetOnly {Θ Y Z : Type*} : Proto Θ Y Z → Prop
+@[expose] def IsTargetOnly {Θ Y Z : Type*} : Proto Θ Y Z → Prop
   | .stop _ => True
   | .verify _ next => IsTargetOnly (next true) ∧ IsTargetOnly (next false)
   | .call _ _ => False
@@ -532,29 +535,29 @@ def IsTargetOnly {Θ Y Z : Type*} : Proto Θ Y Z → Prop
 
 /-- A protocol is source-first when every auxiliary call strictly precedes every target
 verification. -/
-def IsSourceFirst {Θ Y Z : Type*} : Proto Θ Y Z → Prop
+@[expose] def IsSourceFirst {Θ Y Z : Type*} : Proto Θ Y Z → Prop
   | .stop _ => True
   | .verify _ next => IsTargetOnly (next true) ∧ IsTargetOnly (next false)
   | .call _ next => ∀ z, IsSourceFirst (next z)
   | .rand _ next => ∀ z, IsSourceFirst (next z)
 
 /-- Prior-averaged success under the stopped event `P(acc = 1, N ≤ n)`. -/
-def pSucc {Θ Y Z : Type*} [Fintype Θ] [Fintype Z] (f : Θ → Y → Bool)
+@[expose] def pSucc {Θ Y Z : Type*} [Fintype Θ] [Fintype Z] (f : Θ → Y → Bool)
     (G : DiscreteChannel Bool Bool) (t : Proto Θ Y Z) (q : PMF Θ) (n : ℕ) : ℝ :=
   ∑ θ : Θ, (q θ).toReal * succ f G t θ n
 
 /-- Prior-averaged unconstrained success `P(acc = 1)`. -/
-def pAcc {Θ Y Z : Type*} [Fintype Θ] [Fintype Z] (f : Θ → Y → Bool)
+@[expose] def pAcc {Θ Y Z : Type*} [Fintype Θ] [Fintype Z] (f : Θ → Y → Bool)
     (G : DiscreteChannel Bool Bool) (t : Proto Θ Y Z) (q : PMF Θ) : ℝ :=
   ∑ θ : Θ, (q θ).toReal * acc f G t θ
 
 /-- Prior-averaged expected auxiliary calls `E[Q]`. -/
-def pEcalls {Θ Y Z : Type*} [Fintype Θ] [Fintype Z] (f : Θ → Y → Bool)
+@[expose] def pEcalls {Θ Y Z : Type*} [Fintype Θ] [Fintype Z] (f : Θ → Y → Bool)
     (G : DiscreteChannel Bool Bool) (t : Proto Θ Y Z) (q : PMF Θ) : ℝ :=
   ∑ θ : Θ, (q θ).toReal * ecalls f G t θ
 
 /-- `Proto.prune t n` forces halting after at most `n` target verifications on every path. -/
-def prune {Θ Y Z : Type*} : Proto Θ Y Z → ℕ → Proto Θ Y Z
+@[expose] def prune {Θ Y Z : Type*} : Proto Θ Y Z → ℕ → Proto Θ Y Z
   | .stop out, _ => .stop out
   | .verify y _, 0 => .stop y
   | .verify y next, n + 1 => .verify y fun b ↦ prune (next b) n
@@ -566,100 +569,101 @@ section SimpEquations
 variable {Θ Y Z : Type*} (f : Θ → Y → Bool) (G : DiscreteChannel Bool Bool)
 
 @[simp] lemma succ_stop [Fintype Z] (out : Y) (θ : Θ) (n : ℕ) :
-    succ (Z := Z) f G (.stop out) θ n = if f θ out then 1 else 0 := rfl
+    succ (Z := Z) f G (.stop out) θ n = if f θ out then 1 else 0 := by rfl
 
 @[simp] lemma succ_verify_zero [Fintype Z] (y : Y) (next : Bool → Proto Θ Y Z) (θ : Θ) :
-    succ f G (.verify y next) θ 0 = 0 := rfl
+    succ f G (.verify y next) θ 0 = 0 := by rfl
 
 @[simp] lemma succ_verify_succ [Fintype Z] (y : Y) (next : Bool → Proto Θ Y Z) (θ : Θ) (n : ℕ) :
     succ f G (.verify y next) θ (n + 1) =
-      ∑ b : Bool, (G (f θ y) b).toReal * succ f G (next b) θ n := rfl
+      ∑ b : Bool, (G (f θ y) b).toReal * succ f G (next b) θ n := by rfl
 
 @[simp] lemma succ_call [Fintype Z] (K : DiscreteChannel Θ Z) (next : Z → Proto Θ Y Z)
     (θ : Θ) (n : ℕ) :
-    succ f G (.call K next) θ n = ∑ z : Z, (K θ z).toReal * succ f G (next z) θ n := rfl
+    succ f G (.call K next) θ n = ∑ z : Z, (K θ z).toReal * succ f G (next z) θ n := by rfl
 
 @[simp] lemma succ_rand [Fintype Z] (μ : PMF Z) (next : Z → Proto Θ Y Z) (θ : Θ) (n : ℕ) :
-    succ f G (.rand μ next) θ n = ∑ z : Z, (μ z).toReal * succ f G (next z) θ n := rfl
+    succ f G (.rand μ next) θ n = ∑ z : Z, (μ z).toReal * succ f G (next z) θ n := by rfl
 
 @[simp] lemma acc_stop [Fintype Z] (out : Y) (θ : Θ) :
-    acc (Z := Z) f G (.stop out) θ = if f θ out then 1 else 0 := rfl
+    acc (Z := Z) f G (.stop out) θ = if f θ out then 1 else 0 := by rfl
 
 @[simp] lemma acc_verify [Fintype Z] (y : Y) (next : Bool → Proto Θ Y Z) (θ : Θ) :
-    acc f G (.verify y next) θ = ∑ b : Bool, (G (f θ y) b).toReal * acc f G (next b) θ := rfl
+    acc f G (.verify y next) θ = ∑ b : Bool, (G (f θ y) b).toReal * acc f G (next b) θ := by rfl
 
 @[simp] lemma acc_call [Fintype Z] (K : DiscreteChannel Θ Z) (next : Z → Proto Θ Y Z) (θ : Θ) :
-    acc f G (.call K next) θ = ∑ z : Z, (K θ z).toReal * acc f G (next z) θ := rfl
+    acc f G (.call K next) θ = ∑ z : Z, (K θ z).toReal * acc f G (next z) θ := by rfl
 
 @[simp] lemma acc_rand [Fintype Z] (μ : PMF Z) (next : Z → Proto Θ Y Z) (θ : Θ) :
-    acc f G (.rand μ next) θ = ∑ z : Z, (μ z).toReal * acc f G (next z) θ := rfl
+    acc f G (.rand μ next) θ = ∑ z : Z, (μ z).toReal * acc f G (next z) θ := by rfl
 
 @[simp] lemma haltLe_stop [Fintype Z] (out : Y) (θ : Θ) (n : ℕ) :
-    haltLe (Z := Z) f G (.stop out) θ n = 1 := rfl
+    haltLe (Z := Z) f G (.stop out) θ n = 1 := by rfl
 
 @[simp] lemma haltLe_verify_zero [Fintype Z] (y : Y) (next : Bool → Proto Θ Y Z) (θ : Θ) :
-    haltLe f G (.verify y next) θ 0 = 0 := rfl
+    haltLe f G (.verify y next) θ 0 = 0 := by rfl
 
 @[simp] lemma haltLe_verify_succ [Fintype Z] (y : Y) (next : Bool → Proto Θ Y Z)
     (θ : Θ) (n : ℕ) :
     haltLe f G (.verify y next) θ (n + 1) =
-      ∑ b : Bool, (G (f θ y) b).toReal * haltLe f G (next b) θ n := rfl
+      ∑ b : Bool, (G (f θ y) b).toReal * haltLe f G (next b) θ n := by rfl
 
 @[simp] lemma haltLe_call [Fintype Z] (K : DiscreteChannel Θ Z) (next : Z → Proto Θ Y Z)
     (θ : Θ) (n : ℕ) :
-    haltLe f G (.call K next) θ n = ∑ z : Z, (K θ z).toReal * haltLe f G (next z) θ n := rfl
+    haltLe f G (.call K next) θ n = ∑ z : Z, (K θ z).toReal * haltLe f G (next z) θ n := by rfl
 
 @[simp] lemma haltLe_rand [Fintype Z] (μ : PMF Z) (next : Z → Proto Θ Y Z) (θ : Θ) (n : ℕ) :
-    haltLe f G (.rand μ next) θ n = ∑ z : Z, (μ z).toReal * haltLe f G (next z) θ n := rfl
+    haltLe f G (.rand μ next) θ n = ∑ z : Z, (μ z).toReal * haltLe f G (next z) θ n := by rfl
 
 @[simp] lemma ecalls_stop [Fintype Z] (out : Y) (θ : Θ) :
-    ecalls (Z := Z) f G (.stop out) θ = 0 := rfl
+    ecalls (Z := Z) f G (.stop out) θ = 0 := by rfl
 
 @[simp] lemma ecalls_verify [Fintype Z] (y : Y) (next : Bool → Proto Θ Y Z) (θ : Θ) :
-    ecalls f G (.verify y next) θ = ∑ b : Bool, (G (f θ y) b).toReal * ecalls f G (next b) θ := rfl
+    ecalls f G (.verify y next) θ =
+      ∑ b : Bool, (G (f θ y) b).toReal * ecalls f G (next b) θ := by rfl
 
 @[simp] lemma ecalls_call [Fintype Z] (K : DiscreteChannel Θ Z) (next : Z → Proto Θ Y Z)
     (θ : Θ) :
-    ecalls f G (.call K next) θ = 1 + ∑ z : Z, (K θ z).toReal * ecalls f G (next z) θ := rfl
+    ecalls f G (.call K next) θ = 1 + ∑ z : Z, (K θ z).toReal * ecalls f G (next z) θ := by rfl
 
 @[simp] lemma ecalls_rand [Fintype Z] (μ : PMF Z) (next : Z → Proto Θ Y Z) (θ : Θ) :
-    ecalls f G (.rand μ next) θ = ∑ z : Z, (μ z).toReal * ecalls f G (next z) θ := rfl
+    ecalls f G (.rand μ next) θ = ∑ z : Z, (μ z).toReal * ecalls f G (next z) θ := by rfl
 
 @[simp] lemma vdepth_stop [Fintype Z] (out : Y) :
-    vdepth (Θ := Θ) (Z := Z) (.stop out) = 0 := rfl
+    vdepth (Θ := Θ) (Z := Z) (.stop out) = 0 := by rfl
 
 @[simp] lemma vdepth_verify [Fintype Z] (y : Y) (next : Bool → Proto Θ Y Z) :
-    vdepth (.verify y next) = 1 + max (vdepth (next true)) (vdepth (next false)) := rfl
+    vdepth (.verify y next) = 1 + max (vdepth (next true)) (vdepth (next false)) := by rfl
 
 @[simp] lemma vdepth_call [Fintype Z] (K : DiscreteChannel Θ Z) (next : Z → Proto Θ Y Z) :
-    vdepth (.call K next) = Finset.univ.sup fun z ↦ vdepth (next z) := rfl
+    vdepth (.call K next) = Finset.univ.sup fun z ↦ vdepth (next z) := by rfl
 
 @[simp] lemma vdepth_rand [Fintype Z] (μ : PMF Z) (next : Z → Proto Θ Y Z) :
-    vdepth (.rand μ next) = Finset.univ.sup fun z ↦ vdepth (next z) := rfl
+    vdepth (.rand μ next) = Finset.univ.sup fun z ↦ vdepth (next z) := by rfl
 
 @[simp] lemma qdepth_stop [Fintype Z] (out : Y) :
-    qdepth (Θ := Θ) (Z := Z) (.stop out) = 0 := rfl
+    qdepth (Θ := Θ) (Z := Z) (.stop out) = 0 := by rfl
 
 @[simp] lemma qdepth_verify [Fintype Z] (y : Y) (next : Bool → Proto Θ Y Z) :
-    qdepth (.verify y next) = max (qdepth (next true)) (qdepth (next false)) := rfl
+    qdepth (.verify y next) = max (qdepth (next true)) (qdepth (next false)) := by rfl
 
 @[simp] lemma qdepth_call [Fintype Z] (K : DiscreteChannel Θ Z) (next : Z → Proto Θ Y Z) :
-    qdepth (.call K next) = 1 + Finset.univ.sup fun z ↦ qdepth (next z) := rfl
+    qdepth (.call K next) = 1 + Finset.univ.sup fun z ↦ qdepth (next z) := by rfl
 
 @[simp] lemma qdepth_rand [Fintype Z] (μ : PMF Z) (next : Z → Proto Θ Y Z) :
-    qdepth (.rand μ next) = Finset.univ.sup fun z ↦ qdepth (next z) := rfl
+    qdepth (.rand μ next) = Finset.univ.sup fun z ↦ qdepth (next z) := by rfl
 
 @[simp] lemma tdepth_stop [Fintype Z] (out : Y) :
-    tdepth (Θ := Θ) (Z := Z) (.stop out) = 0 := rfl
+    tdepth (Θ := Θ) (Z := Z) (.stop out) = 0 := by rfl
 
 @[simp] lemma tdepth_verify [Fintype Z] (y : Y) (next : Bool → Proto Θ Y Z) :
-    tdepth (.verify y next) = 1 + max (tdepth (next true)) (tdepth (next false)) := rfl
+    tdepth (.verify y next) = 1 + max (tdepth (next true)) (tdepth (next false)) := by rfl
 
 @[simp] lemma tdepth_call [Fintype Z] (K : DiscreteChannel Θ Z) (next : Z → Proto Θ Y Z) :
-    tdepth (.call K next) = 1 + Finset.univ.sup fun z ↦ tdepth (next z) := rfl
+    tdepth (.call K next) = 1 + Finset.univ.sup fun z ↦ tdepth (next z) := by rfl
 
 @[simp] lemma tdepth_rand [Fintype Z] (μ : PMF Z) (next : Z → Proto Θ Y Z) :
-    tdepth (.rand μ next) = Finset.univ.sup fun z ↦ tdepth (next z) := rfl
+    tdepth (.rand μ next) = Finset.univ.sup fun z ↦ tdepth (next z) := by rfl
 
 @[simp] lemma isTargetOnly_stop (out : Y) : IsTargetOnly (Θ := Θ) (Z := Z) (.stop out) := trivial
 
@@ -686,28 +690,28 @@ variable {Θ Y Z : Type*} (f : Θ → Y → Bool) (G : DiscreteChannel Bool Bool
     IsSourceFirst (.rand μ next) ↔ ∀ z, IsSourceFirst (next z) := Iff.rfl
 
 lemma pSucc_def [Fintype Θ] [Fintype Z] (t : Proto Θ Y Z) (q : PMF Θ) (n : ℕ) :
-    t.pSucc f G q n = ∑ θ : Θ, (q θ).toReal * succ f G t θ n := rfl
+    t.pSucc f G q n = ∑ θ : Θ, (q θ).toReal * succ f G t θ n := by rfl
 
 lemma pAcc_def [Fintype Θ] [Fintype Z] (t : Proto Θ Y Z) (q : PMF Θ) :
-    t.pAcc f G q = ∑ θ : Θ, (q θ).toReal * acc f G t θ := rfl
+    t.pAcc f G q = ∑ θ : Θ, (q θ).toReal * acc f G t θ := by rfl
 
 lemma pEcalls_def [Fintype Θ] [Fintype Z] (t : Proto Θ Y Z) (q : PMF Θ) :
-    t.pEcalls f G q = ∑ θ : Θ, (q θ).toReal * ecalls f G t θ := rfl
+    t.pEcalls f G q = ∑ θ : Θ, (q θ).toReal * ecalls f G t θ := by rfl
 
 @[simp] lemma prune_stop (out : Y) (n : ℕ) :
-    prune (Θ := Θ) (Z := Z) (.stop out) n = .stop out := rfl
+    prune (Θ := Θ) (Z := Z) (.stop out) n = .stop out := by rfl
 
 @[simp] lemma prune_verify_zero (y : Y) (next : Bool → Proto Θ Y Z) :
-    prune (.verify y next) 0 = .stop y := rfl
+    prune (.verify y next) 0 = .stop y := by rfl
 
 @[simp] lemma prune_verify_succ (y : Y) (next : Bool → Proto Θ Y Z) (n : ℕ) :
-    prune (.verify y next) (n + 1) = .verify y fun b ↦ prune (next b) n := rfl
+    prune (.verify y next) (n + 1) = .verify y fun b ↦ prune (next b) n := by rfl
 
 @[simp] lemma prune_call (K : DiscreteChannel Θ Z) (next : Z → Proto Θ Y Z) (n : ℕ) :
-    prune (.call K next) n = .call K fun z ↦ prune (next z) n := rfl
+    prune (.call K next) n = .call K fun z ↦ prune (next z) n := by rfl
 
 @[simp] lemma prune_rand (μ : PMF Z) (next : Z → Proto Θ Y Z) (n : ℕ) :
-    prune (.rand μ next) n = .rand μ fun z ↦ prune (next z) n := rfl
+    prune (.rand μ next) n = .rand μ fun z ↦ prune (next z) n := by rfl
 
 end SimpEquations
 
@@ -726,7 +730,7 @@ lemma pred_def {Θ Z : Type*} [Fintype Θ] [Fintype Z] (w : Θ → ℝ)
     (K : DiscreteChannel Θ Z) (z : Z) :
     pred w K z =
       if ∑ θ : Θ, w θ = 0 then (Fintype.card Z : ℝ)⁻¹ else
-        (∑ θ : Θ, w θ * (K θ z).toReal) / ∑ θ : Θ, w θ := rfl
+        (∑ θ : Θ, w θ * (K θ z).toReal) / ∑ θ : Θ, w θ := by rfl
 
 lemma pred_nonneg {Θ Z : Type*} [Fintype Θ] [Fintype Z] {w : Θ → ℝ}
     (hw : ∀ θ, 0 ≤ w θ) (K : DiscreteChannel Θ Z) (z : Z) : 0 ≤ pred w K z := by
@@ -780,7 +784,7 @@ def charge {Θ Z : Type*} [Fintype Θ] [Fintype Z] (w : Θ → ℝ)
 lemma charge_def {Θ Z : Type*} [Fintype Θ] [Fintype Z] (w : Θ → ℝ)
     (K : DiscreteChannel Θ Z) :
     charge w K =
-      ∑ θ : Θ, ∑ z : Z, w θ * (K θ z).toReal * Real.logb 2 ((K θ z).toReal / pred w K z) :=
+      ∑ θ : Θ, ∑ z : Z, w θ * (K θ z).toReal * Real.logb 2 ((K θ z).toReal / pred w K z) := by
   rfl
 
 /-- Bridge connecting nodewise `charge` to canonical `InformationTheory.channelMutualInfo` on the
@@ -813,7 +817,7 @@ theorem charge_nonneg {Θ Z : Type*} [Fintype Θ] [Fintype Z] {w : Θ → ℝ}
     exact mul_nonneg hpos.le (channelMutualInfo_nonneg _ K)
 
 /-- Causal auxiliary information $B_{\mathrm{aux}}$ of eq. (3), weighted at the root by `w`. -/
-def Proto.baux {Θ Y Z : Type*} [Fintype Θ] [Fintype Z]
+@[expose] def Proto.baux {Θ Y Z : Type*} [Fintype Θ] [Fintype Z]
     (f : Θ → Y → Bool) (G : DiscreteChannel Bool Bool) : Proto Θ Y Z → (Θ → ℝ) → ℝ
   | .stop _, _ => 0
   | .verify y next, w =>
@@ -825,25 +829,25 @@ def Proto.baux {Θ Y Z : Type*} [Fintype Θ] [Fintype Z]
 
 @[simp] lemma Proto.baux_stop {Θ Y Z : Type*} [Fintype Θ] [Fintype Z]
     (f : Θ → Y → Bool) (G : DiscreteChannel Bool Bool) (out : Y) (w : Θ → ℝ) :
-    Proto.baux (Z := Z) f G (.stop out) w = 0 := rfl
+    Proto.baux (Z := Z) f G (.stop out) w = 0 := by rfl
 
 @[simp] lemma Proto.baux_verify {Θ Y Z : Type*} [Fintype Θ] [Fintype Z]
     (f : Θ → Y → Bool) (G : DiscreteChannel Bool Bool) (y : Y)
     (next : Bool → Proto Θ Y Z) (w : Θ → ℝ) :
     Proto.baux f G (.verify y next) w =
-      ∑ b : Bool, Proto.baux f G (next b) fun θ ↦ w θ * (G (f θ y) b).toReal := rfl
+      ∑ b : Bool, Proto.baux f G (next b) fun θ ↦ w θ * (G (f θ y) b).toReal := by rfl
 
 @[simp] lemma Proto.baux_call {Θ Y Z : Type*} [Fintype Θ] [Fintype Z]
     (f : Θ → Y → Bool) (G : DiscreteChannel Bool Bool) (K : DiscreteChannel Θ Z)
     (next : Z → Proto Θ Y Z) (w : Θ → ℝ) :
     Proto.baux f G (.call K next) w =
-      charge w K + ∑ z : Z, Proto.baux f G (next z) fun θ ↦ w θ * (K θ z).toReal := rfl
+      charge w K + ∑ z : Z, Proto.baux f G (next z) fun θ ↦ w θ * (K θ z).toReal := by rfl
 
 @[simp] lemma Proto.baux_rand {Θ Y Z : Type*} [Fintype Θ] [Fintype Z]
     (f : Θ → Y → Bool) (G : DiscreteChannel Bool Bool) (μ : PMF Z)
     (next : Z → Proto Θ Y Z) (w : Θ → ℝ) :
     Proto.baux f G (.rand μ next) w =
-      ∑ z : Z, Proto.baux f G (next z) fun θ ↦ w θ * (μ z).toReal := rfl
+      ∑ z : Z, Proto.baux f G (next z) fun θ ↦ w θ * (μ z).toReal := by rfl
 
 lemma Proto.baux_nonneg {Θ Y Z : Type*} [Fintype Θ] [Fintype Z]
     (f : Θ → Y → Bool) (G : DiscreteChannel Bool Bool) :

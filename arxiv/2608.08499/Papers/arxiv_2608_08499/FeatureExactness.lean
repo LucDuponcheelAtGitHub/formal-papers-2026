@@ -10,8 +10,9 @@ module
    authors is implied. See README.md.
 -/
 
-public import Papers.arxiv_2608_08499.ElliptopeExactness
+public import Papers.arxiv_2608_08499.Defs
 
+import Papers.arxiv_2608_08499.ElliptopeExactness
 import Mathlib.Tactic.FinCases
 import Mathlib.Tactic.Linarith
 import Mathlib.Tactic.NormNum
@@ -49,15 +50,15 @@ of `arXiv:2608.08499`:
 
 ## Source correspondence
 
-- `main.tex`, Section 3 (: ,
-  , and Remark at lines 637--648).
+- `main.tex`, Section 3 (Proposition 6 at `main.tex:427--501`,
+  Proposition 7 at `main.tex:503--635`, and Remark 8 at `main.tex:637--648`).
 
 ## Formalization Notes
 
 None.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2608_08499
 
@@ -547,6 +548,12 @@ coordinatewise non-negativity is essential for feature-dominance SDP exactness w
 noncomputable def counterexampleFeatures : Fin 4 → EuclideanSpace ℝ (Fin 1) :=
   ![WithLp.toLp 2 ![-2], WithLp.toLp 2 ![1], WithLp.toLp 2 ![3], WithLp.toLp 2 ![6]]
 
+/-- Definitional unfolding of `counterexampleFeatures`. -/
+theorem counterexampleFeatures_def :
+    counterexampleFeatures =
+      ![WithLp.toLp 2 ![-2], WithLp.toLp 2 ![1], WithLp.toLp 2 ![3], WithLp.toLp 2 ![6]] := by
+  rfl
+
 /-- Weighted graph matrix $W \in \mathbb{S}^4$ induced by `counterexampleFeatures` with zero
 diagonal and $W_{ij} = \langle f_i, f_j \rangle$ for $i \neq j$. -/
 noncomputable def counterexampleWeight : Matrix.SymmFrobenius (Fin 4) :=
@@ -557,8 +564,18 @@ noncomputable def counterexampleWeight : Matrix.SymmFrobenius (Fin 4) :=
       ext i j
       simp only [Matrix.transpose_apply, Matrix.of_apply, eq_comm, real_inner_comm])
 
+/-- Entry formula for `counterexampleWeight`. -/
+theorem counterexampleWeight_def (i j : Fin 4) :
+    counterexampleWeight.toMatrix i j =
+      if i = j then (0 : ℝ) else inner ℝ (counterexampleFeatures i) (counterexampleFeatures j) := by
+  rw [counterexampleWeight]; rfl
+
 /-- Dominating vertex subset $I = \{2, 3\} \subseteq \mathrm{Fin}\ 4$ of cardinality $k - 1 = 2$. -/
 def counterexampleDomSet : Finset (Fin 4) := {2, 3}
+
+/-- Definitional unfolding of `counterexampleDomSet`. -/
+theorem counterexampleDomSet_def : counterexampleDomSet = ({2, 3} : Finset (Fin 4)) := by
+  rfl
 
 /-- Explicit 5-dimensional unit vectors whose Gram matrix lies in $\mathcal{L}_{4,3}$ and achieves
 Frieze--Jerrum SDP objective $497 / 26 > 19$ on `counterexampleWeight`. -/
@@ -626,12 +643,12 @@ theorem nonneg_essential_for_featureDominance_k_three :
     maxKCutOpt counterexampleWeight 3 = 19 ∧
     (∃ X ∈ kWayElliptope (Fin 4) 3, 19 < fjObj counterexampleWeight 3 X) ∧
     ¬ IsFJSDPExact counterexampleWeight 3 := by
-  have hW : IsWeightedGraphMatrix counterexampleWeight := by
-    intro i
-    simp [counterexampleWeight]
-  have hf : IsFeatureRep counterexampleWeight counterexampleFeatures := by
-    intro i j hij
-    simp [counterexampleWeight, hij]
+  have hW : IsWeightedGraphMatrix counterexampleWeight := fun i ↦ by
+    change (if i = i then (0 : ℝ) else _) = 0
+    simp
+  have hf : IsFeatureRep counterexampleWeight counterexampleFeatures := fun i j hij ↦ by
+    change (if i = j then (0 : ℝ) else _) = _
+    simp [hij]
   have hdomI : IsFeatureDominating counterexampleFeatures 3 counterexampleDomSet := by
     rw [isFeatureDominating_iff]
     refine ⟨by decide, fun i hi p ↦ ?_⟩
@@ -694,6 +711,13 @@ admitting a perfectly feature-balanced $3$-partition. -/
 noncomputable def balancedWitnessFeatures : Fin 4 → EuclideanSpace ℝ (Fin 2) :=
   ![WithLp.toLp 2 ![1, 2], WithLp.toLp 2 ![2, 1], WithLp.toLp 2 ![3, 3], WithLp.toLp 2 ![3, 3]]
 
+/-- Definitional unfolding of `balancedWitnessFeatures`. -/
+theorem balancedWitnessFeatures_def :
+    balancedWitnessFeatures =
+      ![WithLp.toLp 2 ![1, 2], WithLp.toLp 2 ![2, 1], WithLp.toLp 2 ![3, 3],
+        WithLp.toLp 2 ![3, 3]] := by
+  rfl
+
 /-- Weighted graph matrix on `Fin 4` represented by `balancedWitnessFeatures`. -/
 noncomputable def balancedWitnessWeight : Matrix.SymmFrobenius (Fin 4) :=
   Matrix.SymmFrobenius.ofIsSymm
@@ -704,9 +728,21 @@ noncomputable def balancedWitnessWeight : Matrix.SymmFrobenius (Fin 4) :=
       ext i j
       simp only [Matrix.transpose_apply, Matrix.of_apply, eq_comm, real_inner_comm])
 
+/-- Entry formula for `balancedWitnessWeight`. -/
+theorem balancedWitnessWeight_def (i j : Fin 4) :
+    balancedWitnessWeight.toMatrix i j =
+      if i = j then (0 : ℝ) else
+        inner ℝ (balancedWitnessFeatures i) (balancedWitnessFeatures j) := by
+  rw [balancedWitnessWeight]; rfl
+
 /-- Balanced $3$-partition `![0, 0, 1, 2]` grouping $\{0, 1\}$, $\{2\}$, and $\{3\}$ with equal
 aggregate feature sum $(3, 3)$. -/
 def balancedWitnessPartition : Fin 4 → Fin 3 := ![0, 0, 1, 2]
+
+/-- Definitional unfolding of `balancedWitnessPartition`. -/
+theorem balancedWitnessPartition_def :
+    balancedWitnessPartition = (![0, 0, 1, 2] : Fin 4 → Fin 3) := by
+  rfl
 
 /-- Intended-domain non-vacuity witness for perfect feature balance on `Fin 4` with $r = 2$ and
 $k = 3$. -/
@@ -718,9 +754,11 @@ theorem exists_perfectFeatureBalanced_witness :
     maxKCutOpt balancedWitnessWeight 3 =
       cutVal balancedWitnessWeight balancedWitnessPartition := by
   have hW : IsWeightedGraphMatrix balancedWitnessWeight := fun i ↦ by
-    simp [balancedWitnessWeight]
+    change (if i = i then (0 : ℝ) else _) = 0
+    simp
   have hf : IsFeatureRep balancedWitnessWeight balancedWitnessFeatures := fun i j hij ↦ by
-    simp [balancedWitnessWeight, hij]
+    change (if i = j then (0 : ℝ) else _) = _
+    simp [hij]
   have hbal : IsPerfectFeatureBalanced balancedWitnessFeatures balancedWitnessPartition := by
     rw [isPerfectFeatureBalanced_iff]
     intro ℓ m
@@ -738,6 +776,13 @@ $(1, 2), (2, 1), (4, 3), (3, 5)$ with dominating pair $I = \{2, 3\}$ for $k = 3$
 noncomputable def dominatingWitnessFeatures : Fin 4 → EuclideanSpace ℝ (Fin 2) :=
   ![WithLp.toLp 2 ![1, 2], WithLp.toLp 2 ![2, 1], WithLp.toLp 2 ![4, 3], WithLp.toLp 2 ![3, 5]]
 
+/-- Definitional unfolding of `dominatingWitnessFeatures`. -/
+theorem dominatingWitnessFeatures_def :
+    dominatingWitnessFeatures =
+      ![WithLp.toLp 2 ![1, 2], WithLp.toLp 2 ![2, 1], WithLp.toLp 2 ![4, 3],
+        WithLp.toLp 2 ![3, 5]] := by
+  rfl
+
 /-- Weighted graph matrix on `Fin 4` represented by `dominatingWitnessFeatures`. -/
 noncomputable def dominatingWitnessWeight : Matrix.SymmFrobenius (Fin 4) :=
   Matrix.SymmFrobenius.ofIsSymm
@@ -748,6 +793,13 @@ noncomputable def dominatingWitnessWeight : Matrix.SymmFrobenius (Fin 4) :=
       ext i j
       simp only [Matrix.transpose_apply, Matrix.of_apply, eq_comm, real_inner_comm])
 
+/-- Entry formula for `dominatingWitnessWeight`. -/
+theorem dominatingWitnessWeight_def (i j : Fin 4) :
+    dominatingWitnessWeight.toMatrix i j =
+      if i = j then (0 : ℝ) else
+        inner ℝ (dominatingWitnessFeatures i) (dominatingWitnessFeatures j) := by
+  rw [dominatingWitnessWeight]; rfl
+
 /-- Intended-domain non-vacuity witness for non-negative feature dominance on `Fin 4` with
 $r = 2$ and $k = 3$. -/
 theorem exists_featureDominance_witness :
@@ -757,9 +809,11 @@ theorem exists_featureDominance_witness :
     HasFeatureDominance dominatingWitnessFeatures 3 ∧
     IsFJSDPExact dominatingWitnessWeight 3 := by
   have hW : IsWeightedGraphMatrix dominatingWitnessWeight := fun i ↦ by
-    simp [dominatingWitnessWeight]
+    change (if i = i then (0 : ℝ) else _) = 0
+    simp
   have hf : IsFeatureRep dominatingWitnessWeight dominatingWitnessFeatures := fun i j hij ↦ by
-    simp [dominatingWitnessWeight, hij]
+    change (if i = j then (0 : ℝ) else _) = _
+    simp [hij]
   have hnonneg : IsNonnegFeatures dominatingWitnessFeatures := by
     intro i p
     fin_cases i <;> fin_cases p <;> simp [dominatingWitnessFeatures]

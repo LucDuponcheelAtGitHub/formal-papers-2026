@@ -695,8 +695,7 @@ private lemma eval_on_three_point_pmf {n m : ℕ}
     simp [h0]
 
 /-- General `(n, m)` impossibility theorem for `k ≤ 3` samples under nonnegativity and vanishing
-on independent play (stronger hypothesis form of
-`\label{thm:three-or-fewer-samples-implies-trivial-mutual-information}`). -/
+on independent play (stronger hypothesis form of `Theorem 14`). -/
 theorem trivial_of_le_three_samples_of_nonneg_independent {n m k : ℕ} (hk : k ≤ 3)
     (G : PMF (Fin n × Fin m) → ℝ)
     (hNonneg : ∀ F : PMF (Fin n × Fin m), 0 ≤ G F)
@@ -1119,7 +1118,7 @@ theorem dmi_unique_of_four_or_five_samples {k : ℕ} (hk : k = 4 ∨ k = 5)
       rw [hlin]
       ring
 
-/-- Corollary of `\label{thm:dmi-is-unique}`: the unique unit-normalized mutual information on
+/-- Corollary of `Theorem 15`: the unique unit-normalized mutual information on
 `Fin 2 × Fin 2` with a `4`- or `5`-sample unbiased estimator is `dmiNormalized`. -/
 theorem dmi_unique_unitNormalized_of_four_or_five_samples {k : ℕ} (hk : k = 4 ∨ k = 5)
     (G : PMF (Fin 2 × Fin 2) → ℝ) (hMI : IsMutualInformation G) (hUnit : IsUnitNormalized G)

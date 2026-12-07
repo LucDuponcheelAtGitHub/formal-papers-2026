@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Zeyad Ahmed, Paul Sheridan, Michael
    McIsaac, Aitazaz A. Farooque, "Common TF-IDF variants arise as key components in the test
-   statistic of a penalized likelihood-ratio test for word burstiness", arXiv:2604.00672 (v1),
+   statistic of a penalized likelihood-ratio test for word burstiness", arXiv:2604.00672 (v2),
    https://arxiv.org/abs/2604.00672. Original paper copyright (c) 2026 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -31,7 +31,7 @@ import TauCeti.Analysis.SpecialFunctions.Gamma.Order
 This module formalizes the Taylor and Laurent asymptotics of the Gamma and digamma functions
 (Appendix A.1), the large-parameter Gamma-quotient expansion and swapped-exponent counterexample,
 and the bursty-term approximation to the beta-binomial document probability mass function
-(Section 4.1, Claim 1) of Ahmed, Sheridan, McIsaac, and Farooque (`arXiv:2604.00672v1`).
+(Section 4.1, Claim 1) of Ahmed, Sheridan, McIsaac, and Farooque (`arXiv:2604.00672v2`).
 
 ## Main declarations
 
@@ -63,7 +63,7 @@ and the bursty-term approximation to the beta-binomial document probability mass
 
 ## Formalization Notes
 
-In Section 4.1 (`arXiv:2604.00672v1`, derivation of Claim 1), the prose writes
+In Section 4.1 (`arXiv:2604.00672v2`, derivation of Claim 1), the prose writes
 $n_{\neg ij}^{\alpha_{\neg i}} + O(1 / \alpha_{\neg i})$ and
 $n_j^{\alpha_{0i}} + O(1 / \alpha_{0i})$ with base and exponent transposed relative to
 DLMF (5.11.12); theorem `not_isBigO_gamma_quotient_swapped_pow` disproves the transposed bound for

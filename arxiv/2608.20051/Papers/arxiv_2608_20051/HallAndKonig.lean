@@ -59,13 +59,14 @@ Corresponds to `GridModelFinal_rev.tex`:
 
 ## Formalization Notes
 
-- Section 5.4: the source statement omits `NoIsolated` on a
-  sub-brick $W$; isolated vertices can violate Hall's condition while all holes satisfy
-  $\mathrm{vcount} \le \mathrm{long}(W)$ (`holeHallCounterexampleSubBrick` on `Fin 6`). Under
-  `NoIsolated G W` (preserved on maximum-hole auxiliary bricks), the equivalence holds verbatim.
+- Section 5.4 (Corollary 5.17, `GridModelFinal_rev.tex:763-765`): the source statement omits
+  `NoIsolated` on a sub-brick $W$; isolated vertices can violate Hall's condition while all holes
+  satisfy $\mathrm{vcount} \le \mathrm{long}(W)$ (`holeHallCounterexampleSubBrick` on `Fin 6`).
+  Under `NoIsolated G W` (preserved on maximum-hole auxiliary bricks), the equivalence holds
+  verbatim.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2608_20051
 
@@ -75,7 +76,7 @@ variable {V : Type*}
 
 /-- Two grid cells `(b₁, a₁)` and `(b₂, a₂)` *do not see each other* if they lie in distinct rows
 and distinct columns. -/
-def DoNotSee (c₁ c₂ : V × V) : Prop := c₁.1 ≠ c₂.1 ∧ c₁.2 ≠ c₂.2
+@[expose] def DoNotSee (c₁ c₂ : V × V) : Prop := c₁.1 ≠ c₂.1 ∧ c₁.2 ≠ c₂.2
 theorem doNotSee_def (c₁ c₂ : V × V) : DoNotSee c₁ c₂ ↔ c₁.1 ≠ c₂.1 ∧ c₁.2 ≠ c₂.2 := Iff.rfl
 @[simp, grind =] theorem doNotSee_iff {c₁ c₂ : V × V} :
     DoNotSee c₁ c₂ ↔ c₁.1 ≠ c₂.1 ∧ c₁.2 ≠ c₂.2 := Iff.rfl
@@ -86,18 +87,18 @@ theorem doNotSee_swap_iff (c₁ c₂ : V × V) :
 
 /-- A set of grid cells `M` is a *grid matching* in `T` with respect to `G` if every cell in `M`
 is a dot inside `T.row × T.col` and distinct cells in `M` do not see each other. -/
-def IsGridMatching (G : SimpleGraph V) (T : Brick V) (M : Finset (V × V)) : Prop :=
+@[expose] def IsGridMatching (G : SimpleGraph V) (T : Brick V) (M : Finset (V × V)) : Prop :=
   (∀ c ∈ M, c.1 ∈ T.row ∧ c.2 ∈ T.col ∧ HasDot G c) ∧
     ∀ c₁ ∈ M, ∀ c₂ ∈ M, c₁ ≠ c₂ → DoNotSee c₁ c₂
 theorem isGridMatching_def (G : SimpleGraph V) (T : Brick V) (M : Finset (V × V)) :
     IsGridMatching G T M ↔ (∀ c ∈ M, c.1 ∈ T.row ∧ c.2 ∈ T.col ∧ HasDot G c) ∧
-      ∀ c₁ ∈ M, ∀ c₂ ∈ M, c₁ ≠ c₂ → DoNotSee c₁ c₂ := Iff.rfl
-@[simp, grind =] theorem isGridMatching_iff {G : SimpleGraph V} {T : Brick V}
+      ∀ c₁ ∈ M, ∀ c₂ ∈ M, c₁ ≠ c₂ → DoNotSee c₁ c₂ := by rfl
+@[grind =] theorem isGridMatching_iff {G : SimpleGraph V} {T : Brick V}
     {M : Finset (V × V)} :
     IsGridMatching G T M ↔ (∀ c ∈ M, c.1 ∈ T.row ∧ c.2 ∈ T.col ∧ HasDot G c) ∧
       ∀ c₁ ∈ M, ∀ c₂ ∈ M, c₁ ≠ c₂ → DoNotSee c₁ c₂ := Iff.rfl
 theorem isGridMatching_empty (G : SimpleGraph V) (T : Brick V) :
-    IsGridMatching G T ∅ := by simp [IsGridMatching]
+    IsGridMatching G T ∅ := (isGridMatching_def G T ∅).mpr (by simp)
 
 theorem isGridMatching_singleton {G : SimpleGraph V} {T : Brick V} {c : V × V}
     (hr : c.1 ∈ T.row) (hc : c.2 ∈ T.col) (hd : HasDot G c) : IsGridMatching G T {c} :=
@@ -117,7 +118,7 @@ theorem isGridMatching_brickGraph_iff (G : SimpleGraph V) (T : Brick V) (M : Fin
     and_congr_right fun hc' ↦ ⟨fun hd ↦ hd.1, fun hd ↦ ⟨hd, Or.inl ⟨hc', hr⟩⟩⟩
 
 /-- Transpose of a set of grid cells, swapping row and column coordinates. -/
-def gridMatchingTranspose (M : Finset (V × V)) : Finset (V × V) :=
+@[expose] def gridMatchingTranspose (M : Finset (V × V)) : Finset (V × V) :=
   M.map ⟨Prod.swap, Prod.swap_injective⟩
 theorem gridMatchingTranspose_def (M : Finset (V × V)) :
     gridMatchingTranspose M = M.map ⟨Prod.swap, Prod.swap_injective⟩ := rfl
@@ -176,7 +177,7 @@ private lemma isGridMatching_of_subgraph_isMatching {G : SimpleGraph V} {T : Bri
 
 /-- Canonical bijection between grid matchings in `T` and subgraph matchings of `brickGraph G T`.
 -/
-noncomputable def gridMatchingEquivSubgraphMatching (G : SimpleGraph V) (T : Brick V) :
+@[expose] noncomputable def gridMatchingEquivSubgraphMatching (G : SimpleGraph V) (T : Brick V) :
     {M : Finset (V × V) // IsGridMatching G T M} ≃
       {M : (brickGraph G T).Subgraph // M.IsMatching} where
   toFun M :=
@@ -229,7 +230,7 @@ noncomputable def gridMatchingEquivSubgraphMatching (G : SimpleGraph V) (T : Bri
 
 @[simp] theorem gridMatchingEquivSubgraphMatching_adj (G : SimpleGraph V) (T : Brick V)
     (M : {M : Finset (V × V) // IsGridMatching G T M}) (u v : V) :
-    (gridMatchingEquivSubgraphMatching G T M).1.Adj u v ↔ (u, v) ∈ M.1 ∨ (v, u) ∈ M.1 := Iff.rfl
+    (gridMatchingEquivSubgraphMatching G T M).1.Adj u v ↔ (u, v) ∈ M.1 ∨ (v, u) ∈ M.1 := by rfl
 theorem mem_gridMatching_iff_subgraph_adj (G : SimpleGraph V) (T : Brick V)
     (M : {M : Finset (V × V) // IsGridMatching G T M}) {c : V × V} (hr : c.1 ∈ T.row) :
     c ∈ M.1 ↔ (gridMatchingEquivSubgraphMatching G T M).1.Adj c.2 c.1 := by
@@ -237,7 +238,7 @@ theorem mem_gridMatching_iff_subgraph_adj (G : SimpleGraph V) (T : Brick V)
   exact ⟨fun h ↦ Or.inr (by simpa only [Prod.mk.eta] using h), fun h ↦ h.elim
     (fun h1 ↦ (T.notMem_row_of_mem_col (M.2.1 (c.2, c.1) h1).2.1 hr).elim)
     (fun h2 ↦ by simpa only [Prod.mk.eta] using h2)⟩
-@[simp] theorem mem_gridMatchingEquivSubgraphMatching_symm_iff
+theorem mem_gridMatchingEquivSubgraphMatching_symm_iff
     (G : SimpleGraph V) (T : Brick V) (M : {M : (brickGraph G T).Subgraph // M.IsMatching})
     {c : V × V} :
     c ∈ ((gridMatchingEquivSubgraphMatching G T).symm M).1 ↔
@@ -271,19 +272,19 @@ theorem card_gridMatching_eq_card_filter_row (G : SimpleGraph V) (T : Brick V)
 
 /-- The matching number $\nu(G, T)$ of a brick `T`: the maximum cardinality of a grid matching
 in `T`. -/
-noncomputable def maxMatchingSize (G : SimpleGraph V) (T : Brick V) : ℕ :=
+@[expose] noncomputable def maxMatchingSize (G : SimpleGraph V) (T : Brick V) : ℕ :=
   sSup {n : ℕ | ∃ M : Finset (V × V), IsGridMatching G T M ∧ M.card = n}
 theorem maxMatchingSize_def (G : SimpleGraph V) (T : Brick V) :
     maxMatchingSize G T = sSup {n : ℕ | ∃ M : Finset (V × V), IsGridMatching G T M ∧ M.card = n} :=
   rfl
 
 /-- `IsMaxGridMatching G T M` states that `M` is a grid matching in `T` of maximum cardinality. -/
-def IsMaxGridMatching (G : SimpleGraph V) (T : Brick V) (M : Finset (V × V)) : Prop :=
+@[expose] def IsMaxGridMatching (G : SimpleGraph V) (T : Brick V) (M : Finset (V × V)) : Prop :=
   IsGridMatching G T M ∧ ∀ M' : Finset (V × V), IsGridMatching G T M' → M'.card ≤ M.card
 theorem isMaxGridMatching_def (G : SimpleGraph V) (T : Brick V) (M : Finset (V × V)) :
     IsMaxGridMatching G T M ↔
       IsGridMatching G T M ∧ ∀ M' : Finset (V × V), IsGridMatching G T M' → M'.card ≤ M.card :=
-  Iff.rfl
+  by rfl
 
 private lemma bddAbove_gridMatching_cards (G : SimpleGraph V) (T : Brick V) :
     BddAbove {n : ℕ | ∃ M : Finset (V × V), IsGridMatching G T M ∧ M.card = n} :=
@@ -312,7 +313,7 @@ theorem isMaxGridMatching_iff_card_eq {G : SimpleGraph V} {T : Brick V} {M : Fin
   ⟨IsMaxGridMatching.card_eq_maxMatchingSize,
     fun heq ↦ ⟨h, fun _ hM' ↦ heq ▸ hM'.card_le_maxMatchingSize⟩⟩
 theorem maxMatchingSize_le_small (G : SimpleGraph V) (T : Brick V) :
-    maxMatchingSize G T ≤ T.small := maxMatchingSize_le_iff.mpr fun _ hM ↦ hM.card_le_small
+    maxMatchingSize G T ≤ T.small := maxMatchingSize_le_iff.mpr fun _ hM ↦ hM.card_le_small (T := T)
 
 @[simp] theorem maxMatchingSize_transpose (G : SimpleGraph V) (T : Brick V) :
     maxMatchingSize G T.transpose = maxMatchingSize G T := by
@@ -342,57 +343,58 @@ variable {V : Type*}
 
 /-- A brick `T` satisfies the *hole condition* with respect to `G` if every hole in `T` has
 `vcount` at most `T.long`. -/
-def SatisfiesHoleCondition (G : SimpleGraph V) (T : Brick V) : Prop :=
+@[expose] def SatisfiesHoleCondition (G : SimpleGraph V) (T : Brick V) : Prop :=
   ∀ V₀ : Brick V, IsHole G T V₀ → V₀.vcount ≤ T.long
 theorem satisfiesHoleCondition_def (G : SimpleGraph V) (T : Brick V) :
-    SatisfiesHoleCondition G T ↔ ∀ V₀ : Brick V, IsHole G T V₀ → V₀.vcount ≤ T.long := Iff.rfl
+    SatisfiesHoleCondition G T ↔ ∀ V₀ : Brick V, IsHole G T V₀ → V₀.vcount ≤ T.long := by rfl
 theorem satisfiesHoleCondition_iff_not_isDeficient (G : SimpleGraph V) (T : Brick V) :
     SatisfiesHoleCondition G T ↔ ¬ IsDeficient G T := by
-  rw [satisfiesHoleCondition_def, isDeficient_iff_exists_isHole_long_lt_vcount]; push Not; rfl
+  rw [satisfiesHoleCondition_def G T, isDeficient_iff_exists_isHole_long_lt_vcount]; push Not; rfl
 @[simp] theorem satisfiesHoleCondition_transpose_iff (G : SimpleGraph V) (T : Brick V) :
     SatisfiesHoleCondition G T.transpose ↔ SatisfiesHoleCondition G T := by
-  simp only [satisfiesHoleCondition_iff_not_isDeficient, isDeficient_transpose_iff]
+  simp only [satisfiesHoleCondition_iff_not_isDeficient G, isDeficient_transpose_iff G T]
 @[simp] theorem satisfiesHoleCondition_brickGraph_iff (G : SimpleGraph V) (T : Brick V) :
     SatisfiesHoleCondition (brickGraph G T) T ↔ SatisfiesHoleCondition G T := by
-  simp only [satisfiesHoleCondition_iff_not_isDeficient, isDeficient_brickGraph_iff]
+  simp only [satisfiesHoleCondition_iff_not_isDeficient _ T, isDeficient_brickGraph_iff G T]
 
 /-- Column-side Hall condition: every `X ⊆ T.col` has at least `X.card` neighbors in `T.row`. -/
-def SatisfiesColHall (G : SimpleGraph V) (T : Brick V) : Prop :=
+@[expose] def SatisfiesColHall (G : SimpleGraph V) (T : Brick V) : Prop :=
   ∀ X ⊆ T.col, X.card ≤ (neighborsInRow G T X).card
 theorem satisfiesColHall_def (G : SimpleGraph V) (T : Brick V) :
-    SatisfiesColHall G T ↔ ∀ X ⊆ T.col, X.card ≤ (neighborsInRow G T X).card := Iff.rfl
+    SatisfiesColHall G T ↔ ∀ X ⊆ T.col, X.card ≤ (neighborsInRow G T X).card := by rfl
 
 /-- Row-side Hall condition: every `Y ⊆ T.row` has at least `Y.card` neighbors in `T.col`. -/
-def SatisfiesRowHall (G : SimpleGraph V) (T : Brick V) : Prop :=
+@[expose] def SatisfiesRowHall (G : SimpleGraph V) (T : Brick V) : Prop :=
   ∀ Y ⊆ T.row, Y.card ≤ (neighborsInCol G T Y).card
 theorem satisfiesRowHall_def (G : SimpleGraph V) (T : Brick V) :
-    SatisfiesRowHall G T ↔ ∀ Y ⊆ T.row, Y.card ≤ (neighborsInCol G T Y).card := Iff.rfl
+    SatisfiesRowHall G T ↔ ∀ Y ⊆ T.row, Y.card ≤ (neighborsInCol G T Y).card := by rfl
 @[simp] theorem satisfiesColHall_transpose_iff (G : SimpleGraph V) (T : Brick V) :
-    SatisfiesColHall G T.transpose ↔ SatisfiesRowHall G T := Iff.rfl
+    SatisfiesColHall G T.transpose ↔ SatisfiesRowHall G T := by rfl
 @[simp] theorem satisfiesRowHall_transpose_iff (G : SimpleGraph V) (T : Brick V) :
-    SatisfiesRowHall G T.transpose ↔ SatisfiesColHall G T := Iff.rfl
+    SatisfiesRowHall G T.transpose ↔ SatisfiesColHall G T := by rfl
 @[simp] theorem satisfiesColHall_brickGraph_iff (G : SimpleGraph V) (T : Brick V) :
     SatisfiesColHall (brickGraph G T) T ↔ SatisfiesColHall G T :=
-  forall₂_congr fun _ hX ↦ by rw [neighborsInRow_brickGraph_of_subset hX]
+  forall₂_congr fun _ hX ↦ by rw [neighborsInRow_brickGraph_of_subset (T := T) hX]
 @[simp] theorem satisfiesRowHall_brickGraph_iff (G : SimpleGraph V) (T : Brick V) :
     SatisfiesRowHall (brickGraph G T) T ↔ SatisfiesRowHall G T :=
-  forall₂_congr fun _ hY ↦ by rw [neighborsInCol_brickGraph_of_subset hY]
+  forall₂_congr fun _ hY ↦ by rw [neighborsInCol_brickGraph_of_subset (T := T) hY]
 
 /-- Orientation-aware Hall condition for an arbitrary brick `T`: requires `SatisfiesColHall` when
 `T.col.card ≤ T.row.card` and `SatisfiesRowHall` when `T.row.card ≤ T.col.card`. -/
-def SatisfiesHall (G : SimpleGraph V) (T : Brick V) : Prop :=
+@[expose] def SatisfiesHall (G : SimpleGraph V) (T : Brick V) : Prop :=
   (T.col.card ≤ T.row.card → SatisfiesColHall G T) ∧
     (T.row.card ≤ T.col.card → SatisfiesRowHall G T)
 theorem satisfiesHall_def (G : SimpleGraph V) (T : Brick V) :
     SatisfiesHall G T ↔ (T.col.card ≤ T.row.card → SatisfiesColHall G T) ∧
-      (T.row.card ≤ T.col.card → SatisfiesRowHall G T) := Iff.rfl
+      (T.row.card ≤ T.col.card → SatisfiesRowHall G T) := by rfl
 @[simp] theorem satisfiesHall_transpose_iff (G : SimpleGraph V) (T : Brick V) :
     SatisfiesHall G T.transpose ↔ SatisfiesHall G T := by
   simp only [SatisfiesHall, Brick.transpose_col, Brick.transpose_row,
     satisfiesColHall_transpose_iff, satisfiesRowHall_transpose_iff, and_comm]
 @[simp] theorem satisfiesHall_brickGraph_iff (G : SimpleGraph V) (T : Brick V) :
     SatisfiesHall (brickGraph G T) T ↔ SatisfiesHall G T := by
-  simp only [SatisfiesHall, satisfiesColHall_brickGraph_iff, satisfiesRowHall_brickGraph_iff]
+  simp only [SatisfiesHall, satisfiesColHall_brickGraph_iff G T,
+    satisfiesRowHall_brickGraph_iff G T]
 
 /-- A grid matching of size `T.col.card` exists in `T` iff `T` satisfies `SatisfiesColHall`. -/
 theorem exists_isGridMatching_card_col_iff_satisfiesColHall (G : SimpleGraph V) (T : Brick V) :
@@ -573,7 +575,7 @@ theorem maxMatchingSize_eq_small_iff_satisfiesHoleCondition {G : SimpleGraph V} 
 
 /-- Ambient connected, isolated-free, non-complete $3 \times 3$ graph on `Fin 6` (columns
 `{0, 1, 2}`, rows `{3, 4, 5}`). -/
-def holeHallSubBrickAmbientGraph : SimpleGraph (Fin 6) where
+@[expose] def holeHallSubBrickAmbientGraph : SimpleGraph (Fin 6) where
   Adj u v :=
     ((u = 0 ∧ (v = 3 ∨ v = 5)) ∨ (u = 1 ∧ v = 5) ∨ (u = 2 ∧ (v = 4 ∨ v = 5))) ∨
     ((v = 0 ∧ (u = 3 ∨ u = 5)) ∨ (v = 1 ∧ u = 5) ∨ (v = 2 ∧ (u = 4 ∨ u = 5)))
@@ -585,12 +587,12 @@ instance : DecidableRel holeHallSubBrickAmbientGraph.Adj := fun u v ↦
     ((v = 0 ∧ (u = 3 ∨ u = 5)) ∨ (v = 1 ∧ u = 5) ∨ (v = 2 ∧ (u = 4 ∨ u = 5)))))
 
 /-- Ambient $3 \times 3$ brick on `Fin 6` with columns `{0, 1, 2}` and rows `{3, 4, 5}`. -/
-def holeHallSubBrickAmbientBrick : Brick (Fin 6) :=
+@[expose] def holeHallSubBrickAmbientBrick : Brick (Fin 6) :=
   ⟨{3, 4, 5}, {0, 1, 2}, by decide, by decide, by decide⟩
 
 /-- A $2 \times 2$ sub-brick `{3, 4} × {0, 1}` of `holeHallSubBrickAmbientBrick` with isolated
 row `4` and isolated column `1`. -/
-def holeHallCounterexampleSubBrick : Brick (Fin 6) :=
+@[expose] def holeHallCounterexampleSubBrick : Brick (Fin 6) :=
   ⟨{3, 4}, {0, 1}, by decide, by decide, by decide⟩
 
 /-- Ambient properties of `holeHallSubBrickAmbientBrick`: bipartite, connected, `NoIsolated`, and
@@ -652,14 +654,14 @@ variable {V : Type*}
 
 /-- Left (column-side) deficiency $\sigma_A(G, T_0) = \max_{X \subseteq \mathrm{col}(T_0)}
 (|X| - |N(X)|)$. -/
-noncomputable def sigmaA (G : SimpleGraph V) (T₀ : Brick V) : ℕ :=
+@[expose] noncomputable def sigmaA (G : SimpleGraph V) (T₀ : Brick V) : ℕ :=
   sSup {d : ℕ | ∃ X ⊆ T₀.col, X.card - (neighborsInRow G T₀ X).card = d}
 theorem sigmaA_def (G : SimpleGraph V) (T₀ : Brick V) :
     sigmaA G T₀ = sSup {d : ℕ | ∃ X ⊆ T₀.col, X.card - (neighborsInRow G T₀ X).card = d} := rfl
 
 /-- Right (row-side) deficiency $\sigma_B(G, T_0) = \max_{Y \subseteq \mathrm{row}(T_0)}
 (|Y| - |N(Y)|)$. -/
-noncomputable def sigmaB (G : SimpleGraph V) (T₀ : Brick V) : ℕ :=
+@[expose] noncomputable def sigmaB (G : SimpleGraph V) (T₀ : Brick V) : ℕ :=
   sSup {d : ℕ | ∃ Y ⊆ T₀.row, Y.card - (neighborsInCol G T₀ Y).card = d}
 theorem sigmaB_def (G : SimpleGraph V) (T₀ : Brick V) :
     sigmaB G T₀ = sSup {d : ℕ | ∃ Y ⊆ T₀.row, Y.card - (neighborsInCol G T₀ Y).card = d} := rfl
@@ -1104,15 +1106,15 @@ theorem isMaxGridMatching_iff_union_aux [DecidableEq V] {G : SimpleGraph V} {T�
     maxMatchingSize_eq_small_sub_deficit hno hne]
 
 /-- A dot `cell` in `T` is *forbidden* if it belongs to no maximum grid matching of `T`. -/
-def IsForbiddenDot (G : SimpleGraph V) (T : Brick V) (cell : V × V) : Prop :=
+@[expose] def IsForbiddenDot (G : SimpleGraph V) (T : Brick V) (cell : V × V) : Prop :=
   cell.1 ∈ T.row ∧ cell.2 ∈ T.col ∧ HasDot G cell ∧
     ∀ M : Finset (V × V), IsMaxGridMatching G T M → cell ∉ M
 
 theorem isForbiddenDot_def (G : SimpleGraph V) (T : Brick V) (cell : V × V) :
     IsForbiddenDot G T cell ↔ cell.1 ∈ T.row ∧ cell.2 ∈ T.col ∧ HasDot G cell ∧
-      ∀ M : Finset (V × V), IsMaxGridMatching G T M → cell ∉ M := Iff.rfl
+      ∀ M : Finset (V × V), IsMaxGridMatching G T M → cell ∉ M := by rfl
 
-@[simp, grind =] theorem isForbiddenDot_iff {G : SimpleGraph V} {T : Brick V} {cell : V × V} :
+@[grind =] theorem isForbiddenDot_iff {G : SimpleGraph V} {T : Brick V} {cell : V × V} :
     IsForbiddenDot G T cell ↔ cell.1 ∈ T.row ∧ cell.2 ∈ T.col ∧ HasDot G cell ∧
       ∀ M : Finset (V × V), IsMaxGridMatching G T M → cell ∉ M := Iff.rfl
 
@@ -1183,7 +1185,7 @@ theorem isProperVertexCover_def [DecidableEq V] (G : SimpleGraph V) (T₀ : Bric
     IsProperVertexCover G T₀ L ↔ L ⊆ T₀.verts ∧ (brickGraph G T₀).IsVertexCover (L : Set V) ∧
       (L ∩ T₀.col).Nonempty ∧ (L ∩ T₀.row).Nonempty ∧ ¬ T₀.col ⊆ L ∧ ¬ T₀.row ⊆ L := by
   unfold IsProperVertexCover; convert Iff.rfl
-@[simp] theorem isProperVertexCover_iff [DecidableEq V] {G : SimpleGraph V} {T₀ : Brick V}
+theorem isProperVertexCover_iff [DecidableEq V] {G : SimpleGraph V} {T₀ : Brick V}
     {L : Finset V} :
     IsProperVertexCover G T₀ L ↔ L ⊆ T₀.verts ∧ (brickGraph G T₀).IsVertexCover (L : Set V) ∧
       (L ∩ T₀.col).Nonempty ∧ (L ∩ T₀.row).Nonempty ∧ ¬ T₀.col ⊆ L ∧ ¬ T₀.row ⊆ L :=
@@ -1195,7 +1197,7 @@ theorem isProperVertexCover_def [DecidableEq V] (G : SimpleGraph V) (T₀ : Bric
 
 /-- `IsMinProperVertexCover G T₀ L` states that `L` minimizes cardinality among proper vertex
 covers of `T₀`. -/
-def IsMinProperVertexCover (G : SimpleGraph V) (T₀ : Brick V) (L : Finset V) : Prop :=
+@[expose] def IsMinProperVertexCover (G : SimpleGraph V) (T₀ : Brick V) (L : Finset V) : Prop :=
   IsProperVertexCover G T₀ L ∧ ∀ L' : Finset V, IsProperVertexCover G T₀ L' → L.card ≤ L'.card
 theorem isMinProperVertexCover_def (G : SimpleGraph V) (T₀ : Brick V) (L : Finset V) :
     IsMinProperVertexCover G T₀ L ↔ IsProperVertexCover G T₀ L ∧
@@ -1249,7 +1251,7 @@ theorem isProperVertexCover_iff_sdiff_isProperIndepSet [DecidableEq V] {G : Simp
     fun ⟨_, hc, h3, h4, h1, h2⟩ ↦ ⟨hsub, hc, h1, h2, h3, h4⟩⟩
 
 /-- Canonical complementation bijection between proper vertex covers and proper independent sets. -/
-noncomputable def pcsEquivProperIndepSet (G : SimpleGraph V) (T₀ : Brick V) :
+@[expose] noncomputable def pcsEquivProperIndepSet (G : SimpleGraph V) (T₀ : Brick V) :
     {L : Finset V // IsProperVertexCover G T₀ L} ≃
       {F : Finset V // IsProperIndepSet G T₀ F} where
   toFun L := by
@@ -1265,7 +1267,7 @@ noncomputable def pcsEquivProperIndepSet (G : SimpleGraph V) (T₀ : Brick V) :
     classical exact Subtype.ext (Finset.sdiff_sdiff_eq_self (isProperIndepSet_iff.mp F.2).1)
 
 /-- Proper vertex covering number $\tau_p(G, T_0)$ (`T₀.vcount` when no proper cover exists). -/
-noncomputable def tauP (G : SimpleGraph V) (T₀ : Brick V) : ℕ :=
+@[expose] noncomputable def tauP (G : SimpleGraph V) (T₀ : Brick V) : ℕ :=
   sInf (insert T₀.vcount {n : ℕ | ∃ L : Finset V, IsProperVertexCover G T₀ L ∧ L.card = n})
 theorem tauP_def (G : SimpleGraph V) (T₀ : Brick V) :
     tauP G T₀ = sInf (insert T₀.vcount
@@ -1313,12 +1315,12 @@ theorem alphaP_add_tauP (G : SimpleGraph V) (T₀ : Brick V) :
 
 /-- A proper sub-brick `U` of `T₀` is a *covering brick* if every dot of `T₀` lies in a row of `U`
 or a column of `U`. -/
-def IsCoveringBrick (G : SimpleGraph V) (T₀ U : Brick V) : Prop :=
+@[expose] def IsCoveringBrick (G : SimpleGraph V) (T₀ U : Brick V) : Prop :=
   IsProperBrick U T₀ ∧ ∀ x ∈ T₀.col, ∀ y ∈ T₀.row, G.Adj x y → x ∈ U.col ∨ y ∈ U.row
 theorem isCoveringBrick_def (G : SimpleGraph V) (T₀ U : Brick V) :
     IsCoveringBrick G T₀ U ↔
       IsProperBrick U T₀ ∧ ∀ x ∈ T₀.col, ∀ y ∈ T₀.row, G.Adj x y → x ∈ U.col ∨ y ∈ U.row := Iff.rfl
-@[simp, grind =] theorem isCoveringBrick_iff {G : SimpleGraph V} {T₀ U : Brick V} :
+@[grind =] theorem isCoveringBrick_iff {G : SimpleGraph V} {T₀ U : Brick V} :
     IsCoveringBrick G T₀ U ↔
       IsProperBrick U T₀ ∧ ∀ x ∈ T₀.col, ∀ y ∈ T₀.row, G.Adj x y → x ∈ U.col ∨ y ∈ U.row := Iff.rfl
 theorem isCoveringBrick_transpose_iff (G : SimpleGraph V) (T₀ U : Brick V) :
@@ -1341,7 +1343,7 @@ theorem isHole_iff_isCoveringBrick_remoteMate {G : SimpleGraph V} {T₀ V₀ : B
       (fun ⟨_, hnx⟩ ↦ hnx hxV) (fun ⟨_, hny⟩ ↦ hny hyV)⟩
 
 /-- `remoteMate` bijection between holes and covering bricks. -/
-noncomputable def holeEquivCoveringBrick (G : SimpleGraph V) (T₀ : Brick V) :
+@[expose] noncomputable def holeEquivCoveringBrick (G : SimpleGraph V) (T₀ : Brick V) :
     {V₀ : Brick V // IsHole G T₀ V₀} ≃ {U : Brick V // IsCoveringBrick G T₀ U} where
   toFun V₀ := ⟨remoteMate T₀ V₀.1 V₀.2.1, (isHole_iff_isCoveringBrick_remoteMate V₀.2.1).mp V₀.2⟩
   invFun U := ⟨remoteMate T₀ U.1 U.2.1, by
@@ -1357,7 +1359,7 @@ noncomputable def holeEquivCoveringBrick (G : SimpleGraph V) (T₀ : Brick V) :
     ((holeEquivCoveringBrick G T₀).symm U).1 = remoteMate T₀ U.1 U.2.1 := rfl
 
 /-- Canonical bijection between proper vertex covers `L` and covering bricks `U`. -/
-noncomputable def pcsEquivCoveringBrick (G : SimpleGraph V) (T₀ : Brick V) :
+@[expose] noncomputable def pcsEquivCoveringBrick (G : SimpleGraph V) (T₀ : Brick V) :
     {L : Finset V // IsProperVertexCover G T₀ L} ≃ {U : Brick V // IsCoveringBrick G T₀ U} :=
   (pcsEquivProperIndepSet G T₀).trans ((pisEquivHole G T₀).trans (holeEquivCoveringBrick G T₀))
 @[simp] theorem pcsEquivCoveringBrick_apply_verts (G : SimpleGraph V) (T₀ : Brick V)
@@ -1370,7 +1372,7 @@ noncomputable def pcsEquivCoveringBrick (G : SimpleGraph V) (T₀ : Brick V) :
   exact Finset.sdiff_sdiff_eq_self (isProperVertexCover_iff.mp L.2).1
 
 /-- `IsMinCoveringBrick G T₀ U` states that `U` minimizes `vcount` among covering bricks of `T₀`. -/
-def IsMinCoveringBrick (G : SimpleGraph V) (T₀ U : Brick V) : Prop :=
+@[expose] def IsMinCoveringBrick (G : SimpleGraph V) (T₀ U : Brick V) : Prop :=
   IsCoveringBrick G T₀ U ∧ ∀ U' : Brick V, IsCoveringBrick G T₀ U' → U.vcount ≤ U'.vcount
 theorem isMinCoveringBrick_def (G : SimpleGraph V) (T₀ U : Brick V) :
     IsMinCoveringBrick G T₀ U ↔
@@ -1378,7 +1380,7 @@ theorem isMinCoveringBrick_def (G : SimpleGraph V) (T₀ U : Brick V) :
   Iff.rfl
 
 /-- `remoteMate` bijection between maximum holes and minimum covering bricks. -/
-noncomputable def maxHoleEquivMinCoveringBrick (G : SimpleGraph V) (T₀ : Brick V) :
+@[expose] noncomputable def maxHoleEquivMinCoveringBrick (G : SimpleGraph V) (T₀ : Brick V) :
     {V₀ : Brick V // IsMaxHole G T₀ V₀} ≃ {U : Brick V // IsMinCoveringBrick G T₀ U} where
   toFun V₀ := ⟨remoteMate T₀ V₀.1 V₀.2.1.1, (holeEquivCoveringBrick G T₀ ⟨V₀.1, V₀.2.1⟩).2,
     fun U' hU' ↦ by
@@ -1402,7 +1404,7 @@ noncomputable def maxHoleEquivMinCoveringBrick (G : SimpleGraph V) (T₀ : Brick
     ((maxHoleEquivMinCoveringBrick G T₀).symm U).1 = remoteMate T₀ U.1 U.2.1.1 := rfl
 
 /-- Grid covering number $\tau_p^{\mathrm{grid}}(G, T_0)$ defined over covering bricks. -/
-noncomputable def tauPGrid (G : SimpleGraph V) (T₀ : Brick V) : ℕ :=
+@[expose] noncomputable def tauPGrid (G : SimpleGraph V) (T₀ : Brick V) : ℕ :=
   sInf (insert T₀.vcount {n : ℕ | ∃ U : Brick V, IsCoveringBrick G T₀ U ∧ U.vcount = n})
 theorem tauPGrid_def (G : SimpleGraph V) (T₀ : Brick V) :
     tauPGrid G T₀ = sInf (insert T₀.vcount

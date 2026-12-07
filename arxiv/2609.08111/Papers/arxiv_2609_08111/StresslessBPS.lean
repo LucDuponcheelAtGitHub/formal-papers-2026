@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: I. Prasetyo, U. Ubaydillah, H. S. Ramadhan,
-   "Bogomol'nyi equations for Kruglov strings", arXiv:2609.08111 (v1),
+   "Bogomol'nyi equations for Kruglov strings", arXiv:2609.08111 (v5),
    https://arxiv.org/abs/2609.08111. Original paper copyright (c) 2026 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -52,7 +52,7 @@ algebraic constitutive relation.
 
 ## Source correspondence
 
-* `main.tex` (`arXiv:2609.08111v1`):
+* `main.tex` (`arXiv:2609.08111v5`):
   - Section 3.1 (`\label{sec3}`): stressless reduction (`\label{T+T}`, `\label{T-T}`,
     `\label{eq:f'}`, `\label{eq:V}`), Euler--Lagrange consistency (`\label{eq:V'}`,
     `\label{eq:a'}`), and constitutive relation (`\label{eq:findX}`).

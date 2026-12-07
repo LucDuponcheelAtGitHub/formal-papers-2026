@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Mustafa Bakr, Robin Wopalenski, "Exact
    Multimode Quantization of Superconducting Circuits via Boundary Admittance and Continued
-   Fractions", arXiv:2601.04407 (v1), https://arxiv.org/abs/2601.04407. Original paper copyright
+   Fractions", arXiv:2601.04407 (v3), https://arxiv.org/abs/2601.04407. Original paper copyright
    (c) 2026 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -33,7 +33,7 @@ import Mathlib.Topology.Order.IntermediateValue
 /-!
 # Distributed Transmission Line Mode Asymptotics and Ultraviolet Suppression
 
-Formalizes Section 7.7 of `arXiv:2601.04407v1` for a shorted transmission line of length `L`,
+Formalizes Section 7.7 of `arXiv:2601.04407v3` for a shorted transmission line of length `L`,
 inductance per unit length `l`, and capacitance per unit length `c`, terminated at `x = 0` by a
 Josephson junction (`C_J, L_J`):
 - Complex driving-point admittance `tlineAdmittance` and equivalence with the real cotangent
@@ -56,7 +56,7 @@ Josephson junction (`C_J, L_J`):
 
 ## Formalization Notes
 
-In `arXiv:2601.04407v1` (with a concrete root witness in `Papers.arxiv_2601_04407.Errata`):
+In `arXiv:2601.04407v3` (with a concrete root witness in `Papers.arxiv_2601_04407.Errata`):
 `\label{eq:transcendental_distributed}` and `\label{eq:kn_explicit}` reverse the signs of
 `1 / L_J - k_n^2 v^2 C_J` and `- C_r / (n π C_J L)`; the exact sign matching
 `s * (s * C_J + Z_0⁻¹ * coth(s * L / v)) + 1 / L_J = 0` at `s = I * (k * v)` gives

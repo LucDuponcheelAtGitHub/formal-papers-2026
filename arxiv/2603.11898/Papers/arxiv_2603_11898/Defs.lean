@@ -251,7 +251,8 @@ public structure ThreeSidedQuery (α : Type*) where
 /-- Characterization of 3-sided query membership. -/
 public theorem ThreeSidedQuery.contains_iff {α : Type*} [LE α]
     (q : ThreeSidedQuery α) (x : Fin 2 → α) :
-    q.contains x ↔ q.xLo ≤ x 0 ∧ x 0 ≤ q.xHi ∧ x 1 ≤ q.yHi := Iff.rfl
+    q.contains x ↔ q.xLo ≤ x 0 ∧ x 0 ≤ q.xHi ∧ x 1 ≤ q.yHi := by
+  cases q; exact Iff.rfl
 
 public instance ThreeSidedQuery.decidableContains {α : Type*} [LE α]
     [DecidableRel (· ≤ · : α → α → Prop)] (q : ThreeSidedQuery α) (x : Fin 2 → α) :

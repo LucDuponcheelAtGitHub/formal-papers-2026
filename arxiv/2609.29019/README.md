@@ -1,5 +1,7 @@
 # Hyperbolic, Trigonometric and Periodic Solutions of Local and Nonlocal Fokas-Lennels Equations (`arXiv:2609.29019v1`)
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 ## Formalization Notes
 
 All notes below refer to the compiled LaTeX source `esfle2.tex` (`arXiv:2609.29019v1`). Unless noted otherwise, each discrepancy is accompanied by a compiling counterexample in [`Papers/arxiv_2609_29019/Errata.lean`](Papers/arxiv_2609_29019/Errata.lean) under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`) and repaired in the corresponding solution theorem.

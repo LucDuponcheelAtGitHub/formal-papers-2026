@@ -1,6 +1,8 @@
 # Challenging Benchmarks for Diagrammatic Equivalence of Circuits in TPTP and SMT-LIB
 
-Lean 4 formalization of the mathematical foundations, first-order encodings, and benchmark-generation correctness results from Sections 2–4 of *Challenging Benchmarks for Diagrammatic Equivalence of Circuits in TPTP and SMT-LIB* (`arXiv:2608.27087`) by Julie Cailler, Noé Delorme, and Sophie Tourret.
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
+Lean 4 formalization of the mathematical foundations, first-order encodings, and benchmark-generation correctness results from Sections 2–4 of *Challenging Benchmarks for Diagrammatic Equivalence of Circuits in TPTP and SMT-LIB* (`arXiv:2608.27087v1`) by Julie Cailler, Noé Delorme, and Sophie Tourret.
 
 All formal declarations live inside `namespace Papers.arxiv_2608_27087` and are proved unconditionally under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`) with zero `sorry`s.
 

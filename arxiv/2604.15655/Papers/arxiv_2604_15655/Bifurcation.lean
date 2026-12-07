@@ -14,7 +14,7 @@ module
 Source paper attribution (adapted work):
 Authors: Masashi Aiki and Mitsuo Higaki.
 Title: "Lyapunov Unstable Motion Bifurcating from a Circular Vortex Filament",
-arXiv:2604.15655 (v1), https://arxiv.org/abs/2604.15655.
+arXiv:2604.15655 (v2), https://arxiv.org/abs/2604.15655.
 Copyright © 2026 Masashi Aiki and Mitsuo Higaki, retained under CC BY 4.0
 (https://creativecommons.org/licenses/by/4.0/,
 https://creativecommons.org/licenses/by/4.0/legalcode).
@@ -33,7 +33,7 @@ import Mathlib.Analysis.InnerProductSpace.Calculus
 # Crandall–Rabinowitz Transversality and Lyapunov Unstable Axial Screw Bifurcation
 
 This module completes the formalization of Masashi Aiki and Mitsuo Higaki, *Lyapunov Unstable
-Motion Bifurcating from a Circular Vortex Filament* (`arXiv:2604.15655v1`), establishing:
+Motion Bifurcating from a Circular Vortex Filament* (`arXiv:2604.15655v2`), establishing:
 1. **Lemma 3.2**: Fredholmness of $\mathcal{L}_{\Omega_k}$, the Hilbert
    codimension-one range characterization
    $\mathrm{ran}\,\mathcal{L}_{\Omega_k} = \ker\langle\,\cdot\,,\Phi_k\rangle_{H^2}$, the
@@ -66,7 +66,7 @@ Motion Bifurcating from a Circular Vortex Filament* (`arXiv:2604.15655v1`), esta
 
 ## Source correspondence
 
-Read against `arXiv_Manuscript.tex` (`arXiv:2604.15655v1`):
+Read against `arXiv_Manuscript.tex` (`arXiv:2604.15655v2`):
 - Lemma 3.2 (`\label{lem.CRT}`, `arXiv_Manuscript.tex:1308-1411`):
   `VortexFilament.nullModeGeneratorCodom`, `VortexFilament.nullModeDualCLM`,
   `VortexFilament.nullModeDualCLM_apply`, `VortexFilament.inner_linearizedOp_nullModeGenerator`,

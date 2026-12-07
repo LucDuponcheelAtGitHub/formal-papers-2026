@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Oleg Alekseev, "Spectral Structure of the
-   Mixed Hessian of the Dispersionless Toda $τ$-Function", arXiv:2603.23424 (v1),
+   Mixed Hessian of the Dispersionless Toda $τ$-Function", arXiv:2603.23424 (v2),
    https://arxiv.org/abs/2603.23424. Original paper copyright (c) 2026 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -33,7 +33,7 @@ Formalizes the rescaled Hausdorff-moment bridge (`\label{lem:raney-moment-input}
 multiplicative-convolution spectral density `gpSpectralDensity` and signed Borel representing
 measure `gpSignedMeasure` of $\mathcal G_p$ (`\label{prop:stieltjes}`), and positivity together
 with the rescaled Hausdorff moment representation in the range $1 \le p \le s$
-(`\label{prop:mu-positive}`) in Section `\ref{sec:regime-2}` of `arXiv:2603.23424v1`.
+(`\label{prop:mu-positive}`) in Section `\ref{sec:regime-2}` of `arXiv:2603.23424v2`.
 
 ## Main declarations
 
@@ -57,7 +57,7 @@ with the rescaled Hausdorff moment representation in the range $1 \le p \le s$
 
 ## Source correspondence
 
-* Section `\ref{sec:regime-2}` (`sections/regime-ii.tex` of `arXiv:2603.23424v1`):
+* Section `\ref{sec:regime-2}` (`sections/regime-ii.tex` of `arXiv:2603.23424v2`):
   `\label{prop:stieltjes}`, `\label{lem:raney-moment-input}`, `\label{prop:mu-positive}`.
 
 ## Formalization notes

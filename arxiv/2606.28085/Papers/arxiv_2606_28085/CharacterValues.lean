@@ -2,8 +2,8 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Anwesh Ray, Mishty Ray, "Average
-   divisibility in character tables of $\mathrm{GL}_2(\mathbb{F}_q)$", arXiv:2606.28085 (v3),
-   https://arxiv.org/abs/2606.28085v3. Original paper copyright (c) 2026 the author(s), licensed
+   divisibility in character tables of $\mathrm{GL}_2(\mathbb{F}_q)$", arXiv:2606.28085 (v1),
+   https://arxiv.org/abs/2606.28085v1. Original paper copyright (c) 2026 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
    statements and proofs translated and formalized in Lean 4; no endorsement by the original
@@ -91,7 +91,7 @@ elements), and the block-indexed character table `gl2BlockTable` under standard 
 ## Source correspondence
 
 * Section 2.1 and Table 2.1 (`\label{s 2.1}`,
-  `v3.tex`, lines 344–369, `arXiv:2606.28085v3`): four families of
+  `v3.tex`, lines 344–369, `arXiv:2606.28085v1`): four families of
   conjugacy classes of `GL₂(𝔽_q)` and their cardinalities.
 * Section 2.2 (`\label{s 2.2}`, `v3.tex`, lines 370–419): four families of irreducible complex
   representations of `GL₂(𝔽_q)`, norm factorization of Frobenius-invariant characters of

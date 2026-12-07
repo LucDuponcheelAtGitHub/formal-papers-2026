@@ -1,5 +1,7 @@
 # A Lower Bound for Polynomial Calculus with Extension Rule
 
+> This formalization is of the published version of the paper (DOI `10.4086/toc.2026.v022a004`) — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then, e.g. in a subsequent revision or extended publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 (`v4.36.0`) formalization of Yaroslav Alekseev, *"A Lower Bound for Polynomial Calculus with Extension Rule"*, Theory of Computing, Vol. 22, Article 4 (2026), `doi:10.4086/toc.2026.v022a004`.
 
 ## Overview

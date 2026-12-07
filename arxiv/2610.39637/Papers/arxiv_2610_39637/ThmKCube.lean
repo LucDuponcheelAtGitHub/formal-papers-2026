@@ -58,12 +58,12 @@ Given an additive abelian group $\Gamma$ acting continuously on a topological sp
 ## Source correspondence
 
 * `sections/thmK.tex`:
-  * Cube faces (`\label{K:ssec:prelim}`, lines 256–270): `cubeLowerFace`, `cubeUpperFace`,
+  * Cube faces (Subsection 2.3, lines 256–270): `cubeLowerFace`, `cubeUpperFace`,
     `continuous_cubeLowerFace`, `continuous_cubeUpperFace`, `cubeLowerFace_vadd`,
     `cubeUpperFace_vadd`.
-  * Definition `\label{K:def:cube}` (lines 454–459): `IsErdosCube`, `isErdosCube_def`,
+  * Definition 2.10 (lines 454–459): `IsErdosCube`, `isErdosCube_def`,
     `isErdosCube_iff`, `isErdosCube_succ_iff_tendsto_faces`.
-  * Lemma `\label{K:lem:cube-sumset}` (lines 465–513): `lem_cube_sumset_pairwiseDisjoint`,
+  * Lemma 2.11 (lines 465–513): `lem_cube_sumset_pairwiseDisjoint`,
     `lem_cube_sumset`.
 
 ## Formalization Notes
@@ -71,7 +71,7 @@ Given an additive abelian group $\Gamma$ acting continuously on a topological sp
 None.
 -/
 
-@[expose] public section
+public section
 
 open Filter Set
 open scoped Topology
@@ -84,6 +84,7 @@ section FacesAndDefs
 
 /-- The lower $i$-th face $L_i(y) \in X^{[m]}$ of a cube $y \in X^{[m+1]}$, obtained by inserting
 `false` at position $i$. -/
+@[expose]
 def cubeLowerFace {X : Type*} {m : ℕ} (i : Fin (m + 1))
     (y : (Fin (m + 1) → Bool) → X) : (Fin m → Bool) → X :=
   fun η ↦ y (i.insertNth false η)
@@ -103,6 +104,7 @@ theorem cubeLowerFace_apply {X : Type*} {m : ℕ} (i : Fin (m + 1))
 
 /-- The upper $i$-th face $U_i(y) \in X^{[m]}$ of a cube $y \in X^{[m+1]}$, obtained by inserting
 `true` at position $i$. -/
+@[expose]
 def cubeUpperFace {X : Type*} {m : ℕ} (i : Fin (m + 1))
     (y : (Fin (m + 1) → Bool) → X) : (Fin m → Bool) → X :=
   fun η ↦ y (i.insertNth true η)
@@ -146,6 +148,7 @@ theorem cubeUpperFace_vadd {Γ X : Type*} [VAdd Γ X] {m : ℕ} (i : Fin (m + 1)
 each coordinate direction $i \in \mathrm{Fin}\,k$, there exists an injective sequence
 $\beta : \mathbb{N} \to \Gamma$ such that $\beta_n +_v y_\varepsilon \to y_{\varepsilon + e_i}$ for
 every vertex $\varepsilon$ with $\varepsilon_i = \mathrm{false}$. -/
+@[expose]
 def IsErdosCube {Γ X : Type*} [TopologicalSpace X] [VAdd Γ X] {k : ℕ}
     (y : (Fin k → Bool) → X) : Prop :=
   ∀ i : Fin k, ∃ β : ℕ → Γ, Function.Injective β ∧

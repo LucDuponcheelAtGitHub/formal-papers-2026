@@ -1,5 +1,7 @@
 # Presentations and Representations of the Multi-Virtual Twin Group and Associated Subgroups
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of Vaibhav Keshari, Taher I. Mayassi, Madeti Prabhakar, and Mohamad N. Nasser, *Presentations and Representations of the Multi-Virtual Twin Group and Associated Subgroups* (`arXiv:2605.13090v1`), covering all definitions, lemmas, and theorems in Sections 2–5 together with formal counterexamples and adjusted formulations for five statement discrepancies documented in [Formalization Notes](#formalization-notes).
 
 ## Formalization Notes

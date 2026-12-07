@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Peter Cotton, "Marginally Useful: An
-   Information-Gap Identity in Conformal Prediction", arXiv:2608.07479 (v1),
+   Information-Gap Identity in Conformal Prediction", arXiv:2608.07479 (v2),
    https://arxiv.org/abs/2608.07479. Original paper copyright (c) 2026 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -19,24 +19,25 @@ import TauCeti.InformationTheory.KullbackLeibler.ChainRule
 /-!
 # The Conformal Information-Gap Identity and Single-Shape Optimality
 
-Formalizes Section 3 (`\section{The conformal information gap}`, Proposition 1 ,
-Equations `\eqref{eq:gap}` and `\eqref{eq:master}`, Footnote 1, the Kelly betting-rent
-interpretation, and the heteroscedastic zero-conditional-mean example) and Section 4 (closing the
-information gap via normalized residuals) of Peter Cotton,
+Formalizes Section 3 (The conformal information gap, Proposition 1, Equations (4) and (5),
+Footnote 1, the Kelly betting-rent interpretation, and the heteroscedastic
+zero-conditional-mean example) and Section 4 (closing the information gap via normalized
+residuals) of Peter Cotton,
 *Marginally Useful: An Information-Gap Identity in Split Conformal Prediction*
-(`arXiv:2608.07479v1`):
+(`arXiv:2608.07479v2`):
 
-1. **Master Regret Identity (`\eqref{eq:master}`)**: for a location predictor $\hat{\mu}$ with
+1. **Master Regret Identity (Eq. (5))**: for a location predictor $\hat{\mu}$ with
    residual $R = Y - \hat{\mu}(X)$, oracle density $q^\star(y \mid x) = r(y - \hat{\mu}(x) \mid x)$,
    and any single-shape forecaster $y \mapsto h(y - \hat{\mu}(x))$,
    $$\mathcal{R}(h) = \mathbb{E}\!\left[\log \frac{r(R \mid X)}{h(R)}\right]
      = \mathrm{KL}(P_{X, R} \,\|\, P_X \otimes H) = I(R; X) + \mathrm{KL}(\bar{r} \,\|\, h).$$
-2. **Residual-Information Gap (`Proposition \ref{prop:gap}`, `\eqref{eq:gap}`)**: setting
+2. **Residual-Information Gap (Proposition 1, Eq. (4))**: setting
    $h = \bar{r} = g$ (the signed conformal predictive system $\pi_x(y) = g(y - \hat{\mu}(x))$)
    eliminates $\mathrm{KL}(\bar{r} \,\|\, h)$, giving
    $$\mathbb{E}[\log q^\star(Y \mid X)] - \mathbb{E}[\log \pi_X(Y)] = I(R; X) \ge 0,$$
    and by Gibbs' inequality the signed CPS uniquely maximizes $\mathbb{E}[\log h(R)]$ among all
-   single-shape forecasters; moreover, no $X$-blind recalibration can reduce $I(R; X)$.
+   single-shape forecasters; moreover, no $X$-blind recalibration can reduce the regret below
+   $I(R; X)$, and no invertible $X$-blind re-leveling reduces $I(R; X)$.
 3. **Symmetrized Unsigned Residual Law (Footnote 1)**: for
    $h_{\mathrm{sym}}(z) = \tfrac{1}{2}(g(z) + g(-z))$,
    $$\mathbb{E}[\log q^\star(Y \mid X)] - \mathbb{E}[\log h_{\mathrm{sym}}(R)]
@@ -62,13 +63,15 @@ information gap via normalized residuals) of Peter Cotton,
   $h_{\mathrm{sym}}(z) = \frac{1}{2}(g(z) + g(-z))$.
 * `Papers.arxiv_2608_07479.klDiv_joint_prod_singleShape_eq`,
   `Papers.arxiv_2608_07479.cps_minimizes_klDiv_among_singleShape`,
-  `Papers.arxiv_2608_07479.blind_recalibration_data_processing`: measure-theoretic master
-  identity, unique single-shape optimality of the marginal residual law, and $X$-blind data
-  processing.
+  `Papers.arxiv_2608_07479.klDiv_joint_prod_singleShape_eq_mutualInfo_iff`,
+  `Papers.arxiv_2608_07479.blind_recalibration_data_processing`,
+  `Papers.arxiv_2608_07479.blind_recalibration_no_gap_reduction`: measure-theoretic master
+  identity, unique single-shape optimality of the marginal residual law, invariance under
+  invertible $X$-blind re-leveling, and $X$-blind recalibration regret lower bound.
 * `Papers.arxiv_2608_07479.expectedLogScoreRegret_eq_klDiv_and_mutualInfo`,
   `Papers.arxiv_2608_07479.residual_information_gap`,
   `Papers.arxiv_2608_07479.cps_maximizes_singleShape_expectedLogScore`: density-level master
-  identity `\eqref{eq:master}` and Proposition `\ref{prop:gap}` (`\eqref{eq:gap}`).
+  identity (Eq. (5)) and Proposition 1 (Eq. (4)).
 * `Papers.arxiv_2608_07479.symmetrized_regret_eq`,
   `Papers.arxiv_2608_07479.klDiv_symmetrizedDensity_eq_zero_of_even`,
   `Papers.arxiv_2608_07479.klDiv_symmetrizedDensity_le_log_two`: Footnote 1 regret identity,
@@ -84,12 +87,13 @@ information gap via normalized residuals) of Peter Cotton,
 
 ## Source correspondence
 
-*  and `\eqref{eq:gap}` in
-  `marginally-useful.tex`:
+* Proposition 1 and Eq. (4) in `marginally-useful.tex`:
   `Papers.arxiv_2608_07479.residual_information_gap`,
   `Papers.arxiv_2608_07479.cps_maximizes_singleShape_expectedLogScore`,
-  `Papers.arxiv_2608_07479.cps_minimizes_klDiv_among_singleShape`.
-* `\eqref{eq:master}` in `marginally-useful.tex`:
+  `Papers.arxiv_2608_07479.cps_minimizes_klDiv_among_singleShape`,
+  `Papers.arxiv_2608_07479.blind_recalibration_data_processing`,
+  `Papers.arxiv_2608_07479.blind_recalibration_no_gap_reduction`.
+* Eq. (5) in `marginally-useful.tex`:
   `Papers.arxiv_2608_07479.klDiv_joint_prod_singleShape_eq`,
   `Papers.arxiv_2608_07479.expectedLogScoreRegret_eq_klDiv_and_mutualInfo`.
 * Footnote 1 in `marginally-useful.tex`:
@@ -103,7 +107,7 @@ information gap via normalized residuals) of Peter Cotton,
   `Papers.arxiv_2608_07479.heteroscedasticGaussianJoint`,
   `Papers.arxiv_2608_07479.heteroscedasticGaussianJoint_condMean_zero`,
   `Papers.arxiv_2608_07479.heteroscedasticGaussianJoint_mutualInfo_pos_and_ne_top`.
-* Section 4 (`\section{Discussion}`) in `marginally-useful.tex`:
+* Section 4 (Discussion) in `marginally-useful.tex`:
   `Papers.arxiv_2608_07479.normalizedResidual_zero_mutualInfo_of_scale_family`.
 
 ## Formalization Notes
@@ -235,7 +239,7 @@ end Definitions
 
 section MeasureTheoreticGap
 
-/-- **Measure-theoretic master regret decomposition (`\eqref{eq:master}`)**: for any joint
+/-- **Measure-theoretic master regret decomposition (Eq. (5))**: for any joint
 probability law $P_{X, R}$ of $(X, R)$ and any single-shape residual probability measure $H$ on
 $\mathbb{R}$,
 $$\mathrm{KL}(P_{X, R} \,\|\, P_X \otimes H) = I(R; X) + \mathrm{KL}(P_R \,\|\, H).$$ -/
@@ -246,7 +250,7 @@ theorem klDiv_joint_prod_singleShape_eq {α : Type*} [MeasurableSpace α]
       InformationTheory.mutualInfo P_XR + InformationTheory.klDiv P_XR.snd H :=
   InformationTheory.klDiv_fst_prod_eq_mutualInfo_add P_XR H
 
-/-- **Single-shape optimality of the marginal residual law (`Proposition \ref{prop:gap}`)**:
+/-- **Single-shape optimality of the marginal residual law (Proposition 1)**:
 among all single-shape probability laws $H$ on $\mathbb{R}$,
 $$I(R; X) \le \mathrm{KL}(P_{X, R} \,\|\, P_X \otimes H).$$ -/
 theorem cps_minimizes_klDiv_among_singleShape {α : Type*} [MeasurableSpace α]
@@ -265,15 +269,38 @@ theorem klDiv_joint_prod_singleShape_eq_mutualInfo_iff {α : Type*} [MeasurableS
       H = P_XR.snd :=
   InformationTheory.klDiv_fst_prod_eq_mutualInfo_iff hfin
 
-/-- **No $X$-blind recalibration reduces mutual information**: for any measurable map
-$T : \mathbb{R} \to \mathbb{R}$ applied solely to the residual $R$ without observing $X$,
-$I(T(R); X) \le I(R; X)$. -/
-theorem blind_recalibration_data_processing {Ω α : Type*} [MeasurableSpace Ω] [MeasurableSpace α]
-    {P : Measure Ω} [IsProbabilityMeasure P] {X : Ω → α} {R : Ω → ℝ} {T : ℝ → ℝ}
-    (hX : Measurable X) (hR : Measurable R) (hT : Measurable T) :
-    InformationTheory.mutualInfoRV X (T ∘ R) P ≤ InformationTheory.mutualInfoRV X R P := by
-  simpa [Function.id_comp] using
-    InformationTheory.mutualInfoRV_comp_le hX.aemeasurable hR.aemeasurable measurable_id hT
+/-- **Invertible $X$-blind re-leveling preserves mutual information**: for any bimeasurable map
+$e : \mathbb{R} \simeq_m \mathbb{R}$ applied solely to the residual $R$ without observing $X$,
+two-sided data processing yields $I(X; e(R)) = I(X; R)$, so no invertible $X$-blind re-leveling
+can reduce $I(R; X)$. -/
+theorem blind_recalibration_data_processing {Ω α : Type*} [MeasurableSpace Ω]
+    [MeasurableSpace α] {P : Measure Ω} [IsProbabilityMeasure P] {X : Ω → α} {R : Ω → ℝ}
+    (e : ℝ ≃ᵐ ℝ) (hX : Measurable X) (hR : Measurable R) :
+    InformationTheory.mutualInfoRV X (e ∘ R) P = InformationTheory.mutualInfoRV X R P := by
+  refine le_antisymm ?_ ?_
+  · simpa [Function.id_comp] using
+      InformationTheory.mutualInfoRV_comp_le hX.aemeasurable hR.aemeasurable measurable_id
+        e.measurable
+  · have hcomp : R = e.symm ∘ (e ∘ R) := by
+      ext ω
+      simp
+    conv_lhs => rw [hcomp]
+    simpa [Function.id_comp] using
+      InformationTheory.mutualInfoRV_comp_le hX.aemeasurable (e.measurable.comp hR).aemeasurable
+        measurable_id e.symm.measurable
+
+/-- **No $X$-blind recalibration reduces the regret below $I(R; X)$**: applying any measurable
+$X$-blind transformation $T : \mathbb{R} \to \mathbb{R}$ to a single-shape predictive residual law
+$H_0$ yields a single-shape law $T_* H_0$ whose KL regret still satisfies
+$$I(R; X) \le \mathrm{KL}(P_{X, R} \,\|\, P_X \otimes T_* H_0).$$ -/
+theorem blind_recalibration_no_gap_reduction {α : Type*} [MeasurableSpace α]
+    (P_XR : Measure (α × ℝ)) (H₀ : Measure ℝ) [IsProbabilityMeasure P_XR]
+    [IsProbabilityMeasure H₀] {T : ℝ → ℝ} (hT : Measurable T) :
+    InformationTheory.mutualInfo P_XR ≤
+      InformationTheory.klDiv P_XR (P_XR.fst.prod (H₀.map T)) := by
+  have : IsProbabilityMeasure (H₀.map T) :=
+    (Measure.isProbabilityMeasure_map_iff hT.aemeasurable).mpr inferInstance
+  exact cps_minimizes_klDiv_among_singleShape P_XR (H₀.map T)
 
 /-- **Kelly betting-rent identity**: when $P_{X, R} = P_X \otimesₘ \kappa$ is given by a Markov
 kernel $\kappa(x) = r(\cdot \mid x)$, the expected relative entropy
@@ -312,7 +339,7 @@ theorem expectedLogScoreRegret_eq_sub {Ω α : Type*} [MeasurableSpace Ω] {P : 
   filter_upwards [hq_pos, hh_pos] with ω hq hh
   exact Real.log_div hq.ne' hh.ne'
 
-/-- **Density-level Master Regret Identity (`\eqref{eq:master}`)**: when $(X, R)$ with
+/-- **Density-level Master Regret Identity (Eq. (5))**: when $(X, R)$ with
 $R = Y - \hat{\mu}(X)$ has joint law $P_{X, R}$ with log-likelihood ratio against $P_X \otimes H$
 equal $P_{X, R}$-a.e. to $(x, \rho) \mapsto \log(r(\rho \mid x) / h(\rho))$, the expected
 log-score regret satisfies
@@ -357,7 +384,7 @@ theorem expectedLogScoreRegret_eq_klDiv_and_mutualInfo {Ω α : Type*} [Measurab
   rw [h_int_eq, ← InformationTheory.toReal_klDiv_of_measure_eq hac (by simp),
     klDiv_joint_prod_singleShape_eq P_XR H, ENNReal.toReal_add hfin_mi hfin_kl]
 
-/-- **Proposition 1 (, `\eqref{eq:gap}` — The residual-information gap)**:
+/-- **Proposition 1 (Eq. (4) — The residual-information gap)**:
 for the large-calibration-limit signed conformal predictive system $\pi_x(y) = g(y - \hat{\mu}(x))$
 with $g = \bar{r}$ the marginal residual density,
 $$\mathbb{E}[\log q^\star(Y \mid X)] - \mathbb{E}[\log \pi_X(Y)] = I(R; X) \ge 0.$$ -/
@@ -496,7 +523,7 @@ theorem klDiv_symmetrizedDensity_eq_zero_of_even {g : ℝ → ℝ} (heven : ∀ 
   rw [symmetrizedDensity_eq_self_of_even heven]
   exact InformationTheory.klDiv_self _
 
-/-- **Footnote 1 (regret of the symmetrized unsigned system)**: applying `\eqref{eq:master}` to
+/-- **Footnote 1 (regret of the symmetrized unsigned system)**: applying Eq. (5) to
 $h_{\mathrm{sym}}(z) = \frac{1}{2}(g(z) + g(-z))$ gives
 $$\mathbb{E}[\log q^\star(Y \mid X)] - \mathbb{E}[\log h_{\mathrm{sym}}(R)]
   = I(R; X) + \mathrm{KL}(P_R \,\|\, H_{\mathrm{sym}}).$$ -/
@@ -671,7 +698,7 @@ theorem heteroscedasticGaussianJoint_def :
   delta heteroscedasticGaussianJoint
   rfl
 
-instance instIsProbabilityMeasureHeteroscedasticGaussianJoint :
+scoped instance instIsProbabilityMeasureHeteroscedasticGaussianJoint :
     IsProbabilityMeasure heteroscedasticGaussianJoint := by
   refine ⟨?_⟩
   rw [heteroscedasticGaussianJoint_def]

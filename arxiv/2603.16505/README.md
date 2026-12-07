@@ -1,5 +1,7 @@
 # Clash of MINLP Relaxations: Piecewise Linear vs. Global Parabolic (`arXiv:2603.16505v1`)
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of the mathematical models, algorithms, lemmas, and theorems from Adrian Göß,
 *Clash of MINLP Relaxations: Piecewise Linear vs. Global Parabolic* (`arXiv:2603.16505v1`),
 verified under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`).

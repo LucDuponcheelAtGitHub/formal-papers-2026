@@ -19,11 +19,11 @@ import Mathlib.Tactic.Ring
 /-!
 # Communication-Biased Greedy Dynamics and Jump-Rate Lower Bounds
 
-This module formalizes the Appendix `\ref{ap:part2theorem4}` near-greedy dynamics and jump-rate
+This module formalizes the Appendix C near-greedy dynamics and jump-rate
 estimates for the communication-biased process (`0 < α < 1 / (M - 1)`): Propositions
-`\ref{prop1_2}`–`\ref{prop4_2}`, `prop1_alpha` (used in `Theorem \ref{Theorem 1_alpha}`),
+21–24, `prop1_alpha` (used in Theorem 16),
 Bernoulli bounds for `\zeta_{\alpha,\beta}`, closure and convergence to `\mathcal{L}_\alpha`,
-and Remark `\ref{rem:jumpratelowerboundalpha}`.
+and Remark 8.
 -/
 
 public section
@@ -113,7 +113,7 @@ private theorem biased_entry_le_maxEntry_add {N M : ℕ} [NeZero N] [NeZero M] (
 
 /-! ### Biased `prop1_alpha`, `prop1_2`, and `prop2_2` -/
 
-/-- Entrywise analogue of Proposition `\ref{prop1}` valid for all `α < 1 / (M - 1)`. -/
+/-- Entrywise analogue of Proposition 5 valid for all `α < 1 / (M - 1)`. -/
 theorem prop1_alpha {N M : ℕ} [NeZero N] [NeZero M] (hM : 2 ≤ M)
     {α : ℝ} (hα : α < 1 / ((M : ℝ) - 1)) (β : ℝ) (u : BiasedState N M α)
     (ω : JumpClockSpace (Fin N × Fin M)) :
@@ -153,7 +153,7 @@ theorem prop1_alpha {N M : ℕ} [NeZero N] [NeZero M] (hM : 2 ≤ M)
   have hltN : ((n - k₀ : ℕ) : ℝ) < (N : ℝ) := by exact_mod_cast (by omega : n - k₀ < N)
   linarith
 
-/-- Proposition `\ref{prop1_2}`: for `0 ≤ α < 1 / (M - 1)`, among the first `N` jumps of the
+/-- Proposition 21: for `0 ≤ α < 1 / (M - 1)`, among the first `N` jumps of the
 biased process, at least one comes from an actor whose row norm is strictly less than `N`. -/
 theorem prop1_2 {N M : ℕ} [NeZero N] [NeZero M] (hM : 2 ≤ M)
     {α : ℝ} (hα0 : 0 ≤ α) (hα : α < 1 / ((M : ℝ) - 1)) (β : ℝ) (u : BiasedState N M α)
@@ -237,7 +237,7 @@ theorem prop2_2_maxEntry_lt {N M : ℕ} [NeZero N] [NeZero M] (hM : 2 ≤ M)
     rw [Nat.add_sub_cancel' m.2.le, Nat.cast_sub m.2.le] at hN
     linarith
 
-/-- Proposition `\ref{prop2_2}`: after `N` consecutive near-greedy steps from `u ∈ S^α`, every
+/-- Proposition 22: after `N` consecutive near-greedy steps from `u ∈ S^α`, every
 entry of `U_{T_N}^α` lies strictly in `(-M * N, N)`. -/
 theorem prop2_2 {N M : ℕ} [NeZero N] [NeZero M] (hM : 2 ≤ M)
     {α : ℝ} (hα0 : 0 ≤ α) (hα : α < 1 / ((M : ℝ) - 1)) (β : ℝ) (u : BiasedState N M α)
@@ -271,7 +271,7 @@ theorem prop2_2 {N M : ℕ} [NeZero N] [NeZero M] (hM : 2 ≤ M)
     have hN0 : (0 : ℝ) ≤ N := Nat.cast_nonneg N; linarith
   linarith
 
-/-! ### Positive-column lower bound, biased ladder closure, and Proposition `\ref{prop3_2}` -/
+/-! ### Positive-column lower bound, biased ladder closure, and Proposition 23 -/
 
 /-- If a nonzero count row has all entries off opinion `o` nonpositive (for `α > 0`, or with at
 least one nonzero pressure entry when `α = 0`), then its `o`-th entry is at least `1`. -/
@@ -559,7 +559,7 @@ theorem biasedConsensus_to_biasedLadder_nearGreedy {N M : ℕ} [NeZero N] [NeZer
     rw [show k₀ + (e.symm b).1 + 1 + (N - 1 - (e.symm b).1) = k₀ + N by omega] at hb_o hb_p
     rw [hb_p p hpo, hb_o]
 
-/-- Computable step horizon `C(α, M, N)` for Proposition `\ref{prop3_2}`. -/
+/-- Computable step horizon `C(α, M, N)` for Proposition 23. -/
 noncomputable def biasedHorizon (M N : ℕ) (α : ℝ) : ℕ :=
   N + 1 + Nat.ceil (2 * (N : ℝ) / gammaParam M α) + N
 
@@ -581,7 +581,7 @@ private theorem biased_offColMax_nearGreedy_step {N M : ℕ} [NeZero N] [NeZero 
         linarith [le_maxEntry v b p, le_offColMax (b := a) v o hoo']
     exact le_trans (by linarith) (le_max_right _ _)
 
-/-- Proposition `\ref{prop3_2}`: `biasedHorizon M N α` consecutive near-greedy steps from any
+/-- Proposition 23: `biasedHorizon M N α` consecutive near-greedy steps from any
 `u ∈ S^α` land in `totalBiasedLadderSet N M α`. -/
 theorem prop3_2 {N M : ℕ} [NeZero N] [NeZero M] (hN : 2 ≤ N) (hM : 2 ≤ M)
     {α : ℝ} (hα0 : 0 < α) (hα : α < 1 / ((M : ℝ) - 1)) (β : ℝ) (u : BiasedState N M α)
@@ -658,7 +658,7 @@ theorem prop3_2 {N M : ℕ} [NeZero N] [NeZero M] (hN : 2 ≤ N) (hM : 2 ≤ M)
 
 /-! ### Near-greedy step lower bound (`prop4_2`) and Bernoulli bound -/
 
-/-- Proposition `\ref{prop4_2}`: for `0 ≤ β` and `α < 1 / (M - 1)`, the probability that the first
+/-- Proposition 24: for `0 ≤ β` and `α < 1 / (M - 1)`, the probability that the first
 `m` steps of the biased process are near-greedy is at least `(zetaAlphaBeta N M α β) ^ m`. -/
 theorem prop4_2 {N M : ℕ} [NeZero N] [NeZero M] (hM : 2 ≤ M)
     {α : ℝ} (hα : α < 1 / ((M : ℝ) - 1)) {β : ℝ} (hβ : 0 ≤ β)
@@ -753,7 +753,7 @@ theorem bernoulli_zetaAlphaBeta (N M : ℕ) (α β : ℝ) (m : ℕ) :
 
 /-! ### Jump-rate lower bound (`rem:jumpratelowerboundalpha`) -/
 
-/-- Row maximum bound in Remark `\ref{rem:jumpratelowerboundalpha}`: any nonzero expression-count
+/-- Row maximum bound in Remark 8: any nonzero expression-count
 row `c` satisfies `max_p biasedRow α c p ≥ (M - 1) * α`. -/
 theorem rem_jumpratelowerboundalpha_row {M : ℕ} [NeZero M] (hM : 2 ≤ M) {α : ℝ} (hα0 : 0 ≤ α)
     (hα : α < 1 / ((M : ℝ) - 1)) {c : Fin M → ℕ} (hc : 1 ≤ ∑ p : Fin M, c p) :
@@ -798,7 +798,7 @@ theorem rem_jumpratelowerboundalpha_row {M : ℕ} [NeZero M] (hM : 2 ≤ M) {α 
   rw [hn_real, hid] at hrow_ge
   exact le_trans (by linarith) (hrow_ge.trans (Finset.le_sup' (biasedRow α c) (mem_univ p₀)))
 
-/-- Sharpness witness for Remark `\ref{rem:jumpratelowerboundalpha}`: hearing each opinion once
+/-- Sharpness witness for Remark 8: hearing each opinion once
 gives constant row entries `(M - 1) * α`. -/
 theorem rem_jumpratelowerboundalpha_row_sharp {M : ℕ} [NeZero M] (hM : 2 ≤ M) (α : ℝ) :
     (∀ p : Fin M, biasedRow α (fun _ : Fin M ↦ (1 : ℕ)) p = ((M : ℝ) - 1) * α) ∧
@@ -813,7 +813,7 @@ theorem rem_jumpratelowerboundalpha_row_sharp {M : ℕ} [NeZero M] (hM : 2 ≤ M
   have h := Finset.le_sup' (biasedRow α (fun _ : Fin M ↦ (1 : ℕ))) (mem_univ (0 : Fin M))
   rwa [hrow 0] at h
 
-/-- Remark `\ref{rem:jumpratelowerboundalpha}`: every state `u ∈ S^α` has an entry at least
+/-- Remark 8: every state `u ∈ S^α` has an entry at least
 `(M - 1) * α` and total jump rate at least `M + exp(β * (M - 1) * α)`. -/
 theorem rem_jumpratelowerboundalpha {N M : ℕ} [NeZero M] (hN : 2 ≤ N) (hM : 2 ≤ M)
     {α β : ℝ} (hα0 : 0 ≤ α) (hα : α < 1 / ((M : ℝ) - 1)) (hβ : 0 ≤ β)

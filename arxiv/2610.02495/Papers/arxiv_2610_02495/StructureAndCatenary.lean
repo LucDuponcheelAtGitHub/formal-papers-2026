@@ -10,8 +10,10 @@ module
    authors is implied. See README.md.
 -/
 
-public import Papers.arxiv_2610_02495.ForwardContainment
-public import Papers.arxiv_2610_02495.EmbeddingDimThree
+public import Papers.arxiv_2610_02495.Defs
+
+import Papers.arxiv_2610_02495.ForwardContainment
+import Papers.arxiv_2610_02495.EmbeddingDimThree
 
 import Mathlib.Tactic.IntervalCases
 import Mathlib.Tactic.Linarith
@@ -34,7 +36,7 @@ metallic Fibonacci sequences inside `Δ(S_h)`, membership of `h + 1` in the cate
   `GenArithMonoid.e_eq_one_of_h_eq_two`,
   `GenArithMonoid.subtractiveEuclidSet_M_val_eq_Icc_of_h_eq_two`,
   `GenArithMonoid.deltaSet_eq_Icc_of_h_eq_two`, `exDim3_semigroup_deltaSet_eq`: basic delta
-  values `d, e ∈ Δ(S_h)`, full interval characterization `Δ(S_h) = Set.Icc 1 M_val` when `h = 2`,
+  values `d, e ∈ Δ(S_h)`, full interval characterization `Δ(S_h) = Set.Icc 1 mVal` when `h = 2`,
   and exact `exDim3.semigroup.deltaSet` witness.
 - `GenArithMonoid.gcdReduced`, `GenArithMonoid.gcdReduced_e`, `GenArithMonoid.gcdReduced_d`,
   `GenArithMonoid.gcdReduced_q`, `GenArithMonoid.gcdReduced_coprime_e_d`,
@@ -86,7 +88,7 @@ metallic Fibonacci sequences inside `Δ(S_h)`, membership of `h + 1` in the cate
   `CatenaryElementConjecture`, `zeroShiftGen`, `ZeroShiftDeltaConjecture`.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2610_02495
 
@@ -108,20 +110,20 @@ theorem e_mem_deltaSet : M.e ∈ M.semigroup.deltaSet :=
 theorem e_eq_one_of_h_eq_two (hh : M.h = 2) : M.e = 1 := by
   rw [M.e_def, hh]
 
-/-- When `M.h = 2`, `Nat.subtractiveEuclidSet M.M_val M.e = Set.Icc 1 M.M_val`. -/
+/-- When `M.h = 2`, `Nat.subtractiveEuclidSet M.mVal M.e = Set.Icc 1 M.mVal`. -/
 theorem subtractiveEuclidSet_M_val_eq_Icc_of_h_eq_two (hh : M.h = 2) :
-    Nat.subtractiveEuclidSet M.M_val M.e = Set.Icc 1 M.M_val := by
+    Nat.subtractiveEuclidSet M.mVal M.e = Set.Icc 1 M.mVal := by
   rw [M.e_eq_one_of_h_eq_two hh]
-  exact Nat.subtractiveEuclidSet_one_right M.M_val M.M_val_pos
+  exact Nat.subtractiveEuclidSet_one_right M.mVal M.M_val_pos
 
-/-- **Case `h = 2` Corollary**: when `M.h = 2`, `M.semigroup.deltaSet = Set.Icc 1 M.M_val`. -/
+/-- **Case `h = 2` Corollary**: when `M.h = 2`, `M.semigroup.deltaSet = Set.Icc 1 M.mVal`. -/
 theorem deltaSet_eq_Icc_of_h_eq_two (hh : M.h = 2) :
-    M.semigroup.deltaSet = Set.Icc 1 M.M_val :=
+    M.semigroup.deltaSet = Set.Icc 1 M.mVal :=
   M.deltaSet_eq_subtractiveEuclidSet.trans (M.subtractiveEuclidSet_M_val_eq_Icc_of_h_eq_two hh)
 
 /-- Primitive GCD-reduced parameter tuple `(a, d / gcd(e, d), k, 1 + e / gcd(e, d))` associated
 to `M`. -/
-def gcdReduced : GenArithMonoid where
+@[expose] def gcdReduced : GenArithMonoid where
   a := M.a
   d := M.d / Nat.gcd M.e M.d
   k := M.k
@@ -156,8 +158,8 @@ theorem gcdReduced_coprime_e_d : Nat.Coprime M.gcdReduced.e M.gcdReduced.d := by
   rw [M.gcdReduced_e, M.gcdReduced_d]
   exact Nat.coprime_div_gcd_div_gcd (Nat.gcd_pos_of_pos_left M.d M.e_pos)
 
-/-- Scaling relation `M.M_val = Nat.gcd M.e M.d * M.gcdReduced.M_val`. -/
-theorem gcdReduced_M_val : M.M_val = Nat.gcd M.e M.d * M.gcdReduced.M_val := by
+/-- Scaling relation `M.mVal = Nat.gcd M.e M.d * M.gcdReduced.mVal`. -/
+theorem gcdReduced_M_val : M.mVal = Nat.gcd M.e M.d * M.gcdReduced.mVal := by
   rw [M.M_val_def, M.gcdReduced.M_val_def, M.gcdReduced_q, M.gcdReduced_e, M.gcdReduced_d]
   have he_eq : Nat.gcd M.e M.d * (M.e / Nat.gcd M.e M.d) = M.e :=
     Nat.mul_div_cancel' (Nat.gcd_dvd_left M.e M.d)
@@ -176,7 +178,7 @@ theorem deltaSet_eq_gcdReduced_image :
   have he_eq : M.e = Nat.gcd M.e M.d * M.gcdReduced.e := by
     rw [M.gcdReduced_e]
     exact (Nat.mul_div_cancel' (Nat.gcd_dvd_left M.e M.d)).symm
-  have hM_eq : M.M_val = Nat.gcd M.e M.d * M.gcdReduced.M_val := M.gcdReduced_M_val
+  have hM_eq : M.mVal = Nat.gcd M.e M.d * M.gcdReduced.mVal := M.gcdReduced_M_val
   rw [M.deltaSet_eq_subtractiveEuclidSet, hM_eq]
   conv_lhs => arg 2; rw [he_eq]
   rw [Nat.mul_subtractiveEuclidSet _ _ _ hg_pos, ← M.gcdReduced.deltaSet_eq_subtractiveEuclidSet]
@@ -248,10 +250,10 @@ section FibonacciGeneration
 variable (M : GenArithMonoid)
 
 /-- When `4 ≤ n`, `M.q = 2`, `M.e = Nat.fib (n - 2)`, and `M.d = Nat.fib (n - 3)`, the maximal
-delta value satisfies `M.M_val = Nat.fib n`. -/
+delta value satisfies `M.mVal = Nat.fib n`. -/
 theorem M_val_eq_fib {n : ℕ} (hn : 4 ≤ n) (hq : M.q = 2)
     (he : M.e = Nat.fib (n - 2)) (hd : M.d = Nat.fib (n - 3)) :
-    M.M_val = Nat.fib n := by
+    M.mVal = Nat.fib n := by
   obtain ⟨m, rfl⟩ := Nat.exists_eq_add_of_le' hn
   have h1 : m + 4 - 2 = m + 2 := by omega
   have h2 : m + 4 - 3 = m + 1 := by omega
@@ -260,13 +262,11 @@ theorem M_val_eq_fib {n : ℕ} (hn : 4 ≤ n) (hq : M.q = 2)
   have hf2 : Nat.fib (m + 4) = Nat.fib (m + 2) + Nat.fib (m + 3) := Nat.fib_add_two
   omega
 
-/-- **Fibonacci Sequence Generation**: when `4 ≤ n`, `M.q = 2`, `M.e = Nat.fib (n - 2)`, and
-`M.d = Nat.fib (n - 3)`, the delta set `M.semigroup.deltaSet` equals the set of positive Fibonacci
-numbers `{Nat.fib i | 1 ≤ i ≤ n}`. -/
-theorem deltaSet_eq_fib_Icc {n : ℕ} (hn : 4 ≤ n) (hq : M.q = 2)
-    (he : M.e = Nat.fib (n - 2)) (hd : M.d = Nat.fib (n - 3)) :
+/-- When `4 ≤ n`, `M.mVal = Nat.fib n`, and `M.e = Nat.fib (n - 2)`, `M.semigroup.deltaSet`
+equals `{Nat.fib i | 1 ≤ i ≤ n}`. -/
+theorem deltaSet_eq_fib_Icc_of_M_val {n : ℕ} (hn : 4 ≤ n)
+    (hM : M.mVal = Nat.fib n) (he : M.e = Nat.fib (n - 2)) :
     M.semigroup.deltaSet = {z : ℕ | ∃ i ∈ Set.Icc 1 n, z = Nat.fib i} := by
-  have hM : M.M_val = Nat.fib n := M.M_val_eq_fib hn hq he hd
   obtain ⟨m, rfl⟩ := Nat.exists_eq_add_of_le' hn
   have hsub : m + 4 - 2 = m + 2 := by omega
   rw [hsub] at he
@@ -292,16 +292,21 @@ theorem deltaSet_eq_fib_Icc {n : ℕ} (hn : 4 ≤ n) (hq : M.q = 2)
     · exact Or.inl rfl
     · exact Or.inr ⟨i, ⟨hi1, Nat.lt_succ_iff.mp hlt⟩, rfl⟩
 
-/-- When `2 ≤ n`, `M.M_val = Nat.fib n`, and `M.e = Nat.fib (n - 1)`, `M.semigroup.deltaSet`
-equals `{Nat.fib i | 1 ≤ i ≤ n}`. -/
-theorem deltaSet_eq_fib_Icc_of_M_val {n : ℕ} (hn : 2 ≤ n)
-    (hM : M.M_val = Nat.fib n) (he : M.e = Nat.fib (n - 1)) :
-    M.semigroup.deltaSet = {z : ℕ | ∃ i ∈ Set.Icc 1 n, z = Nat.fib i} := by
-  rw [M.deltaSet_eq_subtractiveEuclidSet, hM, he, Nat.subtractiveEuclidSet_fib hn]
+/-- **Fibonacci Sequence Generation**: when `4 ≤ n`, `M.q = 2`, `M.e = Nat.fib (n - 2)`, and
+`M.d = Nat.fib (n - 3)`, the delta set `M.semigroup.deltaSet` equals the set of positive Fibonacci
+numbers `{Nat.fib i | 1 ≤ i ≤ n}`. -/
+theorem deltaSet_eq_fib_Icc {n : ℕ} (hn : 4 ≤ n) (hq : M.q = 2)
+    (he : M.e = Nat.fib (n - 2)) (hd : M.d = Nat.fib (n - 3)) :
+    M.semigroup.deltaSet = {z : ℕ | ∃ i ∈ Set.Icc 1 n, z = Nat.fib i} :=
+  M.deltaSet_eq_fib_Icc_of_M_val hn (M.M_val_eq_fib hn hq he hd) he
 
 end FibonacciGeneration
 
 end GenArithMonoid
+
+/-- Non-vacuity witness for `GenArithMonoid.deltaSet_eq_fib_Icc_of_M_val` (`n = 8`). -/
+example : exFib5.semigroup.deltaSet = {z : ℕ | ∃ i ∈ Set.Icc 1 8, z = Nat.fib i} :=
+  exFib5.deltaSet_eq_fib_Icc_of_M_val (by decide) (by decide) (by decide)
 
 /-- For every `n ≥ 4`, there exists a generalized arithmetic numerical monoid `M` whose delta set is
 the set of Fibonacci numbers `{Nat.fib i | 1 ≤ i ≤ n}`. -/
@@ -351,7 +356,7 @@ theorem exFib5_deltaSet_eq :
     exFib5.semigroup.deltaSet = {1, 2, 3, 5, 8, 13, 21} := by
   have he : exFib5.e = 8 := rfl
   have hd : exFib5.d = 5 := rfl
-  have hM : exFib5.M_val = 21 := rfl
+  have hM : exFib5.mVal = 21 := rfl
   have harith : exFib5.arithComponent = {5, 13, 21} := by
     rw [exFib5.arithComponent_def, he, hM]
     ext δ
@@ -371,7 +376,7 @@ theorem exFib5_deltaSet_eq :
 section MetallicGeneration
 
 /-- Shifted metallic sequence `Q_i^j = P_i - j * P_{i - 1}` of order `m` and shift `j`. -/
-def metallicShift (m j i : ℕ) : ℕ :=
+@[expose] def metallicShift (m j i : ℕ) : ℕ :=
   Nat.metallicSeq m i - j * Nat.metallicSeq m (i - 1)
 
 /-- Definitional unfolding of `metallicShift`. -/
@@ -395,38 +400,43 @@ variable (M : GenArithMonoid)
 
 /-- When `3 ≤ n`, `M.q = m`, `M.e = Nat.metallicSeq m (n - 1)`, and
 `M.d = Nat.metallicSeq m (n - 2)`, the maximal delta value satisfies
-`M.M_val = Nat.metallicSeq m n`. -/
+`M.mVal = Nat.metallicSeq m n`. -/
 theorem M_val_eq_metallic {m n : ℕ} (hn : 3 ≤ n) (hq : M.q = m)
     (he : M.e = Nat.metallicSeq m (n - 1)) (hd : M.d = Nat.metallicSeq m (n - 2)) :
-    M.M_val = Nat.metallicSeq m n := by
+    M.mVal = Nat.metallicSeq m n := by
   obtain ⟨k, rfl⟩ := Nat.exists_eq_add_of_le' hn
   have h1 : k + 3 - 1 = (k + 1) + 1 := by omega
   have h2 : k + 3 - 2 = k + 1 := by omega
   rw [M.M_val_def, hq, he, hd, h1, h2, ← Nat.metallicSeq_succ_succ m (k + 1)]
 
-/-- **Metallic Fibonacci Generation**: when `0 < m`, `3 ≤ n`, `M.q = m`,
+/-- When `2 ≤ m`, `3 ≤ n`, `M.mVal = Nat.metallicSeq m n`, and `M.e = Nat.metallicSeq m (n - 1)`,
+`M.semigroup.deltaSet` decomposes into `m` shifted metallic sequences of order `m`. -/
+theorem deltaSet_eq_metallic_union_of_M_val {m n : ℕ} (hm : 2 ≤ m) (hn : 3 ≤ n)
+    (hM : M.mVal = Nat.metallicSeq m n) (he : M.e = Nat.metallicSeq m (n - 1)) :
+    M.semigroup.deltaSet =
+      ⋃ i ∈ Finset.Icc 2 n, ⋃ j ∈ Finset.range m, {metallicShift m j i} := by
+  rw [M.deltaSet_eq_subtractiveEuclidSet, hM, he,
+    Nat.subtractiveEuclidSet_metallic (by omega : 0 < m) (by omega : 2 ≤ n)]
+  rfl
+
+/-- **Metallic Fibonacci Generation**: when `2 ≤ m`, `3 ≤ n`, `M.q = m`,
 `M.e = Nat.metallicSeq m (n - 1)`, and `M.d = Nat.metallicSeq m (n - 2)`, `M.semigroup.deltaSet`
 decomposes into `m` shifted metallic sequences of order `m`. -/
-theorem deltaSet_eq_metallic_union {m n : ℕ} (hm : 0 < m) (hn : 3 ≤ n)
+theorem deltaSet_eq_metallic_union {m n : ℕ} (hm : 2 ≤ m) (hn : 3 ≤ n)
     (hq : M.q = m) (he : M.e = Nat.metallicSeq m (n - 1))
     (hd : M.d = Nat.metallicSeq m (n - 2)) :
     M.semigroup.deltaSet =
-      ⋃ i ∈ Finset.Icc 2 n, ⋃ j ∈ Finset.range m, {metallicShift m j i} := by
-  have hM : M.M_val = Nat.metallicSeq m n := M.M_val_eq_metallic hn hq he hd
-  rw [M.deltaSet_eq_subtractiveEuclidSet, hM, he,
-    Nat.subtractiveEuclidSet_metallic hm (by omega : 2 ≤ n)]
-  rfl
-
-/-- When `0 < m`, `2 ≤ n`, `M.M_val = Nat.metallicSeq m n`, and `M.e = Nat.metallicSeq m (n - 1)`,
-`M.semigroup.deltaSet` decomposes into `m` shifted metallic sequences of order `m`. -/
-theorem deltaSet_eq_metallic_union_of_M_val {m n : ℕ} (hm : 0 < m) (hn : 2 ≤ n)
-    (hM : M.M_val = Nat.metallicSeq m n) (he : M.e = Nat.metallicSeq m (n - 1)) :
-    M.semigroup.deltaSet =
-      ⋃ i ∈ Finset.Icc 2 n, ⋃ j ∈ Finset.range m, {metallicShift m j i} := by
-  rw [M.deltaSet_eq_subtractiveEuclidSet, hM, he, Nat.subtractiveEuclidSet_metallic hm hn]
-  rfl
+      ⋃ i ∈ Finset.Icc 2 n, ⋃ j ∈ Finset.range m, {metallicShift m j i} :=
+  M.deltaSet_eq_metallic_union_of_M_val hm hn (M.M_val_eq_metallic hn hq he hd) he
 
 end GenArithMonoid
+
+/-- Non-vacuity witness for `GenArithMonoid.deltaSet_eq_metallic_union_of_M_val`
+(`m = 2`, `n = 6`). -/
+example :
+    exPell5.semigroup.deltaSet =
+      ⋃ i ∈ Finset.Icc 2 6, ⋃ j ∈ Finset.range 2, {metallicShift 2 j i} :=
+  exPell5.deltaSet_eq_metallic_union_of_M_val (by decide) (by decide) (by decide) (by decide)
 
 private lemma metallicSeq_pos_of_pos {m : ℕ} (hm : 0 < m) :
     ∀ {n : ℕ}, 0 < n → 0 < Nat.metallicSeq m n
@@ -492,7 +502,7 @@ theorem exists_genArithMonoid_deltaSet_eq_metallic (m n : ℕ) (hm : 2 ≤ m) (h
     rw [M.e_def]
     change e + 1 - 1 = e
     omega
-  exact ⟨M, M.deltaSet_eq_metallic_union hm_pos hn hq he_eq rfl⟩
+  exact ⟨M, M.deltaSet_eq_metallic_union hm hn hq he_eq rfl⟩
 
 /-- Concrete Pell Euclidean witness:
 `Nat.subtractiveEuclidSet exPell5.e exPell5.d = {1, 2, 3, 5, 7, 12, 17, 29}`. -/
@@ -505,7 +515,7 @@ theorem exPell5_deltaSet_eq :
     exPell5.semigroup.deltaSet = {1, 2, 3, 5, 7, 12, 17, 29, 41, 70} := by
   have he : exPell5.e = 29 := rfl
   have hd : exPell5.d = 12 := rfl
-  have hM : exPell5.M_val = 70 := rfl
+  have hM : exPell5.mVal = 70 := rfl
   have harith : exPell5.arithComponent = {12, 41, 70} := by
     rw [exPell5.arithComponent_def, he, hM]
     ext δ
@@ -915,7 +925,7 @@ theorem h_add_one_mem_catenarySet (hk : 2 < M.k) :
 /-- **Catenary Interval Conjecture** (Narayan, arXiv:2610.02495, Section 18): for every
 generalized arithmetic numerical monoid `M` with `3 ≤ M.k` and `M.k ≤ M.a - 2`, `2` belongs to
 `M.semigroup.catenarySet` and `M.semigroup.catenarySet ∩ Set.Iic (M.h + 1) = {0, 2, M.h + 1}`. -/
-def CatenaryIntervalConjecture (M : GenArithMonoid) : Prop :=
+@[expose] def CatenaryIntervalConjecture (M : GenArithMonoid) : Prop :=
   3 ≤ M.k → M.k ≤ M.a - 2 →
     2 ∈ M.semigroup.catenarySet ∧
       M.semigroup.catenarySet ∩ Set.Iic (M.h + 1) = {0, 2, M.h + 1}
@@ -1027,7 +1037,7 @@ theorem insert_zero_two_h_add_one_subset_catenarySet (hk3 : 3 ≤ M.k) (hka : M.
 /-- **Catenary Element Conjecture** (Narayan, arXiv:2610.02495, Section 18): for every generalized
 arithmetic numerical monoid `M`, `⌈(a - k) / (k - 1)⌉ + h + d` belongs to
 `M.semigroup.catenarySet`. -/
-def CatenaryElementConjecture (M : GenArithMonoid) : Prop :=
+@[expose] def CatenaryElementConjecture (M : GenArithMonoid) : Prop :=
   (M.a - M.k + (M.k - 1) - 1) / (M.k - 1) + M.h + M.d ∈ M.semigroup.catenarySet
 
 /-- Definitional unfolding of `GenArithMonoid.CatenaryElementConjecture`. -/
@@ -1038,7 +1048,7 @@ theorem catenaryElementConjecture_def :
 
 /-- Zero-shifted generating tuple `(a, a * h, a * h + d, ..., a * h + k * d)` indexed by
 `Fin (M.k + 2)`. -/
-def zeroShiftGen (M : GenArithMonoid) (i : Fin (M.k + 2)) : ℕ :=
+@[expose] def zeroShiftGen (M : GenArithMonoid) (i : Fin (M.k + 2)) : ℕ :=
   if i.1 = 0 then M.a else M.a * M.h + (i.1 - 1) * M.d
 
 /-- Definitional unfolding of `GenArithMonoid.zeroShiftGen`. -/
@@ -1057,7 +1067,7 @@ theorem zeroShiftGen_succ (i : Fin (M.k + 1)) :
 /-- **Zero-Shift Delta Set Conjecture** (Narayan, arXiv:2610.02495, Section 18): for the
 zero-shifted sequence `(a, a * h, a * h + d, ..., a * h + k * d)`, its tuple delta set equals the
 Euclidean component `Nat.subtractiveEuclidSet M.e M.d`. -/
-def ZeroShiftDeltaConjecture (M : GenArithMonoid) : Prop :=
+@[expose] def ZeroShiftDeltaConjecture (M : GenArithMonoid) : Prop :=
   AddSubmonoid.tupleDeltaSet M.zeroShiftGen = Nat.subtractiveEuclidSet M.e M.d
 
 /-- Definitional unfolding of `GenArithMonoid.ZeroShiftDeltaConjecture`. -/

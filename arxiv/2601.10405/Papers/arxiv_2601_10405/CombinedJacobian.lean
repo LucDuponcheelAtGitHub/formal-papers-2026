@@ -43,8 +43,7 @@ state under standard Lean axioms.
 
 ## Source correspondence
 
-* Section 4.2.3, Section `\label{subsec:VV_VSV_model}`, Theorem `\label{thm:stability32}`, and
-  Appendix D.4, Section `\label{app:VV-VSV-Combined-Model}` of `arXiv:2601.10405v1`:
+* Section 4.2.3, Theorem 4, and Appendix D.4 of `arXiv:2601.10405v1`:
   5-dimensional linearization infrastructure for `qssaVectorField` underlying the combined
   equilibrium stability analysis.
 
@@ -53,7 +52,7 @@ state under standard Lean axioms.
 None.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2601_10405
 
@@ -80,6 +79,7 @@ private lemma pi_rowCLM5_eq_toContinuousLinearMap_mulVecLin (J : Matrix (Fin 5) 
 
 /-- The $5 \times 5$ Jacobian matrix of `qssaVectorField p` at an arbitrary state
 $Y = (y_u, y_1, y_2, x_1, x_2) \in \mathbb{R}^5$. -/
+@[expose]
 noncomputable def qssaJacobianAt (p : NondimParams) (Y : Fin 5 → ℝ) : Matrix (Fin 5) (Fin 5) ℝ :=
   let D₁ := p.κ₁ + Y 0 + Y 1 + Y 2
   let D₂ := p.κ₂ + Y 0 + Y 1 + Y 2

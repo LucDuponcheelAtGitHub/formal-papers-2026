@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Talitha Nauta, Richard Pates, "Computing
-   Scaled Relative Graphs of Discrete-time LTI Systems from Data", arXiv:2603.05239 (v1),
+   Scaled Relative Graphs of Discrete-time LTI Systems from Data", arXiv:2603.05239 (v2),
    https://arxiv.org/abs/2603.05239, DOI: https://doi.org/10.1109/LCSYS.2026.3700680. Original
    paper copyright (c) 2026 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
@@ -48,9 +48,10 @@ inversion, and monotonicity/convergence properties, and proves the Circle Theore
 
 ## Source correspondence
 
-Corresponds to Section II (`\label{sec:statespace}`, Definitions `\label{def:Ttau}` and
-`\label{def:Tinf}`, and Corollary `\label{cor:circle_thm}`) of Talitha Nauta and Richard Pates,
-*Computing Scaled Relative Graphs of Discrete-time LTI Systems from Data*, `arXiv:2603.05239v1`.
+Corresponds to Section II (`sections/results.tex:1-50`, Definitions 1–2 at
+`sections/results.tex:12-36`, and Corollary 1 at `sections/results.tex:39-49`) of Talitha Nauta
+and Richard Pates, *Computing Scaled Relative Graphs of Discrete-time LTI Systems from Data*,
+`arXiv:2603.05239v2`.
 
 ## Formalization Notes
 
@@ -218,8 +219,8 @@ private lemma outputSeqℂ_zero_input (sys : StateSpaceSystem n m) (k : ℕ) :
 
 private lemma stateSeqℂ_add (sys : StateSpaceSystem n m) (u₁ u₂ : ℕ → Fin m → ℂ) (k : ℕ) :
     stateSeqℂ sys (u₁ + u₂) k = stateSeqℂ sys u₁ k + stateSeqℂ sys u₂ k := by
-  rw [stateSeqℂ_def, ← zero_add (0 : Fin n → ℂ), Matrix.controlTrajectory_add]
-  rfl
+  rw [stateSeqℂ_def, ← zero_add (0 : Fin n → ℂ), Matrix.controlTrajectory_add,
+    stateSeqℂ_def, stateSeqℂ_def]
 
 private lemma outputSeqℂ_add (sys : StateSpaceSystem n m) (u₁ u₂ : ℕ → Fin m → ℂ) (k : ℕ) :
     outputSeqℂ sys (u₁ + u₂) k = outputSeqℂ sys u₁ k + outputSeqℂ sys u₂ k := by
@@ -228,8 +229,7 @@ private lemma outputSeqℂ_add (sys : StateSpaceSystem n m) (u₁ u₂ : ℕ →
 
 private lemma stateSeqℂ_smul (sys : StateSpaceSystem n m) (c : ℂ) (u : ℕ → Fin m → ℂ) (k : ℕ) :
     stateSeqℂ sys (c • u) k = c • stateSeqℂ sys u k := by
-  rw [stateSeqℂ_def, ← smul_zero c, Matrix.controlTrajectory_smul]
-  rfl
+  rw [stateSeqℂ_def, ← smul_zero c, Matrix.controlTrajectory_smul, stateSeqℂ_def]
 
 private lemma outputSeqℂ_smul (sys : StateSpaceSystem n m) (c : ℂ) (u : ℕ → Fin m → ℂ) (k : ℕ) :
     outputSeqℂ sys (c • u) k = c • outputSeqℂ sys u k := by
@@ -400,7 +400,7 @@ lemma l2Op_apply_coord (sys : StateSpaceSystem n m) (u : (l2Op sys).domain)
 theorem norm_sq_l2Op_apply (sys : StateSpaceSystem n m) (u : (l2Op sys).domain) :
     ‖l2Op sys u‖ ^ 2 =
       ∑' k : ℕ, ∑ i : Fin m, ‖outputSeqℂ sys (l2SeqToVec (u : L2Seqℂ m)) k i‖ ^ 2 := by
-  rw [norm_sq_l2Seq_eq]
+  rw [norm_sq_l2Seq_eq (l2Op sys u)]
   rfl
 
 private lemma continuous_l2Seq_eval_coord (m : ℕ) (k : ℕ) (i : Fin m) :
@@ -471,7 +471,10 @@ theorem isClosed_l2Op (sys : StateSpaceSystem n m) : (l2Op sys).IsClosed := by
 
 private lemma stateSeqℂ_shiftOutput (sys : StateSpaceSystem n m) (α : ℝ)
     (u : ℕ → Fin m → ℂ) (k : ℕ) :
-    stateSeqℂ (sys.shiftOutput α) u k = stateSeqℂ sys u k := rfl
+    stateSeqℂ (sys.shiftOutput α) u k = stateSeqℂ sys u k := by
+  induction k with
+  | zero => simp [stateSeqℂ_zero]
+  | succ k ih => simp [stateSeqℂ_succ, ih]
 
 private lemma outputSeqℂ_shiftOutput (sys : StateSpaceSystem n m) (α : ℝ)
     (u : ℕ → Fin m → ℂ) (k : ℕ) :
@@ -613,7 +616,8 @@ private lemma invSystem_traj_ℂ {sys : StateSpaceSystem n m} (hD : IsUnit sys.D
   intro k
   induction k with
   | zero =>
-    have h0 : stateSeqℂ sys.invSystem (outputSeqℂ sys u) 0 = stateSeqℂ sys u 0 := rfl
+    have h0 : stateSeqℂ sys.invSystem (outputSeqℂ sys u) 0 = stateSeqℂ sys u 0 := by
+      simp [stateSeqℂ_zero]
     exact ⟨h0, step 0 h0⟩
   | succ k ih =>
     have hsucc : stateSeqℂ sys.invSystem (outputSeqℂ sys u) (k + 1) =
@@ -933,14 +937,14 @@ theorem not_finiteDimensional_l2Op_domain (sys : StateSpaceSystem n m) (hm : 0 <
   have hxShift_lo : ∀ r k, k ≤ r * B → stateSeqℂ sys (uShift r) k = 0 := by
     intro r k hk
     induction k with
-    | zero => rfl
+    | zero => simp [stateSeqℂ_zero]
     | succ k ih =>
       rw [stateSeqℂ_succ, ih (by omega)]
       simp [uShift, show ¬ (r * B ≤ k) by omega]
   have hxShift_mid : ∀ r t, stateSeqℂ sys (uShift r) (r * B + t) = stateSeqℂ sys uBlock t := by
     intro r t
     induction t with
-    | zero => rw [add_zero, hxShift_lo r (r * B) le_rfl]; rfl
+    | zero => rw [add_zero, hxShift_lo r (r * B) le_rfl, stateSeqℂ_zero]
     | succ t ih =>
       rw [← add_assoc, stateSeqℂ_succ, ih]
       simp only [uShift, show r * B ≤ r * B + t by omega, ↓reduceIte,
@@ -1022,35 +1026,68 @@ theorem not_finiteDimensional_l2Op_domain (sys : StateSpaceSystem n m) (hm : 0 <
   obtain ⟨N, hN⟩ := s.exists_nat_subset_range
   exact hind N s hN hsum r hr
 
-/-- **Circle Theorem for `truncL2Op`**: for any `sys : StateSpaceSystem n m` with `0 < m`,
+private lemma l2Seqℂ_zero_subsingleton (u : L2Seqℂ 0) : u = 0 := by ext k i; exact Fin.elim0 i
+
+private lemma linearSRG_eq_empty_of_zero {L : L2Seqℂ 0 →ₗ.[ℂ] L2Seqℂ 0} : linearSRG L = ∅ := by
+  refine Set.eq_empty_of_forall_notMem fun z hz ↦ ?_
+  rcases z with _ | w
+  · exact infty_notMem_linearSRG L hz
+  · rcases coe_mem_linearSRG_iff.mp hz with ⟨u, _, hu, _⟩; exact hu (l2Seqℂ_zero_subsingleton u)
+
+private lemma minGain_eq_top_of_zero (L : L2Seqℂ 0 →ₗ.[ℂ] L2Seqℂ 0) : minGain L = ⊤ :=
+  eq_top_iff.mpr (le_minGain_iff.mpr fun u hu ↦ (hu (l2Seqℂ_zero_subsingleton u)).elim)
+
+private lemma maxGain_eq_zero_of_zero (L : L2Seqℂ 0 →ₗ.[ℂ] L2Seqℂ 0) : maxGain L = 0 :=
+  le_antisymm (maxGain_le_iff.mpr fun u hu ↦ (hu (l2Seqℂ_zero_subsingleton u)).elim) bot_le
+
+private lemma srgAnnulus_top_zero_eq_empty (α : ℝ) : srgAnnulus α ⊤ 0 = ∅ := by
+  refine Set.eq_empty_of_forall_notMem fun z hz ↦ ?_
+  rcases z with _ | w
+  · exact ENNReal.zero_ne_top (infty_mem_srgAnnulus_iff.mp hz)
+  · exact not_le_of_gt ENNReal.ofReal_lt_top (coe_mem_srgAnnulus_iff.mp hz).1
+
+/-- **Circle Theorem for `truncL2Op`**: for any `sys : StateSpaceSystem n m`,
 `lim_{τ → ∞} SRG(T^τ)` equals the intersection over `α : ℝ` of real-centered annuli with inner and
 outer radii `⨅ τ, minGain (T^{τ+1} - α I)` and `⨆ τ, maxGain (T^{τ+1} - α I)`. -/
-theorem setLimit_linearSRG_truncL2Op (sys : StateSpaceSystem n m) (hm : 0 < m) :
+theorem setLimit_linearSRG_truncL2Op (sys : StateSpaceSystem n m) :
     setLimit (fun τ ↦ linearSRG (truncL2Op sys (τ + 1))) =
       ⋂ α : ℝ, srgAnnulus α
         (⨅ τ : ℕ, minGain (truncL2Op sys (τ + 1) -
           (α : ℂ) • (LinearMap.id : L2Seqℂ m →ₗ[ℂ] L2Seqℂ m).toPMap ⊤))
         (⨆ τ : ℕ, maxGain (truncL2Op sys (τ + 1) -
-          (α : ℂ) • (LinearMap.id : L2Seqℂ m →ₗ[ℂ] L2Seqℂ m).toPMap ⊤)) :=
-  setLimit_linearSRG_eq_iInter_annuli_of_isometry
-    (fun τ ↦ truncL2Op sys τ) (fun _ ↦ shiftRightL2ℂ m)
-    (fun τ u hu ↦ truncL2Op_dom_shift sys τ u hu)
-    (fun τ u hu ↦ truncL2Op_intertwine sys τ u hu)
-    (fun τ ↦ finiteDimensional_truncatedL2Seqℂ m (τ + 1))
-    (by rw [truncL2Op_domain]; exact truncatedL2Seqℂ_succ_ne_bot hm 0)
+          (α : ℂ) • (LinearMap.id : L2Seqℂ m →ₗ[ℂ] L2Seqℂ m).toPMap ⊤)) := by
+  by_cases hm : 0 < m
+  · exact setLimit_linearSRG_eq_iInter_annuli_of_isometry
+      (fun τ ↦ truncL2Op sys τ) (fun _ ↦ shiftRightL2ℂ m)
+      (fun τ u hu ↦ truncL2Op_dom_shift sys τ u hu)
+      (fun τ u hu ↦ truncL2Op_intertwine sys τ u hu)
+      (fun τ ↦ finiteDimensional_truncatedL2Seqℂ m (τ + 1))
+      (by rw [truncL2Op_domain]; exact truncatedL2Seqℂ_succ_ne_bot hm 0)
+  · obtain rfl : m = 0 := by omega
+    refine (Set.eq_empty_of_subset_empty ?_).trans (Set.eq_empty_of_subset_empty ?_).symm
+    · intro z hz; obtain ⟨z_seq, hz_seq, _⟩ := mem_setLimit_iff.mp hz
+      have h := hz_seq 0; rwa [linearSRG_eq_empty_of_zero] at h
+    · refine Set.iInter_subset_of_subset 0 ?_
+      simp only [minGain_eq_top_of_zero, maxGain_eq_zero_of_zero, iInf_const, iSup_const]
+      exact (srgAnnulus_top_zero_eq_empty 0).subset
 
-/-- **Circle Theorem for `l2Op`**: for any `sys : StateSpaceSystem n m` with `0 < m`, `cl SRG(T)`
+/-- **Circle Theorem for `l2Op`**: for any `sys : StateSpaceSystem n m`, `cl SRG(T)`
 equals the intersection over `α : ℝ` of real-centered annuli with inner and outer radii
 `minGain (T - α I)` and `maxGain (T - α I)`. -/
-theorem closure_linearSRG_l2Op (sys : StateSpaceSystem n m) (hm : 0 < m) :
+theorem closure_linearSRG_l2Op (sys : StateSpaceSystem n m) :
     closure (linearSRG (l2Op sys)) =
       ⋂ α : ℝ, srgAnnulus α
         (minGain (l2Op sys -
           (α : ℂ) • (LinearMap.id : L2Seqℂ m →ₗ[ℂ] L2Seqℂ m).toPMap ⊤))
         (maxGain (l2Op sys -
-          (α : ℂ) • (LinearMap.id : L2Seqℂ m →ₗ[ℂ] L2Seqℂ m).toPMap ⊤)) :=
-  closure_linearSRG_eq_iInter_annuli (l2Op sys)
-    (Or.inr (not_finiteDimensional_l2Op_domain sys hm))
+          (α : ℂ) • (LinearMap.id : L2Seqℂ m →ₗ[ℂ] L2Seqℂ m).toPMap ⊤)) := by
+  by_cases hm : 0 < m
+  · exact closure_linearSRG_eq_iInter_annuli (l2Op sys)
+      (Or.inr (not_finiteDimensional_l2Op_domain sys hm))
+  · obtain rfl : m = 0 := by omega
+    rw [linearSRG_eq_empty_of_zero, closure_empty]; symm
+    exact Set.eq_empty_of_subset_empty (Set.iInter_subset_of_subset 0
+      (by rw [minGain_eq_top_of_zero, maxGain_eq_zero_of_zero, srgAnnulus_top_zero_eq_empty]))
 
 end CircleTheoremStateSpace
 

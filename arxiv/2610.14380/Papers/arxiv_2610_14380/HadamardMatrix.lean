@@ -44,20 +44,20 @@ $\ell_p$-norm lower bounds on $H_{2^k} x$.
 
 ## Source correspondence
 
-* `\label{def:Hadamard}`: `sylvesterHadamardInt`, `sylvesterHadamard`.
-* `\label{fact: Hadamard}`: `isHadamard_sylvesterHadamardInt`, `isHadamard_sylvesterHadamard`,
+* Definition 2.4: `sylvesterHadamardInt`, `sylvesterHadamard`.
+* Fact 2.5: `isHadamard_sylvesterHadamardInt`, `isHadamard_sylvesterHadamard`,
   `sylvesterHadamard_transpose_mul_self`, `sylvesterHadamard_det_ne_zero`,
   `sylvesterHadamard_mulVec_injective`, `sum_sq_sylvesterHadamard_mulVec`,
   `sum_abs_rpow_sylvesterHadamard_single`.
-* `\label{fact: norm conversion}`: `norm_conversion_lp_ge_l2`.
-* `\label{lem:Hamadard norm}`: `hadamard_lp_norm_ge`, `hadamard_lp_norm_rpow_ge`.
+* Fact 2.1: `norm_conversion_lp_ge_l2`.
+* Lemma 2.6: `hadamard_lp_norm_ge`, `hadamard_lp_norm_rpow_ge`.
 
 ## Formalization Notes
 
 None.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2610_14380
 
@@ -87,22 +87,22 @@ def sylvesterHadamardInt : (k : ℕ) → Matrix (Fin (2 ^ k)) (Fin (2 ^ k)) ℤ
 
 /-- Base case equation for `sylvesterHadamardInt` at `k = 0`. -/
 lemma sylvesterHadamardInt_zero_def :
-    sylvesterHadamardInt 0 = Matrix.of (fun _ _ ↦ (1 : ℤ)) :=
-  rfl
+    sylvesterHadamardInt 0 = Matrix.of (fun _ _ ↦ (1 : ℤ)) := by
+  unfold sylvesterHadamardInt; rfl
 
 /-- Entrywise evaluation of `sylvesterHadamardInt 0`. -/
 @[simp]
 lemma sylvesterHadamardInt_zero_apply (i j : Fin (2 ^ 0)) :
-    sylvesterHadamardInt 0 i j = 1 :=
-  rfl
+    sylvesterHadamardInt 0 i j = 1 := by
+  unfold sylvesterHadamardInt; rfl
 
 /-- Recursive block description of `sylvesterHadamardInt (k + 1)`. -/
 lemma sylvesterHadamardInt_succ_def (k : ℕ) :
     sylvesterHadamardInt (k + 1) =
       Matrix.reindex (powTwoSumEquiv k) (powTwoSumEquiv k)
         (Matrix.fromBlocks (sylvesterHadamardInt k) (sylvesterHadamardInt k)
-          (sylvesterHadamardInt k) (-sylvesterHadamardInt k)) :=
-  rfl
+          (sylvesterHadamardInt k) (-sylvesterHadamardInt k)) := by
+  conv_lhs => rw [sylvesterHadamardInt]
 
 /-- The real Sylvester Hadamard matrix $H_{2^k} \in \mathbb{R}^{2^k \times 2^k}$, obtained by
 casting `sylvesterHadamardInt k` entrywise to $\mathbb{R}$. -/
@@ -111,13 +111,13 @@ def sylvesterHadamard (k : ℕ) : Matrix (Fin (2 ^ k)) (Fin (2 ^ k)) ℝ :=
 
 /-- Definitional equation for `sylvesterHadamard`. -/
 lemma sylvesterHadamard_def (k : ℕ) :
-    sylvesterHadamard k = (sylvesterHadamardInt k).map Int.cast :=
-  rfl
+    sylvesterHadamard k = (sylvesterHadamardInt k).map Int.cast := by
+  unfold sylvesterHadamard; rfl
 
 /-- Entrywise evaluation of `sylvesterHadamard`. -/
 lemma sylvesterHadamard_apply (k : ℕ) (i j : Fin (2 ^ k)) :
-    sylvesterHadamard k i j = ((sylvesterHadamardInt k i j : ℤ) : ℝ) :=
-  rfl
+    sylvesterHadamard k i j = ((sylvesterHadamardInt k i j : ℤ) : ℝ) := by
+  unfold sylvesterHadamard; rfl
 
 /-- Base case entrywise evaluation of `sylvesterHadamard 0`. -/
 @[simp]

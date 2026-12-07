@@ -1,7 +1,7 @@
 module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Yibo Gao, Yulin Peng, Hanlin Xu, "Bounded
-   joins of biclosed sets", arXiv:2609.27253, https://arxiv.org/abs/2609.27253v1. Public domain
+   joins of biclosed sets", arXiv:2609.27253, https://arxiv.org/abs/2609.27253v2. Public domain
    dedication under CC0 1.0 (https://creativecommons.org/publicdomain/zero/1.0/), provided
    without warranties (see https://creativecommons.org/publicdomain/zero/1.0/legalcode).
    Modifications: formalized in Lean 4; no endorsement by the original authors is implied. See
@@ -17,7 +17,7 @@ import Mathlib.Tactic.NormNum
 # Bounded Join and Twelve-Vertex Reachable Graph in Affine Type `Ã₂`
 
 Working entirely under standard Lean axioms, this module formalizes the bounded join and
-twelve-vertex reachable graph example of `arXiv:2609.27253v1` in affine type `Ã₂`:
+twelve-vertex reachable graph example of `arXiv:2609.27253v2` in affine type `Ã₂`:
 
 * For `C = I(s₀ * s₁) ∪ I(s₀ * s₂) = {α₀, α₀ + α₁, α₀ + α₂}`, `δ = α₀ + α₁ + α₂`, and right
   weak join `w = s₀ * s₁ * s₂ * s₁ = s₀ * s₂ * s₁ * s₂` of length `4`, establishes
@@ -33,7 +33,7 @@ twelve-vertex reachable graph example of `arXiv:2609.27253v1` in affine type `A�
 
 ## Source correspondence
 
-`main.tex` (`arXiv:2609.27253v1`):
+`main.tex` (`arXiv:2609.27253v2`):
 
 * Subsection 2.3, Example 2.1 and Figure 2: `example_affineA2_join`.
 

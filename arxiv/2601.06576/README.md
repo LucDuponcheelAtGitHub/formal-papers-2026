@@ -1,6 +1,8 @@
 # Commutativity Criteria for Prime Rings with Involution via Pairs of Endomorphisms
 
-Lean 4 formalization of **`arXiv:2601.06576v1`** (*Commutativity criteria for prime rings with
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
+Lean 4 formalization of **`arXiv:2601.06576v2`** (*Commutativity criteria for prime rings with
 involution via pairs of endomorphisms*, Gurninder Singh Sandhu, Geetika Gudwani, and Mohammadi El
 Hamdoui, submitted 2026-01-16).
 
@@ -11,7 +13,7 @@ axioms.
 ## Formalization Notes
 
 The notes below record mathematical statement discrepancies and minor proof/typographical notes
-encountered while formalizing **`arXiv:2601.06576v1`** (*Commutativity criteria for prime rings
+encountered while formalizing **`arXiv:2601.06576v2`** (*Commutativity criteria for prime rings
 with involution via pairs of endomorphisms*, G. S. Sandhu, G. Gudwani, M. El Hamdoui, 2026-01-16,
 `Sandhu,_Gudwani_and_Hamdoui.tex`) in Lean 4 under standard Lean
 axioms.
@@ -20,7 +22,7 @@ axioms.
 
 ### 1. Statement Discrepancy: Condition $(A_2)$ in Lemma 2.7 and Theorem 2.8
 
-- **Source location (`arXiv:2601.06576v1`)**:
+- **Source location (`arXiv:2601.06576v2`)**:
   - `Sandhu,_Gudwani_and_Hamdoui.tex`, lines 438–523 (Lemma 2.7, case $(A_2)$) and lines
     526–532 (Theorem 2.8).
 - **Original statements**:
@@ -110,7 +112,7 @@ axioms.
 - **Title**: *Commutativity criteria for prime rings with involution via pairs of endomorphisms*
 - **Author(s)**: Gurninder Singh Sandhu, Geetika Gudwani, Mohammadi El Hamdoui
 - **Copyright**: Copyright © 2026 Gurninder Singh Sandhu, Geetika Gudwani, Mohammadi El Hamdoui (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2601.06576 (`arXiv:2601.06576v1`, `arXiv:2601.06576`); arXiv math.RA (2026-01-16)
+- **Source**: https://arxiv.org/abs/2601.06576 (`arXiv:2601.06576v2`, `arXiv:2601.06576`); arXiv math.RA (2026-01-16)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` are an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.

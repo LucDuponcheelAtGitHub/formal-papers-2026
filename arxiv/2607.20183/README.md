@@ -1,5 +1,7 @@
 # Basic Model Theory for Path Predicate Modal Logic (`arXiv:2607.20183v1`)
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 ## Formalization Notes
 
 All theorem, proposition, lemma, and corollary statements in `arXiv:2607.20183v1` (EPTCS 449, 2026, pp. 89–105) hold as stated and are proved unconditionally in this formalization. Two intermediate proof steps in Sections 3 and 4 contain minor discrepancies that are bypassed in the formalized proofs and recorded below with compiling Lean counterexamples on genuine $\sigma$-structures satisfying all standing assumptions of the paper.

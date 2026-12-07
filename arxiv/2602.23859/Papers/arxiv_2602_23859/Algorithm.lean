@@ -88,7 +88,7 @@ stopping criterion from Sections 2.2 and 2.4 of Liverani and Zuazua (`arXiv:2602
 
 From `MAIN.tex` (`arXiv:2602.23859`):
 
-- `\label{alg:hyco}`: `hycoPhyUpdate`, `hycoSynUpdate`, `hycoAltStep`, `hycoAltTrajectory`,
+- Algorithm 1: `hycoPhyUpdate`, `hycoSynUpdate`, `hycoAltStep`, `hycoAltTrajectory`,
   `hycoAltStoppingTrajectory`, `gradient_playerOneLoss_eq_gradient_totalLoss`,
   `gradient_playerTwoLoss_eq_gradient_totalLoss`, `totalLoss_hycoPhyUpdate_le`,
   `totalLoss_hycoSynUpdate_le`, `totalLoss_hycoAltStep_le`,
@@ -99,13 +99,13 @@ From `MAIN.tex` (`arXiv:2602.23859`):
   `playerTwoLoss_hycoSynUpdate_sub_le`, `hycoContractionRate`, `totalLoss_hycoAltStep_sub_le`,
   `totalLoss_hycoAltTrajectory_sub_le`, `tendsto_hycoAltTrajectory_of_strongConvexOn`,
   `hyco_linear_model_geometric_decay_witness`.
-- `\label{eq:stopping}`: `hycoRelStopping`, `hycoRelStoppingBool`, `hycoIntStopCond`,
+- Section 2.4, Eq. (2.5): `hycoRelStopping`, `hycoRelStoppingBool`, `hycoIntStopCond`,
   `hycoRelStopping_iff_mul`, `hycoRelStopping_zero_div_guard`,
   `eventually_hycoRelStopping_of_tendsto`, `eventually_hycoIntStopCond_of_tendsto`,
   `exists_halt_hycoAltStoppingTrajectory_of_tendsto`.
 -/
 
-@[expose] public section
+public section
 
 open Filter Topology
 open scoped RealInnerProductSpace
@@ -133,7 +133,7 @@ lemma hycoPhyUpdate_def (β ηΛ : ℝ) (μ : MeasureTheory.Measure X) (Ω : Set
     (uPhy : P → X → Y) (uSyn : S → X → Y) (obsX : ι → X) (obsU : ι → Y) (ℓ : Y → Y → ℝ)
     (regPhy : P → ℝ) (Λ : P) (Θ : S) :
     hycoPhyUpdate β ηΛ μ Ω uPhy uSyn obsX obsU ℓ regPhy Λ Θ =
-      Λ - ηΛ • gradient (fun Λ' ↦ playerOneLoss β μ Ω uPhy uSyn obsX obsU ℓ regPhy Λ' Θ) Λ :=
+      Λ - ηΛ • gradient (fun Λ' ↦ playerOneLoss β μ Ω uPhy uSyn obsX obsU ℓ regPhy Λ' Θ) Λ := by
   rfl
 
 @[simp, grind =]
@@ -162,7 +162,7 @@ lemma hycoSynUpdate_def (α ηΘ : ℝ) (μ : MeasureTheory.Measure X) (Ω : Set
     (uPhy : P → X → Y) (uSyn : S → X → Y) (obsX : ι → X) (obsU : ι → Y) (ℓ : Y → Y → ℝ)
     (regSyn : S → ℝ) (Λ : P) (Θ : S) :
     hycoSynUpdate α ηΘ μ Ω uPhy uSyn obsX obsU ℓ regSyn Λ Θ =
-      Θ - ηΘ • gradient (fun Θ' ↦ playerTwoLoss α μ Ω uPhy uSyn obsX obsU ℓ regSyn Λ Θ') Θ :=
+      Θ - ηΘ • gradient (fun Θ' ↦ playerTwoLoss α μ Ω uPhy uSyn obsX obsU ℓ regSyn Λ Θ') Θ := by
   rfl
 
 @[simp, grind =]
@@ -218,27 +218,27 @@ lemma hycoAltStep_def (p : P × S) :
     hycoAltStep α β ηΛ ηΘ μ Ω uPhy uSyn obsX obsU ℓ regPhy regSyn p =
       (hycoPhyUpdate β ηΛ μ Ω uPhy uSyn obsX obsU ℓ regPhy p.1 p.2,
         hycoSynUpdate α ηΘ μ Ω uPhy uSyn obsX obsU ℓ regSyn
-          (hycoPhyUpdate β ηΛ μ Ω uPhy uSyn obsX obsU ℓ regPhy p.1 p.2) p.2) := rfl
+          (hycoPhyUpdate β ηΛ μ Ω uPhy uSyn obsX obsU ℓ regPhy p.1 p.2) p.2) := by rfl
 
 @[simp, grind =]
 lemma hycoAltStep_fst (p : P × S) :
     (hycoAltStep α β ηΛ ηΘ μ Ω uPhy uSyn obsX obsU ℓ regPhy regSyn p).1 =
-      hycoPhyUpdate β ηΛ μ Ω uPhy uSyn obsX obsU ℓ regPhy p.1 p.2 := rfl
+      hycoPhyUpdate β ηΛ μ Ω uPhy uSyn obsX obsU ℓ regPhy p.1 p.2 := by rfl
 
 @[simp, grind =]
 lemma hycoAltStep_snd (p : P × S) :
     (hycoAltStep α β ηΛ ηΘ μ Ω uPhy uSyn obsX obsU ℓ regPhy regSyn p).2 =
       hycoSynUpdate α ηΘ μ Ω uPhy uSyn obsX obsU ℓ regSyn
-        (hycoPhyUpdate β ηΛ μ Ω uPhy uSyn obsX obsU ℓ regPhy p.1 p.2) p.2 := rfl
+        (hycoPhyUpdate β ηΛ μ Ω uPhy uSyn obsX obsU ℓ regPhy p.1 p.2) p.2 := by rfl
 
 /-- Definitional expansion of `Papers.arxiv_2602_23859.hycoAltTrajectory`. -/
 lemma hycoAltTrajectory_def (p₀ : P × S) (k : ℕ) :
     hycoAltTrajectory α β ηΛ ηΘ μ Ω uPhy uSyn obsX obsU ℓ regPhy regSyn p₀ k =
-      (hycoAltStep α β ηΛ ηΘ μ Ω uPhy uSyn obsX obsU ℓ regPhy regSyn)^[k] p₀ := rfl
+      (hycoAltStep α β ηΛ ηΘ μ Ω uPhy uSyn obsX obsU ℓ regPhy regSyn)^[k] p₀ := by rfl
 
 @[simp, grind =]
 lemma hycoAltTrajectory_zero (p₀ : P × S) :
-    hycoAltTrajectory α β ηΛ ηΘ μ Ω uPhy uSyn obsX obsU ℓ regPhy regSyn p₀ 0 = p₀ := rfl
+    hycoAltTrajectory α β ηΛ ηΘ μ Ω uPhy uSyn obsX obsU ℓ regPhy regSyn p₀ 0 = p₀ := by rfl
 
 @[simp, grind =]
 lemma hycoAltTrajectory_succ (p₀ : P × S) (k : ℕ) :
@@ -257,7 +257,7 @@ lemma hycoAltTrajectory_succ_left (p₀ : P × S) (k : ℕ) :
 @[simp, grind =]
 lemma hycoAltStoppingTrajectory_zero (stopCond : P × S → P × S → Bool) (p₀ : P × S) :
     hycoAltStoppingTrajectory α β ηΛ ηΘ μ Ω uPhy uSyn obsX obsU ℓ regPhy regSyn stopCond p₀ 0 =
-      p₀ := rfl
+      p₀ := by rfl
 
 /-- One-step recursion expansion of `Papers.arxiv_2602_23859.hycoAltStoppingTrajectory`. -/
 @[simp, grind =]
@@ -267,7 +267,7 @@ lemma hycoAltStoppingTrajectory_succ (stopCond : P × S → P × S → Bool) (p�
       let p₁ := hycoAltStep α β ηΛ ηΘ μ Ω uPhy uSyn obsX obsU ℓ regPhy regSyn p₀
       if stopCond p₀ p₁ then p₁
       else hycoAltStoppingTrajectory α β ηΛ ηΘ μ Ω uPhy uSyn obsX obsU ℓ regPhy regSyn
-        stopCond p₁ K := rfl
+        stopCond p₁ K := by rfl
 
 /-- With budget `K = 1`, `hycoAltStoppingTrajectory` executes exactly one alternating step. -/
 @[grind =]
@@ -978,15 +978,16 @@ lemma hycoContractionRate_def (m LΛ LΘ ηΛ ηΘ : ℝ) :
     hycoContractionRate m LΛ LΘ ηΛ ηΘ =
       1 - 2 * m / (2 * m +
         max ((1 + LΛ * ηΛ) ^ 2 / (ηΛ * (1 - LΛ * ηΛ / 2)))
-          (1 / (ηΘ * (1 - LΘ * ηΘ / 2)))) :=
+          (1 / (ηΘ * (1 - LΘ * ηΘ / 2)))) := by
   rfl
 
-/-- Strict positivity `0 < hycoContractionRate m LΛ LΘ ηΛ ηΘ` for `0 < m`, `0 < ηΘ`, `LΘ * ηΘ < 2`.
--/
-theorem hycoContractionRate_pos {m : ℝ} (hm : 0 < m) (LΛ : ℝ) {LΘ ηΛ ηΘ : ℝ}
-    (hηΘ : 0 < ηΘ) (hLηΘ : LΘ * ηΘ < 2) :
+/-- Strict positivity `0 < hycoContractionRate m LΛ LΘ ηΛ ηΘ` for `0 < m`, `0 < ηΛ`, `LΛ * ηΛ < 2`,
+`0 < ηΘ`, `LΘ * ηΘ < 2`. -/
+theorem hycoContractionRate_pos {m : ℝ} (hm : 0 < m) {LΛ LΘ ηΛ ηΘ : ℝ}
+    (hηΛ : 0 < ηΛ) (hLηΛ : LΛ * ηΛ < 2) (hηΘ : 0 < ηΘ) (hLηΘ : LΘ * ηΘ < 2) :
     0 < hycoContractionRate m LΛ LΘ ηΛ ηΘ := by
   rw [hycoContractionRate_def]
+  have hcΛ : 0 < ηΛ * (1 - LΛ * ηΛ / 2) := mul_pos hηΛ (by linarith)
   have hcΘ : 0 < ηΘ * (1 - LΘ * ηΘ / 2) := mul_pos hηΘ (by linarith)
   have hM : 0 < max ((1 + LΛ * ηΛ) ^ 2 / (ηΛ * (1 - LΛ * ηΛ / 2)))
       (1 / (ηΘ * (1 - LΘ * ηΘ / 2))) := (one_div_pos.mpr hcΘ).trans_le (le_max_right _ _)
@@ -995,12 +996,13 @@ theorem hycoContractionRate_pos {m : ℝ} (hm : 0 < m) (LΛ : ℝ) {LΘ ηΛ η�
   rw [sub_pos, div_lt_one hden]
   linarith
 
-/-- Strict contraction `hycoContractionRate m LΛ LΘ ηΛ ηΘ < 1` for `0 < m`, `0 < ηΘ`,
-`LΘ * ηΘ < 2`. -/
-theorem hycoContractionRate_lt_one {m : ℝ} (hm : 0 < m) (LΛ : ℝ) {LΘ ηΛ ηΘ : ℝ}
-    (hηΘ : 0 < ηΘ) (hLηΘ : LΘ * ηΘ < 2) :
+/-- Strict contraction `hycoContractionRate m LΛ LΘ ηΛ ηΘ < 1` for `0 < m`, `0 < ηΛ`, `LΛ * ηΛ < 2`,
+`0 < ηΘ`, `LΘ * ηΘ < 2`. -/
+theorem hycoContractionRate_lt_one {m : ℝ} (hm : 0 < m) {LΛ LΘ ηΛ ηΘ : ℝ}
+    (hηΛ : 0 < ηΛ) (hLηΛ : LΛ * ηΛ < 2) (hηΘ : 0 < ηΘ) (hLηΘ : LΘ * ηΘ < 2) :
     hycoContractionRate m LΛ LΘ ηΛ ηΘ < 1 := by
   rw [hycoContractionRate_def]
+  have hcΛ : 0 < ηΛ * (1 - LΛ * ηΛ / 2) := mul_pos hηΛ (by linarith)
   have hcΘ : 0 < ηΘ * (1 - LΘ * ηΘ / 2) := mul_pos hηΘ (by linarith)
   have hM : 0 < max ((1 + LΛ * ηΛ) ^ 2 / (ηΛ * (1 - LΛ * ηΛ / 2)))
       (1 / (ηΘ * (1 - LΘ * ηΘ / 2))) := (one_div_pos.mpr hcΘ).trans_le (le_max_right _ _)
@@ -1140,7 +1142,7 @@ theorem totalLoss_hycoAltTrajectory_sub_le {α β m LΛ LΘ ηΛ ηΘ : ℝ} (hm
         (totalLoss α β μ Ω uPhy uSyn obsX obsU ℓ regPhy regSyn p₀ -
           totalLoss α β μ Ω uPhy uSyn obsX obsU ℓ regPhy regSyn pStar) := by
   have hpos : 0 ≤ hycoContractionRate m LΛ LΘ ηΛ ηΘ :=
-    (hycoContractionRate_pos hm LΛ hηΘ hLηΘ).le
+    (hycoContractionRate_pos hm hηΛ hLηΛ hηΘ hLηΘ).le
   induction k with
   | zero => simp
   | succ k ih =>
@@ -1190,8 +1192,8 @@ theorem tendsto_hycoAltTrajectory_of_strongConvexOn {α β m LΛ LΘ ηΛ ηΘ :
   set C := (2 / m) * (F p₀ - F pStar)
   have hpow : Tendsto (fun k : ℕ ↦ ρ ^ k * C) atTop (𝓝 0) := by
     simpa using (tendsto_pow_atTop_nhds_zero_of_lt_one
-      (hycoContractionRate_pos hm LΛ hηΘ hLηΘ).le
-      (hycoContractionRate_lt_one hm LΛ hηΘ hLηΘ)).mul_const C
+      (hycoContractionRate_pos hm hηΛ hLηΛ hηΘ hLηΘ).le
+      (hycoContractionRate_lt_one hm hηΛ hLηΛ hηΘ hLηΘ)).mul_const C
   have hsum_zero : Tendsto (fun k : ℕ ↦ ‖(z k).1 - pStar.1‖ ^ 2 + ‖(z k).2 - pStar.2‖ ^ 2)
       atTop (𝓝 0) := by
     refine squeeze_zero (fun _ ↦ by positivity) (fun k ↦ ?_) hpow
@@ -1351,11 +1353,11 @@ def hycoRelStopping (Lprev Lnext ε : ℝ) : Prop :=
 
 /-- Definitional expansion of `Papers.arxiv_2602_23859.hycoRelStopping`. -/
 lemma hycoRelStopping_def (Lprev Lnext ε : ℝ) :
-    hycoRelStopping Lprev Lnext ε = (0 < Lprev ∧ |Lnext - Lprev| / Lprev < ε) := rfl
+    hycoRelStopping Lprev Lnext ε = (0 < Lprev ∧ |Lnext - Lprev| / Lprev < ε) := by rfl
 
-@[simp, grind =]
+@[grind =]
 theorem hycoRelStopping_iff {Lprev Lnext ε : ℝ} :
-    hycoRelStopping Lprev Lnext ε ↔ 0 < Lprev ∧ |Lnext - Lprev| / Lprev < ε := Iff.rfl
+    hycoRelStopping Lprev Lnext ε ↔ 0 < Lprev ∧ |Lnext - Lprev| / Lprev < ε := by exact Iff.rfl
 
 /-- Boolean counterpart of `hycoRelStopping` for use inside `hycoAltStoppingTrajectory`. -/
 noncomputable def hycoRelStoppingBool (Lprev Lnext ε : ℝ) : Bool := by
@@ -1364,7 +1366,7 @@ noncomputable def hycoRelStoppingBool (Lprev Lnext ε : ℝ) : Bool := by
 /-- Definitional expansion of `Papers.arxiv_2602_23859.hycoRelStoppingBool`. -/
 lemma hycoRelStoppingBool_def (Lprev Lnext ε : ℝ) :
     hycoRelStoppingBool Lprev Lnext ε =
-      (by classical exact decide (hycoRelStopping Lprev Lnext ε)) := rfl
+      (by classical exact decide (hycoRelStopping Lprev Lnext ε)) := by rfl
 
 @[simp, grind =]
 theorem hycoRelStoppingBool_eq_true_iff {Lprev Lnext ε : ℝ} :
@@ -1392,12 +1394,10 @@ theorem pos_of_hycoRelStopping {Lprev Lnext ε : ℝ} (h : hycoRelStopping Lprev
 theorem not_hycoRelStopping_of_nonpos {Lprev Lnext ε : ℝ} (hL : Lprev ≤ 0) :
     ¬ hycoRelStopping Lprev Lnext ε := fun h ↦ not_lt_of_ge hL h.1
 
-/-- Zero-division guard benchmark: when `Lprev = 0` and `0 < ε`, Mathlib's totalized division
-evaluates `|Lnext - 0| / 0 = 0 < ε` even when `Lnext > 0`, whereas `hycoRelStopping 0 Lnext ε` is
-false because `0 < Lprev` is enforced explicitly. -/
-theorem hycoRelStopping_zero_div_guard (Lnext : ℝ) {ε : ℝ} (hε : 0 < ε) :
-    |Lnext - 0| / (0 : ℝ) < ε ∧ ¬ hycoRelStopping 0 Lnext ε :=
-  ⟨by simpa [div_zero] using hε, not_hycoRelStopping_of_nonpos le_rfl⟩
+/-- Zero-division guard: `hycoRelStopping 0 Lnext ε` is always false because `0 < Lprev` is
+enforced explicitly, preventing division-by-zero artifacts at `Lprev = 0`. -/
+theorem hycoRelStopping_zero_div_guard (Lnext ε : ℝ) : ¬ hycoRelStopping 0 Lnext ε :=
+  not_hycoRelStopping_of_nonpos le_rfl
 
 /-- Eventual triggering of `hycoRelStopping` along any sequence `L : ℕ → ℝ` converging to a
 strictly positive limit `0 < Lstar` for every tolerance `0 < ε`. -/
@@ -1430,7 +1430,7 @@ lemma hycoIntStopCond_def (μ : MeasureTheory.Measure X) (Ω : Set X)
     (uPhy : P → X → Y) (uSyn : S → X → Y) (ε : ℝ) (pPrev pNext : P × S) :
     hycoIntStopCond μ Ω uPhy uSyn ε pPrev pNext =
       hycoRelStoppingBool (intLoss μ Ω uPhy uSyn pPrev.2 pPrev.1)
-        (intLoss μ Ω uPhy uSyn pNext.2 pNext.1) ε := rfl
+        (intLoss μ Ω uPhy uSyn pNext.2 pNext.1) ε := by rfl
 
 @[simp, grind =]
 theorem hycoIntStopCond_eq_true_iff (μ : MeasureTheory.Measure X) (Ω : Set X)

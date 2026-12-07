@@ -1,10 +1,12 @@
 # Normal Form Approach to Unconditional Well-Posedness of the Periodic Stochastic KdV Equation
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 This directory contains a complete, `sorry`-free Lean 4 formalization under standard Lean axioms of
 unconditional global well-posedness in $C(\mathbb{R}_+; L^2_0(\mathbb{T}))$ for the periodic
 stochastic Korteweg-de Vries (SKdV) equation with an additive space-time white noise regularized
 by a Hilbert-Schmidt operator $\phi \in \mathrm{HS}(L^2(\mathbb{T}); L^2_0(\mathbb{T}))$, following
-Damiano Greco, Tadahiro Oh, Philippe Sosoe, and Yuzhao Wang (`arXiv:2610.29935`).
+Damiano Greco, Tadahiro Oh, Philippe Sosoe, and Yuzhao Wang (`arXiv:2610.29935v1`).
 
 ## Formalization Notes
 

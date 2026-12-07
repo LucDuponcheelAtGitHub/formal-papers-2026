@@ -13,18 +13,19 @@ public import Papers.arxiv_2606_15627.InductionSteps
 /-!
 # Marker Set Construction, Supremum-Norm Reduction, and Zero-Generator Counterexample
 
-Formalization of Section 4.4, Remark `rem:infinity`, and the Case-1 zero-generator counterexample
-for literal Theorem `thm:main` in Su Gao and Tianhao Wang, *Strong Marker Sets for Arbitrary
-Generating Sets* (`arXiv:2606.15627`) in Lean 4 with standard Lean axioms:
+Formalization of Section 4.4, the Remark after Theorem 1.2, and zero-generator counterexamples
+for literal Theorem 1.2 and the Remark after Theorem 1.2 in Su Gao and Tianhao Wang, *Strong
+Marker Sets for Arbitrary Generating Sets* (`arXiv:2606.15627`) in Lean 4 with standard Lean
+axioms:
 
 1. **Final marker set construction (Section 4.4)**: `exists_strong_marker_set_of_roundState`,
    assembling per-package lattice markers from the terminal inductive state `RoundState` into a
    clopen strong marker set `M` with Euclidean spacing `d₀` and uniform bidirectional reachability
    bound `Δ`.
-2. **Zero-generator counterexample (Case-1 erratum)**: `not_thm_main_of_zero_mem`, proving that if
-   `0 ∈ S`, `1 ≤ n`, and `2 ≤ d₀`, then no clopen strong marker set with Euclidean spacing `d₀`
-   exists.
-3. **Supremum-norm metric reduction (`rem:infinity`)**:
+2. **Zero-generator counterexamples**: `not_thm_main_of_zero_mem` and
+   `not_rem_infinity_of_zero_mem`, proving that if `0 ∈ S`, `1 ≤ n`, and `2 ≤ d₀`, then no clopen
+   strong marker set with Euclidean or supremum-norm spacing `d₀` exists.
+3. **Supremum-norm metric reduction (Remark after Theorem 1.2)**:
    `exists_strong_marker_set_supNorm_of_euclid`, transferring Euclidean strong marker sets with
    parameter `⌈√n · d₀⌉` to supremum-norm spacing `d₀`.
 
@@ -32,20 +33,23 @@ Generating Sets* (`arXiv:2606.15627`) in Lean 4 with standard Lean axioms:
 
 - `Papers.arxiv_2606_15627.exists_strong_marker_set_of_roundState`
 - `Papers.arxiv_2606_15627.not_thm_main_of_zero_mem`
+- `Papers.arxiv_2606_15627.not_rem_infinity_of_zero_mem`
 - `Papers.arxiv_2606_15627.exists_strong_marker_set_supNorm_of_euclid`
 
 ## Source correspondence
 
 - `SMLAG.tex`:
   - Section 4.4 (lines 1342–1405): `exists_strong_marker_set_of_roundState`.
-  - Theorem `thm:main` (lines 154–161, 921): `not_thm_main_of_zero_mem`.
-  - Remark `rem:infinity` (lines 163–174): `exists_strong_marker_set_supNorm_of_euclid`.
+  - Theorem 1.2 (lines 154–161, 921): `not_thm_main_of_zero_mem`.
+  - Remark after Theorem 1.2 (lines 163–174): `not_rem_infinity_of_zero_mem`,
+    `exists_strong_marker_set_supNorm_of_euclid`.
 
 ## Formalization Notes
 
-Theorem `thm:main` (`SMLAG.tex:154–161`) omits the standing hypothesis `0 ∉ S` (which is silently
-assumed at line 921 when dropping zero vectors); `not_thm_main_of_zero_mem` refutes the literal
-statement whenever `0 ∈ S`, `1 ≤ n`, and `2 ≤ d₀`.
+Theorem 1.2 (`SMLAG.tex:154–161`) and the Remark after Theorem 1.2 (`SMLAG.tex:163–174`) omit the
+standing hypothesis `0 ∉ S` (which is assumed in Section 4.1 at line 921);
+`not_thm_main_of_zero_mem` and `not_rem_infinity_of_zero_mem` refute the literal statements
+whenever `0 ∈ S`, `1 ≤ n`, and `2 ≤ d₀`.
 -/
 
 public section
@@ -62,7 +66,7 @@ section MarkerAssembly
 private noncomputable def pkgMarker {n d₀ : ℕ} {S₀ : Set (Fin n → ℤ)}
     (P : ConstructionParams n d₀ S₀) (pkg : PkgData n) : Set (Fin n → ℤ) :=
   let _ := Classical.propDecidable
-  if h : pkg.H = P.H ∧ pkg.vec ∈ P.S_fin ∧ pkg.vec pkg.level ≠ 0 ∧
+  if h : pkg.H = P.H ∧ pkg.vec ∈ P.sFin ∧ pkg.vec pkg.level ≠ 0 ∧
       (∀ y ∈ pkg.base, y pkg.level = pkg.baseCoord) then
     Classical.choose (exists_polyPackage_marker_set_of_const_coord P.hn P.hd₀
       pkg.level h.2.2.1 pkg.base pkg.baseCoord h.2.2.2 (H := (pkg.H : ℝ))
@@ -73,13 +77,13 @@ private noncomputable def pkgMarker {n d₀ : ℕ} {S₀ : Set (Fin n → ℤ)}
 
 private lemma pkgMarker_spec {n d₀ : ℕ} {S₀ : Set (Fin n → ℤ)}
     (P : ConstructionParams n d₀ S₀) (pkg : PkgData n)
-    (hH : pkg.H = P.H) (hmem : pkg.vec ∈ P.S_fin) (hvi : pkg.vec pkg.level ≠ 0)
+    (hH : pkg.H = P.H) (hmem : pkg.vec ∈ P.sFin) (hvi : pkg.vec pkg.level ≠ 0)
     (hbase : ∀ y ∈ pkg.base, y pkg.level = pkg.baseCoord) :
     (∀ u ∈ pkgMarker P pkg, intToEuclid u ∈ pkg.euclidSet) ∧
     (∀ u ∈ pkgMarker P pkg, ∀ w ∈ pkgMarker P pkg, u ≠ w → (d₀ : ℝ) ≤ euclidDist u w) ∧
     (∀ u : Fin n → ℤ, Crosses pkg.base (intToEuclid pkg.vec) (intToEuclid u) →
       ∃ a : ℤ, u + a • pkg.vec ∈ pkgMarker P pkg) := by
-  have h : pkg.H = P.H ∧ pkg.vec ∈ P.S_fin ∧ pkg.vec pkg.level ≠ 0 ∧
+  have h : pkg.H = P.H ∧ pkg.vec ∈ P.sFin ∧ pkg.vec pkg.level ≠ 0 ∧
       (∀ y ∈ pkg.base, y pkg.level = pkg.baseCoord) := ⟨hH, hmem, hvi, hbase⟩
   have hspec := Classical.choose_spec (exists_polyPackage_marker_set_of_const_coord P.hn P.hd₀
     pkg.level h.2.2.1 pkg.base pkg.baseCoord h.2.2.2 (H := (pkg.H : ℝ))
@@ -101,7 +105,7 @@ private lemma valid_pkg_cond {n d₀ : ℕ} {S₀ : Set (Fin n → ℤ)}
     {r : ℕ} {hr : r < P.Q} {s : ℕ} {hs : s ≤ F.K}
     (st : RoundState P F r hr s hs) {z : addFreePart Bool (Fin n → ℤ)}
     (hz : z ∈ F.cornerSet) {pkg : PkgData n} (hpkg : pkg ∈ st.pkgs z) :
-    pkg.H = P.H ∧ pkg.vec ∈ P.S_fin ∧ pkg.vec pkg.level ≠ 0 ∧
+    pkg.H = P.H ∧ pkg.vec ∈ P.sFin ∧ pkg.vec pkg.level ≠ 0 ∧
       (∀ y ∈ pkg.base, y pkg.level = pkg.baseCoord) := by
   have hv := st.valid z hz pkg hpkg
   obtain ⟨k, _, hlev, hvec⟩ := hv.2.2.2.1
@@ -189,7 +193,7 @@ private lemma d0_le_D_div_cSeq {n d₀ : ℕ} {S₀ : Set (Fin n → ℤ)}
 
 private lemma exists_step_eq_of_mem {n d₀ : ℕ} {S₀ : Set (Fin n → ℤ)}
     (P : ConstructionParams n d₀ S₀) (i : Fin n) {v : Fin n → ℤ}
-    (hv : v ∈ P.S_fin) (hvi : v i ≠ 0) :
+    (hv : v ∈ P.sFin) (hvi : v i ≠ 0) :
     ∃ k : Fin P.Q, P.stepLevel k = i ∧ P.stepVec k = v := by
   obtain ⟨j, hj⟩ := P.vVec_surj i v hv hvi
   refine ⟨P.roundEquiv ⟨i, j⟩, P.stepLevel_roundEquiv i j, ?_⟩
@@ -326,7 +330,7 @@ theorem exists_strong_marker_set_of_roundState {n d₀ : ℕ} {S₀ : Set (Fin n
   have hsigned : ∀ v ∈ S₀, ∀ y : addFreePart Bool (Fin n → ℤ),
       ∃ c : ℤ, |c| ≤ (Δ₀ : ℤ) ∧ freeShift (c • v) y ∈ M := by
     intro v hv y
-    have hv_fin : v ∈ P.S_fin := by
+    have hv_fin : v ∈ P.sFin := by
       rw [← Finset.mem_coe, P.coe_S_fin, mem_symGenSet_iff]
       exact Or.inl hv
     have hv_ne : v ≠ 0 := fun h0 ↦ P.hS₀_zero (h0 ▸ hv)
@@ -448,11 +452,11 @@ theorem exists_strong_marker_set_of_roundState {n d₀ : ℕ} {S₀ : Set (Fin n
 
 end MarkerAssembly
 
-/-! ### 2. Case-1 Zero-Generator Counterexample to Literal `thm:main` -/
+/-! ### 2. Zero-Generator Counterexamples to Literal Theorem 1.2 and Its Remark -/
 
 section ZeroGeneratorCounterexample
 
-/-- **Case-1 counterexample to literal `thm:main` (`SMLAG.tex:154–161`)**: when `0 ∈ S`, `1 ≤ n`,
+/-- **Counterexample to literal Theorem 1.2 (`SMLAG.tex:154–161`)**: when `0 ∈ S`, `1 ≤ n`,
 and `2 ≤ d₀`, every point of `addFreePart Bool (Fin n → ℤ)` would be forced into `M` by
 reachability along `v = 0`, contradicting Euclidean spacing `d₀ ≥ 2` between adjacent orbit
 points. -/
@@ -488,6 +492,29 @@ theorem not_thm_main_of_zero_mem {n d₀ : ℕ} (hn : 1 ≤ n) (hd₀ : 2 ≤ d�
   rw [h1] at hdist
   have hd_le : d₀ ≤ 1 := by exact_mod_cast hdist
   omega
+
+/-- **Counterexample to the literal Remark after Theorem 1.2 (`SMLAG.tex:163–174`)**: when
+`0 ∈ S`, `1 ≤ n`, and `2 ≤ d₀`, every point of `addFreePart Bool (Fin n → ℤ)` would be forced into
+`M` by reachability along `v = 0`, contradicting supremum-norm spacing `d₀ ≥ 2` between adjacent
+orbit points. -/
+theorem not_rem_infinity_of_zero_mem {n d₀ : ℕ} (hn : 1 ≤ n) (hd₀ : 2 ≤ d₀)
+    {S : Set (Fin n → ℤ)} (h0 : (0 : Fin n → ℤ) ∈ S) :
+    ¬ ∃ (Δ : ℕ) (M : Set (addFreePart Bool (Fin n → ℤ))),
+      1 ≤ Δ ∧ IsClopen M ∧
+      (∀ x ∈ M, ∀ y ∈ M, x ≠ y → SameOrbit x y → (d₀ : ℕ∞) ≤ Descriptive.orbitDist x y) ∧
+      (∀ v ∈ S, ∀ x : addFreePart Bool (Fin n → ℤ),
+        (∃ a : ℕ, a ≤ Δ ∧ freeShift ((a : ℤ) • v) x ∈ M) ∧
+        (∃ b : ℕ, b ≤ Δ ∧ freeShift (-((b : ℤ) • v)) x ∈ M)) := by
+  rintro ⟨Δ, M, hΔ, hM, hsep, hreach⟩
+  refine not_thm_main_of_zero_mem hn hd₀ h0 ⟨Δ, M, hΔ, hM, ?_, hreach⟩
+  intro x hx y hy hne horb
+  rcases horb with ⟨g, rfl⟩
+  have hdist := hsep x hx (freeShift g x) hy hne ⟨g, rfl⟩
+  rw [Descriptive.orbitDist_freeShift_eq] at hdist
+  have hd_le : d₀ ≤ intVecSupNorm g := Nat.cast_le.mp hdist
+  rw [orbitEuclidDist_freeShift_eq, ← ENNReal.ofReal_natCast]
+  exact ENNReal.ofReal_le_ofReal
+    ((Nat.cast_le.mpr hd_le).trans (intVecSupNorm_le_euclidNorm g))
 
 end ZeroGeneratorCounterexample
 

@@ -19,7 +19,7 @@ import PaperLib.Probability.EmpiricalProcess.Symmetrization
 
 Formalizes the localized Rademacher fixed-point bound (`integral_empiricalSupDiscrepancy_phi_le`)
 and the uniform non-asymptotic Markov peeling tail bound (`hellingerDist_npmle_tail_le`) for
-Theorem `\label{thm:direct-rate}` (`main.tex` L1399–1445)
+Theorem 5.1 (`main.tex` L1399–1445)
 under standard Lean axioms.
 -/
 
@@ -560,7 +560,7 @@ private lemma integral_empiricalSupDiscrepancy_phi_le :
           (Finset.mem_range.mpr (Nat.lt_succ_self j))).trans (hb ⟨j, rfl⟩)⟩
   exact le_of_tendsto htend (Filter.Eventually.of_forall hstep)
 
-/-- **Non-asymptotic uniform Hellinger peeling tail bound** (`\label{thm:direct-rate}`):
+/-- **Non-asymptotic uniform Hellinger peeling tail bound** (Theorem 5.1):
 there exists a universal constant `C_rate > 0` independent of `(n, a, b, g₀, t)` such that for
 every `n ≥ 1`, `a ≥ 0`, `b > 0`, `g₀ : WassersteinIcc 1 (-a) a`, and `t ≥ 1`:
 `P(H(m_{npmle(X)}, m_{g₀}) ≥ t · (1 + a/b)^{1/4} e^{a/(2b)} n^{-3/8}) ≤ C_rate / t`. -/

@@ -1,12 +1,14 @@
-# Geometric desingularisation of the sharp-to-smooth travelling wave transition (`arXiv:2608.23489v1`)
+# Geometric desingularisation of the sharp-to-smooth travelling wave transition (`arXiv:2608.23489v2`)
+
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
 
 ## Formalization Notes
 
-The notes below record mathematical statement discrepancies identified while formalizing Zak Sattar, *Geometric desingularisation of the sharp-to-smooth travelling wave transition* (`arXiv:2608.23489v1`).
+The notes below record mathematical statement discrepancies identified while formalizing Zak Sattar, *Geometric desingularisation of the sharp-to-smooth travelling wave transition* (`arXiv:2608.23489v2`).
 
 ### 1. Closed Endpoint $\varepsilon = 0$ in Theorem 1 (Section 1)
 
-- **Compiled source statement (Theorem 1, Section 1 of `arXiv:2608.23489v1`)**:
+- **Compiled source statement (Theorem 1, Section 1 of `arXiv:2608.23489v2`)**:
   > For $\varepsilon \in [0, \varepsilon_0)$ with sufficiently small $\varepsilon_0$ and positive integer $n$, Eq. (1.1) admits a smooth monotone front solution connecting $u = 1$ and $u = 0$, with speed $c = \frac{1}{\sqrt{1+n}} + \varepsilon$.
 
 - **Note**:
@@ -28,16 +30,16 @@ The notes below record mathematical statement discrepancies identified while for
 - **Title**: *Geometric desingularisation of the sharp-to-smooth travelling wave transition*
 - **Author(s)**: Zak Sattar
 - **Copyright**: Copyright © 2026 Zak Sattar (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2608.23489 (`arXiv:2608.23489v1`); arXiv math.AP (2026)
+- **Source**: https://arxiv.org/abs/2608.23489 (`arXiv:2608.23489v2`); arXiv math.AP (2026)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` are an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
 
 ## Overview & Verification Scope
 
-This directory formalizes in Lean 4 (`namespace Papers.arxiv_2608_23489`) the mathematical results of Zak Sattar's paper *Geometric desingularisation of the sharp-to-smooth travelling wave transition* (`arXiv:2608.23489v1`). All definitions and proofs are verified under **standard Lean axioms** (`propext`, `Classical.choice`, `Quot.sound`) with zero custom axioms.
+This directory formalizes in Lean 4 (`namespace Papers.arxiv_2608_23489`) the mathematical results of Zak Sattar's paper *Geometric desingularisation of the sharp-to-smooth travelling wave transition* (`arXiv:2608.23489v2`). All definitions and proofs are verified under **standard Lean axioms** (`propext`, `Classical.choice`, `Quot.sound`) with zero custom axioms.
 
-Formalized mathematical content covers every analytical section, definition, lemma, proposition, theorem, and mathematical remark of `arXiv:2608.23489v1`:
+Formalized mathematical content covers every analytical section, definition, lemma, proposition, theorem, and mathematical remark of `arXiv:2608.23489v2`:
 
 - The degenerate Fisher–KPP PDE $u_t = (u^n u_x)_x + u(1 - u^n)$, travelling-wave ODE, desingularised and shifted phase-space vector fields, and global reparametrization back to smooth travelling fronts (`Defs.lean`).
 - The explicit $\varepsilon = 0$ sharp front profile, its regularity dichotomy ($C^{0,1}$ with a derivative jump at $\eta = 0$ for $n = 1$, $C^{0,1/n}$ with $U'(\eta) \to -\infty$ as $\eta \to 0^-$ for $n \ge 2$), minimal-speed uniqueness, and non-existence of globally differentiable fronts at $c = c_{\min}$ (`SharpFront.lean`).

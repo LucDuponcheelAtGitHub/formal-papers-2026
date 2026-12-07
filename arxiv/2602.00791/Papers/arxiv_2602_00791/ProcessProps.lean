@@ -48,7 +48,7 @@ Supports `appendix.tex` (`Assumptions 4.1-4.5`, Appendices B-C).
 None in this module; see `README.md#formalization-notes`.
 -/
 
-@[expose] public section
+public section
 
 open Filter MeasureTheory ProbabilityTheory
 open scoped Matrix NNReal RealInnerProductSpace Topology

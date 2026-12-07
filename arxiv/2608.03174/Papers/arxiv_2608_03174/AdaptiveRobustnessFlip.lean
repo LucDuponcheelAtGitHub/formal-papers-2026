@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Miryam Mi-Ying Huang, Chung-Wei Lee, Max
    Raffel, Er-Cheng Tang, "Attribute-based Undetectable Watermarking for Generative AI Models",
-   arXiv:2608.03174, https://arxiv.org/abs/2608.03174. Original paper copyright (c) 2026 the
+   arXiv:2608.03174v1, https://arxiv.org/abs/2608.03174. Original paper copyright (c) 2026 the
    author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided
    without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
    Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
@@ -32,7 +32,7 @@ import CslibFrontier.Tactic.SuppCases
 /-!
 # Adaptive Robustness — Step A: Negligibility of Unauthorized Label Flip (`E_flip`)
 
-Proves Step A of Lemma 15 (`lemma:adaptive-robustness`, `main.tex:805–859`): in Construction 1's
+Proves Step A of Lemma 16 (`lemma:adaptive-robustness`, `main.tex:805–859`): in Construction 1's
 real logged watermarking environment (`env0Logged`), no uniform oracle-PPT adversary holding `dk_f`
 can produce an output `out*` within relative Hamming distance `< δ` of an unauthorized generated
 output `(out, x)` (`f(x) = 0`) whose classifier label flips (`Classifier(out*) ≠ x`), except with
@@ -85,7 +85,9 @@ theorem eFlipPred_eq_true_iff (K : ConstructionComponents encSym) (f : ℕ → L
       ∃ p ∈ log, K.cprf.evalPolicy κ (f κ) p.2 = false ∧
         relHammingDistLtBool outStar p.1 δ = true ∧
         K.classifier.classify κ outStar ≠ p.2 := by
-  simp [eFlipPred, List.any_eq_true, Bool.and_eq_true, bne_iff_ne, and_assoc]
+  change (log.any fun p => (K.cprf.evalPolicy κ (f κ) p.2 == false) &&
+    relHammingDistLtBool outStar p.1 δ && (K.classifier.classify κ outStar != p.2)) = true ↔ _
+  simp [List.any_eq_true, Bool.and_eq_true, bne_iff_ne, and_assoc]
 
 private theorem computableInPolyTime_eFlipPred (K : ConstructionComponents encSym)
     {f : ℕ → List Bool} (hf_pt : ComputableInPolyTime f encUnary encBits) (δ : ℚ) :

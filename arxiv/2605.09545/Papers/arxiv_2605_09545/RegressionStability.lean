@@ -33,18 +33,18 @@ witness from Section 5.1 ("Finite-sample regression stability", lines 292–318)
 Identification* (`main.tex`, `arXiv:2605.09545`), proved under
 standard Lean axioms:
 
-1. **Ridge perturbation bound** (Eqs. 292–304): `ridgeEstimator`,
+1. **Ridge perturbation bound** (Eqs. (21)–(22), lines 292–304): `ridgeEstimator`,
    `ridgeEstimator_sub_target_frobenius_le`, and
    `ridgeEstimator_sub_target_activeStdMatrix_edmdc_le`.
-2. **Least-squares MSE bounds** (Eqs. 305–316): `olsEstimator`, `olsEstimator_eq_olsTarget`,
-   `pairwise_uncorrelated_of_iIndepFun_zero_mean`, `row_sq_integral_le_of_cov_le`,
-   `condExp_row_sq_le_of_condCov_le`, fixed-design bounds (`integral_olsEstimator_mse_le`,
-   `integral_olsEstimator_activeStdMatrix_edmdc_mse_le`,
+2. **Least-squares MSE bounds** (Eq. (23), lines 305–316): `olsEstimator`,
+   `olsEstimator_eq_olsTarget`, `pairwise_uncorrelated_of_iIndepFun_zero_mean`,
+   `row_sq_integral_le_of_cov_le`, `condExp_row_sq_le_of_condCov_le`, fixed-design bounds
+   (`integral_olsEstimator_mse_le`, `integral_olsEstimator_activeStdMatrix_edmdc_mse_le`,
    `integral_olsEstimator_activeStdMatrix_edmdc_mse_le_of_iIndepFun`), and conditional-expectation
    bounds (`condExp_olsEstimator_mse_le_of_condMoments`, `condExp_olsEstimator_mse_le`,
    `condExp_olsEstimator_mse_le_comap`, `stdSubmatrix`,
    `condExp_olsEstimator_activeStdMatrix_edmdc_mse_le`).
-3. **Scope-boundary and `N = 4` non-vacuity witnesses** (line 317 and Eqs. 275–316):
+3. **Scope-boundary and `N = 4` non-vacuity witnesses** (line 317 and Eqs. (18)–(23)):
    `section51_boundary_witness` and `section51_nonvacuity_witness`.
 
 ## Main declarations
@@ -66,7 +66,7 @@ standard Lean axioms:
 
 ## Source correspondence
 
-* `main.tex`, Section 5.1 (`\label{sec:theory}`, lines 292–318).
+* `main.tex`, Section 5.1 (lines 292–318).
 
 ## Formalization Notes
 

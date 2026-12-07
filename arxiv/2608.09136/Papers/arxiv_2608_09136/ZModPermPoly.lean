@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: A. Telveenus, "Permutation Polynomials over
-   Z_n and T-quaternion Rings", arXiv:2608.09136 (v1), https://arxiv.org/abs/2608.09136.
+   Z_n and T-quaternion Rings", arXiv:2608.09136 (v2), https://arxiv.org/abs/2608.09136.
    Original paper copyright (c) 2026 A. Telveenus, licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/,
    https://creativecommons.org/licenses/by/4.0/legalcode), provided without warranties (Section 5,
@@ -20,7 +20,7 @@ import TauCeti.Data.ZMod.LocalRing
 # Permutation and Complete Permutation Polynomials over $\mathbb{Z}_n$
 
 This module formalizes Section 3 of A. Telveenus, *"Permutation Polynomials over $\mathbb{Z}_n$ and
-T-quaternion Rings"* (`arXiv:2608.09136v1`), characterizing and enumerating linear, quadratic, and
+T-quaternion Rings"* (`arXiv:2608.09136v2`), characterizing and enumerating linear, quadratic, and
 cubic permutation polynomials and complete permutation polynomials over modular integer rings
 $\mathbb{Z}_n$:
 

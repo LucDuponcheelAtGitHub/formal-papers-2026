@@ -29,7 +29,7 @@ observational samples in Bayesian Causal Linear Gaussian Models* (`arXiv:2603.26
 
 ## Main declarations
 
-- **Hierarchical BGe-type priors (`\eqref{eq:BGe_priors_compact}`)**:
+- **Hierarchical BGe-type priors (Eq. (11), `uai2026-template.tex:363`)**:
   `bgePrior12`, `bgePrior3`, nonnegativity/positivity lemmas, and unit integral normalization
   (`bgePrior12_S1_integral_eq_one`, `bgePrior12_S2_integral_eq_one`, `bgePrior3_integral_eq_one`).
 - **Shifted sufficient statistics & determinant positivity**:
@@ -37,40 +37,41 @@ observational samples in Bayesian Causal Linear Gaussian Models* (`arXiv:2603.26
   positivity of the quadratic determinants (`suffS1Xbeta_mul_suffS2Xlam_sub_sq_pos`,
   `suffS1Xlam_mul_suffS2Xbeta_sub_sq_pos`, `suffS1Xbeta_add_mul_suffS2Xlam_add_sub_sq_pos`,
   `suffS1Xbeta_mul_suffS2Xbeta_sub_sq_pos`).
-- **Exact mixed-data BGe marginal likelihoods and posterior (`thm:BGe_interv`)**:
+- **Exact mixed-data BGe marginal likelihoods and posterior (Theorem G.2)**:
   `bgeMixWeight`, `bge_mixMarginalLik_S1`, `bge_mixMarginalLik_S2`, `bge_mixMarginalLik_S3`,
   `bge_mixMarginalLik_eq`, `bge_mixPosterior`, `bge_mixPosterior_pos`,
   `bge_mixPosterior_sum_eq_one`.
-- **Exact observational BGe marginal likelihoods and posterior (`thm:BGe_nonindent`)**:
+- **Exact observational BGe marginal likelihoods and posterior (Theorem G.1)**:
   `bgeObsWeight`, `bge_obsMarginalLik_S1`, `bge_obsMarginalLik_S2`, `bge_obsMarginalLik_S3`,
   `bge_obsMarginalLik_eq`, `bge_obsPosterior`, `bge_obsPosterior_pos`,
   `bge_obsPosterior_sum_eq_one`.
-- **BGe score equivalence (Section 5.2.1 remark)**:
+- **BGe score equivalence (Section 5.2.1, Remark 7)**:
   `suffS1Xlam_eq_suffS1Xbeta`, `suffS2Xlam_eq_suffS2Xbeta`, `bge_obsMarginalLik_S1_eq_S2`,
   `bge_obsPosterior_S1_eq_S2`, `bge_obsPosterior_scoreEquiv`, `bge_obsPosterior_scoreEquiv_unit`.
 
 ## Source correspondence
 
 Corresponds to `arXiv:2603.26460`:
-- Section 5.2 (`\eqref{eq:BGe_priors_compact}`): `bgePrior12`, `bgePrior3`.
-- Section 5.2.1 Remark (lines 375–382): `suffS1Xlam_eq_suffS1Xbeta`, `suffS2Xlam_eq_suffS2Xbeta`,
-  `bge_obsPosterior_S1_eq_S2`, `bge_obsPosterior_scoreEquiv`, `bge_obsPosterior_scoreEquiv_unit`.
-- Appendix G, Theorem `thm:BGe_nonindent`: `bge_obsMarginalLik_S1`, `bge_obsMarginalLik_S2`,
-  `bge_obsMarginalLik_S3`, `bge_obsPosterior`.
-- Appendix G, Theorem `thm:BGe_interv`: `bge_mixMarginalLik_S1`, `bge_mixMarginalLik_S2`,
-  `bge_mixMarginalLik_S3`, `bge_mixPosterior`.
+- Section 5.2 (Eq. (11), `uai2026-template.tex:363`): `bgePrior12`, `bgePrior3`.
+- Section 5.2.1 Remark 7 (Eq. (12), `uai2026-template.tex:375–382`): `suffS1Xlam_eq_suffS1Xbeta`,
+  `suffS2Xlam_eq_suffS2Xbeta`, `bge_obsPosterior_S1_eq_S2`, `bge_obsPosterior_scoreEquiv`,
+  `bge_obsPosterior_scoreEquiv_unit`.
+- Appendix G, Theorem G.1 (`uai2026-template.tex:1119–1135`): `bge_obsMarginalLik_S1`,
+  `bge_obsMarginalLik_S2`, `bge_obsMarginalLik_S3`, `bge_obsPosterior`.
+- Appendix G, Theorem G.2 (`uai2026-template.tex:1162–1173`): `bge_mixMarginalLik_S1`,
+  `bge_mixMarginalLik_S2`, `bge_mixMarginalLik_S3`, `bge_mixPosterior`.
 
 ## Formalization Notes
 
-- In Theorem `thm:BGe_nonindent`, the statement prints $\sqrt{\eta}$ in place of $\sqrt{\lambda}$
-  in the first two components (the Appendix proof uses $\sqrt{\lambda}$) and omits the normalizing
-  factor $1/c$ from the posterior vector.
-- In the Section 5.2.1 score-equivalence remark, the hyperparameter condition is written as
+- In Theorem G.1 (`uai2026-template.tex:1124–1125`), the statement prints $\sqrt{\eta}$ in place
+  of $\sqrt{\lambda}$ in the first two components (the Appendix G proof uses $\sqrt{\lambda}$) and
+  omits the normalizing factor $1/c$ from the posterior vector.
+- In Remark 7 (`uai2026-template.tex:375–382`), the hyperparameter condition is written as
   $2\beta = \lambda$ rather than $2\beta\lambda = 1$ (which coincide when
-  $\lambda = 1, \beta = 1/2$), and the simplified posterior formula omits $\sqrt{\lambda}$ on the
-  third component (which equals $1$ when $\lambda = 1$).
-- In Theorem `thm:BGe_interv`, the statement prints $\sqrt{\eta}$ in place of $\sqrt{\lambda}$
-  and $\pi^{n + (m+1)/2}$ in place of $\pi^{n + m/2}$ in all three denominators.
+  $\lambda = 1, \beta = 1/2$), and Eq. (12) omits $\sqrt{\lambda}$ on the third component (which
+  equals $1$ when $\lambda = 1$).
+- In Theorem G.2 (`uai2026-template.tex:1167–1169`), the statement prints $\sqrt{\eta}$ in place
+  of $\sqrt{\lambda}$ and $\pi^{n + (m+1)/2}$ in place of $\pi^{n + m/2}$ in all three denominators.
 -/
 
 public section
@@ -96,6 +97,15 @@ def bgePrior12 (α₁ α₂ α₃ α₄ β lam : ℝ) : CausalStructure → ℝ 
       gaussianPDFReal 0 (Real.toNNReal (lam * θ.2.2)) θ.1 *
         inverseGammaPDFReal α₃ β θ.2.1 * inverseGammaPDFReal α₄ β θ.2.2
   | .S3, _ => 0
+
+/-- Definitional unfolding of `bgePrior12`. -/
+theorem bgePrior12_def (α₁ α₂ α₃ α₄ β lam : ℝ) (S : CausalStructure) (θ : ℝ × ℝ × ℝ) :
+    bgePrior12 α₁ α₂ α₃ α₄ β lam S θ = match S with
+      | .S1 => gaussianPDFReal 0 (Real.toNNReal (lam * θ.2.1)) θ.1 *
+          inverseGammaPDFReal α₁ β θ.2.1 * inverseGammaPDFReal α₂ β θ.2.2
+      | .S2 => gaussianPDFReal 0 (Real.toNNReal (lam * θ.2.2)) θ.1 *
+          inverseGammaPDFReal α₃ β θ.2.1 * inverseGammaPDFReal α₄ β θ.2.2
+      | .S3 => 0 := by cases S <;> rfl
 
 @[simp]
 theorem bgePrior12_S1 (α₁ α₂ α₃ α₄ β lam : ℝ) (θ : ℝ × ℝ × ℝ) :

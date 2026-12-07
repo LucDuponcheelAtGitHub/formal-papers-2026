@@ -39,7 +39,7 @@ persistence membership function $\nu(v) = \sup\{\alpha \in (0, 1] : v \in \widet
      $\delta(\alpha)$, and why half-open intervals $(\alpha_i, \alpha_{i-1}]$ must allow either
      endpoint orientation depending on left vs. right continuity at jump levels.
 2. **Invariance under monotone reparameterization (`Proposition 4.2`, `Corollary 4.1`,
-   `Theorem 4.1`)**:
+   `Theorem 4.2`)**:
    - `orderIso_posUnitOne` and `FuzzyLabeling.reparamOrderIso`: every strictly increasing
      bijection $g : (0, 1] \simeq_o (0, 1]$ fixes $1$ and induces a reparameterized labeling.
    - `FuzzyLabeling.tailSubspace_reparamOrderIso` and
@@ -53,7 +53,7 @@ persistence membership function $\nu(v) = \sup\{\alpha \in (0, 1] : v \in \widet
      $g^{-1}$.
    - `FuzzyLabeling.dimensionProfile_eq_comp_of_tailSubspace_eq` and
      `FuzzyLabeling.not_exists_reparam_tailSubspace_of_not_exists_reparam_dimensionProfile`
-     (`Theorem 4.1`).
+     (`Theorem 4.2`).
 3. **Induced persistence membership (`Definition 4.1`, `Proposition 4.3`)**:
    - `FuzzyLabeling.inducedLubczonok_smul_eq` and `FuzzyLabeling.inducedLubczonok_zero`:
      $\nu(a \cdot v) = \nu(v)$ for every $v \in V$ and nonzero $a \in \mathbb{k}$, and $\nu(0) = 1$.
@@ -76,9 +76,8 @@ persistence membership function $\nu(v) = \sup\{\alpha \in (0, 1] : v \in \widet
 ## Source correspondence
 
 Corresponds to `FUZZY_VECTOR.tex`:
-- Section 4 (`Proposition 4.1`, `Proposition 4.2`, `Corollary 4.1`, `Definition 4.1`
-  `\label{def:induced-membership}`, `Proposition 4.3` `\label{prop:scalar-invariance-membership}`,
-  `Theorem 4.1` `\label{thm:DimensionProfileInvariant}`, lines 719--1193).
+- Section 4 (`Proposition 4.1`, `Proposition 4.2`, `Corollary 4.1`, `Definition 4.1`,
+  `Proposition 4.3`, `Theorem 4.2`, lines 719--1193).
 
 ## Formalization Notes
 
@@ -86,13 +85,14 @@ See `README.md#formalization-notes` (Section 1) regarding `Proposition 4.1`:
 1. The statement assumes `X` is finite-dimensional while the proof uses
    $\delta(\alpha) \in \{0, 1, \ldots, \dim(V)\}$; when `V` is infinite-dimensional, $\delta$ can
    take infinitely many values even for $\dim(X) = 1$
-   (`exists_counterexample_dimProfile_infinite_ambient`).
+   (`exists_counterexample_dimProfile_infinite_ambient`), and `Module.finrank` totalizes infinite
+   rank to `0`, so `[FiniteDimensional 𝕜 V]` is required throughout items (1)--(3).
 2. Half-open intervals $(\alpha_i, \alpha_{i-1}]$ fail when a jump is closed on the right
    (`exists_counterexample_dimProfile_halfOpen_Ioc`); open subintervals $(\alpha_{i+1}, \alpha_i)$
    avoid any endpoint-convention ambiguity.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2607_20563
 
@@ -333,7 +333,7 @@ theorem orderIso_posUnitOne (g : Set.Ioc (0 : ℝ) 1 ≃o Set.Ioc (0 : ℝ) 1) :
 
 /-- Reparameterization of a fuzzy labeling `μ` along a strictly increasing bijection
 `g : (0, 1] ≃o (0, 1]`. -/
-def FuzzyLabeling.reparamOrderIso (μ : FuzzyLabeling X)
+@[expose] def FuzzyLabeling.reparamOrderIso (μ : FuzzyLabeling X)
     (g : Set.Ioc (0 : ℝ) 1 ≃o Set.Ioc (0 : ℝ) 1) : FuzzyLabeling X :=
   μ.reparam g (orderIso_posUnitOne g)
 
@@ -344,7 +344,7 @@ def FuzzyLabeling.reparamOrderIso (μ : FuzzyLabeling X)
 
 /-- Reparameterization of a single fuzzy vector `fv` along a strictly increasing bijection
 `g : (0, 1] ≃o (0, 1]`. -/
-def FuzzyVector.reparamOrderIso (fv : FuzzyVector V)
+@[expose] def FuzzyVector.reparamOrderIso (fv : FuzzyVector V)
     (g : Set.Ioc (0 : ℝ) 1 ≃o Set.Ioc (0 : ℝ) 1) : FuzzyVector V where
   rep t := fv (g t)
   crisp := fv.crisp
@@ -420,8 +420,14 @@ theorem FuzzyLabeling.range_dimensionProfile_reparamOrderIso
 
 /-- A level `t ∈ (0, 1]` is a jump level of `f : (0, 1] → ℕ` if `f` is not locally constant at `t`
 (i.e. every `ε`-neighborhood of `t` in `(0, 1]` contains a level `s` with `f s ≠ f t`). -/
-def IsJumpLevel (f : Set.Ioc (0 : ℝ) 1 → ℕ) (t : Set.Ioc (0 : ℝ) 1) : Prop :=
+@[expose] def IsJumpLevel (f : Set.Ioc (0 : ℝ) 1 → ℕ) (t : Set.Ioc (0 : ℝ) 1) : Prop :=
   ∀ ε : ℝ, 0 < ε → ∃ s : Set.Ioc (0 : ℝ) 1, |s.1 - t.1| < ε ∧ f s ≠ f t
+
+/-- Definitional characterization of `IsJumpLevel`. -/
+@[simp, grind =] lemma isJumpLevel_iff (f : Set.Ioc (0 : ℝ) 1 → ℕ) (t : Set.Ioc (0 : ℝ) 1) :
+    IsJumpLevel f t ↔
+      ∀ ε : ℝ, 0 < ε → ∃ s : Set.Ioc (0 : ℝ) 1, |s.1 - t.1| < ε ∧ f s ≠ f t :=
+  Iff.rfl
 
 private lemma orderIso_posUnit_continuousAt (g : Set.Ioc (0 : ℝ) 1 ≃o Set.Ioc (0 : ℝ) 1)
     (t : Set.Ioc (0 : ℝ) 1) {ε : ℝ} (hε : 0 < ε) :
@@ -511,7 +517,7 @@ theorem FuzzyLabeling.inducedLubczonok_zero (μ : FuzzyLabeling X) :
     μ.inducedLubczonok 0 = 1 :=
   sSupPosUnit_eq_one_of_posUnitOne_mem (by simp)
 
-/-- **Theorem 4.1 (1)**: If two fuzzy labelings `μ₁` on `X₁` and `μ₂` on `X₂` satisfy
+/-- **Theorem 4.2 (1)**: If two fuzzy labelings `μ₁` on `X₁` and `μ₂` on `X₂` satisfy
 `μ₂.tailSubspace α = μ₁.tailSubspace (g α)` for all `α ∈ (0, 1]` under an order isomorphism
 `g : (0, 1] ≃o (0, 1]`, then `μ₂.dimensionProfile = μ₁.dimensionProfile ∘ g`. -/
 theorem FuzzyLabeling.dimensionProfile_eq_comp_of_tailSubspace_eq
@@ -523,7 +529,7 @@ theorem FuzzyLabeling.dimensionProfile_eq_comp_of_tailSubspace_eq
   rw [Function.comp_apply, FuzzyLabeling.dimensionProfile_def,
     FuzzyLabeling.dimensionProfile_def, heq α]
 
-/-- **Theorem 4.1 (2)**: If there exists no order isomorphism `g : (0, 1] ≃o (0, 1]` such that
+/-- **Theorem 4.2 (2)**: If there exists no order isomorphism `g : (0, 1] ≃o (0, 1]` such that
 `μ₂.dimensionProfile = μ₁.dimensionProfile ∘ g`, then there exists no order isomorphism
 `g : (0, 1] ≃o (0, 1]` satisfying `∀ α, μ₂.tailSubspace α = μ₁.tailSubspace (g α)`. -/
 theorem FuzzyLabeling.not_exists_reparam_tailSubspace_of_not_exists_reparam_dimensionProfile

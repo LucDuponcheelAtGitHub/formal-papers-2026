@@ -1,7 +1,9 @@
 # Revisiting Positive Exponent Power Weighted Stein--Weiss Inequalities in $L^1$
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 - **Author**: Wen Qi Zhang
-- **Source**: `arXiv:2610.11048` (`Nececessity_paper_v9.2.tex`)
+- **Source**: `arXiv:2610.11048v1` (`Nececessity_paper_v9.2.tex`)
 - **Lean Entrypoint**: `Papers.arxiv_2610_11048`
 
 ## Source & Attribution

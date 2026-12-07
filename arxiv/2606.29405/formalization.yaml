@@ -24,6 +24,7 @@ sources:
     url: "https://arxiv.org/abs/2606.29405"
     source_category: "arxiv"
     arxiv: "2606.29405"
+    arxiv_version: "v3"
     language: "en"
     note: "arXiv open-access under CC-BY-4.0 (http://creativecommons.org/licenses/by/4.0/)."
 

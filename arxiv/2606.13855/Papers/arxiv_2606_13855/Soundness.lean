@@ -2,8 +2,8 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Ekaterina Piotrovskaya, "From Phase
-   Semantics to Base-extension Semantics (and back)", arXiv:2606.13855 (v1),
-   https://arxiv.org/abs/2606.13855v1. Original paper copyright (c) 2026 the author(s), licensed
+   Semantics to Base-extension Semantics (and back)", arXiv:2606.13855 (v2),
+   https://arxiv.org/abs/2606.13855v2. Original paper copyright (c) 2026 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
    statements and proofs translated and formalized in Lean 4; no endorsement by the original
@@ -18,7 +18,7 @@ public import Papers.arxiv_2606_13855.BaseExtension
 
 This module formalizes the natural deduction proof system for Classical Linear Logic (`LLProvable`)
 and the base-extension soundness theorem from Appendix A of Ekaterina Piotrovskaya,
-*From Phase Semantics to Base-extension Semantics (and back)* (`arXiv:2606.13855v1`):
+*From Phase Semantics to Base-extension Semantics (and back)* (`arXiv:2606.13855v2`):
 
 - The inductive natural deduction derivability relation `LLProvable Γ φ` (`Γ ⊢_{LL} φ`) covering
   all multiplicative-additive linear logic (MALL) rules, the six exponential rules (`!I`, `!E`,
@@ -74,7 +74,7 @@ and the base-extension soundness theorem from Appendix A of Ekaterina Piotrovska
 
 1. Soundness relies on the structural-preserving base extension relation
    `Base.IsExtension` formalized in `BaseExtension.lean`; under the literal definition of base
-   extensions in `arXiv:2606.13855v1` (lines 347–349), exponential soundness fails (see
+   extensions in `arXiv:2606.13855v2` (lines 347–349), exponential soundness fails (see
    `README.md#formalization-notes`).
 2. Because linear negation `(-)^\bot` is formalized as a primitive connective of `Formula`
    (matching `arxiv_main.tex`, lines 152–161) rather than a syntactic De Morgan involution,

@@ -2,8 +2,8 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Shiji Xiao, Yufeng Zhang, Chubo Liu, Yan
    Ding, Keqin Li, Kenli Li, "Relaxed Triangle Inequality for Kullback-Leibler Divergence
-   Between Multivariate Gaussian Distributions", arXiv:2602.02577 (v1),
-   https://arxiv.org/abs/2602.02577v1. Original paper copyright (c) 2026 the author(s), licensed
+   Between Multivariate Gaussian Distributions", arXiv:2602.02577 (v2),
+   https://arxiv.org/abs/2602.02577v2. Original paper copyright (c) 2026 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
    statements and proofs translated and formalized in Lean 4; no endorsement by the original
@@ -26,7 +26,7 @@ import Mathlib.Geometry.Manifold.Instances.Real
 This module formalizes Appendix E (`appendix/KLSupremumForGeneral.tex`, Proposition E.1,
 Lemma E.2, and the whitening proof of Theorem IV.2), Section IV.B (`sections/method.tex:135-208`,
 Theorem IV.2 and Remark IV.3), and the inequality-constrained extension from Section V.A
-(`sections/discusion_and_applications.tex:4-6`) of `arXiv:2602.02577v1`:
+(`sections/discusion_and_applications.tex:4-6`) of `arXiv:2602.02577v2`:
 
 1. **Diffeomorphism invariance of Kullback–Leibler divergence** (Proposition E.1,
 `appendix/KLSupremumForGeneral.tex:5-7`):

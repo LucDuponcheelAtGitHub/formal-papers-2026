@@ -46,7 +46,7 @@ This module proves generic classification theorems for one-dimensional optimal s
   generic normal-form reductions for `O^(1)_1`–`O^(2)_3`.
 -/
 
-@[expose] public section
+public section
 
 noncomputable section
 

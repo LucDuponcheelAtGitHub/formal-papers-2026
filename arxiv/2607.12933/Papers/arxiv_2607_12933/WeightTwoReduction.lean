@@ -20,7 +20,7 @@ import Mathlib.LinearAlgebra.FiniteDimensional.Lemmas
 # Shrikhande MOLS Completion and Weight-Two Unitary Reduction
 
 This module formalizes the two technical ingredients for classicality of `(n - 2)`-MOQLS
-(`arXiv:2607.12933v1`, Section 3):
+(`arXiv:2607.12933v2`, Section 3):
 
 1. **Shrikhande completion and standard-form classical mates**: extending `(n - 3)`-MOLS (`n ≠ 4`)
    and `(n - 2)`-MOLS to `(n - 1)`-MOLS (`exists_extend_mols_sub_three`,
@@ -33,7 +33,7 @@ This module formalizes the two technical ingredients for classicality of `(n - 2
 
 All declarations are proved unconditionally under standard Lean axioms.
 
-## Source correspondence (`arXiv:2607.12933v1`)
+## Source correspondence (`arXiv:2607.12933v2`)
 
 - Section 3, completion theorem and remark (`large_sets_of_MOQLS.tex`, lines 252–256):
   `exists_extend_mols_sub_three`, `exists_extend_mols_sub_two`,

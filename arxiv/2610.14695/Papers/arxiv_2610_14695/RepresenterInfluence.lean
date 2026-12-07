@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Michael Bücker, "The price of a weak shadow
    variable: inference under nonignorable missingness as relevance vanishes", arXiv:2610.14695
-   (v1), https://arxiv.org/abs/2610.14695. Original paper copyright (c) 2026 the author(s),
+   (v3), https://arxiv.org/abs/2610.14695. Original paper copyright (c) 2026 the author(s),
    licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without
    warranties (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications:
    mathematical statements and proofs translated and formalized in Lean 4; no endorsement by the
@@ -31,15 +31,15 @@ import TauCeti.Topology.Instances.Matrix
 /-!
 # Influence Function, Z-Estimator Linearization, and Relevance Standard Deviation Orders
 
-This module formalizes Section 5.3 (`\label{thm-if}`, `\label{eq-if}`, `\label{thm-orders}` sd
-part, `\label{eq-threshold}`) and Appendix Sections `\label{sec-if}` and `\label{sec-zest}` of
+This module formalizes Section 5.3 (Theorem 5.2, eq. (18), Theorem 5.1 sd
+part, eq. (19)) and Appendix C.7 and C.9 of
 Michael Bücker's "The price of a weak shadow variable: inference under nonignorable missingness as
-relevance vanishes" (`arXiv:2610.14695v1`):
+relevance vanishes" (`arXiv:2610.14695v3`):
 
-- **Representer influence functions (`\label{eq-if}`, `\label{sec-if}`)**: `representerIFVec`,
+- **Representer influence functions (eq. (18), Appendix C.7)**: `representerIFVec`,
   `representerIF`, `ridgeRepresenterIF`, finite second moments under `FourthMomentsFinite`, exact
   mean zero of `representerIF`, and exact `O(λ²)` expectation formula for `ridgeRepresenterIF`.
-- **Empirical estimating equation & Step 1+3 (`\label{sec-if}`)**: `empEstimatingFn`,
+- **Empirical estimating equation & Step 1+3 (Appendix C.7)**: `empEstimatingFn`,
   `empRidgeRepresenterWeight`, asymptotic equivalence with the sample mean of `representerIF`, and
   multivariate Gaussian weak convergence of `n^{1/2} Ĝ_{λ_n}(β₀)` via `NeumannRemainder` and CLT.
 
@@ -91,7 +91,7 @@ private lemma integrable_mul_bin_four_four {Ω : Type*} [MeasurableSpace Ω] {P 
   have h1 := memLp_mul_bin hR_aem hR_bin (memLp_two_mul_four hf hg)
   refine (h1.integrable one_le_two).congr (Eventually.of_forall fun ω ↦ by ring)
 
-/-! ### 1. Representer Influence Functions (`\label{eq-if}`, `\label{sec-if}`) -/
+/-! ### 1. Representer Influence Functions (eq. (18), Appendix C.7) -/
 
 section InfluenceFunction
 
@@ -118,7 +118,7 @@ theorem representerIFVec_apply {Ω ι κ : Type*} [Fintype ι] (R : Ω → ℝ) 
         R ω * (ψ₀ ω j - (Θᵀ *ᵥ b ω) j) * (a ω ⬝ᵥ q) := by rfl
 
 /-- Regularized representer influence function `IF_λ` using `Θ_λ = ridgeRepresenterCoeff` and
-`q_λ = ridgeRepresenterWeight` (`\label{sec-if}`). -/
+`q_λ = ridgeRepresenterWeight` (Appendix C.7). -/
 noncomputable def ridgeRepresenterIF {Ω ι κ B : Type*} [MeasurableSpace Ω] [Fintype ι]
     [DecidableEq ι] (P : Measure Ω) (R : Ω → ℝ) (a b : Ω → ι → ℝ) (ψ : Ω → B → κ → ℝ)
     (lam : ℝ) (β₀ : B) (ω : Ω) : κ → ℝ :=
@@ -141,7 +141,7 @@ theorem ridgeRepresenterIF_apply {Ω ι κ B : Type*} [MeasurableSpace Ω] [Fint
         (ridgeRepresenterCoeff P R a b ψ lam β₀) (ridgeRepresenterWeight P R a b lam) ω j := by
   rfl
 
-/-- Population representer influence function `IF` (`\label{eq-if}`) at `λ = 0`. -/
+/-- Population representer influence function `IF` (eq. (18)) at `λ = 0`. -/
 noncomputable def representerIF {Ω ι κ B : Type*} [MeasurableSpace Ω] [Fintype ι]
     [DecidableEq ι] (P : Measure Ω) (R : Ω → ℝ) (a b : Ω → ι → ℝ) (ψ : Ω → B → κ → ℝ)
     (β₀ : B) (ω : Ω) : κ → ℝ :=
@@ -382,7 +382,7 @@ theorem integral_ridgeRepresenterIF_eq {Ω ι κ B : Type*} [MeasurableSpace Ω]
     exact Finset.sum_congr rfl fun i _ ↦ by ring
   rw [h2_eq, h3_eq]
 
-/-- **Zero-mean influence function** (`\label{eq-if}`, `\label{sec-if}`): under `ShadowExclusion`,
+/-- **Zero-mean influence function** (eq. (18), Appendix C.7): under `ShadowExclusion`,
 `0 < π₀` a.s., `RepresenterInSieve`, `NonSingularDesign`, `FourthMomentsFinite`, measurability
 assumptions, and `E[ψ(β₀)] = 0`, `∫ ω, representerIF P R a b ψ β₀ ω ∂P = 0`. -/
 theorem integral_representerIF_eq_zero {Ω 𝓨 𝓧 𝓩 ι κ B : Type*} [MeasurableSpace Ω]
@@ -418,7 +418,7 @@ theorem integral_representerIF_eq_zero {Ω 𝓨 𝓧 𝓩 ι κ B : Type*} [Meas
 
 end InfluenceFunction
 
-/-! ### 2. Empirical Estimating Function and Step 1+3 Asymptotic Normality (`\label{sec-if}`) -/
+/-! ### 2. Empirical Estimating Function and Step 1+3 Asymptotic Normality (Appendix C.7) -/
 
 section EmpiricalEstimatingFn
 
@@ -643,7 +643,7 @@ private lemma norm_toLp_add7_le {κ : Type*} [Fintype κ] (x₁ x₂ x₃ x₄ x
         linarith [norm_add_le (WithLp.toLp 2 x₁ + WithLp.toLp 2 x₂) (WithLp.toLp 2 x₃),
           norm_add_le (WithLp.toLp 2 x₁) (WithLp.toLp 2 x₂)]
 
-/-- **Step 1+3 asymptotic equivalence (`\label{sec-if}`)**: under i.i.d. observations,
+/-- **Step 1+3 asymptotic equivalence (Appendix C.7)**: under i.i.d. observations,
 `FourthMomentsFinite`, `NonSingularDesign`, `0 ≤ λ_n`, and `√n * λ_n → 0`,
 `√n • (Ĝ_{λ_n}(β₀) - n⁻¹ ∑ IF_i) → 0` in probability. -/
 theorem tendstoInMeasure_sqrt_empEstimatingFn_sub_empMean_IF {Ω ι κ B : Type*} [MeasurableSpace Ω]
@@ -967,7 +967,7 @@ theorem tendstoInMeasure_sqrt_empEstimatingFn_sub_empMean_IF {Ω ι κ B : Type*
       Tendsto (fun n : ℕ ↦ ENNReal.ofReal (P.real {ω | δ ≤ _})) atTop (𝓝 0)).congr fun n ↦ ?_
   rw [MeasureTheory.ofReal_measureReal]; congr 1; ext ω; simp [dist_zero_right]
 
-/-- **Step 1+3 asymptotic normality (`\label{sec-if}`)**: under i.i.d. observations, `R_0 ∈ {0, 1}`
+/-- **Step 1+3 asymptotic normality (Appendix C.7)**: under i.i.d. observations, `R_0 ∈ {0, 1}`
 a.s., `FourthMomentsFinite`, `NonSingularDesign`, `G_0(β₀) = 0`, `0 ≤ λ_n`, and `√n * λ_n → 0`,
 `√n • Ĝ_{λ_n}(β₀) ⇒ N(0, Σ_IF)`. -/
 theorem tendstoInDistribution_sqrt_empEstimatingFn {Ω Ω' ι κ B : Type*} [MeasurableSpace Ω]

@@ -1,5 +1,7 @@
 # On the Converse of the Shimorin–Peláez–Rättyä–Wick Theorem
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of Yuerang Li and Zipeng Wang, *On the converse of the
 Shimorin–Peláez–Rättyä–Wick theorem* (`arXiv:2604.10464`, compiled source
 `2026-Shimorin_kernel-v7.tex`).
@@ -14,7 +16,7 @@ See `## Formalization Notes` (`None.`).
 - **Author(s)**: Yuerang Li, Zipeng Wang
 - **Copyright**: Dedicated to the public domain under CC0 1.0 Universal (CC0 1.0) Public Domain
   Dedication.
-- **Source**: https://arxiv.org/abs/2604.10464 (`arXiv:2604.10464`);
+- **Source**: https://arxiv.org/abs/2604.10464 (`arXiv:2604.10464v1`);
   DOI: https://doi.org/10.4153/s0008439526102562; Canadian Mathematical Bulletin
 - **Source Paper License**: CC0 1.0 Universal (CC0 1.0) Public Domain Dedication
   (https://creativecommons.org/publicdomain/zero/1.0/, legal code:

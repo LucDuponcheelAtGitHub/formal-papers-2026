@@ -24,6 +24,7 @@ sources:
     url: "https://arxiv.org/abs/2607.20181"
     source_category: "arxiv"
     arxiv: "2607.20181"
+    arxiv_version: "v1"
     submitted_date: "2026-07-22"
     updated_date: "2026-07-23"
     doi: "10.4204/EPTCS.449.5"

@@ -26,7 +26,8 @@ five-bus power system, formalized under standard Lean axioms.
 - `radial3Inc`, `radial3Grid`, `radial3Forecast`, `radial3Schedule`, `radial3Error`,
   `erratum_adm_inner_strict_duality_gap`: KCL-consistent, day-ahead feasible 3-bus radial grid
   witnessing a strict second-stage LP duality gap (`2000` vs. at most `1000`) when the equality
-  power-balance dual multiplier is restricted by `|balanceDual| ≤ violPenalty`.
+  power-balance dual multiplier is restricted by `|balanceDual| ≤ 1000` (the uniform penalty
+  entry).
 - `twoBusInitInc`, `twoBusInitGrid`, `twoBusInitForecast`, `twoBusInitSchedule`,
   `erratum_init_vertex_suboptimal`: KCL-consistent, day-ahead feasible 2-bus grid witnessing strict
   suboptimality (`1 < 3`) of the single-vertex ADM box initialization `initVertexPaper` relative
@@ -36,13 +37,14 @@ five-bus power system, formalized under standard Lean axioms.
   2-bus grid where `ccgStepLiteral` stalls at `⟨∅, 0, 0, 0⟩` for all iteration bounds and step
   counts while exact-oracle `CcgRun` terminates finitely at global ARO optimality.
 - `intended_domain_joint_inhabitation`: simultaneous verification of all standing, feasibility,
-  optimality, ADM trajectory, and finite CCG termination conditions on the five-bus benchmark.
+  DSW and ARO optimality, undeliverability, ADM trajectory, and finite CCG termination conditions
+  on the five-bus benchmark.
 
 ## Source correspondence
 
-From `main.tex` (`arXiv:2603.16752`):
-- Section III-C: inner dual `\eqref{adm-inner}`, ADM box
-  initialization `\eqref{adm_init}`, and CCG loop Algorithm 1.
+From `main.tex` (`arXiv:2603.16752v3`):
+- Section III-C: inner dual Eq. (10) (Eq. (10c)), ADM box initialization Eq. (11),
+  and CCG loop Algorithm 1.
 - Section IV-B & `5bus.tex`: illustrative 5-bus network.
 
 ## Formalization Notes
@@ -51,7 +53,7 @@ See `README.md#formalization-notes` for full mathematical statements and repairs
 counterexamples verified in this module.
 -/
 
-@[expose] public section
+public section
 noncomputable section
 
 open Filter Set
@@ -131,7 +133,10 @@ def radial3Grid : PowerGrid (Fin 3) (Fin 2) (Fin 2) where
   costEnergy := ![1, 1]
   costResUp := ![1, 1]
   costResDown := ![1, 1]
-  violPenalty := 1000
+  violPenaltyGenUp := fun _ ↦ 1000
+  violPenaltyGenDown := fun _ ↦ 1000
+  violPenaltyLineUp := fun _ ↦ 1000
+  violPenaltyLineDown := fun _ ↦ 1000
 
 /-- Net demand forecast on the 3-bus radial grid with reliability level `1 / 2`. -/
 def radial3Forecast : DemandForecast (Fin 3) (Fin 2) where
@@ -220,8 +225,15 @@ private lemma rtValue_radial3Error :
       fun g ↦ by fin_cases g <;> simp [yWit],
       fun l ↦ by fin_cases l <;> simp [yWit],
       fun l ↦ by fin_cases l <;> simp [yWit]⟩
+  have hViolNn :
+      (∀ g, 0 ≤ radial3Grid.violPenaltyGenUp g) ∧
+        (∀ g, 0 ≤ radial3Grid.violPenaltyGenDown g) ∧
+        (∀ l, 0 ≤ radial3Grid.violPenaltyLineUp l) ∧
+        (∀ l, 0 ≤ radial3Grid.violPenaltyLineDown l) :=
+    ⟨fun _ ↦ by norm_num [radial3Grid], fun _ ↦ by norm_num [radial3Grid],
+     fun _ ↦ by norm_num [radial3Grid], fun _ ↦ by norm_num [radial3Grid]⟩
   have hUpper : rtValue radial3Grid radial3Forecast radial3Schedule radial3Error ≤ 2000 := by
-    refine (rtValue_le_of_isRtFeasible (by norm_num [radial3Grid]) hyWit).trans_eq ?_
+    refine (rtValue_le_of_isRtFeasible hViolNn hyWit).trans_eq ?_
     simp [rtPenalty_apply, yWit, radial3Grid, Fin.sum_univ_two]; norm_num
   let piOpt : DualMultipliers (Fin 2) (Fin 2) :=
     ⟨2000, ![0, 0], ![1000, 1000], ![1000, 0], ![0, 0]⟩
@@ -244,10 +256,10 @@ private lemma rtValue_radial3Error :
   exact le_antisymm hUpper hLower
 
 /-- **Strict duality gap under bounded equality dual multiplier**: on the KCL-consistent,
-day-ahead feasible 3-bus radial grid `radial3Grid`, the second-stage penalty under `radial3Error`
-is `2000`, whereas restricting the real-time power-balance multiplier by
-`|π.balanceDual| ≤ radial3Grid.violPenalty` forces `rtDualObj ≤ 1000 < 2000` for every
-dual-feasible `π`. -/
+day-ahead feasible 3-bus radial grid `radial3Grid` (with uniform violation penalty `1000`),
+the second-stage penalty under `radial3Error` is `2000`, whereas restricting the real-time
+power-balance multiplier by `|π.balanceDual| ≤ 1000` forces `rtDualObj ≤ 1000 < 2000` for
+every dual-feasible `π`. -/
 theorem erratum_adm_inner_strict_duality_gap :
     IsKclConsistentPTDF radial3Grid radial3Inc ∧
       0 < radial3Forecast.reliability ∧ radial3Forecast.reliability < 1 ∧
@@ -256,7 +268,7 @@ theorem erratum_adm_inner_strict_duality_gap :
       rtValue radial3Grid radial3Forecast radial3Schedule radial3Error = 2000 ∧
       (∀ π : DualMultipliers (Fin 2) (Fin 2),
         IsRtDualFeasible radial3Grid π →
-        |π.balanceDual| ≤ radial3Grid.violPenalty →
+        |π.balanceDual| ≤ 1000 →
         rtDualObj radial3Grid radial3Forecast radial3Schedule radial3Error π ≤ 1000 ∧
           rtDualObj radial3Grid radial3Forecast radial3Schedule radial3Error π <
             rtValue radial3Grid radial3Forecast radial3Schedule radial3Error) := by
@@ -270,8 +282,7 @@ theorem erratum_adm_inner_strict_duality_gap :
       radial3Schedule, radial3Error, ElectricalNetwork.assignmentMatrix_apply,
       Matrix.mulVec, dotProduct, Fin.sum_univ_two, Fin.sum_univ_three]
     ring
-  have hBal : π.balanceDual ≤ 1000 :=
-    (le_abs_self π.balanceDual).trans (hbox.trans_eq (by norm_num [radial3Grid]))
+  have hBal : π.balanceDual ≤ 1000 := (le_abs_self π.balanceDual).trans hbox
   have hLe : rtDualObj radial3Grid radial3Forecast radial3Schedule radial3Error π ≤ 1000 := by
     linarith [hπ.lineDualUpNonneg 0, hπ.lineDualUpNonneg 1,
       hπ.genDualUpNonneg 1, hπ.genDualDownNonneg 1]
@@ -294,7 +305,10 @@ def twoBusInitGrid : PowerGrid (Fin 2) (Fin 1) (Fin 2) where
   costEnergy := ![1, 1]
   costResUp := ![1, 1]
   costResDown := ![1, 1]
-  violPenalty := 1000
+  violPenaltyGenUp := fun _ ↦ 1000
+  violPenaltyGenDown := fun _ ↦ 1000
+  violPenaltyLineUp := fun _ ↦ 1000
+  violPenaltyLineDown := fun _ ↦ 1000
 
 /-- Two-bus net demand forecast with asymmetric box `[0, 0] × [-4, 0]` and reliability `1 / 2`. -/
 def twoBusInitForecast : DemandForecast (Fin 2) (Fin 2) where
@@ -406,7 +420,10 @@ def twoBusZeroGrid : PowerGrid (Fin 2) (Fin 1) (Fin 2) where
   costEnergy := ![1, 1]
   costResUp := ![1, 1]
   costResDown := ![1, 1]
-  violPenalty := 1000
+  violPenaltyGenUp := fun _ ↦ 1000
+  violPenaltyGenDown := fun _ ↦ 1000
+  violPenaltyLineUp := fun _ ↦ 1000
+  violPenaltyLineDown := fun _ ↦ 1000
 
 /-- Two-bus net demand forecast with symmetric uncertainty at bus `1` and reliability `1 / 2`. -/
 def twoBusZeroForecast : DemandForecast (Fin 2) (Fin 2) where
@@ -494,6 +511,14 @@ private lemma twoBusZeroMasterEta_empty : twoBusZeroMasterEta ∅ = 0 := by
     ⟨le_rfl, twoBusZeroSchedule, hFeas0⟩
   exact le_antisymm (csInf_le ⟨0, fun _ h ↦ h.1⟩ hMem) (le_csInf ⟨0, hMem⟩ fun _ h ↦ h.1)
 
+private lemma twoBusZeroGrid_violPenalty_nonneg :
+    (∀ g, 0 ≤ twoBusZeroGrid.violPenaltyGenUp g) ∧
+      (∀ g, 0 ≤ twoBusZeroGrid.violPenaltyGenDown g) ∧
+      (∀ l, 0 ≤ twoBusZeroGrid.violPenaltyLineUp l) ∧
+      (∀ l, 0 ≤ twoBusZeroGrid.violPenaltyLineDown l) :=
+  ⟨fun _ ↦ by norm_num [twoBusZeroGrid], fun _ ↦ by norm_num [twoBusZeroGrid],
+   fun _ ↦ by norm_num [twoBusZeroGrid], fun _ ↦ by norm_num [twoBusZeroGrid]⟩
+
 private lemma worstCaseRtValue_twoBusZeroSchedule :
     worstCaseRtValue twoBusZeroGrid twoBusZeroForecast twoBusZeroSchedule = 0 := by
   have hZero : ∀ ξ ∈ uncertaintySet twoBusZeroForecast,
@@ -506,7 +531,7 @@ private lemma worstCaseRtValue_twoBusZeroSchedule :
     have h1Hi : ξ 1 ≤ 1 := by simpa using hHi 1
     let pRec : Fin 2 → ℝ := ![0, ξ 1]
     refine deliverable_of_nodal_reserve twoBusZeroGrid twoBusZeroForecast twoBusZeroSchedule ξ
-      isDaFeasible_twoBusZeroSchedule (by norm_num [twoBusZeroGrid]) pRec ?_ ?_ ?_ ?_
+      isDaFeasible_twoBusZeroSchedule twoBusZeroGrid_violPenalty_nonneg pRec ?_ ?_ ?_ ?_
     · ext n; fin_cases n <;>
         simp [pRec, twoBusZeroGrid, ElectricalNetwork.assignmentMatrix_apply,
           Matrix.mulVec, dotProduct, Fin.sum_univ_two, h0]
@@ -520,7 +545,7 @@ private lemma worstCaseRtValue_twoBusZeroSchedule :
   · rintro _ ⟨ξ, hξ, rfl⟩; exact (hZero ξ hξ).le
   · have hle := le_csSup ((isCompact_uncertaintySet twoBusZeroForecast).image
       (continuous_rtValue twoBusZeroGrid twoBusZeroForecast twoBusZeroSchedule
-        (by norm_num [twoBusZeroGrid]))).bddAbove ⟨ξ₀, hξ₀, rfl⟩
+        twoBusZeroGrid_violPenalty_nonneg)).bddAbove ⟨ξ₀, hξ₀, rfl⟩
     rwa [hZero ξ₀ hξ₀] at hle
 
 /-- **Literal CCG loop non-termination at zero gap vs. repaired finite termination**: on the
@@ -568,29 +593,35 @@ theorem erratum_ccg_literal_nontermination :
         exact isDaFeasible_twoBusZeroSchedule⟩
     obtain ⟨run⟩ := exists_ccgRun twoBusZeroGrid twoBusZeroForecast
       (by norm_num [twoBusZeroForecast]) (by norm_num [twoBusZeroForecast])
-      (by norm_num [twoBusZeroGrid]) hne
+      twoBusZeroGrid_violPenalty_nonneg hne
     exact ⟨run, ccg_finite_termination (by norm_num [twoBusZeroForecast])
-      (by norm_num [twoBusZeroForecast]) (by norm_num [twoBusZeroGrid]) run⟩
+      (by norm_num [twoBusZeroForecast]) twoBusZeroGrid_violPenalty_nonneg run⟩
 
 /-! ### 4. Joint Intended-Domain Inhabitation on the Five-Bus Benchmark -/
 
 /-- **Joint intended-domain inhabitation**: simultaneous verification on the five-bus benchmark
-(`fiveBusGrid`, `fiveBusForecast`, `fiveBusInc`, `fiveBusGenBus`, `fiveBusCcgSchedule`) of
-interior reliability, positive violation penalty, KCL consistency, generator bus assignment,
-uncertainty-set nonemptiness, day-ahead feasibility, zero-slack master feasibility, zero
-worst-case penalty, global ARO optimality existence, ADM initialization at `extScenarioUp`,
-and finite CCG termination. -/
+(`fiveBusGrid`, `fiveBusForecast`, `fiveBusInc`, `fiveBusGenBus`, `fiveBusDswSchedule`,
+`fiveBusCcgSchedule`) of interior reliability, strictly positive componentwise violation penalties,
+KCL consistency, generator bus assignment, uncertainty-set nonemptiness, DSW day-ahead optimality
+and reserve undeliverability, CCG day-ahead feasibility, zero-slack master feasibility, zero
+worst-case penalty, global ARO optimality, ADM initialization at `extScenarioUp`, and finite CCG
+termination. -/
 theorem intended_domain_joint_inhabitation :
     0 < fiveBusForecast.reliability ∧ fiveBusForecast.reliability < 1 ∧
-      0 < fiveBusGrid.violPenalty ∧
+      (∀ g, 0 < fiveBusGrid.violPenaltyGenUp g) ∧
+      (∀ g, 0 < fiveBusGrid.violPenaltyGenDown g) ∧
+      (∀ l, 0 < fiveBusGrid.violPenaltyLineUp l) ∧
+      (∀ l, 0 < fiveBusGrid.violPenaltyLineDown l) ∧
       IsKclConsistentPTDF fiveBusGrid fiveBusInc ∧
       IsGenAtBus fiveBusGrid fiveBusGenBus ∧
       (uncertaintySet fiveBusForecast).Nonempty ∧
+      IsDaOptimal fiveBusGrid fiveBusForecast fiveBusDswSchedule ∧
+      0 < worstCaseRtValue fiveBusGrid fiveBusForecast fiveBusDswSchedule ∧
       IsDaFeasible fiveBusGrid fiveBusForecast fiveBusCcgSchedule ∧
       IsMasterFeasible fiveBusGrid fiveBusForecast
         (Set.extremePoints ℝ (uncertaintySet fiveBusForecast)) fiveBusCcgSchedule 0 ∧
       worstCaseRtValue fiveBusGrid fiveBusForecast fiveBusCcgSchedule = 0 ∧
-      (∃ xOpt : DayAheadSchedule (Fin 4), IsAroOptimal fiveBusGrid fiveBusForecast xOpt) ∧
+      IsAroOptimal fiveBusGrid fiveBusForecast fiveBusCcgSchedule ∧
       (∃ adm : AdmRun fiveBusGrid fiveBusForecast fiveBusCcgSchedule,
         adm.xi 0 = extScenarioUp fiveBusForecast
           (by change (0 : ℝ) < 19 / 20; norm_num)
@@ -599,25 +630,40 @@ theorem intended_domain_joint_inhabitation :
         worstCaseRtValue fiveBusGrid fiveBusForecast (ccg.x J) ≤ ccg.eta J) := by
   have h0 : 0 < fiveBusForecast.reliability := by change (0 : ℝ) < 19 / 20; norm_num
   have h1 : fiveBusForecast.reliability < 1 := by change (19 / 20 : ℝ) < 1; norm_num
-  have hviol : 0 < fiveBusGrid.violPenalty := by change (0 : ℝ) < 1000; norm_num
+  have hviolGenUp : ∀ g, 0 < fiveBusGrid.violPenaltyGenUp g :=
+    fun _ ↦ by change (0 : ℝ) < 1000; norm_num
+  have hviolGenDn : ∀ g, 0 < fiveBusGrid.violPenaltyGenDown g :=
+    fun _ ↦ by change (0 : ℝ) < 1000; norm_num
+  have hviolLineUp : ∀ l, 0 < fiveBusGrid.violPenaltyLineUp l :=
+    fun _ ↦ by change (0 : ℝ) < 1000; norm_num
+  have hviolLineDn : ∀ l, 0 < fiveBusGrid.violPenaltyLineDown l :=
+    fun _ ↦ by change (0 : ℝ) < 1000; norm_num
+  have hviolNn : (∀ g, 0 ≤ fiveBusGrid.violPenaltyGenUp g) ∧
+      (∀ g, 0 ≤ fiveBusGrid.violPenaltyGenDown g) ∧
+      (∀ l, 0 ≤ fiveBusGrid.violPenaltyLineUp l) ∧
+      (∀ l, 0 ≤ fiveBusGrid.violPenaltyLineDown l) :=
+    ⟨fun g ↦ (hviolGenUp g).le, fun g ↦ (hviolGenDn g).le,
+     fun l ↦ (hviolLineUp l).le, fun l ↦ (hviolLineDn l).le⟩
   have hMaster0 : IsMasterFeasible fiveBusGrid fiveBusForecast
       (Set.extremePoints ℝ (uncertaintySet fiveBusForecast)) fiveBusCcgSchedule 0 := by
     have hm := isMasterFeasible_worstCaseRtValue
       (V := Set.extremePoints ℝ (uncertaintySet fiveBusForecast))
-      extremePoints_subset hviol.le isDaFeasible_fiveBusCcgSchedule
+      extremePoints_subset hviolNn isDaFeasible_fiveBusCcgSchedule
     rwa [worstCaseRtValue_fiveBusCcgSchedule] at hm
   have hne : (daFeasibleVecSet fiveBusGrid fiveBusForecast).Nonempty :=
     ⟨daScheduleEquiv (Fin 4) fiveBusCcgSchedule, by
       rw [mem_daFeasibleVecSet_iff, (daScheduleEquiv (Fin 4)).symm_apply_apply]
       exact isDaFeasible_fiveBusCcgSchedule⟩
-  obtain ⟨ccg⟩ := exists_ccgRun fiveBusGrid fiveBusForecast h0 h1 hviol.le hne
-  obtain ⟨J, _, hJle, hJopt⟩ := ccg_finite_termination h0 h1 hviol.le ccg
+  obtain ⟨ccg⟩ := exists_ccgRun fiveBusGrid fiveBusForecast h0 h1 hviolNn hne
+  obtain ⟨J, _, hJle, _⟩ := ccg_finite_termination h0 h1 hviolNn ccg
   obtain ⟨adm, hadm⟩ := exists_admRun fiveBusGrid fiveBusForecast fiveBusCcgSchedule
-    h0 h1 hviol.le (extScenarioUp fiveBusForecast h0 h1)
+    h0 h1 hviolNn (extScenarioUp fiveBusForecast h0 h1)
     (extScenarioUp_mem_uncertaintySet fiveBusForecast h0 h1)
-  exact ⟨h0, h1, hviol, isKclConsistentPTDF_fiveBus, isGenAtBus_fiveBus,
-    uncertaintySet_nonempty fiveBusForecast h0 h1, isDaFeasible_fiveBusCcgSchedule,
-    hMaster0, worstCaseRtValue_fiveBusCcgSchedule, ⟨ccg.x J, hJopt⟩,
+  exact ⟨h0, h1, hviolGenUp, hviolGenDn, hviolLineUp, hviolLineDn,
+    isKclConsistentPTDF_fiveBus, isGenAtBus_fiveBus,
+    uncertaintySet_nonempty fiveBusForecast h0 h1, isDaOptimal_fiveBusDswSchedule,
+    fiveBusDswSchedule_undeliverable.2.2, isDaFeasible_fiveBusCcgSchedule,
+    hMaster0, worstCaseRtValue_fiveBusCcgSchedule, isAroOptimal_fiveBusCcgSchedule,
     ⟨adm, hadm⟩, ⟨ccg, J, hJle⟩⟩
 
 end Papers.arxiv_2603_16752

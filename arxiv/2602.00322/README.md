@@ -1,8 +1,10 @@
-# Bourgain–Morrey Sequence Spaces (`arXiv:2602.00322v1`)
+# Bourgain–Morrey Sequence Spaces (`arXiv:2602.00322v2`)
+
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
 
 ## Formalization Notes
 
-The notes below record statements in Francisco Alejandro Villegas Acuña, *Bourgain-Morrey sequence spaces: structural properties, relations to classical $\ell^p$ spaces and duality* (`arXiv:2602.00322v1`, `elsarticle-template-num.tex`) that do not hold literally under the paper's standing assumptions, together with the formalized counterexamples and adjusted formulations.
+The notes below record statements in Francisco Alejandro Villegas Acuña, *Bourgain-Morrey sequence spaces: structural properties, relations to classical $\ell^p$ spaces and duality* (`arXiv:2602.00322v2`, `elsarticle-template-num.tex`) that do not hold literally under the paper's standing assumptions, together with the formalized counterexamples and adjusted formulations.
 
 ### 1. Scale Normalization in Definition 3.5, Lemma 3.6, and Corollaries 2.3.1 / 5.0.2
 
@@ -45,7 +47,7 @@ The notes below record statements in Francisco Alejandro Villegas Acuña, *Bourg
 - **Title**: *Bourgain-Morrey sequence spaces: structural properties, relations to classical $\ell^{p}$ spaces and duality*
 - **Author(s)**: Francisco Alejandro Villegas Acuña
 - **Copyright**: Copyright © 2026 Francisco Alejandro Villegas Acuña (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2602.00322 (`arXiv:2602.00322v1`); arXiv math.FA (2026)
+- **Source**: https://arxiv.org/abs/2602.00322 (`arXiv:2602.00322v2`); arXiv math.FA (2026)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` is an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
@@ -53,7 +55,7 @@ The notes below record statements in Francisco Alejandro Villegas Acuña, *Bourg
 ## Overview
 
 This directory contains a Lean 4 formalization of Francisco Alejandro Villegas Acuña's paper
-*Bourgain-Morrey sequence spaces: structural properties, relations to classical $\ell^p$ spaces and duality* (`arXiv:2602.00322v1`), located in `elsarticle-template-num.tex`.
+*Bourgain-Morrey sequence spaces: structural properties, relations to classical $\ell^p$ spaces and duality* (`arXiv:2602.00322v2`), located in `elsarticle-template-num.tex`.
 All declarations reside inside `namespace Papers.arxiv_2602_00322` and are proved unconditionally under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`).
 
 ## Module Map
@@ -76,4 +78,4 @@ All declarations reside inside `namespace Papers.arxiv_2602_00322` and are prove
 
 ## Scope
 
-- **Formalization notes**: Three statements in `arXiv:2602.00322v1` require side conditions or scale-normalization corrections in full generality; both the counterexamples to the literal statements and the amended theorems are formalized and documented in `## Formalization Notes`.
+- **Formalization notes**: Three statements in `arXiv:2602.00322v2` require side conditions or scale-normalization corrections in full generality; both the counterexamples to the literal statements and the amended theorems are formalized and documented in `## Formalization Notes`.

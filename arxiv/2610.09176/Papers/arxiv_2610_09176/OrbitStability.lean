@@ -35,7 +35,7 @@ import TauCeti.Analysis.Normed.Algebra.MatrixExponential
 
 This module formalizes the local equilibrium, periodic-orbit existence, Floquet monodromy,
 hyperbolic saddle, and orbital asymptotic stability properties of the two-parameter polynomial
-vector field family `Papers.arxiv_2610_09176.hurwitzFamilyField` (`arXiv:2610.09176v2`,
+vector field family `Papers.arxiv_2610_09176.hurwitzFamilyField` (`arXiv:2610.09176v1`,
 Lemma  and Section ).
 
 ## Main declarations
@@ -63,7 +63,7 @@ Lemma  and Section ).
 
 ## Source correspondence
 
-- Source file: `version-final-v2.tex` (`arXiv:2610.09176v2`).
+- Source file: `version-final-v2.tex` (`arXiv:2610.09176v1`).
 - Lemma  and Section  (pp. 7–9):
   - Unique equilibrium at `0` and its local asymptotic stability:
     `Papers.arxiv_2610_09176.hurwitzFamilyField_eq_zero_iff`,
@@ -489,7 +489,7 @@ end PeriodicTrajectories
 section FloquetHyperbolicity
 
 /-- The `2 × 2` cylindrical radial-axial Jacobian matrix of `(F_r, F_z)` at `(r, z)` in the
-co-rotating frame (`arXiv:2610.09176v2`, Section 3). -/
+co-rotating frame (`arXiv:2610.09176v1`, Section 3). -/
 noncomputable def reducedJacobian (μ r z : ℝ) : Matrix (Fin 2) (Fin 2) ℝ :=
   Matrix.of fun i j ↦
     match i, j with

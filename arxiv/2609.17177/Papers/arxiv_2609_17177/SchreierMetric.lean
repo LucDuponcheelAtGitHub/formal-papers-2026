@@ -39,7 +39,7 @@ bounded-to-one commutative monoid actions* (`arXiv:2609.17177`):
 All results are proved under standard Lean axioms.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2609_17177
 
@@ -48,7 +48,7 @@ open scoped ENNReal
 section SubtypeAndVaddImage
 
 /-- The restricted additive action of `M` on an `M`-invariant subset `A ⊆ X`. -/
-@[instance_reducible]
+@[expose, instance_reducible]
 def subtypeAddAction {M X : Type*} [AddMonoid M] [AddAction M X] (A : Set X)
     (hInv : ∀ (m : M) {x : X}, x ∈ A → m +ᵥ x ∈ A) : AddAction M A where
   vadd m x := ⟨m +ᵥ x.1, hInv m x.2⟩
@@ -377,7 +377,7 @@ section BoundedEquivalenceQuotient
 
 /-- The induced additive action of `P` on `Quotient E` for a `P`-invariant equivalence
 relation `E`. -/
-@[instance_reducible]
+@[expose, instance_reducible]
 def quotientAddAction {P X : Type*} [AddMonoid P] [AddAction P X] (E : Setoid X)
     (hInv : ∀ (p : P) {x y : X}, E x y → E (p +ᵥ x) (p +ᵥ y)) : AddAction P (Quotient E) where
   vadd p := Quotient.map (fun x ↦ p +ᵥ x) (fun _ _ hxy ↦ hInv p hxy)

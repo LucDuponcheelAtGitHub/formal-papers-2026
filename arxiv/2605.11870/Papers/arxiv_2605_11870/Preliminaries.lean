@@ -14,14 +14,18 @@ public import PaperLib.Analysis.GibbsMeasuresAs.LogSumExp
 public import PaperLib.InformationTheory.Entropy.Shannon
 public import Mathlib.Analysis.Calculus.Gradient.Basic
 public import Mathlib.Analysis.InnerProductSpace.Basic
+public import Mathlib.MeasureTheory.Integral.Bochner.Basic
+public import Mathlib.MeasureTheory.Measure.Haar.InnerProductSpace
 import Mathlib.Analysis.SpecialFunctions.ExpDeriv
+import Mathlib.Analysis.SpecialFunctions.Gaussian.GaussianIntegral
 import Mathlib.Analysis.SpecialFunctions.Log.Deriv
+import Mathlib.MeasureTheory.Integral.Pi
 import TauCeti.Analysis.Calculus.Gradient
 
 /-!
 # Preliminaries: Gaussian Mixture Posteriors, Softmax Reduction, and KL Distillation
 
-Formalizes Section 3 (`\label{prelim}`) of Kittler, Atito, and Awais (`arXiv:2605.11870v1`),
+Formalizes Section 3 (Preliminaries) of Kittler, Atito, and Awais (`arXiv:2605.11870v1`),
 establishing the Gaussian mixture clustering posterior, its reduction to inner-product softmax on
 equal-norm cluster weight vectors with uniform priors, non-negativity and exact minimizer
 characterization of the dataset Kullback-Leibler distillation objective, and exact gradients with
@@ -29,41 +33,50 @@ respect to cluster mean vectors.
 
 ## Main declarations
 
-- `Papers.«arxiv-2605.11870».gaussianKernel`: unnormalized isotropic Gaussian cluster weight
+- `Papers.arxiv_2605_11870.gaussianKernel`: unnormalized isotropic Gaussian cluster weight
   $P(y) \exp(-\lVert z - w_y \rVert^2 / \tau)$.
-- `Papers.«arxiv-2605.11870».gaussianPosterior`: normalized Gaussian mixture cluster posterior
-  $P(y \mid z)$ (`\label{it7a}`).
-- `Papers.«arxiv-2605.11870».softmaxPosterior`: inner-product softmax cluster posterior
-  (`Finset.univ.softmax (fun j ↦ ⟪z, w_j⟫_ℝ / τ) y`, `\label{it8}`).
-- `Papers.«arxiv-2605.11870».gaussianPosterior_eq_softmaxPosterior`: exact equivalence between
+- `Papers.arxiv_2605_11870.gaussianMixtureDensity` and
+  `Papers.arxiv_2605_11870.gaussianMixtureDensity_eq_one`: normalized Gaussian mixture density
+  $p(z) = \beta^{-1} \sum_y P(y)\exp(-\lVert z - w_y \rVert^2 / \tau)$ integrating to $1$ on
+  `EuclideanSpace ℝ (Fin d)` for $\beta = (\sqrt{\pi \tau})^d$.
+- `Papers.arxiv_2605_11870.gaussianPosterior`: normalized Gaussian mixture cluster posterior
+  $P(y \mid z)$ (Eq. (1)).
+- `Papers.arxiv_2605_11870.softmaxPosterior`: inner-product softmax cluster posterior
+  (`Finset.univ.softmax (fun j ↦ ⟪z, w_j⟫_ℝ / τ) y`, Eq. (6)).
+- `Papers.arxiv_2605_11870.gaussianPosterior_eq_softmaxPosterior`: exact equivalence between
   `gaussianPosterior` at temperature $2\tau$ and `softmaxPosterior` at temperature $\tau$ for
   equal-norm weight vectors and uniform positive priors.
-- `Papers.«arxiv-2605.11870».datasetKLDiv`: dataset KL-divergence distillation objective
-  $J_{\mathrm{KL}}(Q \parallel P)$ (`\label{it3}`), its entropy/cross-entropy decomposition,
-  non-negativity, and unique minimizer $Q = P$ (`\label{it7}`).
-- `Papers.«arxiv-2605.11870».hasGradientAt_gaussianPosterior` and
-  `Papers.«arxiv-2605.11870».hasGradientAt_neg_mul_log_gaussianPosterior`: exact gradients of
-  $P(y \mid z)$ and $-Q(y \mid z)\log P(y \mid z)$ with respect to $w_y$ (`\label{it4a}`,
-  `\label{it4b}`, `\label{it4}`).
+- `Papers.arxiv_2605_11870.datasetKLDiv`: dataset KL-divergence distillation objective
+  $J_{\mathrm{KL}}(Q \parallel P)$ (Eq. (2)), its entropy/cross-entropy decomposition,
+  non-negativity, and unique minimizer $Q = P$ (Eq. (7)).
+- `Papers.arxiv_2605_11870.hasGradientAt_gaussianPosterior` and
+  `Papers.arxiv_2605_11870.hasGradientAt_neg_mul_log_gaussianPosterior`: exact gradients of
+  $P(y \mid z)$ and $-Q(y \mid z)\log P(y \mid z)$ with respect to $w_y$ (Eqs. (3)–(5)).
 
 ## Source correspondence
 
-- `sec/S3Preliminaries.tex:6` (`p(\mathbf{z})`): `gaussianMixtureDensity_eq_one`
-- `sec/S3Preliminaries.tex:10-11` (`\label{it7a}`): `gaussianPosterior`
-- `sec/S3Preliminaries.tex:19-31` (`\label{it3}`): `datasetKLDiv`,
+- `sec/S3Preliminaries.tex:5-6` ($p(\mathbf{z})$): `gaussianMixtureDensity`,
+  `gaussianMixtureDensity_nonneg`, `integrable_gaussianMixtureDensity`,
+  `gaussianMixtureDensity_eq_one`
+- `sec/S3Preliminaries.tex:10-11` (Eq. (1)): `gaussianPosterior`,
+  `gaussianPosterior_eq_div_gaussianMixtureDensity`
+- `sec/S3Preliminaries.tex:19-31` (Eq. (2)): `datasetKLDiv`,
   `datasetKLDiv_eq_sum_log_sub_sum_log`, `datasetKLDiv_nonneg`
-- `sec/S3Preliminaries.tex:38-51` (`\label{it4a}`, `\label{it4b}`, `\label{it4}`):
+- `sec/S3Preliminaries.tex:38-51` (Eqs. (3)–(5)):
   `hasGradientAt_gaussianPosterior`, `hasGradientAt_neg_mul_log_gaussianPosterior`,
   `hasGradientAt_pointKLDiv_gaussianPosterior`
-- `sec/S3Preliminaries.tex:60-62` (`\label{it8}`): `softmaxPosterior`,
+- `sec/S3Preliminaries.tex:60-62` (Eq. (6)): `softmaxPosterior`,
   `gaussianPosterior_eq_softmaxPosterior`
-- `sec/S3Preliminaries.tex:67-68` (`\label{it7}`): `datasetKLDiv_eq_zero_iff`
+- `sec/S3Preliminaries.tex:67-68` (Eq. (7)): `datasetKLDiv_eq_zero_iff`
 
 ## Formalization notes
 
 Equations (4) and (5) (`sec/S3Preliminaries.tex:43-51`) carry an opposite sign
 (and omit the factor `2` from $\nabla_{w_y}\lVert z - w_y \rVert^2 = -2(z - w_y)$). See
 `README.md#formalization-notes` and `Papers/arxiv_2605_11870/Errata.lean`.
+In `gaussianPosterior_eq_softmaxPosterior`, the Gaussian-to-softmax factor of `2` from expanding
+$\lVert z - w_y \rVert^2$ is kept explicit by evaluating `gaussianPosterior` at temperature `2 * τ`
+to match `softmaxPosterior` at temperature `τ` (whereas Eq. (6) implicitly absorbs `2` into `τ`).
 -/
 
 namespace Papers.arxiv_2605_11870
@@ -107,8 +120,10 @@ section GaussianPosterior
 
 variable {E : Type*} [NormedAddCommGroup E] {κ : Type*} [Fintype κ]
 
-/-- Normalized Gaussian mixture density `(1 / β) * ∑ y, gaussianKernel τ w prior z y`, which equals
-`1` when `β` is the point partition function `∑ y, gaussianKernel τ w prior z y`. -/
+/-- Gaussian mixture density `p(z) = (1 / β) * ∑ y, gaussianKernel τ w prior z y`, where `β` is a
+constant scaling parameter (independent of `z`, equal to `√(π * τ) ^ d` on
+`EuclideanSpace ℝ (Fin d)`) ensuring that `p(z)` satisfies the axiomatic properties of a
+probability density (`0 ≤ p z` and `∫ z, p z = 1`). -/
 noncomputable def gaussianMixtureDensity (β τ : ℝ) (w : κ → E) (prior : κ → ℝ) (z : E) : ℝ :=
   β⁻¹ * ∑ y : κ, gaussianKernel τ w prior z y
 
@@ -117,14 +132,111 @@ lemma gaussianMixtureDensity_apply (β τ : ℝ) (w : κ → E) (prior : κ → 
     gaussianMixtureDensity β τ w prior z = β⁻¹ * ∑ y : κ, gaussianKernel τ w prior z y := by
   exact rfl
 
-/-- Normalization property of the Gaussian mixture density when `β` equals the positive partition
-sum `∑ y, gaussianKernel τ w prior z y`. -/
-theorem gaussianMixtureDensity_eq_one [Nonempty κ] {prior : κ → ℝ} (hprior : ∀ y, 0 < prior y)
-    (τ : ℝ) (w : κ → E) (z : E) :
-    gaussianMixtureDensity (∑ y : κ, gaussianKernel τ w prior z y) τ w prior z = 1 := by
-  have hsum : 0 < ∑ y : κ, gaussianKernel τ w prior z y :=
-    Finset.sum_pos (fun y _ ↦ gaussianKernel_pos hprior τ w z y) Finset.univ_nonempty
-  rw [gaussianMixtureDensity_apply, inv_mul_cancel₀ hsum.ne']
+lemma gaussianMixtureDensity_nonneg {β : ℝ} (hβ : 0 ≤ β) {prior : κ → ℝ}
+    (hprior : ∀ y, 0 ≤ prior y) (τ : ℝ) (w : κ → E) (z : E) :
+    0 ≤ gaussianMixtureDensity β τ w prior z :=
+  mul_nonneg (inv_nonneg.mpr hβ)
+    (Finset.sum_nonneg fun y _ ↦ gaussianKernel_nonneg hprior τ w z y)
+
+section DensityIntegral
+
+open MeasureTheory
+
+private lemma exp_neg_norm_sq_div_comp {d : ℕ} (τ : ℝ) (v : EuclideanSpace ℝ (Fin d))
+    (x : Fin d → ℝ) :
+    Real.exp (-(‖WithLp.toLp 2 x - v‖ ^ 2 / τ)) =
+      ∏ i : Fin d, Real.exp (-((x i - WithLp.ofLp v i) ^ 2 / τ)) := by
+  have hnorm : ‖WithLp.toLp 2 x - v‖ ^ 2 =
+      ∑ i : Fin d, (x i - WithLp.ofLp v i) ^ 2 := by
+    rw [EuclideanSpace.norm_sq_eq]
+    refine Finset.sum_congr rfl fun i _ ↦ ?_
+    simp [Real.norm_eq_abs, sq_abs]
+  rw [hnorm, Finset.sum_div, ← Finset.sum_neg_distrib, Real.exp_sum]
+
+private lemma integrable_exp_neg_norm_sq_div {d : ℕ} {τ : ℝ} (hτ : 0 < τ)
+    (v : EuclideanSpace ℝ (Fin d)) :
+    Integrable (fun z : EuclideanSpace ℝ (Fin d) ↦ Real.exp (-(‖z - v‖ ^ 2 / τ))) := by
+  let e : (Fin d → ℝ) ≃ᵐ EuclideanSpace ℝ (Fin d) := MeasurableEquiv.toLp 2 (Fin d → ℝ)
+  have hmp : MeasurePreserving e volume volume := PiLp.volume_preserving_toLp (Fin d)
+  have h1d : ∀ i : Fin d,
+      Integrable (fun t : ℝ ↦ Real.exp (-((t - WithLp.ofLp v i) ^ 2 / τ))) := by
+    intro i
+    have hbase : Integrable (fun t : ℝ ↦ Real.exp (-(t ^ 2 / τ))) := by
+      have h0 := integrable_exp_neg_mul_sq (one_div_pos.mpr hτ)
+      simpa only [neg_mul, one_div, inv_mul_eq_div] using h0
+    exact hbase.comp_sub_right (WithLp.ofLp v i)
+  have hprod : Integrable (fun x : Fin d → ℝ ↦ Real.exp (-(‖e x - v‖ ^ 2 / τ))) := by
+    have hpi := Integrable.fintype_prod h1d
+    refine hpi.congr (Filter.Eventually.of_forall fun x ↦ ?_)
+    exact (exp_neg_norm_sq_div_comp τ v x).symm
+  exact (hmp.integrable_comp_emb e.measurableEmbedding).mp hprod
+
+private lemma integral_exp_neg_norm_sq_div {d : ℕ} (τ : ℝ)
+    (v : EuclideanSpace ℝ (Fin d)) :
+    ∫ z : EuclideanSpace ℝ (Fin d), Real.exp (-(‖z - v‖ ^ 2 / τ)) =
+      Real.sqrt (Real.pi * τ) ^ d := by
+  let e : (Fin d → ℝ) ≃ᵐ EuclideanSpace ℝ (Fin d) := MeasurableEquiv.toLp 2 (Fin d → ℝ)
+  have hmp : MeasurePreserving e volume volume := PiLp.volume_preserving_toLp (Fin d)
+  rw [← hmp.integral_comp']
+  have hfun : (fun x : Fin d → ℝ ↦ Real.exp (-(‖e x - v‖ ^ 2 / τ))) =
+      fun x ↦ ∏ i : Fin d, Real.exp (-((x i - WithLp.ofLp v i) ^ 2 / τ)) :=
+    funext (exp_neg_norm_sq_div_comp τ v)
+  rw [hfun, integral_fin_nat_prod_volume_eq_prod (E := fun _ ↦ ℝ)
+    (fun i t ↦ Real.exp (-((t - WithLp.ofLp v i) ^ 2 / τ)))]
+  have h1d : ∀ i : Fin d,
+      ∫ t : ℝ, Real.exp (-((t - WithLp.ofLp v i) ^ 2 / τ)) = Real.sqrt (Real.pi * τ) := by
+    intro i
+    rw [integral_sub_right_eq_self (fun t : ℝ ↦ Real.exp (-(t ^ 2 / τ))) (WithLp.ofLp v i)]
+    have hgauss : ∫ t : ℝ, Real.exp (-(1 / τ) * t ^ 2) = Real.sqrt (Real.pi / (1 / τ)) :=
+      integral_gaussian (1 / τ)
+    simpa only [neg_mul, one_div, inv_mul_eq_div, div_inv_eq_mul] using hgauss
+  simp [h1d]
+
+/-- Integrability of the Gaussian mixture density `gaussianMixtureDensity β τ w prior` over
+`EuclideanSpace ℝ (Fin d)` for positive temperature `0 < τ`. -/
+theorem integrable_gaussianMixtureDensity {d : ℕ} (β : ℝ) {τ : ℝ}
+    (hτ : 0 < τ) (w : κ → EuclideanSpace ℝ (Fin d)) (prior : κ → ℝ) :
+    Integrable (gaussianMixtureDensity β τ w prior) := by
+  have hsum : Integrable (fun z : EuclideanSpace ℝ (Fin d) ↦
+      ∑ y : κ, gaussianKernel τ w prior z y) :=
+    integrable_finsetSum Finset.univ fun y _ ↦
+      (integrable_exp_neg_norm_sq_div hτ (w y)).const_mul (prior y)
+  change Integrable (fun z : EuclideanSpace ℝ (Fin d) ↦
+    β⁻¹ * ∑ y : κ, gaussianKernel τ w prior z y)
+  exact hsum.const_mul β⁻¹
+
+/-- Normalization property of the Gaussian mixture density (`sec/S3Preliminaries.tex:5-6`): on
+`EuclideanSpace ℝ (Fin d)`, for `0 < τ` and cluster priors summing to `1`, choosing the constant
+scaling parameter `β = √(π * τ) ^ d` ensures `∫ z, gaussianMixtureDensity β τ w prior z = 1`. -/
+theorem gaussianMixtureDensity_eq_one {d : ℕ} {τ : ℝ} (hτ : 0 < τ)
+    (w : κ → EuclideanSpace ℝ (Fin d)) {prior : κ → ℝ} (hprior_sum : ∑ y : κ, prior y = 1) :
+    ∫ z : EuclideanSpace ℝ (Fin d),
+      gaussianMixtureDensity (Real.sqrt (Real.pi * τ) ^ d) τ w prior z = 1 := by
+  have hβ_pos : 0 < Real.sqrt (Real.pi * τ) ^ d :=
+    pow_pos (Real.sqrt_pos.mpr (mul_pos Real.pi_pos hτ)) d
+  have hker : ∀ y ∈ (Finset.univ : Finset κ),
+      Integrable (fun z : EuclideanSpace ℝ (Fin d) ↦ gaussianKernel τ w prior z y) := fun y _ ↦
+    (integrable_exp_neg_norm_sq_div hτ (w y)).const_mul (prior y)
+  simp only [gaussianMixtureDensity, integral_const_mul]
+  rw [integral_finsetSum Finset.univ hker]
+  have hterm : ∀ y : κ, ∫ z : EuclideanSpace ℝ (Fin d), gaussianKernel τ w prior z y =
+      prior y * Real.sqrt (Real.pi * τ) ^ d := by
+    intro y
+    simp only [gaussianKernel_apply, integral_const_mul, integral_exp_neg_norm_sq_div τ (w y)]
+  simp only [hterm, ← Finset.sum_mul, hprior_sum, one_mul, inv_mul_cancel₀ hβ_pos.ne']
+
+example :
+    let w : Fin 2 → EuclideanSpace ℝ (Fin 2) := ![!₂[1, 0], !₂[-1, 0]]
+    let prior : Fin 2 → ℝ := fun _ ↦ (2 : ℝ)⁻¹
+    (∀ z, 0 ≤ gaussianMixtureDensity (Real.sqrt (Real.pi * 1) ^ 2) 1 w prior z) ∧
+      Integrable (gaussianMixtureDensity (Real.sqrt (Real.pi * 1) ^ 2) 1 w prior) ∧
+      ∫ z : EuclideanSpace ℝ (Fin 2),
+        gaussianMixtureDensity (Real.sqrt (Real.pi * 1) ^ 2) 1 w prior z = 1 := by
+  refine ⟨fun z ↦ gaussianMixtureDensity_nonneg (by positivity) (fun _ ↦ by norm_num) 1 _ z,
+    integrable_gaussianMixtureDensity _ one_pos _ _,
+    gaussianMixtureDensity_eq_one one_pos _ (by simp)⟩
+
+end DensityIntegral
 
 /-- Student cluster assignment posterior under an isotropic Gaussian mixture model:
 `P(y | z) = gaussianKernel τ w prior z y / ∑ j, gaussianKernel τ w prior z j`. -/
@@ -141,6 +253,16 @@ lemma gaussianPosterior_apply (τ : ℝ) (w : κ → E) (prior : κ → ℝ) (z 
     gaussianPosterior τ w prior z y =
       gaussianKernel τ w prior z y / ∑ j : κ, gaussianKernel τ w prior z j := by
   exact rfl
+
+/-- Bayes' rule linking `gaussianMixtureDensity` and `gaussianPosterior`: for any nonzero scaling
+constant `β ≠ 0`, `β⁻¹` cancels between the scaled cluster density and the mixture density `p(z)`.
+-/
+theorem gaussianPosterior_eq_div_gaussianMixtureDensity {β : ℝ} (hβ : β ≠ 0) (τ : ℝ)
+    (w : κ → E) (prior : κ → ℝ) (z : E) (y : κ) :
+    gaussianPosterior τ w prior z y =
+      (β⁻¹ * gaussianKernel τ w prior z y) / gaussianMixtureDensity β τ w prior z := by
+  rw [gaussianMixtureDensity_apply, gaussianPosterior_apply,
+    mul_div_mul_left _ _ (inv_ne_zero hβ)]
 
 lemma gaussianPosterior_nonneg {prior : κ → ℝ} (hprior : ∀ y, 0 ≤ prior y)
     (τ : ℝ) (w : κ → E) (z : E) (y : κ) :

@@ -62,14 +62,14 @@ axioms.
 `main.tex` (`arXiv:2604.05813v1`):
 - Section 4, topologies, bases, product embedding, and $\tau_p \subseteq \tau_{pr} \subseteq \tau_u$
   (lines 1367–1388).
-- Section 4, Remark 4.1 (`\label{p=pr}`, lines 1392–1394) and non-universal retracts
+- Section 4, Remark 4.1 (lines 1392–1394) and non-universal retracts
   (lines 1397–1399).
-- Section 4, Theorem 4.4 (`\label{dp}`, lines 1506–1529).
+- Section 4, Theorem 4.4 (lines 1506–1529).
 - Section 4, Proposition 4.6 (lines 1546–1557).
-- Section 4, Proposition 4.7 (`\label{noa}`, lines 1562–1569) and Corollary 4.8 (lines 1571–1577).
+- Section 4, Proposition 4.7 (lines 1562–1569) and Corollary 4.8 (lines 1571–1577).
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2604_05813
 
@@ -565,8 +565,8 @@ theorem exists_separable_bounded_nonuniversal_retract :
 
 /-- Conjugation $R \mapsto I \circ R \circ I^{-1}$ of a $1$-Lipschitz retraction by a surjective
 autoisometry $I : \mathbb{U} \simeq_i \mathbb{U}$. -/
-noncomputable def conjRetraction (I : CompleteUrysohn ≃ᵢ CompleteUrysohn) (R : LipschitzRetraction)
-    :
+@[expose] noncomputable def conjRetraction (I : CompleteUrysohn ≃ᵢ CompleteUrysohn)
+    (R : LipschitzRetraction) :
     LipschitzRetraction where
   toFun x := I (R (I.symm x))
   lipschitz' := by
@@ -583,33 +583,39 @@ lemma conjRetraction_apply (I : CompleteUrysohn ≃ᵢ CompleteUrysohn) (R : Lip
 @[simp]
 lemma conjRetraction_refl (R : LipschitzRetraction) :
     conjRetraction (IsometryEquiv.refl CompleteUrysohn) R = R := by
-  ext x; rfl
+  ext x
+  exact (rfl : conjRetraction (IsometryEquiv.refl CompleteUrysohn) R x = R x)
 
 lemma conjRetraction_trans (I J : CompleteUrysohn ≃ᵢ CompleteUrysohn) (R : LipschitzRetraction) :
     conjRetraction (I.trans J) R = conjRetraction J (conjRetraction I R) := by
-  ext x; rfl
+  ext x
+  exact (rfl : conjRetraction (I.trans J) R x = conjRetraction J (conjRetraction I R) x)
 
 @[simp]
 lemma conjRetraction_symm_apply (I : CompleteUrysohn ≃ᵢ CompleteUrysohn) (R : LipschitzRetraction) :
     conjRetraction I.symm (conjRetraction I R) = R := by
-  ext x; simp
+  ext x
+  exact (by simp : conjRetraction I.symm (conjRetraction I R) x = R x)
 
 @[simp]
 lemma conjRetraction_apply_symm (I : CompleteUrysohn ≃ᵢ CompleteUrysohn) (R : LipschitzRetraction) :
     conjRetraction I (conjRetraction I.symm R) = R := by
-  ext x; simp
+  ext x
+  exact (by simp : conjRetraction I (conjRetraction I.symm R) x = R x)
 
 /-- The retract of $I \circ R \circ I^{-1}$ is $I[R[\mathbb{U}]]$. -/
 theorem range_conjRetraction (I : CompleteUrysohn ≃ᵢ CompleteUrysohn) (R : LipschitzRetraction) :
     Set.range (conjRetraction I R) = I '' Set.range R :=
-  range_eq_image_of_isometryEquiv_comm I fun x ↦ by simp
+  range_eq_image_of_isometryEquiv_comm I fun x ↦ by
+    rw [conjRetraction_apply I R, I.symm_apply_apply]
 
 /-- Conjugation transforms $D_R$ via $D_{I \circ R \circ I^{-1}}(x) = D_R(I^{-1}(x))$. -/
 theorem retractDist_conjRetraction (I : CompleteUrysohn ≃ᵢ CompleteUrysohn)
     (R : LipschitzRetraction)
     (x : CompleteUrysohn) :
     retractDist (conjRetraction I R) x = retractDist R (I.symm x) :=
-  (retractDist_isometry_conj I.symm (fun y ↦ by simp) x).symm
+  (retractDist_isometry_conj I.symm
+    (fun y ↦ by rw [conjRetraction_apply I R, I.symm_apply_apply]) x).symm
 
 /-- Conjugation by an autoisometry preserves `UniversalRetractionSet`. -/
 theorem conjRetraction_mem_universalRetractionSet_iff {I : CompleteUrysohn ≃ᵢ CompleteUrysohn}
@@ -693,19 +699,19 @@ noncomputable def conjRetractionHomeomorph {τ : TopologicalSpace LipschitzRetra
   continuous_invFun := continuous_conjRetraction_of_mem_family hτ I.symm
 
 /-- Conjugation homeomorphism in `pointwiseTopology`. -/
-noncomputable def conjRetractionHomeomorph_pointwise (I : CompleteUrysohn ≃ᵢ CompleteUrysohn) :
+noncomputable def conjRetractionHomeomorphPointwise (I : CompleteUrysohn ≃ᵢ CompleteUrysohn) :
     @Homeomorph LipschitzRetraction LipschitzRetraction pointwiseTopology pointwiseTopology :=
   conjRetractionHomeomorph (Or.inl rfl) I
 
 /-- Conjugation homeomorphism in `pointwiseRetractTopology`. -/
-noncomputable def conjRetractionHomeomorph_pointwiseRetract (I : CompleteUrysohn ≃ᵢ CompleteUrysohn)
-    :
+noncomputable def conjRetractionHomeomorphPointwiseRetract
+    (I : CompleteUrysohn ≃ᵢ CompleteUrysohn) :
     @Homeomorph LipschitzRetraction LipschitzRetraction
       pointwiseRetractTopology pointwiseRetractTopology :=
   conjRetractionHomeomorph (Or.inr (Or.inl rfl)) I
 
 /-- Conjugation homeomorphism in `uniformTopology`. -/
-noncomputable def conjRetractionHomeomorph_uniform (I : CompleteUrysohn ≃ᵢ CompleteUrysohn) :
+noncomputable def conjRetractionHomeomorphUniform (I : CompleteUrysohn ≃ᵢ CompleteUrysohn) :
     @Homeomorph LipschitzRetraction LipschitzRetraction uniformTopology uniformTopology :=
   conjRetractionHomeomorph (Or.inr (Or.inr rfl)) I
 
@@ -737,7 +743,7 @@ noncomputable def conjFixedRetractHomeomorph {τ : TopologicalSpace LipschitzRet
       exact (continuous_conjRetraction_of_mem_family hτ I.symm).comp hdom }
 
 /-- Fixed-retract slice conjugation homeomorphism in `pointwiseTopology`. -/
-noncomputable def conjFixedRetractHomeomorph_pointwise (I : CompleteUrysohn ≃ᵢ CompleteUrysohn)
+noncomputable def conjFixedRetractHomeomorphPointwise (I : CompleteUrysohn ≃ᵢ CompleteUrysohn)
     {F₁ F₂ : Set CompleteUrysohn} (hF : I '' F₁ = F₂) :
     @Homeomorph (FixedRetractSet F₁) (FixedRetractSet F₂)
       (subspaceTopology pointwiseTopology (FixedRetractSet F₁))
@@ -745,7 +751,7 @@ noncomputable def conjFixedRetractHomeomorph_pointwise (I : CompleteUrysohn ≃�
   conjFixedRetractHomeomorph (Or.inl rfl) I hF
 
 /-- Fixed-retract slice conjugation homeomorphism in `pointwiseRetractTopology`. -/
-noncomputable def conjFixedRetractHomeomorph_pointwiseRetract
+noncomputable def conjFixedRetractHomeomorphPointwiseRetract
     (I : CompleteUrysohn ≃ᵢ CompleteUrysohn) {F₁ F₂ : Set CompleteUrysohn} (hF : I '' F₁ = F₂) :
     @Homeomorph (FixedRetractSet F₁) (FixedRetractSet F₂)
       (subspaceTopology pointwiseRetractTopology (FixedRetractSet F₁))
@@ -753,7 +759,7 @@ noncomputable def conjFixedRetractHomeomorph_pointwiseRetract
   conjFixedRetractHomeomorph (Or.inr (Or.inl rfl)) I hF
 
 /-- Fixed-retract slice conjugation homeomorphism in `uniformTopology`. -/
-noncomputable def conjFixedRetractHomeomorph_uniform (I : CompleteUrysohn ≃ᵢ CompleteUrysohn)
+noncomputable def conjFixedRetractHomeomorphUniform (I : CompleteUrysohn ≃ᵢ CompleteUrysohn)
     {F₁ F₂ : Set CompleteUrysohn} (hF : I '' F₁ = F₂) :
     @Homeomorph (FixedRetractSet F₁) (FixedRetractSet F₂)
       (subspaceTopology uniformTopology (FixedRetractSet F₁))
@@ -790,7 +796,7 @@ theorem exists_universalRetraction_eq_on_finset (T : LipschitzRetraction)
     have hIx : I x = i_bar x := hI_ext ⟨x, hxZ⟩
     rw [retractDist_conjRetraction, I.symm_symm, hIx, ← hi_dist x]
 
-/-- **Theorem 4.4 (`\label{dp}`, $\tau_{pr}$ part)**: $\mathcal{U}(\mathbb{U})$ is dense in
+/-- **Theorem 4.4 ($\tau_{pr}$ part)**: $\mathcal{U}(\mathbb{U})$ is dense in
 $(\mathcal{R}(\mathbb{U}), \tau_{pr})$. -/
 theorem dense_universalRetractionSet_pointwiseRetract :
     @Dense _ pointwiseRetractTopology UniversalRetractionSet := by
@@ -804,7 +810,7 @@ theorem dense_universalRetractionSet_pointwiseRetract :
   rw [hS_eq x hx, hS_dist x hx, dist_self, sub_self, abs_zero]
   exact ⟨hε, hε⟩
 
-/-- **Theorem 4.4 (`\label{dp}`, $\tau_p$ part)**: $\mathcal{U}(\mathbb{U})$ is dense in
+/-- **Theorem 4.4 ($\tau_p$ part)**: $\mathcal{U}(\mathbb{U})$ is dense in
 $(\mathcal{R}(\mathbb{U}), \tau_p)$. -/
 theorem dense_universalRetractionSet_pointwise :
     @Dense _ pointwiseTopology UniversalRetractionSet := by

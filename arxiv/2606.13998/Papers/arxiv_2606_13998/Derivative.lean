@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Shingyu Leung, "Analytic First Derivatives
-   of SIDER Interpolation", arXiv:2606.13998v2, https://arxiv.org/abs/2606.13998v2. Original paper
+   of SIDER Interpolation", arXiv:2606.13998v1, https://arxiv.org/abs/2606.13998v1. Original paper
    copyright (c) 2026 Shingyu Leung, licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical

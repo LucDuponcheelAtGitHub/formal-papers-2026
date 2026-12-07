@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Jinshi Fu, Li Gao, Sang-Jun Park, "A
-   solution to 2-copy distillability of Werner states", arXiv:2607.21367 (v1),
+   solution to 2-copy distillability of Werner states", arXiv:2607.21367 (v3),
    https://arxiv.org/abs/2607.21367. Public domain dedication under CC0 1.0
    (https://creativecommons.org/publicdomain/zero/1.0/), provided without warranties (see
    https://creativecommons.org/publicdomain/zero/1.0/legalcode). Modifications: formalized in
@@ -23,7 +23,7 @@ import TauCeti.Analysis.Matrix.SingularValues
 # Symmetric Subspace Estimates and the $S(2)$-Norm of the Tensor Antisymmetric Projection
 
 This module formalizes Section 2 of *A solution to 2-copy distillability of Werner states*
-(`arXiv:2607.21367v1`) by Jinshi Fu, Li Gao, and Sang-Jun Park:
+(`arXiv:2607.21367v3`) by Jinshi Fu, Li Gao, and Sang-Jun Park:
 * Symmetric Schmidt decomposition (`exists_orthonormal_schmidt_of_mem_symmSubspace`): every vector
   $\psi \in E \vee E$ in the symmetric tensor square of an $n$-dimensional complex inner product
   space $E$ admits an orthonormal basis $\{v_i\}_{i=0}^{n-1}$ and nonnegative antitone singular

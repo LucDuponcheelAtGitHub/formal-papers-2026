@@ -25,19 +25,24 @@ inverse matrices* (`arXiv:2609.04433v1`).
 
 ## Main declarations
 
-- `Papers.arxiv_2609_04433.newtonSchulzEfficiencyIndex_eq_sqrt_two` and
-  `Papers.arxiv_2609_04433.hyperpowerEfficiencyIndex_four_eq`: `EI_{NS} = EI_{HP4} = √2`.
-- `Papers.arxiv_2609_04433.hyperpowerEfficiencyIndex_strictAntiOn`: strict decrease of
+- `Papers.arxiv_2609_04433.newtonSchulzEfficiencyIndex_eq_sqrt_two`,
+  `Papers.arxiv_2609_04433.hyperpowerEfficiencyIndex_four_eq`, and
+  `Papers.arxiv_2609_04433.ctmUnconditionalEfficiencyIndex_eq`:
+  `EI_{NS} = EI_{HP4} = 4^(1 / 4) = √2`.
+- `Papers.arxiv_2609_04433.hyperpowerEfficiencyIndex_two_lt_three` and
+  `Papers.arxiv_2609_04433.hyperpowerEfficiencyIndex_strictAntiOn`:
+  `2^(1 / 2) < 3^(1 / 3)` (monotonicity fails at `p = 2`) and strict decrease of
   `p ↦ p^(1 / p)` for `p ≥ 3`.
 - `Papers.arxiv_2609_04433.hyperpowerEfficiencyIndex_lt_ctmEfficiencyIndex`: proof that
-  `EI_{CTM} = 6^(1 / 4) > p^(1 / p)` for every integer `p ≥ 2`.
+  `EI_{CTM} = 6^(1 / 4) > p^(1 / p)` for every integer `p ≥ 2` (conditional on the `p = 6`
+  convergence regime).
 - `Papers.arxiv_2609_04433.isFixedPt_ctmRationalMap_iff`: classification of all real fixed
   points of `T(x) = -((-2 + x) x (3 - 6x + 7x² - 4x³ + x⁴))` as `{0, 1}`.
 - `Papers.arxiv_2609_04433.isSuperattractingFixedPt_ctmRationalMap_one`,
   `Papers.arxiv_2609_04433.isRepellingFixedPt_ctmRationalMap_zero`, and
-  `isSuperattractingFixedPt_ctmInversionMap_zero`: Theorem 3 classifying `x = 1` as
-  superattracting, `x = 0` as a repelling strange
-  fixed point (`|T'(0)| = 6 > 1`), and `x = ∞` (via `In(x) = 1 / T(1 / x)`) as superattracting.
+  `isSuperattractingFixedPt_ctmInversionMap_zero`: Theorem 4.2 (`ex_article.tex:235-237`)
+  classifying `x = 1` as superattracting, `x = 0` as a repelling strange fixed point
+  (`|T'(0)| = 6 > 1`), and `x = ∞` (via `In(x) = 1 / T(1 / x)`) as superattracting.
 - `Papers.arxiv_2609_04433.attractingBasin_ctmRationalMap_one`,
   `Papers.arxiv_2609_04433.fatouSet_ctmComplexMap`, and
   `Papers.arxiv_2609_04433.juliaSet_ctmComplexMap`: exact basin of attraction `(0, 2)` on `ℝ`
@@ -45,23 +50,33 @@ inverse matrices* (`arXiv:2609.04433v1`).
 
 ## Source correspondence
 
-- Equations `(10)`–`(11)`: `newtonSchulzEfficiencyIndex_eq_sqrt_two`,
-  `hyperpowerEfficiencyIndex_four_eq`, `hyperpowerEfficiencyIndex_strictAntiOn`,
+- Eq. `(3.1)`–`(3.3)` (`ex_article.tex:180-194`): `newtonSchulzEfficiencyIndex_eq_sqrt_two`,
+  `hyperpowerEfficiencyIndex_four_eq`, `ctmUnconditionalEfficiencyIndex_eq`,
+  `hyperpowerEfficiencyIndex_two_lt_three`, `hyperpowerEfficiencyIndex_strictAntiOn`,
   `hyperpowerEfficiencyIndex_lt_ctmEfficiencyIndex`.
-- Theorem 3 (`\label{theo5}`, equation `(12)` `\label{R}`): `ctmRationalMap_eq_one_sub_pow`,
-  `isFixedPt_ctmRationalMap_iff`, `deriv_ctmRationalMap`,
+- Theorem 4.2 (`ex_article.tex:235-237`, Eq. `(4.1)` at `ex_article.tex:230-232`):
+  `ctmRationalMap_eq_one_sub_pow`, `isFixedPt_ctmRationalMap_iff`, `deriv_ctmRationalMap`,
   `isSuperattractingFixedPt_ctmRationalMap_one`, `isRepellingFixedPt_ctmRationalMap_zero`,
   `ctmInversionMap_eq_inv_ctmRationalMap_inv`, `isSuperattractingFixedPt_ctmInversionMap_zero`.
-- Section 4 critical points and basins:
+- Section 4 critical points and basins (`ex_article.tex:253-264`):
   `deriv_ctmRationalMap_eq_zero_iff`, `attractingBasin_ctmRationalMap_one`,
   `tendsto_abs_ctmRationalMap_iterate_atTop`, `fatouSet_ctmComplexMap`,
   `juliaSet_ctmComplexMap`, `attractingBasin_ctmComplexMap_one`.
 
 ## Formalization Notes
 
-None in Sections 3–4; note that the cited classical Fatou–Julia theorem serves
-as prose context and is not needed for Theorem 3, while the complete basin and
-Fatou/Julia characterization for `T` is proved unconditionally here.
+- Section 3 (`ex_article.tex:189`) asserts that `EI_{HPp} = p^(1 / p)` monotonically decreases as
+  `p` increases. In fact `2^(1 / 2) < 3^(1 / 3)` (`hyperpowerEfficiencyIndex_two_lt_three`, since
+  `2³ = 8 < 9 = 3²`) and `4^(1 / 4) = 2^(1 / 2)` (`hyperpowerEfficiencyIndex_four_eq`), so strict
+  monotonicity holds only for `p ≥ 3` (`hyperpowerEfficiencyIndex_strictAntiOn`).
+- Section 3 (`ex_article.tex:191-194`, Eq. `(3.3)`) sets `EI_{CTM} = 6^(1 / 4)` using `p = 6`
+  from Theorem 2.1. As proved in `OrderAndErrata.lean`, `p = 6` holds conditionally when
+  `ν_k I = R_k²` (such as `1 × 1` real residuals), whereas for general matrix dimension `n ≥ 2`
+  the unconditional convergence order is `p = 4`, giving unconditional efficiency index
+  `4^(1 / 4) = √2 = EI_{HP4} = EI_{NS}` (`ctmUnconditionalEfficiencyIndex_eq`).
+- In Section 4, the cited classical Fatou–Julia theorem (Theorem 4.1, `ex_article.tex:223-225`)
+  serves as prose context and is not needed for Theorem 4.2, while the complete basin and
+  Fatou/Julia characterization for `T` is proved unconditionally here.
 -/
 
 public section
@@ -87,6 +102,25 @@ theorem hyperpowerEfficiencyIndex_four_eq :
   rw [h4, ← Real.rpow_mul (by norm_num)]
   norm_num
 
+/-- In the general matrix regime (`n ≥ 2`), where unconditional convergence order is `p = 4`
+at cost `M = 4`, the CTM efficiency index `4^(1 / 4)` equals `EI_{NS} = EI_{HP4} = √2`. -/
+theorem ctmUnconditionalEfficiencyIndex_eq :
+    ctmUnconditionalEfficiencyIndex = newtonSchulzEfficiencyIndex := by
+  rw [ctmUnconditionalEfficiencyIndex_def]
+  simpa [hyperpowerEfficiencyIndex_def] using hyperpowerEfficiencyIndex_four_eq
+
+/-- Counterexample to decreasing monotonicity at `p = 2`: `2^(1 / 2) < 3^(1 / 3)`
+(since `2³ = 8 < 9 = 3²`). -/
+theorem hyperpowerEfficiencyIndex_two_lt_three :
+    hyperpowerEfficiencyIndex 2 < hyperpowerEfficiencyIndex 3 := by
+  rw [hyperpowerEfficiencyIndex_def, hyperpowerEfficiencyIndex_def,
+    ostrowskiEfficiencyIndex_def, ostrowskiEfficiencyIndex_def]
+  have h6 : (0 : ℝ) < 6 := by norm_num
+  rw [← Real.rpow_lt_rpow_iff (Real.rpow_nonneg (by norm_num) _)
+    (Real.rpow_nonneg (by norm_num) _) h6]
+  rw [← Real.rpow_mul (by norm_num), ← Real.rpow_mul (by norm_num)]
+  norm_num
+
 private lemma four_pow_lt_six_pow (p : ℕ) (hp : 2 ≤ p) : p ^ 4 < 6 ^ p := by
   induction p, hp using Nat.le_induction with
   | base => norm_num
@@ -100,8 +134,10 @@ private lemma four_pow_lt_six_pow (p : ℕ) (hp : 2 ≤ p) : p ^ 4 < 6 ^ p := by
     rw [pow_succ' 6 k]
     linarith
 
-/-- For every integer order `p ≥ 2`, the CTM efficiency index `6^(1 / 4)` strictly exceeds the
-`p`-th order Hyperpower efficiency index `p^(1 / p)`. -/
+/-- For every integer order `p ≥ 2`, the conditional `p = 6` CTM efficiency index
+`ctmEfficiencyIndex = 6^(1 / 4)` strictly exceeds the `p`-th order Hyperpower efficiency index
+`p^(1 / p)`. Note that `p = 6` requires the balanced residual condition `ν_k I = R_k²` (for
+unconditional `n ≥ 2` matrix order `p = 4`, see `ctmUnconditionalEfficiencyIndex_eq`). -/
 theorem hyperpowerEfficiencyIndex_lt_ctmEfficiencyIndex {p : ℕ} (hp : 2 ≤ p) :
     hyperpowerEfficiencyIndex p < ctmEfficiencyIndex := by
   rw [hyperpowerEfficiencyIndex_def, ctmEfficiencyIndex_def,
@@ -176,7 +212,9 @@ private lemma pow_lt_pow_of_three_le {p q : ℕ} (hp : 3 ≤ p) (hpq : p < q) :
     rw [pow_succ' p k]
     linarith
 
-/-- The Hyperpower efficiency index `p ↦ p^(1 / p)` is strictly decreasing for `p ≥ 3`. -/
+/-- The Hyperpower efficiency index `p ↦ p^(1 / p)` is strictly decreasing for `p ≥ 3`
+(note that `2^(1 / 2) < 3^(1 / 3)`, see `hyperpowerEfficiencyIndex_two_lt_three`, so
+monotonicity fails at `p = 2`). -/
 theorem hyperpowerEfficiencyIndex_strictAntiOn :
     StrictAntiOn (fun p : ℕ ↦ hyperpowerEfficiencyIndex p) {p : ℕ | 3 ≤ p} := by
   intro p hp q hq hpq
@@ -291,7 +329,8 @@ theorem deriv_ctmRationalMap_eq_zero_iff (x : ℝ) :
   · rintro rfl
     norm_num
 
-/-- Theorem 3 (`\label{theo5}`, part 1): `x = 1` is a superattracting fixed point of `T`. -/
+/-- Theorem 4.2 (`ex_article.tex:235-237`, part 1): `x = 1` is a superattracting fixed point
+of `T`. -/
 theorem isSuperattractingFixedPt_ctmRationalMap_one :
     Dynamics.IsSuperattractingFixedPt ctmRationalMap 1 := by
   rw [Dynamics.isSuperattractingFixedPt_iff]
@@ -300,8 +339,8 @@ theorem isSuperattractingFixedPt_ctmRationalMap_one :
   rw [deriv_ctmRationalMap]
   norm_num
 
-/-- Theorem 3 (`\label{theo5}`, part 2): `x = 0` is a repulsive strange fixed point of `T`
-with `|T'(0)| = 6 > 1`. -/
+/-- Theorem 4.2 (`ex_article.tex:235-237`, part 2): `x = 0` is a repulsive strange fixed point
+of `T` with `|T'(0)| = 6 > 1`. -/
 theorem isRepellingFixedPt_ctmRationalMap_zero :
     Dynamics.IsRepellingFixedPt ctmRationalMap 0 := by
   rw [Dynamics.isRepellingFixedPt_iff]
@@ -356,8 +395,8 @@ theorem hasDerivAt_ctmInversionMap_zero :
   rw [ctmInversionMap_def, isFixedPt_ctmInversionMap_zero, zero_add, sub_zero, smul_eq_mul]
   field_simp [ht0]
 
-/-- Theorem 3 (`\label{theo5}`, part 3): `0` is a superattracting fixed point of the chart
-`In(x) = 1 / T(1 / x)` at infinity (`|In'(0)| = 0`). -/
+/-- Theorem 4.2 (`ex_article.tex:235-237`, part 3): `0` is a superattracting fixed point of the
+chart `In(x) = 1 / T(1 / x)` at infinity (`|In'(0)| = 0`). -/
 theorem isSuperattractingFixedPt_ctmInversionMap_zero :
     Dynamics.IsSuperattractingFixedPt ctmInversionMap 0 := by
   rw [Dynamics.isSuperattractingFixedPt_iff]

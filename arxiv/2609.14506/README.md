@@ -1,5 +1,7 @@
 # Bootstrap-Calibrated Spectral Divergence Tests for Online Detection of Covariance Matrix Changes (`arXiv:2609.14506v1`)
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 ## Formalization Notes
 
 All formalization notes below refer to the compiled LaTeX source `main.tex` of **Mehmet Sıddık Çadırcı and Martin Singull**, *Bootstrap-Calibrated Spectral Divergence Tests for Online Detection of Covariance Matrix Changes*, `arXiv:2609.14506v1`.

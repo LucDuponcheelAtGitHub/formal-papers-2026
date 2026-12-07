@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Jiangdong Ai, Yizhe Ji, Xiaopan Lian, Kun
    Yang, "Effect of edge-stretching on Steklov eigenvalues and sharp Steklov eigenvalue bounds
-   on leaf--boundary trees", arXiv:2603.26251v2, https://arxiv.org/abs/2603.26251. Original paper
+   on leaf--boundary trees", arXiv:2603.26251v1, https://arxiv.org/abs/2603.26251. Original paper
    copyright (c) 2026 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -20,7 +20,7 @@ public import Papers.arxiv_2603_26251.DirichletToNeumann
 This module formalizes the level-regular tree carrier and boundary API (Definition 1.5), the
 symmetric branch harmonic potential and normal-derivative flux formula (Lemma 2.7, Eq. (13)), and
 the individual zero-sum subtree Steklov eigenfunctions (Eq. (7)) in Section 2.3
-(`final2.tex:253-322, 483-527`) of `arXiv:2603.26251v2`.
+(`final2.tex:253-322, 483-527`) of `arXiv:2603.26251v1`.
 
 ## Main declarations
 

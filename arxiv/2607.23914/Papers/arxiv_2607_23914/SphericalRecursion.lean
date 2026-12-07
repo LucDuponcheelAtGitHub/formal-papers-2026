@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Apratim Dey, "The Phase Transition in
-   Online PCA Depends on $n/d\log(d)$, not $n/d$", arXiv:2607.23914 (v1),
+   Online PCA Depends on $n/d\log(d)$, not $n/d$", arXiv:2607.23914 (v2),
    https://arxiv.org/abs/2607.23914. Original paper copyright (c) 2026 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -27,7 +27,7 @@ import TauCeti.Probability.Distributions.Gaussian.PolynomialMemLp
 One-step and repaired unfolded overlap recursions, past-independent polynomial envelopes,
 uniform-in-$(d, k)$ moment bounds of all orders, and the streaming martingale difference property
 for spherical Oja's algorithm in Apratim Dey, *The Phase Transition in Online PCA Depends on
-$n/d\log(d)$, not $n/d$* (`arXiv:2607.23914v1`).
+$n/d\log(d)$, not $n/d$* (`arXiv:2607.23914v2`).
 
 ## Main declarations
 
@@ -57,7 +57,7 @@ $n/d\log(d)$, not $n/d$* (`arXiv:2607.23914v1`).
 
 ## Formalization Notes
 
-In `arXiv:2607.23914v1` (`sections/proofs.tex`, `eqn:BAGJ_rho_recursion_unfolded`), the unfolded
+In `arXiv:2607.23914v2` (`sections/proofs.tex`, `eqn:BAGJ_rho_recursion_unfolded`), the unfolded
 remainder sum omits the geometric factor $c_d^{n - k}$. `sphericalOjaOverlap_unfolded`,
 `sphericalOjaOverlap_unfolded_zero`, and `lemma_BAGJ_recursion` establish the repaired identity
 with exact weight $c_d^{n - 1 - k}$ (zero-based indexing), and `sphericalOjaMartingaleDiff`

@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Steven J. Miller, Dimitrios Nikolakopoulos,
    Anitha Srinivasan, "Fibonacci Numbers and Vieta Jumping for a Rational Diophantine Equation",
-   arXiv:2605.19083 (v1), https://arxiv.org/abs/2605.19083. Original paper copyright (c) 2026 the
+   arXiv:2605.19083 (v2), https://arxiv.org/abs/2605.19083. Original paper copyright (c) 2026 the
    author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided
    without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
    Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
@@ -25,7 +25,7 @@ import Mathlib.Tactic.Ring
 
 Formalization of Section 3 (`k = 3` and `k = 4`) and Theorem 1.2
 from Steven J. Miller, Dimitrios Nikolakopoulos, and Anitha Srinivasan, *"Fibonacci Numbers and
-Vieta Jumping for a Rational Diophantine Equation"* (`arXiv:2605.19083v1`,
+Vieta Jumping for a Rational Diophantine Equation"* (`arXiv:2605.19083v2`,
 `FibNumbVietaJumpRatDiophEq_MNS_v10.tex`, lines 170–184 and 591–874), under standard Lean axioms.
 
 ## Main declarations
@@ -54,7 +54,7 @@ Vieta Jumping for a Rational Diophantine Equation"* (`arXiv:2605.19083v1`,
 
 ## Source correspondence
 
-* `FibNumbVietaJumpRatDiophEq_MNS_v10.tex` (`arXiv:2605.19083v1`):
+* `FibNumbVietaJumpRatDiophEq_MNS_v10.tex` (`arXiv:2605.19083v2`):
   - Normalized sum  and
     (lines 170–184 and 858–873): `normalizedSum`, `normalizedSum_eq_intQuot_of_mem_ratRecipSumSet`,
     `normalizedSum_theorem`, `intQuot_normalizedSum_theorem`, `normalizedSum_image_three`,

@@ -4,7 +4,7 @@ module
    Adapted (AI-generated Lean 4 formalization) from: Hoang T. Nguyen, Shaohui Liu, Reetam Sen
    Biswas, Varsha Pendyala, Nurali Virani, Deepjyoti Deka, Priya L. Donti, "Scalable
    Self-Supervised Learning for Multiphase AC-OPF in Distribution Systems with Topology
-   Reconfiguration", arXiv:2608.25095 (v1), https://arxiv.org/abs/2608.25095v1. Original paper
+   Reconfiguration", arXiv:2608.25095 (v2), https://arxiv.org/abs/2608.25095v2. Original paper
    copyright (c) 2026 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -23,7 +23,7 @@ public import Mathlib.Data.Matrix.Block
 
 Formalizes Section II (AC-OPF formulation), Section III.B (Algorithm 1: Clip layer), Section III.E
 (self-supervised penalty training loss), and Section IV.A (evaluation metrics) of
-`arXiv:2608.25095v1`.
+`arXiv:2608.25095v2`.
 
 ## Main declarations
 

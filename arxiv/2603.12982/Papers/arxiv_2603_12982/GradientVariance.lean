@@ -2,7 +2,7 @@ module
 /- Source paper attribution (adapted work):
 Adapted (AI-generated Lean 4 formalization) from: Pablo Herrera, Jamie M. Taylor, Carlos Uriarte,
 Ignacio Muga, David Pardo, and Kristoffer G. van der Zee, "RUNNs: Ritz-Uzawa Neural Networks for
-Solving Variational Problems", arXiv:2603.12982 (v1), https://arxiv.org/abs/2603.12982.
+Solving Variational Problems", arXiv:2603.12982 (v2), https://arxiv.org/abs/2603.12982.
 Original paper copyright (c) 2026 the author(s), licensed under CC BY 4.0
 (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see Section 5 of
 https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical statements
@@ -21,7 +21,7 @@ import Mathlib.Analysis.SpecialFunctions.Integrals.Basic
 
 Formalization of Section 4.3 (*Variance Analysis*) and Footnote 1 of Herrera, Taylor, Uriarte,
 Muga, Pardo, and van der Zee, *RUNNs: Ritz-Uzawa Neural Networks for Solving Variational Problems*
-(`arXiv:2603.12982v1`):
+(`arXiv:2603.12982v2`):
 
 1. **Strong formulation passive variance reduction**: strong-form gradient integrand
    `strongGradIntegrand`, weighted collocation estimator `strongGradEstimator`, weighted
@@ -56,7 +56,7 @@ Muga, Pardo, and van der Zee, *RUNNs: Ritz-Uzawa Neural Networks for Solving Var
 
 ## Source correspondence
 
-From `main.tex` (`arXiv:2603.12982v1`):
+From `main.tex` (`arXiv:2603.12982v2`):
 
 - `\label{sec4.4:dloss}` and `\label{section:PINNs}` (Section 4.3, Strong Formulation,
   lines 623–642): `strongGradIntegrand`, `strongGradEstimator`, `strongGradEstimator_sq_le`,

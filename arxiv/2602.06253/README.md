@@ -1,5 +1,7 @@
 # arXiv:2602.06253v1 — Second-Order (Intuitionistic) Tense Logic
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Formalization of `arXiv:2602.06253v1` (*"The proof theory and semantics of second-order (intuitionistic) tense logic"*, Justus Becker, Anupam Das, Sonia Marin, Paaras Padhiar) in Lean 4 inside `namespace Papers.arxiv_2602_06253`.
 
 ## Source & Attribution

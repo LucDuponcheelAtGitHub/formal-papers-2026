@@ -1,15 +1,17 @@
 # Optimal Transport on Graphs and Stochastically Evolving Trees
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 ## Formalization Notes
 
-The following two statement discrepancies in `arXiv:2608.14839v5`
+The following two statement discrepancies in `arXiv:2608.14839v1`
 (`version_05.tex`) were identified during formalization, verified
 with machine-checked finite-graph counterexamples in [Counterexamples.lean](Papers/arxiv_2608_14839/Counterexamples.lean),
 and paired with sharp repaired theorems in [StateGraph.lean](Papers/arxiv_2608_14839/StateGraph.lean),
 [EdgeLifting.lean](Papers/arxiv_2608_14839/EdgeLifting.lean), [SteepestDescent.lean](Papers/arxiv_2608_14839/SteepestDescent.lean), and
 [OllivierRicci.lean](Papers/arxiv_2608_14839/OllivierRicci.lean).
 
-All other main results of `arXiv:2608.14839v5` — including Proposition 1.1 / 2.6,
+All other main results of `arXiv:2608.14839v1` — including Proposition 1.1 / 2.6,
 Proposition 1.2 / 3.1, Theorem 1.3 / 3.3, Lemma 4.1, **Theorem 1.5**, **Theorem 4.2**,
 **Theorem 4.3**, Lemma 5.3, and the Section 6 local-tree, LCM-gap, cycle-exchange, and median
 theorems — hold unconditionally as stated in the paper.
@@ -19,7 +21,7 @@ theorems — hold unconditionally as stated in the paper.
 ### 1. Edge-Lifting from the Tree Polytope to the State Graph (Lemma 3.2)
 
 - **Source location**: Section 3, Lemma 3.2 (lines 677–713 of `version_05.tex` in
-  `arXiv:2608.14839v5`).
+  `arXiv:2608.14839v1`).
 - **Statement discrepancy**: Lemma 3.2 states that if $\{K_1, K_2\}$ is an edge ($1$-face) of the
   tree polytope $\mathcal{K}(\mu, \nu)$ and $T \in \mathcal{T}(G)$ satisfies $\mathsf{k}[T] = K_1$,
   then there exists a spanning tree $T' \in \mathcal{T}(G)$ with $\mathsf{k}[T'] = K_2$ that is
@@ -82,7 +84,7 @@ theorems — hold unconditionally as stated in the paper.
 
 - **Source location**: Section 1 (Theorem 1.6, lines 510–512), Section 5 (Lemma 5.1 and
   Theorem 5.2, lines 840–884), and the strict-every-step descent phrasing in Section 6
-  (lines 949–1000) of `version_05.tex` in `arXiv:2608.14839v5`.
+  (lines 949–1000) of `version_05.tex` in `arXiv:2608.14839v1`.
 - **Statement discrepancy**: Lemma 5.1 states that every suboptimal spanning tree $T$ with
   $\mathcal{W}_T(\mu, \nu) > \mathcal{W}(\mu, \nu)$ admits a direct neighbor $T' \sim T$ in
   $\mathbb{T}(G)$ with strictly smaller cost $\mathcal{W}_{T'}(\mu, \nu) < \mathcal{W}_T(\mu, \nu)$,
@@ -128,7 +130,7 @@ theorems — hold unconditionally as stated in the paper.
 - **Title**: *Optimal Transport on Graphs and Stochastically Evolving Trees*
 - **Author(s)**: Fan Chung, Sawyer Jack Robertson
 - **Copyright**: Copyright © 2026 Fan Chung, Sawyer Jack Robertson (retained under CC BY 4.0).
-- **Source**: <https://arxiv.org/abs/2608.14839> (`arXiv:2608.14839v5`); arXiv math.CO (2026)
+- **Source**: <https://arxiv.org/abs/2608.14839> (`arXiv:2608.14839v1`); arXiv math.CO (2026)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0)
   (<https://creativecommons.org/licenses/by/4.0/>, legal code:
   <https://creativecommons.org/licenses/by/4.0/legalcode>)
@@ -143,12 +145,12 @@ theorems — hold unconditionally as stated in the paper.
 ## Scope
 
 This formalization covers the mathematical definitions, lemmas, propositions, and theorems of
-Sections 1–6 of `arXiv:2608.14839v5` on finite connected simple graphs `G : SimpleGraph V`
+Sections 1–6 of `arXiv:2608.14839v1` on finite connected simple graphs `G : SimpleGraph V`
 (`[Fintype V] [DecidableEq V] [DecidableRel G.Adj]`) and probability weight vectors
 `μ ν : V → ℝ` (`MeasureTheory.IsWeightVec`), under standard Lean axioms (`propext`,
 `Classical.choice`, `Quot.sound`).
 
-All geometrically valid results of `arXiv:2608.14839v5` are proved unconditionally as stated in the
+All geometrically valid results of `arXiv:2608.14839v1` are proved unconditionally as stated in the
 paper — including the bi-oriented minimum-cost flow formulation, vertex and fiber characterizations
 of the tree polytope $\mathcal{K}(\mu, \nu)$, bounded-length connectedness of constant-flow fibers
 $\mathcal{T}[F]$, connectedness of the subgraph of optimal spanning trees in $\mathbb{T}(G)$,
@@ -157,7 +159,7 @@ discrete-measure improvement gap bound (Lemma 5.3), and Section 6's Ollivier–R
 local-tree bound ($\mathcal{W}_{T_{xy}}(m_x, m_y) \le 3$), LCM degree step bounds,
 fundamental-cycle exchange identity, and median optimality.
 
-Two statement discrepancies in `arXiv:2608.14839v5` — direct single-step edge lifting on arbitrary
+Two statement discrepancies in `arXiv:2608.14839v1` — direct single-step edge lifting on arbitrary
 polytope $1$-faces (Lemma 3.2) and strict cost decrease at *every* individual walk step in steepest
 descent (Lemma 5.1, Theorem 5.2, Theorem 1.6, and the strict-step phrasing in Section 6) — are
 documented in [Formalization Notes](#formalization-notes) with machine-checked finite-graph

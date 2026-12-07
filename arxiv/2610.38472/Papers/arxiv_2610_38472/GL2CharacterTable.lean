@@ -2,7 +2,7 @@ module
 /- Source paper attribution (adapted work):
 Adapted (AI-generated Lean 4 formalization) from: Jiaqi Liao, "EKR Results for Cuspidal
 Representations of GL_2(q)" ("EKR Results for Some Cuspidal Representations"),
-arXiv:2610.38472 (v1), https://arxiv.org/abs/2610.38472. Original paper copyright (c) 2026
+arXiv:2610.38472 (v3), https://arxiv.org/abs/2610.38472. Original paper copyright (c) 2026
 Jiaqi Liao, licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided
 without warranties (see Section 5 of https://creativecommons.org/licenses/by/4.0/legalcode).
 Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
@@ -18,7 +18,7 @@ import TauCeti.Algebra.Group.Units.Basic
 
 This module formalizes the universe-polymorphic classification of irreducible characters of
 `GL (Fin 2) F` and the 16 character-table evaluation theorems from Section 2.1 of
-`arXiv:2610.38472v1`:
+`arXiv:2610.38472v3`:
 
 1. **Irreducible character classification**: `irreducibleCharacters_GL2_eq_union_univ` classifies
    all complex irreducible characters of `GL (Fin 2) F` (for `F : Type*` in any universe) into the
@@ -49,7 +49,7 @@ This module formalizes the universe-polymorphic classification of irreducible ch
 
 ## Source correspondence
 
-Corresponds to `EKR06.tex` (`arXiv:2610.38472v1`):
+Corresponds to `EKR06.tex` (`arXiv:2610.38472v3`):
 * Section 2.1, `\label{table}`: `irreducibleCharacters_GL2_eq_union_univ` and the 16 character-value
   formulas.
 

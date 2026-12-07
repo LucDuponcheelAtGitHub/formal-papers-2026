@@ -31,9 +31,8 @@ bounds, and exact zero-gap convergence under full participation (`p_i = 1, B_i =
 
 ## Source correspondence
 
-Corresponds to `example_paper.tex` (`\label{theorem:constant}`,
-`Eqs. (17)–(18)`) and `appendix.tex` (`Appendix H`, proof of
-`Theorem 4.10`).
+Corresponds to `example_paper.tex` (`Theorem 4.10`, `Eqs. (17)–(18)`) and `appendix.tex`
+(`Appendix H`, proof of `Theorem 4.10`).
 
 ## Formalization Notes
 
@@ -41,7 +40,7 @@ Corresponds to `example_paper.tex` (`\label{theorem:constant}`,
   (`finTwo_resolvent_bounds`). See `README.md#formalization-notes`.
 -/
 
-@[expose] public section
+public section
 
 open Filter MeasureTheory ProbabilityTheory
 open scoped Matrix NNReal RealInnerProductSpace Topology
@@ -56,7 +55,7 @@ variable {m n : ℕ} {P : DecentralizedLoss m n} (G : GradDiversity P) {M : Mixi
   {Ω : Type*} [MeasurableSpace Ω] {μ : Measure Ω} (S : SpodGTProcess P M μ)
   (R_A : Matrix.DirectedRouting M.A) (R_B : Matrix.DirectedRouting M.B)
 
-/-- `Theorem 4.10` (`\label{theorem:constant}`, `Eq. (17)`): finite-iteration `O(1 / (k + 1))`
+/-- `Theorem 4.10` (`example_paper.tex:559`, `Eq. (17)`): finite-iteration `O(1 / (k + 1))`
 Cesàro gradient-norm convergence rate under constant learning rates and `Proposition 4.9`,
 including explicit optimality, initial model consensus, and initial gradient-tracking consensus
 error terms. -/

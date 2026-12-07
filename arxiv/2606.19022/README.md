@@ -1,5 +1,7 @@
 # On the Pre-Schwarzian Norm Estimate of Special Close-to-Convex Harmonic Mappings
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of **Sushil Pandit**, *"On the pre-Schwarzian norm estimate of special close-to-convex harmonic mappings"*, `arXiv:2606.19022v1` (2026-06-17), verified under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`).
 
 ## Formalization Notes

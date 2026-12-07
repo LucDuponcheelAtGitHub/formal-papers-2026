@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: SeungJu Lee, "The Hardy-Littlewood
    asymptotic for prime pairs of fixed even difference from a uniform zeta-ratios conjecture",
-   arXiv:2610.32672, https://arxiv.org/abs/2610.32672. Original paper copyright (c) 2026 the
+   arXiv:2610.32672v2, https://arxiv.org/abs/2610.32672v2. Original paper copyright (c) 2026 the
    author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided
    without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
    Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
@@ -26,27 +26,27 @@ import Mathlib.MeasureTheory.Integral.Prod
 Formalization of the vertical Mellin transform decay for `G(s)`, polynomial vertical growth of
 `C(z)`, the vertical Mellin convolution identity for `\widetilde{W^2}(z)`, and truncated contour
 remainder estimates from Sections 4.2 and 4.3 of SeungJu Lee, *The Hardy--Littlewood asymptotic for
-prime pairs of fixed even difference from a uniform zeta-ratios conjecture* (`arXiv:2610.32672`).
+prime pairs of fixed even difference from a uniform zeta-ratios conjecture* (`arXiv:2610.32672v2`).
 
 ## Main declarations
 
-- `Papers.«arxiv-2610.32672».weightMellinG_one_eq_half_fourier_zero`: `G(1) = φ(0) / 2`.
-- `Papers.«arxiv-2610.32672».norm_weightMellinG_le_inv`: vertical decay
+- `Papers.arxiv_2610_32672.weightMellinG_one_eq_half_fourier_zero`: `G(1) = φ(0) / 2`.
+- `Papers.arxiv_2610_32672.norm_weightMellinG_le_inv`: vertical decay
   `‖G(s)‖ ≤ C * (1 + |Im s|)⁻¹` on closed vertical strips `a ≤ Re s ≤ b` with `-1 < a`.
-- `Papers.«arxiv-2610.32672».norm_ratiosConstantFactor_le`: polynomial vertical bound for `C(z)` on
+- `Papers.arxiv_2610_32672.norm_ratiosConstantFactor_le`: polynomial vertical bound for `C(z)` on
   `Re z = 2η`.
-- `Papers.«arxiv-2610.32672».mellinTransform_sq_eq_vertical_conv`: vertical Mellin convolution
+- `Papers.arxiv_2610_32672.mellinTransform_sq_eq_vertical_conv`: vertical Mellin convolution
   identity for `\widetilde{W^2}(z)` on `Re z = 2η`.
-- `Papers.«arxiv-2610.32672».contourRemainderQTrunc`,
-  `Papers.«arxiv-2610.32672».norm_contourRemainderQ_sub_trunc_le`,
-  `Papers.«arxiv-2610.32672».norm_sq_contourRemainderQTrunc_eq`: truncated remainder `Q_x^{≤K}`.
+- `Papers.arxiv_2610_32672.contourRemainderQTrunc`,
+  `Papers.arxiv_2610_32672.norm_contourRemainderQ_sub_trunc_le`,
+  `Papers.arxiv_2610_32672.norm_sq_contourRemainderQTrunc_eq`: truncated remainder `Q_x^{≤K}`.
 
 ## Formalization notes
 
 None.
 -/
 
-@[expose] public section
+public section
 
 open Complex Real Filter Set Finset MeasureTheory Topology
 open scoped ArithmeticFunction.vonMangoldt BigOperators Interval ComplexConjugate
@@ -123,7 +123,7 @@ private lemma integral_Ioi_even_eq_half {g : ℝ → ℝ} (hg_int : Integrable g
         Set.indicator_of_notMem (show t ∉ Set.Ici (0 : ℝ) by simp; linarith)]
   rw [h_ic, integral_Ici_eq_integral_Ioi] at h_split; linarith
 
-/-- Equality `G(1) = φ(0) / 2` in Section 4.3 (`(4.18)`). -/
+/-- Equality `G(1) = φ(0) / 2` in Section 4.3. -/
 theorem weightMellinG_one_eq_half_fourier_zero {h : ℕ} {g : ℝ → ℝ}
     (hg : g = timeWeightPlus h ∨ g = timeWeightMinus h) :
     weightMellinG g 1 = (1 / 2 : ℂ) * fourierTransform (fun u ↦ (g u : ℂ)) 0 := by
@@ -615,7 +615,7 @@ theorem mellinTransform_sq_eq_vertical_conv {h : ℕ} (hh : 1 ≤ h) {W : ℝ �
       _ = ((W u ^ 2 : ℝ) : ℂ) * (u : ℂ) ^ (z - 1) := by push_cast; ring
   rw [← hRHS, ← hswap, hLHS]
 
-/-! ### `Proposition \ref{prop:moment-formula}` (`(4.10)`) -/
+/-! ### `Proposition 4.2` (`(4.9)`) -/
 
 /-- Positive dilation change of variables on `Set.Ioi 0`. -/
 theorem integral_Ioi_comp_mul_left {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
@@ -682,7 +682,7 @@ private lemma mellinTransform_real_conj (W : ℝ → ℝ) (s : ℂ) :
   exact h1.symm
 
 /-- Vertical Mellin integral `Q_x(t)` truncated to imaginary height `[-K, K]`. -/
-noncomputable def contourRemainderQTrunc (W : ℝ → ℝ) (x K t : ℝ) : ℂ :=
+@[expose] noncomputable def contourRemainderQTrunc (W : ℝ → ℝ) (x K t : ℝ) : ℂ :=
   -(1 / (2 * (Real.pi : ℂ))) *
     ∫ y in Set.Icc (-K) K,
       logDeriv riemannZeta ((1 / 2 : ℂ) + (t : ℂ) * Complex.I +

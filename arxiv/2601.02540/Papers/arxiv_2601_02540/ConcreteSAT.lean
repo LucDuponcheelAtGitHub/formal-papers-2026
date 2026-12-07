@@ -32,18 +32,18 @@ multidimensional summation-by-parts (SBP) operator verification, and intended-do
 conservation for `arXiv:2601.02540v2` under standard Lean axioms:
 
 1. **Unconditional 2D Mattsson--Nordstrom SAT formulas and corner-node superposition**
-   (`Hyp_SGN_2D__arXiv.tex:887-906`, `\label{rem:concrete_sbp}`):
+   (`Hyp_SGN_2D__arXiv.tex:913-931`, Remark 4.4):
    `mattssonNordstrom2D_tensor_reflectingSAT_x_apply`,
    `mattssonNordstrom2D_tensor_reflectingSAT_y_apply`, and
    `mattssonNordstrom2D_tensor_reflectingSAT_corners`.
 2. **Intended-domain `IsMultidimSBPOperator` realization on arbitrary 2D rectangles**
-   (`Hyp_SGN_2D__arXiv.tex:422-465, 873-886`, `\label{def:multidim_sbp}`,
-   `\label{rem:concrete_sbp}`): `rectDomain`, `rectBoundaryMeasure`, `rectOuterNormal`,
+   (`Hyp_SGN_2D__arXiv.tex:428-471, 881-911`, Definition 2.3 and Remark 4.4):
+   `rectDomain`, `rectBoundaryMeasure`, `rectOuterNormal`,
    `uniformGrid2D`, `rectBoundaryNodes`, `rectBoundaryNormals`,
    `mattssonNordstrom2D_boundary_isDiag`, and `isMultidimSBPOperator_mattssonNordstrom2D`.
 3. **End-to-end reflecting conservation and $4 \times 4$ non-stationary trajectory witness**
-   (`Hyp_SGN_2D__arXiv.tex:756-853, 936-940`, `\label{theorem: conservation_reflecting}`,
-   `\label{eq:initialization}`): `conservation_mattssonNordstrom2D_reflecting`,
+   (`Hyp_SGN_2D__arXiv.tex:782-879, 1063-1065`, Theorem 4.3 and Eq. (6.1)):
+   `conservation_mattssonNordstrom2D_reflecting`,
    `exists_mattssonNordstrom2D_reflecting_sgn_trajectory`, and
    `exists_concrete_4x4_reflecting_sgn_solution`.
 -/

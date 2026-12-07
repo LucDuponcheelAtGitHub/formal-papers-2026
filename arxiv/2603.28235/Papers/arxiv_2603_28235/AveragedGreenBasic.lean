@@ -18,11 +18,11 @@ import Mathlib.MeasureTheory.Measure.Prod
 /-!
 # Quasi-Locally Averaged Fundamental Solution: Scaling and Theorem 2 Points 1–2
 
-Formalizes scale-transformation laws for the regularized fundamental solution (`\label{35-06}`),
-Points 1 and 2 of Theorem 2 (`\label{35-t-2}`, equations `\label{35-e-2}` and `\label{35-e-3}`),
-and the auxiliary radial decomposition (`\label{35-07}`, `\label{35-08}`) from
+Formalizes scale-transformation laws for the regularized fundamental solution (Eq. (4)),
+Points 1 and 2 of Theorem 2 (Eqs. (17) and (18)),
+and the auxiliary radial decomposition (Eq. (5), Eq. (6)) from
 `35-eng.tex` (`arXiv:2603.28235v1`). Re-exports
-`Papers.«arxiv-2603.28235».AveragedGreenRep` (`\label{35-04}` and `\label{35-e-12}`).
+`Papers.«arxiv-2603.28235».AveragedGreenRep` (Eq. (2) and Eq. (16)).
 
 All proofs in this module use only standard Lean axioms.
 
@@ -30,7 +30,7 @@ All proofs in this module use only standard Lean axioms.
 
 * `Papers.«arxiv-2603.28235».deformedGreenLambda_two_eq`,
   `Papers.«arxiv-2603.28235».deformedGreenLambda_of_ne_two_eq`:
-  regularized scaling laws (`\label{35-06}`).
+  regularized scaling laws (Eq. (4)).
 * `Papers.«arxiv-2603.28235».continuousOn_deformedGreenRadial`,
   `Papers.«arxiv-2603.28235».continuous_deformedGreen`,
   `Papers.«arxiv-2603.28235».antitoneOn_deformedGreenRadial`,
@@ -38,17 +38,17 @@ All proofs in this module use only standard Lean axioms.
   `Papers.«arxiv-2603.28235».deformedGreenRadial_le_zero`,
   `Papers.«arxiv-2603.28235».deformedGreenRadial_zero_eq_greenZeroVal1`,
   `Papers.«arxiv-2603.28235».tendsto_deformedGreenRadial_nu_zero`:
-  Theorem 2, Point 1 (`\label{35-e-2}`).
+  Theorem 2, Point 1 (Eq. (17)).
 * `Papers.«arxiv-2603.28235».deformedGreenRadial_eq_fundamentalSolution_of_one_le`,
   `Papers.«arxiv-2603.28235».deformedGreen_eq_radialDeformAux`,
   `Papers.«arxiv-2603.28235».continuousOn_radialDeformAux`,
   `Papers.«arxiv-2603.28235».radialDeformAux_eq_zero_of_one_lt`,
   `Papers.«arxiv-2603.28235».radialDeformAux_one`:
-  Section 1 decomposition (`\label{35-07}`, `\label{35-08}`).
+  Section 1 decomposition (Eq. (5), Eq. (6)).
 * `Papers.«arxiv-2603.28235».greenZeroVal1_eq_greenZeroVal2`,
   `Papers.«arxiv-2603.28235».deformedGreenRadial_zero_eq_greenZeroVal2`,
   `Papers.«arxiv-2603.28235».fundamentalSolution_half_le_deformedGreenRadial_zero`:
-  Theorem 2, Point 2 (`\label{35-e-3}`) and the `G_n(1/2)` lower bound.
+  Theorem 2, Point 2 (Eq. (18)) and the `G_n(1/2)` lower bound.
 -/
 
 public section
@@ -60,7 +60,7 @@ namespace Papers.arxiv_2603_28235
 open Filter MeasureTheory Metric Set Topology
 open scoped ENNReal Real
 
-/-! ### Section 3: Scaling of `deformedGreenLambda` (`\label{35-06}`) -/
+/-! ### Section 3: Scaling of `deformedGreenLambda` (Eq. (4)) -/
 
 private lemma ae_add_add_ne_zero {n : ℕ} (hn : 1 ≤ n) (x : EuclideanSpace ℝ (Fin n)) :
     ∀ᵐ p : EuclideanSpace ℝ (Fin n) × EuclideanSpace ℝ (Fin n) ∂(volume.prod volume),
@@ -77,7 +77,7 @@ private lemma ae_add_add_ne_zero {n : ℕ} (hn : 1 ≤ n) (x : EuclideanSpace �
     (measure_singleton (μ := (volume : Measure (EuclideanSpace ℝ (Fin n)))) (-(x + y)))] with z hz
   exact fun h ↦ hz (mem_singleton_iff.mpr (eq_neg_of_add_eq_zero_right h))
 
-/-- Scaling law for `G_{2, ω}^Λ` (`\label{35-06}`): for `Λ > 0`, `ν > 0`, and a normalized radial
+/-- Scaling law for `G_{2, ω}^Λ` (Eq. (4)): for `Λ > 0`, `ν > 0`, and a normalized radial
 weight `w` in dimension `2`,
 `G_{2, ω}^Λ(x) = G_{2, ω}(Λ • x) + log(Λ) / (2 π)`. -/
 theorem deformedGreenLambda_two_eq {ν Λ : ℝ} (hΛ : 0 < Λ) (hν : 0 < ν) {w : ℝ → ℝ}
@@ -112,7 +112,7 @@ theorem deformedGreenLambda_two_eq {ν Λ : ℝ} (hΛ : 0 < Λ) (hν : 0 < ν) {
       (fun y ↦ (Real.log Λ / (2 * Real.pi)) * ω ‖y‖) (fun z ↦ ω ‖z‖),
     integral_const_mul, integral_kernelOfWeight_norm_eq_one (by decide) hν.le hw]; ring
 
-/-- Scaling law for `G_{n, ω}^Λ` when `n ≠ 2` (`\label{35-06}` repaired): for `n ≥ 1`, `n ≠ 2`,
+/-- Scaling law for `G_{n, ω}^Λ` when `n ≠ 2` (Eq. (4) repaired): for `n ≥ 1`, `n ≠ 2`,
 `Λ > 0`, `ν ≥ 0`, and a normalized radial weight `w`,
 `G_{n, ω}^Λ(x) = Λ^(n - 2) * G_{n, ω}(Λ • x)`. -/
 theorem deformedGreenLambda_of_ne_two_eq {n : ℕ} (hn : 1 ≤ n) (hn2 : n ≠ 2) {ν Λ : ℝ}
@@ -139,7 +139,7 @@ theorem deformedGreenLambda_of_ne_two_eq {n : ℕ} (hn : 1 ≤ n) (hn2 : n ≠ 2
     ← integral_prod _ ((hprod_G.const_mul (Λ ^ ((n : ℝ) - 2))).congr hae.symm),
     integral_congr_ae hae, integral_const_mul, integral_prod _ hprod_G, ← deformedGreen_def]
 
-/-! ### Section 4: Theorem 2, Point 1 (`\label{35-e-2}`) -/
+/-! ### Section 4: Theorem 2, Point 1 (Eq. (17)) -/
 
 private lemma double_kernel_norm_bound {n : ℕ} (hn : 1 ≤ n) {ν : ℝ} (hν0 : 0 ≤ ν) {w : ℝ → ℝ}
     {C B r : ℝ} (hr : 0 ≤ r) (hB_nn : 0 ≤ B) (hG_le : |fundamentalSolution n (r + 1)| ≤ B)
@@ -328,7 +328,7 @@ theorem deformedGreenRadial_pos {n : ℕ} (hn : 3 ≤ n) {ν : ℝ} (hν : 0 ≤
     (by linarith : r ≤ r + 1)
   rwa [sphereKernel_eq_of_add_lt hn1 hs0.le ht0.le (by linarith)] at h1
 
-/-- **Theorem 2, Point 1 (`\label{35-e-2}`)**: explicit value at the origin
+/-- **Theorem 2, Point 1 (Eq. (17))**: explicit value at the origin
 `G_{n, ω}(0) = I_1[ω] = 2 S_{n - 1}^2 ∫_0^{1/2} s^(n - 1) G_n(s) ω(s) (∫_0^s t^(n - 1) ω(t) dt) ds`.
 -/
 theorem deformedGreenRadial_zero_eq_greenZeroVal1 {n : ℕ} (hn : 1 ≤ n) {ν : ℝ}
@@ -465,7 +465,7 @@ theorem tendsto_deformedGreenRadial_nu_zero {n : ℕ} (hn : 1 ≤ n) (hn2 : n �
     filter_upwards [self_mem_nhdsWithin] with ν hν
     exact (deformedGreenRadial_eq_prod_integral hn (Or.inl hν) hw hw_nn hr).symm)
 
-/-! ### Section 5: Section 1 representation (`\label{35-07}`, `\label{35-08}`) -/
+/-! ### Section 5: Section 1 representation (Eq. (5), Eq. (6)) -/
 
 /-- Outside the unit ball (`r ≥ 1`), the deformed fundamental solution coincides with the
 unperturbed fundamental solution `G_n(r)`. -/
@@ -487,7 +487,7 @@ theorem deformedGreenRadial_eq_fundamentalSolution_of_one_le {n : ℕ} (hn : 1 �
     rw [sphereKernel_eq_of_add_lt hn hs0.le ht0.le (by linarith)]; ring
   rw [integral_congr_ae hcongr, sphereArea_sq_mul_prod_weight hnorm]
 
-/-- Auxiliary decomposition of `G_{n, ω}` (`\label{35-07}`):
+/-- Auxiliary decomposition of `G_{n, ω}` (Eq. (5)):
 `G_{n, ω}(x) = f_n(‖x‖²) + (if ‖x‖ ≤ 1 then G_n(1) else G_n(‖x‖))`. -/
 theorem deformedGreen_eq_radialDeformAux {n : ℕ} (hn : 1 ≤ n) {ν : ℝ}
     (hν : 0 < ν ∨ (n ≠ 2 ∧ ν = 0)) {w : ℝ → ℝ}
@@ -506,7 +506,7 @@ theorem deformedGreen_eq_radialDeformAux {n : ℕ} (hn : 1 ≤ n) {ν : ℝ}
     rw [ite_eq_right_iff.mpr fun h ↦ (hsq h).elim, ite_eq_right_iff.mpr fun h ↦ (hx h).elim,
       zero_add, deformedGreenRadial_eq_fundamentalSolution_of_one_le hn hν hw hgt.le]
 
-/-- Boundary vanishing (`\label{35-08}`): `f_n(1) = 0`. -/
+/-- Boundary vanishing (Eq. (6)): `f_n(1) = 0`. -/
 theorem radialDeformAux_one {n : ℕ} (hn : 1 ≤ n) {ν : ℝ}
     (hν : 0 < ν ∨ (n ≠ 2 ∧ ν = 0)) {w : ℝ → ℝ}
     (hw : IsNormalizedRadialWeight n ν w) :
@@ -514,12 +514,12 @@ theorem radialDeformAux_one {n : ℕ} (hn : 1 ≤ n) {ν : ℝ}
   rw [radialDeformAux_def, ite_eq_left_iff.mpr fun h ↦ (h le_rfl).elim, Real.sqrt_one,
     deformedGreenRadial_eq_fundamentalSolution_of_one_le hn hν hw le_rfl, sub_self]
 
-/-- Support property (`\label{35-08}`): `f_n(u) = 0` for all `u > 1`. -/
+/-- Support property (Eq. (6)): `f_n(u) = 0` for all `u > 1`. -/
 theorem radialDeformAux_eq_zero_of_one_lt {n : ℕ} {ω : ℝ → ℝ} {u : ℝ} (hu : 1 < u) :
     radialDeformAux n ω u = 0 := by
   rw [radialDeformAux_def]; exact ite_eq_right_iff.mpr fun h ↦ (not_le_of_gt hu h).elim
 
-/-- Continuity of the auxiliary function `f_n` on `[0, ∞)` (`\label{35-08}`). -/
+/-- Continuity of the auxiliary function `f_n` on `[0, ∞)` (Eq. (6)). -/
 theorem continuousOn_radialDeformAux {n : ℕ} (hn : 1 ≤ n) {ν : ℝ}
     (hν : 0 < ν ∨ (n ≠ 2 ∧ ν = 0)) {w : ℝ → ℝ}
     (hw : IsNormalizedRadialWeight n ν w) :
@@ -536,7 +536,7 @@ theorem continuousOn_radialDeformAux {n : ℕ} (hn : 1 ≤ n) {ν : ℝ}
     (Real.continuous_sqrt.comp (continuous_id.min continuous_const)).continuousOn hmaps).sub
     continuousOn_const).congr heq
 
-/-! ### Section 6: Theorem 2, Point 2 (`\label{35-e-3}`) -/
+/-! ### Section 6: Theorem 2, Point 2 (Eq. (18)) -/
 
 private lemma integrable_rpow_one_sub_Ioo {n : ℕ} {a : ℝ} (ha : 0 < a) (hab : a ≤ 1 / 2) :
     IntegrableOn (fun s : ℝ ↦ s ^ (1 - (n : ℝ))) (Ioo a (1 / 2)) volume :=
@@ -545,7 +545,7 @@ private lemma integrable_rpow_one_sub_Ioo {n : ℕ} {a : ℝ} (ha : 0 < a) (hab 
     exact (continuousAt_id.rpow_const
       (Or.inl (lt_of_lt_of_le ha hs.1).ne')).continuousWithinAt).1.mono_set Ioo_subset_Ioc_self
 
-/-- **Theorem 2, Point 2 (`\label{35-e-3}`)**: equivalence of the two zero-value functionals
+/-- **Theorem 2, Point 2 (Eq. (18))**: equivalence of the two zero-value functionals
 `I_1[ω] = I_2[ω]` for all `n ≥ 1`, normalized `w ∈ L_{1,+}(0, 1/2)`, and `ν > 0`
 (or `n ≠ 2` and `ν = 0`). -/
 theorem greenZeroVal1_eq_greenZeroVal2 {n : ℕ} (hn : 1 ≤ n) {ν : ℝ}
@@ -730,7 +730,7 @@ theorem greenZeroVal1_eq_greenZeroVal2 {n : ℕ} (hn : 1 ≤ n) {ν : ℝ}
       sphereArea n * ∫ s in radialDomain, ψ s := by rw [hlhs_sub, hreal, hS]
   linarith
 
-/-- **Theorem 2, Point 2 (`\label{35-e-3}`)**: `G_{n, ω}(0) = I_2[ω]` for `n ≥ 1`, normalized
+/-- **Theorem 2, Point 2 (Eq. (18))**: `G_{n, ω}(0) = I_2[ω]` for `n ≥ 1`, normalized
 `w ∈ L_{1,+}(0, 1/2)`, and `ν > 0` (or `n ≠ 2` and `ν = 0`). -/
 theorem deformedGreenRadial_zero_eq_greenZeroVal2 {n : ℕ} (hn : 1 ≤ n) {ν : ℝ}
     (hν : 0 < ν ∨ (n ≠ 2 ∧ ν = 0)) {w : ℝ → ℝ}

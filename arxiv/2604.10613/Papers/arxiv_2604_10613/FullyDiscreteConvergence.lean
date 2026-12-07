@@ -49,17 +49,17 @@ discrete $\mathrm{BDF}2$ Galerkin scheme (`IsBDF2Solution`) under standard Lean 
   `bdf2_convergence_top_degree_sq_le`, `bdf2_convergence_bootstrap_sq_le`.
 
 ## Source correspondence
-- `arXiv:2604.10613v1` (`NCFE.tex`, Theorem 4.2 `\label{thm:bdf2_convergence}`,
+- `arXiv:2604.10613v1` (`NCFE.tex`, Section 4.1, Theorem 4.2,
   lines 1162–1376): error splitting $U_h^n - u^n = \theta^n + \eta^n$, step-1 backward Euler
   and $\mathrm{BDF}2$ Taylor truncation errors, spatial $L^2$-projection difference bounds
-  `\eqref{tau3}`–`\eqref{eta}`, discrete Grönwall lemma, and $O(h^{2(s+1)} + \tau^4)$ bounds.
+  Eqs. (15)–(16), discrete Grönwall lemma, and $O(h^{2(s+1)} + \tau^4)$ bounds.
 
 ## Formalization Notes
 - `arXiv:2604.10613v1`, Theorem 4.2 (`NCFE.tex`, lines 1171–1184): requires bounding discrete
   iterates on a ball $\|U_h^m\| \le R$ (to avoid parasitic $O(1/\tau)$ roots of the quadratic
   system; closed unconditionally via `bdf2_convergence_bootstrap_sq_le`) and reconciles the
   assumed $H^{s+1}$ regularity ($s \in \{1, \dots, r\}$, extended to $0 \le s \le r$) with
-  $h^{2(s+1)}$ instead of $h^{2(r+1)}$ (`README.md#formalization-notes` §5).
+  $h^{2(s+1)}$ instead of $h^{2(r+1)}$ (`README.md#formalization-notes` §6).
 -/
 
 public section
@@ -618,7 +618,7 @@ private lemma norm_three_sub_four_add_sq_le {E : Type*} [NormedAddCommGroup E] [
       (norm_sub_le _ _).trans (by rw [norm_smul, Real.norm_eq_abs, abs_of_pos (by norm_num)])
   nlinarith [pow_le_pow_left₀ (norm_nonneg _) hTri 2, sq_nonneg (3 * ‖b - m‖ - ‖m - a‖)]
 
-/-- Summed $\mathrm{BDF}2$ spatial projection time-difference bound (`NCFE.tex` `\eqref{eta}`):
+/-- Summed $\mathrm{BDF}2$ spatial projection time-difference bound (`NCFE.tex`, Eq. (16)):
 $\tau \sum_{n=2}^N \|D_t^{(2)} \eta^n\|^2 \le
 C h^{2(s+1)} \int_0^T \|u_t(s)\|_{H^{s+1}}^2\, ds$. -/
 theorem sum_bdf2Diff_lagrangeL2Proj_error_sq_le {d : ℕ} (hd : 0 < d) {γ₁ γ₂ c_reg : ℝ}

@@ -73,9 +73,9 @@ Perrin sequences* (`arXiv:2605.23084v1`, 2026-05-21):
 ## Source correspondence
 
 - `Cullen_and_Woodall_numbers_in_Padovan_and_Perrin_sequences.tex`
-  (§1.1 Theorem 1.1 `\label{thm:1}` and Corollary 1.2, lines 84–90; §3 equation
-  `\label{main:eqn1}` and `\label{E6}`, lines 1013–1026; §3.1 Lemma 3.1 `\label{lem:P1}`,
-  lines 1031–1120; §3.2 `\label{eq:m-bound-nu}`, and finite search, lines 1122–1181).
+  (§1.1 Theorem 1.1 and Corollary 1.2, lines 84–90; §3 Equations (3.1)–(3.2), lines 1013–1026;
+  §3.1 Lemma 3.1, lines 1031–1120; §3.2 Equations (3.6)–(3.7) and finite search, lines
+  1122–1181).
 
 ## Formalization Notes
 

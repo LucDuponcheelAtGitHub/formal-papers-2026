@@ -34,7 +34,7 @@ import TauCeti.Analysis.Normed.Algebra.MatrixExponential
 Foundational definitions and general theorems for polynomial and Hurwitz vector fields,
 the Markus–Yamabe global stability problem, minimal-period closed trajectories, Floquet monodromy
 and hyperbolicity, orbital asymptotic stability, rotating-frame Dyson monodromy reduction, and
-`2 × 2` matrix exponential eigenvalue bounds, supporting the formalization of `arXiv:2610.09176v2`.
+`2 × 2` matrix exponential eigenvalue bounds, supporting the formalization of `arXiv:2610.09176v1`.
 
 ## Main declarations
 
@@ -77,13 +77,13 @@ and hyperbolicity, orbital asymptotic stability, rotating-frame Dyson monodromy 
 
 ## Source correspondence
 
-- `arXiv:2610.09176v2`, Section 1: Hurwitz and polynomial vector fields, the
+- `arXiv:2610.09176v1`, Section 1: Hurwitz and polynomial vector fields, the
   Markus–Yamabe global stability property, Gasull's smooth 3D periodic-orbit question
   (`Papers.arxiv_2610_09176.GasullProblem19`), Meisters's polynomial 3D periodic-orbit question
   (`Papers.arxiv_2610_09176.MeistersPolynomialPeriodicProblem3D`), and destruction of global
   asymptotic stability by a non-constant periodic orbit
   (`not_isGloballyAsymptoticallyStableIn_univ_of_isNonconstPeriodicOrbit`).
-- `arXiv:2610.09176v2`, Sections 2–3: minimal-period simple closed trajectories, Floquet
+- `arXiv:2610.09176v1`, Sections 2–3: minimal-period simple closed trajectories, Floquet
   monodromy, hyperbolic
   saddle and attracting periodic orbits, isolated periodic orbits (limit cycles), rotating-frame
   monodromy factorization, and planar normal-block exponential Floquet multipliers.

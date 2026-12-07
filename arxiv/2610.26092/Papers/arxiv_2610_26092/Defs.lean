@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Ben Gripaios, "Millicharged particles and
-   the degree-3 Prouhet-Tarry-Escott problem", arXiv:2610.26092 (v1),
+   the degree-3 Prouhet-Tarry-Escott problem", arXiv:2610.26092 (v2),
    https://arxiv.org/abs/2610.26092. Original paper copyright (c) 2026 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -20,7 +20,7 @@ import Mathlib.Tactic.Ring
 
 This module formalizes the foundational definitions and algebraic reductions from Section 1 and
 the opening of Section 2 of Ben Gripaios, *Millicharged particles and the degree-3
-Prouhet-Tarry-Escott problem* (`arXiv:2610.26092v1`), under standard Lean axioms:
+Prouhet-Tarry-Escott problem* (`arXiv:2610.26092v2`), under standard Lean axioms:
 
 1. **Degree-`n` and degree-`3` Prouhet-Tarry-Escott systems (`IsPTE`, `IsDegreeThreePTE`)**:
    power-sum equations $\sum_{i=1}^m x_i^k = \sum_{i=1}^m y_i^k$ for $1 \le k \le n$ over an
@@ -59,7 +59,7 @@ in `Papers.«arxiv-2610.26092».OrbitVariety`.
 
 ## Source correspondence
 
-* `millicharge.tex` (`arXiv:2610.26092v1`):
+* `millicharge.tex` (`arXiv:2610.26092v2`):
   * `\label{eq:pte}` (lines 229–232): `powerSum`, `IsPTE`, `IsDegreeThreePTE`.
   * Footnote 1 (lines 234–235): `isPTE_multiset_eq_of_le`, `exists_perm_of_isPTE_of_le`.
   * Clearing denominators & affine/permutation orbits (lines 244–247, 281–284):

@@ -26,10 +26,10 @@ import Mathlib.Topology.Algebra.InfiniteSum.Real
 /-!
 # Coefficient Decomposition Definitions and Euler Constant for `arXiv:2609.14471`
 
-This module introduces the main and error term definitions from Definition 6.8, together with the
-multiplicative functions $h, k$ and Euler product constant $C(q)$ from Proposition 6.9 of
+This module introduces the main and error term definitions from Definition 6.4, together with the
+multiplicative functions $h, k$ and Euler product constant $C(q)$ from Proposition 6.3 of
 Qijun Gu and Minh Quang Nguyễn's conditional power-saving bound for Sárközy's theorem on shifted
-primes (`arXiv:2609.14471v4`, `conditional_paper_v4.tex`, lines 1117–1163) under standard Lean
+primes (`arXiv:2609.14471v2`, `conditional_paper_v4.tex`, lines 1117–1163) under standard Lean
 axioms.
 
 ## Main declarations
@@ -39,7 +39,7 @@ axioms.
   `Papers.arxiv_2609_14471.coeffSErrTwo`, `Papers.arxiv_2609_14471.coeffSMainTwo`,
   `Papers.arxiv_2609_14471.coeffSErrOneTwo`, `Papers.arxiv_2609_14471.coeffSErrTwoTwo`:
   Main and error terms in the decomposition of $S^{(1)}(q_1, q_2, q_3)$ and
-  $S^{(2)}(q_1, q_2, q_3)$ (Definition 6.8).
+  $S^{(2)}(q_1, q_2, q_3)$ (Definition 6.4).
 - `Papers.arxiv_2609_14471.multFuncH`, `Papers.arxiv_2609_14471.multFuncK`,
   `Papers.arxiv_2609_14471.eulerConstC`, `Papers.arxiv_2609_14471.eulerConstC_ge_log_two_cube`,
   `Papers.arxiv_2609_14471.eulerConstC_pos`, `Papers.arxiv_2609_14471.eulerConstC_le_one_apply`,
@@ -50,8 +50,7 @@ axioms.
 ## Source correspondence
 
 - `conditional_paper_v4.tex`, Section 6 (lines 1117–1163):
-  `\label{def:main and error terms for S coeffs}` and definitions of $h, k, C(q)$ in
-  `\label{prop:main terms for S}`.
+  Definition 6.4 and definitions of $h, k, C(q)$ in Proposition 6.3.
 
 ## Formalization Notes
 
@@ -64,7 +63,7 @@ namespace Papers.arxiv_2609_14471
 
 open scoped BigOperators
 
-/-! ### Definition 6.8: main and error terms for $S^{(i)}(q_1, q_2, q_3)$ -/
+/-! ### Definition 6.4: main and error terms for $S^{(i)}(q_1, q_2, q_3)$ -/
 
 /-- Untangled summand for $S_{\mathrm{main}}^{(1)}(q_1, q_2, q_3)$. -/
 @[expose] noncomputable def mainTermOne (q₁ q₂ q₃ : ℕ) (p : ℕ × ℕ × ℕ) : ℝ :=
@@ -116,7 +115,7 @@ theorem mainTermTwo_def (q₁ q₂ q₃ : ℕ) (p : ℕ × ℕ × ℕ) :
   rfl
 
 /-- The infinite untruncated main-term series $S_{\mathrm{main}}^{(1)}(q_1, q_2, q_3)$ from
-Definition 6.8. -/
+Definition 6.4. -/
 @[expose] noncomputable def coeffSMainOne (q₁ q₂ q₃ : ℕ) : ℝ :=
   ∑' p : ℕ × ℕ × ℕ, mainTermOne q₁ q₂ q₃ p
 
@@ -125,7 +124,7 @@ theorem coeffSMainOne_def (q₁ q₂ q₃ : ℕ) :
     coeffSMainOne q₁ q₂ q₃ = ∑' p : ℕ × ℕ × ℕ, mainTermOne q₁ q₂ q₃ p :=
   rfl
 
-/-- The $\gamma$-approximation error term $E_1^{(1)}(q_1, q_2, q_3)$ from Definition 6.8. -/
+/-- The $\gamma$-approximation error term $E_1^{(1)}(q_1, q_2, q_3)$ from Definition 6.4. -/
 @[expose] noncomputable def coeffSErrOne (R Q T : ℝ) (q₁ q₂ q₃ : ℕ) : ℝ :=
   ∑ u ∈ Finset.Icc 1 ⌊R⌋₊, ∑ v ∈ Finset.Icc 1 ⌊R⌋₊, ∑ r ∈ Finset.Icc 1 ⌊Q⌋₊,
     if (natLcm3 q₁ u v : ℝ) ≤ R ∧ (natLcm3 q₂ u r : ℝ) ≤ Q then
@@ -153,7 +152,7 @@ theorem coeffSErrOne_def (R Q T : ℝ) (q₁ q₂ q₃ : ℕ) :
         else 0 :=
   rfl
 
-/-- The tail-truncation error term $E_2^{(1)}(q_1, q_2, q_3)$ from Definition 6.8. -/
+/-- The tail-truncation error term $E_2^{(1)}(q_1, q_2, q_3)$ from Definition 6.4. -/
 @[expose] noncomputable def coeffSErrTwo (R Q : ℝ) (q₁ q₂ q₃ : ℕ) : ℝ :=
   -∑' p : ℕ × ℕ × ℕ,
     if ¬((natLcm3 q₁ p.1 p.2.1 : ℝ) ≤ R ∧ (natLcm3 q₂ p.1 p.2.2 : ℝ) ≤ Q) then
@@ -170,7 +169,7 @@ theorem coeffSErrTwo_def (R Q : ℝ) (q₁ q₂ q₃ : ℕ) :
   rfl
 
 /-- The infinite untruncated main-term series $S_{\mathrm{main}}^{(2)}(q_1, q_2, q_3)$ from
-Definition 6.8. -/
+Definition 6.4. -/
 @[expose] noncomputable def coeffSMainTwo (q₁ q₂ q₃ : ℕ) : ℝ :=
   2 * ∑' p : ℕ × ℕ × ℕ, mainTermTwo q₁ q₂ q₃ p
 
@@ -179,7 +178,7 @@ theorem coeffSMainTwo_def (q₁ q₂ q₃ : ℕ) :
     coeffSMainTwo q₁ q₂ q₃ = 2 * ∑' p : ℕ × ℕ × ℕ, mainTermTwo q₁ q₂ q₃ p :=
   rfl
 
-/-- The $\gamma$-approximation error term $E_1^{(2)}(q_1, q_2, q_3)$ from Definition 6.8. -/
+/-- The $\gamma$-approximation error term $E_1^{(2)}(q_1, q_2, q_3)$ from Definition 6.4. -/
 @[expose] noncomputable def coeffSErrOneTwo (R Q T : ℝ) (q₁ q₂ q₃ : ℕ) : ℝ :=
   2 * ∑ u ∈ (Finset.Icc 1 ⌊R / 2⌋₊).filter Odd,
     ∑ v ∈ (Finset.Icc 1 ⌊R / 2⌋₊).filter Odd,
@@ -213,7 +212,7 @@ theorem coeffSErrOneTwo_def (R Q T : ℝ) (q₁ q₂ q₃ : ℕ) :
           else 0 :=
   rfl
 
-/-- The tail-truncation error term $E_2^{(2)}(q_1, q_2, q_3)$ from Definition 6.8. -/
+/-- The tail-truncation error term $E_2^{(2)}(q_1, q_2, q_3)$ from Definition 6.4. -/
 @[expose] noncomputable def coeffSErrTwoTwo (R Q : ℝ) (q₁ q₂ q₃ : ℕ) : ℝ :=
   -(2 * ∑' p : ℕ × ℕ × ℕ,
     if ¬((natLcm3 q₁ p.1 p.2.1 : ℝ) ≤ R / 2 ∧ (natLcm3 q₂ p.1 p.2.2 : ℝ) ≤ Q / 2) then
@@ -342,7 +341,7 @@ theorem multFuncK_prime_pow_eq_theta {p ℓ : ℕ} (hp : p.Prime) (hℓ : 1 ≤ 
 
 /-- The Euler product constant
 $C(q) = (\log 2)^3 \prod_{p \nmid q} \left(1 + \frac{5p^2 - 6p + 2}{p^2 (p - 1)^2}\right)$
-from Proposition 6.9. -/
+from Proposition 6.3. -/
 @[expose] noncomputable def eulerConstC (q : ℕ) : ℝ :=
   (Real.log 2) ^ 3 * ∏' p : Nat.Primes,
     if ¬((p : ℕ) ∣ q) then

@@ -11,7 +11,10 @@ module
 
 public import Papers.arxiv_2606_13864.SampleMeasurability
 public import Papers.arxiv_2606_13864.EllipticalMoments
-public import Papers.arxiv_2606_13864.GaussianSlutsky
+public import Mathlib.MeasureTheory.Function.ConvergenceInDistribution
+public import Mathlib.Probability.Distributions.Gaussian.Multivariate
+
+import Papers.arxiv_2606_13864.GaussianSlutsky
 
 /-!
 # Asymptotic Normality for Sample Covariance and Correlation Estimators
@@ -50,11 +53,11 @@ and Peter Reinhard Hansen) under standard Lean axioms:
 ## Source correspondence
 
 * `GFTfinitesample.tex` (`arXiv:2606.13864v1`):
-  * Section 2 (`\label{eq:LimitDistributions}`, lines 148–152): joint asymptotic normality of
+  * Section 2 (Eq. (1), lines 148–152): joint asymptotic normality of
     $\hat{\varrho}$, $\hat{\phi}$, and $\hat{\gamma}$.
-  * Appendix A (`\label{eq:VC}`, lines 825–836): Browne–Shapiro elliptical sample covariance and
+  * Appendix A (Eq. (6), lines 825–836): Browne–Shapiro elliptical sample covariance and
     correlation CLTs.
-  * Appendix B (`\label{app:additional}`, lines 895–932): general fourth-moment sample correlation
+  * Appendix B (lines 895–932): general fourth-moment sample correlation
     CLT and coordinate asymptotic covariance formulas $V_\varrho$, $V_\phi$, $V_\gamma$.
 
 ## Formalization notes

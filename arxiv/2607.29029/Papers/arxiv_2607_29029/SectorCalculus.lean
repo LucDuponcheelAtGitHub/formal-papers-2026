@@ -3,8 +3,8 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Richard De la cruz, Rakib Mondal, Wladimir
    Neves, "Wave interactions and stability of Riemann solutions for a nonautonomous
-   Chromatography-type system of Langmuir isotherm", arXiv:2607.29029,
-   https://arxiv.org/abs/2607.29029. Original paper copyright (c) 2026 the author(s), licensed
+   Chromatography-type system of Langmuir isotherm", arXiv:2607.29029v1,
+   https://arxiv.org/abs/2607.29029v1. Original paper copyright (c) 2026 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
    statements and proofs translated and formalized in Lean 4; no endorsement by the original
@@ -52,7 +52,7 @@ covering:
 
 ## Source correspondence
 
-* `\label{sys}`, `\label{wkfm_2}` — piecewise smooth and
+* Eq. (1), Eq. (30b) — piecewise smooth and
   delta-shock Rankine–Hugoniot weak conservation calculus on time slabs.
 
 ## Formalization Notes
@@ -60,7 +60,7 @@ covering:
 None.
 -/
 
-@[expose] public section
+public section
 
 noncomputable section
 

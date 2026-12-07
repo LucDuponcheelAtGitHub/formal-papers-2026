@@ -1,5 +1,7 @@
 # Distributionally Robust Average-Reward Reinforcement Learning: Finite-Sample Guarantees under Weak Communication (`arXiv:2609.32727v1`)
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of the mathematical definitions, structural results, dual representations, perturbation bounds, explicit bias-span bounds, lower-bound constructions, and finite-sample learning guarantees of **Chenyu Lu, Zijun Chen, and Nian Si**, *Distributionally Robust Average-Reward Reinforcement Learning: Finite-Sample Guarantees under Weak Communication* (`arXiv:2609.32727v1`).
 
 ## Formalization Notes

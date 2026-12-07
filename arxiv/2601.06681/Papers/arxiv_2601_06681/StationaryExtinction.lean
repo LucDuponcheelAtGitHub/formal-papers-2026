@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Maciej Tadej, Ricardo Martinez-Garcia,
    Michael Hecht, "Extinction and persistence criteria in non-local Klausmeier model of
-   vegetation dynamics on flat landscapes", arXiv:2601.06681 (v1),
+   vegetation dynamics on flat landscapes", arXiv:2601.06681 (v2),
    https://arxiv.org/abs/2601.06681. Original paper copyright (c) 2026 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -19,10 +19,10 @@ import Mathlib.MeasureTheory.Integral.Prod
 import Mathlib.MeasureTheory.Measure.Lebesgue.EqHaar
 
 /-!
-# Stationary Extinction and Critical Patch Size (`arXiv:2601.06681v1`)
+# Stationary Extinction and Critical Patch Size (`arXiv:2601.06681v2`)
 
 This module formalizes the stationary extinction criterion and the critical patch size analysis
-from Section 3.2 of Tadej, Martinez-Garcia, and Hecht (`arXiv:2601.06681v1`),
+from Section 3.2 of Tadej, Martinez-Garcia, and Hecht (`arXiv:2601.06681v2`),
 proved under standard Lean axioms:
 
 - **A priori extinction for large dispersal**: if the reaction nonlinearity $f$ has $f(0) = 0$ and

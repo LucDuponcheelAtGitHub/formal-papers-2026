@@ -2,8 +2,8 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Behrooz Tahmasebi, Melanie Weber, "Sparse
-   Data Augmentation for Optimization with Provable Guarantees", arXiv:2609.08133 (v1),
-   https://arxiv.org/abs/2609.08133v1. Original paper copyright (c) 2026 the author(s), licensed
+   Data Augmentation for Optimization with Provable Guarantees", arXiv:2609.08133 (v2),
+   https://arxiv.org/abs/2609.08133v2. Original paper copyright (c) 2026 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
    statements and proofs translated and formalized in Lean 4; no endorsement by the original
@@ -24,7 +24,7 @@ import Mathlib.MeasureTheory.Integral.Prod
 
 Classical nonconvex optimization baselines — full-group gradient descent and streaming group-SGD —
 for Behrooz Tahmasebi and Melanie Weber, *"Sparse Data Augmentation for Optimization with Provable
-Guarantees"*, `arXiv:2609.08133v1` (2026), proved under standard Lean axioms.
+Guarantees"*, `arXiv:2609.08133v2` (2026), proved under standard Lean axioms.
 
 ## Main declarations
 
@@ -46,7 +46,7 @@ Guarantees"*, `arXiv:2609.08133v1` (2026), proved under standard Lean axioms.
 
 ## Source correspondence
 
-From `main.tex` (`arXiv:2609.08133v1`):
+From `main.tex` (`arXiv:2609.08133v2`):
 * Full-group gradient descent update, stationarity rate, and iteration complexity: `fullGroupGD`,
   `fullGroupGD_convergence`, `fullGroupGD_convergence_sInf`, `fullGroupGD_complexity`,
   `fullGroupGD_complexity_sInf`.

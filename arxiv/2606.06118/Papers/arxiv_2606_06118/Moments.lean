@@ -11,18 +11,18 @@ module
 -/
 
 public import Papers.arxiv_2606_06118.Defs
-public import Papers.arxiv_2606_06118.NonIntMomentSum
-public import Papers.arxiv_2606_06118.PowerCongruence
-public import Papers.arxiv_2606_06118.SieveBound
 
+import Papers.arxiv_2606_06118.NonIntMomentSum
+import Papers.arxiv_2606_06118.PowerCongruence
+import Papers.arxiv_2606_06118.SieveBound
 import Mathlib.Analysis.SpecialFunctions.Log.Basic
 import Mathlib.NumberTheory.Primorial
 
 /-!
 # Higher Moments of Romanoff-Type Representation Functions
 
-Formalization of Theorem 2.1 from Yuchen Ding and Liangxun Li, *On a
-conjecture on Romanoff type sumsets* (`arXiv:2606.06118`), establishing the $k$-th moment bound
+Formalization of Theorem 2.2 from Yuchen Ding and Liangxun Li, *On a
+conjecture on Romanoff type sumsets* (`arXiv:2606.06118v2`), establishing the $k$-th moment bound
 $$\sum_{n \le x} f_{\mathcal{A}}(n)^k \ll_{\mathcal{A}, k}
   x (\log x)^{k (r_1^{-1} + \cdots + r_t^{-1} - 1)}$$
 for every integer $k \ge 1$ under $r_i \ge 1$ ($1 \le i \le t$) and
@@ -30,12 +30,12 @@ $r_1^{-1} + \cdots + r_t^{-1} \ge 1$.
 
 ## Main declarations
 
-- `Papers.arxiv_2606_06118.sum_romanoffRepCount_pow_le`: Ding–Li Theorem 2.1.
+- `Papers.arxiv_2606_06118.sum_romanoffRepCount_pow_le`: Ding–Li Theorem 2.2.
 
 ## Source correspondence
 
 - `Ding-Li.tex`:
-  - Theorem 2.1 (`\label{propo:2}`, lines 231–237 and proof in Section 3, lines 554–680):
+  - Theorem 2.2 (`Ding-Li.tex:231-237` and proof in Section 3, `Ding-Li.tex:554-680`):
     `sum_romanoffRepCount_pow_le`.
 
 ## Formalization Notes
@@ -43,7 +43,7 @@ $r_1^{-1} + \cdots + r_t^{-1} \ge 1$.
 None.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2606_06118
 
@@ -408,7 +408,7 @@ private lemma sum_inj_tuples_le_ordered_primeShifts {t : ℕ} (ht : 1 ≤ t) {r 
 end TupleDecomposition
 
 /-! ### 3. Elsholtz–Luca–Planitzer Pairwise Euler Product Bound
-(`\eqref{eq-pro-8}`–`\eqref{eq-pro-10}`) -/
+(Eq. (3.34)–(3.41)) -/
 
 section PairwiseEulerSum
 
@@ -1036,12 +1036,12 @@ private lemma pair_eulerProd_sum_le {t : ℕ} (ht : 1 ≤ t) {r : Fin t → ℝ}
 
 end PairwiseEulerSum
 
-/-! ### 4. Main Moment Theorem (Theorem 2.1) -/
+/-! ### 4. Main Moment Theorem (Theorem 2.2) -/
 
 section MainMomentTheorem
 
 /-- **$k$-th moment bound for Romanoff-type representation functions**
-(Ding–Li, Theorem 2.1): for every $t \ge 1$, every tuple
+(Ding–Li, Theorem 2.2): for every $t \ge 1$, every tuple
 $r : \text{Fin } t \to \mathbb{R}$ with $r_i \ge 1$ ($1 \le i \le t$) and
 $\sum_{i=1}^t r_i^{-1} \ge 1$, and every integer $k \ge 1$, there exist $C > 0$ and $X_0 \ge 2$
 such that for all $x \ge X_0$,

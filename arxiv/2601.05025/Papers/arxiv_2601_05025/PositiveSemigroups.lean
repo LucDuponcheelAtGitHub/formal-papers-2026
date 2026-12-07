@@ -2,15 +2,14 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Ulrich Groh, "Spectral Properties of $
-   C_{0}$-Semigroups of Positive Operators on C$^*$-Algebras", arXiv:2601.05025v1,
-   https://arxiv.org/abs/2601.05025v1. Original paper copyright (c) 2026 the author(s), licensed
+   C_{0}$-Semigroups of Positive Operators on C$^*$-Algebras", arXiv:2601.05025v2,
+   https://arxiv.org/abs/2601.05025v2. Original paper copyright (c) 2026 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
    statements and proofs translated and formalized in Lean 4; no endorsement by the original
    authors is implied. See README.md.
 -/
 
-public import PaperLib.Analysis.UnboundedOperator.BanachAdjoint
 public import TauCeti.Analysis.CStarAlgebra.State.Space
 public import «Papers».arxiv_2601_05025.PositiveOperators
 public import «Papers».arxiv_2601_05025.ResolventIntegral
@@ -28,7 +27,7 @@ import TauCeti.Analysis.Normed.Operator.Resolvent.Unbounded
 This module formalizes Theorem 3.3 and Proposition 3.6 of Section 3 (`ams-sec3.tex:139-293,
 336-383`) of `arXiv:2601.05025` by Ulrich Groh:
 
-* **Theorem 3.3 (`\label{thm:main-sg}`)** (`theorem_3_3_spectralBound_eq_growthBound`,
+* **Theorem 3.3** (`theorem_3_3_spectralBound_eq_growthBound`,
   `IsJordanOrderedSpace.spectralBound_mem_spectrum`, `theorem_3_3_spectralBound_mem_spectrum`,
   `theorem_3_3_unital_exists_state_adjoint_eigenvector`, `theorem_3_3`, `ams-sec3.tex:141-293`):
   for any positive complex-linear $C_0$-semigroup $(T(t))_{t \ge 0}$ with generator $A$ on a
@@ -45,7 +44,7 @@ This module formalizes Theorem 3.3 and Proposition 3.6 of Section 3 (`ams-sec3.t
   $C^*$-algebras.
 -/
 
-@[expose] public section
+public section
 
 noncomputable section
 
@@ -192,10 +191,12 @@ theorem proposition_3_6_wstar_predual
       ge_of_tendsto htend_re (by filter_upwards [eventually_ge_atTop t] with r hr using hmono hr)
     rw [← heq_int, ← hW.norm_eq_re_toDualEquiv_one (hR₀_pos φ hφ)] at hle_lim
     exact hle_lim.trans (R₀.le_opNorm φ)
+  obtain ⟨m, hm_nn, hm_spec⟩ := hW.toIsJordanOrderedSpace.exists_bound_sum_four_nonneg
   have hfull_int_le (ψ : P) {t : ℝ} (ht : 0 < t) :
-      ∫ s in Set.Ioc 0 t, ‖S₁.realOperator s ψ‖ ^ (1 : ℝ) ≤ (4 * ‖R₀‖) * ‖ψ‖ ^ (1 : ℝ) := by
+      ∫ s in Set.Ioc 0 t, ‖S₁.realOperator s ψ‖ ^ (1 : ℝ) ≤
+        (4 * m * ‖R₀‖) * ‖ψ‖ ^ (1 : ℝ) := by
     simp only [Real.rpow_one]
-    obtain ⟨ψ_j, hψ_pos, hψ_norm, hψ_eq⟩ := hW.toIsJordanOrderedSpace.exists_sum_four_nonneg ψ
+    obtain ⟨ψ_j, hψ_pos, hψ_norm, hψ_eq⟩ := hm_spec ψ
     have hint_j (j : Fin 4) :
         IntegrableOn (fun s : ℝ ↦ ‖S₁.realOperator s (ψ_j j)‖) (Set.Ioc 0 t) :=
       (((S₁.continuous_realOperator_apply (ψ_j j)).norm).continuousOn.integrableOn_Icc).mono_set
@@ -222,9 +223,9 @@ theorem proposition_3_6_wstar_predual
           integral_finsetSum Finset.univ fun j _ ↦ hint_j j
       _ ≤ ∑ j : Fin 4, ‖R₀‖ * ‖ψ_j j‖ :=
           Finset.sum_le_sum fun j _ ↦ hpos_int_le (hψ_pos j) ht
-      _ ≤ ∑ _j : Fin 4, ‖R₀‖ * ‖ψ‖ :=
+      _ ≤ ∑ _j : Fin 4, ‖R₀‖ * (m * ‖ψ‖) :=
           Finset.sum_le_sum fun j _ ↦ mul_le_mul_of_nonneg_left (hψ_norm j) (norm_nonneg R₀)
-      _ = (4 * ‖R₀‖) * ‖ψ‖ := by
+      _ = (4 * m * ‖R₀‖) * ‖ψ‖ := by
           simp only [Finset.sum_const, Finset.card_univ, Fintype.card_fin, nsmul_eq_mul,
             Nat.cast_ofNat]
           ring
@@ -328,9 +329,9 @@ private def steklovAvgOp {E : Type*} [NormedAddCommGroup E] [NormedSpace ℂ E] 
             have hne : (n : ℝ) + 1 ≠ 0 := by positivity
             field_simp [hne]
 
-/-- **Theorem 3.3(i) (`\label{thm:main-sg}`, `ams-sec3.tex:146-147,161-233`)**: let
-$(T(t))_{t \ge 0}$ be a $C_0$-semigroup of positive operators on a (possibly non-unital)
-$C^*$-algebra $\mathfrak{A}$ with generator $A$. Then $\mathrm{s}(A) = \omega_0$. -/
+/-- **Theorem 3.3(i) (`ams-sec3.tex:146-147,161-233`)**: let $(T(t))_{t \ge 0}$ be a
+$C_0$-semigroup of positive operators on a (possibly non-unital) $C^*$-algebra $\mathfrak{A}$ with
+generator $A$. Then $\mathrm{s}(A) = \omega_0$. -/
 theorem theorem_3_3_spectralBound_eq_growthBound
     {A : Type*} [NonUnitalCStarAlgebra A] [PartialOrder A] [StarOrderedRing A]
     {S : StronglyContinuousSemigroup A} (hS : S.IsComplexLinear) (hpos : IsPositiveSemigroup S) :
@@ -554,7 +555,8 @@ theorem theorem_3_3_spectralBound_eq_growthBound
         have hnn : (cstarDualPartialOrder A).le 0 J_n :=
           @IsJordanOrderedSpace.intervalIntegral_nonneg (StrongDual ℂ A) _ _ _
             (cstarDualPartialOrder A)
-            (@WStarPredual.toIsJordanOrderedSpace _ _ _ _ _ _ _ (cstarDualPartialOrder A) W_dual)
+            (@WStarPredual.toIsJordanOrderedSpace _ _ _ _ _ _ _ (cstarDualPartialOrder A)
+              inferInstance W_dual)
             0 t ht.le (η n)
             (((hη_cont n).continuousOn.integrableOn_Icc).mono_set Set.Ioc_subset_Icc_self)
             fun s _ ↦ (cstarDualPartialOrder_nonneg_iff A _).mpr (hη_pos n s)
@@ -858,10 +860,10 @@ theorem theorem_3_3_spectralBound_eq_growthBound
       (zero_add (ω : EReal))
   exact (hω_lt.trans hlt_ω).false
 
-/-- **Theorem 3.3(ii) (Unified `IsJordanOrderedSpace` form, `\label{thm:main-sg}`,
-`ams-sec3.tex:150-152,237-256`)**: if $S$ is a positive complex-linear $C_0$-semigroup with
-generator $A$ on a complete space $E$ satisfying `IsJordanOrderedSpace E` and $\sigma(A) \neq
-\emptyset$, then $\mathrm{s}(A) \in \sigma(A)$. -/
+/-- **Theorem 3.3(ii) (Unified `IsJordanOrderedSpace` form, `ams-sec3.tex:150-152,237-256`)**:
+if $S$ is a positive complex-linear $C_0$-semigroup with generator $A$ on a complete space $E$
+satisfying `IsJordanOrderedSpace E` and $\sigma(A) \neq \emptyset$, then
+$\mathrm{s}(A) \in \sigma(A)$. -/
 theorem IsJordanOrderedSpace.spectralBound_mem_spectrum
     {E : Type*} [NormedAddCommGroup E] [NormedSpace ℂ E] [CompleteSpace E] [PartialOrder E]
     (hE : IsJordanOrderedSpace E)
@@ -968,9 +970,9 @@ theorem IsJordanOrderedSpace.spectralBound_mem_spectrum
         (fun _ _ ↦ norm_nonneg _) (Finset.mem_range.mpr hNn)).trans (le_max_right _ _)
   exact ((hpt_le_α n).trans hα_le_sup).not_gt hn
 
-/-- **Theorem 3.3(ii) ($C^*$-algebra form, `\label{thm:main-sg}`, `ams-sec3.tex:150-152`)**: for a
-positive complex-linear $C_0$-semigroup $S$ with generator $A$ on a (possibly non-unital)
-$C^*$-algebra $\mathfrak{A}$, if $\sigma(A) \neq \emptyset$, then $\mathrm{s}(A) \in \sigma(A)$. -/
+/-- **Theorem 3.3(ii) ($C^*$-algebra form, `ams-sec3.tex:150-152`)**: for a positive
+complex-linear $C_0$-semigroup $S$ with generator $A$ on a (possibly non-unital) $C^*$-algebra
+$\mathfrak{A}$, if $\sigma(A) \neq \emptyset$, then $\mathrm{s}(A) \in \sigma(A)$. -/
 theorem theorem_3_3_spectralBound_mem_spectrum
     {A : Type*} [NonUnitalCStarAlgebra A] [PartialOrder A] [StarOrderedRing A]
     {S : StronglyContinuousSemigroup A} (hS : S.IsComplexLinear) (hpos : IsPositiveSemigroup S)
@@ -988,12 +990,11 @@ theorem dense_complexGenerator_domain
   rw [S.complexGenerator_domain hS]
   exact S.dense_complexDomain hS
 
-/-- **Theorem 3.3(iii) (`\label{thm:main-sg}`, `ams-sec3.tex:154-156,258-292`)**: let
-$(T(t))_{t \ge 0}$ be a positive complex-linear $C_0$-semigroup with generator $A$ on a nontrivial
-unital $C^*$-algebra $\mathfrak{A}$. Then $\sigma(A) \neq \emptyset$, and there exists a state
-$\phi \in \mathfrak{A}^*$ (`StrongDual.toWeakDual φ ∈ TauCeti.stateSpace A`) in the domain of the
-Banach dual adjoint $A' = \mathrm{unboundedDualAdjoint}\;A$ such that
-$A' \phi = \mathrm{s}(A) \phi$. -/
+/-- **Theorem 3.3(iii) (`ams-sec3.tex:154-156,258-292`)**: let $(T(t))_{t \ge 0}$ be a positive
+complex-linear $C_0$-semigroup with generator $A$ on a nontrivial unital $C^*$-algebra
+$\mathfrak{A}$. Then $\sigma(A) \neq \emptyset$, and there exists a state $\phi \in \mathfrak{A}^*$
+(`StrongDual.toWeakDual φ ∈ TauCeti.stateSpace A`) in the domain of the Banach dual adjoint
+$A' = \mathrm{unboundedDualAdjoint}\;A$ such that $A' \phi = \mathrm{s}(A) \phi$. -/
 theorem theorem_3_3_unital_exists_state_adjoint_eigenvector
     {A : Type*} [CStarAlgebra A] [PartialOrder A] [StarOrderedRing A] [Nontrivial A]
     {S : StronglyContinuousSemigroup A} (hS : S.IsComplexLinear) (hpos : IsPositiveSemigroup S) :
@@ -1213,8 +1214,8 @@ theorem theorem_3_3_unital_exists_state_adjoint_eigenvector
   refine ⟨hspec_ne, φ, hw₀_state, hdom_φ, ?_⟩
   exact unboundedDualAdjoint_apply_eq (dense_complexGenerator_domain hS) ⟨φ, hdom_φ⟩ hpair_dom
 
-/-- **Theorem 3.3 (Combined statement, `\label{thm:main-sg}`, `ams-sec3.tex:141-158`)**: bundles
-parts (i), (ii), and (iii) for a positive complex-linear $C_0$-semigroup on a $C^*$-algebra. -/
+/-- **Theorem 3.3 (Combined statement, `ams-sec3.tex:141-158`)**: bundles parts (i), (ii), and
+(iii) for a positive complex-linear $C_0$-semigroup on a $C^*$-algebra. -/
 theorem theorem_3_3
     {A : Type*} [CStarAlgebra A] [PartialOrder A] [StarOrderedRing A] [Nontrivial A]
     {S : StronglyContinuousSemigroup A} (hS : S.IsComplexLinear) (hpos : IsPositiveSemigroup S) :

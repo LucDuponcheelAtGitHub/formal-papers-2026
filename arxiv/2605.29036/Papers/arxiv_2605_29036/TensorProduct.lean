@@ -1,7 +1,7 @@
 module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Jules Pitcho, "On the existence of
-   Markovian measures on continuous paths", arXiv:2605.29036v4 (v4),
+   Markovian measures on continuous paths", arXiv:2605.29036v2 (v4),
    https://arxiv.org/abs/2605.29036. Original paper copyright (c) 2026 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -15,7 +15,7 @@ public import Mathlib.MeasureTheory.Integral.Prod
 # Tensor Product of Measures Through a Map
 
 Formalization of Section 4 of Jules Pitcho, *On the existence
-of Markovian measures on continuous paths* (`arXiv:2605.29036v4`).
+of Markovian measures on continuous paths* (`arXiv:2605.29036v2`).
 
 We formalize pushforward and pullback measures along measurable-image-preserving injective maps,
 followed by the tensor product `tensorThrough f ν₁ ν₂` of measures `ν₁ : Measure X₁` and

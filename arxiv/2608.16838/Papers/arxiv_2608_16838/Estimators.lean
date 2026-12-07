@@ -32,10 +32,10 @@ Bowers, Cummings, Hartline, vonAllmen, and Waggoner, "Sample Complexity of Peer 
 
 * `sampleExpectation`, `sampleExpectation_eq_integral_pi`, `IsUnbiasedEstimator`:
   expected value over `k` i.i.d. draws from `F` (bridged to `Measure.pi`) and unbiased estimators.
-* `dmi`, `dmiNormalized`, `isMutualInformation_dmi`, `isMutualInformation_dmiNormalized`,
-  `isUnitNormalized_dmiNormalized`: Determinant Mutual Information $\det(F)^2$ (`2 ≤ n`),
-  unit-normalized binary DMI $16\det(F)^2$, and verification of the mutual information axioms and
-  unit normalization.
+* `dmi`, `dmiNormalized`, `isMutualInformation_dmi`, `not_isMutualInformation_dmi_one`,
+  `isMutualInformation_dmiNormalized`, `isUnitNormalized_dmiNormalized`: Determinant Mutual
+  Information $\det(F)^2$ (`2 ≤ n`, with `n = 1` counterexample), unit-normalized binary DMI
+  $16\det(F)^2$, and verification of the mutual information axioms and unit normalization.
 * `seqTally`, `kongEstimator`, `kongEstimatorBinary`, `isUnbiasedEstimator_kongEstimator`,
   `isUnbiasedEstimator_kongEstimatorBinary`: Kong's split-sample DMI estimator and unbiasedness
   for all `n ≤ r`.
@@ -50,8 +50,8 @@ Bowers, Cummings, Hartline, vonAllmen, and Waggoner, "Sample Complexity of Peer 
 
 ## Formalization Notes
 
-In `\label{def:kong-estimator}`, $\det(F)^2$ satisfies vanishing on independent play only for
-$n \ge 2$ (for $n = 1$, $\det([[1]]) = 1$), so `isMutualInformation_dmi` carries `2 ≤ n`.
+In `Definition 6` (`arxiv-main.tex:275-282`), $\det(F)^2$ satisfies vanishing on independent play
+only for $n \ge 2$ (for $n = 1$, $\det([[1]]) = 1$), so `isMutualInformation_dmi` carries `2 ≤ n`.
 -/
 
 noncomputable section
@@ -272,6 +272,22 @@ theorem isMutualInformation_dmi {n : ℕ} (hn : 2 ≤ n) :
   have h1 := hrow.1 (transposePMF F) Tᵀ ((transpose_isColStochasticRect_iff T).mpr hT)
   rw [← transposePMF_colGarble, dmi_transposePMF, dmi_transposePMF] at h1
   exact h1
+
+/-- For `n = 1`, `dmi` equals `1` on the unique `1 × 1` independent-play distribution and thus
+does not satisfy `IsMutualInformation`. -/
+theorem not_isMutualInformation_dmi_one : ¬ IsMutualInformation (dmi (n := 1)) := by
+  intro hMI
+  let F : PMF (Fin 1 × Fin 1) := PMF.pure (0, 0)
+  have hInd : IsIndependentPlay F := by
+    rw [isIndependentPlay_iff]
+    refine ⟨PMF.pure 0, PMF.pure 0, fun i j ↦ ?_⟩
+    fin_cases i; fin_cases j
+    simp [F]
+  have hzero := (isMutualInformation_iff _).mp hMI |>.2.2 F hInd
+  have hone : dmi F = 1 := by
+    rw [dmi_def, Matrix.det_fin_one]
+    simp [jointMatrix_apply, F]
+  linarith
 
 /-- Binary normalized DMI $16\det(F)^2$ is a mutual information. -/
 theorem isMutualInformation_dmiNormalized :

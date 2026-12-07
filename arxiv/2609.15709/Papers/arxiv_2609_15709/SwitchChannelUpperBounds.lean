@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Jonathan Ponniah, "The Capacity of the
-   Relay Channel", arXiv:2609.15709 (v1), https://arxiv.org/abs/2609.15709. Original paper
+   Relay Channel", arXiv:2609.15709 (v2), https://arxiv.org/abs/2609.15709. Original paper
    copyright (c) 2026 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -42,7 +42,7 @@ and proves uniform single-letter upper bounds on all three claimed rates of Theo
 
 Counterexample channel construction and single-letter rate bounds refuting Theorem 4
 (`\label{theoremone}`, `mainresult.tex:133-136`) and testing `achievabilitytake2.tex:72`
-(`forJointPMF_condMutualInfo_yhat_yr_eq_zero`) of `arXiv:2609.15709v1`.
+(`forJointPMF_condMutualInfo_yhat_yr_eq_zero`) of `arXiv:2609.15709v2`.
 -/
 
 public section

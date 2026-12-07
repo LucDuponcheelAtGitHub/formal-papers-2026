@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Run Zheng, Yaoran Yang, Yutong Zhang, Haode
    Yan, Maosheng Xiong, "Counterexamples to Charpin's Conjecture on BCH codes", arXiv:2607.28741
-   (v1), https://arxiv.org/abs/2607.28741v1. Original paper copyright (c) 2026 the author(s),
+   (v3), https://arxiv.org/abs/2607.28741v3. Original paper copyright (c) 2026 the author(s),
    licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without
    warranties (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications:
    mathematical statements and proofs translated and formalized in Lean 4; no endorsement by the
@@ -21,7 +21,7 @@ import Mathlib.Data.Nat.Choose.Basic
 
 This module completes Section VI (Appendix `\label{append}`, Equation (2) `\label{dimeq}`) and
 Table 1 of Run Zheng, Yaoran Yang, Yutong Zhang, Haode Yan, and Maosheng Xiong,
-*Counterexamples to Charpin's Conjecture on BCH codes* (`arXiv:2607.28741v1`):
+*Counterexamples to Charpin's Conjecture on BCH codes* (`arXiv:2607.28741v3`):
 
 1. **Case analysis of $|\mathcal{A}| = N_1 + N_2 + N_3$ by the number $j \in \{1, 2, 3\}$ of
    digits equal to $q - 2$**:
@@ -57,7 +57,7 @@ Table 1 of Run Zheng, Yaoran Yang, Yutong Zhang, Haode Yan, and Maosheng Xiong,
 ## Source correspondence
 
 * Section I (Equation (2) `\label{dimeq}`, Table 1 `\label{table1}`) and Section VI Appendix
-  (`\label{append}`, Cases 1–3) of `arXiv:2607.28741v1`.
+  (`\label{append}`, Cases 1–3) of `arXiv:2607.28741v3`.
 
 ## Formalization Notes
 

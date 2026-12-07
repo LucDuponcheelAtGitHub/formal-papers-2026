@@ -35,7 +35,7 @@ Corresponds to `appendix.tex` (`Lemma B.5`).
   `appendix.tex` Eq. (32) constants; see `README.md#formalization-notes`.
 -/
 
-@[expose] public section
+public section
 
 open Filter MeasureTheory ProbabilityTheory
 open scoped Matrix NNReal RealInnerProductSpace Topology

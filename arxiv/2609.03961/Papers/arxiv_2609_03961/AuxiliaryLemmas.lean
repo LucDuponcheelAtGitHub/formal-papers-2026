@@ -1,7 +1,7 @@
 module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Nicolas Robles, Alexandru Zaharescu, Dirk
-   Zeindler, "On the exponential sum over squarefree integers", arXiv:2609.03961,
+   Zeindler, "On the exponential sum over squarefree integers", arXiv:2609.03961v1,
    https://arxiv.org/abs/2609.03961. Original paper copyright (c) 2026 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -33,7 +33,7 @@ import TauCeti.Data.ZMod.Count
 
 This module formalizes in Lean with standard axioms all eight auxiliary lemmas of Section 2 of
 Nicolas Robles, Alexandru Zaharescu, and Dirk Zeindler, *On the exponential sum over squarefree
-integers* (`arXiv:2609.03961`):
+integers* (`arXiv:2609.03961v1`):
 
 1. Geometric-progression bound for exponential sums over consecutive integers;
 2. Rational-approximation spacing bound for $\sum_{1 \le h \le H} \min(K, (2\|\alpha h\|)^{-1})$;
@@ -96,7 +96,7 @@ integers* (`arXiv:2609.03961`):
 None.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2609_03961
 
@@ -315,7 +315,7 @@ theorem exists_sum_min_inv_two_distInt_le :
 /-! ### Finite Fejér trigonometric polynomial majorant -/
 
 /-- The Fejér kernel $F_H(x) = \frac{1}{H} \left|\sum_{0 \le n < H} e(nx)\right|^2$. -/
-noncomputable def fejerKernel (H : ℕ) (x : ℝ) : ℝ :=
+@[expose] noncomputable def fejerKernel (H : ℕ) (x : ℝ) : ℝ :=
   (1 / (H : ℝ)) * ‖∑ n ∈ Finset.range H, CircleMethod.stdExp ((n : ℝ) * x)‖ ^ 2
 
 /-- Definitional equality for `fejerKernel`. -/
@@ -471,7 +471,7 @@ private lemma fejerKernel_ge_of_distInt_le {H : ℕ} (hH : 1 ≤ H) {x : ℝ}
           mul_le_mul_of_nonneg_left hsq (by positivity)
 
 /-- Degree parameter $H_M \le M / 2$ of the explicit Fejér majorant `fejerMajorant`. -/
-noncomputable def fejerDeg (M : ℝ) : ℕ :=
+@[expose] noncomputable def fejerDeg (M : ℝ) : ℕ :=
   if M < 8 then 0 else 2 ^ (Nat.clog 2 ⌈M⌉₊ - 2) - 1
 
 /-- Definitional equality for `fejerDeg`. -/

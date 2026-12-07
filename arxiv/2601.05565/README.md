@@ -1,5 +1,7 @@
 # On consistency around a $3 \times 3\times 3$ cube and Q3 analogue of the lattice Boussinesq equation
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of Pengyu Sun, Cheng Zhang, and Frank Nijhoff, *On consistency around a
 $3 \times 3\times 3$ cube and Q3 analogue of the lattice Boussinesq equation* (`arXiv:2601.05565v1`).
 

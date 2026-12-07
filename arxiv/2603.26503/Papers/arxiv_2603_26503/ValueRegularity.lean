@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Jérôme Bolte, Edouard Pauwels, Cheik
    Traoré, "The adjoint state method for parametric definable optimization without smoothness
-   or uniqueness", arXiv:2603.26503v1, https://arxiv.org/abs/2603.26503v1. Original paper copyright
+   or uniqueness", arXiv:2603.26503, https://arxiv.org/abs/2603.26503. Original paper copyright
    (c) 2026 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -53,7 +53,8 @@ of `primalSol`, and continuity / local Lipschitz continuity of the optimal value
 ## Source correspondence
 
 - `paper.tex` (`arXiv:2603.26503`, 2026-04-22 snapshot):
-  - `\label{lem:rinnersemicontinuous}`, `\label{lem:sclosedgraph}`, `\label{lem:fcont}`.
+  - Lemma A.1 (`paper.tex:1036–1038`), Lemma A.2 (`paper.tex:1057–1059`), Lemma A.3
+    (`paper.tex:1078–1080`).
 -/
 
 public section

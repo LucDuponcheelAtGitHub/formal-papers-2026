@@ -2,8 +2,8 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Benjamin Marsh, "Cyclic Shuffle Groups:
-   Universal Two-Transitivity and Complete Classification", arXiv:2608.12526,
-   https://arxiv.org/abs/2608.12526. Original paper copyright (c) 2026 the author(s), licensed
+   Universal Two-Transitivity and Complete Classification", arXiv:2608.12526v1,
+   https://arxiv.org/abs/2608.12526v1. Original paper copyright (c) 2026 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
    statements and proofs translated and formalized in Lean 4; no endorsement by the original
@@ -64,12 +64,12 @@ This module formalizes the universal digit digraph `D_{k,t}` on the nonzero resi
 
 ## Source correspondence
 
-- `main.tex` (`arXiv:2608.12526`), Section 4:
-  - Definition (`lines 387–397`): `DigitVertex`, `digitDigraph`, `digitDigraph_adj`.
-  - `\label{lem:digit-connectivity}` (`lines 399–432`):
+- `main.tex` (`arXiv:2608.12526v1`), Section 4:
+  - Definition 4.1 (`lines 387–397`): `DigitVertex`, `digitDigraph`, `digitDigraph_adj`.
+  - Lemma 4.2 (`lines 399–432`):
     `digitDigraph_stronglyConnected`, `digitDigraph_adj_top_self`,
     `digitDigraph_dist_from_top_le`, `digitDigraph_dist_to_top_le`, `digitDigraph_diam_le`.
-  - Synchronized paths from `1` through `k - 1` used in `\label{prop:full-gate}` (`lines 473–478`):
+  - Synchronized paths from `1` through `k - 1` used in Proposition 4.4 (`lines 473–478`):
     `exists_walk_from_one_of_le`, `exists_common_length_walk_from_one`,
     `exists_common_length_seq_from_one`.
 

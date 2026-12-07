@@ -34,16 +34,17 @@ and Remark 3.6 (`Remark:AddST`).
 
 ## Source correspondence
 
-- `ATrans.tex` (`arXiv:2605.20452v1`, Sections 3.1--3.2).
+- `ATrans.tex` (`arXiv:2605.20452v3`, Sections 3.1--3.2).
 
 ## Formalization Notes
 
-- In `ATrans.tex` (`arXiv:2605.20452v1`, Remark 3.6, lines 865--870), $S \to T \notin \mathcal{D}$
+- In `ATrans.tex` (`arXiv:2605.20452v3`, Remark 3.6, lines 865--870), $S \to T \notin \mathcal{D}$
   is stated for any prime $A \neq \bot, \mathbf{F}$. Under Defs. 3.1 and 3.4, $S \to T \in
   \mathcal{D}$ whenever $A = \mathbf{T}$ ($\mathbf{T} \in \mathcal{R}$) or $x : \mathbb{B}$
   ($\forall_x A \in \mathcal{D} \cap \mathcal{Q}_{\mathbf{F}}$); requiring $\tau \neq \mathbb{B}$
-  and $t \neq \mathsf{tt}$ yields the sharp result (`remark_addST_not_definite`,
-  `remark_addST_provable`) with boundary lemmas `remark_addST_definite_of_{top,bool}`.
+  and $t \neq \mathsf{tt}$ yields the sharp iff characterization (`remark_addST_not_definite_iff`,
+  `remark_addST_not_definite`, `remark_addST_provable`) with boundary lemmas
+  `remark_addST_definite_of_{top,bool}`.
 -/
 
 public section
@@ -952,6 +953,21 @@ theorem remark_addST_definite_of_bool {t : Term} (ht : t.typeOf = some .bool)
     rw [Term.typeOf_openTerm (by simp) hbv, ht]
   simp [counterexampleS_def, counterexampleT_def, Formula.neg_def, Formula.falsehood_def,
     ht, hbv, ht', hf']
+
+/-- Sharp equivalence for Remark 3.6 (`Remark:AddST`): for any well-typed prime formula
+$\mathsf{at}(t)$ with bound variable $0 : \tau$, $S \to T \notin \mathcal{D}$ holds if and only if
+$\tau \neq \mathbb{B}$ and $t \neq \mathsf{tt}$ (i.e., $A \neq \mathbf{T}$). -/
+theorem remark_addST_not_definite_iff {τ : Ty} {t : Term}
+    (ht : t.typeOf = some .bool) (hbv : t.bvarHasType 0 τ = true) :
+    ((counterexampleS τ (.atom t)).imp (counterexampleT τ (.atom t))).isDefinite = false ↔
+      τ ≠ .bool ∧ t ≠ .tt := by
+  constructor
+  · intro h
+    refine ⟨fun hτ ↦ ?_, fun htt ↦ ?_⟩
+    · subst hτ; simp [remark_addST_definite_of_bool ht hbv] at h
+    · subst htt; simp [Formula.top_def ▸ remark_addST_definite_of_top τ] at h
+  · rintro ⟨hτ, htt⟩
+    exact remark_addST_not_definite hτ htt
 
 /-- Closed witness for Remark 3.6: $\tau = \mathbb{N}$ and $A = \mathsf{at}(\mathrm{even}(x))$
 give a closed well-typed $\mathsf{MA}^\omega$-formula $S \to T \notin \mathcal{D}$ with

@@ -1,8 +1,10 @@
 # Formalization of *A Finite Data Based Regularization in a Normed Linear Space Setting* (`arXiv:2609.11960`)
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 - **Author**: M. Thamban Nair
 - **Title**: *A Finite Data Based Regularization in a Normed Linear Space Setting*
-- **Source**: `FDR.tex` (`arXiv:2609.11960`; license record in `SOURCE_LICENSE.txt`; note that `arxiv_metadata.json` is absent in the staged source, so no specific `vN` version suffix is recorded)
+- **Source**: `FDR.tex` (`arXiv:2609.11960v1`; license record in `SOURCE_LICENSE.txt`; note that `arxiv_metadata.json` is absent in the staged source, so no specific `vN` version suffix is recorded)
 - **Umbrella module**: [`Papers.arxiv_2609_11960`](Papers/arxiv_2609_11960/)
 - **Namespace**: `Papers.arxiv_2609_11960`
 - **Axioms**: Formalized under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`), with zero `sorry`s and zero custom axioms.

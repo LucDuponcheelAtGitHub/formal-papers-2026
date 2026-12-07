@@ -2,8 +2,8 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Zavier Li, "Causal Optimizer Interaction
-   Calculus: Hidden Geometric Relaxation and Identifiable Interventions", arXiv:2607.07206 (v1),
-   https://arxiv.org/abs/2607.07206v1. Original paper copyright (c) 2026 the author(s), licensed
+   Calculus: Hidden Geometric Relaxation and Identifiable Interventions", arXiv:2607.07206 (v2),
+   https://arxiv.org/abs/2607.07206v2. Original paper copyright (c) 2026 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
    statements and proofs translated and formalized in Lean 4; no endorsement by the original
@@ -22,7 +22,7 @@ import Mathlib.MeasureTheory.Integral.Prod
 This module formalizes the multi-index Boolean finite-difference integral representation, the
 pairwise Möbius--Schur bridge, sign cancellation, and four-corner finite-response tracking from
 Section 5, Section 8.5, and Appendix B.5 of Zavier Li, *Causal Optimizer Interaction Calculus:
-Hidden Geometric Relaxation and Identifiable Interventions* (`arXiv:2607.07206v1`), under standard
+Hidden Geometric Relaxation and Identifiable Interventions* (`arXiv:2607.07206v2`), under standard
 Lean axioms.
 
 ## Main declarations

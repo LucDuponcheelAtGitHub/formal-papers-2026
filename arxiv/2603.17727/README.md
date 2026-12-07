@@ -1,5 +1,7 @@
 # Formalization of `arXiv:2603.17727v1`
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of *Bernstein-type Theorems for constant mean curvature surfaces in the three-dimensional light cone* (`arXiv:2603.17727v1`), proving every compiled definition, construction, lemma, proposition, theorem, and corollary in `namespace Papers.arxiv_2603_17727` under the standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`).
 
 ## Formalization Notes

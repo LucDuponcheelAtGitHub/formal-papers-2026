@@ -1,5 +1,7 @@
 # The Buckyball Spectrum (`arXiv:2609.03292`)
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of George Henderson-Walshe (G. Henderson-Walshe), *The Buckyball Spectrum* (`arXiv:2609.03292v1`, arXiv date 2026-09-03, manuscript `\date{June 2026}` in `buckyball_collated.tex`). All declarations live in `namespace Papers.arxiv_2609_03292` and all proofs are `sorry`-free under standard Lean axioms.
 
 ## Overview & Module Structure

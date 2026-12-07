@@ -82,13 +82,17 @@ Corresponds to Section 2 of `first-paper_versao_17_ago.tex`
   `maxRealCyclotomicBasis`.
 - Galois correspondence & cyclic subfields: `existsUnique_subfield_finrank_eq`,
   `isCyclic_aut_subfield`, `isCyclic_aut_over_subfield`, `fixingSubgroup_eq_zpowers_sigmaGen_pow`.
-- Unnumbered Proposition (`K = \mathbb{Q}(t)`): `coe_traceGen_eq_sum`, `trace_traceGen_eq_neg_one`,
-  `adjoin_traceGen_eq_top`, `subfield_eq_adjoin_traceGen`.
-- `\label{lem-1}`: `zeta_pow_u_inj_one_based`, `zeta_pow_u_inj_zero_based`.
-- `\label{prop-1}`: `linearIndependent_zeta_pow_u_set`, `linearIndependent_zeta_pow_u_prod`.
-- `\label{teo-1}`: `normalBasisQ`, `coe_normalBasisQ`.
-- `\label{cor-1}`: `normalBasisZ`.
-- `\label{rem-0}`: `HasIntegralNormalBasis`, `hasIntegralNormalBasis_subfield`.
+- Proposition 1 (`first-paper_versao_17_ago.tex:112`, $K = \mathbb{Q}(t)$):
+  `coe_traceGen_eq_sum`, `trace_traceGen_eq_neg_one`, `adjoin_traceGen_eq_top`,
+  `subfield_eq_adjoin_traceGen`.
+- Proposition 2 (`first-paper_versao_17_ago.tex:126`): `zeta_pow_u_inj_one_based`,
+  `zeta_pow_u_inj_zero_based`.
+- Proposition 3 (`first-paper_versao_17_ago.tex:129`): `linearIndependent_zeta_pow_u_set`,
+  `linearIndependent_zeta_pow_u_prod`.
+- Theorem 4 (`first-paper_versao_17_ago.tex:144`): `normalBasisQ`, `coe_normalBasisQ`.
+- Corollary 5 (`first-paper_versao_17_ago.tex:154`): `normalBasisZ`.
+- Remark 6 (`first-paper_versao_17_ago.tex:171`): `HasIntegralNormalBasis`,
+  `hasIntegralNormalBasis_subfield`.
 
 ## Formalization Notes
 

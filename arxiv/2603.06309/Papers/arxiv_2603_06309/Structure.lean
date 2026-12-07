@@ -19,7 +19,7 @@ public import Papers.arxiv_2603_06309.QuotientRing
 
 Formalization of Section 3 (`\label{structure}`) and Lemma 4.6 of Abdukhalikov and Verma,
 *Quasi-twisted codes and their connection with additive constacyclic codes over finite fields*
-(`arXiv:2603.06309v1`), in Lean under standard Lean axioms.
+(`arXiv:2603.06309v2`), in Lean under standard Lean axioms.
 
 ## Main declarations
 

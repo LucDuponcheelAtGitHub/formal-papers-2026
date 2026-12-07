@@ -1,5 +1,7 @@
 # Combinatorial Approximations of Dynamical Systems: A Separated Graph Approach
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of Joan Claramunt, *Combinatorial approximations of dynamical systems: a separated graph approach* (`arXiv:2603.14540v1`, `2026-03-15`), compiled source `sep_graphs_dynam_syst.tex`.
 
 ## Formalization Notes

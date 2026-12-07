@@ -35,16 +35,16 @@ Formalizes §2.2 and Remarks 1–2 (`arxiv-submission-01.tex:327-399`) of Gomez 
    to `ε² φ'' = Q φ` with `Q(u) = c₀² / 4 - g₁(u)`;
 2. the quadratic Taylor expansion of the WKB phase integral around `u = 0` and the first three
    Gaussian moments of `infectedAsy`;
-3. the asymptotic recovered ODE `(2.10a)–(2.10b)`, integrability, boundary decay at `±∞`,
+3. the asymptotic recovered ODE Eqs. (19a)–(19b), integrability, boundary decay at `±∞`,
    differentiation and verification of `recoveredAsy`, and backward-integrating-factor
    uniqueness;
 4. equivalence between `g₁_asy(0) = 0`, `g₁_asy'(0) σ_asy² = c_asy` and `SolvesAsyClosureSystem`;
-5. Remark 1 (`rem:mass-conservation`): integrating the recovered ODE over `ℝ` to deduce
+5. Remark 1 (`arxiv-submission-01.tex:379`): integrating the recovered ODE over `ℝ` to deduce
    `S_asy + I_asy + R_asy = 1`;
-6. Remark 2 (`rem:ode-for-rho`): the explicit `erfc` formula for `r_asy(u)` on `u ≥ 0`, its
-   value at `0` in terms of `erfcU`, and the rescaled IVP for `ρ(u) = r_asy(u) / r_asy(0)`.
+6. Remark 2 (`arxiv-submission-01.tex:383`): the explicit `erfc` formula for `r_asy(u)` on `u ≥ 0`,
+   its value at `0` in terms of `erfcU`, and the rescaled IVP for `ρ(u) = r_asy(u) / r_asy(0)`.
 
-## Formalization Notes note
+## Formalization Note
 
 In `arxiv-submission-01.tex:388` (Remark 2), the displayed expression for `r_asy(0)` prints
 `m² σ² / (2 c_asy²)` with a missing `asy` subscript on `σ`; lines 391 and 395 consistently write
@@ -323,7 +323,7 @@ theorem wkbPhase_taylor_isLittleO {c₀ L δ g₁_0 : ℝ} {g₁ : ℝ → ℝ} 
   simpa only [hR0, sub_zero] using hmvt
 
 /-- Quadratic Taylor expansion of the WKB integral `∫ v in u..L, √(Q(v))` around `u = 0`
-(`(2.8)`). -/
+(`arxiv-submission-01.tex:341`). -/
 theorem wkbPhase_integral_taylor_isLittleO {c₀ L δ g₁_0 : ℝ} {g₁ : ℝ → ℝ} (hc₀ : 0 < c₀)
     (hg₀ : g₁ 0 = 0) (hg_deriv : HasDerivAt g₁ g₁_0 0) (hδ : 0 < δ)
     (hg_cont : ContinuousOn g₁ (Icc (-δ) δ))
@@ -590,7 +590,7 @@ private lemma setIntegral_Ioi_sub_interval {g : ℝ → ℝ} {a x : ℝ} (hax : 
   rw [intervalIntegral.integral_of_le hax]
   linarith
 
-/-- The exact formula `recoveredAsy` solves the asymptotic recovered ODE `(2.10a)` everywhere. -/
+/-- The exact formula `recoveredAsy` solves the asymptotic recovered ODE Eq. (19a) everywhere. -/
 theorem hasDerivAt_recoveredAsy {K : ℝ → ℝ} (hK_cont : Continuous K)
     (hK_nonneg : ∀ z, 0 ≤ K z) {R₀ m w c_asy I_asy σ_asy : ℝ} (hc : 0 < c_asy)
     (hσ : 0 < σ_asy) (hm : 0 ≤ m) (hR₀ : 0 ≤ R₀) (hI : 0 ≤ I_asy) (u : ℝ) :
@@ -659,7 +659,7 @@ private lemma norm_recoveredAsy_eq (K : ℝ → ℝ) (R₀ m w c_asy I_asy σ_as
   rw [recoveredAsy_apply, Real.norm_eq_abs, abs_mul,
     abs_of_nonneg (setIntegral_nonneg measurableSet_Ioi fun _ _ ↦ (Real.exp_pos _).le)]
 
-/-- Forward decay `r_asy(u) → 0` as `u → +∞` (`(2.10b)`). -/
+/-- Forward decay `r_asy(u) → 0` as `u → +∞` (Eq. (19b)). -/
 theorem tendsto_recoveredAsy_atTop {K : ℝ → ℝ}
     (hK_int : ∀ a b, IntervalIntegrable K volume a b) (hK_nonneg : ∀ z, 0 ≤ K z)
     {R₀ m w c_asy I_asy σ_asy : ℝ} (hc : 0 < c_asy) (hσ : 0 < σ_asy)
@@ -947,7 +947,7 @@ theorem recoveredAsy_pos {K : ℝ → ℝ} (hK_int : ∀ a b, IntervalIntegrable
   rw [hsupp, Set.univ_inter, Real.volume_Ioi]
   simp
 
-/-- Uniqueness for the asymptotic recovered ODE `(2.10a)–(2.10b)`: any solution `r` decaying to `0`
+/-- Uniqueness for the asymptotic recovered ODE Eqs. (19a)–(19b): any solution `r` decaying to `0`
 at `+∞` coincides identically with `recoveredAsy`. -/
 theorem eq_recoveredAsy_of_hasDerivAt_tendsto {K r : ℝ → ℝ} (hK_cont : Continuous K)
     (hK_nonneg : ∀ z, 0 ≤ K z) {R₀ m w c_asy I_asy σ_asy : ℝ} (hc : 0 < c_asy)
@@ -991,7 +991,7 @@ theorem eq_recoveredAsy_of_hasDerivAt_tendsto {K r : ℝ → ℝ} (hK_cont : Con
     ge_of_tendsto hz_abs_top (eventually_atTop.mpr ⟨u, hle_M⟩)
   exact sub_eq_zero.mp (abs_eq_zero.mp (le_antisymm hzu_zero (abs_nonneg _)))
 
-/-- Existence and uniqueness for the asymptotic recovered ODE `(2.10a)–(2.10b)`. -/
+/-- Existence and uniqueness for the asymptotic recovered ODE Eqs. (19a)–(19b). -/
 theorem existsUnique_recoveredAsy_ode {K : ℝ → ℝ} (hK_cont : Continuous K)
     (hK_nonneg : ∀ z, 0 ≤ K z) {R₀ m w c_asy I_asy σ_asy : ℝ} (hc : 0 < c_asy)
     (hσ : 0 < σ_asy) (hm : 0 ≤ m) (hR₀ : 0 ≤ R₀) (hI : 0 ≤ I_asy) :
@@ -1059,7 +1059,7 @@ private lemma setIntegral_Iic_zero_eq_Ioi (f r : ℝ → ℝ) :
   simp only [neg_neg]
 
 /-- Equivalence between the WKB closure conditions `g₁_asy(0) = 0 ∧ g₁_asy'(0) σ_asy² = c_asy`
-and the nonlinear algebraic system `SolvesAsyClosureSystem` (`(2.11a)–(2.11b)`). -/
+and the nonlinear algebraic system `SolvesAsyClosureSystem` (Eqs. (20a)–(20b)). -/
 theorem pulseG1Asy_closure_iff {K K' : ℝ → ℝ} {ε R₀ m w I_asy σ_asy M C : ℝ}
     (hK_nonpos : ∀ z ≤ 0, K z = 0) (hK_cont : Continuous K) (hK_nonneg : ∀ z, 0 ≤ K z)
     (hK_bdd : ∀ z, ‖K z‖ ≤ M) (hK_deriv : ∀ z > 0, HasDerivAt K (K' z) z)
@@ -1103,7 +1103,7 @@ theorem pulseG1Asy_closure_iff_of_isNormalizedKernel {K K' : ℝ → ℝ} {ε R�
 
 /-! ### 5. Remark 1: Asymptotic Mass Conservation -/
 
-/-- Integrating `(2.10a)` over `ℝ` under the first closure equation `(2.11a)` gives the exact
+/-- Integrating Eq. (19a) over `ℝ` under the first closure equation Eq. (20a) gives the exact
 total asymptotic recovered mass `R_asy = (I_asy / m) * (S_asy R₀ - m - w)`. -/
 theorem integral_recoveredAsy_eq {K : ℝ → ℝ} {R₀ m w c_asy I_asy σ_asy M : ℝ}
     (hK_nonpos : ∀ z ≤ 0, K z = 0) (hK_cont : Continuous K) (hK_nonneg : ∀ z, 0 ≤ K z)
@@ -1173,8 +1173,8 @@ theorem integral_recoveredAsy_eq {K : ℝ → ℝ} {R₀ m w c_asy I_asy σ_asy 
       = (m * ∫ u, r_asy u) / m := by field_simp [hm.ne']
     _ = (I_asy / m) * (endemicS R₀ m w I_asy * R₀ - m - w) := by rw [hm_eq]; ring
 
-/-- Remark 1 (`rem:mass-conservation`): under the first closure equation `(2.11a)`, the asymptotic
-profiles satisfy total mass conservation `S_asy + I_asy + ∫ r_asy = 1`. -/
+/-- Remark 1 (`arxiv-submission-01.tex:379`): under the first closure equation Eq. (20a), the
+asymptotic profiles satisfy total mass conservation `S_asy + I_asy + ∫ r_asy = 1`. -/
 theorem asy_mass_conservation {K : ℝ → ℝ} {R₀ m w c_asy I_asy σ_asy M : ℝ}
     (hK_nonpos : ∀ z ≤ 0, K z = 0) (hK_cont : Continuous K) (hK_nonneg : ∀ z, 0 ≤ K z)
     (hK_bdd : ∀ z, K z ≤ M) (hm : 0 < m) (hc : 0 < c_asy) (hσ : 0 < σ_asy) (hR₀ : 0 < R₀)
@@ -1212,8 +1212,8 @@ theorem asy_mass_conservation_of_closure {K K' : ℝ → ℝ} {ε R₀ m w I_asy
 
 /-! ### 6. Remark 2: Explicit `erfc` Formula for `u ≥ 0` and Rescaled IVP for `ρ` -/
 
-/-- Remark 2 (`eq:r_asy_pos`): explicit complementary error function formula for `r_asy(u)` on
-`u ≥ 0` when `K(z) = 0` for `z ≤ 0`. -/
+/-- Remark 2 (Eq. (21), `arxiv-submission-01.tex:386`): explicit complementary error function
+formula for `r_asy(u)` on `u ≥ 0` when `K(z) = 0` for `z ≤ 0`. -/
 theorem recoveredAsy_eq_erfc_of_nonneg {K : ℝ → ℝ} (hK_nonpos : ∀ z ≤ 0, K z = 0)
     {R₀ m w c_asy I_asy σ_asy u : ℝ} (hc : 0 < c_asy) (hσ : 0 < σ_asy) (hu : 0 ≤ u) :
     recoveredAsy K R₀ m w c_asy I_asy σ_asy u =
@@ -1329,7 +1329,8 @@ theorem recoveredAsy_zero_eq_erfcU {K : ℝ → ℝ} (hK_nonpos : ∀ z ≤ 0, K
   rw [hsqrt, mul_zero, zero_add, zero_div, zero_add]
   field_simp [(Real.sqrt_pos.mpr Real.pi_pos).ne', hc.ne']
 
-/-- Rescaled recovered profile `ρ(u) = r_asy(u) / r_asy(0)` (`rem:ode-for-rho`). -/
+/-- Rescaled recovered profile `ρ(u) = r_asy(u) / r_asy(0)` (Remark 2,
+`arxiv-submission-01.tex:383–399`). -/
 noncomputable def recoveredRho (K : ℝ → ℝ) (R₀ m w c_asy I_asy σ_asy u : ℝ) : ℝ :=
   recoveredAsy K R₀ m w c_asy I_asy σ_asy u / recoveredAsy K R₀ m w c_asy I_asy σ_asy 0
 
@@ -1357,7 +1358,7 @@ private lemma recoveredAsy_zero_ne_zero {K : ℝ → ℝ} (hK_nonpos : ∀ z ≤
     (mul_ne_zero (mul_ne_zero (Real.sqrt_pos.mpr Real.pi_pos).ne' (Real.exp_pos _).ne')
       (TauCeti.Real.erfc_pos _).ne')
 
-/-- Rescaling identity `(2.14a-0)` (`eq:r_asy_rescale_0`):
+/-- Rescaling identity Eq. (22a) (`arxiv-submission-01.tex:391`):
 `r_asy(u) = (1 - m - w) / (2 c_asy √π) * I_asy * U(m² σ_asy² / (2 c_asy²)) * ρ(u)`. -/
 theorem recoveredAsy_eq_mul_recoveredRho {K : ℝ → ℝ} (hK_nonpos : ∀ z ≤ 0, K z = 0)
     {R₀ m w c_asy I_asy σ_asy : ℝ} (hc : 0 < c_asy) (hσ : 0 < σ_asy) (hm : 0 ≤ m)
@@ -1373,15 +1374,15 @@ theorem recoveredAsy_eq_mul_recoveredRho {K : ℝ → ℝ} (hK_nonpos : ∀ z �
     rw [recoveredAsy_zero_eq_erfcU hK_nonpos hc hσ hm]; ring]
   rw [recoveredRho_apply, mul_div_cancel₀ _ hr0]
 
-/-- Initial condition `(2.14b)` (`eq:r_asy_rescale_1b`): `ρ(0) = 1`. -/
+/-- Initial condition Eq. (22c) (`arxiv-submission-01.tex:396`): `ρ(0) = 1`. -/
 theorem recoveredRho_zero {K : ℝ → ℝ} (hK_nonpos : ∀ z ≤ 0, K z = 0)
     {R₀ m w c_asy I_asy σ_asy : ℝ} (hc : 0 < c_asy) (hσ : 0 < σ_asy) (hm : 0 ≤ m)
     (hmw : 1 - m - w ≠ 0) (hI : I_asy ≠ 0) :
     recoveredRho K R₀ m w c_asy I_asy σ_asy 0 = 1 :=
   div_self (recoveredAsy_zero_ne_zero (R₀ := R₀) hK_nonpos hc hσ hm hmw hI)
 
-/-- Rescaled ODE `(2.14a)` (`eq:r_asy_rescale_1a`) satisfied by `ρ(u)` for all `u : ℝ` (and in
-particular for `u < 0`). -/
+/-- Rescaled ODE Eq. (22b) (`arxiv-submission-01.tex:395`) satisfied by `ρ(u)` for all `u : ℝ`
+(and in particular for `u < 0`). -/
 theorem hasDerivAt_recoveredRho {K : ℝ → ℝ} (hK_cont : Continuous K)
     (hK_nonpos : ∀ z ≤ 0, K z = 0) (hK_nonneg : ∀ z, 0 ≤ K z)
     {R₀ m w c_asy I_asy σ_asy : ℝ} (hc : 0 < c_asy) (hσ : 0 < σ_asy) (hm : 0 ≤ m)
@@ -1421,8 +1422,8 @@ theorem hasDerivAt_recoveredRho {K : ℝ → ℝ} (hK_cont : Continuous K)
     (Real.sqrt_pos.mpr zero_lt_two).ne']
   rw [Real.sq_sqrt zero_le_two]
 
-/-- Backward IVP uniqueness on `(-∞, 0]` for the rescaled system `(2.14a)–(2.14b)`: any
-function continuous on `(-∞, 0]` with `ρ(0) = 1` solving `(2.14a)` on `(-∞, 0)` equals
+/-- Backward IVP uniqueness on `(-∞, 0]` for the rescaled system Eqs. (22b)–(22c): any
+function continuous on `(-∞, 0]` with `ρ(0) = 1` solving Eq. (22b) on `(-∞, 0)` equals
 `recoveredRho` on `(-∞, 0]`. -/
 theorem eq_recoveredRho_of_hasDerivAt_Iic {K ρ : ℝ → ℝ} (hK_cont : Continuous K)
     (hK_nonpos : ∀ z ≤ 0, K z = 0) (hK_nonneg : ∀ z, 0 ≤ K z)

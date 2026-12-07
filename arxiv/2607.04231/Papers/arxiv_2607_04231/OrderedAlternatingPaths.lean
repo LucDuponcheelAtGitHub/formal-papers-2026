@@ -80,13 +80,13 @@ path as a path whose edges alternately belong to $M$ and $E(G) \setminus M$, omi
 standard convention from `[BHHT, Lemma 1.11]` that the first and last edges must belong to $M$.
 Under the literal wording (`IsLiteralAlternatingWalk`), for $G = P_3$ (`pathGraph 3`) and the
 ordered matching $M = \{\{0, 1\}\}$, the path $0 - 1 - 2$ has length $2$, contradicting
-Lemma 2.5 (`\label{lem_length}`, where $\max(\ell_0(M), \ell_1(M)) = 1$) and giving
+Lemma 2.5 (`Depth_Powers_Cover_Tree.tex:251–253`, where $\max(\ell_0(M), \ell_1(M)) = 1$) and giving
 $\alpha_1(P_3) = 0$ instead of $\alpha_1(P_3) = 1$ (see
 `exists_literalAlternatingWalk_length_two_pathGraph_three`). Requiring both end-edges to belong
 to $M$ (`IsAlternatingWalk`) restores Lemma 2.5 and all subsequent results.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2607_04231
 
@@ -100,7 +100,7 @@ variable {V : Type*} {G : SimpleGraph V} {r : ℕ}
 
 /-- An edge `e : Sym2 V` is **between `A` and `B`** (for an ordered matching presentation `P`)
 if it has one endpoint in `Set.range P.u` and one endpoint in `Set.range P.v`. -/
-def IsBetweenUV (P : OrderedMatchingPresentation G r) (e : Sym2 V) : Prop :=
+@[expose] def IsBetweenUV (P : OrderedMatchingPresentation G r) (e : Sym2 V) : Prop :=
   (∃ a ∈ Set.range P.u, a ∈ e) ∧ (∃ b ∈ Set.range P.v, b ∈ e)
 
 lemma isBetweenUV_def (P : OrderedMatchingPresentation G r) (e : Sym2 V) :
@@ -131,6 +131,7 @@ lemma isBetweenUV_of_mem_edgeSet {P : OrderedMatchingPresentation G r} {e : Sym2
 /-- An **$M$-admissible walk** for `v` (with respect to an ordered matching presentation `P`) is
 an alternating walk starting at `v` every edge of which has one endpoint in `Set.range P.u` and
 one endpoint in `Set.range P.v`. -/
+@[expose]
 def IsAdmissibleWalk (P : OrderedMatchingPresentation G r) {v y : V} (p : G.Walk v y) : Prop :=
   IsAlternatingWalk G P.edgeSet p ∧ ∀ e ∈ p.edges, IsBetweenUV P e
 
@@ -365,7 +366,7 @@ lemma IsAdmissibleWalk.length_le {P : OrderedMatchingPresentation G r} {v y : V}
     rw [Walk.length_copy] at hle; have := i.isLt; omega
 
 /-- The maximum length $\ell(v)$ of an $M$-admissible walk starting at `v` (`0` if none exists). -/
-noncomputable def admissibleLengthAt (P : OrderedMatchingPresentation G r) (v : V) : ℕ :=
+@[expose] noncomputable def admissibleLengthAt (P : OrderedMatchingPresentation G r) (v : V) : ℕ :=
   sSup {n : ℕ | ∃ (y : V) (p : G.Walk v y), IsAdmissibleWalk P p ∧ p.length = n}
 
 lemma admissibleLengthAt_def (P : OrderedMatchingPresentation G r) (v : V) :
@@ -410,7 +411,7 @@ lemma odd_admissibleLengthAt_v (P : OrderedMatchingPresentation G r) (i : Fin r)
   rw [← hlen]; exact ((isAlternatingWalk_iff_odd_length p).mp hp.1).1
 
 /-- The invariant $\ell_0(M) = \max\{\ell(v) \mid v \in B\}$. -/
-noncomputable def orderedL0 (P : OrderedMatchingPresentation G r) : ℕ :=
+@[expose] noncomputable def orderedL0 (P : OrderedMatchingPresentation G r) : ℕ :=
   Finset.univ.sup fun i : Fin r ↦ admissibleLengthAt P (P.v i)
 
 lemma orderedL0_def (P : OrderedMatchingPresentation G r) :
@@ -426,7 +427,7 @@ lemma orderedL0_le_iff {P : OrderedMatchingPresentation G r} {m : ℕ} :
 
 /-- The invariant $\ell_1(M) = \max\{\ell(u) + \ell(v) + 1 \mid \{u, v\} \in E(G[B])\}$
 (`0` when `B = Set.range P.v` is independent in `G`). -/
-noncomputable def orderedL1 (P : OrderedMatchingPresentation G r) : ℕ := by
+@[expose] noncomputable def orderedL1 (P : OrderedMatchingPresentation G r) : ℕ := by
   classical
   exact ((Finset.univ : Finset (Fin r × Fin r)).filter
     fun ij ↦ G.Adj (P.v ij.1) (P.v ij.2)).sup
@@ -638,7 +639,7 @@ variable {V : Type*}
 
 /-- The $t$-admissible subgraph of `G` certified by `a : V → ℕ`: edges `{x, y} ∈ E(G)` with
 `a x + a y < t`. -/
-def admissibleGraph (G : SimpleGraph V) (t : ℕ) (a : V → ℕ) : SimpleGraph V where
+@[expose] def admissibleGraph (G : SimpleGraph V) (t : ℕ) (a : V → ℕ) : SimpleGraph V where
   Adj x y := G.Adj x y ∧ a x + a y < t
   symm := ⟨fun _ _ h ↦ ⟨h.1.symm, Nat.add_comm _ _ ▸ h.2⟩⟩
   loopless := ⟨fun _ h ↦ G.ne_of_adj h.1 rfl⟩
@@ -658,7 +659,7 @@ lemma admissibleGraph_le (G : SimpleGraph V) (t : ℕ) (a : V → ℕ) :
 
 /-- A spanning subgraph `H` of `G` is **$t$-admissible** if `H = admissibleGraph G t a` for some
 certificate `a : V → ℕ`. -/
-def IsAdmissibleSubgraph (G : SimpleGraph V) (t : ℕ) (H : SimpleGraph V) : Prop :=
+@[expose] def IsAdmissibleSubgraph (G : SimpleGraph V) (t : ℕ) (H : SimpleGraph V) : Prop :=
   ∃ a : V → ℕ, H = admissibleGraph G t a
 
 lemma isAdmissibleSubgraph_def (G : SimpleGraph V) (t : ℕ) (H : SimpleGraph V) :
@@ -1086,7 +1087,7 @@ section Witnesses
 
 /-- An ordered matching presentation of `{s(0, 1)}` in `pathGraph 3` with free vertex `0` and
 partner vertex `1`. -/
-def pathGraphThreeOrderedMatching : OrderedMatchingPresentation (pathGraph 3) 1 :=
+@[expose] def pathGraphThreeOrderedMatching : OrderedMatchingPresentation (pathGraph 3) 1 :=
   ⟨(fun _ : Fin 1 ↦ (0 : Fin 3), fun _ : Fin 1 ↦ (1 : Fin 3)),
     fun _ ↦ (by decide : (pathGraph 3).Adj 0 1),
     fun _ _ ↦ (by decide : (0 : Fin 3) ≠ 1),
@@ -1144,7 +1145,7 @@ theorem exists_literalAlternatingWalk_length_two_pathGraph_three :
 
 /-- An ordered matching presentation of `{s(0, 1), s(2, 3)}` in `pathGraph 4` with
 `u = ![0, 3]` and `v = ![1, 2]`. -/
-def pathGraphFourOrderedMatching : OrderedMatchingPresentation (pathGraph 4) 2 :=
+@[expose] def pathGraphFourOrderedMatching : OrderedMatchingPresentation (pathGraph 4) 2 :=
   ⟨(fun i : Fin 2 ↦ if i = 0 then (0 : Fin 4) else 3,
     fun i : Fin 2 ↦ if i = 0 then (1 : Fin 4) else 2),
     fun i ↦ by fin_cases i <;> decide,

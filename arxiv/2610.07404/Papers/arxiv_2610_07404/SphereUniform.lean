@@ -43,7 +43,7 @@ Counterexamples and Gaussian Mixtures* (`arXiv:2610.07404`):
 2. **Gamma-to-Beta ratio theorem**: `gammaMeasure_div_add_eq_betaMeasure`, showing that
    $X / (X + Y) \sim \mathrm{Beta}(a, b)$ for independent $X \sim \mathrm{Gamma}(a, r)$ and
    $Y \sim \mathrm{Gamma}(b, r)$.
-3. **Angular Beta laws (Remark 5)**: `firstCoordSphereLaw_map_sq` ($V_d^2 \sim \mathrm{Beta}(1/2,
+3. **Angular Beta laws (Remark 8)**: `firstCoordSphereLaw_map_sq` ($V_d^2 \sim \mathrm{Beta}(1/2,
    (d-1)/2)$) and explicit Lebesgue densities for $V_d$, $|V_d|$, $V_2$, and $|V_2|$.
 4. **Dimension-reduction factorization (Lemma 5)**: `firstCoordSphereLaw_abs_factorization`,
    showing $|V_d| \stackrel{\mathcal{D}}{=} B_d |V_2|$ for $d > 2$ with $B_d \ge 0$ independent of
@@ -64,19 +64,18 @@ Counterexamples and Gaussian Mixtures* (`arXiv:2610.07404`):
   `Papers.«arxiv-2610.07404».firstCoordSphereLaw_abs_density`,
   `Papers.«arxiv-2610.07404».firstCoordSphereLaw_two_density`,
   `Papers.«arxiv-2610.07404».firstCoordSphereLaw_abs_two_density`: Beta square law and explicit
-  angular densities of $V_d$ and $|V_d|$ (Remark 5).
+  angular densities of $V_d$ and $|V_d|$ (Remark 8).
 * `Papers.«arxiv-2610.07404».firstCoordSphereLaw_abs_factorization`: multiplicative
   dimension-reduction factorization $|V_d| \stackrel{\mathcal{D}}{=} B_d |V_2|$ for $d > 2$
   (Lemma 5).
 
 ## Source correspondence
 
-* Section 2.3, Remark 5 (`\label{rem:angular-density}`): `uniformSphereMeasure`,
+* Section 2.3.1, Remark 8: `uniformSphereMeasure`,
   `firstCoordSphereLaw`, `gammaMeasure_div_add_eq_betaMeasure`, `firstCoordSphereLaw_map_sq`,
   `firstCoordSphereLaw_density`, `firstCoordSphereLaw_abs_density`,
   `firstCoordSphereLaw_two_density`, `firstCoordSphereLaw_abs_two_density`.
-* Section 2.3, Lemma 5 (`\label{lem:radial-angular-factor}`):
-  `firstCoordSphereLaw_abs_factorization`.
+* Section 2.3.3, Lemma 5: `firstCoordSphereLaw_abs_factorization`.
 
 ## Formalization notes
 
@@ -616,11 +615,11 @@ theorem gammaMeasure_div_add_eq_betaMeasure {a b r : ℝ}
 
 end GammaToBeta
 
-/-! ### 3. Angular Beta laws and densities (Remark 5) -/
+/-! ### 3. Angular Beta laws and densities (Remark 8) -/
 
 section AngularBeta
 
-/-- **Remark 5 (`rem:angular-density`), square law**: for `2 ≤ d`, the square $V_d^2$ of the
+/-- **Remark 8, square law**: for `2 ≤ d`, the square $V_d^2$ of the
 first coordinate of a uniform point on $\mathbb{S}^{d-1}$ has law `Beta(1/2, (d - 1)/2)`. -/
 theorem firstCoordSphereLaw_map_sq {d : ℕ} (hd : 2 ≤ d) :
     (firstCoordSphereLaw d (by omega)).map (fun v ↦ v ^ 2) =
@@ -725,7 +724,7 @@ theorem firstCoordSphereLaw_map_sq {d : ℕ} (hd : 2 ≤ d) :
   rw [hcomp_div, ← Measure.map_map (by fun_prop) (by fun_prop), hjoint]
   exact gammaMeasure_div_add_eq_betaMeasure (by norm_num) (by linarith) (by norm_num)
 
-/-- **Remark 5 (`rem:angular-density`), general dimension `d ≥ 2`**: the first coordinate
+/-- **Remark 8, general dimension `d ≥ 2`**: the first coordinate
 $V_d = e_1' U_d$ has Lebesgue density
 $$v \mapsto \frac{\Gamma(d/2)}{\sqrt{\pi}\,\Gamma((d-1)/2)}
 (1 - v^2)^{(d-3)/2} \mathbf{1}_{|v|<1}.$$ -/
@@ -772,7 +771,7 @@ theorem firstCoordSphereLaw_density {d : ℕ} (hd : 2 ≤ d) :
       ProbabilityTheory.betaPDFReal,
       ite_eq_right_iff.mpr fun h ↦ False.elim (hv_not h), mul_zero]
 
-/-- **Remark 5 (`rem:angular-density`), general dimension `d ≥ 2` folded law**: $|V_d|$ has
+/-- **Remark 8, general dimension `d ≥ 2` folded law**: $|V_d|$ has
 Lebesgue density
 $$v \mapsto \frac{2\Gamma(d/2)}{\sqrt{\pi}\,\Gamma((d-1)/2)}
 (1 - v^2)^{(d-3)/2} \mathbf{1}_{0<v<1}.$$ -/
@@ -825,7 +824,7 @@ theorem firstCoordSphereLaw_abs_density {d : ℕ} (hd : 2 ≤ d) :
   · rw [indicator_of_notMem (mem_Ioi.not.mpr hv0),
       ite_eq_right_iff.mpr fun h ↦ False.elim (hv0 h.1), ENNReal.ofReal_zero]
 
-/-- **Remark 5 (`rem:angular-density`), dimension `d = 2`**: $V_2$ has the arcsine density
+/-- **Remark 8, dimension `d = 2`**: $V_2$ has the arcsine density
 $v \mapsto (\pi \sqrt{1 - v^2})^{-1} \mathbf{1}_{|v|<1}$. -/
 theorem firstCoordSphereLaw_two_density :
     firstCoordSphereLaw 2 (by omega) =
@@ -848,7 +847,7 @@ theorem firstCoordSphereLaw_two_density :
   · rw [ite_eq_right_iff.mpr fun h ↦ False.elim (hv h),
       ite_eq_right_iff.mpr fun h ↦ False.elim (hv h)]
 
-/-- **Remark 5 (`rem:angular-density`), dimension `d = 2` folded law**: $|V_2|$ has density
+/-- **Remark 8, dimension `d = 2` folded law**: $|V_2|$ has density
 $v \mapsto 2 (\pi \sqrt{1 - v^2})^{-1} \mathbf{1}_{0<v<1}$. -/
 theorem firstCoordSphereLaw_abs_two_density :
     (firstCoordSphereLaw 2 (by omega)).map abs =
@@ -936,7 +935,7 @@ private lemma stdGaussian_map_sphereDirection_prod_norm_sq {d : ℕ} (hd : 1 ≤
     ← Measure.map_map hcomp_meas ((TauCeti.measurable_sphereDirection e).prodMk measurable_norm),
     hdir, hmap_prod, hchi_sq, hunif_coe]
 
-/-- **Lemma 5 (`lem:radial-angular-factor`)**: for every dimension `d > 2`, the folded first
+/-- **Lemma 5**: for every dimension `d > 2`, the folded first
 coordinate $|V_d|$ has the same distribution as $B_d |V_2|$, where $B_d \ge 0$ is independent
 of $V_2$ and $B_d^2 \sim \mathrm{Beta}(1, (d-2)/2)$. -/
 theorem firstCoordSphereLaw_abs_factorization {d : ℕ} (hd : 2 < d) :

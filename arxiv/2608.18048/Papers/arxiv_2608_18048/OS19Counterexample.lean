@@ -2,7 +2,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Pravesh K. Kothari, Andrew D. Lin, "An
    Approximate Cauchy-Schwarz Inequality and Improved Bounds for Sherali-Adams Refutation of
-   Semirandom CSPs", arXiv:2608.18048, https://arxiv.org/abs/2608.18048. Original paper
+   Semirandom CSPs", arXiv:2608.18048v1, https://arxiv.org/abs/2608.18048. Original paper
    copyright (c) 2026 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -18,7 +18,7 @@ public import Papers.arxiv_2608_18048.OS19Refutation
 This module constructs an explicit $4 \times 4$ zero-diagonal symmetric signed-$C_4$ matrix
 (`signedCycleFourMatrix`) with $\pi_* = 1 / 4$ and $\rho(D^{-1} A) = 1 / \sqrt{2}$ showing that
 the unscaled hypothesis $\eta > \min(\pi_*^{-1/2}, \rho(D^{-1} A))$ paired with the denominator
-$\log(5 \rho / (2 \eta))$ in Fact A.3 / Lemma 3.9 of `arXiv:2608.18048` yields step count
+$\log(5 \rho / (2 \eta))$ in Fact A.3 / Lemma 3.9 of `arXiv:2608.18048v1` yields step count
 $\ell \le 0$ and locality $R = 1$ at $\eta = 3 / 4$, where an explicit $1$-local Sherali–Adams
 pseudo-distribution violates $|\tilde{\mathbb{E}}_D[x^\top A x]| \le \eta \|A\|_1$.
 
@@ -30,7 +30,7 @@ pseudo-distribution violates $|\tilde{\mathbb{E}}_D[x^\top A x]| \le \eta \|A\|_
 
 ## Source correspondence
 
-- `main.tex` (`arXiv:2608.18048`), lines 462 and 723:
+- `main.tex` (`arXiv:2608.18048v1`), lines 462 and 723:
   documents why `OS19Refutation` uses the repaired threshold $\eta > \frac{5}{2} \rho(D^{-1} A)$.
 -/
 

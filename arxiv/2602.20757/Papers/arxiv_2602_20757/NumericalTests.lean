@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Chetan Singh, Harish Kumar, Deepak Bhoriya,
    Dinshaw S. Balsara, "Entropy stable numerical schemes for divergence diminishing Chew,
-   Goldberger & Low equations for plasma flows", arXiv:2602.20757 (v1),
+   Goldberger & Low equations for plasma flows", arXiv:2602.20757 (v2),
    https://arxiv.org/abs/2602.20757. Original paper copyright (c) 2026 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -37,7 +37,7 @@ import Mathlib.Tactic.Ring
 # Section 6 Numerical Benchmarks, Cleaning Speed, CFL, and Divergence Norms
 
 Formalization of Section 6 (`cas-sc-main.tex:762-1253`) of Singh, Kumar, Bhoriya, and Balsara
-(`arXiv:2602.20757v1`) under standard Lean axioms: cleaning speeds, CFL time steps, discrete
+(`arXiv:2602.20757v2`) under standard Lean axioms: cleaning speeds, CFL time steps, discrete
 `∇·B` norms, and all 8 numerical benchmarks / 10 initial states (`Tests 6.1--6.10`).
 -/
 

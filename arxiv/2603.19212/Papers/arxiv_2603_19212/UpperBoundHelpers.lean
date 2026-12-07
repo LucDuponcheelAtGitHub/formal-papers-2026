@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Jeremy Schlitt, "Multiplication Tables for
-   Integers with Restricted Prime Factors", arXiv:2603.19212v1, https://arxiv.org/abs/2603.19212.
+   Integers with Restricted Prime Factors", arXiv:2603.19212v2, https://arxiv.org/abs/2603.19212.
    Original paper copyright (c) 2026 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -25,7 +25,7 @@ import TauCeti.NumberTheory.ArithmeticFunction.DivisorBounds
 
 Auxiliary interval-decomposition, prime-reciprocal, squarefull-tail, divisor-sum, and
 large-prime squarefree reciprocal bounds supporting Lemma 4.2 and Lemma 4.3 of Jeremy Schlitt,
-*Multiplication tables for integers with restricted prime factors* (`arXiv:2603.19212v1`).
+*Multiplication tables for integers with restricted prime factors* (`arXiv:2603.19212v2`).
 
 All results in this module are proved under standard Lean axioms.
 
@@ -42,7 +42,7 @@ All results in this module are proved under standard Lean axioms.
 
 ## Source correspondence
 
-`MTP_arxiv_v1.tex` (`arXiv:2603.19212v1`, Section 4):
+`MTP_arxiv_v1.tex` (`arXiv:2603.19212v2`, Section 4):
 supporting analytic and arithmetic bounds used in the proofs of `\label{lem UB 1}` and
 `\label{lem UB 3}`.
 

@@ -10,7 +10,7 @@ module
    authors is implied. See README.md.
 -/
 
-public import Mathlib.Data.Real.Basic
+public import Mathlib.Basic.Real.Basic
 public import Mathlib.Algebra.BigOperators.Group.Finset.Basic
 public import Mathlib.Algebra.Order.Monoid.Unbundled.WithTop
 public import Mathlib.Analysis.SpecialFunctions.Exp
@@ -35,7 +35,8 @@ $\partial^- \Lambda$, interior $\Lambda_0$, Hamiltonian $H(\eta)$, partition fun
 Gibbs measure $\mu(\eta)$, oriented bond updates $T_b$, Metropolis kernel $P_\beta(\eta, \eta')$,
 communication height $\Phi$, stability level $V_\eta$, robust configurations (`IsRobust`), the
 boundary-touching rectangle counterexample (`not_lemma_robust_rectangle_boundary_counterexample`),
-and interior confinement `isRobust_subset_interiorBox` (Section 2.2, Definition 2.2, Lemma 2.3).
+and interior confinement `isRobust_subset_interiorBox` (Section 2.2, Definition 2.1, Lemma 2.1,
+`Final_2.0__October_2025_.tex:280-439`).
 
 All results are proved under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`).
 -/
@@ -114,7 +115,9 @@ def IsInteriorBond (L : ℕ) (e : Sym2 (Box L)) : Prop :=
 @[simp] theorem isInteriorBond_mk {L : ℕ} (x y : Box L) :
     IsInteriorBond L s(x, y) ↔
       x ∈ interiorBox L ∧ y ∈ interiorBox L ∧ manhattanDist x y = 1 := by rfl
-instance instDecidableIsInteriorBond (L : ℕ) (e : Sym2 (Box L)) : Decidable (IsInteriorBond L e) :=
+/-- Decidability of `IsInteriorBond L e`. -/
+scoped instance instDecidableIsInteriorBond (L : ℕ) (e : Sym2 (Box L)) :
+    Decidable (IsInteriorBond L e) :=
   Sym2.recOnSubsingleton e fun x y ↦ by rw [isInteriorBond_mk]; infer_instance
 /-- Unoriented nearest-neighbor bonds $\Lambda_0^*$ inside the interior $\Lambda_0$. -/
 abbrev InteriorBond (L : ℕ) : Type := {e : Sym2 (Box L) // IsInteriorBond L e}
@@ -182,9 +185,11 @@ def stepZ2 {L : ℕ} (x : Box L) (d : Fin 4) : ℤ × ℤ :=
 @[expose]
 def outsideBox (L : ℕ) (p : ℤ × ℤ) : Prop :=
   p.1 < 0 ∨ (L : ℤ) < p.1 ∨ p.2 < 0 ∨ (L : ℤ) < p.2
-instance instDecidableOutsideBox (L : ℕ) (p : ℤ × ℤ) : Decidable (outsideBox L p) := by
+/-- Decidability of `outsideBox L p`. -/
+scoped instance instDecidableOutsideBox (L : ℕ) (p : ℤ × ℤ) : Decidable (outsideBox L p) := by
   unfold outsideBox; infer_instance
-instance instDecidableManhattanEqOne {L : ℕ} (x y : Box L) :
+/-- Decidability of unit Manhattan distance `manhattanDist x y = 1`. -/
+scoped instance instDecidableManhattanEqOne {L : ℕ} (x y : Box L) :
     Decidable (manhattanDist x y = 1) := by
   rw [manhattanDist_apply]; infer_instance
 
@@ -195,7 +200,8 @@ inductive OrientedBond (L : ℕ) : Type
   | exit (x : Box L) (d : Fin 4) (h : outsideBox L (stepZ2 x d)) : OrientedBond L
   | entry (y : Box L) (d : Fin 4) (h : outsideBox L (stepZ2 y d)) : OrientedBond L
   deriving DecidableEq
-noncomputable instance instFintypeOrientedBond (L : ℕ) : Fintype (OrientedBond L) :=
+/-- Finite type instance for `OrientedBond L`. -/
+noncomputable scoped instance instFintypeOrientedBond (L : ℕ) : Fintype (OrientedBond L) :=
   Fintype.ofEquiv
     ({p : Box L × Box L // manhattanDist p.1 p.2 = 1} ⊕
       {p : Box L × Fin 4 // outsideBox L (stepZ2 p.1 p.2)} ⊕
@@ -238,6 +244,12 @@ noncomputable def kawasakiOffDiag (U Δ β : ℝ) {L : ℕ} (η η' : Config L) 
     (Fintype.card (OrientedBond L) : ℝ)⁻¹ *
       Real.exp (-β * max (hamiltonian U Δ η' - hamiltonian U Δ η) 0)
   else 0
+theorem kawasakiOffDiag_def (U Δ β : ℝ) {L : ℕ} (η η' : Config L) :
+    kawasakiOffDiag U Δ β η η' =
+      if ∃ b : OrientedBond L, η' = applyBond b η then
+        (Fintype.card (OrientedBond L) : ℝ)⁻¹ *
+          Real.exp (-β * max (hamiltonian U Δ η' - hamiltonian U Δ η) 0)
+      else 0 := by rfl
 /-- The Kawasaki–Metropolis transition kernel $P_\beta(\eta, \eta')$. -/
 noncomputable def kawasakiProb (U Δ β : ℝ) {L : ℕ} (η η' : Config L) : ℝ :=
   if η' = η then
@@ -508,6 +520,9 @@ configurations. -/
 noncomputable def commHeightToSet (U Δ : ℝ) {L : ℕ} (η : Config L)
     (S : Finset (Config L)) (hS : S.Nonempty) : ℝ :=
   (S.image (commHeight U Δ η)).min' (hS.image _)
+theorem commHeightToSet_def (U Δ : ℝ) {L : ℕ} (η : Config L)
+    (S : Finset (Config L)) (hS : S.Nonempty) :
+    commHeightToSet U Δ η S hS = (S.image (commHeight U Δ η)).min' (hS.image _) := by rfl
 /-- The stability level $V_\eta = \Phi(\eta, \mathcal{I}_\eta) - H(\eta)$ (with $V_\eta = \top$
 when $\mathcal{I}_\eta = \emptyset$). -/
 noncomputable def stabilityLevel (U Δ : ℝ) {L : ℕ} (η : Config L) : WithTop ℝ :=
@@ -723,6 +738,16 @@ def circumscribingMinSide (L : ℕ) (η : Config L) : ℕ :=
     let yMax := ((occupiedSites L η).image fun z ↦ z.2.val).max' (h.image _)
     min (xMax - xMin + 1) (yMax - yMin + 1)
   else 0
+
+theorem circumscribingMinSide_def (L : ℕ) (η : Config L) :
+    circumscribingMinSide L η =
+      if h : (occupiedSites L η).Nonempty then
+        let xMin := ((occupiedSites L η).image fun z ↦ z.1.val).min' (h.image _)
+        let xMax := ((occupiedSites L η).image fun z ↦ z.1.val).max' (h.image _)
+        let yMin := ((occupiedSites L η).image fun z ↦ z.2.val).min' (h.image _)
+        let yMax := ((occupiedSites L η).image fun z ↦ z.2.val).max' (h.image _)
+        min (xMax - xMin + 1) (yMax - yMin + 1)
+      else 0 := by rfl
 
 theorem circumscribingMinSide_of_rect {L : ℕ} {η : Config L} {x₀ x₁ y₀ y₁ : ℕ}
     (hx01 : x₀ ≤ x₁) (hx1 : x₁ ≤ L) (hy01 : y₀ ≤ y₁) (hy1 : y₁ ≤ L)

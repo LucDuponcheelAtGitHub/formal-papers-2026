@@ -2,8 +2,8 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Mingen Pan, "Strict Optimality of Frequency
-   and Distribution Estimation Under Local Differential Privacy", arXiv:2603.11523 (v1),
-   https://arxiv.org/abs/2603.11523v1. Original paper copyright (c) 2026 the author(s), licensed
+   and Distribution Estimation Under Local Differential Privacy", arXiv:2603.11523 (v2),
+   https://arxiv.org/abs/2603.11523v2. Original paper copyright (c) 2026 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
    statements and proofs translated and formalized in Lean 4; no endorsement by the original
@@ -27,10 +27,10 @@ import Mathlib.Tactic.Positivity
 import Mathlib.Tactic.Ring
 
 /-!
-# Core Definitions and Linear-Estimator Variances for LDP Estimation (`arXiv:2603.11523v1`)
+# Core Definitions and Linear-Estimator Variances for LDP Estimation (`arXiv:2603.11523v2`)
 
 This module formalizes Sections 2.1–2.3 of Mingen Pan, *"Strict Optimality of Frequency and
-Distribution Estimation Under Local Differential Privacy"* (`arXiv:2603.11523v1`), on canonical
+Distribution Estimation Under Local Differential Privacy"* (`arXiv:2603.11523v2`), on canonical
 `PaperLib` (`InformationTheory.IsDiscreteMarkovKernel`, `InformationTheory.IsPureDP`,
 `ProbabilityTheory.IsProbDist`) and `TauCeti` (`categoricalMeasure`, `sampleMeasure`,
 `variance_weighted_coordinate_sum`) carriers:
@@ -49,7 +49,7 @@ Distribution Estimation Under Local Differential Privacy"* (`arXiv:2603.11523v1`
   (`thm:var_for_any_P`), and `expectation_and_var_linearEstimator_dist` (`thm:var_theta`).
 
 ## Source correspondence
-- `usenix.tex` lines 118–221 and 859–888 (`arXiv:2603.11523v1`).
+- `usenix.tex` lines 118–221 and 859–888 (`arXiv:2603.11523v2`).
 -/
 
 public section

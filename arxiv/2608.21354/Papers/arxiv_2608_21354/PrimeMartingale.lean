@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: William Verreault, "Almost sure upper bound
-   for sums of random multiplicative functions and critical chaos", arXiv:2608.21354 (v1),
+   for sums of random multiplicative functions and critical chaos", arXiv:2608.21354 (v2),
    https://arxiv.org/abs/2608.21354. Original paper copyright (c) 2026 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -22,7 +22,7 @@ import Mathlib.Probability.BorelCantelli
 # Macroblock Scales, Largest-Prime Decomposition, and Subgaussian Tail (Section 3.1)
 
 This module formalizes Section 3.1 (up to equation `(3.5)`) of William Verreault, *"Almost sure
-upper bound for sums of random multiplicative functions and critical chaos"* (`arXiv:2608.21354v1`),
+upper bound for sums of random multiplicative functions and critical chaos"* (`arXiv:2608.21354v2`),
 under standard Lean axioms:
 
 * Macroblock and prime-layer scales `macroLambda` (`Λ_ℓ = ⌈e^ℓ⌉`), `macroEndpoint`

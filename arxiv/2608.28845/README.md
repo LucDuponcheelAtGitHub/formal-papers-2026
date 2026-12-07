@@ -1,15 +1,17 @@
-# Shadowing and Inverse Shadowing in Spaces Retractable onto Graphs (`arXiv:2608.28845v1`)
+# Shadowing and Inverse Shadowing in Spaces Retractable onto Graphs (`arXiv:2608.28845v2`)
+
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
 
 ## Formalization Notes
 
-All formalizable theorem statements in Jonathan Meddaugh and Elyssa Stephens, *"Shadowing and inverse shadowing in spaces retractable onto graphs"* (`Genericity_of_Shadowing_2-UpdatedforArxive.tex`, `arXiv:2608.28845v1`), including Theorem 3.1 (`biShadowing_isGeneric`), hold unconditionally as stated. Two intermediate proof steps in Section 3 of the compiled preprint do not hold as written and are replaced by repaired arguments in our formalization; explicit counterexamples on the genuine connected graphoid `unitInterval` and amended lemmas are mechanized in [Errata.lean](Papers/arxiv_2608_28845/Errata.lean).
+All formalizable theorem statements in Jonathan Meddaugh and Elyssa Stephens, *"Shadowing and inverse shadowing in spaces retractable onto graphs"* (`Genericity_of_Shadowing_2-UpdatedforArxive.tex`, `arXiv:2608.28845v2`), including Theorem 3.1 (`biShadowing_isGeneric`), hold unconditionally as stated. Two intermediate proof steps in Section 3 of the compiled preprint do not hold as written and are replaced by repaired arguments in our formalization; explicit counterexamples on the genuine connected graphoid `unitInterval` and amended lemmas are mechanized in [Errata.lean](Papers/arxiv_2608_28845/Errata.lean).
 
 ---
 
 ### 1. Closure Separation of Cover Images (Section 3, Line 295)
 
 #### Compiled Source Statement
-In the proof of Theorem 3.1 in `Genericity_of_Shadowing_2-UpdatedforArxive.tex` (`arXiv:2608.28845v1`, Section 3, line 295), to establish property (iii) ($\overline{g(U_i)} \cap \overline{U_j} = \emptyset$ whenever $j \notin \phi_g(i)$), the proof argues by contrapositive from $g(U_i) \cap U_j = \emptyset$:
+In the proof of Theorem 3.1 in `Genericity_of_Shadowing_2-UpdatedforArxive.tex` (`arXiv:2608.28845v2`, Section 3, line 295), to establish property (iii) ($\overline{g(U_i)} \cap \overline{U_j} = \emptyset$ whenever $j \notin \phi_g(i)$), the proof argues by contrapositive from $g(U_i) \cap U_j = \emptyset$:
 > *"Suppose $x \in \overline{g(U_i)} \cap \overline{U_j}$. Then there is a sequence $g(z_n) \to x$ in $g(U_i)$ and a sequence $y_n \to x$ in $U_j$. Let $\beta = \mathrm{diam}(U_j)$. Find $N$ such that $n \ge N$ implies $d(g(x_n), x),\; d(y_n, x) < \beta/3$. Then $d(y_N, g(x_N)) < \beta$, so $g(x_N) \in U_j$. Therefore, $g(U_i) \cap U_j \neq \emptyset$, so $j \in \phi_g(i)$."*
 
 #### Note
@@ -26,7 +28,7 @@ In the proof of Theorem 3.1 in `Genericity_of_Shadowing_2-UpdatedforArxive.tex` 
 ### 2. Continuous-Step $\delta$-Methods and Same-Point Orbit Comparison (Section 3, Lines 328–331)
 
 #### Compiled Source Statement
-In the second half of the proof of Theorem 3.1 in `Genericity_of_Shadowing_2-UpdatedforArxive.tex` (`arXiv:2608.28845v1`, Section 3, lines 328–331), for $h \in B_\beta(g)$ and $\chi \in \mathcal{T}_{S, h, \delta}$, the proof writes:
+In the second half of the proof of Theorem 3.1 in `Genericity_of_Shadowing_2-UpdatedforArxive.tex` (`arXiv:2608.28845v2`, Section 3, lines 328–331), for $h \in B_\beta(g)$ and $\chi \in \mathcal{T}_{S, h, \delta}$, the proof writes:
 > *"Let $\chi \in \mathcal{T}_{S,h,\delta}$ be a $\delta$-method for $h$. Let $\psi_i \in C(X)$ be a sequence in $C(X)$ such that for all $i \in \omega$, $\rho(h, \psi_i) < \delta$ and $\chi(z)_{i+1} = \psi_i(\chi(z)_i)$ for all $z \in X$. Let $\psi_{-1} = \mathrm{id}_X$. Now let $\langle x_i \rangle_{i \in \omega}$ be a $\delta$-pseudo-orbit for $h$. By our previous claim, we have there exists $x \in X$ such that $h^i(x) \in U_{j_i}$ for all $i \in \omega$, so $h$ has the shadowing property. Let $\chi(x) = \langle (\psi_{i-1} \circ \psi_{i-2} \circ \cdots \circ \psi_{-1})(x) \rangle_{i \in \omega}$ be a $\delta$-pseudo-orbit produced by $\chi$. Then $d(\chi(x)_i, x_i) \le d(x_i, h^i(x)) + d(h^i(x), (\psi_{i-1} \circ \cdots \circ \psi_{-1})(x)) < \varepsilon/3 + \delta < \varepsilon$, so $h$ has $\mathcal{T}_S$-inverse shadowing and, hence, $\mathcal{T}_S$-bi-shadowing."*
 
 #### Note
@@ -43,20 +45,20 @@ In the second half of the proof of Theorem 3.1 in `Genericity_of_Shadowing_2-Upd
 - **Title**: *Shadowing and inverse shadowing in spaces retractable onto graphs*
 - **Author(s)**: Jonathan Meddaugh, Elyssa Stephens
 - **Copyright**: Copyright © 2026 Jonathan Meddaugh, Elyssa Stephens (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2608.28845 (`arXiv:2608.28845v1`); arXiv math.DS (2026)
+- **Source**: https://arxiv.org/abs/2608.28845 (`arXiv:2608.28845v2`); arXiv math.DS (2026)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` is an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
 
 ## Overview
 
-This directory formalizes the results of Meddaugh and Stephens (*Shadowing and inverse shadowing in spaces retractable onto graphs*, `arXiv:2608.28845v1`) in Lean 4 under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`) and zero `sorry`s.
+This directory formalizes the results of Meddaugh and Stephens (*Shadowing and inverse shadowing in spaces retractable onto graphs*, `arXiv:2608.28845v2`) in Lean 4 under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`) and zero `sorry`s.
 
 A compact metric space $X$ is a *connected graphoid* (`Metric.IsConnectedGraphoid X`) if $X$ is connected and for every $\varepsilon > 0$ there exist a topological graph $G \subseteq X$ (`TopologicalSpace.IsTopologicalGraph G`) and a continuous retraction $r : X \to G$ whose point fibers have diameter $< \varepsilon$ (`Metric.IsEpsilonRetraction G r ε`). Equipping the continuous self-map space $C(X, X)$ with the uniform convergence metric, the main theorem establishes that $\mathcal{T}_S$-bi-shadowing—the conjunction of ordinary shadowing and inverse shadowing with respect to the continuous-step method class $\mathcal{T}_S$ (`Dynamics.tSClass`)—is generic (contains a dense $G_\delta$ subset) in $C(X, X)$ for every connected graphoid $X$.
 
 ## Scope
 
-- **Formalized results**: Every formalizable compiled definition, lemma, and theorem in `Genericity_of_Shadowing_2-UpdatedforArxive.tex` (`arXiv:2608.28845v1`, Sections 2–3) is formalized unconditionally under standard Lean axioms:
+- **Formalized results**: Every formalizable compiled definition, lemma, and theorem in `Genericity_of_Shadowing_2-UpdatedforArxive.tex` (`arXiv:2608.28845v2`, Sections 2–3) is formalized unconditionally under standard Lean axioms:
   - Cover patterns $\phi_{\mathcal{U}, f}$ (`Papers.arxiv_2608_28845.coverPattern`) and the retraction approximation lemma (`Papers.arxiv_2608_28845.graphoidApproximationLemma`).
   - Construction of arbitrarily small continuous perturbations $g \in C(X, X)$ with stable cover patterns, separated graph pieces, and pairwise-disjoint free-arc transition neighborhoods (`Papers.arxiv_2608_28845.exists_biShadowing_perturbation_cover`).
   - Continuous-sequence itinerary realization via nested closed real intervals (`Papers.arxiv_2608_28845.exists_mem_itinerary_of_perturbation`) and open-ball inclusions into $\mathcal{P}_n(X)$ and $\mathcal{Z}_n(X)$ (`shadowingWithSet_ball_subset`, `inverseShadowingWithSet_ball_subset`).
@@ -65,7 +67,7 @@ A compact metric space $X$ is a *connected graphoid* (`Metric.IsConnectedGraphoi
 
 ## Section-to-Module Mapping
 
-| Preprint Location (`arXiv:2608.28845v1`) | Lean Module | Key Declarations |
+| Preprint Location (`arXiv:2608.28845v2`) | Lean Module | Key Declarations |
 |---|---|---|
 | Section 2 (Shadowing, $\mathcal{T}_S$-inverse shadowing, genericity) | `PaperLib.Dynamics.InverseShadowing.Defs`, `PaperLib.Dynamics.InverseShadowing.Basic` | `Dynamics.IsDeltaMethod`, `Dynamics.tSClass`, `Dynamics.HasBiShadowing`, `Dynamics.biShadowingSet`, `Dynamics.IsGenericSubset` |
 | Section 2 (Topological graphs, taut covers, free arcs) | `PaperLib.Topology.Connected.TopologicalGraph`, `PaperLib.Topology.Connected.TautCover` | `TopologicalSpace.IsTopologicalGraph`, `TopologicalSpace.IsTautCover`, `TopologicalSpace.IsNoThreeCycleCover`, `TopologicalSpace.IsTopologicalGraph.exists_taut_open_cover`, `TopologicalSpace.IsTopologicalGraph.exists_pairwiseDisjoint_freeArcs` |
@@ -80,4 +82,4 @@ A compact metric space $X$ is a *connected graphoid* (`Metric.IsConnectedGraphoi
 
 ## Proof-Step Notes
 
-Two intermediate proof steps in Section 3 of `arXiv:2608.28845v1` (at lines 295 and 328–331 of the compiled LaTeX source) do not hold as written for general continuous maps or $\delta$-methods. The main theorem (`biShadowing_isGeneric`) nonetheless holds unconditionally as stated; see `## Formalization Notes` and [Errata.lean](Papers/arxiv_2608_28845/Errata.lean) for explicit counterexamples on `unitInterval` and the repaired arguments used in the formalization.
+Two intermediate proof steps in Section 3 of `arXiv:2608.28845v2` (at lines 295 and 328–331 of the compiled LaTeX source) do not hold as written for general continuous maps or $\delta$-methods. The main theorem (`biShadowing_isGeneric`) nonetheless holds unconditionally as stated; see `## Formalization Notes` and [Errata.lean](Papers/arxiv_2608_28845/Errata.lean) for explicit counterexamples on `unitInterval` and the repaired arguments used in the formalization.

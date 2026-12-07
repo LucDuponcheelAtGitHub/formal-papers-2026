@@ -1,5 +1,7 @@
 # Existence Results and KKT Optimality Conditions for Generalized Quasiconvex Functions
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of M. H. Alizadeh and F. Lara, *"Existence Results and KKT Optimality Conditions for Generalized Quasiconvex Functions"* (`arXiv:2602.12455v1`, 2026-02-12).
 
 ## Formalization Notes

@@ -1,5 +1,7 @@
 # Controlling Quantum State Transfer in Rooted Products (`arXiv:2609.14537v1`)
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of *Controlling quantum state transfer in rooted products* by Addison Ballif,
 Christino Tamon, and Gabriel Tucker (`arXiv:2609.14537v1`).
 
@@ -11,8 +13,7 @@ counterexamples and sharp repairs. In Section 5, **Claim 2** (`claim:matrix-inve
 high-fidelity state transfer theorem (**Theorem 6**) are **mathematically false** as stated under
 all standing and local hypotheses; both are formally **disproved** under standard Lean axioms
 (together with a joint non-vacuity witness for all hypotheses), and the broken proof of Theorem 6
-is not formalized. See [Refuted Key Results](#refuted-key-results) below and
-[Formalization Notes](#formalization-notes) for exact details.
+is not formalized. See [Formalization Notes](#formalization-notes) for exact details.
 
 ## Source & Attribution
 
@@ -23,56 +24,6 @@ is not formalized. See [Refuted Key Results](#refuted-key-results) below and
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` are an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
-
-## Refuted Key Results
-
-Two key Section 5 results in `arXiv:2609.14537v1` are irreparably false under all standing and
-local hypotheses and are formally disproved under standard Lean axioms (`propext`,
-`Classical.choice`, `Quot.sound`), with all Section 5 hypotheses jointly witnessed on a connected
-6-vertex controllable simple graph `counterexampleGraphY` and positive-definite
-`shiftedPathTwoMatrix` (`Papers.arxiv_2609_14537.section5_hypotheses_inhabited`):
-
-- **Claim 2** (`claim:matrix-inverse`, `main.tex:1097-1116`, `arXiv:2609.14537v1`): The upper bound
-  $|e_b^T A(X)^{-1} e_a| \le 1 / \lambda_{\min}(X)$ is proved in
-  `Papers.arxiv_2609_14537.norm_inv_apply_le_inv_lambdaMin`, but the lower bound
-  $1 / \lambda_{\max}(X) \le |e_b^T A(X)^{-1} e_a|$ is refuted by
-  `Papers.arxiv_2609_14537.not_claim_matrix_inverse` with explicit counterexamples on the
-  unweighted connected path $P_4$ (`Papers.arxiv_2609_14537.refutation_claim_matrix_inverse_pathGraph_four`),
-  a positive-definite matrix (`Papers.arxiv_2609_14537.refutation_claim_matrix_inverse_posDef`),
-  and the Section 5 rooted product (`Papers.arxiv_2609_14537.refutation_claim_matrix_inverse_rootedProduct`).
-  See [Formalization Notes](#formalization-notes) §1.1.
-  - Downstream results not formalized (depend on refuted Claim 2): Theorem 6 (`main.tex:1123-1149`),
-    which is itself directly disproved below.
-- **Theorem 6** (unlabelled final theorem, `main.tex:1123-1149`, `arXiv:2609.14537v1`): Refuted by
-  `Papers.arxiv_2609_14537.refutation_theorem_high_fidelity_transfer` (and for arbitrary base
-  graphs $X$ in `Papers.arxiv_2609_14537.refutation_theorem_high_fidelity_transfer_forall_base`),
-  which show that under all hypotheses of Theorem 6 (witnessed by
-  `Papers.arxiv_2609_14537.section5_hypotheses_inhabited`), the inverse coupling
-  $\Delta = |e_{(1,b)}^T A(X^{(Y,5)})^{-1} e_{(1,a)}| = 0$ vanishes identically and the quantum
-  walk transfer fidelity in $Z_{a,b}^1$ obeys
-  $|\langle e_{z_b}, e^{-i t A(Z_{a,b}^1)} e_{z_a} \rangle| \le \delta^2 / (1 + \delta^2)$ for
-  **all** $\delta \in \mathbb{R}$ and **all** times $t \in \mathbb{R}$, contradicting $1 - O(\delta)$
-  high-fidelity transfer. See [Formalization Notes](#formalization-notes) §1.2.
-  - Downstream results not formalized (depend on refuted Theorem 6): none.
-
-In addition, three local discrepancies are documented in [Formalization Notes](#formalization-notes) §2 with both
-counterexamples and sharp repairs proved:
-- **Lemma 2** (`lemma:irreducible`, `main.tex:497-516`): fails at $\lambda = 0$
-  (`Papers.arxiv_2609_14537.counterexample_lemma2_zero_eigenvalue`), repaired for $\lambda \neq 0$
-  (`Papers.arxiv_2609_14537.irreducible_phiLambda_of_ne_zero`); Theorem 3 is proved in full
-  handling both $\lambda = 0$ and $\lambda \neq 0$.
-- **Lemma 3** (`lemma:chiral`, `main.tex:530-561`): fails without controllability
-  (`Papers.arxiv_2609_14537.counterexample_lemma3_noncontrollable`), repaired by the general sum
-  formula (`Papers.arxiv_2609_14537.spectralProj_rootedProductMatrix_eq_sum`) and the exact
-  single-term tensor decomposition + inherited quarrel for controllable $(Y, r)$
-  (`Papers.arxiv_2609_14537.spectralProj_rootedProductMatrix_of_controllable`,
-  `Papers.arxiv_2609_14537.hasQuarrel_rootedProduct_of_controllable`).
-- **Lemma 6** (`lemma:controllable-condition`, `main.tex:1011-1052`): literal
-  $\lambda_{\min}(X^Y) \ge \lambda_{\min}(Y \setminus r)$ fails
-  (`Papers.arxiv_2609_14537.refutation_lemma_controllable_condition`,
-  `Papers.arxiv_2609_14537.not_lemma_controllable_condition`), repaired to the sharp bound
-  $\lambda_{\min}(X^Y) \ge \min(\lambda_{\min}(Y), \lambda_{\min}(Y \setminus r))$
-  (`Papers.arxiv_2609_14537.lambdaMin_rootedProduct_ge_min`).
 
 ## Module Map
 
@@ -117,9 +68,15 @@ proved in Lean 4 under standard Lean axioms (`propext`, `Classical.choice`, `Quo
 
 ---
 
-### 1. Refuted Key Results (Section 5)
+### 1. Section 5 Counterexamples and Disproofs
 
-### 1.1 Claim 2 (, `main.tex:1097-1116`, `arXiv:2609.14537v1`)
+Two key Section 5 results in `arXiv:2609.14537v1` admit counterexamples under all standing and
+local hypotheses and are formally negated under standard Lean axioms (`propext`,
+`Classical.choice`, `Quot.sound`), with all Section 5 hypotheses jointly witnessed on a connected
+6-vertex controllable simple graph `counterexampleGraphY` and positive-definite
+`shiftedPathTwoMatrix` (`Papers.arxiv_2609_14537.section5_hypotheses_inhabited`).
+
+### 1.1 Claim 2 (`claim:matrix-inverse`, `main.tex:1097-1116`, `arXiv:2609.14537v1`)
 
 - **Compiled statement**: For a graph $X$ with nonsingular adjacency matrix $A(X)$ and two
   strongly cospectral vertices $a, b$,
@@ -145,6 +102,8 @@ proved in Lean 4 under standard Lean axioms (`propext`, `Classical.choice`, `Quo
      $a = 0, b = 1$, $|e_{(1,1)}^T A(X^{(Y,5)})^{-1} e_{(1,0)}| = 0 < 1 / \lambda_{\max}(X^{(Y,5)})$.
   4. `Papers.arxiv_2609_14537.not_claim_matrix_inverse`: Direct negation of the universal lower
      bound.
+- **Downstream results not formalized (depend on Claim 2)**: Theorem 6 (`main.tex:1123-1149`),
+  which is itself directly disproved below.
 
 ### 1.2 Theorem 6 (unlabelled final theorem, `main.tex:1123-1149`, `arXiv:2609.14537v1`)
 
@@ -183,12 +142,13 @@ proved in Lean 4 under standard Lean axioms (`propext`, `Classical.choice`, `Quo
     same $\Delta = 0$ and fidelity ceiling $\le \delta^2 / (1 + \delta^2)$ hold for **every** base
     Hermitian matrix $A$ of any order with distinct $a \neq b$ when rooted with
     `counterexampleGraphY` at $r = 5$ and $y = 1$.
+- **Downstream results not formalized (depend on Theorem 6)**: none.
 
 ---
 
 ### 2. Repairable Discrepancies (Counterexample + Sharp Repair Proved)
 
-### 2.1 Lemma 2 (, `main.tex:497-516`, `arXiv:2609.14537v1`)
+### 2.1 Lemma 2 (`lemma:irreducible`, `main.tex:497-516`, `arXiv:2609.14537v1`)
 
 - **Compiled statement**: For each $\lambda \in \mathrm{Sp}(X_\alpha)$,
   $\phi_\lambda(t) = \phi(Y, t) - \lambda \phi(Y \setminus r, t)$ is irreducible over
@@ -207,7 +167,7 @@ proved in Lean 4 under standard Lean axioms (`propext`, `Classical.choice`, `Quo
   $\alpha$-coefficient comes purely from $\theta \neq 0$; hence Theorem 3 (`thm:closure`) still
   holds unconditionally (including when $0 \in \mathrm{Sp}(X)$).
 
-### 2.2 Lemma 3 (, `main.tex:530-561`, `arXiv:2609.14537v1`)
+### 2.2 Lemma 3 (`lemma:chiral`, `main.tex:530-561`, `arXiv:2609.14537v1`)
 
 - **Compiled statement**: For any graph $X$ and any rooted graph $(Y, r)$,
   $E_{\theta_j(\lambda)}(X^{(Y,r)}) = E_{\theta_j(\lambda)}(J_\lambda) \otimes E_\lambda(X)$ and
@@ -225,10 +185,10 @@ proved in Lean 4 under standard Lean axioms (`propext`, `Classical.choice`, `Quo
   formula $E_\mu(X^{(Y,r)}) = \sum_{\lambda \in \mathrm{Sp}(X)} E_\mu(J_\lambda) \otimes E_\lambda(X)$;
   when $(Y, r)$ is controllable, `Papers.arxiv_2609_14537.disjoint_spectrumFinset_rankOnePerturb`
   proves pairwise spectral disjointness, yielding both the exact single-term formula
-  (`spectralProj_rootedProductMatrix_of_controllable`) and the inherited quarrel
-  (`hasQuarrel_rootedProduct_of_controllable`), which suffices for all downstream applications.
+  (`Papers.arxiv_2609_14537.spectralProj_rootedProductMatrix_of_controllable`) and the inherited quarrel
+  (`Papers.arxiv_2609_14537.hasQuarrel_rootedProduct_of_controllable`), which suffices for all downstream applications.
 
-### 2.3 Lemma 6 (, `main.tex:1011-1052`, `arXiv:2609.14537v1`)
+### 2.3 Lemma 6 (`lemma:controllable-condition`, `main.tex:1011-1052`, `arXiv:2609.14537v1`)
 
 - **Compiled statement**: If $(Y, r)$ is controllable with nonsingular $A(Y)$ and $A(Y \setminus r)$,
   $A(X)$ is positive semidefinite with bounded spectral radius, and $e_r^T A(Y)^{-1} e_r > 0$, then
@@ -240,7 +200,7 @@ proved in Lean 4 under standard Lean axioms (`propext`, `Classical.choice`, `Quo
   the perturbed eigenvalue $\tilde{\mu}_{k+1}(\lambda)$ remains strictly below
   $\lambda_{\min}(Y \setminus r)$.
 - **Counterexample**: `Papers.arxiv_2609_14537.refutation_lemma_controllable_condition` and
-  `not_lemma_controllable_condition` (using `counterexampleGraphY` with $r = 5$ and
+  `Papers.arxiv_2609_14537.not_lemma_controllable_condition` (using `counterexampleGraphY` with $r = 5$ and
   `shiftedPathTwoMatrix`, where $\lambda_{\min}(X^{(Y,5)}) < 1/2 < \lambda_{\min}(Y \setminus 5)$).
 - **Sharp repair**: `Papers.arxiv_2609_14537.lambdaMin_rootedProduct_ge_min` proves the sharp
   lower bound

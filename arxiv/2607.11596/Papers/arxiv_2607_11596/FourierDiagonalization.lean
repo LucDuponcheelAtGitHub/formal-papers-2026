@@ -70,7 +70,7 @@ Mahmud and Herrman (`arXiv:2607.11596v1`).
 None.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2607_11596
 
@@ -86,7 +86,7 @@ noncomputable def brillouinFreq {d : ℕ} (N : ℕ) (k : Fin d → ZMod N) (i : 
 
 /-- Definitional formula $\theta_{k, i} = 2\pi (k_i).\mathrm{val} / N$ for `brillouinFreq`. -/
 theorem brillouinFreq_def {d : ℕ} (N : ℕ) (k : Fin d → ZMod N) (i : Fin d) :
-    brillouinFreq N k i = 2 * Real.pi * ((k i).val : ℝ) / (N : ℝ) :=
+    brillouinFreq N k i = 2 * Real.pi * ((k i).val : ℝ) / (N : ℝ) := by
   rfl
 
 /-- Discrete Fourier basis state $\ket{\chi_{\theta_k}} := N^{-d/2} \sum_{j \in G_N}
@@ -100,7 +100,7 @@ noncomputable def fourierBasisVec (d N : ℕ) (k : Fin d → ZMod N) : SystemSpa
 theorem fourierBasisVec_apply (d N : ℕ) (k j : Fin d → ZMod N) :
     (fourierBasisVec d N k).ofLp j =
       (((N : ℝ) ^ (-(d : ℝ) / 2) : ℝ) : ℂ) *
-        Complex.exp (Complex.I * ∑ i : Fin d, ((j i).val : ℂ) * (brillouinFreq N k i : ℂ)) :=
+        Complex.exp (Complex.I * ∑ i : Fin d, ((j i).val : ℂ) * (brillouinFreq N k i : ℂ)) := by
   rfl
 
 private lemma root_of_unity_sum_zmod (N : ℕ) [NeZero N] (a b : ZMod N) :
@@ -295,7 +295,7 @@ noncomputable def fourierCoeff (d N : ℕ) [NeZero N] (v : SystemSpace d N)
 
 /-- Definitional inner-product formula for `fourierCoeff`. -/
 theorem fourierCoeff_def (d N : ℕ) [NeZero N] (v : SystemSpace d N) (k : Fin d → ZMod N) :
-    fourierCoeff d N v k = inner ℂ (fourierBasisVec d N k) v :=
+    fourierCoeff d N v k = inner ℂ (fourierBasisVec d N k) v := by
   rfl
 
 /-- Compatibility between `fourierCoeff` and `(fourierOrthonormalBasis d N).repr`. -/
@@ -403,7 +403,7 @@ theorem shiftCLM_fourierBasisVec (d N : ℕ) [NeZero N] (t : Fin d → ℤ) (k :
       Complex.exp (-Complex.I * ∑ i : Fin d, (t i : ℂ) * (brillouinFreq N k i : ℂ)) •
         fourierBasisVec d N k := by
   ext j
-  rw [shiftCLM_apply]
+  rw [shiftCLM_apply, ← shiftLM_apply]
   exact congrArg (fun v : SystemSpace d N ↦ v.ofLp j) (shiftLM_fourierBasisVec d N t k)
 
 /-- **Theorem 4.2, Eq. (`eq:diag`)**: every discrete Fourier basis state $\ket{\chi_{\theta_k}}$
@@ -414,7 +414,7 @@ theorem stencilLM_fourierBasisVec (d N : ℕ) [NeZero N] (S : ShiftStencil d)
     stencilLM d N S (fourierBasisVec d N k) =
       fourierSymbol S (brillouinFreq N k) • fourierBasisVec d N k := by
   ext j
-  rw [stencilLM_apply, WithLp.ofLp_smul, Pi.smul_apply, smul_eq_mul, fourierSymbol_def,
+  rw [stencilLM_apply, WithLp.ofLp_smul, Pi.smul_apply, smul_eq_mul, fourierSymbol_def S,
     Finset.sum_mul]
   refine Finset.sum_congr rfl fun t _ ↦ ?_
   have hshift := congrArg (fun v : SystemSpace d N ↦ v.ofLp j) (shiftLM_fourierBasisVec d N t k)
@@ -440,7 +440,7 @@ theorem stencilOp_diagonal_repr (d N : ℕ) [NeZero N] (S : ShiftStencil d)
     (k k' : Fin d → ZMod N) :
     inner ℂ (fourierBasisVec d N k) (stencilCLM d N S (fourierBasisVec d N k')) =
       if k = k' then fourierSymbol S (brillouinFreq N k) else 0 := by
-  rw [stencilCLM_fourierBasisVec, inner_smul_right, inner_fourierBasisVec]
+  rw [stencilCLM_fourierBasisVec d N S, inner_smul_right, inner_fourierBasisVec]
   split_ifs with h
   · subst h
     ring
@@ -456,7 +456,7 @@ theorem stencilCLM_spectral_decomp (d N : ℕ) [NeZero N] (S : ShiftStencil d)
   conv_lhs => rw [← sum_fourierCoeff_smul_fourierBasisVec d N v]
   rw [map_sum]
   refine Finset.sum_congr rfl fun k _ ↦ ?_
-  rw [map_smul, stencilCLM_fourierBasisVec, smul_smul, mul_comm]
+  rw [map_smul, stencilCLM_fourierBasisVec d N S, smul_smul, mul_comm]
 
 /-- Evaluation of the Fourier symbol at discrete Brillouin frequencies $\theta_k$ in terms of the
 modulo-$N$ folded stencil coefficients $\bar{c}(r)$ (`prop:shift-lcu`(ii)–(iii)). -/
@@ -693,8 +693,8 @@ theorem fourierSymbolRemainder_def {d : ℕ} (S : ShiftStencil d) (r : ℕ) (θ 
       ∑ t ∈ S.offsets, S.coeff t *
         (Complex.exp (-Complex.I * ∑ i : Fin d, (θ i : ℂ) * (t i : ℂ)) -
           ∑ q ∈ Finset.range (r + 1),
-            ((-Complex.I * ∑ i : Fin d, (θ i : ℂ) * (t i : ℂ)) ^ q / (q.factorial : ℂ))) :=
-  rfl
+            ((-Complex.I * ∑ i : Fin d, (θ i : ℂ) * (t i : ℂ)) ^ q /
+              (q.factorial : ℂ))) := by rfl
 
 /-- **Theorem 4.3, Eq. (`eq:symbol-expansion`)**: multivariate Taylor expansion of the Fourier
 symbol $\widehat{H}(\theta)$ around $\theta = 0$ in terms of the discrete stencil moments

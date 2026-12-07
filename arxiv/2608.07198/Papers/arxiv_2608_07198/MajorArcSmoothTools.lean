@@ -10,7 +10,6 @@ module
    authors is implied. See README.md.
 -/
 
-public import Papers.arxiv_2608_07198.AnalyticKernelTools
 public import Papers.arxiv_2608_07198.ArithAppTools
 public import Papers.arxiv_2608_07198.SelbergDelangeInput
 
@@ -19,12 +18,13 @@ import Mathlib.Analysis.Complex.ExponentialBounds
 import Mathlib.Analysis.SpecialFunctions.Log.Basic
 import Mathlib.Data.Nat.Totient
 import Mathlib.NumberTheory.DirichletCharacter.Orthogonality
+import Papers.arxiv_2608_07198.AnalyticKernelTools
 
 /-!
 # Smooth-Number, Moment, and Re-indexing Bounds for Major Arcs
 
 Supporting smooth-number reciprocal sums, logarithmic-moment truncation bounds, character counts,
-and index-splitting utilities for Proposition (ii) of Nicolas Robles,
+and index-splitting utilities for Proposition 5.9(ii) (`prop:beta0`) of Nicolas Robles,
 "Heath-Brown identities for fractional powers of $\zeta$" (`arXiv:2608.07198`).
 -/
 

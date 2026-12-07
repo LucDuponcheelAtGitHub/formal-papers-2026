@@ -1,5 +1,7 @@
 # Quantum LDPC Codes from Polynomial Minors (`arXiv:2610.19459v1`)
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of Vahid Nourozi, Roxana Smarandache, and David G. M. Mitchell,
 *Quantum LDPC Codes from Polynomial Minors* (`arXiv:2610.19459v1`).
 
@@ -55,7 +57,6 @@ All items below refer to the compiled LaTeX source
 
 ## Module Overview
 
-- `Papers/arxiv_2610_19459.lean` — Root module importing all formalization leaves.
 - `Papers/arxiv_2610_19459/CirculantRing.lean` — Quotient polynomial ring
   $R_N = \mathbb{F}_2[X]/(X^N + 1)$ (`PolyQuotRing`), canonical quotient-to-codeword equivalence
   (`polyQuotEquivCodeword`), circulant ring homomorphism (`polyCirculantHom`), polynomial
@@ -84,18 +85,18 @@ All items below refer to the compiled LaTeX source
 - `Papers/arxiv_2610_19459/ResidueAndMultiplier.lean` — Residue conditions modulo an irreducible
   factor $p(x)$ (`shiftMinors_dvd_iff_exists_cubic`, `shiftMinors_zero_dvd_iff_exists_unity`,
   `shiftMinors_zero_dvd_of_mk_eq`, Proposition 6, Eqs. (14)–(16)),
-  cube-root existence and counting over
-  $\mathbb{F}_{2^r}$ and CRT assembly (Section III-D), multiplier invariance of $\ker(H_Z)$
+  cube-root existence and counting over $\mathbb{F}_{2^r}$, general-shift CRT assembly
+  (`exists_poly_of_crt_residue_conditions`, Section III-D), multiplier invariance of $\ker(H_Z)$
   (`blockCirculant_smul_checkedBy_eq_iff`, Proposition 7, Eq. (18)), and
   low-weight cyclic codeword generation via remainder collisions
   (`polyToCodeword_sum_X_pow_add_mem_cyclicCodeOfGenPoly`, Section IV-C,
-  Eq. (30)).
+  Eq. (31)).
 - `Papers/arxiv_2610_19459/BitmaskVerification.lean` — Bitmask-to-polynomial bridge (`bpoly`)
   and reusable certificate lemmas for polynomial divisibility, Hamming weights, logical operator
   orthogonality/non-triviality, and pairwise distinct cyclic columns.
 - `Papers/arxiv_2610_19459/WorkedExamples.lean` — Section II $3 \times 4$ worked example over
   $\mathbb{F}_2[X]$ and at $N = 44$ ($K = 10$ and supercode $K = 52$) and Section III-C residue
-  construction modulo $p(x) = 1 + x + x^4$.
+  construction modulo $p(x) = 1 + x + x^2$.
 - `Papers/arxiv_2610_19459/TableExamples.lean` — Verification of $(\deg g, \deg g_1, K, w_X, w_Z)$
   for Examples 1–11 in Tables I and II,
   together with coprimality and parity-check invariance for the nonconstant multipliers
@@ -104,7 +105,7 @@ All items below refer to the compiled LaTeX source
   Eqs. (19) and (21)) and Section IV-B Example 12
   (`[[189, 58, 10]]`, Eq. (25)), including exact gcds, residue congruences,
   ranks, code dimensions, row weights, explicit logical operators, all-ones membership in
-  $\operatorname{row}(H_Z)$, and absence of weight-2 Z-type codewords in Example 13.
+  $\operatorname{row}(H_Z)$, and absence of weight-2 codewords in $\ker(H_Z)$ in Example 13.
 
 ## Scope Notes
 
@@ -115,5 +116,5 @@ All items below refer to the compiled LaTeX source
   (such as $d = 8$ in Section II, $d = 12$ in Example 13, $d = 10$ in Example 12, and the
   minimum-distance column $d$ in Table I) are not formalized; where explicit logical operators
   are given in Section IV, the corresponding upper bounds ($d_X \le 12$ in Example 13;
-  $d_X \le 10$ and $d_Z \le 12$ in Example 12) and the absence of weight-2 Z-type codewords in
-  Example 13 are formally proved.
+  $d_X \le 10$ and $d_Z \le 12$ in Example 12) and the absence of weight-2 codewords in
+  $\ker(H_Z)$ in Example 13 are formally proved.

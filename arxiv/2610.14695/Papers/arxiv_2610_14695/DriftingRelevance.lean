@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Michael Bücker, "The price of a weak shadow
    variable: inference under nonignorable missingness as relevance vanishes", arXiv:2610.14695
-   (v1), https://arxiv.org/abs/2610.14695. Original paper copyright (c) 2026 the author(s),
+   (v3), https://arxiv.org/abs/2610.14695. Original paper copyright (c) 2026 the author(s),
    licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without
    warranties (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications:
    mathematical statements and proofs translated and formalized in Lean 4; no endorsement by the
@@ -37,12 +37,12 @@ import TauCeti.Topology.Instances.Matrix
 /-!
 # Drifting-Relevance Weak Limit, Non-Degeneracy, and Inconsistency
 
-This module formalizes Parts 3–4 of Section 5.4 (`\label{sec-drifting}`, `\label{thm-drifting}`,
-`\label{eq-drifting}`) of Michael Bücker's "The price of a weak shadow variable: inference under
-nonignorable missingness as relevance vanishes" (`arXiv:2610.14695v1`), building on
-`Papers.«arxiv-2610.14695».DriftingInvertibility`:
+This module formalizes Parts 3–4 of Section 5.4 (Theorem 5.3,
+eq. (20)) of Michael Bücker's "The price of a weak shadow variable: inference under
+nonignorable missingness as relevance vanishes" (`arXiv:2610.14695v3`), building on
+`Papers.arxiv_2610_14695.DriftingInvertibility`:
 
-- **Local-to-zero limit (`\label{thm-drifting}`, `\label{eq-drifting}`)**: joint CLT and LLN via
+- **Local-to-zero limit (Theorem 5.3, eq. (20))**: joint CLT and LLN via
   Slutsky's theorem and continuous mapping on $\{ (M, u) \mid \mathrm{IsUnit}\,M \}$ yielding
   $\hat q_n \Rightarrow [A, c\tilde m + \xi]^{-\mathrm{T}}(v_0, c\tilde v + \zeta)$.
 - **Non-degeneracy, $c$-dependence, and inconsistency**: randomness of the limit, dependence of its
@@ -92,7 +92,7 @@ private lemma aemeasurable_matrix_inv_transpose_mulVec {Ω ι : Type*} [Fintype 
     ((by fun_prop : Measurable fun A : Matrix ι ι ℝ ↦ A r s).comp_aemeasurable h_inv).mul
       ((measurable_pi_apply s).comp_aemeasurable hv)
 
-/-! ### 3. Local-to-Zero Convergence Theorem (`\label{thm-drifting}`, `\label{eq-drifting}`) -/
+/-! ### 3. Local-to-Zero Convergence Theorem (Theorem 5.3, eq. (20)) -/
 
 section LocalToZeroLimit
 
@@ -106,7 +106,7 @@ theorem tildeDesignMatrix_eq_fromCols {Ω : Type*} {d₁ d₂ : ℕ} [Measurable
   rw [tildeDesignMatrix_def]; ext r s; rcases r with i | i <;> rcases s with j | j <;> simp
 
 /-- Local-to-zero limit random vector `[A, c * m_tilde + ξ]⁻¹ᵀ *ᵥ (v₀, c * v_tilde + ζ)`
-(`\label{eq-drifting}`). -/
+(eq. (20)). -/
 @[expose] noncomputable def driftingLimit {Ω' : Type*} {d₁ d₂ : ℕ}
     (A : Matrix (Fin d₁ ⊕ Fin d₂) (Fin d₁) ℝ) (m_tilde : Matrix (Fin d₁ ⊕ Fin d₂) (Fin d₂) ℝ)
     (v₀ : Fin d₁ → ℝ) (v_tilde : Fin d₂ → ℝ) (c : ℝ)
@@ -432,7 +432,7 @@ theorem tendstoInDistribution_drifting_blocks
   rw [← hlhs_eq, ← hrhs_eq]
   exact h_clt'.continuous_comp_prodMk_of_tendstoInMeasure_const hcomb_cont hW_det_prob hW_det_aem
 
-/-- **Drifting-relevance asymptotic limit theorem (`\label{thm-drifting}`, `\label{eq-drifting}`)**:
+/-- **Drifting-relevance asymptotic limit theorem (Theorem 5.3, eq. (20))**:
 under i.i.d. observations with fourth moments, `ν₀ ⟂ᵢ (R₀, a₀, b₀₀, k₀)` with `E[ν₀] = 0`, full
 column rank of `A = E[R₀ a₀ b₀₀ᵀ]`, and `Ω = driftingCovMatrix P R₀ a₀ ν₀ k₀` positive definite
 on `(col A)ᗮ`, the empirical representer weight `driftingRepresenterWeight` converges in

@@ -2,7 +2,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Tuvi Etzion, Denis Krotov, Minjia Shi,
    Wenhao Song, "Closed Expressions for the Weight Distributions of Codes Associated with
-   Perfect Codes", arXiv:2605.12148, https://arxiv.org/abs/2605.12148. Original paper copyright
+   Perfect Codes", arXiv:2605.12148v1, https://arxiv.org/abs/2605.12148v1. Original paper copyright
    (c) 2026 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -30,17 +30,18 @@ construction, and model zeroed and non-zeroed binary Hamming codes under standar
   `Papers.arxiv_2605_12148.codeTranslate_evenExtendCode`,
   `Papers.arxiv_2605_12148.weightDistribution_evenExtendCode_of_even_pos`,
   `Papers.arxiv_2605_12148.weightDistribution_oddExtendCode_of_odd`.
-* `Papers.arxiv_2605_12148.lem_Pradius`, `Papers.arxiv_2605_12148.thm_simpConst`,
+* `Papers.arxiv_2605_12148.sphere_packing_bound_binary`,
+  `Papers.arxiv_2605_12148.lem_Pradius_of_isPerfectCode`,
+  `Papers.arxiv_2605_12148.lem_Pradius`, `Papers.arxiv_2605_12148.thm_simpConst`,
   `Papers.arxiv_2605_12148.modelZeroedPerfectCode`,
   `Papers.arxiv_2605_12148.modelNonzeroedPerfectCode`.
 
 ## Source correspondence
 
-* `WD_PC_AR.tex` (`arXiv:2605.12148`):
-  * `\label{sec:Intro}` (lines 174–210): sphere-packing bound, `\label{eq:vanWee}`.
-  * `\label{sec:Intro}` (lines 232–272): parity extensions, translates,
-    zeroed codes.
-  * `\label{sec:WD_ENP1CC}` (lines 548–562): `\label{eq:evenEWD}` and `\label{eq:oddEWD}`.
+* `WD_PC_AR.tex` (`arXiv:2605.12148v1`):
+  * Section 1 (`WD_PC_AR.tex:174–210`): sphere-packing bound, Eq. (1), Lemma 1, Eq. (3).
+  * Section 1 (`WD_PC_AR.tex:232–272`): parity extensions, translates, Theorem 1, zeroed codes.
+  * Section 3 (`WD_PC_AR.tex:548–562`): Eqs. (4)–(5).
 
 ## Formalization Notes
 

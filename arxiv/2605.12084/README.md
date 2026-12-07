@@ -1,5 +1,7 @@
 # Learning What Matters: Adaptive Information-Theoretic Objectives for Robot Exploration
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of **Youwei Yu, Jionghao Wang, Zhengming Yu, Wenping Wang, and Lantao Liu**, *"Learning What Matters: Adaptive Information-Theoretic Objectives for Robot Exploration"*, `arXiv:2605.12084v1` (2026), DOI: `10.15607/RSS.2026.XXII.137`.
 
 ## Formalization Notes

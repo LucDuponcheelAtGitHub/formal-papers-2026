@@ -33,9 +33,9 @@ together with its random-variable formulation, the bridge between `discreteInvCd
   `Papers.arxiv_2606_10458.map_optimalQuantizer_eq`,
   `Papers.arxiv_2606_10458.lawMmse_optimalQuantizer_eq`: measurability, target output law, and
   equivalence of `optimalQuantizer μ p σ` with `quantizerOfPartition μ (contiguousPartition p σ)`.
-* `Papers.arxiv_2606_10458.exists_optimal_perm_and_quantizer`: **Theorem 1** (`\label{th:main}`,
-  Eqs. `(1)`, `(37)`, `(38)`) showing that `f*(w) = σ*(F_{σ*⁻¹(X)}⁻¹(F_W(w)))` achieves the
-  minimum MMSE among all measurable quantizers with output distribution `p`.
+* `Papers.arxiv_2606_10458.exists_optimal_perm_and_quantizer`: **Theorem 1** (`th:main`,
+  `quantization.tex`, lines 436–447) showing that `f*(w) = σ*(F_{σ*⁻¹(X)}⁻¹(F_W(w)))` achieves
+  the minimum MMSE among all measurable quantizers with output distribution `p`.
 * `Papers.arxiv_2606_10458.exists_optimal_quantizer_rv`: random-variable formulation of
   Theorem 1 for `W : Ω → ℝ` on an arbitrary probability space `(Ω, P)`.
 * `Papers.arxiv_2606_10458.discreteInvCdf_eq_quantile_of_strict_Ioo`: bridge between
@@ -78,8 +78,7 @@ theorem exists_perm_monotone_partitionCondMean (μ : Measure ℝ) {k : ℕ} (p :
 `contiguousPartition p σ_star` maximizes `partitionObjective μ p` simultaneously over all
 permutations and over all admissible unit-interval partitions. -/
 theorem exists_optimal_perm_contiguousPartition (μ : Measure ℝ) [IsProbabilityMeasure μ]
-    (hμ : Integrable id μ) {k : ℕ} (p : PMF (Fin k))
-    (hp : ∀ i, 0 < (p i).toReal) :
+    (hμ : Integrable id μ) {k : ℕ} (p : PMF (Fin k)) :
     ∃ σ_star : Equiv.Perm (Fin k),
       (∀ σ : Equiv.Perm (Fin k),
         partitionObjective μ p (contiguousPartition p σ) ≤
@@ -92,7 +91,7 @@ theorem exists_optimal_perm_contiguousPartition (μ : Measure ℝ) [IsProbabilit
     (fun σ : Equiv.Perm (Fin k) ↦ partitionObjective μ p (contiguousPartition p σ)) hne
   refine ⟨σ_star, fun σ ↦ hmax_perm σ (Finset.mem_univ σ), fun S hS ↦ ?_⟩
   obtain ⟨σ, hσ_mono⟩ := exists_perm_monotone_partitionCondMean μ p S
-  exact (contiguousPartition_isMax_in_category μ hμ p hp σ hS hσ_mono).trans
+  exact (contiguousPartition_isMax_in_category μ hμ p σ hS hσ_mono).trans
     (hmax_perm σ (Finset.mem_univ σ))
 
 end GlobalPartitionOptimality
@@ -268,16 +267,15 @@ end OptimalQuantizerProperties
 
 section MainTheorem
 
-/-- **Main Theorem (`quantization.tex`, Theorem 1, Eqs. `(1)`, `(37)`,
-`(38)`)**: for any continuous real probability law `μ` with finite second moment and any target
-distribution `p` with positive masses on `Fin k`, there exists a permutation `σ_star` maximizing
-`partitionObjective μ p (contiguousPartition p σ)` over all `σ : Equiv.Perm (Fin k)` such that
-the closed-form quantizer $f^*(w) = \sigma^*(F_{\sigma^{*-1}(X)}^{-1}(F_\mu(w)))$ is measurable,
-has output law `p.toMeasure`, and achieves the global minimum of `lawMmse μ f` among all
-measurable quantizers `f : ℝ → Fin k` satisfying `μ.map f = p.toMeasure`. -/
+/-- **Main Theorem (`quantization.tex`, Theorem 1, `th:main`, lines 436–447)**: for any
+continuous real probability law `μ` with finite second moment and any target distribution `p` on
+`Fin k`, there exists a permutation `σ_star` maximizing `partitionObjective μ p
+(contiguousPartition p σ)` over all `σ : Equiv.Perm (Fin k)` such that the closed-form quantizer
+$f^*(w) = \sigma^*(F_{\sigma^{*-1}(X)}^{-1}(F_\mu(w)))$ is measurable, has output law `p.toMeasure`,
+and achieves the global minimum of `lawMmse μ f` among all measurable quantizers `f : ℝ → Fin k`
+satisfying `μ.map f = p.toMeasure`. -/
 theorem exists_optimal_perm_and_quantizer (μ : Measure ℝ) [IsProbabilityMeasure μ]
-    [NullSingletonClass μ] (hμ : MemLp id 2 μ) {k : ℕ} [NeZero k] (p : PMF (Fin k))
-    (hp : ∀ i, 0 < (p i).toReal) :
+    [NullSingletonClass μ] (hμ : MemLp id 2 μ) {k : ℕ} [NeZero k] (p : PMF (Fin k)) :
     ∃ σ_star : Equiv.Perm (Fin k),
       (∀ σ : Equiv.Perm (Fin k),
         partitionObjective μ p (contiguousPartition p σ) ≤
@@ -287,7 +285,7 @@ theorem exists_optimal_perm_and_quantizer (μ : Measure ℝ) [IsProbabilityMeasu
       ∀ f : ℝ → Fin k, Measurable f → μ.map f = p.toMeasure →
         lawMmse μ (optimalQuantizer μ p σ_star) ≤ lawMmse μ f := by
   obtain ⟨σ_star, hmax_perm, hmax_part⟩ :=
-    exists_optimal_perm_contiguousPartition μ (hμ.integrable one_le_two) p hp
+    exists_optimal_perm_contiguousPartition μ (hμ.integrable one_le_two) p
   have hadm := isAdmissiblePartition_contiguousPartition p σ_star
   obtain ⟨_, _, hmin_mmse⟩ := quantizerOfPartition_isMin_lawMmse μ hμ p hadm hmax_part
   refine ⟨σ_star, hmax_perm, measurable_optimalQuantizer μ p σ_star,
@@ -296,14 +294,14 @@ theorem exists_optimal_perm_and_quantizer (μ : Measure ℝ) [IsProbabilityMeasu
   exact hmin_mmse f hf hmap
 
 /-- **Random-variable formulation of Theorem 1**: for a real-valued random variable `W : Ω → ℝ`
-on a probability space `(Ω, P)` with finite second moment and atomless law `P.map W`, there
-exists `σ_star : Equiv.Perm (Fin k)` such that `f_star := optimalQuantizer (P.map W) p σ_star`
-satisfies `P.map (f_star ∘ W) = p.toMeasure` and minimizes `mmse P W (f ∘ W)` over all measurable
-quantizers `f : ℝ → Fin k` with `P.map (f ∘ W) = p.toMeasure`. -/
+on a probability space `(Ω, P)` with finite second moment and atomless law `P.map W`, and any
+target distribution `p : PMF (Fin k)`, there exists `σ_star : Equiv.Perm (Fin k)` such that
+`f_star := optimalQuantizer (P.map W) p σ_star` satisfies `P.map (f_star ∘ W) = p.toMeasure` and
+minimizes `mmse P W (f ∘ W)` over all measurable quantizers `f : ℝ → Fin k` with
+`P.map (f ∘ W) = p.toMeasure`. -/
 theorem exists_optimal_quantizer_rv {Ω : Type*} [MeasurableSpace Ω] (P : Measure Ω)
     [IsProbabilityMeasure P] {W : Ω → ℝ} (hW_meas : Measurable W) (hW_L2 : MemLp W 2 P)
-    [NullSingletonClass (P.map W)] {k : ℕ} [NeZero k] (p : PMF (Fin k))
-    (hp : ∀ i, 0 < (p i).toReal) :
+    [NullSingletonClass (P.map W)] {k : ℕ} [NeZero k] (p : PMF (Fin k)) :
     ∃ σ_star : Equiv.Perm (Fin k),
       Measurable (optimalQuantizer (P.map W) p σ_star) ∧
       P.map (optimalQuantizer (P.map W) p σ_star ∘ W) = p.toMeasure ∧
@@ -312,7 +310,7 @@ theorem exists_optimal_quantizer_rv {Ω : Type*} [MeasurableSpace Ω] (P : Measu
   have hid_L2 : MemLp id 2 (P.map W) :=
     (memLp_map_measure_iff aestronglyMeasurable_id hW_meas.aemeasurable).mpr hW_L2
   obtain ⟨σ_star, _, hf_meas, hf_map, hf_min⟩ :=
-    exists_optimal_perm_and_quantizer (P.map W) hid_L2 p hp
+    exists_optimal_perm_and_quantizer (P.map W) hid_L2 p
   have hlaw_eq : ∀ f : ℝ → Fin k, Measurable f → mmse P W (f ∘ W) = lawMmse (P.map W) f := by
     intro f hf
     rw [lawMmse_def, mmse_def, mmse_def]
@@ -428,11 +426,8 @@ theorem exists_optimal_quantizer_standard_gaussian_fin4 :
     nullSingletonClass_gaussianReal one_ne_zero
   have hmem : MemLp id 2 (ProbabilityTheory.gaussianReal 0 1) :=
     memLp_id_gaussianReal 2
-  have hp : ∀ i : Fin 4, 0 < (examplePmfFin4 i).toReal := by
-    intro i
-    fin_cases i <;> simp [examplePmfFin4, exampleWeightsFin4] <;> norm_num
   obtain ⟨σ_star, _, hf_meas, hf_map, _⟩ :=
-    exists_optimal_perm_and_quantizer (ProbabilityTheory.gaussianReal 0 1) hmem examplePmfFin4 hp
+    exists_optimal_perm_and_quantizer (ProbabilityTheory.gaussianReal 0 1) hmem examplePmfFin4
   exact ⟨σ_star, hf_meas, hf_map⟩
 
 end NonVacuity

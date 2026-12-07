@@ -1,5 +1,7 @@
 # Formal Matrix Rings with the Involution Property (`arXiv:2610.04709`)
 
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 ## Formalization Notes
 
 - **Lemma 1 (unused diagonal hypothesis)**: The source statement of Lemma 1 mentions the standing assumption that `R` and `S` have the involution property, which is not used in the proof (and is not yet available when Lemma 1 is invoked in the necessity direction of Proposition 1). The formalized statement `Papers.arxiv_2610_04709.lemma5_isInvolutionElem_iff` omits that unused hypothesis and therefore strictly generalizes the source statement.
@@ -10,7 +12,7 @@
 - **Title**: *Formal Matrix Rings with the Involution Property*
 - **Author**: Valeriya Kirova (CR4AI, University MEPHI)
 - **Copyright**: Copyright © 2026 Valeriya Kirova (retained by the author under the license below)
-- **Source**: <https://arxiv.org/abs/2610.04709> (`arXiv:2610.04709`, staged source file `main__2_.tex`, submitted 2026-10-24, updated 2026-10-27)
+- **Source**: <https://arxiv.org/abs/2610.04709> (`arXiv:2610.04709v2`, staged source file `main__2_.tex`, submitted 2026-10-24, updated 2026-10-27)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) — <https://creativecommons.org/licenses/by/4.0/> (legal code: <https://creativecommons.org/licenses/by/4.0/legalcode>)
 - **Disclaimer of Warranties**: The original work is licensed under CC BY 4.0 and provided as-is without warranties of any kind (see Section 5 of the CC BY 4.0 legal code at <https://creativecommons.org/licenses/by/4.0/legalcode>).
 - **Modifications / Adaptation Notice**: This directory (`Papers/arxiv_2610_04709/`), `Papers/arxiv_2610_04709.lean`, and its `README.md` constitute an AI-generated Lean 4 formalization adapted from the source preprint, translating its definitions, constructions, lemmas, propositions, theorems, examples, and counterexamples into Lean 4. No endorsement by or affiliation with the original author or copyright holder is implied.

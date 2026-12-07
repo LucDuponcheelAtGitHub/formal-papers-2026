@@ -53,11 +53,11 @@ Lean axioms.
 
 ## Source correspondence
 - `arXiv:2604.10613v1` (`NCFE.tex`):
-  - `\label{sec:4}`, `\label{FD-BDF2}` (lines 833–920): coordinate residual maps $\mathbf{F}$ and
+  - Section 4, Eq. (11) (lines 833–920): coordinate residual maps $\mathbf{F}$ and
     $\mathbf{G}$, Jacobian matrix $\mathbf{J}$ and strict coercivity
     $\mathbf{v}^\top \mathbf{J} \mathbf{v} > 0$ on bounded balls, and existence and uniqueness of
     the discrete solution at each time step.
-  - `\label{eq1}`, `\label{eq:stability}` (lines 999–1159): backward Euler startup bound,
+  - Eqs. (12)–(13) (lines 999–1159): backward Euler startup bound,
     discrete triple-norm Grönwall estimate, $h$-independent $L^2(\mathcal{D})$ stability bound,
     and self-closing bootstrap removing a priori boundedness assumptions on discrete iterates.
 

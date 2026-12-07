@@ -25,7 +25,7 @@ import TauCeti.Probability.Distributions.Uniform.Finite
 /-!
 # Lower-Bound Reduction, Exact Chi-Squared Formula, and Core MGF Bounds
 
-Foundational lower-bound machinery for non-asymptotic submatrix detection (`arXiv:2605.09569v1`):
+Foundational lower-bound machinery for non-asymptotic submatrix detection (`arXiv:2605.09569v2`):
 uniform planted-submatrix prior mixture, second-moment chi-squared minimax reduction, exact
 Gaussian trace identity for the likelihood second moment, hypergeometric-to-binomial MGF
 domination, principal-term and geometric-series MGF bounds, and the very dense regime lower bound.

@@ -4,7 +4,7 @@ module
    Adapted (AI-generated Lean 4 formalization) from: Sebastiano Cominelli, Régis Cottereau,
    Sergey Gavrilyuk, Bruno Lombard, Fabien Petitpas, "Strongly non-linear continuous model for
    wave propagation in 2D granular media: derivation and hyperbolicity analysis",
-   arXiv:2610.31738 (v1), https://arxiv.org/abs/2610.31738. Original paper copyright (c) 2026
+   arXiv:2610.31738 (v2), https://arxiv.org/abs/2610.31738. Original paper copyright (c) 2026
    the author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/),
    provided without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
    Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
@@ -50,7 +50,7 @@ import TauCeti.Analysis.InnerProductSpace.NormPow
 /-!
 # Section 2: Homogenization, Potential Derivatives, Taylor Expansion, and Boussinesq Trick
 
-Formalization of Section 2 of `arXiv:2610.31738v1`:
+Formalization of Section 2 of `arXiv:2610.31738v2`:
 1. Reference densities for 1D and hexagonal sphere/disk packings.
 2. Hertzian contact force-energy differentiation and global `C^1` regularity.
 3. First and second Fréchet derivatives (`h` and `H`) of the single-direction potential `h(b)`,
@@ -83,7 +83,7 @@ Formalization of Section 2 of `arXiv:2610.31738v1`:
   and energy non-negativity.
 
 ## Source correspondence
-- `main_text.tex` (`arXiv:2610.31738v1`), Section 2 (lines
+- `main_text.tex` (`arXiv:2610.31738v2`), Section 2 (lines
   136–497).
 
 ## Formalization notes

@@ -18,7 +18,7 @@ public import Mathlib.Analysis.InnerProductSpace.ProdL2
 
 Abstract convexity with respect to `\Phi_{lsc}^\mathbb{R}` on a real inner product space `X`,
 formalizing Section 2.1 of Bednarczuk and Tran, *Primal-Dual algorithms for Abstract convex
-functions with respect to quadratic functions* (`arXiv:2601.07076v2`, lines 173–291).
+functions with respect to quadratic functions* (`arXiv:2601.07076v1`, lines 173–291).
 Each `φ : WithLp 2 (ℝ × X)` representing `(a, u)` acts as
 `quadEval φ x = -a * ‖x‖ ^ 2 + ⟪u, x⟫_ℝ = ⟪φ, quadLift x⟫_ℝ` (`quadLift x = (-‖x‖ ^ 2, x)`).
 
@@ -85,7 +85,7 @@ Read against `main_v2.tex` (`\label{sec: preli}`, lines 173–291):
 ## Formalization Notes
 
 Two statement discrepancies occur in `main_v2.tex`
-(`arXiv:2601.07076v2`) Section 2.1:
+(`arXiv:2601.07076v1`) Section 2.1:
 
 1. **Omitted additive constant in `\Phi_{lsc}^\mathbb{R}`** (lines 183–192, 214, 275):
    Every `φ` satisfies `quadEval φ 0 = 0`, whereas `quadBiconjugate f` ranges over shifted

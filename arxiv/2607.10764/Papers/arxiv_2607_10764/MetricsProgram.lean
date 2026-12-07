@@ -12,10 +12,10 @@ module
 
 public import PaperLib.Optimization.NonlinearProgramming.SemiInfinite.Basic
 public import Mathlib.Analysis.Matrix.Order
-public import Mathlib.Analysis.SpecialFunctions.Complex.Arg
 public import Mathlib.MeasureTheory.Integral.Bochner.Set
 public import Papers.arxiv_2607_10764.GeometryChannel
 
+import Mathlib.Analysis.SpecialFunctions.Complex.Arg
 import Mathlib.MeasureTheory.Integral.Bochner.ContinuousLinearMap
 
 /-!
@@ -83,14 +83,13 @@ together with its canonical semi-infinite programming (SIP) reformulation:
 
 Anchored to `_used_paper_TWC_FULL.tex`:
 
-- `\label{sec:metrics}`, `\label{eq:sir-peak}` (Section II-B,
-  lines 1216–1235): `steeringOuterProd`, `steeringMomentMatrix`, `spatialCovarianceMatrix`,
-  `meanSIR`, `peakLeakage`, `peakSIR`, `peakSIR_le_meanSIR`, `unitPhaseRotate`,
-  `exists_unitPhaseRotate_im_zero_and_re_eq_norm`.
-- `\label{eq:socp}`, `\label{eq:canonical}` (Section II-C, lines 1236–1347):
-  `IsReferenceSOCPFeasible`, `referenceSOCPObj`, `IsReferenceSOCPOptimal`,
-  `IsCanonicalBeamFeasible`, `IsCanonicalBeamOptimal`, `canonicalBeamOptimalValue`,
-  `isCompact_canonicalBeamFeasibleSet`, `exists_isCanonicalBeamOptimal`, `canonicalBeamSIP`,
+- Section II-B (lines 1216–1235): `steeringOuterProd`, `steeringMomentMatrix`,
+  `spatialCovarianceMatrix`, `meanSIR`, `peakLeakage`, `peakSIR`, `peakSIR_le_meanSIR`,
+  `unitPhaseRotate`, `exists_unitPhaseRotate_im_zero_and_re_eq_norm`.
+- Section II-C (lines 1236–1347): `IsReferenceSOCPFeasible`, `referenceSOCPObj`,
+  `IsReferenceSOCPOptimal`, `IsCanonicalBeamFeasible`, `IsCanonicalBeamOptimal`,
+  `canonicalBeamOptimalValue`, `isCompact_canonicalBeamFeasibleSet`,
+  `exists_isCanonicalBeamOptimal`, `canonicalBeamSIP`,
   `isCanonicalBeamOptimal_of_isReferenceSOCPOptimal`.
 
 ## Formalization Notes
@@ -98,7 +97,7 @@ Anchored to `_used_paper_TWC_FULL.tex`:
 None.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2607_10764
 
@@ -113,12 +112,12 @@ def steeringOuterProd {M : ℕ} (v : Fin M → ℂ) : Matrix (Fin M) (Fin M) ℂ
   Matrix.of fun i j ↦ v i * star (v j)
 
 theorem steeringOuterProd_def {M : ℕ} (v : Fin M → ℂ) :
-    steeringOuterProd v = Matrix.of fun i j ↦ v i * star (v j) :=
+    steeringOuterProd v = Matrix.of fun i j ↦ v i * star (v j) := by
   rfl
 
 @[simp, grind =]
 theorem steeringOuterProd_apply {M : ℕ} (v : Fin M → ℂ) (i j : Fin M) :
-    steeringOuterProd v i j = v i * star (v j) :=
+    steeringOuterProd v i j = v i * star (v j) := by
   rfl
 
 /-- The rank-one steering outer product $v v^H$ is Hermitian. -/
@@ -167,13 +166,13 @@ noncomputable def steeringMomentMatrix {M : ℕ} {Q : Type*} [MeasurableSpace Q]
 
 theorem steeringMomentMatrix_def {M : ℕ} {Q : Type*} [MeasurableSpace Q]
     (a : Q → Fin M → ℂ) (μ : Measure Q) :
-    steeringMomentMatrix a μ = Matrix.of fun i j ↦ ∫ q, a q i * star (a q j) ∂μ :=
+    steeringMomentMatrix a μ = Matrix.of fun i j ↦ ∫ q, a q i * star (a q j) ∂μ := by
   rfl
 
 @[simp, grind =]
 theorem steeringMomentMatrix_apply {M : ℕ} {Q : Type*} [MeasurableSpace Q]
     (a : Q → Fin M → ℂ) (μ : Measure Q) (i j : Fin M) :
-    steeringMomentMatrix a μ i j = ∫ q, a q i * star (a q j) ∂μ :=
+    steeringMomentMatrix a μ i j = ∫ q, a q i * star (a q j) ∂μ := by
   rfl
 
 /-- The steering moment matrix $\int a(q) a(q)^H\, d\mu(q)$ is Hermitian for every measure $\mu$. -/
@@ -261,7 +260,7 @@ noncomputable def spatialCovarianceMatrix {M : ℕ} {Q : Type*} [MeasurableSpace
 theorem spatialCovarianceMatrix_def {M : ℕ} {Q : Type*} [MeasurableSpace Q]
     (a : Q → Fin M → ℂ) (μ₀ : Measure Q) (G : Set Q) :
     spatialCovarianceMatrix a μ₀ G =
-      ((μ₀.real G)⁻¹ : ℝ) • steeringMomentMatrix a (μ₀.restrict G) :=
+      ((μ₀.real G)⁻¹ : ℝ) • steeringMomentMatrix a (μ₀.restrict G) := by
   rfl
 
 /-- The normalized spatial covariance matrix $R_g$ is Hermitian. -/
@@ -298,7 +297,7 @@ noncomputable def meanSIR {M : ℕ} (a_t : Fin M → ℂ) (Rg : Matrix (Fin M) (
   ‖star a_t ⬝ᵥ w‖ ^ 2 / (star w ⬝ᵥ (Rg *ᵥ w)).re
 
 theorem meanSIR_def {M : ℕ} (a_t : Fin M → ℂ) (Rg : Matrix (Fin M) (Fin M) ℂ) (w : Fin M → ℂ) :
-    meanSIR a_t Rg w = ‖star a_t ⬝ᵥ w‖ ^ 2 / (star w ⬝ᵥ (Rg *ᵥ w)).re :=
+    meanSIR a_t Rg w = ‖star a_t ⬝ᵥ w‖ ^ 2 / (star w ⬝ᵥ (Rg *ᵥ w)).re := by
   rfl
 
 /-- The mean SIR `meanSIR a_t Rg w` is non-negative whenever $R_g$ is positive semidefinite. -/
@@ -332,7 +331,7 @@ noncomputable def peakLeakage {M : ℕ} {Q : Type*} (a : Q → Fin M → ℂ) (G
   sSup ((fun q ↦ ‖star (a q) ⬝ᵥ w‖ ^ 2) '' G)
 
 theorem peakLeakage_def {M : ℕ} {Q : Type*} (a : Q → Fin M → ℂ) (G : Set Q) (w : Fin M → ℂ) :
-    peakLeakage a G w = sSup ((fun q ↦ ‖star (a q) ⬝ᵥ w‖ ^ 2) '' G) :=
+    peakLeakage a G w = sSup ((fun q ↦ ‖star (a q) ⬝ᵥ w‖ ^ 2) '' G) := by
   rfl
 
 /-- The peak signal-to-interference ratio
@@ -343,7 +342,7 @@ noncomputable def peakSIR {M : ℕ} {Q : Type*} (a_t : Fin M → ℂ) (a : Q →
 
 theorem peakSIR_def {M : ℕ} {Q : Type*} (a_t : Fin M → ℂ) (a : Q → Fin M → ℂ) (G : Set Q)
     (w : Fin M → ℂ) :
-    peakSIR a_t a G w = ‖star a_t ⬝ᵥ w‖ ^ 2 / peakLeakage a G w :=
+    peakSIR a_t a G w = ‖star a_t ⬝ᵥ w‖ ^ 2 / peakLeakage a G w := by
   rfl
 
 /-- The worst-case peak SIR is bounded above by the average mean SIR whenever $\mathcal{G}$ has
@@ -382,7 +381,7 @@ noncomputable def unitPhaseRotate {M : ℕ} (φ : ℝ) (w : Fin M → ℂ) : Fin
   Complex.exp (Complex.I * (φ : ℂ)) • w
 
 theorem unitPhaseRotate_def {M : ℕ} (φ : ℝ) (w : Fin M → ℂ) :
-    unitPhaseRotate φ w = Complex.exp (Complex.I * (φ : ℂ)) • w :=
+    unitPhaseRotate φ w = Complex.exp (Complex.I * (φ : ℂ)) • w := by
   rfl
 
 private theorem norm_exp_I_mul_ofReal (φ : ℝ) :
@@ -445,6 +444,7 @@ theorem exists_unitPhaseRotate_im_zero_and_re_eq_norm {M : ℕ} (a_t w : Fin M �
 /-- Feasibility predicate for the reference second-order cone program (SOCP):
 $t_g \ge 0$, $\mathrm{Im}(a_t^H w) = 0$, $|a(q)^H w| \le t_g$ for all $q \in \mathcal{G}$, and
 $\|w\|_2^2 \le P_{\mathrm{tot}}$. -/
+@[expose]
 def IsReferenceSOCPFeasible {M : ℕ} {Q : Type*} (a_t : Fin M → ℂ) (a : Q → Fin M → ℂ)
     (G : Set Q) (P_tot : ℝ) (w : Fin M → ℂ) (t_g : ℝ) : Prop :=
   0 ≤ t_g ∧ (star a_t ⬝ᵥ w).im = 0 ∧ (∀ q ∈ G, ‖star (a q) ⬝ᵥ w‖ ≤ t_g) ∧ vecNormSq w ≤ P_tot
@@ -453,28 +453,30 @@ theorem isReferenceSOCPFeasible_def {M : ℕ} {Q : Type*} (a_t : Fin M → ℂ) 
     (G : Set Q) (P_tot : ℝ) (w : Fin M → ℂ) (t_g : ℝ) :
     IsReferenceSOCPFeasible a_t a G P_tot w t_g =
       (0 ≤ t_g ∧ (star a_t ⬝ᵥ w).im = 0 ∧ (∀ q ∈ G, ‖star (a q) ⬝ᵥ w‖ ≤ t_g) ∧
-        vecNormSq w ≤ P_tot) :=
+        vecNormSq w ≤ P_tot) := by
   rfl
 
-@[simp, grind =]
+@[grind =]
 theorem isReferenceSOCPFeasible_iff {M : ℕ} {Q : Type*} {a_t : Fin M → ℂ} {a : Q → Fin M → ℂ}
     {G : Set Q} {P_tot : ℝ} {w : Fin M → ℂ} {t_g : ℝ} :
     IsReferenceSOCPFeasible a_t a G P_tot w t_g ↔
       0 ≤ t_g ∧ (star a_t ⬝ᵥ w).im = 0 ∧ (∀ q ∈ G, ‖star (a q) ⬝ᵥ w‖ ≤ t_g) ∧
-        vecNormSq w ≤ P_tot :=
-  Iff.rfl
+        vecNormSq w ≤ P_tot := by
+  rfl
 
 /-- Objective function $\mathrm{Re}(a_t^H w) - \beta t_g$ of the reference SOCP with penalty
 weight $\beta \in \mathbb{R}$. -/
+@[expose]
 def referenceSOCPObj {M : ℕ} (a_t : Fin M → ℂ) (β : ℝ) (w : Fin M → ℂ) (t_g : ℝ) : ℝ :=
   (star a_t ⬝ᵥ w).re - β * t_g
 
 theorem referenceSOCPObj_def {M : ℕ} (a_t : Fin M → ℂ) (β : ℝ) (w : Fin M → ℂ) (t_g : ℝ) :
-    referenceSOCPObj a_t β w t_g = (star a_t ⬝ᵥ w).re - β * t_g :=
+    referenceSOCPObj a_t β w t_g = (star a_t ⬝ᵥ w).re - β * t_g := by
   rfl
 
 /-- Global optimality predicate for the reference SOCP maximizing
 $\mathrm{Re}(a_t^H w) - \beta t_g$ over all feasible pairs $(w, t_g)$. -/
+@[expose]
 def IsReferenceSOCPOptimal {M : ℕ} {Q : Type*} (a_t : Fin M → ℂ) (a : Q → Fin M → ℂ)
     (G : Set Q) (P_tot β : ℝ) (w_star : Fin M → ℂ) (t_star : ℝ) : Prop :=
   IsReferenceSOCPFeasible a_t a G P_tot w_star t_star ∧
@@ -486,20 +488,21 @@ theorem isReferenceSOCPOptimal_def {M : ℕ} {Q : Type*} (a_t : Fin M → ℂ) (
     IsReferenceSOCPOptimal a_t a G P_tot β w_star t_star =
       (IsReferenceSOCPFeasible a_t a G P_tot w_star t_star ∧
         ∀ w t_g, IsReferenceSOCPFeasible a_t a G P_tot w t_g →
-          referenceSOCPObj a_t β w t_g ≤ referenceSOCPObj a_t β w_star t_star) :=
+          referenceSOCPObj a_t β w t_g ≤ referenceSOCPObj a_t β w_star t_star) := by
   rfl
 
-@[simp, grind =]
+@[grind =]
 theorem isReferenceSOCPOptimal_iff {M : ℕ} {Q : Type*} {a_t : Fin M → ℂ} {a : Q → Fin M → ℂ}
     {G : Set Q} {P_tot β : ℝ} {w_star : Fin M → ℂ} {t_star : ℝ} :
     IsReferenceSOCPOptimal a_t a G P_tot β w_star t_star ↔
       IsReferenceSOCPFeasible a_t a G P_tot w_star t_star ∧
         ∀ w t_g, IsReferenceSOCPFeasible a_t a G P_tot w t_g →
-          referenceSOCPObj a_t β w t_g ≤ referenceSOCPObj a_t β w_star t_star :=
-  Iff.rfl
+          referenceSOCPObj a_t β w t_g ≤ referenceSOCPObj a_t β w_star t_star := by
+  rfl
 
 /-- Feasibility predicate for the canonical hard-constrained beamforming program:
 $|a(q)^H w|^2 \le \tau$ for all $q \in \mathcal{G}$ and $\|w\|_2^2 \le P_{\mathrm{tot}}$. -/
+@[expose]
 def IsCanonicalBeamFeasible {M : ℕ} {Q : Type*} (a : Q → Fin M → ℂ) (G : Set Q)
     (τ P_tot : ℝ) (w : Fin M → ℂ) : Prop :=
   (∀ q ∈ G, ‖star (a q) ⬝ᵥ w‖ ^ 2 ≤ τ) ∧ vecNormSq w ≤ P_tot
@@ -507,19 +510,20 @@ def IsCanonicalBeamFeasible {M : ℕ} {Q : Type*} (a : Q → Fin M → ℂ) (G :
 theorem isCanonicalBeamFeasible_def {M : ℕ} {Q : Type*} (a : Q → Fin M → ℂ) (G : Set Q)
     (τ P_tot : ℝ) (w : Fin M → ℂ) :
     IsCanonicalBeamFeasible a G τ P_tot w =
-      ((∀ q ∈ G, ‖star (a q) ⬝ᵥ w‖ ^ 2 ≤ τ) ∧ vecNormSq w ≤ P_tot) :=
+      ((∀ q ∈ G, ‖star (a q) ⬝ᵥ w‖ ^ 2 ≤ τ) ∧ vecNormSq w ≤ P_tot) := by
   rfl
 
-@[simp, grind =]
+@[grind =]
 theorem isCanonicalBeamFeasible_iff {M : ℕ} {Q : Type*} {a : Q → Fin M → ℂ} {G : Set Q}
     {τ P_tot : ℝ} {w : Fin M → ℂ} :
     IsCanonicalBeamFeasible a G τ P_tot w ↔
-      (∀ q ∈ G, ‖star (a q) ⬝ᵥ w‖ ^ 2 ≤ τ) ∧ vecNormSq w ≤ P_tot :=
-  Iff.rfl
+      (∀ q ∈ G, ‖star (a q) ⬝ᵥ w‖ ^ 2 ≤ τ) ∧ vecNormSq w ≤ P_tot := by
+  rfl
 
 /-- Global optimality predicate for the canonical hard-constrained beamforming program maximizing
 $\mathrm{Re}(a_t^H w)$ subject to $|a(q)^H w|^2 \le \tau$ ($\forall q \in \mathcal{G}$) and
 $\|w\|_2^2 \le P_{\mathrm{tot}}$. -/
+@[expose]
 def IsCanonicalBeamOptimal {M : ℕ} {Q : Type*} (a_t : Fin M → ℂ) (a : Q → Fin M → ℂ)
     (G : Set Q) (τ P_tot : ℝ) (w_star : Fin M → ℂ) : Prop :=
   IsCanonicalBeamFeasible a G τ P_tot w_star ∧
@@ -531,17 +535,17 @@ theorem isCanonicalBeamOptimal_def {M : ℕ} {Q : Type*} (a_t : Fin M → ℂ) (
     IsCanonicalBeamOptimal a_t a G τ P_tot w_star =
       (IsCanonicalBeamFeasible a G τ P_tot w_star ∧
         ∀ w, IsCanonicalBeamFeasible a G τ P_tot w →
-          (star a_t ⬝ᵥ w).re ≤ (star a_t ⬝ᵥ w_star).re) :=
+          (star a_t ⬝ᵥ w).re ≤ (star a_t ⬝ᵥ w_star).re) := by
   rfl
 
-@[simp, grind =]
+@[grind =]
 theorem isCanonicalBeamOptimal_iff {M : ℕ} {Q : Type*} {a_t : Fin M → ℂ} {a : Q → Fin M → ℂ}
     {G : Set Q} {τ P_tot : ℝ} {w_star : Fin M → ℂ} :
     IsCanonicalBeamOptimal a_t a G τ P_tot w_star ↔
       IsCanonicalBeamFeasible a G τ P_tot w_star ∧
         ∀ w, IsCanonicalBeamFeasible a G τ P_tot w →
-          (star a_t ⬝ᵥ w).re ≤ (star a_t ⬝ᵥ w_star).re :=
-  Iff.rfl
+          (star a_t ⬝ᵥ w).re ≤ (star a_t ⬝ᵥ w_star).re := by
+  rfl
 
 /-- Optimal primal value $J^\star = \sup\{\mathrm{Re}(a_t^H w) \mid w \text{ feasible}\}$ of the
 canonical hard-constrained beamforming program. -/
@@ -552,7 +556,7 @@ noncomputable def canonicalBeamOptimalValue {M : ℕ} {Q : Type*} (a_t : Fin M �
 theorem canonicalBeamOptimalValue_def {M : ℕ} {Q : Type*} (a_t : Fin M → ℂ)
     (a : Q → Fin M → ℂ) (G : Set Q) (τ P_tot : ℝ) :
     canonicalBeamOptimalValue a_t a G τ P_tot =
-      sSup ((fun w ↦ (star a_t ⬝ᵥ w).re) '' {w | IsCanonicalBeamFeasible a G τ P_tot w}) :=
+      sSup ((fun w ↦ (star a_t ⬝ᵥ w).re) '' {w | IsCanonicalBeamFeasible a G τ P_tot w}) := by
   rfl
 
 private theorem continuous_vecNormSq_local {M : ℕ} :
@@ -671,6 +675,7 @@ theorem im_dotProduct_eq_zero_and_re_eq_norm_of_isCanonicalBeamOptimal {M : ℕ}
 `Optimization.SemiInfiniteProgram` minimizing $-\mathrm{Re}(a_t^H w)$ over the power ball
 $\{w \mid \|w\|_2^2 \le P_{\mathrm{tot}}\}$ subject to $|a(q)^H w|^2 - \tau \le 0$ for all
 $q \in \mathcal{G}$. -/
+@[expose]
 noncomputable def canonicalBeamSIP {M : ℕ} {Q : Type*} (a_t : Fin M → ℂ) (a : Q → Fin M → ℂ)
     (G : Set Q) (τ P_tot : ℝ) : SemiInfiniteProgram (Fin M → ℂ) Q where
   baseSet := {w | vecNormSq w ≤ P_tot}

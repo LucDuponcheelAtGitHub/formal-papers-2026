@@ -17,7 +17,7 @@ public import Papers.arxiv_2610_22880.Defs
 # Equivalence Between Constrained and Fractional `(TRTLS)` and General `(P)`
 
 Formalizes the Section 1 equivalence between the constrained Tikhonov-regularized total least
-squares problem (`\eqref{TLS}`) and the unconstrained fractional problem `\eqref{Pro}`, together
+squares problem (Eq. (1)) and the unconstrained fractional problem Eq. (2), together
 with the algebraic identification with the general problem `(P)` from Section 3 of *Solving the
 Tikhonov Regularization of the Total Least Squares Problem by matrix simultaneous diagonalization
 via congruence* (`arXiv:2610.22880`).
@@ -33,20 +33,20 @@ via congruence* (`arXiv:2610.22880`).
   `(\Delta A^*(x), \Delta b^*(x))` for fixed `x`.
 - `Papers.arxiv_2610_22880.trlsConstrained_optVal_eq`,
   `Papers.arxiv_2610_22880.trlsConstrained_attained_iff_fractional`: equality of optimal values
-  and global attainment equivalence between constrained `(TRTLS)` and fractional `\eqref{Pro}`.
-- `Papers.arxiv_2610_22880.trlsFractionalObj_eq_genTrlsObj`: identification of `\eqref{Pro}`
+  and global attainment equivalence between constrained `(TRTLS)` and fractional Eq. (2).
+- `Papers.arxiv_2610_22880.trlsFractionalObj_eq_genTrlsObj`: identification of Eq. (2)
   with `(P)` via `W = Aᵀ A`, `B = \rho Lᵀ L`, `a = Aᵀ b`, and `\alpha = \|b\|^2`.
 
 ## Source correspondence
 
 Corresponds to `13-03-26.tex`:
-- Section 1 (`\label{sec:intro}`, lines 96–117): `\eqref{TLS}` to `\eqref{Pro}` reduction.
+- Section 1 (`13-03-26.tex:96–117`): Eq. (1) to Eq. (2) reduction.
 - Section 3 (lines 694–698): `(TRTLS)` identification with `(P)`.
 
 ## Formalization Notes
 
 None in this module; see `README.md#formalization-notes` for Section 3 notes on
-`\label{B2}`, Corollary 1, and the `(TRTLS)` two-format reduction.
+Lemma 4 (`13-03-26.tex:585`), Corollary 1, and the `(TRTLS)` two-format reduction.
 -/
 
 public section
@@ -60,7 +60,7 @@ namespace Papers.arxiv_2610_22880
 section ConstrainedToFractional
 
 /-- Closed-form optimal matrix perturbation `\Delta A^*(x) = ((b - A x) xᵀ) / (‖x‖² + 1)`
-solving the inner constrained least-squares problem `\eqref{TLS}` for fixed `x`. -/
+solving the inner constrained least-squares problem Eq. (1) for fixed `x`. -/
 def trlsMinDeltaA {m n : Type*} [Fintype n] (A : Matrix m n ℝ) (b : m → ℝ) (x : n → ℝ) :
     Matrix m n ℝ :=
   Matrix.of fun i j ↦ ((b i - (A *ᵥ x) i) * x j) / (x ⬝ᵥ x + 1)
@@ -71,7 +71,7 @@ theorem trlsMinDeltaA_def {m n : Type*} [Fintype n] (A : Matrix m n ℝ) (b : m 
   unfold trlsMinDeltaA; rfl
 
 /-- Closed-form optimal vector perturbation `\Delta b^*(x) = -(b - A x) / (‖x‖² + 1)` solving
-the inner constrained least-squares problem `\eqref{TLS}` for fixed `x`. -/
+the inner constrained least-squares problem Eq. (1) for fixed `x`. -/
 def trlsMinDeltab {m n : Type*} [Fintype n] (A : Matrix m n ℝ) (b : m → ℝ) (x : n → ℝ) :
     m → ℝ :=
   fun i ↦ -(b i - (A *ᵥ x) i) / (x ⬝ᵥ x + 1)
@@ -205,10 +205,10 @@ theorem trlsFractionalObj_le_trlsConstrainedObj {m n p : Type*} [Fintype m] [Fin
     (∑ i : m, ∑ j : n, (ΔA i j) ^ 2) + (Δb ⬝ᵥ Δb) + ρ * ((L *ᵥ x) ⬝ᵥ (L *ᵥ x))
   linarith
 
-/-- Optimal value equality between constrained `(TRTLS)` (`\eqref{TLS}`) and unconstrained
-fractional `(TRTLS)` (`\eqref{Pro}`, Section 1, lines 96–117). -/
+/-- Optimal value equality between constrained `(TRTLS)` (Eq. (1)) and unconstrained
+fractional `(TRTLS)` (Eq. (2), Section 1, lines 96–117) for `0 ≤ ρ`. -/
 theorem trlsConstrained_optVal_eq {m n p : Type*} [Fintype m] [Fintype n] [Fintype p]
-    (A : Matrix m n ℝ) (b : m → ℝ) (L : Matrix p n ℝ) (ρ : ℝ) :
+    (A : Matrix m n ℝ) (b : m → ℝ) (L : Matrix p n ℝ) (ρ : ℝ) (hρ : 0 ≤ ρ) :
     sInf {r : ℝ | ∃ (x : n → ℝ) (ΔA : Matrix m n ℝ) (Δb : m → ℝ),
         IsTrlsConstrainedFeasible A ΔA b Δb x ∧ r = trlsConstrainedObj L ρ x ΔA Δb} =
       probOptVal (trlsFractionalObj A b L ρ) := by
@@ -218,26 +218,37 @@ theorem trlsConstrained_optVal_eq {m n p : Type*} [Fintype m] [Fintype n] [Finty
     rintro r ⟨x, rfl⟩
     exact ⟨x, trlsMinDeltaA A b x, trlsMinDeltab A b x, trlsMinPerturb_feasible A b x,
       (trlsConstrainedObj_minPerturb_eq A b L ρ x).symm⟩
+  have hbdd : BddBelow (Set.range (trlsFractionalObj A b L ρ)) := by
+    refine ⟨0, ?_⟩
+    rintro _ ⟨x, rfl⟩
+    rw [trlsFractionalObj_def]
+    have hnum : 0 ≤ (A *ᵥ x - b) ⬝ᵥ (A *ᵥ x - b) := Finset.sum_nonneg fun _ _ ↦ mul_self_nonneg _
+    have hden : 0 < x ⬝ᵥ x + 1 := dotProduct_self_add_one_pos x
+    have hreg : 0 ≤ ρ * ((L *ᵥ x) ⬝ᵥ (L *ᵥ x)) :=
+      mul_nonneg hρ (Finset.sum_nonneg fun _ _ ↦ mul_self_nonneg _)
+    linarith [div_nonneg hnum hden.le]
+  have hbddS : BddBelow S := by
+    refine ⟨0, ?_⟩
+    rintro _ ⟨x, ΔA, Δb, _, rfl⟩
+    rw [trlsConstrainedObj_def]
+    have hA : 0 ≤ ∑ i : m, ∑ j : n, (ΔA i j) ^ 2 :=
+      Finset.sum_nonneg fun _ _ ↦ Finset.sum_nonneg fun _ _ ↦ sq_nonneg _
+    have hb : 0 ≤ Δb ⬝ᵥ Δb := Finset.sum_nonneg fun _ _ ↦ mul_self_nonneg _
+    have hreg : 0 ≤ ρ * ((L *ᵥ x) ⬝ᵥ (L *ᵥ x)) :=
+      mul_nonneg hρ (Finset.sum_nonneg fun _ _ ↦ mul_self_nonneg _)
+    linarith
   rw [probOptVal_def]
   change sInf S = sInf (Set.range (trlsFractionalObj A b L ρ))
-  by_cases hbdd : BddBelow (Set.range (trlsFractionalObj A b L ρ))
-  · have hbddS : BddBelow S := by
-      rcases hbdd with ⟨c, hc⟩
-      refine ⟨c, ?_⟩
-      rintro r ⟨x, ΔA, Δb, hfeas, rfl⟩
-      exact (hc ⟨x, rfl⟩).trans (trlsFractionalObj_le_trlsConstrainedObj L ρ x hfeas)
-    refine le_antisymm ?_ ?_
-    · refine le_csInf (Set.range_nonempty _) ?_
-      rintro r ⟨x, rfl⟩
-      exact csInf_le hbddS (hsub ⟨x, rfl⟩)
-    · refine le_csInf ⟨trlsFractionalObj A b L ρ 0, hsub ⟨0, rfl⟩⟩ ?_
-      rintro r ⟨x, ΔA, Δb, hfeas, rfl⟩
-      exact (csInf_le hbdd ⟨x, rfl⟩).trans (trlsFractionalObj_le_trlsConstrainedObj L ρ x hfeas)
-  · have hnotS : ¬ BddBelow S := fun hbddS ↦ hbdd (hbddS.mono hsub)
-    rw [Real.sInf_of_not_bddBelow hnotS, Real.sInf_of_not_bddBelow hbdd]
+  refine le_antisymm ?_ ?_
+  · refine le_csInf (Set.range_nonempty _) ?_
+    rintro r ⟨x, rfl⟩
+    exact csInf_le hbddS (hsub ⟨x, rfl⟩)
+  · refine le_csInf ⟨trlsFractionalObj A b L ρ 0, hsub ⟨0, rfl⟩⟩ ?_
+    rintro r ⟨x, ΔA, Δb, hfeas, rfl⟩
+    exact (csInf_le hbdd ⟨x, rfl⟩).trans (trlsFractionalObj_le_trlsConstrainedObj L ρ x hfeas)
 
-/-- Attainment equivalence between constrained `(TRTLS)` (`\eqref{TLS}`) and unconstrained
-fractional `(TRTLS)` (`\eqref{Pro}`, Section 1, lines 96–117). -/
+/-- Attainment equivalence between constrained `(TRTLS)` (Eq. (1)) and unconstrained
+fractional `(TRTLS)` (Eq. (2), Section 1, lines 96–117). -/
 theorem trlsConstrained_attained_iff_fractional {m n p : Type*} [Fintype m] [Fintype n]
     [Fintype p] (A : Matrix m n ℝ) (b : m → ℝ) (L : Matrix p n ℝ) (ρ : ℝ) :
     (∃ (xStar : n → ℝ) (ΔAStar : Matrix m n ℝ) (ΔbStar : m → ℝ),
@@ -264,7 +275,7 @@ theorem trlsConstrained_attained_iff_fractional {m n p : Type*} [Fintype m] [Fin
       _ ≤ trlsFractionalObj A b L ρ x := hmin (Set.mem_univ x)
       _ ≤ trlsConstrainedObj L ρ x ΔA Δb := trlsFractionalObj_le_trlsConstrainedObj L ρ x hfeas
 
-/-- Identification of `(TRTLS)` (`\eqref{Pro}`) with the general problem `(P)` via
+/-- Identification of `(TRTLS)` (Eq. (2)) with the general problem `(P)` via
 `W = Aᵀ * A`, `B = ρ • (Lᵀ * L)`, `a = Aᵀ *ᵥ b`, and `α = b ⬝ᵥ b` (Section 3, lines 694–698). -/
 theorem trlsFractionalObj_eq_genTrlsObj {m n p : Type*} [Fintype m] [Fintype n] [Fintype p]
     (A : Matrix m n ℝ) (b : m → ℝ) (L : Matrix p n ℝ) (ρ : ℝ) (x : n → ℝ) :

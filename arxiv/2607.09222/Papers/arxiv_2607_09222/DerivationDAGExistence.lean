@@ -31,7 +31,7 @@ subcovers, and affine Farkas duality.
 
 Formalizes the existence of rank-`t` derivation DAGs for elementary Chvátal–Gomory cuts underlying
 Section 3.3 (`main/sampling_distributions.tex`, lines 30–63 and
-246–249, `\label{subsec:derivation-DAG}`, `\label{lem:distribution}`) of `arXiv:2607.09222v1`.
+246–249, Lemma 8) of `arXiv:2607.09222v1`.
 -/
 
 public section

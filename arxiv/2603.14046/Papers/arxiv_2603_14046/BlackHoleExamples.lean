@@ -12,7 +12,6 @@ module
 
 public import PaperLib.Geometry.Lorentzian.CoordSpacetime
 public import PaperLib.Geometry.Lorentzian.NullTetrad
-public import Mathlib.Analysis.SpecialFunctions.Trigonometric.Arctan
 
 import Mathlib.Analysis.Calculus.ContDiff.Operations
 import Mathlib.Analysis.Calculus.Deriv.Add
@@ -672,7 +671,8 @@ def schwarzschildEFRotatedS (M c₁ c₂ : ℝ) : CoordVF(schwarzschildEFDomain 
   rotatedS (schwarzschildEFS M c₁ c₂) (schwarzschildEFAlpha M c₁ c₂)
     (fun _ ↦ Real.pi / 4) contMDiff_const
 
-/-- Second $\Theta = \pi / 4$ rotated screen vector field $\hat\alpha = (s - \alpha) / \sqrt{2}$. -/
+/-- Second $\Theta = \pi / 4$ rotated screen vector field
+$\hat\alpha = (-s + \alpha) / \sqrt{2}$. -/
 def schwarzschildEFRotatedAlpha (M c₁ c₂ : ℝ) : CoordVF(schwarzschildEFDomain M c₁ c₂) :=
   rotatedAlpha (schwarzschildEFS M c₁ c₂) (schwarzschildEFAlpha M c₁ c₂)
     (fun _ ↦ Real.pi / 4) contMDiff_const

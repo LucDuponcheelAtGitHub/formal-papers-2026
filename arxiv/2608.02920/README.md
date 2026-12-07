@@ -1,5 +1,7 @@
 # Diameter-Free Distributed Frequency Control for Graph Coloring in the `CONGEST` Model
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Unconditional, `sorry`-free Lean 4 (`v4.36.0`) formalization under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`) of Amit Nir and David Peleg, *"Diameter-Free Distributed Frequency Control for Graph Coloring in the CONGEST Model"* (`arXiv:2608.02920v1`).
 
 Every compiled definition, fact, lemma, remark, theorem, and corollary in `main.tex`—including complete unconditional proofs of both cited external concentration/sampling pillars (Paulin 2014 Corollary 3.2 and Feng–Hayes–Yin 2018 Lazy Local Metropolis rapid mixing)—is formalized inside `namespace Papers.arxiv_2608_02920` over canonical `Mathlib`, `Cslib`, and `CslibFrontier` carriers.

@@ -713,6 +713,7 @@ theorem luceExpectedLIS_eq_sum {n : ℕ} {θ : Fin n → ℝ} (hθ : ∀ i, 0 < 
 
 /-- Real random variable $X$ on $(\Omega_1, P)$ stochastically dominates $Y$ on $(\Omega_2, Q)$:
 $P(X \ge t) \ge Q(Y \ge t)$ for every $t \in \mathbb{R}$. -/
+@[expose]
 def StochDom {Ω₁ Ω₂ : Type*} [MeasurableSpace Ω₁] [MeasurableSpace Ω₂]
     (P : Measure Ω₁) (X : Ω₁ → ℝ) (Q : Measure Ω₂) (Y : Ω₂ → ℝ) : Prop :=
   ∀ t : ℝ, Q.real {ω | t ≤ Y ω} ≤ P.real {ω | t ≤ X ω}
@@ -805,6 +806,7 @@ theorem StochDom.integral_nat_le {Ω₁ Ω₂ : Type*} [MeasurableSpace Ω₁] [
 
 /-- Two-sided multiplicative comparability $a_\alpha \asymp b_\alpha$ uniformly over an index type
 $\iota$ (with a uniform constant $C > 0$). -/
+@[expose]
 def AsympEq {ι : Type*} (a b : ι → ℝ) : Prop :=
   ∃ C : ℝ, 0 < C ∧ ∀ i : ι, C⁻¹ * b i ≤ a i ∧ a i ≤ C * b i
 
@@ -839,6 +841,7 @@ theorem AsympEq.trans {ι : Type*} {a b c : ι → ℝ} (hab : AsympEq a b) (hbc
 /-- Order-of-magnitude equivalence in probability $A_n \asymp_{\mathbb{P}} B_n$ as in
 Section 1.4 of the paper: $\lim_{\varepsilon \to 0^+} \liminf_{n \to \infty}
 \mathbb{P}(A_n / B_n \in [\varepsilon, 1/\varepsilon]) = 1$. -/
+@[expose]
 def AsympInProb {Ω : ℕ → Type*} [∀ n, MeasurableSpace (Ω n)]
     (P : ∀ n, Measure (Ω n)) (A : ∀ n, Ω n → ℝ) (B : ℕ → ℝ) : Prop :=
   Tendsto (fun ε : ℝ ↦ liminf (fun n : ℕ ↦
@@ -847,18 +850,21 @@ def AsympInProb {Ω : ℕ → Type*} [∀ n, MeasurableSpace (Ω n)]
 
 /-- $\limsup_{n\to\infty} X_n \le x$ in probability: for every $\delta > 0$,
 $P_n(X_n \ge x + \delta) \to 0$. -/
+@[expose]
 def LimsupInProbLe {Ω : ℕ → Type*} [∀ n, MeasurableSpace (Ω n)]
     (P : ∀ n, Measure (Ω n)) (X : ∀ n, Ω n → ℝ) (x : ℝ) : Prop :=
   ∀ δ : ℝ, 0 < δ → Tendsto (fun n : ℕ ↦ (P n).real {ω | x + δ ≤ X n ω}) atTop (𝓝 0)
 
 /-- $\liminf_{n\to\infty} X_n \ge x$ in probability: for every $\delta > 0$,
 $P_n(X_n \le x - \delta) \to 0$. -/
+@[expose]
 def LiminfInProbGe {Ω : ℕ → Type*} [∀ n, MeasurableSpace (Ω n)]
     (P : ∀ n, Measure (Ω n)) (X : ∀ n, Ω n → ℝ) (x : ℝ) : Prop :=
   ∀ δ : ℝ, 0 < δ → Tendsto (fun n : ℕ ↦ (P n).real {ω | X n ω ≤ x - δ}) atTop (𝓝 0)
 
 /-- Convergence in probability $X_n \to x$ along a sequence of probability spaces:
 for every $\delta > 0$, $P_n(|X_n - x| \ge \delta) \to 0$. -/
+@[expose]
 def TendstoInProbConst {Ω : ℕ → Type*} [∀ n, MeasurableSpace (Ω n)]
     (P : ∀ n, Measure (Ω n)) (X : ∀ n, Ω n → ℝ) (x : ℝ) : Prop :=
   ∀ δ : ℝ, 0 < δ → Tendsto (fun n : ℕ ↦ (P n).real {ω | δ ≤ |X n ω - x|}) atTop (𝓝 0)
@@ -914,6 +920,9 @@ lemma bucketCard_def {n : ℕ} (θ : Fin n → ℝ) (k : ℤ) :
 image of `i ↦ ⌊-Real.log (θ i)⌋`). -/
 noncomputable def activeBuckets {n : ℕ} (θ : Fin n → ℝ) : Finset ℤ :=
   Finset.univ.image fun i : Fin n ↦ ⌊-Real.log (θ i)⌋
+
+lemma activeBuckets_def {n : ℕ} (θ : Fin n → ℝ) :
+    activeBuckets θ = Finset.univ.image fun i : Fin n ↦ ⌊-Real.log (θ i)⌋ := by rfl
 
 theorem mem_weightBucket_iff_floor {n : ℕ} {θ : Fin n → ℝ} {k : ℤ} {i : Fin n} :
     i ∈ weightBucket θ k ↔ ⌊-Real.log (θ i)⌋ = k := by

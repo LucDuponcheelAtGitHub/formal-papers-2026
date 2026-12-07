@@ -18,7 +18,7 @@ public import TauCeti.InformationTheory.Coding.Elementary.Basic
 /-!
 # Two-Level Gram Spectrum, Rank-Deficient Perturbation, and Concrete Witness
 
-Formalization of Sections 3.7 and 3.8 of `arXiv:2606.07852v1` under standard Lean axioms
+Formalization of Sections 3.7 and 3.8 of `arXiv:2606.07852v2` under standard Lean axioms
 (`propext`, `Classical.choice`, `Quot.sound`), together with a non-degenerate intended-domain
 witness:
 

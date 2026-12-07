@@ -2,7 +2,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Haoxuan Wang, Xinchen Du, Sen Na,
    "Inference of Online Newton Methods with Nesterov's Accelerated Sketching", arXiv:2604.23436
-   (v1), https://arxiv.org/abs/2604.23436. Original paper copyright (c) 2026 the author(s),
+   (v2), https://arxiv.org/abs/2604.23436. Original paper copyright (c) 2026 the author(s),
    licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without
    warranties (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications:
    mathematical statements and proofs translated and formalized in Lean 4; no endorsement by the
@@ -26,7 +26,7 @@ import TauCeti.Analysis.Matrix.L2OpNorm
 # Stopping-Time Localization and Local Convergence Rates (Lemma 4.2)
 
 This module formalizes Section 4.1 (`\label{lem:local_rate}`, `main.tex:432–440`) and Appendix B.3
-(`\label{app:B.3}`, `appendix.tex:742–921`) of Wang–Du–Na (`arXiv:2604.23436v1`), proved under
+(`\label{app:B.3}`, `appendix.tex:742–921`) of Wang–Du–Na (`arXiv:2604.23436v2`), proved under
 standard Lean axioms:
 
 1. **Localization stopping time $\tau_{k,r}$ (`\eqref{equ:def_stopping_time}`, `\eqref{equ:tau}`)**:

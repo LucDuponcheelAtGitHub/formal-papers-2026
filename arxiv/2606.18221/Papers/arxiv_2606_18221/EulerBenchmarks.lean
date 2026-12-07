@@ -20,7 +20,7 @@ Mathematical formalization of the 1D and 2D compressible Euler benchmark initial
 quadrant shock-interaction configurations `S1`–`S4`, Mach-bound velocity clamping, and shifted
 softplus outflow positivity postprocessing from Section 4.7, Appendix A, and Appendices B.3.4,
 B.3.6, and B.3.7 of Hao Wang, Chi-Wang Shu, and Qi Tang, *LGNO: A Local--Global Neural Operator for
-Hyperbolic Conservation Laws* (`arXiv:2606.18221v1`), proved under the standard Lean axioms:
+Hyperbolic Conservation Laws* (`arXiv:2606.18221v2`), proved under the standard Lean axioms:
 
 1. **Quadrant initial-data selectors and 2D shock benchmarks `S1`–`S4` (Appendix A, B.3.6, B.3.7)**:
    split-point `(x₀, y₀)` selector `quadrantSelect`, centered `(1/2, 1/2)` `quadrantInitialData`,

@@ -41,9 +41,9 @@ Clustering* (`arXiv:2601.08610v2`).
 
 ## Source correspondence
 
-* Section 2: Equations `\label{eq:dyadic}`, `\label{eq:ex1}`.
-* Section 3: Equations `\label{eq:model_matrix}`; Assumption 1.
-* Appendix G.1 (`\label{sec:proof_IPT_power}`, line 1494): Zero-trace property of derangement
+* Section 2: Equations (1) and (2).
+* Section 3: Equation (7); Assumption 1.
+* Appendix G.1 (line 1494): Zero-trace property of derangement
   permutation matrices.
 
 ## Formalization Notes

@@ -39,7 +39,7 @@ Neumann-series resolvent bounds `(I - Ψ)⁻¹` in `Proposition 4.9` and `Theore
 * Replaces the scalar bound `∑ Ψ^t ≤ (1 - ρ_Ψ)⁻¹` with exact entrywise bounds on `(I - Ψ'^(0))⁻¹`.
 -/
 
-@[expose] public section
+public section
 
 open Filter MeasureTheory ProbabilityTheory
 open scoped Matrix NNReal RealInnerProductSpace Topology

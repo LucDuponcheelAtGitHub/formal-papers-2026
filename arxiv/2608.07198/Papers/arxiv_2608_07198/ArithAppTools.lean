@@ -30,13 +30,13 @@ import Mathlib.NumberTheory.LSeries.Deriv
 /-!
 # Arithmetic Application Tools and Local Factors
 
-Formalizes Section 2.6, Theorem , and Section 5.2 of Nicolas Robles, "Heath-Brown identities for
-fractional powers of $\zeta$"
-(`arXiv:2608.07198`): radical/smooth decompositions, Ramanujan sums (`lem:ramanujan`,
-`lem:cq-mult`), twisted Gauss sums and character Fourier expansion (`lem:fourier`), smooth-number
-sums (`lem:rad-sums`), local Dirichlet series $\sigma_{p^k}(s)$ and $\Sigma_q(s)$ (`lem:Sigma`),
-character reduction (`lem:reduction`), and local factors $g_z(q)$ (`lem:gz-primepower`,
-`thm:local`).
+Formalizes Section 2.6, Theorem 1.4 (`thm:local`), and Section 5.2 of Nicolas Robles,
+"Heath-Brown identities for fractional powers of $\zeta$" (`arXiv:2608.07198`): radical/smooth
+decompositions, Ramanujan sums (`lem:ramanujan`, `lem_ramanujan_kluyver`, `lem_ramanujan_one`,
+`lem:cq-mult`, `lem_cq_mult`), twisted Gauss sums and character Fourier expansion (`lem:fourier`),
+smooth-number sums (`lem:rad-sums`), local Dirichlet series $\sigma_{p^k}(s)$ and $\Sigma_q(s)$
+(`lem:Sigma`), character reduction (`lem:reduction`), and local factors $g_z(q)$
+(`lem:gz-primepower`, `thm:local`).
 -/
 
 public section

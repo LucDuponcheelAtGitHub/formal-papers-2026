@@ -1,8 +1,8 @@
 module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Jinglong Zhao, "Optimal Control Variates
-   for Survey Sampling and Causal Inference", arXiv:2608.15333 (v1),
-   https://arxiv.org/abs/2608.15333v1. Original paper copyright (c) 2026 the author(s), licensed
+   for Survey Sampling and Causal Inference", arXiv:2608.15333 (v2),
+   https://arxiv.org/abs/2608.15333v2. Original paper copyright (c) 2026 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
    statements and proofs translated and formalized in Lean 4; no endorsement by the original
@@ -22,7 +22,7 @@ normalized, augmented inverse-probability-weighted (AIPW), and targeted maximum-
 estimators via the inverse-probability-weighting (IPW) basis, asymptotic convergence of the optimal
 basis to the IPW basis under Bernoulli sampling, and exact variance elimination under constant
 outcomes from Jinglong Zhao, *"Optimal Control Variates for Survey Sampling and Causal Inference"*
-(`arXiv:2608.15333v1`), under standard Lean axioms.
+(`arXiv:2608.15333v2`), under standard Lean axioms.
 
 ## Main declarations
 
@@ -50,19 +50,18 @@ outcomes from Jinglong Zhao, *"Optimal Control Variates for Survey Sampling and 
 
 ## Source correspondence
 
-Corresponds to `main.tex` (`arXiv:2608.15333v1`):
-- Section 2.4 (`\label{sec:OptimalControlVariate}`, lines 543–624) and Sections EC.5.3–EC.5.4
-  (lines 2650–2777): known-outcome remark (lines 547–552), Assumption 3, Theorem 2, and
+Corresponds to `main.tex` (`arXiv:2608.15333v2`):
+- Section 2.4 (`main.tex:543–624`) and Sections EC.5.3–EC.5.4
+  (`main.tex:2650–2777`): known-outcome remark (`main.tex:547–552`), Assumption 3, Theorem 2, and
   Proposition 1.
-- Section 2.5 (`\label{sec:Connections}`, lines 634–785) and Sections EC.5.5–EC.5.6
-  (lines 2781–2893): IPW basis, Hájek, normalized, AIPW, and TMLE estimators, Proposition 2, and
-  Corollary 1.
+- Section 2.5 (`main.tex:634–785`) and Sections EC.5.5–EC.5.6 (`main.tex:2781–2893`): IPW basis,
+  Hájek, normalized, AIPW, and TMLE estimators, Proposition 2, and Corollary 1.
 
 ## Formalization notes
 
-- Proposition 1 (`\label{prop:RegularOpta}`, line 610) states `a*ᵀ Σ a* = n` for
+- Proposition 1 (`main.tex:610`) states `a*ᵀ Σ a* = n` for
   `a* = √n Σ^{-1/2} u_1(M)` without assuming `λ_1(M) > 0` (or positive definiteness of `Σ`),
-  whereas its proof (line 2766) invokes Lemma `\label{lem:ColumnSpace}` (`u_1(M) ∈ range(Σ)`),
+  whereas its proof (`main.tex:2766`) invokes Lemma EC.6 (`u_1(M) ∈ range(Σ)`),
   which requires `λ_1(M) > 0`. Under deterministic inclusion `π_i = 1` (satisfying Assumptions 1
   and 3 with `Σ = 0`), `λ_1(M) = 0` and `a*ᵀ Σ a* = 0 ≠ n`
   (`exists_surveyOptBasis_quad_ne_natCast_of_eigenvalue_zero`). Formalized under
@@ -72,7 +71,7 @@ Corresponds to `main.tex` (`arXiv:2608.15333v1`):
   (`## Formalization Notes`).
 -/
 
-@[expose] public section
+public section
 
 open Filter Finset MeasureTheory ProbabilityTheory Set unitInterval
 open scoped ENNReal Matrix NNReal ProbabilityTheory Topology
@@ -145,9 +144,9 @@ def surveyOutcomeSecondMoment {n : ℕ} (μ σ_sq : ℝ) : Matrix (Fin n) (Fin n
   fun i j ↦ (if i = j then σ_sq else 0) + μ ^ 2
 theorem surveyOutcomeSecondMoment_def {n : ℕ} (μ σ_sq : ℝ) :
     surveyOutcomeSecondMoment (n := n) μ σ_sq =
-      fun i j ↦ (if i = j then σ_sq else 0) + μ ^ 2 := rfl
+      fun i j ↦ (if i = j then σ_sq else 0) + μ ^ 2 := by rfl
 @[simp, grind =] theorem surveyOutcomeSecondMoment_apply {n : ℕ} (μ σ_sq : ℝ) (i j : Fin n) :
-    surveyOutcomeSecondMoment μ σ_sq i j = (if i = j then σ_sq else 0) + μ ^ 2 := rfl
+    surveyOutcomeSecondMoment μ σ_sq i j = (if i = j then σ_sq else 0) + μ ^ 2 := by rfl
 
 /-- Decomposition `surveyOutcomeSecondMoment μ σ_sq = σ_sq • 1 + μ ^ 2 • vecMulVec 1 1`. -/
 theorem surveyOutcomeSecondMoment_eq_smul_one_add {n : ℕ} (μ σ_sq : ℝ) :
@@ -182,7 +181,7 @@ noncomputable def surveyM (P : Measure Ω) (W : Fin n → Ω → Bool) (μ σ_sq
 theorem surveyM_def (P : Measure Ω) (W : Fin n → Ω → Bool) (μ σ_sq : ℝ) :
     surveyM P W μ σ_sq =
       psdSqrt (surveyCovMatrix P W) * (surveyPiMatrix P W)⁻¹ * surveyOutcomeSecondMoment μ σ_sq *
-        (surveyPiMatrix P W)⁻¹ * psdSqrt (surveyCovMatrix P W) := rfl
+        (surveyPiMatrix P W)⁻¹ * psdSqrt (surveyCovMatrix P W) := by rfl
 
 private lemma surveyM_eq_sandwich (P : Measure Ω) (W : Fin n → Ω → Bool) (μ σ_sq : ℝ) :
     surveyM P W μ σ_sq = psdSqrt (surveyCovMatrix P W) *
@@ -198,9 +197,9 @@ private lemma isSymm_piInv_secondMoment (P : Measure Ω) (W : Fin n → Ω → B
 
 /-- Symmetry of `surveyM P W μ σ_sq`. -/
 theorem isSymm_surveyM (P : Measure Ω) (W : Fin n → Ω → Bool) (μ σ_sq : ℝ) :
-    (surveyM P W μ σ_sq).IsSymm :=
-  (surveyM_eq_sandwich P W μ σ_sq) ▸
-    isSymm_psdSqrt_mul_mul_psdSqrt (surveyCovMatrix P W) (isSymm_piInv_secondMoment P W μ σ_sq)
+    (surveyM P W μ σ_sq).IsSymm := by
+  rw [surveyM_eq_sandwich P W μ σ_sq]
+  exact isSymm_psdSqrt_mul_mul_psdSqrt (surveyCovMatrix P W) (isSymm_piInv_secondMoment P W μ σ_sq)
 
 /-- Positive semidefiniteness of `surveyM P W μ σ_sq` whenever `0 ≤ σ_sq`. -/
 theorem posSemidef_surveyM (P : Measure Ω) (W : Fin n → Ω → Bool) (μ : ℝ) {σ_sq : ℝ}
@@ -217,11 +216,11 @@ noncomputable def surveyOptBasis (P : Measure Ω) (W : Fin n → Ω → Bool) (�
   c • (psdInvSqrt (surveyCovMatrix P W)).mulVec (sortedEigenvector (surveyM P W μ σ_sq) ⟨0, hn⟩)
 theorem surveyOptBasis_def (P : Measure Ω) (W : Fin n → Ω → Bool) (μ σ_sq c : ℝ) (hn : 0 < n) :
     surveyOptBasis P W μ σ_sq c hn = c • (psdInvSqrt (surveyCovMatrix P W)).mulVec
-      (sortedEigenvector (surveyM P W μ σ_sq) ⟨0, hn⟩) := rfl
+      (sortedEigenvector (surveyM P W μ σ_sq) ⟨0, hn⟩) := by rfl
 @[simp, grind =] theorem surveyOptBasis_apply (P : Measure Ω) (W : Fin n → Ω → Bool)
     (μ σ_sq c : ℝ) (hn : 0 < n) (i : Fin n) :
     surveyOptBasis P W μ σ_sq c hn i = c * ((psdInvSqrt (surveyCovMatrix P W)).mulVec
-      (sortedEigenvector (surveyM P W μ σ_sq) ⟨0, hn⟩)) i := rfl
+      (sortedEigenvector (surveyM P W μ σ_sq) ⟨0, hn⟩)) i := by rfl
 
 end DesignMatrices
 end OptimalBasisDefs
@@ -512,8 +511,12 @@ theorem exists_surveyOptBasis_quad_ne_natCast_of_eigenvalue_zero :
   have hdes : IsSurveySamplingDesign P W (fun i ↦ {i}) 1 1 0 0 :=
     isSurveySamplingDesign_bernoulliDesignMeasure zero_lt_one (fun _ ↦ le_rfl) le_rfl zero_lt_one
       le_rfl zero_lt_one
-  have hindep : iIndepFun Y PY := (iIndepFun_bernoulliCoord _).comp
-    (fun _ b ↦ if b then (1 : ℝ) else 0) (fun _ ↦ Measurable.of_discrete)
+  have hindep : iIndepFun Y PY := by
+    have heq : (fun i ↦ (fun b : Bool ↦ if b then (1 : ℝ) else 0) ∘
+        bernoulliCoord (ι := Fin 1) i) = Y := by
+      ext i ω; simp [Y, boolIndicator_apply]
+    exact heq ▸ (iIndepFun_bernoulliCoord _).comp
+      (fun _ b ↦ if b then (1 : ℝ) else 0) (fun _ ↦ Measurable.of_discrete)
   have hident : ∀ i : Fin 1, IdentDistrib (Y i) (Y ⟨0, zero_lt_one⟩) PY PY := fun i ↦ by
     rw [Subsingleton.elim i ⟨0, zero_lt_one⟩]
     exact IdentDistrib.refl (measurable_boolIndicator measurable_bernoulliCoord _).aemeasurable
@@ -522,8 +525,10 @@ theorem exists_surveyOptBasis_quad_ne_natCast_of_eigenvalue_zero :
     simp only [bernoulliCoord_apply, bernoulliDesignMeasure_real_coord_true]; norm_num
   have hcov0 : surveyCovMatrix P W = 0 := by
     rw [surveyCovMatrix_bernoulliDesignMeasure]; ext i j; simp
-  have hsqrt0 : psdSqrt (0 : Matrix (Fin 1) (Fin 1) ℝ) = 0 :=
-    ((Matrix.PosSemidef.zero.eq_covSqrt_iff Matrix.PosSemidef.zero).mpr (Matrix.zero_mul 0)).symm
+  have hsqrt0 : psdSqrt (0 : Matrix (Fin 1) (Fin 1) ℝ) = 0 := by
+    rw [psdSqrt_def]
+    exact ((Matrix.PosSemidef.zero.eq_covSqrt_iff Matrix.PosSemidef.zero).mpr
+      (Matrix.zero_mul 0)).symm
   have hM0 : surveyM P W μ σ_sq = 0 := by rw [surveyM_def, hcov0, hsqrt0]; simp
   have heig0 : sortedEigenvalue (surveyM P W μ σ_sq) ⟨0, zero_lt_one⟩ = 0 := by
     rw [hM0]
@@ -564,12 +569,13 @@ theorem exists_surveyOptBasis_posDef_witness :
   have hident : ∀ i : Fin 2, IdentDistrib (Y i) (Y ⟨0, by decide⟩) P P := fun i ↦
     let g : Bool → ℝ := fun b ↦ if b then 1 else 0
     have hg : Measurable g := Measurable.of_discrete
+    have hYi (j : Fin 2) : Y j = g ∘ Function.eval j := by
+      ext ω; simp [Y, g, boolIndicator_apply, bernoulliCoord_apply]
     { aemeasurable_fst := (measurable_boolIndicator measurable_bernoulliCoord i).aemeasurable
       aemeasurable_snd := (measurable_boolIndicator
         measurable_bernoulliCoord (⟨0, by decide⟩ : Fin 2)).aemeasurable
       map_eq := by
-        change Measure.map (g ∘ Function.eval i) P =
-          Measure.map (g ∘ Function.eval (⟨0, by decide⟩ : Fin 2)) P
+        rw [hYi i, hYi (⟨0, by decide⟩ : Fin 2)]
         dsimp only [P]; rw [bernoulliDesignMeasure_def,
           ← Measure.map_map hg (measurable_pi_apply i),
           ← Measure.map_map hg (measurable_pi_apply (⟨0, by decide⟩ : Fin 2)),
@@ -590,7 +596,7 @@ theorem exists_surveyOptBasis_posDef_witness :
         Matrix.PosSemidef.diagonal fun _ ↦ by norm_num
       have h2 : (Matrix.diagonal (fun _ : Fin 2 ↦ (1 / 2 : ℝ))).PosSemidef :=
         Matrix.PosSemidef.diagonal fun _ ↦ by norm_num
-      rw [hcov_eq]; refine ((h1.eq_covSqrt_iff h2).mpr ?_).symm
+      rw [hcov_eq, psdSqrt_def]; refine ((h1.eq_covSqrt_iff h2).mpr ?_).symm
       rw [Matrix.diagonal_mul_diagonal]; ext i j; by_cases hij : i = j <;> simp [hij]; norm_num
     have hpi_inv : (surveyPiMatrix P W)⁻¹ = Matrix.diagonal (fun _ : Fin 2 ↦ (2 : ℝ)) := by
       rw [surveyPiMatrix_inv hπ]; ext i j; by_cases hij : i = j <;> simp [hij, P, W, pHalf]
@@ -615,13 +621,17 @@ theorem exists_surveyOptBasis_posDef_witness :
     have hquad : dotProduct v ((surveyM P W μ σ_sq).mulVec v) = σ_sq + μ ^ 2 := by
       rw [hM_eq]; simp [v, dotProduct, Matrix.mulVec]
     linarith [sq_nonneg μ]
+  have hindep : iIndepFun Y P := by
+    have heq : (fun i ↦ (fun b : Bool ↦ if b then (1 : ℝ) else 0) ∘
+        bernoulliCoord (ι := Fin 2) i) = Y := by
+      ext i ω; simp [Y, boolIndicator_apply]
+    exact heq ▸ (iIndepFun_bernoulliCoord (fun _ : Fin 2 ↦ pHalf)).comp
+      (fun _ b ↦ if b then (1 : ℝ) else 0) (fun _ ↦ Measurable.of_discrete)
   refine ⟨2, by decide, Fin 2 → Bool, inferInstance, P, inferInstance, W, fun i ↦ {i},
     Fin 2 → Bool, inferInstance, P, inferInstance, Y, measurable_bernoulliCoord, hπ,
     isSurveySamplingDesign_bernoulliDesignMeasure (by norm_num) (fun _ ↦ le_rfl) le_rfl
       zero_lt_one le_rfl zero_lt_one,
-    hCov, fun i ↦ measurable_boolIndicator measurable_bernoulliCoord i,
-    (iIndepFun_bernoulliCoord (fun _ : Fin 2 ↦ pHalf)).comp
-      (fun _ b ↦ if b then (1 : ℝ) else 0) (fun _ ↦ Measurable.of_discrete),
+    hCov, fun i ↦ measurable_boolIndicator measurable_bernoulliCoord i, hindep,
     hident, memLp_two_boolIndicator measurable_bernoulliCoord (⟨0, by decide⟩ : Fin 2),
     hσ_pos, heig_pos, dotProduct_surveyOptBasis_sqrt_eq_of_posDef (by decide) hCov μ σ_sq⟩
 
@@ -637,16 +647,16 @@ variable (P : Measure Ω) (W : Fin n → Ω → Bool)
 
 /-- Inverse-probability-weighting (IPW) control variate basis $a^\circ_i = 1 / \pi_i$. -/
 noncomputable def surveyIPWBasis : Fin n → ℝ := fun i ↦ 1 / surveyPi P W i
-theorem surveyIPWBasis_def : surveyIPWBasis P W = fun i ↦ 1 / surveyPi P W i := rfl
+theorem surveyIPWBasis_def : surveyIPWBasis P W = fun i ↦ 1 / surveyPi P W i := by rfl
 @[simp, grind =] theorem surveyIPWBasis_apply (i : Fin n) :
-    surveyIPWBasis P W i = 1 / surveyPi P W i := rfl
+    surveyIPWBasis P W i = 1 / surveyPi P W i := by rfl
 
 /-- Sampled inverse-probability sum $\widehat{1} = \frac{1}{n} \sum_{i=1}^n \mathbb{I}\{W_i = 1\} /
 \pi_i$. -/
 noncomputable def surveyHatOne (ω : Ω) : ℝ := surveyBasisCV W (surveyIPWBasis P W) ω
-theorem surveyHatOne_def : surveyHatOne P W = surveyBasisCV W (surveyIPWBasis P W) := rfl
+theorem surveyHatOne_def : surveyHatOne P W = surveyBasisCV W (surveyIPWBasis P W) := by rfl
 @[simp, grind =] theorem surveyHatOne_apply (ω : Ω) :
-    surveyHatOne P W ω = surveyBasisCV W (surveyIPWBasis P W) ω := rfl
+    surveyHatOne P W ω = surveyBasisCV W (surveyIPWBasis P W) ω := by rfl
 
 /-- Direct summation formula for `surveyHatOne P W ω`. -/
 theorem surveyHatOne_eq_sum (ω : Ω) :
@@ -659,19 +669,19 @@ theorem surveyHatOne_eq_sum (ω : Ω) :
 noncomputable def surveyHajek (Y : Fin n → ℝ) (ω : Ω) : ℝ :=
   surveyHT P W Y ω / surveyHatOne P W ω
 theorem surveyHajek_def (Y : Fin n → ℝ) :
-    surveyHajek P W Y = fun ω ↦ surveyHT P W Y ω / surveyHatOne P W ω := rfl
+    surveyHajek P W Y = fun ω ↦ surveyHT P W Y ω / surveyHatOne P W ω := by rfl
 @[simp, grind =] theorem surveyHajek_apply (Y : Fin n → ℝ) (ω : Ω) :
-    surveyHajek P W Y ω = surveyHT P W Y ω / surveyHatOne P W ω := rfl
+    surveyHajek P W Y ω = surveyHT P W Y ω / surveyHatOne P W ω := by rfl
 
 /-- First-order Taylor approximation to `surveyHajek` around $\widehat{1} \approx 1$. -/
 noncomputable def surveyHajekFirstOrder (Y : Fin n → ℝ) (ω : Ω) : ℝ :=
   surveyCV P W Y (surveyIPWBasis P W) (surveyHT P W Y ω) ω
 theorem surveyHajekFirstOrder_def (Y : Fin n → ℝ) :
     surveyHajekFirstOrder P W Y =
-      fun ω ↦ surveyCV P W Y (surveyIPWBasis P W) (surveyHT P W Y ω) ω := rfl
+      fun ω ↦ surveyCV P W Y (surveyIPWBasis P W) (surveyHT P W Y ω) ω := by rfl
 @[simp, grind =] theorem surveyHajekFirstOrder_apply (Y : Fin n → ℝ) (ω : Ω) :
     surveyHajekFirstOrder P W Y ω =
-      surveyCV P W Y (surveyIPWBasis P W) (surveyHT P W Y ω) ω := rfl
+      surveyCV P W Y (surveyIPWBasis P W) (surveyHT P W Y ω) ω := by rfl
 
 /-- Tukey's family of normalized estimators $\widehat{\mu}^{\mathrm{HT}} / (\lambda \widehat{1} +
 (1 - \lambda))$. -/
@@ -679,10 +689,10 @@ noncomputable def surveyNormalized (Y : Fin n → ℝ) (lam : ℝ) (ω : Ω) : �
   surveyHT P W Y ω / (lam * surveyHatOne P W ω + (1 - lam))
 theorem surveyNormalized_def (Y : Fin n → ℝ) (lam : ℝ) :
     surveyNormalized P W Y lam =
-      fun ω ↦ surveyHT P W Y ω / (lam * surveyHatOne P W ω + (1 - lam)) := rfl
+      fun ω ↦ surveyHT P W Y ω / (lam * surveyHatOne P W ω + (1 - lam)) := by rfl
 @[simp, grind =] theorem surveyNormalized_apply (Y : Fin n → ℝ) (lam : ℝ) (ω : Ω) :
     surveyNormalized P W Y lam ω =
-      surveyHT P W Y ω / (lam * surveyHatOne P W ω + (1 - lam)) := rfl
+      surveyHT P W Y ω / (lam * surveyHatOne P W ω + (1 - lam)) := by rfl
 /-- At `lam = 0`, `surveyNormalized` coincides with `surveyHT`. -/
 theorem surveyNormalized_zero (Y : Fin n → ℝ) (ω : Ω) :
     surveyNormalized P W Y 0 ω = surveyHT P W Y ω := by simp
@@ -696,10 +706,10 @@ noncomputable def surveyNormalizedFirstOrder (Y : Fin n → ℝ) (lam : ℝ) (ω
   surveyHT P W Y ω - lam * surveyHT P W Y ω * (surveyHatOne P W ω - 1)
 theorem surveyNormalizedFirstOrder_def (Y : Fin n → ℝ) (lam : ℝ) :
     surveyNormalizedFirstOrder P W Y lam =
-      fun ω ↦ surveyHT P W Y ω - lam * surveyHT P W Y ω * (surveyHatOne P W ω - 1) := rfl
+      fun ω ↦ surveyHT P W Y ω - lam * surveyHT P W Y ω * (surveyHatOne P W ω - 1) := by rfl
 @[simp, grind =] theorem surveyNormalizedFirstOrder_apply (Y : Fin n → ℝ) (lam : ℝ) (ω : Ω) :
     surveyNormalizedFirstOrder P W Y lam ω =
-      surveyHT P W Y ω - lam * surveyHT P W Y ω * (surveyHatOne P W ω - 1) := rfl
+      surveyHT P W Y ω - lam * surveyHT P W Y ω * (surveyHatOne P W ω - 1) := by rfl
 
 /-- Self-normalized adaptive coefficient $\widehat{\gamma}^{\mathrm{Normalized}}$ of Khan–Ugander.
 -/
@@ -709,21 +719,24 @@ noncomputable def surveyGammaNormalized (Y : Fin n → ℝ) (ω : Ω) : ℝ :=
 theorem surveyGammaNormalized_def (Y : Fin n → ℝ) :
     surveyGammaNormalized P W Y = fun ω ↦
       (∑ i : Fin n, Y i * boolIndicator W i ω * ((1 - surveyPi P W i) / (surveyPi P W i) ^ 2)) /
-        (∑ i : Fin n, boolIndicator W i ω * ((1 - surveyPi P W i) / (surveyPi P W i) ^ 2)) := rfl
+        (∑ i : Fin n, boolIndicator W i ω * ((1 - surveyPi P W i) / (surveyPi P W i) ^ 2)) := by
+  rfl
 @[simp, grind =] theorem surveyGammaNormalized_apply (Y : Fin n → ℝ) (ω : Ω) :
     surveyGammaNormalized P W Y ω =
       (∑ i : Fin n, Y i * boolIndicator W i ω * ((1 - surveyPi P W i) / (surveyPi P W i) ^ 2)) /
-        (∑ i : Fin n, boolIndicator W i ω * ((1 - surveyPi P W i) / (surveyPi P W i) ^ 2)) := rfl
+        (∑ i : Fin n, boolIndicator W i ω * ((1 - surveyPi P W i) / (surveyPi P W i) ^ 2)) := by
+  rfl
 
 /-- Augmented inverse-probability-weighted (AIPW) estimator with outcome model `m : Fin n → ℝ`. -/
 noncomputable def surveyAIPW (Y m : Fin n → ℝ) (ω : Ω) : ℝ :=
   (1 / (n : ℝ)) * ∑ i : Fin n, (m i + boolIndicator W i ω / surveyPi P W i * (Y i - m i))
 theorem surveyAIPW_def (Y m : Fin n → ℝ) :
     surveyAIPW P W Y m = fun ω ↦ (1 / (n : ℝ)) *
-      ∑ i : Fin n, (m i + boolIndicator W i ω / surveyPi P W i * (Y i - m i)) := rfl
+      ∑ i : Fin n, (m i + boolIndicator W i ω / surveyPi P W i * (Y i - m i)) := by rfl
 @[simp, grind =] theorem surveyAIPW_apply (Y m : Fin n → ℝ) (ω : Ω) :
     surveyAIPW P W Y m ω =
-      (1 / (n : ℝ)) * ∑ i : Fin n, (m i + boolIndicator W i ω / surveyPi P W i * (Y i - m i)) := rfl
+      (1 / (n : ℝ)) * ∑ i : Fin n, (m i + boolIndicator W i ω / surveyPi P W i * (Y i - m i)) := by
+  rfl
 
 /-- Targeting fluctuation step $\widehat{\varepsilon}$ for linear-fluctuation TMLE with clever
 covariate $1 / \pi_i$. -/
@@ -733,11 +746,11 @@ noncomputable def surveyTMLEFluctuation (Y m : Fin n → ℝ) (ω : Ω) : ℝ :=
 theorem surveyTMLEFluctuation_def (Y m : Fin n → ℝ) :
     surveyTMLEFluctuation P W Y m = fun ω ↦
       (∑ i : Fin n, boolIndicator W i ω / surveyPi P W i * (Y i - m i)) /
-        (∑ i : Fin n, boolIndicator W i ω / (surveyPi P W i) ^ 2) := rfl
+        (∑ i : Fin n, boolIndicator W i ω / (surveyPi P W i) ^ 2) := by rfl
 @[simp, grind =] theorem surveyTMLEFluctuation_apply (Y m : Fin n → ℝ) (ω : Ω) :
     surveyTMLEFluctuation P W Y m ω =
       (∑ i : Fin n, boolIndicator W i ω / surveyPi P W i * (Y i - m i)) /
-        (∑ i : Fin n, boolIndicator W i ω / (surveyPi P W i) ^ 2) := rfl
+        (∑ i : Fin n, boolIndicator W i ω / (surveyPi P W i) ^ 2) := by rfl
 
 /-- Linear-fluctuation targeted maximum-likelihood estimator (TMLE)
 $\widehat{\mu}^{\mathrm{TMLE}} = \frac{1}{n} \sum_{i=1}^n (m_i + \widehat{\varepsilon} / \pi_i)$. -/
@@ -745,10 +758,12 @@ noncomputable def surveyTMLE (Y m : Fin n → ℝ) (ω : Ω) : ℝ :=
   (1 / (n : ℝ)) * ∑ i : Fin n, (m i + surveyTMLEFluctuation P W Y m ω / surveyPi P W i)
 theorem surveyTMLE_def (Y m : Fin n → ℝ) :
     surveyTMLE P W Y m = fun ω ↦
-      (1 / (n : ℝ)) * ∑ i : Fin n, (m i + surveyTMLEFluctuation P W Y m ω / surveyPi P W i) := rfl
+      (1 / (n : ℝ)) * ∑ i : Fin n, (m i + surveyTMLEFluctuation P W Y m ω / surveyPi P W i) := by
+  rfl
 @[simp, grind =] theorem surveyTMLE_apply (Y m : Fin n → ℝ) (ω : Ω) :
     surveyTMLE P W Y m ω =
-      (1 / (n : ℝ)) * ∑ i : Fin n, (m i + surveyTMLEFluctuation P W Y m ω / surveyPi P W i) := rfl
+      (1 / (n : ℝ)) * ∑ i : Fin n, (m i + surveyTMLEFluctuation P W Y m ω / surveyPi P W i) := by
+  rfl
 
 end ExplicitEstimators
 
@@ -806,8 +821,9 @@ theorem surveyNormalizedFirstOrder_eq (hn : 0 < n) (hπ : ∀ i, 0 < surveyPi P 
 theorem surveyNormalizedFirstOrder_eq_surveyCV (hn : 0 < n) (hπ : ∀ i, 0 < surveyPi P W i)
     (Y : Fin n → ℝ) (lam : ℝ) (ω : Ω) :
     surveyHT P W Y ω - lam * surveyHT P W Y ω * (surveyHatOne P W ω - 1) =
-      surveyCV P W Y (surveyIPWBasis P W) (lam * surveyHT P W Y ω) ω :=
-  surveyNormalizedFirstOrder_eq hn hπ Y lam ω
+      surveyCV P W Y (surveyIPWBasis P W) (lam * surveyHT P W Y ω) ω := by
+  rw [← surveyNormalizedFirstOrder_apply]
+  exact surveyNormalizedFirstOrder_eq hn hπ Y lam ω
 
 /-- Under a constant outcome model `m = fun _ ↦ mHat`, `surveyAIPW` coincides with `surveyCV` at
 basis `surveyIPWBasis P W` and coefficient `mHat`. -/
@@ -960,7 +976,7 @@ theorem surveyNormalizedConst_def {n : ℕ} (π : Fin n → unitInterval) (μ σ
             ((psdSqrt (surveyCovMatrix P bernoulliCoord) *
               (surveyPiMatrix P bernoulliCoord)⁻¹).mulVec (fun _ ↦ 1))
           then s else -s
-      else 0 := rfl
+      else 0 := by rfl
 
 /-- `surveyNormalizedConst π μ σ_sq` satisfies both normalization conditions for every `0 < n`. -/
 theorem surveyNormalizedConst_spec {n : ℕ} (π : Fin n → unitInterval) (μ σ_sq : ℝ) (hn : 0 < n) :
@@ -984,7 +1000,7 @@ private lemma psdSqrt_diagonal_of_nonneg {n : ℕ} {d : Fin n → ℝ} (hd : ∀
   have hD : (Matrix.diagonal d).PosSemidef := Matrix.PosSemidef.diagonal hd
   have hS : (Matrix.diagonal fun i ↦ Real.sqrt (d i)).PosSemidef :=
     Matrix.PosSemidef.diagonal fun _ ↦ Real.sqrt_nonneg _
-  refine ((hD.eq_covSqrt_iff hS).mpr ?_).symm
+  rw [psdSqrt_def]; refine ((hD.eq_covSqrt_iff hS).mpr ?_).symm
   ext i j; by_cases hij : i = j
   · subst hij; simp [Real.mul_self_sqrt (hd i)]
   · simp [hij]

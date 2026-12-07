@@ -4,7 +4,7 @@ module
    Adapted (AI-generated Lean 4 formalization) from: Sebastiano Cominelli, Régis Cottereau,
    Sergey Gavrilyuk, Bruno Lombard, Fabien Petitpas, "Strongly non-linear continuous model for
    wave propagation in 2D granular media: derivation and hyperbolicity analysis",
-   arXiv:2610.31738 (v1), https://arxiv.org/abs/2610.31738. Original paper copyright (c) 2026
+   arXiv:2610.31738 (v2), https://arxiv.org/abs/2610.31738. Original paper copyright (c) 2026
    the author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/),
    provided without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
    Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
@@ -19,7 +19,7 @@ public import Papers.arxiv_2610_31738.Defs
 Definitions of the 7x7 non-conservative Jacobians `A(U)` and `B(U)`, the quasi-conservative
 Jacobian `Ã(U)`, the split mass-momentum Jacobians `A₁₁(U)` and `B₁₁(U)`, acoustic eigenvalues,
 and Appendix A/B/C eigenvector families (both printed and sharply repaired forms) for
-`arXiv:2610.31738v1`.
+`arXiv:2610.31738v2`.
 
 ## Main declarations
 - `Papers.«arxiv-2610.31738».jacobianA`, `Papers.«arxiv-2610.31738».jacobianAPrinted`,
@@ -36,7 +36,7 @@ and Appendix A/B/C eigenvector families (both printed and sharply repaired forms
   repaired eigenvectors for `A(U)` and split block `B₁₁(U)`.
 
 ## Source correspondence
-- `main_text.tex` (`arXiv:2610.31738v1`), Section 3, Section 3.3,
+- `main_text.tex` (`arXiv:2610.31738v2`), Section 3, Section 3.3,
   and Appendices A–C.
 
 ## Formalization notes

@@ -2,8 +2,8 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Jianfeng Xu, "Closure-Preserving
-   Rate-Distortion for Reversible Logging", arXiv:2606.16592 (v1),
-   https://arxiv.org/abs/2606.16592v1. Original paper copyright (c) 2026 the author(s), licensed
+   Rate-Distortion for Reversible Logging", arXiv:2606.16592 (v2),
+   https://arxiv.org/abs/2606.16592v2. Original paper copyright (c) 2026 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
    statements and proofs translated and formalized in Lean 4; no endorsement by the original
@@ -23,7 +23,7 @@ import TauCeti.Probability.ProbabilityMassFunction.Finite
 # RCN Safety Rates, Pair Summaries, and Blahut--Arimoto Computability
 
 This module formalizes Section 5.3 of Jianfeng Xu's preprint
-*"Closure-Preserving Rate--Distortion for Reversible Logging"* (`arXiv:2606.16592v1`) in Lean with
+*"Closure-Preserving Rate--Distortion for Reversible Logging"* (`arXiv:2606.16592v2`) in Lean with
 standard Lean axioms (Section 6 log-level metrics, baseline channels, and set-valued lifting reside
 in `Papers.arxiv_2606_16592.LogEvaluation`):
 
@@ -68,7 +68,7 @@ version.
 ## Source correspondence
 
 Corresponds to `main.tex`, Section `\label{sec:rcn-safety-rates}`
-(`arXiv:2606.16592v1`):
+(`arXiv:2606.16592v2`):
 
 - `\label{prop:rcn-perfect-safety-rate}`: `rcn_perfect_safety_rate`
 - `\label{sec:rcn-safety-rates}`: `rcn_approx_rb_safety`

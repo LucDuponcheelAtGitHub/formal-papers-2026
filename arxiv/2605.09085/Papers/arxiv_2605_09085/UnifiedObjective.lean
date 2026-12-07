@@ -369,6 +369,205 @@ theorem connected_component_identifiability {Y : Type*}
 
 end Identifiability
 
+section MeasureLevelUnifiedObjective
+
+variable {Z : Type*} [MeasurableSpace Z]
+
+private lemma integrable_snd_on {Ω : Measure (Z × Z)} (hΩ : MeasurePreserving Prod.swap Ω Ω)
+    {ρ : Z → ℝ} (hint : Integrable (fun p : Z × Z ↦ ρ p.1) Ω) :
+    Integrable (fun p : Z × Z ↦ ρ p.2) Ω := by
+  have hswap := hΩ.integrable_comp_emb (g := fun p : Z × Z ↦ ρ p.1)
+    MeasurableEquiv.prodComm.measurableEmbedding
+  exact hswap.mpr hint
+
+private lemma integrable_sum_on {Ω : Measure (Z × Z)} (hΩ : MeasurePreserving Prod.swap Ω Ω)
+    {ρ : Z → ℝ} (hint : Integrable (fun p : Z × Z ↦ ρ p.1) Ω) :
+    Integrable (fun p : Z × Z ↦ ρ p.1 + ρ p.2) Ω :=
+  hint.add (integrable_snd_on hΩ hint)
+
+private lemma integrable_constResidueIntegrandOn {Ω : Measure (Z × Z)}
+    (hΩ : MeasurePreserving Prod.swap Ω Ω) {ρ : Z → ℝ} (hρ : Measurable ρ)
+    (hρ_nonneg : ∀ z, 0 ≤ ρ z) (hint : Integrable (fun p : Z × Z ↦ ρ p.1) Ω) :
+    Integrable (fun p : Z × Z ↦ constResidueIntegrandOn ρ p.1 p.2) Ω := by
+  have hmeas : Measurable (fun p : Z × Z ↦ constResidueIntegrandOn ρ p.1 p.2) := by
+    simp only [constResidueIntegrandOn_def]
+    exact (((hρ.comp measurable_fst).sub (hρ.comp measurable_snd)).pow_const 2).div
+      ((hρ.comp measurable_fst).add (hρ.comp measurable_snd))
+  refine Integrable.mono' (integrable_sum_on hΩ hint) hmeas.aestronglyMeasurable
+    (Eventually.of_forall fun p ↦ ?_)
+  rw [Real.norm_eq_abs,
+    abs_of_nonneg (constResidueIntegrandOn_nonneg (hρ_nonneg p.1) (hρ_nonneg p.2))]
+  exact constResidueIntegrandOn_le (hρ_nonneg p.1) (hρ_nonneg p.2)
+
+private lemma integrable_oracleIntegrandOn {Ω : Measure (Z × Z)}
+    (hΩ : MeasurePreserving Prod.swap Ω Ω) {ρ : Z → ℝ} (f : Z → ℝ)
+    (hρ : Measurable ρ) (hf : Measurable f) (hρ_nonneg : ∀ z, 0 ≤ ρ z)
+    (hint : Integrable (fun p : Z × Z ↦ ρ p.1) Ω) :
+    Integrable (fun p : Z × Z ↦ oracleIntegrandOn ρ f p.1 p.2) Ω := by
+  have hmeas : Measurable (fun p : Z × Z ↦ oracleIntegrandOn ρ f p.1 p.2) := by
+    simp only [oracleIntegrandOn_def]
+    exact (((measurable_modelTransform hf).sub
+      (measurable_modifiedDensityRatio hρ)).pow_const 2).mul
+      ((hρ.comp measurable_fst).add (hρ.comp measurable_snd))
+  refine Integrable.mono' ((integrable_sum_on hΩ hint).const_mul 4)
+    hmeas.aestronglyMeasurable (Eventually.of_forall fun p ↦ ?_)
+  rw [Real.norm_eq_abs,
+    abs_of_nonneg (oracleIntegrandOn_nonneg f (hρ_nonneg p.1) (hρ_nonneg p.2)),
+    oracleIntegrandOn_apply]
+  have hdiff : |modelTransform f p.1 p.2 - modifiedDensityRatio ρ p.1 p.2| ≤ 2 := by
+    calc
+      |modelTransform f p.1 p.2 - modifiedDensityRatio ρ p.1 p.2|
+        ≤ |modelTransform f p.1 p.2| + |modifiedDensityRatio ρ p.1 p.2| := abs_sub _ _
+      _ ≤ 1 + 1 := add_le_add (abs_modelTransform_le_one f p.1 p.2)
+          (abs_modifiedDensityRatio_le_one (hρ_nonneg p.1) (hρ_nonneg p.2))
+      _ = 2 := by norm_num
+  have hsq : (modelTransform f p.1 p.2 - modifiedDensityRatio ρ p.1 p.2) ^ 2 ≤ 4 := by
+    rw [← sq_abs]
+    nlinarith [abs_nonneg (modelTransform f p.1 p.2 - modifiedDensityRatio ρ p.1 p.2)]
+  have hsum_nn : 0 ≤ ρ p.1 + ρ p.2 := add_nonneg (hρ_nonneg p.1) (hρ_nonneg p.2)
+  exact mul_le_mul_of_nonneg_right hsq hsum_nn
+
+private lemma integrable_modelTransform_pow_on {Ω : Measure (Z × Z)}
+    {f : Z → ℝ} (hf : Measurable f) (k : ℕ) {w : Z × Z → ℝ} (hw_meas : Measurable w)
+    (hw_nonneg : ∀ p, 0 ≤ w p) (hint : Integrable w Ω) :
+    Integrable (fun p : Z × Z ↦ (modelTransform f p.1 p.2) ^ k * w p) Ω := by
+  refine Integrable.mono' (hint.const_mul 1)
+    (((measurable_modelTransform hf).pow_const k).mul hw_meas).aestronglyMeasurable
+    (Eventually.of_forall fun p ↦ ?_)
+  rw [norm_mul, norm_pow, Real.norm_eq_abs, Real.norm_eq_abs, abs_of_nonneg (hw_nonneg p)]
+  exact mul_le_mul_of_nonneg_right
+    (pow_le_one₀ (abs_nonneg _) (abs_modelTransform_le_one f p.1 p.2)) (hw_nonneg p)
+
+/-- Exchange-symmetry identity for the quadratic term of `oracleObjectiveOn` under a swap-invariant
+comparison measure `Ω`. -/
+theorem quad_swap_integralOn {Ω : Measure (Z × Z)} (hΩ : MeasurePreserving Prod.swap Ω Ω)
+    {ρ : Z → ℝ} (f : Z → ℝ) :
+    ∫ p : Z × Z, (modelTransform f p.1 p.2) ^ 2 * ρ p.2 ∂Ω =
+      ∫ p : Z × Z, (modelTransform f p.1 p.2) ^ 2 * ρ p.1 ∂Ω := by
+  have hswap := hΩ.integral_comp MeasurableEquiv.prodComm.measurableEmbedding
+    (fun p : Z × Z ↦ (modelTransform f p.1 p.2) ^ 2 * ρ p.1)
+  rw [← hswap]
+  congr 1 with p
+  simp only [Prod.fst_swap, Prod.snd_swap, modelTransform_sq_swap]
+
+/-- Exchange-symmetry identity for the linear term of `oracleObjectiveOn` under a swap-invariant
+comparison measure `Ω`. -/
+theorem linear_swap_integralOn {Ω : Measure (Z × Z)} (hΩ : MeasurePreserving Prod.swap Ω Ω)
+    {ρ : Z → ℝ} (f : Z → ℝ) :
+    ∫ p : Z × Z, modelTransform f p.1 p.2 * ρ p.2 ∂Ω =
+      -∫ p : Z × Z, modelTransform f p.1 p.2 * ρ p.1 ∂Ω := by
+  have hswap := hΩ.integral_comp MeasurableEquiv.prodComm.measurableEmbedding
+    (fun p : Z × Z ↦ modelTransform f p.1 p.2 * ρ p.1)
+  rw [← hswap, ← integral_neg]
+  congr 1 with p
+  simp only [Prod.fst_swap, Prod.snd_swap]
+  rw [modelTransform_swap]
+  ring
+
+/-- **Measure-level unified CTEM objective reduction**: for any swap-invariant comparison measure
+`Ω : Measure (Z × Z)` (including singular spherical or mixed-space comparison kernels) and
+non-negative `ρ`,
+`oracleObjectiveOn Ω ρ f = 2 * sampleObjectiveOn Ω ρ f + oracleObjectiveShiftOn Ω ρ`. -/
+theorem computable_ctem_objectiveOn {Ω : Measure (Z × Z)} (hΩ : MeasurePreserving Prod.swap Ω Ω)
+    {ρ : Z → ℝ} (f : Z → ℝ) (hρ : Measurable ρ) (hf : Measurable f)
+    (hρ_nonneg : ∀ z, 0 ≤ ρ z) (hint : Integrable (fun p : Z × Z ↦ ρ p.1) Ω) :
+    oracleObjectiveOn Ω ρ f = 2 * sampleObjectiveOn Ω ρ f + oracleObjectiveShiftOn Ω ρ := by
+  have hint2 := integrable_snd_on hΩ hint
+  have hq1 : Integrable (fun p : Z × Z ↦ (modelTransform f p.1 p.2) ^ 2 * ρ p.1) Ω :=
+    integrable_modelTransform_pow_on hf 2 (hρ.comp measurable_fst) (fun p ↦ hρ_nonneg p.1) hint
+  have hq2 : Integrable (fun p : Z × Z ↦ (modelTransform f p.1 p.2) ^ 2 * ρ p.2) Ω :=
+    integrable_modelTransform_pow_on hf 2 (hρ.comp measurable_snd) (fun p ↦ hρ_nonneg p.2) hint2
+  have hl1 : Integrable (fun p : Z × Z ↦ modelTransform f p.1 p.2 * ρ p.1) Ω := by
+    simpa only [pow_one, Function.comp_apply] using
+      integrable_modelTransform_pow_on hf 1 (hρ.comp measurable_fst) (fun p ↦ hρ_nonneg p.1) hint
+  have hl2 : Integrable (fun p : Z × Z ↦ modelTransform f p.1 p.2 * ρ p.2) Ω := by
+    simpa only [pow_one, Function.comp_apply] using
+      integrable_modelTransform_pow_on hf 1 (hρ.comp measurable_snd) (fun p ↦ hρ_nonneg p.2) hint2
+  have hc := integrable_constResidueIntegrandOn hΩ hρ hρ_nonneg hint
+  have hq12 := hq1.add hq2
+  have hl12 := hl1.sub hl2
+  have hexpand : oracleObjectiveOn Ω ρ f =
+      ∫ p : Z × Z,
+        ((modelTransform f p.1 p.2) ^ 2 * ρ p.1 + (modelTransform f p.1 p.2) ^ 2 * ρ p.2 -
+          2 * (modelTransform f p.1 p.2 * ρ p.1 - modelTransform f p.1 p.2 * ρ p.2) +
+          constResidueIntegrandOn ρ p.1 p.2) ∂Ω := by
+    rw [oracleObjectiveOn_def]
+    refine integral_congr_ae (Eventually.of_forall fun p ↦ ?_)
+    dsimp only; rw [oracleIntegrandOn_expand f (hρ_nonneg p.1) (hρ_nonneg p.2)]; ring
+  have hsplit : oracleObjectiveOn Ω ρ f =
+      ((∫ p, (modelTransform f p.1 p.2) ^ 2 * ρ p.1 ∂Ω) +
+        (∫ p, (modelTransform f p.1 p.2) ^ 2 * ρ p.2 ∂Ω)) -
+        2 * ((∫ p, modelTransform f p.1 p.2 * ρ p.1 ∂Ω) -
+          (∫ p, modelTransform f p.1 p.2 * ρ p.2 ∂Ω)) +
+        oracleConstResidueOn Ω ρ := by
+    rw [hexpand, oracleConstResidueOn_def]
+    exact (integral_add (hq12.sub (hl12.const_mul 2)) hc).trans
+      (congrArg (· + _) ((integral_sub hq12 (hl12.const_mul 2)).trans
+        (congrArg₂ (· - ·) (integral_add hq1 hq2)
+          ((integral_const_mul (μ := Ω) (2 : ℝ) _).trans
+            (congrArg (2 * ·) (integral_sub hl1 hl2))))))
+  have hsample : sampleObjectiveOn Ω ρ f =
+      (∫ p, (modelTransform f p.1 p.2) ^ 2 * ρ p.1 ∂Ω) -
+        2 * (∫ p, modelTransform f p.1 p.2 * ρ p.1 ∂Ω) +
+        ∫ p, ρ p.1 ∂Ω := by
+    rw [sampleObjectiveOn_def]
+    have hpt : (fun p : Z × Z ↦ sampleIntegrandOn ρ f p.1 p.2) =
+        fun p : Z × Z ↦
+          (modelTransform f p.1 p.2) ^ 2 * ρ p.1 -
+            2 * (modelTransform f p.1 p.2 * ρ p.1) + ρ p.1 := by
+      ext p; simp only [sampleIntegrandOn_apply, ctemPointwiseLoss_apply]; ring
+    rw [hpt]
+    exact (integral_add (hq1.sub (hl1.const_mul 2)) hint).trans
+      (congrArg (· + _) ((integral_sub hq1 (hl1.const_mul 2)).trans
+        (congrArg (_ - ·) (integral_const_mul (μ := Ω) (2 : ℝ) _))))
+  rw [hsplit, quad_swap_integralOn hΩ f, linear_swap_integralOn hΩ f,
+    hsample, oracleObjectiveShiftOn_def]
+  ring
+
+/-- Minimizing `oracleObjectiveOn` is equivalent to minimizing `sampleObjectiveOn`. -/
+theorem oracleObjectiveOn_minimizer_iff {Ω : Measure (Z × Z)} (hΩ : MeasurePreserving Prod.swap Ω Ω)
+    {ρ : Z → ℝ} {f g : Z → ℝ} (hρ : Measurable ρ) (hf : Measurable f) (hg : Measurable g)
+    (hρ_nonneg : ∀ z, 0 ≤ ρ z) (hint : Integrable (fun p : Z × Z ↦ ρ p.1) Ω) :
+    oracleObjectiveOn Ω ρ f ≤ oracleObjectiveOn Ω ρ g ↔
+      sampleObjectiveOn Ω ρ f ≤ sampleObjectiveOn Ω ρ g := by
+  rw [computable_ctem_objectiveOn hΩ f hρ hf hρ_nonneg hint,
+    computable_ctem_objectiveOn hΩ g hρ hg hρ_nonneg hint]
+  constructor <;> intro h <;> linarith
+
+/-- The measure-level oracle objective `oracleObjectiveOn Ω ρ f` is non-negative for non-negative
+densities. -/
+theorem oracleObjectiveOn_nonneg (Ω : Measure (Z × Z)) {ρ : Z → ℝ} (f : Z → ℝ)
+    (hρ_nonneg : ∀ z, 0 ≤ ρ z) : 0 ≤ oracleObjectiveOn Ω ρ f := by
+  rw [oracleObjectiveOn_def]
+  exact integral_nonneg fun p ↦ oracleIntegrandOn_nonneg f (hρ_nonneg p.1) (hρ_nonneg p.2)
+
+/-- Under a swap-invariant comparison measure `Ω` and `Ω`-a.e. positive density on the first
+coordinate, `oracleObjectiveOn Ω ρ f = 0` holds if and only if
+`f p.1 - Real.log (ρ p.1) = f p.2 - Real.log (ρ p.2)` for `Ω`-almost every pair `p`. -/
+theorem oracleObjectiveOn_eq_zero_iff_ae {Ω : Measure (Z × Z)}
+    (hΩ : MeasurePreserving Prod.swap Ω Ω) {ρ : Z → ℝ} (f : Z → ℝ)
+    (hρ : Measurable ρ) (hf : Measurable f) (hρ_nonneg : ∀ z, 0 ≤ ρ z)
+    (hρ_pos_ae : ∀ᵐ p : Z × Z ∂Ω, 0 < ρ p.1)
+    (hint : Integrable (fun p : Z × Z ↦ ρ p.1) Ω) :
+    oracleObjectiveOn Ω ρ f = 0 ↔
+      ∀ᵐ p ∂Ω, f p.1 - Real.log (ρ p.1) = f p.2 - Real.log (ρ p.2) := by
+  have hint_oracle := integrable_oracleIntegrandOn hΩ f hρ hf hρ_nonneg hint
+  have hnonneg : 0 ≤ᶠ[ae Ω] fun p : Z × Z ↦ oracleIntegrandOn ρ f p.1 p.2 :=
+    Eventually.of_forall fun p ↦ oracleIntegrandOn_nonneg f (hρ_nonneg p.1) (hρ_nonneg p.2)
+  rw [oracleObjectiveOn_def, integral_eq_zero_iff_of_nonneg_ae hnonneg hint_oracle]
+  have hρ_snd_pos : ∀ᵐ p : Z × Z ∂Ω, 0 < ρ p.2 :=
+    hΩ.quasiMeasurePreserving.ae hρ_pos_ae
+  have hρ_prod_pos : ∀ᵐ p : Z × Z ∂Ω, 0 < ρ p.1 ∧ 0 < ρ p.2 := hρ_pos_ae.and hρ_snd_pos
+  constructor
+  · intro hzero
+    refine (hzero.and hρ_prod_pos).mono fun p ⟨hz, hp1, hp2⟩ ↦ ?_
+    exact (oracleIntegrandOn_eq_zero_iff f hp1 hp2).mp hz
+  · intro hdiff
+    refine (hdiff.and hρ_prod_pos).mono fun p ⟨hd, hp1, hp2⟩ ↦ ?_
+    exact (oracleIntegrandOn_eq_zero_iff f hp1 hp2).mpr hd
+
+end MeasureLevelUnifiedObjective
+
 section ContinuousVariables
 
 variable {d : ℕ}

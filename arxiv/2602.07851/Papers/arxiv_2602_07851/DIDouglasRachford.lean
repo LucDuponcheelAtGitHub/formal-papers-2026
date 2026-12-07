@@ -2,18 +2,19 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Regina S. Burachik, Bethany I. Caldwell, C.
    Yalçın Kaya, Walaa M. Moursi, "Best Approximation Optimal Control for Infeasible Double
-   Integrator and Douglas--Rachford Algorithm", arXiv:2602.07851,
-   https://arxiv.org/abs/2602.07851. Original paper copyright (c) 2026 the author(s), licensed
+   Integrator and Douglas--Rachford Algorithm", arXiv:2602.07851v2,
+   https://arxiv.org/abs/2602.07851v2. Original paper copyright (c) 2026 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
    statements and proofs translated and formalized in Lean 4; no endorsement by the original
    authors is implied. See README.md.
 -/
 
-public import Papers.arxiv_2602_07851.DoubleIntegratorAsymptotics
+public import Papers.arxiv_2602_07851.DoubleIntegratorOptimal
 public import Papers.arxiv_2602_07851.InconsistentDR
 public import Papers.arxiv_2602_07851.RegularizedDR
 
+import Papers.arxiv_2602_07851.DoubleIntegratorAsymptotics
 import PaperLib.Optimization.MonotoneOperator.ResolventCalculus
 import Mathlib.Analysis.Calculus.Deriv.Pow
 import Mathlib.MeasureTheory.Integral.IntervalIntegral.FundThmCalculus
@@ -22,15 +23,15 @@ import Mathlib.MeasureTheory.Integral.IntervalIntegral.FundThmCalculus
 # Relaxed Douglas--Rachford Algorithm for Infeasible `(PDI)` (Algorithm 1 & Section 4.2)
 
 Specialization of the regularized Douglas--Rachford (DR) splitting scheme to the infeasible double
-integrator optimal control problem `(PDI)` (`0 < a < a_c`) from Sections 4.1–4.2 (`\label{algo:DR}`,
-eqs. (44)–(48), lines 816–919) of Burachik--Caldwell--Kaya--Moursi (*Best Approximation Optimal
-Control for Infeasible Double Integrator and Douglas--Rachford Algorithm*, `arXiv:2602.07851`):
+integrator optimal control problem `(PDI)` (`0 < a < a_c`) from Sections 4–4.2 (Algorithm 1,
+eqs. (44)–(48), lines 750–921) of Burachik--Caldwell--Kaya--Moursi (*Best Approximation Optimal
+Control for Infeasible Double Integrator and Douglas--Rachford Algorithm*, `arXiv:2602.07851v2`):
 
 1. `diDRShadowDiff` and `diDRStep`: exact Hilbert-space step
    `T(u) = u + 2 λ (P_{diDynamicsSet}(2 P_{diBoxSet}(γ u) - u) - P_{diBoxSet}(γ u))`
    (Algorithm 1, Steps 2–4) and its equivalence `diDRStep_eq_relaxedDROpOne` with the swapped
    relaxed DR operator for `f = τ ι_{diDynamicsSet}` and `g = τ (ι_{diBoxSet} + (1/2) ‖·‖²)` with
-   `γ = 1 / (τ + 1)` (`\eqref{eqn:proxf}`–`\eqref{eqn:proxg}`).
+   `γ = 1 / (τ + 1)` (eqs. (44)–(45)).
 2. `tendsto_diDR_shadow_and_step`: strong `L²([0, 1])` convergence of the individual DR shadows
    `ũ^k = P_{diBoxSet}(γ u^k) → u_B^*` (Algorithm 1's returned box control) and
    `û^k = P_{diDynamicsSet}(2 ũ^k - u^k) → u_A^*`, together with the shadow difference
@@ -39,39 +40,40 @@ Control for Infeasible Double Integrator and Douglas--Rachford Algorithm*, `arXi
 3. `drPrimalSet_di_eq_empty_of_switchingSol` and
    `counterexample_diCaseStudy_drPrimalSet_eq_empty`: in every interior-switching `(PDI)` regime
    (`t_s ∈ (0, 1)`, including the entire Section 4.2 case study `(0, 0, 1, 0)` for
-   `a ∈ (0, 1 + √2)`), the primal subdifferential attainment sets `drPrimalSet f g` and
-   `drPrimalSet g f` are empty even though `drShiftedArgmin f g = {u_A^*}` and
-   `drShiftedArgmin g f = {u_B^*}` are nonempty, so Theorem 3's hypothesis `Z ≠ ∅` does not hold;
+   `a ∈ (0, 1 + √2)`), with `f = τ ι_A` and `g = τ (ι_B + (1/2) ‖·‖²)` (`τ > 0`), the shifted
+   argmin sets `drShiftedArgmin f g = {u_A^*}` and `drShiftedArgmin g f = {u_B^*}` (Theorem 3's
+   `argmin` set `Z` under the corrected minimal-displacement vector `drGapVec`) are nonempty, yet
+   the subdifferential-sum primal attainment sets `drPrimalSet f g` and `drPrimalSet g f` required
+   by `[Theorem 5.3]{incon2024}` (invoked in Theorem 3's proof) are empty in both operator orders;
    `tendsto_diDR_shadow_and_step` establishes individual shadow convergence directly without
-   `Z ≠ ∅`.
+   assuming `drPrimalSet ≠ ∅`.
 4. `diCaseStudy_dr_convergence`: non-vacuous instantiation on the Section 4.2 benchmark
    `(s₀, sf, v₀, vf) = (0, 0, 1, 0)` with classical DR relaxation `λ = 1 / 2`, `γ = 0.95`, and
    `a ∈ (0, 1 + √2)` (in particular `a ∈ {0.1, 0.5, 1, 1.5, 2}`, Table 2).
 
 ## Main declarations
 
-* `Papers.«arxiv-2602.07851».diDRShadowDiff`,
-  `Papers.«arxiv-2602.07851».diDRStep`,
-  `Papers.«arxiv-2602.07851».diDRStep_eq_proj_form`,
-  `Papers.«arxiv-2602.07851».diDRStep_eq_relaxedDROpOne`
-* `Papers.«arxiv-2602.07851».tendsto_diDR_shadow_and_step`
-* `Papers.«arxiv-2602.07851».drPrimalSet_di_eq_empty_of_switchingSol`,
-  `Papers.«arxiv-2602.07851».counterexample_diCaseStudy_drPrimalSet_eq_empty`,
-  `Papers.«arxiv-2602.07851».counterexample_diCaseStudy_table2_drPrimalSet_eq_empty`
-* `Papers.«arxiv-2602.07851».diCaseStudy_dr_convergence`
+* `Papers.arxiv_2602_07851.diDRShadowDiff`,
+  `Papers.arxiv_2602_07851.diDRStep`,
+  `Papers.arxiv_2602_07851.diDRStep_eq_proj_form`,
+  `Papers.arxiv_2602_07851.diDRStep_eq_relaxedDROpOne`
+* `Papers.arxiv_2602_07851.tendsto_diDR_shadow_and_step`
+* `Papers.arxiv_2602_07851.drPrimalSet_di_eq_empty_of_switchingSol`,
+  `Papers.arxiv_2602_07851.counterexample_diCaseStudy_drPrimalSet_eq_empty`,
+  `Papers.arxiv_2602_07851.counterexample_diCaseStudy_table2_drPrimalSet_eq_empty`
+* `Papers.arxiv_2602_07851.diCaseStudy_dr_convergence`
 
 ## Source correspondence
 
 * `infeasible_DI.tex`:
-  * Section 4 (lines 816–855): `\eqref{eqn:proxf}`, `\eqref{eqn:proxg}`, the regularized DR
-    operator `T x = x + 2 λ (P_A(2 P_B(γ x) - x) - P_B(γ x))`, and Theorem 3
-    (`\label{thm:DR:convergence:fg}`).
-  * Section 4.1 (`\label{algo:DR}`, lines 888–906): Algorithm 1.
-  * Section 4.2 (lines 910–964, Table 2): numerical case study `(s₀, sf, v₀, vf) = (0, 0, 1, 0)`
+  * Section 4 (lines 750–799): eqs. (44)–(45), the regularized DR
+    operator `T x = x + 2 λ (P_A(2 P_B(γ x) - x) - P_B(γ x))`, and Theorem 3.
+  * Section 4.1 (lines 802–849): eqs. (47)–(48) and Algorithm 1.
+  * Section 4.2 (lines 853–921, Table 2): numerical case study `(s₀, sf, v₀, vf) = (0, 0, 1, 0)`
     with `λ = 0.5`, `γ = 0.95`, and `a ∈ {0.1, 0.5, 1, 1.5, 2}`.
 -/
 
-@[expose] public section
+public section
 
 open Filter MeasureTheory Set Topology VariationalAnalysis
 open scoped ENNReal NNReal InnerProductSpace Pointwise
@@ -89,10 +91,10 @@ noncomputable def diDRShadowDiff (s₀ sf v₀ vf a γ : ℝ)
 lemma diDRShadowDiff_def (s₀ sf v₀ vf a γ : ℝ)
     (u : Lp ℝ 2 (volume.restrict (Icc (0 : ℝ) 1))) :
     diDRShadowDiff s₀ sf v₀ vf a γ u =
-      regDRShadowDiff (diDynamicsSet s₀ sf v₀ vf) (diBoxSet a) γ u := rfl
+      regDRShadowDiff (diDynamicsSet s₀ sf v₀ vf) (diBoxSet a) γ u := by
+  unfold diDRShadowDiff; rfl
 
-/-- One iteration `u^{k+1} = u^k + 2 λ (û^k - ũ^k)` of Algorithm 1 (`\label{algo:DR}`) on
-`(PDI)`. -/
+/-- One iteration `u^{k+1} = u^k + 2 λ (û^k - ũ^k)` of Algorithm 1 on `(PDI)`. -/
 noncomputable def diDRStep (s₀ sf v₀ vf a γ lam : ℝ)
     (u : Lp ℝ 2 (volume.restrict (Icc (0 : ℝ) 1))) :
     Lp ℝ 2 (volume.restrict (Icc (0 : ℝ) 1)) :=
@@ -101,7 +103,8 @@ noncomputable def diDRStep (s₀ sf v₀ vf a γ lam : ℝ)
 lemma diDRStep_def (s₀ sf v₀ vf a γ lam : ℝ)
     (u : Lp ℝ 2 (volume.restrict (Icc (0 : ℝ) 1))) :
     diDRStep s₀ sf v₀ vf a γ lam u =
-      regDRStep (diDynamicsSet s₀ sf v₀ vf) (diBoxSet a) γ lam u := rfl
+      regDRStep (diDynamicsSet s₀ sf v₀ vf) (diBoxSet a) γ lam u := by
+  unfold diDRStep; rfl
 
 /-- Explicit projection form of `diDRStep` (Algorithm 1, Steps 2–4). -/
 theorem diDRStep_eq_proj_form (s₀ sf v₀ vf a γ lam : ℝ)
@@ -110,11 +113,12 @@ theorem diDRStep_eq_proj_form (s₀ sf v₀ vf a γ lam : ℝ)
       u + (2 * lam) •
         (Metric.nearestPointProj (diDynamicsSet s₀ sf v₀ vf)
           ((2 : ℝ) • Metric.nearestPointProj (diBoxSet a) (γ • u) - u) -
-          Metric.nearestPointProj (diBoxSet a) (γ • u)) := rfl
+          Metric.nearestPointProj (diBoxSet a) (γ • u)) := by
+  unfold diDRStep; simp [regDRStep_apply, regDRShadowDiff_apply]
 
-/-- Proximal-splitting equivalence (`\eqref{eqn:proxf}`–`\eqref{eqn:proxg}`): for `γ ∈ (0, 1)` and
-`τ = (1 - γ) / γ`, `diDRStep` equals the relaxed DR operator for `f = ι_A` and
-`g = τ (ι_B + (1/2) ‖·‖²)`. -/
+/-- Proximal-splitting equivalence (eqs. (44)–(45)): for `γ ∈ (0, 1)` and
+`τ = (1 - γ) / γ`, `diDRStep` equals the relaxed DR operator for `f = τ ι_A` (equivalent to
+`ι_A` for `τ > 0`) and `g = τ (ι_B + (1/2) ‖·‖²)`. -/
 theorem diDRStep_eq_relaxedDROpOne (s₀ sf v₀ vf : ℝ) {a γ : ℝ} (ha : 0 ≤ a)
     (hγ : γ ∈ Ioo (0 : ℝ) 1) (lam : ℝ)
     (u : Lp ℝ 2 (volume.restrict (Icc (0 : ℝ) 1))) :
@@ -128,6 +132,7 @@ theorem diDRStep_eq_relaxedDROpOne (s₀ sf v₀ vf : ℝ) {a γ : ℝ} (ha : 0 
   have hγ_eq : γ = 1 / ((τ : ℝ) + 1) := by
     change γ = 1 / ((1 - γ) / γ + 1)
     field_simp [hγ.1.ne']; ring
+  rw [diDRStep_eq_proj_form]
   exact (relaxedDROpOne_coe_mul_halfSq_indicator_eq (nonempty_diDynamicsSet s₀ sf v₀ vf)
     (isClosed_diDynamicsSet s₀ sf v₀ vf) (convex_diDynamicsSet s₀ sf v₀ vf)
     (nonempty_diBoxSet ha) (isClosed_diBoxSet a) (convex_diBoxSet a) hτ_pos hγ_eq lam u).symm
@@ -221,7 +226,7 @@ private lemma exists_affine_gap_and_bangBang_of_infeasible {s₀ sf v₀ vf a : 
       obtain ⟨hub, hgap⟩ := hcase (uA, uB) hp
       set r := if 4 * (vf + s₀ - sf) < -a then a else -a
       set c₁ := 12 * (vf + s₀ - sf) + 3 * r
-      have hc₁_ne : c₁ ≠ 0 := hsol.1
+      have hc₁_ne : c₁ ≠ 0 := (isDISwitchingSol_iff.mp hsol).1
       have hsign : r = -Real.sign c₁ * a := by
         dsimp only [c₁, r]
         split_ifs with hlt
@@ -312,7 +317,7 @@ private lemma exists_affine_gap_and_bangBang_of_infeasible {s₀ sf v₀ vf a : 
         · obtain ⟨⟨⟨ts, c₁⟩, ⟨hts, hsol⟩, _⟩, _, hcase⟩ :=
             diBestApprox_case_ai_switch hd hv ha hac h1 h2
           obtain ⟨hub, hgap⟩ := hcase ts c₁ hts hsol (uA, uB) hp
-          have hc₁_ne : c₁ ≠ 0 := hsol.1
+          have hc₁_ne : c₁ ≠ 0 := (isDISwitchingSol_iff.mp hsol).1
           have hprod1 : c₁ * (-c₁ * ts) < 0 := by
             have : 0 < c₁ ^ 2 := sq_pos_of_ne_zero hc₁_ne
             nlinarith [hts.1]
@@ -510,7 +515,8 @@ private lemma norm_sub_diBangBangGap_sq_le {s₀ sf v₀ vf a c₁ c₂ δ : ℝ
   have hpt : ∀ᵐ t ∂volume.restrict (Icc (0 : ℝ) 1),
       ‖(q - uB_star) t‖ ^ 2 ≤
         E.indicator (fun _ ↦ 4 * a ^ 2) t + (2 * a / δ) * ⟪v_star t, (uB_star - q) t⟫_ℝ := by
-    filter_upwards [hq, hv_ae, hub_ae, Lp.coeFn_sub q uB_star, Lp.coeFn_sub uB_star q]
+    filter_upwards [mem_diBoxSet_iff.mp hq, hv_ae, hub_ae, Lp.coeFn_sub q uB_star,
+        Lp.coeFn_sub uB_star q]
       with t hqt hvt hub hqu hbu
     rw [hqu, Pi.sub_apply, hbu, Pi.sub_apply, hub, hvt, RCLike.inner_apply, conj_trivial,
       Real.norm_eq_abs, sq_abs, diBangBangGap_apply]
@@ -619,11 +625,12 @@ theorem tendsto_diDR_shadow_and_step {s₀ sf v₀ vf a γ lam : ℝ}
   have hB_ne := nonempty_diBoxSet ha.le
   have hB_cl := isClosed_diBoxSet a
   have hB_cv := convex_diBoxSet a
+  have hbest' := isDIBestApproxPair_iff.mp hbest
   have hv_mem : uA_star - uB_star ∈ closure (diDynamicsSet s₀ sf v₀ vf - diBoxSet a) :=
-    subset_closure ⟨uA_star, hbest.1, uB_star, hbest.2.1, rfl⟩
+    subset_closure ⟨uA_star, hbest'.1, uB_star, hbest'.2.1, rfl⟩
   have hv_min : ∀ w ∈ diDynamicsSet s₀ sf v₀ vf - diBoxSet a, ‖uA_star - uB_star‖ ≤ ‖w‖ := by
     rintro w ⟨wA, hwA, wB, hwB, rfl⟩
-    exact le_of_sq_le_sq (by linarith [hbest.2.2 wA hwA wB hwB]) (norm_nonneg _)
+    exact le_of_sq_le_sq (by linarith [hbest'.2.2 wA hwA wB hwB]) (norm_nonneg _)
   obtain ⟨c₁, c₂, hne, hv_ae, hub_ae⟩ := exists_affine_gap_and_bangBang_of_infeasible ha hac hbest
   have hPA_lip :=
     (isFirmlyNonexpansive_nearestPointProj_smul hA_ne hA_cl hA_cv
@@ -641,7 +648,7 @@ theorem tendsto_diDR_shadow_and_step {s₀ sf v₀ vf a γ lam : ℝ}
         (Metric.nearestPointProj (diDynamicsSet s₀ sf v₀ vf) ((2 : ℝ) • pB - yM) -
           Metric.nearestPointProj (diDynamicsSet s₀ sf v₀ vf) ((2 : ℝ) • uB_star - yM)) -
         (pB - uB_star) := by
-      rw [regDRShadowDiff_apply, nearestPointProj_diDynamicsSet_ray_eq hbest.1 hv_ae M]
+      rw [regDRShadowDiff_apply, nearestPointProj_diDynamicsSet_ray_eq hbest'.1 hv_ae M]
       dsimp only [yM, pB]; module
     rw [hsplit]
     have hlip : ‖Metric.nearestPointProj (diDynamicsSet s₀ sf v₀ vf) ((2 : ℝ) • pB - yM) -
@@ -756,14 +763,19 @@ theorem tendsto_diDR_shadow_and_step {s₀ sf v₀ vf a γ lam : ℝ}
     have hinn_lim : Tendsto
         (fun k ↦ (2 * a / δ) * ⟪uA_star - uB_star, (uHat k - uTilde k) - (uA_star - uB_star)⟫_ℝ)
         atTop (𝓝 0) := by
-      have h0 : Tendsto (fun k ↦ (uHat k - uTilde k) - (uA_star - uB_star)) atTop (𝓝 0) :=
-        tendsto_sub_nhds_zero_iff.mpr hsh
+      have h0 : Tendsto (fun k ↦ (uHat k - uTilde k) - (uA_star - uB_star)) atTop (𝓝 0) := by
+        refine (tendsto_sub_nhds_zero_iff.mpr hsh).congr fun k ↦ ?_
+        have hstep : diDRStep s₀ sf v₀ vf a γ lam =
+            regDRStep (diDynamicsSet s₀ sf v₀ vf) (diBoxSet a) γ lam :=
+          funext (diDRStep_def s₀ sf v₀ vf a γ lam)
+        dsimp only [uHat, uTilde, u]
+        rw [hstep, regDRShadowDiff_apply]
       have h1 := (((innerSL ℝ (uA_star - uB_star)).continuous.tendsto 0).comp h0).const_mul
         (2 * a / δ)
       simpa only [Function.comp_def, innerSL_apply_apply, inner_zero_right, mul_zero] using h1
     filter_upwards [hinn_lim.eventually (Iio_mem_nhds (half_pos hε))] with k hk
     rw [Real.dist_eq, sub_zero, abs_of_nonneg (sq_nonneg _)]
-    have hbd := norm_sub_diBangBangGap_sq_le ha hδ hne hbest.1 (huHat_mem k) (huTilde_mem k)
+    have hbd := norm_sub_diBangBangGap_sq_le ha hδ hne hbest'.1 (huHat_mem k) (huTilde_mem k)
       hv_ae hub_ae
     linarith [mem_Iio.mp hk]
   have huTilde_lim : Tendsto uTilde atTop (𝓝 uB_star) := by
@@ -975,10 +987,14 @@ private lemma nearestPointProj_closure_sub_zero_eq {X : Type*} [NormedAddCommGro
 /-- **Emptiness of `drPrimalSet` in Interior-Switching `(PDI)` Regimes**: whenever `0 < a < a_c`,
 `ts ∈ (0, 1)`, `IsDISwitchingSol s₀ sf v₀ vf a ts c₁`, and `τ > 0`, for
 `f = τ ι_{diDynamicsSet}` and `g = τ (ι_{diBoxSet} + (1/2) ‖·‖²)`:
-1. `drShiftedArgmin f g = {u_A^*}` and `drShiftedArgmin g f = {u_B^*}` (in particular both shifted
-   argmin sets are nonempty, where `(u_A^*, u_B^*)` is the unique best approximation pair);
-2. `drPrimalSet f g = ∅` and `drPrimalSet g f = ∅` (so Theorem 3's hypothesis `Z ≠ ∅` fails in
-   both operator orders). -/
+1. `(drShiftedArgmin f g).Nonempty ∧ (drShiftedArgmin g f).Nonempty` (in fact
+   `drShiftedArgmin f g = {u_A^*}` and `drShiftedArgmin g f = {u_B^*}` via
+   `eq_of_mem_drShiftedArgmin_of_isUniformlyConvex`, where `(u_A^*, u_B^*)` is the unique best
+   approximation pair);
+2. `drPrimalSet f g = ∅` and `drPrimalSet g f = ∅` (so `[Theorem 5.3]{incon2024}`'s
+   subdifferential-sum attainment hypothesis—invoked in Theorem 3's proof—fails in both operator
+   orders, even though Theorem 3's `argmin` condition `drShiftedArgmin ≠ ∅` holds under the
+   corrected gap sign `drGapVec`). -/
 theorem drPrimalSet_di_eq_empty_of_switchingSol {s₀ sf v₀ vf a ts c₁ : ℝ} {τ : ℝ≥0}
     (ha : 0 < a) (hts : ts ∈ Ioo (0 : ℝ) 1)
     (hsol : IsDISwitchingSol s₀ sf v₀ vf a ts c₁) (hτ : 0 < τ) :
@@ -994,6 +1010,7 @@ theorem drPrimalSet_di_eq_empty_of_switchingSol {s₀ sf v₀ vf a ts c₁ : ℝ
   obtain ⟨⟨⟨uA_star, uB_star⟩, hbest, huniq⟩, hchar⟩ :=
     diBestApproxPair_of_switchingSol ha hts hsol
   obtain ⟨hub_ae, hgap_ae⟩ := hchar (uA_star, uB_star) hbest
+  rw [isDIBestApproxPair_iff] at hbest
   have hf_iff (x) : f x ≠ ⊤ ↔ x ∈ A := by
     dsimp only [f]
     by_cases hx : x ∈ A
@@ -1050,8 +1067,9 @@ theorem drPrimalSet_di_eq_empty_of_switchingSol {s₀ sf v₀ vf a ts c₁ : ℝ
         have hgz : g (z - drGapVec f g) ≠ ⊤ := fun hgt ↦ hnt <| by
           rw [hgt, EReal.add_top_of_ne_bot
             (EReal.add_ne_bot_iff.mpr ⟨EReal.coe_ne_bot _, hf_prop.ne_bot z⟩)]
-        have hpair : IsDIBestApproxPair s₀ sf v₀ vf a (z, z - (uA_star - uB_star)) :=
-          ⟨(hf_iff z).mp hfz, (hg_iff _).mp (hv_fg ▸ hgz), fun wA hwA wB hwB ↦ by
+        have hpair : IsDIBestApproxPair s₀ sf v₀ vf a (z, z - (uA_star - uB_star)) := by
+          rw [isDIBestApproxPair_iff]
+          exact ⟨(hf_iff z).mp hfz, (hg_iff _).mp (hv_fg ▸ hgz), fun wA hwA wB hwB ↦ by
             rw [sub_sub_cancel]; exact hbest.2.2 wA hwA wB hwB⟩
         exact hz (congrArg Prod.fst (huniq _ hpair))
     ext z
@@ -1066,8 +1084,9 @@ theorem drPrimalSet_di_eq_empty_of_switchingSol {s₀ sf v₀ vf a ts c₁ : ℝ
     have hgz : g (z - drGapVec f g) ≠ ⊤ := fun hgt ↦ hnt <| by
       rw [hgt, EReal.add_top_of_ne_bot
         (EReal.add_ne_bot_iff.mpr ⟨EReal.coe_ne_bot _, hf_prop.ne_bot z⟩)]
-    have hpair : IsDIBestApproxPair s₀ sf v₀ vf a (z, z - (uA_star - uB_star)) :=
-      ⟨(hf_iff z).mp hfz, (hg_iff _).mp (hv_fg ▸ hgz), fun wA hwA wB hwB ↦ by
+    have hpair : IsDIBestApproxPair s₀ sf v₀ vf a (z, z - (uA_star - uB_star)) := by
+      rw [isDIBestApproxPair_iff]
+      exact ⟨(hf_iff z).mp hfz, (hg_iff _).mp (hv_fg ▸ hgz), fun wA hwA wB hwB ↦ by
         rw [sub_sub_cancel]; exact hbest.2.2 wA hwA wB hwB⟩
     exact hne_z (congrArg Prod.fst (huniq _ hpair))
   have harg_gf : drShiftedArgmin g f = {uB_star} := by
@@ -1088,8 +1107,9 @@ theorem drPrimalSet_di_eq_empty_of_switchingSol {s₀ sf v₀ vf a ts c₁ : ℝ
         have hfz : f (z - drGapVec g f) ≠ ⊤ := fun hft ↦ hnt <| by
           rw [hft, EReal.add_top_of_ne_bot
             (EReal.add_ne_bot_iff.mpr ⟨EReal.coe_ne_bot _, hg_prop.ne_bot z⟩)]
-        have hpair : IsDIBestApproxPair s₀ sf v₀ vf a (z - (uB_star - uA_star), z) :=
-          ⟨(hf_iff _).mp (hv_gf ▸ hfz), (hg_iff z).mp hgz, fun wA hwA wB hwB ↦ by
+        have hpair : IsDIBestApproxPair s₀ sf v₀ vf a (z - (uB_star - uA_star), z) := by
+          rw [isDIBestApproxPair_iff]
+          exact ⟨(hf_iff _).mp (hv_gf ▸ hfz), (hg_iff z).mp hgz, fun wA hwA wB hwB ↦ by
             rw [show z - (uB_star - uA_star) - z = uA_star - uB_star by abel]
             exact hbest.2.2 wA hwA wB hwB⟩
         exact hz (congrArg Prod.snd (huniq _ hpair))
@@ -1105,15 +1125,16 @@ theorem drPrimalSet_di_eq_empty_of_switchingSol {s₀ sf v₀ vf a ts c₁ : ℝ
     have hfz : f (z - drGapVec g f) ≠ ⊤ := fun hft ↦ hnt <| by
       rw [hft, EReal.add_top_of_ne_bot
         (EReal.add_ne_bot_iff.mpr ⟨EReal.coe_ne_bot _, hg_prop.ne_bot z⟩)]
-    have hpair : IsDIBestApproxPair s₀ sf v₀ vf a (z - (uB_star - uA_star), z) :=
-      ⟨(hf_iff _).mp (hv_gf ▸ hfz), (hg_iff z).mp hgz, fun wA hwA wB hwB ↦ by
+    have hpair : IsDIBestApproxPair s₀ sf v₀ vf a (z - (uB_star - uA_star), z) := by
+      rw [isDIBestApproxPair_iff]
+      exact ⟨(hf_iff _).mp (hv_gf ▸ hfz), (hg_iff z).mp hgz, fun wA hwA wB hwB ↦ by
         rw [show z - (uB_star - uA_star) - z = uA_star - uB_star by abel]
         exact hbest.2.2 wA hwA wB hwB⟩
     exact hne_z (congrArg Prod.snd (huniq _ hpair))
   let r := -Real.sign c₁ * a
   have hr_abs : |r| = a := by
     dsimp only [r]
-    rcases lt_or_gt_of_ne hsol.1 with hneg | hpos
+    rcases lt_or_gt_of_ne (isDISwitchingSol_iff.mp hsol).1 with hneg | hpos
     · rw [Real.sign_of_neg hneg]; simp [abs_of_pos ha]
     · rw [Real.sign_of_pos hpos]; simp [abs_of_pos ha]
   have hsub_f : ∀ ξ, ξ ∈ TauCeti.subdifferential (innerₗ _) f uA_star →
@@ -1182,10 +1203,11 @@ theorem drPrimalSet_di_eq_empty_of_switchingSol {s₀ sf v₀ vf a ts c₁ : ℝ
         smul_eq_mul, hgt, hαt, hubt]; dsimp only [r]; ring
     exact not_affine_sub_smul_mem_convexNormalCone_diBoxSet ha hτ_pos hts hr_abs hub_ae hcone hζ_ae
 
-/-- **Counterexample to `Z ≠ ∅` on the Section 4.2 Case Study (`(0, 0, 1, 0)`)**: for every
-`a ∈ (0, 1 + √2)` and `γ ∈ (0, 1)` (with `τ = (1 - γ) / γ > 0`), both scaled potentials
+/-- **Counterexample to `[Theorem 5.3]{incon2024}`'s Subdifferential-Sum Attainment Hypothesis
+(`drPrimalSet ≠ ∅`) on the Section 4.2 Case Study (`(0, 0, 1, 0)`)**: for every `a ∈ (0, 1 + √2)`
+and `γ ∈ (0, 1)` (with `τ = (1 - γ) / γ > 0`), both scaled potentials
 `(f, g) = (τ ι_A, τ (ι_B + (1/2) ‖·‖²))` and unscaled potentials
-`(f₀, g₀) = (ι_A, ι_B + (1/2) ‖·‖²)` satisfy `drShiftedArgmin ≠ ∅` while
+`(f₀, g₀) = (ι_A, ι_B + (1/2) ‖·‖²)` satisfy `drShiftedArgmin ≠ ∅` (under `drGapVec`) while
 `drPrimalSet f g = ∅`, `drPrimalSet g f = ∅`, `drPrimalSet f₀ g₀ = ∅`, and
 `drPrimalSet g₀ f₀ = ∅`. -/
 theorem counterexample_diCaseStudy_drPrimalSet_eq_empty {a γ : ℝ}

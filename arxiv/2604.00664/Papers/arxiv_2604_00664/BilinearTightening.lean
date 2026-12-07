@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Gabor Riccardi, Ambrogio Maria Bernardelli,
    Stefano Gualandi, "Theoretical Perspectives on Jabr-Type Convex Relaxations for AC Optimal
-   Power Flow", arXiv:2604.00664 (v1), https://arxiv.org/abs/2604.00664. Original paper copyright
+   Power Flow", arXiv:2604.00664 (v2), https://arxiv.org/abs/2604.00664. Original paper copyright
    (c) 2026 the author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/),
    provided without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
    Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
@@ -25,7 +25,7 @@ import Mathlib.Tactic.Linarith
 Formalization of Section 3.5 (Bilinear convex cut, Proposition 6, and 3- and 4-cycle split
 interaction graphs) and the end-to-end ACOPF cycle-tightened Jabr hierarchy synthesis of Gabor
 Riccardi, Ambrogio Maria Bernardelli, and Stefano Gualandi, *Theoretical Perspectives on Jabr-Type
-Convex Relaxations for AC Optimal Power Flow*, `arXiv:2604.00664v1`, proved under standard Lean
+Convex Relaxations for AC Optimal Power Flow*, `arXiv:2604.00664v2`, proved under standard Lean
 axioms:
 
 1. **Proposition 6 (`prop: binomes convex hull`, Section 3.5)**:
@@ -93,7 +93,7 @@ axioms:
 
 ## Formalization Notes
 
-In `arXiv:2604.00664v1`, Section 3.5 (`main.tex` line 1145) claims that the bilinear interaction
+In `arXiv:2604.00664v2`, Section 3.5 (`main.tex` line 1145) claims that the bilinear interaction
 graph associated with the 3-cycle split system `\eqref{eq: 3 cycle constr var}` (`q¹₃` and `q²₃`)
 is a tree so that Proposition 6 applies. While each single equation `q¹₃` or `q²₃` individually
 induces an acyclic three-edge matching (`threeCycleSplitSinGraph`, `threeCycleSplitCosGraph`), the

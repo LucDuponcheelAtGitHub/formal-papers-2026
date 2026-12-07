@@ -22,7 +22,7 @@ natural deduction `NJ` (Theorem 21), the simulation arena `ℕ` (Definition 22) 
 translation duality with Sandqvist's simulation base `𝒩`, properties `(†*)` and `(‡*)`, direct
 completeness of `NJ` for G-eS (Theorem 23), and the soundness-and-completeness biconditional
 (Corollary 20), following Section 6 and Appendix C of Waddington, Gheorghiu, and Pym
-(*Inferentialist Game Semantics*, `arXiv:2607.13855v1`).
+(*Inferentialist Game Semantics*, `arXiv:2607.13855v2`).
 
 All results are proved under standard Lean axioms over a universe-polymorphic atom carrier
 `At : Type u`.
@@ -54,7 +54,7 @@ All results are proved under standard Lean axioms over a universe-polymorphic at
 
 ## Source correspondence
 
-- `arxiv__2_.tex` (`arXiv:2607.13855v1`):
+- `arxiv__2_.tex` (`arXiv:2607.13855v2`):
   - Definition 18 (`\label{def:support_in_arena}`, lines 1138–1146) & Figure 2
     (`\label{fig:arena-support}`, lines 1147–1173): `ArenaSupportsFormula`, `ArenaSupports`,
     `ArenaEntails` and their `@[simp]` clause characterizations.

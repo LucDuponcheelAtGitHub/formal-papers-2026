@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Ehsan Roohi and Christopher J. McDevitt,
    "Regional accuracy of physics-informed neural networks (PINNs) for recirculation in a deep
-   lid-driven cavity", arXiv:2610.38814 (v1), https://arxiv.org/abs/2610.38814. Original paper
+   lid-driven cavity", arXiv:2610.38814 (v2), https://arxiv.org/abs/2610.38814. Original paper
    copyright (c) 2026 Ehsan Roohi, Christopher J. McDevitt, licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -33,7 +33,7 @@ This module formalizes the physical problem, coordinate conventions, nondimensio
 Gaussian-regularized lid velocity profile, steady incompressible Navier--Stokes momentum residuals,
 pressure Poisson equation, and vorticity transport identity from Section 2 of Roohi and McDevitt,
 *Regional accuracy of physics-informed neural networks (PINNs) for recirculation in a deep
-lid-driven cavity* (`arXiv:2610.38814v1`).
+lid-driven cavity* (`arXiv:2610.38814v2`).
 
 ## Main declarations
 

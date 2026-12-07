@@ -12,23 +12,28 @@ endorsement by the original author is implied. See README.md. -/
 public import Mathlib.MeasureTheory.Measure.Support
 public import Papers.arxiv_2610_05804.LeadingOrderFlow
 
+import Mathlib.Analysis.SpecialFunctions.ExpDeriv
 import Mathlib.MeasureTheory.Integral.Pi
+import Mathlib.MeasureTheory.Measure.Lebesgue.EqHaar
 import TauCeti.Analysis.Normed.Algebra.MatrixExponential
 
 /-!
 # Supercritical Leading-Order Two-Phase Measures, Asymptotics, and Parent-Independent Example
 
 This module formalizes the pre-critical product measure and post-critical pushforward probability
-measure of the small-mutation-rate supercritical branching diffusion, their wedge support and exact
+measure of the small-mutation-rate supercritical branching diffusion, their explicit interior
+Lebesgue densities and Jacobian-determinant change of variables, their wedge support and exact
 multivariate Laplace transforms, the parent-independent rate matrix example, and the sharp
-asymptotic comparison between the exact characteristic flow and both branches of the leading-order
-approximation for Conrad J. Burden, *Multi-type branching diffusions with small mutation rates*
-(`arXiv:2610.05804`), under standard Lean axioms.
+asymptotic comparison between the exact characteristic flow (and any forward-equation solution) and
+both branches of the leading-order approximation for Conrad J. Burden, *Multi-type branching
+diffusions with small mutation rates* (`arXiv:2610.05804`), under standard Lean axioms.
 
 ## Main declarations
 
 * `leadingOrderPreMeasure`,
   `isProbabilityMeasure_leadingOrderPreMeasure`,
+  `leadingOrderPreMeasure_restrict_posOrthant`,
+  `integral_leadingOrderPreMeasure_posOrthant`,
   `integral_exp_neg_leadingOrderPreMeasure`,
   `leadingOrderPostMeasure`,
   `isProbabilityMeasure_leadingOrderPostMeasure`,
@@ -37,10 +42,13 @@ approximation for Conrad J. Burden, *Multi-type branching diffusions with small 
   `leadingOrderPostWedge_subset_nonneg`,
   `measure_compl_leadingOrderPostWedge`,
   `support_leadingOrderPostMeasure_subset_wedge`,
+  `leadingOrderPostMeasure_restrict_openWedge`,
+  `integral_leadingOrderPostMeasure_openWedge`,
   `integral_exp_neg_leadingOrderPostMeasure`: genuine product and
-  matrix-exponential pushforward probability measures on `Fin d → ℝ`, Jacobian determinant, wedge
-  support bounded by hyperplanes $(\mathbf{z}^{\rm T} e^{-\gamma(t - t_{\rm c})})_i = 0$, and
-  exact multivariate Laplace transforms.
+  matrix-exponential pushforward probability measures on `Fin d → ℝ`, exact interior Lebesgue
+  densities matching Eq. (12), Jacobian determinant, wedge support bounded by hyperplanes
+  $(\mathbf{z}^{\rm T} e^{-\gamma(t - t_{\rm c})})_i = 0$, and exact multivariate Laplace
+  transforms.
 * `parentIndepMutationGenerator`,
   `isNormalizedMutationGenerator_parentIndepMutationGenerator`,
   `isLeftStationaryDist_parentIndepMutationGenerator`,
@@ -54,32 +62,48 @@ approximation for Conrad J. Burden, *Multi-type branching diffusions with small 
   determinant, vector-exponential action, and $d = 3$ discrepancy witness.
 * `isBigO_exactBranchingLT_sub_leadingOrderPreMeasure`,
   `isBigO_exactBranchingLT_sub_leadingOrderPostMeasure`,
+  `isBigO_forwardMeasure_LT_sub_leadingOrderPreMeasure`,
+  `isBigO_forwardMeasure_LT_sub_leadingOrderPostMeasure`,
   `symmTwoAlleleGenerator`,
   `not_isBigO_theta_leadingOrderPost_counterexample`: fixed-time pre-critical
   $\mathcal{O}(\theta)$ Laplace-transform approximation, uniform post-critical
   $\mathcal{O}(\theta |\log\theta|)$ Laplace-transform approximation for $t(\theta) \ge t_{\rm c}$,
-  and explicit two-allele counterexample to an $\mathcal{O}(\theta)$ post-critical remainder.
+  corollaries for any forward-equation measure solution, and explicit two-allele counterexample to
+  an $\mathcal{O}(\theta)$ post-critical remainder.
 
 ## Source correspondence
 
 `Multitype_branching_paper_ArXiv.tex`:
-* Section 3 (`\label{sec:leadingOrder}`,
-  lines 262–316) and Appendix A (`\label{sec:leadingOrderProof}`,
-  lines 695–731): `leadingOrderPreMeasure`,
+* Section 3 (lines 262–316) and Appendix A (lines 695–731): `leadingOrderPreMeasure`,
   `leadingOrderPostMeasure`,
+  `leadingOrderPreMeasure_restrict_posOrthant`,
+  `leadingOrderPostMeasure_restrict_openWedge`,
   `integral_exp_neg_leadingOrderPreMeasure`,
   `integral_exp_neg_leadingOrderPostMeasure`,
   `isBigO_exactBranchingLT_sub_leadingOrderPreMeasure`,
-  `isBigO_exactBranchingLT_sub_leadingOrderPostMeasure`.
+  `isBigO_exactBranchingLT_sub_leadingOrderPostMeasure`,
+  `isBigO_forwardMeasure_LT_sub_leadingOrderPreMeasure`,
+  `isBigO_forwardMeasure_LT_sub_leadingOrderPostMeasure`.
 * Section 3 parent-independent example (lines 318–336):
   `parentIndepMutationGenerator` and associated exponential/determinant/pushforward
   theorems.
 
 ## Formalization Notes
 
-Two statement discrepancies in Section 3 are documented and resolved here (together with the
-rescaled characteristic sign note in `LeadingOrderFlow.lean`):
-1. *Post-critical remainder order (`\label{approxFZ}`, $t > t_{\rm c}$)*: Integrating the omitted
+Three points in Section 3 are documented and resolved here (together with the rescaled
+characteristic sign note in `LeadingOrderFlow.lean`):
+1. *Measure and Laplace-transform formulation of Proposition 1 (Eq. (12))*: Because
+   $f_{\text{1-allele}}$ has a Dirac $\delta$-atom at $0$, `leadingOrderPreMeasure` and
+   `leadingOrderPostMeasure` are probability measures carrying boundary-atom mass on the axes and
+   wedge boundary hyperplanes $(\mathbf{z}^{\rm T} e^{-\gamma(t - t_{\rm c})})_i = 0$ while having
+   the exact printed densities (including the Jacobian factor $\det e^{-\gamma(t - t_{\rm c})}$) on
+   the open orthant and open wedge interior (`leadingOrderPreMeasure_restrict_posOrthant`,
+   `leadingOrderPostMeasure_restrict_openWedge`). For $t > t_{\rm c}$, a measure concentrated on
+   rotated wedge hyperplanes cannot be $\mathcal{O}(\theta)$-close in total variation or pointwise
+   density to a positive-$\theta$ diffusion; matching the paper's Appendix A proof, approximation
+   is proved at the Laplace-transform level (including directly for any forward-equation solution
+   via `integral_exp_neg_eq_exactBranchingLT_of_forward`).
+2. *Post-critical remainder order (Eq. (12), $t > t_{\rm c}$)*: Integrating the omitted
    mutation coupling $-\frac{1}{2}\theta \sum_j Q_{ij}\phi_j(s)$ across the pre-critical interval
    $[0, t_{\rm c}]$ of length $t_{\rm c} = -\alpha^{-1}\log\theta$ produces a logarithmic factor,
    giving a remainder of order $\mathcal{O}(\theta |\log\theta|)$ rather than $\mathcal{O}(\theta)$.
@@ -88,7 +112,7 @@ rescaled characteristic sign note in `LeadingOrderFlow.lean`):
    `not_isBigO_theta_leadingOrderPost_counterexample` proves that the difference
    is not $\mathcal{O}(\theta)$ for $d = 2$, $\alpha = 1$, symmetric $Q$, $\mathbf{x}(0) = (1, 0)$,
    $\bm{\phi} = (2, 1)$, and $t(\theta) = t_{\rm c} + 1$.
-2. *Parent-independent vector-exponential formula (Section 3, line 334)*: Since $Q^2 = -Q$ has
+3. *Parent-independent vector-exponential formula (Section 3, line 334)*: Since $Q^2 = -Q$ has
    nonzero eigenvalue $-1$ independent of $d$, the exponential factor in
    $(\mathbf{z}^{\rm T} e^{-\gamma(t - t_{\rm c})})_i$ is $e^{\frac{1}{2}\theta(t - t_{\rm c})}$
    rather than the determinant exponent $e^{\frac{1}{2}(d - 1)\theta(t - t_{\rm c})}$ from line 330.
@@ -98,7 +122,7 @@ rescaled characteristic sign note in `LeadingOrderFlow.lean`):
    `parentIndep_vecMul_exp_ne_paper_formula` gives a concrete $d = 3$ witness.
 -/
 
-@[expose] public section
+public section
 
 open Asymptotics Filter MeasureTheory Set
 open scoped ENNReal Matrix NNReal Topology
@@ -112,7 +136,7 @@ open ProbabilityTheory
 section LeadingOrderMeasures
 
 /-- Pre-critical ($t < t_{\rm c}$) leading-order probability measure on `Fin d → ℝ`
-(`\label{approxFZ}`, first branch): product of independent scaled 1-allele Feller measures
+(Eq. (12), first branch): product of independent scaled 1-allele Feller measures
 `scaledFellerMeasure α (x₀ i) t`. -/
 noncomputable def leadingOrderPreMeasure {d : ℕ} (α t : ℝ) (x₀ : Fin d → ℝ) :
     Measure (Fin d → ℝ) :=
@@ -120,7 +144,7 @@ noncomputable def leadingOrderPreMeasure {d : ℕ} (α t : ℝ) (x₀ : Fin d �
 
 /-- Definitional expansion of `leadingOrderPreMeasure`. -/
 theorem leadingOrderPreMeasure_def {d : ℕ} (α t : ℝ) (x₀ : Fin d → ℝ) :
-    leadingOrderPreMeasure α t x₀ = Measure.pi fun i ↦ scaledFellerMeasure α (x₀ i) t := rfl
+    leadingOrderPreMeasure α t x₀ = Measure.pi fun i ↦ scaledFellerMeasure α (x₀ i) t := by rfl
 
 /-- For `0 < t` and `0 ≤ x₀ i`, `leadingOrderPreMeasure α t x₀` is a probability measure on
 `Fin d → ℝ`. -/
@@ -151,7 +175,7 @@ theorem integral_exp_neg_leadingOrderPreMeasure {d : ℕ} (α : ℝ) {t : ℝ} (
   exact Finset.prod_congr rfl fun i _ ↦ integral_exp_neg_scaledFellerMeasure α (hx₀ i) ht (hφ i)
 
 /-- Post-critical ($t > t_{\rm c}$) leading-order probability measure on `Fin d → ℝ`
-(`\label{approxFZ}`, second branch): pushforward of the product of supercritical limit laws
+(Eq. (12), second branch): pushforward of the product of supercritical limit laws
 `scaledFellerLimitMeasure α (x₀ i)` under the linear transport
 `zTilde ↦ zTilde ᵥ* exp ((t - tc) • γ)`. -/
 noncomputable def leadingOrderPostMeasure {d : ℕ} (α : ℝ) (γ : Matrix (Fin d) (Fin d) ℝ)
@@ -164,7 +188,7 @@ theorem leadingOrderPostMeasure_def {d : ℕ} (α : ℝ) (γ : Matrix (Fin d) (F
     (t tc : ℝ) (x₀ : Fin d → ℝ) :
     leadingOrderPostMeasure α γ t tc x₀ =
       (Measure.pi fun i ↦ scaledFellerLimitMeasure α (x₀ i)).map
-        (fun zTilde ↦ Matrix.vecMul zTilde (NormedSpace.exp ((t - tc) • γ))) := rfl
+        (fun zTilde ↦ Matrix.vecMul zTilde (NormedSpace.exp ((t - tc) • γ))) := by rfl
 
 private lemma continuous_vecMul_const {d : ℕ} (M : Matrix (Fin d) (Fin d) ℝ) :
     Continuous (fun z : Fin d → ℝ ↦ Matrix.vecMul z M) := by
@@ -183,7 +207,7 @@ theorem isProbabilityMeasure_leadingOrderPostMeasure {d : ℕ} {α : ℝ} (hα :
   exact (Measure.isProbabilityMeasure_map_iff
     (continuous_vecMul_const _).measurable.aemeasurable).mpr inferInstance
 
-/-- Jacobian determinant identity for the inverse post-critical transport (`\label{approxFZ}`,
+/-- Jacobian determinant identity for the inverse post-critical transport (Eq. (12),
 line 277; Section 3 line 330): `det (exp (-((t - tc) • γ))) = exp (-((t - tc) * γ.trace)) > 0`. -/
 theorem det_exp_neg_sub_smul {d : ℕ} (γ : Matrix (Fin d) (Fin d) ℝ) (t tc : ℝ) :
     Matrix.det (NormedSpace.exp (-((t - tc) • γ))) = Real.exp (-((t - tc) * γ.trace)) ∧
@@ -217,7 +241,7 @@ def leadingOrderPostWedge {d : ℕ} (γ : Matrix (Fin d) (Fin d) ℝ) (t tc : �
 /-- Definitional expansion of `leadingOrderPostWedge`. -/
 theorem leadingOrderPostWedge_def {d : ℕ} (γ : Matrix (Fin d) (Fin d) ℝ) (t tc : ℝ) :
     leadingOrderPostWedge γ t tc =
-      {z : Fin d → ℝ | ∀ i, 0 ≤ (Matrix.vecMul z (NormedSpace.exp (-((t - tc) • γ)))) i} := rfl
+      {z : Fin d → ℝ | ∀ i, 0 ≤ (Matrix.vecMul z (NormedSpace.exp (-((t - tc) • γ)))) i} := by rfl
 
 @[simp, grind =] theorem mem_leadingOrderPostWedge {d : ℕ} {γ : Matrix (Fin d) (Fin d) ℝ}
     {t tc : ℝ} {z : Fin d → ℝ} :
@@ -283,7 +307,7 @@ theorem support_leadingOrderPostMeasure_subset_wedge {d : ℕ} {α : ℝ} (hα :
     (mem_ae_iff.mpr (measure_compl_leadingOrderPostWedge hα γ t tc hx₀))
 
 /-- Exact multivariate Laplace transform of `leadingOrderPostMeasure α γ t tc x₀`
-(`\label{zetaPhase2}`, Appendix A lines 722–730): for `0 < α`, `γ.IsMarkovGenerator`, `tc ≤ t`,
+(Appendix A, lines 717–730): for `0 < α`, `γ.IsMarkovGenerator`, `tc ≤ t`,
 `0 ≤ x₀ i`, and `0 ≤ φ i`,
 `∫ z, exp (-∑ i, φ i * z i) ∂(leadingOrderPostMeasure α γ t tc x₀) =
 ∏ i, zetaOneAlleleLimit α (x₀ i) ((exp ((t - tc) • γ) *ᵥ φ) i)`. -/
@@ -317,6 +341,334 @@ theorem integral_exp_neg_leadingOrderPostMeasure {d : ℕ} {α : ℝ} (hα : 0 <
   rw [hfun, integral_fintype_prod_eq_prod (fun j u ↦ Real.exp (-(P *ᵥ φ) j * u))]
   exact Finset.prod_congr rfl fun i _ ↦ integral_exp_neg_scaledFellerLimitMeasure hα (hx₀ i) (hPφ i)
 
+private lemma lintegral_fin_prod {d : ℕ} {μ : Fin d → Measure ℝ}
+    [∀ i, SigmaFinite (μ i)] {f : Fin d → ℝ → ℝ≥0∞} (hf : ∀ i, Measurable (f i)) :
+    ∫⁻ x : Fin d → ℝ, (∏ i, f i (x i)) ∂(Measure.pi μ) =
+      ∏ i, ∫⁻ u, f i u ∂(μ i) := by
+  induction d with
+  | zero => simp
+  | succ d ih =>
+    let e := (MeasurableEquiv.piFinSuccAbove (fun _ : Fin (d + 1) ↦ ℝ) 0).symm
+    have he_mp : MeasurePreserving e ((μ 0).prod (Measure.pi fun j : Fin d ↦ μ j.succ))
+        (Measure.pi μ) :=
+      (measurePreserving_piFinSuccAbove μ 0).symm
+    have hl : ∫⁻ x : Fin (d + 1) → ℝ, (∏ i, f i (x i)) ∂(Measure.pi μ) =
+        ∫⁻ p : ℝ × (Fin d → ℝ), (∏ i, f i (e p i))
+          ∂((μ 0).prod (Measure.pi fun j : Fin d ↦ μ j.succ)) := by
+      rw [← he_mp.map_eq, lintegral_map (by fun_prop) e.measurable]
+    rw [hl]
+    have hsplit : ∀ p : ℝ × (Fin d → ℝ),
+        (∏ i : Fin (d + 1), f i (e p i)) = f 0 p.1 * ∏ j : Fin d, f j.succ (p.2 j) := by
+      intro p
+      rw [Fin.prod_univ_succ]
+      simp [e]
+    simp_rw [hsplit]
+    rw [lintegral_prod _ (by fun_prop)]
+    have hinner : ∀ u : ℝ,
+        ∫⁻ y : Fin d → ℝ, f 0 u * ∏ j : Fin d, f j.succ (y j)
+          ∂(Measure.pi fun j : Fin d ↦ μ j.succ) =
+          f 0 u * ∏ j : Fin d, ∫⁻ v, f j.succ v ∂(μ j.succ) := fun u ↦ by
+      rw [lintegral_const_mul _ (by fun_prop), ih (fun j ↦ hf j.succ)]
+    simp_rw [hinner]
+    rw [lintegral_mul_const _ (hf 0), Fin.prod_univ_succ]
+
+private lemma measure_pi_withDensity {d : ℕ} (f : Fin d → ℝ → ℝ≥0∞)
+    (hf : ∀ i, Measurable (f i)) (hfin : ∀ i, SigmaFinite (volume.withDensity (f i))) :
+    Measure.pi (fun i ↦ volume.withDensity (f i)) =
+      (volume : Measure (Fin d → ℝ)).withDensity (fun x ↦ ∏ i, f i (x i)) := by
+  refine Measure.pi_eq fun s hs ↦ ?_
+  rw [withDensity_apply _ (MeasurableSet.univ_pi hs)]
+  have hcongr : ∫⁻ x in Set.pi Set.univ s, (∏ i, f i (x i)) ∂volume =
+      ∫⁻ x : Fin d → ℝ, (∏ i, (s i).indicator (f i) (x i))
+        ∂(Measure.pi fun _ ↦ volume) := by
+    rw [← lintegral_indicator (MeasurableSet.univ_pi hs), volume_pi]
+    refine lintegral_congr fun x ↦ ?_
+    by_cases hx : x ∈ Set.pi Set.univ s
+    · rw [Set.indicator_of_mem hx]
+      exact Finset.prod_congr rfl fun i _ ↦ (Set.indicator_of_mem (hx i (Set.mem_univ i)) _).symm
+    · rw [Set.indicator_of_notMem hx]
+      simp only [Set.mem_pi, Set.mem_univ, forall_true_left, not_forall] at hx
+      obtain ⟨i, hi⟩ := hx
+      exact (Finset.prod_eq_zero (Finset.mem_univ i) (Set.indicator_of_notMem hi _)).symm
+  rw [hcongr, lintegral_fin_prod (fun i ↦ (hf i).indicator (hs i))]
+  exact Finset.prod_congr rfl fun i _ ↦ by
+    rw [lintegral_indicator (hs i), withDensity_apply _ (hs i)]
+
+private lemma measure_pi_restrict_univ_pi {d : ℕ} (μ : Fin d → Measure ℝ)
+    [∀ i, IsFiniteMeasure (μ i)] (s : Fin d → Set ℝ) :
+    (Measure.pi μ).restrict (Set.pi Set.univ s) = Measure.pi fun i ↦ (μ i).restrict (s i) := by
+  refine (Measure.pi_eq fun t ht ↦ ?_).symm
+  rw [Measure.restrict_apply (MeasurableSet.univ_pi ht)]
+  have hinter : Set.pi Set.univ t ∩ Set.pi Set.univ s = Set.pi Set.univ fun i ↦ t i ∩ s i := by
+    ext x; simp [forall_and]
+  rw [hinter, Measure.pi_pi]
+  exact Finset.prod_congr rfl fun i _ ↦ (Measure.restrict_apply (ht i)).symm
+
+private lemma scaledFellerMeasure_restrict_Ioi (α x₀ t : ℝ) :
+    (scaledFellerMeasure α x₀ t).restrict (Set.Ioi 0) =
+      volume.withDensity (fun z ↦ ENNReal.ofReal (scaledFellerContDensity α x₀ t z)) := by
+  rw [scaledFellerMeasure_def, Measure.restrict_add, Measure.restrict_smul]
+  have hdirac : (Measure.dirac (0 : ℝ)).restrict (Set.Ioi 0) = 0 :=
+    Measure.restrict_eq_zero.mpr (by simp)
+  rw [hdirac, smul_zero, zero_add, restrict_withDensity measurableSet_Ioi,
+    Measure.restrict_restrict measurableSet_Ioi, Set.inter_self,
+    ← withDensity_indicator measurableSet_Ioi]
+  congr 1; ext z
+  by_cases hz0 : 0 < z
+  · simp [hz0]
+  · simp [hz0, scaledFellerContDensity_of_nonpos α x₀ t (not_lt.mp hz0)]
+
+private lemma scaledFellerLimitMeasure_restrict_Ioi (α x₀ : ℝ) :
+    (scaledFellerLimitMeasure α x₀).restrict (Set.Ioi 0) =
+      volume.withDensity (fun z ↦ ENNReal.ofReal (scaledFellerLimitContDensity α x₀ z)) := by
+  rw [scaledFellerLimitMeasure_def, Measure.restrict_add, Measure.restrict_smul]
+  have hdirac : (Measure.dirac (0 : ℝ)).restrict (Set.Ioi 0) = 0 :=
+    Measure.restrict_eq_zero.mpr (by simp)
+  rw [hdirac, smul_zero, zero_add, restrict_withDensity measurableSet_Ioi,
+    Measure.restrict_restrict measurableSet_Ioi, Set.inter_self,
+    ← withDensity_indicator measurableSet_Ioi]
+  congr 1; ext z
+  by_cases hz0 : 0 < z
+  · simp [hz0]
+  · have hvan : scaledFellerLimitContDensity α x₀ z = 0 := by
+      simp [scaledFellerLimitContDensity_def, hz0]
+    simp [hz0, hvan]
+
+private lemma scaledFellerContDensity_nonneg (α : ℝ) {x₀ t : ℝ} (hx₀ : 0 ≤ x₀) (ht : 0 < t)
+    (z : ℝ) : 0 ≤ scaledFellerContDensity α x₀ t z := by
+  rw [scaledFellerContDensity_def]
+  exact mul_nonneg (Real.exp_pos _).le (fellerContDensity_nonneg α hx₀ ht _)
+
+private lemma scaledFellerLimitContDensity_nonneg {α x₀ : ℝ} (hα : 0 < α) (hx₀ : 0 ≤ x₀)
+    (z : ℝ) : 0 ≤ scaledFellerLimitContDensity α x₀ z := by
+  rw [scaledFellerLimitContDensity_def]
+  split_ifs with hz
+  · exact tsum_nonneg fun l ↦ by rw [fellerMixtureTerm_apply]; positivity
+  · exact le_rfl
+
+/-- Explicit interior Lebesgue density of the pre-critical leading-order measure
+`leadingOrderPreMeasure α t x₀` (Eq. (12), first branch): on the open positive orthant
+`{z : Fin d → ℝ | ∀ i, 0 < z i}`, its restriction has density
+`∏ i, scaledFellerContDensity α (x₀ i) t (z i)` with respect to Lebesgue measure. -/
+theorem leadingOrderPreMeasure_restrict_posOrthant {d : ℕ} (α : ℝ) {t : ℝ} (ht : 0 < t)
+    {x₀ : Fin d → ℝ} (hx₀ : ∀ i, 0 ≤ x₀ i) :
+    (leadingOrderPreMeasure α t x₀).restrict {z : Fin d → ℝ | ∀ i, 0 < z i} =
+      (volume.restrict {z : Fin d → ℝ | ∀ i, 0 < z i}).withDensity
+        (fun z ↦ ENNReal.ofReal (∏ i : Fin d, scaledFellerContDensity α (x₀ i) t (z i))) := by
+  have hprob : ∀ i, IsProbabilityMeasure (scaledFellerMeasure α (x₀ i) t) :=
+    fun i ↦ isProbabilityMeasure_scaledFellerMeasure α (hx₀ i) ht
+  have hS_eq : {z : Fin d → ℝ | ∀ i, 0 < z i} = Set.pi Set.univ (fun _ : Fin d ↦ Set.Ioi 0) := by
+    ext z; simp
+  have hS_meas : MeasurableSet {z : Fin d → ℝ | ∀ i, 0 < z i} := by
+    rw [hS_eq]; exact MeasurableSet.univ_pi fun _ ↦ measurableSet_Ioi
+  rw [leadingOrderPreMeasure_def, hS_eq, measure_pi_restrict_univ_pi]
+  simp_rw [scaledFellerMeasure_restrict_Ioi]
+  have hfin : ∀ i : Fin d,
+      SigmaFinite (volume.withDensity fun z ↦
+        ENNReal.ofReal (scaledFellerContDensity α (x₀ i) t z)) :=
+    fun i ↦ by rw [← scaledFellerMeasure_restrict_Ioi]; infer_instance
+  rw [measure_pi_withDensity _
+    (fun i ↦ (measurable_scaledFellerContDensity α (x₀ i) t).ennreal_ofReal) hfin, ← hS_eq,
+    ← withDensity_indicator hS_meas]
+  congr 1; ext z
+  by_cases hzS : z ∈ {z : Fin d → ℝ | ∀ i, 0 < z i}
+  · have hprod : (∏ i : Fin d, ENNReal.ofReal (scaledFellerContDensity α (x₀ i) t (z i))) =
+        ENNReal.ofReal (∏ i : Fin d, scaledFellerContDensity α (x₀ i) t (z i)) :=
+      (ENNReal.ofReal_prod_of_nonneg fun i _ ↦
+        scaledFellerContDensity_nonneg α (hx₀ i) ht (z i)).symm
+    simp [hzS, hprod]
+  · simp only [Set.mem_ofPred_eq, not_forall, not_lt] at hzS
+    obtain ⟨i, hi⟩ := hzS
+    have hzero : scaledFellerContDensity α (x₀ i) t (z i) = 0 :=
+      scaledFellerContDensity_of_nonpos α (x₀ i) t hi
+    have hprod0 : (∏ j : Fin d, ENNReal.ofReal (scaledFellerContDensity α (x₀ j) t (z j))) = 0 :=
+      Finset.prod_eq_zero (Finset.mem_univ i) (by simp [hzero])
+    have hzS' : z ∉ {z : Fin d → ℝ | ∀ j, 0 < z j} := by
+      intro hmem; exact absurd (hmem i) (not_lt.mpr hi)
+    simp [hzS', hprod0]
+
+/-- Integral representation on the open positive orthant for `leadingOrderPreMeasure`: for `0 < t`,
+`0 ≤ x₀ i`, and any `g : (Fin d → ℝ) → ℝ`, integrating `g` over
+`{z | ∀ i, 0 < z i}` against `leadingOrderPreMeasure α t x₀` equals integrating
+`(∏ i, scaledFellerContDensity α (x₀ i) t (z i)) * g z` against Lebesgue measure. -/
+theorem integral_leadingOrderPreMeasure_posOrthant {d : ℕ} (α : ℝ) {t : ℝ} (ht : 0 < t)
+    {x₀ : Fin d → ℝ} (hx₀ : ∀ i, 0 ≤ x₀ i) (g : (Fin d → ℝ) → ℝ) :
+    ∫ z in {z : Fin d → ℝ | ∀ i, 0 < z i}, g z ∂(leadingOrderPreMeasure α t x₀) =
+      ∫ z in {z : Fin d → ℝ | ∀ i, 0 < z i},
+        (∏ i : Fin d, scaledFellerContDensity α (x₀ i) t (z i)) * g z := by
+  have hdens_meas : Measurable (fun z : Fin d → ℝ ↦
+      ∏ i : Fin d, scaledFellerContDensity α (x₀ i) t (z i)) :=
+    Finset.measurable_prod Finset.univ fun i _ ↦
+      (measurable_scaledFellerContDensity α (x₀ i) t).comp (continuous_apply i).measurable
+  have htop : ∀ᵐ z ∂(volume.restrict {z : Fin d → ℝ | ∀ i, 0 < z i}),
+      ENNReal.ofReal (∏ i : Fin d, scaledFellerContDensity α (x₀ i) t (z i)) < ⊤ :=
+    ae_of_all _ fun _ ↦ ENNReal.ofReal_lt_top
+  rw [leadingOrderPreMeasure_restrict_posOrthant α ht hx₀,
+    integral_withDensity_eq_integral_toReal_smul hdens_meas.ennreal_ofReal htop]
+  refine setIntegral_congr_fun (measurableSet_pi_lt_helper (d := d)) fun z _ ↦ ?_
+  · rw [smul_eq_mul, ENNReal.toReal_ofReal (Finset.prod_nonneg fun i _ ↦
+      scaledFellerContDensity_nonneg α (hx₀ i) ht (z i))]
+where
+  measurableSet_pi_lt_helper {d : ℕ} :
+      MeasurableSet {z : Fin d → ℝ | ∀ i, 0 < z i} := by
+    rw [show {z : Fin d → ℝ | ∀ i, 0 < z i} = Set.pi Set.univ (fun _ : Fin d ↦ Set.Ioi 0) by
+      ext z; simp]
+    exact MeasurableSet.univ_pi fun _ ↦ measurableSet_Ioi
+
+/-- Explicit interior Lebesgue density and Jacobian-determinant change of variables for the
+post-critical leading-order measure `leadingOrderPostMeasure α γ t tc x₀` (Eq. (12),
+second branch): on the open wedge `{z : Fin d → ℝ | ∀ i, 0 < (z ᵥ* exp (-((t - tc) • γ))) i}`,
+its restriction has density
+`det (exp (-((t - tc) • γ))) *`
+`∏ i, scaledFellerLimitContDensity α (x₀ i) ((z ᵥ* exp (-((t - tc) • γ))) i)`
+with respect to Lebesgue measure. -/
+theorem leadingOrderPostMeasure_restrict_openWedge {d : ℕ} {α : ℝ} (hα : 0 < α)
+    (γ : Matrix (Fin d) (Fin d) ℝ) (t tc : ℝ) {x₀ : Fin d → ℝ} (hx₀ : ∀ i, 0 ≤ x₀ i) :
+    let Pinv : Matrix (Fin d) (Fin d) ℝ := NormedSpace.exp (-((t - tc) • γ))
+    let openWedge : Set (Fin d → ℝ) := {z : Fin d → ℝ | ∀ i, 0 < (Matrix.vecMul z Pinv) i}
+    (leadingOrderPostMeasure α γ t tc x₀).restrict openWedge =
+      (volume.restrict openWedge).withDensity (fun z ↦
+        ENNReal.ofReal (Matrix.det Pinv *
+          ∏ i : Fin d, scaledFellerLimitContDensity α (x₀ i) ((Matrix.vecMul z Pinv) i))) := by
+  intro Pinv openWedge
+  set P : Matrix (Fin d) (Fin d) ℝ := NormedSpace.exp ((t - tc) • γ)
+  have hprob : ∀ i, IsProbabilityMeasure (scaledFellerLimitMeasure α (x₀ i)) :=
+    fun i ↦ isProbabilityMeasure_scaledFellerLimitMeasure hα (hx₀ i)
+  have hW_meas : MeasurableSet openWedge := by
+    have heq : openWedge = (fun z ↦ Matrix.vecMul z Pinv) ⁻¹'
+        Set.pi Set.univ (fun _ : Fin d ↦ Set.Ioi 0) := by
+      ext z; simp [openWedge]
+    rw [heq]
+    exact (MeasurableSet.univ_pi fun _ ↦ measurableSet_Ioi).preimage
+      (continuous_vecMul_const Pinv).measurable
+  have hPPinv : P * Pinv = 1 := Matrix.exp_mul_exp_neg ((t - tc) • γ)
+  have hA_eq : (fun zTilde ↦ Matrix.vecMul zTilde P) ⁻¹' openWedge =
+      Set.pi Set.univ (fun _ : Fin d ↦ Set.Ioi 0) := by
+    ext zTilde
+    simp [openWedge, Matrix.vecMul_vecMul, hPPinv]
+  rw [leadingOrderPostMeasure_def,
+    Measure.restrict_map (continuous_vecMul_const P).measurable hW_meas, hA_eq,
+    measure_pi_restrict_univ_pi]
+  simp_rw [scaledFellerLimitMeasure_restrict_Ioi]
+  have hfin : ∀ i : Fin d,
+      SigmaFinite (volume.withDensity fun z ↦
+        ENNReal.ofReal (scaledFellerLimitContDensity α (x₀ i) z)) :=
+    fun i ↦ by rw [← scaledFellerLimitMeasure_restrict_Ioi]; infer_instance
+  rw [measure_pi_withDensity _
+    (fun i ↦ (measurable_scaledFellerLimitContDensity α (x₀ i)).ennreal_ofReal) hfin]
+  let L : (Fin d → ℝ) →ₗ[ℝ] (Fin d → ℝ) := Matrix.toLin' Pᵀ
+  have hL_apply : ∀ zTilde : Fin d → ℝ, L zTilde = Matrix.vecMul zTilde P := fun zTilde ↦ by
+    ext j
+    dsimp only [L]
+    rw [Matrix.toLin'_apply]
+    simp only [Matrix.mulVec, Matrix.vecMul, dotProduct, Matrix.transpose_apply]
+    exact Finset.sum_congr rfl fun i _ ↦ mul_comm _ _
+  have hdet_inv : P.det * Pinv.det = 1 := by
+    rw [← Matrix.det_mul, hPPinv, Matrix.det_one]
+  have hdet_pos : 0 < Pinv.det := (det_exp_neg_sub_smul γ t tc).2
+  have hL_det_ne : LinearMap.det L ≠ 0 := by
+    rw [show L = Matrix.toLin' Pᵀ from rfl, LinearMap.det_toLin', Matrix.det_transpose]
+    exact left_ne_zero_of_mul_eq_one hdet_inv
+  have hL_det_inv_abs : |(LinearMap.det L)⁻¹| = Pinv.det := by
+    have hinv : (LinearMap.det L)⁻¹ = Pinv.det := by
+      rw [show L = Matrix.toLin' Pᵀ from rfl, LinearMap.det_toLin', Matrix.det_transpose]
+      exact inv_eq_of_mul_eq_one_right hdet_inv
+    rw [hinv, abs_of_pos hdet_pos]
+  have hvol_map : Measure.map (fun zTilde ↦ Matrix.vecMul zTilde P) volume =
+      ENNReal.ofReal Pinv.det • (volume : Measure (Fin d → ℝ)) := by
+    rw [show (fun zTilde ↦ Matrix.vecMul zTilde P) = L from funext fun z ↦ (hL_apply z).symm,
+      Measure.map_linearMap_addHaar_eq_smul_addHaar volume hL_det_ne, hL_det_inv_abs]
+  ext A hA
+  rw [Measure.map_apply (continuous_vecMul_const P).measurable hA,
+    withDensity_apply _ ((continuous_vecMul_const P).measurable hA),
+    ← withDensity_indicator hW_meas, withDensity_apply _ hA,
+    ← lintegral_indicator ((continuous_vecMul_const P).measurable hA), ← lintegral_indicator hA]
+  have hpre_eq : ((fun zTilde ↦ Matrix.vecMul zTilde P) ⁻¹' A).indicator
+      (fun zTilde ↦
+        ∏ i : Fin d, ENNReal.ofReal (scaledFellerLimitContDensity α (x₀ i) (zTilde i))) =
+      fun zTilde ↦ A.indicator
+        (fun z ↦ ∏ i : Fin d, ENNReal.ofReal
+          (scaledFellerLimitContDensity α (x₀ i) ((Matrix.vecMul z Pinv) i)))
+        (Matrix.vecMul zTilde P) := by
+    ext zTilde
+    by_cases hz : Matrix.vecMul zTilde P ∈ A
+    · have hm : zTilde ∈ (fun zTilde ↦ Matrix.vecMul zTilde P) ⁻¹' A := hz
+      rw [Set.indicator_of_mem hm, Set.indicator_of_mem hz,
+        vecMul_vecMul_exp_neg_sub_smul γ t tc zTilde]
+    · have hm : zTilde ∉ (fun zTilde ↦ Matrix.vecMul zTilde P) ⁻¹' A := hz
+      rw [Set.indicator_of_notMem hm, Set.indicator_of_notMem hz]
+  rw [hpre_eq]
+  have hmeas_ind : Measurable (A.indicator fun z : Fin d → ℝ ↦
+      ∏ i : Fin d, ENNReal.ofReal
+        (scaledFellerLimitContDensity α (x₀ i) ((Matrix.vecMul z Pinv) i))) := by
+    refine Measurable.indicator (Finset.measurable_prod Finset.univ fun i _ ↦ ?_) hA
+    exact ((measurable_scaledFellerLimitContDensity α (x₀ i)).comp
+      ((continuous_apply i).comp (continuous_vecMul_const Pinv)).measurable).ennreal_ofReal
+  rw [← lintegral_map hmeas_ind (continuous_vecMul_const P).measurable, hvol_map,
+    lintegral_smul_measure, smul_eq_mul, ← lintegral_const_mul _ hmeas_ind]
+  refine lintegral_congr fun z ↦ ?_
+  by_cases hzA : z ∈ A
+  · by_cases hzW : z ∈ openWedge
+    · have hprod : ENNReal.ofReal (Pinv.det *
+          ∏ i : Fin d, scaledFellerLimitContDensity α (x₀ i) ((Matrix.vecMul z Pinv) i)) =
+          ENNReal.ofReal Pinv.det *
+            ∏ i : Fin d, ENNReal.ofReal
+              (scaledFellerLimitContDensity α (x₀ i) ((Matrix.vecMul z Pinv) i)) := by
+        rw [ENNReal.ofReal_mul hdet_pos.le,
+          ENNReal.ofReal_prod_of_nonneg fun i _ ↦
+            scaledFellerLimitContDensity_nonneg hα (hx₀ i) _]
+      simp [hzA, hzW, hprod]
+    · simp only [openWedge, Set.mem_ofPred_eq, not_forall, not_lt] at hzW
+      obtain ⟨i, hi⟩ := hzW
+      have hvan : scaledFellerLimitContDensity α (x₀ i) ((Matrix.vecMul z Pinv) i) = 0 := by
+        simp [scaledFellerLimitContDensity_def, not_lt.mpr hi]
+      have hprod0 : (∏ j : Fin d, ENNReal.ofReal
+          (scaledFellerLimitContDensity α (x₀ j) ((Matrix.vecMul z Pinv) j))) = 0 :=
+        Finset.prod_eq_zero (Finset.mem_univ i) (by simp [hvan])
+      have hzW' : z ∉ openWedge := by
+        intro hmem; exact absurd (hmem i) (not_lt.mpr hi)
+      simp [hzA, hzW', hprod0]
+  · simp [hzA]
+
+/-- Integral representation on the open wedge interior for `leadingOrderPostMeasure`: for `0 < α`,
+`0 ≤ x₀ i`, and any `g : (Fin d → ℝ) → ℝ`, integrating `g` over the open wedge
+`{z | ∀ i, 0 < (z ᵥ* exp (-((t - tc) • γ))) i}` against `leadingOrderPostMeasure α γ t tc x₀`
+equals integrating `det (exp (-((t - tc) • γ))) * (∏ i, scaledFellerLimitContDensity α (x₀ i)
+((z ᵥ* exp (-((t - tc) • γ))) i)) * g z` against Lebesgue measure (Eq. (12), second
+branch). -/
+theorem integral_leadingOrderPostMeasure_openWedge {d : ℕ} {α : ℝ} (hα : 0 < α)
+    (γ : Matrix (Fin d) (Fin d) ℝ) (t tc : ℝ) {x₀ : Fin d → ℝ} (hx₀ : ∀ i, 0 ≤ x₀ i)
+    (g : (Fin d → ℝ) → ℝ) :
+    let Pinv : Matrix (Fin d) (Fin d) ℝ := NormedSpace.exp (-((t - tc) • γ))
+    let openWedge : Set (Fin d → ℝ) := {z : Fin d → ℝ | ∀ i, 0 < (Matrix.vecMul z Pinv) i}
+    ∫ z in openWedge, g z ∂(leadingOrderPostMeasure α γ t tc x₀) =
+      ∫ z in openWedge,
+        (Matrix.det Pinv *
+          ∏ i : Fin d, scaledFellerLimitContDensity α (x₀ i) ((Matrix.vecMul z Pinv) i)) * g z := by
+  intro Pinv openWedge
+  have hW_meas : MeasurableSet openWedge := by
+    have heq : openWedge = (fun z ↦ Matrix.vecMul z Pinv) ⁻¹'
+        Set.pi Set.univ (fun _ : Fin d ↦ Set.Ioi 0) := by
+      ext z; simp [openWedge]
+    rw [heq]
+    exact (MeasurableSet.univ_pi fun _ ↦ measurableSet_Ioi).preimage
+      (continuous_vecMul_const Pinv).measurable
+  have hdens_meas : Measurable (fun z : Fin d → ℝ ↦
+      Matrix.det Pinv *
+        ∏ i : Fin d, scaledFellerLimitContDensity α (x₀ i) ((Matrix.vecMul z Pinv) i)) :=
+    measurable_const.mul (Finset.measurable_prod Finset.univ fun i _ ↦
+      (measurable_scaledFellerLimitContDensity α (x₀ i)).comp
+        ((continuous_apply i).comp (continuous_vecMul_const Pinv)).measurable)
+  have htop : ∀ᵐ z ∂(volume.restrict openWedge),
+      ENNReal.ofReal (Matrix.det Pinv *
+        ∏ i : Fin d, scaledFellerLimitContDensity α (x₀ i) ((Matrix.vecMul z Pinv) i)) < ⊤ :=
+    ae_of_all _ fun _ ↦ ENNReal.ofReal_lt_top
+  rw [leadingOrderPostMeasure_restrict_openWedge hα γ t tc hx₀,
+    integral_withDensity_eq_integral_toReal_smul hdens_meas.ennreal_ofReal htop]
+  refine setIntegral_congr_fun hW_meas fun z _ ↦ ?_
+  rw [smul_eq_mul, ENNReal.toReal_ofReal (mul_nonneg (det_exp_neg_sub_smul γ t tc).2.le
+    (Finset.prod_nonneg fun i _ ↦ scaledFellerLimitContDensity_nonneg hα (hx₀ i) _))]
+
 end LeadingOrderMeasures
 
 /-! ## Section 2: Parent-Independent Mutation Generator Example and Erratum 2 Counterexample -/
@@ -331,11 +683,11 @@ noncomputable def parentIndepMutationGenerator {d : ℕ} (p : Fin d → ℝ) : M
 
 /-- Definitional expansion of `parentIndepMutationGenerator`. -/
 theorem parentIndepMutationGenerator_def {d : ℕ} (p : Fin d → ℝ) :
-    parentIndepMutationGenerator p = Matrix.of fun i j ↦ p j - if i = j then 1 else 0 := rfl
+    parentIndepMutationGenerator p = Matrix.of fun i j ↦ p j - if i = j then 1 else 0 := by rfl
 
 @[simp, grind =] theorem parentIndepMutationGenerator_apply {d : ℕ} (p : Fin d → ℝ)
     (i j : Fin d) :
-    parentIndepMutationGenerator p i j = p j - if i = j then 1 else 0 := rfl
+    parentIndepMutationGenerator p i j = p j - if i = j then 1 else 0 := by rfl
 
 /-- When `p` is a probability vector (`0 ≤ p j` and `∑ j, p j = 1`),
 `parentIndepMutationGenerator p` is a normalized mutation generator. -/
@@ -452,10 +804,10 @@ noncomputable def symmTwoAlleleGenerator : Matrix (Fin 2) (Fin 2) ℝ :=
 /-- Definitional expansion of `symmTwoAlleleGenerator`. -/
 theorem symmTwoAlleleGenerator_def :
     symmTwoAlleleGenerator =
-      Matrix.of fun i j ↦ if i = j then -(1 / 2 : ℝ) else (1 / 2 : ℝ) := rfl
+      Matrix.of fun i j ↦ if i = j then -(1 / 2 : ℝ) else (1 / 2 : ℝ) := by rfl
 
 @[simp, grind =] theorem symmTwoAlleleGenerator_apply (i j : Fin 2) :
-    symmTwoAlleleGenerator i j = if i = j then -(1 / 2 : ℝ) else (1 / 2 : ℝ) := rfl
+    symmTwoAlleleGenerator i j = if i = j then -(1 / 2 : ℝ) else (1 / 2 : ℝ) := by rfl
 
 /-- `symmTwoAlleleGenerator` coincides with `parentIndepMutationGenerator (fun _ ↦ 1 / 2)`.
 -/
@@ -615,7 +967,7 @@ end ParentIndepExample
 section AsymptoticComparison
 
 /-- Pre-critical fixed-time $\mathcal{O}(\theta)$ Laplace-transform approximation
-(`\label{prop:leadingOrder}`, first branch): for any `α : ℝ`, Markov
+(Proposition 1, Eq. (12), first branch): for any `α : ℝ`, Markov
 generator `Q`, fixed `0 < t`, and nonnegative `φ, x₀`, the difference between the exact Laplace
 transform `exactBranchingLT α (mutationRateMatrix θ Q) t φ x₀` and the Laplace transform of
 `leadingOrderPreMeasure α t x₀` is `=O[𝓝[>] 0] id`. -/
@@ -645,7 +997,7 @@ theorem isBigO_exactBranchingLT_sub_leadingOrderPreMeasure {d : ℕ} (α : ℝ)
     _ = x₀ i * (t / 2 * (∑ j, |Q i j|) * maxCoord φ) * θ := by ring
 
 /-- Post-critical $\mathcal{O}(\theta |\log\theta|)$ Laplace-transform approximation (repaired
-`\label{prop:leadingOrder}`, second branch): for any `0 < α`, Markov
+Proposition 1, Eq. (12), second branch): for any `0 < α`, Markov
 generator `Q`, nonnegative `φ, x₀`, and any time schedule `t : ℝ → ℝ` satisfying
 `criticalTime α θ ≤ t θ` on `θ ∈ (0, 1 / 2)` (including both `t θ = criticalTime α θ + s` and
 mutation-timescale `t θ = criticalTime α θ + u / θ`), the Laplace-transform error between
@@ -694,6 +1046,107 @@ theorem isBigO_exactBranchingLT_sub_leadingOrderPostMeasure {d : ℕ} {α : ℝ}
   exact mul_le_mul_of_nonneg_left
     (backwardCharInit_postCritical_approx_bound hα hQ hθ_e1 htc_le hφ i) (hx₀ i)
 
+/-- Pre-critical $\mathcal{O}(\theta)$ Laplace-transform approximation directly for any
+measure-valued solution `ν θ` to the forward Kolmogorov equation starting at `Measure.dirac x₀`:
+combines `integral_exp_neg_eq_exactBranchingLT_of_forward` with
+`isBigO_exactBranchingLT_sub_leadingOrderPreMeasure`. -/
+theorem isBigO_forwardMeasure_LT_sub_leadingOrderPreMeasure {d : ℕ} (α : ℝ)
+    {Q : Matrix (Fin d) (Fin d) ℝ} (hQ : Q.IsMarkovGenerator) {t : ℝ} (ht : 0 < t)
+    {φ x₀ : EuclideanSpace ℝ (Fin d)} (hφ : ∀ i, 0 ≤ φ i) (hx₀ : ∀ i, 0 ≤ x₀ i)
+    (ν : ℝ → ℝ → Measure (Fin d → ℝ))
+    (hν_ev : ∀ᶠ θ in 𝓝[>] (0 : ℝ),
+      ν θ 0 = Measure.dirac (fun i ↦ x₀ i) ∧
+      ContinuousOn
+        (fun s ↦ ∫ z, Real.exp (-dotProduct (fun i ↦
+          backwardCharCurve α (mutationRateMatrix θ Q) t φ s i) z) ∂(ν θ s))
+        (Set.Icc 0 t) ∧
+      (∀ s ∈ Set.Ioo 0 t,
+        ∃ D : ℝ × (Fin d → ℝ) →L[ℝ] ℝ,
+          HasFDerivAt
+            (Function.uncurry fun r (psi : Fin d → ℝ) ↦
+              ∫ z, Real.exp (-dotProduct psi z) ∂(ν θ r))
+            D (s, fun i ↦ backwardCharCurve α (mutationRateMatrix θ Q) t φ s i)) ∧
+      (∀ s ∈ Set.Ioo 0 t,
+        let ψs : Fin d → ℝ := fun i ↦ backwardCharCurve α (mutationRateMatrix θ Q) t φ s i
+        HasDerivAt (fun r ↦ ∫ z, Real.exp (-dotProduct ψs z) ∂(ν θ r))
+          (∫ z, scaledBranchingGen α s (mutationRateMatrix θ Q)
+            (fun w ↦ Real.exp (-dotProduct ψs w)) z ∂(ν θ s)) s) ∧
+      (∀ s ∈ Set.Ioo 0 t, ∀ j : Fin d,
+        let ψs : Fin d → ℝ := fun i ↦ backwardCharCurve α (mutationRateMatrix θ Q) t φ s i
+        coordPartial j (fun psi ↦ ∫ z, Real.exp (-dotProduct psi z) ∂(ν θ s)) ψs =
+          ∫ z, (-z j) * Real.exp (-dotProduct ψs z) ∂(ν θ s)) ∧
+      (∀ s ∈ Set.Ioo 0 t, ∀ j : Fin d,
+        let ψs : Fin d → ℝ := fun i ↦ backwardCharCurve α (mutationRateMatrix θ Q) t φ s i
+        Integrable (fun z ↦ (-z j) * Real.exp (-dotProduct ψs z)) (ν θ s))) :
+    (fun θ ↦
+      (∫ z, Real.exp (-∑ i, φ i * z i) ∂(ν θ t)) -
+        ∫ z, Real.exp (-∑ i, φ i * z i) ∂(leadingOrderPreMeasure α t x₀)) =O[𝓝[>] 0] id := by
+  have hbase := isBigO_exactBranchingLT_sub_leadingOrderPreMeasure α hQ ht hφ hx₀
+  refine hbase.congr' ?_ (EventuallyEq.refl _ _)
+  filter_upwards [self_mem_nhdsWithin, hν_ev] with θ (hθ : 0 < θ) hν
+  obtain ⟨h0, hcont, hfderiv, hfwd, hd1, hint⟩ := hν
+  have hγ : (mutationRateMatrix θ Q).IsMarkovGenerator :=
+    isMarkovGenerator_mutationRateMatrix hθ.le hQ
+  have hlt := integral_exp_neg_eq_exactBranchingLT_of_forward α hγ ht.le hφ (ν θ) h0 hcont
+    hfderiv hfwd hd1 hint
+  have hdot : (fun z : Fin d → ℝ ↦ Real.exp (-∑ i, φ i * z i)) =
+      fun z ↦ Real.exp (-dotProduct (fun i ↦ φ i) z) := by
+    ext z; rfl
+  rw [hdot, hlt]
+
+/-- Post-critical $\mathcal{O}(\theta |\log\theta|)$ Laplace-transform approximation directly for
+any measure-valued solution `ν θ` to the forward Kolmogorov equation starting at
+`Measure.dirac x₀`: combines `integral_exp_neg_eq_exactBranchingLT_of_forward` with
+`isBigO_exactBranchingLT_sub_leadingOrderPostMeasure`. -/
+theorem isBigO_forwardMeasure_LT_sub_leadingOrderPostMeasure {d : ℕ} {α : ℝ} (hα : 0 < α)
+    {Q : Matrix (Fin d) (Fin d) ℝ} (hQ : Q.IsMarkovGenerator) {t : ℝ → ℝ}
+    (ht : ∀ θ ∈ Set.Ioo 0 (1 / 2), criticalTime α θ ≤ t θ)
+    {φ x₀ : EuclideanSpace ℝ (Fin d)} (hφ : ∀ i, 0 ≤ φ i) (hx₀ : ∀ i, 0 ≤ x₀ i)
+    (ν : ℝ → ℝ → Measure (Fin d → ℝ))
+    (hν_ev : ∀ᶠ θ in 𝓝[>] (0 : ℝ),
+      ν θ 0 = Measure.dirac (fun i ↦ x₀ i) ∧
+      ContinuousOn
+        (fun s ↦ ∫ z, Real.exp (-dotProduct (fun i ↦
+          backwardCharCurve α (mutationRateMatrix θ Q) (t θ) φ s i) z) ∂(ν θ s))
+        (Set.Icc 0 (t θ)) ∧
+      (∀ s ∈ Set.Ioo 0 (t θ),
+        ∃ D : ℝ × (Fin d → ℝ) →L[ℝ] ℝ,
+          HasFDerivAt
+            (Function.uncurry fun r (psi : Fin d → ℝ) ↦
+              ∫ z, Real.exp (-dotProduct psi z) ∂(ν θ r))
+            D (s, fun i ↦ backwardCharCurve α (mutationRateMatrix θ Q) (t θ) φ s i)) ∧
+      (∀ s ∈ Set.Ioo 0 (t θ),
+        let ψs : Fin d → ℝ := fun i ↦ backwardCharCurve α (mutationRateMatrix θ Q) (t θ) φ s i
+        HasDerivAt (fun r ↦ ∫ z, Real.exp (-dotProduct ψs z) ∂(ν θ r))
+          (∫ z, scaledBranchingGen α s (mutationRateMatrix θ Q)
+            (fun w ↦ Real.exp (-dotProduct ψs w)) z ∂(ν θ s)) s) ∧
+      (∀ s ∈ Set.Ioo 0 (t θ), ∀ j : Fin d,
+        let ψs : Fin d → ℝ := fun i ↦ backwardCharCurve α (mutationRateMatrix θ Q) (t θ) φ s i
+        coordPartial j (fun psi ↦ ∫ z, Real.exp (-dotProduct psi z) ∂(ν θ s)) ψs =
+          ∫ z, (-z j) * Real.exp (-dotProduct ψs z) ∂(ν θ s)) ∧
+      (∀ s ∈ Set.Ioo 0 (t θ), ∀ j : Fin d,
+        let ψs : Fin d → ℝ := fun i ↦ backwardCharCurve α (mutationRateMatrix θ Q) (t θ) φ s i
+        Integrable (fun z ↦ (-z j) * Real.exp (-dotProduct ψs z)) (ν θ s))) :
+    (fun θ ↦
+      (∫ z, Real.exp (-∑ i, φ i * z i) ∂(ν θ (t θ))) -
+        ∫ z, Real.exp (-∑ i, φ i * z i) ∂(leadingOrderPostMeasure α (mutationRateMatrix θ Q)
+          (t θ) (criticalTime α θ) x₀)) =O[𝓝[>] 0] (fun θ ↦ θ * |Real.log θ|) := by
+  have hbase := isBigO_exactBranchingLT_sub_leadingOrderPostMeasure hα hQ ht hφ hx₀
+  refine hbase.congr' ?_ (EventuallyEq.refl _ _)
+  filter_upwards [Ioo_mem_nhdsGT (by norm_num : (0 : ℝ) < 1 / 2), hν_ev] with θ hθ hν
+  obtain ⟨h0, hcont, hfderiv, hfwd, hd1, hint⟩ := hν
+  have hγ : (mutationRateMatrix θ Q).IsMarkovGenerator :=
+    isMarkovGenerator_mutationRateMatrix hθ.1.le hQ
+  have htc_pos : 0 < criticalTime α θ :=
+    criticalTime_pos hα ⟨hθ.1, hθ.2.trans (by norm_num)⟩
+  have ht_nn : 0 ≤ t θ := htc_pos.le.trans (ht θ hθ)
+  have hlt := integral_exp_neg_eq_exactBranchingLT_of_forward α hγ ht_nn hφ (ν θ) h0 hcont
+    hfderiv hfwd hd1 hint
+  have hdot : (fun z : Fin d → ℝ ↦ Real.exp (-∑ i, φ i * z i)) =
+      fun z ↦ Real.exp (-dotProduct (fun i ↦ φ i) z) := by
+    ext z; rfl
+  rw [hdot, hlt]
+
 private lemma symmTwoAllele_lt_diff_lower {θ : ℝ} (hθ_pos : 0 < θ) (hθ_10000 : θ < 1 / 10000)
     (hθ_e2 : θ < Real.exp (-2)) :
     let Q := symmTwoAlleleGenerator
@@ -705,7 +1158,8 @@ private lemma symmTwoAllele_lt_diff_lower {θ : ℝ} (hθ_pos : 0 < θ) (hθ_100
         ∫ z, Real.exp (-∑ i, φ i * z i) ∂(leadingOrderPostMeasure 1 (mutationRateMatrix θ Q)
           (tc + 1) tc x₀)| := by
   intro Q x₀ φ tc
-  have hQ : Q.IsMarkovGenerator := isNormalizedMutationGenerator_symmTwoAlleleGenerator.1
+  have hQ : Q.IsMarkovGenerator :=
+    (isNormalizedMutationGenerator_iff.mp isNormalizedMutationGenerator_symmTwoAlleleGenerator).1
   have hφ : ∀ i : Fin 2, 0 ≤ φ i := fun i ↦ by fin_cases i <;> norm_num [φ]
   have hx₀ : ∀ i : Fin 2, 0 ≤ x₀ i := fun i ↦ by fin_cases i <;> norm_num [x₀]
   have hmaxφ : maxCoord φ = 2 := le_antisymm
@@ -767,7 +1221,7 @@ private lemma symmTwoAllele_lt_diff_lower {θ : ℝ} (hθ_pos : 0 < θ) (hθ_100
   have hc_exact_box : c_exact ∈ nonnegBox 2 2 :=
     hmaxφ ▸ backwardCharCurve_mem_box 1 hγ (by linarith) hφ ⟨htc_pos.le, htc_le_t⟩
   have hmax_ce : maxCoord c_exact ≤ 2 :=
-    maxCoord_le_of_forall_le (by norm_num) fun k ↦ (hc_exact_box k).2
+    maxCoord_le_of_forall_le (by norm_num) fun k ↦ (mem_nonnegBox.mp hc_exact_box k).2
   set u : ℝ := backwardCharInit 1 γ (tc + 1) φ 0
   set v : ℝ := c_approx 0 / (1 + c_approx 0 / 2)
   have hu_le_2 : u ≤ 2 := hmaxφ ▸ backwardCharInit_le_maxCoord 1 hγ (by linarith) hφ 0
@@ -824,7 +1278,7 @@ private lemma symmTwoAllele_lt_diff_lower {θ : ℝ} (hθ_pos : 0 < θ) (hθ_100
   set ψ₀ := backwardCharCurve 1 0 tc φ
   have hψ_diff : ∀ r ∈ Set.Icc 1 tc, ∀ j : Fin 2, |ψ₁ r j - ψ₀ r j| ≤ 1 / 12 := fun r hr j ↦ by
     have hb := backwardCharCurve_integratingFactor_bound 1 hθ_pos.le hQ htc_pos.le
-      (fun k ↦ (hc_exact_box k).1) hφ ⟨by linarith [hr.1], hr.2⟩ j
+      (fun k ↦ (mem_nonnegBox.mp hc_exact_box k).1) hφ ⟨by linarith [hr.1], hr.2⟩ j
     have hQj : ∑ k : Fin 2, |Q j k| = 1 := by
       fin_cases j <;> norm_num [Q, symmTwoAlleleGenerator_apply, Fin.sum_univ_two]
     rw [hQj, mul_one] at hb
@@ -835,21 +1289,25 @@ private lemma symmTwoAllele_lt_diff_lower {θ : ℝ} (hθ_pos : 0 < θ) (hθ_100
     linarith [hb, hce_diff j, hmid, hθ_10000, hθtc_small]
   obtain ⟨W, hW_cont, hW0, hW_ratio, hW_lower, hrep⟩ :=
     backwardCharCurve_integratingFactor_rep 1 hθ_pos.le hQ htc_pos.le
-      (fun k ↦ (hc_exact_box k).1) hφ 0
+      (fun k ↦ (mem_nonnegBox.mp hc_exact_box k).1) hφ 0
   have hu_eq_ψ₁ : u = ψ₁ 0 0 := by
     dsimp only [u, ψ₁]
     rw [backwardCharInit_def]
     exact congr_arg (fun vec : EuclideanSpace ℝ (Fin 2) ↦ vec 0)
       (backwardCharCurve_cocycle 1 hγ htc_pos.le htc_le_t hφ ⟨le_rfl, htc_pos.le⟩)
   have hrep0 := hrep 0 ⟨le_rfl, htc_pos.le⟩
-  rw [hW0, div_one, ← hu_eq_ψ₁] at hrep0
+  rw [hW0, div_one, ← hu_eq_ψ₁,
+    show (backwardCharCurve 1 0 tc φ 0).ofLp 0 = u₀ from
+      congr_arg (fun vec : EuclideanSpace ℝ (Fin 2) ↦ vec 0)
+        (backwardCharInit_def 1 0 tc φ).symm] at hrep0
   change u - u₀ = W tc * (c_exact 0 - φ 0) +
     (θ / 2) * ∫ s in (0 : ℝ)..tc, (W s / 1) * ∑ j : Fin 2, Q 0 j * ψ₁ s j at hrep0
   have hQψ : ∀ s : ℝ, (W s / 1) * ∑ j : Fin 2, Q 0 j * ψ₁ s j =
       W s * (-(1 / 2 : ℝ) * (ψ₁ s 0 - ψ₁ s 1)) :=
     fun s ↦ by simp [Fin.sum_univ_two, Q, symmTwoAlleleGenerator_apply]; ring
   simp_rw [hQψ] at hrep0
-  have hspec₁ := backwardCharCurve_spec 1 hγ htc_pos.le (fun k ↦ (hc_exact_box k).1)
+  have hspec₁ := isBackwardCharCurve_iff.mp
+    (backwardCharCurve_spec 1 hγ htc_pos.le (fun k ↦ (mem_nonnegBox.mp hc_exact_box k).1))
   have hint_cont : ContinuousOn (fun s ↦ W s * (-(1 / 2 : ℝ) * (ψ₁ s 0 - ψ₁ s 1)))
       (Set.Icc 0 tc) :=
     hW_cont.continuousOn.mul (continuousOn_const.mul
@@ -868,7 +1326,7 @@ private lemma symmTwoAllele_lt_diff_lower {θ : ℝ} (hθ_pos : 0 < θ) (hθ_100
       have hs_Icc : s ∈ Set.Icc 0 tc := ⟨hs.1.le, hs.2.trans (by linarith)⟩
       have hWs := hW_ratio 0 s le_rfl hs.1.le hs_Icc.2
       rw [hW0, div_one] at hWs
-      have hb := hspec₁.2.2.1 s hs_Icc
+      have hb := mem_nonnegBox.mp (hspec₁.2.2.1 s hs_Icc)
       rw [Real.norm_eq_abs, abs_mul, abs_of_pos hWs.1]
       refine (mul_le_of_le_one_left (abs_nonneg _) hWs.2).trans ?_
       rw [abs_mul, abs_of_neg (by norm_num : -(1 / 2 : ℝ) < 0)]
@@ -925,7 +1383,7 @@ private lemma symmTwoAllele_lt_diff_lower {θ : ℝ} (hθ_pos : 0 < θ) (hθ_100
     (abs_exp_neg_sub_exp_neg_ge hu_le_2 hv_le_2)
 
 /-- Counterexample to an $\mathcal{O}(\theta)$ post-critical remainder in
-`\label{prop:leadingOrder}` (`\label{approxFZ}`, second branch): for `d = 2`, `α = 1`,
+Proposition 1 (Eq. (12), second branch): for `d = 2`, `α = 1`,
 `Q = symmTwoAlleleGenerator` (`IsNormalizedMutationGenerator Q`), `x₀ = (1, 0)`,
 `φ = (2, 1)`, and `t θ = criticalTime 1 θ + 1 > criticalTime 1 θ`, the Laplace-transform
 difference between the exact branching process and `leadingOrderPostMeasure` is **not**

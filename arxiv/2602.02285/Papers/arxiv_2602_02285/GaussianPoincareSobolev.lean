@@ -26,7 +26,7 @@ import TauCeti.Probability.Distributions.Gaussian.Poincare
 # Gaussian Carriers, Efron–Stein, Poincaré, Sobolev Density, and Mollification
 
 This module formalizes the first part of the high-dimensional Gaussian functional analysis toolbox
-from `arXiv:2602.02285v1` under standard Lean axioms:
+from `arXiv:2602.02285v2` under standard Lean axioms:
 
 1. **Canonical Euclidean and Gaussian product carriers**: `E n = EuclideanSpace ℝ (Fin n)`,
    the product Gaussian measure `stdGaussianPi n` on `Fin n → ℝ`, the standard Gaussian measure

@@ -1,12 +1,14 @@
 # Analog Computing with Hybrid Couplers and Phase Shifters
 
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 ## Formalization Notes
 
-Two compiled-source discrepancies were observed while formalizing *Analog Computing with Hybrid Couplers and Phase Shifters* (`arXiv:2603.24604v1`, `main.tex`). Both have compiling counterexamples on genuine carriers in Lean and straightforward amended statements that leave all downstream theorems intact.
+Two compiled-source discrepancies were observed while formalizing *Analog Computing with Hybrid Couplers and Phase Shifters* (`arXiv:2603.24604v2`, `main.tex`). Both have compiling counterexamples on genuine carriers in Lean and straightforward amended statements that leave all downstream theorems intact.
 
 ### 1. Permutation Network Port-Connection Index Order (`main.tex:334`, Section III)
 
-- **Source location**: `main.tex`, line 334 (discussion following Definition 4 in Section III, `arXiv:2603.24604v1`).
+- **Source location**: `main.tex`, line 334 (discussion following Definition 4 in Section III, `arXiv:2603.24604v2`).
 - **Observed discrepancy**: Definition 4 defines a $2N$-port permutation network with scattering matrix
   $$\mathbf{S} = \begin{bmatrix} \mathbf{0}_N & \mathbf{P}^T \\ \mathbf{P} & \mathbf{0}_N \end{bmatrix},$$
   so that reflected output waves satisfy $\mathbf{b}_2 = \mathbf{S}_{21}\mathbf{a}_1 = \mathbf{P}\mathbf{a}_1$ and reflected input waves satisfy $\mathbf{b}_1 = \mathbf{S}_{12}\mathbf{a}_2 = \mathbf{P}^T\mathbf{a}_2$. Consistent with this formula, Eq. (10) and Fig. 2(e) depict port $1$ connected to port $6$ ($N + 2$) with $[\mathbf{P}]_{2,1} = 1$ (0-indexed `(1, 0)`) and $[\mathbf{P}]_{1,2} = 0$ (0-indexed `(0, 1)`). However, the prose at `main.tex:334` states that port $i$ and port $N+k$ are interconnected if and only if $[\mathbf{P}]_{i,k} = 1$, reversing the row and column indices relative to $\mathbf{S}_{21} = \mathbf{P}$.
@@ -15,7 +17,7 @@ Two compiled-source discrepancies were observed while formalizing *Analog Comput
 
 ### 2. Hybrid Coupler Phase Parameters in Necessity Proof (`main.tex:782`, Section IV.B)
 
-- **Source location**: `main.tex`, line 782 (Section IV.B, Proof of Necessity, `arXiv:2603.24604v1`).
+- **Source location**: `main.tex`, line 782 (Section IV.B, Proof of Necessity, `arXiv:2603.24604v2`).
 - **Observed discrepancy**: After factoring each subnetwork transmission matrix as $\bar{\mathbf{S}}_\ell = \mathbf{P}_{\ell,\mathrm{out}}\mathbf{D}_\ell\mathbf{P}_{\ell,\mathrm{in}}$ with each hybrid coupler block $\mathbf{D} = \frac{1}{\sqrt{2}}\begin{bmatrix} j & 1 \\ 1 & j \end{bmatrix}$ (`main.tex:768`), the text at `main.tex:782` identifies $\mathbf{D}$ as a block of the form Eq. (29),
   $$\mathbf{D}_{\ell,c} = \frac{1}{\sqrt{2}} \begin{bmatrix} e^{j\theta_{\ell,c,11}} & e^{j\theta_{\ell,c,12}} \\ e^{j\theta_{\ell,c,21}} & e^{j\theta_{\ell,c,22}} \end{bmatrix}, \quad \theta_{\ell,c,22} = \pi - \theta_{\ell,c,11} + \theta_{\ell,c,12} + \theta_{\ell,c,21},$$
   by setting $\theta_{\ell,c,11} = \theta_{\ell,c,22} = 0$ and $\theta_{\ell,c,12} = \theta_{\ell,c,21} = \pi/2$. These diagonal and off-diagonal phase assignments are swapped: $(\theta_{11}, \theta_{12}, \theta_{21}) = (0, \pi/2, \pi/2)$ produces $\frac{1}{\sqrt{2}}\begin{bmatrix} 1 & j \\ j & 1 \end{bmatrix} \neq \mathbf{D}$ (and $\theta_{22} = 2\pi$ in Eq. (29)).
@@ -27,7 +29,7 @@ Two compiled-source discrepancies were observed while formalizing *Analog Comput
 - **Title**: *Analog Computing with Hybrid Couplers and Phase Shifters*
 - **Author(s)**: Matteo Nerini, Xuekang Liu, Bruno Clerckx
 - **Copyright**: Copyright © 2026 Matteo Nerini, Xuekang Liu, Bruno Clerckx (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2603.24604 (`arXiv:2603.24604v1`); arXiv eess.SP (2026)
+- **Source**: https://arxiv.org/abs/2603.24604 (`arXiv:2603.24604v2`); arXiv eess.SP (2026)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` are an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
@@ -36,7 +38,7 @@ Two compiled-source discrepancies were observed while formalizing *Analog Comput
 
 All formalized definitions, lemmas, propositions, theorems, corollaries, and examples are inside namespace `Papers.arxiv_2603_24604`, proved in Lean 4 under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`) with zero `sorry`s and zero extra axioms.
 
-### Covered Mathematical Content (`arXiv:2603.24604v1`)
+### Covered Mathematical Content (`arXiv:2603.24604v2`)
 
 - **Multiport MiLAC wave model & scattering algebra (Sections II–III, Appendices A–B)**: Port voltages/currents and transfer equation $\mathbf{v}_2 = \frac{1}{2}\mathbf{S}_{21}\mathbf{u}$ (`milac_outputVoltage_eq`); definitions, unitarity, and reciprocity of hybrid couplers, phase shifters, interconnections, and permutation networks (Definitions 1–4); inductive network implementability (Definition 5) and matched/reciprocal scattering matrices (Definition 6); series and parallel scattering formulas for general and matched networks (Propositions 1–2, Corollaries 1–2).
 - **Main characterization theorem (Sections III–IV, Theorem 1)**: Coupler-phase block synthesis (`couplerPhaseBlock_synthesis`) and the bidirectional characterization `isImplementableNetwork_iff` / `isImplementableNetwork_matchedReciprocal_iff` connecting implementable $2N$-port microwave networks to alternating layered products of permutation matrices and coupler-phase block-diagonal layers, together with global reciprocity (`IsImplementableNetwork.transpose_eq`), unitarity (`IsImplementableNetwork.mem_unitaryGroup`), and a nontrivial 8-port witness (`nondegenerate_eightPort_implementable`).

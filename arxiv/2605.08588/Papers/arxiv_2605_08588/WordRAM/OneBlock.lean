@@ -156,11 +156,11 @@ theorem code_isRandFree_rename {B : Basis} {r s : ℕ} (f : Fin r → Fin s) {c 
 
 namespace OneBlock
 
-/-- Caller protocol registers (`0..12`) and caller scratch registers (`13..23`), with `mm`'s
-`r_mm + 5` registers placed disjointly at `24 .. 24 + r_mm + 4`. -/
-abbrev baseRegs : ℕ := 24
+/-- Caller protocol registers (`0..14`) and caller scratch registers (`15..25`), with `mm`'s
+`r_mm + 5` registers placed disjointly at `26 .. 26 + r_mm + 4`. -/
+abbrev baseRegs : ℕ := 26
 
-theorem baseRegs_eq : baseRegs = 24 := rfl
+theorem baseRegs_eq : baseRegs = 26 := rfl
 
 /-- Protocol register `0`: vertex count `n`. -/
 abbrev rN {r : ℕ} : Fin (baseRegs + (r + 5)) := ⟨0, by unfold baseRegs; omega⟩
@@ -188,18 +188,22 @@ abbrev rCLen {r : ℕ} : Fin (baseRegs + (r + 5)) := ⟨10, by unfold baseRegs; 
 abbrev rMat {r : ℕ} : Fin (baseRegs + (r + 5)) := ⟨11, by unfold baseRegs; omega⟩
 /-- Protocol register `12`: sticky Boolean output flag `rOut`. -/
 abbrev rOut {r : ℕ} : Fin (baseRegs + (r + 5)) := ⟨12, by unfold baseRegs; omega⟩
+/-- Protocol register `13`: sticky witness vertex `x` (`X[i]`). -/
+abbrev rWitX {r : ℕ} : Fin (baseRegs + (r + 5)) := ⟨13, by unfold baseRegs; omega⟩
+/-- Protocol register `14`: sticky witness vertex `z` (`Z'[k]`). -/
+abbrev rWitZ {r : ℕ} : Fin (baseRegs + (r + 5)) := ⟨14, by unfold baseRegs; omega⟩
 
-private abbrev rOne {r : ℕ} : Fin (baseRegs + (r + 5)) := ⟨13, by unfold baseRegs; omega⟩
-private abbrev rZero {r : ℕ} : Fin (baseRegs + (r + 5)) := ⟨14, by unfold baseRegs; omega⟩
-private abbrev rSS {r : ℕ} : Fin (baseRegs + (r + 5)) := ⟨15, by unfold baseRegs; omega⟩
-private abbrev rI {r : ℕ} : Fin (baseRegs + (r + 5)) := ⟨16, by unfold baseRegs; omega⟩
-private abbrev rJ {r : ℕ} : Fin (baseRegs + (r + 5)) := ⟨17, by unfold baseRegs; omega⟩
-private abbrev rRowAdj {r : ℕ} : Fin (baseRegs + (r + 5)) := ⟨18, by unfold baseRegs; omega⟩
-private abbrev rRowM {r : ℕ} : Fin (baseRegs + (r + 5)) := ⟨19, by unfold baseRegs; omega⟩
-private abbrev rAddr {r : ℕ} : Fin (baseRegs + (r + 5)) := ⟨20, by unfold baseRegs; omega⟩
-private abbrev rVal {r : ℕ} : Fin (baseRegs + (r + 5)) := ⟨21, by unfold baseRegs; omega⟩
-private abbrev rBaseB {r : ℕ} : Fin (baseRegs + (r + 5)) := ⟨22, by unfold baseRegs; omega⟩
-private abbrev rBaseC {r : ℕ} : Fin (baseRegs + (r + 5)) := ⟨23, by unfold baseRegs; omega⟩
+private abbrev rOne {r : ℕ} : Fin (baseRegs + (r + 5)) := ⟨15, by unfold baseRegs; omega⟩
+private abbrev rZero {r : ℕ} : Fin (baseRegs + (r + 5)) := ⟨16, by unfold baseRegs; omega⟩
+private abbrev rSS {r : ℕ} : Fin (baseRegs + (r + 5)) := ⟨17, by unfold baseRegs; omega⟩
+private abbrev rI {r : ℕ} : Fin (baseRegs + (r + 5)) := ⟨18, by unfold baseRegs; omega⟩
+private abbrev rJ {r : ℕ} : Fin (baseRegs + (r + 5)) := ⟨19, by unfold baseRegs; omega⟩
+private abbrev rRowAdj {r : ℕ} : Fin (baseRegs + (r + 5)) := ⟨20, by unfold baseRegs; omega⟩
+private abbrev rRowM {r : ℕ} : Fin (baseRegs + (r + 5)) := ⟨21, by unfold baseRegs; omega⟩
+private abbrev rAddr {r : ℕ} : Fin (baseRegs + (r + 5)) := ⟨22, by unfold baseRegs; omega⟩
+private abbrev rVal {r : ℕ} : Fin (baseRegs + (r + 5)) := ⟨23, by unfold baseRegs; omega⟩
+private abbrev rBaseB {r : ℕ} : Fin (baseRegs + (r + 5)) := ⟨24, by unfold baseRegs; omega⟩
+private abbrev rBaseC {r : ℕ} : Fin (baseRegs + (r + 5)) := ⟨25, by unfold baseRegs; omega⟩
 
 /-- Disjoint register bank for the `SquareMMCallee r` subroutine. -/
 abbrev mmBank {r : ℕ} (k : Fin (r + 5)) : Fin (baseRegs + (r + 5)) :=
@@ -363,9 +367,16 @@ private def scanCInner {r : ℕ} : Code .standard (baseRegs + (r + 5)) := ram[
     rAddr ← rZ + rJ;
     rVal ← *rAddr;
     rAddr ← rRowAdj + rVal;
-    rVal ← *rAddr;
-    if rZero < rVal then [
-      rOut ← rOne
+    rAddr ← *rAddr;
+    if rZero < rAddr then [
+      if rOut = rZero then [
+        rOut ← rOne;
+        rAddr ← rX + rI;
+        rWitX ← *rAddr;
+        rWitZ ← rVal
+      ] else [
+        rAddr ← rAddr
+      ]
     ] else [
       rAddr ← rAddr
     ]
@@ -406,7 +417,8 @@ private def setupC {r : ℕ} : Code .standard (baseRegs + (r + 5)) := ram[
 
 /-- Complete single-block Word-RAM routine calling `mm : SquareMMCallee r`:
 builds `A` and filtered `B` of size `s × s`, invokes `mm.code`, and scans `C = A * B` against
-`X × Z'` edges, updating `rOut ← 1` if any valid triangle is detected. -/
+`X × Z'` edges, updating `rOut ← 1` (and witness endpoints `rWitX, rWitZ`) if any valid triangle
+is detected. -/
 def code {r : ℕ} (mm : SquareMMCallee r) : Code .standard (baseRegs + (r + 5)) := ram[
   ⟪setupA⟫;
   while rI < rS do [ ⟪fillAOuter⟫ ];
@@ -433,12 +445,16 @@ theorem code_isRandFree {r : ℕ} (mm : SquareMMCallee r) : (code mm).IsRandFree
 private theorem time_bound_arith (s tMM : ℕ) (hs : 1 ≤ s) :
     6 + (s * (5 + (s * (8 + 2) + 2) + 2 + 2) + 2 +
       (2 + (s * (14 * s + 13 + 2) + 2 +
-        (7 + (tMM + (2 + (s * (5 + (s * (11 + 2) + 2) + 2 + 2) + 2))))))) ≤
+        (7 + (tMM + (2 + (s * (5 + (s * (14 + 2) + 2) + 2 + 2) + 2))))))) ≤
       tMM + 100 * (s * s) := by
-  have hs2 : s ≤ s * s := by nlinarith
-  have h1 : 1 ≤ s * s := by nlinarith
-  nlinarith
-
+  have hexp :
+      6 + (s * (5 + (s * (8 + 2) + 2) + 2 + 2) + 2 +
+        (2 + (s * (14 * s + 13 + 2) + 2 +
+          (7 + (tMM + (2 + (s * (5 + (s * (14 + 2) + 2) + 2 + 2) + 2))))))) =
+        tMM + 40 * (s * s) + 37 * s + 23 := by ring
+  have hs2 : s ≤ s * s := Nat.le_mul_self s
+  have h1 : 1 ≤ s * s := Nat.mul_le_mul hs hs
+  omega
 
 private structure RegsOK {r : ℕ}
     (n adjBase wtBase wVal S s xBase yBase bLen zBase cLen matBase : ℕ)
@@ -465,7 +481,7 @@ private theorem RegsOK.of_agree
     {u v : Data (baseRegs + (r + 5))}
     (h : RegsOK n adjBase wtBase wVal S s xBase yBase bLen zBase cLen matBase u)
     (hag : ∀ k : Fin (baseRegs + (r + 5)),
-      (k.val ≤ 11 ∨ (13 ≤ k.val ∧ k.val ≤ 15) ∨ k.val = 22) → v.regs k = u.regs k) :
+      (k.val ≤ 11 ∨ (15 ≤ k.val ∧ k.val ≤ 17) ∨ k.val = 24) → v.regs k = u.regs k) :
     RegsOK n adjBase wtBase wVal S s xBase yBase bLen zBase cLen matBase v where
   hrN := by rw [hag _ (by simp)]; exact h.hrN
   hrAdj := by rw [hag _ (by simp)]; exact h.hrAdj
@@ -485,88 +501,29 @@ private theorem RegsOK.of_agree
   hrBB := by rw [hag _ (by simp)]; exact h.hrBB
 
 private theorem RegsOK.set_scratch_iff
-    {r n adjBase wtBase wVal S s xBase yBase bLen zBase cLen matBase : ℕ}
-    {u : Data (baseRegs + (r + 5))}
-    {k : Fin (baseRegs + (r + 5))}
-    (hk : k.val = 12 ∨ (16 ≤ k.val ∧ k.val ≤ 21) ∨ 23 ≤ k.val) (val : ℕ) :
-    RegsOK n adjBase wtBase wVal S s xBase yBase bLen zBase cLen matBase (u.set k val) ↔
-      RegsOK n adjBase wtBase wVal S s xBase yBase bLen zBase cLen matBase u := by
+    {r n aB wB wV S s xB yB bL zB cL mB : ℕ}
+    {u : Data (baseRegs + (r + 5))} {k : Fin (baseRegs + (r + 5))}
+    (hk : k.val = 12 ∨ k.val = 13 ∨ k.val = 14 ∨ (18 ≤ k.val ∧ k.val ≤ 23) ∨ 25 ≤ k.val)
+    (val : ℕ) :
+    RegsOK n aB wB wV S s xB yB bL zB cL mB (u.set k val) ↔
+      RegsOK n aB wB wV S s xB yB bL zB cL mB u := by
   have hne : ∀ j : Fin (baseRegs + (r + 5)),
-      (j.val ≤ 11 ∨ (13 ≤ j.val ∧ j.val ≤ 15) ∨ j.val = 22) → j ≠ k := by
+      (j.val ≤ 11 ∨ (15 ≤ j.val ∧ j.val ≤ 17) ∨ j.val = 24) → j ≠ k := by
     intro j hj heq; subst heq; omega
-  constructor
-  · intro h; exact h.of_agree fun j hj => by simp [Data.set_regs, hne j hj]
-  · intro h; exact h.of_agree fun j hj => by simp [Data.set_regs, hne j hj]
+  exact ⟨fun h => h.of_agree fun j hj => by simp [Data.set_regs, hne j hj],
+    fun h => h.of_agree fun j hj => by simp [Data.set_regs, hne j hj]⟩
 
-private theorem RegsOK.write_iff
-    {r n adjBase wtBase wVal S s xBase yBase bLen zBase cLen matBase : ℕ}
+private theorem RegsOK.write_iff {r n aB wB wV S s xB yB bL zB cL mB : ℕ}
     {u : Data (baseRegs + (r + 5))} (a val : ℕ) :
-    RegsOK n adjBase wtBase wVal S s xBase yBase bLen zBase cLen matBase (u.write a val) ↔
-      RegsOK n adjBase wtBase wVal S s xBase yBase bLen zBase cLen matBase u :=
+    RegsOK n aB wB wV S s xB yB bL zB cL mB (u.write a val) ↔
+      RegsOK n aB wB wV S s xB yB bL zB cL mB u :=
   ⟨fun h => h.of_agree fun _ _ => rfl, fun h => h.of_agree fun _ _ => rfl⟩
 
-private theorem RegsOK.set_rOut_iff
-    {r n adjBase wtBase wVal S s xBase yBase bLen zBase cLen matBase : ℕ}
-    {u : Data (baseRegs + (r + 5))} (val : ℕ) :
-    RegsOK n adjBase wtBase wVal S s xBase yBase bLen zBase cLen matBase (u.set rOut val) ↔
-      RegsOK n adjBase wtBase wVal S s xBase yBase bLen zBase cLen matBase u :=
-  RegsOK.set_scratch_iff (by simp) val
-
-private theorem RegsOK.set_rI_iff
-    {r n adjBase wtBase wVal S s xBase yBase bLen zBase cLen matBase : ℕ}
-    {u : Data (baseRegs + (r + 5))} (val : ℕ) :
-    RegsOK n adjBase wtBase wVal S s xBase yBase bLen zBase cLen matBase (u.set rI val) ↔
-      RegsOK n adjBase wtBase wVal S s xBase yBase bLen zBase cLen matBase u :=
-  RegsOK.set_scratch_iff (by simp) val
-
-private theorem RegsOK.set_rJ_iff
-    {r n adjBase wtBase wVal S s xBase yBase bLen zBase cLen matBase : ℕ}
-    {u : Data (baseRegs + (r + 5))} (val : ℕ) :
-    RegsOK n adjBase wtBase wVal S s xBase yBase bLen zBase cLen matBase (u.set rJ val) ↔
-      RegsOK n adjBase wtBase wVal S s xBase yBase bLen zBase cLen matBase u :=
-  RegsOK.set_scratch_iff (by simp) val
-
-private theorem RegsOK.set_rRowAdj_iff
-    {r n adjBase wtBase wVal S s xBase yBase bLen zBase cLen matBase : ℕ}
-    {u : Data (baseRegs + (r + 5))} (val : ℕ) :
-    RegsOK n adjBase wtBase wVal S s xBase yBase bLen zBase cLen matBase (u.set rRowAdj val) ↔
-      RegsOK n adjBase wtBase wVal S s xBase yBase bLen zBase cLen matBase u :=
-  RegsOK.set_scratch_iff (by simp) val
-
-private theorem RegsOK.set_rRowM_iff
-    {r n adjBase wtBase wVal S s xBase yBase bLen zBase cLen matBase : ℕ}
-    {u : Data (baseRegs + (r + 5))} (val : ℕ) :
-    RegsOK n adjBase wtBase wVal S s xBase yBase bLen zBase cLen matBase (u.set rRowM val) ↔
-      RegsOK n adjBase wtBase wVal S s xBase yBase bLen zBase cLen matBase u :=
-  RegsOK.set_scratch_iff (by simp) val
-
-private theorem RegsOK.set_rAddr_iff
-    {r n adjBase wtBase wVal S s xBase yBase bLen zBase cLen matBase : ℕ}
-    {u : Data (baseRegs + (r + 5))} (val : ℕ) :
-    RegsOK n adjBase wtBase wVal S s xBase yBase bLen zBase cLen matBase (u.set rAddr val) ↔
-      RegsOK n adjBase wtBase wVal S s xBase yBase bLen zBase cLen matBase u :=
-  RegsOK.set_scratch_iff (by simp) val
-
-private theorem RegsOK.set_rVal_iff
-    {r n adjBase wtBase wVal S s xBase yBase bLen zBase cLen matBase : ℕ}
-    {u : Data (baseRegs + (r + 5))} (val : ℕ) :
-    RegsOK n adjBase wtBase wVal S s xBase yBase bLen zBase cLen matBase (u.set rVal val) ↔
-      RegsOK n adjBase wtBase wVal S s xBase yBase bLen zBase cLen matBase u :=
-  RegsOK.set_scratch_iff (by simp) val
-
-private theorem RegsOK.set_rBaseC_iff
-    {r n adjBase wtBase wVal S s xBase yBase bLen zBase cLen matBase : ℕ}
-    {u : Data (baseRegs + (r + 5))} (val : ℕ) :
-    RegsOK n adjBase wtBase wVal S s xBase yBase bLen zBase cLen matBase (u.set rBaseC val) ↔
-      RegsOK n adjBase wtBase wVal S s xBase yBase bLen zBase cLen matBase u :=
-  RegsOK.set_scratch_iff (by simp) val
-
-private theorem RegsOK.set_mmBank_iff
-    {r n adjBase wtBase wVal S s xBase yBase bLen zBase cLen matBase : ℕ}
-    {u : Data (baseRegs + (r + 5))} (k : Fin (r + 5)) (val : ℕ) :
-    RegsOK n adjBase wtBase wVal S s xBase yBase bLen zBase cLen matBase (u.set (mmBank k) val) ↔
-      RegsOK n adjBase wtBase wVal S s xBase yBase bLen zBase cLen matBase u :=
-  RegsOK.set_scratch_iff (by simp [mmBank, baseRegs]; omega) val
+local macro "regsOk" h:term : tactic =>
+  `(tactic| (have __h := $h
+             simp (disch := (simp [mmBank, baseRegs]; try omega)) only
+               [RegsOK.set_scratch_iff, RegsOK.write_iff] at __h ⊢
+             exact __h))
 
 private theorem exec_fillA {r w n s bLen cLen adjBase wtBase xBase yBase zBase matBase wVal S : ℕ}
     (x uA0 : Data (baseRegs + (r + 5)))
@@ -575,7 +532,9 @@ private theorem exec_fillA {r w n s bLen cLen adjBase wtBase xBase yBase zBase m
     (hy_lt : yBase + bLen ≤ matBase)
     (hfit_mat : Fits w (matBase + 3 * (s * s) + s + 2))
     (hReg0 : RegsOK n adjBase wtBase wVal S s xBase yBase bLen zBase cLen matBase uA0)
-    (huOut0 : uA0.regs rOut = x.regs rOut) (huRM0 : uA0.regs rRowM = matBase)
+    (huOut0 : uA0.regs rOut = x.regs rOut)
+    (huWX0 : uA0.regs rWitX = x.regs rWitX) (huWZ0 : uA0.regs rWitZ = x.regs rWitZ)
+    (huRM0 : uA0.regs rRowM = matBase)
     (huI0 : uA0.regs rI = 0) (huMem0 : ∀ a < matBase, uA0.mem a = x.mem a)
     (hmAdj : ∀ u v : Fin n, x.mem (adjBase + u.val * n + v.val) =
       let _ := Classical.decRel G.Adj; if G.Adj u v then 1 else 0)
@@ -585,20 +544,21 @@ private theorem exec_fillA {r w n s bLen cLen adjBase wtBase xBase yBase zBase m
       ExecWithin w (.loop (.lt rI rS) fillAOuter) uA0 uA
         (s * (5 + (s * (8 + 2) + 2) + 2 + 2) + 2) ∧
       RegsOK n adjBase wtBase wVal S s xBase yBase bLen zBase cLen matBase uA ∧
-      uA.regs rOut = x.regs rOut ∧
+      uA.regs rOut = x.regs rOut ∧ uA.regs rWitX = x.regs rWitX ∧ uA.regs rWitZ = x.regs rWitZ ∧
       (∀ a < matBase, uA.mem a = x.mem a) ∧
       (∀ i j : Fin s, uA.mem (matBase + i.val * s + j.val) = matA G X Y i j) := by
   classical
   let A := matA G X Y
   let AInv (i : ℕ) (u : Data (baseRegs + (r + 5))) : Prop :=
     RegsOK n adjBase wtBase wVal S s xBase yBase bLen zBase cLen matBase u ∧
-    u.regs rOut = x.regs rOut ∧ u.regs rRowM = matBase + i * s ∧
+    u.regs rOut = x.regs rOut ∧ u.regs rWitX = x.regs rWitX ∧ u.regs rWitZ = x.regs rWitZ ∧
+    u.regs rRowM = matBase + i * s ∧
     (∀ a < matBase, u.mem a = x.mem a) ∧
     (∀ (i' j' : Fin s), i'.val < i → u.mem (matBase + i'.val * s + j'.val) = A i' j')
   have hA_step : ∀ u, AInv (u.regs rI) u → u.regs rI < s →
       ∃ v, ExecWithin w fillAOuter u v (5 + (s * (8 + 2) + 2) + 2) ∧
         AInv (u.regs rI + 1) v ∧ v.regs rI = u.regs rI + 1 := by
-    intro u ⟨hReg, huOut, huRM, huMem, huDone⟩ hi_lt
+    intro u ⟨hReg, huOut, huWX, huWZ, huRM, huMem, huDone⟩ hi_lt
     set iVal := u.regs rI
     have huI : u.regs rI = iVal := rfl
     let iFin : Fin s := ⟨iVal, hi_lt⟩
@@ -615,7 +575,8 @@ private theorem exec_fillA {r w n s bLen cLen adjBase wtBase xBase yBase zBase m
     have hfRowAdj : Fits w (adjBase + (X iFin).val * n) := hfit_mat.of_le (by omega)
     let AJInv (j : ℕ) (p : Data (baseRegs + (r + 5))) : Prop :=
       RegsOK n adjBase wtBase wVal S s xBase yBase bLen zBase cLen matBase p ∧
-      p.regs rOut = x.regs rOut ∧ p.regs rI = iVal ∧
+      p.regs rOut = x.regs rOut ∧ p.regs rWitX = x.regs rWitX ∧ p.regs rWitZ = x.regs rWitZ ∧
+      p.regs rI = iVal ∧
       p.regs rRowAdj = adjBase + (X iFin).val * n ∧ p.regs rRowM = matBase + iVal * s ∧
       (∀ a < matBase, p.mem a = x.mem a) ∧
       (∀ (i' j' : Fin s), i'.val < iVal → p.mem (matBase + i'.val * s + j'.val) = A i' j') ∧
@@ -624,16 +585,14 @@ private theorem exec_fillA {r w n s bLen cLen adjBase wtBase xBase yBase zBase m
       refine WP.exists_execWithin ?_
       unfold rowXSetup
       wram_exec [hReg.hrX, huI, hReg.hrN, hReg.hrAdj, hreadX, hfXI, hfXn, hfRowAdj]
-      exact ⟨⟨by simpa only [RegsOK.set_rOut_iff, RegsOK.set_rI_iff, RegsOK.set_rJ_iff,
-          RegsOK.set_rRowAdj_iff, RegsOK.set_rRowM_iff, RegsOK.set_rAddr_iff,
-          RegsOK.set_rVal_iff, RegsOK.set_rBaseC_iff, RegsOK.set_mmBank_iff,
-          RegsOK.write_iff] using hReg,
-        by wram_simp [huOut], by wram_simp [huI], by wram_simp, by wram_simp [huRM],
+      exact ⟨⟨by regsOk hReg,
+        by wram_simp [huOut], by wram_simp [huWX], by wram_simp [huWZ],
+        by wram_simp [huI], by wram_simp, by wram_simp [huRM],
         huMem, huDone, fun _ h => absurd h (Nat.not_lt_zero _)⟩, by wram_simp⟩
     have hAJ_step : ∀ p, AJInv (p.regs rJ) p → p.regs rJ < s →
         ∃ p', ExecWithin w fillAInner p p' 8 ∧ AJInv (p.regs rJ + 1) p' ∧
           p'.regs rJ = p.regs rJ + 1 := by
-      intro p ⟨hpReg, hpOut, hpI, hpRA, hpRM, hpMem, hpPrev, hpCur⟩ hj_lt
+      intro p ⟨hpReg, hpOut, hpWX, hpWZ, hpI, hpRA, hpRM, hpMem, hpPrev, hpCur⟩ hj_lt
       set jVal := p.regs rJ
       have hpJ : p.regs rJ = jVal := rfl
       let jFin : Fin s := ⟨jVal, hj_lt⟩
@@ -654,11 +613,9 @@ private theorem exec_fillA {r w n s bLen cLen adjBase wtBase xBase yBase zBase m
         unfold fillAInner
         wram_exec [hpJ, hpReg.hrBL, hpReg.hrY, hpRA, hpRM, hpReg.hr1, hjB, hreadY, hreadAdj,
           hfYJ, hfAdjXY, hfRMJ, hfJ1]
-        refine ⟨⟨by simpa only [RegsOK.set_rOut_iff, RegsOK.set_rI_iff, RegsOK.set_rJ_iff,
-          RegsOK.set_rRowAdj_iff, RegsOK.set_rRowM_iff, RegsOK.set_rAddr_iff,
-          RegsOK.set_rVal_iff, RegsOK.set_rBaseC_iff, RegsOK.set_mmBank_iff,
-          RegsOK.write_iff] using hpReg,
-          by wram_simp [hpOut], by wram_simp [hpI], by wram_simp [hpRA], by wram_simp [hpRM],
+        refine ⟨⟨by regsOk hpReg,
+          by wram_simp [hpOut], by wram_simp [hpWX], by wram_simp [hpWZ],
+          by wram_simp [hpI], by wram_simp [hpRA], by wram_simp [hpRM],
           ?_, ?_, ?_⟩, by wram_simp⟩
         · intro a ha
           wram_simp [Data.write_mem,
@@ -684,11 +641,9 @@ private theorem exec_fillA {r w n s bLen cLen adjBase wtBase xBase yBase zBase m
         refine WP.exists_execWithin ?_
         unfold fillAInner
         wram_exec [hpJ, hpReg.hrBL, hpRM, hpReg.hr0, hpReg.hr1, hjB, hfRMJ, hfJ1]
-        refine ⟨⟨by simpa only [RegsOK.set_rOut_iff, RegsOK.set_rI_iff, RegsOK.set_rJ_iff,
-          RegsOK.set_rRowAdj_iff, RegsOK.set_rRowM_iff, RegsOK.set_rAddr_iff,
-          RegsOK.set_rVal_iff, RegsOK.set_rBaseC_iff, RegsOK.set_mmBank_iff,
-          RegsOK.write_iff] using hpReg,
-          by wram_simp [hpOut], by wram_simp [hpI], by wram_simp [hpRA], by wram_simp [hpRM],
+        refine ⟨⟨by regsOk hpReg,
+          by wram_simp [hpOut], by wram_simp [hpWX], by wram_simp [hpWZ],
+          by wram_simp [hpI], by wram_simp [hpRA], by wram_simp [hpRM],
           ?_, ?_, ?_⟩, by wram_simp⟩
         · intro a ha
           wram_simp [Data.write_mem,
@@ -711,18 +666,16 @@ private theorem exec_fillA {r w n s bLen cLen adjBase wtBase xBase yBase zBase m
     obtain ⟨p0, ep0, hp0, hp0J⟩ := hAJ_init
     obtain ⟨p1, ep1, hp1, _⟩ := ExecWithin.loop_count AJInv (fun _ h => h.1.hrS)
       hAJ_step (by omega) (hp0J ▸ hp0)
-    obtain ⟨hp1Reg, hp1Out, hp1I, _, hp1RM, hp1Mem, hp1Prev, hp1Cur⟩ := hp1
+    obtain ⟨hp1Reg, hp1Out, hp1WX, hp1WZ, hp1I, _, hp1RM, hp1Mem, hp1Prev, hp1Cur⟩ := hp1
     have hfRM' : Fits w (matBase + iVal * s + s) := hfit_mat.of_le (by omega)
     have hfI1 : Fits w (iVal + 1) := hfit_mat.of_le (by omega)
     have hfin : ∃ v, ExecWithin w rowStep p1 v 2 ∧ AInv (iVal + 1) v ∧ v.regs rI = iVal + 1 := by
       refine WP.exists_execWithin ?_
       unfold rowStep
       wram_exec [hp1RM, hp1Reg.hrS, hp1I, hp1Reg.hr1, hfRM', hfI1]
-      refine ⟨⟨by simpa only [RegsOK.set_rOut_iff, RegsOK.set_rI_iff, RegsOK.set_rJ_iff,
-          RegsOK.set_rRowAdj_iff, RegsOK.set_rRowM_iff, RegsOK.set_rAddr_iff,
-          RegsOK.set_rVal_iff, RegsOK.set_rBaseC_iff, RegsOK.set_mmBank_iff,
-          RegsOK.write_iff] using hp1Reg,
-        by wram_simp [hp1Out], by wram_simp [Nat.add_mul, Nat.one_mul, Nat.add_assoc],
+      refine ⟨⟨by regsOk hp1Reg,
+        by wram_simp [hp1Out], by wram_simp [hp1WX], by wram_simp [hp1WZ],
+        by wram_simp [Nat.add_mul, Nat.one_mul, Nat.add_assoc],
         hp1Mem, ?_⟩, by wram_simp⟩
       intro i' j' hi'
       by_cases hieq : i'.val = iVal
@@ -734,13 +687,13 @@ private theorem exec_fillA {r w n s bLen cLen adjBase wtBase xBase yBase zBase m
     unfold fillAOuter
     exact ⟨v, (ep0.seq (ep1.seq ev)).mono (by rw [hp0J]; simp only [Nat.sub_zero]; omega), hv, hvI⟩
   have hA0 : AInv 0 uA0 :=
-    ⟨hReg0, huOut0, by simpa only [Nat.zero_mul, Nat.add_zero] using huRM0, huMem0,
+    ⟨hReg0, huOut0, huWX0, huWZ0, by simpa only [Nat.zero_mul, Nat.add_zero] using huRM0, huMem0,
       fun _ _ h => absurd h (Nat.not_lt_zero _)⟩
   obtain ⟨uA, euA, huA, _⟩ := ExecWithin.loop_count AInv (fun _ h => h.1.hrS)
     hA_step (by omega) (huI0 ▸ hA0)
-  obtain ⟨hAReg, hAOut, _, hAMem, hADone⟩ := huA
+  obtain ⟨hAReg, hAOut, hAWX, hAWZ, _, hAMem, hADone⟩ := huA
   exact ⟨uA, euA.mono (by rw [huI0]; simp only [Nat.sub_zero]; exact le_rfl),
-    hAReg, hAOut, hAMem, fun i j => hADone i j i.isLt⟩
+    hAReg, hAOut, hAWX, hAWZ, hAMem, fun i j => hADone i j i.isLt⟩
 
 private theorem exec_fillB_branch
     {r w n s bLen cLen adjBase wtBase xBase yBase zBase matBase wVal S maxW iVal : ℕ}
@@ -755,7 +708,9 @@ private theorem exec_fillB_branch
     (hfit_wt : Fits w (3 * maxW + 1))
     (hAMem : ∀ a < matBase, uA.mem a = x.mem a)
     (hReg : RegsOK n adjBase wtBase wVal S s xBase yBase bLen zBase cLen matBase u)
-    (huOut : u.regs rOut = x.regs rOut) (huI : u.regs rI = iVal)
+    (huOut : u.regs rOut = x.regs rOut)
+    (huWX : u.regs rWitX = x.regs rWitX) (huWZ : u.regs rWitZ = x.regs rWitZ)
+    (huI : u.regs rI = iVal)
     (huRM : u.regs rRowM = matBase + s * s + iVal * s)
     (huMem : ∀ a < matBase + s * s, u.mem a = uA.mem a)
     (huDone : ∀ (i' j' : Fin s), i'.val < iVal →
@@ -767,7 +722,8 @@ private theorem exec_fillB_branch
     (hmZ : ∀ k : Fin cLen, x.mem (zBase + k.val) = (Z k).val) :
     ∃ p1, ExecWithin w fillBBranch u p1 (14 * s + 11) ∧
       RegsOK n adjBase wtBase wVal S s xBase yBase bLen zBase cLen matBase p1 ∧
-      p1.regs rOut = x.regs rOut ∧ p1.regs rI = iVal ∧
+      p1.regs rOut = x.regs rOut ∧ p1.regs rWitX = x.regs rWitX ∧ p1.regs rWitZ = x.regs rWitZ ∧
+      p1.regs rI = iVal ∧
       p1.regs rRowM = matBase + s * s + iVal * s ∧
       (∀ a < matBase + s * s, p1.mem a = uA.mem a) ∧
       (∀ (i' j' : Fin s), i'.val < iVal →
@@ -800,7 +756,8 @@ private theorem exec_fillB_branch
     have hfRowAdj : Fits w (adjBase + (Y iB).val * n) := hfit_mat.of_le (by omega)
     let BJInv (j : ℕ) (p : Data (baseRegs + (r + 5))) : Prop :=
       RegsOK n adjBase wtBase wVal S s xBase yBase bLen zBase cLen matBase p ∧
-      p.regs rOut = x.regs rOut ∧ p.regs rI = iVal ∧
+      p.regs rOut = x.regs rOut ∧ p.regs rWitX = x.regs rWitX ∧ p.regs rWitZ = x.regs rWitZ ∧
+      p.regs rI = iVal ∧
       p.regs rBaseC = wVal + wt' (Y iB) ∧ p.regs rRowAdj = adjBase + (Y iB).val * n ∧
       p.regs rRowM = baseB + iVal * s ∧
       (∀ a < baseB, p.mem a = uA.mem a) ∧
@@ -812,17 +769,15 @@ private theorem exec_fillB_branch
       unfold fillBActSetup
       wram_exec [hReg.hrY, huI, hReg.hrWt, hReg.hrW, hReg.hrN, hReg.hrAdj, hreadY, hreadWtY,
         hfYI, hfWtY, hfWWtY, hfYn, hfRowAdj]
-      exact ⟨⟨by simpa only [RegsOK.set_rOut_iff, RegsOK.set_rI_iff, RegsOK.set_rJ_iff,
-          RegsOK.set_rRowAdj_iff, RegsOK.set_rRowM_iff, RegsOK.set_rAddr_iff,
-          RegsOK.set_rVal_iff, RegsOK.set_rBaseC_iff, RegsOK.set_mmBank_iff,
-          RegsOK.write_iff] using hReg,
-        by wram_simp [huOut], by wram_simp [huI], by wram_simp, by wram_simp,
+      exact ⟨⟨by regsOk hReg,
+        by wram_simp [huOut], by wram_simp [huWX], by wram_simp [huWZ],
+        by wram_simp [huI], by wram_simp, by wram_simp,
         by wram_simp [huRM, baseB], huMem, huDone, fun _ h => absurd h (Nat.not_lt_zero _)⟩,
         by wram_simp⟩
     have hBJ_step : ∀ p, BJInv (p.regs rJ) p → p.regs rJ < s →
         ∃ p', ExecWithin w fillBInnerActive p p' 12 ∧ BJInv (p.regs rJ + 1) p' ∧
           p'.regs rJ = p.regs rJ + 1 := by
-      intro p ⟨hpReg, hpOut, hpI, hpBC, hpRA, hpRM, hpMem, hpPrev, hpCur⟩ hj_lt
+      intro p ⟨hpReg, hpOut, hpWX, hpWZ, hpI, hpBC, hpRA, hpRM, hpMem, hpPrev, hpCur⟩ hj_lt
       set jVal := p.regs rJ
       have hpJ : p.regs rJ = jVal := rfl
       let jFin : Fin s := ⟨jVal, hj_lt⟩
@@ -854,11 +809,9 @@ private theorem exec_fillB_branch
           wram_exec [hpJ, hpReg.hrCL, hpReg.hrZ, hpReg.hrWt, hpBC, hpReg.hrT, hpRA, hpRM,
             hpReg.hr1, hjC, hSum, hreadZ, hreadWtZ, hreadAdj, hfZJ, hfWtZ, hfSum, hfAdjYZ,
             hfRMJ, hfJ1]
-          refine ⟨⟨by simpa only [RegsOK.set_rOut_iff, RegsOK.set_rI_iff, RegsOK.set_rJ_iff,
-          RegsOK.set_rRowAdj_iff, RegsOK.set_rRowM_iff, RegsOK.set_rAddr_iff,
-          RegsOK.set_rVal_iff, RegsOK.set_rBaseC_iff, RegsOK.set_mmBank_iff,
-          RegsOK.write_iff] using hpReg,
-            by wram_simp [hpOut], by wram_simp [hpI], by wram_simp [hpBC],
+          refine ⟨⟨by regsOk hpReg,
+            by wram_simp [hpOut], by wram_simp [hpWX], by wram_simp [hpWZ],
+            by wram_simp [hpI], by wram_simp [hpBC],
             by wram_simp [hpRA], by wram_simp [hpRM], ?_, ?_, ?_⟩, by wram_simp⟩
           · intro a ha
             wram_simp [Data.write_mem,
@@ -886,11 +839,9 @@ private theorem exec_fillB_branch
           unfold fillBInnerActive
           wram_exec [hpJ, hpReg.hrCL, hpReg.hrZ, hpReg.hrWt, hpBC, hpReg.hrT, hpRM,
             hpReg.hr0, hpReg.hr1, hjC, hSum, hreadZ, hreadWtZ, hfZJ, hfWtZ, hfSum, hfRMJ, hfJ1]
-          refine ⟨⟨by simpa only [RegsOK.set_rOut_iff, RegsOK.set_rI_iff, RegsOK.set_rJ_iff,
-          RegsOK.set_rRowAdj_iff, RegsOK.set_rRowM_iff, RegsOK.set_rAddr_iff,
-          RegsOK.set_rVal_iff, RegsOK.set_rBaseC_iff, RegsOK.set_mmBank_iff,
-          RegsOK.write_iff] using hpReg,
-            by wram_simp [hpOut], by wram_simp [hpI], by wram_simp [hpBC],
+          refine ⟨⟨by regsOk hpReg,
+            by wram_simp [hpOut], by wram_simp [hpWX], by wram_simp [hpWZ],
+            by wram_simp [hpI], by wram_simp [hpBC],
             by wram_simp [hpRA], by wram_simp [hpRM], ?_, ?_, ?_⟩, by wram_simp⟩
           · intro a ha
             wram_simp [Data.write_mem,
@@ -916,11 +867,9 @@ private theorem exec_fillB_branch
         refine WP.exists_execWithin ?_
         unfold fillBInnerActive
         wram_exec [hpJ, hpReg.hrCL, hpRM, hpReg.hr0, hpReg.hr1, hjC, hfRMJ, hfJ1]
-        refine ⟨⟨by simpa only [RegsOK.set_rOut_iff, RegsOK.set_rI_iff, RegsOK.set_rJ_iff,
-          RegsOK.set_rRowAdj_iff, RegsOK.set_rRowM_iff, RegsOK.set_rAddr_iff,
-          RegsOK.set_rVal_iff, RegsOK.set_rBaseC_iff, RegsOK.set_mmBank_iff,
-          RegsOK.write_iff] using hpReg,
-          by wram_simp [hpOut], by wram_simp [hpI], by wram_simp [hpBC],
+        refine ⟨⟨by regsOk hpReg,
+          by wram_simp [hpOut], by wram_simp [hpWX], by wram_simp [hpWZ],
+          by wram_simp [hpI], by wram_simp [hpBC],
           by wram_simp [hpRA], by wram_simp [hpRM], ?_, ?_, ?_⟩, by wram_simp⟩
         · intro a ha
           wram_simp [Data.write_mem,
@@ -943,15 +892,16 @@ private theorem exec_fillB_branch
     obtain ⟨p0, ep0, hp0, hp0J⟩ := hBJ_init
     obtain ⟨p1, ep1, hp1, _⟩ := ExecWithin.loop_count BJInv (fun _ h => h.1.hrS)
       hBJ_step (by omega) (hp0J ▸ hp0)
-    obtain ⟨qReg, qOut, qI, _, _, qRM, qMem, qPrev, qCur⟩ := hp1
+    obtain ⟨qReg, qOut, qWX, qWZ, qI, _, _, qRM, qMem, qPrev, qCur⟩ := hp1
     have hcond : (Cond.lt rI rBLen).Holds u := by simp [Cond.holds_lt, huI, hReg.hrBL, hiB]
     unfold fillBBranch
     refine ⟨p1, (ExecWithin.branch_pos hcond (ep0.seq ep1)).mono
       (by rw [hp0J]; simp only [Nat.sub_zero]; omega),
-      qReg, qOut, qI, qRM, qMem, qPrev, fun j' => qCur j' j'.isLt⟩
+      qReg, qOut, qWX, qWZ, qI, qRM, qMem, qPrev, fun j' => qCur j' j'.isLt⟩
   · let BZInv (j : ℕ) (p : Data (baseRegs + (r + 5))) : Prop :=
       RegsOK n adjBase wtBase wVal S s xBase yBase bLen zBase cLen matBase p ∧
-      p.regs rOut = x.regs rOut ∧ p.regs rI = iVal ∧
+      p.regs rOut = x.regs rOut ∧ p.regs rWitX = x.regs rWitX ∧ p.regs rWitZ = x.regs rWitZ ∧
+      p.regs rI = iVal ∧
       p.regs rRowM = baseB + iVal * s ∧
       (∀ a < baseB, p.mem a = uA.mem a) ∧
       (∀ (i' j' : Fin s), i'.val < iVal → p.mem (baseB + i'.val * s + j'.val) = B i' j') ∧
@@ -961,16 +911,14 @@ private theorem exec_fillB_branch
         BZInv 0 p0 ∧ p0.regs rJ = 0 := by
       refine WP.exists_execWithin ?_
       wram_exec []
-      exact ⟨⟨by simpa only [RegsOK.set_rOut_iff, RegsOK.set_rI_iff, RegsOK.set_rJ_iff,
-          RegsOK.set_rRowAdj_iff, RegsOK.set_rRowM_iff, RegsOK.set_rAddr_iff,
-          RegsOK.set_rVal_iff, RegsOK.set_rBaseC_iff, RegsOK.set_mmBank_iff,
-          RegsOK.write_iff] using hReg,
-        by wram_simp [huOut], by wram_simp [huI], by wram_simp [huRM, baseB],
+      exact ⟨⟨by regsOk hReg,
+        by wram_simp [huOut], by wram_simp [huWX], by wram_simp [huWZ],
+        by wram_simp [huI], by wram_simp [huRM, baseB],
         huMem, huDone, fun _ h => absurd h (Nat.not_lt_zero _)⟩, by wram_simp⟩
     have hBZ_step : ∀ p, BZInv (p.regs rJ) p → p.regs rJ < s →
         ∃ p', ExecWithin w fillBInnerZero p p' 3 ∧ BZInv (p.regs rJ + 1) p' ∧
           p'.regs rJ = p.regs rJ + 1 := by
-      intro p ⟨hpReg, hpOut, hpI, hpRM, hpMem, hpPrev, hpCur⟩ hj_lt
+      intro p ⟨hpReg, hpOut, hpWX, hpWZ, hpI, hpRM, hpMem, hpPrev, hpCur⟩ hj_lt
       set jVal := p.regs rJ
       have hpJ : p.regs rJ = jVal := rfl
       let jFin : Fin s := ⟨jVal, hj_lt⟩
@@ -982,11 +930,9 @@ private theorem exec_fillB_branch
       refine WP.exists_execWithin ?_
       unfold fillBInnerZero
       wram_exec [hpRM, hpJ, hpReg.hr0, hpReg.hr1, hfRMJ, hfJ1]
-      refine ⟨⟨by simpa only [RegsOK.set_rOut_iff, RegsOK.set_rI_iff, RegsOK.set_rJ_iff,
-          RegsOK.set_rRowAdj_iff, RegsOK.set_rRowM_iff, RegsOK.set_rAddr_iff,
-          RegsOK.set_rVal_iff, RegsOK.set_rBaseC_iff, RegsOK.set_mmBank_iff,
-          RegsOK.write_iff] using hpReg,
-        by wram_simp [hpOut], by wram_simp [hpI], by wram_simp [hpRM], ?_, ?_, ?_⟩,
+      refine ⟨⟨by regsOk hpReg,
+        by wram_simp [hpOut], by wram_simp [hpWX], by wram_simp [hpWZ],
+        by wram_simp [hpI], by wram_simp [hpRM], ?_, ?_, ?_⟩,
         by wram_simp⟩
       · intro a ha
         wram_simp [Data.write_mem,
@@ -1009,12 +955,12 @@ private theorem exec_fillB_branch
     obtain ⟨p0, ep0, hp0, hp0J⟩ := hBZ_init
     obtain ⟨p1, ep1, hp1, _⟩ := ExecWithin.loop_count BZInv (fun _ h => h.1.hrS)
       hBZ_step (by omega) (hp0J ▸ hp0)
-    obtain ⟨qReg, qOut, qI, qRM, qMem, qPrev, qCur⟩ := hp1
+    obtain ⟨qReg, qOut, qWX, qWZ, qI, qRM, qMem, qPrev, qCur⟩ := hp1
     have hcond : ¬(Cond.lt rI rBLen).Holds u := by simp [Cond.holds_lt, huI, hReg.hrBL, hiB]
     unfold fillBBranch
     refine ⟨p1, (ExecWithin.branch_neg hcond (ep0.seq ep1)).mono
       (by rw [hp0J]; simp only [Nat.sub_zero]; omega),
-      qReg, qOut, qI, qRM, qMem, qPrev, fun j' => qCur j' j'.isLt⟩
+      qReg, qOut, qWX, qWZ, qI, qRM, qMem, qPrev, fun j' => qCur j' j'.isLt⟩
 
 private theorem exec_fillB
     {r w n s bLen cLen adjBase wtBase xBase yBase zBase matBase wVal S maxW : ℕ}
@@ -1028,7 +974,9 @@ private theorem exec_fillB
     (hfit_wt : Fits w (3 * maxW + 1))
     (hAMem : ∀ a < matBase, uA.mem a = x.mem a)
     (hReg0 : RegsOK n adjBase wtBase wVal S s xBase yBase bLen zBase cLen matBase uB0)
-    (huOut0 : uB0.regs rOut = x.regs rOut) (huRM0 : uB0.regs rRowM = matBase + s * s)
+    (huOut0 : uB0.regs rOut = x.regs rOut)
+    (huWX0 : uB0.regs rWitX = x.regs rWitX) (huWZ0 : uB0.regs rWitZ = x.regs rWitZ)
+    (huRM0 : uB0.regs rRowM = matBase + s * s)
     (huI0 : uB0.regs rI = 0) (huMem0 : ∀ a < matBase + s * s, uB0.mem a = uA.mem a)
     (hmAdj : ∀ u v : Fin n, x.mem (adjBase + u.val * n + v.val) =
       let _ := Classical.decRel G.Adj; if G.Adj u v then 1 else 0)
@@ -1038,7 +986,7 @@ private theorem exec_fillB
     ∃ uB : Data (baseRegs + (r + 5)),
       ExecWithin w (.loop (.lt rI rS) fillBOuter) uB0 uB (s * (14 * s + 13 + 2) + 2) ∧
       RegsOK n adjBase wtBase wVal S s xBase yBase bLen zBase cLen matBase uB ∧
-      uB.regs rOut = x.regs rOut ∧
+      uB.regs rOut = x.regs rOut ∧ uB.regs rWitX = x.regs rWitX ∧ uB.regs rWitZ = x.regs rWitZ ∧
       (∀ a < matBase + s * s, uB.mem a = uA.mem a) ∧
       (∀ i j : Fin s, uB.mem (matBase + s * s + i.val * s + j.val) =
         matB (s := s) G wt' wVal S Y Z i j) := by
@@ -1046,32 +994,31 @@ private theorem exec_fillB
   let baseB := matBase + s * s
   let BInv (i : ℕ) (u : Data (baseRegs + (r + 5))) : Prop :=
     RegsOK n adjBase wtBase wVal S s xBase yBase bLen zBase cLen matBase u ∧
-    u.regs rOut = x.regs rOut ∧ u.regs rRowM = baseB + i * s ∧
+    u.regs rOut = x.regs rOut ∧ u.regs rWitX = x.regs rWitX ∧ u.regs rWitZ = x.regs rWitZ ∧
+    u.regs rRowM = baseB + i * s ∧
     (∀ a < baseB, u.mem a = uA.mem a) ∧
     (∀ (i' j' : Fin s), i'.val < i → u.mem (baseB + i'.val * s + j'.val) = B i' j')
   have hB_step : ∀ u, BInv (u.regs rI) u → u.regs rI < s →
       ∃ v, ExecWithin w fillBOuter u v (14 * s + 13) ∧
         BInv (u.regs rI + 1) v ∧ v.regs rI = u.regs rI + 1 := by
-    intro u ⟨hReg, huOut, huRM, huMem, huDone⟩ hi_lt
+    intro u ⟨hReg, huOut, huWX, huWZ, huRM, huMem, huDone⟩ hi_lt
     set iVal := u.regs rI
     have huI : u.regs rI = iVal := rfl
     have his_le : iVal * s + s ≤ s * s := by
       have h1 : (iVal + 1) * s ≤ s * s := Nat.mul_le_mul_right s hi_lt
       rw [Nat.add_mul, Nat.one_mul] at h1; exact h1
-    obtain ⟨p1, ep1, hp1Reg, hp1Out, hp1I, hp1RM, hp1Mem, hp1Prev, hp1Cur⟩ :=
+    obtain ⟨p1, ep1, hp1Reg, hp1Out, hp1WX, hp1WZ, hp1I, hp1RM, hp1Mem, hp1Prev, hp1Cur⟩ :=
       exec_fillB_branch x uA u G wt' Y Z hi_lt hadj_lt hwt_lt hy_lt hz_lt hwt_le hwVal_le
-        hfit_mat hfit_wt hAMem hReg huOut huI huRM huMem huDone hmAdj hmWt hmY hmZ
+        hfit_mat hfit_wt hAMem hReg huOut huWX huWZ huI huRM huMem huDone hmAdj hmWt hmY hmZ
     have hfRM' : Fits w (baseB + iVal * s + s) := hfit_mat.of_le (by omega)
     have hfI1 : Fits w (iVal + 1) := hfit_mat.of_le (by omega)
     have hfin : ∃ v, ExecWithin w rowStep p1 v 2 ∧ BInv (iVal + 1) v ∧ v.regs rI = iVal + 1 := by
       refine WP.exists_execWithin ?_
       unfold rowStep
       wram_exec [hp1RM, hp1Reg.hrS, hp1I, hp1Reg.hr1, hfRM', hfI1]
-      refine ⟨⟨by simpa only [RegsOK.set_rOut_iff, RegsOK.set_rI_iff, RegsOK.set_rJ_iff,
-          RegsOK.set_rRowAdj_iff, RegsOK.set_rRowM_iff, RegsOK.set_rAddr_iff,
-          RegsOK.set_rVal_iff, RegsOK.set_rBaseC_iff, RegsOK.set_mmBank_iff,
-          RegsOK.write_iff] using hp1Reg,
-        by wram_simp [hp1Out], by wram_simp [baseB, Nat.add_mul, Nat.one_mul, Nat.add_assoc],
+      refine ⟨⟨by regsOk hp1Reg,
+        by wram_simp [hp1Out], by wram_simp [hp1WX], by wram_simp [hp1WZ],
+        by wram_simp [baseB, Nat.add_mul, Nat.one_mul, Nat.add_assoc],
         hp1Mem, ?_⟩, by wram_simp⟩
       intro i' j' hi'
       by_cases hieq : i'.val = iVal
@@ -1082,13 +1029,13 @@ private theorem exec_fillB
     unfold fillBOuter
     exact ⟨v, (ep1.seq ev).mono (by omega), hv, hvI⟩
   have hB0 : BInv 0 uB0 :=
-    ⟨hReg0, huOut0, by simpa only [Nat.zero_mul, Nat.add_zero] using huRM0, huMem0,
+    ⟨hReg0, huOut0, huWX0, huWZ0, by simpa only [Nat.zero_mul, Nat.add_zero] using huRM0, huMem0,
       fun _ _ h => absurd h (Nat.not_lt_zero _)⟩
   obtain ⟨uB, euB, huB, _⟩ := ExecWithin.loop_count BInv (fun _ h => h.1.hrS)
     hB_step (by omega) (huI0 ▸ hB0)
-  obtain ⟨hBReg, hBOut, _, hBMem, hBDone⟩ := huB
+  obtain ⟨hBReg, hBOut, hBWX, hBWZ, _, hBMem, hBDone⟩ := huB
   exact ⟨uB, euB.mono (by rw [huI0]; simp only [Nat.sub_zero]; exact le_rfl),
-    hBReg, hBOut, hBMem, fun i j => hBDone i j i.isLt⟩
+    hBReg, hBOut, hBWX, hBWZ, hBMem, fun i j => hBDone i j i.isLt⟩
 
 private theorem exec_scanC
     {r w n s bLen cLen adjBase wtBase xBase yBase zBase matBase wVal S : ℕ}
@@ -1099,6 +1046,7 @@ private theorem exec_scanC
     (hadj_lt : adjBase + n * n ≤ matBase) (hx_lt : xBase + s ≤ matBase)
     (hz_lt : zBase + cLen ≤ matBase)
     (hfit_mat : Fits w (matBase + 3 * (s * s) + s + 2))
+    (hwX : ∀ i : Fin s, wt' (X i) = wVal)
     (hC_spec : ∀ i k : Fin s,
       uM.mem (matBase + s * s + s * s + i.val * s + k.val) ≠ 0 ↔
         ∃ j : Fin s, matA G X Y i j = 1 ∧ matB (s := s) G wt' wVal S Y Z j k = 1)
@@ -1107,19 +1055,23 @@ private theorem exec_scanC
     (huRM0 : uC0.regs rRowM = matBase + s * s + s * s)
     (huI0 : uC0.regs rI = 0) (huMem0 : uC0.mem = uM.mem)
     (huOut0 : uC0.regs rOut = x.regs rOut) (hrOut : x.regs rOut ≤ 1)
+    (huWX0 : uC0.regs rWitX = x.regs rWitX) (huWZ0 : uC0.regs rWitZ = x.regs rWitZ)
     (hmAdj : ∀ u v : Fin n, x.mem (adjBase + u.val * n + v.val) =
       let _ := Classical.decRel G.Adj; if G.Adj u v then 1 else 0)
     (hmX : ∀ i : Fin s, x.mem (xBase + i.val) = (X i).val)
     (hmZ : ∀ k : Fin cLen, x.mem (zBase + k.val) = (Z k).val) :
     ∃ y : Data (baseRegs + (r + 5)),
       ExecWithin w (.loop (.lt rI rS) scanCOuter) uC0 y
-        (s * (5 + (s * (11 + 2) + 2) + 2 + 2) + 2) ∧
+        (s * (5 + (s * (14 + 2) + 2) + 2 + 2) + 2) ∧
       RegsOK n adjBase wtBase wVal S s xBase yBase bLen zBase cLen matBase y ∧
       y.mem = uM.mem ∧ y.regs rOut ≤ 1 ∧
       (y.regs rOut = 1 ↔ x.regs rOut = 1 ∨
         ∃ (i : Fin s) (j : Fin bLen) (k : Fin cLen),
           G.Adj (X i) (Y j) ∧ G.Adj (Y j) (Z k) ∧ G.Adj (X i) (Z k) ∧
-          wVal + wt' (Y j) + wt' (Z k) = S) := by
+          wVal + wt' (Y j) + wt' (Z k) = S) ∧
+      (y.regs rOut = 1 →
+        (x.regs rOut = 1 ∧ y.regs rWitX = x.regs rWitX ∧ y.regs rWitZ = x.regs rWitZ) ∨
+        IsValidTargetXZ G wt' S (y.regs rWitX) (y.regs rWitZ)) := by
   classical
   let baseC := matBase + s * s + s * s
   let hasBefore (iLim : ℕ) : Prop :=
@@ -1130,14 +1082,18 @@ private theorem exec_scanC
     ∃ (j : Fin bLen) (k : Fin cLen), k.val < kLim ∧
       G.Adj (X i) (Y j) ∧ G.Adj (Y j) (Z k) ∧ G.Adj (X i) (Z k) ∧
       wVal + wt' (Y j) + wt' (Z k) = S
+  let witInv (u : Data (baseRegs + (r + 5))) : Prop :=
+    u.regs rOut = 1 →
+      (x.regs rOut = 1 ∧ u.regs rWitX = x.regs rWitX ∧ u.regs rWitZ = x.regs rWitZ) ∨
+      IsValidTargetXZ G wt' S (u.regs rWitX) (u.regs rWitZ)
   let CInv (i : ℕ) (u : Data (baseRegs + (r + 5))) : Prop :=
     RegsOK n adjBase wtBase wVal S s xBase yBase bLen zBase cLen matBase u ∧
     u.regs rRowM = baseC + i * s ∧ u.mem = uM.mem ∧
-    u.regs rOut ≤ 1 ∧ (u.regs rOut = 1 ↔ x.regs rOut = 1 ∨ hasBefore i)
+    u.regs rOut ≤ 1 ∧ (u.regs rOut = 1 ↔ x.regs rOut = 1 ∨ hasBefore i) ∧ witInv u
   have hC_step : ∀ u, CInv (u.regs rI) u → u.regs rI < s →
-      ∃ v, ExecWithin w scanCOuter u v (5 + (s * (11 + 2) + 2) + 2) ∧
+      ∃ v, ExecWithin w scanCOuter u v (5 + (s * (14 + 2) + 2) + 2) ∧
         CInv (u.regs rI + 1) v ∧ v.regs rI = u.regs rI + 1 := by
-    intro u ⟨hReg, huRM, huMem, huOutLe, huOutIff⟩ hi_lt
+    intro u ⟨hReg, huRM, huMem, huOutLe, huOutIff, huWit⟩ hi_lt
     set iVal := u.regs rI
     have huI : u.regs rI = iVal := rfl
     let iFin : Fin s := ⟨iVal, hi_lt⟩
@@ -1157,23 +1113,20 @@ private theorem exec_scanC
       p.regs rI = iVal ∧
       p.regs rRowAdj = adjBase + (X iFin).val * n ∧ p.regs rRowM = baseC + iVal * s ∧
       p.mem = uM.mem ∧ p.regs rOut ≤ 1 ∧
-      (p.regs rOut = 1 ↔ x.regs rOut = 1 ∨ hasBefore iVal ∨ hasAt iFin k)
+      (p.regs rOut = 1 ↔ x.regs rOut = 1 ∨ hasBefore iVal ∨ hasAt iFin k) ∧ witInv p
     have hCJ_init : ∃ p0, ExecWithin w rowXSetup u p0 5 ∧ CJInv 0 p0 ∧ p0.regs rJ = 0 := by
       refine WP.exists_execWithin ?_
       unfold rowXSetup
       wram_exec [hReg.hrX, huI, hReg.hrN, hReg.hrAdj, hreadX, hfXI, hfXn, hfRowAdj]
-      refine ⟨⟨by simpa only [RegsOK.set_rOut_iff, RegsOK.set_rI_iff, RegsOK.set_rJ_iff,
-          RegsOK.set_rRowAdj_iff, RegsOK.set_rRowM_iff, RegsOK.set_rAddr_iff,
-          RegsOK.set_rVal_iff, RegsOK.set_rBaseC_iff, RegsOK.set_mmBank_iff,
-          RegsOK.write_iff] using hReg,
+      refine ⟨⟨by regsOk hReg,
         by wram_simp [huI], by wram_simp, by wram_simp [huRM], huMem,
-        by wram_simp [huOutLe], ?_⟩, by wram_simp⟩
-      wram_simp [huOutIff, hasAt]
-      simp
+        by wram_simp [huOutLe], ?_, ?_⟩, by wram_simp⟩
+      · wram_simp [huOutIff, hasAt]; simp
+      · dsimp only [witInv]; wram_simp; exact huWit
     have hCJ_step : ∀ p, CJInv (p.regs rJ) p → p.regs rJ < cLen →
-        ∃ p', ExecWithin w scanCInner p p' 11 ∧ CJInv (p.regs rJ + 1) p' ∧
+        ∃ p', ExecWithin w scanCInner p p' 14 ∧ CJInv (p.regs rJ + 1) p' ∧
           p'.regs rJ = p.regs rJ + 1 := by
-      intro p ⟨hpReg, hpI, hpRA, hpRM, hpMem, hpOutLe, hpOutIff⟩ hk_lt
+      intro p ⟨hpReg, hpI, hpRA, hpRM, hpMem, hpOutLe, hpOutIff, hpWit⟩ hk_lt
       set kVal := p.regs rJ
       have hpK : p.regs rJ = kVal := rfl
       let kS : Fin s := ⟨kVal, by omega⟩
@@ -1190,6 +1143,8 @@ private theorem exec_scanC
         have hfZK : Fits w (zBase + kVal) := hfit_mat.of_le (by omega)
         have hreadZ : p.mem (zBase + kVal) = (Z kC).val := by
           rw [hpMem, hMMem _ (by omega)]; exact hmZ kC
+        have hreadX' : p.mem (xBase + iVal) = (X iFin).val := by
+          rw [hpMem, hMMem _ (by omega)]; exact hmX iFin
         have hfAdjXZ : Fits w (adjBase + (X iFin).val * n + (Z kC).val) :=
           hfit_mat.of_le (by have := (Z kC).isLt; omega)
         have hreadAdj : p.mem (adjBase + (X iFin).val * n + (Z kC).val) =
@@ -1200,32 +1155,63 @@ private theorem exec_scanC
         · have hAdj1 : p.mem (adjBase + (X iFin).val * n + (Z kC).val) = 1 := by
             simp only [hreadAdj, hXZ, ↓reduceIte]
           obtain ⟨jW, hjXY, hjYZ, hjSum⟩ := hC_iff.mp hCne
-          refine WP.exists_execWithin ?_
-          unfold scanCInner
-          wram_exec [hpRM, hpK, hpReg.hr0, hpReg.hr1, hpReg.hrZ, hpRA, hCpos, hreadZ, hAdj1,
-            hfRMC, hfZK, hfAdjXZ, hfK1]
-          refine ⟨⟨by simpa only [RegsOK.set_rOut_iff, RegsOK.set_rI_iff, RegsOK.set_rJ_iff,
-          RegsOK.set_rRowAdj_iff, RegsOK.set_rRowM_iff, RegsOK.set_rAddr_iff,
-          RegsOK.set_rVal_iff, RegsOK.set_rBaseC_iff, RegsOK.set_mmBank_iff,
-          RegsOK.write_iff] using hpReg,
-            by wram_simp [hpI], by wram_simp [hpRA], by wram_simp [hpRM], hpMem,
-            by wram_simp, ?_⟩, by wram_simp⟩
-          wram_simp
-          exact iff_of_true trivial
-            (Or.inr (Or.inr ⟨jW, kC, by simp [kC], hjXY, hjYZ, hXZ, hjSum⟩))
+          by_cases hOut0 : p.regs rOut = 0
+          · refine WP.exists_execWithin ?_
+            unfold scanCInner
+            wram_exec [hpRM, hpK, hpReg.hr0, hpReg.hr1, hpReg.hrX, hpReg.hrZ, hpI, hpRA,
+              hCpos, hOut0, hreadX', hreadZ, hAdj1, hfRMC, hfXI, hfZK, hfAdjXZ, hfK1]
+            refine ⟨⟨by regsOk hpReg,
+              by wram_simp [hpI], by wram_simp [hpRA], by wram_simp [hpRM], hpMem,
+              by wram_simp, ?_, ?_⟩, by wram_simp⟩
+            · wram_simp
+              exact iff_of_true trivial
+                (Or.inr (Or.inr ⟨jW, kC, by simp [kC], hjXY, hjYZ, hXZ, hjSum⟩))
+            · intro _
+              right
+              refine ⟨X iFin, Z kC, by wram_simp, by wram_simp, hXZ, Y jW, hjXY, hjYZ, ?_⟩
+              rw [hwX iFin]; exact hjSum
+          · refine WP.exists_execWithin ?_
+            unfold scanCInner
+            wram_exec [hpRM, hpK, hpReg.hr0, hpReg.hr1, hpReg.hrZ, hpRA,
+              hCpos, hOut0, hreadZ, hAdj1, hfRMC, hfZK, hfAdjXZ, hfK1]
+            refine ⟨⟨by regsOk hpReg,
+              by wram_simp [hpI], by wram_simp [hpRA], by wram_simp [hpRM], hpMem,
+              by wram_simp [hpOutLe], ?_, ?_⟩, by wram_simp⟩
+            · wram_simp
+              exact iff_of_true (by omega)
+                (Or.inr (Or.inr ⟨jW, kC, by simp [kC], hjXY, hjYZ, hXZ, hjSum⟩))
+            · dsimp only [witInv]; wram_simp; exact hpWit
         · have hAdj0 : p.mem (adjBase + (X iFin).val * n + (Z kC).val) = 0 := by
             simp only [hreadAdj, hXZ, ↓reduceIte]
           refine WP.exists_execWithin ?_
           unfold scanCInner
           wram_exec [hpRM, hpK, hpReg.hr0, hpReg.hr1, hpReg.hrZ, hpRA, hCpos, hreadZ, hAdj0,
             hfRMC, hfZK, hfAdjXZ, hfK1]
-          refine ⟨⟨by simpa only [RegsOK.set_rOut_iff, RegsOK.set_rI_iff, RegsOK.set_rJ_iff,
-          RegsOK.set_rRowAdj_iff, RegsOK.set_rRowM_iff, RegsOK.set_rAddr_iff,
-          RegsOK.set_rVal_iff, RegsOK.set_rBaseC_iff, RegsOK.set_mmBank_iff,
-          RegsOK.write_iff] using hpReg,
+          refine ⟨⟨by regsOk hpReg,
             by wram_simp [hpI], by wram_simp [hpRA], by wram_simp [hpRM], hpMem,
-            by wram_simp [hpOutLe], ?_⟩, by wram_simp⟩
-          wram_simp [hpOutIff]
+            by wram_simp [hpOutLe], ?_, ?_⟩, by wram_simp⟩
+          · wram_simp [hpOutIff]
+            constructor
+            · rintro (h | h | ⟨j, k', hk', h1, h2, h3, h4⟩)
+              · exact Or.inl h
+              · exact Or.inr (Or.inl h)
+              · exact Or.inr (Or.inr ⟨j, k', by omega, h1, h2, h3, h4⟩)
+            · rintro (h | h | ⟨j, k', hk', h1, h2, h3, h4⟩)
+              · exact Or.inl h
+              · exact Or.inr (Or.inl h)
+              · by_cases hkeq : k'.val = kVal
+                · have hkfin : k' = kC := Fin.ext hkeq
+                  subst hkfin; exact absurd h3 hXZ
+                · exact Or.inr (Or.inr ⟨j, k', by omega, h1, h2, h3, h4⟩)
+          · dsimp only [witInv]; wram_simp; exact hpWit
+      · have hC0 : p.mem (baseC + iVal * s + kVal) = 0 := by omega
+        refine WP.exists_execWithin ?_
+        unfold scanCInner
+        wram_exec [hpRM, hpK, hpReg.hr0, hpReg.hr1, hC0, hfRMC, hfK1]
+        refine ⟨⟨by regsOk hpReg,
+          by wram_simp [hpI], by wram_simp [hpRA], by wram_simp [hpRM], hpMem,
+          by wram_simp [hpOutLe], ?_, ?_⟩, by wram_simp⟩
+        · wram_simp [hpOutIff]
           constructor
           · rintro (h | h | ⟨j, k', hk', h1, h2, h3, h4⟩)
             · exact Or.inl h
@@ -1236,69 +1222,46 @@ private theorem exec_scanC
             · exact Or.inr (Or.inl h)
             · by_cases hkeq : k'.val = kVal
               · have hkfin : k' = kC := Fin.ext hkeq
-                subst hkfin; exact absurd h3 hXZ
+                subst hkfin; exact absurd (hC_iff.mpr ⟨j, h1, h2, h4⟩) (by omega)
               · exact Or.inr (Or.inr ⟨j, k', by omega, h1, h2, h3, h4⟩)
-      · have hC0 : p.mem (baseC + iVal * s + kVal) = 0 := by omega
-        refine WP.exists_execWithin ?_
-        unfold scanCInner
-        wram_exec [hpRM, hpK, hpReg.hr0, hpReg.hr1, hC0, hfRMC, hfK1]
-        refine ⟨⟨by simpa only [RegsOK.set_rOut_iff, RegsOK.set_rI_iff, RegsOK.set_rJ_iff,
-          RegsOK.set_rRowAdj_iff, RegsOK.set_rRowM_iff, RegsOK.set_rAddr_iff,
-          RegsOK.set_rVal_iff, RegsOK.set_rBaseC_iff, RegsOK.set_mmBank_iff,
-          RegsOK.write_iff] using hpReg,
-          by wram_simp [hpI], by wram_simp [hpRA], by wram_simp [hpRM], hpMem,
-          by wram_simp [hpOutLe], ?_⟩, by wram_simp⟩
-        wram_simp [hpOutIff]
-        constructor
-        · rintro (h | h | ⟨j, k', hk', h1, h2, h3, h4⟩)
-          · exact Or.inl h
-          · exact Or.inr (Or.inl h)
-          · exact Or.inr (Or.inr ⟨j, k', by omega, h1, h2, h3, h4⟩)
-        · rintro (h | h | ⟨j, k', hk', h1, h2, h3, h4⟩)
-          · exact Or.inl h
-          · exact Or.inr (Or.inl h)
-          · by_cases hkeq : k'.val = kVal
-            · have hkfin : k' = kC := Fin.ext hkeq
-              subst hkfin; exact absurd (hC_iff.mpr ⟨j, h1, h2, h4⟩) (by omega)
-            · exact Or.inr (Or.inr ⟨j, k', by omega, h1, h2, h3, h4⟩)
+        · dsimp only [witInv]; wram_simp; exact hpWit
     obtain ⟨p0, ep0, hp0, hp0J⟩ := hCJ_init
     obtain ⟨p1, ep1, hp1, _⟩ := ExecWithin.loop_count CJInv (fun _ h => h.1.hrCL)
       hCJ_step (by omega) (hp0J ▸ hp0)
-    obtain ⟨qReg, qI, _, qRM, qMem, qOutLe, qOutIff⟩ := hp1
+    obtain ⟨qReg, qI, _, qRM, qMem, qOutLe, qOutIff, qWit⟩ := hp1
     have hfRM' : Fits w (baseC + iVal * s + s) := hfit_mat.of_le (by omega)
     have hfI1 : Fits w (iVal + 1) := hfit_mat.of_le (by omega)
     have hfin : ∃ v, ExecWithin w rowStep p1 v 2 ∧ CInv (iVal + 1) v ∧ v.regs rI = iVal + 1 := by
       refine WP.exists_execWithin ?_
       unfold rowStep
       wram_exec [qRM, qReg.hrS, qI, qReg.hr1, hfRM', hfI1]
-      refine ⟨⟨by simpa only [RegsOK.set_rOut_iff, RegsOK.set_rI_iff, RegsOK.set_rJ_iff,
-          RegsOK.set_rRowAdj_iff, RegsOK.set_rRowM_iff, RegsOK.set_rAddr_iff,
-          RegsOK.set_rVal_iff, RegsOK.set_rBaseC_iff, RegsOK.set_mmBank_iff,
-          RegsOK.write_iff] using qReg,
+      refine ⟨⟨by regsOk qReg,
         by wram_simp [Nat.add_mul, Nat.one_mul, Nat.add_assoc], qMem,
-        by wram_simp [qOutLe], ?_⟩, by wram_simp⟩
-      wram_simp [qOutIff]
-      constructor
-      · rintro (h | ⟨i', j, k, hi', h1, h2, h3, h4⟩ | ⟨j, k, _, h1, h2, h3, h4⟩)
-        · exact Or.inl h
-        · exact Or.inr ⟨i', j, k, by omega, h1, h2, h3, h4⟩
-        · exact Or.inr ⟨iFin, j, k, by simp [iFin], h1, h2, h3, h4⟩
-      · rintro (h | ⟨i', j, k, hi', h1, h2, h3, h4⟩)
-        · exact Or.inl h
-        · by_cases hieq : i'.val = iVal
-          · have hifin : i' = iFin := Fin.ext hieq
-            subst hifin; exact Or.inr (Or.inr ⟨j, k, k.isLt, h1, h2, h3, h4⟩)
-          · exact Or.inr (Or.inl ⟨i', j, k, by omega, h1, h2, h3, h4⟩)
+        by wram_simp [qOutLe], ?_, ?_⟩, by wram_simp⟩
+      · wram_simp [qOutIff]
+        constructor
+        · rintro (h | ⟨i', j, k, hi', h1, h2, h3, h4⟩ | ⟨j, k, _, h1, h2, h3, h4⟩)
+          · exact Or.inl h
+          · exact Or.inr ⟨i', j, k, by omega, h1, h2, h3, h4⟩
+          · exact Or.inr ⟨iFin, j, k, by simp [iFin], h1, h2, h3, h4⟩
+        · rintro (h | ⟨i', j, k, hi', h1, h2, h3, h4⟩)
+          · exact Or.inl h
+          · by_cases hieq : i'.val = iVal
+            · have hifin : i' = iFin := Fin.ext hieq
+              subst hifin; exact Or.inr (Or.inr ⟨j, k, k.isLt, h1, h2, h3, h4⟩)
+            · exact Or.inr (Or.inl ⟨i', j, k, by omega, h1, h2, h3, h4⟩)
+      · dsimp only [witInv]; wram_simp; exact qWit
     obtain ⟨v, ev, hv, hvI⟩ := hfin
-    have hcl_le : cLen * (11 + 2) ≤ s * (11 + 2) := Nat.mul_le_mul_right _ hc
+    have hcl_le : cLen * (14 + 2) ≤ s * (14 + 2) := Nat.mul_le_mul_right _ hc
     unfold scanCOuter
     exact ⟨v, (ep0.seq (ep1.seq ev)).mono (by rw [hp0J]; simp only [Nat.sub_zero]; omega), hv, hvI⟩
   have hC0 : CInv 0 uC0 :=
     ⟨hReg0, by simpa only [Nat.zero_mul, Nat.add_zero] using huRM0, huMem0,
-      huOut0 ▸ hrOut, by simp [huOut0, hasBefore]⟩
+      huOut0 ▸ hrOut, by simp [huOut0, hasBefore], fun h => by
+        left; exact ⟨huOut0 ▸ h, huWX0, huWZ0⟩⟩
   obtain ⟨y, ey, hy, _⟩ := ExecWithin.loop_count CInv (fun _ h => h.1.hrS)
     hC_step (by omega) (huI0 ▸ hC0)
-  obtain ⟨yReg, _, hyMem, hyOutLe, hyOutIff⟩ := hy
+  obtain ⟨yReg, _, hyMem, hyOutLe, hyOutIff, hyWit⟩ := hy
   have hbefore_iff : hasBefore s ↔
       ∃ (i : Fin s) (j : Fin bLen) (k : Fin cLen),
         G.Adj (X i) (Y j) ∧ G.Adj (Y j) (Z k) ∧ G.Adj (X i) (Z k) ∧
@@ -1307,11 +1270,12 @@ private theorem exec_scanC
     · rintro ⟨i, j, k, _, h1, h2, h3, h4⟩; exact ⟨i, j, k, h1, h2, h3, h4⟩
     · rintro ⟨i, j, k, h1, h2, h3, h4⟩; exact ⟨i, j, k, i.isLt, h1, h2, h3, h4⟩
   exact ⟨y, ey.mono (by rw [huI0]; simp only [Nat.sub_zero]; exact le_rfl),
-    yReg, hyMem, hyOutLe, hyOutIff.trans (or_congr_right hbefore_iff)⟩
+    yReg, hyMem, hyOutLe, hyOutIff.trans (or_congr_right hbefore_iff), hyWit⟩
 
 /-- Certified execution of `OneBlock.code mm`: solves a single `s × bLen × cLen` block
 (`bLen, cLen ≤ s`) in `≤ mm.time s + 100 * (s * s)` charged instructions, preserving all caller
-memory strictly below `matBase` and all 12 input protocol registers `rN .. rMat`. -/
+memory strictly below `matBase` and all 12 input protocol registers `rN .. rMat` (and recording
+witness endpoints `rWitX, rWitZ` on `0 → 1` detection). -/
 theorem exec {r w n s bLen cLen adjBase wtBase xBase yBase zBase matBase wVal S maxW : ℕ}
     (mm : SquareMMCallee r) (x : Data (baseRegs + (r + 5)))
     (G : SimpleGraph (Fin n)) (wt' : Fin n → ℕ)
@@ -1321,6 +1285,7 @@ theorem exec {r w n s bLen cLen adjBase wtBase xBase yBase zBase matBase wVal S 
     (hx_lt : xBase + s ≤ matBase) (hy_lt : yBase + bLen ≤ matBase)
     (hz_lt : zBase + cLen ≤ matBase)
     (hwt_le : ∀ v, wt' v ≤ maxW) (hwVal_le : wVal ≤ maxW)
+    (hwX : ∀ i : Fin s, wt' (X i) = wVal)
     (hfit_mat : Fits w (matBase + 3 * (s * s) + s + 2))
     (hfit_wt : Fits w (3 * maxW + 1))
     (hw_mm : mm.widthCoeff * Nat.clog 2 (matBase + 3 * (s * s) + s + 2) ≤ w)
@@ -1346,6 +1311,9 @@ theorem exec {r w n s bLen cLen adjBase wtBase xBase yBase zBase matBase wVal S 
         ∃ (i : Fin s) (j : Fin bLen) (k : Fin cLen),
           G.Adj (X i) (Y j) ∧ G.Adj (Y j) (Z k) ∧ G.Adj (X i) (Z k) ∧
           wVal + wt' (Y j) + wt' (Z k) = S) ∧
+      (y.regs rOut = 1 →
+        (x.regs rOut = 1 ∧ y.regs rWitX = x.regs rWitX ∧ y.regs rWitZ = x.regs rWitZ) ∨
+        IsValidTargetXZ G wt' S (y.regs rWitX) (y.regs rWitZ)) ∧
       ∀ a < matBase, y.mem a = x.mem a := by
   let baseB := matBase + s * s
   let baseC := baseB + s * s
@@ -1357,7 +1325,8 @@ theorem exec {r w n s bLen cLen adjBase wtBase xBase yBase zBase matBase wVal S 
   have hfitFree : Fits w free := hfit_mat.of_le (by omega)
   have hA_setup : ∃ u0, ExecWithin w setupA x u0 6 ∧
       RegsOK n adjBase wtBase wVal S s xBase yBase bLen zBase cLen matBase u0 ∧
-      u0.regs rOut = x.regs rOut ∧ u0.regs rRowM = matBase ∧ u0.regs rI = 0 ∧
+      u0.regs rOut = x.regs rOut ∧ u0.regs rWitX = x.regs rWitX ∧ u0.regs rWitZ = x.regs rWitZ ∧
+      u0.regs rRowM = matBase ∧ u0.regs rI = 0 ∧
       ∀ a < matBase, u0.mem a = x.mem a := by
     refine WP.exists_execWithin ?_
     unfold setupA
@@ -1366,30 +1335,31 @@ theorem exec {r w n s bLen cLen adjBase wtBase xBase yBase zBase matBase wVal S 
       by wram_simp [hrTarget], by wram_simp [hrS], by wram_simp [hrX], by wram_simp [hrY],
       by wram_simp [hrBLen], by wram_simp [hrZ], by wram_simp [hrCLen], by wram_simp [hrMat],
       by wram_simp, by wram_simp, by wram_simp, by wram_simp⟩,
-      by wram_simp, by wram_simp [hrMat], by wram_simp, fun _ _ => rfl⟩
-  obtain ⟨uA0, euA0, hA0Reg, hA0Out, hA0RM, hA0I, hA0Mem⟩ := hA_setup
-  obtain ⟨uA, euA, hAReg, hAOut, hAMem, hADone⟩ :=
-    exec_fillA x uA0 G X Y hadj_lt hx_lt hy_lt hfit_mat hA0Reg hA0Out hA0RM hA0I hA0Mem
-      hmAdj hmX hmY
+      by wram_simp, by wram_simp, by wram_simp, by wram_simp [hrMat], by wram_simp,
+      fun _ _ => rfl⟩
+  obtain ⟨uA0, euA0, hA0Reg, hA0Out, hA0WX, hA0WZ, hA0RM, hA0I, hA0Mem⟩ := hA_setup
+  obtain ⟨uA, euA, hAReg, hAOut, hAWX, hAWZ, hAMem, hADone⟩ :=
+    exec_fillA x uA0 G X Y hadj_lt hx_lt hy_lt hfit_mat hA0Reg hA0Out hA0WX hA0WZ hA0RM hA0I
+      hA0Mem hmAdj hmX hmY
   have hB_setup : ∃ u0, ExecWithin w setupB uA u0 2 ∧
       RegsOK n adjBase wtBase wVal S s xBase yBase bLen zBase cLen matBase u0 ∧
-      u0.regs rOut = x.regs rOut ∧ u0.regs rRowM = baseB ∧ u0.regs rI = 0 ∧
+      u0.regs rOut = x.regs rOut ∧ u0.regs rWitX = x.regs rWitX ∧ u0.regs rWitZ = x.regs rWitZ ∧
+      u0.regs rRowM = baseB ∧ u0.regs rI = 0 ∧
       ∀ a < baseB, u0.mem a = uA.mem a := by
     refine WP.exists_execWithin ?_
     unfold setupB
     wram_exec [hAReg.hrBB]
-    exact ⟨by simpa only [RegsOK.set_rOut_iff, RegsOK.set_rI_iff, RegsOK.set_rJ_iff,
-          RegsOK.set_rRowAdj_iff, RegsOK.set_rRowM_iff, RegsOK.set_rAddr_iff,
-          RegsOK.set_rVal_iff, RegsOK.set_rBaseC_iff, RegsOK.set_mmBank_iff,
-          RegsOK.write_iff] using hAReg,
-      by wram_simp [hAOut], by wram_simp [baseB], by wram_simp, fun _ _ => rfl⟩
-  obtain ⟨uB0, euB0, hB0Reg, hB0Out, hB0RM, hB0I, hB0Mem⟩ := hB_setup
-  obtain ⟨uB, euB, hBReg, hBOut, hBMem, hBDone⟩ :=
+    exact ⟨by regsOk hAReg,
+      by wram_simp [hAOut], by wram_simp [hAWX], by wram_simp [hAWZ],
+      by wram_simp [baseB], by wram_simp, fun _ _ => rfl⟩
+  obtain ⟨uB0, euB0, hB0Reg, hB0Out, hB0WX, hB0WZ, hB0RM, hB0I, hB0Mem⟩ := hB_setup
+  obtain ⟨uB, euB, hBReg, hBOut, hBWX, hBWZ, hBMem, hBDone⟩ :=
     exec_fillB x uA uB0 G wt' Y Z hadj_lt hwt_lt hy_lt hz_lt hwt_le hwVal_le hfit_mat hfit_wt
-      hAMem hB0Reg hB0Out hB0RM hB0I hB0Mem hmAdj hmWt hmY hmZ
+      hAMem hB0Reg hB0Out hB0WX hB0WZ hB0RM hB0I hB0Mem hmAdj hmWt hmY hmZ
   have hprep : ∃ uP, ExecWithin w prepMM uB uP 7 ∧
       RegsOK n adjBase wtBase wVal S s xBase yBase bLen zBase cLen matBase uP ∧
-      uP.regs rOut = x.regs rOut ∧ uP.regs rBaseC = baseC ∧
+      uP.regs rOut = x.regs rOut ∧ uP.regs rWitX = x.regs rWitX ∧ uP.regs rWitZ = x.regs rWitZ ∧
+      uP.regs rBaseC = baseC ∧
       uP.regs (mmBank (mmArg 0)) = s ∧ uP.regs (mmBank (mmArg 1)) = matBase ∧
       uP.regs (mmBank (mmArg 2)) = baseB ∧ uP.regs (mmBank (mmArg 3)) = baseC ∧
       uP.regs (mmBank (mmArg 4)) = free ∧ uP.mem = uB.mem := by
@@ -1404,13 +1374,17 @@ theorem exec {r w n s bLen cLen adjBase wtBase xBase yBase zBase matBase wVal S 
         have hv := congrArg Fin.val h; simp only [mmBank, Fin.val_natAdd] at hv; omega))
     have hne_base : ∀ (a b : Fin (baseRegs + (r + 5))), a.val ≠ b.val → a ≠ b :=
       fun a b h heq => h (congrArg Fin.val heq)
-    refine ⟨by simpa only [RegsOK.set_rOut_iff, RegsOK.set_rI_iff, RegsOK.set_rJ_iff,
-          RegsOK.set_rRowAdj_iff, RegsOK.set_rRowM_iff, RegsOK.set_rAddr_iff, RegsOK.set_rVal_iff,
-          RegsOK.set_rBaseC_iff, RegsOK.set_mmBank_iff, RegsOK.write_iff] using hBReg,
-      ?_, ?_, ?_, ?_, ?_, ?_, ?_, rfl⟩
+    refine ⟨by regsOk hBReg,
+      ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, rfl⟩
     · simp only [Data.set_regs, Function.update_of_ne (hne rOut (by simp [baseRegs]) _),
         Function.update_of_ne (hne_base rOut rAddr (by simp)),
         Function.update_of_ne (hne_base rOut rBaseC (by simp)), hBOut]
+    · simp only [Data.set_regs, Function.update_of_ne (hne rWitX (by simp [baseRegs]) _),
+        Function.update_of_ne (hne_base rWitX rAddr (by simp)),
+        Function.update_of_ne (hne_base rWitX rBaseC (by simp)), hBWX]
+    · simp only [Data.set_regs, Function.update_of_ne (hne rWitZ (by simp [baseRegs]) _),
+        Function.update_of_ne (hne_base rWitZ rAddr (by simp)),
+        Function.update_of_ne (hne_base rWitZ rBaseC (by simp)), hBWZ]
     · simp only [Data.set_regs, Function.update_of_ne (hne rBaseC (by simp [baseRegs]) _),
         Function.update_of_ne (hne_base rBaseC rAddr (by simp)), Function.update_self]; rfl
     · simp only [Data.set_regs, Function.update_of_ne (hmm_ne 0 4 (by decide)),
@@ -1433,7 +1407,7 @@ theorem exec {r w n s bLen cLen adjBase wtBase xBase yBase zBase matBase wVal S 
         Function.update_of_ne (hne_base rBaseC rAddr (by simp))]; rfl
     · simp only [Data.set_regs, Function.update_self,
         Function.update_of_ne (hne rAddr (by simp [baseRegs]) _)]; rfl
-  obtain ⟨uP, euP, hPReg, hPOut, hPBC, hP0, hP1, hP2, hP3, hP4, hPMem⟩ := hprep
+  obtain ⟨uP, euP, hPReg, hPOut, hPWX, hPWZ, hPBC, hP0, hP1, hP2, hP3, hP4, hPMem⟩ := hprep
   have hmm_call : ∃ uM, ExecWithin w (mm.code.rename mmBank) uP uM (mm.time s) ∧
       (∀ i k : Fin s, uM.mem (baseC + i.val * s + k.val) ≠ 0 ↔
         ∃ j : Fin s, matA G X Y i j = 1 ∧ matB (s := s) G wt' wVal S Y Z j k = 1) ∧
@@ -1465,28 +1439,28 @@ theorem exec {r w n s bLen cLen adjBase wtBase xBase yBase zBase matBase wVal S 
   have hMReg : RegsOK n adjBase wtBase wVal S s xBase yBase bLen zBase cLen matBase uM :=
     hPReg.of_agree fun k hk => hMFrame k (by unfold baseRegs; omega)
   have hMOut : uM.regs rOut = x.regs rOut := by rw [hMFrame rOut (by simp [baseRegs]), hPOut]
+  have hMWX : uM.regs rWitX = x.regs rWitX := by rw [hMFrame rWitX (by simp [baseRegs]), hPWX]
+  have hMWZ : uM.regs rWitZ = x.regs rWitZ := by rw [hMFrame rWitZ (by simp [baseRegs]), hPWZ]
   have hMBC : uM.regs rBaseC = baseC := by rw [hMFrame rBaseC (by simp [baseRegs]), hPBC]
   have hC_setup : ∃ u0, ExecWithin w setupC uM u0 2 ∧
       RegsOK n adjBase wtBase wVal S s xBase yBase bLen zBase cLen matBase u0 ∧
       u0.regs rRowM = baseC ∧ u0.regs rI = 0 ∧ u0.mem = uM.mem ∧
-      u0.regs rOut = x.regs rOut := by
+      u0.regs rOut = x.regs rOut ∧ u0.regs rWitX = x.regs rWitX ∧ u0.regs rWitZ = x.regs rWitZ := by
     refine WP.exists_execWithin ?_
     unfold setupC
     wram_exec [hMBC]
-    exact ⟨by simpa only [RegsOK.set_rOut_iff, RegsOK.set_rI_iff, RegsOK.set_rJ_iff,
-          RegsOK.set_rRowAdj_iff, RegsOK.set_rRowM_iff, RegsOK.set_rAddr_iff,
-          RegsOK.set_rVal_iff, RegsOK.set_rBaseC_iff, RegsOK.set_mmBank_iff,
-          RegsOK.write_iff] using hMReg,
-      by wram_simp, by wram_simp, rfl, by wram_simp [hMOut]⟩
-  obtain ⟨uC0, euC0, hC0Reg, hC0RM, hC0I, hC0Mem, hC0Out⟩ := hC_setup
-  obtain ⟨y, ey, yReg, hyMem, hyOutLe, hyOutIff⟩ :=
-    exec_scanC x uM uC0 G wt' X Y Z hb hc hadj_lt hx_lt hz_lt hfit_mat hC_spec hMMem
-      hC0Reg hC0RM hC0I hC0Mem hC0Out hrOut hmAdj hmX hmZ
+    exact ⟨by regsOk hMReg,
+      by wram_simp, by wram_simp, rfl, by wram_simp [hMOut], by wram_simp [hMWX],
+      by wram_simp [hMWZ]⟩
+  obtain ⟨uC0, euC0, hC0Reg, hC0RM, hC0I, hC0Mem, hC0Out, hC0WX, hC0WZ⟩ := hC_setup
+  obtain ⟨y, ey, yReg, hyMem, hyOutLe, hyOutIff, hyWit⟩ :=
+    exec_scanC x uM uC0 G wt' X Y Z hb hc hadj_lt hx_lt hz_lt hfit_mat hwX hC_spec hMMem
+      hC0Reg hC0RM hC0I hC0Mem hC0Out hrOut hC0WX hC0WZ hmAdj hmX hmZ
   unfold code
   refine ⟨y, (euA0.seq (euA.seq (euB0.seq (euB.seq (euP.seq (euM.seq (euC0.seq ey))))))).mono
       (time_bound_arith s (mm.time s) hs),
     yReg.hrN, yReg.hrAdj, yReg.hrWt, yReg.hrW, yReg.hrT, yReg.hrS, yReg.hrX, yReg.hrY,
-    yReg.hrBL, yReg.hrZ, yReg.hrCL, yReg.hrMat, hyOutLe, hyOutIff,
+    yReg.hrBL, yReg.hrZ, yReg.hrCL, yReg.hrMat, hyOutLe, hyOutIff, hyWit,
     fun a ha => by rw [hyMem]; exact hMMem a ha⟩
 
 end OneBlock

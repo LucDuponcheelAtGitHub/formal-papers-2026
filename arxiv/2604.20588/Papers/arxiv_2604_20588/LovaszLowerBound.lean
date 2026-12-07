@@ -2,8 +2,8 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Ji Ho Bae, "A resolution of Erdős Problem
-   #190 via Erdős-Lovász, BCT, and Baker-Harman-Pintz", arXiv:2604.20588,
-   https://arxiv.org/abs/2604.20588. Original paper copyright (c) 2026 Ji Ho Bae, licensed
+   #190 via Erdős-Lovász, BCT, and Baker-Harman-Pintz", arXiv:2604.20588v1,
+   https://arxiv.org/abs/2604.20588v1. Original paper copyright (c) 2026 Ji Ho Bae, licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
    statements and proofs translated and formalized in Lean 4; no endorsement by the original
@@ -23,10 +23,10 @@ import Mathlib.Tactic.Positivity
 # Pigeonhole Reduction, Symmetric Lovász Local Lemma, and Erdős–Lovász Lower Bound
 
 This module formalizes the combinatorial and probabilistic prerequisites from Section 2.1 and
-Section 2.2 of `arXiv:2604.20588`, all proved strictly under standard Lean axioms:
+Section 2.2 of `arXiv:2604.20588v1`, all proved strictly under standard Lean axioms:
 
 1. **Anti-van der Waerden and canonical Ramsey reductions**: `antiVanDerWaerden_ge_self`
-   (`\aw([n], k) ≥ k` for `k ≤ n`) and `canonicalVanDerWaerden_ge_vanDerWaerden`
+   (`aw([n], k) ≥ k` for `k ≤ n`) and `canonicalVanDerWaerden_ge_vanDerWaerden`
    (`H(k) ≥ W(k - 1, k)` for `k ≥ 2`).
 2. **Symmetric Lovász Local Lemma**: `symmetric_lovasz_local_lemma` (via
    `ProbabilityTheory.symmetric_lovasz_local_lemma_exp_pos`) and its finite-index formulation
@@ -37,14 +37,14 @@ Section 2.2 of `arXiv:2604.20588`, all proved strictly under standard Lean axiom
 
 ## Source correspondence
 
-- `erdos_190_proof.tex` (`arXiv:2604.20588`):
-  - `\label{subsec:ext}` (pigeonhole remark): `antiVanDerWaerden_ge_self`.
-  - `\label{cor:jlmr-to-W}`: `canonicalVanDerWaerden_ge_vanDerWaerden`.
-  - `\label{lem:LLL}`, `\label{eq:lll-cond}`: `symmetric_lovasz_local_lemma`,
+- `erdos_190_proof.tex` (`arXiv:2604.20588v1`):
+  - Section 2.2 (pigeonhole remark): `antiVanDerWaerden_ge_self`.
+  - Corollary 2.1: `canonicalVanDerWaerden_ge_vanDerWaerden`.
+  - Lemma 2.2, Equation (2.1): `symmetric_lovasz_local_lemma`,
     `symmetric_lovasz_local_lemma_fin`.
-  - `\label{thm:EL}`, `\label{eq:EL}`, `\label{eq:EL-verify}`, `\label{rem:EL-constant}`,
-    `\label{rem:EL-uniform}`: `erdos_lovasz_vanDerWaerden_lower_of_seven_le`,
-    `erdos_lovasz_vanDerWaerden_lower`, `exists_erdos_lovasz_threshold`.
+  - Theorem 2.4, Equations (2.3)–(2.4), Remarks 2.5–2.6:
+    `erdos_lovasz_vanDerWaerden_lower_of_seven_le`, `erdos_lovasz_vanDerWaerden_lower`,
+    `exists_erdos_lovasz_threshold`.
 -/
 
 public section
@@ -55,7 +55,7 @@ open Finset MeasureTheory ProbabilityTheory
 
 /-! ### 1. Pigeonhole Reductions -/
 
-/-- For every `n ≥ k`, `\aw([n], k) ≥ k`: any surjective coloring with fewer than `k` colors
+/-- For every `n ≥ k`, `aw([n], k) ≥ k`: any surjective coloring with fewer than `k` colors
 cannot assign `k` distinct colors to a `k`-term progression. -/
 theorem antiVanDerWaerden_ge_self {n k : ℕ} (hnk : k ≤ n) :
     k ≤ Nat.antiVanDerWaerden n k :=
@@ -339,7 +339,7 @@ private lemma erdos_lovasz_avoidance {r k N : ℕ} (hr : 2 ≤ r) (hk : 2 ≤ k)
   refine hc_not ⟨i, fun u _ ↦ ?_⟩
   exact (hu u.1 (lt_of_lt_of_le u.2 le_rfl)).2
 
-/-- **Sharpened Erdős–Lovász lower bound (`k₁ = 7`, Remark `rem:EL-constant`)**: for every
+/-- **Sharpened Erdős–Lovász lower bound (`k₁ = 7`, Remark 2.5)**: for every
 `r ≥ 2` and every `k ≥ 7`, `W(r, k) - 1 ≥ r^(k - 1) / (16 * k)`. -/
 theorem erdos_lovasz_vanDerWaerden_lower_of_seven_le {r k : ℕ} (hr : 2 ≤ r) (hk : 7 ≤ k) :
     (r : ℝ) ^ (k - 1) / (16 * (k : ℝ)) ≤ ((Nat.vanDerWaerden r k - 1 : ℕ) : ℝ) := by
@@ -400,13 +400,13 @@ theorem erdos_lovasz_vanDerWaerden_lower_of_seven_le {r k : ℕ} (hr : 2 ≤ r) 
     simpa [Nat.cast_mul, mul_assoc, mul_comm, mul_left_comm] using this
   exact hreal_bound.trans (by exact_mod_cast hN_le_W)
 
-/-- **Erdős–Lovász lower bound on `W(r, k)`** (`k₁ = 10` as stated in `thm:EL`): for every `r ≥ 2`
-and every `k ≥ 10`, `W(r, k) - 1 ≥ r^(k - 1) / (16 * k)`, uniformly in `r`. -/
+/-- **Erdős–Lovász lower bound on `W(r, k)`** (`k₁ = 10` as stated in Theorem 2.4): for every
+`r ≥ 2` and every `k ≥ 10`, `W(r, k) - 1 ≥ r^(k - 1) / (16 * k)`, uniformly in `r`. -/
 theorem erdos_lovasz_vanDerWaerden_lower {r k : ℕ} (hr : 2 ≤ r) (hk : 10 ≤ k) :
     (r : ℝ) ^ (k - 1) / (16 * (k : ℝ)) ≤ ((Nat.vanDerWaerden r k - 1 : ℕ) : ℝ) :=
   erdos_lovasz_vanDerWaerden_lower_of_seven_le hr (by omega)
 
-/-- Existential threshold form of `thm:EL`: there exists an absolute constant `k₁ ≥ 2` (namely
+/-- Existential threshold form of Theorem 2.4: there exists an absolute constant `k₁ ≥ 2` (namely
 `k₁ = 10`) such that `W(r, k) - 1 ≥ r^(k - 1) / (16 * k)` for all `r ≥ 2` and `k ≥ k₁`. -/
 theorem exists_erdos_lovasz_threshold :
     ∃ k₁ : ℕ, 2 ≤ k₁ ∧ ∀ r k : ℕ, 2 ≤ r → k₁ ≤ k →

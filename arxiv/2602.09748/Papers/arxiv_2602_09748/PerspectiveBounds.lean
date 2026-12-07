@@ -19,7 +19,7 @@ import Mathlib.Tactic.FinCases
 
 Formalization of Lemma 16, Corollary 17(i)–(iii), and the Appendix A.3 perspective-point proofs
 from Section 5.2 of Daan Otto, Jannis Kurtz, Dick den Hertog, and Ilker Birbil, *Linear Model
-Extraction via Factual and Counterfactual Queries* (`arXiv:2602.09748v1`), verified under
+Extraction via Factual and Counterfactual Queries* (`arXiv:2602.09748v2`), verified under
 standard Lean axioms:
 
 1. **General norm-ratio perspective cone vertex lemma (`Lemma 16`)**: proves the exact signed
@@ -57,7 +57,7 @@ standard Lean axioms:
 
 ## Source correspondence
 
-Anchored to `preprint_version.tex` (`arXiv:2602.09748v1`):
+Anchored to `preprint_version.tex` (`arXiv:2602.09748v2`):
 Lemma 16 (`\label{lem:perspective_point}`, `preprint_version.tex:643-645, 1000-1018`) and
 Corollary 17(i)–(iii) (`\label{cor:N1N2}`, `preprint_version.tex:647-654, 1020-1022`).
 

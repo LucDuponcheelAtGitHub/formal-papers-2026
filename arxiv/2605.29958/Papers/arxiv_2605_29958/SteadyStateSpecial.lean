@@ -43,7 +43,7 @@ import TauCeti.Analysis.SpecialFunctions.Elliptic.Uniformization
 /-!
 # Special Steady States (`k = 2, 3, 4`)
 
-This module formalizes the special-exponent steady-state representations from `arXiv:2605.29958v1`
+This module formalizes the special-exponent steady-state representations from `arXiv:2605.29958v2`
 using standard Lean axioms:
 1. For `k = 2` (Sec. 3.3, `eq:profile_k2`), the equianharmonic Weierstrass `℘` representation
    `ϕ(ξ) = -6 ℘(ξ + ω₂; 0, -ϕₘ³/54)` and its physical-unit rescaling.
@@ -62,7 +62,7 @@ using standard Lean axioms:
 ## Source correspondence
 
 * Sec. 3.1 (Table 1), Sec. 3.3 (`eq:profile_k2`), Sec. 3.4 (`eq:k3_alpha_c`--`eq:profile_k3`),
-  and Sec. 3.5 (lines 365--366) of `arXiv:2605.29958v1`.
+  and Sec. 3.5 (lines 365--366) of `arXiv:2605.29958v2`.
 
 ## Formalization Notes
 

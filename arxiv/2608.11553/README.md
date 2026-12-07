@@ -1,5 +1,7 @@
 # Pure-swirl loss of boundedness under $L^1_tL^2_x$ forcing: exact mixed-norm ranges (`arXiv:2608.11553`)
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of the paper by **Hugo Beirão da Veiga** and **Jiaqi Yang** (`arXiv:2608.11553`, August 2026), proved under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`).
 
 ## Scope
@@ -38,7 +40,7 @@ All declarations live in `namespace Papers.arxiv_2608_11553` and are re-exported
 
 - **Title**: Pure-swirl loss of boundedness under $L^1_tL^2_x$ forcing: exact mixed-norm ranges
 - **Authors**: Hugo Beirão da Veiga, Jiaqi Yang
-- **Source**: `arXiv:2608.11553` (August 2026), <https://arxiv.org/abs/2608.11553>
+- **Source**: `arXiv:2608.11553v1` (August 2026), <https://arxiv.org/abs/2608.11553>
 - **Copyright**: Copyright (c) 2026 Hugo Beirão da Veiga, Jiaqi Yang
 - **License**: Creative Commons Attribution 4.0 International (CC BY 4.0) — <https://creativecommons.org/licenses/by/4.0/> (legal code: <https://creativecommons.org/licenses/by/4.0/legalcode>)
 - **Disclaimer of warranties**: Provided as-is without warranties (see Section 5 of CC BY 4.0).

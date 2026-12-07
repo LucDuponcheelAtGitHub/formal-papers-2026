@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work): Adapted (AI-generated Lean 4 formalization) from:
 Run Zheng, "Minimum distances of primitive narrow-sense BCH codes via good zero-sets",
-arXiv:2609.21994 (v1), https://arxiv.org/abs/2609.21994v1. Original paper copyright (c) 2026 Run
+arXiv:2609.21994 (v2), https://arxiv.org/abs/2609.21994v2. Original paper copyright (c) 2026 Run
 Zheng, licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without
 warranties (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
 statements and proofs translated and formalized in Lean 4; no endorsement by the original author is
@@ -21,7 +21,7 @@ import Mathlib.FieldTheory.Separable
 This module formalizes the $v$-th-power preimage, shifted inverse, and special polynomial
 constructions of $\mathbb{F}_q$-good zero-sets from Section IV.2--IV.4 (and the Appendix) of Run
 Zheng, *"Minimum distances of primitive narrow-sense BCH codes via good zero-sets"*
-(`arXiv:2609.21994v1`):
+(`arXiv:2609.21994v2`):
 
 1. **$v$-th-power preimage construction (`card_roots_X_pow_sub_C_and_disjoint`,
    `isGoodZeroSet_pow_preimage`)**: Kummer root-fiber decomposition in $\mathbb{F}_{q^h} /
@@ -50,7 +50,7 @@ Zheng, *"Minimum distances of primitive narrow-sense BCH codes via good zero-set
 
 ## Source correspondence
 
-* `submission_version.tex` (`arXiv:2609.21994v1`):
+* `submission_version.tex` (`arXiv:2609.21994v2`):
   * Lemma 3: `card_roots_X_pow_sub_C_and_disjoint`.
   * Theorem 3: `isGoodZeroSet_pow_preimage`.
   * Theorem 4: `isGoodZeroSet_shiftedInv`.

@@ -32,18 +32,18 @@ $\Gamma'(R)$ coincides with $\overline{AG(R)}$.
 * `annihilatorGraph_adj_iff_span_inf_ne_bot`,
   `elemAnn_le_or_le_of_compl_annihilatorGraph_adj`,
   `compl_annihilatorGraph_le_inclusionAnnGraph`,
-  `annihilatorGraph_induce_nilradical_eq_top`: `\label{identical Lemma}`.
-* `inclusionAnnGraph_eq_compl_annihilatorGraph_of_isReduced`: `\label{reduced identical}`.
+  `annihilatorGraph_induce_nilradical_eq_top`: Lemma 3.1.
+* `inclusionAnnGraph_eq_compl_annihilatorGraph_of_isReduced`: Theorem 3.1.
 * `complAnnihilatorGraphZMod2ProdZMod4Iso`, `inclusionAnnGraph_zmod2_prod_zmod4_ne_compl`,
   `inclusionAnnGraph_zmod2_cube_eq_compl`, `complAnnihilatorGraphZMod2CubeCycleIso`:
-  Section 3 examples.
+  Example 3.1.
 * `exists_unique_nilpotent_of_eq_compl`,
   `inclusionAnnGraph_eq_compl_annihilatorGraph_iff_of_not_isReduced`:
-  `\label{non reduced identical1}`.
+  Theorem 3.2.
 * `isIndecomposableRing_of_eq_compl`, `equiv_zmod4_or_quotientSpanXSq_of_isLocalRing`,
   `equiv_zmod4_or_quotientSpanXSq_of_isArtinianRing`, `elemAnn_sq_eq_elemAnn_cube_of_eq_compl`,
   `encard_maximalIdeals_inter_pointAssociatedPrimes_eq_one`,
-  `nilradical_eq_pair_of_isEssential_elemAnn`: `\label{identical cor}`.
+  `nilradical_eq_pair_of_isEssential_elemAnn`: Corollary 3.1.
 
 ## Source correspondence
 
@@ -77,7 +77,7 @@ private lemma ne_union_elemAnn_iff {R : Type*} [CommSemiring R] (x y : R) :
 
 /-- Adjacency in $AG(R)$ holds iff $Rx \cap \mathrm{ann}_R(y) \neq (0)$ and
 $Ry \cap \mathrm{ann}_R(x) \neq (0)$ for distinct $x, y \in Z(R)^*$.
-Source correspondence: `InclusionGraph-Annihilators.tex:314-334` (`\label{identical Lemma}`,
+Source correspondence: `InclusionGraph-Annihilators.tex:314-334` (Lemma 3.1,
 part (1), `arXiv:2606.15498v1`). -/
 theorem annihilatorGraph_adj_iff_span_inf_ne_bot {R : Type*} [CommSemiring R]
     {x y : Ring.nonZeroZeroDivisors R} :
@@ -103,7 +103,7 @@ theorem annihilatorGraph_adj_iff_span_inf_ne_bot {R : Type*} [CommSemiring R]
 
 /-- Every edge $x - y$ in $\overline{AG(R)}$ satisfies $\mathrm{ann}_R(x) \subseteq
 \mathrm{ann}_R(y)$ or $\mathrm{ann}_R(y) \subseteq \mathrm{ann}_R(x)$.
-Source correspondence: `InclusionGraph-Annihilators.tex:314-334` (`\label{identical Lemma}`,
+Source correspondence: `InclusionGraph-Annihilators.tex:314-334` (Lemma 3.1,
 part (2), `arXiv:2606.15498v1`). -/
 theorem elemAnn_le_or_le_of_compl_annihilatorGraph_adj {R : Type*} [CommRing R]
     {x y : Ring.nonZeroZeroDivisors R} (h : (annihilatorGraph R)ᶜ.Adj x y) :
@@ -112,7 +112,7 @@ theorem elemAnn_le_or_le_of_compl_annihilatorGraph_adj {R : Type*} [CommRing R]
     (elemAnn_le_elemAnn_mul_right x.1 y.1).trans (elemAnn_le_elemAnn_mul_left x.1 y.1).trans
 
 /-- Every edge of $\overline{AG(R)}$ is an edge of $\Gamma'(R)$.
-Source correspondence: `InclusionGraph-Annihilators.tex:314-334` (`\label{identical Lemma}`,
+Source correspondence: `InclusionGraph-Annihilators.tex:314-334` (Lemma 3.1,
 part (3), `arXiv:2606.15498v1`). -/
 theorem inclusionAnnGraph_adj_of_compl_annihilatorGraph_adj {R : Type*} [CommRing R]
     {x y : Ring.nonZeroZeroDivisors R} (h : (annihilatorGraph R)ᶜ.Adj x y) :
@@ -121,7 +121,7 @@ theorem inclusionAnnGraph_adj_of_compl_annihilatorGraph_adj {R : Type*} [CommRin
     ⟨(compl_annihilatorGraph_adj.mp h).1, elemAnn_le_or_le_of_compl_annihilatorGraph_adj h⟩
 
 /-- $\overline{AG(R)}$ is a spanning subgraph of $\Gamma'(R)$.
-Source correspondence: `InclusionGraph-Annihilators.tex:314-334` (`\label{identical Lemma}`,
+Source correspondence: `InclusionGraph-Annihilators.tex:314-334` (Lemma 3.1,
 part (3), `arXiv:2606.15498v1`). -/
 theorem compl_annihilatorGraph_le_inclusionAnnGraph (R : Type*) [CommRing R] :
     (annihilatorGraph R)ᶜ ≤ inclusionAnnGraph R :=
@@ -145,7 +145,7 @@ private lemma span_inf_elemAnn_ne_bot_of_isNilpotent {R : Type*} [CommSemiring R
       Nat.find_min hex (hm ▸ Nat.lt_succ_self n)⟩
 
 /-- Distinct nonzero nilpotent elements of a commutative semiring $R$ are adjacent in $AG(R)$.
-Source correspondence: `InclusionGraph-Annihilators.tex:314-334` (`\label{identical Lemma}`,
+Source correspondence: `InclusionGraph-Annihilators.tex:314-334` (Lemma 3.1,
 part (4), `arXiv:2606.15498v1`). -/
 theorem annihilatorGraph_adj_of_isNilpotent {R : Type*} [CommSemiring R]
     {x y : Ring.nonZeroZeroDivisors R} (hne : x ≠ y)
@@ -154,7 +154,7 @@ theorem annihilatorGraph_adj_of_isNilpotent {R : Type*} [CommSemiring R]
     ⟨hne, span_inf_elemAnn_ne_bot_of_isNilpotent hy, span_inf_elemAnn_ne_bot_of_isNilpotent hx⟩
 
 /-- $AG(R)[\mathrm{Nil}(R)^*]$ is a complete subgraph of $AG(R)$.
-Source correspondence: `InclusionGraph-Annihilators.tex:314-334` (`\label{identical Lemma}`,
+Source correspondence: `InclusionGraph-Annihilators.tex:314-334` (Lemma 3.1,
 part (4), `arXiv:2606.15498v1`). -/
 theorem annihilatorGraph_induce_nilradical_eq_top (R : Type*) [CommSemiring R] :
     (annihilatorGraph R).induce {x : Ring.nonZeroZeroDivisors R | x.1 ∈ nilradical R} = ⊤ := by
@@ -170,7 +170,7 @@ private lemma span_inf_elemAnn_self_eq_bot_of_isReduced {R : Type*} [CommRing R]
     ⟨2, by rw [show (x * r) ^ 2 = r * (x * r * x) by ring, mem_elemAnn_iff.mp haA, mul_zero]⟩
 
 /-- If $R$ is a reduced commutative ring, then $\Gamma'(R) = \overline{AG(R)}$.
-Source correspondence: `InclusionGraph-Annihilators.tex:336-342` (`\label{reduced identical}`,
+Source correspondence: `InclusionGraph-Annihilators.tex:336-342` (Theorem 3.1,
 `arXiv:2606.15498v1`). -/
 theorem inclusionAnnGraph_eq_compl_annihilatorGraph_of_isReduced (R : Type*) [CommRing R]
     [IsReduced R] : inclusionAnnGraph R = (annihilatorGraph R)ᶜ := by
@@ -396,7 +396,7 @@ private lemma elemAnn_ne_of_isNilpotent_of_eq_compl {R : Type*} [CommRing R]
 a unique nonzero nilpotent $a \in Z(R)^*$, with $\mathrm{Nil}(R) = \{0, a\}$, $a^2 = 0$,
 $Ra = \{0, a\}$, and $\mathrm{ann}_R(a) \in \mathrm{Max}(R)$.
 Source correspondence: `InclusionGraph-Annihilators.tex:344-356`
-(`\label{non reduced identical1}`, `arXiv:2606.15498v1`). -/
+(Theorem 3.2, `arXiv:2606.15498v1`). -/
 theorem exists_unique_nilpotent_of_eq_compl {R : Type*} [CommRing R] (hnr : ¬ IsReduced R)
     (heq : inclusionAnnGraph R = (annihilatorGraph R)ᶜ) :
     ∃ a ∈ Ring.nonZeroZeroDivisors R, (nilradical R : Set R) = {0, a} ∧ a ^ 2 = 0 ∧
@@ -485,7 +485,7 @@ private lemma not_annihilatorGraph_adj_of_elemAnn_le {R : Type*} [CommRing R] {a
 (1) $\mathrm{Nil}(R) = \{0, a\}$ for some $a \in Z(R)$, and
 (2) $Rx + \mathrm{ann}_R(x) \nsubseteq \mathrm{ann}_R(a)$ for all $x \in Z(R) \setminus \{0, a\}$.
 Source correspondence: `InclusionGraph-Annihilators.tex:344-363`
-(`\label{non reduced identical1}`, `arXiv:2606.15498v1`). -/
+(Theorem 3.2, `arXiv:2606.15498v1`). -/
 theorem inclusionAnnGraph_eq_compl_annihilatorGraph_iff_of_not_isReduced {R : Type*} [CommRing R]
     (hnr : ¬ IsReduced R) :
     inclusionAnnGraph R = (annihilatorGraph R)ᶜ ↔
@@ -558,7 +558,7 @@ private lemma eq_compl_transport {A B : Type*} [CommRing A] [CommRing B] (e : A 
 
 /-- If $R$ is a non-reduced commutative ring with $\Gamma'(R) = \overline{AG(R)}$, then $R$ is
 indecomposable.
-Source correspondence: `InclusionGraph-Annihilators.tex:364-391` (`\label{identical cor}`,
+Source correspondence: `InclusionGraph-Annihilators.tex:364-391` (Corollary 3.1,
 part (1), `arXiv:2606.15498v1`). -/
 theorem isIndecomposableRing_of_eq_compl {R : Type*} [CommRing R] (hnr : ¬ IsReduced R)
     (heq : inclusionAnnGraph R = (annihilatorGraph R)ᶜ) : IsIndecomposableRing R := by
@@ -603,7 +603,7 @@ private lemma not_adj_self_sq_of_eq_compl {R : Type*} [CommRing R] (hnr : ¬ IsR
 
 /-- If $R$ is a non-reduced local commutative ring satisfying $\Gamma'(R) = \overline{AG(R)}$,
 then $R$ is isomorphic either to $\mathbb{Z}_4$ or to $\mathbb{Z}_2[X] / (X^2)$.
-Source correspondence: `InclusionGraph-Annihilators.tex:364-391` (`\label{identical cor}`,
+Source correspondence: `InclusionGraph-Annihilators.tex:364-391` (Corollary 3.1,
 part (5), `arXiv:2606.15498v1`). -/
 theorem equiv_zmod4_or_quotientSpanXSq_of_isLocalRing {R : Type*} [CommRing R] [IsLocalRing R]
     (hnr : ¬ IsReduced R) (heq : inclusionAnnGraph R = (annihilatorGraph R)ᶜ) :
@@ -625,7 +625,7 @@ theorem equiv_zmod4_or_quotientSpanXSq_of_isLocalRing {R : Type*} [CommRing R] [
 
 /-- If $R$ is a non-reduced Artinian commutative ring satisfying $\Gamma'(R) = \overline{AG(R)}$,
 then $R$ is isomorphic either to $\mathbb{Z}_4$ or to $\mathbb{Z}_2[X] / (X^2)$.
-Source correspondence: `InclusionGraph-Annihilators.tex:364-391` (`\label{identical cor}`,
+Source correspondence: `InclusionGraph-Annihilators.tex:364-391` (Corollary 3.1,
 part (2), `arXiv:2606.15498v1`). -/
 theorem equiv_zmod4_or_quotientSpanXSq_of_isArtinianRing {R : Type*} [CommRing R]
     [IsArtinianRing R] (hnr : ¬ IsReduced R)
@@ -659,7 +659,7 @@ theorem equiv_zmod4_or_quotientSpanXSq_of_isArtinianRing {R : Type*} [CommRing R
 
 /-- If $R$ is a non-reduced commutative ring satisfying $\Gamma'(R) = \overline{AG(R)}$, then
 $\mathrm{ann}_R(x^2) = \mathrm{ann}_R(x^3)$ for every $x \in Z(R)$.
-Source correspondence: `InclusionGraph-Annihilators.tex:364-391` (`\label{identical cor}`,
+Source correspondence: `InclusionGraph-Annihilators.tex:364-391` (Corollary 3.1,
 part (3), `arXiv:2606.15498v1`). -/
 theorem elemAnn_sq_eq_elemAnn_cube_of_eq_compl {R : Type*} [CommRing R] (hnr : ¬ IsReduced R)
     (heq : inclusionAnnGraph R = (annihilatorGraph R)ᶜ) {x : R}
@@ -679,7 +679,7 @@ theorem elemAnn_sq_eq_elemAnn_cube_of_eq_compl {R : Type*} [CommRing R] (hnr : �
 /-- If $R$ is a non-reduced commutative ring satisfying $\Gamma'(R) = \overline{AG(R)}$, then
 $\mathrm{Max}(R) \cap \mathrm{Ass}(R) = \{\mathrm{ann}_R(a)\}$ for the unique nonzero nilpotent
 $a \in Z(R)^*$.
-Source correspondence: `InclusionGraph-Annihilators.tex:364-391` (`\label{identical cor}`,
+Source correspondence: `InclusionGraph-Annihilators.tex:364-391` (Corollary 3.1,
 part (4), `arXiv:2606.15498v1`). -/
 theorem exists_maximalIdeals_inter_pointAssociatedPrimes_eq_singleton {R : Type*} [CommRing R]
     (hnr : ¬ IsReduced R) (heq : inclusionAnnGraph R = (annihilatorGraph R)ᶜ) :
@@ -715,7 +715,7 @@ theorem exists_maximalIdeals_inter_pointAssociatedPrimes_eq_singleton {R : Type*
 
 /-- If $R$ is a non-reduced commutative ring satisfying $\Gamma'(R) = \overline{AG(R)}$, then
 $|\mathrm{Max}(R) \cap \mathrm{Ass}(R)| = 1$.
-Source correspondence: `InclusionGraph-Annihilators.tex:364-391` (`\label{identical cor}`,
+Source correspondence: `InclusionGraph-Annihilators.tex:364-391` (Corollary 3.1,
 part (4), `arXiv:2606.15498v1`). -/
 theorem encard_maximalIdeals_inter_pointAssociatedPrimes_eq_one {R : Type*} [CommRing R]
     (hnr : ¬ IsReduced R) (heq : inclusionAnnGraph R = (annihilatorGraph R)ᶜ) :
@@ -725,7 +725,7 @@ theorem encard_maximalIdeals_inter_pointAssociatedPrimes_eq_one {R : Type*} [Com
 
 /-- If $R$ is a non-reduced commutative ring satisfying $\Gamma'(R) = \overline{AG(R)}$ and
 $x \in Z(R)^*$ has an essential annihilator, then $\mathrm{Nil}(R) = \{0, x\}$.
-Source correspondence: `InclusionGraph-Annihilators.tex:364-391` (`\label{identical cor}`,
+Source correspondence: `InclusionGraph-Annihilators.tex:364-391` (Corollary 3.1,
 part (6), `arXiv:2606.15498v1`). -/
 theorem nilradical_eq_pair_of_isEssential_elemAnn {R : Type*} [CommRing R] (hnr : ¬ IsReduced R)
     (heq : inclusionAnnGraph R = (annihilatorGraph R)ᶜ) {x : R}
@@ -744,7 +744,7 @@ theorem nilradical_eq_pair_of_isEssential_elemAnn {R : Type*} [CommRing R] (hnr 
 
 /-- If $R$ is a non-reduced commutative ring satisfying $\Gamma'(R) = \overline{AG(R)}$ and
 $x \in Z(R)^*$ has an essential annihilator, then $x$ is the unique nonzero nilpotent of $R$.
-Source correspondence: `InclusionGraph-Annihilators.tex:364-391` (`\label{identical cor}`,
+Source correspondence: `InclusionGraph-Annihilators.tex:364-391` (Corollary 3.1,
 part (6), `arXiv:2606.15498v1`). -/
 theorem isNilpotent_and_unique_of_isEssential_elemAnn {R : Type*} [CommRing R]
     (hnr : ¬ IsReduced R) (heq : inclusionAnnGraph R = (annihilatorGraph R)ᶜ) {x : R}

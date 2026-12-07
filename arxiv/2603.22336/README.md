@@ -1,5 +1,7 @@
 # Geometric Classification of Biased Quantum Capacity via Harmonic Translation
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of Eliseo Sarmiento Rosales, Egor Maximenko, Dionisio Manuel Tun Molina, Juan
 Carlos Jimenez Cervantes, Jose Alberto Guzman Vega, and Rodrigo Leon Morales, *"Geometric
 Classification of Biased Quantum Capacity via Harmonic Translation"*, `arXiv:2603.22336v1`, under
@@ -13,15 +15,15 @@ Quantum Capacity via Harmonic Translation"*, `arXiv:2603.22336v1` (`main_quantum
 
 Every item below records a mathematical discrepancy in `arXiv:2603.22336v1`, its exact compiled
 location, a compiling Lean 4 counterexample on genuine carriers in
-`Papers/arxiv-2603.22336/Errata.lean`, and the sharp amended statement proved in this
+`Papers/arxiv_2603_22336/Errata.lean`, and the sharp amended statement proved in this
 formalization.
 
 ---
 
-### 1. Section 2.2, Equation (4) (label `eq:conjugation`, `main_quantum.tex:333–338`) — QFT conjugation sign / adjoint order
+### 1. Section 2.2, Equation (5) (label `eq:conjugation`, `main_quantum.tex:332–338`) — QFT conjugation sign / adjoint order
 
-- **Source statement (`arXiv:2603.22336v1`, `main_quantum.tex:333–338`)**: Following Lemma 2.2
-  ($Z^\omega |s\rangle_F = |s + \omega\rangle_F$), Equation (4) states
+- **Source statement (`arXiv:2603.22336v1`, `main_quantum.tex:332–338`)**: Following Lemma 2.2
+  ($Z^\omega |s\rangle_F = |s + \omega\rangle_F$), Equation (5) states
   $$\mathcal{F}_V Z^\omega \mathcal{F}_V^\dagger = T^\omega, \qquad T^\omega |s\rangle = |s + \omega\rangle.$$
 - **Note**: Under Section 2.1's definition $\mathcal{F}_V |x\rangle = |x\rangle_F$
   (`main_quantum.tex:257–271`), Lemma 2.2 reads
@@ -30,12 +32,12 @@ formalization.
   $\mathcal{F}_V Z^\omega \mathcal{F}_V^\dagger = T^{-\omega}$, which differs from $T^\omega$
   whenever $2\omega \neq 0$ (in particular in every odd characteristic).
 - **Lean counterexample**: `Papers.arxiv_2603_22336.errata_eq_conjugation_counterexample` in
-  `Papers/arxiv-2603.22336/Errata.lean` (`F = ZMod 3`, `n = 1`, `ω = ![1]`).
+  `Papers/arxiv_2603_22336/Errata.lean` (`F = ZMod 3`, `n = 1`, `ω = ![1]`).
 - **Formalized statement**: `Papers.arxiv_2603_22336.qftV_symm_conj_phaseOp`
   ($\mathcal{F}_V^\dagger Z^\omega \mathcal{F}_V = T^\omega$) and
   `Papers.arxiv_2603_22336.qftV_conj_phaseOp`
   ($\mathcal{F}_V Z^\omega \mathcal{F}_V^\dagger = T^{-\omega}$) in
-  `Papers/arxiv-2603.22336/Defs.lean`.
+  `Papers/arxiv_2603_22336/Defs.lean`.
 
 ---
 
@@ -53,9 +55,9 @@ formalization.
   yet $A_3(12, 9) = B_3(12, 9) = 9$, so no Fourier-support code correcting $t = 4$ phase errors
   exceeds the `[12, 2, 9]_3` linear simplex code of size $9$.
 - **Lean counterexample**: `Papers.arxiv_2603_22336.errata_strict_separation_even_distance_counterexample`
-  in `Papers/arxiv-2603.22336/Errata.lean`.
+  in `Papers/arxiv_2603_22336/Errata.lean`.
 - **Formalized statement**: `Papers.arxiv_2603_22336.strict_dimensional_separation` in
-  `Papers/arxiv-2603.22336/NonlinearSeparation.lean` (stated for odd target distance $d = 2t + 1$).
+  `Papers/arxiv_2603_22336/NonlinearSeparation.lean` (stated for odd target distance $d = 2t + 1$).
 
 ---
 
@@ -72,13 +74,13 @@ formalization.
   quadratic-residue `[16, 8, 5]_2` linear code has $2^8 = 256$ codewords, giving an affine
   Fourier-support code of logical dimension $256$ that also corrects all $t = 2$ phase errors.
 - **Lean counterexample**: `Papers.arxiv_2603_22336.errata_sixteen_two_affine_code_256` in
-  `Papers/arxiv-2603.22336/Errata.lean`.
+  `Papers/arxiv_2603_22336/Errata.lean`.
 - **Amended statements**: `Papers.arxiv_2603_22336.maxLinearCodeCard_zmod2_sixteen_six`
   ($B_2(16, 6) = 128$) and `Papers.arxiv_2603_22336.two_five_six_le_maxHammingCodeCard_two_sixteen_six`
-  ($256 \le A_2(16, 6)$) in `Papers/arxiv-2603.22336/NonlinearSeparation.lean`, together with
+  ($256 \le A_2(16, 6)$) in `Papers/arxiv_2603_22336/NonlinearSeparation.lean`, together with
   `Papers.arxiv_2603_22336.catQubit_logical_capacity` (which records both $d = 2t + 1 = 5$ for
   $t = 2$ and the Nordstrom–Robinson separation at $d = 6$) in
-  `Papers/arxiv-2603.22336/CatQubit.lean`.
+  `Papers/arxiv_2603_22336/CatQubit.lean`.
 
 ---
 
@@ -95,11 +97,11 @@ formalization.
   bilinear forms on $\mathbb{F}_2^2$ is $1$-dimensional, so two quadratic forms $Q_1, Q_2$ cannot
   have $Q_1$, $Q_2$, and $Q_1 + Q_2$ all nondegenerate.
 - **Lean counterexample**: `Papers.arxiv_2603_22336.errata_kerdock_all_nondegenerate_impossible_m2`
-  in `Papers/arxiv-2603.22336/Errata.lean`.
+  in `Papers/arxiv_2603_22336/Errata.lean`.
 - **Formalized statement**: `Papers.arxiv_2603_22336.kerdockCodeSet`,
   `Papers.arxiv_2603_22336.card_kerdockCodeSet`,
   `Papers.arxiv_2603_22336.hammingMinDist_kerdockCodeSet`, and
-  `Papers.arxiv_2603_22336.kerdockEvenCodeSet_params` in `Papers/arxiv-2603.22336/Kerdock.lean`
+  `Papers.arxiv_2603_22336.kerdockEvenCodeSet_params` in `Papers/arxiv_2603_22336/Kerdock.lean`
   (using the standard Kerdock family $\{Q_\alpha : \alpha \in \mathbb{F}_{2^{m-1}}\}$ including
   $Q_0 = 0$, where $Q_\alpha + Q_\beta$ is nondegenerate for all $\alpha \neq \beta$).
 
@@ -120,9 +122,9 @@ formalization.
   and $\Omega_Z = \{000, 011\}$ ($|\Omega_Z| = 2$), yet its unique minimal Fourier support is
   $S_Z = \mathbb{F}_2^3$ ($|S_Z| = 8$), so $|\Omega_Z|\,|S_Z| = 16 > 8 = 2^3$.
 - **Lean counterexample**: `Papers.arxiv_2603_22336.errata_minimal_support_packing_counterexample`
-  in `Papers/arxiv-2603.22336/Errata.lean`.
+  in `Papers/arxiv_2603_22336/Errata.lean`.
 - **Amended proof**: `Papers.arxiv_2603_22336.thm_separated_packing` in
-  `Papers/arxiv-2603.22336/DualTradeoffs.lean`, proved unconditionally via Knill–Laflamme
+  `Papers/arxiv_2603_22336/DualTradeoffs.lean`, proved unconditionally via Knill–Laflamme
   orthogonality, Bessel's inequality, and finite-field character orthogonality.
 
 ---
@@ -145,11 +147,11 @@ formalization.
   coupled bound to $K |\Omega_X|\,|\Omega_Z| \le q^n$, recovering $R \le 1 - \gamma_X - \gamma_Z < 1 - \gamma_Z$
   for all $\gamma_X > 0$.
 - **Lean counterexample**: `Papers.arxiv_2603_22336.errata_strict_dual_penalty_equal_rate_counterexample`
-  in `Papers/arxiv-2603.22336/Errata.lean`.
+  in `Papers/arxiv_2603_22336/Errata.lean`.
 - **Amended statements**: `Papers.arxiv_2603_22336.cor_strict_dual_penalty`,
   `Papers.arxiv_2603_22336.cor_strict_dual_penalty_of_noncollision`, and
   `Papers.arxiv_2603_22336.cor_strict_dual_penalty_limsup` in
-  `Papers/arxiv-2603.22336/DualTradeoffs.lean`.
+  `Papers/arxiv_2603_22336/DualTradeoffs.lean`.
 
 ---
 
@@ -173,10 +175,10 @@ formalization.
   $\lfloor n/3 \rfloor$-bit and $\lfloor n/3 \rfloor$-phase errors with rate $R = 0$, whereas
   $1 - 2 H_2(1/3) < 0$.
 - **Lean counterexample**: `Papers.arxiv_2603_22336.errata_rate_tradeoff_without_noncollision_counterexample`
-  in `Papers/arxiv-2603.22336/Errata.lean`.
+  in `Papers/arxiv_2603_22336/Errata.lean`.
 - **Amended statements**: `Papers.arxiv_2603_22336.thm_rate_tradeoff` and
   `Papers.arxiv_2603_22336.thm_rate_tradeoff_limsup` in
-  `Papers/arxiv-2603.22336/DualTradeoffs.lean`.
+  `Papers/arxiv_2603_22336/DualTradeoffs.lean`.
 
 ---
 
@@ -193,9 +195,9 @@ formalization.
   the Corollary 5.6 upper bound $2^{8 - 2} = 64$, while $K_{\max} = A_2(8, 3) = 20$ still holds by
   Corollary 5.3 / Theorem 3.1).
 - **Lean counterexample**: `Papers.arxiv_2603_22336.errata_uniform_diff_contains_two_dim_subspace`
-  in `Papers/arxiv-2603.22336/Errata.lean`.
+  in `Papers/arxiv_2603_22336/Errata.lean`.
 - **Formalized statement**: `Papers.arxiv_2603_22336.catQubit_regime_transition` in
-  `Papers/arxiv-2603.22336/CatQubit.lean` (comparing the $3$-dimensional subspace
+  `Papers/arxiv_2603_22336/CatQubit.lean` (comparing the $3$-dimensional subspace
   $W = \mathrm{span}\{e_1, e_2, e_3\} \subseteq D_{\mathrm{corr}} \cup \{0\}$ and bound $2^{8-3} = 32$
   with exact capacities $K_{\max}(E_1) = A_2(8, 3)$ vs. $K_{\max}(\Omega_{\mathrm{corr}}) = 9$).
 
@@ -216,10 +218,10 @@ formalization.
   distance $d = 1$). Strict non-affinity and separation over all affine constructions hold for all
   even $m \ge 4$.
 - **Lean counterexample**: `Papers.arxiv_2603_22336.errata_kerdock_m2_affine_counterexample` in
-  `Papers/arxiv-2603.22336/Errata.lean`.
+  `Papers/arxiv_2603_22336/Errata.lean`.
 - **Amended statements**: `Papers.arxiv_2603_22336.not_isAffineSupport_kerdockCodeSet` (stated
   for $k \ge 2$, i.e. even $m \ge 4$) and `Papers.arxiv_2603_22336.kerdockCodeSet_optimal_t_corrects_phaseErrors`
-  (extended to all $k \ge 1$) in `Papers/arxiv-2603.22336/Kerdock.lean`.
+  (extended to all $k \ge 1$) in `Papers/arxiv_2603_22336/Kerdock.lean`.
 
 ## Source & Attribution
 
@@ -246,7 +248,7 @@ All declarations are formalized inside `namespace Papers.arxiv_2603_22336` and v
 standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`) with zero `sorry`s and zero
 external megatheorems. Nine mathematical discrepancies in `arXiv:2603.22336v1` are documented in
 [Formalization Notes](#formalization-notes) together with compiling counterexamples on genuine carriers in
-`Papers/arxiv-2603.22336/Errata.lean` and sharp amended theorems in the main modules.
+`Papers/arxiv_2603_22336/Errata.lean` and sharp amended theorems in the main modules.
 
 Canonical shared carriers from `Mathlib`, `TauCeti`, and `PaperLib` are used throughout:
 
@@ -267,23 +269,23 @@ Canonical shared carriers from `Mathlib`, `TauCeti`, and `PaperLib` are used thr
 
 | Paper Section (`main_quantum.tex`) | Lean Module | Contents |
 |:--- |:--- |:--- |
-| §2.1–2.3, §§3–6 (core definitions) | `Papers/arxiv-2603.22336/Defs.lean` | Trace character `traceChar`, computational/Fourier bases, unitary QFT `qftV` and phase conjugation, `phaseOp`/`bitOp`/`pauliOp`, `fourierSupportCode`, `Detects`/`Corrects` (CPTP Kraus recovery), `IsDualIsolated`, `cayleyNoiseGraph`, `maxPhaseCapacity`, `maxUniformPhaseCapacity`, `IsAffineSupport` |
-| §2.3 (Theorem 2.4, label `thm:KL`) | `Papers/arxiv-2603.22336/KnillLaflamme.lean` | Operational Knill–Laflamme equivalence for error detection (`knill_laflamme_detection`) and CPTP Kraus recovery (`knill_laflamme_correction`) |
-| §2.2–2.3, §3.1–3.2 | `Papers/arxiv-2603.22336/SpectralCodes.lean` | Spectral translation (`spectral_translation`), exact harmonic non-collision (`thm_main_detection`, `cor_correction_uniform`), Hamming distance equivalence (`corrects_uniform_iff_hammingMinDist`), `K_max(n, t) = A_q(n, 2t + 1)` (`maxUniformPhaseCapacity_eq_maxHammingCodeCard`), sphere-packing/Singleton/GV/Hamming rate transfers, and ML decoding equivalence (`decoding_equivalence`) |
-| §4.1–4.3 | `Papers/arxiv-2603.22336/NonlinearSeparation.lean` | Affine Fourier supports (`maxLinearCodeCard_eq_sup_affine`), repaired odd-distance strict separation (`strict_dimensional_separation`), `B_2(8, 3) = 16` (`maxLinearCodeCard_zmod2_eight_three`) vs. Julin `(8, 20, 3)` (`julinCode8`), and `B_2(16, 6) = 128` (`maxLinearCodeCard_zmod2_sixteen_six`) vs. Nordstrom–Robinson `(16, 256, 6)` (`nordstromRobinson16`) |
-| §4.4 | `Papers/arxiv-2603.22336/Kerdock.lean` | Kerdock spectral supports over $\mathbb{F}_2^m$ for all even $m \ge 2$: Walsh–Hadamard bent weights, `card_kerdockCodeSet` ($2^{2m}$), `hammingMinDist_kerdockCodeSet` ($2^{m-1} - 2^{m/2 - 1}$), phase correction, non-affinity for even $m \ge 4$ ($m = 2$ boundary in `## Formalization Notes` §9), and comparison with $\mathrm{RM}(1, m)$ (`hammingMinDist_reedMullerCode_zmod_two_one`) |
-| §5.1–5.4 | `Papers/arxiv-2603.22336/CayleyCapacity.lean` | Structured phase non-collision (`thm_general_phase_condition`), Cayley independence and capacity identity (`cor_independence_characterization`, `cor_exact_capacity_identity`), coset cliques and subgroup/subspace collapse (`lem_coset_clique`, `thm_algebraic_capacity_bound`, `cor_structural_collapse`), Lovász $\vartheta$ and Shannon capacity bounds (`maxPhaseCapacity_le_shannonCapacity_and_le_lovaszTheta`, `shannonCapacity_cayleyNoiseGraph_eq_sSup`), and binary $O(2^n / n^2)$ scaling |
-| §6.1–6.3 | `Papers/arxiv-2603.22336/DualTradeoffs.lean` | Dual-isolation criterion (`thm_dual_isolation`), unconditional separated packing bounds (`thm_separated_packing`), coupled capacity and subspace Donoho–Stark bounds (`thm_coupled_capacity`, `donoho_stark_dual_isolated`), strict dual-domain rate penalties (`cor_strict_dual_penalty`, `cor_strict_dual_penalty_of_noncollision`), and asymptotic $q$-ary entropy rate tradeoffs (`thm_rate_tradeoff`, `thm_rate_tradeoff_limsup`) |
-| §7 & Figure 1 | `Papers/arxiv-2603.22336/Classification.lean` | Three-regime geometric classification (`geometric_classification`) and explicit regime II/III overlap witness (`regimes_two_and_three_overlap_witness`) |
-| §8.5 (orbit reduction) | `Papers/arxiv-2603.22336/CatQubitOrbits.lean` | Orbit-symmetry and branch-and-clique-cover certificate proving $\alpha(G_{\mathrm{corr}}) \le 9$ at $n = 8$ (`corrDiffMask`, `card_le_nine_of_indep_corrDiffMask`) |
-| §8.1–8.5 | `Papers/arxiv-2603.22336/CatQubit.lean` | Cat-qubit uniform Cayley structure (`catQubit_uniform_cayley`, `catQubit_harmonic_capacity`), nonlinear advantage and threshold preservation (`catQubit_nonlinear_separation`, `catQubit_threshold_prob`), correlated $n = 8$ ring noise with $\lvert D_{\mathrm{corr}}\rvert = 96$ and exact $\alpha(G_{\mathrm{corr}}) = 9$ (`catQubit_correlated_eight`, `cayleyNoiseGraph_corr_eight_indepNum`), exact $A_2(8, 3) = 20$ and $A_2(16, 6) = 256$, regime transition (`catQubit_regime_transition`), and logical capacity theorem (`catQubit_logical_capacity`) |
-| Formalization notes witnesses | `Papers/arxiv-2603.22336/Errata.lean` | Compiling counterexamples on genuine carriers for all nine items in [Formalization Notes](#formalization-notes) |
+| §2.1–2.3, §§3–6 (core definitions) | `Papers/arxiv_2603_22336/Defs.lean` | Trace character `traceChar`, computational/Fourier bases, unitary QFT `qftV` and phase conjugation, `phaseOp`/`bitOp`/`pauliOp`, `fourierSupportCode`, `Detects`/`Corrects` (CPTP Kraus recovery), `IsDualIsolated`, `cayleyNoiseGraph`, `maxPhaseCapacity`, `maxUniformPhaseCapacity`, `IsAffineSupport` |
+| §2.3 (Theorem 2.4, label `thm:KL`) | `Papers/arxiv_2603_22336/KnillLaflamme.lean` | Operational Knill–Laflamme equivalence for error detection (`knill_laflamme_detection`) and CPTP Kraus recovery (`knill_laflamme_correction`) |
+| §2.2–2.3, §3.1–3.2 | `Papers/arxiv_2603_22336/SpectralCodes.lean` | Spectral translation (`spectral_translation`), exact harmonic non-collision (`thm_main_detection`, `cor_correction_uniform`), Hamming distance equivalence (`corrects_uniform_iff_hammingMinDist`), `K_max(n, t) = A_q(n, 2t + 1)` (`maxUniformPhaseCapacity_eq_maxHammingCodeCard`), sphere-packing/Singleton/GV/Hamming rate transfers, and ML decoding equivalence (`decoding_equivalence`) |
+| §4.1–4.3 | `Papers/arxiv_2603_22336/NonlinearSeparation.lean` | Affine Fourier supports (`maxLinearCodeCard_eq_sup_affine`), repaired odd-distance strict separation (`strict_dimensional_separation`), `B_2(8, 3) = 16` (`maxLinearCodeCard_zmod2_eight_three`) vs. Julin `(8, 20, 3)` (`julinCode8`), and `B_2(16, 6) = 128` (`maxLinearCodeCard_zmod2_sixteen_six`) vs. Nordstrom–Robinson `(16, 256, 6)` (`nordstromRobinson16`) |
+| §4.4 | `Papers/arxiv_2603_22336/Kerdock.lean` | Kerdock spectral supports over $\mathbb{F}_2^m$ for all even $m \ge 2$: Walsh–Hadamard bent weights, `card_kerdockCodeSet` ($2^{2m}$), `hammingMinDist_kerdockCodeSet` ($2^{m-1} - 2^{m/2 - 1}$), phase correction, non-affinity for even $m \ge 4$ ($m = 2$ boundary in `## Formalization Notes` §9), and comparison with $\mathrm{RM}(1, m)$ (`hammingMinDist_reedMullerCode_zmod_two_one`) |
+| §5.1–5.4 | `Papers/arxiv_2603_22336/CayleyCapacity.lean` | Structured phase non-collision (`thm_general_phase_condition`), Cayley independence and capacity identity (`cor_independence_characterization`, `cor_exact_capacity_identity`), coset cliques and subgroup/subspace collapse (`lem_coset_clique`, `thm_algebraic_capacity_bound`, `cor_structural_collapse`), Lovász $\vartheta$ and Shannon capacity bounds (`maxPhaseCapacity_le_shannonCapacity_and_le_lovaszTheta`, `shannonCapacity_cayleyNoiseGraph_eq_sSup`), and binary $O(2^n / n^2)$ scaling |
+| §6.1–6.3 | `Papers/arxiv_2603_22336/DualTradeoffs.lean` | Dual-isolation criterion (`thm_dual_isolation`), unconditional separated packing bounds (`thm_separated_packing`), coupled capacity and subspace Donoho–Stark bounds (`thm_coupled_capacity`, `donoho_stark_dual_isolated`), strict dual-domain rate penalties (`cor_strict_dual_penalty`, `cor_strict_dual_penalty_of_noncollision`), and asymptotic $q$-ary entropy rate tradeoffs (`thm_rate_tradeoff`, `thm_rate_tradeoff_limsup`) |
+| §7 & Figure 1 | `Papers/arxiv_2603_22336/Classification.lean` | Three-regime geometric classification (`geometric_classification`) and explicit regime II/III overlap witness (`regimes_two_and_three_overlap_witness`) |
+| §8.5 (orbit reduction) | `Papers/arxiv_2603_22336/CatQubitOrbits.lean` | Orbit-symmetry and branch-and-clique-cover certificate proving $\alpha(G_{\mathrm{corr}}) \le 9$ at $n = 8$ (`corrDiffMask`, `card_le_nine_of_indep_corrDiffMask`) |
+| §8.1–8.5 | `Papers/arxiv_2603_22336/CatQubit.lean` | Cat-qubit uniform Cayley structure (`catQubit_uniform_cayley`, `catQubit_harmonic_capacity`), nonlinear advantage and threshold preservation (`catQubit_nonlinear_separation`, `catQubit_threshold_prob`), correlated $n = 8$ ring noise with $\lvert D_{\mathrm{corr}}\rvert = 96$ and exact $\alpha(G_{\mathrm{corr}}) = 9$ (`catQubit_correlated_eight`, `cayleyNoiseGraph_corr_eight_indepNum`), exact $A_2(8, 3) = 20$ and $A_2(16, 6) = 256$, regime transition (`catQubit_regime_transition`), and logical capacity theorem (`catQubit_logical_capacity`) |
+| Formalization notes witnesses | `Papers/arxiv_2603_22336/Errata.lean` | Compiling counterexamples on genuine carriers for all nine items in [Formalization Notes](#formalization-notes) |
 
 ## Statement Fidelity Summary
 
 | Source Item (`main_quantum.tex`) | Lean Declaration(s) (`Papers.arxiv_2603_22336`) | Status |
 |:--- |:--- |:--- |
-| Definition 2.1 (QFT over $V$, `L257–271`, label `eq:QFT_V`) & Eq. (4) (`L333–338`, label `eq:conjugation`) | `traceChar`, `fourierVec`, `qftV`, `qftV_symm_conj_phaseOp`, `qftV_conj_phaseOp` (`Defs.lean`) | Formalized (with Eq. (4) adjoint-order repair; see `## Formalization Notes` §1) |
+| Definition 2.1 (QFT over $V$, `L257–271`, label `eq:QFT_V`) & Eq. (5) (`L332–338`, label `eq:conjugation`) | `traceChar`, `fourierVec`, `qftV`, `qftV_symm_conj_phaseOp`, `qftV_conj_phaseOp` (`Defs.lean`) | Formalized (with Eq. (5) adjoint-order repair; see `## Formalization Notes` §1) |
 | Lemma 2.2 (Spectral Translation, `L305–329`, label `lem:spectral_translation`) | `spectral_translation` (`SpectralCodes.lean`) | Formalized |
 | Definition 2.3 (Fourier-Support Code, `L362–371`) | `fourierSupportCode`, `fourierSupportCode_finrank` (`Defs.lean`, `SpectralCodes.lean`) | Formalized |
 | Theorem 2.4 (Knill–Laflamme, `L381–403`, label `thm:KL`) | `knill_laflamme_detection`, `knill_laflamme_correction` (`KnillLaflamme.lean`) | Formalized |

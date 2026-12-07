@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Jeffrey Humpherys, "Riccati Stability
-   Without Auxiliary Matrices", arXiv:2609.06275, https://arxiv.org/abs/2609.06275v1. Public
+   Without Auxiliary Matrices", arXiv:2609.06275, https://arxiv.org/abs/2609.06275v2. Public
    domain dedication under CC0 1.0 (https://creativecommons.org/publicdomain/zero/1.0/),
    provided without warranties (see
    https://creativecommons.org/publicdomain/zero/1.0/legalcode). Modifications: formalized in
@@ -36,7 +36,7 @@ modulus `(spectralRadius ℂ X).toReal`.
 
 ## Source correspondence
 
-`arXiv:2609.06275v1`, Section 2 (lines 101–107 of `Riccati_final.tex`):
+`arXiv:2609.06275v2`, Section 2 (lines 101–107 of `Riccati_final.tex`):
 - Rank-one outer-product covariances and eigenvector covariance amplification: `rankOneCov`,
   `mul_rankOneCov_conjTranspose`, `mul_rankOneCov_conjTranspose_of_mulVec_eq_smul`,
   `exists_eigenvector_norm_eq_spectralRadius`.

@@ -23,7 +23,7 @@ import Mathlib.Tactic.FinCases
 
 Formalization of Section 4.2.2 (Lemma 8, Algorithm 1, Theorem 9, and the 2D `ℓ_∞` example) of
 Daan Otto, Jannis Kurtz, Dick den Hertog, and Ilker Birbil, *Linear Model Extraction via Factual
-and Counterfactual Queries* (`arXiv:2602.09748v1`), verified under standard Lean axioms:
+and Counterfactual Queries* (`arXiv:2602.09748v2`), verified under standard Lean axioms:
 
 1. **Basis counterfactual independence**: proves Lemma 8
    (`cf_basis_linearIndependent_of_ne_zero`, `cf_basis_linearIndependent_of_eq_zero`).
@@ -56,7 +56,7 @@ and Counterfactual Queries* (`arXiv:2602.09748v1`), verified under standard Lean
 
 ## Source correspondence
 
-Anchored to `preprint_version.tex` (`arXiv:2602.09748v1`):
+Anchored to `preprint_version.tex` (`arXiv:2602.09748v2`):
 Section 4.2.2 (`preprint_version.tex:447-500`) and proofs (`preprint_version.tex:886-912`),
 covering Lemma 8, Algorithm 1, Theorem 9, the `2p - 1` worst-case remark
 (`preprint_version.tex:484`), and the

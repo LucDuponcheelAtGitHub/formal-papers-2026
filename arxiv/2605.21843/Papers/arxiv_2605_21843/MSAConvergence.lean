@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Debojjal Bagchi, Stephen D. Boyles,
    "Spectral analysis of the logit mapping and implications for stochastic user equilibrium
-   algorithms", arXiv:2605.21843 (v1), https://arxiv.org/abs/2605.21843v1. Original paper
+   algorithms", arXiv:2605.21843 (v2), https://arxiv.org/abs/2605.21843v2. Original paper
    copyright (c) 2026 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -43,7 +43,7 @@ static logit stochastic user equilibrium (`SUE`) in Lean under standard Lean axi
 
 ## Source correspondence
 
-- `assignment_paper.tex` (`arXiv:2605.21843v1`):
+- `assignment_paper.tex` (`arXiv:2605.21843v2`):
   - `\label{sec:bound}`, `\eqref{eq:step_size_b}`,
     `\eqref{eq:step_size_c}`, `\eqref{eq:conv_rate_def}`, `\eqref{eq:err_evol}`,
     `\eqref{eq:error_evolution}`: `msaStepBound`, `msaExplicitStepBound`,

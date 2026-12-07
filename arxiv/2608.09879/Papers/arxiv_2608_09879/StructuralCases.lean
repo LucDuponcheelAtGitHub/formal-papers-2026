@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Sebastian M. Cioabă, Abhay Jayarajan, M.
    Rajesh Kannan, Rahul Roy, "Maximizing the algebraic connectivity of graphs of given order and
-   size: a proof of a conjecture of Kolokolnikov", arXiv:2608.09879 (v1),
+   size: a proof of a conjecture of Kolokolnikov", arXiv:2608.09879 (v2),
    https://arxiv.org/abs/2608.09879. Original paper copyright (c) 2026 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -15,10 +15,10 @@ public import Papers.arxiv_2608_09879.Preliminaries
 public import Papers.arxiv_2608_09879.VariationalBounds
 
 /-!
-# Structural Case Analysis for Kolokolnikov's Conjecture (`arXiv:2608.09879v1`)
+# Structural Case Analysis for Kolokolnikov's Conjecture (`arXiv:2608.09879v2`)
 
 This module formalizes the structural and variational case analysis in the proof of Kolokolnikov's
-conjecture (`arXiv:2608.09879v1`) for simple graphs $G$ on $n$ vertices with $2n - 4$ edges:
+conjecture (`arXiv:2608.09879v2`) for simple graphs $G$ on $n$ vertices with $2n - 4$ edges:
 - **Non-independent degree-$3$ locus**: `algebraicConnectivity_le_two_of_not_isIndepSet_degThreeSet`
   proves $a(G) \le 2$ for $n \ge 12$ whenever $T = \{v \in V : d(v) = 3\}$ is not independent.
 - **Independent degree-$3$ setup**: `inducedEdgeCount_compl_add_three_mul_card_degThreeSet_eq`,

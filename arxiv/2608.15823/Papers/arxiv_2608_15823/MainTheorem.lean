@@ -43,9 +43,11 @@ Fredholm Groups*, Ahmad Reza Haj Saeedi Sadegh and Jody Trout):
    `subspaceComplGLSubgroup`, `subspaceComplGLEquivUnits`, `subspaceComplGLSubgroup_le_finiteRank`,
    `finiteRank_le_perturbationClass`, `finiteGLSubgroupEquivUnits`, `finiteGLSubgroup_chain_units`).
 2. **Approximation property, matricial perturbation classes, and Proposition 4**:
-   the approximation-property remark for $\K(\E)$, $\S(\E)$, and $\I(\E)$
+   the approximation-property remark for $\mathcal{K}(\mathcal{E})$,
+   $\mathcal{S}(\mathcal{E})$, and $\mathcal{I}(\mathcal{E})$
    (`compact_dense_finiteRank_of_isMatricial`,
    `not_isMatricial_compact_strictlySingular_inessential_of_not_dense_finiteRank`,
+   `not_hasApproximationProperty_of_exists_compact_not_mem_closure_finiteRank`,
    `compact_isMatricial_of_superset_isMatricial`,
    `not_isMatricial_strictlySingular_of_not_isMatricial_compact`,
    `not_isMatricial_inessential_of_not_isMatricial_compact`),
@@ -73,6 +75,7 @@ Fredholm Groups*, Ahmad Reza Haj Saeedi Sadegh and Jody Trout):
   `Papers.arxiv_2608_15823.finiteGLSubgroup_chain_units`
 * `Papers.arxiv_2608_15823.compact_dense_finiteRank_of_isMatricial`,
   `not_isMatricial_compact_strictlySingular_inessential_of_not_dense_finiteRank`,
+  `not_hasApproximationProperty_of_exists_compact_not_mem_closure_finiteRank`,
   `Papers.arxiv_2608_15823.compact_isMatricial_of_superset_isMatricial`,
   `Papers.arxiv_2608_15823.not_isMatricial_strictlySingular_of_not_isMatricial_compact`,
   `Papers.arxiv_2608_15823.not_isMatricial_inessential_of_not_isMatricial_compact`,
@@ -95,6 +98,7 @@ Corresponds to `revised.main.tex` (`arXiv:2608.15823`):
 * Lines 130–132: `schattenFredholmGroup`.
 * Lines 151–153: `compact_dense_finiteRank_of_isMatricial`,
   `not_isMatricial_compact_strictlySingular_inessential_of_not_dense_finiteRank`,
+  `not_hasApproximationProperty_of_exists_compact_not_mem_closure_finiteRank`,
   `compact_isMatricial_of_superset_isMatricial`,
   `not_isMatricial_strictlySingular_of_not_isMatricial_compact`,
   `not_isMatricial_inessential_of_not_isMatricial_compact`,
@@ -113,6 +117,17 @@ Corresponds to `revised.main.tex` (`arXiv:2608.15823`):
   `fredholmDeltaFiltration_schatten`.
 
 ## Formalization notes
+
+At `revised.main.tex:151`, the manuscript remarks that if $\mathcal{E}$ lacks the approximation
+property then $\mathcal{K}(\mathcal{E})$, $\mathcal{S}(\mathcal{E})$, and
+$\mathcal{I}(\mathcal{E})$ are not matricial. Because Grothendieck's approximation property
+(`TauCeti.HasApproximationProperty`) characterizes finite-rank approximation of compact operators
+across all domain Banach spaces `F →L[ℝ] E` whereas matriciality constrains compact
+endomorphisms `E →L[ℝ] E`,
+`not_isMatricial_compact_strictlySingular_inessential_of_not_dense_finiteRank` proves
+non-matriciality from existence of a compact endomorphism outside the norm-closure of finite-rank
+endomorphisms (which implies `¬ TauCeti.HasApproximationProperty ℝ E` via
+`not_hasApproximationProperty_of_exists_compact_not_mem_closure_finiteRank`).
 
 Proposition 4(b) (`schatten_isMatricial_of_hilbertBasis`, `schatten_isMatricial`) and Corollary 9
 hold as stated and are proved via finite-rank Schatten density rather than the flawed Schatten tail
@@ -187,7 +202,6 @@ def subspaceComplGLSubgroup (E₀ F₀ : Submodule ℝ E) (hcompl : IsCompl E₀
     rw [← hab, hb0, add_zero]
     exact ha
 
-@[simp]
 theorem mem_subspaceComplGLSubgroup_iff (E₀ F₀ : Submodule ℝ E) (hcompl : IsCompl E₀ F₀)
     (u : (E →L[ℝ] E)ˣ) :
     u ∈ subspaceComplGLSubgroup E₀ F₀ hcompl ↔
@@ -1040,10 +1054,13 @@ section NonVacuityWitnesses
 the canonical orthonormal basis `stdL2Basis` induces a Fredholm `Δ`-filtration of `GL_K(ℓ²)` with
 `Δ(n) = n²`. -/
 theorem realL2_compact_fredholmDeltaFiltration :
-    let P := compactBanachPerturbationClass ℝ RealL2
-    let F := ContinuousLinearMap.hilbertBasisNatFlag stdL2Basis
-    FredholmDeltaFiltration P.Carrier P.FredholmGroup sqDimSeq
-      (fun n ↦ (F.finiteGLSubgroup P.toNormedPerturbationClass n : Set P.FredholmGroup)) :=
+    FredholmDeltaFiltration
+      (compactBanachPerturbationClass ℝ RealL2).Carrier
+      (compactBanachPerturbationClass ℝ RealL2).FredholmGroup sqDimSeq
+      (fun n ↦
+        ((ContinuousLinearMap.hilbertBasisNatFlag stdL2Basis).finiteGLSubgroup
+          (compactBanachPerturbationClass ℝ RealL2).toNormedPerturbationClass n :
+            Set (compactBanachPerturbationClass ℝ RealL2).FredholmGroup)) :=
   fredholmDeltaFiltration_of_tendsto_sandwich _ _ stdL2Basis.toSchauderBasis.proj
     (ContinuousLinearMap.hilbertBasisNatFlag_proj stdL2Basis)
     (tendsto_sandwich_compact (hilbertBasis_isShrinking stdL2Basis))
@@ -1051,19 +1068,24 @@ theorem realL2_compact_fredholmDeltaFiltration :
 /-- Concrete intended-domain non-vacuity witness on `RealL2 = ℓ²(ℕ, ℝ)` (`revised.main.tex:215`):
 for every `1 ≤ q < ∞`, `stdL2Basis` induces a Fredholm `Δ`-filtration of `GL_q(ℓ²)`. -/
 theorem realL2_schatten_fredholmDeltaFiltration {q : ℝ} (hq : 1 ≤ q) :
-    let P := schattenBanachPerturbationClass ℝ RealL2 q hq
-    let F := ContinuousLinearMap.hilbertBasisNatFlag stdL2Basis
-    FredholmDeltaFiltration P.Carrier P.FredholmGroup sqDimSeq
-      (fun n ↦ (F.finiteGLSubgroup P.toNormedPerturbationClass n : Set P.FredholmGroup)) :=
+    FredholmDeltaFiltration
+      (schattenBanachPerturbationClass ℝ RealL2 q hq).Carrier
+      (schattenBanachPerturbationClass ℝ RealL2 q hq).FredholmGroup sqDimSeq
+      (fun n ↦
+        ((ContinuousLinearMap.hilbertBasisNatFlag stdL2Basis).finiteGLSubgroup
+          (schattenBanachPerturbationClass ℝ RealL2 q hq).toNormedPerturbationClass n :
+            Set (schattenBanachPerturbationClass ℝ RealL2 q hq).FredholmGroup)) :=
   fredholmDeltaFiltration_schatten_of_hilbertBasis stdL2Basis hq
 
 /-- Strict subgroup inclusions `GL(n) ⊂ GL(n + 1)` inside `GL_K(ℓ²)` on `RealL2`
 (`revised.main.tex:101, 195`). -/
 theorem realL2_strict_chain (n : ℕ+) :
-    let P := (compactBanachPerturbationClass ℝ RealL2).toNormedPerturbationClass
-    let F := ContinuousLinearMap.hilbertBasisNatFlag stdL2Basis
-    (F.finiteGLSubgroup P n : Set P.FredholmGroup) ⊂
-      (F.finiteGLSubgroup P (n + 1) : Set P.FredholmGroup) :=
+    ((ContinuousLinearMap.hilbertBasisNatFlag stdL2Basis).finiteGLSubgroup
+        (compactBanachPerturbationClass ℝ RealL2).toNormedPerturbationClass n :
+      Set (compactBanachPerturbationClass ℝ RealL2).toNormedPerturbationClass.FredholmGroup) ⊂
+    ((ContinuousLinearMap.hilbertBasisNatFlag stdL2Basis).finiteGLSubgroup
+        (compactBanachPerturbationClass ℝ RealL2).toNormedPerturbationClass (n + 1) :
+      Set (compactBanachPerturbationClass ℝ RealL2).toNormedPerturbationClass.FredholmGroup) :=
   finiteGLSubgroup_ssubset_succ (ContinuousLinearMap.hilbertBasisNatFlag stdL2Basis)
     (compactBanachPerturbationClass ℝ RealL2).toNormedPerturbationClass n
 

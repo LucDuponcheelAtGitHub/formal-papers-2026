@@ -2,8 +2,8 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Max Wenqiang Xu, "Escaping Chaos in Random
-   Multiplicative Functions", arXiv:2605.21737, https://arxiv.org/abs/2605.21737. Original paper
-   copyright (c) 2026 the author(s), licensed under CC BY 4.0
+   Multiplicative Functions", arXiv:2605.21737v2, https://arxiv.org/abs/2605.21737v2. Original
+   paper copyright (c) 2026 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
    statements and proofs translated and formalized in Lean 4; no endorsement by the original
@@ -25,7 +25,7 @@ import TauCeti.Probability.Independence.DisjointBlocks
 
 This module establishes the prime-shell decomposition, prime-coordinate filtration, and exact
 four-tuple $L^2$ / $L^4$ Parseval identities for weighted Steinhaus sums in the formalization of
-Max Wenqiang Xu's *Escaping Chaos in Random Multiplicative Functions* (`arXiv:2605.21737`):
+Max Wenqiang Xu's *Escaping Chaos in Random Multiplicative Functions* (`arXiv:2605.21737v2`):
 
 ## Main declarations
 
@@ -43,8 +43,7 @@ Max Wenqiang Xu's *Escaping Chaos in Random Multiplicative Functions* (`arXiv:26
 ## Source correspondence
 
 Corresponds to Section 2 (Proof of Theorem 2: largest prime factor $P(m)$ shell filtration and
-four-tuple correlation sums `\label{eqn: cross}` and `\label{eqn: Lind}`, `main.tex:254-261`) of
-`arXiv:2605.21737`.
+four-tuple correlation sums in Equations (8) and (9), `main.tex:254-261`) of `arXiv:2605.21737v2`.
 
 ## Formalization Notes
 

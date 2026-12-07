@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Inês Aniceto, Job Feldbrugge, Christopher
    J. Howls, "Which Saddles Contribute? The South-East Rule for Multidimensional Integrals",
-   arXiv:2606.28271 (v1), https://arxiv.org/abs/2606.28271. Original paper copyright (c) 2026
+   arXiv:2606.28271 (v2), https://arxiv.org/abs/2606.28271. Original paper copyright (c) 2026
    the author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/),
    provided without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
    Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
@@ -24,7 +24,7 @@ import Mathlib.Topology.Order.IntermediateValue
 
 This module formalizes Section 6.1 (the cusp $A_3$ catastrophe unfolding, fold caustic degeneracy,
 Stokes-curve Borel alignment, Region 1/2/3 critical-point structure, and the global-minimum
-non-adjacency counterexample) of `arXiv:2606.28271v1` under standard Lean axioms.
+non-adjacency counterexample) of `arXiv:2606.28271v2` under standard Lean axioms.
 
 ## Main declarations
 
@@ -41,8 +41,7 @@ non-adjacency counterexample) of `arXiv:2606.28271v1` under standard Lean axioms
 
 ## Source correspondence
 
-- `\label{sec:Examples}`, `\label{fig:cusp_unfolding}`, `\label{fig:cusp_unfolding_Borel}`
-  (`main.tex` lines 941--1066).
+- Section VI and Figure 10 (`main.tex` lines 941--1066).
 -/
 
 public section
@@ -200,8 +199,8 @@ def cuspStokesCurve (x y : ℝ) : Prop := 0 < y ∧ 27 * x ^ 2 = (10 + 6 * Real.
 theorem cuspStokesCurve_def (x y : ℝ) :
     cuspStokesCurve x y ↔ 0 < y ∧ 27 * x ^ 2 = (10 + 6 * Real.sqrt 3) * y ^ 3 := by rfl
 
-/-- Characterization of `cuspStokesCurve` in `simp`-normal form. -/
-@[simp, grind =]
+/-- Characterization of `cuspStokesCurve` in `grind` form. -/
+@[grind =]
 theorem cuspStokesCurve_iff {x y : ℝ} :
     cuspStokesCurve x y ↔ 0 < y ∧ 27 * x ^ 2 = (10 + 6 * Real.sqrt 3) * y ^ 3 := by rfl
 
@@ -275,6 +274,14 @@ def cuspComplexRoots (x : ℝ) {y : ℝ} (hy : 0 < y) : ℂ × ℂ :=
   let s : ℝ := Real.sqrt (3 * u₁ ^ 2 + 2 * y)
   (-((u₁ : ℂ) / 2) - Complex.I * ((s : ℝ) : ℂ) / 2,
    -((u₁ : ℂ) / 2) + Complex.I * ((s : ℝ) : ℂ) / 2)
+
+/-- Definitional unfolding of `cuspComplexRoots`. -/
+theorem cuspComplexRoots_def (x : ℝ) {y : ℝ} (hy : 0 < y) :
+    cuspComplexRoots x hy =
+      (-((cuspRealRoot x hy : ℂ) / 2) -
+        Complex.I * ((Real.sqrt (3 * cuspRealRoot x hy ^ 2 + 2 * y) : ℝ) : ℂ) / 2,
+       -((cuspRealRoot x hy : ℂ) / 2) +
+        Complex.I * ((Real.sqrt (3 * cuspRealRoot x hy ^ 2 + 2 * y) : ℝ) : ℂ) / 2) := by rfl
 
 private lemma cusp_val_at_complex_roots (x : ℝ) {y : ℝ} (hy : 0 < y) :
     let u₁ : ℝ := cuspRealRoot x hy

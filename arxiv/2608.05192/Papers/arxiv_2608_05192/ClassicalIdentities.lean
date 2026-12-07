@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Arjun Kumar Rathie, Feng Qi, Dongkyu Lim,
    "Extensions of several famous combinatorial identities via hypergeometric functions",
-   arXiv:2608.05192 (v1), https://arxiv.org/abs/2608.05192. Original paper copyright (c) 2026
+   arXiv:2608.05192 (v2), https://arxiv.org/abs/2608.05192. Original paper copyright (c) 2026
    the author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/),
    provided without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
    Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
@@ -18,7 +18,7 @@ import PaperLib.Analysis.SpecialFunctions.Hypergeometric.Balanced
 # Section 1.4 Four Classical Combinatorial Identities
 
 This module formalizes the four classical combinatorial identities reviewed in Section 1.4 of
-Rathie, Qi, and Lim (`arXiv:2608.05192v1`):
+Rathie, Qi, and Lim (`arXiv:2608.05192v2`):
 
 1. **Knuth's old sum / Reed–Dawson identity `(1.18)`** (`knuth_old_sum_even`, `knuth_old_sum_odd`,
    `knuth_old_sum`).

@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Tehila Dahan, Bassel Hamoud, Roie Reshef,
    Martin Jaggi, Kfir Y. Levy, "Local MixVR: Breaking the Communication-Sample Dependence in
-   Distributed Learning", arXiv:2606.01128, https://arxiv.org/abs/2606.01128. Original paper
+   Distributed Learning", arXiv:2606.01128v1, https://arxiv.org/abs/2606.01128. Original paper
    copyright (c) 2026 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -16,9 +16,9 @@ public import Papers.arxiv_2606_01128.ErrorBound
 public import Papers.arxiv_2606_01128.HuberInterval
 public import Papers.arxiv_2606_01128.MainTheorem
 public import Papers.arxiv_2606_01128.Probability
-public import Papers.arxiv_2606_01128.Smoothness
 public import Mathlib.Analysis.InnerProductSpace.PiL2
 public import Mathlib.MeasureTheory.Measure.Haar.InnerProductSpace
+import Papers.arxiv_2606_01128.Smoothness
 import TauCeti.Analysis.Calculus.Gradient
 import Mathlib.Analysis.Calculus.Deriv.Mul
 import Mathlib.Tactic.FieldSimp
@@ -27,20 +27,20 @@ import Mathlib.Tactic.Positivity
 import Mathlib.Tactic.Ring
 
 /-!
-# Counterexamples for Case-1 source discrepancies and joint non-vacuity witness (`arXiv:2606.01128`)
+# Counterexamples for source discrepancies and joint non-vacuity witness (`arXiv:2606.01128v1`)
 
 This module proves:
 1. **`counterexample_lemma_dist_unrepaired`**: formal disproof (under all standing and local
    hypotheses, including `η = 1 / (2 L)`) of the literal statement of **Lemma D.2 (`lem:dist`,
    `main.tex:947-955`)**, both pathwise and in expectation, at `T = 50`, `δ = 31 / 1250`.
 2. **`counterexample_lemma_error_bound_unrepaired`**: formal disproof (under all standing and
-   local hypotheses, including `η ≤ min(1/(2L), 1/(8 σ_L t √(2 K_loc + 3 t / M)))`) of the
-   literal statement of **Lemma 3.1 (`lem:error-bound`, `main.tex:634-641`)** at `T = 775`,
-   `δ = 11 / 1000`.
+   local hypotheses, including pointwise convexity and
+   `η ≤ min(1/(2L), 1/(8 σ_L t √(2 K_loc + 3 t / M)))`) of the literal statement of
+   **Lemma 3.1 (`lem:error-bound`, `main.tex:634-641`)** at `T = 775`, `δ = 11 / 1000`.
 3. **`nonvacuity_witness_theorem_final`**: an unconditional, non-degenerate, multi-worker 2D
    stochastic convex optimization witness (`E = EuclideanSpace ℝ (Fin 2)`, `M = 2`, `R = 2`,
    `K = 4`, `D₁ = 1 > 0`, `σ = σ_L = 1/4 > 0`) jointly satisfying all hypotheses of
-   **Theorem 3.1** (`theorem_final_explicit`, `theorem_final`) and all repaired main lemmas.
+   **Theorem 3.2** (`theorem_final_explicit`, `theorem_final`) and all repaired main lemmas.
 -/
 
 public section
@@ -50,11 +50,11 @@ open scoped RealInnerProductSpace NNReal ENNReal Gradient
 
 namespace Papers.arxiv_2606_01128
 
-/-! ### 1. Case-1 Disproof #1: literal Lemma D.2 (`lem:dist`, `main.tex:947-955`) -/
+/-! ### 1. Disproof #1: literal Lemma D.2 (`lem:dist`, `main.tex:947-955`) -/
 
 section CounterexampleDist
 
-/-- **Case-1 disproof of literal Lemma D.2 (`lem:dist`, `main.tex:947-955`)**:
+/-- **Formal disproof of literal Lemma D.2 (`lem:dist`, `main.tex:947-955`)**:
 There exists a 1-smooth convex objective `f(x) = E_{z ∼ D}[f(x; z)]` on `ℝ` with global minimizer
 `xStar = 0`, `D₁ = ‖x₀ - xStar‖ = 1 > 0`, bounded gradient variance (`σ = 1 > 0`), and `L = 1`
 smoothness (`σ_L = 0 ≤ L`), such that Algorithm 3 with `M = 1`, `K = 1` (`α = 1/2`, `K_loc = 0`,
@@ -213,7 +213,7 @@ theorem counterexample_lemma_dist_unrepaired :
 
 end CounterexampleDist
 
-/-! ### 2. Case-1 Disproof #2: literal Lemma 3.1 (`lem:error-bound`, `main.tex:634-641`) -/
+/-! ### 2. Disproof #2: literal Lemma 3.1 (`lem:error-bound`, `main.tex:634-641`) -/
 
 section CounterexampleErrorBound
 
@@ -246,12 +246,12 @@ private theorem boolSign_sq (z : Bool) : boolSign z ^ 2 = 1 := by
 private theorem abs_boolSign (z : Bool) : |boolSign z| = 1 := by
   cases z <;> simp [boolSign]
 
-/-- Perturbed 1D stochastic Huber loss parameterized by `ε ∈ [0, 1]`. -/
+/-- Pointwise-convex perturbed 1D stochastic Huber loss parameterized by `ε ∈ [0, 1/2]`. -/
 private noncomputable def pertHuber (δ ε x : ℝ) (z : Bool) : ℝ :=
-  (1 - ε) * huberLoss δ x + ε * boolSign z * huberLoss 1 x
+  (1 - 2 * ε) * huberLoss δ x + ε * (1 + boolSign z) * huberLoss 1 x
 
 private noncomputable def pertHuberGrad (δ ε x : ℝ) (z : Bool) : ℝ :=
-  (1 - ε) * huberGrad δ x + ε * boolSign z * huberGrad 1 x
+  (1 - 2 * ε) * huberGrad δ x + ε * (1 + boolSign z) * huberGrad 1 x
 
 private theorem hasDerivAt_const_mul_aux {f : ℝ → ℝ} {f' x : ℝ} (c : ℝ) (hf : HasDerivAt f f' x) :
     HasDerivAt (fun u => c * f u) (c * f') x :=
@@ -259,15 +259,29 @@ private theorem hasDerivAt_const_mul_aux {f : ℝ → ℝ} {f' x : ℝ} (c : ℝ
 
 private theorem gradient_pertHuber {δ : ℝ} (hδ : 0 ≤ δ) (ε : ℝ) (z : Bool) (x : ℝ) :
     ∇ (fun u => pertHuber δ ε u z) x = pertHuberGrad δ ε x z := by
-  have h1 : HasDerivAt (fun u => (1 - ε) * huberLoss δ u) ((1 - ε) * huberGrad δ x) x :=
-    hasDerivAt_const_mul_aux (1 - ε) (hasDerivAt_huberLoss hδ x)
-  have h2 : HasDerivAt (fun u => ε * boolSign z * huberLoss 1 u)
-      (ε * boolSign z * huberGrad 1 x) x :=
-    hasDerivAt_const_mul_aux (ε * boolSign z) (hasDerivAt_huberLoss zero_le_one x)
+  have h1 : HasDerivAt (fun u => (1 - 2 * ε) * huberLoss δ u)
+      ((1 - 2 * ε) * huberGrad δ x) x :=
+    hasDerivAt_const_mul_aux (1 - 2 * ε) (hasDerivAt_huberLoss hδ x)
+  have h2 : HasDerivAt (fun u => ε * (1 + boolSign z) * huberLoss 1 u)
+      (ε * (1 + boolSign z) * huberGrad 1 x) x :=
+    hasDerivAt_const_mul_aux (ε * (1 + boolSign z)) (hasDerivAt_huberLoss zero_le_one x)
   exact (h1.add h2).hasGradientAt'.gradient
 
+private theorem convexOn_pertHuber {δ ε : ℝ} (hδ : 0 ≤ δ) (hε0 : 0 ≤ ε) (hε : ε ≤ 1 / 2)
+    (z : Bool) : ConvexOn ℝ Set.univ (fun x => pertHuber δ ε x z) := by
+  have h1 : ConvexOn ℝ Set.univ (fun x => (1 - 2 * ε) * huberLoss δ x) :=
+    (convexOn_huberLoss hδ).smul (by linarith)
+  have h2_coeff : 0 ≤ ε * (1 + boolSign z) := by
+    cases z
+    · simp only [boolSign, Bool.false_eq_true, ite_false]; positivity
+    · simp only [boolSign, ite_true]; positivity
+  have h2 : ConvexOn ℝ Set.univ (fun x => ε * (1 + boolSign z) * huberLoss 1 x) := by
+    simpa only [smul_eq_mul] using (convexOn_huberLoss zero_le_one).smul h2_coeff
+  exact h1.add h2
+
 private theorem trueRisk_pertHuber {δ : ℝ} (ε x : ℝ) :
-    trueRisk (pertHuber δ ε) uniformBoolMeasure x = (1 - ε) * huberLoss δ x := by
+    trueRisk (pertHuber δ ε) uniformBoolMeasure x =
+      (1 - 2 * ε) * huberLoss δ x + ε * huberLoss 1 x := by
   rw [trueRisk_def, integral_uniformBool]
   simp only [pertHuber, boolSign, ite_true, Bool.false_eq_true, ite_false, smul_eq_mul]
   ring
@@ -298,38 +312,44 @@ private theorem pertHuber_trajectory_lipschitz {T : ℕ} {δ : ℝ} (hδ0 : 0 �
     intro hmT
     obtain ⟨C, hC0, hC⟩ := ih (Nat.le_of_succ_le hmT)
     have hg_diff : ∀ ε ∈ Set.Icc (0 : ℝ) 1, ∀ (x y : ℝ) (z : Bool),
-        |pertHuberGrad δ ε x z - huberGrad δ y| ≤ |x - y| + 2 * ε := by
+        |pertHuberGrad δ ε x z - huberGrad δ y| ≤ |x - y| + 4 * ε := by
       intro ε hε x y z
       have hre : pertHuberGrad δ ε x z - huberGrad δ y =
           (huberGrad δ x - huberGrad δ y) +
-            ε * (boolSign z * huberGrad 1 x - huberGrad δ x) := by
+            ε * ((1 + boolSign z) * huberGrad 1 x - 2 * huberGrad δ x) := by
         unfold pertHuberGrad; ring
       rw [hre]
       have h1 : |huberGrad δ x - huberGrad δ y| ≤ |x - y| := by
         simpa [Real.dist_eq] using (lipschitzWith_huberGrad δ).dist_le_mul x y
-      have h2 : |boolSign z * huberGrad 1 x - huberGrad δ x| ≤ 2 := by
+      have h2 : |(1 + boolSign z) * huberGrad 1 x - 2 * huberGrad δ x| ≤ 4 := by
         have hb1 : |huberGrad 1 x| ≤ 1 := abs_huberGrad_le zero_le_one x
         have hb2 : |huberGrad δ x| ≤ δ := abs_huberGrad_le hδ0 x
-        calc |boolSign z * huberGrad 1 x - huberGrad δ x|
-            ≤ |boolSign z * huberGrad 1 x| + |huberGrad δ x| := abs_sub _ _
-          _ = |boolSign z| * |huberGrad 1 x| + |huberGrad δ x| := by rw [abs_mul]
-          _ ≤ 1 + δ := by rw [abs_boolSign, one_mul]; linarith
-          _ ≤ 2 := by linarith
+        have hbs : |1 + boolSign z| ≤ 2 := by
+          cases z
+          · simp only [boolSign, Bool.false_eq_true, ite_false]; norm_num
+          · simp only [boolSign, ite_true]; norm_num
+        calc |(1 + boolSign z) * huberGrad 1 x - 2 * huberGrad δ x|
+            ≤ |(1 + boolSign z) * huberGrad 1 x| + |2 * huberGrad δ x| := abs_sub _ _
+          _ = |1 + boolSign z| * |huberGrad 1 x| + 2 * |huberGrad δ x| := by
+              rw [abs_mul, abs_mul, abs_of_nonneg (by norm_num : (0 : ℝ) ≤ 2)]
+          _ ≤ 2 * 1 + 2 * δ := add_le_add (mul_le_mul hbs hb1 (abs_nonneg _) (by norm_num))
+              (mul_le_mul_of_nonneg_left hb2 (by norm_num))
+          _ ≤ 4 := by linarith
       calc |(huberGrad δ x - huberGrad δ y) +
-              ε * (boolSign z * huberGrad 1 x - huberGrad δ x)|
+              ε * ((1 + boolSign z) * huberGrad 1 x - 2 * huberGrad δ x)|
           ≤ |huberGrad δ x - huberGrad δ y| +
-              |ε * (boolSign z * huberGrad 1 x - huberGrad δ x)| := abs_add_le _ _
+              |ε * ((1 + boolSign z) * huberGrad 1 x - 2 * huberGrad δ x)| := abs_add_le _ _
         _ = |huberGrad δ x - huberGrad δ y| +
-              |ε| * |boolSign z * huberGrad 1 x - huberGrad δ x| := by rw [abs_mul]
-        _ ≤ |x - y| + ε * 2 := by
+              |ε| * |(1 + boolSign z) * huberGrad 1 x - 2 * huberGrad δ x| := by rw [abs_mul]
+        _ ≤ |x - y| + ε * 4 := by
               rw [abs_of_nonneg hε.1]
               exact add_le_add h1 (mul_le_mul_of_nonneg_left h2 hε.1)
-        _ = |x - y| + 2 * ε := by ring
+        _ = |x - y| + 4 * ε := by ring
     set k : ℕ := m + 1
-    set C' : ℝ := (1 + ((k : ℝ) / 2) * 3) * C + (2 * (k : ℝ) + 4) + 3 * C
+    set C' : ℝ := (1 + ((k : ℝ) / 2) * 3) * C + (4 * (k : ℝ) + 8) + 3 * C
     have hC_le_C' : C ≤ C' := by
       simp only [C']; nlinarith [Nat.cast_nonneg (α := ℝ) k]
-    have h3C4_le_C' : 3 * C + 4 ≤ C' := by
+    have h3C8_le_C' : 3 * C + 8 ≤ C' := by
       simp only [C']; nlinarith [Nat.cast_nonneg (α := ℝ) k]
     refine ⟨C', by linarith, fun ε hε S => ?_⟩
     obtain ⟨hx, hbx, hd, hpbx⟩ := hC ε hε S
@@ -356,7 +376,7 @@ private theorem pertHuber_trajectory_lipschitz {T : ℕ} {δ : ℝ} (hδ0 : 0 �
     have hd_bd :
         |(localMixVRRun (pertHuberGrad δ ε) 0 Nat.one_pos (etaSched (1 / 2)) betaSched gammaSched
             (1 : ℝ) S (m + 1)).dPrev 0 - huberGrad δ (detHuberRun δ m).2| ≤
-          (3 * C + 4) * ε := by
+          (3 * C + 8) * ε := by
       rw [hst_d]
       cases m with
       | zero =>
@@ -388,14 +408,14 @@ private theorem pertHuber_trajectory_lipschitz {T : ℕ} {δ : ℝ} (hδ0 : 0 �
                   ((st.dPrev 0 - huberGrad δ (detHuberRun δ r).2) -
                     (pertHuberGrad δ ε (st.prevBx 0) z - huberGrad δ (detHuberRun δ r).2))| :=
               abs_add_le _ _
-          _ ≤ (|st.bx 0 - (detHuberRun δ (r + 1)).2| + 2 * ε) +
+          _ ≤ (|st.bx 0 - (detHuberRun δ (r + 1)).2| + 4 * ε) +
                 1 * (|st.dPrev 0 - huberGrad δ (detHuberRun δ r).2| +
                   |pertHuberGrad δ ε (st.prevBx 0) z - huberGrad δ (detHuberRun δ r).2|) := by
               rw [abs_mul, abs_of_nonneg h1mb_nn]
               refine add_le_add h1 ?_
               exact (mul_le_mul_of_nonneg_right h1mb_le1 (abs_nonneg _)).trans
                 (mul_le_mul_of_nonneg_left (abs_sub _ _) zero_le_one)
-          _ ≤ (3 * C + 4) * ε := by linarith
+          _ ≤ (3 * C + 8) * ε := by linarith
     have hx_bd :
         |(localMixVRRun (pertHuberGrad δ ε) 0 Nat.one_pos (etaSched (1 / 2)) betaSched gammaSched
             (1 : ℝ) S (m + 1)).x 0 - (detHuberRun δ (m + 1)).1| ≤ C' * ε := by
@@ -424,9 +444,9 @@ private theorem pertHuber_trajectory_lipschitz {T : ℕ} {δ : ℝ} (hδ0 : 0 �
           betaSched gammaSched (1 : ℝ) S (m + 1)).dPrev 0 - huberGrad δ (detHuberRun δ m).2))
       rw [abs_mul, abs_of_nonneg (by positivity : (0 : ℝ) ≤ (k : ℝ) / 2)] at hsub
       have hk_mul := mul_le_mul_of_nonneg_left hd_bd (by positivity : (0 : ℝ) ≤ (k : ℝ) / 2)
-      have hC_le : C * ε + (k : ℝ) / 2 * ((3 * C + 4) * ε) ≤ C' * ε := by
+      have hC_le : C * ε + (k : ℝ) / 2 * ((3 * C + 8) * ε) ≤ C' * ε := by
         simp only [C']
-        have : 0 ≤ (3 * C + 4) * ε := mul_nonneg (by positivity) hε.1
+        have : 0 ≤ (3 * C + 8) * ε := mul_nonneg (by positivity) hε.1
         nlinarith
       linarith
     have hbx_bd :
@@ -478,7 +498,7 @@ private theorem pertHuber_trajectory_lipschitz {T : ℕ} {δ : ℝ} (hδ0 : 0 �
             (1 : ℝ) S (m + 1)).dPrev 0 -
           (if m + 1 = 0 then 0 else huberGrad δ (detHuberRun δ (m + 1 - 1)).2)| ≤ C' * ε := by
       simp only [Nat.add_eq_zero_iff, one_ne_zero, and_false, ite_false, Nat.add_sub_cancel]
-      exact hd_bd.trans (mul_le_mul_of_nonneg_right h3C4_le_C' hε.1)
+      exact hd_bd.trans (mul_le_mul_of_nonneg_right h3C8_le_C' hε.1)
     have hpbx_bd :
         |(localMixVRRun (pertHuberGrad δ ε) 0 Nat.one_pos (etaSched (1 / 2)) betaSched gammaSched
             (1 : ℝ) S (m + 1)).prevBx 0 -
@@ -492,11 +512,11 @@ private theorem pertHuber_trajectory_lipschitz {T : ℕ} {δ : ℝ} (hδ0 : 0 �
       exact hbx.trans (mul_le_mul_of_nonneg_right hC_le_C' hε.1)
     exact ⟨hx_bd, hbx_bd, hd_bd', hpbx_bd⟩
 
-/-- **Case-1 disproof of literal Lemma 3.1 (`lem:error-bound`, `main.tex:634-641`)**:
-There exists a 1-smooth convex objective `f(x) = E_{z ∼ D}[f(x; z)]` on `ℝ` with global minimizer
-`xStar = 0`, `D₁ = ‖x₀ - xStar‖ = 1 > 0`, bounded gradient variance (`σ > 0`), and `L = 1`
-smoothness (`σ_L > 0`), such that Algorithm 3 with `M = 1`, `K = 1` (`α = 1/2`, `K_loc = 0`,
-`K_avg = 1`), `β_t = 1/t`, `γ_t = 2/(t+2)`, `η_t = t · η`, and
+/-- **Formal disproof of literal Lemma 3.1 (`lem:error-bound`, `main.tex:634-641`)**:
+There exists a 1-smooth pointwise-convex stochastic objective `f(x) = E_{z ∼ D}[f(x; z)]` on `ℝ`
+with global minimizer `xStar = 0`, `D₁ = ‖x₀ - xStar‖ = 1 > 0`, bounded gradient variance
+(`σ > 0`), and `L = 1` smoothness (`σ_L > 0`), such that Algorithm 3 with `M = 1`, `K = 1`
+(`α = 1/2`, `K_loc = 0`, `K_avg = 1`), `β_t = 1/t`, `γ_t = 2/(t+2)`, `η_t = t · η`, and
 `η = 1 / 2 ≤ min(1 / (2 L), 1 / (8 σ_L t √(2 K_loc + 3 t / M)))` strictly violates the stated
 bound of `lem:error-bound` at `t = 775`:
 `2 K_loc (2 σ² + 32 σ_L² D₁²) + 3 t (2 σ² + 32 σ_L² D₁²) / M < (1 / M) ∑_i t² E‖ε_t^(i)‖²`. -/
@@ -511,6 +531,7 @@ theorem counterexample_lemma_error_bound_unrepaired :
       Measurable (Function.uncurry f_stoch) ∧
       Measurable (Function.uncurry fun x z => ∇ (fun u => f_stoch u z) x) ∧
       (∀ z, Differentiable ℝ (fun u => f_stoch u z)) ∧
+      (∀ z, ConvexOn ℝ Set.univ (fun u => f_stoch u z)) ∧
       (∀ z, LipschitzWith L (fun x => ∇ (fun u => f_stoch u z) x)) ∧
       Integrable (fun z => f_stoch x₀ z) D ∧
       MemLp (fun z => ∇ (fun u => f_stoch u z) x₀) 2 D ∧
@@ -576,52 +597,81 @@ theorem counterexample_lemma_error_bound_unrepaired :
   have hε_mem : ε ∈ Set.Icc (0 : ℝ) 1 := ⟨hε_pos.le, by linarith⟩
   -- Basic properties of `pertHuber δ ε`
   set f_stoch : ℝ → Bool → ℝ := pertHuber δ ε
-  have htr : trueRisk f_stoch uniformBoolMeasure = fun x => (1 - ε) * huberLoss δ x := by
+  have htr : trueRisk f_stoch uniformBoolMeasure =
+      fun x => (1 - 2 * ε) * huberLoss δ x + ε * huberLoss 1 x := by
     ext x; exact trueRisk_pertHuber ε x
   have hgrad_z : ∀ z, (fun x => ∇ (fun u => f_stoch u z) x) = fun x => pertHuberGrad δ ε x z :=
     fun z => by ext x; exact gradient_pertHuber hδ0 ε z x
-  have hgrad_f : ∇ (trueRisk f_stoch uniformBoolMeasure) = fun x => (1 - ε) * huberGrad δ x := by
+  have hgrad_f : ∇ (trueRisk f_stoch uniformBoolMeasure) =
+      fun x => (1 - 2 * ε) * huberGrad δ x + ε * huberGrad 1 x := by
     rw [htr]; ext x
-    exact (hasDerivAt_const_mul_aux (1 - ε) (hasDerivAt_huberLoss hδ0 x)).hasGradientAt'.gradient
+    have h1 := hasDerivAt_const_mul_aux (1 - 2 * ε) (hasDerivAt_huberLoss hδ0 x)
+    have h2 := hasDerivAt_const_mul_aux ε (hasDerivAt_huberLoss zero_le_one x)
+    exact (h1.add h2).hasGradientAt'.gradient
   have hdiff_z : ∀ z, Differentiable ℝ (fun u => f_stoch u z) := fun z x =>
-    ((hasDerivAt_const_mul_aux (1 - ε) (hasDerivAt_huberLoss hδ0 x)).add
-      (hasDerivAt_const_mul_aux (ε * boolSign z)
+    ((hasDerivAt_const_mul_aux (1 - 2 * ε) (hasDerivAt_huberLoss hδ0 x)).add
+      (hasDerivAt_const_mul_aux (ε * (1 + boolSign z))
         (hasDerivAt_huberLoss zero_le_one x))).differentiableAt
   have hLip_z : ∀ z, LipschitzWith 1 (fun x => ∇ (fun u => f_stoch u z) x) := by
     intro z
     rw [hgrad_z z, lipschitzWith_iff_dist_le_mul]
     intro x y
     simp only [NNReal.coe_one, one_mul, Real.dist_eq, pertHuberGrad]
-    have hre : ((1 - ε) * huberGrad δ x + ε * boolSign z * huberGrad 1 x) -
-        ((1 - ε) * huberGrad δ y + ε * boolSign z * huberGrad 1 y) =
-        (1 - ε) * (huberGrad δ x - huberGrad δ y) +
-          (ε * boolSign z) * (huberGrad 1 x - huberGrad 1 y) := by ring
+    have hre : ((1 - 2 * ε) * huberGrad δ x + ε * (1 + boolSign z) * huberGrad 1 x) -
+        ((1 - 2 * ε) * huberGrad δ y + ε * (1 + boolSign z) * huberGrad 1 y) =
+        (1 - 2 * ε) * (huberGrad δ x - huberGrad δ y) +
+          (ε * (1 + boolSign z)) * (huberGrad 1 x - huberGrad 1 y) := by ring
     rw [hre]
     have h1 : |huberGrad δ x - huberGrad δ y| ≤ |x - y| := by
       simpa [Real.dist_eq] using (lipschitzWith_huberGrad δ).dist_le_mul x y
     have h2 : |huberGrad 1 x - huberGrad 1 y| ≤ |x - y| := by
       simpa [Real.dist_eq] using (lipschitzWith_huberGrad 1).dist_le_mul x y
-    calc |(1 - ε) * (huberGrad δ x - huberGrad δ y) +
-            ε * boolSign z * (huberGrad 1 x - huberGrad 1 y)|
-        ≤ |(1 - ε) * (huberGrad δ x - huberGrad δ y)| +
-            |ε * boolSign z * (huberGrad 1 x - huberGrad 1 y)| := abs_add_le _ _
-      _ = (1 - ε) * |huberGrad δ x - huberGrad δ y| +
-            ε * |huberGrad 1 x - huberGrad 1 y| := by
-          rw [abs_mul, abs_mul, abs_mul, abs_of_nonneg (by linarith), abs_of_nonneg hε_pos.le,
-            abs_boolSign, mul_one]
-      _ ≤ (1 - ε) * |x - y| + ε * |x - y| :=
+    have hcoeff0 : 0 ≤ ε * (1 + boolSign z) := by
+      cases z
+      · simp only [boolSign, Bool.false_eq_true, ite_false]; positivity
+      · simp only [boolSign, ite_true]; positivity
+    have hcoeff2 : ε * (1 + boolSign z) ≤ 2 * ε := by
+      cases z
+      · simp only [boolSign, Bool.false_eq_true, ite_false]; linarith
+      · simp only [boolSign, ite_true]; linarith
+    calc |(1 - 2 * ε) * (huberGrad δ x - huberGrad δ y) +
+            ε * (1 + boolSign z) * (huberGrad 1 x - huberGrad 1 y)|
+        ≤ |(1 - 2 * ε) * (huberGrad δ x - huberGrad δ y)| +
+            |ε * (1 + boolSign z) * (huberGrad 1 x - huberGrad 1 y)| := abs_add_le _ _
+      _ = (1 - 2 * ε) * |huberGrad δ x - huberGrad δ y| +
+            (ε * (1 + boolSign z)) * |huberGrad 1 x - huberGrad 1 y| := by
+          rw [abs_mul, abs_mul, abs_of_nonneg (by linarith), abs_of_nonneg hcoeff0]
+      _ ≤ (1 - 2 * ε) * |x - y| + (ε * (1 + boolSign z)) * |x - y| :=
           add_le_add (mul_le_mul_of_nonneg_left h1 (by linarith))
-            (mul_le_mul_of_nonneg_left h2 hε_pos.le)
+            (mul_le_mul_of_nonneg_left h2 hcoeff0)
+      _ ≤ (1 - 2 * ε) * |x - y| + (2 * ε) * |x - y| := by
+          gcongr
       _ = |x - y| := by ring
   have hLipF : LipschitzWith 1 (∇ (trueRisk f_stoch uniformBoolMeasure)) := by
     rw [hgrad_f, lipschitzWith_iff_dist_le_mul]
     intro x y
     simp only [NNReal.coe_one, one_mul, Real.dist_eq]
-    rw [← mul_sub, abs_mul, abs_of_nonneg (by linarith)]
+    have hre : ((1 - 2 * ε) * huberGrad δ x + ε * huberGrad 1 x) -
+        ((1 - 2 * ε) * huberGrad δ y + ε * huberGrad 1 y) =
+        (1 - 2 * ε) * (huberGrad δ x - huberGrad δ y) + ε * (huberGrad 1 x - huberGrad 1 y) := by
+      ring
+    rw [hre]
     have h1 : |huberGrad δ x - huberGrad δ y| ≤ |x - y| := by
       simpa [Real.dist_eq] using (lipschitzWith_huberGrad δ).dist_le_mul x y
-    have hle : (1 - ε) * |x - y| ≤ |x - y| := by nlinarith [abs_nonneg (x - y)]
-    exact (mul_le_mul_of_nonneg_left h1 (by linarith)).trans hle
+    have h2 : |huberGrad 1 x - huberGrad 1 y| ≤ |x - y| := by
+      simpa [Real.dist_eq] using (lipschitzWith_huberGrad 1).dist_le_mul x y
+    calc |(1 - 2 * ε) * (huberGrad δ x - huberGrad δ y) +
+            ε * (huberGrad 1 x - huberGrad 1 y)|
+        ≤ |(1 - 2 * ε) * (huberGrad δ x - huberGrad δ y)| +
+            |ε * (huberGrad 1 x - huberGrad 1 y)| := abs_add_le _ _
+      _ = (1 - 2 * ε) * |huberGrad δ x - huberGrad δ y| +
+            ε * |huberGrad 1 x - huberGrad 1 y| := by
+          rw [abs_mul, abs_mul, abs_of_nonneg (by linarith), abs_of_nonneg hε_pos.le]
+      _ ≤ (1 - 2 * ε) * |x - y| + ε * |x - y| :=
+          add_le_add (mul_le_mul_of_nonneg_left h1 (by linarith))
+            (mul_le_mul_of_nonneg_left h2 hε_pos.le)
+      _ = (1 - ε) * |x - y| := by ring
+      _ ≤ |x - y| := by nlinarith [abs_nonneg (x - y)]
   have hmeas_f : Measurable (Function.uncurry f_stoch) :=
     measurable_uncurry_of_continuous_of_measurable (fun z => (hdiff_z z).continuous)
       (fun _ => Measurable.of_discrete)
@@ -643,7 +693,7 @@ theorem counterexample_lemma_error_bound_unrepaired :
       ext z; exact gradient_pertHuber hδ0 ε z 1
     rwa [← hEq]
   have hunbiased : ∀ x, ∫ z, pertHuberGrad δ ε x z ∂uniformBoolMeasure =
-      (1 - ε) * huberGrad δ x := by
+      (1 - 2 * ε) * huberGrad δ x + ε * huberGrad 1 x := by
     intro x
     rw [integral_uniformBool]
     simp only [pertHuberGrad, boolSign, ite_true, Bool.false_eq_true, ite_false, smul_eq_mul]
@@ -653,7 +703,8 @@ theorem counterexample_lemma_error_bound_unrepaired :
   -- Lower-bound `775² E‖ε_{775}‖²` using `lemma_unroll_error` and pointwise stability
   have hviolation :
       (3 * (775 : ℝ) * (2 * ε ^ 2 + 32 * ε ^ 2 * (1 : ℝ) ^ 2)) <
-        (775 : ℝ) ^ 2 * ∫ S, ‖epsIter (pertHuberGrad δ ε) (fun x => (1 - ε) * huberGrad δ x)
+        (775 : ℝ) ^ 2 * ∫ S, ‖epsIter (pertHuberGrad δ ε)
+            (fun x => (1 - 2 * ε) * huberGrad δ x + ε * huberGrad 1 x)
             0 Nat.one_pos (etaSched (1 / 2)) betaSched gammaSched (1 : ℝ) S 775 0‖ ^ 2
           ∂sampleMeasure 775 1 1 uniformBoolMeasure := by
     have hunr := lemma_unroll_error (T := 775) (M := 1) (K_avg := 1) (D := uniformBoolMeasure)
@@ -670,7 +721,8 @@ theorem counterexample_lemma_error_bound_unrepaired :
         ε ^ 2 * (((τ : ℝ) * (detHuberRun δ (τ - 1)).2 -
             ((τ - 1 : ℕ) : ℝ) * (if τ = 1 then (0 : ℝ) else (detHuberRun δ (τ - 2)).2)) ^ 2 -
             (1 / 10 : ℝ)) ≤
-          ∫ S, ‖xiIter (pertHuberGrad δ ε) (fun x => (1 - ε) * huberGrad δ x) 0 Nat.one_pos
+          ∫ S, ‖xiIter (pertHuberGrad δ ε)
+              (fun x => (1 - 2 * ε) * huberGrad δ x + ε * huberGrad 1 x) 0 Nat.one_pos
               (etaSched (1 / 2)) betaSched gammaSched (1 : ℝ) S τ 0‖ ^ 2
             ∂sampleMeasure 775 1 1 uniformBoolMeasure := by
       intro τ hτ
@@ -698,7 +750,8 @@ theorem counterexample_lemma_error_bound_unrepaired :
           _ = 2 * 775 := by ring
       have hpt : ∀ S : SampleSpace 775 1 1 Bool,
           ε ^ 2 * (a₀ ^ 2 - (1 / 10 : ℝ)) ≤
-            ‖xiIter (pertHuberGrad δ ε) (fun x => (1 - ε) * huberGrad δ x) 0 Nat.one_pos
+            ‖xiIter (pertHuberGrad δ ε)
+              (fun x => (1 - 2 * ε) * huberGrad δ x + ε * huberGrad 1 x) 0 Nat.one_pos
               (etaSched (1 / 2)) betaSched gammaSched (1 : ℝ) S τ 0‖ ^ 2 := by
         intro S
         have hlt : τ - 1 < 775 := by omega
@@ -713,13 +766,15 @@ theorem counterexample_lemma_error_bound_unrepaired :
           simp only [Fin.sum_univ_one, Nat.cast_one, inv_one, one_smul, bxIter_eq_run, bxCurr]
         have hprev : prevBxIter (pertHuberGrad δ ε) 0 Nat.one_pos (etaSched (1 / 2)) betaSched
             gammaSched (1 : ℝ) S τ 0 = bxPrev := rfl
-        have hv : vIter (pertHuberGrad δ ε) (fun x => (1 - ε) * huberGrad δ x) 0 Nat.one_pos
+        have hv : vIter (pertHuberGrad δ ε)
+            (fun x => (1 - 2 * ε) * huberGrad δ x + ε * huberGrad 1 x) 0 Nat.one_pos
             (etaSched (1 / 2)) betaSched gammaSched (1 : ℝ) S τ 0 =
             ε * boolSign z * huberGrad 1 bxCurr := by
           rw [vIter_of_isSync _ _ _ _ _ _ _ _ _ hτ1 hτ775 hsync]
           simp only [Fin.sum_univ_one, Nat.cast_one, inv_one, one_smul, heval, pertHuberGrad, z]
           ring
-        have hvt : vTildeIter (pertHuberGrad δ ε) (fun x => (1 - ε) * huberGrad δ x) 0 Nat.one_pos
+        have hvt : vTildeIter (pertHuberGrad δ ε)
+            (fun x => (1 - 2 * ε) * huberGrad δ x + ε * huberGrad 1 x) 0 Nat.one_pos
             (etaSched (1 / 2)) betaSched gammaSched (1 : ℝ) S τ 0 =
             ε * boolSign z * huberGrad 1 bxPrev := by
           rw [vTildeIter_of_isSync _ _ _ _ _ _ _ _ _ hτ1 hτ775 hsync]
@@ -727,7 +782,8 @@ theorem counterexample_lemma_error_bound_unrepaired :
           ring
         set aε : ℝ := (τ : ℝ) * huberGrad 1 bxCurr - ((τ - 1 : ℕ) : ℝ) * huberGrad 1 bxPrev
         have hxi_sq :
-            ‖xiIter (pertHuberGrad δ ε) (fun x => (1 - ε) * huberGrad δ x) 0 Nat.one_pos
+            ‖xiIter (pertHuberGrad δ ε)
+                (fun x => (1 - 2 * ε) * huberGrad δ x + ε * huberGrad 1 x) 0 Nat.one_pos
                 (etaSched (1 / 2)) betaSched gammaSched (1 : ℝ) S τ 0‖ ^ 2 =
               ε ^ 2 * aε ^ 2 := by
           rw [xiIter_eq_sub, hv, hvt]
@@ -814,7 +870,8 @@ theorem counterexample_lemma_error_bound_unrepaired :
         hmeas_g' (fun z => by simpa [hgrad_z] using hLip_z z) (by simpa [hgrad_f] using hLipF)
         hg0' 0 Nat.one_pos (etaSched (1 / 2)) betaSched gammaSched τ 0
       have hi_xi : Integrable (fun S =>
-          ‖xiIter (pertHuberGrad δ ε) (fun x => (1 - ε) * huberGrad δ x) 0 Nat.one_pos
+          ‖xiIter (pertHuberGrad δ ε)
+              (fun x => (1 - 2 * ε) * huberGrad δ x + ε * huberGrad 1 x) 0 Nat.one_pos
             (etaSched (1 / 2)) betaSched gammaSched (1 : ℝ) S τ 0‖ ^ 2)
           (sampleMeasure 775 1 1 uniformBoolMeasure) :=
         hq.2.2.2.2.integrable_norm_pow (by norm_num)
@@ -837,8 +894,8 @@ theorem counterexample_lemma_error_bound_unrepaired :
     exact lt_of_lt_of_le hlt hsum_bd
   -- Package the existential witness
   refine ⟨f_stoch, uniformBoolMeasure, isProbabilityMeasure_uniformBool, 1, 1, 0, ε, ε, 1 / 2,
-    by norm_num, hε_pos, hε_pos, by norm_num, ?_, by norm_num, hmeas_f, hmeas_g, hdiff_z, hLip_z,
-    hf0, hg0, ?_, ?_, ?_, ?_, ?_⟩
+    by norm_num, hε_pos, hε_pos, by norm_num, ?_, by norm_num, hmeas_f, hmeas_g, hdiff_z, ?_,
+    hLip_z, hf0, hg0, ?_, ?_, ?_, ?_, ?_⟩
   · refine le_min (by norm_num) ?_
     rw [kLoc_half_one]
     simp only [Nat.cast_zero, mul_zero, zero_add, div_one]
@@ -852,18 +909,24 @@ theorem counterexample_lemma_error_bound_unrepaired :
     have hre2 : (1 / 2 : ℝ) * (8 * ε * (775 : ℝ) * Real.sqrt (3 * (775 : ℝ))) =
         (1 / 2 : ℝ) * (8 * (775 : ℝ) * Real.sqrt (3 * (775 : ℝ))) * ε := by ring
     linarith only [h1, hre, hre2]
+  · intro z
+    exact convexOn_pertHuber hδ0 hε_pos.le hε_le_half z
   · rw [htr]
-    exact (convexOn_huberLoss hδ0).smul (by linarith)
+    exact ((convexOn_huberLoss hδ0).smul (by linarith)).add
+      ((convexOn_huberLoss zero_le_one).smul hε_pos.le)
   · intro y
     rw [htr]
-    exact mul_le_mul_of_nonneg_left (huberLoss_min hδ0 y) (by linarith)
+    exact add_le_add (mul_le_mul_of_nonneg_left (huberLoss_min hδ0 y) (by linarith))
+      (mul_le_mul_of_nonneg_left (huberLoss_min zero_le_one y) hε_pos.le)
   · intro x
     rw [hgrad_f]
     simp_rw [hgrad_z]
     rw [integral_uniformBool]
-    have hbd : ∀ z : Bool, ‖pertHuberGrad δ ε x z - (1 - ε) * huberGrad δ x‖ ^ 2 ≤ ε ^ 2 := by
+    have hbd : ∀ z : Bool,
+        ‖pertHuberGrad δ ε x z - ((1 - 2 * ε) * huberGrad δ x + ε * huberGrad 1 x)‖ ^ 2 ≤
+          ε ^ 2 := by
       intro z
-      have hre : pertHuberGrad δ ε x z - (1 - ε) * huberGrad δ x =
+      have hre : pertHuberGrad δ ε x z - ((1 - 2 * ε) * huberGrad δ x + ε * huberGrad 1 x) =
           ε * boolSign z * huberGrad 1 x := by unfold pertHuberGrad; ring
       rw [hre, Real.norm_eq_abs, sq_abs, mul_pow, mul_pow, boolSign_sq, mul_one]
       have h1 : huberGrad 1 x ^ 2 ≤ 1 := by
@@ -877,11 +940,12 @@ theorem counterexample_lemma_error_bound_unrepaired :
     simp_rw [hgrad_z]
     rw [integral_uniformBool]
     have hbd : ∀ z : Bool,
-        ‖(pertHuberGrad δ ε x z - (1 - ε) * huberGrad δ x) -
-          (pertHuberGrad δ ε y z - (1 - ε) * huberGrad δ y)‖ ^ 2 ≤ ε ^ 2 * ‖x - y‖ ^ 2 := by
+        ‖(pertHuberGrad δ ε x z - ((1 - 2 * ε) * huberGrad δ x + ε * huberGrad 1 x)) -
+          (pertHuberGrad δ ε y z - ((1 - 2 * ε) * huberGrad δ y + ε * huberGrad 1 y))‖ ^ 2 ≤
+          ε ^ 2 * ‖x - y‖ ^ 2 := by
       intro z
-      have hre : (pertHuberGrad δ ε x z - (1 - ε) * huberGrad δ x) -
-          (pertHuberGrad δ ε y z - (1 - ε) * huberGrad δ y) =
+      have hre : (pertHuberGrad δ ε x z - ((1 - 2 * ε) * huberGrad δ x + ε * huberGrad 1 x)) -
+          (pertHuberGrad δ ε y z - ((1 - 2 * ε) * huberGrad δ y + ε * huberGrad 1 y)) =
           ε * boolSign z * (huberGrad 1 x - huberGrad 1 y) := by unfold pertHuberGrad; ring
       rw [hre, Real.norm_eq_abs, Real.norm_eq_abs, sq_abs, sq_abs, mul_pow, mul_pow, boolSign_sq,
         mul_one]
@@ -900,7 +964,8 @@ theorem counterexample_lemma_error_bound_unrepaired :
         2 * (kl : ℝ) * (2 * ε ^ 2 + 32 * ε ^ 2 * ‖(1 : ℝ) - 0‖ ^ 2) +
             3 * (775 : ℝ) * (2 * ε ^ 2 + 32 * ε ^ 2 * ‖(1 : ℝ) - 0‖ ^ 2) / (1 : ℝ) <
           ((1 : ℕ) : ℝ)⁻¹ * ∑ i : Fin 1, (775 : ℝ) ^ 2 *
-            ∫ S, ‖epsIter (pertHuberGrad δ ε) (fun x => (1 - ε) * huberGrad δ x)
+            ∫ S, ‖epsIter (pertHuberGrad δ ε)
+                (fun x => (1 - 2 * ε) * huberGrad δ x + ε * huberGrad 1 x)
                 kl hka (etaSched (1 / 2)) betaSched gammaSched (1 : ℝ) S 775 i‖ ^ 2
               ∂sampleMeasure 775 1 ka uniformBoolMeasure := by
       rintro _ _ _ rfl rfl
@@ -989,7 +1054,7 @@ private theorem gradient_witnessObj (z : Bool) (x : Vec2) :
     ∇ (fun u => witnessObj u z) x = witnessGrad x z :=
   (hasGradientAt_witnessObj z x).gradient
 
-/-- **Unconditional non-degenerate multi-worker joint witness** for **Theorem 3.1**
+/-- **Unconditional non-degenerate multi-worker joint witness** for **Theorem 3.2**
 (`theorem_final_explicit`, `theorem_final`) and all repaired lemmas: `E = ℝ²`, `M = 2` workers,
 `R = 2` communication rounds, `K = 4` steps per round (`K_loc = 2`, `K_avg = 2`, `T = 6`),
 `L = 1`, `σ = 1/4 > 0`, `σ_L = 1/4 > 0`, `x₀ = e₀`, `xStar = 0` (`D₁ = 1 > 0`). -/

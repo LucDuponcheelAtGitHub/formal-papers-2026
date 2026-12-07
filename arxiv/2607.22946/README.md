@@ -1,5 +1,7 @@
 # A Note on Simple Actions of Small Monoids (`arXiv:2607.22946`)
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Formalization in Lean 4 under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`) of Ramón H. Ruiz-Medina, *"A note on simple actions of small monoids"* (`arXiv:2607.22946v1`).
 
 ## Formalization Notes

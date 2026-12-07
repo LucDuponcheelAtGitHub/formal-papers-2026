@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Stanley Rabinowitz, Francisco Javier García
-   Capitán, "Some Geometric Properties of the Yff Points of a Triangle", arXiv:2601.17881 (v1),
+   Capitán, "Some Geometric Properties of the Yff Points of a Triangle", arXiv:2601.17881 (v2),
    https://arxiv.org/abs/2601.17881. Original paper copyright (c) 2026 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -51,7 +51,7 @@ coordinates of $Y_m$ and $Y_c$ in a 6--9--13 triangle.
   `scaleneTriangle6913_yffConicCenter_firstSumNormTrilinear_paper`.
 
 ## Source correspondence
-* `GeometricYff.tex` (`arXiv:2601.17881v1`):
+* `GeometricYff.tex` (`arXiv:2601.17881v2`):
   - Section 11, Theorem 11.2 (`\label{thm:area}`, lines 1119, 1136):
     `cevianTriangle_literal_erratum_counterexample` (literal printed `ac` denominator vs. sharp
     `ab` in `CevianTriangles.lean`).

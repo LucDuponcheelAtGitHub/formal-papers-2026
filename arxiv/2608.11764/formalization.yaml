@@ -3,7 +3,7 @@ version: "v0.4"
 
 project:
   name: "arxiv-2608.11764"
-  description: "Lean 4 formalization of \"Schur--Riesz Refinement for Variational Approximation\" (arXiv:2608.11764v1)."
+  description: "Lean 4 formalization of \"Schur--Riesz Refinement for Variational Approximation\" (arXiv:2608.11764v3)."
   authors:
     - "Google DeepMind"
   license: "Apache-2.0"
@@ -22,7 +22,7 @@ sources:
     url: "https://arxiv.org/abs/2608.11764"
     source_category: "arxiv"
     arxiv: "2608.11764"
-    arxiv_version: "v1"
+    arxiv_version: "v3"
     venue: "arXiv math.NA (2026)"
 
 related_formalizations:

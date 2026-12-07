@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Nimai Sarkar, Gobinda Ghosh, "Kernel-Type
    Fractional Extensions of Reverse Callebaut, Rogers Hölder and Cauchy Schwarz Inequalities on
-   Time Scales", arXiv:2607.22670v2, https://arxiv.org/abs/2607.22670v2. Original paper copyright
+   Time Scales", arXiv:2607.22670v1, https://arxiv.org/abs/2607.22670v1. Original paper copyright
    (c) 2026 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -19,7 +19,7 @@ public import Mathlib.Analysis.MeanInequalities
 
 Foundational definitions and operator properties for Nimai Sarkar and Gobinda Ghosh,
 *Kernel-Type Fractional Extensions of Reverse Callebaut, Rogers Hölder and Cauchy Schwarz
-Inequalities on Time Scales* (`arXiv:2607.22670v2`, Sections 2–3):
+Inequalities on Time Scales* (`arXiv:2607.22670v1`, Sections 2–3):
 1. **Kernel-type diamond-alpha operator & weights**: `kernelDiamondAlphaIntegral`
    ($\mathcal{I}_K^\alpha h(t) = \int_a^t K(t, s) h(s) \diamond_\alpha s$), `kernelWeight`
    ($\Omega_t(s) = K(t, s) |w(s)|$), `reverseYoungLowerWeight`

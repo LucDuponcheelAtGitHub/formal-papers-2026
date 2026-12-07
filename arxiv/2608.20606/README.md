@@ -1,5 +1,7 @@
 # Ptolemaic Negative Type and the Values $q(6)$ and $q(7)$ (`arXiv:2608.20606`)
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of Eren Ercan, *"Ptolemaic negative type and the values $q(6)$ and $q(7)$"* (`arXiv:2608.20606`), proving every numbered definition, lemma, proposition, theorem, corollary, and proof argument of the paper—including the exact Bernstein cube certificate, the four-point partial-correlation bounds, the one- and two-anchor inequalities, covariant coefficient transport under metric inversion, the five- and six-point universal Ptolemaic negative-type exponents $P(5) = \log_2(9/4)$ and $P(6) = 1$, and the Baker–Huh–Kummer–Lorscheid triangular-hyperfield thresholds $q(6) = \log_2(9/4)$ and $q(7) = 1$—strictly under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`).
 
 ## Source & Attribution
@@ -7,7 +9,7 @@ Lean 4 formalization of Eren Ercan, *"Ptolemaic negative type and the values $q(
 - **Title**: *Ptolemaic negative type and the values q(6) and q(7)*
 - **Author(s)**: Eren Ercan
 - **Copyright**: Copyright © 2026 Eren Ercan (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2608.20606 (`arXiv:2608.20606`); arXiv math.CO (2026)
+- **Source**: https://arxiv.org/abs/2608.20606 (`arXiv:2608.20606v1`); arXiv math.CO (2026)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` is an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.

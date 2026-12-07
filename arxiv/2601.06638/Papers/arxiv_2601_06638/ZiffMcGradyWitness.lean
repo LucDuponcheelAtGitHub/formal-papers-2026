@@ -2,7 +2,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Juan J. Segura, "A Conservative Log-Size
    Master Equation for Fragmentation PBEs: Jump Transport, Drift--Diffusion Asymptotics, and PSD
-   Inference", arXiv:2601.06638 (v1), https://arxiv.org/abs/2601.06638. Original paper copyright
+   Inference", arXiv:2601.06638 (v2), https://arxiv.org/abs/2601.06638. Original paper copyright
    (c) 2026 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -20,7 +20,7 @@ import Mathlib.MeasureTheory.Integral.IntegralEqImproper
 This module constructs an explicit, non-degenerate analytical solution of the fragmentation
 population balance equation and its log-size jump master equation from Section 4 of
 Juan J. Segura, *"A Conservative Log-Size Master Equation for Fragmentation PBEs: Jump Transport,
-Drift--Diffusion Asymptotics, and PSD Inference"* (`arXiv:2601.06638v1`), using the Ziff--McGrady
+Drift--Diffusion Asymptotics, and PSD Inference"* (`arXiv:2601.06638v2`), using the Ziff--McGrady
 (1985) self-similar kernel `S(x) = x`, `B(z) = 2 z` on `(0, 1)`, and
 `m(x, t) = (1 + t)^2 x \mathrm{e}^{-(1 + t) x}`.
 

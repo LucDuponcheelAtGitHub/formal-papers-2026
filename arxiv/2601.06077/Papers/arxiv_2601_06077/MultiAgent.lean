@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Aolin Xu, "One if by Land, Two if by Sea,
    Three if by Four Seas, and More to Come -- Values of Perception, Prediction, Communication,
-   and Common Sense in Decision Making", arXiv:2601.06077 (v1),
+   and Common Sense in Decision Making", arXiv:2601.06077 (v2),
    https://arxiv.org/abs/2601.06077. Original paper copyright (c) 2026 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -21,7 +21,7 @@ public import Papers.arxiv_2601_06077.Defs
 This module formalizes Section 5 ("Extension to multi-agent settings and applications") of
 Aolin Xu, *"One if by Land, Two if by Sea, Three if by Four Seas, and More to Come — Values of
 Perception, Prediction, Communication, and Common Sense in Decision Making"*
-(`arXiv:2601.06077v1`).
+(`arXiv:2601.06077v2`).
 
 ## Main definitions
 
@@ -71,7 +71,7 @@ Perception, Prediction, Communication, and Common Sense in Decision Making"*
 
 ## Source correspondence
 
-- `arxiv.tex` (`arXiv:2601.06077v1`, Section 5):
+- `arxiv.tex` (`arXiv:2601.06077v2`, Section 5):
   - Eq. `(27)`: `firstAgentValuePolicy`, `firstAgentValue`, `firstAgentValuePolicy_nonneg`,
     `firstAgentValue_nonneg`.
   - Eqs. `(28)`–`(30)`: `IsGreedyFirstAgent`, `singleAgentRisk_le_iff_firstAgentValue_le`,

@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Binh Nguyen, Shuangqing Wei, Truong X.
-   Nghiem, "Communication-efficient ADMM over Hierarchical Networks", arXiv:2609.09361 (v1),
+   Nghiem, "Communication-efficient ADMM over Hierarchical Networks", arXiv:2609.09361 (v2),
    https://arxiv.org/abs/2609.09361. Original paper copyright (c) 2026 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -22,7 +22,7 @@ import TauCeti.Analysis.Convex.SubgradientImage
 # Global Convergence of hADMM under Convexity and Strong Convexity (Theorems 1 and 2)
 
 Formalizes the complete convergence proofs in Section 4.1, Appendix B,
-and Appendix C of `arXiv:2609.09361v1`:
+and Appendix C of `arXiv:2609.09361v2`:
 
 - **Theorem 1 (`\ref{thm:converge}`)**: Under Scenario 1 (`\ref{scn:convex_rank}`), every hADMM
   trajectory has bounded primal and dual sequences, vanishing primal residuals `r_d^k → 0` and
@@ -49,7 +49,7 @@ and Appendix C of `arXiv:2609.09361v1`:
 ## Source correspondence
 
 Corresponds to `main.tex` and `appendix.tex`
-(`arXiv:2609.09361v1`):
+(`arXiv:2609.09361v2`):
 - Section `\ref{sec:convergence_hADMM}` (`\ref{thm:converge}`, `\ref{thm:convergence_strcon}`):
   `theorem_converge`, `theorem_converge_singleton`, `theorem_convergence_strcon`.
 - Appendix `\ref{apdx:thm1_prf}`

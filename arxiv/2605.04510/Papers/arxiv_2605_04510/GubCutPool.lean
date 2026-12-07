@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Leonard Boussioux, Alexandre Jacquillat,
    Ryne Reger, Jacob Wachspress, "Predictive and Prescriptive AI toward Optimizing Wildfire
-   Suppression", arXiv:2605.04510 (v1), https://arxiv.org/abs/2605.04510v1. Original paper copyright
+   Suppression", arXiv:2605.04510 (v2), https://arxiv.org/abs/2605.04510v2. Original paper copyright
    (c) 2026 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -39,7 +39,7 @@ and proves period-support and integer-feasibility validity for every cut in the 
 ## Source correspondence
 
 Corresponds to Section 5.2 (Proposition 2, Theorem 1, Equation `(8)`) and Electronic Companion
-Section B.5 (Algorithm 6) of `main.tex` (`arXiv:2605.04510v1`).
+Section B.5 (Algorithm 6) of `main.tex` (`arXiv:2605.04510v2`).
 
 ## Formalization notes
 

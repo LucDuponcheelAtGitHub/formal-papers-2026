@@ -57,9 +57,9 @@ Shisheng Li and Yong Su, *Solutions to several problems on infinite sumset confi
 ## Source correspondence
 
 * `sections/integers_B.tex`:
-  * `\label{IB:thm:monotone}` (lines 600–615, 1037–1061): `IsComparableToAntitone`, `thm_monotone`,
+  * Theorem 12.1 (lines 600–615, 1037–1061): `IsComparableToAntitone`, `thm_monotone`,
     `thm_monotone_ae`, `thm_monotone_neg`, `thm_monotone_zero_one`.
-  * `\label{IB:ex:gap}` (lines 617–625): `gapN`, `gapProb`, `ex_gap`.
+  * Example 12.2 (lines 617–625): `gapN`, `gapProb`, `ex_gap`.
 
 ## Formalization Notes
 

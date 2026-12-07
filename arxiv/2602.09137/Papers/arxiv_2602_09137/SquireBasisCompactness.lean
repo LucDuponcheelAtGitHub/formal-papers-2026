@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Dušan Božić, Anubhav Dwivedi, Mihailo R.
    Jovanović, "From oblique-wave forcing to streak reinforcement: A perturbation-based
-   frequency-response framework", arXiv:2602.09137 (v1), https://arxiv.org/abs/2602.09137, DOI:
+   frequency-response framework", arXiv:2602.09137 (v3), https://arxiv.org/abs/2602.09137, DOI:
    https://doi.org/10.1103/sgrw-g148. Original paper copyright (c) 2026 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -41,7 +41,7 @@ Fourier-sine projections and cosine derivative Bessel bounds.
 
 ## Source correspondence
 
-From `PRF2026_channel_wnl_arxiv_final.tex` (`arXiv:2602.09137v1`):
+From `PRF2026_channel_wnl_arxiv_final.tex` (`arXiv:2602.09137v3`):
 * `\label{app.OS-Sq-modes}` (`\label{eq.eigSquire}`): `squireBasisVec`, `squireHilbertBasis`,
   `squireInv_squireBasisVec`.
 * Compact Sobolev embedding underlying the discrete Orr--Sommerfeld spectrum in

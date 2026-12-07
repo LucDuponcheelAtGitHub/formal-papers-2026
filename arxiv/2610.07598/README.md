@@ -1,5 +1,7 @@
 # `arxiv-2610.07598`: Stability Threshold of the Poiseuille Flow in 2D Navier–Stokes Boussinesq Equations
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 ## Source & Attribution
 
 - **Title**: *Stability threshold of the Poiseuille flow in 2D Navier-Stokes Boussinesq equations*

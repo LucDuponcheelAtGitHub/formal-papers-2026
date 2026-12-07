@@ -1,12 +1,14 @@
-# Formalization of *Neural Networks as Local-to-Global Computations* (`arXiv:2603.14831v1`)
+# Formalization of *Neural Networks as Local-to-Global Computations* (`arXiv:2603.14831v3`)
 
-Lean 4 (`v4.36.0`, `module` system) formalization of Vicente Bosca and Robert Ghrist, *"Neural Networks as Local-to-Global Computations"* (`arXiv:2603.14831v1`, March 2026).
+> This formalization is of v3 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
+Lean 4 (`v4.36.0`, `module` system) formalization of Vicente Bosca and Robert Ghrist, *"Neural Networks as Local-to-Global Computations"* (`arXiv:2603.14831v3`, March 2026).
 
 ## Source & Attribution
 
 - **Title:** Neural Networks as Local-to-Global Computations
 - **Authors:** Vicente Bosca, Robert Ghrist
-- **Source identifier:** [https://arxiv.org/abs/2603.14831](https://arxiv.org/abs/2603.14831) (`arXiv:2603.14831v1`, `math.AT`, 2026-03-24)
+- **Source identifier:** [https://arxiv.org/abs/2603.14831](https://arxiv.org/abs/2603.14831) (`arXiv:2603.14831v3`, `math.AT`, 2026-03-24)
 - **Copyright:** Original paper copyright (c) 2026 the author(s)
 - **License:** Creative Commons Attribution 4.0 International (`CC-BY-4.0`) — [https://creativecommons.org/licenses/by/4.0/](https://creativecommons.org/licenses/by/4.0/) ([legalcode](https://creativecommons.org/licenses/by/4.0/legalcode))
 - **Warranties (CC BY 4.0 Section 5):** The original material is provided "as-is" without warranties of any kind.

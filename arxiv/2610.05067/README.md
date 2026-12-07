@@ -1,5 +1,7 @@
 # Finite Stick-Breaking Sequences (`arXiv:2610.05067v2`)
 
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of Jan-Tino Brethouwer, Anne Buijsrogge, and Robbert Fokkink, *"Finite stick-breaking sequences"* (`arXiv:2610.05067v2`, math.CO, November 2026; compiled source `finiteBETs.tex`), built on Mathlib's `UnitAddCircle`, `harmonic`, and `unitInterval` probability measure infrastructure. All declarations live strictly in `namespace Papers.arxiv_2610_05067` and are proved under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`).
 
 ## Source & Attribution

@@ -31,19 +31,23 @@ This module formalizes Appendix Section A.2 (`appendix/sec_a.tex`) of Fazla and 
   `hasDerivAt_expected_het_sublogits` (`thm:global_velocity`), `hasDerivAt_expected_het_margin` &
   `het_minority_loss_divergence_iff` (`cor:global_bias_condition`), `hetLinearizedAccel` &
   `hetLinearizedAccel_eq` (`thm:global_acceleration`), and `het_majority_deceleration` /
-  `het_minority_accel_iff` / `het_relative_saturation_strength` (`cor:global_accel_dynamics`).
+  `het_minority_accel_iff` / `het_relative_saturation_strength` /
+  `het_relative_saturation_strength_iff` / `hetCSpur_pos_of_Ssc_Qcs_pos` /
+  `exists_het_relative_saturation_counterexample` (`cor:global_accel_dynamics`).
 - **Intended-Domain Realization**: `exists_homo_spiked_ode_witness`, instantiating the full
   homogeneous spiked NTK dynamics via `ODE.globalSolution` under `(gaussianReal 0 1).prod ...`
   weight initialization.
 
 Note on linearization (Theorem 4): `hetLinearizedAccel` formalizes the paper's linearized
 acceleration operator substituting `σ'(0) = 1 / 4` (Eq. (22) / `appendix/sec_a.tex:334`). In
-Corollary 4 Part 1 and Part 3, the hypotheses `0 < hetSsc y a βs` and `0 < hetQcs y a βc βs`
-follow the explicit parenthetical assumption in Part 1 (`appendix/sec_a.tex:366`); see
-`README.md` (`## Formalization Notes`).
+Corollary 4 Part 1, the hypotheses `0 < hetSsc y a βs` and `0 < hetQcs y a βc βs` match
+`appendix/sec_a.tex:366`; in Part 3 (`appendix/sec_a.tex:376–380`), `0 < hetCSpur y a βc βs`
+is the sharp necessary-and-sufficient positivity condition (implied by `0 < S_{sc}, Q_{cs}`, and
+falsified without it by `exists_het_relative_saturation_counterexample`); see `README.md`
+(`## Formalization Notes`).
 -/
 
-@[expose] public section
+public section
 
 open Filter MeasureTheory ProbabilityTheory Real
 open scoped BigOperators Gradient InnerProductSpace Matrix NNReal RealInnerProductSpace Topology
@@ -72,7 +76,7 @@ lemma isHetSpikedKernel_def {n : ℕ} (Kc Ks : Fin n → Fin n → ℝ) (y a βc
       (0 < bc ∧ 0 < bs ∧ (∀ i, bc ≤ βc i ∧ βc i ≤ Bc) ∧
         (∀ i, bs ≤ βs i ∧ βs i ≤ Bs) ∧
         (∀ j i, Kc j i = (βc i * βc j) * y i * y j) ∧
-        (∀ j i, Ks j i = (βs i * βs j) * a i * a j)) := rfl
+        (∀ j i, Ks j i = (βs i * βs j) * a i * a j)) := by rfl
 
 /-- Under `IsHetSpikedKernel`, the combined kernel matrix is positive semidefinite. -/
 theorem posSemidef_hetSpikedKernel {n : ℕ} {Kc Ks : Fin n → Fin n → ℝ}
@@ -88,32 +92,60 @@ theorem posSemidef_hetSpikedKernel {n : ℕ} {Kc Ks : Fin n → Fin n → ℝ}
   exact posSemidef_twoSpikeNTK _ _ zero_le_one zero_le_one
 
 /-- **Definition 1 (`def:global_stats`)**: global core strength `S_{cc} = ∑ i, βc i`. -/
-def hetScc {n : ℕ} (βc : Fin n → ℝ) : ℝ := ∑ i : Fin n, βc i
+@[expose] def hetScc {n : ℕ} (βc : Fin n → ℝ) : ℝ := ∑ i : Fin n, βc i
+
+/-- Unfolding lemma for `hetScc`. -/
+lemma hetScc_def {n : ℕ} (βc : Fin n → ℝ) :
+    hetScc βc = ∑ i : Fin n, βc i := by rfl
 
 /-- **Definition 1 (`def:global_stats`)**: global spurious-label alignment
 `S_{sc} = ∑ i, βs i * a i * y i`. -/
-def hetSsc {n : ℕ} (y a βs : Fin n → ℝ) : ℝ := ∑ i : Fin n, βs i * a i * y i
+@[expose] def hetSsc {n : ℕ} (y a βs : Fin n → ℝ) : ℝ := ∑ i : Fin n, βs i * a i * y i
+
+/-- Unfolding lemma for `hetSsc`. -/
+lemma hetSsc_def {n : ℕ} (y a βs : Fin n → ℝ) :
+    hetSsc y a βs = ∑ i : Fin n, βs i * a i * y i := by rfl
 
 /-- **Definition 1 (`def:global_stats`)**: global core squared strength `Q_{cc} = ∑ i, (βc i)^2`. -/
-def hetQcc {n : ℕ} (βc : Fin n → ℝ) : ℝ := ∑ i : Fin n, (βc i) ^ 2
+@[expose] def hetQcc {n : ℕ} (βc : Fin n → ℝ) : ℝ := ∑ i : Fin n, (βc i) ^ 2
+
+/-- Unfolding lemma for `hetQcc`. -/
+lemma hetQcc_def {n : ℕ} (βc : Fin n → ℝ) :
+    hetQcc βc = ∑ i : Fin n, (βc i) ^ 2 := by rfl
 
 /-- **Definition 1 (`def:global_stats`)**: global spurious squared strength
 `Q_{ss} = ∑ i, (βs i)^2`. -/
-def hetQss {n : ℕ} (βs : Fin n → ℝ) : ℝ := ∑ i : Fin n, (βs i) ^ 2
+@[expose] def hetQss {n : ℕ} (βs : Fin n → ℝ) : ℝ := ∑ i : Fin n, (βs i) ^ 2
+
+/-- Unfolding lemma for `hetQss`. -/
+lemma hetQss_def {n : ℕ} (βs : Fin n → ℝ) :
+    hetQss βs = ∑ i : Fin n, (βs i) ^ 2 := by rfl
 
 /-- **Definition 1 (`def:global_stats`)**: global core-spurious cross-moment
 `Q_{cs} = ∑ i, βc i * βs i * a i * y i`. -/
-def hetQcs {n : ℕ} (y a βc βs : Fin n → ℝ) : ℝ := ∑ i : Fin n, βc i * βs i * a i * y i
+@[expose] def hetQcs {n : ℕ} (y a βc βs : Fin n → ℝ) : ℝ := ∑ i : Fin n, βc i * βs i * a i * y i
+
+/-- Unfolding lemma for `hetQcs`. -/
+lemma hetQcs_def {n : ℕ} (y a βc βs : Fin n → ℝ) :
+    hetQcs y a βc βs = ∑ i : Fin n, βc i * βs i * a i * y i := by rfl
 
 /-- **Definition 1 (`def:global_stats`)**: global core energy
 `C_{core} = S_{cc} Q_{cc} + S_{sc} Q_{cs}`. -/
-def hetCCore {n : ℕ} (y a βc βs : Fin n → ℝ) : ℝ :=
+@[expose] def hetCCore {n : ℕ} (y a βc βs : Fin n → ℝ) : ℝ :=
   hetScc βc * hetQcc βc + hetSsc y a βs * hetQcs y a βc βs
+
+/-- Unfolding lemma for `hetCCore`. -/
+lemma hetCCore_def {n : ℕ} (y a βc βs : Fin n → ℝ) :
+    hetCCore y a βc βs = hetScc βc * hetQcc βc + hetSsc y a βs * hetQcs y a βc βs := by rfl
 
 /-- **Definition 1 (`def:global_stats`)**: global spurious energy
 `C_{spur} = S_{cc} Q_{cs} + S_{sc} Q_{ss}`. -/
-def hetCSpur {n : ℕ} (y a βc βs : Fin n → ℝ) : ℝ :=
+@[expose] def hetCSpur {n : ℕ} (y a βc βs : Fin n → ℝ) : ℝ :=
   hetScc βc * hetQcs y a βc βs + hetSsc y a βs * hetQss βs
+
+/-- Unfolding lemma for `hetCSpur`. -/
+lemma hetCSpur_def {n : ℕ} (y a βc βs : Fin n → ℝ) :
+    hetCSpur y a βc βs = hetScc βc * hetQcs y a βc βs + hetSsc y a βs * hetQss βs := by rfl
 
 /-- Group-split formula Eq. (28): `S_{sc} = ∑_{i ∈ G₁} βs_i - ∑_{i ∈ G₂} βs_i`. -/
 theorem hetSsc_eq_sub {n : ℕ} {y a : Fin n → ℝ} (hy : IsBinarySign y) (ha : IsBinarySign a)
@@ -305,7 +337,8 @@ theorem het_minority_loss_divergence_iff {Ω : Type*} [MeasurableSpace Ω] (P : 
       expectedMargin P (fun j ω s ↦ hc j ω s + hs j ω s) y k t < 0 ∧
       Real.log 2 < marginLoss (expectedMargin P (fun j ω s ↦ hc j ω s + hs j ω s) y k t) := by
   let h := fun j ω s ↦ hc j ω s + hs j ω s
-  have hm0 : expectedMargin P h y k 0 = 0 := expectedMargin_zero_eq_zero P h y k (hsym k)
+  have hm0 : expectedMargin P h y k 0 = 0 :=
+    expectedMargin_zero_eq_zero P h y k (hsym k) ((h_intc k).add (h_ints k))
   have hd := hasDerivAt_expected_het_margin P hc hs Kc Ks y a βc βs hr hdata hkern hsym
     h_measc h_meass h_intc h_ints h_odec h_odes k
   have hya : y k * a k = -1 :=
@@ -319,8 +352,14 @@ theorem het_minority_loss_divergence_iff {Ω : Type*} [MeasurableSpace Ω] (P : 
 
 /-- **Theorem 4 (`thm:global_acceleration`)**: heterogeneous linearized initial acceleration
 operator `-(1 / (4 * n)) * (K_c + K_s) *ᵥ ((1 / (2 * n)) * (K_c + K_s) *ᵥ y)`. -/
-noncomputable def hetLinearizedAccel {n : ℕ} (y a βc βs : Fin n → ℝ) : Fin n → ℝ :=
+@[expose] noncomputable def hetLinearizedAccel {n : ℕ} (y a βc βs : Fin n → ℝ) : Fin n → ℝ :=
   homoLinearizedAccel (twoSpikeNTK (fun i ↦ βc i * y i) (fun i ↦ βs i * a i) 1 1) y
+
+/-- Unfolding lemma for `hetLinearizedAccel`. -/
+lemma hetLinearizedAccel_def {n : ℕ} (y a βc βs : Fin n → ℝ) :
+    hetLinearizedAccel y a βc βs =
+      homoLinearizedAccel (twoSpikeNTK (fun i ↦ βc i * y i) (fun i ↦ βs i * a i) 1 1) y := by
+  rfl
 
 /-- **Theorem 4 (`thm:global_acceleration`)**: closed-form heterogeneous linearized acceleration
 `-(1 / (8 * n ^ 2)) * (βc k * C_{core} * y k + βs k * C_{spur} * a k)`. -/
@@ -396,8 +435,12 @@ theorem hetLinearizedAccel_eq {n : ℕ} {y a : Fin n → ℝ} (hy : IsBinarySign
 
 /-- **Corollary 4 (`cor:global_accel_dynamics`)**: margin acceleration `A_k = y_k * a_{0,k}` in the
 heterogeneous spiked model. -/
-noncomputable def hetMarginAccel {n : ℕ} (y a βc βs : Fin n → ℝ) (k : Fin n) : ℝ :=
+@[expose] noncomputable def hetMarginAccel {n : ℕ} (y a βc βs : Fin n → ℝ) (k : Fin n) : ℝ :=
   y k * hetLinearizedAccel y a βc βs k
+
+/-- Unfolding lemma for `hetMarginAccel`. -/
+lemma hetMarginAccel_def {n : ℕ} (y a βc βs : Fin n → ℝ) (k : Fin n) :
+    hetMarginAccel y a βc βs k = y k * hetLinearizedAccel y a βc βs k := by rfl
 
 /-- Closed-form heterogeneous margin acceleration. -/
 theorem hetMarginAccel_eq {n : ℕ} {y a : Fin n → ℝ} (hy : IsBinarySign y) (ha : IsBinarySign a)
@@ -469,41 +512,167 @@ theorem het_minority_accel_iff {n : ℕ} {y a : Fin n → ℝ} (hy : IsBinarySig
   · intro h
     nlinarith
 
-/-- **Corollary 4 (`cor:global_accel_dynamics`, Part 3)**: assuming `S_{sc} > 0` and `Q_{cs} > 0`
-(carried from Part 1, `appendix/sec_a.tex:366`), for matching local strengths
-`(βc k₁ = βc k₂, βs k₁ = βs k₂)` where both `k₁ ∈ G₁` and `k₂ ∈ G₂` decelerate,
+/-- Under `IsSpuriousDataset` and `IsHetSpikedKernel`, `S_{sc} > 0` and `Q_{cs} > 0`
+(the explicit assumptions of Corollary 4 Part 1, `appendix/sec_a.tex:366`) imply `C_{spur} > 0`. -/
+theorem hetCSpur_pos_of_Ssc_Qcs_pos {n : ℕ} {y a βc βs : Fin n → ℝ} {α bc Bc bs Bs : ℝ}
+    {Kc Ks : Fin n → Fin n → ℝ}
+    (hdata : IsSpuriousDataset n y a α)
+    (hkern : IsHetSpikedKernel Kc Ks y a βc βs bc Bc bs Bs)
+    (hSsc : 0 < hetSsc y a βs) (hQcs : 0 < hetQcs y a βc βs) :
+    0 < hetCSpur y a βc βs := by
+  have hβc_pos : ∀ i, 0 < βc i := fun i ↦ lt_of_lt_of_le hkern.1 (hkern.2.2.1 i).1
+  have hβs_pos : ∀ i, 0 < βs i := fun i ↦ lt_of_lt_of_le hkern.2.1 (hkern.2.2.2.1 i).1
+  exact add_pos (mul_pos (hetScc_pos hdata.1 hβc_pos) hQcs)
+    (mul_pos hSsc (hetQss_pos hdata.1 hβs_pos))
+
+/-- Necessary and sufficient characterization for **Corollary 4 (`cor:global_accel_dynamics`,
+Part 3)**: when `k₁ ∈ G₁` and `k₂ ∈ G₂` have matching local strengths and both decelerate
+(`A_{k₁} < 0`, `A_{k₂} < 0`), `|A_{k₁}| - |A_{k₂}| = (1 / (4 * n ^ 2)) * βs_{k₂} * C_{spur}`
+and `|A_{k₂}| < |A_{k₁}| ↔ 0 < C_{spur}`. -/
+theorem het_relative_saturation_strength_iff {n : ℕ} {y a βc βs : Fin n → ℝ}
+    {α bc Bc bs Bs : ℝ} {Kc Ks : Fin n → Fin n → ℝ}
+    (hdata : IsSpuriousDataset n y a α)
+    (hkern : IsHetSpikedKernel Kc Ks y a βc βs bc Bc bs Bs)
+    {k₁ k₂ : Fin n} (hk₁ : k₁ ∈ majorityGroup y a) (hk₂ : k₂ ∈ minorityGroup y a)
+    (hmatch_c : βc k₁ = βc k₂) (hmatch_s : βs k₁ = βs k₂)
+    (hmaj_neg : hetMarginAccel y a βc βs k₁ < 0)
+    (hmin_neg : hetMarginAccel y a βc βs k₂ < 0) :
+    |hetMarginAccel y a βc βs k₁| - |hetMarginAccel y a βc βs k₂| =
+      (1 / (4 * (n : ℝ) ^ 2)) * (βs k₂ * hetCSpur y a βc βs) ∧
+    (|hetMarginAccel y a βc βs k₂| < |hetMarginAccel y a βc βs k₁| ↔
+      0 < hetCSpur y a βc βs) := by
+  have hβs_pos : 0 < βs k₂ := lt_of_lt_of_le hkern.2.1 (hkern.2.2.2.1 k₂).1
+  have hya₁ : y k₁ * a k₁ = 1 :=
+    (hdata.2.1.mul_eq_one_iff hdata.2.2.1 k₁).mpr ((mem_majorityGroup_iff y a k₁).mp hk₁)
+  have hya₂ : y k₂ * a k₂ = -1 :=
+    (hdata.2.1.mul_eq_neg_one_iff hdata.2.2.1 k₂).mpr ((mem_minorityGroup_iff y a k₂).mp hk₂)
+  have hmaj_eq : hetMarginAccel y a βc βs k₁ =
+      -(1 / (8 * (n : ℝ) ^ 2)) * (βc k₂ * hetCCore y a βc βs + βs k₂ * hetCSpur y a βc βs) := by
+    rw [hetMarginAccel_eq hdata.2.1 hdata.2.2.1 βc βs hdata.1 k₁, hya₁, mul_one,
+      hmatch_c, hmatch_s]
+  have hmin_eq : hetMarginAccel y a βc βs k₂ =
+      -(1 / (8 * (n : ℝ) ^ 2)) * (βc k₂ * hetCCore y a βc βs - βs k₂ * hetCSpur y a βc βs) := by
+    rw [hetMarginAccel_eq hdata.2.1 hdata.2.2.1 βc βs hdata.1 k₂, hya₂]; ring
+  have hdiff : |hetMarginAccel y a βc βs k₁| - |hetMarginAccel y a βc βs k₂| =
+      (1 / (4 * (n : ℝ) ^ 2)) * (βs k₂ * hetCSpur y a βc βs) := by
+    rw [abs_of_neg hmaj_neg, abs_of_neg hmin_neg, hmaj_eq, hmin_eq]; ring
+  have hn_pos : (0 : ℝ) < n := Nat.cast_pos.mpr hdata.1
+  have hfactor : 0 < (1 / (4 * (n : ℝ) ^ 2)) * βs k₂ := by positivity
+  refine ⟨hdiff, ?_⟩
+  rw [← sub_pos, hdiff]
+  constructor
+  · intro hpos
+    have hmul : 0 < ((1 / (4 * (n : ℝ) ^ 2)) * βs k₂) * hetCSpur y a βc βs := by linarith
+    exact (mul_pos_iff_of_pos_left hfactor).mp hmul
+  · intro hCspur
+    have hmul : 0 < ((1 / (4 * (n : ℝ) ^ 2)) * βs k₂) * hetCSpur y a βc βs :=
+      mul_pos hfactor hCspur
+    linarith
+
+/-- **Corollary 4 (`cor:global_accel_dynamics`, Part 3, sharp repair)**: assuming
+`0 < hetCSpur y a βc βs` (strictly weaker than Part 1's `0 < S_{sc}, 0 < Q_{cs}` via
+`hetCSpur_pos_of_Ssc_Qcs_pos`, and sharp by `het_relative_saturation_strength_iff`), for matching
+local strengths `(βc k₁ = βc k₂, βs k₁ = βs k₂)` where `k₁ ∈ G₁` and `k₂ ∈ G₂` with `A_{k₂} < 0`,
 `|A_{k₁}| - |A_{k₂}| = (1 / (4 * n ^ 2)) * βs_{k₂} * C_{spur} > 0`. -/
 theorem het_relative_saturation_strength {n : ℕ} {y a βc βs : Fin n → ℝ} {α bc Bc bs Bs : ℝ}
     {Kc Ks : Fin n → Fin n → ℝ}
     (hdata : IsSpuriousDataset n y a α)
     (hkern : IsHetSpikedKernel Kc Ks y a βc βs bc Bc bs Bs)
-    (hSsc : 0 < hetSsc y a βs) (hQcs : 0 < hetQcs y a βc βs)
+    (hCspur : 0 < hetCSpur y a βc βs)
     {k₁ k₂ : Fin n} (hk₁ : k₁ ∈ majorityGroup y a) (hk₂ : k₂ ∈ minorityGroup y a)
     (hmatch_c : βc k₁ = βc k₂) (hmatch_s : βs k₁ = βs k₂)
     (hmin_neg : hetMarginAccel y a βc βs k₂ < 0) :
     |hetMarginAccel y a βc βs k₁| - |hetMarginAccel y a βc βs k₂| =
       (1 / (4 * (n : ℝ) ^ 2)) * (βs k₂ * hetCSpur y a βc βs) ∧
     |hetMarginAccel y a βc βs k₂| < |hetMarginAccel y a βc βs k₁| := by
-  have hβc_pos : ∀ i, 0 < βc i := fun i ↦ lt_of_lt_of_le hkern.1 (hkern.2.2.1 i).1
-  have hβs_pos : ∀ i, 0 < βs i := fun i ↦ lt_of_lt_of_le hkern.2.1 (hkern.2.2.2.1 i).1
-  have hmaj := het_majority_deceleration hdata hkern hSsc hQcs hk₁
+  have hβs_pos : 0 < βs k₂ := lt_of_lt_of_le hkern.2.1 (hkern.2.2.2.1 k₂).1
+  have hya₁ : y k₁ * a k₁ = 1 :=
+    (hdata.2.1.mul_eq_one_iff hdata.2.2.1 k₁).mpr ((mem_majorityGroup_iff y a k₁).mp hk₁)
   have hya₂ : y k₂ * a k₂ = -1 :=
     (hdata.2.1.mul_eq_neg_one_iff hdata.2.2.1 k₂).mpr ((mem_minorityGroup_iff y a k₂).mp hk₂)
+  have hmaj_eq : hetMarginAccel y a βc βs k₁ =
+      -(1 / (8 * (n : ℝ) ^ 2)) * (βc k₂ * hetCCore y a βc βs + βs k₂ * hetCSpur y a βc βs) := by
+    rw [hetMarginAccel_eq hdata.2.1 hdata.2.2.1 βc βs hdata.1 k₁, hya₁, mul_one,
+      hmatch_c, hmatch_s]
   have hmin_eq : hetMarginAccel y a βc βs k₂ =
       -(1 / (8 * (n : ℝ) ^ 2)) * (βc k₂ * hetCCore y a βc βs - βs k₂ * hetCSpur y a βc βs) := by
     rw [hetMarginAccel_eq hdata.2.1 hdata.2.2.1 βc βs hdata.1 k₂, hya₂]; ring
-  have hdiff : |hetMarginAccel y a βc βs k₁| - |hetMarginAccel y a βc βs k₂| =
-      (1 / (4 * (n : ℝ) ^ 2)) * (βs k₂ * hetCSpur y a βc βs) := by
-    rw [abs_of_neg hmaj.2, abs_of_neg hmin_neg, hmaj.1, hmin_eq, hmatch_c, hmatch_s]
-    ring
-  have hCspur : 0 < hetCSpur y a βc βs := by
-    have hScc := hetScc_pos hdata.1 hβc_pos
-    have hQss := hetQss_pos hdata.1 hβs_pos
-    exact add_pos (mul_pos hScc hQcs) (mul_pos hSsc hQss)
   have hn_pos : (0 : ℝ) < n := Nat.cast_pos.mpr hdata.1
-  have hpos : 0 < (1 / (4 * (n : ℝ) ^ 2)) * (βs k₂ * hetCSpur y a βc βs) :=
-    mul_pos (by positivity) (mul_pos (hβs_pos k₂) hCspur)
-  exact ⟨hdiff, by linarith⟩
+  have hfactor : 0 < 1 / (8 * (n : ℝ) ^ 2) := by positivity
+  have hmin_pos : 0 < βc k₂ * hetCCore y a βc βs - βs k₂ * hetCSpur y a βc βs := by
+    rw [hmin_eq] at hmin_neg
+    nlinarith
+  have hsp_pos : 0 < βs k₂ * hetCSpur y a βc βs := mul_pos hβs_pos hCspur
+  have hmaj_neg : hetMarginAccel y a βc βs k₁ < 0 := by
+    rw [hmaj_eq]
+    exact mul_neg_of_neg_of_pos (neg_neg_iff_pos.mpr hfactor) (by linarith)
+  have hiff := het_relative_saturation_strength_iff hdata hkern hk₁ hk₂ hmatch_c hmatch_s
+    hmaj_neg hmin_neg
+  exact ⟨hiff.1, hiff.2.mpr hCspur⟩
+
+/-- Genuine-carrier counterexample to the remark following Definition 1 (`appendix/sec_a.tex:287`)
+and the unguarded statement of Corollary 4 Part 3 (`appendix/sec_a.tex:376–380`): for `n = 5`,
+`α = 3 / 5 > 1 / 2`, `y = ![1, 1, 1, -1, -1]`, `a = ![1, 1, 1, 1, 1]`, `βc = ![1, 1, 1, 1, 1]`,
+and `βs = ![1, 1, 1, 1, 3]`, Assumptions 3 and 5 hold, `k₁ = 0 ∈ G₁` and `k₂ = 3 ∈ G₂` have
+identical local strengths and both decelerate (`A_0 < 0` and `A_3 < 0`), yet
+`S_{sc} = Q_{cs} = -1 < 0`, `C_{spur} = -18 < 0`, and `|A_0| < |A_3|`. -/
+theorem exists_het_relative_saturation_counterexample :
+    ∃ (y a βc βs : Fin 5 → ℝ) (Kc Ks : Fin 5 → Fin 5 → ℝ) (k₁ k₂ : Fin 5),
+      IsSpuriousDataset 5 y a (3 / 5) ∧
+      IsHetSpikedKernel Kc Ks y a βc βs 1 1 1 3 ∧
+      k₁ ∈ majorityGroup y a ∧ k₂ ∈ minorityGroup y a ∧
+      βc k₁ = βc k₂ ∧ βs k₁ = βs k₂ ∧
+      hetMarginAccel y a βc βs k₁ < 0 ∧
+      hetMarginAccel y a βc βs k₂ < 0 ∧
+      hetSsc y a βs < 0 ∧
+      hetQcs y a βc βs < 0 ∧
+      hetCSpur y a βc βs < 0 ∧
+      |hetMarginAccel y a βc βs k₁| < |hetMarginAccel y a βc βs k₂| := by
+  let y : Fin 5 → ℝ := ![1, 1, 1, -1, -1]
+  let a : Fin 5 → ℝ := ![1, 1, 1, 1, 1]
+  let βc : Fin 5 → ℝ := ![1, 1, 1, 1, 1]
+  let βs : Fin 5 → ℝ := ![1, 1, 1, 1, 3]
+  let Kc : Fin 5 → Fin 5 → ℝ := fun j i ↦ (βc i * βc j) * y i * y j
+  let Ks : Fin 5 → Fin 5 → ℝ := fun j i ↦ (βs i * βs j) * a i * a j
+  have hy : IsBinarySign y := fun i ↦ by fin_cases i <;> simp [y]
+  have ha : IsBinarySign a := fun i ↦ by fin_cases i <;> simp [a]
+  have hdata : IsSpuriousDataset 5 y a (3 / 5) := by
+    refine ⟨by norm_num, hy, ha, ?_, by norm_num, by norm_num⟩
+    rw [majorityFraction_def, majorityGroup_def]
+    have hcard : (Finset.univ.filter fun i : Fin 5 ↦ y i = a i).card = 3 := by
+      rw [Finset.card_filter, Fin.sum_univ_five]
+      simp only [y, a, Matrix.cons_val_zero, Matrix.cons_val_one, Matrix.cons_val_two,
+        Matrix.cons_val_three, Matrix.cons_val_four]
+      norm_num
+    rw [hcard]; norm_num
+  have hkern : IsHetSpikedKernel Kc Ks y a βc βs 1 1 1 3 := by
+    refine ⟨by norm_num, by norm_num, fun i ↦ ?_, fun i ↦ ?_, fun _ _ ↦ rfl, fun _ _ ↦ rfl⟩
+    · fin_cases i <;> simp [βc]
+    · fin_cases i <;> simp [βs]
+  have hk₁ : (0 : Fin 5) ∈ majorityGroup y a := by simp [majorityGroup_def, y, a]
+  have hk₂ : (3 : Fin 5) ∈ minorityGroup y a := by simp [minorityGroup_def, y, a]
+  have hScc : hetScc βc = 5 := by simp [hetScc, Fin.sum_univ_five, βc]; norm_num
+  have hSsc : hetSsc y a βs = -1 := by
+    simp [hetSsc, Fin.sum_univ_five, y, a, βs]; norm_num
+  have hQcc : hetQcc βc = 5 := by simp [hetQcc, Fin.sum_univ_five, βc]; norm_num
+  have hQss : hetQss βs = 13 := by simp [hetQss, Fin.sum_univ_five, βs]; norm_num
+  have hQcs : hetQcs y a βc βs = -1 := by
+    simp [hetQcs, Fin.sum_univ_five, y, a, βc, βs]; norm_num
+  have hCcore : hetCCore y a βc βs = 26 := by
+    simp [hetCCore, hScc, hQcc, hSsc, hQcs]; norm_num
+  have hCspur : hetCSpur y a βc βs = -18 := by
+    simp [hetCSpur, hScc, hQcs, hSsc, hQss]; norm_num
+  have hA0 : hetMarginAccel y a βc βs 0 = -(1 / 25) := by
+    rw [hetMarginAccel_eq hy ha βc βs (by norm_num) 0, hCcore, hCspur]
+    simp [y, a, βc, βs]; norm_num
+  have hA3 : hetMarginAccel y a βc βs 3 = -(11 / 50) := by
+    rw [hetMarginAccel_eq hy ha βc βs (by norm_num) 3, hCcore, hCspur]
+    simp [y, a, βc, βs]; norm_num
+  refine ⟨y, a, βc, βs, Kc, Ks, 0, 3, hdata, hkern, hk₁, hk₂, rfl, rfl,
+    by rw [hA0]; norm_num, by rw [hA3]; norm_num, by rw [hSsc]; norm_num,
+    by rw [hQcs]; norm_num, by rw [hCspur]; norm_num, ?_⟩
+  rw [hA0, hA3]
+  norm_num
 
 end HeterogeneousSpiked
 

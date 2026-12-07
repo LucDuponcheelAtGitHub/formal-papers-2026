@@ -1,14 +1,16 @@
-# Implicit Bias and Convergence of Matrix Stochastic Mirror Descent (`arXiv:2602.18997v1`)
+# Implicit Bias and Convergence of Matrix Stochastic Mirror Descent (`arXiv:2602.18997v2`)
+
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
 
 Lean 4 formalization of Danil Akhtiamov, Reza Ghane, Omead Pooladzandi, and Babak Hassibi,
-*Implicit Bias and Convergence of Matrix Stochastic Mirror Descent* (`arXiv:2602.18997v1`).
+*Implicit Bias and Convergence of Matrix Stochastic Mirror Descent* (`arXiv:2602.18997v2`).
 
 ## Source & Attribution
 
 - **Title**: *Implicit Bias and Convergence of Matrix Stochastic Mirror Descent*
 - **Author(s)**: Danil Akhtiamov, Reza Ghane, Omead Pooladzandi, Babak Hassibi
 - **Copyright**: Copyright © 2026 Danil Akhtiamov, Reza Ghane, Omead Pooladzandi, Babak Hassibi (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2602.18997 (`arXiv:2602.18997v1`); arXiv stat.ML (2026)
+- **Source**: https://arxiv.org/abs/2602.18997 (`arXiv:2602.18997v2`); arXiv stat.ML (2026)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` are an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
@@ -16,7 +18,7 @@ Lean 4 formalization of Danil Akhtiamov, Reza Ghane, Omead Pooladzandi, and Baba
 ## Scope
 
 All mathematical definitions, standing assumptions, examples, remarks, lemmas, and theorems in
-Sections II–V-A of `matrix_mirror_descent.tex` (`arXiv:2602.18997v1`)
+Sections II–V-A of `matrix_mirror_descent.tex` (`arXiv:2602.18997v2`)
 are formalized on canonical `Mathlib`, `TauCeti`, and `PaperLib` carriers:
 
 - **Proof-step discrepancy & repair**:
@@ -63,14 +65,14 @@ are formalized on canonical `Mathlib`, `TauCeti`, and `PaperLib` carriers:
 - [`Errata.lean`](Papers/arxiv_2602_18997/Errata.lean) — Compiling counterexample
   (`exists_assumptions1To6_bregman_proj_step_counterexample`) to the intermediate step at
   `matrix_mirror_descent.tex:408`.
-- [Formalization Notes](#formalization-notes) — Statement and proof-step notes for `arXiv:2602.18997v1`.
+- [Formalization Notes](#formalization-notes) — Statement and proof-step notes for `arXiv:2602.18997v2`.
 
 ## Formalization Notes
 
-### Proof-Step Notes and Errata for `arXiv:2602.18997v1`
+### Proof-Step Notes and Errata for `arXiv:2602.18997v2`
 
 This document records statement and proof-step discrepancies found while formalizing
-`arXiv:2602.18997v1` (*Implicit Bias and Convergence of Matrix Stochastic Mirror Descent*,
+`arXiv:2602.18997v2` (*Implicit Bias and Convergence of Matrix Stochastic Mirror Descent*,
 `matrix_mirror_descent.tex`).
 
 ### 1. Intermediate projection bound in Lemma 5 (`matrix_mirror_descent.tex:408`)

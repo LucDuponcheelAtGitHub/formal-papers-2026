@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Jean Guillaume and Tyriana Williams, "A
-   Structural Approach to Burning Number", arXiv:2606.04178 (v1), https://arxiv.org/abs/2606.04178.
+   Structural Approach to Burning Number", arXiv:2606.04178 (v3), https://arxiv.org/abs/2606.04178.
    Original paper copyright (c) 2026 the authors, licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical statements
@@ -25,7 +25,7 @@ deductions and graph realizations for the figures and simulations in Section 1 (
 Facebook network: `50` vertices with `0` isolated nodes and severe visual edge occlusion making the
 adjacency list non-reconstructible from the bitmap) and Section 4 (Subsections 4.1–4.4, Figures
 5–8) of Jean Guillaume and Tyriana Williams, *A Structural Approach to Burning Number*
-(`arXiv:2606.04178v1`).
+(`arXiv:2606.04178v3`).
 
 ## Summary of figure readings and realizations
 
@@ -56,7 +56,7 @@ adjacency list non-reconstructible from the bitmap) and Section 4 (Subsections 4
 
 ## Source correspondence
 
-- Section 2 (center, density, metric monotonicity, line 249, `arXiv:2606.04178v1`):
+- Section 2 (center, density, metric monotonicity, line 249, `arXiv:2606.04178v3`):
   `Papers.arxiv_2606_04178.graphDensity`, `Papers.arxiv_2606_04178.graphDensity_mono_of_le`,
   `Papers.arxiv_2606_04178.radius_anti_of_le`, `Papers.arxiv_2606_04178.diam_anti_of_le`,
   `Papers.arxiv_2606_04178.isUniversal_mem_center`,

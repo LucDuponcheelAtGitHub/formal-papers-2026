@@ -12,6 +12,7 @@ module
 
 public import Papers.arxiv_2606_19681.EulerianTransport
 public import Papers.arxiv_2606_19681.FokkerPlanck
+public import Papers.arxiv_2606_19681.SmallNoiseDomainLinearization
 public import Papers.arxiv_2606_19681.SmallNoiseLinearization
 public import TauCeti.Probability.Moments.Covariance
 
@@ -29,16 +30,19 @@ import TauCeti.MeasureTheory.Measure.NNReal
 Formalization of the main consistency theorems and remarks in Section 3.5 of Shingyu Leung's
 preprint *A Moment-Based Eulerian Method for Variance-Based Finite-Time Lyapunov Exponent
 Computation in Stochastic Flows* (`arXiv:2606.19681v1`), building on
-`Papers.arxiv_2606_19681.SmallNoiseMoments` and
-`Papers.arxiv_2606_19681.SmallNoiseLinearization`:
+`Papers.arxiv_2606_19681.SmallNoiseMoments`,
+`Papers.arxiv_2606_19681.SmallNoiseLinearization`, and
+`Papers.arxiv_2606_19681.SmallNoiseDomainLinearization`:
 
-1. **Leading-order covariance consistency** (`\label{thm:cov_consistency}`, Theorem 3.9):
-   `Papers.arxiv_2606_19681.abs_entry_covMatrix_smallNoise_sub_charCovSol_le`,
-   `Papers.arxiv_2606_19681.covMatrix_smallNoise_sub_charCovSol_le`, and
-   `Papers.arxiv_2606_19681.covMatrix_smallNoise_sub_charCovPullback_le`, proving
-   `Σ_0^T(x₀) = ε² C_T(x₀) + O(|ε|³)`.
-2. **Consistency of moment-based vFTLE** (`\label{cor:mvftle_consistency}`, Corollary 3.10):
-   `Papers.arxiv_2606_19681.covMatrixVFTLE_smallNoise_sub_momentVFTLE_le`, proving
+1. **Leading-order covariance consistency** (Theorem 3.9):
+   both global (`abs_entry_covMatrix_smallNoise_sub_charCovSol_le`,
+   `covMatrix_smallNoise_sub_charCovSol_le`, `covMatrix_smallNoise_sub_charCovPullback_le`) and
+   domain-local under `DomainSmoothSmallNoiseFlowData` and `HasLinearGrowthOn`
+   (`*_onCompact`, `*_onDomain`), proving `Σ_0^T(x₀) = ε² C_T(x₀) + O(|ε|³)`.
+2. **Consistency of moment-based vFTLE** (Corollary 3.10):
+   global (`covMatrixVFTLE_smallNoise_sub_momentVFTLE_le`) and domain-local
+   (`covMatrixVFTLE_smallNoise_sub_momentVFTLE_le_onCompact`,
+   `covMatrixVFTLE_smallNoise_sub_momentVFTLE_le_onDomain`), proving
    `|v_0^T(x₀) - μ_0^T(x₀)| = O(ε)` whenever `λ_max(C_T(x₀)) ≥ c > 0`.
 3. **Regularized diagnostic and ridge-order invariance** (Section 3.5, Remarks 3.11–3.12):
    `Papers.arxiv_2606_19681.regMomentVFTLE`,
@@ -51,8 +55,7 @@ All results are proved under standard Lean axioms.
 ## Source correspondence
 
 - `moment_based_eulerian_vftle.tex`, Section 3.5
-  (`\label{thm:cov_consistency}`, `\label{eq:cov_consistency}`, `\label{cor:mvftle_consistency}`,
-  and Remarks 3.11–3.12, lines 519–556).
+  (Theorem 3.9, Eq. (3.15), Corollary 3.10, and Remarks 3.11–3.12, lines 519–556).
 -/
 
 public section
@@ -281,8 +284,8 @@ private lemma integral_norm_linearizedDisplacement_sq_le
         ∫ ω, ‖η T ω‖ ^ 2 ∂P ≤ C_V := by
   have := hW.isProbabilityMeasure
   let C_pre : ℝ := 3 * ((T : ℝ) + (m : ℝ))
-  let C_src : ℝ := C_pre * (d : ℝ) * (m : ℝ) * hdata.B_max ^ 2
-  let C_gr : ℝ := C_pre * hdata.K_u ^ 2
+  let C_src : ℝ := C_pre * (d : ℝ) * (m : ℝ) * hdata.Bmax ^ 2
+  let C_gr : ℝ := C_pre * hdata.Ku ^ 2
   let C_V : ℝ := C_src * (T : ℝ) * Real.exp (C_gr * (T : ℝ))
   refine ⟨C_V, by positivity, fun x₀ η hη ↦ ?_⟩
   let hη_ito : ∀ i : Fin d, IsMultiItoProcess ℱ W P hW.coord_isFilteredPreBrownianReal
@@ -316,14 +319,14 @@ private lemma integral_norm_linearizedDisplacement_sq_le
           (η s ω) i) ^ 2 ∂P) +
         ∑ k : Fin m, ∫ ω, (linearizedDiff u B 0 (T : ℝ) T.coe_nonneg 0 x₀ s
           (η s ω) i k) ^ 2 ∂P)) ≤
-        (d : ℝ) * (m : ℝ) * hdata.B_max ^ 2 + hdata.K_u ^ 2 * ∫ ω, ‖η s ω‖ ^ 2 ∂P := by
+        (d : ℝ) * (m : ℝ) * hdata.Bmax ^ 2 + hdata.Ku ^ 2 * ∫ ω, ‖η s ω‖ ^ 2 ∂P := by
       intro s hs
       have hs_icc : (s : ℝ) ∈ Icc 0 (T : ℝ) := ⟨s.coe_nonneg, NNReal.coe_le_coe.mpr hs⟩
       have hη2_int : Integrable (fun ω ↦ ‖η s ω‖ ^ 2) P := (hη.memLp s).norm.integrable_sq
       have hsum_drift : (∑ i : Fin d, ∫ ω, (linearizedDrift u 0 (T : ℝ) T.coe_nonneg 0 x₀ s
-          (η s ω) i) ^ 2 ∂P) ≤ hdata.K_u ^ 2 * ∫ ω, ‖η s ω‖ ^ 2 ∂P := by
+          (η s ω) i) ^ 2 ∂P) ≤ hdata.Ku ^ 2 * ∫ ω, ‖η s ω‖ ^ 2 ∂P := by
         have hdrift_sq (ω : Ω) : (∑ i : Fin d, (linearizedDrift u 0 (T : ℝ) T.coe_nonneg 0 x₀ s
-            (η s ω) i) ^ 2) ≤ hdata.K_u ^ 2 * ‖η s ω‖ ^ 2 := by
+            (η s ω) i) ^ 2) ≤ hdata.Ku ^ 2 * ‖η s ω‖ ^ 2 := by
           rw [← EuclideanSpace.real_norm_sq_eq]
           have hlin : linearizedDrift u 0 (T : ℝ) T.coe_nonneg 0 x₀ s (η s ω) =
               fderiv ℝ (fun z ↦ u z (s : ℝ)) (detFlow u 0 (T : ℝ) 0 x₀ (s : ℝ)) (η s ω) := by
@@ -331,13 +334,13 @@ private lemma integral_norm_linearizedDisplacement_sq_le
               jacMatrix_mulVec]
           rw [hlin]
           have hnorm : ‖fderiv ℝ (fun z ↦ u z (s : ℝ)) (detFlow u 0 (T : ℝ) 0 x₀ (s : ℝ))
-              (η s ω)‖ ≤ hdata.K_u * ‖η s ω‖ :=
+              (η s ω)‖ ≤ hdata.Ku * ‖η s ω‖ :=
             (ContinuousLinearMap.le_opNorm _ _).trans (mul_le_mul_of_nonneg_right
               (hdata.fderiv_u_norm_le _ (s : ℝ) hs_icc) (norm_nonneg _))
           exact (pow_le_pow_left₀ (norm_nonneg _) hnorm 2).trans_eq (by ring)
         have ha_int (i : Fin d) : Integrable (fun ω ↦
             (linearizedDrift u 0 (T : ℝ) T.coe_nonneg 0 x₀ s (η s ω) i) ^ 2) P :=
-          (hη2_int.const_mul (hdata.K_u ^ 2)).mono'
+          (hη2_int.const_mul (hdata.Ku ^ 2)).mono'
             ((((((hη_ito i).brownianIntegrable_drift.isStronglyPredictable.stronglyAdapted
               s).mono (ℱ.le s)).aestronglyMeasurable).pow 2))
             (.of_forall fun ω ↦ by
@@ -348,13 +351,13 @@ private lemma integral_norm_linearizedDisplacement_sq_le
         refine integral_mono (integrable_finsetSum Finset.univ fun i _ ↦ ha_int i)
           (hη2_int.const_mul _) hdrift_sq
       have hsum_diff : (∑ i : Fin d, ∑ k : Fin m, ∫ ω, (linearizedDiff u B 0 (T : ℝ) T.coe_nonneg
-          0 x₀ s (η s ω) i k) ^ 2 ∂P) ≤ (d : ℝ) * (m : ℝ) * hdata.B_max ^ 2 := by
+          0 x₀ s (η s ω) i k) ^ 2 ∂P) ≤ (d : ℝ) * (m : ℝ) * hdata.Bmax ^ 2 := by
         have hd_le (i : Fin d) (k : Fin m) :
             ∫ ω, (linearizedDiff u B 0 (T : ℝ) T.coe_nonneg 0 x₀ s (η s ω) i k) ^ 2 ∂P ≤
-              hdata.B_max ^ 2 := by
+              hdata.Bmax ^ 2 := by
           have hpt (ω : Ω) :
               (linearizedDiff u B 0 (T : ℝ) T.coe_nonneg 0 x₀ s (η s ω) i k) ^ 2 ≤
-                hdata.B_max ^ 2 := by
+                hdata.Bmax ^ 2 := by
             rw [← sq_abs]
             exact pow_le_pow_left₀ (abs_nonneg _) (hdata.B_entry_le _ _
               (Set.projIcc 0 (T : ℝ) T.coe_nonneg s).2 i k) 2
@@ -362,14 +365,14 @@ private lemma integral_norm_linearizedDisplacement_sq_le
               (linearizedDiff u B 0 (T : ℝ) T.coe_nonneg 0 x₀ s (η s ω) i k) ^ 2) P := by
             simp only [linearizedDiff_apply]; exact integrable_const _
           calc ∫ ω, (linearizedDiff u B 0 (T : ℝ) T.coe_nonneg 0 x₀ s (η s ω) i k) ^ 2 ∂P
-              ≤ ∫ _ : Ω, hdata.B_max ^ 2 ∂P :=
+              ≤ ∫ _ : Ω, hdata.Bmax ^ 2 ∂P :=
                 integral_mono hconst_int (integrable_const _) hpt
-            _ = hdata.B_max ^ 2 := by simp
+            _ = hdata.Bmax ^ 2 := by simp
         calc (∑ i : Fin d, ∑ k : Fin m, ∫ ω, (linearizedDiff u B 0 (T : ℝ) T.coe_nonneg
               0 x₀ s (η s ω) i k) ^ 2 ∂P)
-            ≤ ∑ _i : Fin d, ∑ _k : Fin m, hdata.B_max ^ 2 :=
+            ≤ ∑ _i : Fin d, ∑ _k : Fin m, hdata.Bmax ^ 2 :=
               Finset.sum_le_sum fun i _ ↦ Finset.sum_le_sum fun k _ ↦ hd_le i k
-          _ = (d : ℝ) * (m : ℝ) * hdata.B_max ^ 2 := by simp; ring
+          _ = (d : ℝ) * (m : ℝ) * hdata.Bmax ^ 2 := by simp; ring
       calc (∑ i : Fin d, ((∫ ω, (linearizedDrift u 0 (T : ℝ) T.coe_nonneg 0 x₀ s
               (η s ω) i) ^ 2 ∂P) +
             ∑ k : Fin m, ∫ ω, (linearizedDiff u B 0 (T : ℝ) T.coe_nonneg 0 x₀ s
@@ -378,15 +381,15 @@ private lemma integral_norm_linearizedDisplacement_sq_le
               (η s ω) i) ^ 2 ∂P) +
             (∑ i : Fin d, ∑ k : Fin m, ∫ ω, (linearizedDiff u B 0 (T : ℝ) T.coe_nonneg
               0 x₀ s (η s ω) i k) ^ 2 ∂P) := Finset.sum_add_distrib
-        _ ≤ hdata.K_u ^ 2 * ∫ ω, ‖η s ω‖ ^ 2 ∂P + (d : ℝ) * (m : ℝ) * hdata.B_max ^ 2 :=
+        _ ≤ hdata.Ku ^ 2 * ∫ ω, ‖η s ω‖ ^ 2 ∂P + (d : ℝ) * (m : ℝ) * hdata.Bmax ^ 2 :=
             add_le_add hsum_drift hsum_diff
-        _ = (d : ℝ) * (m : ℝ) * hdata.B_max ^ 2 + hdata.K_u ^ 2 * ∫ ω, ‖η s ω‖ ^ 2 ∂P :=
+        _ = (d : ℝ) * (m : ℝ) * hdata.Bmax ^ 2 + hdata.Ku ^ 2 * ∫ ω, ‖η s ω‖ ^ 2 ∂P :=
             add_comm _ _
     have hint_le : ∫ v in (0 : ℝ)..r, (∑ i : Fin d, ((∫ ω, (linearizedDrift u 0 (T : ℝ)
           T.coe_nonneg 0 x₀ v.toNNReal (η v.toNNReal ω) i) ^ 2 ∂P) +
         ∑ k : Fin m, ∫ ω, (linearizedDiff u B 0 (T : ℝ) T.coe_nonneg 0 x₀ v.toNNReal
           (η v.toNNReal ω) i k) ^ 2 ∂P)) ≤
-        ∫ v in (0 : ℝ)..r, ((d : ℝ) * (m : ℝ) * hdata.B_max ^ 2 + hdata.K_u ^ 2 * φ v) := by
+        ∫ v in (0 : ℝ)..r, ((d : ℝ) * (m : ℝ) * hdata.Bmax ^ 2 + hdata.Ku ^ 2 * φ v) := by
       have hint_l : IntervalIntegrable (fun v : ℝ ↦ ∑ i : Fin d, ((∫ ω, (linearizedDrift u 0
           (T : ℝ) T.coe_nonneg 0 x₀ v.toNNReal (η v.toNNReal ω) i) ^ 2 ∂P) +
           ∑ k : Fin m, ∫ ω, (linearizedDiff u B 0 (T : ℝ) T.coe_nonneg 0 x₀ v.toNNReal
@@ -409,10 +412,10 @@ private lemma integral_norm_linearizedDisplacement_sq_le
       have hv_le : v.toNNReal ≤ T := by
         rw [← NNReal.coe_le_coe, Real.coe_toNNReal v hv.1]; exact hv.2.trans hr.2
       exact hstep v.toNNReal hv_le
-    have hint_r : ∫ v in (0 : ℝ)..r, ((d : ℝ) * (m : ℝ) * hdata.B_max ^ 2 +
-        hdata.K_u ^ 2 * φ v) ≤
-        ((d : ℝ) * (m : ℝ) * hdata.B_max ^ 2) * (T : ℝ) +
-        hdata.K_u ^ 2 * ∫ v in (0 : ℝ)..r, φ v := by
+    have hint_r : ∫ v in (0 : ℝ)..r, ((d : ℝ) * (m : ℝ) * hdata.Bmax ^ 2 +
+        hdata.Ku ^ 2 * φ v) ≤
+        ((d : ℝ) * (m : ℝ) * hdata.Bmax ^ 2) * (T : ℝ) +
+        hdata.Ku ^ 2 * ∫ v in (0 : ℝ)..r, φ v := by
       rw [intervalIntegral.integral_add intervalIntegrable_const
         (((hφ_cont.mono (uIcc_subset_Icc ⟨le_rfl,
           T.coe_nonneg⟩ hr)).const_mul _).intervalIntegrable),
@@ -425,8 +428,8 @@ private lemma integral_norm_linearizedDisplacement_sq_le
             ∑ k : Fin m, ∫ ω, (linearizedDiff u B 0 (T : ℝ) T.coe_nonneg 0 x₀ v.toNNReal
               (η v.toNNReal ω) i k) ^ 2 ∂P)) := by
           rw [← htime]; simpa only [C_pre, Fintype.card_fin] using hito
-      _ ≤ C_pre * (((d : ℝ) * (m : ℝ) * hdata.B_max ^ 2) * (T : ℝ) +
-            hdata.K_u ^ 2 * ∫ v in (0 : ℝ)..r, φ v) :=
+      _ ≤ C_pre * (((d : ℝ) * (m : ℝ) * hdata.Bmax ^ 2) * (T : ℝ) +
+            hdata.Ku ^ 2 * ∫ v in (0 : ℝ)..r, φ v) :=
           mul_le_mul_of_nonneg_left (hint_le.trans hint_r) (by positivity)
       _ = C_src * (T : ℝ) + C_gr * ∫ v in (0 : ℝ)..r, φ v := by
           simp only [C_src, C_gr]; ring
@@ -436,11 +439,10 @@ private lemma integral_norm_linearizedDisplacement_sq_le
   rw [hφT, sub_zero] at hgr_t
   exact hgr_t
 
-/-- **Theorem 3.9 — Entrywise leading-order covariance consistency**
-(`\label{thm:cov_consistency}`): under Assumption 3.8, there exists a uniform constant
-`C_entry ≥ 0` (independent of `x₀`, `ε`, and `Xε`) such that for `|ε| ≤ 1`, every entry `(i, j)`
-of `TauCeti.covMatrix (P.map (Xε T))` differs from `(ε² • charCovSol u B 0 T hT 0 0 x₀ T) i j` by
-at most `C_entry * |ε|³`. -/
+/-- **Theorem 3.9 — Entrywise leading-order covariance consistency**: under Assumption 3.8, there
+exists a uniform constant `C_entry ≥ 0` (independent of `x₀`, `ε`, and `Xε`) such that for
+`|ε| ≤ 1`, every entry `(i, j)` of `TauCeti.covMatrix (P.map (Xε T))` differs from
+`(ε² • charCovSol u B 0 T hT 0 0 x₀ T) i j` by at most `C_entry * |ε|³`. -/
 theorem abs_entry_covMatrix_smallNoise_sub_charCovSol_le
     {Ω : Type*} {mΩ : MeasurableSpace Ω} {ℱ : Filtration ℝ≥0 mΩ}
     {W : Fin m → ℝ≥0 → Ω → ℝ} {P : Measure Ω}
@@ -518,9 +520,9 @@ section OperatorNormConsistency
 
 open scoped Matrix.Norms.L2Operator
 
-/-- **Theorem 3.9 — Operator-norm leading-order covariance consistency**
-(`\label{thm:cov_consistency}`, `\label{eq:cov_consistency}`): under Assumption 3.8, there exists a
-uniform constant `C_cov ≥ 0` (independent of `x₀`, `ε`, and `Xε`) such that for `|ε| ≤ 1`,
+/-- **Theorem 3.9 — Operator-norm leading-order covariance consistency** (Eq. (3.15)): under
+Assumption 3.8, there exists a uniform constant `C_cov ≥ 0` (independent of `x₀`, `ε`, and `Xε`)
+such that for `|ε| ≤ 1`,
 `‖TauCeti.covMatrix (P.map (Xε T)) - (ε² • charCovSol u B 0 T hT 0 0 x₀ T)‖ ≤ C_cov * |ε|³`. -/
 theorem covMatrix_smallNoise_sub_charCovSol_le
     {Ω : Type*} {mΩ : MeasurableSpace Ω} {ℱ : Filtration ℝ≥0 mΩ}
@@ -546,9 +548,9 @@ theorem covMatrix_smallNoise_sub_charCovSol_le
     (ε := C_entry * |ε| ^ 3) (by positivity) (fun i j ↦ hentry x₀ hε1 hXε i j)
   simpa only [Fintype.card_fin, mul_assoc] using h1
 
-/-- **Theorem 3.9 — Eulerian pullback covariance consistency** (`\label{thm:cov_consistency}`,
-`\label{eq:initial_indexed_cov}`): equivalent formulation expressing the leading-order covariance
-via `charCovPullback (eulerianCovField u B 0 T hT 0 0) u 0 T 0 T x₀`, uniformly in `x₀`. -/
+/-- **Theorem 3.9 — Eulerian pullback covariance consistency** (Eq. (3.7)): equivalent formulation
+expressing the leading-order covariance via
+`charCovPullback (eulerianCovField u B 0 T hT 0 0) u 0 T 0 T x₀`, uniformly in `x₀`. -/
 theorem covMatrix_smallNoise_sub_charCovPullback_le
     {Ω : Type*} {mΩ : MeasurableSpace Ω} {ℱ : Filtration ℝ≥0 mΩ}
     {W : Fin m → ℝ≥0 → Ω → ℝ} {P : Measure Ω}
@@ -571,6 +573,291 @@ theorem covMatrix_smallNoise_sub_charCovPullback_le
   simpa only [hpb, Pi.zero_apply] using hbound x₀ hε1 hXε
 
 end OperatorNormConsistency
+
+section DomainLocalCovarianceConsistency
+
+open scoped Matrix.Norms.L2Operator
+
+/-- **Theorem 3.9 — Domain-local entrywise leading-order covariance consistency (uniform on
+compact sets)** (Assumption 3.8): under `DomainSmoothSmallNoiseFlowData` and global
+`HasLinearGrowthOn`, for every compact `K ⊆ Ω` there exists `C_entry ≥ 0` uniform over all
+`IsLocalDetTrajectory Ω u T x₀ γ` with `γ '' [0, T] ⊆ K` such that
+`|(Σ_0^T(x₀) - ε² C_T(x₀))_{i,j}| ≤ C_entry |ε|³` for `|ε| ≤ 1`. -/
+theorem abs_entry_covMatrix_smallNoise_sub_charCovSol_le_onCompact
+    {Ω₀ : Type*} {mΩ : MeasurableSpace Ω₀} {ℱ : Filtration ℝ≥0 mΩ}
+    {W : Fin m → ℝ≥0 → Ω₀ → ℝ} {P : Measure Ω₀}
+    {hW : IsFilteredIndepPreBrownian ℱ W P}
+    (hW_cont : ∀ k, ∀ᵐ ω ∂P, Continuous (fun t ↦ W k t ω))
+    {Ω : Set (EuclideanSpace ℝ (Fin d))}
+    {u : EuclideanSpace ℝ (Fin d) → ℝ → EuclideanSpace ℝ (Fin d)}
+    {B : EuclideanSpace ℝ (Fin d) → ℝ → Matrix (Fin d) (Fin m) ℝ} {T : ℝ≥0}
+    (hdata : DomainSmoothSmallNoiseFlowData d m Ω u B (T : ℝ))
+    {C_lin : ℝ} (hlin : HasLinearGrowthOn u B (T : ℝ) C_lin)
+    {K : Set (EuclideanSpace ℝ (Fin d))} (hK : IsCompact K) (hKΩ : K ⊆ Ω) :
+    ∃ C_entry : ℝ, 0 ≤ C_entry ∧
+      ∀ (x₀ : EuclideanSpace ℝ (Fin d)) (γ : ℝ → EuclideanSpace ℝ (Fin d)),
+        IsLocalDetTrajectory Ω u (T : ℝ) x₀ γ →
+        γ '' Icc 0 (T : ℝ) ⊆ K →
+        ∀ {ε : ℝ}, |ε| ≤ 1 →
+        ∀ {Xε : ℝ≥0 → Ω₀ → EuclideanSpace ℝ (Fin d)},
+          IsMultiSDESolution ℱ W P hW x₀ (smallNoiseDrift u T) (smallNoiseDiff B T ε) Xε →
+          ∀ i j : Fin d,
+            |(TauCeti.covMatrix (P.map (Xε T)) -
+              (ε ^ 2) • charCovSol u B 0 (T : ℝ) T.coe_nonneg 0 0 x₀ (T : ℝ)) i j| ≤
+              C_entry * |ε| ^ 3 := by
+  have := hW.isProbabilityMeasure
+  obtain ⟨C_R, hCR_nn, hR2⟩ :=
+    integral_norm_linearizedRemainder_sq_le_onCompact hW_cont hdata hlin hK hKΩ
+  obtain ⟨ψ, r₀, hψ_cd, hψ_range, hψ_cpt, hψ_tsupp, hr₀_pos, hr₀_K⟩ :=
+    exists_closedThickening_cutoff hK hdata.Ω_open hKΩ
+  obtain ⟨hcut⟩ :=
+    smoothSmallNoiseFlowData_cutoff T.coe_nonneg hdata hψ_cd hψ_range hψ_cpt hψ_tsupp
+  let uCut : EuclideanSpace ℝ (Fin d) → ℝ → EuclideanSpace ℝ (Fin d) := fun x τ ↦ ψ x • u x τ
+  let BCut : EuclideanSpace ℝ (Fin d) → ℝ → Matrix (Fin d) (Fin m) ℝ := fun x τ ↦ ψ x • B x τ
+  obtain ⟨C_V, hCV_nn, hV2⟩ := integral_norm_linearizedDisplacement_sq_le hW_cont hcut
+  refine ⟨2 * C_R + C_V, by positivity, fun x₀ γ hγ hγK {ε} hε1 {Xε} hXε i j ↦ ?_⟩
+  have hγ_int_K : ∀ s ∈ Icc 0 (T : ℝ), ∀ z ∈ closedBall (γ s) r₀,
+      z ∈ interior (ψ ⁻¹' {1}) ∧ z ∈ Ω ∧ ψ z = 1 :=
+    fun s hs z hz ↦ hr₀_K (γ s) (hγK ⟨s, hs, rfl⟩) z hz
+  have hdet_eq :=
+    domain_local_variational_and_charCov_eq hdata T.coe_nonneg hγ hr₀_pos hcut hγ_int_K
+  let η := sdePicardSol hW 0 (linearizedDrift uCut 0 (T : ℝ) T.coe_nonneg 0 x₀)
+    (linearizedDiff uCut BCut 0 (T : ℝ) T.coe_nonneg 0 x₀)
+  have hη_cut : IsLinearizedDisplacement ℱ W P hW uCut BCut 0 (T : ℝ) T.coe_nonneg 0 x₀ η :=
+    isLinearizedDisplacement_sdePicardSol hW_cont hcut x₀
+  have hη : IsLinearizedDisplacement ℱ W P hW u B 0 (T : ℝ) T.coe_nonneg 0 x₀ η :=
+    (isLinearizedDisplacement_iff_cutoff hdata T.coe_nonneg hγ hr₀_pos hcut hγ_int_K).mpr hη_cut
+  have hcov_η_cut : TauCeti.covMatrix (P.map (η T)) =
+      charCovSol uCut BCut 0 (T : ℝ) T.coe_nonneg 0 0 x₀ (T : ℝ) :=
+    covMatrix_linearizedDisplacement_eq_charCovSol hW_cont T.coe_nonneg
+      hcut.u_continuousOn hcut.fderiv_u_continuousOn
+      (fun τ hτ x y ↦ hcut.u_lipschitz hτ x y) hcut.B_continuousOn hη_cut le_rfl
+  have hchar_eq : charCovSol u B 0 (T : ℝ) T.coe_nonneg 0 0 x₀ (T : ℝ) =
+      charCovSol uCut BCut 0 (T : ℝ) T.coe_nonneg 0 0 x₀ (T : ℝ) :=
+    hdet_eq.2.2.2.2.2.2.1 ⟨T.coe_nonneg, le_rfl⟩
+  have hcov_η : TauCeti.covMatrix (P.map (η T)) =
+      charCovSol u B 0 (T : ℝ) T.coe_nonneg 0 0 x₀ (T : ℝ) :=
+    hcov_η_cut.trans hchar_eq.symm
+  let xT : EuclideanSpace ℝ (Fin d) := detFlow u 0 (T : ℝ) 0 x₀ T
+  let U : Fin d → Ω₀ → ℝ := fun k ω ↦ Xε T ω k - xT k
+  let V : Fin d → Ω₀ → ℝ := fun k ω ↦ η T ω k
+  have hU_lp (k : Fin d) : MemLp (U k) 2 P := (hXε.memLp_coord T k).sub (memLp_const _)
+  have hV_lp (k : Fin d) : MemLp (V k) 2 P := hη_cut.memLp_coord T k
+  have hR_coord (k : Fin d) : ∫ ω, (U k ω - ε * V k ω) ^ 2 ∂P ≤ C_R * ε ^ 4 := by
+    have hpt (ω : Ω₀) : (U k ω - ε * V k ω) ^ 2 ≤
+        ‖Xε T ω - detFlow u 0 (T : ℝ) 0 x₀ T - ε • η T ω‖ ^ 2 := by
+      have hcoord : U k ω - ε * V k ω =
+          (Xε T ω - detFlow u 0 (T : ℝ) 0 x₀ T - ε • η T ω) k := by
+        simp only [U, V, xT, PiLp.sub_apply, PiLp.smul_apply, smul_eq_mul]
+      have h1 : |U k ω - ε * V k ω| ≤
+          ‖Xε T ω - detFlow u 0 (T : ℝ) 0 x₀ T - ε • η T ω‖ := by
+        rw [hcoord]
+        exact (Real.norm_eq_abs _).symm.trans_le (PiLp.norm_apply_le _ k)
+      exact (sq_abs _).symm.trans_le (pow_le_pow_left₀ (abs_nonneg _) h1 2)
+    exact (integral_mono ((hU_lp k).sub ((hV_lp k).const_mul ε)).integrable_sq
+      ((((hXε.memLp T).sub (memLp_const _)).sub
+        ((hη_cut.memLp T).const_smul ε)).norm.integrable_sq)
+      hpt).trans (hR2 x₀ γ hγ hγK hε1 Xε η hXε hη T le_rfl)
+  have hV_coord (k : Fin d) : ∫ ω, (V k ω) ^ 2 ∂P ≤ C_V := by
+    have hpt (ω : Ω₀) : (V k ω) ^ 2 ≤ ‖η T ω‖ ^ 2 :=
+      (sq_abs _).symm.trans_le
+        (pow_le_pow_left₀ (abs_nonneg _) ((Real.norm_eq_abs _).symm.trans_le
+          (PiLp.norm_apply_le _ k)) 2)
+    exact (integral_mono (hV_lp k).integrable_sq (hη_cut.memLp T).norm.integrable_sq hpt).trans
+      (hV2 x₀ η hη_cut)
+  have hproj_meas (k : Fin d) :
+      AEStronglyMeasurable (fun z : EuclideanSpace ℝ (Fin d) ↦ z k) (P.map (Xε T)) :=
+    (PiLp.continuous_apply 2 (fun _ : Fin d ↦ ℝ) k).aestronglyMeasurable
+  have hproj_meas_η (k : Fin d) :
+      AEStronglyMeasurable (fun z : EuclideanSpace ℝ (Fin d) ↦ z k) (P.map (η T)) :=
+    (PiLp.continuous_apply 2 (fun _ : Fin d ↦ ℝ) k).aestronglyMeasurable
+  have hcov_X : TauCeti.covMatrix (P.map (Xε T)) i j = cov[U i, U j; P] := by
+    rw [TauCeti.covMatrix_apply,
+      covariance_map (hproj_meas i) (hproj_meas j)
+        (hXε.memLp T).aestronglyMeasurable.aemeasurable]
+    simp only [Function.comp_def, U]
+    rw [covariance_sub_const_left ((hXε.memLp_coord T i).integrable one_le_two),
+      covariance_sub_const_right ((hXε.memLp_coord T j).integrable one_le_two)]
+  have hcov_V : charCovSol u B 0 (T : ℝ) T.coe_nonneg 0 0 x₀ (T : ℝ) i j = cov[V i, V j; P] := by
+    rw [← hcov_η, TauCeti.covMatrix_apply,
+      covariance_map (hproj_meas_η i) (hproj_meas_η j)
+        (hη_cut.memLp T).aestronglyMeasurable.aemeasurable]; rfl
+  rw [Matrix.sub_apply, Matrix.smul_apply, smul_eq_mul, hcov_X, hcov_V]
+  exact abs_cov_sub_scaled_le hU_lp hV_lp hε1 hR_coord hV_coord i j
+
+/-- **Theorem 3.9 — Pointwise domain-local entrywise leading-order covariance consistency**
+(Assumption 3.8). -/
+theorem abs_entry_covMatrix_smallNoise_sub_charCovSol_le_onDomain
+    {Ω₀ : Type*} {mΩ : MeasurableSpace Ω₀} {ℱ : Filtration ℝ≥0 mΩ}
+    {W : Fin m → ℝ≥0 → Ω₀ → ℝ} {P : Measure Ω₀}
+    {hW : IsFilteredIndepPreBrownian ℱ W P}
+    (hW_cont : ∀ k, ∀ᵐ ω ∂P, Continuous (fun t ↦ W k t ω))
+    {Ω : Set (EuclideanSpace ℝ (Fin d))}
+    {u : EuclideanSpace ℝ (Fin d) → ℝ → EuclideanSpace ℝ (Fin d)}
+    {B : EuclideanSpace ℝ (Fin d) → ℝ → Matrix (Fin d) (Fin m) ℝ} {T : ℝ≥0}
+    (hdata : DomainSmoothSmallNoiseFlowData d m Ω u B (T : ℝ))
+    {C_lin : ℝ} (hlin : HasLinearGrowthOn u B (T : ℝ) C_lin)
+    {x₀ : EuclideanSpace ℝ (Fin d)} {γ : ℝ → EuclideanSpace ℝ (Fin d)}
+    (hγ : IsLocalDetTrajectory Ω u (T : ℝ) x₀ γ) :
+    ∃ C_entry : ℝ, 0 ≤ C_entry ∧
+      ∀ {ε : ℝ}, |ε| ≤ 1 →
+      ∀ {Xε : ℝ≥0 → Ω₀ → EuclideanSpace ℝ (Fin d)},
+        IsMultiSDESolution ℱ W P hW x₀ (smallNoiseDrift u T) (smallNoiseDiff B T ε) Xε →
+        ∀ i j : Fin d,
+          |(TauCeti.covMatrix (P.map (Xε T)) -
+            (ε ^ 2) • charCovSol u B 0 (T : ℝ) T.coe_nonneg 0 0 x₀ (T : ℝ)) i j| ≤
+            C_entry * |ε| ^ 3 := by
+  have hγ' := isLocalDetTrajectory_iff.mp hγ
+  have hK : IsCompact (γ '' Icc 0 (T : ℝ)) := isCompact_Icc.image_of_continuousOn hγ'.2.1
+  have hKΩ : γ '' Icc 0 (T : ℝ) ⊆ Ω := by
+    rintro _ ⟨t, ht, rfl⟩; exact interior_subset (hγ'.2.2.1 t ht)
+  obtain ⟨C_entry, hC_nn, hbound⟩ :=
+    abs_entry_covMatrix_smallNoise_sub_charCovSol_le_onCompact hW_cont hdata hlin hK hKΩ
+  exact ⟨C_entry, hC_nn, fun {ε} hε1 {Xε} hXε i j ↦ hbound x₀ γ hγ Subset.rfl hε1 hXε i j⟩
+
+/-- **Theorem 3.9 — Domain-local operator-norm covariance consistency (uniform on compact sets)**
+(Assumption 3.8). -/
+theorem covMatrix_smallNoise_sub_charCovSol_le_onCompact
+    {Ω₀ : Type*} {mΩ : MeasurableSpace Ω₀} {ℱ : Filtration ℝ≥0 mΩ}
+    {W : Fin m → ℝ≥0 → Ω₀ → ℝ} {P : Measure Ω₀}
+    {hW : IsFilteredIndepPreBrownian ℱ W P}
+    (hW_cont : ∀ k, ∀ᵐ ω ∂P, Continuous (fun t ↦ W k t ω))
+    {Ω : Set (EuclideanSpace ℝ (Fin d))}
+    {u : EuclideanSpace ℝ (Fin d) → ℝ → EuclideanSpace ℝ (Fin d)}
+    {B : EuclideanSpace ℝ (Fin d) → ℝ → Matrix (Fin d) (Fin m) ℝ} {T : ℝ≥0}
+    (hdata : DomainSmoothSmallNoiseFlowData d m Ω u B (T : ℝ))
+    {C_lin : ℝ} (hlin : HasLinearGrowthOn u B (T : ℝ) C_lin)
+    {K : Set (EuclideanSpace ℝ (Fin d))} (hK : IsCompact K) (hKΩ : K ⊆ Ω) :
+    ∃ C_cov : ℝ, 0 ≤ C_cov ∧
+      ∀ (x₀ : EuclideanSpace ℝ (Fin d)) (γ : ℝ → EuclideanSpace ℝ (Fin d)),
+        IsLocalDetTrajectory Ω u (T : ℝ) x₀ γ →
+        γ '' Icc 0 (T : ℝ) ⊆ K →
+        ∀ {ε : ℝ}, |ε| ≤ 1 →
+        ∀ {Xε : ℝ≥0 → Ω₀ → EuclideanSpace ℝ (Fin d)},
+          IsMultiSDESolution ℱ W P hW x₀ (smallNoiseDrift u T) (smallNoiseDiff B T ε) Xε →
+          ‖TauCeti.covMatrix (P.map (Xε T)) -
+            (ε ^ 2) • charCovSol u B 0 (T : ℝ) T.coe_nonneg 0 0 x₀ (T : ℝ)‖ ≤
+            C_cov * |ε| ^ 3 := by
+  obtain ⟨C_entry, hCe_nn, hentry⟩ :=
+    abs_entry_covMatrix_smallNoise_sub_charCovSol_le_onCompact hW_cont hdata hlin hK hKΩ
+  refine ⟨(d : ℝ) * C_entry, by positivity, fun x₀ γ hγ hγK {ε} hε1 {Xε} hXε ↦ ?_⟩
+  have h1 := Matrix.l2_opNorm_le_card_mul_of_entry_le
+    (A := TauCeti.covMatrix (P.map (Xε T)) -
+      (ε ^ 2) • charCovSol u B 0 (T : ℝ) T.coe_nonneg 0 0 x₀ (T : ℝ))
+    (ε := C_entry * |ε| ^ 3) (by positivity) (fun i j ↦ hentry x₀ γ hγ hγK hε1 hXε i j)
+  simpa only [Fintype.card_fin, mul_assoc] using h1
+
+/-- **Theorem 3.9 — Pointwise domain-local operator-norm covariance consistency**
+(Assumption 3.8). -/
+theorem covMatrix_smallNoise_sub_charCovSol_le_onDomain
+    {Ω₀ : Type*} {mΩ : MeasurableSpace Ω₀} {ℱ : Filtration ℝ≥0 mΩ}
+    {W : Fin m → ℝ≥0 → Ω₀ → ℝ} {P : Measure Ω₀}
+    {hW : IsFilteredIndepPreBrownian ℱ W P}
+    (hW_cont : ∀ k, ∀ᵐ ω ∂P, Continuous (fun t ↦ W k t ω))
+    {Ω : Set (EuclideanSpace ℝ (Fin d))}
+    {u : EuclideanSpace ℝ (Fin d) → ℝ → EuclideanSpace ℝ (Fin d)}
+    {B : EuclideanSpace ℝ (Fin d) → ℝ → Matrix (Fin d) (Fin m) ℝ} {T : ℝ≥0}
+    (hdata : DomainSmoothSmallNoiseFlowData d m Ω u B (T : ℝ))
+    {C_lin : ℝ} (hlin : HasLinearGrowthOn u B (T : ℝ) C_lin)
+    {x₀ : EuclideanSpace ℝ (Fin d)} {γ : ℝ → EuclideanSpace ℝ (Fin d)}
+    (hγ : IsLocalDetTrajectory Ω u (T : ℝ) x₀ γ) :
+    ∃ C_cov : ℝ, 0 ≤ C_cov ∧
+      ∀ {ε : ℝ}, |ε| ≤ 1 →
+      ∀ {Xε : ℝ≥0 → Ω₀ → EuclideanSpace ℝ (Fin d)},
+        IsMultiSDESolution ℱ W P hW x₀ (smallNoiseDrift u T) (smallNoiseDiff B T ε) Xε →
+        ‖TauCeti.covMatrix (P.map (Xε T)) -
+          (ε ^ 2) • charCovSol u B 0 (T : ℝ) T.coe_nonneg 0 0 x₀ (T : ℝ)‖ ≤
+          C_cov * |ε| ^ 3 := by
+  have hγ' := isLocalDetTrajectory_iff.mp hγ
+  have hK : IsCompact (γ '' Icc 0 (T : ℝ)) := isCompact_Icc.image_of_continuousOn hγ'.2.1
+  have hKΩ : γ '' Icc 0 (T : ℝ) ⊆ Ω := by
+    rintro _ ⟨t, ht, rfl⟩; exact interior_subset (hγ'.2.2.1 t ht)
+  obtain ⟨C_cov, hC_nn, hbound⟩ :=
+    covMatrix_smallNoise_sub_charCovSol_le_onCompact hW_cont hdata hlin hK hKΩ
+  exact ⟨C_cov, hC_nn, fun {ε} hε1 {Xε} hXε ↦ hbound x₀ γ hγ Subset.rfl hε1 hXε⟩
+
+/-- **Theorem 3.9 — Domain-local Eulerian pullback covariance consistency (uniform on compact
+sets)** (Eq. (3.7), Assumption 3.8). -/
+theorem covMatrix_smallNoise_sub_charCovPullback_le_onCompact
+    {Ω₀ : Type*} {mΩ : MeasurableSpace Ω₀} {ℱ : Filtration ℝ≥0 mΩ}
+    {W : Fin m → ℝ≥0 → Ω₀ → ℝ} {P : Measure Ω₀}
+    {hW : IsFilteredIndepPreBrownian ℱ W P}
+    (hW_cont : ∀ k, ∀ᵐ ω ∂P, Continuous (fun t ↦ W k t ω))
+    {Ω : Set (EuclideanSpace ℝ (Fin d))}
+    {u : EuclideanSpace ℝ (Fin d) → ℝ → EuclideanSpace ℝ (Fin d)}
+    {B : EuclideanSpace ℝ (Fin d) → ℝ → Matrix (Fin d) (Fin m) ℝ} {T : ℝ≥0}
+    (hdata : DomainSmoothSmallNoiseFlowData d m Ω u B (T : ℝ))
+    {C_lin : ℝ} (hlin : HasLinearGrowthOn u B (T : ℝ) C_lin)
+    {K : Set (EuclideanSpace ℝ (Fin d))} (hK : IsCompact K) (hKΩ : K ⊆ Ω) :
+    ∃ C_cov : ℝ, 0 ≤ C_cov ∧
+      ∀ (x₀ : EuclideanSpace ℝ (Fin d)) (γ : ℝ → EuclideanSpace ℝ (Fin d)),
+        IsLocalDetTrajectory Ω u (T : ℝ) x₀ γ →
+        γ '' Icc 0 (T : ℝ) ⊆ K →
+        ∀ {ε : ℝ}, |ε| ≤ 1 →
+        ∀ {Xε : ℝ≥0 → Ω₀ → EuclideanSpace ℝ (Fin d)},
+          IsMultiSDESolution ℱ W P hW x₀ (smallNoiseDrift u T) (smallNoiseDiff B T ε) Xε →
+          ‖TauCeti.covMatrix (P.map (Xε T)) -
+            (ε ^ 2) • charCovPullback (eulerianCovField u B 0 (T : ℝ) T.coe_nonneg 0 0)
+              u 0 (T : ℝ) 0 (T : ℝ) x₀‖ ≤ C_cov * |ε| ^ 3 := by
+  obtain ⟨C_cov, hC_nn, hbound⟩ :=
+    covMatrix_smallNoise_sub_charCovSol_le_onCompact hW_cont hdata hlin hK hKΩ
+  obtain ⟨ψ, r₀, hψ_cd, hψ_range, hψ_cpt, hψ_tsupp, hr₀_pos, hr₀_K⟩ :=
+    exists_closedThickening_cutoff hK hdata.Ω_open hKΩ
+  obtain ⟨hcut⟩ :=
+    smoothSmallNoiseFlowData_cutoff T.coe_nonneg hdata hψ_cd hψ_range hψ_cpt hψ_tsupp
+  let uCut : EuclideanSpace ℝ (Fin d) → ℝ → EuclideanSpace ℝ (Fin d) := fun x τ ↦ ψ x • u x τ
+  let BCut : EuclideanSpace ℝ (Fin d) → ℝ → Matrix (Fin d) (Fin m) ℝ := fun x τ ↦ ψ x • B x τ
+  refine ⟨C_cov, hC_nn, fun x₀ γ hγ hγK {ε} hε1 {Xε} hXε ↦ ?_⟩
+  have hγ_int_K : ∀ s ∈ Icc 0 (T : ℝ), ∀ z ∈ closedBall (γ s) r₀,
+      z ∈ interior (ψ ⁻¹' {1}) ∧ z ∈ Ω ∧ ψ z = 1 :=
+    fun s hs z hz ↦ hr₀_K (γ s) (hγK ⟨s, hs, rfl⟩) z hz
+  have hdet_eq :=
+    domain_local_variational_and_charCov_eq hdata T.coe_nonneg hγ hr₀_pos hcut hγ_int_K
+  have hpb_cut := charCovPullback_eulerianCovField BCut ⟨le_rfl, T.coe_nonneg⟩
+    ⟨T.coe_nonneg, le_rfl⟩ hcut.u_continuousOn (fun τ hτ x y ↦ hcut.u_lipschitz hτ x y) 0 x₀
+  have hpb_eq :
+      charCovPullback (eulerianCovField u B 0 (T : ℝ) T.coe_nonneg 0 0)
+        u 0 (T : ℝ) 0 (T : ℝ) x₀ =
+        charCovSol u B 0 (T : ℝ) T.coe_nonneg 0 0 x₀ (T : ℝ) := by
+    have h1 : charCovPullback (eulerianCovField u B 0 (T : ℝ) T.coe_nonneg 0 0)
+          u 0 (T : ℝ) 0 (T : ℝ) x₀ =
+        charCovPullback (eulerianCovField uCut BCut 0 (T : ℝ) T.coe_nonneg 0 0)
+          uCut 0 (T : ℝ) 0 (T : ℝ) x₀ := hdet_eq.2.2.2.2.2.2.2
+    rw [h1, hpb_cut]
+    simpa only [Pi.zero_apply] using (hdet_eq.2.2.2.2.2.2.1 ⟨T.coe_nonneg, le_rfl⟩).symm
+  rw [hpb_eq]
+  exact hbound x₀ γ hγ hγK hε1 hXε
+
+/-- **Theorem 3.9 — Pointwise domain-local Eulerian pullback covariance consistency**
+(Eq. (3.7), Assumption 3.8). -/
+theorem covMatrix_smallNoise_sub_charCovPullback_le_onDomain
+    {Ω₀ : Type*} {mΩ : MeasurableSpace Ω₀} {ℱ : Filtration ℝ≥0 mΩ}
+    {W : Fin m → ℝ≥0 → Ω₀ → ℝ} {P : Measure Ω₀}
+    {hW : IsFilteredIndepPreBrownian ℱ W P}
+    (hW_cont : ∀ k, ∀ᵐ ω ∂P, Continuous (fun t ↦ W k t ω))
+    {Ω : Set (EuclideanSpace ℝ (Fin d))}
+    {u : EuclideanSpace ℝ (Fin d) → ℝ → EuclideanSpace ℝ (Fin d)}
+    {B : EuclideanSpace ℝ (Fin d) → ℝ → Matrix (Fin d) (Fin m) ℝ} {T : ℝ≥0}
+    (hdata : DomainSmoothSmallNoiseFlowData d m Ω u B (T : ℝ))
+    {C_lin : ℝ} (hlin : HasLinearGrowthOn u B (T : ℝ) C_lin)
+    {x₀ : EuclideanSpace ℝ (Fin d)} {γ : ℝ → EuclideanSpace ℝ (Fin d)}
+    (hγ : IsLocalDetTrajectory Ω u (T : ℝ) x₀ γ) :
+    ∃ C_cov : ℝ, 0 ≤ C_cov ∧
+      ∀ {ε : ℝ}, |ε| ≤ 1 →
+      ∀ {Xε : ℝ≥0 → Ω₀ → EuclideanSpace ℝ (Fin d)},
+        IsMultiSDESolution ℱ W P hW x₀ (smallNoiseDrift u T) (smallNoiseDiff B T ε) Xε →
+        ‖TauCeti.covMatrix (P.map (Xε T)) -
+          (ε ^ 2) • charCovPullback (eulerianCovField u B 0 (T : ℝ) T.coe_nonneg 0 0)
+            u 0 (T : ℝ) 0 (T : ℝ) x₀‖ ≤ C_cov * |ε| ^ 3 := by
+  have hγ' := isLocalDetTrajectory_iff.mp hγ
+  have hK : IsCompact (γ '' Icc 0 (T : ℝ)) := isCompact_Icc.image_of_continuousOn hγ'.2.1
+  have hKΩ : γ '' Icc 0 (T : ℝ) ⊆ Ω := by
+    rintro _ ⟨t, ht, rfl⟩; exact interior_subset (hγ'.2.2.1 t ht)
+  obtain ⟨C_cov, hC_nn, hbound⟩ :=
+    covMatrix_smallNoise_sub_charCovPullback_le_onCompact hW_cont hdata hlin hK hKΩ
+  exact ⟨C_cov, hC_nn, fun {ε} hε1 {Xε} hXε ↦ hbound x₀ γ hγ Subset.rfl hε1 hXε⟩
+
+end DomainLocalCovarianceConsistency
 
 end CovarianceConsistency
 
@@ -599,10 +886,78 @@ private lemma abs_log_sub_log_le_of_ge {a x y : ℝ} (ha : 0 < a) (hx : a ≤ x)
       abs_of_nonneg (sub_nonneg.mpr hyx)]
     exact hmono hy hyx
 
-/-- **Corollary 3.10 — Consistency of moment-based vFTLE** (`\label{cor:mvftle_consistency}`):
-under Assumption 3.8, if `0 < T` and `c > 0`, there exist uniform `ε₀ > 0` and `C_vftle ≥ 0`
-(independent of `x₀`) such that `|v_0^T(x₀) - μ_0^T(x₀)| ≤ C_vftle * ε` for every `x₀`
-satisfying `λ_max(C_T(x₀)) ≥ c` and every `ε ∈ (0, ε₀]`. -/
+private lemma abs_covMatrixVFTLE_sub_momentVFTLE_of_entry_bound [NeZero d]
+    {T_r c C_entry ε : ℝ} (hT_pos : 0 < T_r) (hc : 0 < c) (hCe_nn : 0 ≤ C_entry)
+    (hε_pos : 0 < ε) (hε_le : ε ≤ min 1 (c / (2 * ((d : ℝ) * C_entry + 1))))
+    {Sig C_T : Matrix (Fin d) (Fin d) ℝ} (hSig : Sig.IsHermitian) (hC : C_T.IsHermitian)
+    (hC_eig : c ≤ hC.eigenvalues₀ ⟨0, Fintype.card_pos⟩)
+    (hentry : ∀ i j : Fin d, |(Sig - (ε ^ 2) • C_T) i j| ≤ C_entry * |ε| ^ 3) :
+    |covMatrixVFTLE Sig T_r - momentVFTLE ε C_T T_r| ≤
+      (T_r⁻¹ * ((d : ℝ) * C_entry) / c) * ε := by
+  let K_eig : ℝ := (d : ℝ) * C_entry
+  have hε1 : |ε| ≤ 1 := by rw [abs_of_pos hε_pos]; exact hε_le.trans (min_le_left _ _)
+  have hε2C : ((ε ^ 2) • C_T).IsHermitian := by
+    rw [Matrix.isHermitian_iff_isSymm, Matrix.IsSymm, Matrix.transpose_smul,
+      (Matrix.isHermitian_iff_isSymm.mp hC).eq]
+  have heig_pert : |hSig.eigenvalues₀ ⟨0, Fintype.card_pos⟩ -
+      hε2C.eigenvalues₀ ⟨0, Fintype.card_pos⟩| ≤ K_eig * ε ^ 3 := by
+    have h1 := Matrix.IsHermitian.abs_eigenvalues₀_sub_le_of_entry_le hSig hε2C
+      (ε := C_entry * |ε| ^ 3)
+      (fun i j ↦ by rw [Real.norm_eq_abs]; simpa only [Matrix.sub_apply] using hentry i j)
+      ⟨0, Fintype.card_pos⟩
+    exact h1.trans_eq (by rw [Fintype.card_fin, abs_of_pos hε_pos]; dsimp only [K_eig]; ring)
+  have heig_scale : hε2C.eigenvalues₀ ⟨0, Fintype.card_pos⟩ =
+      ε ^ 2 * hC.eigenvalues₀ ⟨0, Fintype.card_pos⟩ :=
+    eigenvalues₀_zero_smul_of_nonneg hC (sq_nonneg ε) hε2C
+  rw [heig_scale] at heig_pert
+  have hε_small : K_eig * ε ≤ c / 2 := by
+    have h1 : ε ≤ c / (2 * (K_eig + 1)) := hε_le.trans (min_le_right _ _)
+    have h3 : (K_eig + 1) * ε ≤ c / 2 := by
+      have hne : K_eig + 1 ≠ 0 := by positivity
+      calc (K_eig + 1) * ε ≤ (K_eig + 1) * (c / (2 * (K_eig + 1))) :=
+            mul_le_mul_of_nonneg_left h1 (by positivity)
+        _ = c / 2 := by field_simp
+    nlinarith
+  have hpert_half : K_eig * ε ^ 3 ≤ (c / 2) * ε ^ 2 := by
+    calc K_eig * ε ^ 3 = (K_eig * ε) * ε ^ 2 := by ring
+      _ ≤ (c / 2) * ε ^ 2 := mul_le_mul_of_nonneg_right hε_small (sq_nonneg ε)
+  have hlower_Sig : (c / 2) * ε ^ 2 ≤ hSig.eigenvalues₀ ⟨0, Fintype.card_pos⟩ := by
+    have hlo := (abs_le.mp heig_pert).1
+    have hc_le : c * ε ^ 2 ≤ ε ^ 2 * hC.eigenvalues₀ ⟨0, Fintype.card_pos⟩ := by nlinarith
+    linarith
+  have hlower_C : (c / 2) * ε ^ 2 ≤ ε ^ 2 * hC.eigenvalues₀ ⟨0, Fintype.card_pos⟩ := by
+    nlinarith [sq_pos_of_pos hε_pos]
+  have hlog_pert :=
+    abs_log_sub_log_le_of_ge (by positivity : 0 < (c / 2) * ε ^ 2) hlower_Sig hlower_C
+  rw [covMatrixVFTLE_eq_of_isHermitian hSig T_r,
+    momentVFTLE_def, covMatrixVFTLE_eq_of_isHermitian hε2C T_r, heig_scale,
+    Real.log_sqrt ((by positivity : (0 : ℝ) ≤ (c / 2) * ε ^ 2).trans hlower_Sig),
+    Real.log_sqrt ((by positivity : (0 : ℝ) ≤ (c / 2) * ε ^ 2).trans hlower_C),
+    abs_of_pos hT_pos]
+  have halg : T_r⁻¹ * (Real.log (hSig.eigenvalues₀ ⟨0, Fintype.card_pos⟩) / 2) -
+      T_r⁻¹ * (Real.log (ε ^ 2 * hC.eigenvalues₀ ⟨0, Fintype.card_pos⟩) / 2) =
+      (T_r⁻¹ / 2) * (Real.log (hSig.eigenvalues₀ ⟨0, Fintype.card_pos⟩) -
+        Real.log (ε ^ 2 * hC.eigenvalues₀ ⟨0, Fintype.card_pos⟩)) := by ring
+  rw [halg, abs_mul, abs_of_pos (by positivity : 0 < T_r⁻¹ / 2)]
+  calc (T_r⁻¹ / 2) * |Real.log (hSig.eigenvalues₀ ⟨0, Fintype.card_pos⟩) -
+          Real.log (ε ^ 2 * hC.eigenvalues₀ ⟨0, Fintype.card_pos⟩)|
+      ≤ (T_r⁻¹ / 2) * (((c / 2) * ε ^ 2)⁻¹ *
+          |hSig.eigenvalues₀ ⟨0, Fintype.card_pos⟩ -
+            ε ^ 2 * hC.eigenvalues₀ ⟨0, Fintype.card_pos⟩|) :=
+        mul_le_mul_of_nonneg_left hlog_pert (by positivity)
+    _ ≤ (T_r⁻¹ / 2) * (((c / 2) * ε ^ 2)⁻¹ * (K_eig * ε ^ 3)) :=
+        mul_le_mul_of_nonneg_left (mul_le_mul_of_nonneg_left heig_pert (by positivity))
+          (by positivity)
+    _ = (T_r⁻¹ * K_eig / c) * ε := by
+        have hT_ne : T_r ≠ 0 := hT_pos.ne'
+        have hc_ne : c ≠ 0 := hc.ne'
+        have hε_ne : ε ≠ 0 := hε_pos.ne'
+        field_simp
+
+/-- **Corollary 3.10 — Consistency of moment-based vFTLE**: under Assumption 3.8, if `0 < T` and
+`c > 0`, there exist uniform `ε₀ > 0` and `C_vftle ≥ 0` (independent of `x₀`) such that
+`|v_0^T(x₀) - μ_0^T(x₀)| ≤ C_vftle * ε` for every `x₀` satisfying `λ_max(C_T(x₀)) ≥ c` and every
+`ε ∈ (0, ε₀]`. -/
 theorem covMatrixVFTLE_smallNoise_sub_momentVFTLE_le [NeZero d]
     {Ω : Type*} {mΩ : MeasurableSpace Ω} {ℱ : Filtration ℝ≥0 mΩ}
     {W : Fin m → ℝ≥0 → Ω → ℝ} {P : Measure Ω}
@@ -625,73 +980,82 @@ theorem covMatrixVFTLE_smallNoise_sub_momentVFTLE_le [NeZero d]
   obtain ⟨C_entry, hCe_nn, hentry⟩ :=
     abs_entry_covMatrix_smallNoise_sub_charCovSol_le hW_cont hdata
   let K_eig : ℝ := (d : ℝ) * C_entry
-  let ε₀ : ℝ := min 1 (c / (2 * (K_eig + 1)))
-  let C_vftle : ℝ := (T : ℝ)⁻¹ * K_eig / c
-  refine ⟨ε₀, lt_min zero_lt_one (div_pos hc (by positivity)), C_vftle, by positivity,
-    fun x₀ hC_eig {ε} hε {Xε} hXε ↦ ?_⟩
-  have hε_pos : 0 < ε := hε.1
-  have hε1 : |ε| ≤ 1 := by rw [abs_of_pos hε_pos]; exact hε.2.trans (min_le_left _ _)
-  let C_T := charCovSol u B 0 (T : ℝ) T.coe_nonneg 0 0 x₀ (T : ℝ)
-  let hC := isHermitian_charCovSol u B 0 (T : ℝ) T.coe_nonneg 0 Matrix.isSymm_zero x₀ (T : ℝ)
-  let hSig := TauCeti.isHermitian_covMatrix (P.map (Xε T))
-  have hε2C : ((ε ^ 2) • C_T).IsHermitian := by
-    rw [Matrix.isHermitian_iff_isSymm, Matrix.IsSymm, Matrix.transpose_smul,
-      (Matrix.isHermitian_iff_isSymm.mp hC).eq]
-  have heig_pert : |hSig.eigenvalues₀ ⟨0, Fintype.card_pos⟩ -
-      hε2C.eigenvalues₀ ⟨0, Fintype.card_pos⟩| ≤ K_eig * ε ^ 3 := by
-    have h1 := Matrix.IsHermitian.abs_eigenvalues₀_sub_le_of_entry_le hSig hε2C
-      (ε := C_entry * |ε| ^ 3)
-      (fun i j ↦ by
-        rw [Real.norm_eq_abs]; simpa only [Matrix.sub_apply] using hentry x₀ hε1 hXε i j)
-      ⟨0, Fintype.card_pos⟩
-    exact h1.trans_eq (by rw [Fintype.card_fin, abs_of_pos hε_pos]; dsimp only [K_eig]; ring)
-  have heig_scale : hε2C.eigenvalues₀ ⟨0, Fintype.card_pos⟩ =
-      ε ^ 2 * hC.eigenvalues₀ ⟨0, Fintype.card_pos⟩ :=
-    eigenvalues₀_zero_smul_of_nonneg hC (sq_nonneg ε) hε2C
-  rw [heig_scale] at heig_pert
-  have hε_small : K_eig * ε ≤ c / 2 := by
-    have h1 : ε ≤ c / (2 * (K_eig + 1)) := hε.2.trans (min_le_right _ _)
-    have h3 : (K_eig + 1) * ε ≤ c / 2 := by
-      have hne : K_eig + 1 ≠ 0 := by positivity
-      calc (K_eig + 1) * ε ≤ (K_eig + 1) * (c / (2 * (K_eig + 1))) :=
-            mul_le_mul_of_nonneg_left h1 (by positivity)
-        _ = c / 2 := by field_simp
-    nlinarith
-  have hpert_half : K_eig * ε ^ 3 ≤ (c / 2) * ε ^ 2 := by
-    calc K_eig * ε ^ 3 = (K_eig * ε) * ε ^ 2 := by ring
-      _ ≤ (c / 2) * ε ^ 2 := mul_le_mul_of_nonneg_right hε_small (sq_nonneg ε)
-  have hlower_Sig : (c / 2) * ε ^ 2 ≤ hSig.eigenvalues₀ ⟨0, Fintype.card_pos⟩ := by
-    have hlo := (abs_le.mp heig_pert).1
-    have hc_le : c * ε ^ 2 ≤ ε ^ 2 * hC.eigenvalues₀ ⟨0, Fintype.card_pos⟩ := by nlinarith
-    linarith
-  have hlower_C : (c / 2) * ε ^ 2 ≤ ε ^ 2 * hC.eigenvalues₀ ⟨0, Fintype.card_pos⟩ := by
-    nlinarith [sq_pos_of_pos hε_pos]
-  have hlog_pert :=
-    abs_log_sub_log_le_of_ge (by positivity : 0 < (c / 2) * ε ^ 2) hlower_Sig hlower_C
-  rw [covMatrixVFTLE_eq_of_isHermitian hSig (T : ℝ),
-    momentVFTLE_def, covMatrixVFTLE_eq_of_isHermitian hε2C (T : ℝ), heig_scale,
-    Real.log_sqrt ((by positivity : (0 : ℝ) ≤ (c / 2) * ε ^ 2).trans hlower_Sig),
-    Real.log_sqrt ((by positivity : (0 : ℝ) ≤ (c / 2) * ε ^ 2).trans hlower_C),
-    abs_of_pos hT_pos]
-  have halg : (T : ℝ)⁻¹ * (Real.log (hSig.eigenvalues₀ ⟨0, Fintype.card_pos⟩) / 2) -
-      (T : ℝ)⁻¹ * (Real.log (ε ^ 2 * hC.eigenvalues₀ ⟨0, Fintype.card_pos⟩) / 2) =
-      ((T : ℝ)⁻¹ / 2) * (Real.log (hSig.eigenvalues₀ ⟨0, Fintype.card_pos⟩) -
-        Real.log (ε ^ 2 * hC.eigenvalues₀ ⟨0, Fintype.card_pos⟩)) := by ring
-  rw [halg, abs_mul, abs_of_pos (by positivity : 0 < (T : ℝ)⁻¹ / 2)]
-  calc ((T : ℝ)⁻¹ / 2) * |Real.log (hSig.eigenvalues₀ ⟨0, Fintype.card_pos⟩) -
-          Real.log (ε ^ 2 * hC.eigenvalues₀ ⟨0, Fintype.card_pos⟩)|
-      ≤ ((T : ℝ)⁻¹ / 2) * (((c / 2) * ε ^ 2)⁻¹ *
-          |hSig.eigenvalues₀ ⟨0, Fintype.card_pos⟩ -
-            ε ^ 2 * hC.eigenvalues₀ ⟨0, Fintype.card_pos⟩|) :=
-        mul_le_mul_of_nonneg_left hlog_pert (by positivity)
-    _ ≤ ((T : ℝ)⁻¹ / 2) * (((c / 2) * ε ^ 2)⁻¹ * (K_eig * ε ^ 3)) :=
-        mul_le_mul_of_nonneg_left (mul_le_mul_of_nonneg_left heig_pert (by positivity))
-          (by positivity)
-    _ = C_vftle * ε := by
-        have hT_ne : (T : ℝ) ≠ 0 := hT_pos.ne'
-        have hc_ne : c ≠ 0 := hc.ne'
-        have hε_ne : ε ≠ 0 := hε_pos.ne'
-        dsimp only [C_vftle]; field_simp
+  refine ⟨min 1 (c / (2 * (K_eig + 1))), lt_min zero_lt_one (div_pos hc (by positivity)),
+    (T : ℝ)⁻¹ * K_eig / c, by positivity, fun x₀ hC_eig {ε} hε {Xε} hXε ↦ ?_⟩
+  have hε1 : |ε| ≤ 1 := by rw [abs_of_pos hε.1]; exact hε.2.trans (min_le_left _ _)
+  exact abs_covMatrixVFTLE_sub_momentVFTLE_of_entry_bound hT_pos hc hCe_nn hε.1 hε.2
+    (TauCeti.isHermitian_covMatrix (P.map (Xε T)))
+    (isHermitian_charCovSol u B 0 (T : ℝ) T.coe_nonneg 0 Matrix.isSymm_zero x₀ (T : ℝ))
+    hC_eig (fun i j ↦ hentry x₀ hε1 hXε i j)
+
+/-- **Corollary 3.10 — Domain-local consistency of moment-based vFTLE (uniform on compact sets)**
+(Assumption 3.8). -/
+theorem covMatrixVFTLE_smallNoise_sub_momentVFTLE_le_onCompact [NeZero d]
+    {Ω₀ : Type*} {mΩ : MeasurableSpace Ω₀} {ℱ : Filtration ℝ≥0 mΩ}
+    {W : Fin m → ℝ≥0 → Ω₀ → ℝ} {P : Measure Ω₀}
+    {hW : IsFilteredIndepPreBrownian ℱ W P}
+    (hW_cont : ∀ k, ∀ᵐ ω ∂P, Continuous (fun t ↦ W k t ω))
+    {Ω : Set (EuclideanSpace ℝ (Fin d))}
+    {u : EuclideanSpace ℝ (Fin d) → ℝ → EuclideanSpace ℝ (Fin d)}
+    {B : EuclideanSpace ℝ (Fin d) → ℝ → Matrix (Fin d) (Fin m) ℝ} {T : ℝ≥0}
+    (hdata : DomainSmoothSmallNoiseFlowData d m Ω u B (T : ℝ))
+    {C_lin : ℝ} (hlin : HasLinearGrowthOn u B (T : ℝ) C_lin)
+    {K : Set (EuclideanSpace ℝ (Fin d))} (hK : IsCompact K) (hKΩ : K ⊆ Ω)
+    (hT_pos : 0 < (T : ℝ)) {c : ℝ} (hc : 0 < c) :
+    ∃ ε₀ > 0, ∃ C_vftle : ℝ, 0 ≤ C_vftle ∧
+      ∀ (x₀ : EuclideanSpace ℝ (Fin d)) (γ : ℝ → EuclideanSpace ℝ (Fin d)),
+        IsLocalDetTrajectory Ω u (T : ℝ) x₀ γ →
+        γ '' Icc 0 (T : ℝ) ⊆ K →
+        c ≤ (isHermitian_charCovSol u B 0 (T : ℝ) T.coe_nonneg 0 Matrix.isSymm_zero x₀
+          (T : ℝ)).eigenvalues₀ ⟨0, Fintype.card_pos⟩ →
+        ∀ {ε : ℝ}, ε ∈ Set.Ioc 0 ε₀ →
+        ∀ {Xε : ℝ≥0 → Ω₀ → EuclideanSpace ℝ (Fin d)},
+          IsMultiSDESolution ℱ W P hW x₀ (smallNoiseDrift u T) (smallNoiseDiff B T ε) Xε →
+          |covMatrixVFTLE (TauCeti.covMatrix (P.map (Xε T))) (T : ℝ) -
+            momentVFTLE ε (charCovSol u B 0 (T : ℝ) T.coe_nonneg 0 0 x₀ (T : ℝ)) (T : ℝ)| ≤
+            C_vftle * ε := by
+  obtain ⟨C_entry, hCe_nn, hentry⟩ :=
+    abs_entry_covMatrix_smallNoise_sub_charCovSol_le_onCompact hW_cont hdata hlin hK hKΩ
+  let K_eig : ℝ := (d : ℝ) * C_entry
+  refine ⟨min 1 (c / (2 * (K_eig + 1))), lt_min zero_lt_one (div_pos hc (by positivity)),
+    (T : ℝ)⁻¹ * K_eig / c, by positivity, fun x₀ γ hγ hγK hC_eig {ε} hε {Xε} hXε ↦ ?_⟩
+  have hε1 : |ε| ≤ 1 := by rw [abs_of_pos hε.1]; exact hε.2.trans (min_le_left _ _)
+  exact abs_covMatrixVFTLE_sub_momentVFTLE_of_entry_bound hT_pos hc hCe_nn hε.1 hε.2
+    (TauCeti.isHermitian_covMatrix (P.map (Xε T)))
+    (isHermitian_charCovSol u B 0 (T : ℝ) T.coe_nonneg 0 Matrix.isSymm_zero x₀ (T : ℝ))
+    hC_eig (fun i j ↦ hentry x₀ γ hγ hγK hε1 hXε i j)
+
+/-- **Corollary 3.10 — Pointwise domain-local consistency of moment-based vFTLE**
+(Assumption 3.8). -/
+theorem covMatrixVFTLE_smallNoise_sub_momentVFTLE_le_onDomain [NeZero d]
+    {Ω₀ : Type*} {mΩ : MeasurableSpace Ω₀} {ℱ : Filtration ℝ≥0 mΩ}
+    {W : Fin m → ℝ≥0 → Ω₀ → ℝ} {P : Measure Ω₀}
+    {hW : IsFilteredIndepPreBrownian ℱ W P}
+    (hW_cont : ∀ k, ∀ᵐ ω ∂P, Continuous (fun t ↦ W k t ω))
+    {Ω : Set (EuclideanSpace ℝ (Fin d))}
+    {u : EuclideanSpace ℝ (Fin d) → ℝ → EuclideanSpace ℝ (Fin d)}
+    {B : EuclideanSpace ℝ (Fin d) → ℝ → Matrix (Fin d) (Fin m) ℝ} {T : ℝ≥0}
+    (hdata : DomainSmoothSmallNoiseFlowData d m Ω u B (T : ℝ))
+    {C_lin : ℝ} (hlin : HasLinearGrowthOn u B (T : ℝ) C_lin)
+    {x₀ : EuclideanSpace ℝ (Fin d)} {γ : ℝ → EuclideanSpace ℝ (Fin d)}
+    (hγ : IsLocalDetTrajectory Ω u (T : ℝ) x₀ γ)
+    (hT_pos : 0 < (T : ℝ)) {c : ℝ} (hc : 0 < c)
+    (hC_eig : c ≤ (isHermitian_charCovSol u B 0 (T : ℝ) T.coe_nonneg 0 Matrix.isSymm_zero x₀
+      (T : ℝ)).eigenvalues₀ ⟨0, Fintype.card_pos⟩) :
+    ∃ ε₀ > 0, ∃ C_vftle : ℝ, 0 ≤ C_vftle ∧
+      ∀ {ε : ℝ}, ε ∈ Set.Ioc 0 ε₀ →
+      ∀ {Xε : ℝ≥0 → Ω₀ → EuclideanSpace ℝ (Fin d)},
+        IsMultiSDESolution ℱ W P hW x₀ (smallNoiseDrift u T) (smallNoiseDiff B T ε) Xε →
+        |covMatrixVFTLE (TauCeti.covMatrix (P.map (Xε T))) (T : ℝ) -
+          momentVFTLE ε (charCovSol u B 0 (T : ℝ) T.coe_nonneg 0 0 x₀ (T : ℝ)) (T : ℝ)| ≤
+          C_vftle * ε := by
+  have hγ' := isLocalDetTrajectory_iff.mp hγ
+  have hK : IsCompact (γ '' Icc 0 (T : ℝ)) := isCompact_Icc.image_of_continuousOn hγ'.2.1
+  have hKΩ : γ '' Icc 0 (T : ℝ) ⊆ Ω := by
+    rintro _ ⟨t, ht, rfl⟩; exact interior_subset (hγ'.2.2.1 t ht)
+  obtain ⟨ε₀, hε₀, C_vftle, hC_nn, hbound⟩ :=
+    covMatrixVFTLE_smallNoise_sub_momentVFTLE_le_onCompact hW_cont hdata hlin hK hKΩ hT_pos hc
+  exact ⟨ε₀, hε₀, C_vftle, hC_nn, fun {ε} hε {Xε} hXε ↦ hbound x₀ γ hγ Subset.rfl hC_eig hε hXε⟩
 
 end VFTLEConsistency
 
@@ -840,21 +1204,21 @@ theorem exists_smoothSmallNoise_consistency_witness :
         have h0 : (fun p : ℝ × EuclideanSpace ℝ (Fin 1) ↦
             fderiv ℝ (fun x ↦ u x p.1) p.2) = 0 := by ext p v; simp [u]
         rw [h0]; exact continuousOn_const
-      K_u := 0
-      K_u_nonneg := le_rfl
+      Ku := 0
+      Ku_nonneg := le_rfl
       fderiv_u_norm_le := fun x τ _ ↦ by simp [u]
-      M_u := 0
-      M_u_nonneg := le_rfl
+      Mu := 0
+      Mu_nonneg := le_rfl
       second_fderiv_u_norm_le := fun x τ _ ↦ by
         have h0 : (fun z ↦ fderiv ℝ (fun w ↦ u w τ) z) = 0 := by ext z v; simp [u]
         simp [h0]
       B_continuousOn := continuousOn_const
-      B_max := 1
-      B_max_nonneg := zero_le_one
+      Bmax := 1
+      Bmax_nonneg := zero_le_one
       B_entry_le := fun _ _ _ i k ↦ by
         rw [Fin.eq_zero i, Fin.eq_zero k]; simp [B]
-      L_B := 0
-      L_B_nonneg := le_rfl
+      LB := 0
+      LB_nonneg := le_rfl
       B_entry_lip := fun _ _ _ i k ↦ by simp [B] }
   have hsol : ∀ ε : ℝ, ∃ Xε : ℝ≥0 → Ω → EuclideanSpace ℝ (Fin 1),
       IsMultiSDESolution ℱ W P hW x₀ (smallNoiseDrift u 1) (smallNoiseDiff B 1 ε) Xε := fun ε ↦

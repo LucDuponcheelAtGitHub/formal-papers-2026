@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Takuma Byakuno, "An isometric embedding of
    the space of non-increasing sequences with non-negative terms into the Gromov-Hausdorff
-   space", arXiv:2610.34727, https://arxiv.org/abs/2610.34727. Original paper copyright (c) 2026
+   space", arXiv:2610.34727v1, https://arxiv.org/abs/2610.34727. Original paper copyright (c) 2026
    the author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/),
    provided without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
    Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
@@ -13,7 +13,7 @@ module
 public import Papers.arxiv_2610_34727.Defs
 
 /-!
-# Combinatorial and Rearrangement Lemmas for `arXiv:2610.34727`
+# Combinatorial and Rearrangement Lemmas for `arXiv:2610.34727v1`
 
 Formalizes the finite power-set correspondence lemma (Lemma 3.1), the two-element
 antitone swap inequality (Lemma 3.2), the permutation rearrangement inequality (Lemma 3.3),
@@ -34,6 +34,9 @@ and the minimum-monotone enumeration of $\mathfrak{P}_n^* = \mathfrak{P}_n \setm
   $\sup_k |c_k - d_k| \le \sup_k |c_k - d_{\sigma(k)}|$ for antitone tuples.
 - `Papers.arxiv_2610_34727.exists_min_monotone_equiv`: enumeration $i : \mathfrak{P}_n^*
   \simeq [M]$ making $k \mapsto \min(i^{-1}(k))$ monotone.
+- `Papers.arxiv_2610_34727.not_exists_strict_min_equiv_two`,
+  `Papers.arxiv_2610_34727.not_exists_strict_min_equiv_of_two_le`: refutation of strict minimum
+  ordering for $n = 2$ and all $n \ge 2$.
 
 ## Source correspondence
 
@@ -45,9 +48,9 @@ and the minimum-monotone enumeration of $\mathfrak{P}_n^* = \mathfrak{P}_n \setm
 
 - In `ell2GHsp_20261026.tex`, line 324 states strict inequality $\min i^{-1}(m_0) <
   \min i^{-1}(m_1)$ for $m_0 < m_1$; for $n \ge 2$ distinct nonempty subsets of $[n]$ can share
-  the same minimum, so `exists_min_monotone_equiv` proves weak monotonicity $m_0 \le m_1 \implies
-  \min i^{-1}(m_0) \le \min i^{-1}(m_1)$, which suffices for $(a_{\min i^{-1}(k)})_{k \in [M]}
-  \in \overline{\mathbb{R}^M_+}$.
+  the same minimum (`not_exists_strict_min_equiv_of_two_le`), so `exists_min_monotone_equiv`
+  proves weak monotonicity $m_0 \le m_1 \implies \min i^{-1}(m_0) \le \min i^{-1}(m_1)$, which
+  suffices for $(a_{\min i^{-1}(k)})_{k \in [M]} \in \overline{\mathbb{R}^M_+}$.
 -/
 
 public section
@@ -365,6 +368,35 @@ theorem not_exists_strict_min_equiv_two :
   have h2 : ((i.symm m₂).minElem : ℕ) < 2 := (i.symm m₂).minElem.2
   change ((i.symm m₀).minElem : ℕ) < ((i.symm m₁).minElem : ℕ) at h01
   change ((i.symm m₁).minElem : ℕ) < ((i.symm m₂).minElem : ℕ) at h12
+  omega
+
+/-- General counterexample for all $n \ge 2$ (`ell2GHsp_20261026.tex`, line 324): since
+$|\mathfrak{P}_n^*| = 2^n - 1 > n$ for $n \ge 2$ while minima lie in $[n]$, no bijection
+$i : \mathfrak{P}_n^* \simeq [M]$ satisfies $m_0 < m_1 \implies \min(i^{-1}(m_0)) <
+\min(i^{-1}(m_1))$. -/
+theorem not_exists_strict_min_equiv_of_two_le {n : ℕ} (hn : 2 ≤ n) :
+    ¬ ∃ i : NonemptyFinSubset n ≃ Fin (Fintype.card (NonemptyFinSubset n)),
+      ∀ m₀ m₁ : Fin (Fintype.card (NonemptyFinSubset n)),
+        m₀ < m₁ → (i.symm m₀).minElem < (i.symm m₁).minElem := by
+  rintro ⟨i, hi⟩
+  let f : Fin (Fintype.card (NonemptyFinSubset n)) → Fin n := fun m ↦ (i.symm m).minElem
+  have hf_strict : StrictMono f := fun _ _ h ↦ hi _ _ h
+  have hle : Fintype.card (Fin (Fintype.card (NonemptyFinSubset n))) ≤ Fintype.card (Fin n) :=
+    Fintype.card_le_of_injective f hf_strict.injective
+  rw [Fintype.card_fin, Fintype.card_fin, card_nonemptyFinSubset n] at hle
+  have hpow : ∀ m : ℕ, 2 ≤ m → m + 1 < 2 ^ m := by
+    intro m hm
+    induction m with
+    | zero => omega
+    | succ k ih =>
+      rcases eq_or_lt_of_le hm with hk | hk
+      · have hk1 : k = 1 := by omega
+        subst hk1
+        norm_num
+      · have ihk := ih (by omega)
+        rw [Nat.pow_succ]
+        omega
+  have hlt := hpow n hn
   omega
 
 end Papers.arxiv_2610_34727

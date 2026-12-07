@@ -22,7 +22,7 @@ import Mathlib.MeasureTheory.Integral.IntervalIntegral.FundThmCalculus
 # Special Keyhole-Lens Contour $\Gamma_\delta$: Jordan and Angular Properties
 
 This module formalizes Definition 10 (`def:contour`), Lemma 11 (`lem:jordan`), and Lemma 12
-(`lem:angular`) in Section 6 (lines 875–1017) of Hernández, Mateu, and Prat (`arXiv:2610.20489v1`):
+(`lem:angular`) in Section 6 (lines 875–1017) of Hernández, Mateu, and Prat (`arXiv:2610.20489v3`):
 
 * Fixed entry angle $\varphi_0 = \arctan(1/2) \in (0, \pi/4)$, threshold $M_0 = 2 + \sqrt{5}$, and
   side-entry parameter $s_\delta = 2\delta / \sqrt{5}$.
@@ -37,7 +37,7 @@ This module formalizes Definition 10 (`def:contour`), Lemma 11 (`lem:jordan`), a
   $M(\lambda) \le M_0 = 2 + \sqrt{5}$ for all $\lambda \in \Gamma_\delta$.
 -/
 
-@[expose] public section
+public section
 
 open Filter MeasureTheory Metric Set Topology
 open scoped ENNReal NNReal RealInnerProductSpace
@@ -47,13 +47,13 @@ namespace Papers.arxiv_2610_20489
 /-! ### 1. Constants and Six Pieces of $\Gamma_\delta$ (Definition 10 `def:contour`) -/
 
 /-- Fixed entry angle $\varphi_0 = \arctan(1/2) \in (0, \pi/4)$ (Section 6, line 875). -/
-noncomputable def phi0 : ℝ := Real.arctan (1 / 2)
+@[expose] noncomputable def phi0 : ℝ := Real.arctan (1 / 2)
 
 /-- Fixed Lipschitz threshold $M_0 = \cot(\varphi_0 / 2) = 2 + \sqrt{5}$ (Section 6, line 881). -/
-noncomputable def M0 : ℝ := 2 + Real.sqrt 5
+@[expose] noncomputable def M0 : ℝ := 2 + Real.sqrt 5
 
 /-- Side-entry parameter $s_\delta = \frac{2\delta}{\sqrt{5}}$ (Section 6, line 883). -/
-noncomputable def sDelta (δ : ℝ) : ℝ := 2 * δ / Real.sqrt 5
+@[expose] noncomputable def sDelta (δ : ℝ) : ℝ := 2 * δ / Real.sqrt 5
 
 theorem sDelta_def (δ : ℝ) : sDelta δ = 2 * δ / Real.sqrt 5 := rfl
 
@@ -154,7 +154,7 @@ private lemma hasDerivAt_ofReal (x : ℝ) :
   simpa using (hasDerivAt_id x).smul_const (1 : ℂ)
 
 /-- Right circular arc $\mathcal{A}_R$ of $\Gamma_\delta$ (Definition 10, item 1). -/
-noncomputable def pieceAR (δ : ℝ) : SmoothCurvePiece where
+@[expose] noncomputable def pieceAR (δ : ℝ) : SmoothCurvePiece where
   a := -(Real.pi - phi0)
   b := Real.pi - phi0
   hab := by linarith [phi0_lt_pi_div_four, Real.pi_pos]
@@ -168,7 +168,7 @@ noncomputable def pieceAR (δ : ℝ) : SmoothCurvePiece where
   contDeriv := by fun_prop
 
 /-- Upper right straight segment $\Sigma_R^+$ of $\Gamma_\delta$ (Definition 10, item 2). -/
-noncomputable def pieceSigmaRPlus (δ : ℝ) (hδ1 : δ ≤ 1 / 2) : SmoothCurvePiece where
+@[expose] noncomputable def pieceSigmaRPlus (δ : ℝ) (hδ1 : δ ≤ 1 / 2) : SmoothCurvePiece where
   a := sDelta δ
   b := 1
   hab := sDelta_le_one hδ1
@@ -185,7 +185,7 @@ noncomputable def pieceSigmaRPlus (δ : ℝ) (hδ1 : δ ≤ 1 / 2) : SmoothCurve
   contDeriv := continuousOn_const
 
 /-- Upper left straight segment $\Sigma_L^+$ of $\Gamma_\delta$ (Definition 10, item 3). -/
-noncomputable def pieceSigmaLPlus (δ : ℝ) (hδ1 : δ ≤ 1 / 2) : SmoothCurvePiece where
+@[expose] noncomputable def pieceSigmaLPlus (δ : ℝ) (hδ1 : δ ≤ 1 / 2) : SmoothCurvePiece where
   a := -1
   b := -sDelta δ
   hab := neg_le_neg (sDelta_le_one hδ1)
@@ -205,7 +205,7 @@ noncomputable def pieceSigmaLPlus (δ : ℝ) (hδ1 : δ ≤ 1 / 2) : SmoothCurve
   contDeriv := continuousOn_const
 
 /-- Left circular arc $\mathcal{A}_L$ of $\Gamma_\delta$ (Definition 10, item 4). -/
-noncomputable def pieceAL (δ : ℝ) : SmoothCurvePiece where
+@[expose] noncomputable def pieceAL (δ : ℝ) : SmoothCurvePiece where
   a := phi0
   b := 2 * Real.pi - phi0
   hab := by linarith [phi0_lt_pi_div_four, Real.pi_pos]
@@ -219,7 +219,7 @@ noncomputable def pieceAL (δ : ℝ) : SmoothCurvePiece where
   contDeriv := by fun_prop
 
 /-- Lower left straight segment $\Sigma_L^-$ of $\Gamma_\delta$ (Definition 10, item 5). -/
-noncomputable def pieceSigmaLMinus (δ : ℝ) (hδ1 : δ ≤ 1 / 2) : SmoothCurvePiece where
+@[expose] noncomputable def pieceSigmaLMinus (δ : ℝ) (hδ1 : δ ≤ 1 / 2) : SmoothCurvePiece where
   a := sDelta δ
   b := 1
   hab := sDelta_le_one hδ1
@@ -236,7 +236,7 @@ noncomputable def pieceSigmaLMinus (δ : ℝ) (hδ1 : δ ≤ 1 / 2) : SmoothCurv
   contDeriv := continuousOn_const
 
 /-- Lower right straight segment $\Sigma_R^-$ of $\Gamma_\delta$ (Definition 10, item 6). -/
-noncomputable def pieceSigmaRMinus (δ : ℝ) (hδ1 : δ ≤ 1 / 2) : SmoothCurvePiece where
+@[expose] noncomputable def pieceSigmaRMinus (δ : ℝ) (hδ1 : δ ≤ 1 / 2) : SmoothCurvePiece where
   a := -1
   b := -sDelta δ
   hab := neg_le_neg (sDelta_le_one hδ1)
@@ -312,7 +312,7 @@ theorem pieceSigmaRMinus_gamma' (δ : ℝ) (hδ1 : δ ≤ 1 / 2) (u : ℝ) :
 /-- **Definition 10 (`def:contour`)**: The six-piece positively oriented piecewise $C^1$ contour
 $\Gamma_\delta$ for $0 < \delta \le 1/2$, joining $\mathcal{A}_R$, $\Sigma_R^+$, $\Sigma_L^+$,
 $\mathcal{A}_L$, $\Sigma_L^-$, and $\Sigma_R^-$. -/
-noncomputable def specialContour (δ : ℝ) (hδ1 : δ ≤ 1 / 2) : PiecewiseC1Contour where
+@[expose] noncomputable def specialContour (δ : ℝ) (hδ1 : δ ≤ 1 / 2) : PiecewiseC1Contour where
   pieces :=
     [pieceAR δ, pieceSigmaRPlus δ hδ1, pieceSigmaLPlus δ hδ1,
      pieceAL δ, pieceSigmaLMinus δ hδ1, pieceSigmaRMinus δ hδ1]

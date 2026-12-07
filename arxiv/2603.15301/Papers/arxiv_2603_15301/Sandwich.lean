@@ -21,7 +21,7 @@ public import Papers.arxiv_2603_15301.Defs
 
 This module formalizes the scalar Cauchy–Schwarz lemma, the Fefferman–de la
 Llave ball-localized exchange inequality, and Theorem 1
-(`\label{Energie-ca}` / `\label{eq:ungleichung}`) of Siedentop (`arXiv:2603.15301v1`), proving
+(Equation (11)) of Siedentop (`arXiv:2603.15301v1`), proving
 that on admissible fermionic one-body density matrices $\gamma \in \mathfrak{Q}$,
 $$\mathcal{E}^{\mathrm{M}}(\gamma) \le \mathcal{E}^{\mathrm{CA}}(\gamma)
   \le \mathcal{E}^{\mathrm{HF}}(\gamma)$$
@@ -47,7 +47,7 @@ All results in this module are proved strictly under standard Lean axioms (`prop
   `Papers.arxiv_2603_15301.csanyiAriasEnergy_sandwich`:
   atomic sandwich inequalities $\mathcal{E}_Z^{\mathrm{M}}(\gamma) \le
   \mathcal{E}_Z^{\mathrm{CA}}(\gamma) \le \mathcal{E}_Z^{\mathrm{HF}}(\gamma)$
-  (`\label{Energie-ca}` / `\label{eq:ungleichung}`).
+  (Theorem 1, Equation (11)).
 * `Papers.arxiv_2603_15301.generalCsanyiAriasEnergy_le_generalHartreeFockEnergy`,
   `Papers.arxiv_2603_15301.generalMullerEnergy_le_generalCsanyiAriasEnergy`,
   `Papers.arxiv_2603_15301.generalCsanyiAriasEnergy_sandwich`,
@@ -187,7 +187,7 @@ private lemma measurable_ballIndicator_weighted {q : ℕ}
       (Measurable.lintegral_prod_right' hm_rz)
   exact ⟨w, hw_meas, hw_nn, hw_ae, hm_r, hm_z⟩
 
-/-- **Ball-localized exchange inequality** (`\label{eq:aequiungleichung}`, extended-real form):
+/-- **Ball-localized exchange inequality** (Equation (12), extended-real form):
 for every positive trace-class fermionic contraction $0 \le \gamma \le 1$,
 $$X[\gamma] + X[\sqrt{\gamma(1 - \gamma)}] \le X[\sqrt{\gamma}].$$ -/
 theorem exchangeEnergyENorm_add_posSqrt_comp_one_sub_le {q : ℕ}
@@ -349,7 +349,7 @@ end ExchangeInequality
 
 section SandwichTheorems
 
-/-- Upper bound of Theorem 1 (`\label{Energie-ca}` / `\label{eq:ungleichung}`): for every
+/-- Upper bound of Theorem 1 (Equation (11)): for every
 operator `γ`, $\mathcal{E}_Z^{\mathrm{CA}}(\gamma) \le \mathcal{E}_Z^{\mathrm{HF}}(\gamma)$. -/
 theorem csanyiAriasEnergy_le_hartreeFockEnergy {q : ℕ} (Z : ℝ)
     (γ : Lp ℂ 2 (spinMeasure (EuclideanSpace ℝ (Fin 3)) q) →L[ℂ]
@@ -358,7 +358,7 @@ theorem csanyiAriasEnergy_le_hartreeFockEnergy {q : ℕ} (Z : ℝ)
   rw [csanyiAriasEnergy_def]
   linarith [exchangeEnergy_nonneg (γ ∘L (1 - γ)).posSqrt]
 
-/-- Lower bound of Theorem 1 (`\label{Energie-ca}` / `\label{eq:ungleichung}`): for every
+/-- Lower bound of Theorem 1 (Equation (11)): for every
 admissible density matrix `γ ∈ 𝔔`,
 $\mathcal{E}_Z^{\mathrm{M}}(\gamma) \le \mathcal{E}_Z^{\mathrm{CA}}(\gamma)$. -/
 theorem mullerEnergy_le_csanyiAriasEnergy {q : ℕ} (Z : ℝ)
@@ -369,7 +369,7 @@ theorem mullerEnergy_le_csanyiAriasEnergy {q : ℕ} (Z : ℝ)
   rw [mullerEnergy_def, csanyiAriasEnergy_eq_expansion]
   linarith [exchangeEnergy_add_posSqrt_comp_one_sub_le hγ]
 
-/-- **Theorem 1** (`\label{Energie-ca}` / `\label{eq:ungleichung}`): for every admissible
+/-- **Theorem 1** (Equation (11)): for every admissible
 fermionic one-body density matrix `γ ∈ 𝔔`,
 $$\mathcal{E}_Z^{\mathrm{M}}(\gamma) \le \mathcal{E}_Z^{\mathrm{CA}}(\gamma)
   \le \mathcal{E}_Z^{\mathrm{HF}}(\gamma).$$ -/

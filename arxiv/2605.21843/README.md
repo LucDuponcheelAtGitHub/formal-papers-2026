@@ -1,6 +1,8 @@
 # Spectral Analysis of the Logit Mapping and Implications for Stochastic User Equilibrium Algorithms
 
-Lean 4 formalization of **Debojjal Bagchi and Stephen D. Boyles**, *"Spectral analysis of the logit mapping and implications for stochastic user equilibrium algorithms"* (`arXiv:2605.21843v1`).
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
+Lean 4 formalization of **Debojjal Bagchi and Stephen D. Boyles**, *"Spectral analysis of the logit mapping and implications for stochastic user equilibrium algorithms"* (`arXiv:2605.21843v2`).
 
 ## Scope
 
@@ -31,11 +33,11 @@ All paper declarations reside in `namespace Papers.arxiv_2605_21843` (primarily 
 
 ## Formalization Notes
 
-**Source**: Debojjal Bagchi and Stephen D. Boyles, *"Spectral analysis of the logit mapping and implications for stochastic user equilibrium algorithms"*, `arXiv:2605.21843v1` (`assignment_paper.tex`).
+**Source**: Debojjal Bagchi and Stephen D. Boyles, *"Spectral analysis of the logit mapping and implications for stochastic user equilibrium algorithms"*, `arXiv:2605.21843v2` (`assignment_paper.tex`).
 
 ### 1. Continuity of Average Excess Cost (`AEC`) at Zero-Flow Boundary Points (Section 5)
 
-- **Source location**: `assignment_paper.tex`, Section 5, lines 555–560 (`arXiv:2605.21843v1`).
+- **Source location**: `assignment_paper.tex`, Section 5, lines 555–560 (`arXiv:2605.21843v2`).
 - **Statement in source**: Following Lemma 5, lines 555–560 introduce the average excess cost gap function
   \[
     \mathrm{AEC}(\mathbf{h}) = \frac{\sum_{OD \in \mathbb{OD}} \sum_{i \in \mathbb{P}_{OD}} h_i (w_i - w_{\min}^{OD})}{\sum_{OD \in \mathbb{OD}} d_{OD}},
@@ -52,7 +54,7 @@ All paper declarations reside in `namespace Papers.arxiv_2605_21843` (primarily 
 - **Title**: *Spectral analysis of the logit mapping and implications for stochastic user equilibrium algorithms*
 - **Author(s)**: Debojjal Bagchi, Stephen D. Boyles
 - **Copyright**: Copyright © 2026 Debojjal Bagchi, Stephen D. Boyles (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2605.21843 (`arXiv:2605.21843v1`); arXiv math.OC (2026)
+- **Source**: https://arxiv.org/abs/2605.21843 (`arXiv:2605.21843v2`); arXiv math.OC (2026)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` is an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.

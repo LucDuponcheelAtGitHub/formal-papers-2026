@@ -1,7 +1,7 @@
 module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Ye Feng, Jianfeng Lu, "State-space models
-   through the lens of ensemble control", arXiv:2603.13587, https://arxiv.org/abs/2603.13587.
+   through the lens of ensemble control", arXiv:2603.13587v1, https://arxiv.org/abs/2603.13587.
    Original paper copyright (c) 2026 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -16,7 +16,7 @@ import Mathlib.MeasureTheory.Integral.IntervalIntegral.FundThmCalculus
 import Mathlib.MeasureTheory.Integral.Prod
 
 /-!
-# Descent, $L^2$ Convergence, and Uniform Convergence of Algorithm 1 (Theorem 4.2, Steps 2–3)
+# Descent, $L^2$ Convergence, and Uniform Convergence of Algorithm 1 (Theorem 4.1, Steps 2–3)
 
 Monotonic cost descent, summability and $L^2$ convergence of control increments, equicontinuity
 of the Hamiltonian gradient and generated controls, and uniform convergence
@@ -34,8 +34,7 @@ standard Lean axioms.
 ## Source correspondence
 
 Anchored to `main.tex` (`arXiv:2603.13587v1`, Section 4):
-Theorem 4.2 (`\label{thm:conv_max_prin}`, Steps 2–3, `\eqref{eq:xi_bound_rev}`,
-`\eqref{eq:J_mono}`, `\eqref{eq:grad_H_lip}`, `main.tex:711-880`).
+Theorem 4.1 (Steps 2–3, Eq. (4.10), Eq. (4.11), Eq. (4.12), `main.tex:711-880`).
 
 ## Formalization Notes
 
@@ -59,14 +58,14 @@ theorem constLambda_sub_constCE_pos (hβ : constBeta0 S M_out M_A M_B < S.β) :
   rw [constLambda_def]; rw [constBeta0_def] at hβ; linarith
 
 /-- When `constBeta0 < S.β`, `constLambda` is positive. -/
-theorem constLambda_pos_of_constBeta0_lt (h : SSMMainAssumption S M_out M_A M_B)
+theorem constLambda_pos_of_constBeta0_lt (h : SSMRepairedAssumption S M_out M_A M_B)
     (hβ : constBeta0 S M_out M_A M_B < S.β) :
     0 < constLambda S M_out M_A M_B := by
   linarith [constLambda_sub_constCE_pos S hβ, h.constCE_nonneg]
 
 /-- Control-Lipschitz bound for `S.A t ω` on `S.U`. -/
-theorem norm_A_sub_le (h : SSMMainAssumption S M_out M_A M_B) {t : ℝ} (ht : t ∈ Icc 0 S.T)
-    {ω : C(Icc (0 : ℝ) S.T, EuclideanSpace ℝ (Fin d))} (hω : ω ∈ S.Ω_tilde)
+theorem norm_A_sub_le (h : SSMRepairedAssumption S M_out M_A M_B) {t : ℝ} (ht : t ∈ Icc 0 S.T)
+    {ω : C(Icc (0 : ℝ) S.T, EuclideanSpace ℝ (Fin d))} (hω : ω ∈ S.ΩTilde)
     {u₁ u₂ : EuclideanSpace ℝ (Fin m)} (hu₁ : u₁ ∈ S.U) (hu₂ : u₂ ∈ S.U) :
     ‖S.A t ω u₁ - S.A t ω u₂‖ ≤ constGA S * ‖u₁ - u₂‖ := by
   obtain ⟨V, hV, hUV, hC2⟩ := h.exists_open_contDiff_u
@@ -78,8 +77,8 @@ theorem norm_A_sub_le (h : SSMMainAssumption S M_out M_A M_B) {t : ℝ} (ht : t 
     (fun z hz ↦ h.norm_fderiv_A_le ht hω hz) h.convex_U hu₂ hu₁
 
 /-- Control-Lipschitz bound for `S.B t ω` on `S.U`. -/
-theorem norm_B_sub_le (h : SSMMainAssumption S M_out M_A M_B) {t : ℝ} (ht : t ∈ Icc 0 S.T)
-    {ω : C(Icc (0 : ℝ) S.T, EuclideanSpace ℝ (Fin d))} (hω : ω ∈ S.Ω_tilde)
+theorem norm_B_sub_le (h : SSMRepairedAssumption S M_out M_A M_B) {t : ℝ} (ht : t ∈ Icc 0 S.T)
+    {ω : C(Icc (0 : ℝ) S.T, EuclideanSpace ℝ (Fin d))} (hω : ω ∈ S.ΩTilde)
     {u₁ u₂ : EuclideanSpace ℝ (Fin m)} (hu₁ : u₁ ∈ S.U) (hu₂ : u₂ ∈ S.U) :
     ‖S.B t ω u₁ - S.B t ω u₂‖ ≤ constGB S * ‖u₁ - u₂‖ := by
   obtain ⟨V, hV, hUV, hC2⟩ := h.exists_open_contDiff_u
@@ -90,15 +89,15 @@ theorem norm_B_sub_le (h : SSMMainAssumption S M_out M_A M_B) {t : ℝ} (ht : t 
       |>.hasFDerivWithinAt)
     (fun z hz ↦ h.norm_fderiv_B_le ht hω hz) h.convex_U hu₂ hu₁
 
-private lemma continuousOn_ssmTargetAt_sub_prod (h : SSMMainAssumption S M_out M_A M_B) :
-    ContinuousOn (fun p : ℝ × ↥S.Ω_set ↦ ssmTargetAt S p.2.1 p.1) (Icc 0 S.T ×ˢ univ) :=
+private lemma continuousOn_ssmTargetAt_sub_prod (h : SSMRepairedAssumption S M_out M_A M_B) :
+    ContinuousOn (fun p : ℝ × ↥S.ΩSet ↦ ssmTargetAt S p.2.1 p.1) (Icc 0 S.T ×ˢ univ) :=
   (continuousOn_ssmTargetAt_prod h).comp
     (continuous_fst.prodMk (continuous_subtype_val.comp continuous_snd)).continuousOn
     fun p hp ↦ ⟨hp.1, S.hΩ_sub p.2.prop⟩
 
-private lemma integrable_prod_of_continuousOn {f : ℝ → ↥S.Ω_set → ℝ} {C : ℝ}
+private lemma integrable_prod_of_continuousOn {f : ℝ → ↥S.ΩSet → ℝ} {C : ℝ}
     (hfc : ContinuousOn (Function.uncurry f) (Icc 0 S.T ×ˢ univ))
-    (hfb : ∀ t ∈ Icc 0 S.T, ∀ ω : ↥S.Ω_set, ‖f t ω‖ ≤ C) :
+    (hfb : ∀ t ∈ Icc 0 S.T, ∀ ω : ↥S.ΩSet, ‖f t ω‖ ≤ C) :
     Integrable (Function.uncurry f) ((volume.restrict (uIoc 0 S.T)).prod S.μ) := by
   have : IsProbabilityMeasure S.μ := S.isProb
   rw [uIoc_of_le S.hT.le]
@@ -172,14 +171,14 @@ section L2Convergence
 
 variable {n m d d' : ℕ} (S : SSMProblem n m d d') {M_out M_A M_B : ℝ}
 
-/-- Control-difference forward Grönwall estimate (`\eqref{eq:xi_bound_rev}`): for any two
+/-- Control-difference forward Grönwall estimate (Eq. (4.10)): for any two
 continuous `S.U`-valued controls `u, v`,
 `‖x_v(t, ω) - x_u(t, ω)‖ ≤ constCX * ∫_{0}^{t} ‖v(s) - u(s)‖ ds`. -/
-theorem norm_ssmForwardSol_sub_control_le (h : SSMMainAssumption S M_out M_A M_B)
+theorem norm_ssmForwardSol_sub_control_le (h : SSMRepairedAssumption S M_out M_A M_B)
     {u v : ℝ → EuclideanSpace ℝ (Fin m)}
     (hu_c : ContinuousOn u (Icc 0 S.T)) (hu_U : ∀ t ∈ Icc 0 S.T, u t ∈ S.U)
     (hv_c : ContinuousOn v (Icc 0 S.T)) (hv_U : ∀ t ∈ Icc 0 S.T, v t ∈ S.U)
-    {ω : C(Icc (0 : ℝ) S.T, EuclideanSpace ℝ (Fin d))} (hω : ω ∈ S.Ω_set)
+    {ω : C(Icc (0 : ℝ) S.T, EuclideanSpace ℝ (Fin d))} (hω : ω ∈ S.ΩSet)
     {t : ℝ} (ht : t ∈ Icc 0 S.T) :
     ‖ssmForwardSol S h v (isAdmissibleControl_of_continuousOn hv_c hv_U) ω t -
         ssmForwardSol S h u (isAdmissibleControl_of_continuousOn hu_c hu_U) ω t‖ ≤
@@ -258,11 +257,11 @@ theorem norm_ssmForwardSol_sub_control_le (h : SSMMainAssumption S M_out M_A M_B
     _ = constCX S M_A M_B * ∫ s in (0 : ℝ)..t, ‖v s - u s‖ := by
         rw [constCX_def]; ring
 
-/-- Step-to-step forward state difference bound (`\eqref{eq:xi_bound_rev}`) for Algorithm 1. -/
-theorem norm_ssmIterState_diff_le (h : SSMMainAssumption S M_out M_A M_B)
+/-- Step-to-step forward state difference bound (Eq. (4.10)) for Algorithm 1. -/
+theorem norm_ssmIterState_diff_le (h : SSMRepairedAssumption S M_out M_A M_B)
     (u₀ : ℝ → EuclideanSpace ℝ (Fin m))
     (hu₀_cont : ContinuousOn u₀ (Icc 0 S.T)) (hu₀_U : ∀ t ∈ Icc 0 S.T, u₀ t ∈ S.U)
-    (hlam : 0 < constLambda S M_out M_A M_B) (k : ℕ) {ω : ↥S.Ω_set} {t : ℝ}
+    (hlam : 0 < constLambda S M_out M_A M_B) (k : ℕ) {ω : ↥S.ΩSet} {t : ℝ}
     (ht : t ∈ Icc 0 S.T) :
     ‖ssmIterState S h u₀ hu₀_cont hu₀_U hlam (k + 1) t ω -
         ssmIterState S h u₀ hu₀_cont hu₀_U hlam k t ω‖ ≤
@@ -277,25 +276,25 @@ theorem norm_ssmIterState_diff_le (h : SSMMainAssumption S M_out M_A M_B)
     (mem_U_ssmIterControl S h u₀ hu₀_cont hu₀_U hlam (k + 1))
     ω.prop ht
 
-private lemma ssmIterState_eq_ssmForwardSol (h : SSMMainAssumption S M_out M_A M_B)
+private lemma ssmIterState_eq_ssmForwardSol (h : SSMRepairedAssumption S M_out M_A M_B)
     (u₀ : ℝ → EuclideanSpace ℝ (Fin m))
     (hu₀_cont : ContinuousOn u₀ (Icc 0 S.T)) (hu₀_U : ∀ t ∈ Icc 0 S.T, u₀ t ∈ S.U)
     (hlam : 0 < constLambda S M_out M_A M_B) (k : ℕ) (t : ℝ) :
-    ssmIterState S h u₀ hu₀_cont hu₀_U hlam k t = fun ω : ↥S.Ω_set ↦
+    ssmIterState S h u₀ hu₀_cont hu₀_U hlam k t = fun ω : ↥S.ΩSet ↦
       ssmForwardSol S h (ssmIterControl S h u₀ hu₀_cont hu₀_U hlam k)
         (isAdmissibleControl_ssmIterControl S h u₀ hu₀_cont hu₀_U hlam k) ω.val t :=
   funext fun ω ↦ ssmIterState_apply S h u₀ hu₀_cont hu₀_U hlam k t ω
 
-private lemma ssmIterAdjoint_eq_ssmAdjointSol (h : SSMMainAssumption S M_out M_A M_B)
+private lemma ssmIterAdjoint_eq_ssmAdjointSol (h : SSMRepairedAssumption S M_out M_A M_B)
     (u₀ : ℝ → EuclideanSpace ℝ (Fin m))
     (hu₀_cont : ContinuousOn u₀ (Icc 0 S.T)) (hu₀_U : ∀ t ∈ Icc 0 S.T, u₀ t ∈ S.U)
     (hlam : 0 < constLambda S M_out M_A M_B) (k : ℕ) (t : ℝ) :
-    ssmIterAdjoint S h u₀ hu₀_cont hu₀_U hlam k t = fun ω : ↥S.Ω_set ↦
+    ssmIterAdjoint S h u₀ hu₀_cont hu₀_U hlam k t = fun ω : ↥S.ΩSet ↦
       ssmAdjointSol S h (ssmIterControl S h u₀ hu₀_cont hu₀_U hlam k)
         (isAdmissibleControl_ssmIterControl S h u₀ hu₀_cont hu₀_U hlam k) ω.val t :=
   funext fun ω ↦ ssmIterAdjoint_apply S h u₀ hu₀_cont hu₀_U hlam k t ω
 
-private lemma aesm_ssmIterState (h : SSMMainAssumption S M_out M_A M_B)
+private lemma aesm_ssmIterState (h : SSMRepairedAssumption S M_out M_A M_B)
     (u₀ : ℝ → EuclideanSpace ℝ (Fin m))
     (hu₀_cont : ContinuousOn u₀ (Icc 0 S.T)) (hu₀_U : ∀ t ∈ Icc 0 S.T, u₀ t ∈ S.U)
     (hlam : 0 < constLambda S M_out M_A M_B) (k : ℕ) {t : ℝ} (ht : t ∈ Icc 0 S.T) :
@@ -304,7 +303,7 @@ private lemma aesm_ssmIterState (h : SSMMainAssumption S M_out M_A M_B)
   exact aesm_ssmForwardSol S h
     (isAdmissibleControl_ssmIterControl S h u₀ hu₀_cont hu₀_U hlam k) ht
 
-private lemma aesm_ssmIterAdjoint (h : SSMMainAssumption S M_out M_A M_B)
+private lemma aesm_ssmIterAdjoint (h : SSMRepairedAssumption S M_out M_A M_B)
     (u₀ : ℝ → EuclideanSpace ℝ (Fin m))
     (hu₀_cont : ContinuousOn u₀ (Icc 0 S.T)) (hu₀_U : ∀ t ∈ Icc 0 S.T, u₀ t ∈ S.U)
     (hlam : 0 < constLambda S M_out M_A M_B) (k : ℕ) {t : ℝ} (ht : t ∈ Icc 0 S.T) :
@@ -313,11 +312,11 @@ private lemma aesm_ssmIterAdjoint (h : SSMMainAssumption S M_out M_A M_B)
   exact aesm_ssmAdjointSol S h
     (isAdmissibleControl_ssmIterControl S h u₀ hu₀_cont hu₀_U hlam k) ht
 
-private lemma continuousOn_ssmIterState_prod (h : SSMMainAssumption S M_out M_A M_B)
+private lemma continuousOn_ssmIterState_prod (h : SSMRepairedAssumption S M_out M_A M_B)
     (u₀ : ℝ → EuclideanSpace ℝ (Fin m))
     (hu₀_cont : ContinuousOn u₀ (Icc 0 S.T)) (hu₀_U : ∀ t ∈ Icc 0 S.T, u₀ t ∈ S.U)
     (hlam : 0 < constLambda S M_out M_A M_B) (k : ℕ) :
-    ContinuousOn (fun p : ℝ × ↥S.Ω_set ↦ ssmIterState S h u₀ hu₀_cont hu₀_U hlam k p.1 p.2)
+    ContinuousOn (fun p : ℝ × ↥S.ΩSet ↦ ssmIterState S h u₀ hu₀_cont hu₀_U hlam k p.1 p.2)
       (Icc 0 S.T ×ˢ univ) := by
   simp only [ssmIterState_apply]
   exact (continuousOn_ssmForwardSol_prod S h
@@ -325,11 +324,11 @@ private lemma continuousOn_ssmIterState_prod (h : SSMMainAssumption S M_out M_A 
     (continuous_fst.prodMk (continuous_subtype_val.comp continuous_snd)).continuousOn
     fun p (hp : p ∈ Icc 0 S.T ×ˢ univ) ↦ ⟨hp.1, S.hΩ_sub p.2.prop⟩
 
-private lemma continuousOn_ssmIterAdjoint_prod (h : SSMMainAssumption S M_out M_A M_B)
+private lemma continuousOn_ssmIterAdjoint_prod (h : SSMRepairedAssumption S M_out M_A M_B)
     (u₀ : ℝ → EuclideanSpace ℝ (Fin m))
     (hu₀_cont : ContinuousOn u₀ (Icc 0 S.T)) (hu₀_U : ∀ t ∈ Icc 0 S.T, u₀ t ∈ S.U)
     (hlam : 0 < constLambda S M_out M_A M_B) (k : ℕ) :
-    ContinuousOn (fun p : ℝ × ↥S.Ω_set ↦ ssmIterAdjoint S h u₀ hu₀_cont hu₀_U hlam k p.1 p.2)
+    ContinuousOn (fun p : ℝ × ↥S.ΩSet ↦ ssmIterAdjoint S h u₀ hu₀_cont hu₀_U hlam k p.1 p.2)
       (Icc 0 S.T ×ˢ univ) := by
   simp only [ssmIterAdjoint_apply]
   exact (continuousOn_ssmAdjointSol_prod S h
@@ -337,11 +336,11 @@ private lemma continuousOn_ssmIterAdjoint_prod (h : SSMMainAssumption S M_out M_
     (continuous_fst.prodMk (continuous_subtype_val.comp continuous_snd)).continuousOn
     fun p (hp : p ∈ Icc 0 S.T ×ˢ univ) ↦ ⟨hp.1, S.hΩ_sub p.2.prop⟩
 
-private lemma continuousOn_integral_omega (h : SSMMainAssumption S M_out M_A M_B)
-    {f : ℝ → ↥S.Ω_set → ℝ} (hfc : ContinuousOn (Function.uncurry f) (Icc 0 S.T ×ˢ univ)) :
-    ContinuousOn (fun t ↦ ∫ ω : ↥S.Ω_set, f t ω ∂S.μ) (Icc 0 S.T) := by
+private lemma continuousOn_integral_omega (h : SSMRepairedAssumption S M_out M_A M_B)
+    {f : ℝ → ↥S.ΩSet → ℝ} (hfc : ContinuousOn (Function.uncurry f) (Icc 0 S.T ×ˢ univ)) :
+    ContinuousOn (fun t ↦ ∫ ω : ↥S.ΩSet, f t ω ∂S.μ) (Icc 0 S.T) := by
   have : IsProbabilityMeasure S.μ := S.isProb
-  have : CompactSpace ↥S.Ω_set := isCompact_iff_compactSpace.mp h.isCompact_omega
+  have : CompactSpace ↥S.ΩSet := isCompact_iff_compactSpace.mp h.isCompact_omega
   obtain ⟨C, hC⟩ := (isCompact_Icc.prod isCompact_univ).exists_bound_of_continuousOn hfc
   intro t₀ ht₀
   refine continuousWithinAt_of_dominated (bound := fun _ ↦ C) ?_ ?_ (integrable_const C) ?_
@@ -353,35 +352,35 @@ private lemma continuousOn_integral_omega (h : SSMMainAssumption S M_out M_A M_B
   · exact Eventually.of_forall fun ω ↦
       (hfc.comp (continuousOn_id.prodMk continuousOn_const) fun t ht ↦ ⟨ht, trivial⟩) t₀ ht₀
 
-private lemma integrable_omega_of_continuousOn (h : SSMMainAssumption S M_out M_A M_B)
-    {f : ℝ → ↥S.Ω_set → ℝ} (hfc : ContinuousOn (Function.uncurry f) (Icc 0 S.T ×ˢ univ))
+private lemma integrable_omega_of_continuousOn (h : SSMRepairedAssumption S M_out M_A M_B)
+    {f : ℝ → ↥S.ΩSet → ℝ} (hfc : ContinuousOn (Function.uncurry f) (Icc 0 S.T ×ˢ univ))
     {t : ℝ} (ht : t ∈ Icc 0 S.T) : Integrable (f t) S.μ := by
   have : IsProbabilityMeasure S.μ := S.isProb
-  have : CompactSpace ↥S.Ω_set := isCompact_iff_compactSpace.mp h.isCompact_omega
+  have : CompactSpace ↥S.ΩSet := isCompact_iff_compactSpace.mp h.isCompact_omega
   have hc : Continuous (f t) := continuousOn_univ.mp
     (hfc.comp (continuousOn_const.prodMk continuousOn_id) fun ω _ ↦ ⟨ht, trivial⟩)
   obtain ⟨C, hC⟩ := isCompact_univ.exists_bound_of_continuousOn hc.continuousOn
   exact Integrable.of_bound (aesm_of_continuous_omega S h hc) C
     (Eventually.of_forall fun ω ↦ hC ω trivial)
 
-private lemma integrable_prod_of_continuousOn' (h : SSMMainAssumption S M_out M_A M_B)
-    {f : ℝ → ↥S.Ω_set → ℝ} (hfc : ContinuousOn (Function.uncurry f) (Icc 0 S.T ×ˢ univ)) :
+private lemma integrable_prod_of_continuousOn' (h : SSMRepairedAssumption S M_out M_A M_B)
+    {f : ℝ → ↥S.ΩSet → ℝ} (hfc : ContinuousOn (Function.uncurry f) (Icc 0 S.T ×ˢ univ)) :
     Integrable (Function.uncurry f) ((volume.restrict (uIoc 0 S.T)).prod S.μ) := by
-  have : CompactSpace ↥S.Ω_set := isCompact_iff_compactSpace.mp h.isCompact_omega
+  have : CompactSpace ↥S.ΩSet := isCompact_iff_compactSpace.mp h.isCompact_omega
   obtain ⟨C, hC⟩ := (isCompact_Icc.prod isCompact_univ).exists_bound_of_continuousOn hfc
   exact integrable_prod_of_continuousOn S hfc fun t ht ω ↦ hC (t, ω) ⟨ht, trivial⟩
 
-private lemma intervalIntegrable_integral_omega (h : SSMMainAssumption S M_out M_A M_B)
-    {f : ℝ → ↥S.Ω_set → ℝ} (hfc : ContinuousOn (Function.uncurry f) (Icc 0 S.T ×ˢ univ)) :
-    IntervalIntegrable (fun t ↦ ∫ ω : ↥S.Ω_set, f t ω ∂S.μ) volume 0 S.T :=
+private lemma intervalIntegrable_integral_omega (h : SSMRepairedAssumption S M_out M_A M_B)
+    {f : ℝ → ↥S.ΩSet → ℝ} (hfc : ContinuousOn (Function.uncurry f) (Icc 0 S.T ×ˢ univ)) :
+    IntervalIntegrable (fun t ↦ ∫ ω : ↥S.ΩSet, f t ω ∂S.μ) volume 0 S.T :=
   (intervalIntegrable_iff_integrableOn_Icc_of_le S.hT.le).mpr
     (continuousOn_integral_omega S h hfc).integrableOn_Icc
 
-private lemma continuousOn_ssmIterA_prod (h : SSMMainAssumption S M_out M_A M_B)
+private lemma continuousOn_ssmIterA_prod (h : SSMRepairedAssumption S M_out M_A M_B)
     (u₀ : ℝ → EuclideanSpace ℝ (Fin m))
     (hu₀_cont : ContinuousOn u₀ (Icc 0 S.T)) (hu₀_U : ∀ t ∈ Icc 0 S.T, u₀ t ∈ S.U)
     (hlam : 0 < constLambda S M_out M_A M_B) (k : ℕ) :
-    ContinuousOn (fun p : ℝ × ↥S.Ω_set ↦
+    ContinuousOn (fun p : ℝ × ↥S.ΩSet ↦
         S.A p.1 p.2.1 (ssmIterControl S h u₀ hu₀_cont hu₀_U hlam k p.1))
       (Icc 0 S.T ×ˢ univ) :=
   h.continuous_A.comp (continuousOn_fst.prodMk
@@ -390,11 +389,11 @@ private lemma continuousOn_ssmIterA_prod (h : SSMMainAssumption S M_out M_A M_B)
         fun _ (hp : _ ∈ Icc 0 S.T ×ˢ univ) ↦ hp.1)))
     fun p hp ↦ ⟨hp.1, S.hΩ_sub p.2.prop, mem_U_ssmIterControl S h u₀ hu₀_cont hu₀_U hlam k p.1 hp.1⟩
 
-private lemma continuousOn_ssmIterB_prod (h : SSMMainAssumption S M_out M_A M_B)
+private lemma continuousOn_ssmIterB_prod (h : SSMRepairedAssumption S M_out M_A M_B)
     (u₀ : ℝ → EuclideanSpace ℝ (Fin m))
     (hu₀_cont : ContinuousOn u₀ (Icc 0 S.T)) (hu₀_U : ∀ t ∈ Icc 0 S.T, u₀ t ∈ S.U)
     (hlam : 0 < constLambda S M_out M_A M_B) (k : ℕ) :
-    ContinuousOn (fun p : ℝ × ↥S.Ω_set ↦
+    ContinuousOn (fun p : ℝ × ↥S.ΩSet ↦
         S.B p.1 p.2.1 (ssmIterControl S h u₀ hu₀_cont hu₀_U hlam k p.1))
       (Icc 0 S.T ×ˢ univ) :=
   h.continuous_B.comp (continuousOn_fst.prodMk
@@ -403,10 +402,10 @@ private lemma continuousOn_ssmIterB_prod (h : SSMMainAssumption S M_out M_A M_B)
         fun _ (hp : _ ∈ Icc 0 S.T ×ˢ univ) ↦ hp.1)))
     fun p hp ↦ ⟨hp.1, S.hΩ_sub p.2.prop, mem_U_ssmIterControl S h u₀ hu₀_cont hu₀_U hlam k p.1 hp.1⟩
 
-private lemma ssmIter_duality_omega (h : SSMMainAssumption S M_out M_A M_B)
+private lemma ssmIter_duality_omega (h : SSMRepairedAssumption S M_out M_A M_B)
     (u₀ : ℝ → EuclideanSpace ℝ (Fin m))
     (hu₀_cont : ContinuousOn u₀ (Icc 0 S.T)) (hu₀_U : ∀ t ∈ Icc 0 S.T, u₀ t ∈ S.U)
-    (hlam : 0 < constLambda S M_out M_A M_B) (k : ℕ) (ω : ↥S.Ω_set) :
+    (hlam : 0 < constLambda S M_out M_A M_B) (k : ℕ) (ω : ↥S.ΩSet) :
     (∫ t in (0 : ℝ)..S.T,
         2 * S.α * ⟪matVec S.C (ssmIterState S h u₀ hu₀_cont hu₀_U hlam k t ω) -
           ssmTargetAt S ω.1 t,
@@ -532,7 +531,7 @@ private lemma ssmIter_duality_omega (h : SSMMainAssumption S M_out M_A M_B)
     Matrix.transpose_transpose]; ring
 
 /-- Cost descent identity (`main.tex:753-755`) for successive Algorithm 1 iterates. -/
-theorem ssmCost_ssmIter_sub (h : SSMMainAssumption S M_out M_A M_B)
+theorem ssmCost_ssmIter_sub (h : SSMRepairedAssumption S M_out M_A M_B)
     (u₀ : ℝ → EuclideanSpace ℝ (Fin m))
     (hu₀_cont : ContinuousOn u₀ (Icc 0 S.T)) (hu₀_U : ∀ t ∈ Icc 0 S.T, u₀ t ∈ S.U)
     (hlam : 0 < constLambda S M_out M_A M_B) (k : ℕ) :
@@ -547,13 +546,13 @@ theorem ssmCost_ssmIter_sub (h : SSMMainAssumption S M_out M_A M_B)
           ssmHamiltonian S (ssmIterState S h u₀ hu₀_cont hu₀_U hlam k t)
             (ssmIterAdjoint S h u₀ hu₀_cont hu₀_U hlam k t)
             (ssmIterControl S h u₀ hu₀_cont hu₀_U hlam k t) t) -
-        (∫ t in (0 : ℝ)..S.T, ∫ ω : ↥S.Ω_set,
+        (∫ t in (0 : ℝ)..S.T, ∫ ω : ↥S.ΩSet,
           ⟪ssmIterAdjoint S h u₀ hu₀_cont hu₀_U hlam k t ω,
             matVec (S.A t ω.1 (ssmIterControl S h u₀ hu₀_cont hu₀_U hlam (k + 1) t) -
               S.A t ω.1 (ssmIterControl S h u₀ hu₀_cont hu₀_U hlam k t))
               (ssmIterState S h u₀ hu₀_cont hu₀_U hlam (k + 1) t ω -
                 ssmIterState S h u₀ hu₀_cont hu₀_U hlam k t ω)⟫_ℝ ∂S.μ) +
-        S.α * ∫ t in (0 : ℝ)..S.T, ∫ ω : ↥S.Ω_set,
+        S.α * ∫ t in (0 : ℝ)..S.T, ∫ ω : ↥S.ΩSet,
           ‖matVec S.C (ssmIterState S h u₀ hu₀_cont hu₀_U hlam (k + 1) t ω -
             ssmIterState S h u₀ hu₀_cont hu₀_U hlam k t ω)‖ ^ 2 ∂S.μ := by
   have : IsProbabilityMeasure S.μ := S.isProb
@@ -570,9 +569,9 @@ theorem ssmCost_ssmIter_sub (h : SSMMainAssumption S M_out M_A M_B)
   have hBk_c := continuousOn_ssmIterB_prod S h u₀ hu₀_cont hu₀_U hlam k
   have hBn_c := continuousOn_ssmIterB_prod S h u₀ hu₀_cont hu₀_U hlam (k + 1)
   have hT_c := continuousOn_ssmTargetAt_sub_prod S h
-  let res_k : ℝ → ↥S.Ω_set → ℝ := fun t ω ↦
+  let res_k : ℝ → ↥S.ΩSet → ℝ := fun t ω ↦
     ‖matVec S.C (x_k t ω) - ssmTargetAt S ω.1 t‖ ^ 2
-  let res_n : ℝ → ↥S.Ω_set → ℝ := fun t ω ↦
+  let res_n : ℝ → ↥S.ΩSet → ℝ := fun t ω ↦
     ‖matVec S.C (x_n t ω) - ssmTargetAt S ω.1 t‖ ^ 2
   have hres_k : ContinuousOn (Function.uncurry res_k) (Icc 0 S.T ×ˢ univ) :=
     ((continuous_matVec.comp_continuousOn (continuousOn_const.prodMk hx_kc)).sub hT_c).norm.pow 2
@@ -590,16 +589,16 @@ theorem ssmCost_ssmIter_sub (h : SSMMainAssumption S M_out M_A M_B)
   have hJn := ssmCost_eq_split S u_n x_n
     (fun t ht ↦ integrable_omega_of_continuousOn S h hres_n ht)
     (intervalIntegrable_integral_omega S h hres_n) hun_sq
-  let F1 : ℝ → ↥S.Ω_set → ℝ := fun t ω ↦
+  let F1 : ℝ → ↥S.ΩSet → ℝ := fun t ω ↦
     2 * S.α * ⟪matVec S.C (x_k t ω) - ssmTargetAt S ω.1 t,
       matVec S.C (x_n t ω - x_k t ω)⟫_ℝ
-  let F2 : ℝ → ↥S.Ω_set → ℝ := fun t ω ↦ ‖matVec S.C (x_n t ω - x_k t ω)‖ ^ 2
-  let V : ℝ → ↥S.Ω_set → ℝ := fun t ω ↦
+  let F2 : ℝ → ↥S.ΩSet → ℝ := fun t ω ↦ ‖matVec S.C (x_n t ω - x_k t ω)‖ ^ 2
+  let V : ℝ → ↥S.ΩSet → ℝ := fun t ω ↦
     ⟪p_k t ω, matVec (S.A t ω.1 (u_n t) - S.A t ω.1 (u_k t)) (x_n t ω) +
       (S.B t ω.1 (u_n t) - S.B t ω.1 (u_k t))⟫_ℝ
-  let E1f : ℝ → ↥S.Ω_set → ℝ := fun t ω ↦
+  let E1f : ℝ → ↥S.ΩSet → ℝ := fun t ω ↦
     ⟪p_k t ω, matVec (S.A t ω.1 (u_n t) - S.A t ω.1 (u_k t)) (x_n t ω - x_k t ω)⟫_ℝ
-  let dHf : ℝ → ↥S.Ω_set → ℝ := fun t ω ↦
+  let dHf : ℝ → ↥S.ΩSet → ℝ := fun t ω ↦
     ssmHamIntegrand S (x_k t) (p_k t) (u_n t) t ω -
       ssmHamIntegrand S (x_k t) (p_k t) (u_k t) t ω
   have hF1_c : ContinuousOn (Function.uncurry F1) (Icc 0 S.T ×ˢ univ) := continuousOn_const.mul
@@ -617,9 +616,9 @@ theorem ssmCost_ssmIter_sub (h : SSMMainAssumption S M_out M_A M_B)
       (continuous_matVec.comp_continuousOn ((hAn_c.sub hAk_c).prodMk (hx_nc.sub hx_kc))))
   have hdH_c : ContinuousOn (Function.uncurry dHf) (Icc 0 S.T ×ˢ univ) := by
     have hc (u : ℝ → EuclideanSpace ℝ (Fin m)) (hu : ContinuousOn u (Icc 0 S.T))
-        (hA : ContinuousOn (fun p : ℝ × ↥S.Ω_set ↦ S.A p.1 p.2.1 (u p.1)) (Icc 0 S.T ×ˢ univ))
-        (hB : ContinuousOn (fun p : ℝ × ↥S.Ω_set ↦ S.B p.1 p.2.1 (u p.1)) (Icc 0 S.T ×ˢ univ)) :
-        ContinuousOn (fun p : ℝ × ↥S.Ω_set ↦
+        (hA : ContinuousOn (fun p : ℝ × ↥S.ΩSet ↦ S.A p.1 p.2.1 (u p.1)) (Icc 0 S.T ×ˢ univ))
+        (hB : ContinuousOn (fun p : ℝ × ↥S.ΩSet ↦ S.B p.1 p.2.1 (u p.1)) (Icc 0 S.T ×ˢ univ)) :
+        ContinuousOn (fun p : ℝ × ↥S.ΩSet ↦
           ssmHamIntegrand S (x_k p.1) (p_k p.1) (u p.1) p.1 p.2) (Icc 0 S.T ×ˢ univ) := by
       simp only [ssmHamIntegrand_apply]
       exact ((continuous_inner.comp_continuousOn (hp_kc.prodMk
@@ -634,10 +633,10 @@ theorem ssmCost_ssmIter_sub (h : SSMMainAssumption S M_out M_A M_B)
   have hV_sw := MeasureTheory.intervalIntegral_integral_swap
     (integrable_prod_of_continuousOn' S h hV_c)
   have hJ_eq1 : (∫ t in (0 : ℝ)..S.T,
-      ∫ ω : ↥S.Ω_set, ‖matVec S.C (x_n t ω) - ssmTargetAt S ω.1 t‖ ^ 2 ∂S.μ) -
+      ∫ ω : ↥S.ΩSet, ‖matVec S.C (x_n t ω) - ssmTargetAt S ω.1 t‖ ^ 2 ∂S.μ) -
       (∫ t in (0 : ℝ)..S.T,
-      ∫ ω : ↥S.Ω_set, ‖matVec S.C (x_k t ω) - ssmTargetAt S ω.1 t‖ ^ 2 ∂S.μ) =
-      (∫ t in (0 : ℝ)..S.T, ∫ ω : ↥S.Ω_set,
+      ∫ ω : ↥S.ΩSet, ‖matVec S.C (x_k t ω) - ssmTargetAt S ω.1 t‖ ^ 2 ∂S.μ) =
+      (∫ t in (0 : ℝ)..S.T, ∫ ω : ↥S.ΩSet,
         (2 * ⟪matVec S.C (x_k t ω) - ssmTargetAt S ω.1 t,
             matVec S.C (x_n t ω - x_k t ω)⟫_ℝ + F2 t ω) ∂S.μ) := by
     rw [← intervalIntegral.integral_sub
@@ -653,23 +652,23 @@ theorem ssmCost_ssmIter_sub (h : SSMMainAssumption S M_out M_A M_B)
       rw [matVec_sub_right]; abel
     dsimp only [res_n, res_k, F2]; rw [hsplit, norm_add_sq_real]; ring
   have hJ_mul : S.α * ((∫ t in (0 : ℝ)..S.T,
-      ∫ ω : ↥S.Ω_set, ‖matVec S.C (x_n t ω) - ssmTargetAt S ω.1 t‖ ^ 2 ∂S.μ) -
+      ∫ ω : ↥S.ΩSet, ‖matVec S.C (x_n t ω) - ssmTargetAt S ω.1 t‖ ^ 2 ∂S.μ) -
       (∫ t in (0 : ℝ)..S.T,
-      ∫ ω : ↥S.Ω_set, ‖matVec S.C (x_k t ω) - ssmTargetAt S ω.1 t‖ ^ 2 ∂S.μ)) =
-      (∫ t in (0 : ℝ)..S.T, ∫ ω : ↥S.Ω_set, F1 t ω ∂S.μ) +
-        S.α * ∫ t in (0 : ℝ)..S.T, ∫ ω : ↥S.Ω_set, F2 t ω ∂S.μ := by
+      ∫ ω : ↥S.ΩSet, ‖matVec S.C (x_k t ω) - ssmTargetAt S ω.1 t‖ ^ 2 ∂S.μ)) =
+      (∫ t in (0 : ℝ)..S.T, ∫ ω : ↥S.ΩSet, F1 t ω ∂S.μ) +
+        S.α * ∫ t in (0 : ℝ)..S.T, ∫ ω : ↥S.ΩSet, F2 t ω ∂S.μ := by
     rw [hJ_eq1, ← intervalIntegral.integral_const_mul]
-    let F1_half : ℝ → ↥S.Ω_set → ℝ := fun t ω ↦
+    let F1_half : ℝ → ↥S.ΩSet → ℝ := fun t ω ↦
       2 * ⟪matVec S.C (x_k t ω) - ssmTargetAt S ω.1 t,
         matVec S.C (x_n t ω - x_k t ω)⟫_ℝ
     have hF1_half : ContinuousOn (Function.uncurry F1_half) (Icc 0 S.T ×ˢ univ) :=
       continuousOn_const.mul (continuous_inner.comp_continuousOn
         (((continuous_matVec.comp_continuousOn (continuousOn_const.prodMk hx_kc)).sub hT_c).prodMk
           (continuous_matVec.comp_continuousOn (continuousOn_const.prodMk (hx_nc.sub hx_kc)))))
-    have hcongr : EqOn (fun t ↦ S.α * ∫ ω : ↥S.Ω_set,
+    have hcongr : EqOn (fun t ↦ S.α * ∫ ω : ↥S.ΩSet,
           (2 * ⟪matVec S.C (x_k t ω) - ssmTargetAt S ω.1 t,
             matVec S.C (x_n t ω - x_k t ω)⟫_ℝ + F2 t ω) ∂S.μ)
-        (fun t ↦ (∫ ω : ↥S.Ω_set, F1 t ω ∂S.μ) + S.α * ∫ ω : ↥S.Ω_set, F2 t ω ∂S.μ)
+        (fun t ↦ (∫ ω : ↥S.ΩSet, F1 t ω ∂S.μ) + S.α * ∫ ω : ↥S.ΩSet, F2 t ω ∂S.μ)
         (uIcc 0 S.T) := fun t ht ↦ by
       rw [uIcc_of_le S.hT.le] at ht
       dsimp only
@@ -682,25 +681,25 @@ theorem ssmCost_ssmIter_sub (h : SSMMainAssumption S M_out M_A M_B)
       intervalIntegral.integral_add (intervalIntegrable_integral_omega S h hF1_c)
         ((intervalIntegrable_integral_omega S h hF2_c).const_mul S.α),
       intervalIntegral.integral_const_mul]
-  have hF1_eq_V : (∫ t in (0 : ℝ)..S.T, ∫ ω : ↥S.Ω_set, F1 t ω ∂S.μ) =
-      -∫ t in (0 : ℝ)..S.T, ∫ ω : ↥S.Ω_set, V t ω ∂S.μ := by
+  have hF1_eq_V : (∫ t in (0 : ℝ)..S.T, ∫ ω : ↥S.ΩSet, F1 t ω ∂S.μ) =
+      -∫ t in (0 : ℝ)..S.T, ∫ ω : ↥S.ΩSet, V t ω ∂S.μ := by
     rw [hF1_sw, hV_sw, ← integral_neg]
     exact integral_congr_ae (Eventually.of_forall fun ω ↦
       ssmIter_duality_omega S h u₀ hu₀_cont hu₀_U hlam k ω)
-  have hV_eq_H : (-∫ t in (0 : ℝ)..S.T, ∫ ω : ↥S.Ω_set, V t ω ∂S.μ) +
+  have hV_eq_H : (-∫ t in (0 : ℝ)..S.T, ∫ ω : ↥S.ΩSet, V t ω ∂S.μ) +
       S.β * ((∫ t in (0 : ℝ)..S.T, ‖u_n t‖ ^ 2) - ∫ t in (0 : ℝ)..S.T, ‖u_k t‖ ^ 2) =
       -(∫ t in (0 : ℝ)..S.T,
           ssmHamiltonian S (x_k t) (p_k t) (u_n t) t -
           ssmHamiltonian S (x_k t) (p_k t) (u_k t) t) -
-        ∫ t in (0 : ℝ)..S.T, ∫ ω : ↥S.Ω_set, E1f t ω ∂S.μ := by
-    have hV_neg : IntervalIntegrable (fun t ↦ -∫ ω : ↥S.Ω_set, V t ω ∂S.μ) volume 0 S.T :=
+        ∫ t in (0 : ℝ)..S.T, ∫ ω : ↥S.ΩSet, E1f t ω ∂S.μ := by
+    have hV_neg : IntervalIntegrable (fun t ↦ -∫ ω : ↥S.ΩSet, V t ω ∂S.μ) volume 0 S.T :=
       (intervalIntegrable_integral_omega S h hV_c).neg
     rw [← intervalIntegral.integral_sub hun_sq huk_sq, ← intervalIntegral.integral_const_mul,
       ← intervalIntegral.integral_neg,
       ← intervalIntegral.integral_add hV_neg ((hun_sq.sub huk_sq).const_mul S.β)]
     have hH_eq : ∀ t ∈ Icc 0 S.T,
         ssmHamiltonian S (x_k t) (p_k t) (u_n t) t -
-          ssmHamiltonian S (x_k t) (p_k t) (u_k t) t = ∫ ω : ↥S.Ω_set, dHf t ω ∂S.μ := by
+          ssmHamiltonian S (x_k t) (p_k t) (u_k t) t = ∫ ω : ↥S.ΩSet, dHf t ω ∂S.μ := by
       intro t ht
       have hH_n := integrable_ssmHamIntegrand S h
         (aesm_ssmIterState S h u₀ hu₀_cont hu₀_U hlam k ht)
@@ -716,13 +715,13 @@ theorem ssmCost_ssmIter_sub (h : SSMMainAssumption S M_out M_A M_B)
         (mem_U_ssmIterControl S h u₀ hu₀_cont hu₀_U hlam k t ht)
       simp only [ssmHamiltonian_eq_integral_ssmHamIntegrand]
       rw [← integral_sub hH_n hH_k]
-    have hcongr1 : EqOn (fun t ↦ -(∫ ω : ↥S.Ω_set, V t ω ∂S.μ) +
+    have hcongr1 : EqOn (fun t ↦ -(∫ ω : ↥S.ΩSet, V t ω ∂S.μ) +
           S.β * (‖u_n t‖ ^ 2 - ‖u_k t‖ ^ 2))
-        (fun t ↦ -(∫ ω : ↥S.Ω_set, dHf t ω ∂S.μ) -
-          ∫ ω : ↥S.Ω_set, E1f t ω ∂S.μ) (uIcc 0 S.T) := fun t ht ↦ by
+        (fun t ↦ -(∫ ω : ↥S.ΩSet, dHf t ω ∂S.μ) -
+          ∫ ω : ↥S.ΩSet, E1f t ω ∂S.μ) (uIcc 0 S.T) := fun t ht ↦ by
       rw [uIcc_of_le S.hT.le] at ht
       dsimp only
-      have hpt : ∀ ω : ↥S.Ω_set,
+      have hpt : ∀ ω : ↥S.ΩSet,
           -V t ω + S.β * (‖u_n t‖ ^ 2 - ‖u_k t‖ ^ 2) = -dHf t ω - E1f t ω := fun ω ↦ by
         simp only [V, dHf, E1f, ssmHamIntegrand_apply]
         have hxn : x_n t ω = x_k t ω + (x_n t ω - x_k t ω) := by abel
@@ -733,21 +732,21 @@ theorem ssmCost_ssmIter_sub (h : SSMMainAssumption S M_out M_A M_B)
         (integrable_omega_of_continuousOn S h hV_c ht).neg
       have hdH_neg_i : Integrable (fun ω ↦ -dHf t ω) S.μ :=
         (integrable_omega_of_continuousOn S h hdH_c ht).neg
-      have hcon : (∫ _ : ↥S.Ω_set, S.β * (‖u_n t‖ ^ 2 - ‖u_k t‖ ^ 2) ∂S.μ) =
+      have hcon : (∫ _ : ↥S.ΩSet, S.β * (‖u_n t‖ ^ 2 - ‖u_k t‖ ^ 2) ∂S.μ) =
           S.β * (‖u_n t‖ ^ 2 - ‖u_k t‖ ^ 2) := by simp
-      calc -(∫ ω : ↥S.Ω_set, V t ω ∂S.μ) + S.β * (‖u_n t‖ ^ 2 - ‖u_k t‖ ^ 2)
-        _ = (∫ ω : ↥S.Ω_set, -V t ω ∂S.μ) +
-              ∫ _ : ↥S.Ω_set, S.β * (‖u_n t‖ ^ 2 - ‖u_k t‖ ^ 2) ∂S.μ := by
+      calc -(∫ ω : ↥S.ΩSet, V t ω ∂S.μ) + S.β * (‖u_n t‖ ^ 2 - ‖u_k t‖ ^ 2)
+        _ = (∫ ω : ↥S.ΩSet, -V t ω ∂S.μ) +
+              ∫ _ : ↥S.ΩSet, S.β * (‖u_n t‖ ^ 2 - ‖u_k t‖ ^ 2) ∂S.μ := by
             rw [integral_neg, hcon]
-        _ = ∫ ω : ↥S.Ω_set, (-V t ω + S.β * (‖u_n t‖ ^ 2 - ‖u_k t‖ ^ 2)) ∂S.μ :=
+        _ = ∫ ω : ↥S.ΩSet, (-V t ω + S.β * (‖u_n t‖ ^ 2 - ‖u_k t‖ ^ 2)) ∂S.μ :=
             (integral_add hV_neg_i (integrable_const _)).symm
-        _ = ∫ ω : ↥S.Ω_set, (-dHf t ω - E1f t ω) ∂S.μ :=
+        _ = ∫ ω : ↥S.ΩSet, (-dHf t ω - E1f t ω) ∂S.μ :=
             integral_congr_ae (Eventually.of_forall hpt)
-        _ = (∫ ω : ↥S.Ω_set, -dHf t ω ∂S.μ) - ∫ ω : ↥S.Ω_set, E1f t ω ∂S.μ :=
+        _ = (∫ ω : ↥S.ΩSet, -dHf t ω ∂S.μ) - ∫ ω : ↥S.ΩSet, E1f t ω ∂S.μ :=
             integral_sub hdH_neg_i (integrable_omega_of_continuousOn S h hE1_c ht)
-        _ = -(∫ ω : ↥S.Ω_set, dHf t ω ∂S.μ) - ∫ ω : ↥S.Ω_set, E1f t ω ∂S.μ := by
+        _ = -(∫ ω : ↥S.ΩSet, dHf t ω ∂S.μ) - ∫ ω : ↥S.ΩSet, E1f t ω ∂S.μ := by
             rw [integral_neg]
-    have hdH_neg : IntervalIntegrable (fun t ↦ -∫ ω : ↥S.Ω_set, dHf t ω ∂S.μ) volume 0 S.T :=
+    have hdH_neg : IntervalIntegrable (fun t ↦ -∫ ω : ↥S.ΩSet, dHf t ω ∂S.μ) volume 0 S.T :=
       (intervalIntegrable_integral_omega S h hdH_c).neg
     rw [intervalIntegral.integral_congr hcongr1,
       intervalIntegral.integral_sub hdH_neg (intervalIntegrable_integral_omega S h hE1_c),
@@ -758,29 +757,29 @@ theorem ssmCost_ssmIter_sub (h : SSMMainAssumption S M_out M_A M_B)
     exact (hH_eq t ht).symm
   rw [hJn, hJk]
   calc S.α * (∫ t in (0 : ℝ)..S.T,
-          ∫ ω : ↥S.Ω_set, ‖matVec S.C (x_n t ω) - ssmTargetAt S ω.1 t‖ ^ 2 ∂S.μ) +
+          ∫ ω : ↥S.ΩSet, ‖matVec S.C (x_n t ω) - ssmTargetAt S ω.1 t‖ ^ 2 ∂S.μ) +
         S.β * (∫ t in (0 : ℝ)..S.T, ‖u_n t‖ ^ 2) -
         (S.α * (∫ t in (0 : ℝ)..S.T,
-          ∫ ω : ↥S.Ω_set, ‖matVec S.C (x_k t ω) - ssmTargetAt S ω.1 t‖ ^ 2 ∂S.μ) +
+          ∫ ω : ↥S.ΩSet, ‖matVec S.C (x_k t ω) - ssmTargetAt S ω.1 t‖ ^ 2 ∂S.μ) +
         S.β * (∫ t in (0 : ℝ)..S.T, ‖u_k t‖ ^ 2))
     _ = S.α * ((∫ t in (0 : ℝ)..S.T,
-          ∫ ω : ↥S.Ω_set, ‖matVec S.C (x_n t ω) - ssmTargetAt S ω.1 t‖ ^ 2 ∂S.μ) -
+          ∫ ω : ↥S.ΩSet, ‖matVec S.C (x_n t ω) - ssmTargetAt S ω.1 t‖ ^ 2 ∂S.μ) -
           (∫ t in (0 : ℝ)..S.T,
-          ∫ ω : ↥S.Ω_set, ‖matVec S.C (x_k t ω) - ssmTargetAt S ω.1 t‖ ^ 2 ∂S.μ)) +
+          ∫ ω : ↥S.ΩSet, ‖matVec S.C (x_k t ω) - ssmTargetAt S ω.1 t‖ ^ 2 ∂S.μ)) +
         S.β * ((∫ t in (0 : ℝ)..S.T, ‖u_n t‖ ^ 2) - ∫ t in (0 : ℝ)..S.T, ‖u_k t‖ ^ 2) := by
         ring
-    _ = ((∫ t in (0 : ℝ)..S.T, ∫ ω : ↥S.Ω_set, F1 t ω ∂S.μ) +
+    _ = ((∫ t in (0 : ℝ)..S.T, ∫ ω : ↥S.ΩSet, F1 t ω ∂S.μ) +
           S.β * ((∫ t in (0 : ℝ)..S.T, ‖u_n t‖ ^ 2) - ∫ t in (0 : ℝ)..S.T, ‖u_k t‖ ^ 2)) +
-        S.α * ∫ t in (0 : ℝ)..S.T, ∫ ω : ↥S.Ω_set, F2 t ω ∂S.μ := by rw [hJ_mul]; ring
+        S.α * ∫ t in (0 : ℝ)..S.T, ∫ ω : ↥S.ΩSet, F2 t ω ∂S.μ := by rw [hJ_mul]; ring
     _ = (-(∫ t in (0 : ℝ)..S.T,
           ssmHamiltonian S (x_k t) (p_k t) (u_n t) t -
           ssmHamiltonian S (x_k t) (p_k t) (u_k t) t) -
-          ∫ t in (0 : ℝ)..S.T, ∫ ω : ↥S.Ω_set, E1f t ω ∂S.μ) +
-        S.α * ∫ t in (0 : ℝ)..S.T, ∫ ω : ↥S.Ω_set, F2 t ω ∂S.μ := by
+          ∫ t in (0 : ℝ)..S.T, ∫ ω : ↥S.ΩSet, E1f t ω ∂S.μ) +
+        S.α * ∫ t in (0 : ℝ)..S.T, ∫ ω : ↥S.ΩSet, F2 t ω ∂S.μ := by
         rw [hF1_eq_V, hV_eq_H]
 
 /-- Strong concavity lower bound on the Hamiltonian increment in Algorithm 1. -/
-theorem half_mul_constLambda_le_ssmHamiltonian_sub (h : SSMMainAssumption S M_out M_A M_B)
+theorem half_mul_constLambda_le_ssmHamiltonian_sub (h : SSMRepairedAssumption S M_out M_A M_B)
     (u₀ : ℝ → EuclideanSpace ℝ (Fin m))
     (hu₀_cont : ContinuousOn u₀ (Icc 0 S.T)) (hu₀_U : ∀ t ∈ Icc 0 S.T, u₀ t ∈ S.U)
     (hlam : 0 < constLambda S M_out M_A M_B) (k : ℕ) :
@@ -806,17 +805,17 @@ theorem half_mul_constLambda_le_ssmHamiltonian_sub (h : SSMMainAssumption S M_ou
   have hBk_c := continuousOn_ssmIterB_prod S h u₀ hu₀_cont hu₀_U hlam k
   have hBn_c := continuousOn_ssmIterB_prod S h u₀ hu₀_cont hu₀_U hlam (k + 1)
   have hT_c := continuousOn_ssmTargetAt_sub_prod S h
-  have hres_k : ContinuousOn (fun p : ℝ × ↥S.Ω_set ↦
+  have hres_k : ContinuousOn (fun p : ℝ × ↥S.ΩSet ↦
       ‖matVec S.C (x_k p.1 p.2) - ssmTargetAt S p.2.1 p.1‖ ^ 2) (Icc 0 S.T ×ˢ univ) :=
     ((continuous_matVec.comp_continuousOn (continuousOn_const.prodMk hx_kc)).sub hT_c).norm.pow 2
-  let dHf : ℝ → ↥S.Ω_set → ℝ := fun t ω ↦
+  let dHf : ℝ → ↥S.ΩSet → ℝ := fun t ω ↦
     ssmHamIntegrand S (x_k t) (p_k t) (u_n t) t ω -
       ssmHamIntegrand S (x_k t) (p_k t) (u_k t) t ω
   have hdH_c : ContinuousOn (Function.uncurry dHf) (Icc 0 S.T ×ˢ univ) := by
     have hc (u : ℝ → EuclideanSpace ℝ (Fin m)) (hu : ContinuousOn u (Icc 0 S.T))
-        (hA : ContinuousOn (fun p : ℝ × ↥S.Ω_set ↦ S.A p.1 p.2.1 (u p.1)) (Icc 0 S.T ×ˢ univ))
-        (hB : ContinuousOn (fun p : ℝ × ↥S.Ω_set ↦ S.B p.1 p.2.1 (u p.1)) (Icc 0 S.T ×ˢ univ)) :
-        ContinuousOn (fun p : ℝ × ↥S.Ω_set ↦
+        (hA : ContinuousOn (fun p : ℝ × ↥S.ΩSet ↦ S.A p.1 p.2.1 (u p.1)) (Icc 0 S.T ×ˢ univ))
+        (hB : ContinuousOn (fun p : ℝ × ↥S.ΩSet ↦ S.B p.1 p.2.1 (u p.1)) (Icc 0 S.T ×ˢ univ)) :
+        ContinuousOn (fun p : ℝ × ↥S.ΩSet ↦
           ssmHamIntegrand S (x_k p.1) (p_k p.1) (u p.1) p.1 p.2) (Icc 0 S.T ×ˢ univ) := by
       simp only [ssmHamIntegrand_apply]
       exact ((continuous_inner.comp_continuousOn (hp_kc.prodMk
@@ -874,7 +873,7 @@ theorem half_mul_constLambda_le_ssmHamiltonian_sub (h : SSMMainAssumption S M_ou
   rw [norm_sub_rev (u_k t) (u_n t)] at hquad
   linarith
 
-private lemma continuousOn_ssmIterControl_diff_norm (h : SSMMainAssumption S M_out M_A M_B)
+private lemma continuousOn_ssmIterControl_diff_norm (h : SSMRepairedAssumption S M_out M_A M_B)
     (u₀ : ℝ → EuclideanSpace ℝ (Fin m))
     (hu₀_cont : ContinuousOn u₀ (Icc 0 S.T)) (hu₀_U : ∀ t ∈ Icc 0 S.T, u₀ t ∈ S.U)
     (hlam : 0 < constLambda S M_out M_A M_B) (k : ℕ) :
@@ -884,11 +883,11 @@ private lemma continuousOn_ssmIterControl_diff_norm (h : SSMMainAssumption S M_o
     (continuousOn_ssmIterControl S h u₀ hu₀_cont hu₀_U hlam k)).norm
 
 /-- Quadratic $L^2$ upper bound on the bilinear error term `E₁`. -/
-theorem abs_ssmIter_E1_le (h : SSMMainAssumption S M_out M_A M_B)
+theorem abs_ssmIter_E1_le (h : SSMRepairedAssumption S M_out M_A M_B)
     (u₀ : ℝ → EuclideanSpace ℝ (Fin m))
     (hu₀_cont : ContinuousOn u₀ (Icc 0 S.T)) (hu₀_U : ∀ t ∈ Icc 0 S.T, u₀ t ∈ S.U)
     (hlam : 0 < constLambda S M_out M_A M_B) (k : ℕ) :
-    |∫ t in (0 : ℝ)..S.T, ∫ ω : ↥S.Ω_set,
+    |∫ t in (0 : ℝ)..S.T, ∫ ω : ↥S.ΩSet,
         ⟪ssmIterAdjoint S h u₀ hu₀_cont hu₀_U hlam k t ω,
           matVec (S.A t ω.1 (ssmIterControl S h u₀ hu₀_cont hu₀_U hlam (k + 1) t) -
             S.A t ω.1 (ssmIterControl S h u₀ hu₀_cont hu₀_U hlam k t))
@@ -906,7 +905,7 @@ theorem abs_ssmIter_E1_le (h : SSMMainAssumption S M_out M_A M_B)
   let x_k := ssmIterState S h u₀ hu₀_cont hu₀_U hlam k
   let x_n := ssmIterState S h u₀ hu₀_cont hu₀_U hlam (k + 1)
   let p_k := ssmIterAdjoint S h u₀ hu₀_cont hu₀_U hlam k
-  let E1f : ℝ → ↥S.Ω_set → ℝ := fun t ω ↦
+  let E1f : ℝ → ↥S.ΩSet → ℝ := fun t ω ↦
     ⟪p_k t ω, matVec (S.A t ω.1 (u_n t) - S.A t ω.1 (u_k t)) (x_n t ω - x_k t ω)⟫_ℝ
   have hE1_c : ContinuousOn (Function.uncurry E1f) (Icc 0 S.T ×ˢ univ) :=
     continuous_inner.comp_continuousOn ((continuousOn_ssmIterAdjoint_prod S h u₀ hu₀_cont hu₀_U hlam
@@ -926,10 +925,10 @@ theorem abs_ssmIter_E1_le (h : SSMMainAssumption S M_out M_A M_B)
       (continuousOn_const.mul (hF_c.mul hg_c)).integrableOn_Icc
   have hE1_int := intervalIntegrable_integral_omega S h hE1_c
   have hpt : ∀ t ∈ Icc 0 S.T,
-      ‖∫ ω : ↥S.Ω_set, E1f t ω ∂S.μ‖ ≤ M * ((∫ s in (0 : ℝ)..t, g s) * g t) := fun t ht ↦ by
+      ‖∫ ω : ↥S.ΩSet, E1f t ω ∂S.μ‖ ≤ M * ((∫ s in (0 : ℝ)..t, g s) * g t) := fun t ht ↦ by
     refine (norm_integral_le_integral_norm _).trans ?_
     have hi_norm := (integrable_omega_of_continuousOn S h hE1_c ht).norm
-    have hbd_ω : ∀ ω : ↥S.Ω_set, ‖E1f t ω‖ ≤ M * ((∫ s in (0 : ℝ)..t, g s) * g t) := fun ω ↦ by
+    have hbd_ω : ∀ ω : ↥S.ΩSet, ‖E1f t ω‖ ≤ M * ((∫ s in (0 : ℝ)..t, g s) * g t) := fun ω ↦ by
       rw [Real.norm_eq_abs]
       have h1 : |E1f t ω| ≤ ‖p_k t ω‖ *
           (‖S.A t ω.1 (u_n t) - S.A t ω.1 (u_k t)‖ * ‖x_n t ω - x_k t ω‖) :=
@@ -949,11 +948,11 @@ theorem abs_ssmIter_E1_le (h : SSMMainAssumption S M_out M_A M_B)
     have : IsProbabilityMeasure S.μ := S.isProb
     simpa only [integral_const, probReal_univ, one_smul] using
       integral_mono hi_norm (integrable_const _) hbd_ω
-  have h1 : |∫ t in (0 : ℝ)..S.T, ∫ ω : ↥S.Ω_set, E1f t ω ∂S.μ| ≤
+  have h1 : |∫ t in (0 : ℝ)..S.T, ∫ ω : ↥S.ΩSet, E1f t ω ∂S.μ| ≤
       M * ((∫ s in (0 : ℝ)..S.T, g s) ^ 2 / 2) := by
     rw [← Real.norm_eq_abs]
-    calc ‖∫ t in (0 : ℝ)..S.T, ∫ ω : ↥S.Ω_set, E1f t ω ∂S.μ‖
-      _ ≤ ∫ t in (0 : ℝ)..S.T, ‖∫ ω : ↥S.Ω_set, E1f t ω ∂S.μ‖ :=
+    calc ‖∫ t in (0 : ℝ)..S.T, ∫ ω : ↥S.ΩSet, E1f t ω ∂S.μ‖
+      _ ≤ ∫ t in (0 : ℝ)..S.T, ‖∫ ω : ↥S.ΩSet, E1f t ω ∂S.μ‖ :=
           intervalIntegral.norm_integral_le_integral_norm S.hT.le
       _ ≤ ∫ t in (0 : ℝ)..S.T, M * ((∫ s in (0 : ℝ)..t, g s) * g t) :=
           intervalIntegral.integral_mono_on S.hT.le hE1_int.norm hrhs_i hpt
@@ -967,11 +966,11 @@ theorem abs_ssmIter_E1_le (h : SSMMainAssumption S M_out M_A M_B)
   dsimp only [M, g]; ring
 
 /-- Quadratic $L^2$ upper bound on the readout error term `E₂`. -/
-theorem ssmIter_E2_le (h : SSMMainAssumption S M_out M_A M_B)
+theorem ssmIter_E2_le (h : SSMRepairedAssumption S M_out M_A M_B)
     (u₀ : ℝ → EuclideanSpace ℝ (Fin m))
     (hu₀_cont : ContinuousOn u₀ (Icc 0 S.T)) (hu₀_U : ∀ t ∈ Icc 0 S.T, u₀ t ∈ S.U)
     (hlam : 0 < constLambda S M_out M_A M_B) (k : ℕ) :
-    S.α * ∫ t in (0 : ℝ)..S.T, ∫ ω : ↥S.Ω_set,
+    S.α * ∫ t in (0 : ℝ)..S.T, ∫ ω : ↥S.ΩSet,
         ‖matVec S.C (ssmIterState S h u₀ hu₀_cont hu₀_U hlam (k + 1) t ω -
           ssmIterState S h u₀ hu₀_cont hu₀_U hlam k t ω)‖ ^ 2 ∂S.μ ≤
       ((1 / 2) * constCX S M_A M_B * S.T * (S.α * ‖S.C‖ ^ 2 * constCX S M_A M_B * S.T)) *
@@ -987,7 +986,7 @@ theorem ssmIter_E2_le (h : SSMMainAssumption S M_out M_A M_B)
     continuousOn_ssmIterControl_diff_norm S h u₀ hu₀_cont hu₀_U hlam k
   have hg2_i : IntervalIntegrable (fun s ↦ g s ^ 2) volume 0 S.T :=
     (intervalIntegrable_iff_integrableOn_Icc_of_le S.hT.le).mpr (hg_c.pow 2).integrableOn_Icc
-  let F2 : ℝ → ↥S.Ω_set → ℝ := fun t ω ↦ ‖matVec S.C (x_n t ω - x_k t ω)‖ ^ 2
+  let F2 : ℝ → ↥S.ΩSet → ℝ := fun t ω ↦ ‖matVec S.C (x_n t ω - x_k t ω)‖ ^ 2
   have hF2_c : ContinuousOn (Function.uncurry F2) (Icc 0 S.T ×ˢ univ) :=
     (continuous_matVec.comp_continuousOn (continuousOn_const.prodMk
       ((continuousOn_ssmIterState_prod S h u₀ hu₀_cont hu₀_U hlam (k + 1)).sub
@@ -997,8 +996,8 @@ theorem ssmIter_E2_le (h : SSMMainAssumption S M_out M_A M_B)
   have hK_nn : 0 ≤ K :=
     mul_nonneg (mul_nonneg (sq_nonneg _) (sq_nonneg _))
       (intervalIntegral.integral_nonneg S.hT.le fun _ _ ↦ sq_nonneg _)
-  have hpt : ∀ t ∈ Icc 0 S.T, (∫ ω : ↥S.Ω_set, F2 t ω ∂S.μ) ≤ K * t := fun t ht ↦ by
-    have hbd_ω : ∀ ω : ↥S.Ω_set, F2 t ω ≤ K * t := fun ω ↦ by
+  have hpt : ∀ t ∈ Icc 0 S.T, (∫ ω : ↥S.ΩSet, F2 t ω ∂S.μ) ≤ K * t := fun t ht ↦ by
+    have hbd_ω : ∀ ω : ↥S.ΩSet, F2 t ω ≤ K * t := fun ω ↦ by
       have hx := norm_ssmIterState_diff_le S h u₀ hu₀_cont hu₀_U hlam k ht (ω := ω)
       have hCx : ‖matVec S.C (x_n t ω - x_k t ω)‖ ≤
           ‖S.C‖ * (constCX S M_A M_B * ∫ s in (0 : ℝ)..t, g s) :=
@@ -1033,8 +1032,8 @@ theorem ssmIter_E2_le (h : SSMMainAssumption S M_out M_A M_B)
   rw [hint_id] at hint_le
   exact (mul_le_mul_of_nonneg_left hint_le S.hα.le).trans_eq (by dsimp only [K, L2, g]; ring)
 
-/-- Monotonic cost descent (`\eqref{eq:J_mono}`) along Algorithm 1 iterates. -/
-theorem ssmCost_ssmIter_succ_le (h : SSMMainAssumption S M_out M_A M_B)
+/-- Monotonic cost descent (Eq. (4.11)) along Algorithm 1 iterates. -/
+theorem ssmCost_ssmIter_succ_le (h : SSMRepairedAssumption S M_out M_A M_B)
     (u₀ : ℝ → EuclideanSpace ℝ (Fin m))
     (hu₀_cont : ContinuousOn u₀ (Icc 0 S.T)) (hu₀_U : ∀ t ∈ Icc 0 S.T, u₀ t ∈ S.U)
     (hlam : 0 < constLambda S M_out M_A M_B) (k : ℕ) :
@@ -1054,7 +1053,7 @@ theorem ssmCost_ssmIter_succ_le (h : SSMMainAssumption S M_out M_A M_B)
   linarith
 
 /-- Summability of `∫ 0..T, ‖u^{(k+1)}(t) - u^{(k)}(t)‖^2 dt` when `constBeta0 < S.β`. -/
-theorem summable_l2_ssmIterControl_diff (h : SSMMainAssumption S M_out M_A M_B)
+theorem summable_l2_ssmIterControl_diff (h : SSMRepairedAssumption S M_out M_A M_B)
     (u₀ : ℝ → EuclideanSpace ℝ (Fin m))
     (hu₀_cont : ContinuousOn u₀ (Icc 0 S.T)) (hu₀_U : ∀ t ∈ Icc 0 S.T, u₀ t ∈ S.U)
     (hlam : 0 < constLambda S M_out M_A M_B) (hβ : constBeta0 S M_out M_A M_B < S.β) :
@@ -1082,7 +1081,7 @@ theorem summable_l2_ssmIterControl_diff (h : SSMMainAssumption S M_out M_A M_B)
     _ ≤ J 0 := sub_le_self (J 0) (ssmCost_nonneg S _ _)
 
 /-- $L^2([0, T])$ convergence `∫ 0..T, ‖u^{(k+1)}(t) - u^{(k)}(t)‖^2 dt → 0` as `k → ∞`. -/
-theorem tendsto_l2_ssmIterControl_diff (h : SSMMainAssumption S M_out M_A M_B)
+theorem tendsto_l2_ssmIterControl_diff (h : SSMRepairedAssumption S M_out M_A M_B)
     (u₀ : ℝ → EuclideanSpace ℝ (Fin m))
     (hu₀_cont : ContinuousOn u₀ (Icc 0 S.T)) (hu₀_U : ∀ t ∈ Icc 0 S.T, u₀ t ∈ S.U)
     (hlam : 0 < constLambda S M_out M_A M_B) (hβ : constBeta0 S M_out M_A M_B < S.β) :
@@ -1098,8 +1097,8 @@ section UniformConvergence
 
 variable {n m d d' : ℕ} (S : SSMProblem n m d d') {M_out M_A M_B : ℝ}
 
-/-- Uniform equicontinuity of `∇_u H^{(k)}(t, u)` in `t ∈ [0, T]` (`\eqref{eq:grad_H_lip}`). -/
-theorem equicont_gradUHamiltonian_ssmIter (h : SSMMainAssumption S M_out M_A M_B)
+/-- Uniform equicontinuity of `∇_u H^{(k)}(t, u)` in `t ∈ [0, T]` (Eq. (4.12)). -/
+theorem equicont_gradUHamiltonian_ssmIter (h : SSMRepairedAssumption S M_out M_A M_B)
     (u₀ : ℝ → EuclideanSpace ℝ (Fin m))
     (hu₀_cont : ContinuousOn u₀ (Icc 0 S.T)) (hu₀_U : ∀ t ∈ Icc 0 S.T, u₀ t ∈ S.U)
     (hlam : 0 < constLambda S M_out M_A M_B) :
@@ -1149,7 +1148,7 @@ theorem equicont_gradUHamiltonian_ssmIter (h : SSMMainAssumption S M_out M_A M_B
     (fun ω ↦ norm_ssmIterAdjoint_le_constMP S h u₀ hu₀_cont hu₀_U hlam k hs ω) hs hu
   rw [gradUHamiltonian_def, gradUHamiltonian_def, ← integral_sub ht_i hs_i]
   refine (norm_integral_le_integral_norm _).trans ?_
-  have hbd_ω : ∀ ω : ↥S.Ω_set,
+  have hbd_ω : ∀ ω : ↥S.ΩSet,
       ‖ssmHamGradIntegrand S (x_k t) (p_k t) u t ω -
         ssmHamGradIntegrand S (x_k s) (p_k s) u s ω‖ ≤ θ |t - s| := fun ω ↦ by
     have hω_t := S.hΩ_sub ω.prop
@@ -1192,8 +1191,8 @@ theorem equicont_gradUHamiltonian_ssmIter (h : SSMMainAssumption S M_out M_A M_B
       norm_ssmIterState_le_constMX S h u₀ hu₀_cont hu₀_U hlam k hs ω
     have hDA_t : ‖DA_t‖ ≤ constGA S := h.norm_fderiv_A_le ht hω_t hu
     have hDB_t : ‖DB_t‖ ≤ constGB S := h.norm_fderiv_B_le ht hω_t hu
-    have hDA_diff : ‖DA_t - DA_s‖ ≤ θ_A |t - s| := hduA t ht s hs ω.1 hω_t u hu
-    have hDB_diff : ‖DB_t - DB_s‖ ≤ θ_B |t - s| := hduB t ht s hs ω.1 hω_t u hu
+    have hDA_diff : ‖DA_t - DA_s‖ ≤ θ_A |t - s| := hduA t ht s hs ω.1 ω.prop u hu
+    have hDB_diff : ‖DB_t - DB_s‖ ≤ θ_B |t - s| := hduB t ht s hs ω.1 ω.prop u hu
     have h1 : ‖(innerSL ℝ (p_k t ω - p_k s ω)).comp ((matVecApplyCLM (x_k t ω)).comp DA_t)‖ ≤
         L_P * constGA S * constMX S M_A M_B * |t - s| := by
       refine (ContinuousLinearMap.opNorm_comp_le _ _).trans ?_
@@ -1246,7 +1245,7 @@ theorem equicont_gradUHamiltonian_ssmIter (h : SSMMainAssumption S M_out M_A M_B
     integral_mono hsub_i.norm (integrable_const (θ |t - s|)) hbd_ω
 
 /-- Uniform time-equicontinuity of the sequence `{u^{(k)}}_{k ∈ ℕ}` on `[0, T]`. -/
-theorem equicont_ssmIterControl (h : SSMMainAssumption S M_out M_A M_B)
+theorem equicont_ssmIterControl (h : SSMRepairedAssumption S M_out M_A M_B)
     (u₀ : ℝ → EuclideanSpace ℝ (Fin m))
     (hu₀_cont : ContinuousOn u₀ (Icc 0 S.T)) (hu₀_U : ∀ t ∈ Icc 0 S.T, u₀ t ∈ S.U)
     (hlam : 0 < constLambda S M_out M_A M_B) :
@@ -1302,7 +1301,7 @@ theorem equicont_ssmIterControl (h : SSMMainAssumption S M_out M_A M_B)
     exact (hstab.trans hdiv).trans_lt hθ_b
 
 /-- Uniform convergence `sup_{t ∈ [0, T]} ‖u^{(k+1)}(t) - u^{(k)}(t)‖ → 0` as `k → ∞`. -/
-theorem tendsto_uniform_ssmIterControl_diff (h : SSMMainAssumption S M_out M_A M_B)
+theorem tendsto_uniform_ssmIterControl_diff (h : SSMRepairedAssumption S M_out M_A M_B)
     (u₀ : ℝ → EuclideanSpace ℝ (Fin m))
     (hu₀_cont : ContinuousOn u₀ (Icc 0 S.T)) (hu₀_U : ∀ t ∈ Icc 0 S.T, u₀ t ∈ S.U)
     (hlam : 0 < constLambda S M_out M_A M_B) (hβ : constBeta0 S M_out M_A M_B < S.β) :

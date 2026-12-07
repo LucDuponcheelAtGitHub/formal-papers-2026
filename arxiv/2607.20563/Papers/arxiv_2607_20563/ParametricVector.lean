@@ -35,7 +35,7 @@ Zadeh membership functions $\mu_{\widetilde{x}} : V \to [0, 1]$:
      satisfies
      $\mu_{\widetilde{x}}(y) = \sup\{\alpha \in (0, 1] : y \in [\mu_{\widetilde{x}}]_\alpha\}$.
 3. **Reconstruction from $\alpha$-cuts and Negoita–Ralescu representation (`Proposition 3.1`,
-   `Corollary 3.1`, `Remarks 3.3–3.5`)**:
+   `Corollary 3.2`, `Remarks 3.3–3.5`)**:
    - `FuzzyVector.eq_inducedMembership_of_zadehAlphaCut`: if $\alpha \mapsto x_\alpha$ is
      injective and $[\mu]_\alpha = \{x_\beta : \beta \ge \alpha\}$ for all $\alpha \in (0, 1]$,
      then $\mu = \mu_{\widetilde{x}}$.
@@ -46,15 +46,15 @@ Zadeh membership functions $\mu_{\widetilde{x}} : V \to [0, 1]$:
    - `FuzzyVector.inducedMembership_crisp_eq_one` and
      `FuzzyVector.inducedMembership_lt_one_of_ne_crisp`: under injectivity, the underlying crisp
      vector $x = x_1$ is the unique point of $\widetilde{x}$ with membership degree $1$.
-4. **Change of level parameter (`Theorem 3.2`, plus strictly antitone companion)**:
-   - `FuzzyVector.changeLevelParameter_strictMono` (`Theorem 3.2`): given a strictly increasing
+4. **Change of level parameter (`Theorem 3.4`, plus strictly antitone companion)**:
+   - `FuzzyVector.changeLevelParameter_strictMono` (`Theorem 3.4`): given a strictly increasing
      bijection $f : (0, 1] \simeq_o J$ onto a real interval $J \subseteq \mathbb{R}$, setting
      $p = f(\alpha)$ and $\alpha = f^{-1}(p)$ preserves membership levels, reparameterizes
      $\widetilde{x} = \{x_{f^{-1}(p)}\}_{p \in J}$, satisfies
      $\mu_{\widetilde{x}}(x_{f^{-1}(p)}) = f^{-1}(p)$, and preserves strict level order.
    - `FuzzyVector.changeLevelParameter_strictAnti`: order-reversing companion for strictly
      decreasing reparameterizations $e : (0, 1] \to J$, clarifying how order reverses while
-     membership reconstruction remains valid (relevant to `Example 3.3`).
+     membership reconstruction remains valid (relevant to `Example 3.5`).
 
 ## Main declarations
 
@@ -70,18 +70,16 @@ Zadeh membership functions $\mu_{\widetilde{x}} : V \to [0, 1]$:
 ## Source correspondence
 
 Corresponds to `FUZZY_VECTOR.tex`:
-- Section 3 (`Definition 3.1`, `Remark 3.1`, `Remark 3.2`, `Lemma 3.1`
-  `\label{lem:InjectiveRepresentation}`, `Proposition 3.1`
-  `\label{prop:ReconstructionFromAlphaCuts}`, `Corollary 3.1`, `Remarks 3.3–3.5`, `Theorem 3.2`,
-  lines 143--600).
+- Section 3 (`Definition 3.1`, `Remark 3.1`, `Remark 3.2`, `Lemma 3.1`, `Proposition 3.1`,
+  `Corollary 3.2`, `Remarks 3.3–3.5`, `Theorem 3.4`, lines 143--600).
 
 ## Formalization Notes
 
-None (see `Examples.lean` and `README.md#formalization-notes` for the sign-monotonicity remark on
-`Example 3.3`).
+None (see `ExamplesSection3.lean` and `README.md#formalization-notes` for the sign-monotonicity
+remark on `Example 3.5`).
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2607_20563
 
@@ -170,7 +168,8 @@ theorem inducedMembership_apply_not_mem (fv : FuzzyVector V) {y : V}
 /-- At every representative `fv α`, `posUnitToUnit α ≤ fv.inducedMembership (fv α)`. -/
 lemma posUnitToUnit_le_inducedMembership (fv : FuzzyVector V) (α : Set.Ioc (0 : ℝ) 1) :
     posUnitToUnit α ≤ fv.inducedMembership (fv α) :=
-  posUnitToUnit_le_sSupPosUnit (by simp)
+  posUnitToUnit_le_sSupPosUnit
+    (show α ∈ {β : Set.Ioc (0 : ℝ) 1 | fv.rep β = fv α} from rfl)
 
 /-- At the crisp vector `fv.crisp`, the induced membership function evaluates to `1`. -/
 theorem inducedMembership_crisp_eq_one (fv : FuzzyVector V) :
@@ -296,7 +295,7 @@ theorem eq_inducedMembership_of_zadehAlphaCut (fv : FuzzyVector V)
     obtain ⟨β, _, hβy⟩ := hycut
     exact hy ⟨β, hβy⟩
 
-/-- **Corollary 3.1**: Every fuzzy vector `fv` satisfies the classical $\alpha$-cut representation
+/-- **Corollary 3.2**: Every fuzzy vector `fv` satisfies the classical $\alpha$-cut representation
 `fv.inducedMembership y = ⨆ α ∈ (0, 1], if y ∈ zadehAlphaCut fv.inducedMembership α then α else 0`,
 written cleanly in `ℝ` with `Set.indicator`. -/
 theorem inducedMembership_eq_iSup_cutIndicator (fv : FuzzyVector V) (y : V) :
@@ -333,7 +332,7 @@ theorem inducedMembership_eq_iSup_cutIndicator (fv : FuzzyVector V) (y : V) :
     · rw [Set.indicator_of_notMem hy]
       exact unitInterval.nonneg _
 
-/-- **Theorem 3.2 (Change of Level Parameter)**: Let `fv` be a fuzzy vector with injective
+/-- **Theorem 3.4 (Change of Level Parameter)**: Let `fv` be a fuzzy vector with injective
 parameterization and let `f : Set.Ioc (0 : ℝ) 1 ≃o J` be an order isomorphism (strictly increasing
 bijection) onto a subtype `J ⊆ ℝ`. Writing `p = f α` and `α = f.symm p`, we have:
 1. `f (α₀) = f α` for `posUnitToUnit α₀ = fv.inducedMembership (fv α)`, i.e.

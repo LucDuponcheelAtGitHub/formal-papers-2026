@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Miryam Mi-Ying Huang, Chung-Wei Lee, Max
    Raffel, Er-Cheng Tang, "Attribute-based Undetectable Watermarking for Generative AI Models",
-   arXiv:2608.03174, https://arxiv.org/abs/2608.03174. Original paper copyright (c) 2026 the
+   arXiv:2608.03174v1, https://arxiv.org/abs/2608.03174. Original paper copyright (c) 2026 the
    author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided
    without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
    Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
@@ -30,10 +30,10 @@ import CslibFrontier.Tactic.PolyTime
 import CslibFrontier.Tactic.SuppCases
 
 /-!
-# Lemma 15: Adaptive Robustness of Construction 1
+# Lemma 16: Adaptive Robustness of Construction 1
 
-Completes Steps D1 and D2 and proves Lemma 15 (`lemma:adaptive-robustness`, `main.tex:790–860`)
-of Huang–Lee–Raffel–Tang (`arXiv:2608.03174`):
+Completes Steps D1 and D2 and proves Lemma 16 (`lemma:adaptive-robustness`, `main.tex:790–860`)
+of Huang–Lee–Raffel–Tang (`arXiv:2608.03174v1`):
 
 * **Step D1 (`prob_erec_negligible`)**: bounds the randomness-recovery failure event `E_rec` in
   `G₂` by first switching target-attribute PRC encodings to uniform via `K.prc.IsPseudorandom` and
@@ -1278,9 +1278,9 @@ private theorem targetFreshPRC_le_erec_add_prcRobust (K : ConstructionComponents
 
 end StepD
 
-/-! ### Lemma 15: Adaptive Robustness of Construction 1 -/
+/-! ### Lemma 16: Adaptive Robustness of Construction 1 -/
 
-/-- **Lemma 15 (`lemma:adaptive-robustness`, `main.tex:546, 790–860`)**: Construction 1 satisfies
+/-- **Lemma 16 (`lemma:adaptive-robustness`, `main.tex:546, 790–860`)**: Construction 1 satisfies
 unauthorized-generation adaptive robustness (`K.IsUnauthAdaptiveRobust δ`) against `δ`-fraction
 corruptions whenever:
 * `K.cprf` is adaptively secure with strictly increasing output length,
@@ -1373,7 +1373,7 @@ theorem lemma_adaptive_robustness {Sym : Type} [DecidableEq Sym] {encSym : Sym �
       (targetFreshPRC_le_erec_add_prcRobust K hδ adv κ))))
   exact hStepB.trans (add_le_add le_rfl (mul_le_mul_right hP1_le _))
 
-/-- **Lemma 15 (full literal Definition 9 form, `main.tex:548–566, 790–860`)**: Construction 1
+/-- **Lemma 16 (full literal Definition 9 form, `main.tex:548–566, 790–860`)**: Construction 1
 satisfies literal `ABWatermarkingScheme.IsFullAdaptiveRobust` over all logged generations `S`
 whenever the unauthorized-generation hypotheses of `lemma_adaptive_robustness` hold together with
 `K.NoAuthorizedFlip δ` (ruling out authorized-to-unauthorized perturbations via `dk_f`). -/

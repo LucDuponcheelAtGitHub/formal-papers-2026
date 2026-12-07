@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Tuvi Etzion, "Covering Sequences and
-   Covering-Sequences Codes", arXiv:2607.14840 (v1), https://arxiv.org/abs/2607.14840. Original
+   Covering-Sequences Codes", arXiv:2607.14840 (v2), https://arxiv.org/abs/2607.14840. Original
    paper copyright (c) 2026 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -16,20 +16,25 @@ public import Papers.arxiv_2607_14840.BinaryConstructions
 # Degenerated Cyclic Orbits of Double Binary Hamming Codes
 
 Formalization of the degenerated-orbit bound for the two-fold interleaved binary cyclic Hamming
-code $\mathcal{H}_2(r)^{(2)}$ (`CoverCyclic.tex`, Example 1, `\label{ex:doubHamm}`, lines 664–666)
-of Tuvi Etzion, *"Covering Sequences and Covering-Sequences Codes"* (`arXiv:2607.14840v1`):
+code $\mathcal{H}_2(r)^{(2)}$ (`CoverCyclic.tex`, Section 5, Example 1, lines 664–666)
+of Tuvi Etzion, *"Covering Sequences and Covering-Sequences Codes"* (`arXiv:2607.14840v2`):
 
 * `card_degenerated_orbits_doubleBinaryHammingCode_le`: for `2 ≤ r` and any finite set `T` of
   pairwise cyclically inequivalent codewords of `interleaveCode 2 (binaryCyclicHammingCode r α)`,
   the number of degenerated orbits satisfies
   `(T.filter IsDegenerated).card ≤ 2 ^ (2 ^ r - 2 * r + 3) + 2 ^ (2 ^ (r - 1))`.
+  As documented in `README.md ## Formalization Notes` and verified in
+  `ErrataCounterexamples.lean`, `CoverCyclic.tex:664-667` asserts `< 2 ^ (2 ^ r - 2 * r - 1) +`
+  `2 ^ (2 ^ (r - 1))` by equating degenerated orbits of `doubleBinaryHammingCode r α` with
+  orbits of `binaryCyclicHammingCode r α`, which omits even-period degenerated orbits (already at
+  `r = 2`) and fails for `r ≥ 5`; the repaired bound preserves the lower-order asymptotic scale
+  and optimality factor against the leading full-period term.
 
 ## Source correspondence
 
-* `CoverCyclic.tex`, Section 5.2, Example 1 (`\label{ex:doubHamm}`,
-  lines 664–666): odd-period orbits dividing `2 ^ r - 1` inject via Frobenius squaring into cyclic
-  orbits of `binaryCyclicHammingCode r α`, while even-period orbits have minimal period
-  `2 * d ≤ 2 * (2 ^ r - 1) / 3`.
+* `CoverCyclic.tex`, Section 5, Example 1 (lines 664–666): odd-period orbits dividing
+  `2 ^ r - 1` inject via Frobenius squaring into cyclic orbits of `binaryCyclicHammingCode r α`,
+  while even-period orbits have minimal period `2 * d ≤ 2 * (2 ^ r - 1) / 3`.
 
 -/
 
@@ -74,13 +79,15 @@ private lemma mem_doubleBinaryListsLt {M : ℕ} {p : List (ZMod 2)} (hp : p.leng
         Finset.mem_univ _, ?_⟩)
       refine List.ext_getElem (by simp [heq]) fun i hi₁ hi₂ ↦ by simp
 
-/-- **Unconditional degenerated-orbit bound for double binary Hamming codes
+/-- **Repaired degenerated-orbit bound for double binary Hamming codes
 (`CoverCyclic.tex:664-666`)**: for any finite set `T` of pairwise cyclically inequivalent
 codewords of `interleaveCode 2 (binaryCyclicHammingCode r α)` (`2 ≤ r`), the number of degenerated
 orbits satisfies `(T.filter IsDegenerated).card ≤ 2 ^ (2 ^ r - 2 * r + 3) + 2 ^ (2 ^ (r - 1))`
 (splitting odd-period orbits dividing `2 ^ r - 1`, which inject into cyclic orbits of
 `binaryCyclicHammingCode r α`, from even-period orbits of minimal period
-`2 * d ≤ 2 * (2 ^ r - 1) / 3`). -/
+`2 * d ≤ 2 * (2 ^ r - 1) / 3`). Note: `CoverCyclic.tex:665-666` omits even-period degenerated
+orbits and states `< 2 ^ (2 ^ r - 2 * r - 1) + 2 ^ (2 ^ (r - 1))`, which fails for `r ≥ 5`;
+see `ErrataCounterexamples.lean` and `README.md ## Formalization Notes`. -/
 theorem card_degenerated_orbits_doubleBinaryHammingCode_le
     {K : Type*} [Field K] [CharP K 2] [Fintype K]
     {r : ℕ} (hr2 : 2 ≤ r) {α : Kˣ} (hcard : Fintype.card K = 2 ^ r)

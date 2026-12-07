@@ -2,8 +2,8 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Rafael Pass, "The Value of a Prompt: An
-   LLM-Relative Kolmogorov-Complexity Approach", arXiv:2608.16438 (v1),
-   https://arxiv.org/abs/2608.16438v1. Original paper copyright (c) 2026 the author(s), licensed
+   LLM-Relative Kolmogorov-Complexity Approach", arXiv:2608.16438 (v2),
+   https://arxiv.org/abs/2608.16438v2. Original paper copyright (c) 2026 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
    statements and proofs translated and formalized in Lean 4; no endorsement by the original
@@ -19,7 +19,7 @@ import Mathlib.Topology.Algebra.InfiniteSum.ENNReal
 # Program Semantics of `\pKtt` and Bounded-Horizon LLM Constructors
 
 This module formalizes Subsection 3.4 of Rafael Pass, *"The Value
-of a Prompt: An LLM-Relative Kolmogorov-Complexity Approach"* (`arXiv:2608.16438v1`), under
+of a Prompt: An LLM-Relative Kolmogorov-Complexity Approach"* (`arXiv:2608.16438v2`), under
 standard Lean axioms, together with cylinder-sum and bounded-horizon constructors for
 `AutoregressiveLLM` used in downstream verified-acceptance and qualitative witness constructions.
 

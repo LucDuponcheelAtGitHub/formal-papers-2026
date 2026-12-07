@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Jérôme Bolte, Edouard Pauwels, Cheik
    Traoré, "The adjoint state method for parametric definable optimization without smoothness or
-   uniqueness", arXiv:2603.26503v1, https://arxiv.org/abs/2603.26503v1. Original paper copyright (c)
+   uniqueness", arXiv:2603.26503, https://arxiv.org/abs/2603.26503. Original paper copyright (c)
    2026 the author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/),
    provided without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
    Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
@@ -31,32 +31,32 @@ import Mathlib.Analysis.SpecificLimits.Basic
 import Papers.arxiv_2603_26503.DefinableToolkit
 
 /-!
-# Counterexample to Literal Small-Step Proposition Without Non-Summability (`cor:smallStepMethod`)
+# Counterexample to Literal Small-Step Proposition Without Non-Summability (Proposition 4.11)
 
 Establishes a compiling counterexample demonstrating that without the omitted non-summability
 hypothesis `¬ Summable α`, even the smooth strongly convex unconstrained-equivalent problem
 `F(x, θ) = θ² / 2` subject to `x² - 1 ≤ 0` with `α_k = 2^{-(k+2)}` satisfies
 `SmoothStandingAssumptions` and `StandingAssumptions`, yet stalls away from `0` for all `θ₀ ≠ 0`
-and all `s ∈ (0, 1]`, refuting the literal formulation of `\label{cor:smallStepMethod}` in
-`arXiv:2603.26503` (2026-04-22 snapshot).
+and all `s ∈ (0, 1]`, refuting the literal formulation of Proposition 4.11 (`paper.tex:931–939`)
+in `arXiv:2603.26503` (2026-04-22 snapshot).
 
 ## Main declarations
 
 - `summableCounterexNLP`: smooth semialgebraic parametric NLP `min {θ₀² / 2 | x₀² - 1 ≤ 0}`.
-- `not_smallStepMethod_without_not_summable`: disproof of literal `cor:smallStepMethod` without
+- `not_smallStepMethod_without_not_summable`: disproof of literal Proposition 4.11 without
   `¬ Summable α`.
 
 ## Source correspondence
 
 - `paper.tex` (`arXiv:2603.26503`, 2026-04-22 snapshot):
-  - `\label{cor:smallStepMethod}`.
+  - Proposition 4.11 (`paper.tex:931–939`).
 
 ## Formalization notes
 
-- `\label{cor:smallStepMethod}` omits both the non-summability assumption `¬ Summable α` and the
-  inclusion of artifact fixed points in `conv D_f(θ̄) \ ∂^c f(θ̄)`; this module formalizes the
-  failure when `¬ Summable α` is omitted (`ClarkeStepErratum` formalizes the Clarke criticality
-  counterexample even with `¬ Summable α`).
+- Proposition 4.11 (`paper.tex:931–939`) omits both the non-summability assumption `¬ Summable α`
+  and the inclusion of artifact fixed points in `conv D_f(θ̄) \ ∂^c f(θ̄)`; this module
+  formalizes the failure when `¬ Summable α` is omitted (`ClarkeStepErratum` formalizes the
+  Clarke criticality counterexample even with `¬ Summable α`).
 -/
 
 public section
@@ -172,7 +172,7 @@ private lemma smoothStandingToConic {n q m p : ℕ} {P : ParamNLP n q m p}
 /-! ### Counterexample 1: Failure Without `¬ Summable α` -/
 
 /-- Parametric smooth semialgebraic NLP `min {(θ₀)² / 2 | x₀² - 1 ≤ 0}` used to disprove
-`cor:smallStepMethod` when `¬ Summable α` is omitted. -/
+Proposition 4.11 (`paper.tex:931–939`) when `¬ Summable α` is omitted. -/
 noncomputable def summableCounterexNLP : ParamNLP 1 1 1 0 where
   objF z := (z.snd.ofLp 0) ^ 2 / 2
   ineqG z := EuclideanSpace.single 0 ((z.fst.ofLp 0) ^ 2 - 1)
@@ -405,8 +405,8 @@ private lemma geom_prod_lower_bound (s : ℝ) (hs0 : 0 < s) (hs1 : s ≤ 1) (k :
       linarith
   linarith [hsum_le k, hprod k]
 
-/-- **Erratum 1 (`cor:smallStepMethod`)**: omitting `¬ Summable α` invalidates `cor:smallStepMethod`
-for all `θ₀ ≠ 0` and all `s ∈ (0, 1]`. -/
+/-- **Formalization note 1 (Proposition 4.11, `paper.tex:931–939`)**: omitting `¬ Summable α`
+invalidates Proposition 4.11 for all `θ₀ ≠ 0` and all `s ∈ (0, 1]`. -/
 theorem not_smallStepMethod_without_not_summable :
     let P := summableCounterexNLP
     let D_F : JointSpace 1 1 → Set (JointSpace 1 1) := fun z ↦ {gradient P.objF z}

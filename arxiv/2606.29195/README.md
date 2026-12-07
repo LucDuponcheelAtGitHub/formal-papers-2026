@@ -1,5 +1,7 @@
 # Second-Order Area/Volume-Preserving PFEMs for Surface Diffusion via Simpson--Boole Geometric Identities
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Formalization in Lean 4 of the mathematical definitions, discrete geometric variation identities, exact area/volume conservation theorems, Newton-type linearizations, and equidistant Lagrange finite-difference weights from Zhiqing Pan, Jiwei Jia, and Lian Zhang (`arXiv:2606.29195`). All results are proved unconditionally under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`).
 
 ## Source & Attribution
@@ -7,7 +9,7 @@ Formalization in Lean 4 of the mathematical definitions, discrete geometric vari
 - **Title**: *Second-Order Area/Volume-Preserving PFEMs for Surface Diffusion via Simpson--Boole Geometric Identities*
 - **Author(s)**: Zhiqing Pan, Jiwei Jia, Lian Zhang
 - **Copyright**: Copyright © 2026 Zhiqing Pan, Jiwei Jia, Lian Zhang (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2606.29195 (`arXiv:2606.29195`); arXiv math.NA (2026)
+- **Source**: https://arxiv.org/abs/2606.29195 (`arXiv:2606.29195v1`); arXiv math.NA (2026)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` is an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.

@@ -2,8 +2,8 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Max Wenqiang Xu, "Escaping Chaos in Random
-   Multiplicative Functions", arXiv:2605.21737, https://arxiv.org/abs/2605.21737. Original paper
-   copyright (c) 2026 the author(s), licensed under CC BY 4.0
+   Multiplicative Functions", arXiv:2605.21737v2, https://arxiv.org/abs/2605.21737v2. Original
+   paper copyright (c) 2026 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
    statements and proofs translated and formalized in Lean 4; no endorsement by the original
@@ -21,7 +21,7 @@ import Papers.arxiv_2605_21737.SmoothPairsAndDivisors
 
 This module formalizes the Bernoulli subset variance identities and prime-shell diagonal
 concentration estimates from Max Wenqiang Xu's paper *Escaping Chaos in Random Multiplicative
-Functions* (`arXiv:2605.21737`):
+Functions* (`arXiv:2605.21737v2`):
 
 1. **Heuristic unconditional and conditional moments** (`main.tex:196, 207`):
    - Unconditional product-space second moment
@@ -51,7 +51,7 @@ Functions* (`arXiv:2605.21737`):
 ## Source correspondence
 
 Corresponds to the Heuristic (`main.tex:195-207`) and Section 2 diagonal/counting bounds
-(`main.tex:254-276`) of `arXiv:2605.21737`.
+(`main.tex:254-276`) of `arXiv:2605.21737v2`.
 
 ## Formalization Notes
 

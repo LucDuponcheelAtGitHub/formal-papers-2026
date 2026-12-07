@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Leonard Boussioux, Alexandre Jacquillat,
    Ryne Reger, Jacob Wachspress, "Predictive and Prescriptive AI toward Optimizing Wildfire
-   Suppression", arXiv:2605.04510 (v1), https://arxiv.org/abs/2605.04510v1. Original paper copyright
+   Suppression", arXiv:2605.04510 (v2), https://arxiv.org/abs/2605.04510v2. Original paper copyright
    (c) 2026 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -22,7 +22,7 @@ import Mathlib.Tactic.Ring
 This module formalizes the restricted master problem (RMP), crew and wildfire pricing reduced
 costs, Lagrangian primal-dual identities, weak duality, optimality certificates, Farkas dual-ray
 infeasibility certificates, and finite column-expansion progress for the two-sided column
-generation procedure of Boussioux, Jacquillat, Reger, and Wachspress (`arXiv:2605.04510v1`,
+generation procedure of Boussioux, Jacquillat, Reger, and Wachspress (`arXiv:2605.04510v2`,
 Section 5.1), proved under standard Lean axioms.
 
 ## Main declarations
@@ -52,7 +52,7 @@ Section 5.1), proved under standard Lean axioms.
 ## Source correspondence
 
 Corresponds to Section 5.1 (Problem `(2)` / RMP, Equations `(3)–(4)`, and Algorithm 1) of
-`main.tex` (`arXiv:2605.04510v1`).
+`main.tex` (`arXiv:2605.04510v2`).
 
 ## Formalization notes
 

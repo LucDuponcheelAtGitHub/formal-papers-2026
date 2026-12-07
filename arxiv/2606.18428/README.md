@@ -1,5 +1,7 @@
 # Quantum Algorithm for Valiant-Vazirani Reduction (`arXiv:2606.18428`)
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 (`v4.36.0`) formalization of Patrick Kelly, Victoria S. Ordonez, Michael R. Geller, and
 Yohannes Abate, *Quantum algorithm for Valiant-Vazirani reduction* (`arXiv:2606.18428v1`).
 

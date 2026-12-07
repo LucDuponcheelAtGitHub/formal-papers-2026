@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
 Adapted (AI-generated Lean 4 formalization) from: Zak Sattar, "Geometric desingularisation of
-the sharp-to-smooth travelling wave transition", arXiv:2608.23489 (v1),
+the sharp-to-smooth travelling wave transition", arXiv:2608.23489 (v2),
 https://arxiv.org/abs/2608.23489. Original paper copyright (c) 2026 Zak Sattar, licensed under
 CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
 Section 5 of https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -24,7 +24,7 @@ import Mathlib.Analysis.ODE.Gronwall
 A priori phase-space bounds $0 < U(\xi) < 1$ and $W(\xi) < c_{\min}$, unstable-manifold slope
 localization near $Q^- = (1, c_{\min})$, and global uniqueness up to $\xi$-translation of the
 perturbed heteroclinic orbit of `pertPhaseField2D n ε` for $n \ge 1$ and $\varepsilon > 0$
-(`arXiv:2608.23489v1`, Section 2.5, Proposition 12).
+(`arXiv:2608.23489v2`, Section 2.5, Proposition 12).
 
 ## Main declarations
 

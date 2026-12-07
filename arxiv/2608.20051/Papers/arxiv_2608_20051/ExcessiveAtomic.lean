@@ -39,41 +39,38 @@ extendability in Lean with standard axioms.
 ## Source correspondence
 
 Corresponds to `GridModelFinal_rev.tex`:
-- Section 3 (, , lines 305--318):
-  $m$-atomic and atomic bricks.
-- Section 4 ((i)--(iii), lines 415--427): expansion, Strong
-  Marriage Condition, and quantitative extendability.
-- Section 5.4 (, ,
-  , , lines 846--895): $m$-expansion vs
-  $m$-excessiveness and the Strong Marriage Condition.
-- Section 5.5 (, , ,
-  , , lines 1030--1129):
-  grid connectivity, $m$-extendability, atomicity, and balanced excessive connectivity.
+- Section 3 (Definition 3.3, Remark 3.4, lines 305--318): $m$-atomic and atomic bricks.
+- Section 4 (Theorem 4.1(i)--(iii), lines 415--427): expansion, Strong Marriage Condition, and
+  quantitative extendability.
+- Section 5.4 (Definition 5.22, Corollary 5.23, Proposition 5.24, Remark 5.25, lines 846--895):
+  $m$-expansion vs $m$-excessiveness and the Strong Marriage Condition.
+- Section 5.5 (Definitions 5.35--5.36, Proposition 5.37, Remark 5.38, Proposition 5.39, Remark 5.40,
+  Lemma 5.41, Corollary 5.42, Remark 5.43, lines 1030--1117): grid connectivity, $m$-extendability,
+  atomicity, and balanced excessive connectivity.
 
 ## Formalization Notes
 
-- Section 5.4 (, `arXiv:2608.20051` line 855): the
-  text writes that "$m$-excessiveness does not imply $m$-expanding whenever
-  $m < \mathrm{imb}(T_0)$", reversing the inequality. In fact Proposition
-   (proved here as `IsMExcessive.isMExpanding_min` and
+- Section 5.4 (Corollary 5.23, `arXiv:2608.20051` line 855): the text writes that
+  "$m$-excessiveness does not imply $m$-expanding whenever $m < \mathrm{imb}(T_0)$", reversing the
+  inequality. In fact Proposition 5.24 (proved here as `IsMExcessive.isMExpanding_min` and
   `IsMExcessive.isMExpanding_of_le_imb`) shows that on any isolated-free vertical $m$-excessive
   brick, $m \le \mathrm{imb}(T_0)$ always implies $m$-expansion, whereas `imb(T₀) < m`
   (`threeExcessiveNonExpandingBrick_properties`, with $m = 3$ and $\mathrm{imb} = 2$) fails
   $m$-expansion.
-- Section 5.5 (, `arXiv:2608.20051` lines 1039 and 1073--1085):
+- Section 5.5 (Definition 5.36, Proposition 5.39, `arXiv:2608.20051` lines 1039 and 1073--1085):
   under the literal exact-size reading of $m$-extendability ("every matching of size $m$ extends to
   size $a$"), the boundary value $m = a = \mathrm{small}(T_0)$ holds tautologically whenever $T_0$
   admits a matching of size $a$ (and $m > a$ holds vacuously), whereas the proof uses
   $1$-extendability of single dots. For example, the $4$-vertex path $P_4$ (`p4Graph` / `p4Brick`
   on `Fin 4`, $a = b = 2$) is connected, isolated-free, and liminal ($\mathrm{characteristic} = 0$,
   hence not atomic), yet admits a unique matching of size $2$ and satisfies exact $2$-extendability.
-  Under upward-closed $m$-extendability (`IsMExtendable`, matching Remark  on
-  braces) the equivalence holds unconditionally for all $m > 0$, and under exact-size
-  $m$-extendability (`IsExactMExtendable`) it holds sharply in Plummer's range $0 < m <
-  \mathrm{small}(T_0)$ together with non-deficiency ($\exists M_0,\ |M_0| = \mathrm{small}(T_0)$).
+  Under upward-closed $m$-extendability (`IsMExtendable`, matching Remark 5.38 on braces) the
+  equivalence holds unconditionally for all $m > 0$, and under exact-size $m$-extendability
+  (`IsExactMExtendable`) it holds sharply in Plummer's range $0 < m < \mathrm{small}(T_0)$ together
+  with non-deficiency ($\exists M_0,\ |M_0| = \mathrm{small}(T_0)$).
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2608_20051
 
@@ -83,13 +80,13 @@ variable {V : Type*}
 
 /-- A brick `T₀` is *$m$-expanding* with respect to `G` if every nonempty column subset
 `X ⊆ T₀.col` has at least `X.card + m` neighbors in `T₀.row`. -/
-def IsMExpanding (G : SimpleGraph V) (T₀ : Brick V) (m : ℕ) : Prop :=
+@[expose] def IsMExpanding (G : SimpleGraph V) (T₀ : Brick V) (m : ℕ) : Prop :=
   ∀ X ⊆ T₀.col, X.Nonempty → X.card + m ≤ (neighborsInRow G T₀ X).card
 
 theorem isMExpanding_def (G : SimpleGraph V) (T₀ : Brick V) (m : ℕ) :
     IsMExpanding G T₀ m ↔
       ∀ X ⊆ T₀.col, X.Nonempty → X.card + m ≤ (neighborsInRow G T₀ X).card := Iff.rfl
-@[simp, grind =] theorem isMExpanding_iff {G : SimpleGraph V} {T₀ : Brick V} {m : ℕ} :
+@[grind =] theorem isMExpanding_iff {G : SimpleGraph V} {T₀ : Brick V} {m : ℕ} :
     IsMExpanding G T₀ m ↔
       ∀ X ⊆ T₀.col, X.Nonempty → X.card + m ≤ (neighborsInRow G T₀ X).card := Iff.rfl
 theorem isMExpanding_brickGraph_iff (G : SimpleGraph V) (T₀ : Brick V) (m : ℕ) :
@@ -177,7 +174,7 @@ theorem not_isMExpanding_of_imb_lt {G : SimpleGraph V} {T₀ : Brick V} {m : ℕ
 
 /-- Concrete $5 \times 3$ bipartite graph on `Fin 8` (columns `{0, 1, 2}`, rows `{3, 4, 5, 6, 7}`)
 with all cross-edges except `(0, 3)`, witnessing a $3$-excessive brick that is not $3$-expanding. -/
-def threeExcessiveNonExpandingGraph : SimpleGraph (Fin 8) where
+@[expose] def threeExcessiveNonExpandingGraph : SimpleGraph (Fin 8) where
   Adj u v :=
     (u.1 < 3 ∧ 3 ≤ v.1 ∧ ¬ (u = 0 ∧ v = 3)) ∨
     (v.1 < 3 ∧ 3 ≤ u.1 ∧ ¬ (v = 0 ∧ u = 3))
@@ -190,7 +187,7 @@ instance : DecidableRel threeExcessiveNonExpandingGraph.Adj := fun u v ↦
     (v.1 < 3 ∧ 3 ≤ u.1 ∧ ¬ (v = 0 ∧ u = 3))))
 
 /-- Concrete $5 \times 3$ vertical brick on `Fin 8` (`col = {0, 1, 2}`, `row = {3, 4, 5, 6, 7}`). -/
-def threeExcessiveNonExpandingBrick : Brick (Fin 8) :=
+@[expose] def threeExcessiveNonExpandingBrick : Brick (Fin 8) :=
   ⟨{3, 4, 5, 6, 7}, {0, 1, 2}, by decide, by decide, by decide⟩
 
 /-- `threeExcessiveNonExpandingBrick` is an ambient, connected, isolated-free, vertical,
@@ -287,7 +284,7 @@ theorem IsMExcessive.isMExpanding_min {G : SimpleGraph V} {T₀ : Brick V} {m : 
     not_isMExpanding_of_imb_lt hvert.le (Nat.lt_succ_self _)⟩⟩
   rw [hno.neighborsInRow_col, T₀.imb_of_le hvert.le]; have := hvert.le; omega
 
-/-- Sharpness correction to Corollary `\ref{cor:excessive-generalizes-expanding}`: whenever
+/-- Sharpness correction to Corollary 5.23 (`GridModelFinal_rev.tex:853-855`): whenever
 `m ≤ T₀.imb` (including `m < T₀.imb`) on an isolated-free vertically oriented brick `T₀`,
 `m`-excessiveness **does** imply `m`-expansion (`min m T₀.imb = m`). -/
 theorem IsMExcessive.isMExpanding_of_le_imb {G : SimpleGraph V} {T₀ : Brick V} {m : ℕ}
@@ -297,13 +294,13 @@ theorem IsMExcessive.isMExpanding_of_le_imb {G : SimpleGraph V} {T₀ : Brick V}
 
 /-- The *Strong Marriage Condition* (SMC) on a brick `T₀`: every nonempty proper subset
 `X ⊂ T₀.col` has at least `X.card + 1` neighbors in `T₀.row`. -/
-def SatisfiesSMC (G : SimpleGraph V) (T₀ : Brick V) : Prop :=
+@[expose] def SatisfiesSMC (G : SimpleGraph V) (T₀ : Brick V) : Prop :=
   ∀ X, X.Nonempty → X ⊂ T₀.col → X.card + 1 ≤ (neighborsInRow G T₀ X).card
 
 theorem satisfiesSMC_def (G : SimpleGraph V) (T₀ : Brick V) :
     SatisfiesSMC G T₀ ↔
       ∀ X, X.Nonempty → X ⊂ T₀.col → X.card + 1 ≤ (neighborsInRow G T₀ X).card := Iff.rfl
-@[simp, grind =] theorem satisfiesSMC_iff {G : SimpleGraph V} {T₀ : Brick V} :
+@[grind =] theorem satisfiesSMC_iff {G : SimpleGraph V} {T₀ : Brick V} :
     SatisfiesSMC G T₀ ↔
       ∀ X, X.Nonempty → X ⊂ T₀.col → X.card + 1 ≤ (neighborsInRow G T₀ X).card := Iff.rfl
 theorem satisfiesSMC_brickGraph_iff (G : SimpleGraph V) (T₀ : Brick V) :
@@ -415,30 +412,38 @@ theorem NoIsolated.of_connected {G : SimpleGraph V} {T : Brick V}
       · exact ⟨w.1, hwC, (brickGraph_adj.mp (Brick.induceGraph_adj.mp hadj)).1.symm⟩
 
 /-- A brick `T` is *$m$-atomic* if its bipartite graph is connected and `T` is `m`-excessive. -/
-def IsMAtomic (G : SimpleGraph V) (T : Brick V) (m : ℕ) : Prop :=
+@[expose] def IsMAtomic (G : SimpleGraph V) (T : Brick V) (m : ℕ) : Prop :=
   (T.induceGraph (brickGraph G T)).Connected ∧ IsMExcessive G T m
 
 theorem isMAtomic_def (G : SimpleGraph V) (T : Brick V) (m : ℕ) :
-    IsMAtomic G T m ↔ (T.induceGraph (brickGraph G T)).Connected ∧ IsMExcessive G T m := Iff.rfl
+    IsMAtomic G T m ↔ (T.induceGraph (brickGraph G T)).Connected ∧ IsMExcessive G T m := by rfl
 @[simp, grind =] theorem isMAtomic_iff {G : SimpleGraph V} {T : Brick V} {m : ℕ} :
     IsMAtomic G T m ↔ (T.induceGraph (brickGraph G T)).Connected ∧ IsMExcessive G T m := Iff.rfl
 theorem isMAtomic_transpose_iff (G : SimpleGraph V) (T : Brick V) (m : ℕ) :
-    IsMAtomic G T.transpose m ↔ IsMAtomic G T m := by simp [IsMAtomic]
+    IsMAtomic G T.transpose m ↔ IsMAtomic G T m := by
+  exact and_congr (connected_induceGraph_brickGraph_transpose_iff G T)
+    (by simp [isMExcessive_iff])
 theorem isMAtomic_brickGraph_iff (G : SimpleGraph V) (T : Brick V) (m : ℕ) :
-    IsMAtomic (brickGraph G T) T m ↔ IsMAtomic G T m := by simp [IsMAtomic]
+    IsMAtomic (brickGraph G T) T m ↔ IsMAtomic G T m := by
+  exact and_congr (connected_induceGraph_brickGraph_brickGraph_iff G T)
+    (by simp [isMExcessive_iff])
 
 /-- A brick `T` is *atomic* if its bipartite graph is connected and `T` is excessive. -/
-def IsAtomic (G : SimpleGraph V) (T : Brick V) : Prop :=
+@[expose] def IsAtomic (G : SimpleGraph V) (T : Brick V) : Prop :=
   (T.induceGraph (brickGraph G T)).Connected ∧ IsExcessive G T
 
 theorem isAtomic_def (G : SimpleGraph V) (T : Brick V) :
-    IsAtomic G T ↔ (T.induceGraph (brickGraph G T)).Connected ∧ IsExcessive G T := Iff.rfl
+    IsAtomic G T ↔ (T.induceGraph (brickGraph G T)).Connected ∧ IsExcessive G T := by rfl
 @[simp, grind =] theorem isAtomic_iff {G : SimpleGraph V} {T : Brick V} :
     IsAtomic G T ↔ (T.induceGraph (brickGraph G T)).Connected ∧ IsExcessive G T := Iff.rfl
 theorem isAtomic_transpose_iff (G : SimpleGraph V) (T : Brick V) :
-    IsAtomic G T.transpose ↔ IsAtomic G T := by simp [IsAtomic]
+    IsAtomic G T.transpose ↔ IsAtomic G T := by
+  exact and_congr (connected_induceGraph_brickGraph_transpose_iff G T)
+    (isExcessive_transpose_iff G T)
 theorem isAtomic_brickGraph_iff (G : SimpleGraph V) (T : Brick V) :
-    IsAtomic (brickGraph G T) T ↔ IsAtomic G T := by simp [IsAtomic]
+    IsAtomic (brickGraph G T) T ↔ IsAtomic G T := by
+  exact and_congr (connected_induceGraph_brickGraph_brickGraph_iff G T)
+    (isExcessive_brickGraph_iff G T)
 
 /-- `T` is atomic iff `T` is `m`-atomic for some `m : ℕ` (with `0 < m`). -/
 theorem isAtomic_iff_exists_isMAtomic (G : SimpleGraph V) (T : Brick V) :
@@ -474,7 +479,7 @@ theorem isProperBrick_horizAux (T₀ W : Brick V) (hW : IsProperBrick W T₀) :
 
 /-- Grid-model connectivity of a brick `T₀`: `T₀` contains no proper sub-brick `W` whose vertical
 and horizontal auxiliary bricks are both holes in `T₀`. -/
-def IsGridConnected (G : SimpleGraph V) (T₀ : Brick V) : Prop :=
+@[expose] def IsGridConnected (G : SimpleGraph V) (T₀ : Brick V) : Prop :=
   ¬ ∃ W : Brick V, ∃ hW : IsProperBrick W T₀,
     IsHole G T₀ (vertAux T₀ W hW) ∧ IsHole G T₀ (horizAux T₀ W hW)
 
@@ -599,7 +604,7 @@ theorem isGridConnected_iff_connected {G : SimpleGraph V} {T₀ : Brick V}
 
 /-- Upward-closed *$m$-extendability* of a brick `T₀`: every grid matching `M` in `T₀` of
 cardinality at most `m` extends to a grid matching `M'` of cardinality `T₀.small`. -/
-def IsMExtendable (G : SimpleGraph V) (T₀ : Brick V) (m : ℕ) : Prop :=
+@[expose] def IsMExtendable (G : SimpleGraph V) (T₀ : Brick V) (m : ℕ) : Prop :=
   ∀ M : Finset (V × V), IsGridMatching G T₀ M → M.card ≤ m →
     ∃ M' : Finset (V × V), IsGridMatching G T₀ M' ∧ M ⊆ M' ∧ M'.card = T₀.small
 
@@ -609,13 +614,13 @@ theorem isMExtendable_def (G : SimpleGraph V) (T₀ : Brick V) (m : ℕ) :
       ∃ M' : Finset (V × V), IsGridMatching G T₀ M' ∧ M ⊆ M' ∧ M'.card = T₀.small := Iff.rfl
 
 /-- Unfolding characterization of `IsMExtendable`. -/
-@[simp, grind =] theorem isMExtendable_iff {G : SimpleGraph V} {T₀ : Brick V} {m : ℕ} :
+@[grind =] theorem isMExtendable_iff {G : SimpleGraph V} {T₀ : Brick V} {m : ℕ} :
     IsMExtendable G T₀ m ↔ ∀ M : Finset (V × V), IsGridMatching G T₀ M → M.card ≤ m →
       ∃ M' : Finset (V × V), IsGridMatching G T₀ M' ∧ M ⊆ M' ∧ M'.card = T₀.small := Iff.rfl
 
 /-- Literal exact-size *$m$-extendability* of a brick `T₀`: every grid matching `M` in `T₀` of
 cardinality `m` extends to a grid matching `M'` of cardinality `T₀.small`. -/
-def IsExactMExtendable (G : SimpleGraph V) (T₀ : Brick V) (m : ℕ) : Prop :=
+@[expose] def IsExactMExtendable (G : SimpleGraph V) (T₀ : Brick V) (m : ℕ) : Prop :=
   ∀ M : Finset (V × V), IsGridMatching G T₀ M → M.card = m →
     ∃ M' : Finset (V × V), IsGridMatching G T₀ M' ∧ M ⊆ M' ∧ M'.card = T₀.small
 
@@ -625,7 +630,7 @@ theorem isExactMExtendable_def (G : SimpleGraph V) (T₀ : Brick V) (m : ℕ) :
       ∃ M' : Finset (V × V), IsGridMatching G T₀ M' ∧ M ⊆ M' ∧ M'.card = T₀.small := Iff.rfl
 
 /-- Unfolding characterization of `IsExactMExtendable`. -/
-@[simp, grind =] theorem isExactMExtendable_iff {G : SimpleGraph V} {T₀ : Brick V} {m : ℕ} :
+@[grind =] theorem isExactMExtendable_iff {G : SimpleGraph V} {T₀ : Brick V} {m : ℕ} :
     IsExactMExtendable G T₀ m ↔ ∀ M : Finset (V × V), IsGridMatching G T₀ M → M.card = m →
       ∃ M' : Finset (V × V), IsGridMatching G T₀ M' ∧ M ⊆ M' ∧ M'.card = T₀.small := Iff.rfl
 
@@ -923,7 +928,7 @@ theorem isExactMExtendable_of_small_le (G : SimpleGraph V) (T₀ : Brick V) {m :
 
 /-- The $4$-vertex path graph $P_4$ on `Fin 4` (`2 - 0 - 3 - 1`, columns `{0, 1}`, rows `{2, 3}`).
 -/
-def p4Graph : SimpleGraph (Fin 4) where
+@[expose] def p4Graph : SimpleGraph (Fin 4) where
   Adj u v :=
     ((u = 0 ∧ (v = 2 ∨ v = 3)) ∨ (u = 1 ∧ v = 3)) ∨
     ((v = 0 ∧ (u = 2 ∨ u = 3)) ∨ (v = 1 ∧ u = 3))
@@ -936,7 +941,7 @@ instance : DecidableRel p4Graph.Adj := fun u v ↦
     ((v = 0 ∧ (u = 2 ∨ u = 3)) ∨ (v = 1 ∧ u = 3))))
 
 /-- Balanced $2 \times 2$ brick for $P_4$ on `Fin 4` with columns `{0, 1}` and rows `{2, 3}`. -/
-def p4Brick : Brick (Fin 4) :=
+@[expose] def p4Brick : Brick (Fin 4) :=
   ⟨{2, 3}, {0, 1}, by decide, by decide, by decide⟩
 
 /-- Boundary counterexample on $P_4$ (`Fin 4`): `p4Brick` is an ambient, balanced ($2 \times 2$),

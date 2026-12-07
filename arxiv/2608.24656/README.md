@@ -1,5 +1,7 @@
 # In Search of Melchior's Ordinary Points
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 - **Authors**: Jonathan Lenchner and Rik Sengupta
 - **Source**: `arXiv:2608.24656v1` (https://arxiv.org/abs/2608.24656); published in *The American Mathematical Monthly*, pp. 1–8, July 2026 (DOI: https://doi.org/10.1080/00029890.2026.2686073)
 

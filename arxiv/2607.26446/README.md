@@ -1,5 +1,7 @@
 # On the denseness of distal points (`arXiv:2607.26446v1`)
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of Su Gao, Hanfeng Li, and Ruiwen Li, *On the denseness of distal points* (`arXiv:2607.26446v1`), inside `namespace Papers.arxiv_2607_26446` across the 10 modules under `Papers/arxiv_2607_26446/`.
 
 ## Formalization Notes
@@ -9,11 +11,11 @@ The notes below record statement discrepancies observed when formalizing Su Gao,
 ### 1. $G_1 = \mathbb{Q} \rtimes \mathbb{Z}_{(p)}^\times$ and $G_2 = \mathbb{Q} \rtimes \mathbb{Q}^\times$ are $2$-step solvable (metabelian), not $2$-step nilpotent
 
 - **Source locations (`arXiv:2607.26446v1`, `DistalDenseVer1.tex`)**:
-  - Abstract (line 355): *"allowing us to construct $2$-step nilpotent groups for which the answers to the Xu-Ye question differ."*
+  - Abstract (line 355): *"These characterizations allow us to construct $2$-step nilpotent groups for which the answers to the Xu-Ye question differ."*
   - Section 1, Introduction (line 392): *"we construct two examples of countable $2$-step nilpotent groups $G_1$ and $G_2$"*
   - Section 4, Introduction (line 663): *"two examples of countable 2-step nilpotent groups $G_1$ and $G_2$"*
-  - Section 4, Example 4.6 (`\label{E-effective point-distal action}`, line 815): *"Denote by $G_1$ the semidirect product $\mathbb{Q}\rtimes G$. It is easily checked that $G_1$ is 2-step nilpotent."*
-  - Section 5, Example 5.13 (`\label{G_2}`, lines 999–1000): *"Denote by $G_2$ the semidirect product $\mathbb{Q}\rtimes \mathbb{Q}^*$. It is easily checked that $G_2$ is 2-step nilpotent."*
+  - Section 4, Example 4.6 (line 815): *"Denote by $G_1$ the semidirect product $\mathbb{Q}\rtimes G$. It is easily checked that $G_1$ is 2-step nilpotent."*
+  - Section 5, Example 5.13 (lines 999–1000): *"Denote by $G_2$ the semidirect product $\mathbb{Q}\rtimes \mathbb{Q}^*$. It is easily checked that $G_2$ is 2-step nilpotent."*
 - **Mathematical note**:
   For any prime $p$, let $G_1 = \mathbb{Q} \rtimes \mathbb{Z}_{(p)}^\times$ (`ExampleG1 p`) and $G_2 = \mathbb{Q} \rtimes \mathbb{Q}^\times$ (`ExampleG2`), where units act on $(\mathbb{Q}, +)$ by rational multiplication.
   1. **Trivial center and non-nilpotency**: If $(q, r) \in Z(G_i)$, commuting with $(1, 1) \in \mathbb{Q} \rtimes \{1\}$ forces $r \cdot 1 = 1$, hence $r = 1$; commuting with $(0, -1)$ (noting $-1 \in \mathbb{Z}_{(p)}^\times \le \mathbb{Q}^\times$) forces $-q = q$, hence $q = 0$. Therefore $Z(G_1) = \{1\}$ and $Z(G_2) = \{1\}$. Because every nontrivial nilpotent group has a nontrivial center, neither $G_1$ nor $G_2$ is nilpotent of any step.
@@ -32,7 +34,7 @@ The notes below record statement discrepancies observed when formalizing Su Gao,
 - **Source**: https://arxiv.org/abs/2607.26446 (`arXiv:2607.26446v1`); arXiv math.DS (2026)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
-- **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` is an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
+- **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` are an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
 
 ## Scope
 

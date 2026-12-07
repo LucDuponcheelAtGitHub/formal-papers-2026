@@ -25,7 +25,7 @@ unit-circle quadratic factorization, degree, constant and leading coefficients, 
 reciprocity, unit-circle root localization, and closed-form low-order expansions ($s = 0$ and
 $s = 1$), from Section 2 ("Auxiliary results") of Dmitrishin, Gray, and Stokolos, *Reciprocal
 Polynomials with Zeros on the Unit Circle and Derivatives of Chebyshev Polynomials of the Second
-Kind* (`arXiv:2602.19132v1`), proved in Lean with standard axioms.
+Kind* (`arXiv:2602.19132v2`), proved in Lean with standard axioms.
 
 ## Main declarations
 

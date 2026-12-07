@@ -24,7 +24,7 @@ import Mathlib.MeasureTheory.Integral.IntervalIntegral.FundThmCalculus
 # Uniform Cramér–Rao Attainment, Chapman–Robbins, ML Heuristics, and Common Hilbert Spaces
 
 Formalization in Lean with standard axioms of Sections 4.4, 6, and 7 of Paul W. Vos,
-*A New Look at the Classical Estimation Problem* (`arXiv:2607.24890v1`).
+*A New Look at the Classical Estimation Problem* (`arXiv:2607.24890v2`).
 
 ## Main declarations
 

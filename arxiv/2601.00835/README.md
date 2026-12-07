@@ -1,5 +1,7 @@
 # On the Diophantine Problem Related to Power Circuits (`arXiv:2601.00835v4`)
 
+> This formalization is of v4 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Complete, `sorry`-free Lean 4 formalization under standard Lean axioms of Alexander Rybalov,
 *On the Diophantine problem related to power circuits* (`Rybalov.tex`, `arXiv:2601.00835v4`),
 exported via [`Papers/arxiv_2601_00835.lean`](Papers/arxiv_2601_00835/).

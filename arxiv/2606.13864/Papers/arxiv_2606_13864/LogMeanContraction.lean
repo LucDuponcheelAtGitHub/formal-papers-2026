@@ -45,7 +45,7 @@ Transformation: Finite-Sample Properties and Inference* by Ilya Archakov and Pet
 ## Source correspondence
 
 * `GFTfinitesample.tex` (`arXiv:2606.13864v1`):
-  * Appendix A (`\label{lem:logmean}`, `\label{eq:Aeig}`, lines 791–821) and lines 838, 848:
+  * Appendix A (Lemma A.2, Eq. (5), lines 791–821) and lines 838, 848:
     spectral representation of $A_C$, commutation with $K_n$ and $N_n$, and the logarithmic-mean
     contraction $A_C^{-1}(C \otimes C)A_C^{-1} \preceq I_{n^2}$.
 
@@ -54,7 +54,7 @@ Transformation: Finite-Sample Properties and Inference* by Ilya Archakov and Pet
 None.
 -/
 
-@[expose] public section
+public section
 
 noncomputable section
 
@@ -182,6 +182,7 @@ theorem add_div_two_mul_logMean_sub_one_bounds {a b : ℝ} (ha : 0 < a) (hb : 0 
 /-- Orthogonal eigenvector matrix $Q$ of a symmetric matrix $C \in \mathbb{R}^{n \times n}$,
 extracted from `Matrix.IsHermitian.eigenvectorUnitary` when $C$ is symmetric and defaulting to
 $I_n$ otherwise. -/
+@[expose]
 def symmEigenvectorMatrix {n : ℕ} (C : Matrix (Fin n) (Fin n) ℝ) : Matrix (Fin n) (Fin n) ℝ :=
   if h : C.IsHermitian then (h.eigenvectorUnitary : Matrix (Fin n) (Fin n) ℝ) else 1
 
@@ -193,6 +194,7 @@ theorem symmEigenvectorMatrix_def {n : ℕ} (C : Matrix (Fin n) (Fin n) ℝ) :
 /-- Real eigenvalue vector $\lambda$ of a symmetric matrix $C \in \mathbb{R}^{n \times n}$,
 extracted from `Matrix.IsHermitian.eigenvalues` when $C$ is symmetric and defaulting to $1$
 otherwise. -/
+@[expose]
 def symmEigenvalues {n : ℕ} (C : Matrix (Fin n) (Fin n) ℝ) : Fin n → ℝ :=
   if h : C.IsHermitian then h.eigenvalues else fun _ ↦ 1
 
@@ -326,6 +328,7 @@ theorem l2_opNorm_orthog_conj {m : Type*} [Fintype m] [DecidableEq m]
 
 /-- The $n^2 \times n^2$ diagonal logarithmic-mean multiplier matrix $\Xi$ from `eq:Aeig`
 (lines 804–809), with diagonal entries $\Xi_{(i, j)} = \mathrm{logMean}(\lambda_i, \lambda_j)$. -/
+@[expose]
 def xiMatrix {n : ℕ} (C : Matrix (Fin n) (Fin n) ℝ) :
     Matrix (Fin n × Fin n) (Fin n × Fin n) ℝ :=
   Matrix.diagonal fun ij ↦ logMean (symmEigenvalues C ij.1) (symmEigenvalues C ij.2)
@@ -337,6 +340,7 @@ theorem xiMatrix_def {n : ℕ} (C : Matrix (Fin n) (Fin n) ℝ) :
 
 /-- The $n^2 \times n^2$ diagonal inverse logarithmic-mean matrix $\Xi^{-1}$ with diagonal entries
 $\Xi_{(i, j)}^{-1} = (\mathrm{logMean}(\lambda_i, \lambda_j))^{-1}$. -/
+@[expose]
 def xiInvMatrix {n : ℕ} (C : Matrix (Fin n) (Fin n) ℝ) :
     Matrix (Fin n × Fin n) (Fin n × Fin n) ℝ :=
   Matrix.diagonal fun ij ↦ (logMean (symmEigenvalues C ij.1) (symmEigenvalues C ij.2))⁻¹
@@ -378,6 +382,7 @@ theorem xiMatrix_one (n : ℕ) :
 /-- The $n^2 \times n^2$ matrix-exponential Jacobian
 $A_C = \partial\mathrm{vec}(C)/\partial\mathrm{vec}(\log C) = (Q \otimes Q)\Xi(Q' \otimes Q')$
 (`eq:Aeig`, lines 803–809). -/
+@[expose]
 def expJacobian {n : ℕ} (C : Matrix (Fin n) (Fin n) ℝ) :
     Matrix (Fin n × Fin n) (Fin n × Fin n) ℝ :=
   (symmEigenvectorMatrix C ⊗ₖ symmEigenvectorMatrix C) * xiMatrix C *
@@ -589,6 +594,7 @@ theorem symmMatrix_mul_expJacobian_inv {n : ℕ} (C : Matrix (Fin n) (Fin n) ℝ
 
 /-- The $n^2 \times n^2$ diagonal logarithmic-mean contraction matrix $D_C$ from Lemma A.2
 (line 815), with diagonal entries $[D_C]_{(i, j)} = \lambda_i \lambda_j / \Xi_{(i, j)}^2$. -/
+@[expose]
 def contractionDiag {n : ℕ} (C : Matrix (Fin n) (Fin n) ℝ) :
     Matrix (Fin n × Fin n) (Fin n × Fin n) ℝ :=
   Matrix.diagonal fun ij ↦

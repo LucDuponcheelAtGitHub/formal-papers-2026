@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: A. I. Komech, E. A. Kopylova, "On
    single-frequency asymptotics for the Maxwell-Bloch equations: mixed states",
-   arXiv:2603.18772v1, https://arxiv.org/abs/2603.18772v1. Original paper copyright (c) 2026
+   arXiv:2603.18772v5, https://arxiv.org/abs/2603.18772v5. Original paper copyright (c) 2026
    A. I. Komech, E. A. Kopylova, licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical statements
@@ -32,7 +32,7 @@ import TauCeti.Analysis.Matrix.PosSemidef.FinTwo
 # Maxwell–Bloch Equations and the Bloch–Feynman Gyroscopic Representation
 
 Formalization of Sections 1–2 of Komech and Kopylova, *On single-frequency asymptotics for the
-Maxwell–Bloch equations: mixed states* (`arXiv:2603.18772v1`):
+Maxwell–Bloch equations: mixed states* (`arXiv:2603.18772v5`):
 
 1. **Parameters and quasiperiodic pumping (§1)**: `MBEParams`, derived coupling/scaling
    constants, and `QuasiperiodicPumping` with both the paper's `IsPaperQppCondition`

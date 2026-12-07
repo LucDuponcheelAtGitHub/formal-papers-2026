@@ -1,103 +1,57 @@
-# Analysis of the Density of Words under Morphism $\{a,b\}$ (`arXiv:2601.06150v1`)
+# Analysis of the Density of Words under Morphism $\{a,b\}$ (`arXiv:2601.06150v2`)
+
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
 
 Lean 4 formalization of the sound mathematical definitions, lemmas, propositions, theorems,
 figures, and empirical tables of Jasem Hamoud and Duaa Abdullah, *"Analysis of the Density of
-Words under Morphism $\{a,b\}$"* (`arXiv:2601.06150v1`), exported via
+Words under Morphism $\{a,b\}$"* (`arXiv:2601.06150v2`), exported via
 `Papers/arxiv_2601_06150.lean` inside `namespace Papers.arxiv_2601_06150`.
 
-> **Important (Refuted Key Results in `arXiv:2601.06150v1`):** While Sections 2–3 and the density
+> **Important (`arXiv:2601.06150v2`):** While Sections 2–3 and the density
 > results of Section 4.1–4.5 and 4.6 (Lemma 4.4 recurrences / Theorem 4.5 limit) are verified under
 > standard Lean axioms, three compiled key claims in Section 4 — **Theorem 4.2**,
 > **Theorem 4.3**, and **Proposition 4.5** (which also depends on Theorem 4.3) — are **false under
 > the paper's standing hypotheses** and are formally disproved rather than proved as stated. In
 > addition, localized false clauses in Definition 1, Lemma 3.3 / Theorem 3.5(iii), Figure 1 /
 > Table 1, and the index shift in Lemma 4.4 / Theorem 4.5 are formally refuted with adjusted
-> formulations proved. See [Refuted Key Results](#refuted-key-results) and
-> [Formalization Notes](#formalization-notes) below.
+> formulations proved. See [Formalization Notes](#formalization-notes) below.
 
 ## Source & Attribution
 
 - **Title**: *Analysis of the Density of Words under Morphism $\{a,b\}$*
 - **Author(s)**: Jasem Hamoud, Duaa Abdullah
 - **Copyright**: Copyright © 2026 Jasem Hamoud, Duaa Abdullah (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2601.06150 (`arXiv:2601.06150v1`); arXiv math.GM (2026)
+- **Source**: https://arxiv.org/abs/2601.06150 (`arXiv:2601.06150v2`); arXiv math.GM (2026)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` constitute an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
 
-## Refuted Key Results
-
-Three compiled key statements in `arXiv:2601.06150v1` do not hold as stated under all of the
-paper's standing and local hypotheses and are formally disproved under standard Lean axioms (with
-standing-hypothesis non-vacuity witnesses):
-
-1. **Theorem 4.2** (Equation (6), `Main.tex:710-720`, `arXiv:2601.06150v1`): claims that for every
-   fixed integer $m \ge 1$, the series
-   $\sum_{k=1}^\infty \frac{2^k F_{2^k m}}{L_{2^k m} + L_{2^k m}^{-1}}$ converges to
-   $\frac{2 F_{2m}}{L_{2m} - L_{2m}^{-1}}$. Formally disproved for every $m \ge 1$ via
-   `Papers.arxiv_2601_06150.tendsto_paperFibLucasTerm_atTop`,
-   `Papers.arxiv_2601_06150.not_summable_paperFibLucasTerm`,
-   `Papers.arxiv_2601_06150.not_hasSum_paperFibLucasTerm`,
-   `Papers.arxiv_2601_06150.paperFibLucasTerm_one_one_ne_sub`, and non-vacuity witness
-   `Papers.arxiv_2601_06150.exists_pos_nat_not_hasSum_paperFibLucasTerm` (with two sharp
-   convergent doubling-telescoping companion series proved in `FibLucasSeries.lean`; see
-   [Formalization Notes](#formalization-notes)).
-   - *Downstream results not formalized (depend on refuted Theorem 4.2):* None (the paper notes at
-     `Main.tex:750` that Theorem 4.2 is not used in the combinatorial density analysis).
-2. **Theorem 4.3** (`Main.tex:773-779`, `arXiv:2601.06150v1`): claims that for all integers
-   $k \ge 2$, $\operatorname{Pow}(F_k) = a F_k F_{k-1}^2 + ab F_k F_{k+1}^2$ is independent of $k$
-   ($\operatorname{Pow}(F_k) = \operatorname{Pow}(F_{k+1})$) in $\mathbb{Z}\langle a, b \rangle$.
-   Formally disproved via
-   `Papers.arxiv_2601_06150.fibWordPow_two_ne_three`,
-   `Papers.arxiv_2601_06150.not_forall_fibWordPow_eq_succ`,
-   `Papers.arxiv_2601_06150.not_exists_const_fibWordPow`,
-   `Papers.arxiv_2601_06150.injOn_fibWordPow` (strict injectivity on $k \ge 2$), and non-vacuity
-   witness `Papers.arxiv_2601_06150.exists_ge_two_fibWordPow_disproof_witness` (with the genuine
-   free-group Pirillo–Lothaire commutator invariant proved in `NoncommutativeInvariant.lean`; see
-   [Formalization Notes](#formalization-notes)).
-   - *Downstream results not formalized (depend on refuted Theorem 4.3):* Proposition 4.5
-     (`Main.tex:803-808`, whose proof relies directly on Theorem 4.3 and whose conclusion is also
-     directly disproved below).
-3. **Proposition 4.5** (`Main.tex:803-808`, `arXiv:2601.06150v1`): claims that for all $k \ge 2$,
-   $\operatorname{Pow}(F_k) = aabaa + abababaabaaba$. In addition to depending on refuted
-   Theorem 4.3, its identity fails for every $k \ge 2$ (even at $k = 2$, where
-   $ab F_2 F_3^2 = abababaaba$ has length $10$, not $13$). Formally disproved via
-   `Papers.arxiv_2601_06150.fibWordPow_two`,
-   `Papers.arxiv_2601_06150.fibWordPowRight_two_ne_thirteen`,
-   `Papers.arxiv_2601_06150.fibWordPow_two_ne_paperValue`,
-   `Papers.arxiv_2601_06150.fibWordPow_ne_paperValue`,
-   `Papers.arxiv_2601_06150.not_forall_fibWordPow_eq_paperValue`, and
-   `Papers.arxiv_2601_06150.exists_ge_two_fibWordPow_disproof_witness`.
-   - *Downstream results not formalized (depend on refuted Proposition 4.5):* None (Lemma 4.4 and
-     Theorem 4.5 on letter counts and $a$-density $DF(F_k) \to \varphi - 1$ are independent and
-     formally proved).
-
 ## Mathematical Scope
 
-All sound mathematical results in Sections 2–4 of `arXiv:2601.06150v1` (including the geometric
+All sound mathematical results in Sections 2–4 of `arXiv:2601.06150v2` (including the geometric
 staircase construction, Beatty-sequence plot tables, and empirical finite-prefix density tables in
 Section 4) are proved under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`),
 with zero custom axioms or unproved assumptions. Section 5 (*Conclusion and Discussion*) consists
 of expository background remarks on classical open questions concerning Fibonacci primes, Pisano
 periods, and Fibonacci–Wieferich primes without new formal claims.
 
-Besides the three refuted key results above, four localized repairable discrepancies in
-`arXiv:2601.06150v1` (the equivalence clause of Definition 1, the length-$3$ factor weight clause
-of Lemma 3.3 / Theorem 3.5(iii) and schematic Figure 1, the $q_2$ illustration and Table 1 rows for
-$7 \le m \le 13$, and the index shift in the closed forms of Lemma 4.4 / Theorem 4.5) are
-documented in [Formalization Notes](#formalization-notes), each paired with a formal Lean
-counterexample and a sharp amended theorem.
+Besides the three disproved Section 4 claims (Theorem 4.2, Theorem 4.3, and Proposition 4.5), four
+localized repairable discrepancies in `arXiv:2601.06150v2` (the equivalence clause of Definition 1,
+the length-$3$ factor weight clause of Lemma 3.3 / Theorem 3.5(iii) and schematic Figure 1, the
+$q_2$ illustration and Table 1 rows for $7 \le m \le 13$, and the index shift in the closed forms
+of Lemma 4.4 / Theorem 4.5) are documented in [Formalization Notes](#formalization-notes), each
+paired with a formal Lean counterexample and a sharp amended theorem.
 
 ## Section-to-Module Mapping
 
-| Source Section (`Main.tex`, `arXiv:2601.06150v1`) | Lean Module | Key Contents |
+| Source Section (`Main.tex`, `arXiv:2601.06150v2`) | Lean Module | Key Contents |
 |:--- |:--- |:--- |
 | Section 2 | `Papers/arxiv_2601_06150/Preliminaries.lean` | Base-$b$ interval partition and coding; partition words (Definition 1) and restricted-growth characterization; indexed subsequences (Definition 2); $k^n$ enumeration of $k$-ary words (Lemma 2.1); formal and analytic Fibonacci generating series (Equation (1)); ultrametric space $(A^{\mathbb{N}}, d)$ and nested open-ball intersection (Lemma 2.2). |
 | Section 3 & Sections 4.1–4.4 | `Papers/arxiv_2601_06150/MainResult.lean` | Mechanical Beatty representation of the infinite Fibonacci word (Lemma 3.1); exact symbol densities $\delta_0(F) = 1/\varphi$ and $\delta_1(F) = 1/\varphi^2$ (Theorem 3.2); avoidance of `11`, length-$3$ factor counterexample `101`, and Sturmian classification $\{001, 010, 100, 101\}$ (Lemma 3.3); $O(1)$ prefix discrepancy bounds and repaired summary (Theorems 3.4 and 3.5); weighted binary power-sum identity and finite-word restriction (Proposition 4.1); unique morphic fixed point, ultrametric convergence, staircase ray bound, Figure 1 TikZ comparison, and Figure 2 Beatty table (Proposition 4.2, Figures 1 and 2). |
 | Section 4.5 (lines 552–699) | `Papers/arxiv_2601_06150/DerivedWordsAndAlgebra.lean` | Two-letter alphabet $\{a,b\}$; Fibonacci-like words $\mathbb{Y}$ and framed words $\mathbb{Q}$, lengths, golden-ratio asymptotic densities, and Table 1 exact rational / decimal verification (Definitions 4–5, Propositions 4.3–4.4, Theorem 4.1, Table 1). |
 | Section 4.5 (lines 700–751) | `Papers/arxiv_2601_06150/FibLucasSeries.lean` | Lucas numbers, Binet and doubling identities, formal refutation of Theorem 4.2 (Equation (6)), and two sharp convergent dyadic telescoping companion series. |
 | Section 4.6 (lines 752–893) | `Papers/arxiv_2601_06150/NoncommutativeInvariant.lean` | Noncommutative word algebra $\mathbb{Z}\langle a,b\rangle$, formal refutation of Theorem 4.3 and Proposition 4.5, strict injectivity of $\operatorname{Pow}(F_k)$, Pirillo–Lothaire palindromic near-commutativity and free-group commutator invariant (Equation (10)); letter-count recurrences, shifted closed forms, and asymptotic $a$-density $DF(F_k) \to \varphi - 1$ (Lemma 4.4, Theorem 4.5). |
-| Top-level Umbrella | `Papers/arxiv_2601_06150.lean` | Public re-export of all five modules for `arXiv:2601.06150v1`. |
+| Top-level Umbrella | `Papers/arxiv_2601_06150.lean` | Public re-export of all five modules for `arXiv:2601.06150v2`. |
 
 ## Highlight Declarations
 
@@ -115,14 +69,13 @@ counterexample and a sharp amended theorem.
 
 This section records six compiled-source discrepancies encountered while formalizing `Main.tex`
 of Jasem Hamoud and Duaa Abdullah, *"Analysis of the Density of Words under Morphism $\{a,b\}$"*,
-`arXiv:2601.06150v1`. Four localized discrepancies (items 1, 2, 3, and 6) admit adjusted
+`arXiv:2601.06150v2`. Four localized discrepancies (items 1, 2, 3, and 6) admit adjusted
 formulations proved alongside formal counterexamples; two groups of key claims in Section 4 (items
 4 and 5: Theorem 4.2, Theorem 4.3, and Proposition 4.5) do not hold as stated under the paper's
 standing hypotheses and are formally disproved under standard Lean axioms (with standing-hypothesis
-non-vacuity witnesses and related true companion theorems), as summarized in
-[Refuted Key Results](#refuted-key-results).
+non-vacuity witnesses and related true companion theorems).
 
-### 1. Definition 1 (`Main.tex:139-141`, `arXiv:2601.06150v1`) — Partition Words vs. Pointwise Index Bounds
+### 1. Definition 1 (`Main.tex:139-141`, `arXiv:2601.06150v2`) — Partition Words vs. Pointwise Index Bounds
 
 - **Compiled statement**: For an integer word $w = w_1 \cdots w_n$, Definition 1 defines a
   *partition word* by requiring that for any integers $i < j$, the first occurrence of $i$ in $w$
@@ -147,7 +100,7 @@ non-vacuity witnesses and related true companion theorems), as summarized in
     `isPartitionWord_iff_restrictedGrowth`, `isPartitionWord_iff_le_prefixMax_add_one`, and
     `IsPartitionWord.hasIndexUpperBound`.
 
-### 2. Lemma 3.3 (`Main.tex:311-313`), Theorem 3.5(iii) (`Main.tex:372`), and Schematic Figure 1 (`Main.tex:460-498`, `arXiv:2601.06150v1`) — Length-$3$ Factor Weights and Staircase Illustration
+### 2. Lemma 3.3 (`Main.tex:311-313`), Theorem 3.5(iii) (`Main.tex:372`), and Schematic Figure 1 (`Main.tex:460-498`, `arXiv:2601.06150v2`) — Length-$3$ Factor Weights and Staircase Illustration
 
 - **Compiled statements**: Lemma 3.3 and Theorem 3.5(iii) state that the infinite Fibonacci word
   $F$ contains no factor `11`, and that *"every factor of length $3$ contains exactly one symbol
@@ -173,7 +126,7 @@ non-vacuity witnesses and related true companion theorems), as summarized in
     `count_bounds_length_three_factor_fibonacciWord`, `summary_density_fibonacciWord`, and
     `abs_snd_wordStaircasePath_fibonacciWord_sub_le_one`.
 
-### 3. Illustrative Display (`Main.tex:602`) and Table 1 (`Main.tex:677-696`, `arXiv:2601.06150v1`) — Framed Word $q_2$ and Empirical Densities for $7 \le m \le 13$
+### 3. Illustrative Display (`Main.tex:602`) and Table 1 (`Main.tex:677-696`, `arXiv:2601.06150v2`) — Framed Word $q_2$ and Empirical Densities for $7 \le m \le 13$
 
 - **Compiled text & table**: Following Definition 5, `Main.tex:602` writes $q_2 = a\, y_2\, b =
   aababa$, and Table 1 lists six-decimal values of $\mathrm{dens}_a(\mathbb{Q}_m)$,
@@ -197,7 +150,7 @@ non-vacuity witnesses and related true companion theorems), as summarized in
     `abs_framedWordQDensity_sub_tab1Printed_lt_of_lt_four`,
     `abs_fibLikeWordYDensityB_sub_tab1Printed_lt`, `abs_fibLikeWordYDensityA_sub_tab1Printed_lt`.
 
-### 4. Theorem 4.2 (`Main.tex:710-720`, `arXiv:2601.06150v1`) — Dyadic Fibonacci–Lucas Telescoping Series (Refuted Key Result)
+### 4. Theorem 4.2 (`Main.tex:710-720`, `arXiv:2601.06150v2`) — Dyadic Fibonacci–Lucas Telescoping Series
 
 - **Compiled statement**: For a fixed integer $m \ge 1$, Theorem 4.2 (Equation (6)) defines
   $a_k := \frac{2^k F_{2^k m}}{L_{2^k m} + L_{2^k m}^{-1}}$ ($k \ge 1$) and asserts that
@@ -207,17 +160,22 @@ non-vacuity witnesses and related true companion theorems), as summarized in
   multiplying by $2^k$ in the numerator causes $a_k \sim 2^k / \sqrt{5} \to +\infty$, so
   $\sum_{k=1}^\infty a_k$ diverges for every $m \ge 1$; moreover, since $L_{2n} = L_n^2 - 2$ (for
   even $n = 2^k m$), $T_1 - T_2 = 3/4 - 7/4 = -1 \ne 3/5 = a_1$ at $m = 1$. The literal theorem is
-  therefore not valid as stated for every $m \ge 1$ (no downstream results depend on it). Using the
-  paper's doubling identities $F_{2n} = F_n L_n$ and $L_{2n} = L_n^2 - 2$ (`Main.tex:729`) with
-  $2^k$ in the denominator of the reciprocal ratio $T_k = \frac{L_{2^k m}}{2^k F_{2^k m}}$ (or with
-  $V_k = \frac{2^k}{L_{2^k m} - 2}$ and $L_n^2 - 4 = 5 F_n^2$) yields genuine convergent
-  telescoping companion series with $T_{n+1} \to 0$ and $V_{n+1} \to 0$:
+  therefore not valid as stated for every $m \ge 1$ and is formally negated under standard Lean
+  axioms. Using the paper's doubling identities $F_{2n} = F_n L_n$ and $L_{2n} = L_n^2 - 2$
+  (`Main.tex:729`) with $2^k$ in the denominator of the reciprocal ratio $T_k =
+  \frac{L_{2^k m}}{2^k F_{2^k m}}$ (or with $V_k = \frac{2^k}{L_{2^k m} - 2}$ and $L_n^2 - 4 = 5
+  F_n^2$) yields two sharp convergent doubling-telescoping companion series proved in
+  `FibLucasSeries.lean` with $T_{n+1} \to 0$ and $V_{n+1} \to 0$:
   $$\sum_{k=1}^\infty \frac{L_{2^k m} + 2 L_{2^k m}^{-1}}{2^{k+1} F_{2^k m}} = \frac{L_{2m}}{2 F_{2m}}, \qquad \sum_{k=1}^\infty \frac{2^k}{L_{2^k m} - 4 L_{2^k m}^{-1}} = \frac{2}{L_{2m} - 2}.$$
+- **Downstream results not formalized (depend on Theorem 4.2)**: None (the paper notes at
+  `Main.tex:750` that Theorem 4.2 is not used in the combinatorial density analysis).
 - **Lean disproofs, non-vacuity witness & companion theorems** (`Papers/arxiv_2601_06150/FibLucasSeries.lean`):
   - Formal refutation for every $m \ge 1$ and standing-hypothesis non-vacuity witness:
-    `paperFibLucasTerm_one_one_ne_sub`, `tendsto_paperFibLucasTerm_atTop`,
-    `not_summable_paperFibLucasTerm`, `not_hasSum_paperFibLucasTerm`,
-    `exists_pos_nat_not_hasSum_paperFibLucasTerm`.
+    `Papers.arxiv_2601_06150.paperFibLucasTerm_one_one_ne_sub`,
+    `Papers.arxiv_2601_06150.tendsto_paperFibLucasTerm_atTop`,
+    `Papers.arxiv_2601_06150.not_summable_paperFibLucasTerm`,
+    `Papers.arxiv_2601_06150.not_hasSum_paperFibLucasTerm`,
+    `Papers.arxiv_2601_06150.exists_pos_nat_not_hasSum_paperFibLucasTerm`.
   - Sharp convergent doubling-telescoping companion theorems for all $m \ge 1$:
     `repairedFibLucasTerm_eq_sub`, `sum_Icc_repairedFibLucasTerm`,
     `tendsto_repairedFibLucasTele_zero`, `hasSum_repairedFibLucasTerm`,
@@ -225,7 +183,7 @@ non-vacuity witnesses and related true companion theorems), as summarized in
     `repairedLucasPowTwoTerm_eq_sub`, `hasSum_repairedLucasPowTwoTerm`, and
     `tsum_repairedLucasPowTwoTerm`.
 
-### 5. Theorem 4.3 (`Main.tex:773-779`) and Proposition 4.5 (`Main.tex:803-808`, `arXiv:2601.06150v1`) — Noncommutative Word Polynomial $\mathrm{Pow}(F_k)$ in $\mathbb{Z}\langle a, b \rangle$ (Refuted Key Results)
+### 5. Theorem 4.3 (`Main.tex:773-779`) and Proposition 4.5 (`Main.tex:803-808`, `arXiv:2601.06150v2`) — Noncommutative Word Polynomial $\mathrm{Pow}(F_k)$ in $\mathbb{Z}\langle a, b \rangle$
 
 - **Compiled statements**: For the finite Fibonacci words $F_1 = a$, $F_2 = ab$, $F_k = F_{k-1}
   F_{k-2}$ ($k \ge 3$) over $\{a, b\}$, Equation (10) defines
@@ -240,25 +198,35 @@ non-vacuity witnesses and related true companion theorems), as summarized in
   abababaabaaba$, whereas for $k \ge 3$ both support words have length $\ge 8 > 5$. In fact
   $k \mapsto \mathrm{Pow}(F_k)$ is strictly injective on $k \ge 2$ and never equals
   $aabaa + abababaabaaba$ for any $k \ge 2$. Both Theorem 4.3 and Proposition 4.5 therefore do not
-  hold as written (and Proposition 4.5 additionally depends on refuted Theorem 4.3). By contrast,
-  the classical Pirillo–Lothaire near-commutativity relation $F_{k+1} F_k = P_k x_k y_k$,
-  $F_k F_{k+1} = P_k y_k x_k$ (with $P_k$ a palindrome of length $F_{k+3} - 2$) yields a genuine
-  index-independent noncommutative invariant in the free group on $\{a, b\}$:
+  hold as written (and Proposition 4.5 additionally depends on Theorem 4.3) and are formally
+  disproved under standard Lean axioms. By contrast, the classical Pirillo–Lothaire
+  near-commutativity relation $F_{k+1} F_k = P_k x_k y_k$, $F_k F_{k+1} = P_k y_k x_k$ (with $P_k$
+  a palindrome of length $F_{k+3} - 2$) yields a genuine index-independent noncommutative
+  invariant in the free group on $\{a, b\}$, proved in `NoncommutativeInvariant.lean`:
   $\bigl((F_k F_{k+1})^{-1}(F_{k+1} F_k)\bigr)^{(-1)^k} = a^{-1} b^{-1} a b$ for all $k \ge 1$.
+- **Downstream results not formalized**:
+  - *Depend on Theorem 4.3:* Proposition 4.5 (`Main.tex:803-808`, whose proof relies directly on
+    Theorem 4.3 and whose conclusion is also directly disproved).
+  - *Depend on Proposition 4.5:* None (Lemma 4.4 and Theorem 4.5 on letter counts and $a$-density
+    $DF(F_k) \to \varphi - 1$ are independent and formally proved).
 - **Lean disproofs, non-vacuity witness & companion theorems** (`Papers/arxiv_2601_06150/NoncommutativeInvariant.lean`):
   - Exact $k = 2$ value, formal refutation of Theorem 4.3 and Proposition 4.5, strict injectivity
     on $\mathbb{Z}\langle a, b \rangle$, and standing-hypothesis non-vacuity witness:
-    `paperPowValue`, `fibWordPow_two`, `fibWordPowRight_two_ne_thirteen`,
-    `fibWordPow_two_ne_paperValue`, `fibWordPow_ne_paperValue`,
-    `not_forall_fibWordPow_eq_paperValue`, `fibWordPow_two_ne_three`,
-    `not_forall_fibWordPow_eq_succ`, `not_exists_const_fibWordPow`,
-    `exists_ge_two_fibWordPow_disproof_witness`, `support_fibWordPow`, `injOn_fibWordPow`,
-    `fibWordPow_eq_iff`.
+    `paperPowValue`, `Papers.arxiv_2601_06150.fibWordPow_two`,
+    `Papers.arxiv_2601_06150.fibWordPowRight_two_ne_thirteen`,
+    `Papers.arxiv_2601_06150.fibWordPow_two_ne_paperValue`,
+    `Papers.arxiv_2601_06150.fibWordPow_ne_paperValue`,
+    `Papers.arxiv_2601_06150.not_forall_fibWordPow_eq_paperValue`,
+    `Papers.arxiv_2601_06150.fibWordPow_two_ne_three`,
+    `Papers.arxiv_2601_06150.not_forall_fibWordPow_eq_succ`,
+    `Papers.arxiv_2601_06150.not_exists_const_fibWordPow`,
+    `Papers.arxiv_2601_06150.exists_ge_two_fibWordPow_disproof_witness`, `support_fibWordPow`,
+    `Papers.arxiv_2601_06150.injOn_fibWordPow`, `fibWordPow_eq_iff`.
   - Palindromic near-commutativity and index-independent free-group commutator invariant:
     `exists_palindrome_fibWordAB_mul_near_comm`, `fibWordFG_commutator_zpow_eq`, and
     `fibWordFG_commutator_zpow_const`.
 
-### 6. Lemma 4.4 (`Main.tex:845-867`) and Theorem 4.5 (`Main.tex:875-882`, `arXiv:2601.06150v1`) — Index Shift in Closed Forms for $|F_k|_a$, $|F_k|_b$, and $|F_k|$
+### 6. Lemma 4.4 (`Main.tex:845-867`) and Theorem 4.5 (`Main.tex:875-882`, `arXiv:2601.06150v2`) — Index Shift in Closed Forms for $|F_k|_a$, $|F_k|_b$, and $|F_k|$
 
 - **Compiled statement**: For $F_1 = a$, $F_2 = ab$, $F_k = F_{k-1} F_{k-2}$ ($k \ge 3$), Lemma 4.4
   states the recurrences $|F_1|_a = 1$, $|F_2|_a = 1$, $|F_k|_a = |F_{k-1}|_a + |F_{k-2}|_a$ and

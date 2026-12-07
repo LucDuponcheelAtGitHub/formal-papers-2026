@@ -23,7 +23,7 @@ Zidong Gao, Miaomiao Ren, and Mengya Yue (`arXiv:2601.07116`, `GRY.tex`).
 ## Main declarations
 
 - `monoidWordSubwords`, `FlatMonoidWordSemiring`,
-  `flatMonoidWordSemiring_one_equiv_M2`, `flatMonoidWordSemiring_letter_equiv_S7`.
+  `flatMonoidWordSemiringOneEquivM2`, `flatMonoidWordSemiringLetterEquivS7`.
 
 ## Source correspondence
 
@@ -272,7 +272,7 @@ theorem isFlatSemiring [DecidableEq (FlatMonoidWordSemiring W)]
 end FlatMonoidWordSemiring
 
 /-- Isomorphism `M(ε) ≃ M_2` (`GRY.tex:391`). -/
-def flatMonoidWordSemiring_one_equiv_M2 :
+def flatMonoidWordSemiringOneEquivM2 :
     FlatMonoidWordSemiring ({(1 : FreeMonoid (Fin 1))} : Set (FreeMonoid (Fin 1))) ≃[
       addIdempSemiring] AddIdempSemiring.M2 := by
   have h1 : (1 : FreeMonoid (Fin 1)) ∈
@@ -320,7 +320,7 @@ def flatMonoidWordSemiring_one_equiv_M2 :
           rfl)
 
 /-- Isomorphism `M(a) ≃ S_7` (`GRY.tex:390`). -/
-def flatMonoidWordSemiring_letter_equiv_S7 :
+def flatMonoidWordSemiringLetterEquivS7 :
     FlatMonoidWordSemiring ({FreeMonoid.of (0 : Fin 1)} : Set (FreeMonoid (Fin 1))) ≃[
       addIdempSemiring] S7 := by
   let a0 : FreeMonoid (Fin 1) := FreeMonoid.of 0

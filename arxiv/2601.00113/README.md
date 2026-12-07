@@ -1,10 +1,12 @@
 # The Lagrangian and Symplectic Structures of the Kuramoto Oscillator Model
 
-Formalization in Lean 4 of Sherwin Kouchekian and Razvan Teodorescu, *The Lagrangian and symplectic structures of the Kuramoto oscillator model* (`arXiv:2601.00113v1`).
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
+Formalization in Lean 4 of Sherwin Kouchekian and Razvan Teodorescu, *The Lagrangian and symplectic structures of the Kuramoto oscillator model* (`arXiv:2601.00113v2`).
 
 ## Formalization Notes
 
-The notes below record verified mathematical discrepancies found in the compiled LaTeX source of Sherwin Kouchekian and Razvan Teodorescu, *The Lagrangian and symplectic structures of the Kuramoto oscillator model* (`arXiv:2601.00113v1`, `Kuramoto_Lagrangian_ArXiv_upload_v_02.tex`). Every entry cites the exact compiled location, summarizes the mathematical issue, identifies the compiling counterexample, and lists the sharp amended theorem formalized in `Papers.arxiv_2601_00113`.
+The notes below record verified mathematical discrepancies found in the compiled LaTeX source of Sherwin Kouchekian and Razvan Teodorescu, *The Lagrangian and symplectic structures of the Kuramoto oscillator model* (`arXiv:2601.00113v2`, `Kuramoto_Lagrangian_ArXiv_upload_v_02.tex`). Every entry cites the exact compiled location, summarizes the mathematical issue, identifies the compiling counterexample, and lists the sharp amended theorem formalized in `Papers.arxiv_2601_00113`.
 
 ### 1. Section 2.2.1 (`eq_8`, lines 185–226): Integrability of the second-order Kuramoto force
 
@@ -70,7 +72,7 @@ The notes below record verified mathematical discrepancies found in the compiled
 - **Title**: *The Lagrangian and symplectic structures of the Kuramoto oscillator model*
 - **Author(s)**: Sherwin Kouchekian, Razvan Teodorescu
 - **Copyright**: Copyright © 2026 Sherwin Kouchekian, Razvan Teodorescu (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2601.00113 (`arXiv:2601.00113v1`); arXiv math-ph (2026)
+- **Source**: https://arxiv.org/abs/2601.00113 (`arXiv:2601.00113v2`); arXiv math-ph (2026)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` is an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
@@ -79,7 +81,7 @@ The notes below record verified mathematical discrepancies found in the compiled
 
 - **Coverage**: All seven numbered theorems (Theorems 1–7), Definition 1, all compiled numbered equations (`eq_1`–`eq_12`, `Lie`, `brackets`, `eq_zeros`, `eq_two`, `eq_three`, `sol_3`, `global`, `solution`, `critical`, `1-spin`, `relax`, `2-spins`), the Lagrangian and Hamiltonian constructions of Sections 3.2.1–3.2.3, and the Poisson-bracket, Pauli-algebra, and semiclassical Richardson–Gaudin / Anderson pairing results of Sections 4.1–4.2 are formalized inside `namespace Papers.arxiv_2601_00113`.
 - **Non-theorem prose boundary**: Section 4.3 (`Dynamics of the mean-field spin around Kuramoto synchronization states`) is a brief qualitative discussion referencing modulated elliptic functions in Dukelsky et al. without a self-contained theorem statement or proof; Section 5 contains concluding remarks.
-- **Source discrepancies**: Seven mathematical discrepancies found in `arXiv:2601.00113v1` are documented with compiling counterexamples and sharp formal repairs in `## Formalization Notes`.
+- **Source discrepancies**: Seven mathematical discrepancies found in `arXiv:2601.00113v2` are documented with compiling counterexamples and sharp formal repairs in `## Formalization Notes`.
 
 ## Module Map
 

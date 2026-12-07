@@ -44,8 +44,7 @@ Toulis, and Wang (2026), *Finite-sample Valid Permutation Inference under Multi-
 
 ## Source correspondence
 
-* Section 2 and Appendix F
-  (`\label{sec:proof_IPT}`, Proposition 2 `\label{prop:group}`): Section 1 below.
+* Section 2 and Appendix F (Proposition 2, line 1256): Section 1 below.
 * Appendix A, Assumption 5: Section 2 below.
 * Appendix A, Procedure 2, Theorem 4, Figure 4, and Appendix H: Section 3 below.
 

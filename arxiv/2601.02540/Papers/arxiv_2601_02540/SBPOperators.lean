@@ -27,7 +27,7 @@ import Mathlib.Tactic.Ring
 Formalization of Section 2.2 of `arXiv:2601.02540v2`:
 
 1. **One-dimensional derivative accuracy and SBP operators**
-   (`Hyp_SGN_2D__arXiv.tex:385-416`, `\label{def:singledim_sbp}`):
+   (`Hyp_SGN_2D__arXiv.tex:391-422`, Definition 2.1 and Definition 2.2):
    monomial accuracy of order $p$ for $i$-th derivative matrices (`IsAccurateDerivMatrix`),
    consistency (`IsConsistentDerivMatrix`), endpoint vectors $\boldsymbol{e}_L, \boldsymbol{e}_R$
    and boundary matrix $\boldsymbol{e}_R \boldsymbol{e}_R^T - \boldsymbol{e}_L \boldsymbol{e}_L^T$
@@ -36,7 +36,7 @@ Formalization of Section 2.2 of `arXiv:2601.02540v2`:
    discrete integration by parts, and compatibility with
    `NumericalAnalysis.SummationByParts.IsFSBPOperator`.
 2. **Multidimensional and Kronecker tensor-product SBP operators**
-   (`Hyp_SGN_2D__arXiv.tex:422-465`, `\label{def:multidim_sbp}`):
+   (`Hyp_SGN_2D__arXiv.tex:428-471`, Definition 2.3):
    multidimensional SBP operators on $\Omega \subseteq \mathbb{R}^d$ (`IsMultidimSBPOperator`),
    discrete divergence identity, one-dimensional specialization on $[x_{\min}, x_{\max}]$, and
    two-dimensional periodic SBP operator tuples (`IsPeriodic2DSBPOperator`) with Kronecker
@@ -44,30 +44,30 @@ Formalization of Section 2.2 of `arXiv:2601.02540v2`:
 
 ## Main declarations
 
-- `Papers.«arxiv-2601.02540».IsAccurateDerivMatrix`,
-  `Papers.«arxiv-2601.02540».IsConsistentDerivMatrix`
-- `Papers.«arxiv-2601.02540».leftEndpointVec`, `Papers.«arxiv-2601.02540».rightEndpointVec`,
-  `Papers.«arxiv-2601.02540».sbpEndpointMatrix`,
-  `Papers.«arxiv-2601.02540».sbpEndpointMatrix_eq_sbpBoundaryOp`
-- `Papers.«arxiv-2601.02540».IsFirstDerivSBPOperator`,
-  `Papers.«arxiv-2601.02540».IsPeriodicFirstDerivSBPOperator`
-- `Papers.«arxiv-2601.02540».IsMultidimSBPOperator`,
-  `Papers.«arxiv-2601.02540».IsPeriodic2DSBPOperator`
-- `Papers.«arxiv-2601.02540».kronecker_sbp_first`,
-  `Papers.«arxiv-2601.02540».kronecker_sbp_second`,
-  `Papers.«arxiv-2601.02540».isPeriodic2DSBPOperator_kronecker`
+- `Papers.arxiv_2601_02540.IsAccurateDerivMatrix`,
+  `Papers.arxiv_2601_02540.IsConsistentDerivMatrix`
+- `Papers.arxiv_2601_02540.leftEndpointVec`, `Papers.arxiv_2601_02540.rightEndpointVec`,
+  `Papers.arxiv_2601_02540.sbpEndpointMatrix`,
+  `Papers.arxiv_2601_02540.sbpEndpointMatrix_eq_sbpBoundaryOp`
+- `Papers.arxiv_2601_02540.IsFirstDerivSBPOperator`,
+  `Papers.arxiv_2601_02540.IsPeriodicFirstDerivSBPOperator`
+- `Papers.arxiv_2601_02540.IsMultidimSBPOperator`,
+  `Papers.arxiv_2601_02540.IsPeriodic2DSBPOperator`
+- `Papers.arxiv_2601_02540.kronecker_sbp_first`,
+  `Papers.arxiv_2601_02540.kronecker_sbp_second`,
+  `Papers.arxiv_2601_02540.isPeriodic2DSBPOperator_kronecker`
 
 ## Source correspondence
 
-- `Hyp_SGN_2D__arXiv.tex:385-391` (Definition 2.1): `IsAccurateDerivMatrix`,
+- `Hyp_SGN_2D__arXiv.tex:391-397` (Definition 2.1): `IsAccurateDerivMatrix`,
   `IsConsistentDerivMatrix`, `isAccurateDerivMatrix_iff_polynomial`,
   `isConsistentDerivMatrix_one_iff`.
-- `Hyp_SGN_2D__arXiv.tex:393-416` (`\label{def:singledim_sbp}`): `leftEndpointVec`,
+- `Hyp_SGN_2D__arXiv.tex:399-422` (Definition 2.2): `leftEndpointVec`,
   `rightEndpointVec`, `sbpEndpointMatrix`, `sbpEndpointMatrix_eq_sbpBoundaryOp`,
   `IsFirstDerivSBPOperator`, `IsPeriodicFirstDerivSBPOperator`,
   `IsFirstDerivSBPOperator.discrete_ibp`, `IsPeriodicFirstDerivSBPOperator.discrete_ibp`,
   `isFirstDerivSBPOperator_of_isFSBPOperator`.
-- `Hyp_SGN_2D__arXiv.tex:422-465` (`\label{def:multidim_sbp}`): `IsMultidimSBPOperator`,
+- `Hyp_SGN_2D__arXiv.tex:428-471` (Definition 2.3): `IsMultidimSBPOperator`,
   `IsMultidimSBPOperator.discrete_divergence`, `multidim_1D_boundary_reduction`,
   `IsPeriodic2DSBPOperator`, `kronecker_sbp_first`, `kronecker_sbp_second`,
   `isPeriodic2DSBPOperator_kronecker`.

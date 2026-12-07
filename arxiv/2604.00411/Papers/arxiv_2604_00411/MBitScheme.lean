@@ -11,8 +11,9 @@ module
    authors is implied. See README.md.
 -/
 
-public import Papers.arxiv_2604_00411.BinaryScheme
+public import Papers.arxiv_2604_00411.Preliminaries
 
+import Papers.arxiv_2604_00411.BinaryScheme
 import Mathlib.Data.Nat.Bitwise
 import Mathlib.Data.Nat.Factorization.Basic
 import Mathlib.Tactic.Linarith
@@ -22,7 +23,7 @@ import Mathlib.Tactic.Ring
 /-!
 # Generalized Single-Key Ring-Based itED-PIR for $m$-Bit Databases
 
-This module formalizes Appendix A (`\label{sec:mbit}`, lines 847–972) of Ke, Zhang, Wang, and
+This module formalizes Appendix A (`arxiv_ver.tex:847-972`) of Ke, Zhang, Wang, and
 Wang (`arXiv:2604.00411v1`), generalizing the single-key ring-based itED-PIR construction over
 `ZMod (p ^ τ)` from binary databases to `m`-bit database entries `Fin m → Bool`:
 
@@ -60,29 +61,29 @@ Wang (`arXiv:2604.00411v1`), generalizing the single-key ring-based itED-PIR con
 
 ## Source correspondence
 
-- `arxiv_ver.tex`.
+- `arxiv_ver.tex` (Appendix A, Fig. 4, Theorems 5–7, Lemma 2).
 
 ## Formalization Notes
 
-- In `\label{fig:mbit construction}` and `\label{Lemma:verifiability2}`, the compiled paper
-  writes `\{0,1\}` in the reconstruction check and lemma display where `\{0,1\}^m` is
+- In Fig. 4 (`arxiv_ver.tex:892`) and Lemma 2 (`arxiv_ver.tex:925`), the compiled paper
+  writes `{0,1}` in the reconstruction check and lemma display where `{0,1}^m` is
   intended (matching the proof body). `mBitRingEDPIR` and `mBitRingEDPIR_offset_falseAcceptance_le`
   use the `m`-bit verification set decoded via `zmodToBits`.
-- Theorem 5 omits the embedding bound `2 ^ m ≤ p ^ τ` required for
+- Theorem 5 (`arxiv_ver.tex:906-908`) omits the embedding bound `2 ^ m ≤ p ^ τ` required for
   `m`-bit strings to embed injectively into `ZMod (p ^ τ)` (if `p ^ τ < 2 ^ m`, distinct entries
   collide modulo `p ^ τ`); `mBitRingEDPIR_isCorrect` assumes `hm : 2 ^ m ≤ p ^ τ`.
-- In the proof of Lemma 2, the paper asserts that for each
+- In the proof of Lemma 2 (`arxiv_ver.tex:957-960`), the paper asserts that for each
   target `x̂_α ≠ x_α`, the constraint `Δ = β · (x̂_α - x_α)` has at most one solution
   `β ∈ (ZMod (p ^ τ))ˣ`. When `τ ≥ 2`, zero divisors exist and a single nonzero `Δ` divisible
   by `p ^ k` can yield `p ^ k > 1` solutions `β` for a fixed `x̂_α - x_α`. The stated total bound
   `(2 ^ m - 1) / (p ^ τ - p ^ (τ - 1))` remains valid via the `p`-adic stabilizer and multiple
   counting argument proved here.
-- Theorem 7 is separated into exact verifiability under perfect
+- Theorem 7 (`arxiv_ver.tex:965-967`) is separated into exact verifiability under perfect
   `t`-privacy (`mBitRingEDPIR_isVerifiable_of_perfectPrivate`) and statistical verifiability with
   additive distance `δ(λ)` (`mBitRingEDPIR_isVerifiable_of_statisticallyPrivateWith`).
 -/
 
-@[expose] public section
+public section
 
 open scoped ENNReal BigOperators
 
@@ -94,7 +95,7 @@ section BitEncoding
 
 /-- Natural-number encoding of an `m`-bit string `b : Fin m → Bool` via little-endian binary
 expansion `∑ i : Fin m, if b i then 2 ^ (i : ℕ) else 0`. -/
-def bitsToNat {m : ℕ} (b : Fin m → Bool) : ℕ :=
+@[expose] def bitsToNat {m : ℕ} (b : Fin m → Bool) : ℕ :=
   ∑ i : Fin m, if b i then 2 ^ (i : ℕ) else 0
 
 /-- Definitional unfolding of `bitsToNat`. -/
@@ -180,7 +181,7 @@ theorem bitsToNat_injective {m : ℕ} : Function.Injective (bitsToNat (m := m)) 
   rw [← testBit_bitsToNat b₁ i, ← testBit_bitsToNat b₂ i, h]
 
 /-- Ring encoding of an `m`-bit string `b : Fin m → Bool` in `ZMod (p ^ τ)`. -/
-def bitsToZMod (p τ : ℕ) {m : ℕ} (b : Fin m → Bool) : ZMod (p ^ τ) :=
+@[expose] def bitsToZMod (p τ : ℕ) {m : ℕ} (b : Fin m → Bool) : ZMod (p ^ τ) :=
   (bitsToNat b : ZMod (p ^ τ))
 
 /-- Definitional unfolding of `bitsToZMod`. -/
@@ -202,7 +203,7 @@ theorem bitsToZMod_injective {p τ m : ℕ} (hm : 2 ^ m ≤ p ^ τ) :
 
 /-- Partial decoding from `ZMod (p ^ τ)` to `Option (Fin m → Bool)`: returns `some b` when
 `u.val < 2 ^ m` (with `b i = u.val.testBit i`) and `none` (`⊥`) otherwise. -/
-def zmodToBits {p τ : ℕ} (m : ℕ) (u : ZMod (p ^ τ)) : Option (Fin m → Bool) :=
+@[expose] def zmodToBits {p τ : ℕ} (m : ℕ) (u : ZMod (p ^ τ)) : Option (Fin m → Bool) :=
   if u.val < 2 ^ m then some (fun i : Fin m ↦ u.val.testBit (i : ℕ)) else none
 
 /-- Definitional unfolding of `zmodToBits`. -/
@@ -265,10 +266,19 @@ end BitEncoding
 
 section Construction
 
+private lemma mBit_mem_dpf_support_of_mem_bind_pure {ℓ n : ℕ} {G Key Aux : Type*}
+    {μ : PMF Aux} {f : Aux → Fin n → G} {dpf : ItDPFScheme ℓ n G Key} {lam : ℕ}
+    {p : (Fin ℓ → Key) × Aux}
+    (hp : p ∈ (μ.bind fun β ↦ (dpf.gen lam (f β)).bind fun k ↦ PMF.pure (k, β)).support) :
+    p.1 ∈ (dpf.gen lam (f p.2)).support := by
+  simp only [PMF.mem_support_bind_iff, PMF.mem_support_pure_iff] at hp
+  obtain ⟨β, _, k, hk, rfl⟩ := hp
+  exact hk
+
 /-- Generalized single-key `ℓ`-server itED-PIR scheme `Γ' = (Que, Ans, Rec)` for `m`-bit
 databases over the residue ring `ZMod (p ^ τ)` constructed from an itDPF scheme `dpf` with
 output group `(ZMod (p ^ τ), +)` (Fig. 4). -/
-noncomputable def mBitRingEDPIR {ℓ n p τ : ℕ} [Fact p.Prime] {Key : Type*} (m : ℕ)
+@[expose] noncomputable def mBitRingEDPIR {ℓ n p τ : ℕ} [Fact p.Prime] {Key : Type*} (m : ℕ)
     (dpf : ItDPFScheme ℓ n (ZMod (p ^ τ)) Key) :
     ItEDPIRScheme ℓ n (Fin m → Bool) Key (ZMod (p ^ τ)) (ZMod (p ^ τ))ˣ where
   que lam α :=
@@ -281,8 +291,20 @@ noncomputable def mBitRingEDPIR {ℓ n p τ : ℕ} [Fact p.Prime] {Key : Type*} 
     let rAgg : ZMod (p ^ τ) := ∑ j : Fin ℓ, a j
     let u : ZMod (p ^ τ) := (β⁻¹ : (ZMod (p ^ τ))ˣ) * rAgg
     zmodToBits m u
-  queryBitLen lam _ _ _ := dpf.keyBitLen lam
-  ansBitLen _ _ _ _ := Nat.clog 2 (p ^ τ)
+  encodeQuery := dpf.encodeKey
+  encodeQuery_injective := dpf.encodeKey_injective
+  encodeAns := zmodEncode (p ^ τ)
+  encodeAns_injective := zmodEncode_injective (p ^ τ)
+  queryBitLen_bdd lam := by
+    rcases dpf.keyBitLen_bdd lam with ⟨B, hB⟩
+    refine ⟨B, ?_⟩
+    rintro m ⟨α, q, j, hq, rfl⟩
+    exact hB ⟨pointFunction n α (q.2 : ZMod (p ^ τ)), q.1, j,
+      mBit_mem_dpf_support_of_mem_bind_pure hq, rfl⟩
+  ansBitLen_bdd lam := by
+    refine ⟨Nat.clog 2 (p ^ τ), ?_⟩
+    rintro m ⟨x, α, q, j, _, rfl⟩
+    simp [zmodEncode_length]
 
 /-- Unfolding lemma for `(mBitRingEDPIR m dpf).que`. -/
 @[simp]
@@ -307,23 +329,62 @@ theorem mBitRingEDPIR_reconstruct {ℓ n p τ : ℕ} [Fact p.Prime] {Key : Type*
     (dpf : ItDPFScheme ℓ n (ZMod (p ^ τ)) Key) (a : Fin ℓ → ZMod (p ^ τ))
     (β : (ZMod (p ^ τ))ˣ) :
     (mBitRingEDPIR m dpf).reconstruct a β =
-      let rAgg : ZMod (p ^ τ) := ∑ j : Fin ℓ, a j
-      let u : ZMod (p ^ τ) := (β⁻¹ : (ZMod (p ^ τ))ˣ) * rAgg
-      zmodToBits m u := rfl
+      zmodToBits m (((β⁻¹ : (ZMod (p ^ τ))ˣ) : ZMod (p ^ τ)) * ∑ j : Fin ℓ, a j) := rfl
 
-/-- Query bit-length per server in `mBitRingEDPIR m dpf`. -/
+/-- Unfolding lemma for `(mBitRingEDPIR m dpf).encodeQuery`. -/
 @[simp]
-theorem mBitRingEDPIR_queryBitLen {ℓ n p τ : ℕ} [Fact p.Prime] {Key : Type*} (m : ℕ)
-    (dpf : ItDPFScheme ℓ n (ZMod (p ^ τ)) Key) (lam : ℕ) (x : Fin n → (Fin m → Bool))
-    (α : Fin n) (j : Fin ℓ) :
-    (mBitRingEDPIR m dpf).queryBitLen lam x α j = dpf.keyBitLen lam := rfl
+theorem mBitRingEDPIR_encodeQuery {ℓ n p τ : ℕ} [Fact p.Prime] {Key : Type*} (m : ℕ)
+    (dpf : ItDPFScheme ℓ n (ZMod (p ^ τ)) Key) (q : Key) :
+    (mBitRingEDPIR m dpf).encodeQuery q = dpf.encodeKey q := rfl
 
-/-- Answer bit-length per server in `mBitRingEDPIR m dpf`. -/
+/-- Unfolding lemma for `(mBitRingEDPIR m dpf).encodeAns`. -/
+@[simp]
+theorem mBitRingEDPIR_encodeAns {ℓ n p τ : ℕ} [Fact p.Prime] {Key : Type*} (m : ℕ)
+    (dpf : ItDPFScheme ℓ n (ZMod (p ^ τ)) Key) (a : ZMod (p ^ τ)) :
+    (mBitRingEDPIR m dpf).encodeAns a = zmodEncode (p ^ τ) a := rfl
+
+/-- Per-server query bit-length in `mBitRingEDPIR m dpf` is bounded by `dpf.keyBitLen lam`. -/
+theorem mBitRingEDPIR_queryBitLen_le {ℓ n p τ : ℕ} [Fact p.Prime] {Key : Type*} (m : ℕ)
+    (dpf : ItDPFScheme ℓ n (ZMod (p ^ τ)) Key) (lam : ℕ) (α : Fin n) (j : Fin ℓ) :
+    (mBitRingEDPIR m dpf).queryBitLen lam α j ≤ dpf.keyBitLen lam := by
+  apply csSup_le'
+  rintro k ⟨q, hq, rfl⟩
+  exact dpf.encodeKey_length_le_keyBitLen lam α (q.2 : ZMod (p ^ τ)) q.1 j
+    (mBit_mem_dpf_support_of_mem_bind_pure hq)
+
+/-- Per-server query bit-length in `mBitRingEDPIR m dpf` equals `dpf.keyBitLen lam` when every
+key generated for `(lam, α, j)` has constant encoded bit-length `dpf.keyBitLen lam`. -/
+theorem mBitRingEDPIR_queryBitLen {ℓ n p τ : ℕ} [Fact p.Prime] {Key : Type*} (m : ℕ)
+    (dpf : ItDPFScheme ℓ n (ZMod (p ^ τ)) Key) (lam : ℕ) (α : Fin n) (j : Fin ℓ)
+    (hconst : ∀ (β : (ZMod (p ^ τ))ˣ) (k : Fin ℓ → Key),
+      k ∈ (dpf.gen lam (pointFunction n α (β : ZMod (p ^ τ)))).support →
+        (dpf.encodeKey (k j)).length = dpf.keyBitLen lam) :
+    (mBitRingEDPIR m dpf).queryBitLen lam α j = dpf.keyBitLen lam := by
+  rcases ((mBitRingEDPIR m dpf).que lam α).support_nonempty with ⟨q₀, hq₀⟩
+  have hk₀ := mBit_mem_dpf_support_of_mem_bind_pure hq₀
+  have hmem : dpf.keyBitLen lam ∈
+      { k : ℕ | ∃ q ∈ ((mBitRingEDPIR m dpf).que lam α).support,
+        k = ((mBitRingEDPIR m dpf).encodeQuery (q.1 j)).length } :=
+    ⟨q₀, hq₀, (hconst q₀.2 q₀.1 hk₀).symm⟩
+  exact le_antisymm (mBitRingEDPIR_queryBitLen_le m dpf lam α j)
+    (le_csSup ((mBitRingEDPIR m dpf).queryBitLen_local_bdd lam α j) hmem)
+
+/-- Per-server answer bit-length in `mBitRingEDPIR m dpf` equals `Nat.clog 2 (p ^ τ)`. -/
 @[simp]
 theorem mBitRingEDPIR_ansBitLen {ℓ n p τ : ℕ} [Fact p.Prime] {Key : Type*} (m : ℕ)
     (dpf : ItDPFScheme ℓ n (ZMod (p ^ τ)) Key) (lam : ℕ) (x : Fin n → (Fin m → Bool))
     (α : Fin n) (j : Fin ℓ) :
-    (mBitRingEDPIR m dpf).ansBitLen lam x α j = Nat.clog 2 (p ^ τ) := rfl
+    (mBitRingEDPIR m dpf).ansBitLen lam x α j = Nat.clog 2 (p ^ τ) := by
+  rcases ((mBitRingEDPIR m dpf).que lam α).support_nonempty with ⟨q₀, hq₀⟩
+  have hmem : Nat.clog 2 (p ^ τ) ∈
+      { k : ℕ | ∃ q ∈ (mBitRingEDPIR m dpf).que lam α |>.support,
+        k = ((mBitRingEDPIR m dpf).encodeAns ((mBitRingEDPIR m dpf).ans x (q.1 j) j)).length } :=
+    ⟨q₀, hq₀, by simp only [mBitRingEDPIR_encodeAns, zmodEncode_length]⟩
+  refine le_antisymm ?_ (le_csSup ((mBitRingEDPIR m dpf).ansBitLen_local_bdd lam x α j) hmem)
+  apply csSup_le'
+  rintro k ⟨q, _, rfl⟩
+  simp only [mBitRingEDPIR_encodeAns, zmodEncode_length]
+  exact le_refl _
 
 end Construction
 
@@ -398,7 +459,7 @@ theorem mBitRingEDPIR_queMarginal_eq_genMarginal {ℓ n m p τ : ℕ} [Fact p.Pr
     PMF.map, PMF.bind_bind, PMF.pure_bind]
   rfl
 
-/-- **Theorem 6 (`\label{thm:privacy2}`, perfect privacy)**: `mBitRingEDPIR m dpf` is perfectly
+/-- **Theorem 6 (perfect privacy)**: `mBitRingEDPIR m dpf` is perfectly
 `t`-private whenever `dpf` is perfectly `t`-private. -/
 theorem mBitRingEDPIR_isPerfectPrivate {ℓ n m p τ t : ℕ} [Fact p.Prime] {Key : Type*}
     {dpf : ItDPFScheme ℓ n (ZMod (p ^ τ)) Key} (hpriv : dpf.IsPerfectPrivate t) :
@@ -409,11 +470,11 @@ theorem mBitRingEDPIR_isPerfectPrivate {ℓ n m p τ t : ℕ} [Fact p.Prime] {Ke
   funext β
   exact hpriv lam α₀ α₁ (β : ZMod (p ^ τ)) (β : ZMod (p ^ τ)) T hT
 
-/-- **Theorem 6 (`\label{thm:privacy2}`, quantitative statistical privacy)**: if `dpf` is
+/-- **Theorem 6 (quantitative statistical privacy)**: if `dpf` is
 statistically `t`-private with distance bound `δ`, then `mBitRingEDPIR m dpf` is statistically
 `t`-private with the same bound `δ`. -/
 theorem mBitRingEDPIR_isStatisticallyPrivateWith {ℓ n m p τ t : ℕ} [Fact p.Prime] {Key : Type*}
-    [Fintype Key] {dpf : ItDPFScheme ℓ n (ZMod (p ^ τ)) Key} {δ : ℕ → ℝ}
+    {dpf : ItDPFScheme ℓ n (ZMod (p ^ τ)) Key} {δ : ℕ → ℝ}
     (hpriv : dpf.IsStatisticallyPrivateWith t δ) :
     (mBitRingEDPIR m dpf).IsStatisticallyPrivateWith t δ := by
   intro lam α₀ α₁ T hT
@@ -422,10 +483,10 @@ theorem mBitRingEDPIR_isStatisticallyPrivateWith {ℓ n m p τ t : ℕ} [Fact p.
   rw [mBitRingEDPIR_queMarginal_eq_genMarginal, mBitRingEDPIR_queMarginal_eq_genMarginal]
   exact h
 
-/-- **Theorem 6 (`\label{thm:privacy2}`, statistical privacy)**: `mBitRingEDPIR m dpf` is
+/-- **Theorem 6 (statistical privacy)**: `mBitRingEDPIR m dpf` is
 statistically `t`-private whenever `dpf` is statistically `t`-private. -/
 theorem mBitRingEDPIR_isStatisticallyPrivate {ℓ n m p τ t : ℕ} [Fact p.Prime] {Key : Type*}
-    [Fintype Key] {dpf : ItDPFScheme ℓ n (ZMod (p ^ τ)) Key}
+    {dpf : ItDPFScheme ℓ n (ZMod (p ^ τ)) Key}
     (hpriv : dpf.IsStatisticallyPrivate t) :
     (mBitRingEDPIR m dpf).IsStatisticallyPrivate t := by
   obtain ⟨δ, hneg, hstat⟩ := hpriv
@@ -1113,7 +1174,7 @@ private lemma prob_marginal_uniform_unit_mbit_le {ℓ n m p τ : ℕ} [Fact p.Pr
     _ = ((2 ^ m - 1 : ℕ) : ℝ) * ((p ^ τ - p ^ (τ - 1) : ℕ) : ℝ)⁻¹ :=
         ENNReal.toReal_ofReal (by positivity)
 
-/-- **Theorem 7 (`\label{thm:verifiable2}`, perfect privacy)**: For `τ ≥ 1`, if `dpf` is correct
+/-- **Theorem 7 (perfect privacy)**: For `τ ≥ 1`, if `dpf` is correct
 and perfectly `t`-private, then `mBitRingEDPIR m dpf` is
 `(t, (2 ^ m - 1) * (p ^ τ - p ^ (τ - 1))⁻¹)`-verifiable. -/
 theorem mBitRingEDPIR_isVerifiable_of_perfectPrivate {ℓ n m p τ t : ℕ} [Fact p.Prime] {Key : Type*}
@@ -1146,11 +1207,11 @@ theorem mBitRingEDPIR_isVerifiable_of_perfectPrivate {ℓ n m p τ t : ℕ} [Fac
       (dpf.genMarginal V lam (pointFunction n α 0))
   · exact le_trans (pmf_toReal_le_one _ true) (one_le_mbit_bound hτ hm)
 
-/-- **Theorem 7 (`\label{thm:verifiable2}`, statistical privacy with explicit slack)**: For
+/-- **Theorem 7 (statistical privacy with explicit slack)**: For
 `τ ≥ 1`, if `dpf` is correct and statistically `t`-private with distance bound `δ`, then
 `mBitRingEDPIR m dpf` is `(t, (2 ^ m - 1) * (p ^ τ - p ^ (τ - 1))⁻¹ + δ lam)`-verifiable. -/
 theorem mBitRingEDPIR_isVerifiable_of_statisticallyPrivateWith {ℓ n m p τ t : ℕ} [Fact p.Prime]
-    {Key : Type*} [Fintype Key] {dpf : ItDPFScheme ℓ n (ZMod (p ^ τ)) Key} {δ : ℕ → ℝ}
+    {Key : Type*} {dpf : ItDPFScheme ℓ n (ZMod (p ^ τ)) Key} {δ : ℕ → ℝ}
     (hτ : 1 ≤ τ) (hcorr : dpf.IsCorrect) (hpriv : dpf.IsStatisticallyPrivateWith t δ) :
     (mBitRingEDPIR m dpf).IsStatisticallyVerifiable t
       (fun lam ↦ ((2 ^ m - 1 : ℕ) : ℝ) * ((p ^ τ - p ^ (τ - 1) : ℕ) : ℝ)⁻¹ + δ lam) := by
@@ -1168,7 +1229,7 @@ theorem mBitRingEDPIR_isVerifiable_of_statisticallyPrivateWith {ℓ n m p τ t :
         (((dpf.genMarginal V lam (pointFunction n α (β : ZMod (p ^ τ)))).bind
           (badAt β)) true).toReal ≤ ((μ₀.bind (badAt β)) true).toReal + δ lam := by
       intro β
-      have hdist := Computability.distinguishing_advantage_le_statisticalDistance
+      have hdist := distinguishing_advantage_le_pmfStatDist
         (dpf.genMarginal V lam (pointFunction n α (β : ZMod (p ^ τ)))) μ₀ (badAt β) true
       have hstat := hpriv lam α α (β : ZMod (p ^ τ)) 0 V hV
       linarith [(abs_le.mp hdist).2]
@@ -1206,7 +1267,7 @@ theorem mBitRingEDPIR_isVerifiable_of_statisticallyPrivateWith {ℓ n m p τ t :
           exact prob_marginal_uniform_unit_mbit_le dpf hτ x α V adv μ₀
   · have hδ : 0 ≤ δ lam := by
       have hstat := hpriv lam α α 0 0 ∅ (Nat.zero_le t)
-      rw [Computability.statisticalDistance_self] at hstat
+      rw [pmfStatDist_self] at hstat
       exact hstat
     linarith [pmf_toReal_le_one ((mBitRingEDPIR m dpf).verExperiment lam x α V adv) true,
       one_le_mbit_bound hτ hm]

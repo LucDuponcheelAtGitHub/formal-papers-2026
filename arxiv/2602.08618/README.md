@@ -1,5 +1,7 @@
 # Nesterov's Accelerated Gradient for Unbounded Convex Functions Finds the Minimum-Norm Point in the Dual Space
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Formalization in Lean 4 of Keiya Sakabe, *"Nesterov's Accelerated Gradient for Unbounded Convex Functions Finds the Minimum-Norm Point in the Dual Space"* (`arXiv:2602.08618v1`), strictly under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`) with zero `sorry`s and zero external axioms.
 
 ## Formalization Notes

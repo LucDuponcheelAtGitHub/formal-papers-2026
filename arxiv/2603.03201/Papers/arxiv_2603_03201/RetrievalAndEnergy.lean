@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Simone Betteti, Giacomo Baggio, Sandro
    Zampieri, "A Dynamical Theory of Sequential Retrieval in Input-Driven Hopfield Networks",
-   arXiv:2603.03201 (v1), https://arxiv.org/abs/2603.03201v1. Original paper copyright (c) 2026
+   arXiv:2603.03201 (v2), https://arxiv.org/abs/2603.03201v2. Original paper copyright (c) 2026
    the author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/),
    provided without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
    Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
@@ -26,7 +26,7 @@ import Mathlib.MeasureTheory.Integral.IntervalIntegral.FundThmCalculus
 Formalization of the algebraic, energetic, and structural identities for the input-driven
 plasticity (IDP) Hopfield network and its tripartite-to-two-timescale reduction from
 *A Dynamical Theory of Sequential Retrieval in Input-Driven Hopfield Networks*
-(`arXiv:2603.03201v1`).
+(`arXiv:2603.03201v2`).
 
 ## Main declarations
 

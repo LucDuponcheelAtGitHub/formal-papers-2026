@@ -21,7 +21,7 @@ Section 2 (`paper.tex:287-302`) and its structural and homomorphism properties f
 *MAD Phase Transitions in the Oriented Chromatic Number* (`arXiv:2607.22915`):
 
 1. **Canonical order-independent extended digraph `exDigraph D d`**: replaces each vertex `u` with
-   `3 ≤ digraphTotalDegree D u ≤ 3 * d - 1` by subdividing degree-`2` vertices `(u, v, w)` for
+   `3 ≤ D.totalDegree u ≤ 3 * d - 1` by subdividing degree-`2` vertices `(u, v, w)` for
    all `v ∈ N⁻(u)` and `w ∈ N⁺(u)`.
 2. **Iterative elimination process `exDigraphSeq D d ord` and ordering invariance**: defines the
    step-by-step elimination sequence along a vertex ordering `ord` (`paper.tex:287-296`) and
@@ -37,7 +37,8 @@ Section 2 (`paper.tex:287-302`) and its structural and homomorphism properties f
 
 - `IsLowElimVertex`, `ExKeep`, `ExSubdiv`, `ExVertex`, `exDigraph`
 - `exDigraph_isOriented`, `exDigraph_totalDegree_inr`, `exDigraph_totalDegree_inl_ge`
-- `ExSeqState`, `exDigraphSeq`, `exDigraphSeq_iso_exDigraph`, `exDigraphSeq_iso_of_indep`
+- `ExSeqVertex`, `ExSeqState`, `exSeqInit`, `exDigraphStep`, `exDigraphSeq`,
+  `exDigraphSeq_iso_exDigraph`, `exDigraphSeq_iso_of_indep`
 - `exDigraph_card_le`, `exDigraph_isSubgraphDegenerate`
 - `extendedEquiv`, `extendedEquiv_seq`
 
@@ -54,7 +55,7 @@ Section 2 (`paper.tex:287-302`) and its structural and homomorphism properties f
 None.
 -/
 
-@[expose] public section
+public section
 
 open Finset Function
 
@@ -68,13 +69,13 @@ variable {V : Type*}
 
 /-- Predicate identifying vertices whose total degree lies in `[3, 3 * d - 1]`, which are
 eliminated and replaced by subdividing degree-`2` vertices in `ex_d(D)`. -/
-def IsLowElimVertex [Fintype V] (D : Digraph V) (d : ℕ) (v : V) : Prop :=
-  3 ≤ digraphTotalDegree D v ∧ digraphTotalDegree D v ≤ 3 * d - 1
+@[expose] def IsLowElimVertex [Fintype V] (D : Digraph V) (d : ℕ) (v : V) : Prop :=
+  3 ≤ D.totalDegree v ∧ D.totalDegree v ≤ 3 * d - 1
 
 /-- Definitional unfolding of `IsLowElimVertex`. -/
 lemma isLowElimVertex_def [Fintype V] (D : Digraph V) (d : ℕ) (v : V) :
     IsLowElimVertex D d v =
-      (3 ≤ digraphTotalDegree D v ∧ digraphTotalDegree D v ≤ 3 * d - 1) := rfl
+      (3 ≤ D.totalDegree v ∧ D.totalDegree v ≤ 3 * d - 1) := rfl
 
 /-- Original vertices retained in the canonical extended digraph `exDigraph D d`. -/
 abbrev ExKeep [Fintype V] (D : Digraph V) (d : ℕ) : Type _ :=
@@ -89,23 +90,18 @@ abbrev ExSubdiv [Fintype V] (D : Digraph V) (d : ℕ) : Type _ :=
 abbrev ExVertex [Fintype V] (D : Digraph V) (d : ℕ) : Type _ :=
   ExKeep D d ⊕ ExSubdiv D d
 
-/-- Noncomputable `Fintype` instance on `ExKeep D d` derived from `[Fintype V]`. -/
-noncomputable instance instFintypeExKeep [Fintype V] (D : Digraph V) (d : ℕ) :
+/-- Scoped noncomputable `Fintype` instance on `ExKeep D d` derived from `[Fintype V]`. -/
+noncomputable scoped instance instFintypeExKeep [Fintype V] (D : Digraph V) (d : ℕ) :
     Fintype (ExKeep D d) :=
   Fintype.ofFinite _
 
-/-- Noncomputable `Fintype` instance on `ExSubdiv D d` derived from `[Fintype V]`. -/
-noncomputable instance instFintypeExSubdiv [Fintype V] (D : Digraph V) (d : ℕ) :
+/-- Scoped noncomputable `Fintype` instance on `ExSubdiv D d` derived from `[Fintype V]`. -/
+noncomputable scoped instance instFintypeExSubdiv [Fintype V] (D : Digraph V) (d : ℕ) :
     Fintype (ExSubdiv D d) :=
   Fintype.ofFinite _
 
-/-- Decidability instance for `IsLowElimVertex D d`. -/
-noncomputable instance instDecidablePredIsLowElimVertex [Fintype V] (D : Digraph V) (d : ℕ) :
-    DecidablePred (IsLowElimVertex D d) :=
-  fun _ ↦ inferInstanceAs (Decidable (_ ∧ _))
-
 /-- Canonical order-independent extended digraph `exDigraph D d` (`paper.tex:287-302`). -/
-def exDigraph [Fintype V] (D : Digraph V) (d : ℕ) : Digraph (ExVertex D d) where
+@[expose] def exDigraph [Fintype V] (D : Digraph V) (d : ℕ) : Digraph (ExVertex D d) where
   Adj x y := match x, y with
     | Sum.inl a, Sum.inl b => D.Adj a.1 b.1
     | Sum.inl v, Sum.inr p => v.1 = p.1.2.1
@@ -206,15 +202,15 @@ theorem exDigraph_inDegree_inr [Fintype V] {D : Digraph V} {d : ℕ}
 theorem exDigraph_totalDegree_inr [Fintype V] {D : Digraph V} {d : ℕ}
     (hsep : ∀ u v, IsLowElimVertex D d u → (D.Adj u v ∨ D.Adj v u) → ¬ IsLowElimVertex D d v)
     (p : ExSubdiv D d) :
-    digraphTotalDegree (exDigraph D d) (Sum.inr p) = 2 := by
-  rw [digraphTotalDegree_def, exDigraph_outDegree_inr hsep p, exDigraph_inDegree_inr hsep p]
+    Digraph.totalDegree (exDigraph D d) (Sum.inr p) = 2 := by
+  rw [Digraph.totalDegree_def, exDigraph_outDegree_inr hsep p, exDigraph_inDegree_inr hsep p]
 
-/-- Lower bound on `digraphTotalDegree (exDigraph D d) (Sum.inl a)` when eliminated vertices have
+/-- Lower bound on `Digraph.totalDegree (exDigraph D d) (Sum.inl a)` when eliminated vertices have
 both an in-neighbor and an out-neighbor in `D`. -/
-theorem exDigraph_totalDegree_inl_ge [Fintype V] {D : Digraph V} (hDor : D.IsOriented) {d : ℕ}
+theorem exDigraph_totalDegree_inl_ge [Fintype V] {D : Digraph V} {d : ℕ}
     (hno_oneway : ∀ u, IsLowElimVertex D d u → 1 ≤ D.outDegree u ∧ 1 ≤ D.inDegree u)
     (a : ExKeep D d) :
-    digraphTotalDegree D a.1 ≤ digraphTotalDegree (exDigraph D d) (Sum.inl a) := by
+    Digraph.totalDegree D a.1 ≤ Digraph.totalDegree (exDigraph D d) (Sum.inl a) := by
   classical
   have hout_le : D.outDegree a.1 ≤ (exDigraph D d).outDegree (Sum.inl a) := by
     rw [Digraph.outDegree_eq_card_filter, Digraph.outDegree_eq_card_filter]
@@ -288,8 +284,7 @@ theorem exDigraph_totalDegree_inl_ge [Fintype V] {D : Digraph V} (hDor : D.IsOri
       · simp [f, hlu₁, hua₂, hlu₂] at heq
       · simp only [f, hlu₁, hlu₂, ↓reduceDIte, Sum.inl.injEq, Subtype.mk.injEq] at heq
         exact heq
-  have _ := hDor
-  rw [digraphTotalDegree_def, digraphTotalDegree_def]
+  rw [Digraph.totalDegree_def, Digraph.totalDegree_def]
   omega
 
 /-- If a retained vertex `a : ExKeep D d` has no neighbor `u` with `IsLowElimVertex D d u`, then
@@ -297,7 +292,7 @@ its total degree in `exDigraph D d` equals its total degree in `D`. -/
 theorem exDigraph_totalDegree_inl_eq_of_no_low_nb [Fintype V] {D : Digraph V} {d : ℕ}
     (a : ExKeep D d)
     (hno_low : ∀ u, (D.Adj a.1 u ∨ D.Adj u a.1) → ¬ IsLowElimVertex D d u) :
-    digraphTotalDegree (exDigraph D d) (Sum.inl a) = digraphTotalDegree D a.1 := by
+    Digraph.totalDegree (exDigraph D d) (Sum.inl a) = Digraph.totalDegree D a.1 := by
   classical
   have hout_eq : (exDigraph D d).outDegree (Sum.inl a) = D.outDegree a.1 := by
     rw [Digraph.outDegree_eq_card_filter, Digraph.outDegree_eq_card_filter]
@@ -355,7 +350,7 @@ theorem exDigraph_totalDegree_inl_eq_of_no_low_nb [Fintype V] {D : Digraph V} {d
       have hua : D.Adj u a.1 := (Finset.mem_filter.mp hu).2
       refine ⟨Sum.inl ⟨u, hno_low u (Or.inr hua)⟩, ?_, rfl⟩
       exact Finset.mem_filter.mpr ⟨Finset.mem_univ _, hua⟩
-  rw [digraphTotalDegree_def, digraphTotalDegree_def, hout_eq, hin_eq]
+  rw [Digraph.totalDegree_def, Digraph.totalDegree_def, hout_eq, hin_eq]
 
 end CanonicalExtendedDigraph
 
@@ -365,333 +360,589 @@ section EliminationSequence
 
 variable {V : Type*}
 
+/-- Vertex of an intermediate or final digraph in the iterative elimination process `ex_d(D, σ)`
+(`paper.tex:287-296`): either an original vertex `orig v` or a subdividing vertex `subdiv u v w`
+created when eliminating original vertex `u` with active in-neighbor `v` and out-neighbor `w`. -/
+inductive ExSeqVertex (V : Type*) where
+  /-- Retained original vertex `v : V`. -/
+  | orig : V → ExSeqVertex V
+  /-- Subdividing degree-`2` vertex created when eliminating `u` along `v → u → w`. -/
+  | subdiv : V → ExSeqVertex V → ExSeqVertex V → ExSeqVertex V
+  deriving DecidableEq
+
 /-- State of the iterative vertex-elimination process defining `ex_d(G, σ)` (`paper.tex:287-296`):
-`keep` is the set of remaining original vertices and `subdiv` is the set of added degree-`2`
-subdividing triples `(u, v, w)`. -/
+`keep` is the set of remaining original vertices, `verts` is the set of all active vertices
+(retained original vertices and added subdividing vertices), and `arcs` is the set of active
+directed edges between vertices in `verts`. -/
 structure ExSeqState (V : Type*) where
   /-- Remaining original vertices. -/
   keep : Finset V
-  /-- Added subdividing triples `(u, v, w)` corresponding to `2`-dipaths `v → x → w`. -/
-  subdiv : Finset (V × V × V)
+  /-- All active vertices in the current digraph `G_i`. -/
+  verts : Finset (ExSeqVertex V)
+  /-- All active directed arcs in the current digraph `G_i`. -/
+  arcs : Finset (ExSeqVertex V × ExSeqVertex V)
 
-/-- Active digraph on `V ⊕ (V × V × V)` determined by an `ExSeqState`. -/
-def exSeqDigraph (D : Digraph V) (s : ExSeqState V) : Digraph (V ⊕ (V × V × V)) where
-  Adj x y := match x, y with
-    | Sum.inl a, Sum.inl b => a ∈ s.keep ∧ b ∈ s.keep ∧ D.Adj a b
-    | Sum.inl v, Sum.inr p => v ∈ s.keep ∧ p ∈ s.subdiv ∧ v = p.2.1
-    | Sum.inr p, Sum.inl w => p ∈ s.subdiv ∧ w ∈ s.keep ∧ w = p.2.2
-    | Sum.inr _, Sum.inr _ => False
-
-/-- Active total degree of an original vertex `u` in state `s`. -/
-noncomputable def exSeqActiveDeg (D : Digraph V) (s : ExSeqState V) (u : V) : ℕ := by
+/-- Initial state `G_0 = D` of the iterative vertex-elimination process (`paper.tex:288`). -/
+@[expose] noncomputable def exSeqInit [Fintype V] (D : Digraph V) : ExSeqState V := by
   classical
-  exact #(s.keep.filter fun w ↦ D.Adj u w) +
-    #(s.subdiv.filter fun p ↦ p.2.1 = u) +
-    #(s.keep.filter fun v ↦ D.Adj v u) +
-    #(s.subdiv.filter fun p ↦ p.2.2 = u)
+  exact
+    { keep := Finset.univ
+      verts := Finset.univ.image ExSeqVertex.orig
+      arcs := ((Finset.univ ×ˢ Finset.univ).filter fun e : V × V ↦ D.Adj e.1 e.2).image
+        fun e ↦ (ExSeqVertex.orig e.1, ExSeqVertex.orig e.2) }
 
-/-- One elimination step along vertex ordering `ord : Fin n ≃ V` (`paper.tex:289-292`): if some
-remaining original vertex `u ∈ s.keep` has active degree in `[3, 3 * d - 1]`, delete the `ord`-first
-such vertex `u` and insert `(u, v, w)` for all remaining `v ∈ N⁻(u)` and `w ∈ N⁺(u)`. -/
-noncomputable def exDigraphStep [Fintype V] (D : Digraph V) (d : ℕ)
+/-- Active digraph on `ExSeqVertex V` determined by an `ExSeqState`. -/
+@[expose] def exSeqDigraph (s : ExSeqState V) : Digraph (ExSeqVertex V) where
+  Adj x y := (x, y) ∈ s.arcs
+
+/-- Active total degree of a vertex `x : ExSeqVertex V` in state `s`. -/
+@[expose] noncomputable def exSeqActiveDeg (s : ExSeqState V) (x : ExSeqVertex V) : ℕ := by
+  classical
+  exact #(s.arcs.filter fun e ↦ e.1 = x) + #(s.arcs.filter fun e ↦ e.2 = x)
+
+/-- One elimination step along vertex ordering `ord : Fin n ≃ V` (`paper.tex:289-296`): if some
+remaining original vertex `u ∈ s.keep` has active degree in `[3, 3 * d - 1]`, delete the
+`ord`-first such vertex `u` and, for every active pair `v ∈ N⁻(u)` and `w ∈ N⁺(u)` (whether
+original or previously added), insert a new degree-`2` subdividing vertex `subdiv u v w` with
+arcs `v → subdiv u v w → w`. -/
+@[expose] noncomputable def exDigraphStep [Fintype V] (d : ℕ)
     (ord : Fin (Fintype.card V) ≃ V) (s : ExSeqState V) : ExSeqState V := by
   classical
   let pred : Fin (Fintype.card V) → Prop := fun i ↦
-    ord i ∈ s.keep ∧ 3 ≤ exSeqActiveDeg D s (ord i) ∧ exSeqActiveDeg D s (ord i) ≤ 3 * d - 1
+    ord i ∈ s.keep ∧
+      3 ≤ exSeqActiveDeg s (ExSeqVertex.orig (ord i)) ∧
+      exSeqActiveDeg s (ExSeqVertex.orig (ord i)) ≤ 3 * d - 1
   if hex : ∃ i, pred i then
     let i₀ := Fin.find pred hex
     let u := ord i₀
+    let u₀ := ExSeqVertex.orig u
     let keep' := s.keep.erase u
-    let inNb := keep'.filter fun v ↦ D.Adj v u
-    let outNb := keep'.filter fun w ↦ D.Adj u w
-    let added := (inNb ×ˢ outNb).image fun vw ↦ (u, vw.1, vw.2)
-    exact { keep := keep', subdiv := s.subdiv ∪ added }
+    let inNb := (s.arcs.filter fun e ↦ e.2 = u₀ ∧ e.1 ≠ u₀).image Prod.fst
+    let outNb := (s.arcs.filter fun e ↦ e.1 = u₀ ∧ e.2 ≠ u₀).image Prod.snd
+    let pairs := inNb ×ˢ outNb
+    let newVerts := pairs.image fun vw ↦ ExSeqVertex.subdiv u vw.1 vw.2
+    let newInArcs := pairs.image fun vw ↦ (vw.1, ExSeqVertex.subdiv u vw.1 vw.2)
+    let newOutArcs := pairs.image fun vw ↦ (ExSeqVertex.subdiv u vw.1 vw.2, vw.2)
+    exact
+      { keep := keep'
+        verts := s.verts.erase u₀ ∪ newVerts
+        arcs := (s.arcs.filter fun e ↦ e.1 ≠ u₀ ∧ e.2 ≠ u₀) ∪ newInArcs ∪ newOutArcs }
   else
     exact s
 
-/-- State obtained after `k` elimination steps from `(Finset.univ, ∅)`. -/
-noncomputable def exDigraphSeqState [Fintype V] (D : Digraph V) (d : ℕ)
+/-- State obtained after `k` elimination steps from `exSeqInit D`. -/
+@[expose] noncomputable def exDigraphSeqState [Fintype V] (D : Digraph V) (d : ℕ)
     (ord : Fin (Fintype.card V) ≃ V) (k : ℕ) : ExSeqState V :=
-  (exDigraphStep D d ord)^[k] ⟨Finset.univ, ∅⟩
+  (exDigraphStep d ord)^[k] (exSeqInit D)
 
 /-- Active vertex type of the final state `exDigraphSeqState D d ord (Fintype.card V)`. -/
 abbrev ExSeqFinalVertex [Fintype V] (D : Digraph V) (d : ℕ)
     (ord : Fin (Fintype.card V) ≃ V) : Type _ :=
-  {x : V ⊕ (V × V × V) //
-    match x with
-    | Sum.inl v => v ∈ (exDigraphSeqState D d ord (Fintype.card V)).keep
-    | Sum.inr p => p ∈ (exDigraphSeqState D d ord (Fintype.card V)).subdiv}
+  {x : ExSeqVertex V // x ∈ (exDigraphSeqState D d ord (Fintype.card V)).verts}
 
 /-- The iteratively constructed extended digraph `ex_d(D, ord)` (`paper.tex:287-296`). -/
-noncomputable def exDigraphSeq [Fintype V] (D : Digraph V) (d : ℕ)
+@[expose] noncomputable def exDigraphSeq [Fintype V] (D : Digraph V) (d : ℕ)
     (ord : Fin (Fintype.card V) ≃ V) : Digraph (ExSeqFinalVertex D d ord) where
-  Adj x y := (exSeqDigraph D (exDigraphSeqState D d ord (Fintype.card V))).Adj x.1 y.1
+  Adj x y := (exSeqDigraph (exDigraphSeqState D d ord (Fintype.card V))).Adj x.1 y.1
 
 private def IsValidSeqState [Fintype V] (D : Digraph V) (d : ℕ) (s : ExSeqState V) : Prop :=
   (∀ v, ¬ IsLowElimVertex D d v → v ∈ s.keep) ∧
-  (∀ p, p ∈ s.subdiv ↔ IsLowElimVertex D d p.1 ∧ p.1 ∉ s.keep ∧ D.Adj p.2.1 p.1 ∧ D.Adj p.1 p.2.2)
+  (∀ v, ExSeqVertex.orig v ∈ s.verts ↔ v ∈ s.keep) ∧
+  (∀ u x y, ExSeqVertex.subdiv u x y ∈ s.verts ↔
+    ∃ v w, x = ExSeqVertex.orig v ∧ y = ExSeqVertex.orig w ∧
+      IsLowElimVertex D d u ∧ u ∉ s.keep ∧ D.Adj v u ∧ D.Adj u w) ∧
+  (∀ a b, (ExSeqVertex.orig a, ExSeqVertex.orig b) ∈ s.arcs ↔
+    a ∈ s.keep ∧ b ∈ s.keep ∧ D.Adj a b) ∧
+  (∀ a u x y, (ExSeqVertex.orig a, ExSeqVertex.subdiv u x y) ∈ s.arcs ↔
+    ExSeqVertex.subdiv u x y ∈ s.verts ∧ x = ExSeqVertex.orig a) ∧
+  (∀ u x y b, (ExSeqVertex.subdiv u x y, ExSeqVertex.orig b) ∈ s.arcs ↔
+    ExSeqVertex.subdiv u x y ∈ s.verts ∧ y = ExSeqVertex.orig b) ∧
+  (∀ u₁ x₁ y₁ u₂ x₂ y₂,
+    (ExSeqVertex.subdiv u₁ x₁ y₁, ExSeqVertex.subdiv u₂ x₂ y₂) ∉ s.arcs)
 
-private lemma exSeqActiveDeg_eq_of_isLowElim [Fintype V] {D : Digraph V} (hDor : D.IsOriented)
-    {d : ℕ} {s : ExSeqState V} (hs : IsValidSeqState D d s)
-    (hsep : ∀ u v, IsLowElimVertex D d u → (D.Adj u v ∨ D.Adj v u) → 3 * d ≤ digraphTotalDegree D v)
-    {u : V} (hu_low : IsLowElimVertex D d u) :
-    exSeqActiveDeg D s u = digraphTotalDegree D u := by
+private lemma three_mul_d_le_of_orig_subdiv [Fintype V] {D : Digraph V} {d : ℕ}
+    {s : ExSeqState V} (hs : IsValidSeqState D d s)
+    (hsep : ∀ u v, IsLowElimVertex D d u → (D.Adj u v ∨ D.Adj v u) →
+      3 * d ≤ Digraph.totalDegree D v)
+    {a u' : V} {x y : ExSeqVertex V}
+    (hadj : (ExSeqVertex.orig a, ExSeqVertex.subdiv u' x y) ∈ s.arcs) :
+    1 ≤ d ∧ 3 * d ≤ Digraph.totalDegree D a := by
+  obtain ⟨hvert, hx⟩ := (hs.2.2.2.2.1 a u' x y).mp hadj
+  obtain ⟨v, _, hxv, _, hu', _, hvu', _⟩ := (hs.2.2.1 u' x y).mp hvert
+  have huv : v = a := ExSeqVertex.orig.inj (hxv.symm.trans hx)
+  have hd1 : 1 ≤ d := by have := hu'.1; have := hu'.2; omega
+  exact ⟨hd1, hsep u' a hu' (Or.inr (huv ▸ hvu'))⟩
+
+private lemma three_mul_d_le_of_subdiv_orig [Fintype V] {D : Digraph V} {d : ℕ}
+    {s : ExSeqState V} (hs : IsValidSeqState D d s)
+    (hsep : ∀ u v, IsLowElimVertex D d u → (D.Adj u v ∨ D.Adj v u) →
+      3 * d ≤ Digraph.totalDegree D v)
+    {u' b : V} {x y : ExSeqVertex V}
+    (hadj : (ExSeqVertex.subdiv u' x y, ExSeqVertex.orig b) ∈ s.arcs) :
+    1 ≤ d ∧ 3 * d ≤ Digraph.totalDegree D b := by
+  obtain ⟨hvert, hy⟩ := (hs.2.2.2.2.2.1 u' x y b).mp hadj
+  obtain ⟨_, w, _, hyw, hu', _, _, hu'w⟩ := (hs.2.2.1 u' x y).mp hvert
+  have hwb : w = b := ExSeqVertex.orig.inj (hyw.symm.trans hy)
+  have hd1 : 1 ≤ d := by have := hu'.1; have := hu'.2; omega
+  exact ⟨hd1, hsep u' b hu' (Or.inl (hwb ▸ hu'w))⟩
+
+private lemma arcs_fst_le_outDegree_of_lt [Fintype V] {D : Digraph V} {d : ℕ}
+    {s : ExSeqState V} (hs : IsValidSeqState D d s)
+    (hsep : ∀ u v, IsLowElimVertex D d u → (D.Adj u v ∨ D.Adj v u) →
+      3 * d ≤ Digraph.totalDegree D v)
+    {u : V} [DecidablePred fun e : ExSeqVertex V × ExSeqVertex V ↦ e.1 = ExSeqVertex.orig u]
+    (hlt : Digraph.totalDegree D u < 3 * d ∨ d = 0) :
+    #(s.arcs.filter fun e ↦ e.1 = ExSeqVertex.orig u) ≤ D.outDegree u := by
   classical
-  have hkeep_out : s.keep.filter (fun w ↦ D.Adj u w) = Finset.univ.filter (fun w ↦ D.Adj u w) := by
-    ext w
-    simp only [Finset.mem_filter, Finset.mem_univ, true_and, and_iff_right_iff_imp]
-    intro huw
-    apply hs.1
-    have hdeg := hsep u w hu_low (Or.inl huw)
-    simp only [IsLowElimVertex]
-    omega
-  have hkeep_in : s.keep.filter (fun v ↦ D.Adj v u) = Finset.univ.filter (fun v ↦ D.Adj v u) := by
-    ext v
-    simp only [Finset.mem_filter, Finset.mem_univ, true_and, and_iff_right_iff_imp]
-    intro hvu
-    apply hs.1
-    have hdeg := hsep u v hu_low (Or.inr hvu)
-    simp only [IsLowElimVertex]
-    omega
-  have hsub_out : s.subdiv.filter (fun p ↦ p.2.1 = u) = ∅ := by
-    ext p
-    simp only [Finset.mem_filter, Finset.notMem_empty, iff_false, not_and]
-    intro hp hpeq
-    obtain ⟨hp1, _, h21, _⟩ := (hs.2 p).mp hp
-    have hdeg := hsep p.1 u hp1 (Or.inr (hpeq ▸ h21))
-    simp only [IsLowElimVertex] at hu_low
-    omega
-  have hsub_in : s.subdiv.filter (fun p ↦ p.2.2 = u) = ∅ := by
-    ext p
-    simp only [Finset.mem_filter, Finset.notMem_empty, iff_false, not_and]
-    intro hp hpeq
-    obtain ⟨hp1, _, _, h12⟩ := (hs.2 p).mp hp
-    have hdeg := hsep p.1 u hp1 (Or.inl (hpeq ▸ h12))
-    simp only [IsLowElimVertex] at hu_low
-    omega
-  have _ := hDor
-  simp only [exSeqActiveDeg, hkeep_out, hkeep_in, hsub_out, hsub_in, Finset.card_empty, add_zero,
-    digraphTotalDegree_def, Digraph.outDegree_eq_card_filter, Digraph.inDegree_eq_card_filter]
+  rw [Digraph.outDegree_eq_card_filter]
+  refine Finset.card_le_card_of_injOn
+    (fun e ↦ match e.2 with | ExSeqVertex.orig w => w | _ => u) ?_ ?_
+  · intro e he
+    obtain ⟨he_mem, he1⟩ := Finset.mem_filter.mp (Finset.mem_coe.mp he)
+    cases he2 : e.2 with
+    | orig w =>
+      have hadj : (ExSeqVertex.orig u, ExSeqVertex.orig w) ∈ s.arcs := by
+        rw [← he1, ← he2]; exact he_mem
+      simp only [Finset.mem_coe, Finset.mem_filter, Finset.mem_univ, true_and, he2]
+      exact (hs.2.2.2.1 u w).mp hadj |>.2.2
+    | subdiv u' x y =>
+      have hadj : (ExSeqVertex.orig u, ExSeqVertex.subdiv u' x y) ∈ s.arcs := by
+        rw [← he1, ← he2]; exact he_mem
+      have ⟨_, _⟩ := three_mul_d_le_of_orig_subdiv hs hsep hadj; omega
+  · intro e₁ he₁ e₂ he₂ heq
+    obtain ⟨h1_mem, h1_eq⟩ := Finset.mem_filter.mp (Finset.mem_coe.mp he₁)
+    obtain ⟨h2_mem, h2_eq⟩ := Finset.mem_filter.mp (Finset.mem_coe.mp he₂)
+    cases he1_2 : e₁.2 with
+    | orig w₁ =>
+      cases he2_2 : e₂.2 with
+      | orig w₂ =>
+        simp only [he1_2, he2_2] at heq
+        exact Prod.ext (h1_eq.trans h2_eq.symm)
+          (he1_2.trans (congrArg ExSeqVertex.orig heq) |>.trans he2_2.symm)
+      | subdiv u' x y =>
+        have hadj : (ExSeqVertex.orig u, ExSeqVertex.subdiv u' x y) ∈ s.arcs := by
+          rw [← h2_eq, ← he2_2]; exact h2_mem
+        have ⟨_, _⟩ := three_mul_d_le_of_orig_subdiv hs hsep hadj; omega
+    | subdiv u' x y =>
+      have hadj : (ExSeqVertex.orig u, ExSeqVertex.subdiv u' x y) ∈ s.arcs := by
+        rw [← h1_eq, ← he1_2]; exact h1_mem
+      have ⟨_, _⟩ := three_mul_d_le_of_orig_subdiv hs hsep hadj; omega
+
+private lemma arcs_snd_le_inDegree_of_lt [Fintype V] {D : Digraph V} {d : ℕ}
+    {s : ExSeqState V} (hs : IsValidSeqState D d s)
+    (hsep : ∀ u v, IsLowElimVertex D d u → (D.Adj u v ∨ D.Adj v u) →
+      3 * d ≤ Digraph.totalDegree D v)
+    {u : V} [DecidablePred fun e : ExSeqVertex V × ExSeqVertex V ↦ e.2 = ExSeqVertex.orig u]
+    (hlt : Digraph.totalDegree D u < 3 * d ∨ d = 0) :
+    #(s.arcs.filter fun e ↦ e.2 = ExSeqVertex.orig u) ≤ D.inDegree u := by
+  classical
+  rw [Digraph.inDegree_eq_card_filter]
+  refine Finset.card_le_card_of_injOn
+    (fun e ↦ match e.1 with | ExSeqVertex.orig v => v | _ => u) ?_ ?_
+  · intro e he
+    obtain ⟨he_mem, he2⟩ := Finset.mem_filter.mp (Finset.mem_coe.mp he)
+    cases he1 : e.1 with
+    | orig v =>
+      have hadj : (ExSeqVertex.orig v, ExSeqVertex.orig u) ∈ s.arcs := by
+        rw [← he1, ← he2]; exact he_mem
+      simp only [Finset.mem_coe, Finset.mem_filter, Finset.mem_univ, true_and, he1]
+      exact (hs.2.2.2.1 v u).mp hadj |>.2.2
+    | subdiv u' x y =>
+      have hadj : (ExSeqVertex.subdiv u' x y, ExSeqVertex.orig u) ∈ s.arcs := by
+        rw [← he1, ← he2]; exact he_mem
+      have ⟨_, _⟩ := three_mul_d_le_of_subdiv_orig hs hsep hadj; omega
+  · intro e₁ he₁ e₂ he₂ heq
+    obtain ⟨h1_mem, h1_eq⟩ := Finset.mem_filter.mp (Finset.mem_coe.mp he₁)
+    obtain ⟨h2_mem, h2_eq⟩ := Finset.mem_filter.mp (Finset.mem_coe.mp he₂)
+    cases he1_1 : e₁.1 with
+    | orig v₁ =>
+      cases he2_1 : e₂.1 with
+      | orig v₂ =>
+        simp only [he1_1, he2_1] at heq
+        exact Prod.ext (he1_1.trans (congrArg ExSeqVertex.orig heq) |>.trans he2_1.symm)
+          (h1_eq.trans h2_eq.symm)
+      | subdiv u' x y =>
+        have hadj : (ExSeqVertex.subdiv u' x y, ExSeqVertex.orig u) ∈ s.arcs := by
+          rw [← h2_eq, ← he2_1]; exact h2_mem
+        have ⟨_, _⟩ := three_mul_d_le_of_subdiv_orig hs hsep hadj; omega
+    | subdiv u' x y =>
+      have hadj : (ExSeqVertex.subdiv u' x y, ExSeqVertex.orig u) ∈ s.arcs := by
+        rw [← h1_eq, ← he1_1]; exact h1_mem
+      have ⟨_, _⟩ := three_mul_d_le_of_subdiv_orig hs hsep hadj; omega
+
+private lemma exSeqActiveDeg_eq_of_isLowElim [Fintype V] {D : Digraph V}
+    {d : ℕ} {s : ExSeqState V} (hs : IsValidSeqState D d s)
+    (hsep : ∀ u v, IsLowElimVertex D d u → (D.Adj u v ∨ D.Adj v u) →
+      3 * d ≤ Digraph.totalDegree D v)
+    {u : V} (hu_keep : u ∈ s.keep) (hu_low : IsLowElimVertex D d u) :
+    exSeqActiveDeg s (ExSeqVertex.orig u) = Digraph.totalDegree D u := by
+  classical
+  have hd1 : 1 ≤ d := by have := hu_low.1; have := hu_low.2; omega
+  have hlt : Digraph.totalDegree D u < 3 * d ∨ d = 0 := Or.inl (by have := hu_low.2; omega)
+  have hout_le := arcs_fst_le_outDegree_of_lt hs hsep hlt
+  have hin_le := arcs_snd_le_inDegree_of_lt hs hsep hlt
+  have hout_ge : D.outDegree u ≤ #(s.arcs.filter fun e ↦ e.1 = ExSeqVertex.orig u) := by
+    rw [Digraph.outDegree_eq_card_filter]
+    refine Finset.card_le_card_of_injOn (fun w ↦ (ExSeqVertex.orig u, ExSeqVertex.orig w)) ?_ ?_
+    · intro w hw
+      have huw : D.Adj u w := (Finset.mem_filter.mp (Finset.mem_coe.mp hw)).2
+      have hwk : w ∈ s.keep := hs.1 w (by
+        have := hsep u w hu_low (Or.inl huw); simp only [IsLowElimVertex]; omega)
+      exact Finset.mem_coe.mpr (Finset.mem_filter.mpr
+        ⟨(hs.2.2.2.1 u w).mpr ⟨hu_keep, hwk, huw⟩, rfl⟩)
+    · intro w₁ _ w₂ _ heq; exact ExSeqVertex.orig.inj (Prod.ext_iff.mp heq).2
+  have hin_ge : D.inDegree u ≤ #(s.arcs.filter fun e ↦ e.2 = ExSeqVertex.orig u) := by
+    rw [Digraph.inDegree_eq_card_filter]
+    refine Finset.card_le_card_of_injOn (fun v ↦ (ExSeqVertex.orig v, ExSeqVertex.orig u)) ?_ ?_
+    · intro v hv
+      have hvu : D.Adj v u := (Finset.mem_filter.mp (Finset.mem_coe.mp hv)).2
+      have hvk : v ∈ s.keep := hs.1 v (by
+        have := hsep u v hu_low (Or.inr hvu); simp only [IsLowElimVertex]; omega)
+      exact Finset.mem_coe.mpr (Finset.mem_filter.mpr
+        ⟨(hs.2.2.2.1 v u).mpr ⟨hvk, hu_keep, hvu⟩, rfl⟩)
+    · intro v₁ _ v₂ _ heq; exact ExSeqVertex.orig.inj (Prod.ext_iff.mp heq).1
+  rw [exSeqActiveDeg, Digraph.totalDegree_def]; omega
 
 private lemma exSeqActiveDeg_le_two_of_le_two [Fintype V] {D : Digraph V} {d : ℕ}
     {s : ExSeqState V} (hs : IsValidSeqState D d s)
-    (hsep : ∀ u v, IsLowElimVertex D d u → (D.Adj u v ∨ D.Adj v u) → 3 * d ≤ digraphTotalDegree D v)
-    {u : V} (hu_le : digraphTotalDegree D u ≤ 2) :
-    exSeqActiveDeg D s u ≤ 2 := by
+    (hsep : ∀ u v, IsLowElimVertex D d u → (D.Adj u v ∨ D.Adj v u) →
+      3 * d ≤ Digraph.totalDegree D v)
+    {u : V} (hu_le : Digraph.totalDegree D u ≤ 2) :
+    exSeqActiveDeg s (ExSeqVertex.orig u) ≤ 2 := by
   classical
-  have hsub_out : s.subdiv.filter (fun p ↦ p.2.1 = u) = ∅ := by
-    ext p
-    simp only [Finset.mem_filter, Finset.notMem_empty, iff_false, not_and]
-    intro hp hpeq
-    obtain ⟨hp1, _, h21, _⟩ := (hs.2 p).mp hp
-    have hdeg := hsep p.1 u hp1 (Or.inr (hpeq ▸ h21))
-    have hd1 : 1 ≤ d := by have := hp1.1; have := hp1.2; omega
-    omega
-  have hsub_in : s.subdiv.filter (fun p ↦ p.2.2 = u) = ∅ := by
-    ext p
-    simp only [Finset.mem_filter, Finset.notMem_empty, iff_false, not_and]
-    intro hp hpeq
-    obtain ⟨hp1, _, _, h12⟩ := (hs.2 p).mp hp
-    have hdeg := hsep p.1 u hp1 (Or.inl (hpeq ▸ h12))
-    have hd1 : 1 ≤ d := by have := hp1.1; have := hp1.2; omega
-    omega
-  have h1 : #(s.keep.filter fun w ↦ D.Adj u w) ≤ D.outDegree u := by
-    rw [Digraph.outDegree_eq_card_filter]
-    exact Finset.card_le_card (Finset.filter_subset_filter _ (Finset.subset_univ _))
-  have h2 : #(s.keep.filter fun v ↦ D.Adj v u) ≤ D.inDegree u := by
-    rw [Digraph.inDegree_eq_card_filter]
-    exact Finset.card_le_card (Finset.filter_subset_filter _ (Finset.subset_univ _))
-  simp only [exSeqActiveDeg, hsub_out, hsub_in, Finset.card_empty, add_zero]
-  rw [digraphTotalDegree_def] at hu_le
-  omega
+  have hlt : Digraph.totalDegree D u < 3 * d ∨ d = 0 := by
+    by_cases hd0 : d = 0
+    · exact Or.inr hd0
+    · exact Or.inl (by omega)
+  have hout_le := arcs_fst_le_outDegree_of_lt hs hsep hlt
+  have hin_le := arcs_snd_le_inDegree_of_lt hs hsep hlt
+  rw [exSeqActiveDeg]; rw [Digraph.totalDegree_def] at hu_le; omega
 
 private lemma three_mul_le_exSeqActiveDeg_of_three_mul_le [Fintype V] {D : Digraph V}
-    (hDor : D.IsOriented) {d : ℕ} {s : ExSeqState V} (hs : IsValidSeqState D d s)
+    {d : ℕ} {s : ExSeqState V} (hs : IsValidSeqState D d s)
     (hno_oneway : ∀ u, IsLowElimVertex D d u → 1 ≤ D.outDegree u ∧ 1 ≤ D.inDegree u)
-    {u : V} (hu_ge : 3 * d ≤ digraphTotalDegree D u) :
-    3 * d ≤ exSeqActiveDeg D s u := by
+    {u : V} (hu_ge : 3 * d ≤ Digraph.totalDegree D u) :
+    3 * d ≤ exSeqActiveDeg s (ExSeqVertex.orig u) := by
   classical
-  have hex_w : ∀ z : V, IsLowElimVertex D d z → ∃ w : V, D.Adj z w := by
-    intro z hz
+  have hu_keep : u ∈ s.keep := hs.1 u (by simp only [IsLowElimVertex]; omega)
+  have hex_w : ∀ z : V, IsLowElimVertex D d z → ∃ w : V, D.Adj z w := fun z hz ↦ by
     have hpos : 0 < D.outDegree z := by have := (hno_oneway z hz).1; omega
     rw [Digraph.outDegree_eq_card_filter, Finset.card_pos] at hpos
-    obtain ⟨w, hw⟩ := hpos
-    exact ⟨w, (Finset.mem_filter.mp hw).2⟩
-  have hout_le : D.outDegree u ≤
-      #(s.keep.filter fun w ↦ D.Adj u w) + #(s.subdiv.filter fun p ↦ p.2.1 = u) := by
-    rw [Digraph.outDegree_eq_card_filter]
-    let f : V → V ⊕ (V × V × V) := fun z ↦
-      if hz : z ∈ s.keep then Sum.inl z
-      else if hlow : IsLowElimVertex D d z then
-        if huz : D.Adj u z then
-          Sum.inr (z, u, (hex_w z hlow).choose)
-        else Sum.inl z
-      else Sum.inl z
-    have hcard_le : #(Finset.univ.filter fun w ↦ D.Adj u w) ≤
-        #((s.keep.filter fun w ↦ D.Adj u w).map Function.Embedding.inl ∪
-          (s.subdiv.filter fun p ↦ p.2.1 = u).map Function.Embedding.inr) := by
-      refine Finset.card_le_card_of_injOn f ?_ ?_
-      · intro z hz
-        have huz : D.Adj u z := (Finset.mem_filter.mp hz).2
-        by_cases hzk : z ∈ s.keep
-        · apply Finset.mem_union_left
-          exact Finset.mem_map.mpr ⟨z, Finset.mem_filter.mpr ⟨hzk, huz⟩, by simp [f, hzk]⟩
-        · have hlow : IsLowElimVertex D d z := by
-            by_contra hnlow; exact hzk (hs.1 z hnlow)
-          apply Finset.mem_union_right
-          refine Finset.mem_map.mpr ⟨(z, u, (hex_w z hlow).choose), Finset.mem_filter.mpr ⟨?_, rfl⟩,
-            by simp [f, hzk, hlow, huz]⟩
-          exact (hs.2 _).mpr ⟨hlow, hzk, huz, (hex_w z hlow).choose_spec⟩
-      · intro z₁ hz₁ z₂ hz₂ heq
-        have huz₁ : D.Adj u z₁ := (Finset.mem_filter.mp hz₁).2
-        have huz₂ : D.Adj u z₂ := (Finset.mem_filter.mp hz₂).2
-        by_cases hk₁ : z₁ ∈ s.keep <;> by_cases hk₂ : z₂ ∈ s.keep
-        · simp only [f, hk₁, hk₂, ↓reduceDIte, Sum.inl.injEq] at heq; exact heq
-        · have hlow₂ : IsLowElimVertex D d z₂ := by by_contra h; exact hk₂ (hs.1 z₂ h)
-          simp [f, hk₁, hk₂, hlow₂, huz₂] at heq
-        · have hlow₁ : IsLowElimVertex D d z₁ := by by_contra h; exact hk₁ (hs.1 z₁ h)
-          simp [f, hk₁, hk₂, hlow₁, huz₁] at heq
-        · have hlow₁ : IsLowElimVertex D d z₁ := by by_contra h; exact hk₁ (hs.1 z₁ h)
-          have hlow₂ : IsLowElimVertex D d z₂ := by by_contra h; exact hk₂ (hs.1 z₂ h)
-          simp only [f, hk₁, hk₂, hlow₁, hlow₂, huz₁, huz₂, ↓reduceDIte, Sum.inr.injEq,
-            Prod.mk.injEq] at heq
-          exact heq.1
-    have hunion := Finset.card_union_le
-      ((s.keep.filter fun w ↦ D.Adj u w).map Function.Embedding.inl)
-      ((s.subdiv.filter fun p ↦ p.2.1 = u).map Function.Embedding.inr)
-    simp only [Finset.card_map] at hunion
-    exact hcard_le.trans hunion
-  have hex_v : ∀ z : V, IsLowElimVertex D d z → ∃ v : V, D.Adj v z := by
-    intro z hz
+    exact ⟨hpos.choose, (Finset.mem_filter.mp hpos.choose_spec).2⟩
+  have hex_v : ∀ z : V, IsLowElimVertex D d z → ∃ v : V, D.Adj v z := fun z hz ↦ by
     have hpos : 0 < D.inDegree z := by have := (hno_oneway z hz).2; omega
     rw [Digraph.inDegree_eq_card_filter, Finset.card_pos] at hpos
-    obtain ⟨v, hv⟩ := hpos
-    exact ⟨v, (Finset.mem_filter.mp hv).2⟩
-  have hin_le : D.inDegree u ≤
-      #(s.keep.filter fun v ↦ D.Adj v u) + #(s.subdiv.filter fun p ↦ p.2.2 = u) := by
-    rw [Digraph.inDegree_eq_card_filter]
-    let f : V → V ⊕ (V × V × V) := fun z ↦
-      if hz : z ∈ s.keep then Sum.inl z
+    exact ⟨hpos.choose, (Finset.mem_filter.mp hpos.choose_spec).2⟩
+  have hout_le : D.outDegree u ≤ #(s.arcs.filter fun e ↦ e.1 = ExSeqVertex.orig u) := by
+    rw [Digraph.outDegree_eq_card_filter]
+    let f : V → ExSeqVertex V × ExSeqVertex V := fun z ↦
+      if hz : z ∈ s.keep then (ExSeqVertex.orig u, ExSeqVertex.orig z)
       else if hlow : IsLowElimVertex D d z then
-        if hzu : D.Adj z u then
-          Sum.inr (z, (hex_v z hlow).choose, u)
-        else Sum.inl z
-      else Sum.inl z
-    have hcard_le : #(Finset.univ.filter fun v ↦ D.Adj v u) ≤
-        #((s.keep.filter fun v ↦ D.Adj v u).map Function.Embedding.inl ∪
-          (s.subdiv.filter fun p ↦ p.2.2 = u).map Function.Embedding.inr) := by
-      refine Finset.card_le_card_of_injOn f ?_ ?_
-      · intro z hz
-        have hzu : D.Adj z u := (Finset.mem_filter.mp hz).2
-        by_cases hzk : z ∈ s.keep
-        · apply Finset.mem_union_left
-          exact Finset.mem_map.mpr ⟨z, Finset.mem_filter.mpr ⟨hzk, hzu⟩, by simp [f, hzk]⟩
-        · have hlow : IsLowElimVertex D d z := by
-            by_contra hnlow; exact hzk (hs.1 z hnlow)
-          apply Finset.mem_union_right
-          refine Finset.mem_map.mpr ⟨(z, (hex_v z hlow).choose, u), Finset.mem_filter.mpr ⟨?_, rfl⟩,
-            by simp [f, hzk, hlow, hzu]⟩
-          exact (hs.2 _).mpr ⟨hlow, hzk, (hex_v z hlow).choose_spec, hzu⟩
-      · intro z₁ hz₁ z₂ hz₂ heq
-        have hzu₁ : D.Adj z₁ u := (Finset.mem_filter.mp hz₁).2
-        have hzu₂ : D.Adj z₂ u := (Finset.mem_filter.mp hz₂).2
-        by_cases hk₁ : z₁ ∈ s.keep <;> by_cases hk₂ : z₂ ∈ s.keep
-        · simp only [f, hk₁, hk₂, ↓reduceDIte, Sum.inl.injEq] at heq; exact heq
-        · have hlow₂ : IsLowElimVertex D d z₂ := by by_contra h; exact hk₂ (hs.1 z₂ h)
-          simp [f, hk₁, hk₂, hlow₂, hzu₂] at heq
-        · have hlow₁ : IsLowElimVertex D d z₁ := by by_contra h; exact hk₁ (hs.1 z₁ h)
-          simp [f, hk₁, hk₂, hlow₁, hzu₁] at heq
-        · have hlow₁ : IsLowElimVertex D d z₁ := by by_contra h; exact hk₁ (hs.1 z₁ h)
-          have hlow₂ : IsLowElimVertex D d z₂ := by by_contra h; exact hk₂ (hs.1 z₂ h)
-          simp only [f, hk₁, hk₂, hlow₁, hlow₂, hzu₁, hzu₂, ↓reduceDIte, Sum.inr.injEq,
-            Prod.mk.injEq] at heq
-          exact heq.1
-    have hunion := Finset.card_union_le
-      ((s.keep.filter fun v ↦ D.Adj v u).map Function.Embedding.inl)
-      ((s.subdiv.filter fun p ↦ p.2.2 = u).map Function.Embedding.inr)
-    simp only [Finset.card_map] at hunion
-    exact hcard_le.trans hunion
-  have _ := hDor
-  dsimp only [exSeqActiveDeg]
-  rw [digraphTotalDegree_def] at hu_ge
-  omega
+        (ExSeqVertex.orig u,
+          ExSeqVertex.subdiv z (ExSeqVertex.orig u) (ExSeqVertex.orig (hex_w z hlow).choose))
+      else (ExSeqVertex.orig u, ExSeqVertex.orig z)
+    refine Finset.card_le_card_of_injOn f ?_ ?_
+    · intro z hz
+      have huz : D.Adj u z := (Finset.mem_filter.mp (Finset.mem_coe.mp hz)).2
+      rw [Finset.mem_coe, Finset.mem_filter]
+      by_cases hzk : z ∈ s.keep
+      · refine ⟨?_, by simp [f, hzk]⟩
+        simp only [f, hzk, ↓reduceDIte]
+        exact (hs.2.2.2.1 u z).mpr ⟨hu_keep, hzk, huz⟩
+      · have hlow : IsLowElimVertex D d z := by by_contra h; exact hzk (hs.1 z h)
+        refine ⟨?_, by simp [f, hzk, hlow]⟩
+        simp only [f, hzk, hlow, ↓reduceDIte]
+        refine (hs.2.2.2.2.1 u z (ExSeqVertex.orig u)
+          (ExSeqVertex.orig (hex_w z hlow).choose)).mpr ⟨?_, rfl⟩
+        exact (hs.2.2.1 z _ _).mpr
+          ⟨u, (hex_w z hlow).choose, rfl, rfl, hlow, hzk, huz, (hex_w z hlow).choose_spec⟩
+    · intro z₁ _ z₂ _ heq
+      by_cases hk₁ : z₁ ∈ s.keep <;> by_cases hk₂ : z₂ ∈ s.keep
+      · simp only [f, hk₁, hk₂, ↓reduceDIte, Prod.mk.injEq, ExSeqVertex.orig.injEq,
+          true_and] at heq
+        exact heq
+      · have hlow₂ : IsLowElimVertex D d z₂ := by by_contra h; exact hk₂ (hs.1 z₂ h)
+        simp [f, hk₁, hk₂, hlow₂] at heq
+      · have hlow₁ : IsLowElimVertex D d z₁ := by by_contra h; exact hk₁ (hs.1 z₁ h)
+        simp [f, hk₁, hk₂, hlow₁] at heq
+      · have hlow₁ : IsLowElimVertex D d z₁ := by by_contra h; exact hk₁ (hs.1 z₁ h)
+        have hlow₂ : IsLowElimVertex D d z₂ := by by_contra h; exact hk₂ (hs.1 z₂ h)
+        simp only [f, hk₁, hk₂, hlow₁, hlow₂, ↓reduceDIte, Prod.mk.injEq,
+          ExSeqVertex.subdiv.injEq, true_and] at heq
+        exact heq.1
+  have hin_le : D.inDegree u ≤ #(s.arcs.filter fun e ↦ e.2 = ExSeqVertex.orig u) := by
+    rw [Digraph.inDegree_eq_card_filter]
+    let f : V → ExSeqVertex V × ExSeqVertex V := fun z ↦
+      if hz : z ∈ s.keep then (ExSeqVertex.orig z, ExSeqVertex.orig u)
+      else if hlow : IsLowElimVertex D d z then
+        (ExSeqVertex.subdiv z (ExSeqVertex.orig (hex_v z hlow).choose) (ExSeqVertex.orig u),
+          ExSeqVertex.orig u)
+      else (ExSeqVertex.orig z, ExSeqVertex.orig u)
+    refine Finset.card_le_card_of_injOn f ?_ ?_
+    · intro z hz
+      have hzu : D.Adj z u := (Finset.mem_filter.mp (Finset.mem_coe.mp hz)).2
+      rw [Finset.mem_coe, Finset.mem_filter]
+      by_cases hzk : z ∈ s.keep
+      · refine ⟨?_, by simp [f, hzk]⟩
+        simp only [f, hzk, ↓reduceDIte]
+        exact (hs.2.2.2.1 z u).mpr ⟨hzk, hu_keep, hzu⟩
+      · have hlow : IsLowElimVertex D d z := by by_contra h; exact hzk (hs.1 z h)
+        refine ⟨?_, by simp [f, hzk, hlow]⟩
+        simp only [f, hzk, hlow, ↓reduceDIte]
+        refine (hs.2.2.2.2.2.1 z (ExSeqVertex.orig (hex_v z hlow).choose)
+          (ExSeqVertex.orig u) u).mpr ⟨?_, rfl⟩
+        exact (hs.2.2.1 z _ _).mpr
+          ⟨(hex_v z hlow).choose, u, rfl, rfl, hlow, hzk, (hex_v z hlow).choose_spec, hzu⟩
+    · intro z₁ _ z₂ _ heq
+      by_cases hk₁ : z₁ ∈ s.keep <;> by_cases hk₂ : z₂ ∈ s.keep
+      · simp only [f, hk₁, hk₂, ↓reduceDIte, Prod.mk.injEq, ExSeqVertex.orig.injEq,
+          and_true] at heq
+        exact heq
+      · have hlow₂ : IsLowElimVertex D d z₂ := by by_contra h; exact hk₂ (hs.1 z₂ h)
+        simp [f, hk₁, hk₂, hlow₂] at heq
+      · have hlow₁ : IsLowElimVertex D d z₁ := by by_contra h; exact hk₁ (hs.1 z₁ h)
+        simp [f, hk₁, hk₂, hlow₁] at heq
+      · have hlow₁ : IsLowElimVertex D d z₁ := by by_contra h; exact hk₁ (hs.1 z₁ h)
+        have hlow₂ : IsLowElimVertex D d z₂ := by by_contra h; exact hk₂ (hs.1 z₂ h)
+        simp only [f, hk₁, hk₂, hlow₁, hlow₂, ↓reduceDIte, Prod.mk.injEq,
+          ExSeqVertex.subdiv.injEq, and_true] at heq
+        exact heq.1
+  rw [exSeqActiveDeg]; rw [Digraph.totalDegree_def] at hu_ge; omega
 
 private lemma exDigraphStep_preserves [Fintype V] {D : Digraph V} (hDor : D.IsOriented) {d : ℕ}
-    (ord : Fin (Fintype.card V) ≃ V)
-    (hsep : ∀ u v, IsLowElimVertex D d u → (D.Adj u v ∨ D.Adj v u) → 3 * d ≤ digraphTotalDegree D v)
+    [DecidablePred (IsLowElimVertex D d)] (ord : Fin (Fintype.card V) ≃ V)
+    (hsep : ∀ u v, IsLowElimVertex D d u → (D.Adj u v ∨ D.Adj v u) →
+      3 * d ≤ Digraph.totalDegree D v)
     (hno_oneway : ∀ u, IsLowElimVertex D d u → 1 ≤ D.outDegree u ∧ 1 ≤ D.inDegree u)
     {s : ExSeqState V} (hs : IsValidSeqState D d s) :
-    IsValidSeqState D d (exDigraphStep D d ord s) ∧
+    IsValidSeqState D d (exDigraphStep d ord s) ∧
       ((∃ u ∈ s.keep, IsLowElimVertex D d u) →
         #(s.keep.filter (IsLowElimVertex D d)) =
-          #((exDigraphStep D d ord s).keep.filter (IsLowElimVertex D d)) + 1) := by
+          #((exDigraphStep d ord s).keep.filter (IsLowElimVertex D d)) + 1) := by
   classical
   have hpred_iff : ∀ i : Fin (Fintype.card V),
-      (ord i ∈ s.keep ∧ 3 ≤ exSeqActiveDeg D s (ord i) ∧ exSeqActiveDeg D s (ord i) ≤ 3 * d - 1) ↔
+      (ord i ∈ s.keep ∧
+        3 ≤ exSeqActiveDeg s (ExSeqVertex.orig (ord i)) ∧
+        exSeqActiveDeg s (ExSeqVertex.orig (ord i)) ≤ 3 * d - 1) ↔
         (ord i ∈ s.keep ∧ IsLowElimVertex D d (ord i)) := by
     intro i
-    refine and_congr_right fun _ ↦ ⟨fun hdeg ↦ ?_, fun hlow ↦ ?_⟩
+    refine and_congr_right fun hkeep ↦ ⟨fun hdeg ↦ ?_, fun hlow ↦ ?_⟩
     · have hd1 : 1 ≤ d := by
-        by_cases hd0 : d = 0
-        · subst hd0; omega
-        · omega
+        by_cases hd0 : d = 0 <;> [subst hd0; skip] <;> omega
       by_contra hnlow
       simp only [IsLowElimVertex, not_and_or, not_le] at hnlow
       rcases hnlow with hlt3 | hgt
-      · have hle2 := exSeqActiveDeg_le_two_of_le_two hs hsep (Nat.le_of_lt_succ hlt3)
+      · have hle2 := exSeqActiveDeg_le_two_of_le_two hs hsep (Nat.le_of_lt_succ hlt3); omega
+      · have hge := three_mul_le_exSeqActiveDeg_of_three_mul_le hs hno_oneway
+          (u := ord i) (by omega)
         omega
-      · have hge :=
-          three_mul_le_exSeqActiveDeg_of_three_mul_le hDor hs hno_oneway (u := ord i) (by omega)
-        omega
-    · rw [exSeqActiveDeg_eq_of_isLowElim hDor hs hsep hlow]
-      exact hlow
+    · rw [exSeqActiveDeg_eq_of_isLowElim hs hsep hkeep hlow]; exact hlow
   dsimp only [exDigraphStep]
   split_ifs with hex
-  · set i₀ := Fin.find (fun i ↦ ord i ∈ s.keep ∧ 3 ≤ exSeqActiveDeg D s (ord i) ∧
-      exSeqActiveDeg D s (ord i) ≤ 3 * d - 1) hex
+  · set pred : Fin (Fintype.card V) → Prop := fun i ↦
+      ord i ∈ s.keep ∧
+        3 ≤ exSeqActiveDeg s (ExSeqVertex.orig (ord i)) ∧
+        exSeqActiveDeg s (ExSeqVertex.orig (ord i)) ≤ 3 * d - 1
+    set i₀ := Fin.find pred hex
     set u := ord i₀
+    set u₀ := ExSeqVertex.orig u
     have hi₀ : u ∈ s.keep ∧ IsLowElimVertex D d u := (hpred_iff i₀).mp (Fin.find_spec hex)
-    have hvalid' : IsValidSeqState D d { keep := s.keep.erase u, subdiv := s.subdiv ∪
-        ((s.keep.erase u).filter (fun v ↦ D.Adj v u) ×ˢ
-          (s.keep.erase u).filter (fun w ↦ D.Adj u w)).image fun vw ↦ (u, vw.1, vw.2) } := by
-      refine ⟨fun v hv ↦ ?_, fun p ↦ ?_⟩
-      · have hvu : v ≠ u := fun h ↦ hv (h ▸ hi₀.2)
-        exact Finset.mem_erase.mpr ⟨hvu, hs.1 v hv⟩
-      · simp only [Finset.mem_union, Finset.mem_image, Finset.mem_product, Finset.mem_filter,
-          Finset.mem_erase]
-        constructor
-        · rintro (hp | ⟨⟨v, w⟩, ⟨⟨⟨_, hvk⟩, hvu⟩, ⟨_, hwk⟩, huw⟩, rfl⟩)
-          · obtain ⟨hp1, hp2, hp3, hp4⟩ := (hs.2 p).mp hp
-            exact ⟨hp1, fun ⟨_, hpk⟩ ↦ hp2 hpk, hp3, hp4⟩
-          · exact ⟨hi₀.2, fun ⟨hne, _⟩ ↦ hne rfl, hvu, huw⟩
-        · rintro ⟨hp1, hp2, hp3, hp4⟩
-          by_cases hpu : p.1 = u
-          · right
-            have hvu_ne : p.2.1 ≠ u := fun h ↦ by
-              apply hDor.isLoopless.not_adj_self u
-              have h1 : D.Adj p.2.1 u := hpu ▸ hp3
-              exact h ▸ h1
-            have hwu_ne : p.2.2 ≠ u := fun h ↦ by
-              apply hDor.isLoopless.not_adj_self u
-              have h1 : D.Adj u p.2.2 := hpu ▸ hp4
-              exact h ▸ h1
-            have hvk : p.2.1 ∈ s.keep := hs.1 p.2.1 (by
-              have hdeg := hsep p.1 p.2.1 hp1 (Or.inr hp3)
-              simp only [IsLowElimVertex]; omega)
-            have hwk : p.2.2 ∈ s.keep := hs.1 p.2.2 (by
-              have hdeg := hsep p.1 p.2.2 hp1 (Or.inl hp4)
-              simp only [IsLowElimVertex]; omega)
-            refine ⟨(p.2.1, p.2.2), ⟨⟨⟨hvu_ne, hvk⟩, hpu ▸ hp3⟩, ⟨⟨hwu_ne, hwk⟩, hpu ▸ hp4⟩⟩, ?_⟩
-            exact Prod.ext hpu.symm (Prod.ext rfl rfl)
-          · left
-            have hp2' : p.1 ∉ s.keep := fun h ↦ hp2 ⟨hpu, h⟩
-            exact (hs.2 p).mpr ⟨hp1, hp2', hp3, hp4⟩
+    set inNb := (s.arcs.filter fun e ↦ e.2 = u₀ ∧ e.1 ≠ u₀).image Prod.fst
+    set outNb := (s.arcs.filter fun e ↦ e.1 = u₀ ∧ e.2 ≠ u₀).image Prod.snd
+    have hinNb_iff : ∀ z : ExSeqVertex V,
+        z ∈ inNb ↔ ∃ v : V, z = ExSeqVertex.orig v ∧ D.Adj v u := by
+      intro z; constructor
+      · intro hz
+        obtain ⟨e, he, rfl⟩ := Finset.mem_image.mp hz
+        obtain ⟨he_mem, hb, _⟩ := Finset.mem_filter.mp he
+        cases ha : e.1 with
+        | orig v =>
+          have hadj : (ExSeqVertex.orig v, ExSeqVertex.orig u) ∈ s.arcs := by
+            change e.2 = ExSeqVertex.orig u at hb; rw [← ha, ← hb]; exact he_mem
+          exact ⟨v, rfl, (hs.2.2.2.1 v u).mp hadj |>.2.2⟩
+        | subdiv u' x y =>
+          have hadj : (ExSeqVertex.subdiv u' x y, ExSeqVertex.orig u) ∈ s.arcs := by
+            change e.2 = ExSeqVertex.orig u at hb; rw [← ha, ← hb]; exact he_mem
+          have ⟨_, _⟩ := three_mul_d_le_of_subdiv_orig hs hsep hadj; have := hi₀.2.2; omega
+      · rintro ⟨v, rfl, hvu⟩
+        have hvk : v ∈ s.keep := hs.1 v (by
+          have := hsep u v hi₀.2 (Or.inr hvu); simp only [IsLowElimVertex]; omega)
+        have hne : ExSeqVertex.orig v ≠ u₀ := fun h ↦
+          hDor.isLoopless.not_adj_self u (ExSeqVertex.orig.inj h ▸ hvu)
+        exact Finset.mem_image.mpr ⟨(ExSeqVertex.orig v, u₀),
+          Finset.mem_filter.mpr ⟨(hs.2.2.2.1 v u).mpr ⟨hvk, hi₀.1, hvu⟩, rfl, hne⟩, rfl⟩
+    have houtNb_iff : ∀ z : ExSeqVertex V,
+        z ∈ outNb ↔ ∃ w : V, z = ExSeqVertex.orig w ∧ D.Adj u w := by
+      intro z; constructor
+      · intro hz
+        obtain ⟨e, he, rfl⟩ := Finset.mem_image.mp hz
+        obtain ⟨he_mem, ha, _⟩ := Finset.mem_filter.mp he
+        cases hb : e.2 with
+        | orig w =>
+          have hadj : (ExSeqVertex.orig u, ExSeqVertex.orig w) ∈ s.arcs := by
+            change e.1 = ExSeqVertex.orig u at ha; rw [← ha, ← hb]; exact he_mem
+          exact ⟨w, rfl, (hs.2.2.2.1 u w).mp hadj |>.2.2⟩
+        | subdiv u' x y =>
+          have hadj : (ExSeqVertex.orig u, ExSeqVertex.subdiv u' x y) ∈ s.arcs := by
+            change e.1 = ExSeqVertex.orig u at ha; rw [← ha, ← hb]; exact he_mem
+          have ⟨_, _⟩ := three_mul_d_le_of_orig_subdiv hs hsep hadj; have := hi₀.2.2; omega
+      · rintro ⟨w, rfl, huw⟩
+        have hwk : w ∈ s.keep := hs.1 w (by
+          have := hsep u w hi₀.2 (Or.inl huw); simp only [IsLowElimVertex]; omega)
+        have hne : ExSeqVertex.orig w ≠ u₀ := fun h ↦
+          hDor.isLoopless.not_adj_self u (ExSeqVertex.orig.inj h ▸ huw)
+        exact Finset.mem_image.mpr ⟨(u₀, ExSeqVertex.orig w),
+          Finset.mem_filter.mpr ⟨(hs.2.2.2.1 u w).mpr ⟨hi₀.1, hwk, huw⟩, rfl, hne⟩, rfl⟩
+    let pairs := inNb ×ˢ outNb
+    let newVerts := pairs.image fun vw ↦ ExSeqVertex.subdiv u vw.1 vw.2
+    let newInArcs := pairs.image fun vw ↦ (vw.1, ExSeqVertex.subdiv u vw.1 vw.2)
+    let newOutArcs := pairs.image fun vw ↦ (ExSeqVertex.subdiv u vw.1 vw.2, vw.2)
+    let s' : ExSeqState V :=
+      { keep := s.keep.erase u
+        verts := s.verts.erase u₀ ∪ newVerts
+        arcs := (s.arcs.filter fun e ↦ e.1 ≠ u₀ ∧ e.2 ≠ u₀) ∪ newInArcs ∪ newOutArcs }
+    have hverts_subdiv : ∀ u' x y, ExSeqVertex.subdiv u' x y ∈ s'.verts ↔
+        ∃ v w, x = ExSeqVertex.orig v ∧ y = ExSeqVertex.orig w ∧
+          IsLowElimVertex D d u' ∧ u' ∉ s'.keep ∧ D.Adj v u' ∧ D.Adj u' w := by
+      intro u' x y; constructor
+      · intro h
+        rcases Finset.mem_union.mp h with h_old | h_new
+        · obtain ⟨v, w, hxv, hyw, hu', hu'k, hvu', hu'w⟩ :=
+            (hs.2.2.1 u' x y).mp (Finset.mem_erase.mp h_old).2
+          exact ⟨v, w, hxv, hyw, hu', fun hm ↦ hu'k (Finset.mem_erase.mp hm).2, hvu', hu'w⟩
+        · obtain ⟨vw, hvw, heq⟩ := Finset.mem_image.mp h_new
+          obtain ⟨h1, h2⟩ := Finset.mem_product.mp hvw
+          obtain ⟨v, hv⟩ := (hinNb_iff vw.1).mp h1
+          obtain ⟨w, hw⟩ := (houtNb_iff vw.2).mp h2
+          obtain ⟨rfl, rfl, rfl⟩ := ExSeqVertex.subdiv.inj heq
+          exact ⟨v, w, hv.1, hw.1, hi₀.2, fun hm ↦ (Finset.mem_erase.mp hm).1 rfl, hv.2, hw.2⟩
+      · rintro ⟨v, w, hxv, hyw, hu', hu'k, hvu', hu'w⟩
+        by_cases hu'u : u' = u
+        · subst hu'u
+          refine Finset.mem_union_right _ (Finset.mem_image.mpr
+            ⟨(ExSeqVertex.orig v, ExSeqVertex.orig w),
+              Finset.mem_product.mpr ⟨(hinNb_iff _).mpr ⟨v, rfl, hvu'⟩,
+                (houtNb_iff _).mpr ⟨w, rfl, hu'w⟩⟩, by rw [hxv, hyw]⟩)
+        · have hu'k' : u' ∉ s.keep := fun hm ↦ hu'k (Finset.mem_erase.mpr ⟨hu'u, hm⟩)
+          exact Finset.mem_union_left _ (Finset.mem_erase.mpr ⟨by simp,
+            (hs.2.2.1 u' x y).mpr ⟨v, w, hxv, hyw, hu', hu'k', hvu', hu'w⟩⟩)
+    have hvalid' : IsValidSeqState D d s' := by
+      refine ⟨?_, ?_, hverts_subdiv, ?_, ?_, ?_, ?_⟩
+      · intro v hv; exact Finset.mem_erase.mpr ⟨fun h ↦ hv (h ▸ hi₀.2), hs.1 v hv⟩
+      · intro v; constructor
+        · intro h
+          rcases Finset.mem_union.mp h with h_old | h_new
+          · obtain ⟨hne, hmem⟩ := Finset.mem_erase.mp h_old
+            exact Finset.mem_erase.mpr ⟨fun hv ↦ hne (congrArg ExSeqVertex.orig hv),
+              (hs.2.1 v).mp hmem⟩
+          · obtain ⟨_, _, heq⟩ := Finset.mem_image.mp h_new
+            exact absurd heq (by simp)
+        · intro hv
+          obtain ⟨hne, hvk⟩ := Finset.mem_erase.mp hv
+          exact Finset.mem_union_left _ (Finset.mem_erase.mpr
+            ⟨fun h ↦ hne (ExSeqVertex.orig.inj h), (hs.2.1 v).mpr hvk⟩)
+      · intro a b; constructor
+        · intro h
+          rcases Finset.mem_union.mp h with h1 | h_out
+          · rcases Finset.mem_union.mp h1 with h_old | h_in
+            · obtain ⟨hmem, h1ne, h2ne⟩ := Finset.mem_filter.mp h_old
+              obtain ⟨ha, hb, hadj⟩ := (hs.2.2.2.1 a b).mp hmem
+              exact ⟨Finset.mem_erase.mpr ⟨fun h ↦ h1ne (congrArg ExSeqVertex.orig h), ha⟩,
+                Finset.mem_erase.mpr ⟨fun h ↦ h2ne (congrArg ExSeqVertex.orig h), hb⟩, hadj⟩
+            · obtain ⟨_, _, heq⟩ := Finset.mem_image.mp h_in
+              exact absurd (Prod.ext_iff.mp heq).2 (by simp)
+          · obtain ⟨_, _, heq⟩ := Finset.mem_image.mp h_out
+            exact absurd (Prod.ext_iff.mp heq).1 (by simp)
+        · rintro ⟨ha, hb, hadj⟩
+          obtain ⟨hane, hak⟩ := Finset.mem_erase.mp ha
+          obtain ⟨hbne, hbk⟩ := Finset.mem_erase.mp hb
+          exact Finset.mem_union_left _ (Finset.mem_union_left _ (Finset.mem_filter.mpr
+            ⟨(hs.2.2.2.1 a b).mpr ⟨hak, hbk, hadj⟩,
+              fun h ↦ hane (ExSeqVertex.orig.inj h), fun h ↦ hbne (ExSeqVertex.orig.inj h)⟩))
+      · intro a u' x y; constructor
+        · intro h
+          rcases Finset.mem_union.mp h with h1 | h_out
+          · rcases Finset.mem_union.mp h1 with h_old | h_in
+            · obtain ⟨hvert, hx⟩ := (hs.2.2.2.2.1 a u' x y).mp (Finset.mem_filter.mp h_old).1
+              exact ⟨Finset.mem_union_left _ (Finset.mem_erase.mpr ⟨by simp, hvert⟩), hx⟩
+            · obtain ⟨vw, hvw, heq⟩ := Finset.mem_image.mp h_in
+              obtain ⟨h1, h2⟩ := Finset.mem_product.mp hvw
+              obtain ⟨v, hv⟩ := (hinNb_iff vw.1).mp h1
+              obtain ⟨w, hw⟩ := (houtNb_iff vw.2).mp h2
+              have ha_eq : vw.1 = ExSeqVertex.orig a := (Prod.ext_iff.mp heq).1
+              obtain ⟨rfl, rfl, rfl⟩ := ExSeqVertex.subdiv.inj (Prod.ext_iff.mp heq).2
+              exact ⟨(hverts_subdiv u vw.1 vw.2).mpr
+                ⟨v, w, hv.1, hw.1, hi₀.2, fun hm ↦ (Finset.mem_erase.mp hm).1 rfl, hv.2, hw.2⟩,
+                ha_eq⟩
+          · obtain ⟨_, _, heq⟩ := Finset.mem_image.mp h_out
+            exact absurd (Prod.ext_iff.mp heq).1 (by simp)
+        · rintro ⟨hvert, hx⟩
+          obtain ⟨v, w, hxv, hyw, hu', hu'k, hvu', hu'w⟩ := (hverts_subdiv u' x y).mp hvert
+          have hva : v = a := ExSeqVertex.orig.inj (hxv.symm.trans hx); subst hva
+          by_cases hu'u : u' = u
+          · subst hu'u
+            exact Finset.mem_union_left _ (Finset.mem_union_right _ (Finset.mem_image.mpr
+              ⟨(ExSeqVertex.orig v, ExSeqVertex.orig w), Finset.mem_product.mpr
+                ⟨(hinNb_iff _).mpr ⟨v, rfl, hvu'⟩, (houtNb_iff _).mpr ⟨w, rfl, hu'w⟩⟩,
+                by simp [hxv, hyw]⟩))
+          · have hu'k' : u' ∉ s.keep := fun hm ↦ hu'k (Finset.mem_erase.mpr ⟨hu'u, hm⟩)
+            have hadj_s : (ExSeqVertex.orig v, ExSeqVertex.subdiv u' x y) ∈ s.arcs :=
+              (hs.2.2.2.2.1 v u' x y).mpr
+                ⟨(hs.2.2.1 u' x y).mpr ⟨v, w, hxv, hyw, hu', hu'k', hvu', hu'w⟩, hx⟩
+            have ha_ne_u : ExSeqVertex.orig v ≠ u₀ := fun heq ↦ by
+              have hvu : v = u := ExSeqVertex.orig.inj heq
+              have := hsep u' u hu' (Or.inr (hvu ▸ hvu')); have := hi₀.2.2; omega
+            exact Finset.mem_union_left _ (Finset.mem_union_left _
+              (Finset.mem_filter.mpr ⟨hadj_s, ha_ne_u, by simp [u₀]⟩))
+      · intro u' x y b; constructor
+        · intro h
+          rcases Finset.mem_union.mp h with h1 | h_out
+          · rcases Finset.mem_union.mp h1 with h_old | h_in
+            · obtain ⟨hvert, hy⟩ := (hs.2.2.2.2.2.1 u' x y b).mp (Finset.mem_filter.mp h_old).1
+              exact ⟨Finset.mem_union_left _ (Finset.mem_erase.mpr ⟨by simp, hvert⟩), hy⟩
+            · obtain ⟨_, _, heq⟩ := Finset.mem_image.mp h_in
+              exact absurd (Prod.ext_iff.mp heq).2 (by simp)
+          · obtain ⟨vw, hvw, heq⟩ := Finset.mem_image.mp h_out
+            obtain ⟨h1, h2⟩ := Finset.mem_product.mp hvw
+            obtain ⟨v, hv⟩ := (hinNb_iff vw.1).mp h1
+            obtain ⟨w, hw⟩ := (houtNb_iff vw.2).mp h2
+            obtain ⟨rfl, rfl, rfl⟩ := ExSeqVertex.subdiv.inj (Prod.ext_iff.mp heq).1
+            have hb_eq : vw.2 = ExSeqVertex.orig b := (Prod.ext_iff.mp heq).2
+            exact ⟨(hverts_subdiv u vw.1 vw.2).mpr
+              ⟨v, w, hv.1, hw.1, hi₀.2, fun hm ↦ (Finset.mem_erase.mp hm).1 rfl, hv.2, hw.2⟩,
+              hb_eq⟩
+        · rintro ⟨hvert, hy⟩
+          obtain ⟨v, w, hxv, hyw, hu', hu'k, hvu', hu'w⟩ := (hverts_subdiv u' x y).mp hvert
+          have hwb : w = b := ExSeqVertex.orig.inj (hyw.symm.trans hy); subst hwb
+          by_cases hu'u : u' = u
+          · subst hu'u
+            exact Finset.mem_union_right _ (Finset.mem_image.mpr
+              ⟨(ExSeqVertex.orig v, ExSeqVertex.orig w), Finset.mem_product.mpr
+                ⟨(hinNb_iff _).mpr ⟨v, rfl, hvu'⟩, (houtNb_iff _).mpr ⟨w, rfl, hu'w⟩⟩,
+                by simp [hxv, hyw]⟩)
+          · have hu'k' : u' ∉ s.keep := fun hm ↦ hu'k (Finset.mem_erase.mpr ⟨hu'u, hm⟩)
+            have hadj_s : (ExSeqVertex.subdiv u' x y, ExSeqVertex.orig w) ∈ s.arcs :=
+              (hs.2.2.2.2.2.1 u' x y w).mpr
+                ⟨(hs.2.2.1 u' x y).mpr ⟨v, w, hxv, hyw, hu', hu'k', hvu', hu'w⟩, hy⟩
+            have hb_ne_u : ExSeqVertex.orig w ≠ u₀ := fun heq ↦ by
+              have hwu : w = u := ExSeqVertex.orig.inj heq
+              have := hsep u' u hu' (Or.inl (hwu ▸ hu'w)); have := hi₀.2.2; omega
+            exact Finset.mem_union_left _ (Finset.mem_union_left _
+              (Finset.mem_filter.mpr ⟨hadj_s, by simp [u₀], hb_ne_u⟩))
+      · intro u₁ x₁ y₁ u₂ x₂ y₂ hmem
+        rcases Finset.mem_union.mp hmem with h1 | h_out
+        · rcases Finset.mem_union.mp h1 with h_old | h_in
+          · exact hs.2.2.2.2.2.2 u₁ x₁ y₁ u₂ x₂ y₂ (Finset.mem_filter.mp h_old).1
+          · obtain ⟨vw, hvw, heq⟩ := Finset.mem_image.mp h_in
+            obtain ⟨_, hv⟩ := (hinNb_iff vw.1).mp (Finset.mem_product.mp hvw).1
+            exact absurd (hv.1 ▸ (Prod.ext_iff.mp heq).1) (by simp)
+        · obtain ⟨vw, hvw, heq⟩ := Finset.mem_image.mp h_out
+          obtain ⟨_, hw⟩ := (houtNb_iff vw.2).mp (Finset.mem_product.mp hvw).2
+          exact absurd (hw.1 ▸ (Prod.ext_iff.mp heq).2) (by simp)
     refine ⟨hvalid', fun _ ↦ ?_⟩
-    have hfilt : (s.keep.erase u).filter (IsLowElimVertex D d) =
+    have hfilt : (s'.keep).filter (IsLowElimVertex D d) =
         (s.keep.filter (IsLowElimVertex D d)).erase u := by
-      ext x
-      simp only [Finset.mem_filter, Finset.mem_erase]
-      tauto
+      ext x; simp only [s', Finset.mem_filter, Finset.mem_erase]; tauto
     rw [hfilt, Finset.card_erase_of_mem (Finset.mem_filter.mpr hi₀)]
     have hpos : 0 < #(s.keep.filter (IsLowElimVertex D d)) :=
       Finset.card_pos.mpr ⟨u, Finset.mem_filter.mpr hi₀⟩
@@ -703,7 +954,8 @@ private lemma exDigraphStep_preserves [Fintype V] {D : Digraph V} (hDor : D.IsOr
 degree `≤ 3 * d - 1` and no eliminated vertex is a source or sink, `exDigraphSeq D d ord` is
 isomorphic to the canonical order-independent digraph `exDigraph D d`. -/
 theorem exDigraphSeq_iso_exDigraph [Fintype V] {D : Digraph V} (hDor : D.IsOriented) {d : ℕ}
-    (hsep : ∀ u v, IsLowElimVertex D d u → (D.Adj u v ∨ D.Adj v u) → 3 * d ≤ digraphTotalDegree D v)
+    (hsep : ∀ u v, IsLowElimVertex D d u → (D.Adj u v ∨ D.Adj v u) →
+      3 * d ≤ Digraph.totalDegree D v)
     (hno_oneway : ∀ u, IsLowElimVertex D d u → 1 ≤ D.outDegree u ∧ 1 ≤ D.inDegree u)
     (ord : Fin (Fintype.card V) ≃ V) :
     Nonempty ((exDigraphSeq D d ord).Iso (exDigraph D d)) := by
@@ -717,12 +969,14 @@ theorem exDigraphSeq_iso_exDigraph [Fintype V] {D : Digraph V} (hDor : D.IsOrien
     induction k with
     | zero =>
       left
-      refine ⟨⟨fun _ _ ↦ Finset.mem_univ _, fun p ↦ ?_⟩, ?_⟩
-      · simp only [exDigraphSeqState, Function.iterate_zero, id_eq, Finset.notMem_empty,
-          false_iff, not_and]
-        intro _ hnot
-        exact False.elim (hnot (Finset.mem_univ _))
-      · simp only [exDigraphSeqState, Function.iterate_zero, id_eq, add_zero]
+      refine ⟨⟨fun _ _ ↦ Finset.mem_univ _, ?_, ?_, ?_, ?_, ?_, ?_⟩, ?_⟩
+      · intro v; simp [exDigraphSeqState, exSeqInit]
+      · intro u x y; simp [exDigraphSeqState, exSeqInit]
+      · intro a b; simp [exDigraphSeqState, exSeqInit]
+      · intro a u x y; simp [exDigraphSeqState, exSeqInit]
+      · intro u x y b; simp [exDigraphSeqState, exSeqInit]
+      · intro u₁ x₁ y₁ u₂ x₂ y₂; simp [exDigraphSeqState, exSeqInit]
+      · simp only [exDigraphSeqState, Function.iterate_zero, id_eq, exSeqInit, add_zero]
         exact Finset.card_filter_le _ _
     | succ k ih =>
       have hk_valid : IsValidSeqState D d (exDigraphSeqState D d ord k) := by
@@ -732,40 +986,30 @@ theorem exDigraphSeq_iso_exDigraph [Fintype V] {D : Digraph V} (hDor : D.IsOrien
       · left
         have hstep := hdec hex
         rw [exDigraphSeqState, Function.iterate_succ_apply']
-        change IsValidSeqState D d (exDigraphStep D d ord (exDigraphSeqState D d ord k)) ∧
-          #((exDigraphStep D d ord (exDigraphSeqState D d ord k)).keep.filter
-            (IsLowElimVertex D d)) + (k + 1) ≤ Fintype.card V
         refine ⟨hk1_valid, ?_⟩
         rcases ih with ⟨_, hle⟩ | ⟨_, hnone⟩
-        · omega
-        · obtain ⟨u, huk, hulow⟩ := hex
-          exact False.elim (hnone u huk hulow)
-      · right
-        push Not at hex
-        have hfix : exDigraphStep D d ord (exDigraphSeqState D d ord k) =
+        · change #((exDigraphStep d ord (exDigraphSeqState D d ord k)).keep.filter
+            (IsLowElimVertex D d)) + (k + 1) ≤ Fintype.card V; omega
+        · obtain ⟨u, huk, hulow⟩ := hex; exact False.elim (hnone u huk hulow)
+      · right; push Not at hex
+        have hfix : exDigraphStep d ord (exDigraphSeqState D d ord k) =
             exDigraphSeqState D d ord k := by
           dsimp only [exDigraphStep]
           split_ifs with hpred
           · obtain ⟨i, hi_keep, hi_deg1, hi_deg2⟩ := hpred
-            have hd1 : 1 ≤ d := by
-              by_cases hd0 : d = 0
-              · subst hd0; omega
-              · omega
+            have hd1 : 1 ≤ d := by by_cases hd0 : d = 0 <;> [subst hd0; skip] <;> omega
             have hnot_low := hex (ord i) hi_keep
             simp only [IsLowElimVertex, not_and_or, not_le] at hnot_low
             rcases hnot_low with hlt3 | hgt
-            · have := exSeqActiveDeg_le_two_of_le_two hk_valid hsep (Nat.le_of_lt_succ hlt3)
-              omega
-            · have hge := three_mul_le_exSeqActiveDeg_of_three_mul_le
-                hDor hk_valid hno_oneway (u := ord i) (by omega)
-              omega
+            · have := exSeqActiveDeg_le_two_of_le_two hk_valid hsep (Nat.le_of_lt_succ hlt3); omega
+            · have := three_mul_le_exSeqActiveDeg_of_three_mul_le hk_valid hno_oneway
+                (u := ord i) (by omega); omega
           · rfl
         rw [exDigraphSeqState, Function.iterate_succ_apply']
-        change IsValidSeqState D d (exDigraphStep D d ord (exDigraphSeqState D d ord k)) ∧
-          ∀ u ∈ (exDigraphStep D d ord (exDigraphSeqState D d ord k)).keep,
+        change IsValidSeqState D d (exDigraphStep d ord (exDigraphSeqState D d ord k)) ∧
+          ∀ u ∈ (exDigraphStep d ord (exDigraphSeqState D d ord k)).keep,
             ¬ IsLowElimVertex D d u
-        rw [hfix]
-        exact ⟨hk_valid, hex⟩
+        rw [hfix]; exact ⟨hk_valid, hex⟩
   set sF := exDigraphSeqState D d ord (Fintype.card V)
   have hsF_valid : IsValidSeqState D d sF := by
     rcases hinv (Fintype.card V) with ⟨hv, _⟩ | ⟨hv, _⟩ <;> exact hv
@@ -779,42 +1023,97 @@ theorem exDigraphSeq_iso_exDigraph [Fintype V] {D : Digraph V} (hDor : D.IsOrien
     · exact hnone
   have hkeep_iff : ∀ v : V, v ∈ sF.keep ↔ ¬ IsLowElimVertex D d v := fun v ↦
     ⟨hsF_none v, hsF_valid.1 v⟩
-  have hsub_iff : ∀ p : V × V × V, p ∈ sF.subdiv ↔
-      IsLowElimVertex D d p.1 ∧ D.Adj p.2.1 p.1 ∧ D.Adj p.1 p.2.2 := by
-    intro p
-    rw [hsF_valid.2 p, hkeep_iff]
-    tauto
+  have hsub_iff : ∀ u x y, ExSeqVertex.subdiv u x y ∈ sF.verts ↔
+      ∃ v w, x = ExSeqVertex.orig v ∧ y = ExSeqVertex.orig w ∧
+        IsLowElimVertex D d u ∧ D.Adj v u ∧ D.Adj u w := by
+    intro u x y; rw [hsF_valid.2.2.1 u x y]; simp only [hkeep_iff, not_not]
+    exact ⟨fun ⟨v, w, hxv, hyw, hu, _, hvu, huw⟩ ↦ ⟨v, w, hxv, hyw, hu, hvu, huw⟩,
+      fun ⟨v, w, hxv, hyw, hu, hvu, huw⟩ ↦ ⟨v, w, hxv, hyw, hu, hu, hvu, huw⟩⟩
+  let toFun : ExSeqFinalVertex D d ord → ExVertex D d
+    | ⟨ExSeqVertex.orig v, hv⟩ => Sum.inl ⟨v, (hkeep_iff v).mp ((hsF_valid.2.1 v).mp hv)⟩
+    | ⟨ExSeqVertex.subdiv u x y, hp⟩ =>
+      let h := (hsub_iff u x y).mp hp
+      Sum.inr ⟨(u, h.choose, h.choose_spec.choose), h.choose_spec.choose_spec.2.2⟩
+  let invFun : ExVertex D d → ExSeqFinalVertex D d ord
+    | Sum.inl a => ⟨ExSeqVertex.orig a.1, (hsF_valid.2.1 a.1).mpr ((hkeep_iff a.1).mpr a.2)⟩
+    | Sum.inr p =>
+      ⟨ExSeqVertex.subdiv p.1.1 (ExSeqVertex.orig p.1.2.1) (ExSeqVertex.orig p.1.2.2),
+        (hsub_iff p.1.1 _ _).mpr ⟨p.1.2.1, p.1.2.2, rfl, rfl, p.2.1, p.2.2.1, p.2.2.2⟩⟩
   let e : ExSeqFinalVertex D d ord ≃ ExVertex D d :=
-    { toFun := fun x ↦ match x with
-        | ⟨Sum.inl v, hv⟩ => Sum.inl ⟨v, (hkeep_iff v).mp hv⟩
-        | ⟨Sum.inr p, hp⟩ => Sum.inr ⟨p, (hsub_iff p).mp hp⟩
-      invFun := fun y ↦ match y with
-        | Sum.inl a => ⟨Sum.inl a.1, (hkeep_iff a.1).mpr a.2⟩
-        | Sum.inr p => ⟨Sum.inr p.1, (hsub_iff p.1).mpr p.2⟩
-      left_inv := fun x ↦ match x with
-        | ⟨Sum.inl _, _⟩ => rfl
-        | ⟨Sum.inr _, _⟩ => rfl
-      right_inv := fun y ↦ match y with
-        | Sum.inl ⟨_, _⟩ => rfl
-        | Sum.inr ⟨_, _⟩ => rfl }
+    { toFun := toFun
+      invFun := invFun
+      left_inv := fun z ↦ by
+        rcases z with ⟨val, hz⟩
+        cases val with
+        | orig v => rfl
+        | subdiv u x y =>
+          obtain ⟨hx, hy, _⟩ := ((hsub_iff u x y).mp hz).choose_spec.choose_spec
+          exact Subtype.ext (congrArg₂ (ExSeqVertex.subdiv u) hx.symm hy.symm)
+      right_inv := fun y ↦ by
+        cases y with
+        | inl a => rfl
+        | inr p =>
+          dsimp only [invFun, toFun]
+          have h := (hsub_iff p.1.1 (ExSeqVertex.orig p.1.2.1) (ExSeqVertex.orig p.1.2.2)).mp
+            ((hsub_iff p.1.1 _ _).mpr ⟨p.1.2.1, p.1.2.2, rfl, rfl, p.2.1, p.2.2.1, p.2.2.2⟩)
+          obtain ⟨hx, hy, _⟩ := h.choose_spec.choose_spec
+          exact congrArg Sum.inr (Subtype.ext (Prod.ext rfl
+            (Prod.ext (ExSeqVertex.orig.inj hx.symm) (ExSeqVertex.orig.inj hy.symm)))) }
   refine ⟨RelIso.mk e ?_⟩
-  intro x y
-  rcases x with ⟨x_val, ha⟩
-  rcases y with ⟨y_val, hb⟩
+  intro ⟨x_val, hx⟩ ⟨y_val, hy⟩
+  have he_orig : ∀ v (hv : ExSeqVertex.orig v ∈ sF.verts),
+      e ⟨ExSeqVertex.orig v, hv⟩ = Sum.inl ⟨v, (hkeep_iff v).mp ((hsF_valid.2.1 v).mp hv)⟩ :=
+    fun _ _ ↦ rfl
+  have he_subdiv : ∀ u v w (hp : ExSeqVertex.subdiv u (ExSeqVertex.orig v) (ExSeqVertex.orig w) ∈
+      sF.verts) (hp' : IsLowElimVertex D d u ∧ D.Adj v u ∧ D.Adj u w),
+      e ⟨ExSeqVertex.subdiv u (ExSeqVertex.orig v) (ExSeqVertex.orig w), hp⟩ =
+        Sum.inr ⟨(u, v, w), hp'⟩ := by
+    intro u v w hp hp'
+    change toFun ⟨ExSeqVertex.subdiv u (ExSeqVertex.orig v) (ExSeqVertex.orig w), hp⟩ = _
+    dsimp only [toFun]
+    obtain ⟨hx', hy', _⟩ :=
+      ((hsub_iff u (ExSeqVertex.orig v) (ExSeqVertex.orig w)).mp hp).choose_spec.choose_spec
+    exact congrArg Sum.inr (Subtype.ext (Prod.ext rfl
+      (Prod.ext (ExSeqVertex.orig.inj hx'.symm) (ExSeqVertex.orig.inj hy'.symm))))
   cases x_val with
-  | inl a =>
+  | orig a =>
     cases y_val with
-    | inl b => simp [e, exDigraphSeq, exSeqDigraph, exDigraph, ha, hb]
-    | inr q => simp [e, exDigraphSeq, exSeqDigraph, exDigraph, ha, hb]
-  | inr p =>
+    | orig b =>
+      have ha : a ∈ sF.keep := (hsF_valid.2.1 a).mp hx
+      have hb : b ∈ sF.keep := (hsF_valid.2.1 b).mp hy
+      rw [he_orig a hx, he_orig b hy]
+      simp only [exDigraph_adj_inl_inl, exDigraphSeq, exSeqDigraph]
+      rw [hsF_valid.2.2.2.1 a b]; simp [ha, hb]
+    | subdiv u x' y' =>
+      obtain ⟨v, w, hxv, hyw, hu, hvu, huw⟩ := (hsub_iff u x' y').mp hy
+      subst hxv hyw
+      rw [he_orig a hx, he_subdiv u v w hy ⟨hu, hvu, huw⟩]
+      simp only [exDigraph_adj_inl_inr, exDigraphSeq, exSeqDigraph]
+      rw [hsF_valid.2.2.2.2.1]
+      simp [show ExSeqVertex.subdiv u (ExSeqVertex.orig v) (ExSeqVertex.orig w) ∈ sF.verts from hy,
+        eq_comm]
+  | subdiv u x' y' =>
+    obtain ⟨v, w, hxv, hyw, hu, hvu, huw⟩ := (hsub_iff u x' y').mp hx
+    subst hxv hyw
     cases y_val with
-    | inl b => simp [e, exDigraphSeq, exSeqDigraph, exDigraph, ha, hb]
-    | inr q => simp [e, exDigraphSeq, exSeqDigraph, exDigraph]
+    | orig b =>
+      rw [he_subdiv u v w hx ⟨hu, hvu, huw⟩, he_orig b hy]
+      simp only [exDigraph_adj_inr_inl, exDigraphSeq, exSeqDigraph]
+      rw [hsF_valid.2.2.2.2.2.1]
+      simp [show ExSeqVertex.subdiv u (ExSeqVertex.orig v) (ExSeqVertex.orig w) ∈ sF.verts from hx,
+        eq_comm]
+    | subdiv u₂ x₂ y₂ =>
+      obtain ⟨v₂, w₂, hx₂, hy₂, hu₂, hvu₂, huw₂⟩ := (hsub_iff u₂ x₂ y₂).mp hy
+      subst hx₂ hy₂
+      rw [he_subdiv u v w hx ⟨hu, hvu, huw⟩, he_subdiv u₂ v₂ w₂ hy ⟨hu₂, hvu₂, huw₂⟩]
+      simp only [exDigraph_adj_inr_inr, exDigraphSeq, exSeqDigraph, false_iff]
+      exact hsF_valid.2.2.2.2.2.2 u _ _ u₂ _ _
 
 /-- Any two vertex orderings `σ` and `τ` produce isomorphic extended digraphs
 `exDigraphSeq D d σ ≃ exDigraphSeq D d τ` (`paper.tex:299-300`). -/
 theorem exDigraphSeq_iso_of_indep [Fintype V] {D : Digraph V} (hDor : D.IsOriented) {d : ℕ}
-    (hsep : ∀ u v, IsLowElimVertex D d u → (D.Adj u v ∨ D.Adj v u) → 3 * d ≤ digraphTotalDegree D v)
+    (hsep : ∀ u v, IsLowElimVertex D d u → (D.Adj u v ∨ D.Adj v u) →
+      3 * d ≤ Digraph.totalDegree D v)
     (hno_oneway : ∀ u, IsLowElimVertex D d u → 1 ≤ D.outDegree u ∧ 1 ≤ D.inDegree u)
     (σ τ : Fin (Fintype.card V) ≃ V) :
     Nonempty ((exDigraphSeq D d σ).Iso (exDigraphSeq D d τ)) := by
@@ -832,10 +1131,9 @@ variable {V : Type*}
 
 /-- **Vertex count bound (`paper.tex:662-672`)**:
 `|V(exDigraph D d)| ≤ (1 + 9 * d ^ 2 / 4) * |V|`. -/
-theorem exDigraph_card_le [Fintype V] {D : Digraph V} (hDor : D.IsOriented) (d : ℕ) :
+theorem exDigraph_card_le [Fintype V] (D : Digraph V) (d : ℕ) :
     (Fintype.card (ExVertex D d) : ℝ) ≤ (1 + 9 * (d : ℝ) ^ 2 / 4) * (Fintype.card V : ℝ) := by
   classical
-  have _ := hDor
   have hkeep_le : Fintype.card (ExKeep D d) ≤ Fintype.card V :=
     Fintype.card_subtype_le _
   let fib (u : V) : Finset (V × V) :=
@@ -867,17 +1165,17 @@ theorem exDigraph_card_le [Fintype V] {D : Digraph V} (hDor : D.IsOriented) (d :
           refine Finset.sum_le_sum fun u hu ↦ ?_
           have hlow : IsLowElimVertex D d u := (Finset.mem_filter.mp hu).2
           rw [hfib_card u]
-          have hamgm : 4 * (D.inDegree u * D.outDegree u) ≤ (digraphTotalDegree D u) ^ 2 := by
-            rw [digraphTotalDegree_def]
+          have hamgm : 4 * (D.inDegree u * D.outDegree u) ≤ (Digraph.totalDegree D u) ^ 2 := by
+            rw [Digraph.totalDegree_def]
             have hint :
                 (4 : ℤ) * ((D.inDegree u : ℤ) * (D.outDegree u : ℤ)) ≤
                   ((D.outDegree u : ℤ) + (D.inDegree u : ℤ)) ^ 2 := by
               nlinarith [sq_nonneg ((D.outDegree u : ℤ) - (D.inDegree u : ℤ))]
             exact_mod_cast hint
-          have hdeg_le : digraphTotalDegree D u ≤ 3 * d :=
+          have hdeg_le : Digraph.totalDegree D u ≤ 3 * d :=
             hlow.2.trans (Nat.sub_le (3 * d) 1)
           calc 4 * (D.inDegree u * D.outDegree u)
-              ≤ (digraphTotalDegree D u) ^ 2 := hamgm
+              ≤ (Digraph.totalDegree D u) ^ 2 := hamgm
             _ ≤ (3 * d) ^ 2 := Nat.pow_le_pow_left hdeg_le 2
             _ = 9 * d ^ 2 := by ring
       _ = #(Finset.univ.filter (IsLowElimVertex D d)) * (9 * d ^ 2) := by
@@ -1022,8 +1320,8 @@ homomorphism to `T` if and only if `exDigraph D d` admits a homomorphism to `T`.
 theorem extendedEquiv [Fintype V] [Finite W] {d : ℕ} (hd : 2 ≤ d) {D : Digraph V}
     (hDor : D.IsOriented) {T : Digraph W} (hTor : T.IsOriented)
     (hT : IsComprehensive T (3 * d - 1) 1)
-    (hindep : ∀ u v : V, digraphTotalDegree D u ≤ 3 * d - 1 →
-      digraphTotalDegree D v ≤ 3 * d - 1 → ¬ D.Adj u v) :
+    (hindep : ∀ u v : V, Digraph.totalDegree D u ≤ 3 * d - 1 →
+      Digraph.totalDegree D v ≤ 3 * d - 1 → ¬ D.Adj u v) :
     Nonempty (D.Hom T) ↔ Nonempty ((exDigraph D d).Hom T) := by
   classical
   cases nonempty_fintype W
@@ -1113,8 +1411,8 @@ theorem extendedEquiv [Fintype V] [Finite W] {d : ℕ} (hd : 2 ≤ d) {D : Digra
           rcases (Finset.mem_filter.mp hz).2 with hzu | huz
           · exact (hDG.adj_of_adj hzu).symm
           · exact hDG.adj_of_adj huz
-        have hcard_nb : #(G.neighborFinset u) = digraphTotalDegree D u := by
-          rw [G.card_neighborFinset_eq_degree, ← digraphTotalDegree_eq_degree hDG u]
+        have hcard_nb : #(G.neighborFinset u) = Digraph.totalDegree D u := by
+          rw [G.card_neighborFinset_eq_degree, ← digraphTotalDegree_eq_degree hDG u]; rfl
         exact (Finset.card_le_card hsub).trans (hcard_nb ▸ hu.2)
       obtain ⟨q, hq_out, hq_in⟩ := extend_hom_of_comprehensive hTor (by omega : 1 ≤ 3 * d - 1)
         hT Skeep u φS hsep_u hdeg_le
@@ -1138,17 +1436,17 @@ to `T` if and only if `exDigraphSeq D d ord` admits a homomorphism to `T`. -/
 theorem extendedEquiv_seq [Fintype V] [Finite W] {d : ℕ} (hd : 2 ≤ d) {D : Digraph V}
     (hDor : D.IsOriented) {T : Digraph W} (hTor : T.IsOriented)
     (hT : IsComprehensive T (3 * d - 1) 1)
-    (hindep : ∀ u v : V, digraphTotalDegree D u ≤ 3 * d - 1 →
-      digraphTotalDegree D v ≤ 3 * d - 1 → ¬ D.Adj u v)
-    (hno_oneway : ∀ v : V, digraphTotalDegree D v ≤ 3 * d - 1 →
+    (hindep : ∀ u v : V, Digraph.totalDegree D u ≤ 3 * d - 1 →
+      Digraph.totalDegree D v ≤ 3 * d - 1 → ¬ D.Adj u v)
+    (hno_oneway : ∀ v : V, Digraph.totalDegree D v ≤ 3 * d - 1 →
       1 ≤ D.outDegree v ∧ 1 ≤ D.inDegree v)
     (ord : Fin (Fintype.card V) ≃ V) :
     Nonempty (D.Hom T) ↔ Nonempty ((exDigraphSeq D d ord).Hom T) := by
   have hsep : ∀ u v, IsLowElimVertex D d u → (D.Adj u v ∨ D.Adj v u) →
-      3 * d ≤ digraphTotalDegree D v := by
+      3 * d ≤ Digraph.totalDegree D v := by
     intro u v hu hadj
     by_contra hlt
-    have hv_le : digraphTotalDegree D v ≤ 3 * d - 1 := by omega
+    have hv_le : Digraph.totalDegree D v ≤ 3 * d - 1 := by omega
     rcases hadj with huv | hvu
     · exact hindep u v hu.2 hv_le huv
     · exact hindep v u hv_le hu.2 hvu

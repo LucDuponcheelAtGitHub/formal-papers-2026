@@ -41,14 +41,14 @@ Arbitrary Generating Sets* (`arXiv:2606.15627`).
 
 - `SMLAG.tex`:
   - Face crossing equivalence (Section 2.3, lines 349–353): `crossesPoly_iff_crosses`.
-  - `\label{lem:layer}` (Section 3.1, lines 392–434): `exists_polyhedron_layers`,
+  - Lemma 3.1 (Section 3.1, lines 392–434): `exists_polyhedron_layers`,
     `exists_polyhedron_layers_subset`.
-  - `\label{lem:division}` (Section 3.2, lines 609–636):
+  - Lemma 3.6 (Section 3.4, lines 609–636):
     `not_exists_polyhedron_division_sdiff_eq`, `exists_polyhedron_division`.
 
 ## Formalization Notes
 
-In `\label{lem:division}` (`SMLAG.tex`, lines 611–636), the literal
+In Lemma 3.6 (`SMLAG.tex`, lines 611–636), the literal
 set difference $R \setminus S$ need not be closed (even for $n = 1$, $L = 1$, $R = [0, 2]$,
 $S = [0, 1]$), whereas any finite union of closed polyhedra is closed
 (`not_exists_polyhedron_division_sdiff_eq`). Replacing $R \setminus S$ by its closure
@@ -488,7 +488,7 @@ theorem exists_polyhedron_layers {n : ℕ} (hn : 1 ≤ n) {d : ℝ} (hd : 0 < d)
     have hFk := coord_image_eq_Icc_of_nonempty_compact_convex hF.nonempty hF.isCompact hF.convex k
     exact Set.mem_Icc.mp (hFk.2.2.2.1 ▸ ⟨x₀ + t • v, hzF, rfl⟩)
 
-/-- **Interior-slice variant of `\label{lem:layer}`**: under the same hypotheses on a presented
+/-- **Interior-slice variant of Lemma 3.1**: under the same hypotheses on a presented
 $n$-dimensional polyhedron `F = polyhedronOfSpecs specs`, placing slice heights `c j` strictly
 inside `(sInf (π_i '' F), sSup (π_i '' F))` produces `E j = {x ∈ F | x i = c j} ⊆ F` whose
 half-space presentation appends only `± e_i` to `specs`. -/

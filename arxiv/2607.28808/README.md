@@ -1,7 +1,9 @@
 # Lean 4 Formalization of `arXiv:2607.28808`
 
+> This formalization is of v3 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of Justo E. Karell, *"Spectral Analysis and Redistribution Thresholds for
-Cut-Cell Finite-Volume Methods"* (`arXiv:2607.28808v1`). All compiled definitions, constructions,
+Cut-Cell Finite-Volume Methods"* (`arXiv:2607.28808v3`). All compiled definitions, constructions,
 lemmas, theorems, corollaries, and structural remarks in Sections 2–9—together with the analytical
 operator, norm, step-count, conservation, and threshold identities of Section 10—are formally
 verified in Lean 4 under **standard Lean axioms** (`propext`, `Classical.choice`, `Quot.sound`),
@@ -10,7 +12,7 @@ with zero `sorry`s and zero external axiomatized megatheorems.
 ## Formalization Notes
 
 Source inspected: Justo E. Karell, *"Spectral Analysis and Redistribution Thresholds for Cut-Cell
-Finite-Volume Methods"*, `arXiv:2607.28808v1`
+Finite-Volume Methods"*, `arXiv:2607.28808v3`
 (`defect_subspaces_master_ANM_terminology_verified.tex`,
 submitted 2026-08-10, updated 2026-08-11).
 
@@ -21,7 +23,7 @@ None.
 - **Title**: *Spectral Analysis and Redistribution Thresholds for Cut-Cell Finite-Volume Methods*
 - **Author(s)**: Justo E. Karell
 - **Copyright**: Copyright © 2026 Justo E. Karell (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2607.28808 (`arXiv:2607.28808v1`, submitted 2026-08-10, updated 2026-08-11); arXiv math.NA / cs.NA (2026)
+- **Source**: https://arxiv.org/abs/2607.28808 (`arXiv:2607.28808v3`, submitted 2026-08-10, updated 2026-08-11); arXiv math.NA / cs.NA (2026)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` are an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.

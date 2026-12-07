@@ -19,7 +19,7 @@ public import TauCeti.InformationTheory.Coding.Basic
 # Linear Subspaces, Parity-Check Maps, and Affine Cosets of Local Linear Codes
 
 This module formalizes the subspace and syndrome machinery from Section 2.2 of
-arXiv:2606.07852v1 for local linear codes `C : TauCeti.LinearCode (ZMod q) I` over a prime field
+arXiv:2606.07852v2 for local linear codes `C : TauCeti.LinearCode (ZMod q) I` over a prime field
 `ZMod q`:
 
 1. Finite enumerations `codewords`, `properCodeSubspaces`, and `syndromeCosets`, avoiding global

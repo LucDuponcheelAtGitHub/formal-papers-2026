@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Phi Dung Hoang, Hong Duc Nguyen, "On the
-   separation Łojasiewicz exponents of real analytic sets in the real plane", arXiv:2603.15532 (v1),
+   separation Łojasiewicz exponents of real analytic sets in the real plane", arXiv:2603.15532 (v2),
    https://arxiv.org/abs/2603.15532. Original paper copyright (c) 2026 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -22,7 +22,7 @@ import Mathlib.Analysis.Calculus.IteratedDeriv.Lemmas
 Formalizes the convergent Weierstrass root-branch bridge, Lemma 2.4 (`\label{distance}`), and the
 two-sector geometric characterization of the separation Łojasiewicz inequality for mini-regular
 real analytic germs in Phi-Dung Hoang and Hong-Duc Nguyen, *On the separation Łojasiewicz
-exponents of real analytic sets in the real plane* (`arXiv:2603.15532v1`), proved entirely under
+exponents of real analytic sets in the real plane* (`arXiv:2603.15532v2`), proved entirely under
 standard Lean axioms:
 
 1. **Master Weierstrass box and convergent real root extraction**:

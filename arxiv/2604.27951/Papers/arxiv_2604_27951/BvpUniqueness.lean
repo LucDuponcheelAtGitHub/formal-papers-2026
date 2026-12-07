@@ -26,9 +26,9 @@ import TauCeti.Analysis.Complex.Conformal.Removability.Basic
 /-!
 # Canonical Solution and Uniqueness for the Continuous Riemann BVP
 
-This module formalizes Proposition `prop:bvp_sol` of Jules Flin,
+This module formalizes Proposition 3.5 of Jules Flin,
 *Stationary Distribution of Brownian Motion in the Half-Plane with Two-sided Reflections*
-(`arXiv:2604.27951`), constructing the canonical non-vanishing Cauchy-integral solution
+(`arXiv:2604.27951v2`), constructing the canonical non-vanishing Cauchy-integral solution
 $\Psi_0(z) = \exp\bigl(\frac{1}{2\pi i}\int_{\mathbb{R}}\frac{\log\widetilde{G}(\tau)}{\tau - z}
 \,d\tau\bigr)$ on $\mathbb{C} \setminus \mathbb{R}$, establishing its non-tangential/unrestricted
 boundary limits $\Psi_{0,\pm}(t)$ from the upper and lower half-planes, and proving via Morera
@@ -45,10 +45,10 @@ $\Psi$ with $\Psi(z) = o(|z|)$ at infinity is a constant multiple of $\Psi_0$.
 * `tendsto_canonicalBvpSolution_above`, `tendsto_canonicalBvpSolution_below`: boundary convergence
   from $\{z \in \mathbb{C} : \mathrm{Im}(z) > 0\}$ and
   $\{z \in \mathbb{C} : \mathrm{Im}(z) < 0\}$.
-* `bvp_solution_proportional`: Proposition `prop:bvp_sol`.
+* `bvp_solution_proportional`: Proposition 3.5.
 -/
 
-@[expose] public section
+public section
 
 noncomputable section
 
@@ -94,33 +94,34 @@ def canonicalBvpSolutionNeg (rPos rNeg mu1 mu2 : ℝ) (t : ℝ) : ℂ :=
 
 lemma canonicalLogCauchy_def (rPos rNeg mu1 mu2 : ℝ) (z : ℂ) :
     canonicalLogCauchy rPos rNeg mu1 mu2 z =
-      cauchyTransform (continuousLogGTilde rPos rNeg mu1 mu2) (logGTildeLimit rPos rNeg) z := rfl
+      cauchyTransform (continuousLogGTilde rPos rNeg mu1 mu2) (logGTildeLimit rPos rNeg) z :=
+  by rfl
 
 lemma canonicalBvpSolution_def (rPos rNeg mu1 mu2 : ℝ) (z : ℂ) :
     canonicalBvpSolution rPos rNeg mu1 mu2 z =
-      Complex.exp (canonicalLogCauchy rPos rNeg mu1 mu2 z) := rfl
+      Complex.exp (canonicalLogCauchy rPos rNeg mu1 mu2 z) := by rfl
 
 lemma canonicalLogCauchyPos_def (rPos rNeg mu1 mu2 : ℝ) (t : ℝ) :
     canonicalLogCauchyPos rPos rNeg mu1 mu2 t =
       (1 / 2 : ℂ) * continuousLogGTilde rPos rNeg mu1 mu2 t +
         (2 * Real.pi * Complex.I)⁻¹ *
           cauchyPrincipalValue (continuousLogGTilde rPos rNeg mu1 mu2)
-            (logGTildeLimit rPos rNeg) t := rfl
+            (logGTildeLimit rPos rNeg) t := by rfl
 
 lemma canonicalLogCauchyNeg_def (rPos rNeg mu1 mu2 : ℝ) (t : ℝ) :
     canonicalLogCauchyNeg rPos rNeg mu1 mu2 t =
       -(1 / 2 : ℂ) * continuousLogGTilde rPos rNeg mu1 mu2 t +
         (2 * Real.pi * Complex.I)⁻¹ *
           cauchyPrincipalValue (continuousLogGTilde rPos rNeg mu1 mu2)
-            (logGTildeLimit rPos rNeg) t := rfl
+            (logGTildeLimit rPos rNeg) t := by rfl
 
 lemma canonicalBvpSolutionPos_def (rPos rNeg mu1 mu2 : ℝ) (t : ℝ) :
     canonicalBvpSolutionPos rPos rNeg mu1 mu2 t =
-      Complex.exp (canonicalLogCauchyPos rPos rNeg mu1 mu2 t) := rfl
+      Complex.exp (canonicalLogCauchyPos rPos rNeg mu1 mu2 t) := by rfl
 
 lemma canonicalBvpSolutionNeg_def (rPos rNeg mu1 mu2 : ℝ) (t : ℝ) :
     canonicalBvpSolutionNeg rPos rNeg mu1 mu2 t =
-      Complex.exp (canonicalLogCauchyNeg rPos rNeg mu1 mu2 t) := rfl
+      Complex.exp (canonicalLogCauchyNeg rPos rNeg mu1 mu2 t) := by rfl
 
 /-- Jump relation $\Psi_{0,+}(t) = \widetilde{G}(t)\Psi_{0,-}(t)$ for all $t \in \mathbb{R}$. -/
 theorem canonicalBvpSolution_jump {rPos rNeg mu1 mu2 : ℝ}
@@ -1100,7 +1101,7 @@ theorem tendsto_canonicalBvpSolution_below {rPos rNeg mu1 mu2 : ℝ}
 
 end CanonicalBvpSolution
 
-/-! ### 2. Uniqueness of Sublinear BVP Solutions (Proposition `prop:bvp_sol`) -/
+/-! ### 2. Uniqueness of Sublinear BVP Solutions (Proposition 3.5) -/
 
 section ContinuousBVPUniqueness
 
@@ -1236,7 +1237,7 @@ private lemma differentiable_of_sublinear_entire {R : ℂ → ℂ} (hR : Differe
       simpa [Q, hz, hQ_zero] using this
     exact sub_eq_zero.mp ((div_eq_zero_iff.mp hqz).resolve_right hz)
 
-/-- Proposition `prop:bvp_sol`: any sectionally analytic solution $\Psi$ to the continuous BVP
+/-- Proposition 3.5: any sectionally analytic solution $\Psi$ to the continuous BVP
 satisfying $\Psi(z) = o(|z|)$ as $|z| \to \infty$ in $\mathbb{C} \setminus \mathbb{R}$ is a
 constant multiple of $\exp\bigl(\frac{1}{2\pi i}\int_{\mathbb{R}} \frac{\log\widetilde{G}(\tau)}
 {\tau - z}\,d\tau\bigr)$. -/

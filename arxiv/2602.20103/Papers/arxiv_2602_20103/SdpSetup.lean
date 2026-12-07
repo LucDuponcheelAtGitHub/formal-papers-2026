@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Shucheng Kang, Heng Yang, "Local
    Second-Order Limit Dynamics of the Alternating Direction Method of Multipliers for
-   Semidefinite Programming", arXiv:2602.20103 (v1), https://arxiv.org/abs/2602.20103. Original
+   Semidefinite Programming", arXiv:2602.20103 (v3), https://arxiv.org/abs/2602.20103. Original
    paper copyright (c) 2026 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -46,7 +46,7 @@ aligned $4 \times 4$ strict-complementarity block partition.
 
 ## Source correspondence
 
-Formalizes Section 1 and Section 4.1 of Kang & Yang (`arXiv:2602.20103v1`): `eq:intro:sdp`,
+Formalizes Section 1 and Section 4.1 of Kang & Yang (`arXiv:2602.20103v3`): `eq:intro:sdp`,
 `eq:intro:admm-three-step`, `eq:intro:kkt`, `eq:intro:one-step-admm`, `eq:intro:kkt-residual`,
 `ass:soa:sc`, `prop:soa:optimal-sets`, `eq:soa:optimal-sets`, `eq:soa:mat-four-partition`, and
 `eq:soa:residual`.

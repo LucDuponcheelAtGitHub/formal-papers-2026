@@ -22,10 +22,10 @@ import Mathlib.MeasureTheory.Group.Integral
 import Mathlib.MeasureTheory.Measure.SeparableMeasure
 
 /-!
-# Elliptic Dirichlet Application with Moving Localized Sources
+# Elliptic Dirichlet Application under Second-Order Uncertainty
 
 Formalizes the elliptic Dirichlet reconstruction application (Example 3.4 of `arXiv:2602.03330v2`,
-`SIMA__11_.tex`, together with the localized-mollifier instantiation from `arXiv:2602.03330v1`)
+`SIMA__11_.tex` lines 1373–1480, together with a concrete localized-mollifier specialization)
 under standard Lean axioms:
 1. **Schrödinger–Dirichlet $L^2$-to-$H^1_0$ solution operator** (`dirichletForcingL`,
    `injective_dirichletForcing`, `ellipticL2SolutionOp`,
@@ -34,10 +34,10 @@ under standard Lean axioms:
 2. **Scaled localized mollifiers and translation $L^2$-norm invariance** (`scaledMollifier`,
    `integral_scaledMollifier`, `interiorMarginSet`, `scaledMollifierLp`, `localizedSourceProfile`,
    `norm_localizedSourceProfile_eq`).
-3. **Observable estimate, aggregation operator, fixed-center representation, and optimality**
-   (`ellipticObservable`, `norm_ellipticObservable_le`, `aggregationOp`, `ellipticTargetOp`,
-   `ellipticRepSystem`, `norm_ellipticRepSystem_S₁_apply_le`, `ellipticTargetCovOp`,
-   `ellipticAuxCovOp`, `elliptic_envelope_extremal_principle`,
+3. **Localized-mollifier specialization: observable estimate, aggregation operator, fixed-center
+   representation, and optimality** (`ellipticObservable`, `norm_ellipticObservable_le`,
+   `aggregationOp`, `ellipticTargetOp`, `ellipticRepSystem`, `norm_ellipticRepSystem_S₁_apply_le`,
+   `ellipticTargetCovOp`, `ellipticAuxCovOp`, `elliptic_envelope_extremal_principle`,
    `elliptic_minimizer_normalEq_and_uniqueness`,
    `elliptic_minimizer_unique_iff_auxCovOp_ker_eq_bot`,
    `elliptic_coord_minNorm_minimizer_of_mem_range`,
@@ -45,12 +45,19 @@ under standard Lean axioms:
    `elliptic_minimizer_normalEq_and_uniqueness_window`).
 4. **Counterexample for $\omega$-dependent centers**
    (`exists_counterexample_elliptic_random_centers`), illustrating why fixed deterministic centers
-   (or a fixed bounded linear operator as in Example 3.4 of `SIMA__11_.tex`) are required. See
-   `README.md#formalization-notes`.
+   (or a fixed bounded linear operator as in Example 3.4 of `SIMA__11_.tex`) are required.
+5. **Abstract forcing space $E \hookrightarrow H^{-1}(\mathsf{D})$ formulation (Example 3.4 of
+   `SIMA__11_.tex`)** (`ellipticAbstractTargetOp`, `ellipticAbstractAuxOp`,
+   `ellipticAbstractFullOp`, `ellipticRandomState`, `ellipticAbstractCost`,
+   `IsAdmissibleForcingBaseline`, `forcingStabilitySet`, `ellipticAbstract_covOp_transfer`,
+   `ellipticAbstract_envelope_extremal_principle`, `ellipticAbstract_sup_eq_of_mem_closure`,
+   `exists_ellipticAbstract_witness`), with nonzero admissible baseline $\xi^A$,
+   $\mathcal{S} = (S_Y G, S_X G)$, covariance domination transfer, and extremal principle.
+   See `README.md#formalization-notes`.
 
 ## Source correspondence
-* `SIMA__11_.tex` (`arXiv:2602.03330v2`): Section 3, Example 3.4 (and v1 localized-mollifier
-  formulation).
+* `SIMA__11_.tex` (`arXiv:2602.03330v2`): Section 3, Example 3.4 (lines 1373–1480), together with
+  the localized-mollifier specialization and random-center counterexample.
 -/
 
 public section
@@ -103,6 +110,9 @@ theorem injective_dirichletForcing :
   have h0 := (TauCeti.W1p0.denseRange_valueL_two (mu := μD) (Omega := D)).equalizer
     (innerSL ℝ (f₁ - f₂)).continuous continuous_const heq
   exact sub_eq_zero.mp (inner_self_eq_zero.mp (congrFun h0 (f₁ - f₂)))
+/-- Injectivity of `dirichletForcingL`. -/
+theorem injective_dirichletForcingL : Function.Injective (dirichletForcingL μD D) :=
+  fun _ _ h ↦ injective_dirichletForcing μD D h
 end Forcing
 section SolutionOp
 variable {ι : Type*} [Fintype ι] {μD : Measure (EuclideanSpace ℝ ι)} [μD.IsAddHaarMeasure]
@@ -115,8 +125,7 @@ variable {ι : Type*} [Fintype ι] {μD : Measure (EuclideanSpace ℝ ι)} [μD.
 def ellipticL2SolutionOp :
     Lp ℝ 2 (μD.restrict (D : Set (EuclideanSpace ℝ ι))) →L[ℝ] TauCeti.W1p0 μD D 2 :=
   ContinuousLinearMap.comp (R₁ := ℝ) (R₂ := ℝ) (R₃ := ℝ) (σ₁₂ := RingHom.id ℝ)
-    (σ₂₃ := RingHom.id ℝ) (σ₁₃ := RingHom.id ℝ)
-    (M₁ := Lp ℝ 2 (μD.restrict (D : Set (EuclideanSpace ℝ ι))))
+    (σ₂₃ := RingHom.id ℝ) (σ₁₃ := RingHom.id ℝ) (M₁ := Lp ℝ 2 (μD.restrict (D : Set _)))
     (M₂ := StrongDual ℝ (TauCeti.W1p0 μD D 2)) (M₃ := TauCeti.W1p0 μD D 2)
     (dirichletGreenOp hcoeff hcoercive) (dirichletForcingL μD D)
 @[simp] theorem ellipticL2SolutionOp_apply
@@ -129,10 +138,9 @@ theorem isWeakSolutionDirichlet_ellipticL2SolutionOp
     TauCeti.PDE.IsWeakSolutionDirichlet (mu := μD) (Omega := D) a b c f
       (ellipticL2SolutionOp hcoeff hcoercive f) := by
   refine (TauCeti.PDE.isWeakSolutionDirichlet_iff (mu := μD) (Omega := D) f _).mpr fun v ↦ ?_
-  exact (congrArg (fun u : TauCeti.W1p0 μD D 2 ↦
-    TauCeti.PDE.energyFormH1 (mu := μD) (Omega := D) a b c (u : TauCeti.W1p μD D 2)
-      (v : TauCeti.W1p μD D 2)) (ellipticL2SolutionOp_apply hcoeff hcoercive f)).trans
-    ((energyFormH1_dirichletGreenOp_eq hcoeff hcoercive
+  exact (congrArg (fun u : TauCeti.W1p0 μD D 2 ↦ TauCeti.PDE.energyFormH1 (mu := μD) (Omega := D)
+      a b c (u : TauCeti.W1p μD D 2) (v : TauCeti.W1p μD D 2)) (ellipticL2SolutionOp_apply hcoeff
+      hcoercive f)).trans ((energyFormH1_dirichletGreenOp_eq hcoeff hcoercive
       (TauCeti.PDE.dirichletForcing (mu := μD) (Omega := D) f) v).trans
       (TauCeti.PDE.dirichletForcing_apply_eq_setIntegral (mu := μD) (Omega := D) f v))
 theorem eq_ellipticL2SolutionOp_of_isWeakSolutionDirichlet
@@ -150,16 +158,14 @@ theorem injective_ellipticL2SolutionOp :
     f₁).energyFormH1_eq_dirichletForcing v
   have h₂ := (isWeakSolutionDirichlet_ellipticL2SolutionOp hcoeff hcoercive
     f₂).energyFormH1_eq_dirichletForcing v
-  exact h₁.symm.trans ((congrArg (fun u : TauCeti.W1p0 μD D 2 ↦
-    TauCeti.PDE.energyFormH1 (mu := μD) (Omega := D) a b c (u : TauCeti.W1p μD D 2)
-      (v : TauCeti.W1p μD D 2)) hG).trans h₂)
+  exact h₁.symm.trans ((congrArg (fun u : TauCeti.W1p0 μD D 2 ↦ TauCeti.PDE.energyFormH1
+    (mu := μD) (Omega := D) a b c (u : TauCeti.W1p μD D 2) (v : TauCeti.W1p μD D 2)) hG).trans h₂)
 theorem norm_ellipticL2SolutionOp_le :
     ‖ellipticL2SolutionOp hcoeff hcoercive‖ ≤ ‖dirichletGreenOp hcoeff hcoercive‖ :=
   ContinuousLinearMap.opNorm_le_bound _
     (ContinuousLinearMap.opNorm_nonneg (dirichletGreenOp hcoeff hcoercive)) fun f ↦
-      ((dirichletGreenOp hcoeff hcoercive).le_opNorm _).trans
-        (mul_le_mul_of_nonneg_left (TauCeti.PDE.norm_dirichletForcing_le f)
-          (ContinuousLinearMap.opNorm_nonneg (dirichletGreenOp hcoeff hcoercive)))
+      ((dirichletGreenOp hcoeff hcoercive).le_opNorm _).trans (mul_le_mul_of_nonneg_left
+        (TauCeti.PDE.norm_dirichletForcing_le f) (ContinuousLinearMap.opNorm_nonneg _))
 theorem norm_ellipticL2SolutionOp_le_inv_of_lower {C : ℝ} (hC : 0 < C)
     (hlower : ∀ w : TauCeti.W1p0 μD D 2, C * ‖w‖ ^ 2 ≤ TauCeti.PDE.energyFormH1 (mu := μD)
       (Omega := D) a b c (w : TauCeti.W1p μD D 2) (w : TauCeti.W1p μD D 2)) :
@@ -167,8 +173,25 @@ theorem norm_ellipticL2SolutionOp_le_inv_of_lower {C : ℝ} (hC : 0 < C)
   ContinuousLinearMap.opNorm_le_bound _ (inv_nonneg.mpr hC.le) fun f ↦
     (TauCeti.PDE.norm_le_of_isWeakSolutionDirichlet hC hlower
       (isWeakSolutionDirichlet_ellipticL2SolutionOp hcoeff hcoercive f)).trans_eq
-      (div_eq_inv_mul ‖f‖ C)
+      (div_eq_inv_mul _ C)
 end SolutionOp
+private lemma exists_green_var_and_inj_of_exists {ι : Type*} [Fintype ι]
+    (μD : Measure (EuclideanSpace ℝ ι)) [μD.IsAddHaarMeasure] (D : Opens (EuclideanSpace ℝ ι))
+    {a : EuclideanSpace ℝ ι → Matrix ι ι ℝ} {b : EuclideanSpace ℝ ι → EuclideanSpace ℝ ι}
+    {c : EuclideanSpace ℝ ι → ℝ}
+    (hLap : ∃ hcoeff : MemLp (fun x ↦ TauCeti.PDE.energyIntegrand (a x) (b x) (c x)) ⊤
+          (μD.restrict (D : Set (EuclideanSpace ℝ ι))),
+        IsCoercive (TauCeti.PDE.energyFormH1L0 (mu := μD) (Omega := D) hcoeff)) :
+    ∃ G : StrongDual ℝ (TauCeti.W1p0 μD D 2) →L[ℝ] TauCeti.W1p0 μD D 2,
+      (∀ (ℓ : StrongDual ℝ (TauCeti.W1p0 μD D 2)) (v : TauCeti.W1p0 μD D 2),
+        TauCeti.PDE.energyFormH1 (mu := μD) (Omega := D) a b c
+          (G ℓ : TauCeti.W1p μD D 2) (v : TauCeti.W1p μD D 2) = ℓ v) ∧
+      ∀ f : Lp ℝ 2 (μD.restrict (D : Set (EuclideanSpace ℝ ι))),
+        f ≠ 0 → G (dirichletForcingL μD D f) ≠ 0 := by
+  obtain ⟨hc, hco⟩ := hLap
+  exact ⟨dirichletGreenOp hc hco, fun ℓ v ↦ energyFormH1_dirichletGreenOp_eq hc hco ℓ v,
+    fun f hf h0 ↦ hf <| injective_ellipticL2SolutionOp hc hco <|
+      (ellipticL2SolutionOp_apply hc hco f).trans (h0.trans (map_zero _).symm)⟩
 end Operator
 section Coercivity
 attribute [local instance] TauCeti.PDE.instSeminormedAddCommGroupW1p TauCeti.PDE.instNormedSpaceW1p
@@ -184,8 +207,8 @@ private lemma exists_nonneg_bounded_ae_eq {α : Type*} [MeasurableSpace α] {ν 
     fun _ _ ↦ le_min (le_max_right _ _) ENNReal.toReal_nonneg, fun x _ ↦ ?_, ?_⟩
   · rw [Real.norm_of_nonneg (le_min (le_max_right _ _) ENNReal.toReal_nonneg)]
     exact min_le_right _ _
-  · filter_upwards [ae_restrict_mem hs,
-      ae_le_eLpNormEssSup (f := q) (μ := ν.restrict s)] with x hx h
+  · filter_upwards [ae_restrict_mem hs, ae_le_eLpNormEssSup (f := q) (μ := ν.restrict s)]
+      with x hx h
     have hqx : q x ≤ M := (le_abs_self (q x)).trans
       (by simpa only [Real.norm_eq_abs, toReal_eNorm] using ENNReal.toReal_mono htop.ne h)
     rw [max_eq_left (hq_nn x hx), min_eq_left hqx]
@@ -200,10 +223,9 @@ private lemma isCoercive_energyFormH1L0_of_ae_eq {ι : Type*} [Fintype ι]
         (μD.restrict (D : Set (EuclideanSpace ℝ ι))),
       IsCoercive (TauCeti.PDE.energyFormH1L0 (mu := μD) (Omega := D) h₂) := by
   have h₂ : MemLp (fun x ↦ TauCeti.PDE.energyIntegrand (a x) (b x) (c₂ x)) ⊤
-      (μD.restrict (D : Set (EuclideanSpace ℝ ι))) :=
-    h₁.ae_eq (hc.mono fun x hx ↦ by
-      change TauCeti.PDE.energyIntegrand (a x) (b x) (c₁ x) =
-        TauCeti.PDE.energyIntegrand (a x) (b x) (c₂ x); rw [hx])
+      (μD.restrict (D : Set (EuclideanSpace ℝ ι))) := h₁.ae_eq (hc.mono fun x hx ↦ by
+    change TauCeti.PDE.energyIntegrand (a x) (b x) (c₁ x) =
+      TauCeti.PDE.energyIntegrand (a x) (b x) (c₂ x); rw [hx])
   rcases hc₁ with ⟨C, hC, hlow⟩; refine ⟨h₂, C, hC, fun w ↦ (hlow w).trans_eq ?_⟩
   rw [TauCeti.PDE.energyFormH1L0_apply, TauCeti.PDE.energyFormH1L0_apply,
     TauCeti.PDE.energyFormH1_def, TauCeti.PDE.energyFormH1_def]
@@ -276,9 +298,8 @@ theorem hasCompactSupport_scaledMollifier (hδ : 0 < δ) (hsupp : HasCompactSupp
   have hsub : Function.support (scaledMollifier ρ δ) ⊆ Metric.closedBall 0 (δ * max R 0) := by
     intro x hx; rw [Function.mem_support, scaledMollifier_apply] at hx
     have hρx := hR (subset_tsupport ρ (Function.mem_support.mpr (right_ne_zero_of_mul hx)))
-    rw [Metric.mem_closedBall, dist_zero_right, norm_smul,
-      Real.norm_of_nonneg (inv_nonneg.mpr hδ.le)] at hρx
-    rw [Metric.mem_closedBall, dist_zero_right]
+    rw [Metric.mem_closedBall, dist_zero_right, norm_smul, Real.norm_of_nonneg (inv_nonneg.mpr
+      hδ.le)] at hρx; rw [Metric.mem_closedBall, dist_zero_right]
     exact ((inv_mul_le_iff₀ hδ).mp hρx).trans (mul_le_mul_of_nonneg_left (le_max_left R 0) hδ.le)
   exact (isCompact_closedBall (0 : EuclideanSpace ℝ (Fin m)) (δ * max R 0)).of_isClosed_subset
     isClosed_closure (closure_minimal hsub Metric.isClosed_closedBall)
@@ -287,10 +308,8 @@ theorem integral_scaledMollifier (ρ : EuclideanSpace ℝ (Fin m) → ℝ) (hδ 
     (∫ x, scaledMollifier ρ δ x ∂μD) = ∫ x, ρ x ∂μD := by
   simp_rw [scaledMollifier_apply, integral_const_mul]
   rw [μD.integral_comp_smul_of_nonneg ρ δ⁻¹ (hR := inv_nonneg.mpr hδ.le), finrank_euclideanSpace,
-    Fintype.card_fin, smul_eq_mul, ← mul_assoc]
-  have hc : δ ^ (-(m : ℤ)) * ((δ⁻¹ ^ m)⁻¹ : ℝ) = 1 := by
-    rw [inv_pow, inv_inv, zpow_neg, zpow_natCast, inv_mul_cancel₀ (pow_ne_zero m hδ.ne')]
-  rw [hc, one_mul]
+    Fintype.card_fin, smul_eq_mul, ← mul_assoc, show δ ^ (-(m : ℤ)) * ((δ⁻¹ ^ m)⁻¹ : ℝ) = 1 by
+    rw [inv_pow, inv_inv, zpow_neg, zpow_natCast, inv_mul_cancel₀ (pow_ne_zero m hδ.ne')], one_mul]
 theorem integral_scaledMollifier_eq_one (hδ : 0 < δ) (hInt : ∫ x, ρ x ∂μD = 1) :
     (∫ x, scaledMollifier ρ δ x ∂μD) = 1 := (integral_scaledMollifier μD ρ hδ).trans hInt
 /-- Interior margin set $\mathsf{D}_\delta = \{x \mid \overline{B}(x, \delta) \subseteq D\}$. -/
@@ -419,13 +438,14 @@ def ellipticTargetOp (Ho : Type*) [NormedAddCommGroup Ho] [InnerProductSpace ℝ
     ℓ (G (localizedSourceProfile μD D hδ hρ hsupp (ξ j))) • coordProj Ho d j) U = _
   rw [FunLike.coe_sum, Finset.sum_apply]; exact Finset.sum_congr rfl fun j _ ↦ by
     simp only [Pi.smul_apply, FunLike.coe_smul, coordProj_apply]
-
 section RepSystem
 variable [NormedAddCommGroup Ho] [InnerProductSpace ℝ Ho] [CompleteSpace Ho]
   [NormedAddCommGroup H] [InnerProductSpace ℝ H] [CompleteSpace H]
   [NormedAddCommGroup V₂] [NormedSpace ℝ V₂]
 /-- Fixed-center elliptic `RepresentationSystem` $(\mathcal{S}_1, \mathcal{S}_2, J)$ for the
-localized-mollifier elliptic model (cf. Example 3.4 of `SIMA__11_.tex`, `arXiv:2602.03330v2`). -/
+deterministic-center localized-mollifier specialization (see Part 5 below for the abstract
+$E \hookrightarrow H^{-1}(\mathsf{D})$ system $\mathcal{S} = (S_Y G, S_X G)$ of Example 3.4 in
+`SIMA__11_.tex`, `arXiv:2602.03330v2`). -/
 def ellipticRepSystem (ξ : Fin d → EuclideanSpace ℝ (Fin m)) (α : Fin d → ℝ)
     (Φ : ∀ _ : Fin d, Ho →L[ℝ] V₂) (J : V₂ →L[ℝ] StrongDual ℝ H) :
     RepresentationSystem Ho H V₂ d :=
@@ -480,9 +500,8 @@ private lemma ker_evalAuxOp_eq_bot_iff_ker_covOp_auxOut {Ω Ho H V₂ : Type*} [
     rw [HilbertSchmidtOp.norm_rankOne, mul_eq_zero] at hn
     exact norm_eq_zero.mp (hn.resolve_right (norm_ne_zero_iff.mpr hy))
   · change evalAuxOp μ sys A xi0 T = 0 at hT
-    have hae : ∀ᵐ ω ∂μ, T.toContinuousLinearMap (X ω) = 0 := by
-      filter_upwards [evalAuxOp_ae μ sys A xi0 T, hT ▸ Lp.coeFn_zero Ho 2 μ] with _ h1 h2
-      exact h1.symm.trans h2
+    have hae : ∀ᵐ ω ∂μ, T.toContinuousLinearMap (X ω) = 0 := (evalAuxOp_ae μ sys A xi0 T).mp <|
+      (hT ▸ Lp.coeFn_zero Ho 2 μ).mono fun _ h2 h1 ↦ h1.symm.trans h2
     have hAdj : T.toContinuousLinearMap.adjoint = 0 := by
       refine ContinuousLinearMap.ext fun y ↦ (Submodule.eq_bot_iff _).mp hker _ ?_
       change MeasureTheory.covOp μ X (T.toContinuousLinearMap.adjoint y) = 0
@@ -524,7 +543,9 @@ theorem ellipticAuxCovOp_eq_comp (A : SourceSpace Ω Ho μ d) :
   dsimp only [ellipticAuxCovOp]
   rw [auxOut_def, add_zero, MeasureTheory.covOp_compLp, RepresentationSystem.auxOp_def,
     ellipticRepSystem_J, ellipticRepSystem_S₂]
-/-- **Envelope Extremal Principle for the elliptic Dirichlet model** (cf. Example 3.4 of
+/-- **Envelope Extremal Principle for the deterministic-center localized-mollifier specialization**
+(see `ellipticAbstract_envelope_extremal_principle` and `ellipticAbstract_sup_eq_of_mem_closure`
+for the abstract $E \hookrightarrow H^{-1}(\mathsf{D})$ formulation of Example 3.4 in
 `SIMA__11_.tex`, `arXiv:2602.03330v2`). -/
 theorem elliptic_envelope_extremal_principle [SeparableSpace Ho]
     {𝒜 : Set (SourceSpace Ω Ho μ d)} {A : SourceSpace Ω Ho μ d}
@@ -620,7 +641,8 @@ theorem elliptic_coord_minNorm_minimizer_eq_moorePenrose {ιo ιH : Type*}
       IsCostMinimizer μ sys A 0 T₀ ∧ (∀ T, IsCostMinimizer μ sys A 0 T → ‖T₀‖ ≤ ‖T‖) ∧
         HilbertSchmidtOp.matrixEquiv (hilbertBasis bH) bHo T₀ =
           (coordCovOp μ sys A 0 bHo bH).moorePenrose hClosed (coordRHS μ sys A 0 bHo bH) := by
-  intro sys; obtain ⟨T₀, ⟨hmin, hminNorm⟩, huniq⟩ :=
+  intro sys
+  obtain ⟨T₀, ⟨hmin, hminNorm⟩, huniq⟩ :=
     existsUnique_minNorm_minimizer_of_mem_range μ sys A 0 hrange
   exact ⟨T₀, ⟨hmin, hminNorm,
     coord_minNorm_minimizer_eq_moorePenrose μ sys A 0 bHo bH hClosed hmin hminNorm⟩,
@@ -630,7 +652,6 @@ end ExtremalAndMinimizer
 section WindowedMinimizer
 attribute [local instance] TauCeti.W1p0.instNormedAddCommGroup
 open scoped InnerProductSpace.StrongDual
-
 /-- Windowed specialization $\mathbb{H}_o = L^2([t_1, t_2]; \mathbb{R})$ with $t_1 < t_2$,
 deriving `[Nontrivial Ho]` internally for full uniqueness equivalence
 ($\iff \ker K_A^{XX} = \{0\}$). -/
@@ -664,31 +685,19 @@ theorem elliptic_minimizer_normalEq_and_uniqueness_window {Ω H V₂ : Type*} [M
     have he₀ : ‖e₀‖ ^ 2 = t₂ - t₁ := by
       rw [← real_inner_self_eq_norm_sq, L2.inner_def]
       have hae : (∫ t, ⟪e₀ t, e₀ t⟫_ℝ ∂volume.restrict (Set.Icc t₁ t₂)) =
-          ∫ _ in Set.Icc t₁ t₂, (1 : ℝ) :=
-        integral_congr_ae (hm.coeFn_toLp.mono fun t ht' ↦ by
-          change ⟪e₀ t, e₀ t⟫_ℝ = 1; rw [ht']; simp)
+          ∫ _ in Set.Icc t₁ t₂, (1 : ℝ) := integral_congr_ae (hm.coeFn_toLp.mono fun t ht' ↦ by
+        change ⟪e₀ t, e₀ t⟫_ℝ = 1; rw [ht']; simp)
       rw [hae, setIntegral_const, smul_eq_mul, mul_one, Real.volume_real_Icc_of_le ht.le]
-    refine ⟨⟨e₀, 0, fun h0 ↦ ?_⟩⟩
-    rw [h0, norm_zero] at he₀; linarith
+    refine ⟨⟨e₀, 0, fun h0 ↦ ?_⟩⟩; rw [h0, norm_zero] at he₀; linarith
   intro sys
   have hbase := elliptic_minimizer_normalEq_and_uniqueness μ μD D G ℓ hδ hρ hsupp ξ α Φ J hA T₀
-  exact ⟨hbase.1, hbase.2.1, fun hnorm ↦
-    ⟨(hbase.2.2 hnorm).1, elliptic_minimizer_unique_iff_auxCovOp_ker_eq_bot
-      μ μD D G ℓ hδ hρ hsupp ξ α Φ J A hnorm⟩⟩
+  exact ⟨hbase.1, hbase.2.1, fun hnorm ↦ ⟨(hbase.2.2 hnorm).1,
+    elliptic_minimizer_unique_iff_auxCovOp_ker_eq_bot μ μD D G ℓ hδ hρ hsupp ξ α Φ J A hnorm⟩⟩
 end WindowedMinimizer
 end ObservableAndRepresentation
 
 /-! ### Part 4: Counterexample for random ($\omega$-dependent) centers -/
 section SourceErrataCounterexample
-private lemma isCoercive_to_w1p0Normed {ι : Type*} [Fintype ι]
-    (μD : Measure (EuclideanSpace ℝ ι)) [μD.IsAddHaarMeasure] (D : Opens (EuclideanSpace ℝ ι))
-    (a : EuclideanSpace ℝ ι → Matrix ι ι ℝ) (b : EuclideanSpace ℝ ι → EuclideanSpace ℝ ι)
-    (c : EuclideanSpace ℝ ι → ℝ) (hcoeff : MemLp (fun x ↦ TauCeti.PDE.energyIntegrand (a x) (b x)
-      (c x)) ⊤ (μD.restrict (D : Set (EuclideanSpace ℝ ι))))
-    (h : IsCoercive (TauCeti.PDE.energyFormH1L0 (mu := μD) (Omega := D) hcoeff)) :
-    @IsCoercive (TauCeti.W1p0 μD D 2) TauCeti.W1p0.instNormedAddCommGroup.toSeminormedAddCommGroup
-      TauCeti.W1p0.instInnerProductSpace.toNormedSpace
-      (TauCeti.PDE.energyFormH1L0 (mu := μD) (Omega := D) hcoeff) := h
 attribute [local instance] TauCeti.W1p0.instNormedAddCommGroup TauCeti.W1p0.instInnerProductSpace
 private lemma errata_laplacian_coercive (D : Opens (EuclideanSpace ℝ (Fin 1)))
     (hD : Bornology.IsBounded (D : Set (EuclideanSpace ℝ (Fin 1)))) :
@@ -697,9 +706,8 @@ private lemma errata_laplacian_coercive (D : Opens (EuclideanSpace ℝ (Fin 1)))
         ((0 : EuclideanSpace ℝ (Fin 1) → EuclideanSpace ℝ (Fin 1)) x)
         ((0 : EuclideanSpace ℝ (Fin 1) → ℝ) x)) ⊤
         (volume.restrict (D : Set (EuclideanSpace ℝ (Fin 1)))),
-      IsCoercive (TauCeti.PDE.energyFormH1L0 (mu := volume) (Omega := D) hcoeff) := by
-  obtain ⟨hc, h0⟩ := TauCeti.PDE.exists_isCoercive_laplacian_of_isBounded (n := 0) (Omega := D) hD
-  exact ⟨hc, isCoercive_to_w1p0Normed volume D (fun _ ↦ 1) 0 0 hc h0⟩
+      IsCoercive (TauCeti.PDE.energyFormH1L0 (mu := volume) (Omega := D) hcoeff) :=
+  TauCeti.PDE.exists_isCoercive_laplacian_of_isBounded (n := 0) (Omega := D) hD
 private lemma exists_strongDual_zero_and_pos {V : Type*} [NormedAddCommGroup V]
     [InnerProductSpace ℝ V] {vp vm : V} (hvm : vm ≠ 0) (hind : ∀ c : ℝ, vp ≠ c • vm) :
     ∃ ℓ : StrongDual ℝ V, ℓ vm = 0 ∧ 0 < ℓ vp := by
@@ -715,27 +723,27 @@ private lemma exists_strongDual_zero_and_pos {V : Type*} [NormedAddCommGroup V]
   exact ⟨innerSL ℝ w, horth, hpos⟩
 private abbrev boolHalf : Measure Bool := (2 : ℝ≥0∞)⁻¹ • Measure.count
 private lemma isProbabilityMeasure_bool_half : IsProbabilityMeasure boolHalf := ⟨by
-  rw [smul_apply, smul_eq_mul, Measure.count_apply_finite Set.univ Set.finite_univ,
-    Set.Finite.toFinset_univ, Finset.card_univ]
-  exact ENNReal.inv_mul_cancel (by norm_num) (by norm_num)⟩
+  rw [smul_apply, smul_eq_mul, Measure.count_apply_finite _ Set.finite_univ,
+    Set.Finite.toFinset_univ, Finset.card_univ]; exact ENNReal.inv_mul_cancel (by norm_num)
+    (by norm_num)⟩
 private lemma memLp_bool_half {G : Type*} [NormedAddCommGroup G] (f : Bool → G) :
-    MemLp f 2 boolHalf := by
-  have := isProbabilityMeasure_bool_half; exact (memLp_top_of_bound (by fun_prop)
+    MemLp f 2 boolHalf :=
+  have := isProbabilityMeasure_bool_half; (memLp_top_of_bound (by fun_prop)
     (max ‖f false‖ ‖f true‖) (Eventually.of_forall fun b ↦ by cases b <;> simp)).mono_exponent
     le_top
 private lemma ae_all_bool_half {p : Bool → Prop} (h : ∀ᵐ ω ∂boolHalf, p ω) (ω : Bool) : p ω := by
   by_contra hnot; have hc0 : (2 : ℝ≥0∞)⁻¹ ≠ 0 := ENNReal.inv_ne_zero.mpr (by norm_num)
   have h1 : boolHalf {ω} = (2 : ℝ≥0∞)⁻¹ := by
     rw [boolHalf, smul_apply, smul_eq_mul, Measure.count_singleton, mul_one]
-  exact hc0 (le_antisymm (ae_iff.mp h ▸
-    le_of_eq_of_le h1.symm (measure_mono (Set.singleton_subset_iff.mpr hnot))) zero_le)
+  exact hc0 (le_antisymm (ae_iff.mp h ▸ le_of_eq_of_le h1.symm
+    (measure_mono (Set.singleton_subset_iff.mpr hnot))) zero_le)
 private lemma integral_bool_half (g : Bool → ℝ) :
     (∫ b : Bool, g b ∂boolHalf) = (1 / 2 : ℝ) * g false + (1 / 2 : ℝ) * g true := by
   have := isProbabilityMeasure_bool_half
-  rw [integral_fintype (μ := boolHalf) Integrable.of_finite, Fintype.sum_bool, add_comm]
   have hμ (b : Bool) : boolHalf.real {b} = 1 / 2 := by
     rw [measureReal_def, boolHalf, smul_apply, smul_eq_mul, Measure.count_singleton, mul_one,
       ENNReal.toReal_inv]; norm_num
+  rw [integral_fintype (μ := boolHalf) Integrable.of_finite, Fintype.sum_bool, add_comm]
   simp only [hμ, smul_eq_mul]
 private lemma bool_random_center_risk_gap {Ho : Type*}
     [NormedAddCommGroup Ho] [InnerProductSpace ℝ Ho] [CompleteSpace Ho]
@@ -754,12 +762,11 @@ private lemma bool_random_center_risk_gap {Ho : Type*}
         A' ∈ stabilitySet boolHalf A {A, A'} ∧
         (∫ ω, ‖ellipticObservable μD D G ℓ hδ hρ hsupp ξ A ω‖ ^ 2 ∂boolHalf) <
           ∫ ω, ‖ellipticObservable μD D G ℓ hδ hρ hsupp ξ A' ω‖ ^ 2 ∂boolHalf := by
-  intro ξ; let cp : ℝ := ℓ (G (localizedSourceProfile μD D hδ hρ hsupp pp))
-  let u₀ : WithLp 2 (Fin 1 → Ho) := coordEmbed Ho 1 0 e₀
+  intro ξ; let cp := ℓ (G (localizedSourceProfile μD D hδ hρ hsupp pp))
+  let u₀ := coordEmbed Ho 1 0 e₀
   let fA : Bool → WithLp 2 (Fin 1 → Ho) := fun ω ↦ cond ω 0 u₀
   let fA' : Bool → WithLp 2 (Fin 1 → Ho) := fun ω ↦ cond ω u₀ 0
-  let A : SourceSpace Bool Ho boolHalf 1 := (memLp_bool_half fA).toLp fA
-  let A' : SourceSpace Bool Ho boolHalf 1 := (memLp_bool_half fA').toLp fA'
+  let A := (memLp_bool_half fA).toLp fA; let A' := (memLp_bool_half fA').toLp fA'
   have hA : ∀ ω, A ω = fA ω := ae_all_bool_half (MemLp.coeFn_toLp _)
   have hA' : ∀ ω, A' ω = fA' ω := ae_all_bool_half (MemLp.coeFn_toLp _)
   have hcov : MeasureTheory.covOp boolHalf A' = MeasureTheory.covOp boolHalf A := by
@@ -771,7 +778,7 @@ private lemma bool_random_center_risk_gap {Ho : Type*}
       ellipticObservable μD D G ℓ hδ hρ hsupp ξ B ω =
         ℓ (G (localizedSourceProfile μD D hδ hρ hsupp (cond ω pp pm))) • B ω 0 :=
     (ellipticObservable_apply μD D G ℓ hδ hρ hsupp ξ B ω).trans (Fin.sum_univ_one _)
-  have hFA : ∀ ω, ellipticObservable μD D G ℓ hδ hρ hsupp ξ A ω = 0 := fun ω ↦ by
+  have hFA (ω) : ellipticObservable μD D G ℓ hδ hρ hsupp ξ A ω = 0 := by
     rw [hobs, hA]; cases ω <;> simp [fA, hℓ_neg]
   have hFA'_f : ellipticObservable μD D G ℓ hδ hρ hsupp ξ A' false = 0 := by
     rw [hobs, hA']; simp [fA']
@@ -781,8 +788,7 @@ private lemma bool_random_center_risk_gap {Ho : Type*}
   have hrA : (∫ ω, ‖ellipticObservable μD D G ℓ hδ hρ hsupp ξ A ω‖ ^ 2 ∂boolHalf) = 0 := by
     rw [integral_bool_half, hFA false, hFA true, norm_zero]; ring
   have hrA' : (∫ ω, ‖ellipticObservable μD D G ℓ hδ hρ hsupp ξ A' ω‖ ^ 2 ∂boolHalf) =
-      (1 / 2 : ℝ) * cp ^ 2 := by
-    rw [integral_bool_half, hFA'_f, hFA'_t, norm_zero]; ring
+      (1 / 2 : ℝ) * cp ^ 2 := by rw [integral_bool_half, hFA'_f, hFA'_t, norm_zero]; ring
   exact ⟨A, A', hcov, (mem_stabilitySet_iff boolHalf).mpr ⟨Or.inr rfl, fun _ ↦ by rw [hcov]⟩,
     by linarith [hrA, hrA', mul_pos (by norm_num : (0 : ℝ) < 1 / 2) (sq_pos_of_pos hℓ_pos)]⟩
 private lemma errata_bump_profiles (D : Opens (EuclideanSpace ℝ (Fin 1)))
@@ -798,8 +804,7 @@ private lemma errata_bump_profiles (D : Opens (EuclideanSpace ℝ (Fin 1)))
   intro hδ pp pm
   let b0 : ContDiffBump (0 : EuclideanSpace ℝ (Fin 1)) :=
     { rIn := 1 / 2, rOut := 1, rIn_pos := by norm_num, rIn_lt_rOut := by norm_num }
-  let ρ : EuclideanSpace ℝ (Fin 1) → ℝ := b0.normed volume
-  have hρ : Continuous ρ := b0.continuous_normed
+  let ρ := b0.normed volume; have hρ : Continuous ρ := b0.continuous_normed
   have hsupp : HasCompactSupport ρ := b0.hasCompactSupport_normed
   have hball : tsupport ρ ⊆ Metric.closedBall 0 1 := b0.tsupport_normed_eq.le
   have hInt : (∫ x, ρ x) = 1 := b0.integral_normed
@@ -838,20 +843,21 @@ private lemma errata_bump_profiles (D : Opens (EuclideanSpace ℝ (Fin 1)))
   have hind : ∀ c : ℝ, g pp ≠ c • g pm := fun c hc ↦ hg_ne true (inner_self_eq_zero.mp <| by
     conv_rhs => rw [← mul_zero c, ← horth]
     rw [← inner_smul_right, ← hc]; rfl)
-  exact ⟨ρ, hρ, hsupp, b0.contDiff_normed, hball, hInt, hξ, hg_ne true, hg_ne false, hind,
-    linearIndependent_fin2.mpr ⟨hg_ne false, fun c hc ↦ hind c hc.symm⟩⟩
+  refine ⟨ρ, hρ, hsupp, b0.contDiff_normed, hball, hInt, hξ, ?_, ?_, hind, ?_⟩
+  · simpa only [Bool.cond_true] using hg_ne true
+  · simpa only [Bool.cond_false] using hg_ne false
+  · have hpm_ne : ![g pp, g pm] 1 ≠ 0 := by
+      change g pm ≠ 0; simpa only [Bool.cond_false] using hg_ne false
+    exact linearIndependent_fin2.mpr ⟨hpm_ne, fun c hc ↦ hind c hc.symm⟩
 private lemma errata_unit_L2_Icc :
     SeparableSpace (Lp ℝ 2 (volume.restrict (Set.Icc (0 : ℝ) 1))) ∧
       ∃ e₀ : Lp ℝ 2 (volume.restrict (Set.Icc (0 : ℝ) 1)), ‖e₀‖ ^ 2 = 1 := by
   let : Fact ((2 : ℝ≥0∞) ≠ ⊤) := ⟨ENNReal.ofNat_ne_top⟩
   have hm : MemLp (fun _ : ℝ ↦ (1 : ℝ)) 2 (volume.restrict (Set.Icc (0 : ℝ) 1)) := memLp_const 1
-  let e₀ : Lp ℝ 2 (volume.restrict (Set.Icc (0 : ℝ) 1)) := hm.toLp (fun _ : ℝ ↦ (1 : ℝ))
-  refine ⟨inferInstance, e₀, ?_⟩; rw [← real_inner_self_eq_norm_sq, L2.inner_def]
-  have hae : (∫ t, ⟪e₀ t, e₀ t⟫_ℝ ∂volume.restrict (Set.Icc (0 : ℝ) 1)) =
-      ∫ _ in Set.Icc (0 : ℝ) 1, (1 : ℝ) :=
-    integral_congr_ae (hm.coeFn_toLp.mono fun t ht ↦ by change ⟪e₀ t, e₀ t⟫_ℝ = 1; rw [ht]; simp)
-  rw [hae, setIntegral_const, smul_eq_mul, mul_one, Real.volume_real_Icc_of_le zero_le_one]
-  norm_num
+  let e₀ : Lp ℝ 2 (volume.restrict (Set.Icc (0 : ℝ) 1)) := hm.toLp _
+  refine ⟨inferInstance, e₀, ?_⟩; rw [← real_inner_self_eq_norm_sq, L2.inner_def,
+    integral_congr_ae (hm.coeFn_toLp.mono fun t ht ↦ by change ⟪e₀ t, e₀ t⟫_ℝ = 1; rw [ht]; simp),
+    setIntegral_const, smul_eq_mul, mul_one, Real.volume_real_Icc_of_le zero_le_one]; norm_num
 private lemma exists_counterexample_of_haar (Ho : Type*)
     [NormedAddCommGroup Ho] [InnerProductSpace ℝ Ho] [CompleteSpace Ho]
     (μD : Measure (EuclideanSpace ℝ (Fin 1))) [μD.IsAddHaarMeasure]
@@ -908,8 +914,8 @@ private lemma exists_counterexample_of_haar (Ho : Type*)
   dsimp only [Bool.cond_true, Bool.cond_false]
   exact ⟨isProbabilityMeasure_bool_half, hsep, hsmooth, hball, hInt, hξ, hgp_ne, hlin, hcov,
     hstab, hgap⟩
-/-- Counterexample for $\omega$-dependent localized source centers (v1 Example 3.3, superseded by
-the fixed-operator formulation in Example 3.4 of `arXiv:2602.03330v2`): on
+/-- Counterexample for $\omega$-dependent localized source centers (contrasting with the
+fixed-operator formulation in Example 3.4 of `SIMA__11_.tex`, `arXiv:2602.03330v2`): on
 $\mathsf{D} = B(0, 4) \subset \mathbb{R}^1$ with $-\Delta z = f$ ($q = 0$), normalized smooth bump
 $\rho \in C_c^\infty(\mathbb{R}^1)$, $\delta = 1/2$, uniform $(\mathrm{Bool}, \mu)$, $d = 1$, and
 $\mathbb{H}_o = L^2([0, 1]; \mathbb{R})$, centers $\xi_1(\mathrm{true}) = 1$,
@@ -945,5 +951,528 @@ theorem exists_counterexample_elliptic_random_centers :
     errata_unit_L2_Icc (errata_laplacian_coercive D Metric.isBounded_ball)
     (errata_bump_profiles D rfl)
 end SourceErrataCounterexample
+
+/-! ### Part 5: Abstract forcing space $E \hookrightarrow H^{-1}(\mathsf{D})$ (Example 3.4) -/
+section AbstractEllipticExample
+attribute [local instance] TauCeti.W1p0.instNormedAddCommGroup TauCeti.W1p0.instInnerProductSpace
+open scoped InnerProductSpace.StrongDual
+private lemma comp_compLp {Ω E F G : Type*} [MeasurableSpace Ω] {μ : Measure Ω}
+    [NormedAddCommGroup E] [NormedSpace ℝ E] [NormedAddCommGroup F] [NormedSpace ℝ F]
+    [NormedAddCommGroup G] [NormedSpace ℝ G] (L : F →L[ℝ] G) (M : E →L[ℝ] F) (f : Lp E 2 μ) :
+    L.compLp (M.compLp f) = (L.comp M).compLp f := Lp.ext <| by
+  filter_upwards [L.coeFn_compLp (M.compLp f), M.coeFn_compLp f, (L.comp M).coeFn_compLp f]
+    with ω h1 h2 h3; rw [h1, h2, h3, ContinuousLinearMap.comp_apply]
+private lemma lp_norm_sq_eq_integral {Ω E : Type*} [MeasurableSpace Ω] {μ : Measure Ω}
+    [NormedAddCommGroup E] [InnerProductSpace ℝ E] (f : Lp E 2 μ) :
+    ‖f‖ ^ 2 = ∫ ω, ‖f ω‖ ^ 2 ∂μ := by
+  rw [← real_inner_self_eq_norm_sq, L2.inner_def]
+  exact integral_congr_ae (Eventually.of_forall fun ω ↦ real_inner_self_eq_norm_sq _)
+section AbstractDefs
+variable {Ω Ho H : Type*} [MeasurableSpace Ω] (μ : Measure Ω)
+  [NormedAddCommGroup Ho] [InnerProductSpace ℝ Ho] [NormedAddCommGroup H] [InnerProductSpace ℝ H]
+  {ι : Type*} [Fintype ι] {μD : Measure (EuclideanSpace ℝ ι)} [μD.IsAddHaarMeasure]
+  {D : Opens (EuclideanSpace ℝ ι)} {E : Type*} [NormedAddCommGroup E] [InnerProductSpace ℝ E]
+  (G : StrongDual ℝ (TauCeti.W1p0 μD D 2) →L[ℝ] TauCeti.W1p0 μD D 2)
+  (ιE : E →L[ℝ] StrongDual ℝ (TauCeti.W1p0 μD D 2))
+  (S_Y : TauCeti.W1p0 μD D 2 →L[ℝ] Ho) (S_X : TauCeti.W1p0 μD D 2 →L[ℝ] StrongDual ℝ H)
+/-- Target channel operator $S_Y \circ G \circ \iota_E : E \to_L \mathbb{H}_o$ for Example 3.4 of
+`SIMA__11_.tex` (`arXiv:2602.03330v2`). -/
+def ellipticAbstractTargetOp : E →L[ℝ] Ho := S_Y.comp (G.comp ιE)
+@[simp] theorem ellipticAbstractTargetOp_apply (e : E) :
+    ellipticAbstractTargetOp G ιE S_Y e = S_Y (G (ιE e)) := by rfl
+/-- Auxiliary channel operator $S_X \circ G \circ \iota_E : E \to_L \mathsf{H}^*$ for Example 3.4
+of `SIMA__11_.tex` (`arXiv:2602.03330v2`). -/
+def ellipticAbstractAuxOp : E →L[ℝ] StrongDual ℝ H := S_X.comp (G.comp ιE)
+@[simp] theorem ellipticAbstractAuxOp_apply (e : E) :
+    ellipticAbstractAuxOp G ιE S_X e = S_X (G (ιE e)) := by rfl
+/-- Full system operator $\mathcal{S} := (S_Y G, S_X G) : E \to_L \mathbb{H}_o \times_2
+\mathsf{H}^*$ (precomposed with $\iota_E : E \to_L H^{-1}(\mathsf{D})$). -/
+def ellipticAbstractFullOp : E →L[ℝ] WithLp 2 (Ho × StrongDual ℝ H) := LinearMap.mkContinuous
+  ⟨⟨fun e ↦ WithLp.toLp 2 (S_Y (G (ιE e)), S_X (G (ιE e))),
+    fun _ _ ↦ WithLp.ofLp_injective 2 (Prod.ext (by simp) (by simp))⟩,
+    fun _ _ ↦ WithLp.ofLp_injective 2 (Prod.ext (by simp) (by simp))⟩
+  (‖ellipticAbstractTargetOp G ιE S_Y‖ + ‖ellipticAbstractAuxOp G ιE S_X‖) fun e ↦ by
+    refine (sq_le_sq₀ (norm_nonneg _) (by positivity)).mp ?_; rw [WithLp.prod_norm_sq_eq_of_L2]
+    have h1 := pow_le_pow_left₀ (norm_nonneg _) ((ellipticAbstractTargetOp G ιE S_Y).le_opNorm e) 2
+    have h2 := pow_le_pow_left₀ (norm_nonneg _) ((ellipticAbstractAuxOp G ιE S_X).le_opNorm e) 2
+    have hc : 0 ≤ 2 * (‖ellipticAbstractTargetOp G ιE S_Y‖ * ‖e‖) *
+        (‖ellipticAbstractAuxOp G ιE S_X‖ * ‖e‖) := by positivity
+    change ‖ellipticAbstractTargetOp G ιE S_Y e‖ ^ 2 +
+      ‖ellipticAbstractAuxOp G ιE S_X e‖ ^ 2 ≤ _
+    nlinarith [h1, h2, hc]
+@[simp] theorem ellipticAbstractFullOp_apply (e : E) : ellipticAbstractFullOp G ιE S_Y S_X e =
+    WithLp.toLp 2 (S_Y (G (ιE e)), S_X (G (ιE e))) := by rfl
+/-- Random elliptic weak state $u^A(\omega) = G(\iota_E(A + \xi)(\omega)) \in H^1_0$. -/
+def ellipticRandomState (A ξ : Lp E 2 μ) : Lp (TauCeti.W1p0 μD D 2) 2 μ :=
+  (G.comp ιE).compLp (A + ξ)
+theorem ellipticRandomState_def (A ξ : Lp E 2 μ) :
+    ellipticRandomState μ G ιE A ξ = (G.comp ιE).compLp (A + ξ) := by rfl
+theorem ellipticRandomState_ae (A ξ : Lp E 2 μ) : ∀ᵐ ω ∂μ,
+    ellipticRandomState μ G ιE A ξ ω = G (ιE ((A + ξ) ω)) := (G.comp ιE).coeFn_compLp (A + ξ)
+/-- Induced target observation $Y^A = S_Y u^A \in L^2(\Omega; \mathbb{H}_o)$. -/
+def ellipticAbstractTargetOut (A ξ : Lp E 2 μ) : Lp Ho 2 μ :=
+  S_Y.compLp (ellipticRandomState μ G ιE A ξ)
+theorem ellipticAbstractTargetOut_eq (A ξ : Lp E 2 μ) :
+    ellipticAbstractTargetOut μ G ιE S_Y A ξ = (ellipticAbstractTargetOp G ιE S_Y).compLp (A + ξ) :=
+  by rw [ellipticAbstractTargetOut, ellipticRandomState, ellipticAbstractTargetOp, comp_compLp]
+/-- Induced auxiliary observation $X^A = S_X u^A \in L^2(\Omega; \mathsf{H}^*)$. -/
+def ellipticAbstractAuxOut (A ξ : Lp E 2 μ) : Lp (StrongDual ℝ H) 2 μ :=
+  S_X.compLp (ellipticRandomState μ G ιE A ξ)
+theorem ellipticAbstractAuxOut_eq (A ξ : Lp E 2 μ) :
+    ellipticAbstractAuxOut μ G ιE S_X A ξ = (ellipticAbstractAuxOp G ιE S_X).compLp (A + ξ) := by
+  rw [ellipticAbstractAuxOut, ellipticRandomState, ellipticAbstractAuxOp, comp_compLp]
+/-- Joint observed output $(Y^A, X^A) = \mathcal{S}(A + \xi)$. -/
+def ellipticAbstractJointOut (A ξ : Lp E 2 μ) : Lp (WithLp 2 (Ho × StrongDual ℝ H)) 2 μ :=
+  (ellipticAbstractFullOp G ιE S_Y S_X).compLp (A + ξ)
+theorem ellipticAbstractJointOut_def (A ξ : Lp E 2 μ) : ellipticAbstractJointOut μ G ιE S_Y S_X
+    A ξ = (ellipticAbstractFullOp G ιE S_Y S_X).compLp (A + ξ) := by rfl
+/-- Quadratic reconstruction cost $R_A(T) = \int_\Omega \|Y^A - T(X^A)\|^2 \, d\mu$. -/
+def ellipticAbstractCost [CompleteSpace Ho] [CompleteSpace H] (A ξ : Lp E 2 μ)
+    (T : HilbertSchmidtOp ℝ (StrongDual ℝ H) Ho) : ℝ := ‖ellipticAbstractTargetOut μ G ιE S_Y A ξ -
+  T.toContinuousLinearMap.compLp (ellipticAbstractAuxOut μ G ιE S_X A ξ)‖ ^ 2
+theorem ellipticAbstractCost_def [CompleteSpace Ho] [CompleteSpace H] (A ξ : Lp E 2 μ)
+    (T : HilbertSchmidtOp ℝ (StrongDual ℝ H) Ho) : ellipticAbstractCost μ G ιE S_Y S_X A ξ T =
+      ‖ellipticAbstractTargetOut μ G ιE S_Y A ξ - T.toContinuousLinearMap.compLp
+        (ellipticAbstractAuxOut μ G ιE S_X A ξ)‖ ^ 2 := by rfl
+theorem ellipticAbstractCost_eq_integral [CompleteSpace Ho] [CompleteSpace H] (A ξ : Lp E 2 μ)
+    (T : HilbertSchmidtOp ℝ (StrongDual ℝ H) Ho) : ellipticAbstractCost μ G ιE S_Y S_X A ξ T = ∫ ω,
+      ‖ellipticAbstractTargetOut μ G ιE S_Y A ξ ω -
+        T.toContinuousLinearMap (ellipticAbstractAuxOut μ G ιE S_X A ξ ω)‖ ^ 2 ∂μ := by
+  rw [ellipticAbstractCost, lp_norm_sq_eq_integral]; refine integral_congr_ae ?_
+  filter_upwards [Lp.coeFn_sub (ellipticAbstractTargetOut μ G ιE S_Y A ξ)
+    (T.toContinuousLinearMap.compLp (ellipticAbstractAuxOut μ G ιE S_X A ξ)),
+    T.toContinuousLinearMap.coeFn_compLp _] with ω hsub hcomp; rw [hsub, Pi.sub_apply, hcomp]
+end AbstractDefs
+section ProdL2Helpers
+variable (E Ho : Type*) [NormedAddCommGroup E] [NormedAddCommGroup Ho]
+private lemma separableSpace_withLp_prod [SeparableSpace E] [SeparableSpace Ho] :
+    SeparableSpace (WithLp 2 (E × Ho)) :=
+  (Function.Surjective.denseRange fun p : WithLp 2 (E × Ho) ↦ ⟨WithLp.ofLp p, rfl⟩).separableSpace
+    (continuous_iff_continuousAt.mpr fun x ↦ Metric.continuousAt_iff.mpr fun ε hε ↦
+      ⟨ε / 2, by positivity, fun {y} hy ↦ by
+        have hle : ‖WithLp.toLp 2 (y - x)‖ ^ 2 ≤ (2 * ‖y - x‖) ^ 2 := by
+          rw [WithLp.prod_norm_sq_eq_of_L2]; change ‖(y - x).1‖ ^ 2 + ‖(y - x).2‖ ^ 2 ≤ _
+          nlinarith [norm_fst_le (y - x), norm_snd_le (y - x), norm_nonneg (y - x).1,
+            norm_nonneg (y - x).2, norm_nonneg (y - x)]
+        rw [dist_eq_norm, show WithLp.toLp 2 y - WithLp.toLp 2 x = WithLp.toLp 2 (y - x) from rfl]
+        have hlt : 2 * ‖y - x‖ < ε := by rw [← dist_eq_norm]; linarith
+        linarith [(sq_le_sq₀ (norm_nonneg _) (by positivity)).mp hle]⟩)
+section
+variable [InnerProductSpace ℝ E] [InnerProductSpace ℝ Ho]
+private def inProdE : E →L[ℝ] WithLp 2 (E × Ho) := LinearMap.mkContinuous
+  ⟨⟨fun e ↦ WithLp.toLp 2 (e, 0), fun _ _ ↦ WithLp.ofLp_injective 2 <| by ext <;> simp⟩,
+    fun _ _ ↦ WithLp.ofLp_injective 2 <| by ext <;> simp⟩ 1 fun e ↦ by
+  rw [one_mul, ← sq_le_sq₀ (norm_nonneg _) (norm_nonneg _), WithLp.prod_norm_sq_eq_of_L2]; simp
+private def outProdE : WithLp 2 (E × Ho) →L[ℝ] E :=
+  LinearMap.mkContinuous ⟨⟨fun p ↦ (WithLp.ofLp p).1, fun _ _ ↦ rfl⟩, fun _ _ ↦ rfl⟩ 1
+    fun p ↦ by rw [one_mul, ← sq_le_sq₀ (norm_nonneg _) (norm_nonneg _),
+      WithLp.prod_norm_sq_eq_of_L2]; exact le_add_of_nonneg_right (sq_nonneg _)
+private def inProdHo : Ho →L[ℝ] WithLp 2 (E × Ho) := LinearMap.mkContinuous
+  ⟨⟨fun y ↦ WithLp.toLp 2 (0, y), fun _ _ ↦ WithLp.ofLp_injective 2 <| by ext <;> simp⟩,
+    fun _ _ ↦ WithLp.ofLp_injective 2 <| by ext <;> simp⟩ 1 fun y ↦ by
+  rw [one_mul, ← sq_le_sq₀ (norm_nonneg _) (norm_nonneg _), WithLp.prod_norm_sq_eq_of_L2]; simp
+private lemma inProdE_adjoint [CompleteSpace E] [CompleteSpace Ho] :
+    (inProdE E Ho).adjoint = outProdE E Ho := ContinuousLinearMap.ext fun _ ↦
+  ext_inner_left ℝ fun _ ↦ by
+    rw [ContinuousLinearMap.adjoint_inner_right]
+    dsimp only [inProdE, outProdE, LinearMap.mkContinuous_apply, LinearMap.coe_mk, AddHom.coe_mk]
+    rw [WithLp.prod_inner_apply]; simp
+private lemma compLp_inProdHo_norm {Ω : Type*} [MeasurableSpace Ω] {μ : Measure Ω} (f : Lp Ho 2 μ) :
+    ‖(inProdHo E Ho).compLp f‖ = ‖f‖ := by
+  rw [← sq_eq_sq₀ (norm_nonneg _) (norm_nonneg _), ← real_inner_self_eq_norm_sq,
+    ← real_inner_self_eq_norm_sq, L2.inner_def, L2.inner_def]
+  exact integral_congr_ae <| (inProdHo E Ho).coeFn_compLp f |>.mono fun ω hω ↦ by
+    dsimp only; rw [hω]; change ⟪WithLp.toLp 2 (0, f ω), WithLp.toLp 2 (0, f ω)⟫_ℝ = _; simp
+end
+end ProdL2Helpers
+section AbstractCovarianceAndExtremal
+variable {Ω Ho H : Type*} [MeasurableSpace Ω] (μ : Measure Ω)
+  [NormedAddCommGroup Ho] [InnerProductSpace ℝ Ho] [CompleteSpace Ho]
+  [NormedAddCommGroup H] [InnerProductSpace ℝ H] [CompleteSpace H]
+  {E : Type*} [NormedAddCommGroup E] [InnerProductSpace ℝ E] [CompleteSpace E]
+/-- Standing second-order baseline condition on a forcing family $\mathcal{S} \subseteq
+L^2(\Omega; E)$: $\int_\Omega \xi^U \otimes \xi^U \, d\mu = \Sigma_\xi$ and
+$\int_\Omega U \otimes \xi^U \, d\mu = 0$ in $\mathcal{L}(E)$
+(`SIMA__11_.tex` lines 1398–1411). -/
+def IsAdmissibleForcingBaseline (𝒮 : Set (Lp E 2 μ)) (covξ : E →L[ℝ] E)
+    (ξ : Lp E 2 μ → Lp E 2 μ) : Prop :=
+  ∀ U ∈ 𝒮, MeasureTheory.covOp μ (ξ U) = covξ ∧ MeasureTheory.secondMomentOp μ U (ξ U) = 0
+omit [CompleteSpace E] in
+theorem isAdmissibleForcingBaseline_iff {𝒮 : Set (Lp E 2 μ)} {covξ : E →L[ℝ] E}
+    {ξ : Lp E 2 μ → Lp E 2 μ} : IsAdmissibleForcingBaseline μ 𝒮 covξ ξ ↔
+      ∀ U ∈ 𝒮, MeasureTheory.covOp μ (ξ U) = covξ ∧ MeasureTheory.secondMomentOp μ U (ξ U) = 0 :=
+  Iff.rfl
+/-- Forcing-level covariance stability set $C_{\mathcal{A}}(A) = \{A' \in \mathcal{A} \mid
+\Sigma_{A'} \preceq \Sigma_A\}$ in $L^2(\Omega; E)$. -/
+def forcingStabilitySet (A : Lp E 2 μ) (𝒜 : Set (Lp E 2 μ)) : Set (Lp E 2 μ) :=
+  {A' ∈ 𝒜 | ∀ g : E, ⟪g, MeasureTheory.covOp μ A' g⟫_ℝ ≤ ⟪g, MeasureTheory.covOp μ A g⟫_ℝ}
+omit [CompleteSpace E] in
+@[simp, grind =] theorem mem_forcingStabilitySet_iff {A A' : Lp E 2 μ} {𝒜 : Set (Lp E 2 μ)} :
+    A' ∈ forcingStabilitySet μ A 𝒜 ↔ A' ∈ 𝒜 ∧
+      ∀ g : E, ⟪g, MeasureTheory.covOp μ A' g⟫_ℝ ≤ ⟪g, MeasureTheory.covOp μ A g⟫_ℝ := Iff.rfl
+theorem forcingStabilitySet_eq_covOp_le (A : Lp E 2 μ) (𝒜 : Set (Lp E 2 μ)) :
+    forcingStabilitySet μ A 𝒜 = {A' ∈ 𝒜 | MeasureTheory.covOp μ A' ≤ MeasureTheory.covOp μ A} := by
+  ext A'; simp only [mem_forcingStabilitySet_iff, Set.mem_ofPred_eq, MeasureTheory.covOp_le_iff]
+/-- **Perturbative covariance domination transfer** (`SIMA__11_.tex` lines 1461–1472):
+if $\Sigma_{A'} \preceq \Sigma_A$ in $\mathcal{L}(E)$, then
+$\mathcal{S}\Sigma_{A'}\mathcal{S}^* \preceq \mathcal{S}\Sigma_A\mathcal{S}^*$ and
+$\Sigma_{\mathcal{S}(A')} \preceq \Sigma_{\mathcal{S}(A)}$ for $\mathcal{S} = (S_Y G, S_X G)$. -/
+theorem ellipticAbstract_covOp_transfer
+    {ι : Type*} [Fintype ι] {μD : Measure (EuclideanSpace ℝ ι)} [μD.IsAddHaarMeasure]
+    {D : Opens (EuclideanSpace ℝ ι)}
+    (G : StrongDual ℝ (TauCeti.W1p0 μD D 2) →L[ℝ] TauCeti.W1p0 μD D 2)
+    (ιE : E →L[ℝ] StrongDual ℝ (TauCeti.W1p0 μD D 2))
+    (S_Y : TauCeti.W1p0 μD D 2 →L[ℝ] Ho) (S_X : TauCeti.W1p0 μD D 2 →L[ℝ] StrongDual ℝ H)
+    {A' A : Lp E 2 μ} (hle : MeasureTheory.covOp μ A' ≤ MeasureTheory.covOp μ A) :
+    let 𝒮 := ellipticAbstractFullOp G ιE S_Y S_X
+    𝒮.comp ((MeasureTheory.covOp μ A').comp 𝒮.adjoint) ≤
+        𝒮.comp ((MeasureTheory.covOp μ A).comp 𝒮.adjoint) ∧
+      MeasureTheory.covOp μ (𝒮.compLp A') ≤ MeasureTheory.covOp μ (𝒮.compLp A) := by
+  intro 𝒮; have hcov := MeasureTheory.covOp_compLp_le_of_le μ 𝒮 hle
+  exact ⟨by simpa only [MeasureTheory.covOp_compLp] using hcov, hcov⟩
+/-- **Envelope Extremal Principle for Example 3.4** (`SIMA__11_.tex` lines 1373–1480):
+for an abstract separable forcing space $E \hookrightarrow H^{-1}(\mathsf{D})$,
+$\mathcal{S} = (S_Y G, S_X G)$, and an admissible baseline $\xi$ on $\overline{\mathcal{A}}$,
+$\sup_{A' \in C_{\mathcal{A}}(A)} R_{A'}(T) = R_A(T)$ when $A \in \overline{C_{\mathcal{A}}(A)}$.
+-/
+theorem ellipticAbstract_envelope_extremal_principle
+    [SeparableSpace E] [SeparableSpace Ho]
+    {ι : Type*} [Fintype ι] {μD : Measure (EuclideanSpace ℝ ι)} [μD.IsAddHaarMeasure]
+    {D : Opens (EuclideanSpace ℝ ι)}
+    (G : StrongDual ℝ (TauCeti.W1p0 μD D 2) →L[ℝ] TauCeti.W1p0 μD D 2)
+    (ιE : E →L[ℝ] StrongDual ℝ (TauCeti.W1p0 μD D 2))
+    (S_Y : TauCeti.W1p0 μD D 2 →L[ℝ] Ho) (S_X : TauCeti.W1p0 μD D 2 →L[ℝ] StrongDual ℝ H)
+    {𝒜 : Set (Lp E 2 μ)} {A : Lp E 2 μ} (hA : A ∈ closure (forcingStabilitySet μ A 𝒜))
+    {covξ : E →L[ℝ] E} {ξ : Lp E 2 μ → Lp E 2 μ}
+    (hξ : IsAdmissibleForcingBaseline μ (closure 𝒜) covξ ξ)
+    (T : HilbertSchmidtOp ℝ (StrongDual ℝ H) Ho) :
+    sSup ((fun A' ↦ ellipticAbstractCost μ G ιE S_Y S_X A' (ξ A') T) ''
+        forcingStabilitySet μ A 𝒜) = ellipticAbstractCost μ G ιE S_Y S_X A (ξ A) T := by
+  let P := WithLp 2 (E × Ho); have : SeparableSpace P := separableSpace_withLp_prod E Ho
+  let liftE : E →L[ℝ] WithLp 2 (Fin 1 → P) := (coordEmbed P 1 0).comp (inProdE E Ho)
+  let unliftE : WithLp 2 (Fin 1 → P) →L[ℝ] E := (outProdE E Ho).comp (coordProj P 1 0)
+  have hunlift_lift : unliftE.comp liftE = ContinuousLinearMap.id ℝ E := by
+    ext e; simp [liftE, unliftE]; rfl
+  have hlift_adj : liftE.adjoint = unliftE := by
+    rw [ContinuousLinearMap.adjoint_comp, coordEmbed_adjoint, inProdE_adjoint]
+  let liftS : Lp E 2 μ →L[ℝ] SourceSpace Ω P μ 1 := liftE.compLpL 2 μ
+  let unliftS : SourceSpace Ω P μ 1 →L[ℝ] Lp E 2 μ := unliftE.compLpL 2 μ
+  have hunliftS_liftS (U : Lp E 2 μ) : unliftS (liftS U) = U := by
+    change unliftE.compLp (liftE.compLp U) = U; rw [comp_compLp, hunlift_lift]
+    exact Lp.ext ((ContinuousLinearMap.id ℝ E).coeFn_compLp U)
+  let 𝒜' : Set (SourceSpace Ω P μ 1) := liftS '' 𝒜; let A_t : SourceSpace Ω P μ 1 := liftS A
+  have hquad (V : Lp E 2 μ) (g : WithLp 2 (Fin 1 → P)) : ⟪g, MeasureTheory.covOp μ (liftS V) g⟫_ℝ =
+      ⟪unliftE g, MeasureTheory.covOp μ V (unliftE g)⟫_ℝ := by
+    change ⟪g, MeasureTheory.covOp μ (liftE.compLp V) g⟫_ℝ = _
+    rw [MeasureTheory.covOp_compLp]; dsimp only [ContinuousLinearMap.comp_apply]
+    rw [← ContinuousLinearMap.adjoint_inner_left liftE _ g, hlift_adj]
+  have hstab_eq : stabilitySet μ A_t 𝒜' = liftS '' forcingStabilitySet μ A 𝒜 := by
+    ext U; simp only [mem_stabilitySet_iff, Set.mem_image, 𝒜', A_t]; constructor
+    · rintro ⟨⟨A', hA', rfl⟩, hcov⟩; refine ⟨A', ⟨hA', fun e ↦ ?_⟩, rfl⟩
+      have heq (V : Lp E 2 μ) : ⟪liftE e, MeasureTheory.covOp μ (liftS V) (liftE e)⟫_ℝ =
+          ⟪e, MeasureTheory.covOp μ V e⟫_ℝ := by
+        rw [hquad V (liftE e), show unliftE (liftE e) = e from congrArg (fun f ↦ f e) hunlift_lift]
+      simpa only [heq] using hcov (liftE e)
+    · rintro ⟨A', ⟨hA', hcov⟩, rfl⟩
+      exact ⟨⟨A', hA', rfl⟩, fun g ↦ by rw [hquad A' g, hquad A g]; exact hcov (unliftE g)⟩
+  have hA_t : A_t ∈ closure (stabilitySet μ A_t 𝒜') := by
+    rw [hstab_eq]; exact image_closure_subset_closure_image liftS.continuous ⟨A, hA, rfl⟩
+  let ξ_t : SourceSpace Ω P μ 1 → SourceSpace Ω P μ 1 := fun U ↦ liftS (ξ (unliftS U))
+  let covξ_t : WithLp 2 (Fin 1 → P) →L[ℝ] WithLp 2 (Fin 1 → P) := liftE.comp (covξ.comp unliftE)
+  have hξ_t : IsAdmissibleBaseline μ (closure 𝒜') covξ_t ξ_t := by
+    rw [isAdmissibleBaseline_iff]; intro U hU
+    have hun_mem : unliftS U ∈ closure 𝒜 := by
+      have himg : unliftS '' 𝒜' = 𝒜 := Set.ext fun V ↦ ⟨fun ⟨_, ⟨V', hV', hWV⟩, hW⟩ ↦ by
+        rwa [← hW, ← hWV, hunliftS_liftS], fun hV ↦ ⟨liftS V, ⟨V, hV, rfl⟩, hunliftS_liftS V⟩⟩
+      rw [← himg]; exact image_closure_subset_closure_image unliftS.continuous ⟨U, hU, rfl⟩
+    have hU_eq : liftS (unliftS U) = U := closure_minimal (by
+        rintro _ ⟨V, _, rfl⟩; change liftS (unliftS (liftS V)) = liftS V; rw [hunliftS_liftS])
+      (isClosed_eq (liftS.continuous.comp unliftS.continuous) continuous_id) hU
+    obtain ⟨hcov, hcross⟩ := hξ (unliftS U) hun_mem; refine ⟨?_, ?_⟩
+    · change MeasureTheory.covOp μ (liftE.compLp (ξ (unliftS U))) = covξ_t
+      rw [MeasureTheory.covOp_compLp, hcov, hlift_adj]
+    · rw [← hU_eq]; dsimp only [ξ_t]; rw [hunliftS_liftS]
+      change MeasureTheory.secondMomentOp μ (liftE.compLp _) (liftE.compLp _) = 0
+      rw [MeasureTheory.secondMomentOp_compLp, hcross, ContinuousLinearMap.zero_comp,
+        ContinuousLinearMap.comp_zero]
+  let sys_t : RepresentationSystem P H (StrongDual ℝ H) 1 := RepresentationSystem.canonical
+    ((inProdHo E Ho).comp ((ellipticAbstractTargetOp G ιE S_Y).comp unliftE))
+    ((ellipticAbstractAuxOp G ιE S_X).comp unliftE)
+  let T_t : HilbertSchmidtOp ℝ (StrongDual ℝ H) P := HilbertSchmidtOp.postComp (inProdHo E Ho) T
+  have hcost (V : Lp E 2 μ) : costFunctional μ sys_t (liftS V) (ξ_t (liftS V)) T_t =
+      ellipticAbstractCost μ G ιE S_Y S_X V (ξ V) T := by
+    have hVξ : liftS V + ξ_t (liftS V) = liftS (V + ξ V) := by
+      dsimp only [ξ_t]; rw [hunliftS_liftS, map_add]
+    have hres : residualOut μ sys_t (liftS V) (ξ_t (liftS V)) T_t = (inProdHo E Ho).compLp
+        (ellipticAbstractTargetOut μ G ιE S_Y V (ξ V) -
+          T.toContinuousLinearMap.compLp (ellipticAbstractAuxOut μ G ιE S_X V (ξ V))) := by
+      rw [residualOut_def, targetOut_def, auxOut_def, hVξ, RepresentationSystem.canonical_S₁,
+        RepresentationSystem.canonical_auxOp, HilbertSchmidtOp.toContinuousLinearMap_postComp]
+      change ((inProdHo E Ho).comp ((ellipticAbstractTargetOp G ιE S_Y).comp unliftE)).compLp
+          (liftE.compLp (V + ξ V)) - ((inProdHo E Ho).comp T.toContinuousLinearMap).compLp
+          (((ellipticAbstractAuxOp G ιE S_X).comp unliftE).compLp (liftE.compLp (V + ξ V))) = _
+      repeat rw [comp_compLp]
+      simp only [ContinuousLinearMap.comp_assoc, hunlift_lift, ContinuousLinearMap.comp_id,
+        ← comp_compLp, ← ellipticAbstractTargetOut_eq, ← ellipticAbstractAuxOut_eq]
+      exact (((inProdHo E Ho).compLpₗ 2 μ).map_sub _ _).symm
+    rw [costFunctional_def, hres, compLp_inProdHo_norm]; rfl
+  have himg_eq : (fun A' ↦ ellipticAbstractCost μ G ιE S_Y S_X A' (ξ A') T) '' forcingStabilitySet
+      μ A 𝒜 = (fun U' ↦ costFunctional μ sys_t U' (ξ_t U') T_t) '' stabilitySet μ A_t 𝒜' := by
+    rw [hstab_eq, Set.image_image]; exact Set.image_congr fun V _ ↦ (hcost V).symm
+  rw [himg_eq, ← hcost A]; exact envelope_extremal_principle μ sys_t T_t hA_t hξ_t
+/-- Specialization of `ellipticAbstract_envelope_extremal_principle` when $A \in \mathcal{A}$. -/
+theorem ellipticAbstract_envelope_extremal_principle_of_mem
+    [SeparableSpace E] [SeparableSpace Ho]
+    {ι : Type*} [Fintype ι] {μD : Measure (EuclideanSpace ℝ ι)} [μD.IsAddHaarMeasure]
+    {D : Opens (EuclideanSpace ℝ ι)}
+    (G : StrongDual ℝ (TauCeti.W1p0 μD D 2) →L[ℝ] TauCeti.W1p0 μD D 2)
+    (ιE : E →L[ℝ] StrongDual ℝ (TauCeti.W1p0 μD D 2))
+    (S_Y : TauCeti.W1p0 μD D 2 →L[ℝ] Ho) (S_X : TauCeti.W1p0 μD D 2 →L[ℝ] StrongDual ℝ H)
+    {𝒜 : Set (Lp E 2 μ)} {A : Lp E 2 μ} (hA : A ∈ 𝒜)
+    {covξ : E →L[ℝ] E} {ξ : Lp E 2 μ → Lp E 2 μ}
+    (hξ : IsAdmissibleForcingBaseline μ (closure 𝒜) covξ ξ)
+    (T : HilbertSchmidtOp ℝ (StrongDual ℝ H) Ho) :
+    sSup ((fun A' ↦ ellipticAbstractCost μ G ιE S_Y S_X A' (ξ A') T) ''
+        forcingStabilitySet μ A 𝒜) = ellipticAbstractCost μ G ιE S_Y S_X A (ξ A) T :=
+  ellipticAbstract_envelope_extremal_principle μ G ιE S_Y S_X (subset_closure ⟨hA, fun _ ↦ le_rfl⟩)
+    hξ T
+/-- Verbatim Example 3.4 extremal principle (`SIMA__11_.tex` lines 1456–1479): when
+$A \in \overline{\mathcal{A}}$ and $\Sigma_{A'} \preceq \Sigma_A$ for all $A' \in \mathcal{A}$,
+$C_{\mathcal{A}}(A) = \mathcal{A}$ and $\sup_{A' \in \mathcal{A}} R_{A'}(T) = R_A(T)$. -/
+theorem ellipticAbstract_sup_eq_of_mem_closure
+    [SeparableSpace E] [SeparableSpace Ho]
+    {ι : Type*} [Fintype ι] {μD : Measure (EuclideanSpace ℝ ι)} [μD.IsAddHaarMeasure]
+    {D : Opens (EuclideanSpace ℝ ι)}
+    (G : StrongDual ℝ (TauCeti.W1p0 μD D 2) →L[ℝ] TauCeti.W1p0 μD D 2)
+    (ιE : E →L[ℝ] StrongDual ℝ (TauCeti.W1p0 μD D 2))
+    (S_Y : TauCeti.W1p0 μD D 2 →L[ℝ] Ho) (S_X : TauCeti.W1p0 μD D 2 →L[ℝ] StrongDual ℝ H)
+    {𝒜 : Set (Lp E 2 μ)} {A : Lp E 2 μ} (hA : A ∈ closure 𝒜)
+    (hdom : ∀ A' ∈ 𝒜, MeasureTheory.covOp μ A' ≤ MeasureTheory.covOp μ A)
+    {covξ : E →L[ℝ] E} {ξ : Lp E 2 μ → Lp E 2 μ}
+    (hξ : IsAdmissibleForcingBaseline μ (closure 𝒜) covξ ξ)
+    (T : HilbertSchmidtOp ℝ (StrongDual ℝ H) Ho) :
+    sSup ((fun A' ↦ ellipticAbstractCost μ G ιE S_Y S_X A' (ξ A') T) '' 𝒜) =
+      ellipticAbstractCost μ G ιE S_Y S_X A (ξ A) T := by
+  have hstab : forcingStabilitySet μ A 𝒜 = 𝒜 := by
+    rw [forcingStabilitySet_eq_covOp_le]; ext A'; exact ⟨fun h ↦ h.1, fun h ↦ ⟨h, hdom A' h⟩⟩
+  rw [← hstab]
+  exact ellipticAbstract_envelope_extremal_principle μ G ιE S_Y S_X (by rwa [hstab]) hξ T
+end AbstractCovarianceAndExtremal
+section AbstractWitness
+private lemma abstract_witness_cost_gap {Ω H : Type*} [MeasurableSpace Ω] (μ : Measure Ω)
+    [NormedAddCommGroup H] [InnerProductSpace ℝ H] [CompleteSpace H]
+    {ι : Type*} [Fintype ι] {μD : Measure (EuclideanSpace ℝ ι)} [μD.IsAddHaarMeasure]
+    {D : Opens (EuclideanSpace ℝ ι)} {E : Type*} [NormedAddCommGroup E] [InnerProductSpace ℝ E]
+    [CompleteSpace E] (G : StrongDual ℝ (TauCeti.W1p0 μD D 2) →L[ℝ] TauCeti.W1p0 μD D 2)
+    (ιE : E →L[ℝ] StrongDual ℝ (TauCeti.W1p0 μD D 2)) (S_Y : TauCeti.W1p0 μD D 2 →L[ℝ] ℝ)
+    (S_X : TauCeti.W1p0 μD D 2 →L[ℝ] StrongDual ℝ H) (A ξ₀ : Lp E 2 μ)
+    (hcrossA : MeasureTheory.secondMomentOp μ A ξ₀ = 0)
+    (hpos : 0 < ‖(ellipticAbstractTargetOp G ιE S_Y).compLp A‖ ^ 2) :
+    ellipticAbstractCost μ G ιE S_Y S_X ((1 / 2 : ℝ) • A) ξ₀ 0 <
+      ellipticAbstractCost μ G ιE S_Y S_X A ξ₀ 0 := by
+  let L := ellipticAbstractTargetOp G ιE S_Y
+  have hformula (U : Lp E 2 μ) (hc : MeasureTheory.secondMomentOp μ U ξ₀ = 0) :
+      ellipticAbstractCost μ G ιE S_Y S_X U ξ₀ 0 = ‖L.compLp U‖ ^ 2 + ‖L.compLp ξ₀‖ ^ 2 := by
+    let X := ellipticAbstractAuxOut μ G ιE S_X U ξ₀
+    have h0z : (0 : StrongDual ℝ H →L[ℝ] ℝ).compLp X = 0 := Lp.ext <| by
+      filter_upwards [(0 : StrongDual ℝ H →L[ℝ] ℝ).coeFn_compLp X, Lp.coeFn_zero ℝ 2 μ] with
+        ω h1 h2; rw [h1, h2, zero_apply]; rfl
+    have horth : ⟪L.compLp U, L.compLp ξ₀⟫_ℝ = 0 := by
+      have hi : ⟪L.compLp U, L.compLp ξ₀⟫_ℝ = ⟪(1 : ℝ),
+          MeasureTheory.secondMomentOp μ (L.compLp U) (L.compLp ξ₀) 1⟫_ℝ := by
+        rw [MeasureTheory.inner_secondMomentOp, L2.inner_def]
+        exact integral_congr_ae (Eventually.of_forall fun ω ↦ by simp [mul_comm])
+      rw [hi, MeasureTheory.secondMomentOp_compLp, hc, ContinuousLinearMap.zero_comp,
+        ContinuousLinearMap.comp_zero, zero_apply, inner_zero_right]
+    rw [ellipticAbstractCost, show (0 : HilbertSchmidtOp ℝ (StrongDual ℝ H) ℝ).toContinuousLinearMap
+        = 0 from rfl, h0z, sub_zero, ellipticAbstractTargetOut_eq, show L.compLp (U + ξ₀) =
+        L.compLp U + L.compLp ξ₀ from (L.compLpₗ 2 μ).map_add U ξ₀, norm_add_sq_real, horth]; ring
+  have hcA' : MeasureTheory.secondMomentOp μ ((1 / 2 : ℝ) • A) ξ₀ = 0 := by
+    rw [MeasureTheory.secondMomentOp_smul_left, hcrossA, smul_zero]
+  rw [hformula ((1 / 2 : ℝ) • A) hcA', hformula A hcrossA, show L.compLp ((1 / 2 : ℝ) • A) =
+      (1 / 2 : ℝ) • L.compLp A from (L.compLpₗ 2 μ).map_smul _ A, norm_smul,
+    Real.norm_of_nonneg (by norm_num), mul_pow]; linarith
+private abbrev EllipticWitnessBody {ι : Type*} [Fintype ι] [DecidableEq ι]
+    (μD : Measure (EuclideanSpace ℝ ι)) [μD.IsAddHaarMeasure] (D : Opens (EuclideanSpace ℝ ι))
+    (E : Type) [NormedAddCommGroup E] [InnerProductSpace ℝ E]
+    (μ : Measure (Bool × Bool)) : Prop :=
+  ∃ (G' : StrongDual ℝ (TauCeti.W1p0 μD D 2) →L[ℝ] TauCeti.W1p0 μD D 2)
+    (ιE' : E →L[ℝ] StrongDual ℝ (TauCeti.W1p0 μD D 2))
+    (S_Y' : TauCeti.W1p0 μD D 2 →L[ℝ] ℝ)
+    (S_X : TauCeti.W1p0 μD D 2 →L[ℝ] StrongDual ℝ ℝ) (𝒜 : Set (Lp E 2 μ))
+    (A A' : Lp E 2 μ) (covξ : E →L[ℝ] E) (ξ : Lp E 2 μ → Lp E 2 μ),
+    IsProbabilityMeasure μ ∧ SeparableSpace E ∧ Function.Injective ιE' ∧
+      (∀ (ℓ : StrongDual ℝ (TauCeti.W1p0 μD D 2)) (v : TauCeti.W1p0 μD D 2),
+        TauCeti.PDE.energyFormH1 (mu := μD) (Omega := D)
+          (fun _ ↦ (1 : Matrix ι ι ℝ)) 0 0
+          (G' ℓ : TauCeti.W1p μD D 2) (v : TauCeti.W1p μD D 2) = ℓ v) ∧
+      A ∈ 𝒜 ∧ A' ∈ 𝒜 ∧ A' ≠ A ∧ covξ ≠ 0 ∧
+      IsAdmissibleForcingBaseline μ (closure 𝒜) covξ ξ ∧
+      MeasureTheory.covOp μ A' ≤ MeasureTheory.covOp μ A ∧
+      MeasureTheory.covOp μ ((ellipticAbstractFullOp G' ιE' S_Y' S_X).compLp A') ≤
+        MeasureTheory.covOp μ ((ellipticAbstractFullOp G' ιE' S_Y' S_X).compLp A) ∧
+      ellipticAbstractCost μ G' ιE' S_Y' S_X A' (ξ A') 0 <
+        ellipticAbstractCost μ G' ιE' S_Y' S_X A (ξ A) 0 ∧
+      ∀ T : HilbertSchmidtOp ℝ (StrongDual ℝ ℝ) ℝ,
+        sSup ((fun A'' ↦ ellipticAbstractCost μ G' ιE' S_Y' S_X A'' (ξ A'') T) '' 𝒜) =
+          ellipticAbstractCost μ G' ιE' S_Y' S_X A (ξ A) T
+private lemma exists_ellipticAbstract_of_green {ι : Type*} [Fintype ι] [DecidableEq ι]
+    {μD : Measure (EuclideanSpace ℝ ι)} [μD.IsAddHaarMeasure] {D : Opens (EuclideanSpace ℝ ι)}
+    {E : Type} [NormedAddCommGroup E] [InnerProductSpace ℝ E] [CompleteSpace E] [SeparableSpace E]
+    (μ : Measure (Bool × Bool)) (hμ : μ = (4 : ℝ≥0∞)⁻¹ • Measure.count)
+    (G : StrongDual ℝ (TauCeti.W1p0 μD D 2) →L[ℝ] TauCeti.W1p0 μD D 2)
+    (ιE : E →L[ℝ] StrongDual ℝ (TauCeti.W1p0 μD D 2)) (S_Y : TauCeti.W1p0 μD D 2 →L[ℝ] ℝ)
+    (hιE_inj : Function.Injective ιE)
+    (hG_var : ∀ (ℓ : StrongDual ℝ (TauCeti.W1p0 μD D 2)) (v : TauCeti.W1p0 μD D 2),
+      TauCeti.PDE.energyFormH1 (mu := μD) (Omega := D)
+        (fun _ ↦ (1 : Matrix ι ι ℝ)) 0 0
+        (G ℓ : TauCeti.W1p μD D 2) (v : TauCeti.W1p μD D 2) = ℓ v)
+    (e₀ : E) (he₀_ne : e₀ ≠ 0) (hSY_pos : 0 < S_Y (G (ιE e₀))) :
+    EllipticWitnessBody μD D E μ := by
+  subst hμ; let μ : Measure (Bool × Bool) := (4 : ℝ≥0∞)⁻¹ • Measure.count
+  have hprob : IsProbabilityMeasure μ := ⟨by
+    rw [smul_apply, smul_eq_mul, Measure.count_apply_finite _ Set.finite_univ,
+      Set.Finite.toFinset_univ, Finset.card_univ, show Fintype.card (Bool × Bool) = 4 by decide]
+    exact ENNReal.inv_mul_cancel (by norm_num) (by norm_num)⟩
+  let S_X := (InnerProductSpace.toDual ℝ ℝ).toLinearIsometry.toContinuousLinearMap.comp S_Y
+  have hmemLp (f : Bool × Bool → E) : MemLp f 2 μ := (memLp_top_of_bound (by fun_prop)
+    (Finset.univ.sup' Finset.univ_nonempty fun p ↦ ‖f p‖) (Eventually.of_forall fun ω ↦
+      Finset.le_sup' (fun p ↦ ‖f p‖) (Finset.mem_univ ω))).mono_exponent le_top
+  let fA : Bool × Bool → E := fun ω ↦ (if ω.1 then (1 : ℝ) else -1) • e₀
+  let fξ : Bool × Bool → E := fun ω ↦ (if ω.2 then (1 : ℝ) else -1) • e₀
+  let A := (hmemLp fA).toLp fA; let A' : Lp E 2 μ := (1 / 2 : ℝ) • A
+  let ξ₀ := (hmemLp fξ).toLp fξ; let 𝒜 : Set (Lp E 2 μ) := {A, A'}
+  let covξ := MeasureTheory.covOp μ ξ₀; let ξ : Lp E 2 μ → Lp E 2 μ := fun _ ↦ ξ₀
+  have hint_prod (g : Bool × Bool → ℝ) : (∫ ω : Bool × Bool, g ω ∂μ) = (1 / 4 : ℝ) *
+      (g (true, true) + g (true, false) + g (false, true) + g (false, false)) := by
+    rw [integral_smul_measure, integral_fintype Integrable.of_finite, smul_eq_mul]
+    simp only [Fintype.sum_prod_type, Fintype.sum_bool, ENNReal.toReal_inv, ENNReal.toReal_ofNat,
+      smul_eq_mul, Measure.real_def, Measure.count_singleton, ENNReal.toReal_one]; ring
+  have hcov_eq (f : Bool × Bool → E) (hf : ∀ ω, f ω = e₀ ∨ f ω = -e₀) (e : E) :
+      ⟪e, MeasureTheory.covOp μ ((hmemLp f).toLp f) e⟫_ℝ = ⟪e, e₀⟫_ℝ ^ 2 := by
+    rw [MeasureTheory.inner_covOp_self, integral_congr_ae <| (hmemLp f).coeFn_toLp.mono fun _ hω ↦
+      by rw [hω]]; have hsq (ω) : ⟪e, f ω⟫_ℝ ^ 2 = ⟪e, e₀⟫_ℝ ^ 2 := by
+        rcases hf ω with h | h <;> rw [h]; simp only [inner_neg_right, neg_sq]
+    rw [hint_prod, hsq, hsq, hsq, hsq]; ring
+  have hcov_ne (f : Bool × Bool → E) (hf : ∀ ω, f ω = e₀ ∨ f ω = -e₀) :
+      MeasureTheory.covOp μ ((hmemLp f).toLp f) ≠ 0 := fun h0 ↦ he₀_ne <| norm_eq_zero.mp <|
+    sq_eq_zero_iff.mp <| sq_eq_zero_iff.mp <| by
+      have h := hcov_eq f hf e₀
+      rwa [h0, zero_apply, inner_zero_right, real_inner_self_eq_norm_sq, eq_comm] at h
+  have hcovξ_ne : covξ ≠ 0 := hcov_ne fξ fun ⟨_, b₂⟩ ↦ by cases b₂ <;> simp [fξ]
+  have hA'_ne : A' ≠ A := fun h0 ↦ hcov_ne fA (fun ⟨b₁, _⟩ ↦ by cases b₁ <;> simp [fA]) <| by
+    have hA0 : A = 0 := (smul_eq_zero.mp <| by
+      have h1 : (1 / 2 : ℝ) • A = (1 : ℝ) • A := by simpa [A'] using h0
+      rwa [← sub_eq_zero, ← sub_smul] at h1).resolve_left (by norm_num)
+    rw [show MeasureTheory.covOp μ A = _ from rfl, hA0, MeasureTheory.covOp_def,
+      MeasureTheory.secondMomentOp_zero_left]
+  have hcross_A : MeasureTheory.secondMomentOp μ A ξ₀ = 0 := ContinuousLinearMap.ext fun _ ↦
+    ext_inner_left ℝ fun _ ↦ by
+      rw [zero_apply, inner_zero_right, MeasureTheory.inner_secondMomentOp, integral_congr_ae <| by
+        filter_upwards [(hmemLp fA).coeFn_toLp, (hmemLp fξ).coeFn_toLp] with ω h1 h2; rw [h1, h2],
+        hint_prod]; simp [fA, fξ]
+  have hcross_closure : IsAdmissibleForcingBaseline μ (closure 𝒜) covξ ξ := fun _ hU ↦ by
+    rw [((Set.finite_singleton A').insert A).isClosed.closure_eq] at hU; rcases hU with rfl | rfl
+    · exact ⟨rfl, hcross_A⟩
+    · exact ⟨rfl, (MeasureTheory.secondMomentOp_smul_left _ _ _ _).trans <| by
+        rw [hcross_A, smul_zero]⟩
+  have hcov_le : MeasureTheory.covOp μ A' ≤ MeasureTheory.covOp μ A :=
+    (MeasureTheory.covOp_le_iff μ A' A).mpr fun e ↦ by
+      rw [show MeasureTheory.covOp μ A' = ((1 / 2 : ℝ) ^ 2) • MeasureTheory.covOp μ A by
+        rw [show A' = (1 / 2 : ℝ) • A from rfl, MeasureTheory.covOp_def,
+          MeasureTheory.secondMomentOp_smul_left, MeasureTheory.secondMomentOp_smul_right,
+          smul_smul, ← sq, ← MeasureTheory.covOp_def], smul_apply, real_inner_smul_right,
+        hcov_eq fA (fun ⟨b₁, _⟩ ↦ by cases b₁ <;> simp [fA]) e]
+      exact mul_le_of_le_one_left (sq_nonneg _) (by norm_num)
+  have hcost_gap : ellipticAbstractCost μ G ιE S_Y S_X A' (ξ A') 0 <
+      ellipticAbstractCost μ G ιE S_Y S_X A (ξ A) 0 := by
+    refine abstract_witness_cost_gap μ G ιE S_Y S_X A ξ₀ hcross_A <| sq_pos_of_ne_zero
+      (norm_ne_zero_iff.mpr fun h0 ↦ ?_)
+    have hae : ∀ᵐ ω ∂μ, S_Y (G (ιE (A ω))) = 0 := by
+      filter_upwards [(ellipticAbstractTargetOp G ιE S_Y).coeFn_compLp A,
+        h0 ▸ Lp.coeFn_zero ℝ 2 μ] with ω h1 h2; exact h1.symm.trans h2
+    have hpt {P : Bool × Bool → Prop} (hP : ∀ᵐ ω ∂μ, P ω) : P (true, true) := by
+      by_contra hnot
+      have hz : μ {(true, true)} = 0 := measure_mono_null (fun x
+        (hx : x ∈ ({(true, true)} : Set (Bool × Bool))) ↦ by rwa [hx]) (ae_iff.mp hP)
+      rw [smul_apply, smul_eq_mul, Measure.count_singleton, mul_one] at hz
+      exact ENNReal.inv_ne_zero.mpr (by norm_num) hz
+    have hpt_A := (hpt (hmemLp fA).coeFn_toLp).trans (by simp [fA] : fA (true, true) = e₀)
+    have hpt_zero := hpt hae; rw [hpt_A] at hpt_zero; exact hSY_pos.ne' hpt_zero
+  exact ⟨G, ιE, S_Y, S_X, 𝒜, A, A', covξ, ξ, hprob, inferInstance, hιE_inj, hG_var,
+    Set.mem_insert A _, Set.mem_insert_of_mem A rfl, hA'_ne, hcovξ_ne, hcross_closure, hcov_le,
+    (ellipticAbstract_covOp_transfer μ G ιE S_Y S_X hcov_le).2, hcost_gap, fun T ↦
+      ellipticAbstract_sup_eq_of_mem_closure μ G ιE S_Y S_X (subset_closure (Set.mem_insert A _))
+        (fun _ hA'' ↦ by rcases hA'' with rfl | rfl <;> [exact le_rfl; exact hcov_le])
+        hcross_closure T⟩
+attribute [local instance] TauCeti.W1p0.instNormedAddCommGroup TauCeti.W1p0.instInnerProductSpace in
+private lemma exists_ellipticAbstract_of_haar (μD : Measure (EuclideanSpace ℝ (Fin 1)))
+    [μD.IsAddHaarMeasure] (D : Opens (EuclideanSpace ℝ (Fin 1)))
+    (hpos : 0 < μD (D : Set (EuclideanSpace ℝ (Fin 1))))
+    (hfin : μD (D : Set (EuclideanSpace ℝ (Fin 1))) ≠ ⊤)
+    (hLap : ∃ hcoeff : MemLp (fun x ↦ TauCeti.PDE.energyIntegrand
+        ((fun _ ↦ (1 : Matrix (Fin 1) (Fin 1) ℝ)) x)
+        ((0 : EuclideanSpace ℝ (Fin 1) → EuclideanSpace ℝ (Fin 1)) x)
+        ((0 : EuclideanSpace ℝ (Fin 1) → ℝ) x)) ⊤
+        (μD.restrict (D : Set (EuclideanSpace ℝ (Fin 1)))),
+      IsCoercive (TauCeti.PDE.energyFormH1L0 (mu := μD) (Omega := D) hcoeff)) :
+    EllipticWitnessBody μD D (Lp ℝ 2 (μD.restrict (D : Set (EuclideanSpace ℝ (Fin 1)))))
+      ((4 : ℝ≥0∞)⁻¹ • Measure.count) := by
+  have hν_pos : 0 < (μD.restrict (D : Set (EuclideanSpace ℝ (Fin 1)))).real Set.univ := by
+    rw [Measure.real_def, Measure.restrict_apply_univ]; exact ENNReal.toReal_pos hpos.ne' hfin
+  have : IsFiniteMeasure (μD.restrict (D : Set (EuclideanSpace ℝ (Fin 1)))) :=
+    ⟨by rw [Measure.restrict_apply_univ]; exact hfin.lt_top⟩
+  have : Fact ((2 : ℝ≥0∞) ≠ ⊤) := ⟨ENNReal.ofNat_ne_top⟩
+  have hconst : MemLp (fun _ : EuclideanSpace ℝ (Fin 1) ↦ (1 : ℝ)) 2
+      (μD.restrict (D : Set (EuclideanSpace ℝ (Fin 1)))) := memLp_const 1
+  let e₀ : Lp ℝ 2 (μD.restrict (D : Set (EuclideanSpace ℝ (Fin 1)))) := hconst.toLp _
+  have he₀ : e₀ ≠ 0 := fun h0 ↦ hν_pos.ne' <| by
+    have hae : ∀ᵐ _ ∂(μD.restrict (D : Set (EuclideanSpace ℝ (Fin 1)))), False :=
+      (hconst.coeFn_toLp.symm.trans (h0 ▸ Lp.coeFn_zero ℝ 2 _)).mono fun _ hx ↦ by simp at hx
+    simp [Measure.real_def, show μD (D : Set (EuclideanSpace ℝ (Fin 1))) = 0 from by
+      simpa [Measure.restrict_apply_univ] using ae_iff.mp hae]
+  obtain ⟨G, hG_var, hG_nz⟩ :=
+    exists_green_var_and_inj_of_exists μD D (a := fun _ ↦ 1) (b := 0) (c := 0) hLap
+  let u := G (dirichletForcingL μD D e₀)
+  have hSY : 0 < (innerSL ℝ u) (G (dirichletForcingL μD D e₀)) := by
+    change 0 < (innerSL ℝ u) u
+    rw [innerSL_apply_apply, real_inner_self_eq_norm_sq]
+    exact sq_pos_of_pos (norm_pos_iff.mpr (hG_nz e₀ he₀))
+  exact exists_ellipticAbstract_of_green ((4 : ℝ≥0∞)⁻¹ • Measure.count) rfl G
+    (dirichletForcingL μD D) (innerSL ℝ u) (injective_dirichletForcingL μD D) hG_var e₀ he₀ hSY
+/-- Concrete infinite-dimensional forcing-space witness for Example 3.4 of `SIMA__11_.tex`. -/
+theorem exists_ellipticAbstract_witness :
+    let μ : Measure (Bool × Bool) := (4 : ℝ≥0∞)⁻¹ • Measure.count
+    ∃ (μD : Measure (EuclideanSpace ℝ (Fin 1))) (_ : μD.IsAddHaarMeasure)
+      (D : Opens (EuclideanSpace ℝ (Fin 1))),
+      μD = volume ∧ (D : Set (EuclideanSpace ℝ (Fin 1))) = Metric.ball 0 4 ∧
+      let E : Type := Lp ℝ 2 (μD.restrict (D : Set (EuclideanSpace ℝ (Fin 1))))
+      ∃ (G : StrongDual ℝ (TauCeti.W1p0 μD D 2) →L[ℝ] TauCeti.W1p0 μD D 2)
+        (ιE : E →L[ℝ] StrongDual ℝ (TauCeti.W1p0 μD D 2))
+        (S_Y : TauCeti.W1p0 μD D 2 →L[ℝ] ℝ)
+        (S_X : TauCeti.W1p0 μD D 2 →L[ℝ] StrongDual ℝ ℝ) (𝒜 : Set (Lp E 2 μ))
+        (A A' : Lp E 2 μ) (covξ : E →L[ℝ] E) (ξ : Lp E 2 μ → Lp E 2 μ),
+        IsProbabilityMeasure μ ∧ SeparableSpace E ∧ Function.Injective ιE ∧
+          (∀ (ℓ : StrongDual ℝ (TauCeti.W1p0 μD D 2)) (v : TauCeti.W1p0 μD D 2),
+            TauCeti.PDE.energyFormH1 (mu := μD) (Omega := D)
+              (fun _ ↦ (1 : Matrix (Fin 1) (Fin 1) ℝ)) 0 0
+              (G ℓ : TauCeti.W1p μD D 2) (v : TauCeti.W1p μD D 2) = ℓ v) ∧
+          A ∈ 𝒜 ∧ A' ∈ 𝒜 ∧ A' ≠ A ∧ covξ ≠ 0 ∧
+          IsAdmissibleForcingBaseline μ (closure 𝒜) covξ ξ ∧
+          MeasureTheory.covOp μ A' ≤ MeasureTheory.covOp μ A ∧
+          MeasureTheory.covOp μ ((ellipticAbstractFullOp G ιE S_Y S_X).compLp A') ≤
+            MeasureTheory.covOp μ ((ellipticAbstractFullOp G ιE S_Y S_X).compLp A) ∧
+          ellipticAbstractCost μ G ιE S_Y S_X A' (ξ A') 0 <
+            ellipticAbstractCost μ G ιE S_Y S_X A (ξ A) 0 ∧
+          ∀ T : HilbertSchmidtOp ℝ (StrongDual ℝ ℝ) ℝ,
+            sSup ((fun A'' ↦ ellipticAbstractCost μ G ιE S_Y S_X A'' (ξ A'') T) '' 𝒜) =
+              ellipticAbstractCost μ G ιE S_Y S_X A (ξ A) T := by
+  let D : Opens (EuclideanSpace ℝ (Fin 1)) := ⟨Metric.ball 0 4, Metric.isOpen_ball⟩
+  refine ⟨volume, inferInstance, D, rfl, rfl, exists_ellipticAbstract_of_haar volume D ?_ ?_
+    (errata_laplacian_coercive D Metric.isBounded_ball)⟩
+  · exact Metric.measure_ball_pos volume 0 (by norm_num)
+  · exact (measure_ball_lt_top (x := (0 : EuclideanSpace ℝ (Fin 1))) (r := 4)).ne
+end AbstractWitness
+end AbstractEllipticExample
 end Papers.arxiv_2602_03330
 end

@@ -27,7 +27,7 @@ and `1 < h`.
 ## Main declarations
 
 - `GenArithMonoid`: bundled parameter structure `(a, d, k, h)` together with derived invariants
-  `e`, `q`, `M_val`, `p`, `r`, minimal generators `gen` / `genFin` / `generators`, and the
+  `e`, `q`, `mVal`, `p`, `r`, minimal generators `gen` / `genFin` / `generators`, and the
   canonical submonoid `semigroup : AddSubmonoid ℕ` proved to be a proper numerical semigroup
   with minimal generating set `M.generators` and multiplicity `M.a`.
 - `GenArithMonoid.mu`, `GenArithMonoid.colBase`, `GenArithMonoid.colLower`,
@@ -43,7 +43,7 @@ and `1 < h`.
 - `GenArithMonoid.rTilde`, `GenArithMonoid.exists_rTilde_eq`,
   `GenArithMonoid.colMin_sub_colMax_eq`, `GenArithMonoid.consecutive_boundary_extrema`,
   `GenArithMonoid.boundary_family_subset_deltaSet`: arithmetic boundary-family inclusion
-  `{M_val - e * r | e * r < M_val} ⊆ M.semigroup.deltaSet`.
+  `{mVal - e * r | e * r < mVal} ⊆ M.semigroup.deltaSet`.
 - `exDim3`, `exDim4`, `exFib5`, `exPell5`, `exDim4_minimalGenerators`: concrete intended-domain
   witnesses.
 
@@ -57,7 +57,7 @@ and `1 < h`.
 - Section "Column Structure": `colSet`, `colNonempty`, `colUnconstrained`, `colMax`, `colMin`,
   `exists_colThreshold_int`, `exists_colThreshold_nat_of_zero`, `colMax_modEq_int`,
   `colLength_modEq_int`, `colMax_strictAnti`, `colMin_strictAnti_of_unconstrained`.
-- Section "The Maximal Delta": `q`, `M_val`, `p`, `r`, `q_spec`.
+- Section "The Maximal Delta": `q`, `mVal`, `p`, `r`, `q_spec`.
 - Section "Boundary Family": `rTilde`, `exists_rTilde_eq`, `colMin_sub_colMax_eq`,
   `consecutive_boundary_extrema`, `boundary_family_subset_deltaSet`.
 
@@ -78,7 +78,7 @@ and `1 < h`.
    `M - r * e > 0` stated in the boundary-family proposition (`boundary_family_subset_deltaSet`).
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2610_02495
 
@@ -111,27 +111,27 @@ section CoreParameters
 variable (M : GenArithMonoid)
 
 /-- Shifted multiplier `e = h - 1`. -/
-def e : ℕ := M.h - 1
+@[expose] def e : ℕ := M.h - 1
 /-- Definitional unfolding of `GenArithMonoid.e`. -/
 theorem e_def : M.e = M.h - 1 := rfl
 
 /-- Ceiling quotient `q = ⌈a / k⌉ = (a + k - 1) / k`. -/
-def q : ℕ := (M.a + M.k - 1) / M.k
+@[expose] def q : ℕ := (M.a + M.k - 1) / M.k
 /-- Definitional unfolding of `GenArithMonoid.q`. -/
 theorem q_def : M.q = (M.a + M.k - 1) / M.k := rfl
 
 /-- Maximal delta value `M = ⌈a / k⌉ * (h - 1) + d = q * e + d`. -/
-def M_val : ℕ := M.q * M.e + M.d
-/-- Definitional unfolding of `GenArithMonoid.M_val`. -/
-theorem M_val_def : M.M_val = M.q * M.e + M.d := rfl
+@[expose] def mVal : ℕ := M.q * M.e + M.d
+/-- Definitional unfolding of `GenArithMonoid.mVal`. -/
+theorem M_val_def : M.mVal = M.q * M.e + M.d := rfl
 
 /-- Floor quotient `p = (a - 1) / k`. -/
-def p : ℕ := (M.a - 1) / M.k
+@[expose] def p : ℕ := (M.a - 1) / M.k
 /-- Definitional unfolding of `GenArithMonoid.p`. -/
 theorem p_def : M.p = (M.a - 1) / M.k := rfl
 
 /-- Remainder `r = (a - 1) % k`. -/
-def r : ℕ := (M.a - 1) % M.k
+@[expose] def r : ℕ := (M.a - 1) % M.k
 /-- Definitional unfolding of `GenArithMonoid.r`. -/
 theorem r_def : M.r = (M.a - 1) % M.k := rfl
 
@@ -179,8 +179,8 @@ theorem a_sub_one_eq : M.p * M.k + M.r = M.a - 1 := by
 /-- Remainder bound `M.r < M.k`. -/
 theorem r_lt_k : M.r < M.k := by rw [r_def]; exact Nat.mod_lt (M.a - 1) M.k_pos
 
-/-- Positivity `0 < M.M_val`. -/
-theorem M_val_pos : 0 < M.M_val := by
+/-- Positivity `0 < M.mVal`. -/
+theorem M_val_pos : 0 < M.mVal := by
   rw [M_val_def]; exact lt_of_lt_of_le M.d_pos (Nat.le_add_left _ _)
 
 /-- Ceiling bounds `M.a ≤ M.q * M.k` and `(M.q - 1) * M.k < M.a`. -/
@@ -197,7 +197,7 @@ section GeneratorsAndSemigroup
 variable (M : GenArithMonoid)
 
 /-- The `i`-th generator `n_i` of `M`, with `n_0 = a` and `n_i = a * h + i * d` for `i ≥ 1`. -/
-def gen (i : ℕ) : ℕ := if i = 0 then M.a else M.a * M.h + i * M.d
+@[expose] def gen (i : ℕ) : ℕ := if i = 0 then M.a else M.a * M.h + i * M.d
 /-- Definitional unfolding of `GenArithMonoid.gen`. -/
 theorem gen_def (i : ℕ) : M.gen i = if i = 0 then M.a else M.a * M.h + i * M.d := rfl
 
@@ -211,7 +211,7 @@ theorem gen_succ (i : ℕ) : M.gen (i + 1) = M.a * M.h + (i + 1) * M.d := by
   rw [gen_def, ite_eq_right_iff]; exact fun h0 ↦ absurd h0 (Nat.succ_ne_zero i)
 
 /-- Finite indexing `Fin (M.k + 1) → ℕ` of the `k + 1` generators of `M`. -/
-def genFin (i : Fin (M.k + 1)) : ℕ := M.gen i.1
+@[expose] def genFin (i : Fin (M.k + 1)) : ℕ := M.gen i.1
 /-- Definitional unfolding of `GenArithMonoid.genFin`. -/
 theorem genFin_def (i : Fin (M.k + 1)) : M.genFin i = M.gen i.1 := rfl
 
@@ -224,12 +224,12 @@ theorem genFin_zero : M.genFin 0 = M.a := rfl
 theorem genFin_succ (i : Fin M.k) : M.genFin i.succ = M.gen (i.1 + 1) := rfl
 
 /-- The generating set `{a, a * h + d, ..., a * h + k * d}` of `M`. -/
-def generators : Set ℕ := Set.range M.genFin
+@[expose] def generators : Set ℕ := Set.range M.genFin
 /-- Definitional unfolding of `GenArithMonoid.generators`. -/
 theorem generators_def : M.generators = Set.range M.genFin := rfl
 
 /-- The additive submonoid `S_h ≤ ℕ` generated by `M.generators`. -/
-def semigroup : AddSubmonoid ℕ := AddSubmonoid.closure M.generators
+@[expose] def semigroup : AddSubmonoid ℕ := AddSubmonoid.closure M.generators
 /-- Definitional unfolding of `GenArithMonoid.semigroup`. -/
 theorem semigroup_def : M.semigroup = AddSubmonoid.closure M.generators := rfl
 
@@ -444,7 +444,7 @@ section LatticeParametrization
 variable (M : GenArithMonoid)
 
 /-- Residue parameter `μ_s ∈ {0, …, a - 1}` satisfying `d * μ_s ≡ s [MOD a]`. -/
-noncomputable def mu (s : ℕ) : ℕ :=
+@[expose] noncomputable def mu (s : ℕ) : ℕ :=
   (s * (Nat.exists_mul_mod_eq_one_of_coprime M.coprime.symm
     (by have := M.three_le_a; omega)).choose) % M.a
 
@@ -487,29 +487,29 @@ theorem mu_unique {s m : ℕ} (hm : m < M.a) (hmod : (M.d * m) % M.a = s % M.a) 
   exact hL.symm.trans (h1.trans hR)
 
 /-- Base quotient `C_s = (s - d * μ_s) / a`. -/
-noncomputable def colBase (s : ℕ) : ℕ := (s - M.d * M.mu s) / M.a
+@[expose] noncomputable def colBase (s : ℕ) : ℕ := (s - M.d * M.mu s) / M.a
 /-- Definitional unfolding of `GenArithMonoid.colBase`. -/
 theorem colBase_def (s : ℕ) : M.colBase s = (s - M.d * M.mu s) / M.a := rfl
 
 /-- Column lower bound `L_j = ⌈(μ_s + a * j) / k⌉`. -/
-noncomputable def colLower (s j : ℕ) : ℕ := (M.mu s + M.a * j + M.k - 1) / M.k
+@[expose] noncomputable def colLower (s j : ℕ) : ℕ := (M.mu s + M.a * j + M.k - 1) / M.k
 /-- Definitional unfolding of `GenArithMonoid.colLower`. -/
 theorem colLower_def (s j : ℕ) : M.colLower s j = (M.mu s + M.a * j + M.k - 1) / M.k := rfl
 
 /-- Column budget upper bound `B_j = ⌊(s - d * (μ_s + a * j)) / (a * h)⌋`. -/
-noncomputable def colBudget (s j : ℕ) : ℕ := (s - M.d * (M.mu s + M.a * j)) / (M.a * M.h)
+@[expose] noncomputable def colBudget (s j : ℕ) : ℕ := (s - M.d * (M.mu s + M.a * j)) / (M.a * M.h)
 /-- Definitional unfolding of `GenArithMonoid.colBudget`. -/
 theorem colBudget_def (s j : ℕ) :
     M.colBudget s j = (s - M.d * (M.mu s + M.a * j)) / (M.a * M.h) := rfl
 
 /-- Column upper bound `U_j = min (μ_s + a * j) (B_j)`. -/
-noncomputable def colUpper (s j : ℕ) : ℕ := min (M.mu s + M.a * j) (M.colBudget s j)
+@[expose] noncomputable def colUpper (s j : ℕ) : ℕ := min (M.mu s + M.a * j) (M.colBudget s j)
 /-- Definitional unfolding of `GenArithMonoid.colUpper`. -/
 theorem colUpper_def (s j : ℕ) :
     M.colUpper s j = min (M.mu s + M.a * j) (M.colBudget s j) := rfl
 
 /-- Factorization length `l_s(j, y) = C_s - d * j - e * y` at lattice point `(j, y)`. -/
-noncomputable def colLength (s j y : ℕ) : ℕ := M.colBase s - M.d * j - M.e * y
+@[expose] noncomputable def colLength (s j y : ℕ) : ℕ := M.colBase s - M.d * j - M.e * y
 /-- Definitional unfolding of `GenArithMonoid.colLength`. -/
 theorem colLength_def (s j y : ℕ) :
     M.colLength s j y = M.colBase s - M.d * j - M.e * y := rfl
@@ -694,7 +694,7 @@ section ColumnStructure
 variable (M : GenArithMonoid)
 
 /-- The set `C_j` of factorization lengths of `s` coming from lattice column `j`. -/
-def colSet (s j : ℕ) : Set ℕ :=
+@[expose] def colSet (s j : ℕ) : Set ℕ :=
   {l : ℕ | ∃ y : ℕ, M.colLower s j ≤ y ∧ y ≤ M.colUpper s j ∧ l = M.colLength s j y}
 /-- Definitional unfolding of `GenArithMonoid.colSet`. -/
 theorem colSet_def (s j : ℕ) :
@@ -708,23 +708,23 @@ theorem mem_colSet_iff (s j l : ℕ) :
       ∃ y : ℕ, M.colLower s j ≤ y ∧ y ≤ M.colUpper s j ∧ l = M.colLength s j y := Iff.rfl
 
 /-- Column `j` is nonempty if `M.colLower s j ≤ M.colUpper s j`. -/
-def colNonempty (s j : ℕ) : Prop := M.colLower s j ≤ M.colUpper s j
+@[expose] def colNonempty (s j : ℕ) : Prop := M.colLower s j ≤ M.colUpper s j
 /-- Definitional unfolding of `GenArithMonoid.colNonempty`. -/
 theorem colNonempty_def (s j : ℕ) : M.colNonempty s j ↔ M.colLower s j ≤ M.colUpper s j := Iff.rfl
 
 /-- Column `j` is unconstrained if `M.colUpper s j = M.mu s + M.a * j`. -/
-def colUnconstrained (s j : ℕ) : Prop := M.colUpper s j = M.mu s + M.a * j
+@[expose] def colUnconstrained (s j : ℕ) : Prop := M.colUpper s j = M.mu s + M.a * j
 /-- Definitional unfolding of `GenArithMonoid.colUnconstrained`. -/
 theorem colUnconstrained_def (s j : ℕ) :
     M.colUnconstrained s j ↔ M.colUpper s j = M.mu s + M.a * j := Iff.rfl
 
 /-- Maximum length `Max(C_j) = l_s(j, L_j)` in column `j`. -/
-noncomputable def colMax (s j : ℕ) : ℕ := M.colLength s j (M.colLower s j)
+@[expose] noncomputable def colMax (s j : ℕ) : ℕ := M.colLength s j (M.colLower s j)
 /-- Definitional unfolding of `GenArithMonoid.colMax`. -/
 theorem colMax_def (s j : ℕ) : M.colMax s j = M.colLength s j (M.colLower s j) := rfl
 
 /-- Minimum length `Min(C_j) = l_s(j, U_j)` in column `j`. -/
-noncomputable def colMin (s j : ℕ) : ℕ := M.colLength s j (M.colUpper s j)
+@[expose] noncomputable def colMin (s j : ℕ) : ℕ := M.colLength s j (M.colUpper s j)
 /-- Definitional unfolding of `GenArithMonoid.colMin`. -/
 theorem colMin_def (s j : ℕ) : M.colMin s j = M.colLength s j (M.colUpper s j) := rfl
 
@@ -907,7 +907,7 @@ section BoundaryFamily
 variable (M : GenArithMonoid)
 
 /-- Boundary index mapping `r̃(m) = q + m - ⌈(m + a) / k⌉ = q + m - (m + a + k - 1) / k`. -/
-def rTilde (m : ℕ) : ℕ := M.q + m - (m + M.a + M.k - 1) / M.k
+@[expose] def rTilde (m : ℕ) : ℕ := M.q + m - (m + M.a + M.k - 1) / M.k
 /-- Definitional unfolding of `GenArithMonoid.rTilde`. -/
 theorem rTilde_def (m : ℕ) : M.rTilde m = M.q + m - (m + M.a + M.k - 1) / M.k := rfl
 
@@ -962,7 +962,7 @@ theorem exists_rTilde_eq (r : ℕ) : ∃ m : ℕ, M.rTilde m = r := by
 
 private lemma colMin_add_e_mul_rTilde {s j : ℕ} (hu1 : M.colUnconstrained s j)
     (hne2 : M.colNonempty s (j + 1)) :
-    M.colMin s j + M.e * M.rTilde (M.mu s + M.a * j) = M.colMax s (j + 1) + M.M_val := by
+    M.colMin s j + M.e * M.rTilde (M.mu s + M.a * j) = M.colMax s (j + 1) + M.mVal := by
   have hne1 := colNonempty_of_unconstrained hu1
   have hle1 := d_mul_add_e_mul_le_colBase hne1 le_rfl
   have hle2 := d_mul_add_e_mul_le_colBase hne2 hne2
@@ -978,24 +978,24 @@ private lemma colMin_add_e_mul_rTilde {s j : ℕ} (hu1 : M.colUnconstrained s j)
   have hr_eq : M.e * (M.q + m) = M.e * M.colLower s (j + 1) + M.e * M.rTilde m := by
     rw [rTilde_def, ← hL_eq, ← Nat.mul_add, Nat.add_sub_cancel' hceil]
   have hd_eq : M.d * (j + 1) = M.d * j + M.d := by ring
-  have hM_eq : M.M_val = M.e * M.q + M.d := by rw [M_val_def, mul_comm M.q M.e]
+  have hM_eq : M.mVal = M.e * M.q + M.d := by rw [M_val_def, mul_comm M.q M.e]
   have hem : M.e * (M.q + m) = M.e * M.q + M.e * m := by ring
   have h1 : M.colMin s j + M.e * (M.q + m) =
       M.colMax s (j + 1) + (M.e * M.q + M.d) + M.e * M.colLower s (j + 1) := by omega
   rw [hr_eq, ← hM_eq] at h1; omega
 
-/-- Difference formula `M.colMin s j - M.colMax s (j + 1) = M.M_val - M.e * M.rTilde (μ_s + a * j)`
+/-- Difference formula `M.colMin s j - M.colMax s (j + 1) = M.mVal - M.e * M.rTilde (μ_s + a * j)`
 when column `j` is unconstrained and column `j + 1` is nonempty. -/
 theorem colMin_sub_colMax_eq_of_nonempty {s j : ℕ} (hu1 : M.colUnconstrained s j)
     (hne2 : M.colNonempty s (j + 1)) (hgt : M.colMax s (j + 1) < M.colMin s j) :
-    M.colMin s j - M.colMax s (j + 1) = M.M_val - M.e * M.rTilde (M.mu s + M.a * j) := by
+    M.colMin s j - M.colMax s (j + 1) = M.mVal - M.e * M.rTilde (M.mu s + M.a * j) := by
   have := M.colMin_add_e_mul_rTilde hu1 hne2; omega
 
-/-- Difference formula `M.colMin s j - M.colMax s (j + 1) = M.M_val - M.e * M.rTilde (μ_s + a * j)`
+/-- Difference formula `M.colMin s j - M.colMax s (j + 1) = M.mVal - M.e * M.rTilde (μ_s + a * j)`
 when columns `j` and `j + 1` are both unconstrained. -/
 theorem colMin_sub_colMax_eq {s j : ℕ} (hu1 : M.colUnconstrained s j)
     (hu2 : M.colUnconstrained s (j + 1)) (hgt : M.colMax s (j + 1) < M.colMin s j) :
-    M.colMin s j - M.colMax s (j + 1) = M.M_val - M.e * M.rTilde (M.mu s + M.a * j) :=
+    M.colMin s j - M.colMax s (j + 1) = M.mVal - M.e * M.rTilde (M.mu s + M.a * j) :=
   M.colMin_sub_colMax_eq_of_nonempty hu1 (colNonempty_of_unconstrained hu2) hgt
 
 /-- Consecutiveness of adjacent boundary extrema `M.colMax s (j + 1) < M.colMin s j` in
@@ -1020,9 +1020,9 @@ theorem consecutive_boundary_extrema {s j : ℕ} (hu1 : M.colUnconstrained s j)
     · exact hle_max
     · exact le_trans hle_max (M.colMax_strictAnti hlt' hne2 hne').le
 
-/-- **Boundary Family Inclusion**: `{M_val - e * r | e * r < M_val} ⊆ M.semigroup.deltaSet`. -/
+/-- **Boundary Family Inclusion**: `{mVal - e * r | e * r < mVal} ⊆ M.semigroup.deltaSet`. -/
 theorem boundary_family_subset_deltaSet :
-    {δ : ℕ | ∃ r : ℕ, M.e * r < M.M_val ∧ δ = M.M_val - M.e * r} ⊆ M.semigroup.deltaSet := by
+    {δ : ℕ | ∃ r : ℕ, M.e * r < M.mVal ∧ δ = M.mVal - M.e * r} ⊆ M.semigroup.deltaSet := by
   rintro δ ⟨r, hr, rfl⟩; obtain ⟨m, hm⟩ := M.exists_rTilde_eq r
   set j := m / M.a; set μ := m % M.a
   have hm_eq : μ + M.a * j = m := by dsimp [j, μ]; rw [add_comm, Nat.div_add_mod]
@@ -1053,16 +1053,17 @@ end GenArithMonoid
 section Witnesses
 
 /-- Embedding-dimension-3 witness `(a = 4, d = 109, k = 2, h = 143)` (`e = 142`, `M = 393`). -/
-def exDim3 : GenArithMonoid := ⟨4, 109, 2, 143, by decide, by decide, by decide, by decide⟩
+@[expose] def exDim3 : GenArithMonoid :=
+  ⟨4, 109, 2, 143, by decide, by decide, by decide, by decide⟩
 
 /-- Embedding-dimension-4 witness `(a = 4, d = 1, k = 3, h = 2)` generating `⟨4, 9, 10, 11⟩`. -/
-def exDim4 : GenArithMonoid := ⟨4, 1, 3, 2, by decide, by decide, by decide, by decide⟩
+@[expose] def exDim4 : GenArithMonoid := ⟨4, 1, 3, 2, by decide, by decide, by decide, by decide⟩
 
 /-- Fibonacci witness `(a = 3, d = 5, k = 2, h = 9)` with `(e, d) = (8, 5)` and `M = 21`. -/
-def exFib5 : GenArithMonoid := ⟨3, 5, 2, 9, by decide, by decide, by decide, by decide⟩
+@[expose] def exFib5 : GenArithMonoid := ⟨3, 5, 2, 9, by decide, by decide, by decide, by decide⟩
 
 /-- Pell witness `(a = 5, d = 12, k = 3, h = 30)` with `(e, d) = (29, 12)` and `M = 70`. -/
-def exPell5 : GenArithMonoid := ⟨5, 12, 3, 30, by decide, by decide, by decide, by decide⟩
+@[expose] def exPell5 : GenArithMonoid := ⟨5, 12, 3, 30, by decide, by decide, by decide, by decide⟩
 
 /-- Explicit minimal generating set `{4, 9, 10, 11}` for `exDim4`. -/
 theorem exDim4_minimalGenerators : exDim4.semigroup.minimalGenerators = {4, 9, 10, 11} := by

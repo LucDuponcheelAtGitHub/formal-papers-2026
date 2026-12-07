@@ -2,8 +2,8 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Grzegorz Jagiella,
-   "On canonicity of almost linear minimal orders", arXiv:2609.36313 (v1),
-   https://arxiv.org/abs/2609.36313v1. Original paper copyright (c) 2026 the author(s),
+   "On canonicity of almost linear minimal orders", arXiv:2609.36313 (v2),
+   https://arxiv.org/abs/2609.36313v2. Original paper copyright (c) 2026 the author(s),
    licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided
    without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
    Modifications: mathematical statements and proofs translated and formalized in Lean 4;
@@ -23,7 +23,7 @@ import Mathlib.Logic.Equiv.Fin.Basic
 This module formalizes the pure-order trace equivalence, minimality, and stable embeddedness of
 `L(M)` in Section 5 (Theorem 5.1, `minimal2.tex`, lines 435–444, proving `[Jag14, Theorem 6]`
 from first principles) of Grzegorz Jagiella, *On canonicity of almost linear minimal orders*
-(`arXiv:2609.36313v1`), under standard Lean axioms.
+(`arXiv:2609.36313v2`), under standard Lean axioms.
 
 ## Main declarations
 

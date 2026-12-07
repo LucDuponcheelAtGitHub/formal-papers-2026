@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Sho Kawano, Paul A. Parker, and
    Zehang Richard Li, "On Data Thinning for Model Validation in Small Area Estimation",
-   arXiv:2604.04141 (v1), https://arxiv.org/abs/2604.04141. Original paper copyright (c) 2026 the
+   arXiv:2604.04141 (v3), https://arxiv.org/abs/2604.04141. Original paper copyright (c) 2026 the
    authors, licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided
    without warranties (see Section 5 of https://creativecommons.org/licenses/by/4.0/legalcode).
    Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
@@ -49,7 +49,7 @@ expectations to the finite-population oracle MSEs `fullOracleMSE`, `thinnedOracl
 
 ## Source correspondence
 
-From `main_v2.tex` (`arXiv:2604.04141v1`):
+From `main_v2.tex` (`arXiv:2604.04141v3`):
 
 - Section 3.3 (`\label{sec:thinning_gap}`, lines 391--408): hierarchical Fay--Herriot data
   generation `y_i ∼ N(θ_i, d_i)`, `θ_i = x_iᵀ β + u_i`, `u_i ∼^{iid} N(0, σ^2)` coupled with

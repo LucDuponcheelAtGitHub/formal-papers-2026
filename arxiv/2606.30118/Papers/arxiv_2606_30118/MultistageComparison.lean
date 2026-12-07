@@ -1,7 +1,7 @@
 module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Jung-hun Kim, Vianney Perchet, "Effective
-   Horizons for Prophet Inequalities with Discounted I.I.D. Rewards", arXiv:2606.30118 (v1),
+   Horizons for Prophet Inequalities with Discounted I.I.D. Rewards", arXiv:2606.30118 (v2),
    https://arxiv.org/abs/2606.30118. Original paper copyright (c) 2026 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -23,7 +23,7 @@ public import Papers.arxiv_2606_30118.Defs
 
 This module formalizes the effective-horizon comparison principle for expected maxima and the
 layer-cake CDF survival-integral representations connecting i.i.d. reward sequences on a
-probability space to their cumulative distribution function integrals in `arXiv:2606.30118v1`:
+probability space to their cumulative distribution function integrals in `arXiv:2606.30118v2`:
 
 1. **Effective-horizon comparison for expected maxima**:
    - Step weight vectors `stepWeightVec`, geometric convex-combination weights `geomDecompWeight`,

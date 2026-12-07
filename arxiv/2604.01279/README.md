@@ -1,5 +1,7 @@
 # Sven: Singular Value Descent as a Computationally Efficient Natural Gradient Method
 
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of the mathematical foundations of **Sven** (Singular Value Descent), developed by Samuel Bright-Thonney, Thomas R. Harvey, Andre Lukas, and Jesse Thaler in `arXiv:2604.01279v2` (`iclr2027_conference.tex`).
 
 ## Formalization Notes

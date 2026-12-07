@@ -45,10 +45,11 @@ Arbitrary Generating Sets* (`arXiv:2606.15627`) under standard Lean axioms (`pro
 ## Source correspondence
 
 - `SMLAG.tex`:
-  - `\label{thm:main}` (lines 154–161, proof Section 4 lines 907–1405): `exists_strong_marker_set`
+  - Theorem 1.2 (lines 154–161, proof Section 4 lines 907–1405): `exists_strong_marker_set`
     (with counterexample `not_thm_main_of_zero_mem` in `MarkerConstruction.lean`).
-  - `\label{rem:infinity}` (lines 163–174): `exists_strong_marker_set_supNorm`.
-  - `\label{cor:coloring}` (lines 188–192, proof Section 5 lines 1406–1461):
+  - Remark after Theorem 1.2 (lines 163–174): `exists_strong_marker_set_supNorm`
+    (with counterexample `not_rem_infinity_of_zero_mem` in `MarkerConstruction.lean`).
+  - Corollary 1.3 (lines 188–192, proof Section 5 lines 1406–1461):
     `exists_continuous_proper_edgeColoring_schreierGraph`.
 -/
 

@@ -40,7 +40,7 @@ canonical `SimpleGraph` carriers.
   - Creation sequence `C(α₁, …, αₘ)` (Section 1, lines 69–73): `cGraph`, `cGraphBotIsoFinOne`,
     `cGraphSuccIso`, `cGraphSuccJoinIso`, `isCotree_cGraph`, `isCograph_cGraph`.
   - Standing connectedness assumption (Section 2, line 92): `connected_cGraph`.
-  - `\label{prop:blockadjacency}`: `cGraph_block_adj_iff`, `cGraph_adj_same_block_iff_even`,
+  - Proposition 4.2 (`ArXiv.tex:382–384`): `cGraph_block_adj_iff`, `cGraph_adj_same_block_iff_even`,
     `cGraph_adj_of_ne_block`.
   - Block degrees `dᵢ` (Section 4, line 362): `blockDegree`, `degree_cGraph`.
 
@@ -49,7 +49,7 @@ canonical `SimpleGraph` carriers.
 None.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2610_08599
 
@@ -65,7 +65,7 @@ In `0`-based `Fin m` indexing (where paper block `b ∈ {1, …, m}` corresponds
 block `i` is a clique iff `Even (m - i.1)` (for even `m`, iff `Even i.1`), and distinct blocks
 `i ≠ j` are completely adjacent iff `Odd (m - max i.1 j.1)` (for even `m`, iff `Odd (max i.1 j.1)`,
 i.e. the larger `1`-based block index is even). -/
-def cGraph {m : ℕ} (α : Fin m → ℕ) : SimpleGraph (Σ i : Fin m, Fin (α i)) where
+@[expose] def cGraph {m : ℕ} (α : Fin m → ℕ) : SimpleGraph (Σ i : Fin m, Fin (α i)) where
   Adj u v := u ≠ v ∧ if u.1 = v.1 then Even (m - u.1.1) else Odd (m - max u.1.1 v.1.1)
   symm.symm u v huv := by
     rcases huv with ⟨hne, hadj⟩
@@ -113,7 +113,7 @@ theorem cGraph_adj_of_ne_block {m : ℕ} (α : Fin m → ℕ) {i j : Fin m} (hij
   have hne : (⟨i, a⟩ : Σ k, Fin (α k)) ≠ ⟨j, b⟩ := fun h ↦ hij (congrArg Sigma.fst h)
   simp [cGraph_adj, hne, hij]
 
-/-- **Block adjacency law** (`prop:blockadjacency`): for `m` even and blocks `i < j`, every vertex
+/-- **Block adjacency law** (Proposition 4.2): for `m` even and blocks `i < j`, every vertex
 in block `i` is adjacent to every vertex in block `j` iff `Odd j.1` (equivalently, the `1`-based
 block index `j.1 + 1` is even). -/
 theorem cGraph_block_adj_iff {m : ℕ} (hm : Even m) (α : Fin m → ℕ) {i j : Fin m} (hij : i < j)
@@ -300,7 +300,7 @@ section BlockDegrees
 /-- Closed-form degree `dᵢ` of every vertex in block `i : Fin m` of `cGraph α`:
 `(α i - 1)` when `Even (m - i.1)` (clique block), plus `α j` over all blocks `j ≠ i` satisfying
 `Odd (m - max i.1 j.1)`. -/
-def blockDegree {m : ℕ} (α : Fin m → ℕ) (i : Fin m) : ℕ :=
+@[expose] def blockDegree {m : ℕ} (α : Fin m → ℕ) (i : Fin m) : ℕ :=
   (if Even (m - i.1) then α i - 1 else 0) +
     ∑ j ∈ Finset.univ.erase i, if Odd (m - max i.1 j.1) then α j else 0
 

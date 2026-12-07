@@ -25,7 +25,7 @@ import Mathlib.Tactic.Ring
 
 This module formalizes the end-to-end neural pathology studies, activation perturbation bounds,
 and normalization reliability comparisons of Xinye Chen, *Automated Numerical Stability Analysis
-of Deep Learning Operators* (`arXiv:2607.25494v1`) under standard Lean axioms:
+of Deep Learning Operators* (`arXiv:2607.25494v4`) under standard Lean axioms:
 
 1. **Image pathology classifiers and decision agreement**: `pathologyMlpEval`, two-stage `3 × 3`
    stride-`2` pad-`1` `conv2DStride2Pad1` / `pathologyCnnEval`, six hidden operators (`pathologyId`,
@@ -63,7 +63,7 @@ of Deep Learning Operators* (`arXiv:2607.25494v1`) under standard Lean axioms:
 
 ## Source correspondence
 
-- `main.tex` (`arXiv:2607.25494v1`), Sections 4.3–4.6:
+- `main.tex` (`arXiv:2607.25494v4`), Sections 4.3–4.6:
   `\label{eq:pathology-mlp}`,
   `\label{eq:pathology-identity}`–`\label{eq:sample-top1-agreement}`,
   `\label{eq:agnews-token-hidden}`–`\label{eq:agnews-reciprocal-gate}`,

@@ -82,7 +82,7 @@ renormalized open paths, formalized under standard Lean axioms:
 ## Source correspondence
 
 Corresponds to `main.tex` (`arXiv:2610.18312`):
-- "The selection of slabs", `\label{eq:favorable}`, `\label{eq:favret}` (lines 1730–1792):
+- "The selection of slabs", Equations (29)–(30) (lines 1730–1792):
   `isFavorableSlab`, `quenchedMeasure_real_doubleTransportEvent_eq_of_eqOn`,
   `isGraphDependent_isFavorableSlab`, `envMeasure_real_isFavorableSlab_false_le`,
   `exists_favorable_slab_selection`, `bernoulliHomMeasure_ae_infinite_true`,
@@ -191,7 +191,9 @@ theorem finite_and_height_bounds_transportBoxes (β : ℝ) {L : ℕ} (hL : 1 ≤
       ∀ w ∈ transportBoxPos β L z ∪ transportBoxNeg β L z,
         k * slabHeight L ≤ w.1.2 ∧ w.1.2 < k * slabHeight L + 18 * L := by
   intro z
-  refine ⟨(finite_parallelogramBox _ _ _).union (finite_parallelogramBox _ _ _), ?_⟩
+  refine ⟨?_, ?_⟩
+  · rw [transportBoxPos_def, transportBoxNeg_def]
+    exact (finite_parallelogramBox _ _ _).union (finite_parallelogramBox _ _ _)
   intro w hw
   have h18_pos : (0 : ℝ) < ((18 * L : ℕ) : ℝ) := Nat.cast_pos.mpr (by omega)
   rcases hw with hw | hw
@@ -745,7 +747,7 @@ private lemma retainedSlab_and_discardedRun_of_mem_runCyl (a : ℕ → ℕ) :
           have hlt0 : sInf {k : ℕ | X k = true} < a 0 := by omega
           have hf := hfalse (sInf {k : ℕ | X k = true}) (Nat.zero_le _) hlt0
           rw [hf] at hmem; exact Bool.false_ne_true hmem
-        exact ⟨hret0, hret0⟩
+        exact ⟨hret0, by rw [discardedRun_zero]; exact hret0⟩
       | succ m' =>
         obtain ⟨hret_m, _⟩ :=
           retainedSlab_and_discardedRun_of_mem_runCyl a (m' + 1) hprev m' (Nat.lt_succ_self m')

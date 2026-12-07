@@ -25,7 +25,7 @@ public import Papers.arxiv_2609_12765.Descent
 Stochastic gradient noise for online SGD, deterministic prefix trajectory factorization and
 step-by-step coordinate independence, unconditional norm-sub-Gaussianity of online SGD noise, and
 the simultaneous high-probability squared-norm noise bound from Feng Zhu, Robert W. Heath Jr., and
-Aritra Mitra, *High-Probability Convergence of SGD via Batched Updates* (`arXiv:2609.12765v4`,
+Aritra Mitra, *High-Probability Convergence of SGD via Batched Updates* (`arXiv:2609.12765v1`,
 `main_v4.tex`).
 
 ## Main declarations
@@ -44,7 +44,7 @@ Aritra Mitra, *High-Probability Convergence of SGD via Batched Updates* (`arXiv:
 
 ## Source correspondence
 
-From `main_v4.tex` (`arXiv:2609.12765v4`):
+From `main_v4.tex` (`arXiv:2609.12765v1`):
 
 * Noise definition `e_t = g(x_t, ξ_t) - ∇f(x_t)` (Section 2, `main_v4.tex:325`):
   `Optimization.sgdNoise`.
@@ -57,7 +57,7 @@ From `main_v4.tex` (`arXiv:2609.12765v4`):
 
 ## Formalization notes
 
-* Lemma 2 (`arXiv:2609.12765v4`, `main_v4.tex:352–357, 374`): Eq. (9) prints `∀ t ≥ 0`, whereas
+* Lemma 2 (`arXiv:2609.12765v1`, `main_v4.tex:352–357, 374`): Eq. (9) prints `∀ t ≥ 0`, whereas
   Eq. (2) (`main_v4.tex:283–285`) defines the horizon `t = 0, ..., T - 1` and line 374 of the proof
   explicitly union-bounds over `T` iterations. Under unbounded norm-sub-Gaussian noise, the
   infinite quantifier `∀ t : ℕ` fails with probability `1` (see

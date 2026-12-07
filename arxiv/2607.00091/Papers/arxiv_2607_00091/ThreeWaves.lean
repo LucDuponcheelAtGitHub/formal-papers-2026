@@ -16,7 +16,9 @@ public import Papers.arxiv_2607_00091.Basic
 
 import Mathlib.Analysis.Calculus.Deriv.Mul
 import Mathlib.Analysis.Calculus.Deriv.Pow
+import Mathlib.Analysis.Calculus.Deriv.Prod
 import Mathlib.Analysis.Calculus.FDeriv.Mul
+import Mathlib.Analysis.SpecialFunctions.Trigonometric.Deriv
 import Mathlib.LinearAlgebra.Matrix.Determinant.Basic
 import Mathlib.MeasureTheory.Integral.IntervalIntegral.FundThmCalculus
 
@@ -42,29 +44,33 @@ $\kappa^0 = (1/3, 1/3, 1/3)$.
   polynomial vector field in $\mathbb{R}^6$.
 - `Papers.arxiv_2607_00091.triad_first_integrals`: conservation of $I_{13}^\kappa$ and
   $I_{23}^\kappa$ and invariance of $K_\kappa$ along trajectories.
-- `Papers.arxiv_2607_00091.triad_band_isCompact`: compactness of $K_\kappa$ for positive
-  coupling parameters $\kappa_0, \kappa_1, \kappa_2 > 0$.
+- `Papers.arxiv_2607_00091.triad_band_isCompact`: compactness of $K_\kappa$ across the
+  non-explosive octants with $\kappa_2 > 0$ and $(\kappa_0 > 0 \lor \kappa_1 > 0)$.
 - `Papers.arxiv_2607_00091.triad_test_point_nondegenerate`: nonvanishing of the observability
   determinant at $(z_*, \kappa^0)$.
 
 ## Source correspondence
 
-Corresponds to `main_34_.tex` (Sections `\label{sec:triad_model_2}`
-and `\label{sec:triad_application_2}`):
+Corresponds to `main_34_.tex` (Section 5 and Subsection 5.1):
 
-- `\label{eq:triad_complex_2}`, `\label{eq:triad_real_2}`: `triadPolyField`.
-- `\label{prop:triad_basic_2}`, `\label{eq:triad_MR_2}`: `triadIntegral13`, `triadIntegral23`,
+- Eqs. (7)–(8): `triadPolyField`.
+- Proposition 6, Eq. (9): `triadIntegral13`, `triadIntegral23`,
   `triad_divergence_zero`, `triad_first_integrals`.
-- `\label{eq:triad_band_2}`: `triadBandDomain`, `triad_band_isCompact`.
-- `\label{eq:triad_delta_2}`, `\label{eq:triad_delta_value_2}`:
+- Eq. (10): `triadBandDomain`, `triad_band_isCompact`.
+- Eqs. (11)–(13):
   `triadTestPoint`, `triadTestParam`, `triad_test_point_nondegenerate`.
 
 ## Formalization Notes
 
-None.
+- `triad_first_integrals` assumes $\kappa_0, \kappa_1, \kappa_2 \ne 0$ (required by division in
+  $I_{13}^\kappa, I_{23}^\kappa$; shown necessary by `not_triad_first_integrals_zero_param`).
+- `triad_band_isCompact` covers all three non-explosive octants where $K_\kappa$ can be
+  nonempty ($\kappa_2 > 0$ and $\kappa_0 > 0 \lor \kappa_1 > 0$, with $\kappa_0, \kappa_1 \ne 0$);
+  when $\kappa_2 < 0$ and $(\kappa_0 < 0 \lor \kappa_1 < 0)$ with $a_1, a_2 > 0$,
+  `triad_band_eq_empty_of_neg_kappa2` shows $K_\kappa = \emptyset$.
 -/
 
-@[expose] public section
+public section
 
 open Filter MeasureTheory Set
 open scoped Matrix Topology
@@ -75,6 +81,7 @@ section Definitions
 
 /-- Real polynomial vector field on $\mathbb{R}^6$ for the reduced three-wave interaction system
 (`eq:triad_real_2`), written in coordinates $z = (x_1, y_1, x_2, y_2, x_3, y_3)$. -/
+@[expose]
 noncomputable def triadPolyField (κ : Fin 3 → ℝ) : Fin 6 → MvPolynomial (Fin 6) ℝ :=
   ![MvPolynomial.C (κ 0) *
       (MvPolynomial.X 2 * MvPolynomial.X 5 - MvPolynomial.X 3 * MvPolynomial.X 4),
@@ -144,6 +151,7 @@ lemma triadPolyField_five (κ : Fin 3 → ℝ) :
 /-- First Manley–Rowe quadratic invariant
 $I_{13}^\kappa(z) = \frac{x_1^2 + y_1^2}{\kappa_1} + \frac{x_3^2 + y_3^2}{\kappa_3}$
 (`eq:triad_MR_2`). -/
+@[expose]
 noncomputable def triadIntegral13 (κ : Fin 3 → ℝ) (z : Fin 6 → ℝ) : ℝ :=
   (z 0 ^ 2 + z 1 ^ 2) / κ 0 + (z 4 ^ 2 + z 5 ^ 2) / κ 2
 
@@ -153,6 +161,7 @@ lemma triadIntegral13_def (κ : Fin 3 → ℝ) (z : Fin 6 → ℝ) :
 /-- Second Manley–Rowe quadratic invariant
 $I_{23}^\kappa(z) = \frac{x_2^2 + y_2^2}{\kappa_2} + \frac{x_3^2 + y_3^2}{\kappa_3}$
 (`eq:triad_MR_2`). -/
+@[expose]
 noncomputable def triadIntegral23 (κ : Fin 3 → ℝ) (z : Fin 6 → ℝ) : ℝ :=
   (z 2 ^ 2 + z 3 ^ 2) / κ 1 + (z 4 ^ 2 + z 5 ^ 2) / κ 2
 
@@ -163,6 +172,7 @@ lemma triadIntegral23_def (κ : Fin 3 → ℝ) (z : Fin 6 → ℝ) :
 $K_\kappa = \{z \in \mathbb{R}^6 : a_1 \le I_{13}^\kappa(z) \le b_1,\;
 a_2 \le I_{23}^\kappa(z) \le b_2,\; |I_{13}^\kappa(z) - I_{23}^\kappa(z)| \ge \delta\}$
 (`eq:triad_band_2`). -/
+@[expose]
 def triadBandDomain (κ : Fin 3 → ℝ) (a₁ b₁ a₂ b₂ δ : ℝ) : Set (Fin 6 → ℝ) :=
   {z | a₁ ≤ triadIntegral13 κ z ∧ triadIntegral13 κ z ≤ b₁ ∧
     a₂ ≤ triadIntegral23 κ z ∧ triadIntegral23 κ z ≤ b₂ ∧
@@ -184,11 +194,13 @@ lemma mem_triadBandDomain_iff (κ : Fin 3 → ℝ) (a₁ b₁ a₂ b₂ δ : ℝ
   Iff.rfl
 
 /-- Test point $z_* = (1, 2, 3, 4, 5, 6) \in \mathbb{R}^6$ (`eq:triad_test_point_2`). -/
+@[expose]
 def triadTestPoint : Fin 6 → ℝ := ![1, 2, 3, 4, 5, 6]
 
 lemma triadTestPoint_def : triadTestPoint = ![1, 2, 3, 4, 5, 6] := rfl
 
 /-- Test parameter $\kappa^0 = (1/3, 1/3, 1/3) \in \mathbb{R}^3$ (`eq:triad_test_point_2`). -/
+@[expose]
 noncomputable def triadTestParam : Fin 3 → ℝ := ![1 / 3, 1 / 3, 1 / 3]
 
 lemma triadTestParam_def : triadTestParam = ![1 / 3, 1 / 3, 1 / 3] := rfl
@@ -289,6 +301,32 @@ theorem triad_first_integrals {κ : Fin 3 → ℝ} (hκ0 : κ 0 ≠ 0) (hκ1 : �
   refine ⟨hd13, hd23, hc13, hc23, fun a₁ b₁ a₂ b₂ δ hz0 t ↦ ?_⟩
   simpa only [mem_triadBandDomain_iff, hc13 t, hc23 t] using hz0
 
+/-- **Sharpness of nonzero coupling parameters for Manley–Rowe invariants**: when $\kappa_0 = 0$
+(e.g. $\kappa = (0, 1, 1)$), the totalized function $I_{13}^\kappa(z) = (z_4^2 + z_5^2) / \kappa_2$
+is not conserved along the explicit global solution $z(t) = (1, 0, 0, \cos t, \sin t, 0)$. -/
+theorem not_triad_first_integrals_zero_param :
+    let κ : Fin 3 → ℝ := ![0, 1, 1]
+    let z : ℝ → Fin 6 → ℝ := fun t ↦ ![1, 0, 0, Real.cos t, Real.sin t, 0]
+    (∀ t, HasDerivAt z (polyVecFieldEval (triadPolyField κ) (z t)) t) ∧
+      triadIntegral13 κ (z (Real.pi / 2)) ≠ triadIntegral13 κ (z 0) := by
+  intro κ z
+  refine ⟨fun t ↦ ?_, ?_⟩
+  · have hpi : HasDerivAt z ![0, 0, 0, -Real.sin t, Real.cos t, 0] t := by
+      rw [hasDerivAt_pi]
+      intro i
+      induction i using fin6_cases
+      · simpa [z] using hasDerivAt_const t (1 : ℝ)
+      · simpa [z] using hasDerivAt_const t (0 : ℝ)
+      · simpa [z] using hasDerivAt_const t (0 : ℝ)
+      · simpa [z] using Real.hasDerivAt_cos t
+      · simpa [z] using Real.hasDerivAt_sin t
+      · simpa [z] using hasDerivAt_const t (0 : ℝ)
+    convert hpi using 1
+    ext i
+    induction i using fin6_cases <;>
+      simp [κ, z, polyVecFieldEval_apply, triadPolyField]
+  · simp [κ, z, triadIntegral13]
+
 private lemma continuous_triadIntegral13 (κ : Fin 3 → ℝ) :
     Continuous (triadIntegral13 κ) := by
   unfold triadIntegral13
@@ -307,11 +345,12 @@ private lemma abs_le_max_one_of_sq_le {x C : ℝ} (h : x ^ 2 ≤ C) : |x| ≤ ma
       nlinarith [sq_abs x]
     exact (hsq.trans h).trans (le_max_right 1 C)
 
-/-- **Compactness of the spectral band** (`eq:triad_band_2`): for strictly positive coupling
-parameters $\kappa_0, \kappa_1, \kappa_2 > 0$, the band domain $K_\kappa \subset \mathbb{R}^6$ is
-compact. -/
-theorem triad_band_isCompact {κ : Fin 3 → ℝ} (hκ0 : 0 < κ 0) (hκ1 : 0 < κ 1) (hκ2 : 0 < κ 2)
-    (a₁ b₁ a₂ b₂ δ : ℝ) :
+/-- **Compactness of the spectral band** (`eq:triad_band_2`): for $\kappa_0, \kappa_1 \ne 0$,
+$\kappa_2 > 0$, and at least one of $\kappa_0, \kappa_1$ positive (covering the positive octant
+$(+,+,+)$ and the two non-explosive mixed-sign octants $(-,+,+)$ and $(+,-,+)$), the band domain
+$K_\kappa \subset \mathbb{R}^6$ is compact. -/
+theorem triad_band_isCompact {κ : Fin 3 → ℝ} (hκ0 : κ 0 ≠ 0) (hκ1 : κ 1 ≠ 0)
+    (hκ2 : 0 < κ 2) (hκ01 : 0 < κ 0 ∨ 0 < κ 1) (a₁ b₁ a₂ b₂ δ : ℝ) :
     IsCompact (triadBandDomain κ a₁ b₁ a₂ b₂ δ) := by
   have hc13 : Continuous (triadIntegral13 κ) := continuous_triadIntegral13 κ
   have hc23 : Continuous (triadIntegral23 κ) := continuous_triadIntegral23 κ
@@ -326,33 +365,67 @@ theorem triad_band_isCompact {κ : Fin 3 → ℝ} (hκ0 : 0 < κ 0) (hκ1 : 0 < 
     exact ((((isClosed_Ici.preimage hc13).inter (isClosed_Iic.preimage hc13)).inter
       (isClosed_Ici.preimage hc23)).inter (isClosed_Iic.preimage hc23)).inter
       (isClosed_Ici.preimage (hc13.sub hc23).abs)
-  let R : ℝ := max 1 (max (κ 0 * b₁) (max (κ 1 * b₂) (κ 2 * b₁)))
+  let B01 : ℝ := if 0 < κ 0 then κ 0 * b₁ else (-κ 0) * (b₂ - a₁)
+  let B23 : ℝ := if 0 < κ 1 then κ 1 * b₂ else (-κ 1) * (b₁ - a₂)
+  let B45 : ℝ := κ 2 * max b₁ b₂
+  let R : ℝ := max 1 (max B01 (max B23 B45))
   have hR : 0 ≤ R := zero_le_one.trans (le_max_left 1 _)
   have hsub : triadBandDomain κ a₁ b₁ a₂ b₂ δ ⊆ Metric.closedBall 0 R := by
     intro z hz
     rw [mem_triadBandDomain_iff] at hz
-    rcases hz with ⟨_, hb1, _, hb2, _⟩
-    have h01 : z 0 ^ 2 + z 1 ^ 2 ≤ κ 0 * b₁ := by
-      have hnn : 0 ≤ (z 4 ^ 2 + z 5 ^ 2) / κ 2 := by positivity
-      have hdiv : (z 0 ^ 2 + z 1 ^ 2) / κ 0 ≤ b₁ := by
-        unfold triadIntegral13 at hb1
-        linarith
-      rw [mul_comm]
-      exact (div_le_iff₀ hκ0).mp hdiv
-    have h23 : z 2 ^ 2 + z 3 ^ 2 ≤ κ 1 * b₂ := by
-      have hnn : 0 ≤ (z 4 ^ 2 + z 5 ^ 2) / κ 2 := by positivity
-      have hdiv : (z 2 ^ 2 + z 3 ^ 2) / κ 1 ≤ b₂ := by
-        unfold triadIntegral23 at hb2
-        linarith
-      rw [mul_comm]
-      exact (div_le_iff₀ hκ1).mp hdiv
-    have h45 : z 4 ^ 2 + z 5 ^ 2 ≤ κ 2 * b₁ := by
-      have hnn : 0 ≤ (z 0 ^ 2 + z 1 ^ 2) / κ 0 := by positivity
-      have hdiv : (z 4 ^ 2 + z 5 ^ 2) / κ 2 ≤ b₁ := by
-        unfold triadIntegral13 at hb1
-        linarith
-      rw [mul_comm]
-      exact (div_le_iff₀ hκ2).mp hdiv
+    rcases hz with ⟨ha1, hb1, ha2, hb2, _⟩
+    have h45 : z 4 ^ 2 + z 5 ^ 2 ≤ B45 := by
+      rcases hκ01 with h0 | h1
+      · have hnn : 0 ≤ (z 0 ^ 2 + z 1 ^ 2) / κ 0 := by positivity
+        have hdiv : (z 4 ^ 2 + z 5 ^ 2) / κ 2 ≤ b₁ := by
+          unfold triadIntegral13 at hb1; linarith
+        have hle : z 4 ^ 2 + z 5 ^ 2 ≤ κ 2 * b₁ := by
+          rw [mul_comm]; exact (div_le_iff₀ hκ2).mp hdiv
+        exact hle.trans (mul_le_mul_of_nonneg_left (le_max_left _ _) hκ2.le)
+      · have hnn : 0 ≤ (z 2 ^ 2 + z 3 ^ 2) / κ 1 := by positivity
+        have hdiv : (z 4 ^ 2 + z 5 ^ 2) / κ 2 ≤ b₂ := by
+          unfold triadIntegral23 at hb2; linarith
+        have hle : z 4 ^ 2 + z 5 ^ 2 ≤ κ 2 * b₂ := by
+          rw [mul_comm]; exact (div_le_iff₀ hκ2).mp hdiv
+        exact hle.trans (mul_le_mul_of_nonneg_left (le_max_right _ _) hκ2.le)
+    have h01 : z 0 ^ 2 + z 1 ^ 2 ≤ B01 := by
+      by_cases h0 : 0 < κ 0
+      · simp only [B01, h0, ↓reduceIte]
+        have hnn : 0 ≤ (z 4 ^ 2 + z 5 ^ 2) / κ 2 := by positivity
+        have hdiv : (z 0 ^ 2 + z 1 ^ 2) / κ 0 ≤ b₁ := by
+          unfold triadIntegral13 at hb1; linarith
+        rw [mul_comm]; exact (div_le_iff₀ h0).mp hdiv
+      · have h0neg : κ 0 < 0 := lt_of_le_of_ne (not_lt.mp h0) hκ0
+        have h1pos : 0 < κ 1 := hκ01.resolve_left h0
+        simp only [B01, h0, ↓reduceIte]
+        have hnn23 : 0 ≤ (z 2 ^ 2 + z 3 ^ 2) / κ 1 := by positivity
+        have hdiv45 : (z 4 ^ 2 + z 5 ^ 2) / κ 2 ≤ b₂ := by
+          unfold triadIntegral23 at hb2; linarith
+        have hdiv01 : (z 0 ^ 2 + z 1 ^ 2) / (-κ 0) ≤ b₂ - a₁ := by
+          unfold triadIntegral13 at ha1
+          rw [div_neg]
+          linarith
+        rw [mul_comm]
+        exact (div_le_iff₀ (neg_pos.mpr h0neg)).mp hdiv01
+    have h23 : z 2 ^ 2 + z 3 ^ 2 ≤ B23 := by
+      by_cases h1 : 0 < κ 1
+      · simp only [B23, h1, ↓reduceIte]
+        have hnn : 0 ≤ (z 4 ^ 2 + z 5 ^ 2) / κ 2 := by positivity
+        have hdiv : (z 2 ^ 2 + z 3 ^ 2) / κ 1 ≤ b₂ := by
+          unfold triadIntegral23 at hb2; linarith
+        rw [mul_comm]; exact (div_le_iff₀ h1).mp hdiv
+      · have h1neg : κ 1 < 0 := lt_of_le_of_ne (not_lt.mp h1) hκ1
+        have h0pos : 0 < κ 0 := hκ01.resolve_right h1
+        simp only [B23, h1, ↓reduceIte]
+        have hnn01 : 0 ≤ (z 0 ^ 2 + z 1 ^ 2) / κ 0 := by positivity
+        have hdiv45 : (z 4 ^ 2 + z 5 ^ 2) / κ 2 ≤ b₁ := by
+          unfold triadIntegral13 at hb1; linarith
+        have hdiv23 : (z 2 ^ 2 + z 3 ^ 2) / (-κ 1) ≤ b₁ - a₂ := by
+          unfold triadIntegral23 at ha2
+          rw [div_neg]
+          linarith
+        rw [mul_comm]
+        exact (div_le_iff₀ (neg_pos.mpr h1neg)).mp hdiv23
     rw [Metric.mem_closedBall, dist_zero_right, pi_norm_le_iff_of_nonneg hR]
     intro i
     rw [Real.norm_eq_abs]
@@ -370,6 +443,33 @@ theorem triad_band_isCompact {κ : Fin 3 → ℝ} (hκ0 : 0 < κ 0) (hκ1 : 0 < 
     · exact (abs_le_max_one_of_sq_le (by nlinarith [sq_nonneg (z 4)])).trans
         (max_le_max_left 1 ((le_max_right _ _).trans (le_max_right _ _)))
   exact Metric.isCompact_of_isClosed_isBounded hclosed (Metric.isBounded_closedBall.subset hsub)
+
+/-- For $\kappa_2 < 0$ and $(\kappa_0 < 0 \lor \kappa_1 < 0)$ with positive lower band bounds
+$a_1, a_2 > 0$, at least one Manley–Rowe invariant is everywhere nonpositive, so the spectral
+band $K_\kappa$ is empty. -/
+theorem triad_band_eq_empty_of_neg_kappa2 {κ : Fin 3 → ℝ} (hκ2 : κ 2 < 0)
+    (hκ01 : κ 0 < 0 ∨ κ 1 < 0) {a₁ b₁ a₂ b₂ δ : ℝ} (ha₁ : 0 < a₁) (ha₂ : 0 < a₂) :
+    triadBandDomain κ a₁ b₁ a₂ b₂ δ = ∅ := by
+  ext z
+  simp only [mem_triadBandDomain_iff, mem_empty_iff_false, iff_false]
+  intro ⟨h1, _, h2, _, _⟩
+  rcases hκ01 with h0 | h1neg
+  · have : triadIntegral13 κ z ≤ 0 := by
+      unfold triadIntegral13
+      have hA : (z 0 ^ 2 + z 1 ^ 2) / κ 0 ≤ 0 :=
+        div_nonpos_of_nonneg_of_nonpos (by positivity) h0.le
+      have hB : (z 4 ^ 2 + z 5 ^ 2) / κ 2 ≤ 0 :=
+        div_nonpos_of_nonneg_of_nonpos (by positivity) hκ2.le
+      linarith
+    linarith
+  · have : triadIntegral23 κ z ≤ 0 := by
+      unfold triadIntegral23
+      have hA : (z 2 ^ 2 + z 3 ^ 2) / κ 1 ≤ 0 :=
+        div_nonpos_of_nonneg_of_nonpos (by positivity) h1neg.le
+      have hB : (z 4 ^ 2 + z 5 ^ 2) / κ 2 ≤ 0 :=
+        div_nonpos_of_nonneg_of_nonpos (by positivity) hκ2.le
+      linarith
+    linarith
 
 end BasicProperties
 

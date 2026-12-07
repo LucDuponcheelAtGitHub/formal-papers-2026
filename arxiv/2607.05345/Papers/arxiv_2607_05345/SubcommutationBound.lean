@@ -22,7 +22,7 @@ import Mathlib.MeasureTheory.Integral.Lebesgue.Basic
 This module formalizes the semigroup carré du champ integration identity and the sub-commutation
 variance bound together with the law of total variance along a Markov
 semigroup from Francesco Pedrotti and Justin Salez, *The local product condition implies cutoff*
-(`arXiv:2607.05345v1`), under standard Lean axioms.
+(`arXiv:2607.05345v2`), under standard Lean axioms.
 
 ## Main declarations
 
@@ -40,9 +40,8 @@ semigroup from Francesco Pedrotti and Justin Salez, *The local product condition
 
 ## Source correspondence
 
-In `main.tex` (`arXiv:2607.05345v1`):
-* Section 3, `\label{eq:integral-identity-gamma}` (lines 362–364) and
-  `\label{eq:expectation-variance}` (lines 444–453):
+In `main.tex` (`arXiv:2607.05345v2`):
+* Section 3, Eq. (19) (lines 362–364) and Eq. (23) (lines 444–453):
   `integral_mul_markovStepOp_sq_sub_sq_markovStepOp`,
   `markovStepOp_sq_sub_sq_markovStepOp_ae_le`, `ofReal_integral_markovStepOp_sq_sub_le`,
   `integral_markovStepOp_sq_sub_le`.

@@ -1,5 +1,7 @@
 # Finite-Window Computational Anti-Phantom Theorems for Scale-Critical Navier-Stokes Defects
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of Runlong Yu, *Finite-Window Computational Anti-Phantom Theorems for Scale-Critical Navier-Stokes Defects* (`arXiv:2606.15456v1`), isolated inside `namespace Papers.arxiv_2606_15456` and verified under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`) with zero custom axioms.
 
 ## Source & Attribution

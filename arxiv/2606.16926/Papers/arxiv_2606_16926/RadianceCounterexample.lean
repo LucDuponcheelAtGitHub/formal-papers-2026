@@ -54,17 +54,16 @@ Adaptive Representations* (`arXiv:2606.16926v1`), under standard Lean axioms.
 ## Source correspondence
 
 * `main.tex` (`arXiv:2606.16926v1`):
-  * Section 4.3 `\label{eq:photometric}` (lines 519–545) and Appendix A.1.4
-    `\label{thm:gradient-derivation}` (lines 969–1454): `radianceLossL2`,
-    `not_differentiableAt_radianceLoss_on_l2`, `not_integrable_antialiasedRender_const_kernel`,
+  * Section 4.3 Eq. (10) (`main.tex:519–545`) and Appendix A.1.4 Proposition A.3
+    (`main.tex:969–1454`): `radianceLossL2`, `not_differentiableAt_radianceLoss_on_l2`,
+    `not_integrable_antialiasedRender_const_kernel`,
     `not_memLp_two_radianceGradSigmaFun_of_l1_not_l2`, `radianceLoss_nonvacuous_witness`.
 
 ## Formalization Notes
 
 Documents and proves counterexamples for the unbounded-$L^2(\Omega)$ domain and bare
-non-empty-support filter hypotheses in Proposition `\label{thm:gradient-derivation}` of
-`arXiv:2606.16926v1` (`not_differentiableAt_radianceLoss_on_l2`,
-`not_integrable_antialiasedRender_const_kernel`, and
+non-empty-support filter hypotheses in Proposition A.3 (`main.tex:969–984`) of `arXiv:2606.16926v1`
+(`not_differentiableAt_radianceLoss_on_l2`, `not_integrable_antialiasedRender_const_kernel`, and
 `not_memLp_two_radianceGradSigmaFun_of_l1_not_l2`).
 -/
 

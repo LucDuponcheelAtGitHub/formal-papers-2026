@@ -19,7 +19,7 @@ import Mathlib.Probability.Independence.Integration
 # Matrix Bernstein Two-Sided Deviation Rate Counterexample
 
 This module formalizes an explicit real-carrier counterexample to the Matrix Bernstein two-sided
-operator-norm sample-complexity rate claim from Section 5.2 (`\label{sec:theory}`, lines 335–354)
+operator-norm sample-complexity rate claim from Section 5.2 (lines 335–354)
 of `main.tex` (`arXiv:2605.09545`), under standard Lean axioms.
 
 ## Main declarations
@@ -46,7 +46,7 @@ of `main.tex` (`arXiv:2605.09545`), under standard Lean axioms.
 
 ## Source correspondence
 
-* `main.tex`, Section 5.2 (`\label{sec:theory}`, lines 335–354):
+* `main.tex`, Section 5.2 (lines 335–354):
   - `matrixBernstein_rate_discrepancy_counterexample` demonstrates that the claimed
     $O((R^2 / \mu) \log(p / \delta))$ sample complexity (line 350) does not suffice for the
     two-sided operator-norm deviation event $\|\widehat{G}_N - G_\rho\|_2 \le \mu / 2$ (line 337)

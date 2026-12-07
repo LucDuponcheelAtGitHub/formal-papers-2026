@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Lan V. Truong, "Asymptotic Signal Subspace
-   Recovery in Softmax Attention Models", arXiv:2606.22406 (v1),
+   Recovery in Softmax Attention Models", arXiv:2606.22406 (v2),
    https://arxiv.org/abs/2606.22406. Original paper copyright (c) 2026 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -19,13 +19,13 @@ import Papers.arxiv_2606_22406.Landscape
 import TauCeti.Probability.Distributions.Gaussian.Transforms
 
 /-!
-# Counterexample 2: Negative Reduced Derivative at `ρ = -1` in Lemma 4 (`arXiv:2606.22406v1`)
+# Counterexample 2: Negative Radial-Slice Derivative at `ρ = -1` (`arXiv:2606.22406v2`)
 
-Formalizes a finite-`R` (`R = 1`) counterexample under standard Lean axioms for the omitted
-signal–noise cross-term and false global nonnegativity / monotonic increase on `[-1, 1]` in
-Lemma 4 (, `AttentionLearningv6.tex:238-240, 1060-1062`) of Lan V. Truong,
-*Asymptotic Signal Subspace Recovery in Softmax Attention Models* (`arXiv:2606.22406v1`). For the
-asymptotic counterexample at arbitrary dimension `d ≥ 1` with `R_m = N_m = m + 1`, see
+Formalizes a finite-`R` (`R = 1`) radial-slice counterexample under standard Lean axioms
+complementing the spherical asymptotic refutation of Lemma 4
+(`AttentionLearningv6.tex:238-240, 1059-1062`) of Lan V. Truong,
+*Asymptotic Signal Subspace Recovery in Softmax Attention Models* (`arXiv:2606.22406v2`). For the
+asymptotic spherical refutation at arbitrary dimension `d ≥ 1` with `R_m = N_m = m + 1`, see
 `Papers/arxiv_2606_22406/ErrataLemma4Asymptotic.lean`.
 
 ## Main declarations
@@ -33,24 +33,24 @@ asymptotic counterexample at arbitrary dimension `d ≥ 1` with `R_m = N_m = m +
 * `Papers.arxiv_2606_22406.counterexample_lemma4_negative_deriv_at_neg_one`: proves that on
   `EuclideanSpace ℝ (Fin 1)` with unit signal `ξ` (`‖ξ‖ = 1`), inverse temperature `β = 2`,
   signal strength `θ = 2`, and single-informative-token partition `v` (`v i₀ = 1` and `v j = 0`
-  for `j ≠ i₀`), for all sufficiently large token counts `L`, the derivative of the reduced
-  population objective `Ψ_1(ρ) = J_1(ρ ξ)` at `ρ = -1` is strictly negative (`deriv Ψ_1 (-1) < 0`).
+  for `j ≠ i₀`), for all sufficiently large token counts `L`, the derivative of the 1D radial
+  slice `ρ ↦ J_1(ρ • ξ)` at `ρ = -1` is strictly negative.
 
 ## Source correspondence
 
 * `AttentionLearningv6.tex`:
-  - Lemma 4 (, lines 238–240, and lines 1060–1062, ):
+  - Lemma 4 (lines 238–240, and lines 1059–1062):
     `counterexample_lemma4_negative_deriv_at_neg_one`.
 
 ## Formalization Notes
 
-Lines 1060–1062 (, Eqs. (142)–(143)) in the proof of Lemma 4
-differentiate `Ψ_d(ρ) = J_d(ρ ξ_d)` and drop the signal–noise cross-term
-`2 θ_d 𝔼[α(q) ∑_{i=1}^L a_i ⟨ξ_d, z_i⟩]`, concluding that `Ψ_d'(ρ) ≥ 0` on `[-1, 1]` and
-`Ψ_d(-1) ≤ Ψ_d(1)`. In dimension `d = 1` (`‖ξ‖ = 1`) with `β = 2`, `θ = 2`, and
-`(informativeSet v).card = 1`, at `ρ = -1` the softmax weights concentrate on the `L - 1` noise
-tokens (`a_i ∝ exp(2 Z_i)` with `Z_i = -⟨z_i, ξ⟩ ~ 𝒩(0, 1)`), giving
-`Ψ_1'(-1) → 4 (-2 e² / e²) (5 e² / e² - (-2)²) = -8 < 0` as `L → ∞`. See
+Lines 1059–1062 (Eqs. (142)–(143)) in the proof of Lemma 4 differentiate the reduced objective
+and drop the signal–noise cross-term `2 θ_d 𝔼[α(q) ∑_{i=1}^L a_i ⟨ξ_d, z_i⟩]`. In dimension
+`d = 1` (`‖ξ‖ = 1`) with `β = 2`, `θ = 2`, and `(informativeSet v).card = 1`, at `ρ = -1` the
+softmax weights concentrate on the `L - 1` noise tokens (`a_i ∝ exp(2 Z_i)` with
+`Z_i = -⟨z_i, ξ⟩ ~ 𝒩(0, 1)`), giving derivative `→ -8 < 0` as `L → ∞` along the 1D radial
+slice `ρ ↦ J_1(ρ • ξ)`. For the spherical reduced objective `Ψ_d` (`d ≥ 1`) and spurious
+equilibria on `S^{d-1}` (`d ≥ 2`) as `R_m = N_m → ∞`, see `ErrataLemma4Asymptotic.lean` and
 `README.md#formalization-notes`.
 -/
 
@@ -569,14 +569,13 @@ private lemma memLp_two_negOneDerivIntegrand_and_sq_le {Ω : Type*} [MeasurableS
       _ = M * (2 / Real.exp 2 + 36 * Real.exp 4 * M) := mul_inv_cancel_left₀ hN_pos.ne' _
   linarith
 
-/-- **Counterexample 2** (refuting Lemma 4, ,
-`AttentionLearningv6.tex:238-240, 1060-1062`): in dimension `d = 1` (`ξ : EuclideanSpace ℝ (Fin 1)`
+/-- **Counterexample 2** (finite-`R` radial-slice complement to Lemma 4's refutation,
+`AttentionLearningv6.tex:238-240, 1059-1062`): in dimension `d = 1` (`ξ : EuclideanSpace ℝ (Fin 1)`
 with `‖ξ‖ = 1`) at inverse temperature `β = 2` and signal strength `θ = 2`, there exists `L₀ ≥ 4`
 such that for every token count `L ≥ L₀`, every single-informative-token partition `v : Fin L → ℝ`
 (`v i₀ = 1` and `v j = 0` for `j ≠ i₀`), and every probability space `(Ω, P)` carrying standard
-Gaussian token noise `z`, the directional derivative of the reduced objective `Ψ_1(ρ) = J_1(ρ ξ)`
-at `ρ = -1` is strictly negative (`deriv Ψ_1 (-1) < 0`), refuting the global nonnegativity /
-monotonic increase on `[-1, 1]` claimed in Lemma 4. -/
+Gaussian token noise `z`, the derivative of the 1D radial slice `ρ ↦ J_1(ρ • ξ)` at `ρ = -1`
+is strictly negative (`deriv (fun ρ ↦ J_1(ρ • ξ)) (-1) < 0`). -/
 theorem counterexample_lemma4_negative_deriv_at_neg_one
     {ξ : EuclideanSpace ℝ (Fin 1)} (hξ : ‖ξ‖ = 1) :
     ∃ L₀ : ℕ, 4 ≤ L₀ ∧

@@ -76,10 +76,10 @@ namespace Papers.arxiv_2610_19175
 
 section CoreDefs
 
-@[expose] public section
+public section
 
 /-- The positive imaginary ordinate $\gamma > 0$ of an upper-half-plane nontrivial zero. -/
-noncomputable def zeroOrdinate (i : Complex.UpperHalfZetaZeroIdx) : ℝ :=
+@[expose] noncomputable def zeroOrdinate (i : Complex.UpperHalfZetaZeroIdx) : ℝ :=
   (Complex.zetaZeroVal i.1).im
 
 /-- Definitional unfolding of `zeroOrdinate`. -/
@@ -90,7 +90,7 @@ theorem zeroOrdinate_def (i : Complex.UpperHalfZetaZeroIdx) :
 theorem zeroOrdinate_pos (i : Complex.UpperHalfZetaZeroIdx) : 0 < zeroOrdinate i := i.2
 
 /-- The $n$-th distinct positive critical-line ordinate ($0$-indexed: `n = 0` is $\gamma_1$). -/
-noncomputable def distinctZeroOrdinate (n : ℕ) : ℝ :=
+@[expose] noncomputable def distinctZeroOrdinate (n : ℕ) : ℝ :=
   riemannZetaCriticalLineOrdinate n
 
 /-- Definitional unfolding of `distinctZeroOrdinate`. -/
@@ -106,7 +106,7 @@ theorem strictMono_distinctZeroOrdinate : StrictMono distinctZeroOrdinate :=
   strictMono_riemannZetaCriticalLineOrdinate
 
 /-- The first positive critical-line zero ordinate $\gamma_1 > 0$. -/
-noncomputable def firstZeroOrdinate : ℝ :=
+@[expose] noncomputable def firstZeroOrdinate : ℝ :=
   distinctZeroOrdinate 0
 
 /-- Definitional unfolding of `firstZeroOrdinate`. -/
@@ -117,7 +117,7 @@ theorem firstZeroOrdinate_pos : 0 < firstZeroOrdinate :=
   distinctZeroOrdinate_pos 0
 
 /-- The vanishing multiplicity $m_n \ge 1$ of the $n$-th distinct critical-line zero. -/
-noncomputable def distinctZeroMult (n : ℕ) : ℕ :=
+@[expose] noncomputable def distinctZeroMult (n : ℕ) : ℕ :=
   (MeromorphicOn.divisor TauCeti.LFunctions.zetaEntireCompletion Set.univ
     (riemannZetaCriticalLineZero n)).toNat
 
@@ -129,7 +129,7 @@ theorem distinctZeroMult_def (n : ℕ) :
 
 /-- The secondary zeta function $Z(s) = \sum_{\gamma > 0} \gamma^{-s}$ for $s \in \mathbb{C}$
 ($\mathrm{Re}(s) > 1$), summed over all upper-half-plane nontrivial zeros with multiplicity. -/
-noncomputable def secondaryZeta (s : ℂ) : ℂ :=
+@[expose] noncomputable def secondaryZeta (s : ℂ) : ℂ :=
   ∑' i : Complex.UpperHalfZetaZeroIdx, ((zeroOrdinate i : ℂ) ^ s)⁻¹
 
 /-- Definitional unfolding of `secondaryZeta`. -/
@@ -138,7 +138,7 @@ theorem secondaryZeta_def (s : ℂ) :
 
 /-- Real-valued secondary zeta function $Z(s) = \sum_{\gamma > 0} \gamma^{-s}$ for
 $s \in \mathbb{R}$ ($s > 1$). -/
-noncomputable def secondaryZetaReal (s : ℝ) : ℝ :=
+@[expose] noncomputable def secondaryZetaReal (s : ℝ) : ℝ :=
   ∑' i : Complex.UpperHalfZetaZeroIdx, (zeroOrdinate i) ^ (-s)
 
 /-- Definitional unfolding of `secondaryZetaReal`. -/
@@ -147,7 +147,7 @@ theorem secondaryZetaReal_def (s : ℝ) :
 
 /-- The centered ratio $\xi(x + \tfrac{1}{2}) / \xi(\tfrac{1}{2})$ along the real displacement
 $x \in \mathbb{R}$ from the central point $s = \tfrac{1}{2}$. -/
-noncomputable def xiRatio (x : ℝ) : ℝ :=
+@[expose] noncomputable def xiRatio (x : ℝ) : ℝ :=
   (riemannXi ((x : ℂ) + 1 / 2)).re / (riemannXi (1 / 2)).re
 
 /-- Definitional unfolding of `xiRatio`. -/
@@ -155,7 +155,7 @@ theorem xiRatio_def (x : ℝ) :
     xiRatio x = (riemannXi ((x : ℂ) + 1 / 2)).re / (riemannXi (1 / 2)).re := rfl
 
 /-- The centered logarithm $L(x) = \log(\xi(x + \tfrac{1}{2}) / \xi(\tfrac{1}{2}))$. -/
-noncomputable def centeredLogXi (x : ℝ) : ℝ :=
+@[expose] noncomputable def centeredLogXi (x : ℝ) : ℝ :=
   Real.log (xiRatio x)
 
 /-- Definitional unfolding of `centeredLogXi`. -/
@@ -166,7 +166,7 @@ theorem centeredLogXi_def (x : ℝ) :
 $D_{2m} = \left.\frac{\mathrm{d}^{2m}}{\mathrm{d}s^{2m}}\log\zeta(s)\right|_{s=1/2}$
 ($m \ge 1$), defined via the $(2m - 1)$-th derivative of $\zeta'(s)/\zeta(s)$ at
 $s = \tfrac{1}{2}$. -/
-noncomputable def zetaLogDerivIter (m : ℕ) : ℂ :=
+@[expose] noncomputable def zetaLogDerivIter (m : ℕ) : ℂ :=
   iteratedDeriv (2 * m - 1) (fun s : ℂ ↦ deriv riemannZeta s / riemannZeta s) (1 / 2)
 
 /-- Definitional unfolding of `zetaLogDerivIter`. -/
@@ -177,7 +177,7 @@ theorem zetaLogDerivIter_def (m : ℕ) :
 /-- The Dirichlet beta function $\beta(s) = L(s, \chi_4)$, defined via Mathlib's analytic
 continuation `DirichletCharacter.LFunction` of the primitive quadratic character $\chi_4$ modulo
 $4$; for $\mathrm{Re}(s) > 1$ it agrees with $\sum_{n=0}^{\infty} (-1)^n (2n + 1)^{-s}$. -/
-noncomputable def dirichletBeta (s : ℂ) : ℂ :=
+@[expose] noncomputable def dirichletBeta (s : ℂ) : ℂ :=
   DirichletCharacter.LFunction (ZMod.χ₄.ringHomComp (Int.castRingHom ℂ)) s
 
 /-- Definitional unfolding of `dirichletBeta`. -/
@@ -189,7 +189,7 @@ theorem dirichletBeta_def (s : ℂ) :
 $\mathscr{D}_k = \mathcal{E} \prod_{j=1}^k (\mathcal{E} - 2j)$
 built from `MeasureTheory.eulerHomogOp` (where `k = 0` gives $\mathcal{E}$, and `k ≥ 1`
 annihilates $x^2, x^4, \ldots, x^{2k}$). -/
-noncomputable def annihilatingOp : ℕ → (ℝ → ℝ) → (ℝ → ℝ)
+@[expose] noncomputable def annihilatingOp : ℕ → (ℝ → ℝ) → (ℝ → ℝ)
   | 0, f => MeasureTheory.eulerHomogOp f
   | k + 1, f => fun x ↦
       MeasureTheory.eulerHomogOp (annihilatingOp k f) x -
@@ -206,7 +206,7 @@ theorem annihilatingOp_succ_apply (k : ℕ) (f : ℝ → ℝ) (x : ℝ) :
         2 * ((k + 1 : ℕ) : ℝ) * annihilatingOp k f x := rfl
 
 /-- The single-zero logarithmic factor $f_\gamma(x) = \log(1 + x^2 / \gamma^2)$. -/
-noncomputable def singleZeroLog (γ x : ℝ) : ℝ :=
+@[expose] noncomputable def singleZeroLog (γ x : ℝ) : ℝ :=
   Real.log (1 + x ^ 2 / γ ^ 2)
 
 /-- Definitional unfolding of `singleZeroLog`. -/
@@ -215,7 +215,7 @@ theorem singleZeroLog_def (γ x : ℝ) :
 
 /-- The truncated even Taylor polynomial
 $P_k(x) = \sum_{m=1}^k (-1)^{m+1} \frac{Z(2m)}{m} x^{2m}$. -/
-noncomputable def evenTaylorPoly (k : ℕ) (x : ℝ) : ℝ :=
+@[expose] noncomputable def evenTaylorPoly (k : ℕ) (x : ℝ) : ℝ :=
   ∑ m ∈ Finset.Icc 1 k, (-1 : ℝ) ^ (m + 1) * (secondaryZetaReal (2 * m) / (m : ℝ)) * x ^ (2 * m)
 
 /-- Definitional unfolding of `evenTaylorPoly`. -/
@@ -226,7 +226,7 @@ theorem evenTaylorPoly_def (k : ℕ) (x : ℝ) :
 
 /-- The normalized single-zero Taylor remainder
 $r_k(y) = \log(1 + y^2) - \sum_{m=1}^k (-1)^{m+1} \frac{y^{2m}}{m}$. -/
-noncomputable def singleZeroRemainder (k : ℕ) (y : ℝ) : ℝ :=
+@[expose] noncomputable def singleZeroRemainder (k : ℕ) (y : ℝ) : ℝ :=
   Real.log (1 + y ^ 2) -
     ∑ m ∈ Finset.Icc 1 k, (-1 : ℝ) ^ (m + 1) * (y ^ (2 * m) / (m : ℝ))
 
@@ -239,7 +239,7 @@ theorem singleZeroRemainder_def (k : ℕ) (y : ℝ) :
 /-- The higher-zero tail ratio
 $R_s = \sum_{n \ge 1} \frac{m_{n+1}}{m_1} (\gamma_1 / \gamma_{n+1})^s$
 (in $0$-indexed notation: $n \ge 0$ summing over `distinctZeroOrdinate (n + 1)`). -/
-noncomputable def firstZeroRemainder (s : ℝ) : ℝ :=
+@[expose] noncomputable def firstZeroRemainder (s : ℝ) : ℝ :=
   ∑' n : ℕ, ((distinctZeroMult (n + 1) : ℝ) / (distinctZeroMult 0 : ℝ)) *
     (firstZeroOrdinate / distinctZeroOrdinate (n + 1)) ^ s
 

@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Inês Aniceto, Job Feldbrugge, Christopher
    J. Howls, "Which Saddles Contribute? The South-East Rule for Multidimensional Integrals",
-   arXiv:2606.28271 (v1), https://arxiv.org/abs/2606.28271. Original paper copyright (c) 2026
+   arXiv:2606.28271 (v2), https://arxiv.org/abs/2606.28271. Original paper copyright (c) 2026
    the author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/),
    provided without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
    Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
@@ -38,7 +38,7 @@ import Mathlib.Topology.Order.IntermediateValue
 /-!
 # Swallowtail ($A_4$) Diffraction Integral: Regulation, Fold Caustic, and Regions 1--5
 
-This module formalizes Section 6.2 of `arXiv:2606.28271v1` under standard Lean axioms:
+This module formalizes Section 6.2 of `arXiv:2606.28271v2` under standard Lean axioms:
 unboundedness and naive phase-rotation divergence of the swallowtail ($A_4$) integral, analytic
 stabilization via the $u^6 / L$ regulator, asymptotic auxiliary global minimum in the Borel plane,
 characterization of the fold caustic via degenerate real saddles, `southEastRule` region
@@ -72,8 +72,7 @@ higher-order Stokes collinearity, and Regions 1--4 live in `HyperbolicUmbilicExa
 
 ## Source correspondence
 
-- Section 6.2 (`\label{eq:swallowtail-reg}`, `\label{fig:swallowtail_unfolding}`,
-  `\label{fig:Swallowtail_unfolding_Borel}`): swallowtail unboundedness, $u^6 / L$ regulator,
+- Section 6.2 (Eq. (59) and Figure 12): swallowtail unboundedness, $u^6 / L$ regulator,
   auxiliary real minimum, fold caustic degeneracy, and Regions 1--5 relevance and Borel-plane
   saddle analysis.
 -/
@@ -996,7 +995,11 @@ theorem exists_swallowtail_all_regions_configurations :
       (∀ u ∈ ({u₁, u₂, u₃, u₄} : Set ℝ), 5 * u ^ 4 - 3 * u ^ 2 + 1 / 4 = 0)) ∧
     (∃ (t : Fin 4 ⊕ Unit → ℂ) (K : (Fin 4 ⊕ Unit) → (Fin 4 ⊕ Unit) → ℤ)
       (n₀ : Fin 4 ⊕ Unit → ℤ),
-      {i : Fin 4 | IsRelevantWeight (southEastRule t K n₀ (Sum.inl i))} = {1, 3}) ∧
+      (t (Sum.inr ())).re = 0 ∧ (∀ i : Fin 4, n₀ (Sum.inl i) = 0) ∧
+        (t (Sum.inl 0)).re < 0 ∧ 0 < (t (Sum.inl 1)).re ∧
+        (t (Sum.inl 2)).re < 0 ∧ 0 < (t (Sum.inl 3)).re ∧
+        K (Sum.inr ()) (Sum.inl 1) ≠ 0 ∧ K (Sum.inl 1) (Sum.inl 3) ≠ 0 ∧
+        {i : Fin 4 | IsRelevantWeight (southEastRule t K n₀ (Sum.inl i))} = {1, 3}) ∧
     (∃ (t : Fin 4 ⊕ Unit → ℂ) (K : (Fin 4 ⊕ Unit) → (Fin 4 ⊕ Unit) → ℤ)
       (n₀ : Fin 4 ⊕ Unit → ℤ),
       (t (Sum.inl 0)).re = 0 ∧ (t (Sum.inl 1)).re = 0 ∧ (t (Sum.inl 2)).re < 0 ∧
@@ -1059,12 +1062,14 @@ theorem exists_swallowtail_all_regions_configurations :
         obtain ⟨hr, hi⟩ := hse; revert j k hr hi
         refine fin4_cases ?_ ?_ ?_ ?_ <;> refine fin4_cases ?_ ?_ ?_ ?_ <;>
           intro hr hi <;> norm_num [t] at *)
-    exact ⟨t, K, n₀, (southEastRule_swallowtail_region3 (by norm_num [t]) (by norm_num [t])
-      (by norm_num [t])
-      (fin4_cases (by norm_num [t]) (by norm_num [t]) (by norm_num [t]) (by norm_num [t]))
-      (by rw [isStrictSouthEast_iff]; norm_num [t]) (by decide) (by decide)
-      (by rw [isStrictSouthEast_iff]; norm_num [t]) (by decide) hsteep (by decide)
-      (fin4_cases rfl rfl rfl rfl)).2.2.2.2⟩
+    exact ⟨t, K, n₀, by norm_num [t], fin4_cases rfl rfl rfl rfl, by norm_num [t],
+      by norm_num [t], by norm_num [t], by norm_num [t], by decide, by decide,
+      (southEastRule_swallowtail_region3 (by norm_num [t]) (by norm_num [t])
+        (by norm_num [t])
+        (fin4_cases (by norm_num [t]) (by norm_num [t]) (by norm_num [t]) (by norm_num [t]))
+        (by rw [isStrictSouthEast_iff]; norm_num [t]) (by decide) (by decide)
+        (by rw [isStrictSouthEast_iff]; norm_num [t]) (by decide) hsteep (by decide)
+        (fin4_cases rfl rfl rfl rfl)).2.2.2.2⟩
   · let t : Fin 4 ⊕ Unit → ℂ := Sum.elim ![Complex.I, -Complex.I, -1, 1] (fun _ ↦ 30 * Complex.I)
     let K : (Fin 4 ⊕ Unit) → (Fin 4 ⊕ Unit) → ℤ := fun x y ↦ match x, y with
       | Sum.inl 0, Sum.inl 3 => 1

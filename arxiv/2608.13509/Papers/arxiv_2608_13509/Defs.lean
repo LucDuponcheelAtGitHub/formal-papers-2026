@@ -2,7 +2,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Adrian Barquero-Sanchez, Jack Heimrath,
    Bernd Sing, Nicolás Sirolli, Caylee Spivey, Michael Wijaya, "The distribution of $k$-free
-   ideals in ray class groups", arXiv:2608.13509, https://arxiv.org/abs/2608.13509. Original
+   ideals in ray class groups", arXiv:2608.13509v2, https://arxiv.org/abs/2608.13509v2. Original
    paper copyright (c) 2026 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -37,7 +37,7 @@ import TauCeti.RingTheory.DedekindDomain.Totient
 This module formalizes the foundational definitions, ray class invariants, partial and global
 zeta functions modulo a ray class modulus, and bounded-norm ideal counting functions for the
 study of the distribution of $k$-free ideals and relatively $k$-free tuples of ideals in ray
-class groups of a number field $K$ (`arXiv:2608.13509`), proved under standard Lean axioms.
+class groups of a number field $K$ (`arXiv:2608.13509v2`), proved under standard Lean axioms.
 
 ## Main declarations
 
@@ -61,27 +61,18 @@ class groups of a number field $K$ (`arXiv:2608.13509`), proved under standard L
 
 ## Source correspondence
 
-* `ideals-in-ray-classes.tex` (`arXiv:2608.13509`):
-  * Section 1.2 (`\label{eqn:ideals-in-ray-class-bounded-norm}`,
-    `\label{eqn:ray-class-ideal-counting-function}`,
-    `\label{eqn:admissible-ideal-counting-introduction}`,
-    `\label{eqn:narrow-class-group-modulus}`, `\label{eqn:main-asymptotic-formula}`,
-    `\label{eqn:main-error-term}`): `IsKFreeNat`, `IsKFreeIdeal`, `IsRelKFreeTuple`,
+* `ideals-in-ray-classes.tex` (`arXiv:2608.13509v2`):
+  * Section 1.2 (Equations (1.4)--(1.9)): `IsKFreeNat`, `IsKFreeIdeal`, `IsRelKFreeTuple`,
     `idealsInRayClassBounded`, `deltaModulus`, `eulerFactorModulus`, `tupleMainTermCoeff`,
     `tupleErrorRate`.
-  * Section 2.1 (`\label{eqn:ray-class-number-formula}`): `rayClassNumber`, `eulerTotientIdeal`,
+  * Section 2.1 (Equation (2.1)): `rayClassNumber`, `eulerTotientIdeal`,
     `eulerTotientIdeal_eq_absNorm_mul_prod`, `eulerTotientIdeal_finitePart_eq`,
     `rayClassNumber_formula`, `classNumber_dvd_rayClassNumber`.
-  * Section 2.2 (`\label{eqn:ray-class-zeta-function}`, `\label{eqn:global-zeta-function}`,
-    `\label{eqn:dedekind-zeta-and-zeta-modulo}`): `rayClassZeta`, `rayClassZeta_eq_tsum`,
+  * Section 2.2 (Equations (2.2)--(2.4)): `rayClassZeta`, `rayClassZeta_eq_tsum`,
     `globalModulusZeta`, `globalModulusZeta_eq_sum_rayClassZeta`,
     `globalModulusZeta_eq_dedekindZeta_mul`, `hasProd_globalModulusZeta`, `dedekindZetaReal`.
-  * Section 2.3 (`\label{eqn:dedekind-weber}`, Definition 2.4
-    `\label{def:admissible-ideal-counting-exponent}`, `\label{eqn:admissible-ideal-counting}`,
-    Theorem 2.5(i) `\label{thm:ideal-counting-admissible-exponents}`,
-    `\label{eqn:ideal-counting-asymptotic-for-ray-classes}`, `\label{eqn:residue}`,
-    `\label{eqn:ideal-counting-asymptotic-for-ideals-prime-to-m}`, Remark 2.6, Definition 2.7
-    `\label{def:counting-functions}`) and Section 3 (`\label{eqn:ideals-divisible-by-c}`):
+  * Section 2.3 (Equation (2.6), Definition 2.4, Equation (2.7), Theorem 2.5(i), Equations
+    (2.8)--(2.10), Remark 2.6, Definition 2.7) and Section 3 (Equation (3.1)):
     `idealCount`, `idealCountPrimeTo`, `idealCountRayClass`, `idealCountRayClassDivisible`,
     `rayTorsionOrder`, `rayRegulator`, `rayResidue`, `rayResidue_eq_regulator_formula`,
     `tendsto_sub_one_mul_rayClassZeta`, `tendsto_sub_one_mul_globalModulusZeta`,

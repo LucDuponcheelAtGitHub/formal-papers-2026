@@ -12,6 +12,7 @@ module
 
 public import Mathlib.Analysis.Convolution
 public import Mathlib.Analysis.Fourier.FourierTransform
+public import Mathlib.Analysis.Fourier.LpSpace
 public import Papers.arxiv_2609_05887.Kernels
 
 import PaperLib.Analysis.Fourier.ExponentialKernel
@@ -24,49 +25,56 @@ import Mathlib.Analysis.Fourier.Inversion
 import Mathlib.Analysis.SpecialFunctions.Complex.Circle
 import Mathlib.MeasureTheory.Integral.IntegralEqImproper
 import Mathlib.MeasureTheory.Integral.IntervalIntegral.FundThmCalculus
+import Mathlib.MeasureTheory.Integral.Prod
+import TauCeti.Analysis.Distribution.TemperedDistribution.Lp
+import TauCeti.Analysis.Fourier.LpSpace
 
 /-!
 # Fourier Analysis of Inversion Stability for Complex LIT Kernels
 
 Formalizes the angular-frequency Fourier analysis of the Lorentzian (`litKernel`), complex
 Stieltjes (`csKernel`), and double-pole (`doublePoleKernel`) integral-transform kernels:
-exact Fourier transforms (including the Cauchy principal value for `csKernel`), the
-convolution representation and Fourier multiplication laws, the convolution argument-order
-erratum witness, Hermitian symmetry and one-sided invertibility for real responses,
-non-uniqueness for complex responses, spectral amplitude comparison and high-frequency
-stability ordering, and constant insensitivity of the double-pole transform.
+exact Fourier transforms (including both the Cauchy principal value and the `L²` Plancherel
+transform for `csKernel`), the convolution representation and Fourier multiplication laws (including
+the `L²` Plancherel multiplication law for `csKernel`), the convolution argument-order witnesses,
+Hermitian symmetry and one-sided invertibility for real responses, non-uniqueness for complex
+responses (for both `csKernel` and `doublePoleKernel`), spectral amplitude comparison and
+high-frequency stability ordering, and constant insensitivity of the double-pole transform.
 
 ## Main declarations
 
 - `angFourier`, `heaviside`, `angFourier_eq_realFourierIntegral`: angular-frequency Fourier
   transform and its bridge to Mathlib's `Real.fourierIntegral`.
 - `angFourier_litKernel`, `angFourier_doublePoleKernel`, `angFourierPV_csKernel`,
-  `angFourierPV_csKernel_zero`: exact Fourier transforms of all three kernels.
+  `angFourierPV_csKernel_zero`, `fourier_lp_csKernel`: exact Fourier transforms of all three
+  kernels.
 - `responseTransform`, `reflectedKernel`, `responseTransform_eq_convolution`,
-  `angFourier_responseTransform_lit`, `angFourier_responseTransform_doublePole`:
-  convolution representation and Fourier multiplication identities.
-- `erratum_convolution_sign_counterexample`: explicit counterexample showing that the
-  asymmetry `K₂(ω; σ, Γ) ≠ K₂(σ - ω; 0, Γ)` flips the sign of `k` in the convolution
-  multiplier `K̃₂(-k)` relative to `K̃₂(k)`.
+  `angFourier_responseTransform_lit`, `angFourier_responseTransform_doublePole`,
+  `responseTransform_cs_eq_fourierInv`, `memLp_responseTransform_cs`,
+  `fourier_lp_responseTransform_cs`: convolution representation and Fourier multiplication
+  identities.
+- `erratum_convolution_sign_counterexample`, `erratum_convolution_sign_counterexample_cs`:
+  explicit counterexamples showing that `K(ω; σ, Γ) ≠ K(σ - ω; 0, Γ)` flips the sign of `k` in
+  the convolution multipliers `K̃₂(-k)` and `K̃_CS(-k)` relative to `K̃₂(k)` and `K̃_CS(k)`.
 - `fourier_inversion_lit`, `im_responseTransform_cs_eq_lit`, `real_response_unique_of_csTransform`,
   `angFourier_neg_eq_star_of_real`, `real_response_unique_of_doublePoleTransform`,
+  `exists_nonzero_complex_response_csTransform_eq_zero`,
   `exists_nonzero_complex_response_doublePoleTransform_eq_zero`: explicit LIT Fourier
   deconvolution, local LIT recovery and injectivity from `K_CS`, Hermitian symmetry, injectivity
-  of the double-pole transform on real responses, and non-injectivity on complex responses.
+  of `K₂` on real responses, and non-injectivity of `K_CS` and `K₂` on complex responses.
 - `litFourierAmp`, `csFourierAmp`, `doublePoleFourierAmp`, `stability_ordering_high_freq`,
   `deconvolution_amplification_ordering_high_freq`, `doublePoleTransform_add_const`:
   spectral amplitude ordering and constant insensitivity.
 
 ## Source correspondence
 
-Formalizes Table I and Section II.D of
-`PRC_Fable_8.tex` (`arXiv:2609.05887v1`).
+Formalizes Table I and Section II.D of `PRC_Fable_8.tex` (`arXiv:2609.05887v1`).
 
 ## Formalization Notes
 
-Documents via `erratum_convolution_sign_counterexample` the convolution argument-order
-discrepancy in `\label{eq:convolution}` and `\label{eq:fourierinversion}` (see
-`README.md#formalization-notes`).
+Documents via `erratum_convolution_sign_counterexample` and
+`erratum_convolution_sign_counterexample_cs` the convolution argument-order discrepancy in Eqs.
+(17)–(18) (see `README.md#formalization-notes`).
 -/
 
 public section
@@ -512,6 +520,143 @@ theorem angFourierPV_csKernel_zero {Γ : ℝ} (hΓ : 0 < Γ) :
     ring
   rwa [hval]
 
+private def csFourierHat (Γ ξ : ℝ) : ℂ :=
+  if 0 < ξ then
+    (2 * Real.pi * I / (Γ : ℂ)) * Complex.exp (-(2 * Real.pi * (Γ : ℂ) * (ξ : ℂ)))
+  else 0
+
+private lemma measurable_csFourierHat (Γ : ℝ) : Measurable (csFourierHat Γ) := by
+  have heq : csFourierHat Γ = Set.indicator (Ioi (0 : ℝ)) (fun ξ : ℝ ↦
+      (2 * Real.pi * I / (Γ : ℂ)) * Complex.exp (-(2 * Real.pi * (Γ : ℂ) * (ξ : ℂ)))) := by
+    ext ξ
+    simp [csFourierHat, Set.indicator_apply]
+  rw [heq]
+  refine Measurable.indicator ?_ measurableSet_Ioi
+  exact measurable_const.mul (Complex.continuous_exp.comp (by fun_prop)).measurable
+
+private lemma fourierInv_real_eq_integral (f : ℝ → ℂ) (x : ℝ) :
+    𝓕⁻ f x = ∫ ξ : ℝ, Complex.exp (↑(2 * Real.pi * ξ * x) * I) * f ξ := by
+  rw [Real.fourierInv_eq_fourier_neg, Real.fourier_real_eq_integral_exp_smul]
+  refine integral_congr_ae (Eventually.of_forall fun ξ ↦ ?_)
+  simp only [smul_eq_mul]
+  congr 2
+  push_cast
+  ring
+
+private lemma integrable_csFourierHat {Γ : ℝ} (hΓ : 0 < Γ) :
+    Integrable (csFourierHat Γ) volume := by
+  have heq : csFourierHat Γ = Set.indicator (Ioi (0 : ℝ)) (fun ξ : ℝ ↦
+      (2 * Real.pi * I / (Γ : ℂ)) * Complex.exp ((-(2 * Real.pi * (Γ : ℂ))) * (ξ : ℂ))) := by
+    ext ξ
+    by_cases hξ : 0 < ξ
+    · simp [csFourierHat, hξ, Set.indicator_of_mem, neg_mul]
+    · simp [csFourierHat, hξ, Set.indicator_of_notMem]
+  rw [heq, integrable_indicator_iff measurableSet_Ioi]
+  have ha : (-(2 * Real.pi * (Γ : ℂ))).re < 0 := by
+    have hre : (-(2 * Real.pi * (Γ : ℂ))).re = -(2 * Real.pi * Γ) := by
+      have : -(2 * Real.pi * (Γ : ℂ)) = ((-(2 * Real.pi * Γ) : ℝ) : ℂ) := by push_cast; ring
+      rw [this, Complex.ofReal_re]
+    rw [hre]
+    linarith [mul_pos Real.two_pi_pos hΓ]
+  exact (integrableOn_exp_mul_complex_Ioi ha 0).const_mul _
+
+private lemma memLp_csFourierHat {Γ : ℝ} (hΓ : 0 < Γ) :
+    MemLp (csFourierHat Γ) 2 volume := by
+  refine (memLp_two_iff_integrable_sq_norm
+    (measurable_csFourierHat Γ).aestronglyMeasurable).2 ?_
+  have heq : (fun ξ : ℝ ↦ ‖csFourierHat Γ ξ‖ ^ 2) =
+      Set.indicator (Ioi (0 : ℝ)) (fun ξ : ℝ ↦
+        (2 * Real.pi / Γ) ^ 2 * Real.exp (-(4 * Real.pi * Γ) * ξ)) := by
+    ext ξ
+    by_cases hξ : 0 < ξ
+    · simp only [csFourierHat, hξ, ↓reduceIte, Set.mem_Ioi, Set.indicator_of_mem, norm_mul,
+        norm_div, Complex.norm_I, mul_one, Complex.norm_ofNat, Complex.norm_real,
+        Real.norm_eq_abs, abs_of_pos Real.pi_pos, abs_of_pos hΓ]
+      have hre : (-(2 * Real.pi * (Γ : ℂ) * (ξ : ℂ))).re = -(2 * Real.pi * Γ * ξ) := by
+        have : -(2 * Real.pi * (Γ : ℂ) * (ξ : ℂ)) = ((-(2 * Real.pi * Γ * ξ) : ℝ) : ℂ) := by
+          push_cast; ring
+        rw [this, Complex.ofReal_re]
+      rw [Complex.norm_exp, hre, mul_pow, ← Real.exp_nat_mul]
+      congr 2
+      push_cast
+      ring
+    · simp [csFourierHat, hξ, Set.indicator_of_notMem]
+  rw [heq, integrable_indicator_iff measurableSet_Ioi]
+  exact (integrableOn_exp_mul_Ioi (by linarith [mul_pos Real.two_pi_pos hΓ]) 0).const_mul _
+
+private lemma fourierInv_csFourierHat {Γ : ℝ} (hΓ : 0 < Γ) (ω : ℝ) :
+    𝓕⁻ (csFourierHat Γ) ω = csKernel ω 0 Γ := by
+  rw [fourierInv_real_eq_integral]
+  set a : ℂ := -((2 * Real.pi : ℂ) * ((Γ : ℂ) - I * (ω : ℂ)))
+  have heq :
+      (fun ξ : ℝ ↦ Complex.exp (↑(2 * Real.pi * ξ * ω) * I) * csFourierHat Γ ξ) =
+        Set.indicator (Ioi (0 : ℝ)) (fun ξ : ℝ ↦
+          (2 * Real.pi * I / (Γ : ℂ)) * Complex.exp (a * (ξ : ℂ))) := by
+    ext ξ
+    by_cases hξ : 0 < ξ
+    · simp only [csFourierHat, hξ, ↓reduceIte, Set.mem_Ioi, Set.indicator_of_mem]
+      rw [mul_left_comm, ← Complex.exp_add]
+      congr 2
+      simp only [a]
+      push_cast
+      ring
+    · simp [csFourierHat, hξ, Set.indicator_of_notMem]
+  have ha_re : a.re < 0 := by
+    have hre : a.re = -(2 * Real.pi * Γ) := by
+      simp [a, Complex.neg_re, Complex.mul_re, Complex.sub_re, Complex.ofReal_re, Complex.ofReal_im,
+        Complex.I_re, Complex.I_im]
+    rw [hre]
+    linarith [mul_pos Real.two_pi_pos hΓ]
+  rw [heq, integral_indicator measurableSet_Ioi, integral_const_mul,
+    integral_exp_mul_complex_Ioi ha_re 0]
+  have hpi : (Real.pi : ℂ) ≠ 0 := Complex.ofReal_ne_zero.2 Real.pi_ne_zero
+  have hΓc : (Γ : ℂ) ≠ 0 := Complex.ofReal_ne_zero.2 hΓ.ne'
+  have hden : ((ω : ℂ) + I * (Γ : ℂ)) ≠ 0 := by simpa using sub_add_I_mul_ne_zero ω 0 hΓ.ne'
+  have ha_eq : a = 2 * (Real.pi : ℂ) * I * ((ω : ℂ) + I * (Γ : ℂ)) := by
+    simp only [a]
+    ring_nf
+    rw [I_sq]
+    ring
+  rw [csKernel_def, sub_zero, Complex.ofReal_zero, mul_zero, Complex.exp_zero, ha_eq]
+  field_simp [hpi, hΓc, hden, I_ne_zero]
+
+private lemma coeFn_fourierInv_toLp {g : ℝ → ℂ} (hg : Integrable g volume)
+    (hg₂ : MemLp g 2 volume) :
+    ⇑(𝓕⁻ (hg₂.toLp g) : Lp ℂ 2 (volume : Measure ℝ)) =ᵐ[volume] 𝓕⁻ g := by
+  refine Lp.ae_eq_of_toTemperedDistribution_apply_eq _
+    hg.continuous_fourierInv.locallyIntegrable fun φ ↦ ?_
+  rw [← Lp.fourierInv_toTemperedDistribution_eq]
+  exact Lp.fourierInv_toTemperedDistribution_apply _ hg hg₂.coeFn_toLp φ
+
+/-- `L²` Plancherel Fourier transform of the complex Stieltjes kernel:
+`𝓕 (K_CS(·; 0, Γ)) = (2 π i / Γ) e^{-2 π Γ ξ} Θ(ξ)` almost everywhere for `Γ > 0`
+(in unit-frequency variable `ξ = k / (2 π)`). -/
+theorem fourier_lp_csKernel {Γ : ℝ} (hΓ : 0 < Γ) :
+    ⇑(𝓕 ((memLp_csKernel 0 hΓ.ne').toLp (fun ω : ℝ ↦ csKernel ω 0 Γ)) :
+        Lp ℂ 2 (volume : Measure ℝ)) =ᵐ[volume]
+      fun ξ : ℝ ↦
+        if 0 < ξ then
+          (2 * Real.pi * I / (Γ : ℂ)) * Complex.exp (-(2 * Real.pi * (Γ : ℂ) * (ξ : ℂ)))
+        else 0 := by
+  have hg₁ : Integrable (csFourierHat Γ) volume := integrable_csFourierHat hΓ
+  have hg₂ : MemLp (csFourierHat Γ) 2 volume := memLp_csFourierHat hΓ
+  have hinv_ae :
+      ⇑(𝓕⁻ (hg₂.toLp (csFourierHat Γ)) : Lp ℂ 2 (volume : Measure ℝ)) =ᵐ[volume]
+        fun ω : ℝ ↦ csKernel ω 0 Γ := by
+    filter_upwards [coeFn_fourierInv_toLp hg₁ hg₂] with ω hω
+    rw [hω, fourierInv_csFourierHat hΓ ω]
+  have hinv_eq :
+      (𝓕⁻ (hg₂.toLp (csFourierHat Γ)) : Lp ℂ 2 (volume : Measure ℝ)) =
+        (memLp_csKernel 0 hΓ.ne').toLp (fun ω : ℝ ↦ csKernel ω 0 Γ) :=
+    Lp.ext (hinv_ae.trans (memLp_csKernel 0 hΓ.ne').coeFn_toLp.symm)
+  have hF_eq :
+      (𝓕 ((memLp_csKernel 0 hΓ.ne').toLp (fun ω : ℝ ↦ csKernel ω 0 Γ)) :
+          Lp ℂ 2 (volume : Measure ℝ)) =
+        hg₂.toLp (csFourierHat Γ) := by
+    rw [← hinv_eq, FourierTransform.fourier_fourierInv_eq]
+  rw [hF_eq]
+  exact hg₂.coeFn_toLp
+
 /-! ### Convolution representation, Fourier multiplication, and argument-order erratum -/
 
 /-- Integral transform of a response function `R` against a kernel `K`:
@@ -637,6 +782,225 @@ theorem erratum_convolution_sign_counterexample :
   refine (mul_ne_zero ?_ ?_).symm
   · exact Complex.ofReal_ne_zero.2 (by positivity)
   · exact Complex.ofReal_ne_zero.2 (by positivity)
+
+private def csTransformMultiplier (Γ : ℝ) (R : ℝ → ℂ) (ξ : ℝ) : ℂ :=
+  (if ξ < 0 then
+    (2 * Real.pi * I / (Γ : ℂ)) * Complex.exp (2 * Real.pi * (Γ : ℂ) * (ξ : ℂ))
+  else 0) * angFourier R (2 * Real.pi * ξ)
+
+private lemma csTransformMultiplier_eq (Γ : ℝ) (R : ℝ → ℂ) (ξ : ℝ) :
+    csTransformMultiplier Γ R ξ = csFourierHat Γ (-ξ) * angFourier R (2 * Real.pi * ξ) := by
+  unfold csTransformMultiplier csFourierHat
+  by_cases hξ : ξ < 0
+  · have hneg : 0 < -ξ := neg_pos.2 hξ
+    simp only [hξ, hneg, ↓reduceIte]
+    congr 3
+    push_cast
+    ring
+  · have hnpos : ¬ (0 < -ξ) := by linarith
+    simp [hξ, hnpos]
+
+private lemma integrable_csTransformMultiplier {R : ℝ → ℂ} (hR : Integrable R volume)
+    {Γ : ℝ} (hΓ : 0 < Γ) :
+    Integrable (csTransformMultiplier Γ R) volume := by
+  have hneg : Integrable (fun ξ : ℝ ↦ csFourierHat Γ (-ξ)) volume :=
+    (integrable_csFourierHat hΓ).comp_neg
+  have hcont_ang : Continuous (fun ξ : ℝ ↦ angFourier R (2 * Real.pi * ξ)) :=
+    (continuous_angFourier hR).comp (continuous_const.mul continuous_id)
+  have hmeas : AEStronglyMeasurable (csTransformMultiplier Γ R) volume := by
+    have heq : csTransformMultiplier Γ R =
+        fun ξ : ℝ ↦ csFourierHat Γ (-ξ) * angFourier R (2 * Real.pi * ξ) :=
+      funext (csTransformMultiplier_eq Γ R)
+    rw [heq]
+    exact hneg.aestronglyMeasurable.mul hcont_ang.aestronglyMeasurable
+  refine (hneg.norm.const_mul (∫ ω : ℝ, ‖R ω‖)).mono' hmeas (Eventually.of_forall fun ξ ↦ ?_)
+  rw [csTransformMultiplier_eq, norm_mul, mul_comm (∫ ω : ℝ, ‖R ω‖)]
+  refine mul_le_mul_of_nonneg_left ?_ (norm_nonneg _)
+  rw [angFourier_def]
+  refine (norm_integral_le_integral_norm _).trans_eq ?_
+  refine integral_congr_ae (Eventually.of_forall fun ω ↦ ?_)
+  dsimp only
+  have hnorm : ‖Complex.exp (-I * ((2 * Real.pi * ξ : ℝ) : ℂ) * (ω : ℂ))‖ = 1 := by
+    have heq : -I * ((2 * Real.pi * ξ : ℝ) : ℂ) * (ω : ℂ) =
+        ((-(2 * Real.pi * ξ * ω) : ℝ) : ℂ) * I := by push_cast; ring
+    rw [heq, Complex.norm_exp_ofReal_mul_I]
+  rw [norm_mul, hnorm, mul_one]
+
+private lemma memLp_csTransformMultiplier {R : ℝ → ℂ} (hR : Integrable R volume)
+    {Γ : ℝ} (hΓ : 0 < Γ) :
+    MemLp (csTransformMultiplier Γ R) 2 volume := by
+  have hneg_sq : Integrable (fun ξ : ℝ ↦ ‖csFourierHat Γ (-ξ)‖ ^ 2) volume :=
+    ((memLp_two_iff_integrable_sq_norm
+      (measurable_csFourierHat Γ).aestronglyMeasurable).1 (memLp_csFourierHat hΓ)).comp_neg
+  have hneg : MemLp (fun ξ : ℝ ↦ csFourierHat Γ (-ξ)) 2 volume :=
+    (memLp_two_iff_integrable_sq_norm
+      ((measurable_csFourierHat Γ).comp measurable_neg).aestronglyMeasurable).2 hneg_sq
+  have hcont_ang : Continuous (fun ξ : ℝ ↦ angFourier R (2 * Real.pi * ξ)) :=
+    (continuous_angFourier hR).comp (continuous_const.mul continuous_id)
+  have hmeas : AEStronglyMeasurable (csTransformMultiplier Γ R) volume := by
+    have heq : csTransformMultiplier Γ R =
+        fun ξ : ℝ ↦ csFourierHat Γ (-ξ) * angFourier R (2 * Real.pi * ξ) :=
+      funext (csTransformMultiplier_eq Γ R)
+    rw [heq]
+    exact hneg.aestronglyMeasurable.mul hcont_ang.aestronglyMeasurable
+  refine (memLp_two_iff_integrable_sq_norm hmeas).2 ?_
+  refine (hneg_sq.const_mul ((∫ ω : ℝ, ‖R ω‖) ^ 2)).mono'
+    (hmeas.norm.pow 2) (Eventually.of_forall fun ξ ↦ ?_)
+  rw [Real.norm_eq_abs, abs_of_nonneg (sq_nonneg _), csTransformMultiplier_eq, norm_mul, mul_pow,
+    mul_comm ((∫ ω : ℝ, ‖R ω‖) ^ 2)]
+  refine mul_le_mul_of_nonneg_left ?_ (sq_nonneg _)
+  have hbd : ‖angFourier R (2 * Real.pi * ξ)‖ ≤ ∫ ω : ℝ, ‖R ω‖ := by
+    rw [angFourier_def]
+    refine (norm_integral_le_integral_norm _).trans_eq ?_
+    refine integral_congr_ae (Eventually.of_forall fun ω ↦ ?_)
+    dsimp only
+    have hnorm : ‖Complex.exp (-I * ((2 * Real.pi * ξ : ℝ) : ℂ) * (ω : ℂ))‖ = 1 := by
+      have heq : -I * ((2 * Real.pi * ξ : ℝ) : ℂ) * (ω : ℂ) =
+          ((-(2 * Real.pi * ξ * ω) : ℝ) : ℂ) * I := by push_cast; ring
+      rw [heq, Complex.norm_exp_ofReal_mul_I]
+    rw [norm_mul, hnorm, mul_one]
+  exact pow_le_pow_left₀ (norm_nonneg _) hbd 2
+
+/-- Exact inverse-Fourier integral representation of the complex Stieltjes transform for any
+integrable response `R`:
+`L_CS(σ) = 𝓕⁻ [ ξ ↦ K̃_CS(-2 π ξ) R̃(2 π ξ) ](σ)`. -/
+theorem responseTransform_cs_eq_fourierInv {R : ℝ → ℂ} (hR : Integrable R volume)
+    {Γ : ℝ} (hΓ : 0 < Γ) (σ : ℝ) :
+    responseTransform csKernel R Γ σ =
+      𝓕⁻ (fun ξ : ℝ ↦
+        (if ξ < 0 then
+          (2 * Real.pi * I / (Γ : ℂ)) * Complex.exp (2 * Real.pi * (Γ : ℂ) * (ξ : ℂ))
+        else 0) * angFourier R (2 * Real.pi * ξ)) σ := by
+  rw [responseTransform_def]
+  let F : ℝ → ℝ → ℂ := fun ω ξ ↦
+    (Complex.exp (↑(2 * Real.pi * ξ * (ω - σ)) * I) * csFourierHat Γ ξ) * R ω
+  have hcs : ∀ ω : ℝ,
+      csKernel ω σ Γ * R ω = ∫ ξ : ℝ, F ω ξ := by
+    intro ω
+    rw [csKernel_shift, ← fourierInv_csFourierHat hΓ (ω - σ),
+      fourierInv_real_eq_integral, ← integral_mul_const]
+  simp_rw [hcs]
+  have hF_meas : AEStronglyMeasurable (Function.uncurry F) (volume.prod volume) := by
+    have hexp : Continuous (fun z : ℝ × ℝ ↦
+        Complex.exp (↑(2 * Real.pi * z.2 * (z.1 - σ)) * I)) :=
+      Complex.continuous_exp.comp
+        ((Complex.continuous_ofReal.comp (by fun_prop)).mul continuous_const)
+    have hhat : AEStronglyMeasurable (fun z : ℝ × ℝ ↦ csFourierHat Γ z.2) (volume.prod volume) :=
+      (measurable_csFourierHat Γ).aestronglyMeasurable.comp_snd
+    have hR1 : AEStronglyMeasurable (fun z : ℝ × ℝ ↦ R z.1) (volume.prod volume) :=
+      hR.aestronglyMeasurable.comp_fst
+    exact ((hexp.aestronglyMeasurable.mul hhat).mul hR1).congr (Eventually.of_forall fun z ↦ rfl)
+  have hF_int : Integrable (Function.uncurry F) (volume.prod volume) := by
+    refine (hR.norm.mul_prod (integrable_csFourierHat hΓ).norm).mono' hF_meas
+      (Eventually.of_forall fun z ↦ ?_)
+    rw [Function.uncurry_apply_pair, norm_mul, norm_mul, Complex.norm_exp_ofReal_mul_I, one_mul,
+      mul_comm ‖csFourierHat Γ z.2‖]
+  rw [integral_integral_swap hF_int]
+  have h_inner : ∀ ξ : ℝ,
+      (∫ ω : ℝ, F ω ξ) =
+        Complex.exp (↑(-2 * Real.pi * ξ * σ) * I) *
+          (csFourierHat Γ ξ * angFourier R (-(2 * Real.pi * ξ))) := by
+    intro ξ
+    have heq : (fun ω : ℝ ↦ F ω ξ) =
+        fun ω : ℝ ↦
+          (Complex.exp (↑(-2 * Real.pi * ξ * σ) * I) * csFourierHat Γ ξ) *
+            (R ω * Complex.exp (-I * ((-(2 * Real.pi * ξ) : ℝ) : ℂ) * (ω : ℂ))) := by
+      ext ω
+      dsimp only [F]
+      have hexp : Complex.exp (↑(2 * Real.pi * ξ * (ω - σ)) * I) =
+          Complex.exp (↑(-2 * Real.pi * ξ * σ) * I) *
+            Complex.exp (-I * ((-(2 * Real.pi * ξ) : ℝ) : ℂ) * (ω : ℂ)) := by
+        rw [← Complex.exp_add]
+        congr 1
+        push_cast
+        ring
+      rw [hexp]
+      ring
+    rw [heq, integral_const_mul, ← angFourier_def, mul_assoc]
+  simp_rw [h_inner]
+  rw [← MeasureTheory.integral_neg_eq_self _ volume, fourierInv_real_eq_integral]
+  refine integral_congr_ae (Eventually.of_forall fun ξ ↦ ?_)
+  dsimp only
+  have heq_ang : -(2 * Real.pi * (-ξ)) = 2 * Real.pi * ξ := by ring
+  have heq_exp : Complex.exp (↑(-2 * Real.pi * (-ξ) * σ) * I) =
+      Complex.exp (↑(2 * Real.pi * ξ * σ) * I) := by
+    congr 1
+    push_cast
+    ring
+  rw [heq_ang, ← csTransformMultiplier_eq Γ R ξ, csTransformMultiplier, heq_exp]
+
+/-- For any integrable response `R` and width `Γ > 0`, the complex Stieltjes transform
+`responseTransform csKernel R Γ` belongs to `L²(ℝ)`. -/
+theorem memLp_responseTransform_cs {R : ℝ → ℂ} (hR : Integrable R volume)
+    {Γ : ℝ} (hΓ : 0 < Γ) :
+    MemLp (responseTransform csKernel R Γ) 2 volume := by
+  have hm₁ := integrable_csTransformMultiplier hR hΓ
+  have hm₂ := memLp_csTransformMultiplier hR hΓ
+  have hae : (⇑(𝓕⁻ (hm₂.toLp (csTransformMultiplier Γ R)) : Lp ℂ 2 (volume : Measure ℝ))) =ᵐ[volume]
+      responseTransform csKernel R Γ := by
+    filter_upwards [coeFn_fourierInv_toLp hm₁ hm₂] with σ hσ
+    rw [hσ, responseTransform_cs_eq_fourierInv hR hΓ σ]
+    rfl
+  exact (Lp.memLp _).ae_eq hae
+
+/-- `L²` Plancherel Fourier multiplication law for the complex Stieltjes transform:
+because `K_CS(ω; σ, Γ) = K_CS(ω - σ; 0, Γ)` is not even, the multiplier is `K̃_CS(-k)` rather
+than `K̃_CS(k)` (in unit-frequency variable `ξ = k / (2 π)`, supported on `ξ < 0`). -/
+theorem fourier_lp_responseTransform_cs {R : ℝ → ℂ} (hR : Integrable R volume)
+    {Γ : ℝ} (hΓ : 0 < Γ) :
+    ⇑(𝓕 ((memLp_responseTransform_cs hR hΓ).toLp (responseTransform csKernel R Γ)) :
+        Lp ℂ 2 (volume : Measure ℝ)) =ᵐ[volume]
+      fun ξ : ℝ ↦
+        (if ξ < 0 then
+          (2 * Real.pi * I / (Γ : ℂ)) * Complex.exp (2 * Real.pi * (Γ : ℂ) * (ξ : ℂ))
+        else 0) * angFourier R (2 * Real.pi * ξ) := by
+  have hm₁ := integrable_csTransformMultiplier hR hΓ
+  have hm₂ := memLp_csTransformMultiplier hR hΓ
+  have hinv_ae :
+      ⇑(𝓕⁻ (hm₂.toLp (csTransformMultiplier Γ R)) : Lp ℂ 2 (volume : Measure ℝ)) =ᵐ[volume]
+        responseTransform csKernel R Γ := by
+    filter_upwards [coeFn_fourierInv_toLp hm₁ hm₂] with σ hσ
+    rw [hσ, responseTransform_cs_eq_fourierInv hR hΓ σ]
+    rfl
+  have hinv_eq :
+      (𝓕⁻ (hm₂.toLp (csTransformMultiplier Γ R)) : Lp ℂ 2 (volume : Measure ℝ)) =
+        (memLp_responseTransform_cs hR hΓ).toLp (responseTransform csKernel R Γ) :=
+    Lp.ext (hinv_ae.trans (memLp_responseTransform_cs hR hΓ).coeFn_toLp.symm)
+  have hF_eq :
+      (𝓕 ((memLp_responseTransform_cs hR hΓ).toLp (responseTransform csKernel R Γ)) :
+          Lp ℂ 2 (volume : Measure ℝ)) =
+        hm₂.toLp (csTransformMultiplier Γ R) := by
+    rw [← hinv_eq, FourierTransform.fourier_fourierInv_eq]
+  rw [hF_eq]
+  exact hm₂.coeFn_toLp
+
+/-- Convolution argument-order counterexample for `csKernel`: for `R(ω) = K_LIT(ω; 0, 1)` at
+`Γ = 1`, the `L²` Fourier transform of `responseTransform csKernel R 1` vanishes almost
+everywhere on `{ξ | 0 < ξ}`, whereas the unreflected product `K̃_CS(2πξ) R̃(2πξ)` is nonzero for
+every `ξ > 0`. -/
+theorem erratum_convolution_sign_counterexample_cs :
+    let R : ℝ → ℂ := fun ω ↦ (litKernel ω 0 1 : ℂ)
+    have hR : Integrable R volume := (integrable_litKernel 0 one_ne_zero).ofReal
+    (∀ᵐ ξ ∂volume, 0 < ξ →
+      ⇑(𝓕 ((memLp_responseTransform_cs hR zero_lt_one).toLp
+        (responseTransform csKernel R 1)) : Lp ℂ 2 (volume : Measure ℝ)) ξ = 0) ∧
+      ∀ ξ : ℝ, 0 < ξ →
+        (if 0 < ξ then
+          (2 * Real.pi * I / (1 : ℂ)) * Complex.exp (-(2 * Real.pi * (1 : ℂ) * (ξ : ℂ)))
+        else 0) * angFourier R (2 * Real.pi * ξ) ≠ 0 := by
+  intro R hR
+  refine ⟨?_, ?_⟩
+  · filter_upwards [fourier_lp_responseTransform_cs hR zero_lt_one] with ξ hξ hpos
+    rw [hξ]
+    have hnot : ¬ (ξ < 0) := not_lt.2 hpos.le
+    simp [hnot]
+  · intro ξ hpos
+    rw [angFourier_litKernel zero_lt_one (2 * Real.pi * ξ)]
+    simp only [hpos, ↓reduceIte]
+    refine mul_ne_zero (mul_ne_zero ?_ (Complex.exp_ne_zero _)) ?_
+    · exact div_ne_zero (mul_ne_zero (mul_ne_zero two_ne_zero (Complex.ofReal_ne_zero.2
+        Real.pi_ne_zero)) I_ne_zero) one_ne_zero
+    · exact Complex.ofReal_ne_zero.2 (by positivity)
 
 /-! ### Real-response Hermitian symmetry, Fourier inversion, and one-sided invertibility -/
 
@@ -891,6 +1255,37 @@ theorem exists_nonzero_complex_response_doublePoleTransform_eq_zero :
       simp
     rw [hinv0] at hinv
     exact hinv.symm
+
+/-- Non-uniqueness for complex-valued responses under the complex Stieltjes transform:
+there exists an explicit nonzero continuous, integrable complex response `R : ℝ → ℂ`
+(namely `R(ω) = K₂(ω; 0, 1)`) whose complex Stieltjes transform vanishes identically for every
+width `Γ > 0`. This formalizes the remark that without reality of the response, the one-sided
+complex Stieltjes kernel also renders inversion impossible. -/
+theorem exists_nonzero_complex_response_csTransform_eq_zero :
+    ∃ R : ℝ → ℂ, Continuous R ∧ Integrable R volume ∧ R ≠ 0 ∧
+      ∀ {Γ : ℝ}, 0 < Γ → responseTransform csKernel R Γ = 0 := by
+  refine ⟨fun ω : ℝ ↦ doublePoleKernel ω 0 1,
+    continuous_doublePoleKernel 0 one_ne_zero,
+    integrable_doublePoleKernel 0 one_ne_zero, ?_, ?_⟩
+  · intro h0
+    have hval := congrArg Complex.re (congrFun h0 0)
+    rw [re_doublePoleKernel_peak 0 one_ne_zero] at hval
+    norm_num at hval
+  · intro Γ hΓ
+    ext σ
+    rw [responseTransform_cs_eq_fourierInv (integrable_doublePoleKernel 0 one_ne_zero) hΓ σ]
+    have hzero : (fun ξ : ℝ ↦
+        (if ξ < 0 then
+          (2 * Real.pi * I / (Γ : ℂ)) * Complex.exp (2 * Real.pi * (Γ : ℂ) * (ξ : ℂ))
+        else 0) * angFourier (fun ω : ℝ ↦ doublePoleKernel ω 0 1) (2 * Real.pi * ξ)) = 0 := by
+      ext ξ
+      rw [angFourier_doublePoleKernel zero_lt_one (2 * Real.pi * ξ)]
+      by_cases hξ : ξ < 0
+      · have hnpos : ¬ (0 < 2 * Real.pi * ξ) := by nlinarith [Real.pi_pos]
+        simp [hξ, hnpos]
+      · simp [hξ]
+    rw [hzero, Real.fourierInv_eq_fourier_neg, Real.fourier_real_eq_integral_exp_smul]
+    simp
 
 /-! ### Spectral amplitude comparison, stability ordering, and constant insensitivity -/
 

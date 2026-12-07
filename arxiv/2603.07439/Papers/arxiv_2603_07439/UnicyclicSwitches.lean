@@ -20,7 +20,7 @@ import Mathlib.Combinatorics.SimpleGraph.Paths
 /-!
 # Cycle/Forest Decomposition and U-Switches on Unicyclic Graphs
 
-This module formalizes Section 4 of `arXiv:2603.07439v1` (*2-switch:
+This module formalizes Section 4 of `arXiv:2603.07439v3` (*2-switch:
 transition and stability on forests and pseudoforests* by Victor N. Schvöllner, Adrián Pastine,
 and Daniel A. Jaume) on canonical `Mathlib` and `PaperLib` carriers under standard Lean axioms.
 

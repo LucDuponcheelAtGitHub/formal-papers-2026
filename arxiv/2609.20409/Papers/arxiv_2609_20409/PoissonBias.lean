@@ -10,9 +10,10 @@ module
    authors is implied. See README.md.
 -/
 
-public import Papers.arxiv_2609_20409.PoissonMarkov
+public import Papers.arxiv_2609_20409.LyapunovContraction
 public import Papers.arxiv_2609_20409.RiccatiSylvester
 
+import Papers.arxiv_2609_20409.PoissonMarkov
 import PaperLib.Probability.MarkovChain.FundamentalMatrix
 import Mathlib.Analysis.Normed.Ring.Units
 import Mathlib.MeasureTheory.Integral.Bochner.ContinuousLinearMap
@@ -22,7 +23,7 @@ import TauCeti.Analysis.Matrix.L2OpNorm
 # Lyapunov Thresholds and Uniform Neumann Resolvent Bounds
 
 This module formalizes the bias step-size thresholds and uniform Neumann resolvent bounds from
-Appendix A and Appendix D of Djamel Rassem Lamouri, Dorian Baudry, and Nicolas Gast, *"The Bias of
+Appendix A and Appendix E of Djamel Rassem Lamouri, Dorian Baudry, and Nicolas Gast, *"The Bias of
 Nonlinear Two-Time-scale Stochastic Approximation under Constant Step-Sizes"*
 (`arXiv:2609.20409v1`), under standard Lean axioms.
 
@@ -45,12 +46,9 @@ Nonlinear Two-Time-scale Stochastic Approximation under Constant Step-Sizes"*
 
 ## Source correspondence
 
-- Appendix A (`\eqref{eq: alpha star condition for bias thm}`,
-  `\eqref{eq: beta star condition for bias thm}`, `\eqref{eq: omega star condition for bias thm}`):
+- Appendix A (Eqs. (8)--(10), `Sections/appendix.tex:43, 56, 70`):
   `biasMJ`, `biasRadiusU`, `biasAlphaStar`, `biasBetaStar`, `biasOmegaStar`.
-- Appendix D, Lemma 7 (`\label{lemma:bias-poisson}`,
-  `\eqref{eq: alpha for invertible fast bias}`,
-  `\eqref{eq: beta invertibility condition for slow bias}`):
+- Appendix E, Lemma 7 (`Sections/Appendix_Sections/lemmas.tex:598, 642, 733`):
   `l2_opNorm_fast_perturbed_step_le`, `l2_opNorm_inv_one_sub_fast_perturbed_le`,
   `l2_opNorm_slow_perturbed_step_le`, `l2_opNorm_inv_one_sub_slow_perturbed_le`.
 -/
@@ -256,7 +254,7 @@ theorem biasRadiusU_cal_eq_one [Nonempty ι_y] (J_xx : Matrix ι_x ι_x ℝ)
   have := Real.sqrt_pos.mpr (lt_of_lt_of_le zero_lt_one (one_le_condNumber hG))
   have := biasMJ_pos J_yx; rw [biasRadiusU_def]; exact mul_one_div_cancel (by positivity)
 
-/-- Fast step-size threshold `\alpha^*` (`\eqref{eq: alpha star condition for bias thm}`). -/
+/-- Fast step-size threshold `\alpha^*` (Eq. (8), `Sections/appendix.tex:43`). -/
 def biasAlphaStar (J_xx : Matrix ι_x ι_x ℝ) (J_xy : Matrix ι_x ι_y ℝ)
     (J_yx : Matrix ι_y ι_x ℝ) (J_yy : Matrix ι_y ι_y ℝ) (μ_f : ℝ) : ℝ :=
   let R_U := biasRadiusU J_xx J_xy J_yx J_yy; let U₀ := riccatiInit J_xx J_xy
@@ -287,7 +285,7 @@ theorem biasAlphaStar_pos [Nonempty ι_x] {J_xx : Matrix ι_x ι_x ℝ} (hJxx : 
   have := l2_opNorm_pos_of_isUnit (isUnit_of_neg_isHurwitzStable hJxx)
   have := biasRadiusU_nonneg J_xx J_xy J_yx J_yy; exact lt_min h1 (lt_min h2 (by positivity))
 
-/-- Slow step-size threshold `\beta^*` (`\eqref{eq: beta star condition for bias thm}`). -/
+/-- Slow step-size threshold `\beta^*` (Eq. (9), `Sections/appendix.tex:56`). -/
 def biasBetaStar (J_xx : Matrix ι_x ι_x ℝ) (J_xy : Matrix ι_x ι_y ℝ)
     (J_yx : Matrix ι_y ι_x ℝ) (J_yy : Matrix ι_y ι_y ℝ) (μ_g : ℝ) : ℝ :=
   let Delta := J_yy - J_yx * J_xx⁻¹ * J_xy; let R_U := biasRadiusU J_xx J_xy J_yx J_yy
@@ -315,8 +313,8 @@ theorem biasBetaStar_pos [Nonempty ι_y] (J_xx : Matrix ι_x ι_x ℝ) (J_xy : M
   have := l2_opNorm_pos_of_isUnit (isUnit_of_neg_isHurwitzStable hDelta)
   exact lt_min h1 (lt_min h2 (by positivity))
 
-/-- Step-size ratio threshold `\omega^*` (`\eqref{eq: omega star condition for bias thm}`, with
-repaired `sylvesterEps2`). -/
+/-- Step-size ratio threshold `\omega^*` (Eq. (10), `Sections/appendix.tex:70`, with repaired
+`sylvesterEps2`). -/
 def biasOmegaStar (J_xx : Matrix ι_x ι_x ℝ) (J_xy : Matrix ι_x ι_y ℝ)
     (J_yx : Matrix ι_y ι_x ℝ) (J_yy : Matrix ι_y ι_y ℝ) : ℝ :=
   let L := lyapunovSolution J_xx; let R_U := biasRadiusU J_xx J_xy J_yx J_yy
@@ -396,7 +394,7 @@ theorem l2_opNorm_fast_drift_le (J_xx : Matrix ι_x ι_x ℝ) (J_xy : Matrix ι_
     _ ≤ _ := by rw [one_mul]; gcongr
 
 /-- Uniform Neumann contraction bound `α * ‖J_xx + (β / α) • (U * J_yx)‖ ≤ 3 / 4`
-(`\eqref{eq: alpha for invertible fast bias}`). -/
+(`Sections/Appendix_Sections/lemmas.tex:642`). -/
 theorem l2_opNorm_fast_perturbed_step_le [Nonempty ι_x] [Nonempty ι_y] {J_xx : Matrix ι_x ι_x ℝ}
     (hJxx : (-J_xx).IsHurwitzStable) (J_xy : Matrix ι_x ι_y ℝ) (J_yx : Matrix ι_y ι_x ℝ)
     (J_yy : Matrix ι_y ι_y ℝ) (hDelta : (-(J_yy - J_yx * J_xx⁻¹ * J_xy)).IsHurwitzStable)
@@ -522,7 +520,7 @@ theorem l2_opNorm_slow_drift_le (J_xx : Matrix ι_x ι_x ℝ) (J_xy : Matrix ι_
     _ ≤ _ := by gcongr
 
 /-- Uniform Neumann contraction bound `β * ‖Delta - J_yx * (U - U₀)‖ ≤ 3 / 4`
-(`\eqref{eq: beta invertibility condition for slow bias}`). -/
+(Appendix E, Lemma 7, `Sections/Appendix_Sections/lemmas.tex:733`). -/
 theorem l2_opNorm_slow_perturbed_step_le [Nonempty ι_y] (J_xx : Matrix ι_x ι_x ℝ)
     (J_xy : Matrix ι_x ι_y ℝ) (J_yx : Matrix ι_y ι_x ℝ) (J_yy : Matrix ι_y ι_y ℝ)
     (hDelta : (-(J_yy - J_yx * J_xx⁻¹ * J_xy)).IsHurwitzStable)

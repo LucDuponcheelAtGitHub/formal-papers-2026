@@ -1,13 +1,15 @@
-# Schur Multipliers in Pólya Conversion Problems for the $q$-Permanent Function (`arXiv:2605.24349v1`)
+# Schur Multipliers in Pólya Conversion Problems for the $q$-Permanent Function (`arXiv:2605.24349v2`)
 
-Formalization of Nour-Eddine Fahssi, *The limits of Schur multipliers in Pólya conversion problems for the $q$-permanent function* (`arXiv:2605.24349v1`, dated 2026-05-31; source file `q-permanent.tex`) in Lean 4 under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`).
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
+Formalization of Nour-Eddine Fahssi, *The limits of Schur multipliers in Pólya conversion problems for the $q$-permanent function* (`arXiv:2605.24349v2`, dated 2026-05-31; source file `q-permanent.tex`) in Lean 4 under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`).
 
 ## Source & Attribution
 
 - **Title**: *The limits of Schur multipliers in Pólya conversion problems for the $q$-permanent function*
 - **Author(s)**: Nour-Eddine Fahssi
 - **Copyright**: Copyright © 2026 Nour-Eddine Fahssi (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2605.24349v1 (`arXiv:2605.24349v1`, submitted 2026-05-31); arXiv math.CO (2026)
+- **Source**: https://arxiv.org/abs/2605.24349v2 (`arXiv:2605.24349v2`, submitted 2026-05-31); arXiv math.CO (2026)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion [Formalization Notes](#formalization-notes) are an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original author or copyright holder is implied.
@@ -40,7 +42,7 @@ Verified on frozen `HEAD` under standard Lean axioms (`propext`, `Classical.choi
 
 ## Formalization Notes
 
-All items below refer to the compiled source `q-permanent.tex` (`arXiv:2605.24349v1`, submitted 2026-05-31). Each discrepancy admits a concrete counterexample and a sharp repair proved in Lean under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`).
+All items below refer to the compiled source `q-permanent.tex` (`arXiv:2605.24349v2`, submitted 2026-05-31). Each discrepancy admits a concrete counterexample and a sharp repair proved in Lean under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`).
 
 1. **Theorem 2.1 (`thm:impossibility`, `q-permanent.tex:188-190`) — Permanent conversion at `q = 1` (and `q = 0`)**:
    - *Source claim*: For `n ≥ 3` and `q ≠ -1`, no linear transformation satisfies `Per_q(X) = det(φ(X))` or `Per_q(X) = per(φ(X))` for all `X ∈ ℂ^{n × n}`.

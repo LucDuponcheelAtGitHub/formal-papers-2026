@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Abdullah Guvendi, Omar Mustafa Semra Gurtas
    Dogan, Hassan Hassanabadi, "Electromagnetic wave propagation in static black hole spacetimes:
-   an effective refractive index description in Schwarzschild geometry", arXiv:2604.07371 (v1),
+   an effective refractive index description in Schwarzschild geometry", arXiv:2604.07371 (v2),
    https://arxiv.org/abs/2604.07371, DOI: https://doi.org/10.1088/1402-4896/ae8726. Original
    paper copyright (c) 2026 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
@@ -35,7 +35,7 @@ Helmholtz-like master equation Eq. (2.11), axial--polar isospectrality (Section 
 end-to-end equivalence between the intrinsic covariant Maxwell divergence on
 `(schwSpacetimeDomain M, schwMetric M)` and the Schwarzschild refractive-index Helmholtz equation
 $\chi''(r) + \omega^2 n_{\mathrm{Schw}}^2(r, \omega)\chi(r) = 0$ (Sections 3--4) of Guvendi,
-Mustafa, Gurtas Dogan, and Hassanabadi (`arXiv:2604.07371v1`).
+Mustafa, Gurtas Dogan, and Hassanabadi (`arXiv:2604.07371v2`).
 
 ## Main declarations
 
@@ -58,7 +58,7 @@ Mustafa, Gurtas Dogan, and Hassanabadi (`arXiv:2604.07371v1`).
 
 Corresponds to `main.tex` Eqs. (2.11) (L255--271), Section 2.2
 (L319--328), Section `\label{sec:Schwarzschild}` (L344--352), and Section
-`\label{sec:refractive-index}` (Eqs. (4.1)--(4.3), L380--409) of `arXiv:2604.07371v1`.
+`\label{sec:refractive-index}` (Eqs. (4.1)--(4.3), L380--409) of `arXiv:2604.07371v2`.
 
 ## Formalization Notes
 

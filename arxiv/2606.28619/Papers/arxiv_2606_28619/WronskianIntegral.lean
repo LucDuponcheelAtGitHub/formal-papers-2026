@@ -46,9 +46,9 @@ Section 3 of `arXiv:2606.28619v1` (`jac_par.tex`, lines 245–318).
 ## Source correspondence
 
 - `jac_par.tex` (`arXiv:2606.28619v1`, Section 3, lines 245–318):
-  - Schrödinger equation `\label{sse}` and integral identity `\label{int1}` (lines 248–255).
+  - Schrödinger equation (Equation (14)) and integral identity (Equation (15)) (lines 248–255).
   - Jacobi ODE (line 262) and Liouville gauge `u`, `V` (lines 267–286).
-  - Wronskian components `\label{dum}` and `\label{dux}` (lines 296–312).
+  - Wronskian components Equation (19) and Equation (20) (lines 296–312).
 
 ## Formalization Notes
 
@@ -360,7 +360,7 @@ private lemma hasDerivAt_jacobiWeight_half_log (a b : ℝ) {x : ℝ} (hx : x ∈
   rw [jacobiWeight_factor_split h1x.ne' a, jacobiWeight_factor_split hx1.ne' b]
   field_simp [h1x.ne', hx1.ne']
 
-/-- Spatial derivative `\label{dux}` (with corrected `(1 - x ^ 2)` factor) of the Liouville
+/-- Spatial derivative (Equation (20), with corrected `(1 - x ^ 2)` factor) of the Liouville
 gauge-transformed Jacobi wavefunction `jacobiSchrodingerSol a b μ` on `(-1, 1)`. -/
 theorem deriv_jacobiSchrodingerSol_x (a b μ : ℝ) (ha : ∀ m : ℕ, a + 1 ≠ -(m : ℝ))
     {x : ℝ} (hx : x ∈ Set.Ioo (-1 : ℝ) 1) :
@@ -380,7 +380,7 @@ theorem deriv_jacobiSchrodingerSol_x (a b μ : ℝ) (ha : ∀ m : ℕ, a + 1 ≠
     jacobiWeight_factor_split hx1.ne' b]
   ring
 
-/-- Parameter derivative `\label{dum}` of `jacobiSchrodingerSol a b ν x` with respect to `ν`. -/
+/-- Parameter derivative (Equation (19)) of `jacobiSchrodingerSol a b ν x` with respect to `ν`. -/
 theorem deriv_jacobiSchrodingerSol_mu (a b μ x : ℝ) :
     deriv (fun ν ↦ jacobiSchrodingerSol a b ν x) μ =
       (1 - x) ^ ((a + 1) / 2) * (1 + x) ^ ((b + 1) / 2) *

@@ -52,24 +52,27 @@ $8.585166$* (`arXiv:2608.19782v1`).
 ## Source correspondence
 
 `main.tex` (`arXiv:2608.19782v1`):
-- Shifted polynomial representation, lines 280--283, Eq. (282): `shiftBase`, `shiftedCoeffB`,
+- Shifted polynomial representation, lines 280--283, Eq. (22): `shiftBase`, `shiftedCoeffB`,
   `shiftedCoeffB_eq_zero_of_gt`, `quotPoly_map_gaussianInt_eq_sum_shiftedCoeffB`,
   `quotPoly_eval_eq_sum_shiftedCoeffB`.
-- Partial-fraction Taylor formula at $x = -1 - 4i$, lines 292--303, Eqs. (294), (297), (302):
+- Partial-fraction Taylor formula at $x = -1 - 4i$, lines 292--303, Eqs. (24)--(26):
   `shiftedCoeffB_eq_neg_sum_eval`, `shiftedCoeffB_eq_neg_sum`.
-- Lemma 4 $2$-adic Gaussian-integer bounds, lines 284--316, Eqs. (286), (308), (314):
+- Lemma 4 $2$-adic Gaussian-integer bounds, lines 284--316, Eq. (23) & Eqs. (27)--(28):
   `two_pow_dvd_shiftedCoeffB`, `exists_gaussianInt_two_zpow_mul_factors_mul_shiftedCoeffB`,
   `exists_gaussianInt_two_zpow_mul_shiftedCoeffB`.
-- Vertical segment integral of $P_n(x)$ and Lemma 5 first inclusion, lines 322--329, Eq. (327):
+- Vertical segment integral of $P_n(x)$ and Lemma 5 first inclusion, lines 322--329, Eq. (29):
   `segmentIntegral_shifted_pow`, `mul_I_segmentIntegral_quotPoly_eq`,
   `exists_gaussianInt_lcmFourN_mul_quotPoly_integral`.
 
 ## Formalization Notes
 
-None.
+- Index-range guard (`main.tex`, lines 282 and 286): at $n = 0$, the range $0 \le k \le 4n - 2$
+  is empty (whereas `4 * 0 - 2 = 0` under truncated natural-number subtraction). Accordingly,
+  `exists_gaussianInt_two_zpow_mul_shiftedCoeffB` explicitly assumes `1 ≤ n`, while at $n = 0$
+  every coefficient vanishes (`shiftedCoeffB_zero_left`).
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2608_19782
 
@@ -78,6 +81,7 @@ open Complex MeasureTheory Polynomial
 /-! ### Shifted Taylor expansion of $P_n$ around $-1 - 4i$ -/
 
 /-- The Gaussian-integer root $-1 - 4i$ around which the polynomial quotient $P_n$ is expanded. -/
+@[expose]
 def shiftBase : GaussianInt := ⟨-1, -4⟩
 
 /-- Explicit coordinate formula for `shiftBase`. -/
@@ -91,6 +95,7 @@ theorem toComplex_shiftBase : (shiftBase : ℂ) = -1 - 4 * Complex.I := by
   rw [shiftBase_def, GaussianInt.toComplex_def']; push_cast; ring
 
 /-- The $k$-th Taylor coefficient $B_k(n) \in \mathbb{Z}[i]$ of $P_n(X)$ around $-1 - 4i$. -/
+@[expose]
 noncomputable def shiftedCoeffB (n k : ℕ) : GaussianInt :=
   (((quotPoly n).map (Int.castRingHom GaussianInt)).comp
     (Polynomial.X + Polynomial.C shiftBase)).coeff k

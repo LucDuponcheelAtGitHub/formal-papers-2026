@@ -1,7 +1,7 @@
 module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Nicolas Robles, Alexandru Zaharescu, Dirk
-   Zeindler, "On the exponential sum over squarefree integers", arXiv:2609.03961,
+   Zeindler, "On the exponential sum over squarefree integers", arXiv:2609.03961v1,
    https://arxiv.org/abs/2609.03961. Original paper copyright (c) 2026 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -26,7 +26,7 @@ This module proves the conditional second-moment bounds on `majorArcDiscrepancy`
 ($\Xi(\alpha; N) = \tilde S(\alpha; N) - \tilde S^*(\alpha; N)$) over the major arcs
 $\mathfrak{M}(Q)$ and the full unit interval $[0, 1]$ used in Section 6 (`sec:three`) of
 Nicolas Robles, Alexandru Zaharescu, and Dirk Zeindler, *On the exponential sum over squarefree
-integers* (`arXiv:2609.03961`), conditional on `GeneralizedRiemannHypothesis` with standard
+integers* (`arXiv:2609.03961v1`), conditional on `GeneralizedRiemannHypothesis` with standard
 Lean axioms.
 
 ## Main declarations

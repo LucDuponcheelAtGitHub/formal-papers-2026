@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Hong Liu, "Ramp, Plateau, and Wormholes
-   without Averaging, and Hyper-non-perturbative Structures in Gravity", arXiv:2608.02743 (v1),
+   without Averaging, and Hyper-non-perturbative Structures in Gravity", arXiv:2608.02743 (v2),
    https://arxiv.org/abs/2608.02743. Original paper copyright (c) 2026 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -37,7 +37,7 @@ import Mathlib.MeasureTheory.Integral.IntervalIntegral.FundThmCalculus
 /-!
 # AdS₃ Primary Spectrum, Virasoro Modular S-Matrix, and BTZ Thermodynamics
 
-Formalization of Sections 5.1 and 5.2 (`Multiverse instantons in AdS_3`) of `arXiv:2608.02743v1`
+Formalization of Sections 5.1 and 5.2 (`Multiverse instantons in AdS_3`) of `arXiv:2608.02743v2`
 (`erratic_draft_revised.tex`):
 
 * **Section 5.1**: CFT₂ primary partition function via Dedekind `η`, integer partition generating
@@ -52,7 +52,7 @@ Formalization of Sections 5.1 and 5.2 (`Multiverse instantons in AdS_3`) of `arX
 ## Source correspondence
 
 * `erratic_draft_revised.tex`: Sec. 5.1, Sec. 5.2.
-* Reference version: `arXiv:2608.02743v1`.
+* Reference version: `arXiv:2608.02743v2`.
 
 ## Formalization Notes (Case 1 — repairable discrepancy)
 

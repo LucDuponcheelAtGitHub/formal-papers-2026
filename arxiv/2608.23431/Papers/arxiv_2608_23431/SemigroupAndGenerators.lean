@@ -2,8 +2,8 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Ghislain Fourier, "Makhlin polytopes are
-   Demazure string polytopes", arXiv:2608.23431, https://arxiv.org/abs/2608.23431. Original
-   paper copyright (c) 2026 the author(s), licensed under CC BY 4.0
+   Demazure string polytopes", arXiv:2608.23431v1 (2026-08-24), https://arxiv.org/abs/2608.23431v1.
+   Original paper copyright (c) 2026 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
    statements and proofs translated and formalized in Lean 4; no endorsement by the original
@@ -20,20 +20,20 @@ import Mathlib.Tactic.Ring
 /-!
 # Lattice Points, Multigraded Semigroups, and Generator Degrees
 
-Formalizes Section 5 (`\label{sec:semigroup}`) of Ghislain Fourier,
-*"Makhlin polytopes are Demazure string polytopes"* (`arXiv:2608.23431`):
+Formalizes Section 5 of Ghislain Fourier,
+*"Makhlin polytopes are Demazure string polytopes"* (`arXiv:2608.23431v1`):
 
 1. **Integer lattice map and bijection (`phiStringZ`, `phiStringZ_intCast`, `phiStringZ_add_apply`,
    `phiStringZ_image_makhlinLatticePts`)**: explicit bijection on `ℤ^N` induced by `Φ_{n, λ}`,
-   mapping `S_Mak(λ)` onto `S_Str(\widetilde{λ})` (`\label{eq:lattice}`).
+   mapping `S_Mak(λ)` onto `S_Str(\widetilde{λ})` (Equation (13)).
 2. **Semigroup properties and isomorphism (`makhlinLatticePts_add_subset`,
    `stringLatticePts_add_subset`, `makhlinSemigroupEquivStringSemigroup`)**: homogeneous addition
    inclusions for `S_Mak` and `S_Str`, and the explicit `AddEquiv` isomorphism
-   `Σ_Mak ≃+ Σ_Str` (`\label{cor:semigroup}`).
+   `Σ_Mak ≃+ Σ_Str` (Corollary 5.1).
 3. **Generator degrees (`makhlinGeneratorWeights`, `makhlinGeneratorSet`, `stringGeneratorSet`,
    `closure_makhlinGeneratorSet_eq_top`, `closure_stringGeneratorSet_eq_top`,
    `bLiftWeight_single_one`, `bLiftWeight_single_two`, `makhlinPolytope_two_omega_n`)**:
-   generation of `Σ_Mak` and `Σ_Str` (`\label{cor:generators}`) in degrees
+   generation of `Σ_Mak` and `Σ_Str` (Corollary 5.2) in degrees
    `ω_1, ..., ω_n, 2ω_n` (equivalently `\widetilde{ω}_1, \widetilde{ω}_3, ...,
    \widetilde{ω}_{2n-1}, 2\widetilde{ω}_{2n-1}`), together with `P_Mak^{B_n}(2ω_n) =
    2 P_Mak^{B_n}(ω_n)`.
@@ -147,7 +147,7 @@ theorem phiStringZ_add_apply (n : ℕ) (lam₁ lam₂ : Fin n → ℤ) (z₁ z�
   rw [phiStringZ_intCast, intCast_zero, intCast_zero, phiStringEquiv_apply, phiFFLVEquiv_apply,
     compositeTranslation_zero, intCast_zero, Matrix.mulVec_zero, add_zero, map_zero, map_zero]
 
-/-- Lattice-point bijection (`\label{eq:lattice}`):
+/-- Lattice-point bijection (Equation (13)):
 `Φ_{n, λ}(S_Mak(λ)) = S_Str(\widetilde{λ})` (assumes `FflvDemazureStringEquivHypothesis`;
 standard Lean axioms). -/
 theorem phiStringZ_image_makhlinLatticePts
@@ -208,7 +208,7 @@ theorem stringLatticePts_add_subset (n : ℕ)
   rw [intCast_add, map_add]
   exact add_mem_demazureStringPolytope _ _ hw₁ hw₂
 
-/-- Multigraded semigroup isomorphism `Σ_Mak ≃+ Σ_Str` (`\label{cor:semigroup}`):
+/-- Multigraded semigroup isomorphism `Σ_Mak ≃+ Σ_Str` (Corollary 5.1):
 `(λ, x) ↦ (λ, Φ_{n, λ}(x))` (assumes `FflvDemazureStringEquivHypothesis`; standard Lean axioms). -/
 noncomputable def makhlinSemigroupEquivStringSemigroup
     (hCFL : FflvDemazureStringEquivHypothesis)
@@ -463,7 +463,7 @@ theorem closure_makhlinGeneratorSet_eq_top (n : ℕ) :
         rw [hzero]
         exact AddSubmonoid.zero_mem _
 
-/-- Generation of `Σ_Str` (`\label{cor:generators}`) by its homogeneous components in degrees
+/-- Generation of `Σ_Str` (Corollary 5.2) by its homogeneous components in degrees
 `ω_1, ..., ω_n, 2ω_n` (assumes `FflvDemazureStringEquivHypothesis`; standard Lean axioms). -/
 theorem closure_stringGeneratorSet_eq_top
     (hCFL : FflvDemazureStringEquivHypothesis)

@@ -1,5 +1,7 @@
 # Formalization of arXiv:2605.16594v1
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 ## Formalization Notes
 
 All notes below refer strictly to the compiled LaTeX text of `arXiv:2605.16594v1` (`main_arxiv.tex`, lines 1–1135). Note that Section 2 resets the equation counter (`\setcounter{equation}{0}`), so Section 1 contains Eq. (1), Section 2 contains Eqs. (1)–(27), Section 3 contains Eqs. (28)–(33), and Section 4 contains Eqs. (34)–(43). Each mathematical statement discrepancy is accompanied in `Papers/arxiv_2605_16594/Benchmarks.lean` (and `CompactScheme.lean` for Section 2 typographical notations) by both a machine-checked counterexample to the literal printed formula on genuine smooth carriers satisfying every standing assumption of the section and a machine-checked proof of the intended statement.

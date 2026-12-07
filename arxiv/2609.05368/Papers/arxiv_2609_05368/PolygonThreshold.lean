@@ -81,10 +81,10 @@ interval cut `halfCircleZMod r = {x : ZMod r | x.val < r / 2}`.
   `chordalDist_four_zero_two_eq_add`, `chordalDist_gt_add_of_five_le`, `chordalDist_five_gt_add`.
 - Section 4.2 (`q = 4` half-circle cut decomposition, line 717): `zmodFourHalf0`, `zmodFourHalf1`,
   `chordalDist_four_eq_two_mul_halfCircle`.
-- Section 5.1 (`\eqref{eq:Lr-def}`, `\eqref{eq:alpha-def}`): `cycleDist`, `avgCycleDist`,
+- Section 5.1 (Eq. (15), Eq. (16)): `cycleDist`, `avgCycleDist`,
   `avgCycleDist_of_even`, `avgCycleDist_of_odd`, `avgCycleDist_pos`, `avgCycleDist_monotone`,
   `avgCycleDist_le_div_four`, `div_four_sub_avgCycleDist_le`.
-- Section 5.6 (proof of `\label{thm:alpha-optimal}`): `halfCircleZMod`, `card_halfCircleZMod`,
+- Section 5.6 (proof of Theorem 5.12): `halfCircleZMod`, `card_halfCircleZMod`,
   `card_crossing_halfCircleZMod`.
 
 ## Formalization Notes
@@ -92,7 +92,7 @@ interval cut `halfCircleZMod r = {x : ZMod r | x.val < r / 2}`.
 None.
 -/
 
-@[expose] public section
+public section
 
 open scoped InnerProductSpace
 
@@ -136,7 +136,7 @@ noncomputable def chordalDist (q : ℕ) [NeZero q] (a b : ZMod q) : ℝ :=
 
 /-- Unfolding lemma for `chordalDist`. -/
 theorem chordalDist_def (q : ℕ) [NeZero q] (a b : ZMod q) :
-    chordalDist q a b = ‖ZMod.stdAddChar a - ZMod.stdAddChar b‖ ^ 2 := rfl
+    chordalDist q a b = ‖ZMod.stdAddChar a - ZMod.stdAddChar b‖ ^ 2 := by rfl
 
 private theorem norm_stdAddChar {q : ℕ} [NeZero q] (a : ZMod q) :
     ‖ZMod.stdAddChar a‖ = 1 := by
@@ -285,12 +285,12 @@ def zmodFourHalf1 : Set (ZMod 4) := {1, 2}
 /-- Membership characterization for `zmodFourHalf0`. -/
 @[simp, grind =]
 theorem mem_zmodFourHalf0_iff (x : ZMod 4) : x ∈ zmodFourHalf0 ↔ x = 0 ∨ x = 1 :=
-  Iff.rfl
+  by rfl
 
 /-- Membership characterization for `zmodFourHalf1`. -/
 @[simp, grind =]
 theorem mem_zmodFourHalf1_iff (x : ZMod 4) : x ∈ zmodFourHalf1 ↔ x = 1 ∨ x = 2 :=
-  Iff.rfl
+  by rfl
 
 /-- Computable decidability of membership in `zmodFourHalf0`. -/
 instance instDecidableMemZModFourHalf0 (x : ZMod 4) : Decidable (x ∈ zmodFourHalf0) :=
@@ -453,7 +453,7 @@ theorem chordalDist_triangle_of_le_four {q : ℕ} [NeZero q] (hq : q ≤ 4) (a b
 def cycleDist (r l : ℕ) : ℕ := min l (r - l)
 
 /-- Unfolding lemma for `cycleDist`. -/
-theorem cycleDist_def (r l : ℕ) : cycleDist r l = min l (r - l) := rfl
+theorem cycleDist_def (r l : ℕ) : cycleDist r l = min l (r - l) := by rfl
 
 /-- `cycleDist r 0` is zero. -/
 @[simp, grind =]
@@ -567,7 +567,7 @@ noncomputable def avgCycleDist (r : ℕ) : ℝ :=
 
 /-- Unfolding lemma for `avgCycleDist`. -/
 theorem avgCycleDist_def (r : ℕ) :
-    avgCycleDist r = (1 / (r : ℝ)) * ∑ l ∈ Finset.range r, (cycleDist r l : ℝ) := rfl
+    avgCycleDist r = (1 / (r : ℝ)) * ∑ l ∈ Finset.range r, (cycleDist r l : ℝ) := by rfl
 
 private theorem sum_cycleDist_even (k : ℕ) :
     ∑ l ∈ Finset.range (2 * k), cycleDist (2 * k) l = k ^ 2 := by
@@ -714,7 +714,7 @@ def halfCircleZMod (r : ℕ) : Set (ZMod r) :=
 @[simp, grind =]
 theorem mem_halfCircleZMod_iff {r : ℕ} (x : ZMod r) :
     x ∈ halfCircleZMod r ↔ x.val < r / 2 :=
-  Iff.rfl
+  by rfl
 
 /-- Computable decidability of membership in `halfCircleZMod r`. -/
 instance instDecidableMemHalfCircleZMod (r : ℕ) (x : ZMod r) :

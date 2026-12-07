@@ -1,24 +1,26 @@
 # A $q$-Microscope for Mock-Theta Denominator Patterns
 
-Lean 4 formalization of **Mohamed El Bachraoui**, *"A $q$-microscope for mock-theta denominator patterns"* (`arXiv:2609.05961v3`).
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
+Lean 4 formalization of **Mohamed El Bachraoui**, *"A $q$-microscope for mock-theta denominator patterns"* (`arXiv:2609.05961v1`).
 
 ## Source & Attribution
 
 - **Title**: A $q$-microscope for mock-theta denominator patterns
 - **Author(s)**: Mohamed El Bachraoui (Department of Mathematical Sciences, United Arab Emirates University, Al-Ain, UAE)
 - **Copyright**: Copyright © 2026 Mohamed El Bachraoui, retained by the author under CC BY 4.0
-- **Source**: <https://arxiv.org/abs/2609.05961> (`arXiv:2609.05961v3`)
+- **Source**: <https://arxiv.org/abs/2609.05961> (`arXiv:2609.05961v1`)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (`CC BY 4.0`), <https://creativecommons.org/licenses/by/4.0/> (legalcode: <https://creativecommons.org/licenses/by/4.0/legalcode>)
 - **Disclaimer of Warranties**: The original work is provided by the author without warranties of any kind (see Section 5 of CC BY 4.0 at <https://creativecommons.org/licenses/by/4.0/legalcode>).
-- **Modifications / Adaptation Notice**: This Lean 4 formalization (`Papers/arxiv_2609_05961.lean`, `Papers/arxiv_2609_05961/*.lean`, and `README.md`) is an AI-generated adaptation translating the mathematical definitions, theorem statements, corollaries, remarks, and proofs of `arXiv:2609.05961v3` into Lean 4. No endorsement by or affiliation with the original author is implied.
+- **Modifications / Adaptation Notice**: This Lean 4 formalization (`Papers/arxiv_2609_05961.lean`, `Papers/arxiv_2609_05961/*.lean`, and `README.md`) is an AI-generated adaptation translating the mathematical definitions, theorem statements, corollaries, remarks, and proofs of `arXiv:2609.05961v1` into Lean 4. No endorsement by or affiliation with the original author is implied.
 
 ## Scope
 
-All proved theorems, corollaries, and remarks in Sections 1–7 of `arXiv:2609.05961v3` are formalized under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`), faithfully following the paper's WZ telescoping recurrences, terminating ${}_2\phi_1$ summation, creative microscoping modulo $(a - q^{2m+1})(1 - a q^{2m+1})$, cyclotomic specialization at $a = 1$ modulo $\Phi_{2m+1}(q)^2$, and $q \to 1$ prime specializations modulo $p^2$. Section 7 (`Conjecture 1`) is an open speculative research problem in the source paper without a closed-form statement; we formalize the truncated two-color series $\mathcal{C}_k$, $\mathcal{G}_k$, and $\mathcal{H}_k$ alongside the denominator-clearing identity for $\mathcal{C}_k$.
+All proved theorems, corollaries, and remarks in Sections 1–7 of `arXiv:2609.05961v1` are formalized under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`), faithfully following the paper's WZ telescoping recurrences, terminating ${}_2\phi_1$ summation, creative microscoping modulo $(a - q^{2m+1})(1 - a q^{2m+1})$, cyclotomic specialization at $a = 1$ modulo $\Phi_{2m+1}(q)^2$, and $q \to 1$ prime specializations modulo $p^2$. Section 7 (`Conjecture 1`) is an open speculative research problem in the source paper without a closed-form statement; we formalize the truncated two-color series $\mathcal{C}_k$, $\mathcal{G}_k$, and $\mathcal{H}_k$ alongside the denominator-clearing identity for $\mathcal{C}_k$.
 
 ## Module & Declaration Map
 
-| Source Reference (`arXiv:2609.05961v3`) | Lean Module | Key Declarations (`Papers.arxiv_2609_05961.*`) |
+| Source Reference (`arXiv:2609.05961v1`) | Lean Module | Key Declarations (`Papers.arxiv_2609_05961.*`) |
 |:--- |:--- |:--- |
 | Section 1 (`eq:Sa`) | `FiniteTheta` | `phiTruncatedSum`, `phiTruncatedLaurent`, `phiTruncatedIntLaurent`, `phiThetaPoly` |
 | Theorem 1 & Section 3 (`thm:finite-theta`) | `FiniteTheta` | `phiTruncatedSum_q_pow_odd`, `phiTruncatedSum_q_inv_pow_odd` |

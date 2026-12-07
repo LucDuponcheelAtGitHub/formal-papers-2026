@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Thomas R. Harvey, "What Neural Network
-   Field Theory Can and Cannot Realise on a Computer", arXiv:2608.21523 (v1),
+   Field Theory Can and Cannot Realise on a Computer", arXiv:2608.21523 (v2),
    https://arxiv.org/abs/2608.21523. Original paper copyright (c) 2026 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -23,7 +23,7 @@ import Mathlib.Analysis.SpecialFunctions.Trigonometric.Basic
 # Core Definitions for Neural Network Field Theory Obstructions
 
 This module defines the basic mathematical objects studied in Thomas R. Harvey,
-*What Neural Network Field Theory Can and Cannot Realise on a Computer* (`arXiv:2608.21523v1`,
+*What Neural Network Field Theory Can and Cannot Realise on a Computer* (`arXiv:2608.21523v2`,
 Sections 2–4):
 
 * Pointwise random-field ensembles (`IsPointwiseEnsemble`) on Euclidean space

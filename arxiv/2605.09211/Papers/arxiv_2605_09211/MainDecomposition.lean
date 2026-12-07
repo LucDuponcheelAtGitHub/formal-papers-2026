@@ -29,7 +29,7 @@ import TauCeti.Analysis.Matrix.PosDef
 /-!
 # Main Backward-Error Decomposition and Single-Right-Hand-Side Formula
 
-Formalization of Section 4 (`\label{sec:main_results}`) and the matching statement in Section 1 of
+Formalization of Section 4 (`main.tex:403-553`) and the matching statement in Section 1 of
 Eric Hallman, *A Variational Equation and Lower Bound for the Linear Least-Squares Backward Error*
 (`arXiv:2605.09211v1`):
 
@@ -60,28 +60,28 @@ Eric Hallman, *A Variational Equation and Lower Bound for the Linear Least-Squar
 
 ## Main declarations
 
-- `Papers.«arxiv-2605.09211».isGreatest_mainDecomposition_sq`
-- `Papers.«arxiv-2605.09211».isGreatest_mainDecomposition`
-- `Papers.«arxiv-2605.09211».lsBinaryBackwardError_sq_eq_sSup_mainDecomposition`
-- `Papers.«arxiv-2605.09211».lsBinaryBackwardError_eq_sSup_mainDecomposition`
-- `Papers.«arxiv-2605.09211».lsBinaryBackwardError_replicateCol_eq_half_abs_sub_norm`
-- `Papers.«arxiv-2605.09211».lsBinaryBackwardError_replicateCol_eq_div_add_norm`
-- `Papers.«arxiv-2605.09211».lsBinaryBackwardError_single_rhs_eq_max_pinv`
-- `Papers.«arxiv-2605.09211».lsBinaryBackwardError_single_rhs_eq_sSup`
-- `Papers.«arxiv-2605.09211».lsBinaryBackwardError_single_rhs_attainment_inv_of_lt`
-- `Papers.«arxiv-2605.09211».lsBinaryBackwardError_single_rhs_attainment_inv_of_injective`
+- `Papers.arxiv_2605_09211.isGreatest_mainDecomposition_sq`
+- `Papers.arxiv_2605_09211.isGreatest_mainDecomposition`
+- `Papers.arxiv_2605_09211.lsBinaryBackwardError_sq_eq_sSup_mainDecomposition`
+- `Papers.arxiv_2605_09211.lsBinaryBackwardError_eq_sSup_mainDecomposition`
+- `Papers.arxiv_2605_09211.lsBinaryBackwardError_replicateCol_eq_half_abs_sub_norm`
+- `Papers.arxiv_2605_09211.lsBinaryBackwardError_replicateCol_eq_div_add_norm`
+- `Papers.arxiv_2605_09211.lsBinaryBackwardError_single_rhs_eq_max_pinv`
+- `Papers.arxiv_2605_09211.lsBinaryBackwardError_single_rhs_eq_sSup`
+- `Papers.arxiv_2605_09211.lsBinaryBackwardError_single_rhs_attainment_inv_of_lt`
+- `Papers.arxiv_2605_09211.lsBinaryBackwardError_single_rhs_attainment_inv_of_injective`
 
 ## Source correspondence
 
 - `main.tex` (Sections 1 and 4):
-  - Theorem `\label{thm:main_decomposition}` / Eq. `\label{eqn:main_decomposition}`:
+  - Theorem 1 (`main.tex:175-181`, proof `main.tex:406-417`) and Eq. (3) (`main.tex:177`):
     `isGreatest_mainDecomposition_sq`, `isGreatest_mainDecomposition`,
     `lsBinaryBackwardError_sq_eq_sSup_mainDecomposition`,
     `lsBinaryBackwardError_eq_sSup_mainDecomposition`.
-  - Theorem `\label{thm:rank_two_eigenvalue_problem}`:
+  - Theorem 3 (`main.tex:421-427`):
     `lsBinaryBackwardError_replicateCol_eq_half_abs_sub_norm`,
     `lsBinaryBackwardError_replicateCol_eq_div_add_norm`.
-  - Theorem `\label{thm:main_single_rhs}` / Eq. `\label{eqn:main_single_rhs}`:
+  - Theorem 4 (`main.tex:467-473`) and Eq. (11) (`main.tex:469`):
     `lsBinaryBackwardError_single_rhs_eq_max_pinv`, `lsBinaryBackwardError_single_rhs_eq_sSup`,
     `lsBinaryBackwardError_single_rhs_attainment_inv_of_lt`,
     `lsBinaryBackwardError_single_rhs_attainment_inv_of_injective`.
@@ -253,7 +253,7 @@ private lemma continuous_lsBinaryBackwardError_replicateCol_sq {m n d : ℕ}
 
 end PrivateHelpers
 
-/-! ### 2. Main Decomposition Theorem (`thm:main_decomposition`) -/
+/-! ### 2. Main Decomposition Theorem (Theorem 1, `main.tex:175-181`) -/
 
 section MainDecomposition
 
@@ -610,7 +610,7 @@ theorem lsBinaryBackwardError_eq_sSup_mainDecomposition {m n d : ℕ}
 
 end MainDecomposition
 
-/-! ### 3. Rank-Two Closed-Form Expression (`thm:rank_two_eigenvalue_problem`) -/
+/-! ### 3. Rank-Two Closed-Form Expression (Theorem 3, `main.tex:421-427`) -/
 
 section RankTwoFormula
 
@@ -777,7 +777,7 @@ theorem lsBinaryBackwardError_replicateCol_eq_div_add_norm {m : ℕ}
 
 end RankTwoFormula
 
-/-! ### 4. Single-Right-Hand-Side Optimization and Attainment (`thm:main_single_rhs`) -/
+/-! ### 4. Single-Right-Hand-Side Optimization and Attainment (Theorem 4, `main.tex:467-473`) -/
 
 section SingleRhsOptimization
 

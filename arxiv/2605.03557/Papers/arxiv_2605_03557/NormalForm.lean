@@ -31,9 +31,9 @@ for the planar normal form of two interacting saddle-node bifurcations in `arXiv
   normal form `x^2 + λ`, circle SNIC normal form `(cos x + 1) + λ`, and `2 × 2` algebraic vs.
   geometric multiplicity-two zero-eigenvalue dichotomy (`J = 0` vs. Takens–Bogdanov Jordan block).
 - `Papers.arxiv_2605_03557.vectorField`, `Papers.arxiv_2605_03557.perturbedVectorField`,
-  `Papers.arxiv_2605_03557.vectorFieldMu`: planar truncated normal form `\eqref{eq:odes}`,
-  Baesens–MacKay normal form with higher-order terms `\eqref{eq:baesens-normform}`, and shifted
-  parameter form `\eqref{eq:odesmu}` / `\eqref{gen:ode}`.
+  `Papers.arxiv_2605_03557.vectorFieldMu`: planar truncated normal form Eq. (4),
+  Baesens–MacKay normal form with higher-order terms Eq. (3), and shifted
+  parameter form Eq. (6) / Eq. (14).
 - `Papers.arxiv_2605_03557.jacobian`, `Papers.arxiv_2605_03557.hasFDerivAt_vectorField`,
   `Papers.arxiv_2605_03557.contDiff_vectorField`,
   `Papers.arxiv_2605_03557.locallyLipschitzOn_vectorField`: smooth regularity and exact
@@ -54,19 +54,19 @@ for the planar normal form of two interacting saddle-node bifurcations in `arXiv
 - Introduction normal forms and double-zero eigenvalue multiplicity (`main-new.tex`, lines 97–115):
   `scalarSaddleNodeField`, `scalarSaddleNodeField_trichotomy`, `circleSNICField`,
   `circleSNICField_equilibrium_iff`, `double_zero_eigenvalue_dichotomy`.
-- `\eqref{eq:baesens-normform}` (`main-new.tex`, line 134): `perturbedVectorField`.
+- Eq. (3) (`main-new.tex`, line 134): `perturbedVectorField`.
 - Coupling regimes (`main-new.tex`, lines 140–143): `IsMutualistic`, `IsExcitatory`,
   `IsInhibitory`, `IsMixed`, `IsDegenerate`, `couplingRegime_trichotomy`.
-- `\eqref{eq:odes}` (`main-new.tex`, line 152): `vectorField`, `hasFDerivAt_vectorField`,
+- Eq. (4) (`main-new.tex`, line 152): `vectorField`, `hasFDerivAt_vectorField`,
   `contDiff_vectorField`, `locallyLipschitzOn_vectorField`.
-- `\eqref{eq:lambdaTr0}`, `\eqref{eq:odesmu}`, `\eqref{eq:mu_def}`, `\eqref{gen:ode}`
+- Eq. (5), Eq. (6), Eq. (12), Eq. (14)
   (`main-new.tex`, lines 159–168, 268, 725): `lambdaTr0`, `muParam`, `vectorFieldMu`,
   `isEquilibrium_and_trace_zero_iff`, `isEquilibrium_mu_and_trace_zero_iff`,
   `hasDerivAt_trace_along_branch`.
 
 ## Formalization Notes
 
-- Line 162 (`\eqref{eq:lambdaTr0}`): the statement that `\eqref{eq:odes}` has a trace-zero
+- Line 162 (Eq. (5)): the statement that Eq. (4) has a trace-zero
   equilibrium precisely when `\lambda = \lambda_{\mathrm{Tr}0}` requires `\alpha + \beta \ne 0`
   (see `README.md#formalization-notes`).
 -/
@@ -130,7 +130,7 @@ theorem isEquilibrium_def (α β lam gam : ℝ) (p : ℝ × ℝ) :
     IsEquilibrium α β lam gam p = (vectorField α β lam gam p = 0) := by
   rfl
 
-@[simp, grind =] theorem isEquilibrium_iff {α β lam gam : ℝ} {p : ℝ × ℝ} :
+@[grind =] theorem isEquilibrium_iff {α β lam gam : ℝ} {p : ℝ × ℝ} :
     IsEquilibrium α β lam gam p ↔
       p.1 ^ 2 - lam - gam + 2 * α * p.2 = 0 ∧ p.2 ^ 2 - lam + gam + 2 * β * p.1 = 0 := by
   rw [isEquilibrium_def, vectorField_def]
@@ -160,9 +160,9 @@ theorem isMixed_def (α β : ℝ) : IsMixed α β = (α * β < 0) := by rfl
 theorem isDegenerate_def (α β : ℝ) : IsDegenerate α β = (α * β = 0) := by rfl
 
 @[simp, grind =] theorem isMutualistic_iff {α β : ℝ} : IsMutualistic α β ↔ 0 < α * β := by rfl
-@[simp, grind =] theorem isExcitatory_iff {α β : ℝ} : IsExcitatory α β ↔ 0 < α ∧ 0 < β := by
+@[grind =] theorem isExcitatory_iff {α β : ℝ} : IsExcitatory α β ↔ 0 < α ∧ 0 < β := by
   rfl
-@[simp, grind =] theorem isInhibitory_iff {α β : ℝ} : IsInhibitory α β ↔ α < 0 ∧ β < 0 := by
+@[grind =] theorem isInhibitory_iff {α β : ℝ} : IsInhibitory α β ↔ α < 0 ∧ β < 0 := by
   rfl
 @[simp, grind =] theorem isMixed_iff {α β : ℝ} : IsMixed α β ↔ α * β < 0 := by rfl
 @[simp, grind =] theorem isDegenerate_iff {α β : ℝ} : IsDegenerate α β ↔ α * β = 0 := by rfl
@@ -312,8 +312,10 @@ noncomputable def lambdaTr0 (gam α β : ℝ) : ℝ :=
 theorem lambdaTr0_def (gam α β : ℝ) :
     lambdaTr0 gam α β = gam * (gam + α ^ 2 - β ^ 2) / (α + β) ^ 2 := by rfl
 
-@[simp, grind =] theorem lambdaTr0_zero (α β : ℝ) : lambdaTr0 0 α β = 0 := by
-  simp [lambdaTr0_def]
+theorem lambdaTr0_zero {α β : ℝ} (hab : α + β ≠ 0) : lambdaTr0 0 α β = 0 := by
+  rw [lambdaTr0_def]
+  field_simp [hab]
+  ring
 
 /-- Shifted bifurcation parameter `μ = lam - lambdaTr0 gam α β` measuring distance from the
 trace-zero locus. -/
@@ -326,7 +328,7 @@ theorem muParam_def (α β lam gam : ℝ) : muParam α β lam gam = lam - lambda
     muParam α β (lambdaTr0 gam α β) gam = 0 := by
   simp [muParam_def]
 
-/-- Shifted-parameter normal form `\eqref{eq:odesmu}` / `\eqref{gen:ode}` using `μ` in place of
+/-- Shifted-parameter normal form Eq. (6) / Eq. (14) using `μ` in place of
 `lam = μ + lambdaTr0 gam α β`. -/
 noncomputable def vectorFieldMu (α β mu gam : ℝ) (p : ℝ × ℝ) : ℝ × ℝ :=
   vectorField α β (mu + lambdaTr0 gam α β) gam p
@@ -367,7 +369,7 @@ theorem isEquilibrium_and_trace_zero_algebraic_iff (α β lam gam : ℝ) (p : �
     · linear_combination hquad + hp2 + 2 * hlin
     · linarith
 
-/-- **Trace-zero locus characterization (`\eqref{eq:lambdaTr0}`)**: when `α + β ≠ 0`, `p` is an
+/-- **Trace-zero locus characterization (Eq. (5))**: when `α + β ≠ 0`, `p` is an
 equilibrium of `vectorField α β lam gam` with zero Jacobian trace if and only if
 `p = (-gam / (α + β), gam / (α + β))` and `lam = lambdaTr0 gam α β`. -/
 theorem isEquilibrium_and_trace_zero_iff {α β : ℝ} (hab : α + β ≠ 0) (lam gam : ℝ)
@@ -391,7 +393,7 @@ theorem isEquilibrium_and_trace_zero_iff {α β : ℝ} (hab : α + β ≠ 0) (la
     field_simp [hab]
     ring
 
-/-- **Existence of a trace-zero equilibrium (`\eqref{eq:lambdaTr0}`)**: when `α + β ≠ 0`,
+/-- **Existence of a trace-zero equilibrium (Eq. (5))**: when `α + β ≠ 0`,
 `vectorField α β lam gam` possesses an equilibrium with zero Jacobian trace if and only if
 `lam = lambdaTr0 gam α β`. -/
 theorem exists_isEquilibrium_and_trace_zero_iff {α β : ℝ} (hab : α + β ≠ 0) (lam gam : ℝ) :
@@ -404,7 +406,7 @@ theorem exists_isEquilibrium_and_trace_zero_iff {α β : ℝ} (hab : α + β ≠
     exact ⟨(-gam / (α + β), gam / (α + β)),
       (isEquilibrium_and_trace_zero_iff hab lam gam _).mpr ⟨rfl, hlam⟩⟩
 
-/-- In shifted parameters `\eqref{eq:odesmu}`, when `α + β ≠ 0`, `p` is an equilibrium of
+/-- In shifted parameters Eq. (6), when `α + β ≠ 0`, `p` is an equilibrium of
 `vectorFieldMu α β mu gam` with zero Jacobian trace if and only if
 `p = (-gam / (α + β), gam / (α + β))` and `mu = 0`. -/
 theorem isEquilibrium_mu_and_trace_zero_iff {α β : ℝ} (hab : α + β ≠ 0) (mu gam : ℝ)
@@ -423,8 +425,8 @@ theorem isEquilibrium_mu_and_trace_zero_iff {α β : ℝ} (hab : α + β ≠ 0) 
 `m ↦ (x m, y m)` of equilibria of `vectorFieldMu α β m gam` with `(x 0, y 0)` at trace zero,
 where `det J(x 0, y 0) ≠ 0`, the Jacobian trace satisfies
 `d/dm Tr J(x m, y m)|_{m=0} = -4 * (α + β) / det J(x 0, y 0)`. -/
-theorem hasDerivAt_trace_along_branch {α β gam : ℝ} {x y : ℝ → ℝ} {dx dy : ℝ}
-    (hx : HasDerivAt x dx 0) (hy : HasDerivAt y dy 0)
+theorem hasDerivAt_trace_along_branch {α β gam : ℝ} (_hab : α + β ≠ 0) {x y : ℝ → ℝ}
+    {dx dy : ℝ} (hx : HasDerivAt x dx 0) (hy : HasDerivAt y dy 0)
     (heq : ∀ᶠ m in 𝓝 (0 : ℝ), vectorFieldMu α β m gam (x m, y m) = 0)
     (htr0 : (jacobian α β (x 0) (y 0)).trace = 0)
     (hdet : (jacobian α β (x 0) (y 0)).det ≠ 0) :

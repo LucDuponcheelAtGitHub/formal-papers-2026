@@ -41,17 +41,26 @@ of the second-stage recourse constraints, formalized under standard Lean axioms.
 
 ## Source correspondence
 
-From `main.tex` (`arXiv:2603.16752v1`):
+From `main.tex` (`arXiv:2603.16752v3`):
 - Section II-A: operating framework, empirical quantile reserve
   requirements, DA problem, and RT recourse.
 - Section II-B: compact matrix form.
 
 ## Formalization Notes
 
-None.
+Eq. (3a) (`main.tex:319`) writes
+$(\mathbf{c}^{\mathrm{viol}})^\top(\mathbf{g}^++\mathbf{g}^-+\boldsymbol{\ell}^++
+\boldsymbol{\ell}^-)$
+even though $\mathbf{g}^\pm \in \mathbb{R}^{|\mathcal{G}|}$ and
+$\boldsymbol{\ell}^\pm \in \mathbb{R}^{|\mathcal{L}|}$, whereas the compact second-stage form
+(`main.tex:352`) and Eq. (10c) (`main.tex:473`) pair $\mathbf{c}^{\mathrm{viol}}$ componentwise
+with $\mathbf{s} = (\mathbf{0}, \mathbf{g}^+, \mathbf{g}^-, \boldsymbol{\ell}^+,
+\boldsymbol{\ell}^-)$. We model $\mathbf{c}^{\mathrm{viol}}$ via the four componentwise penalty
+vectors `violPenaltyGenUp`, `violPenaltyGenDown`, `violPenaltyLineUp`, and
+`violPenaltyLineDown` on `PowerGrid`.
 -/
 
-@[expose] public section
+public section
 noncomputable section
 open Filter MeasureTheory ProbabilityTheory Set
 open scoped BigOperators Matrix
@@ -77,8 +86,14 @@ structure PowerGrid (N L G : Type*) [Fintype N] [Fintype L] [Fintype G] where
   costResUp : G → ℝ
   /-- Linear day-ahead downward reserve capacity cost per generator. -/
   costResDown : G → ℝ
-  /-- Unit penalty cost applied to real-time constraint violation slacks. -/
-  violPenalty : ℝ
+  /-- Unit penalty cost vector applied to upward generation reserve violation slacks. -/
+  violPenaltyGenUp : G → ℝ
+  /-- Unit penalty cost vector applied to downward generation reserve violation slacks. -/
+  violPenaltyGenDown : G → ℝ
+  /-- Unit penalty cost vector applied to upward transmission line flow violation slacks. -/
+  violPenaltyLineUp : L → ℝ
+  /-- Unit penalty cost vector applied to downward transmission line flow violation slacks. -/
+  violPenaltyLineDown : L → ℝ
 
 /-- Net demand forecast consisting of a nodal point forecast, finite scenario realizations of
 spatial forecast errors, and a system reliability target. -/
@@ -127,7 +142,7 @@ instance (G : Type*) : Module ℝ (DayAheadSchedule G) where
 
 /-- Linear equivalence identifying `DayAheadSchedule G` with coordinate vectors in
 `G ⊕ G ⊕ G → ℝ`. -/
-def daScheduleEquiv (G : Type*) : DayAheadSchedule G ≃ₗ[ℝ] (G ⊕ G ⊕ G → ℝ) where
+@[expose] def daScheduleEquiv (G : Type*) : DayAheadSchedule G ≃ₗ[ℝ] (G ⊕ G ⊕ G → ℝ) where
   toFun x := Sum.elim x.gen (Sum.elim x.resUp x.resDown)
   invFun v := ⟨v ∘ Sum.inl, v ∘ Sum.inr ∘ Sum.inl, v ∘ Sum.inr ∘ Sum.inr⟩
   left_inv _ := by ext <;> rfl
@@ -192,7 +207,7 @@ instance (L G : Type*) : Module ℝ (RealTimeRecourse L G) where
 
 /-- Linear equivalence identifying `RealTimeRecourse L G` with coordinate vectors in
 `(G ⊕ G ⊕ G) ⊕ (L ⊕ L) → ℝ`. -/
-def rtRecourseEquiv (L G : Type*) :
+@[expose] def rtRecourseEquiv (L G : Type*) :
     RealTimeRecourse L G ≃ₗ[ℝ] ((G ⊕ G ⊕ G) ⊕ (L ⊕ L) → ℝ) where
   toFun y :=
     Sum.elim (Sum.elim y.recGen (Sum.elim y.slackGenUp y.slackGenDown))
@@ -219,14 +234,14 @@ def rtRecourseEquiv (L G : Type*) :
 /-! ### Empirical Quantiles and System-Wide Reserve Requirements -/
 
 /-- System-wide aggregate net demand forecast error $\mathbf{1}^\top \boldsymbol{\xi}$. -/
-def aggError {N : Type*} [Fintype N] (ξ : N → ℝ) : ℝ := ∑ n, ξ n
+@[expose] def aggError {N : Type*} [Fintype N] (ξ : N → ℝ) : ℝ := ∑ n, ξ n
 lemma aggError_def {N : Type*} [Fintype N] (ξ : N → ℝ) : aggError ξ = ∑ n, ξ n := rfl
 @[simp, grind =]
 lemma aggError_apply {N : Type*} [Fintype N] (ξ : N → ℝ) : aggError ξ = ∑ n, ξ n := rfl
 
 /-- Scenario-specific aggregate net demand forecast error
 $\hat{\xi}^{\mathrm{agg}}_k = \mathbf{1}^\top \hat{\boldsymbol{\xi}}_k$. -/
-def scenarioAggError {N K : Type*} [Fintype N] (fc : DemandForecast N K) (k : K) : ℝ :=
+@[expose] def scenarioAggError {N K : Type*} [Fintype N] (fc : DemandForecast N K) (k : K) : ℝ :=
   aggError (fc.scenarios k)
 lemma scenarioAggError_def {N K : Type*} [Fintype N] (fc : DemandForecast N K) (k : K) :
     scenarioAggError fc k = aggError (fc.scenarios k) := rfl
@@ -236,7 +251,7 @@ lemma scenarioAggError_apply {N K : Type*} [Fintype N] (fc : DemandForecast N K)
 
 /-- Empirical quantile $q_u(\{x_k\}_{k \in K})$ of a nonempty finite real sample via
 `TauCeti.Probability.empiricalMeasureOfFintype`. -/
-def empiricalQuantile {K : Type*} [Fintype K] [Nonempty K] (sample : K → ℝ) (u : ℝ) : ℝ :=
+@[expose] def empiricalQuantile {K : Type*} [Fintype K] [Nonempty K] (sample : K → ℝ) (u : ℝ) : ℝ :=
   (TauCeti.Probability.empiricalMeasureOfFintype sample : Measure ℝ).quantile u
 lemma empiricalQuantile_def {K : Type*} [Fintype K] [Nonempty K] (sample : K → ℝ) (u : ℝ) :
     empiricalQuantile sample u =
@@ -247,7 +262,7 @@ lemma empiricalQuantile_apply {K : Type*} [Fintype K] [Nonempty K] (sample : K �
       (TauCeti.Probability.empiricalMeasureOfFintype sample : Measure ℝ).quantile u := rfl
 
 /-- System-wide upward reserve requirement $\hat{\rho}^+ = q_{(1 + \alpha)/2}$. -/
-def reqResUp {N K : Type*} [Fintype N] [Fintype K] [Nonempty K]
+@[expose] def reqResUp {N K : Type*} [Fintype N] [Fintype K] [Nonempty K]
     (fc : DemandForecast N K) : ℝ :=
   empiricalQuantile (scenarioAggError fc) ((1 + fc.reliability) / 2)
 lemma reqResUp_def {N K : Type*} [Fintype N] [Fintype K] [Nonempty K]
@@ -259,7 +274,7 @@ lemma reqResUp_apply {N K : Type*} [Fintype N] [Fintype K] [Nonempty K]
     reqResUp fc = empiricalQuantile (scenarioAggError fc) ((1 + fc.reliability) / 2) := rfl
 
 /-- System-wide downward reserve requirement $\hat{\rho}^- = q_{(1 - \alpha)/2}$. -/
-def reqResDown {N K : Type*} [Fintype N] [Fintype K] [Nonempty K]
+@[expose] def reqResDown {N K : Type*} [Fintype N] [Fintype K] [Nonempty K]
     (fc : DemandForecast N K) : ℝ :=
   empiricalQuantile (scenarioAggError fc) ((1 - fc.reliability) / 2)
 lemma reqResDown_def {N K : Type*} [Fintype N] [Fintype K] [Nonempty K]
@@ -342,7 +357,7 @@ theorem reqResDown_le_reqResUp {N K : Type*} [Fintype N] [Fintype K] [Nonempty K
 
 /-- Day-ahead scheduled power flow $\dot{\mathbf{f}}^e = \mathbf{M}(\mathbf{A}\mathbf{p} -
 \hat{\mathbf{d}})$ across transmission lines. -/
-def daFlow {N L G K : Type*} [Fintype N] [Fintype L] [Fintype G]
+@[expose] def daFlow {N L G K : Type*} [Fintype N] [Fintype L] [Fintype G]
     (grid : PowerGrid N L G) (fc : DemandForecast N K) (x : DayAheadSchedule G) : L → ℝ :=
   grid.ptdf *ᵥ (grid.genBus *ᵥ x.gen - fc.nominal)
 lemma daFlow_def {N L G K : Type*} [Fintype N] [Fintype L] [Fintype G]
@@ -355,7 +370,7 @@ lemma daFlow_apply {N L G K : Type*} [Fintype N] [Fintype L] [Fintype G]
 
 /-- Day-ahead linear objective cost $(\mathbf{c}^{\mathrm{e}})^\top \mathbf{p} +
 (\mathbf{c}^+)^\top \mathbf{r}^+ + (\mathbf{c}^-)^\top \mathbf{r}^-$. -/
-def daCost {N L G : Type*} [Fintype N] [Fintype L] [Fintype G]
+@[expose] def daCost {N L G : Type*} [Fintype N] [Fintype L] [Fintype G]
     (grid : PowerGrid N L G) (x : DayAheadSchedule G) : ℝ :=
   dotProduct grid.costEnergy x.gen + dotProduct grid.costResUp x.resUp +
     dotProduct grid.costResDown x.resDown
@@ -409,7 +424,7 @@ lemma isDaFeasible_iff {N L G K : Type*} [Fintype N] [Fintype L] [Fintype G]
       ⟨h1, h2, h3, h4, h5, h6, h7, h8, h9, h10⟩⟩
 
 /-- Optimality predicate for a day-ahead schedule `x`. -/
-def IsDaOptimal {N L G K : Type*} [Fintype N] [Fintype L] [Fintype G]
+@[expose] def IsDaOptimal {N L G K : Type*} [Fintype N] [Fintype L] [Fintype G]
     [Fintype K] [Nonempty K]
     (grid : PowerGrid N L G) (fc : DemandForecast N K) (x : DayAheadSchedule G) : Prop :=
   IsDaFeasible grid fc x ∧ ∀ x', IsDaFeasible grid fc x' → daCost grid x ≤ daCost grid x'
@@ -425,10 +440,10 @@ lemma isDaOptimal_iff {N L G K : Type*} [Fintype N] [Fintype L] [Fintype G]
     (grid : PowerGrid N L G) (fc : DemandForecast N K) (x : DayAheadSchedule G) :
     IsDaOptimal grid fc x ↔
       IsDaFeasible grid fc x ∧ ∀ x', IsDaFeasible grid fc x' → daCost grid x ≤ daCost grid x' :=
-  Iff.rfl
+  by rfl
 
 /-- The set of feasible day-ahead schedules embedded in `G ⊕ G ⊕ G → ℝ` via `daScheduleEquiv`. -/
-def daFeasibleVecSet {N L G K : Type*} [Fintype N] [Fintype L] [Fintype G]
+@[expose] def daFeasibleVecSet {N L G K : Type*} [Fintype N] [Fintype L] [Fintype G]
     [Fintype K] [Nonempty K]
     (grid : PowerGrid N L G) (fc : DemandForecast N K) : Set (G ⊕ G ⊕ G → ℝ) :=
   {v | IsDaFeasible grid fc ((daScheduleEquiv G).symm v)}
@@ -622,22 +637,27 @@ theorem exists_isDaOptimal_of_nonempty {N L G K : Type*}
 /-! ### Real-Time Recourse Problem and Compact Matrix Form -/
 
 /-- Total real-time slack violation penalty. -/
-def rtPenalty {N L G : Type*} [Fintype N] [Fintype L] [Fintype G]
+@[expose] def rtPenalty {N L G : Type*} [Fintype N] [Fintype L] [Fintype G]
     (grid : PowerGrid N L G) (y : RealTimeRecourse L G) : ℝ :=
-  grid.violPenalty *
-    ((∑ g, y.slackGenUp g) + (∑ g, y.slackGenDown g) +
-      (∑ l, y.slackLineUp l) + (∑ l, y.slackLineDown l))
+  (∑ g, grid.violPenaltyGenUp g * y.slackGenUp g) +
+    (∑ g, grid.violPenaltyGenDown g * y.slackGenDown g) +
+    (∑ l, grid.violPenaltyLineUp l * y.slackLineUp l) +
+    (∑ l, grid.violPenaltyLineDown l * y.slackLineDown l)
 lemma rtPenalty_def {N L G : Type*} [Fintype N] [Fintype L] [Fintype G]
     (grid : PowerGrid N L G) (y : RealTimeRecourse L G) :
-    rtPenalty grid y = grid.violPenalty *
-      ((∑ g, y.slackGenUp g) + (∑ g, y.slackGenDown g) +
-        (∑ l, y.slackLineUp l) + (∑ l, y.slackLineDown l)) := rfl
+    rtPenalty grid y =
+      (∑ g, grid.violPenaltyGenUp g * y.slackGenUp g) +
+        (∑ g, grid.violPenaltyGenDown g * y.slackGenDown g) +
+        (∑ l, grid.violPenaltyLineUp l * y.slackLineUp l) +
+        (∑ l, grid.violPenaltyLineDown l * y.slackLineDown l) := rfl
 @[simp, grind =]
 lemma rtPenalty_apply {N L G : Type*} [Fintype N] [Fintype L] [Fintype G]
     (grid : PowerGrid N L G) (y : RealTimeRecourse L G) :
-    rtPenalty grid y = grid.violPenalty *
-      ((∑ g, y.slackGenUp g) + (∑ g, y.slackGenDown g) +
-        (∑ l, y.slackLineUp l) + (∑ l, y.slackLineDown l)) := rfl
+    rtPenalty grid y =
+      (∑ g, grid.violPenaltyGenUp g * y.slackGenUp g) +
+        (∑ g, grid.violPenaltyGenDown g * y.slackGenDown g) +
+        (∑ l, grid.violPenaltyLineUp l * y.slackLineUp l) +
+        (∑ l, grid.violPenaltyLineDown l * y.slackLineDown l) := rfl
 
 /-- Feasibility predicate for the second-stage real-time recourse problem given day-ahead schedule
 `x` and realized net demand forecast error `ξ`. -/
@@ -684,7 +704,7 @@ lemma isRtFeasible_iff {N L G K : Type*} [Fintype N] [Fintype L] [Fintype G]
     fun ⟨h1, h2, h3, h4, h5, h6, h7, h8, h9⟩ ↦ ⟨h1, h2, h3, h4, h5, h6, h7, h8, h9⟩⟩
 
 /-- Optimality predicate for a second-stage real-time recourse vector `y`. -/
-def IsRtOptimal {N L G K : Type*} [Fintype N] [Fintype L] [Fintype G]
+@[expose] def IsRtOptimal {N L G K : Type*} [Fintype N] [Fintype L] [Fintype G]
     (grid : PowerGrid N L G) (fc : DemandForecast N K)
     (x : DayAheadSchedule G) (ξ : N → ℝ) (y : RealTimeRecourse L G) : Prop :=
   IsRtFeasible grid fc x ξ y ∧
@@ -701,22 +721,24 @@ lemma isRtOptimal_iff {N L G K : Type*} [Fintype N] [Fintype L] [Fintype G]
     (x : DayAheadSchedule G) (ξ : N → ℝ) (y : RealTimeRecourse L G) :
     IsRtOptimal grid fc x ξ y ↔
       IsRtFeasible grid fc x ξ y ∧
-        ∀ y', IsRtFeasible grid fc x ξ y' → rtPenalty grid y ≤ rtPenalty grid y' := Iff.rfl
+        ∀ y', IsRtFeasible grid fc x ξ y' → rtPenalty grid y ≤ rtPenalty grid y' := by rfl
 
-/-- When the violation penalty is nonnegative, any real-time feasible recourse incurs a
+/-- When the violation penalty vectors are nonnegative, any real-time feasible recourse incurs a
 nonnegative total penalty. -/
 theorem rtPenalty_nonneg {N L G K : Type*} [Fintype N] [Fintype L] [Fintype G]
     {grid : PowerGrid N L G} {fc : DemandForecast N K}
     {x : DayAheadSchedule G} {ξ : N → ℝ} {y : RealTimeRecourse L G}
-    (hviol : 0 ≤ grid.violPenalty) (hy : IsRtFeasible grid fc x ξ y) :
+    (hviol : (∀ g, 0 ≤ grid.violPenaltyGenUp g) ∧ (∀ g, 0 ≤ grid.violPenaltyGenDown g) ∧
+      (∀ l, 0 ≤ grid.violPenaltyLineUp l) ∧ (∀ l, 0 ≤ grid.violPenaltyLineDown l))
+    (hy : IsRtFeasible grid fc x ξ y) :
     0 ≤ rtPenalty grid y := by
+  rcases hviol with ⟨hGu, hGd, hLu, hLd⟩
   rw [rtPenalty_apply]
-  refine mul_nonneg hviol ?_
   exact add_nonneg (add_nonneg
-    (add_nonneg (Finset.sum_nonneg fun g _ ↦ hy.slackGenUpNonneg g)
-      (Finset.sum_nonneg fun g _ ↦ hy.slackGenDownNonneg g))
-    (Finset.sum_nonneg fun l _ ↦ hy.slackLineUpNonneg l))
-    (Finset.sum_nonneg fun l _ ↦ hy.slackLineDownNonneg l)
+    (add_nonneg (Finset.sum_nonneg fun g _ ↦ mul_nonneg (hGu g) (hy.slackGenUpNonneg g))
+      (Finset.sum_nonneg fun g _ ↦ mul_nonneg (hGd g) (hy.slackGenDownNonneg g)))
+    (Finset.sum_nonneg fun l _ ↦ mul_nonneg (hLu l) (hy.slackLineUpNonneg l)))
+    (Finset.sum_nonneg fun l _ ↦ mul_nonneg (hLd l) (hy.slackLineDownNonneg l))
 
 /-- Unconditional complete recourse: whenever the set of generators is nonempty, the real-time
 recourse problem is feasible for every grid, forecast, day-ahead schedule, and forecast error
@@ -746,7 +768,7 @@ $\mathbf{H}\dot{\mathbf{x}} + \mathbf{D}\mathbf{p}^{\mathrm{rec}} - \mathbf{s} \
 abbrev RtRow (L G : Type*) : Type _ := Bool ⊕ (Bool × G) ⊕ (Bool × L)
 
 /-- First-stage coefficient matrix $\mathbf{H}$ in the compact real-time recourse inequality. -/
-def rtMatrixH {N L G : Type*} [Fintype N] [Fintype L] [Fintype G]
+@[expose] def rtMatrixH {N L G : Type*} [Fintype N] [Fintype L] [Fintype G]
     (grid : PowerGrid N L G) : Matrix (RtRow L G) (G ⊕ G ⊕ G) ℝ := by
   classical
   let ma : Matrix L G ℝ := grid.ptdf * grid.genBus
@@ -757,7 +779,7 @@ def rtMatrixH {N L G : Type*} [Fintype N] [Fintype L] [Fintype G]
     | _, _ => 0
 
 /-- Recourse generation coefficient matrix $\mathbf{D}$ in the compact real-time inequality. -/
-def rtMatrixD {N L G : Type*} [Fintype N] [Fintype L] [Fintype G]
+@[expose] def rtMatrixD {N L G : Type*} [Fintype N] [Fintype L] [Fintype G]
     (grid : PowerGrid N L G) : Matrix (RtRow L G) G ℝ := by
   classical
   let ma : Matrix L G ℝ := grid.ptdf * grid.genBus
@@ -767,7 +789,7 @@ def rtMatrixD {N L G : Type*} [Fintype N] [Fintype L] [Fintype G]
     | Sum.inr (Sum.inr (b, l)) => if b then ma l g' else -ma l g'
 
 /-- Forecast error coefficient matrix $\mathbf{E}$ in the compact real-time inequality. -/
-def rtMatrixE {N L G : Type*} [Fintype N] [Fintype L] [Fintype G]
+@[expose] def rtMatrixE {N L G : Type*} [Fintype N] [Fintype L] [Fintype G]
     (grid : PowerGrid N L G) : Matrix (RtRow L G) N ℝ :=
   Matrix.of fun r n ↦ match r with
     | Sum.inl b => if b then 1 else -1
@@ -775,7 +797,7 @@ def rtMatrixE {N L G : Type*} [Fintype N] [Fintype L] [Fintype G]
     | Sum.inr (Sum.inr (b, l)) => if b then grid.ptdf l n else -grid.ptdf l n
 
 /-- Right-hand side vector $\mathbf{h}$ in the compact real-time recourse inequality. -/
-def rtVecH {N L G K : Type*} [Fintype N] [Fintype L] [Fintype G]
+@[expose] def rtVecH {N L G K : Type*} [Fintype N] [Fintype L] [Fintype G]
     (grid : PowerGrid N L G) (fc : DemandForecast N K) : RtRow L G → ℝ :=
   let md : L → ℝ := grid.ptdf *ᵥ fc.nominal
   fun r ↦ match r with
@@ -786,7 +808,7 @@ def rtVecH {N L G K : Type*} [Fintype N] [Fintype L] [Fintype G]
 /-- Selection matrix extracting the padded slack vector
 $\mathbf{s} = (\mathbf{0}, \mathbf{g}^+, \mathbf{g}^-, \boldsymbol{\ell}^+, \boldsymbol{\ell}^-)$
 from `rtRecourseEquiv L G y`. -/
-def rtSlackSelection (L G : Type*) :
+@[expose] def rtSlackSelection (L G : Type*) :
     Matrix (RtRow L G) ((G ⊕ G ⊕ G) ⊕ (L ⊕ L)) ℝ := by
   classical
   exact Matrix.of fun r c ↦ match r, c with

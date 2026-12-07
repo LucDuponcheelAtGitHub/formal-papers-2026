@@ -52,9 +52,9 @@ Descent with Adaptive Representations* (`arXiv:2606.16926v1`), under standard Le
 
 ## Source correspondence
 
-* Section 4.1 (`\label{sec:exp1}`, lines 420–447) and Appendix A.1.2 (lines 736–786) of
-  `main.tex` (`arXiv:2606.16926v1`):
-  * Proposition `\label{prop:gradient-kernel}` (lines 430–436 and 736–786):
+* Section 4.1 (`main.tex:371–447`) and Appendix A.1.2 (`main.tex:734–786`) of `main.tex`
+  (`arXiv:2606.16926v1`):
+  * Proposition 4.1 (`main.tex:430–436` and `main.tex:736–786`):
     `hasGradientAt_rkhsRegLoss`, `gradient_rkhsRegLoss_apply`, `isKSmooth_boundedRegLoss`,
     `isKSmooth_rkhsRegLoss`, `isPolyakLojasiewicz_boundedRegLoss`,
     `exists_isPolyakLojasiewicz_rkhsRegLoss`.
@@ -403,7 +403,7 @@ theorem fderiv_boundedRegLoss_apply {n : ℕ} (X_data : Fin n → X) (Y_data : F
 
 private theorem isKSmooth_1d_apply {φ : ℝ → ℝ} {M : ℝ} (hφ : IsKSmooth φ M) (a b : ℝ) :
     φ a ≤ φ b + deriv φ b * (a - b) + (M / 2) * (a - b) ^ 2 := by
-  have h := (isKSmooth_iff.mp hφ) a b
+  have h := (isKSmooth_iff.mp hφ).2 a b
   simpa [fderiv_eq_smul_deriv, smul_eq_mul, Real.norm_eq_abs, sq_abs, mul_comm] using h
 
 /-- $M$-smoothness of `boundedRegLoss` on $L^\infty(X)$ when every pointwise loss is
@@ -414,7 +414,7 @@ theorem isKSmooth_boundedRegLoss {n : ℕ} (hn : 0 < n) (X_data : Fin n → X)
     (hSmooth : ∀ i : Fin n, IsKSmooth (fun u ↦ ℓ u (Y_data i)) M) :
     IsKSmooth (boundedRegLoss X_data Y_data ℓ) M := by
   rw [isKSmooth_iff]
-  intro f f'
+  refine ⟨differentiable_boundedRegLoss X_data Y_data ℓ hDiff, fun f f' ↦ ?_⟩
   have hSum :
       ∑ i : Fin n, ℓ (f (X_data i)) (Y_data i) ≤
         ∑ i : Fin n, (ℓ (f' (X_data i)) (Y_data i) +
@@ -457,9 +457,9 @@ theorem isKSmooth_rkhsRegLoss {n : ℕ} (hn : 0 < n) (X_data : Fin n → X) (Y_d
     (hκ : ∀ x x' : X, |rkhsScalarKernel H x x'| ≤ κ) :
     IsKSmooth (rkhsRegLoss (H := H) X_data Y_data ℓ) (κ * M) := by
   rw [isKSmooth_iff]
-  intro f f'
+  refine ⟨differentiable_rkhsRegLoss X_data Y_data ℓ hDiff, fun f f' ↦ ?_⟩
   set ι := rkhsToBoundedFun H hκ
-  have hBnd := (isKSmooth_iff.mp (isKSmooth_boundedRegLoss hn X_data Y_data ℓ hM hDiff hSmooth))
+  have hBnd := (isKSmooth_iff.mp (isKSmooth_boundedRegLoss hn X_data Y_data ℓ hM hDiff hSmooth)).2
     (ι f) (ι f')
   have hFderiv :
       fderiv ℝ (boundedRegLoss X_data Y_data ℓ) (ι f') (ι f - ι f') =
@@ -708,7 +708,8 @@ theorem isPolyakLojasiewicz_boundedRegLoss {n : ℕ} (hn : 0 < n) (X_data : Fin 
       L_inf ≤ sInf (Set.range (boundedRegLoss X_data Y_data ℓ ∘ rkhsToBoundedFun H hκ)) :=
     le_csInf ⟨_, ⟨(0 : H), rfl⟩⟩ fun _ ⟨g, hg⟩ ↦ hg ▸ hLower_rkhs g
   rw [isPolyakLojasiewicz_iff]
-  refine ⟨div_pos hμ hn_pos, hBdd, fun f ↦ ?_⟩
+  refine ⟨differentiable_boundedRegLoss X_data Y_data ℓ (fun i ↦ (hSC i).2.1), inferInstance,
+    div_pos hμ hn_pos, hBdd, fun f ↦ ?_⟩
   have hSub_le : boundedRegLoss X_data Y_data ℓ f - L_inf ≤
       (1 / (2 * μ)) * ∑ z ∈ S, (((I z).card : ℝ) / (n : ℝ)) * (deriv (φ z) (f z)) ^ 2 := by
     rw [boundedRegLoss_apply, hLoss_decomp (⇑f)]
@@ -911,7 +912,8 @@ theorem exists_isPolyakLojasiewicz_rkhsRegLoss {n : ℕ} (hn : 0 < n) (X_data : 
     rintro _ ⟨f', rfl⟩
     simp only [Function.comp_apply, id_eq]
     linarith [hPair 0 f']
-  refine ⟨by positivity, hBdd, fun f ↦ ?_⟩
+  refine ⟨differentiable_rkhsRegLoss X_data Y_data ℓ hDiff, inferInstance, by positivity, hBdd,
+    fun f ↦ ?_⟩
   have hLeInf :
       rkhsRegLoss (H := H) X_data Y_data ℓ f -
           (((n : ℝ) * C_anti ^ 2) / (2 * μ)) *

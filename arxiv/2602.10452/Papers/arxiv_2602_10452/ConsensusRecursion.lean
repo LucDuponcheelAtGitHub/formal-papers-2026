@@ -25,7 +25,7 @@ one-step quadratic primal consensus error recursion (Lemma 1), the triangle-ineq
 consensus recursions, and finite-horizon cumulative dispersion bounds for the Distributed Online
 Primal-Dual with Belief Consensus (DOPBC) algorithm from Zhaoye Pan, Haozhe Lei, Fan Zuo, Zilin
 Bian, and Tao Li, *Distributed Online Convex Optimization with Nonseparable Costs and
-Constraints* (`arXiv:2602.10452v1`):
+Constraints* (`arXiv:2602.10452v2`):
 
 1. **Primal and dual consensus dispersions**: `primalConsensusDispersionSq`,
    `primalConsensusDispersion`, `dualConsensusDispersionSq`, `dualConsensusDispersion`, and their
@@ -54,7 +54,7 @@ Constraints* (`arXiv:2602.10452v1`):
 
 ## Source correspondence
 
-Corresponds to `main.tex` (`arXiv:2602.10452v1`):
+Corresponds to `main.tex` (`arXiv:2602.10452v2`):
 
 - Section 3.1, Lemma 1 and Appendix A:
   `primalConsensusDispersionSq`, `primalConsensusDispersion`, `lemma_consensus_recur`,
@@ -66,7 +66,7 @@ Corresponds to `main.tex` (`arXiv:2602.10452v1`):
 
 ## Formalization Notes
 
-In `main.tex` (`arXiv:2602.10452v1`), Lemma 1 defines `G_d := G_f + Λ_max * G_g` when bounding
+In `main.tex` (`arXiv:2602.10452v2`), Lemma 1 defines `G_d := G_f + Λ_max * G_g` when bounding
 `‖d_{i,t}‖`.
 Because `λ̂_{i,t} ∈ [0, Λ_max]^m` has Euclidean norm up to `√m * Λ_max` (Assumption 1(3)),
 Cauchy–Schwarz over `k = 1, ..., m` yields `‖d_{i,t}‖ ≤ G_f + √m * Λ_max * G_g`

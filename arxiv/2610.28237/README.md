@@ -1,8 +1,10 @@
 # A Necessary Condition for a Romanoff Type Theorem
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 - **Authors**: Xiao-Hui Yan and Ya-Ting Xu
 - **Title**: *A necessary condition for a Romanoff type theorem*
-- **Source**: `arXiv:2610.28237` (v1; CC-BY 4.0; compiled TeX source
+- **Source**: `arXiv:2610.28237v1` (v1; CC-BY 4.0; compiled TeX source
   `romanoff_necessity_final_noAI.tex`)
 - **Umbrella module**: [`Papers.arxiv_2610_28237`](Papers/arxiv_2610_28237/)
 

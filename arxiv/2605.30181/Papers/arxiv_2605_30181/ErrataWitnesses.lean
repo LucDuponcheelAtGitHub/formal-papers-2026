@@ -22,26 +22,26 @@ standing assumption of Wang, Li, and Lim (*Generalized matrix nearness problems 
 `arXiv:2605.30181v1`) for the three source discrepancies documented in
 `README.md#formalization-notes`:
 
-1. **Proposition 3.5 (`prop:partial-trace`) & Corollary 3.6 (`cor:partial-trace`)**: on
+1. **Proposition 3.5 & Corollary 3.6**: on
    `p = Fin 2`, `A = S`, `B₁ = B₂ = C₁ = C₂ = I₂`, `λ = -1`, where
-   `S = ∑ a, ∑ b, E_{ab} ⊗ₖ E_{ba}` is the quantum swap operator, the partial-trace feasible set
-   `partialTraceConstraintSet (-1)` is empty (`tr_L(S (W ⊗ₖ I₂)) = W` for all `W`), whereas
+   `S = ∑ a, ∑ b, E_{ab} ⊗ₖ E_{ba}` is the quantum swap operator, `S` is infeasible for
+   `partialTraceConstraintSet (-1)` (`tr_L(S (W ⊗ₖ I₂)) = W` for all `W`), whereas
    `R(S) = S` has eigenvalue `-1` (`S vec(E₀₁ - E₁₀) = -vec(E₀₁ - E₁₀)`) and minimizes both the
    unpermuted eigenvalue nearness problem and the rank-`(2² - 1)` nearness problem.
-2. **Section 5.1 (`lem:opt`, `lem:sufficient_descent`, `thm:conv`)**: on `Fin 1`, `f Y = ‖Y‖_F`,
+2. **Section 5.1 (Lemmas 5.1–5.2 and Theorem 5.3)**: on `Fin 1`, `f Y = ‖Y‖_F`,
    `A = !![2]`, `B = !![1]`, `C = !![1]`, `μ = 1`, and the nonconvex closed constraint set
    `S = {!![0], !![5 / 2]}`, (a) the global minimizer `X_opt = !![5 / 2]` violates the first-order
-   variational inequality of Lemma 5.1 (`lem:opt`), and (b) the constant Dykstra sequence
-   `(X_k, Y_k, Δ_k) = (!![0], !![2], !![1])` satisfies Algorithm 5.1 (`IsDykstraSequence`) and
+   variational inequality of Lemma 5.1, and (b) the constant Dykstra sequence
+   `(X_k, Y_k, Δ_k) = (!![0], !![2], !![1])` satisfies Algorithm 2 (`IsDykstraSequence`) and
    converges to `(!![2], !![1])` with `Y_* = A - B X_* C`, yet `X_* = !![0]` is strictly
-   suboptimal, contradicting Theorem 5.3 (`thm:conv`).
-3. **Lemma 5.6 (`lem:spec`) & Algorithm 5.2 (`alg:Schatten`)**: on `Fin 1`, `M = !![0]`, `μ = 1`,
+   suboptimal, contradicting Theorem 5.3.
+3. **Lemma 5.6 & Algorithm 3**: on `Fin 1`, `M = !![0]`, `μ = 1`,
    `i = 1` satisfies `σ₁(M) ≥ (1 / 1)(σ₁(M) - 1 / μ)` (`0 ≥ -1`), so the unclipped formula yields
    `σ₁* = -1 < 0` and `Y_* = !![-1]` with objective `3 / 2 > 0`, whereas the true minimizer is
    `!![0]` with objective `0`.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2605_30181
 
@@ -54,14 +54,14 @@ section PartialTraceErratum
 /-- **Counterexample to unpermuted Proposition 3.5 (`prop:partial-trace`) and Corollary 3.6
 (`cor:partial-trace`) in `arXiv:2605.30181v1`**: with `p = Fin 2`, `A = S` (the swap operator),
 `B₁ = B₂ = C₁ = C₂ = 1`, and `λ = -1`:
-1. `S ∉ partialTraceConstraintSet (-1)` (indeed `partialTraceConstraintSet (-1) = ∅`), so `S` is
-   not a minimizer of `(14)`;
-2. `R(S)` is a global minimizer of the unpermuted eigenvalue nearness problem `(15)` with
+1. `S ∉ partialTraceConstraintSet (-1)` (since `tr_L(S (W ⊗ₖ I₂)) = W` for all `W`), so `S` is
+   not a minimizer of `(3.11)`;
+2. `R(S)` is a global minimizer of the unpermuted eigenvalue nearness problem `(3.12)` with
    objective `0`;
 3. `R(S) - (-1) • 1` is a global minimizer of the unpermuted rank-`(2² - 1)` nearness problem
-   `(17)` with objective `0`. -/
+   `(3.14)` with objective `0`. -/
 theorem erratum_partialTrace_prop_and_cor_counterexample :
-    let S : Matrix (Fin 2 × Fin 2) (Fin 2 × Fin 2) ℝ :=
+    (let S : Matrix (Fin 2 × Fin 2) (Fin 2 × Fin 2) ℝ :=
       ∑ a : Fin 2, ∑ b : Fin 2, Matrix.single a b (1 : ℝ) ⊗ₖ Matrix.single b a (1 : ℝ)
     let I₂ : Matrix (Fin 2) (Fin 2) ℝ := 1
     let I₄ : Matrix (Fin 2 × Fin 2) (Fin 2 × Fin 2) ℝ := 1
@@ -74,7 +74,7 @@ theorem erratum_partialTrace_prop_and_cor_counterexample :
         (R S - (-1 : ℝ) • ((I₂ᵀ * I₂ᵀ) ⊗ₖ (I₂ * I₂)))
         (I₂ᵀ ⊗ₖ I₂) (I₂ ⊗ₖ I₂ᵀ)
         (rankConstraintSet (Fintype.card (Fin 2 × Fin 2) - 1))
-        (R S - (-1 : ℝ) • I₄) := by
+        (R S - (-1 : ℝ) • I₄)) := by
   intro S I₂ I₄ R
   have hwit := Matrix.swapPartialTrace_witness_fin_two
   have hnot_mem : S ∉ partialTraceConstraintSet (-1) := by
@@ -160,10 +160,10 @@ private lemma finOne_frobenius_norm (M : Matrix (Fin 1) (Fin 1) ℝ) :
    objective `1 / 2 < 2`), yet there is **no** subgradient `G_* ∈ matSubdiff f (A - B X_opt C)`
    satisfying `tr(G_*ᵀ B (X_opt - X) C) ≥ 0` for all `X ∈ S` (contradicting Lemma 5.1);
 2. The constant sequence `(X_k, Y_k, Δ_k) = (!![0], !![2], !![1])` satisfies `IsDykstraSequence`
-   (Algorithm 5.1) and converges to `(!![2], !![1])` with `Y_* = A - B X_* C`, yet
+   (Algorithm 2) and converges to `(!![2], !![1])` with `Y_* = A - B X_* C`, yet
    `X_* = !![0]` is **not** a global minimizer on `S` (contradicting Theorem 5.3). -/
 theorem erratum_nonconvex_dykstra_counterexample :
-    let f : Matrix (Fin 1) (Fin 1) ℝ → ℝ := fun Y ↦ ‖Y‖
+    (let f : Matrix (Fin 1) (Fin 1) ℝ → ℝ := fun Y ↦ ‖Y‖
     let A : Matrix (Fin 1) (Fin 1) ℝ := !![(2 : ℝ)]
     let B : Matrix (Fin 1) (Fin 1) ℝ := !![(1 : ℝ)]
     let C : Matrix (Fin 1) (Fin 1) ℝ := !![(1 : ℝ)]
@@ -177,7 +177,7 @@ theorem erratum_nonconvex_dykstra_counterexample :
       ∀ X ∈ S, (Gstarᵀ * (B * (Xopt - X) * C)).trace ≥ 0) ∧
     IsDykstraSequence f A B C S 1 (fun _ ↦ Xstat) (fun _ ↦ Ystat) (fun _ ↦ Dstat) ∧
     Ystat = A - B * Xstat * C ∧
-    ¬ IsNearnessMinimizer f A B C S Xstat := by
+    ¬ IsNearnessMinimizer f A B C S Xstat) := by
   intro f A B C S Xopt Xstat Ystat Dstat
   have hval_opt : f (A - B * Xopt * C) = 1 / 2 := by
     simp only [f, finOne_frobenius_norm, A, B, C, Xopt, Matrix.sub_apply, Matrix.mul_apply,
@@ -224,7 +224,7 @@ theorem erratum_nonconvex_dykstra_counterexample :
     rw [htr_stat, hG_eq] at hX0
     linarith
   have hdyk : IsDykstraSequence f A B C S 1 (fun _ ↦ Xstat) (fun _ ↦ Ystat) (fun _ ↦ Dstat) := by
-    refine ⟨fun _ X hX ↦ ?_, fun _ Y' _ ↦ ?_, fun _ ↦ ?_⟩
+    refine ⟨fun _ ↦ ⟨by simp [S, Xstat], fun X hX ↦ ?_⟩, fun _ Y' _ ↦ ?_, fun _ ↦ ?_⟩
     · dsimp only [Set.mem_ofPred_eq]
       rcases hX with rfl | rfl
       · exact le_rfl
@@ -272,7 +272,7 @@ section SpectralProximalErratum
 `σ₁* = -1 < 0` and `Y_* = !![-1]` with objective value `3 / 2 > 0`, whereas `!![0]` achieves `0`.
 -/
 theorem erratum_spectral_proximal_unclipped_counterexample :
-    let M : Matrix (Fin 1) (Fin 1) ℝ := 0
+    (let M : Matrix (Fin 1) (Fin 1) ℝ := 0
     let μ : ℝ := 1
     let σ₁ : ℝ := 0
     let σ₁_star : ℝ := (1 : ℝ)⁻¹ * (σ₁ - μ⁻¹)
@@ -281,7 +281,7 @@ theorem erratum_spectral_proximal_unclipped_counterexample :
     σ₁_star < 0 ∧
     Matrix.spectralNorm (0 : Matrix (Fin 1) (Fin 1) ℝ) +
       (μ / 2) * ‖(0 : Matrix (Fin 1) (Fin 1) ℝ) - M‖ ^ 2 <
-    Matrix.spectralNorm Y_unclipped + (μ / 2) * ‖Y_unclipped - M‖ ^ 2 := by
+    Matrix.spectralNorm Y_unclipped + (μ / 2) * ‖Y_unclipped - M‖ ^ 2) := by
   intro M μ σ₁ σ₁_star Y_unclipped
   have hcond : σ₁ ≥ (1 : ℝ)⁻¹ * (σ₁ - μ⁻¹) := by norm_num [σ₁, μ]
   have hneg : σ₁_star < 0 := by norm_num [σ₁_star, σ₁, μ]

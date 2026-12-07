@@ -16,7 +16,6 @@ public import Mathlib.Analysis.SpecialFunctions.Pow.Real
 public import Mathlib.Data.Nat.Log
 public import Mathlib.Probability.ProbabilityMassFunction.Basic
 public import Papers.arxiv_2607_02603.Background
-public import Papers.arxiv_2607_02603.ModularRoots
 
 import CslibFrontier.Probability.PMF.Bind
 import CslibFrontier.Probability.PMF.Event
@@ -28,6 +27,7 @@ import Mathlib.Tactic.Linarith
 import Mathlib.Tactic.NormNum
 import Mathlib.Tactic.Positivity
 import Mathlib.Tactic.Ring
+import Papers.arxiv_2607_02603.ModularRoots
 
 /-!
 # Randomized Stable Coloring (Algorithm 1 and Theorem 1)
@@ -879,14 +879,13 @@ theorem rscExpectedDraws_le (A : Matrix V V ℕ) [Nonempty V] {q : ℕ} (hq : 64
   have hle : Fintype.card V - blocks H + 1 ≤ Fintype.card V := by omega
   exact (hmain _ H rfl).trans (mul_le_mul_of_nonneg_left (Nat.cast_le.mpr hle) (by norm_num))
 
-/-- Theorem 1 (Expected time complexity of RSC, `thm:rsc`, `main.tex:295-296, 885-886`):
-unconditionally bounded by `|V| * (m + 6 * n * ⌈log₂ n⌉)`, and hence by `7 * n * m = O(nm)`
-under the paper's presentation assumption `n * ⌈log₂ n⌉ ≤ m` (`main.tex:886`). -/
-theorem thm_rsc_expected_time_le (A : Matrix V V ℕ) [Nonempty V] {q : ℕ} (hq : 64 ≤ q)
+/-- Gap-sensitive bound on `rscExpectedTime` (`main.tex:295-296, 885-886`): starting from `H`,
+Algorithm 1 takes at most `(|V| - blocks H + 1) * (m + 6 * n * ⌈log₂ n⌉)` expected operations. -/
+theorem rscExpectedTime_le_gap (A : Matrix V V ℕ) [Nonempty V] {q : ℕ} (hq : 64 ≤ q)
     (hn : (Fintype.card V : ℝ) ≤ (2 : ℝ) ^ ((q : ℝ) / 2))
     (hcard : Fintype.card V ≤ 2 ^ q) (H : Setoid V) :
     rscExpectedTime A q hcard H ≤
-      (Fintype.card V : ℝ) *
+      ((Fintype.card V - blocks H + 1 : ℕ) : ℝ) *
         ((nonzeroCount A : ℝ) + 6 * (Fintype.card V : ℝ) * (log2Ceil (Fintype.card V) : ℝ)) := by
   classical
   have hsqrt_eq : Real.sqrt ((2 ^ q : ℕ) : ℝ) = (2 : ℝ) ^ ((q : ℝ) / 2) := by
@@ -943,11 +942,23 @@ theorem thm_rsc_expected_time_le (A : Matrix V V ℕ) [Nonempty V] {q : ℕ} (hq
             (mul_le_mul_of_nonneg_right (Nat.cast_le.mpr hd') hW_nonneg)
       push_cast
       linarith
+  exact hmain _ H rfl
+
+/-- Theorem 1 (Expected time complexity of RSC, `thm:rsc`, `main.tex:295-296, 885-886`):
+unconditionally bounded by `|V| * (m + 6 * n * ⌈log₂ n⌉)`, and hence by `7 * n * m = O(nm)`
+under the paper's presentation assumption `n * ⌈log₂ n⌉ ≤ m` (`main.tex:886`). -/
+theorem thm_rsc_expected_time_le (A : Matrix V V ℕ) [Nonempty V] {q : ℕ} (hq : 64 ≤ q)
+    (hn : (Fintype.card V : ℝ) ≤ (2 : ℝ) ^ ((q : ℝ) / 2))
+    (hcard : Fintype.card V ≤ 2 ^ q) (H : Setoid V) :
+    rscExpectedTime A q hcard H ≤
+      (Fintype.card V : ℝ) *
+        ((nonzeroCount A : ℝ) + 6 * (Fintype.card V : ℝ) * (log2Ceil (Fintype.card V) : ℝ)) := by
   have hb1 : 1 ≤ blocks H := blocks_pos H
   have hble : blocks H ≤ Fintype.card V := by
     simpa only [Nat.card_eq_fintype_card] using blocks_le_card H
   have hle : Fintype.card V - blocks H + 1 ≤ Fintype.card V := by omega
-  exact (hmain _ H rfl).trans (mul_le_mul_of_nonneg_right (Nat.cast_le.mpr hle) hW_nonneg)
+  exact (rscExpectedTime_le_gap A hq hn hcard H).trans
+    (mul_le_mul_of_nonneg_right (Nat.cast_le.mpr hle) (by positivity))
 
 /-- Corollary (`main.tex:295, 886`): under `n * ⌈log₂ n⌉ ≤ m`, the expected worst-case time
 complexity of Algorithm 1 is at most `7 * n * m = O(nm)`. -/

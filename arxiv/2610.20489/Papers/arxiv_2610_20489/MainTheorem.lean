@@ -20,7 +20,7 @@ import Mathlib.MeasureTheory.Integral.IntervalIntegral.FundThmCalculus
 # Uniform Contour Integral Estimate, Main Theorem 1, and Remarks (Sections 6 & 7)
 
 This module formalizes Lemma 13 (`lem:integral`), Main Theorem 1 (`thm:main`), and the remarks of
-Section 7 (`sec:remarks`) of Hernández, Mateu, and Prat (`arXiv:2610.20489v1`):
+Section 7 (`sec:remarks`) of Hernández, Mateu, and Prat (`arXiv:2610.20489v3`):
 
 * **Lemma 13** (`lem:integral`, `exists_uniform_specialContour_integral_bound`):
   $\int_{\Gamma_{1/(n+1)}} \frac{|\lambda|^n}{d_\lambda}\,|d\lambda| \le K_0$ for an explicit
@@ -33,7 +33,7 @@ Section 7 (`sec:remarks`) of Hernández, Mateu, and Prat (`arXiv:2610.20489v1`):
   (`calderonOp_affine`).
 -/
 
-@[expose] public section
+public section
 
 open Filter MeasureTheory Metric Set Topology
 open scoped ENNReal NNReal RealInnerProductSpace

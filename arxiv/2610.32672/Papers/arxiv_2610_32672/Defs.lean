@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: SeungJu Lee, "The Hardy-Littlewood
    asymptotic for prime pairs of fixed even difference from a uniform zeta-ratios conjecture",
-   arXiv:2610.32672, https://arxiv.org/abs/2610.32672. Original paper copyright (c) 2026 the
+   arXiv:2610.32672v2, https://arxiv.org/abs/2610.32672v2. Original paper copyright (c) 2026 the
    author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided
    without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
    Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
@@ -26,41 +26,40 @@ import Mathlib.NumberTheory.LSeries.PrimesInAP
 # Core Definitions for Hardy--Littlewood Prime-Pair Asymptotics from Uniform Zeta Ratios
 
 This module defines the standing constants, arithmetic counting functions, integral transforms,
-Euler products, the uniform two-over-two zeta-ratios hypothesis (`Hypothesis \ref{hyp:ratios}`),
+Euler products, the uniform two-over-two zeta-ratios hypothesis (`Hypothesis 2.1`),
 and the zero-counting function `N_>(σ, T)` from SeungJu Lee, *The Hardy--Littlewood asymptotic for
-prime pairs of fixed even difference from a uniform zeta-ratios conjecture* (`arXiv:2610.32672`).
+prime pairs of fixed even difference from a uniform zeta-ratios conjecture* (`arXiv:2610.32672v2`).
 
 ## Main declarations
 
-- `Papers.«arxiv-2610.32672».kappa`, `thetaStar`, `delta`, `eta`, `sigma0`: standing parameters
+- `Papers.arxiv_2610_32672.kappa`, `thetaStar`, `delta`, `eta`, `sigma0`: standing parameters
   `κ_h = 1 + 1/(25 h)`, `ϑ_* = (39 - √177)/32`, `Δ(ϑ) = 7/16 - ϑ + ϑ/(3 - ϑ)`, `η = 1/16`,
   and `σ_0 = 9/16`.
-- `Papers.«arxiv-2610.32672».twinPrimeConst`, `singularSeries`: the twin-prime constant `C_2` and
+- `Papers.arxiv_2610_32672.twinPrimeConst`, `singularSeries`: the twin-prime constant `C_2` and
   Hardy--Littlewood singular series `𝔖(k)`.
-- `Papers.«arxiv-2610.32672».primePairVonMangoldtSum`, `primePairLogSum`, `primePairCount`,
+- `Papers.arxiv_2610_32672.primePairVonMangoldtSum`, `primePairLogSum`, `primePairCount`,
   `primePairWeightedSeries`: prime-pair correlation sums `∑_{n ≤ x} Λ(n) Λ(n + h)`, `A_h(x)`,
   `π_h(x)`, and `B_h(x)`.
-- `Papers.«arxiv-2610.32672».IsSmoothCompactWeight`: predicate for real smooth weights
+- `Papers.arxiv_2610_32672.IsSmoothCompactWeight`: predicate for real smooth weights
   `W ∈ C_c^∞((1, κ_h))`.
-- `Papers.«arxiv-2610.32672».fourierTransform`, `mellinTransform`: Fourier and Mellin transforms.
-- `Papers.«arxiv-2610.32672».invRiemannZetaCont`, `ratioEulerProduct`, `ratioMainFactor`,
+- `Papers.arxiv_2610_32672.fourierTransform`, `mellinTransform`: Fourier and Mellin transforms.
+- `Papers.arxiv_2610_32672.invRiemannZetaCont`, `ratioEulerProduct`, `ratioMainFactor`,
   `ZetaRatiosHypothesis`: the two-over-two ratios Euler product `𝒜`, main factor `𝒴`, and
-  uniform ratios conjecture (`Hypothesis \ref{hyp:ratios}`).
-- `Papers.«arxiv-2610.32672».zeroCountAbove`: nontrivial zero count `N_>(σ, T)` with `Re ρ > σ`
+  uniform ratios conjecture (`Hypothesis 2.1`).
+- `Papers.arxiv_2610_32672.zeroCountAbove`: nontrivial zero count `N_>(σ, T)` with `Re ρ > σ`
   and `0 < Im ρ ≤ T`.
 
 ## Source correspondence
 
 - `prime_pairs_fixed_even_difference.tex`, Section 1
-  (`\label{sec:main}`, `(1.1)`--`(1.3)`, `(1.8)`) and Section 2 (`\label{sec:ratios}`,
-  `(2.1)`--`(2.6)`).
+  (`(1.1)`--`(1.2)`, `(1.8)`) and Section 2 (`(2.1)`--`(2.5)`).
 
 ## Formalization notes
 
 None.
 -/
 
-@[expose] public section
+public section
 
 open Complex Real Filter Set MeasureTheory Topology
 open scoped ArithmeticFunction.vonMangoldt BigOperators
@@ -70,7 +69,7 @@ namespace Papers.arxiv_2610_32672
 /-! ### Standing Parameters (§1 and §2) -/
 
 /-- The upper support endpoint `κ_h = 1 + 1 / (25 * h)` for a positive even integer `h`. -/
-noncomputable def kappa (h : ℕ) : ℝ :=
+@[expose] noncomputable def kappa (h : ℕ) : ℝ :=
   1 + 1 / (25 * (h : ℝ))
 
 /-- Definitional unfolding of `kappa`. -/
@@ -83,7 +82,7 @@ theorem one_lt_kappa {h : ℕ} (hh : 1 ≤ h) : 1 < kappa h := by
   linarith [div_pos one_pos (by positivity : (0 : ℝ) < 25 * (h : ℝ))]
 
 /-- The critical ratios exponent threshold `ϑ_* = (39 - √177) / 32`. -/
-noncomputable def thetaStar : ℝ :=
+@[expose] noncomputable def thetaStar : ℝ :=
   (39 - Real.sqrt 177) / 32
 
 /-- Definitional unfolding of `thetaStar`. -/
@@ -106,7 +105,7 @@ theorem thetaStar_lt_one : thetaStar < 1 := by
   linarith
 
 /-- The saving exponent `Δ(ϑ) = 7 / 16 - ϑ + ϑ / (3 - ϑ)`. -/
-noncomputable def delta (ϑ : ℝ) : ℝ :=
+@[expose] noncomputable def delta (ϑ : ℝ) : ℝ :=
   7 / 16 - ϑ + ϑ / (3 - ϑ)
 
 /-- Definitional unfolding of `delta`. -/
@@ -151,14 +150,14 @@ theorem delta_lt_seven_eighths_sub {ϑ : ℝ} (hhi : ϑ < thetaStar) :
   linarith
 
 /-- The Mellin contour shift abscissa `η = 1 / 16`. -/
-noncomputable def eta : ℝ :=
+@[expose] noncomputable def eta : ℝ :=
   1 / 16
 
 /-- Definitional unfolding of `eta`. -/
 theorem eta_def : eta = 1 / 16 := rfl
 
 /-- The abscissa `σ_0 = 1 / 2 + η = 9 / 16`. -/
-noncomputable def sigma0 : ℝ :=
+@[expose] noncomputable def sigma0 : ℝ :=
   1 / 2 + eta
 
 /-- Definitional unfolding of `sigma0`. -/
@@ -173,7 +172,7 @@ theorem sigma0_eq : sigma0 = 9 / 16 := by
 
 /-- Local Euler factor of the twin-prime constant `C_2` at a prime `p : Nat.Primes`:
 `1` at `p = 2` and `1 - 1 / (p - 1)^2` for odd primes `p > 2`. -/
-noncomputable def twinPrimeEulerFactor (p : Nat.Primes) : ℝ :=
+@[expose] noncomputable def twinPrimeEulerFactor (p : Nat.Primes) : ℝ :=
   if 2 < (p : ℕ) then 1 - 1 / (((p : ℕ) : ℝ) - 1) ^ 2 else 1
 
 /-- Definitional unfolding of `twinPrimeEulerFactor`. -/
@@ -182,7 +181,7 @@ theorem twinPrimeEulerFactor_def (p : Nat.Primes) :
       if 2 < (p : ℕ) then 1 - 1 / (((p : ℕ) : ℝ) - 1) ^ 2 else 1 := rfl
 
 /-- The twin-prime constant `C_2 = ∏_{p > 2} (1 - 1 / (p - 1)^2)`. -/
-noncomputable def twinPrimeConst : ℝ :=
+@[expose] noncomputable def twinPrimeConst : ℝ :=
   ∏' p : Nat.Primes, twinPrimeEulerFactor p
 
 /-- Definitional unfolding of `twinPrimeConst`. -/
@@ -191,7 +190,7 @@ theorem twinPrimeConst_def :
 
 /-- The Hardy--Littlewood singular series `𝔖(k)` for a positive integer `k`
 (`2 C_2 ∏_{p ∣ k, p > 2} (p - 1) / (p - 2)` when `k` is positive and even, and `0` otherwise). -/
-noncomputable def singularSeries (k : ℕ) : ℝ :=
+@[expose] noncomputable def singularSeries (k : ℕ) : ℝ :=
   if 0 < k ∧ Even k then
     2 * twinPrimeConst *
       ∏ p ∈ k.primeFactors.filter (2 < ·), ((p : ℝ) - 1) / ((p : ℝ) - 2)
@@ -220,7 +219,7 @@ theorem singularSeries_zero : singularSeries 0 = 0 := by
 /-! ### Prime-Pair Counting Functions and Smooth Weights (§1 and §7) -/
 
 /-- The von Mangoldt pair correlation sum `∑_{1 ≤ n ≤ x} Λ(n) Λ(n + h)`. -/
-noncomputable def primePairVonMangoldtSum (h : ℕ) (x : ℝ) : ℝ :=
+@[expose] noncomputable def primePairVonMangoldtSum (h : ℕ) (x : ℝ) : ℝ :=
   ∑ n ∈ Finset.Icc 1 (Nat.floor x), Λ n * Λ (n + h)
 
 /-- Definitional unfolding of `primePairVonMangoldtSum`. -/
@@ -229,7 +228,7 @@ theorem primePairVonMangoldtSum_def (h : ℕ) (x : ℝ) :
       ∑ n ∈ Finset.Icc 1 (Nat.floor x), Λ n * Λ (n + h) := rfl
 
 /-- The prime-pair logarithmic sum `A_h(x) = ∑_{p ≤ x, p + h prime} log p log(p + h)`. -/
-noncomputable def primePairLogSum (h : ℕ) (x : ℝ) : ℝ :=
+@[expose] noncomputable def primePairLogSum (h : ℕ) (x : ℝ) : ℝ :=
   ∑ n ∈ (Finset.Icc 1 (Nat.floor x)).filter (fun n ↦ Nat.Prime n ∧ Nat.Prime (n + h)),
     Real.log n * Real.log (n + h)
 
@@ -240,7 +239,7 @@ theorem primePairLogSum_def (h : ℕ) (x : ℝ) :
         Real.log n * Real.log (n + h) := rfl
 
 /-- The prime-pair counting function `π_h(x) = #{p ≤ x : p and p + h prime}`. -/
-noncomputable def primePairCount (h : ℕ) (x : ℝ) : ℕ :=
+@[expose] noncomputable def primePairCount (h : ℕ) (x : ℝ) : ℕ :=
   ((Finset.Icc 1 (Nat.floor x)).filter (fun n ↦ Nat.Prime n ∧ Nat.Prime (n + h))).card
 
 /-- Definitional unfolding of `primePairCount`. -/
@@ -249,7 +248,7 @@ theorem primePairCount_def (h : ℕ) (x : ℝ) :
       ((Finset.Icc 1 (Nat.floor x)).filter (fun n ↦ Nat.Prime n ∧ Nat.Prime (n + h))).card := rfl
 
 /-- The weighted prime-pair sum `B_h(x) = ∑_{p + h ≤ x} log p log(p + h) (1 / (p + h) - 1 / x)`. -/
-noncomputable def primePairWeightedSeries (h : ℕ) (x : ℝ) : ℝ :=
+@[expose] noncomputable def primePairWeightedSeries (h : ℕ) (x : ℝ) : ℝ :=
   ∑ n ∈ (Finset.Icc 1 (Nat.floor x)).filter
       (fun n ↦ n + h ≤ Nat.floor x ∧ Nat.Prime n ∧ Nat.Prime (n + h)),
     Real.log n * Real.log (n + h) * (1 / ((n : ℝ) + (h : ℝ)) - 1 / x)
@@ -262,7 +261,7 @@ theorem primePairWeightedSeries_def (h : ℕ) (x : ℝ) :
         Real.log n * Real.log (n + h) * (1 / ((n : ℝ) + (h : ℝ)) - 1 / x) := rfl
 
 /-- Predicate `W ∈ C_c^∞((1, κ_h))` for a real-valued test function `W : ℝ → ℝ`. -/
-def IsSmoothCompactWeight (h : ℕ) (W : ℝ → ℝ) : Prop :=
+@[expose] def IsSmoothCompactWeight (h : ℕ) (W : ℝ → ℝ) : Prop :=
   ContDiff ℝ (⊤ : ℕ∞) W ∧ HasCompactSupport W ∧ tsupport W ⊆ Set.Ioo 1 (kappa h)
 
 /-- Unfolding characterization of `IsSmoothCompactWeight`. -/
@@ -275,7 +274,7 @@ theorem isSmoothCompactWeight_iff (h : ℕ) (W : ℝ → ℝ) :
 /-! ### Fourier and Mellin Transforms (§3 and §4) -/
 
 /-- The Fourier transform `\widehat{f}(v) = ∫_ℝ f(t) e^{-2π i v t} dt`. -/
-noncomputable def fourierTransform (f : ℝ → ℂ) (v : ℝ) : ℂ :=
+@[expose] noncomputable def fourierTransform (f : ℝ → ℂ) (v : ℝ) : ℂ :=
   ∫ t : ℝ, f t * Complex.exp (-2 * (Real.pi : ℂ) * Complex.I * (v : ℂ) * (t : ℂ))
 
 /-- Definitional unfolding of `fourierTransform`. -/
@@ -284,7 +283,7 @@ theorem fourierTransform_def (f : ℝ → ℂ) (v : ℝ) :
       ∫ t : ℝ, f t * Complex.exp (-2 * (Real.pi : ℂ) * Complex.I * (v : ℂ) * (t : ℂ)) := rfl
 
 /-- The Mellin transform `\widetilde{f}(s) = ∫_0^∞ f(u) u^{s - 1} du`. -/
-noncomputable def mellinTransform (f : ℝ → ℂ) (s : ℂ) : ℂ :=
+@[expose] noncomputable def mellinTransform (f : ℝ → ℂ) (s : ℂ) : ℂ :=
   ∫ u in Set.Ioi (0 : ℝ), f u * (u : ℂ) ^ (s - 1)
 
 /-- Definitional unfolding of `mellinTransform`. -/
@@ -342,7 +341,7 @@ public noncomputable abbrev zetaRatioIntegrand : ℂ → ℂ → ℂ → ℂ →
   RiemannZeta.zetaRatioIntegrand
 
 /-- **Hypothesis 2.1 (Uniform two-over-two ratios formula)**: open conjecture of Conrey--Snaith
-(`Conjecture 2.1`), formalized canonically as `RiemannZeta.ZetaRatiosConjecture ϑ ν`. -/
+(Hypothesis 2.1), formalized canonically as `RiemannZeta.ZetaRatiosConjecture ϑ ν`. -/
 public abbrev ZetaRatiosHypothesis :=
   RiemannZeta.ZetaRatiosConjecture
 
@@ -355,7 +354,7 @@ theorem zetaRatiosHypothesis_def (ϑ ν : ℝ) :
 
 /-- The zero-counting function `N_>(σ, T)` counting nontrivial zeros `ρ = β + i γ` of
 `riemannZeta` with `β > σ` and `0 < γ ≤ T`, including multiplicities (`0 < σ`). -/
-noncomputable def zeroCountAbove (σ T : ℝ) : ℕ :=
+@[expose] noncomputable def zeroCountAbove (σ T : ℝ) : ℕ :=
   ∑ ρ ∈ (RiemannZeta.zetaZerosInBox σ T).filter (fun ρ ↦ σ < ρ.re ∧ 0 < ρ.im),
     RiemannZeta.zetaZeroOrder ρ
 

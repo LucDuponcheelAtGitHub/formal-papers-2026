@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Qiaosheng Zhang, Lin Zhou, Xuelong Li,
    "Exact Second-Order Asymptotics for Covert Communication over DMCs with Variational Distance
-   Constraints", arXiv:2609.24675 (v1), https://arxiv.org/abs/2609.24675v1. Public domain
+   Constraints", arXiv:2609.24675 (v2), https://arxiv.org/abs/2609.24675v2. Public domain
    dedication under CC0 1.0 (https://creativecommons.org/publicdomain/zero/1.0/), provided
    without warranties (see https://creativecommons.org/publicdomain/zero/1.0/legalcode).
    Modifications: formalized in Lean 4; no endorsement by the original authors is implied. See
@@ -25,7 +25,7 @@ import TauCeti.Probability.ProbabilityMassFunction.Finite
 This module formalizes the finite-alphabet divergences, product distributions, binary-input
 discrete memoryless covert communication channel model, covert coding definitions, and
 pulse-position modulation (PPM) input and warden output distributions from Section II of
-Zhang, Zhou, and Li (`arXiv:2609.24675v1`).
+Zhang, Zhou, and Li (`arXiv:2609.24675v2`).
 
 ## Main declarations
 
@@ -47,7 +47,7 @@ Zhang, Zhou, and Li (`arXiv:2609.24675v1`).
 
 ## Source correspondence
 
-* Section II.A–C of `latex_0920.tex` (`arXiv:2609.24675v1`).
+* Section II.A–C of `latex_0920.tex` (`arXiv:2609.24675v2`).
 
 ## Formalization Notes
 

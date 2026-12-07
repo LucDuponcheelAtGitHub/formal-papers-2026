@@ -1,7 +1,7 @@
 module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Omer Angel, Gourab Ray, Yinon Spinka, "A
-   noisy min-max game on trees", arXiv:2605.11539, https://arxiv.org/abs/2605.11539. Original
+   noisy min-max game on trees", arXiv:2605.11539v1, https://arxiv.org/abs/2605.11539. Original
    paper copyright (c) 2026 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -24,26 +24,26 @@ import Mathlib.Tactic
 
 This module formalizes the $5 \times 5$ block conjugation operator, the convex CDF box set, and
 the mean-value-theorem contraction to weak convergence from Section 5.1 of Angel, Ray, and Spinka
-(`arXiv:2605.11539`) on $\ell_\infty(2\mathbb{Z}) \simeq (\mathbb{Z} \to_b \mathbb{R})$, in Lean
+(`arXiv:2605.11539v1`) on $\ell_\infty(2\mathbb{Z}) \simeq (\mathbb{Z} \to_b \mathbb{R})$, in Lean
 with standard Lean axioms.
 
 ## Main declarations
 
-* `Papers.«arxiv-2605.11539».centerIdx`, `Papers.«arxiv-2605.11539».matrixInfNorm`,
-  `Papers.«arxiv-2605.11539».extendMatrix5`, `Papers.«arxiv-2605.11539».extendMatrix5Equiv`,
-  `Papers.«arxiv-2605.11539».dPsiApprox5`, `Papers.«arxiv-2605.11539».diracNegTwoCdf`:
+* `Papers.arxiv_2605_11539.centerIdx`, `Papers.arxiv_2605_11539.matrixInfNorm`,
+  `Papers.arxiv_2605_11539.extendMatrix5`, `Papers.arxiv_2605_11539.extendMatrix5Equiv`,
+  `Papers.arxiv_2605_11539.dPsiApprox5`, `Papers.arxiv_2605_11539.diracNegTwoCdf`:
   $5 \times 5$ block conjugation operators, central derivative submatrix, and point-mass CDF.
-* `Papers.«arxiv-2605.11539».counterexample_lem_conjugation_condition`,
-  `Papers.«arxiv-2605.11539».norm_conj_dPsiOp_le`,
-  `Papers.«arxiv-2605.11539».norm_conj_extendMatrix5Equiv_dPsiOp_le`,
-  `Papers.«arxiv-2605.11539».norm_conj_extendMatrix5Equiv_dPsiOp_le_of_mem_cdfBoxSet`:
+* `Papers.arxiv_2605_11539.counterexample_lem_conjugation_condition`,
+  `Papers.arxiv_2605_11539.norm_conj_dPsiOp_le`,
+  `Papers.arxiv_2605_11539.norm_conj_extendMatrix5Equiv_dPsiOp_le`,
+  `Papers.arxiv_2605_11539.norm_conj_extendMatrix5Equiv_dPsiOp_le_of_mem_cdfBoxSet`:
   compiling counterexample to the literal inequality of Lemma 5.4 and the sharp repaired
   conjugation bound.
-* `Papers.«arxiv-2605.11539».cdfBoxSet`, `Papers.«arxiv-2605.11539».mem_cdfBoxSet_iff`,
-  `Papers.«arxiv-2605.11539».convex_cdfBoxSet`: the convex box of monotone sequences.
-* `Papers.«arxiv-2605.11539».probMeasureRealOfIntCdf_gameCdf_eq`,
-  `Papers.«arxiv-2605.11539».tendsto_gameCdf_and_law_of_contraction`,
-  `Papers.«arxiv-2605.11539».tendsto_gameLaw_of_contraction`: mean-value-theorem contraction
+* `Papers.arxiv_2605_11539.cdfBoxSet`, `Papers.arxiv_2605_11539.mem_cdfBoxSet_iff`,
+  `Papers.arxiv_2605_11539.convex_cdfBoxSet`: the convex box of monotone sequences.
+* `Papers.arxiv_2605_11539.probMeasureRealOfIntCdf_gameCdf_eq`,
+  `Papers.arxiv_2605_11539.tendsto_gameCdf_and_law_of_contraction`,
+  `Papers.arxiv_2605_11539.tendsto_gameLaw_of_contraction`: mean-value-theorem contraction
   deducing uniform CDF convergence and weak convergence of the game value laws in
   `ProbabilityMeasure ℝ` from Proposition 5.1.
 
@@ -267,26 +267,26 @@ noncomputable def dPsiApprox5 (d : ℕ) (x : ℤ →ᵇ ℝ) : Matrix (Fin 5) (F
   fun i j ↦
     let k := centerIdx i
     let m := centerIdx j
-    if m = k - 1 then dRoundStepG_x d (x (k - 1)) (x k) (x (k + 1))
-    else if m = k then dRoundStepG_y d (x (k - 1)) (x k) (x (k + 1))
-    else if m = k + 1 then dRoundStepG_z d (x (k - 1)) (x k) (x (k + 1))
+    if m = k - 1 then dRoundStepGX d (x (k - 1)) (x k) (x (k + 1))
+    else if m = k then dRoundStepGY d (x (k - 1)) (x k) (x (k + 1))
+    else if m = k + 1 then dRoundStepGZ d (x (k - 1)) (x k) (x (k + 1))
     else 0
 
 theorem dPsiApprox5_def (d : ℕ) (x : ℤ →ᵇ ℝ) (i j : Fin 5) :
     dPsiApprox5 d x i j =
       if centerIdx j = centerIdx i - 1 then
-        dRoundStepG_x d (x (centerIdx i - 1)) (x (centerIdx i)) (x (centerIdx i + 1))
+        dRoundStepGX d (x (centerIdx i - 1)) (x (centerIdx i)) (x (centerIdx i + 1))
       else if centerIdx j = centerIdx i then
-        dRoundStepG_y d (x (centerIdx i - 1)) (x (centerIdx i)) (x (centerIdx i + 1))
+        dRoundStepGY d (x (centerIdx i - 1)) (x (centerIdx i)) (x (centerIdx i + 1))
       else if centerIdx j = centerIdx i + 1 then
-        dRoundStepG_z d (x (centerIdx i - 1)) (x (centerIdx i)) (x (centerIdx i + 1))
+        dRoundStepGZ d (x (centerIdx i - 1)) (x (centerIdx i)) (x (centerIdx i + 1))
       else 0 := by rfl
 
 private lemma dPsiOp_apply_centerIdx (d : ℕ) (x w : ℤ →ᵇ ℝ) (l : Fin 5) :
     dPsiOp d x w (centerIdx l) =
       (∑ m : Fin 5, dPsiApprox5 d x l m * w (centerIdx m)) +
-        (if l = 0 then dRoundStepG_x d (x (-3)) (x (-2)) (x (-1)) * w (-3) else 0) +
-        (if l = 4 then dRoundStepG_z d (x 1) (x 2) (x 3) * w 3 else 0) := by
+        (if l = 0 then dRoundStepGX d (x (-3)) (x (-2)) (x (-1)) * w (-3) else 0) +
+        (if l = 4 then dRoundStepGZ d (x 1) (x 2) (x 3) * w 3 else 0) := by
   fin_cases l <;>
     simp [dPsiOp_apply, dPsiApprox5_def, centerIdx_def, Fin.sum_univ_five,
       add_comm, add_assoc]
@@ -299,7 +299,7 @@ theorem diracNegTwoCdf_def (i : ℤ) : diracNegTwoCdf i = if -2 ≤ i then 1 els
 
 /-- `diracNegTwoCdf` is an even integer cumulative distribution function. -/
 theorem isEvenIntCdf_diracNegTwoCdf : IsEvenIntCdf diracNegTwoCdf := by
-  refine ⟨⟨fun i j hij ↦ ?_, ?_, ?_⟩, fun i ↦ ?_⟩
+  refine (isEvenIntCdf_def _).mpr ⟨(isIntCdf_def _).mpr ⟨fun i j hij ↦ ?_, ?_, ?_⟩, fun i ↦ ?_⟩
   · simp only [diracNegTwoCdf_def]
     split_ifs <;> first | exact le_rfl | lia | norm_num
   · refine tendsto_const_nhds.congr' ?_
@@ -397,23 +397,23 @@ theorem counterexample_lem_conjugation_condition :
 /-- Sharp repaired block-conjugation bound: for any $5 \times 5$ matrices $E, E_{\mathrm{inv}}$
 and any monotone $[0, 1]$-valued sequence $x$ with $x(-2) \le b \le 1$ and $a \le x(2)$, the
 operator norm of `extendMatrix5 Einv ∘L dPsiOp d x ∘L extendMatrix5 E` is bounded by the maximum
-of the five exact central block row bounds (including the two boundary entries `dRoundStepG_x` at
-`-2` and `dRoundStepG_z` at `2`) and the two outer tail bounds. -/
+of the five exact central block row bounds (including the two boundary entries `dRoundStepGX` at
+`-2` and `dRoundStepGZ` at `2`) and the two outer tail bounds. -/
 theorem norm_conj_dPsiOp_le (d : ℕ) (E Einv : Matrix (Fin 5) (Fin 5) ℝ) {x : ℤ →ᵇ ℝ}
     (hx_mono : Monotone x) (hx_Icc : ∀ k, x k ∈ Icc (0 : ℝ) 1) {a b : ℝ}
     (hb : b ≤ 1) (ha_le : a ≤ x 2) (hb_le : x (-2) ≤ b) :
     ‖extendMatrix5 Einv ∘L dPsiOp d x ∘L extendMatrix5 E‖ ≤
       max (Finset.univ.sup' ⟨0, Finset.mem_univ _⟩ fun i : Fin 5 ↦
           (∑ j : Fin 5, |(Einv * dPsiApprox5 d x * E) i j|) +
-            |Einv i 0| * dRoundStepG_x d (x (-3)) (x (-2)) (x (-1)) +
-            |Einv i 4| * dRoundStepG_z d (x 1) (x 2) (x 3))
+            |Einv i 0| * dRoundStepGX d (x (-3)) (x (-2)) (x (-1)) +
+            |Einv i 4| * dRoundStepGZ d (x 1) (x 2) (x 3))
         (max (max 1 (∑ j : Fin 5, |E 0 j|) * ((d : ℝ) ^ 2 * (1 - (1 - b) ^ d) ^ (d - 1)))
              (max 1 (∑ j : Fin 5, |E 4 j|) * ((d : ℝ) ^ 2 * (1 - a) ^ (d - 1)))) := by
   set midBound : ℝ :=
     Finset.univ.sup' ⟨0, Finset.mem_univ _⟩ fun i : Fin 5 ↦
       (∑ j : Fin 5, |(Einv * dPsiApprox5 d x * E) i j|) +
-        |Einv i 0| * dRoundStepG_x d (x (-3)) (x (-2)) (x (-1)) +
-        |Einv i 4| * dRoundStepG_z d (x 1) (x 2) (x 3)
+        |Einv i 0| * dRoundStepGX d (x (-3)) (x (-2)) (x (-1)) +
+        |Einv i 4| * dRoundStepGZ d (x 1) (x 2) (x 3)
   set topErr : ℝ := (d : ℝ) ^ 2 * (1 - (1 - b) ^ d) ^ (d - 1)
   set botErr : ℝ := (d : ℝ) ^ 2 * (1 - a) ^ (d - 1)
   set topBound : ℝ := max 1 (∑ j : Fin 5, |E 0 j|) * topErr
@@ -471,21 +471,21 @@ theorem norm_conj_dPsiOp_le (d : ℕ) (E Einv : Matrix (Fin 5) (Fin 5) ℝ) {x :
       · have hkeq : k + 1 = centerIdx 0 := by rw [centerIdx_def]; lia
         rw [hkeq]
         exact (hE_row 0).trans (mul_le_mul_of_nonneg_right hM2 (norm_nonneg v))
-    have hrow_le : dPsiOp_rowSum d x k ≤ topErr :=
+    have hrow_le : dPsiOpRowSum d x k ≤ topErr :=
       dPsiOp_rowSum_le_of_lt d hx_mono hx_Icc hb hb_le hlt
     calc
-      |dRoundStepG_x d (x (k - 1)) (x k) (x (k + 1)) * extendMatrix5 E v (k - 1) +
-        dRoundStepG_y d (x (k - 1)) (x k) (x (k + 1)) * extendMatrix5 E v k +
-        dRoundStepG_z d (x (k - 1)) (x k) (x (k + 1)) * extendMatrix5 E v (k + 1)|
-        ≤ |dRoundStepG_x d (x (k - 1)) (x k) (x (k + 1)) * extendMatrix5 E v (k - 1)| +
-          |dRoundStepG_y d (x (k - 1)) (x k) (x (k + 1)) * extendMatrix5 E v k| +
-          |dRoundStepG_z d (x (k - 1)) (x k) (x (k + 1)) * extendMatrix5 E v (k + 1)| :=
+      |dRoundStepGX d (x (k - 1)) (x k) (x (k + 1)) * extendMatrix5 E v (k - 1) +
+        dRoundStepGY d (x (k - 1)) (x k) (x (k + 1)) * extendMatrix5 E v k +
+        dRoundStepGZ d (x (k - 1)) (x k) (x (k + 1)) * extendMatrix5 E v (k + 1)|
+        ≤ |dRoundStepGX d (x (k - 1)) (x k) (x (k + 1)) * extendMatrix5 E v (k - 1)| +
+          |dRoundStepGY d (x (k - 1)) (x k) (x (k + 1)) * extendMatrix5 E v k| +
+          |dRoundStepGZ d (x (k - 1)) (x k) (x (k + 1)) * extendMatrix5 E v (k + 1)| :=
           (abs_add_le _ _).trans (add_le_add (abs_add_le _ _) le_rfl)
-      _ ≤ dPsiOp_rowSum d x k * (max 1 (∑ j : Fin 5, |E 0 j|) * ‖v‖) := by
+      _ ≤ dPsiOpRowSum d x k * (max 1 (∑ j : Fin 5, |E 0 j|) * ‖v‖) := by
           rw [dPsiOp_rowSum_def, abs_mul, abs_mul, abs_mul,
             abs_of_nonneg hdx_nn, abs_of_nonneg hdy_nn, abs_of_nonneg hdz_nn]
           nlinarith
-      _ = (max 1 (∑ j : Fin 5, |E 0 j|) * dPsiOp_rowSum d x k) * ‖v‖ := by ring
+      _ = (max 1 (∑ j : Fin 5, |E 0 j|) * dPsiOpRowSum d x k) * ‖v‖ := by ring
       _ ≤ topBound * ‖v‖ :=
           mul_le_mul_of_nonneg_right
             (mul_le_mul_of_nonneg_left hrow_le (le_trans zero_le_one hM1)) (norm_nonneg v)
@@ -518,21 +518,21 @@ theorem norm_conj_dPsiOp_le (d : ℕ) (E Einv : Matrix (Fin 5) (Fin 5) ℝ) {x :
         calc |v (k + 1)| ≤ 1 * ‖v‖ := by rw [one_mul]; exact hv_le _
           _ ≤ max 1 (∑ j : Fin 5, |E 4 j|) * ‖v‖ :=
               mul_le_mul_of_nonneg_right hM1 (norm_nonneg v)
-      have hrow_le : dPsiOp_rowSum d x k ≤ botErr :=
+      have hrow_le : dPsiOpRowSum d x k ≤ botErr :=
         dPsiOp_rowSum_le_of_gt d hx_mono hx_Icc ha_le hgt
       calc
-        |dRoundStepG_x d (x (k - 1)) (x k) (x (k + 1)) * extendMatrix5 E v (k - 1) +
-          dRoundStepG_y d (x (k - 1)) (x k) (x (k + 1)) * extendMatrix5 E v k +
-          dRoundStepG_z d (x (k - 1)) (x k) (x (k + 1)) * extendMatrix5 E v (k + 1)|
-          ≤ |dRoundStepG_x d (x (k - 1)) (x k) (x (k + 1)) * extendMatrix5 E v (k - 1)| +
-            |dRoundStepG_y d (x (k - 1)) (x k) (x (k + 1)) * extendMatrix5 E v k| +
-            |dRoundStepG_z d (x (k - 1)) (x k) (x (k + 1)) * extendMatrix5 E v (k + 1)| :=
+        |dRoundStepGX d (x (k - 1)) (x k) (x (k + 1)) * extendMatrix5 E v (k - 1) +
+          dRoundStepGY d (x (k - 1)) (x k) (x (k + 1)) * extendMatrix5 E v k +
+          dRoundStepGZ d (x (k - 1)) (x k) (x (k + 1)) * extendMatrix5 E v (k + 1)|
+          ≤ |dRoundStepGX d (x (k - 1)) (x k) (x (k + 1)) * extendMatrix5 E v (k - 1)| +
+            |dRoundStepGY d (x (k - 1)) (x k) (x (k + 1)) * extendMatrix5 E v k| +
+            |dRoundStepGZ d (x (k - 1)) (x k) (x (k + 1)) * extendMatrix5 E v (k + 1)| :=
             (abs_add_le _ _).trans (add_le_add (abs_add_le _ _) le_rfl)
-        _ ≤ dPsiOp_rowSum d x k * (max 1 (∑ j : Fin 5, |E 4 j|) * ‖v‖) := by
+        _ ≤ dPsiOpRowSum d x k * (max 1 (∑ j : Fin 5, |E 4 j|) * ‖v‖) := by
             rw [dPsiOp_rowSum_def, abs_mul, abs_mul, abs_mul,
               abs_of_nonneg hdx_nn, abs_of_nonneg hdy_nn, abs_of_nonneg hdz_nn]
             nlinarith
-        _ = (max 1 (∑ j : Fin 5, |E 4 j|) * dPsiOp_rowSum d x k) * ‖v‖ := by ring
+        _ = (max 1 (∑ j : Fin 5, |E 4 j|) * dPsiOpRowSum d x k) * ‖v‖ := by ring
         _ ≤ botBound * ‖v‖ :=
             mul_le_mul_of_nonneg_right
               (mul_le_mul_of_nonneg_left hrow_le (le_trans zero_le_one hM1)) (norm_nonneg v)
@@ -545,8 +545,8 @@ theorem norm_conj_dPsiOp_le (d : ℕ) (E Einv : Matrix (Fin 5) (Fin 5) ℝ) {x :
       have hblock :
           ∑ l : Fin 5, Einv i l * dPsiOp d x (extendMatrix5 E v) (centerIdx l) =
             (∑ j : Fin 5, (Einv * dPsiApprox5 d x * E) i j * v (centerIdx j)) +
-              Einv i 0 * (dRoundStepG_x d (x (-3)) (x (-2)) (x (-1)) * v (-3)) +
-              Einv i 4 * (dRoundStepG_z d (x 1) (x 2) (x 3) * v 3) := by
+              Einv i 0 * (dRoundStepGX d (x (-3)) (x (-2)) (x (-1)) * v (-3)) +
+              Einv i 4 * (dRoundStepGZ d (x 1) (x 2) (x 3) * v 3) := by
         simp_rw [dPsiOp_apply_centerIdx, extendMatrix5_apply_centerIdx,
           extendMatrix5_apply_of_lt _ _ (by lia : (-3 : ℤ) < -2),
           extendMatrix5_apply_of_gt _ _ (by lia : (2 : ℤ) < 3), mul_add, Finset.sum_add_distrib]
@@ -564,13 +564,13 @@ theorem norm_conj_dPsiOp_le (d : ℕ) (E Einv : Matrix (Fin 5) (Fin 5) ℝ) {x :
             Finset.sum_congr rfl fun l _ ↦ by ring
         have hmid0 :
             ∑ l : Fin 5, Einv i l *
-                (if l = 0 then dRoundStepG_x d (x (-3)) (x (-2)) (x (-1)) * v (-3) else 0) =
-              Einv i 0 * (dRoundStepG_x d (x (-3)) (x (-2)) (x (-1)) * v (-3)) := by
+                (if l = 0 then dRoundStepGX d (x (-3)) (x (-2)) (x (-1)) * v (-3) else 0) =
+              Einv i 0 * (dRoundStepGX d (x (-3)) (x (-2)) (x (-1)) * v (-3)) := by
           simp
         have hmid4 :
             ∑ l : Fin 5, Einv i l *
-                (if l = 4 then dRoundStepG_z d (x 1) (x 2) (x 3) * v 3 else 0) =
-              Einv i 4 * (dRoundStepG_z d (x 1) (x 2) (x 3) * v 3) := by
+                (if l = 4 then dRoundStepGZ d (x 1) (x 2) (x 3) * v 3 else 0) =
+              Einv i 4 * (dRoundStepGZ d (x 1) (x 2) (x 3) * v 3) := by
           simp
         rw [hleft, hmid0, hmid4]
       rw [hblock]
@@ -588,34 +588,34 @@ theorem norm_conj_dPsiOp_le (d : ℕ) (E Einv : Matrix (Fin 5) (Fin 5) ℝ) {x :
           _ = (∑ j : Fin 5, |(Einv * dPsiApprox5 d x * E) i j|) * ‖v‖ :=
               (Finset.sum_mul _ _ _).symm
       have hb0_le :
-          |Einv i 0 * (dRoundStepG_x d (x (-3)) (x (-2)) (x (-1)) * v (-3))| ≤
-            (|Einv i 0| * dRoundStepG_x d (x (-3)) (x (-2)) (x (-1))) * ‖v‖ := by
+          |Einv i 0 * (dRoundStepGX d (x (-3)) (x (-2)) (x (-1)) * v (-3))| ≤
+            (|Einv i 0| * dRoundStepGX d (x (-3)) (x (-2)) (x (-1))) * ‖v‖ := by
         rw [abs_mul, abs_mul, abs_of_nonneg hdx0_nn, ← mul_assoc]
         exact mul_le_mul_of_nonneg_left (hv_le (-3)) (mul_nonneg (abs_nonneg _) hdx0_nn)
       have hb4_le :
-          |Einv i 4 * (dRoundStepG_z d (x 1) (x 2) (x 3) * v 3)| ≤
-            (|Einv i 4| * dRoundStepG_z d (x 1) (x 2) (x 3)) * ‖v‖ := by
+          |Einv i 4 * (dRoundStepGZ d (x 1) (x 2) (x 3) * v 3)| ≤
+            (|Einv i 4| * dRoundStepGZ d (x 1) (x 2) (x 3)) * ‖v‖ := by
         rw [abs_mul, abs_mul, abs_of_nonneg hdz4_nn, ← mul_assoc]
         exact mul_le_mul_of_nonneg_left (hv_le 3) (mul_nonneg (abs_nonneg _) hdz4_nn)
       have hrow_le_mid :
           (∑ j : Fin 5, |(Einv * dPsiApprox5 d x * E) i j|) +
-            |Einv i 0| * dRoundStepG_x d (x (-3)) (x (-2)) (x (-1)) +
-            |Einv i 4| * dRoundStepG_z d (x 1) (x 2) (x 3) ≤ midBound :=
+            |Einv i 0| * dRoundStepGX d (x (-3)) (x (-2)) (x (-1)) +
+            |Einv i 4| * dRoundStepGZ d (x 1) (x 2) (x 3) ≤ midBound :=
         Finset.le_sup' (f := fun r : Fin 5 ↦
           (∑ j : Fin 5, |(Einv * dPsiApprox5 d x * E) r j|) +
-            |Einv r 0| * dRoundStepG_x d (x (-3)) (x (-2)) (x (-1)) +
-            |Einv r 4| * dRoundStepG_z d (x 1) (x 2) (x 3)) (Finset.mem_univ i)
+            |Einv r 0| * dRoundStepGX d (x (-3)) (x (-2)) (x (-1)) +
+            |Einv r 4| * dRoundStepGZ d (x 1) (x 2) (x 3)) (Finset.mem_univ i)
       calc
         |(∑ j : Fin 5, (Einv * dPsiApprox5 d x * E) i j * v (centerIdx j)) +
-            Einv i 0 * (dRoundStepG_x d (x (-3)) (x (-2)) (x (-1)) * v (-3)) +
-            Einv i 4 * (dRoundStepG_z d (x 1) (x 2) (x 3) * v 3)|
+            Einv i 0 * (dRoundStepGX d (x (-3)) (x (-2)) (x (-1)) * v (-3)) +
+            Einv i 4 * (dRoundStepGZ d (x 1) (x 2) (x 3) * v 3)|
           ≤ |∑ j : Fin 5, (Einv * dPsiApprox5 d x * E) i j * v (centerIdx j)| +
-              |Einv i 0 * (dRoundStepG_x d (x (-3)) (x (-2)) (x (-1)) * v (-3))| +
-              |Einv i 4 * (dRoundStepG_z d (x 1) (x 2) (x 3) * v 3)| :=
+              |Einv i 0 * (dRoundStepGX d (x (-3)) (x (-2)) (x (-1)) * v (-3))| +
+              |Einv i 4 * (dRoundStepGZ d (x 1) (x 2) (x 3) * v 3)| :=
             (abs_add_le _ _).trans (add_le_add (abs_add_le _ _) le_rfl)
         _ ≤ ((∑ j : Fin 5, |(Einv * dPsiApprox5 d x * E) i j|) +
-              |Einv i 0| * dRoundStepG_x d (x (-3)) (x (-2)) (x (-1)) +
-              |Einv i 4| * dRoundStepG_z d (x 1) (x 2) (x 3)) * ‖v‖ := by linarith
+              |Einv i 0| * dRoundStepGX d (x (-3)) (x (-2)) (x (-1)) +
+              |Einv i 4| * dRoundStepGZ d (x 1) (x 2) (x 3)) * ‖v‖ := by linarith
         _ ≤ midBound * ‖v‖ := mul_le_mul_of_nonneg_right hrow_le_mid (norm_nonneg v)
         _ ≤ B * ‖v‖ := mul_le_mul_of_nonneg_right (le_max_left _ _) (norm_nonneg v)
 
@@ -628,8 +628,8 @@ theorem norm_conj_extendMatrix5Equiv_dPsiOp_le (d : ℕ) (E Einv : Matrix (Fin 5
         dPsiOp d x ∘L (extendMatrix5Equiv E Einv h1 h2 : (ℤ →ᵇ ℝ) →L[ℝ] (ℤ →ᵇ ℝ))‖ ≤
       max (Finset.univ.sup' ⟨0, Finset.mem_univ _⟩ fun i : Fin 5 ↦
           (∑ j : Fin 5, |(Einv * dPsiApprox5 d x * E) i j|) +
-            |Einv i 0| * dRoundStepG_x d (x (-3)) (x (-2)) (x (-1)) +
-            |Einv i 4| * dRoundStepG_z d (x 1) (x 2) (x 3))
+            |Einv i 0| * dRoundStepGX d (x (-3)) (x (-2)) (x (-1)) +
+            |Einv i 4| * dRoundStepGZ d (x 1) (x 2) (x 3))
         (max (max 1 (∑ j : Fin 5, |E 0 j|) * ((d : ℝ) ^ 2 * (1 - (1 - b) ^ d) ^ (d - 1)))
              (max 1 (∑ j : Fin 5, |E 4 j|) * ((d : ℝ) ^ 2 * (1 - a) ^ (d - 1)))) :=
   norm_conj_dPsiOp_le d E Einv hx_mono hx_Icc hb ha_le hb_le
@@ -682,8 +682,8 @@ theorem norm_conj_extendMatrix5Equiv_dPsiOp_le_of_mem_cdfBoxSet (d : ℕ)
         dPsiOp d x ∘L (extendMatrix5Equiv E Einv h1 h2 : (ℤ →ᵇ ℝ) →L[ℝ] (ℤ →ᵇ ℝ))‖ ≤
       max (Finset.univ.sup' ⟨0, Finset.mem_univ _⟩ fun i : Fin 5 ↦
           (∑ j : Fin 5, |(Einv * dPsiApprox5 d x * E) i j|) +
-            |Einv i 0| * dRoundStepG_x d (x (-3)) (x (-2)) (x (-1)) +
-            |Einv i 4| * dRoundStepG_z d (x 1) (x 2) (x 3))
+            |Einv i 0| * dRoundStepGX d (x (-3)) (x (-2)) (x (-1)) +
+            |Einv i 4| * dRoundStepGZ d (x 1) (x 2) (x 3))
         (max (max 1 (∑ j : Fin 5, |E 0 j|) * ((d : ℝ) ^ 2 * (1 - (1 - (I 0).hi) ^ d) ^ (d - 1)))
              (max 1 (∑ j : Fin 5, |E 4 j|) * ((d : ℝ) ^ 2 * (1 - (I 4).lo) ^ (d - 1)))) := by
   have hx' := (mem_cdfBoxSet_iff I x).mp hx
@@ -850,8 +850,9 @@ theorem tendsto_gameCdf_and_law_of_contraction {d : ℕ} (hd : 1 ≤ d) {c : ℝ
       _ ≤ |F_lim i - gameCdf d n i| + |gameCdf d n i - 1| := abs_add_le _ _
       _ < ε / 2 + ε / 2 := add_lt_add hdiff hi
       _ = ε := add_halves ε
-  have hF_lim : IsEvenIntCdf F_lim :=
-    ⟨⟨hF_lim_mono, hF_lim_bot, hF_lim_top⟩, fun k ↦ by dsimp [F_lim]; congr 1; lia⟩
+  have hF_lim : IsEvenIntCdf F_lim := (isEvenIntCdf_def _).mpr
+    ⟨(isIntCdf_def _).mpr ⟨hF_lim_mono, hF_lim_bot, hF_lim_top⟩,
+      fun k ↦ by dsimp [F_lim]; congr 1; lia⟩
   have hx_lim_eq : evenSeqOfCdf F_lim hF_lim.isIntCdf = x_lim := by
     ext k
     simp only [evenSeqOfCdf_apply, F_lim]

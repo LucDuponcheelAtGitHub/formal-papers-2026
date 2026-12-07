@@ -35,7 +35,7 @@ $\eta = 1 / \beta$ from Section 3.3 of Leiva, Medaglia, and Zuluaga
 ## Source correspondence
 
 Anchored to `main.tex` (`arXiv:2606.23841v1`, Section 3.3):
-- `\label{alg:projgraditer}` (lines 375–395): `bezierPgdStep`, `bezierPgdStep_eq_extendEndpoints`,
+- Algorithm 1 (`main.tex:377-392`): `bezierPgdStep`, `bezierPgdStep_eq_extendEndpoints`,
   `bezierPgdIter`, `bezierPgdIter_eq_proxGradIter`, `bezierFixedXMseObj_bezierPgdIter_succ_le`,
   `bezierFixedXMseObj_bezierPgdIter_sub_le`, `bezierFixedXMseObj_bezierPgdIter_sub_le_eps`.
 
@@ -44,7 +44,7 @@ Anchored to `main.tex` (`arXiv:2606.23841v1`, Section 3.3):
 None.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2606_23841
 
@@ -57,6 +57,7 @@ section ProjectedGradientDescent
 
 /-- Single projected gradient descent update
 $\mathbf{z}^{k+1} = \Pi_{\mathcal{C}_z}(\mathbf{z}^k - \eta \nabla f(\mathbf{z}^k))$. -/
+@[expose]
 noncomputable def bezierPgdStep {m : ℕ} [NeZero m] (X : Fin m → ℝ) (n : ℕ) (t : Fin m → ℝ)
     (η : ℝ) (z : EuclideanSpace ℝ (Fin (n + 1))) : EuclideanSpace ℝ (Fin (n + 1)) :=
   metricProj (bezierMonotoneZ n) (z - η • bezierFixedXMseGrad X n t z)
@@ -91,6 +92,7 @@ theorem bezierPgdStep_eq_extendEndpoints {m n : ℕ} [NeZero m] (hn : 1 ≤ n)
   exact metricProj_monotoneEndpointSet_eq_extendEndpoints hn (by norm_num : (0 : ℝ) ≤ 1) _
 
 /-- Sequence of iterates produced by projected gradient descent starting from `z0`. -/
+@[expose]
 noncomputable def bezierPgdIter {m : ℕ} [NeZero m] (X : Fin m → ℝ) (n : ℕ) (t : Fin m → ℝ)
     (η : ℝ) (z0 : EuclideanSpace ℝ (Fin (n + 1))) : ℕ → EuclideanSpace ℝ (Fin (n + 1))
   | 0 => z0
@@ -338,18 +340,23 @@ end ProjectedGradientDescent
 section Witness
 
 /-- Concrete sample `X = (0, 1/2, 1)` on `Fin 3`. -/
+@[expose]
 noncomputable def witnessSample : Fin 3 → ℝ := ![(0 : ℝ), 1 / 2, 1]
 
 /-- Concrete parameter vector `t = (0, 1/2, 1)` on `Fin 3`. -/
+@[expose]
 noncomputable def witnessParams : Fin 3 → ℝ := ![(0 : ℝ), 1 / 2, 1]
 
 /-- Concrete degree-2 $x$-control points `(0, 1/2, 1)` generating $P_x(s) = s$. -/
+@[expose]
 noncomputable def witnessCtrlX : EuclideanSpace ℝ (Fin 3) := WithLp.toLp 2 ![(0 : ℝ), 1 / 2, 1]
 
 /-- Concrete feasible initial $z$-control points `(0, 0, 1) ∈ bezierMonotoneZ 2`. -/
+@[expose]
 noncomputable def witnessInitZ : EuclideanSpace ℝ (Fin 3) := WithLp.toLp 2 ![(0 : ℝ), 0, 1]
 
 /-- Exact constrained global minimizer `(0, 5/6, 1) ∈ bezierMonotoneZ 2` for the witness. -/
+@[expose]
 noncomputable def witnessOptZ : EuclideanSpace ℝ (Fin 3) := WithLp.toLp 2 ![(0 : ℝ), 5 / 6, 1]
 
 private lemma bezierCoord_witnessCtrlX (s : ℝ) : bezierCoord 2 witnessCtrlX s = s := by

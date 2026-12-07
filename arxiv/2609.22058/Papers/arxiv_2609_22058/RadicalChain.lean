@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Milan Korda, "Lyapunov stability of
-   polynomial vector fields is undecidable", arXiv:2609.22058 (v1),
+   polynomial vector fields is undecidable", arXiv:2609.22058 (v2),
    https://arxiv.org/abs/2609.22058. Original paper copyright (c) 2026 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -33,7 +33,7 @@ import Mathlib.Analysis.SpecialFunctions.Sqrt
 Formalization of the radical-extraction compiler, rational auxiliary ODE `G` (`\eqref{eq:G}`),
 first integrals lemma (`\label{lem:integrals}`), and polynomial numerator representation `numW`
 from Section 5 (`\label{sec:roots}`) of Milan Korda, *"Lyapunov stability of polynomial vector
-fields is undecidable"* (`arXiv:2609.22058v1`), under standard Lean axioms.
+fields is undecidable"* (`arXiv:2609.22058v2`), under standard Lean axioms.
 
 ## Main declarations
 
@@ -51,7 +51,7 @@ fields is undecidable"* (`arXiv:2609.22058v1`), under standard Lean axioms.
 
 ## Source correspondence
 
-- `arnold_arxiv_v2.tex` (`arXiv:2609.22058v1`), Section 5:
+- `arnold_arxiv_v2.tex` (`arXiv:2609.22058v2`), Section 5:
   - Radical list `\eqref{eq:radicals}`: `compileFormulaAux`, `RadSystem`, `RadSystem.xiStar`.
   - Auxiliary system `G` (`\eqref{eq:G}`): `RadSystem.scriptD`, `RadSystem.defectR`,
     `RadSystem.ratLambda`, `RadSystem.ratW`, `RadSystem.ratFieldG`, `RadSystem.numW`.

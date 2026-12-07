@@ -20,11 +20,10 @@ public import Papers.arxiv_2608_00601.SymplecticIntegrality
 This module formalizes the minimum Euclidean distance of the Barnes-Wall lattice
 $\Lambda_{\mathrm{BW}, m}$
 (Remark 1, lines 614–618) and the algebraic scaled-isoduality and dual
-lattice characterizations from Supplemental Material Appendix B (`\label{app:bdd}`, lines 606–611)
+lattice characterizations from Supplemental Material Appendix B (lines 606–611)
 of `arXiv:2608.00601v1`, using standard Lean axioms:
 
-1. **Minimum Euclidean Distance of the Barnes-Wall Lattice (`\label{rem:distance}`,
-   lines 614–618)**:
+1. **Minimum Euclidean Distance of the Barnes-Wall Lattice (Remark 1, lines 614–618)**:
    - Closure of $\Lambda_{\mathrm{BW}, m}$ under addition, negation, and scalar multiplication by
      $1 + i \in \mathbb{Z}[i]$.
    - Inductive proof that every nonzero vector $\mathbf{v} \in \Lambda_{\mathrm{BW}, m} \setminus
@@ -78,8 +77,7 @@ of `arXiv:2608.00601v1`, using standard Lean axioms:
 ## Source correspondence
 
 Corresponds to `sbw_gkp_arxiv_merged.tex` (`arXiv:2608.00601v1`),
-Remark 1 (`\label{rem:distance}`, lines 614–618) and Supplemental Material Appendix B
-(`\label{app:bdd}`, lines 606–611):
+Remark 1 (lines 614–618) and Supplemental Material Appendix B (lines 606–611):
 - Minimum distance $\mu(\Lambda_{\mathrm{BW}, m})^2 = 2^{m-1}$:
   `two_pow_le_gaussianVecNormSq_of_mem_barnesWallLattice`,
   `exists_mem_barnesWallLattice_gaussianVecNormSq_eq_two_pow`,
@@ -97,7 +95,7 @@ Remark 1 (`\label{rem:distance}`, lines 614–618) and Supplemental Material App
 None.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2608_00601
 
@@ -118,7 +116,7 @@ def gaussianVecNormSq (n : ℕ) (v : ModeIdx n → GaussianInt) : ℤ :=
 
 /-- Definitional unfolding of `gaussianVecNormSq`. -/
 theorem gaussianVecNormSq_def (n : ℕ) (v : ModeIdx n → GaussianInt) :
-    gaussianVecNormSq n v = ∑ j : ModeIdx n, (v j).norm := rfl
+    gaussianVecNormSq n v = ∑ j : ModeIdx n, (v j).norm := by rfl
 
 /-- Strict positivity of `Zsqrtd.norm` for nonzero `z : GaussianInt`. -/
 theorem one_le_gaussianInt_norm_of_ne_zero {z : GaussianInt} (hz : z ≠ 0) :
@@ -149,7 +147,7 @@ theorem gaussianVecNormSq_succ_elim (n : ℕ) (u w : ModeIdx n → GaussianInt) 
 /-- Norm of $1 + i \in \mathbb{Z}[i]$ is $|1 + i|^2 = 2$ (Remark 1, line 618). -/
 @[simp]
 theorem norm_oneAddGaussianI : oneAddGaussianI.norm = 2 := by
-  decide
+  simp [oneAddGaussianI_def, Zsqrtd.norm]
 
 /-- Scalar multiplication by $1 + i$ doubles `gaussianVecNormSq` (Remark 1, line 618). -/
 @[simp]
@@ -175,6 +173,7 @@ theorem complexNormSq_toComplex_eq_gaussianVecNormSq (n : ℕ) (v : ModeIdx n �
 theorem add_mem_barnesWallLattice {n : ℕ} {u w : ModeIdx n → GaussianInt}
     (hu : u ∈ barnesWallLattice n) (hw : w ∈ barnesWallLattice n) :
     u + w ∈ barnesWallLattice n := by
+  rw [barnesWallLattice_def, Set.mem_range] at hu hw ⊢
   rcases hu with ⟨x, rfl⟩
   rcases hw with ⟨y, rfl⟩
   exact ⟨x + y, mulVec_add _ x y⟩
@@ -183,6 +182,7 @@ theorem add_mem_barnesWallLattice {n : ℕ} {u w : ModeIdx n → GaussianInt}
 theorem neg_mem_barnesWallLattice {n : ℕ} {u : ModeIdx n → GaussianInt}
     (hu : u ∈ barnesWallLattice n) :
     -u ∈ barnesWallLattice n := by
+  rw [barnesWallLattice_def, Set.mem_range] at hu ⊢
   rcases hu with ⟨x, rfl⟩
   exact ⟨-x, mulVec_neg x (barnesWallGenerator n)⟩
 
@@ -191,11 +191,12 @@ under scalar multiplication by any $c \in \mathbb{Z}[i]$. -/
 theorem smul_mem_barnesWallLattice {n : ℕ} (c : GaussianInt) {u : ModeIdx n → GaussianInt}
     (hu : u ∈ barnesWallLattice n) :
     c • u ∈ barnesWallLattice n := by
+  rw [barnesWallLattice_def, Set.mem_range] at hu ⊢
   rcases hu with ⟨x, rfl⟩
   exact ⟨c • x, mulVec_smul _ c x⟩
 
 /-- Recursive Plotkin-type decomposition of vectors in $\Lambda_{\mathrm{BW}, m+1}$
-(Remark 1, Eq. (S8), line 616): every vector in `barnesWallLattice (n + 1)`
+(Remark 1, Eq. (S7), line 616): every vector in `barnesWallLattice (n + 1)`
 has the form $(u, u + (1 + i) w)$ with $u, w \in \mathrm{barnesWallLattice}(n)$. -/
 theorem mem_barnesWallLattice_succ_iff (n : ℕ) (v : ModeIdx (n + 1) → GaussianInt) :
     v ∈ barnesWallLattice (n + 1) ↔
@@ -284,8 +285,9 @@ theorem barnesWallGenerator_mulVec_firstModeVec (n : ℕ) :
 
 /-- The all-ones vector belongs to $\Lambda_{\mathrm{BW}, m}$. -/
 theorem allOnesModeVec_mem_barnesWallLattice (n : ℕ) :
-    allOnesModeVec n ∈ barnesWallLattice n :=
-  ⟨firstModeVec n, barnesWallGenerator_mulVec_firstModeVec n⟩
+    allOnesModeVec n ∈ barnesWallLattice n := by
+  rw [barnesWallLattice_def, Set.mem_range]
+  exact ⟨firstModeVec n, barnesWallGenerator_mulVec_firstModeVec n⟩
 
 /-- The all-ones vector in $\mathbb{Z}[i]^{2^n}$ is nonzero. -/
 theorem allOnesModeVec_ne_zero (n : ℕ) : allOnesModeVec n ≠ 0 := by
@@ -314,6 +316,7 @@ has squared Euclidean norm at least $2^{m-1} = 2^n$. -/
 theorem two_pow_le_complexNormSq_of_mem_barnesWallComplexLattice (n : ℕ)
     {u : ModeIdx n → ℂ} (hu : u ∈ barnesWallComplexLattice n) (hne : u ≠ 0) :
     (2 : ℝ) ^ n ≤ complexNormSq n u := by
+  rw [barnesWallComplexLattice_def, Set.mem_ofPred_eq] at hu
   rcases hu with ⟨w, rfl⟩
   have hmul : (GaussianInt.toComplex.mapMatrix (barnesWallGenerator n)) *ᵥ
         (fun j ↦ (w j : ℂ)) =
@@ -327,7 +330,10 @@ theorem two_pow_le_complexNormSq_of_mem_barnesWallComplexLattice (n : ℕ)
     rw [hmul, h0]
     funext j
     simp
-  exact_mod_cast two_pow_le_gaussianVecNormSq_of_mem_barnesWallLattice n ⟨w, rfl⟩ hbw_ne
+  have hwmem : barnesWallGenerator n *ᵥ w ∈ barnesWallLattice n := by
+    rw [barnesWallLattice_def, Set.mem_range]
+    exact ⟨w, rfl⟩
+  exact_mod_cast two_pow_le_gaussianVecNormSq_of_mem_barnesWallLattice n hwmem hbw_ne
 
 /-- Every nonzero vector in the real SBW lattice $\Lambda_{\mathrm{SBW}, m}^{\mathbb{R}}$ has
 squared Euclidean norm at least $2^{m-1} = 2^n$. -/
@@ -343,7 +349,9 @@ theorem two_pow_le_realNormSq_of_mem_sbwRealLattice (n : ℕ)
     apply hne
     have hinv := congrArg (phiInv n) h0
     rw [phiInv_phiMap] at hinv
-    have hinv0 : phiInv n 0 = 0 := (phiLinearEquiv n).symm.map_zero
+    have hinv0 : phiInv n 0 = 0 := by
+      rw [← phiLinearEquiv_symm_apply]
+      exact (phiLinearEquiv n).symm.map_zero
     exact hinv.trans hinv0
   exact two_pow_le_complexNormSq_of_mem_barnesWallComplexLattice n hmem hphi_ne
 
@@ -357,12 +365,12 @@ def barnesWallDualPerm : (n : ℕ) → Matrix (ModeIdx n) (ModeIdx n) GaussianIn
 
 /-- Base case $Q_1 = 1$ at depth `0`. -/
 @[simp]
-theorem barnesWallDualPerm_zero : barnesWallDualPerm 0 = 1 := rfl
+theorem barnesWallDualPerm_zero : barnesWallDualPerm 0 = 1 := by rfl
 
 /-- Recursive block step $Q_{m+1} = \begin{pmatrix} 0 & Q_m \\ Q_m & 0 \end{pmatrix}$. -/
 theorem barnesWallDualPerm_succ (n : ℕ) :
     barnesWallDualPerm (n + 1) =
-      Matrix.fromBlocks 0 (barnesWallDualPerm n) (barnesWallDualPerm n) 0 := rfl
+      Matrix.fromBlocks 0 (barnesWallDualPerm n) (barnesWallDualPerm n) 0 := by rfl
 
 /-- $Q_m$ is Hermitian ($Q_m^\dagger = Q_m$). -/
 @[simp]
@@ -415,7 +423,8 @@ theorem barnesWallDualUnimodular_mul_inv (n : ℕ) :
         barnesWallDualUnimodular n *
           ((-oneAddGaussianI) • barnesWallDualUnimodularInv n) = 0 := by
       rw [Matrix.smul_mul, Matrix.mul_smul, Matrix.mul_smul, smul_smul, ih]
-      have hscalar : oneSubGaussianI * gaussianI + -oneAddGaussianI = 0 := by decide
+      have hscalar : oneSubGaussianI * gaussianI + -oneAddGaussianI = 0 := by
+        ext <;> simp [oneSubGaussianI_def, oneAddGaussianI_def, gaussianI_def]
       rw [← add_smul, hscalar, zero_smul]
     have h22 : ((-gaussianI) • barnesWallDualUnimodular n) *
           (gaussianI • barnesWallDualUnimodularInv n) = 1 := by
@@ -438,19 +447,20 @@ theorem barnesWallDualUnimodularInv_mul_self (n : ℕ) :
         ((-oneAddGaussianI) • barnesWallDualUnimodularInv n) *
           ((-gaussianI) • barnesWallDualUnimodular n) = 0 := by
       rw [Matrix.mul_smul, Matrix.smul_mul, Matrix.mul_smul, smul_smul, ih]
-      have hscalar : oneSubGaussianI + -oneAddGaussianI * -gaussianI = 0 := by decide
+      have hscalar : oneSubGaussianI + -oneAddGaussianI * -gaussianI = 0 := by
+        ext <;> simp [oneSubGaussianI_def, oneAddGaussianI_def, gaussianI_def]
       rw [← add_smul, hscalar, zero_smul]
     simp only [Matrix.mul_zero, Matrix.zero_mul, add_zero, zero_add, h11, h21, ih, fromBlocks_one]
 
 /-- Star (complex conjugate) of $1 + i \in \mathbb{Z}[i]$ is $1 - i$. -/
 @[simp]
 theorem star_oneAddGaussianI : star oneAddGaussianI = oneSubGaussianI := by
-  decide
+  ext <;> simp [oneAddGaussianI_def, oneSubGaussianI_def]
 
 /-- Star (complex conjugate) of $1 - i \in \mathbb{Z}[i]$ is $1 + i$. -/
 @[simp]
 theorem star_oneSubGaussianI : star oneSubGaussianI = oneAddGaussianI := by
-  decide
+  ext <;> simp [oneSubGaussianI_def, oneAddGaussianI_def]
 
 /-- **Algebraic Scaled-Isoduality Identity over $\mathbb{Z}[i]$ (Appendix B, line 609)**:
 $B_m^\dagger Q_m B_m = (1 + i)^{m-1} W_m$ for all $m \ge 1$ ($n = m - 1$). -/
@@ -470,7 +480,8 @@ theorem conjTranspose_barnesWall_mul_perm_mul_self (n : ℕ) :
       rw [ih, ← add_smul, smul_smul]
       have hscalar : oneAddGaussianI ^ n + oneAddGaussianI ^ n =
           oneAddGaussianI ^ (n + 1) * oneSubGaussianI := by
-        have h2 : (1 + 1 : GaussianInt) = oneAddGaussianI * oneSubGaussianI := by decide
+        have h2 : (1 + 1 : GaussianInt) = oneAddGaussianI * oneSubGaussianI := by
+          ext <;> simp [oneAddGaussianI_def, oneSubGaussianI_def]
         calc oneAddGaussianI ^ n + oneAddGaussianI ^ n
             = oneAddGaussianI ^ n * (1 + 1) := by ring
           _ = oneAddGaussianI ^ (n + 1) * oneSubGaussianI := by
@@ -498,7 +509,7 @@ noncomputable def dualScaleFactor (n : ℕ) : ℝ :=
   (Real.sqrt 2)⁻¹ ^ n
 
 /-- Definitional unfolding of `dualScaleFactor`. -/
-theorem dualScaleFactor_def (n : ℕ) : dualScaleFactor n = (Real.sqrt 2)⁻¹ ^ n := rfl
+theorem dualScaleFactor_def (n : ℕ) : dualScaleFactor n = (Real.sqrt 2)⁻¹ ^ n := by rfl
 
 /-- Strict positivity of `dualScaleFactor n`. -/
 theorem dualScaleFactor_pos (n : ℕ) : 0 < dualScaleFactor n := by
@@ -516,7 +527,7 @@ theorem dualScaleFactor_sq (n : ℕ) : dualScaleFactor n ^ 2 = ((2 : ℝ) ^ n)�
   rw [dualScaleFactor_def, ← pow_mul, pow_mul', inv_pow,
     Real.sq_sqrt (by norm_num : (0 : ℝ) ≤ 2), inv_pow]
 
-/-- Exact geometric cancellation $c_m^2 \cdot 2^{m-1} = 1$ (Remark 1, Eq. (S9), line 622). -/
+/-- Exact geometric cancellation $c_m^2 \cdot 2^{m-1} = 1$ (Remark 1, Eq. (S8), line 622). -/
 theorem dualScaleFactor_sq_mul_two_pow (n : ℕ) :
     dualScaleFactor n ^ 2 * (2 : ℝ) ^ n = 1 := by
   rw [dualScaleFactor_sq, inv_mul_cancel₀ (pow_ne_zero n two_ne_zero)]
@@ -524,6 +535,9 @@ theorem dualScaleFactor_sq_mul_two_pow (n : ℕ) :
 /-- Unit-modulus eighth root of unity $\bar{\zeta} = (1 - i) / \sqrt{2} \in \mathbb{C}$. -/
 noncomputable def dualPhaseUnit : ℂ :=
   (1 - Complex.I) / Real.sqrt 2
+
+/-- Definitional unfolding of `dualPhaseUnit`. -/
+theorem dualPhaseUnit_def : dualPhaseUnit = (1 - Complex.I) / Real.sqrt 2 := by rfl
 
 /-- Unit norm squared $|\bar{\zeta}|^2 = 1$ of `dualPhaseUnit`. -/
 @[simp]
@@ -565,7 +579,7 @@ noncomputable def dualUnitaryVec (n : ℕ) (x : ModeIdx n → ℂ) : ModeIdx n �
 theorem dualUnitaryVec_def (n : ℕ) (x : ModeIdx n → ℂ) :
     dualUnitaryVec n x =
       (dualPhaseUnit ^ n) •
-        ((GaussianInt.toComplex.mapMatrix (barnesWallDualPerm n)) *ᵥ x) := rfl
+        ((GaussianInt.toComplex.mapMatrix (barnesWallDualPerm n)) *ᵥ x) := by rfl
 
 /-- Action of the inverse (adjoint) unitary transformation $Q_m^\dagger$ on
 $\mathbb{C}^{2^{m-1}}$ (Theorem 4, line 630). -/
@@ -584,6 +598,11 @@ Conway--Sloane scaled-isoduality $\Lambda_{\mathrm{BW}, m}^* = c_m Q_m \Lambda_{
 (Appendix B, line 609). -/
 noncomputable def dualUnitaryMatrix (n : ℕ) : Matrix (ModeIdx n) (ModeIdx n) ℂ :=
   (dualPhaseUnit ^ n) • GaussianInt.toComplex.mapMatrix (barnesWallDualPerm n)
+
+/-- Definitional unfolding of `dualUnitaryMatrix`. -/
+theorem dualUnitaryMatrix_def (n : ℕ) :
+    dualUnitaryMatrix n =
+      (dualPhaseUnit ^ n) • GaussianInt.toComplex.mapMatrix (barnesWallDualPerm n) := by rfl
 
 /-- Conjugate transpose of `dualUnitaryMatrix n`: $Q_m^\dagger = \zeta^{m-1} P_m$. -/
 theorem conjTranspose_dualUnitaryMatrix (n : ℕ) :
@@ -712,7 +731,7 @@ theorem conjTranspose_barnesWallComplex (n : ℕ) :
 
 /-- Definitional unfolding of `barnesWallComplex`. -/
 theorem barnesWallComplex_def (n : ℕ) :
-    barnesWallComplex n = GaussianInt.toComplex.mapMatrix (barnesWallGenerator n) := rfl
+    barnesWallComplex n = GaussianInt.toComplex.mapMatrix (barnesWallGenerator n) := by rfl
 
 /-- The Euclidean dual lattice $\Lambda_{\mathrm{SBW}, m}^* = G_m^{-T} \mathbb{Z}^{2^m}$ in
 $\mathbb{R}^{2^m}$ at recursion depth $n = m - 1$ (Appendix B, line 611). -/
@@ -722,7 +741,7 @@ def sbwDualLattice (n : ℕ) : Set (PhaseIdx n → ℝ) :=
 /-- Definitional unfolding of `sbwDualLattice`. -/
 theorem sbwDualLattice_def (n : ℕ) :
     sbwDualLattice n =
-      {u | ∃ z : PhaseIdx n → ℤ, (sbwGeneratorReal n)ᵀ *ᵥ u = fun i ↦ (z i : ℝ)} := rfl
+      {u | ∃ z : PhaseIdx n → ℤ, (sbwGeneratorReal n)ᵀ *ᵥ u = fun i ↦ (z i : ℝ)} := by rfl
 
 /-- The Euclidean dual lattice $\Lambda_{\mathrm{BW}, m}^* = B_m^{-\dagger} \mathbb{Z}[i]^{2^{m-1}}$
 in $\mathbb{C}^{2^{m-1}}$ at recursion depth $n = m - 1$ (Appendix B, line 609). -/
@@ -732,7 +751,7 @@ def barnesWallDualLattice (n : ℕ) : Set (ModeIdx n → ℂ) :=
 /-- Definitional unfolding of `barnesWallDualLattice`. -/
 theorem barnesWallDualLattice_def (n : ℕ) :
     barnesWallDualLattice n =
-      {v | ∃ w : ModeIdx n → GaussianInt, (barnesWallComplex n)ᴴ *ᵥ v = fun j ↦ (w j : ℂ)} := rfl
+      {v | ∃ w : ModeIdx n → GaussianInt, (barnesWallComplex n)ᴴ *ᵥ v = fun j ↦ (w j : ℂ)} := by rfl
 
 /-- The symplectic dual lattice
 $\Lambda_{\mathrm{SBW}, m}^\perp = \Omega_{2^m} \Lambda_{\mathrm{SBW}, m}^*$
@@ -742,7 +761,7 @@ def sbwSympDualLattice (n : ℕ) : Set (PhaseIdx n → ℝ) :=
 
 /-- Definitional unfolding of `sbwSympDualLattice`. -/
 theorem sbwSympDualLattice_def (n : ℕ) :
-    sbwSympDualLattice n = (sympFormReal n).mulVec '' sbwDualLattice n := rfl
+    sbwSympDualLattice n = (sympFormReal n).mulVec '' sbwDualLattice n := by rfl
 
 /-- Standard Euclidean dual lattice characterization of `sbwDualLattice n`:
 $u \in \Lambda_{\mathrm{SBW}, m}^* \iff \forall x \in \Lambda_{\mathrm{SBW}, m},\;
@@ -750,7 +769,9 @@ x^T u \in \mathbb{Z}$ (Appendix B, line 611). -/
 theorem mem_sbwDualLattice_iff (n : ℕ) (u : PhaseIdx n → ℝ) :
     u ∈ sbwDualLattice n ↔ ∀ x ∈ sbwRealLattice n, ∃ k : ℤ, dotProduct x u = (k : ℝ) := by
   constructor
-  · rintro ⟨z, hz⟩ _ ⟨w, rfl⟩
+  · rintro ⟨z, hz⟩ _ hw
+    rw [sbwRealLattice_def, Set.mem_ofPred_eq] at hw
+    rcases hw with ⟨w, rfl⟩
     refine ⟨dotProduct w z, ?_⟩
     rw [dotProduct_comm, dotProduct_mulVec, ← mulVec_transpose, dotProduct_comm, hz]
     simp [dotProduct]
@@ -758,7 +779,10 @@ theorem mem_sbwDualLattice_iff (n : ℕ) (u : PhaseIdx n → ℝ) :
     have hcoord : ∀ i : PhaseIdx n, ∃ k : ℤ, ((sbwGeneratorReal n)ᵀ *ᵥ u) i = (k : ℝ) := by
       intro i
       let e : PhaseIdx n → ℤ := fun j ↦ if j = i then 1 else 0
-      obtain ⟨k, hk⟩ := h (sbwGeneratorReal n *ᵥ fun j ↦ (e j : ℝ)) ⟨e, rfl⟩
+      have he : sbwGeneratorReal n *ᵥ (fun j ↦ (e j : ℝ)) ∈ sbwRealLattice n := by
+        rw [sbwRealLattice_def, Set.mem_ofPred_eq]
+        exact ⟨e, rfl⟩
+      obtain ⟨k, hk⟩ := h (sbwGeneratorReal n *ᵥ fun j ↦ (e j : ℝ)) he
       refine ⟨k, ?_⟩
       rw [← hk, dotProduct_comm, dotProduct_mulVec, ← mulVec_transpose, dotProduct_comm]
       simp [dotProduct, e]
@@ -781,7 +805,9 @@ theorem mem_barnesWallDualLattice_iff (n : ℕ) (v : ModeIdx n → ℂ) :
     refine Finset.sum_congr rfl fun j _ ↦ Finset.sum_congr rfl fun i _ ↦ ?_
     ring
   constructor
-  · rintro ⟨z, hz⟩ _ ⟨w, rfl⟩
+  · rintro ⟨z, hz⟩ _ hw
+    rw [barnesWallComplexLattice_def, Set.mem_ofPred_eq] at hw
+    rcases hw with ⟨w, rfl⟩
     have hEq := hinner (fun j ↦ (w j : ℂ))
     rw [hz] at hEq
     refine ⟨∑ j : ModeIdx n, ((w j).re * (z j).re + (w j).im * (z j).im), ?_⟩
@@ -796,7 +822,10 @@ theorem mem_barnesWallDualLattice_iff (n : ℕ) (v : ModeIdx n → ℂ) :
     have hre : ∀ j : ModeIdx n, ∃ a : ℤ, (((barnesWallComplex n)ᴴ *ᵥ v) j).re = (a : ℝ) := by
       intro j
       let e : ModeIdx n → GaussianInt := fun i ↦ if i = j then 1 else 0
-      obtain ⟨a, ha⟩ := h (barnesWallComplex n *ᵥ fun i ↦ (e i : ℂ)) ⟨e, rfl⟩
+      have he : barnesWallComplex n *ᵥ (fun i ↦ (e i : ℂ)) ∈ barnesWallComplexLattice n := by
+        rw [barnesWallComplexLattice_def, Set.mem_ofPred_eq]
+        exact ⟨e, rfl⟩
+      obtain ⟨a, ha⟩ := h (barnesWallComplex n *ᵥ fun i ↦ (e i : ℂ)) he
       refine ⟨a, ?_⟩
       rw [← ha, hinner, complexInner_def]
       have hsum : ∑ i : ModeIdx n, conj ((e i : ℂ)) * ((barnesWallComplex n)ᴴ *ᵥ v) i =
@@ -811,7 +840,10 @@ theorem mem_barnesWallDualLattice_iff (n : ℕ) (v : ModeIdx n → ℂ) :
     have him : ∀ j : ModeIdx n, ∃ b : ℤ, (((barnesWallComplex n)ᴴ *ᵥ v) j).im = (b : ℝ) := by
       intro j
       let e : ModeIdx n → GaussianInt := fun i ↦ if i = j then gaussianI else 0
-      obtain ⟨b, hb⟩ := h (barnesWallComplex n *ᵥ fun i ↦ (e i : ℂ)) ⟨e, rfl⟩
+      have he : barnesWallComplex n *ᵥ (fun i ↦ (e i : ℂ)) ∈ barnesWallComplexLattice n := by
+        rw [barnesWallComplexLattice_def, Set.mem_ofPred_eq]
+        exact ⟨e, rfl⟩
+      obtain ⟨b, hb⟩ := h (barnesWallComplex n *ᵥ fun i ↦ (e i : ℂ)) he
       refine ⟨b, ?_⟩
       rw [← hb, hinner, complexInner_def]
       have hsum : ∑ i : ModeIdx n, conj ((e i : ℂ)) * ((barnesWallComplex n)ᴴ *ᵥ v) i =
@@ -865,9 +897,13 @@ $\Lambda_{\mathrm{SBW}, m} \subseteq \Lambda_{\mathrm{SBW}, m}^\perp$ (Theorem 1
 Corollary 1). -/
 theorem sbwRealLattice_subset_sbwSympDualLattice (n : ℕ) :
     sbwRealLattice n ⊆ sbwSympDualLattice n := by
-  rintro _ ⟨z₂, rfl⟩
+  intro _ hz₂
+  rw [sbwRealLattice_def, Set.mem_ofPred_eq] at hz₂
+  rcases hz₂ with ⟨z₂, rfl⟩
   rw [mem_sbwSympDualLattice_iff]
-  rintro _ ⟨z₁, rfl⟩
+  intro _ hz₁
+  rw [sbwRealLattice_def, Set.mem_ofPred_eq] at hz₁
+  rcases hz₁ with ⟨z₁, rfl⟩
   refine ⟨dotProduct z₁ (sbwOverlap n *ᵥ z₂), ?_⟩
   rw [mulVec_mulVec, dotProduct_mulVec, vecMul_mulVec, ← Matrix.mul_assoc]
   have hK : (sbwGeneratorReal n)ᵀ * sympFormReal n * sbwGeneratorReal n =

@@ -1,5 +1,7 @@
 # On Ulam's Segment Motion Problem (`arxiv-2606.23268`)
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of Dragomir Grozev and Nikolai Nikolov, *"On Ulam's Segment Motion Problem"* (`arXiv:2606.23268`).
 
 Every compiled definition, lemma, theorem, and mathematical remark in `On_Ulam_s_segment_motion_problem.tex` is formalized and proved under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`), with zero `sorry`s and no additional axioms.
@@ -9,7 +11,7 @@ Every compiled definition, lemma, theorem, and mathematical remark in `On_Ulam_s
 - **Title**: *On Ulam's Segment Motion Problem*
 - **Author(s)**: Dragomir Grozev, Nikolai Nikolov
 - **Copyright**: Copyright © 2026 Dragomir Grozev, Nikolai Nikolov (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2606.23268 (`arXiv:2606.23268`); arXiv math.MG
+- **Source**: https://arxiv.org/abs/2606.23268 (`arXiv:2606.23268v1`); arXiv math.MG
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` file are an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.

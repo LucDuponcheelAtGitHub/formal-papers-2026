@@ -34,14 +34,14 @@ Permutation Inference under Multi-way Clustering* (`arXiv:2601.08610v2`).
 
 ## Source correspondence
 
-* Section 4 (`\label{sec:power}`, lines 382–386): Linear covariate representation
+* Section 4 (lines 382–386): Linear covariate representation
   $\mathbf{D} = \mathbf{X}\beta^D + e$.
-* Appendix G.1 (`\label{sec:proof_IPT_power}`, lines 1360–1503): Lemma 2,
+* Appendix G.1 (lines 1360–1503): Lemma 2,
   nine-term quadratic expansion, and rejection gap criteria.
 
 ## Formalization Notes
 
-* Appendix G (`\label{eq:e_moments}`, lines 1265–1267, and line 1441) invokes variance
+* Appendix G (Eq. (20), lines 1265–1267, and line 1441) invokes variance
   normalization $1 \le \mathbb{E}[(\xi_1^e)^2] \le 2$ and $\mathbb{E}[(\zeta_{11}^e)^2] \ge 1$;
   the Lemma 2 lower bounds here are proved directly for general positive finite second moments
   without variance normalization, and without assuming $(K + 1) \mid n$ in
@@ -428,7 +428,7 @@ private lemma eventually_measureReal_quadFormVec_lt {m : ℕ → ℕ} {C_F : ℝ
   filter_upwards [hlim.eventually (gt_mem_nhds hε), eventually_ge_atTop (1 : ℕ)]
     with n hn_lim hn1 M hM0 hMF
   have hn0 : (n : ℝ) ≠ 0 := Nat.cast_ne_zero.mpr (by omega)
-  have hcheb := measureReal_abs_quadFormVec_div_ge_le (n := n) hmean hsq le_rfl hM0 hc
+  have hcheb := measureReal_abs_quadFormVec_div_ge_le (n := n) (by omega) hmean hsq le_rfl hM0 hc
   have hbound : (2 * σ2 ^ 2 * frobeniusNormSq M) / ((n : ℝ) ^ 4 * c ^ 2) ≤
       ((2 * σ2 ^ 2 * C_F) / c ^ 2) * (n : ℝ)⁻¹ := by
     calc (2 * σ2 ^ 2 * frobeniusNormSq M) / ((n : ℝ) ^ 4 * c ^ 2)
@@ -459,7 +459,7 @@ private lemma eventually_measureReal_bilinFormVec_lt {m k : ℕ → ℕ} {C_F : 
   filter_upwards [hlim.eventually (gt_mem_nhds hε), eventually_ge_atTop (1 : ℕ)]
     with n hn_lim hn1 N hNF
   have hn0 : (n : ℝ) ≠ 0 := Nat.cast_ne_zero.mpr (by omega)
-  have hcheb := measureReal_abs_bilinFormVec_div_ge_le (n := n) hmean₁ hsq₁ hmean₂ hsq₂
+  have hcheb := measureReal_abs_bilinFormVec_div_ge_le (n := n) (by omega) hmean₁ hsq₁ hmean₂ hsq₂
     le_rfl le_rfl N hc
   have hbound : (σ₁ * σ₂ * frobeniusNormSq N) / ((n : ℝ) ^ 4 * c ^ 2) ≤
       ((σ₁ * σ₂ * C_F) / c ^ 2) * (n : ℝ)⁻¹ := by

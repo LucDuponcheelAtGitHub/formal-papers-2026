@@ -96,7 +96,7 @@ theorem trajectorySpace_isComplete_rpowDist (ξ₀ ξ₁ : ℝ) {p : ℝ} (hp : 
     SuperMetric.IsComplete (SuperMetric.rpowDist (X := TrajectorySpace ξ₀ ξ₁) p) :=
   SuperMetric.isComplete_rpowDist hp
 
-/-- Iterative terrain-following feedback operator `\eqref{aa2}`:
+/-- Iterative terrain-following feedback operator Eq. (28):
 $T(\varkappa) = -\gamma + \mathcal{G}K\varkappa + \varkappa$, where $\gamma$ is the desired
 altitude trajectory and $\mathcal{G}K\varkappa$ is the realized altitude. -/
 @[expose] def flightFeedbackOp {ξ₀ ξ₁ : ℝ} (γ : TrajectorySpace ξ₀ ξ₁)
@@ -119,7 +119,7 @@ lemma flightFeedbackOp_eval {ξ₀ ξ₁ : ℝ} (γ : TrajectorySpace ξ₀ ξ�
     (κ : TrajectorySpace ξ₀ ξ₁) (ξ : Set.Icc ξ₀ ξ₁) :
     flightFeedbackOp γ GK κ ξ = -γ ξ + GK κ ξ + κ ξ := rfl
 
-/-- Fixed points of the feedback operator `\eqref{aa2}` are precisely control functions $\varkappa$
+/-- Fixed points of the feedback operator Eq. (28) are precisely control functions $\varkappa$
 whose realized altitude $\varpi = \mathcal{G}K\varkappa$ matches the desired trajectory $\gamma$. -/
 theorem isFixedPt_flightFeedbackOp_iff {ξ₀ ξ₁ : ℝ} {γ : TrajectorySpace ξ₀ ξ₁}
     {GK : TrajectorySpace ξ₀ ξ₁ → TrajectorySpace ξ₀ ξ₁} {κ : TrajectorySpace ξ₀ ξ₁} :
@@ -138,7 +138,7 @@ end FeedbackOperator
 
 section AircraftDynamics
 /-- Nested exponential integral representation (`sn-article.tex:1523–1530`) for the flight angle
-$\sigma(t)$ solving the third-order pitch-plane aircraft dynamics ODE `\eqref{aa4}` with
+$\sigma(t)$ solving the third-order pitch-plane aircraft dynamics ODE Eq. (30) with
 characteristic roots $\alpha, \beta \in \mathbb{R}$ and initial condition $\sigma(t_0) = \sigma_0$,
 $\sigma'(t_0) = \sigma''(t_0) = 0$. -/
 @[expose] noncomputable def iteratedAircraftAngle (α β σ₀ t₀ : ℝ) (f : ℝ → ℝ) (t : ℝ) : ℝ :=
@@ -236,7 +236,7 @@ theorem iteratedAircraftAngle_initial_conditions (α β σ₀ t₀ : ℝ) {f : �
 
 /-- For every continuous forcing function $f : \mathbb{R} \to \mathbb{R}$,
 $\sigma = \mathrm{iteratedAircraftAngle}(\alpha, \beta, \sigma_0, t_0, f)$ solves the third-order
-aircraft dynamics differential equation `\eqref{aa4}`:
+aircraft dynamics differential equation Eq. (30):
 $\sigma'''(t) - (\alpha + \beta)\sigma''(t) + (\alpha\beta)\sigma'(t) = f(t)$
 for all $t \in \mathbb{R}$. -/
 theorem iteratedAircraftAngle_ode (α β σ₀ t₀ : ℝ) {f : ℝ → ℝ} (hf : Continuous f) (t : ℝ) :
@@ -276,11 +276,11 @@ theorem iteratedAircraftAngle_ode (α β σ₀ t₀ : ℝ) {f : ℝ → ℝ} (hf
   ring
 end AircraftDynamics
 
-/-! ### Errata Counterexamples for Theorem `\ref{appth}` -/
+/-! ### Errata Counterexamples for Theorem 20 -/
 
 section AppthErrata
-/-- **Erratum 1 for Theorem `\ref{appth}` (`sn-article.tex:1590–1710`)**:
-Conditions `(F₁)` and `(F₂)` alone do not imply convergence of the feedback iteration `\eqref{aa2}`.
+/-- **Erratum 1 for Theorem 20 (`sn-article.tex:1590–1710`)**:
+Conditions `(F₁)` and `(F₂)` alone do not imply convergence of the feedback iteration Eq. (28).
 On `TrajectorySpace 0 0 = C(Set.Icc (0 : ℝ) 0, ℝ)` with $\xi_0 = 0$, $\gamma = 0$, $GK = -3I$,
 $\varkappa_0 \equiv 1$, and parameters $a = p = \omega = \delta = S = 1$, the iterates are
 $\varkappa_n \equiv (-2)^n$, both `(F₁)` and `(F₂)` hold at every step, yet
@@ -361,7 +361,7 @@ theorem not_tendsto_of_appth_F1_F2 :
         linarith
     linarith [Real.exp_pos (Δ (n + 1) ξ - Δ (n + 2) ξ - 1)]
 
-/-- **Erratum 2 for Theorem `\ref{appth}` (`sn-article.tex:1609–1613`)**:
+/-- **Erratum 2 for Theorem 20 (`sn-article.tex:1609–1613`)**:
 When $S(\xi, \zeta) = \zeta + a$ with a strictly positive shift $a > 0$, any sequence
 $u_n = M_{n+1} + a^p$ ($M_{n+1} \ge 0$, $p \in \mathbb{R}$) is bounded below by $a^p > 0$ and
 therefore cannot converge to $0$; consequently, no Wardowski function $F \in \mathcal{F}$ and
@@ -435,7 +435,7 @@ theorem not_isSFContraction_const_add_rpowDist {ξ₀ ξ₁ : ℝ} (hξ : ξ₀ 
 
 end AppthErrata
 
-/-! ### Sharp Repairs for Theorem `\ref{appth}` -/
+/-! ### Sharp Repairs for Theorem 20 -/
 
 section AppthRepairs
 
@@ -517,7 +517,7 @@ theorem flightFeedbackOp_isPicardOperator_of_isSFContraction {ξ₀ ξ₁ : ℝ}
     fun κ' ⟨hGK', _⟩ ↦
       eq_of_isFixedPt_isSFContraction hsm hSF (isFixedPt_flightFeedbackOp_iff.mpr hGK') hfix⟩
 
-/-- **Sharp Repair 2 for Theorem `\ref{appth}` ($a = 0$, $S(f, g) = g$, $F(t) = \ln t + t$)**:
+/-- **Sharp Repair 2 for Theorem 20 ($a = 0$, $S(f, g) = g$, $F(t) = \ln t + t$)**:
 Under the two-sided gain bound
 $|\mathcal{G}K\varkappa_n(\xi) - \mathcal{G}K\varkappa_{n-1}(\xi) + \varkappa_n(\xi) -
 \varkappa_{n-1}(\xi)|^p \le e^{M_{n-1} - M_n - \omega} |\varkappa_n(\xi) - \varkappa_{n-1}(\xi)|^p$

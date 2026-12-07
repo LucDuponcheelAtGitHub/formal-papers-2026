@@ -26,25 +26,25 @@ stationary non-total context.
 
 ## Main declarations
 
-- `Papers.«arxiv-2609.26337».IsWfInduction.leP_of_le`,
-  `Papers.«arxiv-2609.26337».IsWfInduction.eval_preserved_of_le`,
-  `Papers.«arxiv-2609.26337».IsWfInduction.exists_succ_stage_of_evalAtom_ne_u`,
-  `Papers.«arxiv-2609.26337».IsWfInduction.single_atom_refinement`: Structural properties of
+- `Papers.arxiv_2609_26337.IsWfInduction.leP_of_le`,
+  `Papers.arxiv_2609_26337.IsWfInduction.eval_preserved_of_le`,
+  `Papers.arxiv_2609_26337.IsWfInduction.exists_succ_stage_of_evalAtom_ne_u`,
+  `Papers.arxiv_2609_26337.IsWfInduction.single_atom_refinement`: Structural properties of
   well-founded inductions (`rem:props-wf-inductions`).
-- `Papers.«arxiv-2609.26337».exists_terminalWfInduction`,
-  `Papers.«arxiv-2609.26337».unique_terminalWfInduction_limit`,
-  `Papers.«arxiv-2609.26337».existsUnique_wfModel`: Existence and uniqueness of terminal
+- `Papers.arxiv_2609_26337.exists_terminalWfInduction`,
+  `Papers.arxiv_2609_26337.unique_terminalWfInduction_limit`,
+  `Papers.arxiv_2609_26337.existsUnique_wfModel`: Existence and uniqueness of terminal
   well-founded inductions and well-founded models (Denecker and Vennekens).
-- `Papers.«arxiv-2609.26337».FOIDDef.isTotalInContext_of_isStratified`,
-  `Papers.«arxiv-2609.26337».FOIDDef.isTotal_of_isStratified`,
-  `Papers.«arxiv-2609.26337».FOIDDef.isTotal_of_isPositive`: Stratified and positive definitions
+- `Papers.arxiv_2609_26337.FOIDDef.isTotalInContext_of_isStratified`,
+  `Papers.arxiv_2609_26337.FOIDDef.isTotal_of_isStratified`,
+  `Papers.arxiv_2609_26337.FOIDDef.isTotal_of_isPositive`: Stratified and positive definitions
   are total in every context.
-- `Papers.«arxiv-2609.26337».natEvenContext`,
-  `Papers.«arxiv-2609.26337».stationaryEvenContext`: Totality of `evenDef` on $\mathbb{N}$ and
+- `Papers.arxiv_2609_26337.natEvenContext`,
+  `Papers.arxiv_2609_26337.stationaryEvenContext`: Totality of `evenDef` on $\mathbb{N}$ and
   non-totality on the two-element stationary context.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2609_26337
 
@@ -999,7 +999,7 @@ theorem FOIDDef.isTotal_of_isPositive {Φ : FOIDDef} (hΦ : Φ.IsPositive) : Φ.
 
 /-- The standard natural-number context for `evenDef` with `zeroSym ↦ 0`, `succSym ↦ (· + 1)`, and
 `natPred ↦ true` (`app-well-founded-semantics.tex` line 147). -/
-def natEvenContext : TwoValStruct ℕ where
+@[expose] def natEvenContext : TwoValStruct ℕ where
   voc := {.pred evenPred, .pred natPred, .func zeroSym, .func succSym}
   interpFunc f args :=
     if f = zeroSym then 0
@@ -1092,12 +1092,13 @@ theorem wfModel_evenDef_nat {W : ThreeValStruct ℕ}
     W.interpPred evenPred (fun _ ↦ n) = if Even n then .t else .f := by
   rcases hW with ⟨β, A, hterm, rfl⟩
   have hexp : (A β).ExpandsContext evenDef natEvenContext := hterm.1.expands β le_rfl
-  have hNat : ∀ a : ℕ, natEvenContext.interpPred natPred (fun _ ↦ a) = true := fun _ ↦ rfl
+  have hNat : ∀ a : ℕ, natEvenContext.interpPred natPred (fun _ ↦ a) = true :=
+    fun _ ↦ by simp [natEvenContext]
   induction n with
   | zero =>
     have heq := hterm.evalMergedBody_eq_evalAtom
       (atA := ⟨evenPred, fun _ ↦ 0⟩) evenPred_mem_evenDef
-    have hz : natEvenContext.interpFunc zeroSym Fin.elim0 = 0 := rfl
+    have hz : natEvenContext.interpFunc zeroSym Fin.elim0 = 0 := by simp [natEvenContext]
     have ht : evalMergedBody evenDef (A β) ⟨evenPred, fun _ ↦ 0⟩ = .t := by
       simpa [hz] using evalMergedBody_evenDef_zero (O := natEvenContext) hexp
     rw [ht] at heq
@@ -1107,13 +1108,13 @@ theorem wfModel_evenDef_nat {W : ThreeValStruct ℕ}
     have heq : evalMergedBody evenDef (A β) ⟨evenPred, fun _ ↦ m + 1⟩ =
         (A β).interpPred evenPred (fun _ ↦ m + 1) :=
       hterm.evalMergedBody_eq_evalAtom (atA := ⟨evenPred, fun _ ↦ m + 1⟩) evenPred_mem_evenDef
-    have hne : natEvenContext.interpFunc zeroSym Fin.elim0 ≠ m + 1 := Nat.zero_ne_add_one m
+    have hne : natEvenContext.interpFunc zeroSym Fin.elim0 ≠ m + 1 := by simp [natEvenContext]
     have hbody := evalMergedBody_evenDef_eq hexp hNat (m + 1) hne
     have hset : { v | ∃ a : ℕ, natEvenContext.interpFunc succSym (fun _ ↦ a) = m + 1 ∧
         v = ((A β).interpPred evenPred fun _ ↦ a).neg } =
         { ((A β).interpPred evenPred fun _ ↦ m).neg } := by
       ext v
-      have hsnz : succSym ≠ zeroSym := by decide
+      have hsnz : succSym ≠ zeroSym := fun h ↦ by cases congrArg FuncSym.name h
       simp [natEvenContext, hsnz]
     rw [hset] at hbody
     have hsup : ThreeVal.supT { ((A β).interpPred evenPred fun _ ↦ m).neg } =
@@ -1152,7 +1153,7 @@ theorem evenDef_isTotalInContext_nat : evenDef.IsTotalInContext natEvenContext :
 /-- The two-element stationary context with domain `Bool` (`false` = $0$, `true` = $1$), where
 $\mathsf{zero} \mapsto \mathtt{false}$, $\mathsf{succ}(\mathtt{false}) = \mathtt{true}$, and
 $\mathsf{succ}(\mathtt{true}) = \mathtt{true}$ (`app-well-founded-semantics.tex` line 162). -/
-def stationaryEvenContext : TwoValStruct Bool where
+@[expose] def stationaryEvenContext : TwoValStruct Bool where
   voc := {.pred evenPred, .pred natPred, .func zeroSym, .func succSym}
   interpFunc f _ :=
     if f = zeroSym then false
@@ -1170,11 +1171,12 @@ theorem wfModel_evenDef_stationary {W : ThreeValStruct Bool}
   rcases hW with ⟨β, A, hterm, rfl⟩
   have hexp : (A β).ExpandsContext evenDef stationaryEvenContext := hterm.1.expands β le_rfl
   have hNat : ∀ a : Bool, stationaryEvenContext.interpPred natPred (fun _ ↦ a) = true :=
-    fun _ ↦ rfl
+    fun _ ↦ by simp [stationaryEvenContext]
   have hfalse : (A β).interpPred evenPred (fun _ ↦ false) = .t := by
     have heq := hterm.evalMergedBody_eq_evalAtom
       (atA := ⟨evenPred, fun _ ↦ false⟩) evenPred_mem_evenDef
-    have hz : stationaryEvenContext.interpFunc zeroSym Fin.elim0 = false := rfl
+    have hz : stationaryEvenContext.interpFunc zeroSym Fin.elim0 = false := by
+      simp [stationaryEvenContext]
     have ht : evalMergedBody evenDef (A β) ⟨evenPred, fun _ ↦ false⟩ = .t := by
       simpa [hz] using evalMergedBody_evenDef_zero (O := stationaryEvenContext) hexp
     rw [ht] at heq
@@ -1183,13 +1185,14 @@ theorem wfModel_evenDef_stationary {W : ThreeValStruct Bool}
   have heq : evalMergedBody evenDef (A β) ⟨evenPred, fun _ ↦ true⟩ =
       (A β).interpPred evenPred (fun _ ↦ true) :=
     hterm.evalMergedBody_eq_evalAtom (atA := ⟨evenPred, fun _ ↦ true⟩) evenPred_mem_evenDef
-  have hne : stationaryEvenContext.interpFunc zeroSym Fin.elim0 ≠ true := Bool.false_ne_true
+  have hne : stationaryEvenContext.interpFunc zeroSym Fin.elim0 ≠ true := by
+    simp [stationaryEvenContext]
   have hbody := evalMergedBody_evenDef_eq hexp hNat true hne
   have hset : { v | ∃ a : Bool, stationaryEvenContext.interpFunc succSym (fun _ ↦ a) = true ∧
       v = ((A β).interpPred evenPred fun _ ↦ a).neg } =
       { ThreeVal.f, ((A β).interpPred evenPred fun _ ↦ true).neg } := by
     ext v
-    have hsnz : succSym ≠ zeroSym := by decide
+    have hsnz : succSym ≠ zeroSym := fun h ↦ by cases congrArg FuncSym.name h
     simp only [Set.mem_ofPred_eq, Set.mem_insert_iff, Set.mem_singleton_iff,
       stationaryEvenContext, hsnz, ↓reduceIte, true_and]
     constructor

@@ -1,5 +1,7 @@
 # Even Smaller Universal Posets (`arXiv:2607.12980v1`)
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of *Even smaller universal posets* (`arXiv:2607.12980v1`, single version `arXiv:2607.12980v1`, submitted 2026-07-14) by József Balogh, Ramon I. Garcia, and Marcelo Sales.
 
 Every definition, proposition, theorem, lemma, corollary, and numbered claim of the compiled paper (`EvenSmallerUniversalPosets.tex`) is formalized inside `namespace Papers.arxiv_2607_12980` and verified under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`), with no external axiom declarations or conditional conjecture hypotheses.

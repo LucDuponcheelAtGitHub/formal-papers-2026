@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work): Adapted (AI-generated Lean 4 formalization) from:
 Gaoxiang Tang, Huanran Chen, and Ziming Liu, "Beyond Quadratic Loss: The Stability Phase
-Diagram of Adam", arXiv:2609.18314 (v1), https://arxiv.org/abs/2609.18314v1. Original paper
+Diagram of Adam", arXiv:2609.18314 (v2), https://arxiv.org/abs/2609.18314v2. Original paper
 copyright (c) 2026 the author(s), licensed under CC BY 4.0
 (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
 https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical statements
@@ -66,7 +66,7 @@ heavy-ball momentum, and frozen preconditioned Adam (`\label{lem:adam-local-stab
 
 ## Source correspondence
 
-Anchored to `main.tex` (`arXiv:2609.18314v1`):
+Anchored to `main.tex` (`arXiv:2609.18314v2`):
 - `\label{lem:adam-local-stability}` & `\label{proof:adam-local-stability}`:
   `adam_local_instability_of_maxEigenvalue_gt`, `adam_local_stability_of_maxEigenvalue_lt`,
   and supporting similarity and Jury stability lemmas.

@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Inês Aniceto, Paolo Arnaudo, Alex
    Ratcliffe, Michał Spaliński, "Analytic approaches to perturbations of strongly coupled
-   Yang-Mills plasma", arXiv:2606.12529 (v1), https://arxiv.org/abs/2606.12529. Original paper
+   Yang-Mills plasma", arXiv:2606.12529 (v2), https://arxiv.org/abs/2606.12529. Original paper
    copyright (c) 2026 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -24,7 +24,7 @@ import Mathlib.Tactic
 
 Formalization of Appendix D.3 (`\label{firstS+jterms}`, lines 2412–2465) and the `A^{3/2}`
 exponent accounting for Section 4.4
-(`\label{largeqexpansionofalpha}`, line 898) of `arXiv:2606.12529v1` under standard Lean axioms,
+(`\label{largeqexpansionofalpha}`, line 898) of `arXiv:2606.12529v2` under standard Lean axioms,
 covering Parts 1–2 below (Parts 3–4—contour period integrals `P(k, m)` and `P(k, m, n, A^2)` via
 Beta/Gamma and `₂F₁` evaluations, and PNP period symmetry `β(q) = α(i q)`—live in
 `Papers/arxiv_2606_12529/ContourPeriods.lean`):
@@ -41,7 +41,7 @@ Beta/Gamma and `₂F₁` evaluations, and PNP period symmetry `β(q) = α(i q)`�
 
 ## Source correspondence
 
-- `article.tex` (`arXiv:2606.12529v1`): `\label{firstS+jterms}`, and
+- `article.tex` (`arXiv:2606.12529v2`): `\label{firstS+jterms}`, and
   `\label{largeqexpansionofalpha}` (line 898).
   Contour period evaluations and PNP
   symmetry are formalized in

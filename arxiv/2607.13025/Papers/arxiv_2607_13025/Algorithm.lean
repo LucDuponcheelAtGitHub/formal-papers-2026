@@ -15,23 +15,22 @@ public import Papers.arxiv_2607_13025.BatchKempe
 /-!
 # Rebalancing Algorithm, Complexity Bounds, and Main Technical Theorem
 
-This module formalizes the iterative Kempe-chain rebalancing algorithm (Algorithm 1,
-`\label{alg:main}`), the outer-loop iteration bound and per-loop linear work bound
-(Section 4.3, Lemmas 14 and 16), and the main technical theorem (Theorem 1, `\label{thm:main}`)
-of Ken-ichi Kawarabayashi, Hirotaka Yoneda, and Masataka Yoneda,
-*The Balanced Four-Color Theorem* (`arXiv:2607.13025v1`).
+This module formalizes the iterative Kempe-chain rebalancing algorithm (Algorithm 1),
+the outer-loop iteration bound and per-loop linear work bound (Section 4.3, Lemmas 14 and 16),
+and the main technical theorem (Theorem 1) of Ken-ichi Kawarabayashi, Hirotaka Yoneda, and
+Masataka Yoneda, *The Balanced Four-Color Theorem* (`arXiv:2607.13025v1`).
 
 ## Main declarations
 
 * `Papers.arxiv_2607_13025.IsBalancedColoring`, `Papers.arxiv_2607_13025.maxColorClassCard`,
   `Papers.arxiv_2607_13025.mostFrequentColor`, `Papers.arxiv_2607_13025.algStep`,
   `Papers.arxiv_2607_13025.algIter`:
-  Algorithm 1 (`\label{alg:main}`).
+  Algorithm 1.
 * `Papers.arxiv_2607_13025.isBalancedColoring_algIter_maxAlgLoops`,
   `Papers.arxiv_2607_13025.exists_le_maxAlgLoops_isBalancedColoring`,
   `Papers.arxiv_2607_13025.maxAlgLoops_le_of_le_card`, and
   `Papers.arxiv_2607_13025.exists_isBalancedColoring_of_card_lt`:
-  Lemma 14 (`\label{lem:num-loops}`), termination within $k \cdot \lceil \log_{4/3}(n k) \rceil$
+  Lemma 14, termination within $k \cdot \lceil \log_{4/3}(n k) \rceil$
   iterations, the $O(k \log n)$ bound for $k \le n$, and the trivial $k > n$ injective coloring.
 * `Papers.arxiv_2607_13025.ncard_supp_eq_one_iff_compEdgeCard_eq_zero`,
   `Papers.arxiv_2607_13025.sum_nonIsolated_supp_le_two_mul_edgeCard`,
@@ -39,24 +38,24 @@ of Ken-ichi Kawarabayashi, Hirotaka Yoneda, and Masataka Yoneda,
   `Papers.arxiv_2607_13025.sum_isolated_diff_eq_sub_nonIsolated`,
   `Papers.arxiv_2607_13025.loopWork_le_linear`, and
   `Papers.arxiv_2607_13025.loopWork_le_linear_of_balancedThreshold_lt`:
-  Lemma 16 (`\label{lem:loop-time}`), non-isolated DFS decomposition, $O(1)$ unvisited-vertex
+  Lemma 16, non-isolated DFS decomposition, $O(1)$ unvisited-vertex
   isolated-component counting, and $O(n)$ per-loop work bounds.
 * `Papers.arxiv_2607_13025.main_technical_theorem` and
   `Papers.arxiv_2607_13025.exists_nontrivial_main_technical_theorem_witness`:
-  Theorem 1 (`\label{thm:main}`) and its non-vacuity witness on $K_3$.
+  Theorem 1 and its non-vacuity witness on $K_3$.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2607_13025
 
 open SimpleGraph
 
-/-! ### Algorithm 1 (`\label{alg:main}`) and Outer-Loop Contraction Bound (Lemma 14) -/
+/-! ### Algorithm 1 and Outer-Loop Contraction Bound (Lemma 14) -/
 
 /-- A $k$-coloring $\varphi$ of $G$ is *$\alpha$-balanced* if every color class has size at most
 $\left\lceil \frac{n + \alpha + 2}{k - 2} \right\rceil$. -/
-def IsBalancedColoring {V : Type*} {k : ℕ} {G : SimpleGraph V}
+@[expose] def IsBalancedColoring {V : Type*} {k : ℕ} {G : SimpleGraph V}
     (φ : G.Coloring (Fin k)) (α : ℤ) : Prop :=
   ∀ c : Fin k, (colorClass φ c).ncard ≤ balancedThreshold (Nat.card V) k α
 
@@ -64,13 +63,13 @@ def IsBalancedColoring {V : Type*} {k : ℕ} {G : SimpleGraph V}
 theorem isBalancedColoring_def {V : Type*} {k : ℕ} {G : SimpleGraph V}
     (φ : G.Coloring (Fin k)) (α : ℤ) :
     IsBalancedColoring φ α =
-      (∀ c : Fin k, (colorClass φ c).ncard ≤ balancedThreshold (Nat.card V) k α) := rfl
+      (∀ c : Fin k, (colorClass φ c).ncard ≤ balancedThreshold (Nat.card V) k α) := by rfl
 
 @[simp, grind =]
 theorem isBalancedColoring_iff {V : Type*} {k : ℕ} {G : SimpleGraph V}
     {φ : G.Coloring (Fin k)} {α : ℤ} :
     IsBalancedColoring φ α ↔
-      ∀ c : Fin k, (colorClass φ c).ncard ≤ balancedThreshold (Nat.card V) k α := Iff.rfl
+      ∀ c : Fin k, (colorClass φ c).ncard ≤ balancedThreshold (Nat.card V) k α := by rfl
 
 /-- The maximum color-class cardinality $\max_{c \in \mathrm{Fin}\, k} |V_c|$ of a $k$-coloring
 $\varphi$ (`0` if $k = 0$). -/
@@ -133,7 +132,7 @@ theorem maxColorClassCard_le_card {V : Type*} [Finite V] {k : ℕ} (hk : 1 ≤ k
   rw [← ncard_colorClass_mostFrequentColor hk φ, ← Set.ncard_univ V]
   exact Set.ncard_le_ncard (Set.subset_univ _)
 
-/-- One iteration of **Algorithm 1** (`\label{alg:main}`): if some color class exceeds
+/-- One iteration of **Algorithm 1**: if some color class exceeds
 $\left\lceil \frac{n + \alpha + 2}{k - 2} \right\rceil$, select the most frequent color $c_0$,
 choose $i \ne c_0$ and a subset $S$ of components of $H_i$ satisfying Lemma 13, and apply the batch
 Kempe change `kempeBatchChange φ c₀ i S`; otherwise return $\varphi$ unchanged. -/
@@ -164,7 +163,7 @@ noncomputable def algIter {V : Type*} [Finite V] {k : ℕ} {G : SimpleGraph V}
 @[simp, grind =]
 theorem algIter_zero {V : Type*} [Finite V] {k : ℕ} {G : SimpleGraph V}
     (α : ℤ) (φ : G.Coloring (Fin k)) :
-    algIter α 0 φ = φ := rfl
+    algIter α 0 φ = φ := by rfl
 
 @[simp, grind =]
 theorem algIter_succ {V : Type*} [Finite V] {k : ℕ} {G : SimpleGraph V}
@@ -437,7 +436,7 @@ theorem excessDelta_algIter_mul_k_le {V : Type*} [Finite V] {k : ℕ} (hk : 3 �
       _ = (3 / 4 : ℝ) ^ (m + 1) * excessDelta (Nat.card V) k α (maxColorClassCard φ₀) := by
           rw [pow_succ']; ring
 
-/-- **Lemma 14** (`\label{lem:num-loops}`): in **Algorithm 1**, at most
+/-- **Lemma 14**: in **Algorithm 1**, at most
 `maxAlgLoops (Nat.card V) k = k * ⌈log_{4/3}(n k)⌉₊` loops occur before the coloring is
 $\alpha$-balanced. -/
 theorem isBalancedColoring_algIter_maxAlgLoops {V : Type*} [Finite V] {k : ℕ} (hk : 3 ≤ k)
@@ -461,7 +460,7 @@ theorem isBalancedColoring_algIter_maxAlgLoops {V : Type*} [Finite V] {k : ℕ} 
       (excessDelta_lt_card hV hk hα (maxColorClassCard_le_card hk1 φ₀))
   linarith
 
-/-- Existence form of **Lemma 14** (`\label{lem:num-loops}`): there exists an iteration count
+/-- Existence form of **Lemma 14**: there exists an iteration count
 $t \le k \cdot \lceil \log_{4/3}(n k) \rceil$ at which **Algorithm 1** terminates with an
 $\alpha$-balanced $k$-coloring. -/
 theorem exists_le_maxAlgLoops_isBalancedColoring {V : Type*} [Finite V] {k : ℕ} (hk : 3 ≤ k)
@@ -540,7 +539,7 @@ theorem ncard_supp_le_two_mul_compEdgeCard_of_pos {V C : Type*} [Finite V]
       _ ≤ ∑ u : ↥K, K.toSimpleGraph.degree u := Finset.sum_le_sum fun u _ ↦ hdeg_pos u
   omega
 
-/-- **Lemma 16** non-isolated vertex bound (`\label{lem:loop-time}`, line 429): in $H_i$, the total
+/-- **Lemma 16** (non-isolated vertex bound): in $H_i$, the total
 number of vertices belonging to non-isolated connected components (`1 ≤ compEdgeCard K`) is at most
 $2 |E(H_i)|$. -/
 theorem sum_nonIsolated_supp_le_two_mul_edgeCard {V C : Type*} [Finite V]
@@ -562,7 +561,7 @@ theorem sum_nonIsolated_supp_le_two_mul_edgeCard {V C : Type*} [Finite V]
           rw [← Finset.mul_sum]; congr 1; simp_rw [compEdgeCard_def]
           exact (bicolorSubgraph φ c₀ i).sum_connectedComponent_ncard_edgeSet
 
-/-- **Lemma 16** isolated-component penalty formula (`\label{lem:loop-time}`, line 429):
+/-- **Lemma 16** (isolated-component penalty formula):
 for an isolated component `K` (`compEdgeCard K = 0`) of $H_i$ ($i \ne c_0$),
 $\max(b_{i,K} - a_{i,K}, -1)$ equals $b_{i,K} - a_{i,K} \in \{-1, 1\}$. -/
 theorem max_sub_eq_sub_of_compEdgeCard_eq_zero {V C : Type*} [Finite V]
@@ -574,7 +573,7 @@ theorem max_sub_eq_sub_of_compEdgeCard_eq_zero {V C : Type*} [Finite V]
   rw [ncard_supp_eq_compColorOneCard_add_compColorOtherCard hi K] at h1
   omega
 
-/-- **Lemma 16** DFS penalty-sum decomposition (`\label{lem:loop-time}`, line 429):
+/-- **Lemma 16** (DFS penalty-sum decomposition):
 the penalty sum $\sum_{j=1}^{q_i} \max(b_{i,j} - a_{i,j}, -1)$ decomposes into the sum over
 non-isolated components (`1 ≤ compEdgeCard K`) plus the difference of isolated vertex counts in
 $V_i$ and $V_{c_0}$. -/
@@ -596,7 +595,7 @@ theorem sum_penalty_eq_sum_nonIsolated_add_isolated {V C : Type*} [Finite V]
   refine Finset.sum_congr rfl fun K hK ↦
     max_sub_eq_sub_of_compEdgeCard_eq_zero hi K (by have := (Finset.mem_filter.mp hK).2; omega)
 
-/-- **Lemma 16** isolated-vertex $O(1)$ counting formula (`\label{lem:loop-time}`, line 429):
+/-- **Lemma 16** (isolated-vertex $O(1)$ counting formula):
 the isolated-component difference sum equals the difference of unvisited vertex counts in
 $V_i$ and $V_{c_0}$, i.e., $(|V_i| - \sum_{\text{non-iso}} b_{i,K}) -
 (|V_{c_0}| - \sum_{\text{non-iso}} a_{i,K})$. -/
@@ -625,7 +624,7 @@ theorem sum_isolated_diff_eq_sub_nonIsolated {V C : Type*} [Finite V]
     (f := fun K ↦ (compColorOtherCard K : ℤ))).trans hc2
   rw [Finset.sum_sub_distrib]; linarith
 
-/-- **Lemma 16** linear per-loop work bound (`\label{lem:loop-time}`, lines 425–432):
+/-- **Lemma 16** (linear per-loop work bound):
 in each loop of **Algorithm 1**, the total number of non-isolated component vertices visited across
 all $i \ne c_0$ is at most $2 |E(H)| \le 4n + 2\alpha$, and together with $|V(G)| = n$ and
 $|E(G)| \le 4n + 2\alpha$ (Lemma 15), the combined vertex and edge work is bounded by
@@ -680,7 +679,7 @@ theorem loopWork_le_linear_of_balancedThreshold_lt {V : Type*} [Finite V] {k : �
   loopWork_le_linear φ c₀ hV hα (two_le_of_balancedThreshold_lt hV hk hα hgt) hbip
 
 /-- For $3 \le k \le n$, `maxAlgLoops n k ≤ k * ⌈2 * log n / log (4 / 3)⌉₊`, justifying the
-$O(k \log n)$ loop bound in the proof of **Theorem 1** (`\label{thm:main}`, line 435). -/
+$O(k \log n)$ loop bound in the proof of **Theorem 1**. -/
 theorem maxAlgLoops_le_of_le_card {n k : ℕ} (hn : 3 ≤ n) (hk : 3 ≤ k) (hkn : k ≤ n) :
     maxAlgLoops n k ≤ k * ⌈2 * Real.log (n : ℝ) / Real.log (4 / 3)⌉₊ := by
   rw [maxAlgLoops_def]
@@ -696,7 +695,7 @@ theorem maxAlgLoops_le_of_le_card {n k : ℕ} (hn : 3 ≤ n) (hk : 3 ≤ k) (hkn
       _ = 2 * Real.log (n : ℝ) := by ring
   exact div_le_div_of_nonneg_right hlog_le (Real.log_pos (by norm_num)).le
 
-/-- Trivial $k > n$ case in the proof of **Theorem 1** (`\label{thm:main}`, line 435): when
+/-- Trivial $k > n$ case in the proof of **Theorem 1**: when
 `Nat.card V < k`, assigning distinct colors gives an injective $\alpha$-balanced $k$-coloring
 with every color class of size at most $1$. -/
 theorem exists_isBalancedColoring_of_card_lt {V : Type*} [Finite V] {k : ℕ}
@@ -719,7 +718,7 @@ theorem exists_isBalancedColoring_of_card_lt {V : Type*} [Finite V] {k : ℕ}
       (mem_colorClass_iff.mp (Set.mem_toFinset.mp hv)).symm
   exact ⟨φ, hf_inj, hle1, fun c ↦ le_trans (hle1 c) (one_le_balancedThreshold hV (by omega) hα)⟩
 
-/-- **Theorem 1** (`\label{thm:main}`, main technical theorem):
+/-- **Theorem 1** (main technical theorem):
 Let $\alpha \ge -4$ and $k \ge 3$. Let $G$ be a simple graph on $n \ge 3$ vertices such that for
 every bipartite subgraph $H'$ on a vertex subset $U$ with $|U| \ge 3$,
 $|E(H')| \le 2 |U| + \alpha$ holds. Given a $k$-coloring

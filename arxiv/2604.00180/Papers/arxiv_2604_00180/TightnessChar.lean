@@ -10,19 +10,19 @@ and proofs translated and formalized in Lean 4; no endorsement by the original a
 implied. See README.md. -/
 
 public import Papers.arxiv_2604_00180.Problem
-public import PaperLib.Optimization.SumOfSquares.MomentCone
+import PaperLib.Optimization.SumOfSquares.MomentCone
 
 /-!
 # Sparse Copositive Polynomial Optimization: Tightness Characterizations and Rank-One Extraction
 
-Formalizes Section 3 (`\label{thm:tight:char}`, `\label{thm:rank1_tight}`, and Example 3.3) of
+Formalizes Section 3 (Theorem 3.1, Theorem 3.2, and Example 3.3) of
 Zhong–Zhou–Nie–Tang, *Sparse Copositive Polynomial Optimization* (`arXiv:2604.00180v1`) under
 standard Lean axioms:
 
-1. **Primal SOS weak duality & Theorem 3.1 (`\label{thm:tight:char}`)**:
+1. **Primal SOS weak duality & Theorem 3.1**:
    - Unconditional primal upper bound `P.sosOptVal k ≤ P.optVal`.
    - Part (i) (`sos_tight_attained_iff_exists_decomp`): attainment of `r` in the `k`-th sparse SOS
-     relaxation if and only if `P.f i + p i ∈ \mathrm{Qmod}_{Δ_i}[x_{Δ_i}]_{2k}` with
+     relaxation if and only if `P.f i + p i ∈ Qmod_{Δ_i}[x_{Δ_i}]_{2k}` with
      `∑ i, liftPoly (P.Δ i) (p i) + g(x; λ, μ) + r = 0` and `μ ≥ 0`.
    - Part (ii) (`optVal_attained_iff_exists_common_zero`): under such a decomposition at
      `P.optVal = (r : EReal)`, attainment of the primal optimum if and only if there exists
@@ -30,9 +30,8 @@ standard Lean axioms:
    - Part (iii) (`isSOSTight_iff_forall_eps`): for `1 ≤ m` and `P.optVal = (r : EReal)`,
      `P.IsSOSTight k` if and only if for every `ε > 0` there exist `p_i`, `λ`, and `μ ≥ 0` with
      `∑ i, liftPoly (P.Δ i) (p i) + g(x; λ, μ) + r = 0` and
-     `P.f i + p i + C ε ∈ \mathrm{Qmod}_{Δ_i}[x_{Δ_i}]_{2k}`.
-2. **Rank-one moment tightness & global minimizer extraction (Theorem 3.2,
-   `\label{thm:rank1_tight}`)**:
+     `P.f i + p i + C ε ∈ Qmod_{Δ_i}[x_{Δ_i}]_{2k}`.
+2. **Rank-one moment tightness & global minimizer extraction (Theorem 3.2)**:
    - `isMomentTight_and_isMinimizer_of_rank_eq_one` and
      `isMomentTight_and_isMinimizer_of_rank_le_one`: when a moment minimizer `yStar` of order
      `k ≥ max P.initOrder 1` satisfies `rank M_{Δ_i}^{(k₀)}[yStar_{Δ_i}] = 1` for every clique
@@ -44,29 +43,35 @@ standard Lean axioms:
 
 ## Main declarations
 
-- `Papers.«arxiv-2604.00180».SparseCopositiveProblem.sosFeasible_le_eval_of_mem_feasibleSet`,
-  `Papers.«arxiv-2604.00180».SparseCopositiveProblem.sosOptVal_le_optVal`,
-  `Papers.«arxiv-2604.00180».SparseCopositiveProblem.sos_tight_attained_iff_exists_decomp`,
-  `Papers.«arxiv-2604.00180».SparseCopositiveProblem.optVal_attained_iff_exists_common_zero`,
-  `Papers.«arxiv-2604.00180».SparseCopositiveProblem.isSOSTight_iff_forall_eps`.
-- `Papers.«arxiv-2604.00180».SparseCopositiveProblem.isMomentTight_and_isMinimizer_of_rank_le_one`,
-  `Papers.«arxiv-2604.00180».SparseCopositiveProblem.isMomentTight_and_isMinimizer_of_rank_eq_one`.
-- `Papers.«arxiv-2604.00180».example33Delta`, `Papers.«arxiv-2604.00180».example33F`,
-  `Papers.«arxiv-2604.00180».example33Problem`,
-  `Papers.«arxiv-2604.00180».example33_isCliqueCover`,
-  `Papers.«arxiv-2604.00180».example33_initOrder`,
-  `Papers.«arxiv-2604.00180».example33_sos_feasible`,
-  `Papers.«arxiv-2604.00180».example33_isMinimizer_and_tight`.
+- `Papers.arxiv_2604_00180.SparseCopositiveProblem.sosFeasible_le_eval_of_mem_feasibleSet`,
+  `Papers.arxiv_2604_00180.SparseCopositiveProblem.sosOptVal_le_optVal`,
+  `Papers.arxiv_2604_00180.SparseCopositiveProblem.sos_tight_attained_iff_exists_decomp`,
+  `SparseCopositiveProblem.sos_tight_attained_iff_exists_decomp_boundedDegree`,
+  `Papers.arxiv_2604_00180.SparseCopositiveProblem.optVal_attained_iff_exists_common_zero`,
+  `Papers.arxiv_2604_00180.SparseCopositiveProblem.isSOSTight_iff_forall_eps`,
+  `Papers.arxiv_2604_00180.SparseCopositiveProblem.isSOSTight_iff_forall_eps_boundedDegree`,
+  `Papers.arxiv_2604_00180.SparseCopositiveProblem.thm31_boundedDegree_counterexample`.
+- `Papers.arxiv_2604_00180.SparseCopositiveProblem.isMomentTight_and_isMinimizer_of_rank_le_one`,
+  `Papers.arxiv_2604_00180.SparseCopositiveProblem.isMomentTight_and_isMinimizer_of_rank_eq_one`.
+- `Papers.arxiv_2604_00180.example33Delta`, `Papers.arxiv_2604_00180.example33F`,
+  `Papers.arxiv_2604_00180.example33Problem`,
+  `Papers.arxiv_2604_00180.example33_isCliqueCover`,
+  `Papers.arxiv_2604_00180.example33_initOrder`,
+  `Papers.arxiv_2604_00180.example33_sos_feasible`,
+  `Papers.arxiv_2604_00180.example33_isMinimizer_and_tight`.
 
 ## Source correspondence
 
-- Sec. 3, Theorem 3.1 (`\label{thm:tight:char}`, `SpaCop_arXiv_1st.tex:550-658`):
+- Sec. 3, Theorem 3.1 (`SpaCop_arXiv_1st.tex:550-658`):
   `SparseCopositiveProblem.sosFeasible_le_eval_of_mem_feasibleSet`,
   `SparseCopositiveProblem.sosOptVal_le_optVal`,
   `SparseCopositiveProblem.sos_tight_attained_iff_exists_decomp`,
+  `SparseCopositiveProblem.sos_tight_attained_iff_exists_decomp_boundedDegree`,
   `SparseCopositiveProblem.optVal_attained_iff_exists_common_zero`,
-  `SparseCopositiveProblem.isSOSTight_iff_forall_eps`.
-- Sec. 3, Theorem 3.2 (`\label{thm:rank1_tight}`, `SpaCop_arXiv_1st.tex:664-687`):
+  `SparseCopositiveProblem.isSOSTight_iff_forall_eps`,
+  `SparseCopositiveProblem.isSOSTight_iff_forall_eps_boundedDegree`,
+  `SparseCopositiveProblem.thm31_boundedDegree_counterexample`.
+- Sec. 3, Theorem 3.2 (`SpaCop_arXiv_1st.tex:664-687`):
   `SparseCopositiveProblem.isMomentTight_and_isMinimizer_of_rank_le_one`,
   `SparseCopositiveProblem.isMomentTight_and_isMinimizer_of_rank_eq_one`.
 - Sec. 3, Example 3.3 (`SpaCop_arXiv_1st.tex:693-736`):
@@ -74,7 +79,7 @@ standard Lean axioms:
   `example33_initOrder`, `example33_sos_feasible`, `example33_isMinimizer_and_tight`.
 -/
 
-@[expose] public section
+public section
 
 open MvPolynomial Optimization.SumOfSquares
 open scoped Matrix
@@ -95,10 +100,13 @@ theorem sosFeasible_le_eval_of_mem_feasibleSet
     {P : SparseCopositiveProblem n m m₁ m₂} {k : ℕ} {γ : ℝ} {lam : Fin m₁ → ℝ}
     {mu : Fin m₂ → ℝ} (hsos : P.IsSOSFeasible k γ lam mu) {x : Fin n → ℝ}
     (hx : x ∈ P.feasibleSet) : γ ≤ eval x P.objective := by
+  obtain ⟨hmu, hqmod⟩ := isSOSFeasible_iff.mp hsos
+  have hx_m := mem_feasibleSet_iff.mp hx
+  have hx_f := isFeasible_iff.mp hx_m
   have hq : 0 ≤ eval x (P.objective - P.lagrangePoly lam mu - MvPolynomial.C γ) :=
-    hsos.2.eval_nonneg hx.2.2
+    hqmod.eval_nonneg hx_f.2.2
   simp only [map_sub, eval_C] at hq
-  linarith [lagrangePoly_nonneg_of_isFeasible (lam := lam) hsos.1 hx]
+  linarith [lagrangePoly_nonneg_of_isFeasible (lam := lam) hmu hx_m]
 
 /-- **Primal SOS Relaxation Weak Duality** (`f_k^{spa} ≤ f_{min}`): the order-`k` sparse SOS
 relaxation value never exceeds `P.optVal`. -/
@@ -107,11 +115,11 @@ theorem sosOptVal_le_optVal (P : SparseCopositiveProblem n m m₁ m₂) (k : ℕ
   P.sosOptVal_le_iff.mpr fun _ _ _ hsos ↦
     coe_le_optVal_iff.mpr fun _ hx ↦ P.sosFeasible_le_eval_of_mem_feasibleSet hsos hx
 
-/-- **Theorem 3.1(i)** (`\label{thm:tight:char}`): for any `r : ℝ` and relaxation order `k`,
+/-- **Theorem 3.1(i)**: for any `r : ℝ` and relaxation order `k`,
 the order-`k` sparse SOS relaxation achieves value `r` if and only if there exist
 `p_i ∈ ℝ[x_{Δ_i}]`, `λ ∈ ℝ^{m₁}`, and `μ ∈ ℝ_+^{m₂}` such that
 `∑ i, liftPoly (P.Δ i) (p i) + g(x; λ, μ) + r = 0` and
-`P.f i + p i ∈ \mathrm{Qmod}_{Δ_i}[x_{Δ_i}]_{2k}` for every `i`. -/
+`P.f i + p i ∈ Qmod_{Δ_i}[x_{Δ_i}]_{2k}` for every `i` (Eq. (3.6)). -/
 theorem sos_tight_attained_iff_exists_decomp
     (P : SparseCopositiveProblem n m m₁ m₂) (k : ℕ) (r : ℝ) :
     (∃ (lam : Fin m₁ → ℝ) (mu : Fin m₂ → ℝ), P.IsSOSFeasible k r lam mu) ↔
@@ -119,6 +127,7 @@ theorem sos_tight_attained_iff_exists_decomp
         (∀ r', 0 ≤ mu r') ∧
         (∑ i, liftPoly (P.Δ i) (p i)) + P.lagrangePoly lam mu + MvPolynomial.C r = 0 ∧
         ∀ i, IsNonnegOrthantQMod k (P.f i + p i) := by
+  simp only [isSOSFeasible_iff, isSparseQMod_iff]
   refine ⟨?_, ?_⟩
   · rintro ⟨lam, mu, hmu, q, hq, hdecomp⟩
     refine ⟨fun i ↦ q i - P.f i, lam, mu, hmu, ?_, fun i ↦ ?_⟩
@@ -138,6 +147,34 @@ theorem sos_tight_attained_iff_exists_decomp
     rw [hneg]
     abel
 
+/-- **Theorem 3.1(i) (Bounded-Degree Form)**: when every clique
+summand satisfies `(P.f i).totalDegree ≤ 2 * k`, attainment of `r` in the order-`k` sparse SOS
+relaxation is equivalent to the existence of `p_i ∈ ℝ[x_{Δ_i}]_{2k}` (`(p i).totalDegree ≤ 2 * k`),
+`λ ∈ ℝ^{m₁}`, and `μ ∈ ℝ_+^{m₂}` satisfying Eq. (3.6). -/
+theorem sos_tight_attained_iff_exists_decomp_boundedDegree
+    (P : SparseCopositiveProblem n m m₁ m₂) {k : ℕ} (hfdeg : ∀ i, (P.f i).totalDegree ≤ 2 * k)
+    (r : ℝ) :
+    (∃ (lam : Fin m₁ → ℝ) (mu : Fin m₂ → ℝ), P.IsSOSFeasible k r lam mu) ↔
+      ∃ (p : (i : Fin m) → MvPolynomial (P.Δ i) ℝ) (lam : Fin m₁ → ℝ) (mu : Fin m₂ → ℝ),
+        (∀ r', 0 ≤ mu r') ∧ (∀ i, (p i).totalDegree ≤ 2 * k) ∧
+        (∑ i, liftPoly (P.Δ i) (p i)) + P.lagrangePoly lam mu + MvPolynomial.C r = 0 ∧
+        ∀ i, IsNonnegOrthantQMod k (P.f i + p i) := by
+  refine ⟨?_, ?_⟩
+  · intro h
+    simp only [isSOSFeasible_iff, isSparseQMod_iff] at h
+    obtain ⟨lam, mu, hmu, q, hq, hdecomp⟩ := h
+    refine ⟨fun i ↦ q i - P.f i, lam, mu, hmu, fun i ↦ ?_, ?_, fun i ↦ ?_⟩
+    · dsimp only; rw [sub_eq_add_neg, show -(P.f i) = (-1 : ℝ) • P.f i by simp]
+      exact (totalDegree_add _ _).trans
+        (max_le (hq i).totalDegree_le ((totalDegree_smul_le (-1 : ℝ) (P.f i)).trans (hfdeg i)))
+    · simp only [map_sub, Finset.sum_sub_distrib, ← objective_def]
+      rw [← hdecomp]
+      abel
+    · rw [add_sub_cancel]
+      exact hq i
+  · rintro ⟨p, lam, mu, hmu, _, hsum, hq⟩
+    exact (P.sos_tight_attained_iff_exists_decomp k r).mpr ⟨p, lam, mu, hmu, hsum, hq⟩
+
 private lemma eval_objective_sub_eq_of_decomp
     {P : SparseCopositiveProblem n m m₁ m₂} {r : ℝ}
     {p : (i : Fin m) → MvPolynomial (P.Δ i) ℝ} {lam : Fin m₁ → ℝ} {mu : Fin m₂ → ℝ}
@@ -150,9 +187,9 @@ private lemma eval_objective_sub_eq_of_decomp
   simp only [eval_objective, map_add, Finset.sum_add_distrib]
   linarith
 
-/-- **Theorem 3.1(ii)** (`\label{thm:tight:char}`): suppose `P.optVal = (r : EReal)` and
+/-- **Theorem 3.1(ii)**: suppose `P.optVal = (r : EReal)` and
 `∑ i, liftPoly (P.Δ i) (p i) + g(x; λ, μ) + r = 0` with `μ ≥ 0` and
-`P.f i + p i ∈ \mathrm{Qmod}_{Δ_i}[x_{Δ_i}]_{2k}` for all `i`. Then the optimal value of `P`
+`P.f i + p i ∈ Qmod_{Δ_i}[x_{Δ_i}]_{2k}` for all `i`. Then the optimal value of `P`
 is attained if and only if there exists `u ∈ P.feasibleSet` such that `g(u; λ, μ) = 0` and
 `(P.f i + p i)(u_{Δ_i}) = 0` for all `i`. -/
 theorem optVal_attained_iff_exists_common_zero
@@ -167,6 +204,9 @@ theorem optVal_attained_iff_exists_common_zero
         ∀ i, eval (restrictVec (P.Δ i) u) (P.f i + p i) = 0 := by
   refine ⟨?_, ?_⟩
   · rintro ⟨u, hu⟩
+    obtain ⟨hu_mem, _⟩ := isMinimizer_iff.mp hu
+    have hu_f := mem_feasibleSet_iff.mp hu_mem
+    have hu_feas := isFeasible_iff.mp hu_f
     have hu_eq : eval u P.objective = r := by
       have hcoe : ((eval u P.objective : ℝ) : EReal) = (r : EReal) :=
         hu.optVal_eq.symm.trans hopt
@@ -176,14 +216,14 @@ theorem optVal_attained_iff_exists_common_zero
           eval u (P.lagrangePoly lam mu) = 0 := by
       rw [← eval_objective_sub_eq_of_decomp hdecomp u, hu_eq, sub_self]
     have hterm_nn : ∀ i, 0 ≤ eval (restrictVec (P.Δ i) u) (P.f i + p i) := fun i ↦
-      (hq i).eval_nonneg fun j ↦ hu.1.2.2 j.1
+      (hq i).eval_nonneg fun j ↦ by rw [restrictVec_apply]; exact hu_feas.2.2 j.1
     have hlag_nn : 0 ≤ eval u (P.lagrangePoly lam mu) :=
-      lagrangePoly_nonneg_of_isFeasible (lam := lam) hmu hu.1
+      lagrangePoly_nonneg_of_isFeasible (lam := lam) hmu hu_f
     have hsum_nn : 0 ≤ ∑ i, eval (restrictVec (P.Δ i) u) (P.f i + p i) :=
       Finset.sum_nonneg fun i _ ↦ hterm_nn i
     have hlag0 : eval u (P.lagrangePoly lam mu) = 0 := by linarith
     have hsum_each0 : ∑ i, eval (restrictVec (P.Δ i) u) (P.f i + p i) = 0 := by linarith
-    refine ⟨u, hu.1, hlag0, fun i ↦ ?_⟩
+    refine ⟨u, hu_mem, hlag0, fun i ↦ ?_⟩
     exact (Finset.sum_eq_zero_iff_of_nonneg fun j _ ↦ hterm_nn j).mp
       hsum_each0 i (Finset.mem_univ i)
   · rintro ⟨u, hu, hlag0, hq0⟩
@@ -191,7 +231,7 @@ theorem optVal_attained_iff_exists_common_zero
       have hdiff := eval_objective_sub_eq_of_decomp hdecomp u
       simp only [hq0, Finset.sum_const_zero, hlag0, add_zero, sub_eq_zero] at hdiff
       exact hdiff
-    refine ⟨u, hu, fun z hz ↦ ?_⟩
+    refine ⟨u, isMinimizer_iff.mpr ⟨hu, fun z hz ↦ ?_⟩⟩
     have hle : (r : EReal) ≤ ((eval z P.objective : ℝ) : EReal) := hopt ▸ optVal_le_of_mem hz
     rw [hu_eq]
     exact EReal.coe_le_coe_iff.mp hle
@@ -203,11 +243,11 @@ private lemma isNonnegOrthantQMod_C_of_nonneg {σ : Type*} [Fintype σ] (k : ℕ
   simp only [Finset.univ_unique, Fin.default_eq_zero, Finset.sum_singleton, sq, ← map_mul,
     Real.mul_self_sqrt hc]
 
-/-- **Theorem 3.1(iii)** (`\label{thm:tight:char}`): when `1 ≤ m` and `P.optVal = (r : EReal)`,
+/-- **Theorem 3.1(iii)**: when `1 ≤ m` and `P.optVal = (r : EReal)`,
 the order-`k` sparse SOS relaxation is tight (`P.IsSOSTight k`) if and only if for every `ε > 0`
 there exist `p_i ∈ ℝ[x_{Δ_i}]`, `λ ∈ ℝ^{m₁}`, and `μ ∈ ℝ_+^{m₂}` such that
 `∑ i, liftPoly (P.Δ i) (p i) + g(x; λ, μ) + r = 0` and
-`P.f i + p i + C ε ∈ \mathrm{Qmod}_{Δ_i}[x_{Δ_i}]_{2k}` for every `i`. -/
+`P.f i + p i + C ε ∈ Qmod_{Δ_i}[x_{Δ_i}]_{2k}` for every `i` (Eq. (3.7)). -/
 theorem isSOSTight_iff_forall_eps
     {P : SparseCopositiveProblem n m m₁ m₂} (hm : 1 ≤ m) {k : ℕ} {r : ℝ}
     (hopt : P.optVal = (r : EReal)) :
@@ -221,9 +261,10 @@ theorem isSOSTight_iff_forall_eps
   refine ⟨?_, ?_⟩
   · intro htight ε hε
     have hlt : ((r - (m : ℝ) * ε : ℝ) : EReal) < P.sosOptVal k := by
-      rw [htight, hopt, EReal.coe_lt_coe_iff]
+      rw [isSOSTight_iff.mp htight, hopt, EReal.coe_lt_coe_iff]
       linarith [mul_pos hm_pos hε]
     rw [sosOptVal_def, lt_sSup_iff] at hlt
+    simp only [isSOSFeasible_iff, isSparseQMod_iff] at hlt
     obtain ⟨_, ⟨γ, ⟨lam, mu, hmu, q, hq, hdecomp⟩, rfl⟩, hγ⟩ := hlt
     rw [EReal.coe_lt_coe_iff] at hγ
     let δ : ℝ := γ - (r - (m : ℝ) * ε)
@@ -277,7 +318,8 @@ theorem isSOSTight_iff_forall_eps
       intro ε hε
       obtain ⟨p, lam, mu, hmu, hsum, hq⟩ := h ε hε
       refine le_sosOptVal_of_isSOSFeasible (lam := lam) (mu := mu)
-        ⟨hmu, fun i ↦ P.f i + p i + MvPolynomial.C ε, hq, ?_⟩
+        (isSOSFeasible_iff.mpr ⟨hmu, isSparseQMod_iff.mpr
+          ⟨fun i ↦ P.f i + p i + MvPolynomial.C ε, hq, ?_⟩⟩)
       simp only [map_add, liftPoly_C, Finset.sum_add_distrib, ← objective_def, Finset.sum_const,
         Finset.card_univ, Fintype.card_fin, nsmul_eq_mul, ← MvPolynomial.C_eq_natCast, ← map_mul]
       have hneg : ∑ i, liftPoly (P.Δ i) (p i) = -P.lagrangePoly lam mu - MvPolynomial.C r := by
@@ -315,6 +357,82 @@ theorem isSOSTight_iff_forall_eps
         field_simp [hm_ne]
         ring
       linarith
+
+/-- **Theorem 3.1(iii) (Bounded-Degree Form)**: when `1 ≤ m`,
+`P.optVal = (r : EReal)`, and every clique summand satisfies `(P.f i).totalDegree ≤ 2 * k`,
+tightness of the order-`k` sparse SOS relaxation is equivalent to the existence, for every
+`ε > 0`, of `p_i ∈ ℝ[x_{Δ_i}]_{2k}` (`(p i).totalDegree ≤ 2 * k`), `λ ∈ ℝ^{m₁}`, and
+`μ ∈ ℝ_+^{m₂}` satisfying Eq. (3.7). -/
+theorem isSOSTight_iff_forall_eps_boundedDegree
+    {P : SparseCopositiveProblem n m m₁ m₂} (hm : 1 ≤ m) {k : ℕ}
+    (hfdeg : ∀ i, (P.f i).totalDegree ≤ 2 * k) {r : ℝ} (hopt : P.optVal = (r : EReal)) :
+    P.IsSOSTight k ↔
+      ∀ ε : ℝ, 0 < ε →
+        ∃ (p : (i : Fin m) → MvPolynomial (P.Δ i) ℝ) (lam : Fin m₁ → ℝ) (mu : Fin m₂ → ℝ),
+          (∀ r', 0 ≤ mu r') ∧ (∀ i, (p i).totalDegree ≤ 2 * k) ∧
+          (∑ i, liftPoly (P.Δ i) (p i)) + P.lagrangePoly lam mu + MvPolynomial.C r = 0 ∧
+          ∀ i, IsNonnegOrthantQMod k (P.f i + p i + MvPolynomial.C ε) := by
+  rw [isSOSTight_iff_forall_eps hm hopt]
+  refine ⟨fun h ε hε ↦ ?_, fun h ε hε ↦ ?_⟩
+  · obtain ⟨p, lam, mu, hmu, hsum, hq⟩ := h ε hε
+    refine ⟨p, lam, mu, hmu, fun i ↦ ?_, hsum, hq⟩
+    have hq_deg : (P.f i + p i + MvPolynomial.C ε).totalDegree ≤ 2 * k := (hq i).totalDegree_le
+    have hp_eq : p i = (P.f i + p i + MvPolynomial.C ε) - P.f i - MvPolynomial.C ε := by abel
+    rw [hp_eq, sub_eq_add_neg, sub_eq_add_neg, show -(P.f i) = (-1 : ℝ) • P.f i by simp,
+      show -(MvPolynomial.C ε : MvPolynomial (P.Δ i) ℝ) = MvPolynomial.C (-ε) by simp]
+    refine (totalDegree_add _ _).trans (max_le ((totalDegree_add _ _).trans (max_le hq_deg
+      ((totalDegree_smul_le (-1 : ℝ) (P.f i)).trans (hfdeg i)))) ?_)
+    rw [totalDegree_C]; exact Nat.zero_le _
+  · obtain ⟨p, lam, mu, hmu, _, hsum, hq⟩ := h ε hε
+    exact ⟨p, lam, mu, hmu, hsum, hq⟩
+
+/-- Counterexample showing that without the non-cancellation degree bound
+`∀ i, (P.f i).totalDegree ≤ 2 * k`, Theorem 3.1(i)/(iii) cannot require `(p i).totalDegree ≤ 2 * k`
+even when `k ≥ P.initOrder`: for `Δ = ![{0}, {0}]` and cancelling summands `x₀⁴` and `-x₀⁴`,
+`P.initOrder = 0 ≤ 1`, `P.optVal = 0`, `P.IsSOSFeasible 1 0 0 0`, and `P.IsSOSTight 1`, yet no
+`p_i` of degree `≤ 2` satisfies `P.f i + p i ∈ Qmod_{Δ_i}[x_{Δ_i}]_2`. -/
+theorem thm31_boundedDegree_counterexample :
+    let Δ : Fin 2 → Finset (Fin 1) := fun _ ↦ ({0} : Finset (Fin 1))
+    let u : MvPolynomial ({0} : Finset (Fin 1)) ℝ := X ⟨0, Finset.mem_singleton_self 0⟩
+    let P : SparseCopositiveProblem 1 2 0 0 :=
+      { Δ := Δ, f := fun i ↦ if i = 0 then u ^ 4 else -(u ^ 4), A := 0, b := 0, C := 0, d := 0 }
+    P.initOrder = 0 ∧ P.optVal = (0 : EReal) ∧ P.IsSOSFeasible 1 0 0 0 ∧ P.IsSOSTight 1 ∧
+      ¬ ∃ (p : (i : Fin 2) → MvPolynomial (P.Δ i) ℝ),
+          (∀ i, (p i).totalDegree ≤ 2 * 1) ∧
+          ∀ i, IsNonnegOrthantQMod 1 (P.f i + p i) := by
+  intro Δ u P
+  have hobj0 : P.objective = 0 := by
+    rw [objective_def, Fin.sum_univ_two]
+    change liftPoly (Δ 0) (u ^ 4) + liftPoly (Δ 1) (-(u ^ 4)) = 0
+    rw [map_neg]
+    exact add_neg_cancel _
+  have hinit0 : P.initOrder = 0 := by rw [initOrder_def, hobj0, polyHalfDegree_zero]
+  have hfeas0 : (0 : Fin 1 → ℝ) ∈ P.feasibleSet :=
+    mem_feasibleSet_iff.mpr (isFeasible_iff.mpr
+      ⟨by ext r; exact r.elim0, fun r ↦ r.elim0, fun _ ↦ le_rfl⟩)
+  have hopt0 : P.optVal = (0 : EReal) :=
+    le_antisymm (by simpa [hobj0] using optVal_le_of_mem hfeas0)
+      (coe_le_optVal_iff.mpr fun z _ ↦ by simp [hobj0])
+  have hsos0 : P.IsSOSFeasible 1 0 0 0 := isSOSFeasible_iff.mpr
+    ⟨fun r ↦ r.elim0, by simpa [hobj0, lagrangePoly_def] using isSparseQMod_zero P.Δ 1⟩
+  have htight1 : P.IsSOSTight 1 := isSOSTight_iff.mpr
+    (le_antisymm (P.sosOptVal_le_optVal 1) (hopt0 ▸ le_sosOptVal_of_isSOSFeasible hsos0))
+  refine ⟨hinit0, hopt0, hsos0, htight1, ?_⟩
+  rintro ⟨p, hpdeg, hq⟩
+  have hq0 : (P.f 0 + p 0).totalDegree ≤ 2 := by
+    simpa using (hq 0).totalDegree_le
+  have hf0_eq : P.f 0 = (P.f 0 + p 0) - p 0 := by abel
+  have hf0_le : (P.f 0).totalDegree ≤ 2 := by
+    rw [hf0_eq, sub_eq_add_neg, show -(p 0) = (-1 : ℝ) • p 0 by simp]
+    exact (totalDegree_add _ _).trans
+      (max_le hq0 ((totalDegree_smul_le (-1 : ℝ) (p 0)).trans (hpdeg 0)))
+  have hf0_deg : (P.f 0).totalDegree = 4 := by
+    change (u ^ 4).totalDegree = 4
+    rw [show u ^ 4 = monomial (Finsupp.single (⟨0, Finset.mem_singleton_self 0⟩ :
+        ({0} : Finset (Fin 1))) 4) (1 : ℝ) by
+      simp [u, X_pow_eq_monomial]]
+    simp [totalDegree_monomial]
+  omega
 
 end TightnessChar
 
@@ -382,25 +500,26 @@ private lemma subRiesz_eq_eval_of_rank_le_one {P : SparseCopositiveProblem n m m
     (hrank : ∀ i, (momentMat (truncTms P.initOrder hk₀ yStar) i).rank ≤ 1)
     (i : Fin m) {p : MvPolynomial (P.Δ i) ℝ} (hp : p.totalDegree ≤ 2 * P.initOrder) :
     subRiesz yStar i p = eval (restrictVec (P.Δ i) (projVec P.Δ yStar)) p := by
+  have hyStar_f := isMomentFeasible_iff.mp hyStar
   rcases Nat.eq_zero_or_pos P.initOrder with hk₀_zero | hk₀_pos
   · have hp0 : p.totalDegree = 0 := by omega
     have hpc : p = MvPolynomial.C (p.coeff 0) := MvPolynomial.totalDegree_eq_zero_iff_eq_C.mp hp0
-    rw [hpc, C_eq_smul_one, map_smul, subRiesz_one, hyStar.2.2.2.2, smul_eq_mul, mul_one,
+    rw [hpc, C_eq_smul_one, map_smul, subRiesz_one, hyStar_f.2.2.2.2, smul_eq_mul, mul_one,
       ← C_eq_smul_one, eval_C]
-  · have hy_trunc := hyStar.truncTms hk₀_pos hk₀
+  · have hy_trunc := isMomentFeasible_iff.mp (hyStar.truncTms hk₀_pos hk₀)
     have hmat_eq : momentMatrix P.initOrder (subRiesz yStar i) =
         momentMat (truncTms P.initOrder hk₀ yStar) i :=
       (momentMat_truncTms hk₀ yStar i).symm
     have hpsd : (momentMatrix P.initOrder (subRiesz yStar i)).PosSemidef := by
       rw [hmat_eq]; exact hy_trunc.2.2.1 i
     have h00 : momentMatrix P.initOrder (subRiesz yStar i) ⟨0, by simp⟩ ⟨0, by simp⟩ = 1 := by
-      simp [momentMatrix_apply, subRiesz_one, hyStar.2.2.2.2]
+      simp [momentMatrix_apply, subRiesz_one, hyStar_f.2.2.2.2]
     have hrank' : (momentMatrix P.initOrder (subRiesz yStar i)).rank ≤ 1 := by
       rw [hmat_eq]; exact hrank i
     have hpt := eq_pointEvalMatrix_firstMoment_of_rank_le_one hk₀_pos hpsd h00 hrank'
     have hfirst : (fun j : P.Δ i ↦ subRiesz yStar i (X j)) =
         restrictVec (P.Δ i) (projVec P.Δ yStar) :=
-      funext fun j ↦ (projVec_eq_subRiesz_X hk yStar j.2).symm
+      funext fun j ↦ by rw [restrictVec_apply, projVec_eq_subRiesz_X hk yStar j.2]
     rw [hfirst] at hpt
     conv_lhs => rw [p.as_sum, map_sum]
     conv_rhs => rw [p.as_sum, map_sum]
@@ -415,48 +534,75 @@ private lemma subRiesz_eq_eval_of_rank_le_one {P : SparseCopositiveProblem n m m
     simp only [momentMatrix_apply, pointEvalMatrix_apply, hαβ] at hentry
     exact hentry
 
-/-- **Theorem 3.2 (Rank-At-Most-One Form)** (`\label{thm:rank1_tight}`): if `yStar` is a
+/-- **Theorem 3.2 (Rank-At-Most-One Form)**: if `yStar` is a
 minimizer of the order-`k` sparse moment relaxation (`1 ≤ k`, `P.initOrder ≤ k`,
-`IsCliqueCover P.Δ`, and `∀ i, (P.f i).totalDegree ≤ 2 * P.initOrder`) whose order-`k₀`
-truncated clique moment matrices all satisfy `rank ≤ 1`, then `P.IsMomentTight k` holds and
-`projVec P.Δ yStar` is a global minimizer of `P`. -/
+`IsCliqueCover P.Δ`) whose order-`k₀` truncated clique moment matrices all satisfy `rank ≤ 1`,
+then `P.IsMomentTight k` holds and `projVec P.Δ yStar` is a global minimizer of `P`. -/
 theorem isMomentTight_and_isMinimizer_of_rank_le_one
     {P : SparseCopositiveProblem n m m₁ m₂} {k : ℕ} (hk : 1 ≤ k) (hk₀ : P.initOrder ≤ k)
-    (hΔ : IsCliqueCover P.Δ) (hfdeg : ∀ i, (P.f i).totalDegree ≤ 2 * P.initOrder)
-    {yStar : SparseTms P.Δ k} (hyStar : P.IsMomentMinimizer k yStar)
+    (hΔ : IsCliqueCover P.Δ) {yStar : SparseTms P.Δ k} (hyStar : P.IsMomentMinimizer k yStar)
     (hrank : ∀ i, (momentMat (truncTms P.initOrder hk₀ yStar) i).rank ≤ 1) :
     P.IsMomentTight k ∧ P.IsMinimizer (projVec P.Δ yStar) := by
+  classical
+  obtain ⟨hyStar_feas, _⟩ := isMomentMinimizer_iff.mp hyStar
+  have hyStar_f := isMomentFeasible_iff.mp hyStar_feas
   let xStar : Fin n → ℝ := projVec P.Δ yStar
-  have hxStar_feas : xStar ∈ P.feasibleSet :=
-    ⟨hyStar.1.1, hyStar.1.2.1, projVec_nonneg_of_posSemidef hk hΔ hyStar.1.2.2.2.1⟩
+  have hxStar_feas : xStar ∈ P.feasibleSet := mem_feasibleSet_iff.mpr (isFeasible_iff.mpr
+    ⟨hyStar_f.1, hyStar_f.2.1, projVec_nonneg_of_posSemidef hk hΔ hyStar_f.2.2.2.1⟩)
   have heval_eq : P.evalTms yStar = eval xStar P.objective := by
-    rw [evalTms_def, eval_objective]
-    exact Finset.sum_congr rfl fun i _ ↦
-      subRiesz_eq_eval_of_rank_le_one hk hk₀ hyStar.1 hrank i (hfdeg i)
+    rw [evalTms_eq_globalRiesz_objective]
+    conv_lhs => rw [P.objective.as_sum, map_sum]
+    conv_rhs => rw [P.objective.as_sum, map_sum]
+    refine Finset.sum_congr rfl fun α hα ↦ ?_
+    have hα_deg : α.degree ≤ 2 * P.initOrder :=
+      (le_totalDegree hα).trans P.objective_totalDegree_le_two_mul_initOrder
+    have hex_clique : ∃ (i : Fin m) (s : P.Δ i →₀ ℕ), α = s.mapDomain Subtype.val := by
+      rw [objective_def] at hα
+      obtain ⟨i, -, hi⟩ := Finset.mem_biUnion.mp (support_sum hα)
+      rw [(P.f i).as_sum, map_sum] at hi
+      obtain ⟨s, -, hs⟩ := Finset.mem_biUnion.mp (support_sum hi)
+      rw [liftPoly_monomial, support_monomial] at hs
+      split_ifs at hs with hc
+      · simp at hs
+      · exact ⟨i, s, Finset.mem_singleton.mp hs⟩
+    obtain ⟨i, s, rfl⟩ := hex_clique
+    have hmon_deg : (monomial s (1 : ℝ)).totalDegree ≤ 2 * P.initOrder := by
+      rw [← liftPoly_totalDegree, liftPoly_monomial]
+      exact (totalDegree_monomial_le _ 1).trans hα_deg
+    have hmon_eq : monomial (s.mapDomain (Subtype.val : P.Δ i → Fin n))
+        (P.objective.coeff (s.mapDomain Subtype.val)) =
+        MvPolynomial.C (P.objective.coeff (s.mapDomain Subtype.val)) *
+          liftPoly (P.Δ i) (monomial s (1 : ℝ)) := by
+      rw [liftPoly_monomial, C_mul_monomial, mul_one]
+    rw [hmon_eq]
+    conv_lhs => rw [← smul_eq_C_mul, map_smul, smul_eq_mul]
+    conv_rhs => rw [map_mul, eval_C]
+    congr 1
+    rw [← subRiesz_eq_globalRiesz_liftPoly yStar i (monomial s (1 : ℝ)),
+      subRiesz_eq_eval_of_rank_le_one hk hk₀ hyStar_feas hrank i hmon_deg,
+      eval_liftPoly]
   have hmom_le : P.momentOptVal k ≤ P.optVal := momentOptVal_le_optVal hk hΔ hk₀
   have hopt_le : P.optVal ≤ P.momentOptVal k := by
     rw [hyStar.momentOptVal_eq, heval_eq]
     exact optVal_le_of_mem hxStar_feas
-  have hmom_tight : P.IsMomentTight k := le_antisymm hmom_le hopt_le
+  have hmom_tight : P.IsMomentTight k := isMomentTight_iff.mpr (le_antisymm hmom_le hopt_le)
   have hopt_eq : P.optVal = ((eval xStar P.objective : ℝ) : EReal) := by
-    rw [← hmom_tight, hyStar.momentOptVal_eq, heval_eq]
-  refine ⟨hmom_tight, hxStar_feas, fun z hz ↦ ?_⟩
+    rw [← isMomentTight_iff.mp hmom_tight, hyStar.momentOptVal_eq, heval_eq]
+  refine ⟨hmom_tight, isMinimizer_iff.mpr ⟨hxStar_feas, fun z hz ↦ ?_⟩⟩
   have hle : ((eval xStar P.objective : ℝ) : EReal) ≤ ((eval z P.objective : ℝ) : EReal) :=
     hopt_eq ▸ optVal_le_of_mem hz
   exact EReal.coe_le_coe_iff.mp hle
 
-/-- **Theorem 3.2** (`\label{thm:rank1_tight}`): if `yStar` is a minimizer of the order-`k`
-sparse moment relaxation (`1 ≤ k`, `P.initOrder ≤ k`, `IsCliqueCover P.Δ`, and
-`∀ i, (P.f i).totalDegree ≤ 2 * P.initOrder`) whose order-`k₀` truncated clique moment matrices
-all satisfy `rank = 1`, then `P.IsMomentTight k` holds and `projVec P.Δ yStar` is a global
-minimizer of `P`. -/
+/-- **Theorem 3.2**: if `yStar` is a minimizer of the order-`k`
+sparse moment relaxation (`1 ≤ k`, `P.initOrder ≤ k`, `IsCliqueCover P.Δ`) whose order-`k₀`
+truncated clique moment matrices all satisfy `rank = 1`, then `P.IsMomentTight k` holds and
+`projVec P.Δ yStar` is a global minimizer of `P`. -/
 theorem isMomentTight_and_isMinimizer_of_rank_eq_one
     {P : SparseCopositiveProblem n m m₁ m₂} {k : ℕ} (hk : 1 ≤ k) (hk₀ : P.initOrder ≤ k)
-    (hΔ : IsCliqueCover P.Δ) (hfdeg : ∀ i, (P.f i).totalDegree ≤ 2 * P.initOrder)
-    {yStar : SparseTms P.Δ k} (hyStar : P.IsMomentMinimizer k yStar)
+    (hΔ : IsCliqueCover P.Δ) {yStar : SparseTms P.Δ k} (hyStar : P.IsMomentMinimizer k yStar)
     (hrank : ∀ i, (momentMat (truncTms P.initOrder hk₀ yStar) i).rank = 1) :
     P.IsMomentTight k ∧ P.IsMinimizer (projVec P.Δ yStar) :=
-  isMomentTight_and_isMinimizer_of_rank_le_one hk hk₀ hΔ hfdeg hyStar fun i ↦ (hrank i).le
+  isMomentTight_and_isMinimizer_of_rank_le_one hk hk₀ hΔ hyStar fun i ↦ (hrank i).le
 
 end RankOneTightness
 
@@ -468,12 +614,12 @@ section Example33
 
 /-- The three-clique cover `Δ₁ = {0, 1}`, `Δ₂ = {1, 2}`, `Δ₃ = {0, 2}` of `Fin 3` in
 Example 3.3 (`SpaCop_arXiv_1st.tex:693-736`). -/
-def example33Delta : Fin 3 → Finset (Fin 3)
+@[expose] def example33Delta : Fin 3 → Finset (Fin 3)
   | 0 => {0, 1}
   | 1 => {1, 2}
   | 2 => {0, 2}
 
-/-- Definitional formula for `Papers.«arxiv-2604.00180».example33Delta`. -/
+/-- Definitional formula for `Papers.arxiv_2604_00180.example33Delta`. -/
 theorem example33Delta_def : example33Delta = fun
     | (0 : Fin 3) => ({0, 1} : Finset (Fin 3))
     | 1 => {1, 2}
@@ -481,14 +627,15 @@ theorem example33Delta_def : example33Delta = fun
   funext i; fin_cases i <;> rfl
 
 /-- `example33Delta` is a clique cover of `Fin 3`. -/
-theorem example33_isCliqueCover : IsCliqueCover example33Delta := by
-  intro j; fin_cases j
-  · exact ⟨0, by simp [example33Delta]⟩
-  · exact ⟨0, by simp [example33Delta]⟩
-  · exact ⟨1, by simp [example33Delta]⟩
+theorem example33_isCliqueCover : IsCliqueCover example33Delta :=
+  isCliqueCover_iff.mpr fun j ↦ by
+    fin_cases j
+    · exact ⟨0, by simp [example33Delta]⟩
+    · exact ⟨0, by simp [example33Delta]⟩
+    · exact ⟨1, by simp [example33Delta]⟩
 
 /-- The three quartic clique objective polynomials `f₁, f₂, f₃` of Example 3.3. -/
-noncomputable def example33F : (i : Fin 3) → MvPolynomial (example33Delta i) ℝ
+@[expose] noncomputable def example33F : (i : Fin 3) → MvPolynomial (example33Delta i) ℝ
   | 0 =>
       let x₁ : MvPolynomial (example33Delta 0) ℝ := X ⟨0, by simp [example33Delta]⟩
       let x₂ : MvPolynomial (example33Delta 0) ℝ := X ⟨1, by simp [example33Delta]⟩
@@ -504,7 +651,7 @@ noncomputable def example33F : (i : Fin 3) → MvPolynomial (example33Delta i) �
 
 /-- The sparse copositive polynomial optimization problem of Example 3.3
 (`SpaCop_arXiv_1st.tex:693-736`). -/
-noncomputable def example33Problem : SparseCopositiveProblem 3 3 2 0 where
+@[expose] noncomputable def example33Problem : SparseCopositiveProblem 3 3 2 0 where
   Δ := example33Delta
   f := example33F
   A := !![1, 1, 1; 2, 1, 1]
@@ -512,7 +659,7 @@ noncomputable def example33Problem : SparseCopositiveProblem 3 3 2 0 where
   C := 0
   d := 0
 
-/-- Definitional formula for `Papers.«arxiv-2604.00180».example33Problem`. -/
+/-- Definitional formula for `Papers.arxiv_2604_00180.example33Problem`. -/
 theorem example33Problem_def :
     example33Problem =
       { Δ := example33Delta, f := example33F, A := !![1, 1, 1; 2, 1, 1],
@@ -743,7 +890,8 @@ private lemma example33SOSBlock_mem_qmod (i : Fin 3) :
 /-- **Example 3.3 SOS Feasibility**: `γ = 4` and `λ = (5, -2)` are feasible for the order-`2`
 sparse SOS relaxation of `example33Problem`. -/
 theorem example33_sos_feasible : example33Problem.IsSOSFeasible 2 4 ![5, -2] 0 := by
-  refine ⟨fun r ↦ r.elim0, example33SOSBlock, example33SOSBlock_mem_qmod, ?_⟩
+  refine SparseCopositiveProblem.isSOSFeasible_iff.mpr ⟨fun r ↦ r.elim0, isSparseQMod_iff.mpr
+    ⟨example33SOSBlock, example33SOSBlock_mem_qmod, ?_⟩⟩
   rw [SparseCopositiveProblem.objective_def, SparseCopositiveProblem.lagrangePoly_def]
   simp only [Fin.sum_univ_three, Fin.sum_univ_two, Fin.sum_univ_zero, add_zero]
   have hA00 : (!![1, 1, 1; 2, 1, 1] : Matrix (Fin 2) (Fin 3) ℝ) 0 0 = 1 := rfl
@@ -793,7 +941,8 @@ theorem example33_isMinimizer_and_tight :
     projVec example33Problem.Δ yStar = ![1, 1, 1] ∧
     ∀ i, (momentMat (truncTms 2 le_rfl yStar) i).rank = 1 := by
   have hx_feas : (![1, 1, 1] : Fin 3 → ℝ) ∈ example33Problem.feasibleSet := by
-    refine ⟨?_, fun r ↦ r.elim0, fun j ↦ ?_⟩
+    refine SparseCopositiveProblem.mem_feasibleSet_iff.mpr
+      (SparseCopositiveProblem.isFeasible_iff.mpr ⟨?_, fun r ↦ r.elim0, fun j ↦ ?_⟩)
     · ext r; fin_cases r
       · change (!![1, 1, 1; 2, 1, 1] *ᵥ (![1, 1, 1] : Fin 3 → ℝ)) 0 = (![3, 4] : Fin 2 → ℝ) 0
         simp [Matrix.mulVec, dotProduct, Fin.sum_univ_three]; norm_num
@@ -830,13 +979,13 @@ theorem example33_isMinimizer_and_tight :
   have hmom_eq : example33Problem.momentOptVal 2 = ((4 : ℝ) : EReal) :=
     le_antisymm (hmom_le.trans hopt_le) (hsos_le.trans hwd)
   have hmin : example33Problem.IsMinimizer ![1, 1, 1] := by
-    refine ⟨hx_feas, fun z hz ↦ ?_⟩
+    refine SparseCopositiveProblem.isMinimizer_iff.mpr ⟨hx_feas, fun z hz ↦ ?_⟩
     have hle : ((4 : ℝ) : EReal) ≤ ((eval z example33Problem.objective : ℝ) : EReal) :=
       hopt_eq ▸ optVal_le_of_mem hz
     rw [heval]
     exact EReal.coe_le_coe_iff.mp hle
   have hymom_min : example33Problem.IsMomentMinimizer 2 yStar := by
-    refine ⟨hy_feas, fun z hz ↦ ?_⟩
+    refine SparseCopositiveProblem.isMomentMinimizer_iff.mpr ⟨hy_feas, fun z hz ↦ ?_⟩
     have hle : ((4 : ℝ) : EReal) ≤ ((example33Problem.evalTms z : ℝ) : EReal) :=
       hmom_eq ▸ SparseCopositiveProblem.momentOptVal_le_of_isMomentFeasible hz
     rw [hy_eval]
@@ -852,8 +1001,12 @@ theorem example33_isMinimizer_and_tight :
       exact subRiesz_pointEvalSparseTms ![1, 1, 1] i
         ((totalDegree_monomial_le _ _).trans hdeg)
     rw [hmat, rank_pointEvalMatrix]
-  exact ⟨hmin, hopt_eq, hsos_eq.trans hopt_eq.symm, hmom_eq.trans hopt_eq.symm,
-    ⟨2, by omega, hk₀, hsos_eq.trans hopt_eq.symm, hmom_eq.trans hopt_eq.symm⟩,
+  have hsos_t : example33Problem.IsSOSTight 2 :=
+    SparseCopositiveProblem.isSOSTight_iff.mpr (hsos_eq.trans hopt_eq.symm)
+  have hmom_t : example33Problem.IsMomentTight 2 :=
+    SparseCopositiveProblem.isMomentTight_iff.mpr (hmom_eq.trans hopt_eq.symm)
+  exact ⟨hmin, hopt_eq, hsos_t, hmom_t,
+    SparseCopositiveProblem.isHierarchyTight_iff.mpr ⟨2, by omega, hk₀, hsos_t, hmom_t⟩,
     hymom_min, projVec_pointEvalSparseTms (by omega) example33_isCliqueCover ![1, 1, 1], hrank⟩
 
 end Example33

@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Motahareh Sohrabi, Jianxin You, Simon
    Lacoste-Julien, Eduard Gorbunov, Gauthier Gidel, "Accelerated and Stable Convergence with
-   Anchored Generalized Optimistic Method", arXiv:2606.21528v1, https://arxiv.org/abs/2606.21528.
+   Anchored Generalized Optimistic Method", arXiv:2606.21528v2, https://arxiv.org/abs/2606.21528.
    Original paper copyright (c) 2026 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -31,7 +31,7 @@ import Mathlib.Analysis.Calculus.LocalExtr.Basic
 Formalization of the preliminaries, saddle-point equivalence, two-time-scale GOMA dynamics, and
 accelerated $\mathcal{O}(1/k^2)$ last-iterate convergence guarantees for Case I
 ($\gamma_k = (1 - \beta_k)\eta_\ast$) from Sohrabi, You, Lacoste-Julien, Gorbunov, and Gidel
-(`arXiv:2606.21528v1`).
+(`arXiv:2606.21528v2`).
 
 ## Main declarations
 
@@ -59,7 +59,7 @@ accelerated $\mathcal{O}(1/k^2)$ last-iterate convergence guarantees for Case I
 
 ## Source correspondence
 
-Anchored to the compiled LaTeX source of `arXiv:2606.21528v1`:
+Anchored to the compiled LaTeX source of `arXiv:2606.21528v2`:
 
 - Section 2: operator assumptions and saddle-point
   equivalence.

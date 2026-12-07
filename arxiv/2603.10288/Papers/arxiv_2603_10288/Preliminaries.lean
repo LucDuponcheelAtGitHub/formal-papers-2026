@@ -49,7 +49,7 @@ Lemma (`\label{lemma_doob}`), and Corollary (`\label{cor_doob}`) of
 
 ## Source correspondence
 
-Source file: `Cavalcante-Patriota.tex` (`arXiv:2603.10288v1`).
+Source file: `Cavalcante-Patriota.tex` (`arXiv:2603.10288v2`).
 
 - `\label{prop:4.1}`: `prop_4_1`, `prop_4_1_iff`
 - `\label{prop:4.2}`: `prop_4_2`

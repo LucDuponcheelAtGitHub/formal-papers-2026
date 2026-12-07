@@ -12,6 +12,7 @@ module
 
 
 public import Papers.arxiv_2607_10764.CollinearGeometry
+public import Mathlib.NumberTheory.Harmonic.Defs
 
 import PaperLib.Analysis.Matrix.OperatorNormFrobenius
 import Mathlib.Analysis.Asymptotics.Lemmas
@@ -21,41 +22,48 @@ import Mathlib.Analysis.SpecialFunctions.ExpDeriv
 import Mathlib.Analysis.SpecialFunctions.Sqrt
 import Mathlib.MeasureTheory.Integral.IntervalIntegral.FundThmCalculus
 import Mathlib.MeasureTheory.Integral.IntervalIntegral.IntegrationByParts
+import Mathlib.NumberTheory.Harmonic.Bounds
 
 /-!
 # Quantitative Near-Collinear Covariance Expansion and Mean-SIR Asymptotics
 
-Formalizes Proposition 5 and Remark 4 (`\label{prop:asymp}`, Section III-E, lines 1892–1963) of
-`arXiv:2607.10764v1` under standard Lean axioms.
+Formalizes Proposition 5 and Remark 4 (Section III-E, lines 1892–1963) of `arXiv:2607.10764v1`
+under standard Lean axioms, together with the harmonic-number $S_M = 2 H_{M-1}$ refinement.
 
 ## Main declarations
 
 - `Papers.arxiv_2607_10764.invFresnelOsc`,
+  `Papers.arxiv_2607_10764.harmonicOffDiagSum`, `Papers.arxiv_2607_10764.harmonicOffDiagSum_le`,
   `Papers.arxiv_2607_10764.nearCollinearPerturbationMatrix`,
   `Papers.arxiv_2607_10764.nearCollinearRemainderMatrix`.
 - `Papers.arxiv_2607_10764.nearCollinear_spatialCovarianceMatrix_expansion`,
   `Papers.arxiv_2607_10764.nearCollinear_optimalMeanSIR_approx`,
   `Papers.arxiv_2607_10764.nearCollinear_optimalMeanSIR_sub_card_le`,
   `Papers.arxiv_2607_10764.nearCollinear_asymptotics_isBigO`.
+- `Papers.arxiv_2607_10764.nearCollinear_spatialCovarianceMatrix_expansion_harmonic`,
+  `Papers.arxiv_2607_10764.nearCollinear_optimalMeanSIR_harmonic_sandwich`,
+  `Papers.arxiv_2607_10764.nearCollinear_optimalMeanSIR_sub_card_harmonic_le`.
 
 ## Source correspondence
 
 Anchored to `_used_paper_TWC_FULL.tex`:
-- `\label{prop:asymp}`,
-  `\label{rem:fundamental-limit}` (Section III-E, lines 1892–1963): `invFresnelOsc`,
+- Proposition 5 and Remark 4 (Section III-E, lines 1892–1963): `invFresnelOsc`,
   `nearCollinearPerturbationMatrix`, `nearCollinearRemainderMatrix`,
   `nearCollinear_spatialCovarianceMatrix_expansion`, `nearCollinear_optimalMeanSIR_approx`,
-  `nearCollinear_optimalMeanSIR_sub_card_le`, `nearCollinear_asymptotics_isBigO`.
+  `nearCollinear_optimalMeanSIR_sub_card_le`, `nearCollinear_asymptotics_isBigO`, plus the
+  harmonic-number off-diagonal refinement `harmonicOffDiagSum` and
+  `nearCollinear_optimalMeanSIR_harmonic_sandwich`.
 
 ## Formalization Notes
 
 Incorporates the dimensionless inverse-Fresnel oscillation parameter
 `invFresnelOsc h_s k d_min L = h_s / (k * d_min * L)` and the vertical target-altitude standoff
 factor $(1 - h_t / h_s)^{-2}$ required by Proposition 5 (see `CollinearGeometry.lean` and
-`README.md#formalization-notes` §2).
+`README.md#formalization-notes` §2), and additionally provides the tightened harmonic-number bound
+replacing $M$ in the off-diagonal sum by $S_M = 2 H_{M-1} \le 2 (1 + \ln M)$.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2607_10764
 
@@ -84,7 +92,7 @@ private theorem steering_diag_collinear_ground {M : ℕ} (x_elem : Fin M → ℝ
 /-- Dimensionless inverse-Fresnel oscillation ratio $\eta_{\mathrm{osc}} = h_s / (k d_{\min} L)$. -/
 noncomputable def invFresnelOsc (h_s k d_min L : ℝ) : ℝ := h_s / (k * d_min * L)
 theorem invFresnelOsc_def (h_s k d_min L : ℝ) :
-    invFresnelOsc h_s k d_min L = h_s / (k * d_min * L) := rfl
+    invFresnelOsc h_s k d_min L = h_s / (k * d_min * L) := by rfl
 
 /-- Dimensionless first-order Hermitian perturbation matrix $\Delta \in \mathbb{C}^{M \times M}$
 with diagonal entries $-(L^2 / 3 + x_m^2) / h_s^2$ and off-diagonal entries $h_s^2 [R_g]_{m,n}$. -/
@@ -99,14 +107,14 @@ theorem nearCollinearPerturbationMatrix_def {M : ℕ} (x_elem : Fin M → ℝ) (
       if m = n then ((-((L ^ 2 / 3 + x_elem m ^ 2) / h_s ^ 2) : ℝ) : ℂ)
       else (h_s ^ 2 : ℂ) * spatialCovarianceMatrix
         (nearFieldSteeringVec (collinearElemPos x_elem h_s) k)
-        (groundLineMeasure L) (groundLineRegion L) m n := rfl
+        (groundLineMeasure L) (groundLineRegion L) m n := by rfl
 @[simp, grind =]
 theorem nearCollinearPerturbationMatrix_apply {M : ℕ} (x_elem : Fin M → ℝ) (h_s k L : ℝ)
     (m n : Fin M) : nearCollinearPerturbationMatrix x_elem h_s k L m n =
       if m = n then ((-((L ^ 2 / 3 + x_elem m ^ 2) / h_s ^ 2) : ℝ) : ℂ)
       else (h_s ^ 2 : ℂ) * spatialCovarianceMatrix
         (nearFieldSteeringVec (collinearElemPos x_elem h_s) k)
-        (groundLineMeasure L) (groundLineRegion L) m n := rfl
+        (groundLineMeasure L) (groundLineRegion L) m n := by rfl
 
 /-- Higher-order covariance remainder $E = R_g - h_s^{-2} I - h_s^{-2} \Delta$. -/
 noncomputable def nearCollinearRemainderMatrix {M : ℕ} (x_elem : Fin M → ℝ) (h_s k L : ℝ) :
@@ -120,7 +128,7 @@ theorem nearCollinearRemainderMatrix_def {M : ℕ} (x_elem : Fin M → ℝ) (h_s
       spatialCovarianceMatrix (nearFieldSteeringVec (collinearElemPos x_elem h_s) k)
         (groundLineMeasure L) (groundLineRegion L) -
         ((h_s ^ 2)⁻¹ : ℂ) • (1 : Matrix (Fin M) (Fin M) ℂ) -
-        ((h_s ^ 2)⁻¹ : ℂ) • nearCollinearPerturbationMatrix x_elem h_s k L := rfl
+        ((h_s ^ 2)⁻¹ : ℂ) • nearCollinearPerturbationMatrix x_elem h_s k L := by rfl
 @[simp, grind =]
 theorem nearCollinearRemainderMatrix_apply {M : ℕ} (x_elem : Fin M → ℝ) (h_s k L : ℝ)
     (m n : Fin M) : nearCollinearRemainderMatrix x_elem h_s k L m n =
@@ -272,12 +280,14 @@ private theorem ibp_weight_deriv_le {h_s d_min dx φ_p φ_pp r_m r_n σ_m σ_n :
   exact ((abs_add_le _ _).trans (add_le_add (abs_add_le _ _) le_rfl)).trans
     ((add_le_add (add_le_add ht1 ht2) ht3).trans_eq (by ring))
 
-private theorem offDiag_perturbation_entry_le {M : ℕ} {x_elem : Fin M → ℝ} {D L h_t h_s k d_min : ℝ}
-    (hh_s : 0 < h_s) (hk : 0 < k) (hd_pos : 0 < d_min) (hL : 0 < L)
-    (hxm : ∀ m, |x_elem m| ≤ D / 2) (hd_min : ∀ m n, m ≠ n → d_min ≤ |x_elem m - x_elem n|)
-    (heps_le : nearCollinearEps D L h_t h_s ≤ 1) {m n : Fin M} (hmn : m ≠ n) :
+private theorem offDiag_perturbation_entry_le_abs_diff {M : ℕ} {x_elem : Fin M → ℝ}
+    {D L h_t h_s k : ℝ} (hh_s : 0 < h_s) (hk : 0 < k) (hL : 0 < L)
+    (hxm : ∀ m, |x_elem m| ≤ D / 2) (heps_le : nearCollinearEps D L h_t h_s ≤ 1)
+    {m n : Fin M} (hmn : m ≠ n) (hdx_pos : 0 < |x_elem m - x_elem n|) :
     ‖nearCollinearPerturbationMatrix x_elem h_s k L m n‖ ≤
-      216 * invFresnelOsc h_s k d_min L := by
+      216 * invFresnelOsc h_s k |x_elem m - x_elem n| L := by
+  let d_min := |x_elem m - x_elem n|
+  have hd_pos : 0 < d_min := hdx_pos
   have hbounds := div_le_nearCollinearEps D L h_t h_s
   have hL_le_hs := (div_le_one hh_s).mp (hbounds.2.1.trans heps_le)
   have hD_le_hs := (div_le_one hh_s).mp (hbounds.1.trans heps_le)
@@ -297,7 +307,7 @@ private theorem offDiag_perturbation_entry_le {M : ℕ} {x_elem : Fin M → ℝ}
     have h1 := hσ_lip_lower (x - x_elem m) (hx_mem m) (x - x_elem n) (hx_mem n)
     rw [show (x - x_elem m) - (x - x_elem n) = -(x_elem m - x_elem n) by ring, abs_neg,
       inv_mul_eq_div] at h1
-    exact ⟨h1, (div_le_div_of_nonneg_right (hd_min m n hmn) (by positivity)).trans h1⟩
+    exact ⟨h1, h1⟩
   let w (x : ℝ) := φ' x * r_f m x * r_f n x
   let w' (x : ℝ) := φ'' x * r_f m x * r_f n x +
     φ' x * (σ (x - x_elem m) * r_f n x + r_f m x * σ (x - x_elem n))
@@ -371,7 +381,7 @@ private theorem offDiag_perturbation_entry_le {M : ℕ} {x_elem : Fin M → ℝ}
       have h := hσ'_lip (x - x_elem m) (x - x_elem n)
       rwa [show (x - x_elem m) - (x - x_elem n) = x_elem n - x_elem m by ring,
         abs_sub_comm (x_elem n) (x_elem m)] at h
-    exact ibp_weight_deriv_le hh_s hd_pos (hd_min m n hmn) (hφ'_lower x hxIcc).1
+    exact ibp_weight_deriv_le hh_s hd_pos le_rfl (hφ'_lower x hxIcc).1
       (hφ'_lower x hxIcc).2 hc1 (hr_ge m x) (hr_ge n x) (hσ_abs _) (hσ_abs _)
   have hbnd : ∀ x ∈ Icc (-L) L, ‖u x * v x‖ ≤ 8 / (d_min * h_s) := fun x hx ↦ by
     rw [norm_mul, Complex.norm_exp_ofReal_mul_I (k * φ x), mul_one]; dsimp [u]
@@ -394,6 +404,18 @@ private theorem offDiag_perturbation_entry_le {M : ℕ} {x_elem : Fin M → ℝ}
   exact (mul_le_mul_of_nonneg_left (mul_le_mul_of_nonneg_left
     (mul_le_mul_of_nonneg_left hibp_norm (by positivity)) (by positivity)) (by positivity)).trans_eq
       (by rw [invFresnelOsc_def]; field_simp [hh_s.ne', hk.ne', hd_pos.ne', hL.ne']; ring)
+
+private theorem offDiag_perturbation_entry_le {M : ℕ} {x_elem : Fin M → ℝ} {D L h_t h_s k d_min : ℝ}
+    (hh_s : 0 < h_s) (hk : 0 < k) (hd_pos : 0 < d_min) (hL : 0 < L)
+    (hxm : ∀ m, |x_elem m| ≤ D / 2) (hd_min : ∀ m n, m ≠ n → d_min ≤ |x_elem m - x_elem n|)
+    (heps_le : nearCollinearEps D L h_t h_s ≤ 1) {m n : Fin M} (hmn : m ≠ n) :
+    ‖nearCollinearPerturbationMatrix x_elem h_s k L m n‖ ≤
+      216 * invFresnelOsc h_s k d_min L := by
+  have hdx := hd_min m n hmn
+  refine (offDiag_perturbation_entry_le_abs_diff hh_s hk hL hxm heps_le hmn
+    (hd_pos.trans_le hdx)).trans ?_
+  rw [invFresnelOsc_def, invFresnelOsc_def]
+  gcongr
 
 /-- Quantitative near-collinear covariance expansion
 $R_g = h_s^{-2} I + h_s^{-2} \Delta + E$ with Hermitian $\Delta, E$,
@@ -572,26 +594,23 @@ private theorem target_vecNormSq_approx {M : ℕ} {x_elem : Fin M → ℝ} {D L 
   exact (Finset.sum_le_sum fun m _ ↦ (hcomp m).2).trans_eq
     (by rw [Finset.sum_const, Finset.card_univ, Fintype.card_fin, nsmul_eq_mul]; ring)
 
-/-- Quantitative near-collinear optimal mean-SIR bound retaining the exact vertical standoff factor
-$(1 - h_t / h_s)^{-2}$: whenever
-$\frac{7}{12} \varepsilon^2 + 216 M \frac{h_s}{k d_{\min} L} + \frac{81}{16} \varepsilon^4 \le
-\frac{1}{2}$, one has $R_g \succ 0$ and
-$\left|\rho^\star - \frac{M}{(1 - h_t / h_s)^2}\right| \le
-M \left(94 \varepsilon^2 + 3024 M \frac{h_s}{k d_{\min} L}\right)$. -/
-theorem nearCollinear_optimalMeanSIR_approx {M : ℕ} {x_elem : Fin M → ℝ}
-    {D L h_t h_s k d_min : ℝ} (hh_s : 0 < h_s) (hk : 0 < k) (hd_pos : 0 < d_min) (hL : 0 < L)
-    (hxm : ∀ m, |x_elem m| ≤ D / 2) (hd_min : ∀ m n, m ≠ n → d_min ≤ |x_elem m - x_elem n|)
+private theorem nearCollinear_optimalMeanSIR_approx_core {M : ℕ} {x_elem : Fin M → ℝ}
+    {D L h_t h_s k d_min offDiag : ℝ} (hh_s : 0 < h_s) (hk : 0 < k) (hd_pos : 0 < d_min)
+    (hL : 0 < L) (hxm : ∀ m, |x_elem m| ≤ D / 2)
+    (hd_min : ∀ m n, m ≠ n → d_min ≤ |x_elem m - x_elem n|) (hoff_nn : 0 ≤ offDiag)
     (hδ : (7 / 12) * nearCollinearEps D L h_t h_s ^ 2 +
-      216 * (M : ℝ) * invFresnelOsc h_s k d_min L +
-      (81 / 16) * nearCollinearEps D L h_t h_s ^ 4 ≤ 1 / 2) :
-    let p := collinearElemPos x_elem h_s
-    let a := nearFieldSteeringVec p k
+      216 * offDiag * invFresnelOsc h_s k d_min L +
+      (81 / 16) * nearCollinearEps D L h_t h_s ^ 4 ≤ 1 / 2)
+    (hΔ_bd : nearCollinearEps D L h_t h_s ≤ 1 →
+      ‖nearCollinearPerturbationMatrix x_elem h_s k L‖ ≤
+        (7 / 12) * nearCollinearEps D L h_t h_s ^ 2 +
+          216 * offDiag * invFresnelOsc h_s k d_min L) :
+    let p := collinearElemPos x_elem h_s; let a := nearFieldSteeringVec p k
     let Rg := spatialCovarianceMatrix a (groundLineMeasure L) (groundLineRegion L)
-    let a_t := a (nadirTargetPt h_t)
-    let ε := nearCollinearEps D L h_t h_s
+    let a_t := a (nadirTargetPt h_t); let ε := nearCollinearEps D L h_t h_s
     Rg.PosDef ∧
       |optimalMeanSIR a_t Rg - (M : ℝ) / (1 - h_t / h_s) ^ 2| ≤
-        (M : ℝ) * (94 * ε ^ 2 + 3024 * (M : ℝ) * invFresnelOsc h_s k d_min L) := by
+        (M : ℝ) * (94 * ε ^ 2 + 3024 * offDiag * invFresnelOsc h_s k d_min L) := by
   intro p a Rg a_t ε
   have hbounds := div_le_nearCollinearEps D L h_t h_s
   have heps_pos := (div_pos hL hh_s).trans_le hbounds.2.1
@@ -599,9 +618,10 @@ theorem nearCollinear_optimalMeanSIR_approx {M : ℕ} {x_elem : Fin M → ℝ}
   obtain ⟨heps_lt, h1η, _⟩ :=
     eps_and_standoff_bounds ((le_add_of_nonneg_left (by positivity)).trans hδ)
   have heps_le1 : ε ≤ 1 := heps_lt.trans (by norm_num)
-  obtain ⟨hdecomp, _, _, hΔ_le, hE_le⟩ :=
+  obtain ⟨hdecomp, _, _, _, hE_le⟩ :=
     nearCollinear_spatialCovarianceMatrix_expansion hh_s hk hd_pos hL hxm hd_min heps_le1
-  set δ := (7 / 12) * ε ^ 2 + 216 * (M : ℝ) * invFresnelOsc h_s k d_min L + (81 / 16) * ε ^ 4
+  have hΔ_le := hΔ_bd heps_le1
+  set δ := (7 / 12) * ε ^ 2 + 216 * offDiag * invFresnelOsc h_s k d_min L + (81 / 16) * ε ^ 4
   set S : Matrix (Fin M) (Fin M) ℂ := (h_s ^ 2 : ℂ) • Rg
   have hS_H : S.IsHermitian := by
     rw [Matrix.IsHermitian, conjTranspose_smul,
@@ -675,15 +695,15 @@ theorem nearCollinear_optimalMeanSIR_approx {M : ℕ} {x_elem : Fin M → ℝ}
   have hinv_p4 : 1 / (4 * (1 - η) ^ 4) ≤ 10 := (div_le_div_of_nonneg_left zero_le_one (by norm_num)
     (mul_le_mul_of_nonneg_left (pow_le_pow_left₀ (by norm_num) h1η 4) (by norm_num))).trans
     (by norm_num)
-  have hδ_le : δ ≤ 6 * ε ^ 2 + 216 * (M : ℝ) * invFresnelOsc h_s k d_min L := by
+  have hδ_le : δ ≤ 6 * ε ^ 2 + 216 * offDiag * invFresnelOsc h_s k d_min L := by
     have hc1 : (81 / 16 : ℝ) * ε ^ 4 ≤ (81 / 16) * ε ^ 2 := mul_le_mul_of_nonneg_left
       (pow_le_pow_of_le_one heps_pos.le heps_le1 (by norm_num)) (by norm_num)
     have hc2 : (7 / 12 : ℝ) * ε ^ 2 + (81 / 16) * ε ^ 2 ≤ 6 * ε ^ 2 :=
       (le_of_eq (show (7 / 12 : ℝ) * ε ^ 2 + (81 / 16) * ε ^ 2 = (271 / 48) * ε ^ 2 by ring)).trans
         (mul_le_mul_of_nonneg_right (by norm_num) (sq_nonneg ε))
     calc δ = ((7 / 12 : ℝ) * ε ^ 2 + (81 / 16) * ε ^ 4) +
-            216 * (M : ℝ) * invFresnelOsc h_s k d_min L := by dsimp [δ]; ring
-      _ ≤ 6 * ε ^ 2 + 216 * (M : ℝ) * invFresnelOsc h_s k d_min L :=
+            216 * offDiag * invFresnelOsc h_s k d_min L := by dsimp [δ]; ring
+      _ ≤ 6 * ε ^ 2 + 216 * offDiag * invFresnelOsc h_s k d_min L :=
           add_le_add ((add_le_add le_rfl hc1).trans hc2) le_rfl
   have hδ_nn : 0 ≤ δ := by dsimp [δ]; positivity
   have htri : |optimalMeanSIR a_t Rg - (M : ℝ) / (1 - η) ^ 2| ≤
@@ -693,7 +713,7 @@ theorem nearCollinear_optimalMeanSIR_approx {M : ℕ} {x_elem : Fin M → ℝ}
       (optimalMeanSIR a_t Rg - h_s ^ 2 * vecNormSq a_t) +
         (h_s ^ 2 * vecNormSq a_t - (M : ℝ) / (1 - η) ^ 2) by ring]; exact abs_add_le _ _
   have hpart1 : |optimalMeanSIR a_t Rg - h_s ^ 2 * vecNormSq a_t| ≤
-      14 * (M : ℝ) * (6 * ε ^ 2 + 216 * (M : ℝ) * invFresnelOsc h_s k d_min L) := by
+      14 * (M : ℝ) * (6 * ε ^ 2 + 216 * offDiag * invFresnelOsc h_s k d_min L) := by
     calc |optimalMeanSIR a_t Rg - h_s ^ 2 * vecNormSq a_t|
         ≤ 2 * δ * (h_s ^ 2 * vecNormSq a_t) := hquad_err
       _ ≤ 2 * δ * ((M : ℝ) * (1 / (1 - η) ^ 2)) :=
@@ -701,7 +721,7 @@ theorem nearCollinear_optimalMeanSIR_approx {M : ℕ} {x_elem : Fin M → ℝ}
       _ ≤ 2 * δ * ((M : ℝ) * 7) := mul_le_mul_of_nonneg_left
           (mul_le_mul_of_nonneg_left hinv_sq (Nat.cast_nonneg M)) (by positivity)
       _ = 14 * (M : ℝ) * δ := by ring
-      _ ≤ 14 * (M : ℝ) * (6 * ε ^ 2 + 216 * (M : ℝ) * invFresnelOsc h_s k d_min L) :=
+      _ ≤ 14 * (M : ℝ) * (6 * ε ^ 2 + 216 * offDiag * invFresnelOsc h_s k d_min L) :=
           mul_le_mul_of_nonneg_left hδ_le (by positivity)
   have hpart2 : |h_s ^ 2 * vecNormSq a_t - (M : ℝ) / (1 - η) ^ 2| ≤ 10 * (M : ℝ) * ε ^ 2 := by
     calc |h_s ^ 2 * vecNormSq a_t - (M : ℝ) / (1 - η) ^ 2|
@@ -709,6 +729,67 @@ theorem nearCollinear_optimalMeanSIR_approx {M : ℕ} {x_elem : Fin M → ℝ}
       _ ≤ (M : ℝ) * ε ^ 2 * 10 := mul_le_mul_of_nonneg_left hinv_p4 (by positivity)
       _ = 10 * (M : ℝ) * ε ^ 2 := by ring
   exact (htri.trans (add_le_add hpart1 hpart2)).trans_eq (by ring)
+
+private theorem nearCollinear_optimalMeanSIR_sub_card_of_approx {M : ℕ} {x_elem : Fin M → ℝ}
+    {D L h_t h_s k d_min c_t c_osc offDiag : ℝ} (hh_s : 0 < h_s) (hk : 0 < k)
+    (hd_pos : 0 < d_min) (hL : 0 < L) (hoff_nn : 0 ≤ offDiag)
+    (hδ : (7 / 12) * nearCollinearEps D L h_t h_s ^ 2 +
+      216 * offDiag * invFresnelOsc h_s k d_min L +
+      (81 / 16) * nearCollinearEps D L h_t h_s ^ 4 ≤ 1 / 2)
+    (hht_le : |h_t / h_s| ≤ c_t * nearCollinearEps D L h_t h_s ^ 2)
+    (hosc_le : invFresnelOsc h_s k d_min L ≤ c_osc * nearCollinearEps D L h_t h_s ^ 2)
+    (happrox :
+      let p := collinearElemPos x_elem h_s; let a := nearFieldSteeringVec p k
+      let Rg := spatialCovarianceMatrix a (groundLineMeasure L) (groundLineRegion L)
+      let a_t := a (nadirTargetPt h_t); let ε := nearCollinearEps D L h_t h_s
+      Rg.PosDef ∧
+        |optimalMeanSIR a_t Rg - (M : ℝ) / (1 - h_t / h_s) ^ 2| ≤
+          (M : ℝ) * (94 * ε ^ 2 + 3024 * offDiag * invFresnelOsc h_s k d_min L)) :
+    let p := collinearElemPos x_elem h_s; let a := nearFieldSteeringVec p k
+    let Rg := spatialCovarianceMatrix a (groundLineMeasure L) (groundLineRegion L)
+    let a_t := a (nadirTargetPt h_t); let ε := nearCollinearEps D L h_t h_s
+    Rg.PosDef ∧
+      |optimalMeanSIR a_t Rg - (M : ℝ)| ≤
+        (M : ℝ) * (94 + 9 * c_t + 3024 * offDiag * c_osc) * ε ^ 2 := by
+  intro p a Rg a_t ε
+  have hosc_nn : 0 ≤ invFresnelOsc h_s k d_min L := by rw [invFresnelOsc_def]; positivity
+  obtain ⟨_, _, hstandoff⟩ :=
+    eps_and_standoff_bounds ((le_add_of_nonneg_left (by positivity)).trans hδ)
+  have htri : |optimalMeanSIR a_t Rg - (M : ℝ)| ≤
+      |optimalMeanSIR a_t Rg - (M : ℝ) / (1 - h_t / h_s) ^ 2| +
+        (M : ℝ) * |1 / (1 - h_t / h_s) ^ 2 - 1| := by
+    rw [show optimalMeanSIR a_t Rg - (M : ℝ) =
+      (optimalMeanSIR a_t Rg - (M : ℝ) / (1 - h_t / h_s) ^ 2) +
+        (M : ℝ) * (1 / (1 - h_t / h_s) ^ 2 - 1) by ring]
+    refine (abs_add_le _ _).trans_eq ?_; congr 1; rw [abs_mul, abs_of_nonneg (Nat.cast_nonneg M)]
+  exact ⟨happrox.1, (htri.trans (add_le_add (happrox.2.trans (mul_le_mul_of_nonneg_left
+    (add_le_add le_rfl (mul_le_mul_of_nonneg_left hosc_le (by positivity))) (Nat.cast_nonneg M)))
+    (mul_le_mul_of_nonneg_left (hstandoff.trans (mul_le_mul_of_nonneg_left hht_le (by norm_num)))
+      (Nat.cast_nonneg M)))).trans_eq (by ring)⟩
+
+/-- Quantitative near-collinear optimal mean-SIR bound retaining the exact vertical standoff factor
+$(1 - h_t / h_s)^{-2}$: whenever
+$\frac{7}{12} \varepsilon^2 + 216 M \frac{h_s}{k d_{\min} L} + \frac{81}{16} \varepsilon^4 \le
+\frac{1}{2}$, one has $R_g \succ 0$ and
+$\left|\rho^\star - \frac{M}{(1 - h_t / h_s)^2}\right| \le
+M \left(94 \varepsilon^2 + 3024 M \frac{h_s}{k d_{\min} L}\right)$. -/
+theorem nearCollinear_optimalMeanSIR_approx {M : ℕ} {x_elem : Fin M → ℝ}
+    {D L h_t h_s k d_min : ℝ} (hh_s : 0 < h_s) (hk : 0 < k) (hd_pos : 0 < d_min) (hL : 0 < L)
+    (hxm : ∀ m, |x_elem m| ≤ D / 2) (hd_min : ∀ m n, m ≠ n → d_min ≤ |x_elem m - x_elem n|)
+    (hδ : (7 / 12) * nearCollinearEps D L h_t h_s ^ 2 +
+      216 * (M : ℝ) * invFresnelOsc h_s k d_min L +
+      (81 / 16) * nearCollinearEps D L h_t h_s ^ 4 ≤ 1 / 2) :
+    let p := collinearElemPos x_elem h_s
+    let a := nearFieldSteeringVec p k
+    let Rg := spatialCovarianceMatrix a (groundLineMeasure L) (groundLineRegion L)
+    let a_t := a (nadirTargetPt h_t)
+    let ε := nearCollinearEps D L h_t h_s
+    Rg.PosDef ∧
+      |optimalMeanSIR a_t Rg - (M : ℝ) / (1 - h_t / h_s) ^ 2| ≤
+        (M : ℝ) * (94 * ε ^ 2 + 3024 * (M : ℝ) * invFresnelOsc h_s k d_min L) :=
+  nearCollinear_optimalMeanSIR_approx_core hh_s hk hd_pos hL hxm hd_min (Nat.cast_nonneg M) hδ
+    fun heps ↦ (nearCollinear_spatialCovarianceMatrix_expansion hh_s hk hd_pos hL hxm hd_min
+      heps).2.2.2.1
 
 /-- Quantitative $\mathcal{O}(\varepsilon^2)$ convergence of $\rho^\star$ to the platform count $M$
 when $|h_t / h_s| \le c_t \varepsilon^2$ and $\mathrm{invFresnelOsc} \le c_{\mathrm{osc}}
@@ -729,23 +810,9 @@ theorem nearCollinear_optimalMeanSIR_sub_card_le {M : ℕ} {x_elem : Fin M → �
     let ε := nearCollinearEps D L h_t h_s
     Rg.PosDef ∧
       |optimalMeanSIR a_t Rg - (M : ℝ)| ≤
-        (M : ℝ) * (94 + 9 * c_t + 3024 * (M : ℝ) * c_osc) * ε ^ 2 := by
-  intro p a Rg a_t ε
-  obtain ⟨hPD, happrox⟩ := nearCollinear_optimalMeanSIR_approx hh_s hk hd_pos hL hxm hd_min hδ
-  have hosc_nn : 0 ≤ invFresnelOsc h_s k d_min L := by rw [invFresnelOsc_def]; positivity
-  obtain ⟨_, _, hstandoff⟩ :=
-    eps_and_standoff_bounds ((le_add_of_nonneg_left (by positivity)).trans hδ)
-  have htri : |optimalMeanSIR a_t Rg - (M : ℝ)| ≤
-      |optimalMeanSIR a_t Rg - (M : ℝ) / (1 - h_t / h_s) ^ 2| +
-        (M : ℝ) * |1 / (1 - h_t / h_s) ^ 2 - 1| := by
-    rw [show optimalMeanSIR a_t Rg - (M : ℝ) =
-      (optimalMeanSIR a_t Rg - (M : ℝ) / (1 - h_t / h_s) ^ 2) +
-        (M : ℝ) * (1 / (1 - h_t / h_s) ^ 2 - 1) by ring]
-    refine (abs_add_le _ _).trans_eq ?_; congr 1; rw [abs_mul, abs_of_nonneg (Nat.cast_nonneg M)]
-  exact ⟨hPD, (htri.trans (add_le_add (happrox.trans (mul_le_mul_of_nonneg_left (add_le_add le_rfl
-    (mul_le_mul_of_nonneg_left hosc_le (by positivity))) (Nat.cast_nonneg M)))
-    (mul_le_mul_of_nonneg_left (hstandoff.trans (mul_le_mul_of_nonneg_left hht_le (by norm_num)))
-      (Nat.cast_nonneg M)))).trans_eq (by ring)⟩
+        (M : ℝ) * (94 + 9 * c_t + 3024 * (M : ℝ) * c_osc) * ε ^ 2 :=
+  nearCollinear_optimalMeanSIR_sub_card_of_approx hh_s hk hd_pos hL (Nat.cast_nonneg M) hδ hht_le
+    hosc_le (nearCollinear_optimalMeanSIR_approx hh_s hk hd_pos hL hxm hd_min hδ)
 
 /-- High-frequency near-collinear `IsBigO` asymptotic corollary as $s \to 0^+$ along any parameter
 family satisfying $\varepsilon(s) = \mathcal{O}(s)$ and
@@ -823,5 +890,381 @@ theorem nearCollinear_asymptotics_isBigO {M : ℕ} (x_elem : ℝ → Fin M → �
     exact (mul_le_mul_of_nonneg_left (hs.2.2.trans (mul_le_mul_of_nonneg_left hη_le (by norm_num)))
       (Nat.cast_nonneg M)).trans_eq (by ring))
   simpa only [sub_add_sub_cancel] using hbigO_standoff.add hbigO_shift
+
+/-! ### 4. Harmonic-Number Off-Diagonal Refinement and Sandwich Bounds -/
+
+/-- Twice the $(M - 1)$-th harmonic number $S_M = 2 H_{M - 1} = 2 \sum_{j=1}^{M-1} \frac{1}{j}$
+governing ordered off-diagonal Fresnel interference sums across $M$ elements. -/
+noncomputable def harmonicOffDiagSum (M : ℕ) : ℝ := 2 * (harmonic (M - 1) : ℝ)
+
+theorem harmonicOffDiagSum_def (M : ℕ) :
+    harmonicOffDiagSum M = 2 * (harmonic (M - 1) : ℝ) := by rfl
+
+private theorem harmonic_nonneg_rat (n : ℕ) : 0 ≤ harmonic n := by
+  induction n with
+  | zero => simp [harmonic_zero]
+  | succ k ih => rw [harmonic_succ]; exact add_nonneg ih (by positivity)
+
+/-- `harmonicOffDiagSum M` is non-negative for every `M : ℕ`. -/
+theorem harmonicOffDiagSum_nonneg (M : ℕ) : 0 ≤ harmonicOffDiagSum M := by
+  rw [harmonicOffDiagSum_def]
+  exact mul_nonneg zero_le_two (Rat.cast_nonneg.mpr (harmonic_nonneg_rat (M - 1)))
+
+/-- Logarithmic upper bound $S_M \le 2 (1 + \ln M)$ for every $M \ge 1$. -/
+theorem harmonicOffDiagSum_le (M : ℕ) [NeZero M] :
+    harmonicOffDiagSum M ≤ 2 * (1 + Real.log M) := by
+  rw [harmonicOffDiagSum_def]
+  have hM : 1 ≤ M := Nat.pos_of_ne_zero (NeZero.ne M)
+  refine mul_le_mul_of_nonneg_left ?_ zero_le_two
+  rcases eq_or_lt_of_le hM with rfl | hM2
+  · simp [harmonic_zero, Real.log_one]
+  · have h1 := harmonic_le_one_add_log (M - 1)
+    have hlog : Real.log ((M - 1 : ℕ) : ℝ) ≤ Real.log (M : ℝ) := by
+      refine Real.log_le_log ?_ (by exact_mod_cast Nat.sub_le M 1)
+      exact Nat.cast_pos.mpr (Nat.sub_pos_of_lt hM2)
+    linarith
+
+private theorem l2_opNorm_le_row_sum_of_isHermitian {M : ℕ} {A : Matrix (Fin M) (Fin M) ℂ}
+    (hA : A.IsHermitian) {B : ℝ} (hB : 0 ≤ B)
+    (hrow : ∀ m : Fin M, ∑ n : Fin M, ‖A m n‖ ≤ B) : ‖A‖ ≤ B := by
+  rw [← Matrix.l2_opNorm_toEuclideanCLM]
+  refine (Matrix.toEuclideanCLM (n := Fin M) (𝕜 := ℂ) A).opNorm_le_bound hB fun x ↦ ?_
+  refine (sq_le_sq₀ (norm_nonneg _) (mul_nonneg hB (norm_nonneg _))).mp ?_
+  rw [mul_pow, EuclideanSpace.norm_sq_eq, EuclideanSpace.norm_sq_eq]
+  have hrow_sq : ∀ m : Fin M, ‖(Matrix.toEuclideanCLM (n := Fin M) (𝕜 := ℂ) A x).ofLp m‖ ^ 2 ≤
+      B * ∑ n : Fin M, ‖A m n‖ * ‖x.ofLp n‖ ^ 2 := fun m ↦ by
+    have hmul : (Matrix.toEuclideanCLM (n := Fin M) (𝕜 := ℂ) A x).ofLp m =
+        ∑ n : Fin M, A m n * x.ofLp n := by
+      simp [Matrix.ofLp_toEuclideanCLM, Matrix.mulVec, dotProduct]
+    have h1 : ‖∑ n : Fin M, A m n * x.ofLp n‖ ≤
+        ∑ n : Fin M, Real.sqrt ‖A m n‖ * (Real.sqrt ‖A m n‖ * ‖x.ofLp n‖) := by
+      refine (norm_sum_le _ _).trans (Finset.sum_le_sum fun n _ ↦ ?_)
+      rw [norm_mul, ← mul_assoc, Real.mul_self_sqrt (norm_nonneg _)]
+    have h2 : (∑ n : Fin M, Real.sqrt ‖A m n‖ * (Real.sqrt ‖A m n‖ * ‖x.ofLp n‖)) ^ 2 ≤
+        (∑ n : Fin M, Real.sqrt ‖A m n‖ ^ 2) *
+          ∑ n : Fin M, (Real.sqrt ‖A m n‖ * ‖x.ofLp n‖) ^ 2 :=
+      Finset.sum_mul_sq_le_sq_mul_sq Finset.univ _ _
+    have h3 : (∑ n : Fin M, Real.sqrt ‖A m n‖ ^ 2) = ∑ n : Fin M, ‖A m n‖ :=
+      Finset.sum_congr rfl fun n _ ↦ Real.sq_sqrt (norm_nonneg _)
+    have h4 : (∑ n : Fin M, (Real.sqrt ‖A m n‖ * ‖x.ofLp n‖) ^ 2) =
+        ∑ n : Fin M, ‖A m n‖ * ‖x.ofLp n‖ ^ 2 :=
+      Finset.sum_congr rfl fun n _ ↦ by rw [mul_pow, Real.sq_sqrt (norm_nonneg _)]
+    rw [hmul]
+    calc ‖∑ n : Fin M, A m n * x.ofLp n‖ ^ 2
+        ≤ (∑ n : Fin M, Real.sqrt ‖A m n‖ * (Real.sqrt ‖A m n‖ * ‖x.ofLp n‖)) ^ 2 :=
+          pow_le_pow_left₀ (norm_nonneg _) h1 2
+      _ ≤ (∑ n : Fin M, ‖A m n‖) * ∑ n : Fin M, ‖A m n‖ * ‖x.ofLp n‖ ^ 2 := by
+          simpa only [h3, h4] using h2
+      _ ≤ B * ∑ n : Fin M, ‖A m n‖ * ‖x.ofLp n‖ ^ 2 :=
+          mul_le_mul_of_nonneg_right (hrow m)
+            (Finset.sum_nonneg fun _ _ ↦ mul_nonneg (norm_nonneg _) (sq_nonneg _))
+  calc ∑ m : Fin M, ‖(Matrix.toEuclideanCLM (n := Fin M) (𝕜 := ℂ) A x).ofLp m‖ ^ 2
+      ≤ ∑ m : Fin M, B * ∑ n : Fin M, ‖A m n‖ * ‖x.ofLp n‖ ^ 2 :=
+        Finset.sum_le_sum fun m _ ↦ hrow_sq m
+    _ = B * ∑ n : Fin M, (∑ m : Fin M, ‖A m n‖) * ‖x.ofLp n‖ ^ 2 := by
+        rw [← Finset.mul_sum]; congr 1; rw [Finset.sum_comm]
+        refine Finset.sum_congr rfl fun n _ ↦ by rw [Finset.sum_mul]
+    _ ≤ B * ∑ n : Fin M, B * ‖x.ofLp n‖ ^ 2 := by
+        refine mul_le_mul_of_nonneg_left (Finset.sum_le_sum fun n _ ↦ ?_) hB
+        have hcol : ∑ m : Fin M, ‖A m n‖ = ∑ m : Fin M, ‖A n m‖ := by
+          refine Finset.sum_congr rfl fun m _ ↦ ?_
+          have hnm : star (A n m) = A m n := congrArg (· m n) hA.eq
+          rw [← hnm, norm_star]
+        rw [hcol]
+        exact mul_le_mul_of_nonneg_right (hrow n) (sq_nonneg _)
+    _ = B ^ 2 * ∑ n : Fin M, ‖x.ofLp n‖ ^ 2 := by
+        rw [← Finset.mul_sum]; ring
+
+private theorem harmonic_mono {a b : ℕ} (hab : a ≤ b) : harmonic a ≤ harmonic b := by
+  induction hab with
+  | refl => exact le_rfl
+  | @step c _ ih =>
+    refine ih.trans ?_
+    rw [harmonic_succ]
+    exact le_add_of_nonneg_right (by positivity)
+
+private theorem max_sub_ge_card_mul_of_separated {M : ℕ} {y : Fin M → ℝ} {y₀ d_min : ℝ}
+    (_hd_pos : 0 < d_min) :
+    ∀ S : Finset (Fin M), S.Nonempty → (∀ n ∈ S, y₀ + d_min ≤ y n) →
+      (∀ i ∈ S, ∀ j ∈ S, i ≠ j → d_min ≤ |y i - y j|) →
+      ∃ n_max ∈ S, (∀ n ∈ S, y n ≤ y n_max) ∧ y₀ + (S.card : ℝ) * d_min ≤ y n_max := by
+  have hmain : ∀ k : ℕ, ∀ S : Finset (Fin M), S.card = k → S.Nonempty →
+      (∀ n ∈ S, y₀ + d_min ≤ y n) →
+      (∀ i ∈ S, ∀ j ∈ S, i ≠ j → d_min ≤ |y i - y j|) →
+      ∃ n_max ∈ S, (∀ n ∈ S, y n ≤ y n_max) ∧ y₀ + (S.card : ℝ) * d_min ≤ y n_max := by
+    intro k
+    induction k using Nat.strong_induction_on with
+    | ind k ih =>
+      intro S hcard hS hy₀ hsep
+      obtain ⟨n_max, hn_mem, hn_max⟩ := Finset.exists_max_image S y hS
+      refine ⟨n_max, hn_mem, hn_max, ?_⟩
+      rcases Nat.eq_or_lt_of_le (Finset.card_pos.mpr hS) with hk1 | hk2
+      · rw [← hk1, Nat.cast_one, one_mul]; exact hy₀ n_max hn_mem
+      · let S' := S.erase n_max
+        have hS'_ne : S'.Nonempty := by
+          rw [← Finset.card_pos, Finset.card_erase_of_mem hn_mem]; omega
+        have hS'_lt : S'.card < k := by
+          dsimp only [S']
+          rw [Finset.card_erase_of_mem hn_mem, hcard]
+          have : 0 < k := by rw [← hcard]; exact Finset.card_pos.mpr hS
+          omega
+        obtain ⟨n'_max, hn'_mem, _, hn'_ge⟩ := ih S'.card hS'_lt S' rfl hS'_ne
+          (fun n hn ↦ hy₀ n (Finset.mem_of_mem_erase hn))
+          (fun i hi j hj hij ↦
+            hsep i (Finset.mem_of_mem_erase hi) j (Finset.mem_of_mem_erase hj) hij)
+        have hne : n_max ≠ n'_max := (Finset.ne_of_mem_erase hn'_mem).symm
+        have hle : y n'_max ≤ y n_max := hn_max n'_max (Finset.erase_subset _ _ hn'_mem)
+        have hgap : d_min ≤ y n_max - y n'_max := by
+          have h := hsep n_max hn_mem n'_max (Finset.mem_of_mem_erase hn'_mem) hne
+          rwa [abs_of_nonneg (sub_nonneg.mpr hle)] at h
+        have hcard_eq : (S.card : ℝ) = (S'.card : ℝ) + 1 := by
+          have h1 : S'.card + 1 = S.card := by
+            rw [Finset.card_erase_of_mem hn_mem]; have := Finset.card_pos.mpr hS; omega
+          exact_mod_cast h1.symm
+        rw [hcard_eq]
+        linarith
+  exact fun S hS hy₀ hsep ↦ hmain S.card S rfl hS hy₀ hsep
+
+private theorem sum_inv_sub_le_harmonic_on {M : ℕ} {y : Fin M → ℝ} {y₀ d_min : ℝ}
+    (hd_pos : 0 < d_min) :
+    ∀ S : Finset (Fin M), (∀ n ∈ S, y₀ + d_min ≤ y n) →
+      (∀ i ∈ S, ∀ j ∈ S, i ≠ j → d_min ≤ |y i - y j|) →
+      ∑ n ∈ S, (y n - y₀)⁻¹ ≤ (harmonic S.card : ℝ) * d_min⁻¹ := by
+  have hmain : ∀ k : ℕ, ∀ S : Finset (Fin M), S.card = k →
+      (∀ n ∈ S, y₀ + d_min ≤ y n) →
+      (∀ i ∈ S, ∀ j ∈ S, i ≠ j → d_min ≤ |y i - y j|) →
+      ∑ n ∈ S, (y n - y₀)⁻¹ ≤ (harmonic S.card : ℝ) * d_min⁻¹ := by
+    intro k
+    induction k using Nat.strong_induction_on with
+    | ind k ih =>
+      intro S hcard hy₀ hsep
+      rcases S.eq_empty_or_nonempty with rfl | hS
+      · simp [harmonic_zero]
+      · obtain ⟨n_max, hn_mem, _, hn_ge⟩ :=
+          max_sub_ge_card_mul_of_separated hd_pos S hS hy₀ hsep
+        let S' := S.erase n_max
+        have hS'_lt : S'.card < k := by
+          dsimp only [S']
+          rw [Finset.card_erase_of_mem hn_mem, hcard]
+          have : 0 < k := by rw [← hcard]; exact Finset.card_pos.mpr hS
+          omega
+        have hih := ih S'.card hS'_lt S' rfl
+          (fun n hn ↦ hy₀ n (Finset.mem_of_mem_erase hn))
+          (fun i hi j hj hij ↦
+            hsep i (Finset.mem_of_mem_erase hi) j (Finset.mem_of_mem_erase hj) hij)
+        have hterm : (y n_max - y₀)⁻¹ ≤ ((S.card : ℝ)⁻¹) * d_min⁻¹ := by
+          have hpos_card : (0 : ℝ) < (S.card : ℝ) := Nat.cast_pos.mpr (Finset.card_pos.mpr hS)
+          have hmul : (S.card : ℝ) * d_min ≤ y n_max - y₀ := by linarith
+          calc (y n_max - y₀)⁻¹ ≤ ((S.card : ℝ) * d_min)⁻¹ := inv_anti₀ (by positivity) hmul
+            _ = ((S.card : ℝ)⁻¹) * d_min⁻¹ := by rw [mul_inv]
+        have hcard_S : S.card = S'.card + 1 := by
+          rw [Finset.card_erase_of_mem hn_mem]; have := Finset.card_pos.mpr hS; omega
+        rw [← Finset.add_sum_erase S (fun n ↦ (y n - y₀)⁻¹) hn_mem]
+        calc (y n_max - y₀)⁻¹ + ∑ n ∈ S', (y n - y₀)⁻¹
+            ≤ ((S.card : ℝ)⁻¹) * d_min⁻¹ + (harmonic S'.card : ℝ) * d_min⁻¹ :=
+              add_le_add hterm hih
+          _ = (harmonic (S'.card + 1) : ℝ) * d_min⁻¹ := by
+              rw [harmonic_succ, Rat.cast_add, Rat.cast_inv, Rat.cast_natCast, hcard_S]
+              push_cast; ring
+          _ = (harmonic S.card : ℝ) * d_min⁻¹ := by rw [← hcard_S]
+  exact fun S hy₀ hsep ↦ hmain S.card S rfl hy₀ hsep
+
+private theorem sum_inv_abs_sub_le_harmonic {M : ℕ} {x_elem : Fin M → ℝ} {d_min : ℝ}
+    (hd_pos : 0 < d_min) (hd_min : ∀ m n, m ≠ n → d_min ≤ |x_elem m - x_elem n|)
+    (m : Fin M) :
+    ∑ n : Fin M, (if m = n then (0 : ℝ) else |x_elem m - x_elem n|⁻¹) ≤
+      harmonicOffDiagSum M * d_min⁻¹ := by
+  let R : Finset (Fin M) := (Finset.univ.erase m).filter (fun n ↦ x_elem m < x_elem n)
+  let L : Finset (Fin M) := (Finset.univ.erase m).filter (fun n ↦ x_elem n < x_elem m)
+  have hRL_disj : Disjoint R L := Finset.disjoint_filter.mpr fun _ _ h1 h2 ↦ lt_asymm h1 h2
+  have hRL_union : R ∪ L = Finset.univ.erase m := by
+    ext n; simp only [Finset.mem_union, Finset.mem_filter, Finset.mem_erase, Finset.mem_univ,
+      and_true, R, L]
+    constructor
+    · rintro (⟨hn, _⟩ | ⟨hn, _⟩) <;> exact hn
+    · intro hnm
+      have hne : x_elem m ≠ x_elem n := fun heq ↦ by
+        have h := hd_min m n (Ne.symm hnm)
+        rw [heq, sub_self, abs_zero] at h; linarith
+      rcases lt_or_gt_of_ne hne with hlt | hgt
+      · exact Or.inl ⟨hnm, hlt⟩
+      · exact Or.inr ⟨hnm, hgt⟩
+  have hsum_split : ∑ n : Fin M, (if m = n then (0 : ℝ) else |x_elem m - x_elem n|⁻¹) =
+      (∑ n ∈ R, (x_elem n - x_elem m)⁻¹) + ∑ n ∈ L, ((-x_elem n) - (-x_elem m))⁻¹ := by
+    rw [← Finset.add_sum_erase _ _ (Finset.mem_univ m)]
+    simp only [↓reduceIte, zero_add]
+    have hcongr : ∑ n ∈ Finset.univ.erase m,
+        (if m = n then (0 : ℝ) else |x_elem m - x_elem n|⁻¹) =
+        ∑ n ∈ Finset.univ.erase m, |x_elem m - x_elem n|⁻¹ :=
+      Finset.sum_congr rfl fun n hn ↦ by simp [(Finset.ne_of_mem_erase hn).symm]
+    rw [hcongr, ← hRL_union, Finset.sum_union hRL_disj]
+    congr 1
+    · refine Finset.sum_congr rfl fun n hn ↦ ?_
+      have hlt : x_elem m < x_elem n := (Finset.mem_filter.mp hn).2
+      rw [abs_sub_comm, abs_of_pos (sub_pos.mpr hlt)]
+    · refine Finset.sum_congr rfl fun n hn ↦ ?_
+      have hlt : x_elem n < x_elem m := (Finset.mem_filter.mp hn).2
+      rw [abs_of_pos (sub_pos.mpr hlt)]; ring_nf
+  have hR_le : ∑ n ∈ R, (x_elem n - x_elem m)⁻¹ ≤ (harmonic (M - 1) : ℝ) * d_min⁻¹ := by
+    have h1 := sum_inv_sub_le_harmonic_on hd_pos R
+      (fun n hn ↦ by
+        have hn' := Finset.mem_filter.mp hn
+        have h := hd_min m n (Finset.ne_of_mem_erase hn'.1).symm
+        rw [abs_sub_comm, abs_of_pos (sub_pos.mpr hn'.2)] at h; linarith)
+      (fun i _ j _ hij ↦ hd_min i j hij)
+    have hcard : R.card ≤ M - 1 := by
+      have hsub := Finset.card_le_card
+        (Finset.filter_subset (fun n ↦ x_elem m < x_elem n) (Finset.univ.erase m))
+      simpa [Finset.card_erase_of_mem (Finset.mem_univ m)] using hsub
+    have hhar : (harmonic R.card : ℝ) ≤ (harmonic (M - 1) : ℝ) := by
+      exact_mod_cast harmonic_mono hcard
+    exact h1.trans (mul_le_mul_of_nonneg_right hhar (by positivity))
+  have hL_le : ∑ n ∈ L, ((-x_elem n) - (-x_elem m))⁻¹ ≤ (harmonic (M - 1) : ℝ) * d_min⁻¹ := by
+    have h1 := sum_inv_sub_le_harmonic_on (y := fun n ↦ -x_elem n) (y₀ := -x_elem m) hd_pos L
+      (fun n hn ↦ by
+        have hn' := Finset.mem_filter.mp hn
+        have h := hd_min m n (Finset.ne_of_mem_erase hn'.1).symm
+        rw [abs_of_pos (sub_pos.mpr hn'.2)] at h; linarith)
+      (fun i _ j _ hij ↦ by
+        have h := hd_min i j hij
+        rwa [show -x_elem i - -x_elem j = -(x_elem i - x_elem j) by ring, abs_neg])
+    have hcard : L.card ≤ M - 1 := by
+      have hsub := Finset.card_le_card
+        (Finset.filter_subset (fun n ↦ x_elem n < x_elem m) (Finset.univ.erase m))
+      simpa [Finset.card_erase_of_mem (Finset.mem_univ m)] using hsub
+    have hhar : (harmonic L.card : ℝ) ≤ (harmonic (M - 1) : ℝ) := by
+      exact_mod_cast harmonic_mono hcard
+    exact h1.trans (mul_le_mul_of_nonneg_right hhar (by positivity))
+  rw [hsum_split, harmonicOffDiagSum_def]
+  exact (add_le_add hR_le hL_le).trans_eq (by ring)
+
+/-- Harmonic-number refinement of `nearCollinear_spatialCovarianceMatrix_expansion`:
+replaces the linear $M$ factor in the off-diagonal Fresnel norm bound with $S_M = 2 H_{M - 1} \le
+2 (1 + \ln M)$. -/
+theorem nearCollinear_spatialCovarianceMatrix_expansion_harmonic {M : ℕ} {x_elem : Fin M → ℝ}
+    {D L h_t h_s k d_min : ℝ} (hh_s : 0 < h_s) (hk : 0 < k) (hd_pos : 0 < d_min) (hL : 0 < L)
+    (hxm : ∀ m, |x_elem m| ≤ D / 2) (hd_min : ∀ m n, m ≠ n → d_min ≤ |x_elem m - x_elem n|)
+    (heps_le : nearCollinearEps D L h_t h_s ≤ 1) :
+    let Rg := spatialCovarianceMatrix
+      (nearFieldSteeringVec (collinearElemPos x_elem h_s) k)
+      (groundLineMeasure L) (groundLineRegion L)
+    let Δ := nearCollinearPerturbationMatrix x_elem h_s k L
+    let E := nearCollinearRemainderMatrix x_elem h_s k L
+    let ε := nearCollinearEps D L h_t h_s
+    Rg = ((h_s ^ 2)⁻¹ : ℂ) • (1 : Matrix (Fin M) (Fin M) ℂ) + ((h_s ^ 2)⁻¹ : ℂ) • Δ + E ∧
+      Δ.IsHermitian ∧ E.IsHermitian ∧
+      ‖Δ‖ ≤ (7 / 12) * ε ^ 2 +
+        216 * harmonicOffDiagSum M * invFresnelOsc h_s k d_min L ∧
+      ‖E‖ ≤ (81 / 16) * ε ^ 4 / h_s ^ 2 := by
+  intro Rg Δ E ε
+  obtain ⟨hdecomp, hΔ_H, hE_H, _, hE_le⟩ :=
+    nearCollinear_spatialCovarianceMatrix_expansion hh_s hk hd_pos hL hxm hd_min heps_le
+  have hbounds := div_le_nearCollinearEps D L h_t h_s
+  have hD_le := (div_le_iff₀ hh_s).mp hbounds.1
+  have hL_le := (div_le_iff₀ hh_s).mp hbounds.2.1
+  set Δ_diag : Matrix (Fin M) (Fin M) ℂ := Matrix.of fun m n ↦
+    if m = n then ((-((L ^ 2 / 3 + x_elem m ^ 2) / h_s ^ 2) : ℝ) : ℂ) else 0
+  set Δ_off : Matrix (Fin M) (Fin M) ℂ := Matrix.of fun m n ↦
+    if m = n then 0 else (h_s ^ 2 : ℂ) * Rg m n
+  have hΔ_split : Δ = Δ_diag + Δ_off := by
+    ext m n; by_cases hmn : m = n <;> simp [Δ, Δ_diag, Δ_off, Rg, hmn]
+  have hΔ_diag_le : ‖Δ_diag‖ ≤ (7 / 12) * ε ^ 2 := by
+    refine l2_opNorm_le_of_offDiag_eq_zero (by positivity)
+      (fun m n hmn ↦ by simp [Δ_diag, hmn]) fun m ↦ ?_
+    simp only [Δ_diag, Matrix.of_apply, ↓reduceIte, Complex.norm_real, Real.norm_eq_abs, abs_neg,
+      abs_of_nonneg (by positivity : 0 ≤ (L ^ 2 / 3 + x_elem m ^ 2) / h_s ^ 2)]
+    have h1 := pow_le_pow_left₀ (abs_nonneg _) (by linarith [hxm m] : |x_elem m| ≤ ε * h_s / 2) 2
+    rw [sq_abs] at h1; rw [div_le_iff₀ (sq_pos_of_pos hh_s)]
+    nlinarith [pow_le_pow_left₀ hL.le hL_le 2]
+  have hΔ_off_H : Δ_off.IsHermitian := by
+    ext m n; rw [conjTranspose_apply]; by_cases hmn : m = n
+    · subst hmn; simp [Δ_off]
+    · have hRg_H := isHermitian_spatialCovarianceMatrix
+        (nearFieldSteeringVec (collinearElemPos x_elem h_s) k)
+        (groundLineMeasure L) (groundLineRegion L)
+      have hRg_sym : star (Rg n m) = Rg m n := by
+        simpa using congrArg (· m n) hRg_H.eq
+      have hnmn : n ≠ m := Ne.symm hmn
+      simp only [Δ_off, Matrix.of_apply, hnmn, hmn, ↓reduceIte, star_mul', hRg_sym, RCLike.star_def,
+        map_pow, Complex.conj_ofReal]
+  have hΔ_off_le : ‖Δ_off‖ ≤ 216 * harmonicOffDiagSum M * invFresnelOsc h_s k d_min L := by
+    refine l2_opNorm_le_row_sum_of_isHermitian hΔ_off_H
+      (by have := harmonicOffDiagSum_nonneg M; rw [invFresnelOsc_def]; positivity) fun m ↦ ?_
+    have hrow_le : ∑ n : Fin M, ‖Δ_off m n‖ ≤
+        ∑ n : Fin M, (216 * (h_s / (k * L))) *
+          (if m = n then (0 : ℝ) else |x_elem m - x_elem n|⁻¹) := by
+      refine Finset.sum_le_sum fun n _ ↦ ?_
+      by_cases hmn : m = n
+      · simp [Δ_off, hmn]
+      · simp only [hmn, ↓reduceIte]
+        have hdx_pos : 0 < |x_elem m - x_elem n| := hd_pos.trans_le (hd_min m n hmn)
+        have h1 := offDiag_perturbation_entry_le_abs_diff hh_s hk hL hxm heps_le hmn hdx_pos
+        have hΔ_eq : Δ_off m n = nearCollinearPerturbationMatrix x_elem h_s k L m n := by
+          simp [Δ_off, hmn, Rg]
+        rw [hΔ_eq]
+        refine h1.trans_eq ?_
+        rw [invFresnelOsc_def]; field_simp [hh_s.ne', hk.ne', hL.ne', hdx_pos.ne']
+    rw [← Finset.mul_sum] at hrow_le
+    refine hrow_le.trans ?_
+    calc (216 * (h_s / (k * L))) *
+          ∑ n : Fin M, (if m = n then (0 : ℝ) else |x_elem m - x_elem n|⁻¹)
+        ≤ (216 * (h_s / (k * L))) * (harmonicOffDiagSum M * d_min⁻¹) :=
+          mul_le_mul_of_nonneg_left (sum_inv_abs_sub_le_harmonic hd_pos hd_min m) (by positivity)
+      _ = 216 * harmonicOffDiagSum M * invFresnelOsc h_s k d_min L := by
+          rw [invFresnelOsc_def]; field_simp [hh_s.ne', hk.ne', hd_pos.ne', hL.ne']
+  exact ⟨hdecomp, hΔ_H, hE_H,
+    by rw [hΔ_split]; exact (norm_add_le _ _).trans (add_le_add hΔ_diag_le hΔ_off_le), hE_le⟩
+
+/-- Quantitative harmonic-number sandwich bound on $\rho^\star$ around $M / (1 - h_t / h_s)^2$
+with logarithmic off-diagonal factor $S_M = 2 H_{M - 1} \le 2 (1 + \ln M)$. -/
+theorem nearCollinear_optimalMeanSIR_harmonic_sandwich {M : ℕ} {x_elem : Fin M → ℝ}
+    {D L h_t h_s k d_min : ℝ} (hh_s : 0 < h_s) (hk : 0 < k) (hd_pos : 0 < d_min) (hL : 0 < L)
+    (hxm : ∀ m, |x_elem m| ≤ D / 2) (hd_min : ∀ m n, m ≠ n → d_min ≤ |x_elem m - x_elem n|)
+    (hδ : (7 / 12) * nearCollinearEps D L h_t h_s ^ 2 +
+      216 * harmonicOffDiagSum M * invFresnelOsc h_s k d_min L +
+      (81 / 16) * nearCollinearEps D L h_t h_s ^ 4 ≤ 1 / 2) :
+    let p := collinearElemPos x_elem h_s; let a := nearFieldSteeringVec p k
+    let Rg := spatialCovarianceMatrix a (groundLineMeasure L) (groundLineRegion L)
+    let a_t := a (nadirTargetPt h_t); let ε := nearCollinearEps D L h_t h_s
+    let err := (M : ℝ) * (94 * ε ^ 2 +
+      3024 * harmonicOffDiagSum M * invFresnelOsc h_s k d_min L)
+    Rg.PosDef ∧
+      (M : ℝ) / (1 - h_t / h_s) ^ 2 - err ≤ optimalMeanSIR a_t Rg ∧
+      optimalMeanSIR a_t Rg ≤ (M : ℝ) / (1 - h_t / h_s) ^ 2 + err ∧
+      (M ≠ 0 → harmonicOffDiagSum M ≤ 2 * (1 + Real.log M)) := by
+  intro p a Rg a_t ε err
+  obtain ⟨hPD, habs_le⟩ := nearCollinear_optimalMeanSIR_approx_core hh_s hk hd_pos hL hxm hd_min
+    (harmonicOffDiagSum_nonneg M) hδ fun heps ↦
+      (nearCollinear_spatialCovarianceMatrix_expansion_harmonic hh_s hk hd_pos hL hxm hd_min
+        heps).2.2.2.1
+  obtain ⟨hlow, hup⟩ := abs_sub_le_iff.mp habs_le
+  refine ⟨hPD, by linarith, by linarith, fun hM ↦ ?_⟩
+  have : NeZero M := ⟨hM⟩
+  exact harmonicOffDiagSum_le M
+
+/-- Quantitative harmonic-number convergence bound around $M$ when $|h_t / h_s| \le c_t
+\varepsilon^2$ and $\mathrm{invFresnelOsc} \le c_{\mathrm{osc}} \varepsilon^2$, replacing the
+$M^2$ factor by $M S_M \le 2 M (1 + \ln M)$. -/
+theorem nearCollinear_optimalMeanSIR_sub_card_harmonic_le {M : ℕ} {x_elem : Fin M → ℝ}
+    {D L h_t h_s k d_min c_t c_osc : ℝ} (hh_s : 0 < h_s) (hk : 0 < k) (hd_pos : 0 < d_min)
+    (hL : 0 < L) (hxm : ∀ m, |x_elem m| ≤ D / 2)
+    (hd_min : ∀ m n, m ≠ n → d_min ≤ |x_elem m - x_elem n|)
+    (hδ : (7 / 12) * nearCollinearEps D L h_t h_s ^ 2 +
+      216 * harmonicOffDiagSum M * invFresnelOsc h_s k d_min L +
+      (81 / 16) * nearCollinearEps D L h_t h_s ^ 4 ≤ 1 / 2)
+    (hht_le : |h_t / h_s| ≤ c_t * nearCollinearEps D L h_t h_s ^ 2)
+    (hosc_le : invFresnelOsc h_s k d_min L ≤ c_osc * nearCollinearEps D L h_t h_s ^ 2) :
+    let p := collinearElemPos x_elem h_s; let a := nearFieldSteeringVec p k
+    let Rg := spatialCovarianceMatrix a (groundLineMeasure L) (groundLineRegion L)
+    let a_t := a (nadirTargetPt h_t); let ε := nearCollinearEps D L h_t h_s
+    Rg.PosDef ∧
+      |optimalMeanSIR a_t Rg - (M : ℝ)| ≤
+        (M : ℝ) * (94 + 9 * c_t + 3024 * harmonicOffDiagSum M * c_osc) * ε ^ 2 := by
+  intro p a Rg a_t ε
+  obtain ⟨hPD, hlow, hup, _⟩ :=
+    nearCollinear_optimalMeanSIR_harmonic_sandwich hh_s hk hd_pos hL hxm hd_min hδ
+  exact nearCollinear_optimalMeanSIR_sub_card_of_approx hh_s hk hd_pos hL
+    (harmonicOffDiagSum_nonneg M) hδ hht_le hosc_le
+    ⟨hPD, abs_sub_le_iff.mpr ⟨by linarith, by linarith⟩⟩
 
 end Papers.arxiv_2607_10764

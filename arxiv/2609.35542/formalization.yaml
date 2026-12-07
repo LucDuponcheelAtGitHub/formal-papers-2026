@@ -4,7 +4,7 @@ version: "v0.4"
 
 project:
   name: "arxiv-2609.35542"
-  description: "Lean 4 formalization of \"Classification of finite left-simple skew braces\" (arXiv:2609.35542)."
+  description: "Lean 4 formalization of \"Classification of finite left-simple skew braces\" (arXiv:2609.35542v1)."
   authors:
     - "Google DeepMind"
   license: "Apache-2.0"
@@ -13,16 +13,17 @@ sources:
   - title: "Classification of finite left-simple skew braces"
     authors:
       - "Marco Damele"
-    id: "https://arxiv.org/abs/2609.35542"
+    id: "https://arxiv.org/abs/2609.35542v1"
     type: "article"
     relationship: "formalizes"
     license: "CC0-1.0"
     license_url: "https://creativecommons.org/publicdomain/zero/1.0/"
     author_endorsement: "not-contacted"
     year: 2026
-    url: "https://arxiv.org/abs/2609.35542"
+    url: "https://arxiv.org/abs/2609.35542v1"
     source_category: "arxiv"
     arxiv: "2609.35542"
+    arxiv_version: "v1"
     submitted_date: "2026-09-28"
     updated_date: "2026-09-29"
 

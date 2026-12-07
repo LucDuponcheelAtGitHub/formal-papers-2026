@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Luis Boza, "New Upper Bounds for the
    Classical Ramsey Numbers $R(4,4,4)$, $R(3,4,5)$ and $R(3,3,6)$", arXiv:2603.10851,
-   https://arxiv.org/abs/2603.10851v1. Original paper copyright (c) 2026 the author(s), licensed
+   https://arxiv.org/abs/2603.10851v2. Original paper copyright (c) 2026 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
    statements and proofs translated and formalized in Lean 4; no endorsement by the original
@@ -20,7 +20,7 @@ import Mathlib.Tactic.FinCases
 
 This module formalizes the eleven-color upper bound $R(3, \dots, 3, 4) \le 608152553$ (ten $3$s
 and one $4$) and its two supporting inductive upper-bound chains from Luis Boza's paper
-(`arXiv:2603.10851v1`). All step lemmas and modular deductions are proved under standard Lean
+(`arXiv:2603.10851v2`). All step lemmas and modular deductions are proved under standard Lean
 axioms, instantiated on the two allowlisted published computer-assisted Ramsey upper-bound pillars
 `PaperLib.SimpleGraph.multicolorCliqueRamsey_four_three_le` ($R_4(3) \le 62$,
 Fettes–Kramer–Radziszowski 2004) and
@@ -60,7 +60,7 @@ Codish–Frank–Itzhakov–Miller 2016) from `PaperLib.Combinatorics.Ramsey.Exa
 ## Source correspondence
 
 Corresponds to the eleven-color bound and supporting chains in Sections 1 and 2 of
-`UpperBoundsClassicalRamsey.tex` (`arXiv:2603.10851v1`):
+`UpperBoundsClassicalRamsey.tex` (`arXiv:2603.10851v2`):
 - Introductory and intermediate chain bounds (lines 98–100 & 241–252):
   `multicolorCliqueRamsey_seven_three_le`,
   `multicolorCliqueRamsey_eight_three_le`,
@@ -75,7 +75,7 @@ Corresponds to the eleven-color bound and supporting chains in Sections 1 and 2 
   `multicolorCliqueRamsey_snoc_eight_three_four_le`,
   `multicolorCliqueRamsey_snoc_nine_three_four_le`,
   `ramseySumBound_snoc_ten_three_four_le`.
-- `\label{t4}` (Theorem 2.5, lines 235–264):
+- Theorem 2.5 (lines 235–264):
   `multicolorCliqueRamsey_ten_three_four_le`,
   `multicolorCliqueRamsey_vec_ten_three_four_le`.
 

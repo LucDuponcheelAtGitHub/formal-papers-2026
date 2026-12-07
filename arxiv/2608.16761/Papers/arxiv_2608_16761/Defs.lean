@@ -13,8 +13,8 @@ module
 public import PaperLib.InformationTheory.Coding.CSSCode.Basic
 public import Mathlib.Combinatorics.SimpleGraph.Girth
 public import Mathlib.Data.ZMod.Basic
-public import Mathlib.Tactic.Ring
 public import TauCeti.InformationTheory.Coding.Matrix
+import Mathlib.Tactic.Ring
 
 /-!
 # Non-Binary QC-LDPC Circulant-Shift Matrices, Parity-Check Arrays, and Tanner Graph Cycles
@@ -26,10 +26,10 @@ Pavan Kumar and Shayan Srinivasa Garani:
 1. **Circulant-shift diagonal matrices $D^{(i)}$ (`main.tex:110-123`)**:
    - `circShiftDiag a s`: the $n \times n$ matrix $D^{(s)}$ obtained by cyclically shifting each row
      of $D^{(0)} = \mathrm{diag}(a_0, \ldots, a_{n-1})$ to the right by $s \pmod{n}$ positions.
-   - `sum_inv_smul_row_circShiftDiag_sub_eq_zero`: Equation (1) (`\label{sumofrowzero}`,
-     `main.tex:112-115`), $\sum_{k=0}^{n-1} a_k^{-1} R_k = \mathbf{0}$ for $D^{(i)} - D^{(j)}$.
+   - `sum_inv_smul_row_circShiftDiag_sub_eq_zero`: Equation (1) (`main.tex:112-115`),
+     $\sum_{k=0}^{n-1} a_k^{-1} R_k = \mathbf{0}$ for $D^{(i)} - D^{(j)}$.
    - `circShiftOp`, `circShiftGamma`, `circShiftOp_circShiftDiag`, `circShiftGamma_circShiftDiag`:
-     Equation (2) (`\label{matrix_product}`, `main.tex:116-119`),
+     Equation (2) (`main.tex:116-119`),
      $D^{(i)} \circ D^{(j)} = D^{((i+j) \bmod n)}$ and $(D^{(i)})^\Gamma = D^{(n-i)}$.
 2. **QC-LDPC parity-check matrices and model matrices (`main.tex:124-155`)**:
    - `qcParityCheckMatrix a M`: the block parity-check matrix $H = [D^{(a_{i,j})}]$ (Equation
@@ -37,13 +37,14 @@ Pavan Kumar and Shayan Srinivasa Garani:
    - `IsClosedBlockPath`: a closed block path
      $(i_0, j_0), (i_0, j_1); (i_1, j_1), (i_1, j_2); \ldots; (i_{k-1}, j_{k-1}), (i_{k-1}, j_0)$
      of length $2k$ with $i_\ell \ne i_{\ell+1}$ and $j_\ell \ne j_{\ell+1}$ (`main.tex:150`).
-3. **Theorem 1 (`\label{2k-cycletheorem}`, `main.tex:157-165`) and Corollary 1
-   (`\label{4-cyclecoro}`, `main.tex:233-238`)**:
-   - `IsClosedNonBacktrackingTannerWalk` and `theorem_2k_cycle`: sharp necessary and sufficient
-     condition (Equation (5)) for the existence of a closed
-     non-backtracking alternating walk of length $2k$ in `(qcParityCheckMatrix a M).tannerGraph`,
-     paired with `theorem_2k_cycle_simple_counterexample_k4` witnessing that the backward
-     implication fails for literal simple $8$-cycles (`w.IsCycle ∧ w.length = 8`) at $k = 4$ (see
+3. **Theorem 1 (`main.tex:157-165`) and Corollary 1 (`main.tex:233-238`)**:
+   - `IsClosedNonBacktrackingTannerWalk`, `theorem_2k_cycle`, and `theorem_2k_cycle_of_isCycle`:
+     sharp necessary and sufficient condition (Equation (5)) for the existence of a closed
+     non-backtracking alternating walk of length $2k$ in `(qcParityCheckMatrix a M).tannerGraph`
+     (plus the forward implication for literal simple $2k$-cycles for all $k \ge 1$ and the
+     literal equivalence `theorem_6_cycle_iff` for $k = 3$), paired with
+     `theorem_2k_cycle_simple_counterexample_k4` witnessing that the backward implication fails
+     for literal simple $8$-cycles (`w.IsCycle ∧ w.length = 8`) at $k = 4$ (see
      `README.md#formalization-notes`).
    - `corollary_4_cycle_free` and `corollary_4_cycle_free_ordered`: absence of $4$-cycles in the
      Tanner graph `(qcParityCheckMatrix a M).tannerGraph` (as simple $4$-cycles
@@ -131,7 +132,7 @@ theorem sum_inv_smul_row_circShiftDiag [NeZero n] [Field F] {a : ZMod n → F}
   simp_rw [hsub, inv_mul_cancel₀ (ha _)]
   simp
 
-/-- **Equation (1)** (`\label{sumofrowzero}`, `main.tex:112-115`):
+/-- **Equation (1)** (`main.tex:112-115`):
 For the difference matrix $D^{(i)} - D^{(j)}$, the weighted row sum vanishes:
 $$\sum_{k=0}^{n-1} a_k^{-1} R_k = \mathbf{0}.$$ -/
 theorem sum_inv_smul_row_circShiftDiag_sub_eq_zero [NeZero n] [Field F] {a : ZMod n → F}
@@ -148,8 +149,7 @@ theorem sum_inv_smul_row_circShiftDiag_sub_eq_zero [NeZero n] [Field F] {a : ZMo
   rw [hsplit, sum_inv_smul_row_circShiftDiag ha i, sum_inv_smul_row_circShiftDiag ha j, sub_self]
 
 /-- The matrix composition operation $A \circ B := A (D^{(0)})^{-1} B$ on $n \times n$ matrices
-realizing $D^{(i)} \circ D^{(j)} = D^{((i+j) \bmod n)}$ in Equation (2)
-(`\label{matrix_product}`, `main.tex:117`). -/
+realizing $D^{(i)} \circ D^{(j)} = D^{((i+j) \bmod n)}$ in Equation (2) (`main.tex:117`). -/
 def circShiftOp [NeZero n] [Field F] (a : ZMod n → F)
     (A B : Matrix (ZMod n) (ZMod n) F) : Matrix (ZMod n) (ZMod n) F :=
   A * Matrix.diagonal (fun k ↦ (a k)⁻¹) * B
@@ -161,8 +161,7 @@ theorem circShiftOp_def [NeZero n] [Field F] (a : ZMod n → F)
   rfl
 
 /-- The matrix inversion operation $A^\Gamma := D^{(0)} ((D^{(0)})^{-1} A)^T$ on $n \times n$
-matrices realizing $(D^{(i)})^\Gamma = D^{(n-i)}$ in Equation (2)
-(`\label{matrix_product}`, `main.tex:118`). -/
+matrices realizing $(D^{(i)})^\Gamma = D^{(n-i)}$ in Equation (2) (`main.tex:118`). -/
 def circShiftGamma [NeZero n] [Field F] (a : ZMod n → F)
     (A : Matrix (ZMod n) (ZMod n) F) : Matrix (ZMod n) (ZMod n) F :=
   Matrix.diagonal a * (Matrix.diagonal (fun k ↦ (a k)⁻¹) * A)ᵀ
@@ -173,7 +172,7 @@ theorem circShiftGamma_def [NeZero n] [Field F] (a : ZMod n → F)
     circShiftGamma a A = Matrix.diagonal a * (Matrix.diagonal (fun k ↦ (a k)⁻¹) * A)ᵀ := by
   rfl
 
-/-- **Equation (2), first identity** (`\label{matrix_product}`, `main.tex:117`):
+/-- **Equation (2), first identity** (`main.tex:117`):
 $$D^{(i)} \circ D^{(j)} = D^{((i+j) \bmod n)}.$$ -/
 @[simp]
 theorem circShiftOp_circShiftDiag [NeZero n] [Field F] {a : ZMod n → F}
@@ -193,7 +192,7 @@ theorem circShiftOp_circShiftDiag [NeZero n] [Field F] {a : ZMod n → F}
   · intro h
     exact False.elim (h (Finset.mem_univ _))
 
-/-- **Equation (2), second identity** (`\label{matrix_product}`, `main.tex:118`):
+/-- **Equation (2), second identity** (`main.tex:118`):
 $$(D^{(i)})^\Gamma = D^{(n - i)} = D^{(-i)}.$$ -/
 @[simp]
 theorem circShiftGamma_circShiftDiag [NeZero n] [Field F] {a : ZMod n → F}
@@ -284,8 +283,13 @@ theorem cycNext_def {k : ℕ} [NeZero k] (t : Fin k) :
   rfl
 
 /-- Cyclic predecessor index $(t + k - 1) \bmod k$ on `Fin k` for $k > 0$. -/
-def cycPrev {k : ℕ} [NeZero k] (t : Fin k) : Fin k :=
+@[expose] def cycPrev {k : ℕ} [NeZero k] (t : Fin k) : Fin k :=
   ⟨(t.val + k - 1) % k, Nat.mod_lt _ (NeZero.pos k)⟩
+
+/-- Definitional unfolding of `cycPrev`. -/
+theorem cycPrev_def {k : ℕ} [NeZero k] (t : Fin k) :
+    cycPrev t = ⟨(t.val + k - 1) % k, Nat.mod_lt _ (NeZero.pos k)⟩ := by
+  rfl
 
 /-- `cycNext` and `cycPrev` are two-sided inverses on `Fin k`. -/
 @[simp]
@@ -321,11 +325,23 @@ theorem cycNext_cycPrev {k : ℕ} [NeZero k] (t : Fin k) :
     rw [hrew, Nat.add_mod_right, Nat.mod_eq_of_lt hlt, hadd, Nat.mod_eq_of_lt t.isLt]
 
 /-- The bijection `Fin k ≃ Fin k` given by cyclic shift `cycNext`. -/
-def cycNextEquiv (k : ℕ) [NeZero k] : Fin k ≃ Fin k where
+@[expose] def cycNextEquiv (k : ℕ) [NeZero k] : Fin k ≃ Fin k where
   toFun := cycNext
   invFun := cycPrev
   left_inv := cycPrev_cycNext
   right_inv := cycNext_cycPrev
+
+/-- Forward application of `cycNextEquiv`. -/
+@[simp]
+theorem cycNextEquiv_apply {k : ℕ} [NeZero k] (t : Fin k) :
+    cycNextEquiv k t = cycNext t :=
+  rfl
+
+/-- Inverse application of `cycNextEquiv`. -/
+@[simp]
+theorem cycNextEquiv_symm_apply {k : ℕ} [NeZero k] (t : Fin k) :
+    (cycNextEquiv k).symm t = cycPrev t :=
+  rfl
 
 /-- In any additive commutative group, a telescopic cyclic sum
 $\sum_{t \in \mathrm{Fin}\ k} (f(t + 1) - f(t))$ vanishes. -/
@@ -352,10 +368,23 @@ theorem isClosedBlockPath_def {k : ℕ} [NeZero k] (rowSeq : Fin k → ρ) (colS
 
 /-- Iterated $\circ$-product of a list of $n \times n$ matrices (`main.tex:120-123`), with identity
 $D^{(0)} = \mathrm{diag}(a_0, \ldots, a_{n-1})$. -/
-def circShiftListProd [NeZero n] [Field F] (a : ZMod n → F) :
+@[expose] def circShiftListProd [NeZero n] [Field F] (a : ZMod n → F) :
     List (Matrix (ZMod n) (ZMod n) F) → Matrix (ZMod n) (ZMod n) F
   | [] => circShiftDiag a 0
   | A :: L => circShiftOp a A (circShiftListProd a L)
+
+/-- Base case of `circShiftListProd`. -/
+@[simp]
+theorem circShiftListProd_nil [NeZero n] [Field F] (a : ZMod n → F) :
+    circShiftListProd a [] = circShiftDiag a 0 :=
+  rfl
+
+/-- Cons step of `circShiftListProd`. -/
+@[simp]
+theorem circShiftListProd_cons [NeZero n] [Field F] (a : ZMod n → F)
+    (A : Matrix (ZMod n) (ZMod n) F) (L : List (Matrix (ZMod n) (ZMod n) F)) :
+    circShiftListProd a (A :: L) = circShiftOp a A (circShiftListProd a L) :=
+  rfl
 
 /-- The $\circ$-product of $D^{(s)}$ over a list of shifts `L : List (ZMod n)` equals
 $D^{(\mathrm{sum}(L))}$. -/
@@ -364,13 +393,14 @@ theorem circShiftListProd_map_circShiftDiag [NeZero n] [Field F] {a : ZMod n →
     (ha : ∀ u, a u ≠ 0) (L : List (ZMod n)) :
     circShiftListProd a (L.map (circShiftDiag a)) = circShiftDiag a L.sum := by
   induction L with
-  | nil => simp [circShiftListProd]
+  | nil => simp
   | cons s L ih =>
-    simp only [List.map_cons, circShiftListProd, ih, circShiftOp_circShiftDiag ha, List.sum_cons]
+    simp only [List.map_cons, circShiftListProd_cons, ih, circShiftOp_circShiftDiag ha,
+      List.sum_cons]
 
 /-- The cyclic block product
 $$\prod_{t=0}^{k-1} \left(D^{(a_{i_t, j_t})} \circ (D^{(a_{i_t, j_{t+1}})})^\Gamma\right)$$
-from Equation (5) (`\label{cyclcondition.1}`, `main.tex:160`). -/
+from Equation (5) (`main.tex:160`). -/
 def blockCycleProd [NeZero n] [Field F] {k : ℕ} [NeZero k]
     (a : ZMod n → F) (M : Matrix ρ κ (ZMod n))
     (rowSeq : Fin k → ρ) (colSeq : Fin k → κ) : Matrix (ZMod n) (ZMod n) F :=
@@ -410,7 +440,7 @@ theorem blockCycleProd_eq_circShiftDiag_sum [NeZero n] [Field F] {k : ℕ} [NeZe
     simp [circShiftOp_circShiftGamma_circShiftDiag ha]
   rw [hmap, circShiftListProd_map_circShiftDiag ha, Fin.sum_univ_def]
 
-/-- Equation (5) (`\label{cyclcondition.1}`, `main.tex:160`) holds if and only if the alternating
+/-- Equation (5) (`main.tex:160`) holds if and only if the alternating
 model-matrix sum $\sum_{t=0}^{k-1} (a_{i_t, j_t} - a_{i_t, j_{t+1}})$ vanishes in $\mathbb{Z}_n$. -/
 theorem blockCycleProd_eq_circShiftDiag_zero_iff [NeZero n] [Field F] {k : ℕ} [NeZero k]
     {a : ZMod n → F} (ha : ∀ u, a u ≠ 0) (M : Matrix ρ κ (ZMod n))
@@ -506,8 +536,8 @@ private theorem fin_telescope_exists {k : ℕ} [NeZero k] {A : Type*} [AddCommGr
       rw [eq_neg_iff_add_eq_zero, ← hsplit, hd]
     rw [hsum, neg_neg]
 
-/-- **Theorem 1** (`\label{2k-cycletheorem}`, Equation (5) `\label{cyclcondition.1}`,
-`main.tex:157-165`, sharp closed-non-backtracking-walk form; see `README.md#formalization-notes`):
+/-- **Theorem 1** (Equation (5), `main.tex:157-165`, sharp closed-non-backtracking-walk form; see
+`README.md#formalization-notes`):
 Let $H = \mathrm{qcParityCheckMatrix}\ a\ M$ be a parity-check matrix of a non-binary QC-LDPC code
 $\mathcal{C}$ with $a_u \ne 0$ for all $u \in \mathbb{Z}_n$. For any $k \ge 1$, block-row sequence
 $i_0, \ldots, i_{k-1}$, and block-column sequence $j_0, \ldots, j_{k-1}$, there exists a closed
@@ -579,9 +609,471 @@ theorem theorem_2k_cycle [NeZero n] [Field F] {k : ℕ} [NeZero k]
     · intro t h
       exact hrowNe t (congrArg Prod.fst h)
 
+private theorem cycNext_iterate_val {k : ℕ} [NeZero k] (d : ℕ) (t : Fin k) :
+    ((cycNext^[d] t).val) = (t.val + d) % k := by
+  induction d generalizing t with
+  | zero => simp [Nat.mod_eq_of_lt t.isLt]
+  | succ d ih =>
+    rw [Function.iterate_succ_apply, ih]
+    simp only [cycNext, Nat.mod_add_mod]
+    ring_nf
+
+private theorem cycNext_iterate_card {k : ℕ} [NeZero k] (t : Fin k) :
+    cycNext^[k] t = t := by
+  ext
+  rw [cycNext_iterate_val, Nat.add_mod_right, Nat.mod_eq_of_lt t.isLt]
+
+private noncomputable def walkCast {V : Type*} {G : SimpleGraph V} {u v v' : V}
+    (hv : v = v') (p : G.Walk u v) : G.Walk u v' :=
+  hv ▸ p
+
+private theorem walkCast_length {V : Type*} {G : SimpleGraph V} {u v v' : V}
+    (hv : v = v') (p : G.Walk u v) :
+    (walkCast hv p).length = p.length := by
+  subst hv
+  rfl
+
+private theorem walkCast_edges {V : Type*} {G : SimpleGraph V} {u v v' : V}
+    (hv : v = v') (p : G.Walk u v) :
+    (walkCast hv p).edges = p.edges := by
+  subst hv
+  rfl
+
+private noncomputable def tannerWalkAux [Zero F] {k : ℕ} [NeZero k]
+    {a : ZMod n → F} {M : Matrix ρ κ (ZMod n)}
+    {rowSeq : Fin k → ρ} {rSeq : Fin k → ZMod n}
+    {colSeq : Fin k → κ} {cSeq : Fin k → ZMod n}
+    (hwalk : IsClosedNonBacktrackingTannerWalk a M rowSeq rSeq colSeq cSeq) :
+    ∀ (d : ℕ) (t : Fin k),
+      (qcParityCheckMatrix a M).tannerGraph.Walk
+        (.inl (colSeq t, cSeq t))
+        (.inl (colSeq (cycNext^[d] t), cSeq (cycNext^[d] t)))
+  | 0, _ => .nil
+  | d + 1, t =>
+    let wrest := tannerWalkAux hwalk d (cycNext t)
+    let hstep :
+        (qcParityCheckMatrix a M).tannerGraph.Walk
+          (.inl (colSeq t, cSeq t))
+          (.inl (colSeq (cycNext^[d] (cycNext t)), cSeq (cycNext^[d] (cycNext t)))) :=
+      .cons (hwalk.1 t) (.cons (hwalk.2.1 t).symm wrest)
+    walkCast (congrArg (fun x ↦ Sum.inl (colSeq x, cSeq x))
+      (Function.iterate_succ_apply cycNext d t).symm) hstep
+
+private theorem tannerWalkAux_length [Zero F] {k : ℕ} [NeZero k]
+    {a : ZMod n → F} {M : Matrix ρ κ (ZMod n)}
+    {rowSeq : Fin k → ρ} {rSeq : Fin k → ZMod n}
+    {colSeq : Fin k → κ} {cSeq : Fin k → ZMod n}
+    (hwalk : IsClosedNonBacktrackingTannerWalk a M rowSeq rSeq colSeq cSeq)
+    (d : ℕ) (t : Fin k) :
+    (tannerWalkAux hwalk d t).length = 2 * d := by
+  induction d generalizing t with
+  | zero => simp [tannerWalkAux]
+  | succ d ih =>
+    dsimp only [tannerWalkAux]
+    rw [walkCast_length, Walk.length_cons, Walk.length_cons, ih (cycNext t)]
+    omega
+
+private theorem sym2_inl_inr_ne_of_inl_ne {α β : Type*} {x x' : α} {y : β}
+    (h : x ≠ x') :
+    (s((Sum.inl x : α ⊕ β), Sum.inr y)) ≠ s(Sum.inr y, Sum.inl x') := by
+  intro heq
+  rw [Sym2.eq_iff] at heq
+  rcases heq with ⟨h1, _⟩ | ⟨h1, _⟩
+  · exact Sum.inl_ne_inr h1
+  · exact h (Sum.inl.inj h1)
+
+private theorem sym2_inr_inl_ne_of_inr_ne {α β : Type*} {x : α} {y y' : β}
+    (h : y ≠ y') :
+    (s((Sum.inr y : α ⊕ β), Sum.inl x)) ≠ s(Sum.inl x, Sum.inr y') := by
+  intro heq
+  rw [Sym2.eq_iff] at heq
+  rcases heq with ⟨h1, _⟩ | ⟨h1, _⟩
+  · exact Sum.inr_ne_inl h1
+  · exact h (Sum.inr.inj h1)
+
+private theorem tannerWalkAux_edges_isChain [Zero F] {k : ℕ} [NeZero k]
+    {a : ZMod n → F} {M : Matrix ρ κ (ZMod n)}
+    {rowSeq : Fin k → ρ} {rSeq : Fin k → ZMod n}
+    {colSeq : Fin k → κ} {cSeq : Fin k → ZMod n}
+    (hwalk : IsClosedNonBacktrackingTannerWalk a M rowSeq rSeq colSeq cSeq)
+    (d : ℕ) (t : Fin k) :
+    (tannerWalkAux hwalk d t).edges.IsChain (· ≠ ·) := by
+  induction d generalizing t with
+  | zero => simp [tannerWalkAux]
+  | succ d ih =>
+    dsimp only [tannerWalkAux]
+    rw [walkCast_edges]
+    simp only [Walk.edges_cons]
+    refine List.IsChain.cons_cons (sym2_inl_inr_ne_of_inl_ne (hwalk.2.2.1 t)) ?_
+    cases d with
+    | zero =>
+      simp [tannerWalkAux]
+    | succ d' =>
+      have ih' := ih (cycNext t)
+      dsimp only [tannerWalkAux] at ih' ⊢
+      rw [walkCast_edges] at ih' ⊢
+      simp only [Walk.edges_cons] at ih' ⊢
+      exact List.IsChain.cons_cons (sym2_inr_inl_ne_of_inr_ne (hwalk.2.2.2 t)) ih'
+
+private theorem tannerWalkAux_edges_succ [Zero F] {k : ℕ} [NeZero k]
+    {a : ZMod n → F} {M : Matrix ρ κ (ZMod n)}
+    {rowSeq : Fin k → ρ} {rSeq : Fin k → ZMod n}
+    {colSeq : Fin k → κ} {cSeq : Fin k → ZMod n}
+    (hwalk : IsClosedNonBacktrackingTannerWalk a M rowSeq rSeq colSeq cSeq)
+    (d : ℕ) (t : Fin k) :
+    (tannerWalkAux hwalk (d + 1) t).edges =
+      s(.inl (colSeq t, cSeq t), .inr (rowSeq t, rSeq t)) ::
+        s(.inr (rowSeq t, rSeq t), .inl (colSeq (cycNext t), cSeq (cycNext t))) ::
+        (tannerWalkAux hwalk d (cycNext t)).edges := by
+  dsimp only [tannerWalkAux]
+  rw [walkCast_edges, Walk.edges_cons, Walk.edges_cons]
+
+private theorem tannerWalkAux_edges_head_getLast [Zero F] {k : ℕ} [NeZero k]
+    {a : ZMod n → F} {M : Matrix ρ κ (ZMod n)}
+    {rowSeq : Fin k → ρ} {rSeq : Fin k → ZMod n}
+    {colSeq : Fin k → κ} {cSeq : Fin k → ZMod n}
+    (hwalk : IsClosedNonBacktrackingTannerWalk a M rowSeq rSeq colSeq cSeq)
+    (d : ℕ) (t : Fin k) :
+    (tannerWalkAux hwalk (d + 1) t).edges.head? =
+        some s(.inl (colSeq t, cSeq t), .inr (rowSeq t, rSeq t)) ∧
+      (tannerWalkAux hwalk (d + 1) t).edges.getLast? =
+        some s(.inr (rowSeq (cycNext^[d] t), rSeq (cycNext^[d] t)),
+          .inl (colSeq (cycNext^[d + 1] t), cSeq (cycNext^[d + 1] t))) := by
+  induction d generalizing t with
+  | zero =>
+    rw [tannerWalkAux_edges_succ]
+    simp [tannerWalkAux]
+  | succ d ih =>
+    rw [tannerWalkAux_edges_succ]
+    simp only [List.head?_cons, true_and]
+    have hrest := (ih (cycNext t)).2
+    cases h_edges : (tannerWalkAux hwalk (d + 1) (cycNext t)).edges with
+    | nil =>
+      rw [h_edges] at hrest
+      simp at hrest
+    | cons e es =>
+      rw [h_edges] at hrest
+      simp only [List.getLast?_cons_cons]
+      rw [hrest, ← Function.iterate_succ_apply cycNext d t,
+        ← Function.iterate_succ_apply cycNext (d + 1) t]
+
+/-- Every closed non-backtracking alternating walk `IsClosedNonBacktrackingTannerWalk` realizes a
+genuine closed walk `w` of length `2 * k` in `(qcParityCheckMatrix a M).tannerGraph` with no
+backtracking (consecutive edges, including across the start/end vertex, are distinct). -/
+theorem IsClosedNonBacktrackingTannerWalk.exists_tannerGraph_walk [Zero F] {k : ℕ} [NeZero k]
+    {a : ZMod n → F} {M : Matrix ρ κ (ZMod n)}
+    {rowSeq : Fin k → ρ} {rSeq : Fin k → ZMod n}
+    {colSeq : Fin k → κ} {cSeq : Fin k → ZMod n}
+    (hwalk : IsClosedNonBacktrackingTannerWalk a M rowSeq rSeq colSeq cSeq) :
+    let v₀ : (κ × ZMod n) ⊕ (ρ × ZMod n) :=
+      .inl (colSeq ⟨0, NeZero.pos k⟩, cSeq ⟨0, NeZero.pos k⟩)
+    ∃ w : (qcParityCheckMatrix a M).tannerGraph.Walk v₀ v₀,
+      w.length = 2 * k ∧
+      w.edges.IsChain (· ≠ ·) ∧
+      w.edges.head? ≠ w.edges.getLast? := by
+  let t₀ : Fin k := ⟨0, NeZero.pos k⟩
+  let w : (qcParityCheckMatrix a M).tannerGraph.Walk
+      (.inl (colSeq t₀, cSeq t₀)) (.inl (colSeq t₀, cSeq t₀)) :=
+    walkCast (congrArg (fun x ↦ Sum.inl (colSeq x, cSeq x)) (cycNext_iterate_card t₀))
+      (tannerWalkAux hwalk k t₀)
+  refine ⟨w, ?_, ?_, ?_⟩
+  · dsimp only [w]
+    rw [walkCast_length, tannerWalkAux_length]
+  · dsimp only [w]
+    rw [walkCast_edges]
+    exact tannerWalkAux_edges_isChain hwalk k t₀
+  · dsimp only [w]
+    rw [walkCast_edges]
+    obtain ⟨m, hm⟩ := Nat.exists_eq_succ_of_ne_zero (NeZero.ne k)
+    have hk_eq : k = m + 1 := hm
+    subst hk_eq
+    have hhg := tannerWalkAux_edges_head_getLast hwalk m t₀
+    have hcyc_m : cycNext (cycNext^[m] t₀) = t₀ := by
+      rw [← Function.iterate_succ_apply' cycNext m t₀, cycNext_iterate_card]
+    have hlast_t : cycNext^[m + 1] t₀ = t₀ := cycNext_iterate_card t₀
+    rw [hhg.1, hhg.2, hlast_t]
+    intro heq
+    have heq' := Option.some.inj heq
+    rw [Sym2.eq_iff] at heq'
+    have hne := hwalk.2.2.2 (cycNext^[m] t₀)
+    rw [hcyc_m] at hne
+    rcases heq' with ⟨h1, _⟩ | ⟨_, h2⟩
+    · exact Sum.inl_ne_inr h1
+    · exact hne.symm (Sum.inr.inj h2)
+
+/-- **Theorem 1, forward implication for literal simple $2k$-cycles** (`main.tex:157-162`):
+For every $k \ge 1$, if `(qcParityCheckMatrix a M).tannerGraph` contains a literal simple cycle
+`w.IsCycle` of length $2k$, then there exists a closed block path `(rowSeq, colSeq)` satisfying
+Equation (5) (`blockCycleProd a M rowSeq colSeq = D^{(0)}`). -/
+theorem theorem_2k_cycle_of_isCycle [NeZero n] [Field F] {k : ℕ} [NeZero k]
+    {a : ZMod n → F} (ha : ∀ u, a u ≠ 0) (M : Matrix ρ κ (ZMod n))
+    (hcyc : ∃ (v : (κ × ZMod n) ⊕ (ρ × ZMod n))
+        (w : (qcParityCheckMatrix a M).tannerGraph.Walk v v),
+        w.IsCycle ∧ w.length = 2 * k) :
+    ∃ (rowSeq : Fin k → ρ) (colSeq : Fin k → κ),
+      IsClosedBlockPath rowSeq colSeq ∧
+      blockCycleProd a M rowSeq colSeq = circShiftDiag a 0 := by
+  obtain ⟨v, w, hw, hlen⟩ := hcyc
+  have hk_two : 2 ≤ k := by
+    have h3 := hw.three_le_length
+    omega
+  have hk_pos : 0 < 2 * k := by omega
+  have hsupp_len : w.support.length = 2 * k + 1 := by
+    rw [Walk.length_support, hlen]
+  have hlast : w.support[2 * k]'(by omega) = v := by
+    simpa [hlen] using w.support_getElem_length
+  let u : ℕ → (κ × ZMod n) ⊕ (ρ × ZMod n) := fun m ↦
+    w.support[m % (2 * k)]'(Nat.lt_succ_of_lt (Nat.mod_lt _ hk_pos) |>.trans_eq hsupp_len.symm)
+  have hu_adj : ∀ m : ℕ, (qcParityCheckMatrix a M).tannerGraph.Adj (u m) (u (m + 1)) := by
+    intro m
+    let r := m % (2 * k)
+    have hr_lt : r < 2 * k := Nat.mod_lt _ hk_pos
+    have hchain := (List.isChain_iff_getElem.mp w.isChain_adj_support) r (by omega)
+    have hr1 : u m = w.support[r]'(by omega) := rfl
+    have hr2 : u (m + 1) = w.support[r + 1]'(by omega) := by
+      dsimp only [u]
+      have hmod : (m + 1) % (2 * k) = (r + 1) % (2 * k) := by
+        rw [Nat.add_mod, Nat.mod_eq_of_lt (by omega : 1 < 2 * k)]
+      by_cases hlt : r + 1 < 2 * k
+      · simp only [hmod, Nat.mod_eq_of_lt hlt]
+      · have heq : r + 1 = 2 * k := by omega
+        have hmod0 : (m + 1) % (2 * k) = 0 := by rw [hmod, heq, Nat.mod_self]
+        simp only [hmod0, heq, Walk.support_getElem_zero, hlast]
+    rw [hr1, hr2]
+    exact hchain
+  have hu_inj : ∀ {m₁ m₂ : ℕ}, m₁ < 2 * k → m₂ < 2 * k → m₁ ≠ m₂ → u m₁ ≠ u m₂ := by
+    intro m₁ m₂ hm₁ hm₂ hne heq
+    have hnodup := hw.support_nodup
+    have htail_len : w.support.tail.length = 2 * k := by
+      rw [List.length_tail, hsupp_len]
+      omega
+    have hidx :
+        ∀ (x : ℕ) (hx : x < 2 * k),
+          u x = w.support.tail[(if x = 0 then 2 * k - 1 else x - 1)]'(by
+            rw [htail_len]
+            split_ifs <;> omega) := by
+      intro x hx
+      dsimp only [u]
+      simp only [Nat.mod_eq_of_lt hx]
+      split_ifs with hx0
+      · subst hx0
+        rw [List.getElem_tail]
+        have hlen' : 2 * k - 1 + 1 = 2 * k := by omega
+        simp only [hlen', Walk.support_getElem_zero, hlast]
+      · rw [List.getElem_tail]
+        have hlen' : x - 1 + 1 = x := by omega
+        simp only [hlen']
+    rw [hidx m₁ hm₁, hidx m₂ hm₂] at heq
+    have heq_idx :=
+      (List.nodup_iff_injective_getElem.mp hnodup)
+        (a₁ := ⟨if m₁ = 0 then 2 * k - 1 else m₁ - 1, by rw [htail_len]; split_ifs <;> omega⟩)
+        (a₂ := ⟨if m₂ = 0 then 2 * k - 1 else m₂ - 1, by rw [htail_len]; split_ifs <;> omega⟩)
+        heq
+    have hval := congrArg Fin.val heq_idx
+    dsimp only at hval
+    split_ifs at hval with h1 h2 h2 <;> omega
+  let shift : ℕ := match v with | .inl _ => 0 | .inr _ => 1
+  have hshift_inl : ∃ x, u shift = .inl x := by
+    cases hv : v with
+    | inl x =>
+      refine ⟨x, ?_⟩
+      simp [shift, u, hv]
+    | inr y =>
+      have hadj := hu_adj 0
+      have hu0 : u 0 = .inr y := by simp [u, hv]
+      rw [hu0] at hadj
+      rcases hu1 : u 1 with x | y'
+      · exact ⟨x, by simpa [shift, hv] using hu1⟩
+      · rw [hu1] at hadj
+        exact False.elim ((Matrix.tannerGraph_adj_inr_inr _ _ _).mp hadj)
+  have heven_odd : ∀ t : ℕ,
+      (∃ x, u (shift + 2 * t) = .inl x) ∧ (∃ y, u (shift + 2 * t + 1) = .inr y) := by
+    intro t
+    induction t with
+    | zero =>
+      obtain ⟨x, hx⟩ := hshift_inl
+      refine ⟨⟨x, by simpa using hx⟩, ?_⟩
+      have hadj := hu_adj shift
+      rw [hx] at hadj
+      rcases hu1 : u (shift + 1) with x' | y
+      · rw [hu1] at hadj
+        exact False.elim ((Matrix.tannerGraph_adj_inl_inl _ _ _).mp hadj)
+      · exact ⟨y, rfl⟩
+    | succ t ih =>
+      obtain ⟨⟨_, _⟩, ⟨y, hy⟩⟩ := ih
+      have hadj1 := hu_adj (shift + 2 * t + 1)
+      rw [hy] at hadj1
+      have hx' : ∃ x, u (shift + 2 * (t + 1)) = .inl x := by
+        rcases hu2 : u (shift + 2 * t + 2) with x | y'
+        · exact ⟨x, rfl⟩
+        · rw [hu2] at hadj1
+          exact False.elim ((Matrix.tannerGraph_adj_inr_inr _ _ _).mp hadj1)
+      obtain ⟨x, hx⟩ := hx'
+      refine ⟨⟨x, hx⟩, ?_⟩
+      have hadj2 := hu_adj (shift + 2 * (t + 1))
+      rw [hx] at hadj2
+      rcases hu3 : u (shift + 2 * (t + 1) + 1) with x' | y'
+      · rw [hu3] at hadj2
+        exact False.elim ((Matrix.tannerGraph_adj_inl_inl _ _ _).mp hadj2)
+      · exact ⟨y', rfl⟩
+  let colNode : Fin k → κ × ZMod n := fun t ↦ Classical.choose (heven_odd t.val).1
+  let rowNode : Fin k → ρ × ZMod n := fun t ↦ Classical.choose (heven_odd t.val).2
+  have hcolNode : ∀ t : Fin k, u (shift + 2 * t.val) = .inl (colNode t) :=
+    fun t ↦ Classical.choose_spec (heven_odd t.val).1
+  have hrowNode : ∀ t : Fin k, u (shift + 2 * t.val + 1) = .inr (rowNode t) :=
+    fun t ↦ Classical.choose_spec (heven_odd t.val).2
+  have hu_per : ∀ m : ℕ, u (m + 2 * k) = u m := fun m ↦ by
+    simp [u]
+  have hcolNext : ∀ t : Fin k, u (shift + 2 * t.val + 2) = .inl (colNode (cycNext t)) := by
+    intro t
+    by_cases hlt : t.val + 1 < k
+    · have hnext : (cycNext t).val = t.val + 1 := by simp [cycNext, Nat.mod_eq_of_lt hlt]
+      have hspec := hcolNode (cycNext t)
+      rw [hnext] at hspec
+      simpa [Nat.mul_add, add_assoc] using hspec
+    · have heq : t.val + 1 = k := by omega
+      have hnext : (cycNext t).val = 0 := by simp [cycNext, heq]
+      have hspec := hcolNode (cycNext t)
+      rw [hnext, mul_zero, add_zero] at hspec
+      have hmod : shift + 2 * t.val + 2 = (shift + 0) + 2 * k := by omega
+      rw [hmod, hu_per]
+      simpa using hspec
+  refine ⟨fun t ↦ (rowNode t).1, fun t ↦ (colNode t).1, ?_⟩
+  refine (theorem_2k_cycle ha M (fun t ↦ (rowNode t).1) (fun t ↦ (colNode t).1)).mp
+    ⟨fun t ↦ (rowNode t).2, fun t ↦ (colNode t).2, ?_, ?_, ?_, ?_⟩
+  · intro t
+    have hadj := hu_adj (shift + 2 * t.val)
+    rwa [hcolNode t, hrowNode t] at hadj
+  · intro t
+    have hadj := hu_adj (shift + 2 * t.val + 1)
+    rw [hrowNode t, hcolNext t] at hadj
+    exact hadj.symm
+  · intro t heq
+    have hne : (shift + 2 * t.val) % (2 * k) ≠ (shift + 2 * (cycNext t).val) % (2 * k) := by
+      intro hmod
+      have hmod_next :
+          (shift + 2 * (cycNext t).val) % (2 * k) = (shift + 2 * t.val + 2) % (2 * k) := by
+        by_cases hlt : t.val + 1 < k
+        · have hnext : (cycNext t).val = t.val + 1 := by simp [cycNext, Nat.mod_eq_of_lt hlt]
+          rw [hnext]
+          ring_nf
+        · have heq_k : t.val + 1 = k := by omega
+          have hnext : (cycNext t).val = 0 := by simp [cycNext, heq_k]
+          rw [hnext, mul_zero, add_zero]
+          have hstep : shift + 2 * t.val + 2 = shift + 2 * k := by omega
+          rw [hstep, Nat.add_mod_right]
+      rw [hmod_next] at hmod
+      have hmodeq : (shift + 2 * t.val) + 2 ≡ (shift + 2 * t.val) + 0 [MOD (2 * k)] :=
+        hmod.symm
+      have h2mod : (2 : ℕ) % (2 * k) = 0 := by
+        simpa [Nat.ModEq] using Nat.ModEq.add_left_cancel' (shift + 2 * t.val) hmodeq
+      rw [Nat.mod_eq_of_lt (by omega)] at h2mod
+      omega
+    have hcontra := hu_inj (Nat.mod_lt _ hk_pos) (Nat.mod_lt _ hk_pos) hne
+    apply hcontra
+    have hu_mod : ∀ x : ℕ, u (x % (2 * k)) = u x := fun x ↦ by
+      simp [u]
+    rw [hu_mod, hu_mod, hcolNode t, hcolNode (cycNext t)]
+    exact congrArg Sum.inl (Prod.ext (congrArg Prod.fst heq) (congrArg Prod.snd heq))
+  · intro t heq
+    have hne :
+        (shift + 2 * t.val + 1) % (2 * k) ≠ (shift + 2 * (cycNext t).val + 1) % (2 * k) := by
+      intro hmod
+      have hmod_next :
+          (shift + 2 * (cycNext t).val + 1) % (2 * k) =
+            (shift + 2 * t.val + 1 + 2) % (2 * k) := by
+        by_cases hlt : t.val + 1 < k
+        · have hnext : (cycNext t).val = t.val + 1 := by simp [cycNext, Nat.mod_eq_of_lt hlt]
+          rw [hnext]
+          ring_nf
+        · have heq_k : t.val + 1 = k := by omega
+          have hnext : (cycNext t).val = 0 := by simp [cycNext, heq_k]
+          rw [hnext, mul_zero, add_zero]
+          have hstep : shift + 2 * t.val + 1 + 2 = (shift + 1) + 2 * k := by omega
+          rw [hstep, Nat.add_mod_right]
+      rw [hmod_next] at hmod
+      have hmodeq : (shift + 2 * t.val + 1) + 2 ≡ (shift + 2 * t.val + 1) + 0 [MOD (2 * k)] :=
+        hmod.symm
+      have h2mod : (2 : ℕ) % (2 * k) = 0 := by
+        simpa [Nat.ModEq] using Nat.ModEq.add_left_cancel' (shift + 2 * t.val + 1) hmodeq
+      rw [Nat.mod_eq_of_lt (by omega)] at h2mod
+      omega
+    have hcontra := hu_inj (Nat.mod_lt _ hk_pos) (Nat.mod_lt _ hk_pos) hne
+    apply hcontra
+    have hu_mod : ∀ x : ℕ, u (x % (2 * k)) = u x := fun x ↦ by
+      simp [u]
+    rw [hu_mod, hu_mod, hrowNode t, hrowNode (cycNext t)]
+    exact congrArg Sum.inr (Prod.ext (congrArg Prod.fst heq) (congrArg Prod.snd heq))
+
+/-- **Theorem 1 for $k = 3$ (literal simple $6$-cycles)** (`main.tex:157-162`):
+At $k = 3$, consecutive distinctness of block indices (`IsClosedBlockPath`) forces all $3$
+block-rows and all $3$ block-columns to be pairwise distinct, so the Tanner graph of
+`qcParityCheckMatrix a M` contains a literal simple $6$-cycle (`w.IsCycle ∧ w.length = 6`) if and
+only if there exists a length-$6$ closed block path satisfying Equation (5). Thus the literal
+simple-cycle backward implication fails only starting at $k \ge 4$. -/
+theorem theorem_6_cycle_iff [NeZero n] [Field F]
+    {a : ZMod n → F} (ha : ∀ u, a u ≠ 0) (M : Matrix ρ κ (ZMod n)) :
+    (∃ (v : (κ × ZMod n) ⊕ (ρ × ZMod n))
+        (w : (qcParityCheckMatrix a M).tannerGraph.Walk v v),
+        w.IsCycle ∧ w.length = 6) ↔
+    ∃ (rowSeq : Fin 3 → ρ) (colSeq : Fin 3 → κ),
+      IsClosedBlockPath rowSeq colSeq ∧
+      blockCycleProd a M rowSeq colSeq = circShiftDiag a 0 := by
+  constructor
+  · exact theorem_2k_cycle_of_isCycle (k := 3) ha M
+  · rintro ⟨rowSeq, colSeq, hpath, hprod⟩
+    obtain ⟨rSeq, cSeq, hwalk⟩ := (theorem_2k_cycle ha M rowSeq colSeq).mpr ⟨hpath, hprod⟩
+    have hrow_pw : ∀ s t : Fin 3, s ≠ t → rowSeq s ≠ rowSeq t := by
+      intro s t hst
+      fin_cases s <;> fin_cases t <;> try exact False.elim (hst rfl)
+      · exact hpath.1 0
+      · exact (hpath.1 2).symm
+      · exact (hpath.1 0).symm
+      · exact hpath.1 1
+      · exact hpath.1 2
+      · exact (hpath.1 1).symm
+    have hcol_pw : ∀ s t : Fin 3, s ≠ t → colSeq s ≠ colSeq t := by
+      intro s t hst
+      fin_cases s <;> fin_cases t <;> try exact False.elim (hst rfl)
+      · exact hpath.2 0
+      · exact (hpath.2 2).symm
+      · exact (hpath.2 0).symm
+      · exact hpath.2 1
+      · exact hpath.2 2
+      · exact (hpath.2 1).symm
+    let v₀ : (κ × ZMod n) ⊕ (ρ × ZMod n) := .inl (colSeq 0, cSeq 0)
+    let v₁ : (κ × ZMod n) ⊕ (ρ × ZMod n) := .inr (rowSeq 0, rSeq 0)
+    let v₂ : (κ × ZMod n) ⊕ (ρ × ZMod n) := .inl (colSeq 1, cSeq 1)
+    let v₃ : (κ × ZMod n) ⊕ (ρ × ZMod n) := .inr (rowSeq 1, rSeq 1)
+    let v₄ : (κ × ZMod n) ⊕ (ρ × ZMod n) := .inl (colSeq 2, cSeq 2)
+    let v₅ : (κ × ZMod n) ⊕ (ρ × ZMod n) := .inr (rowSeq 2, rSeq 2)
+    have hadj₀ : (qcParityCheckMatrix a M).tannerGraph.Adj v₀ v₁ := hwalk.1 0
+    have hadj₁ : (qcParityCheckMatrix a M).tannerGraph.Adj v₁ v₂ := (hwalk.2.1 0).symm
+    have hadj₂ : (qcParityCheckMatrix a M).tannerGraph.Adj v₂ v₃ := hwalk.1 1
+    have hadj₃ : (qcParityCheckMatrix a M).tannerGraph.Adj v₃ v₄ := (hwalk.2.1 1).symm
+    have hadj₄ : (qcParityCheckMatrix a M).tannerGraph.Adj v₄ v₅ := hwalk.1 2
+    have hadj₅ : (qcParityCheckMatrix a M).tannerGraph.Adj v₅ v₀ := (hwalk.2.1 2).symm
+    let p : (qcParityCheckMatrix a M).tannerGraph.Walk v₁ v₀ :=
+      .cons hadj₁ (.cons hadj₂ (.cons hadj₃ (.cons hadj₄ (.cons hadj₅ .nil))))
+    let w : (qcParityCheckMatrix a M).tannerGraph.Walk v₀ v₀ := .cons hadj₀ p
+    have hr01 : rowSeq 0 ≠ rowSeq 1 := hrow_pw 0 1 (by decide)
+    have hr02 : rowSeq 0 ≠ rowSeq 2 := hrow_pw 0 2 (by decide)
+    have hr12 : rowSeq 1 ≠ rowSeq 2 := hrow_pw 1 2 (by decide)
+    have hc01 : colSeq 0 ≠ colSeq 1 := hcol_pw 0 1 (by decide)
+    have hc02 : colSeq 0 ≠ colSeq 2 := hcol_pw 0 2 (by decide)
+    have hc12 : colSeq 1 ≠ colSeq 2 := hcol_pw 1 2 (by decide)
+    have hp_nodup : p.support.Nodup := by
+      dsimp [p, Walk.support, v₀, v₁, v₂, v₃, v₄, v₅]
+      simp [hr01, hr02, hr12, hc01.symm, hc02.symm, hc12]
+    have hw_cycle : w.IsCycle := by
+      rw [Walk.cons_isCycle_iff, Walk.isPath_def]
+      refine ⟨hp_nodup, ?_⟩
+      dsimp [p, Walk.edges, v₀, v₁, v₂, v₃, v₄, v₅]
+      simp [hr01, hr02, hc01, hc02]
+    exact ⟨v₀, w, hw_cycle, rfl⟩
+
 /-- **Counterexample to the literal simple-$2k$-cycle reading of Theorem 1**
-(`\label{2k-cycletheorem}`, `main.tex:157-162`, `arXiv:2608.16761v1`; see
-`README.md#formalization-notes`):
+(`main.tex:157-162`, `arXiv:2608.16761v1`; see `README.md#formalization-notes`):
 For $n = 3 \ge 3$, $m = 1 < t = 2$ (the $2 \times 3$ zero model matrix $M = 0$ over $\mathbb{Z}_3$),
 any field $F$, and nonzero diagonal entries $a_u = 1$, there exists a length-$8$ ($k = 4$) closed
 block path satisfying Equation (5) (`blockCycleProd = D^{(0)}`), yet every connected component of
@@ -823,7 +1315,7 @@ theorem exists_tannerGraph_fourCycle_of_eq [Zero F] {a : ZMod n → F}
         simp [hi, hj, hj.symm] }
   exact ⟨hcircuit, hnodup⟩
 
-/-- **Corollary 1** (`\label{4-cyclecoro}`, `main.tex:233-238`, general index version):
+/-- **Corollary 1** (`main.tex:233-238`, general index version):
 There does not exist a $4$-cycle in the Tanner graph of $H = \mathrm{qcParityCheckMatrix}\ a\ M$
 if and only if
 $$(a_{i_1, j_0} - a_{i_0, j_0}) \ne (a_{i_1, j_1} - a_{i_0, j_1}) \pmod{n}$$
@@ -843,7 +1335,7 @@ theorem corollary_4_cycle_free [Zero F] {a : ZMod n → F} (ha : ∀ u, a u ≠ 
       exists_fourCycle_eq_of_tannerGraph_isCycle ha M hw hlen
     exact hcond i₀ i₁ j₀ j₁ hi hj hM
 
-/-- **Corollary 1** (`\label{4-cyclecoro}`, `main.tex:233-238`, ordered index version
+/-- **Corollary 1** (`main.tex:233-238`, ordered index version
 $0 \le i_0 < i_1 \le m$ and $0 \le j_0 < j_1 \le t$):
 For linearly ordered block-row and block-column index types (such as `Fin (m + 1)` and
 `Fin (t + 1)`), there does not exist a $4$-cycle in the Tanner graph of

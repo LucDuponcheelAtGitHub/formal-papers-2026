@@ -20,11 +20,11 @@ import Mathlib.MeasureTheory.Integral.IntervalIntegral.Basic
 import Mathlib.Topology.Algebra.Polynomial
 
 /-!
-# Curvature Stability and Numerical Benchmark Instantiations (`arXiv:2602.01707`, Sections 4.1 & 5)
+# Curvature Stability & Benchmark Instantiations (`arXiv:2602.01707v1`, Sections 4.1 & 5)
 
-Formalizes Section 4.1 (`\label{sec4}`, Theorem `[Curvature Stability]`) and Section 5
-(`\label{sec5}`, Test Cases 1, 2, and 3) of K. R. Tyada, *Curvature Preserving Fractal
-Interpolation Functions: A Hybrid Geometric Approach* (`arXiv:2602.01707`), under standard Lean
+Formalizes Section 4.1 (Theorem 4, Curvature Stability, lines 236--277) and Section 5
+(Test Cases 1, 2, and 3, lines 285--326) of K. R. Tyada, *Curvature Preserving Fractal
+Interpolation Functions: A Hybrid Geometric Approach* (`arXiv:2602.01707v1`), under standard Lean
 axioms: `curvature_stability`, `cpCubicFIF_curvature_stability`, `curvature_stability_nonvacuity`,
 `intervalIntegrable_curvaturePenalty_cpCubicFIF`, `cpCubicFIF_nonvacuity`,
 `testCase1_lowCurvature_exact_zero_deviation`, `testCase2_highCurvature_nonvacuity`, and

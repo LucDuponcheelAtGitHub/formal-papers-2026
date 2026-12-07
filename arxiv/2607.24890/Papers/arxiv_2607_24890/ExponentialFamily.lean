@@ -35,7 +35,7 @@ import TauCeti.Probability.Moments.Variance
 
 This module formalizes in Lean with standard axioms the structural theory of one-parameter
 exponential families from Section 5.2 (`\label{subsec:L17}`, Item 15 (a)–(f)) of Paul W. Vos,
-*A New Look at the Classical Estimation Problem* (`arXiv:2607.24890v1`), together with exact
+*A New Look at the Classical Estimation Problem* (`arXiv:2607.24890v2`), together with exact
 bridges to the canonical paper carriers `higherScore`, `scoreSpan`, `scoreProj`,
 `likelihoodRatioSpan`, and `lmvueProj`. Sufficiency via marginal Fisher information and Efron's
 statistical curvature (Section 5.3) reside in `Papers.arxiv_2607_24890.SufficiencyCurvature`.

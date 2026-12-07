@@ -1,5 +1,7 @@
 # Convergent Gate Elimination and Constructive Circuit Lower Bounds
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 (`v4.36.0`) formalization of Marco Carmosino, Ngu Dang, and Tim Jackman, *Convergent Gate Elimination and Constructive Circuit Lower Bounds* (`arXiv:2602.17942`, v2, 2026-02-23). All declarations live in `namespace Papers.arxiv_2602_17942`, exported via [Papers/arxiv_2602_17942.lean](Papers/arxiv_2602_17942/), and are proved under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`).
 
 ## Source & Attribution
@@ -7,7 +9,7 @@ Lean 4 (`v4.36.0`) formalization of Marco Carmosino, Ngu Dang, and Tim Jackman, 
 - **Title**: *Convergent Gate Elimination and Constructive Circuit Lower Bounds*
 - **Author(s)**: Marco Carmosino, Ngu Dang, Tim Jackman
 - **Copyright**: Copyright (c) 2026 Marco Carmosino, Ngu Dang, and Tim Jackman
-- **Source**: https://arxiv.org/abs/2602.17942 (`arXiv:2602.17942`, v2, 2026-02-23)
+- **Source**: https://arxiv.org/abs/2602.17942 (`arXiv:2602.17942v1`, v2, 2026-02-23)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` are an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.

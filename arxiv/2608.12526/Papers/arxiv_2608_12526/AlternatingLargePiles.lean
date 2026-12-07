@@ -2,8 +2,8 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Benjamin Marsh, "Cyclic Shuffle Groups:
-   Universal Two-Transitivity and Complete Classification", arXiv:2608.12526,
-   https://arxiv.org/abs/2608.12526. Original paper copyright (c) 2026 the author(s), licensed
+   Universal Two-Transitivity and Complete Classification", arXiv:2608.12526v1,
+   https://arxiv.org/abs/2608.12526v1. Original paper copyright (c) 2026 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
    statements and proofs translated and formalized in Lean 4; no endorsement by the original
@@ -27,11 +27,10 @@ import Mathlib.Tactic.Ring
 /-!
 # Alternating Containment for Large Numbers of Piles (`k ≥ 5` and `k = 4`)
 
-This module formalizes Section 7 (`\label{prop:alternating-at-least-five}` and
-`\label{prop:alternating-four-piles}`) of Benjamin Marsh, *Cyclic Shuffle Groups: Universal
-Two-Transitivity and Complete Classification* (`arXiv:2608.12526`), combining the controlled
-commutator fixed-point-ratio calculations of `ResidualCommutator.lean` with the canonical
-Burness–Guralnick and Cameron–Praeger $2$-transitive classification results:
+This module formalizes Section 7 (Propositions 7.6 and 7.7) of Benjamin Marsh, *Cyclic Shuffle
+Groups: Universal Two-Transitivity and Complete Classification* (`arXiv:2608.12526v1`), combining
+the controlled commutator fixed-point-ratio calculations of `ResidualCommutator.lean` with the
+canonical Burness–Guralnick and Cameron–Praeger $2$-transitive classification results:
 
 1. **Subgroup and doubly-transitive classification bridges**:
    - `range_toPermHom_subgroup_eq` and `alternatingGroup_le_of_le_range_toPermHom`: translates
@@ -88,14 +87,14 @@ Burness–Guralnick and Cameron–Praeger $2$-transitive classification results:
 
 ## Source correspondence
 
-- `main.tex` (`arXiv:2608.12526`):
+- `main.tex` (`arXiv:2608.12526v1`):
   - Section 7 (`L647–780`):
     - Lemma 7.1: imported from `ResidualCommutator.lean`.
     - Theorems 7.2–7.3, Corollary 7.4, Lemma 7.5: imported from
       `PaperLib.GroupTheory.FiniteSimpleGroup.FixedPointRatio.{Defs,BurnessGuralnick}`.
-    - Proposition 7.6 (`\label{prop:alternating-at-least-five}`, `L734–747`):
+    - Proposition 7.6 (`L734–747`):
       `alternatingGroup_le_of_five_le`, `alternatingGroup_le_of_five_le_of_not_pow`.
-    - Proposition 7.7 (`\label{prop:alternating-four-piles}`, `L749–779`):
+    - Proposition 7.7 (`L749–779`):
       `isPermActionEquiv_cyclicShuffleGroup_four_of_residualPart_eq_two`,
       `isPermActionEquiv_cyclicShuffleGroup_four_affine_of_residualPart_eq_two`,
       `alternatingGroup_le_four_piles`, `alternatingGroup_le_four_piles_of_not_pow`.

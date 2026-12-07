@@ -1,5 +1,7 @@
 # Shadowing Property and Transitivity of a Set-Valued Map and Its Inverse Limit (`arXiv:2607.17325`)
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 This directory contains a complete Lean 4 formalization of the mathematical definitions, theorems, corollaries, concrete unit-interval examples, and counterexamples from `arXiv:2607.17325`.
 
 ## Formalization Notes
@@ -32,7 +34,7 @@ Two statement/proof-step discrepancies in `arXiv:2607.17325` are documented belo
 - **Title**: *Shadowing property and transitivity of a set-valued map and its inverse limit*
 - **Author(s)**: Yingcui Zhao, Lidong Wang
 - **Copyright**: Copyright © 2026 Yingcui Zhao, Lidong Wang (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2607.17325 (`arXiv:2607.17325`); arXiv math.DS (2026), submitted 2026-07-19
+- **Source**: https://arxiv.org/abs/2607.17325 (`arXiv:2607.17325v1`); arXiv math.DS (2026), submitted 2026-07-19
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules (`Papers/arxiv_2607_17325.lean` and `Papers/arxiv_2607_17325/*.lean`) together with companion `README.md` is an AI-generated mathematical formalization adapted from the source preprint by translating its mathematical definitions, statements, and proofs into formal Lean 4. No endorsement by or affiliation with the original authors or copyright holders is implied.

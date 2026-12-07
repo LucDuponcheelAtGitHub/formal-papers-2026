@@ -52,8 +52,7 @@ canonical `PreAbstractSimplicialComplex` carrier, TauCeti's `SimplicialMap`, and
 
 ## Source correspondence
 
-- `main.tex`, `arXiv:2607.10216v1`
-  ( and , lines 155–325):
+- `main.tex`, `arXiv:2607.10216v1` (Section 2 and Section 2.1, lines 155–325):
   - Lines 176–186: `PreAbstractSimplicialComplex.vertices` (`Contiguity`), `vertices_eq`,
     `vertices_setOf`.
   - Lines 190–205: `ofGeometric`, `ofAbstract`, `ofAbstract_ofGeometric_id`,
@@ -66,7 +65,9 @@ canonical `PreAbstractSimplicialComplex` carrier, TauCeti's `SimplicialMap`, and
 
 ## Formalization Notes
 
-None in this module.
+- `dim` (`main.tex:223-226`) is defined using `K.faces.Finite` (defaulting to `-1` outside
+  finite-face complexes) rather than a `[Fintype K.faces]` typeclass argument, remaining
+  mathematically equivalent on finite complexes while avoiding `Fintype` synthesis diamonds.
 -/
 
 public section
@@ -474,12 +475,10 @@ def symm (e : SimplicialIso K L) : SimplicialIso L K where
   right_inv hx := e.left_inv hx
 
 @[simp]
-theorem toFun_symm (e : SimplicialIso K L) : e.symm.toFun = e.invFun := by
-  rfl
+theorem toFun_symm (e : SimplicialIso K L) : e.symm.toFun = e.invFun := by rfl
 
 @[simp]
-theorem invFun_symm (e : SimplicialIso K L) : e.symm.invFun = e.toFun := by
-  rfl
+theorem invFun_symm (e : SimplicialIso K L) : e.symm.invFun = e.toFun := by rfl
 
 /-- Composition of two simplicial isomorphisms. -/
 def trans (e₁ : SimplicialIso K L) (e₂ : SimplicialIso L Z) : SimplicialIso K Z where
@@ -698,8 +697,7 @@ def ofSimplicialIso [DecidableEq E] [DecidableEq F] {K : PreAbstractSimplicialCo
 @[simp]
 theorem coe_ofSimplicialIso [DecidableEq E] [DecidableEq F] {K : PreAbstractSimplicialComplex E}
     {L : PreAbstractSimplicialComplex F} (e : SimplicialIso K L) :
-    (ofSimplicialIso e).coe = e.toFun := by
-  rfl
+    (ofSimplicialIso e).coe = e.toFun := by rfl
 
 /-- Composing a simplicial coercion `φ : SimplicialCoe K F` with a simplicial isomorphism out of
 `φ.image` yields a simplicial coercion into the target type. -/
@@ -719,8 +717,7 @@ def compSimplicialIso [DecidableEq F] [DecidableEq G] {K : PreAbstractSimplicial
 @[simp]
 theorem coe_compSimplicialIso [DecidableEq F] [DecidableEq G] {K : PreAbstractSimplicialComplex E}
     {L : PreAbstractSimplicialComplex G} (φ : SimplicialCoe K F) (e : SimplicialIso φ.image L) :
-    (φ.compSimplicialIso e).coe = e.toFun ∘ φ.coe := by
-  rfl
+    (φ.compSimplicialIso e).coe = e.toFun ∘ φ.coe := by rfl
 
 /-- Over a nonempty domain type `E`, any simplicial coercion `φ : SimplicialCoe K F` induces a
 simplicial isomorphism between `K` and its image `φ.image`. -/

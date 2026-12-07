@@ -1,7 +1,7 @@
 module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Angshul Majumdar, "Universal NP-Hardness of
-   Clustering under General Utilities", arXiv:2603.00210, https://arxiv.org/abs/2603.00210.
+   Clustering under General Utilities", arXiv:2603.00210 (v1), https://arxiv.org/abs/2603.00210.
    Original paper copyright (c) 2026 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -443,7 +443,7 @@ private lemma uDensEvalGeneral_eq (x : UCPInput) (assign : List ℕ)
       Fintype.card_fin]
     ring
 
-/-- `uDens ε s δ` satisfies Assumption 2.1 (`PolyTimeVerifiable`, `main.tex:744`). -/
+/-- `uDens ε s δ` satisfies Assumption 3.2 (`PolyTimeVerifiable`, `main.tex:744`). -/
 theorem polyTimeVerifiable_uDens (ε : ℚ) (s : ℕ) (δ : ℚ) :
     PolyTimeVerifiable (uDens ε s δ) := by
   let E := encPair encUCPInput (encList encNat)
@@ -457,7 +457,7 @@ theorem polyTimeVerifiable_uDens (ε : ℚ) (s : ℕ) (δ : ℚ) :
     fun x assign h ↦ uDensEvalGeneral_eq x assign h ε s δ⟩
 
 /-- **Proposition 4.5 (`prop:dbscan:ucp`, `main.tex:746`) — UCP Specialization for DBSCAN
-Density-Connected Clustering**: `uDens ε s δ` satisfies Assumption 2.1, so maximizing `uDens` over
+Density-Connected Clustering**: `uDens ε s δ` satisfies Assumption 3.2, so maximizing `uDens` over
 `2`-partitions (`k = 2`) is an instance of `optUCP` with `UCPDecision (uDens ε s δ) ∈ NP`. -/
 theorem dbscan_ucp_specialization (ε : ℚ) (s : ℕ) (δ : ℚ) :
     PolyTimeVerifiable (uDens ε s δ) ∧
@@ -1110,7 +1110,7 @@ theorem uOptics_eq_uDens (ε_max : ℚ) (s : ℕ) (τ : ℕ) {n : ℕ}
   · exact (mem_filter.mp hfilt).2
 
 /-- **Lemma 4.8 (`lem:optics:polyverify`, `main.tex:855`) — Polynomial-Time Verifiability of
-`uOptics`**: `uOptics ε_max s τ` satisfies Assumption 2.1. -/
+`uOptics`**: `uOptics ε_max s τ` satisfies Assumption 3.2. -/
 theorem polyTimeVerifiable_uOptics (ε_max : ℚ) (s : ℕ) (τ : ℕ) :
     PolyTimeVerifiable (uOptics ε_max s τ) := by
   obtain ⟨evalCode, hpoly, hspec⟩ := polyTimeVerifiable_uDens ε_max s ((2 * (τ : ℚ)) / (s : ℚ))
@@ -1118,7 +1118,7 @@ theorem polyTimeVerifiable_uOptics (ε_max : ℚ) (s : ℕ) (τ : ℕ) :
     (hspec x assign h).trans (uOptics_eq_uDens ε_max s τ (partitionOfAssign h) (ucpDist x)).symm⟩
 
 /-- **Proposition 4.9 (`prop:optics:ucp`, `main.tex:864`) — UCP Specialization for OPTICS
-Extraction**: `uOptics` satisfies Assumption 2.1 and `UCPDecision (uOptics ε_max s τ) ∈ NP`. -/
+Extraction**: `uOptics` satisfies Assumption 3.2 and `UCPDecision (uOptics ε_max s τ) ∈ NP`. -/
 theorem optics_ucp_specialization (ε_max : ℚ) (s : ℕ) (τ : ℕ) :
     PolyTimeVerifiable (uOptics ε_max s τ) ∧
     UCPDecision (uOptics ε_max s τ) ∈ NP encUCPInput :=

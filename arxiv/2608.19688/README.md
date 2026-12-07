@@ -1,5 +1,7 @@
 # Formalization of *Learning Deterministic and Stochastic Forced Hamiltonian Systems* (`arXiv:2608.19688v1`)
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 ## Formalization Notes
 
 The following discrepancies were identified while formalizing `main.tex` (`arXiv:2608.19688v1`). Each entry cites the compiled source location, states the repaired formalization, and references a compiling counterexample verified under the paper's standing assumptions.

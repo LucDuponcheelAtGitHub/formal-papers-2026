@@ -1,7 +1,7 @@
 module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Nicolas Robles, Alexandru Zaharescu, Dirk
-   Zeindler, "On the exponential sum over squarefree integers", arXiv:2609.03961,
+   Zeindler, "On the exponential sum over squarefree integers", arXiv:2609.03961v1,
    https://arxiv.org/abs/2609.03961. Original paper copyright (c) 2026 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -20,7 +20,7 @@ import Papers.arxiv_2609_03961.AuxiliaryLemmas
 
 This module formalizes Section 3 (`sec:sieve`, Proposition `prop:sieve`) of Nicolas Robles,
 Alexandru Zaharescu, and Dirk Zeindler, *On the exponential sum over squarefree integers*
-(`arXiv:2609.03961`) in Lean with standard axioms.
+(`arXiv:2609.03961v1`) in Lean with standard axioms.
 
 Given a rational approximation $\alpha = b/r + \beta$ with $(b, r) = 1$, $Q < r \le N/Q$, and
 $|\beta| \le Q/(rN)$ where $2 \le Q \le N^{1/2}/64$, and a dyadic range $N/Q \le D^2 \le Q^2$ with
@@ -62,7 +62,7 @@ with $L = \log(2N)$, using:
 None.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2609_03961
 
@@ -70,7 +70,7 @@ namespace Papers.arxiv_2609_03961
 
 /-- Prime set $\mathcal{P} = \{p \text{ prime} : P < p \le 2P,\ p \nmid r\}$ used in the
 square-sieve weight. -/
-noncomputable def sievePrimeSet (P : ℝ) (r : ℕ) : Finset ℕ :=
+@[expose] noncomputable def sievePrimeSet (P : ℝ) (r : ℕ) : Finset ℕ :=
   (Finset.Ioc ⌊P⌋₊ ⌊2 * P⌋₊).filter (fun p ↦ p.Prime ∧ ¬ p ∣ r)
 
 /-- Definitional equality for `sievePrimeSet`. -/
@@ -79,7 +79,7 @@ theorem sievePrimeSet_def (P : ℝ) (r : ℕ) :
 
 /-- Quadratic square-sieve weight $\kappa(k) = |\mathcal{P}|^{-2}
 \left|\sum_{p \in \mathcal{P}} (\frac{k}{p})\right|^2$. -/
-noncomputable def sieveWeight (P : ℝ) (r : ℕ) (k : ℤ) : ℝ :=
+@[expose] noncomputable def sieveWeight (P : ℝ) (r : ℕ) (k : ℤ) : ℝ :=
   (1 / ((sievePrimeSet P r).card : ℝ) ^ 2) *
     (∑ p ∈ sievePrimeSet P r, (jacobiSym k p : ℝ)) ^ 2
 

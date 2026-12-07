@@ -513,12 +513,13 @@ theorem elemMessage_eq_zero [DecidableEq V] {α β α' β' : Finset V}
 theorem reparamDelta_zero [DecidableEq V] (D : FactorDAG V) (β : Finset V)
     (xβ : LocalLabeling X β) :
     reparamDelta D (0 : MessageVec X) β xβ = 0 := by
-  simp [reparamDelta]
+  rw [reparamDelta_eq_sub D]
+  simp
 
 theorem reparam_zero [DecidableEq V] (D : FactorDAG V) (θ : CostVec X) :
     reparam D θ 0 = θ := by
   funext β xβ
-  simp [reparam, reparamDelta_zero]
+  rw [reparam_eq_add D, reparamDelta_zero D, add_zero]
 
 theorem reparamDelta_add [DecidableEq V] (D : FactorDAG V) (lam₁ lam₂ : MessageVec X)
     (β : Finset V) (xβ : LocalLabeling X β) :
@@ -569,7 +570,7 @@ theorem reparamDelta_sum [DecidableEq V] {ι : Type*} (s : Finset ι) (D : Facto
     reparamDelta D (∑ i ∈ s, lams i) β xβ = ∑ i ∈ s, reparamDelta D (lams i) β xβ := by
   classical
   induction s using Finset.induction_on with
-  | empty => simp [reparamDelta_zero]
+  | empty => simp [reparamDelta_zero D]
   | insert a s ha ih =>
     rw [Finset.sum_insert ha, reparamDelta_add, Finset.sum_insert ha, ih]
 
@@ -577,7 +578,7 @@ theorem reparam_reparam [DecidableEq V] (D : FactorDAG V) (θ : CostVec X)
     (lam₁ lam₂ : MessageVec X) :
     reparam D (reparam D θ lam₁) lam₂ = reparam D θ (lam₁ + lam₂) := by
   funext β xβ
-  simp only [reparam, reparamDelta_add]
+  simp only [reparam_eq_add D, reparamDelta_add D]
   ring
 
 theorem reparamDelta_elemMessage [DecidableEq V]
@@ -813,7 +814,7 @@ public structure CSPInstance (X : V → Type*) where
   ∀ α ∈ I.factors, (I.rel α).Nonempty
 
 theorem isNonemptyCSP_iff (I : CSPInstance X) :
-    IsNonemptyCSP I ↔ ∀ α ∈ I.factors, (I.rel α).Nonempty := Iff.rfl
+    IsNonemptyCSP I ↔ ∀ α ∈ I.factors, (I.rel α).Nonempty := by rfl
 
 /-- A CSP instance is satisfiable if it admits at least one solution (`main.tex:328-329`). -/
 @[expose] public def IsSatisfiable (I : CSPInstance X) : Prop :=
@@ -891,7 +892,7 @@ theorem isNonemptyCSP_cspEps [DecidableEq V] [∀ v, Fintype (X v)] [∀ v, None
   {a : X v | mkSingleton v a ∈ I.rel {v}}
 
 theorem mem_unaryDomain_iff (I : CSPInstance X) (v : V) (a : X v) :
-    a ∈ unaryDomain I v ↔ mkSingleton v a ∈ I.rel {v} := Iff.rfl
+    a ∈ unaryDomain I v ↔ mkSingleton v a ∈ I.rel {v} := by rfl
 
 /-- Pairwise active set `𝒴_{uv}` of a CSP instance on edge `{u, v}` (`u ≠ v`). -/
 @[expose] public def pairDomain [DecidableEq V] (I : CSPInstance X) {u v : V} (huv : u ≠ v) :
@@ -900,7 +901,7 @@ theorem mem_unaryDomain_iff (I : CSPInstance X) (v : V) (a : X v) :
 
 theorem mem_pairDomain_iff [DecidableEq V] (I : CSPInstance X) {u v : V} (huv : u ≠ v)
     (a : X u) (b : X v) :
-    (a, b) ∈ pairDomain I huv ↔ mkPair huv a b ∈ I.rel {u, v} := Iff.rfl
+    (a, b) ∈ pairDomain I huv ↔ mkPair huv a b ∈ I.rel {u, v} := by rfl
 
 theorem mem_unaryDomain_cspEps [DecidableEq V] [∀ v, Fintype (X v)] [∀ v, Nonempty (X v)]
     {F : Finset (Finset V)} {θ : CostVec X} {ε : ℝ} {v : V} {a : X v} :
@@ -916,6 +917,7 @@ theorem pairDomain_comm [DecidableEq V] (I : CSPInstance X) {u v : V} (huv : u �
     (hI : ∀ {α β : Finset V}, α = β → ∀ {x : LocalLabeling X α} {y : LocalLabeling X β},
       (∀ w hα hβ, x ⟨w, hα⟩ = y ⟨w, hβ⟩) → (x ∈ I.rel α ↔ y ∈ I.rel β)) :
     (a, b) ∈ pairDomain I huv ↔ (b, a) ∈ pairDomain I huv.symm := by
+  rw [mem_pairDomain_iff I, mem_pairDomain_iff I]
   apply hI (Finset.pair_comm u v)
   intro w h1 h2
   rcases Finset.mem_insert.mp h1 with rfl | h1'
@@ -931,7 +933,7 @@ theorem pairDomain_comm [DecidableEq V] (I : CSPInstance X) {u v : V} (huv : u �
 
 theorem isArcConsistent_eq [Fintype V] [DecidableEq V]
     (G : SimpleGraph V) [DecidableRel G.Adj] (I : CSPInstance X) :
-    IsArcConsistent G I ↔ IsJArcConsistent (graphDAG G) I := Iff.rfl
+    IsArcConsistent G I ↔ IsJArcConsistent (graphDAG G) I := by rfl
 
 /-- Fixing node `r` to label `s` replaces `𝒴_r` with `{s}` while leaving all other factors
 unchanged (`main.tex:379`). -/
@@ -947,17 +949,19 @@ theorem fixLabel_factors [DecidableEq V] (I : CSPInstance X) (r : V) (s : X r) :
 theorem mem_fixLabel_rel_self [DecidableEq V] (I : CSPInstance X) (r : V) (s : X r)
     (x : LocalLabeling X {r}) :
     x ∈ (fixLabel I r s).rel {r} ↔ x = mkSingleton r s := by
-  simp [fixLabel]
+  change x ∈ (if h : ({r} : Finset V) = {r} then _ else I.rel {r}) ↔ x = mkSingleton r s
+  simp
 
 theorem fixLabel_rel_ne [DecidableEq V] (I : CSPInstance X) (r : V) (s : X r)
     {α : Finset V} (hα : α ≠ {r}) :
     (fixLabel I r s).rel α = I.rel α := by
-  simp [fixLabel, hα]
+  change (if h : α = {r} then _ else I.rel α) = I.rel α
+  simp [hα]
 
 theorem unaryDomain_fixLabel_self [DecidableEq V] (I : CSPInstance X) (r : V) (s : X r) :
     unaryDomain (fixLabel I r s) r = {s} := by
   ext a
-  simp only [unaryDomain, fixLabel, Set.mem_ofPred_eq, Set.mem_singleton_iff]
+  rw [mem_unaryDomain_iff (fixLabel I r s), mem_fixLabel_rel_self I, Set.mem_singleton_iff]
   constructor
   · intro h
     have := congrArg evalSingleton h
@@ -969,10 +973,9 @@ theorem unaryDomain_fixLabel_ne [DecidableEq V] (I : CSPInstance X) {r v : V} (h
     (s : X r) :
     unaryDomain (fixLabel I r s) v = unaryDomain I v := by
   ext a
-  have hne : ({v} : Finset V) ≠ {r} := by
-    intro heq
-    exact h (Finset.singleton_injective heq)
-  simp [unaryDomain, fixLabel, hne]
+  have hne : ({v} : Finset V) ≠ {r} := fun heq ↦ h (Finset.singleton_injective heq)
+  rw [mem_unaryDomain_iff (fixLabel I r s), fixLabel_rel_ne I r s hne]
+  rfl
 
 theorem pairDomain_fixLabel [DecidableEq V] (I : CSPInstance X) (r : V) (s : X r)
     {u v : V} (huv : u ≠ v) :
@@ -983,7 +986,8 @@ theorem pairDomain_fixLabel [DecidableEq V] (I : CSPInstance X) (r : V) (s : X r
     have hc := congrArg Finset.card heq
     rw [Finset.card_pair huv, Finset.card_singleton] at hc
     omega
-  simp [pairDomain, fixLabel, hne]
+  rw [mem_pairDomain_iff (fixLabel I r s), fixLabel_rel_ne I r s hne]
+  rfl
 
 /-- Singleton Arc Consistency (SAC, `main.tex:377-379`): for every `v ∈ V` and `a ∈ 𝒴_v`,
 fixing `v` to `a` still leaves a `graphDAG G`-consistent instance (i.e., running AC yields a

@@ -33,7 +33,7 @@ formulation primitives of Eisenbrand, Fiorini, Rohwedder, and Wei:
   `ef_integerHull_packingPolytope_finZero`, `ef_integerHull_packingPolytope_finOne`,
   `ef_integerHull_packingPolytope_finTwo`.
 - **Linear-system rank reduction and Yannakakis protocol lifting**:
-  `rowReduce_linear_system` and `yannakakis_ef_of_commProtocol`.
+  `rowReduce_linear_system` and `yannakakis_ef_of_commTree`.
 - **`r`-neighborhood-exact extended formulation**:
   `exists_r_neighborhood_exact_ef`.
 
@@ -54,7 +54,7 @@ formulation primitives of Eisenbrand, Fiorini, Rohwedder, and Wei:
   `Papers.«arxiv-2607.09222».ef_integerHull_packingPolytope_finOne`,
   `Papers.«arxiv-2607.09222».ef_integerHull_packingPolytope_finTwo`
 - `Papers.«arxiv-2607.09222».rowReduce_linear_system`,
-  `Papers.«arxiv-2607.09222».yannakakis_ef_of_commProtocol`
+  `Papers.«arxiv-2607.09222».yannakakis_ef_of_commTree`
 - `Papers.«arxiv-2607.09222».exists_r_neighborhood_exact_ef`
 
 ## Source correspondence
@@ -64,13 +64,12 @@ Formalizes extended-formulation constructions from `main/`:
 - Definition and size of linear extended formulations (`main/introduction.tex`, lines 42–47):
   `LinearExtendedFormulation`, `LinearExtendedFormulation.proj`, `LinearExtendedFormulation.size`.
 - Extended formulation for an `r`-neighborhood-exact relaxation
-  (`main/r_neighborhood_exact_relaxations.tex`, lines 108–144,
-  `\label{lem:construction-r-neighborhood-exact-relaxation}`):
+  (`main/r_neighborhood_exact_relaxations.tex`, lines 108–144, Lemma 5):
   `LinearExtendedFormulation.ofConvexHull`, `convexHull_finite_ef`,
   `exists_r_neighborhood_exact_ef`.
 - Extended formulation from deterministic communication protocols for small-RHS valid inequalities
-  (`main/extended_formulations_small_rhs.tex`, lines 12–23, `\label{lem:small-rhs}`):
-  `rowReduce_linear_system`, `yannakakis_ef_of_commProtocol`.
+  (`main/extended_formulations_small_rhs.tex`, lines 12–23, Lemma 11):
+  `rowReduce_linear_system`, `yannakakis_ef_of_commTree`.
 -/
 
 public section

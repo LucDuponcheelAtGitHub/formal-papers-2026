@@ -31,7 +31,7 @@ import Papers.arxiv_2601_00193.GridLemmas
 # Counterexamples for Source Discrepancies in the TTCD Scheme Analysis
 
 This module constructs self-contained, genuine-carrier counterexamples under the standing
-assumptions of the paper for all four mathematical discrepancies documented in the errata:
+assumptions of the paper for the mathematical discrepancies documented in `README.md`:
 
 1. **Unpinned periodic grid Poincaré-Sobolev inequalities**:
    - `counterexample_grid_poincare_sobolev`: the constant periodic grid function $w \equiv 1$ on
@@ -66,8 +66,10 @@ All declarations are proved under standard Lean axioms.
 
 ## Source correspondence
 
-- `V2.tex` (`arXiv:2601.00193`):
-  `\label{lem-a}`, `V2.tex:540-542`, `\label{eq-stb1}`.
+- `V2.tex` (`arXiv:2601.00193v1`):
+  Lemma 2.1 (`V2.tex:220-225`), Lemma 2.3(3) (`V2.tex:242-252`), Corollary 4.1 Eq. (4.4)
+  (`V2.tex:511-520`), Theorem 4.2 (`V2.tex:540-542`), and Theorem 5.4 Eq. (5.39)
+  (`V2.tex:1165-1175`).
 - `README.md#formalization-notes`, Items 1–4.
 -/
 

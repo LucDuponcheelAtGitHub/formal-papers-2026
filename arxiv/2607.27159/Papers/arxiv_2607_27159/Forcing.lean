@@ -29,25 +29,29 @@ import Mathlib.Tactic.Ring
 
 This module completes the formalization of `Lemma lem:forcing` (`main.tex:230-254`):
 
-* Multi-tape TM complexity certificates for `lookupForcingHits`, `queryForcingFromHits`, and
-  `queryForcing`.
+* Multi-tape TM complexity certificates for `queryForcingFromHits` and `queryForcing`
+  (building on `computableInO_lookupForcingHits` from `ForcingCore.lean`).
 * Exact rational-threshold equivalence `isEtaGood_iff_paletteCount_le_rat` for `η ∈ (0, 1/2)`.
 * **`lemma_forcing`**: full statement of `Lemma lem:forcing` (`main.tex:230-254`), giving both:
   - the `O*(2 ^ (H(1 / 2 - η) * n))` multi-tape TM preprocessing bound,
   - the literal `O*(2 ^ (n - |A|))` multi-tape TM query bound in the Word-RAM / hash-table
     lookup model (`ramLookupHits` + `queryForcingFromHits`) for every `A ⊆ V(G)`, and
-  - the standalone multi-tape TM query bound `O*(2 ^ (n - |A|) + |H|)` (and literal
-    `O*(2 ^ (n - |A|))` whenever `|R| ≤ 2` or `|A| ≤ (1 - H(1 / 2 - η)) * n`).
+  - the standalone multi-tape TM query bound `O*(2 ^ (n - |A|) + |H| + |enc H|)` (and literal
+    `O*(2 ^ (n - |A|))` whenever `|A| ≤ (1 - H(1 / 2 - η)) * n`, while `queryForcingFromHits x []`
+    runs in literal `O*(2 ^ (n - |A|))` without `H` whenever `|R| ≤ 2`).
+* **`lemma_forcing_real`**: arbitrary real `η > 0` extension of `lem:forcing` with arbitrary
+  entropy slack `δ > 0`.
 * **`forcing_eta_ge_half_degenerate`**: compiling boundary witness for `## Formalization Notes`
   explaining why `η < 1 / 2` is necessary for the `H(1 / 2 - η)` bound.
 
 ## Main results
 
-* `Papers.arxiv_2607_27159.computableInO_lookupForcingHits`,
-  `Papers.arxiv_2607_27159.computableInO_queryForcingFromHits`,
+* `Papers.arxiv_2607_27159.computableInO_queryForcingFromHits`,
   `Papers.arxiv_2607_27159.computableInO_queryForcing`: multi-tape TM query complexity bounds.
 * `Papers.arxiv_2607_27159.lemma_forcing`: full statement of `Lemma lem:forcing`.
-* `Papers.arxiv_2607_27159.forcing_eta_ge_half_degenerate`: boundary witness at `η ≥ 1 / 2`.
+* `Papers.arxiv_2607_27159.lemma_forcing_real`: arbitrary real `η > 0` extension of `lem:forcing`
+  with arbitrarily small entropy slack `δ > 0`.
+* `Papers.arxiv_2607_27159.forcing_eta_ge_half_degenerate`: boundary witness at `η > 1 / 2`.
 -/
 
 public section
@@ -78,25 +82,6 @@ private theorem computableInPolyTime_induceAdjGraph :
         dsimp only [Function.comp_apply]
         rw [induceListColor_G]
 
-private theorem length_encForcingQueryInput_poly (k : ℕ) (x : ForcingQueryInput k) :
-    (encForcingQueryInput k x).length + 1 ≤ (5 * k + 32) * (x.G.n + 1) ^ 2 := by
-  have h1 := length_encForcingQueryInput_le x
-  have hsq : (x.G.n + 1) ^ 2 = x.G.n ^ 2 + 2 * x.G.n + 1 := by ring
-  have hprod : (5 * k + 32) * (x.G.n + 1) ^ 2 =
-      (5 * k + 32) * x.G.n ^ 2 + (10 * k + 64) * x.G.n + (5 * k + 32) := by ring
-  have hm1 : 4 * x.G.n ^ 2 ≤ (5 * k + 32) * x.G.n ^ 2 := Nat.mul_le_mul_right _ (by omega)
-  have hm2 : (4 * k + 12) * x.G.n ≤ (10 * k + 64) * x.G.n := Nat.mul_le_mul_right _ (by omega)
-  omega
-
-private theorem computableInPolyTime_query_G (k : ℕ) :
-    ComputableInPolyTime (fun x : ForcingQueryInput k => x.G)
-      (encForcingQueryInput k) AdjGraph.encAdjGraph := by
-  have h1 : ComputableInPolyTime (fun x : ForcingQueryInput k => (⟨x.G, x.p⟩ : ProfileInput k))
-      (encForcingQueryInput k) (encProfileInput k) :=
-    (fst _ _).comp (ComputableInPolyTime.of_eq fun x => (encForcingQueryInput_apply x).symm)
-  exact (fst AdjGraph.encAdjGraph (encList encUnary)).comp
-    (h1.of_enc_eq fun x => by rw [encProfileInput_apply])
-
 private theorem computableInPolyTime_query_counts (k : ℕ) :
     ComputableInPolyTime (fun x : ForcingQueryInput k => profileCountsList x.p)
       (encForcingQueryInput k) (encList encUnary) := by
@@ -106,157 +91,7 @@ private theorem computableInPolyTime_query_counts (k : ℕ) :
   exact (snd AdjGraph.encAdjGraph (encList encUnary)).comp
     (h1.of_enc_eq fun x => by rw [encProfileInput_apply])
 
-private theorem computableInPolyTime_query_A (k : ℕ) :
-    ComputableInPolyTime (fun x : ForcingQueryInput k => bitsOfFinset x.A)
-      (encForcingQueryInput k) encBits :=
-  (fst _ _).comp ((snd _ _).comp
-    (ComputableInPolyTime.of_eq fun x => (encForcingQueryInput_apply x).symm))
-
-private theorem computableInPolyTime_query_R (k : ℕ) :
-    ComputableInPolyTime (fun x : ForcingQueryInput k => paletteBits k x.R)
-      (encForcingQueryInput k) encBits :=
-  (snd _ _).comp ((snd _ _).comp
-    (ComputableInPolyTime.of_eq fun x => (encForcingQueryInput_apply x).symm))
-
 /-! ### Query complexity certificates -/
-
-/-- Multi-tape TM complexity of `lookupForcingHits`: scans `H` linearly in time and space
-`O((|H| + 1) * (n + maxWidth(H) + 1) ^ d)`. -/
-theorem computableInO_lookupForcingHits (k : ℕ) :
-    ∃ d, ComputableInO
-      (fun p : ForcingTable × ForcingQueryInput k => lookupForcingHits k p.1 p.2)
-      (encPair encForcingTable (encForcingQueryInput k)) (encList encBits)
-      (fun p => (p.1.length + 1) *
-        (p.2.G.n + listMax (fun e => e.1.length + e.2.length) p.1 + 1) ^ d)
-      (fun p => (p.1.length + 1) *
-        (p.2.G.n + listMax (fun e => e.1.length + e.2.length) p.1 + 1) ^ d) := by
-  let encE := encPair encBits encBits
-  let encIn := encPair encForcingTable (encForcingQueryInput k)
-  let encFlip := encPair (encForcingQueryInput k) (encList encE)
-  have hcb : ComputableInPolyTime
-      (fun q : ForcingQueryInput k × (List Bool × List Bool) =>
-        if (q.2.1 == paletteBits k q.1.R) &&
-            ((List.range q.1.G.n).all fun u =>
-              !(bitsOfFinset q.1.A).getD u false || q.2.2.getD u false) then
-          [projectMask q.1.G.n (bitsOfFinset q.1.A) q.2.2]
-        else [])
-      (encPair (encForcingQueryInput k) encE) (encList encBits) := by
-    have hx : ComputableInPolyTime (fun q : ForcingQueryInput k × (List Bool × List Bool) => q.1)
-        (encPair (encForcingQueryInput k) encE) (encForcingQueryInput k) := fst _ _
-    have he1 : ComputableInPolyTime (fun q : ForcingQueryInput k × (List Bool × List Bool) => q.2.1)
-        (encPair (encForcingQueryInput k) encE) encBits := (fst _ _).comp (snd _ _)
-    have he2 : ComputableInPolyTime (fun q : ForcingQueryInput k × (List Bool × List Bool) => q.2.2)
-        (encPair (encForcingQueryInput k) encE) encBits := (snd _ _).comp (snd _ _)
-    have hG := (computableInPolyTime_query_G k).comp hx
-    have hn := computableInPolyTime_adjGraph_n_unary.comp hG
-    have hA := (computableInPolyTime_query_A k).comp hx
-    have hR := (computableInPolyTime_query_R k).comp hx
-    have heqR : ComputableInPolyTime
-        (fun q : ForcingQueryInput k × (List Bool × List Bool) =>
-          q.2.1 == paletteBits k q.1.R)
-        (encPair (encForcingQueryInput k) encE) encBool :=
-      ComputableInPolyTime.beq he1 hR
-    have hall : ComputableInPolyTime
-        (fun q : ForcingQueryInput k × (List Bool × List Bool) =>
-          (List.range q.1.G.n).all fun u =>
-            !(bitsOfFinset q.1.A).getD u false || q.2.2.getD u false)
-        (encPair (encForcingQueryInput k) encE) encBool :=
-      allWithInput (unary_range' hn)
-        ((bool_or'
-          (bool_not.comp (bitsGetDWithInput (hA.comp (fst _ _)) (snd _ _) false))
-          (bitsGetDWithInput (he2.comp (fst _ _)) (snd _ _) false)).of_enc_eq fun _ => rfl)
-    have hproj : ComputableInPolyTime
-        (fun q : ForcingQueryInput k × (List Bool × List Bool) =>
-          [projectMask q.1.G.n (bitsOfFinset q.1.A) q.2.2])
-        (encPair (encForcingQueryInput k) encE) (encList encBits) :=
-      (computableInPolyTime_projectMask.comp ((hn.prod hA).prod he2)).cons' (const [])
-    exact ((bool_and' heqR hall).ite' hproj (const [])).of_enc_eq fun _ => rfl
-  obtain ⟨d_f, hf⟩ := computableInO_streamFlatMap hcb
-  have hflip : ComputableInO
-      (fun p : ForcingTable × ForcingQueryInput k => (p.2, p.1)) encIn encFlip
-      (fun p => (encIn p).length + (encIn p).length)
-      (fun p => (encIn p).length + (encIn p).length) :=
-    (ComputableInO.snd encForcingTable (encForcingQueryInput k)).prod
-      ((ComputableInO.fst encForcingTable (encForcingQueryInput k)).of_enc_eq fun p =>
-        (encForcingTable_apply p.1).symm)
-  have hraw : ComputableInO
-      (fun p : ForcingTable × ForcingQueryInput k => lookupForcingHits k p.1 p.2)
-      encIn (encList encBits) _ _ :=
-    (hf.comp hflip).of_enc_eq fun p => congrArg (encList encBits) (by
-      dsimp only [Function.comp_apply]
-      rw [lookupForcingHits_eq])
-  let d := max (2 * d_f + 2) 3
-  let K := (5 * k + 40) ^ (d_f + 2) * 32 + 64
-  refine ⟨d, hraw.mono K (fun p => ?_) (fun p => ?_)⟩
-  all_goals
-    set W := p.2.G.n + listMax (fun e => e.1.length + e.2.length) p.1 + 1
-    set B := (p.1.length + 1) * W ^ d
-    have hW1 : 1 ≤ W := by omega
-    have h1B : 1 ≤ B := Nat.mul_pos (by omega) (Nat.one_le_pow _ _ hW1)
-    have hlm_enc : listMax (fun e => (encE e).length) p.1 ≤ 2 * W := by
-      refine listMax_le fun e he => ?_
-      rw [length_encPair, encBits_apply, encBits_apply]
-      have h1 : e.1.length + e.2.length ≤ listMax (fun e => e.1.length + e.2.length) p.1 :=
-        le_listMax (f := fun e : List Bool × List Bool => e.1.length + e.2.length) he
-      dsimp only [W]; omega
-    have hH_enc : (encForcingTable p.1).length ≤ p.1.length * (4 * W + 1) := by
-      rw [encForcingTable_apply]
-      have h1 := length_encList_le encE p.1 (b := 2 * W) fun e he =>
-        (le_listMax (f := fun e => (encE e).length) he).trans hlm_enc
-      exact h1.trans (Nat.mul_le_mul_left _ (by omega))
-    have hx_enc : (encForcingQueryInput k p.2).length + 1 ≤ (5 * k + 32) * W ^ 2 :=
-      (length_encForcingQueryInput_poly k p.2).trans
-        (Nat.mul_le_mul_left _ (Nat.pow_le_pow_left (by dsimp only [W]; omega) 2))
-    have hW2 : W ^ 2 ≤ W ^ d := Nat.pow_le_pow_right hW1 (by omega)
-    have hH_bd : (encForcingTable p.1).length ≤ 5 * B := by
-      have h1 : 4 * W + 1 ≤ 5 * W ^ d := by
-        have : W ≤ W ^ d := Nat.le_self_pow (by omega) W
-        omega
-      calc (encForcingTable p.1).length ≤ p.1.length * (4 * W + 1) := hH_enc
-        _ ≤ (p.1.length + 1) * (5 * W ^ d) := Nat.mul_le_mul (Nat.le_succ _) h1
-        _ = 5 * B := by dsimp only [B]; ring
-    have hx_bd : (encForcingQueryInput k p.2).length ≤ (5 * k + 32) * B := by
-      have h1 : (encForcingQueryInput k p.2).length ≤ (5 * k + 32) * W ^ d :=
-        (Nat.le_succ _).trans (hx_enc.trans (Nat.mul_le_mul_left _ hW2))
-      exact h1.trans (Nat.mul_le_mul_left _ (Nat.le_mul_of_pos_left _ (by omega)))
-    have hin_bd : (encIn p).length ≤ (5 * k + 43) * B := by
-      dsimp only [encIn]; rw [length_encPair]
-      have hdist : (5 * k + 43) * B = (5 * k + 32) * B + 11 * B := by ring
-      omega
-    have hflip_bd : (encFlip (p.2, p.1)).length ≤ (10 * k + 70) * B := by
-      dsimp only [encFlip]; rw [length_encPair]; dsimp only
-      rw [← encForcingTable_apply]
-      have hdist : (10 * k + 70) * B = 2 * ((5 * k + 32) * B) + 6 * B := by ring
-      omega
-    have harg : (encForcingQueryInput k p.2).length +
-        listMax (fun e => (encE e).length) p.1 + 1 ≤ (5 * k + 40) * W ^ 2 := by
-      have hW_sq : W ≤ W ^ 2 := Nat.le_self_pow (by decide) W
-      have hdist : (5 * k + 40) * W ^ 2 = (5 * k + 32) * W ^ 2 + 8 * W ^ 2 := by ring
-      omega
-    have hsf_bd : (p.1.length + 1) *
-        ((encForcingQueryInput k p.2).length +
-          listMax (fun e => (encE e).length) p.1 + 1) ^ d_f ≤
-        (5 * k + 40) ^ d_f * B := by
-      have hp : ((encForcingQueryInput k p.2).length +
-          listMax (fun e => (encE e).length) p.1 + 1) ^ d_f ≤ (5 * k + 40) ^ d_f * W ^ d := by
-        calc _ ≤ ((5 * k + 40) * W ^ 2) ^ d_f := Nat.pow_le_pow_left harg d_f
-          _ = (5 * k + 40) ^ d_f * W ^ (2 * d_f) := by rw [Nat.mul_pow, ← pow_mul]
-          _ ≤ (5 * k + 40) ^ d_f * W ^ d :=
-              Nat.mul_le_mul_left _ (Nat.pow_le_pow_right hW1 (by omega))
-      calc (p.1.length + 1) * _ ≤ (p.1.length + 1) * ((5 * k + 40) ^ d_f * W ^ d) :=
-            Nat.mul_le_mul_left _ hp
-        _ = (5 * k + 40) ^ d_f * B := by dsimp only [B]; ring
-    have hpow_le : (5 * k + 40) ^ d_f ≤ (5 * k + 40) ^ (d_f + 2) :=
-      Nat.pow_le_pow_right (by omega) (by omega)
-    have hlin_le : 5 * k + 40 ≤ (5 * k + 40) ^ (d_f + 2) := Nat.le_self_pow (by omega) _
-    have hK_ge : (5 * k + 40) ^ d_f + 3 * (5 * k + 43) + (10 * k + 70) ≤ K := by
-      dsimp only [K]; omega
-    have hM : ((5 * k + 40) ^ d_f + 3 * (5 * k + 43) + (10 * k + 70)) * B ≤ K * (B + 1) :=
-      (Nat.mul_le_mul_right B hK_ge).trans (Nat.mul_le_mul_left K (Nat.le_succ B))
-    have hM_exp : ((5 * k + 40) ^ d_f + 3 * (5 * k + 43) + (10 * k + 70)) * B =
-        (5 * k + 40) ^ d_f * B + 3 * ((5 * k + 43) * B) + (10 * k + 70) * B := by ring
-    dsimp only [Function.comp_apply, encIn, encFlip] at hin_bd hflip_bd ⊢
-    omega
 
 /-- Auxiliary: the `Rᶜ`-complement family `F_Rc_compl` inside `queryForcingFromHits` depends only
 on `x : ForcingQueryInput k` and is computable in `O((2 ^ (n - |A|) + 1) * (n + 1) ^ d)`. -/
@@ -1185,7 +1020,7 @@ theorem computableInO_queryForcingFromHits (k : ℕ) :
     · simp only [hif, Bool.false_eq_true, ↓reduceIte] at hpal hal' hale hmp' hme; omega
 
 /-- Multi-tape TM complexity of standalone `queryForcing`: runs in time and space
-`O((2 ^ (n - |A|) + (if |R| ≤ 2 then 0 else |H|) + 1) * (n + maxWidth(H) + 1) ^ d)`
+`O((2 ^ (n - |A|) + (if |R| ≤ 2 then 0 else |H|) + 1) * (n + maxWidth(H) + 1) ^ d + |enc H|)`
 (never scanning `H` when `|R| ≤ 2`). -/
 theorem computableInO_queryForcing (k : ℕ) :
     ∃ d, ComputableInO
@@ -1381,8 +1216,8 @@ There exist:
 3. A standalone multi-tape TM query algorithm `query : ForcingTable → ForcingQueryInput k → Bool`
    agreeing identically with `queryFromHits x (ramHits H x)` on `H = prep ⟨G, p⟩`, running in time
    `O((2 ^ (n - |A|) + (if |R| ≤ 2 then 0 else |H|) + 1) * (n + maxWidth H + 1) ^ d_s + |enc H|)`
-   (in particular literal `O*(2 ^ (n - |A|))` whenever `|R| ≤ 2` or
-   `|A| ≤ (1 - H(1 / 2 - η)) * n`),
+   (literal `O*(2 ^ (n - |A|))` whenever `|A| ≤ (1 - H(1 / 2 - η)) * n`, while `queryFromHits x []`
+   solves `|R| ≤ 2` without `H` in literal `O((2 ^ (n - |A|) + 1) * (n + 1) ^ d_q)`),
 such that for every query `x = (G, p, A, R)`:
 * **Soundness**: if `query (prep ⟨G, p⟩) x = true`, then
   `HasConstrainedProfileColoring G.toSimpleGraph p A R`;
@@ -1475,6 +1310,125 @@ theorem lemma_forcing (k : ℕ) {η : ℚ} (hη0 : 0 < η) (hη1 : η < 1 / 2) :
     rcases hdom with hgood | hle2
     · exact Or.inl ((isEtaGood_iff_paletteCount_le_rat x.p x.R hη1).mp hgood)
     · exact Or.inr hle2
+
+/-- Arbitrary-real `η > 0` extension of `Lemma lem:forcing` (`main.tex:230-254`):
+for every `k : ℕ`, arbitrary real `η > 0`, and arbitrary entropy slack `δ > 0`, there exist
+rational threshold parameters `(num, den)` such that `preprocessForcing k num den`,
+`queryForcingFromHits`, `ramLookupHits`, and `queryForcing` satisfy all soundness,
+completeness (on `p.IsEtaGood η R ∨ R.card ≤ 2`), and query-complexity conclusions of
+`lemma_forcing`, with preprocessing runtime and table size bounded using
+`binEntropyBits (max 0 (1 / 2 - η)) + δ`. -/
+theorem lemma_forcing_real (k : ℕ) {η : ℝ} (hη : 0 < η) {δ : ℝ} (hδ : 0 < δ) :
+    ∃ (num den d_p d_q d_s : ℕ),
+      0 < den ∧
+      ComputableInO (preprocessForcing k num den) (encProfileInput k) encForcingTable
+        (fun x => ((∑ i ∈ Finset.range ((num * x.G.n) / den + 1), x.G.n.choose i) + 1) *
+          (x.G.n + 1) ^ d_p)
+        (fun x => ((∑ i ∈ Finset.range ((num * x.G.n) / den + 1), x.G.n.choose i) + 1) *
+          (x.G.n + 1) ^ d_p) ∧
+      (∀ x : ProfileInput k,
+        ((∑ i ∈ Finset.range ((num * x.G.n) / den + 1), x.G.n.choose i : ℕ) : ℝ) ≤
+          (2 : ℝ) ^ ((binEntropyBits (max 0 (1 / 2 - η)) + δ) * x.G.n)) ∧
+      (∀ x : ProfileInput k,
+        ((preprocessForcing k num den x).length : ℝ) ≤
+          (2 : ℝ) ^ k * (2 : ℝ) ^ ((binEntropyBits (max 0 (1 / 2 - η)) + δ) * x.G.n)) ∧
+      ComputableInO
+        (fun p : ForcingQueryInput k × List (List Bool) => queryForcingFromHits k p.1 p.2)
+        (encPair (encForcingQueryInput k) (encList encBits)) encBool
+        (fun p => (2 ^ (p.1.G.n - p.1.A.card) + p.2.length + 1) *
+          (p.1.G.n + listMax List.length p.2 + 1) ^ d_q)
+        (fun p => (2 ^ (p.1.G.n - p.1.A.card) + p.2.length + 1) *
+          (p.1.G.n + listMax List.length p.2 + 1) ^ d_q) ∧
+      (∀ (H : ForcingTable) (x : ForcingQueryInput k),
+        (ramLookupHits k H x).length ≤ 2 ^ (x.G.n - x.A.card) ∧
+        ∀ bs ∈ ramLookupHits k H x, bs.length = x.G.n - x.A.card) ∧
+      ComputableInO
+        (fun p : ForcingTable × ForcingQueryInput k => queryForcing k p.1 p.2)
+        (encPair encForcingTable (encForcingQueryInput k)) encBool
+        (fun p =>
+          (2 ^ (p.2.G.n - p.2.A.card) +
+            (if p.2.R.card ≤ 2 then 0 else p.1.length) + 1) *
+          (p.2.G.n + listMax (fun e => e.1.length + e.2.length) p.1 + 1) ^ d_s +
+          (encForcingTable p.1).length)
+        (fun p =>
+          (2 ^ (p.2.G.n - p.2.A.card) +
+            (if p.2.R.card ≤ 2 then 0 else p.1.length) + 1) *
+          (p.2.G.n + listMax (fun e => e.1.length + e.2.length) p.1 + 1) ^ d_s +
+          (encForcingTable p.1).length) ∧
+      (∀ x : ForcingQueryInput k,
+        queryForcingFromHits k x
+          (ramLookupHits k (preprocessForcing k num den ⟨x.G, x.p⟩) x) =
+        queryForcing k (preprocessForcing k num den ⟨x.G, x.p⟩) x) ∧
+      (∀ x : ForcingQueryInput k,
+        queryForcing k (preprocessForcing k num den ⟨x.G, x.p⟩) x = true →
+          HasConstrainedProfileColoring x.G.toSimpleGraph x.p x.A x.R) ∧
+      (∀ x : ForcingQueryInput k,
+        (x.p.IsEtaGood η x.R ∨ x.R.card ≤ 2) →
+        (queryForcing k (preprocessForcing k num den ⟨x.G, x.p⟩) x = true ↔
+          HasConstrainedProfileColoring x.G.toSimpleGraph x.p x.A x.R)) := by
+  let x₀ : ℝ := max 0 (1 / 2 - η)
+  have hx₀_nonneg : 0 ≤ x₀ := le_max_left _ _
+  have hx₀_lt : x₀ < 1 / 2 := max_lt (by norm_num) (by linarith)
+  have hcont : ContinuousAt binEntropyBits x₀ :=
+    continuous_binEntropyBits.continuousAt
+  obtain ⟨ε, hε_pos, hε⟩ := Metric.continuousAt_iff.mp hcont δ hδ
+  obtain ⟨q, hq_gt, hq_lt⟩ := exists_rat_btwn (lt_min hx₀_lt (lt_add_of_pos_right x₀ hε_pos))
+  have hq_lt_half : (q : ℝ) < 1 / 2 := lt_of_lt_of_le hq_lt (min_le_left _ _)
+  have hq_lt_eps : (q : ℝ) < x₀ + ε := lt_of_lt_of_le hq_lt (min_le_right _ _)
+  let ηq : ℚ := 1 / 2 - q
+  have hηq0 : 0 < ηq := by
+    dsimp only [ηq]
+    have hq_lt_half_q : q < (1 / 2 : ℚ) :=
+      (Rat.cast_lt (K := ℝ)).mp (by simpa using hq_lt_half)
+    exact sub_pos.mpr hq_lt_half_q
+  have hq_pos : 0 < (q : ℝ) := lt_of_le_of_lt hx₀_nonneg hq_gt
+  have hηq1 : ηq < 1 / 2 := by
+    dsimp only [ηq]
+    have hq_qpos : (0 : ℚ) < q := (Rat.cast_lt (K := ℝ)).mp (by simpa using hq_pos)
+    linarith
+  have hηq_lt_η : (ηq : ℝ) < η := by
+    have h12_le : 1 / 2 - η ≤ x₀ := le_max_right _ _
+    have hq_cast : (ηq : ℝ) = 1 / 2 - (q : ℝ) := by dsimp only [ηq]; push_cast; ring
+    linarith
+  have hent_le : binEntropyBits (1 / 2 - (ηq : ℝ)) ≤ binEntropyBits x₀ + δ := by
+    have h12_eq : 1 / 2 - (ηq : ℝ) = (q : ℝ) := by dsimp only [ηq]; push_cast; ring
+    rw [h12_eq]
+    have hdist : dist (q : ℝ) x₀ < ε := by
+      rw [Real.dist_eq, abs_of_pos (sub_pos.mpr hq_gt)]
+      linarith
+    have hmem := hε hdist
+    rw [Real.dist_eq] at hmem
+    linarith [(abs_lt.mp hmem).2]
+  obtain ⟨d_p, d_q, d_s, hprep, htail, hlen, hqf, hram, hqs, heq, hsound, hcomp⟩ :=
+    lemma_forcing k hηq0 hηq1
+  have hq_eq : (1 / 2 - ηq : ℚ) = q := by dsimp only [ηq]; ring
+  refine ⟨q.num.toNat, q.den, d_p, d_q, d_s, q.den_pos, ?_, ?_, ?_,
+    hqf, hram, hqs, ?_, ?_, ?_⟩
+  · simpa only [hq_eq] using hprep
+  · intro x
+    have h1 := (by simpa only [hq_eq] using htail x)
+    have h2 : (2 : ℝ) ^ (binEntropyBits (1 / 2 - (ηq : ℝ)) * (x.G.n : ℝ)) ≤
+        (2 : ℝ) ^ ((binEntropyBits x₀ + δ) * (x.G.n : ℝ)) :=
+      Real.rpow_le_rpow_of_exponent_le (by norm_num)
+        (mul_le_mul_of_nonneg_right hent_le (Nat.cast_nonneg _))
+    exact h1.trans h2
+  · intro x
+    have h1 := (by simpa only [hq_eq] using hlen x)
+    have h2 : (2 : ℝ) ^ (binEntropyBits (1 / 2 - (ηq : ℝ)) * (x.G.n : ℝ)) ≤
+        (2 : ℝ) ^ ((binEntropyBits x₀ + δ) * (x.G.n : ℝ)) :=
+      Real.rpow_le_rpow_of_exponent_le (by norm_num)
+        (mul_le_mul_of_nonneg_right hent_le (Nat.cast_nonneg _))
+    exact h1.trans (mul_le_mul_of_nonneg_left h2 (by positivity))
+  · simpa only [hq_eq] using heq
+  · simpa only [hq_eq] using hsound
+  · intro x hdom
+    have hdom_q : x.p.IsEtaGood (ηq : ℝ) x.R ∨ x.R.card ≤ 2 := by
+      rcases hdom with hgood | hle2
+      · refine Or.inl ?_
+        rw [Profile.isEtaGood_iff] at hgood ⊢
+        linarith
+      · exact Or.inr hle2
+    simpa only [hq_eq] using hcomp x hdom_q
 
 /-- Boundary witness for `## Formalization Notes` on `lem:forcing` (`main.tex:231`):
 when `η > 1 / 2`, `1 / 2 - η < 0` lies outside the domain `[0, 1]` of binary entropy and NO palette

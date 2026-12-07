@@ -44,11 +44,11 @@ unit icosidodecahedron on $S^2$, and its small-circle intersection geometry from
 
 ## Source correspondence
 
-- `\label{sec:ce1}` (`gp2-1.tex` lines 207--217, small-circle expansion at $\langle x, p \rangle =
-  -1/2$ for pairs at spherical distance $2\pi / 5$ and coordinates in $\mathbb{Z}[1, \varphi, x, y]$
-  when scaled by $R = 2$): `smallCircleNegHalf`, `cos_two_pi_div_five`,
-  `angle_sphere2_eq_two_pi_div_five_iff`, `icosDecagonalCircle`, `ce1ParamX`, `ce1ParamY`,
-  `ce1HalfEval`, `counterexample1Set`, `ncard_counterexample1Set`,
+- Section 3.1 (*Counterexample 1*, `gp2-1.tex` lines 207--217, small-circle expansion at
+  $\langle x, p \rangle = -1/2$ for pairs at spherical distance $2\pi / 5$ and coordinates in
+  $\mathbb{Z}[1, \varphi, x, y]$ when scaled by $R = 2$): `smallCircleNegHalf`,
+  `cos_two_pi_div_five`, `angle_sphere2_eq_two_pi_div_five_iff`, `icosDecagonalCircle`,
+  `ce1ParamX`, `ce1ParamY`, `ce1HalfEval`, `counterexample1Set`, `ncard_counterexample1Set`,
   `two_smul_counterexample1Set_coords`, `counterexample1Set_eq_singleCircleExpansion`,
   `ce1AllCirclesExpansionSet`, `ncard_ce1AllCirclesExpansionSet`,
   `ce1AllCirclesExpansionSet_ncard_ne_fifty`.

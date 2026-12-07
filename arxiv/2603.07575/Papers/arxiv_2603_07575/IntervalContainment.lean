@@ -17,7 +17,7 @@ $[(2l + 1) / (2l + 2), 1]$, containment of the central interval $I_l = [2l / (2l
 K_l$, and the exact block-tail inequalities showing that the multigeometric series
 $\sum_{n = 0}^{\infty} z_n$ fails Kakeya's condition for every $l \ge 1$, from Section 3 of
 Dmytro Karvatskyi, *Topological, metric and fractal properties of one family of self-similar sets*
-(`arXiv:2603.07575v1`).
+(`arXiv:2603.07575v2`).
 
 ## Main declarations
 
@@ -48,14 +48,14 @@ Dmytro Karvatskyi, *Topological, metric and fractal properties of one family of 
 
 ## Source correspondence
 
-- `arXiv:2603.07575v1`, Section 3, `\label{Identity}`:
+- `arXiv:2603.07575v2`, Section 3, `\label{Identity}`:
   `Papers.arxiv_2603_07575.cantorvalCarryStep`,
   `Papers.arxiv_2603_07575.cantorvalBorrow`,
   `Papers.arxiv_2603_07575.cantorvalRedistribute`,
   `Papers.arxiv_2603_07575.sum_cantorvalRedistribute_eq`,
   `Papers.arxiv_2603_07575.exists_fin_mem_cantorvalDigitFinset_sum_eq`,
   `Papers.arxiv_2603_07575.sum_div_pow_mem_cantorvalSet`.
-- `arXiv:2603.07575v1`, Section 3, `\label{LM1}`:
+- `arXiv:2603.07575v2`, Section 3, `\label{LM1}`:
   `Papers.arxiv_2603_07575.exists_mem_cantorvalSet_abs_sub_lt`,
   `Papers.arxiv_2603_07575.Icc_two_mul_add_one_div_subset`,
   `Papers.arxiv_2603_07575.cantorvalCoreInterval_subset_cantorvalSet`.
@@ -69,7 +69,7 @@ Dmytro Karvatskyi, *Topological, metric and fractal properties of one family of 
 
 ## Formalization Notes
 
-In the proof of the Cantorval corollary in `arXiv:2603.07575v1` (lines 281--282), the block-end
+In the proof of the Cantorval corollary in `arXiv:2603.07575v2` (lines 281--282), the block-end
 indices ($1$-based) are written $il$ instead of $i(l + 1)$: each block of the multigeometric series
 has $1 + l = l + 1$ terms, so the strict inequality $z_N > Z_N$ holds at $1$-based indices
 $N = i(l + 1)$ ($0$-based `n % (l + 1) = l`, proved in

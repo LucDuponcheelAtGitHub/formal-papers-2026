@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Milan Korda, "Lyapunov stability of
-   polynomial vector fields is undecidable", arXiv:2609.22058 (v1),
+   polynomial vector fields is undecidable", arXiv:2609.22058 (v2),
    https://arxiv.org/abs/2609.22058. Original paper copyright (c) 2026 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -40,7 +40,7 @@ import TauCeti.Analysis.InnerProductSpace.NormPow
 # Lyapunov Stability, Homogeneous Scaling, Polar Decomposition, and Projective Lift
 
 Formalization of Sections 1 and 2 of Milan Korda, *"Lyapunov stability of polynomial vector
-fields is undecidable"* (`arXiv:2609.22058v1`), under standard Lean axioms.
+fields is undecidable"* (`arXiv:2609.22058v2`), under standard Lean axioms.
 
 ## Main declarations
 
@@ -62,7 +62,7 @@ fields is undecidable"* (`arXiv:2609.22058v1`), under standard Lean axioms.
 
 ## Source correspondence
 
-- `arnold_arxiv_v2.tex` (`arXiv:2609.22058v1`):
+- `arnold_arxiv_v2.tex` (`arXiv:2609.22058v2`):
   - `\label{def:stab}`: `isLyapunovStable_zero_iff_global`.
   - `\label{lem:scaling}`: `IsHomogeneousField`, `isLyapunovStable_zero_iff_uniform_linear_bound`,
     `isLyapunovStable_zero_iff_uniform_linear_bound_global`.

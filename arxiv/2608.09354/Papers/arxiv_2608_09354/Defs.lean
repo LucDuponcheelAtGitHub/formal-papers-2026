@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Anton Tselishchev, "A new example of
    crystalline-type measure with unit masses and an application to tiling of the real line by
-   translates of a function", arXiv:2608.09354v5, https://arxiv.org/abs/2608.09354. Original paper
+   translates of a function", arXiv:2608.09354v1, https://arxiv.org/abs/2608.09354. Original paper
    copyright (c) 2026 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -25,10 +25,10 @@ import Mathlib.Tactic.NormNum
 import Mathlib.Tactic.Ring
 
 /-!
-# Parameters, Discrete Sets, and Spectral Coefficients for `arXiv:2608.09354v5`
+# Parameters, Discrete Sets, and Spectral Coefficients for `arXiv:2608.09354v1`
 
 Core definitions, arithmetic independence properties, counting bounds, and Diophantine coefficient
-estimates for Anton Tselishchev's crystalline-type measure with unit masses (`arXiv:2608.09354v5`).
+estimates for Anton Tselishchev's crystalline-type measure with unit masses (`arXiv:2608.09354v1`).
 
 ## Main declarations
 
@@ -51,7 +51,7 @@ estimates for Anton Tselishchev's crystalline-type measure with unit masses (`ar
 
 ## Source correspondence
 
-From `cryst_and_tiling_v5.tex` (`arXiv:2608.09354v5`):
+From `cryst_and_tiling_v5.tex` (`arXiv:2608.09354v1`):
 * Section 1.1 (lines 191–218): `Metric.IsUniformlyDiscrete`, `HasBoundedDensity`, `omega1`,
   `omega2`, `omega3`, `shiftA`, `lambdaOne`, `lambdaSet` (`\label{eq:lambdadef}`), `paramP`,
   `paramQ` (`\label{eq:P_and_Q}`), and `ncard_lambdaSet_inter_Icc_le` (`\label{eq:lambdagrowth}`).

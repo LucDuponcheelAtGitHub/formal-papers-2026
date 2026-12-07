@@ -65,14 +65,16 @@ reduction to lower-dimensional bounded isotonic regression:
 
 Anchored to `main.tex` (`arXiv:2606.23841v1`):
 
-- `\label{sec:projection}` and `\label{eq:C_n}`: `monotoneEndpointSet`, `monotoneEndpointProdSet`,
-  `metricProj_monotoneEndpointProdSet`, `metricProj_productSet_monotoneEndpointSet`.
-- `\label{eq:iso}`: `isotonicBoxSet`, `isotonicEndpointBoxSet`,
+- Section 3.2 (`main.tex:336-347`) and Eq. (5) (`main.tex:247-252`): `monotoneEndpointSet`,
+  `monotoneEndpointProdSet`, `metricProj_monotoneEndpointProdSet`,
+  `metricProj_productSet_monotoneEndpointSet`.
+- Problem (ISO) (`main.tex:350`): `isotonicBoxSet`, `isotonicEndpointBoxSet`,
   `isotonicEndpointBoxSet_eq_monotoneEndpointSet`, `isotonicSqObj`,
   `isotonicSqObj_eq_norm_sub_sq`, `eq_metricProj_iff_isMinOn_isotonicSqObj`.
-- `\label{proposition:projeq}` and `\label{eq:iso-equiv}`: `interiorCoords`, `extendEndpoints`,
-  `extendEndpoints_mem_isotonicEndpointBoxSet_iff`, `interiorCoords_mem_isotonicBoxSet`,
-  `isotonicSqObj_extendEndpoints`, `isMinOn_isotonicEndpointBoxSet_extendEndpoints_iff`,
+- Proposition 1 (`main.tex:355-361`) and Eq. (10) (`main.tex:357-359`): `interiorCoords`,
+  `extendEndpoints`, `extendEndpoints_mem_isotonicEndpointBoxSet_iff`,
+  `interiorCoords_mem_isotonicBoxSet`, `isotonicSqObj_extendEndpoints`,
+  `isMinOn_isotonicEndpointBoxSet_extendEndpoints_iff`,
   `isMinOn_isotonicEndpointBoxSet_iff`, `metricProj_monotoneEndpointSet_eq_extendEndpoints`.
 
 ## Formalization Notes
@@ -80,7 +82,7 @@ Anchored to `main.tex` (`arXiv:2606.23841v1`):
 None.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2606_23841
 
@@ -99,7 +101,7 @@ theorem forall_castSucc_le_iff_monotone {k : ℕ} (x : EuclideanSpace ℝ (Fin (
 
 /-- Bounded isotonic feasible set in `EuclideanSpace ℝ (Fin m)` consisting of vectors with
 nondecreasing coordinates all lying in `Set.Icc L U`. -/
-def isotonicBoxSet (m : ℕ) (L U : ℝ) : Set (EuclideanSpace ℝ (Fin m)) :=
+@[expose] def isotonicBoxSet (m : ℕ) (L U : ℝ) : Set (EuclideanSpace ℝ (Fin m)) :=
   {x | (∀ i j : Fin m, i ≤ j → x i ≤ x j) ∧ ∀ i : Fin m, x i ∈ Set.Icc L U}
 
 /-- Definitional unfolding of `isotonicBoxSet`. -/
@@ -122,6 +124,7 @@ theorem mem_isotonicBoxSet_succ_iff {k : ℕ} {L U : ℝ} {x : EuclideanSpace �
 
 /-- Endpoint-pinned bounded isotonic feasible set in `EuclideanSpace ℝ (Fin (n + 1))`, imposing
 the boundary equalities `x 0 = L` and `x (Fin.last n) = U` on `isotonicBoxSet (n + 1) L U`. -/
+@[expose]
 def isotonicEndpointBoxSet (n : ℕ) (L U : ℝ) : Set (EuclideanSpace ℝ (Fin (n + 1))) :=
   {x ∈ isotonicBoxSet (n + 1) L U | x 0 = L ∧ x (Fin.last n) = U}
 
@@ -138,6 +141,7 @@ theorem isotonicEndpointBoxSet_def (n : ℕ) (L U : ℝ) :
 
 /-- Monotone control-point set in `EuclideanSpace ℝ (Fin (n + 1))` with pinned endpoints `x 0 = L`,
 `x (Fin.last n) = U`, and adjacent ordering `x i.castSucc ≤ x i.succ` for all `i : Fin n`. -/
+@[expose]
 def monotoneEndpointSet (n : ℕ) (L U : ℝ) : Set (EuclideanSpace ℝ (Fin (n + 1))) :=
   {x | x 0 = L ∧ x (Fin.last n) = U ∧ ∀ i : Fin n, x i.castSucc ≤ x i.succ}
 
@@ -171,6 +175,7 @@ theorem isotonicEndpointBoxSet_eq_monotoneEndpointSet (n : ℕ) (L U : ℝ) :
 
 /-- Squared Euclidean error objective `∑ i, (a i - x i) ^ 2` of isotonic regression on
 `EuclideanSpace ℝ (Fin m)`. -/
+@[expose]
 def isotonicSqObj {m : ℕ} (a x : EuclideanSpace ℝ (Fin m)) : ℝ :=
   ∑ i : Fin m, (a i - x i) ^ 2
 
@@ -345,6 +350,7 @@ theorem isMinOn_isotonicSqObj_metricProj {m : ℕ} {Ω : Set (EuclideanSpace ℝ
 
 /-- Binary `L²` Cartesian product `{p | p.fst ∈ monotoneEndpointSet n Lx Ux ∧
 p.snd ∈ monotoneEndpointSet n Lz Uz}` of two endpoint-pinned monotone control-point sets. -/
+@[expose]
 def monotoneEndpointProdSet (n : ℕ) (Lx Ux Lz Uz : ℝ) :
     Set (WithLp 2 (EuclideanSpace ℝ (Fin (n + 1)) × EuclideanSpace ℝ (Fin (n + 1)))) :=
   {p | p.fst ∈ monotoneEndpointSet n Lx Ux ∧ p.snd ∈ monotoneEndpointSet n Lz Uz}
@@ -449,6 +455,7 @@ section BoundarySlicingAndReduction
 
 /-- Extraction of the `(n - 1)` interior coordinates `(a 1, ..., a (n - 1))` from a vector
 `a : EuclideanSpace ℝ (Fin (n + 1))`. -/
+@[expose]
 def interiorCoords {n : ℕ} (a : EuclideanSpace ℝ (Fin (n + 1))) :
     EuclideanSpace ℝ (Fin (n - 1)) :=
   WithLp.toLp 2 (fun i : Fin (n - 1) ↦ a ⟨i.val + 1, by omega⟩)
@@ -464,6 +471,7 @@ theorem interiorCoords_def {n : ℕ} (a : EuclideanSpace ℝ (Fin (n + 1))) :
 
 /-- Extension of an interior vector `y : EuclideanSpace ℝ (Fin (n - 1))` to
 `EuclideanSpace ℝ (Fin (n + 1))` by pinning coordinate `0` to `L` and coordinate `n` to `U`. -/
+@[expose]
 def extendEndpoints {n : ℕ} (L U : ℝ) (y : EuclideanSpace ℝ (Fin (n - 1))) :
     EuclideanSpace ℝ (Fin (n + 1)) :=
   WithLp.toLp 2 (fun i : Fin (n + 1) ↦

@@ -21,7 +21,7 @@ import Mathlib.Data.Nat.Totient
 
 Formalization of the algebraic setup in Section 7.1 and the unit-vector count in Section 7.2 of
 Francesco Conti, Patrizio Frosini, and Nicola Quercioli, *An Algebraic Representation Theorem for
-Linear GENEOs in Machine Learning* (`arXiv:2601.03910v1`):
+Linear GENEOs in Machine Learning* (`arXiv:2601.03910v3`):
 
 1. **Translation perception pairs**: right-addition translation subgroups
    `torusTranslationGroup p ≤ Equiv.Perm (ZMod p × ZMod p)` and
@@ -53,7 +53,7 @@ Linear GENEOs in Machine Learning* (`arXiv:2601.03910v1`):
 
 ## Source correspondence
 
-- `main.tex` (`arXiv:2601.03910v1`), Section 7:
+- `main.tex` (`arXiv:2601.03910v3`), Section 7:
   - Section 7.1 perception pairs and bilinear form:
     `Papers.arxiv_2601_03910.torusTranslation`,
     `Papers.arxiv_2601_03910.torusTranslationGroup`,

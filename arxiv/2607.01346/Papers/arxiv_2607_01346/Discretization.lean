@@ -3,8 +3,8 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Caleb A. Shaw, Dmitriy Y. Anistratov,
    "Hybrid Two-Level Transport Method with Solution Decomposition in Macro and Micro
-   Components", arXiv:2607.01346, https://arxiv.org/abs/2607.01346. Original paper copyright (c)
-   2026 the author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/),
+   Components", arXiv:2607.01346v2, https://arxiv.org/abs/2607.01346. Original paper copyright
+   (c) 2026 the author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/),
    provided without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
    Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
    endorsement by the original authors is implied. See README.md.
@@ -22,13 +22,13 @@ import Mathlib.MeasureTheory.Integral.IntervalIntegral.FundThmCalculus
 # Spatial Discretization and Discrete Micro-Macro LOQD Equations
 
 This module formalizes Section 3 (Spatial Discretization of Equations) of Shaw and Anistratov
-(arXiv:2607.01346), developing the 1D finite-volume low-order quasidiffusion (LOQD)
+(`arXiv:2607.01346v2`), developing the 1D finite-volume low-order quasidiffusion (LOQD)
 discretization, its well-posedness, the discrete $P_1$ macro-component approximation, and the
 resulting micro-component residual source:
 
-1. **1D spatial mesh and cell averages**: `IsSlabMesh`, `cellWidth`, `cellAverage`, strict
-   positivity of cell widths, telescoping sums to the slab thickness $X$, and exact affine cell
-   averages.
+1. **1D spatial mesh and cell averages**: `IsSlabMesh`, `cellWidth`, `maxCellWidth`,
+   `cellAverage`, strict positivity of cell widths, telescoping sums to the slab thickness $X$,
+   and exact affine cell averages.
 2. **Discrete finite-volume LOQD system**: `IsDiscreteLOQDSolution`, global particle conservation
    (`discrete_global_balance`), full-cell first-moment elimination (`discrete_full_cell_moment`),
    exactness of the cell-averaged continuous balance law (`discrete_balance_of_continuous`), the
@@ -42,15 +42,15 @@ resulting micro-component residual source:
    first-moment vanishing under $P_1$ Eddington factors
    (`integral_mul_discreteMicroSource_eq_zero_of_moment`), and continuous-to-discrete residual
    source equivalence (`discreteMicroSource_eq_cellAverage`).
-4. **Non-vacuity and source-errata witnesses**: concrete two-cell isotropic (`Φ = 2, J = 0`) and
-   non-constant linear-flux (`J = 1`) solutions verifying joint satisfiability of all mesh,
+4. **Non-vacuity and source-discrepancy witnesses**: concrete two-cell isotropic (`Φ = 2, J = 0`)
+   and non-constant linear-flux (`J = 1`) solutions verifying joint satisfiability of all mesh,
    positivity, and boundary hypotheses, together with a smooth counterexample illustrating the
    balance-equation index shift in the source text.
 
 ## Main declarations
 
 * `Papers.arxiv_2607_01346.IsSlabMesh`, `Papers.arxiv_2607_01346.cellWidth`,
-  `Papers.arxiv_2607_01346.cellAverage`,
+  `Papers.arxiv_2607_01346.maxCellWidth`, `Papers.arxiv_2607_01346.cellAverage`,
   `Papers.arxiv_2607_01346.cellAverage_eq_midpoint_of_affineOn`.
 * `Papers.arxiv_2607_01346.IsDiscreteLOQDSolution`,
   `Papers.arxiv_2607_01346.discrete_global_balance`,
@@ -78,25 +78,27 @@ resulting micro-component residual source:
 
 ## Source correspondence
 
-* `Shaw-Anistratov-HTLT-method-MM-decomposition-2026-arXiv.tex`,
-  Section 3 (`\section{Spatial Discretization of Equations}`): finite-volume LOQD equations and
-  boundary conditions (lines 202--239), discrete $P_1$ approximations, and discrete micro
-  residual source.
+* `Shaw-Anistratov-HTLT-method-MM-decomposition-2026-arXiv-v2.tex`,
+  Section 3 (Spatial Discretization of Equations, lines 201--254): finite-volume LOQD equations
+  Eqs. (15a)--(15c) and boundary conditions Eq. (16) (lines 212--227), discrete $P_1$
+  approximations Eqs. (17a)--(17b) (lines 241--248), and discrete micro residual source Eq. (18)
+  (lines 251--254).
 
 ## Formalization Notes
 
-* **Balance equation node indices (Section 3, line 215)**: for 1-based cell index $i = 1, \dots, I$
-  on cell $\omega_i = [x_{i-1}, x_i]$, the source writes $J_{i+1} - J_i$ in the cell balance
-  equation while writing $E_{i-1}, \Phi_{i-1}, J_{i-1}$ and $E_i, \Phi_i, J_i$ in the half-cell
-  moment equations (lines 218--221) and $\Psi_i - \Psi_{i-1}$ in the discrete micro source
-  (line 254). At $i = I$ the index $J_{I+1}$ lies outside the node array $\{J_0, \dots, J_I\}$, and
-  on interior cells $[x_{i-1}, x_i]$ the literal shift $J_{i+1} - J_i$ disagrees with integrating
-  the continuous balance equation over $[x_{i-1}, x_i]$ (see `section3_balance_index_discrepancy`).
-  In 0-based indexing `i : Fin I` for cell `[x i.castSucc, x i.succ]`, `IsDiscreteLOQDSolution`
-  uses the repaired cell-edge difference `J i.succ - J i.castSucc`.
+* **Balance equation node indices (Section 3, Eq. (15a), line 214)**: for 1-based cell index
+  $i = 1, \dots, I$ on cell $\omega_i = [x_{i-1}, x_i]$, the source writes $J_{i+1} - J_i$ in the
+  cell balance equation while writing $E_{i-1}, \Phi_{i-1}, J_{i-1}$ and $E_i, \Phi_i, J_i$ in the
+  half-cell moment equations Eqs. (15b)--(15c) (lines 217--220) and $\Psi_i - \Psi_{i-1}$ in the
+  discrete micro source Eq. (18) (line 252). At $i = I$ the index $J_{I+1}$ lies outside the node
+  array $\{J_0, \dots, J_I\}$, and on interior cells $[x_{i-1}, x_i]$ the literal shift
+  $J_{i+1} - J_i$ disagrees with integrating the continuous balance equation over $[x_{i-1}, x_i]$
+  (see `section3_balance_index_discrepancy`). In 0-based indexing `i : Fin I` for cell
+  `[x i.castSucc, x i.succ]`, `IsDiscreteLOQDSolution` uses the repaired cell-edge difference
+  `J i.succ - J i.castSucc`.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2607_01346
 
@@ -131,7 +133,7 @@ private lemma sum_fin_succ_sub_castSucc {N : ℕ} {M : Type*} [AddCommGroup M]
 
 /-- Predicate asserting that `x : Fin (I + 1) → ℝ` defines a valid 1D spatial mesh on `[0, X]`
 with at least one cell (`1 ≤ I`), strictly increasing nodes, `x 0 = 0`, and `x (Fin.last I) = X`. -/
-def IsSlabMesh {I : ℕ} (X : ℝ) (x : Fin (I + 1) → ℝ) : Prop :=
+@[expose] def IsSlabMesh {I : ℕ} (X : ℝ) (x : Fin (I + 1) → ℝ) : Prop :=
   1 ≤ I ∧ StrictMono x ∧ x 0 = 0 ∧ x (Fin.last I) = X
 
 /-- Definitional equality for `IsSlabMesh`. -/
@@ -196,7 +198,7 @@ theorem IsSlabMesh.le_X {I : ℕ} {X : ℝ} {x : Fin (I + 1) → ℝ} (hx : IsSl
   (hx.strictMono.monotone (Fin.le_last j)).trans_eq hx.right_eq
 
 /-- Spatial width $\Delta x_i = x_{i+1} - x_i$ of cell `i` (0-indexed). -/
-def cellWidth {I : ℕ} (x : Fin (I + 1) → ℝ) (i : Fin I) : ℝ :=
+@[expose] def cellWidth {I : ℕ} (x : Fin (I + 1) → ℝ) (i : Fin I) : ℝ :=
   x i.succ - x i.castSucc
 
 /-- Definitional unfolding of `cellWidth`. -/
@@ -224,8 +226,34 @@ theorem sum_cellWidth_eq_X {I : ℕ} {X : ℝ} {x : Fin (I + 1) → ℝ} (hx : I
     ∑ i : Fin I, cellWidth x i = X := by
   rw [sum_cellWidth, hx.right_eq, hx.left_eq, sub_zero]
 
+/-- Maximum spatial cell width $\Delta x_{\max} = \max_{i} \Delta x_i$ on a nonempty mesh. -/
+@[expose] noncomputable def maxCellWidth {I : ℕ} (x : Fin (I + 1) → ℝ) (hI : 0 < I) : ℝ :=
+  Finset.univ.sup' ⟨⟨0, hI⟩, Finset.mem_univ _⟩ (cellWidth x)
+
+/-- Definitional unfolding of `maxCellWidth`. -/
+theorem maxCellWidth_def {I : ℕ} (x : Fin (I + 1) → ℝ) (hI : 0 < I) :
+    maxCellWidth x hI = Finset.univ.sup' ⟨⟨0, hI⟩, Finset.mem_univ _⟩ (cellWidth x) := rfl
+
+/-- Every cell width is bounded above by `maxCellWidth`. -/
+theorem cellWidth_le_maxCellWidth {I : ℕ} (x : Fin (I + 1) → ℝ) (hI : 0 < I) (i : Fin I) :
+    cellWidth x i ≤ maxCellWidth x hI :=
+  Finset.le_sup' (cellWidth x) (Finset.mem_univ i)
+
+/-- On any valid slab mesh, `maxCellWidth` is strictly positive. -/
+theorem maxCellWidth_pos {I : ℕ} {X : ℝ} {x : Fin (I + 1) → ℝ} (hx : IsSlabMesh X x) :
+    0 < maxCellWidth x hx.pos :=
+  (cellWidth_pos hx.strictMono ⟨0, hx.pos⟩).trans_le (cellWidth_le_maxCellWidth x hx.pos _)
+
+/-- If every cell has width `w`, then `maxCellWidth` equals `w`. -/
+theorem maxCellWidth_eq_of_const {I : ℕ} (x : Fin (I + 1) → ℝ) (hI : 0 < I) {w : ℝ}
+    (hw : ∀ i : Fin I, cellWidth x i = w) :
+    maxCellWidth x hI = w := by
+  refine le_antisymm ?_ ((hw ⟨0, hI⟩).symm.trans_le (cellWidth_le_maxCellWidth x hI ⟨0, hI⟩))
+  exact Finset.sup'_le _ _ fun i _ ↦ (hw i).le
+
 /-- Spatial cell average $\bar f_i = (\Delta x_i)^{-1} \int_{x_i}^{x_{i+1}} f(t)\,dt$. -/
-noncomputable def cellAverage {I : ℕ} (f : ℝ → ℝ) (x : Fin (I + 1) → ℝ) (i : Fin I) : ℝ :=
+@[expose] noncomputable def cellAverage {I : ℕ} (f : ℝ → ℝ) (x : Fin (I + 1) → ℝ)
+    (i : Fin I) : ℝ :=
   (cellWidth x i)⁻¹ * ∫ t in x i.castSucc..x i.succ, f t
 
 /-- Definitional unfolding of `cellAverage`. -/
@@ -293,7 +321,7 @@ section DiscreteLOQD
 quasidiffusion (LOQD) system with total and scattering cross sections `σt`, `σs`, distributed
 source `q`, Eddington factors `EBar` and `E`, and boundary data `C_L`, `C_R`, `φInPos`, `jInPos`,
 `φInNeg`, `jInNeg` on the 0-indexed cells `[x i.castSucc, x i.succ]`. -/
-def IsDiscreteLOQDSolution {I : ℕ} (x : Fin (I + 1) → ℝ) (σt σs q EBar : Fin I → ℝ)
+@[expose] def IsDiscreteLOQDSolution {I : ℕ} (x : Fin (I + 1) → ℝ) (σt σs q EBar : Fin I → ℝ)
     (E : Fin (I + 1) → ℝ) (C_L C_R φInPos jInPos φInNeg jInNeg : ℝ)
     (Φ J : Fin (I + 1) → ℝ) (ΦBar : Fin I → ℝ) : Prop :=
   (∀ i : Fin I,
@@ -660,7 +688,8 @@ section MacroMicroDiscrete
 
 /-- Cell-edge $P_1$ discrete macro component
 $\Psi_j(\mu) = \frac{1}{2}(\Phi_j + 3\mu J_j)$. -/
-noncomputable def macroEdgeP1 {I : ℕ} (Φ J : Fin (I + 1) → ℝ) (j : Fin (I + 1)) (μ : ℝ) : ℝ :=
+@[expose] noncomputable def macroEdgeP1 {I : ℕ} (Φ J : Fin (I + 1) → ℝ) (j : Fin (I + 1))
+    (μ : ℝ) : ℝ :=
   (1 / 2 : ℝ) * (Φ j + 3 * μ * J j)
 
 /-- Definitional unfolding of `macroEdgeP1`. -/
@@ -670,7 +699,7 @@ theorem macroEdgeP1_def {I : ℕ} (Φ J : Fin (I + 1) → ℝ) (j : Fin (I + 1))
 
 /-- Cell-average $P_1$ discrete macro component
 $\bar\Psi_i(\mu) = \frac{1}{2}(\bar\Phi_i + \frac{3}{2}\mu(J_{i+1} + J_i))$. -/
-noncomputable def macroCellAvgP1 {I : ℕ} (ΦBar : Fin I → ℝ) (J : Fin (I + 1) → ℝ)
+@[expose] noncomputable def macroCellAvgP1 {I : ℕ} (ΦBar : Fin I → ℝ) (J : Fin (I + 1) → ℝ)
     (i : Fin I) (μ : ℝ) : ℝ :=
   (1 / 2 : ℝ) * (ΦBar i + (3 / 2 : ℝ) * μ * (J i.succ + J i.castSucc))
 
@@ -682,8 +711,8 @@ theorem macroCellAvgP1_def {I : ℕ} (ΦBar : Fin I → ℝ) (J : Fin (I + 1) �
 
 /-- Cell-averaged discrete micro-component source $\bar Q_{\Psi,i}(\mu)$ driven by the discrete
 macro component. -/
-noncomputable def discreteMicroSource {I : ℕ} (x : Fin (I + 1) → ℝ) (σt σs q ΦBar : Fin I → ℝ)
-    (Φ J : Fin (I + 1) → ℝ) (i : Fin I) (μ : ℝ) : ℝ :=
+@[expose] noncomputable def discreteMicroSource {I : ℕ} (x : Fin (I + 1) → ℝ)
+    (σt σs q ΦBar : Fin I → ℝ) (Φ J : Fin (I + 1) → ℝ) (i : Fin I) (μ : ℝ) : ℝ :=
   (1 / 2 : ℝ) * σs i * ΦBar i + (1 / 2 : ℝ) * q i -
     (μ / cellWidth x i) * (macroEdgeP1 Φ J i.succ μ - macroEdgeP1 Φ J i.castSucc μ) -
     σt i * macroCellAvgP1 ΦBar J i μ
@@ -963,7 +992,7 @@ end MacroMicroDiscrete
 section Witnesses
 
 /-- Uniform 2-cell mesh `0 < 1 < 2` on `[0, 2]`. -/
-noncomputable def uniformTwoCellMesh : Fin 3 → ℝ :=
+@[expose] noncomputable def uniformTwoCellMesh : Fin 3 → ℝ :=
   fun j ↦ (j : ℝ)
 
 /-- `uniformTwoCellMesh` is a valid slab mesh on `[0, 2]`. -/

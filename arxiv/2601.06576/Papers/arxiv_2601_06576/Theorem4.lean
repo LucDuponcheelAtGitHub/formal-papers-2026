@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Gurninder Singh Sandhu, Geetika Gudwani,
    Mohammadi El Hamdoui, "Commutativity criteria for prime rings with involution via pairs of
-   endomorphisms", arXiv:2601.06576v1 (arXiv:2601.06576), https://arxiv.org/abs/2601.06576.
+   endomorphisms", arXiv:2601.06576v2 (arXiv:2601.06576), https://arxiv.org/abs/2601.06576.
    Original paper copyright (c) 2026 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -23,7 +23,7 @@ import Mathlib.Tactic.Abel
 
 Formalizes the commutativity criteria and dichotomies for pairs of non-unital ring endomorphisms
 `g₁ g₂ : R →ₙ+* R` on a `2`-torsion-free associative (possibly non-unital) prime `⋆`-ring `R` with
-an involution of the second kind satisfying `(A₄)` or `(A₂)` in `arXiv:2601.06576v1`. All results
+an involution of the second kind satisfying `(A₄)` or `(A₂)` in `arXiv:2601.06576v2`. All results
 hold under standard Lean axioms.
 
 ## Mathematical summary
@@ -56,7 +56,7 @@ hold under standard Lean axioms.
 
 ## Source correspondence
 
-* `arXiv:2601.06576v1` (`Sandhu,_Gudwani_and_Hamdoui.tex`):
+* `arXiv:2601.06576v2` (`Sandhu,_Gudwani_and_Hamdoui.tex`):
   - Section 2 `(A₄)` question (lines 168–176, item `(A₄)` at line 173): answered unconditionally
     by `thm4_condA4`.
   - `\label{LEM-2}` (lines 438–523): `(A₄)` branch proved unconditionally in `lem2_condA4`;

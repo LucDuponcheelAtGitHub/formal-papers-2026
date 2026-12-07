@@ -19,7 +19,7 @@ public import PaperLib.MeasureTheory.Integral.HomogeneousMoments
 Closed-form integrability and moment evaluations of the three-dimensional local Maxwellian
 distribution `localMaxwellian` across zeroth, first, second, and third peculiar-velocity orders,
 together with equilibrium entropy, hard-sphere mean peculiar speed, and one-dimensional Gaussian
-even/odd moment primitives (`arXiv:2602.21384v1`, Sections 2, 5.2, and 6.1).
+even/odd moment primitives (`arXiv:2602.21384v2`, Sections 2, 5.2, and 6.1).
 
 ## Main declarations
 
@@ -48,7 +48,7 @@ even/odd moment primitives (`arXiv:2602.21384v1`, Sections 2, 5.2, and 6.1).
 
 ## Source correspondence
 
-- `paper.tex` (`arXiv:2602.21384v1`), Remark 1
+- `paper.tex` (`arXiv:2602.21384v2`), Remark 1
   (`\label{eq:matching_moments}`, `paper.tex:273–293`), Eq. `(9)` (`\label{eq:scalingT}`,
   `paper.tex:326`), Eq. `(36)` (`\label{eq:entropy0}`, `paper.tex:656–658`), and Selection
   Procedure 2 (`\label{selec:CE}`, `paper.tex:812–820`).

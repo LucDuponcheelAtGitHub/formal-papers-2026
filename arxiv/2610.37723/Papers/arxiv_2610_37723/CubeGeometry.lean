@@ -8,8 +8,8 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Jan Moser, "Jacob's ladders and wander from
    Hardy-Littlewood integral (1918) to the $\zeta$-Platonic cube form of equivalent of the
-   Fermat-Wiles theorem", arXiv:2610.37723, https://arxiv.org/abs/2610.37723. Original paper
-   copyright (c) 2026 the author(s), licensed under CC BY 4.0
+   Fermat-Wiles theorem", arXiv:2610.37723v1, https://arxiv.org/abs/2610.37723v1. Original paper
+   copyright (c) 2026 Jan Moser, licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
    statements and proofs translated and formalized in Lean 4; no endorsement by the original
@@ -30,7 +30,7 @@ This module constructs the positive octant $O^1_{tyz} \subset \mathbb{R}^3$ (`Eu
 (Fin 3)`), the orthogonal projection `projTY` onto the $ty$-plane, the Platonic cube surface
 `platonicCubeSurface` as the union of its 6 closed square faces, and proves the exact 2D Euclidean
 Hausdorff surface area formula $|\mathscr{C}[a]| = 6a^2$ under `μHE[2]` (Section 5.1, eqs. (5.1),
-(5.4), (5.5), (5.9), and (5.19) of Jan Moser, `arXiv:2610.37723`, `JL83.tex`).
+(5.4), (5.5), (5.9), and (5.19) of Jan Moser, `arXiv:2610.37723v1`, `JL83.tex`).
 
 ## Main declarations
 

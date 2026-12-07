@@ -46,22 +46,22 @@ Kaizhao Sun, Baihao Wu, Kun Yuan, and Wotao Yin, *Automating Reformulation for P
 
 ## Source correspondence
 
-- `main.tex` `\label{eq: two_block_problem}`, `\label{eq: admm}` (lines 245--267):
+- `main.tex` Eq. (2), Eq. (4) (lines 245--267):
   `TwoBlockProblem`, `TwoBlockProblem.augLagrangian`, `TwoBlockProblem.IsADMMStep`.
-- `main.tex` Section 1.4 (line 305) and `\label{eq: prox_def}` (lines 326--328):
+- `main.tex` Section 1.4 (line 305) and Eq. (6) (lines 326--328):
   `VariationalAnalysis.charIndicator`, `proxObjective`, `isMinOn_proxObjective_proximalOp`.
-- `main.tex` `\label{eq: multiblock_nlp}`, `\label{eq: multiblock_constriants}` (lines 315--332):
+- `main.tex` Eq. (5), Eq. (5b) (lines 315--332):
   `MultiblockProblem`, `MultiblockProblem.couplingHypergraph`.
-- `main.tex` `\label{eq: substitution}` (lines 480--483): `affineSumSet`, `affineSumProj`,
+- `main.tex` Eq. (8) (lines 480--483): `affineSumSet`, `affineSumProj`,
   `norm_sub_affineSumProj_le`, `eq_affineSumProj_of_norm_le`.
-- `main.tex` `\label{eq: graph_problem_formulation}` (lines 487--493):
+- `main.tex` Eq. (9) (lines 487--493):
   `GraphProblem`, `SimpleGraph.IsFullBipartition`.
-- `main.tex` `\label{alg:bipartite construction}` (lines 666--694, together with lines 522, 721):
+- `main.tex` Algorithm 3 (lines 666--694, together with lines 522, 721):
   `SubdivVertex`, `bipartiteConstructedGraph`, `leftPart`, `rightPart`, `IsEdgeBipartization`.
 
 ## Formalization Notes
 
-- In `main.tex` `\label{alg:bipartite construction}` (lines 679--690), when $\sigma(e)_1 = 1$,
+- In `main.tex` Algorithm 3 (lines 679--690), when $\sigma(e)_1 = 1$,
   the pseudocode appends the subdivision vertex $w$ to $\mathrm{L}$ or $\mathrm{R}$ without
   explicitly writing the insertion of the two subdivided edges $\{u, w\}$ and $\{v, w\}$ into
   $\widehat{E}$; `bipartiteConstructedGraph` includes both subdivided edges in accordance with
@@ -79,7 +79,7 @@ open scoped InnerProductSpace NNReal
 section IndicatorAndProx
 
 /-- The proximal objective $x \mapsto g(x) + \frac{1}{2\gamma}\|x - z\|^2$ for $\gamma > 0$,
-corresponding to `\eqref{eq: prox_def}` in `main.tex`. -/
+corresponding to Eq. (6) in `main.tex`. -/
 noncomputable def proxObjective {H : Type*} [SeminormedAddCommGroup H]
     (g : H → EReal) (γ : ℝ) (z x : H) : EReal :=
   g x + (((1 / (2 * γ)) * ‖x - z‖ ^ 2 : ℝ) : EReal)
@@ -179,7 +179,7 @@ end IndicatorAndProx
 section AffineSumProjection
 
 /-- The affine sum constraint set $Y = \{y : \iota \to E \mid \sum_{i} y_i = b\}$ introduced for
-higher-order constraint star expansion in `\eqref{eq: substitution}` (`main.tex` line 480). -/
+higher-order constraint star expansion in Eq. (8) (`main.tex` line 480). -/
 def affineSumSet (ι : Type*) [Fintype ι] {E : Type*} [AddCommMonoid E] (b : E) :
     Set (PiLp 2 (fun _ : ι ↦ E)) :=
   { y | ∑ i, y.ofLp i = b }
@@ -281,7 +281,7 @@ section TwoBlock
 
 /-- Canonical two-block linearly constrained optimization problem
 $\min_{(x, z)} \{ f(x) + h(z) \mid A x + B z = b,\; x \in X,\; z \in Z \}$
-from `\eqref{eq: two_block_problem}` (`main.tex` lines 245--248). -/
+from Eq. (2) (`main.tex` lines 245--248). -/
 structure TwoBlockProblem (XType ZType YType : Type*)
     [AddCommGroup XType] [Module ℝ XType] [AddCommGroup ZType] [Module ℝ ZType]
     [AddCommGroup YType] [Module ℝ YType] where
@@ -307,7 +307,6 @@ def TwoBlockProblem.IsFeasible {XType ZType YType : Type*}
     (p : TwoBlockProblem XType ZType YType) (x : XType) (z : ZType) : Prop :=
   p.A x + p.B z = p.b ∧ x ∈ p.X ∧ z ∈ p.Z
 
-@[simp]
 theorem TwoBlockProblem.isFeasible_iff {XType ZType YType : Type*}
     [AddCommGroup XType] [Module ℝ XType] [AddCommGroup ZType] [Module ℝ ZType]
     [AddCommGroup YType] [Module ℝ YType]
@@ -361,7 +360,7 @@ theorem TwoBlockProblem.augLagrangian_def {XType ZType YType : Type*}
       p.f x + p.h z + ⟪lam, p.A x + p.B z - p.b⟫_ℝ + (ρ / 2) * ‖p.A x + p.B z - p.b‖ ^ 2 := by
   rfl
 
-/-- One standard ADMM iteration `\eqref{eq: admm}` (`main.tex` lines 258--267), updating
+/-- One standard ADMM iteration Eq. (4) (`main.tex` lines 258--267), updating
 $x^{k+1} \in \arg\min_{x \in X} L_\rho(x, z^k, \lambda^k)$,
 $z^{k+1} \in \arg\min_{z \in Z} L_\rho(x^{k+1}, z, \lambda^k)$, and
 $\lambda^{k+1} = \lambda^k + \rho(A x^{k+1} + B z^{k+1} - b)$. -/
@@ -392,7 +391,7 @@ end TwoBlock
 
 section Multiblock
 
-/-- The Multiblock Problem (MBP) formulation `\eqref{eq: multiblock_nlp}` (`main.tex` lines
+/-- The Multiblock Problem (MBP) formulation Eq. (5) (`main.tex` lines
 315--332): $n$ block variables $(x_i)_{i \in \iota}$ with composite objectives $f_i(x_i) + g_i(x_i)$
 coupled by $m$ sparse linear block constraints $\sum_{i \in S_k} A^k_i(x_i) = b^k$ with
 $|S_k| \ge 2$. -/
@@ -419,7 +418,6 @@ def MultiblockProblem.IsConstraintFeasible {ι κ : Type*} {X : ι → Type*} {Y
     (mbp : MultiblockProblem ι κ X Y) (x : ∀ i, X i) : Prop :=
   ∀ k, ∑ i ∈ mbp.S k, mbp.A k i (x i) = mbp.b k
 
-@[simp]
 theorem MultiblockProblem.isConstraintFeasible_iff {ι κ : Type*} {X : ι → Type*} {Y : κ → Type*}
     [∀ i, AddCommGroup (X i)] [∀ i, Module ℝ (X i)]
     [∀ k, AddCommGroup (Y k)] [∀ k, Module ℝ (Y k)]
@@ -450,7 +448,6 @@ def MultiblockProblem.IsFeasible {ι κ : Type*} {X : ι → Type*} {Y : κ → 
     (mbp : MultiblockProblem ι κ X Y) (x : ∀ i, X i) : Prop :=
   mbp.IsConstraintFeasible x ∧ ∀ i, mbp.g i (x i) ≠ ⊤
 
-@[simp]
 theorem MultiblockProblem.isFeasible_iff {ι κ : Type*} {X : ι → Type*} {Y : κ → Type*}
     [∀ i, AddCommGroup (X i)] [∀ i, Module ℝ (X i)]
     [∀ k, AddCommGroup (Y k)] [∀ k, Module ℝ (Y k)]
@@ -485,7 +482,14 @@ def MultiblockProblem.couplingHypergraph {ι κ : Type*} {X : ι → Type*} {Y :
   edgeSet := Set.range (fun k ↦ (mbp.S k : Set ι))
   subset_vertexSet_of_mem_edgeSet' _ _ := Set.subset_univ _
 
-@[simp]
+@[simp] theorem MultiblockProblem.couplingHypergraph_vertexSet {ι κ : Type*}
+    {X : ι → Type*} {Y : κ → Type*}
+    [∀ i, AddCommGroup (X i)] [∀ i, Module ℝ (X i)]
+    [∀ k, AddCommGroup (Y k)] [∀ k, Module ℝ (Y k)]
+    (mbp : MultiblockProblem ι κ X Y) :
+    mbp.couplingHypergraph.vertexSet = Set.univ := by
+  rfl
+
 theorem MultiblockProblem.mem_couplingHypergraph_edgeSet_iff {ι κ : Type*}
     {X : ι → Type*} {Y : κ → Type*}
     [∀ i, AddCommGroup (X i)] [∀ i, Module ℝ (X i)]
@@ -500,7 +504,7 @@ end Multiblock
 
 section GraphFormulation
 
-/-- Graph-based optimization formulation `\eqref{eq: graph_problem_formulation}` (`main.tex` lines
+/-- Graph-based optimization formulation Eq. (9) (`main.tex` lines
 487--493) on an undirected simple graph $G = (V, E)$, where vertices carry composite objectives
 $f_v(x_v) + g_v(x_v)$ and edges $e = \{i, j\} \in E$ carry pairwise linear constraints
 $Q^e_i(x_i) + Q^e_j(x_j) = b^e$. -/
@@ -518,7 +522,7 @@ structure GraphProblem (V : Type*) (G : SimpleGraph V)
   b : ∀ e : G.edgeSet, Ye e
 
 /-- Satisfaction of all pairwise edge constraints $Q^e_i(x_i) + Q^e_j(x_j) = b^e$ for
-$e = \{i, j\} \in E$ (`\eqref{eq: graph_problem_formulation_constr}`). -/
+$e = \{i, j\} \in E$ (Eq. (9b)). -/
 def GraphProblem.IsEdgeFeasible {V : Type*} {G : SimpleGraph V}
     {X : V → Type*} {Ye : G.edgeSet → Type*}
     [∀ v, AddCommGroup (X v)] [∀ v, Module ℝ (X v)]
@@ -575,7 +579,6 @@ def GraphProblem.IsFeasible {V : Type*} {G : SimpleGraph V}
     (gp : GraphProblem V G X Ye) (x : ∀ v, X v) : Prop :=
   gp.IsEdgeFeasible x ∧ ∀ v, gp.g v (x v) ≠ ⊤
 
-@[simp]
 theorem GraphProblem.isFeasible_iff {V : Type*} {G : SimpleGraph V}
     {X : V → Type*} {Ye : G.edgeSet → Type*}
     [∀ v, AddCommGroup (X v)] [∀ v, Module ℝ (X v)]
@@ -608,14 +611,14 @@ end GraphFormulation
 section EdgeSubdivisionCarriers
 
 /-- Vertex type $\widehat{V} = V \oplus \{e \in E \mid \sigma(e)_1 = \mathrm{true}\}$ of the graph
-obtained by subdividing the selected edges of $G$ (`\label{alg:bipartite construction}`,
+obtained by subdividing the selected edges of $G$ (Algorithm 3,
 `main.tex` lines 666--694). -/
 abbrev SubdivVertex {V : Type*} (G : SimpleGraph V) (σ : G.edgeSet → Bool × Bool) : Type _ :=
   V ⊕ { e : G.edgeSet // (σ e).1 = true }
 
 /-- Partition assignment (`false` for left $\mathrm{L}$, `true` for right $\mathrm{R}$) on
 `SubdivVertex G σ` induced by vertex assignment $c : V \to \mathrm{Bool}$ and edge decision map
-$\sigma : E \to \mathrm{Bool} \times \mathrm{Bool}$ (`\label{alg:bipartite construction}`). -/
+$\sigma : E \to \mathrm{Bool} \times \mathrm{Bool}$ (Algorithm 3). -/
 def subdivSide {V : Type*} {G : SimpleGraph V} (c : V → Bool)
     (σ : G.edgeSet → Bool × Bool) : SubdivVertex G σ → Bool
   | Sum.inl v => c v
@@ -634,13 +637,13 @@ theorem subdivSide_inr {V : Type*} {G : SimpleGraph V} (c : V → Bool)
   rfl
 
 /-- Left partition $\mathrm{L} \subseteq \widehat{V}$ (`subdivSide = false`) constructed in
-`\label{alg:bipartite construction}` (`main.tex` lines 672--686). -/
+Algorithm 3 (`main.tex` lines 672--686). -/
 def leftPart {V : Type*} {G : SimpleGraph V} (c : V → Bool)
     (σ : G.edgeSet → Bool × Bool) : Set (SubdivVertex G σ) :=
   { w | subdivSide c σ w = false }
 
 /-- Right partition $\mathrm{R} \subseteq \widehat{V}$ (`subdivSide = true`) constructed in
-`\label{alg:bipartite construction}` (`main.tex` lines 672--686). -/
+Algorithm 3 (`main.tex` lines 672--686). -/
 def rightPart {V : Type*} {G : SimpleGraph V} (c : V → Bool)
     (σ : G.edgeSet → Bool × Bool) : Set (SubdivVertex G σ) :=
   { w | subdivSide c σ w = true }
@@ -704,7 +707,6 @@ def bipartiteConstructedGraph {V : Type*} (G : SimpleGraph V)
       exact G.loopless.irrefl u h
     | inr e => exact ha⟩
 
-@[simp]
 theorem bipartiteConstructedGraph_adj_inl_inl {V : Type*} (G : SimpleGraph V)
     (σ : G.edgeSet → Bool × Bool) (u v : V) :
     (bipartiteConstructedGraph G σ).Adj (Sum.inl u) (Sum.inl v) ↔

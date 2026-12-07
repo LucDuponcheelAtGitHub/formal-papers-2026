@@ -1,5 +1,7 @@
 # Lean 4 Formalization: The Tricomi Equation in the Hyperbolic Half Plane under Additive Space-Time Gaussian White Noise Perturbation
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Complete Lean 4 formalization of Enrico Bernardi and Alberto Lanconelli, *The Tricomi equation in the hyperbolic half plane under additive space-time Gaussian White Noise perturbation* (`arXiv:2606.04950`, submitted 2026-06-03), verified under **standard Lean axioms** (`propext`, `Classical.choice`, `Quot.sound`).
 
 ## Formalization Notes
@@ -75,7 +77,7 @@ corrected in the main theorem statements.
 - **Title**: *The Tricomi equation in the hyperbolic half plane under additive space-time Gaussian White Noise perturbation*
 - **Author(s)**: Enrico Bernardi, Alberto Lanconelli
 - **Copyright**: Copyright © 2026 Enrico Bernardi, Alberto Lanconelli (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2606.04950 (`arXiv:2606.04950`); arXiv math.PR (2026)
+- **Source**: https://arxiv.org/abs/2606.04950 (`arXiv:2606.04950v1`); arXiv math.PR (2026)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` is an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.

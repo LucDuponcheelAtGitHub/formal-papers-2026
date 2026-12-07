@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Noel Thomas, "No Subspace to Track:
-   Non-Identifiability and Optimizer State in Low-Rank Training", arXiv:2607.05872 (v1),
+   Non-Identifiability and Optimizer State in Low-Rank Training", arXiv:2607.05872 (v2),
    https://arxiv.org/abs/2607.05872. Original paper copyright (c) 2026 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -31,7 +31,7 @@ Single-coordinate exponential moving average (EMA) bias-variance decomposition u
 target resets, component monotonicity, strict convexity on `[0, 1]`, sharp interior-minimizer
 threshold, pre-saturation refresh-interval shift, rare-reset asymptotics, and boundary and
 small-interval counterexamples from Noel Thomas, *No Subspace to Track: Non-Identifiability and
-Optimizer State in Low-Rank Training* (`arXiv:2607.05872v1`).
+Optimizer State in Low-Rank Training* (`arXiv:2607.05872v2`).
 
 ## Main declarations
 - `Papers.«arxiv-2607.05872».emaStep`, `Papers.«arxiv-2607.05872».emaRollout`,
@@ -61,7 +61,7 @@ Optimizer State in Low-Rank Training* (`arXiv:2607.05872v1`).
   (`\label{sec:remedies:beta2}`, `\label{sec:staleness:val}`, lines 91–141).
 
 ## Formalization notes
-In `arXiv:2607.05872v1` (`sections/remedies.tex`, line 103; `sections/appendix.tex`, lines 378 and
+In `arXiv:2607.05872v2` (`sections/remedies.tex`, line 103; `sections/appendix.tex`, lines 378 and
 411), prose states without parameter bounds that under periodic resets (`deltaSq > 0`, `T ≥ 2`) the
 minimizer `β₂⋆` on `[0, 1]` lies in `(0, 1)` and decreases as `T` shrinks:
 1. Since `forgettingMSEDeriv sSq deltaSq T 1 = -sSq / 2 + (T - 1) * deltaSq`, interiority

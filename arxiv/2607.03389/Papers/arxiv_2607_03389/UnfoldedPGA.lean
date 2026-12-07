@@ -50,12 +50,11 @@ This module formalizes Section III of Gharagezlou et al., covering:
 
 ## Source correspondence
 
-- `main.tex` (`arXiv:2607.03389v1`), Section III-A
-  (`\eqref{eq17}`–`\eqref{eq21}`), Section III-B (`\label{fig_deep}`,
-  `\eqref{eq35}`), and Section III-C.
+- `main.tex` (`arXiv:2607.03389v1`), Section III-A (Eqs. (23), (24), (15), (19)),
+  Section III-B (Fig. 3, Eq. (30)), and Section III-C.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2607_03389
 
@@ -95,7 +94,8 @@ lemma pgaUpdateFR_apply {Nd Ne K M : ℕ} (ξ ω μfR : ℝ)
       fR i l + μfR *
         (ξ * gradFRUserSINRTot gu H F fm fR κ W σuSq (i, l) +
          (1 - ξ) * gradFRRadarSNRTot σrSq Gr H F fm fR κ W (i, l) +
-         ω * gradFRBarrier gu H F fm fR κ W σuSq Γmin (i, l)) := rfl
+         ω * gradFRBarrier gu H F fm fR κ W σuSq Γmin (i, l)) := by
+  simp only [pgaUpdateFR]
 
 lemma pgaUpdateFR_zero_step {Nd Ne K M : ℕ} (ξ ω : ℝ)
     (gu : Fin M → Fin K → Fin Nd × Fin Ne → ℂ)
@@ -140,7 +140,8 @@ lemma pgaUpdateKappa_apply {Nd Ne K M : ℕ} (ξ ω μκ : ℝ)
       κ i l + μκ *
         (ξ * gradKappaUserSINRTot gu H F fm fR κ W σuSq (i, l) +
          (1 - ξ) * gradKappaRadarSNRTot σrSq Gr H F fm fR κ W (i, l) +
-         ω * gradKappaBarrier gu H F fm fR κ W σuSq Γmin (i, l)) := rfl
+         ω * gradKappaBarrier gu H F fm fR κ W σuSq Γmin (i, l)) := by
+  simp only [pgaUpdateKappa]
 
 lemma pgaUpdateKappa_zero_step {Nd Ne K M : ℕ} (ξ ω : ℝ)
     (gu : Fin M → Fin K → Fin Nd × Fin Ne → ℂ)
@@ -184,7 +185,8 @@ lemma pgaGradientStepW_apply {Nd Ne K M : ℕ} (ξ ω μW : ℝ)
       W m + (μW : ℂ) •
         ((ξ : ℂ) • gradWUserSINRTot gu H F fm fR κ W σuSq m +
          ((1 - ξ : ℝ) : ℂ) • gradWRadarSNRTot σrSq Gr H F fm fR κ W m +
-         (ω : ℂ) • gradWBarrier gu H F fm fR κ W σuSq Γmin m) := rfl
+         (ω : ℂ) • gradWBarrier gu H F fm fR κ W σuSq Γmin m) := by
+  simp only [pgaGradientStepW]
 
 lemma pgaGradientStepW_zero_step {Nd Ne K M : ℕ} (ξ ω : ℝ)
     (gu : Fin M → Fin K → Fin Nd × Fin Ne → ℂ)
@@ -215,7 +217,8 @@ lemma projectBeamformer_apply {Nd Ne K M : ℕ}
     (W : Fin M → Matrix (Fin Nd) (Fin Nd ⊕ Fin K) ℂ)
     (Pmax : ℝ) (m : Fin M) :
     projectBeamformer H Q W Pmax m =
-      (Real.sqrt (Pmax / systemPower H Q W) : ℂ) • W m := rfl
+      (Real.sqrt (Pmax / systemPower H Q W) : ℂ) • W m := by
+  simp only [projectBeamformer]
 
 private lemma frobNormSq_smul_complex {α β : Type*} [Fintype α] [Fintype β]
     (c : ℂ) (A : Matrix α β ℂ) :
@@ -302,7 +305,8 @@ lemma pgaLayerStep_def {Nd Ne K M : ℕ} (ξ ω : ℝ)
       { fR := fR'
         κ := κ'
         W := projectBeamformer H (fun m ↦ dmaWeightMatrix F (fm m) fR' κ')
-          (pgaGradientStepW ξ ω μW gu Gr H F fm fR' κ' st.W σuSq σrSq Γmin) Pmax } := rfl
+          (pgaGradientStepW ξ ω μW gu Gr H F fm fR' κ' st.W σuSq σrSq Γmin) Pmax } := by
+  simp only [pgaLayerStep]
 
 /-- $I$-layer deep-unfolded PGA forward pass (`fig_deep`, `Algorithm1`), unrolling $I$ layers
 with trainable step-size schedules $\{\mu_{\mathbf{f}^{\mathsf R}}^{(i)},
@@ -325,7 +329,9 @@ lemma unfoldedPGA_zero {Nd Ne K M : ℕ} (ξ ω : ℝ)
     (F : Fin Nd → Fin Ne → ℝ) (fm : Fin M → ℝ)
     (σuSq : Fin M → Fin K → ℝ) (σrSq : Fin M → ℝ) (Γmin : Fin K → ℝ)
     (Pmax : ℝ) (μfR μκ μW : ℕ → ℝ) (init : PGAIterate Nd Ne K M) :
-    unfoldedPGA ξ ω gu Gr H F fm σuSq σrSq Γmin Pmax μfR μκ μW 0 init = init := rfl
+    unfoldedPGA ξ ω gu Gr H F fm σuSq σrSq Γmin Pmax μfR μκ μW 0 init = init := by
+  cases init
+  simp only [unfoldedPGA]
 
 @[simp]
 lemma unfoldedPGA_succ {Nd Ne K M : ℕ} (ξ ω : ℝ)
@@ -336,7 +342,9 @@ lemma unfoldedPGA_succ {Nd Ne K M : ℕ} (ξ ω : ℝ)
     (Pmax : ℝ) (μfR μκ μW : ℕ → ℝ) (I : ℕ) (init : PGAIterate Nd Ne K M) :
     unfoldedPGA ξ ω gu Gr H F fm σuSq σrSq Γmin Pmax μfR μκ μW (I + 1) init =
       pgaLayerStep ξ ω gu Gr H F fm σuSq σrSq Γmin Pmax (μfR I) (μκ I) (μW I)
-        (unfoldedPGA ξ ω gu Gr H F fm σuSq σrSq Γmin Pmax μfR μκ μW I init) := rfl
+        (unfoldedPGA ξ ω gu Gr H F fm σuSq σrSq Γmin Pmax μfR μκ μW I init) := by
+  cases init
+  simp only [unfoldedPGA]
 
 /-- When step sizes are constant across layers (classical fixed-step PGA), `unfoldedPGA`
 coincides with `Nat.iterate` of `pgaLayerStep`. -/
@@ -349,8 +357,8 @@ theorem unfoldedPGA_eq_iterate_const {Nd Ne K M : ℕ} (ξ ω : ℝ)
     unfoldedPGA ξ ω gu Gr H F fm σuSq σrSq Γmin Pmax
       (fun _ ↦ cFR) (fun _ ↦ cKappa) (fun _ ↦ cW) I init =
       (pgaLayerStep ξ ω gu Gr H F fm σuSq σrSq Γmin Pmax cFR cKappa cW)^[I] init := by
-  induction I with
-  | zero => rfl
+  induction I generalizing init with
+  | zero => simp
   | succ I ih =>
       rw [unfoldedPGA_succ, ih, Function.iterate_succ_apply']
 
@@ -419,7 +427,8 @@ lemma unfoldedTrainingLoss_def {Nd Ne K M : ℕ} (ξ ω : ℝ)
     (μfR μκ μW : ℕ → ℝ) :
     unfoldedTrainingLoss ξ ω gu Gr H F fm σuSq σrSq Γmin Pmax I init μfR μκ μW =
       let out := unfoldedPGA ξ ω gu Gr H F fm σuSq σrSq Γmin Pmax μfR μκ μW I init;
-      -systemObjective16 ξ ω gu Gr H F fm out.fR out.κ out.W σuSq σrSq Γmin := rfl
+      -systemObjective16 ξ ω gu Gr H F fm out.fR out.κ out.W σuSq σrSq Γmin := by
+  simp only [unfoldedTrainingLoss]
 
 /-- Empirical dataset training loss across $S$ channel realizations under normalized unit noise
 powers $\sigma_{m,k}^2 = 1$ and $\tilde{\sigma}_m^2 = 1$ (`Section III-B2`). -/
@@ -442,7 +451,8 @@ lemma datasetTrainingLoss_def {Nd Ne K M S : ℕ} (ξ ω : ℝ)
     datasetTrainingLoss ξ ω gu Gr H F fm Γmin Pmax I init μfR μκ μW =
       (1 / (S : ℝ)) * ∑ s : Fin S,
         unfoldedTrainingLoss ξ ω (gu s) (Gr s) (H s) F fm
-          (fun _ _ ↦ 1) (fun _ ↦ 1) Γmin Pmax I (init s) μfR μκ μW := rfl
+          (fun _ _ ↦ 1) (fun _ ↦ 1) Γmin Pmax I (init s) μfR μκ μW := by
+  simp only [datasetTrainingLoss]
 
 lemma datasetTrainingLoss_one {Nd Ne K M : ℕ} (ξ ω : ℝ)
     (gu : Fin 1 → Fin M → Fin K → Fin Nd × Fin Ne → ℂ)
@@ -459,46 +469,55 @@ lemma datasetTrainingLoss_one {Nd Ne K M : ℕ} (ξ ω : ℝ)
 
 /-- Arithmetic operation count per subcarrier for computing
 $\nabla_{\mathbf{f}^{\mathsf R}} \gamma^{\mathsf u,\mathsf{tot}}$ (`eq29`, `Table I`). -/
+@[expose]
 def opsEq29 (K Nd N : ℕ) : ℕ :=
   3 * Nd ^ 2 * N + K * Nd * N + K ^ 2 * Nd * N + K ^ 2 * N + 3 * K * N ^ 2 + K * N
 
 /-- Arithmetic operation count per subcarrier for computing
 $\nabla_{\mathbf{f}^{\mathsf R}} \gamma^{\mathsf r,\mathsf{tot}}$ (`eq30`, `Table I`). -/
+@[expose]
 def opsEq30 (K Nd N : ℕ) : ℕ :=
   Nd * (Nd + K) ^ 2 + 3 * N ^ 2
 
 /-- Arithmetic operation count per subcarrier for computing
 $\nabla_{\boldsymbol{\kappa}} \gamma^{\mathsf u,\mathsf{tot}}$ (`eq32`, `Table I`). -/
+@[expose]
 def opsEq32 (K Nd N : ℕ) : ℕ :=
   opsEq29 K Nd N
 
 /-- Arithmetic operation count per subcarrier for computing
 $\nabla_{\boldsymbol{\kappa}} \gamma^{\mathsf r,\mathsf{tot}}$ (`eq33`, `Table I`). -/
+@[expose]
 def opsEq33 (K Nd N : ℕ) : ℕ :=
   opsEq30 K Nd N
 
 /-- Arithmetic operation count per subcarrier for computing
 $\nabla_{\mathbf{w}_{m,k}^{\mathsf u}} \gamma^{\mathsf u,\mathsf{tot}}$ (`eq23`, `Table I`). -/
+@[expose]
 def opsEq23 (K Nd N : ℕ) : ℕ :=
   K * Nd ^ 2 + K ^ 2 * Nd + K * N
 
 /-- Arithmetic operation count per subcarrier for computing
 $\nabla_{\mathbf{w}_{m,j}^{\mathsf r}} \gamma^{\mathsf u,\mathsf{tot}}$ (`eq24`, `Table I`). -/
+@[expose]
 def opsEq24 (K Nd : ℕ) : ℕ :=
   K * Nd * (Nd + 1)
 
 /-- Arithmetic operation count per subcarrier for computing
 $\nabla_{\mathbf{W}_m} \gamma^{\mathsf r,\mathsf{tot}}$ (`eq25`, `Table I`). -/
+@[expose]
 def opsEq25 (K Nd N : ℕ) : ℕ :=
   N * Nd * K + 2 * N * Nd ^ 2 + N ^ 2 + N
 
 /-- Sum across all $M$ subcarriers of the seven gradient-task operation counts listed in
 `Table I`. -/
+@[expose]
 def tableISumOfTasks (M K Nd N : ℕ) : ℕ :=
   M * (opsEq29 K Nd N + opsEq30 K Nd N + opsEq32 K Nd N + opsEq33 K Nd N +
     opsEq23 K Nd N + opsEq24 K Nd + opsEq25 K Nd N)
 
 /-- Overall per-iteration operation count reported in the bottom row of `Table I`. -/
+@[expose]
 def tableIOverallReported (M K Nd N : ℕ) : ℕ :=
   M * (6 * K * Nd ^ 2 + 8 * N * Nd ^ 2 + 3 * K * N * Nd + 7 * N ^ 2 + K ^ 2 + K * Nd +
     2 * Nd ^ 3 + 2 * K * N + 2 * K ^ 2 * Nd + 6 * K * N ^ 2 + 2 * K ^ 2 * N +
@@ -523,20 +542,19 @@ theorem tableI_sum_vs_overall_witness :
   decide
 
 /-- Asymptotic upper bound $\mathcal{O}\big(M I (K^2 N N^{\mathsf d} + K N^2)\big)$ on the
-$I$-layer operation count of deep-unfolded PGA in the regime $1 \le N^{\mathsf d} \le \min(N, K)$
-(`Section III-C`). -/
+$I$-layer operation count of deep-unfolded PGA in the regime $1 \le N^{\mathsf d} \le N$ and
+$(N^{\mathsf d})^2 \le K N$ (equivalently $N^{\mathsf d} \le K N^{\mathsf e}$ when
+$N = N^{\mathsf d} N^{\mathsf e}$, covering e.g. the Section IV simulation setting
+$N^{\mathsf d} = 5, N^{\mathsf e} = 10, N = 50, K = 3$) (`Section III-C`). -/
 theorem unfoldedPGA_ops_le_const {M I K Nd N : ℕ}
-    (hNd1 : 1 ≤ Nd) (hNdN : Nd ≤ N) (hNdK : Nd ≤ K) :
+    (hNd1 : 1 ≤ Nd) (hNdN : Nd ≤ N) (hNd2 : Nd ^ 2 ≤ K * N) :
     I * tableISumOfTasks M K Nd N ≤ 44 * (M * I * (K ^ 2 * N * Nd + K * N ^ 2)) := by
-  have hK1 : 1 ≤ K := le_trans hNd1 hNdK
   have hN1 : 1 ≤ N := le_trans hNd1 hNdN
-  have h1 : Nd ^ 2 ≤ N * K := by
-    calc
-      Nd ^ 2 = Nd * Nd := sq Nd
-      _ ≤ N * K := Nat.mul_le_mul hNdN hNdK
+  have hKN1 : 1 ≤ K * N := le_trans (one_le_pow₀ hNd1) hNd2
+  have hK1 : 1 ≤ K := Nat.pos_of_ne_zero (fun hK0 ↦ by simp [hK0] at hKN1)
   have h2 : N * Nd ^ 2 ≤ K * N ^ 2 := by
     calc
-      N * Nd ^ 2 ≤ N * (N * K) := Nat.mul_le_mul_left N h1
+      N * Nd ^ 2 ≤ N * (K * N) := Nat.mul_le_mul_left N hNd2
       _ = K * N ^ 2 := by ring
   have h3 : Nd ^ 3 ≤ K * N ^ 2 := by
     calc
@@ -545,7 +563,7 @@ theorem unfoldedPGA_ops_le_const {M I K Nd N : ℕ}
       _ ≤ K * N ^ 2 := h2
   have h4 : K * Nd ^ 2 ≤ K ^ 2 * N * Nd + K * N ^ 2 := by
     calc
-      K * Nd ^ 2 ≤ K * (N * K) := Nat.mul_le_mul_left K h1
+      K * Nd ^ 2 ≤ K * (K * N) := Nat.mul_le_mul_left K hNd2
       _ = K ^ 2 * N := by ring
       _ ≤ K ^ 2 * (N * Nd) := Nat.mul_le_mul_left (K ^ 2) (Nat.le_mul_of_pos_right N hNd1)
       _ = K ^ 2 * N * Nd := by ring
@@ -594,6 +612,10 @@ theorem unfoldedPGA_ops_le_const {M I K Nd N : ℕ}
     _ ≤ M * I * (44 * (K ^ 2 * N * Nd + K * N ^ 2)) :=
           Nat.mul_le_mul_left (M * I) hper
     _ = 44 * (M * I * (K ^ 2 * N * Nd + K * N ^ 2)) := by ring
+
+example (I : ℕ) :
+    I * tableISumOfTasks 11 3 5 50 ≤ 44 * (11 * I * (3 ^ 2 * 50 * 5 + 3 * 50 ^ 2)) :=
+  unfoldedPGA_ops_le_const (by decide) (by decide) (by decide)
 
 /-- Deep-unfolded PGA complexity is bounded by line-search PGA complexity
 $\mathcal{O}\big(M I L (K^2 N N^{\mathsf d} + K N^2)\big)$ whenever $L \ge 1$ (`Section III-C`). -/
@@ -656,7 +678,8 @@ private lemma userSINR_le_smul_of_one_le {Nd K : ℕ}
   let interf : ℝ :=
     (∑ i ∈ Finset.univ.erase k, Complex.normSq (∑ n : Fin Nd, v n * Wu n i)) +
       (∑ j : Fin Nd, Complex.normSq (∑ n : Fin Nd, v n * Wr n j))
-  have hden0 : userSINRDenom v Wu Wr σSq k = interf + σSq := rfl
+  have hden0 : userSINRDenom v Wu Wr σSq k = interf + σSq := by
+    simp only [userSINRDenom_def, interf]
   have hden1 : userSINRDenom v ((s : ℂ) • Wu) ((s : ℂ) • Wr) σSq k = s ^ 2 * interf + σSq := by
     dsimp only [interf]
     simp only [userSINRDenom_def, Matrix.smul_apply, smul_eq_mul]
@@ -968,12 +991,16 @@ theorem joint_model_nonvacuous :
         wuBlock (projectBeamformer H (fun m ↦ dmaWeightMatrix F (fm m) fR κ) W Pmax m) =
           ((Real.sqrt
             (Pmax / systemPower H (fun m ↦ dmaWeightMatrix F (fm m) fR κ) W) : ℂ) •
-            wuBlock (W m)) := rfl
+            wuBlock (W m)) := by
+      ext n k
+      simp
     have hwr :
         wrBlock (projectBeamformer H (fun m ↦ dmaWeightMatrix F (fm m) fR κ) W Pmax m) =
           ((Real.sqrt
             (Pmax / systemPower H (fun m ↦ dmaWeightMatrix F (fm m) fR κ) W) : ℂ) •
-            wrBlock (W m)) := rfl
+            wrBlock (W m)) := by
+      ext n j
+      simp
     rw [hwu, hwr]
     exact userSINR_le_smul_of_one_le _ _ _ (by norm_num) hs_ge_one k
   have hfeas_out : IsFeasible15 gu H F fm out.fR out.κ out.W σuSq Pmax Γmin := by

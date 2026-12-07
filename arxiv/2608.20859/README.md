@@ -1,10 +1,12 @@
 # Counterexamples to Whole-Sequence Convergence of Variable-Smoothing Full-Splitting Methods (`arXiv:2608.20859`)
 
-Formalization in Lean 4 of Min Tao, *Counterexamples to Whole-Sequence Convergence of Variable-Smoothing Full-Splitting Methods*, `arXiv:2608.20859v1` (`FGCounter20260827f.tex`).
+> This formalization is of v3 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
+Formalization in Lean 4 of Min Tao, *Counterexamples to Whole-Sequence Convergence of Variable-Smoothing Full-Splitting Methods*, `arXiv:2608.20859v3` (`FGCounter20260827f.tex`).
 
 ## Formalization Notes
 
-**Source**: Min Tao, *Counterexamples to Whole-Sequence Convergence of Variable-Smoothing Full-Splitting Methods*, `arXiv:2608.20859v1` (`FGCounter20260827f.tex`).
+**Source**: Min Tao, *Counterexamples to Whole-Sequence Convergence of Variable-Smoothing Full-Splitting Methods*, `arXiv:2608.20859v3` (`FGCounter20260827f.tex`).
 
 None.
 
@@ -13,7 +15,7 @@ None.
 - **Title**: *Counterexamples to Whole-Sequence Convergence of Variable-Smoothing Full-Splitting Methods*
 - **Author(s)**: Min Tao
 - **Copyright**: Copyright © 2026 Min Tao (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2608.20859 (`arXiv:2608.20859v1`); arXiv math.OC (2026)
+- **Source**: https://arxiv.org/abs/2608.20859 (`arXiv:2608.20859v3`); arXiv math.OC (2026)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` are an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.

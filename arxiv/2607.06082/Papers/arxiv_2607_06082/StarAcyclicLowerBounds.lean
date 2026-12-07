@@ -10,10 +10,13 @@ proofs translated and formalized in Lean 4; no endorsement by the original autho
 See README.md. -/
 
 public import Mathlib.Analysis.SpecialFunctions.Pow.Real
+public import Papers.arxiv_2607_06082.Colorings
 public import Papers.arxiv_2607_06082.LowerBound
 
+import Papers.arxiv_2607_06082.ExtremalBounds
+
 /-!
-# Complete-Hypergraph Averaging Lower Bound and Corollary `\label{cor:lowerbnd}`
+# Complete-Hypergraph Averaging Lower Bound and Corollary 5
 
 This module formalizes the lower-bound results on star and acyclic chromatic numbers from
 Section 2 of Özkahya and Sarıyerli,
@@ -25,7 +28,7 @@ Section 2 of Özkahya and Sarıyerli,
      \chi_s^r\left(\binom{n - 1}{r - 1}\right).$$
 2. **Balanced-triangle reduction**: for $3 \le r$, every balanced triangle
    of uniformity $r$ is a cycle of length $3$, so
-   $\chi_{\{T_r\}}^r(d) \le \chi_a^r(d) \le \chi_s^r(d)$. Applying `\label{thm:lwrbnd}` to $\{T_r\}$
+   $\chi_{\{T_r\}}^r(d) \le \chi_a^r(d) \le \chi_s^r(d)$. Applying Theorem 2 to $\{T_r\}$
    yields explicit degree-threshold bounds and
    $$\chi_s^r(d) = \Omega\!\left((d^3 / \ln d)^{\frac{1}{3r - 4}}\right), \qquad
      \chi_a^r(d) = \Omega\!\left((d^3 / \ln d)^{\frac{1}{3r - 4}}\right)$$
@@ -49,17 +52,16 @@ Section 2 of Özkahya and Sarıyerli,
 
 ## Source correspondence
 
-- `\label{sec:appstar}` (`submission_arxiv2026.tex`, Sec. 2,
-  lines 152–156): `two_mul_div_lt_starChromaticNumber_completeUniform`,
+- Section 2 (`submission_arxiv2026.tex:152-156`):
+  `two_mul_div_lt_starChromaticNumber_completeUniform`,
   `exp_bound_lt_starChromaticNumber_completeUniform`, `exp_bound_lt_maxStarChromaticNumber_choose`.
-- `\label{cor:lowerbnd}` (`submission_arxiv2026.tex`, Sec. 2,
-  lines 160–165): `maxAcyclicChromaticNumber_isBigO_lowerBound`,
-  `maxStarChromaticNumber_isBigO_lowerBound`,
+- Corollary 5 (`submission_arxiv2026.tex:160-165`, Sec. 2):
+  `maxAcyclicChromaticNumber_isBigO_lowerBound`, `maxStarChromaticNumber_isBigO_lowerBound`,
   `maxStarAndAcyclicChromaticNumber_isBigO_lowerBound`.
 
 ## Formalization Notes
 
-None (`\label{cor:lowerbnd}` already states $r \ge 3$).
+None (Corollary 5 already states $r \ge 3$).
 -/
 
 public section
@@ -264,7 +266,7 @@ theorem exp_bound_lt_maxStarChromaticNumber_choose {r n : ℕ} (hr : 2 ≤ r) (h
 
 end CompleteHypergraphLowerBound
 
-/-! ### 2. Corollary `\label{cor:lowerbnd}`: Lower bounds for star and acyclic colorings -/
+/-! ### 2. Corollary 5: Lower bounds for star and acyclic colorings -/
 
 section CorollaryLowerBound
 

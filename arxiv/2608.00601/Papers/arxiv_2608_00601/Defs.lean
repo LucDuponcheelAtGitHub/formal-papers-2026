@@ -55,11 +55,11 @@ Corresponds to `sbw_gkp_arxiv_merged.tex` (`arXiv:2608.00601v1`):
 - Interleaved symplectic convention $\Omega_{2N} = \bigoplus_{j=1}^N [[0, 1], [-1, 0]]$ (line 152):
   `sympForm2`, `sympForm`, `sympFormReal`, `transpose_sympForm`, `sympForm_mul_self`,
   `transpose_sympForm_mul_self`, `det_sympForm`.
-- Recursive symplectic Barnes-Wall generator `\label{eq:g1}` and `\label{eq:grec}` (lines 160–167):
+- Recursive symplectic Barnes-Wall generator Eqs. (1) and (2) (lines 160–167):
   `sympRotation`, `transpose_sympRotation_mul_self`, `det_sympRotation`, `normSympRotation`,
   `transpose_normSympRotation_mul_self`, `transpose_normSympRotation_mul_sympFormReal_mul_self`,
   `det_normSympRotation`, `sbwGenerator`, `sbwGenerator_zero`, `sbwGenerator_succ`.
-- Butterfly network factorization `\label{fig:architecture_and_cycle}`(b) (lines 107–149):
+- Butterfly network factorization Fig. 1(b) (lines 107–149):
   `butterflyLayer`, `sbwGenerator_succ_eq_butterfly`.
 - Gram matrix $S_m = G_m^T G_m$, overlap matrix $K_m = G_m^T \Omega_{2^m} G_m$, and physical GKP
   generator $\tilde{M}_m = \sqrt{2\pi}\, G_m$ (lines 171–180):
@@ -70,7 +70,7 @@ Corresponds to `sbw_gkp_arxiv_merged.tex` (`arXiv:2608.00601v1`):
 None.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2608_00601
 
@@ -80,16 +80,16 @@ open Matrix
 
 /-- Recursive binary-tree index type for the $N = 2^n$ bosonic modes at recursion depth $n$
 (corresponding to recursion level $m = n + 1$ in `arXiv:2608.00601v1`). -/
-@[reducible]
+@[expose, reducible]
 def ModeIdx : ℕ → Type
   | 0 => Unit
   | n + 1 => ModeIdx n ⊕ ModeIdx n
 
 /-- Definitional unfolding of `ModeIdx` at depth `0`. -/
-theorem modeIdx_zero : ModeIdx 0 = Unit := rfl
+theorem modeIdx_zero : ModeIdx 0 = Unit := by rfl
 
 /-- Definitional unfolding of `ModeIdx` at depth `n + 1`. -/
-theorem modeIdx_succ (n : ℕ) : ModeIdx (n + 1) = (ModeIdx n ⊕ ModeIdx n) := rfl
+theorem modeIdx_succ (n : ℕ) : ModeIdx (n + 1) = (ModeIdx n ⊕ ModeIdx n) := by rfl
 
 /-- Decidable equality on `ModeIdx n`. -/
 instance instDecidableEqModeIdx : (n : ℕ) → DecidableEq (ModeIdx n)
@@ -123,16 +123,16 @@ theorem card_modeIdx (n : ℕ) : Fintype.card (ModeIdx n) = 2 ^ n := by
 
 /-- Recursive binary-tree index type for the $2^{n+1}$ real phase-space quadratures at recursion
 depth $n$ (corresponding to recursion level $m = n + 1$ with $2^m$ phase-space coordinates). -/
-@[reducible]
+@[expose, reducible]
 def PhaseIdx : ℕ → Type
   | 0 => Fin 2
   | n + 1 => PhaseIdx n ⊕ PhaseIdx n
 
 /-- Definitional unfolding of `PhaseIdx` at depth `0`. -/
-theorem phaseIdx_zero : PhaseIdx 0 = Fin 2 := rfl
+theorem phaseIdx_zero : PhaseIdx 0 = Fin 2 := by rfl
 
 /-- Definitional unfolding of `PhaseIdx` at depth `n + 1`. -/
-theorem phaseIdx_succ (n : ℕ) : PhaseIdx (n + 1) = (PhaseIdx n ⊕ PhaseIdx n) := rfl
+theorem phaseIdx_succ (n : ℕ) : PhaseIdx (n + 1) = (PhaseIdx n ⊕ PhaseIdx n) := by rfl
 
 /-- Decidable equality on `PhaseIdx n`. -/
 instance instDecidableEqPhaseIdx : (n : ℕ) → DecidableEq (PhaseIdx n)
@@ -177,25 +177,29 @@ def phaseModeEquiv : (n : ℕ) → PhaseIdx n ≃ ModeIdx n × Fin 2
     ((phaseModeEquiv n).sumCongr (phaseModeEquiv n)).trans
       (Equiv.sumProdDistrib (ModeIdx n) (ModeIdx n) (Fin 2)).symm
 
+/-- Action of `(phaseModeEquiv 0).symm` at base depth `n = 0`. -/
+theorem phaseModeEquiv_zero_symm (j : ModeIdx 0) (a : Fin 2) :
+    (phaseModeEquiv 0).symm (j, a) = a := by rfl
+
 /-- Action of `phaseModeEquiv (n + 1)` on the left half `Sum.inl i`. -/
 theorem phaseModeEquiv_succ_inl (n : ℕ) (i : PhaseIdx n) :
     phaseModeEquiv (n + 1) (Sum.inl i) =
-      (Sum.inl (phaseModeEquiv n i).1, (phaseModeEquiv n i).2) := rfl
+      (Sum.inl (phaseModeEquiv n i).1, (phaseModeEquiv n i).2) := by rfl
 
 /-- Action of `phaseModeEquiv (n + 1)` on the right half `Sum.inr i`. -/
 theorem phaseModeEquiv_succ_inr (n : ℕ) (i : PhaseIdx n) :
     phaseModeEquiv (n + 1) (Sum.inr i) =
-      (Sum.inr (phaseModeEquiv n i).1, (phaseModeEquiv n i).2) := rfl
+      (Sum.inr (phaseModeEquiv n i).1, (phaseModeEquiv n i).2) := by rfl
 
 /-- Action of `(phaseModeEquiv (n + 1)).symm` on `(Sum.inl j, a)`. -/
 theorem phaseModeEquiv_succ_symm_inl (n : ℕ) (j : ModeIdx n) (a : Fin 2) :
     (phaseModeEquiv (n + 1)).symm (Sum.inl j, a) =
-      Sum.inl ((phaseModeEquiv n).symm (j, a)) := rfl
+      Sum.inl ((phaseModeEquiv n).symm (j, a)) := by rfl
 
 /-- Action of `(phaseModeEquiv (n + 1)).symm` on `(Sum.inr j, a)`. -/
 theorem phaseModeEquiv_succ_symm_inr (n : ℕ) (j : ModeIdx n) (a : Fin 2) :
     (phaseModeEquiv (n + 1)).symm (Sum.inr j, a) =
-      Sum.inr ((phaseModeEquiv n).symm (j, a)) := rfl
+      Sum.inr ((phaseModeEquiv n).symm (j, a)) := by rfl
 
 /-- Canonical equivalence between `ModeIdx n` and `Fin (2 ^ n)`. -/
 def modeFinEquiv : (n : ℕ) → ModeIdx n ≃ Fin (2 ^ n)
@@ -219,23 +223,23 @@ def sympForm2 : Matrix (Fin 2) (Fin 2) ℤ :=
   Matrix.of ![![0, 1], ![-1, 0]]
 
 /-- Definitional unfolding of `sympForm2`. -/
-theorem sympForm2_def : sympForm2 = Matrix.of ![![0, 1], ![-1, 0]] := rfl
+theorem sympForm2_def : sympForm2 = Matrix.of ![![0, 1], ![-1, 0]] := by rfl
 
 /-- Entry `(0, 0)` of `sympForm2`. -/
 @[simp]
-theorem sympForm2_zero_zero : sympForm2 0 0 = 0 := rfl
+theorem sympForm2_zero_zero : sympForm2 0 0 = 0 := by rfl
 
 /-- Entry `(0, 1)` of `sympForm2`. -/
 @[simp]
-theorem sympForm2_zero_one : sympForm2 0 1 = 1 := rfl
+theorem sympForm2_zero_one : sympForm2 0 1 = 1 := by rfl
 
 /-- Entry `(1, 0)` of `sympForm2`. -/
 @[simp]
-theorem sympForm2_one_zero : sympForm2 1 0 = -1 := rfl
+theorem sympForm2_one_zero : sympForm2 1 0 = -1 := by rfl
 
 /-- Entry `(1, 1)` of `sympForm2`. -/
 @[simp]
-theorem sympForm2_one_one : sympForm2 1 1 = 0 := rfl
+theorem sympForm2_one_one : sympForm2 1 1 = 0 := by rfl
 
 /-- Skew-symmetry of the single-mode symplectic form: $\Omega_2^T = -\Omega_2$. -/
 @[simp]
@@ -263,11 +267,11 @@ def sympForm : (n : ℕ) → Matrix (PhaseIdx n) (PhaseIdx n) ℤ
 
 /-- Base case of `sympForm` at depth `0` ($m = 1$). -/
 @[simp]
-theorem sympForm_zero : sympForm 0 = sympForm2 := rfl
+theorem sympForm_zero : sympForm 0 = sympForm2 := by rfl
 
 /-- Recursive block-diagonal decomposition $\Omega_{2^{m+1}} = \Omega_{2^m} \oplus \Omega_{2^m}$. -/
 theorem sympForm_succ (n : ℕ) :
-    sympForm (n + 1) = Matrix.fromBlocks (sympForm n) 0 0 (sympForm n) := rfl
+    sympForm (n + 1) = Matrix.fromBlocks (sympForm n) 0 0 (sympForm n) := by rfl
 
 /-- Antisymmetry of the interleaved symplectic form: $\Omega_{2^m}^T = -\Omega_{2^m}$. -/
 @[simp]
@@ -312,11 +316,11 @@ def sympFormReal (n : ℕ) : Matrix (PhaseIdx n) (PhaseIdx n) ℝ :=
   (sympForm n).map Int.cast
 
 /-- Definitional unfolding of `sympFormReal`. -/
-theorem sympFormReal_def (n : ℕ) : sympFormReal n = (sympForm n).map Int.cast := rfl
+theorem sympFormReal_def (n : ℕ) : sympFormReal n = (sympForm n).map Int.cast := by rfl
 
 /-- Real cast representation of `sympFormReal`. -/
 theorem sympFormReal_eq_cast (n : ℕ) :
-    sympFormReal n = (Int.castRingHom ℝ).mapMatrix (sympForm n) := rfl
+    sympFormReal n = (Int.castRingHom ℝ).mapMatrix (sympForm n) := by rfl
 
 /-- Antisymmetry of `sympFormReal`: $\Omega_{2^m}^T = -\Omega_{2^m}$ over $\mathbb{R}$. -/
 @[simp]
@@ -357,7 +361,7 @@ def sympRotation (n : ℕ) : Matrix (PhaseIdx n) (PhaseIdx n) ℤ :=
   1 + sympForm n
 
 /-- Definitional unfolding of `sympRotation`. -/
-theorem sympRotation_def (n : ℕ) : sympRotation n = 1 + sympForm n := rfl
+theorem sympRotation_def (n : ℕ) : sympRotation n = 1 + sympForm n := by rfl
 
 /-- Block-diagonal decomposition of `sympRotation`: $R_{m+1} = R_m \oplus R_m$. -/
 theorem sympRotation_succ (n : ℕ) :
@@ -436,11 +440,11 @@ def sympRotationReal (n : ℕ) : Matrix (PhaseIdx n) (PhaseIdx n) ℝ :=
   (sympRotation n).map Int.cast
 
 /-- Definitional unfolding of `sympRotationReal`. -/
-theorem sympRotationReal_def (n : ℕ) : sympRotationReal n = (sympRotation n).map Int.cast := rfl
+theorem sympRotationReal_def (n : ℕ) : sympRotationReal n = (sympRotation n).map Int.cast := by rfl
 
 /-- Real cast representation of `sympRotationReal`. -/
 theorem sympRotationReal_eq_cast (n : ℕ) :
-    sympRotationReal n = (Int.castRingHom ℝ).mapMatrix (sympRotation n) := rfl
+    sympRotationReal n = (Int.castRingHom ℝ).mapMatrix (sympRotation n) := by rfl
 
 /-- Transpose of `sympRotationReal` as the cast of `(sympRotation n)ᵀ`. -/
 theorem transpose_sympRotationReal_eq_cast (n : ℕ) :
@@ -484,7 +488,7 @@ noncomputable def normSympRotation (n : ℕ) : Matrix (PhaseIdx n) (PhaseIdx n) 
 
 /-- Definitional unfolding of `normSympRotation`. -/
 theorem normSympRotation_def (n : ℕ) :
-    normSympRotation n = (1 / Real.sqrt 2) • sympRotationReal n := rfl
+    normSympRotation n = (1 / Real.sqrt 2) • sympRotationReal n := by rfl
 
 /-- $R_m / \sqrt{2}$ is an orthogonal matrix: $(R_m / \sqrt{2})^T (R_m / \sqrt{2}) = I_{2^m}$
 (line 167). -/
@@ -529,12 +533,13 @@ def sbwGenerator : (n : ℕ) → Matrix (PhaseIdx n) (PhaseIdx n) ℤ
 
 /-- Base case $G_1 = I_2$ at depth `0` ($m = 1$). -/
 @[simp]
-theorem sbwGenerator_zero : sbwGenerator 0 = 1 := rfl
+theorem sbwGenerator_zero : sbwGenerator 0 = 1 := by rfl
 
 /-- Recursive block step $G_{m+1} = \begin{pmatrix} G_m & 0 \\ G_m & R_m G_m \end{pmatrix}$. -/
 theorem sbwGenerator_succ (n : ℕ) :
     sbwGenerator (n + 1) =
-      Matrix.fromBlocks (sbwGenerator n) 0 (sbwGenerator n) (sympRotation n * sbwGenerator n) := rfl
+      Matrix.fromBlocks (sbwGenerator n) 0 (sbwGenerator n) (sympRotation n * sbwGenerator n) := by
+  rfl
 
 /-- Single butterfly entangling layer $\begin{pmatrix} I_{2^m} & 0 \\ I_{2^m} & R_m \end{pmatrix}$
 at recursion step $m \to m + 1$ (Fig. 1(b)). -/
@@ -543,7 +548,7 @@ def butterflyLayer (n : ℕ) : Matrix (PhaseIdx (n + 1)) (PhaseIdx (n + 1)) ℤ 
 
 /-- Definitional unfolding of `butterflyLayer`. -/
 theorem butterflyLayer_def (n : ℕ) :
-    butterflyLayer n = Matrix.fromBlocks 1 0 1 (sympRotation n) := rfl
+    butterflyLayer n = Matrix.fromBlocks 1 0 1 (sympRotation n) := by rfl
 
 /-- Hierarchical butterfly network factorization of the generator recursion:
 $G_{m+1} = \begin{pmatrix} I_{2^m} & 0 \\ I_{2^m} & R_m \end{pmatrix} (G_m \oplus G_m)$
@@ -559,7 +564,7 @@ def sbwGram (n : ℕ) : Matrix (PhaseIdx n) (PhaseIdx n) ℤ :=
   (sbwGenerator n)ᵀ * sbwGenerator n
 
 /-- Definitional unfolding of `sbwGram`. -/
-theorem sbwGram_def (n : ℕ) : sbwGram n = (sbwGenerator n)ᵀ * sbwGenerator n := rfl
+theorem sbwGram_def (n : ℕ) : sbwGram n = (sbwGenerator n)ᵀ * sbwGenerator n := by rfl
 
 /-- Base case $S_1 = I_2$ at depth `0` ($m = 1$). -/
 @[simp]
@@ -578,7 +583,7 @@ def sbwOverlap (n : ℕ) : Matrix (PhaseIdx n) (PhaseIdx n) ℤ :=
 
 /-- Definitional unfolding of `sbwOverlap`. -/
 theorem sbwOverlap_def (n : ℕ) :
-    sbwOverlap n = (sbwGenerator n)ᵀ * sympForm n * sbwGenerator n := rfl
+    sbwOverlap n = (sbwGenerator n)ᵀ * sympForm n * sbwGenerator n := by rfl
 
 /-- Base case $K_1 = \Omega_2$ at depth `0` ($m = 1$, line 178). -/
 @[simp]
@@ -591,11 +596,11 @@ def sbwGeneratorReal (n : ℕ) : Matrix (PhaseIdx n) (PhaseIdx n) ℝ :=
   (sbwGenerator n).map Int.cast
 
 /-- Definitional unfolding of `sbwGeneratorReal`. -/
-theorem sbwGeneratorReal_def (n : ℕ) : sbwGeneratorReal n = (sbwGenerator n).map Int.cast := rfl
+theorem sbwGeneratorReal_def (n : ℕ) : sbwGeneratorReal n = (sbwGenerator n).map Int.cast := by rfl
 
 /-- Real cast representation of `sbwGeneratorReal`. -/
 theorem sbwGeneratorReal_eq_cast (n : ℕ) :
-    sbwGeneratorReal n = (Int.castRingHom ℝ).mapMatrix (sbwGenerator n) := rfl
+    sbwGeneratorReal n = (Int.castRingHom ℝ).mapMatrix (sbwGenerator n) := by rfl
 
 /-- The physical multimode GKP stabilizer generator matrix $\tilde{M}_m = \sqrt{2\pi}\, G_m$ over
 $\mathbb{R}$ at recursion depth $n$ ($m = n + 1$, Theorem 1, line 174). -/
@@ -604,6 +609,6 @@ noncomputable def gkpGenerator (n : ℕ) : Matrix (PhaseIdx n) (PhaseIdx n) ℝ 
 
 /-- Definitional unfolding of `gkpGenerator`. -/
 theorem gkpGenerator_def (n : ℕ) :
-    gkpGenerator n = Real.sqrt (2 * Real.pi) • sbwGeneratorReal n := rfl
+    gkpGenerator n = Real.sqrt (2 * Real.pi) • sbwGeneratorReal n := by rfl
 
 end Papers.arxiv_2608_00601

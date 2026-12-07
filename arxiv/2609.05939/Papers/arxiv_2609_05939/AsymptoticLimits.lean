@@ -20,7 +20,7 @@ import Mathlib.Topology.Order.IsLUB
 
 This module formalizes the formal asymptotic-limit equations,
 elimination of $\psi^*$, the reduced $(u, \mathbf{p})$ system, and elimination of $w^*$ from
-`\label{sec:AP}` of Barthwal and Ghorai, *"A structure-preserving implicit-explicit method for a
+Section 3.2 of Barthwal and Ghorai, *"A structure-preserving implicit-explicit method for a
 hyperbolic approximation of fourth-order PDEs"* (`arXiv:2609.05939`), under standard Lean axioms.
 
 ## Main declarations
@@ -40,13 +40,13 @@ hyperbolic approximation of fourth-order PDEs"* (`arXiv:2609.05939`), under stan
 ## Source correspondence
 
 * `main.tex` (`arXiv:2609.05939`):
-  * `\label{eq:limit_scheme_tog}` (`\label{eq:h_updt_tog}`–`\label{eq:p_updt_tog}`, L981–997):
+  * Eq. (3.15) (Eq. (3.15a)–(3.15e), L981–997):
     `limit_scheme_u`, `limit_scheme_u_leading`, `limit_scheme_ψ`, `limit_scheme_q`,
     `limit_scheme_w`, `limit_scheme_p`
-  * `\label{eq:q_updt_tog-lim}` (L1001–1003): `limit_scheme_q_elim_ψ`
-  * `\label{eq:limit_scheme_tog1}` (`\label{eq:h_updt_tog1}`,
+  * Eq. (3.16) (L1001–1003): `limit_scheme_q_elim_ψ`
+  * Eq. (3.17) (Eq. (3.17a)–(3.17b),
     L1011–1012): `limit_scheme_u`, `limit_scheme_p_reduced`
-  * `\label{eq:q_updt_tog-lim1}` (L1018–1020): `limit_scheme_q_elim_w`
+  * Eq. (3.18) (L1018–1020): `limit_scheme_q_elim_w`
 
 ## Formalization Notes
 
@@ -111,13 +111,13 @@ private lemma compact_abs_bound_on_Icc {f : ℝ → ℝ} (hf : Continuous f) (R 
 
 end Helpers
 
-/-! ### Asymptotic-Limit Equations (`\label{eq:limit_scheme_tog}`–`\label{eq:q_updt_tog-lim1}`) -/
+/-! ### Asymptotic-Limit Equations (Eq. (3.15)–(3.18)) -/
 
 section AsymptoticLimit
 
 variable {d N : ℕ}
 
-/-- Equation `\label{eq:h_updt_tog}` / `\label{eq:h_updt_tog1}` (L982, L1011):
+/-- Equation Eq. (3.15a) / Eq. (3.17a) (L982, L1011):
 $(u^{n+1,(0)} - u^{n,(0)}) / \Delta t + \nabla_h^- \cdot \mathbf{q}^{*,n} =
 r_1 \Delta_h \Pi^{*,n} + \mathcal{O}(\epsilon)$. -/
 theorem limit_scheme_u {P : ModelParams} {S : SchemeParams d N}
@@ -214,7 +214,7 @@ theorem limit_scheme_u_leading {P : ModelParams} {S : SchemeParams d N}
           (S.cu * S.dt * (4 * (d : ℝ) / S.dx ^ 2) * BP) * eps := by linarith
     _ = K * eps := by simp only [K]; ring
 
-/-- Equation `\label{eq:psi_updt_tog}` (L985):
+/-- Equation Eq. (3.15b) (L985):
 $w^*_{\mathbf{j}} + (\nabla_h^- \cdot \mathbf{q}^*)_{\mathbf{j}} = \mathcal{O}(\epsilon)$. -/
 theorem limit_scheme_ψ {P : ModelParams} {S : SchemeParams d N}
     {Un Ustar Unext : ℝ → GridState d N} {Un0 Ustar0 Unext0 : GridState d N} {C eps0 : ℝ}
@@ -260,7 +260,7 @@ theorem limit_scheme_ψ {P : ModelParams} {S : SchemeParams d N}
         (div_le_div_of_nonneg_right hdiff_bdd hdt.le)).trans_eq (by simp only [Cψ]; ring))
   exact (mul_le_mul_of_nonneg_left hbr hpos.le).trans_eq (mul_comm _ _)
 
-/-- Equation `\label{eq:q_updt_tog}` (L988–990):
+/-- Equation Eq. (3.15c) (L988–990):
 $\mathbf{q}^*_{\mathbf{j}} / \mathcal{M}^{n,(0)}_{\mathbf{j}} +
 \nabla_h^+(\Pi^{n,(0)} + \psi^*)_{\mathbf{j}} - r (\Delta_h \mathbf{q}^*)_{\mathbf{j}} =
 \mathcal{O}(\epsilon)$. -/
@@ -358,7 +358,7 @@ theorem limit_scheme_q {P : ModelParams} {S : SchemeParams d N}
       ((2 * Real.sqrt (d : ℝ) / S.dx) * (L_P * C)) * eps := by simp only [Cq]; ring
   linarith
 
-/-- Equation `\label{eq:w_updt_tog}` (L991–994):
+/-- Equation Eq. (3.15d) (L991–994):
 $\psi^*_{\mathbf{j}} + \gamma (\nabla_h^- \cdot \mathbf{p}^{n,(0)})_{\mathbf{j}} +
 s (\Delta_h w^*)_{\mathbf{j}} = \mathcal{O}(\epsilon)$. -/
 theorem limit_scheme_w {P : ModelParams} {S : SchemeParams d N}
@@ -405,7 +405,7 @@ theorem limit_scheme_w {P : ModelParams} {S : SchemeParams d N}
     exact (add_le_add (mul_le_mul_of_nonneg_left hdiff_bdd (div_pos hpos hdt).le)
       (mul_le_mul_of_nonneg_left hdiv_bdd hg.le)).trans_eq (by simp only [Cw]; ring))
 
-/-- Equation `\label{eq:p_updt_tog}` (L995):
+/-- Equation Eq. (3.15e) (L995):
 $(\mathbf{p}^{n+1,(0)} - \mathbf{p}^{n,(0)}) / \Delta t - (\nabla_h^+ w^*)_{\mathbf{j}} =
 r_3 (\Delta_h \mathbf{p}^{n,(0)})_{\mathbf{j}} + \mathcal{O}(\epsilon)$. -/
 theorem limit_scheme_p {P : ModelParams} {S : SchemeParams d N}
@@ -461,7 +461,7 @@ theorem limit_scheme_p {P : ModelParams} {S : SchemeParams d N}
       (r3_max * (4 * (d : ℝ) * Real.sqrt (d : ℝ) / S.dx ^ 2) * C) * eps := by simp only [Cp]; ring
   linarith
 
-/-- Equation `\label{eq:q_updt_tog-lim}` (L1001–1003), eliminating $\psi^*$:
+/-- Equation Eq. (3.16) (L1001–1003), eliminating $\psi^*$:
 $\mathbf{q}^*_{\mathbf{j}} / \mathcal{M}^{n,(0)}_{\mathbf{j}} =
 -\nabla_h^+(\Pi^{n,(0)} - \gamma \nabla_h^- \cdot \mathbf{p}^{n,(0)} - s \Delta_h w^*)_{\mathbf{j}}
 + r (\Delta_h \mathbf{q}^*)_{\mathbf{j}} + \mathcal{O}(\epsilon)$. -/
@@ -510,7 +510,7 @@ theorem limit_scheme_q_elim_ψ {P : ModelParams} {S : SchemeParams d N}
   exact (norm_sub_le _ _).trans
     ((add_le_add (hq hpos hle j) hew_grad).trans_eq (by simp only [C1]; ring))
 
-/-- Reduced equation `\label{eq:p_updt_tog1}` (L1012):
+/-- Reduced equation Eq. (3.17b) (L1012):
 $(\mathbf{p}^{n+1,(0)} - \mathbf{p}^{n,(0)}) / \Delta t -
 \nabla_h^+((u^{n+1,(0)} - u^{n,(0)}) / \Delta t) =
 r_3 \Delta_h \mathbf{p}^{n,(0)} - r_1 \nabla_h^+(\Delta_h \Pi^{*,n}) + \mathcal{O}(\epsilon)$. -/
@@ -569,7 +569,7 @@ theorem limit_scheme_p_reduced {P : ModelParams} {S : SchemeParams d N}
   exact (norm_add_le _ _).trans
     ((add_le_add (hp hpos hle j) hgrad_bdd).trans_eq (by simp only [C2]; ring))
 
-/-- Equation `\label{eq:q_updt_tog-lim1}` (L1018–1020), eliminating $w^*$:
+/-- Equation Eq. (3.18) (L1018–1020), eliminating $w^*$:
 $\mathbf{q}^{*,n}_{\mathbf{j}} / \mathcal{M}^{n,(0)}_{\mathbf{j}} =
 -\nabla_h^+(\Pi^{n,(0)} - \gamma \nabla_h^- \cdot \mathbf{p}^{n,(0)} +
 s \Delta_h (\nabla_h^- \cdot \mathbf{q}^{*,n}))_{\mathbf{j}} +

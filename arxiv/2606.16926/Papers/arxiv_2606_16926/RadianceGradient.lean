@@ -28,10 +28,10 @@ import Mathlib.MeasureTheory.Measure.Lebesgue.EqHaar
 /-!
 # Closed-Form Functional Gradient of Radiance Field Photometric Loss
 
-This module formalizes Proposition `\label{thm:gradient-derivation}` (Section 4.3 and
-Appendix A.1.4) of Daniel Csillag, Rodrigo Schuller, Pedro Dall'Antonia, Leonidas Guibas,
-Luiz Velho, and Tiago Novello, *Functional Gradient Descent with Adaptive Representations*
-(`arXiv:2606.16926v1`), under standard Lean axioms.
+This module formalizes Proposition A.3 (Section 4.3 and Appendix A.1.4, `main.tex:969–984`) of
+Daniel Csillag, Rodrigo Schuller, Pedro Dall'Antonia, Leonidas Guibas, Luiz Velho, and Tiago
+Novello, *Functional Gradient Descent with Adaptive Representations* (`arXiv:2606.16926v1`), under
+standard Lean axioms.
 
 ## Main declarations
 
@@ -49,20 +49,21 @@ Luiz Velho, and Tiago Novello, *Functional Gradient Descent with Adaptive Repres
 ## Source correspondence
 
 * `main.tex` (`arXiv:2606.16926v1`):
-  * Section 4.3 `\label{eq:photometric}` (lines 519–545) and Appendix A.1.4
-    `\label{thm:gradient-derivation}` (lines 969–1454): `antialiasedColorDiff`,
-    `cameraFrustumWeight`, `radianceGradSigmaFun`, `radianceGradColorFun`, `radianceGradL2`,
-    `differentiable_radianceLoss`, `fderiv_radianceLoss_eq_integral`,
-    `fderiv_radianceLoss_eq_inner`.
+  * Section 4.3 Eq. (10) (`main.tex:519–545`) and Appendix A.1.4 Proposition A.3
+    (`main.tex:969–1454`): `antialiasedColorDiff`, `cameraFrustumWeight`, `radianceGradSigmaFun`,
+    `radianceGradColorFun`, `radianceGradL2`, `differentiable_radianceLoss`,
+    `fderiv_radianceLoss_eq_integral`, `fderiv_radianceLoss_eq_inner`.
 
 ## Formalization Notes
 
-Proposition `\label{thm:gradient-derivation}` in `arXiv:2606.16926v1` states Fréchet
-differentiability of the photometric loss on $L^2(\Omega)$ assuming only non-empty support of
-$\widetilde{k}$. Here Fréchet differentiability and the volumetric integral derivative are proved on
-`RadianceLInfty Ω HS` under `Integrable k_tilde volume`, and the $L^2(\Omega)$ Riesz gradient
-representation `fderiv_radianceLoss_eq_inner` is proved under `MemLp k_tilde 2 volume` (with
-counterexamples on $L^2(\Omega)$ and $L^1 \setminus L^2$ filters in `RadianceCounterexample`).
+Proposition A.3 (`main.tex:969–984`) in `arXiv:2606.16926v1` states Fréchet differentiability of
+the photometric loss on $L^2(\Omega)$ assuming only non-empty support of $\widetilde{k}$. Here
+Fréchet differentiability and the volumetric integral derivative are proved on `RadianceLInfty Ω HS`
+under `Integrable k_tilde volume` and continuous spherical kernel `hKer` (e.g., spherical harmonics,
+`main.tex:535`), and the $L^2(\Omega)$ Riesz gradient representation `fderiv_radianceLoss_eq_inner`
+is proved under `MemLp k_tilde 2 volume` and `volume Ω ≠ ⊤` (satisfied by any compact
+$\Omega \subset \mathbb{R}^3$, `main.tex:961`), with counterexamples on $L^2(\Omega)$ and
+$L^1 \setminus L^2$ filters in `RadianceCounterexample`.
 -/
 
 public section
@@ -95,8 +96,8 @@ theorem antialiasedColorDiff_def (Ω : Set Space3) {P : ℕ} (cam : PinholeCamer
     (targets_i : Fin P → RGBVec) (σc : RadianceLInfty Ω HS) (x : Space3) :
     antialiasedColorDiff Ω cam k_tilde b t_near t_far pixels_i targets_i σc x =
       ∑ j : Fin P, k_tilde (cameraPixel cam x - pixels_i j) •
-        (antialiasedRenderLInfty Ω cam k_tilde b t_near t_far σc (pixels_i j) - targets_i j) := by
-  unfold antialiasedColorDiff; rfl
+        (antialiasedRenderLInfty Ω cam k_tilde b t_near t_far σc (pixels_i j) - targets_i j)
+    := by rfl
 
 /-- Channel evaluation of `antialiasedColorDiff`. -/
 @[simp, grind =]
@@ -106,7 +107,7 @@ theorem antialiasedColorDiff_apply (Ω : Set Space3) {P : ℕ} (cam : PinholeCam
     antialiasedColorDiff Ω cam k_tilde b t_near t_far pixels_i targets_i σc x k =
       ∑ j : Fin P, (antialiasedRenderLInfty Ω cam k_tilde b t_near t_far σc (pixels_i j) k -
         targets_i j k) * k_tilde (cameraPixel cam x - pixels_i j) := by
-  rw [antialiasedColorDiff_def, piLp_sum_fin_apply]
+  rw [antialiasedColorDiff_def Ω cam, piLp_sum_fin_apply]
   exact Finset.sum_congr rfl fun j _ ↦ by
     rw [PiLp.smul_apply, PiLp.sub_apply, smul_eq_mul, mul_comm]
 
@@ -119,8 +120,8 @@ def cameraFrustumWeight (P : ℕ) (cam : PinholeCamera) (t_near t_far : ℝ) (x 
 /-- Definitional unfolding of `cameraFrustumWeight`. -/
 theorem cameraFrustumWeight_def (P : ℕ) (cam : PinholeCamera) (t_near t_far : ℝ) (x : Space3) :
     cameraFrustumWeight P cam t_near t_far x = (Set.Icc t_near t_far).indicator
-      (fun d ↦ cam.focal ^ 2 / ((P : ℝ) * d ^ 2 * |cam.transform.det|)) (cameraDepth cam x) := by
-  unfold cameraFrustumWeight; rfl
+      (fun d ↦ cam.focal ^ 2 / ((P : ℝ) * d ^ 2 * |cam.transform.det|)) (cameraDepth cam x)
+    := by rfl
 
 private lemma cameraFrustumWeight_eq (P : ℕ) (cam : PinholeCamera) (t_near t_far : ℝ) (x : Space3) :
     cameraFrustumWeight P cam t_near t_far x =

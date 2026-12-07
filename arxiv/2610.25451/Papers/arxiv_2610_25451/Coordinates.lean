@@ -51,10 +51,12 @@ translation invariance of the normalized inverse map for hexagonal grid boundary
     - Equivalence modulo $(1, 1, 1)$ and lattice quotient: `AbcTriple`, `abcShift`, `abcRel`,
       `AbcClass`, `mkABC`, `abcDiagSubmodule`, `abcClassLinearEquivQuotient`,
       `abcClassLinearEquivPlane`.
-    - Normalization `\label{eq:normalize}` and Proposition (Canonical normalization):
+    - Normalization (Eq. (1), `hexagones_boundary.tex:47`) and Proposition 3.1 (Canonical
+      normalization):
       `normalizeMin`, `normalizeABC`, `canonical_normalize_eq`,
       `existsUnique_canonical_normalize`.
-    - Forward conversion `\label{eq:forward}` and reverse conversion `\label{eq:reverse}`:
+    - Forward conversion (Eq. (2), `hexagones_boundary.tex:58`) and reverse conversion
+      (Eq. (3), `hexagones_boundary.tex:62`):
       `forwardABC`, `forwardABC_eq_floor`, `reverseABC`, `reverseABC_eq_floor`, `decodeABC`,
       `decodeABCClass`, `reverseABC_forwardABC`, `decodeABC_forwardABC`,
       `abcRel_forwardABC_decodeABC`, `forwardReverseEquiv`.
@@ -62,7 +64,7 @@ translation invariance of the normalized inverse map for hexagonal grid boundary
       `forwardABCTdiv_eq_forwardABC_of_neg_one_le`, `forwardABCTdiv_ne_forwardABC_at_neg_two`,
       `reverseABCTdiv_normalizeABC_eq_decodeABC`.
     - Cube-coordinate lattice isomorphism: `cubePlaneSubmodule`, `abcToCubeLinearEquiv`.
-  - Appendix `\label{app:formulas}` ("Derivation of all six local formulas"), Subsection
+  - Appendix A ("Derivation of all six local formulas", `hexagones_boundary.tex:381`), Subsection
     "Complete five-triple evaluation":
     - Translation invariance $D(a + t, b + t, c + t) = D(a, b, c)$ and unnormalized
       representative evaluation: `decodeABC_abcShift`, `decodeABC_eq_reverseABC`.
@@ -72,7 +74,7 @@ translation invariance of the normalized inverse map for hexagonal grid boundary
 None.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2610_25451
 
@@ -143,6 +145,7 @@ end AbcTripleAlgebra
 section ShiftAndQuotient
 
 /-- Shift all three coordinates of an `AbcTriple` simultaneously by $k \in \mathbb{Z}$. -/
+@[expose]
 def abcShift (k : ℤ) (t : AbcTriple) : AbcTriple :=
   ⟨t.a + k, t.b + k, t.c + k⟩
 
@@ -167,7 +170,7 @@ def abcRel (t₁ t₂ : AbcTriple) : Prop :=
 
 /-- Definitional equality for `abcRel`. -/
 theorem abcRel_def (t₁ t₂ : AbcTriple) :
-    abcRel t₁ t₂ = ∃ k : ℤ, t₂ = abcShift k t₁ := rfl
+    abcRel t₁ t₂ = ∃ k : ℤ, t₂ = abcShift k t₁ := by rfl
 
 theorem abcRel_iff (t₁ t₂ : AbcTriple) :
     abcRel t₁ t₂ ↔ ∃ k : ℤ, t₂ = abcShift k t₁ := Iff.rfl
@@ -200,6 +203,7 @@ instance instSetoidAbcTriple : Setoid AbcTriple where
 abbrev AbcClass : Type := Quotient instSetoidAbcTriple
 
 /-- Quotient projection from `AbcTriple` to `AbcClass`. -/
+@[expose]
 def mkABC (t : AbcTriple) : AbcClass :=
   Quotient.mk instSetoidAbcTriple t
 
@@ -283,7 +287,7 @@ def abcDiagSubmodule : Submodule ℤ AbcTriple :=
 
 /-- Definitional unfolding of `abcDiagSubmodule`. -/
 theorem abcDiagSubmodule_def :
-    abcDiagSubmodule = Submodule.span ℤ {⟨1, 1, 1⟩} := rfl
+    abcDiagSubmodule = Submodule.span ℤ {⟨1, 1, 1⟩} := by rfl
 
 @[simp] theorem mem_abcDiagSubmodule_iff (t : AbcTriple) :
     t ∈ abcDiagSubmodule ↔ ∃ k : ℤ, t = ⟨k, k, k⟩ := by
@@ -323,6 +327,7 @@ theorem mkABC_eq_of_quotientRel (t₁ t₂ : AbcTriple)
 
 /-- Canonical $\mathbb{Z}$-linear isomorphism identifying `AbcClass` with the quotient module
 `AbcTriple ⧸ abcDiagSubmodule`. -/
+@[expose]
 def abcClassLinearEquivQuotient : AbcClass ≃ₗ[ℤ] (AbcTriple ⧸ abcDiagSubmodule) where
   toFun := Quotient.lift Submodule.Quotient.mk quotientMk_eq_of_abcRel
   invFun q := Quotient.liftOn' q mkABC mkABC_eq_of_quotientRel
@@ -348,11 +353,12 @@ end ShiftAndQuotient
 section Normalization
 
 /-- Minimum coordinate $\min(a, b, c)$ of an `AbcTriple`. -/
+@[expose]
 def normalizeMin (t : AbcTriple) : ℤ :=
   min (min t.a t.b) t.c
 
 /-- Definitional unfolding of `normalizeMin`. -/
-theorem normalizeMin_def (t : AbcTriple) : normalizeMin t = min (min t.a t.b) t.c := rfl
+theorem normalizeMin_def (t : AbcTriple) : normalizeMin t = min (min t.a t.b) t.c := by rfl
 
 @[simp] theorem normalizeMin_mk (a b c : ℤ) :
     normalizeMin ⟨a, b, c⟩ = min a (min b c) :=
@@ -366,12 +372,13 @@ theorem normalizeMin_abcShift (k : ℤ) (t : AbcTriple) :
 
 /-- Canonical representative $N(a, b, c) = (a - m, b - m, c - m)$ obtained by subtracting
 $m = \min(a, b, c)$. -/
+@[expose]
 def normalizeABC (t : AbcTriple) : AbcTriple :=
   abcShift (-normalizeMin t) t
 
 /-- Definitional unfolding of `normalizeABC`. -/
 theorem normalizeABC_def (t : AbcTriple) :
-    normalizeABC t = abcShift (-normalizeMin t) t := rfl
+    normalizeABC t = abcShift (-normalizeMin t) t := by rfl
 
 @[simp] theorem normalizeABC_mk (a b c : ℤ) :
     normalizeABC ⟨a, b, c⟩ =
@@ -445,6 +452,7 @@ section Conversions
 
 /-- Forward coordinate conversion from primal integer indices $(x, y) \in \mathbb{Z}^2$ to
 A--B--C coordinates $(x + 1 + \lfloor (y + 1)/2 \rfloor, y + 1, 0)$. -/
+@[expose]
 def forwardABC (x y : ℤ) : AbcTriple :=
   ⟨x + 1 + (y + 1) / 2, y + 1, 0⟩
 
@@ -471,6 +479,7 @@ theorem forwardABC_eq_floor (x y : ℤ) :
 
 /-- Reverse coordinate conversion
 $(a, b, c) \mapsto (a - \lfloor (b + c)/2 \rfloor - 1, b - c - 1)$. -/
+@[expose]
 def reverseABC (t : AbcTriple) : ℤ × ℤ :=
   (t.a - (t.b + t.c) / 2 - 1, t.b - t.c - 1)
 
@@ -479,6 +488,7 @@ theorem reverseABC_def (t : AbcTriple) :
     reverseABC t = (t.a - (t.b + t.c) / 2 - 1, t.b - t.c - 1) := rfl
 
 /-- Normalized reverse coordinate conversion $D(a, b, c) = \mathrm{reverseABC}(N(a, b, c))$. -/
+@[expose]
 def decodeABC (t : AbcTriple) : ℤ × ℤ :=
   reverseABC (normalizeABC t)
 
@@ -521,6 +531,7 @@ theorem decodeABC_eq_of_abcRel (t₁ t₂ : AbcTriple) (h : abcRel t₁ t₂) :
   exact (decodeABC_abcShift k t₁).symm
 
 /-- Normalized reverse coordinate conversion descended to the quotient `AbcClass`. -/
+@[expose]
 def decodeABCClass : AbcClass → ℤ × ℤ :=
   Quotient.lift decodeABC decodeABC_eq_of_abcRel
 
@@ -547,13 +558,14 @@ theorem abcRel_forwardABC_decodeABC (t : AbcTriple) :
     abcRel (forwardABC (decodeABC t).1 (decodeABC t).2) t := by
   rw [decodeABC_eq_reverseABC]
   refine ⟨t.c, ?_⟩
-  simp only [reverseABC_def, forwardABC_def]
+  simp only [reverseABC_def, forwardABC_def, abcShift_def]
   have hdiv : (t.b + t.c) / 2 = (t.b - t.c) / 2 + t.c := by
     rw [show t.b + t.c = (t.b - t.c) + 2 * t.c by ring,
       Int.add_mul_ediv_left _ _ (by norm_num)]
   ext <;> dsimp <;> omega
 
 /-- Equivalence between primal lattice indices $\mathbb{Z} \times \mathbb{Z}$ and `AbcClass`. -/
+@[expose]
 def forwardReverseEquiv : (ℤ × ℤ) ≃ AbcClass where
   toFun p := mkABC (forwardABC p.1 p.2)
   invFun := decodeABCClass
@@ -579,28 +591,30 @@ end Conversions
 section TruncatingDivision
 
 /-- C-style forward coordinate conversion using truncating integer division `Int.tdiv`. -/
+@[expose]
 def forwardABCTdiv (x y : ℤ) : AbcTriple :=
   ⟨x + 1 + Int.tdiv (y + 1) 2, y + 1, 0⟩
 
 /-- Definitional unfolding of `forwardABCTdiv`. -/
 theorem forwardABCTdiv_def (x y : ℤ) :
-    forwardABCTdiv x y = ⟨x + 1 + Int.tdiv (y + 1) 2, y + 1, 0⟩ := rfl
+    forwardABCTdiv x y = ⟨x + 1 + Int.tdiv (y + 1) 2, y + 1, 0⟩ := by rfl
 
 @[simp] theorem forwardABCTdiv_a (x y : ℤ) :
-    (forwardABCTdiv x y).a = x + 1 + Int.tdiv (y + 1) 2 := rfl
-@[simp] theorem forwardABCTdiv_b (x y : ℤ) : (forwardABCTdiv x y).b = y + 1 := rfl
-@[simp] theorem forwardABCTdiv_c (x y : ℤ) : (forwardABCTdiv x y).c = 0 := rfl
+    (forwardABCTdiv x y).a = x + 1 + Int.tdiv (y + 1) 2 := by rfl
+@[simp] theorem forwardABCTdiv_b (x y : ℤ) : (forwardABCTdiv x y).b = y + 1 := by rfl
+@[simp] theorem forwardABCTdiv_c (x y : ℤ) : (forwardABCTdiv x y).c = 0 := by rfl
 
 /-- C-style reverse coordinate conversion using truncating integer division `Int.tdiv`. -/
+@[expose]
 def reverseABCTdiv (t : AbcTriple) : ℤ × ℤ :=
   (t.a - Int.tdiv (t.b + t.c) 2 - 1, t.b - t.c - 1)
 
 /-- Definitional unfolding of `reverseABCTdiv`. -/
 theorem reverseABCTdiv_def (t : AbcTriple) :
-    reverseABCTdiv t = (t.a - Int.tdiv (t.b + t.c) 2 - 1, t.b - t.c - 1) := rfl
+    reverseABCTdiv t = (t.a - Int.tdiv (t.b + t.c) 2 - 1, t.b - t.c - 1) := by rfl
 
 @[simp] theorem reverseABCTdiv_mk (a b c : ℤ) :
-    reverseABCTdiv ⟨a, b, c⟩ = (a - Int.tdiv (b + c) 2 - 1, b - c - 1) := rfl
+    reverseABCTdiv ⟨a, b, c⟩ = (a - Int.tdiv (b + c) 2 - 1, b - c - 1) := by rfl
 
 /-- On the domain $y \ge -1$, C truncating integer division agrees with floor division in the
 forward conversion. -/
@@ -630,6 +644,7 @@ section CubeCoordinates
 
 /-- The cube-coordinate $\mathbb{Z}$-submodule
 $\{ (q, r, s) \in \mathbb{Z}^3 \mid q + r + s = 0 \}$. -/
+@[expose]
 def cubePlaneSubmodule : Submodule ℤ (ℤ × ℤ × ℤ) where
   carrier := {q : ℤ × ℤ × ℤ | q.1 + q.2.1 + q.2.2 = 0}
   add_mem' := by
@@ -672,6 +687,7 @@ theorem abcToCube_eq_of_abcRel (t₁ t₂ : AbcTriple) (h : abcRel t₁ t₂) :
 
 /-- Linear isomorphism sending `mkABC ⟨a, b, c⟩` to the standard cube coordinate
 $(a - c, b - a, c - b)$ in `cubePlaneSubmodule`. -/
+@[expose]
 def abcToCubeLinearEquiv : AbcClass ≃ₗ[ℤ] cubePlaneSubmodule where
   toFun := Quotient.lift
     (fun t ↦ ⟨(t.a - t.c, t.b - t.a, t.c - t.b), abcToCube_mem t⟩)
@@ -719,6 +735,7 @@ theorem abcToPlane_eq_of_abcRel (t₁ t₂ : AbcTriple) (h : abcRel t₁ t₂) :
 
 /-- Direct $\mathbb{Z}$-linear isomorphism `AbcClass ≃ₗ[ℤ] (ℤ × ℤ)`, witnessing that `AbcClass` is
 a rank-two free $\mathbb{Z}$-lattice. -/
+@[expose]
 def abcClassLinearEquivPlane : AbcClass ≃ₗ[ℤ] (ℤ × ℤ) where
   toFun := Quotient.lift (fun t ↦ (t.a - t.c, t.b - t.c)) abcToPlane_eq_of_abcRel
   invFun p := mkABC ⟨p.1, p.2, 0⟩
@@ -741,7 +758,8 @@ def abcClassLinearEquivPlane : AbcClass ≃ₗ[ℤ] (ℤ × ℤ) where
 /-- Definitional unfolding of `abcClassLinearEquivPlane`. -/
 theorem abcClassLinearEquivPlane_def :
     ⇑abcClassLinearEquivPlane =
-      Quotient.lift (fun t : AbcTriple ↦ (t.a - t.c, t.b - t.c)) abcToPlane_eq_of_abcRel := rfl
+      Quotient.lift (fun t : AbcTriple ↦ (t.a - t.c, t.b - t.c)) abcToPlane_eq_of_abcRel :=
+  rfl
 
 @[simp] theorem abcClassLinearEquivPlane_mkABC (t : AbcTriple) :
     abcClassLinearEquivPlane (mkABC t) = (t.a - t.c, t.b - t.c) := rfl

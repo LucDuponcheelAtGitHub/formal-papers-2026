@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Gurninder Singh Sandhu, Geetika Gudwani,
    Mohammadi El Hamdoui, "Commutativity criteria for prime rings with involution via pairs of
-   endomorphisms", arXiv:2601.06576v1 (arXiv:2601.06576), https://arxiv.org/abs/2601.06576.
+   endomorphisms", arXiv:2601.06576v2 (arXiv:2601.06576), https://arxiv.org/abs/2601.06576.
    Original paper copyright (c) 2026 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -23,7 +23,7 @@ import Mathlib.Tactic.Ring
 /-!
 # Examples 2.9, 2.10, and Joint Intended-Domain Non-Vacuity Witnesses
 
-Formalizes the compiled examples of `arXiv:2601.06576v1` together with joint intended-domain
+Formalizes the compiled examples of `arXiv:2601.06576v2` together with joint intended-domain
 non-vacuity witnesses for the main commutativity criteria, all proved under standard Lean axioms:
 
 - **Symplectic `2 × 2` matrices (`SymplecticMat2`)**: wraps `Matrix (Fin 2) (Fin 2) K` with
@@ -58,7 +58,7 @@ non-vacuity witnesses for the main commutativity criteria, all proved under stan
 
 ## Source correspondence
 
-* `arXiv:2601.06576v1` (`Sandhu,_Gudwani_and_Hamdoui.tex`):
+* `arXiv:2601.06576v2` (`Sandhu,_Gudwani_and_Hamdoui.tex`):
   - Example 2.9 (`\label{example5.1}`, lines 553–578): `SymplecticMat2`, `symplecticSignEndo`,
     `symplecticMat2_rat_center`, `example5_1`.
   - Example 2.10 (unlabelled `\begin{exa}`, lines 580–582):

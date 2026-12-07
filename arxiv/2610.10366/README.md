@@ -1,5 +1,7 @@
 # Koopman Observers for Diffusion Acceleration: Correcting Feature Forecasts with Shallow Measurements (`arXiv:2610.10366v1`)
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of the mathematical definitions, observer recursion, error propagation identities, refresh-schedule properties, and one-step variance reduction theorem (Proposition 1) from Hanru Bai, Yuanchao Xu, and Fengyi Li, *Koopman Observers for Diffusion Acceleration: Correcting Feature Forecasts with Shallow Measurements* (`arXiv:2610.10366v1`).
 
 ## Source & Attribution

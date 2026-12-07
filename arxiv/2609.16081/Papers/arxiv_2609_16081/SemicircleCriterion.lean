@@ -10,16 +10,16 @@ module
    authors is implied. See README.md.
 -/
 
-public import Mathlib.Analysis.Complex.Arg
 public import Mathlib.Analysis.SpecialFunctions.Trigonometric.Basic
 public import Papers.arxiv_2609_16081.Defs
 public import Papers.arxiv_2609_16081.VolumeBounds
 public import Papers.arxiv_2609_16081.Perturbation
+import Mathlib.Analysis.Complex.Arg
 
 /-!
-# Non-MAC Decoration Triangle Criterion (Theorem `\label{thm:nonMACdecor}`)
+# Non-MAC Decoration Triangle Criterion (Theorem 19)
 
-This module formalizes Section 6, Theorem `\label{thm:nonMACdecor}` of Jianqiang Zhao,
+This module formalizes Section 6, Theorem 19 of Jianqiang Zhao,
 *"Largest Circle Enclosing Exactly $n$ Interior Lattice Points. II"* (`arXiv:2609.16081v1`):
 
 - **Open-semicircle perturbation** (`exists_perturbed_larger_circle_of_open_semicircle`): if all
@@ -32,12 +32,12 @@ This module formalizes Section 6, Theorem `\label{thm:nonMACdecor}` of Jianqiang
   empty arc between consecutive decorations has angle measure $> \pi$ (by Thales's theorem and
   the inscribed angle formula), so all decorations lie in an open semicircle.
 - **Non-MAC criterion** (`not_isMAC_of_no_nonobtuse_decoration_triangle`,
-  Theorem `\label{thm:nonMACdecor}`): if no three distinct decorations of any largest lattice
+  Theorem 19): if no three distinct decorations of any largest lattice
   $n$-circle form a non-obtuse triangle, then $n$ is a non-MAC number.
 
 ## Main declarations
 
-- `IsNonObtuseTriangle2`
+- `IsNonObtuseTriangle2`, `IsAcuteTriangle2`
 - `exists_perturbed_larger_circle_of_open_semicircle`
 - `inner_circle_chord_eq_sin_sin_cos`
 - `exists_open_semicircle_of_no_nonobtuse_triangle`
@@ -46,17 +46,17 @@ This module formalizes Section 6, Theorem `\label{thm:nonMACdecor}` of Jianqiang
 ## Source correspondence
 
 - `arxiv2.tex` (`arXiv:2609.16081v1`), Section 6, lines 539–556
-  (Theorem `\label{thm:nonMACdecor}` and Figure `\label{fig:minorArc}`).
+  (Theorem 19 and Figure 7).
 
 ## Formalization Notes
 
-- In `arXiv:2609.16081v1` line 540, Theorem `\label{thm:nonMACdecor}` states "acute" rather than
+- In `arXiv:2609.16081v1` line 540, Theorem 19 states "acute" rather than
   "non-obtuse" (for $n = 0$, $M_0$ has four decorations forming a square, so every triple forms a
   right triangle rather than a strictly acute triangle, while $0$ is MAC; line 555 of the paper
   states the search condition as "non-obtuse triangles"). See `README.md#formalization-notes`.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2609_16081
 
@@ -64,10 +64,20 @@ open Metric
 
 /-- A triangle `(p₁, p₂, p₃)` in `ℝ^2` is non-obtuse if all three interior angles are at most `90°`,
 i.e., the inner products of the edge vectors at all three vertices are non-negative. -/
+@[expose]
 def IsNonObtuseTriangle2 (p₁ p₂ p₃ : EuclideanSpace ℝ (Fin 2)) : Prop :=
   0 ≤ inner ℝ (p₂ - p₁) (p₃ - p₁) ∧
   0 ≤ inner ℝ (p₁ - p₂) (p₃ - p₂) ∧
   0 ≤ inner ℝ (p₁ - p₃) (p₂ - p₃)
+
+/-- A triangle `(p₁, p₂, p₃)` in `ℝ^2` is strictly acute if all three interior angles are
+strictly less than `90°`, i.e., the inner products of the edge vectors at all three vertices are
+strictly positive. -/
+@[expose]
+def IsAcuteTriangle2 (p₁ p₂ p₃ : EuclideanSpace ℝ (Fin 2)) : Prop :=
+  0 < inner ℝ (p₂ - p₁) (p₃ - p₁) ∧
+  0 < inner ℝ (p₁ - p₂) (p₃ - p₂) ∧
+  0 < inner ℝ (p₁ - p₃) (p₂ - p₃)
 
 /-- If all decorations of a circle `(c, r)` (`r > 0`) lie in an open semicircle
 `inner ℝ (latticePoint 2 z - c) v < 0`, then pushing `c` along `v` strictly increases the radius
@@ -148,7 +158,7 @@ lemma exists_perturbed_larger_circle_of_open_semicircle
         linarith
       · have hgt_r2 : r + 2 ≤ dist (latticePoint 2 z) c := by
           by_contra hlt2; push Not at hlt2
-          exact hz_box (Fintype.mem_piFinset.mpr (fun i ↦
+          exact hz_box (mem_latticeBox_iff.mpr (fun i ↦
             latticePoint_mem_ball_coord_bounds (mem_ball.mpr hlt2) i))
         linarith
   · intro hlt
@@ -607,17 +617,27 @@ lemma exists_open_semicircle_of_no_nonobtuse_triangle
 lattice `n`-circle form a non-obtuse triangle, then `n` must be a non-MAC number. -/
 theorem not_isMAC_of_no_nonobtuse_decoration_triangle {n : ℕ}
     (hno : ∀ c : EuclideanSpace ℝ (Fin 2),
-      IsNEnclosing 2 n c (lubor 2 n) → IsLatticeSphere 2 c (lubor 2 n) →
-      ∀ z₁ ∈ decorations 2 c (lubor 2 n),
-      ∀ z₂ ∈ decorations 2 c (lubor 2 n),
-      ∀ z₃ ∈ decorations 2 c (lubor 2 n),
+      IsNEnclosing 2 n c (maxLatticeRadius 2 n) → IsLatticeSphere 2 c (maxLatticeRadius 2 n) →
+      ∀ z₁ ∈ decorations 2 c (maxLatticeRadius 2 n),
+      ∀ z₂ ∈ decorations 2 c (maxLatticeRadius 2 n),
+      ∀ z₃ ∈ decorations 2 c (maxLatticeRadius 2 n),
       z₁ ≠ z₂ → z₁ ≠ z₃ → z₂ ≠ z₃ →
       ¬ IsNonObtuseTriangle2 (latticePoint 2 z₁) (latticePoint 2 z₂) (latticePoint 2 z₃)) :
     ¬ IsMAC n := by
   rintro ⟨c, hc⟩
+  have hmax : maxLatticeRadius 2 n = lubor 2 n :=
+    (isMAC_iff_maxLatticeRadius_eq_lubor n).mp ⟨c, hc⟩
   have hlat : IsLatticeSphere 2 c (lubor 2 n) := isLatticeCircle_of_isMAC hc
+  have hno_c : ∀ z₁ ∈ decorations 2 c (lubor 2 n),
+      ∀ z₂ ∈ decorations 2 c (lubor 2 n),
+      ∀ z₃ ∈ decorations 2 c (lubor 2 n),
+      z₁ ≠ z₂ → z₁ ≠ z₃ → z₂ ≠ z₃ →
+      ¬ IsNonObtuseTriangle2 (latticePoint 2 z₁) (latticePoint 2 z₂) (latticePoint 2 z₃) := by
+    intro z₁ hz₁ z₂ hz₂ z₃ hz₃ h12 h13 h23
+    exact hno c (hmax ▸ hc) (hmax ▸ hlat) z₁ (hmax ▸ hz₁) z₂ (hmax ▸ hz₂) z₃ (hmax ▸ hz₃)
+      h12 h13 h23
   obtain ⟨v, hv_norm, hsemi⟩ :=
-    exists_open_semicircle_of_no_nonobtuse_triangle hc.1 hlat.2 (hno c hc hlat)
+    exists_open_semicircle_of_no_nonobtuse_triangle hc.1 hlat.2 hno_c
   obtain ⟨c', r', hr'_gt, hsame⟩ :=
     exists_perturbed_larger_circle_of_open_semicircle hc.1 hv_norm hsemi
   have hr'_mem : r' ∈ enclosingRadii 2 n :=

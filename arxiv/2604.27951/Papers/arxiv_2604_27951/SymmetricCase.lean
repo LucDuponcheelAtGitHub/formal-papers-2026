@@ -29,13 +29,13 @@ import Mathlib.MeasureTheory.Integral.Prod
 /-!
 # Explicit Symmetric Stationary Distribution ($(\mu_1, \mu_2, r_-, r_+) = (0, -1, 1, -1)$)
 
-This module formalizes Proposition `prop:ex` and Remark 3.8 of Jules Flin,
+This module formalizes Proposition 3.7 and Remark 3.8 of Jules Flin,
 *Stationary Distribution of Brownian Motion in the Half-Plane with Two-sided Reflections*
-(`arXiv:2604.27951`), showing that for the symmetric parameter tuple
+(`arXiv:2604.27951v2`), showing that for the symmetric parameter tuple
 $(\mu_1, \mu_2, r_-, r_+) = (0, -1, 1, -1)$:
 
 1. $\alpha = \frac{1}{2}$ and the corrected BVP coefficient evaluates identically to the constant
-   $\widetilde{G}(t) \equiv -i$, simplifying Theorem `thm:laplace` to
+   $\widetilde{G}(t) \equiv -i$, simplifying Theorem 3.6 to
    $\phi_\pm(x) = \frac{1}{2\sqrt{1 \mp x}}$.
 2. The explicit stationary density
    $$\pi(u, v) = \frac{1}{\sqrt{\pi}} \frac{\sqrt{\sqrt{u^2 + v^2} + v}}{\sqrt{u^2 + v^2}}
@@ -45,14 +45,14 @@ $(\mu_1, \mu_2, r_-, r_+) = (0, -1, 1, -1)$:
      \frac{\pi}{4}\right)\exp\left(-2r\cos^2\left(\frac{\theta}{2} - \frac{\pi}{4}\right)\right).$$
 3. Integrating $\pi(u, v)$ over $u \in \mathbb{R}$ recovers the exponential marginal density
    $2 e^{-2v}$ of one-dimensional reflected Brownian motion with drift $\mu_2 = -1$ (Remark 3.8),
-   proving total probability mass $1$, computing the lateral Gamma Laplace transforms
-   $\phi_\pm(x) = \frac{1}{2\sqrt{1 \mp x}}$, and verifying the parabolic-coordinate reduction
-   and Basic Adjoint functional equation for the closed-form bivariate Laplace transform
-   $\phi(x, y) = \bigl(\frac{1}{\sqrt{1-x}} + \frac{1}{\sqrt{1+x}}\bigr)
+   proving total probability mass $1$, evaluating the lateral Gamma Laplace transforms
+   $\phi_\pm(x) = \frac{1}{2\sqrt{1 \mp x}}$, and verifying the kernel functional equation for the
+   closed-form bivariate Laplace transform
+   $\phi_{\mathrm{sym}}(x, y) = \bigl(\frac{1}{\sqrt{1-x}} + \frac{1}{\sqrt{1+x}}\bigr)
    \frac{1}{1 + \sqrt{1-x^2} - y}$.
 -/
 
-@[expose] public section
+public section
 
 noncomputable section
 
@@ -232,12 +232,12 @@ theorem symmetric_continuousLogGTilde_eq (t : ℝ) :
 
 end SymmetricParameters
 
-/-! ### 2. Explicit Stationary Density, Polar Form, and Marginal Check (Proposition `prop:ex`) -/
+/-! ### 2. Explicit Stationary Density, Polar Form, and Marginal Check (Proposition 3.7) -/
 
 section SymmetricDensity
 
 /-- Explicit stationary density $\pi(u, v)$ on $\mathbb{H}_+$ for
-$(\mu_1, \mu_2, r_-, r_+) = (0, -1, 1, -1)$ (`\label{prop:ex}`, line 454):
+$(\mu_1, \mu_2, r_-, r_+) = (0, -1, 1, -1)$ (Proposition 3.7, line 454):
 $$\pi(u, v) = \frac{1}{\sqrt{\pi}} \frac{\sqrt{\sqrt{u^2 + v^2} + v}}{\sqrt{u^2 + v^2}}
 \exp\bigl(-\sqrt{u^2 + v^2} - v\bigr) \quad (v > 0).$$ -/
 def symmetricDensity (u v : ℝ) : ℝ :=
@@ -258,11 +258,11 @@ lemma symmetricDensity_def (u v : ℝ) :
         (Real.sqrt Real.pi)⁻¹ *
           (Real.sqrt (Real.sqrt (u ^ 2 + v ^ 2) + v) / Real.sqrt (u ^ 2 + v ^ 2)) *
           Real.exp (-Real.sqrt (u ^ 2 + v ^ 2) - v)
-      else 0 := rfl
+      else 0 := by rfl
 
 lemma symmetricLateralDensity_def (u : ℝ) :
     symmetricLateralDensity u =
-      if u = 0 then 0 else (2 * Real.sqrt Real.pi)⁻¹ * Real.exp (-|u|) / Real.sqrt |u| := rfl
+      if u = 0 then 0 else (2 * Real.sqrt Real.pi)⁻¹ * Real.exp (-|u|) / Real.sqrt |u| := by rfl
 
 /-- Nonnegativity of `symmetricDensity` everywhere on $\mathbb{R}^2$. -/
 theorem symmetricDensity_nonneg (u v : ℝ) : 0 ≤ symmetricDensity u v := by
@@ -271,7 +271,7 @@ theorem symmetricDensity_nonneg (u v : ℝ) : 0 ≤ symmetricDensity u v := by
   · positivity
   · exact le_rfl
 
-/-- Proposition `prop:ex` (polar form, line 456): for $r > 0$ and $\theta \in (0, \pi)$,
+/-- Proposition 3.7 (polar form, line 456): for $r > 0$ and $\theta \in (0, \pi)$,
 $$\pi(r\cos\theta, r\sin\theta) = \sqrt{\frac{2}{\pi r}}
 \cos\left(\frac{\theta}{2} - \frac{\pi}{4}\right)
 \exp\left(-2r\cos^2\left(\frac{\theta}{2} - \frac{\pi}{4}\right)\right).$$ -/
@@ -341,6 +341,93 @@ private lemma setIntegral_Ioi_sub_right (h : ℝ → ℝ) (v : ℝ) :
     (measurableEmbedding_addRight (-v)) h (Ioi (0 : ℝ))
   rw [hpre] at hmp
   simpa [sub_eq_add_neg] using hmp
+
+private lemma symmetricDensity_slice_integrable {v : ℝ} (hv : 0 < v) :
+    Integrable (fun u : ℝ ↦ symmetricDensity u v) := by
+  let φ : ℝ → ℝ := fun u ↦ Real.sqrt (u ^ 2 + v ^ 2)
+  let φ' : ℝ → ℝ := fun u ↦ u / Real.sqrt (u ^ 2 + v ^ 2)
+  have hφ_deriv : ∀ u ∈ Ioi (0 : ℝ), HasDerivWithinAt φ (φ' u) (Ioi 0) u := by
+    intro u (hu : 0 < u)
+    have hpos : 0 < u ^ 2 + v ^ 2 := by positivity
+    have hd : HasDerivAt (fun s : ℝ ↦ s ^ 2 + v ^ 2) (2 * u) u := by
+      simpa using (hasDerivAt_pow 2 u).add_const (v ^ 2)
+    have hsq := (Real.hasDerivAt_sqrt hpos.ne').comp u hd
+    refine hsq.hasDerivWithinAt.congr_deriv ?_
+    dsimp [φ']
+    field_simp [hpos.ne']
+  have hφ_inj : InjOn φ (Ioi (0 : ℝ)) := by
+    intro x (hx : 0 < x) y (hy : 0 < y) hxy
+    have h1 := congrArg (fun s : ℝ ↦ s ^ 2) hxy
+    dsimp [φ] at h1
+    rw [Real.sq_sqrt (by positivity), Real.sq_sqrt (by positivity)] at h1
+    nlinarith
+  have hφ_image : φ '' Ioi (0 : ℝ) = Ioi v := by
+    ext t
+    simp only [mem_image, mem_Ioi, φ]
+    constructor
+    · rintro ⟨u, hu, rfl⟩
+      calc v = Real.sqrt (v ^ 2) := (Real.sqrt_sq hv.le).symm
+        _ < Real.sqrt (u ^ 2 + v ^ 2) :=
+            Real.sqrt_lt_sqrt (sq_nonneg v) (by nlinarith [sq_pos_of_pos hu])
+    · intro ht
+      refine ⟨Real.sqrt (t ^ 2 - v ^ 2), Real.sqrt_pos.mpr (by nlinarith), ?_⟩
+      rw [Real.sq_sqrt (by nlinarith), sub_add_cancel, Real.sqrt_sq (lt_trans hv ht).le]
+  let g : ℝ → ℝ := fun t ↦
+    (Real.sqrt Real.pi)⁻¹ * (Real.sqrt (t + v) / Real.sqrt (t ^ 2 - v ^ 2)) * Real.exp (-t - v)
+  have heven : ∀ u : ℝ, symmetricDensity (-u) v = symmetricDensity u v := fun u ↦ by
+    simp [symmetricDensity]
+  have h_half_int : IntegrableOn (fun u ↦ symmetricDensity u v) (Ioi (0 : ℝ)) := by
+    have hpos_int : IntegrableOn (fun u ↦ |φ' u| • g (φ u)) (Ioi (0 : ℝ)) := by
+      rw [← integrableOn_image_iff_integrableOn_abs_deriv_smul measurableSet_Ioi hφ_deriv hφ_inj,
+        hφ_image]
+      have hg_int : IntegrableOn (fun t ↦ (Real.sqrt Real.pi)⁻¹ * Real.exp (-2 * v) *
+          (Real.exp (-(t - v)) / Real.sqrt (t - v))) (Ioi v) := by
+        have hgam_int : IntegrableOn (fun s : ℝ ↦ Real.exp (-s) * s ^ ((1 / 2 : ℝ) - 1))
+            (Ioi (0 : ℝ)) := Real.GammaIntegral_convergent (by norm_num)
+        have hgam_int' : IntegrableOn (fun s : ℝ ↦ Real.exp (-s) / Real.sqrt s)
+            (Ioi (0 : ℝ)) := by
+          refine hgam_int.congr_fun (fun s (hs : 0 < s) ↦ ?_) measurableSet_Ioi
+          dsimp only
+          rw [show (1 / 2 : ℝ) - 1 = -(1 / 2 : ℝ) by norm_num, Real.rpow_neg hs.le,
+            ← Real.sqrt_eq_rpow, div_eq_mul_inv]
+        have hpre : (fun t : ℝ ↦ t + (-v)) ⁻¹' Ioi (0 : ℝ) = Ioi v := by
+          ext t; simp [sub_eq_add_neg]
+        have hshift :=
+          (measurePreserving_add_right volume (-v)).integrableOn_comp_preimage
+            (measurableEmbedding_addRight (-v)) (s := Ioi (0 : ℝ))
+            (f := fun s : ℝ ↦ Real.exp (-s) / Real.sqrt s)
+        rw [hpre] at hshift
+        exact (hshift.mpr hgam_int').const_mul ((Real.sqrt Real.pi)⁻¹ * Real.exp (-2 * v))
+      refine hg_int.congr_fun (fun t (ht : v < t) ↦ ?_) measurableSet_Ioi
+      have htv_pos : 0 < t - v := sub_pos.mpr ht
+      have htpv_pos : 0 < t + v := by linarith
+      have hfactor : Real.sqrt (t ^ 2 - v ^ 2) = Real.sqrt (t + v) * Real.sqrt (t - v) := by
+        rw [← Real.sqrt_mul htpv_pos.le]; congr 1; ring
+      dsimp [g]
+      have hexp_split : Real.exp (-t - v) = Real.exp (-2 * v) * Real.exp (-(t - v)) := by
+        rw [← Real.exp_add]; congr 1; ring
+      rw [hfactor, hexp_split]
+      field_simp [(Real.sqrt_pos.mpr htpv_pos).ne', (Real.sqrt_pos.mpr htv_pos).ne']
+    exact hpos_int.congr_fun (fun u (hu : 0 < u) ↦ by
+      dsimp only
+      have hpos : 0 < Real.sqrt (u ^ 2 + v ^ 2) := Real.sqrt_pos.mpr (by positivity)
+      have hφ'_pos : 0 < φ' u := div_pos hu hpos
+      have hsq_u : Real.sqrt (Real.sqrt (u ^ 2 + v ^ 2) ^ 2 - v ^ 2) = u := by
+        rw [Real.sq_sqrt (by positivity), add_sub_cancel_right, Real.sqrt_sq hu.le]
+      rw [smul_eq_mul, abs_of_pos hφ'_pos]
+      simp only [symmetricDensity, ite_eq_left hv, g, φ, φ', hsq_u]
+      field_simp [hpos.ne', hu.ne']) measurableSet_Ioi
+  have h_neg_int : IntegrableOn (fun u ↦ symmetricDensity u v) (Iic (0 : ℝ)) := by
+    have hpre : Neg.neg ⁻¹' Ici (0 : ℝ) = Iic (0 : ℝ) := by ext u; simp
+    have hcomp := (Measure.measurePreserving_neg volume).integrableOn_comp_preimage
+      measurableEmbedding_neg (s := Ici (0 : ℝ)) (f := fun u ↦ symmetricDensity u v)
+    rw [hpre] at hcomp
+    have heq_fn : (fun u ↦ symmetricDensity u v) =
+        (fun u ↦ symmetricDensity u v) ∘ Neg.neg := funext fun u ↦ (heven u).symm
+    rw [heq_fn, hcomp, IntegrableOn, ← Measure.restrict_congr_set Ioi_ae_eq_Ici]
+    exact h_half_int
+  rw [← integrableOn_univ, ← union_compl_self (Iic (0 : ℝ)), compl_Iic]
+  exact h_neg_int.union h_half_int
 
 /-- Remark 3.8 (lines 491--495): integrating $\pi(u, v)$ over $u \in \mathbb{R}$ yields the
 exponential marginal density $2 e^{-2v}$ ($v > 0$) of a one-dimensional reflected Brownian motion
@@ -420,58 +507,7 @@ theorem symmetricDensity_marginal_v {v : ℝ} (hv : 0 < v) :
     exact h_half_eq
   rw [← integral_add_compl measurableSet_Iic, compl_Iic, h_neg_half_eq, h_half_eq]
   · ring
-  · have h_half_int : IntegrableOn (fun u ↦ symmetricDensity u v) (Ioi (0 : ℝ)) := by
-      have hpos_int : IntegrableOn (fun u ↦ |φ' u| • g (φ u)) (Ioi (0 : ℝ)) := by
-        rw [← integrableOn_image_iff_integrableOn_abs_deriv_smul measurableSet_Ioi hφ_deriv hφ_inj,
-          hφ_image]
-        have hg_int : IntegrableOn (fun t ↦ (Real.sqrt Real.pi)⁻¹ * Real.exp (-2 * v) *
-            (Real.exp (-(t - v)) / Real.sqrt (t - v))) (Ioi v) := by
-          have hgam_int : IntegrableOn (fun s : ℝ ↦ Real.exp (-s) * s ^ ((1 / 2 : ℝ) - 1))
-              (Ioi (0 : ℝ)) := Real.GammaIntegral_convergent (by norm_num)
-          have hgam_int' : IntegrableOn (fun s : ℝ ↦ Real.exp (-s) / Real.sqrt s)
-              (Ioi (0 : ℝ)) := by
-            refine hgam_int.congr_fun (fun s (hs : 0 < s) ↦ ?_) measurableSet_Ioi
-            dsimp only
-            rw [show (1 / 2 : ℝ) - 1 = -(1 / 2 : ℝ) by norm_num, Real.rpow_neg hs.le,
-              ← Real.sqrt_eq_rpow, div_eq_mul_inv]
-          have hpre : (fun t : ℝ ↦ t + (-v)) ⁻¹' Ioi (0 : ℝ) = Ioi v := by
-            ext t; simp [sub_eq_add_neg]
-          have hshift :=
-            (measurePreserving_add_right volume (-v)).integrableOn_comp_preimage
-              (measurableEmbedding_addRight (-v)) (s := Ioi (0 : ℝ))
-              (f := fun s : ℝ ↦ Real.exp (-s) / Real.sqrt s)
-          rw [hpre] at hshift
-          exact (hshift.mpr hgam_int').const_mul ((Real.sqrt Real.pi)⁻¹ * Real.exp (-2 * v))
-        refine hg_int.congr_fun (fun t (ht : v < t) ↦ ?_) measurableSet_Ioi
-        have htv_pos : 0 < t - v := sub_pos.mpr ht
-        have htpv_pos : 0 < t + v := by linarith
-        have hfactor : Real.sqrt (t ^ 2 - v ^ 2) = Real.sqrt (t + v) * Real.sqrt (t - v) := by
-          rw [← Real.sqrt_mul htpv_pos.le]; congr 1; ring
-        dsimp [g]
-        have hexp_split : Real.exp (-t - v) = Real.exp (-2 * v) * Real.exp (-(t - v)) := by
-          rw [← Real.exp_add]; congr 1; ring
-        rw [hfactor, hexp_split]
-        field_simp [(Real.sqrt_pos.mpr htpv_pos).ne', (Real.sqrt_pos.mpr htv_pos).ne']
-      exact hpos_int.congr_fun (fun u (hu : 0 < u) ↦ by
-        dsimp only
-        have hpos : 0 < Real.sqrt (u ^ 2 + v ^ 2) := Real.sqrt_pos.mpr (by positivity)
-        have hφ'_pos : 0 < φ' u := div_pos hu hpos
-        have hsq_u : Real.sqrt (Real.sqrt (u ^ 2 + v ^ 2) ^ 2 - v ^ 2) = u := by
-          rw [Real.sq_sqrt (by positivity), add_sub_cancel_right, Real.sqrt_sq hu.le]
-        rw [smul_eq_mul, abs_of_pos hφ'_pos]
-        simp only [symmetricDensity, ite_eq_left hv, g, φ, φ', hsq_u]
-        field_simp [hpos.ne', hu.ne']) measurableSet_Ioi
-    have h_neg_int : IntegrableOn (fun u ↦ symmetricDensity u v) (Iic (0 : ℝ)) := by
-      have hpre : Neg.neg ⁻¹' Ici (0 : ℝ) = Iic (0 : ℝ) := by ext u; simp
-      have hcomp := (Measure.measurePreserving_neg volume).integrableOn_comp_preimage
-        measurableEmbedding_neg (s := Ici (0 : ℝ)) (f := fun u ↦ symmetricDensity u v)
-      rw [hpre] at hcomp
-      have heq_fn : (fun u ↦ symmetricDensity u v) =
-          (fun u ↦ symmetricDensity u v) ∘ Neg.neg := funext fun u ↦ (heven u).symm
-      rw [heq_fn, hcomp, IntegrableOn, ← Measure.restrict_congr_set Ioi_ae_eq_Ici]
-      exact h_half_int
-    rw [← integrableOn_univ, ← union_compl_self (Iic (0 : ℝ)), compl_Iic]
-    exact h_neg_int.union h_half_int
+  · exact symmetricDensity_slice_integrable hv
 
 /-- The explicit symmetric stationary density $\pi(u, v)$ is Lebesgue integrable on
 $\mathbb{R}^2$. -/
@@ -517,10 +553,7 @@ theorem symmetricDensity_integrable :
   rw [Measure.volume_eq_prod, integrable_prod_iff' hmeas.aestronglyMeasurable]
   refine ⟨Eventually.of_forall fun v ↦ ?_, ?_⟩
   · by_cases hv : 0 < v
-    · by_contra hnot
-      have h0 : ∫ u : ℝ, symmetricDensity u v = 0 := integral_undef hnot
-      rw [symmetricDensity_marginal_v hv] at h0
-      linarith [Real.exp_pos (-2 * v)]
+    · exact symmetricDensity_slice_integrable hv
     · have h0 : (fun u : ℝ ↦ symmetricDensity u v) = fun _ ↦ 0 := by
         ext u; simp [symmetricDensity, hv]
       rw [h0]
@@ -575,7 +608,7 @@ def symmetricStationaryMeasure : Measure (ℝ × ℝ) :=
 
 lemma symmetricStationaryMeasure_def :
     symmetricStationaryMeasure =
-      volume.withDensity (fun p ↦ ENNReal.ofReal (symmetricDensity p.1 p.2)) := rfl
+      volume.withDensity (fun p ↦ ENNReal.ofReal (symmetricDensity p.1 p.2)) := by rfl
 
 instance instIsProbabilityMeasureSymmetricStationaryMeasure :
     IsProbabilityMeasure symmetricStationaryMeasure where
@@ -603,7 +636,7 @@ theorem symmetricStationaryMeasure_ae_upperHalfPlane2D :
 
 end SymmetricDensity
 
-/-! ### 3. Evaluation of Theorem `thm:laplace` and Closed-Form Functional Equation -/
+/-! ### 3. Evaluation of Theorem 3.6 and Closed-Form Functional Equation -/
 
 section SymmetricLaplace
 
@@ -747,9 +780,9 @@ private lemma symmetric_canonicalLogCauchyPos_zero :
   simp [symmetric_continuousLogGTilde_eq, symmetric_logGTildeLimit_eq]
   ring
 
-/-- Evaluating Theorem `thm:laplace` (a) at $(\mu_1, \mu_2, r_-, r_+) = (0, -1, 1, -1)$ gives the
+/-- Evaluating Theorem 3.6 (a) at $(\mu_1, \mu_2, r_-, r_+) = (0, -1, 1, -1)$ gives the
 closed-form lateral Laplace transforms $\phi_\pm(x) = \frac{1}{2\sqrt{1 \mp x}}$
-(`main.tex`, equation `\eqref{eq:lateral_laplace}`). -/
+(Equation (17)). -/
 theorem symmetric_explicit_laplace
     {πMeasure : Measure (ℝ × ℝ)} [IsProbabilityMeasure πMeasure]
     {πPos πNeg : Measure ℝ} [IsFiniteMeasure πPos] [IsFiniteMeasure πNeg]
@@ -951,7 +984,7 @@ theorem symmetricLateralDensity_laplace_neg {x : ℝ} (hx : -1 < x) :
     simp [symmetricLateralDensity, neg_mul, mul_neg]
   rw [heq, hmp, symmetricLateralDensity_laplace_pos (by linarith : -x < 1), sub_neg_eq_add]
 
-/-- Closed-form bivariate Laplace transform (`main.tex`, equation `\eqref{eq:laplace_symmetric}`):
+/-- Closed-form bivariate Laplace transform (`arXiv:2604.27951v2`, Equation (18)):
 $$\phi_{\mathrm{sym}}(x, y) = \left(\frac{1}{\sqrt{1 - x}} + \frac{1}{\sqrt{1 + x}}\right)
 \frac{1}{1 + \sqrt{1 - x^2} - y}.$$ -/
 def symmetricClosedFormLaplace (x y : ℂ) : ℂ :=
@@ -961,7 +994,7 @@ def symmetricClosedFormLaplace (x y : ℂ) : ℂ :=
 lemma symmetricClosedFormLaplace_def (x y : ℂ) :
     symmetricClosedFormLaplace x y =
       (1 / Complex.sqrt (1 - x) + 1 / Complex.sqrt (1 + x)) /
-        (1 + Complex.sqrt (1 - x ^ 2) - y) := rfl
+        (1 + Complex.sqrt (1 - x ^ 2) - y) := by rfl
 
 /-- Verification that the closed-form Laplace transforms
 $\phi_\pm(x) = \frac{1}{2\sqrt{1 \mp x}}$ and $\phi_{\mathrm{sym}}(x, y)$ satisfy the kernel

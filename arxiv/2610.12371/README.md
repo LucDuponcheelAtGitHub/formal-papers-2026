@@ -1,5 +1,7 @@
 # FeatureZ: A General Framework for Feature-Preserving Compression via Pointwise Bounds and Star Classification
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of Nathaniel Gorski, Xin Liang, Hanqi Guo, and Bei Wang,
 **"FeatureZ: A General Framework for Feature-Preserving Compression via Pointwise Bounds and Star Classification"**,
 [`arXiv:2610.12371v1`](https://arxiv.org/abs/2610.12371).

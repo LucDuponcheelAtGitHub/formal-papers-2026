@@ -76,7 +76,7 @@ and linear-time decidability predicate used in the finite verification step of `
 None.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2610_15770
 
@@ -125,7 +125,7 @@ private lemma ofDigits_replicate_one (b j : ℕ) (hb : 2 ≤ b) :
 
 /-- The $j$-th decimal repunit $R_j = (10^j - 1) / 9$, whose base-$10$ expansion consists of $j$
 ones. -/
-def repunit (j : ℕ) : ℕ :=
+@[expose] def repunit (j : ℕ) : ℕ :=
   (10 ^ j - 1) / 9
 
 /-- Definitional unfolding of `repunit`. -/
@@ -194,7 +194,7 @@ def IsRepdigit (N : ℕ) : Prop :=
 
 /-- Definitional equality for `IsRepdigit`. -/
 theorem isRepdigit_def (N : ℕ) :
-    IsRepdigit N = (∃ d j : ℕ, 1 ≤ d ∧ d ≤ 9 ∧ 1 ≤ j ∧ N = d * repunit j) :=
+    IsRepdigit N = (∃ d j : ℕ, 1 ≤ d ∧ d ≤ 9 ∧ 1 ≤ j ∧ N = d * repunit j) := by
   rfl
 
 /-- Unfolding characterization of `IsRepdigit`. -/
@@ -253,7 +253,7 @@ theorem not_isRepdigit_24 : ¬ IsRepdigit 24 := by
 
 /-- The closed algebraic value `d₁ * repunit ℓ * (10 ^ (ℓ + m) + 1) + d₂ * repunit m * 10 ^ ℓ` of
 a decimal block concatenation of `ℓ` copies of `d₁`, `m` copies of `d₂`, and `ℓ` copies of `d₁`. -/
-def palindromicRepdigitConcat (d₁ d₂ ℓ m : ℕ) : ℕ :=
+@[expose] def palindromicRepdigitConcat (d₁ d₂ ℓ m : ℕ) : ℕ :=
   d₁ * repunit ℓ * (10 ^ (ℓ + m) + 1) + d₂ * repunit m * 10 ^ ℓ
 
 /-- Definitional unfolding of `palindromicRepdigitConcat`. -/
@@ -284,7 +284,7 @@ theorem isPalindromicRepdigitConcat_def (X : ℕ) :
     IsPalindromicRepdigitConcat X =
       (∃ d₁ d₂ ℓ m : ℕ,
         1 ≤ d₁ ∧ d₁ ≤ 9 ∧ d₂ ≤ 9 ∧ d₁ ≠ d₂ ∧ 1 ≤ ℓ ∧ 1 ≤ m ∧
-          Nat.digits 10 X = List.replicate ℓ d₁ ++ List.replicate m d₂ ++ List.replicate ℓ d₁) :=
+          Nat.digits 10 X = List.replicate ℓ d₁ ++ List.replicate m d₂ ++ List.replicate ℓ d₁) := by
   rfl
 
 /-- Unfolding characterization of `IsPalindromicRepdigitConcat`. -/
@@ -496,7 +496,7 @@ theorem nine_mul_add_eq_of_eq_palindromicRepdigitConcat {X d₁ d₂ ℓ m : ℕ
 
 /-- The auxiliary integer parameter `M(ℓ) = d₁ * 10 ^ ℓ + d₂ - d₁` isolating `10 ^ (ℓ + m)` in the
 second linear form in logarithms. -/
-def tribonacciM (d₁ d₂ ℓ : ℕ) : ℤ :=
+@[expose] def tribonacciM (d₁ d₂ ℓ : ℕ) : ℤ :=
   (d₁ : ℤ) * 10 ^ ℓ + d₂ - d₁
 
 /-- Definitional unfolding of `tribonacciM`. -/
@@ -584,7 +584,7 @@ theorem tribonacciM_le_ten_pow_succ {d₁ d₂ ℓ : ℕ} (hd₁ : d₁ ≤ 9) (
 /-! ### Fast Boolean Recognizer, Decidability, and Benchmarks -/
 
 /-- Strips the maximal prefix of copies of `d` from a digit list, returning `(count, rest)`. -/
-def stripLeadingDigits (d : ℕ) : List ℕ → ℕ × List ℕ
+@[expose] def stripLeadingDigits (d : ℕ) : List ℕ → ℕ × List ℕ
   | [] => (0, [])
   | x :: xs =>
     if x == d then
@@ -615,7 +615,7 @@ private lemma stripLeadingDigits_replicate_append_cons (d x : ℕ) (hx : x ≠ d
 /-- Linear-time boolean check testing whether a base-`10` digit list has the form
 `List.replicate ℓ d₁ ++ List.replicate m d₂ ++ List.replicate ℓ d₁` with `1 ≤ d₁ ≤ 9`, `d₂ ≤ 9`,
 `d₁ ≠ d₂`, and `ℓ, m ≥ 1`. -/
-def isPalindromicRepdigitConcatList : List ℕ → Bool
+@[expose] def isPalindromicRepdigitConcatList : List ℕ → Bool
   | [] => false
   | d₁ :: xs =>
     let (ℓ', r₁) := stripLeadingDigits d₁ xs
@@ -673,7 +673,7 @@ private lemma isPalindromicRepdigitConcatList_eq_true_iff {L : List ℕ} :
 
 /-- Fast computable boolean recognizer testing whether `X` is a palindromic concatenation of two
 distinct decimal repdigits by scanning `Nat.digits 10 X`. -/
-def isPalindromicRepdigitConcatBool (X : ℕ) : Bool :=
+@[expose] def isPalindromicRepdigitConcatBool (X : ℕ) : Bool :=
   isPalindromicRepdigitConcatList (Nat.digits 10 X)
 
 /-- Definitional unfolding of `isPalindromicRepdigitConcatBool`. -/

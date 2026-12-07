@@ -2,7 +2,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Yu Xing, Aneesh Raghavan, Michael T.
    Schaub, Karl H. Johansson, "Approximate Simulation-Based Verification of Compatibility of the
-   Friedkin-Johnsen Model with Binary Observations", arXiv:2604.05196 (v1),
+   Friedkin-Johnsen Model with Binary Observations", arXiv:2604.05196 (v3),
    https://arxiv.org/abs/2604.05196. Original paper copyright (c) 2026 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -20,7 +20,7 @@ $\Pi_1, \Pi_2(\delta), \Pi_3, \Pi$, Proposition 1, the covering abstraction set
 $[\Pi_*]_{(d_x, d_\lambda)}$, and Proposition 2), the mathematical formulations from Section IV
 (*Numerical Experiments*), and concrete intended-domain non-vacuity witnesses of Yu Xing, Aneesh
 Raghavan, Michael T. Schaub, and Karl H. Johansson, *Approximate Simulation-Based Verification of
-Compatibility of the Friedkin–Johnsen Model with Binary Observations* (arXiv:2604.05196v1), in
+Compatibility of the Friedkin–Johnsen Model with Binary Observations* (arXiv:2604.05196v3), in
 standard Lean axioms.
 
 ## Main declarations
@@ -46,11 +46,16 @@ standard Lean axioms.
   `Papers.arxiv_2604_05196.finite_absCoverSet`,
   `Papers.arxiv_2604_05196.exists_mem_absCoverSet_of_mem`,
   `Papers.arxiv_2604_05196.eps_w_lt_of_apprx_condition`,
+  `Papers.arxiv_2604_05196.eps_w_lt_sInf_of_apprx_condition`,
   `Papers.arxiv_2604_05196.prop_verification_part1`,
   `Papers.arxiv_2604_05196.prop_verification_part2`,
-  `Papers.arxiv_2604_05196.prop_verification`: the finite abstract covering set
-  $[\Pi_*]_{(d_x, d_\lambda)}$ and Proposition 2 establishing both sound refutation over
-  $[\Pi_*]_{(d_x, d_\lambda)}$ and witness transfer under $\Phi^{\kappa - \delta}$.
+  `Papers.arxiv_2604_05196.prop_verification`,
+  `Papers.arxiv_2604_05196.not_prop_verification_without_fixed_W`,
+  `Papers.arxiv_2604_05196.not_prop_verification_without_stochastic_W_ab`: the finite abstract
+  covering set $[\Pi_*]_{(d_x, d_\lambda)}$, Proposition 2 establishing both sound refutation over
+  $[\Pi_*]_{(d_x, d_\lambda)}$ and witness transfer under $\Phi^{\kappa - \delta}$, and
+  counterexamples proving necessity of fixing $c.2.2 = W$ in $\Pi_*$ and requiring
+  $W^{\mathrm{ab}} \in \mathcal{S}_n$.
 * `Papers.arxiv_2604_05196.interpState`, `Papers.arxiv_2604_05196.interpStubborn`,
   `Papers.arxiv_2604_05196.constrainedSolutionSet`,
   `Papers.arxiv_2604_05196.finite_constrainedSolutionSet`,
@@ -73,8 +78,9 @@ standard Lean axioms.
   `prop_trans`.
 * Section III, Covering Set and Proposition 2 (`root.tex`, lines 473–491):
   `absCoverSet`, `finite_absCoverSet`, `exists_mem_absCoverSet_of_mem`,
-  `eps_w_lt_of_apprx_condition`, `prop_verification_part1`, `prop_verification_part2`,
-  `prop_verification`.
+  `eps_w_lt_of_apprx_condition`, `eps_w_lt_sInf_of_apprx_condition`, `prop_verification_part1`,
+  `prop_verification_part2`, `prop_verification`, `not_prop_verification_without_fixed_W`,
+  `not_prop_verification_without_stochastic_W_ab`.
 * Section IV, Numerical Experiments (`root.tex`, lines 495–577):
   `interpState`, `interpStubborn`, `norm_fstHalf_interpState_sub_le`,
   `norm_diagonal_interpStubborn_sub_le`, `constrainedSolutionSet`, `finite_constrainedSolutionSet`,
@@ -83,11 +89,31 @@ standard Lean axioms.
 
 ## Formalization Notes
 
-No mathematical errors were found in the second half of Section III or Section IV of the source
-paper.
+* In Proposition 2 (`root.tex`, lines 473–488), two assumptions that are implicit from
+  Assumption 1 and the fixed-$W$ formulation are made explicit in `prop_verification_part1`,
+  `prop_verification_part2`, and `prop_verification`:
+  1. $W^{\mathrm{ab}} \in \mathcal{S}_n$ (`hW_ab : W_ab ∈ StochasticMatrices n`), required by
+     Assumption 1 (`root.tex`, line 322, item 3) for $\mathcal{T}^{\mathrm{ab}}$ to remain in
+     $\mathcal{I}^n$ and for Proposition 1 (`prop_trans`) and the reverse simulation transfer
+     (`approxSimulates_abs_to_concrete_of_mem_pi`) to apply. Without $W^{\mathrm{ab}} \in
+     \mathcal{S}_n$, the abstract trajectory can leave $\mathcal{I}^n$, breaking Theorem 1 even at
+     $\gamma = 1/2$ (`not_thm_apprx_simul_without_stochastic_W_ab`) and breaking Part 1 of
+     Proposition 2 over general real thresholds $\gamma \in \mathbb{R}$
+     (`not_prop_verification_without_stochastic_W_ab`, at $\gamma = 2$).
+  2. fixing the influence matrix of every configuration in $\Pi_*$ to $W$ (`c.2.2 = W` in
+     `hPi_star`), matching "Let $W \in \mathcal{S}_n$ be a fixed influence matrix $W$" and
+     $\inf_{\Pi_*} \|(I - \Lambda) W\|$ in Proposition 2. Dropping `c.2.2 = W` from `hPi_star`
+     renders Part 1 false even at $\gamma = 1/2$, as established by
+     `not_prop_verification_without_fixed_W`.
+* Conversely, `prop_verification` omits three redundant conditions from Proposition 2:
+  $W \in \mathcal{S}_n$ (already implied by `hPi_star` whenever $\Pi_*$ is nonempty, while empty
+  $\Pi_*$ is vacuous), $\delta \le \kappa$ (unused in either implication), and the strict upper
+  bound $\varepsilon_w < (1 - \inf_{\Pi_*} \|(I - \Lambda) W\|)\delta$ (proved redundant for every
+  nonempty $\Pi_*$ in `eps_w_lt_sInf_of_apprx_condition` from $d_x, d_\lambda \ge 1$, $\delta > 0$,
+  and Equation (11), while empty $\Pi_*$ is vacuous).
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2604_05196
 
@@ -105,7 +131,7 @@ abbrev FJConfig (n : ℕ) : Type :=
 
 /-- The set $\mathrm{dup}(\mathcal{I}^n) \times (\mathcal{I}^n \times \mathcal{S}_n)$ of admissible
 state-parameter configurations of the $n$-agent Friedkin–Johnsen transition model. -/
-def AdmissibleConfigs (n : ℕ) : Set (FJConfig n) :=
+@[expose] def AdmissibleConfigs (n : ℕ) : Set (FJConfig n) :=
   dupSet (UnitCube n) ×ˢ FJParamSet n
 
 theorem admissibleConfigs_def (n : ℕ) :
@@ -118,7 +144,7 @@ theorem mem_admissibleConfigs_iff {n : ℕ} {c : FJConfig n} :
 /-- The set $\Pi_1 = \{(\check{x}_{\mathrm{init}}, \theta) \in \mathrm{dup}(\mathcal{I}^n) \times
 (\mathcal{I}^n \times \mathcal{S}_n) : \|(I - \Lambda) W\| < 1\}$ of admissible FJ configurations
 satisfying the contraction condition $\|(I - \Lambda) W\| < 1$. -/
-def Pi1 (n : ℕ) : Set (FJConfig n) :=
+@[expose] def Pi1 (n : ℕ) : Set (FJConfig n) :=
   {c ∈ AdmissibleConfigs n | ‖(1 - Matrix.diagonal c.2.1) * c.2.2‖ < 1}
 
 theorem pi1_def (n : ℕ) :
@@ -132,7 +158,7 @@ theorem mem_pi1_iff {n : ℕ} {c : FJConfig n} :
 \times (\mathcal{I}^n \times \mathcal{S}_n) : \mathcal{T}(\check{x}_{\mathrm{init}}, \theta)
 \text{ satisfies the threshold margin condition}\}$ of admissible FJ configurations whose reachable
 trajectories satisfy the near-threshold cardinality bound at tolerance $\delta$. -/
-def Pi2 {n : ℕ} (γ δ : ℝ) : Set (FJConfig n) :=
+@[expose] def Pi2 {n : ℕ} (γ δ : ℝ) : Set (FJConfig n) :=
   {c ∈ AdmissibleConfigs n | ThresholdMargin γ c.1 c.2 δ}
 
 theorem pi2_def {n : ℕ} (γ δ : ℝ) :
@@ -146,7 +172,7 @@ theorem mem_pi2_iff {n : ℕ} {γ δ : ℝ} {c : FJConfig n} :
 admissible concrete FJ configurations $(\check{x}_{\mathrm{init}}, \theta)$ that are represented
 within resolution $(d_x, d_\lambda, \varepsilon_w)$ by the abstract configuration
 $(\check{x}^{\mathrm{ab}}_{\mathrm{init}}, \theta^{\mathrm{ab}})$ at precision $\delta$. -/
-def Pi3 {n : ℕ} (xchk_ab_init : EuclideanSpace ℝ (Fin n ⊕ Fin n)) (θ_ab : FJParams n)
+@[expose] def Pi3 {n : ℕ} (xchk_ab_init : EuclideanSpace ℝ (Fin n ⊕ Fin n)) (θ_ab : FJParams n)
     (δ : ℝ) : Set (FJConfig n) :=
   {c ∈ AdmissibleConfigs n |
     ∃ dx dlambda : ℕ, ∃ eps_w : ℝ,
@@ -194,8 +220,8 @@ $\Pi(\check{x}^{\mathrm{ab}}_{\mathrm{init}}, \theta^{\mathrm{ab}}, \delta) =
 \Pi_3(\check{x}^{\mathrm{ab}}_{\mathrm{init}}, \theta^{\mathrm{ab}}, \delta)$ of concrete FJ
 configurations $\delta$-approximately simulated by
 $(\check{x}^{\mathrm{ab}}_{\mathrm{init}}, \theta^{\mathrm{ab}})$. -/
-def Pi {n : ℕ} (γ : ℝ) (xchk_ab_init : EuclideanSpace ℝ (Fin n ⊕ Fin n)) (θ_ab : FJParams n)
-    (δ : ℝ) : Set (FJConfig n) :=
+@[expose] def Pi {n : ℕ} (γ : ℝ) (xchk_ab_init : EuclideanSpace ℝ (Fin n ⊕ Fin n))
+    (θ_ab : FJParams n) (δ : ℝ) : Set (FJConfig n) :=
   Pi1 n ∩ Pi2 γ δ ∩ Pi3 xchk_ab_init θ_ab δ
 
 theorem pi_def {n : ℕ} (γ : ℝ) (xchk_ab_init : EuclideanSpace ℝ (Fin n ⊕ Fin n))
@@ -399,7 +425,7 @@ theorem prop_trans {n dx₀ dlambda₀ : ℕ} {γ δ κ : ℝ}
 consisting of all abstract configurations $(\check{x}^{\mathrm{ab}}_{\mathrm{init}},
 \theta^{\mathrm{ab}})$ that lie within the grid discretization bounds of at least one concrete
 configuration $(\check{x}_{\mathrm{init}}, \theta) \in \Pi_*$. -/
-def absCoverSet {n : ℕ} (Pi_star : Set (FJConfig n)) (dx dlambda : ℕ)
+@[expose] def absCoverSet {n : ℕ} (Pi_star : Set (FJConfig n)) (dx dlambda : ℕ)
     (W_ab : Matrix (Fin n) (Fin n) ℝ) : Set (FJConfig n) :=
   {c_ab ∈ absInitStates n dx ×ˢ absParamSet n dlambda W_ab |
     ∃ c ∈ Pi_star,
@@ -471,6 +497,25 @@ theorem eps_w_lt_of_apprx_condition {n dx dlambda : ℕ} {W : Matrix (Fin n) (Fi
     positivity
   rw [epsX_def] at heps_δ
   linarith
+
+/-- For any nonempty configuration set $\Pi_*$, if $d_x, d_\lambda \ge 1$, $\delta > 0$, and
+$\varepsilon_x \le (1 - \|(I - \Lambda) W\|)\delta$ holds for all configurations in $\Pi_*$, then
+$\varepsilon_w < (1 - \inf_{\Pi_*} \|(I - \Lambda) W\|)\delta$. -/
+theorem eps_w_lt_sInf_of_apprx_condition {n dx dlambda : ℕ} {W : Matrix (Fin n) (Fin n) ℝ}
+    {Pi_star : Set (FJConfig n)} {eps_w δ : ℝ}
+    (hne : Pi_star.Nonempty) (hdx : 1 ≤ dx) (hdlambda : 1 ≤ dlambda) (hδ : 0 < δ)
+    (h_apprx : ∀ c ∈ Pi_star,
+      epsX W dx dlambda eps_w ≤ (1 - ‖(1 - Matrix.diagonal c.2.1) * W‖) * δ) :
+    eps_w < (1 - sInf ((fun c : FJConfig n ↦ ‖(1 - Matrix.diagonal c.2.1) * W‖) '' Pi_star)) *
+      δ := by
+  obtain ⟨c₀, hc₀⟩ := hne
+  have hbdd : BddBelow ((fun c : FJConfig n ↦ ‖(1 - Matrix.diagonal c.2.1) * W‖) '' Pi_star) :=
+    ⟨0, by rintro _ ⟨c, _, rfl⟩; exact norm_nonneg _⟩
+  have hinf_le : sInf ((fun c : FJConfig n ↦ ‖(1 - Matrix.diagonal c.2.1) * W‖) '' Pi_star) ≤
+      ‖(1 - Matrix.diagonal c₀.2.1) * W‖ :=
+    csInf_le hbdd ⟨c₀, hc₀, rfl⟩
+  have hlt := eps_w_lt_of_apprx_condition hdx hdlambda (h_apprx c₀ hc₀)
+  nlinarith
 
 /-- Any concrete configuration $c \in \Pi_*$ that lies within the grid distance bounds of an
 abstract configuration $c^{\mathrm{ab}}$ with $c^{\mathrm{ab}}.2.2 = W^{\mathrm{ab}}$ belongs to
@@ -603,12 +648,427 @@ theorem prop_verification {n dx dlambda : ℕ} {γ δ κ eps_w : ℝ}
   ⟨prop_verification_part1 hW_ab heps_w hW_dist hδ hPi_star hdx_δ hdlambda h_apprx,
     prop_verification_part2 hW_ab heps_w hW_dist hPi_star hdx_δ hdlambda h_apprx⟩
 
+private theorem one_mem_stochasticMatrices_two :
+    (1 : Matrix (Fin 2) (Fin 2) ℝ) ∈ StochasticMatrices 2 := by
+  rw [mem_stochasticMatrices_iff]
+  exact ⟨fun i j ↦ by by_cases h : i = j <;> simp [Matrix.one_apply, h],
+    fun i ↦ by simp [Matrix.one_apply]⟩
+
+private theorem norm_one_matrix_two_le :
+    ‖(1 : Matrix (Fin 2) (Fin 2) ℝ)‖ ≤ 1 := by
+  have h : (1 : Matrix (Fin 2) (Fin 2) ℝ) = Matrix.diagonal (fun _ : Fin 2 ↦ (1 : ℝ)) := by
+    ext i j; fin_cases i <;> fin_cases j <;> simp
+  rw [h, Matrix.l2_opNorm_diagonal, pi_norm_le_iff_of_nonneg zero_le_one]
+  intro _; simp
+
+private theorem norm_one_sub_const_diag_two_le {c : ℝ} (hc : 0 ≤ 1 - c) :
+    ‖(1 - Matrix.diagonal (fun _ : Fin 2 ↦ c) : Matrix (Fin 2) (Fin 2) ℝ)‖ ≤ 1 - c := by
+  have h : (1 - Matrix.diagonal (fun _ : Fin 2 ↦ c) : Matrix (Fin 2) (Fin 2) ℝ) =
+      Matrix.diagonal (fun _ : Fin 2 ↦ 1 - c) := by
+    ext i j; fin_cases i <;> fin_cases j <;> simp
+  rw [h, Matrix.l2_opNorm_diagonal, pi_norm_le_iff_of_nonneg hc]
+  intro _; simp [abs_of_nonneg hc]
+
+private theorem exists_pow_lt_of_lt_one_verif {a ε : ℝ} (ha0 : 0 < a) (ha1 : a < 1)
+    (hε : 0 < ε) : ∃ t : ℕ, a ^ t < ε := by
+  have hr : 0 < (1 - a) / a := by positivity
+  obtain ⟨t, ht⟩ := exists_nat_gt ((1 / ε) / ((1 - a) / a))
+  refine ⟨t, ?_⟩
+  have h1 : 1 / ε < (t : ℝ) * ((1 - a) / a) := (div_lt_iff₀ hr).mp ht
+  have hbern : 1 + (t : ℝ) * ((1 - a) / a) ≤ (1 + (1 - a) / a) ^ t :=
+    one_add_mul_le_pow (by linarith) t
+  have hinv : 1 + (1 - a) / a = a⁻¹ := by field_simp [ne_of_gt ha0]; ring
+  rw [hinv, inv_pow] at hbern
+  have hlt : 1 / ε < (a ^ t)⁻¹ := by linarith
+  rw [one_div, inv_lt_inv₀ hε (pow_pos ha0 t)] at hlt
+  exact hlt
+
+/-- Counterexample showing that the fixed-$W$ constraint `c.2.2 = W` inside `hPi_star` is
+mathematically necessary for Proposition 2 (`prop_verification_part1`): if $\Pi_*$ is only
+assumed to satisfy `Pi_star ⊆ AdmissibleConfigs n ∩ Pi1 n ∩ Pi2 γ δ` (allowing concrete
+configurations with $c.2.2 \ne W$), then Part 1 fails even at $\gamma = 1/2$ with
+$W^{\mathrm{ab}} = W \in \mathcal{S}_n$, $\varepsilon_w = 0$, binary observations, and both
+$W$- and $c.2.2$-indexed versions of Equation (11) plus the infimum bound satisfied. -/
+theorem not_prop_verification_without_fixed_W :
+    ∃ (n dx dlambda : ℕ) (γ δ κ eps_w : ℝ)
+      (W W_ab : Matrix (Fin n) (Fin n) ℝ) (Pi_star : Set (FJConfig n))
+      (y_obs : ℕ → Fin n → ℝ) (T : ℕ),
+      0 < n ∧ γ = 1 / 2 ∧
+      (∀ t : ℕ, y_obs t ∈ BinaryOutputs n) ∧
+      W ∈ StochasticMatrices n ∧
+      W_ab ∈ StochasticMatrices n ∧
+      0 ≤ eps_w ∧
+      ‖W - W_ab‖ ≤ eps_w ∧
+      δ ≤ κ ∧ 0 < δ ∧
+      Pi_star ⊆ AdmissibleConfigs n ∩ Pi1 n ∩ Pi2 γ δ ∧
+      1 / (2 * δ) ≤ (dx : ℝ) ∧
+      1 ≤ dlambda ∧
+      (∀ c ∈ Pi_star,
+        epsX W dx dlambda eps_w ≤ (1 - ‖(1 - Matrix.diagonal c.2.1) * W‖) * δ) ∧
+      (∀ c ∈ Pi_star,
+        epsX c.2.2 dx dlambda eps_w ≤ (1 - ‖(1 - Matrix.diagonal c.2.1) * c.2.2‖) * δ) ∧
+      eps_w < (1 - sInf ((fun c : FJConfig n ↦ ‖(1 - Matrix.diagonal c.2.1) * W‖) '' Pi_star)) *
+        δ ∧
+      (∀ c_ab ∈ absCoverSet Pi_star dx dlambda W_ab,
+        ¬ sysSatObs γ c_ab.1 c_ab.2 y_obs T (κ + δ)) ∧
+      ¬ (∀ c ∈ Pi_star, ¬ sysSatObs γ c.1 c.2 y_obs T κ) := by
+  let x0 : EuclideanSpace ℝ (Fin 2) := WithLp.toLp 2 ![0, 1]
+  let lam : Fin 2 → ℝ := fun _ ↦ 1 / 3
+  let W : Matrix (Fin 2) (Fin 2) ℝ := 1
+  let W' : Matrix (Fin 2) (Fin 2) ℝ := Matrix.of ![![0, 1], ![0, 1]]
+  let c : FJConfig 2 := (dupVec x0, (lam, W'))
+  let y_obs : ℕ → Fin 2 → ℝ := fjOutputSeq (1 / 2) c.1 c.2
+  refine ⟨2, 8192, 8192, 1 / 2, 1 / 128, 1 / 128, 0, W, W, {c}, y_obs, 1, ?_⟩
+  have hW'_stoch : W' ∈ StochasticMatrices 2 := by
+    rw [mem_stochasticMatrices_iff]
+    exact ⟨fun i j ↦ by fin_cases i <;> fin_cases j <;> simp [W'],
+      fun i ↦ by fin_cases i <;> simp [W', Fin.sum_univ_two]⟩
+  have hc_adm : c ∈ AdmissibleConfigs 2 :=
+    ⟨⟨x0, fun i ↦ by fin_cases i <;> simp [x0, Set.mem_Icc], rfl⟩,
+      fun _ ↦ by simp only [Set.mem_Icc]; norm_num, hW'_stoch⟩
+  have hW'_norm : ‖W'‖ ≤ Real.sqrt 2 := by
+    rw [Matrix.l2_opNorm_def]
+    refine ContinuousLinearMap.opNorm_le_bound _ (Real.sqrt_nonneg 2) fun v ↦ ?_
+    have hv_sq : ‖v‖ ^ 2 = (v 0) ^ 2 + (v 1) ^ 2 := by
+      rw [EuclideanSpace.norm_sq_eq, Fin.sum_univ_two]; simp [Real.norm_eq_abs, sq_abs]
+    have hWv_sq : ‖((Matrix.toEuclideanLin.trans LinearMap.toContinuousLinearMap) W') v‖ ^ 2 =
+        2 * (v 1) ^ 2 := by
+      rw [EuclideanSpace.norm_sq_eq, Fin.sum_univ_two]
+      have h0 : ((Matrix.toEuclideanLin.trans LinearMap.toContinuousLinearMap) W') v 0 = v 1 := by
+        simp [W', Matrix.toEuclideanLin, Matrix.mulVec, dotProduct, Fin.sum_univ_two]
+      have h1 : ((Matrix.toEuclideanLin.trans LinearMap.toContinuousLinearMap) W') v 1 = v 1 := by
+        simp [W', Matrix.toEuclideanLin, Matrix.mulVec, dotProduct, Fin.sum_univ_two]
+      rw [h0, h1, Real.norm_eq_abs, sq_abs]; ring
+    have hsq : ‖((Matrix.toEuclideanLin.trans LinearMap.toContinuousLinearMap) W') v‖ ^ 2 ≤
+        (Real.sqrt 2 * ‖v‖) ^ 2 := by
+      rw [hWv_sq, mul_pow, Real.sq_sqrt (by norm_num), hv_sq]; nlinarith [sq_nonneg (v 0)]
+    nlinarith [norm_nonneg (((Matrix.toEuclideanLin.trans LinearMap.toContinuousLinearMap) W') v),
+      mul_nonneg (Real.sqrt_nonneg (2 : ℝ)) (norm_nonneg v)]
+  have hdiag_norm : ‖(1 - Matrix.diagonal lam : Matrix (Fin 2) (Fin 2) ℝ)‖ ≤ 2 / 3 :=
+    (norm_one_sub_const_diag_two_le (c := (1 / 3 : ℝ)) (by norm_num)).trans (by norm_num)
+  have hmul_W' : ‖(1 - Matrix.diagonal lam) * W'‖ ≤ (2 / 3 : ℝ) * Real.sqrt 2 :=
+    (norm_mul_le _ _).trans (mul_le_mul hdiag_norm hW'_norm (norm_nonneg W') (by norm_num))
+  have hsqrt2_bound : Real.sqrt (2 : ℝ) < 142 / 100 := by
+    have : Real.sqrt (2 : ℝ) ^ 2 < (142 / 100 : ℝ) ^ 2 := by
+      rw [Real.sq_sqrt (by norm_num)]; norm_num
+    nlinarith [Real.sqrt_nonneg (2 : ℝ)]
+  have hc_pi1 : c ∈ Pi1 2 := ⟨hc_adm, by linarith⟩
+  have htraj_step : ∀ t : ℕ, (fjTrajectory lam W' x0 t 1 = 1) ∧
+      (t = 0 → fjTrajectory lam W' x0 t 0 = 0) ∧
+      (1 ≤ t → fjTrajectory lam W' x0 t 0 = 2 / 3) := by
+    intro t; induction t with
+    | zero => exact ⟨by simp [x0], fun _ ↦ by simp [x0], fun h ↦ by omega⟩
+    | succ t ih =>
+      rcases ih with ⟨ih1, _, _⟩
+      have h1 : fjTrajectory lam W' x0 (t + 1) 1 = 1 := by
+        rw [fjTrajectory_succ, fjStep_apply]
+        simp only [Matrix.mulVec, dotProduct, Fin.sum_univ_two, lam, W', x0,
+          Matrix.of_apply, Matrix.cons_val_zero, Matrix.cons_val_one]
+        change (1 - 1 / 3) * (0 * fjTrajectory lam W' x0 t 0 + 1 * fjTrajectory lam W' x0 t 1) +
+          1 / 3 * 1 = 1
+        rw [ih1]; ring
+      have h0 : fjTrajectory lam W' x0 (t + 1) 0 = 2 / 3 := by
+        rw [fjTrajectory_succ, fjStep_apply]
+        simp only [Matrix.mulVec, dotProduct, Fin.sum_univ_two, lam, W', x0,
+          Matrix.of_apply, Matrix.cons_val_zero, Matrix.cons_val_one]
+        change (1 - 1 / 3) * (0 * fjTrajectory lam W' x0 t 0 + 1 * fjTrajectory lam W' x0 t 1) +
+          1 / 3 * 0 = 2 / 3
+        rw [ih1]; ring
+      exact ⟨h1, fun h ↦ by omega, fun _ ↦ h0⟩
+  have hsqrt_val : Real.sqrt (2 * (1 / 128 : ℝ)) = 1 / 8 := by
+    rw [show (2 * (1 / 128 : ℝ)) = (1 / 8 : ℝ) ^ 2 by norm_num, Real.sqrt_sq (by norm_num)]
+  have hc_pi2 : c ∈ Pi2 (1 / 2) (1 / 128) := by
+    refine ⟨hc_adm, (thresholdMargin_iff_forall_time _ _ _ _).mpr ⟨by norm_num, fun t ↦ ?_⟩⟩
+    rw [fstHalf_fjStatePath_dupVec]
+    have hempty : nearThresholdFinset (1 / 2) (fjTrajectory lam W' x0 t)
+        (Real.sqrt (2 * (1 / 128))) = ∅ := by
+      rw [Finset.eq_empty_iff_forall_notMem]; intro i
+      rw [mem_nearThresholdFinset_iff, hsqrt_val, not_le]
+      rcases htraj_step t with ⟨ht1, ht0_0, ht0_pos⟩
+      fin_cases i <;> dsimp
+      · rcases Nat.eq_zero_or_pos t with rfl | hpos
+        · rw [ht0_0 rfl]; norm_num
+        · rw [ht0_pos hpos]; norm_num
+      · rw [ht1]; norm_num
+    rw [hempty]; simp
+  have h_apprx_W : ∀ z ∈ ({c} : Set (FJConfig 2)),
+      epsX W 8192 8192 0 ≤ (1 - ‖(1 - Matrix.diagonal z.2.1) * W‖) * (1 / 128) := by
+    intro z hz; rw [Set.mem_singleton_iff] at hz; subst hz
+    have hW_norm : ‖W‖ ≤ 1 := norm_one_matrix_two_le
+    have hcontr : ‖(1 - Matrix.diagonal lam) * W‖ ≤ 2 / 3 := by simpa [W] using hdiag_norm
+    rw [epsX_def]; nlinarith
+  refine ⟨by omega, rfl, fun t ↦ fjOutputSeq_mem_binaryOutputs _ _ _ t,
+    one_mem_stochasticMatrices_two, one_mem_stochasticMatrices_two, le_rfl, by simp, by norm_num,
+    by norm_num, ?_, by norm_num, by norm_num, h_apprx_W, ?_, ?_, ?_, ?_⟩
+  · intro z hz; rw [Set.mem_singleton_iff] at hz; subst hz; exact ⟨⟨hc_adm, hc_pi1⟩, hc_pi2⟩
+  · intro z hz; rw [Set.mem_singleton_iff] at hz; subst hz
+    rw [epsX_def]; nlinarith [hW'_norm, hmul_W', hsqrt2_bound]
+  · exact eps_w_lt_sInf_of_apprx_condition (Set.singleton_nonempty c) (by omega) (by omega)
+      (by norm_num) h_apprx_W
+  · intro c_ab hc_ab hsat
+    rcases hc_ab with ⟨⟨hc_ab_init, _, hc_ab_W⟩, ⟨z, hz, hx0_dist, _⟩⟩
+    rw [Set.mem_singleton_iff] at hz; subst hz
+    have hstat_ab : ∀ t : ℕ, fstHalf (fjStatePath c_ab.2.1 c_ab.2.2 c_ab.1 t) = fstHalf c_ab.1 := by
+      intro t
+      rw [fstHalf_fjStatePath_of_mem_dupSet c_ab.2.1 c_ab.2.2
+        (absInitStates_subset_dupSet_unitCube hc_ab_init) t]
+      induction t with
+      | zero => rfl
+      | succ t ih => rw [fjTrajectory_succ, ih, hc_ab_W]; ext i; rw [fjStep_apply]; simp [W]; ring
+    have hcoord_le : ∀ i : Fin 2, |fstHalf c.1 i - fstHalf c_ab.1 i| < 1 / 8192 := fun i ↦ by
+      have hle := PiLp.norm_apply_le (fstHalf c.1 - fstHalf c_ab.1) i
+      rw [Real.norm_eq_abs] at hle
+      have hbd : Real.sqrt (2 : ℝ) / (2 * (8192 : ℝ)) < 1 / 8192 := by linarith
+      exact lt_of_le_of_lt (hle.trans (by simpa using hx0_dist)) hbd
+    have h0_ab : fstHalf c_ab.1 0 < 1 / 2 := by
+      have h0 := abs_lt.mp (hcoord_le 0)
+      have hc0 : fstHalf c.1 0 = 0 := by simp [c, x0]
+      linarith
+    have h1_ab : 1 / 2 ≤ fstHalf c_ab.1 1 := by
+      have h1 := abs_lt.mp (hcoord_le 1)
+      have hc1 : fstHalf c.1 1 = 1 := by simp [c, x0]
+      linarith
+    have h_ab_0 : fjOutputSeq (1 / 2) c_ab.1 c_ab.2 1 0 = 0 := by
+      rw [fjOutputSeq_apply, fjOutputMap_apply, hstat_ab 1]
+      exact ite_eq_right_iff.mpr fun h ↦ absurd h (not_le_of_gt h0_ab)
+    have h_ab_1 : fjOutputSeq (1 / 2) c_ab.1 c_ab.2 1 1 = 1 := by
+      rw [fjOutputSeq_apply, fjOutputMap_apply, hstat_ab 1]
+      exact ite_eq_left_iff.mpr fun h ↦ absurd h1_ab h
+    have h_y1 : y_obs 1 0 = 1 ∧ y_obs 1 1 = 1 := by
+      rcases htraj_step 1 with ⟨ht1, _, ht0_pos⟩
+      have hx10 : fstHalf (fjStatePath c.2.1 c.2.2 c.1 1) 0 = 2 / 3 := by
+        rw [fstHalf_fjStatePath_dupVec]; exact ht0_pos le_rfl
+      have hx11 : fstHalf (fjStatePath c.2.1 c.2.2 c.1 1) 1 = 1 := by
+        rw [fstHalf_fjStatePath_dupVec]; exact ht1
+      exact ⟨by simp only [y_obs, fjOutputSeq_apply, fjOutputMap_apply, hx10]; norm_num,
+        by simp only [y_obs, fjOutputSeq_apply, fjOutputMap_apply, hx11]; norm_num⟩
+    have hdist_1 : normHammingDist (fjOutputSeq (1 / 2) c_ab.1 c_ab.2 1) (y_obs 1) = 1 / 2 := by
+      rw [normHammingDist_def, Fin.sum_univ_two, h_ab_0, h_ab_1, h_y1.1, h_y1.2]; norm_num
+    have hle := (sysSatObs_iff _ _ _ _ _ _).mp hsat 1 le_rfl
+    rw [hdist_1] at hle; norm_num at hle
+  · push Not; refine ⟨c, rfl, ?_⟩; rw [sysSatObs_iff]; intro t _; simp [y_obs]
+
+/-- Counterexample showing that $W^{\mathrm{ab}} \in \mathcal{S}_n$ (Assumption 1, item 3) is
+mathematically necessary for Proposition 2 (`prop_verification_part1`) over general real
+thresholds $\gamma \in \mathbb{R}$: even with $W = I_2 \in \mathcal{S}_2$, the fixed-$W$
+constraint $c.2.2 = W$ satisfied for all $c \in \Pi_*$, binary observations, and all other
+hypotheses of Proposition 2 satisfied, dropping `hW_ab : W_ab ∈ StochasticMatrices n` allows the
+abstract trajectory to leave $\mathcal{I}^2$ and cross $\gamma = 2$, refuting Part 1. -/
+theorem not_prop_verification_without_stochastic_W_ab :
+    ∃ (n dx dlambda : ℕ) (γ δ κ eps_w : ℝ)
+      (W W_ab : Matrix (Fin n) (Fin n) ℝ) (Pi_star : Set (FJConfig n))
+      (y_obs : ℕ → Fin n → ℝ) (T : ℕ),
+      0 < n ∧
+      (∀ t : ℕ, y_obs t ∈ BinaryOutputs n) ∧
+      W ∈ StochasticMatrices n ∧
+      0 ≤ eps_w ∧
+      ‖W - W_ab‖ ≤ eps_w ∧
+      δ ≤ κ ∧ 0 < δ ∧
+      Pi_star ⊆ {c ∈ AdmissibleConfigs n | c.2.2 = W} ∩ Pi1 n ∩ Pi2 γ δ ∧
+      1 / (2 * δ) ≤ (dx : ℝ) ∧
+      1 ≤ dlambda ∧
+      (∀ c ∈ Pi_star,
+        epsX W dx dlambda eps_w ≤ (1 - ‖(1 - Matrix.diagonal c.2.1) * W‖) * δ) ∧
+      eps_w < (1 - sInf ((fun c : FJConfig n ↦ ‖(1 - Matrix.diagonal c.2.1) * W‖) '' Pi_star)) *
+        δ ∧
+      (∀ c_ab ∈ absCoverSet Pi_star dx dlambda W_ab,
+        ¬ sysSatObs γ c_ab.1 c_ab.2 y_obs T (κ + δ)) ∧
+      ¬ (∀ c ∈ Pi_star, ¬ sysSatObs γ c.1 c.2 y_obs T κ) := by
+  let x0 : EuclideanSpace ℝ (Fin 2) := WithLp.toLp 2 ![1, 1]
+  let lam : Fin 2 → ℝ := fun _ ↦ 1 / 128
+  let W : Matrix (Fin 2) (Fin 2) ℝ := 1
+  let Q : Matrix (Fin 2) (Fin 2) ℝ := Matrix.of ![![4 / 5, 3 / 5], ![0, 0]]
+  let eps_w : ℝ := 30 / 8192
+  let W_ab : Matrix (Fin 2) (Fin 2) ℝ := W + eps_w • Q
+  let c : FJConfig 2 := (dupVec x0, (lam, W))
+  let y_obs : ℕ → Fin 2 → ℝ := fun _ ↦ ![0, 1]
+  let lam_max : ℝ := 1 / 128 + 1 / (2 * (65536 : ℝ))
+  let lam_min : ℝ := 1 / 128 - 1 / (2 * (65536 : ℝ))
+  let x_min : ℝ := 1 - 1 / (65536 : ℝ)
+  let a_min : ℝ := (1 - lam_max) * (1 + eps_w * (4 / 5))
+  let b_min : ℝ := (1 - lam_max) * (eps_w * (3 / 5)) * x_min + lam_min * x_min
+  let ustar : ℝ := b_min / (1 - a_min)
+  have ha_pos : 0 < a_min := by norm_num [a_min, lam_max, eps_w]
+  have ha_lt : a_min < 1 := by norm_num [a_min, lam_max, eps_w]
+  have hustar_gt : 2 < ustar := by norm_num [ustar, a_min, b_min, lam_max, lam_min, x_min, eps_w]
+  have hgap_pos : 0 < ustar - x_min := by
+    norm_num [ustar, a_min, b_min, lam_max, lam_min, x_min, eps_w]
+  obtain ⟨T, hT⟩ := exists_pow_lt_of_lt_one_verif ha_pos ha_lt
+    (show 0 < (ustar - 2) / (ustar - x_min) by positivity)
+  have hT_ge : 2 ≤ ustar - a_min ^ T * (ustar - x_min) := by
+    have := (lt_div_iff₀ hgap_pos).mp hT; linarith
+  have hM_norm : ‖(1 - Matrix.diagonal lam) * W‖ ≤ 127 / 128 := by
+    rw [show W = 1 from rfl, mul_one]
+    exact (norm_one_sub_const_diag_two_le (c := (1 / 128 : ℝ)) (by norm_num)).trans (by norm_num)
+  have h_apprx_W : ∀ z ∈ ({c} : Set (FJConfig 2)),
+      epsX W 65536 65536 eps_w ≤ (1 - ‖(1 - Matrix.diagonal z.2.1) * W‖) * (31 / 64) := by
+    intro z hz; rw [Set.mem_singleton_iff] at hz; subst hz
+    have hW_norm : ‖W‖ ≤ 1 := norm_one_matrix_two_le
+    rw [epsX_def]
+    dsimp only [c, eps_w]
+    linarith [hW_norm, hM_norm]
+  have hstat : ∀ t : ℕ, fjTrajectory lam W x0 t = x0 := fun t ↦ by
+    induction t with
+    | zero => rfl
+    | succ k ih => ext i; rw [fjTrajectory_succ, ih, fjStep_apply]; simp [W]; ring
+  refine ⟨2, 65536, 65536, 2, 31 / 64, 1 / 2, eps_w, W, W_ab, {c}, y_obs, T, by omega,
+    fun _ i ↦ by fin_cases i <;> simp [y_obs], one_mem_stochasticMatrices_two,
+    by norm_num [eps_w], ?_, by norm_num, by norm_num, ?_, by norm_num, by omega, h_apprx_W,
+    eps_w_lt_sInf_of_apprx_condition (Set.singleton_nonempty c) (by omega) (by omega)
+      (by norm_num) h_apprx_W, ?_, ?_⟩
+  · have hQ_norm : ‖Q‖ ≤ 1 := by
+      rw [Matrix.l2_opNorm_def]
+      refine ContinuousLinearMap.opNorm_le_bound _ zero_le_one fun v ↦ ?_
+      have hsq : ‖((Matrix.toEuclideanLin.trans LinearMap.toContinuousLinearMap) Q) v‖ ^ 2 ≤
+          ‖v‖ ^ 2 := by
+        rw [EuclideanSpace.norm_sq_eq, EuclideanSpace.norm_sq_eq, Fin.sum_univ_two,
+          Fin.sum_univ_two]
+        have h0 : ((Matrix.toEuclideanLin.trans LinearMap.toContinuousLinearMap) Q) v 0 =
+            4 / 5 * v 0 + 3 / 5 * v 1 := by
+          simp [Q, Matrix.toEuclideanLin, Matrix.mulVec, dotProduct, Fin.sum_univ_two]
+        have h1 : ((Matrix.toEuclideanLin.trans LinearMap.toContinuousLinearMap) Q) v 1 = 0 := by
+          simp [Q, Matrix.toEuclideanLin, Matrix.mulVec, dotProduct, Fin.sum_univ_two]
+        rw [h0, h1]; simp only [Real.norm_eq_abs, sq_abs]
+        nlinarith [sq_nonneg (3 / 5 * v 0 - 4 / 5 * v 1)]
+      nlinarith [norm_nonneg (((Matrix.toEuclideanLin.trans LinearMap.toContinuousLinearMap) Q) v),
+        norm_nonneg v]
+    have hsub : W - W_ab = -(eps_w • Q) := by simp [W_ab]
+    rw [hsub, norm_neg, norm_smul, Real.norm_of_nonneg (by norm_num [eps_w])]
+    nlinarith [show (0 : ℝ) ≤ eps_w by norm_num [eps_w]]
+  · intro z hz; rw [Set.mem_singleton_iff] at hz; subst hz
+    have hadm : c ∈ AdmissibleConfigs 2 :=
+      ⟨⟨x0, fun i ↦ by fin_cases i <;> simp [x0], rfl⟩,
+        fun _ ↦ by simp only [Set.mem_Icc]; norm_num, one_mem_stochasticMatrices_two⟩
+    have hpi2 : c ∈ Pi2 2 (31 / 64) := by
+      refine ⟨hadm, (thresholdMargin_iff_forall_time _ _ _ _).mpr ⟨by norm_num, fun t ↦ ?_⟩⟩
+      rw [fstHalf_fjStatePath_dupVec, hstat t]
+      have hempty : nearThresholdFinset 2 x0 (Real.sqrt (2 * (31 / 64 : ℝ))) = ∅ := by
+        rw [Finset.eq_empty_iff_forall_notMem]; intro i hi; rw [mem_nearThresholdFinset_iff] at hi
+        have hsq : Real.sqrt (2 * (31 / 64 : ℝ)) ^ 2 = 31 / 32 := by
+          rw [Real.sq_sqrt (by norm_num)]; norm_num
+        have hlt : Real.sqrt (2 * (31 / 64 : ℝ)) < 1 := by
+          nlinarith [Real.sqrt_nonneg (2 * (31 / 64 : ℝ))]
+        have hx : |x0 i - 2| = 1 := by fin_cases i <;> simp [x0] <;> norm_num
+        linarith
+      rw [hempty]; simp; norm_num
+    exact ⟨⟨⟨hadm, rfl⟩, hadm, by linarith⟩, hpi2⟩
+  · intro c_ab hc_ab hsat
+    rcases hc_ab with ⟨⟨hc_ab_init, _, hc_ab_W⟩, ⟨z, hz, hx0_dist, hlam_dist⟩⟩
+    rw [Set.mem_singleton_iff] at hz; subst hz
+    have hsqrt2 : Real.sqrt (2 : ℝ) < 2 := by
+      have : Real.sqrt (2 : ℝ) ^ 2 < 2 ^ 2 := by rw [Real.sq_sqrt (by norm_num)]; norm_num
+      nlinarith [Real.sqrt_nonneg (2 : ℝ)]
+    have hx_lo : ∀ i : Fin 2, x_min ≤ fstHalf c_ab.1 i := fun i ↦ by
+      have hle := PiLp.norm_apply_le (fstHalf c.1 - fstHalf c_ab.1) i
+      rw [PiLp.sub_apply, Real.norm_eq_abs] at hle
+      have hbd : Real.sqrt (2 : ℝ) / (2 * (65536 : ℝ)) < 1 / (65536 : ℝ) := by linarith
+      have habs := abs_lt.mp (lt_of_le_of_lt (hle.trans (by simpa using hx0_dist)) hbd)
+      have hci : fstHalf c.1 i = 1 := by fin_cases i <;> simp [c, x0]
+      dsimp only [x_min]; linarith
+    have hx_hi : fstHalf c_ab.1 1 ≤ 1 :=
+      (fstHalf_mem_of_mem_dupSet (absInitStates_subset_dupSet_unitCube hc_ab_init) 1).2
+    have hlam0_bounds : -(1 / (2 * (65536 : ℝ))) ≤ 1 / 128 - c_ab.2.1 0 ∧
+        1 / 128 - c_ab.2.1 0 ≤ 1 / (2 * (65536 : ℝ)) := by
+      have hdiag : (Matrix.diagonal lam : Matrix (Fin 2) (Fin 2) ℝ) - Matrix.diagonal c_ab.2.1 =
+          Matrix.diagonal (fun i : Fin 2 ↦ lam i - c_ab.2.1 i) := by
+        ext i j; by_cases hij : i = j <;> simp [hij]
+      rw [show c.2.1 = lam from rfl, hdiag, Matrix.l2_opNorm_diagonal] at hlam_dist
+      have h0 := (norm_le_pi_norm (fun i : Fin 2 ↦ lam i - c_ab.2.1 i) 0).trans hlam_dist
+      exact abs_le.mp (by simpa [lam, Real.norm_eq_abs] using h0)
+    have htraj1 : ∀ t : ℕ, fjTrajectory c_ab.2.1 W_ab (fstHalf c_ab.1) t 1 = fstHalf c_ab.1 1 := by
+      intro t; induction t with
+      | zero => rfl
+      | succ k ih =>
+        rw [fjTrajectory_succ, fjStep_apply]
+        have hmul : (W_ab *ᵥ (fjTrajectory c_ab.2.1 W_ab (fstHalf c_ab.1) k).ofLp) 1 =
+            fjTrajectory c_ab.2.1 W_ab (fstHalf c_ab.1) k 1 := by
+          simp [W_ab, W, Q, Matrix.mulVec, dotProduct, Fin.sum_univ_two]
+        rw [hmul, ih]; ring
+    have htraj0 : ∀ t : ℕ,
+        ustar - a_min ^ t * (ustar - x_min) ≤
+          fjTrajectory c_ab.2.1 W_ab (fstHalf c_ab.1) t 0 := by
+      intro t; induction t with
+      | zero => simpa only [fjTrajectory_zero, pow_zero, one_mul, sub_sub_cancel] using hx_lo 0
+      | succ k ih =>
+        rw [fjTrajectory_succ, fjStep_apply]
+        have hmul : (W_ab *ᵥ (fjTrajectory c_ab.2.1 W_ab (fstHalf c_ab.1) k).ofLp) 0 =
+            (1 + eps_w * (4 / 5)) * fjTrajectory c_ab.2.1 W_ab (fstHalf c_ab.1) k 0 +
+              eps_w * (3 / 5) * fstHalf c_ab.1 1 := by
+          simp only [W_ab, W, Q, Matrix.mulVec, dotProduct, Fin.sum_univ_two, Matrix.add_apply,
+            Matrix.smul_apply, smul_eq_mul, Matrix.one_apply, Matrix.of_apply,
+            Matrix.cons_val_zero, Matrix.cons_val_one, htraj1 k]
+          norm_num [eps_w]
+        have hu_nonneg : 0 ≤ ustar - a_min ^ k * (ustar - x_min) := by
+          have hpow : a_min ^ k ≤ 1 := pow_le_one₀ (le_of_lt ha_pos) (le_of_lt ha_lt)
+          have hx_nonneg : 0 ≤ x_min := by norm_num [x_min]
+          nlinarith [hgap_pos, hpow, hx_nonneg]
+        have hfix : a_min * ustar + b_min = ustar := by
+          dsimp only [ustar]; field_simp [ne_of_gt (sub_pos.mpr ha_lt)]; ring
+        have hstep_u : a_min * (ustar - a_min ^ k * (ustar - x_min)) + b_min =
+            ustar - a_min ^ (k + 1) * (ustar - x_min) := by
+          calc a_min * (ustar - a_min ^ k * (ustar - x_min)) + b_min
+              = (a_min * ustar + b_min) - (a_min * a_min ^ k) * (ustar - x_min) := by ring
+            _ = ustar - a_min ^ (k + 1) * (ustar - x_min) := by rw [hfix, ← pow_succ']
+        rw [hmul, ← hstep_u]
+        have h1 : 1 - lam_max ≤ 1 - c_ab.2.1 0 := by dsimp only [lam_max]; linarith
+        have h2 : lam_min ≤ c_ab.2.1 0 := by dsimp only [lam_min]; linarith
+        have h3 : 0 ≤ 1 - lam_max := by norm_num [lam_max]
+        have h4 : 0 ≤ eps_w * (3 / 5) := by norm_num [eps_w]
+        have h5 : 0 ≤ 1 + eps_w * (4 / 5) := by norm_num [eps_w]
+        have h6 : 0 ≤ x_min := by norm_num [x_min]
+        have h7 : 0 ≤ lam_min := by norm_num [lam_min]
+        have hx1 := hx_lo 1
+        have hx0 := hx_lo 0
+        have hlin : (1 + eps_w * (4 / 5)) * (ustar - a_min ^ k * (ustar - x_min)) +
+              eps_w * (3 / 5) * x_min ≤
+            (1 + eps_w * (4 / 5)) * fjTrajectory c_ab.2.1 W_ab (fstHalf c_ab.1) k 0 +
+              eps_w * (3 / 5) * fstHalf c_ab.1 1 :=
+          add_le_add (mul_le_mul_of_nonneg_left ih h5) (mul_le_mul_of_nonneg_left hx1 h4)
+        have hlin_nonneg : 0 ≤ (1 + eps_w * (4 / 5)) * (ustar - a_min ^ k * (ustar - x_min)) +
+            eps_w * (3 / 5) * x_min := by positivity
+        have hmul_le : (1 - lam_max) *
+            ((1 + eps_w * (4 / 5)) * (ustar - a_min ^ k * (ustar - x_min)) +
+              eps_w * (3 / 5) * x_min) ≤
+            (1 - c_ab.2.1 0) *
+              ((1 + eps_w * (4 / 5)) * fjTrajectory c_ab.2.1 W_ab (fstHalf c_ab.1) k 0 +
+                eps_w * (3 / 5) * fstHalf c_ab.1 1) :=
+          mul_le_mul h1 hlin hlin_nonneg (by linarith)
+        have hlam_le : lam_min * x_min ≤ c_ab.2.1 0 * fstHalf c_ab.1 0 :=
+          mul_le_mul h2 hx0 h6 (by linarith)
+        have hrewrite : a_min * (ustar - a_min ^ k * (ustar - x_min)) + b_min =
+            (1 - lam_max) *
+              ((1 + eps_w * (4 / 5)) * (ustar - a_min ^ k * (ustar - x_min)) +
+                eps_w * (3 / 5) * x_min) + lam_min * x_min := by
+          dsimp only [a_min, b_min]; ring
+        rw [hrewrite]
+        exact add_le_add hmul_le hlam_le
+    have hfst_T : fstHalf (fjStatePath c_ab.2.1 c_ab.2.2 c_ab.1 T) =
+        fjTrajectory c_ab.2.1 W_ab (fstHalf c_ab.1) T := by
+      rw [hc_ab_W]
+      exact fstHalf_fjStatePath_of_mem_dupSet c_ab.2.1 W_ab
+        (absInitStates_subset_dupSet_unitCube hc_ab_init) T
+    have h_ab_0 : fjOutputSeq 2 c_ab.1 c_ab.2 T 0 = 1 := by
+      rw [fjOutputSeq_apply, fjOutputMap_apply, hfst_T]
+      exact ite_eq_left_iff.mpr fun h ↦ absurd (hT_ge.trans (htraj0 T)) h
+    have h_ab_1 : fjOutputSeq 2 c_ab.1 c_ab.2 T 1 = 0 := by
+      rw [fjOutputSeq_apply, fjOutputMap_apply, hfst_T, htraj1 T]
+      exact ite_eq_right_iff.mpr fun h ↦ absurd h (not_le_of_gt (by linarith))
+    have hdist_T : normHammingDist (fjOutputSeq 2 c_ab.1 c_ab.2 T) (y_obs T) = 1 := by
+      rw [normHammingDist_def, Fin.sum_univ_two, h_ab_0, h_ab_1]; simp [y_obs]; norm_num
+    have hle := (sysSatObs_iff _ _ _ _ _ _).mp hsat T le_rfl
+    rw [hdist_T] at hle; norm_num at hle
+  · push Not; refine ⟨c, rfl, ?_⟩; rw [sysSatObs_iff]; intro t _
+    have hout : ∀ i : Fin 2, fjOutputSeq 2 c.1 c.2 t i = 0 := fun i ↦ by
+      rw [fjOutputSeq_apply, fjOutputMap_apply, fstHalf_fjStatePath_dupVec, hstat]
+      fin_cases i <;> simp [x0]
+    rw [normHammingDist_def, Fin.sum_univ_two, hout 0, hout 1]; simp [y_obs]
+
 /-! ### Section IV: Mathematical Formulations for Numerical Experiments -/
 
 /-- Linear convex combination $\check{x}(\alpha) = (1 - \alpha)\check{x}^{\mathrm{ab}} +
 \alpha \check{x}$ interpolating between an abstract initial state $\check{x}^{\mathrm{ab}}$ and a
 concrete initial state $\check{x}$ for $\alpha \in [0, 1]$. -/
-noncomputable def interpState {n : ℕ} (α : ℝ)
+@[expose] noncomputable def interpState {n : ℕ} (α : ℝ)
     (xchk_ab xchk : EuclideanSpace ℝ (Fin n ⊕ Fin n)) :
     EuclideanSpace ℝ (Fin n ⊕ Fin n) :=
   (1 - α) • xchk_ab + α • xchk
@@ -630,7 +1090,7 @@ theorem interpState_one {n : ℕ} (xchk_ab xchk : EuclideanSpace ℝ (Fin n ⊕ 
 /-- Linear convex combination $\lambda^{\mathrm{ab}}(\alpha) = (1 - \alpha)\lambda^{\mathrm{ab}} +
 \alpha \lambda$ interpolating between an abstract stubbornness vector $\lambda^{\mathrm{ab}}$ and
 a concrete stubbornness vector $\lambda$ for $\alpha \in [0, 1]$. -/
-def interpStubborn {n : ℕ} (α : ℝ) (lam_ab lam : Fin n → ℝ) : Fin n → ℝ :=
+@[expose] def interpStubborn {n : ℕ} (α : ℝ) (lam_ab lam : Fin n → ℝ) : Fin n → ℝ :=
   (1 - α) • lam_ab + α • lam
 
 theorem interpStubborn_def {n : ℕ} (α : ℝ) (lam_ab lam : Fin n → ℝ) :
@@ -687,7 +1147,7 @@ theorem norm_diagonal_interpStubborn_sub_le {n : ℕ} {α : ℝ} (hα : α ∈ S
 binary observation specification $\Phi^\kappa$ over horizon $T$ and satisfy the parameter proximity
 constraint $\|\Lambda - \hat{\Lambda}\| \le \varepsilon_\Lambda$ relative to the true stubbornness
 matrix $\Lambda = \mathrm{diag}(\lambda_{\mathrm{true}})$. -/
-def constrainedSolutionSet {n : ℕ} (γ : ℝ) (dx dlambda : ℕ) (W : Matrix (Fin n) (Fin n) ℝ)
+@[expose] def constrainedSolutionSet {n : ℕ} (γ : ℝ) (dx dlambda : ℕ) (W : Matrix (Fin n) (Fin n) ℝ)
     (y_obs : ℕ → Fin n → ℝ) (T : ℕ) (κ : ℝ) (lam_true : Fin n → ℝ)
     (eps_Lambda : ℝ) : Set (FJConfig n) :=
   {c ∈ absInitStates n dx ×ˢ absParamSet n dlambda W |

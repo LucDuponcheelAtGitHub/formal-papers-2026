@@ -13,6 +13,7 @@ module
 public import PaperLib.Geometry.PseudoRiemannian.Curvature
 public import Papers.arxiv_2607_11592.SU2Lorentzian
 public import TauCeti.Geometry.Manifold.VectorBundle.NondegenerateMetric.LocalIsometry
+public import TauCeti.Geometry.Manifold.VectorBundle.NondegenerateMetric.Restriction
 
 import TauCeti.Geometry.Manifold.VectorBundle.CovariantDerivative.LeviCivita.Nondegenerate.Regularity
 import TauCeti.Geometry.Manifold.VectorBundle.CovariantDerivative.Regularity
@@ -58,13 +59,13 @@ non-isometry obstructions to spaces of constant sectional curvature:
 ## Source correspondence
 
 * `main.tex` (`arXiv:2607.11592v1`), Section 5
-  (`\label{sect_curv}`, `\label{sect_kriv}`, Examples 1--3, and Corollary 4).
+  (Theorem 4, Eq. (34), Examples 1--3, and Corollary 4).
 
 ## Formalization notes
 
-* In `\label{sect_kriv}` (`main.tex:2289`, `arXiv:2607.11592v1`), intermediate sign and coefficient
-  slips in $D_{v,1}^2$, $D_{w,v,l,m}^k$, and $R_{v,w,v}^k$ (`main.tex:2342--2398`) lead to an
-  asymmetric sectional-curvature numerator that evaluates to `1/4` on `(X_1, X_2)` (Example 1,
+* In Eq. (34) (Theorem 4, `main.tex:2284--2291`, `arXiv:2607.11592v1`), intermediate sign and
+  coefficient slips in $D_{v,1}^2$, $D_{w,v,l,m}^k$, and $R_{v,w,v}^k$ (`main.tex:2342--2398`) lead
+  to an asymmetric sectional-curvature numerator that evaluates to `1/4` on `(X_1, X_2)` (Example 1,
   `main.tex:2296`), `1/4` on `(X_1, X_3)` and `(X_3, X_1)` (Example 2, `main.tex:2307, 2311`), and
   `3/4` on `(X_3, X_2)` vs `7/4` on `(X_2, X_3)` (Example 3, `main.tex:2322`), while omitting the
   non-degenerate plane condition $Q(v, w) \ne 0$. See `exists_disproof_paperSectionalFormula`,
@@ -609,6 +610,133 @@ theorem not_isLocalIsometry_of_constantSectionalCurvature_to_su2
   rw [hu0, hu1, su2LorentzianMetric_sectionalCurvature_pauliFrame_zero_one, hconst _ _ _ hnd1] at h1
   rw [hu1, hu2, su2LorentzianMetric_sectionalCurvature_pauliFrame_one_two, hconst _ _ _ hnd2] at h2
   linarith
+
+/-- **Open-neighborhood non-isometry obstruction**: no nonempty open neighborhood `U ⊆ SU2`
+admits a local isometry into any smooth manifold `(N, g')` whose non-degenerate tangent 2-planes
+all have constant sectional curvature `c : ℝ`. -/
+theorem not_isLocalIsometry_open_su2_of_constantSectionalCurvature
+    {F : Type*} [NormedAddCommGroup F] [NormedSpace ℝ F] [FiniteDimensional ℝ F]
+    {H' : Type*} [TopologicalSpace H'] {J : ModelWithCorners ℝ F H'}
+    {N : Type*} [TopologicalSpace N] [ChartedSpace H' N] [IsManifold J ∞ N] [T2Space N]
+    {g' : ContMDiffNondegenerateMetric (I := J) (M := N)}
+    {cov' : CovariantDerivative J F (fun y : N ↦ TangentSpace J y)}
+    [ContMDiffCovariantDerivative cov' ∞]
+    (hcov' : g'.IsLeviCivitaConnection cov') (c : ℝ)
+    (hconst : ∀ (y : N) (u v : TangentSpace J y),
+      g'.IsNonDegeneratePlane y u v → g'.sectionalCurvature cov' y u v = c)
+    (U : Opens SU2) [Nonempty U] (φ : U → N) :
+    ¬ (su2LorentzianMetric.restrictOpenTangentSpace U).IsLocalIsometry g' φ := by
+  intro hφ
+  let gU := su2LorentzianMetric.restrictOpenTangentSpace U
+  let covU := gU.leviCivitaConnection
+  have hcovU : gU.IsLeviCivitaConnection covU := gU.isLeviCivitaConnection_leviCivitaConnection
+  let _ : ContMDiffCovariantDerivative covU ∞ := hcovU.contMDiffCovariantDerivative le_rfl
+  have hι : gU.IsLocalIsometry su2LorentzianMetric (Subtype.val : U → SU2) :=
+    su2LorentzianMetric.isLocalIsometry_subtype_val U
+  obtain ⟨q₀⟩ := ‹Nonempty U›
+  have hsurj := (hι.isInvertible_mfderiv q₀).bijective.2
+  obtain ⟨u0, hu0⟩ := hsurj (pauliFrame 0 (q₀ : SU2))
+  obtain ⟨u1, hu1⟩ := hsurj (pauliFrame 1 (q₀ : SU2))
+  obtain ⟨u2, hu2⟩ := hsurj (pauliFrame 2 (q₀ : SU2))
+  have h1 := isLocalIsometry_sectionalCurvature hι hcovU isLeviCivitaConnection_su2 q₀ u0 u1
+  have h2 := isLocalIsometry_sectionalCurvature hι hcovU isLeviCivitaConnection_su2 q₀ u1 u2
+  have h1' := isLocalIsometry_sectionalCurvature hφ hcovU hcov' q₀ u0 u1
+  have h2' := isLocalIsometry_sectionalCurvature hφ hcovU hcov' q₀ u1 u2
+  have hnd1U : gU.IsNonDegeneratePlane q₀ u0 u1 :=
+    (isLocalIsometry_isNonDegeneratePlane_iff hι q₀ u0 u1).1
+      (by rw [hu0, hu1]; exact isNonDegeneratePlane_pauliFrame_zero_one (q₀ : SU2))
+  have hnd2U : gU.IsNonDegeneratePlane q₀ u1 u2 :=
+    (isLocalIsometry_isNonDegeneratePlane_iff hι q₀ u1 u2).1
+      (by rw [hu1, hu2]; exact isNonDegeneratePlane_pauliFrame_one_two (q₀ : SU2))
+  have hnd1 := (isLocalIsometry_isNonDegeneratePlane_iff hφ q₀ u0 u1).2 hnd1U
+  have hnd2 := (isLocalIsometry_isNonDegeneratePlane_iff hφ q₀ u1 u2).2 hnd2U
+  rw [hu0, hu1, su2LorentzianMetric_sectionalCurvature_pauliFrame_zero_one] at h1
+  rw [hu1, hu2, su2LorentzianMetric_sectionalCurvature_pauliFrame_one_two] at h2
+  rw [hconst _ _ _ hnd1] at h1'
+  rw [hconst _ _ _ hnd2] at h2'
+  linarith
+
+/-- Restricting a manifold `(N, g')` of constant sectional curvature `c` to any open subset
+`V : Opens N` yields constant sectional curvature `c` on `V`. -/
+theorem sectionalCurvature_restrictOpen_eq_const
+    {F : Type*} [NormedAddCommGroup F] [NormedSpace ℝ F] [FiniteDimensional ℝ F]
+    {H' : Type*} [TopologicalSpace H'] {J : ModelWithCorners ℝ F H'}
+    {N : Type*} [TopologicalSpace N] [ChartedSpace H' N] [IsManifold J ∞ N] [T2Space N]
+    {g' : ContMDiffNondegenerateMetric (I := J) (M := N)}
+    {cov' : CovariantDerivative J F (fun y : N ↦ TangentSpace J y)}
+    [ContMDiffCovariantDerivative cov' ∞]
+    (hcov' : g'.IsLeviCivitaConnection cov') (c : ℝ)
+    (hconst : ∀ (y : N) (u v : TangentSpace J y),
+      g'.IsNonDegeneratePlane y u v → g'.sectionalCurvature cov' y u v = c)
+    (V : Opens N)
+    {covV : CovariantDerivative J F (fun y : V ↦ TangentSpace J y)}
+    [ContMDiffCovariantDerivative covV ∞]
+    (hcovV : (g'.restrictOpenTangentSpace V).IsLeviCivitaConnection covV)
+    (y : V) (u v : TangentSpace J y)
+    (hnd : (g'.restrictOpenTangentSpace V).IsNonDegeneratePlane y u v) :
+    (g'.restrictOpenTangentSpace V).sectionalCurvature covV y u v = c := by
+  have hι : (g'.restrictOpenTangentSpace V).IsLocalIsometry g' (Subtype.val : V → N) :=
+    g'.isLocalIsometry_subtype_val V
+  rw [← isLocalIsometry_sectionalCurvature hι hcovV hcov' y u v]
+  exact hconst _ _ _ ((isLocalIsometry_isNonDegeneratePlane_iff hι y u v).2 hnd)
+
+/-- **Reverse open-neighborhood non-isometry obstruction**: no nonempty open neighborhood
+`V ⊆ N` of a smooth manifold `(N, g')` of constant sectional curvature `c : ℝ` admits a local
+isometry into `SU2`. -/
+theorem not_isLocalIsometry_open_of_constantSectionalCurvature_to_su2
+    {F : Type*} [NormedAddCommGroup F] [NormedSpace ℝ F] [FiniteDimensional ℝ F]
+    {H' : Type*} [TopologicalSpace H'] {J : ModelWithCorners ℝ F H'}
+    {N : Type*} [TopologicalSpace N] [ChartedSpace H' N] [IsManifold J ∞ N] [T2Space N]
+    {g' : ContMDiffNondegenerateMetric (I := J) (M := N)}
+    {cov' : CovariantDerivative J F (fun y : N ↦ TangentSpace J y)}
+    [ContMDiffCovariantDerivative cov' ∞]
+    (hcov' : g'.IsLeviCivitaConnection cov') (c : ℝ)
+    (hconst : ∀ (y : N) (u v : TangentSpace J y),
+      g'.IsNonDegeneratePlane y u v → g'.sectionalCurvature cov' y u v = c)
+    (V : Opens N) [Nonempty V] (φ : V → SU2) :
+    ¬ (g'.restrictOpenTangentSpace V).IsLocalIsometry su2LorentzianMetric φ := by
+  let gV := g'.restrictOpenTangentSpace V
+  let covV := gV.leviCivitaConnection
+  have hcovV : gV.IsLeviCivitaConnection covV := gV.isLeviCivitaConnection_leviCivitaConnection
+  let _ : ContMDiffCovariantDerivative covV ∞ := hcovV.contMDiffCovariantDerivative le_rfl
+  exact not_isLocalIsometry_of_constantSectionalCurvature_to_su2 hcovV c
+    (sectionalCurvature_restrictOpen_eq_const hcov' c hconst V hcovV) φ
+
+/-- No nonempty open neighborhood `U ⊆ SU2` admits a local isometry into an open neighborhood
+`V ⊆ N` of a smooth manifold `(N, g')` of constant sectional curvature `c : ℝ`. -/
+theorem not_isLocalIsometry_open_su2_to_open
+    {F : Type*} [NormedAddCommGroup F] [NormedSpace ℝ F] [FiniteDimensional ℝ F]
+    {H' : Type*} [TopologicalSpace H'] {J : ModelWithCorners ℝ F H'}
+    {N : Type*} [TopologicalSpace N] [ChartedSpace H' N] [IsManifold J ∞ N] [T2Space N]
+    {g' : ContMDiffNondegenerateMetric (I := J) (M := N)}
+    {cov' : CovariantDerivative J F (fun y : N ↦ TangentSpace J y)}
+    [ContMDiffCovariantDerivative cov' ∞]
+    (hcov' : g'.IsLeviCivitaConnection cov') (c : ℝ)
+    (hconst : ∀ (y : N) (u v : TangentSpace J y),
+      g'.IsNonDegeneratePlane y u v → g'.sectionalCurvature cov' y u v = c)
+    (U : Opens SU2) [Nonempty U] (V : Opens N) (φ : U → V) :
+    ¬ (su2LorentzianMetric.restrictOpenTangentSpace U).IsLocalIsometry
+        (g'.restrictOpenTangentSpace V) φ := fun hφ ↦
+  not_isLocalIsometry_open_su2_of_constantSectionalCurvature hcov' c hconst U
+    ((Subtype.val : V → N) ∘ φ) ((g'.isLocalIsometry_subtype_val V).comp hφ)
+
+/-- No nonempty open neighborhood `V ⊆ N` of a smooth manifold `(N, g')` of constant sectional
+curvature `c : ℝ` admits a local isometry into an open neighborhood `U ⊆ SU2`. -/
+theorem not_isLocalIsometry_open_to_open_su2
+    {F : Type*} [NormedAddCommGroup F] [NormedSpace ℝ F] [FiniteDimensional ℝ F]
+    {H' : Type*} [TopologicalSpace H'] {J : ModelWithCorners ℝ F H'}
+    {N : Type*} [TopologicalSpace N] [ChartedSpace H' N] [IsManifold J ∞ N] [T2Space N]
+    {g' : ContMDiffNondegenerateMetric (I := J) (M := N)}
+    {cov' : CovariantDerivative J F (fun y : N ↦ TangentSpace J y)}
+    [ContMDiffCovariantDerivative cov' ∞]
+    (hcov' : g'.IsLeviCivitaConnection cov') (c : ℝ)
+    (hconst : ∀ (y : N) (u v : TangentSpace J y),
+      g'.IsNonDegeneratePlane y u v → g'.sectionalCurvature cov' y u v = c)
+    (V : Opens N) [Nonempty V] (U : Opens SU2) (φ : V → U) :
+    ¬ (g'.restrictOpenTangentSpace V).IsLocalIsometry
+        (su2LorentzianMetric.restrictOpenTangentSpace U) φ := fun hφ ↦
+  not_isLocalIsometry_open_of_constantSectionalCurvature_to_su2 hcov' c hconst V
+    ((Subtype.val : U → SU2) ∘ φ) ((su2LorentzianMetric.isLocalIsometry_subtype_val U).comp hφ)
 
 end Papers.arxiv_2607_11592
 

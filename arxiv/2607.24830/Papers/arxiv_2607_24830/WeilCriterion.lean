@@ -67,7 +67,7 @@ Theorem 3):
   `re_operatorExplicitResidual_eq`.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2607_24830
 
@@ -86,13 +86,13 @@ noncomputable def zeroSumTerm (a : ℝ) (ρ : ℂ) (ξ : ℝ) : ℂ :=
 /-- Definitional unfolding of `zeroSumTerm`. -/
 theorem zeroSumTerm_def (a : ℝ) (ρ : ℂ) (ξ : ℝ) : zeroSumTerm a ρ ξ =
     ((Real.exp (2 * a) : ℝ) : ℂ) ^ (ρ - ((1 / 2 : ℝ) + (ξ : ℂ) * Complex.I)) /
-      (ρ - ((1 / 2 : ℝ) + (ξ : ℂ) * Complex.I)) := rfl
+      (ρ - ((1 / 2 : ℝ) + (ξ : ℂ) * Complex.I)) := by rfl
 
 /-- Pointwise evaluation of `zeroSumTerm`. -/
 @[simp, grind =]
 theorem zeroSumTerm_apply (a : ℝ) (ρ : ℂ) (ξ : ℝ) : zeroSumTerm a ρ ξ =
     ((Real.exp (2 * a) : ℝ) : ℂ) ^ (ρ - ((1 / 2 : ℝ) + (ξ : ℂ) * Complex.I)) /
-      (ρ - ((1 / 2 : ℝ) + (ξ : ℂ) * Complex.I)) := rfl
+      (ρ - ((1 / 2 : ℝ) + (ξ : ℂ) * Complex.I)) := by rfl
 
 /-- Finite zero-residual sum `Z_a(ξ) = ∑ ρ ∈ S, zeroSumTerm a ρ ξ` over a finite set
 `S : Finset ℂ` (used both for finite approximations and injected off-line zero surrogates). -/
@@ -101,12 +101,12 @@ noncomputable def zeroResidual (a : ℝ) (S : Finset ℂ) (ξ : ℝ) : ℂ :=
 
 /-- Definitional unfolding of `zeroResidual`. -/
 theorem zeroResidual_def (a : ℝ) (S : Finset ℂ) (ξ : ℝ) : zeroResidual a S ξ =
-    ∑ ρ ∈ S, zeroSumTerm a ρ ξ := rfl
+    ∑ ρ ∈ S, zeroSumTerm a ρ ξ := by rfl
 
 /-- Pointwise evaluation of `zeroResidual`. -/
 @[simp, grind =]
 theorem zeroResidual_apply (a : ℝ) (S : Finset ℂ) (ξ : ℝ) : zeroResidual a S ξ =
-    ∑ ρ ∈ S, zeroSumTerm a ρ ξ := rfl
+    ∑ ρ ∈ S, zeroSumTerm a ρ ξ := by rfl
 
 /-- Predicate asserting that `ρ : ℂ` is a nontrivial zero of `riemannZeta`. -/
 def IsNontrivialZetaZero (ρ : ℂ) : Prop :=
@@ -158,7 +158,7 @@ noncomputable def zetaZeroCutoffFinset (T : ℝ) : Finset Complex.ZetaZeroIdx :=
 
 /-- Definitional unfolding of `zetaZeroCutoffFinset`. -/
 theorem zetaZeroCutoffFinset_def (T : ℝ) : zetaZeroCutoffFinset T =
-    (Complex.finite_zetaZeroIdx_im_mem_Icc (-T) T).toFinset := rfl
+    (Complex.finite_zetaZeroIdx_im_mem_Icc (-T) T).toFinset := by rfl
 
 /-- Membership characterization for `zetaZeroCutoffFinset`. -/
 @[simp, grind =]
@@ -172,7 +172,7 @@ noncomputable def zetaZeroSupportCutoffFinset (T : ℝ) : Finset Complex.ZetaZer
 
 /-- Definitional unfolding of `zetaZeroSupportCutoffFinset`. -/
 theorem zetaZeroSupportCutoffFinset_def (T : ℝ) : zetaZeroSupportCutoffFinset T =
-    (finite_zetaZeroSupport_im_mem_Icc (-T) T).toFinset := rfl
+    (finite_zetaZeroSupport_im_mem_Icc (-T) T).toFinset := by rfl
 
 /-- Membership characterization for `zetaZeroSupportCutoffFinset`. -/
 @[simp, grind =]
@@ -187,12 +187,12 @@ noncomputable def zeroResidualCutoff (a T ξ : ℝ) : ℂ :=
 
 /-- Definitional unfolding of `zeroResidualCutoff`. -/
 theorem zeroResidualCutoff_def (a T ξ : ℝ) : zeroResidualCutoff a T ξ =
-    ∑ i ∈ zetaZeroCutoffFinset T, zeroSumTerm a (Complex.zetaZeroVal i) ξ := rfl
+    ∑ i ∈ zetaZeroCutoffFinset T, zeroSumTerm a (Complex.zetaZeroVal i) ξ := by rfl
 
 /-- Pointwise evaluation of `zeroResidualCutoff`. -/
 @[simp, grind =]
 theorem zeroResidualCutoff_apply (a T ξ : ℝ) : zeroResidualCutoff a T ξ =
-    ∑ i ∈ zetaZeroCutoffFinset T, zeroSumTerm a (Complex.zetaZeroVal i) ξ := rfl
+    ∑ i ∈ zetaZeroCutoffFinset T, zeroSumTerm a (Complex.zetaZeroVal i) ξ := by rfl
 
 /-- Grouping `zeroResidualCutoff` by distinct zero support points weighted by `zetaZeroMult`. -/
 theorem zeroResidualCutoff_eq_sum_support (a T ξ : ℝ) : zeroResidualCutoff a T ξ =
@@ -216,13 +216,13 @@ noncomputable def zeroDiagonalPlateau (T ξ : ℝ) : ℝ :=
 /-- Definitional unfolding of `zeroDiagonalPlateau`. -/
 theorem zeroDiagonalPlateau_def (T ξ : ℝ) : zeroDiagonalPlateau T ξ =
     ∑ ρ ∈ zetaZeroSupportCutoffFinset T,
-      ((Complex.zetaZeroMult ρ : ℝ) / ((ρ : ℂ).im - ξ)) ^ 2 := rfl
+      ((Complex.zetaZeroMult ρ : ℝ) / ((ρ : ℂ).im - ξ)) ^ 2 := by rfl
 
 /-- Pointwise evaluation of `zeroDiagonalPlateau`. -/
 @[simp, grind =]
 theorem zeroDiagonalPlateau_apply (T ξ : ℝ) : zeroDiagonalPlateau T ξ =
     ∑ ρ ∈ zetaZeroSupportCutoffFinset T,
-      ((Complex.zetaZeroMult ρ : ℝ) / ((ρ : ℂ).im - ξ)) ^ 2 := rfl
+      ((Complex.zetaZeroMult ρ : ℝ) / ((ρ : ℂ).im - ξ)) ^ 2 := by rfl
 
 /-- Full infinite diagonal `L²` plateau `∑'_ρ (m_ρ / (Im ρ - ξ))²` over all nontrivial zeros. -/
 noncomputable def zeroInfinitePlateau (ξ : ℝ) : ℝ :=
@@ -230,7 +230,7 @@ noncomputable def zeroInfinitePlateau (ξ : ℝ) : ℝ :=
 
 /-- Definitional unfolding of `zeroInfinitePlateau`. -/
 theorem zeroInfinitePlateau_def (ξ : ℝ) : zeroInfinitePlateau ξ =
-    ∑' ρ : Complex.ZetaZeroSupport, ((Complex.zetaZeroMult ρ : ℝ) / ((ρ : ℂ).im - ξ)) ^ 2 := rfl
+    ∑' ρ : Complex.ZetaZeroSupport, ((Complex.zetaZeroMult ρ : ℝ) / ((ρ : ℂ).im - ξ)) ^ 2 := by rfl
 
 /-- Cesàro mean square `(1 / A) ∫₀^A ‖Z_{a,T}(ξ)‖² da` of the cutoff zero residual. -/
 noncomputable def cesaroMeanSqCutoff (T ξ A : ℝ) : ℝ :=
@@ -238,12 +238,12 @@ noncomputable def cesaroMeanSqCutoff (T ξ A : ℝ) : ℝ :=
 
 /-- Definitional unfolding of `cesaroMeanSqCutoff`. -/
 theorem cesaroMeanSqCutoff_def (T ξ A : ℝ) : cesaroMeanSqCutoff T ξ A =
-    (1 / A) * ∫ a in (0 : ℝ)..A, ‖zeroResidualCutoff a T ξ‖ ^ 2 := rfl
+    (1 / A) * ∫ a in (0 : ℝ)..A, ‖zeroResidualCutoff a T ξ‖ ^ 2 := by rfl
 
 /-- Pointwise evaluation of `cesaroMeanSqCutoff`. -/
 @[simp, grind =]
 theorem cesaroMeanSqCutoff_apply (T ξ A : ℝ) : cesaroMeanSqCutoff T ξ A =
-    (1 / A) * ∫ a in (0 : ℝ)..A, ‖zeroResidualCutoff a T ξ‖ ^ 2 := rfl
+    (1 / A) * ∫ a in (0 : ℝ)..A, ‖zeroResidualCutoff a T ξ‖ ^ 2 := by rfl
 
 /-- Existence of ordinate-avoiding `ξ` in every nonempty interval `[a, b]` (`a < b`). -/
 theorem exists_mem_Icc_avoid_zetaZeroIm {a b : ℝ} (hab : a < b) :
@@ -1400,7 +1400,7 @@ noncomputable def analyticPNTBackground (a ξ : ℝ) : ℂ :=
 theorem analyticPNTBackground_def (a ξ : ℝ) : analyticPNTBackground a ξ =
     -logDeriv riemannZeta ((1 / 2 : ℝ) + (ξ : ℂ) * Complex.I) +
       ((Real.exp (2 * a) : ℝ) : ℂ) ^ (1 - ((1 / 2 : ℝ) + (ξ : ℂ) * Complex.I)) /
-        (1 - ((1 / 2 : ℝ) + (ξ : ℂ) * Complex.I)) := rfl
+        (1 - ((1 / 2 : ℝ) + (ξ : ℂ) * Complex.I)) := by rfl
 
 /-- Explicit-formula approximant `analyticPNTBackground a ξ - zeroResidualCutoff a T ξ` matching
 `D_X(ξ) = -ζ'/ζ + PNT - ∑_{|Im ρ| ≤ T} X^{ρ-s}/(ρ-s)`. -/
@@ -1409,7 +1409,7 @@ noncomputable def explicitFormulaApprox (a T ξ : ℝ) : ℂ :=
 
 /-- Definitional unfolding of `explicitFormulaApprox`. -/
 theorem explicitFormulaApprox_def (a T ξ : ℝ) : explicitFormulaApprox a T ξ =
-    analyticPNTBackground a ξ - zeroResidualCutoff a T ξ := rfl
+    analyticPNTBackground a ξ - zeroResidualCutoff a T ξ := by rfl
 
 /-- Operator explicit-formula residual obtained by subtracting `analyticPNTBackground a ξ` from the
 critical-line prime symbol `offCriticalPrimeSymbol (exp(2a)) (1/2) ξ`. -/
@@ -1418,7 +1418,7 @@ noncomputable def operatorExplicitResidual (a ξ : ℝ) : ℂ :=
 
 /-- Definitional unfolding of `operatorExplicitResidual`. -/
 theorem operatorExplicitResidual_def (a ξ : ℝ) : operatorExplicitResidual a ξ =
-    offCriticalPrimeSymbol (Real.exp (2 * a)) (1 / 2) ξ - analyticPNTBackground a ξ := rfl
+    offCriticalPrimeSymbol (Real.exp (2 * a)) (1 / 2) ξ - analyticPNTBackground a ξ := by rfl
 
 /-- Identification of `operatorExplicitResidual` with `PrimeSymbolShift.truncDirichletLogDeriv`. -/
 theorem operatorExplicitResidual_eq_truncDirichletLogDeriv (a ξ : ℝ) :

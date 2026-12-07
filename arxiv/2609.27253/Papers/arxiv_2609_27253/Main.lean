@@ -1,7 +1,7 @@
 module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Yibo Gao, Yulin Peng, Hanlin Xu, "Bounded
-   joins of biclosed sets", arXiv:2609.27253, https://arxiv.org/abs/2609.27253v1. Public domain
+   joins of biclosed sets", arXiv:2609.27253, https://arxiv.org/abs/2609.27253v2. Public domain
    dedication under CC0 1.0 (https://creativecommons.org/publicdomain/zero/1.0/), provided
    without warranties (see https://creativecommons.org/publicdomain/zero/1.0/legalcode).
    Modifications: formalized in Lean 4; no endorsement by the original authors is implied. See
@@ -22,7 +22,7 @@ indexed by `B`, acting on `B →₀ ℝ` via `cs.geometricRepresentation` with p
 `cs.posGeometricRoots` (`Φ⁺`) and left root inversion sets `cs.rootInversions w` (`I(w)`).
 Working in full generality without any finiteness hypothesis on `B` or `W`, this module
 establishes the main bounded coclosed reachability theorem and join corollaries of
-`arXiv:2609.27253v1`:
+`arXiv:2609.27253v2`:
 
 1. **Unconditional inversion-set reachability (`reachableSet_rootInversions_eq`,
    `bruhatPreclosure_rootInversions_eq`)**: under standard Lean axioms, for every `w : W`,
@@ -71,7 +71,7 @@ establishes the main bounded coclosed reachability theorem and join corollaries 
 
 ## Source correspondence
 
-`main.tex` (`arXiv:2609.27253v1`):
+`main.tex` (`arXiv:2609.27253v2`):
 
 * Section 1, Theorem 1.2 & Subsection 3.5:
   `main_theorem_of_twoClosure_eq`, `main_theorem`, `existsUnique_main_theorem`,

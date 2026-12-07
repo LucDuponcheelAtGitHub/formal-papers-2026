@@ -3,8 +3,8 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Richard De la cruz, Rakib Mondal, Wladimir
    Neves, "Wave interactions and stability of Riemann solutions for a nonautonomous
-   Chromatography-type system of Langmuir isotherm", arXiv:2607.29029,
-   https://arxiv.org/abs/2607.29029. Original paper copyright (c) 2026 the author(s), licensed
+   Chromatography-type system of Langmuir isotherm", arXiv:2607.29029v1,
+   https://arxiv.org/abs/2607.29029v1. Original paper copyright (c) 2026 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
    statements and proofs translated and formalized in Lean 4; no endorsement by the original
@@ -53,11 +53,10 @@ The unified construction covers all subregimes without gaps:
 
 ## Source correspondence
 
-* `\label{Sect3.1}`, `\label{Sol_Case1}` — Case 1 global solution construction
-  and post-interaction profile.
-* `\label{case2}`,
-  `\label{R_1}` — Case 2 (Subcases 2.1 and 2.2) global solution construction and post-interaction
-  profiles.
+* Section 3 (Case 1) and Case 1 post-interaction solution (`main.tex`, line 367) — Case 1
+  global solution construction and post-interaction profile.
+* Case 2 pre-interaction solution (`main.tex`, line 438), Eq. (19) — Case 2 (Subcases 2.1 and 2.2)
+  global solution construction and post-interaction profiles.
 
 ## Formalization Notes
 

@@ -12,7 +12,6 @@ module
 -/
 
 public import Mathlib.Analysis.InnerProductSpace.PiL2
-public import Mathlib.MeasureTheory.Measure.Prod
 public import Mathlib.Probability.Independence.InfinitePi
 public import Papers.arxiv_2603_26460.Model
 public import TauCeti.Probability.StrongLaw
@@ -24,6 +23,7 @@ import Mathlib.Analysis.Calculus.Deriv.MeanValue
 import Mathlib.Analysis.Calculus.Deriv.Mul
 import Mathlib.Analysis.Calculus.Deriv.Pow
 import Mathlib.Analysis.SpecialFunctions.Log.Deriv
+import Mathlib.MeasureTheory.Measure.Prod
 import Mathlib.Tactic
 import TauCeti.Probability.Distributions.Gaussian.MixedMoments
 import TauCeti.Probability.Distributions.Gaussian.Moments
@@ -52,12 +52,13 @@ large numbers, and almost-sure MLE consistency for `arXiv:2603.26460`.
 
 ## Source correspondence
 
-Corresponds to `arXiv:2603.26460` Appendix A (`lemma:MLE_nonident`, `lemma:conv_nonident`,
-`lemma:MLEs_ident`) and Appendices C--F (MLE convergence and log-likelihood ratio identities).
+Corresponds to `arXiv:2603.26460` Appendix A (Lemmas A.1, A.2, A.4;
+`uai2026-template.tex:476–520, 671–689`) and Appendices C--F (MLE convergence and log-likelihood
+ratio identities).
 
 ## Formalization Notes
 
-- In Appendix F (`\eqref{eq:log_lik_diff1-3}`), the source adds an extra
+- In Appendix F (Eq. (58), `uai2026-template.tex:1095`), the source adds an extra
   `+ (n_N / 2) log(1 - (S_{12}^X)^2 / (S_1^X S_2^X))` term that cancels between `mixMLE1` and
   `mixMLE3`; `mixLogLik_S1_sub_S3_at_MLE` proves the exact identity.
 -/
@@ -320,7 +321,7 @@ theorem obsMLE3Vec_mem_paramDomain2 {x : ℕ → EuclideanSpace ℝ (Fin 2)} {n 
     (hdet : 0 < suffS1X x n * suffS2X x n - (suffS12X x n) ^ 2) :
     obsMLE3Vec x n ∈ paramDomain2 := toVec2_mem_paramDomain2.mpr (obsMLE3_pos hn hdet)
 
-/-- Observational MLE equivalence (`lemma:MLE_nonident`):
+/-- Observational MLE equivalence (Lemma A.1, `uai2026-template.tex:476–484`):
 $\hat{\theta}^2 = \gamma(\hat{\theta}^1)$. -/
 theorem obsMLE2_eq_gamma_obsMLE1 {x : ℕ → EuclideanSpace ℝ (Fin 2)} {n : ℕ} (hn : n ≠ 0)
     (hs1 : suffS1X x n ≠ 0) (hs2 : suffS2X x n ≠ 0) : obsMLE2 x n = gamma (obsMLE1 x n) := by
@@ -995,7 +996,7 @@ theorem integral_sq_intervLaw (S : CausalStructure) (w : ℝ) {τ₁Sq : ℝ} (h
     ∫ z : ℝ, z ^ 2 ∂intervLaw S w τ₁Sq y = τ₁Sq + if S = .S1 then (w * y) ^ 2 else 0 := by
   rw [intervLaw_def, integral_sq_gaussianReal, Real.coe_toNNReal _ hτ₁]; split_ifs <;> ring
 
-/-- Almost-sure strong law for observational sufficient statistics (`lemma:conv_nonident`). -/
+/-- Almost-sure strong law for observational sufficient statistics (Lemma A.2). -/
 theorem ae_tendsto_obsSuffStats (S : CausalStructure) (w : ℝ) {τ₁Sq τ₂Sq : ℝ}
     (hτ₁ : 0 ≤ τ₁Sq) (hτ₂ : 0 ≤ τ₂Sq) :
     ∀ᵐ x ∂obsProductLaw S w τ₁Sq τ₂Sq,

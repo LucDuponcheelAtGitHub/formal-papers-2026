@@ -2,8 +2,8 @@ module
 
 /- Source paper attribution (adapted work): Adapted (AI-generated Lean 4 formalization) from:
 Guillermo Alesandroni, Christopher Chin, and Noah Ripke, "Characterizing Steiner systems via
-Betti numbers of monomial ideals", arXiv:2609.31783v2 (arXiv:2609.31783v2),
-https://arxiv.org/abs/2609.31783v2. Original paper copyright (c) 2026 the authors, licensed
+Betti numbers of monomial ideals", arXiv:2609.31783v1 (arXiv:2609.31783v1),
+https://arxiv.org/abs/2609.31783v1. Original paper copyright (c) 2026 the authors, licensed
 under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
 https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical statements and
 proofs translated and formalized in Lean 4; no endorsement by the original authors is implied.

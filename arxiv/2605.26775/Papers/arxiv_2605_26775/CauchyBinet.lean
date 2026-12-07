@@ -2,8 +2,8 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Darij Grinberg, "The V/L recursion for
-   Macdonald's 7th Variation Schur polynomials", arXiv:2605.26775 (arXiv:2605.26775v1),
-   https://arxiv.org/abs/2605.26775v1. Public domain dedication under CC0 1.0
+   Macdonald's 7th Variation Schur polynomials", arXiv:2605.26775 (arXiv:2605.26775v2),
+   https://arxiv.org/abs/2605.26775v2. Public domain dedication under CC0 1.0
    (https://creativecommons.org/publicdomain/zero/1.0/), provided without warranties (see
    https://creativecommons.org/publicdomain/zero/1.0/legalcode). Modifications: formalized in
    Lean 4; no endorsement by the original authors is implied. See
@@ -20,7 +20,7 @@ import TauCeti.Combinatorics.Young.Diagram
 # Cauchy–Binet Formulas and Determinant Sign Scaling
 
 This module formalizes Appendix A.1 of Darij Grinberg,
-*"The $V/L$ recursion for Macdonald's 7th Variation Schur polynomials"*, `arXiv:2605.26775v1`
+*"The $V/L$ recursion for Macdonald's 7th Variation Schur polynomials"*, `arXiv:2605.26775v2`
 (June 1, 2026; dedicated under CC0 1.0), proved under standard Lean axioms.
 
 Building on `Matrix.det_mul_eq_sum_fin_orderEmb` and `Matrix.det_mul_eq_sum_orderEmb` from
@@ -66,7 +66,7 @@ Building on `Matrix.det_mul_eq_sum_fin_orderEmb` and `Matrix.det_mul_eq_sum_orde
 
 ## Source correspondence
 
-* `mcd7frec.tex` (`arXiv:2605.26775v1`), Appendix A.1:
+* `mcd7frec.tex` (`arXiv:2605.26775v2`), Appendix A.1:
   - `\label{prop.CB1}` -> `Papers.arxiv_2605_26775.det_submatrix_mul_fin`
   - `\label{prop.CB2}` -> `Papers.arxiv_2605_26775.det_submatrix_mul_orderEmb`
   - `\label{prop.CB3}` -> `Papers.arxiv_2605_26775.orderEmbEquivStrictAnti`,

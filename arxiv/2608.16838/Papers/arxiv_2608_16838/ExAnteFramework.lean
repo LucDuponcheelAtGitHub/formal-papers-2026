@@ -48,16 +48,15 @@ Section 4 foundational framework for Aznag, Bowers, Cummings, Hartline, vonAllme
 
 ## Source correspondence
 
-* `arxiv-main.tex`: Section 4 introduction (`\label{def:ex-ante-bounded-sample-estimator}`,
+* `arxiv-main.tex`: Section 4 introduction (`Definition 28` at lines 655–662,
   fixed-sample embedding, and randomized mixtures used in Sections 4.1 and 4.4).
 
 ## Formalization Notes
 
-In `\label{def:ex-ante-bounded-sample-estimator}`, the display equation states
-$\mathbb{E}[T(X)] = k$, whereas the surrounding text and Propositions
-`\label{prop:collision-estimator-is-quad-VoI}` and `\label{prop:better-collision}` use the
-inequality $\mathbb{E}[T(X)] \le k$. We define `IsExAnteBoundedUnbiased` with $\le k$ and also
-provide `IsExactExAnteBoundedUnbiased` with $= k$.
+In `Definition 28` (`arxiv-main.tex:655-662`), the display equation states
+$\mathbb{E}[T(X)] = k$, whereas the surrounding text and Propositions 39 and 41
+(`arxiv-main.tex:801-806,820-825`) use the inequality $\mathbb{E}[T(X)] \le k$. We define
+`IsExAnteBoundedUnbiased` with $\le k$ and also provide `IsExactExAnteBoundedUnbiased` with $= k$.
 -/
 
 noncomputable section
@@ -225,11 +224,11 @@ def ExAnteEstimator.eval (E : ExAnteEstimator n m) (ω : ℕ → Fin n × Fin m)
 
 lemma ExAnteEstimator.eval_def (E : ExAnteEstimator n m) :
     E.eval = fun ω ↦ E.payoff (E.stoppingTime ω) (fun i ↦ ω i.1) :=
-  (rfl)
+  by rfl
 
 lemma ExAnteEstimator.eval_apply (E : ExAnteEstimator n m) (ω : ℕ → Fin n × Fin m) :
     E.eval ω = E.payoff (E.stoppingTime ω) (fun i ↦ ω i.1) :=
-  (rfl)
+  by rfl
 
 lemma ExAnteEstimator.measurable_stoppingTime (E : ExAnteEstimator n m) :
     Measurable E.stoppingTime :=
@@ -261,7 +260,7 @@ def exAnteExpectedSamples (E : ExAnteEstimator n m) (F : PMF (Fin n × Fin m)) :
 
 lemma exAnteExpectedSamples_def (E : ExAnteEstimator n m) (F : PMF (Fin n × Fin m)) :
     exAnteExpectedSamples E F = ∫ ω, (E.stoppingTime ω : ℝ) ∂iidStreamMeasure F :=
-  (rfl)
+  by rfl
 
 /-- Extended nonnegative expected number of samples drawn by `E` under `F`. -/
 def exAnteExpectedSamplesENNReal (E : ExAnteEstimator n m) (F : PMF (Fin n × Fin m)) : ℝ≥0∞ :=
@@ -269,11 +268,11 @@ def exAnteExpectedSamplesENNReal (E : ExAnteEstimator n m) (F : PMF (Fin n × Fi
 
 lemma exAnteExpectedSamplesENNReal_def (E : ExAnteEstimator n m) (F : PMF (Fin n × Fin m)) :
     exAnteExpectedSamplesENNReal E F = ∫⁻ ω, (E.stoppingTime ω : ℝ≥0∞) ∂iidStreamMeasure F :=
-  (rfl)
+  by rfl
 
 lemma exAnteExpectedSamples_nonneg (E : ExAnteEstimator n m) (F : PMF (Fin n × Fin m)) :
     0 ≤ exAnteExpectedSamples E F := by
-  rw [exAnteExpectedSamples_def]
+  rw [exAnteExpectedSamples_def E F]
   exact integral_nonneg fun _ ↦ Nat.cast_nonneg _
 
 lemma exAnteExpectedSamples_eq_toReal (E : ExAnteEstimator n m) (F : PMF (Fin n × Fin m)) :
@@ -345,7 +344,7 @@ def exAnteExpectation (E : ExAnteEstimator n m) (F : PMF (Fin n × Fin m)) : ℝ
 
 lemma exAnteExpectation_def (E : ExAnteEstimator n m) (F : PMF (Fin n × Fin m)) :
     exAnteExpectation E F = ∫ ω, E.eval ω ∂iidStreamMeasure F :=
-  (rfl)
+  by rfl
 
 /-- Level-set `tsum` decomposition of `exAnteExpectation` over the stopping time values. -/
 theorem exAnteExpectation_eq_tsum (E : ExAnteEstimator n m) (F : PMF (Fin n × Fin m))
@@ -376,11 +375,11 @@ def exAnteVariance (E : ExAnteEstimator n m) (F : PMF (Fin n × Fin m)) : ℝ :=
 
 lemma exAnteVariance_def (E : ExAnteEstimator n m) (F : PMF (Fin n × Fin m)) :
     exAnteVariance E F = ∫ ω, (E.eval ω - exAnteExpectation E F) ^ 2 ∂iidStreamMeasure F :=
-  (rfl)
+  by rfl
 
 lemma exAnteVariance_nonneg (E : ExAnteEstimator n m) (F : PMF (Fin n × Fin m)) :
     0 ≤ exAnteVariance E F := by
-  rw [exAnteVariance_def]
+  rw [exAnteVariance_def E F]
   exact integral_nonneg fun _ ↦ sq_nonneg _
 
 /-- Standard `Var(X) = E[X²] - (E[X])²` identity for square-integrable ex-ante estimators. -/
@@ -405,7 +404,7 @@ theorem exAnteVariance_eq_sub_sq (E : ExAnteEstimator n m) (F : PMF (Fin n × Fi
     (∫ ω, (E.eval ω) ^ 2 ∂iidStreamMeasure F) - μ ^ 2
   ring
 
-/-- An ex-ante `k`-sample unbiased estimator of `G` (`\label{def:ex-ante-bounded-sample-estimator}`,
+/-- An ex-ante `k`-sample unbiased estimator of `G` (`Definition 28`, `arxiv-main.tex:655-662`,
 inequality form `E[T] ≤ k`). -/
 def IsExAnteBoundedUnbiased (E : ExAnteEstimator n m) (k : ℝ)
     (G : PMF (Fin n × Fin m) → ℝ) : Prop :=
@@ -423,9 +422,9 @@ lemma isExAnteBoundedUnbiased_iff (E : ExAnteEstimator n m) (k : ℝ)
         Integrable (fun ω ↦ (E.stoppingTime ω : ℝ)) (iidStreamMeasure F) ∧
         exAnteExpectation E F = G F ∧
         exAnteExpectedSamples E F ≤ k :=
-  Iff.rfl
+  by rfl
 
-/-- Exact-equality form (`E[T] = k`) of `\label{def:ex-ante-bounded-sample-estimator}`. -/
+/-- Exact-equality form (`E[T] = k`) of `Definition 28` (`arxiv-main.tex:655-662`). -/
 def IsExactExAnteBoundedUnbiased (E : ExAnteEstimator n m) (k : ℝ)
     (G : PMF (Fin n × Fin m) → ℝ) : Prop :=
   ∀ F : PMF (Fin n × Fin m),
@@ -442,7 +441,7 @@ lemma isExactExAnteBoundedUnbiased_iff (E : ExAnteEstimator n m) (k : ℝ)
         Integrable (fun ω ↦ (E.stoppingTime ω : ℝ)) (iidStreamMeasure F) ∧
         exAnteExpectation E F = G F ∧
         exAnteExpectedSamples E F = k :=
-  Iff.rfl
+  by rfl
 
 lemma IsExactExAnteBoundedUnbiased.toBounded {E : ExAnteEstimator n m} {k : ℝ}
     {G : PMF (Fin n × Fin m) → ℝ} (h : IsExactExAnteBoundedUnbiased E k G) :
@@ -552,7 +551,7 @@ lemma randExAnteExpectedSamples_def {Ω : Type*} [MeasurableSpace Ω]
     (R : RandExAnteEstimator n m Ω) (F : PMF (Fin n × Fin m)) :
     randExAnteExpectedSamples R F =
       ∫ p, ((R.estimator p.1).stoppingTime p.2 : ℝ) ∂(R.coin.prod (iidStreamMeasure F)) :=
-  (rfl)
+  by rfl
 
 /-- Expected payoff of a randomized ex-ante estimator under `F`. -/
 def randExAnteExpectation {Ω : Type*} [MeasurableSpace Ω]
@@ -563,7 +562,7 @@ lemma randExAnteExpectation_def {Ω : Type*} [MeasurableSpace Ω]
     (R : RandExAnteEstimator n m Ω) (F : PMF (Fin n × Fin m)) :
     randExAnteExpectation R F =
       ∫ p, (R.estimator p.1).eval p.2 ∂(R.coin.prod (iidStreamMeasure F)) :=
-  (rfl)
+  by rfl
 
 /-- Variance of the payoff of a randomized ex-ante estimator under `F`. -/
 def randExAnteVariance {Ω : Type*} [MeasurableSpace Ω]
@@ -576,12 +575,12 @@ lemma randExAnteVariance_def {Ω : Type*} [MeasurableSpace Ω]
     randExAnteVariance R F =
       ∫ p, ((R.estimator p.1).eval p.2 - randExAnteExpectation R F) ^ 2
         ∂(R.coin.prod (iidStreamMeasure F)) :=
-  (rfl)
+  by rfl
 
 lemma randExAnteVariance_nonneg {Ω : Type*} [MeasurableSpace Ω]
     (R : RandExAnteEstimator n m Ω) (F : PMF (Fin n × Fin m)) :
     0 ≤ randExAnteVariance R F := by
-  rw [randExAnteVariance_def]
+  rw [randExAnteVariance_def R F]
   exact integral_nonneg fun _ ↦ sq_nonneg _
 
 /-- Predicate for a randomized ex-ante `k`-sample unbiased estimator of `G`. -/
@@ -603,7 +602,7 @@ lemma isRandExAnteBoundedUnbiased_iff {Ω : Type*} [MeasurableSpace Ω]
           (R.coin.prod (iidStreamMeasure F)) ∧
         randExAnteExpectation R F = G F ∧
         randExAnteExpectedSamples R F ≤ k :=
-  Iff.rfl
+  by rfl
 
 /-- Conditional Fubini formula for expected sample count of a randomized ex-ante estimator. -/
 theorem randExAnteExpectedSamples_eq_integral {Ω : Type*} [MeasurableSpace Ω]
@@ -612,7 +611,7 @@ theorem randExAnteExpectedSamples_eq_integral {Ω : Type*} [MeasurableSpace Ω]
       (R.coin.prod (iidStreamMeasure F))) :
     randExAnteExpectedSamples R F =
       ∫ a, exAnteExpectedSamples (R.estimator a) F ∂R.coin := by
-  rw [randExAnteExpectedSamples_def, integral_prod _ hint]
+  rw [randExAnteExpectedSamples_def R F, integral_prod _ hint]
   rfl
 
 /-- Conditional Fubini formula for expected payoff of a randomized ex-ante estimator. -/
@@ -622,7 +621,7 @@ theorem randExAnteExpectation_eq_integral {Ω : Type*} [MeasurableSpace Ω]
       (R.coin.prod (iidStreamMeasure F))) :
     randExAnteExpectation R F =
       ∫ a, exAnteExpectation (R.estimator a) F ∂R.coin := by
-  rw [randExAnteExpectation_def, integral_prod _ hint]
+  rw [randExAnteExpectation_def R F, integral_prod _ hint]
   rfl
 
 /-- Conditional Fubini formula for variance of a randomized ex-ante estimator. -/
@@ -633,7 +632,7 @@ theorem randExAnteVariance_eq_integral {Ω : Type*} [MeasurableSpace Ω]
     randExAnteVariance R F =
       ∫ a, (∫ ω, ((R.estimator a).eval ω - randExAnteExpectation R F) ^ 2
         ∂iidStreamMeasure F) ∂R.coin := by
-  rw [randExAnteVariance_def, integral_prod _ hint]
+  rw [randExAnteVariance_def R F, integral_prod _ hint]
 
 /-- Embed a deterministic `ExAnteEstimator` as a `RandExAnteEstimator` on `PUnit`. -/
 def ExAnteEstimator.toRand (E : ExAnteEstimator n m) : RandExAnteEstimator n m PUnit where

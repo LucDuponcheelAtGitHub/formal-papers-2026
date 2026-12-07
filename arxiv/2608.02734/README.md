@@ -1,5 +1,7 @@
 # Improved Constant Factors for Qubitized Hamiltonian Simulation
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 This package formalizes Matthew Pocrnic and Danial Motlagh, *Improved constant factors for qubitized Hamiltonian simulation* (`arXiv:2608.02734v1`), in Lean 4 (`v4.36.0`) strictly under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`) with zero megatheorems and zero `sorry`s.
 
 All five compiled statements of `arXiv:2608.02734v1`—Theorems 1–2 and Lemmas 3–5—are proved end-to-end from first principles on Mathlib carriers, including self-contained proofs of the Jacobi–Anger Chebyshev expansion, Watson's and Kapteyn's Bessel-function inequalities via Debye's steepest-descent contour, the sharp degree-$d$ Abel-summation remainder bound, the Fejér–Riesz spectral factorization theorem, universal $U(4)$ matrix-polynomial factorization, and the $H$-independent $(d+2)$-query generalized quantum signal processing (GQSP) block-encoding circuit. Two mild side conditions identified during formalization (the logarithmic positivity domain `1 < thetaLoArg τ ε` for Lemma 5 / Theorem 2, and separating the ceiling offset from the $\tilde{O}(\tau^{-1/3})$ expansion in Theorem 1) are documented with compiling Lean witnesses in `## Formalization Notes` below.

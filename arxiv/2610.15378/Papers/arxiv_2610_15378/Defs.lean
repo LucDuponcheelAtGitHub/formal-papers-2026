@@ -2,8 +2,8 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Rupert L. Frank and Paata Ivanisvili,
-   "The sharp constant in the Chang--Marshall inequality", arXiv:2610.15378 (v1),
-   https://arxiv.org/abs/2610.15378v1. Original paper copyright (c) 2026 Rupert L. Frank and
+   "The sharp constant in the Chang--Marshall inequality", arXiv:2610.15378 (v2),
+   https://arxiv.org/abs/2610.15378v2. Original paper copyright (c) 2026 Rupert L. Frank and
    Paata Ivanisvili, licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/),
    provided without warranties (see Section 5 of
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -28,7 +28,7 @@ Core analytic definitions, Taylor-coefficient identities, vanishing-order factor
 normalized Dirichlet energy/integral and Parseval representation, Fatou radial boundary limits,
 the Chang--Marshall boundary exponential functional, and normalized radial dilations on the unit
 disk `Metric.ball (0 : ℂ) 1` for the formalization of Rupert L. Frank and Paata Ivanisvili,
-*The sharp constant in the Chang--Marshall inequality* (`arXiv:2610.15378v1`).
+*The sharp constant in the Chang--Marshall inequality* (`arXiv:2610.15378v2`).
 
 ## Main declarations
 

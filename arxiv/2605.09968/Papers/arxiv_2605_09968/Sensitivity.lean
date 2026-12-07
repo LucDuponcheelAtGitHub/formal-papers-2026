@@ -2,8 +2,8 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Debashis Guha, "Consolidation-Expansion
-   Operator Mechanics:A Unified Framework for Adaptive Learning", arXiv:2605.09968 (v1),
-   https://arxiv.org/abs/2605.09968v1. Original paper copyright (c) 2026 the author(s), licensed
+   Operator Mechanics:A Unified Framework for Adaptive Learning", arXiv:2605.09968 (v2),
+   https://arxiv.org/abs/2605.09968v2. Original paper copyright (c) 2026 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
    statements and proofs translated and formalized in Lean 4; no endorsement by the original
@@ -31,7 +31,7 @@ import Mathlib.Tactic.Ring
 
 This module formalizes Sections 4.2 and 4.3 of Debashis Guha's preprint
 *"Consolidation-Expansion Operator Mechanics: A Unified Framework for Adaptive Learning"*
-(`arXiv:2605.09968v1`), inside `namespace Papers.arxiv_2605_09968`.
+(`arXiv:2605.09968v2`), inside `namespace Papers.arxiv_2605_09968`.
 
 ## Main declarations
 
@@ -58,7 +58,7 @@ This module formalizes Sections 4.2 and 4.3 of Debashis Guha's preprint
 
 ## Source correspondence
 
-- `opmech_foundations.tex` (`arXiv:2605.09968v1`):
+- `opmech_foundations.tex` (`arXiv:2605.09968v2`):
   - Section 4.2 (`sec:local_nondeg`), Proposition `prop:local_nondeg` and Remark
     `rem:second_moment`: `commutatorJacobian`, `expectedCommutatorJacobian`,
     `local_orderGap_sensitivity_subspace`, `local_orderGap_sensitivity`,

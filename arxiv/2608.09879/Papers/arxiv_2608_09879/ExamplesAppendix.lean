@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Sebastian M. Cioabă, Abhay Jayarajan, M.
    Rajesh Kannan, Rahul Roy, "Maximizing the algebraic connectivity of graphs of given order and
-   size: a proof of a conjecture of Kolokolnikov", arXiv:2608.09879 (v1),
+   size: a proof of a conjecture of Kolokolnikov", arXiv:2608.09879 (v2),
    https://arxiv.org/abs/2608.09879. Original paper copyright (c) 2026 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -16,10 +16,10 @@ public import Papers.arxiv_2608_09879.MatrixInertia
 public import TauCeti.LinearAlgebra.Matrix.LDU
 
 /-!
-# Non-Uniqueness Maximizer Examples and the $b = 3$ Counterexample (`arXiv:2608.09879v1`)
+# Non-Uniqueness Maximizer Examples and the $b = 3$ Counterexample (`arXiv:2608.09879v2`)
 
 This module formalizes the extremal non-uniqueness examples from the final remarks and the
-complete $b = 3$ counterexample from the appendix of `arXiv:2608.09879v1`:
+complete $b = 3$ counterexample from the appendix of `arXiv:2608.09879v2`:
 
 1. **Non-uniqueness of $K_{2, n - 2}$ at $n = 8, 10$**:
    - The $3$-dimensional binary cube $Q_3$ (`binaryCube3`) on $8$ vertices has $12 = 2(8 - 2)$

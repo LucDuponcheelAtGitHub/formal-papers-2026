@@ -20,7 +20,7 @@ Formalization of Section 6 of Amitayu Banerjee, J. Geetha, and K. Somasundaram,
 *Adjacent vertex distinguishing total chromatic number of graph products* (`arXiv:2609.03411`),
 staged in `AVD_total_coloring_of_Product.tex`.
 
-Using `Δ(G ▷_o H) = max (Δ(G) + deg_H(o)) Δ(H)` (`SimpleGraph.maxDegree_combProd`; line 979 of
+Using `Δ(G ▷_o H) = max (Δ(G) + deg_H(o)) Δ(H)` (`maxDegree_combProd`; line 979 of
 the source displays an extra `Δ(G) + Δ(H)` term, while Cases (I)–(II) use the true value), we
 unify Cases (I)–(II) over `Fin (Δ(G) + 2) ⊕ (Fin (deg_H(o) + 1) ⊕ Fin (Δ(G ▷_o H) - (Δ(G) +
 deg_H(o))))`: `combProdColoring` glues `fG` on `G` with recolored fiber colorings `fH v` of `H`
@@ -31,31 +31,31 @@ while an AVD `fG` removes the order bound (Theorem 6.2). `combProdUniqueLeftIso`
 
 ## Main declarations
 
-- **Construction & Claim 5**: `SimpleGraph.combProdUniqueLeftIso`,
-  `SimpleGraph.combProdEdgeColor`, `SimpleGraph.combProdColoringFun`,
-  `SimpleGraph.combProdColoringFun_valid`, `SimpleGraph.combProdColoring`,
-  `SimpleGraph.claim5_combProd_avd_total_coloring`.
-- **Main theorems**: `SimpleGraph.satisfiesAvdTotalColoringConjecture_combProd_of_card_le`,
-  `SimpleGraph.satisfiesAvdTotalColoringConjecture_combProd_of_connected`,
-  `SimpleGraph.satisfiesAvdTotalColoringConjecture_combProd`,
-  `SimpleGraph.IsAvdTotalType.satisfiesAvdTotalColoringConjecture_combProd`.
+- **Construction & Claim 5**: `combProdUniqueLeftIso`, `combProdEdgeColor`, `combProdColoringFun`,
+  `combProdColoringFun_valid`, `combProdColoring`, `claim5_combProd_avd_total_coloring`.
+- **Main theorems**: `satisfiesAvdTotalColoringConjecture_combProd_of_card_le`,
+  `satisfiesAvdTotalColoringConjecture_combProd_of_connected`,
+  `satisfiesAvdTotalColoringConjecture_combProd`,
+  `IsAvdTotalType.satisfiesAvdTotalColoringConjecture_combProd`.
 - **Concrete witnesses ($K_2 \triangleright_0 K_2$ and $C_4 \triangleright_0 K_2$)**:
-  `SimpleGraph.satisfiesAvdTotalColoringConjecture_top_fin_two_combProd`,
-  `SimpleGraph.isAvdTotalType_completeBipartite_fin_two`,
-  `SimpleGraph.satisfiesAvdTotalColoringConjecture_c4_combProd_k2`.
+  `satisfiesAvdTotalColoringConjecture_top_fin_two_combProd`,
+  `isAvdTotalType_completeBipartite_fin_two`,
+  `satisfiesAvdTotalColoringConjecture_c4_combProd_k2`.
 
 ## Source correspondence
 
 - `AVD_total_coloring_of_Product.tex`, Section 6 (lines 970–1188):
-  - `\label{Theorem 6.1}`: `SimpleGraph.satisfiesAvdTotalColoringConjecture_combProd_of_card_le`,
-    `SimpleGraph.satisfiesAvdTotalColoringConjecture_combProd_of_connected`.
-  - `\label{Claim 5}`: `SimpleGraph.combProdColoringFun_valid`, `SimpleGraph.combProdColoring`,
-    `SimpleGraph.claim5_combProd_avd_total_coloring`.
-  - `\label{Theorem 6.2}`: `SimpleGraph.satisfiesAvdTotalColoringConjecture_combProd`,
-    `SimpleGraph.IsAvdTotalType.satisfiesAvdTotalColoringConjecture_combProd`.
+  - Theorem 6.1 (`AVD_total_coloring_of_Product.tex:972-976`):
+    `satisfiesAvdTotalColoringConjecture_combProd_of_card_le`,
+    `satisfiesAvdTotalColoringConjecture_combProd_of_connected`.
+  - Claim 5 (`AVD_total_coloring_of_Product.tex:1110-1138`): `combProdColoringFun_valid`,
+    `combProdColoring`, `claim5_combProd_avd_total_coloring`.
+  - Theorem 6.2 (`AVD_total_coloring_of_Product.tex:1155-1157`):
+    `satisfiesAvdTotalColoringConjecture_combProd`,
+    `IsAvdTotalType.satisfiesAvdTotalColoringConjecture_combProd`.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2609_03411
 
@@ -68,7 +68,7 @@ section Construction
 variable {V W α β : Type*} {G : SimpleGraph V} {H : SimpleGraph W}
 
 /-- When `V` has a unique vertex, the comb product `G.combProd H o` is isomorphic to `H`. -/
-def combProdUniqueLeftIso [Unique V] (G : SimpleGraph V) (H : SimpleGraph W) (o : W) :
+@[expose] def combProdUniqueLeftIso [Unique V] (G : SimpleGraph V) (H : SimpleGraph W) (o : W) :
     combProd G H o ≃g H where
   toFun x := x.2
   invFun w := (default, w)
@@ -96,7 +96,7 @@ lemma combProd_adj_fiber_of_eq {o : W} {x y : V × W} (hxy : (combProd G H o).Ad
 
 /-- Color assignment on an ordered adjacent pair `(x, y)` in `G.combProd H o`: fiber edges in `H_v`
 receive `fH v`, while spine edges along `G` receive `Sum.inl (fG _)`. -/
-def combProdEdgeColor [DecidableEq V] (o : W) (fG : G.totalGraph.Coloring α)
+@[expose] def combProdEdgeColor [DecidableEq V] (o : W) (fG : G.totalGraph.Coloring α)
     (fH : V → H.totalGraph.Coloring (α ⊕ β)) (x y : V × W) (hxy : (combProd G H o).Adj x y) :
     α ⊕ β :=
   if hx : x.1 = y.1 then fH x.1 (Sum.inr ⟨s(x.2, y.2), combProd_adj_fiber_of_eq hxy hx⟩)
@@ -122,7 +122,7 @@ lemma combProdEdgeColor_symm [DecidableEq V] (o : W) (fG : G.totalGraph.Coloring
     exact congrArg (fun e ↦ Sum.inl (fG (Sum.inr e))) (Subtype.ext Sym2.eq_swap)
 
 /-- Underlying color assignment on `(V × W) ⊕ (G.combProd H o).edgeSet` into `α ⊕ β`. -/
-def combProdColoringFun [DecidableEq V] (o : W) (fG : G.totalGraph.Coloring α)
+@[expose] def combProdColoringFun [DecidableEq V] (o : W) (fG : G.totalGraph.Coloring α)
     (fH : V → H.totalGraph.Coloring (α ⊕ β)) : (V × W) ⊕ (combProd G H o).edgeSet → α ⊕ β
   | Sum.inl x => fH x.1 (Sum.inl x.2)
   | Sum.inr e => EdgeLabeling.mk (combProdEdgeColor o fG fH) (combProdEdgeColor_symm o fG fH) e
@@ -234,7 +234,7 @@ theorem combProdColoringFun_valid [DecidableEq V] (o : W) (fG : G.totalGraph.Col
 
 /-- Proper total coloring of `G.combProd H o` with palette `α ⊕ β`, gluing a total coloring `fG`
 of `G` with fiber total colorings `fH v` of `H`. -/
-def combProdColoring [DecidableEq V] (o : W) (fG : G.totalGraph.Coloring α)
+@[expose] def combProdColoring [DecidableEq V] (o : W) (fG : G.totalGraph.Coloring α)
     (fH : V → H.totalGraph.Coloring (α ⊕ β))
     (h_agree : ∀ v, fH v (Sum.inl o) = Sum.inl (fG (Sum.inl v)))
     (h_edges : ∀ v (e : H.edgeSet), o ∈ (e : Sym2 W) → ∃ b : β, fH v (Sum.inr e) = Sum.inr b) :

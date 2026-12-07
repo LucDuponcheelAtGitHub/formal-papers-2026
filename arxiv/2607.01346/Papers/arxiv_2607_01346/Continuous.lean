@@ -3,8 +3,8 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Caleb A. Shaw, Dmitriy Y. Anistratov,
    "Hybrid Two-Level Transport Method with Solution Decomposition in Macro and Micro
-   Components", arXiv:2607.01346, https://arxiv.org/abs/2607.01346. Original paper copyright (c)
-   2026 the author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/),
+   Components", arXiv:2607.01346v2, https://arxiv.org/abs/2607.01346. Original paper copyright
+   (c) 2026 the author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/),
    provided without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
    Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
    endorsement by the original authors is implied. See README.md.
@@ -27,7 +27,7 @@ import Mathlib.Tactic.Ring
 # Continuous 1D Slab Micro-Macro Transport (MMT) System
 
 This module formalizes Section 2 of Shaw and Anistratov (*Hybrid Two-Level Transport Method with
-Solution Decomposition in Macro and Micro Components*, `arXiv:2607.01346`, `2026-08-06`): the
+Solution Decomposition in Macro and Micro Components*, `arXiv:2607.01346v2`, `2026-08-07`): the
 continuous 1D monoenergetic slab transport problem, the $P_1$ macro-micro decomposition, exact
 Eddington and boundary closure factors, the two-level continuous MMT system, exact equivalence
 theorems between the continuous transport problem and the continuous MMT system, and an explicit
@@ -58,26 +58,29 @@ positive uniform slab witness.
 
 ## Source correspondence
 
-Labels refer to `Shaw-Anistratov-HTLT-method-MM-decomposition-2026-arXiv.tex` in
-`arXiv:2607.01346` (`arXiv:2607.01346`, Section 2):
-- `\label{eqn:transport}`, `\label{t-eq-bcs}`: `IsSlabTransportSolution`.
-- `\label{psi-decomp}`, `\label{Psi}`: `macroP1`, `scalarFlux_macroP1`, `particleCurrent_macroP1`.
-- `\label{eq-d-psi}`, `\label{Q-Psi}`:
-  `microSource`, `microSource_eq_macroP1`, and the micro problem components of
-  `IsSlabMMTSolution`.
-- `\label{loqd-eqs}`, `\label{loqd-bcs}`:
-  `inflowFluxPos`, `inflowFluxNeg`, `inflowCurrentPos`, `inflowCurrentNeg`, and the LOQD
-  components of `IsSlabMMTSolution`.
-- `\label{qdf}`, `\label{bcf}`: `eddingtonFactor`, `leftBoundaryFactor`, `rightBoundaryFactor`.
+Equation numbers refer to `Shaw-Anistratov-HTLT-method-MM-decomposition-2026-arXiv-v2.tex`
+(`arXiv:2607.01346v2`, Section 2, lines 92--197):
+- Eqs. (1)--(2) (lines 96--102): `IsSlabTransportSolution`.
+- Eqs. (3)--(4), (8) (lines 110--119, 138--140): `macroP1`, `scalarFlux_macroP1`,
+  `particleCurrent_macroP1`.
+- Eqs. (5)--(7), (9) (lines 122--135, 145--147): `microSource`, `microSource_eq_macroP1`, and
+  the micro problem components of `IsSlabMMTSolution`.
+- Eqs. (10a)--(12) (lines 155--174): `inflowFluxPos`, `inflowFluxNeg`, `inflowCurrentPos`,
+  `inflowCurrentNeg`, and the LOQD components of `IsSlabMMTSolution`.
+- Eqs. (13)--(14b) (lines 177--189): `eddingtonFactor`, `leftBoundaryFactor`,
+  `rightBoundaryFactor`.
 - Equivalence of Section 2 formulation: `isSlabMMTSolution_of_isSlabTransportSolution`,
   `microMoments_eq_zero_of_isSlabMMTSolution`, `isSlabTransportSolution_of_isSlabMMTSolution`.
 
 ## Formalization Notes
 
-None.
+Section 2 equivalence is formulated for classical $C^1$-in-$x$ solutions on $[0, X]$; note that
+`microMoments_eq_zero_of_isSlabMMTSolution` and `isSlabTransportSolution_of_isSlabMMTSolution`
+only require pointwise positivity $\Sigma_t(x) > 0$ without assuming continuity of $\Sigma_t$.
+Piecewise-constant heterogeneous media are handled cellwise in Sections 3 and 4.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2607_01346
 
@@ -87,35 +90,35 @@ open scoped Topology
 /-! ### Angular and Half-Range Moments -/
 
 /-- Zeroth angular moment (scalar flux) $\phi(x) = \int_{-1}^1 \psi(x, \mu)\,\mathrm{d}\mu$. -/
-noncomputable def scalarFlux (ψ : ℝ → ℝ → ℝ) (x : ℝ) : ℝ :=
+@[expose] noncomputable def scalarFlux (ψ : ℝ → ℝ → ℝ) (x : ℝ) : ℝ :=
   ∫ μ in (-1 : ℝ)..1, ψ x μ
 
 /-- First angular moment (particle current)
 $J(x) = \int_{-1}^1 \mu\,\psi(x, \mu)\,\mathrm{d}\mu$. -/
-noncomputable def particleCurrent (ψ : ℝ → ℝ → ℝ) (x : ℝ) : ℝ :=
+@[expose] noncomputable def particleCurrent (ψ : ℝ → ℝ → ℝ) (x : ℝ) : ℝ :=
   ∫ μ in (-1 : ℝ)..1, μ * ψ x μ
 
 /-- Second angular moment $\int_{-1}^1 \mu^2\,\psi(x, \mu)\,\mathrm{d}\mu$. -/
-noncomputable def secondMoment (ψ : ℝ → ℝ → ℝ) (x : ℝ) : ℝ :=
+@[expose] noncomputable def secondMoment (ψ : ℝ → ℝ → ℝ) (x : ℝ) : ℝ :=
   ∫ μ in (-1 : ℝ)..1, μ ^ 2 * ψ x μ
 
 /-- Left incoming half-range flux $\phi_{in}^+ = \int_0^1 \psi_{in}^+(\mu)\,\mathrm{d}\mu$. -/
-noncomputable def inflowFluxPos (ψInPos : ℝ → ℝ) : ℝ :=
+@[expose] noncomputable def inflowFluxPos (ψInPos : ℝ → ℝ) : ℝ :=
   ∫ μ in (0 : ℝ)..1, ψInPos μ
 
 /-- Right incoming half-range flux
 $\phi_{in}^- = \int_{-1}^0 \psi_{in}^-(\mu)\,\mathrm{d}\mu$. -/
-noncomputable def inflowFluxNeg (ψInNeg : ℝ → ℝ) : ℝ :=
+@[expose] noncomputable def inflowFluxNeg (ψInNeg : ℝ → ℝ) : ℝ :=
   ∫ μ in (-1 : ℝ)..0, ψInNeg μ
 
 /-- Left incoming half-range current
 $J_{in}^+ = \int_0^1 \mu\,\psi_{in}^+(\mu)\,\mathrm{d}\mu$. -/
-noncomputable def inflowCurrentPos (ψInPos : ℝ → ℝ) : ℝ :=
+@[expose] noncomputable def inflowCurrentPos (ψInPos : ℝ → ℝ) : ℝ :=
   ∫ μ in (0 : ℝ)..1, μ * ψInPos μ
 
 /-- Right incoming half-range current
 $J_{in}^- = \int_{-1}^0 \mu\,\psi_{in}^-(\mu)\,\mathrm{d}\mu$. -/
-noncomputable def inflowCurrentNeg (ψInNeg : ℝ → ℝ) : ℝ :=
+@[expose] noncomputable def inflowCurrentNeg (ψInNeg : ℝ → ℝ) : ℝ :=
   ∫ μ in (-1 : ℝ)..0, μ * ψInNeg μ
 
 /-- Unfolding lemma for `scalarFlux`. -/
@@ -223,7 +226,7 @@ theorem secondMoment_add {ψ₁ ψ₂ : ℝ → ℝ → ℝ} {x : ℝ}
 /-! ### Macro $P_1$ Component and Micro Source -/
 
 /-- The $P_1$ macro component $\Psi(x, \mu) = \frac{1}{2}(\phi(x) + 3\mu J(x))$. -/
-noncomputable def macroP1 (φ J : ℝ → ℝ) (x μ : ℝ) : ℝ :=
+@[expose] noncomputable def macroP1 (φ J : ℝ → ℝ) (x μ : ℝ) : ℝ :=
   (1 / 2 : ℝ) * (φ x + 3 * μ * J x)
 
 /-- Unfolding lemma for `macroP1`. -/
@@ -231,7 +234,7 @@ theorem macroP1_def (φ J : ℝ → ℝ) (x μ : ℝ) :
     macroP1 φ J x μ = (1 / 2 : ℝ) * (φ x + 3 * μ * J x) := rfl
 
 /-- The micro transport equation source term $Q_\Psi(x, \mu)$. -/
-noncomputable def microSource (sigmaT sigmaS q φ J φ' J' : ℝ → ℝ) (x μ : ℝ) : ℝ :=
+@[expose] noncomputable def microSource (sigmaT sigmaS q φ J φ' J' : ℝ → ℝ) (x μ : ℝ) : ℝ :=
   (1 / 2 : ℝ) *
     (sigmaS x * φ x + q x - μ * (φ' x + 3 * μ * J' x) - sigmaT x * (φ x + 3 * μ * J x))
 
@@ -349,15 +352,15 @@ theorem integral_mul_microSource (sigmaT sigmaS q φ J φ' J' : ℝ → ℝ) (x 
 /-! ### Exact Eddington and Boundary Closures -/
 
 /-- Exact quasidiffusion (Eddington) factor $E(x)$ for an angular flux $\psi$. -/
-noncomputable def eddingtonFactor (ψ : ℝ → ℝ → ℝ) (x : ℝ) : ℝ :=
+@[expose] noncomputable def eddingtonFactor (ψ : ℝ → ℝ → ℝ) (x : ℝ) : ℝ :=
   secondMoment ψ x / scalarFlux ψ x
 
 /-- Exact left half-range boundary closure factor $C_L$ at $x = 0$. -/
-noncomputable def leftBoundaryFactor (ψ : ℝ → ℝ → ℝ) : ℝ :=
+@[expose] noncomputable def leftBoundaryFactor (ψ : ℝ → ℝ → ℝ) : ℝ :=
   (∫ μ in (-1 : ℝ)..0, μ * ψ 0 μ) / (∫ μ in (-1 : ℝ)..0, ψ 0 μ)
 
 /-- Exact right half-range boundary closure factor $C_R$ at $x = X$. -/
-noncomputable def rightBoundaryFactor (ψ : ℝ → ℝ → ℝ) (X : ℝ) : ℝ :=
+@[expose] noncomputable def rightBoundaryFactor (ψ : ℝ → ℝ → ℝ) (X : ℝ) : ℝ :=
   (∫ μ in (0 : ℝ)..1, μ * ψ X μ) / (∫ μ in (0 : ℝ)..1, ψ X μ)
 
 /-- Unfolding lemma for `eddingtonFactor`. -/
@@ -600,7 +603,7 @@ theorem rightBoundaryFactor_isotropic {φ : ℝ → ℝ} {X : ℝ} (hφ : φ X �
 /-- Classical solution predicate for the steady-state monoenergetic 1D slab transport problem on
 $[0, X] \times [-1, 1]$ with prescribed incoming boundary fluxes $\psi_{in}^+$ ($\mu \in (0, 1]$)
 and $\psi_{in}^-$ ($\mu \in [-1, 0)$). -/
-def IsSlabTransportSolution (X : ℝ) (sigmaT sigmaS q ψInPos ψInNeg : ℝ → ℝ)
+@[expose] def IsSlabTransportSolution (X : ℝ) (sigmaT sigmaS q ψInPos ψInNeg : ℝ → ℝ)
     (ψ ψx : ℝ → ℝ → ℝ) : Prop :=
   0 < X ∧
     ContinuousOn (Function.uncurry ψ) (Icc 0 X ×ˢ Icc (-1) 1) ∧
@@ -630,7 +633,7 @@ def IsSlabTransportSolution (X : ℝ) (sigmaT sigmaS q ψInPos ψInNeg : ℝ →
 /-- Classical solution predicate for the continuous two-level micro-macro transport (MMT) system
 on $[0, X]$ coupling the high-order micro transport problem for $\delta\psi$, the low-order
 quasidiffusion (LOQD) equations for $(\phi, J)$, and the exact closures $(E, C_L, C_R)$. -/
-def IsSlabMMTSolution (X : ℝ) (sigmaT sigmaS q ψInPos ψInNeg : ℝ → ℝ)
+@[expose] def IsSlabMMTSolution (X : ℝ) (sigmaT sigmaS q ψInPos ψInNeg : ℝ → ℝ)
     (φ φ' J J' E Eφ' : ℝ → ℝ) (C_L C_R : ℝ) (δψ δψx : ℝ → ℝ → ℝ) : Prop :=
   let ψ : ℝ → ℝ → ℝ := fun x μ ↦ macroP1 φ J x μ + δψ x μ
   0 < X ∧
@@ -1001,7 +1004,6 @@ theorem microMoments_eq_zero_of_isSlabMMTSolution
     {X : ℝ} {sigmaT sigmaS q ψInPos ψInNeg φ φ' J J' E Eφ' : ℝ → ℝ}
     {C_L C_R : ℝ} {δψ δψx : ℝ → ℝ → ℝ}
     (hmmt : IsSlabMMTSolution X sigmaT sigmaS q ψInPos ψInNeg φ φ' J J' E Eφ' C_L C_R δψ δψx)
-    (hsigmaT_cont : ContinuousOn sigmaT (Icc 0 X))
     (hsigmaT_pos : ∀ x ∈ Icc 0 X, 0 < sigmaT x)
     (hψ_nonneg : ∀ x ∈ Icc 0 X, ∀ μ ∈ Icc (-1 : ℝ) 1, 0 ≤ macroP1 φ J x μ + δψ x μ)
     (hφ_pos : ∀ x ∈ Icc 0 X, 0 < scalarFlux (fun y μ ↦ macroP1 φ J y μ + δψ y μ) x)
@@ -1287,51 +1289,14 @@ theorem microMoments_eq_zero_of_isSlabMMTSolution
     have h1 := hW_anti h0_mem hx hx.1
     have h2 := hW_anti hx hX_mem hx.2
     linarith
-  have h_energy_int : ∫ x in (0 : ℝ)..X,
-      (sigmaT x * (particleCurrent δψ x) ^ 2 + sigmaT x * E x * (scalarFlux δψ x) ^ 2) = 0 := by
-    have hint_neg : ∫ x in (0 : ℝ)..X,
-        (-(sigmaT x * (particleCurrent δψ x) ^ 2) - sigmaT x * E x * (scalarFlux δψ x) ^ 2) =
-        E X * scalarFlux δψ X * particleCurrent δψ X -
-          E 0 * scalarFlux δψ 0 * particleCurrent δψ 0 := by
-      refine intervalIntegral.integral_eq_sub_of_hasDeriv_right_of_le hX.le
-        ((hE_cont.mul hδφ_cont).mul hδJ_cont) ?_ ?_
-      · intro x hx
-        exact (hW_deriv x (Ioo_subset_Icc_self hx)).mono_of_mem_nhdsWithin
-          (Icc_mem_nhdsGT_of_mem (Ioo_subset_Ico_self hx))
-      · have hc : ContinuousOn (fun x ↦
-            -(sigmaT x * (particleCurrent δψ x) ^ 2) - sigmaT x * E x * (scalarFlux δψ x) ^ 2)
-            (Icc 0 X) :=
-          ((hsigmaT_cont.mul (hδJ_cont.pow 2)).neg).sub
-            ((hsigmaT_cont.mul hE_cont).mul (hδφ_cont.pow 2))
-        exact hc.intervalIntegrable_of_Icc hX.le
-    rw [hW_zero X hX_mem, hW_zero 0 h0_mem, sub_self] at hint_neg
-    have hrew : (fun x ↦
-        sigmaT x * (particleCurrent δψ x) ^ 2 + sigmaT x * E x * (scalarFlux δψ x) ^ 2) =
-        fun x ↦ -(-(sigmaT x * (particleCurrent δψ x) ^ 2) -
-          sigmaT x * E x * (scalarFlux δψ x) ^ 2) := by
-      ext x; ring
-    rw [hrew, intervalIntegral.integral_neg, hint_neg, neg_zero]
-  have hc_pos : ContinuousOn
-      (fun x ↦ sigmaT x * (particleCurrent δψ x) ^ 2 + sigmaT x * E x * (scalarFlux δψ x) ^ 2)
-      (Icc 0 X) :=
-    (hsigmaT_cont.mul (hδJ_cont.pow 2)).add ((hsigmaT_cont.mul hE_cont).mul (hδφ_cont.pow 2))
-  have hnonneg_pos : ∀ x ∈ Icc 0 X,
-      0 ≤ sigmaT x * (particleCurrent δψ x) ^ 2 + sigmaT x * E x * (scalarFlux δψ x) ^ 2 := by
-    intro x hx
-    have hsigma := (hsigmaT_pos x hx).le
-    have hEx := (hE_pos x hx).le
-    positivity
   have h_pointwise_zero : ∀ x ∈ Icc 0 X,
       sigmaT x * (particleCurrent δψ x) ^ 2 + sigmaT x * E x * (scalarFlux δψ x) ^ 2 = 0 := by
     intro x hx
-    by_contra hne
-    have hgt :
-        0 < sigmaT x * (particleCurrent δψ x) ^ 2 + sigmaT x * E x * (scalarFlux δψ x) ^ 2 :=
-      lt_of_le_of_ne (hnonneg_pos x hx) (Ne.symm hne)
-    have hlt := intervalIntegral.integral_lt_integral_of_continuousOn_of_le_of_exists_lt hX
-      continuousOn_const hc_pos (fun y hy ↦ hnonneg_pos y (Ioc_subset_Icc_self hy)) ⟨x, hx, hgt⟩
-    simp only [intervalIntegral.integral_zero, h_energy_int] at hlt
-    exact (lt_irrefl (0 : ℝ)) hlt
+    have h0_deriv : HasDerivWithinAt (fun t ↦ E t * scalarFlux δψ t * particleCurrent δψ t) 0
+        (Icc 0 X) x :=
+      (hasDerivWithinAt_const x (Icc 0 X) (0 : ℝ)).congr (fun t ht ↦ hW_zero t ht) (hW_zero x hx)
+    have heq := ((uniqueDiffOn_Icc hX) x hx).eq_deriv (Icc 0 X) (hW_deriv x hx) h0_deriv
+    linarith
   intro x hx
   have hpx := h_pointwise_zero x hx
   have hsigma := hsigmaT_pos x hx
@@ -1355,7 +1320,6 @@ theorem isSlabTransportSolution_of_isSlabMMTSolution
     {X : ℝ} {sigmaT sigmaS q ψInPos ψInNeg φ φ' J J' E Eφ' : ℝ → ℝ}
     {C_L C_R : ℝ} {δψ δψx : ℝ → ℝ → ℝ}
     (hmmt : IsSlabMMTSolution X sigmaT sigmaS q ψInPos ψInNeg φ φ' J J' E Eφ' C_L C_R δψ δψx)
-    (hsigmaT_cont : ContinuousOn sigmaT (Icc 0 X))
     (hsigmaT_pos : ∀ x ∈ Icc 0 X, 0 < sigmaT x)
     (hψ_nonneg : ∀ x ∈ Icc 0 X, ∀ μ ∈ Icc (-1 : ℝ) 1, 0 ≤ macroP1 φ J x μ + δψ x μ)
     (hφ_pos : ∀ x ∈ Icc 0 X, 0 < scalarFlux (fun y μ ↦ macroP1 φ J y μ + δψ y μ) x)
@@ -1363,7 +1327,7 @@ theorem isSlabTransportSolution_of_isSlabMMTSolution
     (hR_pos : 0 < ∫ μ in (0 : ℝ)..1, (macroP1 φ J X μ + δψ X μ)) :
     IsSlabTransportSolution X sigmaT sigmaS q ψInPos ψInNeg
       (fun x μ ↦ macroP1 φ J x μ + δψ x μ) (fun x μ ↦ macroP1 φ' J' x μ + δψx x μ) := by
-  have hmom := microMoments_eq_zero_of_isSlabMMTSolution hmmt hsigmaT_cont hsigmaT_pos hψ_nonneg
+  have hmom := microMoments_eq_zero_of_isSlabMMTSolution hmmt hsigmaT_pos hψ_nonneg
     hφ_pos hL_pos hR_pos
   rcases hmmt with ⟨hX, hφ_cont, hφ'_cont, hJ_cont, hJ'_cont, _, hφ_deriv, hJ_deriv, _, hδψ_cont,
     hδψx_cont, hδψ_deriv, hδψ_pde, hδψ_bcL, hδψ_bcR, _, _, _, _, _, _, _, _, _, _⟩

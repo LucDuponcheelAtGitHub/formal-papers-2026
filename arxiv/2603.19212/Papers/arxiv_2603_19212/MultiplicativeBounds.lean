@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Jeremy Schlitt, "Multiplication Tables for
-   Integers with Restricted Prime Factors", arXiv:2603.19212v1, https://arxiv.org/abs/2603.19212.
+   Integers with Restricted Prime Factors", arXiv:2603.19212v2, https://arxiv.org/abs/2603.19212.
    Original paper copyright (c) 2026 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -32,7 +32,7 @@ import TauCeti.NumberTheory.SumPrimePow
 /-!
 # Multiplicative Function Bounds and Smooth Squarefree Weighted Sums
 
-Section 2 of Jeremy Schlitt (`arXiv:2603.19212v1`, lines 307–377 and 416–420): Hall–Tenenbaum
+Section 2 of Jeremy Schlitt (`arXiv:2603.19212v2`, lines 307–377 and 416–420): Hall–Tenenbaum
 Theorem 14.2, eq. (2.6), repaired Lemma 2.2 ($\asymp_{c, k}$), Erratum #1 counterexample, and
 Lemma 2.4 (`smoothSquarefreeFinset`).
 -/

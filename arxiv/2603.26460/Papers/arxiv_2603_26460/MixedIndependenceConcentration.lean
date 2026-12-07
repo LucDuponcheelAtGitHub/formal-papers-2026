@@ -25,17 +25,17 @@ import Mathlib.MeasureTheory.Integral.Bochner.Basic
 import Mathlib.Tactic
 
 /-!
-# Mixed-Data Independence Concentration, BGe Specializations, and Errata (`arXiv:2603.26460`)
+# Mixed-Data Independence Concentration and BGe Specializations (`arXiv:2603.26460`)
 
 Lean 4 formalization (under standard Lean axioms, without `sorry`) of the mixed
 observational-interventional $O_p(N^{-1/2})$ posterior concentration theorem under the
-independence model `S3` (Theorem 4.2 `thm:ident_S3`), the exact $\chi_1^2$ distributional
-asymptotics of shifted mixed log-posterior odds, unconditional BGe specializations of Theorems
-3.2, Remark 4, and 4.2, and formal source-errata counterexamples for `arXiv:2603.26460`.
+independence model `S3` (Theorem 4.2), the exact $\chi_1^2$ distributional
+asymptotics of shifted mixed log-posterior odds, unconditional BGe specializations of Theorem 3.2,
+Remark 4, and Theorem 4.2, and formalization-note counterexamples for `arXiv:2603.26460`.
 
 ## Main declarations
 
-- **Mixed-data Bayes factor & $O_p(N^{-1/2})$ concentration (`thm:ident_S3`)**:
+- **Mixed-data Bayes factor & $O_p(N^{-1/2})$ concentration (Theorem 4.2)**:
   `boundedInProbability_sqrt_mul_mixMarginalLik_S1_div_S3`,
   `boundedInProbability_sqrt_mul_mixMarginalLik_S2_div_S3`,
   `boundedInProbability_sqrt_mul_one_sub_mixPosterior_S3`.
@@ -47,43 +47,46 @@ asymptotics of shifted mixed log-posterior odds, unconditional BGe specializatio
   `tendstoInDistribution_bge_log_obsPosterior_odds_S1_S3`,
   `tendstoInDistribution_bge_log_obsPosterior_odds_S2_S3`,
   `boundedInProbability_bge_sqrt_mul_one_sub_mixPosterior_S3`.
-- **Formal source-errata counterexamples**:
+- **Formalization-note counterexamples**:
   `not_tendstoInDistribution_remark34_literal_bge`,
   `mixLogLik_S3_sub_S1_at_MLE_ne_appendix_eq`,
   `two_mul_mixLogLik_S3_sub_S2_at_MLE_ne_appendix_eq`,
   `not_boundedInProbability_sqrt_mul_log_mixMarginalLik_S3_div_S1`,
   `bge_obsMarginalLik_S1_ne_sqrt_eta_formula`,
   `bge_mixMarginalLik_S1_ne_appendix_formula`,
-  `bge_scoreEquiv_ne_two_beta_eq_lam`.
+  `bge_scoreEquiv_ne_two_beta_eq_lam`,
+  `bge_obsPosterior_scoreEquiv_ne_missing_sqrt_lam`.
 
 ## Source correspondence
 
 Corresponds to `arXiv:2603.26460`:
-- Section 4, Theorem 4.2 and Appendix F (lines 1044–1115):
+- Section 4, Theorem 4.2 (`uai2026-template.tex:320–324`) and Appendix F
+  (`uai2026-template.tex:1044–1115`):
   `boundedInProbability_sqrt_mul_mixMarginalLik_S1_div_S3`,
   `boundedInProbability_sqrt_mul_mixMarginalLik_S2_div_S3`,
   `boundedInProbability_sqrt_mul_one_sub_mixPosterior_S3`.
-- Section 3.2 (Theorem `thm:non_ident_S3`, Remark `remark:log_posterior_chi`) and Section 5.2
-  (BGe hierarchical priors `\eqref{eq:BGe_priors_compact}`): BGe specializations and
-  score-equivalence / normalization errata counterexamples.
+- Section 3.2 (Theorem 3.2, Remark 4 Eq. (4)) and Section 5.2
+  (BGe hierarchical priors Eq. (11)): BGe specializations and score-equivalence / normalization
+  counterexamples.
 
 ## Formalization Notes
 
-- Remark 4 (`\eqref{eq:conv_to_chi_sq}`): omits the factor $2$, reverses the constant sign, and
-  omits $\log(2\pi) + \log(\tau_1^{*2}/\tau_2^{*2})$; refuted by
+- Remark 4 (Eq. (4), `uai2026-template.tex:238`): omits the factor $2$, reverses the constant
+  sign, and omits $\log(2\pi) + \log(\tau_1^{*2}/\tau_2^{*2})$; refuted by
   `not_tendstoInDistribution_remark34_literal_bge`.
-- Appendix F (`\eqref{eq:log_lik_diff1-3}`, `\eqref{eq: log_lik_diff2-3}`, line 1111):
+- Appendix F (Eqs. (58)–(59), `uai2026-template.tex:1095, 1106, 1111`):
   `mixLogLik .S3 - mixLogLik .S1` has no extra observational log-ratio term
   (`mixLogLik_S3_sub_S1_at_MLE_ne_appendix_eq`), `2 * (mixLogLik .S3 - mixLogLik .S2)` carries
   coefficient $n_N$ rather than $n_N / 2$ (`two_mul_mixLogLik_S3_sub_S2_at_MLE_ne_appendix_eq`),
   and $\sqrt{N}\log(f(\mathcal{D}_{\mathrm{mix}}\mid S^3)/f(\mathcal{D}_{\mathrm{mix}}\mid S^1))$
   diverges rather than being $O_p(1)$
   (`not_boundedInProbability_sqrt_mul_log_mixMarginalLik_S3_div_S1`).
-- Section 5.2.1 & Appendix G (`thm:BGe_nonindent`, `thm:BGe_interv`): score equivalence holds at
-  $2\beta\lambda = 1$ rather than $2\beta = \lambda$ (`bge_scoreEquiv_ne_two_beta_eq_lam`), and the
-  marginal likelihood denominators use $\sqrt{\lambda}$ and $\pi^{n + m/2}$ rather than
-  $\sqrt{\eta}$ and $\pi^{n + (m+1)/2}$ (`bge_obsMarginalLik_S1_ne_sqrt_eta_formula`,
-  `bge_mixMarginalLik_S1_ne_appendix_formula`).
+- Section 5.2.1 & Appendix G (Remark 7, Theorem G.1, Theorem G.2): score equivalence holds at
+  $2\beta\lambda = 1$ rather than $2\beta = \lambda$ (`bge_scoreEquiv_ne_two_beta_eq_lam`), Eq. (12)
+  requires the $\sqrt{\lambda}$ factor on the third component
+  (`bge_obsPosterior_scoreEquiv_ne_missing_sqrt_lam`), and the marginal likelihood denominators use
+  $\sqrt{\lambda}$ and $\pi^{n + m/2}$ rather than $\sqrt{\eta}$ and $\pi^{n + (m+1)/2}$
+  (`bge_obsMarginalLik_S1_ne_sqrt_eta_formula`, `bge_mixMarginalLik_S1_ne_appendix_formula`).
 -/
 
 public section
@@ -479,7 +482,7 @@ private lemma mixMarginalLik_nonneg_S3 (prior12 : CausalStructure → ℝ × ℝ
         (Finset.prod_nonneg fun _ _ ↦ intervDensity_nonneg _ _ _ _ _))
       (h_pos3 _ (mem2Prod ((mem_paramDomain2 θ).mp hθ).1 ((mem_paramDomain2 θ).mp hθ).2)).le
 
-/-! ### 2. Mixed-Data Independence Concentration (`thm:ident_S3`) & Log-Odds Limits -/
+/-! ### 2. Mixed-Data Independence Concentration (Theorem 4.2) & Log-Odds Limits -/
 
 /-- **Mixed-data Bayes factor rate (`S1` vs `S3` under `S3`)**: under
 `mixProductLaw .S3 0 τ₁Sq τ₂Sq y`, `√(n_k + m_k) * (f(D_mix | S1) / f(D_mix | S3))` is `O_p(1)`.
@@ -585,7 +588,7 @@ theorem boundedInProbability_sqrt_mul_mixMarginalLik_S2_div_S3
   filter_upwards [hn.eventually_gt_atTop 0] with k hk
   exact mixLaplace_ratio_eq (by positivity : (0 : ℝ) < (n k : ℝ) + m k) _ _ _ _
 
-/-- **Mixed-data independence posterior concentration (Theorem 4.2 `thm:ident_S3`)**: under
+/-- **Mixed-data independence posterior concentration (Theorem 4.2)**: under
 `mixProductLaw .S3 0 τ₁Sq τ₂Sq y` with `0 < τ₁Sq, τ₂Sq`, `0 < η ≤ 1`, `(n_k, m_k) → ∞`,
 `n_k / (n_k + m_k) → η`, and $C^4$, integrable, strictly positive priors,
 `√(n_k + m_k) * (1 - mixPosterior prior12 prior3 ω.1 (n k) ω.2 y (m k) .S3)` is `O_p(1)`. -/
@@ -893,7 +896,7 @@ theorem tendstoInDistribution_log_mixPosterior_odds_S2_S3
 
 /-! ### 3. Unconditional BGe Conjugate Specializations for `S3` -/
 
-/-- **Unconditional BGe specialization of Theorem 3.2 (`thm:non_ident_S3`)**: for any valid BGe
+/-- **Unconditional BGe specialization of Theorem 3.2**: for any valid BGe
 hyperparameters `α₁, ..., α₆, β, lam > 0` and `τ₁Sq, τ₂Sq > 0`,
 `√n * (1 - obsPosterior (bgePrior12 ...) (bgePrior3 ...) x n .S3)` is `O_p(1)` under
 `obsProductLaw .S3 0 τ₁Sq τ₂Sq`. -/
@@ -964,7 +967,7 @@ theorem tendstoInDistribution_bge_log_obsPosterior_odds_S2_S3
     (fun _ hθ ↦ bgePrior12_pos_S2 _ _ hα₃ hα₄ hβ hlam hθ)
     (fun _ hθ ↦ bgePrior3_pos hα₅ hα₆ hβ hθ)
 
-/-- **Unconditional BGe specialization of Theorem 4.2 (`thm:ident_S3`)**: for any valid BGe
+/-- **Unconditional BGe specialization of Theorem 4.2**: for any valid BGe
 hyperparameters `α₁, ..., α₆, β, lam > 0`, `τ₁Sq, τ₂Sq > 0`, `y : ℝ`, and `0 < η ≤ 1`,
 `√(n_k + m_k) * (1 - mixPosterior (bgePrior12 ...) (bgePrior3 ...) ω.1 (n k) ω.2 y (m k) .S3)` is
 `O_p(1)` under `mixProductLaw .S3 0 τ₁Sq τ₂Sq y`. -/
@@ -989,11 +992,11 @@ theorem boundedInProbability_bge_sqrt_mul_one_sub_mixPosterior_S3
     (fun _ hθ ↦ bgePrior12_pos_S2 _ _ hα₃ hα₄ hβ hlam hθ)
     (fun _ hθ ↦ bgePrior3_pos hα₅ hα₆ hβ hθ)
 
-/-! ### 4. Formal Source-Errata Counterexamples -/
+/-! ### 4. Formalization-Note Counterexamples -/
 
-/-- **Source erratum counterexample** for Remark 4 (`\eqref{eq:conv_to_chi_sq}`): under
-`obsProductLaw .S3 0 1 1` with score-equivalent BGe priors (`α = 3, β = 1/2, lam = 1`), the exact
-constant shift is `0` (`log(2π) + 0 + 2 * log((2π)^(-1/2)) = 0`), whereas the literal Remark 4
+/-- **Formalization-note counterexample** for Remark 4 (Eq. (4), `uai2026-template.tex:238`):
+under `obsProductLaw .S3 0 1 1` with score-equivalent BGe priors (`α = 3, β = 1/2, lam = 1`), the
+exact constant shift is `0` (`log(2π) + 0 + 2 * log((2π)^(-1/2)) = 0`), whereas the literal Remark 4
 expression adds `log (prior12 .S1 (0, 1, 1) / prior3 (1, 1)) = -(1/2) log(2π) ≠ 0`, shifting the
 limiting mean from `1` to `1 - (1/2) log(2π)`. -/
 theorem not_tendstoInDistribution_remark34_literal_bge :
@@ -1062,7 +1065,7 @@ theorem not_tendstoInDistribution_remark34_literal_bge :
     integral_const, probReal_univ, one_smul] at h_int
   linarith
 
-private lemma errataObsSample_suff :
+private lemma discrepancyObsSample_suff :
     let x : ℕ → EuclideanSpace ℝ (Fin 2) := fun i ↦
       if i = 0 then WithLp.toLp 2 ![1, 1] else WithLp.toLp 2 ![0, 1]
     suffS1X x 2 = 1 ∧ suffS2X x 2 = 2 ∧ suffS12X x 2 = 1 := by
@@ -1070,10 +1073,10 @@ private lemma errataObsSample_suff :
     zero_add]
   norm_num
 
-/-- **Source erratum counterexample** for Appendix F (`\eqref{eq:log_lik_diff1-3}`, line 1095):
+/-- **Formalization-note counterexample** for Appendix F (Eq. (58), `uai2026-template.tex:1095`):
 for concrete sample `(n = 2, x = ![![1,1], ![0,1]], m = 1, y₁ = 0, y = 1)`, the exact difference
 `mixLogLik .S3 (mixMLE3) - mixLogLik .S1 (mixMLE1)` strictly disagrees with the literal
-`\eqref{eq:log_lik_diff1-3}` formula, which adds a spurious observational term
+Eq. (58) formula, which adds a spurious observational term
 `+(n / 2) log (1 - (S_{12}^X)^2 / (S_1^X S_2^X)) = log(1/2) < 0`. -/
 theorem mixLogLik_S3_sub_S1_at_MLE_ne_appendix_eq :
     let x : ℕ → EuclideanSpace ℝ (Fin 2) := fun i ↦
@@ -1087,7 +1090,7 @@ theorem mixLogLik_S3_sub_S1_at_MLE_ne_appendix_eq :
         ((2 : ℕ) : ℝ) / 2 *
           Real.log (1 - (suffS12X x 2) ^ 2 / (suffS1X x 2 * suffS2X x 2)) := by
   intro x y₁ h_eq
-  obtain ⟨hs1, hs2, hs12⟩ := errataObsSample_suff
+  obtain ⟨hs1, hs2, hs12⟩ := discrepancyObsSample_suff
   have hdet : 0 < suffS1X x 2 * suffS2X x 2 - (suffS12X x 2) ^ 2 := by rw [hs1, hs2, hs12]; norm_num
   have h_exact := mixLogLik_S1_sub_S3_at_MLE (y₁ := y₁) (y := 1) (m := 1) (by decide) hdet
   have h_neg : mixLogLik .S3 0 (mixMLE3 x 2 y₁ 1).1 (mixMLE3 x 2 y₁ 1).2 1 x 2 y₁ 1 -
@@ -1104,7 +1107,7 @@ theorem mixLogLik_S3_sub_S1_at_MLE_ne_appendix_eq :
   rw [hval] at h_extra
   exact (Real.log_neg (by norm_num) (by norm_num)).ne h_extra
 
-/-- **Source erratum counterexample** for Appendix F (`\eqref{eq: log_lik_diff2-3}`, line 1106):
+/-- **Formalization-note counterexample** for Appendix F (Eq. (59), `uai2026-template.tex:1106`):
 for concrete sample `(n = 2, x = ![![1,1], ![0,1]], m = 1, y₁ = 0, y = 1)`,
 `2 * (mixLogLik .S3 (mixMLE3) - mixLogLik .S2 (mixMLE2)) = 2 * log(1/2) ≠ log(1/2)`, refuting
 the printed right-hand side `(n / 2) log(1 - (S_{12}^X)^2 / (S_1^X S_2^X))`. -/
@@ -1118,7 +1121,7 @@ theorem two_mul_mixLogLik_S3_sub_S2_at_MLE_ne_appendix_eq :
       ((2 : ℕ) : ℝ) / 2 *
         Real.log (1 - (suffS12X x 2) ^ 2 / (suffS1X x 2 * suffS2X x 2)) := by
   intro x y₁ h_eq
-  obtain ⟨hs1, hs2, hs12⟩ := errataObsSample_suff
+  obtain ⟨hs1, hs2, hs12⟩ := discrepancyObsSample_suff
   have hdet : 0 < suffS1X x 2 * suffS2X x 2 - (suffS12X x 2) ^ 2 := by rw [hs1, hs2, hs12]; norm_num
   have h_exact := mixLogLik_S2_sub_S3_at_MLE (y₁ := y₁) (y := 1) (m := 1) (by decide) hdet
   have h_two : 2 * (mixLogLik .S3 0 (mixMLE3 x 2 y₁ 1).1 (mixMLE3 x 2 y₁ 1).2 1 x 2 y₁ 1 -
@@ -1133,10 +1136,10 @@ theorem two_mul_mixLogLik_S3_sub_S2_at_MLE_ne_appendix_eq :
   have h_zero : Real.log (1 / 2 : ℝ) = 0 := by linarith
   exact (Real.log_neg (by norm_num) (by norm_num)).ne h_zero
 
-/-- **Source erratum counterexample** for Appendix F (line 1111): under `mixProductLaw .S3 0 1 1 0`
-with `n_k = m_k = k + 1` (`η = 1 / 2`) and BGe priors (`α_i = 2, β = 1, lam = 1`),
-`√(n_k + m_k) * log (f(D_mix | S^3) / f(D_mix | S^1))` is NOT `O_p(1)` (since
-`log(f(D_mix | S^3) / f(D_mix | S^1)) ~ (1 / 2) log(n_k + m_k) → +∞` while
+/-- **Formalization-note counterexample** for Appendix F (`uai2026-template.tex:1111`): under
+`mixProductLaw .S3 0 1 1 0` with `n_k = m_k = k + 1` (`η = 1 / 2`) and BGe priors
+(`α_i = 2, β = 1, lam = 1`), `√(n_k + m_k) * log (f(D_mix | S^3) / f(D_mix | S^1))` is NOT
+`O_p(1)` (since `log(f(D_mix | S^3) / f(D_mix | S^1)) ~ (1 / 2) log(n_k + m_k) → +∞` while
 `√(n_k + m_k) → +∞`). -/
 theorem not_boundedInProbability_sqrt_mul_log_mixMarginalLik_S3_div_S1 :
     let prior12 := bgePrior12 2 2 2 2 1 1
@@ -1229,7 +1232,7 @@ theorem not_boundedInProbability_sqrt_mul_log_mixMarginalLik_S3_div_S1 :
   have huniv : P.real Set.univ = 1 := probReal_univ
   linarith
 
-/-- **Source erratum counterexample** for Theorem `thm:BGe_nonindent` (lines 1124–1125):
+/-- **Formalization-note counterexample** for Theorem G.1 (`uai2026-template.tex:1124–1125`):
 the literal statement prints `√η` (`η = 1/4`) in the denominator instead of `√lam` (`lam = 1`),
 scaling the marginal likelihood by `2`. -/
 theorem bge_obsMarginalLik_S1_ne_sqrt_eta_formula :
@@ -1263,9 +1266,9 @@ theorem bge_obsMarginalLik_S1_ne_sqrt_eta_formula :
     rw [hexact, hsqrt, Real.sqrt_one]; ring
   linarith
 
-/-- **Source erratum counterexample** for Theorem `thm:BGe_interv` (line 1167): the literal
-statement prints `√η` and `π^(n + (m + 1) / 2)` instead of `√lam` and `π^(n + m / 2)` (`lam = 1`,
-`η = 1 / 4`, `n = 1`, `m = 1`). -/
+/-- **Formalization-note counterexample** for Theorem G.2 (`uai2026-template.tex:1167`): the
+literal statement prints `√η` and `π^(n + (m + 1) / 2)` instead of `√lam` and `π^(n + m / 2)`
+(`lam = 1`, `η = 1 / 4`, `n = 1`, `m = 1`). -/
 theorem bge_mixMarginalLik_S1_ne_appendix_formula :
     let x : ℕ → EuclideanSpace ℝ (Fin 2) := fun _ ↦ 0
     let y₁ : ℕ → ℝ := fun _ ↦ 0
@@ -1311,10 +1314,10 @@ theorem bge_mixMarginalLik_S1_ne_appendix_formula :
     exact (Real.sqrt_lt' (by norm_num)).mpr (by linarith [Real.pi_lt_four])
   nlinarith
 
-/-- **Source erratum counterexample** for Section 5.2.1 (`2β = λ` vs `2βλ = 1`): at `α = 1`,
-`β = 1`, `lam = 2` (so `2 * β = lam`),
-score equivalence `obsPosterior ... .S1 = obsPosterior ... .S2` fails on the concrete `n = 1`
-sample `x 0 = ![2, 0]`. -/
+/-- **Formalization-note counterexample** for Remark 7 (`uai2026-template.tex:375–382`, `2β = λ`
+vs `2βλ = 1`): at `α = 1`, `β = 1`, `lam = 2` (so `2 * β = lam`), score equivalence
+`obsPosterior ... .S1 = obsPosterior ... .S2` fails on the concrete `n = 1` sample
+`x 0 = ![2, 0]`. -/
 theorem bge_scoreEquiv_ne_two_beta_eq_lam :
     let x : ℕ → EuclideanSpace ℝ (Fin 2) := fun _ ↦ WithLp.toLp 2 ![2, 0]
     let prior12 := bgePrior12 1 (1 - 1 / 2) (1 - 1 / 2) 1 1 2
@@ -1396,6 +1399,51 @@ theorem bge_scoreEquiv_ne_two_beta_eq_lam :
   have hpos3 : (0 : ℝ) < (3 : ℝ) ^ ((3 : ℝ) / 2) := Real.rpow_pos_of_pos (by norm_num) _
   rw [div_eq_div_iff (by positivity) (by norm_num), one_mul, one_mul] at h_red
   linarith
+
+/-- **Formalization-note counterexample** for Remark 7 Eq. (12) (`uai2026-template.tex:377`): even
+when `2 * β * lam = 1` (`α = 1`, `β = 1 / 8`, `lam = 4`) and `x = 0`, `n = 1`, omitting the
+`√lam` factor from the third component yields `1 / 5` instead of the exact posterior `1 / 3`. -/
+theorem bge_obsPosterior_scoreEquiv_ne_missing_sqrt_lam :
+    let x : ℕ → EuclideanSpace ℝ (Fin 2) := fun _ ↦ 0
+    let ν : ℝ := 2 * 1 + (1 : ℝ)
+    let Δ := suffS1Xbeta x 1 (1 / 8) * suffS2Xbeta x 1 (1 / 8) - (suffS12X x 1) ^ 2
+    let uLit : CausalStructure → ℝ := fun s ↦ match s with
+      | .S1 => Δ ^ (-ν / 2)
+      | .S2 => Δ ^ (-ν / 2)
+      | .S3 => (suffS1Xbeta x 1 (1 / 8)) ^ ((1 - ν) / 2) * (suffS2Xbeta x 1 (1 / 8)) ^ (-ν / 2)
+    obsPosterior (bgePrior12 1 (1 - 1 / 2) (1 - 1 / 2) 1 (1 / 8) 4)
+        (bgePrior3 (1 - 1 / 2) 1 (1 / 8)) x 1 .S3 ≠
+      uLit .S3 / (uLit .S1 + uLit .S2 + uLit .S3) := by
+  intro x ν Δ uLit
+  have hex := bge_obsPosterior_scoreEquiv (α := 1) (β := 1 / 8) (lam := 4)
+    (by norm_num) (by norm_num) (by norm_num) (by norm_num) x 1 .S3
+  have hs1x : suffS1X x 1 = 0 := by simp [x, suffS1X_def]
+  have hs2x : suffS2X x 1 = 0 := by simp [x, suffS2X_def]
+  have hs12x : suffS12X x 1 = 0 := by simp [x, suffS12X_def]
+  have hs1b : suffS1Xbeta x 1 (1 / 8) = 1 / 4 := by
+    simp [suffS1Xbeta_def, hs1x]; norm_num
+  have hs2b : suffS2Xbeta x 1 (1 / 8) = 1 / 4 := by
+    simp [suffS2Xbeta_def, hs2x]; norm_num
+  have hpow16 : (1 / 16 : ℝ) ^ (-(3 : ℝ) / 2) = 64 := by
+    rw [show (1 / 16 : ℝ) = (4 : ℝ) ^ (-2 : ℤ) by norm_num,
+      ← Real.rpow_intCast 4 (-2), ← Real.rpow_mul (by norm_num)]
+    norm_num
+  have hpow4 : (1 / 4 : ℝ) ^ (-(3 : ℝ) / 2) = 8 := by
+    rw [show (1 / 4 : ℝ) = (2 : ℝ) ^ (-2 : ℤ) by norm_num,
+      ← Real.rpow_intCast 2 (-2), ← Real.rpow_mul (by norm_num)]
+    norm_num
+  have hpow4m1 : (1 / 4 : ℝ) ^ ((1 - (3 : ℝ)) / 2) = 4 := by
+    rw [show (1 - (3 : ℝ)) / 2 = (-1 : ℤ) by norm_num, Real.rpow_intCast]
+    norm_num
+  have hsqrt4 : √(4 : ℝ) = 2 := by
+    rw [show (4 : ℝ) = 2 ^ 2 by norm_num, Real.sqrt_sq (by norm_num)]
+  dsimp only [ν, Δ, uLit] at hex ⊢
+  rw [Nat.cast_one] at hex
+  rw [hs1b, hs2b, hs12x] at hex ⊢
+  rw [show (2 * (1 : ℝ) + 1) = 3 by norm_num,
+    show (1 / 4 : ℝ) * (1 / 4) - 0 ^ 2 = 1 / 16 by norm_num] at hex ⊢
+  rw [hex, hpow16, hpow4, hpow4m1, hsqrt4]
+  norm_num
 
 end Papers.arxiv_2603_26460
 

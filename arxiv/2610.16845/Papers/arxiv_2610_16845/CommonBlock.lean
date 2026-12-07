@@ -556,7 +556,9 @@ theorem prop_increasing_common_dim {Ω₁ Ω₂ : Type*} [MeasurableSpace Ω₁]
     (commonBlockOracleRisk_le P₁ A q I₁ J₁ ε₁ ITest₁ JTest₁ βC₁ βR₁ hα hk).trans
       (prop_increasing_common_dim_fixed h₁ h₂ hm A α hs hr k),
   le_commonBlockStableOracleRisk P₂ A q I₂ J₂ ε₂ ITest₂ JTest₂ βC₂ βR₂ M fun α hα k hk ↦
-    (commonBlockStableOracleRisk_le P₁ A q I₁ J₁ ε₁ ITest₁ JTest₁ βC₁ βR₁ hα hk).trans
+    (commonBlockStableOracleRisk_le P₁ A q I₁ J₁ ε₁ ITest₁ JTest₁ βC₁ βR₁
+      ⟨hα.1, hα.2.trans_le
+        (commonBlockStabRate_anti_dim hm A h₁.hq_pos.le (by linarith [h₁.hq_lt]))⟩ hk).trans
       (prop_increasing_common_dim_fixed h₁ h₂ hm A α hs hr k)⟩
 
 end PropositionD1
@@ -564,21 +566,6 @@ end PropositionD1
 /-! ### 3. Quadratic Stability Determinant & `α_stab` (`main.tex:1707-1718`) -/
 
 section StabilityThreshold
-
-/-- Common-step ratio `c = u / α`: `1/4` for `U` and `b = q(1 - q)` for `S`. -/
-noncomputable def commonStepCoeff (A : FeatureScaling) (q : ℝ) : ℝ :=
-  match A with | .unscaled => 1 / 4 | .standardized => rareVar q
-
-@[simp]
-lemma commonStepCoeff_unscaled (q : ℝ) : commonStepCoeff .unscaled q = 1 / 4 := by rfl
-
-@[simp]
-lemma commonStepCoeff_standardized (q : ℝ) :
-    commonStepCoeff .standardized q = rareVar q := by rfl
-
-lemma commonStep_eq_coeff_mul (A : FeatureScaling) (q α : ℝ) :
-    commonStep q α A = commonStepCoeff A q * α := by
-  cases A <;> simp; ring
 
 /-- Homogeneous `2 × 2` moment-transition matrix `T` in `eq:common-block-moments`. -/
 noncomputable def commonBlockTransitionMatrix (m : ℕ) (A : FeatureScaling) (q α : ℝ) :
@@ -594,34 +581,6 @@ lemma commonBlockTransitionMatrix_def (m : ℕ) (A : FeatureScaling) (q α : ℝ
          rareVar q * α ^ 2, rareDiagMultiplier (rareVar q) α] := by
   ext i j; fin_cases i <;> fin_cases j <;> simp [commonBlockTransitionMatrix]
 
-/-- Linear stability coefficient `L = 2(1 - 3b + mc)` (`main.tex:1712`). -/
-noncomputable def commonBlockStabLinearCoeff (m : ℕ) (A : FeatureScaling) (q : ℝ) : ℝ :=
-  2 * (1 - 3 * rareVar q + m * commonStepCoeff A q)
-
-lemma commonBlockStabLinearCoeff_def (m : ℕ) (A : FeatureScaling) (q : ℝ) :
-    commonBlockStabLinearCoeff m A q =
-      2 * (1 - 3 * rareVar q + m * commonStepCoeff A q) := by rfl
-
-/-- Quadratic stability coefficient `K = mc(1 - 4b)` (`main.tex:1713`). -/
-noncomputable def commonBlockStabQuadCoeff (m : ℕ) (A : FeatureScaling) (q : ℝ) : ℝ :=
-  m * commonStepCoeff A q * (1 - 4 * rareVar q)
-
-lemma commonBlockStabQuadCoeff_def (m : ℕ) (A : FeatureScaling) (q : ℝ) :
-    commonBlockStabQuadCoeff m A q =
-      m * commonStepCoeff A q * (1 - 4 * rareVar q) := by rfl
-
-/-- Mean-square stability threshold `α_stab = 8 / (L + √(L² - 16K))` (`main.tex:1717`). -/
-noncomputable def commonBlockStabRate (m : ℕ) (A : FeatureScaling) (q : ℝ) : ℝ :=
-  let L := commonBlockStabLinearCoeff m A q
-  let K := commonBlockStabQuadCoeff m A q
-  8 / (L + Real.sqrt (L ^ 2 - 16 * K))
-
-lemma commonBlockStabRate_def (m : ℕ) (A : FeatureScaling) (q : ℝ) :
-    commonBlockStabRate m A q =
-      8 / (commonBlockStabLinearCoeff m A q +
-        Real.sqrt (commonBlockStabLinearCoeff m A q ^ 2 -
-          16 * commonBlockStabQuadCoeff m A q)) := by rfl
-
 /-- Exact determinant identity `det(I - T) = b c α² (4 - L α + K α²)` (`main.tex:1711`). -/
 theorem commonBlockTransition_det_sub (m : ℕ) (A : FeatureScaling) (q α : ℝ) :
     (1 - commonBlockTransitionMatrix m A q α).det =
@@ -635,32 +594,19 @@ theorem commonBlockTransition_det_sub (m : ℕ) (A : FeatureScaling) (q α : ℝ
     commonBlockStabQuadCoeff_def, commonStep_eq_coeff_mul]
   ring
 
-lemma commonBlockStabDisc_eq {m : ℕ} (A : FeatureScaling) (q : ℝ) :
-    commonBlockStabLinearCoeff m A q ^ 2 - 16 * commonBlockStabQuadCoeff m A q =
-      4 * ((1 - 3 * rareVar q - m * commonStepCoeff A q) ^ 2 +
-        4 * m * commonStepCoeff A q * rareVar q) := by
-  simp only [commonBlockStabLinearCoeff_def, commonBlockStabQuadCoeff_def]; ring
-
 lemma commonBlockStabDisc_pos {m : ℕ} (hm : 1 ≤ m) (A : FeatureScaling) {q : ℝ}
     (hq0 : 0 < q) (hq1 : q < 1 / 2) :
     0 < commonBlockStabLinearCoeff m A q ^ 2 - 16 * commonBlockStabQuadCoeff m A q := by
   rw [commonBlockStabDisc_eq]
   have hb : 0 < rareVar q := rareVar_pos hq0 (by linarith)
-  have hc : 0 < commonStepCoeff A q := by cases A <;> [norm_num; exact hb]
+  have hc : 0 < commonStepCoeff A q := by cases A <;> simp [hb]
   have hm0 : (0 : ℝ) < m := by exact_mod_cast hm
   have h1 : 0 < 4 * (m : ℝ) * commonStepCoeff A q * rareVar q := by positivity
   linarith [sq_nonneg (1 - 3 * rareVar q - (m : ℝ) * commonStepCoeff A q)]
 
-lemma commonBlockStabRate_pos {m : ℕ} (hm : 1 ≤ m) (A : FeatureScaling) {q : ℝ}
-    (hq0 : 0 < q) (hq1 : q < 1 / 2) : 0 < commonBlockStabRate m A q := by
-  rw [commonBlockStabRate_def]
-  have hb0 : 0 < rareVar q := rareVar_pos hq0 (by linarith)
-  have hb4 : rareVar q < 1 / 4 := rareVar_lt_quarter hq1
-  have hc : 0 < commonStepCoeff A q := by cases A <;> [norm_num; exact hb0]
-  have hm0 : (0 : ℝ) < m := by exact_mod_cast hm
-  have hL : 0 < commonBlockStabLinearCoeff m A q := by
-    rw [commonBlockStabLinearCoeff_def]; nlinarith
-  exact div_pos (by norm_num) (add_pos_of_pos_of_nonneg hL (Real.sqrt_nonneg _))
+lemma commonBlockStabRate_pos {m : ℕ} (_hm : 1 ≤ m) (A : FeatureScaling) {q : ℝ}
+    (_hq0 : 0 < q) (_hq1 : q < 1 / 2) : 0 < commonBlockStabRate m A q :=
+  commonBlockStabRate_pos_uncond m A q
 
 theorem commonBlockStabRate_isRoot {m : ℕ} (hm : 1 ≤ m) (A : FeatureScaling) {q : ℝ}
     (hq0 : 0 < q) (hq1 : q < 1 / 2) :
@@ -675,12 +621,12 @@ theorem commonBlockStabRate_isRoot {m : ℕ} (hm : 1 ≤ m) (A : FeatureScaling)
   have hD2 : D ^ 2 = L ^ 2 - 16 * K := Real.sq_sqrt hdisc.le
   have hb0 : 0 < rareVar q := rareVar_pos hq0 (by linarith)
   have hb4 : rareVar q < 1 / 4 := rareVar_lt_quarter hq1
-  have hc : 0 < commonStepCoeff A q := by cases A <;> [norm_num; exact hb0]
+  have hc : 0 < commonStepCoeff A q := by cases A <;> simp [hb0]
   have hm0 : (0 : ℝ) < m := by exact_mod_cast hm
   have hL : 0 < L := by simp only [L, commonBlockStabLinearCoeff_def]; nlinarith
   have hden : L + D ≠ 0 := (add_pos_of_pos_of_nonneg hL (Real.sqrt_nonneg _)).ne'
   have hroot : 4 - L * αs + K * αs ^ 2 = 0 := by
-    have hαs : αs = 8 / (L + D) := rfl
+    have hαs : αs = 8 / (L + D) := commonBlockStabRate_def m A q
     rw [hαs]; field_simp [hden]; linarith [hD2]
   exact ⟨hroot, by rw [commonBlockTransition_det_sub, hroot, mul_zero]⟩
 
@@ -697,7 +643,7 @@ theorem commonBlockStabRate_first_pos_root {m : ℕ} (hm : 1 ≤ m) (A : Feature
   set D := Real.sqrt (L ^ 2 - 16 * K)
   have hb0 : 0 < rareVar q := rareVar_pos hq0 (by linarith)
   have hb4 : rareVar q < 1 / 4 := rareVar_lt_quarter hq1
-  have hc : 0 < commonStepCoeff A q := by cases A <;> [norm_num; exact hb0]
+  have hc : 0 < commonStepCoeff A q := by cases A <;> simp [hb0]
   have hm0 : (0 : ℝ) < m := by exact_mod_cast hm
   have hL : 0 < L := by simp only [L, commonBlockStabLinearCoeff_def]; nlinarith
   have hK : 0 < K := by
@@ -709,7 +655,7 @@ theorem commonBlockStabRate_first_pos_root {m : ℕ} (hm : 1 ≤ m) (A : Feature
   have hDL : D < L := by nlinarith
   have hden : L + D ≠ 0 := (add_pos hL hD_pos).ne'
   have hαs_eq : αs = (L - D) / (2 * K) := by
-    have hαs : αs = 8 / (L + D) := rfl
+    have hαs : αs = 8 / (L + D) := commonBlockStabRate_def m A q
     rw [hαs]; field_simp [hden, hK.ne']; linarith [hD2]
   have hfac : ∀ α : ℝ, 4 - L * α + K * α ^ 2 =
       K * (α - αs) * (α - (L + D) / (2 * K)) := fun α ↦ by

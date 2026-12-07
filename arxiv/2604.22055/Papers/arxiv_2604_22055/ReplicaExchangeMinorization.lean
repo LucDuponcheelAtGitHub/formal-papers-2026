@@ -12,6 +12,7 @@ module
 -/
 
 public import PaperLib.Probability.Coupling.DoeblinMinorization
+public import PaperLib.Probability.MarkovChain.HarrisErgodic
 public import Papers.arxiv_2604_22055.ReplicaExchangeKernels
 
 import Mathlib.MeasureTheory.Integral.Prod
@@ -20,28 +21,31 @@ import TauCeti.Probability.Kernel.Composition.Power
 /-!
 # Sampler Assumptions and Two-Step Doeblin Minorization (`arXiv:2604.22055v1`)
 
-Defines the repaired cold/hot sampler hypotheses, constructs fixed-`ε`
-and `ε`-uniform component tube families around each manifold component, and proves the core
-two-step Doeblin minorization factorization `Q ∘ R ∘ Q` for replica-exchange kernels on
-`↥(implicitManifold ξ) × ℝ^n`.
+Defines the repaired cold/hot sampler hypotheses (both local minorization + Harris recurrence and
+global Doeblin minorization), constructs fixed-`ε` and `ε`-uniform component tube families around
+each manifold component, and proves the core two-step local and global Doeblin minorization
+factorizations `Q ∘ R ∘ Q` for replica-exchange kernels on `↥(implicitManifold ξ) × ℝ^n`.
 
 ## Main declarations
 
 - `Papers.arxiv_2604_22055.ColdSamplerAssumptions`,
+  `Papers.arxiv_2604_22055.HotLocalSamplerAssumptions`,
+  `Papers.arxiv_2604_22055.LocalSamplerAssumptions`,
   `Papers.arxiv_2604_22055.HotSamplerAssumptions`,
   `Papers.arxiv_2604_22055.SamplerAssumptions`: repaired component-wise cold minorization and
-  global ambient hot Doeblin minorization hypotheses replacing bare irreducibility in
-  `\label{assm:samplers}`.
+  local/global ambient hot minorization hypotheses replacing bare irreducibility in
+  Assumption 4.1.
 - `Papers.arxiv_2604_22055.component_tube_family_of_fixed`,
   `Papers.arxiv_2604_22055.component_tube_family_of_uniform`: positive relaxed-measure mass and
   acceptance-probability lower bounds on component tubes (fixed-`ε` and `ε`-uniform).
-- `Papers.arxiv_2604_22055.two_step_indep_minorized_of_exchange`: core 2-step Doeblin
-  minorization of `Q ∘ R ∘ Q` against `jointTargetMeasure V ξ ε`.
+- `Papers.arxiv_2604_22055.two_step_indep_minorized_of_exchange`,
+  `Papers.arxiv_2604_22055.two_step_indep_minorized_of_exchange_local`: core 2-step global and
+  local small-set minorizations of `Q ∘ R ∘ Q` against `jointTargetMeasure V ξ ε`.
 
 ## Source correspondence
 
 - `Journal_of_Computational_and_Graphical_Statistics_template.tex`
-  (`arXiv:2604.22055v1`), `\label{thm:gram_bias}`.
+  (`arXiv:2604.22055v1`), Assumption 4.1 and Theorems 4.4–4.5.
 -/
 
 public section
@@ -83,6 +87,41 @@ structure ColdSamplerAssumptions
     ∀ ⦃B : Set (↥(implicitManifold ξ))⦄, MeasurableSet B →
       ENNReal.ofReal δ_c * (manifoldTargetMeasure V ξ).restrict (M_comp i) B ≤ (P_cold ^ K) q B
 
+/-- Local-minorization and Harris-recurrence Assumption 4.1(ii) for the hot chain `P_hot` on `ℝ^n`:
+reversible with respect to `relaxedMeasure V ξ ε`, `(P_hot ^ K)` is Harris recurrent wrt
+`relaxedMeasure V ξ ε`, and `P_hot ^ K` is locally minorized on every closed ball `closedBall 0 R`.
+Satisfied by standard local-proposal RWMH/HMC chains on unbounded `ℝ^n` without global Doeblin. -/
+structure HotLocalSamplerAssumptions
+    (V : EuclideanSpace ℝ (Fin n) → ℝ)
+    (ξ : EuclideanSpace ℝ (Fin n) → EuclideanSpace ℝ (Fin m))
+    (ε : ℝ) (P_hot : Kernel (EuclideanSpace ℝ (Fin n)) (EuclideanSpace ℝ (Fin n))) (K : ℕ) :
+    Prop where
+  /-- `P_hot` is a Markov kernel. -/
+  hot_isMarkov : IsMarkovKernel P_hot
+  /-- `P_hot` is reversible with respect to `relaxedMeasure V ξ ε`. -/
+  hot_reversible : P_hot.IsReversible (relaxedMeasure V ξ ε)
+  /-- `P_hot ^ K` is Harris recurrent with respect to `relaxedMeasure V ξ ε`. -/
+  hot_harris : (P_hot ^ K).IsHarrisRecurrent (relaxedMeasure V ξ ε)
+  /-- `K`-step local minorization of `P_hot ^ K` on every closed ball `closedBall 0 R`. -/
+  hot_local_minorized : ∀ R : ℝ, 0 ≤ R →
+    ∃ δ_R : ℝ, 0 < δ_R ∧
+      ∀ x ∈ closedBall (0 : EuclideanSpace ℝ (Fin n)) R,
+        ∀ ⦃B : Set (EuclideanSpace ℝ (Fin n))⦄, MeasurableSet B →
+          ENNReal.ofReal δ_R * (relaxedMeasure V ξ ε).restrict (closedBall 0 R) B ≤
+            (P_hot ^ K) x B
+
+/-- Combined local-minorization sampler assumptions at temperature `ε > 0`. -/
+structure LocalSamplerAssumptions
+    (V : EuclideanSpace ℝ (Fin n) → ℝ)
+    (ξ : EuclideanSpace ℝ (Fin n) → EuclideanSpace ℝ (Fin m))
+    (ε : ℝ) (P_cold : Kernel (↥(implicitManifold ξ)) (↥(implicitManifold ξ)))
+    (P_hot : Kernel (EuclideanSpace ℝ (Fin n)) (EuclideanSpace ℝ (Fin n))) (K : ℕ)
+    {M_k : ℕ} (M_comp : Fin M_k → Set (↥(implicitManifold ξ))) (δ_c : ℝ) : Prop where
+  /-- Cold-chain component-wise minorization and reversibility. -/
+  cold : ColdSamplerAssumptions V ξ P_cold K M_comp δ_c
+  /-- Hot-chain Harris recurrence and local ball minorization. -/
+  hot : HotLocalSamplerAssumptions V ξ ε P_hot K
+
 /-- Repaired Assumption 4.1(ii) for the hot chain `P_hot` on `ℝ^n`:
 reversible with respect to `relaxedMeasure V ξ ε`, with `K`-step global Doeblin minorization
 with weight `δ_h > 0`. -/
@@ -111,6 +150,42 @@ structure SamplerAssumptions
   cold : ColdSamplerAssumptions V ξ P_cold K M_comp δ_c
   /-- Hot-chain global `K`-step Doeblin minorization and reversibility. -/
   hot : HotSamplerAssumptions V ξ ε P_hot K δ_h
+
+/-- Global `K`-step Doeblin minorization on `ℝ^n` implies `HotLocalSamplerAssumptions`. -/
+theorem HotSamplerAssumptions.toHotLocalSamplerAssumptions
+    {V : EuclideanSpace ℝ (Fin n) → ℝ}
+    {ξ : EuclideanSpace ℝ (Fin n) → EuclideanSpace ℝ (Fin m)}
+    {ε : ℝ} (hε : 0 < ε) (hV : PotentialAssumptions V) (hξ : Continuous ξ)
+    {P_hot : Kernel (EuclideanSpace ℝ (Fin n)) (EuclideanSpace ℝ (Fin n))} {K : ℕ} {δ_h : ℝ}
+    (hs : HotSamplerAssumptions V ξ ε P_hot K δ_h) :
+    HotLocalSamplerAssumptions V ξ ε P_hot K where
+  hot_isMarkov := hs.hot_isMarkov
+  hot_reversible := hs.hot_reversible
+  hot_harris := by
+    have := hs.hot_isMarkov
+    have : IsProbabilityMeasure (relaxedMeasure V ξ ε) :=
+      isProbabilityMeasure_relaxedMeasure hV hξ hε
+    have hinv : (P_hot ^ K).Invariant (relaxedMeasure V ξ ε) := hs.hot_reversible.invariant.pow K
+    refine Kernel.isHarrisRecurrent_of_tendsto_tvDist hinv fun x ↦ ?_
+    have htv := hs.hot_minorized.tendsto_tvDist_pow_comp_invariant hs.delta_hot_pos
+      (μ := Measure.dirac x) hinv
+    simpa only [Measure.dirac_bind (Kernel.measurable _)] using htv
+  hot_local_minorized := fun R _ ↦ ⟨δ_h, hs.delta_hot_pos, fun x _ B hB ↦
+    (mul_le_mul' le_rfl (Measure.restrict_le_self B)).trans
+      (hs.hot_minorized.le_apply x hB)⟩
+
+/-- Global `SamplerAssumptions` imply `LocalSamplerAssumptions`. -/
+theorem SamplerAssumptions.toLocalSamplerAssumptions
+    {V : EuclideanSpace ℝ (Fin n) → ℝ}
+    {ξ : EuclideanSpace ℝ (Fin n) → EuclideanSpace ℝ (Fin m)}
+    {ε : ℝ} (hε : 0 < ε) (hV : PotentialAssumptions V) (hξ : Continuous ξ)
+    {P_cold : Kernel (↥(implicitManifold ξ)) (↥(implicitManifold ξ))}
+    {P_hot : Kernel (EuclideanSpace ℝ (Fin n)) (EuclideanSpace ℝ (Fin n))} {K M_k : ℕ}
+    {M_comp : Fin M_k → Set (↥(implicitManifold ξ))} {δ_c δ_h : ℝ}
+    (hs : SamplerAssumptions V ξ ε P_cold P_hot K M_comp δ_c δ_h) :
+    LocalSamplerAssumptions V ξ ε P_cold P_hot K M_comp δ_c where
+  cold := hs.cold
+  hot := hs.hot.toHotLocalSamplerAssumptions hε hV hξ
 
 end SamplerAssumptionsSection
 
@@ -661,6 +736,19 @@ theorem component_tube_family_of_uniform
       exact ⟨(z.1.1, tubularNormalCoord ξ z.2), ⟨z.1.2, (hTa_p z.2 hz).2⟩, rfl⟩
     exact ⟨hmem_T_all, ha.1, ha.2.1, ha.2.2⟩
 
+private lemma prob_measures_of_assumptions
+    {V : EuclideanSpace ℝ (Fin n) → ℝ}
+    {ξ : EuclideanSpace ℝ (Fin n) → EuclideanSpace ℝ (Fin m)}
+    (hξ : ConstraintAssumptions ξ) (hM : (implicitManifold ξ).Nonempty)
+    (hM_comp : IsCompact (implicitManifold ξ)) (hV : PotentialAssumptions V)
+    {ε : ℝ} (hε : 0 < ε) :
+    IsProbabilityMeasure (manifoldTargetMeasure V ξ) ∧
+      IsProbabilityMeasure (relaxedMeasure V ξ ε) ∧
+      IsProbabilityMeasure (jointTargetMeasure V ξ ε) :=
+  ⟨isProbabilityMeasure_manifoldTargetMeasure_of_isCompact hξ hM hM_comp hV.smooth.continuous,
+    isProbabilityMeasure_relaxedMeasure hV hξ.smooth.continuous hε,
+    isProbabilityMeasure_jointTargetMeasure_of_isCompact hξ hM hM_comp hV hε⟩
+
 /-- Core 2-step minorization factorization: for any Markov kernel `R` with accept-reject lower bound
 `α z • δ_{S z}` on `T_comp j`, `Q ∘ₖ (R ∘ₖ Q)` globally minorizes `jointTargetMeasure V ξ ε` with
 explicit positive constant `δ_h * (c_α * δ_h * c_mass) * δ_c`. -/
@@ -693,10 +781,7 @@ theorem two_step_indep_minorized_of_exchange
           (R ∘ₖ indepEvolutionKernel P_cold P_hot K)) z₀ B := by
   have := hsamp.cold.cold_isMarkov
   have := hsamp.hot.hot_isMarkov
-  have : IsProbabilityMeasure (manifoldTargetMeasure V ξ) :=
-    isProbabilityMeasure_manifoldTargetMeasure hξ hM hM_comp hV.smooth.continuous
-  have : IsProbabilityMeasure (relaxedMeasure V ξ ε) :=
-    isProbabilityMeasure_relaxedMeasure hV hξ.smooth.continuous hε
+  obtain ⟨_, _, _⟩ := prob_measures_of_assumptions hξ hM hM_comp hV hε
   let Q := indepEvolutionKernel P_cold P_hot K
   have : IsMarkovKernel Q := isMarkovKernel_indepEvolutionKernel P_cold P_hot K
   have hS_M := measurable_manifoldExchangeMap hξ hM hτ hreach
@@ -843,6 +928,423 @@ theorem two_step_indep_minorized_of_exchange
         rw [MeasureTheory.lintegral_biUnion_finset (hprod_disj.set_pairwise _)
           (fun j _ ↦ hprod_meas j)]
     _ ≤ ∫⁻ z₁, Q z₁ B ∂μ₁ := setLIntegral_le_lintegral _ _
+
+/-- Any point inside `tubularDomain M τ` lies in `closedBall 0 (R_M + τ)` when
+`M ⊆ closedBall 0 R_M`. -/
+theorem tubularDomain_subset_closedBall
+    {M : Set (EuclideanSpace ℝ (Fin n))} (hM : M.Nonempty) {R_M τ : ℝ}
+    (hM_bdd : ∀ q ∈ M, ‖q‖ ≤ R_M) {x : EuclideanSpace ℝ (Fin n)}
+    (hx : x ∈ tubularDomain M τ) :
+    x ∈ closedBall (0 : EuclideanSpace ℝ (Fin n)) (R_M + τ) := by
+  rw [mem_tubularDomain_iff] at hx
+  obtain ⟨q, hqM, hxq⟩ := (Metric.infDist_lt_iff hM).mp hx
+  rw [Metric.mem_closedBall, dist_zero_right]
+  calc ‖x‖ = ‖(x - q) + q‖ := by simp [sub_add_cancel]
+    _ ≤ ‖x - q‖ + ‖q‖ := norm_add_le _ _
+    _ = dist x q + ‖q‖ := by rw [dist_eq_norm]
+    _ ≤ τ + R_M := add_le_add hxq.le (hM_bdd q hqM)
+    _ = R_M + τ := add_comm _ _
+
+/-- `manifoldExchangeMap ξ τ` preserves `univ ×ˢ closedBall 0 R` whenever `M ⊆ closedBall 0 R_M`
+and `R_M + τ ≤ R`. -/
+theorem manifoldExchangeMap_mem_closedBall_of_mem
+    {ξ : EuclideanSpace ℝ (Fin n) → EuclideanSpace ℝ (Fin m)}
+    (hξ : ConstraintAssumptions ξ) (hM : (implicitManifold ξ).Nonempty)
+    {τ : ℝ} (hτ : 0 < τ) (hreach : ENNReal.ofReal τ ≤ federerReachEdist (implicitManifold ξ))
+    {R_M R : ℝ} (hM_bdd : ∀ q ∈ implicitManifold ξ, ‖q‖ ≤ R_M) (hR : R_M + τ ≤ R)
+    {z : StateSpace ξ} (hz : z.2 ∈ closedBall (0 : EuclideanSpace ℝ (Fin n)) R) :
+    (manifoldExchangeMap ξ τ z).2 ∈ closedBall (0 : EuclideanSpace ℝ (Fin n)) R := by
+  by_cases hmem : z ∈ manifoldInvolutiveTube ξ τ
+  · have hw : (z.1.1, z.2) ∈ involutiveTube ξ τ := (mem_manifoldInvolutiveTube_iff).mp hmem
+    rcases (mem_involutiveTube_iff_norm_normalGrad_lt hξ hM hτ hreach).mp hw with
+      ⟨hz1, _, hng⟩
+    have hcoe := congrArg Prod.snd (coe_manifoldExchangeMap hξ hM hτ hreach z)
+    rw [hcoe, exchangeMap_of_mem hw, normalBundleInv_def]
+    rw [Metric.mem_closedBall, dist_zero_right]
+    calc ‖z.1.1 + normalGrad ξ z.1.1 (tubularNormalCoord ξ z.2)‖
+      _ ≤ ‖z.1.1‖ + ‖normalGrad ξ z.1.1 (tubularNormalCoord ξ z.2)‖ := norm_add_le _ _
+      _ ≤ R_M + τ := add_le_add (hM_bdd z.1.1 hz1) hng.le
+      _ ≤ R := hR
+  · have hw : (z.1.1, z.2) ∉ involutiveTube ξ τ := by
+      simpa only [mem_manifoldInvolutiveTube_iff] using hmem
+    have hcoe := congrArg Prod.snd (coe_manifoldExchangeMap hξ hM hτ hreach z)
+    rw [hcoe, exchangeMap_of_not_mem hw]
+    exact hz
+
+/-- On any sufficiently large ambient ball `R ≥ R_M + τ`, the exact exchange kernel
+preserves the restricted joint target measure
+`(jointTargetMeasure V ξ ε).restrict (univ ×ˢ closedBall 0 R)`. -/
+theorem exactExchangeKernel_comp_restrict_univ_prod_closedBall
+    {V : EuclideanSpace ℝ (Fin n) → ℝ}
+    {ξ : EuclideanSpace ℝ (Fin n) → EuclideanSpace ℝ (Fin m)}
+    (hξ : ConstraintAssumptions ξ) (hM : (implicitManifold ξ).Nonempty)
+    (hM_comp : IsCompact (implicitManifold ξ)) (hV : PotentialAssumptions V)
+    {ε : ℝ} (hε : 0 < ε) {τ : ℝ} (hτ : 0 < τ)
+    (hreach : ENNReal.ofReal τ ≤ federerReachEdist (implicitManifold ξ))
+    (hjac : ∀ q ∈ implicitManifold ξ, ∀ v : EuclideanSpace ℝ (Fin m),
+      ‖normalGrad ξ q v‖ < τ → 0 < tubularJac ξ q v)
+    {R_M R : ℝ} (hM_bdd : ∀ q ∈ implicitManifold ξ, ‖q‖ ≤ R_M) (hR : R_M + τ ≤ R) :
+    let U_R : Set (StateSpace ξ) :=
+      (univ : Set (↥(implicitManifold ξ))) ×ˢ closedBall 0 R
+    exactExchangeKernel V ξ τ ε ∘ₘ (jointTargetMeasure V ξ ε).restrict U_R =
+      (jointTargetMeasure V ξ ε).restrict U_R := by
+  intro U_R
+  have hint := integrable_exp_neg_of_isCompact hξ hM hM_comp hV.smooth.continuous
+  have : IsProbabilityMeasure (manifoldTargetMeasure V ξ) :=
+    isProbabilityMeasure_manifoldTargetMeasure hξ hM hV.smooth.continuous hint
+  have : IsProbabilityMeasure (relaxedMeasure V ξ ε) :=
+    isProbabilityMeasure_relaxedMeasure hV hξ.smooth.continuous hε
+  have : IsProbabilityMeasure (jointTargetMeasure V ξ ε) :=
+    isProbabilityMeasure_jointTargetMeasure hξ hM hV hint hε
+  let R_ex := exactExchangeKernel V ξ τ ε
+  have : IsMarkovKernel R_ex :=
+    isMarkovKernel_exactExchangeKernel hξ hM hV.smooth.continuous ε hτ hreach hjac
+  have hU_meas : MeasurableSet U_R := MeasurableSet.univ.prod measurableSet_closedBall
+  have hinv : R_ex ∘ₘ jointTargetMeasure V ξ ε = jointTargetMeasure V ξ ε :=
+    exactExchangeKernel_invariant hξ hM hV hint hε hτ hreach hjac
+  have hcompl_eq : R_ex ∘ₘ (jointTargetMeasure V ξ ε).restrict U_Rᶜ =
+      (jointTargetMeasure V ξ ε).restrict U_Rᶜ := by
+    ext B hB
+    rw [Measure.bind_apply hB R_ex.aemeasurable, Measure.restrict_apply hB]
+    have hcongr : ∫⁻ z in U_Rᶜ, R_ex z B ∂(jointTargetMeasure V ξ ε) =
+        ∫⁻ z in U_Rᶜ, B.indicator 1 z ∂(jointTargetMeasure V ξ ε) := by
+      refine setLIntegral_congr_fun hU_meas.compl fun z hz ↦ ?_
+      have hz_out : z ∉ manifoldInvolutiveTube ξ τ := by
+        intro hz_tube
+        have hw_tube : (z.1.1, z.2) ∈ involutiveTube ξ τ :=
+          (mem_manifoldInvolutiveTube_iff).mp hz_tube
+        have hz_dom : z.2 ∈ tubularDomain (implicitManifold ξ) τ :=
+          (mem_involutiveTube_iff_norm_normalGrad_lt hξ hM hτ hreach).mp hw_tube |>.2.1
+        have hz_ball := tubularDomain_subset_closedBall hM hM_bdd hz_dom
+        have hz_ball_R : z.2 ∈ closedBall (0 : EuclideanSpace ℝ (Fin n)) R := by
+          rw [Metric.mem_closedBall, dist_zero_right] at hz_ball ⊢
+          exact hz_ball.trans hR
+        exact hz ⟨mem_univ _, hz_ball_R⟩
+      rw [exactExchangeKernel_apply_not_mem hξ hM hV.smooth.continuous ε hτ hreach hjac hz_out,
+        Measure.dirac_apply' _ hB]
+    rw [hcongr, setLIntegral_indicator hB]
+    simp only [Pi.one_apply, setLIntegral_const, one_mul]
+  ext B hB
+  have hsum_lhs : (R_ex ∘ₘ (jointTargetMeasure V ξ ε).restrict U_R) B +
+      (R_ex ∘ₘ (jointTargetMeasure V ξ ε).restrict U_Rᶜ) B =
+      (R_ex ∘ₘ jointTargetMeasure V ξ ε) B := by
+    rw [Measure.bind_apply hB R_ex.aemeasurable, Measure.bind_apply hB R_ex.aemeasurable,
+      Measure.bind_apply hB R_ex.aemeasurable, lintegral_add_compl _ hU_meas]
+  have hsum_rhs : (jointTargetMeasure V ξ ε).restrict U_R B +
+      (jointTargetMeasure V ξ ε).restrict U_Rᶜ B =
+      jointTargetMeasure V ξ ε B := by
+    rw [← add_apply, Measure.restrict_add_restrict_compl hU_meas]
+  have hfin : (jointTargetMeasure V ξ ε).restrict U_Rᶜ B ≠ ⊤ :=
+    (measure_lt_top _ _).ne
+  rw [hinv, hcompl_eq] at hsum_lhs
+  exact (ENNReal.add_left_inj hfin).mp (hsum_lhs.trans hsum_rhs.symm)
+
+/-- Core 2-step **local** minorization factorization on `U_R = univ ×ˢ closedBall 0 R` under
+`LocalSamplerAssumptions`: when `M ⊆ closedBall 0 R_M`, `R_M + τ ≤ R`, and every component tube
+`T_comp j` lies in `tubularDomain M τ`, `Q ∘ₖ (R ∘ₖ Q)` minorizes
+`δ_R * (c_α * δ_R * c_mass) * δ_c` times `(jointTargetMeasure V ξ ε).restrict U_R` for every
+initial state `z₀ ∈ U_R`. -/
+theorem two_step_indep_minorized_of_exchange_local
+    {V : EuclideanSpace ℝ (Fin n) → ℝ}
+    {ξ : EuclideanSpace ℝ (Fin n) → EuclideanSpace ℝ (Fin m)}
+    (hξ : ConstraintAssumptions ξ) (hM : (implicitManifold ξ).Nonempty)
+    (hM_comp : IsCompact (implicitManifold ξ)) (hV : PotentialAssumptions V)
+    {ε : ℝ} (hε : 0 < ε) {τ : ℝ} (hτ : 0 < τ)
+    (hreach : ENNReal.ofReal τ ≤ federerReachEdist (implicitManifold ξ))
+    {P_cold : Kernel (↥(implicitManifold ξ)) (↥(implicitManifold ξ))}
+    {P_hot : Kernel (EuclideanSpace ℝ (Fin n)) (EuclideanSpace ℝ (Fin n))} {K M_k : ℕ}
+    {M_comp : Fin M_k → Set (↥(implicitManifold ξ))} {δ_c : ℝ}
+    (hsamp : LocalSamplerAssumptions V ξ ε P_cold P_hot K M_comp δ_c)
+    {R_M R δ_R : ℝ} (hM_bdd : ∀ q ∈ implicitManifold ξ, ‖q‖ ≤ R_M)
+    (hR : R_M + τ ≤ R) (hδ_R : 0 < δ_R)
+    (hhot_loc : ∀ x ∈ closedBall (0 : EuclideanSpace ℝ (Fin n)) R,
+      ∀ ⦃B : Set (EuclideanSpace ℝ (Fin n))⦄, MeasurableSet B →
+        ENNReal.ofReal δ_R * (relaxedMeasure V ξ ε).restrict (closedBall 0 R) B ≤
+          (P_hot ^ K) x B)
+    {R_ex : Kernel (StateSpace ξ) (StateSpace ξ)}
+    {α : StateSpace ξ → ℝ≥0∞} {c_mass c_α : ℝ}
+    (hc_mass : 0 < c_mass) (hc_α : 0 < c_α)
+    {T_comp : Fin M_k → Set (EuclideanSpace ℝ (Fin n))}
+    (hR_lb : ∀ z : StateSpace ξ, ∀ {B : Set (StateSpace ξ)}, MeasurableSet B →
+      α z * B.indicator 1 (manifoldExchangeMap ξ τ z) ≤ R_ex z B)
+    (hT : ∀ j : Fin M_k,
+      MeasurableSet (T_comp j) ∧
+      T_comp j ⊆ tubularDomain (implicitManifold ξ) τ ∧
+      (implicitManifold ξ ×ˢ T_comp j) ⊆ involutiveTube ξ τ ∧
+      (∀ x ∈ T_comp j, tubularProj ξ x ∈ Subtype.val '' M_comp j) ∧
+      ENNReal.ofReal c_mass ≤ relaxedMeasure V ξ ε (T_comp j) ∧
+      ∀ z : StateSpace ξ, z.2 ∈ T_comp j → ENNReal.ofReal c_α ≤ α z) :
+    let U_R : Set (StateSpace ξ) :=
+      (univ : Set (↥(implicitManifold ξ))) ×ˢ closedBall 0 R
+    ∀ z₀ ∈ U_R, ∀ ⦃B : Set (StateSpace ξ)⦄, MeasurableSet B →
+      ENNReal.ofReal (δ_R * (c_α * δ_R * c_mass) * δ_c) *
+          (jointTargetMeasure V ξ ε).restrict U_R B ≤
+        (indepEvolutionKernel P_cold P_hot K ∘ₖ
+          (R_ex ∘ₖ indepEvolutionKernel P_cold P_hot K)) z₀ B := by
+  intro U_R
+  have := hsamp.cold.cold_isMarkov
+  have := hsamp.hot.hot_isMarkov
+  obtain ⟨_, _, _⟩ := prob_measures_of_assumptions hξ hM hM_comp hV hε
+  let Q := indepEvolutionKernel P_cold P_hot K
+  have : IsMarkovKernel Q := isMarkovKernel_indepEvolutionKernel P_cold P_hot K
+  have hS_M := measurable_manifoldExchangeMap hξ hM hτ hreach
+  let c_1 : ℝ := c_α * δ_R * c_mass
+  have hc_1 : 0 < c_1 := mul_pos (mul_pos hc_α hδ_R) hc_mass
+  have hT_ball : ∀ j : Fin M_k, T_comp j ⊆ closedBall (0 : EuclideanSpace ℝ (Fin n)) R := by
+    intro j x hx
+    have hxb := tubularDomain_subset_closedBall hM hM_bdd ((hT j).2.1 hx)
+    rw [Metric.mem_closedBall, dist_zero_right] at hxb ⊢
+    exact hxb.trans hR
+  have hstep1 : ∀ z₀ ∈ U_R, ∀ j : Fin M_k,
+      ENNReal.ofReal c_1 ≤ (R_ex ∘ₖ Q) z₀ (M_comp j ×ˢ closedBall 0 R) := by
+    intro z₀ hz₀ j
+    obtain ⟨hTj_meas, _, hTj_tube, hTj_proj, hTj_mass, hTj_α⟩ := hT j
+    have hMj_meas : MeasurableSet (M_comp j ×ˢ closedBall (0 : EuclideanSpace ℝ (Fin n)) R) :=
+      (hsamp.cold.component_measurable j).prod measurableSet_closedBall
+    rw [Kernel.comp_apply' _ _ _ hMj_meas]
+    have hR_int : ∀ z₁ : StateSpace ξ, z₁.2 ∈ T_comp j →
+        ENNReal.ofReal c_α ≤ R_ex z₁ (M_comp j ×ˢ closedBall 0 R) := fun z₁ hz₁ ↦ by
+      have hSz1 : manifoldExchangeMap ξ τ z₁ ∈ M_comp j ×ˢ closedBall 0 R := by
+        refine ⟨?_, manifoldExchangeMap_mem_closedBall_of_mem hξ hM hτ hreach hM_bdd hR
+          (hT_ball j hz₁)⟩
+        have hcoe := coe_manifoldExchangeMap hξ hM hτ hreach z₁
+        have hS_fst' : (manifoldExchangeMap ξ τ z₁).1.1 = (exchangeMap ξ τ (z₁.1.1, z₁.2)).1 :=
+          congrArg Prod.fst hcoe
+        have hS_fst : (manifoldExchangeMap ξ τ z₁).1.1 = tubularProj ξ z₁.2 := by
+          rw [hS_fst', exchangeMap_of_mem (hTj_tube ⟨z₁.1.2, hz₁⟩)]
+        obtain ⟨q', hq'M, hq'_eq⟩ := hTj_proj z₁.2 hz₁
+        have heq_sub : (manifoldExchangeMap ξ τ z₁).1 = q' :=
+          Subtype.ext (hS_fst.trans hq'_eq.symm)
+        rwa [heq_sub]
+      calc ENNReal.ofReal c_α ≤ α z₁ := hTj_α z₁ hz₁
+        _ = α z₁ * (M_comp j ×ˢ closedBall 0 R).indicator 1 (manifoldExchangeMap ξ τ z₁) := by
+            rw [indicator_of_mem hSz1, Pi.one_apply, mul_one]
+        _ ≤ R_ex z₁ (M_comp j ×ˢ closedBall 0 R) := hR_lb z₁ hMj_meas
+    have hprod_ge : ENNReal.ofReal c_α *
+          ((P_cold ^ K) z₀.1 univ * (P_hot ^ K) z₀.2 (T_comp j)) ≤
+        ∫⁻ z₁, R_ex z₁ (M_comp j ×ˢ closedBall 0 R) ∂(Q z₀) := by
+      have huniv_T : (univ ×ˢ T_comp j : Set (StateSpace ξ)).indicator (fun _ ↦ ENNReal.ofReal c_α)
+          ≤ fun z₁ ↦ R_ex z₁ (M_comp j ×ˢ closedBall 0 R) := fun z₁ ↦ by
+        by_cases hz₁ : z₁ ∈ (univ ×ˢ T_comp j : Set (StateSpace ξ))
+        · rw [indicator_of_mem hz₁]; exact hR_int z₁ hz₁.2
+        · rw [indicator_of_notMem hz₁]; exact bot_le
+      calc ENNReal.ofReal c_α * ((P_cold ^ K) z₀.1 univ * (P_hot ^ K) z₀.2 (T_comp j))
+        _ = ENNReal.ofReal c_α * (Q z₀) (univ ×ˢ T_comp j) := by
+            rw [indepEvolutionKernel_apply, Measure.prod_prod]
+        _ = ∫⁻ z₁, (univ ×ˢ T_comp j : Set (StateSpace ξ)).indicator
+              (fun _ ↦ ENNReal.ofReal c_α) z₁ ∂(Q z₀) := by
+            rw [lintegral_indicator (MeasurableSet.univ.prod hTj_meas), setLIntegral_const]
+        _ ≤ ∫⁻ z₁, R_ex z₁ (M_comp j ×ˢ closedBall 0 R) ∂(Q z₀) := lintegral_mono huniv_T
+    have hP_cold_univ : (P_cold ^ K) z₀.1 univ = 1 := measure_univ
+    have hT_res : relaxedMeasure V ξ ε (T_comp j) =
+        (relaxedMeasure V ξ ε).restrict (closedBall 0 R) (T_comp j) := by
+      rw [Measure.restrict_apply hTj_meas, Set.inter_eq_left.mpr (hT_ball j)]
+    have hP_hot_ge : ENNReal.ofReal δ_R * ENNReal.ofReal c_mass ≤ (P_hot ^ K) z₀.2 (T_comp j) := by
+      calc ENNReal.ofReal δ_R * ENNReal.ofReal c_mass
+        _ ≤ ENNReal.ofReal δ_R * relaxedMeasure V ξ ε (T_comp j) :=
+            mul_le_mul' le_rfl hTj_mass
+        _ = ENNReal.ofReal δ_R * (relaxedMeasure V ξ ε).restrict (closedBall 0 R) (T_comp j) := by
+            rw [hT_res]
+        _ ≤ (P_hot ^ K) z₀.2 (T_comp j) := hhot_loc z₀.2 hz₀.2 hTj_meas
+    have hmul_eq : ENNReal.ofReal c_α * (ENNReal.ofReal δ_R * ENNReal.ofReal c_mass) =
+        ENNReal.ofReal c_1 := by
+      rw [← ENNReal.ofReal_mul hδ_R.le, ← ENNReal.ofReal_mul hc_α.le]
+      congr 1; dsimp only [c_1]; ring
+    calc ENNReal.ofReal c_1
+      _ = ENNReal.ofReal c_α * (1 * (ENNReal.ofReal δ_R * ENNReal.ofReal c_mass)) := by
+          rw [one_mul, hmul_eq]
+      _ ≤ ENNReal.ofReal c_α * ((P_cold ^ K) z₀.1 univ * (P_hot ^ K) z₀.2 (T_comp j)) := by
+          rw [hP_cold_univ]; exact mul_le_mul' le_rfl (mul_le_mul' le_rfl hP_hot_ge)
+      _ ≤ ∫⁻ z₁, R_ex z₁ (M_comp j ×ˢ closedBall 0 R) ∂(Q z₀) := hprod_ge
+  intro z₀ hz₀ B hB
+  rw [Kernel.comp_apply' _ _ _ hB]
+  let μ₁ := (R_ex ∘ₖ Q) z₀
+  change ENNReal.ofReal (δ_R * c_1 * δ_c) * (jointTargetMeasure V ξ ε).restrict U_R B ≤
+    ∫⁻ z₁, Q z₁ B ∂μ₁
+  let g : ↥(implicitManifold ξ) → ℝ≥0∞ := fun q₂ ↦
+    ∫⁻ x₂, B.indicator 1 (q₂, x₂) ∂((relaxedMeasure V ξ ε).restrict (closedBall 0 R))
+  have hg_meas : Measurable g := (measurable_ind1_m hB).lintegral_prod_right'
+  have hQ_lb : ∀ z₁ : StateSpace ξ, z₁.2 ∈ closedBall (0 : EuclideanSpace ℝ (Fin n)) R →
+      ENNReal.ofReal δ_R * ∫⁻ q₂, g q₂ ∂((P_cold ^ K) z₁.1) ≤ Q z₁ B := fun z₁ hz₁ ↦ by
+    rw [indepEvolutionKernel_apply, ← lintegral_indicator_one hB,
+      MeasureTheory.lintegral_prod _ (measurable_ind1_m hB).aemeasurable]
+    have hle_pt : ∀ q₂, ENNReal.ofReal δ_R * g q₂ ≤
+        ∫⁻ x₂, B.indicator 1 (q₂, x₂) ∂((P_hot ^ K) z₁.2) := fun q₂ ↦ by
+      have hsm : ENNReal.ofReal δ_R • (relaxedMeasure V ξ ε).restrict (closedBall 0 R) ≤
+          (P_hot ^ K) z₁.2 :=
+        Measure.le_iff.mpr fun S hS ↦ by
+          simpa only [_root_.smul_apply, smul_eq_mul] using hhot_loc z₁.2 hz₁ hS
+      calc ENNReal.ofReal δ_R * g q₂
+        _ = ∫⁻ x₂, B.indicator 1 (q₂, x₂)
+              ∂(ENNReal.ofReal δ_R • (relaxedMeasure V ξ ε).restrict (closedBall 0 R)) := by
+            rw [lintegral_smul_measure, smul_eq_mul]
+        _ ≤ ∫⁻ x₂, B.indicator 1 (q₂, x₂) ∂((P_hot ^ K) z₁.2) :=
+            lintegral_mono' hsm le_rfl
+    have h1 := lintegral_mono (μ := (P_cold ^ K) z₁.1) hle_pt
+    simpa only [← lintegral_const_mul _ hg_meas] using h1
+  have hcomp_lb : ∀ j : Fin M_k,
+      ENNReal.ofReal (δ_R * c_1 * δ_c) * ∫⁻ q₂ in M_comp j, g q₂ ∂(manifoldTargetMeasure V ξ) ≤
+        ∫⁻ z₁ in M_comp j ×ˢ closedBall 0 R, Q z₁ B ∂μ₁ := fun j ↦ by
+    have hMj_meas : MeasurableSet (M_comp j ×ˢ closedBall (0 : EuclideanSpace ℝ (Fin n)) R) :=
+      (hsamp.cold.component_measurable j).prod measurableSet_closedBall
+    have hpt_z1 : ∀ z₁ ∈ M_comp j ×ˢ closedBall (0 : EuclideanSpace ℝ (Fin n)) R,
+        ENNReal.ofReal (δ_R * δ_c) * ∫⁻ q₂ in M_comp j, g q₂ ∂(manifoldTargetMeasure V ξ) ≤
+          Q z₁ B := fun z₁ hz₁ ↦ by
+      have hsm_cold : ENNReal.ofReal δ_c • (manifoldTargetMeasure V ξ).restrict (M_comp j) ≤
+          (P_cold ^ K) z₁.1 :=
+        Measure.le_iff.mpr fun S hS ↦ by
+          simpa only [smul_apply, smul_eq_mul] using
+            hsamp.cold.cold_component_minorized j z₁.1 hz₁.1 hS
+      have hcold_int : ENNReal.ofReal δ_c *
+            ∫⁻ q₂ in M_comp j, g q₂ ∂(manifoldTargetMeasure V ξ) ≤
+          ∫⁻ q₂, g q₂ ∂((P_cold ^ K) z₁.1) := by
+        calc ENNReal.ofReal δ_c * ∫⁻ q₂ in M_comp j, g q₂ ∂(manifoldTargetMeasure V ξ)
+          _ = ∫⁻ q₂, g q₂ ∂(ENNReal.ofReal δ_c •
+                (manifoldTargetMeasure V ξ).restrict (M_comp j)) := by
+              rw [lintegral_smul_measure, smul_eq_mul]
+          _ ≤ ∫⁻ q₂, g q₂ ∂((P_cold ^ K) z₁.1) := lintegral_mono' hsm_cold le_rfl
+      calc ENNReal.ofReal (δ_R * δ_c) * ∫⁻ q₂ in M_comp j, g q₂ ∂(manifoldTargetMeasure V ξ)
+        _ = ENNReal.ofReal δ_R * (ENNReal.ofReal δ_c *
+              ∫⁻ q₂ in M_comp j, g q₂ ∂(manifoldTargetMeasure V ξ)) := by
+            rw [← mul_assoc, ← ENNReal.ofReal_mul hδ_R.le]
+        _ ≤ ENNReal.ofReal δ_R * ∫⁻ q₂, g q₂ ∂((P_cold ^ K) z₁.1) := mul_le_mul' le_rfl hcold_int
+        _ ≤ Q z₁ B := hQ_lb z₁ hz₁.2
+    have hconst := setLIntegral_mono' (μ := μ₁) hMj_meas hpt_z1
+    rw [setLIntegral_const] at hconst
+    have hmul : ENNReal.ofReal (δ_R * c_1 * δ_c) =
+        ENNReal.ofReal (δ_R * δ_c) * ENNReal.ofReal c_1 := by
+      rw [show δ_R * c_1 * δ_c = (δ_R * δ_c) * c_1 by ring,
+        ENNReal.ofReal_mul (mul_pos hδ_R hsamp.cold.delta_cold_pos).le]
+    rw [hmul, mul_right_comm]
+    exact (mul_le_mul' le_rfl (hstep1 z₀ hz₀ j)).trans hconst
+  have hprod_disj : Pairwise (Disjoint on fun j : Fin M_k ↦ M_comp j ×ˢ
+      closedBall (0 : EuclideanSpace ℝ (Fin n)) R) := by
+    intro i j hij
+    exact Set.disjoint_left.mpr fun z hzi hzj ↦
+      Set.disjoint_left.mp (hsamp.cold.component_disjoint hij) hzi.1 hzj.1
+  have hprod_meas : ∀ j : Fin M_k,
+      MeasurableSet (M_comp j ×ˢ closedBall (0 : EuclideanSpace ℝ (Fin n)) R) :=
+    fun j ↦ (hsamp.cold.component_measurable j).prod measurableSet_closedBall
+  have hcov_fin : (⋃ j ∈ (Finset.univ : Finset (Fin M_k)), M_comp j) = univ := by
+    simpa only [Finset.mem_univ, iUnion_true] using hsamp.cold.component_cover
+  have hres_prod : (jointTargetMeasure V ξ ε).restrict U_R =
+      (manifoldTargetMeasure V ξ).prod ((relaxedMeasure V ξ ε).restrict (closedBall 0 R)) := by
+    rw [jointTargetMeasure_def, ← Measure.restrict_univ (μ := manifoldTargetMeasure V ξ),
+      Measure.prod_restrict, Measure.restrict_univ]
+  have hsum_target : ∑ j : Fin M_k,
+        ∫⁻ q₂ in M_comp j, g q₂ ∂(manifoldTargetMeasure V ξ) =
+      (jointTargetMeasure V ξ ε).restrict U_R B := by
+    rw [← MeasureTheory.lintegral_biUnion_finset
+        (hsamp.cold.component_disjoint.set_pairwise _)
+        (fun j _ ↦ hsamp.cold.component_measurable j),
+      hcov_fin, setLIntegral_univ, hres_prod,
+      ← lintegral_indicator_one hB,
+      MeasureTheory.lintegral_prod _ (measurable_ind1_m hB).aemeasurable]
+  calc ENNReal.ofReal (δ_R * c_1 * δ_c) * (jointTargetMeasure V ξ ε).restrict U_R B
+    _ = ENNReal.ofReal (δ_R * c_1 * δ_c) *
+          ∑ j : Fin M_k, ∫⁻ q₂ in M_comp j, g q₂ ∂(manifoldTargetMeasure V ξ) := by
+        rw [hsum_target]
+    _ = ∑ j : Fin M_k, ENNReal.ofReal (δ_R * c_1 * δ_c) *
+          ∫⁻ q₂ in M_comp j, g q₂ ∂(manifoldTargetMeasure V ξ) := Finset.mul_sum _ _ _
+    _ ≤ ∑ j : Fin M_k, ∫⁻ z₁ in M_comp j ×ˢ closedBall 0 R, Q z₁ B ∂μ₁ :=
+        Finset.sum_le_sum fun j _ ↦ hcomp_lb j
+    _ = ∫⁻ z₁ in ⋃ j ∈ (Finset.univ : Finset (Fin M_k)),
+          M_comp j ×ˢ closedBall 0 R, Q z₁ B ∂μ₁ := by
+        rw [MeasureTheory.lintegral_biUnion_finset (hprod_disj.set_pairwise _)
+          (fun j _ ↦ hprod_meas j)]
+    _ ≤ ∫⁻ z₁, Q z₁ B ∂μ₁ := setLIntegral_le_lintegral _ _
+
+/-- **Local 2-step small-set minorization** of `(replicaExchangeKernel V ξ τ ε P_cold P_hot K) ^ 2`
+on any sufficiently large ball `U_R = univ ×ˢ closedBall 0 R` (`R ≥ 0`, `R_M + τ ≤ R`) under
+`LocalSamplerAssumptions`. -/
+theorem two_step_replicaExchange_local_minorized
+    {V : EuclideanSpace ℝ (Fin n) → ℝ}
+    {ξ : EuclideanSpace ℝ (Fin n) → EuclideanSpace ℝ (Fin m)}
+    (hξ : ConstraintAssumptions ξ) (hM : (implicitManifold ξ).Nonempty)
+    (hM_comp : IsCompact (implicitManifold ξ)) (hV : PotentialAssumptions V)
+    {ε : ℝ} (hε : 0 < ε) {τ : ℝ} (hτ : 0 < τ)
+    (hreach : ENNReal.ofReal τ ≤ federerReachEdist (implicitManifold ξ))
+    (hjac : ∀ q ∈ implicitManifold ξ, ∀ v : EuclideanSpace ℝ (Fin m),
+      ‖normalGrad ξ q v‖ < τ → 0 < tubularJac ξ q v)
+    {P_cold : Kernel (↥(implicitManifold ξ)) (↥(implicitManifold ξ))}
+    {P_hot : Kernel (EuclideanSpace ℝ (Fin n)) (EuclideanSpace ℝ (Fin n))} {K M_k : ℕ}
+    {M_comp : Fin M_k → Set (↥(implicitManifold ξ))} {δ_c : ℝ}
+    (hsamp : LocalSamplerAssumptions V ξ ε P_cold P_hot K M_comp δ_c)
+    {R_M R : ℝ} (hM_bdd : ∀ q ∈ implicitManifold ξ, ‖q‖ ≤ R_M)
+    (hR0 : 0 ≤ R) (hR : R_M + τ ≤ R) :
+    let U_R : Set (StateSpace ξ) :=
+      (univ : Set (↥(implicitManifold ξ))) ×ˢ closedBall 0 R
+    ∃ δ_loc : ℝ, 0 < δ_loc ∧ δ_loc ≤ 1 ∧
+      0 < jointTargetMeasure V ξ ε U_R ∧
+      ∀ z₀ ∈ U_R, ∀ ⦃B : Set (StateSpace ξ)⦄, MeasurableSet B →
+        ENNReal.ofReal δ_loc * (jointTargetMeasure V ξ ε).restrict U_R B ≤
+          ((replicaExchangeKernel V ξ τ ε P_cold P_hot K ^ 2 :
+            Kernel (StateSpace ξ) (StateSpace ξ)) z₀) B := by
+  intro U_R
+  have := hsamp.cold.cold_isMarkov
+  have := hsamp.hot.hot_isMarkov
+  obtain ⟨_, _, _⟩ := prob_measures_of_assumptions hξ hM hM_comp hV hε
+  obtain ⟨c_mass, c_α, T_comp, hc_mass, hc_α, hc_α1, hT⟩ :=
+    component_tube_family_of_fixed hξ hM hM_comp hV hε hτ hreach hjac hsamp.cold
+  obtain ⟨δ_R, hδ_R, hhot_loc⟩ := hsamp.hot.hot_local_minorized R hR0
+  let R_ex := exactExchangeKernel V ξ τ ε
+  let Q := indepEvolutionKernel P_cold P_hot K
+  have : IsMarkovKernel R_ex :=
+    isMarkovKernel_exactExchangeKernel hξ hM hV.smooth.continuous ε hτ hreach hjac
+  have : IsMarkovKernel Q := isMarkovKernel_indepEvolutionKernel P_cold P_hot K
+  have hR_lb : ∀ z : StateSpace ξ, ∀ {B : Set (StateSpace ξ)}, MeasurableSet B →
+      exactExchangeAcceptProb V ξ τ ε z * B.indicator 1 (manifoldExchangeMap ξ τ z) ≤ R_ex z B :=
+    fun z B hB ↦ by
+      rw [exactExchangeKernel_apply hξ hM hV.smooth.continuous ε hτ hreach hjac]
+      simp only [_root_.add_apply, _root_.smul_apply, smul_eq_mul, Measure.dirac_apply' _ hB]
+      exact le_self_add
+  have htwo := two_step_indep_minorized_of_exchange_local hξ hM hM_comp hV hε hτ hreach hsamp
+    hM_bdd hR hδ_R hhot_loc hc_mass hc_α hR_lb fun j ↦
+      ⟨(hT j).1, (hT j).2.1, (hT j).2.2.1, (hT j).2.2.2.1, (hT j).2.2.2.2.1, (hT j).2.2.2.2.2⟩
+  let δ_raw : ℝ := δ_R * (c_α * δ_R * c_mass) * δ_c
+  have hδ_raw : 0 < δ_raw :=
+    mul_pos (mul_pos hδ_R (mul_pos (mul_pos hc_α hδ_R) hc_mass)) hsamp.cold.delta_cold_pos
+  let δ_loc : ℝ := min δ_raw 1
+  have hδ_loc_pos : 0 < δ_loc := lt_min hδ_raw zero_lt_one
+  have hδ_loc_le : δ_loc ≤ 1 := min_le_right _ _
+  have hU_pos : 0 < jointTargetMeasure V ξ ε U_R := by
+    rw [jointTargetMeasure_def, Measure.prod_prod, measure_univ, one_mul]
+    obtain ⟨j⟩ := nonempty_fin_of_cover hM hsamp.cold.component_cover
+    have hTj_sub : T_comp j ⊆ closedBall (0 : EuclideanSpace ℝ (Fin n)) R := by
+      intro x hx
+      have hxb := tubularDomain_subset_closedBall hM hM_bdd ((hT j).2.1 hx)
+      rw [Metric.mem_closedBall, dist_zero_right] at hxb ⊢
+      exact hxb.trans hR
+    exact (ENNReal.ofReal_pos.mpr hc_mass).trans_le
+      ((hT j).2.2.2.2.1.trans (measure_mono hTj_sub))
+  refine ⟨δ_loc, hδ_loc_pos, hδ_loc_le, hU_pos, fun z₀ hz₀ B hB ↦ ?_⟩
+  have hsq_eq : (replicaExchangeKernel V ξ τ ε P_cold P_hot K ^ 2 :
+      Kernel (StateSpace ξ) (StateSpace ξ)) = R_ex ∘ₖ (Q ∘ₖ (R_ex ∘ₖ Q)) := by
+    rw [show (2 : ℕ) = 1 + 1 from rfl, Kernel.pow_add, pow_one, replicaExchangeKernel_def,
+      Kernel.comp_assoc]
+  have hR_inv_res : R_ex ∘ₘ (jointTargetMeasure V ξ ε).restrict U_R =
+      (jointTargetMeasure V ξ ε).restrict U_R :=
+    exactExchangeKernel_comp_restrict_univ_prod_closedBall
+      hξ hM hM_comp hV hε hτ hreach hjac hM_bdd hR
+  have hsm_qrq : ENNReal.ofReal δ_loc • (jointTargetMeasure V ξ ε).restrict U_R ≤
+      (Q ∘ₖ (R_ex ∘ₖ Q)) z₀ := Measure.le_iff.mpr fun S hS ↦ by
+    calc (ENNReal.ofReal δ_loc • (jointTargetMeasure V ξ ε).restrict U_R) S
+      _ = ENNReal.ofReal δ_loc * (jointTargetMeasure V ξ ε).restrict U_R S := by
+          simp [smul_eq_mul]
+      _ ≤ ENNReal.ofReal δ_raw * (jointTargetMeasure V ξ ε).restrict U_R S :=
+          mul_le_mul' (ENNReal.ofReal_le_ofReal (min_le_left _ _)) le_rfl
+      _ ≤ (Q ∘ₖ (R_ex ∘ₖ Q)) z₀ S := htwo z₀ hz₀ hS
+  rw [hsq_eq, Kernel.comp_apply' _ _ _ hB]
+  calc ENNReal.ofReal δ_loc * (jointTargetMeasure V ξ ε).restrict U_R B
+    _ = ENNReal.ofReal δ_loc * (R_ex ∘ₘ (jointTargetMeasure V ξ ε).restrict U_R) B := by
+        rw [hR_inv_res]
+    _ = ENNReal.ofReal δ_loc *
+          ∫⁻ z₁, R_ex z₁ B ∂((jointTargetMeasure V ξ ε).restrict U_R) := by
+        rw [Measure.bind_apply hB R_ex.aemeasurable]
+    _ = ∫⁻ z₁, R_ex z₁ B
+          ∂(ENNReal.ofReal δ_loc • (jointTargetMeasure V ξ ε).restrict U_R) := by
+        rw [lintegral_smul_measure, smul_eq_mul]
+    _ ≤ ∫⁻ z₁, R_ex z₁ B ∂((Q ∘ₖ (R_ex ∘ₖ Q)) z₀) := lintegral_mono' hsm_qrq le_rfl
 
 end TubeLowerBoundsAndTwoStepMinorization
 

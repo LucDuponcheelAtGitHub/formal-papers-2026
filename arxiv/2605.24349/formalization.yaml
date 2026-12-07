@@ -3,7 +3,7 @@ version: "v0.4"
 
 project:
   name: "arxiv-2605.24349"
-  description: "Lean 4 formalization of \"The limits of Schur multipliers in Pólya conversion problems for the $q$-permanent function\" (arXiv:2605.24349v1)."
+  description: "Lean 4 formalization of \"The limits of Schur multipliers in Pólya conversion problems for the $q$-permanent function\" (arXiv:2605.24349v2)."
   authors:
     - "Google DeepMind"
   license: "Apache-2.0"
@@ -12,16 +12,17 @@ sources:
   - title: "The limits of Schur multipliers in Pólya conversion problems for the $q$-permanent function"
     authors:
       - "Nour-Eddine Fahssi"
-    id: "https://arxiv.org/abs/2605.24349v1"
+    id: "https://arxiv.org/abs/2605.24349v2"
     type: "article"
     relationship: "formalizes"
     license: "CC-BY-4.0"
     license_url: "https://creativecommons.org/licenses/by/4.0/"
     author_endorsement: "not-contacted"
     year: 2026
-    url: "https://arxiv.org/abs/2605.24349v1"
+    url: "https://arxiv.org/abs/2605.24349v2"
     source_category: "arxiv"
-    arxiv: "2605.24349v1"
+    arxiv: "2605.24349"
+    arxiv_version: "v2"
     venue: "arXiv math.CO (2026)"
 
 related_formalizations:

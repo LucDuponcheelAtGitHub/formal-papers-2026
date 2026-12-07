@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Danil Akhtiamov, Reza Ghane, Omead
    Pooladzandi, Babak Hassibi, "Implicit Bias and Convergence of Matrix Stochastic Mirror
-   Descent", arXiv:2602.18997 (v1), https://arxiv.org/abs/2602.18997. Original paper copyright
+   Descent", arXiv:2602.18997 (v2), https://arxiv.org/abs/2602.18997. Original paper copyright
    (c) 2026 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -25,7 +25,7 @@ import TauCeti.Analysis.InnerProductSpace.SingularValues
 Formalization of the concrete linear constraint systems (matrix completion and multi-class linear
 classification), their Assumption 5 singular-value characterizations (Remark 2), and a joint
 non-vacuity witness for Assumptions 1–6 in *Implicit Bias and Convergence of Matrix Stochastic
-Mirror Descent* (`arXiv:2602.18997v1`).
+Mirror Descent* (`arXiv:2602.18997v2`).
 
 ## Main declarations
 

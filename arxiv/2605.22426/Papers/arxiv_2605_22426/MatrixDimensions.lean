@@ -53,10 +53,10 @@ Cachin, *"Monotone Erasure Codes"*, `arXiv:2605.22426v1`, under standard Lean ax
 
 ## Source correspondence
 
-* Section 5, Figure 2 (`\label{fig:access_tree_efficient_construction}`, lines 697–827):
+* Section 5, Figure 2 (lines 697–827):
   `fig2Tree`, `fig2_subtree_dimensions`, `fig2_kronecker_lifts`, `fig2Code`, `fig2Code_isComplete`,
   `fig2Code_overhead`, `fig2Code_fragSize`, `fig2_matrices_and_block_structure`.
-* Section 5.2, Theorem 5 (`\label{theo:size_of_matrix}`, lines 939–975) and depth-balancing remark
+* Section 5.2, Theorem 5 (lines 939–975) and depth-balancing remark
   (lines 934 & 946): `AccessTree.leafPathProds`, `matrixRows_eq_foldr_lcm_leafPathProds`,
   `matrixCols_rat_eq_sum_leafPathProds_mul`, `matrixRows_padToDepth`, `matrixCols_padToDepth`,
   `AccessTree.IsLeafGate`, `AccessTree.IsLayeredGateTree`,
@@ -72,7 +72,7 @@ Cachin, *"Monotone Erasure Codes"*, `arXiv:2605.22426v1`, under standard Lean ax
 
 ## Formalization Notes
 
-* **Section 5.2, Theorem 5 (`\label{theo:size_of_matrix}`, `arXiv:2605.22426v1`, lines 941–943 vs.
+* **Section 5.2, Theorem 5 (`arXiv:2605.22426v1`, lines 941–943 vs.
   proof line 971 and Figure 2 lines 697–827)**: Theorem 5 states `k = lcm(den(ψ_j)_{j ∈ [δ]})`
   where `ψ_i = y_{v_i} / ∏_{v ∈ R_{v_i}} x_v`, whereas proof line 971 derives
   `k = lcm((∏_{v ∈ R_{v_ℓ}} x_v)_{ℓ ∈ [δ]})` from the unreduced path-threshold products. On Figure 2

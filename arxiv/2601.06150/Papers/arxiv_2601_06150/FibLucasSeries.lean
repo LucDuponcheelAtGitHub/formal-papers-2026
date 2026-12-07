@@ -1,7 +1,7 @@
 module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Jasem Hamoud, Duaa Abdullah, "Analysis of
-   the Density of Words under Morphism $\{a,b\}$", arXiv:2601.06150 (v1),
+   the Density of Words under Morphism $\{a,b\}$", arXiv:2601.06150 (v2),
    https://arxiv.org/abs/2601.06150. Original paper copyright (c) 2026 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -48,7 +48,7 @@ telescoping series, all under standard Lean axioms.
 ## Source correspondence
 
 Corresponds to Theorem 4.2 of
-`Main.tex` (`arXiv:2601.06150v1`, lines 700–751):
+`Main.tex` (`arXiv:2601.06150v2`, lines 700–751):
 * Classical Lucas sequence and doubling identities: `lucasNum`, `coe_lucasNum_eq_lucasV`,
   `intCast_lucasNum_eq_lucasV`, `coe_lucasNum_eq`, `one_le_lucasNum`, `three_le_lucasNum`,
   `fib_two_mul_eq_mul_lucasNum`, `coe_lucasNum_two_mul_of_even`,

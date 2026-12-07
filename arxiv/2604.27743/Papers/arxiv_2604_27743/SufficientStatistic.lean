@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Yuval Domb,
-   "Why Self-Supervised Encoders Want to Be Normal", arXiv:2604.27743 (v1),
+   "Why Self-Supervised Encoders Want to Be Normal", arXiv:2604.27743 (v2),
    https://arxiv.org/abs/2604.27743. Original paper copyright (c) 2026 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -21,7 +21,7 @@ import Mathlib.LinearAlgebra.FiniteDimensional.Lemmas
 /-!
 # Minimal Sufficient Statistics, Simplex Geometry, and Invariances
 
-Formalization of Sections 3.3--3.5 of arXiv:2604.27743v1 under standard Lean axioms:
+Formalization of Sections 3.3--3.5 of arXiv:2604.27743v2 under standard Lean axioms:
 
 1. **Minimal Sufficient Statistic**: predictive map `JointDist.predMap`,
    predictive equivalence `JointDist.predEquiv`/`predSetoid`, canonical state space

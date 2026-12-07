@@ -14,34 +14,34 @@ module
 public import Papers.arxiv_2610_22880.Defs
 
 /-!
-# Closed-Form Solution of Reduced Formats 1 and 3 (`\eqref{dang1}` and `\eqref{dang3}`)
+# Closed-Form Solution of Reduced Formats 1 and 3 (Eq. (20) and Eq. (21))
 
 Formalizes Section 3, Theorems 1 and 2 of *Solving the Tikhonov Regularization of the Total Least
 Squares Problem by matrix simultaneous diagonalization via congruence* (`arXiv:2610.22880`),
 characterizing global attainment, optimal solution sets, and optimal value `0` for the first two
-simultaneous-congruence reduced problems `\eqref{dang1}` and `\eqref{dang3}`.
+simultaneous-congruence reduced problems Eq. (20) and Eq. (21).
 
 ## Main declarations
 
 - `Papers.arxiv_2610_22880.format1_isMinOn_iff`: Theorem 1, characterizing
-  global minimizers `(u_star, v_star)` of `\eqref{dang1}` by `α = 0 ∧ u_star = 0`.
+  global minimizers `(u_star, v_star)` of Eq. (20) by `α = 0 ∧ u_star = 0`.
 - `Papers.arxiv_2610_22880.format1_isProbAttained_iff`: Theorem 1, attainment
-  criterion `IsProbAttained ↔ α = 0` for `\eqref{dang1}`.
-- `Papers.arxiv_2610_22880.format1_probOptVal_of_attained`: optimal value `0` of `\eqref{dang1}`
+  criterion `IsProbAttained ↔ α = 0` for Eq. (20).
+- `Papers.arxiv_2610_22880.format1_probOptVal_of_attained`: optimal value `0` of Eq. (20)
   when `α = 0`.
 - `Papers.arxiv_2610_22880.format3_isMinOn_iff`: Theorem 2, characterizing
-  global minimizers `(u_star, v_star, ω_star)` of `\eqref{dang3}` by `u_star = 0` and
+  global minimizers `(u_star, v_star, ω_star)` of Eq. (21) by `u_star = 0` and
   `v_starᵀ W₃ v_star - 2 qᵀ v_star + α = 0` with `ω_star` arbitrary.
 - `Papers.arxiv_2610_22880.format3_isProbAttained_iff`: Theorem 2, attainment
-  criterion for `\eqref{dang3}`.
-- `Papers.arxiv_2610_22880.format3_probOptVal_of_attained`: optimal value `0` of `\eqref{dang3}`
+  criterion for Eq. (21).
+- `Papers.arxiv_2610_22880.format3_probOptVal_of_attained`: optimal value `0` of Eq. (21)
   when attained.
 
 ## Source correspondence
 
 Corresponds to `13-03-26.tex`, Section 3, lines 322–428:
-- Theorem 1 (`\label{Thm1}`, lines 323–372): `\eqref{dang1}`.
-- Theorem 2 (`\label{Thm2}`, lines 375–428): `\eqref{dang3}`.
+- Theorem 1 (lines 323–372): Eq. (20).
+- Theorem 2 (lines 375–428): Eq. (21).
 
 ## Formalization Notes
 
@@ -132,9 +132,9 @@ end Helpers
 
 section FormatOne
 
-/-- Theorem 1 (`\label{Thm1}`, solution characterization): for `r > 0`, `D₁ ≻ 0`, `M ≻ 0`, and
+/-- Theorem 1 (`13-03-26.tex:323`, solution characterization): for `r > 0`, `D₁ ≻ 0`, `M ≻ 0`, and
 nonnegative numerator `uᵀ A₁ u - 2 pᵀ u + α ≥ 0`, a point `(u_star, v_star)` is a global minimizer
-of `\eqref{dang1}` if and only if `α = 0` and `u_star = 0` (with `v_star ∈ ℝ^r` arbitrary). -/
+of Eq. (20) if and only if `α = 0` and `u_star = 0` (with `v_star ∈ ℝ^r` arbitrary). -/
 theorem format1_isMinOn_iff {k r : ℕ} (hr : 0 < r) {A₁ D₁ : Matrix (Fin k) (Fin k) ℝ}
     {p : Fin k → ℝ} {α : ℝ} {M : Matrix (Fin k ⊕ Fin r) (Fin k ⊕ Fin r) ℝ}
     (hD₁ : D₁.PosDef) (hM : M.PosDef)
@@ -197,8 +197,8 @@ theorem format1_isMinOn_iff {k r : ℕ} (hr : 0 < r) {A₁ D₁ : Matrix (Fin k)
     rw [format1Obj_zero_left, zero_div]
     exact format1Obj_nonneg hD₁.posSemidef hM.posSemidef hnum u v
 
-/-- Theorem 1 (`\label{Thm1}`, attainment criterion): for `r > 0`, `D₁ ≻ 0`, `M ≻ 0`, and
-nonnegative numerator `uᵀ A₁ u - 2 pᵀ u + α ≥ 0`, problem `\eqref{dang1}` is attained if and only
+/-- Theorem 1 (`13-03-26.tex:323`, attainment criterion): for `r > 0`, `D₁ ≻ 0`, `M ≻ 0`, and
+nonnegative numerator `uᵀ A₁ u - 2 pᵀ u + α ≥ 0`, problem Eq. (20) is attained if and only
 if `α = 0`. -/
 theorem format1_isProbAttained_iff {k r : ℕ} (hr : 0 < r) {A₁ D₁ : Matrix (Fin k) (Fin k) ℝ}
     {p : Fin k → ℝ} {α : ℝ} {M : Matrix (Fin k ⊕ Fin r) (Fin k ⊕ Fin r) ℝ}
@@ -214,7 +214,7 @@ theorem format1_isProbAttained_iff {k r : ℕ} (hr : 0 < r) {A₁ D₁ : Matrix 
     refine ⟨(0, 0), ?_⟩
     exact (format1_isMinOn_iff hr hD₁ hM hnum 0 0).mpr ⟨rfl, rfl⟩
 
-/-- Theorem 1 (`\label{Thm1}`, optimal value): when `α = 0`, the global infimum of `\eqref{dang1}`
+/-- Theorem 1 (`13-03-26.tex:323`, optimal value): when `α = 0`, the global infimum of Eq. (20)
 is `0`. -/
 theorem format1_probOptVal_of_attained {k r : ℕ} {A₁ D₁ : Matrix (Fin k) (Fin k) ℝ}
     {p : Fin k → ℝ} {α : ℝ} {M : Matrix (Fin k ⊕ Fin r) (Fin k ⊕ Fin r) ℝ}
@@ -234,9 +234,9 @@ end FormatOne
 
 section FormatThree
 
-/-- Theorem 2 (`\label{Thm2}`, solution characterization): for `r > 0`, `D₁ ≻ 0`, `M ≻ 0`, and
+/-- Theorem 2 (`13-03-26.tex:375`, solution characterization): for `r > 0`, `D₁ ≻ 0`, `M ≻ 0`, and
 nonnegative numerator `uᵀ A₁ u - 2 pᵀ u + vᵀ W₃ v - 2 qᵀ v + α ≥ 0`, a point
-`(u_star, v_star, ω_star)` is a global minimizer of `\eqref{dang3}` if and only if `u_star = 0` and
+`(u_star, v_star, ω_star)` is a global minimizer of Eq. (21) if and only if `u_star = 0` and
 `v_starᵀ W₃ v_star - 2 qᵀ v_star + α = 0` (with `ω_star ∈ ℝ^r` arbitrary). -/
 theorem format3_isMinOn_iff {k s r : ℕ} (hr : 0 < r) {A₁ D₁ : Matrix (Fin k) (Fin k) ℝ}
     {W₃ : Matrix (Fin s) (Fin s) ℝ} {p : Fin k → ℝ} {q : Fin s → ℝ} {α : ℝ}
@@ -313,8 +313,8 @@ theorem format3_isMinOn_iff {k s r : ℕ} (hr : 0 < r) {A₁ D₁ : Matrix (Fin 
     rw [format3Obj_zero_left, hv_star, zero_div]
     exact format3Obj_nonneg hD₁.posSemidef hM.posSemidef hnum u v ω
 
-/-- Theorem 2 (`\label{Thm2}`, attainment criterion): for `r > 0`, `D₁ ≻ 0`, `M ≻ 0`, and
-nonnegative numerator `uᵀ A₁ u - 2 pᵀ u + vᵀ W₃ v - 2 qᵀ v + α ≥ 0`, problem `\eqref{dang3}` is
+/-- Theorem 2 (`13-03-26.tex:375`, attainment criterion): for `r > 0`, `D₁ ≻ 0`, `M ≻ 0`, and
+nonnegative numerator `uᵀ A₁ u - 2 pᵀ u + vᵀ W₃ v - 2 qᵀ v + α ≥ 0`, problem Eq. (21) is
 attained if and only if there exists `v_star ∈ ℝ^s` such that
 `v_starᵀ W₃ v_star - 2 qᵀ v_star + α = 0`. -/
 theorem format3_isProbAttained_iff {k s r : ℕ} (hr : 0 < r) {A₁ D₁ : Matrix (Fin k) (Fin k) ℝ}
@@ -334,7 +334,7 @@ theorem format3_isProbAttained_iff {k s r : ℕ} (hr : 0 < r) {A₁ D₁ : Matri
     refine ⟨(0, v_star, 0), ?_⟩
     exact (format3_isMinOn_iff hr hD₁ hM hnum 0 v_star 0).mpr ⟨rfl, hv_star⟩
 
-/-- Theorem 2 (`\label{Thm2}`, optimal value): when `\eqref{dang3}` is attained, its global
+/-- Theorem 2 (`13-03-26.tex:375`, optimal value): when Eq. (21) is attained, its global
 infimum is `0`. -/
 theorem format3_probOptVal_of_attained {k s r : ℕ} (hr : 0 < r)
     {A₁ D₁ : Matrix (Fin k) (Fin k) ℝ} {W₃ : Matrix (Fin s) (Fin s) ℝ}

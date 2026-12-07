@@ -2,8 +2,8 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Ghislain Fourier, "Makhlin polytopes are
-   Demazure string polytopes", arXiv:2608.23431, https://arxiv.org/abs/2608.23431. Original
-   paper copyright (c) 2026 the author(s), licensed under CC BY 4.0
+   Demazure string polytopes", arXiv:2608.23431v1 (2026-08-24), https://arxiv.org/abs/2608.23431v1.
+   Original paper copyright (c) 2026 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
    statements and proofs translated and formalized in Lean 4; no endorsement by the original
@@ -128,7 +128,7 @@ section TranslationParity
 
 /-- On any short-diagonal coordinate `c.isShortDiag`, the Cleusters--Fourier--Lerner
 fundamental translation `cflTranslation n (Pi.single ⟨n - 1, _⟩ 1)` at the last fundamental
-weight evaluates to `1` (`\label{lem:translation}`). -/
+weight evaluates to `1` (Lemma 2.2). -/
 theorem cflTranslation_last_shortDiag {n : ℕ} (hn : 0 < n) {c : FFLVIdx n}
     (hc : c.isShortDiag) :
     cflTranslation n (Pi.single ⟨n - 1, Nat.sub_lt hn one_pos⟩ 1) c = 1 := by
@@ -136,7 +136,7 @@ theorem cflTranslation_last_shortDiag {n : ℕ} (hn : 0 < n) {c : FFLVIdx n}
     ite_eq_left_iff.mpr (fun h ↦ absurd hc h)]
 
 /-- Off the short diagonal (`¬ c.isShortDiag`), every nonzero entry of the translation vector
-`cflTranslation n (Pi.single ⟨n - 1, _⟩ 1)` equals `2` (`\label{lem:translation}`). -/
+`cflTranslation n (Pi.single ⟨n - 1, _⟩ 1)` equals `2` (Lemma 2.2). -/
 theorem cflTranslation_last_offShortDiag_ne_zero {n : ℕ} (hn : 0 < n) {c : FFLVIdx n}
     (hc : ¬ c.isShortDiag)
     (hne : cflTranslation n (Pi.single ⟨n - 1, Nat.sub_lt hn one_pos⟩ 1) c ≠ 0) :
@@ -251,7 +251,7 @@ theorem mem_makhlinPolytope_iff_makhlinHalfDiagEquiv_symm_mem_fflvPolytope (n : 
   · rw [dyckSumC_makhlinHalfDiagEquiv_symm, dyckBoundC_cWeightOfBWeightR]
     exact ⟨fun h ↦ by linarith, fun h ↦ by linarith⟩
 
-/-- Explicit polytope equality (`\label{prop:MakhlinC}`):
+/-- Explicit polytope equality (Proposition 2.3):
 `P_{\mathrm{Mak}}^{B_n}(\lambda) = ((1 / 2) D_n)(P_{\mathrm{FFLV}}^{C_n}(\mu))`. -/
 theorem makhlinPolytope_eq_halfDiag_image_fflvPolytope (n : ℕ) (lam : Fin n → ℝ) :
     makhlinPolytope n lam =
@@ -264,7 +264,7 @@ theorem makhlinPolytope_eq_halfDiag_image_fflvPolytope (n : ℕ) (lam : Fin n �
   · rintro ⟨p, hp, rfl⟩
     simpa only [LinearEquiv.symm_apply_apply] using hp
 
-/-- Explicit scaled image identity (`\label{prop:MakhlinC}`):
+/-- Explicit scaled image identity (Proposition 2.3):
 `P_{\mathrm{Mak}}^{B_n}(\lambda) = (1 / 2) • D_n(P_{\mathrm{FFLV}}^{C_n}(\mu))`. -/
 theorem makhlinPolytope_eq_half_diag_image_fflvPolytope (n : ℕ) (lam : Fin n → ℝ) :
     makhlinPolytope n lam =
@@ -308,7 +308,7 @@ end MakhlinComparison
 
 section SimilarityAndCancellation
 
-/-- Identification `Γ_n = 2 D_n⁻¹` (`\label{lem:GammaD}`) between the `B/C` string-cone
+/-- Identification `Γ_n = 2 D_n⁻¹` (Lemma 3.3) between the `B/C` string-cone
 similarity map in FFLV coordinates and `(makhlinHalfDiagEquiv n).symm`. -/
 theorem gammaFFLVEquiv_eq_makhlinHalfDiagEquiv_symm (n : ℕ) :
     gammaFFLVEquiv n = (makhlinHalfDiagEquiv n).symm := by
@@ -432,7 +432,7 @@ theorem makhlinHalfDiagEquiv_cflTranslation (n : ℕ) (lam : Fin n → ℤ) :
   rw [cWeightOfBWeight_apply, compositeFundTranslation_cast]
   split_ifs <;> push_cast <;> ring
 
-/-- Diagonal cancellation identity (`\label{rem:cancellation}`):
+/-- Diagonal cancellation identity (Remark 4.3):
 `Γ_n⁻¹(X_n(2 D_n⁻¹ q) + t_{n, μ}) = Φ_{n, λ}(q)`. -/
 theorem gammaFFLVEquiv_symm_cflAffineEquiv_makhlinHalfDiagEquiv_symm (n : ℕ) (lam : Fin n → ℤ)
     (q : FFLVIdx n → ℝ) :

@@ -75,14 +75,14 @@ affirmatively under standard Lean axioms:
 
 ## Source correspondence
 
-* `sections/sumsproducts.tex` (`\label{SP:sec:u51a}`, lines 32–201):
-  * `\label{SP:q:u51a}` (lines 42–50, 196–200): `question_5_1a`.
-  * `\label{SP:thm:bohr}` (lines 53–94): `thm_bohr`.
-  * `\label{SP:cor:beatty}` (lines 96–119): `beattySeq`, `beattyPosNatSet`, `cor_beatty`.
-  * `\label{SP:thm:liouville}` (lines 130–164): `liouvilleEvenOmegaSet`,
+* `sections/sumsproducts.tex` (Subsection 14.1, lines 32–201):
+  * Question §5.1(a) (lines 42–50, 196–200): `question_5_1a`.
+  * Theorem 14.1 (lines 53–94): `thm_bohr`.
+  * Corollary 14.2 (lines 96–119): `beattySeq`, `beattyPosNatSet`, `cor_beatty`.
+  * Theorem 14.4 (lines 130–164): `liouvilleEvenOmegaSet`,
     `liouvilleEvenOmegaSet_eq_liouville_one`, `liouvilleEvenDistinctSet`,
     `thm_liouville_evenOmega`, `thm_liouville_evenDistinct`, `thm_liouville`.
-  * `\label{SP:prop:finitegroup}` (lines 169–190): `prop_finitegroup`, `cor_cardFactors_mod`.
+  * Proposition 14.5 (lines 169–190): `prop_finitegroup`, `cor_cardFactors_mod`.
 
 ## Formalization Notes
 

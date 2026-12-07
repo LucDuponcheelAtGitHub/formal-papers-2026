@@ -1,5 +1,7 @@
 # Formalization of `arXiv:2602.11774v1`: Type I and Type II Congruence Families for the Erdős–Straus Equation
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of Kyle Bradford's *A solution to the Straus Erdős Conjecture*
 (`Perhaps.tex`, `arXiv:2602.11774v1`). This formalization proves every valid result established in
 `Perhaps.tex`—the opening prime-case classification, `Proposition 1`, `Lemma 1`, `Lemma 2`,

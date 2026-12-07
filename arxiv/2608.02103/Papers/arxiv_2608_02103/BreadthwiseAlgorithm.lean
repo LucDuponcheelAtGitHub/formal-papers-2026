@@ -48,7 +48,7 @@ axioms:
   for $\alpha < 0$, and faster small-scale decay (`exp_neg_eigenvalue_lt_of_strictMono`).
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2608_02103
 
@@ -103,7 +103,7 @@ theorem chunkAvg_cons_of_pos {q : ℕ} (hq : 0 < q) (x : ℂ) (xs : List ℂ) :
   rw [chunkAvg, ite_eq_right_iff.mpr (by simp [hq.ne'])]
 
 /-- `upwardPyramid` base case on empty branching factor list. -/
-@[simp] theorem upwardPyramid_nil (f : List ℂ) : upwardPyramid [] f = [f] := rfl
+@[simp] theorem upwardPyramid_nil (f : List ℂ) : upwardPyramid [] f = [f] := by rfl
 
 /-- `upwardPyramid` recursive step. -/
 @[simp] theorem upwardPyramid_cons (q : ℕ) (qs : List ℕ) (f : List ℂ) :
@@ -111,18 +111,18 @@ theorem chunkAvg_cons_of_pos {q : ℕ} (hq : 0 < q) (x : ℂ) (xs : List ℂ) :
       let sub := upwardPyramid qs f
       match sub with
       | [] => [f]
-      | top :: _ => chunkAvg q top :: sub := rfl
+      | top :: _ => chunkAvg q top :: sub := by rfl
 
 /-- Definitional unfolding of `subtractParents`. -/
 theorem subtractParents_def (prev : List ℂ) (q : ℕ) (cur : List ℂ) :
-    subtractParents prev q cur = cur.mapIdx fun j val ↦ val - prev.getD (j / q) 0 := rfl
+    subtractParents prev q cur = cur.mapIdx fun j val ↦ val - prev.getD (j / q) 0 := by rfl
 
 /-- Definitional unfolding of `decomposeQ`. -/
 theorem decomposeQ_def (Q : List ℕ) (f : List ℂ) :
     decomposeQ Q f =
       let Af := upwardPyramid Q f
       Af.take 1 ++ (List.range Q.length).map fun i ↦
-        subtractParents (Af.getD i []) (Q.getD i 1) (Af.getD (i + 1) []) := rfl
+        subtractParents (Af.getD i []) (Q.getD i 1) (Af.getD (i + 1) []) := by rfl
 
 private lemma list_sum_eq_finset_sum (l : List ℂ) :
     l.sum = ∑ r ∈ Finset.range l.length, l.getD r 0 := by
@@ -442,7 +442,7 @@ theorem decomposeQ_monnaCosetList_ae_eq (d ℓ : ℕ) (hℓ : ℓ < d) (j : Fin 
       ext w
       change ‖w - z‖ ≤ (p : ℝ) ^ (-(m : ℤ)) ↔ w ∈ padicCoset p m C
       rw [mem_padicCoset_iff, PadicInt.appr_eq_iff_norm_sub_le w C.2]
-      have hzd : ‖z - (C.1 : ℤ_[p])‖ ≤ (p : ℝ) ^ (-(m : ℤ)) := hzc
+      have hzd : ‖z - (C.1 : ℤ_[p])‖ ≤ (p : ℝ) ^ (-(m : ℤ)) := by rwa [padicCoset_def] at hzc
       refine ⟨fun hw ↦ ?_, fun hw ↦ ?_⟩
       · rw [show w - (C.1 : ℤ_[p]) = (w - z) + (z - (C.1 : ℤ_[p])) by ring]
         exact (PadicInt.nonarchimedean _ _).trans (max_le hw hzd)
@@ -853,13 +853,13 @@ def gaussianKernel (σ u : ℝ) : ℝ :=
 /-- Definitional unfolding of `gaussianKernel`. -/
 theorem gaussianKernel_def (σ u : ℝ) :
     gaussianKernel σ u =
-      (Real.sqrt (2 * Real.pi * σ ^ 2))⁻¹ * Real.exp (-(u ^ 2) / (2 * σ ^ 2)) := rfl
+      (Real.sqrt (2 * Real.pi * σ ^ 2))⁻¹ * Real.exp (-(u ^ 2) / (2 * σ ^ 2)) := by rfl
 
 /-- Inverse power-law kernel $k_\alpha(u) = u^{-\alpha}$ (Section 4.3, Fig. 2). -/
 def powerKernel (α u : ℝ) : ℝ := u ^ (-α)
 
 /-- Definitional unfolding of `powerKernel`. -/
-theorem powerKernel_def (α u : ℝ) : powerKernel α u = u ^ (-α) := rfl
+theorem powerKernel_def (α u : ℝ) : powerKernel α u = u ^ (-α) := by rfl
 
 /-- **Admissibility of the Gaussian kernel** (L2317–2321):
 $\sum_{k=0}^\infty p^{-k} |k_\sigma(p^{-k})| < \infty$ for all $\sigma : \mathbb{R}$. -/

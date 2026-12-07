@@ -1,5 +1,7 @@
 # Some Integer Sequences Arising From Game Theory (`arXiv:2607.17102v1`)
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of Steven E. Landsburg, *Some Integer Sequences Arising From Game Theory* (`arXiv:2607.17102v1`), verified under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`) with zero `sorry`s and zero external megatheorem axioms. All declarations reside inside `namespace Papers.arxiv_2607_17102` and are exported by [`Papers/arxiv_2607_17102.lean`](Papers/arxiv_2607_17102/).
 
 ## Formalization Notes

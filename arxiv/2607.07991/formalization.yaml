@@ -14,16 +14,17 @@ sources:
     authors:
       - "Anubhab Ghosal"
       - "Dmitry Tsarev"
-    id: "https://arxiv.org/abs/2607.07991v2"
+    id: "https://arxiv.org/abs/2607.07991v1"
     type: "article"
     relationship: "formalizes"
     license: "CC-BY-4.0"
     license_url: "https://creativecommons.org/licenses/by/4.0/"
     author_endorsement: "not-contacted"
     year: 2026
-    url: "https://arxiv.org/abs/2607.07991v2"
+    url: "https://arxiv.org/abs/2607.07991v1"
     source_category: "arxiv"
-    arxiv: "2607.07991v2"
+    arxiv: "2607.07991"
+    arxiv_version: "v1"
     submitted_date: "2026-07-08"
     updated_date: "2026-07-10"
 

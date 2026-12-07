@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: William Verreault, "Almost sure upper bound
-   for sums of random multiplicative functions and critical chaos", arXiv:2608.21354 (v1),
+   for sums of random multiplicative functions and critical chaos", arXiv:2608.21354 (v2),
    https://arxiv.org/abs/2608.21354. Original paper copyright (c) 2026 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -26,7 +26,7 @@ import Mathlib.MeasureTheory.Integral.Prod
 # Sparse-Grid Interpolation, Critical Chaos Energy, and Fractional Moments (Sections 1.4, 2.4–2.5)
 
 This module formalizes Conjecture 1.4 and Sections 2.4–2.5 of William Verreault, *"Almost sure
-upper bound for sums of random multiplicative functions and critical chaos"* (`arXiv:2608.21354v1`),
+upper bound for sums of random multiplicative functions and critical chaos"* (`arXiv:2608.21354v2`),
 under standard Lean axioms and the registered published critical-chaos moment inputs from
 A. J. Harper (*Forum Math. Pi* 8 (2020), e1):
 

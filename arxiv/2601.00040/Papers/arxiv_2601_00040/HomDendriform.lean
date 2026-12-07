@@ -20,11 +20,11 @@ import Mathlib.Tactic.LinearCombination
 import Mathlib.Tactic.Ring
 
 /-!
-# Hom-Dendriform and Hom-Diassociative Algebras (`arXiv:2601.00040v1`, Section 1)
+# Hom-Dendriform and Hom-Diassociative Algebras (`arXiv:2601.00040v2`, Section 1)
 
 Formalization of Section 1 of Abdelkader Hamdouni, Imed Basdouri, Mariem Jendoubi, and Ahmed
 Zahari Abdou Damdji, *Splitting of operations for Hom-diassociative and Hom-triassociative
-Algebras* (`arXiv:2601.00040v1`,
+Algebras* (`arXiv:2601.00040v2`,
 `Homquadri_six_dendriformVersion2.tex`):
 
 - **Hom-dendriform algebras**: general (not necessarily

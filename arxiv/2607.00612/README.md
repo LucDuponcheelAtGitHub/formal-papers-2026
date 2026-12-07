@@ -1,5 +1,7 @@
 # Online computation of maximal closed substrings (`arXiv:2607.00612`)
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Complete Lean 4 (`v4.36.0`) formalization of Hiroki Shibata, Haruki Umezaki, Takuya Mieno, Yuto Nakashima, and Shunsuke Inenaga, *Online computation of maximal closed substrings* (`arXiv:2607.00612`), covering all 14 numbered theorems, lemmas, propositions, and corollaries in `main.tex` (including Appendices A.1–A.3), together with executable `TimeM`-instrumented algorithms and concrete ground witnesses.
 
 ## Source & Attribution

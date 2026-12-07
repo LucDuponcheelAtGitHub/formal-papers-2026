@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: SeungJu Lee, "The Hardy-Littlewood
    asymptotic for prime pairs of fixed even difference from a uniform zeta-ratios conjecture",
-   arXiv:2610.32672, https://arxiv.org/abs/2610.32672. Original paper copyright (c) 2026 the
+   arXiv:2610.32672v2, https://arxiv.org/abs/2610.32672v2. Original paper copyright (c) 2026 the
    author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided
    without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
    Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
@@ -18,24 +18,24 @@ import Mathlib.MeasureTheory.Integral.IntervalIntegral.FundThmCalculus
 import Mathlib.MeasureTheory.Integral.IntervalIntegral.IntegrationByParts
 
 /-!
-# Shifted Mellin Integrals and Smooth Compact Mellin Transforms (`(4.2)`--`(4.4)`, `(4.9)`)
+# Shifted Mellin Integrals and Smooth Compact Mellin Transforms (`(4.1)`--`(4.3)`, `(4.8)`)
 
-Formalization of definitions `(4.2)`--`(4.4)`, `(4.9)` and the analyticity, rapid vertical decay,
+Formalization of definitions `(4.1)`--`(4.3)`, `(4.8)` and the analyticity, rapid vertical decay,
 and vertical Mellin inversion of smooth compactly supported weights `W ∈ C_c^∞((1, κ_h))` from
-Section 4.1 (`\label{sec:mean-square}`) of SeungJu Lee, *The Hardy--Littlewood asymptotic for
-prime pairs of fixed even difference from a uniform zeta-ratios conjecture* (`arXiv:2610.32672`).
+Section 4 of SeungJu Lee, *The Hardy--Littlewood asymptotic for
+prime pairs of fixed even difference from a uniform zeta-ratios conjecture* (`arXiv:2610.32672v2`).
 
 ## Main definitions and theorems
 
-- `Papers.«arxiv-2610.32672».contourRemainderQ`: `Q_x(t)` in `(4.2)`.
-- `Papers.«arxiv-2610.32672».poleResidueR`: `R_x(t)` in `(4.3)`.
-- `Papers.«arxiv-2610.32672».zeroResidueZ`: `Z_x(t)` in `(4.4)`.
-- `Papers.«arxiv-2610.32672».weightMellinG`: `G(s)` in `(4.9)`.
-- `Papers.«arxiv-2610.32672».mellinTransform_smoothCompact_differentiable`: entire analyticity of
+- `Papers.arxiv_2610_32672.contourRemainderQ`: `Q_x(t)` in `(4.1)`.
+- `Papers.arxiv_2610_32672.poleResidueR`: `R_x(t)` in `(4.2)`.
+- `Papers.arxiv_2610_32672.zeroResidueZ`: `Z_x(t)` in `(4.3)`.
+- `Papers.arxiv_2610_32672.weightMellinG`: `G(s)` in `(4.8)`.
+- `Papers.arxiv_2610_32672.mellinTransform_smoothCompact_differentiable`: entire analyticity of
   `\widetilde{W}(s)` for `W ∈ C_c^∞((1, κ_h))`.
-- `Papers.«arxiv-2610.32672».mellinTransform_smoothCompact_rpow_decay`: rapid vertical decay of
+- `Papers.arxiv_2610_32672.mellinTransform_smoothCompact_rpow_decay`: rapid vertical decay of
   `\widetilde{W}(s)` on closed vertical strips.
-- `Papers.«arxiv-2610.32672».mellinTransform_smoothCompact_inversion`: Mellin inversion of
+- `Papers.arxiv_2610_32672.mellinTransform_smoothCompact_inversion`: Mellin inversion of
   `\widetilde{W}(s)` on arbitrary vertical lines `Re s = σ`.
 
 ## Formalization notes
@@ -43,17 +43,17 @@ prime pairs of fixed even difference from a uniform zeta-ratios conjecture* (`ar
 None.
 -/
 
-@[expose] public section
+public section
 
 open Complex Real Filter Set Finset MeasureTheory Topology
 open scoped ArithmeticFunction.vonMangoldt BigOperators Interval
 
 namespace Papers.arxiv_2610_32672
 
-/-! ### Definitions `(4.2)`--`(4.4)` and `(4.9)` -/
+/-! ### Definitions `(4.1)`--`(4.3)` and `(4.8)` -/
 
-/-- The shifted vertical Mellin contour integral `Q_x(t)` on `Re s = η` in `(4.2)`. -/
-noncomputable def contourRemainderQ (W : ℝ → ℝ) (x t : ℝ) : ℂ :=
+/-- The shifted vertical Mellin contour integral `Q_x(t)` on `Re s = η` in `(4.1)`. -/
+@[expose] noncomputable def contourRemainderQ (W : ℝ → ℝ) (x t : ℝ) : ℂ :=
   -(1 / (2 * (Real.pi : ℂ) * Complex.I)) *
     ∫ y : ℝ, logDeriv riemannZeta ((1 / 2 : ℂ) + (t : ℂ) * Complex.I +
       ((eta : ℂ) + (y : ℂ) * Complex.I)) *
@@ -70,8 +70,8 @@ theorem contourRemainderQ_def (W : ℝ → ℝ) (x t : ℝ) :
           mellinTransform (fun u ↦ (W u : ℂ)) ((eta : ℂ) + (y : ℂ) * Complex.I) * Complex.I :=
   rfl
 
-/-- The pole residue `R_x(t) = x^{1/2 - i t} \widetilde{W}(1/2 - i t)` in `(4.3)`. -/
-noncomputable def poleResidueR (W : ℝ → ℝ) (x t : ℝ) : ℂ :=
+/-- The pole residue `R_x(t) = x^{1/2 - i t} \widetilde{W}(1/2 - i t)` in `(4.2)`. -/
+@[expose] noncomputable def poleResidueR (W : ℝ → ℝ) (x t : ℝ) : ℂ :=
   (x : ℂ) ^ ((1 / 2 : ℂ) - (t : ℂ) * Complex.I) *
     mellinTransform (fun u ↦ (W u : ℂ)) ((1 / 2 : ℂ) - (t : ℂ) * Complex.I)
 
@@ -81,9 +81,9 @@ theorem poleResidueR_def (W : ℝ → ℝ) (x t : ℝ) :
       (x : ℂ) ^ ((1 / 2 : ℂ) - (t : ℂ) * Complex.I) *
         mellinTransform (fun u ↦ (W u : ℂ)) ((1 / 2 : ℂ) - (t : ℂ) * Complex.I) := rfl
 
-/-- The sum over crossed nontrivial zeros `Z_x(t)` in `(4.4)`, counting multiplicities and
+/-- The sum over crossed nontrivial zeros `Z_x(t)` in `(4.3)`, counting multiplicities and
 including both positive and negative ordinates. -/
-noncomputable def zeroResidueZ (W : ℝ → ℝ) (x t : ℝ) : ℂ :=
+@[expose] noncomputable def zeroResidueZ (W : ℝ → ℝ) (x t : ℝ) : ℂ :=
   ∑' ρ : {ρ : ℂ // riemannZeta ρ = 0 ∧ sigma0 < ρ.re ∧ ρ.re < 1},
     (RiemannZeta.zetaZeroOrder ρ.1 : ℂ) * (x : ℂ) ^ (ρ.1 - 1 / 2 - (t : ℂ) * Complex.I) *
       mellinTransform (fun u ↦ (W u : ℂ)) (ρ.1 - 1 / 2 - (t : ℂ) * Complex.I)
@@ -96,8 +96,8 @@ theorem zeroResidueZ_def (W : ℝ → ℝ) (x t : ℝ) :
           mellinTransform (fun u ↦ (W u : ℂ)) (ρ.1 - 1 / 2 - (t : ℂ) * Complex.I) := rfl
 
 /-- The Mellin transform `G(s) = \int_0^\infty g(v) v^{s - 1} dv` of the test weight `g` in
-`(4.9)`. -/
-noncomputable def weightMellinG (g : ℝ → ℝ) (s : ℂ) : ℂ :=
+`(4.8)`. -/
+@[expose] noncomputable def weightMellinG (g : ℝ → ℝ) (s : ℂ) : ℂ :=
   mellinTransform (fun v ↦ (g v : ℂ)) s
 
 /-- Definitional unfolding of `weightMellinG`. -/

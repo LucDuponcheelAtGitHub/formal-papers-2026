@@ -21,7 +21,7 @@ import Mathlib.Analysis.Complex.ExponentialBounds
 Sub-Gaussian Orlicz norm, exponential moment bounds, centered sub-Gaussian MGF, and i.i.d.
 sample-average concentration for one-dimensional truncated Gaussians $\mathcal{N}(\mu, 1, S)$
 from Appendices D and E of *Linear Regression with Unknown Truncation Beyond Gaussian Features*
-(`arXiv:2602.12534v1`):
+(`arXiv:2602.12534v2`):
 
 1. **Truncated Gaussian sub-Gaussianity (`lem:truncatedNormalSubgaussianity`)**:
    - `integral_exp_sq_div_four_truncatedNormalMeasure_le`,

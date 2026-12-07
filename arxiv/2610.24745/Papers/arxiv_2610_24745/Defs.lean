@@ -25,7 +25,7 @@ import TauCeti.Geometry.Manifold.Riemannian.Hessian.ChainRule
 # Prescribed Mean Curvature Equations, Distance Comparison, and Principal Operator
 
 Foundational definitions, geometric comparison predicates, Sasaki chain-rule specializations, and
-second-order operator calculus for `arXiv:2610.24745v1` (*Interior gradient estimates for mean
+second-order operator calculus for `arXiv:2610.24745v2` (*Interior gradient estimates for mean
 curvature equations on Riemannian manifolds*, by Weiyang Li and Fanheng Xu), formalized under
 standard Lean axioms on canonical `Mathlib`, `TauCeti`, and `PaperLib` Riemannian carriers.
 
@@ -59,7 +59,7 @@ All declarations live in `Papers.«arxiv-2610.24745»`:
 
 ## Source correspondence
 
-- `mean_curvature_equation.tex` (`arXiv:2610.24745v1`):
+- `mean_curvature_equation.tex` (`arXiv:2610.24745v2`):
   - `\eqref{eq-comp1}`: `comparisonCot`, `comparisonCot_zero_left`, `comparisonCot_of_pos`,
     `mul_comparisonCot_le`.
   - Definition 1.1 (`\label{def-compare}`, `\eqref{eq-comp2}`, `\eqref{eq-supp}`,

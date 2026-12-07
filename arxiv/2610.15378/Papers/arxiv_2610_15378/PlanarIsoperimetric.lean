@@ -2,8 +2,8 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Rupert L. Frank and Paata Ivanisvili,
-   "The sharp constant in the Chang--Marshall inequality", arXiv:2610.15378 (v1),
-   https://arxiv.org/abs/2610.15378v1. Original paper copyright (c) 2026 Rupert L. Frank and
+   "The sharp constant in the Chang--Marshall inequality", arXiv:2610.15378 (v2),
+   https://arxiv.org/abs/2610.15378v2. Original paper copyright (c) 2026 Rupert L. Frank and
    Paata Ivanisvili, licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/),
    provided without warranties (see Section 5 of
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -59,7 +59,7 @@ case.
 ## Source correspondence
 
 In Rupert L. Frank and Paata Ivanisvili, *The sharp constant in the Chang--Marshall inequality*
-(`arXiv:2610.15378v1`, `main__CM_.tex`):
+(`arXiv:2610.15378v2`, `main__CM_.tex`):
 
 - Section 2 (`\label{sec:geometry}`, lines 126–140): definitions of $L_\gamma$ and
   $\mathcal{A}_\gamma$ in `Complex.curveLength` and `Complex.curveSignedArea`, together with

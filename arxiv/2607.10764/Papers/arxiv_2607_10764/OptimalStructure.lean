@@ -21,9 +21,8 @@ import TauCeti.Analysis.Convex.Caratheodory
 /-!
 # Strong Semi-Infinite Duality, KKT Conditions, and Optimal Beamformer Structure
 
-This module formalizes Section II-C (`\label{eq:socp}`, `\label{eq:canonical}` canonical-to-SOCP
-Pareto scalarization) and Section III-B of
-`arXiv:2607.10764v1` under standard Lean axioms:
+This module formalizes Section II-C (canonical-to-SOCP Pareto scalarization) and Section III-B
+of `arXiv:2607.10764v1` under standard Lean axioms:
 1. **Weak and Strong Semi-Infinite Duality, Primal/Dual Attainment, KKT Conditions, and Pareto
    Scalarization**: `weak_duality_beam`, `kkt_and_complementary_slackness_of_optimal`,
    `exists_primal_dual_optimal_and_strong_duality`, `isReferenceSOCPOptimal_of_isBeamDualOptimal`,
@@ -45,10 +44,10 @@ Pareto scalarization) and Section III-B of
 ## Source correspondence
 
 Anchored to `_used_paper_TWC_FULL.tex`:
-- `\label{eq:socp}`, `\label{eq:canonical}` (Section II-C, lines 1334–1339):
+- Section II-C (lines 1334–1339):
   `isReferenceSOCPOptimal_of_isBeamDualOptimal`,
   `exists_penalty_isReferenceSOCPOptimal_of_isCanonicalBeamOptimal`.
-- `\label{thm:structure}`, `\label{eq:wstar}` (Section III-B, lines 1490–1605):
+- Section III-B, Theorem 1 (lines 1490–1605):
   `weak_duality_beam`, `kkt_and_complementary_slackness_of_optimal`,
   `exists_primal_dual_optimal_and_strong_duality`,
   `unique_primal_and_closedForm_of_posDef_effectiveCovariance`,
@@ -56,8 +55,8 @@ Anchored to `_used_paper_TWC_FULL.tex`:
 
 ## Formalization Notes
 
-- **Section III-B, Theorem 1 (`\label{thm:structure}`, lines 1490–1578 of
-  `arXiv:2607.10764v1`)**: When $\nu^\star = 0$ and the active set $\mathcal{G}^\star$ spans a
+- **Section III-B, Theorem 1 (lines 1490–1578 of `arXiv:2607.10764v1`)**: When $\nu^\star = 0$
+  and the active set $\mathcal{G}^\star$ spans a
   proper subspace of $\mathbb{C}^M$ (even with $\mathrm{span}\{a(q) : q \in \mathcal{G}\} =
   \mathbb{C}^M$ and $a_t \neq 0$), $R_{\mathrm{eff}}(\mu^\star, \nu^\star)$ can be singular and
   $w^\star$ non-unique (`thm1_leo_nonuniqueness_and_singular_reff_counterexample`). Stationarity
@@ -66,7 +65,7 @@ Anchored to `_used_paper_TWC_FULL.tex`:
   whenever $R_{\mathrm{eff}}(\mu^\star, \nu^\star) \succ 0$.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2607_10764
 
@@ -321,7 +320,7 @@ theorem weak_duality_beam {a_t : Fin M → ℂ} {a : Q → Fin M → ℂ} {G : S
   obtain ⟨hfin, hν, hbdd⟩ := hdual
   have hint := integrableOn_steering_mul_star_of_isCompact (μ := μ) hG ha
   refine (?_ : (star a_t ⬝ᵥ w).re ≤ beamLagrangian a_t a G τ P_tot w μ ν).trans
-    (le_csSup hbdd ⟨w, rfl⟩)
+    (beamDualFunction_def a_t a G τ P_tot μ ν ▸ le_csSup hbdd ⟨w, rfl⟩)
   rw [beamLagrangian_eq_primal_add_slack a_t τ P_tot w ν hint]
   have hint_nn : 0 ≤ ∫ q in G, (τ - ‖star (a q) ⬝ᵥ w‖ ^ 2) ∂μ := by
     refine integral_nonneg_of_ae ?_
@@ -350,13 +349,14 @@ theorem kkt_and_complementary_slackness_of_optimal {a_t : Fin M → ℂ} {a : Q 
   have hpow_nn := mul_nonneg hν (sub_nonneg.mpr hprimal.1.2)
   have hlag_exp := beamLagrangian_eq_primal_add_slack a_t τ P_tot w_star ν_star hint
   have hlag_le : beamLagrangian a_t a G τ P_tot w_star μ_star ν_star ≤
-      beamDualFunction a_t a G τ P_tot μ_star ν_star := le_csSup hbdd ⟨w_star, rfl⟩
+      beamDualFunction a_t a G τ P_tot μ_star ν_star := by
+    rw [beamDualFunction_def]; exact le_csSup hbdd ⟨w_star, rfl⟩
   have hdual_eq : beamDualFunction a_t a G τ P_tot μ_star ν_star = (star a_t ⬝ᵥ w_star).re :=
     le_antisymm hgap (by linarith)
   have hlag_eq : beamLagrangian a_t a G τ P_tot w_star μ_star ν_star =
       beamDualFunction a_t a G τ P_tot μ_star ν_star := by linarith
   have hstat := (forall_beamLagrangian_le_iff_stationarity (τ := τ) (P_tot := P_tot) hpsd w_star).mp
-    fun w ↦ by rw [hlag_eq]; exact le_csSup hbdd ⟨w, rfl⟩
+    fun w ↦ by rw [hlag_eq, beamDualFunction_def]; exact le_csSup hbdd ⟨w, rfl⟩
   exact ⟨hdual_eq.trans (re_dotProduct_eq_canonicalBeamOptimalValue_of_isCanonicalBeamOptimal
     hprimal), by linarith, by linarith, hstat⟩
 
@@ -424,8 +424,9 @@ theorem unique_primal_and_closedForm_of_posDef_effectiveCovariance (a_t : Fin M 
     (hslater : HasSlaterBeamCondition a G τ P_tot) {μ_star : Measure Q} {ν_star : ℝ}
     (hdual : IsBeamDualOptimal a_t a G τ P_tot μ_star ν_star)
     (hpd : (effectiveCovariance a G μ_star ν_star).PosDef) :
-    ∃! w_star, IsCanonicalBeamOptimal a_t a G τ P_tot w_star ∧
-      w_star = ((1 / 2 : ℝ) : ℂ) • ((effectiveCovariance a G μ_star ν_star)⁻¹ *ᵥ a_t) := by
+    (∃! w_star, IsCanonicalBeamOptimal a_t a G τ P_tot w_star) ∧
+      ∀ w_star, IsCanonicalBeamOptimal a_t a G τ P_tot w_star ↔
+        w_star = ((1 / 2 : ℝ) : ℂ) • ((effectiveCovariance a G μ_star ν_star)⁻¹ *ᵥ a_t) := by
   obtain ⟨⟨w₀_star, hw₀_opt⟩, _, hkkt_all⟩ :=
     exists_primal_dual_optimal_and_strong_duality a_t hG ha hslater
   have hformula : ∀ w, IsCanonicalBeamOptimal a_t a G τ P_tot w →
@@ -433,8 +434,9 @@ theorem unique_primal_and_closedForm_of_posDef_effectiveCovariance (a_t : Fin M 
     (isMax_beamLagrangian_iff_of_posDef (τ := τ) (P_tot := P_tot) hpd w).mp
       ((forall_beamLagrangian_le_iff_stationarity hpd.posSemidef w).mpr
         (hkkt_all w μ_star ν_star hw hdual).2.2)
-  exact ⟨w₀_star, ⟨hw₀_opt, hformula w₀_star hw₀_opt⟩,
-    fun w ⟨hw, _⟩ ↦ (hformula w hw).trans (hformula w₀_star hw₀_opt).symm⟩
+  have hw₀_eq := hformula w₀_star hw₀_opt
+  refine ⟨⟨w₀_star, hw₀_opt, fun w hw ↦ (hformula w hw).trans hw₀_eq.symm⟩,
+    fun w ↦ ⟨hformula w, fun hw ↦ by rw [hw, ← hw₀_eq]; exact hw₀_opt⟩⟩
 
 private theorem isReferenceSOCPFeasible_convex_combo {M : ℕ} {Q : Type*}
     {a_t : Fin M → ℂ} {a : Q → Fin M → ℂ} {G : Set Q} {P_tot : ℝ}
@@ -547,7 +549,7 @@ theorem isReferenceSOCPOptimal_of_isBeamDualOptimal {a_t : Fin M → ℂ} {a : Q
   obtain ⟨hfin, hν, hbdd⟩ := hdual.1
   have hint := integrableOn_steering_mul_star_of_isCompact (μ := μ_star) hG ha
   have hlag_le : beamLagrangian a_t a G τ P_tot w μ_star ν_star ≤ (star a_t ⬝ᵥ w_star).re :=
-    (le_csSup hbdd ⟨w, rfl⟩).trans hdual_le
+    (le_csSup hbdd ⟨w, rfl⟩).trans (beamDualFunction_def a_t a G τ P_tot μ_star ν_star ▸ hdual_le)
   rw [beamLagrangian_eq_primal_add_slack a_t τ P_tot w ν_star hint] at hlag_le
   have hfin_G : μ_star G ≠ ⊤ := by
     rw [← Measure.restrict_apply_univ]; exact measure_ne_top _ univ
@@ -569,11 +571,10 @@ theorem isReferenceSOCPOptimal_of_isBeamDualOptimal {a_t : Fin M → ℂ} {a : Q
       fun q hq ↦ sub_le_sub_left (pow_le_pow_left₀ (norm_nonneg _) (hfeas.2.2.1 q hq) 2) τ
   linarith [mul_nonneg hν (sub_nonneg.mpr hfeas.2.2.2)]
 
-/-- Unconditional canonical-to-SOCP Pareto scalarization (`\label{eq:socp}` $\leftrightarrow$
-`\label{eq:canonical}`): under compact $\mathcal{G}$, continuous $a$, and the strict Slater
-condition, for every $\tau > 0$ and every canonical primal optimum $w^\star$ there exists a
-non-negative penalty $\beta \ge 0$ such that $(w^\star, \sqrt{\tau})$ is optimal for the reference
-SOCP. -/
+/-- Unconditional canonical-to-SOCP Pareto scalarization (Section II-C): under compact
+$\mathcal{G}$, continuous $a$, and the strict Slater condition, for every $\tau > 0$ and every
+canonical primal optimum $w^\star$ there exists a non-negative penalty $\beta \ge 0$ such that
+$(w^\star, \sqrt{\tau})$ is optimal for the reference SOCP. -/
 theorem exists_penalty_isReferenceSOCPOptimal_of_isCanonicalBeamOptimal
     {a_t : Fin M → ℂ} {a : Q → Fin M → ℂ} {G : Set Q} {τ P_tot : ℝ}
     (hG : IsCompact G) (ha : ContinuousOn a G)
@@ -970,7 +971,9 @@ theorem thm1_leo_nonuniqueness_and_singular_reff_counterexample :
         exact (div_le_one hr0_pos).mp (hn0 ▸ by nlinarith [norm_nonneg (star (a (seg 0)) ⬝ᵥ w)])
       have hat_v : ∀ m : Fin 2, a_t m = ut / (rt : ℂ) := fun m ↦ by
         change nearFieldSteeringVec p k q_star m = _
-        fin_cases m <;> [rfl; rw [Fin.mk_one, nearFieldSteeringVec_apply, hrt_eq1]]
+        fin_cases m <;>
+          [rw [Fin.zero_eta, nearFieldSteeringVec_apply];
+           rw [Fin.mk_one, nearFieldSteeringVec_apply, hrt_eq1]]
       have hval_s : (star a_t ⬝ᵥ mk_w s).re = leoR0 / rt := by
         have hrt_c : (rt : ℂ) ≠ 0 := Complex.ofReal_ne_zero.mpr hrt_pos.ne'
         have hds : star a_t ⬝ᵥ mk_w s = (star ut * ut) * ((leoR0 : ℂ) / (rt : ℂ)) := by

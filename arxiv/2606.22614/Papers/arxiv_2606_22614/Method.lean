@@ -21,19 +21,19 @@ import Mathlib.Tactic.Ring
 /-!
 # The Height-Function Reduction: Isomorphism, Degree-Extrema, and Cones
 
-Formalization of Section `\label{sec:method}` of Chakshu Gupta, *Height functions on the
-$m \times n$ Miura-ori flip graph: degree sequence and diameter* (`arXiv:2606.22614v1`).
+Formalization of Section 2 of Chakshu Gupta, *Height functions on the
+$m \times n$ Miura-ori flip graph: degree sequence and diameter* (`arXiv:2606.22614v2`).
 
 ## Main declarations
 
-- **Isomorphism and color inversion (`\label{eq:iso}`)**:
+- **Isomorphism and color inversion (Equation (1))**:
   `Papers.«arxiv-2606.22614».miuraFlipIsoHeight`,
   `Papers.«arxiv-2606.22614».miuraFlipIsoHeightReal`,
   `Papers.«arxiv-2606.22614».miuraFlipIsoRecoloringQuotient`,
   `Papers.«arxiv-2606.22614».miuraFlipIsoRecoloringQuotientReal`,
   `Papers.«arxiv-2606.22614».heightFlipGraphNegIso`,
   `Papers.«arxiv-2606.22614».degree_heightFlipGraph_neg`.
-- **Degree-extrema correspondence (`\label{lem:degree-extrema}`)**:
+- **Degree-extrema correspondence (Lemma 2.1)**:
   `Papers.«arxiv-2606.22614».flipAtVertex`,
   `Papers.«arxiv-2606.22614».adj_flipAtVertex`,
   `Papers.«arxiv-2606.22614».flipAtVertex_injOn`,
@@ -43,12 +43,12 @@ $m \times n$ Miura-ori flip graph: degree sequence and diameter* (`arXiv:2606.22
   `Papers.«arxiv-2606.22614».degree_heightFlipGraph_one_two_standard`,
   `Papers.«arxiv-2606.22614».degree_miuraOrigamiFlipGraph_one_two_standard`,
   `Papers.«arxiv-2606.22614».degree_miuraOrigamiFlipGraph_one_three_ne_card_extrema`.
-- **Cone lemma (`\label{lem:cone}`)**:
+- **Cone lemma (Lemma 2.2)**:
   `Papers.«arxiv-2606.22614».eq_sub_rectGridDist_of_unique_max`,
   `Papers.«arxiv-2606.22614».eq_coneHeightFn_of_unique_max`,
   `Papers.«arxiv-2606.22614».eq_add_rectGridDist_of_unique_min`,
   `Papers.«arxiv-2606.22614».eq_antiConeHeightFn_of_unique_min`.
-- **Cone classification (`\label{cor:classify}`)**:
+- **Cone classification (Corollary 2.3)**:
   `Papers.«arxiv-2606.22614».coneKappa`,
   `Papers.«arxiv-2606.22614».coneKappa_eq`,
   `Papers.«arxiv-2606.22614».degree_coneHeightFn`,
@@ -58,12 +58,12 @@ $m \times n$ Miura-ori flip graph: degree sequence and diameter* (`arXiv:2606.22
 
 ## Source correspondence
 
-- `main.tex` (`arXiv:2606.22614v1`, Section `\label{sec:method}`):
-  `\eqref{eq:iso}`, `\label{lem:degree-extrema}`, `\label{lem:cone}`, `\label{cor:classify}`.
+- `main.tex` (`arXiv:2606.22614v2`, Section 2):
+  Equation (1), Lemma 2.1, Lemma 2.2, Corollary 2.3.
 
 ## Formalization notes
 
-- In `arXiv:2606.22614v1`, Lemma `\label{lem:degree-extrema}` states that for $mn \ge 3$ the
+- In `arXiv:2606.22614v2`, Lemma 2.1 states that for $mn \ge 3$ the
   degree of a vertex of $\mathrm{OFG}(M_{m,n})$ equals the number of strict local extrema of its
   height function. On the $1 \times 3$ strip ($mn = 3$), the Miura-ori flip graph is $K_4$
   (every vertex has degree $3$), whereas the standard height function $h(0,j) = j$ has only
@@ -141,7 +141,7 @@ lemma miuraFlipIsoHeightReal_def {θ : ℝ} (hθ₁ : 0 < θ) (hθ₂ : θ < Rea
       (miuraOriEquivHeightFn hθ₁ (by linarith : θ < Real.pi - θ) m n).symm h := by
   rw [miuraFlipIsoHeightReal_def, miuraFlipIsoHeight_symm_apply]
 
-/-- Graph isomorphism `\eqref{eq:iso}` between `OrigamiFlatFold.miuraOrigamiFlipGraph` and
+/-- Graph isomorphism (Equation (1)) between `OrigamiFlatFold.miuraOrigamiFlipGraph` and
 `Combinatorics.Grid.recoloringQuotientGraph` for `(2 ≤ m ∧ 2 ≤ n) ∨ m * n ≤ 2`. -/
 def miuraFlipIsoRecoloringQuotient {R : Type*} [AddCommGroup R] [LinearOrder R]
     [IsOrderedAddMonoid R] {α₁ α₂ : R} (h1 : 0 < α₁) (h2 : α₁ < α₂) (m n : ℕ)
@@ -499,7 +499,7 @@ theorem neighborFinset_heightFlipGraph_eq_image {m n : ℕ} (hmn : 2 ≤ m * n)
   · rintro ⟨v, hv, rfl⟩
     exact adj_flipAtVertex hmn h (mem_strictLocalExtremaSet_iff.mp hv)
 
-/-- **Degree-Extrema Correspondence** (`\label{lem:degree-extrema}` on `heightFlipGraph`): for
+/-- **Degree-Extrema Correspondence** (Lemma 2.1 on `heightFlipGraph`): for
 `3 ≤ m * n`, the degree of `h` in `Combinatorics.Grid.heightFlipGraph` equals the number of
 strict local extrema of `h`. -/
 theorem degree_heightFlipGraph_eq_card_strictLocalExtremaSet {m n : ℕ} (hmn : 3 ≤ m * n)
@@ -509,7 +509,7 @@ theorem degree_heightFlipGraph_eq_card_strictLocalExtremaSet {m n : ℕ} (hmn : 
     neighborFinset_heightFlipGraph_eq_image (by omega) h]
   exact Finset.card_image_of_injOn (flipAtVertex_injOn hmn h)
 
-/-- **Degree-Extrema Correspondence** (`\label{lem:degree-extrema}` on `miuraOrigamiFlipGraph`):
+/-- **Degree-Extrema Correspondence** (Lemma 2.1 on `miuraOrigamiFlipGraph`):
 for `2 ≤ m` and `2 ≤ n`, the degree of `f` in `OrigamiFlatFold.miuraOrigamiFlipGraph` equals the
 number of strict local extrema of its lifted height function. -/
 theorem degree_miuraOrigamiFlipGraph_eq_card_strictLocalExtremaSet {R : Type*} [AddCommGroup R]
@@ -685,7 +685,7 @@ private lemma exists_ascent_walk_of_unique_max {m n : ℕ} {h : RectGridHeightFn
       rw [SimpleGraph.Walk.length_cons]
       omega
 
-/-- **Cone Lemma (height formula, `\label{lem:cone}`)**: if `h` has a unique strict local
+/-- **Cone Lemma (height formula, Lemma 2.2)**: if `h` has a unique strict local
 maximum `q`, then `h v = h q - rectGridDist q v` for every cell `v`. -/
 theorem eq_sub_rectGridDist_of_unique_max {m n : ℕ} {h : RectGridHeightFn m n}
     {q : Fin m × Fin n} (hmax : strictLocalMaxSet h = {q}) (v : Fin m × Fin n) :
@@ -697,7 +697,7 @@ theorem eq_sub_rectGridDist_of_unique_max {m n : ℕ} {h : RectGridHeightFn m n}
   rw [rectGridDist_comm] at hlb
   omega
 
-/-- **Cone Lemma (`\label{lem:cone}`, cone equality)**: if `h` has a unique strict local maximum
+/-- **Cone Lemma (Lemma 2.2, cone equality)**: if `h` has a unique strict local maximum
 `q`, then `h = coneHeightFn q`. -/
 theorem eq_coneHeightFn_of_unique_max {m n : ℕ} {h : RectGridHeightFn m n}
     {q : Fin m × Fin n} (hmax : strictLocalMaxSet h = {q}) :
@@ -709,7 +709,7 @@ theorem eq_coneHeightFn_of_unique_max {m n : ℕ} {h : RectGridHeightFn m n}
   rw [coneHeightFn_apply, hval v]
   omega
 
-/-- **Cone Lemma (dual height formula, `\label{lem:cone}`)**: if `h` has a unique strict local
+/-- **Cone Lemma (dual height formula, Lemma 2.2)**: if `h` has a unique strict local
 minimum `p`, then `h v = h p + rectGridDist p v` for every cell `v`. -/
 theorem eq_add_rectGridDist_of_unique_min {m n : ℕ} {h : RectGridHeightFn m n}
     {p : Fin m × Fin n} (hmin : strictLocalMinSet h = {p}) (v : Fin m × Fin n) :
@@ -719,7 +719,7 @@ theorem eq_add_rectGridDist_of_unique_min {m n : ℕ} {h : RectGridHeightFn m n}
   simp only [RectGridHeightFn.neg_apply] at hval
   omega
 
-/-- **Cone Lemma (`\label{lem:cone}`, anti-cone equality)**: if `h` has a unique strict local
+/-- **Cone Lemma (Lemma 2.2, anti-cone equality)**: if `h` has a unique strict local
 minimum `p`, then `h = antiConeHeightFn p`. -/
 theorem eq_antiConeHeightFn_of_unique_min {m n : ℕ} {h : RectGridHeightFn m n}
     {p : Fin m × Fin n} (hmin : strictLocalMinSet h = {p}) :
@@ -855,7 +855,7 @@ private lemma isStrictLocalMin_coneHeightFn_iff_sep {m n : ℕ} (hm : 2 ≤ m) (
       rw [h2v]
       rcases hr with ⟨hv0, hq⟩ | ⟨hvm, hq⟩ <;> omega
 
-/-- **Cone Classification (`\label{cor:classify}`)**: for `m, n ≥ 2`, `coneKappa q` equals `1` at
+/-- **Cone Classification (Corollary 2.3)**: for `m, n ≥ 2`, `coneKappa q` equals `1` at
 a corner cell, `2` at a non-corner boundary edge cell, and `4` at an interior cell. -/
 theorem coneKappa_eq {m n : ℕ} (hm : 2 ≤ m) (hn : 2 ≤ n) (q : Fin m × Fin n) :
     coneKappa q =
@@ -929,7 +929,7 @@ theorem coneKappa_eq {m n : ℕ} (hm : 2 ≤ m) (hn : 2 ≤ n) (q : Fin m × Fin
   by_cases hr : q.1.1 = 0 ∨ q.1.1 = m - 1 <;> by_cases hc : q.2.1 = 0 ∨ q.2.1 = n - 1 <;>
     simp [hr, hc]
 
-/-- **Cone Classification (cone degree, `\label{cor:classify}`)**: for `m, n ≥ 2`, the cone
+/-- **Cone Classification (cone degree, Corollary 2.3)**: for `m, n ≥ 2`, the cone
 `coneHeightFn q` has degree `1 + coneKappa q` in `Combinatorics.Grid.heightFlipGraph`. -/
 theorem degree_coneHeightFn {m n : ℕ} (hm : 2 ≤ m) (hn : 2 ≤ n) (q : Fin m × Fin n) :
     (heightFlipGraph m n).degree (coneHeightFn q) = 1 + coneKappa q := by
@@ -938,7 +938,7 @@ theorem degree_coneHeightFn {m n : ℕ} (hm : 2 ≤ m) (hn : 2 ≤ n) (q : Fin m
     card_strictLocalExtremaSet_eq (by omega), strictLocalMaxSet_coneHeightFn,
     Finset.card_singleton, coneKappa_def]
 
-/-- **Cone Classification (anti-cone degree, `\label{cor:classify}`)**: for `m, n ≥ 2`, the
+/-- **Cone Classification (anti-cone degree, Corollary 2.3)**: for `m, n ≥ 2`, the
 anti-cone `antiConeHeightFn p` has degree `1 + coneKappa p` in
 `Combinatorics.Grid.heightFlipGraph`. -/
 theorem degree_antiConeHeightFn {m n : ℕ} (hm : 2 ≤ m) (hn : 2 ≤ n) (p : Fin m × Fin n) :

@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: H. S. Behmanush, M. Küçükaslan, "A
-   generalization of the Lebesgue density theorem via modulus density", arXiv:2604.13626,
+   generalization of the Lebesgue density theorem via modulus density", arXiv:2604.13626v1,
    https://arxiv.org/abs/2604.13626. Original paper copyright (c) 2026 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -16,74 +16,73 @@ public import Mathlib.Analysis.SpecialFunctions.Log.Basic
 /-!
 # Counterexample to Converse Density, Descriptive Complexity, Operator Laws, and $\psi$-Density
 
-This module formalizes the remaining results of Section 1 (Example 1.7, Propositions 1.11–1.13,
-Theorem 1.14, Corollary 1.15, and Theorem 1.16) of H. S. Behmanush and M. Küçükaslan,
-*A generalization of the Lebesgue density theorem via modulus density* (`arXiv:2604.13626`), under
-standard Lean axioms.
+This module formalizes the remaining results of Section 1 (Example 1, Propositions 2–4,
+Theorems 5–6, and Corollary 1) of H. S. Behmanush and M. Küçükaslan, *A generalization of the
+Lebesgue density theorem via modulus density* (`arXiv:2604.13626v1`), under standard Lean axioms
+(`propext`, `Classical.choice`, `Quot.sound`).
 
 ## Main declarations
 
-* `Papers.«arxiv-2604.13626».logModulus`, `Papers.«arxiv-2604.13626».dyadicGapSet`,
-  `Papers.«arxiv-2604.13626».zero_mem_lebesgueDensityPoints_dyadicGapSet`,
-  `Papers.«arxiv-2604.13626».zero_notMem_modulusDensityPoints_dyadicGapSet`: Example 1.7 showing
+* `Papers.arxiv_2604_13626.logModulus`, `Papers.arxiv_2604_13626.dyadicGapSet`,
+  `Papers.arxiv_2604_13626.zero_mem_lebesgueDensityPoints_dyadicGapSet`,
+  `Papers.arxiv_2604_13626.zero_notMem_modulusDensityPoints_dyadicGapSet`: Example 1 showing
   that a Lebesgue density point need not be a $\gamma$-density point.
-* `Papers.«arxiv-2604.13626».mem_modulusDensityPoints_iff_tendsto_nat`: sequential characterization
-  of $\gamma$-density points along $\alpha_n = 1/(n+1)$ (Proposition 1.11).
-* `Papers.«arxiv-2604.13626».IsFSigmaDelta`,
-  `Papers.«arxiv-2604.13626».isFSigmaDelta_modulusDensityPoints`,
-  `Papers.«arxiv-2604.13626».measurableSet_modulusDensityPoints`: $F_{\sigma\delta}$ complexity and
+* `Papers.arxiv_2604_13626.mem_modulusDensityPoints_iff_tendsto_nat`: sequential characterization
+  of $\gamma$-density points along $\alpha_n = 1/(n+1)$ (Proposition 2).
+* `Papers.arxiv_2604_13626.IsFSigmaDelta`,
+  `Papers.arxiv_2604_13626.isFSigmaDelta_modulusDensityPoints`,
+  `Papers.arxiv_2604_13626.measurableSet_modulusDensityPoints`: $F_{\sigma\delta}$ complexity and
   Borel/Lebesgue measurability of $\mathcal{D}_\gamma(A)$, $\mathcal{D}_\gamma^+(A)$, and
-  $\mathcal{D}_\gamma^-(A)$ (Proposition 1.12).
-* `Papers.«arxiv-2604.13626».modulusDensityPoints_add_const`: translation equivariance
-  $\mathcal{D}_\gamma(A + z) = \mathcal{D}_\gamma(A) + z$ (Proposition 1.13).
-* `Papers.«arxiv-2604.13626».modulusDensityPoints_empty`,
-  `Papers.«arxiv-2604.13626».modulusDensityPoints_univ`,
-  `Papers.«arxiv-2604.13626».modulusDensityPoints_mono`,
-  `Papers.«arxiv-2604.13626».modulusDensityPoints_congr_ae`,
-  `Papers.«arxiv-2604.13626».modulusDensityPoints_inter`: operator axioms for $\mathcal{D}_\gamma$
-  (Theorem 1.14).
-* `Papers.«arxiv-2604.13626».IsLowerDensityOperator`,
-  `Papers.«arxiv-2604.13626».isLowerDensityOperator_modulusDensityPoints_of_conditionA`:
-  lower-density operator property under Condition (A) (Corollary 1.15).
-* `Papers.«arxiv-2604.13626».PsiFunction`, `Papers.«arxiv-2604.13626».psiDensityPoints`,
-  `Papers.«arxiv-2604.13626».modulusOfPsi`,
-  `Papers.«arxiv-2604.13626».psiDensityPoints_subset_modulusDensityPoints`: comparison between
-  $\psi$-density points and $\gamma$-density points (Theorem 1.16).
+  $\mathcal{D}_\gamma^-(A)$ (Proposition 3).
+* `Papers.arxiv_2604_13626.modulusDensityPoints_add_const`: translation equivariance
+  $\mathcal{D}_\gamma(A + z) = \mathcal{D}_\gamma(A) + z$ (Proposition 4).
+* `Papers.arxiv_2604_13626.modulusDensityPoints_empty`,
+  `Papers.arxiv_2604_13626.modulusDensityPoints_univ`,
+  `Papers.arxiv_2604_13626.modulusDensityPoints_mono`,
+  `Papers.arxiv_2604_13626.modulusDensityPoints_congr_ae`,
+  `Papers.arxiv_2604_13626.modulusDensityPoints_inter`: operator axioms for $\mathcal{D}_\gamma$
+  (Theorem 5).
+* `Papers.arxiv_2604_13626.IsLowerDensityOperator`,
+  `Papers.arxiv_2604_13626.isLowerDensityOperator_modulusDensityPoints_of_conditionA`:
+  lower-density operator property under Condition (A) (Corollary 1).
+* `Papers.arxiv_2604_13626.PsiFunction`, `Papers.arxiv_2604_13626.psiDensityPoints`,
+  `Papers.arxiv_2604_13626.modulusOfPsi`,
+  `Papers.arxiv_2604_13626.psiDensityPoints_subset_modulusDensityPoints`: comparison between
+  $\psi$-density points and $\gamma$-density points (Theorem 6).
 
 ## Source correspondence
 
-* `main.tex` (`arXiv:2604.13626`, Section 1):
-  * Example at lines 257–325 (`\label{ex1.7}`): `logModulus`, `dyadicGapSet`,
+* `main.tex` (`arXiv:2604.13626v1`, Section 1):
+  * Example 1 (lines 257–325): `logModulus`, `dyadicGapSet`,
     `zero_mem_lebesgueDensityPoints_dyadicGapSet`,
     `zero_notMem_modulusDensityPoints_dyadicGapSet`.
-  * Proposition at lines 385–427 (`\label{pn1.11}`):
-    `mem_modulusDensityPoints_iff_tendsto_nat`.
-  * Proposition at lines 428–457: `IsFSigmaDelta`, `isFSigmaDelta_modulusDensityPoints`,
+  * Proposition 2 (lines 385–427): `mem_modulusDensityPoints_iff_tendsto_nat`.
+  * Proposition 3 (lines 428–457): `IsFSigmaDelta`, `isFSigmaDelta_modulusDensityPoints`,
     `isFSigmaDelta_rightModulusDensityPoints`, `isFSigmaDelta_leftModulusDensityPoints`,
     `measurableSet_modulusDensityPoints`, `measurableSet_rightModulusDensityPoints`,
     `measurableSet_leftModulusDensityPoints`.
-  * Proposition at lines 458–474 (`\label{m13}`): `modulusDensityPoints_add_const`.
-  * Theorem at lines 476–578 (`\label{thm2}`): `modulusDensityPoints_empty`,
+  * Proposition 4 (lines 458–474): `modulusDensityPoints_add_const`.
+  * Theorem 5 (lines 476–578): `modulusDensityPoints_empty`,
     `modulusDensityPoints_univ`, `modulusDensityPoints_mono`, `modulusDensityPoints_congr_ae`,
     `modulusDensityPoints_inter`.
-  * Corollary at lines 580–585 (`\label{cor1.15}`): `IsLowerDensityOperator`,
+  * Corollary 1 (lines 580–585): `IsLowerDensityOperator`,
     `isLowerDensityOperator_modulusDensityPoints_of_conditionA`.
-  * Theorem at lines 587–677 (`\label{thm15}`): `PsiFunction`, `psiDensityPoints`,
+  * Theorem 6 (lines 587–677): `PsiFunction`, `psiDensityPoints`,
     `modulusOfPsi`, `psiDensityPoints_subset_modulusDensityPoints`.
 -/
 
-@[expose] public section
+public section
 
 open Filter MeasureTheory Set Topology
 open scoped ENNReal NNReal
 
 namespace Papers.arxiv_2604_13626
 
-/-! ### Example 1.7: Logarithmic modulus and dyadic gap set -/
+/-! ### Example 1: Logarithmic modulus and dyadic gap set -/
 
 section Example17
 
-/-- Raw formula for the logarithmic modulus function in Example 1.7:
+/-- Raw formula for the logarithmic modulus function in Example 1:
 `0` for `t ≤ 0`, `1 / log(e / t)` for `0 < t ≤ exp (-1)`, and `(e / 4) * t + 1 / 4` for
 `t > exp (-1)`. -/
 noncomputable def logModulusRaw (t : ℝ) : ℝ :=
@@ -271,7 +270,7 @@ lemma logModulusRaw_subadditive {a b : ℝ} (ha : 0 ≤ a) (hb : 0 ≤ b) :
     linarith
   nlinarith
 
-/-- The logarithmic modulus function `γ` of Example 1.7:
+/-- The logarithmic modulus function `γ` of Example 1:
 `γ(0) = 0`, `γ(t) = 1 / log(e / t)` for `0 < t ≤ e⁻¹`, and `γ(t) = (e / 4) t + 1 / 4` for
 `t > e⁻¹`. -/
 noncomputable def logModulus : ModulusFunction where
@@ -331,16 +330,16 @@ noncomputable def dyadicSeq (n : ℕ) : ℝ := (2 : ℝ) ^ (-(n + 1 : ℤ))
 /-- Dyadic gap lengths `δ_n = t_n ^ 2 - t_{n+1} ^ 2`. -/
 noncomputable def dyadicDelta (n : ℕ) : ℝ := dyadicSeq n ^ 2 - dyadicSeq (n + 1) ^ 2
 
-/-- Open intervals `I_n = (t_{n+1}, t_{n+1} + δ_n / 2)` from Example 1.7. -/
-noncomputable def dyadicGapInterval (n : ℕ) : Set ℝ :=
+/-- Open intervals `I_n = (t_{n+1}, t_{n+1} + δ_n / 2)` from Example 1. -/
+@[expose] noncomputable def dyadicGapInterval (n : ℕ) : Set ℝ :=
   Ioo (dyadicSeq (n + 1)) (dyadicSeq (n + 1) + dyadicDelta n / 2)
 
-/-- The symmetric union of dyadic gap intervals `Bᶜ = ⋃ n, (I_n ∪ -I_n)` in Example 1.7. -/
-noncomputable def dyadicGapCompl : Set ℝ :=
+/-- The symmetric union of dyadic gap intervals `Bᶜ = ⋃ n, (I_n ∪ -I_n)` in Example 1. -/
+@[expose] noncomputable def dyadicGapCompl : Set ℝ :=
   ⋃ n : ℕ, dyadicGapInterval n ∪ Neg.neg '' dyadicGapInterval n
 
-/-- The Borel set `B = ℝ \ Bᶜ` of Example 1.7. -/
-noncomputable def dyadicGapSet : Set ℝ := dyadicGapComplᶜ
+/-- The Borel set `B = ℝ \ Bᶜ` of Example 1. -/
+@[expose] noncomputable def dyadicGapSet : Set ℝ := dyadicGapComplᶜ
 
 private lemma dyadicSeq_pos (n : ℕ) : 0 < dyadicSeq n := zpow_pos (by norm_num) _
 
@@ -621,7 +620,7 @@ private lemma dyadicGapCompl_measure_bounds {h : ℝ} (hh0 : 0 < h) (hh1 : h ≤
       nlinarith [dyadicSeq_pos k]
     exact hvol_high.trans hsq
 
-/-- **Example 1.7 (Part 1)**: `0` is a Lebesgue density point of `dyadicGapSet`. -/
+/-- **Example 1 (Part 1)**: `0` is a Lebesgue density point of `dyadicGapSet`. -/
 theorem zero_mem_lebesgueDensityPoints_dyadicGapSet :
     (0 : ℝ) ∈ TauCeti.essentialInterior volume dyadicGapSet := by
   rw [← modulusDensityPoints_idModulus_eq_essentialInterior
@@ -647,8 +646,8 @@ theorem zero_mem_lebesgueDensityPoints_dyadicGapSet :
   rw [div_le_iff₀ hpos2h]
   nlinarith
 
-/-- **Example 1.7 (Part 2)**: `0` is not a `logModulus`-density point of `dyadicGapSet`,
-establishing that the converse of Theorem 1.6 fails in general. -/
+/-- **Example 1 (Part 2)**: `0` is not a `logModulus`-density point of `dyadicGapSet`,
+establishing that the converse of Theorem 2 fails in general. -/
 theorem zero_notMem_modulusDensityPoints_dyadicGapSet :
     (0 : ℝ) ∉ modulusDensityPoints logModulus dyadicGapSet := by
   rw [mem_modulusDensityPoints]
@@ -737,7 +736,7 @@ theorem zero_notMem_modulusDensityPoints_dyadicGapSet :
 
 end Example17
 
-/-! ### Proposition 1.11: Sequential characterization of modulus density points -/
+/-! ### Proposition 2: Sequential characterization of modulus density points -/
 
 private lemma tendsto_nhdsWithin_zero_of_seq {g : ℝ → ℝ}
     (hg_nonneg : ∀ α : ℝ, 0 ≤ g α)
@@ -853,7 +852,7 @@ private lemma modulusDensity_ratio_bound (γ : ModulusFunction) (A : Set ℝ) (x
         nlinarith [γ.nonneg (measureReal_nonneg (μ := volume)
           (s := Ioo (x - 1 / ((n : ℝ) + 1)) (x + 1 / ((n : ℝ) + 1)) ∩ Aᶜ))]
 
-/-- **Proposition 1.11**: `x` is a `γ`-density point of `A` if and only if the density ratio
+/-- **Proposition 2**: `x` is a `γ`-density point of `A` if and only if the density ratio
 along the sequence `α_n = 1 / (n + 1)` tends to `0` as `n → ∞`. -/
 theorem mem_modulusDensityPoints_iff_tendsto_nat (γ : ModulusFunction) (A : Set ℝ) (x : ℝ) :
     x ∈ modulusDensityPoints γ A ↔
@@ -879,11 +878,11 @@ theorem mem_modulusDensityPoints_iff_tendsto_nat (γ : ModulusFunction) (A : Set
       rw [h2n]
       exact modulusDensity_ratio_bound γ A x n hk hα
 
-/-! ### Proposition 1.12: $F_{\sigma\delta}$ complexity and measurability -/
+/-! ### Proposition 3: $F_{\sigma\delta}$ complexity and measurability -/
 
 /-- A subset `S ⊆ ℝ` is an **$F_{\sigma\delta}$ set** if it can be written as a countable
 intersection of countable unions of closed sets: `S = ⋂ m, ⋃ N, ⋂ n ≥ N, F m n`. -/
-def IsFSigmaDelta (S : Set ℝ) : Prop :=
+@[expose] def IsFSigmaDelta (S : Set ℝ) : Prop :=
   ∃ F : ℕ → ℕ → Set ℝ, (∀ m n : ℕ, IsClosed (F m n)) ∧
     S = ⋂ m : ℕ, ⋃ N : ℕ, ⋂ n ≥ N, F m n
 
@@ -1006,7 +1005,7 @@ private lemma isFSigmaDelta_of_tendsto_nat {S : Set ℝ} {g : ℕ → ℝ → �
       _ < 1 / (1 / ε) := one_div_lt_one_div_of_lt (one_div_pos.2 hε) (by linarith)
       _ = ε := one_div_one_div ε
 
-/-- **Proposition 1.12 (Part 1)**: For any `A : Set ℝ` and `γ : ModulusFunction`,
+/-- **Proposition 3 (Part 1)**: For any `A : Set ℝ` and `γ : ModulusFunction`,
 $\mathcal{D}_\gamma(A)$ is an $F_{\sigma\delta}$ subset of `ℝ`. -/
 theorem isFSigmaDelta_modulusDensityPoints (γ : ModulusFunction) (A : Set ℝ) :
     IsFSigmaDelta (modulusDensityPoints γ A) := by
@@ -1020,7 +1019,7 @@ theorem isFSigmaDelta_modulusDensityPoints (γ : ModulusFunction) (A : Set ℝ) 
     (fun n _ ↦ div_nonneg (γ.nonneg measureReal_nonneg) (γ.nonneg (by positivity)))
     (fun x ↦ mem_modulusDensityPoints_iff_tendsto_nat γ A x)
 
-/-- **Proposition 1.12 (Part 2)**: For any `A : Set ℝ` and `γ : ModulusFunction`,
+/-- **Proposition 3 (Part 2)**: For any `A : Set ℝ` and `γ : ModulusFunction`,
 $\mathcal{D}_\gamma^+(A)$ is an $F_{\sigma\delta}$ subset of `ℝ`. -/
 theorem isFSigmaDelta_rightModulusDensityPoints (γ : ModulusFunction) (A : Set ℝ) :
     IsFSigmaDelta (rightModulusDensityPoints γ A) := by
@@ -1087,7 +1086,7 @@ theorem isFSigmaDelta_rightModulusDensityPoints (γ : ModulusFunction) (A : Set 
             nlinarith [γ.nonneg (measureReal_nonneg (μ := volume)
               (s := Ioo x (x + 1 / ((n : ℝ) + 1)) ∩ Aᶜ))]
 
-/-- **Proposition 1.12 (Part 3)**: For any `A : Set ℝ` and `γ : ModulusFunction`,
+/-- **Proposition 3 (Part 3)**: For any `A : Set ℝ` and `γ : ModulusFunction`,
 $\mathcal{D}_\gamma^-(A)$ is an $F_{\sigma\delta}$ subset of `ℝ`. -/
 theorem isFSigmaDelta_leftModulusDensityPoints (γ : ModulusFunction) (A : Set ℝ) :
     IsFSigmaDelta (leftModulusDensityPoints γ A) := by
@@ -1170,9 +1169,9 @@ theorem measurableSet_leftModulusDensityPoints (γ : ModulusFunction) (A : Set �
     MeasurableSet (leftModulusDensityPoints γ A) :=
   (isFSigmaDelta_leftModulusDensityPoints γ A).measurableSet
 
-/-! ### Proposition 1.13: Translation equivariance -/
+/-! ### Proposition 4: Translation equivariance -/
 
-/-- **Proposition 1.13**: For any `A : Set ℝ`, `γ : ModulusFunction`, and `z : ℝ`,
+/-- **Proposition 4**: For any `A : Set ℝ`, `γ : ModulusFunction`, and `z : ℝ`,
 $\mathcal{D}_\gamma(A + z) = \mathcal{D}_\gamma(A) + z$. -/
 theorem modulusDensityPoints_add_const (γ : ModulusFunction) (A : Set ℝ) (z : ℝ) :
     modulusDensityPoints γ ((· + z) '' A) = (· + z) '' modulusDensityPoints γ A := by
@@ -1201,9 +1200,9 @@ theorem modulusDensityPoints_add_const (γ : ModulusFunction) (A : Set ℝ) (z :
   · rintro ⟨y, hy, rfl⟩
     simpa [add_sub_cancel_right] using hy
 
-/-! ### Theorem 1.14 and Corollary 1.15: Operator axioms and lower-density property -/
+/-! ### Theorem 5 and Corollary 1: Operator axioms and lower-density property -/
 
-/-- **Theorem 1.14 (1a)**: $\mathcal{D}_\gamma(\varnothing) = \varnothing$. -/
+/-- **Theorem 5 (1a)**: $\mathcal{D}_\gamma(\varnothing) = \varnothing$. -/
 @[simp] theorem modulusDensityPoints_empty (γ : ModulusFunction) :
     modulusDensityPoints γ ∅ = ∅ := by
   ext x
@@ -1220,7 +1219,7 @@ theorem modulusDensityPoints_add_const (γ : ModulusFunction) (A : Set ℝ) (z :
     tendsto_const_nhds.congr' (hev.mono fun _ h ↦ h.symm)
   exact zero_ne_one (tendsto_nhds_unique ht h1)
 
-/-- **Theorem 1.14 (1b)**: $\mathcal{D}_\gamma(\mathbb{R}) = \mathbb{R}$. -/
+/-- **Theorem 5 (1b)**: $\mathcal{D}_\gamma(\mathbb{R}) = \mathbb{R}$. -/
 @[simp] theorem modulusDensityPoints_univ (γ : ModulusFunction) :
     modulusDensityPoints γ univ = univ := by
   ext x
@@ -1228,7 +1227,7 @@ theorem modulusDensityPoints_add_const (γ : ModulusFunction) (A : Set ℝ) (z :
     measureReal_empty, ModulusFunction.apply_zero, zero_div]
   exact tendsto_const_nhds
 
-/-- **Theorem 1.14 (2)**: Monotonicity of $\mathcal{D}_\gamma$. -/
+/-- **Theorem 5 (2)**: Monotonicity of $\mathcal{D}_\gamma$. -/
 theorem modulusDensityPoints_mono (γ : ModulusFunction) {A B : Set ℝ} (hAB : A ⊆ B) :
     modulusDensityPoints γ A ⊆ modulusDensityPoints γ B := by
   intro x hx
@@ -1248,7 +1247,7 @@ theorem modulusDensityPoints_mono (γ : ModulusFunction) {A B : Set ℝ} (hAB : 
         (ENNReal.toReal_mono (volume_Ioo_inter_ne_top x α Aᶜ) (measure_mono hsub))
     exact div_le_div_of_nonneg_right hnum (γ.nonneg (by linarith))
 
-/-- **Theorem 1.14 (3)**: Invariance of $\mathcal{D}_\gamma$ under null-set equivalence `A ~ B`. -/
+/-- **Theorem 5 (3)**: Invariance of $\mathcal{D}_\gamma$ under null-set equivalence `A ~ B`. -/
 theorem modulusDensityPoints_congr_ae (γ : ModulusFunction) {A B : Set ℝ}
     (hAB : A =ᵐ[volume] B) :
     modulusDensityPoints γ A = modulusDensityPoints γ B := by
@@ -1262,7 +1261,7 @@ theorem modulusDensityPoints_congr_ae (γ : ModulusFunction) {A B : Set ℝ}
   ext x
   simp only [mem_modulusDensityPoints, hvol]
 
-/-- **Theorem 1.14 (4)**: Distribution of $\mathcal{D}_\gamma$ over binary intersections. -/
+/-- **Theorem 5 (4)**: Distribution of $\mathcal{D}_\gamma$ over binary intersections. -/
 theorem modulusDensityPoints_inter (γ : ModulusFunction) (A B : Set ℝ) :
     modulusDensityPoints γ (A ∩ B) = modulusDensityPoints γ A ∩ modulusDensityPoints γ B := by
   refine Subset.antisymm
@@ -1304,7 +1303,7 @@ theorem modulusDensityPoints_inter (γ : ModulusFunction) (A B : Set ℝ) :
 /-- An operator `D : Set ℝ → Set ℝ` is a **lower-density operator** on the Lebesgue measurable
 sets $\mathcal{L}$ if `D(∅) = ∅`, `D(ℝ) = ℝ`, `D` is monotone, invariant under `A ~ B`,
 distributes over finite intersections, and satisfies `D(A) ~ A` for every `A ∈ ℒ`. -/
-def IsLowerDensityOperator (D : Set ℝ → Set ℝ) : Prop :=
+@[expose] def IsLowerDensityOperator (D : Set ℝ → Set ℝ) : Prop :=
   D ∅ = ∅ ∧
   D univ = univ ∧
   (∀ A B : Set ℝ, NullMeasurableSet A volume → NullMeasurableSet B volume → A ⊆ B → D A ⊆ D B) ∧
@@ -1314,7 +1313,7 @@ def IsLowerDensityOperator (D : Set ℝ → Set ℝ) : Prop :=
     D (A ∩ B) = D A ∩ D B) ∧
   (∀ A : Set ℝ, NullMeasurableSet A volume → D A =ᵐ[volume] A)
 
-/-- **Corollary 1.15**: If `γ` satisfies Condition (A), then $\mathcal{D}_\gamma$ is a
+/-- **Corollary 1**: If `γ` satisfies Condition (A), then $\mathcal{D}_\gamma$ is a
 lower-density operator on $\mathcal{L}$. -/
 theorem isLowerDensityOperator_modulusDensityPoints_of_conditionA {γ : ModulusFunction}
     (hγ : SatisfiesConditionA γ) : IsLowerDensityOperator (modulusDensityPoints γ) := by
@@ -1325,7 +1324,7 @@ theorem isLowerDensityOperator_modulusDensityPoints_of_conditionA {γ : ModulusF
   rw [modulusDensityPoints_eq_lebesgueDensityPoints_of_conditionA hγ hA]
   exact HasClosedBallLebesgueDensity.essentialInterior_ae_eq hA
 
-/-! ### Theorem 1.16: Comparison with $\psi$-density points -/
+/-! ### Theorem 6: Comparison with $\psi$-density points -/
 
 /-- A function `ψ : ℝ → ℝ` in the Terepeta–Wagner-Bojakowska class $\mathcal{C}$: positive,
 continuous, and non-decreasing on `(0, ∞)`, with right-hand limit `0` at `0`. -/
@@ -1346,7 +1345,7 @@ instance instCoeFunPsiFunction : CoeFun PsiFunction (fun _ ↦ ℝ → ℝ) wher
 
 /-- The set $\Phi_\psi(A)$ of **`ψ`-density points** of `A`, i.e., points `x : ℝ` such that
 `|(x - h, x + h) ∩ Aᶜ| / (2h · ψ(2h)) → 0` as `h → 0⁺`. -/
-def psiDensityPoints (ψ : PsiFunction) (A : Set ℝ) : Set ℝ :=
+@[expose] def psiDensityPoints (ψ : PsiFunction) (A : Set ℝ) : Set ℝ :=
   {x : ℝ | Tendsto (fun h : ℝ ↦ volume.real (Ioo (x - h) (x + h) ∩ Aᶜ) / (2 * h * ψ (2 * h)))
     (𝓝[>] 0) (𝓝 0)}
 
@@ -1357,9 +1356,9 @@ def psiDensityPoints (ψ : PsiFunction) (A : Set ℝ) : Set ℝ :=
         (𝓝[>] 0) (𝓝 0) :=
   Iff.rfl
 
-/-- **Theorem 1.16 (Part 1)**: A subadditive function `ψ ∈ 𝒞` induces a modulus function
+/-- **Theorem 6 (Part 1)**: A subadditive function `ψ ∈ 𝒞` induces a modulus function
 `γ(0) = 0`, `γ(t) = ψ(t)` (`t > 0`). -/
-noncomputable def modulusOfPsi (ψ : PsiFunction)
+@[expose] noncomputable def modulusOfPsi (ψ : PsiFunction)
     (hsub : ∀ a b : ℝ, 0 < a → 0 < b → ψ (a + b) ≤ ψ a + ψ b) : ModulusFunction where
   toFun t := if 0 < t then ψ t else 0
   nonneg' t _ := by
@@ -1409,7 +1408,7 @@ noncomputable def modulusOfPsi (ψ : PsiFunction)
     modulusOfPsi ψ hsub t = ψ t :=
   ite_eq_left_iff.mpr fun h ↦ absurd ht h
 
-/-- **Theorem 1.16 (Part 2)**: If `ψ ∈ 𝒞` is subadditive and `limsup_{t → 0⁺} ψ(t) / t < ∞`, then
+/-- **Theorem 6 (Part 2)**: If `ψ ∈ 𝒞` is subadditive and `limsup_{t → 0⁺} ψ(t) / t < ∞`, then
 every `ψ`-density point of `A` is a `γ`-density point of `A` for `γ = modulusOfPsi ψ hsub`. -/
 theorem psiDensityPoints_subset_modulusDensityPoints (ψ : PsiFunction)
     (hsub : ∀ a b : ℝ, 0 < a → 0 < b → ψ (a + b) ≤ ψ a + ψ b)
@@ -1462,5 +1461,23 @@ theorem psiDensityPoints_subset_modulusDensityPoints (ψ : PsiFunction)
         ≤ (C * m) / ψ (2 * h) := div_le_div_of_nonneg_right hγm_le hψ2h.le
       _ = (2 * C * h) * (m / (2 * h * ψ (2 * h))) := by
           field_simp [hh0.ne', hψ2h.ne']
+
+/-- Non-vacuity witness for Theorem 6: the identity function `ψ(t) = t` belongs to `PsiFunction`,
+is subadditive on `(0, ∞)`, and satisfies `limsup_{t → 0⁺} ψ(t) / t < ∞`. -/
+@[expose] def idPsiFunction : PsiFunction where
+  toFun := id
+  pos' _ ht := ht
+  continuousOn' := continuous_id.continuousOn
+  monotoneOn' _ _ _ _ hab := hab
+  tendsto_zero' := continuous_id.continuousAt.tendsto.mono_left nhdsWithin_le_nhds
+
+/-- Joint non-vacuity witness for all hypotheses of Theorem 6 (`PsiFunction`, subadditivity,
+and boundedness of `ψ(t) / t` near `0⁺`). -/
+theorem exists_psiFunction_subadditive_bdd :
+    ∃ ψ : PsiFunction, (∀ a b : ℝ, 0 < a → 0 < b → ψ (a + b) ≤ ψ a + ψ b) ∧
+      Filter.IsBoundedUnder (· ≤ ·) (𝓝[>] 0) (fun t : ℝ ↦ ψ t / t) := by
+  refine ⟨idPsiFunction, fun _ _ _ _ ↦ le_rfl, ⟨1, eventually_nhdsWithin_of_forall fun t ht ↦ ?_⟩⟩
+  change idPsiFunction t / t ≤ 1
+  rw [show idPsiFunction t = t from rfl, div_self (mem_Ioi.1 ht).ne']
 
 end Papers.arxiv_2604_13626

@@ -1,5 +1,7 @@
 # The Singular Behaviour of Ambipolar Diffusion Revealed by 1D Cartesian Solutions (`arXiv:2604.25013v1`)
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 ## Source & Attribution
 
 - **Title**: *The Singular Behaviour of Ambipolar Diffusion Revealed by 1D Cartesian Solutions*

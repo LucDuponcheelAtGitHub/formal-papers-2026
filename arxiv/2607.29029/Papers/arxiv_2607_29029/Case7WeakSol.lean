@@ -3,8 +3,8 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Richard De la cruz, Rakib Mondal, Wladimir
    Neves, "Wave interactions and stability of Riemann solutions for a nonautonomous
-   Chromatography-type system of Langmuir isotherm", arXiv:2607.29029,
-   https://arxiv.org/abs/2607.29029. Original paper copyright (c) 2026 the author(s), licensed
+   Chromatography-type system of Langmuir isotherm", arXiv:2607.29029v1,
+   https://arxiv.org/abs/2607.29029v1. Original paper copyright (c) 2026 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
    statements and proofs translated and formalized in Lean 4; no endorsement by the original
@@ -38,7 +38,7 @@ solution in `L¹_loc` and `M_loc` (`tendsto_case7Sol_as_eps_zero`).
 
 * Case 7 global weak-solution verification and vanishing-perturbation
   stability for Regime D2 (`vMinus = 0`, `0 ≤ vPlus < vMid`): Section 3,
-  `\label{case7}`–`\label{sol_case7}` (`main.tex`, lines 281–287, 988–1103).
+  Case 7 (Eq. (41)–Eq. (51), `main.tex`, lines 281–287, 988–1103).
 
 ## Formalization Notes
 

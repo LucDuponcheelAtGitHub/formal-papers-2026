@@ -19,12 +19,12 @@ import Mathlib.MeasureTheory.Integral.IntervalIntegral.FundThmCalculus
 import Mathlib.MeasureTheory.Integral.IntervalIntegral.Periodic
 
 /-!
-# Smoothed FP4 Quantization Error and Plateau Optimality (`arXiv:2610.08231v1`)
+# Smoothed FP4 Quantization Error and Plateau Optimality (`arXiv:2610.08231v2`)
 
 Decision boundaries, tie-breaking invariance, `MeasureTheory.pdf.IsUniform` expectation formulas,
 logarithmic integral representation, continuity at `0`, deterministic scale derandomization,
 infinite-exponent `E∞M1` dominance, plateau sharpness on `I_FP4 = [7/4, 7]`, and closed-form
-evaluation `φ_min = 1 - 24 / (35 log 2)` for the dithered FP4 E2M1 quantizer (`arXiv:2610.08231v1`).
+evaluation `φ_min = 1 - 24 / (35 log 2)` for the dithered FP4 E2M1 quantizer (`arXiv:2610.08231v2`).
 
 ## Main declarations
 - `monotone_qFP4`, `measurable_qFP4`, `qFP4_eq_*`, `qInfty_zpow_two_mul`, `periodic_gInfty`,

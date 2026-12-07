@@ -11,16 +11,17 @@ module
    authors is implied. See README.md.
 -/
 
-public import Mathlib.Algebra.BigOperators.Ring.Finset
-public import Mathlib.Algebra.Order.Archimedean.Real.Basic
-public import Mathlib.Algebra.Order.Floor.Defs
-public import Mathlib.Algebra.Order.Floor.Ring
-public import Mathlib.Algebra.Order.Floor.Semifield
-public import Mathlib.Basic.Real.Basic
+public import CslibFrontier.Foundations.Analysis.Asymptotics.CostBound
 public import Papers.arxiv_2609_17713.Defs
-public import Papers.arxiv_2609_17713.Structure
 public import Papers.arxiv_2609_17713.FirstFPTAS
 
+import Mathlib.Algebra.BigOperators.Ring.Finset
+import Mathlib.Algebra.Order.Archimedean.Real.Basic
+import Mathlib.Algebra.Order.Floor.Defs
+import Mathlib.Algebra.Order.Floor.Ring
+import Mathlib.Algebra.Order.Floor.Semifield
+import Mathlib.Basic.Real.Basic
+import Papers.arxiv_2609_17713.Structure
 import Mathlib.Tactic.FieldSimp
 import Mathlib.Tactic.FinCases
 import Mathlib.Tactic.Linarith
@@ -31,11 +32,11 @@ import Mathlib.Tactic.Ring
 /-!
 # Running-Time Analysis and Worked Example for the First FPTAS
 
-This module formalizes Theorem 5.2 and Example 5.3 (Table 5.1) of Ciccarelli and Furini
-(`arXiv:2609.17713v1`), bounding the profit-axis cardinality and total state-transition count of
-Algorithm 5.1 by $O(n^5 / \varepsilon)$ for nonnegative profits and $O(n^6 / \varepsilon)$ for
-arbitrary integer profits, and verifying the worked numerical example for $\varepsilon = 1/2$ and
-$\varepsilon = 1/100$ under standard Lean axioms.
+This module formalizes Theorem 5.2 and the Section 5 worked example (Table 5.1, on Example 1.1)
+of Ciccarelli and Furini (`arXiv:2609.17713v1`), bounding the profit-axis cardinality and total
+state-transition count of Algorithm 5.1 by $O(n^5 / \varepsilon)$ for nonnegative profits and
+$O(n^6 / \varepsilon)$ for arbitrary integer profits, and verifying the worked numerical example
+for $\varepsilon = 1/2$ and $\varepsilon = 1/100$ under standard Lean axioms.
 
 ## Main declarations
 
@@ -47,25 +48,29 @@ $\varepsilon = 1/100$ under standard Lean axioms.
   `ColoredKnapsack.sum_colorClass_card_sq_le`,
   `ColoredKnapsack.firstFPTASStateCount_eq_sum_colorClass`,
   `ColoredKnapsack.firstFPTAS_work_bound_nonneg`,
-  `ColoredKnapsack.firstFPTAS_work_bound_general`: profit-axis bounds, color-class sum-of-squares
-  bound, and explicit $80 n^5 / \varepsilon$ and $128 n^6 / \varepsilon$ work bounds
-  (Theorem 5.2 `\label{thm:time}`).
+  `ColoredKnapsack.firstFPTAS_work_bound_general`,
+  `ColoredKnapsack.firstFPTAS_work_nonneg_costIsBigO`,
+  `ColoredKnapsack.firstFPTAS_work_general_costIsBigO`: profit-axis bounds, color-class
+  sum-of-squares bound, explicit $80 n^5 / \varepsilon$ and $128 n^6 / \varepsilon$ work
+  bounds, and formal `Cslib.CostIsBigO` asymptotic bounds (Theorem 5.2).
 - `runningExample_fptas_half`, `runningExample_fptas_hundredth`: scaled profit vectors, profit
   windows, and approximation verification on the running example with $\mathrm{LB} = 12$ for
-  $\varepsilon = 1/2$ and $\varepsilon = 1/100$ (Example 5.3 `\label{tab:example}`).
+  $\varepsilon = 1/2$ and $\varepsilon = 1/100$ (Table 5.1, on Example 1.1).
 
 ## Source correspondence
 
-- `\label{thm:time}` (`manuscript.tex`, lines 846–880):
+- Theorem 5.2 (`manuscript.tex:846-880`):
   `ColoredKnapsack.fptasProfitLevels`, `ColoredKnapsack.firstFPTASStateCount`,
   `ColoredKnapsack.firstFPTAS_profitLevels_nonneg_le`,
   `ColoredKnapsack.firstFPTAS_profitLevels_general_le`,
   `ColoredKnapsack.firstFPTAS_profitLevels_general_bigO_le`,
   `ColoredKnapsack.sum_colorClass_card_sq_le`,
   `ColoredKnapsack.firstFPTASStateCount_eq_sum_colorClass`,
-  `ColoredKnapsack.firstFPTAS_work_bound_nonneg`, and
-  `ColoredKnapsack.firstFPTAS_work_bound_general`.
-- `\label{tab:example}` (`manuscript.tex`, lines 887–906):
+  `ColoredKnapsack.firstFPTAS_work_bound_nonneg`,
+  `ColoredKnapsack.firstFPTAS_work_bound_general`,
+  `ColoredKnapsack.firstFPTAS_work_nonneg_costIsBigO`, and
+  `ColoredKnapsack.firstFPTAS_work_general_costIsBigO`.
+- Section 5 worked example, Table 5.1 (`manuscript.tex:887-906`):
   `runningExample_fptas_half` and `runningExample_fptas_hundredth`.
 
 ## Formalization Notes
@@ -73,9 +78,55 @@ $\varepsilon = 1/100$ under standard Lean axioms.
 None.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2609_17713
+
+/-- Valid input bundle for Theorem 5.2 in the nonnegative-profit case. -/
+structure FirstFPTASNonnegInput where
+  /-- Number of items $n \ge 1$. -/
+  n : ℕ
+  /-- Number of colors $m$. -/
+  m : ℕ
+  /-- Colored knapsack instance. -/
+  inst : ColoredKnapsack n m
+  /-- Positive lower bound $\mathrm{LB} > 0$. -/
+  LB : ℤ
+  /-- Accuracy parameter $\varepsilon \in (0, 1)$. -/
+  ε : ℝ
+  /-- Nonempty item set $n \ge 1$. -/
+  hn : 1 ≤ n
+  /-- Nonnegativity of all item profits. -/
+  hnonneg : ∀ i : Fin n, 0 ≤ inst.profit i
+  /-- Positivity of the lower bound. -/
+  hLB : 0 < LB
+  /-- Positivity of $\varepsilon$. -/
+  hε_pos : 0 < ε
+  /-- Upper bound $\varepsilon < 1$. -/
+  hε_lt : ε < 1
+
+/-- Valid input bundle for Theorem 5.2 in the general integer-profit case. -/
+structure FirstFPTASGeneralInput where
+  /-- Number of items $n \ge 1$. -/
+  n : ℕ
+  /-- Number of colors $m$. -/
+  m : ℕ
+  /-- Colored knapsack instance. -/
+  inst : ColoredKnapsack n m
+  /-- Positive lower bound $\mathrm{LB} \ge p_{\max}$. -/
+  LB : ℤ
+  /-- Accuracy parameter $\varepsilon \in (0, 1)$. -/
+  ε : ℝ
+  /-- Nonempty item set $n \ge 1$. -/
+  hn : 1 ≤ n
+  /-- Nonnegativity of $p_{\max}$ and $p_{\max} \le \mathrm{LB}$. -/
+  hrange : ∀ _ : NeZero n, 0 ≤ inst.pMax ∧ inst.pMax ≤ LB
+  /-- Positivity of the lower bound. -/
+  hLB : 0 < LB
+  /-- Positivity of $\varepsilon$. -/
+  hε_pos : 0 < ε
+  /-- Upper bound $\varepsilon < 1$. -/
+  hε_lt : ε < 1
 
 open Finset
 
@@ -84,8 +135,11 @@ namespace ColoredKnapsack
 variable {n m : ℕ} (I : ColoredKnapsack n m)
 
 /-- Number of scaled profit levels $\Pi = z_{\max} - z_{\min} + 1$ in the restricted DP table. -/
-noncomputable def fptasProfitLevels [NeZero n] (LB : ℤ) (ε : ℝ) : ℕ :=
+@[expose] noncomputable def fptasProfitLevels [NeZero n] (LB : ℤ) (ε : ℝ) : ℕ :=
   Int.toNat (I.fptasZMax LB ε - I.fptasZMin LB ε + 1)
+
+theorem fptasProfitLevels_def [NeZero n] (LB : ℤ) (ε : ℝ) :
+    I.fptasProfitLevels LB ε = Int.toNat (I.fptasZMax LB ε - I.fptasZMin LB ε + 1) := rfl
 
 /-- **Theorem 5.2, part 1 (nonnegative profits)**:
 when $p_i \ge 0$ for all $i \in \mathcal{I}$, the number of profit levels satisfies
@@ -248,9 +302,14 @@ theorem sum_colorClass_card_sq_le :
 /-- Total number of DP states across stages $1, \dots, n$, where at item $i$ of color
 $c = \kappa_i$ we have $t \in \{0, \dots, n\}$, $d \in \{0, \dots, n\}$,
 $a \in \{0, \dots, |\mathcal{I}_c|\}$, and $z \in [z_{\min}, z_{\max}]$. -/
-noncomputable def firstFPTASStateCount [NeZero n] (LB : ℤ) (ε : ℝ) : ℕ :=
+@[expose] noncomputable def firstFPTASStateCount [NeZero n] (LB : ℤ) (ε : ℝ) : ℕ :=
   ∑ idx : Fin n, (n + 1) * (n + 1) * ((I.colorClass (I.color idx)).card + 1) *
     I.fptasProfitLevels LB ε
+
+theorem firstFPTASStateCount_def [NeZero n] (LB : ℤ) (ε : ℝ) :
+    I.firstFPTASStateCount LB ε =
+      ∑ idx : Fin n, (n + 1) * (n + 1) * ((I.colorClass (I.color idx)).card + 1) *
+        I.fptasProfitLevels LB ε := rfl
 
 /-- Grouping the state count by color class yields
 $(n + 1)^2 \cdot \Pi \cdot \sum_{c \in \mathcal{C}} |\mathcal{I}_c|(|\mathcal{I}_c| + 1)$
@@ -416,9 +475,86 @@ theorem firstFPTAS_work_bound_general [NeZero n]
       rw [hpow]
       ring
 
+/-- **Theorem 5.2, formal $O(n^5 / \varepsilon)$ asymptotic cost bound (nonnegative profits)**:
+across all valid nonnegative-profit inputs $(n, m, I, \mathrm{LB}, \varepsilon)$ with $n \ge 1$,
+$\mathrm{LB} > 0$, and $\varepsilon \in (0, 1)$, the total DP transition count
+$2 \cdot \mathrm{StateCount}$ satisfies `Cslib.CostIsBigO` with respect to
+$(n, \lceil 1/\varepsilon \rceil)$ and comparison function $(n, k) \mapsto n^5 k$. -/
+theorem firstFPTAS_work_nonneg_costIsBigO :
+    Cslib.CostIsBigO Filter.atTop (fun p : ℕ × ℕ ↦ (p.1 : ℝ) ^ 5 * (p.2 : ℝ))
+      (fun inp : FirstFPTASNonnegInput ↦ (inp.n, Nat.ceil (1 / inp.ε)))
+      (fun inp ↦
+        let _ : NeZero inp.n := ⟨Nat.pos_iff_ne_zero.mp inp.hn⟩
+        2 * inp.inst.firstFPTASStateCount inp.LB inp.ε) := by
+  refine ⟨fun p : ℕ × ℕ ↦ 80 * (p.1 : ℝ) ^ 5 * (p.2 : ℝ), ?_, ?_, ?_, ?_⟩
+  · intro p q hpq
+    dsimp only
+    have h1 : (p.1 : ℝ) ≤ (q.1 : ℝ) := Nat.cast_le.mpr hpq.1
+    have h2 : (p.2 : ℝ) ≤ (q.2 : ℝ) := Nat.cast_le.mpr hpq.2
+    gcongr
+  · intro p
+    positivity
+  · have hEq :
+        (fun p : ℕ × ℕ ↦ 80 * (p.1 : ℝ) ^ 5 * (p.2 : ℝ)) =
+          fun p : ℕ × ℕ ↦ 80 * ((p.1 : ℝ) ^ 5 * (p.2 : ℝ)) := by
+      funext p
+      ring
+    rw [hEq]
+    exact (Asymptotics.isBigO_refl _ Filter.atTop).const_mul_left 80
+  · intro inp
+    rcases inp with ⟨n, m, I, LB, ε, hn, hnonneg, hLB, hε_pos, hε_lt⟩
+    let _ : NeZero n := ⟨Nat.pos_iff_ne_zero.mp hn⟩
+    dsimp only
+    have hbound := I.firstFPTAS_work_bound_nonneg hnonneg hLB hε_pos hε_lt
+    have hceil : 1 / ε ≤ (Nat.ceil (1 / ε) : ℝ) := Nat.le_ceil (1 / ε)
+    calc
+      ((2 * I.firstFPTASStateCount LB ε : ℕ) : ℝ) ≤ 80 * (n : ℝ) ^ 5 / ε := by
+        exact_mod_cast hbound
+      _ = 80 * (n : ℝ) ^ 5 * (1 / ε) := by ring
+      _ ≤ 80 * (n : ℝ) ^ 5 * (Nat.ceil (1 / ε) : ℝ) := by gcongr
+
+/-- **Theorem 5.2, formal $O(n^6 / \varepsilon)$ asymptotic cost bound (arbitrary profits)**:
+across all valid inputs $(n, m, I, \mathrm{LB}, \varepsilon)$ with $n \ge 1$,
+$0 \le p_{\max} \le \mathrm{LB}$, $\mathrm{LB} > 0$, and $\varepsilon \in (0, 1)$, the total DP
+transition count $2 \cdot \mathrm{StateCount}$ satisfies `Cslib.CostIsBigO` with respect to
+$(n, \lceil 1/\varepsilon \rceil)$ and comparison function $(n, k) \mapsto n^6 k$. -/
+theorem firstFPTAS_work_general_costIsBigO :
+    Cslib.CostIsBigO Filter.atTop (fun p : ℕ × ℕ ↦ (p.1 : ℝ) ^ 6 * (p.2 : ℝ))
+      (fun inp : FirstFPTASGeneralInput ↦ (inp.n, Nat.ceil (1 / inp.ε)))
+      (fun inp ↦
+        let _ : NeZero inp.n := ⟨Nat.pos_iff_ne_zero.mp inp.hn⟩
+        2 * inp.inst.firstFPTASStateCount inp.LB inp.ε) := by
+  refine ⟨fun p : ℕ × ℕ ↦ 128 * (p.1 : ℝ) ^ 6 * (p.2 : ℝ), ?_, ?_, ?_, ?_⟩
+  · intro p q hpq
+    dsimp only
+    have h1 : (p.1 : ℝ) ≤ (q.1 : ℝ) := Nat.cast_le.mpr hpq.1
+    have h2 : (p.2 : ℝ) ≤ (q.2 : ℝ) := Nat.cast_le.mpr hpq.2
+    gcongr
+  · intro p
+    positivity
+  · have hEq :
+        (fun p : ℕ × ℕ ↦ 128 * (p.1 : ℝ) ^ 6 * (p.2 : ℝ)) =
+          fun p : ℕ × ℕ ↦ 128 * ((p.1 : ℝ) ^ 6 * (p.2 : ℝ)) := by
+      funext p
+      ring
+    rw [hEq]
+    exact (Asymptotics.isBigO_refl _ Filter.atTop).const_mul_left 128
+  · intro inp
+    rcases inp with ⟨n, m, I, LB, ε, hn, hrange, hLB, hε_pos, hε_lt⟩
+    let _ : NeZero n := ⟨Nat.pos_iff_ne_zero.mp hn⟩
+    obtain ⟨hp_nonneg, hLB_lo⟩ := hrange inferInstance
+    dsimp only
+    have hbound := I.firstFPTAS_work_bound_general hp_nonneg hLB_lo hLB hε_pos hε_lt
+    have hceil : 1 / ε ≤ (Nat.ceil (1 / ε) : ℝ) := Nat.le_ceil (1 / ε)
+    calc
+      ((2 * I.firstFPTASStateCount LB ε : ℕ) : ℝ) ≤ 128 * (n : ℝ) ^ 6 / ε := by
+        exact_mod_cast hbound
+      _ = 128 * (n : ℝ) ^ 6 * (1 / ε) := by ring
+      _ ≤ 128 * (n : ℝ) ^ 6 * (Nat.ceil (1 / ε) : ℝ) := by gcongr
+
 end ColoredKnapsack
 
-/-! ### Example 5.3: FPTAS on the Running Example -/
+/-! ### Table 5.1: FPTAS on the Running Example (Example 1.1) -/
 
 private theorem runningExample_profit_eq :
     runningExample.profit = ![4, 4, 11, 1, 12] := rfl
@@ -432,10 +568,7 @@ private theorem runningExample_hasBoundedProfitRange :
   refine ⟨by omega, ?_⟩
   decide
 
-private theorem runningExample_color_monotone : Monotone runningExample.color := by
-  decide
-
-/-- **Example 5.3 — case $\varepsilon = 1/2$**:
+/-- **Section 5 worked example (Table 5.1, on Example 1.1) — case $\varepsilon = 1/2$**:
 on `runningExample` with $\mathrm{LB} = 12$, $\lambda = 6/5$, scaled profits are
 $(3, 3, 9, 0, 10)$, $[z_{\min}, z_{\max}] = [0, 30]$, both $\{1, 4\}$ (profit $16$) and
 $S^\star = \{1, 3, 4\}$ (profit $17$) achieve scaled profit $13$, and `firstFPTAS` returns a
@@ -472,7 +605,7 @@ theorem runningExample_fptas_half :
     decide
   have hopt : runningExample.opt = 17 := runningExample_isOptimal_star.2.2.2
   have hguar := runningExample.firstFPTAS_approx_guarantee (LB := 12) (ε := 1 / 2)
-    runningExample_color_monotone runningExample_hasBoundedProfitRange
+    runningExample_hasBoundedProfitRange
     (by rw [runningExample_pMax_eq]) (by omega)
     (by rw [ColoredKnapsack.fptasUB_def]; omega)
     (by norm_num) (by norm_num)
@@ -481,7 +614,7 @@ theorem runningExample_fptas_half :
     runningExample.firstFPTAS_isFeasible 12 (1 / 2), ?_⟩
   linarith
 
-/-- **Example 5.3 — case $\varepsilon = 1/100$**:
+/-- **Section 5 worked example (Table 5.1, on Example 1.1) — case $\varepsilon = 1/100$**:
 on `runningExample` with $\mathrm{LB} = 12$, $\lambda = 3/125$, scaled profits are
 $(166, 166, 458, 41, 500)$, $[z_{\min}, z_{\max}] = [0, 1500]$, $S^\star = \{1, 3, 4\}$ achieves
 scaled profit $707 > 666$, and `firstFPTAS` returns an optimal solution of true profit
@@ -518,7 +651,7 @@ theorem runningExample_fptas_hundredth :
   have hopt : runningExample.opt = 17 := runningExample_isOptimal_star.2.2.2
   have hfeas := runningExample.firstFPTAS_isFeasible 12 (1 / 100)
   have hguar := runningExample.firstFPTAS_approx_guarantee (LB := 12) (ε := 1 / 100)
-    runningExample_color_monotone runningExample_hasBoundedProfitRange
+    runningExample_hasBoundedProfitRange
     (by rw [runningExample_pMax_eq]) (by omega)
     (by rw [ColoredKnapsack.fptasUB_def]; omega)
     (by norm_num) (by norm_num)

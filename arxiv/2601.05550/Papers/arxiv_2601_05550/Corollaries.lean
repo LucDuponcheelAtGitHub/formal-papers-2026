@@ -30,9 +30,11 @@ import Mathlib.Analysis.SpecialFunctions.Pow.Continuity
 
 Formalizes:
 1. Positive-domain Cauchy existence via truncation at the initial value `a > 0` (Remark 6.6).
-2. Exponential-nonlinearity characterizations across all four Hessian regimes (Corollary 1.1).
+2. Exponential-nonlinearity characterizations across all four Hessian regimes
+   (Corollary 6.1, `JTX-Cauchy-2026.01.04.tex:1320`).
 3. Nonnegative power-nonlinearity characterizations across all four Hessian regimes via
-   power-type scaling and generalized radial barrier comparison (Corollary 1.2).
+   power-type scaling and generalized radial barrier comparison
+   (Corollary 6.2, `JTX-Cauchy-2026.01.04.tex:1329`).
 4. Unconditional concrete non-vacuity witnesses inhabiting every parameter regime and equation
    class in the paper.
 
@@ -114,7 +116,7 @@ theorem remark_6_6_cauchy_positive {C q τ θ a : ℝ} {g : ℝ → ℝ}
   · obtain ⟨v, hsol⟩ := theorem_1_2_sufficiency hga_cont hga_mono hga_pos hq hθ hC hτ_ge hKO a
     exact ⟨v, isEntireCauchySol_of_trunc hsol⟩
 
-/-! ### 2. Exponential Nonlinearity Characterizations (Corollary 1.1) -/
+/-! ### 2. Exponential Nonlinearity Characterizations (Corollary 6.1) -/
 
 private lemma exp_props {c : ℝ} (hc : 0 ≤ c) :
     Continuous (fun t : ℝ ↦ Real.exp (c * t)) ∧
@@ -270,7 +272,7 @@ theorem corollary_1_1_piKHessian_5_2 {n k : ℕ} (hk1 : 1 ≤ k) (hkn : k ≤ n)
       hf_cont hf_mono hf_pos ⟨_, hε, hkow.mpr hc0⟩
     exact ⟨u, hW2 hp_gt hαβ δ hδ1 hδ2⟩
 
-/-! ### 3. Power Nonlinearity Characterizations (Corollary 1.2) -/
+/-! ### 3. Power Nonlinearity Characterizations (Corollary 6.2) -/
 
 /-- Nonnegative power nonlinearity `f(t) = t^d` for `t > 0` and `0` for `t ≤ 0`. -/
 def powerRHS (d t : ℝ) : ℝ := if 0 < t then t ^ d else 0

@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted from: A. I. Komech, E. A. Kopylova, "On single-frequency asymptotics
    for the Maxwell-Bloch equations: pure states", arXiv:2603.17888 (2026-03-30),
-   https://arxiv.org/abs/2603.17888v1. Copyright (c) 2026 A. I. Komech and
+   https://arxiv.org/abs/2603.17888v5. Copyright (c) 2026 A. I. Komech and
    E. A. Kopylova, licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/, legal code:
    https://creativecommons.org/licenses/by/4.0/legalcode), provided without
@@ -26,7 +26,7 @@ import Mathlib.Analysis.SpecialFunctions.Complex.Arg
 # Hopf Reduction and Stereographic Charts for the Maxwell--Bloch Equations
 
 Formalization of Sections 2--3 of A. I. Komech and E. A. Kopylova, *On single-frequency
-asymptotics for the Maxwell--Bloch equations: pure states* (`arXiv:2603.17888v1`, 2026-03-30):
+asymptotics for the Maxwell--Bloch equations: pure states* (`arXiv:2603.17888v5`, 2026-03-30):
 
 1. **$U(1)$ gauge invariance (`\ref{U1}`)**: circle and phase actions `circleAction`, `u1Action`,
    and `u1AmbientAction` preserving `current` and commuting with `mbeField`, `IsMBESolutionOn`,
@@ -82,7 +82,7 @@ asymptotics for the Maxwell--Bloch equations: pure states* (`arXiv:2603.17888v1`
 
 ## Formalization Notes
 
-- In `\ref{ItS1s}` of `arXiv:2603.17888v1` (Section 3, line 1134), the equation for the South Pole
+- In `\ref{ItS1s}` of `arXiv:2603.17888v5` (Section 3, line 1134), the equation for the South Pole
   stereographic coordinate $\Sigma = Z / (1/2 + \mathbf{Z}_3) = \overline{C_1 / C_2}$ is written
   with $+i\omega\Sigma$ instead of $-i\omega\Sigma$: since $\dot{Z} = -i\omega Z + \dots$ in
   `\ref{ItZ}` (and $\dot{\Sigma} = \overline{(C_1 / C_2)\dot{}} = \overline{i\omega(C_1/C_2) +
@@ -1417,7 +1417,7 @@ theorem equatorial_stereographic_witness (P : MBEParams) :
   · rw [reducedToSphere_piReduce, hXA, hXB, hhopf]; simp [maxwellComplex_def]
   · rw [hQ, hσ, Complex.conj_I]; simp
 
-/-- Counterexample witnessing the sign discrepancy in `\ref{ItS1s}` of `arXiv:2603.17888v1`:
+/-- Counterexample witnessing the sign discrepancy in `\ref{ItS1s}` of `arXiv:2603.17888v5`:
 for `P = unitResonantParams`, zero external field `A_ext = 0`, and initial state
 `X₀ = (0, 0, (1/√2, 1/√2))` (`M₀ = 0`, `σ₀ = 1`, `C₂(0) ≠ 0`), the true derivative of
 `σ(t) = starRingEnd ℂ (C₁(t) / C₂(t))` at `t = 0` is `-Complex.I * P.ω * σ₀ + 0 = -i`, whereas

@@ -34,7 +34,7 @@ function about $s=1$ and its coefficients* (`arXiv:2603.21555v2`, lines 326–38
   at the $2 \times 10^6$-zero test height $T_0 = 1131944.47182486226849153321$ for $m = 0, 1, 2$.
 -/
 
-@[expose] public section
+public section
 
 open Asymptotics Complex Filter MeasureTheory Real Set Topology
 open scoped BigOperators Interval
@@ -46,7 +46,7 @@ namespace Papers.arxiv_2603_21555
 /-- Truncation error $E_m(T) = \left(\sum_{\gamma < T} \frac{\log^m(\gamma)}{\gamma} - A_m(T)\right)
 - (-1)^m C_m$ in Equation (39)
 (`secondary_zeta_stieljes_paper_22mar26_final_update2.tex:L329-L331`). -/
-noncomputable def bptErrorE (m : ℕ) (T : ℝ) : ℝ :=
+@[expose] noncomputable def bptErrorE (m : ℕ) (T : ℝ) : ℝ :=
   (truncZeroLogSum m T - asympMainTermA m T) - (-1 : ℝ) ^ m * secondaryStieltjesCoeff m
 
 /-- Equation (39) (`secondary_zeta_stieljes_paper_22mar26_final_update2.tex:L329-L331`):
@@ -66,7 +66,7 @@ theorem bptErrorE_isBigO (m : ℕ) :
 /-- Weight kernel $\psi_m(t) = \frac{\log^m(t) - m \log^{m-1}(t)}{t^2} = -\phi_m'(t)$ for
 $\phi_m(t) = \frac{\log^m(t)}{t}$
 (`secondary_zeta_stieljes_paper_22mar26_final_update2.tex:L337`). -/
-noncomputable def bptKernel (m : ℕ) (t : ℝ) : ℝ :=
+@[expose] noncomputable def bptKernel (m : ℕ) (t : ℝ) : ℝ :=
   ((Real.log t) ^ m - (m : ℝ) * (Real.log t) ^ (m - 1)) / t ^ 2
 
 /-- Improved BPT integral remainder $E_{2,m}(T) = \int_T^\infty \psi_m(t)\,Q(t)\,dt$
@@ -589,7 +589,7 @@ noncomputable def bptA2 : ℝ := 7 / 1000
 (`secondary_zeta_stieljes_paper_22mar26_final_update2.tex:L344-L347`):
 $$2(A_0 + A_1 \log T)\left|\frac{m \log^{m-1} T}{T^2} - \frac{\log^m T}{T^2}\right| +
 (A_1 + A_2)\frac{\log^m T}{T^2}.$$ -/
-noncomputable def bptBoundRHS (m : ℕ) (T : ℝ) : ℝ :=
+@[expose] noncomputable def bptBoundRHS (m : ℕ) (T : ℝ) : ℝ :=
   2 * (bptA0 + bptA1 * Real.log T) *
       |(m : ℝ) * (Real.log T) ^ (m - 1) / T ^ 2 - (Real.log T) ^ m / T ^ 2| +
     (bptA1 + bptA2) * (Real.log T) ^ m / T ^ 2

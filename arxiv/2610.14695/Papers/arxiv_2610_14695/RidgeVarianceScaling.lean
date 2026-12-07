@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Michael Bücker, "The price of a weak shadow
    variable: inference under nonignorable missingness as relevance vanishes", arXiv:2610.14695
-   (v1), https://arxiv.org/abs/2610.14695. Original paper copyright (c) 2026 the author(s),
+   (v3), https://arxiv.org/abs/2610.14695. Original paper copyright (c) 2026 the author(s),
    licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without
    warranties (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications:
    mathematical statements and proofs translated and formalized in Lean 4; no endorsement by the
@@ -27,23 +27,23 @@ import Mathlib.Topology.Order.IntermediateValue
 /-!
 # Ridge Influence Variance Scaling and Optimal Tuning
 
-This module formalizes uniform small-`s` ridge variance scaling (`\label{prp-sdlambda}`,
-`\label{eq-sdlambda}`, Appendix `\label{sec-sdlambda}`) and optimal ridge tuning analysis
-(`\label{eq-tuning-derived}`, Section 5.7) of Michael Bücker's "The price of a weak shadow
-variable: inference under nonignorable missingness as relevance vanishes" (`arXiv:2610.14695v1`),
+This module formalizes uniform small-`s` ridge variance scaling (Proposition 5.2,
+eq. (23), Appendix C.5) and optimal ridge tuning analysis
+(eq. (24), Section 5.7) of Michael Bücker's "The price of a weak shadow
+variable: inference under nonignorable missingness as relevance vanishes" (`arXiv:2610.14695v3`),
 building on `RidgeInfluenceScaling`:
 
 - **Uniform small-`s` scaling with `ρ`-cancellation (`ridgeRepresenterIF_scaling_uniform`)**:
   combining `resolvent_schur_bound_uniform` and `orders_popEstimatingFn` under `relevanceSieve`
   to eliminate `λ / s` in favor of `ρ`-free bounds in `O(s / (s₂ - λ) + s + λ / ρ)` and
   `O(λ / s₂ + λ / ρ)`.
-- **Optimal ridge tuning (`\label{eq-tuning-derived}`)**: `mseSurrogate`, `optimalRidgeApprox`,
+- **Optimal ridge tuning (eq. (24))**: `mseSurrogate`, `optimalRidgeApprox`,
   `existsUnique_mseSurrogate_minimizer` (quartic first-order condition),
   `isMinOn_mseSurrogate_iff_quartic`, `lamStar_div_optimalRidgeApprox_bounds`,
   `optimalRidgeApprox_eq_forms`, and `drifting_optimalRidgeApprox_eq`.
 
-See `Papers/arxiv-2610.14695/README.md` (`## Formalization Notes`) for the exact hypotheses and
-remainder terms in `\label{prp-sdlambda}`. All theorems are proved under standard Lean axioms.
+See `README.md` (`## Formalization Notes`) for the exact hypotheses and remainder terms in
+Proposition 5.2. All theorems are proved under standard Lean axioms.
 -/
 
 public section
@@ -53,7 +53,7 @@ namespace Papers.arxiv_2610_14695
 open Filter Matrix MeasureTheory ProbabilityTheory Real Set
 open scoped Topology ProbabilityTheory ENNReal
 
-/-! ### 3. Uniform Small-`s` Scaling with `ρ`-Cancellation (`\label{prp-sdlambda}`) -/
+/-! ### 3. Uniform Small-`s` Scaling with `ρ`-Cancellation (Proposition 5.2) -/
 
 section UniformScaling
 
@@ -281,8 +281,8 @@ private lemma uniform_scale_zero_factor {s s₂ M_ub cosθ lam ρ den C₁ C₂ 
   exact hsum.trans ((add_le_add (mul_le_mul_of_nonneg_right hA (div_nonneg h0 hs₂.le))
     (mul_le_mul_of_nonneg_right hB (div_nonneg h0 hρ_pos.le))).trans_eq (by ring))
 
-/-- **Uniform small-`s` scaling with `ρ`-cancellation** (`\label{prp-sdlambda}`,
-`\label{eq-sdlambda}`, `\label{sec-sdlambda}`): under `relevanceSieve ρ S ν b₀ k`, combining
+/-- **Uniform small-`s` scaling with `ρ`-cancellation** (Proposition 5.2,
+eq. (23), Appendix C.5): under `relevanceSieve ρ S ν b₀ k`, combining
 `resolvent_schur_bound_uniform` and `orders_popEstimatingFn` yields `ρ`-free constants `C_rem`,
 `C_rel`, `C₀ > 0` (independent of `ρ, D, lam, n, τ_lb`) eliminating `λ/s` in favor of `λ/ρ`
 for all `0 < ρ ≤ 1`, `0 ≤ cosθ`, `0 ≤ lam < min s (c_lam * ρ)`, and `2 λ² ≤ s (s₂ - λ)`. -/
@@ -603,11 +603,11 @@ theorem ridgeRepresenterIF_scaling_uniform {Ω κ B : Type*} {d₁ d₂ : ℕ} [
 
 end UniformScaling
 
-/-! ### 4. Optimal Ridge Tuning (`\label{eq-tuning-derived}`) -/
+/-! ### 4. Optimal Ridge Tuning (eq. (24)) -/
 
 section OptimalTuning
 
-/-- Surrogate MSE objective `B² λ² / ρ² + σ₀² s² / (s + λ cosθ)²` (`\label{eq-tuning-derived}`). -/
+/-- Surrogate MSE objective `B² λ² / ρ² + σ₀² s² / (s + λ cosθ)²` (eq. (24)). -/
 noncomputable def mseSurrogate (B ρ σ₀ s cosθ lam : ℝ) : ℝ :=
   B ^ 2 * lam ^ 2 / ρ ^ 2 + σ₀ ^ 2 * s ^ 2 / (s + lam * cosθ) ^ 2
 
@@ -620,7 +620,7 @@ theorem mseSurrogate_apply (B ρ σ₀ s cosθ lam : ℝ) :
     mseSurrogate B ρ σ₀ s cosθ lam =
       B ^ 2 * lam ^ 2 / ρ ^ 2 + σ₀ ^ 2 * s ^ 2 / (s + lam * cosθ) ^ 2 := by rfl
 
-/-- Small-`λ` approximate optimal ridge `σ₀² ρ² cosθ / (B² s)` (`\label{eq-tuning-derived}`). -/
+/-- Small-`λ` approximate optimal ridge `σ₀² ρ² cosθ / (B² s)` (eq. (24)). -/
 noncomputable def optimalRidgeApprox (σ₀ ρ cosθ B s : ℝ) : ℝ :=
   σ₀ ^ 2 * ρ ^ 2 * cosθ / (B ^ 2 * s)
 
@@ -728,7 +728,7 @@ private lemma mseSurrogate_unique_min {B ρ σ₀ s cosθ : ℝ}
   · exact absurd rfl hne
   · exact hf_mono le_rfl hgt.le hgt
 
-/-- First-order characterization (`\label{eq-tuning-derived}`): for `B, ρ, σ₀, s, cosθ > 0` and
+/-- First-order characterization (eq. (24)): for `B, ρ, σ₀, s, cosθ > 0` and
 `lam ≥ 0`, `lam` minimizes `mseSurrogate B ρ σ₀ s cosθ` on `Set.Ici 0` iff it solves the quartic
 condition `lam * (s + lam * cosθ) ^ 3 = σ₀ ^ 2 * s ^ 2 * ρ ^ 2 * cosθ / B ^ 2`. -/
 theorem isMinOn_mseSurrogate_iff_quartic {B ρ σ₀ s cosθ lam : ℝ}
@@ -752,7 +752,7 @@ theorem isMinOn_mseSurrogate_iff_quartic {B ρ σ₀ s cosθ lam : ℝ}
     · exact (hstrict x hx h).le
 
 /-- Existence and uniqueness of the positive global minimizer of `mseSurrogate` on `Set.Ici 0`
-(`\label{eq-tuning-derived}`). -/
+(eq. (24)). -/
 theorem existsUnique_mseSurrogate_minimizer {B ρ σ₀ s cosθ : ℝ}
     (hB : 0 < B) (hρ : 0 < ρ) (hσ : 0 < σ₀) (hs : 0 < s) (hcos : 0 < cosθ) :
     ∃! lamStar ∈ Set.Ici (0 : ℝ),
@@ -770,7 +770,7 @@ theorem existsUnique_mseSurrogate_minimizer {B ρ σ₀ s cosθ : ℝ}
   · by_contra hne
     exact not_lt_of_ge (hy.2.1 hpos.le) (hstrict y hy.1 hne)
 
-/-- Equivalent algebraic forms of `optimalRidgeApprox` (`\label{eq-tuning-derived}`):
+/-- Equivalent algebraic forms of `optimalRidgeApprox` (eq. (24)):
 `σ₀² ρ² cosθ / (B² s) = κ cosθ / (B² n s) = C / (ρ n)` when `σ₀² = κ / (n ρ²)`. -/
 theorem optimalRidgeApprox_eq_forms {σ₀ ρ cosθ B s κ : ℝ} {n : ℕ}
     (hB : B ≠ 0) (hρ : ρ ≠ 0) (hs : s ≠ 0) (hn : 0 < n)
@@ -827,7 +827,7 @@ theorem lamStar_div_optimalRidgeApprox_bounds {B ρ σ₀ s cosθ lamStar : ℝ}
   rw [Real.rpow_neg hden_pos.le, show ((3 : ℝ)) = ((3 : ℕ) : ℝ) by norm_num, Real.rpow_natCast]
   exact ⟨hlow, hlt_one⟩
 
-/-- Drifting-relevance scaling of `optimalRidgeApprox` (`\label{eq-tuning-derived}`,
+/-- Drifting-relevance scaling of `optimalRidgeApprox` (eq. (24),
 Section 5.4): when `ρ = c / √n` and `σ₀² = κ / (n ρ²)`, `√n * optimalRidgeApprox = C / c`. -/
 theorem drifting_optimalRidgeApprox_eq {σ₀ ρ cosθ B s κ c : ℝ} {n : ℕ}
     (hB : B ≠ 0) (hc : c ≠ 0) (hs : s ≠ 0) (hn : 0 < n)

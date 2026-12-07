@@ -1,8 +1,10 @@
 # Modularity in Planted Partition Model (`arXiv:2609.07896`)
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 (`v4.36.0`, `module` system) formalization under standard Lean axioms (`propext`,
 `Classical.choice`, `Quot.sound`) of Mikhail Koshelev, *Modularity in planted partition model*
-(`arXiv:2609.07896v2`, submitted 2026-09-07, updated 2026-09-09; journal version:
+(`arXiv:2609.07896v1`, submitted 2026-09-07, updated 2026-09-09; journal version:
 *Comput Manag Sci* 20, 34 (2023), compiled source `main.tex`). All formalization declarations live
 inside `namespace Papers.arxiv_2609_07896` and are exported through
 [`Papers/arxiv-2609.07896.lean`](Papers/arxiv_2609_07896/).
@@ -10,7 +12,7 @@ inside `namespace Papers.arxiv_2609_07896` and are exported through
 ## Formalization Notes
 
 Compiled source checked: `main.tex` (M. Koshelev, *Modularity in planted partition model*,
-`arXiv:2609.07896v2`, deposited 2026-09-07 / updated 2026-09-09; corresponding to the journal
+`arXiv:2609.07896v1`, deposited 2026-09-07 / updated 2026-09-09; corresponding to the journal
 publication *Comput Manag Sci* 20, 34 (2023), DOI `10.1007/s10287-023-00466-y`).
 
 ### 1. Sub-logarithmic parameter sequences in Theorem 1.1 and Corollary 1.1
@@ -78,7 +80,7 @@ publication *Comput Manag Sci* 20, 34 (2023), DOI `10.1007/s10287-023-00466-y`).
 - **Title**: *Modularity in planted partition model*
 - **Author(s)**: M. Koshelev
 - **Copyright**: Copyright © 2026 M. Koshelev (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2609.07896 (`arXiv:2609.07896v2`, submitted 2026-09-07, updated 2026-09-09; journal version: Comput Manag Sci 20, 34 (2023), DOI: https://doi.org/10.1007/s10287-023-00466-y)
+- **Source**: https://arxiv.org/abs/2609.07896 (`arXiv:2609.07896v1`, submitted 2026-09-07, updated 2026-09-09; journal version: Comput Manag Sci 20, 34 (2023), DOI: https://doi.org/10.1007/s10287-023-00466-y)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` is an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.

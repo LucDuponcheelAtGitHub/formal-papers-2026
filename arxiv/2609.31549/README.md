@@ -1,5 +1,7 @@
 # 2-Colouring Shift-Chains (`arXiv:2609.31549v1`)
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of Zak Smith's paper *"2-colouring shift-chains"* (`arXiv:2609.31549v1`,
 `arXiv:2609.31549v1`), proving under standard Lean axioms (`propext`, `Classical.choice`,
 `Quot.sound`) that every shift-chain of uniformity at least `4` is properly `2`-colorable

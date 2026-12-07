@@ -16,7 +16,7 @@ public import Mathlib.MeasureTheory.Measure.ProbabilityMeasure
 
 This module formalizes Section 1.1 (Notation and Preliminaries) and Section 2 (Problem Formulation)
 of Andrea Martin and Giuseppe Belgioioso, *Learning to accelerate Krasnosel'skii–Mann fixed-point
-iterations with guarantees* (`arXiv:2601.07665v1`):
+iterations with guarantees* (`arXiv:2601.07665v2`):
 
 - **Sequence spaces, shift operator, and resolvents** (Section 1.1, lines 73–76):
   the forward time-shift operator `shiftSeq` ($z\bm{x} = (x^1, x^2, \dots)$), the $\ell_1$
@@ -57,7 +57,7 @@ iterations with guarantees* (`arXiv:2601.07665v1`):
 
 ## Source correspondence
 
-Read against `main.tex` (`arXiv:2601.07665v1`):
+Read against `main.tex` (`arXiv:2601.07665v2`):
 
 - Section 1.1 (lines 73–76, sequence space $\ell^n$, shift $z\bm{x}$, $\ell_1^n$, resolvents):
   `shiftSeq`, `IsSummableSeq`, `l1SeqNorm`, `reflectedResolvent`,

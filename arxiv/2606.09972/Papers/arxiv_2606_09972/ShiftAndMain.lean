@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Evgeny Sobko, "Maximal Transcendentality of
-   the Double-Scaled PCM", arXiv:2606.09972 (v1), https://arxiv.org/abs/2606.09972v1. Original
+   the Double-Scaled PCM", arXiv:2606.09972 (v2), https://arxiv.org/abs/2606.09972v2. Original
    paper copyright (c) 2026 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -26,7 +26,7 @@ import TauCeti.RingTheory.PowerSeries.Substitution
 Formalization of the shift operator `shiftOp`, the $\log 2$-derivative identity `\eqref{log2der}`,
 the shifted generating power series identity in `ZetaPoly⟦X⟧` and `ℝ⟦X⟧`, and the Main Theorem
 on the shifted large-$\bar b$ vacuum energy expansion in $\mathbb{Q}[\zeta(3), \zeta(5), \ldots]$
-from Evgeny Sobko, *Maximal Transcendentality of the Double-Scaled PCM* (`arXiv:2606.09972v1`,
+from Evgeny Sobko, *Maximal Transcendentality of the Double-Scaled PCM* (`arXiv:2606.09972v2`,
 `MTDSPCM.tex:302-315`), under standard Lean axioms.
 
 ## Formalization Notes

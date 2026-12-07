@@ -2,7 +2,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Jens Scholten,
    "Long Time Behaviour of the Two-Component Becker--Döring System",
-   arXiv:2609.29891 (v1), https://arxiv.org/abs/2609.29891v1.
+   arXiv:2609.29891 (v2), https://arxiv.org/abs/2609.29891v2.
    Original paper copyright (c) 2026 Jens Scholten, licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see Section 5 of https://creativecommons.org/licenses/by/4.0/legalcode).
@@ -28,7 +28,7 @@ monotonicity, positive homogeneity, and equality with $m_\infty$, uniform conver
 $(\max_{r+s=n} \bar{c}^{z,w}_{r,s})^{1/n}$ (`maxcbarLimit`, Proposition 2.26), and verification of
 the supercritical cut-off hypotheses (`supercritIsApplicable_ratio_bound` and
 `supercritIsApplicable`, Proposition 2.27) from Section 2.4.3 (`Supercriticality.tex`) of Jens
-Scholten, *Long Time Behaviour of the Two-Component Becker--Döring System*, `arXiv:2609.29891v1`.
+Scholten, *Long Time Behaviour of the Two-Component Becker--Döring System*, `arXiv:2609.29891v2`.
 
 ## Main declarations
 
@@ -58,7 +58,7 @@ Scholten, *Long Time Behaviour of the Two-Component Becker--Döring System*, `ar
 None.
 -/
 
-@[expose] public section
+public section
 
 open Filter Topology
 

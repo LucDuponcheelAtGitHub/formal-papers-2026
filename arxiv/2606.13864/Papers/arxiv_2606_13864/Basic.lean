@@ -71,26 +71,32 @@ Finite-Sample Properties and Inference* by Ilya Archakov and Peter Reinhard Hans
 * `GFTfinitesample.tex` (`arXiv:2606.13864v1`):
   * Section 1 (lines 78–96): GFT definition $\gamma(C) = \mathrm{vecl}(\log C)$ and $2 \times 2$
     Fisher transformation specialization.
-  * Section 2 (`\label{sec:notation}`, lines 127–171): sample covariance $\hat{\Sigma}$, sample
+  * Section 2 (lines 127–171): sample covariance $\hat{\Sigma}$, sample
     correlation $\hat{C}$, scale-location invariance $Y = D X + b$, and coordinate vectors
     $\varrho$, $\phi$, $\gamma$.
-  * Section 3.1 (`\label{eq:CorrelationMatrixToeplitz}`, lines 223–231): Toeplitz correlation
+  * Section 3.1 (Eq. (2), lines 223–231): Toeplitz correlation
     matrix $C_{ij} = \rho^{|i - j|}$.
   * Section 3.2 (Footnote 2, lines 269–271): equicorrelation GFT coordinate identity
     $\gamma_a = \tfrac{1}{n}\log(1 + n\tfrac{\rho}{1 - \rho})$.
-  * Section 4.1 & Appendix A (`\label{lem:dedup}`, lines 621–628, 779–789): operators $E_l$,
+  * Section 4.1 & Appendix A (Lemma A.1, lines 621–628, 779–789): operators $E_l$,
     $K_n$, $N_n$, $M_d$ and the de-duplication identity $E_l N_n E_l' = \tfrac{1}{2} I_d$.
 
 ## Formalization notes
 
-* `GFTfinitesample.tex:132` (`arXiv:2606.13864v1`) states that $Y = D X + b$ preserves $\hat{C}$ for
-  any nonsingular diagonal matrix $D$. `sampleCorr_affine_diag` and `covToCorr_conj_diagonal_of_pos`
-  formalize the sharp positive-diagonal invariance ($d_i > 0$), while
-  `InferenceLimits.lean` commits the positive-definite counterexample
-  `sampleCorr_affine_diag_counterexample`.
+* `GFTfinitesample.tex:132` (`arXiv:2606.13864v1`) states that $Y = D X + b$ preserves $C$ and
+  $\hat{C}$ for any nonsingular diagonal matrix $D$. `sampleCorr_affine_diag` and
+  `covToCorr_conj_diagonal_of_pos` formalize positive-diagonal invariance ($d_i > 0$),
+  `covToCorr_conj_diagonal_of_mul_pos` and `sampleCorr_affine_diag_of_mul_pos` extend this to all
+  same-sign nonzero diagonal scalings ($d_i d_j > 0$), and `InferenceLimits.lean` commits the
+  positive-definite counterexamples `sampleCorr_affine_diag_counterexample` and
+  `popCorr_affine_diag_counterexample` for $D = \mathrm{diag}(-1, 1)$.
+* `GFTfinitesample.tex:782` (`lem:dedup`, `arXiv:2606.13864v1`) states $\|J\|_2 = 1$, tacitly
+  assuming $n \ge 2$ so that $d = n(n - 1)/2 \ge 1$. For $n < 2$, `StrictLowerTri n` is empty
+  ($d = 0$) and $\|J\|_2 = 0 \ne 1$ (`l2_opNorm_dedupIsometry_of_lt_two`), so
+  `l2_opNorm_dedupIsometry` and `l2_opNorm_dedupIsometry_transpose` carry `2 ≤ n`.
 -/
 
-@[expose] public section
+public section
 
 noncomputable section
 
@@ -107,10 +113,12 @@ abbrev StrictLowerTri (n : ℕ) : Type :=
   TauCeti.strictLowerTriangle n
 
 /-- Row index $i$ of a strictly lower-triangular pair $p = (i, j)$ ($j < i$). -/
+@[expose]
 def StrictLowerTri.row {n : ℕ} (p : StrictLowerTri n) : Fin n :=
   p.1.1
 
 /-- Column index $j$ of a strictly lower-triangular pair $p = (i, j)$ ($j < i$). -/
+@[expose]
 def StrictLowerTri.col {n : ℕ} (p : StrictLowerTri n) : Fin n :=
   p.1.2
 
@@ -197,6 +205,7 @@ scoped instance instNonemptyStrictLowerTriOfGeTwo (n : ℕ) [Fact (2 ≤ n)] :
   nonempty_strictLowerTri_iff.mpr Fact.out
 
 /-- The unique strictly lower-triangular index `(1, 0)` when $n = 2$. -/
+@[expose]
 def strictLowerTriTwo : StrictLowerTri 2 :=
   ⟨(1, 0), by decide⟩
 
@@ -219,6 +228,7 @@ diagonal selection $M_d$, and Lemma A.1 (`lem:dedup`) -/
 
 /-- Strictly lower-triangular half-vectorization $\mathrm{vecl}(M) \in \mathbb{R}^d$, extracting
 the below-diagonal entries $M_{ij}$ ($i > j$) of an $n \times n$ matrix $M$. -/
+@[expose]
 def vecl {n : ℕ} (M : Matrix (Fin n) (Fin n) ℝ) : StrictLowerTri n → ℝ :=
   fun p ↦ M p.1.1 p.1.2
 
@@ -264,6 +274,7 @@ theorem vecl_one {n : ℕ} :
 /-- The $d \times n^2$ elimination matrix $E_l$ satisfying $E_l\,\mathrm{vec}(M) = \mathrm{vecl}(M)$
 for every $n \times n$ matrix $M$. In Mathlib's column-major `Matrix.vec` indexing where
 `M.vec (j, i) = M i j`, row $p = (i, j)$ ($j < i$) selects column `(j, i)`. -/
+@[expose]
 def elimMatrix (n : ℕ) : Matrix (StrictLowerTri n) (Fin n × Fin n) ℝ :=
   Matrix.of fun p q ↦ if (p.1.2, p.1.1) = q then 1 else 0
 
@@ -304,6 +315,7 @@ theorem elimMatrix_mul_transpose (n : ℕ) :
 
 /-- The $n^2 \times n^2$ commutation matrix $K_n$ satisfying
 $K_n\,\mathrm{vec}(M) = \mathrm{vec}(M')$ for every $n \times n$ matrix $M$. -/
+@[expose]
 def commMatrix (n : ℕ) : Matrix (Fin n × Fin n) (Fin n × Fin n) ℝ :=
   Matrix.kroneckerComm ℝ (Fin n) (Fin n)
 
@@ -350,6 +362,7 @@ theorem commMatrix_mul_kronecker_self {n : ℕ} (B : Matrix (Fin n) (Fin n) ℝ)
 
 /-- The $n^2 \times n^2$ symmetrizer matrix $N_n = \tfrac{1}{2}(I_{n^2} + K_n)$
 (Appendix A, line 779). -/
+@[expose]
 def symmMatrix (n : ℕ) : Matrix (Fin n × Fin n) (Fin n × Fin n) ℝ :=
   (1 / 2 : ℝ) • (1 + commMatrix n)
 
@@ -464,6 +477,7 @@ theorem elimMatrix_mul_symmMatrix_mul_transpose (n : ℕ) :
 
 /-- The $n^2 \times d$ de-duplication isometry matrix $J = \sqrt{2}\,N_n E_l'$ from Lemma A.1
 (`lem:dedup`, line 782). -/
+@[expose]
 def dedupIsometry (n : ℕ) : Matrix (Fin n × Fin n) (StrictLowerTri n) ℝ :=
   Real.sqrt 2 • (symmMatrix n * (elimMatrix n)ᵀ)
 
@@ -557,11 +571,21 @@ theorem l2_opNorm_dedupIsometry_transpose {n : ℕ} (hn : 2 ≤ n) :
   rw [← Matrix.conjTranspose_eq_transpose_of_trivial, Matrix.l2_opNorm_conjTranspose]
   exact l2_opNorm_dedupIsometry hn
 
+/-- For $n < 2$, `StrictLowerTri n` is empty ($d = 0$), so $\|J\|_2 = 0 \ne 1$. -/
+theorem l2_opNorm_dedupIsometry_of_lt_two {n : ℕ} (hn : n < 2) :
+    ‖dedupIsometry n‖ = 0 := by
+  have hempty : IsEmpty (StrictLowerTri n) := by
+    rw [← not_nonempty_iff, nonempty_strictLowerTri_iff]
+    omega
+  have hzero : dedupIsometry n = 0 := Subsingleton.elim _ _
+  rw [hzero, norm_zero]
+
 end L2OpNorm
 
 /-- The $n^2 \times n^2$ diagonal-selection matrix $M_d$ satisfying
 $M_d\,\mathrm{vec}(X) = \mathrm{vec}(\mathrm{diag}(X))$ for every $n \times n$ matrix $X$
 (Theorem 1, lines 626–627). -/
+@[expose]
 def diagSelectMatrix (n : ℕ) : Matrix (Fin n × Fin n) (Fin n × Fin n) ℝ :=
   Matrix.diagonal fun pq ↦ if pq.1 = pq.2 then 1 else 0
 
@@ -685,6 +709,7 @@ theorem diagSelectMatrix_mul_elimMatrix_transpose (n : ℕ) :
 /-- A square real matrix $C$ is a non-singular (positive-definite) correlation matrix
 ($C \in \mathcal{C}_n$) if it is symmetric positive definite and has unit diagonal
 (`C.PosDef ∧ C.IsStandardized`). -/
+@[expose]
 def IsCorrelationMatrix {n : ℕ} (C : Matrix (Fin n) (Fin n) ℝ) : Prop :=
   C.PosDef ∧ C.IsStandardized
 
@@ -763,6 +788,7 @@ theorem IsCorrelationMatrix.one_sub_sq_vecl_pos {n : ℕ} {C : Matrix (Fin n) (F
 
 /-- The matrix logarithm $\log C = Q(\log \Lambda_C)Q'$ of a symmetric matrix $C$, defined via the
 Hermitian continuous functional calculus `cfc Real.log C`. -/
+@[expose]
 def matrixLog {n : ℕ} (C : Matrix (Fin n) (Fin n) ℝ) : Matrix (Fin n) (Fin n) ℝ :=
   cfc Real.log C
 
@@ -772,6 +798,7 @@ theorem matrixLog_def {n : ℕ} (C : Matrix (Fin n) (Fin n) ℝ) :
 
 /-- The matrix exponential $\exp L = Q(\exp \Lambda_L)Q'$ of a symmetric matrix $L$, defined via
 the Hermitian continuous functional calculus `cfc Real.exp L`. -/
+@[expose]
 def matrixExp {n : ℕ} (L : Matrix (Fin n) (Fin n) ℝ) : Matrix (Fin n) (Fin n) ℝ :=
   cfc Real.exp L
 
@@ -879,6 +906,7 @@ theorem matrixLog_one (n : ℕ) :
   simp
 
 /-- The raw correlation coordinate vector $\varrho(C) = \mathrm{vecl}(C)$ (Section 2, line 141). -/
+@[expose]
 def rhoVec {n : ℕ} (C : Matrix (Fin n) (Fin n) ℝ) : StrictLowerTri n → ℝ :=
   vecl C
 
@@ -915,6 +943,7 @@ theorem fisherScalar_neg (r : ℝ) : fisherScalar (-r) = -fisherScalar r :=
 
 /-- The element-wise Fisher transformed correlation coordinate vector $\phi(C)$
 (Section 1, line 117 and Section 2, line 141). -/
+@[expose]
 def phiVec {n : ℕ} (C : Matrix (Fin n) (Fin n) ℝ) : StrictLowerTri n → ℝ :=
   fun p ↦ fisherScalar (rhoVec C p)
 
@@ -936,6 +965,7 @@ theorem phiVec_one (n : ℕ) :
 
 /-- **The Generalized Fisher Transformation (GFT)** $\gamma(C) = \mathrm{vecl}(\log C)$
 (Abstract, line 64 and Section 1, line 78). -/
+@[expose]
 def gftVec {n : ℕ} (C : Matrix (Fin n) (Fin n) ℝ) : StrictLowerTri n → ℝ :=
   vecl (matrixLog C)
 
@@ -958,6 +988,7 @@ theorem gftVec_one (n : ℕ) :
   simp [gftVec]
 
 /-- The $n \times n$ all-ones projection matrix $P_n = \tfrac{1}{n}\iota\iota'$. -/
+@[expose]
 def allOnesProj (n : ℕ) : Matrix (Fin n) (Fin n) ℝ :=
   Matrix.of fun _ _ ↦ (n : ℝ)⁻¹
 
@@ -1057,6 +1088,7 @@ theorem gftVec_equicorrMatrix_apply {n : ℕ} {ρ : ℝ}
 
 /-- The $2 \times 2$ correlation matrix $C(\rho)$ with unit diagonal and off-diagonal entry $\rho$
 (Section 1, lines 88–90). -/
+@[expose]
 def bivariateCorr (ρ : ℝ) : Matrix (Fin 2) (Fin 2) ℝ :=
   equicorrMatrix 2 ρ
 
@@ -1161,6 +1193,7 @@ theorem isCorrelationMatrix_toeplitzCorrMatrix (n : ℕ) {ρ : ℝ} (hρ : |ρ| 
 
 /-- Sample mean $\bar{X} = \tfrac{1}{T}\sum_{t=1}^T X_t$ of a finite sample
 $X : \iota \to \mathrm{Fin}\,n \to \mathbb{R}$ (Section 2, line 130). -/
+@[expose]
 def sampleMean {ι : Type*} [Fintype ι] {n : ℕ} (X : ι → Fin n → ℝ) : Fin n → ℝ :=
   (Fintype.card ι : ℝ)⁻¹ • ∑ t : ι, X t
 
@@ -1170,6 +1203,7 @@ theorem sampleMean_def {ι : Type*} [Fintype ι] {n : ℕ} (X : ι → Fin n →
 
 /-- Sample covariance matrix
 $\hat{\Sigma} = \tfrac{1}{T}\sum_{t=1}^T (X_t - \bar{X})(X_t - \bar{X})'$ (Section 2, line 129). -/
+@[expose]
 def sampleCov {ι : Type*} [Fintype ι] {n : ℕ} (X : ι → Fin n → ℝ) : Matrix (Fin n) (Fin n) ℝ :=
   (Fintype.card ι : ℝ)⁻¹ • ∑ t : ι, Matrix.vecMulVec (X t - sampleMean X) (X t - sampleMean X)
 
@@ -1181,6 +1215,7 @@ theorem sampleCov_def {ι : Type*} [Fintype ι] {n : ℕ} (X : ι → Fin n → 
 
 /-- Sample correlation matrix $\hat{C} = \mathrm{diag}(\hat{\Sigma})^{-1/2}\hat{\Sigma}\,
 \mathrm{diag}(\hat{\Sigma})^{-1/2}$ associated with $\hat{\Sigma}$ (Section 2, line 127). -/
+@[expose]
 def sampleCorr {ι : Type*} [Fintype ι] {n : ℕ} (X : ι → Fin n → ℝ) : Matrix (Fin n) (Fin n) ℝ :=
   Matrix.covToCorr (sampleCov X)
 
@@ -1241,10 +1276,46 @@ theorem sampleCorr_affine_diag {ι : Type*} [Fintype ι] [Nonempty ι] {n : ℕ}
   rw [sampleCorr, sampleCov_affine, Matrix.diagonal_transpose,
     covToCorr_conj_diagonal_of_pos (sampleCov X) hd, ← sampleCorr]
 
+/-- Same-sign diagonal congruence invariance of `Matrix.covToCorr`:
+for any diagonal matrix $D = \mathrm{diag}(d_1, \dots, d_n)$ whose entries share a nonzero sign
+($d_i d_j > 0$ for all $i, j$, covering both $d_i > 0$ and $d_i < 0$),
+$\mathrm{covToCorr}(D S D) = \mathrm{covToCorr}(S)$. -/
+theorem covToCorr_conj_diagonal_of_mul_pos {n : ℕ} (S : Matrix (Fin n) (Fin n) ℝ)
+    {d : Fin n → ℝ} (hd : ∀ i j, 0 < d i * d j) :
+    Matrix.covToCorr (Matrix.diagonal d * S * Matrix.diagonal d) = Matrix.covToCorr S := by
+  ext i j
+  simp only [Matrix.covToCorr_apply, Matrix.diagonal_mul, Matrix.mul_diagonal]
+  have hdi : Real.sqrt (d i * S i i * d i) = |d i| * Real.sqrt (S i i) := by
+    rw [show d i * S i i * d i = d i ^ 2 * S i i by ring,
+      Real.sqrt_mul (sq_nonneg (d i)), Real.sqrt_sq_eq_abs]
+  have hdj : Real.sqrt (d j * S j j * d j) = |d j| * Real.sqrt (S j j) := by
+    rw [show d j * S j j * d j = d j ^ 2 * S j j by ring,
+      Real.sqrt_mul (sq_nonneg (d j)), Real.sqrt_sq_eq_abs]
+  have hmul_pos : 0 < d i * d j := hd i j
+  have hinv : |d i|⁻¹ * |d j|⁻¹ * (d i * d j) = 1 := by
+    rw [← mul_inv, ← abs_mul, abs_of_pos hmul_pos, inv_mul_cancel₀ hmul_pos.ne']
+  rw [hdi, hdj, mul_inv, mul_inv]
+  calc
+    (|d i|⁻¹ * (Real.sqrt (S i i))⁻¹) * (d i * S i j * d j) *
+        (|d j|⁻¹ * (Real.sqrt (S j j))⁻¹) =
+        (|d i|⁻¹ * |d j|⁻¹ * (d i * d j)) *
+          ((Real.sqrt (S i i))⁻¹ * S i j * (Real.sqrt (S j j))⁻¹) := by ring
+    _ = (Real.sqrt (S i i))⁻¹ * S i j * (Real.sqrt (S j j))⁻¹ := by rw [hinv, one_mul]
+
+/-- Same-sign diagonal scale-location invariance of the sample correlation matrix:
+when all diagonal entries share a nonzero sign ($d_i d_j > 0$ for all $i, j$, covering both
+$d_i > 0$ and $d_i < 0$), $Y_t = D X_t + b$ has the same sample correlation matrix as $X_t$. -/
+theorem sampleCorr_affine_diag_of_mul_pos {ι : Type*} [Fintype ι] [Nonempty ι] {n : ℕ}
+    {d : Fin n → ℝ} (hd : ∀ i j, 0 < d i * d j) (b : Fin n → ℝ) (X : ι → Fin n → ℝ) :
+    sampleCorr (fun t ↦ Matrix.diagonal d *ᵥ X t + b) = sampleCorr X := by
+  rw [sampleCorr, sampleCov_affine, Matrix.diagonal_transpose,
+    covToCorr_conj_diagonal_of_mul_pos (sampleCov X) hd, ← sampleCorr]
+
 /-- The $n^2 \times n^2$ Jacobian matrix
 $P_C = I_{n^2} - \tfrac{1}{2}(I_{n^2} + K_n)(I_n \otimes C)M_d$ of the covariance-to-correlation
 mapping $\Sigma \mapsto \mathrm{diag}(\Sigma)^{-1/2}\Sigma\,\mathrm{diag}(\Sigma)^{-1/2}$ evaluated
 at $\Sigma = C$. -/
+@[expose]
 def corrJacobian {n : ℕ} (C : Matrix (Fin n) (Fin n) ℝ) :
     Matrix (Fin n × Fin n) (Fin n × Fin n) ℝ :=
   1 - (1 / 2 : ℝ) •
@@ -1259,6 +1330,7 @@ theorem corrJacobian_def {n : ℕ} (C : Matrix (Fin n) (Fin n) ℝ) :
 /-- The $n^2 \times n^2$ asymptotic covariance matrix
 $V_C = (1 + \kappa) P_C (C \otimes C)(I_{n^2} + K_n) P_C'$ of $\sqrt{T}\,\mathrm{vec}(\hat{C} - C)$
 under iid elliptical sampling $E(0, \Sigma, \kappa)$. -/
+@[expose]
 def asymptoticCovCorr {n : ℕ} (C : Matrix (Fin n) (Fin n) ℝ) (κ : ℝ) :
     Matrix (Fin n × Fin n) (Fin n × Fin n) ℝ :=
   (1 + κ) • (corrJacobian C * (C ⊗ₖ C) * (1 + commMatrix n) * (corrJacobian C)ᵀ)

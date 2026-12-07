@@ -24,15 +24,17 @@ This module formalizes all three worked examples from Section 3 of Daraby and Ha
    - `example31Labeling` on the 2-dimensional subspace
      $X = \mathrm{span}\{e_1, e_2\} \le \mathbb{R}^4$: proves $x_1 = x$,
      $\dim(X_\alpha) = 2$ for all $\alpha \in (0, 1]$,
+     $\widetilde{X}_1 = X$ ($\dim = 2$, witnessing that the literal $\alpha > \tfrac{1}{2}$
+     claim $\dim = 3$ fails at $\alpha = 1$),
      $\widetilde{X}_\alpha = \mathrm{span}\{e_1, e_2, e_4\}$ ($\dim = 3$) for
      $\tfrac{1}{2} < \alpha < 1$, and $\widetilde{X}_\alpha = \mathbb{R}^4$ ($\dim = 4$) for
      $0 < \alpha \le \tfrac{1}{2}$.
-2. **`Example 3.2` (lines 449--493)**:
+2. **`Example 3.3` (lines 449--493)**:
    - `example32FuzzyVector` on $\mathbb{R}^2$ given by $x_\alpha = (\alpha, 1 - \alpha)$: proves
      injectivity, $\mu_{\widetilde{x}}(x_\alpha) = \alpha$, explicit $\alpha$-cuts
      $[\mu_{\widetilde{x}}]_\alpha = \{(t, 1 - t) : t \in [\alpha, 1]\}$, pointwise membership
      formula, and $\alpha$-cut indicator reconstruction.
-3. **`Example 3.3` (lines 601--709)**:
+3. **`Example 3.5` (lines 601--709)**:
    - `example33FuzzyVector` on $\mathbb{R}^2$ given by $x_\alpha = (1, 1 - \alpha)$ under the
      logarithmic reparameterization $f(\alpha) = -\ln(\alpha) : (0, 1] \simeq [0, \infty)$: proves
      injectivity, strict antitonicity of $f$ (and failure of strict monotonicity, recorded in
@@ -46,7 +48,7 @@ This module formalizes all three worked examples from Section 3 of Daraby and Ha
 - `stdBasisFour`, `stdBasisTwo`.
 - `example31Subspace`, `example31Weight`, `example31Labeling`,
   `example31_finrank_levelSubspace`, `example31_tailSubspace_Ioo_half_one`,
-  `example31_tailSubspace_le_half`.
+  `example31_tailSubspace_one`, `example31_tailSubspace_le_half`.
 - `example32FuzzyVector`, `example32FuzzyVector_injective`, `example32_inducedMembership_apply`,
   `example32_zadehAlphaCut`, `example32_inducedMembership_formula`.
 - `example33FuzzyVector`, `example33FuzzyVector_injective`, `example33LogEquiv`,
@@ -56,18 +58,22 @@ This module formalizes all three worked examples from Section 3 of Daraby and Ha
 ## Source correspondence
 
 Corresponds to `FUZZY_VECTOR.tex`:
-- Section 3 (`Example 3.1` lines 191--193, `Example 3.2` lines 449--493, `Example 3.3` lines
+- Section 3 (`Example 3.1` lines 191--193, `Example 3.3` lines 449--493, `Example 3.5` lines
   601--709).
 
 ## Formalization Notes
 
-See `README.md#formalization-notes` (Section 3) for `Example 3.3` (line 650):
-$f(\alpha) = -\ln(\alpha)$ on $(0, 1] \to [0, \infty)$ is strictly decreasing (`StrictAnti`)
-rather than strictly increasing (`StrictMono`), witnessed by `example33LogEquiv_strictAnti` and
-`example33LogEquiv_not_strictMono`.
+See `README.md#formalization-notes` (Sections 3 and 4):
+- For `Example 3.5` (line 650), $f(\alpha) = -\ln(\alpha)$ on $(0, 1] \to [0, \infty)$ is
+  strictly decreasing (`StrictAnti`) rather than strictly increasing (`StrictMono`), witnessed by
+  `example33LogEquiv_strictAnti` and `example33LogEquiv_not_strictMono`.
+- For `Example 3.1` (line 192), the condition $\alpha > \tfrac{1}{2}$ for
+  $\widetilde{X}_\alpha = \mathrm{span}\{e_1, e_2, e_4\}$ ($\dim = 3$) requires $\alpha < 1$,
+  because at $\alpha = 1$ one has $[\alpha, 1] = \{1\}$ and $(1 - 1)a_2 = 0$, giving
+  $\widetilde{X}_1 = X$ ($\dim = 2$), witnessed by `example31_tailSubspace_one`.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2607_20563
 
@@ -115,17 +121,24 @@ end StandardBases
 section Example31
 
 /-- The 2-dimensional subspace `X = span {e₁, e₂}` in `ℝ⁴` from `Example 3.1`. -/
-noncomputable def example31Subspace : Submodule ℝ (EuclideanSpace ℝ (Fin 4)) :=
+@[expose] noncomputable def example31Subspace : Submodule ℝ (EuclideanSpace ℝ (Fin 4)) :=
   Submodule.span ℝ {stdBasisFour 0, stdBasisFour 1}
 
 /-- The piecewise weight function `p(α) = 0` for `α > 1/2` and `p(α) = α` for `α ≤ 1/2` from
 `Example 3.1`. -/
-noncomputable def example31Weight (α : Set.Ioc (0 : ℝ) 1) : ℝ :=
+@[expose] noncomputable def example31Weight (α : Set.Ioc (0 : ℝ) 1) : ℝ :=
   by classical exact if (1 / 2 : ℝ) < α.1 then 0 else α.1
+
+/-- Evaluation formula for `example31Weight`. -/
+lemma example31Weight_def (α : Set.Ioc (0 : ℝ) 1) :
+    example31Weight α = if (1 / 2 : ℝ) < α.1 then 0 else α.1 := by
+  classical
+  unfold example31Weight
+  congr 1
 
 /-- The fuzzy labeling `x_α = (a₁, a₂, p(α) a₁, (1 - α) a₂)` on `example31Subspace` from
 `Example 3.1`. -/
-noncomputable def example31Labeling : FuzzyLabeling example31Subspace where
+@[expose] noncomputable def example31Labeling : FuzzyLabeling example31Subspace where
   label α x :=
     (x.1.ofLp 0) • stdBasisFour 0 + (x.1.ofLp 1) • stdBasisFour 1 +
       (example31Weight α * x.1.ofLp 0) • stdBasisFour 2 +
@@ -148,6 +161,14 @@ noncomputable def example31Labeling : FuzzyLabeling example31Subspace where
       exact this.symm
     rw [hp1, val_posUnitOne, sub_self, zero_mul, zero_mul, zero_smul, zero_smul, add_zero,
       add_zero, h0, h1, ha]
+
+/-- Pointwise evaluation formula for `example31Labeling`. -/
+lemma example31Labeling_apply (α : Set.Ioc (0 : ℝ) 1)
+    (x : example31Subspace) :
+    example31Labeling α x =
+      (x.1.ofLp 0) • stdBasisFour 0 + (x.1.ofLp 1) • stdBasisFour 1 +
+        (example31Weight α * x.1.ofLp 0) • stdBasisFour 2 +
+        ((1 - α.1) * x.1.ofLp 1) • stdBasisFour 3 := rfl
 
 /-- **Example 3.1 (level subspace)**: For every `α ∈ (0, 1]`, the level subspace `X_α` is spanned
 by `e₁ + p(α) e₃` and `e₂ + (1 - α) e₄`, so `dim(X_α) = 2`. -/
@@ -270,6 +291,53 @@ theorem example31_tailSubspace_Ioo_half_one {α : Set.Ioc (0 : ℝ) 1}
     tauto
   rw [← hrange, finrank_span_eq_card hli, Fintype.card_fin]
 
+/-- **Example 3.1 (upper endpoint `α = 1`)**: At `α = 1` (which satisfies `1/2 < α`),
+`[1, 1] = {1}`, so `(1 - 1) a₂ = 0` and `X̃_1 = X = span {e₁, e₂}` has dimension `2`,
+refuting the literal `α > 1/2` claim `X̃_1 = span {e₁, e₂, e₄}` (`dim = 3`) at `α = 1`. -/
+theorem example31_tailSubspace_one :
+    example31Labeling.tailSubspace posUnitOne = example31Subspace ∧
+      Module.finrank ℝ (example31Labeling.tailSubspace posUnitOne) = 2 ∧
+      example31Labeling.tailSubspace posUnitOne ≠
+        Submodule.span ℝ {stdBasisFour 0, stdBasisFour 1, stdBasisFour 3} ∧
+      Module.finrank ℝ (example31Labeling.tailSubspace posUnitOne) ≠ 3 := by
+  have h1 : example31Labeling.tailSubspace posUnitOne = example31Subspace :=
+    example31Labeling.tailSubspace_one_eq
+  have hdim : Module.finrank ℝ (example31Labeling.tailSubspace posUnitOne) = 2 := by
+    rw [h1, example31Subspace]
+    have hcomp : stdBasisFour ∘ (![0, 1] : Fin 2 → Fin 4) =
+        ![stdBasisFour 0, stdBasisFour 1] := by
+      ext i; fin_cases i <;> rfl
+    have hli : LinearIndependent ℝ ![stdBasisFour 0, stdBasisFour 1] := by
+      rw [← hcomp]
+      exact linearIndependent_stdBasisFour.comp (![0, 1] : Fin 2 → Fin 4) (by decide)
+    have hrange : Set.range ![stdBasisFour 0, stdBasisFour 1] =
+        {stdBasisFour 0, stdBasisFour 1} := by
+      ext z
+      simp only [Set.mem_range, Fin.exists_fin_two, Matrix.cons_val_zero, Matrix.cons_val_one,
+        Set.mem_insert_iff, Set.mem_singleton_iff]
+      tauto
+    rw [← hrange, finrank_span_eq_card hli, Fintype.card_fin]
+  have hne_span : example31Labeling.tailSubspace posUnitOne ≠
+      Submodule.span ℝ {stdBasisFour 0, stdBasisFour 1, stdBasisFour 3} := by
+    intro heq
+    have h3 : Module.finrank ℝ (example31Labeling.tailSubspace posUnitOne) = 3 := by
+      rw [heq]
+      have hcomp : stdBasisFour ∘ (![0, 1, 3] : Fin 3 → Fin 4) =
+          ![stdBasisFour 0, stdBasisFour 1, stdBasisFour 3] := by
+        ext i; fin_cases i <;> rfl
+      have hli : LinearIndependent ℝ ![stdBasisFour 0, stdBasisFour 1, stdBasisFour 3] := by
+        rw [← hcomp]
+        exact linearIndependent_stdBasisFour.comp (![0, 1, 3] : Fin 3 → Fin 4) (by decide)
+      have hrange : Set.range ![stdBasisFour 0, stdBasisFour 1, stdBasisFour 3] =
+          {stdBasisFour 0, stdBasisFour 1, stdBasisFour 3} := by
+        ext z
+        simp only [Set.mem_range, Fin.exists_fin_succ, Fin.exists_fin_zero, Matrix.cons_val_zero,
+          Matrix.cons_val_succ, Set.mem_insert_iff, Set.mem_singleton_iff, or_false]
+        tauto
+      rw [← hrange, finrank_span_eq_card hli, Fintype.card_fin]
+    omega
+  exact ⟨h1, hdim, hne_span, by omega⟩
+
 /-- **Example 3.1 (tail subspace for `0 < α ≤ 1/2`)**: When `0 < α ≤ 1/2`,
 `X̃_α = ℝ⁴` and `dim(X̃_α) = 4`. -/
 theorem example31_tailSubspace_le_half {α : Set.Ioc (0 : ℝ) 1} (hα : α.1 ≤ (1 / 2 : ℝ)) :
@@ -337,11 +405,15 @@ end Example31
 
 section Example32
 
-/-- The fuzzy vector `x_α = (α, 1 - α)` in `ℝ²` (`crisp = (1, 0)`) from `Example 3.2`. -/
-noncomputable def example32FuzzyVector : FuzzyVector (EuclideanSpace ℝ (Fin 2)) where
+/-- The fuzzy vector `x_α = (α, 1 - α)` in `ℝ²` (`crisp = (1, 0)`) from `Example 3.3`. -/
+@[expose] noncomputable def example32FuzzyVector : FuzzyVector (EuclideanSpace ℝ (Fin 2)) where
   rep α := (α : ℝ) • stdBasisTwo 0 + (1 - (α : ℝ)) • stdBasisTwo 1
   crisp := stdBasisTwo 0
   rep_one := by simp [val_posUnitOne]
+
+/-- Pointwise evaluation formula for `example32FuzzyVector`. -/
+lemma example32FuzzyVector_apply (α : Set.Ioc (0 : ℝ) 1) :
+    example32FuzzyVector α = (α : ℝ) • stdBasisTwo 0 + (1 - (α : ℝ)) • stdBasisTwo 1 := rfl
 
 /-- The parameterization `α ↦ (α, 1 - α)` of `example32FuzzyVector` is injective. -/
 theorem example32FuzzyVector_injective : Function.Injective example32FuzzyVector.rep := by
@@ -352,12 +424,13 @@ theorem example32FuzzyVector_injective : Function.Injective example32FuzzyVector
   norm_num at h0
   exact Subtype.ext h0
 
-/-- **Example 3.2 (membership on representatives)**: `μ_{x̃}(x_α) = α` for every `α ∈ (0, 1]`. -/
+/-- **Example 3.3 (membership on representatives)**:
+`μ_{x̃}(x_α) = α` for every `α ∈ (0, 1]`. -/
 theorem example32_inducedMembership_apply (α : Set.Ioc (0 : ℝ) 1) :
     example32FuzzyVector.inducedMembership (example32FuzzyVector α) = posUnitToUnit α :=
   example32FuzzyVector.inducedMembership_apply_of_injective example32FuzzyVector_injective α
 
-/-- **Example 3.2 (`α`-cuts)**: `[μ_{x̃}]_α = {(t, 1 - t) : t ∈ [α, 1]}`. -/
+/-- **Example 3.3 (`α`-cuts)**: `[μ_{x̃}]_α = {(t, 1 - t) : t ∈ [α, 1]}`. -/
 theorem example32_zadehAlphaCut (α : Set.Ioc (0 : ℝ) 1) :
     zadehAlphaCut example32FuzzyVector.inducedMembership α =
       {y : EuclideanSpace ℝ (Fin 2) |
@@ -380,7 +453,7 @@ theorem example32_zadehAlphaCut (α : Set.Ioc (0 : ℝ) 1) :
     rw [example32_inducedMembership_apply, posUnitToUnit_le_iff]
     exact hαt
 
-/-- **Example 3.2 (pointwise formula and `α`-cut indicator reconstruction)**:
+/-- **Example 3.3 (pointwise formula and `α`-cut indicator reconstruction)**:
 `μ_{x̃}(y)` evaluates to `α` if `y = (α, 1 - α)` for `α ∈ (0, 1]` and `0` otherwise, and
 equals `⨆ α ∈ (0, 1], α · χ_{[μ_{x̃}]_α}(y)`. -/
 theorem example32_inducedMembership_formula (y : EuclideanSpace ℝ (Fin 2)) :
@@ -400,11 +473,15 @@ end Example32
 
 section Example33
 
-/-- The fuzzy vector `x_α = (1, 1 - α)` in `ℝ²` (`crisp = (1, 0)`) from `Example 3.3`. -/
-noncomputable def example33FuzzyVector : FuzzyVector (EuclideanSpace ℝ (Fin 2)) where
+/-- The fuzzy vector `x_α = (1, 1 - α)` in `ℝ²` (`crisp = (1, 0)`) from `Example 3.5`. -/
+@[expose] noncomputable def example33FuzzyVector : FuzzyVector (EuclideanSpace ℝ (Fin 2)) where
   rep α := stdBasisTwo 0 + (1 - (α : ℝ)) • stdBasisTwo 1
   crisp := stdBasisTwo 0
   rep_one := by simp [val_posUnitOne]
+
+/-- Pointwise evaluation formula for `example33FuzzyVector`. -/
+lemma example33FuzzyVector_apply (α : Set.Ioc (0 : ℝ) 1) :
+    example33FuzzyVector α = stdBasisTwo 0 + (1 - (α : ℝ)) • stdBasisTwo 1 := rfl
 
 /-- The parameterization `α ↦ (1, 1 - α)` of `example33FuzzyVector` is injective. -/
 theorem example33FuzzyVector_injective : Function.Injective example33FuzzyVector.rep := by
@@ -415,8 +492,8 @@ theorem example33FuzzyVector_injective : Function.Injective example33FuzzyVector
   exact Subtype.ext (by linarith)
 
 /-- The logarithmic reparameterization bijection `f : (0, 1] ≃ [0, ∞)` defined by
-`f(α) = -Real.log α` with inverse `f⁻¹(p) = Real.exp (-p)` from `Example 3.3`. -/
-noncomputable def example33LogEquiv : Set.Ioc (0 : ℝ) 1 ≃ Set.Ici (0 : ℝ) where
+`f(α) = -Real.log α` with inverse `f⁻¹(p) = Real.exp (-p)` from `Example 3.5`. -/
+@[expose] noncomputable def example33LogEquiv : Set.Ioc (0 : ℝ) 1 ≃ Set.Ici (0 : ℝ) where
   toFun α := ⟨-Real.log α.1,
     neg_nonneg.mpr (Real.log_nonpos (le_of_lt α.2.1) α.2.2)⟩
   invFun p := ⟨Real.exp (-p.1), Real.exp_pos _, Real.exp_le_one_iff.mpr (neg_nonpos.mpr p.2)⟩
@@ -429,7 +506,15 @@ noncomputable def example33LogEquiv : Set.Ioc (0 : ℝ) 1 ≃ Set.Ici (0 : ℝ) 
     dsimp only
     rw [Real.log_exp, neg_neg]
 
-/-- **Example 3.3 (order reversal erratum witness)**: `f(α) = -Real.log α` is strictly decreasing
+/-- Forward evaluation formula for `example33LogEquiv`. -/
+@[simp, grind =] lemma example33LogEquiv_apply (α : Set.Ioc (0 : ℝ) 1) :
+    (example33LogEquiv α : ℝ) = -Real.log α.1 := rfl
+
+/-- Inverse evaluation formula for `example33LogEquiv`. -/
+@[simp, grind =] lemma example33LogEquiv_symm_apply (p : Set.Ici (0 : ℝ)) :
+    (example33LogEquiv.symm p : ℝ) = Real.exp (-p.1) := rfl
+
+/-- **Example 3.5 (order reversal note witness)**: `f(α) = -Real.log α` is strictly decreasing
 (`StrictAnti`), NOT strictly increasing (`¬ StrictMono`). -/
 theorem example33LogEquiv_strictAnti :
     ∀ α₁ α₂ : Set.Ioc (0 : ℝ) 1, α₁ < α₂ ↔ example33LogEquiv α₂ < example33LogEquiv α₁ := by
@@ -448,7 +533,7 @@ theorem example33LogEquiv_not_strictMono : ¬ StrictMono example33LogEquiv := by
     neg_neg] at h
   linarith [Real.log_pos (by norm_num : (1 : ℝ) < 2)]
 
-/-- **Example 3.3 (reparameterization & explicit evaluations at `p = 0` and `p = ln 2`)**:
+/-- **Example 3.5 (reparameterization & explicit evaluations at `p = 0` and `p = ln 2`)**:
 `x̃ = {(1, 1 - e^{-p}) : p ≥ 0}`, `μ_{x̃}(x_{e^{-p}}) = e^{-p}`, `x_{e^{-0}} = (1, 0)` with
 membership `1`, and `x_{e^{-ln 2}} = (1, 1/2)` with membership `1/2`. -/
 theorem example33_reparam_and_evaluations :

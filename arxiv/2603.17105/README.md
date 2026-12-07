@@ -1,5 +1,7 @@
 # Quantitative Asymptotic Regularity and $T$-Asymptotic Regularity for the Inexact Generalized Halpern Iteration (`arXiv:2603.17105v2`)
 
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Formalization in Lean 4 (`v4.36.0`, `module` system) of the definitions, quantitative bounds,
 main asymptotic and $T$-asymptotic regularity theorems, iteration specializations, and concrete
 rate schedules from `arXiv:2603.17105v2` (submitted `2026-07-14`, updated `2026-07-15`). Every

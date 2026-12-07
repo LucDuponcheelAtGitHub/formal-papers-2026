@@ -47,7 +47,7 @@ Formalizes the main theorems of Section 1 of Sznitman and Widmayer (`arXiv:2610.
 None.
 -/
 
-@[expose] public section
+public section
 
 noncomputable section
 

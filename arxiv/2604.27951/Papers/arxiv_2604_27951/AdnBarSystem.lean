@@ -26,7 +26,7 @@ import Mathlib.MeasureTheory.Integral.IntervalIntegral.IntegrationByParts
 import Mathlib.MeasureTheory.Integral.Prod
 
 /-!
-# Stationary BAR to Agmon--Douglis--Nirenberg Elliptic BVP (`Remark rem:ADN`)
+# Stationary BAR to Agmon--Douglis--Nirenberg Elliptic BVP (Remark 2.2)
 
 This module derives the pointwise Agmon--Douglis--Nirenberg (ADN) elliptic boundary value
 system `SatisfiesAdnEllipticSystem` from the
@@ -34,7 +34,7 @@ stationary Basic Adjoint Relationship (`IsBasicAdjointMeasureTriple`) and Coroll
 (`lateral_density_eq_half_boundary_density`) via smooth polynomial bump integration by parts.
 -/
 
-@[expose] public section
+public section
 
 noncomputable section
 
@@ -49,7 +49,7 @@ section BarToAdnSystem
 
 /-- Open slit-plane neighborhood $\mathbb{R}^2 \setminus \{(0, y) \mid y \le 0\}$ of the punctured
 closed upper half-plane $\mathbb{H}_+ \setminus \{(0, 0)\}$. -/
-def puncturedHalfPlaneNhd : Set (ℝ × ℝ) := {p : ℝ × ℝ | 0 < p.2 ∨ p.1 ≠ 0}
+@[expose] def puncturedHalfPlaneNhd : Set (ℝ × ℝ) := {p : ℝ × ℝ | 0 < p.2 ∨ p.1 ≠ 0}
 
 lemma isOpen_puncturedHalfPlaneNhd : IsOpen puncturedHalfPlaneNhd :=
   (isOpen_lt continuous_const continuous_snd).union (isOpen_ne_fun continuous_fst continuous_const)
@@ -1310,7 +1310,25 @@ theorem satisfiesAdnEllipticSystem_of_bar {rPos rNeg mu1 mu2 : ℝ}
           simp [h0, h1]
       rw [hbP_zero, add_zero] at h0_r
       simpa [hbv0_0, hbv1_0] using h0_r
-  exact ⟨hpde_int, hbc_both.1, hbc_both.2⟩
+  have hπ_uhp : ContDiffOn ℝ 2 πFn (upperHalfPlane2D \ {(0, 0)}) := by
+    refine hπ_smooth.mono fun q ⟨hq2, hne⟩ ↦ ?_
+    rcases lt_or_eq_of_le (mem_upperHalfPlane2D_iff.mp hq2) with hgt | heq
+    · exact Or.inl hgt
+    · refine Or.inr fun hq1 ↦ hne ?_
+      ext; exacts [hq1, heq.symm]
+  have hderiv_eq : ∀ u : ℝ, u ≠ 0 →
+      derivWithin (fun r : ℝ ↦ πFn (u, r)) (Ici 0) 0 =
+        deriv (fun r : ℝ ↦ πFn (u, r)) 0 := by
+    intro u hu
+    have hdiff_pt : DifferentiableAt ℝ πFn (u, 0) :=
+      (hπ_smooth.differentiableOn (by norm_num)).differentiableAt
+        (isOpen_puncturedHalfPlaneNhd.mem_nhds (Or.inr hu))
+    have hdiff_r : DifferentiableAt ℝ (fun r : ℝ ↦ πFn (u, r)) 0 :=
+      hdiff_pt.comp 0 ((differentiableAt_const u).prodMk differentiableAt_id)
+    exact hdiff_r.hasDerivAt.hasDerivWithinAt.derivWithin (uniqueDiffWithinAt_Ici 0)
+  exact ⟨hπ_uhp, hpde_int,
+    fun u hu ↦ by rw [hderiv_eq u hu.ne']; exact hbc_both.1 u hu,
+    fun u hu ↦ by rw [hderiv_eq u hu.ne]; exact hbc_both.2 u hu⟩
 
 end BarToAdnSystem
 

@@ -55,11 +55,10 @@ heat-advection Fokker–Planck witness.
 ## Source correspondence
 
 - `moment_based_eulerian_vftle.tex`, Section 2.2
-  (`\label{sec:background}`, `\label{eq:sde}`, `\label{eq:fp}`, `\label{eq:pdf_cov}`,
-  `\label{eq:vftle_pdf}`, lines 181–223).
+  (Eqs. (2.2), (2.3), (2.4), and (2.5), lines 181–223).
 -/
 
-@[expose] public section
+public section
 
 open Filter Function MeasureTheory Metric Set Topology
 open scoped ContDiff ENNReal InnerProductSpace Matrix NNReal ProbabilityTheory
@@ -73,6 +72,7 @@ section DiffusionAndFokkerPlanck
 variable {d m : ℕ}
 
 /-- Diffusion tensor `D(x, t) = B(x, t) * B(x, t)ᵀ`. -/
+@[expose]
 def diffusionTensor (B : EuclideanSpace ℝ (Fin d) → ℝ → Matrix (Fin d) (Fin m) ℝ)
     (x : EuclideanSpace ℝ (Fin d)) (t : ℝ) : Matrix (Fin d) (Fin d) ℝ := B x t * (B x t)ᵀ
 
@@ -103,6 +103,7 @@ theorem posSemidef_diffusionTensor (B : EuclideanSpace ℝ (Fin d) → ℝ → M
     Matrix.transpose_transpose] using Matrix.posSemidef_conjTranspose_mul_self (B x t)ᵀ
 
 /-- Spatial divergence `∇_y · F(y) = ∑ i, ∂_{y_i} F_i(y)` on `EuclideanSpace ℝ (Fin d)`. -/
+@[expose]
 noncomputable def spatialDiv (F : EuclideanSpace ℝ (Fin d) → EuclideanSpace ℝ (Fin d))
     (y : EuclideanSpace ℝ (Fin d)) : ℝ :=
   ∑ i : Fin d, fderiv ℝ (fun z ↦ F z i) y (EuclideanSpace.single i 1)
@@ -125,6 +126,7 @@ theorem spatialDiv_eq_trace_jacMatrix {F : EuclideanSpace ℝ (Fin d) → Euclid
   rw [hproj.fderiv]; rfl
 
 /-- Right-hand side `(ε² / 2) ∑_{i, j} ∂²_{y_i y_j}(D_{ij} p)` of the Fokker–Planck PDE. -/
+@[expose]
 noncomputable def fokkerPlanckRHS (B : EuclideanSpace ℝ (Fin d) → ℝ → Matrix (Fin d) (Fin m) ℝ)
     (ε : ℝ) (p : EuclideanSpace ℝ (Fin d) → ℝ → ℝ)
     (y : EuclideanSpace ℝ (Fin d)) (t : ℝ) : ℝ :=
@@ -163,6 +165,7 @@ structure IsClassicalFokkerPlanckSolution
     deriv (fun τ ↦ p y τ) t + spatialDiv (fun z ↦ p z t • u z t) y = fokkerPlanckRHS B ε p y t
 
 /-- Kolmogorov backward generator `L_t φ(y) = Dφ(y)(u) + (ε² / 2) ∑ D_{ij} ∂²_{y_i y_j} φ`. -/
+@[expose]
 noncomputable def kolmogorovGenerator
     (u : EuclideanSpace ℝ (Fin d) → ℝ → EuclideanSpace ℝ (Fin d))
     (B : EuclideanSpace ℝ (Fin d) → ℝ → Matrix (Fin d) (Fin m) ℝ)
@@ -183,6 +186,7 @@ theorem kolmogorovGenerator_def
   rfl
 
 /-- Weak Fokker–Planck formulation: `d/dt ∫ φ(y) p(y, t) dy = ∫ (L_t φ)(y) p(y, t) dy`. -/
+@[expose]
 def IsWeakFokkerPlanckSolution
     (u : EuclideanSpace ℝ (Fin d) → ℝ → EuclideanSpace ℝ (Fin d))
     (B : EuclideanSpace ℝ (Fin d) → ℝ → Matrix (Fin d) (Fin m) ℝ)
@@ -201,7 +205,7 @@ theorem isWeakFokkerPlanckSolution_def
           (∫ y, kolmogorovGenerator u B ε φ y t * p y t) t) := rfl
 
 /-- Characterization of `IsWeakFokkerPlanckSolution`. -/
-@[simp, grind =]
+@[grind =]
 theorem isWeakFokkerPlanckSolution_iff
     {u : EuclideanSpace ℝ (Fin d) → ℝ → EuclideanSpace ℝ (Fin d)}
     {B : EuclideanSpace ℝ (Fin d) → ℝ → Matrix (Fin d) (Fin m) ℝ}
@@ -471,6 +475,7 @@ section PDFCovarianceAndVFTLE
 variable {d : ℕ}
 
 /-- First moment `m(Ω, p) = ∫_{y ∈ Ω} p(y) y dy`. -/
+@[expose]
 noncomputable def pdfMean (Ω : Set (EuclideanSpace ℝ (Fin d)))
     (p : EuclideanSpace ℝ (Fin d) → ℝ) : EuclideanSpace ℝ (Fin d) :=
   ∫ y in Ω, p y • y
@@ -480,6 +485,7 @@ theorem pdfMean_def (Ω : Set (EuclideanSpace ℝ (Fin d))) (p : EuclideanSpace 
     pdfMean Ω p = ∫ y in Ω, p y • y := rfl
 
 /-- PDF-based covariance matrix `Σ(Ω, p)_{ij} = ∫_{y ∈ Ω} p(y) (y_i - m_i)(y_j - m_j) dy`. -/
+@[expose]
 noncomputable def pdfCov (Ω : Set (EuclideanSpace ℝ (Fin d)))
     (p : EuclideanSpace ℝ (Fin d) → ℝ) : Matrix (Fin d) (Fin d) ℝ :=
   Matrix.of fun i j ↦ ∫ y in Ω, p y * ((y i - pdfMean Ω p i) * (y j - pdfMean Ω p j))
@@ -506,6 +512,7 @@ theorem isHermitian_pdfCov (Ω : Set (EuclideanSpace ℝ (Fin d))) (p : Euclidea
   Matrix.isHermitian_iff_isSymm.mpr (isSymm_pdfCov Ω p)
 
 /-- Variance-based FTLE `|T|⁻¹ * log √(λ_max(S))` of a matrix `S` (via its symmetric part). -/
+@[expose]
 noncomputable def covMatrixVFTLE [NeZero d] (S : Matrix (Fin d) (Fin d) ℝ) (T : ℝ) : ℝ :=
   (|T|)⁻¹ * Real.log (Real.sqrt ((isHermitian_symPart S).eigenvalues₀ ⟨0, Fintype.card_pos⟩))
 
@@ -535,6 +542,7 @@ theorem covMatrixVFTLE_eq_ftle_opNorm [NeZero d] {S : Matrix (Fin d) (Fin d) ℝ
 end CovOpNorm
 
 /-- PDF-based variance FTLE `v_{t₀}^{t₁}` on `Ω` for arrival density `p`. -/
+@[expose]
 noncomputable def pdfVFTLE [NeZero d] (Ω : Set (EuclideanSpace ℝ (Fin d)))
     (p : EuclideanSpace ℝ (Fin d) → ℝ) (t₀ t₁ : ℝ) : ℝ :=
   covMatrixVFTLE (pdfCov Ω p) (t₁ - t₀)
@@ -589,6 +597,7 @@ section HeatAdvectionWitness
 
 /-- Explicit 1D Gaussian heat-advection fundamental solution
 `p(y, t) = (√(2π ε² t))⁻¹ exp(-(y₀ - x₀₀ - t a₀)² / (2 ε² t))`. -/
+@[expose]
 noncomputable def heatAdvectionPDF (x₀ a : EuclideanSpace ℝ (Fin 1)) (ε : ℝ)
     (y : EuclideanSpace ℝ (Fin 1)) (t : ℝ) : ℝ :=
   (Real.sqrt (2 * Real.pi * ε ^ 2 * t))⁻¹ *

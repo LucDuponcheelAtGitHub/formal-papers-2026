@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: James Hazelden, Laura Driscoll, Eli
    Shlizerman, Eric Shea-Brown, "The Global Empirical NTK: Self-Referential Bias and
-   Dimensionality of Gradient Descent Learning", arXiv:2605.08746 (v1),
+   Dimensionality of Gradient Descent Learning", arXiv:2605.08746 (v2),
    https://arxiv.org/abs/2605.08746. Original paper copyright (c) 2026 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -23,7 +23,7 @@ import TauCeti.LinearAlgebra.Matrix.Rank
 
 This module formalizes the positive-semidefinite partial-trace kernel analysis, the space-time
 rank-bottleneck theorem, the Kronecker-separable propagator bound, and a concrete $2 \times 2$
-sharpness witness of `arXiv:2605.08746v1` under standard Lean axioms. Building on
+sharpness witness of `arXiv:2605.08746v2` under standard Lean axioms. Building on
 `Papers.arxiv_2605_08746.PartialTraceViews`, we establish:
 
 1. **Positive-semidefinite preservation across partial-trace views**: for any self-adjoint
@@ -66,7 +66,7 @@ sharpness witness of `arXiv:2605.08746v1` under standard Lean axioms. Building o
 
 ## Source correspondence
 
-Corresponds to `main_arxiv.tex` (`arXiv:2605.08746v1`),
+Corresponds to `main_arxiv.tex` (`arXiv:2605.08746v2`),
 Section 4.3 (`\label{prop:spacetime}`, `main_arxiv.tex:537-560`), Appendix A.1.3
 (`main_arxiv.tex:818-847`), and Appendix A.4 (`\label{subsec:stproofap}`,
 `main_arxiv.tex:1138-1219`).

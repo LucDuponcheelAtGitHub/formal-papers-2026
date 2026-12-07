@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Sergey Ivanov, "The Class
-   Edge-Reconstruction Number of a Maximal Planar Graph Is One or Two", arXiv:2609.02389 (v2),
+   Edge-Reconstruction Number of a Maximal Planar Graph Is One or Two", arXiv:2609.02389 (v1),
    https://arxiv.org/abs/2609.02389. Original paper copyright (c) 2026 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -16,7 +16,7 @@ public import Papers.arxiv_2609_02389.TriangulationFaces
 # Diagonal Flips, Edge-Deleted Quadrilateral Faces, and Flip Maximal Planarity
 
 This module formalizes diagonal flips on spherical rotation maps of maximal planar graphs
-(`arXiv:2609.02389v2`, under standard Lean axioms):
+(`arXiv:2609.02389v1`, under standard Lean axioms):
 
 * `IsFlippableDart M d`: the two facial opposite vertices `x = faceOpp M d` and
   `y = faceOpp M d.symm` are distinct and nonadjacent in `G`.
@@ -46,7 +46,7 @@ This module formalizes diagonal flips on spherical rotation maps of maximal plan
 Formalizes Section 3 and the flip-mate maximal-planarity and facial
 length-`4`/length-`3` characterization used in , ,
 , , and  of
-`maximal_planar_edge_reconstruction_v2.tex` (`arXiv:2609.02389v2`).
+`maximal_planar_edge_reconstruction_v2.tex` (`arXiv:2609.02389v1`).
 
 ## Formalization Notes
 

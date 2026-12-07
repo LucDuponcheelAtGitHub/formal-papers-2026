@@ -19,6 +19,7 @@ public import Mathlib.Analysis.Calculus.Gradient.Basic
 public import Mathlib.Analysis.InnerProductSpace.Adjoint
 public import Mathlib.Analysis.InnerProductSpace.PiL2
 public import Mathlib.Geometry.Euclidean.Volume.Measure
+public import Mathlib.MeasureTheory.Measure.Comap
 public import Mathlib.Topology.MetricSpace.HausdorffDistance
 import Mathlib.Analysis.InnerProductSpace.Projection.Basic
 import Mathlib.Analysis.InnerProductSpace.Spectrum
@@ -62,7 +63,7 @@ bridges, and target/relaxed probability measures for Section 3 and Section 4.1 o
 ## Source correspondence
 
 - `Journal_of_Computational_and_Graphical_Statistics_template.tex`
-  (`arXiv:2604.22055v1`), `\label{eq:tubular_relaxation}`.
+  (`arXiv:2604.22055v1`), Section 3 Eq. (1) and Section 4.1 (tubular relaxation).
 
 ## Formalization Notes
 
@@ -477,7 +478,7 @@ theorem det_gramMatrix_pos_of_mem {ξ : EuclideanSpace ℝ (Fin n) → Euclidean
   rw [hmul] at hpos
   exact pos_of_mul_pos_left hpos (sq_nonneg _)
 
-/-- Cotangent space momentum projection `\label{mproj}`:
+/-- Cotangent space momentum projection (Algorithm 2, line 3):
 `Π_q = I - ∇ξ(q) (∇ξ(q)^T ∇ξ(q))⁻¹ ∇ξ(q)^T`. -/
 noncomputable def momentumProj (ξ : EuclideanSpace ℝ (Fin n) → EuclideanSpace ℝ (Fin m))
     (q : EuclideanSpace ℝ (Fin n)) :
@@ -819,7 +820,7 @@ theorem isRattleStep_time_reversible {V : EuclideanSpace ℝ (Fin n) → ℝ}
     (NumericalAnalysis.isConstrainedState_iff).mpr ⟨hq₀, hp₀⟩
   exact ⟨lamFull, lamHalf, hstd.reverse_velFlip hz₀⟩
 
-/-- Multi-step (`L`-step) RATTLE constrained integration trajectory relation (`\label{alg:CHMC}`
+/-- Multi-step (`L`-step) RATTLE constrained integration trajectory relation (Algorithm 2,
 lines 5–8). -/
 inductive IsRattleTrajectory (V : EuclideanSpace ℝ (Fin n) → ℝ)
     (ξ : EuclideanSpace ℝ (Fin n) → EuclideanSpace ℝ (Fin m)) (δ : ℝ) :
@@ -924,6 +925,29 @@ lemma targetMeasure_def (V : EuclideanSpace ℝ (Fin n) → ℝ)
     targetMeasure V ξ =
       normalizedDensityMeasure (surfaceMeasure n m (implicitManifold ξ)) (targetWeight V) := by
   rfl
+
+/-- Target probability measure `μ` pulled back onto the manifold subtype `↥(implicitManifold ξ)`. -/
+noncomputable def manifoldTargetMeasure
+    (V : EuclideanSpace ℝ (Fin n) → ℝ)
+    (ξ : EuclideanSpace ℝ (Fin n) → EuclideanSpace ℝ (Fin m)) :
+    Measure (↥(implicitManifold ξ)) :=
+  Measure.comap Subtype.val (targetMeasure V ξ)
+
+lemma manifoldTargetMeasure_def
+    (V : EuclideanSpace ℝ (Fin n) → ℝ)
+    (ξ : EuclideanSpace ℝ (Fin n) → EuclideanSpace ℝ (Fin m)) :
+    manifoldTargetMeasure V ξ = Measure.comap Subtype.val (targetMeasure V ξ) := by
+  rfl
+
+theorem manifoldTargetMeasure_apply
+    {V : EuclideanSpace ℝ (Fin n) → ℝ}
+    {ξ : EuclideanSpace ℝ (Fin n) → EuclideanSpace ℝ (Fin m)}
+    (hξ : Continuous ξ) (S : Set (↥(implicitManifold ξ))) :
+    manifoldTargetMeasure V ξ S = targetMeasure V ξ (Subtype.val '' S) := by
+  have hemb : MeasurableEmbedding
+      (Subtype.val : ↥(implicitManifold ξ) → EuclideanSpace ℝ (Fin n)) :=
+    MeasurableEmbedding.subtype_coe (isClosed_implicitManifold hξ).measurableSet
+  rw [manifoldTargetMeasure_def, hemb.comap_apply]
 
 /-- Unnormalized density of the tubular relaxation `π_ε`:
 `x ↦ exp (-V(x) - ‖ξ(x)‖² / ε)`. -/

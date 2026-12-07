@@ -6,7 +6,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Nour-Eddine Fahssi, "The limits of Schur
-   multipliers in Pólya conversion problems for the $q$-permanent function", arXiv:2605.24349v1,
+   multipliers in Pólya conversion problems for the $q$-permanent function", arXiv:2605.24349v2,
    https://arxiv.org/abs/2605.24349v1. Original paper copyright (c) 2026 Nour-Eddine Fahssi,
    licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without
    warranties (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications:
@@ -26,7 +26,7 @@ import Mathlib.GroupTheory.Perm.ViaEmbedding
 Formalization of Section 5 (fibers, reversal duality `\eqref{duality}` via
 `qPermanent_mul_revPerm_eq` and `qPermanent_mul_revPerm_complex`, dihedral existence,
 Lemma 5.3 `\label{lem:pattern}`, and the `n ≥ 4` dihedral threshold in Theorem 5.2(2)) of
-`arXiv:2605.24349v1` inside `namespace Papers.arxiv_2605_24349`. Low-dimensional fibers
+`arXiv:2605.24349v2` inside `namespace Papers.arxiv_2605_24349`. Low-dimensional fibers
 (`n = 2, 3`), unit-circle cosets, modular affine lattices, Table 1, and Remark 5.4 are
 formalized in `Papers.arxiv_2605_24349.PermutationalLowDim`; see `README.md`
 (`## Formalization Notes`) for the accompanying source notes and repairs.

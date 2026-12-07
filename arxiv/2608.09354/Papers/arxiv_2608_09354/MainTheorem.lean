@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Anton Tselishchev, "A new example of
    crystalline-type measure with unit masses and an application to tiling of the real line by
-   translates of a function", arXiv:2608.09354v5, https://arxiv.org/abs/2608.09354. Original paper
+   translates of a function", arXiv:2608.09354v1, https://arxiv.org/abs/2608.09354. Original paper
    copyright (c) 2026 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -31,7 +31,7 @@ import Mathlib.Tactic.Ring
 
 Residue evaluation on `[-M_n, M_n] × [-1, 1]`, dominated convergence of the truncated spectral
 residue series, and the proof of Theorem 1.1 (`fourier_deltaLambda_eq_rhsDistribution` and
-`dsupport_fourier_deltaLambda_eq_spectrumS`) for `arXiv:2608.09354v5`.
+`dsupport_fourier_deltaLambda_eq_spectrumS`) for `arXiv:2608.09354v1`.
 
 ## Main declarations
 
@@ -44,7 +44,7 @@ residue series, and the proof of Theorem 1.1 (`fourier_deltaLambda_eq_rhsDistrib
 
 ## Source correspondence
 
-From `cryst_and_tiling_v5.tex` (`arXiv:2608.09354v5`):
+From `cryst_and_tiling_v5.tex` (`arXiv:2608.09354v1`):
 * Section 1.1 (lines 220–237) and Section 2.2.2 (lines 453–496):
   `fourier_deltaLambda_eq_rhsDistribution` and `dsupport_fourier_deltaLambda_eq_spectrumS`.
 -/

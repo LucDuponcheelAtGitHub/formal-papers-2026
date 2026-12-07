@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Amir Ali Farzin, Yuen-Man Pun, Philipp
    Braun, Iman Shames, "Spherical-Design Oracles for Zeroth-Order Optimisation: Deterministic,
-   Variance-Free Gradient Estimation", arXiv:2610.24373v2, https://arxiv.org/abs/2610.24373v2.
+   Variance-Free Gradient Estimation", arXiv:2610.24373v1, https://arxiv.org/abs/2610.24373v1.
    Original paper copyright (c) 2026 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -25,7 +25,7 @@ import TauCeti.Probability.Distributions.Gaussian.MixedMoments
 Formalization of the unit-ball smoothing expectation identity (`\eqref{eq:smoothed-grad}`), odd
 and even uniform-sphere moments (`\eqref{eq:moment2}`, `\eqref{eq:moment4}`), and the Gaussian norm
 and inner-product moment identities (`\eqref{eq:gauss-norm-moments}`,
-`\eqref{eq:gauss-inner-moments}`) used throughout `arXiv:2610.24373v2`.
+`\eqref{eq:gauss-inner-moments}`) used throughout `arXiv:2610.24373v1`.
 
 ## Main declarations
 

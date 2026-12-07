@@ -4,7 +4,7 @@ Source paper attribution (adapted work):
 Adapted (AI-generated Lean 4 formalization) from:
   Alexandre Landry,
   "Chaplygin and Polytropic Kantowski--Sachs Solutions in Teleparallel F(T) Gravity",
-  arXiv:2607.08343 (v1), https://arxiv.org/abs/2607.08343v1.
+  arXiv:2607.08343 (v2), https://arxiv.org/abs/2607.08343v2.
 Original paper copyright (c) 2026 the author(s), licensed under
 Creative Commons Attribution 4.0 International (CC BY 4.0)
 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
@@ -20,8 +20,8 @@ import Mathlib.Analysis.SpecialFunctions.Pow.Deriv
 /-!
 # Leading-Order Viability Conditions and Joint KS Non-Vacuity
 
-This module formalizes Section 7 (`\label{sect7}`, Eqs. (82)–(84)) of
-`arXiv:2607.08343v1`, establishing necessary leading-order viability criteria `F_T > 0` and
+This module formalizes Section 7 (Eqs. (82)–(84)) of
+`arXiv:2607.08343v2`, establishing necessary leading-order viability criteria `F_T > 0` and
 `F_{TT} > 0` on power-law models (for both positive real torsion and negative-torsion integer-power
 parity branches), shifted exponential models, and coupled Kantowski--Sachs non-vacuity realizations
 combining fluid conservation, field equations (`RHS₁₆`, `RHS₁₇`, `RHS₁₈`), sound-speed positivity,
@@ -52,8 +52,8 @@ and leading-order viability.
 
 ## Source correspondence
 
-* `\label{sect7}` (Section 7, Eqs. (82)--(84)):
-  - `\label{viability}` (Eq. (82)): `IsLeadingOrderViableAt`.
+* Section 7 (Eqs. (82)--(84)):
+  - Eq. (82) (`chaplygin_polytropic_KS_FTvarxiv.tex:985-990`): `IsLeadingOrderViableAt`.
   - Eq. (83): `powerLawViabilityModel`, `hasDerivAt_powerLawViabilityModel`,
     `deriv_powerLawViabilityModel`, `deriv_deriv_powerLawViabilityModel`,
     `deriv_deriv_powerLawViabilityModel_pos_iff`,

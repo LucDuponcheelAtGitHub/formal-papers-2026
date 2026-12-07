@@ -8,24 +8,25 @@ provided without warranties (see https://creativecommons.org/licenses/by/4.0/leg
 Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
 endorsement by the original author is implied. See README.md. -/
 
-public import Papers.arxiv_2609_26162.Distributions
+public import Mathlib.Probability.CDF
 public import Papers.arxiv_2609_26162.GraphConnectivity
 public import Papers.arxiv_2609_26162.SpatialGeometry
 
 import Mathlib.Analysis.Complex.ExponentialBounds
+import Papers.arxiv_2609_26162.Distributions
 import TauCeti.MeasureTheory.Constructions.Pi
 import TauCeti.MeasureTheory.Integral.Pi
 import TauCeti.Probability.Cdf
 
 /-!
 # Spatial Minimum Spanning Trees on the Unit Square
-Formalization of Theorem 6 (`thm_spat_mst`) and Section 10 (`\label{sec_pf_thm_spat_mst}`) of
+Formalization of Theorem 2.6 (`thm_spat_mst`, lines 476–488) and Section 10 (lines 1909–2013) of
 Ghurumuruhan Ganesan, *"Extremal Spanning Trees of Random Marked Graphs with Independent Edge
 Weights"* (`arXiv:2609.26162v1`).
 
 ## Formalization notes
-In `arXiv:2609.26162v1`, Theorem 2.6 (`\label{thm_spat_mst}`, lines 476–488) omits the homogeneous
-supercritical hypothesis $p(u, v) = p \ge M (\log n)/n$ ($0 < p < 1$) used throughout Section 10
+In `arXiv:2609.26162v1`, Theorem 2.6 (lines 476–488) omits the homogeneous supercritical
+hypothesis $p(u, v) = p \ge M (\log n)/n$ ($0 < p < 1$) used throughout Section 10
 (lines 1910, 1949, 1957, 2012); `thm_spat_mst_subcritical_counterexample` proves necessity.
 -/
 

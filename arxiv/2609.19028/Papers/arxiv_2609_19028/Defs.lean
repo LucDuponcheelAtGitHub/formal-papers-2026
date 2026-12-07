@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Ilya Archakov, Peter Reinhard Hansen, "Fast
    inversion of the generalized Fisher transformation of correlation matrices", arXiv:2609.19028
-   (v1), https://arxiv.org/abs/2609.19028v1. Original paper copyright (c) 2026 the author(s),
+   (v2), https://arxiv.org/abs/2609.19028v2. Original paper copyright (c) 2026 the author(s),
    licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without
    warranties (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications:
    mathematical statements and proofs translated and formalized in Lean 4; no endorsement by the
@@ -47,9 +47,9 @@ $H(x) = \int_0^1 e^{s A[x; z]} \circ e^{(1-s) A[x; z]} \, ds$.
 
 ## Source correspondence
 
-- `arXiv:2609.19028v1`, Section 2 (`\label{sec:var}`, lines 60–79): `CorrMat`, `vecl`,
+- `arXiv:2609.19028v2`, Section 2 (lines 60–79): `CorrMat`, `vecl`,
   `symmWithDiag`, `bijective_matExp_symm`, `gft`, `varObj`, `hessianMat`.
-- `arXiv:2609.19028v1`, Section 4 (`\label{sec:algorithm}`, lines 277, 400): `logDiagResidual`,
+- `arXiv:2609.19028v2`, Section 4 (lines 277, 400): `logDiagResidual`,
   `descentLyapunov`.
 
 ## Formalization Notes

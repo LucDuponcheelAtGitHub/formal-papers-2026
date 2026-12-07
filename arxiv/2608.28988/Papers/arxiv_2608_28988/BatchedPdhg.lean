@@ -43,14 +43,14 @@ Constraints* (`arXiv:2608.28988`):
 Anchored to `sections/method.tex` and `sections/appendix.tex`:
 - Section 4.2
 - Section 4.3
-- Appendix C (`\label{app:cupdlpx}`, Eq. 10)
+- Appendix C (Eqs. 9–10)
 
 ## Formalization Notes
 
 None.
 -/
 
-@[expose] public section
+public section
 
 open MonotoneOperator Optimization
 open scoped Matrix InnerProductSpace
@@ -83,30 +83,31 @@ structure BoxedLpTask (n m : ℕ) where
   hlx : ∀ j, lx j ≤ ux j
 
 /-- Primal feasibility of $x \in \mathbb{R}^n$ for `T : BoxedLpTask n m`. -/
-def BoxedLpTask.IsFeasible {n m : ℕ} (T : BoxedLpTask n m) (x : Fin n → ℝ) : Prop :=
+@[expose] def BoxedLpTask.IsFeasible {n m : ℕ} (T : BoxedLpTask n m) (x : Fin n → ℝ) : Prop :=
   (∀ i, T.lA i ≤ (T.A *ᵥ x) i ∧ (T.A *ᵥ x) i ≤ T.uA i) ∧ (∀ j, T.lx j ≤ x j ∧ x j ≤ T.ux j)
 theorem BoxedLpTask.isFeasible_def {n m : ℕ} (T : BoxedLpTask n m) (x : Fin n → ℝ) :
     T.IsFeasible x = ((∀ i, T.lA i ≤ (T.A *ᵥ x) i ∧ (T.A *ᵥ x) i ≤ T.uA i) ∧
       (∀ j, T.lx j ≤ x j ∧ x j ≤ T.ux j)) := rfl
-@[simp, grind =] theorem BoxedLpTask.isFeasible_iff {n m : ℕ} (T : BoxedLpTask n m)
+@[grind =] theorem BoxedLpTask.isFeasible_iff {n m : ℕ} (T : BoxedLpTask n m)
     (x : Fin n → ℝ) : T.IsFeasible x ↔ (∀ i, T.lA i ≤ (T.A *ᵥ x) i ∧ (T.A *ᵥ x) i ≤ T.uA i) ∧
-      (∀ j, T.lx j ≤ x j ∧ x j ≤ T.ux j) := Iff.rfl
+      (∀ j, T.lx j ≤ x j ∧ x j ≤ T.ux j) := by rfl
 
 /-- Linear objective value $c^\top x$ of `T : BoxedLpTask n m` at $x$. -/
-def BoxedLpTask.objective {n m : ℕ} (T : BoxedLpTask n m) (x : Fin n → ℝ) : ℝ := dotProduct T.c x
+@[expose] def BoxedLpTask.objective {n m : ℕ} (T : BoxedLpTask n m) (x : Fin n → ℝ) : ℝ :=
+  dotProduct T.c x
 theorem BoxedLpTask.objective_def {n m : ℕ} (T : BoxedLpTask n m) (x : Fin n → ℝ) :
     T.objective x = dotProduct T.c x := rfl
 @[simp, grind =] theorem BoxedLpTask.objective_apply {n m : ℕ} (T : BoxedLpTask n m)
     (x : Fin n → ℝ) : T.objective x = dotProduct T.c x := rfl
 
 /-- Primal optimality of $x \in \mathbb{R}^n$ for `T : BoxedLpTask n m`. -/
-def BoxedLpTask.IsOptimal {n m : ℕ} (T : BoxedLpTask n m) (x : Fin n → ℝ) : Prop :=
+@[expose] def BoxedLpTask.IsOptimal {n m : ℕ} (T : BoxedLpTask n m) (x : Fin n → ℝ) : Prop :=
   T.IsFeasible x ∧ ∀ x', T.IsFeasible x' → T.objective x ≤ T.objective x'
 theorem BoxedLpTask.isOptimal_def {n m : ℕ} (T : BoxedLpTask n m) (x : Fin n → ℝ) : T.IsOptimal x =
     (T.IsFeasible x ∧ ∀ x', T.IsFeasible x' → T.objective x ≤ T.objective x') := rfl
-@[simp, grind =] theorem BoxedLpTask.isOptimal_iff {n m : ℕ} (T : BoxedLpTask n m)
+@[grind =] theorem BoxedLpTask.isOptimal_iff {n m : ℕ} (T : BoxedLpTask n m)
     (x : Fin n → ℝ) : T.IsOptimal x ↔
-      T.IsFeasible x ∧ ∀ x', T.IsFeasible x' → T.objective x ≤ T.objective x' := Iff.rfl
+      T.IsFeasible x ∧ ∀ x', T.IsFeasible x' → T.objective x ≤ T.objective x' := by rfl
 
 end BoxedLp
 
@@ -115,7 +116,8 @@ end BoxedLp
 section InnerPdhg
 
 /-- Coordinatewise Euclidean projection onto the box $[\ell, u] \subseteq \mathbb{R}^k$. -/
-def boxProj {k : ℕ} (l u v : Fin k → ℝ) : Fin k → ℝ := fun i ↦ max (l i) (min (v i) (u i))
+@[expose] def boxProj {k : ℕ} (l u v : Fin k → ℝ) : Fin k → ℝ :=
+  fun i ↦ max (l i) (min (v i) (u i))
 theorem boxProj_def {k : ℕ} (l u v : Fin k → ℝ) :
     boxProj l u v = fun i ↦ max (l i) (min (v i) (u i)) := rfl
 @[simp, grind =] theorem boxProj_apply {k : ℕ} (l u v : Fin k → ℝ) (i : Fin k) :
@@ -209,7 +211,7 @@ private lemma boxProj_sub_smul_eq_self_iff {k : ℕ} {l u : Fin k → ℝ} (hlu 
     exact sub_eq_zero.mp (sq_eq_zero_iff.mp (le_antisymm (hterm.trans hnonpos) (sq_nonneg _)))
 
 /-- Primal projected gradient step $x^+ = \Pi_{[\ell_x, u_x]}(x - \tau(c - A^\top y))$. -/
-def pdhgPrimal {n m : ℕ} (T : BoxedLpTask n m) (τ : ℝ) (x : Fin n → ℝ) (y : Fin m → ℝ) :
+@[expose] def pdhgPrimal {n m : ℕ} (T : BoxedLpTask n m) (τ : ℝ) (x : Fin n → ℝ) (y : Fin m → ℝ) :
     Fin n → ℝ := boxProj T.lx T.ux (x - τ • (T.c - T.Aᵀ *ᵥ y))
 theorem pdhgPrimal_def {n m : ℕ} (T : BoxedLpTask n m) (τ : ℝ) (x : Fin n → ℝ) (y : Fin m → ℝ) :
     pdhgPrimal T τ x y = boxProj T.lx T.ux (x - τ • (T.c - T.Aᵀ *ᵥ y)) := rfl
@@ -217,7 +219,7 @@ theorem pdhgPrimal_def {n m : ℕ} (T : BoxedLpTask n m) (τ : ℝ) (x : Fin n �
     (y : Fin m → ℝ) : pdhgPrimal T τ x y = boxProj T.lx T.ux (x - τ • (T.c - T.Aᵀ *ᵥ y)) := rfl
 
 /-- Primal over-relaxation step $\bar{x} = 2 x^+ - x$. -/
-def pdhgExtrapolate {n : ℕ} (x xNext : Fin n → ℝ) : Fin n → ℝ := (2 : ℝ) • xNext - x
+@[expose] def pdhgExtrapolate {n : ℕ} (x xNext : Fin n → ℝ) : Fin n → ℝ := (2 : ℝ) • xNext - x
 theorem pdhgExtrapolate_def {n : ℕ} (x xNext : Fin n → ℝ) :
     pdhgExtrapolate x xNext = (2 : ℝ) • xNext - x := rfl
 @[simp, grind =] theorem pdhgExtrapolate_apply {n : ℕ} (x xNext : Fin n → ℝ) :
@@ -225,7 +227,7 @@ theorem pdhgExtrapolate_def {n : ℕ} (x xNext : Fin n → ℝ) :
 
 /-- Dual Moreau-proximal update
 $y^+ = y - \sigma A \bar{x} - \sigma \Pi_{[-u_A, -\ell_A]}(\sigma^{-1} y - A \bar{x})$. -/
-noncomputable def pdhgDual {n m : ℕ} (T : BoxedLpTask n m) (σ : ℝ) (xBar : Fin n → ℝ)
+@[expose] noncomputable def pdhgDual {n m : ℕ} (T : BoxedLpTask n m) (σ : ℝ) (xBar : Fin n → ℝ)
     (y : Fin m → ℝ) : Fin m → ℝ :=
   y - σ • (T.A *ᵥ xBar) - σ • boxProj (-T.uA) (-T.lA) (σ⁻¹ • y - T.A *ᵥ xBar)
 theorem pdhgDual_def {n m : ℕ} (T : BoxedLpTask n m) (σ : ℝ) (xBar : Fin n → ℝ) (y : Fin m → ℝ) :
@@ -236,7 +238,7 @@ theorem pdhgDual_def {n m : ℕ} (T : BoxedLpTask n m) (σ : ℝ) (xBar : Fin n 
       y - σ • (T.A *ᵥ xBar) - σ • boxProj (-T.uA) (-T.lA) (σ⁻¹ • y - T.A *ᵥ xBar) := rfl
 
 /-- Single inner PDHG step on `(x, y)` with base stepsize $\eta$ and primal weight $\omega$. -/
-noncomputable def pdhgStep {n m : ℕ} (T : BoxedLpTask n m) (η ω : ℝ)
+@[expose] noncomputable def pdhgStep {n m : ℕ} (T : BoxedLpTask n m) (η ω : ℝ)
     (z : (Fin n → ℝ) × (Fin m → ℝ)) : (Fin n → ℝ) × (Fin m → ℝ) :=
   let x' := pdhgPrimal T (η / ω) z.1 z.2; (x', pdhgDual T (η * ω) (pdhgExtrapolate z.1 x') z.2)
 theorem pdhgStep_def {n m : ℕ} (T : BoxedLpTask n m) (η ω : ℝ) (z : (Fin n → ℝ) × (Fin m → ℝ)) :
@@ -315,8 +317,8 @@ theorem isOptimal_of_isFixedPt_pdhgStep {n m : ℕ} (T : BoxedLpTask n m) {η ω
   linarith
 
 /-- Symmetric Chambolle–Pock primal-dual bilinear form on `(Fin n → ℝ) × (Fin m → ℝ)`. -/
-noncomputable def pdhgChambollePockBilinear {n m : ℕ} (A : Matrix (Fin m) (Fin n) ℝ) (η ω : ℝ)
-    (z₁ z₂ : (Fin n → ℝ) × (Fin m → ℝ)) : ℝ :=
+@[expose] noncomputable def pdhgChambollePockBilinear {n m : ℕ} (A : Matrix (Fin m) (Fin n) ℝ)
+    (η ω : ℝ) (z₁ z₂ : (Fin n → ℝ) × (Fin m → ℝ)) : ℝ :=
   (ω / η) * dotProduct z₁.1 z₂.1 + (1 / (η * ω)) * dotProduct z₁.2 z₂.2 +
     dotProduct (A *ᵥ z₁.1) z₂.2 + dotProduct z₁.2 (A *ᵥ z₂.1)
 theorem pdhgChambollePockBilinear_def {n m : ℕ} (A : Matrix (Fin m) (Fin n) ℝ) (η ω : ℝ)
@@ -522,8 +524,8 @@ end InnerPdhg
 section ReflectedHalpernAndBatch
 
 /-- Reflected (over-relaxed) Halpern iteration with reflection parameter $\gamma \in [0, 1]$. -/
-noncomputable def reflectedHalpernPdhg {H : Type*} [AddCommGroup H] [Module ℝ H] (P : H → H)
-    (γ : ℝ) (z₀ : H) (k : ℕ) : H :=
+@[expose] noncomputable def reflectedHalpernPdhg {H : Type*} [AddCommGroup H] [Module ℝ H]
+    (P : H → H) (γ : ℝ) (z₀ : H) (k : ℕ) : H :=
   Optimization.halpernIter (fun z ↦ (1 + γ) • P z - γ • z) z₀ k
 theorem reflectedHalpernPdhg_def {H : Type*} [AddCommGroup H] [Module ℝ H] (P : H → H) (γ : ℝ)
     (z₀ : H) (k : ℕ) : reflectedHalpernPdhg P γ z₀ k =
@@ -599,7 +601,7 @@ structure RaggedBatch (B : ℕ) where
   tasks : ∀ t : Fin B, BoxedLpTask (dims t).1 (dims t).2
 
 /-- Batch-wide PDHG operator advancing all $B$ tasks in `batch` simultaneously. -/
-noncomputable def batchedPdhgStep {B : ℕ} (batch : RaggedBatch B) (η ω : Fin B → ℝ)
+@[expose] noncomputable def batchedPdhgStep {B : ℕ} (batch : RaggedBatch B) (η ω : Fin B → ℝ)
     (z : ∀ t : Fin B, (Fin (batch.dims t).1 → ℝ) × (Fin (batch.dims t).2 → ℝ)) :
     ∀ t : Fin B, (Fin (batch.dims t).1 → ℝ) × (Fin (batch.dims t).2 → ℝ) :=
   fun t ↦ pdhgStep (batch.tasks t) (η t) (ω t) (z t)
@@ -616,7 +618,7 @@ theorem isFixedPt_batchedPdhgStep_iff {B : ℕ} (batch : RaggedBatch B) (η ω :
     (z : ∀ t : Fin B, (Fin (batch.dims t).1 → ℝ) × (Fin (batch.dims t).2 → ℝ)) :
     Function.IsFixedPt (batchedPdhgStep batch η ω) z ↔
       ∀ t : Fin B, Function.IsFixedPt (pdhgStep (batch.tasks t) (η t) (ω t)) (z t) := by
-  simp [Function.IsFixedPt, funext_iff]
+  simp only [Function.IsFixedPt, funext_iff, batchedPdhgStep_apply batch]
 
 /-- Every task's primal component at a fixed point of `batchedPdhgStep` ($\eta_t, \omega_t > 0$) is
 globally optimal for that task's boxed LP. -/
@@ -635,7 +637,7 @@ end ReflectedHalpernAndBatch
 section BlockedSpmv
 
 /-- Entry at local offset `(dr, dc)` within tile `(tr, tc)` of `A`, zero-padded outside bounds. -/
-def tileEntry {rows cols Rb Cb : ℕ} (A : Matrix (Fin rows) (Fin cols) ℝ) (tr tc : ℕ)
+@[expose] def tileEntry {rows cols Rb Cb : ℕ} (A : Matrix (Fin rows) (Fin cols) ℝ) (tr tc : ℕ)
     (dr : Fin Rb) (dc : Fin Cb) : ℝ := if hr : tr * Rb + dr.1 < rows then
       if hc : tc * Cb + dc.1 < cols then A ⟨tr * Rb + dr.1, hr⟩ ⟨tc * Cb + dc.1, hc⟩ else 0
     else 0
@@ -650,15 +652,16 @@ theorem tileEntry_def {rows cols Rb Cb : ℕ} (A : Matrix (Fin rows) (Fin cols) 
     else 0 := rfl
 
 /-- Predicate asserting that tile `(tr, tc)` of size `Rb × Cb` in `A` contains a nonzero entry. -/
-def IsNonzeroTile {rows cols Rb Cb : ℕ} (A : Matrix (Fin rows) (Fin cols) ℝ) (tr tc : ℕ) : Prop :=
+@[expose] def IsNonzeroTile {rows cols Rb Cb : ℕ} (A : Matrix (Fin rows) (Fin cols) ℝ)
+    (tr tc : ℕ) : Prop :=
   ∃ (dr : Fin Rb) (dc : Fin Cb), tileEntry A tr tc dr dc ≠ 0
 theorem isNonzeroTile_def {rows cols Rb Cb : ℕ} (A : Matrix (Fin rows) (Fin cols) ℝ) (tr tc : ℕ) :
     IsNonzeroTile (Rb := Rb) (Cb := Cb) A tr tc =
       (∃ (dr : Fin Rb) (dc : Fin Cb), tileEntry A tr tc dr dc ≠ 0) := rfl
-@[simp, grind =] theorem isNonzeroTile_iff {rows cols Rb Cb : ℕ}
+@[grind =] theorem isNonzeroTile_iff {rows cols Rb Cb : ℕ}
     (A : Matrix (Fin rows) (Fin cols) ℝ) (tr tc : ℕ) :
     IsNonzeroTile (Rb := Rb) (Cb := Cb) A tr tc ↔
-      ∃ (dr : Fin Rb) (dc : Fin Cb), tileEntry A tr tc dr dc ≠ 0 := Iff.rfl
+      ∃ (dr : Fin Rb) (dc : Fin Cb), tileEntry A tr tc dr dc ≠ 0 := by rfl
 
 /-- Batched block-tiled sparse matrix representation ($\mathrm{B}^2$-SpMV) for a ragged batch of $B$
 matrices partitioned into fixed-size `Rb × Cb` tiles. -/
@@ -690,7 +693,7 @@ structure BlockedSparseMatrix (B Rb Cb : ℕ) where
     (∀ pid : Fin numPacked, ∃ t tr tc, tileMap t tr tc = some pid)
 
 /-- Number of row tiles $\lceil \mathrm{rows}_t / R_b \rceil$ for task `t`. -/
-def BlockedSparseMatrix.tileRows {B Rb Cb : ℕ} (M : BlockedSparseMatrix B Rb Cb)
+@[expose] def BlockedSparseMatrix.tileRows {B Rb Cb : ℕ} (M : BlockedSparseMatrix B Rb Cb)
     (t : Fin B) : ℕ := (M.rows t + Rb - 1) / Rb
 theorem BlockedSparseMatrix.tileRows_def {B Rb Cb : ℕ} (M : BlockedSparseMatrix B Rb Cb)
     (t : Fin B) : M.tileRows t = (M.rows t + Rb - 1) / Rb := rfl
@@ -698,7 +701,7 @@ theorem BlockedSparseMatrix.tileRows_def {B Rb Cb : ℕ} (M : BlockedSparseMatri
     (M : BlockedSparseMatrix B Rb Cb) (t : Fin B) : M.tileRows t = (M.rows t + Rb - 1) / Rb := rfl
 
 /-- Number of column tiles $\lceil \mathrm{cols}_t / C_b \rceil$ for task `t`. -/
-def BlockedSparseMatrix.tileCols {B Rb Cb : ℕ} (M : BlockedSparseMatrix B Rb Cb)
+@[expose] def BlockedSparseMatrix.tileCols {B Rb Cb : ℕ} (M : BlockedSparseMatrix B Rb Cb)
     (t : Fin B) : ℕ := (M.cols t + Cb - 1) / Cb
 theorem BlockedSparseMatrix.tileCols_def {B Rb Cb : ℕ} (M : BlockedSparseMatrix B Rb Cb)
     (t : Fin B) : M.tileCols t = (M.cols t + Cb - 1) / Cb := rfl
@@ -747,7 +750,7 @@ private lemma sum_tiled_eq_sum_fin (N : ℕ) {K : ℕ} (hK : 0 < K) (f : ℕ →
   congr 1; ext k; simp only [Finset.mem_filter, Finset.mem_range]; omega
 
 /-- Forward batched block-tiled SpMV ($\mathrm{B}^2$-SpMV), skipping `none` tiles. -/
-def b2Spmv {B Rb Cb : ℕ} (M : BlockedSparseMatrix B Rb Cb)
+@[expose] def b2Spmv {B Rb Cb : ℕ} (M : BlockedSparseMatrix B Rb Cb)
     (x : ∀ t : Fin B, Fin (M.cols t) → ℝ) (t : Fin B) (i : Fin (M.rows t)) : ℝ :=
   ∑ tc : Fin (M.tileCols t), match M.tileMap t ⟨i.1 / Rb, div_lt_ceil_div i.2 M.hRb⟩ tc with
     | none => 0
@@ -767,7 +770,7 @@ theorem b2Spmv_def {B Rb Cb : ℕ} (M : BlockedSparseMatrix B Rb Cb) (x : ∀ t,
             if hcol : tc.1 * Cb + dc.1 < M.cols t then x t ⟨tc.1 * Cb + dc.1, hcol⟩ else 0 := rfl
 
 /-- Transpose batched block-tiled SpMV ($\mathrm{B}^2$-SpMV), skipping `none` tiles. -/
-def b2SpmvTranspose {B Rb Cb : ℕ} (M : BlockedSparseMatrix B Rb Cb)
+@[expose] def b2SpmvTranspose {B Rb Cb : ℕ} (M : BlockedSparseMatrix B Rb Cb)
     (y : ∀ t : Fin B, Fin (M.rows t) → ℝ) (t : Fin B) (j : Fin (M.cols t)) : ℝ :=
   ∑ tr : Fin (M.tileRows t), match M.tileMap t tr ⟨j.1 / Cb, div_lt_ceil_div j.2 M.hCb⟩ with
     | none => 0
@@ -875,16 +878,16 @@ section Witnesses
 /-- Concrete non-degenerate 2D boxed LP witness with coupled constraints
 $3 \le 2 x_0 + x_1 \le 6$, $3 \le x_0 + 2 x_1 \le 6$, box $0 \le x_j \le 4$, and objective
 $4 x_0 + 5 x_1$. -/
-def witnessBoxedLp : BoxedLpTask 2 2 where
+@[expose] def witnessBoxedLp : BoxedLpTask 2 2 where
   c := ![4, 5]; A := !![2, 1; 1, 2]; lA := ![3, 3]; uA := ![6, 6]; lx := ![0, 0]; ux := ![4, 4]
   hlA := by intro i; fin_cases i <;> norm_num
   hlx := by intro j; fin_cases j <;> norm_num
 
 /-- Primal optimal solution $x^\star = (1, 1)$ for `witnessBoxedLp`. -/
-def witnessBoxedLpPrimal : Fin 2 → ℝ := ![1, 1]
+@[expose] def witnessBoxedLpPrimal : Fin 2 → ℝ := ![1, 1]
 
 /-- Dual optimal multiplier $y^\star = (1, 2)$ for `witnessBoxedLp`. -/
-def witnessBoxedLpDual : Fin 2 → ℝ := ![1, 2]
+@[expose] def witnessBoxedLpDual : Fin 2 → ℝ := ![1, 2]
 
 /-- Verification that $(x^\star, y^\star) = ((1, 1), (1, 2))$ is a fixed point of `pdhgStep` on
 `witnessBoxedLp` at $\eta = 1/4$, $\omega = 1$. -/
@@ -912,19 +915,19 @@ theorem isOptimal_witnessBoxedLp : witnessBoxedLp.IsOptimal witnessBoxedLpPrimal
     isFixedPt_pdhgStep_witnessBoxedLp
 
 /-- Concrete 1D boxed LP witness $\min_{1 \le x \le 3} 2 x$ for heterogeneous batch testing. -/
-def witnessBoxedLp1D : BoxedLpTask 1 1 where
+@[expose] def witnessBoxedLp1D : BoxedLpTask 1 1 where
   c := ![2]; A := !![1]; lA := ![1]; uA := ![3]; lx := ![0]; ux := ![4]
   hlA := by intro i; fin_cases i; norm_num
   hlx := by intro j; fin_cases j; norm_num
 
 /-- Concrete heterogeneous 2-task `RaggedBatch` combining a $2 \times 2$ task and a $1 \times 1$
 task. -/
-def witnessRaggedBatch : RaggedBatch 2 where
+@[expose] def witnessRaggedBatch : RaggedBatch 2 where
   dims | 0 => (2, 2) | 1 => (1, 1)
   tasks | 0 => witnessBoxedLp | 1 => witnessBoxedLp1D
 
 /-- Concrete ragged 2-task `BlockedSparseMatrix` with `2 × 2` tiles (`numPacked = 4 < 6`). -/
-def witnessBlockedSparseMatrix : BlockedSparseMatrix 2 2 2 where
+@[expose] def witnessBlockedSparseMatrix : BlockedSparseMatrix 2 2 2 where
   hRb := by norm_num
   hCb := by norm_num
   rows | 0 => 3 | 1 => 2
@@ -947,7 +950,9 @@ def witnessBlockedSparseMatrix : BlockedSparseMatrix 2 2 2 where
     | _, _, _ => none
   tileMap_spec := by
     refine ⟨?_, ?_, ?_⟩
-    · intro t tr tc hnone; fin_cases t <;> fin_cases tr <;> fin_cases tc <;> simp at hnone ⊢
+    · intro t tr tc hnone
+      fin_cases t <;> fin_cases tr <;> fin_cases tc <;>
+        first | (simp at hnone; done) | (rw [isNonzeroTile_iff]; simp)
     · intro t tr tc pid hsome; fin_cases t <;> fin_cases tr <;> fin_cases tc <;>
         first | (simp at hsome; done) | (cases hsome; simp [isNonzeroTile_iff, tileEntry_apply])
     · intro pid; fin_cases pid <;>

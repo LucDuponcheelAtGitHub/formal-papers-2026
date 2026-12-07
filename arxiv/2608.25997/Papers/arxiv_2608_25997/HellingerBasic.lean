@@ -23,7 +23,7 @@ import Papers.arxiv_2608_25997.SupportReduction
 # Paper Hellinger Distance and Basic MLE Inequality
 
 Formalizes the Hellinger metric, total-variation/$L^1$ comparison, clamped Hellinger transform
-`clampedHellingerPhi`, and deterministic NPMLE basic inequality (`\label{thm:direct-rate}` and
+`clampedHellingerPhi`, and deterministic NPMLE basic inequality (Theorem 5.1 and
 Appendix C, L1399–1445) of Yifei Xiong, Nianqiao Phyllis Ju, and Vinayak Rao,
 "Statistical Properties of Nonparametric MLE under Laplace Noise" (`arXiv:2608.25997`).
 -/
@@ -271,7 +271,7 @@ theorem hellingerDist_triangle {a b : ℝ} (hb : 0 < b)
   exact (Real.sqrt_le_sqrt hhalf).trans_eq
     (Real.sqrt_sq (add_nonneg (hellingerDist_nonneg _ _) (hellingerDist_nonneg _ _)))
 
-/-- Upper bound `‖m_g - m_{g₀}‖₁ ≤ 2 √2 · H(m_g, m_{g₀})` (`\label{cor:w1-rate}` proof). -/
+/-- Upper bound `‖m_g - m_{g₀}‖₁ ≤ 2 √2 · H(m_g, m_{g₀})` (Corollary 5.2 proof). -/
 theorem l1DensityDist_le_two_sqrt_two_mul_hellingerDist {a b : ℝ} (hb : 0 < b)
     (g₁ g₂ : MeasureTheory.WassersteinIcc 1 (-a) a) :
     l1DensityDist b g₁ g₂ ≤

@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Velimir Todorovski, Kwang Hak Kim,
    Alessandro Astolfi, Miroslav Krstic, "Global Exponential Stabilization of the Kinematic
-   Bicycle Model of a Car in Polar Coordinates", arXiv:2607.26442 (v1),
+   Bicycle Model of a Car in Polar Coordinates", arXiv:2607.26442 (v2),
    https://arxiv.org/abs/2607.26442. Original paper copyright (c) 2026 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -22,7 +22,7 @@ import Mathlib.MeasureTheory.Integral.IntervalIntegral.FundThmCalculus
 # Lyapunov Stability and Global Exponential Stabilization in Range-Normalized Coordinates
 
 Formalizes Section 4.1 of *Global Exponential Stabilization of the Kinematic Bicycle Model of a Car
-in Polar Coordinates* (`arXiv:2607.26442v1`): the quadratic Lyapunov function $V$ of `(24)`, the
+in Polar Coordinates* (`arXiv:2607.26442v2`): the quadratic Lyapunov function $V$ of `(24)`, the
 exact open-loop and closed-loop time-derivative identities `(25)`–`(26)`, global existence and
 uniqueness on $\mathbb{R}^4$, forward invariance of the open polar state space
 $\mathcal{S} = \{\rho > 0\} \times \mathbb{R}^3$, Theorem 1 (`normalized_exp_stability`), and
@@ -52,7 +52,7 @@ property).
 
 ## Source correspondence
 
-- Source: `CDC_Bicycle_Version2.tex` (`arXiv:2607.26442v1`),
+- Source: `CDC_Bicycle_Version2.tex` (`arXiv:2607.26442v2`),
   Section 4.1:
   - : `lyapunovV`, `lyapunovV_is_strict_CLF`.
   - : `lyapunovV_deriv_openLoop`.

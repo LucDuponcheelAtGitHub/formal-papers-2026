@@ -78,10 +78,11 @@ axioms.
 See `README.md#formalization-notes` and `Papers/arxiv_2602_15269/Errata.lean`: in the
 Section 4.2 display equation (lines 660–669) and prose (line 677), the available shared-bed
 capacity is written as the unfloored product `\alpha_h^{shared} M_h` rather than the floored
-budget `\lfloor \alpha_h^{shared} M_h \rfloor` of Constraint (15) (line 510), and lines 666 and
-684 write unsubscripted `b_{shd\omega}` and `u_{sh}` in place of `b_{s_k h d \omega}` and
-`u_{s_k h}`. Here `sharedPoolBudget` uses `\lfloor P.sharedFrac h * (P.totalBeds h : ℝ) \rfloor`
-and `netBedShortage` indexes specialty `s_k` consistently.
+budget `\lfloor \alpha_h^{shared} M_h \rfloor` of Constraint (15) (line 510), line 666 writes
+unsubscripted `b_{shd\omega}` and `u_{sh}` in place of `b_{s_k h d \omega}` and `u_{s_k h}`, and
+line 684 writes `b_{shd\omega}` in place of `b_{s_k h d \omega}`. Here `sharedPoolBudget` uses
+`\lfloor P.sharedFrac h * (P.totalBeds h : ℝ) \rfloor` and `netBedShortage` indexes specialty
+`s_k` consistently.
 -/
 
 public section

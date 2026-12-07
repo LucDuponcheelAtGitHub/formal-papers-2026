@@ -1,12 +1,14 @@
 # Spectrally Corrected Polynomial Approximation for Quantum Singular Value Transformation
 
-Lean 4 formalization of `arXiv:2603.03998v1`, verified under standard Lean axioms (`propext`,
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
+Lean 4 formalization of `arXiv:2603.03998v2`, verified under standard Lean axioms (`propext`,
 `Classical.choice`, `Quot.sound`) with zero additional axioms or unproven hypotheses.
 
 ## Formalization Notes
 
 This document records statement discrepancies encountered while formalizing
-`arXiv:2603.03998v1` (*Spectrally Corrected Polynomial Approximation for Quantum Singular Value
+`arXiv:2603.03998v2` (*Spectrally Corrected Polynomial Approximation for Quantum Singular Value
 Transformation* by Krishnan Suresh), together with the corresponding counterexamples and repaired
 statements verified under standard Lean axioms in `Papers/arxiv_2603_03998/Errata.lean`.
 
@@ -14,7 +16,7 @@ statements verified under standard Lean axioms in `Papers/arxiv_2603_03998/Errat
 
 ### 1. Equioscillation Point Count for Odd-Degree Inverse Minimax Polynomials
 
-- **Location in `arXiv:2603.03998v1`**: Section 2.2.1 (*Remez polynomial*, `main.tex:210–216`,
+- **Location in `arXiv:2603.03998v2`**: Section 2.2.1 (*Remez polynomial*, `main.tex:210–216`,
   following Equation (5)).
 - **Source statement**: For the odd-polynomial minimax problem
   $p^* = \arg\min_{p \in \mathcal{P}_d^{\mathrm{odd}}} \max_{x \in [a, 1]} |x p(x) - 1|$ of odd
@@ -42,7 +44,7 @@ statements verified under standard Lean axioms in `Papers/arxiv_2603_03998/Errat
 
 ### 2. Subnormalization Domain on $[-1, 1]$ vs. $[-1, -a] \cup [a, 1]$
 
-- **Location in `arXiv:2603.03998v1`**: Section 2.2 (*Polynomial approximation*, `main.tex:168–175`,
+- **Location in `arXiv:2603.03998v2`**: Section 2.2 (*Polynomial approximation*, `main.tex:168–175`,
   Equation (1)).
 - **Source statement**: Requirement 2 imposes $|p(x)| \le 1$ for all $x \in [-1, 1]$ via
   $p(x) = \hat{p}(x) / \tau$ with $\tau = \max_{x \in [-1, -a] \cup [a, 1]} |\hat{p}(x)|$.
@@ -66,7 +68,7 @@ statements verified under standard Lean axioms in `Papers/arxiv_2603_03998/Errat
 
 ### 3. Double $\tau$-Normalization Between Post-Selection Probability and Compliance Recovery
 
-- **Location in `arXiv:2603.03998v1`**: Section 2.2 (Equation (2), `main.tex:170–180`) and
+- **Location in `arXiv:2603.03998v2`**: Section 2.2 (Equation (2), `main.tex:170–180`) and
   Section 5.2 (Equation (16), `main.tex:629–635`).
 - **Source statement**: Equation (2) defines $P_{\mathrm{succ}} =
   \|p(\mathbf{A})\mathbf{b}\|^2 / \tau^2$ where $p = \hat{p} / \tau$ is already normalized by
@@ -101,7 +103,7 @@ statements verified under standard Lean axioms in `Papers/arxiv_2603_03998/Errat
 
 ### 4. Nonsingularity Hypothesis for Higher-Degree Chebyshev Spectral Extension
 
-- **Location in `arXiv:2603.03998v1`**: Section 6.4 (*Future directions — Spectral extension*,
+- **Location in `arXiv:2603.03998v2`**: Section 6.4 (*Future directions — Spectral extension*,
   `main.tex:1019–1025`).
 - **Source statement**: Extending a base polynomial $p_0$ by $K$ higher odd Chebyshev terms of
   degrees $d_0 + 2, d_0 + 4, \dots, d_0 + 2K$ yields a square $K \times K$ linear system whose
@@ -127,7 +129,7 @@ statements verified under standard Lean axioms in `Papers/arxiv_2603_03998/Errat
 
 ### 5. Continuous Error Profile and Remez Equioscillation Under Spectral Extension
 
-- **Location in `arXiv:2603.03998v1`**: Section 6.4 (*Future directions — Spectral extension*,
+- **Location in `arXiv:2603.03998v2`**: Section 6.4 (*Future directions — Spectral extension*,
   `main.tex:1019–1025`).
 - **Source statement**: Extending a base polynomial $p_0$ by $K$ higher odd Chebyshev terms of
   degrees $d_0 + 2, d_0 + 4, \dots, d_0 + 2K$ *"preserves the continuous error profile of the base
@@ -162,7 +164,7 @@ statements verified under standard Lean axioms in `Papers/arxiv_2603_03998/Errat
 - **Title**: *Spectrally Corrected Polynomial Approximation for Quantum Singular Value Transformation*
 - **Author(s)**: Krishnan Suresh
 - **Copyright**: Copyright © 2026 Krishnan Suresh (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2603.03998 (`arXiv:2603.03998v1`); arXiv quant-ph (2026)
+- **Source**: https://arxiv.org/abs/2603.03998 (`arXiv:2603.03998v2`); arXiv quant-ph (2026)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` are an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
@@ -240,16 +242,16 @@ under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`) on cano
 Empirical floating-point benchmark tables and QSP phase-finding numerical runs (`pyqsp`/Qiskit
 timings and plotted error curves in Section 5) are numerical illustrations; their underlying
 mathematical definitions, exact spectral formulas, and analytical error/fidelity/compliance bounds
-are formalized in full, and subtle statement discrepancies in `arXiv:2603.03998v1` are documented
+are formalized in full, and subtle statement discrepancies in `arXiv:2603.03998v2` are documented
 with counterexamples and amended theorems in `## Formalization Notes` and `Errata.lean`.
 
 ## Module Structure
 
 | File | Description |
 |:--- |:--- |
-| `Papers/arxiv_2603_03998.lean` | Top-level umbrella exporting all modules for `arXiv:2603.03998v1` |
+| `Papers/arxiv_2603_03998.lean` | Top-level umbrella exporting all modules for `arXiv:2603.03998v2` |
 | `Papers/arxiv_2603_03998/Defs.lean` | Core QSVT, spectral correction, deduplication, metric, and extension definitions |
 | `Papers/arxiv_2603_03998/SpectralCorrection.lean` | Proofs for Sections 2–4 (Proposition 4.2 / `prop:bound`, Gram optimality, degeneracy, Examples 1–3) |
 | `Papers/arxiv_2603_03998/PoissonQSVT.lean` | Proofs for Sections 5 & 6.4 (1D/2D Poisson spectra, QSVT metrics, perturbations, extension) |
 | `Papers/arxiv_2603_03998/Errata.lean` | Counterexamples and sharp amended theorems for statement discrepancies |
-| `## Formalization Notes` | Collegial notes on statement discrepancies in `arXiv:2603.03998v1` |
+| `## Formalization Notes` | Collegial notes on statement discrepancies in `arXiv:2603.03998v2` |

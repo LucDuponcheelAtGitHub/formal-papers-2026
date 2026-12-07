@@ -27,8 +27,9 @@ through `sec:cov-het`) under standard Lean axioms:
    random slope.
 3. **Kronecker products (`sec:cov-kron`), unstructured covariance (`sec:cov-un`), and
    heteroscedastic independent groups (`sec:cov-het`, `eq:het-lambda`)**: marginal Kronecker
-   proportionality, cellwise `CS(ρ) ⊗ Σ_E` cancellation, unstructured contrasts, and
-   heteroscedastic group loadings.
+   proportionality, cellwise `CS(ρ) ⊗ Σ_E` cancellation
+   (`pearsonCorr_kroneckerCS_same_level`, `pearsonCorr_kroneckerCS_same_treatment`,
+   `pearsonCorr_kroneckerCS_cross`), unstructured contrasts, and heteroscedastic group loadings.
 -/
 
 open MeasureTheory ProbabilityTheory Finset

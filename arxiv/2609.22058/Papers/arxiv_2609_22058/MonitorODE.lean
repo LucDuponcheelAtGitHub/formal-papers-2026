@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Milan Korda, "Lyapunov stability of
-   polynomial vector fields is undecidable", arXiv:2609.22058 (v1),
+   polynomial vector fields is undecidable", arXiv:2609.22058 (v2),
    https://arxiv.org/abs/2609.22058. Original paper copyright (c) 2026 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -30,7 +30,7 @@ import Mathlib.MeasureTheory.Integral.IntervalIntegral.Periodic
 Halting output bounds (`prop:halt`), non-blow-up (`lem:noblowup`), global existence, and
 non-halting trajectory divergence (`prop:nonhalt`) for Section 4 (`\label{sec:monitor}`) of
 Milan Korda, *"Lyapunov stability of polynomial vector fields is undecidable"*
-(`arXiv:2609.22058v1`), under standard Lean axioms.
+(`arXiv:2609.22058v2`), under standard Lean axioms.
 
 ## Main declarations
 
@@ -44,7 +44,7 @@ Milan Korda, *"Lyapunov stability of polynomial vector fields is undecidable"*
 
 ## Source correspondence
 
-- `arnold_arxiv_v2.tex` (`arXiv:2609.22058v1`), Section 4:
+- `arnold_arxiv_v2.tex` (`arXiv:2609.22058v2`), Section 4:
   - `\label{prop:halt}`, `\eqref{eq:robust}`: `integral_monitorOutput_le_of_halting`.
   - `\label{lem:noblowup}`, `\label{prop:nonhalt}`: `bounded_on_Ico_of_forcing_bdd`,
     `exists_globalMonitorSol`, `tendsto_integral_monitorOutput_atTop_of_nonhalt`,

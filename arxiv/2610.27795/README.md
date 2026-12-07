@@ -1,5 +1,7 @@
 # Metrization of the Fell Topology and the Wijsman Topology for the Box Metric on Closed Downward Families
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Formalization in Lean 4 of Shigeaki Yokota, *"Metrization of the Fell Topology and the Wijsman Topology for the Box Metric on Closed Downward Families"* (`arXiv:2610.27795v1`). Every compiled definition, construction, proposition, theorem, corollary, and remark in `pyramid-hyperspace-topology_en.tex` is formalized in `namespace Papers.arxiv_2610_27795` (exported from root module `Papers.arxiv_2610_27795`) strictly under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`), with zero `sorry`s and zero external axioms.
 
 ## Source & Attribution

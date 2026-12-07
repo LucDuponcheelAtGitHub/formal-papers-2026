@@ -268,8 +268,7 @@ def isDegenBase1 (k num den : ℕ) (x : ProfileInput k) (thresh : ℕ)
 theorem isDegenBase1_eq (k num den : ℕ) (x : ProfileInput k) (thresh : ℕ)
     (W_sets : List (List Bool)) :
     isDegenBase1 k num den x thresh W_sets =
-      decide (0 < (largePalettes k num den x thresh W_sets).length) := by
-  unfold isDegenBase1; rfl
+      decide (0 < (largePalettes k num den x thresh W_sets).length) := by rfl
 
 /-- Membership characterization of `largePalettes`. -/
 theorem mem_largePalettes_iff {k num den : ℕ} {x : ProfileInput k} {thresh : ℕ}

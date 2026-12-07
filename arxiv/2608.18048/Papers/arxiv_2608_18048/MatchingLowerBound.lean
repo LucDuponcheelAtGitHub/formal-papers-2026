@@ -2,7 +2,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Pravesh K. Kothari, Andrew D. Lin, "An
    Approximate Cauchy-Schwarz Inequality and Improved Bounds for Sherali-Adams Refutation of
-   Semirandom CSPs", arXiv:2608.18048, https://arxiv.org/abs/2608.18048. Original paper
+   Semirandom CSPs", arXiv:2608.18048v1, https://arxiv.org/abs/2608.18048. Original paper
    copyright (c) 2026 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -48,12 +48,12 @@ $R \to \infty$ and $n / R \to \infty$, in Lean with standard axioms.
 
 ## Source correspondence
 
-- `main.tex` (`arXiv:2608.18048`):
-  - Theorem 1.2 (`\label{thm:sa-lower-bound-main}`, lines 287–290):
+- `main.tex` (`arXiv:2608.18048v1`):
+  - Theorem 1.2 (lines 287–290):
     `sa_cannot_satisfy_cauchy_schwarz_exactly`.
-  - Multiplicative failure and tightness remarks (lines 292, 305, and Remark 2.4, lines 386–388):
+  - Multiplicative failure and tightness remarks (lines 292, 305, and Remark 2.3, lines 386–388):
     `no_multiplicative_approx_cauchy_schwarz`, `sa_approx_cs_tight_sandwich`.
-  - Theorem 2.3 (`\label{thm:sa-matching-lower-bound}`, lines 379–402):
+  - Theorem 2.2 (lines 379–402):
     `exists_local_pseudoDist_linearSumPoly_lower_bound_explicit`, `sa_matching_lower_bound`.
 -/
 

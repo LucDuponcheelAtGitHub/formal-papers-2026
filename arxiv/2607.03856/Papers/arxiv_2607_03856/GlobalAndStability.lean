@@ -36,9 +36,9 @@ $\mathrm{N}(C_6, G) \ge R(n)$.
 * `Papers.arxiv_2607_03856.exists_sum_non_three_fat_chargedCount_le`: combined upper bound
   $C_K \rho n^3 + C_K n^{5/2} + C_{K,\rho} n^2$ on six-cycles charged to triples that are not
   $3$-fat.
-* `exists_copyCount_cycleGraph_six_le_global`: Lemma 2.10, proving $\mathrm{N}(C_6, G) \le n^3 +
-  C_K \rho n^3 + C_K n^{5/2} +
-  C_{K,\rho} n^2$ for sufficiently large $n$-vertex $C_8$-free graphs.
+* `Papers.arxiv_2607_03856.exists_copyCount_cycleGraph_six_le_global`: Lemma 2.10, proving
+  $\mathrm{N}(C_6, G) \le n^3 + C_K \rho n^3 + C_K n^{5/2} + C_{K,\rho} n^2$ for sufficiently
+  large $n$-vertex $C_8$-free graphs, with $C_K$ independent of $\rho$.
 * `Papers.arxiv_2607_03856.eventually_generalizedExtremalNumber_cycleGraph_six_eight_le`,
   `Papers.arxiv_2607_03856.tendsto_generalizedExtremalNumber_cycleGraph_six_eight_div_cube`:
   the asymptotic relation $\mathrm{ex}(n, C_6, C_8) = (1 + o(1)) n^3$.
@@ -202,25 +202,30 @@ theorem exists_sum_non_three_fat_chargedCount_le.{u} {K : ℕ} (hK : 10 ≤ K) :
       (36 + 3 * ((K : ℝ) + 1) + C₀) * ρ * n ^ 3 = C_K * ρ * n ^ 3 := rfl
   linarith [show (C₁ + C₂) * n ^ 2 = C₁ * n ^ 2 + C₂ * n ^ 2 by ring]
 
-/-- **Lemma 2.10 (`lem:global`)**: for every $K \ge 10$ and $0 < \rho \le 1$, there exist
-$C_K > 0$ (depending only on $K$), $C_{K,\rho} > 0$, and $N_\rho \in \mathbb{N}$ such that every
-finite linearly ordered $C_8$-free graph $G$ on $n \ge N_\rho$ vertices satisfies
+/-- **Lemma 2.10 (`lem:global`)**: for every $K \ge 10$, there exists $C_K > 0$ (depending only on
+$K$) such that for every $0 < \rho \le 1$, there exist $C_{K,\rho} > 0$ and $N_\rho \in \mathbb{N}$
+such that every finite $C_8$-free graph $G$ on $n \ge N_\rho$ vertices satisfies
 $\mathrm{N}(C_6, G) \le n^3 + C_K \rho n^3 + C_K n^{5/2} + C_{K,\rho} n^2$. -/
-theorem exists_copyCount_cycleGraph_six_le_global.{u} {K : ℕ} (hK : 10 ≤ K)
-    {ρ : ℝ} (hρ_pos : 0 < ρ) (hρ_le : ρ ≤ 1) :
-    ∃ C_K : ℝ, 0 < C_K ∧ ∃ C_Kρ : ℝ, 0 < C_Kρ ∧ ∃ N_ρ : ℕ,
-      ∀ {V : Type u} [Fintype V] [LinearOrder V] (G : SimpleGraph V) [DecidableRel G.Adj],
-        N_ρ ≤ Fintype.card V →
-        (cycleGraph 8).Free G →
-        (G.copyCount (cycleGraph 6) : ℝ) ≤
-          (Fintype.card V : ℝ) ^ 3 +
-          C_K * ρ * (Fintype.card V : ℝ) ^ 3 +
-          C_K * (Fintype.card V : ℝ) ^ ((5 : ℝ) / 2) +
-          C_Kρ * (Fintype.card V : ℝ) ^ 2 := by
+theorem exists_copyCount_cycleGraph_six_le_global.{u} {K : ℕ} (hK : 10 ≤ K) :
+    ∃ C_K : ℝ, 0 < C_K ∧
+      ∀ {ρ : ℝ}, 0 < ρ → ρ ≤ 1 →
+        ∃ C_Kρ : ℝ, 0 < C_Kρ ∧ ∃ N_ρ : ℕ,
+          ∀ {V : Type u} [Fintype V] (G : SimpleGraph V),
+            N_ρ ≤ Fintype.card V →
+            (cycleGraph 8).Free G →
+            (G.copyCount (cycleGraph 6) : ℝ) ≤
+              (Fintype.card V : ℝ) ^ 3 +
+              C_K * ρ * (Fintype.card V : ℝ) ^ 3 +
+              C_K * (Fintype.card V : ℝ) ^ ((5 : ℝ) / 2) +
+              C_Kρ * (Fintype.card V : ℝ) ^ 2 := by
   obtain ⟨C_K, hC_K_pos, hnon3⟩ := exists_sum_non_three_fat_chargedCount_le.{u} hK
+  refine ⟨C_K, hC_K_pos, fun {ρ} hρ_pos hρ_le ↦ ?_⟩
   obtain ⟨C_Kρ₁, hC_Kρ₁_pos, hnon3_ρ⟩ := hnon3 hρ_pos hρ_le
   obtain ⟨C₃, hC₃_pos, N_ρ, hthree⟩ := exists_sum_three_fat_chargedCount_le.{u} hρ_pos
-  refine ⟨C_K, hC_K_pos, C₃ + C_Kρ₁, by positivity, N_ρ, fun {V} _ _ G _ hN hfree ↦ ?_⟩
+  refine ⟨C₃ + C_Kρ₁, by positivity, N_ρ, fun {V} _ G hN hfree ↦ ?_⟩
+  classical
+  let _ : LinearOrder V :=
+    LinearOrder.lift' (Fintype.equivFin V) (Fintype.equivFin V).injective
   let n : ℝ := Fintype.card V
   let L : ℝ := ρ * n
   rw [sum_chargedCount_eq_three_fat_add_non_three_fat G L]
@@ -259,8 +264,8 @@ theorem eventually_generalizedExtremalNumber_cycleGraph_six_eight_le {ε : ℝ} 
     ∀ᶠ n : ℕ in Filter.atTop,
       (SimpleGraph.generalizedExtremalNumber n (cycleGraph 6) (cycleGraph 8) : ℝ) ≤
         (1 + ε) * (n : ℝ) ^ 3 := by
-  obtain ⟨C_K, hC_K_pos, hnon3⟩ :=
-    exists_sum_non_three_fat_chargedCount_le.{0} (by decide : 10 ≤ 10)
+  obtain ⟨C_K, hC_K_pos, hglob⟩ :=
+    exists_copyCount_cycleGraph_six_le_global.{0} (by decide : 10 ≤ 10)
   let ρ : ℝ := min 1 (ε / (3 * C_K))
   have hρ_pos : 0 < ρ := lt_min zero_lt_one (by positivity)
   have hρ_le : ρ ≤ 1 := min_le_left _ _
@@ -268,12 +273,11 @@ theorem eventually_generalizedExtremalNumber_cycleGraph_six_eight_le {ε : ℝ} 
     have hle : ρ ≤ ε / (3 * C_K) := min_le_right _ _
     calc C_K * ρ ≤ C_K * (ε / (3 * C_K)) := mul_le_mul_of_nonneg_left hle hC_K_pos.le
       _ = ε / 3 := by field_simp [hC_K_pos.ne']
-  obtain ⟨C_Kρ, hC_Kρ_pos, hnon3_ρ⟩ := hnon3 hρ_pos hρ_le
-  obtain ⟨C₃, hC₃_pos, N_ρ, hthree⟩ := exists_sum_three_fat_chargedCount_le.{0} hρ_pos
+  obtain ⟨C_Kρ, hC_Kρ_pos, N_ρ, hglob_ρ⟩ := hglob hρ_pos hρ_le
   let c : ℝ := ε / (3 * C_K)
   have hc_pos : 0 < c := by dsimp [c]; positivity
   let N₁ : ℕ := Nat.ceil (1 / c ^ 2) + 1
-  let N₂ : ℕ := Nat.ceil (3 * (C₃ + C_Kρ) / ε) + 1
+  let N₂ : ℕ := Nat.ceil (3 * C_Kρ / ε) + 1
   filter_upwards [eventually_ge_atTop (max (max N_ρ N₁) (max N₂ 1))] with n hn
   have hN_ρ : N_ρ ≤ n := (le_max_left _ _).trans ((le_max_left _ _).trans hn)
   have hN₁ : N₁ ≤ n := (le_max_right _ _).trans ((le_max_left _ _).trans hn)
@@ -281,29 +285,26 @@ theorem eventually_generalizedExtremalNumber_cycleGraph_six_eight_le {ε : ℝ} 
   have h1 : 1 ≤ n := (le_max_right _ _).trans ((le_max_right _ _).trans hn)
   have hx_ge1 : 1 / c ^ 2 ≤ (n : ℝ) :=
     (Nat.le_ceil _).trans (by exact_mod_cast (by omega : Nat.ceil (1 / c ^ 2) ≤ n))
-  have hx_ge2 : 3 * (C₃ + C_Kρ) / ε ≤ (n : ℝ) :=
-    (Nat.le_ceil _).trans (by exact_mod_cast (by omega : Nat.ceil (3 * (C₃ + C_Kρ) / ε) ≤ n))
+  have hx_ge2 : 3 * C_Kρ / ε ≤ (n : ℝ) :=
+    (Nat.le_ceil _).trans (by exact_mod_cast (by omega : Nat.ceil (3 * C_Kρ / ε) ≤ n))
   have h52 : C_K * (n : ℝ) ^ ((5 : ℝ) / 2) ≤ (ε / 3) * (n : ℝ) ^ 3 := by
     calc C_K * (n : ℝ) ^ ((5 : ℝ) / 2)
         ≤ C_K * (c * (n : ℝ) ^ 3) :=
           mul_le_mul_of_nonneg_left (rpow_five_halves_le_mul_cube hc_pos hx_ge1) hC_K_pos.le
       _ = (ε / 3) * (n : ℝ) ^ 3 := by dsimp [c]; field_simp [hC_K_pos.ne']
-  have h2 : (C₃ + C_Kρ) * (n : ℝ) ^ 2 ≤ (ε / 3) * (n : ℝ) ^ 3 := by
-    have hmul : 3 * (C₃ + C_Kρ) ≤ (n : ℝ) * ε := (div_le_iff₀ hε).mp hx_ge2
+  have h2 : C_Kρ * (n : ℝ) ^ 2 ≤ (ε / 3) * (n : ℝ) ^ 3 := by
+    have hmul : 3 * C_Kρ ≤ (n : ℝ) * ε := (div_le_iff₀ hε).mp hx_ge2
     have hmul2 := mul_le_mul_of_nonneg_right hmul (sq_nonneg (n : ℝ))
     linarith [show ((n : ℝ) * ε) * (n : ℝ) ^ 2 = 3 * ((ε / 3) * (n : ℝ) ^ 3) by ring,
-      show 3 * (C₃ + C_Kρ) * (n : ℝ) ^ 2 = 3 * ((C₃ + C_Kρ) * (n : ℝ) ^ 2) by ring]
+      show 3 * C_Kρ * (n : ℝ) ^ 2 = 3 * (C_Kρ * (n : ℝ) ^ 2) by ring]
   have hcopy_all : ∀ G : SimpleGraph (Fin n), (cycleGraph 8).Free G →
       (G.copyCount (cycleGraph 6) : ℝ) ≤ (1 + ε) * (n : ℝ) ^ 3 := by
     intro G hfree
-    classical
-    rw [sum_chargedCount_eq_three_fat_add_non_three_fat G (ρ * Fintype.card (Fin n))]
-    have h3 := hthree G (by simpa using hN_ρ) hfree
-    have hrest := hnon3_ρ G hfree
-    simp only [Fintype.card_fin] at h3 hrest ⊢
+    have hgb := hglob_ρ G (by simpa using hN_ρ) hfree
+    simp only [Fintype.card_fin] at hgb
     have hρx3 : C_K * ρ * (n : ℝ) ^ 3 ≤ (ε / 3) * (n : ℝ) ^ 3 :=
       mul_le_mul_of_nonneg_right hCρ_bound (by positivity)
-    linarith [show (C₃ + C_Kρ) * (n : ℝ) ^ 2 = C₃ * (n : ℝ) ^ 2 + C_Kρ * (n : ℝ) ^ 2 by ring]
+    linarith
   have hB0 : 0 ≤ (1 + ε) * (n : ℝ) ^ 3 := by positivity
   have hex_nat :
       SimpleGraph.generalizedExtremalNumber n (cycleGraph 6) (cycleGraph 8) ≤

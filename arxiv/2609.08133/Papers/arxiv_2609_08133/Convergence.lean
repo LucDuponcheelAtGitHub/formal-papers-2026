@@ -2,8 +2,8 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Behrooz Tahmasebi, Melanie Weber, "Sparse
-   Data Augmentation for Optimization with Provable Guarantees", arXiv:2609.08133 (v1),
-   https://arxiv.org/abs/2609.08133v1. Original paper copyright (c) 2026 the author(s), licensed
+   Data Augmentation for Optimization with Provable Guarantees", arXiv:2609.08133 (v2),
+   https://arxiv.org/abs/2609.08133v2. Original paper copyright (c) 2026 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
    statements and proofs translated and formalized in Lean 4; no endorsement by the original
@@ -30,7 +30,7 @@ parameter domains), the main high-probability stationarity convergence theorem a
 complexity corollary for one-shot sparse gradient descent, a genuine-carrier proper-subset
 trajectory-exit counterexample, and a concrete `S_3` intended-domain joint non-vacuity witness for
 Behrooz Tahmasebi and Melanie Weber, *"Sparse Data Augmentation for Optimization with Provable
-Guarantees"*, `arXiv:2609.08133v1` (2026), proved under standard Lean axioms.
+Guarantees"*, `arXiv:2609.08133v2` (2026), proved under standard Lean axioms.
 
 ## Main declarations
 
@@ -49,7 +49,7 @@ Guarantees"*, `arXiv:2609.08133v1` (2026), proved under standard Lean axioms.
 
 ## Source correspondence
 
-From `main.tex` (`arXiv:2609.08133v1`):
+From `main.tex` (`arXiv:2609.08133v2`):
 * Uniform smoothness and quadratic descent upper bounds:
   `sparseAugmentedRisk_descent`, `fullAugmentedRisk_descent`, `sparseAugmentedRisk_descent_convex`,
   `fullAugmentedRisk_descent_convex`.
@@ -65,7 +65,7 @@ From `main.tex` (`arXiv:2609.08133v1`):
 
 ## Formalization Notes
 
-In `arXiv:2609.08133v1`, Assumption 3.4 bounds the domain-restricted
+In `arXiv:2609.08133v2`, Assumption 3.4 bounds the domain-restricted
 initial optimality gap `R_n^S(θ₀) - inf_{θ ∈ Θ} R_n^S(θ) ≤ Δ` over `Θ ⊆ ℝ^p`, whereas the
 unprojected gradient descent iterates `θ_{t+1} = θ_t - η_t ∇ R_n^S(θ_t)` are analyzed in Appendix
 B.8 via the unconstrained infimum `inf_θ R_n^S(θ)`. When `Θ` is a proper subset without trajectory

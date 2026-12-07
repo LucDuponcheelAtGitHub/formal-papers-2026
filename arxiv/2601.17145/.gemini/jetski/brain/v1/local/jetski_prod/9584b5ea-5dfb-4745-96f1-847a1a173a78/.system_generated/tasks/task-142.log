@@ -1,8 +1,0 @@
-✖ [8436/8446] Building Papers.arxiv_2601_17145.SchattenRandomization (6.0s)
-trace: .> LEAN_PATH=/paperlib/.lake/packages/Cli/.lake/build/lib/lean:/paperlib/.lake/packages/batteries/.lake/build/lib/lean:/paperlib/.lake/packages/Qq/.lake/build/lib/lean:/paperlib/.lake/packages/aesop/.lake/build/lib/lean:/paperlib/.lake/packages/proofwidgets/.lake/build/lib/lean:/paperlib/.lake/packages/importGraph/.lake/build/lib/lean:/paperlib/.lake/packages/LeanSearchClient/.lake/build/lib/lean:/paperlib/.lake/packages/plausible/.lake/build/lib/lean:/paperlib/.lake/packages/mathlib/.lake/build/lib/lean:/paperlib/.lake/packages/TauCeti/.lake/build/lib/lean:/paperlib/.lake/packages/cslib/.lake/build/lib/lean:/paperlib/.lake/packages/cslib-frontier/.lake/build/lib/lean:/paperlib/.lake/build/lib/lean:/work/paper/.lake/build/lib/lean /opt/elan/toolchains/leanprover--lean4---v4.36.0/bin/lean /work/paper/Papers/arxiv_2601_17145/SchattenRandomization.lean -o /work/paper/.lake/build/lib/lean/Papers/arxiv_2601_17145/SchattenRandomization.olean -i /work/paper/.lake/build/lib/lean/Papers/arxiv_2601_17145/SchattenRandomization.ilean -c /work/paper/.lake/build/ir/Papers/arxiv_2601_17145/SchattenRandomization.c --setup /work/paper/.lake/build/ir/Papers/arxiv_2601_17145/SchattenRandomization.setup.json --json
-error: Papers/arxiv_2601_17145/SchattenRandomization.lean:151:100: This line exceeds the 100 character limit, please shorten it!
-
-Note: This linter can be disabled with `set_option linter.style.longLine false`
-Some required targets logged failures:
-- Papers.arxiv_2601_17145.SchattenRandomization
-error: build failed

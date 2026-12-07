@@ -625,44 +625,86 @@ global perturbed homoclinic orbits at Figure 3 super-threshold amplitude `A = 6`
 theorem table1_melnikov_transport_nonvacuity :
     Dynamics.aperiodicMelnikov (canonicalHomoclinic 1 (3 / 2))
         (kpoGatePerturbation 1 (1 / 10) 6 (3 / 10)) 0 = -(3 / 2) ∧
-      (∃ (ε₁ r₀ C C_dec α : ℝ), 0 < ε₁ ∧ 0 < r₀ ∧ 0 < C ∧ 0 < C_dec ∧ 0 < α ∧
+      (∃ ε₁ > 0, ∃ r₀ > 0, ∃ C > 0, ∃ C_dec > 0, ∃ α > 0,
         ∃ (γ_ε : ℝ → ℝ → ℝ × ℝ) (d_u d_s : ℝ → ℝ → ℝ), ∀ ε ∈ Set.Ioo 0 ε₁,
           Dynamics.IsPerturbedHyperbolicSaddle
-            (TauCeti.stdSymplecticForm.hamiltonianVectorField (effectiveHamiltonian 0 1 (3 / 2)))
+            (TauCeti.stdSymplecticForm.hamiltonianVectorField
+              (effectiveHamiltonian 0 1 (3 / 2)))
             (kpoGatePerturbation 1 (1 / 10) (1 / 10) (3 / 10)) (0, 0) r₀ C ε (γ_ε ε) ∧
+          (∀ t₀ : ℝ, Dynamics.IsPrimaryUnstableCrossing
+            (TauCeti.stdSymplecticForm.hamiltonianVectorField
+              (effectiveHamiltonian 0 1 (3 / 2)))
+            (kpoGatePerturbation 1 (1 / 10) (1 / 10) (3 / 10)) (canonicalHomoclinic 1 (3 / 2))
+            (Dynamics.normalCrossSectionDir
+              (TauCeti.stdSymplecticForm.hamiltonianVectorField
+                (effectiveHamiltonian 0 1 (3 / 2)))
+              (canonicalHomoclinic 1 (3 / 2)))
+            (γ_ε ε) r₀ C_dec α ε t₀ (d_u ε t₀)) ∧
+          (∀ t₀ : ℝ, Dynamics.IsPrimaryStableCrossing
+            (TauCeti.stdSymplecticForm.hamiltonianVectorField
+              (effectiveHamiltonian 0 1 (3 / 2)))
+            (kpoGatePerturbation 1 (1 / 10) (1 / 10) (3 / 10)) (canonicalHomoclinic 1 (3 / 2))
+            (Dynamics.normalCrossSectionDir
+              (TauCeti.stdSymplecticForm.hamiltonianVectorField
+                (effectiveHamiltonian 0 1 (3 / 2)))
+              (canonicalHomoclinic 1 (3 / 2)))
+            (γ_ε ε) r₀ C_dec α ε t₀ (d_s ε t₀)) ∧
           (∀ t₀ : ℝ, d_u ε t₀ < d_s ε t₀ ∧ d_u ε t₀ ≠ d_s ε t₀)) ∧
       (∃ t₁ ∈ Set.Ioo 0 (melnikovPeakTime 1 (3 / 2) (3 / 10)),
         ∃ t₂ ∈ Set.Ioi (melnikovPeakTime 1 (3 / 2) (3 / 10)),
-          ∃ (ε₁ r₀ C C_dec α C_t : ℝ),
-            0 < ε₁ ∧ 0 < r₀ ∧ 0 < C ∧ 0 < C_dec ∧ 0 < α ∧ 0 < C_t ∧
-            ∃ (γ_ε : ℝ → ℝ → ℝ × ℝ) (d_u d_s : ℝ → ℝ → ℝ), ∀ ε ∈ Set.Ioo 0 ε₁,
-              Dynamics.IsPerturbedHyperbolicSaddle
-                (TauCeti.stdSymplecticForm.hamiltonianVectorField
-                  (effectiveHamiltonian 0 1 (3 / 2)))
-                (kpoGatePerturbation 1 (1 / 10) 6 (3 / 10)) (0, 0) r₀ C ε (γ_ε ε) ∧
-              ∃ t_ε₁ ∈ Set.Ioo 0 (melnikovPeakTime 1 (3 / 2) (3 / 10)),
-                ∃ t_ε₂ ∈ Set.Ioi (melnikovPeakTime 1 (3 / 2) (3 / 10)),
-                  t_ε₁ < t_ε₂ ∧ d_u ε t_ε₁ = d_s ε t_ε₁ ∧ d_u ε t_ε₂ = d_s ε t_ε₂) := by
+          Dynamics.aperiodicMelnikov (canonicalHomoclinic 1 (3 / 2))
+              (kpoGatePerturbation 1 (1 / 10) 6 (3 / 10)) t₁ = 0 ∧
+            Dynamics.aperiodicMelnikov (canonicalHomoclinic 1 (3 / 2))
+              (kpoGatePerturbation 1 (1 / 10) 6 (3 / 10)) t₂ = 0 ∧
+            ∃ ε₁ > 0, ∃ r₀ > 0, ∃ C > 0, ∃ C_dec > 0, ∃ α > 0, ∃ C_t > 0,
+              ∃ (γ_ε : ℝ → ℝ → ℝ × ℝ) (d_u d_s : ℝ → ℝ → ℝ), ∀ ε ∈ Set.Ioo 0 ε₁,
+                Dynamics.IsPerturbedHyperbolicSaddle
+                  (TauCeti.stdSymplecticForm.hamiltonianVectorField
+                    (effectiveHamiltonian 0 1 (3 / 2)))
+                  (kpoGatePerturbation 1 (1 / 10) 6 (3 / 10)) (0, 0) r₀ C ε (γ_ε ε) ∧
+                ∃ t_ε₁ ∈ Set.Ioo 0 (melnikovPeakTime 1 (3 / 2) (3 / 10)),
+                  ∃ t_ε₂ ∈ Set.Ioi (melnikovPeakTime 1 (3 / 2) (3 / 10)),
+                    t_ε₁ < t_ε₂ ∧ |t_ε₁ - t₁| ≤ C_t * ε ∧ |t_ε₂ - t₂| ≤ C_t * ε ∧
+                    d_u ε t_ε₁ = d_s ε t_ε₁ ∧ d_u ε t_ε₂ = d_s ε t_ε₂ ∧
+                    deriv (fun τ ↦ d_u ε τ - d_s ε τ) t_ε₁ ≠ 0 ∧
+                    deriv (fun τ ↦ d_u ε τ - d_s ε τ) t_ε₂ ≠ 0 ∧
+                    (∃ ψ₁ : ℝ → ℝ × ℝ,
+                      (∀ t : ℝ, HasDerivAt ψ₁
+                        (TauCeti.stdSymplecticForm.hamiltonianVectorField
+                          (effectiveHamiltonian 0 1 (3 / 2)) (ψ₁ t) +
+                          ε • kpoGatePerturbation 1 (1 / 10) 6 (3 / 10) t (ψ₁ t)) t) ∧
+                      ψ₁ t_ε₁ = canonicalHomoclinic 1 (3 / 2) 0 +
+                        d_u ε t_ε₁ • Dynamics.normalCrossSectionDir
+                          (TauCeti.stdSymplecticForm.hamiltonianVectorField
+                            (effectiveHamiltonian 0 1 (3 / 2)))
+                          (canonicalHomoclinic 1 (3 / 2)) ∧
+                      (∀ t : ℝ, ‖ψ₁ t - canonicalHomoclinic 1 (3 / 2) (t - t_ε₁)‖ ≤ r₀) ∧
+                      (∀ t ≤ t_ε₁, ‖ψ₁ t - γ_ε ε t‖ ≤ C_dec * Real.exp (α * (t - t_ε₁))) ∧
+                      (∀ t ≥ t_ε₁, ‖ψ₁ t - γ_ε ε t‖ ≤ C_dec * Real.exp (-α * (t - t_ε₁)))) ∧
+                    (∃ ψ₂ : ℝ → ℝ × ℝ,
+                      (∀ t : ℝ, HasDerivAt ψ₂
+                        (TauCeti.stdSymplecticForm.hamiltonianVectorField
+                          (effectiveHamiltonian 0 1 (3 / 2)) (ψ₂ t) +
+                          ε • kpoGatePerturbation 1 (1 / 10) 6 (3 / 10) t (ψ₂ t)) t) ∧
+                      ψ₂ t_ε₂ = canonicalHomoclinic 1 (3 / 2) 0 +
+                        d_u ε t_ε₂ • Dynamics.normalCrossSectionDir
+                          (TauCeti.stdSymplecticForm.hamiltonianVectorField
+                            (effectiveHamiltonian 0 1 (3 / 2)))
+                          (canonicalHomoclinic 1 (3 / 2)) ∧
+                      (∀ t : ℝ, ‖ψ₂ t - canonicalHomoclinic 1 (3 / 2) (t - t_ε₂)‖ ≤ r₀) ∧
+                      (∀ t ≤ t_ε₂, ‖ψ₂ t - γ_ε ε t‖ ≤ C_dec * Real.exp (α * (t - t_ε₂))) ∧
+                      (∀ t ≥ t_ε₂, ‖ψ₂ t - γ_ε ε t‖ ≤ C_dec * Real.exp (-α * (t - t_ε₂))))) := by
   have heval0 : Dynamics.aperiodicMelnikov (canonicalHomoclinic 1 (3 / 2))
       (kpoGatePerturbation 1 (1 / 10) 6 (3 / 10)) 0 = -(3 / 2) := by
     rw [aperiodicMelnikov_canonical_eval_zero 1 (1 / 10) 6 one_pos
       (by norm_num : (0 : ℝ) < 3 / 2) (by norm_num), canonicalLobeArea_def]
     norm_num
   have ⟨hA_lo, hA_hi⟩ := table1_criticalAmplitude_bounds
-  obtain ⟨εs, hεs, rs, hrs, Cs, hCs, Cds, hCds, αs, hαs, γs, dus, dss, hsep⟩ :=
+  exact ⟨heval0,
     kpo_gate_separated_of_lt_critical (1 / 10) one_pos (by norm_num) (by norm_num) one_pos
-      (by norm_num) hA_lo
-  obtain ⟨t₁, ht₁, t₂, ht₂, _, _, εt, hεt, rt, hrt, Ct, hCt, Cdt, hCdt, αt, hαt, Ctt, hCtt,
-      γt, dut, dst, htr⟩ :=
+      (by norm_num) hA_lo,
     kpo_gate_two_transversal_crossings_of_gt_critical (1 / 10) one_pos (by norm_num)
-      (by norm_num) one_pos hA_hi
-  refine ⟨heval0,
-    ⟨εs, rs, Cs, Cds, αs, hεs, hrs, hCs, hCds, hαs, γs, dus, dss, fun ε hε ↦ ?_⟩,
-    ⟨t₁, ht₁, t₂, ht₂, εt, rt, Ct, Cdt, αt, Ctt, hεt, hrt, hCt, hCdt, hαt, hCtt,
-      γt, dut, dst, fun ε hε ↦ ?_⟩⟩
-  · exact ⟨(hsep ε hε).1, (hsep ε hε).2.2.2⟩
-  · obtain ⟨hsad, t_ε₁, htε₁, t_ε₂, htε₂, hlt, _, _, hdeq₁, hdeq₂, _⟩ := htr ε hε
-    exact ⟨hsad, t_ε₁, htε₁, t_ε₂, htε₂, hlt, hdeq₁, hdeq₂⟩
+      (by norm_num) one_pos hA_hi⟩
 
 end MelnikovWitnesses
 

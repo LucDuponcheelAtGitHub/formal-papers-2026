@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
 Adapted (AI-generated Lean 4 formalization) from: Zak Sattar, "Geometric desingularisation of
-the sharp-to-smooth travelling wave transition", arXiv:2608.23489 (v1),
+the sharp-to-smooth travelling wave transition", arXiv:2608.23489 (v2),
 https://arxiv.org/abs/2608.23489. Original paper copyright (c) 2026 Zak Sattar, licensed under
 CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
 Section 5 of https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -26,7 +26,7 @@ $c = c_{\min} = \frac{1}{\sqrt{1+n}}$) sharp travelling-front solutions, their p
 heteroclinic orbits, the $n = 1$ vs. $n \ge 2$ leading-edge regularity dichotomy, and the
 non-existence of globally differentiable monotone fronts at $c = c_{\min}$ for the degenerate
 Fisher–KPP equation $u_t = (u^n u_x)_x + u(1 - u^n)$ from Zak Sattar, *Geometric desingularisation
-of the sharp-to-smooth travelling wave transition* (`arXiv:2608.23489v1`, Sections 1–2).
+of the sharp-to-smooth travelling wave transition* (`arXiv:2608.23489v2`, Sections 1–2).
 
 ## Main declarations
 
@@ -81,7 +81,7 @@ of the sharp-to-smooth travelling wave transition* (`arXiv:2608.23489v1`, Sectio
 
 ## Formalization Notes
 
-Statement note on Theorem 1 (`arXiv:2608.23489v1`, line 133): Theorem 1 writes
+Statement note on Theorem 1 (`arXiv:2608.23489v2`, line 133): Theorem 1 writes
 $\varepsilon \in [0, \varepsilon_0)$ for the speed range $c = \frac{1}{\sqrt{1+n}} + \varepsilon$
 admitting smooth monotone travelling-front solutions, whereas Remark 3 (lines 170–180) explains
 that at $\varepsilon = 0$ ($c = c_{\min}$) the front meets $U = 0$ at a finite interface with a

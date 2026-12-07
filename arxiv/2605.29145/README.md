@@ -1,5 +1,7 @@
 # On the Solvability of the Discrete Nonlinear Schrödinger Equation with Subcubic Potential
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 This directory contains a complete Lean 4 formalization of the preprint:
 
 > Daniel Maroncelli, *"On the solvability of the discrete nonlinear Schrödinger equation with subcubic potential"*, `arXiv:2605.29145v1` (2026).

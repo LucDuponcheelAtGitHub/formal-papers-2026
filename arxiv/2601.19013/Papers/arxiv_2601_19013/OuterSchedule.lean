@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work): Adapted (AI-generated Lean 4 formalization) from:
 Zeyi Xu and Long Chen, "Adaptive Accelerated Gradient Descent Methods for Convex Optimization",
-arXiv:2601.19013 (2026-02-08), https://arxiv.org/abs/2601.19013. Original paper copyright (c) 2026
+arXiv:2601.19013v2 (2026-02-08), https://arxiv.org/abs/2601.19013. Original paper copyright (c) 2026
 Zeyi Xu and Long Chen, licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/),
 provided without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
 Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
@@ -20,7 +20,7 @@ import Mathlib.Analysis.SpecialFunctions.Log.Deriv
 This module develops the discrete perturbed contraction algebra and outer-stage parameter-halving
 complexity bounds shared by smooth and composite adaptive accelerated gradient descent (`A²GD`) in
 Section 3 and Appendices B–C of Zeyi Xu and Long Chen, *Adaptive Accelerated Gradient Descent
-Methods for Convex Optimization* (`arXiv:2601.19013`).
+Methods for Convex Optimization* (`arXiv:2601.19013v2`).
 
 ## Main declarations
 
@@ -46,13 +46,13 @@ Methods for Convex Optimization* (`arXiv:2601.19013`).
 
 ## Source correspondence
 
-- `section_HNAG.tex` lines 183–186, Algorithm 1 (`\label{alg:adaptiveHNAG}`, lines 255–257),
-  and Theorem 3.2 (`\label{thm:conv-ex1-ode-NAG}`, lines 288–300): `stageEps`, `stageBudget`,
+- `section_HNAG.tex` lines 183–186, Algorithm 1 (lines 255–257),
+  and Theorem 3.2 (lines 288–300): `stageEps`, `stageBudget`,
   `stageConst`, `stageEps_le_inv_sq_of_sum_le`, `multistage_energy_bound_normalized`,
   `multistage_energy_bound_unit_normalized`, `multistage_energy_bound_paper_trigger`,
   `exists_stage_le_tol_and_steps_le_sqrt`, `inv_one_add_sqrt_pow_le_tol`.
 - `appendix_AGD_identity.tex` Appendix B single-inner-stage lemma
-  (`\label{lem:single_inner_iter_conv}`, lines 108–175) and Proof of Theorem 3.2 (lines 178–214):
+  (Lemma 4.4, lines 108–175) and Proof of Theorem 3.2 (lines 178–214):
   `cumPerturbFrom`, `le_pow_mul_add_const_of_cumPerturbFrom_nonpos`,
   `le_pow_mul_of_cumPerturbFrom_nonpos`, `exists_terminal_stage_of_pos`,
   `inv_one_add_sqrt_pow_le_tol`.

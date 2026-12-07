@@ -17,7 +17,8 @@ public import Mathlib.Probability.Kernel.Basic
 # Parametric Transition Kernel with Discontinuous Ergodic Regime: Kernel Definition
 
 Defines the parametric integer-valued Markov transition kernel `paramEscapeKernel θ` (`θ : ℝ`) on
-`ℤ` from Section 1 (`\label{prop:no-continuity}`) of `arXiv:2610.04069v1`:
+`ℤ` from Section 1 (Proposition 1.1, `prop:no-continuity`, `sec-introduction.tex:136-153`) of
+`arXiv:2610.04069v1`:
 
 * At state `0`: `P_θ(-1 | 0) = P_θ(1 | 0) = 1 / 4` and `P_θ(0 | 0) = 1 / 2`.
 * At every nonzero state `x ≠ 0`:

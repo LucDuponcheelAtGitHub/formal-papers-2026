@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Miryam Mi-Ying Huang, Chung-Wei Lee, Max
    Raffel, Er-Cheng Tang, "Attribute-based Undetectable Watermarking for Generative AI Models",
-   arXiv:2608.03174, https://arxiv.org/abs/2608.03174. Original paper copyright (c) 2026 the
+   arXiv:2608.03174v1, https://arxiv.org/abs/2608.03174. Original paper copyright (c) 2026 the
    author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided
    without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
    Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
@@ -37,8 +37,8 @@ Defines the logged watermark generation environments `env0Logged` (`Env`), `envC
 returning `α` and an arbitrary polynomial-time post-check `post` over the adversary's output and
 the `(out, x)` generation log.
 
-Proves the first two computational hops of Lemma 16 (`main.tex:862–909`) in this general logged
-form so they serve both Lemma 16 (`Undetectability.lean`) and the `E_flip` bound in Lemma 15
+Proves the first two computational hops of Lemma 17 (`main.tex:862–909`) in this general logged
+form so they serve both Lemma 17 (`Undetectability.lean`) and the `E_flip` bound in Lemma 16
 (`AdaptiveRobustness.lean`):
 
 * Hop 1 (`env0_to_env1_logged`): `Env → Env₁` via multi-challenge adaptive CPRF security
@@ -107,7 +107,14 @@ theorem eval_env0Logged (K : ConstructionComponents encSym) (f : ℕ → List Bo
             (OracleComp.sumHandler (fun j => StateT.lift (ProbComp.unifFin j))
               (K.loggedGenHandler κ msk)) (adv κ dk)).run [])).bind fun p =>
             PMF.pure (post κ dk p.1 p.2) := by
-  simp [env0Logged, pmf_norm, PMF.map, Function.comp_def]
+  change ProbComp.eval (do
+    let msk ← K.cprf.gen κ
+    let dk ← K.cprf.constrain κ msk (f κ)
+    let (outStar, log) ← (OracleComp.interpret
+      (OracleComp.sumHandler (fun j => StateT.lift (ProbComp.unifFin j))
+        (K.loggedGenHandler κ msk)) (adv κ dk)).run []
+    return post κ dk outStar log) = _
+  simp [pmf_norm, PMF.map, Function.comp_def]
 
 /-- Cached unauthorized-seed generation handler: authorized attributes use `PRG(CPRF.Eval(msk, x))`,
 while distinct unauthorized attributes lazily sample and cache a PRC key-generation seed `w` from
@@ -194,7 +201,14 @@ theorem eval_envCachedLogged (K : ConstructionComponents encSym)
               (envCachedHandler K κ msk (f κ) (seedSource κ)))
             (adv κ dk)).run ([], []))).bind fun p =>
             PMF.pure (post κ dk p.1 p.2.2) := by
-  simp [envCachedLogged, pmf_norm, PMF.map, Function.comp_def]
+  change ProbComp.eval (do
+    let msk ← K.cprf.gen κ
+    let dk ← K.cprf.constrain κ msk (f κ)
+    let (outStar, (_, log)) ← (OracleComp.interpret
+      (OracleComp.sumHandler (fun j => StateT.lift (ProbComp.unifFin j))
+        (envCachedHandler K κ msk (f κ) (seedSource κ))) (adv κ dk)).run ([], [])
+    return post κ dk outStar log) = _
+  simp [pmf_norm, PMF.map, Function.comp_def]
 
 /-- `Env₃` generation handler: authorized attributes watermark via Construction 1, while
 unauthorized attributes output a fresh unwatermarked sample `out ← M.sample κ π`. -/
@@ -230,7 +244,7 @@ theorem eval_env3Handler (K : ConstructionComponents encSym) (κ : ℕ)
   by_cases hpol : K.cprf.evalPolicy κ f (K.classifier.classify κ out') = true <;>
     simp [hpol, pmf_norm, PMF.map, Function.comp_def]
 
-/-- Logged `Env₃` environment (`main.tex:899–902`). -/
+/-- Logged `Env₃` environment (`main.tex:897–901`). -/
 @[expose] noncomputable def env3Logged (K : ConstructionComponents encSym) (f : ℕ → List Bool)
     (adv : ℕ → List Bool → WordOracleComp Unit α)
     (post : ℕ → List Bool → α → List (List Sym × List Bool) → Bool) (κ : ℕ) :
@@ -252,7 +266,14 @@ theorem eval_env3Logged (K : ConstructionComponents encSym) (f : ℕ → List Bo
             (OracleComp.sumHandler (fun j => StateT.lift (ProbComp.unifFin j))
               (env3Handler K κ msk (f κ))) (adv κ dk)).run [])).bind fun p =>
             PMF.pure (post κ dk p.1 p.2) := by
-  simp [env3Logged, pmf_norm, PMF.map, Function.comp_def]
+  change ProbComp.eval (do
+    let msk ← K.cprf.gen κ
+    let dk ← K.cprf.constrain κ msk (f κ)
+    let (outStar, log) ← (OracleComp.interpret
+      (OracleComp.sumHandler (fun j => StateT.lift (ProbComp.unifFin j))
+        (env3Handler K κ msk (f κ))) (adv κ dk)).run []
+    return post κ dk outStar log) = _
+  simp [pmf_norm, PMF.map, Function.comp_def]
 
 end EnvDefs
 

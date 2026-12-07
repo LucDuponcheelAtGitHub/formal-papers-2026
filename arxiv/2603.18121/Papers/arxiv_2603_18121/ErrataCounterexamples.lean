@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Milan Pasteka, "One one type of
-   ud-preserving mapping", arXiv:2603.18121 (v1), https://arxiv.org/abs/2603.18121. Original
+   ud-preserving mapping", arXiv:2603.18121 (v3), https://arxiv.org/abs/2603.18121. Original
    paper copyright (c) 2026 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -22,7 +22,7 @@ import TauCeti.Data.Fin.Basic
 
 This module constructs explicit genuine-carrier counterexamples on canonical mixed-radix Cantor
 expansions (`Real.cantorDigit`, `Real.cantorSeriesSum`, `udPermMap`) satisfying all standing
-hypotheses of Milan Paštéka, *On one type of ud-preserving mapping* (`arXiv:2603.18121v1`) —
+hypotheses of Milan Paštéka, *On one type of ud-preserving mapping* (`arXiv:2603.18121v3`) —
 pairwise coprime radix sequences $m : \mathbb{N} \to \mathbb{N}$, full-length cyclic coordinate
 permutations $\pi_i \in \mathrm{Perm}(\mathrm{Fin}(m_i))$ (`Equiv.Perm.cycleType`,
 `(π i).cycleType = {m i}`), and genuine points in $[0, 1)$ and $[0, 1]$ — for the four statement
@@ -46,34 +46,35 @@ discrepancies documented in `README.md#formalization-notes`.
 ## Source correspondence
 
 Corresponds to the statement-discrepancy analyses for
-`buckudtiterations.tex` (`arXiv:2603.18121v1`):
-- Section 2, Eq. `\label{suma}` (L201–204), Point 7 (L228–230), and `\label{iter}` (L182–184):
-  `udPermMap_finRotate_inv_one_third`, `iterate_udPermMap_finRotate_inv_one_third`,
-  `counterexample_eq_suma`, `counterexample_point_seven`, `counterexample_thm_iter`.
-- Section 2, Point 4 (L197–198): `not_continuousOn_udPermMap`,
+`Buckudtiterationsnew.tex` (`arXiv:2603.18121v3`):
+- Section 2, Eq. (4) (L189–192), Theorem 1 (L193–195), and
+  Point 9 (L271–273): `udPermMap_finRotate_inv_one_third`,
+  `iterate_udPermMap_finRotate_inv_one_third`, `counterexample_eq_suma`,
+  `counterexample_point_seven`, `counterexample_thm_iter`.
+- Section 2, Point 2 (L185–186): `not_continuousOn_udPermMap`,
   `not_uniformContinuousOn_udPermMap`.
-- Section 3, Point 9 `\label{integer}` (L306–309):
+- Section 3, Point 11 (L371–374):
   `hasDerivWithinAt_udPermMap_zigzagAntitonePerm_zero`, `counterexample_point_nine_sign`.
-- Section 3, Point 11 (L326–328, referencing `\label{jedna}` L320–322 and `\label{podiel}`
-  L300–304): `counterexample_point_eleven_secant`.
+- Section 3, Point 13 (L391–393, referencing Point 12 at L384–387 and Eq. (11)
+  at L365–369): `counterexample_point_eleven_secant`.
 
 ## Formalization Notes
 
 Documents and verifies on genuine carriers the four statement discrepancies in
-`buckudtiterations.tex` (`arXiv:2603.18121v1`):
+`Buckudtiterationsnew.tex` (`arXiv:2603.18121v3`):
 1. Under `(finRotate _)⁻¹` ($x \mapsto x - 1 \bmod m_i$) on `oddPrimeRadix` ($3, 5, 7, \dots$),
-   $\alpha = 1/3$ has canonical digits $(1, 0, 0, \dots)$ mapped to
+   $\alpha = 1/3 \in [0, 1)$ has canonical digits $(1, 0, 0, \dots)$ mapped to
    $(0, m_1 - 1, m_2 - 1, \dots)$, which sums back to $1/3$ via carry propagation, making $1/3$ a
-   fixed point of $T_{\boldsymbol{\pi}}$ that refutes unrestricted coordinatewise iteration
-   `\label{suma}`, singleton zero-density (Point 7), and unrestricted Buck equidistribution.
+   fixed point of $T_{\boldsymbol{\pi}}$ (outside $\mathbb{I}$ in v3) that refutes unrestricted
+   coordinatewise iteration in Eq. (4), singleton zero-density (Point 9), and Theorem 1.
 2. For every pairwise coprime radix sequence $m$ and full-length cyclic family $\pi$,
    $T_{\boldsymbol{\pi}}$ fails to be continuous (hence fails to be uniformly continuous) on
-   $[0, 1]$ in the Euclidean topology (Point 4).
-3. In Point 9, when $a_s = 0$ and $\ell_s = 1$, the secant denominator is
+   $[0, 1]$ in the Euclidean topology (Point 2).
+3. In Point 11, when $a_s = 0$ and $\ell_s = 1$, the secant denominator is
    $0 - 1 = -1$, so the derivative equals $\pi_s(1) - \pi_s(0)$ rather than $\pi_s(0) - \pi_s(1)$;
    `zigzagAntitonePerm` realizes a full-cycle system differentiable at $0$ with derivative $-1$
    while $\pi_s(0) - \pi_s(1) = 1$.
-4. In Point 11, for $S = \mathbb{N}$, $\pi_s = (0\,1\,\dots\,m_s - 1)$, and the constant maximal
+4. In Point 13, for $S = \mathbb{N}$, $\pi_s = (0\,1\,\dots\,m_s - 1)$, and the constant maximal
    digit sequence $a_s = m_s - 1$, every $\ell_s \ne a_s$ yields a strictly negative secant
    quotient, which cannot converge to $1$.
 -/

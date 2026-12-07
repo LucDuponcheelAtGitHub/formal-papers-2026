@@ -1,5 +1,7 @@
 # Formalization of `arXiv:2602.14786v3`
 
+> This formalization is of v3 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of Achraf Badahmane, Issa Ezzagouri, and Xian-Ming Gu, *A randomized global GMRES method for linear systems with multiple right-hand sides* (arXiv metadata title: *A randomized global GMRES method for matrix equations*, `arXiv:2602.14786v3`), covering all definitions, algorithms, propositions, and theorems in Sections 1–4 of `main.tex`.
 
 ## Formalization Notes

@@ -20,7 +20,7 @@ This module formalizes Section 3 of Amitayu Banerjee, J. Geetha, and K. Somasund
 *Adjacent vertex distinguishing total chromatic number of graph products* (`arXiv:2609.03411`),
 staged in `AVD_total_coloring_of_Product.tex`.
 
-Using the maximum-degree identity `Δ(G □ H) = Δ(G) + Δ(H)` (`SimpleGraph.maxDegree_boxProd`), we
+Using the maximum-degree identity `Δ(G □ H) = Δ(G) + Δ(H)` (`maxDegree_boxProd`), we
 explicitly construct an adjacent-vertex-distinguishing (AVD) total coloring of `G □ H` using
 `Δ(G) + Δ(H) + 3` colors from a bipartition `2`-coloring of `G`, a proper `Δ(G)`-edge coloring
 of `G` (via Kőnig's theorem), and an AVD `(Δ(H) + 2)`-total coloring of `H`, verify proper total
@@ -30,32 +30,32 @@ product $K_2 \square P_3$.
 
 ## Main declarations
 
-- **Explicit coloring construction**: `SimpleGraph.boxProdAvdShift`,
-  `SimpleGraph.boxProdAvdEdgeColor`, `SimpleGraph.boxProdAvdColoringFun`,
-  `SimpleGraph.claim1_proper_total_coloring`, `SimpleGraph.boxProdAvdColoring`,
-  `SimpleGraph.claim2_avd_total_coloring`.
+- **Explicit coloring construction**: `boxProdAvdShift`, `boxProdAvdEdgeColor`,
+  `boxProdAvdColoringFun`, `claim1_proper_total_coloring`, `boxProdAvdColoring`,
+  `claim2_avd_total_coloring`.
 - **Main theorem (AVD-TCC for bipartite Cartesian products)**:
-  `SimpleGraph.IsBipartite.avdTotalColorable_boxProd`,
-  `SimpleGraph.IsBipartite.avdTotalChromaticNumber_boxProd_le_maxDegree_add_three`,
-  `SimpleGraph.IsBipartite.satisfiesAvdTotalColoringConjecture_boxProd`.
+  `IsBipartite.avdTotalColorable_boxProd`,
+  `IsBipartite.avdTotalChromaticNumber_boxProd_le_maxDegree_add_three`,
+  `IsBipartite.satisfiesAvdTotalColoringConjecture_boxProd`.
 - **Concrete witness ($K_2 \square P_3$)**:
-  `SimpleGraph.maxDegree_top_fin_two_boxProd_pathGraph_three`,
-  `SimpleGraph.satisfiesAvdTotalColoringConjecture_top_fin_two_boxProd_pathGraph_three`,
-  `SimpleGraph.avdTotalChromaticNumber_top_fin_two_boxProd_pathGraph_three_bounds`.
+  `maxDegree_top_fin_two_boxProd_pathGraph_three`,
+  `satisfiesAvdTotalColoringConjecture_top_fin_two_boxProd_pathGraph_three`,
+  `avdTotalChromaticNumber_top_fin_two_boxProd_pathGraph_three_bounds`.
 
 ## Source correspondence
 
 - `AVD_total_coloring_of_Product.tex`, Section 3 (lines 285–529):
-  - `\label{Theorem 3.1}`: `SimpleGraph.IsBipartite.avdTotalColorable_boxProd`,
-    `SimpleGraph.IsBipartite.avdTotalChromaticNumber_boxProd_le_maxDegree_add_three`,
-    `SimpleGraph.IsBipartite.satisfiesAvdTotalColoringConjecture_boxProd`.
-  - `\label{Claim 1}`: `SimpleGraph.claim1_proper_total_coloring`,
-    `SimpleGraph.boxProdAvdColoring`.
-  - `\label{Claim 2}`: `SimpleGraph.claim2_avd_total_coloring`.
+  - Theorem 3.1 (`AVD_total_coloring_of_Product.tex:287-289`):
+    `IsBipartite.avdTotalColorable_boxProd`,
+    `IsBipartite.avdTotalChromaticNumber_boxProd_le_maxDegree_add_three`,
+    `IsBipartite.satisfiesAvdTotalColoringConjecture_boxProd`.
+  - Claim 1 (`AVD_total_coloring_of_Product.tex:441-458`): `claim1_proper_total_coloring`,
+    `boxProdAvdColoring`.
+  - Claim 2 (`AVD_total_coloring_of_Product.tex:460-528`): `claim2_avd_total_coloring`.
 
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2609_03411
 
@@ -69,7 +69,7 @@ variable {V W α : Type*} {G : SimpleGraph V} {H : SimpleGraph W} {m : ℕ}
 
 /-- Palette shift `Fin m → Fin (m + 1)` on the `H`-fiber over `g : V`: vertices with `cV g = 0`
 embed via `Fin.castSucc`, while vertices with `cV g ≠ 0` embed via `Fin.succ`. -/
-def boxProdAvdShift (cV : G.Coloring (Fin 2)) (g : V) : Fin m → Fin (m + 1) :=
+@[expose] def boxProdAvdShift (cV : G.Coloring (Fin 2)) (g : V) : Fin m → Fin (m + 1) :=
   if cV g = 0 then Fin.castSucc else Fin.succ
 
 lemma boxProdAvdShift_def (cV : G.Coloring (Fin 2)) (g : V) :
@@ -119,7 +119,7 @@ theorem boxProdAvdShift_ne_of_adj {cV : G.Coloring (Fin 2)} {g₁ g₂ : V} (had
 
 /-- Color assignment on an ordered adjacent pair `(x, y)` in `G □ H`: edges within an `H`-fiber
 shift `φ` according to `boxProdAvdShift`, while cross-edges along `G` receive `Sum.inr (θ e)`. -/
-def boxProdAvdEdgeColor (cV : G.Coloring (Fin 2)) (θ : G.EdgeLabeling α)
+@[expose] def boxProdAvdEdgeColor (cV : G.Coloring (Fin 2)) (θ : G.EdgeLabeling α)
     (φ : H.totalGraph.Coloring (Fin m)) (x y : V × W) (hxy : (G □ H).Adj x y) :
     Fin (m + 1) ⊕ α :=
   if hcol : cV x.1 = cV y.1 then
@@ -173,7 +173,7 @@ lemma boxProdAvdEdgeColor_symm (cV : G.Coloring (Fin 2)) (θ : G.EdgeLabeling α
 /-- Underlying color assignment on `(V × W) ⊕ (G □ H).edgeSet` into `Fin (m + 1) ⊕ α`,
 combining a vertex `2`-coloring `cV` of `G`, an edge labeling `θ` of `G`, and a total coloring
 `φ` of `H`. -/
-def boxProdAvdColoringFun (cV : G.Coloring (Fin 2)) (θ : G.EdgeLabeling α)
+@[expose] def boxProdAvdColoringFun (cV : G.Coloring (Fin 2)) (θ : G.EdgeLabeling α)
     (φ : H.totalGraph.Coloring (Fin m)) :
     (V × W) ⊕ (G □ H).edgeSet → Fin (m + 1) ⊕ α
   | Sum.inl x => Sum.inl (boxProdAvdShift cV x.1 (φ (Sum.inl x.2)))
@@ -301,7 +301,7 @@ theorem claim1_proper_total_coloring (cV : G.Coloring (Fin 2)) (θ : G.EdgeLabel
 
 /-- Proper total coloring of `G □ H` with palette `Fin (m + 1) ⊕ α`, constructed from a vertex
 `2`-coloring `cV` of `G`, a proper edge coloring `θ` of `G`, and a total coloring `φ` of `H`. -/
-def boxProdAvdColoring (cV : G.Coloring (Fin 2)) (θ : G.EdgeLabeling α)
+@[expose] def boxProdAvdColoring (cV : G.Coloring (Fin 2)) (θ : G.EdgeLabeling α)
     (hθ : G.IsProperEdgeColoring θ) (φ : H.totalGraph.Coloring (Fin m)) :
     (G □ H).totalGraph.Coloring (Fin (m + 1) ⊕ α) :=
   Coloring.mk (boxProdAvdColoringFun cV θ φ) (claim1_proper_total_coloring cV θ hθ φ)

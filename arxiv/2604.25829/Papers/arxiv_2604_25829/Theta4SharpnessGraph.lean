@@ -38,7 +38,7 @@ edge count, and $\Theta_4^{\mathrm{ind}}$-freeness.
 ## Source correspondence
 
 Corresponds to `main.tex` (arXiv:2604.25829):
-* Figure `\ref{figrTheta4}` (`main.tex:411-538`) and `main.tex:567-569`: `shell40Graph`,
+* Figure 1 (`main.tex:411-538`) and `main.tex:567-569`: `shell40Graph`,
   `g0Graph`, `thetaFourExtremalGraph`, `card_thetaFourVert`,
   `thetaFourExtremalGraph_ncard_edgeSet`,
   `isInducedSubgraphFree_thetaFour_thetaFourExtremalGraph`.
@@ -61,7 +61,7 @@ disjoint-summed with `Fin 4` (the outer 4-cycle `{xx, yy, zz, ww}` of `G_{k-1}`)
 abbrev Shell40Vert : Type := Fin 36 ⊕ Fin 4
 
 /-- The 16 edge-disjoint $K_4$ blocks forming the shell `G_k \ (G_{k-1} \ {xx,yy,zz,ww})`
-from Figure `\ref{figrTheta4}` (`main.tex:442-529`). -/
+from Figure 1 (`main.tex:442-529`). -/
 @[expose] def shellK4Blocks : List (Shell40Vert × Shell40Vert × Shell40Vert × Shell40Vert) :=
   let svA : Shell40Vert := .inl 0; let svB : Shell40Vert := .inl 1
   let svC : Shell40Vert := .inl 2; let svD : Shell40Vert := .inl 3

@@ -13,6 +13,7 @@ module
 public import Mathlib.Analysis.Calculus.ContDiff.Defs
 public import Mathlib.Analysis.Calculus.Deriv.Basic
 public import Papers.arxiv_2601_02540.Defs
+public import Papers.arxiv_2601_02540.SBPOperators
 
 import Mathlib.Analysis.Calculus.ContDiff.Operations
 import Mathlib.Analysis.Calculus.Deriv.Add
@@ -29,45 +30,45 @@ import Mathlib.Tactic.Ring
 /-!
 # Mass and Energy Conservation for Periodic 2D Hyperbolic SGN Semidiscretizations
 
-Formalization of Section 4.1 (`Hyp_SGN_2D__arXiv.tex:571-725`) of `arXiv:2601.02540v2` under
-standard Lean axioms: nodal and discrete energy chain rules (`\label{eq:splitcondition}`),
+Formalization of Section 4.1 (`Hyp_SGN_2D__arXiv.tex:605-750`) of `arXiv:2601.02540v2` under
+standard Lean axioms: nodal and discrete energy chain rules (Eq. (4.2)),
 diagonal-mass periodic SBP cancellation and SW/NHS energy-rate decomposition, periodic mass and
-energy conservation (`\label{theorem:splitform_2D_SGN_periodic}`), the $\lambda = 0$ shallow-water
-limit (`\label{eq: splitform_2D_shallow_water}`), and Picard--Lindelof local trajectory existence.
+energy conservation (Theorem 4.1), the $\lambda = 0$ shallow-water
+limit (Remark 4.2, Eq. (4.4)), and Picard--Lindelof local trajectory existence.
 
 ## Main declarations
 
-- `Papers.«arxiv-2601.02540».hasDerivAt_sgnPointEnergy`,
-  `Papers.«arxiv-2601.02540».hasDerivAt_discreteMass`,
-  `Papers.«arxiv-2601.02540».hasDerivAt_discreteEnergy`
-- `Papers.«arxiv-2601.02540».isDiag_one_dotProduct_mulVec_mul`,
-  `Papers.«arxiv-2601.02540».periodic_sbp_pair_eq_zero`
-- `Papers.«arxiv-2601.02540».periodicSWRate`, `Papers.«arxiv-2601.02540».periodicNHSRate`,
-  `Papers.«arxiv-2601.02540».periodicSWRate_eq_zero`,
-  `Papers.«arxiv-2601.02540».periodicNHSRate_eq_zero`,
-  `Papers.«arxiv-2601.02540».periodic_energy_rate_decomp`
-- `Papers.«arxiv-2601.02540».splitform_2D_SGN_periodic_hasDerivAt`,
-  `Papers.«arxiv-2601.02540».splitform_2D_SGN_periodic`,
-  `Papers.«arxiv-2601.02540».splitform_2D_SGN_periodic_kronecker`
-- `Papers.«arxiv-2601.02540».periodic_shallowWater_conservation`,
-  `Papers.«arxiv-2601.02540».periodicSGNVectorField`,
-  `Papers.«arxiv-2601.02540».exists_periodic_sgn_trajectory`
+- `Papers.arxiv_2601_02540.hasDerivAt_sgnPointEnergy`,
+  `Papers.arxiv_2601_02540.hasDerivAt_discreteMass`,
+  `Papers.arxiv_2601_02540.hasDerivAt_discreteEnergy`
+- `Papers.arxiv_2601_02540.isDiag_one_dotProduct_mulVec_mul`,
+  `Papers.arxiv_2601_02540.periodic_sbp_pair_eq_zero`
+- `Papers.arxiv_2601_02540.periodicSWRate`, `Papers.arxiv_2601_02540.periodicNHSRate`,
+  `Papers.arxiv_2601_02540.periodicSWRate_eq_zero`,
+  `Papers.arxiv_2601_02540.periodicNHSRate_eq_zero`,
+  `Papers.arxiv_2601_02540.periodic_energy_rate_decomp`
+- `Papers.arxiv_2601_02540.splitform_2D_SGN_periodic_hasDerivAt`,
+  `Papers.arxiv_2601_02540.splitform_2D_SGN_periodic`,
+  `Papers.arxiv_2601_02540.splitform_2D_SGN_periodic_kronecker`
+- `Papers.arxiv_2601_02540.periodic_shallowWater_conservation`,
+  `Papers.arxiv_2601_02540.periodicSGNVectorField`,
+  `Papers.arxiv_2601_02540.exists_periodic_sgn_trajectory`
 
 ## Source correspondence
 
-- `Hyp_SGN_2D__arXiv.tex:628-650` (`\label{eq:splitcondition}`): `hasDerivAt_sgnPointEnergy`,
+- `Hyp_SGN_2D__arXiv.tex:653-671` (Eq. (4.2)): `hasDerivAt_sgnPointEnergy`,
   `hasDerivAt_discreteMass`, `hasDerivAt_discreteEnergy`.
-- `Hyp_SGN_2D__arXiv.tex:663-706`: `isDiag_one_dotProduct_mulVec_mul`,
+- `Hyp_SGN_2D__arXiv.tex:689-731`: `isDiag_one_dotProduct_mulVec_mul`,
   `periodic_sbp_pair_eq_zero`, `periodicSWRate_eq_zero`, `periodicNHSRate_eq_zero`,
   `periodic_energy_rate_decomp`.
-- `Hyp_SGN_2D__arXiv.tex:599-625, 705` (`\label{theorem:splitform_2D_SGN_periodic}`):
+- `Hyp_SGN_2D__arXiv.tex:625-732` (Theorem 4.1):
   `splitform_2D_SGN_periodic_hasDerivAt`, `splitform_2D_SGN_periodic`,
   `splitform_2D_SGN_periodic_pos`, `splitform_2D_SGN_periodic_Icc`,
   `splitform_2D_SGN_periodic_global`, `splitform_2D_SGN_periodic_kronecker`.
-- `Hyp_SGN_2D__arXiv.tex:708-724` (`\label{eq: splitform_2D_shallow_water}`):
+- `Hyp_SGN_2D__arXiv.tex:734-750` (Remark 4.2, Eq. (4.4)):
   `nodalEnergy_shallowWater_limit`, `discreteEnergy_shallowWater_limit`,
   `satisfiesPeriodicSGNAt_zero_lam_iff`, `periodic_shallowWater_conservation`.
-- `Hyp_SGN_2D__arXiv.tex:580-597` (`\label{eq:sd_periodic_2D_SGN}`): `periodicSGNVectorField`,
+- `Hyp_SGN_2D__arXiv.tex:606-623` (Eq. (4.1)): `periodicSGNVectorField`,
   `satisfiesPeriodicSGNAt_iff_periodicSGNVectorField`, `exists_periodic_sgn_trajectory`.
 -/
 

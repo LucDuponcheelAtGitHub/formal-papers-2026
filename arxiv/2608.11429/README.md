@@ -1,5 +1,7 @@
 # On the Swapping Capacity of a Quantum Repeater (`arXiv:2608.11429v1`)
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of all analytical results (Sections III–V and the multiplexed-rate model of
 Section VI-B) of Van Sy Mai, Richard J. La, Abdella Battou, Abderrahim Amlou, and Cory Nunn,
 *"On the Swapping Capacity of a Quantum Repeater"*, proved under standard Lean axioms (`propext`,

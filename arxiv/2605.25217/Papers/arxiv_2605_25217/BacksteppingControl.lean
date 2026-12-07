@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Mohamed Camil Belhadjoudja, "Backstepping
    Control of First-Order Hyperbolic Equations in Arbitrary Dimensions with Non-Trapping
-   Characteristics", arXiv:2605.25217 (v1), https://arxiv.org/abs/2605.25217. Original paper
+   Characteristics", arXiv:2605.25217 (v3), https://arxiv.org/abs/2605.25217. Original paper
    copyright (c) 2026 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -30,7 +30,7 @@ import Mathlib.MeasureTheory.Integral.IntervalIntegral.FundThmCalculus
 
 This module formalizes the characteristic normalization, reaction absorption, leafwise Goursat
 backstepping kernel, and arc-length feedback law of Section 4 of Belhadjoudja
-(`arXiv:2605.25217v1`): normalization of each characteristic leaf interval $[0, T(\rho)]$ to
+(`arXiv:2605.25217v3`): normalization of each characteristic leaf interval $[0, T(\rho)]$ to
 $[0, 1]$, exponential integrating-factor absorption of the reaction term, the leafwise Goursat
 backstepping kernel $k(\cdot, \cdot; \rho)$, and the arc-length feedback control law
 $U(z, t) = \int_{C(z)} \mathcal{K}(z, y) v(y, t)\,d\ell(y)$ (Theorem 2 is formalized in
@@ -71,7 +71,7 @@ $U(z, t) = \int_{C(z)} \mathcal{K}(z, y) v(y, t)\,d\ell(y)$ (Theorem 2 is formal
 
 ## Source correspondence
 
-* `Paper_1.tex` (`arXiv:2605.25217v1`):
+* `Paper_1.tex` (`arXiv:2605.25217v3`):
   - Section 4, Equations Eqs. (30)–(32) (lines 635–685):
     `normalizedCharState`, `rescaledLambda`, `rescaledG`, `rescaledF`,
     `rescaledCharState_pde_and_bc`.

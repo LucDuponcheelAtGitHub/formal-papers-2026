@@ -22,6 +22,7 @@ sources:
     url: "https://arxiv.org/abs/2607.05707"
     source_category: "arxiv"
     arxiv: "2607.05707"
+    arxiv_version: "v1"
     doi: "10.1093/qmath/haag038"
 
 related_formalizations:

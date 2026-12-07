@@ -1,18 +1,20 @@
 # A Fast Hierarchical Splitting Approach for Non-Adaptive Learning of Random Hypergraphs
 
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 ## Source & Attribution
 
 - **Title**: *A Fast Hierarchical Splitting Approach for Non-Adaptive Learning of Random Hypergraphs*
 - **Author(s)**: Huy Pham, Hoang Ta
 - **Copyright**: Copyright © 2026 Huy Pham, Hoang Ta (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2605.09970 (`arXiv:2605.09970v1`); arXiv cs.IT (2026)
+- **Source**: https://arxiv.org/abs/2605.09970 (`arXiv:2605.09970v2`); arXiv cs.IT (2026)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` is an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
 
 ## Overview & Mathematical Scope
 
-This Lean 4 formalization covers Huy Pham and Hoang Ta, *"A Fast Hierarchical Splitting Approach for Non-Adaptive Learning of Random Hypergraphs"* (`arXiv:2605.09970v1`), studying non-adaptive exact recovery of Erdős–Rényi $3$-uniform random hypergraphs $H \sim \mathrm{ER}(n, q)$ with edge probability $q = \Theta(n^{-3(1-\theta)})$ ($\theta \in (0, 1)$) and expected edge count $\bar{m} = q \binom{n}{3} = \Theta(n^{3\theta})$ under hyperedge-detecting group queries.
+This Lean 4 formalization covers Huy Pham and Hoang Ta, *"A Fast Hierarchical Splitting Approach for Non-Adaptive Learning of Random Hypergraphs"* (`arXiv:2605.09970v2`), studying non-adaptive exact recovery of Erdős–Rényi $3$-uniform random hypergraphs $H \sim \mathrm{ER}(n, q)$ with edge probability $q = \Theta(n^{-3(1-\theta)})$ ($\theta \in (0, 1)$) and expected edge count $\bar{m} = q \binom{n}{3} = \Theta(n^{3\theta})$ under hyperedge-detecting group queries.
 
 All theorems are proved under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`) with zero `sorry`s and zero external axioms:
 
@@ -24,7 +26,7 @@ All theorems are proved under standard Lean axioms (`propext`, `Classical.choice
 
 ## Module & Source Correspondence
 
-| Source Reference (`arXiv:2605.09970v1`) | Lean Module | Key Declarations |
+| Source Reference (`arXiv:2605.09970v2`) | Lean Module | Key Declarations |
 |:--- |:--- |:--- |
 | Section 2.2 (Level Hypergraphs), Section 2.3 (Typical Hypergraphs, Definition 1) | `Papers.arxiv_2605_09970.LevelHypergraph` | `blockOf`, `blockSet`, `IsDefectiveBlock`, `IsDefectivePair`, `IsDefectiveTriple`, `levelHypergraph`, `nu1`, `nu2`, `deg11`, `deg12`, `deg21`, `card_levelHypergraph_edges_le`, `minLevel`, `eMax`, `IsTypical`, `IsUpperTypical` |
 | Section 2 (Problem Setup), Section 3.1 (Testing Procedure, Algorithm 1), Section 3.2 (Decoding Procedure, Algorithm 2), Lemma 2 (No False Negatives) | `Papers.arxiv_2605_09970.HierarchicalSplitting` | `queryOutcome`, `numBuckets`, `numRounds`, `finalMacroRounds`, `RoundDesign`, `LevelDesign`, `FullDesign`, `totalTestCount`, `refineTriple`, `pdSet`, `decodeHypergraph`, `decodingOps`, `lemma_no_false_negatives_level`, `lemma_no_false_negatives` |

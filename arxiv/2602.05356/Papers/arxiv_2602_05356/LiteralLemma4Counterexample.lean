@@ -16,7 +16,7 @@ import Mathlib.Tactic.NormNum
 import Mathlib.Tactic.Ring
 
 /-!
-# Counterexample to Literal Lemma 4 (`arXiv:2602.05356`)
+# Counterexample to Literal Lemma 6 (`arXiv:2602.05356`)
 
 This module proves `lemma_good_implies_correct_literal_false`, showing that under the literal
 Step-1 threshold `k (2/3 - ε/2)` and literal bad-sampling tolerance `ε/2` (`main.tex:397, 436-437`),
@@ -226,8 +226,8 @@ private theorem card_filter_mod50_fin100 (P : Fin 50 → Prop) [DecidablePred P]
         rwa [hmod])
   rw [← hunion, card_union_of_disjoint hdisj, hA, hB, two_mul]
 
-/-- **Counterexample to the literal statement of Lemma 4 (`\label{lem:good-implies-correct}`,
-`main.tex:397, 436-445`)**: on `n = 100`, `f = 23`, `ε = 1/10`, `k = 100` (satisfying all standing
+/-- **Counterexample to the literal statement of Lemma 6 (`main.tex:397, 436-445`)**: on
+`n = 100`, `f = 23`, `ε = 1/10`, `k = 100` (satisfying all standing
 hypotheses `n > 2`, `ε ∈ (0, 1/3)`, `f < n (1/3 - ε)`, `|F| ≤ f`), there exist inputs `x`, a
 sampling choice `smp`, and an adversary `adv` such that for **every** pair of committee output
 functions `outC1, outC2`:

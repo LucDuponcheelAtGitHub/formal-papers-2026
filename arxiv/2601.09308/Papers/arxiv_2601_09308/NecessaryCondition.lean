@@ -2,7 +2,7 @@ module
 /- Source paper attribution (adapted work):
 Adapted (AI-generated Lean 4 formalization) from: Peter Harremoës,
 "An Information Theoretic Proof of the Radon-Nikodym Theorem",
-arXiv:2601.09308 (v1), https://arxiv.org/abs/2601.09308.
+arXiv:2601.09308 (v2), https://arxiv.org/abs/2601.09308.
 Original paper copyright (c) 2026 the author(s), licensed under CC BY 4.0
 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
 (see https://creativecommons.org/licenses/by/4.0/legalcode).
@@ -21,7 +21,7 @@ import PaperLib.MeasureTheory.Measure.AtomlessTransport
 
 Formalization of Section IV-B ("Finite divergence as a necessary condition", Lemma 21 and
 Theorem 22) of Peter Harremoës, *An Information Theoretic Proof of the Radon-Nikodym Theorem*
-(`arXiv:2601.09308v1`).
+(`arXiv:2601.09308v2`).
 
 We formalize:
 1. **Decreasing density upper bound near $0$** (`RadonArXiv.tex` Lemma 21, lines 782–800):
@@ -77,7 +77,7 @@ We formalize:
 
 ## Source correspondence
 
-* `RadonArXiv.tex` (`arXiv:2601.09308v1`, Section IV-B,
+* `RadonArXiv.tex` (`arXiv:2601.09308v2`, Section IV-B,
   lines 763–852): Lemma 21 (lines 782–800) and Theorem 22 (lines 801–852).
 -/
 

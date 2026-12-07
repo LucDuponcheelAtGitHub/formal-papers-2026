@@ -1,5 +1,7 @@
 # Subsumption-Free Private-Pivot Learning in Resolvable Network-Based SAT Solving
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of the mathematical theory and revised solver algorithm in **Gábor Kusper**, *Subsumption-Free Private-Pivot Learning in Resolvable Network-Based SAT Solving* (`arXiv:2609.34880`, EPTCS 452, 2026, pp. 35–50).
 
 ## Formalization Notes
@@ -18,7 +20,7 @@ The following minor statement discrepancy was noted in the compiled LaTeX source
 - **Title**: *Subsumption-Free Private-Pivot Learning in Resolvable Network-Based SAT Solving*
 - **Author(s)**: Gábor Kusper
 - **Copyright**: Copyright © 2026 Gábor Kusper (retained under CC BY 4.0).
-- **Source**: [https://arxiv.org/abs/2609.34880](https://arxiv.org/abs/2609.34880) (`arXiv:2609.34880`); DOI: [https://doi.org/10.4204/EPTCS.452.3](https://doi.org/10.4204/EPTCS.452.3); EPTCS 452, 2026, pp. 35–50
+- **Source**: [https://arxiv.org/abs/2609.34880](https://arxiv.org/abs/2609.34880) (`arXiv:2609.34880v1`); DOI: [https://doi.org/10.4204/EPTCS.452.3](https://doi.org/10.4204/EPTCS.452.3); EPTCS 452, 2026, pp. 35–50
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) ([https://creativecommons.org/licenses/by/4.0/](https://creativecommons.org/licenses/by/4.0/), legal code: [https://creativecommons.org/licenses/by/4.0/legalcode](https://creativecommons.org/licenses/by/4.0/legalcode))
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see [https://creativecommons.org/licenses/by/4.0/legalcode](https://creativecommons.org/licenses/by/4.0/legalcode)).
 - **Modifications / Adaptation Notice**: The Lean 4 modules in `Papers/arxiv_2609_34880.lean` and `Papers/arxiv_2609_34880/*.lean`, together with this `README.md`, are an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.

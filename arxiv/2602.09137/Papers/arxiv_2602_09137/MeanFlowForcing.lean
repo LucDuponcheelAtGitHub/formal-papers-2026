@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Dušan Božić, Anubhav Dwivedi, Mihailo R.
    Jovanović, "From oblique-wave forcing to streak reinforcement: A perturbation-based
-   frequency-response framework", arXiv:2602.09137 (v1), https://arxiv.org/abs/2602.09137, DOI:
+   frequency-response framework", arXiv:2602.09137 (v3), https://arxiv.org/abs/2602.09137, DOI:
    https://doi.org/10.1103/sgrw-g148. Original paper copyright (c) 2026 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -22,7 +22,7 @@ import Mathlib.Analysis.SpecialFunctions.Trigonometric.Deriv
 # Second- and Fourth-Order Mean-Flow Forcing (`app.mean-higher-order`)
 
 Formalization of Appendix L (`\label{app.mean-higher-order}`) of Dušan Božić, Anubhav Dwivedi,
-and Mihailo R. Jovanović (`arXiv:2602.09137v1`), under standard Lean axioms:
+and Mihailo R. Jovanović (`arXiv:2602.09137v3`), under standard Lean axioms:
 
 1. Combined two-mode `O(ε²)` mean-flow forcing `o2MeanForcing` and
    `xzBoxAvg_pertForcing_two_o2Mean` (`PRF2026:3169–3181`), proving exact cancellation of
@@ -45,7 +45,7 @@ and Mihailo R. Jovanović (`arXiv:2602.09137v1`), under standard Lean axioms:
 ## Source correspondence
 
 * Section 3.1 (`\label{eq.u-eps2}`, line 733) and Appendix L (`\label{app.mean-higher-order}`,
-  `\label{eq.o4mean}`) of `arXiv:2602.09137v1`.
+  `\label{eq.o4mean}`) of `arXiv:2602.09137v3`.
 -/
 
 @[expose] public section

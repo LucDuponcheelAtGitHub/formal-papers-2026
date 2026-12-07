@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Zhidan Li, Kuan Yang, "Rapid Mixing for
    Sampling Colorings of Random Graphs up to Tree Uniqueness Threshold", arXiv:2610.25391,
-   https://arxiv.org/abs/2610.25391v1. Original paper copyright (c) 2026 the author(s), licensed
+   https://arxiv.org/abs/2610.25391v2. Original paper copyright (c) 2026 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
    statements and proofs translated and formalized in Lean 4; no endorsement by the original
@@ -49,7 +49,7 @@ All declarations reside in `namespace Papers.arxiv_2610_25391`.
 
 `section/introduction.tex` (`thm:rapid-mixing`, lines 40--47) and
 `section/rapid-mixing.tex` (`Proof of thm:rapid-mixing`, lines
-815--830, `arXiv:2610.25391v1`).
+815--830, `arXiv:2610.25391v2`).
 
 ## Formalization Notes
 
@@ -518,7 +518,7 @@ private lemma tendsto_log_div_self_atTop' :
   have h := (_root_.isLittleO_log_rpow_atTop (by norm_num : (0 : ℝ) < 1)).tendsto_div_nhds_zero
   exact (h.comp tendsto_natCast_atTop_atTop).congr fun n ↦ by simp
 
-/-- **Theorem `thm:rapid-mixing`** (`arXiv:2610.25391v1`, Section 1, lines 40--47 and Section 5,
+/-- **Theorem `thm:rapid-mixing`** (`arXiv:2610.25391v2`, Section 1, lines 40--47 and Section 5,
 lines 815--830): Fix `η ∈ (0, 1)`. For all sufficiently large `d > 1` (depending only on `η`) and
 every integer `q ≥ (1 + η) d`, there exists a constant `C = C(η, d, q) > 0` (independent of `n` and
 `ε`) such that with probability `1 - o_n(1)` over `G ~ G(n, d/n)`, the uniform `q`-coloring

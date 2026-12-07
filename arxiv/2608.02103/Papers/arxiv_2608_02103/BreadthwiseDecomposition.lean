@@ -14,15 +14,15 @@ public import Mathlib.Analysis.InnerProductSpace.l2Space
 public import Mathlib.MeasureTheory.Function.L2Space
 public import Mathlib.NumberTheory.Padics.PadicIntegers
 public import Papers.arxiv_2608_02103.KozyrevWavelets
-public import Papers.arxiv_2608_02103.MonnaMap
 public import Papers.arxiv_2608_02103.MonnaMeasure
 public import Papers.arxiv_2608_02103.PadicDiffusion
-public import Papers.arxiv_2608_02103.Wavelets
 
 import PaperLib.NumberTheory.Padics.DigitPeriodicity
 import Mathlib.MeasureTheory.Function.LpSpace.Indicator
 import Mathlib.MeasureTheory.Integral.Bochner.Set
 import Mathlib.Topology.LocallyConstant.Basic
+import Papers.arxiv_2608_02103.MonnaMap
+import Papers.arxiv_2608_02103.Wavelets
 import TauCeti.NumberTheory.Padics.PadicIntegers
 
 /-!
@@ -43,7 +43,7 @@ Halwas, Nitsche, and Morán Ledezma, *"$p$-Adic Diffusion and Random Walks on $[
   averages over $p^\ell \mathbb{Z}_p$-cosets.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2608_02103
 
@@ -66,7 +66,7 @@ def padicCoset (d : ℕ) (b : Fin (p ^ d)) : Set ℤ_[p] :=
 
 /-- Definitional unfolding of `padicCoset`. -/
 theorem padicCoset_def (d : ℕ) (b : Fin (p ^ d)) :
-    padicCoset p d b = {z : ℤ_[p] | ‖z - (b.1 : ℤ_[p])‖ ≤ (p : ℝ) ^ (-(d : ℤ))} := rfl
+    padicCoset p d b = {z : ℤ_[p] | ‖z - (b.1 : ℤ_[p])‖ ≤ (p : ℝ) ^ (-(d : ℤ))} := by rfl
 
 /-- Membership in `padicCoset p d b` is equivalent to `z.appr d = b.1`. -/
 lemma mem_padicCoset_iff {d : ℕ} {b : Fin (p ^ d)} {z : ℤ_[p]} :
@@ -115,7 +115,7 @@ def cosetIndicatorLp (d : ℕ) (b : Fin (p ^ d)) : Lp ℂ 2 (padicIntHaar p) :=
 /-- Definitional unfolding of `cosetIndicatorLp`. -/
 theorem cosetIndicatorLp_def (d : ℕ) (b : Fin (p ^ d)) :
     cosetIndicatorLp p d b =
-      indicatorConstLp 2 (measurableSet_padicCoset p d b) (measure_ne_top _ _) (1 : ℂ) := rfl
+      indicatorConstLp 2 (measurableSet_padicCoset p d b) (measure_ne_top _ _) (1 : ℂ) := by rfl
 
 /-- Almost-everywhere pointwise value of `cosetIndicatorLp p d b`. -/
 theorem cosetIndicatorLp_coeFn (d : ℕ) (b : Fin (p ^ d)) :
@@ -145,6 +145,11 @@ private lemma finsetSum_smul_cosetIndicatorLp_coeFn (d : ℕ) (c : Fin (p ^ d) �
 /-- Subspace $L^2(\mathbb{Z}_p / p^d)$ embedded in $L^2(\mathbb{Z}_p, \mu)$. -/
 def cosetSubspace (d : ℕ) : Submodule ℂ (Lp ℂ 2 (padicIntHaar p)) :=
   Submodule.span ℂ (Set.range (cosetIndicatorLp p d))
+
+/-- Every coset indicator belongs to `cosetSubspace p d`. -/
+theorem cosetIndicatorLp_mem_cosetSubspace (d : ℕ) (b : Fin (p ^ d)) :
+    cosetIndicatorLp p d b ∈ cosetSubspace p d :=
+  Submodule.subset_span ⟨b, rfl⟩
 
 /-- Monotonicity of `cosetSubspace` under refinement `d₁ ≤ d₂`. -/
 theorem cosetSubspace_mono {d₁ d₂ : ℕ} (hd : d₁ ≤ d₂) :
@@ -331,7 +336,8 @@ def constComponent (f : Lp ℂ 2 (padicIntHaar p)) : Lp ℂ 2 (padicIntHaar p) :
 
 /-- Definitional unfolding of `constComponent`. -/
 theorem constComponent_def (f : Lp ℂ 2 (padicIntHaar p)) :
-    constComponent p f = ⟪kozyrevWaveletBasisI p none, f⟫_ℂ • kozyrevWaveletBasisI p none := rfl
+    constComponent p f = ⟪kozyrevWaveletBasisI p none, f⟫_ℂ • kozyrevWaveletBasisI p none := by
+  rfl
 
 /-- Pointwise a.e. formula $f^{(-1)}(x) = \int_{\mathbb{Z}_p} f(z)\,d_p z$ (L1838). -/
 theorem constComponent_coeFn (f : Lp ℂ 2 (padicIntHaar p)) :
@@ -357,7 +363,7 @@ def breadthComponent (f : Lp ℂ 2 (padicIntHaar p)) (r : ℕ) : Lp ℂ 2 (padic
 theorem breadthComponent_def (f : Lp ℂ 2 (padicIntHaar p)) (r : ℕ) :
     breadthComponent p f r = ∑ n : Fin (p ^ r), ∑ j : Fin (p - 1),
       ⟪kozyrevWaveletBasisI p (some ⟨r, n, j⟩), f⟫_ℂ •
-        kozyrevWaveletBasisI p (some ⟨r, n, j⟩) := rfl
+        kozyrevWaveletBasisI p (some ⟨r, n, j⟩) := by rfl
 
 /-- Truncated breadthwise sum $A^\ell f = f^{(-1)} + \sum_{r=0}^{\ell-1} f^{(r)}$ (Lemma 4.1). -/
 def breadthLevelAvg (f : Lp ℂ 2 (padicIntHaar p)) (ℓ : ℕ) : Lp ℂ 2 (padicIntHaar p) :=
@@ -365,7 +371,7 @@ def breadthLevelAvg (f : Lp ℂ 2 (padicIntHaar p)) (ℓ : ℕ) : Lp ℂ 2 (padi
 
 /-- Definitional unfolding of `breadthLevelAvg`. -/
 theorem breadthLevelAvg_def (f : Lp ℂ 2 (padicIntHaar p)) (ℓ : ℕ) :
-    breadthLevelAvg p f ℓ = constComponent p f + ∑ r ∈ Finset.range ℓ, breadthComponent p f r :=
+    breadthLevelAvg p f ℓ = constComponent p f + ∑ r ∈ Finset.range ℓ, breadthComponent p f r := by
   rfl
 
 /-- At `ℓ = 0`, `breadthLevelAvg p f 0 = constComponent p f`. -/

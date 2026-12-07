@@ -79,8 +79,8 @@ theorem greedyCost_nil (rem : K) : greedyCost ([] : List (KnapsackPiece K)) rem 
 /-- `greedyCost` step equation on a cons piece list. -/
 @[simp]
 theorem greedyCost_cons (p : KnapsackPiece K) (ps : List (KnapsackPiece K)) (rem : K) :
-    greedyCost (p :: ps) rem = p.cost * min rem p.cap + greedyCost ps (rem - min rem p.cap) := by
-  conv_lhs => unfold greedyCost
+    greedyCost (p :: ps) rem =
+      p.cost * min rem p.cap + greedyCost ps (rem - min rem p.cap) := by rfl
 
 /-- Linear objective of an allocation `w` on `pieces`. -/
 def pieceListCost : List (KnapsackPiece K) → List K → K

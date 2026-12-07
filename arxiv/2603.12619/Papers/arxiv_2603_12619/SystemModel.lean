@@ -155,7 +155,7 @@ def HasConstantModulus {N N_RF : ℕ} (A : Matrix (Fin N) (Fin N_RF) ℂ) : Prop
   ∀ (n : Fin N) (r : Fin N_RF), ‖A n r‖ = (Real.sqrt N)⁻¹
 
 /-- Definitional characterization of `HasConstantModulus`. -/
-@[simp, grind =]
+@[grind =]
 theorem hasConstantModulus_iff {N N_RF : ℕ} (A : Matrix (Fin N) (Fin N_RF) ℂ) :
     HasConstantModulus A ↔ ∀ (n : Fin N) (r : Fin N_RF), ‖A n r‖ = (Real.sqrt N)⁻¹ :=
   Iff.rfl

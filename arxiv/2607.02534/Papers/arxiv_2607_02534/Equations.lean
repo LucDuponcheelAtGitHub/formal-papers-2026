@@ -45,11 +45,11 @@ together with their pointwise equivalence and the standard constitutive families
 ## Source correspondence
 
 * `main.tex` (`arXiv:2607.02534`):
-  - `\eqref{thermo_elastic_model:1}`: `SolvesThermoelasticDiv`, `solvesThermoelasticDiv_iff`.
-  - `\eqref{thermo-elastic-model-reduced}`: `SolvesThermoelastic`, `solvesThermoelastic_iff`,
+  - Eq. (1): `SolvesThermoelasticDiv`, `solvesThermoelasticDiv_iff`.
+  - Eq. (2): `SolvesThermoelastic`, `solvesThermoelastic_iff`,
     `solvesThermoelasticDiv_iff_solvesThermoelastic`.
-  - `\eqref{thermo:exp_class}`, `\eqref{thermo:power_ansatz}`,
-    `\eqref{thermo:general_power_shifted_class}`: `expConstitutive`, `powerConstitutive`,
+  - Eq. (37), Eq. (47),
+    Eq. (62): `expConstitutive`, `powerConstitutive`,
     `shiftedPowerConstitutive`.
 
 ## Formalization Notes
@@ -59,7 +59,7 @@ None in Section 1; see `SymmetryClassification.lean`, `OptimalSystems.lean`,
 `InvariantPowerTravellingWave.lean` for discrepancies in later sections.
 -/
 
-@[expose] public section
+public section
 
 noncomputable section
 
@@ -225,7 +225,7 @@ end GoverningPDE
 section ConstitutiveLaws
 
 /-- Exponential constitutive law `A * exp (a * u)`. -/
-def expConstitutive (A a u : ℝ) : ℝ := A * Real.exp (a * u)
+@[expose] def expConstitutive (A a u : ℝ) : ℝ := A * Real.exp (a * u)
 
 @[simp] theorem expConstitutive_apply (A a u : ℝ) :
     expConstitutive A a u = A * Real.exp (a * u) := rfl
@@ -248,7 +248,7 @@ theorem differentiable_expConstitutive (A a : ℝ) :
   fun u ↦ (hasDerivAt_expConstitutive A a u).differentiableAt
 
 /-- Power-law constitutive law `A * u ^ a`. -/
-def powerConstitutive (A a u : ℝ) : ℝ := A * u ^ a
+@[expose] def powerConstitutive (A a u : ℝ) : ℝ := A * u ^ a
 
 @[simp] theorem powerConstitutive_apply (A a u : ℝ) :
     powerConstitutive A a u = A * u ^ a := rfl
@@ -269,7 +269,7 @@ theorem differentiableAt_powerConstitutive (A a : ℝ) {u : ℝ} (hu : u ≠ 0) 
   (hasDerivAt_powerConstitutive A a hu).differentiableAt
 
 /-- Shifted power-law constitutive law `A * (q * u + n) ^ (p / q)`. -/
-def shiftedPowerConstitutive (A p q n u : ℝ) : ℝ := A * (q * u + n) ^ (p / q)
+@[expose] def shiftedPowerConstitutive (A p q n u : ℝ) : ℝ := A * (q * u + n) ^ (p / q)
 
 @[simp] theorem shiftedPowerConstitutive_apply (A p q n u : ℝ) :
     shiftedPowerConstitutive A p q n u = A * (q * u + n) ^ (p / q) := rfl
@@ -311,27 +311,27 @@ end SanityCheck
 section VectorFields
 
 /-- Time-translation generator `∂_t` on `(z, t, u, w) : Fin 4 → ℝ`. -/
-def vecT : (Fin 4 → ℝ) → (Fin 4 → ℝ) := fun _ ↦ ![0, 1, 0, 0]
+@[expose] def vecT : (Fin 4 → ℝ) → (Fin 4 → ℝ) := fun _ ↦ ![0, 1, 0, 0]
 
 /-- Space-translation generator `∂_z` on `(z, t, u, w) : Fin 4 → ℝ`. -/
-def vecZ : (Fin 4 → ℝ) → (Fin 4 → ℝ) := fun _ ↦ ![1, 0, 0, 0]
+@[expose] def vecZ : (Fin 4 → ℝ) → (Fin 4 → ℝ) := fun _ ↦ ![1, 0, 0, 0]
 
 /-- Displacement-translation generator `∂_w` on `(z, t, u, w) : Fin 4 → ℝ`. -/
-def vecW : (Fin 4 → ℝ) → (Fin 4 → ℝ) := fun _ ↦ ![0, 0, 0, 1]
+@[expose] def vecW : (Fin 4 → ℝ) → (Fin 4 → ℝ) := fun _ ↦ ![0, 0, 0, 1]
 
 /-- Linear-displacement generator `z ∂_w` on `(z, t, u, w) : Fin 4 → ℝ`. -/
-def vecZW : (Fin 4 → ℝ) → (Fin 4 → ℝ) := fun x ↦ ![0, 0, 0, x 0]
+@[expose] def vecZW : (Fin 4 → ℝ) → (Fin 4 → ℝ) := fun x ↦ ![0, 0, 0, x 0]
 
 /-- Exponential-class scaling/shift generator `X^(1)` on `(z, t, u, w) : Fin 4 → ℝ`. -/
-def vecX1 (p q : ℝ) : (Fin 4 → ℝ) → (Fin 4 → ℝ) :=
+@[expose] def vecX1 (p q : ℝ) : (Fin 4 → ℝ) → (Fin 4 → ℝ) :=
   fun x ↦ ![(2 * q - p) / 3 * x 0, (p + q) / 3 * x 1, 1, p * x 3]
 
 /-- Power-law scaling generator `X^(2)` on `(z, t, u, w) : Fin 4 → ℝ`. -/
-def vecX2 (p : ℝ) : (Fin 4 → ℝ) → (Fin 4 → ℝ) :=
+@[expose] def vecX2 (p : ℝ) : (Fin 4 → ℝ) → (Fin 4 → ℝ) :=
   fun x ↦ ![p * x 0, p * x 1, x 2, (p + 1) * x 3]
 
 /-- Unified shifted-power scaling generator `X^(3)` on `(z, t, u, w) : Fin 4 → ℝ`. -/
-def vecX3 (p q n : ℝ) : (Fin 4 → ℝ) → (Fin 4 → ℝ) :=
+@[expose] def vecX3 (p q n : ℝ) : (Fin 4 → ℝ) → (Fin 4 → ℝ) :=
   fun x ↦ ![p * x 0, p * x 1, q * x 2 + n, (p + q) * x 3]
 
 @[simp] theorem vecT_apply (x : Fin 4 → ℝ) : vecT x = ![0, 1, 0, 0] := rfl

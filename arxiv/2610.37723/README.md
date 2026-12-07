@@ -1,20 +1,22 @@
-# Formalization of `arXiv:2610.37723`
+# Formalization of `arXiv:2610.37723v1`
 
-Lean 4 formalization of Jan Moser's preprint *"Jacob's ladders and wander from Hardy-Littlewood integral (1918) to the $\zeta$-Platonic cube form of equivalent of the Fermat-Wiles theorem"* (`arXiv:2610.37723`, `JL83.tex`).
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
+Lean 4 formalization of Jan Moser's preprint *"Jacob's ladders and wander from Hardy-Littlewood integral (1918) to the $\zeta$-Platonic cube form of equivalent of the Fermat-Wiles theorem"* (`arXiv:2610.37723v1`, `JL83.tex`).
 
 ## Source & Attribution
 
 - **Title**: *Jacob's ladders and wander from Hardy-Littlewood integral (1918) to the $\zeta$-Platonic cube form of equivalent of the Fermat-Wiles theorem*
 - **Author(s)**: Jan Moser
 - **Copyright**: Copyright © 2026 Jan Moser (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2610.37723 (`arXiv:2610.37723`); arXiv math.NT (2026)
+- **Source**: https://arxiv.org/abs/2610.37723v1 (`arXiv:2610.37723v1`); arXiv math.NT (2026)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
-- **Modifications / Adaptation Notice**: These Lean 4 modules and companion [Formalization Notes](#formalization-notes) files are an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
+- **Modifications / Adaptation Notice**: These Lean 4 modules and companion [Formalization Notes](#formalization-notes) are an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
 
 ## Scope
 
-- Every compiled definition, construction, formula, lemma, proposition, theorem, and corollary in Sections 2–5 of `JL83.tex` (`arXiv:2610.37723`) is formalized without extra paper-level hypotheses inside `namespace Papers.arxiv_2610_37723` on canonical `Mathlib`, `TauCeti`, and `PaperLib` carriers (`riemannZeta`, `hardyZ`, `TauCeti.logGamma`, `Real.eulerMascheroniConstant`, `Nat.primeCounting`, `FermatLastTheorem`, `EuclideanSpace ℝ (Fin 3)`, 2D Lebesgue measure `MeasureTheory.volume.real`, 2D Euclidean Hausdorff measure `μHE[2]`, `RiemannSiegel.theta`, `RiemannSiegel.gramPoint`, `RiemannZeta.zetaMeanSq`, `RiemannZeta.jacobsLadder`, and `RiemannZeta.jacobsLadderRevIter`).
+- Every compiled definition, construction, formula, lemma, proposition, theorem, and corollary in Sections 2–5 of `JL83.tex` (`arXiv:2610.37723v1`) is formalized without extra paper-level hypotheses inside `namespace Papers.arxiv_2610_37723` on canonical `Mathlib`, `TauCeti`, and `PaperLib` carriers (`riemannZeta`, `hardyZ`, `TauCeti.logGamma`, `Real.eulerMascheroniConstant`, `Nat.primeCounting`, `FermatLastTheorem`, `EuclideanSpace ℝ (Fin 3)`, 2D Lebesgue measure `MeasureTheory.volume.real`, 2D Euclidean Hausdorff measure `μHE[2]`, `RiemannSiegel.theta`, `RiemannSiegel.gramPoint`, `RiemannZeta.zetaMeanSq`, `RiemannZeta.jacobsLadder`, and `RiemannZeta.jacobsLadderRevIter`).
 - In Remark 13 (`JL83.tex:738-743`, eq. (4.20)), the paper states without proof that the good-index count satisfies $N_1(T) \sim N(T)$ alongside $Z^2(\tilde{t}(n)) \ge \frac{1}{6}(t_{n+1}-t_n)$. Because Theorems 1–5 hold with $q(n) = 0$ on bad indices and only require non-vacuity of good indices, the formalization proves $1 \le N_1(T)$ eventually via `eventually_exists_goodIndex` (constructing a `T`-dependent good-index witness in `standardLadderCutoff_joint_nonvacuity`) and does not formalize the unproved remark claim $N_1(T) \sim N(T)$.
 - All modules and declarations in this formalization (including `CubeGeometry.lean`, `JacobsLadder.lean`, `HardyLittlewoodEvolution.lean`, `GramGrid.lean`, `SignalRectangles.lean`, `RectSignalPartition.lean`, `PlatonicCubeForm.lean`, the Good (1977) $\Omega(T^{1/4})$ theorems, and the eq. (5.8) disproof) depend solely on standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`).
 
@@ -33,11 +35,11 @@ Lean 4 formalization of Jan Moser's preprint *"Jacob's ladders and wander from H
 ## Formalization Notes
 
 Recorded below are the compiled mathematical statements in Jan Moser's preprint
-`arXiv:2610.37723` (`JL83.tex`) that do not hold literally as
+`arXiv:2610.37723v1` (`JL83.tex`) that do not hold literally as
 printed under the paper's standing assumptions, together with the compiling Lean 4 disproofs and
 repaired statements.
 
-1. **Equation (3.2) (`JL83.tex:468`, Section 3.1, `arXiv:2610.37723`)**:
+1. **Equation (3.2) (`JL83.tex:468`, Section 3.1, `arXiv:2610.37723v1`)**:
    - *Printed claim*:
      $$\int_0^T \left\lvert \zeta\!\left(\tfrac{1}{2} + it\right) \right\rvert^2 dt =
      T \ln T - (1 + \ln 2\pi) T + \mathcal{O}(T^{1/4 + \delta})$$
@@ -52,7 +54,7 @@ repaired statements.
      `Papers.arxiv_2610_37723.ingham_1926_secondMoment` (and refined to $\mathcal{O}(T^{1/3 + \delta})$
      in `Papers.arxiv_2610_37723.balasubramanian_1978_secondMoment`).
 
-2. **Equation (3.21) (`JL83.tex:603`, Section 3.3, `arXiv:2610.37723`)**:
+2. **Equation (3.21) (`JL83.tex:603`, Section 3.3, `arXiv:2610.37723v1`)**:
    - *Printed claim*:
      $$\int_0^{\overset{r}{T}} \left\lvert \zeta\!\left(\tfrac{1}{2} + it\right) \right\rvert^2 dt
      = \overset{r-1}{T} \ln \overset{r-1}{T} - (c - \ln 2\pi)\overset{r-1}{T} + c_0 +
@@ -69,7 +71,7 @@ repaired statements.
      `Papers.arxiv_2610_37723.eq_3_21_corrected`, from which subtracting eq. (3.20) proves
      eq. (3.18) (`Papers.arxiv_2610_37723.almostLinearIncrements_of_remainder_isBigO`).
 
-3. **Equation (5.8) (`JL83.tex:870-874`, Section 5.1, `arXiv:2610.37723`)**:
+3. **Equation (5.8) (`JL83.tex:870-874`, Section 5.1, `arXiv:2610.37723v1`)**:
    - *Printed claim*: $\mathscr{C}_p(n) \cup \mathscr{C}_{p'}(n) = \emptyset$ for $p \ne p'$.
    - *Discrepancy and compiling disproof*: Every $\zeta$-Platonic cube surface $\mathscr{C}_p(n)$
      is nonempty whenever $t_n \le t_{n+1}$, so the union $\mathscr{C}_p(n) \cup \mathscr{C}_{p'}(n)$

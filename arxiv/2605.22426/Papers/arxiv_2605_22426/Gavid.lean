@@ -26,16 +26,20 @@ formalized in `Papers.arxiv_2605_22426.GavidMerkleBroadcast`.
   `Papers.arxiv_2605_22426.IsGavidScheme`: Definition 9 (Termination, Agreement, Availability,
   Correctness) over asynchronous executions with authenticated channels and admissible fault sets.
 * `Papers.arxiv_2605_22426.GavidProtocol`, `Papers.arxiv_2605_22426.GavidExec`,
+  `Papers.arxiv_2605_22426.GavidExec.IsActiveFile`,
   `Papers.arxiv_2605_22426.exists_gavidExec_honest`,
   `Papers.arxiv_2605_22426.exists_gavidExec_byzantine`: operational model of Algorithms 3 and 4
   (`Disperse` and `Retrieve`) with fair honest and Byzantine adversary execution witnesses.
 * `Papers.arxiv_2605_22426.gavid_ready_unique_verifyVec`,
   `Papers.arxiv_2605_22426.gavid_isGavidScheme_on_trace`,
+  `Papers.arxiv_2605_22426.gavid_isGavidScheme_traceCollisionFree`,
   `Papers.arxiv_2605_22426.gavid_isGavidScheme`,
   `Papers.arxiv_2605_22426.linearGavidProtocol`,
-  `Papers.arxiv_2605_22426.linearGavid_isGavidScheme`: Lemma 12 (`D^i = D^j` without hash
-  injectivity) and Theorem 13 (`GAVID` implements `IsGavidScheme`, including trace-level
-  collision-freedom).
+  `Papers.arxiv_2605_22426.linearGavid_isGavidScheme_on_trace`,
+  `Papers.arxiv_2605_22426.linearGavid_isGavidScheme`,
+  `Papers.arxiv_2605_22426.exists_gavidExec_finiteDigest_nonInjective`: Lemma 12 (`D^i = D^j`
+  without hash injectivity), Theorem 13 (`GAVID` implements `IsGavidScheme`, including execution-
+  level trace collision-freedom on trace-active files), and a compressing finite-digest witness.
 * `Papers.arxiv_2605_22426.gavid_quorum_only_incomplete_counterexample`: explicit `n = 4, f = 1`
   counterexample over `ZMod 5` showing that completeness only for `𝒬` fails GAVID Availability
   when retrieving from a 2-server kernel in `kernelSystem 𝒬`.
@@ -44,13 +48,14 @@ formalized in `Papers.arxiv_2605_22426.GavidMerkleBroadcast`.
 
 * Section 8.2, Definition 9 (lines 1833–1858): `DispersalRun`,
   `IsGavidScheme`.
-* Section 8.3, Algorithms 3 and 4 (`\label{alg:disperse}`, lines
-  1860–1975): `GavidProtocol`, `GavidExec`, `GavidExec.retrieveFile`, `exists_gavidExec_honest`,
+* Section 8.3, Algorithms 3 and 4 (lines 1860–1975): `GavidProtocol`, `GavidExec`,
+  `GavidExec.IsActiveFile`, `GavidExec.retrieveFile`, `exists_gavidExec_honest`,
   `exists_gavidExec_byzantine`.
-* Section 8.4, Lemma 12 (`\label{Lemma: D^i=D^j}`, lines
-  1979–1990) and Theorem 13 (`\label{theo:GAVID}`, lines 1993–2026):
-  `gavid_ready_unique_verifyVec`, `gavid_isGavidScheme_on_trace`, `gavid_isGavidScheme`,
-  `linearGavid_isGavidScheme`, `gavid_quorum_only_incomplete_counterexample`.
+* Section 8.4, Lemma 12 (lines 1979–1990) and Theorem 13 (lines 1993–2026):
+  `gavid_ready_unique_verifyVec`, `gavid_isGavidScheme_on_trace`,
+  `gavid_isGavidScheme_traceCollisionFree`, `gavid_isGavidScheme`,
+  `linearGavid_isGavidScheme_on_trace`, `linearGavid_isGavidScheme`,
+  `exists_gavidExec_finiteDigest_nonInjective`, `gavid_quorum_only_incomplete_counterexample`.
 
 ## Formalization Notes
 
@@ -59,9 +64,19 @@ formalized in `Papers.arxiv_2605_22426.GavidMerkleBroadcast`.
   information dispersal scheme for 𝒬"*, whereas Sections 8.2–8.3 (lines 1809, 1814, 1862) specify
   a monotone erasure code complete for `𝓚 = kernelSystem 𝒬`.
   `gavid_quorum_only_incomplete_counterexample` exhibits an explicit `[4, 3]` Reed–Solomon code
-  over `ZMod 5` on `Fin 4` (`f = 1, q = 3`) complete for `𝒬` that fails Availability on an honest
-  2-server kernel in `kernelSystem 𝒬`, whereas `linearGavid_isGavidScheme` holds unconditionally
-  under `C.IsComplete (kernelSystem 𝒬)`.
+  over `ZMod 5` on `Fin 4` (`f = 1, q = 3`) complete for `𝒬` (with pointwise-injective hashes,
+  honest dealer, and `TraceCollisionFree`) that fails Availability on an honest 2-server kernel in
+  `kernelSystem 𝒬`, whereas `linearGavid_isGavidScheme_on_trace` and `linearGavid_isGavidScheme`
+  hold unconditionally under `C.IsComplete (kernelSystem 𝒬)`.
+* The trace-free corollaries `gavid_isGavidScheme` and `linearGavid_isGavidScheme` model the
+  hash collision-resistance assumption via pointwise injectivity `∀ p, Function.Injective (H p)`
+  (an idealization valid over infinite digest types), whereas `gavid_isGavidScheme_on_trace`,
+  `gavid_isGavidScheme_traceCollisionFree`, and `linearGavid_isGavidScheme_on_trace` require only
+  execution-level `TraceCollisionFree ex` restricted to trace-active files (`ex.IsActiveFile`:
+  `proto.dealerInput` when `proto.dealer ∉ ex.corrupted`, together with each `readyFile p D`
+  decoded by an honest server when sending `ready`), without global injectivity of `proto.hash` or
+  `proto.verifyVec`. `exists_gavidExec_finiteDigest_nonInjective` witnesses this non-vacuously on a
+  compressing finite-digest instance (`|Digest| = 32 < 64 = |File|`).
 -/
 
 public section
@@ -126,7 +141,7 @@ def MonotoneErasureCode.IsMonotoneDecoding {P File : Type*} {Frag : P → Type*}
 /-- Every `[m, k]`-linear monotone erasure code automatically satisfies `IsMonotoneDecoding`. -/
 theorem LinearMonotoneErasureCode.isMonotoneDecoding {F P : Type*} [Field F] {k m : ℕ}
     (C : LinearMonotoneErasureCode F P k m) : C.toMonotoneErasureCode.IsMonotoneDecoding :=
-  fun {_B _S} hB hsub f ↦ LinearMonotoneErasureCode.IsSufficient.mono hsub hB f
+  fun {_B _S} (hB : C.IsSufficient _B) hsub f ↦ hB.mono hsub f
 
 /-- Protocol instance of `GAVID`: quorum/fail-prone systems `(𝒬, ℱ)`, monotone erasure code `C`,
 node-indexed digest map `H`, dealer, and dealer input file. -/
@@ -184,6 +199,8 @@ structure GavidExec {P File Digest : Type*} {Frag : P → Type*}
     s ∈ echoAccepted p D ↔ ∃ g t, echoSentAt s D g = some t
   /-- Causal step at which honest server `p` broadcasts `(ready, D, g_bar)`. -/
   readySentAt : P → (P → Digest) → (∀ s : P, Option (Frag s)) → Option ℕ
+  /-- File `fbar` decoded and re-encoded by honest server `p` when sending `ready` for `D`. -/
+  readyFile : P → (P → Digest) → Option File
   /-- Every `(ready, D, g)` sent by an honest server passes `H p (g p) = D p`. -/
   honest_ready_valid : ∀ p ∉ corrupted, ∀ D g t,
     readySentAt p D g = some t → proto.hash p (g p) = D p
@@ -196,10 +213,11 @@ structure GavidExec {P File Digest : Type*} {Frag : P → Type*}
   readyAccepted_honest_iff : ∀ p ∉ corrupted, ∀ s ∉ corrupted, ∀ D,
     s ∈ readyAccepted p D ↔ ∃ g t, readySentAt s D g = some t
   /-- Causal trigger for sending `ready`: either a quorum of `echo`s or a kernel of strictly
-  earlier honest `ready`s, together with a valid re-encoded file `fbar`. -/
+  earlier honest `ready`s, together with the decoded file `fbar` recorded in `readyFile p D`. -/
   readySent_trigger : ∀ p ∉ corrupted, ∀ D g t,
     readySentAt p D g = some t →
-    ∃ fbar : File, proto.verifyVec fbar = D ∧ g p = proto.code.encode fbar p ∧
+    ∃ fbar : File, readyFile p D = some fbar ∧ proto.verifyVec fbar = D ∧
+      g p = proto.code.encode fbar p ∧
       ((∃ Q ∈ proto.quorums, Q ⊆ echoAccepted p D) ∨
         (∃ K ∈ kernelSystem proto.quorums,
           ∀ s ∈ K, s ∈ readyAccepted p D ∧
@@ -264,8 +282,7 @@ def GavidExec.disperseOutcome {P File Digest : Type*} {Frag : P → Type*}
 theorem GavidExec.disperseOutcome_eq_stored_iff {P File Digest : Type*} {Frag : P → Type*}
     {proto : GavidProtocol P File Digest Frag} (ex : GavidExec proto) (p : P) :
     ex.disperseOutcome p = .stored ↔ (ex.storedPair p).isSome := by
-  dsimp [GavidExec.disperseOutcome]
-  split_ifs with h <;> simp [h]
+  cases h : (ex.storedPair p).isSome <;> simp [GavidExec.disperseOutcome, h]
 
 /-- Projects a concrete `GavidExec proto` execution to an abstract `DispersalRun P File`. -/
 @[expose]
@@ -318,6 +335,7 @@ private noncomputable def mkUniformHonestExec {P File Digest : Type*} {Frag : P 
           split_ifs at h with c
           exact c.2.1
       readySentAt := fun p D g ↦ if p ∉ B ∧ D = D₀ ∧ g = g₀ then some 1 else none
+      readyFile := fun p D ↦ if p ∉ B ∧ D = D₀ then some proto.dealerInput else none
       honest_ready_valid := fun p _ D g t h ↦ by
         split_ifs at h with c
         rw [c.2.1, c.2.2]; rfl
@@ -337,7 +355,7 @@ private noncomputable def mkUniformHonestExec {P File Digest : Type*} {Frag : P 
           exact c.2.1
       readySent_trigger := fun p _ D g t h ↦ by
         by_cases c : p ∉ B ∧ D = D₀ ∧ g = g₀
-        · refine ⟨proto.dealerInput, c.2.1.symm, by rw [c.2.2], Or.inl ?_⟩
+        · refine ⟨proto.dealerInput, by simp [c.1, c.2.1], c.2.1.symm, by rw [c.2.2], Or.inl ?_⟩
           rcases hQhonest with ⟨Q, hQ, hQsub⟩
           exact ⟨Q, hQ, by simpa [c.2.1] using hQsub⟩
         · simp [c] at h
@@ -418,6 +436,7 @@ theorem exists_gavidExec_byzantine {P File Digest : Type*} {Frag : P → Type*}
     echoAccepted_valid := fun _ _ _ _ hs ↦ by cases hs
     echoAccepted_honest_iff := fun _ _ _ _ _ ↦ by simp
     readySentAt := fun _ _ _ ↦ none
+    readyFile := fun _ _ ↦ none
     honest_ready_valid := fun _ _ _ _ _ h ↦ by cases h
     readyAccepted := fun _ _ ↦ ∅
     readyAccepted_valid := fun _ _ _ _ hs ↦ by cases hs
@@ -465,8 +484,8 @@ theorem gavid_ready_unique_verifyVec {P File Digest : Type*} {Frag : P → Type*
   induction n with
   | zero =>
     intro a b ha hb Da Db ga gb ta tb hsum hra hrb
-    rcases ex.readySent_trigger a ha Da ga ta hra with ⟨_, _, _, htrigA⟩
-    rcases ex.readySent_trigger b hb Db gb tb hrb with ⟨_, _, _, htrigB⟩
+    rcases ex.readySent_trigger a ha Da ga ta hra with ⟨_, _, _, _, htrigA⟩
+    rcases ex.readySent_trigger b hb Db gb tb hrb with ⟨_, _, _, _, htrigB⟩
     have hEchoA : ∃ Q ∈ proto.quorums, Q ⊆ ex.echoAccepted a Da := by
       rcases htrigA with hQ | ⟨K, hK, hKsub⟩
       · exact hQ
@@ -488,8 +507,8 @@ theorem gavid_ready_unique_verifyVec {P File Digest : Type*} {Frag : P → Type*
     exact (ex.honest_echo_unique r hrh Da ga' tA Db gb' tB htA htB).1
   | succ n ih =>
     intro a b ha hb Da Db ga gb ta tb hsum hra hrb
-    rcases ex.readySent_trigger a ha Da ga ta hra with ⟨_, _, _, htrigA⟩
-    rcases ex.readySent_trigger b hb Db gb tb hrb with ⟨_, _, _, htrigB⟩
+    rcases ex.readySent_trigger a ha Da ga ta hra with ⟨_, _, _, _, htrigA⟩
+    rcases ex.readySent_trigger b hb Db gb tb hrb with ⟨_, _, _, _, htrigB⟩
     rcases htrigA with ⟨Qa, hQa, hQasub⟩ | ⟨Ka, hKa, hKasub⟩
     · rcases htrigB with ⟨Qb, hQb, hQbsub⟩ | ⟨Kb, hKb, hKbsub⟩
       · rcases hBQS.exists_honest_mem_inter ex.corrupted_admissible hQa hQb with
@@ -504,62 +523,86 @@ theorem gavid_ready_unique_verifyVec {P File Digest : Type*} {Frag : P → Type*
       rcases (hKasub s hsK).2 hsh with ⟨ga', ta', hta', hra'⟩
       exact ih s b hsh hb Da Db ga' gb ta' tb (by omega) hra' hrb
 
-/-- Collision-freedom on a `GavidExec` trace `ex`: no fragment accepted at an honest server during
-dispersal, collected at an honest server during retrieval, or arising as an encoded fragment of a
-file collides under `proto.hash p` with `proto.verifyVec f p`. -/
+/-- Files evaluated during execution `ex`: `proto.dealerInput` when the dealer is honest, together
+with every `readyFile p D` decoded by an honest server `p` when sending `ready` for `D`. -/
+@[expose]
+def GavidExec.IsActiveFile {P File Digest : Type*} {Frag : P → Type*}
+    {proto : GavidProtocol P File Digest Frag} (ex : GavidExec proto) (f : File) : Prop :=
+  (proto.dealer ∉ ex.corrupted ∧ f = proto.dealerInput) ∨
+    ∃ p ∉ ex.corrupted, ∃ D g t, ex.readySentAt p D g = some t ∧ ex.readyFile p D = some f
+
+/-- `proto.dealerInput` is trace-active whenever `proto.dealer ∉ ex.corrupted`. -/
+theorem GavidExec.isActiveFile_dealerInput {P File Digest : Type*} {Frag : P → Type*}
+    {proto : GavidProtocol P File Digest Frag} {ex : GavidExec proto}
+    (hdealer : proto.dealer ∉ ex.corrupted) : ex.IsActiveFile proto.dealerInput :=
+  Or.inl ⟨hdealer, rfl⟩
+
+/-- Every `readyFile p D` decoded by an honest server `p` when sending `ready` is trace-active. -/
+theorem GavidExec.isActiveFile_of_readySent {P File Digest : Type*} {Frag : P → Type*}
+    {proto : GavidProtocol P File Digest Frag} {ex : GavidExec proto}
+    {p : P} (hp : p ∉ ex.corrupted) {D : P → Digest} {g : ∀ s : P, Option (Frag s)} {t : ℕ}
+    {f : File} (hr : ex.readySentAt p D g = some t) (hf : ex.readyFile p D = some f) :
+    ex.IsActiveFile f :=
+  Or.inr ⟨p, hp, D, g, t, hr, hf⟩
+
+/-- Collision-freedom on a `GavidExec` trace `ex`: for every trace-active file `f`, no fragment
+accepted at an honest server during dispersal, collected at an honest server during retrieval, or
+encoded from another trace-active file `f'` collides under `proto.hash p` with
+`proto.verifyVec f p`. -/
 @[expose]
 def TraceCollisionFree {P File Digest : Type*} {Frag : P → Type*}
     {proto : GavidProtocol P File Digest Frag} (ex : GavidExec proto) : Prop :=
-  ∀ (f : File) (p : P) (g : Option (Frag p)),
+  ∀ (f : File), ex.IsActiveFile f → ∀ (p : P) (g : Option (Frag p)),
     ((∃ q ∉ ex.corrupted, ∃ D,
         (p ∈ ex.echoAccepted q D ∨ p ∈ ex.readyAccepted q D) ∧ ex.acceptedFrag q D p = g) ∨
       (∃ q ∉ ex.corrupted, ∃ D, p ∈ ex.retrieveSet q D ∧ ex.retrieveFrag q D p = g) ∨
-      ∃ f' : File, proto.code.encode f' p = g) →
+      ∃ f' : File, ex.IsActiveFile f' ∧ proto.code.encode f' p = g) →
     proto.hash p g = proto.verifyVec f p → g = proto.code.encode f p
 
 /-- Pointwise hash injectivity implies `TraceCollisionFree` for every execution. -/
 theorem traceCollisionFree_of_injective {P File Digest : Type*} {Frag : P → Type*}
     {proto : GavidProtocol P File Digest Frag} (ex : GavidExec proto)
     (hInj : ∀ p : P, Function.Injective (proto.hash p)) : TraceCollisionFree ex :=
-  fun _ p _ _ h ↦ hInj p h
+  (fun _ _ p _ _ h ↦ hInj p h : TraceCollisionFree ex)
 
-/-- Under `TraceCollisionFree ex`, an `echo`-accepted fragment matching `verifyVec f l` equals
-`proto.code.encode f l`. -/
+/-- Under `TraceCollisionFree ex`, an `echo`-accepted fragment matching `verifyVec f l` for a
+trace-active file `f` equals `proto.code.encode f l`. -/
 theorem TraceCollisionFree.eq_of_echoAccepted {P File Digest : Type*} {Frag : P → Type*}
     {proto : GavidProtocol P File Digest Frag} {ex : GavidExec proto} (hCF : TraceCollisionFree ex)
-    {f : File} {q l : P} (hq : q ∉ ex.corrupted) {D : P → Digest}
+    {f : File} (hf : ex.IsActiveFile f) {q l : P} (hq : q ∉ ex.corrupted) {D : P → Digest}
     (hl : l ∈ ex.echoAccepted q D)
     (hdig : proto.hash l (ex.acceptedFrag q D l) = proto.verifyVec f l) :
     ex.acceptedFrag q D l = proto.code.encode f l :=
-  hCF f l _ (Or.inl ⟨q, hq, D, Or.inl hl, rfl⟩) hdig
+  hCF f hf l _ (Or.inl ⟨q, hq, D, Or.inl hl, rfl⟩) hdig
 
-/-- Under `TraceCollisionFree ex`, a `ready`-accepted fragment matching `verifyVec f l` equals
-`proto.code.encode f l`. -/
+/-- Under `TraceCollisionFree ex`, a `ready`-accepted fragment matching `verifyVec f l` for a
+trace-active file `f` equals `proto.code.encode f l`. -/
 theorem TraceCollisionFree.eq_of_readyAccepted {P File Digest : Type*} {Frag : P → Type*}
     {proto : GavidProtocol P File Digest Frag} {ex : GavidExec proto} (hCF : TraceCollisionFree ex)
-    {f : File} {q l : P} (hq : q ∉ ex.corrupted) {D : P → Digest}
+    {f : File} (hf : ex.IsActiveFile f) {q l : P} (hq : q ∉ ex.corrupted) {D : P → Digest}
     (hl : l ∈ ex.readyAccepted q D)
     (hdig : proto.hash l (ex.acceptedFrag q D l) = proto.verifyVec f l) :
     ex.acceptedFrag q D l = proto.code.encode f l :=
-  hCF f l _ (Or.inl ⟨q, hq, D, Or.inr hl, rfl⟩) hdig
+  hCF f hf l _ (Or.inl ⟨q, hq, D, Or.inr hl, rfl⟩) hdig
 
-/-- Under `TraceCollisionFree ex`, a retrieval-accepted fragment matching `verifyVec f l` equals
-`proto.code.encode f l`. -/
+/-- Under `TraceCollisionFree ex`, a retrieval-accepted fragment matching `verifyVec f l` for a
+trace-active file `f` equals `proto.code.encode f l`. -/
 theorem TraceCollisionFree.eq_of_retrieveSet {P File Digest : Type*} {Frag : P → Type*}
     {proto : GavidProtocol P File Digest Frag} {ex : GavidExec proto} (hCF : TraceCollisionFree ex)
-    {f : File} {q l : P} (hq : q ∉ ex.corrupted) {D : P → Digest}
+    {f : File} (hf : ex.IsActiveFile f) {q l : P} (hq : q ∉ ex.corrupted) {D : P → Digest}
     (hl : l ∈ ex.retrieveSet q D)
     (hdig : proto.hash l (ex.retrieveFrag q D l) = proto.verifyVec f l) :
     ex.retrieveFrag q D l = proto.code.encode f l :=
-  hCF f l _ (Or.inr (Or.inl ⟨q, hq, D, hl, rfl⟩)) hdig
+  hCF f hf l _ (Or.inr (Or.inl ⟨q, hq, D, hl, rfl⟩)) hdig
 
-/-- Under `TraceCollisionFree ex`, if `verifyVec f₁ l = verifyVec f₂ l` then the encoded fragments
-agree at `l`. -/
+/-- Under `TraceCollisionFree ex`, if `verifyVec f₁ l = verifyVec f₂ l` for trace-active files
+`f₁, f₂`, then their encoded fragments agree at `l`. -/
 theorem TraceCollisionFree.eq_of_encode {P File Digest : Type*} {Frag : P → Type*}
     {proto : GavidProtocol P File Digest Frag} {ex : GavidExec proto} (hCF : TraceCollisionFree ex)
-    {f₁ f₂ : File} (l : P) (hdig : proto.verifyVec f₁ l = proto.verifyVec f₂ l) :
+    {f₁ f₂ : File} (hf₁ : ex.IsActiveFile f₁) (hf₂ : ex.IsActiveFile f₂) (l : P)
+    (hdig : proto.verifyVec f₁ l = proto.verifyVec f₂ l) :
     proto.code.encode f₁ l = proto.code.encode f₂ l :=
-  hCF f₂ l _ (Or.inr (Or.inr ⟨f₁, rfl⟩)) hdig
+  hCF f₂ hf₂ l _ (Or.inr (Or.inr ⟨f₁, hf₁, rfl⟩)) hdig
 
 private theorem decode_of_agree_kernel {P File : Type*} {Frag : P → Type*}
     {𝒬 : Set (Set P)} {C : MonotoneErasureCode P File Frag}
@@ -620,11 +663,11 @@ theorem gavid_isGavidScheme_on_trace {P File Digest : Type*} {Frag : P → Type*
     have hRelQ : IsReliableSet proto.quorums proto.failProne (ex.readyAccepted q D) :=
       (isReliableSet_compl_of_subset hBQS ex.corrupted_admissible).mono hHonSub
     exact (ex.disperseOutcome_eq_stored_iff q).mpr (ex.fair_store q hq D gq tq hRelQ hqt)
-  have hReady_from_trigger : ∀ (f₀ : File) (q : P), q ∉ ex.corrupted →
+  have hReady_from_trigger : ∀ (f₀ : File), ex.IsActiveFile f₀ → ∀ (q : P), q ∉ ex.corrupted →
       ((∃ Q ∈ proto.quorums, Q ⊆ ex.echoAccepted q (proto.verifyVec f₀)) ∨
         (∃ K ∈ kernelSystem proto.quorums, K ⊆ ex.readyAccepted q (proto.verifyVec f₀))) →
       ∃ gq tq, ex.readySentAt q (proto.verifyVec f₀) gq = some tq := by
-    intro f₀ q hq htrig
+    intro f₀ hf₀ q hq htrig
     refine ex.fair_ready_rule q hq (proto.verifyVec f₀) htrig ⟨f₀, ?_, rfl⟩
     have hKsub : ∃ K ∈ kernelSystem proto.quorums,
         K ⊆ ex.echoAccepted q (proto.verifyVec f₀) ∪ ex.readyAccepted q (proto.verifyVec f₀) := by
@@ -636,13 +679,13 @@ theorem gavid_isGavidScheme_on_trace {P File Digest : Type*} {Frag : P → Type*
       (fun l hl ↦ by simp [hl])
     simp only [hl, ↓reduceIte]
     rcases hl with hl | hl
-    · exact hCF.eq_of_echoAccepted hq hl (ex.echoAccepted_valid q hq _ l hl)
-    · exact hCF.eq_of_readyAccepted hq hl (ex.readyAccepted_valid q hq _ l hl)
+    · exact hCF.eq_of_echoAccepted hf₀ hq hl (ex.echoAccepted_valid q hq _ l hl)
+    · exact hCF.eq_of_readyAccepted hf₀ hq hl (ex.readyAccepted_valid q hq _ l hl)
   have hDealer_allReady : proto.dealer ∉ ex.corrupted →
       ∀ q ∉ ex.corrupted,
         ∃ gq tq, ex.readySentAt q (proto.verifyVec proto.dealerInput) gq = some tq := by
     intro hdealer q hq
-    apply hReady_from_trigger proto.dealerInput q hq
+    apply hReady_from_trigger proto.dealerInput (ex.isActiveFile_dealerInput hdealer) q hq
     left
     rcases hBQS.exists_quorum_disjoint ex.corrupted_admissible with ⟨Q, hQ, hdisj⟩
     refine ⟨Q, hQ, fun s hsQ ↦ ?_⟩
@@ -657,10 +700,11 @@ theorem gavid_isGavidScheme_on_trace {P File Digest : Type*} {Frag : P → Type*
       ∀ q ∉ ex.corrupted, ex.disperseOutcome q = .stored := by
     rintro ⟨p, hp, hst⟩
     obtain ⟨D, _, gp_vec, tp, _, hRel, hready_p, _⟩ := hStored_ready p hp hst
-    obtain ⟨f₀, rfl, _, _⟩ := ex.readySent_trigger p hp D gp_vec tp hready_p
+    obtain ⟨f₀, hf₀_file, rfl, _, _⟩ := ex.readySent_trigger p hp D gp_vec tp hready_p
+    have hf₀_act : ex.IsActiveFile f₀ := ex.isActiveFile_of_readySent hp hready_p hf₀_file
     obtain ⟨K, hK, hKsub⟩ := hRel.exists_kernel_subset_diff ex.corrupted_admissible
     refine hAll_ready_store (proto.verifyVec f₀) fun q hq ↦
-      hReady_from_trigger f₀ q hq (Or.inr ?_)
+      hReady_from_trigger f₀ hf₀_act q hq (Or.inr ?_)
     refine ⟨K, hK, fun s hsK ↦ ?_⟩
     have hsh : s ∉ ex.corrupted := (hKsub hsK).2
     rw [ex.readyAccepted_honest_iff q hq s hsh (proto.verifyVec f₀)]
@@ -684,14 +728,16 @@ theorem gavid_isGavidScheme_on_trace {P File Digest : Type*} {Frag : P → Type*
     rcases exists_honest_of_mem_kernel hBQS ex.corrupted_admissible hK' with ⟨s', hs'K', hs'h⟩
     have hsts' := ex.retrieveSet_honest_auth q hq s' hs'h D_ch (hK'sub hs'K')
     obtain ⟨_, gvecs', ts', hreadys', _⟩ := ex.storedPair_spec s' hs'h D_ch _ hsts'
-    obtain ⟨f_ch, hf_chD, _, _⟩ := ex.readySent_trigger s' hs'h D_ch gvecs' ts' hreadys'
+    obtain ⟨f_ch, hf_ch_file, hf_chD, _, _⟩ :=
+      ex.readySent_trigger s' hs'h D_ch gvecs' ts' hreadys'
+    have hf_ch_act : ex.IsActiveFile f_ch := ex.isActiveFile_of_readySent hs'h hreadys' hf_ch_file
     have hdec : ex.retrieveFile q = some f_ch := by
       dsimp [GavidExec.retrieveFile]
       rw [hCh]
       refine decode_of_agree_kernel hcomp hmono f_ch (ex.retrieveSet q D_ch) _ ⟨K', hK', hK'sub⟩
         (fun l hl ↦ by
           simp only [hl, ↓reduceIte]
-          exact hCF.eq_of_retrieveSet hq hl
+          exact hCF.eq_of_retrieveSet hf_ch_act hq hl
             ((ex.retrieveSet_valid q hq D_ch l hl).trans (congrFun hf_chD.symm l)))
         (fun l hl ↦ by simp [hl])
     rw [hdec]
@@ -706,7 +752,8 @@ theorem gavid_isGavidScheme_on_trace {P File Digest : Type*} {Frag : P → Type*
     rcases hK.prop Q₀ hQ₀ with ⟨p₀, hp₀K, _⟩
     have hp₀h : p₀ ∉ ex.corrupted := (hKsub hp₀K).2
     obtain ⟨D₀, _, gvec₀, t₀, _, _, hready₀, _⟩ := hStored_ready p₀ hp₀h (hKstored p₀ hp₀K)
-    obtain ⟨f₀, hf₀D, _, _⟩ := ex.readySent_trigger p₀ hp₀h D₀ gvec₀ t₀ hready₀
+    obtain ⟨f₀, hf₀_file, hf₀D, _, _⟩ := ex.readySent_trigger p₀ hp₀h D₀ gvec₀ t₀ hready₀
+    have hf₀_act : ex.IsActiveFile f₀ := ex.isActiveFile_of_readySent hp₀h hready₀ hf₀_file
     refine ⟨f₀, fun hdealer ↦ ?_, fun q hq f' hret ↦ ?_⟩
     · rcases hDealer_allReady hdealer p₀ hp₀h with ⟨gd, td, hready_d⟩
       have hD_eq := hf₀D.trans (gavid_ready_unique_verifyVec hBQS ex hp₀h hp₀h hready₀ hready_d)
@@ -714,7 +761,7 @@ theorem gavid_isGavidScheme_on_trace {P File Digest : Type*} {Frag : P → Type*
           restrictFragments (proto.code.encode proto.dealerInput) K := funext fun l ↦ by
         by_cases hl : l ∈ K
         · rw [restrictFragments_of_mem _ hl, restrictFragments_of_mem _ hl]
-          exact hCF.eq_of_encode l (congrFun hD_eq l)
+          exact hCF.eq_of_encode hf₀_act (ex.isActiveFile_dealerInput hdealer) l (congrFun hD_eq l)
         · rw [restrictFragments_of_not_mem _ hl, restrictFragments_of_not_mem _ hl]
       have hdec₀ : proto.code.decode (restrictFragments (proto.code.encode f₀) K) = some f₀ :=
         hcomp K hK f₀
@@ -739,12 +786,24 @@ theorem gavid_isGavidScheme_on_trace {P File Digest : Type*} {Frag : P → Type*
           decode_of_agree_kernel hcomp hmono f₀ (ex.retrieveSet q D_ch) _ ⟨K', hK', hK'sub⟩
             (fun l hl ↦ by
               simp only [hl, ↓reduceIte]
-              exact hCF.eq_of_retrieveSet hq hl ((ex.retrieveSet_valid q hq D_ch l hl).trans
+              exact hCF.eq_of_retrieveSet hf₀_act hq hl ((ex.retrieveSet_valid q hq D_ch l hl).trans
                 (congrFun (hDEq.trans hf₀D.symm) l)))
             (fun l hl ↦ by simp [hl])
         rw [hret] at hdec_f₀
         exact (Option.some.inj hdec_f₀).symm
   exact ⟨hTerm, hAgree, hAvail, hCorr⟩
+
+/-- Trace-collision-free security of `GAVID` for general monotone erasure codes without pointwise
+hash injectivity. -/
+theorem gavid_isGavidScheme_traceCollisionFree {P File Digest : Type*} {Frag : P → Type*}
+    [Finite P] (proto : GavidProtocol P File Digest Frag)
+    (hBQS : IsByzantineQuorumSystem proto.quorums proto.failProne)
+    (hcomp : proto.code.IsComplete (kernelSystem proto.quorums))
+    (hmono : proto.code.IsMonotoneDecoding) :
+    IsGavidScheme proto.quorums proto.failProne
+      (fun r ↦ ∃ ex : GavidExec proto, TraceCollisionFree ex ∧ ex.toDispersalRun = r) := by
+  rintro r ⟨ex, hCF, rfl⟩ _
+  exact gavid_isGavidScheme_on_trace proto hBQS hcomp hmono ex hCF
 
 /-- Pointwise collision-resistant security of `GAVID` for general monotone erasure codes. -/
 theorem gavid_isGavidScheme {P File Digest : Type*} {Frag : P → Type*} [Finite P]
@@ -773,6 +832,18 @@ noncomputable def linearGavidProtocol {F P Digest : Type*} [Field F] {k m : ℕ}
   dealer := dealer
   dealerInput := dealerInput
 
+/-- Trace-collision-free linear monotone erasure code instantiation of `GAVID` security under
+`C.IsComplete (kernelSystem 𝒬)` without pointwise hash injectivity. -/
+theorem linearGavid_isGavidScheme_on_trace {F P Digest : Type*} [Field F] [Finite P] {k m : ℕ}
+    (𝒬 ℱ : Set (Set P)) (C : LinearMonotoneErasureCode F P k m)
+    (hBQS : IsByzantineQuorumSystem 𝒬 ℱ) (hcomp : C.IsComplete (kernelSystem 𝒬))
+    (H : ∀ p : P, Option (C.NodeCols p → F) → Digest) (dealer : P) (dealerInput : Fin k → F) :
+    IsGavidScheme 𝒬 ℱ
+      (fun r ↦ ∃ ex : GavidExec (linearGavidProtocol 𝒬 ℱ C H dealer dealerInput),
+        TraceCollisionFree ex ∧ ex.toDispersalRun = r) :=
+  gavid_isGavidScheme_traceCollisionFree (linearGavidProtocol 𝒬 ℱ C H dealer dealerInput)
+    hBQS hcomp C.isMonotoneDecoding
+
 /-- Linear monotone erasure code instantiation of `GAVID` security under `C.IsComplete
 (kernelSystem 𝒬)`. -/
 theorem linearGavid_isGavidScheme {F P Digest : Type*} [Field F] [Finite P] {k m : ℕ}
@@ -788,6 +859,144 @@ theorem linearGavid_isGavidScheme {F P Digest : Type*} [Field F] [Finite P] {k m
   gavid_isGavidScheme (linearGavidProtocol 𝒬 ℱ C H dealer dealerInput) hBQS hcomp
     C.isMonotoneDecoding hInj
 
+/-- Local primality witness for `2`, enabling `Field (ZMod 2)` in the compressing-digest witness. -/
+local instance instFactPrimeTwoGavid : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
+
+/-- Non-vacuous compressing finite-digest witness for `linearGavid_isGavidScheme_on_trace`: on
+`Fin 4` (`f = 1`, `q = 3`) with a `[24, 6]` linear repetition code over `ZMod 2` (`|File| = 64`)
+and `Digest = Fin 32` (`|Digest| = 32 < 64`), neither `H p` nor `proto.verifyVec` is injective, yet
+an honest execution `ex` exists satisfying `TraceCollisionFree ex` and storing fragments at every
+server. -/
+theorem exists_gavidExec_finiteDigest_nonInjective :
+    let 𝒬 := thresholdAccessStructure (Fin 4) 3
+    let ℱ := thresholdAccessStructure (Fin 4) 1
+    let colAssign : Fin 24 → Fin 4 := fun j ↦ ⟨j.1 / 6, by omega⟩
+    let G : Matrix (Fin 6) (Fin 24) (ZMod 2) := Matrix.of (fun r j ↦ if r.1 = j.1 % 6 then 1 else 0)
+    have hRank : G.rank = 6 := by
+      have hInj : Function.Injective G.vecMulLinear := by
+        intro x y hxy
+        ext r
+        have hcol := congrFun hxy ⟨r.1, by omega⟩
+        have hx : (x ᵥ* G) ⟨r.1, by omega⟩ = x r := by
+          simp [Matrix.vecMul, dotProduct, G, Nat.mod_eq_of_lt r.2, Fin.val_inj]
+        have hy : (y ᵥ* G) ⟨r.1, by omega⟩ = y r := by
+          simp [Matrix.vecMul, dotProduct, G, Nat.mod_eq_of_lt r.2, Fin.val_inj]
+        exact hx.symm.trans (hcol.trans hy)
+      have hdim := G.vecMulLinear.finrank_range_add_finrank_ker
+      rw [← Matrix.generatedBy_def, Matrix.finrank_generatedBy, Module.finrank_fin_fun] at hdim
+      have hker : Module.finrank (ZMod 2) (LinearMap.ker G.vecMulLinear) = 0 :=
+        Submodule.finrank_eq_zero.mpr (LinearMap.ker_eq_bot.mpr hInj)
+      omega
+    let C : LinearMonotoneErasureCode (ZMod 2) (Fin 4) 6 24 :=
+      { generator := G, full_rank := hRank, colAssign := colAssign }
+    let H : ∀ p : Fin 4, Option (C.NodeCols p → ZMod 2) → Fin 32 := fun p opt ↦
+      match opt with
+      | none => 0
+      | some v =>
+        let bits : ℕ :=
+          ∑ r : Fin 6, (v ⟨⟨6 * p.1 + r.1, by omega⟩, by
+            ext; dsimp [C, colAssign]; omega⟩).val * 2 ^ r.1
+        ⟨bits % 32, Nat.mod_lt _ (by decide)⟩
+    let proto := linearGavidProtocol 𝒬 ℱ C H 0 (fun _ ↦ 1)
+    IsByzantineQuorumSystem 𝒬 ℱ ∧
+      C.IsComplete (kernelSystem 𝒬) ∧
+      Fintype.card (Fin 32) < Fintype.card (Fin 6 → ZMod 2) ∧
+      (∀ p : Fin 4, ¬ Function.Injective (H p)) ∧
+      ¬ Function.Injective proto.verifyVec ∧
+      ∃ ex : GavidExec proto,
+        ex.corrupted = ∅ ∧
+        TraceCollisionFree ex ∧
+        ∀ p : Fin 4, ex.disperseOutcome p = .stored := by
+  intro 𝒬 ℱ colAssign G hRank C H proto
+  have hBQS : IsByzantineQuorumSystem 𝒬 ℱ :=
+    isByzantineQuorumSystem_threshold_sub (P := Fin 4) (f := 1) (by decide)
+  have hcomp : C.IsComplete (kernelSystem 𝒬) := by
+    intro K hK
+    rcases hBQS.quorum_nonempty with ⟨Q, hQ⟩
+    rcases hK.prop Q hQ with ⟨p, hpK, _⟩
+    change C.IsSufficient K
+    rw [C.isSufficient_iff_rank_setSubmatrix_eq, ← C.injective_vecMul_setSubmatrix_iff_rank_eq]
+    intro x y hxy
+    ext r
+    have hjK : C.colAssign ⟨6 * p.1 + r.1, by omega⟩ ∈ K := by
+      have hcol : C.colAssign ⟨6 * p.1 + r.1, by omega⟩ = p := by
+        ext; dsimp [C, colAssign]; omega
+      simpa [hcol] using hpK
+    have hmod : (6 * p.1 + r.1) % 6 = r.1 := by omega
+    have hx : (x ᵥ* C.setSubmatrix K) ⟨⟨6 * p.1 + r.1, by omega⟩, hjK⟩ = x r := by
+      simp [Matrix.vecMul, dotProduct, LinearMonotoneErasureCode.setSubmatrix_apply, C, G, hmod,
+        Fin.val_inj]
+    have hy : (y ᵥ* C.setSubmatrix K) ⟨⟨6 * p.1 + r.1, by omega⟩, hjK⟩ = y r := by
+      simp [Matrix.vecMul, dotProduct, LinearMonotoneErasureCode.setSubmatrix_apply, C, G, hmod,
+        Fin.val_inj]
+    exact hx.symm.trans ((congrFun hxy ⟨⟨6 * p.1 + r.1, by omega⟩, hjK⟩).trans hy)
+  have hCardLt : Fintype.card (Fin 32) < Fintype.card (Fin 6 → ZMod 2) := by decide
+  have hH_nonInj : ∀ p : Fin 4, ¬ Function.Injective (H p) := fun p hinj ↦ by
+    have heq : H p none = H p (some 0) := by
+      simp [H]
+    have hne := hinj (a₁ := none) (a₂ := some 0) heq
+    cases hne
+  have hVec_nonInj : ¬ Function.Injective proto.verifyVec := fun hinj ↦ by
+    let f₁ : Fin 6 → ZMod 2 := 0
+    let f₂ : Fin 6 → ZMod 2 := fun r ↦ if r.1 = 5 then 1 else 0
+    have hVal : ∀ (f : Fin 6 → ZMod 2) (p : Fin 4) (r : Fin 6),
+        (f ᵥ* C.nodeSubmatrix p) ⟨⟨6 * p.1 + r.1, by omega⟩, by
+          ext; dsimp [C, colAssign]; omega⟩ = f r := by
+      intro f p r
+      have hmod : (6 * p.1 + r.1) % 6 = r.1 := by omega
+      simp [Matrix.vecMul, dotProduct, LinearMonotoneErasureCode.nodeSubmatrix_apply, C, G, hmod,
+        Fin.val_inj]
+    have hEqVec : proto.verifyVec f₁ = proto.verifyVec f₂ := by
+      funext p
+      have hne : Nonempty (C.NodeCols p) :=
+        ⟨⟨⟨6 * p.1, by omega⟩, by ext; dsimp [C, colAssign]; omega⟩⟩
+      dsimp [proto, linearGavidProtocol, GavidProtocol.verifyVec]
+      change H p (C.encode f₁ p) = H p (C.encode f₂ p)
+      rw [C.encode_of_nonempty, C.encode_of_nonempty]
+      dsimp [H]
+      apply Fin.ext
+      have h1 : (∑ r : Fin 6, ((f₁ ᵥ* C.nodeSubmatrix p) ⟨⟨6 * p.1 + r.1, by omega⟩, by
+          ext; dsimp [C, colAssign]; omega⟩).val * 2 ^ r.1) = 0 := by
+        simp [hVal f₁ p, f₁]
+      have h2 : (∑ r : Fin 6, ((f₂ ᵥ* C.nodeSubmatrix p) ⟨⟨6 * p.1 + r.1, by omega⟩, by
+          ext; dsimp [C, colAssign]; omega⟩).val * 2 ^ r.1) = 32 := by
+        simp_rw [hVal f₂ p]
+        decide
+      dsimp only
+      rw [h1, h2]
+    have hf12 : f₁ = f₂ := hinj hEqVec
+    have h5 : f₁ 5 = f₂ 5 := congrFun hf12 5
+    simp [f₁, f₂] at h5
+  have hEmptyAdm : IsAdmissibleFaultSet ℱ (∅ : Set (Fin 4)) :=
+    ⟨{0}, mem_thresholdAccessStructure_of_finite.mpr (Set.ncard_singleton 0), Set.empty_subset _⟩
+  rcases hBQS.exists_quorum_disjoint hEmptyAdm with ⟨Q₀, hQ₀, hdisj⟩
+  have hQ₀sub : Q₀ ⊆ Set.univ \ ∅ :=
+    fun p hpQ ↦ ⟨trivial, fun hpB ↦ Set.disjoint_left.mp hdisj hpB hpQ⟩
+  rcases exists_kernel_subset_of_mem_quorum hBQS hQ₀ with ⟨K₀, hK₀, hK₀Q⟩
+  let ex : GavidExec proto :=
+    mkUniformHonestExec proto hBQS hEmptyAdm (Set.univ \ ∅) K₀ hK₀ (hK₀Q.trans hQ₀sub)
+      Set.Subset.rfl
+  have hCF : TraceCollisionFree ex := by
+    have hAct : ∀ f : Fin 6 → ZMod 2, ex.IsActiveFile f → f = proto.dealerInput := by
+      intro f hf
+      rcases hf with ⟨_, rfl⟩ | ⟨p, hp, D, g, t, hr, hfile⟩
+      · rfl
+      · dsimp [ex, mkUniformHonestExec] at hr hfile
+        split_ifs at hr with c
+        simp [c.1, c.2.1] at hfile
+        exact hfile.symm
+    intro f hf p g hg _
+    rw [hAct f hf]
+    rcases hg with ⟨q, _, D, hacc, hfrag⟩ | ⟨q, _, D, hret, hfrag⟩ | ⟨f', hf', hcode⟩
+    · dsimp [ex, mkUniformHonestExec] at hacc hfrag
+      exact hfrag.symm
+    · dsimp [ex, mkUniformHonestExec] at hfrag
+      exact hfrag.symm
+    · rw [hAct f' hf'] at hcode
+      exact hcode.symm
+  refine ⟨hBQS, hcomp, hCardLt, hH_nonInj, hVec_nonInj, ex, rfl, hCF, fun p ↦ ?_⟩
+  simp [ex, mkUniformHonestExec, GavidExec.disperseOutcome]
+
 /-! ### Source discrepancy witness: quorum-only completeness fails Availability on kernels -/
 
 /-- Local primality witness for `5`, enabling `Field (ZMod 5)` in the concrete counterexample. -/
@@ -796,7 +1005,8 @@ local instance instFactPrimeFiveGavid : Fact (Nat.Prime 5) := ⟨Nat.prime_five�
 /-- Counterexample showing that completeness only for `𝒬` is insufficient for `GAVID`
 Availability, whereas completeness for `kernelSystem 𝒬` suffices: on `Fin 4` (`f = 1, q = 3`),
 the `[4, 3]` Reed–Solomon threshold code over `ZMod 5` is complete for `𝒬`, yet fails `decode` on
-every 2-server kernel in `kernelSystem 𝒬` during retrieval. -/
+every 2-server kernel in `kernelSystem 𝒬` during retrieval, even with pointwise-injective hashes,
+an honest dealer, and `TraceCollisionFree ex`. -/
 theorem gavid_quorum_only_incomplete_counterexample :
     let 𝒬 := thresholdAccessStructure (Fin 4) 3
     let ℱ := thresholdAccessStructure (Fin 4) 1
@@ -813,7 +1023,10 @@ theorem gavid_quorum_only_incomplete_counterexample :
           (Sigma fun p : Fin 4 ↦ Option (C.NodeCols p → ZMod 5))
           (fun p ↦ C.NodeCols p → ZMod 5),
         proto.quorums = 𝒬 ∧ proto.failProne = ℱ ∧ proto.code = C.toMonotoneErasureCode ∧
+          (∀ p : Fin 4, Function.Injective (proto.hash p)) ∧
           ∃ ex : GavidExec proto,
+            proto.dealer ∉ ex.corrupted ∧
+            TraceCollisionFree ex ∧
             (∀ p ∉ ex.corrupted, ex.disperseOutcome p = .stored) ∧
             (∃ K ∈ kernelSystem 𝒬, K ⊆ Set.univ \ ex.corrupted ∧
               ∀ p ∈ K, ex.disperseOutcome p = .stored) ∧
@@ -843,6 +1056,8 @@ theorem gavid_quorum_only_incomplete_counterexample :
       hash := fun p g ↦ ⟨p, g⟩
       dealer := 0
       dealerInput := f₀ }
+  have hHashInj : ∀ p : Fin 4, Function.Injective (proto.hash p) := fun p g₁ g₂ heq ↦ by
+    cases heq; rfl
   let B : Set (Fin 4) := {3}
   obtain ⟨K, hK_eq⟩ : ∃ K : Set (Fin 4), K = {0, 1} := ⟨{0, 1}, rfl⟩
   have hB_adm : IsAdmissibleFaultSet ℱ B :=
@@ -901,7 +1116,8 @@ theorem gavid_quorum_only_incomplete_counterexample :
   have h0_hon : (0 : Fin 4) ∉ ex.corrupted := by
     change (0 : Fin 4) ∉ B
     decide
-  refine ⟨hBQS, hCompQ, hKerInsuff, proto, rfl, rfl, rfl, ex, ?_, ?_, 0, h0_hon, hRet0⟩
+  refine ⟨hBQS, hCompQ, hKerInsuff, proto, rfl, rfl, rfl, hHashInj, ex, h0_hon,
+    traceCollisionFree_of_injective ex hHashInj, ?_, ?_, 0, h0_hon, hRet0⟩
   · intro p hp
     have hpB : p ∉ B := hp
     simp [ex, mkUniformHonestExec, hpB]

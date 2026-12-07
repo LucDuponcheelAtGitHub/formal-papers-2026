@@ -47,12 +47,12 @@ connected graphs of diameter at most `2`:
 
 ## Source correspondence (`ArXiv.tex`, `arXiv:2610.08599`)
 
-- `\label{thm:multformula}` (lines 244–254): `count_zero_roots_charpoly_distLapMatrix_cGraph`,
+- Theorem 3.9 (`ArXiv.tex:244–254`): `count_zero_roots_charpoly_distLapMatrix_cGraph`,
   `distLapMult_eq_sum_births`, `distLapMult_eq_sum_births_of_ne_two_mul`,
   `printedMultSum_ne_distLapMult_at_two_mul`, `ex_4_3_2_2_multformula_at_twenty_two`.
-- `\label{thm:multofn}` (lines 256–269): `distLapMult_card_vertices`,
+- Theorem 3.10 (`ArXiv.tex:256–269`): `distLapMult_card_vertices`,
   `ex_multofn_4_3_2_2_and_3_5`.
-- `\label{thm:distincteig}` (lines 275–294): `card_distinctDistLapEigenvalues_eq_lap`,
+- Theorem 3.13 and Example 3.14 (`ArXiv.tex:275–294`): `card_distinctDistLapEigenvalues_eq_lap`,
   `ncard_spectrum_distLapMatrix_cGraph_eq_lap`, `card_distinctLapEigenvalues_bounds`,
   `card_distinctDistLapEigenvalues_bounds`, `ncard_spectrum_distLapMatrix_cGraph_bounds`,
   `card_distinctDistLapEigenvalues_tail_ones`, `ex_5_1_1_1_distinct_eq_four`,
@@ -60,34 +60,34 @@ connected graphs of diameter at most `2`:
   `ex_1_1_and_2_1_distinct_eq_two`, `card_distinctDistLapEigenvalues_pow_two`,
   `ex_5_2_3_4_2_8_distinct_eq_eleven`, `roots_toFinset_lapMatrix_cGraph_const`,
   `card_distinctDistLapEigenvalues_const`, `ex_const_distinct_eigenvalues`.
-- `\label{thm:polymaster}` and cospectrality (lines 303–317, 349–352):
+- Theorem 3.15 and cospectrality (`ArXiv.tex:303–317, 349–352`):
   `charpoly_distLapMatrix_eq_psi_comp`, `charpoly_distLapMatrix_eq_divByMonic_X`,
   `charpoly_distLapMatrix_eq_divByMonic_sub`, `charpoly_distLapMatrix_eq_div`,
   `distLapMatrix_charpoly_eq_iff_lapMatrix_charpoly_eq`,
   `distLapMatrix_charpoly_eq_iff_lapMatrix_charpoly_eq_of_isCograph`.
-- `\label{thm:polyexplicit}` and `C(4, 3, 2, 2)` expansion (lines 319–343):
+- Theorem 3.16 and `C(4, 3, 2, 2)` expansion (Example 3.17, `ArXiv.tex:319–343`):
   `charpoly_distLapMatrix_cGraph`, `ex_4_3_2_2_distLap_charpoly_expanded`,
   `printedDistLapPolyFormula`, `printedDistLapPolyFormula_ne_charpoly_4_3_2_2`,
   `printedDistLapPolyFormula_ne_charpoly_1_3_1_2`.
 
 ## Formalization Notes
 
-- `\label{thm:multformula}` (`ArXiv.tex:245-248`): stated for all `θ ≠ 0` without `θ ≠ 2n`
+- Theorem 3.9 (`ArXiv.tex:245–248`): stated for all `θ ≠ 0` without `θ ≠ 2n`
   (equivalently, without excluding the `(b, v) = (m, 0)` birth whose propagated value `0` is
-  dropped from `\spec^*(L(G))`). At `θ = 2n ≠ 0`, `mult_{D^L}(2n) = 0` while the unrestricted
+  dropped from `spec*(L(G))`). At `θ = 2n ≠ 0`, `mult_{D^L}(2n) = 0` while the unrestricted
   sum equals `1`.
-- Section 3.4 (`ArXiv.tex:292`): claims `s(D^L(C(α₁, α₂))) = 3 = 2m - 1` always for `m = 2`;
-  fails whenever `α₂ = 1`, where `C(α₁, 1)` is complete and `s(D^L) = 2` (witnessed on
+- Example 3.14 (Section 3.4, `ArXiv.tex:292`): claims `s(D^L(C(α₁, α₂))) = 3 = 2m - 1` always for
+  `m = 2`; fails whenever `α₂ = 1`, where `C(α₁, 1)` is complete and `s(D^L) = 2` (witnessed on
   `C(1, 1)` and `C(2, 1)`).
-- `\label{thm:polyexplicit}` (`ArXiv.tex:322`): starts the `v = 0` product at `b = 2` up to `m`
+- Theorem 3.16 (`ArXiv.tex:322`): starts the `v = 0` product at `b = 2` up to `m`
   instead of `(x - (2n - λ(1, 0)))^{α₁} · ∏_{2 ≤ b ≤ m - 1} (x - (2n - λ(b, 0)))`, omitting
   `α₁` copies of `x - (2n - λ(1, 0))` and inserting the spurious factor `x - 2n` (witnessed on
   `C(4, 3, 2, 2)` and `C(1, 3, 1, 2)`).
-- Section 3.5 (`ArXiv.tex:352`): `Lemma \ref{thm:laprecursion}` refers to `lem:master` /
-  `thm:polymaster`.
+- Section 3.5 (`ArXiv.tex:352`): writes "Lemma" citing Theorem 3.1 where Lemma 2.2 / Theorem 3.15
+  is intended.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2610_08599
 
@@ -1235,6 +1235,7 @@ theorem ex_4_3_2_2_distLap_charpoly_expanded :
 
 /-- Literal printed RHS of `thm:polyexplicit` in `ArXiv.tex:322`:
 `x · ∏_{b=2}^m (x - (2n - λ(b, 0))) · ∏_{b=2}^m (x - (2n - λ(b, n_{b-1})))^{α_b - 1}`. -/
+@[expose]
 noncomputable def printedDistLapPolyFormula {m : ℕ} (α : Fin m → ℕ) : ℝ[X] :=
   let n : ℝ := ((∑ i : Fin m, α i : ℕ) : ℝ)
   Polynomial.X *

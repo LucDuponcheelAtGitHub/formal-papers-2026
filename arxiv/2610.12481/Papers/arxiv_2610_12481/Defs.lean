@@ -3,7 +3,7 @@ module
 Adapted (AI-generated Lean 4 formalization) from: Ivan Kaygorodov, Abror Khudoyberdiyev, Zarina
 Shermatova,
 "Quasi-derivations of Block Lie algebras $\mathcal{B}(q)$",
-arXiv:2610.12481 (v1), https://arxiv.org/abs/2610.12481.
+arXiv:2610.12481 (v2), https://arxiv.org/abs/2610.12481.
 Original paper copyright (c) 2026 the author(s), licensed under CC0 1.0
 (https://creativecommons.org/publicdomain/zero/1.0/), provided without warranties
 (see https://creativecommons.org/publicdomain/zero/1.0/legalcode).
@@ -18,7 +18,7 @@ public import PaperLib.Algebra.TransposedPoisson.DeltaPoisson
 # Derivations, Quasi-Derivations, and Transposed $\delta$-Poisson Structures on Lie Algebras
 
 Thin spine recalling the general Lie-algebraic and transposed $\delta$-Poisson notions from
-Section 1.1 and Section 2.4 of `arXiv:2610.12481v1` (`QdBq.tex`)
+Section 1.1 and Section 2.4 of `arXiv:2610.12481v2` (`QdBq.tex`)
 out of `PaperLib.Algebra.Lie.QuasiDerivation` and
 `PaperLib.Algebra.TransposedPoisson.DeltaPoisson`.
 

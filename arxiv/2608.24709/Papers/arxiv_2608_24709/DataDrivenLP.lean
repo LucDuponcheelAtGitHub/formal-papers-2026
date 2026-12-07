@@ -37,15 +37,15 @@ hull of the columns of $\mathbf{\Phi}$.
 ## Source correspondence
 
 In `L-CSS_Final_Version.tex`:
-- Section III.A (`\eqref{basis_functions}`, `\eqref{data-driven_LP}`, lines 220–245):
+- Section III.A (Eq. (5), Eq. (6), lines 220–245):
   `approxQ`, `dataMatrix`, `featureMomentVec`, `IsDataLPPrimalFeasible`, `IsDataLPBounded`.
-- Section IV.A (`\label{mainthm}`, `\eqref{bounded_condition}`, `\eqref{dual_LP}`, lines 268–288):
+- Section IV.A (Theorem 1, Eq. (7), Eq. (8), lines 268–288):
   `IsDataLPDualFeasible`, `dataLP_weak_duality`, `exists_dataLP_optimal_of_bounded`,
   `dataLP_bounded_iff_mem_fgSpan`, `dataLP_bounded_iff_exists_nonneg_mulVec`, and
   `dataLP_bounded_of_measure_moment`.
 -/
 
-@[expose] public section
+public section
 
 open MeasureTheory
 open scoped Matrix
@@ -57,8 +57,8 @@ section Definitions
 variable {Z : Type*}
 
 /-- Linear $Q$-function approximation `q(z) = αᵀ φ(z)` in the finite feature span `𝒮^φ`
-(`\eqref{basis_functions}`). -/
-def approxQ {r : ℕ} (φ : Z → (Fin r → ℝ)) (α : Fin r → ℝ) (z : Z) : ℝ :=
+(Eq. (5)). -/
+@[expose] def approxQ {r : ℕ} (φ : Z → (Fin r → ℝ)) (α : Fin r → ℝ) (z : Z) : ℝ :=
   α ⬝ᵥ φ z
 
 /-- Definitional equation for `approxQ`. -/
@@ -66,8 +66,8 @@ lemma approxQ_def {r : ℕ} (φ : Z → (Fin r → ℝ)) (α : Fin r → ℝ) (z
     approxQ φ α z = α ⬝ᵥ φ z := rfl
 
 /-- Sampled data matrix `Φ ∈ ℝ^{r × N}` whose `i`-th column is `φ(z_i) - γ φ(z_i^+)`
-(`\eqref{data-driven_LP}`). -/
-def dataMatrix {r N : ℕ} (φ : Z → (Fin r → ℝ)) (γ : ℝ)
+(Eq. (6)). -/
+@[expose] def dataMatrix {r N : ℕ} (φ : Z → (Fin r → ℝ)) (γ : ℝ)
     (z zPlus : Fin N → Z) : Matrix (Fin r) (Fin N) ℝ :=
   Matrix.of fun j i ↦ φ (z i) j - γ * φ (zPlus i) j
 
@@ -82,7 +82,7 @@ lemma dataMatrix_apply {r N : ℕ} (φ : Z → (Fin r → ℝ)) (γ : ℝ)
     dataMatrix φ γ z zPlus j i = φ (z i) j - γ * φ (zPlus i) j := rfl
 
 /-- Columns of a matrix `Φ : Matrix (Fin r) (Fin N) ℝ` embedded in `EuclideanSpace ℝ (Fin r)`. -/
-noncomputable def dataMatrixCols {r N : ℕ} (Φ : Matrix (Fin r) (Fin N) ℝ) :
+@[expose] noncomputable def dataMatrixCols {r N : ℕ} (Φ : Matrix (Fin r) (Fin N) ℝ) :
     Fin N → EuclideanSpace ℝ (Fin r) :=
   fun i ↦ WithLp.toLp 2 (fun j ↦ Φ j i)
 
@@ -90,9 +90,9 @@ noncomputable def dataMatrixCols {r N : ℕ} (Φ : Matrix (Fin r) (Fin N) ℝ) :
 lemma dataMatrixCols_def {r N : ℕ} (Φ : Matrix (Fin r) (Fin N) ℝ) (i : Fin N) :
     dataMatrixCols Φ i = WithLp.toLp 2 (fun j ↦ Φ j i) := rfl
 
-/-- Cost vector `∫_Z φ(z) c(dz) ∈ ℝ^r` of the data-driven approximate LP (`\eqref{data-driven_LP}`),
+/-- Cost vector `∫_Z φ(z) c(dz) ∈ ℝ^r` of the data-driven approximate LP (Eq. (6)),
 defined coordinatewise as the Bochner integral of each feature function `z ↦ φ z j`. -/
-noncomputable def featureMomentVec [MeasurableSpace Z] {r : ℕ}
+@[expose] noncomputable def featureMomentVec [MeasurableSpace Z] {r : ℕ}
     (c : Measure Z) (φ : Z → (Fin r → ℝ)) : Fin r → ℝ :=
   fun j ↦ ∫ z, φ z j ∂c
 
@@ -108,8 +108,8 @@ section LPDefinitions
 variable {r N : ℕ}
 
 /-- Primal feasibility `Φᵀ α ≤ ℓ` of a parameter vector `α : Fin r → ℝ` in the data-driven LP
-(`\eqref{data-driven_LP}`). -/
-def IsDataLPPrimalFeasible (Φ : Matrix (Fin r) (Fin N) ℝ) (ℓVec : Fin N → ℝ)
+(Eq. (6)). -/
+@[expose] def IsDataLPPrimalFeasible (Φ : Matrix (Fin r) (Fin N) ℝ) (ℓVec : Fin N → ℝ)
     (α : Fin r → ℝ) : Prop :=
   ∀ i : Fin N, (Φᵀ *ᵥ α) i ≤ ℓVec i
 
@@ -123,9 +123,9 @@ lemma isDataLPPrimalFeasible_iff {Φ : Matrix (Fin r) (Fin N) ℝ} {ℓVec : Fin
     {α : Fin r → ℝ} :
     IsDataLPPrimalFeasible Φ ℓVec α ↔ ∀ i : Fin N, (Φᵀ *ᵥ α) i ≤ ℓVec i := .rfl
 
-/-- Boundedness (finite optimal value) of the data-driven maximization LP `\eqref{data-driven_LP}`:
+/-- Boundedness (finite optimal value) of the data-driven maximization LP Eq. (6):
 the objective `α ↦ α ⬝ᵥ cVec` is bounded above over the primal feasible set. -/
-def IsDataLPBounded (Φ : Matrix (Fin r) (Fin N) ℝ) (ℓVec : Fin N → ℝ)
+@[expose] def IsDataLPBounded (Φ : Matrix (Fin r) (Fin N) ℝ) (ℓVec : Fin N → ℝ)
     (cVec : Fin r → ℝ) : Prop :=
   BddAbove ((fun α : Fin r → ℝ ↦ α ⬝ᵥ cVec) '' {α | IsDataLPPrimalFeasible Φ ℓVec α})
 
@@ -135,8 +135,8 @@ lemma isDataLPBounded_def (Φ : Matrix (Fin r) (Fin N) ℝ) (ℓVec : Fin N → 
     IsDataLPBounded Φ ℓVec cVec =
       BddAbove ((fun α : Fin r → ℝ ↦ α ⬝ᵥ cVec) '' {α | IsDataLPPrimalFeasible Φ ℓVec α}) := rfl
 
-/-- Dual feasibility `Φ λ = cVec`, `λ ≥ 0` in the dual LP `\eqref{dual_LP}`. -/
-def IsDataLPDualFeasible (Φ : Matrix (Fin r) (Fin N) ℝ) (cVec : Fin r → ℝ)
+/-- Dual feasibility `Φ λ = cVec`, `λ ≥ 0` in the dual LP Eq. (8). -/
+@[expose] def IsDataLPDualFeasible (Φ : Matrix (Fin r) (Fin N) ℝ) (cVec : Fin r → ℝ)
     (lam : Fin N → ℝ) : Prop :=
   (∀ i : Fin N, 0 ≤ lam i) ∧ Φ *ᵥ lam = cVec
 
@@ -156,7 +156,7 @@ section MainTheorem
 
 variable {r N : ℕ}
 
-/-- Zero vector `α = 0` is always primal feasible for `\eqref{data-driven_LP}` whenever the
+/-- Zero vector `α = 0` is always primal feasible for Eq. (6) whenever the
 sampled stage costs `ℓVec` are nonnegative (Section IV.A, line 287). -/
 theorem isDataLPPrimalFeasible_zero {Φ : Matrix (Fin r) (Fin N) ℝ} {ℓVec : Fin N → ℝ}
     (hℓ : ∀ i : Fin N, 0 ≤ ℓVec i) :
@@ -165,7 +165,7 @@ theorem isDataLPPrimalFeasible_zero {Φ : Matrix (Fin r) (Fin N) ℝ} {ℓVec : 
   simp only [Matrix.mulVec_zero, Pi.zero_apply]
   exact hℓ i
 
-/-- Weak duality for `\eqref{data-driven_LP}` and `\eqref{dual_LP}`: for any primal feasible `α`
+/-- Weak duality for Eq. (6) and Eq. (8): for any primal feasible `α`
 and dual feasible `λ`, `α ⬝ᵥ cVec ≤ lam ⬝ᵥ ℓVec`. -/
 theorem dataLP_weak_duality {Φ : Matrix (Fin r) (Fin N) ℝ} {ℓVec : Fin N → ℝ}
     {cVec : Fin r → ℝ} {α : Fin r → ℝ} {lam : Fin N → ℝ}
@@ -201,7 +201,7 @@ theorem exists_isDataLPDualFeasible_iff_mem_fgSpan (Φ : Matrix (Fin r) (Fin N) 
     have hj := congrArg (fun v : EuclideanSpace ℝ (Fin r) ↦ v.ofLp j) hsum
     simpa [dataMatrixCols_def, Matrix.mulVec, dotProduct, mul_comm] using hj
 
-/-- Whenever `0 ≤ ℓVec` and the data-driven LP `\eqref{data-driven_LP}` is bounded above, it
+/-- Whenever `0 ≤ ℓVec` and the data-driven LP Eq. (6) is bounded above, it
 attains a finite optimal solution `αOpt` (via closedness of polyhedral LP images in
 `PaperLib.Optimization.Conic.FinitelyGenerated`). -/
 theorem exists_dataLP_optimal_of_bounded {Φ : Matrix (Fin r) (Fin N) ℝ} {ℓVec : Fin N → ℝ}
@@ -315,8 +315,8 @@ theorem exists_dataLP_optimal_of_bounded {Φ : Matrix (Fin r) (Fin N) ℝ} {ℓV
 
 /-- **Theorem 1** of Martinelli et al. (`arXiv:2608.24709v1`):
 assuming nonnegative sampled costs `0 ≤ ℓVec`, the data-driven approximate LP
-`\eqref{data-driven_LP}` has a finite optimal value if and only if there exists `λ ∈ ℝ^N_+`
-such that `Φ λ = cVec` (`\eqref{bounded_condition}`). -/
+Eq. (6) has a finite optimal value if and only if there exists `λ ∈ ℝ^N_+`
+such that `Φ λ = cVec` (Eq. (7)). -/
 theorem dataLP_bounded_iff_exists_nonneg_mulVec {Φ : Matrix (Fin r) (Fin N) ℝ} {ℓVec : Fin N → ℝ}
     {cVec : Fin r → ℝ} (hℓ : ∀ i : Fin N, 0 ≤ ℓVec i) :
     IsDataLPBounded Φ ℓVec cVec ↔
@@ -385,8 +385,8 @@ theorem dataLP_bounded_iff_exists_nonneg_mulVec {Φ : Matrix (Fin r) (Fin N) ℝ
     rintro _ ⟨α, hα, rfl⟩
     exact dataLP_weak_duality hα ⟨hlam, hmul⟩
 
-/-- Conic hull formulation of Theorem 1 (`\label{mainthm}`, line 290): the data-driven LP
-`\eqref{data-driven_LP}` is bounded if and only if the cost vector `cVec` lies in the conic hull of
+/-- Conic hull formulation of Theorem 1 (line 290): the data-driven LP
+Eq. (6) is bounded if and only if the cost vector `cVec` lies in the conic hull of
 the columns of `Φ`. -/
 theorem dataLP_bounded_iff_mem_fgSpan {Φ : Matrix (Fin r) (Fin N) ℝ} {ℓVec : Fin N → ℝ}
     {cVec : Fin r → ℝ} (hℓ : ∀ i : Fin N, 0 ≤ ℓVec i) :
@@ -395,8 +395,8 @@ theorem dataLP_bounded_iff_mem_fgSpan {Φ : Matrix (Fin r) (Fin N) ℝ} {ℓVec 
   (dataLP_bounded_iff_exists_nonneg_mulVec hℓ).trans
     (exists_isDataLPDualFeasible_iff_mem_fgSpan Φ cVec)
 
-/-- Measure-integral specialization of Theorem 1 (`\label{mainthm}`, `\eqref{bounded_condition}`):
-for a measure `c` on `Z`, the data-driven LP `\eqref{data-driven_LP}` with cost vector
+/-- Measure-integral specialization of Theorem 1 (Eq. (7)):
+for a measure `c` on `Z`, the data-driven LP Eq. (6) with cost vector
 `∫_Z φ(z) c(dz)` has a finite optimal value if and only if there exists `λ ∈ ℝ^N_+` such that
 `∫_Z φ(z) c(dz) = Φ λ`. -/
 theorem dataLP_bounded_of_measure_moment {Z : Type*} [MeasurableSpace Z]

@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Fabrizio Lillo, Giulia Livieri, Gianluca
    Palmari, "Online Learning of Scale Parameters in Score-Driven Filters", arXiv:2608.09218
-   (v1), https://arxiv.org/abs/2608.09218. Original paper copyright (c) 2026 the author(s),
+   (v4), https://arxiv.org/abs/2608.09218. Original paper copyright (c) 2026 the author(s),
    licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without
    warranties (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications:
    mathematical statements and proofs translated and formalized in Lean 4; no endorsement by the
@@ -29,7 +29,7 @@ import TauCeti.Analysis.Calculus.Gradient
 # Dominated Conditional Differentiation Conditions and Compact Convex Exhaustions
 
 Formalization of Section 3.1 and Appendix A.2 of Fabrizio Lillo, Giulia Livieri, and Gianluca
-Palmari, *"Online Learning of Scale Parameters in Score-Driven Filters"* (`arXiv:2608.09218v1`),
+Palmari, *"Online Learning of Scale Parameters in Score-Driven Filters"* (`arXiv:2608.09218v4`),
 under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`).
 
 ## Main declarations

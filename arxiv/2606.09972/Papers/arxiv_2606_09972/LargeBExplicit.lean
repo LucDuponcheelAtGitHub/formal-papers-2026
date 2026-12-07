@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Evgeny Sobko, "Maximal Transcendentality of
-   the Double-Scaled PCM", arXiv:2606.09972 (v1), https://arxiv.org/abs/2606.09972v1. Original
+   the Double-Scaled PCM", arXiv:2606.09972 (v2), https://arxiv.org/abs/2606.09972v2. Original
    paper copyright (c) 2026 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -19,7 +19,7 @@ public import Papers.arxiv_2606_09972.WhRecursion
 Formalization of the explicit large-$\bar{b}$ energy expansion coefficients $c_1, \dots, c_{12}$
 via a kernel-verified computable polynomial evaluator for `symBetaV`, the nine-order energy
 expansion display, and the three observations from Section 3 of Evgeny Sobko,
-*Maximal Transcendentality of the Double-Scaled PCM* (`arXiv:2606.09972v1`,
+*Maximal Transcendentality of the Double-Scaled PCM* (`arXiv:2606.09972v2`,
 `MTDSPCM.tex:316-354`), under standard Lean axioms.
 
 ## Formalization Notes

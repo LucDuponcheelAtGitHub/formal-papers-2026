@@ -10,7 +10,7 @@ module
    endorsement by the original authors is implied. See README.md. -/
 
 public import Mathlib.Analysis.Convex.Basic
-public import Mathlib.Data.Real.Basic
+public import Mathlib.Basic.Real.Basic
 public import Mathlib.Data.Matrix.Mul
 
 import Mathlib.Algebra.Order.BigOperators.Group.Finset
@@ -35,9 +35,9 @@ and Sekitani (`arXiv:2605.05860v1`):
 
 ## Source correspondence
 
-- Section 2 (`\label{sec:prelim}`): $\mathbb{R}^D_+$, $\mathbb{R}^D_{++}$, $\bar{\mathbb{R}}^D_+$,
+- Section 2 (Preliminaries): $\mathbb{R}^D_+$, $\mathbb{R}^D_{++}$, $\bar{\mathbb{R}}^D_+$,
   $\bm{1}_D$, Hadamard scaling $\otimes$, and `IsObservedData`.
-- Section 4 (`\label{eq:nonzero.indices}`): $I^+(\bm{x})$ and $I^+(\bm{y})$ (`posIndices`).
+- Section 4 (Extended Max RGM): positive index sets $I^+(\bm{x})$ and $I^+(\bm{y})$ (`posIndices`).
 -/
 
 public section

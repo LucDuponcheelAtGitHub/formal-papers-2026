@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Amadeus Brandes, "The Preservation
-   Tradeoff: A Thermodynamic Bound in the Diminishing-Returns Regime", arXiv:2602.06046 (v1),
+   Tradeoff: A Thermodynamic Bound in the Diminishing-Returns Regime", arXiv:2602.06046 (v2),
    https://arxiv.org/abs/2602.06046. Original paper copyright (c) 2026 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -22,7 +22,7 @@ import Mathlib.Analysis.Convex.Deriv
 
 This module formalizes Section 7 (Robustness and the Asymmetry of Risk) and Section 8
 (Multi-Dimensional Extension) of Amadeus Brandes's *"The Preservation Tradeoff: A Thermodynamic
-Bound in the Diminishing-Returns Regime"* (`arXiv:2602.06046v1`):
+Bound in the Diminishing-Returns Regime"* (`arXiv:2602.06046v2`):
 
 1. **Error Cliff vs. Stagnation Slope (Section 7.1, Figure 3 `\ref{fig:landscape}`)**:
    - At zero maintenance ($\kappa = 0$), the marginal throughput slope equals $g'(0) > 0$
@@ -78,7 +78,7 @@ Bound in the Diminishing-Returns Regime"* (`arXiv:2602.06046v1`):
 
 ## Source correspondence
 
-In `preservation_tradeoff_arXiv_ABrandes.tex` (`arXiv:2602.06046v1`):
+In `preservation_tradeoff_arXiv_ABrandes.tex` (`arXiv:2602.06046v2`):
 * Section 7 (`\ref{sec:robustness}`):
   - Error Cliff vs. Stagnation Slope & Figure `\ref{fig:landscape}`:
     `hasDerivAt_effectiveThroughput_expSaturation_zero`, `stagnation_slope_deriv_bounds`,

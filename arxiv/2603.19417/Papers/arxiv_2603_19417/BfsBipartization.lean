@@ -9,14 +9,14 @@ module
    authors is implied. See README.md.
 -/
 
-public import Mathlib.Combinatorics.SimpleGraph.Coloring.Constructions
 public import Mathlib.Combinatorics.SimpleGraph.Connectivity.Connected
 public import Papers.arxiv_2603_19417.BipartiteADMM
+import Mathlib.Combinatorics.SimpleGraph.Coloring.Constructions
 
 /-!
 # BFS-Based Bipartization Algorithm and Cycle-Parity Characterization
 
-This module formalizes Algorithm 2 (`\label{alg:BFS-bipartization}`, `main.tex` lines 631--663)
+This module formalizes Algorithm 2 (`main.tex` lines 631--663)
 from Kaizhao Sun, Baihao Wu, Kun Yuan, and Wotao Yin, *Automating Reformulation for Parallel ADMM*
 (`arXiv:2603.19417v1`), together with its soundness, zero-subdivision characterization on bipartite
 graphs (`main.tex` line 1234), odd-cycle edge-subdivision property, and concrete test instances.
@@ -41,7 +41,7 @@ graphs (`main.tex` line 1234), odd-cycle edge-subdivision property, and concrete
 
 ## Source correspondence
 
-- `main.tex` Algorithm 2 `\label{alg:BFS-bipartization}` (lines 631--663):
+- `main.tex` Algorithm 2 (lines 631--663):
   `BfsState`, `bfsVisitStep`, `bfsVisitNeighbors`, `bfsQueueLoop`, `bfsOuterLoop`, `bfsBipartize`,
   `isEdgeBipartization_bfs`, `isBipartiteWith_bfs`, `isFullBipartition_bfs`.
 - `main.tex` Section 3.4 (line 1234) and Section 2.3 (line 518):
@@ -57,7 +57,7 @@ namespace Papers.arxiv_2603_19417
 
 section BfsDefinition
 
-/-- Mutable state of Algorithm 2 (`\label{alg:BFS-bipartization}`, `main.tex` line 640):
+/-- Mutable state of Algorithm 2 (`main.tex` line 640):
 `color v = none` corresponds to `-1` (unvisited), `some false` to `0` (`L`), `some true` to `1`
 (`R`), and `edgeMap e` records `(subdivide?, side)`. -/
 @[ext]
@@ -248,7 +248,7 @@ section BfsEntryPoints
 
 variable {V : Type*} [Fintype V] [DecidableEq V]
 
-/-- Algorithm 2 (`\label{alg:BFS-bipartization}`, `main.tex` lines 635--663) on finite graph `G`
+/-- Algorithm 2 (`main.tex` lines 635--663) on finite graph `G`
 with vertex traversal order `verts` and neighbor-list oracle `nbrs`. -/
 def bfsBipartize (G : SimpleGraph V) [DecidableRel G.Adj]
     (verts : List V) (nbrs : V → List V) : BfsState G :=
@@ -266,6 +266,255 @@ def bfsEdgeMap (G : SimpleGraph V) [DecidableRel G.Adj]
   (bfsBipartize G verts nbrs).edgeMap
 
 end BfsEntryPoints
+
+section BfsAPI
+
+theorem bfsVisitStep_of_adj_none {V : Type*} [DecidableEq V] {G : SimpleGraph V}
+    [DecidableRel G.Adj] {u w : V} {p : Bool} {st : BfsState G} {acc : List V}
+    (hadj : G.Adj u w) (hc : st.color w = none) :
+    bfsVisitStep u p w st acc =
+      ({ st with color := Function.update st.color w (some (!p)) }, acc ++ [w]) := by
+  dsimp [bfsVisitStep]
+  simp [hadj, hc]
+
+theorem bfsVisitNeighbors_nil {V : Type*} [DecidableEq V] {G : SimpleGraph V} [DecidableRel G.Adj]
+    (u : V) (p : Bool) (st : BfsState G) (acc : List V) :
+    bfsVisitNeighbors u p [] st acc = (st, acc) := by rfl
+
+theorem bfsVisitNeighbors_cons {V : Type*} [DecidableEq V] {G : SimpleGraph V} [DecidableRel G.Adj]
+    (u : V) (p : Bool) (w : V) (ws : List V) (st : BfsState G) (acc : List V) :
+    bfsVisitNeighbors u p (w :: ws) st acc =
+      bfsVisitNeighbors u p ws
+        (bfsVisitStep u p w st acc).1 (bfsVisitStep u p w st acc).2 := by rfl
+
+theorem bfsQueueLoop_nil {V : Type*} [Fintype V] [DecidableEq V] {G : SimpleGraph V}
+    [DecidableRel G.Adj] (nbrs : V → List V) (st : BfsState G) :
+    bfsQueueLoop nbrs [] st = st := by
+  refine @bfsQueueLoop.induct_unfolding V _ G _ _ nbrs (fun q st0 res ↦ q = [] → res = st0)
+    (fun _ _ ↦ rfl) (fun _ _ _ _ h ↦ by cases h) [] st rfl
+
+theorem bfsQueueLoop_cons {V : Type*} [Fintype V] [DecidableEq V] {G : SimpleGraph V}
+    [DecidableRel G.Adj] (nbrs : V → List V) (u : V) (qrest : List V) (st : BfsState G) :
+    bfsQueueLoop nbrs (u :: qrest) st =
+      bfsQueueLoop nbrs
+        (qrest ++ (bfsVisitNeighbors u ((st.color u).getD false) (nbrs u) st []).2)
+        (bfsVisitNeighbors u ((st.color u).getD false) (nbrs u) st []).1 := by
+  refine @bfsQueueLoop.induct_unfolding V _ G _ _ nbrs
+    (fun q st0 res ↦ ∀ u' qr', q = u' :: qr' → res = bfsQueueLoop nbrs
+      (qr' ++ (bfsVisitNeighbors u' ((st0.color u').getD false) (nbrs u') st0 []).2)
+      (bfsVisitNeighbors u' ((st0.color u').getD false) (nbrs u') st0 []).1)
+    (fun _ _ _ h ↦ by cases h) (fun _ _ _ _ u' qr' h ↦ by cases h; rfl)
+    (u :: qrest) st u qrest rfl
+
+theorem bfsOuterLoop_nil {V : Type*} [Fintype V] [DecidableEq V] {G : SimpleGraph V}
+    [DecidableRel G.Adj] (nbrs : V → List V) (s : Bool) (st : BfsState G) :
+    bfsOuterLoop nbrs [] s st = st := by rfl
+
+theorem bfsOuterLoop_cons {V : Type*} [Fintype V] [DecidableEq V] {G : SimpleGraph V}
+    [DecidableRel G.Adj] (nbrs : V → List V) (v : V) (vs : List V) (s : Bool) (st : BfsState G) :
+    bfsOuterLoop nbrs (v :: vs) s st =
+      match st.color v with
+      | none =>
+          bfsOuterLoop nbrs vs (!s)
+            (bfsQueueLoop nbrs [v] { st with color := Function.update st.color v (some s) })
+      | some _ => bfsOuterLoop nbrs vs s st := by rfl
+
+theorem bfsBipartize_def {V : Type*} [Fintype V] [DecidableEq V] (G : SimpleGraph V)
+    [DecidableRel G.Adj] (verts : List V) (nbrs : V → List V) :
+    bfsBipartize G verts nbrs = bfsOuterLoop nbrs verts false (BfsState.init G) := by rfl
+
+theorem bfsColor_def {V : Type*} [Fintype V] [DecidableEq V] (G : SimpleGraph V)
+    [DecidableRel G.Adj] (verts : List V) (nbrs : V → List V) (v : V) :
+    bfsColor G verts nbrs v = ((bfsBipartize G verts nbrs).color v).getD false := by rfl
+
+private theorem bfsVisitNeighbors_map {V W : Type*} [DecidableEq V] [DecidableEq W]
+    {G : SimpleGraph V} {H : SimpleGraph W} [DecidableRel G.Adj] [DecidableRel H.Adj]
+    (e : G ≃g H) (u : V) (p : Bool) (ws : List V) (st : BfsState G) (st' : BfsState H)
+    (acc : List V) (acc' : List W)
+    (hcol : ∀ v, st.color v = st'.color (e v))
+    (hedg : ∀ ed : G.edgeSet, st.edgeMap ed = st'.edgeMap ⟨Sym2.map e ed.1, by
+      rcases ed with ⟨s, hs⟩
+      induction s using Sym2.ind with | _ a b =>
+        simpa [SimpleGraph.mem_edgeSet] using e.map_rel_iff.mpr (G.mem_edgeSet.mp hs)⟩)
+    (hacc : acc' = acc.map e) :
+    let rG := bfsVisitNeighbors u p ws st acc
+    let rH := bfsVisitNeighbors (e u) p (ws.map e) st' acc'
+    (∀ v, rG.1.color v = rH.1.color (e v)) ∧
+      (∀ ed : G.edgeSet, rG.1.edgeMap ed = rH.1.edgeMap ⟨Sym2.map e ed.1, by
+        rcases ed with ⟨s, hs⟩
+        induction s using Sym2.ind with | _ a b =>
+          simpa [SimpleGraph.mem_edgeSet] using e.map_rel_iff.mpr (G.mem_edgeSet.mp hs)⟩) ∧
+      rH.2 = rG.2.map e := by
+  induction ws generalizing st st' acc acc' with
+  | nil =>
+    change (∀ v, st.color v = st'.color (e v)) ∧
+      (∀ ed : G.edgeSet, st.edgeMap ed = st'.edgeMap _) ∧ acc' = acc.map e
+    exact ⟨hcol, hedg, hacc⟩
+  | cons w ws ih =>
+    change let resG := bfsVisitStep u p w st acc
+      let resH := bfsVisitStep (e u) p (e w) st' acc'
+      let rG := bfsVisitNeighbors u p ws resG.1 resG.2
+      let rH := bfsVisitNeighbors (e u) p (ws.map e) resH.1 resH.2
+      (∀ v, rG.1.color v = rH.1.color (e v)) ∧
+        (∀ ed : G.edgeSet, rG.1.edgeMap ed = rH.1.edgeMap _) ∧ rH.2 = rG.2.map e
+    have hstep :
+        let sG := bfsVisitStep u p w st acc
+        let sH := bfsVisitStep (e u) p (e w) st' acc'
+        (∀ v, sG.1.color v = sH.1.color (e v)) ∧
+          (∀ ed : G.edgeSet, sG.1.edgeMap ed = sH.1.edgeMap ⟨Sym2.map e ed.1, by
+            rcases ed with ⟨s, hs⟩
+            induction s using Sym2.ind with | _ a b =>
+              simpa [SimpleGraph.mem_edgeSet] using e.map_rel_iff.mpr (G.mem_edgeSet.mp hs)⟩) ∧
+          sH.2 = sG.2.map e := by
+      have hG_def : bfsVisitStep u p w st acc =
+          if hadj : G.Adj u w then
+            match st.color w with
+            | none => ({ st with color := Function.update st.color w (some (!p)) }, acc ++ [w])
+            | some cw =>
+                let e₀ : G.edgeSet := ⟨s(u, w), G.mem_edgeSet.mpr hadj⟩
+                if cw = p ∧ st.edgeMap e₀ = (false, false) then
+                  ({ st with edgeMap := Function.update st.edgeMap e₀ (true, !p) }, acc)
+                else (st, acc)
+          else (st, acc) := rfl
+      have hH_def : bfsVisitStep (e u) p (e w) st' acc' =
+          if hadj : H.Adj (e u) (e w) then
+            match st'.color (e w) with
+            | none =>
+                ({ st' with color := Function.update st'.color (e w) (some (!p)) },
+                  acc' ++ [e w])
+            | some cw =>
+                let e₀ : H.edgeSet := ⟨s(e u, e w), H.mem_edgeSet.mpr hadj⟩
+                if cw = p ∧ st'.edgeMap e₀ = (false, false) then
+                  ({ st' with edgeMap := Function.update st'.edgeMap e₀ (true, !p) }, acc')
+                else (st', acc')
+          else (st', acc') := rfl
+      rw [hG_def, hH_def]
+      by_cases hadj : G.Adj u w
+      · have hadj' : H.Adj (e u) (e w) := e.map_rel_iff.mpr hadj
+        simp only [hadj, hadj', ↓reduceDIte]
+        rw [← hcol w]
+        cases hcw : st.color w with
+        | none =>
+          refine ⟨fun v ↦ ?_, fun ed ↦ hedg ed, by subst hacc; simp⟩
+          by_cases hvw : v = w
+          · subst hvw; simp
+          · have hevw : e v ≠ e w := fun h ↦ hvw (e.injective h)
+            simp [Function.update_of_ne hvw, Function.update_of_ne hevw, hcol v]
+        | some cw =>
+          dsimp only
+          let ed₀ : G.edgeSet := ⟨s(u, w), G.mem_edgeSet.mpr hadj⟩
+          let ed₀' : H.edgeSet := ⟨s(e u, e w), H.mem_edgeSet.mpr hadj'⟩
+          have hed_eq : st.edgeMap ed₀ = st'.edgeMap ed₀' := hedg ed₀
+          rw [hed_eq]
+          split_ifs with hcond
+          · refine ⟨hcol, fun ed ↦ ?_, hacc⟩
+            by_cases he : ed = ed₀
+            · subst he; simp [ed₀]
+            · have he' : (⟨Sym2.map e ed.1, by
+                  rcases ed with ⟨s, hs⟩
+                  induction s using Sym2.ind with | _ a b =>
+                    simpa [SimpleGraph.mem_edgeSet] using
+                      e.map_rel_iff.mpr (G.mem_edgeSet.mp hs)⟩ : H.edgeSet) ≠ ed₀' := by
+                intro h
+                apply he
+                ext1
+                have hmap := congrArg Subtype.val h
+                change Sym2.map e ed.1 = s(e u, e w) at hmap
+                rw [show s(e u, e w) = Sym2.map e s(u, w) from rfl] at hmap
+                exact (Sym2.map.injective e.injective) hmap
+              change Function.update st.edgeMap ed₀ (true, !p) ed =
+                Function.update st'.edgeMap ed₀' (true, !p) _
+              rw [Function.update_of_ne he, Function.update_of_ne he', hedg ed]
+          · exact ⟨hcol, hedg, hacc⟩
+      · have hadj' : ¬ H.Adj (e u) (e w) := fun h ↦ hadj (e.map_rel_iff.mp h)
+        simp only [hadj, hadj', ↓reduceDIte]
+        exact ⟨hcol, hedg, hacc⟩
+    exact ih _ _ _ _ hstep.1 hstep.2.1 hstep.2.2
+
+private theorem bfsQueueLoop_map {V W : Type*} [Fintype V] [Fintype W] [DecidableEq V]
+    [DecidableEq W] {G : SimpleGraph V} {H : SimpleGraph W} [DecidableRel G.Adj]
+    [DecidableRel H.Adj] (e : G ≃g H) (nbrsG : V → List V) (nbrsH : W → List W)
+    (hnbr : ∀ u, nbrsH (e u) = (nbrsG u).map e) :
+    ∀ (q : List V) (st : BfsState G) (st' : BfsState H),
+      (∀ v, st.color v = st'.color (e v)) →
+      (∀ ed : G.edgeSet, st.edgeMap ed = st'.edgeMap ⟨Sym2.map e ed.1, by
+        rcases ed with ⟨s, hs⟩
+        induction s using Sym2.ind with | _ a b =>
+          simpa [SimpleGraph.mem_edgeSet] using e.map_rel_iff.mpr (G.mem_edgeSet.mp hs)⟩) →
+      (∀ v, (bfsQueueLoop nbrsG q st).color v = (bfsQueueLoop nbrsH (q.map e) st').color (e v)) ∧
+        (∀ ed : G.edgeSet, (bfsQueueLoop nbrsG q st).edgeMap ed =
+          (bfsQueueLoop nbrsH (q.map e) st').edgeMap ⟨Sym2.map e ed.1, by
+            rcases ed with ⟨s, hs⟩
+            induction s using Sym2.ind with | _ a b =>
+              simpa [SimpleGraph.mem_edgeSet] using
+                e.map_rel_iff.mpr (G.mem_edgeSet.mp hs)⟩) := by
+  intro q st st' hcol hedg
+  fun_induction bfsQueueLoop nbrsG q st generalizing st' with
+  | case1 st =>
+    rw [List.map_nil, bfsQueueLoop_nil]
+    exact ⟨hcol, hedg⟩
+  | case2 st u qrest p res ih =>
+    rw [List.map_cons, bfsQueueLoop_cons]
+    have hpu : p = (st'.color (e u)).getD false := by simp only [p]; rw [← hcol u]
+    have hvisit := bfsVisitNeighbors_map e u p (nbrsG u) st st' [] [] hcol hedg rfl
+    rw [← hnbr u] at hvisit
+    have ih' := ih (bfsVisitNeighbors (e u) p (nbrsH (e u)) st' []).1 hvisit.1 hvisit.2.1
+    rw [List.map_append, ← hvisit.2.2] at ih'
+    simpa [← hpu] using ih'
+
+private theorem bfsOuterLoop_map {V W : Type*} [Fintype V] [Fintype W] [DecidableEq V]
+    [DecidableEq W] {G : SimpleGraph V} {H : SimpleGraph W} [DecidableRel G.Adj]
+    [DecidableRel H.Adj] (e : G ≃g H) (nbrsG : V → List V) (nbrsH : W → List W)
+    (hnbr : ∀ u, nbrsH (e u) = (nbrsG u).map e) :
+    ∀ (vs : List V) (s : Bool) (st : BfsState G) (st' : BfsState H),
+      (∀ v, st.color v = st'.color (e v)) →
+      (∀ ed : G.edgeSet, st.edgeMap ed = st'.edgeMap ⟨Sym2.map e ed.1, by
+        rcases ed with ⟨s0, hs0⟩
+        induction s0 using Sym2.ind with | _ a b =>
+          simpa [SimpleGraph.mem_edgeSet] using e.map_rel_iff.mpr (G.mem_edgeSet.mp hs0)⟩) →
+      (∀ v, (bfsOuterLoop nbrsG vs s st).color v =
+        (bfsOuterLoop nbrsH (vs.map e) s st').color (e v)) := by
+  intro vs
+  induction vs with
+  | nil => intro _ _ _ hcol _ v; exact hcol v
+  | cons v₀ vs ih =>
+    intro s st st' hcol hedg v
+    change (match st.color v₀ with
+      | none => bfsOuterLoop nbrsG vs (!s)
+          (bfsQueueLoop nbrsG [v₀] { st with color := Function.update st.color v₀ (some s) })
+      | some _ => bfsOuterLoop nbrsG vs s st).color v =
+      (match st'.color (e v₀) with
+      | none => bfsOuterLoop nbrsH (vs.map e) (!s)
+          (bfsQueueLoop nbrsH [e v₀]
+            { st' with color := Function.update st'.color (e v₀) (some s) })
+      | some _ => bfsOuterLoop nbrsH (vs.map e) s st').color (e v)
+    rw [← hcol v₀]
+    cases hc : st.color v₀ with
+    | none =>
+      let st1 : BfsState G := { st with color := Function.update st.color v₀ (some s) }
+      let st1' : BfsState H :=
+        { st' with color := Function.update st'.color (e v₀) (some s) }
+      have hcol1 : ∀ w, st1.color w = st1'.color (e w) := fun w ↦ by
+        by_cases hw : w = v₀
+        · subst hw; simp [st1, st1']
+        · simp [st1, st1', Function.update_of_ne hw,
+            Function.update_of_ne (fun h ↦ hw (e.injective h)), hcol w]
+      have hq := bfsQueueLoop_map e nbrsG nbrsH hnbr [v₀] st1 st1' hcol1 hedg
+      exact ih (!s) (bfsQueueLoop nbrsG [v₀] st1) (bfsQueueLoop nbrsH [e v₀] st1')
+        hq.1 hq.2 v
+    | some _ => exact ih s st st' hcol hedg v
+
+theorem bfsColor_map {V W : Type*} [Fintype V] [Fintype W] [DecidableEq V] [DecidableEq W]
+    {G : SimpleGraph V} {H : SimpleGraph W} [DecidableRel G.Adj] [DecidableRel H.Adj]
+    (e : G ≃g H) (vertsG : List V) (vertsH : List W) (nbrsG : V → List V) (nbrsH : W → List W)
+    (hverts : vertsH = vertsG.map e) (hnbr : ∀ u, nbrsH (e u) = (nbrsG u).map e) (v : V) :
+    bfsColor G vertsG nbrsG v = bfsColor H vertsH nbrsH (e v) := by
+  subst hverts
+  exact congrArg (fun x ↦ Option.getD x false)
+    (bfsOuterLoop_map e nbrsG nbrsH hnbr vertsG false (BfsState.init G) (BfsState.init H)
+      (fun _ ↦ rfl) (fun _ ↦ rfl) v)
+
+end BfsAPI
 
 /-! ### Invariants, Bipartition Soundness, and Zero-Subdivision Characterization -/
 
@@ -569,7 +818,7 @@ private theorem bfsStepInv_nil_to_bfsInv {V : Type*} {G : SimpleGraph V}
       · exact absurd hb0 List.not_mem_nil
       · exact absurd ha0 List.not_mem_nil
 
-private theorem bfsQueueLoop_color_isSome {V : Type*} [Fintype V] [DecidableEq V]
+theorem bfsQueueLoop_color_isSome {V : Type*} [Fintype V] [DecidableEq V]
     {G : SimpleGraph V} [DecidableRel G.Adj] (nbrs : V → List V) (v : V) :
     ∀ (q : List V) (st : BfsState G), (st.color v).isSome = true →
       ((bfsQueueLoop nbrs q st).color v).isSome = true ∧
@@ -655,7 +904,7 @@ private theorem bfsInv_insert_root {V : Type*} [DecidableEq V] {G : SimpleGraph 
             Function.update_of_ne hbv (some s) st.color] at hb
     exact hinv.uncolored_edge e a b he hst_none
 
-private theorem bfsOuterLoop_color_isSome {V : Type*} [Fintype V] [DecidableEq V]
+theorem bfsOuterLoop_color_isSome {V : Type*} [Fintype V] [DecidableEq V]
     {G : SimpleGraph V} [DecidableRel G.Adj] {nbrs : V → List V} {vs : List V} {s : Bool}
     {st : BfsState G} {v : V} (hv : (st.color v).isSome = true) :
     ((bfsOuterLoop nbrs vs s st).color v).isSome = true ∧
@@ -717,7 +966,7 @@ theorem bfsBipartize_isSome (G : SimpleGraph V) [DecidableRel G.Adj]
     ((bfsBipartize G verts nbrs).color v).isSome = true :=
   (bfsOuterLoop_invariant hnbr (bfsInv_init G)).2 v (hverts v)
 
-/-- Soundness of Algorithm 2 (`\label{alg:BFS-bipartization}`, `main.tex` lines 635--663):
+/-- Soundness of Algorithm 2 (`main.tex` lines 635--663):
 whenever `verts` covers `V` and `nbrs` enumerates `G.Adj`, `(bfsColor, bfsEdgeMap)` is a valid
 `IsEdgeBipartization` of `G`. -/
 theorem isEdgeBipartization_bfs (G : SimpleGraph V) [DecidableRel G.Adj]

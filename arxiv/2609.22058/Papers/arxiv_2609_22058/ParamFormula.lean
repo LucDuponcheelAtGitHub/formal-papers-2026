@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Milan Korda, "Lyapunov stability of
-   polynomial vector fields is undecidable", arXiv:2609.22058 (v1),
+   polynomial vector fields is undecidable", arXiv:2609.22058 (v2),
    https://arxiv.org/abs/2609.22058. Original paper copyright (c) 2026 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -22,7 +22,7 @@ Formalization of `ParamFormula` — symbolic `Formula` families parametrized by 
 computable rational constant leaves — together with explicit constructors `monitorFieldPF` and
 `monitorOutputPF` realizing `monitorFieldFormula U n` and `monitorOutputFormula k`, used for
 Section 5–6 (`\label{sec:roots}`, `\label{sec:proof}`) of Milan Korda, *"Lyapunov stability of
-polynomial vector fields is undecidable"* (`arXiv:2609.22058v1`).
+polynomial vector fields is undecidable"* (`arXiv:2609.22058v2`).
 
 ## Main declarations
 
@@ -33,7 +33,7 @@ polynomial vector fields is undecidable"* (`arXiv:2609.22058v1`).
 
 ## Source correspondence
 
-- `arnold_arxiv_v2.tex` (`arXiv:2609.22058v1`), Section 5 &
+- `arnold_arxiv_v2.tex` (`arXiv:2609.22058v2`), Section 5 &
   Section 6 (shape invariance of formulas for `f` and `o` under `n ↦ (f_n, o_n)`).
 
 -/

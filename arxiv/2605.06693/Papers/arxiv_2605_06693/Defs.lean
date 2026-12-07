@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Irshadullah Khan, Bilal Khan, "A
    Quadratic-Form Representation of the Scalar Casimir Trace from Codimension-Three Riesz
-   Reduction", arXiv:2605.06693 (v1), https://arxiv.org/abs/2605.06693. Original paper copyright
+   Reduction", arXiv:2605.06693 (v2), https://arxiv.org/abs/2605.06693. Original paper copyright
    (c) 2026 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -33,7 +33,7 @@ import Mathlib.Analysis.SpecialFunctions.Pow.Continuity
 # Core Definitions for Codimension-Three Riesz Reduction and Scalar Casimir Trace
 
 Foundational definitions and spectral-multiplier API for the formalization of
-arXiv:2605.06693v1 (*A Quadratic-Form Representation of the Scalar Casimir Trace from
+arXiv:2605.06693v2 (*A Quadratic-Form Representation of the Scalar Casimir Trace from
 Codimension-Three Riesz Reduction*):
 - Spectral multiplier functions `shiftedInvRpow`, `heatKernelFn`, and `rpowInvFn` on
   $[0, \infty)$ representing $(\lambda + |q|^2)^{-s}$, $e^{-t\lambda}$, and $\lambda^{-p}$ in
@@ -69,7 +69,7 @@ Codimension-Three Riesz Reduction*):
 
 ## Source correspondence
 
-Corresponds to `brane_reisz_v18__1_.tex` (`arXiv:2605.06693v1`):
+Corresponds to `brane_reisz_v18__1_.tex` (`arXiv:2605.06693v2`):
 - Section 2: ambient mediator and brane restriction
   (brane restriction operator integral and quadratic form).
 - Section 3: `dimensionalConstant` (`C_{3,s}`),

@@ -3,14 +3,16 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Nils Wildt, Wolfgang Nowak, "Fast
    Karhunen-Loève Expansions via FFT-Accelerated Toeplitz Operators", arXiv:2609.26459,
-   https://arxiv.org/abs/2609.26459v1. Original paper copyright (c) 2026 the author(s), licensed
+   https://arxiv.org/abs/2609.26459v2. Original paper copyright (c) 2026 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
    statements and proofs translated and formalized in Lean 4; no endorsement by the original
    authors is implied. See README.md.
 -/
 
-public import Papers.arxiv_2609_26459.KernelValidation
+public import Papers.arxiv_2609_26459.FullDenseValidation
+import Papers.arxiv_2609_26459.C4SymmetryCount
+import Papers.arxiv_2609_26459.CircularCutoutSpectrum
 
 /-!
 # Repeated-Eigenvalue Truncation Ambiguity and $C_4$-Symmetric Domains
@@ -28,14 +30,24 @@ Formalizes the truncation-ambiguity phenomenon and $C_4$-symmetry mechanism from
    `exists_straddling_rank_of_finrank_eigenspace_ge_two` and
    `eigenspace_ge_two_truncation_ambiguity` bridge any multiplicity `≥ 2` eigenspace directly to a
    straddling truncation rank `0 < m < |I|`.
-2. **$C_4$-symmetry multiplicity mechanism**: `permIsometry`,
-   `c4_odd_eigenvector_orthogonal_pair`, `finrank_eigenspace_ge_two_of_perm_ne_pm`,
-   `c4_exists_multiplicity_ge_two`, `TensorGrid.rot90Idx`, and applications proving multiplicity
-   `≥ 2` and straddling truncation ambiguity on both `grid48x48` and `circularCutoutMask` (`1856`
-   cells, `ℓ = 0.15`).
-3. **Closed-form straddling witnesses**: `TensorGrid.grid2x2_squaredExpKernel_ambiguity`
-   (`m = 2`, `λ₁ = (1+p)^2 > λ₂ = λ₃ = 1 - p^2 > λ₄ = (1-p)^2`),
-   `TensorGrid.grid2x2_squaredExpKernel_table1_validation_witness`, and
+2. **$C_4$-symmetry multiplicity & straddling-rank count**: building on `C4SymmetryCount.lean` and
+   `CircularCutoutSpectrum.lean`, `TensorGrid.rot90Idx`, `TensorGrid.rot90Idx_sq_fixedPointFree`,
+   `TensorGrid.grid48x48_c4_multiplicity_ge_two`,
+   `TensorGrid.circularCutoutMask_c4_multiplicity_ge_two`,
+   `TensorGrid.grid48x48_exists_truncation_ambiguity`,
+   `TensorGrid.circularCutoutMask_exists_truncation_ambiguity`,
+   `TensorGrid.grid48x48_straddling_count_ge_576`,
+   `TensorGrid.circularCutoutMask_straddling_count_ge_464`, and
+   `TensorGrid.circularCutoutMask_rank6_truncation_ambiguity` prove multiplicity `≥ 2`, `≥ 576`
+   straddling ranks on `grid48x48` (`2304` cells), `≥ 464` straddling ranks on
+   `circularCutoutMask` (`1856` cells, `ℓ = 0.15`), and the certified rank-`6` straddling
+   degeneracy `λ_6 = λ_7` (`126 ≤ λ_5`, `100 ≤ λ_7 = λ_6 ≤ 117`) on `circularCutoutMask`,
+   realizing `IsTopMSplittingAmbiguity` at `m = 6`.
+3. **Closed-form straddling & Full-Dense validation witnesses**:
+   `TensorGrid.grid2x2_squaredExpKernel_ambiguity` (`m = 2`,
+   `λ₁ = (1+p)^2 > λ₂ = λ₃ = 1 - p^2 > λ₄ = (1-p)^2`),
+   `TensorGrid.grid2x2_squaredExpKernel_table1_validation_witness`,
+   `TensorGrid.grid2x2_squaredExpKernel_fullDense_validation_witness`, and
    `finThree_toeplitz_repeated_eigenvalue_ambiguity` (`T = ![![2,1,1],[1,2,1],[1,1,2]]`).
 
 ## Main declarations
@@ -44,28 +56,39 @@ Formalizes the truncation-ambiguity phenomenon and $C_4$-symmetry mechanism from
   `orthogonal_eigenvectors_truncation_ambiguity`, `repeated_eigenvalue_truncation_ambiguity`,
   `exists_straddling_rank_of_finrank_eigenspace_ge_two`,
   `eigenspace_ge_two_truncation_ambiguity`.
-- `permIsometry`, `c4_odd_eigenvector_orthogonal_pair`,
-  `finrank_eigenspace_ge_two_of_perm_ne_pm`, `c4_exists_multiplicity_ge_two`,
-  `TensorGrid.rot90Idx`, `TensorGrid.stationaryCovMatrix_rot90Idx_of_radial`,
+- `TensorGrid.rot90Idx`, `TensorGrid.rot90Idx_sq_fixedPointFree`,
+  `TensorGrid.stationaryCovMatrix_rot90Idx_of_radial`,
   `TensorGrid.grid48x48_c4_multiplicity_ge_two`,
   `TensorGrid.circularCutoutMask_c4_multiplicity_ge_two`,
   `TensorGrid.grid48x48_exists_truncation_ambiguity`,
-  `TensorGrid.circularCutoutMask_exists_truncation_ambiguity`.
+  `TensorGrid.circularCutoutMask_exists_truncation_ambiguity`,
+  `TensorGrid.grid48x48_straddling_count_ge_576`,
+  `TensorGrid.circularCutoutMask_straddling_count_ge_464`,
+  `TensorGrid.circularCutoutMask_rank6_truncation_ambiguity`.
 - `TensorGrid.grid2x2_squaredExpKernel_ambiguity`,
   `TensorGrid.grid2x2_squaredExpKernel_table1_validation_witness`,
+  `TensorGrid.grid2x2_squaredExpKernel_fullDense_validation_witness`,
   `finThree_toeplitz_repeated_eigenvalue_ambiguity`.
 
 ## Source correspondence
 
-- `fft_kld.tex` (`arXiv:2609.26459`): Section 3
-  (`\label{sec-results}`, lines 427--440).
+- `fft_kld.tex` (`arXiv:2609.26459`): Section 3 (lines 427--440, and Table 1 `---` principal
+  angles).
 
 ## Formalization Notes
 
-None.
+For the concrete `1856 × 1856` `circularCutoutMask` matrix, exact $C_4$ representation theory proves
+unconditionally that `circularCutoutMask` has at least `464 = 1856 / 4` distinct straddling
+truncation ranks `0 < m < 1856` (`circularCutoutMask_straddling_count_ge_464`), and
+`circularCutoutMask_rank6_truncation_ambiguity` (via `CircularCutoutSpectrum.lean`) certifies
+unconditionally under standard Lean axioms that the `1856 × 1856` Gaussian covariance matrix
+(`ℓ = 0.15`) satisfies `126 ≤ λ₅` and `100 ≤ λ₇ = λ₆ ≤ 117`, so `λ₆ = λ₇` straddles truncation
+rank `m = 6` and realizes `IsTopMSplittingAmbiguity` (`maxPrincipalAngle = π / 2`), matching
+Section 3 (`lines 431--434`). Closed-form straddling ambiguity at `m = 2` is also certified directly
+on `grid2x2` and on the `3 × 3` symmetric Toeplitz matrix.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2609_26459
 
@@ -81,7 +104,7 @@ section TruncationAmbiguity
 normalization `0 < lam₁`: `u₁, u₂` are orthogonal unit eigenvectors of `K` at `μ` (`‖u₁‖ = 1`,
 `‖u₂‖ = 1`, `⟪u₁, u₂⟫_ℝ = 0`, `K *ᵥ u₁ = μ • u₁`, `K *ᵥ u₂ = μ • u₂`), both have zero
 `normalizedResidualNorm` against `lam₁`, `U₁ ≠ U₂`, and `U₁.maxPrincipalAngle U₂ = π / 2`. -/
-def IsSubspaceSplittingAmbiguity {I : Type*} [Fintype I] [DecidableEq I]
+@[expose] def IsSubspaceSplittingAmbiguity {I : Type*} [Fintype I] [DecidableEq I]
     (K : Matrix I I ℝ) (m : ℕ) (b : Fin (m - 1) → EuclideanSpace ℝ I)
     (u₁ u₂ : EuclideanSpace ℝ I) (μ lam₁ : ℝ) : Prop :=
   let U₁ := Submodule.span ℝ (Set.range b ∪ {u₁})
@@ -106,7 +129,6 @@ theorem isSubspaceSplittingAmbiguity_def {I : Type*} [Fintype I] [DecidableEq I]
         normalizedResidualNorm K lam₁ μ u₁ = 0 ∧ normalizedResidualNorm K lam₁ μ u₂ = 0 ∧
         U₁ ≠ U₂ ∧ U₁.maxPrincipalAngle U₂ = Real.pi / 2 := Iff.rfl
 
-@[simp]
 theorem isSubspaceSplittingAmbiguity_iff {I : Type*} [Fintype I] [DecidableEq I]
     (K : Matrix I I ℝ) (m : ℕ) (b : Fin (m - 1) → EuclideanSpace ℝ I)
     (u₁ u₂ : EuclideanSpace ℝ I) (μ lam₁ : ℝ) :
@@ -124,7 +146,7 @@ theorem isSubspaceSplittingAmbiguity_iff {I : Type*} [Fintype I] [DecidableEq I]
 truncation rank `0 < m < |I|`: the sorted eigenvalues at indices `m - 1` and `m` both equal `μ`,
 swapping the `m`-th and `(m + 1)`-st basis eigenvectors realizes `IsSubspaceSplittingAmbiguity`,
 and both bases achieve the optimal top-`m` Rayleigh trace `∑ k : Fin m, λ_k`. -/
-def IsTopMSplittingAmbiguity {I : Type*} [Fintype I] [DecidableEq I]
+@[expose] def IsTopMSplittingAmbiguity {I : Type*} [Fintype I] [DecidableEq I]
     (K : Matrix I I ℝ) (hH : K.IsHermitian) (m : ℕ) (hmN : m < Fintype.card I)
     (μ lam₁ : ℝ) : Prop :=
   let e : Fin (Fintype.card I) ≃ I := Fintype.equivOfCardEq (Fintype.card_fin _)
@@ -159,7 +181,6 @@ theorem isTopMSplittingAmbiguity_def {I : Type*} [Fintype I] [DecidableEq I]
         ((∑ j : Fin (m - 1), ⟪b j, K.toEuclideanLin (b j)⟫_ℝ) + ⟪u₂, K.toEuclideanLin u₂⟫_ℝ =
           ∑ k : Fin m, hH.eigenvalues₀ ⟨k, k.isLt.trans hmN⟩) := Iff.rfl
 
-@[simp]
 theorem isTopMSplittingAmbiguity_iff {I : Type*} [Fintype I] [DecidableEq I]
     (K : Matrix I I ℝ) (hH : K.IsHermitian) (m : ℕ) (hmN : m < Fintype.card I)
     (μ lam₁ : ℝ) :
@@ -402,197 +423,11 @@ end TruncationAmbiguity
 
 section C4Symmetry
 
-/-- Orthogonal permutation linear isometric equivalence on `EuclideanSpace ℝ I` induced by
-`σ : I ≃ I`, acting via `(permIsometry σ v) i = v (σ.symm i)`. -/
-noncomputable def permIsometry {I : Type*} [Fintype I] (σ : I ≃ I) :
-    EuclideanSpace ℝ I ≃ₗᵢ[ℝ] EuclideanSpace ℝ I where
-  toFun v := WithLp.toLp 2 (fun i ↦ v (σ.symm i))
-  invFun v := WithLp.toLp 2 (fun i ↦ v (σ i))
-  left_inv v := by ext i; simp
-  right_inv v := by ext i; simp
-  map_add' _ _ := rfl
-  map_smul' _ _ := rfl
-  norm_map' x := by
-    refine (sq_eq_sq₀ (norm_nonneg _) (norm_nonneg _)).mp ?_
-    simp only [EuclideanSpace.real_norm_sq_eq]
-    exact Fintype.sum_equiv σ.symm _ _ fun _ ↦ rfl
-
-@[simp, grind =]
-theorem permIsometry_apply {I : Type*} [Fintype I] (σ : I ≃ I) (v : EuclideanSpace ℝ I) (i : I) :
-    permIsometry σ v i = v (σ.symm i) := rfl
-
-/-- If `K (σ i) (σ j) = K i j` for all `i, j`, then `K.toEuclideanLin` commutes with
-`permIsometry σ`. -/
-theorem permIsometry_commutes_of_apply_perm {I : Type*} [Fintype I] [DecidableEq I]
-    {K : Matrix I I ℝ} {σ : I ≃ I} (hKσ : ∀ i j, K (σ i) (σ j) = K i j)
-    (v : EuclideanSpace ℝ I) :
-    permIsometry σ (K.toEuclideanLin v) = K.toEuclideanLin (permIsometry σ v) := by
-  ext i; simp only [permIsometry_apply, Matrix.toLpLin_apply, Matrix.mulVec, dotProduct]
-  calc ∑ j : I, K (σ.symm i) j * v j
-      = ∑ k : I, K (σ.symm i) (σ.symm k) * v (σ.symm k) :=
-        (Fintype.sum_equiv σ.symm _ _ fun _ ↦ rfl).symm
-    _ = ∑ k : I, K i k * v (σ.symm k) := Finset.sum_congr rfl fun k _ ↦ by
-        simpa only [Equiv.apply_symm_apply] using
-          congrArg (· * v (σ.symm k)) (hKσ (σ.symm i) (σ.symm k)).symm
-
-private lemma finrank_eigenspace_ge_two_of_pair {I : Type*} [Fintype I] [DecidableEq I]
-    {K : Matrix I I ℝ} {u v : EuclideanSpace ℝ I} {μ : ℝ} (hu : ‖u‖ = 1) (hv : ‖v‖ = 1)
-    (horth : ⟪u, v⟫_ℝ = 0) (hKu : K.toEuclideanLin u = μ • u)
-    (hKv : K.toEuclideanLin v = μ • v) :
-    2 ≤ Module.finrank ℝ (Module.End.eigenspace K.toEuclideanLin μ) := by
-  have hvu : ⟪v, u⟫_ℝ = 0 := by rw [real_inner_comm, horth]
-  have horth2 : Orthonormal ℝ ![u, v] := orthonormal_iff_ite.mpr fun i j ↦ by
-    fin_cases i <;> fin_cases j <;> simp [hu, hv, horth, hvu]
-  have hle : Submodule.span ℝ (Set.range ![u, v]) ≤ Module.End.eigenspace K.toEuclideanLin μ := by
-    rw [Submodule.span_le]; rintro _ ⟨i, rfl⟩
-    fin_cases i <;> simp [hKu, hKv]
-  have hspan := finrank_span_eq_card horth2.linearIndependent
-  rw [Fintype.card_fin] at hspan
-  exact le_of_eq_of_le hspan.symm (Submodule.finrank_mono hle)
-
-/-- **Odd-$C_4$ orthogonal eigenvector pairing**: if `K` commutes with `σ` and `u` is a unit
-`μ`-eigenvector satisfying `permIsometry σ (permIsometry σ u) = -u`, then `permIsometry σ u` is an
-orthogonal unit `μ`-eigenvector and `2 ≤ finrank ℝ (eigenspace K.toEuclideanLin μ)`. -/
-theorem c4_odd_eigenvector_orthogonal_pair {I : Type*} [Fintype I] [DecidableEq I]
-    {K : Matrix I I ℝ} {σ : I ≃ I} (hKσ : ∀ i j, K (σ i) (σ j) = K i j)
-    {u : EuclideanSpace ℝ I} {μ : ℝ} (hu : ‖u‖ = 1) (hKeig : K.toEuclideanLin u = μ • u)
-    (hodd : permIsometry σ (permIsometry σ u) = -u) :
-    let v := permIsometry σ u
-    ‖v‖ = 1 ∧ ⟪u, v⟫_ℝ = 0 ∧ K.toEuclideanLin v = μ • v ∧
-      2 ≤ Module.finrank ℝ (Module.End.eigenspace K.toEuclideanLin μ) := by
-  intro v
-  have hv_norm : ‖v‖ = 1 := ((permIsometry σ).norm_map u).trans hu
-  have horth : ⟪u, v⟫_ℝ = 0 := by
-    have h1 : ⟪u, v⟫_ℝ = ⟪permIsometry σ u, permIsometry σ v⟫_ℝ :=
-      ((permIsometry σ).inner_map_map u v).symm
-    change ⟪u, v⟫_ℝ = ⟪v, permIsometry σ (permIsometry σ u)⟫_ℝ at h1
-    rw [hodd, inner_neg_right, real_inner_comm] at h1
-    rw [real_inner_comm]
-    linarith
-  have hv_eig : K.toEuclideanLin v = μ • v := by
-    rw [show v = permIsometry σ u from rfl, ← permIsometry_commutes_of_apply_perm hKσ u, hKeig,
-      map_smul]
-  exact ⟨hv_norm, horth, hv_eig, finrank_eigenspace_ge_two_of_pair hu hv_norm horth hKeig hv_eig⟩
-
-/-- If `K` commutes with `σ` and a unit `μ`-eigenvector `u` satisfies
-`permIsometry σ u ≠ u` and `permIsometry σ u ≠ -u`, then `K` has an orthogonal unit
-`μ`-eigenvector and `2 ≤ finrank ℝ (eigenspace K.toEuclideanLin μ)`. -/
-theorem finrank_eigenspace_ge_two_of_perm_ne_pm {I : Type*} [Fintype I] [DecidableEq I]
-    {K : Matrix I I ℝ} {σ : I ≃ I} (hKσ : ∀ i j, K (σ i) (σ j) = K i j)
-    {u : EuclideanSpace ℝ I} {μ : ℝ} (hu : ‖u‖ = 1) (hKeig : K.toEuclideanLin u = μ • u)
-    (hne_pos : permIsometry σ u ≠ u) (hne_neg : permIsometry σ u ≠ -u) :
-    (∃ v : EuclideanSpace ℝ I, ‖v‖ = 1 ∧ ⟪u, v⟫_ℝ = 0 ∧ K.toEuclideanLin v = μ • v) ∧
-      2 ≤ Module.finrank ℝ (Module.End.eigenspace K.toEuclideanLin μ) := by
-  let r := permIsometry σ u
-  have hr_norm : ‖r‖ = 1 := ((permIsometry σ).norm_map u).trans hu
-  have hr_eig : K.toEuclideanLin r = μ • r := by
-    rw [show r = permIsometry σ u from rfl, ← permIsometry_commutes_of_apply_perm hKσ u, hKeig,
-      map_smul]
-  let w := r - ⟪u, r⟫_ℝ • u
-  have hw_ne : w ≠ 0 := fun hw0 ↦ by
-    have hr_eq : r = ⟪u, r⟫_ℝ • u := sub_eq_zero.mp hw0
-    have hsq : |⟪u, r⟫_ℝ| = 1 := by
-      have hn := congrArg norm hr_eq
-      rw [hr_norm, norm_smul, Real.norm_eq_abs, hu, mul_one] at hn
-      exact hn.symm
-    rcases abs_eq zero_le_one |>.mp hsq with hc | hc
-    · exact hne_pos (by change r = u; rw [hr_eq, hc, one_smul])
-    · exact hne_neg (by change r = -u; rw [hr_eq, hc, neg_one_smul])
-  let v := ‖w‖⁻¹ • w
-  have hv_norm : ‖v‖ = 1 := norm_smul_inv_norm hw_ne
-  have hv_orth : ⟪u, v⟫_ℝ = 0 := by
-    simp only [v, w, inner_smul_right, inner_sub_right, real_inner_self_eq_norm_sq, hu, one_pow,
-      mul_one, sub_self, mul_zero]
-  have hv_eig : K.toEuclideanLin v = μ • v := by
-    simp only [v, w, map_smul, map_sub, hr_eig, hKeig]; module
-  exact ⟨⟨v, hv_norm, hv_orth, hv_eig⟩,
-    finrank_eigenspace_ge_two_of_pair hu hv_norm hv_orth hKeig hv_eig⟩
-
-/-- **$C_4$-symmetry multiplicity theorem**: any symmetric matrix `K : Matrix I I ℝ` invariant
-under an order-4 permutation symmetry `σ` (`σ^4 = 1`, `σ^2 ≠ 1`) possesses an eigenvalue `μ` of
-multiplicity at least `2` realized by an orthogonal pair `(u, permIsometry σ u)`. -/
-theorem c4_exists_multiplicity_ge_two {I : Type*} [Fintype I] [DecidableEq I]
-    {K : Matrix I I ℝ} (hK : K.IsSymm) {σ : I ≃ I}
-    (hKσ : ∀ i j, K (σ i) (σ j) = K i j) (h4 : ∀ i, σ (σ (σ (σ i))) = i)
-    (h2 : ∃ i, σ (σ i) ≠ i) :
-    ∃ (μ : ℝ) (u : EuclideanSpace ℝ I),
-      ‖u‖ = 1 ∧ ⟪u, permIsometry σ u⟫_ℝ = 0 ∧ K.toEuclideanLin u = μ • u ∧
-      K.toEuclideanLin (permIsometry σ u) = μ • permIsometry σ u ∧
-      2 ≤ Module.finrank ℝ (Module.End.eigenspace K.toEuclideanLin μ) := by
-  let R := permIsometry σ
-  let W_odd : Submodule ℝ (EuclideanSpace ℝ I) :=
-    LinearMap.ker (R.toLinearMap ∘ₗ R.toLinearMap + LinearMap.id)
-  have hmem_W : ∀ x, x ∈ W_odd ↔ R (R x) = -x := fun x ↦ by
-    simp only [W_odd, LinearMap.mem_ker, LinearMap.add_apply, LinearMap.comp_apply,
-      LinearMap.id_apply, add_eq_zero_iff_eq_neg]
-    rfl
-  obtain ⟨i₀, hi₀⟩ := h2
-  let x₀ : EuclideanSpace ℝ I := EuclideanSpace.single i₀ 1 - EuclideanSpace.single (σ (σ i₀)) 1
-  have hx₀_ne : x₀ ≠ 0 := fun h0 ↦ by
-    have hc := congrArg (fun v : EuclideanSpace ℝ I ↦ v i₀) h0
-    simp only [x₀, PiLp.sub_apply, EuclideanSpace.single, PiLp.single_apply, PiLp.zero_apply,
-      ↓reduceIte, hi₀.symm] at hc
-    norm_num at hc
-  have hsymm2 : ∀ i, σ.symm (σ.symm i) = σ (σ i) := fun i ↦ by
-    simpa only [Equiv.symm_apply_apply] using (congrArg σ.symm (congrArg σ.symm (h4 i))).symm
-  have hx₀_mem : x₀ ∈ W_odd := by
-    rw [hmem_W]; ext i
-    change (EuclideanSpace.single i₀ (1 : ℝ) (σ.symm (σ.symm i)) -
-        EuclideanSpace.single (σ (σ i₀)) 1 (σ.symm (σ.symm i))) =
-      -(EuclideanSpace.single i₀ (1 : ℝ) i - EuclideanSpace.single (σ (σ i₀)) 1 i)
-    rw [hsymm2]
-    simp only [EuclideanSpace.single, PiLp.single_apply]
-    by_cases hA : i = σ (σ i₀) <;> by_cases hB : i = i₀
-    · exact False.elim (hi₀ (hB ▸ hA).symm)
-    · have ha1 : σ (σ i) = i₀ := by rw [hA]; exact h4 i₀
-      have hL : (if σ (σ i) = i₀ then (1 : ℝ) else 0) -
-          (if σ (σ i) = σ (σ i₀) then 1 else 0) = 1 := by simp [ha1, hi₀.symm]
-      have hR : -((if i = i₀ then (1 : ℝ) else 0) -
-          (if i = σ (σ i₀) then 1 else 0)) = 1 := by simp [hA, hi₀]
-      exact hL.trans hR.symm
-    · have hb2 : σ (σ i) = σ (σ i₀) := by rw [hB]
-      have hL : (if σ (σ i) = i₀ then (1 : ℝ) else 0) -
-          (if σ (σ i) = σ (σ i₀) then 1 else 0) = -1 := by simp [hb2, hi₀]
-      have hR : -((if i = i₀ then (1 : ℝ) else 0) -
-          (if i = σ (σ i₀) then 1 else 0)) = -1 := by simp [hB, hi₀.symm]
-      exact hL.trans hR.symm
-    · have hc1 : σ (σ i) ≠ i₀ := fun h ↦ hA (by rw [← h]; exact (h4 i).symm)
-      have hc2 : σ (σ i) ≠ σ (σ i₀) := fun h ↦ hB (σ.injective (σ.injective h))
-      have hL : (if σ (σ i) = i₀ then (1 : ℝ) else 0) -
-          (if σ (σ i) = σ (σ i₀) then 1 else 0) = 0 := by simp [hc1, hc2]
-      have hR : -((if i = i₀ then (1 : ℝ) else 0) -
-          (if i = σ (σ i₀) then 1 else 0)) = 0 := by simp [hA, hB]
-      exact hL.trans hR.symm
-  have hinv : ∀ v ∈ W_odd, K.toEuclideanLin v ∈ W_odd := fun v hv ↦ by
-    rw [hmem_W] at hv ⊢
-    change permIsometry σ (permIsometry σ (K.toEuclideanLin v)) = -K.toEuclideanLin v
-    rw [permIsometry_commutes_of_apply_perm hKσ v,
-      permIsometry_commutes_of_apply_perm hKσ (permIsometry σ v),
-      show permIsometry σ (permIsometry σ v) = -v from hv, map_neg]
-  let T_odd := K.toEuclideanLin.restrict hinv
-  have hT_symm : T_odd.IsSymmetric :=
-    (isSymmetric_toEuclideanLin_iff.mpr (isHermitian_iff_isSymm.mpr hK)).restrict_invariant hinv
-  have hpos_dim : 0 < Module.finrank ℝ W_odd :=
-    Module.finrank_pos_iff_exists_ne_zero.mpr
-      ⟨⟨x₀, hx₀_mem⟩, fun h ↦ hx₀_ne (congrArg Subtype.val h)⟩
-  let e_odd := hT_symm.eigenvectorBasis rfl
-  let μ := hT_symm.eigenvalues rfl ⟨0, hpos_dim⟩
-  let u_sub := e_odd ⟨0, hpos_dim⟩
-  let u : EuclideanSpace ℝ I := u_sub
-  have hu_norm : ‖u‖ = 1 := by
-    change ‖(u_sub : EuclideanSpace ℝ I)‖ = 1
-    rw [Submodule.norm_coe]; exact e_odd.orthonormal.1 ⟨0, hpos_dim⟩
-  have hu_eig : K.toEuclideanLin u = μ • u :=
-    congrArg Subtype.val (hT_symm.apply_eigenvectorBasis rfl ⟨0, hpos_dim⟩)
-  obtain ⟨hv_norm, horth, hv_eig, hdim⟩ :=
-    c4_odd_eigenvector_orthogonal_pair hKσ hu_norm hu_eig ((hmem_W u).mp u_sub.2)
-  exact ⟨μ, u, hu_norm, horth, hu_eig, hv_eig, hdim⟩
-
 namespace TensorGrid
 
 /-- Counterclockwise $90^\circ$ grid rotation `(i₀, i₁) ↦ (n - 1 - i₁, i₀)` on a square 2D
 tensor grid (`grid.shape 0 = grid.shape 1`). -/
-def rot90Idx {grid : TensorGrid 2} (hshape : grid.shape 0 = grid.shape 1) :
+@[expose] def rot90Idx {grid : TensorGrid 2} (hshape : grid.shape 0 = grid.shape 1) :
     GridIdx grid ≃ GridIdx grid where
   toFun i k := match k with
     | ⟨0, _⟩ => Fin.cast hshape.symm (Fin.rev (i 1))
@@ -664,8 +499,10 @@ necessarily possesses a repeated eigenvalue of multiplicity at least `2` by $C_4
 theorem grid48x48_c4_multiplicity_ge_two :
     let K := grid48x48.stationaryCovMatrix (squaredExpKernel 0.15)
     K.PosDef ∧ ∃ (μ : ℝ) (u : EuclideanSpace ℝ (GridIdx grid48x48)),
-      ‖u‖ = 1 ∧ ⟪u, permIsometry (rot90Idx rfl) u⟫_ℝ = 0 ∧ K.toEuclideanLin u = μ • u ∧
-      K.toEuclideanLin (permIsometry (rot90Idx rfl) u) = μ • permIsometry (rot90Idx rfl) u ∧
+      let v : EuclideanSpace ℝ (GridIdx grid48x48) :=
+        WithLp.toLp 2 (fun i ↦ u ((rot90Idx rfl).symm i))
+      ‖u‖ = 1 ∧ ⟪u, v⟫_ℝ = 0 ∧ K.toEuclideanLin u = μ • u ∧
+      K.toEuclideanLin v = μ • v ∧
       2 ≤ Module.finrank ℝ (Module.End.eigenspace K.toEuclideanLin μ) := by
   intro K
   have h2 : 2 ≤ grid48x48.shape 0 := by rw [grid48x48_shape 0]; norm_num
@@ -780,6 +617,137 @@ theorem circularCutoutMask_exists_truncation_ambiguity :
     hm hmN hH (hm1.trans hm2.symm) hlam₁
   rw [hm1] at hamb
   exact ⟨hpd, μ, hH, m, hm, hmN, hlam₁, hamb⟩
+
+/-- On any even square 2D tensor grid (`Even (grid.shape 0)`), `rot90Idx^2` is fixed-point-free. -/
+theorem rot90Idx_sq_fixedPointFree {grid : TensorGrid 2} (hshape : grid.shape 0 = grid.shape 1)
+    (heven : Even (grid.shape 0)) (i : GridIdx grid) :
+    rot90Idx hshape (rot90Idx hshape i) ≠ i := by
+  intro h
+  have hval := congrArg (fun x : GridIdx grid ↦ (x 0 : ℕ)) h
+  simp only [rot90Idx_apply_zero, rot90Idx_apply_one] at hval
+  obtain ⟨k, hk⟩ := heven
+  have hi : (i 0 : ℕ) < grid.shape 0 := (i 0).isLt
+  omega
+
+private lemma rot90CircularCutout_sq_fixedPointFree (p : circularCutoutMask) :
+    rot90CircularCutout (rot90CircularCutout p) ≠ p := by
+  intro h
+  have hv := congrArg (fun q : circularCutoutMask ↦ (q.1 0).val) h
+  have hi0 : (p.1 0).val < 48 := by rw [← grid48x48_shape 0]; exact (p.1 0).isLt
+  simp only [rot90CircularCutout_zero_val, rot90CircularCutout_one_val] at hv
+  omega
+
+/-- **Quantitative straddling count on `grid48x48`**: the `2304 × 2304` `grid48x48` covariance
+matrix for `squaredExpKernel 0.15` is positive definite and possesses at least `576 = 2304 / 4`
+distinct straddling truncation ranks `0 < m < 2304`, every one of which realizes
+`IsTopMSplittingAmbiguity` normalized by `λ₁ > 0`. -/
+theorem grid48x48_straddling_count_ge_576 :
+    let K := grid48x48.stationaryCovMatrix (squaredExpKernel 0.15)
+    K.PosDef ∧ ∃ (hH : K.IsHermitian),
+      576 ≤ (Finset.univ.filter fun m : Fin (Fintype.card (GridIdx grid48x48)) ↦
+        if h0 : 0 < m.1 then
+          hH.eigenvalues₀ ⟨m.1 - 1, (Nat.sub_lt h0 Nat.zero_lt_one).trans m.isLt⟩ =
+            hH.eigenvalues₀ m
+        else False).card ∧
+      ∀ m : Fin (Fintype.card (GridIdx grid48x48)), (h0 : 0 < m.1) →
+        hH.eigenvalues₀ ⟨m.1 - 1, (Nat.sub_lt h0 Nat.zero_lt_one).trans m.isLt⟩ =
+          hH.eigenvalues₀ m →
+        IsTopMSplittingAmbiguity K hH m.1 m.isLt (hH.eigenvalues₀ m)
+          (hH.eigenvalues₀ ⟨0, h0.trans m.isLt⟩) := by
+  intro K
+  have hpd := squaredExpKernel_posDef_stationaryCovMatrix grid48x48 (ℓ := (0.15 : ℝ)) (by norm_num)
+  have hsymm := grid48x48.stationaryCovMatrix_isSymm_of_even (squaredExpKernel_neg 0.15)
+  let hH : K.IsHermitian := isHermitian_iff_isSymm.mpr hsymm
+  have heven : Even (grid48x48.shape 0) := ⟨24, by rw [grid48x48_shape 0]⟩
+  have hcnt := c4_fixedPointFree_straddling_count hsymm hH
+    (stationaryCovMatrix_rot90Idx_squaredExpKernel rfl rfl 0.15)
+    (rot90Idx_pow_four rfl) (rot90Idx_sq_fixedPointFree rfl heven)
+  have h576 : 576 ≤ Fintype.card (GridIdx grid48x48) / 4 := by
+    rw [card_gridIdx, grid48x48_cellCount]
+  refine ⟨hpd, hH, h576.trans hcnt, fun m h0 hstr ↦ ?_⟩
+  have hlam₁ : 0 < hH.eigenvalues₀ ⟨0, h0.trans m.isLt⟩ :=
+    posDef_eigenvalues₀_pos hpd hH ⟨0, h0.trans m.isLt⟩
+  have hamb := repeated_eigenvalue_truncation_ambiguity hsymm h0 m.isLt hH hstr hlam₁
+  rwa [hstr] at hamb
+
+/-- **Quantitative straddling count on `circularCutoutMask` (`arXiv:2609.26459`, lines
+427--440)**: the `1856`-cell circular-cutout covariance matrix `K_mask` with `squaredExpKernel 0.15`
+is positive definite and possesses at least `464 = 1856 / 4` distinct straddling truncation ranks
+`0 < m < 1856`, every one of which realizes `IsTopMSplittingAmbiguity` normalized by `λ₁ > 0`. -/
+theorem circularCutoutMask_straddling_count_ge_464 :
+    let K_mask := grid48x48.maskedCovMatrix circularCutoutMask (squaredExpKernel 0.15)
+    K_mask.PosDef ∧ ∃ (hH : K_mask.IsHermitian),
+      464 ≤ (Finset.univ.filter fun m : Fin (Fintype.card circularCutoutMask) ↦
+        if h0 : 0 < m.1 then
+          hH.eigenvalues₀ ⟨m.1 - 1, (Nat.sub_lt h0 Nat.zero_lt_one).trans m.isLt⟩ =
+            hH.eigenvalues₀ m
+        else False).card ∧
+      ∀ m : Fin (Fintype.card circularCutoutMask), (h0 : 0 < m.1) →
+        hH.eigenvalues₀ ⟨m.1 - 1, (Nat.sub_lt h0 Nat.zero_lt_one).trans m.isLt⟩ =
+          hH.eigenvalues₀ m →
+        IsTopMSplittingAmbiguity K_mask hH m.1 m.isLt (hH.eigenvalues₀ m)
+          (hH.eigenvalues₀ ⟨0, h0.trans m.isLt⟩) := by
+  classical
+  intro K_mask
+  have hpd : K_mask.PosDef := paper_table1_grids_posDef.2.2.2.2.2.2.1
+  have hsymm : K_mask.IsSymm :=
+    grid48x48.maskedCovMatrix_isSymm_of_even circularCutoutMask (squaredExpKernel_neg 0.15)
+  let hH : K_mask.IsHermitian := isHermitian_iff_isSymm.mpr hsymm
+  have hKσ : ∀ i j : circularCutoutMask,
+      K_mask (rot90CircularCutout i) (rot90CircularCutout j) = K_mask i j := fun i j ↦ by
+    have hi1 : (i.1 1).val < 48 := by rw [← grid48x48_shape 1]; exact (i.1 1).isLt
+    have hj1 : (j.1 1).val < 48 := by rw [← grid48x48_shape 1]; exact (j.1 1).isLt
+    simp only [K_mask, maskedCovMatrix_apply, squaredExpKernel_def]
+    have hnsq :
+        ‖WithLp.toLp 2 (grid48x48.cellPoint (rot90CircularCutout i).1 -
+            grid48x48.cellPoint (rot90CircularCutout j).1)‖ ^ 2 =
+          ‖WithLp.toLp 2 (grid48x48.cellPoint i.1 - grid48x48.cellPoint j.1)‖ ^ 2 := by
+      simp only [EuclideanSpace.real_norm_sq_eq, Fin.sum_univ_two, Pi.sub_apply, cellPoint_apply,
+        rot90CircularCutout_zero_val, rot90CircularCutout_one_val, grid48x48_spacing]
+      rw [Nat.cast_sub (by omega), Nat.cast_sub (by omega)]; push_cast; ring
+    rw [hnsq]
+  have h4 : ∀ p : circularCutoutMask,
+      rot90CircularCutout (rot90CircularCutout (rot90CircularCutout (rot90CircularCutout p))) =
+        p := fun p ↦ by
+    apply Subtype.ext; ext k
+    have hi0 : (p.1 0).val < 48 := by rw [← grid48x48_shape 0]; exact (p.1 0).isLt
+    have hi1 : (p.1 1).val < 48 := by rw [← grid48x48_shape 1]; exact (p.1 1).isLt
+    fin_cases k <;> dsimp only <;>
+      simp only [Fin.zero_eta, Fin.mk_one, rot90CircularCutout_zero_val,
+        rot90CircularCutout_one_val] <;> omega
+  have hcnt := c4_fixedPointFree_straddling_count hsymm hH hKσ h4
+    rot90CircularCutout_sq_fixedPointFree
+  have h464 : 464 ≤ Fintype.card circularCutoutMask / 4 := by
+    rw [Fintype.card_coe, card_circularCutoutMask]
+  refine ⟨hpd, hH, h464.trans hcnt, fun m h0 hstr ↦ ?_⟩
+  have hlam₁ : 0 < hH.eigenvalues₀ ⟨0, h0.trans m.isLt⟩ :=
+    posDef_eigenvalues₀_pos hpd hH ⟨0, h0.trans m.isLt⟩
+  have hamb := repeated_eigenvalue_truncation_ambiguity hsymm h0 m.isLt hH hstr hlam₁
+  rwa [hstr] at hamb
+
+/-- **Certified rank-6 truncation ambiguity on `circularCutoutMask` (`arXiv:2609.26459`,
+lines 431--434)**: on the `1856`-cell circular-cutout covariance matrix `K_mask` with
+`squaredExpKernel 0.15`, the eigenvalues satisfy `126 ≤ λ₅` and `100 ≤ λ₇ = λ₆ ≤ 117`, so
+`λ₆ = λ₇` straddles truncation rank `m = 6` and realizes `IsTopMSplittingAmbiguity`
+(`maxPrincipalAngle = π / 2`, zero normalized residual). -/
+theorem circularCutoutMask_rank6_truncation_ambiguity :
+    let K_mask := grid48x48.maskedCovMatrix circularCutoutMask (squaredExpKernel 0.15)
+    K_mask.PosDef ∧ ∃ (hH : K_mask.IsHermitian) (hmN : 6 < Fintype.card circularCutoutMask),
+      126 ≤ hH.eigenvalues₀ ⟨4, by omega⟩ ∧
+      hH.eigenvalues₀ ⟨5, by omega⟩ ≤ 117 ∧
+      100 ≤ hH.eigenvalues₀ ⟨6, hmN⟩ ∧
+      hH.eigenvalues₀ ⟨5, by omega⟩ = hH.eigenvalues₀ ⟨6, hmN⟩ ∧
+      IsTopMSplittingAmbiguity K_mask hH 6 hmN (hH.eigenvalues₀ ⟨6, hmN⟩)
+        (hH.eigenvalues₀ ⟨0, (Nat.zero_lt_succ 5).trans hmN⟩) := by
+  intro K_mask
+  obtain ⟨hpd, hH, hmN, h4, h5, h6, h56⟩ := circularCutoutMask_lambda6_eq_lambda7
+  have hsymm : K_mask.IsSymm :=
+    grid48x48.maskedCovMatrix_isSymm_of_even circularCutoutMask (squaredExpKernel_neg 0.15)
+  have hlam₁ : 0 < hH.eigenvalues₀ ⟨0, (Nat.zero_lt_succ 5).trans hmN⟩ :=
+    posDef_eigenvalues₀_pos hpd hH ⟨0, (Nat.zero_lt_succ 5).trans hmN⟩
+  have hamb := repeated_eigenvalue_truncation_ambiguity hsymm (by decide : 0 < 6) hmN hH h56 hlam₁
+  rw [h56] at hamb
+  exact ⟨hpd, hH, hmN, h4, h5, h6, h56, hamb⟩
 
 end TensorGrid
 end C4Symmetry
@@ -995,6 +963,66 @@ theorem grid2x2_squaredExpKernel_table1_validation_witness {ℓ : ℝ} (hℓ : 0
   refine ⟨hpd, _, hw_ne, hw_nd, grid2x2.bttb_lanczos_table1_validation
     grid2x2.two_mul_shape_sub_one_le_minPaddedShape (squaredExpKernel_neg ℓ) hpd hw_ne
     (by decide) (by decide) hw_nd⟩
+
+/-- **Non-vacuous `grid2x2` Full-Dense validation witness (`k = 2`, `m = 1` & `m = 2`)**: for
+`grid2x2` and `squaredExpKernel ℓ` (`ℓ > 0`), the closed-form eigenvalues `(1 + p)^2 > 1 - p^2`
+(`p = exp(-1/(2ℓ²))`) yield a concrete seed `v₀ ≠ 0` such that `2`-step BTTB Lanczos achieves:
+1. full `Table1FullDenseAgreement` (zero eigenvalue, principal-angle, and residual errors against
+   Full Dense) at truncation rank `m = 1` (`λ₁ = (1+p)^2 > λ₂ = 1-p^2`), and
+2. `Table1FullDenseSpectralAgreement` (zero eigenvalue and residual errors against Full Dense) at
+   truncation rank `m = 2`, where `λ₂ = λ₃ = 1 - p^2` simultaneously triggers
+   `IsTopMSplittingAmbiguity` with orthogonal eigensubspaces (`maxPrincipalAngle = π / 2`),
+   explaining why Table 1 omits principal angles (`---`) on repeated-eigenvalue cutoffs. -/
+theorem grid2x2_squaredExpKernel_fullDense_validation_witness {ℓ : ℝ} (hℓ : 0 < ℓ) :
+    let K := grid2x2.stationaryCovMatrix (squaredExpKernel ℓ)
+    K.PosDef ∧ ∃ (hH : K.IsHermitian) (v₀ : EuclideanSpace ℝ (GridIdx grid2x2)), v₀ ≠ 0 ∧
+      Table1FullDenseAgreement K hH (grid2x2.bttbRealMatvec grid2x2.minPaddedShape
+        (squaredExpKernel ℓ)) v₀ 2 1 (by decide)
+        (by rw [card_gridIdx, grid2x2_cellCount]; decide) (by decide) ∧
+      Table1FullDenseSpectralAgreement K hH (grid2x2.bttbRealMatvec grid2x2.minPaddedShape
+        (squaredExpKernel ℓ)) v₀ 2 2 (by decide)
+        (by rw [card_gridIdx, grid2x2_cellCount]; decide) (by decide) ∧
+      ∃ hmN : 2 < Fintype.card (GridIdx grid2x2),
+        IsTopMSplittingAmbiguity K hH 2 hmN (1 - Real.exp (-1 / (2 * ℓ ^ 2)) ^ 2)
+          (hH.eigenvalues₀ ⟨0, by rw [card_gridIdx, grid2x2_cellCount]; decide⟩) := by
+  intro K
+  have hpd := squaredExpKernel_posDef_stationaryCovMatrix grid2x2 hℓ
+  obtain ⟨-, -, heig0, hp_pos, hp_lt⟩ := grid2x2_squaredExpKernel_spectral hℓ
+  let p : ℝ := Real.exp (-1 / (2 * ℓ ^ 2))
+  have hcard4 : Fintype.card (GridIdx grid2x2) = 4 := by rw [card_gridIdx, grid2x2_cellCount]
+  have hdist : Function.Injective
+      (fun r : Fin 2 ↦ hpd.isHermitian.eigenvalues₀ ⟨r.1, r.2.trans_le (by rw [hcard4]; decide)⟩) :=
+    fun a b hab ↦ by
+      have ha : hpd.isHermitian.eigenvalues₀ ⟨a.1, a.2.trans_le (by rw [hcard4]; decide)⟩ =
+          ![(1 + p) ^ 2, 1 - p ^ 2, 1 - p ^ 2, (1 - p) ^ 2] ⟨a.1, by omega⟩ := heig0 ⟨a.1, by omega⟩
+      have hb : hpd.isHermitian.eigenvalues₀ ⟨b.1, b.2.trans_le (by rw [hcard4]; decide)⟩ =
+          ![(1 + p) ^ 2, 1 - p ^ 2, 1 - p ^ 2, (1 - p) ^ 2] ⟨b.1, by omega⟩ := heig0 ⟨b.1, by omega⟩
+      dsimp only at hab
+      rw [ha, hb] at hab
+      fin_cases a <;> fin_cases b <;> simp at hab ⊢ <;> nlinarith
+  have hm1 := distinct_top_eigenvalues_krylov_vs_fullDense hpd
+    (fun v ↦ (grid2x2.stationaryCovMatrix_mulVec_eq_bttbRealMatvec_of_even
+      grid2x2.two_mul_shape_sub_one_le_minPaddedShape (squaredExpKernel_neg ℓ) v).symm)
+    (m := 1) (k := 2) (by decide) (by decide) (by rw [hcard4]; decide) hdist
+  have hm2 := distinct_top_eigenvalues_krylov_vs_fullDense hpd
+    (fun v ↦ (grid2x2.stationaryCovMatrix_mulVec_eq_bttbRealMatvec_of_even
+      grid2x2.two_mul_shape_sub_one_le_minPaddedShape (squaredExpKernel_neg ℓ) v).symm)
+    (m := 2) (k := 2) (by decide) (by decide) (by rw [hcard4]; decide) hdist
+  have hgap1 : ∀ h : 1 < Fintype.card (GridIdx grid2x2),
+      hpd.isHermitian.eigenvalues₀ ⟨1, h⟩ <
+        hpd.isHermitian.eigenvalues₀ ⟨0, Nat.lt_of_le_of_lt (Nat.sub_le 1 1) h⟩ := fun h ↦ by
+    have h1 := heig0 1
+    have h0 := heig0 0
+    simp only [Fin.val_one, Fin.val_zero, Matrix.cons_val_one, Matrix.cons_val_zero] at h1 h0
+    rw [show (⟨1, h⟩ : Fin (Fintype.card (GridIdx grid2x2))) = ⟨1, by rw [hcard4]; decide⟩ from rfl,
+      show (⟨0, Nat.lt_of_le_of_lt (Nat.sub_le 1 1) h⟩ : Fin (Fintype.card (GridIdx grid2x2))) =
+        ⟨0, by rw [hcard4]; decide⟩ from rfl, h1, h0]
+    nlinarith
+  obtain ⟨-, hH_amb, hmN, -, -, -, -, -, hamb⟩ := grid2x2_squaredExpKernel_ambiguity hℓ
+  have hsub_amb : IsTopMSplittingAmbiguity K hpd.isHermitian 2 hmN (1 - p ^ 2)
+      (hpd.isHermitian.eigenvalues₀ ⟨0, by rw [hcard4]; decide⟩) := by
+    convert hamb
+  exact ⟨hpd, hpd.isHermitian, _, hm1.1, hm1.2.2 hgap1, hm2.2.1, hmN, hsub_amb⟩
 
 end TensorGrid
 

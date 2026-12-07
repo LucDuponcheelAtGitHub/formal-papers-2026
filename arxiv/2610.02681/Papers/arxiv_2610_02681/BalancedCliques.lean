@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Leyou Xu, Bo Zhou, "Positive discrepancy of
-   graphs far from Turán graphs", arXiv:2610.02681 (v2), https://arxiv.org/abs/2610.02681v2. Original
+   graphs far from Turán graphs", arXiv:2610.02681 (v1), https://arxiv.org/abs/2610.02681v1. Original
    paper copyright (c) 2026 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -26,7 +26,7 @@ import Mathlib.Tactic.Ring
 # Cluster Editing Bound and Balanced Clique Partitions
 
 This module formalizes the pure graph-editing results from Section 3 of Leyou Xu and Bo Zhou,
-*Positive discrepancy of graphs far from Turán graphs* (`arXiv:2610.02681v2`), under standard Lean
+*Positive discrepancy of graphs far from Turán graphs* (`arXiv:2610.02681v1`), under standard Lean
 axioms:
 
 * `clusterEditDist_le_three_mul_sqrt_card_mul_inducedP3Count`: greedy closed-neighborhood clique

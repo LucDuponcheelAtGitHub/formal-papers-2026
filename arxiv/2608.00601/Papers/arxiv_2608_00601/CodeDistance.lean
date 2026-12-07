@@ -16,10 +16,10 @@ public import Papers.arxiv_2608_00601.MinkowskiBound
 /-!
 # Scaled-Isoduality Identification and Constant GKP Code Distance
 
-This module formalizes the second part of Supplemental Material Appendix B (`\label{app:bdd}`,
-lines 606–625), Remark 1 (`\label{rem:distance}`, lines 618–625), and the constant GKP code
-distance $\Delta^2 = 1$ of Corollary 1 (`\label{cor:distance}`, line 207) of `arXiv:2608.00601v1`,
-using standard Lean axioms:
+This module formalizes the second part of Supplemental Material Appendix B
+(`sbw_gkp_arxiv_merged.tex`, lines 606–625), Remark 1 (lines 618–625), and the constant GKP code
+distance $\Delta^2 = 1$ of Corollary 1 (line 207) of `arXiv:2608.00601v1`, using standard Lean
+axioms:
 
 1. **Dual Intertwining and Dual Lattice Isometry (Theorem 4 proof, line 636; Appendix B,
    lines 609–611)**:
@@ -32,7 +32,7 @@ using standard Lean axioms:
      (`barnesWallDualLattice_eq_scaled_unitary_image`), with scaling factor
      $c_m = 2^{-(m-1)/2}$ and unitary operator $Q_m \in U(2^{m-1})$.
 3. **Dual Transforms $\Psi_m, \Psi_m^{-1}$ and Constant GKP Code Distance $\Delta_m^2 = 1$
-   (`\label{cor:distance}`, Eq. (S9), line 622)**:
+   (Corollary 1, line 207; Remark 1, Eq. (S8), line 622)**:
    - Bijective dual transforms `dualForwardTransform` ($\Psi_m$) and `dualInverseTransform`
      ($\Psi_m^{-1}$) mapping $\Lambda_{\mathrm{BW}, m}^{\mathbb{C}}$ onto
      $\Lambda_{\mathrm{SBW}, m}^\perp$.
@@ -44,6 +44,7 @@ using standard Lean axioms:
      $\sqrt{2\pi}$-scaled code distance (`mem_gkpDualLattice_sbw_iff`,
      `gkpDistance_sbw_eq_sqrt_two_pi`, `gkpDistance_sbw_sq_eq_two_pi`,
      `gkpDistance_sbw_sq_div_two_pi`, `exists_mem_gkpDualLattice_diff_gkpLattice_norm_sq_eq_two_pi`,
+     `gkpLogicalDistance_sbw_eq_sqrt_two_pi`, `gkpLogicalDistance_sbw_sq_div_two_pi`,
      `two_pi_le_sbw_minkowski_ceiling`).
 
 ## Main declarations
@@ -64,22 +65,34 @@ using standard Lean axioms:
   `Papers.arxiv_2608_00601.gkpDistance_sbw_sq_eq_two_pi`,
   `Papers.arxiv_2608_00601.gkpDistance_sbw_sq_div_two_pi`,
   `Papers.arxiv_2608_00601.exists_mem_gkpDualLattice_diff_gkpLattice_norm_sq_eq_two_pi`,
+  `Papers.arxiv_2608_00601.gkpLogicalDistance_sbw_eq_sqrt_two_pi`,
+  `Papers.arxiv_2608_00601.gkpLogicalDistance_sbw_sq_div_two_pi`,
+  `Papers.arxiv_2608_00601.sbwSympDualLattice_zero`,
+  `Papers.arxiv_2608_00601.gkpDualLattice_sbw_zero`,
+  `Papers.arxiv_2608_00601.gkpLogicalDistance_sbw_zero`,
   `Papers.arxiv_2608_00601.two_pi_le_sbw_minkowski_ceiling`:
   constant GKP code distance $\Delta_m^2 = 1$ (dimensionless and $\sqrt{2\pi}$-scaled).
 
 ## Source correspondence
 
 Corresponds to `sbw_gkp_arxiv_merged.tex` (`arXiv:2608.00601v1`),
-Corollary 1 (`\label{cor:distance}`, line 207), Remark 1 (`\label{rem:distance}`, lines 618–625),
-Theorem 4 proof (lines 630–647), and Supplemental Material Appendix B (`\label{app:bdd}`,
-lines 606–612).
+Corollary 1 (line 207), Remark 1 (lines 618–625), Theorem 4 proof (lines 630–647), and
+Supplemental Material Appendix B (lines 606–612).
 
 ## Formalization notes
 
-None.
+- At recursion level $m = 1$ ($n = 0$, $N = 1$ mode, $k_1 = 0$ logical qubits, $\mathcal{D}_1 = 1$),
+  $G_1 = I_2$ generates the self-dual square GKP lattice $\Lambda_1^\perp = \Lambda_1$
+  (`sbwSympDualLattice_zero`, `gkpDualLattice_sbw_zero`). Consequently
+  $\Lambda_1^\perp \setminus \Lambda_1 = \emptyset$, so the nontrivial logical distance
+  `gkpLogicalDistance` over $\Lambda^\perp \setminus \Lambda$ (`sbw_gkp_arxiv_merged.tex:152`)
+  vanishes at $n = 0$ (`gkpLogicalDistance_sbw_zero`) and requires $n \ge 1$ ($m \ge 2$, where
+  $k_m \ge 1$), while the shortest-dual-vector distance `gkpDistance` ($\lambda_1(\Lambda^\perp)$,
+  line 226) equals $\sqrt{2\pi}$ ($\Delta_m^2 = 1$ in units of $2\pi$) for all $n \ge 0$
+  ($m \ge 1$).
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2608_00601
 
@@ -113,10 +126,13 @@ theorem phiMap_transpose_sbwGeneratorReal_mulVec (n : ℕ) (u : PhaseIdx n → �
   induction n with
   | zero =>
     have h1 : (sbwGeneratorReal 0)ᵀ = 1 := by
-      have h0 : sbwGeneratorReal 0 = 1 := map_one (Int.castRingHom ℝ).mapMatrix
+      have h0 : sbwGeneratorReal 0 = 1 := by
+        rw [sbwGeneratorReal_def, sbwGenerator_zero]
+        exact map_one (Int.castRingHom ℝ).mapMatrix
       rw [h0, transpose_one]
-    have h2 : GaussianInt.toComplex.mapMatrix (complexSBWGenerator 0)ᴴ = 1 :=
-      map_one GaussianInt.toComplex.mapMatrix
+    have h2 : GaussianInt.toComplex.mapMatrix (complexSBWGenerator 0)ᴴ = 1 := by
+      rw [complexSBWGenerator_zero, conjTranspose_one]
+      exact map_one GaussianInt.toComplex.mapMatrix
     rw [h1, h2, one_mulVec, one_mulVec]
   | succ n ih =>
     have hGT : (sbwGeneratorReal (n + 1))ᵀ =
@@ -131,7 +147,8 @@ theorem phiMap_transpose_sbwGeneratorReal_mulVec (n : ℕ) (u : PhaseIdx n → �
         simp [complexSBWGenerator_succ, fromBlocks_conjTranspose]
     conv_lhs => rw [← sum_elim_comp_inl_inr u, hGT, fromBlocks_mulVec]
     have hphi : phiMap (n + 1) u =
-        Sum.elim (phiMap n (u ∘ Sum.inl)) (phiMap n (u ∘ Sum.inr)) := rfl
+        Sum.elim (phiMap n (u ∘ Sum.inl)) (phiMap n (u ∘ Sum.inr)) := by
+      conv_lhs => rw [← sum_elim_comp_inl_inr u, phiMap_succ_elim]
     rw [hphi, hCH, fromBlocks_mulVec]
     simp only [zero_mulVec, zero_add, Sum.elim_comp_inl, Sum.elim_comp_inr,
       ← mulVec_mulVec, smul_mulVec, phiMap_succ_elim, phiMap_add,
@@ -148,7 +165,8 @@ theorem image_phiMap_sbwDualLattice_eq_barnesWallDualLattice (n : ℕ) :
     induction n with
     | zero => simp
     | succ n ih =>
-      have hstar : star (-gaussianI) = gaussianI := by decide
+      have hstar : star (-gaussianI) = gaussianI := by
+        ext <;> simp [gaussianI_def]
       rw [sbwToBWUnimodular_succ, sbwToBWUnimodularInv_succ, fromBlocks_conjTranspose,
         conjTranspose_zero, conjTranspose_smul, hstar, ih]
   have hU : (complexSBWGenerator n)ᴴ = (sbwToBWUnimodular n)ᴴ * (barnesWallGenerator n)ᴴ := by
@@ -246,7 +264,7 @@ theorem barnesWallDualLattice_eq_scaled_unitary_image (n : ℕ) :
   · rintro ⟨w, hw⟩
     set w' : ModeIdx n → GaussianInt := barnesWallDualUnimodularInv n *ᵥ w
     set x : ModeIdx n → ℂ := barnesWallComplex n *ᵥ fun j ↦ (w' j : ℂ)
-    refine ⟨x, ⟨w', rfl⟩, ?_⟩
+    refine ⟨x, ⟨w', by simp [x, barnesWallComplex_def]⟩, ?_⟩
     have hkey := conjTranspose_barnesWallComplex_mulVec_scaled_unitary n (fun j ↦ (w' j : ℂ))
     have hW : (GaussianInt.toComplex.mapMatrix (barnesWallDualUnimodular n)) *ᵥ
           (fun j ↦ (w' j : ℂ)) =
@@ -314,7 +332,7 @@ noncomputable def dualForwardTransform (n : ℕ) (x : ModeIdx n → ℂ) : Phase
 /-- Definitional unfolding of `dualForwardTransform`. -/
 theorem dualForwardTransform_def (n : ℕ) (x : ModeIdx n → ℂ) :
     dualForwardTransform n x =
-      sympFormReal n *ᵥ phiInv n ((dualScaleFactor n : ℂ) • dualUnitaryVec n x) := rfl
+      sympFormReal n *ᵥ phiInv n ((dualScaleFactor n : ℂ) • dualUnitaryVec n x) := by rfl
 
 /-- Inverse primal-to-dual scaling transformation
 $\Psi_m^{-1}(\tau) = \frac{1}{c_m} Q_m^\dagger \Phi(\Omega_{2^m}^T \tau)$
@@ -326,7 +344,7 @@ noncomputable def dualInverseTransform (n : ℕ) (τ : PhaseIdx n → ℝ) : Mod
 theorem dualInverseTransform_def (n : ℕ) (τ : PhaseIdx n → ℝ) :
     dualInverseTransform n τ =
       ((dualScaleFactor n)⁻¹ : ℂ) •
-        dualUnitaryAdjVec n (phiMap n ((sympFormReal n)ᵀ *ᵥ τ)) := rfl
+        dualUnitaryAdjVec n (phiMap n ((sympFormReal n)ᵀ *ᵥ τ)) := by rfl
 
 /-- Left inverse identity $\Psi_m^{-1}(\Psi_m(\mathbf{x})) = \mathbf{x}$. -/
 @[simp]
@@ -356,7 +374,9 @@ theorem dualForwardTransform_dualInverseTransform (n : ℕ) (τ : PhaseIdx n →
 @[simp]
 theorem dualForwardTransform_zero (n : ℕ) :
     dualForwardTransform n 0 = 0 := by
-  have h0 : phiInv n 0 = 0 := (phiLinearEquiv n).symm.map_zero
+  have h0 : phiInv n 0 = 0 := by
+    rw [← phiLinearEquiv_symm_apply]
+    exact (phiLinearEquiv n).symm.map_zero
   simp [dualForwardTransform, dualUnitaryVec_def, h0]
 
 /-- Exact norm-scaling identity for $\Psi_m$:
@@ -386,7 +406,7 @@ theorem sbwSympDualLattice_eq_image_dualForwardTransform (n : ℕ) :
   rfl
 
 /-- **Constant GKP Code Distance Lower Bound $\Delta_m^2 \ge 1$ (Corollary 1, line 207; Remark
-1, Eq. (S9), line 622)**:
+1, Eq. (S8), line 622)**:
 every nonzero vector $\lambda \in \Lambda_{\mathrm{SBW}, m}^\perp \setminus \{0\}$ has squared
 Euclidean norm $\|\lambda\|_{\mathbb{R}}^2 \ge 1$. -/
 theorem one_le_realNormSq_of_mem_sbwSympDualLattice (n : ℕ)
@@ -405,13 +425,14 @@ theorem one_le_realNormSq_of_mem_sbwSympDualLattice (n : ℕ)
         gcongr
 
 /-- **Attainment of Constant GKP Code Distance $\Delta_m^2 = 1$ on $\Lambda_{\mathrm{SBW}, m}^\perp$
-(Corollary 1, line 207; Remark 1, Eq. (S9),
+(Corollary 1, line 207; Remark 1, Eq. (S8),
 line 622)**: for every recursion level $m \ge 1$ ($n = m - 1$), there exists a nonzero vector
 $\lambda \in \Lambda_{\mathrm{SBW}, m}^\perp$ with $\|\lambda\|_{\mathbb{R}}^2 = 1$. -/
 theorem exists_mem_sbwSympDualLattice_realNormSq_eq_one (n : ℕ) :
     ∃ lam ∈ sbwSympDualLattice n, lam ≠ 0 ∧ realNormSq n lam = 1 := by
   set x₀ : ModeIdx n → ℂ := fun j ↦ (allOnesModeVec n j : ℂ)
   have hx₀ : x₀ ∈ barnesWallComplexLattice n := by
+    rw [barnesWallComplexLattice_def, Set.mem_ofPred_eq]
     refine ⟨firstModeVec n, ?_⟩
     have hmul : (GaussianInt.toComplex.mapMatrix (barnesWallGenerator n)) *ᵥ
           (fun j ↦ (firstModeVec n j : ℂ)) =
@@ -449,6 +470,7 @@ theorem exists_mem_sbwSympDualLattice_diff_sbwRealLattice_realNormSq_eq_one
     (∃ lam ∈ sbwSympDualLattice n, lam ∉ sbwRealLattice n ∧ realNormSq n lam = 1) ∧
       ∀ lam ∈ sbwSympDualLattice n, lam ∉ sbwRealLattice n → 1 ≤ realNormSq n lam := by
   have h0_mem : (0 : PhaseIdx n → ℝ) ∈ sbwRealLattice n := by
+    rw [sbwRealLattice_def, Set.mem_ofPred_eq]
     refine ⟨0, ?_⟩
     funext i
     simp [mulVec, dotProduct]
@@ -531,6 +553,7 @@ theorem mem_gkpDualLattice_sbw_iff (n : ℕ)
       exact hreindex_vec (x.ofLp ∘ e)
     rw [hcomp_lhs] at hcomp
     have hdual : (sympFormReal n)ᵀ *ᵥ (fun i ↦ c⁻¹ * x.ofLp (e i)) ∈ sbwDualLattice n := by
+      rw [sbwDualLattice_def, Set.mem_ofPred_eq]
       refine ⟨z ∘ e, ?_⟩
       funext i
       have hi := congrFun hcomp i
@@ -552,7 +575,9 @@ theorem mem_gkpDualLattice_sbw_iff (n : ℕ)
     rw [mulVec_mulVec, sympFormReal_mul_transpose_self, one_mulVec]
   · intro hlam
     rw [sbwSympDualLattice_def] at hlam
-    rcases hlam with ⟨u, ⟨z', hz'⟩, hu_eq⟩
+    rcases hlam with ⟨u, hu, hu_eq⟩
+    rw [sbwDualLattice_def, Set.mem_ofPred_eq] at hu
+    rcases hu with ⟨z', hz'⟩
     refine ⟨z' ∘ e.symm, ?_⟩
     apply WithLp.ofLp_injective 2
     change gkpDualMatrix (sympFormRealFin n) (gkpGeneratorFin n) *ᵥ
@@ -577,7 +602,7 @@ theorem mem_gkpDualLattice_sbw_iff (n : ℕ)
     exact (smul_right_injective _ h2pi_ne hleft).symm
 
 /-- **Exact Physical Distance of the SBW-GKP Code (Corollary 1, line 207;
-Remark 1, Eq. (S9), line 622)**: the minimum Euclidean norm of nonzero
+Remark 1, Eq. (S8), line 622)**: the minimum Euclidean norm of nonzero
 vectors in the physical symplectic dual lattice $\tilde{\Lambda}_{\mathrm{SBW}, m}^\perp =
 2\pi \Omega_{2^m} \tilde{M}_m^{-T} \mathbb{Z}^{2^m}$ equals $\sqrt{2\pi}$. -/
 theorem gkpDistance_sbw_eq_sqrt_two_pi (n : ℕ) :
@@ -671,10 +696,12 @@ theorem exists_mem_gkpDualLattice_diff_gkpLattice_norm_sq_eq_two_pi {n : ℕ} (h
   refine ⟨⟨x, (mem_gkpDualLattice_sbw_iff n x).mpr (harg.symm ▸ hlam), fun hx ↦ ?_, ?_⟩,
     fun y hy hnot' ↦ ?_⟩
   · rcases (Matrix.mem_euclideanColLattice_iff _ _).mp hx with ⟨z, hz⟩
-    exact hnot ⟨z ∘ e, funext fun i ↦ by
-      rw [← (congrArg (fun v ↦ c⁻¹ * v.ofLp (e i)) hz).trans (congrFun harg i)]
-      simp [gkpGeneratorFin_def, gkpGenerator_def, mulVec, dotProduct, mul_assoc,
-        ← Finset.mul_sum, -Real.sqrt_mul, ← Equiv.sum_comp e, e, c, inv_mul_cancel_left₀ hc.ne']⟩
+    apply hnot
+    rw [sbwRealLattice_def, Set.mem_ofPred_eq]
+    refine ⟨z ∘ e, funext fun i ↦ ?_⟩
+    rw [← (congrArg (fun v ↦ c⁻¹ * v.ofLp (e i)) hz).trans (congrFun harg i)]
+    simp [gkpGeneratorFin_def, gkpGenerator_def, mulVec, dotProduct, mul_assoc,
+      ← Finset.mul_sum, -Real.sqrt_mul, ← Equiv.sum_comp e, e, c, inv_mul_cancel_left₀ hc.ne']
   · rw [EuclideanSpace.norm_sq_eq, ← hc2, ← mul_one (c ^ 2), ← h1, realNormSq_def, Finset.mul_sum]
     exact (Equiv.sum_comp e _).symm.trans <| Finset.sum_congr rfl fun i _ ↦ by simp [x, mul_pow]
   · have hle := gkpDistance_le_norm_of_mem_gkpDualLattice (numModes_pos n) (abs_ne_zero.mp <| by
@@ -700,7 +727,7 @@ theorem gkpLogicalDistance_sbw_eq_sqrt_two_pi {n : ℕ} (hn : 1 ≤ n) :
   have hx₀_norm : ‖x₀‖ = Real.sqrt (2 * Real.pi) := by
     rw [← Real.sqrt_sq (norm_nonneg x₀), hx₀_sq]
   refine le_antisymm ?_ ?_
-  · rw [← hx₀_norm]
+  · rw [gkpLogicalDistance_def, ← hx₀_norm]
     exact csInf_le ⟨0, by rintro r ⟨y, _, _, rfl⟩; exact norm_nonneg y⟩
       ⟨x₀, hx₀, hx₀_not, rfl⟩
   · rw [← gkpDistance_sbw_eq_sqrt_two_pi n]
@@ -712,5 +739,80 @@ theorem gkpLogicalDistance_sbw_sq_div_two_pi {n : ℕ} (hn : 1 ≤ n) :
     gkpLogicalDistance (sympFormRealFin n) (gkpGeneratorFin n) ^ 2 / (2 * Real.pi) = 1 := by
   rw [gkpLogicalDistance_sbw_eq_sqrt_two_pi hn, Real.sq_sqrt (by positivity),
     div_self (by positivity)]
+
+/-- At the trivial base level $m = 1$ ($n = 0$, $k_1 = 0$ logical qubits), $G_1 = I_2$ generates
+the self-dual integer lattice $\Lambda_1^\perp = \Lambda_1 = \mathbb{Z}^2$. -/
+theorem sbwSympDualLattice_zero : sbwSympDualLattice 0 = sbwRealLattice 0 := by
+  refine Set.Subset.antisymm ?_ (sbwRealLattice_subset_sbwSympDualLattice 0)
+  intro lam hlam
+  have hG0 : sbwGeneratorReal 0 = 1 := by
+    rw [sbwGeneratorReal_def, sbwGenerator_zero]
+    exact map_one (Int.castRingHom ℝ).mapMatrix
+  rw [sbwSympDualLattice_def] at hlam
+  rcases hlam with ⟨u, hu, rfl⟩
+  rw [sbwDualLattice_def, Set.mem_ofPred_eq] at hu
+  rcases hu with ⟨z, hz⟩
+  have hu_eq : u = fun i ↦ (z i : ℝ) := by simpa [hG0] using hz
+  rw [sbwRealLattice_def, Set.mem_ofPred_eq]
+  refine ⟨sympForm 0 *ᵥ z, ?_⟩
+  simp only [hG0, one_mulVec, hu_eq]
+  funext i
+  simp [sympFormReal_eq_cast, mulVec, dotProduct]
+
+/-- At the trivial base level $m = 1$ ($n = 0$, $k_1 = 0$ logical qubits), the physical symplectic
+dual lattice coincides with the physical GKP stabilizer lattice:
+$\Lambda_1^\perp = \Lambda_1 = \sqrt{2\pi}\, \mathbb{Z}^2$. -/
+theorem gkpDualLattice_sbw_zero :
+    gkpDualLattice (sympFormRealFin 0) (gkpGeneratorFin 0) =
+      (gkpGeneratorFin 0).euclideanColLattice := by
+  set e := phaseTwoMulModesEquiv 0
+  set c := Real.sqrt (2 * Real.pi)
+  have hc_pos : 0 < c := by positivity
+  have hc_ne : c ≠ 0 := hc_pos.ne'
+  have hG0 : sbwGeneratorReal 0 = 1 := by
+    rw [sbwGeneratorReal_def, sbwGenerator_zero]
+    exact map_one (Int.castRingHom ℝ).mapMatrix
+  ext x
+  rw [mem_gkpDualLattice_sbw_iff 0 x, sbwSympDualLattice_zero, sbwRealLattice_def,
+    Set.mem_ofPred_eq, Matrix.mem_euclideanColLattice_iff]
+  constructor
+  · rintro ⟨z, hz⟩
+    simp only [hG0, one_mulVec] at hz
+    refine ⟨z ∘ e.symm, ?_⟩
+    apply WithLp.ofLp_injective 2
+    funext j
+    have hzj := congrFun hz (e.symm j)
+    rw [Equiv.apply_symm_apply] at hzj
+    change (gkpGeneratorFin 0 *ᵥ fun k ↦ (z (e.symm k) : ℝ)) j = x.ofLp j
+    simp only [gkpGeneratorFin_def, gkpGenerator_def, hG0, smul_one_eq_diagonal,
+      Matrix.reindex_apply, mulVec_diagonal, Matrix.submatrix_diagonal_equiv,
+      e, Function.comp_apply]
+    calc c * (z (e.symm j) : ℝ) = c * (c⁻¹ * x.ofLp j) := by rw [hzj]
+      _ = x.ofLp j := mul_inv_cancel_left₀ hc_ne _
+  · rintro ⟨z, hz⟩
+    refine ⟨z ∘ e, ?_⟩
+    simp only [hG0, one_mulVec]
+    funext i
+    have hxj := congrArg (fun v : EuclideanSpace ℝ (Fin (2 * numModes 0)) ↦ v.ofLp (e i)) hz
+    change (gkpGeneratorFin 0 *ᵥ fun j ↦ (z j : ℝ)) (e i) = x.ofLp (e i) at hxj
+    change (z (e i) : ℝ) = c⁻¹ * x.ofLp (e i)
+    rw [← hxj]
+    simp only [gkpGeneratorFin_def, gkpGenerator_def, hG0, smul_one_eq_diagonal,
+      Matrix.reindex_apply, mulVec_diagonal, Matrix.submatrix_diagonal_equiv,
+      e, Function.comp_apply]
+    rw [inv_mul_cancel_left₀ hc_ne]
+
+/-- At the trivial base level $m = 1$ ($n = 0$, $k_1 = 0$), $\Lambda_1^\perp \setminus \Lambda_1$
+is empty, so `gkpLogicalDistance` evaluates to $0$; hence $n \ge 1$ ($m \ge 2$) is the exact sharp
+threshold for `gkpLogicalDistance_sbw_eq_sqrt_two_pi`. -/
+theorem gkpLogicalDistance_sbw_zero :
+    gkpLogicalDistance (sympFormRealFin 0) (gkpGeneratorFin 0) = 0 := by
+  rw [gkpLogicalDistance_def, gkpDualLattice_sbw_zero]
+  have hempty :
+      {r : ℝ | ∃ x ∈ (gkpGeneratorFin 0).euclideanColLattice,
+        x ∉ (gkpGeneratorFin 0).euclideanColLattice ∧ ‖x‖ = r} = ∅ := by
+    ext r
+    simp
+  rw [hempty, Real.sInf_empty]
 
 end Papers.arxiv_2608_00601

@@ -1,7 +1,7 @@
 module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Ye Feng, Jianfeng Lu, "State-space models
-   through the lens of ensemble control", arXiv:2603.13587, https://arxiv.org/abs/2603.13587.
+   through the lens of ensemble control", arXiv:2603.13587v1, https://arxiv.org/abs/2603.13587.
    Original paper copyright (c) 2026 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -23,7 +23,7 @@ import TauCeti.Topology.ContinuousMap.Ascoli
 /-!
 # Subsequence Convergence of Algorithm 1 and Global Optimality (Theorem 4.1, Corollary 5.1)
 
-Completes Steps 4 and 5 of Theorem 4.1 (`\label{thm:conv_max_prin}`, `main.tex:671-948`) —
+Completes Steps 4 and 5 of Theorem 4.1 (`main.tex:671-948`) —
 Arzelà–Ascoli extraction of uniformly convergent subsequences `(u^{(k_j)}, x^{(k_j)}, p^{(k_j)})`
 and passage to the limit in the maximum condition and forward-backward equations — wires
 Corollary 5.1 (`main.tex:1077-1132`) directly to the limit triple of Algorithm 1, and proves
@@ -36,7 +36,7 @@ standard Lean axioms.
   subsequences for controls, states, and adjoints.
 * `thm_conv_max_prin`: Theorem 4.1, subsequence convergence of
   Algorithm 1 to a triple `(u*, x*, p*)` solving the forward-backward system and satisfying
-  the maximum condition `\eqref{eq:max_cond_ps}` for all `t ∈ [0, T]`.
+  the maximum condition Eq. (3.5) for all `t ∈ [0, T]`.
 * `cor_ssm_limit_isOptimalPair`, `cor_ssm_global_optimality`: Corollary 5.1
   (`main.tex:1077-1083`), global optimality of the limit pair produced by Theorem 4.1.
 * `exists_nondegenerate_cor_ssm_global_optimality`: joint non-vacuity witness for Theorem 4.1
@@ -45,8 +45,7 @@ standard Lean axioms.
 ## Source correspondence
 
 Anchored to `main.tex` (`arXiv:2603.13587v1`):
-Theorem 4.1 (`\label{thm:conv_max_prin}`, Steps 4–5, `main.tex:671-678, 881-948`) and
-Corollary 5.1 (`main.tex:1077-1132`).
+Theorem 4.1 (Steps 4–5, `main.tex:671-678, 881-948`) and Corollary 5.1 (`main.tex:1077-1132`).
 
 ## Formalization Notes
 
@@ -98,51 +97,49 @@ private lemma tendsto_continuousMap_iff_uniform {K E : Type*} [TopologicalSpace 
 /-- Uniform convergence of a strictly increasing subsequence `(u^{(φ j)}, x^{(φ j)}, p^{(φ j)})` of
 Algorithm 1 to `(u_star, x_star, p_star)` on `[0, T]` and `[0, T] × Ω`, with continuous
 `U`-valued limit control `u_star`. -/
-def IsSSMUniformSubseq (h : SSMMainAssumption S M_out M_A M_B)
+def IsSSMUniformSubseq (h : SSMRepairedAssumption S M_out M_A M_B)
     (u₀ : ℝ → EuclideanSpace ℝ (Fin m))
     (hu₀_cont : ContinuousOn u₀ (Icc 0 S.T)) (hu₀_U : ∀ t ∈ Icc 0 S.T, u₀ t ∈ S.U)
     (hlam : 0 < constLambda S M_out M_A M_B)
     (φ : ℕ → ℕ) (u_star : ℝ → EuclideanSpace ℝ (Fin m))
-    (x_star p_star : ℝ → ↥S.Ω_set → EuclideanSpace ℝ (Fin n)) : Prop :=
+    (x_star p_star : ℝ → ↥S.ΩSet → EuclideanSpace ℝ (Fin n)) : Prop :=
   StrictMono φ ∧
   ContinuousOn u_star (Icc 0 S.T) ∧
   (∀ t ∈ Icc 0 S.T, u_star t ∈ S.U) ∧
   (∀ ε > 0, ∃ J : ℕ, ∀ j ≥ J, ∀ t ∈ Icc 0 S.T,
     ‖ssmIterControl S h u₀ hu₀_cont hu₀_U hlam (φ j) t - u_star t‖ < ε) ∧
-  (∀ ε > 0, ∃ J : ℕ, ∀ j ≥ J, ∀ t ∈ Icc 0 S.T, ∀ ω : ↥S.Ω_set,
+  (∀ ε > 0, ∃ J : ℕ, ∀ j ≥ J, ∀ t ∈ Icc 0 S.T, ∀ ω : ↥S.ΩSet,
     ‖ssmIterState S h u₀ hu₀_cont hu₀_U hlam (φ j) t ω - x_star t ω‖ < ε) ∧
-  (∀ ε > 0, ∃ J : ℕ, ∀ j ≥ J, ∀ t ∈ Icc 0 S.T, ∀ ω : ↥S.Ω_set,
+  (∀ ε > 0, ∃ J : ℕ, ∀ j ≥ J, ∀ t ∈ Icc 0 S.T, ∀ ω : ↥S.ΩSet,
     ‖ssmIterAdjoint S h u₀ hu₀_cont hu₀_U hlam (φ j) t ω - p_star t ω‖ < ε)
 
-@[simp]
-theorem isSSMUniformSubseq_def (h : SSMMainAssumption S M_out M_A M_B)
+theorem isSSMUniformSubseq_def (h : SSMRepairedAssumption S M_out M_A M_B)
     (u₀ : ℝ → EuclideanSpace ℝ (Fin m))
     (hu₀_cont : ContinuousOn u₀ (Icc 0 S.T)) (hu₀_U : ∀ t ∈ Icc 0 S.T, u₀ t ∈ S.U)
     (hlam : 0 < constLambda S M_out M_A M_B)
     (φ : ℕ → ℕ) (u_star : ℝ → EuclideanSpace ℝ (Fin m))
-    (x_star p_star : ℝ → ↥S.Ω_set → EuclideanSpace ℝ (Fin n)) :
+    (x_star p_star : ℝ → ↥S.ΩSet → EuclideanSpace ℝ (Fin n)) :
     IsSSMUniformSubseq S h u₀ hu₀_cont hu₀_U hlam φ u_star x_star p_star ↔
       StrictMono φ ∧
       ContinuousOn u_star (Icc 0 S.T) ∧
       (∀ t ∈ Icc 0 S.T, u_star t ∈ S.U) ∧
       (∀ ε > 0, ∃ J : ℕ, ∀ j ≥ J, ∀ t ∈ Icc 0 S.T,
         ‖ssmIterControl S h u₀ hu₀_cont hu₀_U hlam (φ j) t - u_star t‖ < ε) ∧
-      (∀ ε > 0, ∃ J : ℕ, ∀ j ≥ J, ∀ t ∈ Icc 0 S.T, ∀ ω : ↥S.Ω_set,
+      (∀ ε > 0, ∃ J : ℕ, ∀ j ≥ J, ∀ t ∈ Icc 0 S.T, ∀ ω : ↥S.ΩSet,
         ‖ssmIterState S h u₀ hu₀_cont hu₀_U hlam (φ j) t ω - x_star t ω‖ < ε) ∧
-      (∀ ε > 0, ∃ J : ℕ, ∀ j ≥ J, ∀ t ∈ Icc 0 S.T, ∀ ω : ↥S.Ω_set,
-        ‖ssmIterAdjoint S h u₀ hu₀_cont hu₀_U hlam (φ j) t ω - p_star t ω‖ < ε) :=
-  Iff.rfl
+      (∀ ε > 0, ∃ J : ℕ, ∀ j ≥ J, ∀ t ∈ Icc 0 S.T, ∀ ω : ↥S.ΩSet,
+        ‖ssmIterAdjoint S h u₀ hu₀_cont hu₀_U hlam (φ j) t ω - p_star t ω‖ < ε) := by rfl
 
 /-- Step 4 of Theorem 4.1 (`main.tex:881-907`): extract a strictly increasing subsequence `φ`
 such that `u^{(φ j)}`, `u^{(φ j + 1)}`, `x^{(φ j)}`, and `p^{(φ j)}` converge uniformly on
 `[0, T]` and `[0, T] × Ω` to continuous limits `u_star`, `x_star`, and `p_star`. -/
-theorem exists_subseq_ssmIter_uniform (h : SSMMainAssumption S M_out M_A M_B)
+theorem exists_subseq_ssmIter_uniform_repaired (h : SSMRepairedAssumption S M_out M_A M_B)
     (u₀ : ℝ → EuclideanSpace ℝ (Fin m))
     (hu₀_cont : ContinuousOn u₀ (Icc 0 S.T)) (hu₀_U : ∀ t ∈ Icc 0 S.T, u₀ t ∈ S.U)
     (hβ : constBeta0 S M_out M_A M_B < S.β) :
     let hlam := constLambda_pos_of_constBeta0_lt S h hβ
     ∃ (φ : ℕ → ℕ) (u_star : ℝ → EuclideanSpace ℝ (Fin m))
-      (x_star p_star : ℝ → ↥S.Ω_set → EuclideanSpace ℝ (Fin n)),
+      (x_star p_star : ℝ → ↥S.ΩSet → EuclideanSpace ℝ (Fin n)),
       IsSSMUniformSubseq S h u₀ hu₀_cont hu₀_U hlam φ u_star x_star p_star ∧
       ContinuousOn (Function.uncurry x_star) (Icc 0 S.T ×ˢ univ) ∧
       ContinuousOn (Function.uncurry p_star) (Icc 0 S.T ×ˢ univ) ∧
@@ -150,7 +147,7 @@ theorem exists_subseq_ssmIter_uniform (h : SSMMainAssumption S M_out M_A M_B)
         ‖ssmIterControl S h u₀ hu₀_cont hu₀_U hlam (φ j + 1) t - u_star t‖ < ε) := by
   intro hlam
   have : CompactSpace (Icc (0 : ℝ) S.T) := isCompact_iff_compactSpace.mp isCompact_Icc
-  have : CompactSpace ↥S.Ω_set := isCompact_iff_compactSpace.mp h.isCompact_omega
+  have : CompactSpace ↥S.ΩSet := isCompact_iff_compactSpace.mp h.isCompact_omega
   let uSeq : ℕ → C(Icc (0 : ℝ) S.T, EuclideanSpace ℝ (Fin m)) := fun k ↦
     ⟨fun t ↦ ssmIterControl S h u₀ hu₀_cont hu₀_U hlam k t.1,
       (continuousOn_ssmIterControl S h u₀ hu₀_cont hu₀_U hlam k).comp_continuous
@@ -164,7 +161,7 @@ theorem exists_subseq_ssmIter_uniform (h : SSMMainAssumption S M_out M_A M_B)
   obtain ⟨φ₁, uC, hφ₁, huC_lim⟩ := exists_subseq_uniform_of_equicont_compact uSeq hu_eq
     fun t ↦ ⟨S.U, h.isCompact_U, fun k ↦ mem_U_ssmIterControl S h u₀ hu₀_cont hu₀_U hlam k t.1 t.2⟩
   obtain ⟨L_X, hL_X_nn, hX_lip⟩ := norm_ssmForwardSol_sub_prod_le S h
-  let xSeq : ℕ → C(Icc (0 : ℝ) S.T × ↥S.Ω_set, EuclideanSpace ℝ (Fin n)) := fun j ↦
+  let xSeq : ℕ → C(Icc (0 : ℝ) S.T × ↥S.ΩSet, EuclideanSpace ℝ (Fin n)) := fun j ↦
     ⟨fun q ↦ ssmForwardSol S h (ssmIterControl S h u₀ hu₀_cont hu₀_U hlam (φ₁ j))
         (isAdmissibleControl_ssmIterControl S h u₀ hu₀_cont hu₀_U hlam (φ₁ j)) q.2.1 q.1.1,
       (continuousOn_ssmForwardSol_prod S h
@@ -191,7 +188,7 @@ theorem exists_subseq_ssmIter_uniform (h : SSMMainAssumption S M_out M_A M_B)
       exact norm_ssmForwardSol_le_constMX S h
         (isAdmissibleControl_ssmIterControl S h u₀ hu₀_cont hu₀_U hlam (φ₁ j)) q.2.2 q.1.1 q.1.2⟩
   obtain ⟨L_P, hL_P_nn, hP_lip⟩ := norm_ssmAdjointSol_sub_prod_le S h
-  let pSeq : ℕ → C(Icc (0 : ℝ) S.T × ↥S.Ω_set, EuclideanSpace ℝ (Fin n)) := fun j ↦
+  let pSeq : ℕ → C(Icc (0 : ℝ) S.T × ↥S.ΩSet, EuclideanSpace ℝ (Fin n)) := fun j ↦
     ⟨fun q ↦ ssmAdjointSol S h (ssmIterControl S h u₀ hu₀_cont hu₀_U hlam (φ₁ (φ₂ j)))
         (isAdmissibleControl_ssmIterControl S h u₀ hu₀_cont hu₀_U hlam (φ₁ (φ₂ j))) q.2.1 q.1.1,
       (continuousOn_ssmAdjointSol_prod S h
@@ -223,8 +220,8 @@ theorem exists_subseq_ssmIter_uniform (h : SSMMainAssumption S M_out M_A M_B)
   have hφ : StrictMono φ := hφ₁.comp (hφ₂.comp hφ₃)
   let proj := Set.projIcc (0 : ℝ) S.T S.hT.le
   let u_star : ℝ → EuclideanSpace ℝ (Fin m) := fun t ↦ uC (proj t)
-  let x_star : ℝ → ↥S.Ω_set → EuclideanSpace ℝ (Fin n) := fun t ω ↦ xC (proj t, ω)
-  let p_star : ℝ → ↥S.Ω_set → EuclideanSpace ℝ (Fin n) := fun t ω ↦ pC (proj t, ω)
+  let x_star : ℝ → ↥S.ΩSet → EuclideanSpace ℝ (Fin n) := fun t ω ↦ xC (proj t, ω)
+  let p_star : ℝ → ↥S.ΩSet → EuclideanSpace ℝ (Fin n) := fun t ω ↦ pC (proj t, ω)
   have hu_lim : Tendsto (uSeq ∘ φ) atTop (𝓝 uC) :=
     huC_lim.comp (hφ₂.comp hφ₃).tendsto_atTop
   have hx_lim : Tendsto (xSeq ∘ φ₂ ∘ φ₃) atTop (𝓝 xC) := hxC_lim.comp hφ₃.tendsto_atTop
@@ -251,7 +248,7 @@ theorem exists_subseq_ssmIter_uniform (h : SSMMainAssumption S M_out M_A M_B)
             norm_sub_le_norm_sub_add_norm_sub _ _ _
       _ < ε / 2 + ε / 2 := add_lt_add (hK (φ j) hjk t ht) (hJ₁ j hj1 t ht)
       _ = ε := add_halves ε
-  have hx_unif : ∀ ε > 0, ∃ J : ℕ, ∀ j ≥ J, ∀ t ∈ Icc 0 S.T, ∀ ω : ↥S.Ω_set,
+  have hx_unif : ∀ ε > 0, ∃ J : ℕ, ∀ j ≥ J, ∀ t ∈ Icc 0 S.T, ∀ ω : ↥S.ΩSet,
       ‖ssmIterState S h u₀ hu₀_cont hu₀_U hlam (φ j) t ω - x_star t ω‖ < ε := by
     intro ε hε
     obtain ⟨J, hJ⟩ := tendsto_continuousMap_iff_uniform hx_lim ε hε
@@ -259,7 +256,7 @@ theorem exists_subseq_ssmIter_uniform (h : SSMMainAssumption S M_out M_A M_B)
     rw [ssmIterState_apply]
     simpa only [x_star, proj, Set.projIcc_of_mem S.hT.le ht, Function.comp_apply, xSeq,
       ContinuousMap.coe_mk, dist_eq_norm, φ] using hJ j hj (⟨t, ht⟩, ω)
-  have hp_unif : ∀ ε > 0, ∃ J : ℕ, ∀ j ≥ J, ∀ t ∈ Icc 0 S.T, ∀ ω : ↥S.Ω_set,
+  have hp_unif : ∀ ε > 0, ∃ J : ℕ, ∀ j ≥ J, ∀ t ∈ Icc 0 S.T, ∀ ω : ↥S.ΩSet,
       ‖ssmIterAdjoint S h u₀ hu₀_cont hu₀_U hlam (φ j) t ω - p_star t ω‖ < ε := by
     intro ε hε
     obtain ⟨J, hJ⟩ := tendsto_continuousMap_iff_uniform hpC_lim ε hε
@@ -284,6 +281,22 @@ theorem exists_subseq_ssmIter_uniform (h : SSMMainAssumption S M_out M_A M_B)
       ((continuous_projIcc.comp continuous_fst).prodMk continuous_snd)).continuousOn,
     hu_succ_unif⟩
 
+/-- Step 4 of Theorem 4.1 (`main.tex:881-907`): `SSMMainAssumption` specialization of
+`exists_subseq_ssmIter_uniform_repaired`. -/
+theorem exists_subseq_ssmIter_uniform (h : SSMMainAssumption S M_out M_A M_B)
+    (u₀ : ℝ → EuclideanSpace ℝ (Fin m))
+    (hu₀_cont : ContinuousOn u₀ (Icc 0 S.T)) (hu₀_U : ∀ t ∈ Icc 0 S.T, u₀ t ∈ S.U)
+    (hβ : constBeta0 S M_out M_A M_B < S.β) :
+    let hlam := constLambda_pos_of_constBeta0_lt S h.toRepaired hβ
+    ∃ (φ : ℕ → ℕ) (u_star : ℝ → EuclideanSpace ℝ (Fin m))
+      (x_star p_star : ℝ → ↥S.ΩSet → EuclideanSpace ℝ (Fin n)),
+      IsSSMUniformSubseq S h.toRepaired u₀ hu₀_cont hu₀_U hlam φ u_star x_star p_star ∧
+      ContinuousOn (Function.uncurry x_star) (Icc 0 S.T ×ˢ univ) ∧
+      ContinuousOn (Function.uncurry p_star) (Icc 0 S.T ×ˢ univ) ∧
+      (∀ ε > 0, ∃ J : ℕ, ∀ j ≥ J, ∀ t ∈ Icc 0 S.T,
+        ‖ssmIterControl S h.toRepaired u₀ hu₀_cont hu₀_U hlam (φ j + 1) t - u_star t‖ < ε) :=
+  exists_subseq_ssmIter_uniform_repaired S h.toRepaired u₀ hu₀_cont hu₀_U hβ
+
 end SubsequenceExtraction
 
 /-! ### 2. Step 5: Passing to the Limit & Theorem 4.1 (`main.tex:671-678, 909-948`) -/
@@ -292,10 +305,10 @@ section LimitPassage
 
 variable {n m d d' : ℕ} (S : SSMProblem n m d d') {M_out M_A M_B : ℝ}
 
-private lemma tendsto_ssmHamiltonian_of_pointwise (h : SSMMainAssumption S M_out M_A M_B)
+private lemma tendsto_ssmHamiltonian_of_pointwise (h : SSMRepairedAssumption S M_out M_A M_B)
     {t : ℝ} (ht : t ∈ Icc 0 S.T)
-    {x_seq p_seq : ℕ → ↥S.Ω_set → EuclideanSpace ℝ (Fin n)}
-    {x_lim p_lim : ↥S.Ω_set → EuclideanSpace ℝ (Fin n)}
+    {x_seq p_seq : ℕ → ↥S.ΩSet → EuclideanSpace ℝ (Fin n)}
+    {x_lim p_lim : ↥S.ΩSet → EuclideanSpace ℝ (Fin n)}
     {u_seq : ℕ → EuclideanSpace ℝ (Fin m)} {u_lim : EuclideanSpace ℝ (Fin m)}
     (hx_c : ∀ j, Continuous (x_seq j))
     (hp_c : ∀ j, Continuous (p_seq j))
@@ -312,22 +325,22 @@ private lemma tendsto_ssmHamiltonian_of_pointwise (h : SSMMainAssumption S M_out
   let R_U' := max R_U 0
   let B : ℝ := constMP S M_out M_A M_B * (M_A * constMX S M_A M_B + M_B) +
     S.α * (‖S.C‖ * constMX S M_A M_B + M_out) ^ 2 + S.β * R_U' ^ 2
-  have hmeas : ∀ j, AEStronglyMeasurable (fun ω : ↥S.Ω_set ↦
+  have hmeas : ∀ j, AEStronglyMeasurable (fun ω : ↥S.ΩSet ↦
       ⟪p_seq j ω, matVec (S.A t ω.val (u_seq j)) (x_seq j ω) + S.B t ω.val (u_seq j)⟫_ℝ -
         S.α * ‖matVec S.C (x_seq j ω) - ssmTargetAt S ω.val t‖ ^ 2 -
         S.β * ‖u_seq j‖ ^ 2) S.μ := fun j ↦ by
-    have hA_c : Continuous (fun ω : ↥S.Ω_set ↦ S.A t ω.val (u_seq j)) :=
+    have hA_c : Continuous (fun ω : ↥S.ΩSet ↦ S.A t ω.val (u_seq j)) :=
       h.continuous_A.comp_continuous
         (continuous_const.prodMk (continuous_subtype_val.prodMk continuous_const))
         fun ω ↦ ⟨ht, S.hΩ_sub ω.prop, hu_mem j⟩
-    have hB_c : Continuous (fun ω : ↥S.Ω_set ↦ S.B t ω.val (u_seq j)) :=
+    have hB_c : Continuous (fun ω : ↥S.ΩSet ↦ S.B t ω.val (u_seq j)) :=
       h.continuous_B.comp_continuous
         (continuous_const.prodMk (continuous_subtype_val.prodMk continuous_const))
         fun ω ↦ ⟨ht, S.hΩ_sub ω.prop, hu_mem j⟩
-    have hF_c : Continuous (fun ω : ↥S.Ω_set ↦ ssmTargetAt S ω.val t) :=
+    have hF_c : Continuous (fun ω : ↥S.ΩSet ↦ ssmTargetAt S ω.val t) :=
       (continuousOn_ssmTargetAt_prod h).comp_continuous
         (continuous_const.prodMk continuous_subtype_val) fun ω ↦ ⟨ht, S.hΩ_sub ω.prop⟩
-    have hcont : Continuous (fun ω : ↥S.Ω_set ↦
+    have hcont : Continuous (fun ω : ↥S.ΩSet ↦
         ⟪p_seq j ω, matVec (S.A t ω.val (u_seq j)) (x_seq j ω) + S.B t ω.val (u_seq j)⟫_ℝ -
           S.α * ‖matVec S.C (x_seq j ω) - ssmTargetAt S ω.val t‖ ^ 2 - S.β * ‖u_seq j‖ ^ 2) :=
       ((continuous_inner.comp ((hp_c j).prodMk
@@ -378,7 +391,7 @@ private lemma tendsto_ssmHamiltonian_of_pointwise (h : SSMMainAssumption S M_out
         S.α * ‖matVec S.C (x_lim ω) - ssmTargetAt S ω.val t‖ ^ 2 - S.β * ‖u_lim‖ ^ 2)) :=
     Eventually.of_forall fun ω ↦ by
       have hu_w : Tendsto (fun j ↦ (t, ω.val, u_seq j)) atTop
-          (𝓝[Icc 0 S.T ×ˢ S.Ω_tilde ×ˢ S.U] (t, ω.val, u_lim)) :=
+          (𝓝[Icc 0 S.T ×ˢ S.ΩTilde ×ˢ S.U] (t, ω.val, u_lim)) :=
         tendsto_nhdsWithin_iff.mpr
           ⟨tendsto_const_nhds.prodMk_nhds (tendsto_const_nhds.prodMk_nhds hu_lim),
             Eventually.of_forall fun j ↦ ⟨ht, S.hΩ_sub ω.prop, hu_mem j⟩⟩
@@ -399,20 +412,20 @@ private lemma tendsto_ssmHamiltonian_of_pointwise (h : SSMMainAssumption S M_out
   simp_rw [ssmHamiltonian_apply]
   exact tendsto_integral_of_dominated_convergence (fun _ ↦ B) hmeas (integrable_const B) hbound hpt
 
-private lemma eqOn_ssmForwardSol_of_limit (h : SSMMainAssumption S M_out M_A M_B)
+private lemma eqOn_ssmForwardSol_of_limit (h : SSMRepairedAssumption S M_out M_A M_B)
     {u_seq : ℕ → ℝ → EuclideanSpace ℝ (Fin m)}
     (hu_seq_cont : ∀ j, ContinuousOn (u_seq j) (Icc 0 S.T))
     (hu_seq_U : ∀ j, ∀ t ∈ Icc 0 S.T, u_seq j t ∈ S.U)
     {u_star : ℝ → EuclideanSpace ℝ (Fin m)} (hu_cont : ContinuousOn u_star (Icc 0 S.T))
     (hu_U : ∀ t ∈ Icc 0 S.T, u_star t ∈ S.U)
-    {x_star : ℝ → ↥S.Ω_set → EuclideanSpace ℝ (Fin n)}
+    {x_star : ℝ → ↥S.ΩSet → EuclideanSpace ℝ (Fin n)}
     (hu_lim : ∀ t ∈ Icc 0 S.T, Tendsto (fun j ↦ u_seq j t) atTop (𝓝 (u_star t)))
-    (hx_lim : ∀ t ∈ Icc 0 S.T, ∀ ω : ↥S.Ω_set,
+    (hx_lim : ∀ t ∈ Icc 0 S.T, ∀ ω : ↥S.ΩSet,
       Tendsto (fun j ↦ ssmForwardSol S h (u_seq j)
         (isAdmissibleControl_of_continuousOn (hu_seq_cont j) (hu_seq_U j)) ω.val t)
         atTop (𝓝 (x_star t ω))) :
     let hu_star := isAdmissibleControl_of_continuousOn hu_cont hu_U
-    ∀ ω : ↥S.Ω_set, ∀ t ∈ Icc 0 S.T,
+    ∀ ω : ↥S.ΩSet, ∀ t ∈ Icc 0 S.T,
       x_star t ω = ssmForwardSol S h u_star hu_star ω.val t := by
   intro hu_star ω
   have hω := S.hΩ_sub ω.prop
@@ -459,7 +472,7 @@ private lemma eqOn_ssmForwardSol_of_limit (h : SSMMainAssumption S M_out M_A M_B
         rw [uIoc_of_le ht.1] at hs
         have hsI : s ∈ Icc 0 S.T := ⟨hs.1.le, hs.2.trans ht.2⟩
         have hu_w : Tendsto (fun j ↦ (s, ω.val, u_seq j s)) atTop
-            (𝓝[Icc 0 S.T ×ˢ S.Ω_tilde ×ˢ S.U] (s, ω.val, u_star s)) :=
+            (𝓝[Icc 0 S.T ×ˢ S.ΩTilde ×ˢ S.U] (s, ω.val, u_star s)) :=
           tendsto_nhdsWithin_iff.mpr
             ⟨tendsto_const_nhds.prodMk_nhds (tendsto_const_nhds.prodMk_nhds (hu_lim s hsI)),
               Eventually.of_forall fun j ↦ ⟨hsI, hω, hu_seq_U j s hsI⟩⟩
@@ -490,24 +503,24 @@ private lemma eqOn_ssmForwardSol_of_limit (h : SSMMainAssumption S M_out M_A M_B
   rw [ssmForwardSol_eq_forwardSol S h hu_star hω]
   exact hf.eqOn_forwardSol_of_eq_add_intervalIntegral hx_cont hint_eq
 
-private lemma eqOn_ssmAdjointSol_of_limit (h : SSMMainAssumption S M_out M_A M_B)
+private lemma eqOn_ssmAdjointSol_of_limit (h : SSMRepairedAssumption S M_out M_A M_B)
     {u_seq : ℕ → ℝ → EuclideanSpace ℝ (Fin m)}
     (hu_seq_cont : ∀ j, ContinuousOn (u_seq j) (Icc 0 S.T))
     (hu_seq_U : ∀ j, ∀ t ∈ Icc 0 S.T, u_seq j t ∈ S.U)
     {u_star : ℝ → EuclideanSpace ℝ (Fin m)} (hu_cont : ContinuousOn u_star (Icc 0 S.T))
     (hu_U : ∀ t ∈ Icc 0 S.T, u_star t ∈ S.U)
-    {x_star p_star : ℝ → ↥S.Ω_set → EuclideanSpace ℝ (Fin n)}
+    {x_star p_star : ℝ → ↥S.ΩSet → EuclideanSpace ℝ (Fin n)}
     (hu_lim : ∀ t ∈ Icc 0 S.T, Tendsto (fun j ↦ u_seq j t) atTop (𝓝 (u_star t)))
-    (hx_lim : ∀ t ∈ Icc 0 S.T, ∀ ω : ↥S.Ω_set,
+    (hx_lim : ∀ t ∈ Icc 0 S.T, ∀ ω : ↥S.ΩSet,
       Tendsto (fun j ↦ ssmForwardSol S h (u_seq j)
         (isAdmissibleControl_of_continuousOn (hu_seq_cont j) (hu_seq_U j)) ω.val t)
         atTop (𝓝 (x_star t ω)))
-    (hp_lim : ∀ t ∈ Icc 0 S.T, ∀ ω : ↥S.Ω_set,
+    (hp_lim : ∀ t ∈ Icc 0 S.T, ∀ ω : ↥S.ΩSet,
       Tendsto (fun j ↦ ssmAdjointSol S h (u_seq j)
         (isAdmissibleControl_of_continuousOn (hu_seq_cont j) (hu_seq_U j)) ω.val t)
         atTop (𝓝 (p_star t ω))) :
     let hu_star := isAdmissibleControl_of_continuousOn hu_cont hu_U
-    ∀ ω : ↥S.Ω_set, ∀ t ∈ Icc 0 S.T,
+    ∀ ω : ↥S.ΩSet, ∀ t ∈ Icc 0 S.T,
       p_star t ω = ssmAdjointSol S h u_star hu_star ω.val t := by
   intro hu_star ω
   have hω := S.hΩ_sub ω.prop
@@ -605,7 +618,7 @@ private lemma eqOn_ssmAdjointSol_of_limit (h : SSMMainAssumption S M_out M_A M_B
           rw [uIoc_of_le ht.2] at hs
           have hsI : s ∈ Icc 0 S.T := ⟨ht.1.trans hs.1.le, hs.2⟩
           have hu_w : Tendsto (fun j ↦ (s, ω.val, u_seq j s)) atTop
-              (𝓝[Icc 0 S.T ×ˢ S.Ω_tilde ×ˢ S.U] (s, ω.val, u_star s)) :=
+              (𝓝[Icc 0 S.T ×ˢ S.ΩTilde ×ˢ S.U] (s, ω.val, u_star s)) :=
             tendsto_nhdsWithin_iff.mpr
               ⟨tendsto_const_nhds.prodMk_nhds (tendsto_const_nhds.prodMk_nhds (hu_lim s hsI)),
                 Eventually.of_forall fun j ↦ ⟨hsI, hω, hu_seq_U j s hsI⟩⟩
@@ -662,30 +675,30 @@ private lemma eqOn_ssmAdjointSol_of_limit (h : SSMMainAssumption S M_out M_A M_B
   exact hf.eqOn_backwardSol_of_eq_sub_intervalIntegral hp_cont hint_eq
 
 /-- **Theorem 4.1 (Convergence of the Method of Successive Approximations, `main.tex:671-678`).**
-Under Assumption 2.1 (`SSMMainAssumption`), if `β > β₀`, then for any continuous initial control
-`u₀ : [0, T] → U`, Algorithm 1 generates sequences `{u^{(k)}}`, `{x^{(k)}}`, `{p^{(k)}}`
-admitting a subsequence `{k_j}` (`StrictMono φ`) converging uniformly on `[0, T]` and
-`[0, T] × Ω` to `(u*, x*, p*)` where `(u*, x*)` is admissible, `p*` is the corresponding adjoint
-ensemble, and `(x*, p*, u*)` satisfies the Pontryagin maximum condition `\eqref{eq:max_cond_ps}`
-for every `t ∈ [0, T]`. -/
-theorem thm_conv_max_prin (h : SSMMainAssumption S M_out M_A M_B)
+Under repaired Assumption 2.1 (`SSMRepairedAssumption`), if `β > β₀`, then for any continuous
+initial control `u₀ : [0, T] → U`, Algorithm 1 generates sequences `{u^{(k)}}`, `{x^{(k)}}`,
+`{p^{(k)}}` admitting a subsequence `{k_j}` (`StrictMono φ`) converging uniformly on `[0, T]`
+and `[0, T] × Ω` to `(u*, x*, p*)` where `(u*, x*)` is admissible, `p*` is the corresponding
+adjoint ensemble, and `(x*, p*, u*)` satisfies the Pontryagin maximum condition
+Eq. (3.5) for every `t ∈ [0, T]`. -/
+theorem thm_conv_max_prin_repaired (h : SSMRepairedAssumption S M_out M_A M_B)
     (u₀ : ℝ → EuclideanSpace ℝ (Fin m))
     (hu₀_cont : ContinuousOn u₀ (Icc 0 S.T)) (hu₀_U : ∀ t ∈ Icc 0 S.T, u₀ t ∈ S.U)
     (hβ : constBeta0 S M_out M_A M_B < S.β) :
     let hlam := constLambda_pos_of_constBeta0_lt S h hβ
     ∃ (φ : ℕ → ℕ) (u_star : ℝ → EuclideanSpace ℝ (Fin m))
-      (x_star p_star : ℝ → ↥S.Ω_set → EuclideanSpace ℝ (Fin n)),
+      (x_star p_star : ℝ → ↥S.ΩSet → EuclideanSpace ℝ (Fin n)),
       IsSSMUniformSubseq S h u₀ hu₀_cont hu₀_U hlam φ u_star x_star p_star ∧
       IsAdmissiblePair S.toEnsembleProblem u_star x_star ∧
       IsEnsembleAdjoint S.toEnsembleProblem u_star x_star p_star ∧
-      (∀ ω : ↥S.Ω_set, IsSSMStateTrajectory S u_star ω.val (fun t ↦ x_star t ω)) ∧
-      (∀ ω : ↥S.Ω_set,
+      (∀ ω : ↥S.ΩSet, IsSSMStateTrajectory S u_star ω.val (fun t ↦ x_star t ω)) ∧
+      (∀ ω : ↥S.ΩSet,
         IsSSMAdjointTrajectory S u_star ω.val (fun t ↦ x_star t ω) (fun t ↦ p_star t ω)) ∧
       (∀ t ∈ Icc 0 S.T,
         IsMaxOn (fun u ↦ ssmHamiltonian S (x_star t) (p_star t) u t) S.U (u_star t)) := by
   intro hlam
   obtain ⟨φ, u_star, x_raw, p_raw, ⟨hφ, hu_cont, hu_U, hu_unif, hx_unif, hp_unif⟩,
-    _, _, hu_succ_unif⟩ := exists_subseq_ssmIter_uniform S h u₀ hu₀_cont hu₀_U hβ
+    _, _, hu_succ_unif⟩ := exists_subseq_ssmIter_uniform_repaired S h u₀ hu₀_cont hu₀_U hβ
   have hu_star : IsAdmissibleControl S.toEnsembleProblem u_star :=
     isAdmissibleControl_of_continuousOn hu_cont hu_U
   have hu_pt : ∀ t ∈ Icc 0 S.T,
@@ -699,7 +712,7 @@ theorem thm_conv_max_prin (h : SSMMainAssumption S M_out M_A M_B)
     fun t ht ↦ Metric.tendsto_atTop.mpr fun ε hε ↦ by
       obtain ⟨J, hJ⟩ := hu_succ_unif ε hε
       exact ⟨J, fun j hj ↦ by rw [dist_eq_norm]; exact hJ j hj t ht⟩
-  have hx_pt : ∀ t ∈ Icc 0 S.T, ∀ ω : ↥S.Ω_set,
+  have hx_pt : ∀ t ∈ Icc 0 S.T, ∀ ω : ↥S.ΩSet,
       Tendsto (fun j ↦ ssmForwardSol S h (ssmIterControl S h u₀ hu₀_cont hu₀_U hlam (φ j))
         (isAdmissibleControl_of_continuousOn
           (continuousOn_ssmIterControl S h u₀ hu₀_cont hu₀_U hlam (φ j))
@@ -710,7 +723,7 @@ theorem thm_conv_max_prin (h : SSMMainAssumption S M_out M_A M_B)
       exact ⟨J, fun j hj ↦ by
         rw [dist_eq_norm]
         simpa only [ssmIterState_apply] using hJ j hj t ht ω⟩
-  have hp_pt : ∀ t ∈ Icc 0 S.T, ∀ ω : ↥S.Ω_set,
+  have hp_pt : ∀ t ∈ Icc 0 S.T, ∀ ω : ↥S.ΩSet,
       Tendsto (fun j ↦ ssmAdjointSol S h (ssmIterControl S h u₀ hu₀_cont hu₀_U hlam (φ j))
         (isAdmissibleControl_of_continuousOn
           (continuousOn_ssmIterControl S h u₀ hu₀_cont hu₀_U hlam (φ j))
@@ -721,16 +734,16 @@ theorem thm_conv_max_prin (h : SSMMainAssumption S M_out M_A M_B)
       exact ⟨J, fun j hj ↦ by
         rw [dist_eq_norm]
         simpa only [ssmIterAdjoint_apply] using hJ j hj t ht ω⟩
-  let x_star : ℝ → ↥S.Ω_set → EuclideanSpace ℝ (Fin n) :=
+  let x_star : ℝ → ↥S.ΩSet → EuclideanSpace ℝ (Fin n) :=
     fun t ω ↦ ssmForwardSol S h u_star hu_star ω.val t
-  let p_star : ℝ → ↥S.Ω_set → EuclideanSpace ℝ (Fin n) :=
+  let p_star : ℝ → ↥S.ΩSet → EuclideanSpace ℝ (Fin n) :=
     fun t ω ↦ ssmAdjointSol S h u_star hu_star ω.val t
-  have hx_eq : ∀ ω : ↥S.Ω_set, ∀ t ∈ Icc 0 S.T, x_raw t ω = x_star t ω :=
+  have hx_eq : ∀ ω : ↥S.ΩSet, ∀ t ∈ Icc 0 S.T, x_raw t ω = x_star t ω :=
     eqOn_ssmForwardSol_of_limit S h
       (fun j ↦ continuousOn_ssmIterControl S h u₀ hu₀_cont hu₀_U hlam (φ j))
       (fun j ↦ mem_U_ssmIterControl S h u₀ hu₀_cont hu₀_U hlam (φ j))
       hu_cont hu_U hu_pt hx_pt
-  have hp_eq : ∀ ω : ↥S.Ω_set, ∀ t ∈ Icc 0 S.T, p_raw t ω = p_star t ω :=
+  have hp_eq : ∀ ω : ↥S.ΩSet, ∀ t ∈ Icc 0 S.T, p_raw t ω = p_star t ω :=
     eqOn_ssmAdjointSol_of_limit S h
       (fun j ↦ continuousOn_ssmIterControl S h u₀ hu₀_cont hu₀_U hlam (φ j))
       (fun j ↦ mem_U_ssmIterControl S h u₀ hu₀_cont hu₀_U hlam (φ j))
@@ -797,12 +810,12 @@ theorem thm_conv_max_prin (h : SSMMainAssumption S M_out M_A M_B)
   have hmax : ∀ t ∈ Icc 0 S.T,
       IsMaxOn (fun u ↦ ssmHamiltonian S (x_star t) (p_star t) u t) S.U (u_star t) := by
     intro t ht u hu
-    have hx_pt' : ∀ ω : ↥S.Ω_set,
+    have hx_pt' : ∀ ω : ↥S.ΩSet,
         Tendsto (fun j ↦ ssmIterState S h u₀ hu₀_cont hu₀_U hlam (φ j) t ω)
           atTop (𝓝 (x_star t ω)) := fun ω ↦ by
       simp_rw [ssmIterState_apply]
       rw [← hx_eq ω t ht]; exact hx_pt t ht ω
-    have hp_pt' : ∀ ω : ↥S.Ω_set,
+    have hp_pt' : ∀ ω : ↥S.ΩSet,
         Tendsto (fun j ↦ ssmIterAdjoint S h u₀ hu₀_cont hu₀_U hlam (φ j) t ω)
           atTop (𝓝 (p_star t ω)) := fun ω ↦ by
       simp_rw [ssmIterAdjoint_apply]
@@ -838,6 +851,24 @@ theorem thm_conv_max_prin (h : SSMMainAssumption S M_out M_A M_B)
   · intro ε hε; obtain ⟨J, hJ⟩ := hp_unif ε hε
     exact ⟨J, fun j hj t ht ω ↦ by rw [← hp_eq ω t ht]; exact hJ j hj t ht ω⟩
 
+/-- **Theorem 4.1 (`main.tex:671-678`)**, specialized to literal `SSMMainAssumption`. -/
+theorem thm_conv_max_prin (h : SSMMainAssumption S M_out M_A M_B)
+    (u₀ : ℝ → EuclideanSpace ℝ (Fin m))
+    (hu₀_cont : ContinuousOn u₀ (Icc 0 S.T)) (hu₀_U : ∀ t ∈ Icc 0 S.T, u₀ t ∈ S.U)
+    (hβ : constBeta0 S M_out M_A M_B < S.β) :
+    let hlam := constLambda_pos_of_constBeta0_lt S h.toRepaired hβ
+    ∃ (φ : ℕ → ℕ) (u_star : ℝ → EuclideanSpace ℝ (Fin m))
+      (x_star p_star : ℝ → ↥S.ΩSet → EuclideanSpace ℝ (Fin n)),
+      IsSSMUniformSubseq S h.toRepaired u₀ hu₀_cont hu₀_U hlam φ u_star x_star p_star ∧
+      IsAdmissiblePair S.toEnsembleProblem u_star x_star ∧
+      IsEnsembleAdjoint S.toEnsembleProblem u_star x_star p_star ∧
+      (∀ ω : ↥S.ΩSet, IsSSMStateTrajectory S u_star ω.val (fun t ↦ x_star t ω)) ∧
+      (∀ ω : ↥S.ΩSet,
+        IsSSMAdjointTrajectory S u_star ω.val (fun t ↦ x_star t ω) (fun t ↦ p_star t ω)) ∧
+      (∀ t ∈ Icc 0 S.T,
+        IsMaxOn (fun u ↦ ssmHamiltonian S (x_star t) (p_star t) u t) S.U (u_star t)) :=
+  thm_conv_max_prin_repaired S h.toRepaired u₀ hu₀_cont hu₀_U hβ
+
 end LimitPassage
 
 /-! ### 3. Corollary 5.1: Global Optimality of the Algorithm 1 Limit (`main.tex:1077-1132`) -/
@@ -846,13 +877,13 @@ section CorollaryOptimality
 
 variable {n m d d' : ℕ} (S : SSMProblem n m d d') {M_out M_A M_B : ℝ}
 
-/-- **Corollary 5.1 (global optimality of any Theorem 4.1 limit triple).** -/
-theorem cor_ssm_limit_isOptimalPair (h : SSMMainAssumption S M_out M_A M_B) (hn : 0 < n)
-    (hα : 1 / (2 * minEigCtC S.C) < S.α)
+/-- **Corollary 5.1 (global optimality of any Theorem 4.1 limit triple, repaired assumptions).** -/
+theorem cor_ssm_limit_isOptimalPair_repaired (h : SSMRepairedAssumption S M_out M_A M_B)
+    (hn : 0 < n) (hα : 1 / (2 * minEigCtC S.C) < S.α)
     (hβ : (1 / 2) * constMP S M_out M_A M_B * (constHA S * constMX S M_A M_B + constHB S) +
       max (constCE S M_out M_A M_B) ((1 / 2) * (constMP S M_out M_A M_B * constGA S) ^ 2) < S.β)
     {u_star : ℝ → EuclideanSpace ℝ (Fin m)}
-    {x_star p_star : ℝ → ↥S.Ω_set → EuclideanSpace ℝ (Fin n)}
+    {x_star p_star : ℝ → ↥S.ΩSet → EuclideanSpace ℝ (Fin n)}
     (hx_adm : IsAdmissiblePair S.toEnsembleProblem u_star x_star)
     (hp_adj : IsEnsembleAdjoint S.toEnsembleProblem u_star x_star p_star)
     (hmax : ∀ t ∈ Icc 0 S.T,
@@ -863,16 +894,32 @@ theorem cor_ssm_limit_isOptimalPair (h : SSMMainAssumption S M_out M_A M_B) (hn 
     have hm := le_max_right (constCE S M_out M_A M_B)
       ((1 / 2) * (constMP S M_out M_A M_B * constGA S) ^ 2)
     linarith
-  exact ssm_sufficient_optimality S h hn hα hβ' hx_adm hp_adj
+  exact ssm_sufficient_optimality_repaired S h hn hα hβ' hx_adm hp_adj
     ((ae_restrict_iff' measurableSet_Icc).mpr (Eventually.of_forall hmax))
 
-/-- **Corollary 5.1 (`main.tex:1077-1083`), wired end-to-end to Theorem 4.1.**
-Under Assumption 2.1 (`SSMMainAssumption`) with `n > 0`, `α > 1 / (2 λ_min(Cᵀ C))`, and
-`β > (1/2) M_P (H_A M_X + H_B) + max {C_E, (1/2) M_P² G_A²}`, for any continuous initial control
-`u₀`, Algorithm 1 produces a uniformly convergent subsequence `(u^{(φ j)}, x^{(φ j)}, p^{(φ j)})`
-whose limit `(u*, x*)` is a global minimizer (`IsOptimalPair`) for problem $(\mathbf{PS})$. -/
-theorem cor_ssm_global_optimality (h : SSMMainAssumption S M_out M_A M_B) (hn : 0 < n)
+/-- **Corollary 5.1 (global optimality of any Theorem 4.1 limit triple, `SSMMainAssumption`).** -/
+theorem cor_ssm_limit_isOptimalPair (h : SSMMainAssumption S M_out M_A M_B) (hn : 0 < n)
     (hα : 1 / (2 * minEigCtC S.C) < S.α)
+    (hβ : (1 / 2) * constMP S M_out M_A M_B * (constHA S * constMX S M_A M_B + constHB S) +
+      max (constCE S M_out M_A M_B) ((1 / 2) * (constMP S M_out M_A M_B * constGA S) ^ 2) < S.β)
+    {u_star : ℝ → EuclideanSpace ℝ (Fin m)}
+    {x_star p_star : ℝ → ↥S.ΩSet → EuclideanSpace ℝ (Fin n)}
+    (hx_adm : IsAdmissiblePair S.toEnsembleProblem u_star x_star)
+    (hp_adj : IsEnsembleAdjoint S.toEnsembleProblem u_star x_star p_star)
+    (hmax : ∀ t ∈ Icc 0 S.T,
+      IsMaxOn (fun u ↦ ssmHamiltonian S (x_star t) (p_star t) u t) S.U (u_star t)) :
+    IsOptimalPair S.toEnsembleProblem u_star x_star :=
+  cor_ssm_limit_isOptimalPair_repaired S h.toRepaired hn hα hβ hx_adm hp_adj hmax
+
+/-- **Corollary 5.1 (`main.tex:1077-1083`), wired end-to-end to Theorem 4.1 under repaired
+assumptions.**
+Under repaired Assumption 2.1 (`SSMRepairedAssumption`) with `n > 0`, `α > 1 / (2 λ_min(Cᵀ C))`,
+and `β > (1/2) M_P (H_A M_X + H_B) + max {C_E, (1/2) M_P² G_A²}`, for any continuous initial
+control `u₀`, Algorithm 1 produces a uniformly convergent subsequence
+`(u^{(φ j)}, x^{(φ j)}, p^{(φ j)})` whose limit `(u*, x*)` is a global minimizer (`IsOptimalPair`)
+for problem $(\mathbf{PS})$. -/
+theorem cor_ssm_global_optimality_repaired (h : SSMRepairedAssumption S M_out M_A M_B)
+    (hn : 0 < n) (hα : 1 / (2 * minEigCtC S.C) < S.α)
     (hβ : (1 / 2) * constMP S M_out M_A M_B * (constHA S * constMX S M_A M_B + constHB S) +
       max (constCE S M_out M_A M_B) ((1 / 2) * (constMP S M_out M_A M_B * constGA S) ^ 2) < S.β)
     (u₀ : ℝ → EuclideanSpace ℝ (Fin m))
@@ -884,7 +931,7 @@ theorem cor_ssm_global_optimality (h : SSMMainAssumption S M_out M_A M_B) (hn : 
       linarith
     let hlam := constLambda_pos_of_constBeta0_lt S h hβ₀
     ∃ (φ : ℕ → ℕ) (u_star : ℝ → EuclideanSpace ℝ (Fin m))
-      (x_star p_star : ℝ → ↥S.Ω_set → EuclideanSpace ℝ (Fin n)),
+      (x_star p_star : ℝ → ↥S.ΩSet → EuclideanSpace ℝ (Fin n)),
       IsSSMUniformSubseq S h u₀ hu₀_cont hu₀_U hlam φ u_star x_star p_star ∧
       IsAdmissiblePair S.toEnsembleProblem u_star x_star ∧
       IsEnsembleAdjoint S.toEnsembleProblem u_star x_star p_star ∧
@@ -893,9 +940,33 @@ theorem cor_ssm_global_optimality (h : SSMMainAssumption S M_out M_A M_B) (hn : 
       IsOptimalPair S.toEnsembleProblem u_star x_star := by
   intro hβ₀ hlam
   obtain ⟨φ, u_star, x_star, p_star, hsub, hx_adm, hp_adj, _, _, hmax⟩ :=
-    thm_conv_max_prin S h u₀ hu₀_cont hu₀_U hβ₀
+    thm_conv_max_prin_repaired S h u₀ hu₀_cont hu₀_U hβ₀
   exact ⟨φ, u_star, x_star, p_star, hsub, hx_adm, hp_adj, hmax,
-    cor_ssm_limit_isOptimalPair S h hn hα hβ hx_adm hp_adj hmax⟩
+    cor_ssm_limit_isOptimalPair_repaired S h hn hα hβ hx_adm hp_adj hmax⟩
+
+/-- **Corollary 5.1 (`main.tex:1077-1083`), wired end-to-end to Theorem 4.1 under
+`SSMMainAssumption`.** -/
+theorem cor_ssm_global_optimality (h : SSMMainAssumption S M_out M_A M_B) (hn : 0 < n)
+    (hα : 1 / (2 * minEigCtC S.C) < S.α)
+    (hβ : (1 / 2) * constMP S M_out M_A M_B * (constHA S * constMX S M_A M_B + constHB S) +
+      max (constCE S M_out M_A M_B) ((1 / 2) * (constMP S M_out M_A M_B * constGA S) ^ 2) < S.β)
+    (u₀ : ℝ → EuclideanSpace ℝ (Fin m))
+    (hu₀_cont : ContinuousOn u₀ (Icc 0 S.T)) (hu₀_U : ∀ t ∈ Icc 0 S.T, u₀ t ∈ S.U) :
+    let hβ₀ : constBeta0 S M_out M_A M_B < S.β := by
+      rw [constBeta0_def]
+      have hm := le_max_left (constCE S M_out M_A M_B)
+        ((1 / 2) * (constMP S M_out M_A M_B * constGA S) ^ 2)
+      linarith
+    let hlam := constLambda_pos_of_constBeta0_lt S h.toRepaired hβ₀
+    ∃ (φ : ℕ → ℕ) (u_star : ℝ → EuclideanSpace ℝ (Fin m))
+      (x_star p_star : ℝ → ↥S.ΩSet → EuclideanSpace ℝ (Fin n)),
+      IsSSMUniformSubseq S h.toRepaired u₀ hu₀_cont hu₀_U hlam φ u_star x_star p_star ∧
+      IsAdmissiblePair S.toEnsembleProblem u_star x_star ∧
+      IsEnsembleAdjoint S.toEnsembleProblem u_star x_star p_star ∧
+      (∀ t ∈ Icc 0 S.T,
+        IsMaxOn (fun u ↦ ssmHamiltonian S (x_star t) (p_star t) u t) S.U (u_star t)) ∧
+      IsOptimalPair S.toEnsembleProblem u_star x_star :=
+  cor_ssm_global_optimality_repaired S h.toRepaired hn hα hβ u₀ hu₀_cont hu₀_U
 
 end CorollaryOptimality
 
@@ -948,8 +1019,8 @@ theorem exists_nondegenerate_cor_ssm_global_optimality :
       ContinuousOn u₀ (Icc 0 S.T) ∧
       (∀ t ∈ Icc 0 S.T, u₀ t ∈ S.U) ∧
       (∃ u₁ u₂, u₁ ∈ S.U ∧ u₂ ∈ S.U ∧ u₁ ≠ u₂) ∧
-      (∃ ω₁ ω₂, ω₁ ∈ S.Ω_set ∧ ω₂ ∈ S.Ω_set ∧ ω₁ ≠ ω₂ ∧
-        S.F_target ω₁ ≠ S.F_target ω₂) := by
+      (∃ ω₁ ω₂, ω₁ ∈ S.ΩSet ∧ ω₂ ∈ S.ΩSet ∧ ω₁ ≠ ω₂ ∧
+        S.FTarget ω₁ ≠ S.FTarget ω₂) := by
   obtain ⟨n, m, d, d', S₀, M_out, M_A, M_B, hn2, hnd', h₀, hu_pair, hω_pair⟩ :=
     exists_nondegenerate_ssmMainAssumption
   have hn : 0 < n := by omega

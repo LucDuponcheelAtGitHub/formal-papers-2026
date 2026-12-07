@@ -25,22 +25,22 @@ import TauCeti.Probability.Distributions.Gaussian.Transforms
 /-!
 # Adaptive Two-Cluster Transfer Learning Estimator and Risk Bounds
 
-Formalizes Algorithm 1 (`\label{alg:two-cluster-adaptive-short}`, `adaptable-config.tex:424-454`),
-Lemma `\label{lem:three-way-validation-selector}` (`supp-sec-4.tex:446-548`), and Lemma
-`\label{lem:arbitrary-subset-risk}` (`supp-sec-4.tex:552-667`, together with its note witness
-and sharp repairs) from `arXiv:2605.09471v1` under standard Lean axioms. Theorem
-`\label{thm:two-cluster-mse}` and Corollary `\label{cor:two-cluster-log-adaptation}` are proved in
+Formalizes Algorithm 1 (`adaptable-config.tex:424-454`),
+Lemma 34 (`supp-sec-4.tex:446-548`), and
+Lemma 35 (`supp-sec-4.tex:552-667`, together with its note witness
+and sharp repairs) from `arXiv:2605.09471v1` under standard Lean axioms.
+Theorem 18 and Corollary 19 are proved in
 `TwoClusterRisk.lean`.
 
 ## Source correspondence
 
 - `JMLR-sections/adaptable-config.tex`:
-  - `\label{alg:two-cluster-adaptive-short}` (lines 424–454): `twoClusterPoolSubset`,
+  - Algorithm 1 (lines 424–454): `twoClusterPoolSubset`,
     `twoClusterCandidates`, `twoClusterAdaptiveEstimator`.
 - `JMLR-supp/supp-sec-4.tex`:
-  - `\label{lem:three-way-validation-selector}` (lines 446–548):
+  - Lemma 34 (lines 446–548):
     `threeWayValidationSelector_mse_le`.
-  - `\label{lem:arbitrary-subset-risk}` (lines 552–667): `arbitrarySubset_pooled_risk_le`,
+  - Lemma 35 (lines 552–667): `arbitrarySubset_pooled_risk_le`,
     `arbitrarySubsetRisk_counterexample`, `arbitrarySubset_pooled_risk_le_of_bias_le`,
     `min_targetOnly_arbitrarySubset_risk_le`.
 
@@ -71,7 +71,7 @@ namespace Papers.arxiv_2605_09471
 section AlgorithmOne
 
 /-- Pooled candidate estimator `(1 + |S|)⁻¹ • (θ₀₁ + ∑ k ∈ S, θ₃ k)` used in Algorithm 1
-(`\label{alg:two-cluster-adaptive-short}`, `adaptable-config.tex:436-444`). -/
+(Algorithm 1, `adaptable-config.tex:436-444`). -/
 def twoClusterPoolSubset {d m : ℕ} (θ₀₁ : EuclideanSpace ℝ (Fin d))
     (θ₃ : Fin m → EuclideanSpace ℝ (Fin d)) (S : Finset (Fin m)) : EuclideanSpace ℝ (Fin d) :=
   (1 + (S.card : ℝ))⁻¹ • (θ₀₁ + ∑ k ∈ S, θ₃ k)
@@ -109,7 +109,7 @@ theorem measurable_twoClusterPoolSubset {d m : ℕ} (S : Finset (Fin m)) :
   (continuous_twoClusterPoolSubset S).measurable
 
 /-- Three candidate estimators `![θ₀₁, θ̂(Ĝ₁), θ̂(Ĝ₂)]` formed in Step 4 of Algorithm 1
-(`\label{alg:two-cluster-adaptive-short}`, `adaptable-config.tex:436-444`). -/
+(Algorithm 1, `adaptable-config.tex:436-444`). -/
 def twoClusterCandidates {d m : ℕ} (hd : 1 ≤ d) (θ₀₁ : EuclideanSpace ℝ (Fin d))
     (θ₁ θ₂ θ₃ : Fin m → EuclideanSpace ℝ (Fin d)) : Fin 3 → EuclideanSpace ℝ (Fin d) :=
   ![θ₀₁, twoClusterPoolSubset θ₀₁ θ₃ (sampleSplitClusterFirst hd θ₁ θ₂),
@@ -158,7 +158,7 @@ theorem measurable_twoClusterCandidates {d m : ℕ} (hd : 1 ≤ d) :
     measurable_snd.snd.fst measurable_snd.snd.snd
 
 /-- Sample-split adaptive two-cluster estimator `\widehat{\theta}_0` from Algorithm 1
-(`\label{alg:two-cluster-adaptive-short}`, `adaptable-config.tex:424-454`). -/
+(Algorithm 1, `adaptable-config.tex:424-454`). -/
 def twoClusterAdaptiveEstimator {d m : ℕ} (hd : 1 ≤ d) (θ₀₁ θ₀₂ : EuclideanSpace ℝ (Fin d))
     (θ₁ θ₂ θ₃ : Fin m → EuclideanSpace ℝ (Fin d)) : EuclideanSpace ℝ (Fin d) :=
   modelSelectionPick (by decide : 1 ≤ 3) (twoClusterCandidates hd θ₀₁ θ₁ θ₂ θ₃) θ₀₂
@@ -219,7 +219,7 @@ private lemma log_three_lt_two_adapt : Real.log 3 < 2 := by
     rw [← Real.exp_nat_mul] at hp; norm_num at hp ⊢; linarith
   exact (Real.log_lt_log (by norm_num) h2).trans_eq (Real.log_exp 2)
 
-/-- **Three-way validation selector (`\label{lem:three-way-validation-selector}`,
+/-- **Three-way validation selector (Lemma 34,
 `supp-sec-4.tex:446-548`)**: whenever the validation target estimator `θ₀₂` is independent of
 `(θ₀₁, θ₁, θ₂, θ₃)` and `θ₀₂ - θ₀Star` satisfies directional sub-Gaussian tail bounds `(Cτ, σ₀)`,
 the selected candidate estimator achieves MSE at most twice the expected oracle minimum over the
@@ -592,7 +592,7 @@ private lemma clusterSubset_pooled_risk_le {Ω : Type*} [MeasurableSpace Ω] {P 
     pow_le_pow_left₀ (norm_nonneg _) hbias_le 2
   linarith
 
-/-- **Arbitrary subset pooling risk (`\label{lem:arbitrary-subset-risk}`,
+/-- **Arbitrary subset pooling risk (Lemma 35,
 `supp-sec-4.tex:552-667`)**: for any source subset `S : Finset (Fin m)`, the pooled estimator
 `twoClusterPoolSubset` has square-integrable estimation error with MSE bounded by
 `8 * Cτ * d * σ^2 / (1 + |S|) + 4 * min (‖θ₀Star - μ₁‖^2) (‖θ₀Star - μ₂‖^2) + 4 * ‖μ₁ - μ₂‖^2`.
@@ -677,7 +677,7 @@ theorem arbitrarySubset_pooled_risk_le {Ω : Type*} [MeasurableSpace Ω] {P : Me
     nlinarith [sq_nonneg (min ‖θ₀Star - μ₁‖ ‖θ₀Star - μ₂‖ - ‖μ₁ - μ₂‖)]
   linarith
 
-/-- **Counterexample to the secondary "In particular" claim in `\label{lem:arbitrary-subset-risk}`
+/-- **Counterexample to the secondary "In particular" claim in Lemma 35
 (`supp-sec-4.tex:574-579`)**: even on a balanced (`m_min = m / 2`), homogeneous (`Δ = 0`),
 isotropic Gaussian two-cluster model (`d = 1`, `m ≥ 2`) with `S = Finset.univ` (`|S| = m ≥ m / 2`),
 both `twoClusterOracleBenchmark` and `twoClusterOracleRateMin` vanish as `1 / N` while the pooled
@@ -836,7 +836,7 @@ theorem arbitrarySubsetRisk_counterexample (m : ℕ) (hm : 2 ≤ m) :
       linarith [mul_le_mul_of_nonneg_left hbench_le hC.le,
         mul_le_mul_of_nonneg_left hrate_le hC.le] }
 
-/-- **First sharp repair of `\label{lem:arbitrary-subset-risk}` (`supp-sec-4.tex:574-579`)**:
+/-- **First sharp repair of Lemma 35 (`supp-sec-4.tex:574-579`)**:
 under `|S| ≥ c_s * m`, `m_min ≥ c_bal * m`, `1 ≤ m`, and small-bias condition
 `min (‖θ₀Star - μ₁‖^2) (‖θ₀Star - μ₂‖^2) ≤ d * σ^2`, the pooled MSE is bounded by
 `(8 * Cτ / min c_s c_bal + 4) * (twoClusterOracleRateMin d m 1 σ ‖θ₀Star - μ₁‖ ‖θ₀Star - μ₂‖ +
@@ -902,7 +902,7 @@ theorem arbitrarySubset_pooled_risk_le_of_bias_le {Ω : Type*} [MeasurableSpace 
     linarith
   linarith
 
-/-- **Second sharp repair of `\label{lem:arbitrary-subset-risk}` (`supp-sec-4.tex:574-579`)**:
+/-- **Second sharp repair of Lemma 35 (`supp-sec-4.tex:574-579`)**:
 without any bias assumption, the smaller of the target-only MSE and the arbitrary-subset pooled MSE
 is bounded by `(8 * Cτ / min c_s c_bal + 4) * (twoClusterOracleRateMin ... + ‖μ₁ - μ₂‖^2)`. -/
 theorem min_targetOnly_arbitrarySubset_risk_le {Ω : Type*} [MeasurableSpace Ω] {P : Measure Ω}

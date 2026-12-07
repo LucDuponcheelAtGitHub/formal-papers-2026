@@ -38,32 +38,32 @@ with the commutator constraint `A₂ * X₄ - X₄ * A₂ = Y₄`.
   semisimplicity, block-diagonalization, and spectral projectors for invertible square-cyclic
   `A₂`.
 * `Papers.arxiv_2607_09720.th4_1_proj`, `Papers.arxiv_2607_09720.th4_1_blockDiag`,
-  `Papers.arxiv_2607_09720.th4_1_of_isUnit_pow_eq_smul_sq`: Theorem `Th4.1.`
-  (`\eqref{cons_cond_inv}`, `\eqref{eq:block-characterization}`, `\eqref{all_sol_inv}`).
+  `Papers.arxiv_2607_09720.th4_1_of_isUnit_pow_eq_smul_sq`: Theorem 4.1
+  (Eqs. (51), (54), (52)).
 * `Papers.arxiv_2607_09720.lemma_AAXAXA`, `Papers.arxiv_2607_09720.lemma_AXAXAA`: conjugation
-  identities `\eqref{AAXAXA}` and `\eqref{AXAXAA}` (generalized to arbitrary matrix rings).
+  identities Eq. (55) and Eq. (56) (generalized to arbitrary matrix rings).
 * `Papers.arxiv_2607_09720.sylCondtX4`, `Papers.arxiv_2607_09720.invHomYBME`,
   `Papers.arxiv_2607_09720.unique_syl_and_atMostOne_ybme` (plus contrapositives and spectrum
-  helpers): Theorem `SylcondtX4`, Corollary `invhomYBME`, and Sylvester uniqueness (L1217–1228).
+  helpers): Theorem 4.2, Corollary 4.1, and Corollary 4.2 (L1217–1228).
 
 ## Source correspondence
 
 * `Djordjevic_Dincic_Djuric-Manuscript.tex`:
   - L225: `inv_pow_sub_two_eq_smul_one`.
-  - L1025–1139 (`\label{Th4.1.}`): `isSemisimple_mulVecLin_of_pow_eq_smul_one`,
+  - L1025–1139 (Theorem 4.1): `isSemisimple_mulVecLin_of_pow_eq_smul_one`,
     `exists_spectral_diag_of_isUnit_pow_eq_smul_sq`,
     `exists_spectral_proj_of_isUnit_pow_eq_smul_sq`, `th4_1_proj`, `th4_1_blockDiag`,
     `th4_1_of_isUnit_pow_eq_smul_sq`.
-  - L1145–1173 (`\label{AAXAXA}`, `\label{AXAXAA}`): `lemma_AAXAXA`, `lemma_AXAXAA`.
-  - L1175–1215 (`\label{SylcondtX4}`, `\label{invhomYBME}`): `sylCondtX4`,
+  - L1145–1173 (Lemma 4.1, Eqs. (55)–(56)): `lemma_AAXAXA`, `lemma_AXAXAA`.
+  - L1175–1215 (Theorem 4.2, Corollary 4.1): `sylCondtX4`,
     `not_exists_inhom_of_not_exists_syl`, `invHomYBME`,
     `not_exists_commutatorSol_of_not_exists_syl`.
-  - L1217–1228: `spectrum_mul_comm`, `isUnit_of_forall_neg_notMem_spectrum`,
+  - L1217–1228 (Corollary 4.2): `spectrum_mul_comm`, `isUnit_of_forall_neg_notMem_spectrum`,
     `isCoprime_charpoly_mul_neg_mul_of_spectrum`, `unique_syl_and_atMostOne_ybme`.
 
 ## Formalization notes
 
-Identities `\eqref{AAXAXA}`, `\eqref{AXAXAA}`, and `\eqref{XYZSyl}` hold even without
+Identities Eq. (55), Eq. (56), and Eq. (65) hold even without
 invertibility or square-cyclicity of `A₂`, so those lemmas are stated in full generality.
 -/
 

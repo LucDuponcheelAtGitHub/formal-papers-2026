@@ -2,8 +2,8 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Chance Sanford, "On a Notion of Density
-   Related to Restricted Diophantine Approximation", arXiv:2610.27497,
-   https://arxiv.org/abs/2610.27497. Original paper copyright (c) 2026 the author(s), licensed
+   Related to Restricted Diophantine Approximation", arXiv:2610.27497v1,
+   https://arxiv.org/abs/2610.27497v1. Original paper copyright (c) 2026 Chance Sanford, licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
    statements and proofs translated and formalized in Lean 4; no endorsement by the original
@@ -19,7 +19,7 @@ import Mathlib.NumberTheory.Bertrand
 # Logarithmic Density Bounds for Diophantine Density
 
 Formalizes Section 3 of *On a Notion of Density Related to Restricted Diophantine Approximation*
-(`arXiv:2610.27497`, `main_generalized.tex`, lines 268–473),
+(`arXiv:2610.27497v1`, `main_generalized.tex`, lines 268–473),
 relating Diophantine density $\delta(\mathcal{A})$ to the lower and upper logarithmic densities
 $\underline{\varepsilon}(\mathcal{A})$ and $\overline{\varepsilon}(\mathcal{A})$:
 
@@ -81,7 +81,7 @@ $\underline{\varepsilon}(\mathcal{A})$ and $\overline{\varepsilon}(\mathcal{A})$
     `upperLogDensity_eq_sInf_summable`, and `one_sub_sInf_summable_le_diophantineDensity_compl`.
 -/
 
-@[expose] public section
+public section
 
 open Asymptotics Filter Set
 open scoped Topology

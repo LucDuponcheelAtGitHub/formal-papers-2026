@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Velimir Todorovski, Kwang Hak Kim,
    Alessandro Astolfi, Miroslav Krstic, "Global Exponential Stabilization of the Kinematic
-   Bicycle Model of a Car in Polar Coordinates", arXiv:2607.26442 (v1),
+   Bicycle Model of a Car in Polar Coordinates", arXiv:2607.26442 (v2),
    https://arxiv.org/abs/2607.26442. Original paper copyright (c) 2026 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -19,7 +19,7 @@ import Mathlib.Analysis.SpecialFunctions.Trigonometric.ArctanDeriv
 # Explicit Bounds and Proposition 1 (Uniform Global Exponential Output Stability)
 
 Formalizes the explicit constants and Section 4.2 of *Global Exponential Stabilization of the
-Kinematic Bicycle Model of a Car in Polar Coordinates* (`arXiv:2607.26442v1`):
+Kinematic Bicycle Model of a Car in Polar Coordinates* (`arXiv:2607.26442v2`):
 
 1. **Explicit Proposition 1 constants & pointwise polynomial bounds**: `C̲` (`(38)`),
    `C = 8 C̲` (`(28)`, `(39)`), `C̃_φ` (`(40)`), `C_φ = 32 C̃_φ` (`(29)`, `(42)`), `C̃_α` (`(41)`),
@@ -52,7 +52,7 @@ Kinematic Bicycle Model of a Car in Polar Coordinates* (`arXiv:2607.26442v1`):
 
 ## Source correspondence
 
-- Source: `CDC_Bicycle_Version2.tex` (`arXiv:2607.26442v1`),
+- Source: `CDC_Bicycle_Version2.tex` (`arXiv:2607.26442v2`),
   Section 4.2:
   - ,  `(28)`,  `(29)`,
      `(30)`: `polar_output_exp_stability_explicit`,

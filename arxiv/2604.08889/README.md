@@ -1,5 +1,7 @@
 # Matrix Representations for Scale Functions of Spectrally Negative Lévy Processes with Rational Jumps
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of *Matrix Representations for Scale Functions of Spectrally Negative Lévy Processes with Rational Jumps* by Osvaldo Angtuncio Hernández and Oscar Peralta (`arXiv:2604.08889v1`, 2026).
 
 All theorems in this formalization are proved under the standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`).

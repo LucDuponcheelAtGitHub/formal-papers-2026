@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Marco Artiano, Hendrik Ranocha, "On
    Affordable High-Order Entropy-Conservative/Stable and Well-Balanced Methods for
-   Nonconservative Hyperbolic Systems", arXiv:2603.18978, https://arxiv.org/abs/2603.18978v1.
+   Nonconservative Hyperbolic Systems", arXiv:2603.18978, https://arxiv.org/abs/2603.18978v3.
    Original paper copyright (c) 2026 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -15,7 +15,7 @@ module
 Source paper attribution (adapted work):
 Adapted (AI-generated Lean 4 formalization) from: Marco Artiano, Hendrik Ranocha,
 "On Affordable High-Order Entropy-Conservative/Stable and Well-Balanced Methods for
-Nonconservative Hyperbolic Systems", arXiv:2603.18978 (v1), https://arxiv.org/abs/2603.18978v1.
+Nonconservative Hyperbolic Systems", arXiv:2603.18978 (v3), https://arxiv.org/abs/2603.18978v3.
 Original paper copyright (c) 2026 Marco Artiano, Hendrik Ranocha, licensed under CC BY 4.0
 (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see Section 5 of
 https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical statements
@@ -51,15 +51,15 @@ axioms (`4_construct_entropy_fluxes.tex`, lines 6–214):
 
 ## Formalization Notes
 
-In `arXiv:2603.18978` v1 (`4_construct_entropy_fluxes.tex`, lines 176–181, Theorem containing
-`\label{ec_1_monomial}`), `monomialFluctPaper` is stated for all `m ∈ ℕ` and odd `n`. It instead
+In `arXiv:2603.18978v3` (`4_construct_entropy_fluxes.tex`, lines 176–181, Theorem 4.1 /
+Eq. (111)), `monomialFluctPaper` is stated for all `m ∈ ℕ` and odd `n`. It instead
 holds when `m` is odd and `n` is even (`monomialFluctPaper_isFVEntropyConservative`), while for
 odd `n` it fails for both even `m` (`m = 2, n = 1`) and odd `m` (`m = 1, n = 1`). The factorized
 fluctuations `monomialFluctOddN` (all `m`, odd `n`) and `monomialFluctOddM` (odd `m`, all `n`)
 provide the sharp entropy-conservative repairs.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2603_18978
 
@@ -71,35 +71,35 @@ open scoped Matrix
 section VariableCoefficientAdvection
 
 /-- Admissible state domain `{(u, a) | a > 0}` for augmented variable-coefficient advection. -/
-def varAdvDomain : Set (Fin 2 → ℝ) := {w | 0 < w 1}
+@[expose] def varAdvDomain : Set (Fin 2 → ℝ) := {w | 0 < w 1}
 theorem varAdvDomain_def : varAdvDomain = {w : Fin 2 → ℝ | 0 < w 1} := rfl
 @[simp, grind =] theorem mem_varAdvDomain_iff (w : Fin 2 → ℝ) : w ∈ varAdvDomain ↔ 0 < w 1 :=
   Iff.rfl
 
 /-- Nonconservative matrix `H(u, a) = [[a], [0]]` for variable-coefficient advection. -/
-def varAdvH (w : Fin 2 → ℝ) : Matrix (Fin 2) (Fin 1) ℝ := !![w 1; 0]
+@[expose] def varAdvH (w : Fin 2 → ℝ) : Matrix (Fin 2) (Fin 1) ℝ := !![w 1; 0]
 theorem varAdvH_def : varAdvH = fun w : Fin 2 → ℝ ↦ !![w 1; 0] := rfl
 @[simp, grind =] theorem varAdvH_apply (w : Fin 2 → ℝ) : varAdvH w = !![w 1; 0] := rfl
 
 /-- Nonconservative argument `g(u, a) = ![u]` for variable-coefficient advection. -/
-def varAdvG (w : Fin 2 → ℝ) : Fin 1 → ℝ := ![w 0]
+@[expose] def varAdvG (w : Fin 2 → ℝ) : Fin 1 → ℝ := ![w 0]
 theorem varAdvG_def : varAdvG = fun w : Fin 2 → ℝ ↦ ![w 0] := rfl
 @[simp, grind =] theorem varAdvG_apply (w : Fin 2 → ℝ) : varAdvG w = ![w 0] := rfl
 
 /-- Energy-type entropy `U(u, a) = u² / a` for variable-coefficient advection. -/
-noncomputable def varAdvEntropy (w : Fin 2 → ℝ) : ℝ := (w 0) ^ 2 / w 1
+@[expose] noncomputable def varAdvEntropy (w : Fin 2 → ℝ) : ℝ := (w 0) ^ 2 / w 1
 theorem varAdvEntropy_def : varAdvEntropy = fun w : Fin 2 → ℝ ↦ (w 0) ^ 2 / w 1 := rfl
 @[simp, grind =]
 theorem varAdvEntropy_apply (w : Fin 2 → ℝ) : varAdvEntropy w = (w 0) ^ 2 / w 1 := rfl
 
 /-- Entropy flux `F(u, a) = u²` for variable-coefficient advection. -/
-def varAdvEntropyFlux (w : Fin 2 → ℝ) : ℝ := (w 0) ^ 2
+@[expose] def varAdvEntropyFlux (w : Fin 2 → ℝ) : ℝ := (w 0) ^ 2
 theorem varAdvEntropyFlux_def : varAdvEntropyFlux = fun w : Fin 2 → ℝ ↦ (w 0) ^ 2 := rfl
 @[simp, grind =]
 theorem varAdvEntropyFlux_apply (w : Fin 2 → ℝ) : varAdvEntropyFlux w = (w 0) ^ 2 := rfl
 
 /-- Entropy variables `ω(u, a) = (2 u / a, -(u² / a²))` for variable-coefficient advection. -/
-noncomputable def varAdvEntropyVar (w : Fin 2 → ℝ) : Fin 2 → ℝ :=
+@[expose] noncomputable def varAdvEntropyVar (w : Fin 2 → ℝ) : Fin 2 → ℝ :=
   ![2 * w 0 / w 1, -((w 0) ^ 2 / (w 1) ^ 2)]
 theorem varAdvEntropyVar_def :
     varAdvEntropyVar = fun w : Fin 2 → ℝ ↦ ![2 * w 0 / w 1, -((w 0) ^ 2 / (w 1) ^ 2)] := rfl
@@ -184,14 +184,14 @@ end VariableCoefficientAdvection
 section CoupledBurgers
 
 /-- Quadratic entropy `U(u, v) = (u + v)² / 2` for the coupled Burgers system. -/
-noncomputable def coupledBurgersEntropy (u : Fin 2 → ℝ) : ℝ := (u 0 + u 1) ^ 2 / 2
+@[expose] noncomputable def coupledBurgersEntropy (u : Fin 2 → ℝ) : ℝ := (u 0 + u 1) ^ 2 / 2
 theorem coupledBurgersEntropy_def :
     coupledBurgersEntropy = fun u : Fin 2 → ℝ ↦ (u 0 + u 1) ^ 2 / 2 := rfl
 @[simp, grind =] theorem coupledBurgersEntropy_apply (u : Fin 2 → ℝ) :
     coupledBurgersEntropy u = (u 0 + u 1) ^ 2 / 2 := rfl
 
 /-- Cubic entropy flux `F(u, v) = (u + v)³ / 3` for the coupled Burgers system. -/
-noncomputable def coupledBurgersEntropyFlux (u : Fin 2 → ℝ) : ℝ := (u 0 + u 1) ^ 3 / 3
+@[expose] noncomputable def coupledBurgersEntropyFlux (u : Fin 2 → ℝ) : ℝ := (u 0 + u 1) ^ 3 / 3
 theorem coupledBurgersEntropyFlux_def :
     coupledBurgersEntropyFlux = fun u : Fin 2 → ℝ ↦ (u 0 + u 1) ^ 3 / 3 := rfl
 @[simp, grind =] theorem coupledBurgersEntropyFlux_apply (u : Fin 2 → ℝ) :
@@ -349,7 +349,7 @@ private theorem geomSum_swap (k : ℕ) (uM uP : ℝ) :
   have := Finset.mem_range.mp hj; rw [show k - 1 - (k - 1 - j) = j by omega, mul_comm]
 
 /-- Entropy flux `F(u) = (n / (m + n + 1)) u^(m + n + 1)` for `∂_t u + u^m ∂_x (u^n) = 0`. -/
-noncomputable def monomialEntropyFlux (m n : ℕ) (u : Fin 1 → ℝ) : ℝ :=
+@[expose] noncomputable def monomialEntropyFlux (m n : ℕ) (u : Fin 1 → ℝ) : ℝ :=
   ((n : ℝ) / ((m : ℝ) + (n : ℝ) + 1)) * (u 0) ^ (m + n + 1)
 theorem monomialEntropyFlux_def (m n : ℕ) :
     monomialEntropyFlux m n = fun u : Fin 1 → ℝ ↦
@@ -378,7 +378,7 @@ theorem not_exists_alpha_hNum_even_monomial {m n : ℕ} (hm : Even m) (hn : Even
   linarith
 
 /-- Fluctuation-form three-point semi-discretization for `∂_t u + u^m ∂_x (u^n) = 0`. -/
-noncomputable def monomialFluctCellRHS (m n : ℕ) (Δx α : ℝ) (fluct : ℝ → ℝ → ℝ)
+@[expose] noncomputable def monomialFluctCellRHS (m n : ℕ) (Δx α : ℝ) (fluct : ℝ → ℝ → ℝ)
     (uMinus u0 uPlus : Fin 1 → ℝ) : Fin 1 → ℝ :=
   fun _ ↦ -(Δx⁻¹) * ((α / 2) * (fluct (u0 0) (uPlus 0) + fluct (uMinus 0) (u0 0)) +
     ((1 - α) / 2) * ((u0 0) ^ m * scalarJump ((u0 0) ^ n) ((uPlus 0) ^ n) +
@@ -447,7 +447,7 @@ private theorem monomialFluct_ec_of_mean_mul {m n : ℕ} {uM uP val : ℝ}
 /-- Alternating-sum two-point fluctuation candidate
 `(2 n / (m + 1)) * (∑_{k=0}^{m+n} (-1)^k u_+^{m+n-k} u_-^k`
 `- {{u^{m+1}}} ∑_{k=0}^{n-1} (-1)^k u_+^{n-1-k} u_-^k)` for `∂_t u + u^m ∂_x (u^n) = 0`. -/
-noncomputable def monomialFluctPaper (m n : ℕ) (uM uP : ℝ) : ℝ :=
+@[expose] noncomputable def monomialFluctPaper (m n : ℕ) (uM uP : ℝ) : ℝ :=
   (2 * (n : ℝ) / ((m : ℝ) + 1)) *
     ((∑ k ∈ Finset.range (m + n + 1), (-1 : ℝ) ^ k * uP ^ (m + n - k) * uM ^ k) -
       scalarMean (uM ^ (m + 1)) (uP ^ (m + 1)) *
@@ -507,7 +507,7 @@ theorem monomialFluctPaper_one_one_not_isFVEntropyConservative :
   exact fun h ↦ monomialFluctPaper_one_one_ec_counterexample (by simpa using h 1 2)
 
 /-- Sharp repaired fluctuation for `∂_t u + u^m ∂_x (u^n) = 0` valid for all `m ∈ ℕ` and odd `n`. -/
-noncomputable def monomialFluctOddN (m n : ℕ) (uM uP : ℝ) : ℝ :=
+@[expose] noncomputable def monomialFluctOddN (m n : ℕ) (uM uP : ℝ) : ℝ :=
   ((n : ℝ) / ((m : ℝ) + 1)) * scalarJump (uM ^ (m + 1)) (uP ^ (m + 1)) *
     ∑ k ∈ Finset.range n, (-1 : ℝ) ^ k * uP ^ (n - 1 - k) * uM ^ k
 theorem monomialFluctOddN_def (m n : ℕ) :
@@ -556,7 +556,7 @@ theorem monomialFluctOddN_isFVEntropyConservative {m n : ℕ} (hn : Odd n) :
   exact monomialFluctOddN_ec_eq hn
 
 /-- Sharp repaired fluctuation for `∂_t u + u^m ∂_x (u^n) = 0` valid for odd `m` and all `n ∈ ℕ`. -/
-noncomputable def monomialFluctOddM (m n : ℕ) (uM uP : ℝ) : ℝ :=
+@[expose] noncomputable def monomialFluctOddM (m n : ℕ) (uM uP : ℝ) : ℝ :=
   (2 * (n : ℝ) / ((m : ℝ) + 1)) * scalarMean (uM ^ n) (uP ^ n) *
     ∑ k ∈ Finset.range (m + 1), (-1 : ℝ) ^ k * uP ^ (m - k) * uM ^ k
 theorem monomialFluctOddM_def (m n : ℕ) :
@@ -662,7 +662,7 @@ theorem monomialFluctPaper_isFVEntropyConservative {m n : ℕ} (hm : Odd m) (hn 
   rw [← monomialFluctOddM_eq_paper hm hn]; exact monomialFluctOddM_isFVEntropyConservative hm n
 
 /-- Conservative two-point numerical flux for `∂_t u + ∂_x (u^(m+n)) - u^n ∂_x (u^m) = 0`. -/
-noncomputable def ec2MonomialFlux (m n : ℕ) (α : ℝ) (hNum : ℝ → ℝ → ℝ) (uM uP : ℝ) : ℝ :=
+@[expose] noncomputable def ec2MonomialFlux (m n : ℕ) (α : ℝ) (hNum : ℝ → ℝ → ℝ) (uM uP : ℝ) : ℝ :=
   (((m : ℝ) + 1) / ((m : ℝ) + (n : ℝ) + 1)) *
       (∑ k ∈ Finset.range (m + n + 1), uP ^ (m + n - k) * uM ^ k) -
     α * scalarMean uM uP * hNum uM uP * (∑ k ∈ Finset.range m, uP ^ (m - 1 - k) * uM ^ k) -

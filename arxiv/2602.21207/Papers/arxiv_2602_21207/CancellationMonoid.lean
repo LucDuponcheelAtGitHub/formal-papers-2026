@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work): Adapted (AI-generated Lean 4 formalization) from:
 Jaehwan Kim, "Three-sign cancellation hypernumber systems and associator curvature",
-arXiv:2602.21207 (v2), https://arxiv.org/abs/2602.21207. Original paper copyright (c) 2026
+arXiv:2602.21207 (v1), https://arxiv.org/abs/2602.21207. Original paper copyright (c) 2026
 Jaehwan Kim, licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided
 without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications:
 mathematical statements and proofs translated and formalized in Lean 4; no endorsement by the
@@ -16,7 +16,7 @@ public import Papers.arxiv_2602_21207.Preliminaries
 # Ambient Cancellation Monoid and Projection to the Real Line
 
 This module formalizes Section 6.1 (`\label{subsec:ambient-monoid}`) of Jaehwan Kim, *Three-sign
-cancellation hypernumber systems and associator curvature* (`arXiv:2602.21207v2`), equipping the
+cancellation hypernumber systems and associator curvature* (`arXiv:2602.21207v1`), equipping the
 ambient cancellation monoid `K = ℝ × ℝ≥0` (`Papers.«arxiv-2602.21207».CancellationMonoid`, defined
 in `Defs.lean`) with its commutative monoid structure, canonical `ℝ × NNReal` bridge equivalence,
 and projection homomorphism onto `ℝ`.

@@ -55,14 +55,14 @@ standard Lean axioms.
 
 ## Source correspondence
 
-* `\label{eqn_secSpctrAnalKroneckr_2by2SclrBlck_ExplDiagonaliztn}` (`arXiv:2609.34620v1`,
-  Section 2, lines 403–407): `conjTranspose_modeTransformTwo_mul_self`,
+* Eq. (13) (`arXiv:2609.34620v1`, Section 2, lines 403–407):
+  `conjTranspose_modeTransformTwo_mul_self`,
   `modeTransformTwoInv_mul_conjTranspose_self`, `l2_opNorm_modeTransformTwo`,
   `l2_opNorm_modeTransformTwoInv`, `l2_opNorm_inv_modeTransformTwo`,
   `l2CondNumber_modeTransformTwo`, `l2CondNumber_modeTransformTwo_eq_max`,
   `modeTransformTwo_opNorm_ne_printed_of_ne_zero`, `modeTransformTwo_opNorm_ne_printed`,
   `exists_spd_pencil_modeTransformTwo_opNorm_ne_printed`.
-* `\label{eqn_secEigbase_BoundForCondNmbEigBasisSkron}` (`arXiv:2609.34620v1`, Section 2,
+* Eq. (19) (`arXiv:2609.34620v1`, Section 2,
   lines 333 and 396–401): `l2_opNorm_submatrix_equiv`, `l2CondNumber_submatrix_equiv`,
   `conjTranspose_submatrix_one_mul_self`, `submatrix_one_mul_conjTranspose_self`,
   `submatrix_one_mem_unitaryGroup`, `l2_opNorm_submatrix_one`, `l2_opNorm_submatrix_one_mul`,
@@ -76,8 +76,8 @@ standard Lean axioms.
   `l2_opNorm_waveBlockLift`, `l2CondNumber_waveBlockLift`, `l2_opNorm_stageWaveBlockLift`,
   `l2CondNumber_stageWaveBlockLift`, `l2CondNumber_blockDiagonal_modeTransformTwo`,
   `l2CondNumber_blockDiagonal_one_kronecker_modeTransformTwo`.
-* `\label{eqn_secSpctrAnalKroneckr_normF_AndInv_scaling}` (`arXiv:2609.34620v1`, Section 2,
-  lines 409–413): `lamMaxNorm`, `lamMaxNorm_def`, `lamMinNorm`, `lamMinNorm_def`,
+* Eq. (20) (`arXiv:2609.34620v1`, Section 2, lines 409–413):
+  `lamMaxNorm`, `lamMaxNorm_def`, `lamMinNorm`, `lamMinNorm_def`,
   `modalScalingFactor`, `modalScalingFactor_def`, `lamMinNorm_le_norm`, `norm_le_lamMaxNorm`,
   `lamMinNorm_pos`, `lamMaxNorm_pos`, `lamMinNorm_le_lamMaxNorm`, `one_le_modalScalingFactor`,
   `sup_opNorm_modeTransformTwo`, `inf_opNorm_modeTransformTwo`, `sup_opNorm_inv_modeTransformTwo`,

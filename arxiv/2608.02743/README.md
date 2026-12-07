@@ -1,11 +1,13 @@
-# Formalization of `arXiv:2608.02743v1`
+# Formalization of `arXiv:2608.02743v2`
+
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
 
 ## Source & Attribution
 
 - **Title**: *Ramp, Plateau, and Wormholes without Averaging, and Hyper-non-perturbative Structures in Gravity*
 - **Author(s)**: Hong Liu
 - **Copyright**: Copyright © 2026 Hong Liu (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2608.02743 (`arXiv:2608.02743v1`); arXiv hep-th (2026)
+- **Source**: https://arxiv.org/abs/2608.02743 (`arXiv:2608.02743v2`); arXiv hep-th (2026)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion [Formalization Notes](#formalization-notes) are an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
@@ -13,7 +15,7 @@
 ## Overview & Scope
 
 This directory formalizes the mathematical framework and derivations of
-`erratic_draft_revised.tex` (`arXiv:2608.02743v1`) in Lean 4
+`erratic_draft_revised.tex` (`arXiv:2608.02743v2`) in Lean 4
 (`Papers.arxiv_2608_02743`, exported by [`Papers/arxiv_2608_02743.lean`](Papers/arxiv_2608_02743/)).
 
 All theorems and witnesses are proved unconditionally under **standard Lean axioms**
@@ -46,14 +48,14 @@ consists of qualitative outlook and open research questions rather than formaliz
 ## Formalization Notes
 
 During formal verification of `erratic_draft_revised.tex`
-(`arXiv:2608.02743v1`, *Ramp, Plateau, and Wormholes without Averaging, and Hyper-non-perturbative
+(`arXiv:2608.02743v2`, *Ramp, Plateau, and Wormholes without Averaging, and Hyper-non-perturbative
 Structures in Gravity* by Hong Liu), five self-contained algebraic/typographical discrepancies
 (all repairable with exact downstream proofs intact) were identified and proved in Lean 4 under
 standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`).
 
 1. **Extraneous factor of $i$ in the oscillatory density correction**
    - **Source location**: Section 1.3, Eq. (1.13)
-     (`erratic_draft_revised.tex:601-603`, `arXiv:2608.02743v1`).
+     (`erratic_draft_revised.tex:601-603`, `arXiv:2608.02743v2`).
    - **Printed formula**:
      $$-\frac{1}{\pi} e^{\hat g(E) - c(E)} \cos\!\bigl(2\pi i \bar N(E) - 2 i \phi\bigr).$$
    - **Issue**: On real integrated density $\bar N(E)$ and phase $\phi$, $\cos(i x) = \cosh(x)$, so
@@ -70,7 +72,7 @@ standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`).
 
 2. **Omitted overall $-1/\pi$ factor in non-vanishing threshold oscillation**
    - **Source location**: Section 3.3.1, Item 1 following the definition of $Z_{\text{osc}}(\beta)$
-     (`erratic_draft_revised.tex:2078-2081`, `arXiv:2608.02743v1`; compiled Eq. (3.40) under
+     (`erratic_draft_revised.tex:2078-2081`, `arXiv:2608.02743v2`; compiled Eq. (3.40) under
      `revtex4-1` `eqsecnum`, corresponding to `threshold_eq_3_29_erratum`).
    - **Printed formula**:
      $$Z_{\text{osc}}(\beta) = \frac{e^{-\beta E_0} f(E_0)}{2\pi \bar\rho(E_0)} \sin(2\phi) + \cdots.$$
@@ -89,7 +91,7 @@ standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`).
 
 3. **Omitted overall $-1/\pi$ factor in linearly vanishing threshold oscillation**
    - **Source location**: Section 3.3.1, Item 2 following the definition of $Z_{\text{osc}}(\beta)$
-     (`erratic_draft_revised.tex:2083-2086`, `arXiv:2608.02743v1`; compiled Eq. (3.41) under
+     (`erratic_draft_revised.tex:2083-2086`, `arXiv:2608.02743v2`; compiled Eq. (3.41) under
      `revtex4-1` `eqsecnum`, corresponding to `threshold_eq_3_30_erratum`).
    - **Printed formula**:
      $$Z_{\text{osc}}(\beta) = \frac{e^{-\beta E_0} f(E_0)}{2\sqrt{\bar\rho'(E_0)}}
@@ -109,7 +111,7 @@ standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`).
 4. **Missing factor of $2$ in the AdS$_3$ sub-regime (iii) modular $S$-matrix asymptotic and $M_3(J)$**
    - **Source location**: Section 5.2, sub-regime (iii) modular $S$-matrix asymptotic and
      fixed-spin density prefactors (compiled Eqs. (5.23) and (5.28) under `revtex4-1` `eqsecnum`,
-     `erratic_draft_revised.tex:2949-2951` and `2975-2985`, `arXiv:2608.02743v1`; named
+     `erratic_draft_revised.tex:2949-2951` and `2975-2985`, `arXiv:2608.02743v2`; named
      `eq_5_20_erratum`).
    - **Printed formulas**:
      $$S_{\mathbf{1}}^{\rm (iii)}(\bar P) = \frac{8\pi \sqrt{3\mathcal{E}_R}}{c}
@@ -128,7 +130,7 @@ standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`).
        `ads3_fixedSpin_prefactor_identities`, and `eq_5_20_repair`.
 
 5. **Omitted $(2\pi^2)^{-1}$ factor in the middle expression of the Riemann zeta ramp asymptotic**
-   - **Source location**: Appendix A (`erratic_draft_revised.tex:3316-3318`, `arXiv:2608.02743v1`,
+   - **Source location**: Appendix A (`erratic_draft_revised.tex:3316-3318`, `arXiv:2608.02743v2`,
      Eq. (A.9)).
    - **Printed formula**:
      $$I \approx \operatorname{Re}\,\partial_s\!\left(\frac{\zeta'}{\zeta}(s)\right)\!\biggr|_{s = 1 - i\omega}

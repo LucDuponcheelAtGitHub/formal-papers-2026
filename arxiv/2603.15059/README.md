@@ -1,10 +1,12 @@
-# Nonconvex Hölder-Smooth Empirical Risk Minimization under Heavy-Tailed Noise: Mini-Batch SGD and Muon (`arXiv:2603.15059v1`)
+# Nonconvex Hölder-Smooth Empirical Risk Minimization under Heavy-Tailed Noise: Mini-Batch SGD and Muon (`arXiv:2603.15059v2`)
 
-Lean 4 formalization of Hideaki Iiduka, *"Muon Converges under Heavy-Tailed Noise: Nonconvex Hölder-Smooth Empirical Risk Minimization"*, `arXiv:2603.15059v1` (`iiduka2026_v1.tex`).
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
+Lean 4 formalization of Hideaki Iiduka, *"Muon Converges under Heavy-Tailed Noise: Nonconvex Hölder-Smooth Empirical Risk Minimization"*, `arXiv:2603.15059v2` (`iiduka2026_v1.tex`).
 
 ## Formalization Notes
 
-The following mathematical discrepancies were encountered while formalizing Hideaki Iiduka, *"Muon Converges under Heavy-Tailed Noise: Nonconvex Hölder-Smooth Empirical Risk Minimization"* (`arXiv:2603.15059v1`, `iiduka2026_v1.tex`). Every item below concerns a statement in the compiled `arXiv:2603.15059v1` source that fails verbatim under all standing assumptions, together with the amended Lean statement and compiling counterexample on genuine `Matrix` carriers in [`Counterexamples.lean`](Papers/arxiv_2603_15059/Counterexamples.lean).
+The following mathematical discrepancies were encountered while formalizing Hideaki Iiduka, *"Muon Converges under Heavy-Tailed Noise: Nonconvex Hölder-Smooth Empirical Risk Minimization"* (`arXiv:2603.15059v2`, `iiduka2026_v1.tex`). Every item below concerns a statement in the compiled `arXiv:2603.15059v2` source that fails verbatim under all standing assumptions, together with the amended Lean statement and compiling counterexample on genuine `Matrix` carriers in [`Counterexamples.lean`](Papers/arxiv_2603_15059/Counterexamples.lean).
 
 1. **Initial-index `M₀` vs `M_{-1}` and noise prefactor `2^{(3 - \mathfrak{p}) / \mathfrak{p}}` vs `2^{2 / \mathfrak{p}}` in Lemma 5.1 and Theorem 5.2**:
    - *Source discrepancy*:
@@ -33,7 +35,7 @@ The following mathematical discrepancies were encountered while formalizing Hide
 - **Title**: *Muon Converges under Heavy-Tailed Noise: Nonconvex Hölder-Smooth Empirical Risk Minimization*
 - **Author(s)**: Hideaki Iiduka
 - **Copyright**: Copyright © 2026 Hideaki Iiduka (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2603.15059 (`arXiv:2603.15059v1`); arXiv cs.LG / math.OC (2026)
+- **Source**: https://arxiv.org/abs/2603.15059 (`arXiv:2603.15059v2`); arXiv cs.LG / math.OC (2026)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` are an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
@@ -42,7 +44,7 @@ The following mathematical discrepancies were encountered while formalizing Hide
 
 All formalizations are proved **under standard Lean axioms** (`propext`, `Classical.choice`, `Quot.sound`), with zero `sorry`, zero `admit`, and zero external `megatheorem` axioms. All declarations live inside `namespace Papers.arxiv_2603_15059`, stated over canonical `Matrix m n ℝ` Frobenius inner-product spaces (`TauCeti.Analysis.Matrix.Frobenius`), Hölder smoothness (`PaperLib.Optimization.FirstOrder.HolderSmoothness`), Stiefel metric projections and nuclear-norm duality (`PaperLib.Analysis.Matrix.MetricProjection`, `PaperLib.Analysis.Matrix.NuclearNorm`), Borel-measurable minimization selection (`TauCeti.MeasureTheory.MeasurableSpace.Selection`), product conditional expectation (`TauCeti.Probability.Independence.CondExp`), and the Robbins–Siegmund almost-supermartingale convergence theorem (`PaperLib.Probability.StochasticApproximation.RobbinsSiegmund`).
 
-Every mathematical definition, assumption, example, proposition, lemma, theorem, and schedule bound compiled in `arXiv:2603.15059v1` is formalized and proved. Exact statement adjustments where the literal compiled statements admit counterexamples (and the omitted `- 1` / `δ` / double-sum constants in Section 1.3.3, Section 5, and Appendix A, together with `C₄ = 0` / `C₆ = 0` in Assumption 3.1(A4) and the lower bounds) are documented with counterexamples in `## Formalization Notes` and [`Counterexamples.lean`](Papers/arxiv_2603_15059/Counterexamples.lean). Numerical/training-experiment descriptions or heuristic Newton–Schulz matrix iteration remarks without mathematical theorem statements in the source text are excluded from theorem claims.
+Every mathematical definition, assumption, example, proposition, lemma, theorem, and schedule bound compiled in `arXiv:2603.15059v2` is formalized and proved. Exact statement adjustments where the literal compiled statements admit counterexamples (and the omitted `- 1` / `δ` / double-sum constants in Section 1.3.3, Section 5, and Appendix A, together with `C₄ = 0` / `C₆ = 0` in Assumption 3.1(A4) and the lower bounds) are documented with counterexamples in `## Formalization Notes` and [`Counterexamples.lean`](Papers/arxiv_2603_15059/Counterexamples.lean). Numerical/training-experiment descriptions or heuristic Newton–Schulz matrix iteration remarks without mathematical theorem statements in the source text are excluded from theorem claims.
 
 ## Module Map
 

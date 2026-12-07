@@ -11,11 +11,11 @@ module
    implied. See README.md.
 -/
 
-public import Papers.arxiv_2601_21594.Defs
 public import Papers.arxiv_2601_21594.ElementaryInequalities
-public import Papers.arxiv_2601_21594.ReverseLp
 
 import Mathlib.MeasureTheory.Integral.MeanInequalities
+import Papers.arxiv_2601_21594.Defs
+import Papers.arxiv_2601_21594.ReverseLp
 
 /-!
 # $L^p$ Estimates for Finite and Infinite Sums of Nonnegative Functions
@@ -45,7 +45,7 @@ and Kinnunen (`arXiv:2601.21594`, Section 1 & Section 3):
 ## Source correspondence
 
 * `pams.tex` (`arXiv:2601.21594`):
-  * Theorem 1.2 (`\label{T-many}`, lines 275--306) and proof
+  * Theorem 1.2 (lines 275--306) and proof
     (lines 639--661): `lpNorm_sum_rpow_le`, `lpNorm_sum_rpow_ge`.
   * Series criteria (lines 308--320): `lpNorm_sum_le_of_sum_rpow_le`,
     `memLp_tsum_of_summable_rpow_of_bdd_pairProdSum`,
@@ -56,7 +56,7 @@ and Kinnunen (`arXiv:2601.21594`, Section 1 & Section 3):
 None.
 -/
 
-@[expose] public section
+public section
 
 open Filter MeasureTheory Real Set
 open scoped ENNReal Topology

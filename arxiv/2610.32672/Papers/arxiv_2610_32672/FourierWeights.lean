@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: SeungJu Lee, "The Hardy-Littlewood
    asymptotic for prime pairs of fixed even difference from a uniform zeta-ratios conjecture",
-   arXiv:2610.32672, https://arxiv.org/abs/2610.32672. Original paper copyright (c) 2026 the
+   arXiv:2610.32672v2, https://arxiv.org/abs/2610.32672v2. Original paper copyright (c) 2026 the
    author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided
    without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
    Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
@@ -25,11 +25,11 @@ import Mathlib.MeasureTheory.Integral.IntegralEqImproper
 
 /-!
 # Fourier-Localized Nonnegative Weights and Gap Separation (§3)
-Formalizes Section 3 (`\label{sec:Fourier}`, `(3.1)`--`(3.11)` and `Lemma \ref{lem:separate-gap}`)
+Formalizes Section 3 (`(3.1)`--`(3.11)` and `Lemma 3.1`)
 of SeungJu Lee, *The Hardy--Littlewood asymptotic for prime pairs of fixed even difference from a
-uniform zeta-ratios conjecture* (`arXiv:2610.32672`).
+uniform zeta-ratios conjecture* (`arXiv:2610.32672v2`).
 -/
-@[expose] public section
+public section
 
 open Complex Real Filter Set MeasureTheory Topology
 open scoped ArithmeticFunction.vonMangoldt BigOperators FourierTransform Convolution ContDiff
@@ -39,14 +39,14 @@ namespace Papers.arxiv_2610_32672
 /-! ### Smooth Compactly Supported Bump Function `b` (`(3.2)`) -/
 
 /-- Bundled smooth bump data centered at `0` with inner radius `1/80` and outer radius `1/40`. -/
-noncomputable def fourierBaseBump : ContDiffBump (0 : ℝ) where
+@[expose] noncomputable def fourierBaseBump : ContDiffBump (0 : ℝ) where
   rIn := 1 / 80
   rOut := 1 / 40
   rIn_pos := by norm_num
   rIn_lt_rOut := by norm_num
 
 /-- Explicit real, even smooth bump function `b ∈ C_c^∞((-1/40, 1/40))`. -/
-noncomputable def fourierBaseWeight (v : ℝ) : ℝ := fourierBaseBump v
+@[expose] noncomputable def fourierBaseWeight (v : ℝ) : ℝ := fourierBaseBump v
 /-- Definitional unfolding of `fourierBaseWeight`. -/
 theorem fourierBaseWeight_def (v : ℝ) : fourierBaseWeight v = fourierBaseBump v := rfl
 /-- `fourierBaseWeight` is `C^∞` on `ℝ`. -/
@@ -205,10 +205,10 @@ private lemma fourier_neg_re_rapid_decay {gC : ℝ → ℂ}
     pow_nonneg (abs_nonneg t) N] :
     |t| ^ N * |(𝓕 gC (-t)).re| ≤ (1 + |t| ^ N) * ‖𝓕 gC (-t)‖).trans (h1.trans (le_max_left _ _))
 
-/-! ### Inverse Fourier Transform `k` and Modulated Bump `ℓ` (`(3.3)`) -/
+/-! ### Inverse Fourier Transform `k` and Modulated Bump `ℓ` (`(3.2)`) -/
 
 /-- The inverse Fourier transform `k(t) = ∫ b(v) e^{2π i v t} dv` of `fourierBaseWeight`. -/
-noncomputable def fourierInvBump (t : ℝ) : ℝ :=
+@[expose] noncomputable def fourierInvBump (t : ℝ) : ℝ :=
   (∫ v : ℝ, (fourierBaseWeight v : ℂ) *
     Complex.exp (2 * (Real.pi : ℂ) * Complex.I * (v : ℂ) * (t : ℂ))).re
 
@@ -312,8 +312,8 @@ theorem deriv_fourierInvBump_rapid_decay (N : ℕ) :
     ((contDiff_const.mul Complex.ofRealCLM.contDiff).mul hbC_top) hbC_comp.mul_left N
   exact ⟨C, hC, fun t ↦ by simpa [hderiv_eq t] using hb t⟩
 
-/-- The modulated odd Schwartz function `ℓ(t) = sin(π t / 5) * k(t)` in `(3.3)`. -/
-noncomputable def fourierModulatedBump (t : ℝ) : ℝ :=
+/-- The modulated odd Schwartz function `ℓ(t) = sin(π t / 5) * k(t)` in `(3.2)`. -/
+@[expose] noncomputable def fourierModulatedBump (t : ℝ) : ℝ :=
   Real.sin (Real.pi * t / 5) * fourierInvBump t
 
 /-- Definitional unfolding of `fourierModulatedBump`. -/
@@ -393,7 +393,7 @@ theorem abs_fourierModulatedBump_le_mul_abs :
 /-! ### Self-Convolution `K = b * b` and Fourier Kernel `H = \widehat{\ell^2}` (`(3.4)`, `(3.6)`) -/
 
 /-- The self-convolution `K(v) = (b * b)(v) = ∫ w, b(w) b(v - w) dw` in `(3.4)`. -/
-noncomputable def fourierBumpConv (v : ℝ) : ℝ :=
+@[expose] noncomputable def fourierBumpConv (v : ℝ) : ℝ :=
   ∫ w : ℝ, fourierBaseWeight w * fourierBaseWeight (v - w)
 
 /-- Definitional unfolding of `fourierBumpConv`. -/ theorem fourierBumpConv_def (v : ℝ) :
@@ -534,8 +534,8 @@ private lemma fourierTransform_lincomb_three {f : ℝ → ℂ} (hf : Integrable 
     rw [fourierTransform_def]; congr 1 with t; dsimp only [e]; congr 2; push_cast; ring
   rw [hft0, hft a₁, hft a₂]
 
-/-- The real-valued Fourier kernel `H(v) = \widehat{\ell^2}(v)` in `(3.3)`. -/
-noncomputable def fourierKernelH (v : ℝ) : ℝ :=
+/-- The real-valued Fourier kernel `H(v) = \widehat{\ell^2}(v)` in `(3.2)`. -/
+@[expose] noncomputable def fourierKernelH (v : ℝ) : ℝ :=
   (fourierTransform (fun t : ℝ ↦ ((fourierModulatedBump t) ^ 2 : ℂ)) v).re
 
 /-- Definitional unfolding of `fourierKernelH`. -/ theorem fourierKernelH_def (v : ℝ) :
@@ -681,21 +681,21 @@ theorem fourierKernelH_contDiff : ContDiff ℝ (⊤ : ℕ∞) fourierKernelH := 
     congr 2 with t; rw [smul_eq_mul, mul_comm]; congr 2; push_cast; ring
   rw [heq]; exact Complex.reCLM.contDiff.comp h1
 
-/-! ### Time Weights `g_±` and Shift Weight `a(u)` (`(3.3)`, `(3.5)`, `(3.7)`) -/
+/-! ### Time Weights `g_±` and Shift Weight `a(u)` (`(3.2)`, `(3.5)`, `(3.7)`) -/
 
 private noncomputable def signedTimeWeight (s : ℝ) (h : ℕ) (t : ℝ) : ℝ :=
   fourierModulatedBump t ^ 2 * (1 + s * Real.cos (2 * Real.pi * (h : ℝ) * t))
 
-/-- The nonnegative time weight `g_+(t) = ℓ(t)^2 (1 + cos(2 π h t))` in `(3.3)`. -/
-noncomputable def timeWeightPlus (h : ℕ) (t : ℝ) : ℝ :=
+/-- The nonnegative time weight `g_+(t) = ℓ(t)^2 (1 + cos(2 π h t))` in `(3.2)`. -/
+@[expose] noncomputable def timeWeightPlus (h : ℕ) (t : ℝ) : ℝ :=
   fourierModulatedBump t ^ 2 * (1 + Real.cos (2 * Real.pi * (h : ℝ) * t))
 
 /-- Definitional unfolding of `timeWeightPlus`. -/ theorem timeWeightPlus_def (h : ℕ) (t : ℝ) :
     timeWeightPlus h t =
       fourierModulatedBump t ^ 2 * (1 + Real.cos (2 * Real.pi * (h : ℝ) * t)) := rfl
 
-/-- The nonnegative time weight `g_-(t) = ℓ(t)^2 (1 - cos(2 π h t))` in `(3.3)`. -/
-noncomputable def timeWeightMinus (h : ℕ) (t : ℝ) : ℝ :=
+/-- The nonnegative time weight `g_-(t) = ℓ(t)^2 (1 - cos(2 π h t))` in `(3.2)`. -/
+@[expose] noncomputable def timeWeightMinus (h : ℕ) (t : ℝ) : ℝ :=
   fourierModulatedBump t ^ 2 * (1 - Real.cos (2 * Real.pi * (h : ℝ) * t))
 
 /-- Definitional unfolding of `timeWeightMinus`. -/ theorem timeWeightMinus_def (h : ℕ) (t : ℝ) :
@@ -841,30 +841,30 @@ theorem timeWeightMinus_nonneg (h : ℕ) (t : ℝ) : 0 ≤ timeWeightMinus h t :
 @[simp] theorem timeWeightMinus_zero (h : ℕ) : timeWeightMinus h 0 = 0 := by
   simp [timeWeightMinus_def, fourierModulatedBump_def]
 
-/-- `deriv (timeWeightPlus h) 0 = 0` (`(3.4)`). -/
+/-- `deriv (timeWeightPlus h) 0 = 0` (`(3.3)`). -/
 @[simp] theorem deriv_timeWeightPlus_zero (h : ℕ) : deriv (timeWeightPlus h) 0 = 0 := by
   rw [timeWeightPlus_eq_signed, deriv_signedTimeWeight_eq]; simp [fourierModulatedBump_def]
 
-/-- `deriv (timeWeightMinus h) 0 = 0` (`(3.4)`). -/
+/-- `deriv (timeWeightMinus h) 0 = 0` (`(3.3)`). -/
 @[simp] theorem deriv_timeWeightMinus_zero (h : ℕ) : deriv (timeWeightMinus h) 0 = 0 := by
   rw [timeWeightMinus_eq_signed, deriv_signedTimeWeight_eq]; simp [fourierModulatedBump_def]
 
-/-- Quadratic vanishing bound `|timeWeightPlus h t| ≤ C * t ^ 2` (`(3.4)`). -/
+/-- Quadratic vanishing bound `|timeWeightPlus h t| ≤ C * t ^ 2` (`(3.3)`). -/
 theorem abs_timeWeightPlus_le_mul_sq (h : ℕ) :
     ∃ C > 0, ∀ t : ℝ, |timeWeightPlus h t| ≤ C * t ^ 2 :=
   timeWeightPlus_eq_signed h ▸ (signedTimeWeight_props (by norm_num) h).2.2.2.1
 
-/-- Quadratic vanishing bound `|timeWeightMinus h t| ≤ C * t ^ 2` (`(3.4)`). -/
+/-- Quadratic vanishing bound `|timeWeightMinus h t| ≤ C * t ^ 2` (`(3.3)`). -/
 theorem abs_timeWeightMinus_le_mul_sq (h : ℕ) :
     ∃ C > 0, ∀ t : ℝ, |timeWeightMinus h t| ≤ C * t ^ 2 :=
   timeWeightMinus_eq_signed h ▸ (signedTimeWeight_props (by norm_num) h).2.2.2.1
 
-/-- Linear bound `|deriv (timeWeightPlus h) t| ≤ C * |t|` (`(3.4)`). -/
+/-- Linear bound `|deriv (timeWeightPlus h) t| ≤ C * |t|` (`(3.3)`). -/
 theorem abs_deriv_timeWeightPlus_le_mul_abs (h : ℕ) :
     ∃ C > 0, ∀ t : ℝ, |deriv (timeWeightPlus h) t| ≤ C * |t| :=
   timeWeightPlus_eq_signed h ▸ (signedTimeWeight_props (by norm_num) h).2.2.2.2.1
 
-/-- Linear bound `|deriv (timeWeightMinus h) t| ≤ C * |t|` (`(3.4)`). -/
+/-- Linear bound `|deriv (timeWeightMinus h) t| ≤ C * |t|` (`(3.3)`). -/
 theorem abs_deriv_timeWeightMinus_le_mul_abs (h : ℕ) :
     ∃ C > 0, ∀ t : ℝ, |deriv (timeWeightMinus h) t| ≤ C * |t| :=
   timeWeightMinus_eq_signed h ▸ (signedTimeWeight_props (by norm_num) h).2.2.2.2.1
@@ -970,7 +970,7 @@ theorem fourierTransform_timeWeight_of_mem_side {h : ℕ} (hh : 1 ≤ h) {v : �
     fourierKernelH_eq_zero h1, fourierKernelH_eq_zero h3]; exact ⟨by simp, by simp⟩
 
 /-- The shift weight `a(u) = (1 / 2) H(h / u - h)` in `(3.7)`. -/
-noncomputable def shiftWeightA (h : ℕ) (u : ℝ) : ℝ :=
+@[expose] noncomputable def shiftWeightA (h : ℕ) (u : ℝ) : ℝ :=
   (1 / 2 : ℝ) * fourierKernelH ((h : ℝ) / u - (h : ℝ))
 
 /-- Definitional unfolding of `shiftWeightA`. -/ theorem shiftWeightA_def (h : ℕ) (u : ℝ) :
@@ -1002,7 +1002,7 @@ theorem shiftWeightA_pos {h : ℕ} (hh : 1 ≤ h) {u : ℝ} (hu : u ∈ Set.Ioo 
 /-! ### Dirichlet Polynomial and Gap Separation (`(3.8)`--`(3.11)`) -/
 
 /-- The smoothed prime-power Dirichlet polynomial `P_x(t)` in `(3.8)`. -/
-noncomputable def dirichletPoly (W : ℝ → ℝ) (x : ℝ) (t : ℝ) : ℂ :=
+@[expose] noncomputable def dirichletPoly (W : ℝ → ℝ) (x : ℝ) (t : ℝ) : ℂ :=
   ∑ n ∈ Finset.Icc 1 (Nat.floor (2 * x)),
     (Λ n : ℂ) * (n : ℂ) ^ (-(1 / 2 : ℂ) - (t : ℂ) * Complex.I) * (W ((n : ℝ) / x) : ℂ)
 
@@ -1013,7 +1013,7 @@ theorem dirichletPoly_def (W : ℝ → ℝ) (x : ℝ) (t : ℝ) :
         (Λ n : ℂ) * (n : ℂ) ^ (-(1 / 2 : ℂ) - (t : ℂ) * Complex.I) * (W ((n : ℝ) / x) : ℂ) := rfl
 
 /-- The positive weighted mean-square integral `I_+(x)` in `(3.9)`. -/
-noncomputable def weightedMomentPlus (h : ℕ) (W : ℝ → ℝ) (x : ℝ) : ℝ :=
+@[expose] noncomputable def weightedMomentPlus (h : ℕ) (W : ℝ → ℝ) (x : ℝ) : ℝ :=
   ∫ t in Set.Ioi (0 : ℝ), timeWeightPlus h (t / (2 * Real.pi * x)) * ‖dirichletPoly W x t‖ ^ 2
 
 /-- Definitional unfolding of `weightedMomentPlus`. -/
@@ -1023,7 +1023,7 @@ theorem weightedMomentPlus_def (h : ℕ) (W : ℝ → ℝ) (x : ℝ) :
         timeWeightPlus h (t / (2 * Real.pi * x)) * ‖dirichletPoly W x t‖ ^ 2 := rfl
 
 /-- The negative weighted mean-square integral `I_-(x)` in `(3.9)`. -/
-noncomputable def weightedMomentMinus (h : ℕ) (W : ℝ → ℝ) (x : ℝ) : ℝ :=
+@[expose] noncomputable def weightedMomentMinus (h : ℕ) (W : ℝ → ℝ) (x : ℝ) : ℝ :=
   ∫ t in Set.Ioi (0 : ℝ), timeWeightMinus h (t / (2 * Real.pi * x)) * ‖dirichletPoly W x t‖ ^ 2
 
 /-- Definitional unfolding of `weightedMomentMinus`. -/
@@ -1033,7 +1033,7 @@ theorem weightedMomentMinus_def (h : ℕ) (W : ℝ → ℝ) (x : ℝ) :
         timeWeightMinus h (t / (2 * Real.pi * x)) * ‖dirichletPoly W x t‖ ^ 2 := rfl
 
 /-- The diagonal contribution `D_x = π x H(0) ∑_n (Λ(n)^2 / n) W(n / x)^2` in `(3.9)`. -/
-noncomputable def diagonalTerm (W : ℝ → ℝ) (x : ℝ) : ℝ :=
+@[expose] noncomputable def diagonalTerm (W : ℝ → ℝ) (x : ℝ) : ℝ :=
   Real.pi * x * fourierKernelH 0 *
     ∑ n ∈ Finset.Icc 1 (Nat.floor (2 * x)), (Λ n ^ 2 / (n : ℝ)) * W ((n : ℝ) / x) ^ 2
 
@@ -1043,7 +1043,7 @@ noncomputable def diagonalTerm (W : ℝ → ℝ) (x : ℝ) : ℝ :=
         ∑ n ∈ Finset.Icc 1 (Nat.floor (2 * x)), (Λ n ^ 2 / (n : ℝ)) * W ((n : ℝ) / x) ^ 2 := rfl
 
 /-- The shifted prime-power correlation `J_W(x)` in `(3.11)`. -/
-noncomputable def shiftedCorrelation (h : ℕ) (W : ℝ → ℝ) (x : ℝ) : ℝ :=
+@[expose] noncomputable def shiftedCorrelation (h : ℕ) (W : ℝ → ℝ) (x : ℝ) : ℝ :=
   (1 / 2 : ℝ) * ∑ n ∈ Finset.Icc 1 (Nat.floor (2 * x)),
     (Λ n * Λ (n + h) / Real.sqrt ((n : ℝ) * ((n : ℝ) + (h : ℝ)))) *
       W ((n : ℝ) / x) * W (((n : ℝ) + (h : ℝ)) / x) *
@@ -1344,7 +1344,7 @@ private lemma weightedMoment_expand {h : ℕ} (hh : 1 ≤ h) {W : ℝ → ℝ}
     ring
   rw [hdiag_sum, hoff_symm, hoff_reindex]; ring
 
-/-- **`Lemma \ref{lem:separate-gap}` (`(3.10)`)**: for every positive integer `h ≥ 1`, every real
+/-- **`Lemma 3.1` (`(3.10)`)**: for every positive integer `h ≥ 1`, every real
 weight `W ∈ C_c^∞((1, κ_h))`, and all sufficiently large `x`,
 `I_±(x) = D_x ± (2 π x) J_W(x)`. -/
 theorem weightedMoment_eq_diagonal_add_sub_shifted {h : ℕ} (hh : 1 ≤ h)

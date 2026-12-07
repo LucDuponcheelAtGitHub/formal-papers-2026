@@ -1,5 +1,7 @@
 # A Quaternion--BCH Framework for the Local Accuracy of SIDER Interpolation (`arXiv:2606.12833`)
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Complete Lean 4 formalization of Shingyu Leung, *A Quaternion--BCH Framework for the Local
 Accuracy of SIDER Interpolation* (`arXiv:2606.12833`, 2026-06-11).
 
@@ -67,7 +69,7 @@ Accuracy of SIDER Interpolation* (`arXiv:2606.12833`, 2026-06-11).
 
 - **Title**: *A Quaternion--BCH Framework for the Local Accuracy of SIDER Interpolation*
 - **Author**: Shingyu Leung
-- **Source**: `arXiv:2606.12833` (2026-06-11), <https://arxiv.org/abs/2606.12833> (`leu26_BCH_NoFormat.tex`)
+- **Source**: `arXiv:2606.12833v1` (2026-06-11), <https://arxiv.org/abs/2606.12833> (`leu26_BCH_NoFormat.tex`)
 - **Original Copyright**: Copyright (c) 2026 Shingyu Leung
 - **License**: Creative Commons Attribution 4.0 International (CC BY 4.0), <https://creativecommons.org/licenses/by/4.0/> (legal code: <https://creativecommons.org/licenses/by/4.0/legalcode>), provided without warranties.
 - **Modifications / Attribution Notice**: Adapted (AI-generated Lean 4 formalization) from the source paper above; mathematical statements and proofs were translated and formalized in Lean 4. No endorsement by the original author is implied.

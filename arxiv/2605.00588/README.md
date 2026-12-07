@@ -1,5 +1,7 @@
 # Learning-Based Stackelberg Equilibrium Seeking with Application to Demand-Side Energy Management
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of **Learning-Based Stackelberg Equilibrium Seeking with Application to Demand-Side Energy Management** by Silvia Cianchi, Reza Rahimi Baghbadorani, Anibal Sanjab, and Sergio Grammatico (`arXiv:2605.00588`), proved under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`).
 
 ## Module Map
@@ -83,7 +85,7 @@ The following discrepancies and proof-level formalization choices were identifie
 - **Title**: *Learning-Based Stackelberg Equilibrium Seeking with Application to Demand-Side Energy Management*
 - **Author(s)**: Silvia Cianchi, Reza Rahimi Baghbadorani, Anibal Sanjab, Sergio Grammatico
 - **Copyright**: Copyright © 2026 Silvia Cianchi, Reza Rahimi Baghbadorani, Anibal Sanjab, Sergio Grammatico (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2605.00588 (`arXiv:2605.00588`); arXiv math.OC (2026)
+- **Source**: https://arxiv.org/abs/2605.00588 (`arXiv:2605.00588v1`); arXiv math.OC (2026)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` are an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.

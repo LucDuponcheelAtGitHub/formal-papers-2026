@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Miryam Mi-Ying Huang, Chung-Wei Lee, Max
    Raffel, Er-Cheng Tang, "Attribute-based Undetectable Watermarking for Generative AI Models",
-   arXiv:2608.03174, https://arxiv.org/abs/2608.03174. Original paper copyright (c) 2026 the
+   arXiv:2608.03174v1, https://arxiv.org/abs/2608.03174. Original paper copyright (c) 2026 the
    author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided
    without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
    Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
@@ -51,7 +51,8 @@ Proves `robCxPRC_isPseudorandom` via four standard game hops:
 ## Main results
 
 * `Papers.arxiv_2608_03174.robCxPRC_isPseudorandom`: pseudorandomness of `robCxPRC` from
-  `PseudorandomFunction F_prf`, `PseudorandomGenerator G₁ (16 * ·)`, and `P₀.IsPseudorandom`.
+  `PseudorandomFunction F_prf`, `PseudorandomGenerator G₁ (fun m => if m = 0 then 1 else 16 * m)`,
+  and `P₀.IsPseudorandom`.
 -/
 
 public section
@@ -126,7 +127,7 @@ private noncomputable def robCxPRFAdv (P₀ : SecretKeyPRC)
 
 private theorem isOraclePPT_robCxPRFStepHandler (P₀ : SecretKeyPRC)
     (G₁ : List Bool → List Bool)
-    (hG₁ : PseudorandomGenerator G₁ (fun m => 16 * m)) :
+    (hG₁ : PseudorandomGenerator G₁ (fun m => if m = 0 then 1 else 16 * m)) :
     IsOraclePPTOn (Operation := Unit)
       (encPair (encPair (encPair encUnary encBits) encBits)
         (encPair (encPair encUnit encBits) encUnit))
@@ -188,7 +189,7 @@ private theorem isOraclePPT_robCxPRFStepHandler (P₀ : SecretKeyPRC)
 
 private theorem isOraclePPT_robCxPRFAdv (P₀ : SecretKeyPRC)
     (G₁ : List Bool → List Bool)
-    (hG₁ : PseudorandomGenerator G₁ (fun m => 16 * m))
+    (hG₁ : PseudorandomGenerator G₁ (fun m => if m = 0 then 1 else 16 * m))
     (hP₀Code : ∀ κ, P₀.codeLen κ = 16 * (κ + 1))
     {adv : OracleDistinguisher} (hadv : IsOraclePPT encBool adv) :
     IsOraclePPT encBool (robCxPRFAdv P₀ G₁ adv) := by
@@ -232,7 +233,7 @@ private theorem isOraclePPT_robCxPRFAdv (P₀ : SecretKeyPRC)
         (by simpa [ProbComp.support_eval, BitString.eval_sampleList] using hr)
     have hvlen : (G₁ (padOrTake (n - 1 + 1) (List.take (n - 1 + 1) w))).length =
         16 * (n - 1 + 1) := by
-      rw [hG₁.length_eq, padOrTake_length]
+      rw [hG₁.length_eq, padOrTake_length]; simp
     have hc₀len : c₀.length = 16 * (n - 1 + 1) :=
       (P₀.encode_length (n - 1) sk₀ c₀
         (by simpa [ProbComp.support_eval] using hc₀)).trans (hP₀Code (n - 1))
@@ -299,7 +300,7 @@ private lemma eval_prfRealGame_robCxPRFAdv (P₀ : SecretKeyPRC)
     (F_prf : List Bool → List Bool → List Bool)
     (G₁ : List Bool → List Bool)
     (hPRF : PseudorandomFunction F_prf)
-    (hG₁ : PseudorandomGenerator G₁ (fun m => 16 * m))
+    (hG₁ : PseudorandomGenerator G₁ (fun m => if m = 0 then 1 else 16 * m))
     (hP₀Code : ∀ κ, P₀.codeLen κ = 16 * (κ + 1))
     (adv : OracleDistinguisher) (κ : ℕ) :
     ProbComp.eval (prfRealGame id F_prf (robCxPRFAdv P₀ G₁ adv) (κ + 1)) =
@@ -766,7 +767,7 @@ private noncomputable def robCxPresampleOracle (P₀ : SecretKeyPRC) (κ : ℕ) 
   return (r ++ padOrTake (16 * (κ + 1)) v ++ c₀, ())
 
 private lemma h2_h3_negligible (P₀ : SecretKeyPRC) (G₁ : List Bool → List Bool)
-    (hG₁ : PseudorandomGenerator G₁ (fun m => 16 * m))
+    (hG₁ : PseudorandomGenerator G₁ (fun m => if m = 0 then 1 else 16 * m))
     (hP₀Code : ∀ κ, P₀.codeLen κ = 16 * (κ + 1))
     {adv : OracleDistinguisher} (hadv : IsOraclePPT encBool adv) :
     Negligible fun κ => Game.advantage (robCxH2 P₀ G₁ adv κ) (robCxH3 P₀ adv κ) := by
@@ -774,16 +775,14 @@ private lemma h2_h3_negligible (P₀ : SecretKeyPRC) (G₁ : List Bool → List 
   let count (n : ℕ) : ℕ := cq * (n + 1) ^ dq
   have hcount : ComputableInPolyTime count encUnary encUnary := by dsimp only [count]; polytime
   let orig (n : ℕ) : ProbComp (List Bool) := BitString.sampleList n >>= fun w => pure (G₁ w)
-  let repl (n : ℕ) : ProbComp (List Bool) := BitString.sampleList (16 * n)
+  let repl (n : ℕ) : ProbComp (List Bool) := BitString.sampleList (if n = 0 then 1 else 16 * n)
   have horig : IsPPTOn encUnary encBits orig := by
     dsimp only [orig]
     have _ : IsPPTOn encUnary encBits BitString.sampleList := isPPTOn_sampleList
     have _ := hG₁.polyTime
     ppt
-  have hrepl : IsPPTOn encUnary encBits repl := by
-    dsimp only [repl]
-    have h16 : ComputableInPolyTime (fun n : ℕ => 16 * n) encUnary encUnary := by polytime
-    exact isPPTOn_sampleList.preprocess h16
+  have hrepl : IsPPTOn encUnary encBits repl :=
+    isPPTOn_sampleList.preprocess hG₁.polyTime_length
   have hind_one : ComputationallyIndistinguishable (fun n => ProbComp.eval (orig n))
       (fun n => ProbComp.eval (repl n)) := by
     have h := hG₁.indistinguishable
@@ -791,7 +790,8 @@ private lemma h2_h3_negligible (P₀ : SecretKeyPRC) (G₁ : List Bool → List 
       funext n
       simp [orig, generatorEnsemble, pmf_norm, BitString.eval_sampleList, PMF.map,
         Function.comp_def]
-    have heq2 : (fun n => ProbComp.eval (repl n)) = fun n => BitString.uniformList (16 * n) := by
+    have heq2 : (fun n => ProbComp.eval (repl n)) =
+        fun n => BitString.uniformList (if n = 0 then 1 else 16 * n) := by
       funext n; simp [repl, BitString.eval_sampleList]
     rw [heq1, heq2]; exact h
   let process (n : ℕ) (vs : List (List Bool)) : ProbComp (List Bool) :=
@@ -984,7 +984,8 @@ private lemma h2_h3_negligible (P₀ : SecretKeyPRC) (G₁ : List Bool → List 
         simp only [orig, pmf_norm, BitString.eval_sampleList, PMF.mem_support_bind_iff,
           PMF.mem_support_pure_iff] at hv
         rcases hv with ⟨w, hw, rfl⟩
-        rw [hG₁.length_eq, BitString.length_of_mem_support_uniformList hw])]
+        rw [hG₁.length_eq, BitString.length_of_mem_support_uniformList hw]
+        simp)]
       refine Probability.PMF.bind_congr_on_support _ _ _ fun sk₀ _ => ?_
       congr 1
       refine congrArg (fun o => ProbOracleComp.runWith o (adv κ []) ()) ?_
@@ -993,14 +994,16 @@ private lemma h2_h3_negligible (P₀ : SecretKeyPRC) (G₁ : List Bool → List 
       rw [PMF.bind_comm]
     · rw [hgen_side (repl (κ + 1)) (by
         intro v hv
-        exact BitString.length_of_mem_support_uniformList
-          (by simpa [repl, BitString.eval_sampleList] using hv))]
+        have h := BitString.length_of_mem_support_uniformList
+          (by simpa [repl, BitString.eval_sampleList] using hv)
+        simpa using h)]
       refine Probability.PMF.bind_congr_on_support _ _ _ fun sk₀ _ => ?_
       rw [eval_run_eq_runWith]
       congr 1
       refine congrArg (fun o => ProbOracleComp.runWith o (adv κ []) ()) ?_
       funext q ⟨⟩
-      simp only [repl, pmf_norm, BitString.eval_sampleList, PMF.map, Function.comp_def]
+      simp only [repl, pmf_norm, BitString.eval_sampleList, PMF.map, Function.comp_def,
+        Nat.add_eq_zero_iff, one_ne_zero, and_false, ite_false]
       rw [PMF.bind_comm]
   simpa only [fun κ => (hside κ).1, fun κ => (hside κ).2] using hneg_shifted
 
@@ -1149,7 +1152,7 @@ private lemma h3_h4_negligible (P₀ : SecretKeyPRC)
     (F_prf : List Bool → List Bool → List Bool)
     (G₁ : List Bool → List Bool)
     (hPRF : PseudorandomFunction F_prf)
-    (hG₁ : PseudorandomGenerator G₁ (fun m => 16 * m))
+    (hG₁ : PseudorandomGenerator G₁ (fun m => if m = 0 then 1 else 16 * m))
     (hP₀Code : ∀ κ, P₀.codeLen κ = 16 * (κ + 1))
     (hP₀Pseudo : P₀.IsPseudorandom)
     {adv : OracleDistinguisher} (hadv : IsOraclePPT encBool adv) :
@@ -1188,13 +1191,14 @@ private lemma h3_h4_negligible (P₀ : SecretKeyPRC)
 
 /-! ### Main result: Pseudorandomness of `robCxPRC` -/
 
-/-- `robCxPRC` is a pseudorandom secret-key PRC whenever `F_prf` is a PRF, `G₁` is a length-`16m`
-PRG, and `P₀` is a pseudorandom secret-key PRC with `P₀.codeLen κ = 16 * (κ + 1)`. -/
+/-- `robCxPRC` is a pseudorandom secret-key PRC whenever `F_prf` is a PRF, `G₁` is a PRG with
+stretch `m ↦ if m = 0 then 1 else 16 * m`, and `P₀` is a pseudorandom secret-key PRC with
+`P₀.codeLen κ = 16 * (κ + 1)`. -/
 theorem robCxPRC_isPseudorandom (P₀ : SecretKeyPRC)
     (F_prf : List Bool → List Bool → List Bool)
     (G₁ : List Bool → List Bool)
     (hPRF : PseudorandomFunction F_prf)
-    (hG₁ : PseudorandomGenerator G₁ (fun m => 16 * m))
+    (hG₁ : PseudorandomGenerator G₁ (fun m => if m = 0 then 1 else 16 * m))
     (hP₀Code : ∀ κ, P₀.codeLen κ = 16 * (κ + 1))
     (hP₀Pseudo : P₀.IsPseudorandom) :
     (robCxPRC P₀ F_prf G₁ hPRF hG₁ hP₀Code).IsPseudorandom := by

@@ -1,5 +1,7 @@
 # Monotone Convergence Theorems Equivalent to Markov's Principle
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of the constructive definitions, propositions, lemmas, corollaries, and separating counterexamples in **Douglas S. Bridges**, *Monotone convergence theorems equivalent to Markov's principle* (`arXiv:2606.08863`, submitted 2026-06-07).
 
 ## Formalization Notes
@@ -25,7 +27,7 @@ The only discrepancy noted occurs in an unnumbered prose remark illustrating Spe
 - **Title**: *Monotone convergence theorems equivalent to Markov's principle*
 - **Author(s)**: Douglas S. Bridges (Department of Mathematics & Statistics, University of Canterbury, Christchurch, New Zealand)
 - **Copyright**: Copyright © 2026 Douglas S. Bridges (retained under CC BY 4.0).
-- **Source**: [https://arxiv.org/abs/2606.08863](https://arxiv.org/abs/2606.08863) (`arXiv:2606.08863`, submitted 2026-06-07; arXiv math.LO)
+- **Source**: [https://arxiv.org/abs/2606.08863](https://arxiv.org/abs/2606.08863) (`arXiv:2606.08863v1`, submitted 2026-06-07; arXiv math.LO)
 - **Source Paper License**: Creative Commons Attribution 4.0 International ([CC BY 4.0](https://creativecommons.org/licenses/by/4.0/); legal code: [https://creativecommons.org/licenses/by/4.0/legalcode](https://creativecommons.org/licenses/by/4.0/legalcode))
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see [https://creativecommons.org/licenses/by/4.0/legalcode](https://creativecommons.org/licenses/by/4.0/legalcode)).
 - **Modifications / Adaptation Notice**: These Lean 4 modules (`Papers/arxiv_2606_08863.lean` and `Papers/arxiv_2606_08863/*.lean`) and companion `README.md` is an AI-generated mathematical formalization adapted from `arXiv:2606.08863`. No endorsement by or affiliation with the original authors or copyright holders is implied.

@@ -6,7 +6,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Nour-Eddine Fahssi, "The limits of Schur
-   multipliers in Pólya conversion problems for the $q$-permanent function", arXiv:2605.24349v1,
+   multipliers in Pólya conversion problems for the $q$-permanent function", arXiv:2605.24349v2,
    https://arxiv.org/abs/2605.24349v1. Original paper copyright (c) 2026 Nour-Eddine Fahssi,
    licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without
    warranties (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications:
@@ -26,7 +26,7 @@ import Mathlib.Analysis.SpecialFunctions.Trigonometric.Basic
 /-!
 # Mixed Pólya Low-Dimensional Counts, Sign-Matrix Invariants, and Zero Locus
 
-Continuation of Section 6 and Appendix A of `arXiv:2605.24349v1` inside
+Continuation of Section 6 and Appendix A of `arXiv:2605.24349v2` inside
 `namespace Papers.arxiv_2605_24349` under standard Lean axioms: low-dimensional component counts
 ($a_2 = 4, a_3 = 15, a_4 = 8$), Appendix A target-vector tables, unified derivative relation,
 Proposition 6.3, Table 2 spectra, trace coset non-invariance, Corollary 6.4, and Example 6.5.

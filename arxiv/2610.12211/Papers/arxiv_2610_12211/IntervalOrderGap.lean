@@ -20,7 +20,7 @@ import TauCeti.Probability.ProbabilityMassFunction.Finite
 # Constructive Dyadic Interval-Order Entropy Gap for Every Verification Budget
 
 Formalizes the constructive unbounded-gap and logarithmic-tightness counterpart to Proposition 5
-(`\label{prop:general}`, Appendix I `\label{app:calls}`) from `arXiv:2610.12211v1` strictly
+(Section 2.2, Appendix I) from `arXiv:2610.12211v1` strictly
 under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`):
 - Constructive dyadic interval-order comparability graphs `dyadicIntervalGraph m` ($I_{m+1}$ on
   $(m + 1) 2^m$ vertices) with explicit open-interval realization `dyadicInterval`.
@@ -583,10 +583,12 @@ theorem kornerEntropy_dyadicIntervalGraph_ge (m : ℕ) :
   have hsupp (v : DyadicVertex (m + 1)) : v ∈ q.support := by
     rw [PMF.mem_support_iff, PMF.uniformFintype_apply]
     simp
+  have ha_le_one (v : DyadicVertex (m + 1)) : a v ≤ 1 :=
+    PaperLib.SimpleGraph.le_one_of_mem_fractionalStableSetPolytope
+      (PaperLib.SimpleGraph.stableSetPolytope_subset_fractionalStableSetPolytope G ha_stab) v
   have hterm_nn (v : DyadicVertex (m + 1)) : 0 ≤ (q v).toReal * Real.logb 2 (1 / a v) :=
     mul_nonneg ENNReal.toReal_nonneg
-      (logb_two_nonneg_of_one_le ((one_le_div (hapos v (hsupp v))).mpr
-        (stableSetPolytope_le_one G ha_stab v)))
+      (logb_two_nonneg_of_one_le ((one_le_div (hapos v (hsupp v))).mpr (ha_le_one v)))
   have hpair (u : DyadicVertex m) :
       (2 : ℝ) ≤ Real.logb 2 (1 / a (.inl (false, u))) +
         Real.logb 2 (1 / a (.inl (true, u))) := by
@@ -612,7 +614,7 @@ theorem kornerEntropy_dyadicIntervalGraph_ge (m : ℕ) :
     rw [Fintype.sum_sum_type, Fintype.sum_prod_type, Fintype.sum_bool]
     have hfin_nn : 0 ≤ ∑ t : Fin (2 ^ (m + 1)), Real.logb 2 (1 / a (.inr t)) :=
       Finset.sum_nonneg fun t _ ↦ logb_two_nonneg_of_one_le
-        ((one_le_div (hapos _ (hsupp _))).mpr (stableSetPolytope_le_one G ha_stab _))
+        ((one_le_div (hapos _ (hsupp _))).mpr (ha_le_one _))
     have hpairs : 2 * (dyadicCard m : ℝ) ≤
         ∑ u : DyadicVertex m,
           (Real.logb 2 (1 / a (.inl (true, u))) + Real.logb 2 (1 / a (.inl (false, u)))) := by

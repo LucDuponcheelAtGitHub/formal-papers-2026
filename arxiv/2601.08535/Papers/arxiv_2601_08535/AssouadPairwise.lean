@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Haricharan Balasundaram, Andrew Thangaraj,
-   "Distribution Estimation with Side Information", arXiv:2601.08535 (v1),
+   "Distribution Estimation with Side Information", arXiv:2601.08535 (v2),
    https://arxiv.org/abs/2601.08535. Original paper copyright (c) 2026 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -16,7 +16,7 @@ public import Papers.arxiv_2601_08535.AssouadUniformBound
 
 Direct formalization of literal Lemma VI.3 (eqs. (36)–(37), lines
 417–429) of Haricharan Balasundaram and Andrew Thangaraj, *"Distribution Estimation with Side
-Information"* (`arXiv:2601.08535v1`), using only the literal pairwise Hamming separation condition
+Information"* (`arXiv:2601.08535v2`), using only the literal pairwise Hamming separation condition
 `∀ u v, ∀ a ∈ A, lam * (hammingDist u v : ℝ) ≤ L (θ u) a + L (θ v) a` for an arbitrary
 nonnegative loss `L` (without any coordinatewise loss decomposition `Lcoord`), together with its
 direct deduction of Theorem III.3 (eq. (16), lines 177–181). All

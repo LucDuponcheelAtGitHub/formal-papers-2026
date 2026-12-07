@@ -53,7 +53,7 @@ Algebraic and height foundations for Herbert Batte, Eric F. Bravo, and Florian L
 ## Source correspondence
 
 - `Cullen_and_Woodall_numbers_in_Padovan_and_Perrin_sequences.tex`
-  (§2.1, §2.3 `\label{def}`, §3.1, §4.1): characteristic polynomial $\phi(X)$, roots
+  (§2.1, §2.3 Definition 2.17, §3.1, §4.1): characteristic polynomial $\phi(X)$, roots
   $\alpha, \beta, \gamma$, Binet coefficients $c_x$, degree $[\mathbb{Q}(\alpha) : \mathbb{Q}] = 3$,
   and Weil heights $h(\alpha)$, $h(c_\alpha)$, and $h(m / c_\alpha)$.
 

@@ -70,7 +70,7 @@ on `TauCeti.CoordinateSpace 2`, `TauCeti.PDE.energyFormIntegral`, `NeuralNetwork
 ## Source correspondence
 
 From `MAIN.tex`:
-- `\label{eq:helmholtz}` (lines 364–409): `helmholtzDomain`, `helmholtzQ1`, `helmholtzQ2`,
+- Section 4.2, Eq. (4.2) (lines 364–409): `helmholtzDomain`, `helmholtzQ1`, `helmholtzQ2`,
   `paperHelmholtzParams`, `helmholtzGaussian`, `helmholtzKappa`, `helmholtzEta`, `helmholtzOp`,
   `IsHelmholtzClassicalSol`, `green_energy_identity_helmholtzDomain`,
   `helmholtz_energyFormIntegral_eq`, `helmholtz_coercivity_le`, `eqOn_of_isHelmholtzClassicalSol`,
@@ -79,11 +79,11 @@ From `MAIN.tex`:
   `paramCount_paperHelmholtzResNet`, `zeroPaperHelmholtzResNet`,
   `exists_reluResNet_paramCount_ne`, `helmholtzKappa_eq_one_of_amp_zero`, `q2BlindBump`,
   `exists_q2_sensor_fitting_ill_posed`.
-- `\label{tab:helm}` (lines 423–452): `helmholtzParamRelError`, `helmholtzSolRelError`,
+- Table 4.3 (lines 423–452): `helmholtzParamRelError`, `helmholtzSolRelError`,
   `helmholtzGridSolRelError`, `helmholtz_table43_comparisons`.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2602_23859
 
@@ -107,24 +107,25 @@ def helmholtzQ2 : Set (TauCeti.CoordinateSpace 2) :=
   {x | x 0 ∈ Set.Icc 0 Real.pi ∧ x 1 ∈ Set.Icc 0 Real.pi}
 
 lemma helmholtzDomain_def : helmholtzDomain = {x : TauCeti.CoordinateSpace 2 |
-    x 0 ∈ Set.Icc (-Real.pi) Real.pi ∧ x 1 ∈ Set.Icc (-Real.pi) Real.pi} := rfl
+    x 0 ∈ Set.Icc (-Real.pi) Real.pi ∧ x 1 ∈ Set.Icc (-Real.pi) Real.pi} := by rfl
 
 lemma helmholtzQ1_def : helmholtzQ1 = {x : TauCeti.CoordinateSpace 2 |
-    x 0 ∈ Set.Icc (-Real.pi / 2) Real.pi ∧ x 1 ∈ Set.Icc (-Real.pi / 2) Real.pi} := rfl
+    x 0 ∈ Set.Icc (-Real.pi / 2) Real.pi ∧ x 1 ∈ Set.Icc (-Real.pi / 2) Real.pi} := by rfl
 
 lemma helmholtzQ2_def : helmholtzQ2 = {x : TauCeti.CoordinateSpace 2 |
-    x 0 ∈ Set.Icc 0 Real.pi ∧ x 1 ∈ Set.Icc 0 Real.pi} := rfl
+    x 0 ∈ Set.Icc 0 Real.pi ∧ x 1 ∈ Set.Icc 0 Real.pi} := by rfl
 
-@[simp, grind =] lemma mem_helmholtzDomain_iff (x : TauCeti.CoordinateSpace 2) :
+@[grind =] lemma mem_helmholtzDomain_iff (x : TauCeti.CoordinateSpace 2) :
     x ∈ helmholtzDomain ↔
-      x 0 ∈ Set.Icc (-Real.pi) Real.pi ∧ x 1 ∈ Set.Icc (-Real.pi) Real.pi := Iff.rfl
+      x 0 ∈ Set.Icc (-Real.pi) Real.pi ∧ x 1 ∈ Set.Icc (-Real.pi) Real.pi := by exact Iff.rfl
 
-@[simp, grind =] lemma mem_helmholtzQ1_iff (x : TauCeti.CoordinateSpace 2) :
+@[grind =] lemma mem_helmholtzQ1_iff (x : TauCeti.CoordinateSpace 2) :
     x ∈ helmholtzQ1 ↔
-      x 0 ∈ Set.Icc (-Real.pi / 2) Real.pi ∧ x 1 ∈ Set.Icc (-Real.pi / 2) Real.pi := Iff.rfl
+      x 0 ∈ Set.Icc (-Real.pi / 2) Real.pi ∧ x 1 ∈ Set.Icc (-Real.pi / 2) Real.pi := by
+  exact Iff.rfl
 
-@[simp, grind =] lemma mem_helmholtzQ2_iff (x : TauCeti.CoordinateSpace 2) :
-    x ∈ helmholtzQ2 ↔ x 0 ∈ Set.Icc 0 Real.pi ∧ x 1 ∈ Set.Icc 0 Real.pi := Iff.rfl
+@[grind =] lemma mem_helmholtzQ2_iff (x : TauCeti.CoordinateSpace 2) :
+    x ∈ helmholtzQ2 ↔ x 0 ∈ Set.Icc 0 Real.pi ∧ x 1 ∈ Set.Icc 0 Real.pi := by exact Iff.rfl
 
 /-- Inclusion of `Q₂ = [0, π]²` into `Q₁ = [-π/2, π]²`. -/
 theorem helmholtzQ2_subset_helmholtzQ1 : helmholtzQ2 ⊆ helmholtzQ1 := fun _ hx ↦
@@ -197,10 +198,11 @@ theorem areaFraction_helmholtzQ2 :
   rw [volume_real_helmholtzQ2, volume_real_helmholtzDomain]; field_simp [Real.pi_ne_zero]
 
 /-- Ground-truth six-dimensional parameter vector `Λ† = (4, -1, -1, 1, 2, 1)`. -/
-def paperHelmholtzParams : EuclideanSpace ℝ (Fin 6) := WithLp.toLp 2 ![4, -1, -1, 1, 2, 1]
+@[expose] def paperHelmholtzParams : EuclideanSpace ℝ (Fin 6) :=
+  WithLp.toLp 2 ![4, -1, -1, 1, 2, 1]
 
 lemma paperHelmholtzParams_def :
-    paperHelmholtzParams = WithLp.toLp 2 ![4, -1, -1, 1, 2, 1] := rfl
+    paperHelmholtzParams = WithLp.toLp 2 ![4, -1, -1, 1, 2, 1] := by rfl
 
 /-- Exact squared Euclidean norm `‖Λ†‖₂² = 24` of `paperHelmholtzParams`. -/
 theorem norm_sq_paperHelmholtzParams : ‖paperHelmholtzParams‖ ^ 2 = 24 := by
@@ -220,32 +222,32 @@ noncomputable def helmholtzGaussian (α cx cy : ℝ) (x : TauCeti.CoordinateSpac
   α * Real.exp (-(x 0 - cx) ^ 2 - (x 1 - cy) ^ 2)
 
 lemma helmholtzGaussian_def (α cx cy : ℝ) (x : TauCeti.CoordinateSpace 2) :
-    helmholtzGaussian α cx cy x = α * Real.exp (-(x 0 - cx) ^ 2 - (x 1 - cy) ^ 2) := rfl
+    helmholtzGaussian α cx cy x = α * Real.exp (-(x 0 - cx) ^ 2 - (x 1 - cy) ^ 2) := by rfl
 
 @[simp, grind =] lemma helmholtzGaussian_apply (α cx cy : ℝ) (x : TauCeti.CoordinateSpace 2) :
-    helmholtzGaussian α cx cy x = α * Real.exp (-(x 0 - cx) ^ 2 - (x 1 - cy) ^ 2) := rfl
+    helmholtzGaussian α cx cy x = α * Real.exp (-(x 0 - cx) ^ 2 - (x 1 - cy) ^ 2) := by rfl
 
 /-- Diffusion coefficient `κ(x) = φ(x; α₁, c₁) + 1` parameterized by `Λ`. -/
 noncomputable def helmholtzKappa (Λ : EuclideanSpace ℝ (Fin 6))
     (x : TauCeti.CoordinateSpace 2) : ℝ := helmholtzGaussian (Λ 0) (Λ 1) (Λ 2) x + 1
 
 lemma helmholtzKappa_def (Λ : EuclideanSpace ℝ (Fin 6)) (x : TauCeti.CoordinateSpace 2) :
-    helmholtzKappa Λ x = helmholtzGaussian (Λ 0) (Λ 1) (Λ 2) x + 1 := rfl
+    helmholtzKappa Λ x = helmholtzGaussian (Λ 0) (Λ 1) (Λ 2) x + 1 := by rfl
 
 @[simp, grind =] lemma helmholtzKappa_apply (Λ : EuclideanSpace ℝ (Fin 6))
     (x : TauCeti.CoordinateSpace 2) :
-    helmholtzKappa Λ x = helmholtzGaussian (Λ 0) (Λ 1) (Λ 2) x + 1 := rfl
+    helmholtzKappa Λ x = helmholtzGaussian (Λ 0) (Λ 1) (Λ 2) x + 1 := by rfl
 
 /-- Wave-number coefficient `η(x) = φ(x; α₂, c₂) + 1` parameterized by `Λ`. -/
 noncomputable def helmholtzEta (Λ : EuclideanSpace ℝ (Fin 6))
     (x : TauCeti.CoordinateSpace 2) : ℝ := helmholtzGaussian (Λ 3) (Λ 4) (Λ 5) x + 1
 
 lemma helmholtzEta_def (Λ : EuclideanSpace ℝ (Fin 6)) (x : TauCeti.CoordinateSpace 2) :
-    helmholtzEta Λ x = helmholtzGaussian (Λ 3) (Λ 4) (Λ 5) x + 1 := rfl
+    helmholtzEta Λ x = helmholtzGaussian (Λ 3) (Λ 4) (Λ 5) x + 1 := by rfl
 
 @[simp, grind =] lemma helmholtzEta_apply (Λ : EuclideanSpace ℝ (Fin 6))
     (x : TauCeti.CoordinateSpace 2) :
-    helmholtzEta Λ x = helmholtzGaussian (Λ 3) (Λ 4) (Λ 5) x + 1 := rfl
+    helmholtzEta Λ x = helmholtzGaussian (Λ 3) (Λ 4) (Λ 5) x + 1 := by rfl
 
 /-- Smoothness (`C^n` for every `n : WithTop ℕ∞`) of `helmholtzGaussian`. -/
 theorem contDiff_helmholtzGaussian {n : WithTop ℕ∞} (α cx cy : ℝ) :
@@ -292,12 +294,12 @@ noncomputable def helmholtzOp (κ η u : TauCeti.CoordinateSpace 2 → ℝ)
 lemma helmholtzOp_def (κ η u : TauCeti.CoordinateSpace 2 → ℝ) (x : TauCeti.CoordinateSpace 2) :
     helmholtzOp κ η u x = -(TauCeti.coordinateDeriv [0] (fun y ↦ κ y *
       TauCeti.coordinateDeriv [0] u y) x + TauCeti.coordinateDeriv [1] (fun y ↦
-        κ y * TauCeti.coordinateDeriv [1] u y) x) + η x ^ 2 * u x := rfl
+        κ y * TauCeti.coordinateDeriv [1] u y) x) + η x ^ 2 * u x := by rfl
 
 @[simp, grind =] lemma helmholtzOp_apply (κ η u : TauCeti.CoordinateSpace 2 → ℝ)
     (x : TauCeti.CoordinateSpace 2) : helmholtzOp κ η u x = -(TauCeti.coordinateDeriv [0]
       (fun y ↦ κ y * TauCeti.coordinateDeriv [0] u y) x + TauCeti.coordinateDeriv [1] (fun y ↦
-        κ y * TauCeti.coordinateDeriv [1] u y) x) + η x ^ 2 * u x := rfl
+        κ y * TauCeti.coordinateDeriv [1] u y) x) + η x ^ 2 * u x := by rfl
 
 /-- Classical Dirichlet solution of `-∇ · (κ ∇ u) + η² u = f` on `helmholtzDomain`. -/
 structure IsHelmholtzClassicalSol (κ η f u : TauCeti.CoordinateSpace 2 → ℝ) : Prop where
@@ -824,10 +826,10 @@ noncomputable def helmholtzRefU (x : TauCeti.CoordinateSpace 2) : ℝ :=
   Real.sin (x 0) * Real.sin (x 1)
 
 lemma helmholtzRefU_def (x : TauCeti.CoordinateSpace 2) :
-    helmholtzRefU x = Real.sin (x 0) * Real.sin (x 1) := rfl
+    helmholtzRefU x = Real.sin (x 0) * Real.sin (x 1) := by rfl
 
 @[simp, grind =] lemma helmholtzRefU_apply (x : TauCeti.CoordinateSpace 2) :
-    helmholtzRefU x = Real.sin (x 0) * Real.sin (x 1) := rfl
+    helmholtzRefU x = Real.sin (x 0) * Real.sin (x 1) := by rfl
 
 /-- Exact manufactured forcing term `f(x)` for `helmholtzRefU` under parameters `Λ`. -/
 noncomputable def helmholtzRefF (Λ : EuclideanSpace ℝ (Fin 6))
@@ -842,7 +844,7 @@ lemma helmholtzRefF_def (Λ : EuclideanSpace ℝ (Fin 6)) (x : TauCeti.Coordinat
       (2 * helmholtzKappa Λ x + helmholtzEta Λ x ^ 2) * (Real.sin (x 0) * Real.sin (x 1)) +
         2 * helmholtzGaussian (Λ 0) (Λ 1) (Λ 2) x *
           ((x 0 - Λ 1) * Real.cos (x 0) * Real.sin (x 1) +
-            (x 1 - Λ 2) * Real.sin (x 0) * Real.cos (x 1)) := rfl
+            (x 1 - Λ 2) * Real.sin (x 0) * Real.cos (x 1)) := by rfl
 
 /-- Smoothness (`C^n` for every `n : WithTop ℕ∞`) of `helmholtzRefU`. -/
 theorem contDiff_helmholtzRefU {n : WithTop ℕ∞} : ContDiff ℝ n helmholtzRefU :=
@@ -1020,14 +1022,14 @@ lemma eval_def {dIn dHid dOut : ℕ} (R : ReluResNet dIn dHid dOut) (x : Fin dIn
     R.eval x = let h₀ := R.inLayer.eval x
       let h₁ := h₀ + NeuralNetwork.multidimAct NeuralNetwork.relu (R.resLayer₁.eval h₀)
       let h₂ := h₁ + NeuralNetwork.multidimAct NeuralNetwork.relu (R.resLayer₂.eval h₁)
-      R.outLayer.eval h₂ := rfl
+      R.outLayer.eval h₂ := by rfl
 
 /-- Euclidean scalar realization `TauCeti.CoordinateSpace dIn → ℝ` for `dOut = 1`. -/
 def evalEuclidScalar {dIn dHid : ℕ} (R : ReluResNet dIn dHid 1)
     (x : TauCeti.CoordinateSpace dIn) : ℝ := R.eval x.ofLp 0
 
 lemma evalEuclidScalar_def {dIn dHid : ℕ} (R : ReluResNet dIn dHid 1)
-    (x : TauCeti.CoordinateSpace dIn) : R.evalEuclidScalar x = R.eval x.ofLp 0 := rfl
+    (x : TauCeti.CoordinateSpace dIn) : R.evalEuclidScalar x = R.eval x.ofLp 0 := by rfl
 
 /-- Total scalar parameter count of a `ReluResNet`. -/
 def paramCount {dIn dHid dOut : ℕ} (R : ReluResNet dIn dHid dOut) : ℕ :=
@@ -1062,7 +1064,7 @@ theorem paramCount_paperHelmholtzResNet (R : PaperHelmholtzResNet) : R.paramCoun
   simp only [ReluResNet.paramCount_eq]
 
 /-- Zero-parameter instantiation of the paper's Helmholtz ResNet architecture `(2, 256, 1)`. -/
-def zeroPaperHelmholtzResNet : PaperHelmholtzResNet where
+@[expose] def zeroPaperHelmholtzResNet : PaperHelmholtzResNet where
   inLayer := ⟨0, 0⟩
   resLayer₁ := ⟨0, 0⟩
   resLayer₂ := ⟨0, 0⟩
@@ -1204,7 +1206,7 @@ noncomputable def q2BlindBump (c : ℝ) (x : TauCeti.CoordinateSpace 2) : ℝ :=
 
 lemma q2BlindBump_def (c : ℝ) (x : TauCeti.CoordinateSpace 2) :
     q2BlindBump c x =
-      if x 0 ≤ 0 ∧ x 1 ≤ 0 then c * Real.sin (x 0) ^ 3 * Real.sin (x 1) ^ 3 else 0 := rfl
+      if x 0 ≤ 0 ∧ x 1 ≤ 0 then c * Real.sin (x 0) ^ 3 * Real.sin (x 1) ^ 3 else 0 := by rfl
 
 private lemma q2BlindBump_eq_bump1D (c : ℝ) (x : TauCeti.CoordinateSpace 2) :
     q2BlindBump c x = c * bump1D (x 0) * bump1D (x 1) := by
@@ -1276,7 +1278,7 @@ noncomputable def helmholtzParamRelError (Λ Λref : EuclideanSpace ℝ (Fin 6))
   ‖Λ - Λref‖ / ‖Λref‖
 
 lemma helmholtzParamRelError_def (Λ Λref : EuclideanSpace ℝ (Fin 6)) :
-    helmholtzParamRelError Λ Λref = ‖Λ - Λref‖ / ‖Λref‖ := rfl
+    helmholtzParamRelError Λ Λref = ‖Λ - Λref‖ / ‖Λref‖ := by rfl
 
 lemma helmholtzParamRelError_nonneg (Λ Λref : EuclideanSpace ℝ (Fin 6)) :
     0 ≤ helmholtzParamRelError Λ Λref := div_nonneg (norm_nonneg _) (norm_nonneg _)
@@ -1293,7 +1295,7 @@ noncomputable def helmholtzSolRelError (u uRef : TauCeti.CoordinateSpace 2 → �
 
 lemma helmholtzSolRelError_def (u uRef : TauCeti.CoordinateSpace 2 → ℝ) :
     helmholtzSolRelError u uRef = Real.sqrt (∫ x in helmholtzDomain, (u x - uRef x) ^ 2) /
-      Real.sqrt (∫ x in helmholtzDomain, uRef x ^ 2) := rfl
+      Real.sqrt (∫ x in helmholtzDomain, uRef x ^ 2) := by rfl
 
 lemma helmholtzSolRelError_nonneg (u uRef : TauCeti.CoordinateSpace 2 → ℝ) :
     0 ≤ helmholtzSolRelError u uRef := div_nonneg (Real.sqrt_nonneg _) (Real.sqrt_nonneg _)
@@ -1312,7 +1314,7 @@ noncomputable def helmholtzGridSolRelError {ι : Type*} [Fintype ι]
 lemma helmholtzGridSolRelError_def {ι : Type*} [Fintype ι]
     (grid : ι → TauCeti.CoordinateSpace 2) (uRef u : TauCeti.CoordinateSpace 2 → ℝ) :
     helmholtzGridSolRelError grid uRef u =
-      NumericalAnalysis.relativeL2Error (uRef ∘ grid) (u ∘ grid) := rfl
+      NumericalAnalysis.relativeL2Error (uRef ∘ grid) (u ∘ grid) := by rfl
 
 lemma helmholtzGridSolRelError_nonneg {ι : Type*} [Fintype ι]
     (grid : ι → TauCeti.CoordinateSpace 2) (uRef u : TauCeti.CoordinateSpace 2 → ℝ) :

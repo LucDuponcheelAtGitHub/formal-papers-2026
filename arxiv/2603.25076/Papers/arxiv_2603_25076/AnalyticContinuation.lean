@@ -2,8 +2,8 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Artur Kawalec, "Analytical continuation of
-   prime zeta function for $\Re(s)>\frac{1}{2}$ assuming (RH)", arXiv:2603.25076,
-   https://arxiv.org/abs/2603.25076. Original paper copyright (c) 2026 the author(s), licensed
+   prime zeta function for $\Re(s)>\frac{1}{2}$ assuming (RH)", arXiv:2603.25076v2,
+   https://arxiv.org/abs/2603.25076v2. Original paper copyright (c) 2026 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
    statements and proofs translated and formalized in Lean 4; no endorsement by the original
@@ -21,12 +21,12 @@ import Mathlib.MeasureTheory.Integral.IntervalIntegral.FundThmCalculus
 import TauCeti.Analysis.SpecialFunctions.Integrals.MellinWeight
 
 /-!
-# Conditional Analytic Continuation of Prime Zeta (`arXiv:2603.25076`)
+# Conditional Analytic Continuation of Prime Zeta (`arXiv:2603.25076v2`)
 
 This module formalizes the conditional analytic continuation of the prime zeta function to the
 slit half-plane $\{s \in \mathbb{C} \mid \mathrm{Re}(s) > \frac{1}{2}\} \setminus (\frac{1}{2}, 1]$
 and Theorem 1 / Eq (3), (11), (12), (14), (15) from Sections 1–2 of Artur Kawalec, *Analytical
-continuation of prime zeta function for $\Re(s)>\frac{1}{2}$ assuming (RH)* (`arXiv:2603.25076`).
+continuation of prime zeta function for $\Re(s)>\frac{1}{2}$ assuming (RH)* (`arXiv:2603.25076v2`).
 
 All theorems in this module are proved under standard Lean axioms taking `hRH : RiemannHypothesis`
 explicitly where the Riemann Hypothesis is invoked.

@@ -20,7 +20,7 @@ import Mathlib.Data.Fin.Tuple.Sort
 /-!
 # Catalan and Exponential Upper Bounds for Stabilization Levels $|S_{n,k}|$
 
-Formalization of Section 6.2 (`Upper bound for |S_{n,k}|`) of `arXiv:2608.24476v1`:
+Formalization of Section 6.2 (`Upper bound for |S_{n,k}|`) of `arXiv:2608.24476v2`:
 
 1. **Sorted sequences and injectivity of $(\mathbf{sort}, \Theta)$** (`lem_injectivity`):
    defining `sortSeq σ := σ ∘ Tuple.sort σ`, any two sequences `σ, σ' : Fin n → α` over a

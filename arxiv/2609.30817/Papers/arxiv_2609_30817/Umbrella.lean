@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Rahul Chandelkar, Samrath Singh Chadha,
-   "Quadratic bounds for uncompletable words and matrix mortality", arXiv:2609.30817 (v1),
+   "Quadratic bounds for uncompletable words and matrix mortality", arXiv:2609.30817 (v2),
    https://arxiv.org/abs/2609.30817. Original paper copyright (c) 2026 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -73,11 +73,11 @@ public import Papers.arxiv_2609_30817.Statement
 public import Papers.arxiv_2609_30817.StoredCodeBridge
 
 /-!
-# Quadratic Bounds for Uncompletable Words and Matrix Mortality (`arXiv:2609.30817v1`)
+# Quadratic Bounds for Uncompletable Words and Matrix Mortality (`arXiv:2609.30817v2`)
 
 Complete formalization in Lean 4 of the mathematical results of Rahul Chandelkar and
 Samrath Singh Chadha, *"Quadratic bounds for uncompletable words and matrix mortality"*
-(`arXiv:2609.30817v1`), proved under standard Lean axioms (`propext`, `Classical.choice`,
+(`arXiv:2609.30817v2`), proved under standard Lean axioms (`propext`, `Classical.choice`,
 `Quot.sound`).
 
 ## Summary of formalized results
@@ -114,7 +114,7 @@ scope and not formalized.
 
 ## Source correspondence
 
-* `code-bounds-proof.tex` (`arXiv:2609.30817v1`).
+* `code-bounds-proof.tex` (`arXiv:2609.30817v2`).
 
 ## Formalization Notes
 

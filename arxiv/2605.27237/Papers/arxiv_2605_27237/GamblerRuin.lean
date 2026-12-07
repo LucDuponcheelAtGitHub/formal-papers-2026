@@ -82,7 +82,7 @@ the realization of the partial-sum monitoring process on arbitrary probability s
   `toReal_lintegral_hittingAfter_partialSums_sub_dummyBernoulli`.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2605_27237
 
@@ -202,7 +202,7 @@ theorem trinomialStepMeasure_def (qPos qNeg : ℝ) :
     trinomialStepMeasure qPos qNeg =
       ENNReal.ofReal qPos • Measure.dirac 1 +
         ENNReal.ofReal qNeg • Measure.dirac (-1) +
-        ENNReal.ofReal (1 - qPos - qNeg) • Measure.dirac 0 := (rfl)
+        ENNReal.ofReal (1 - qPos - qNeg) • Measure.dirac 0 := by rfl
 
 /-- `trinomialStepMeasure qPos qNeg` is a finite measure on `ℤ` for all real parameters. -/
 instance instIsFiniteMeasureTrinomialStepMeasure (qPos qNeg : ℝ) :
@@ -257,7 +257,7 @@ noncomputable def trinomialWalkKernel (qPos qNeg : ℝ) : Kernel ℤ ℤ :=
 
 /-- Unfolding equation for `trinomialWalkKernel`. -/
 theorem trinomialWalkKernel_def (qPos qNeg : ℝ) :
-    trinomialWalkKernel qPos qNeg = (trinomialStepMeasure qPos qNeg).additiveWalk := (rfl)
+    trinomialWalkKernel qPos qNeg = (trinomialStepMeasure qPos qNeg).additiveWalk := by rfl
 
 @[simp, grind =]
 theorem trinomialWalkKernel_apply_add_one (qPos qNeg : ℝ) (z : ℤ) :
@@ -721,7 +721,7 @@ noncomputable def berfLowerAbsorptionFormula (p h : ℝ) (H : ℕ) : ℝ :=
 /-- Unfolding equation for `berfLowerAbsorptionFormula`. -/
 theorem berfLowerAbsorptionFormula_def (p h : ℝ) (H : ℕ) :
     berfLowerAbsorptionFormula p h H =
-      (((1 - p) * h) / (p * (1 - h))) ^ H / (1 + (((1 - p) * h) / (p * (1 - h))) ^ H) := (rfl)
+      (((1 - p) * h) / (p * (1 - h))) ^ H / (1 + (((1 - p) * h) / (p * (1 - h))) ^ H) := by rfl
 
 /-- **Piecewise Gambler's Ruin identity for `berfLowerAbsorptionFormula`.** For `0 < p < 1`,
 `0 < h < 1`, and `0 < H`, setting `ρ = ((1 - p) * h) / (p * (1 - h))`, `ρ^H / (1 + ρ^H)` equals
@@ -804,7 +804,7 @@ theorem berfExpectedStoppingFormula_def (p h : ℝ) (H : ℕ) :
       else
         ((H : ℝ) / (p - h)) *
           (2 * ((1 - (((1 - p) * h) / (p * (1 - h))) ^ H) /
-            (1 - (((1 - p) * h) / (p * (1 - h))) ^ (2 * H))) - 1) := (rfl)
+            (1 - (((1 - p) * h) / (p * (1 - h))) ^ (2 * H))) - 1) := by rfl
 
 @[simp, grind =]
 theorem berfExpectedStoppingFormula_of_eq {p h : ℝ} (heq : p = h) (H : ℕ) :

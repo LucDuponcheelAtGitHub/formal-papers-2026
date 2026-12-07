@@ -17,7 +17,10 @@ public import PaperLib.LinearAlgebra.Matrix.GeneralizedInverse
 public import Mathlib.Algebra.Order.Star.Real
 public import Mathlib.LinearAlgebra.Basis.Defs
 
+import Mathlib.Analysis.Calculus.ContDiff.Basic
+import Mathlib.Analysis.Calculus.ContDiff.Operations
 import Mathlib.Analysis.Calculus.Deriv.Add
+import Mathlib.Analysis.Calculus.Deriv.Comp
 import Mathlib.Analysis.Calculus.Deriv.Mul
 
 /-!
@@ -41,36 +44,41 @@ linear/affine variation spaces, and explicit constraint coordinates.
   `section2_prop2_3`, and `section2_prop2_3_unique`.
 - **Geometric structure of displacements**: `section2_abvett_iff`, `section2_velJacobian_mul_pinv`,
   `section2_prop2_4`, `section2_lagrangianDerivMatrix_eq`,
-  `section2_matrix_transpositionalRule`, `section2_prop2_5`, `section2_remark_disjoint_affine`,
-  `section2_remark_llibre_implies_transpruleab`, and `section2_remark_llibre_comparison`.
+  `section2_matrix_transpositionalRule`, `section2_prop2_5`, `consistentDerivAffine`,
+  `section2_consistentDerivAffine_nonempty_and_direction`,
+  `section2_deriv_cetaev_mem_consistentDerivAffine`, `section2_remark_disjoint_affine`,
+  `section2_remark_disjoint_singleton_of_cetaev`, `section2_remark_llibre_implies_transpruleab`,
+  and `section2_remark_llibre_comparison`.
 - **Explicit constraints and partial commutation $(C_1)$**: `section2_explicit_transpruleab`,
   `section2_explicit_treabc1`, and `section2_prop2_6`.
 
 ## Source correspondence
 
-From `IMtransprid.tex` (`\section{The mathematical aspect}`):
-- `\subsection{Necessary conditions for commutation}` and `\label{derlagrsomma0}`:
+From `IMtransprid.tex` (`arXiv:2601.00032v1`, Section 2 *The mathematical aspect*):
+- Section 2.1 (*Necessary conditions for commutation*), Proposition 2.1, eq. (2.2):
   `section2_prop2_1_of_cetaev`, `section2_prop2_1_of_totalVar`,
   `section2_prop2_1_of_cetaev_totalVar`, `section2_remark_equiv_AB_under_commutation`,
   `section2_remark_totalVar_of_cetaev_of_commutation`,
   `section2_erratum_derlagrsomma0_without_commutation`,
   `section2_remark_velPartial_commutationError_eq_zero`, `section2_remark_nonconverse_of_prop2_1`.
-- `\subsection{The double assumption $(A)$ and $(B)$}`, `\label{zero2}`:
+- Section 2.2 (*The double assumption $(A)$ and $(B)$*), Propositions 2.2–2.3, eqs. (2.3)–(2.4):
   `section2_transpruleab`, `section2_prop2_2`, `section2_prop2_3`, `section2_prop2_3_unique`.
-- `\subsubsection{Geometric structure of displacements}`, `\label{diffA}`:
+- Section 2.2.1 (*Geometric structure of displacements*), Propositions 2.4–2.5, eqs. (2.5)–(2.10):
   `section2_abvett_iff`, `section2_velJacobian_mul_pinv`, `section2_prop2_4`,
   `section2_lagrangianDerivMatrix_eq`, `section2_matrix_transpositionalRule`, `section2_prop2_5`.
-- `\subsubsection{Remarks on Proposition 2.5}`, `\label{llibredq_rev}`:
-  `section2_remark_disjoint_affine`, `section2_remark_llibre_implies_transpruleab`,
-  `section2_remark_llibre_comparison`.
-- `\subsubsection{Explicit constraints and assumption $(C_1)$ (partial commutation)}`,
-  `\label{treabc1}`:
+- Section 2.2.2 (*Remarks on Proposition 2.5*), eq. (2.11):
+  `consistentDerivAffine`, `section2_consistentDerivAffine_nonempty_and_direction`,
+  `section2_deriv_cetaev_mem_consistentDerivAffine`, `section2_remark_disjoint_affine`,
+  `section2_remark_disjoint_singleton_of_cetaev`,
+  `section2_remark_llibre_implies_transpruleab`, `section2_remark_llibre_comparison`.
+- Section 2.2.3 (*Explicit constraints and assumption $(C_1)$*), Proposition 2.6,
+  eqs. (2.12)–(2.14):
   `section2_explicit_transpruleab`, `section2_explicit_treabc1`, `section2_prop2_6`.
 
 ## Formalization Notes
 
 - **Equivalence of $(A)$ and $(B)$ from $\sum_i \mathcal{D}_i g_\nu\,\delta q_i = 0$ alone**:
-  In the remark following the first proposition of Section 2 (`\label{derlagrsomma0}` in
+  In the remark following Proposition 2.1 (Section 2.1, eq. (2.2) of
   `arXiv:2601.00032v1`), it is stated that $\sum_{i=1}^n \mathcal{D}_i g_\nu\,\delta q_i = 0$
   alone implies $\delta^{(v)} g_\nu = \frac{d}{dt}(\delta^{(c)} g_\nu)$ via the transpositional
   rule, rendering $(A)$ and $(B)$ equivalent. Without the commutation relation $(C_0)$ (or
@@ -83,7 +91,7 @@ From `IMtransprid.tex` (`\section{The mathematical aspect}`):
   `section2_remark_totalVar_of_cetaev_of_commutation` state the valid implication under $(C_0)$.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2601_00032
 
@@ -248,6 +256,10 @@ $\delta\dot{q} \equiv (0, 1)$. -/
 theorem section2_erratum_derlagrsomma0_without_commutation :
     ∃ (g : Fin 1 → (Fin 2 → ℝ) → (Fin 2 → ℝ) → ℝ → ℝ)
       (q dq ddq : ℝ → Fin 2 → ℝ) (t : ℝ),
+      (∀ ν : Fin 1, ContDiff ℝ 2
+        (fun p : (Fin 2 → ℝ) × (Fin 2 → ℝ) × ℝ ↦ g ν p.1 p.2.1 p.2.2)) ∧
+      ContDiff ℝ 2 q ∧
+      ContDiff ℝ 1 dq ∧
       IsRegularConstraint g (q t) (deriv q t) t ∧
       (∀ s, g 0 (q s) (deriv q s) s = 0) ∧
       (∀ s, SatisfiesCetaev g q dq s) ∧
@@ -257,6 +269,10 @@ theorem section2_erratum_derlagrsomma0_without_commutation :
   let q : ℝ → Fin 2 → ℝ := fun _ ↦ 0
   let dq : ℝ → Fin 2 → ℝ := fun _ ↦ 0
   let ddq : ℝ → Fin 2 → ℝ := fun _ ↦ ![0, 1]
+  have hg_cd : ∀ ν : Fin 1, ContDiff ℝ 2
+      (fun p : (Fin 2 → ℝ) × (Fin 2 → ℝ) × ℝ ↦
+        coordOneVelConstraint ν p.1 p.2.1 p.2.2) := fun _ ↦
+    (contDiff_apply ℝ (fun _ : Fin 2 ↦ ℝ) 1).comp (contDiff_fst.comp contDiff_snd)
   have hconstr : ∀ s : ℝ, coordOneVelConstraint 0 (q s) (deriv q s) s = 0 := fun s ↦ by
     have hdq0 : deriv q s = 0 := by
       change deriv (fun _ : ℝ ↦ (0 : Fin 2 → ℝ)) s = 0
@@ -290,6 +306,7 @@ theorem section2_erratum_derlagrsomma0_without_commutation :
     rw [htot_val] at h0
     norm_num at h0
   exact ⟨coordOneVelConstraint, q, dq, ddq, 0,
+    hg_cd, contDiff_const, contDiff_const,
     isRegularConstraint_coordOneVelConstraint (q 0) (deriv q 0) 0,
     hconstr, hcet, hsum, hne, hntot⟩
 
@@ -329,6 +346,11 @@ theorem section2_remark_nonconverse_of_prop2_1 :
         velPartial i (g ν) (q t) (deriv q t) t * (ddq t i - deriv (fun s ↦ dq s i) t) = 0) ∧
     ∃ (g : Fin 1 → (Fin 2 → ℝ) → (Fin 2 → ℝ) → ℝ → ℝ)
       (q dq ddq : ℝ → Fin 2 → ℝ) (t : ℝ),
+      (∀ ν : Fin 1, ContDiffAt ℝ 2
+        (fun p : (Fin 2 → ℝ) × (Fin 2 → ℝ) × ℝ ↦ g ν p.1 p.2.1 p.2.2) (q t, deriv q t, t)) ∧
+      DifferentiableAt ℝ q t ∧
+      DifferentiableAt ℝ (deriv q) t ∧
+      DifferentiableAt ℝ dq t ∧
       IsRegularConstraint g (q t) (deriv q t) t ∧
       (∀ s, g 0 (q s) (deriv q s) s = 0) ∧
       (∀ s, SatisfiesCetaev g q dq s) ∧
@@ -342,6 +364,13 @@ theorem section2_remark_nonconverse_of_prop2_1 :
   let q : ℝ → Fin 2 → ℝ := fun _ ↦ 0
   let dq : ℝ → Fin 2 → ℝ := fun _ ↦ ![1, 0]
   let ddq : ℝ → Fin 2 → ℝ := fun _ ↦ ![2, 0]
+  have hg_cd : ∀ ν : Fin 1, ContDiffAt ℝ 2
+      (fun p : (Fin 2 → ℝ) × (Fin 2 → ℝ) × ℝ ↦ coordOneVelConstraint ν p.1 p.2.1 p.2.2)
+      (q 0, deriv q 0, 0) := fun _ ↦
+    ((contDiff_apply ℝ (fun _ : Fin 2 ↦ ℝ) 1).comp (contDiff_fst.comp contDiff_snd)).contDiffAt
+  have hdq_q : DifferentiableAt ℝ (deriv q) 0 := by
+    rw [show deriv q = 0 from funext fun s ↦ deriv_const s _]
+    exact differentiableAt_const _
   have hconstr : ∀ s : ℝ, coordOneVelConstraint 0 (q s) (deriv q s) s = 0 := fun s ↦ by
     have hdq0 : deriv q s = 0 := by
       change deriv (fun _ : ℝ ↦ (0 : Fin 2 → ℝ)) s = 0
@@ -381,6 +410,7 @@ theorem section2_remark_nonconverse_of_prop2_1 :
     rw [hdq0, deriv_const] at h0
     norm_num [ddq] at h0
   exact ⟨coordOneVelConstraint, q, dq, ddq, 0,
+    hg_cd, differentiableAt_const _, hdq_q, differentiableAt_const _,
     isRegularConstraint_coordOneVelConstraint (q 0) (deriv q 0) 0,
     hconstr, hcet, htot, hsum, herr, hncomm⟩
 
@@ -602,9 +632,152 @@ theorem section2_prop2_5
    commutationError_mem_cetaevSubspace hg hq hdq_q hdq hcetaev htot,
    deriv_cetaev_mem_consistentVelAffine hg hq hdq_q hdq hcetaev⟩
 
-/-- When $(A)$ holds on a neighborhood of `t` and $D *ᵥ \delta q(t) \neq 0$, the consistent
-velocity-variation affine subspace and $\{\frac{d}{dt}\delta q(t)\}$ are disjoint. -/
+/-- The affine subspace of velocity-derivative vectors $u \in \mathbb{R}^n$ satisfying the
+time-differentiated Četaev consistency equation
+$\dot{B}(q, t)\,\delta q + B(q, \dot{q}, t)\,u = 0$ (equivalently $B\,u = -\dot{B}\,\delta q$). -/
+noncomputable def consistentDerivAffine
+    (g : Fin κ → (Fin n → ℝ) → (Fin n → ℝ) → ℝ → ℝ)
+    (q : ℝ → Fin n → ℝ) (t : ℝ) (dq : Fin n → ℝ) : AffineSubspace ℝ (Fin n → ℝ) where
+  carrier := {u : Fin n → ℝ |
+    (Matrix.of fun ν i ↦ deriv (fun s ↦ velJacobian g (q s) (deriv q s) s ν i) t).mulVec dq +
+      (velJacobian g (q t) (deriv q t) t).mulVec u = 0}
+  smul_vsub_vadd_mem' c u₁ u₂ u₃ hu₁ hu₂ hu₃ := by
+    change (Matrix.of fun ν i ↦
+        deriv (fun s ↦ velJacobian g (q s) (deriv q s) s ν i) t).mulVec dq +
+      (velJacobian g (q t) (deriv q t) t).mulVec (c • (u₁ - u₂) + u₃) = 0
+    rw [Matrix.mulVec_add, Matrix.mulVec_smul, Matrix.mulVec_sub]
+    have hu₁' : (Matrix.of fun ν i ↦
+        deriv (fun s ↦ velJacobian g (q s) (deriv q s) s ν i) t).mulVec dq +
+      (velJacobian g (q t) (deriv q t) t).mulVec u₁ = 0 := hu₁
+    have hu₂' : (Matrix.of fun ν i ↦
+        deriv (fun s ↦ velJacobian g (q s) (deriv q s) s ν i) t).mulVec dq +
+      (velJacobian g (q t) (deriv q t) t).mulVec u₂ = 0 := hu₂
+    have h12 : (velJacobian g (q t) (deriv q t) t).mulVec u₁ -
+        (velJacobian g (q t) (deriv q t) t).mulVec u₂ = 0 := by
+      calc (velJacobian g (q t) (deriv q t) t).mulVec u₁ -
+            (velJacobian g (q t) (deriv q t) t).mulVec u₂
+          = ((Matrix.of fun ν i ↦
+                deriv (fun s ↦ velJacobian g (q s) (deriv q s) s ν i) t).mulVec dq +
+              (velJacobian g (q t) (deriv q t) t).mulVec u₁) -
+            ((Matrix.of fun ν i ↦
+                deriv (fun s ↦ velJacobian g (q s) (deriv q s) s ν i) t).mulVec dq +
+              (velJacobian g (q t) (deriv q t) t).mulVec u₂) := by abel
+        _ = 0 - 0 := by rw [hu₁', hu₂']
+        _ = 0 := sub_zero 0
+    rw [h12, smul_zero, zero_add]
+    exact hu₃
+
+theorem consistentDerivAffine_def
+    (g : Fin κ → (Fin n → ℝ) → (Fin n → ℝ) → ℝ → ℝ)
+    (q : ℝ → Fin n → ℝ) (t : ℝ) (dq : Fin n → ℝ) :
+    (consistentDerivAffine g q t dq : Set (Fin n → ℝ)) =
+      {u : Fin n → ℝ |
+        (Matrix.of fun ν i ↦ deriv (fun s ↦ velJacobian g (q s) (deriv q s) s ν i) t).mulVec dq +
+          (velJacobian g (q t) (deriv q t) t).mulVec u = 0} := by rfl
+
+@[simp, grind =] theorem mem_consistentDerivAffine_iff
+    (g : Fin κ → (Fin n → ℝ) → (Fin n → ℝ) → ℝ → ℝ)
+    (q : ℝ → Fin n → ℝ) (t : ℝ) (dq u : Fin n → ℝ) :
+    u ∈ consistentDerivAffine g q t dq ↔
+      (Matrix.of fun ν i ↦ deriv (fun s ↦ velJacobian g (q s) (deriv q s) s ν i) t).mulVec dq +
+        (velJacobian g (q t) (deriv q t) t).mulVec u = 0 := by rfl
+
+/-- Under `IsRegularConstraint`, `consistentDerivAffine` is nonempty and parallel to
+`consistentVelAffine`, sharing the same direction subspace `cetaevSubspace`. -/
+theorem section2_consistentDerivAffine_nonempty_and_direction
+    {g : Fin κ → (Fin n → ℝ) → (Fin n → ℝ) → ℝ → ℝ} {q : ℝ → Fin n → ℝ} {t : ℝ}
+    (hreg : IsRegularConstraint g (q t) (deriv q t) t) (dq : Fin n → ℝ) :
+    (consistentDerivAffine g q t dq : Set (Fin n → ℝ)).Nonempty ∧
+      (consistentDerivAffine g q t dq).direction = cetaevSubspace g (q t) (deriv q t) t := by
+  let B := velJacobian g (q t) (deriv q t) t
+  let Bdot : Matrix (Fin κ) (Fin n) ℝ :=
+    Matrix.of fun ν i ↦ deriv (fun s ↦ velJacobian g (q s) (deriv q s) s ν i) t
+  have hB : B * B.pinv = 1 := section2_velJacobian_mul_pinv hreg
+  have hne : (consistentDerivAffine g q t dq : Set (Fin n → ℝ)).Nonempty := by
+    refine ⟨-(B.pinv * Bdot).mulVec dq, ?_⟩
+    rw [SetLike.mem_coe, mem_consistentDerivAffine_iff]
+    change Bdot.mulVec dq + B.mulVec (-(B.pinv * Bdot).mulVec dq) = 0
+    rw [Matrix.mulVec_neg, Matrix.mulVec_mulVec, ← Matrix.mul_assoc, hB, Matrix.one_mul,
+      add_neg_cancel]
+  refine ⟨hne, ?_⟩
+  obtain ⟨u₀, hu₀⟩ := hne
+  ext w
+  rw [← AffineSubspace.vadd_mem_iff_mem_direction w hu₀, vadd_eq_add,
+    mem_consistentDerivAffine_iff, mem_cetaevSubspace_iff, Matrix.mulVec_add]
+  have hu₀' : Bdot.mulVec dq + B.mulVec u₀ = 0 := hu₀
+  change Bdot.mulVec dq + (B.mulVec w + B.mulVec u₀) = 0 ↔ B.mulVec w = 0
+  rw [add_left_comm, hu₀', add_zero]
+
+/-- Along a Četaev variation field `dq` on a neighborhood of `t`, `deriv dq t` lies in
+`consistentDerivAffine g q t (dq t)`. -/
+theorem section2_deriv_cetaev_mem_consistentDerivAffine
+    {g : Fin κ → (Fin n → ℝ) → (Fin n → ℝ) → ℝ → ℝ} {q dq : ℝ → Fin n → ℝ} {t : ℝ}
+    (hg : ∀ ν : Fin κ, ContDiffAt ℝ 2
+      (fun p : (Fin n → ℝ) × (Fin n → ℝ) × ℝ ↦ g ν p.1 p.2.1 p.2.2) (q t, deriv q t, t))
+    (hq : DifferentiableAt ℝ q t) (hdq_q : DifferentiableAt ℝ (deriv q) t)
+    (hdq : DifferentiableAt ℝ dq t) (hcetaev : ∀ᶠ s in 𝓝 t, SatisfiesCetaev g q dq s) :
+    deriv dq t ∈ consistentDerivAffine g q t (dq t) := by
+  rw [mem_consistentDerivAffine_iff]
+  ext ν
+  simp only [Pi.add_apply, Pi.zero_apply, Matrix.mulVec, dotProduct, Matrix.of_apply]
+  have h0 : deriv (fun s ↦ cetaevVar (g ν) q dq s) t = 0 := deriv_cetaevVar_eq_zero hcetaev ν
+  have hfun : (fun s ↦ cetaevVar (g ν) q dq s) =
+      fun s ↦ ∑ i : Fin n, velPartial i (g ν) (q s) (deriv q s) s * dq s i := by
+    ext s
+    rw [cetaevVar_apply]
+  have hderiv_sum :
+      deriv (fun s ↦ ∑ i : Fin n, velPartial i (g ν) (q s) (deriv q s) s * dq s i) t =
+        ∑ i : Fin n,
+          (deriv (fun s ↦ velPartial i (g ν) (q s) (deriv q s) s) t * dq t i +
+            velPartial i (g ν) (q t) (deriv q t) t * deriv (fun s ↦ dq s i) t) := by
+    have hsum_hasDeriv : HasDerivAt
+        (fun s ↦ ∑ i : Fin n, velPartial i (g ν) (q s) (deriv q s) s * dq s i)
+        (∑ i : Fin n,
+          (deriv (fun s ↦ velPartial i (g ν) (q s) (deriv q s) s) t * dq t i +
+            velPartial i (g ν) (q t) (deriv q t) t * deriv (fun s ↦ dq s i) t)) t := by
+      simpa only [Pi.mul_apply] using HasDerivAt.fun_sum (u := Finset.univ) (fun i _ ↦
+        (differentiableAt_velPartial_along i (hg ν) hq hdq_q).hasDerivAt.mul
+          (differentiableAt_pi.mp hdq i).hasDerivAt)
+    exact hsum_hasDeriv.deriv
+  rw [hfun, hderiv_sum, Finset.sum_add_distrib] at h0
+  refine Eq.trans ?_ h0
+  simp only [velJacobian_apply]
+  congr 1
+  refine Finset.sum_congr rfl fun i _ ↦ ?_
+  have hdqi : deriv (fun s ↦ dq s i) t = deriv dq t i :=
+    ((hasFDerivAt_apply (𝕜 := ℝ) i (dq t)).comp_hasDerivAt t hdq.hasDerivAt).deriv
+  rw [hdqi]
+
+/-- When $D *ᵥ \delta q \neq 0$, the consistent velocity-variation affine subspace
+$\{u \mid B\,u = -A\,\delta q\}$ (`consistentVelAffine`) and the time-differentiated Četaev
+affine subspace $\{u \mid B\,u = -\dot{B}\,\delta q\}$ (`consistentDerivAffine`) are disjoint. -/
 theorem section2_remark_disjoint_affine
+    {g : Fin κ → (Fin n → ℝ) → (Fin n → ℝ) → ℝ → ℝ} {q : ℝ → Fin n → ℝ} {t : ℝ}
+    (dq : Fin n → ℝ)
+    (hD : (lagrangianDerivMatrix g q t).mulVec dq ≠ 0) :
+    Disjoint (consistentVelAffine g (q t) (deriv q t) t dq : Set (Fin n → ℝ))
+      (consistentDerivAffine g q t dq : Set (Fin n → ℝ)) := by
+  rw [Set.disjoint_left]
+  intro u hu1 hu2
+  rw [SetLike.mem_coe, mem_consistentVelAffine_iff] at hu1
+  rw [SetLike.mem_coe, mem_consistentDerivAffine_iff] at hu2
+  apply hD
+  rw [section2_lagrangianDerivMatrix_eq, Matrix.sub_mulVec]
+  have hu1' : (velJacobian g (q t) (deriv q t) t).mulVec u =
+      -(posJacobian g (q t) (deriv q t) t).mulVec dq := eq_neg_of_add_eq_zero_right hu1
+  have hu2' : (velJacobian g (q t) (deriv q t) t).mulVec u =
+      -(Matrix.of fun ν i ↦
+        deriv (fun s ↦ velJacobian g (q s) (deriv q s) s ν i) t).mulVec dq :=
+    eq_neg_of_add_eq_zero_right hu2
+  have heq : (Matrix.of fun ν i ↦
+        deriv (fun s ↦ velJacobian g (q s) (deriv q s) s ν i) t).mulVec dq =
+      (posJacobian g (q t) (deriv q t) t).mulVec dq :=
+    neg_inj.mp (hu2'.symm.trans hu1')
+  rw [heq, sub_self]
+
+/-- Corollary: when $(A)$ holds on a neighborhood of `t` and $D *ᵥ \delta q(t) \neq 0$, the
+consistent velocity-variation affine subspace and $\{\frac{d}{dt}\delta q(t)\}$ are disjoint. -/
+theorem section2_remark_disjoint_singleton_of_cetaev
     {g : Fin κ → (Fin n → ℝ) → (Fin n → ℝ) → ℝ → ℝ} {q dq : ℝ → Fin n → ℝ} {t : ℝ}
     (hg : ∀ ν : Fin κ, ContDiffAt ℝ 2
       (fun p : (Fin n → ℝ) × (Fin n → ℝ) × ℝ ↦ g ν p.1 p.2.1 p.2.2) (q t, deriv q t, t))
@@ -612,9 +785,11 @@ theorem section2_remark_disjoint_affine
     (hdq : DifferentiableAt ℝ dq t) (hcetaev : ∀ᶠ s in 𝓝 t, SatisfiesCetaev g q dq s)
     (hD : (lagrangianDerivMatrix g q t).mulVec (dq t) ≠ 0) :
     Disjoint (consistentVelAffine g (q t) (deriv q t) t (dq t) : Set (Fin n → ℝ))
-      {deriv dq t} :=
-  disjoint_consistentVelAffine_of_lagrangianDerivMatrix_mulVec_ne_zero
-    hg hq hdq_q hdq hcetaev hD
+      {deriv dq t} := by
+  have hmem : deriv dq t ∈ (consistentDerivAffine g q t (dq t) : Set (Fin n → ℝ)) :=
+    section2_deriv_cetaev_mem_consistentDerivAffine hg hq hdq_q hdq hcetaev
+  exact (section2_remark_disjoint_affine (dq t) hD).mono_right
+    (Set.singleton_subset_iff.mpr hmem)
 
 /-- Under transpositional matrix relation $(C)$ and the operative assumption
 $\mathcal{D}_i g_\nu - \sum_j W_{ji}\,\partial_{\dot{q}_j} g_\nu = 0$, the reduced transpositional
@@ -719,6 +894,11 @@ theorem section2_remark_llibre_comparison :
           ∑ i : Fin n, lagrangianDeriv i (g ν) q t * dq t i) ∧
     ∃ (g : Fin 1 → (Fin 2 → ℝ) → (Fin 2 → ℝ) → ℝ → ℝ)
       (W : Matrix (Fin 2) (Fin 2) ℝ) (q dq ddq : ℝ → Fin 2 → ℝ) (t : ℝ),
+      (∀ ν : Fin 1, ContDiffAt ℝ 2
+        (fun p : (Fin 2 → ℝ) × (Fin 2 → ℝ) × ℝ ↦ g ν p.1 p.2.1 p.2.2) (q t, deriv q t, t)) ∧
+      DifferentiableAt ℝ q t ∧
+      DifferentiableAt ℝ (deriv q) t ∧
+      DifferentiableAt ℝ dq t ∧
       IsRegularConstraint g (q t) (deriv q t) t ∧
       (∀ s, g 0 (q s) (deriv q s) s = 0) ∧
       dq t ≠ 0 ∧
@@ -736,6 +916,14 @@ theorem section2_remark_llibre_comparison :
   let dq : ℝ → Fin 2 → ℝ := fun _ ↦ ![0, 1]
   let ddq : ℝ → Fin 2 → ℝ := fun _ ↦ ![1, 0]
   let W : Matrix (Fin 2) (Fin 2) ℝ := Matrix.of fun i _ ↦ if i = 0 then (1 : ℝ) else 0
+  have hg_cd : ∀ ν : Fin 1, ContDiffAt ℝ 2
+      (fun p : (Fin 2 → ℝ) × (Fin 2 → ℝ) × ℝ ↦ linearPosVelConstraint ν p.1 p.2.1 p.2.2)
+      (q 0, deriv q 0, 0) := fun _ ↦
+    (((contDiff_apply ℝ (fun _ : Fin 2 ↦ ℝ) 0).comp (contDiff_fst.comp contDiff_snd)).sub
+      ((contDiff_apply ℝ (fun _ : Fin 2 ↦ ℝ) 1).comp contDiff_fst)).contDiffAt
+  have hdq_q : DifferentiableAt ℝ (deriv q) 0 := by
+    rw [show deriv q = 0 from funext fun s ↦ deriv_const s _]
+    exact differentiableAt_const _
   have hreg : IsRegularConstraint linearPosVelConstraint (q 0) (deriv q 0) 0 := by
     rw [isRegularConstraint_iff]
     refine le_antisymm
@@ -802,6 +990,7 @@ theorem section2_remark_llibre_comparison :
       velPartial_linearPosVelConstraint, velPartial_linearPosVelConstraint] at h00
     norm_num [W] at h00
   exact ⟨linearPosVelConstraint, W, q, dq, ddq, 0,
+    hg_cd, differentiableAt_const _, hdq_q, differentiableAt_const _,
     hreg, hconstr, hdq_ne, hcet, htot, hW, hpair, hnop⟩
 
 end DisplacementGeometry

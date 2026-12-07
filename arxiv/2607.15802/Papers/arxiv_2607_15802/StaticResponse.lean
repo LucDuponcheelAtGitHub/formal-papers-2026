@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Alexander Zuyev, Julia Kalosha, "Analytical
-   and Reduced-Order Modeling of a Timoshenko Beam with Point Actuation", arXiv:2607.15802,
+   and Reduced-Order Modeling of a Timoshenko Beam with Point Actuation", arXiv:2607.15802v1,
    https://arxiv.org/abs/2607.15802. Original paper copyright (c) 2026 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -23,7 +23,7 @@ import Mathlib.Tactic.Positivity
 
 Formalization of the static case `s = 0` in Subsection 2.2 (`Preprint.tex:327-346`) of
 Alexander Zuyev and Julia Kalosha, *Analytical and Reduced-Order Modeling of a Timoshenko Beam
-with Point Actuation* (`arXiv:2607.15802`, `Preprint.tex`).
+with Point Actuation* (`arXiv:2607.15802v1`, `Preprint.tex`).
 
 ## Main declarations
 
@@ -65,6 +65,15 @@ noncomputable def staticTransitionMatrix (P : TimoshenkoBeamParams) (x : ℝ) :
     ![0, 1 + b * xc ^ 2 / 2, -(b * xc ^ 2 / 2), xc],
     ![0, b * xc ^ 2 / 2, 1 - b * xc ^ 2 / 2, xc],
     ![0, b * xc, -(b * xc), 1]]
+
+theorem staticTransitionMatrix_def (P : TimoshenkoBeamParams) (x : ℝ) :
+    staticTransitionMatrix P x =
+      ![![1, (x : ℂ) + coeffB P * (x : ℂ) ^ 3 / 6,
+          -(coeffB P * (x : ℂ) ^ 3 / 6), (x : ℂ) ^ 2 / 2],
+        ![0, 1 + coeffB P * (x : ℂ) ^ 2 / 2, -(coeffB P * (x : ℂ) ^ 2 / 2), (x : ℂ)],
+        ![0, coeffB P * (x : ℂ) ^ 2 / 2, 1 - coeffB P * (x : ℂ) ^ 2 / 2, (x : ℂ)],
+        ![0, coeffB P * (x : ℂ), -(coeffB P * (x : ℂ)), 1]] :=
+  (by unfold staticTransitionMatrix; rfl : staticTransitionMatrix P x = _)
 
 /-- At `s = 0`, the matrix `x \mathcal{A}(0)` is nilpotent of index `4` (`Preprint.tex:327`). -/
 theorem smul_systemMatrix_zero_pow_four (P : TimoshenkoBeamParams) (x : ℝ) :

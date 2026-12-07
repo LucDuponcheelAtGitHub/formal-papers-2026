@@ -3,11 +3,12 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Christian Rosenke, Mark Scheibner,
    "Fanciful Figurines flip Free Flood-It -- Polynomial-Time Miniature Painting on Co-gem-free
-   Graphs", arXiv:2602.00690, https://arxiv.org/abs/2602.00690. Original paper copyright (c)
-   2026 the author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/),
-   provided without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
-   Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
-   endorsement by the original authors is implied. See README.md.
+   Graphs", arXiv:2602.00690 (v1), https://arxiv.org/abs/2602.00690. Original paper copyright
+   (c) 2026 the author(s), licensed under CC BY 4.0
+   (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
+   https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
+   statements and proofs translated and formalized in Lean 4; no endorsement by the original
+   authors is implied. See README.md.
 -/
 
 public import CslibFrontier.Computability.Complexity.Reduction
@@ -18,7 +19,7 @@ import Papers.arxiv_2602_00690.Equivalence
 import Papers.arxiv_2602_00690.HardnessCoCompDefs
 
 /-!
-# `NP`-Completeness on Co-comparability and AT-Free Graphs (`arXiv:2602.00690`, Corollary 7)
+# `NP`-Completeness on Co-comparability and AT-Free Graphs (`arXiv:2602.00690v1`, Corollary 7)
 
 This module proves unconditionally under standard Lean axioms that **Miniature Painting** is
 `NP`-complete both on co-comparability graphs (`IsCoComparabilityGraph`) and on AT-free graphs

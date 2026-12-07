@@ -473,6 +473,15 @@ theorem nondimIOperator_apply (ε R₀ m w : ℝ) (b K : ℝ → ℝ) (N S : ℝ
       ε ^ 2 * i_xx x t + nondimG1 R₀ m w b K N S i r x t * i x t := by
   rfl
 
+/-- The disease-free state `(N₀, 0, 0)` with `N₀ * b(N₀) = μ * N₀` solves `IsDimSIRSolution`. -/
+theorem isDimSIRSolution_dfe {D μ ν ω N₀ : ℝ} {b β K : ℝ → ℝ}
+    (hb : N₀ * b N₀ = μ * N₀) :
+    IsDimSIRSolution D μ ν ω b β K (fun _ ↦ N₀) (fun _ _ ↦ 0) (fun _ _ ↦ 0)
+      (fun _ ↦ 0) (fun _ _ ↦ 0) (fun _ _ ↦ 0) (fun _ _ ↦ 0) (fun _ _ ↦ 0) := by
+  rw [isDimSIRSolution_iff]; intro t
+  refine ⟨hasDerivAt_const t N₀, by simp [hb], fun x ↦ ⟨hasDerivAt_const t 0,
+    hasDerivAt_const x 0, hasDerivAt_const x 0, hasDerivAt_const t 0, by simp, by simp⟩⟩
+
 /-- The disease-free state `(N₀, 1, 0, 0)` with `b(N₀) = m` solves `IsNonDimSIRSolution`. -/
 theorem isNonDimSIRSolution_dfe {ε R₀ m w N₀ : ℝ} {b K : ℝ → ℝ} (hb : b N₀ = m) :
     IsNonDimSIRSolution ε R₀ m w b K (fun _ ↦ N₀) (fun _ ↦ 1) (fun _ _ ↦ 0) (fun _ _ ↦ 0)
@@ -1202,6 +1211,29 @@ theorem pulseG1_deriv_zero_bounds {R₀ : ℝ} {K K' r_e : ℝ → ℝ}
     hr_int.integrableOn measurableSet_Iio fun v hv ↦
     mul_le_of_le_one_left (hr_pos v).le (hK'_le_one (0 - v) (sub_pos.mpr hv))).trans
     (setIntegral_le_integral hr_int (Filter.Eventually.of_forall fun v ↦ (hr_pos v).le))
+
+/-- Direct derivative form of `pulseG1_deriv_zero_bounds`: `0 < deriv (pulseG1 R₀ S_e K r_e) 0`
+and `deriv (pulseG1 R₀ S_e K r_e) 0 ≤ R₀ * ∫ v, r_e v` when `K` is bounded (`0 ≤ K ≤ 1`) and
+`K'(z) ≤ 1` for `z > 0`. -/
+theorem deriv_pulseG1_zero_bounds {R₀ S_e : ℝ} {K K' r_e : ℝ → ℝ}
+    (hR₀ : 0 < R₀) (hK_nonpos : ∀ z ≤ 0, K z = 0) (hK_cont : Continuous K)
+    (hK_pos : ∀ z > 0, 0 < K z) (hK_le_one : ∀ z, K z ≤ 1) (hK_mono : Monotone K)
+    (hK_deriv : ∀ z > 0, HasDerivAt K (K' z) z) (hK'_le_one : ∀ z > 0, K' z ≤ 1)
+    (hr_pos : ∀ v, 0 < r_e v) (hr_int : Integrable r_e) :
+    0 < deriv (pulseG1 R₀ S_e K r_e) 0 ∧
+      deriv (pulseG1 R₀ S_e K r_e) 0 ≤ R₀ * (∫ v, r_e v) := by
+  have hK_bdd : ∀ z, ‖K z‖ ≤ 1 := fun z ↦ by
+    rw [Real.norm_of_nonneg (by
+      rcases le_or_gt z 0 with hz | hz
+      · rw [hK_nonpos z hz]
+      · exact (hK_pos z hz).le)]
+    exact hK_le_one z
+  have hK'_bdd : ∀ z > 0, ‖K' z‖ ≤ 1 := fun z hz ↦ by
+    rw [Real.norm_of_nonneg (by rw [← (hK_deriv z hz).deriv]; exact hK_mono.deriv_nonneg)]
+    exact hK'_le_one z hz
+  rw [(hasDerivAt_pulseG1 hK_nonpos hK_cont hK_bdd hK_deriv hK'_bdd hr_int 0).deriv]
+  exact pulseG1_deriv_zero_bounds hR₀ hK_nonpos hK_cont hK_pos hK_mono hK_deriv hK'_le_one
+    hr_pos hr_int
 
 /-! ### Traveling Pulse Speed Lower Bound -/
 

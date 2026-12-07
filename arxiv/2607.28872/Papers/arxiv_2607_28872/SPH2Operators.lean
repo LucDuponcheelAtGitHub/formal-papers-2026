@@ -19,7 +19,7 @@ public import Mathlib.LinearAlgebra.Matrix.NonsingularInverse
 /-!
 # First-Order Corrected SPH Operators and 2D SPH(2) Second-Derivative Operator
 
-This module formalizes Section 3.1.2 (`\label{eq:gra_1st}`, `main.tex`, lines 461–505) of
+This module formalizes Section 3.1.2 (Eqs. (22)–(25), `main.tex`, lines 461–505) of
 Fujioka et al.,
 *A generalized vertical coordinate transformation based on SPH(2) for efficient free surface flow
 simulations* (`arXiv:2607.28872`), under standard Lean axioms:
@@ -54,11 +54,11 @@ simulations* (`arXiv:2607.28872`), under standard Lean axioms:
 ## Source correspondence
 
 - `main.tex`, Section 3.1.2 (lines 461–505):
-  - First-order corrected gradient (`\label{eq:gra_1st}`, line 466): `sphGrad1`.
-  - First-order corrected divergence (`\label{eq:div_1st}`, line 468): `sphDiv1`.
+  - First-order corrected gradient (Eq. (22), line 466): `sphGrad1`.
+  - First-order corrected divergence (Eq. (23), line 468): `sphDiv1`.
   - Renormalization matrix $\bm{L}_i$ and $\widetilde{\nabla} w_{ij}$ (lines 469–470):
     `sphGradCorrectionSum`, `sphRenormMatrix`, `sphCorrectedGrad`.
-  - Two-dimensional SPH(2) second-derivative operator (`\label{eq:sec_SPH2}`, lines 474–504):
+  - Two-dimensional SPH(2) second-derivative operator (Eq. (25), lines 474–504):
     `sph2SecondDeriv`, `sph2MomentMatrix`, `sph2WeightF`, `sph2MomentVec`, `sph2QuadVec`.
 
 ## Formalization Notes

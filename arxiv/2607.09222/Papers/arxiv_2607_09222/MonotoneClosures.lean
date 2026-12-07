@@ -61,7 +61,7 @@ Formalizes monotonicity and row-neighborhood infrastructure from
 
 - Downward and upward monotonicity of integer hulls and Chvátal–Gomory closures
   (`main/overview.tex`, lines 101–104; `main/averaging_lemma.tex`, lines 5–22,
-  `\label{lem:induction}`; `main/appendix.tex`, lines 14–30, `\label{lem:induction-covering}`):
+  Lemma 6; `main/appendix.tex`, lines 14–30, Lemma 12):
   `IsDownwardMonotone`, `isDownwardMonotone_convexHull_of_hereditary_binary`,
   `isDownwardMonotone_integerHull_packingPolyhedron`, `valid_posPart_of_isDownwardMonotone`,
   `mem_elemCGClosure_iff_nonneg_int`, `isDownwardMonotone_elemCGClosure`,
@@ -69,14 +69,14 @@ Formalizes monotonicity and row-neighborhood infrastructure from
   `isUpwardMonotone_iteratedCGClosure`, `mem_elemCGClosure_iff_covering`.
 - Row neighborhoods, `r`-neighborhood exactness, and binomial prefix-sum counting bounds
   (`main/r_neighborhood_exact_relaxations.tex`, lines 62–135,
-  `\label{lem:r-nbh-exact-equivalence}`, `\label{lem:construction-r-neighborhood-exact-relaxation}`;
-  `main/extended_formulations_small_rhs.tex`, lines 12–63, `\label{lem:small-rhs}`):
+  Lemma 4 and Lemma 5;
+  `main/extended_formulations_small_rhs.tex`, lines 12–63, Lemma 11):
   `rowNeighborhood`, `tupleNeighborhood`, `mul_sum_indicator_tupleNeighborhood_le`,
   `IsNeighborhoodExact`, `sum_choose_le_three_mul_pow`,
   `sum_choose_mul_two_pow_le_seven_mul_pow`.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2607_09222
 
@@ -88,6 +88,7 @@ section Monotonicity
 
 /-- A subset `S : Set (n → ℝ)` is **downward monotone** (of anti-blocking type on the nonnegative
 orthant) if `x ∈ S` and `0 ≤ y ≤ x` imply `y ∈ S`. -/
+@[expose]
 def IsDownwardMonotone {n : Type*} (S : Set (n → ℝ)) : Prop :=
   ∀ ⦃x y : n → ℝ⦄, x ∈ S → 0 ≤ y → y ≤ x → y ∈ S
 
@@ -324,6 +325,7 @@ theorem isDownwardMonotone_iteratedCGClosure {n : Type*} [Fintype n] {S : Set (n
 
 /-- A subset `S : Set (n → ℝ)` is **upward monotone** (of blocking type) if `x ∈ S` and `x ≤ y`
 imply `y ∈ S`. -/
+@[expose]
 def IsUpwardMonotone {n : Type*} (S : Set (n → ℝ)) : Prop :=
   ∀ ⦃x y : n → ℝ⦄, x ∈ S → x ≤ y → y ∈ S
 
@@ -438,6 +440,7 @@ section NeighborhoodsAndBinomialBounds
 
 /-- The threshold `τ` **row neighborhood** $N(i) = \{j \in n \mid A_{i j} \ge \tau\}$ of row
 `i : m` in `A : Matrix m n ℝ`. -/
+@[expose]
 def rowNeighborhood {m n : Type*} (A : Matrix m n ℝ) (τ : ℝ) (i : m) : Set n :=
   {j | τ ≤ A i j}
 
@@ -452,6 +455,7 @@ lemma mem_rowNeighborhood_iff {m n : Type*} {A : Matrix m n ℝ} {τ : ℝ} {i :
 
 /-- The **tuple neighborhood** $N(T) = \bigcup_{k=1}^r N(T_k)$ of an `r`-tuple of row indices
 `T : Fin r → m`. -/
+@[expose]
 def tupleNeighborhood {m n : Type*} (A : Matrix m n ℝ) (τ : ℝ) {r : ℕ} (T : Fin r → m) : Set n :=
   ⋃ k : Fin r, rowNeighborhood A τ (T k)
 
@@ -495,6 +499,7 @@ theorem mul_sum_indicator_tupleNeighborhood_le {m n : Type*} [Fintype n] {A : Ma
 /-- A set `Q : Set (n → ℝ)` is **`r`-neighborhood-exact** for `(A, τ)` if for every nonnegative
 objective `0 ≤ c` and bound `0 ≤ δ` valid on `integerHull (packingPolytope A)` and every `r`-tuple
 `T : Fin r → m`, the weakened inequality $\sum_{j \in N(T)} c_j x_j \le \delta$ is valid on `Q`. -/
+@[expose]
 def IsNeighborhoodExact {m n : Type*} [Fintype n] (A : Matrix m n ℝ) (τ : ℝ) (r : ℕ)
     (Q : Set (n → ℝ)) : Prop :=
   ∀ (c : n → ℝ) (δ : ℝ), 0 ≤ c → 0 ≤ δ →

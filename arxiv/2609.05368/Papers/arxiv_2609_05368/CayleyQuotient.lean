@@ -84,14 +84,14 @@ under standard Lean axioms:
 ## Source correspondence
 
 Corresponds to `CayleyCharacterGeometry_Final_4_Sept.tex`:
-- Section 2.2 (`\eqref{eq:kernel-density}`): `cutDensity_charKer`.
-- Section 2.3 (`\label{prop:character-diagonalization}`, `\eqref{eq:character-eigenvalue}`,
-  `\eqref{eq:lambda2-character-min}`): `cayleyMultigraph`, `IsValidCayleyMultiset.cayley`,
-  `adjOp_cayleyMultigraph_apply`, `adjOpComplex_cayleyMultigraph_apply`,
-  `isConnected_cayleyMultigraph_iff`, `charAdjEigenvalue`, `charLapEigenvalue`,
-  `adjOpComplex_addChar`, `lapOpComplex_addChar`, `addCharBasis`, `lambda2_cayleyMultigraph`,
-  `exists_ne_one_charLapEigenvalue_eq_lambda2`, `charLapEigenvalue_ge_lambda2`.
-- Section 2.4–2.5 (`\eqref{eq:cut-numerator}`, `\eqref{eq:metric-ND}`):
+- Section 2.2 (Eq. (4)): `cutDensity_charKer`.
+- Section 2.3 (Proposition 2.2, Eq. (5), Eq. (6)): `cayleyMultigraph`,
+  `IsValidCayleyMultiset.cayley`, `adjOp_cayleyMultigraph_apply`,
+  `adjOpComplex_cayleyMultigraph_apply`, `isConnected_cayleyMultigraph_iff`, `charAdjEigenvalue`,
+  `charLapEigenvalue`, `adjOpComplex_addChar`, `lapOpComplex_addChar`, `addCharBasis`,
+  `lambda2_cayleyMultigraph`, `exists_ne_one_charLapEigenvalue_eq_lambda2`,
+  `charLapEigenvalue_ge_lambda2`.
+- Section 2.4–2.5 (Eq. (8), Eq. (12)):
   `metricNumerator_cayleyMultigraph`, `metricNumerator_cayleyMultigraph_eq_sum_map`,
   `cutNumerator_cayleyMultigraph`.
 - Section 2.6: `charMetric`,
@@ -108,7 +108,7 @@ Corresponds to `CayleyCharacterGeometry_Final_4_Sept.tex`:
 None.
 -/
 
-@[expose] public section
+public section
 
 open Module (Basis)
 open scoped BigOperators InnerProductSpace
@@ -236,7 +236,7 @@ noncomputable def cayleyMultigraph (S : Multiset Γ) (hS_ne : S ≠ 0)
 @[simp, grind =]
 theorem degree_cayleyMultigraph (S : Multiset Γ) (hS_ne : S ≠ 0) (hS_symm : IsSymmMultiset S) :
     (cayleyMultigraph S hS_ne hS_symm).degree = S.card :=
-  rfl
+  by rfl
 
 /-- Transition multiplicity in `cayleyMultigraph S hS_ne hS_symm` equals `S.count (y - x)`. -/
 theorem edgeMult_cayleyMultigraph [DecidableEq Γ] (S : Multiset Γ) (hS_ne : S ≠ 0)
@@ -265,20 +265,20 @@ theorem edgeMult_cayleyMultigraph_eq_zero_iff {S : Multiset Γ} (hS_ne : S ≠ 0
 
 /-- Primal loopless Abelian Cayley multigraph associated with a valid generator multiset
 `hS : IsValidCayleyMultiset S`. -/
-noncomputable def IsValidCayleyMultiset.cayley {S : Multiset Γ}
+@[expose] noncomputable def IsValidCayleyMultiset.cayley {S : Multiset Γ}
     (hS : IsValidCayleyMultiset S) : RegularMultigraph Γ :=
   cayleyMultigraph S hS.ne_zero hS.symm
 
 /-- Definitional unfolding of `IsValidCayleyMultiset.cayley`. -/
 theorem IsValidCayleyMultiset.cayley_def {S : Multiset Γ} (hS : IsValidCayleyMultiset S) :
     hS.cayley = cayleyMultigraph S hS.ne_zero hS.symm :=
-  rfl
+  by rfl
 
 /-- The degree of `hS.cayley` equals `S.card`. -/
 @[simp, grind =]
 theorem IsValidCayleyMultiset.degree_cayley {S : Multiset Γ} (hS : IsValidCayleyMultiset S) :
     hS.cayley.degree = S.card :=
-  rfl
+  by rfl
 
 /-- A primal Cayley multigraph built from `IsValidCayleyMultiset S` has no self-loops. -/
 theorem IsValidCayleyMultiset.edgeMult_cayley_self {S : Multiset Γ}
@@ -440,7 +440,7 @@ noncomputable def charAdjEigenvalue (S : Multiset Γ) (χ : AddChar Γ ℂ) : �
 /-- Definitional unfolding of `charAdjEigenvalue`. -/
 theorem charAdjEigenvalue_def (S : Multiset Γ) (χ : AddChar Γ ℂ) :
     charAdjEigenvalue S χ = (1 / (S.card : ℝ)) * (S.map fun s ↦ (χ s).re).sum :=
-  rfl
+  by rfl
 
 /-- Normalized Laplacian eigenvalue $\lambda_\chi(G) = 1 - a_\chi(G)$ associated with `S` and
 `χ`. -/
@@ -450,12 +450,12 @@ noncomputable def charLapEigenvalue (S : Multiset Γ) (χ : AddChar Γ ℂ) : �
 /-- Definitional unfolding of `charLapEigenvalue`. -/
 theorem charLapEigenvalue_def (S : Multiset Γ) (χ : AddChar Γ ℂ) :
     charLapEigenvalue S χ = 1 - charAdjEigenvalue S χ :=
-  rfl
+  by rfl
 
 /-- Explicit real-part expectation formula for `charLapEigenvalue`. -/
 theorem charLapEigenvalue_eq_one_sub_re (S : Multiset Γ) (χ : AddChar Γ ℂ) :
     charLapEigenvalue S χ = 1 - (1 / (S.card : ℝ)) * (S.map fun s ↦ (χ s).re).sum :=
-  rfl
+  by rfl
 
 /-- On any nonempty multiset `S`, the trivial character `1` has normalized adjacency eigenvalue
 `1`. -/
@@ -733,13 +733,13 @@ noncomputable def charMetric (χ : AddChar Γ ℂ) (x y : Γ) : ℝ :=
 /-- Definitional unfolding of `charMetric`. -/
 theorem charMetric_def (χ : AddChar Γ ℂ) :
     charMetric χ = fun x y ↦ ‖χ x - χ y‖ ^ 2 :=
-  rfl
+  by rfl
 
 /-- Pointwise evaluation of `charMetric`. -/
 @[simp, grind =]
 theorem charMetric_apply (χ : AddChar Γ ℂ) (x y : Γ) :
     charMetric χ x y = ‖χ x - χ y‖ ^ 2 :=
-  rfl
+  by rfl
 
 /-- `charMetric χ` vanishes on the diagonal. -/
 theorem charMetric_self (χ : AddChar Γ ℂ) (x : Γ) : charMetric χ x x = 0 := by
@@ -869,7 +869,7 @@ noncomputable def quotientMultiset (S : Multiset Γ) (χ : AddChar Γ ℂ) :
 /-- Definitional unfolding of `quotientMultiset`. -/
 theorem quotientMultiset_def (S : Multiset Γ) (χ : AddChar Γ ℂ) :
     quotientMultiset S χ = S.map (charPhase χ) :=
-  rfl
+  by rfl
 
 /-- `quotientMultiset S χ` has the same cardinality (degree) as `S`. -/
 @[simp, grind =]
@@ -911,7 +911,7 @@ theorem quotientCayley_def (S : Multiset Γ) (hS_ne : S ≠ 0) (hS_symm : IsSymm
     quotientCayley S hS_ne hS_symm χ =
       cayleyMultigraph (quotientMultiset S χ) (quotientMultiset_ne_zero hS_ne χ)
         (isSymmMultiset_quotientMultiset hS_symm χ) :=
-  rfl
+  by rfl
 
 /-- The regularity degree of `quotientCayley S hS_ne hS_symm χ` equals `S.card`. -/
 @[simp, grind =]
@@ -942,13 +942,13 @@ noncomputable def charPullback (χ : AddChar Γ ℂ) (B : Set (ZMod (charImageCa
 /-- Definitional unfolding of `charPullback`. -/
 theorem charPullback_def (χ : AddChar Γ ℂ) (B : Set (ZMod (charImageCard χ))) :
     charPullback χ B = charPhase χ ⁻¹' B :=
-  rfl
+  by rfl
 
 /-- Membership characterization for `charPullback χ B`. -/
 @[simp, grind =]
 theorem mem_charPullback_iff {χ : AddChar Γ ℂ} {B : Set (ZMod (charImageCard χ))} {x : Γ} :
     x ∈ charPullback χ B ↔ charPhase χ x ∈ B :=
-  Iff.rfl
+  by rfl
 
 /-- Equivalence between `charPullback χ B` via `charPhase χ` and the preimage under `χ` of the
 root-of-unity subset `ZMod.stdAddChar '' B ⊆ ℂ`. -/
@@ -1100,7 +1100,7 @@ noncomputable def roundVal (S : Multiset Γ) (hS_ne : S ≠ 0) (hS_symm : IsSymm
 theorem roundVal_def (S : Multiset Γ) (hS_ne : S ≠ 0) (hS_symm : IsSymmMultiset S)
     (χ : AddChar Γ ℂ) :
     roundVal S hS_ne hS_symm χ = (quotientCayley S hS_ne hS_symm χ).sparsestCut :=
-  rfl
+  by rfl
 
 /-- The quotient rounding value `roundVal` is always nonnegative. -/
 theorem roundVal_nonneg {S : Multiset Γ} (hS_ne : S ≠ 0) (hS_symm : IsSymmMultiset S)
@@ -1202,11 +1202,11 @@ noncomputable def IsValidCayleyMultiset.quotientCayley {S : Multiset Γ}
 theorem IsValidCayleyMultiset.quotientCayley_def {S : Multiset Γ}
     (hS : IsValidCayleyMultiset S) (χ : AddChar Γ ℂ) :
     hS.quotientCayley χ = Papers.arxiv_2609_05368.quotientCayley S hS.ne_zero hS.symm χ :=
-  rfl
+  by rfl
 
 /-- Ergonomic quotient rounding value `hS.roundVal χ` for a valid primal generator multiset
 `hS : IsValidCayleyMultiset S`. -/
-noncomputable def IsValidCayleyMultiset.roundVal {S : Multiset Γ}
+@[expose] noncomputable def IsValidCayleyMultiset.roundVal {S : Multiset Γ}
     (hS : IsValidCayleyMultiset S) (χ : AddChar Γ ℂ) : ℝ :=
   Papers.arxiv_2609_05368.roundVal S hS.ne_zero hS.symm χ
 
@@ -1214,7 +1214,7 @@ noncomputable def IsValidCayleyMultiset.roundVal {S : Multiset Γ}
 theorem IsValidCayleyMultiset.roundVal_def {S : Multiset Γ}
     (hS : IsValidCayleyMultiset S) (χ : AddChar Γ ℂ) :
     hS.roundVal χ = Papers.arxiv_2609_05368.roundVal S hS.ne_zero hS.symm χ :=
-  rfl
+  by rfl
 
 /-- Lower quotient–kernel inequality specialized to `hS : IsValidCayleyMultiset S`. -/
 theorem IsValidCayleyMultiset.sparsestCut_le_roundVal {S : Multiset Γ}

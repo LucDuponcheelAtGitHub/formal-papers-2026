@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Ronald Katende, "What Must Survive? Exact
-   Task-Information--State Frontiers Under Partial Task Revelation", arXiv:2609.21523 (v1),
+   Task-Information--State Frontiers Under Partial Task Revelation", arXiv:2609.21523 (v2),
    https://arxiv.org/abs/2609.21523. Original paper copyright (c) 2026 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -19,7 +19,7 @@ import TauCeti.Analysis.InnerProductSpace.SingularValues
 /-!
 # Euclidean Continuous Width (Lemma 2.1)
 
-Formalizes Lemma 2.1 (`lem:width`) of Katende (arXiv:2609.21523v1): for any linear map
+Formalizes Lemma 2.1 (`lem:width`) of Katende (arXiv:2609.21523v2): for any linear map
 $L : \mathbb{R}^n \to \mathbb{R}^q$ (and more generally into any finite-dimensional real inner
 product space $F$), the continuous recovery error through a $p$-dimensional bottleneck equals
 $\sigma_{p+1}(L)$ (`L.singularValues p`), and exact continuous recovery holds iff
@@ -37,7 +37,7 @@ $p \ge \mathrm{rank}(L)$.
 
 ## Source correspondence
 
-- `main.tex` (arXiv:2609.21523v1): Lemma 2.1 (`lem:width`,
+- `main.tex` (arXiv:2609.21523v2): Lemma 2.1 (`lem:width`,
   L98–110).
 
 ## Formalization Notes

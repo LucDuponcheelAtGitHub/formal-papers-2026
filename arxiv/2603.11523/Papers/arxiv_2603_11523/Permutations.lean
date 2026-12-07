@@ -2,8 +2,8 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Mingen Pan, "Strict Optimality of Frequency
-   and Distribution Estimation Under Local Differential Privacy", arXiv:2603.11523 (v1),
-   https://arxiv.org/abs/2603.11523v1. Original paper copyright (c) 2026 the author(s), licensed
+   and Distribution Estimation Under Local Differential Privacy", arXiv:2603.11523 (v2),
+   https://arxiv.org/abs/2603.11523v2. Original paper copyright (c) 2026 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
    statements and proofs translated and formalized in Lean 4; no endorsement by the original
@@ -18,11 +18,11 @@ import Mathlib.Tactic.Positivity
 import Mathlib.Tactic.Ring
 
 /-!
-# Permutation-Matrix Conjugation Averaging (`arXiv:2603.11523v1`)
+# Permutation-Matrix Conjugation Averaging (`arXiv:2603.11523v2`)
 
 This module formalizes column-permutation matrices $Z_\sigma$ and Lemma `lem:perm_A`
 (`usenix.tex:335-344`) of Mingen Pan, *"Strict Optimality of Frequency and Distribution Estimation
-Under Local Differential Privacy"* (`arXiv:2603.11523v1`).
+Under Local Differential Privacy"* (`arXiv:2603.11523v2`).
 
 ## Main declarations
 - `permColMatrix`: column-permutation matrix $Z_\sigma \in \mathbb{R}^{d \times d}$ satisfying
@@ -31,7 +31,7 @@ Under Local Differential Privacy"* (`arXiv:2603.11523v1`).
   $\frac{1}{d!} \sum_{\sigma \in S_d} Z_\sigma^T A Z_\sigma = (a - b) I_d + b J_d$.
 
 ## Source correspondence
-- `usenix.tex` lines 334–344 (`arXiv:2603.11523v1`).
+- `usenix.tex` lines 334–344 (`arXiv:2603.11523v2`).
 
 ## Formalization Notes
 None.

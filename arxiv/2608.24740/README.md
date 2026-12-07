@@ -1,5 +1,7 @@
 # Regularity Method for Hypergraphs with $4$-Cycle-Free Links (`arXiv:2608.24740v1`)
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Complete, `sorry`-free Lean 4 formalization of every definition, lemma, proposition, claim, fact, and theorem in Ayush Basu, Christian Reiher, Vojtěch Rödl, and Mathias Schacht, *Regularity method for hypergraphs with $4$-cycle-free links* (`arXiv:2608.24740v1`, `sparse-removal.tex`), proved entirely under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`) with zero megatheorems. All paper declarations live inside `namespace Papers.arxiv_2608_24740`.
 
 ## Source & Attribution

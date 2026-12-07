@@ -14,6 +14,8 @@ public import Papers.arxiv_2603_19530.CombinedModel
 public import PaperLib.Optimization.LinearProgramming.ParametricSensitivity
 public import PaperLib.Optimization.LinearProgramming.TwoLevelLP
 
+import PaperLib.Optimization.LinearProgramming.UnrestrictedDual
+
 /-!
 # Parametric Sensitivity, LME Derivative Theorems, PTDF Equivalence, and Appendix D Basis Lemmas
 
@@ -45,19 +47,19 @@ Emissions in Electricity Markets: A Two-Layered Dispatch Mechanism and Its Funda
   `Papers.arxiv_2603_19530.combinedLP_basis_contains_primal_basis`,
   `Papers.arxiv_2603_19530.combinedLP_basis_optimal_Icc_of_Ioo`.
 
-## Source correspondence & errata (`arXiv:2603.19530v1`)
+## Source correspondence & formalization notes (`arXiv:2603.19530v1`)
 
 - `managment_science_paper.tex`: Section 2.1 PTDF response equation,
-  Section 2.2 `\label{thm:freund}` & `\label{corr:unique}`, Section 2.3 `\label{thm:LME}` & Ruiz
-  Corollary, Appendix C `\label{thm:envelope}`, Appendix D `\label{s:CombinedEQ}`,
-  `\label{lma:basisclosed}`.
-- Errata: (1) `\label{corr:unique}` & `\label{thm:LME}`: literal uniqueness of the Combined Model
-  dual `p` never holds (`combinedDual_rayShift`); differentiability and the LME derivative are
+  Section 2.2 Lemma 1 & Corollary 1, Section 2.3 Theorem 2 & Corollary 2,
+  Appendix C Lemma 2, Appendix D Lemmas 3–5.
+- Formalization notes: (1) Corollary 1 & Theorem 2: literal uniqueness of the Combined Model
+  dual `p` never holds (`combinedDualRayShift`); differentiability and the LME derivative are
   characterized intrinsically via uniqueness of `d.pi i` and `extendedLME d p i` across optimal
-  duals. (2) Section 2.1/2.3 Corollary: `ruizMatrix` formalizes the transpose
-  `[\mathbf{1}^\top; \tilde{\Psi}]` of printed `[\mathbf{1} \mid \tilde{\Psi}^\top]` with top entry
-  `1` in `ruizRhs`. (3) Appendix D `\label{p:DCLP}`: `combinedLP_nondegenerate_basis_equivalence`
-  uses the corrected nonpositive dual multiplier sign `LinearProgramming.IsCombinedLPDualOptimal`.
+  duals. (2) Section 2.1 / Section 2.3 Corollary 2: `ruizMatrix` formalizes the transpose
+  `[\mathbf{1}^\top; \tilde{\Psi}]` of printed `[\mathbf{1} \mid \tilde{\Psi}^\top]` with top
+  entry `1` in `ruizRhs`. (3) Appendix D Eq. (Combined LP Dual):
+  `combinedLP_nondegenerate_basis_equivalence` uses the corrected nonpositive dual multiplier sign
+  `LinearProgramming.IsCombinedLPDualOptimal`.
 -/
 
 open Filter Set
@@ -67,13 +69,13 @@ namespace Papers.arxiv_2603_19530
 
 public section
 
-/-! ### Convex Envelope (`thm:envelope`) and Freund LP Sensitivity (`thm:freund`) -/
+/-! ### Convex Envelope (Lemma 2) and Freund LP Sensitivity (Lemma 1) -/
 
 section ConvexAndFreund
 
 variable {m n : Type*} [Fintype m] [Fintype n]
 
-/-- **Appendix C Envelope Lemma (`thm:envelope`)**: for a convex differentiable objective
+/-- **Appendix C Envelope Lemma (`Lemma 2`)**: for a convex differentiable objective
 `c : (n → ℝ) → ℝ` with gradient `grad` under matrix perturbations `(A + α • G) *ᵥ x = b`, `x ≥ 0`,
 if `(x, p, lam)` is a Lagrangian saddle point at `α`, `z` has right derivative `d` at `α`, and
 a sequence `αs k > α` converging to `α` admits saddle points `(xs k, ps k, lams k)` with
@@ -106,7 +108,7 @@ theorem convex_matrix_perturbation_envelope {A G : Matrix m n ℝ} {b : m → �
       (hd (xs k)) (hsaddle_seq k))
     hz_seq hx_lim hp_lim
 
-/-- **Unconditional right-sided convex envelope theorem (`thm:envelope`)**: if Lagrangian saddle
+/-- **Unconditional right-sided convex envelope theorem (`Lemma 2`)**: if Lagrangian saddle
 points `(xs α', ps α', lams α')` exist on a right neighborhood `𝓝[>] α` with `xs → x` and
 `ps → p`, then `z` is right-differentiable at `α` with `HasDerivWithinAt z (-(p ⬝ᵥ (G *ᵥ x)))
 (Set.Ioi α) α`. -/
@@ -135,7 +137,7 @@ theorem hasDerivWithinAt_convex_matrix_perturbation_envelope {A G : Matrix m n �
         ⟨LinearProgramming.perturbedConvexKKT_of_strongDuality hx' hlam' (hd (xs α')) hs', hz'⟩)
       hx_lim hp_lim
 
-/-- **Freund's LP matrix-perturbation sensitivity lemma (`thm:freund`, differentiability form)**:
+/-- **Freund's LP matrix-perturbation sensitivity lemma (`Lemma 1`, differentiability form)**:
 if the optimal value `z` of `min { c ⬝ᵥ x | (A + α • G) *ᵥ x = b, x ≥ 0 }` has derivative `d` at
 `α` and a sequence `αs k ≠ α` converging to `α` has primal–dual optima `(xs k, ps k) → (x, p)`,
 then `d = -(p ⬝ᵥ (G *ᵥ x))`. -/
@@ -154,7 +156,7 @@ theorem freund_lp_matrix_perturbation_deriv {A G : Matrix m n ℝ} {b : m → �
   LinearProgramming.deriv_eq_neg_dotProduct_mulVec_of_hasDerivAt hx hp hzα hz hα_ne hα_lim hx_seq
     hp_seq hz_seq hx_lim hp_lim
 
-/-- **Freund's LP matrix-perturbation sensitivity lemma (`thm:freund`, nondegenerate basis form)**:
+/-- **Freund's LP matrix-perturbation sensitivity lemma (`Lemma 1`, nondegenerate basis form)**:
 at any nondegenerate optimal basis `B : m ↪ n` of `(A + α₀ • G, b, c)`, the optimal value function
 `z` is differentiable at `α₀` with exact derivative `-(p₀ ⬝ᵥ (G *ᵥ x₀))`. -/
 theorem freund_lp_matrix_perturbation_deriv_of_nondegenerateBasis [DecidableEq m]
@@ -168,7 +170,7 @@ theorem freund_lp_matrix_perturbation_deriv_of_nondegenerateBasis [DecidableEq m
 
 end ConvexAndFreund
 
-/-! ### Combined Model Perturbation Sandwich, `corr:unique`, and `thm:LME` -/
+/-! ### Combined Model Perturbation Sandwich, `Corollary 1`, and `Theorem 2` -/
 
 private lemma sum_kvl_dual_zero {N G L : Type*} [Finite N] [Fintype L] [DecidableEq N]
     (net : GridNetwork N G L) {f z : L → ℝ} {θ : N → ℝ}
@@ -885,7 +887,7 @@ theorem nodalEmissions_subdifferential_bounds {net : GridNetwork N G L} {load : 
     exists_combinedDualOptimal_extendedLME_eq_of_local_subgrad hδ hopt (hsub_m rL le_rfl hrLR),
     exists_combinedDualOptimal_extendedLME_eq_of_local_subgrad hδ hopt (hsub_m rR hrLR le_rfl)⟩
 
-/-- **Intrinsic differentiability equivalence (`corr:unique`, `thm:LME`)**: at an interior demand
+/-- **Intrinsic differentiability equivalence (`Corollary 1`, `Theorem 2`)**: at an interior demand
 point where `(x, d, p)` is Combined primal–dual optimal and the nodal LMP `d.pi i` is unique
 among optimal DC-OPF duals, `nodalEmissions net load i` has derivative `extendedLME d p i` at `0`
 if and only if every optimal Combined Model dual `p'` yields the same `extendedLME d p' i`. -/
@@ -916,9 +918,9 @@ theorem hasDerivAt_nodalEmissions_iff_unique_extendedLME {net : GridNetwork N G 
     · rw [hL α ⟨hα.1, hle0⟩, hrL_eq]
     · rw [hR α ⟨hge0, hα.2⟩, hrR_eq]
 
-/-- **Differentiability and exact LME derivative (`corr:unique`, `thm:LME`)**: at an interior demand
-point where `(x, d, p)` is Combined primal–dual optimal, the nodal LMP `d.pi i` is unique among
-optimal DC-OPF duals, and `extendedLME d p' i` is unique among optimal Combined Model duals,
+/-- **Differentiability and exact LME derivative (`Corollary 1`, `Theorem 2`)**: at an interior
+demand point where `(x, d, p)` is Combined primal–dual optimal, the nodal LMP `d.pi i` is unique
+among optimal DC-OPF duals, and `extendedLME d p' i` is unique among optimal Combined Model duals,
 `nodalEmissions net load i` is differentiable at `0` with derivative `extendedLME d p i`. -/
 theorem hasDerivAt_nodalEmissions_eq_extendedLME {net : GridNetwork N G L} {load : N → ℝ} {i : N}
     {x : DCOPFPrimal N G L} {d : DCOPFDual N G L} {p : CombinedDual N G L}
@@ -931,7 +933,7 @@ theorem hasDerivAt_nodalEmissions_eq_extendedLME {net : GridNetwork N G L} {load
     HasDerivAt (nodalEmissions net load i) (extendedLME d p i) 0 :=
   (hasDerivAt_nodalEmissions_iff_unique_extendedLME hdom hopt hp hpi_uniq).mpr hlme_uniq
 
-/-- **Classical LME equals Extended LME under differentiability (`thm:LME`)**: at an interior
+/-- **Classical LME equals Extended LME under differentiability (`Theorem 2`)**: at an interior
 demand point where `(x, d, p)` is Combined primal–dual optimal and the nodal LMP `d.pi i` is
 unique among optimal DC-OPF duals, if `nodalEmissions net load i` has derivative `v` at `0`, then
 `v = extendedLME d p i` and `classicalLME net load i = extendedLME d p i`. -/
@@ -988,7 +990,7 @@ lemma isPTDFMatrix_iff [Fintype N] [Fintype L] [DecidableEq N]
           (∀ l : L, net.admittance l * (θ (net.lineFrom l) - θ (net.lineTo l)) -
             (Psi *ᵥ δ) l = 0) ∧
           (∀ i : N, (∑ l : L with net.lineFrom l = i, (Psi *ᵥ δ) l) -
-            (∑ l : L with net.lineTo l = i, (Psi *ᵥ δ) l) = δ i) := Iff.rfl
+            (∑ l : L with net.lineTo l = i, (Psi *ᵥ δ) l) = δ i) := by rfl
 
 /-- **Uniqueness of KVL DC power flows**: when every transmission line has strictly positive
 susceptance `0 < net.admittance l`, any KVL-consistent flow `f` realizing nodal net outflow `δ`
@@ -1191,7 +1193,7 @@ theorem dcopf_lmp_eq_ruiz_ptdf_formula {net : GridNetwork N G L} {load : N → �
   have hgn0 := (mul_eq_zero.mp (hcs_gn g.1)).resolve_right (sub_pos.mpr (hM g.1 g.2).1).ne'
   rw [show d.pi (net.genBus g.1) = net.cost g.1 by linarith [hdg g.1]]
 
-/-- **Section 2.3 Ruiz et al. (2010) PTDF equivalence (`s:CombinedEQ`)**: at any optimal Combined
+/-- **Section 2.3 Ruiz et al. (2010) PTDF equivalence (`Corollary 2`)**: at any optimal Combined
 Model primal–dual triple `(x, d, p)` with marginal generators `M` and tight-line superset `K`,
 any solution `v : M → ℝ` to `ruizMatrix net Psi M K *ᵥ v = ruizRhs Psi K i` satisfies
 `extendedLME d p i = ∑ g : M, net.sigma g.1 * v g`. -/
@@ -1225,8 +1227,8 @@ theorem extendedLME_eq_ruiz_ptdf_formula {net : GridNetwork N G L} {load : N →
   have hgn0 := (mul_eq_zero.mp (hcs_gn g.1)).resolve_right (sub_pos.mpr (hM g.1 g.2).1).ne'
   rw [show net.sigma g.1 = p.pPi (net.genBus g.1) + p.pO * net.cost g.1 by linarith [hpg g.1]]; ring
 
-/-- **Matrix-inverse Ruiz et al. (2010) PTDF Corollary**: when the reindexed Ruiz matrix
-`R := (ruizMatrix net Psi M K).submatrix id e.symm` is invertible (`e : M ≃ Unit ⊕ K`),
+/-- **Matrix-inverse Ruiz et al. (2010) PTDF Corollary (`Corollary 2`)**: when the reindexed Ruiz
+matrix `R := (ruizMatrix net Psi M K).submatrix id e.symm` is invertible (`e : M ≃ Unit ⊕ K`),
 `extendedLME d p i = (fun r ↦ net.sigma (e.symm r).1) ⬝ᵥ (R⁻¹ *ᵥ ruizRhs Psi K i)`. -/
 theorem extendedLME_eq_ruiz_ptdf_inv [DecidableEq L] {net : GridNetwork N G L} {load : N → ℝ}
     {Psi : Matrix L N ℝ} {x : DCOPFPrimal N G L} {d : DCOPFDual N G L} {p : CombinedDual N G L}
@@ -1323,7 +1325,7 @@ private lemma dcopfOptimal_gen_eq_of_nondegenerate_ptdf [DecidableEq L]
   · exact sub_eq_zero.mp (by simpa [uW, wM] using congrFun huW0 (e ⟨g, hg⟩))
   · exact hgen_off g hg
 
-/-- **Simultaneous `corr:unique`, `thm:LME`, and Ruiz PTDF Corollary at a nondegenerate DC-OPF
+/-- **Simultaneous `Corollary 1`, `Theorem 2`, and `Corollary 2` at a nondegenerate DC-OPF
 optimum**: if `(x, d, p)` is Combined primal–dual optimal on a grid with positive line
 susceptances and PTDF matrix `Psi`, marginal generators `M` and tight lines `K` satisfy strict
 primal and dual complementarity, and the square Ruiz matrix is invertible (`e : M ≃ Unit ⊕ K`),
@@ -1425,14 +1427,13 @@ end RuizFormulas2
 
 end PTDFAndRuiz
 
-/-! ### Appendix D Two-Level LP Basis Lemmas (`s:CombinedEQ`, `lma:basiscontain`, `lma:basisclosed`)
--/
+/-! ### Appendix D Two-Level LP Basis Lemmas (`Lemma 3`, `Lemma 4`, `Lemma 5`) -/
 
 section AppendixDBasis
 
 variable {m n K : Type*} [Fintype m] [Fintype n]
 
-/-- **Appendix D Lemma (`s:CombinedEQ`)**: at any nondegenerate optimal basis `B : m ↪ n` of the
+/-- **Appendix D Lemma (`Lemma 3`)**: at any nondegenerate optimal basis `B : m ↪ n` of the
 Primal LP `(A, b, c)`, there exists a Combined LP dual optimal triple `(piD, piP, piO)` whose
 marginal emissions vector `piP + piO • p` equals `((A.submatrix id B)ᵀ)⁻¹ *ᵥ (cHat ∘ B)`. -/
 theorem combinedLP_nondegenerate_basis_equivalence [DecidableEq m]
@@ -1444,7 +1445,7 @@ theorem combinedLP_nondegenerate_basis_equivalence [DecidableEq m]
         piP + piO • p = ((A.submatrix id B)ᵀ)⁻¹ *ᵥ (cHat ∘ B) :=
   LinearProgramming.exists_isCombinedLPDualOptimal_of_nondegenerateBasis hB
 
-/-- **Appendix D Lemma (`lma:basiscontain`)**: every invertible basis of the standard-form
+/-- **Appendix D Lemma (`Lemma 4`)**: every invertible basis of the standard-form
 Combined LP matrix `combinedStdMatrix A b c` selects a set of primal columns containing an
 invertible `m × m` column-basis `B : m ↪ n` of the Primal LP matrix `A`. -/
 theorem combinedLP_basis_contains_primal_basis [Field K] [DecidableEq m] [DecidableEq n]
@@ -1455,7 +1456,7 @@ theorem combinedLP_basis_contains_primal_basis [Field K] [DecidableEq m] [Decida
       IsUnit (A.submatrix id B).det :=
   LinearProgramming.exists_basis_subset_of_combinedStdMatrix_basis hunit
 
-/-- **Appendix D Lemma (`lma:basisclosed`)**: any dual-feasible Primal LP basis `B : m ↪ n`
+/-- **Appendix D Lemma (`Lemma 5`)**: any dual-feasible Primal LP basis `B : m ↪ n`
 whose basic solution is lexicographically (Combined LP) optimal on the open demand segment
 `{(1 - t) • b₀ + t • b₁ | t ∈ Ioo 0 1}` remains lexicographically optimal on the closed segment
 `{(1 - t) • b₀ + t • b₁ | t ∈ Icc 0 1}`. -/

@@ -25,7 +25,7 @@ import TauCeti.Analysis.Matrix.Eigenvalues.Basic
 # Foundations for Two-Step Random Walks and Spectral Gaps from $1$
 
 This module establishes the foundational definitions and basic spectral/combinatorial properties
-used throughout the formalization of Beers–Mulas–Petr (`arXiv:2606.08061v1`):
+used throughout the formalization of Beers–Mulas–Petr (`arXiv:2606.08061v2`):
 
 1. **Ascending normalized Laplacian eigenvalues (`normLapEigenvalue`)**: nondecreasing enumeration
    `0 = λ₁ ≤ λ₂ ≤ … ≤ λₙ ≤ 2`, trace identity `∑ᵢ λᵢ = n`, and `λₙ > 1` on graphs without
@@ -69,7 +69,7 @@ used throughout the formalization of Beers–Mulas–Petr (`arXiv:2606.08061v1`)
 
 ## Source correspondence
 
-Corresponds to Sections 1–3 of `Cheeger.tex` (`arXiv:2606.08061v1`):
+Corresponds to Sections 1–3 of `Cheeger.tex` (`arXiv:2606.08061v2`):
 - `\label{eq:<>}`, `\label{rmk:M}`.
 - `\label{def:h}`, `\label{rmk:geom0}`.
 

@@ -1,5 +1,7 @@
 # Anju & Romeo (`arXiv:2606.17796v1`) — Lean 4 Formalization
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 ## Source & Attribution
 
 - **Title**: *Cross-connections of the normed algebra of finite rank bounded operators on a Hilbert space*
@@ -33,47 +35,6 @@ Standing-hypothesis non-vacuity is witnessed constructively on $\ell^2(\mathbb{N
 by `Papers.arxiv_2606_17796.standing_hypotheses_nonvacuous`, along with nontrivial witnesses in
 `CompactOperators.lean` (`l2NatComplex_properCone_witness`) and `Refutations.lean`
 (`l2NatComplex_crossConnection_witness`).
-
----
-
-## Refuted Key Results
-
-Each refuted compiled claim from `sn-article.tex`
-(`arXiv:2606.17796v1`) is disproved under all standing hypotheses and strictly under standard Lean
-axioms in `Papers/arxiv_2606_17796/Refutations.lean` (see `README.md#formalization-notes`):
-
-- Section 4 prose characterization (sn-article.tex:352, arXiv:2606.17796v1): refuted by
-  `Papers.arxiv_2606_17796.not_all_nonSurjective_induce_operatorCone` and
-  `Papers.arxiv_2606_17796.not_isOperatorCone_diagHarmonicL2` (injective non-surjective operators
-  such as `diagHarmonicL2` induce no normal cone in $\mathscr{P}(H)$; see `README.md#formalization-notes` §1).
-  Downstream results not formalized (depend on refuted Section 4 prose (sn-article.tex:352)): the
-  literal formulations of Theorem 10 (sn-article.tex:367–369), Theorem 11 Part 2
-  (sn-article.tex:371–373), and Theorem 12 (sn-article.tex:385–387) listed below.
-- Theorem 10 (sn-article.tex:367, arXiv:2606.17796v1): refuted by
-  `Papers.arxiv_2606_17796.not_spectrum_eq_operatorCone_adjoint` and
-  `Papers.arxiv_2606_17796.exists_compact_zero_mem_spectrum_not_operatorCone` ($0 \in
-  \sigma(\mathrm{diagHarmonicL2})$ yet $\delta^{T^*} \notin T\mathscr{P}(\ell^2)$; see
-  `README.md#formalization-notes` §2). Downstream results not formalized (depend on refuted Theorem 10): none beyond
-  Theorem 10 itself (Theorem 9 at lines 362–365 for $\sigma_p(T)\setminus\{0\}$ is formalized in
-  `Papers.arxiv_2606_17796.pointSpectrum_diff_zero_eq`).
-- Theorem 11 Part 2 (sn-article.tex:371, arXiv:2606.17796v1): refuted by
-  `Papers.arxiv_2606_17796.not_forall_mem_spectrum_operatorCone_selfAdjoint` and
-  `Papers.arxiv_2606_17796.diagHarmonicL2_compact_selfAdjoint_zero_spectrum_not_operatorCone`
-  ($0 \in \sigma(\mathrm{diagHarmonicL2})$ induces no normal cone $\delta^T$; see `README.md#formalization-notes` §3).
-  Downstream results not formalized (depend on refuted Theorem 11 Part 2): none (Part 1 is proved
-  in `Papers.arxiv_2606_17796.exists_hilbertBasis_orthogonal_ker_of_isCompact_isSymmetric` and
-  the repaired $\sigma_p(T)$ Part 2 in
-  `Papers.arxiv_2606_17796.exists_hilbertBasis_of_isCompact_isSymmetric_cones`).
-- Theorem 12 (sn-article.tex:385, arXiv:2606.17796v1): refuted by
-  `Papers.arxiv_2606_17796.isEmpty_mulEquiv_compactConeClosure_compactIdeal`,
-  `Papers.arxiv_2606_17796.isEmpty_mulEquiv_compactConeClosure_compactIdeal_op`,
-  `Papers.arxiv_2606_17796.exists_compactConeClosure_add_not_boundedProperCone`,
-  `Papers.arxiv_2606_17796.not_exists_add_extending_finiteRankProperCone`,
-  `Papers.arxiv_2606_17796.not_complete_finiteRankProperCone`, and
-  `Papers.arxiv_2606_17796.not_complete_compactConeClosure` (failure of additivity,
-  completeness, and semigroup isomorphism in both composition orders; see `README.md#formalization-notes` §4).
-  Downstream results not formalized (depend on refuted Theorem 12): none (final theorem of the
-  paper).
 
 ---
 
@@ -132,9 +93,11 @@ Source: A. Anju, P. G. Romeo, *Cross-connections of the normed algebra of finite
 operators on a Hilbert space*, `arXiv:2606.17796v1` (`sn-article.tex`).
 
 Only compiled source text (before `\end{document}` at line 447) is considered below. All
-disproofs and counterexamples in `Papers.arxiv_2606_17796` are verified under standard Lean
-axioms (`propext`, `Classical.choice`, `Quot.sound`) on the canonical infinite-dimensional complex
-Hilbert space `L2NatComplex = lp (fun _ : ℕ ↦ ℂ) 2` (`standing_hypotheses_nonvacuous`).
+disproofs and counterexamples in `Papers.arxiv_2606_17796`
+(`Papers/arxiv_2606_17796/Refutations.lean`) are verified under all standing hypotheses and
+strictly under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`) on the
+canonical infinite-dimensional complex Hilbert space `L2NatComplex = lp (fun _ : ℕ ↦ ℂ) 2`
+(`standing_hypotheses_nonvacuous`).
 
 ---
 
@@ -156,6 +119,9 @@ Hilbert space `L2NatComplex = lp (fun _ : ℕ ↦ ℂ) 2` (`standing_hypotheses_
   witnessed by the compact self-adjoint diagonal operator `diagHarmonicL2`
   ($x_n \mapsto \frac{1}{n+1} x_n$ on `L2NatComplex`), which has `range_ne_top_diagHarmonicL2`
   and `ker_diagHarmonicL2_eq_bot`.
+- **Downstream results not formalized**: the literal formulations of Theorem 10
+  (`sn-article.tex:367–369`), Theorem 11 Part 2 (`sn-article.tex:371–373`), and Theorem 12
+  (`sn-article.tex:385–387`), which depend on this characterization (`sn-article.tex:352`).
 
 ---
 
@@ -177,6 +143,7 @@ Hilbert space `L2NatComplex = lp (fun _ : ℕ ↦ ℂ) 2` (`standing_hypotheses_
   - The preceding Theorem 9 (`sn-article.tex:362–365`) for non-zero eigenvalues
     $\sigma_p(T) \setminus \{0\}$ is sound and proved as
     `Papers.arxiv_2606_17796.pointSpectrum_diff_zero_eq` (in `CompactOperators.lean`).
+- **Downstream results not formalized**: none beyond Theorem 10 itself.
 
 ---
 
@@ -188,7 +155,7 @@ Hilbert space `L2NatComplex = lp (fun _ : ℕ ↦ ℂ) 2` (`standing_hypotheses_
   1. $\bigcup_{\lambda \in \sigma(T)\setminus\{0\}} \mathscr{B}_\lambda$ is an orthonormal basis
      for $Z(T)^\perp$; and
   2. $\bigcup_{\lambda \in \sigma(T)} \mathscr{B}_\lambda$ is an orthonormal basis for $H$.
-- **Mathematical discrepancy**: Part 1 is sound (`exists_hilbertBasis_orthogonal_ker_of_isCompact_isSymmetric`),
+- **Mathematical discrepancy**: Part 1 is sound (`Papers.arxiv_2606_17796.exists_hilbertBasis_orthogonal_ker_of_isCompact_isSymmetric`),
   since every $\lambda \in \sigma(T) \setminus \{0\}$ is an eigenvalue of $T$ and thus satisfies
   $\delta^{T-\lambda I} \in T\mathscr{P}(H)$. Part 2 as written indexes over all
   $\lambda \in \sigma(T)$, presupposing $\delta^{T-\lambda I} \in T\mathscr{P}(H)$ at
@@ -201,6 +168,7 @@ Hilbert space `L2NatComplex = lp (fun _ : ℕ ↦ ℂ) 2` (`standing_hypotheses_
   - Sharp repair (indexing over $\sigma_p(T) = \{\lambda : \delta^{T-\lambda I} \in T\mathscr{P}(H)\}$):
     `Papers.arxiv_2606_17796.exists_hilbertBasis_of_isCompact_isSymmetric_cones` (in
     `CompactOperators.lean`).
+- **Downstream results not formalized**: none beyond Theorem 11 Part 2 itself.
 
 ---
 
@@ -219,19 +187,23 @@ Hilbert space `L2NatComplex = lp (fun _ : ℕ ↦ ℂ) 2` (`standing_hypotheses_
   1. **Not closed under operator addition**: the compact even- and odd-coordinate diagonal
      operators `diagEvenL2` and `diagOddL2` both have nontrivial kernels and lie in
      `compactConeClosure ℂ L2NatComplex`, whereas their sum `diagHarmonicL2` is injective and
-     induces no cone in `BoundedProperCone` (`exists_compactConeClosure_add_not_boundedProperCone`,
-     `not_exists_add_extending_finiteRankProperCone`).
+     induces no cone in `BoundedProperCone`
+     (`Papers.arxiv_2606_17796.exists_compactConeClosure_add_not_boundedProperCone`,
+     `Papers.arxiv_2606_17796.not_exists_add_extending_finiteRankProperCone`).
   2. **Incomplete**: the finite-rank truncations `diagTruncL2` form a Cauchy sequence in
      $F\mathscr{P}(\ell^2)$ whose operator-norm limit `diagHarmonicL2` lies outside
      `BoundedProperCone`, so neither $F\mathscr{P}(\ell^2)$ nor $\overline{F\mathscr{P}(\ell^2)}$
      is complete (`exists_cauchySeq_finiteRankProperCone_no_limit`,
-     `not_complete_finiteRankProperCone`, `not_complete_compactConeClosure`).
+     `Papers.arxiv_2606_17796.not_complete_finiteRankProperCone`,
+     `Papers.arxiv_2606_17796.not_complete_compactConeClosure`).
   3. **Not isomorphic to $\mathcal{K}$ or $\mathcal{K}^{\mathrm{op}}$ even as a semigroup**: every
      element of `compactConeClosureSubsemigroup ℂ L2NatComplex` has nontrivial kernel and
      therefore admits a nonzero left annihilator (rank-one operator supported in its kernel),
      whereas `diagHarmonicL2` is injective with dense range and is a non-zero-divisor in
-     $\mathcal{K}(\ell^2)$ (`isEmpty_mulEquiv_compactConeClosure_compactIdeal`,
-     `isEmpty_mulEquiv_compactConeClosure_compactIdeal_op`).
+     $\mathcal{K}(\ell^2)$
+     (`Papers.arxiv_2606_17796.isEmpty_mulEquiv_compactConeClosure_compactIdeal`,
+     `Papers.arxiv_2606_17796.isEmpty_mulEquiv_compactConeClosure_compactIdeal_op`).
+- **Downstream results not formalized**: none (Theorem 12 is the final theorem of the paper).
 
 ---
 

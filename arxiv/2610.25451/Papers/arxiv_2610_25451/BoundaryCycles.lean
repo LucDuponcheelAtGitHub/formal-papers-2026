@@ -61,7 +61,7 @@ simple-cycle decomposition for arbitrary finite cell sets.
 None.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2610_25451
 
@@ -69,11 +69,12 @@ section PairCancellation
 
 /-- The multiset of $6|R|$ local edge records contributed by a finite set $R \subset \mathbb{Z}^2$
 of selected cells. -/
+@[expose]
 def cellRecordMultiset (R : Finset (ℤ × ℤ)) : Multiset EdgeRecord :=
   R.val.bind fun c ↦ (cellRecordsFinset c.1 c.2).val
 
 theorem cellRecordMultiset_def (R : Finset (ℤ × ℤ)) :
-    cellRecordMultiset R = R.val.bind fun c ↦ (cellRecordsFinset c.1 c.2).val := rfl
+    cellRecordMultiset R = R.val.bind fun c ↦ (cellRecordsFinset c.1 c.2).val := by rfl
 
 /-- `cellRecordMultiset R` contains exactly $6|R|$ records counted with multiplicity. -/
 @[simp] theorem card_cellRecordMultiset (R : Finset (ℤ × ℤ)) :
@@ -90,7 +91,8 @@ generating cells selected in $R$. -/
 theorem count_cellRecordMultiset_eq_card (R : Finset (ℤ × ℤ)) (e : EdgeRecord) :
     Multiset.count e (cellRecordMultiset R) =
       (R.filter fun c ↦ e ∈ cellRecordsFinset c.1 c.2).card := by
-  rw [cellRecordMultiset_def, Multiset.count_bind, Finset.card_filter, Finset.sum_eq_multiset_sum]
+  rw [cellRecordMultiset_def, Multiset.count_bind (a := e), Finset.card_filter,
+    Finset.sum_eq_multiset_sum]
   refine congrArg Multiset.sum (Multiset.map_congr rfl fun c _ ↦ ?_)
   split_ifs with hc
   · exact Multiset.count_eq_one_of_mem (Finset.nodup _) hc
@@ -151,13 +153,14 @@ theorem count_cellRecordMultiset_cellRecord (R : Finset (ℤ × ℤ)) (x y : ℤ
 
 /-- The set $E_\partial(R)$ of surviving edge records obtained by cancelling identical pairs in
 `cellRecordMultiset R`. -/
+@[expose]
 def boundaryRecords (R : Finset (ℤ × ℤ)) : Finset EdgeRecord :=
   (R.biUnion fun c ↦ cellRecordsFinset c.1 c.2).filter fun e ↦
     Multiset.count e (cellRecordMultiset R) % 2 = 1
 
 theorem boundaryRecords_def (R : Finset (ℤ × ℤ)) :
     boundaryRecords R = (R.biUnion fun c ↦ cellRecordsFinset c.1 c.2).filter fun e ↦
-      Multiset.count e (cellRecordMultiset R) % 2 = 1 := rfl
+      Multiset.count e (cellRecordMultiset R) % 2 = 1 := by rfl
 
 /-- Membership in `boundaryRecords R` is equivalent to having odd multiplicity in
 `cellRecordMultiset R`. -/
@@ -315,9 +318,10 @@ def boundaryGraph (R : Finset (ℤ × ℤ)) : SimpleGraph RoleVertex :=
 
 theorem boundaryGraph_def (R : Finset (ℤ × ℤ)) :
     boundaryGraph R =
-      SimpleGraph.fromEdgeSet ((boundaryRecords R : Set EdgeRecord).image edgeRecordSym2) := rfl
+      SimpleGraph.fromEdgeSet ((boundaryRecords R : Set EdgeRecord).image edgeRecordSym2) := by
+  rfl
 
-@[simp] theorem boundaryGraph_adj_iff (R : Finset (ℤ × ℤ)) (u v : RoleVertex) :
+theorem boundaryGraph_adj_iff (R : Finset (ℤ × ℤ)) (u v : RoleVertex) :
     (boundaryGraph R).Adj u v ↔ ∃ e ∈ boundaryRecords R, s(u, v) = edgeRecordSym2 e := by
   rw [boundaryGraph_def, SimpleGraph.fromEdgeSet_adj]
   constructor
@@ -342,9 +346,9 @@ def boundaryIncidentRecords (R : Finset (ℤ × ℤ)) (w : RoleVertex) : Finset 
   (incidentEdgeRecords w).filter (· ∈ boundaryRecords R)
 
 theorem boundaryIncidentRecords_def (R : Finset (ℤ × ℤ)) (w : RoleVertex) :
-    boundaryIncidentRecords R w = (incidentEdgeRecords w).filter (· ∈ boundaryRecords R) := rfl
+    boundaryIncidentRecords R w = (incidentEdgeRecords w).filter (· ∈ boundaryRecords R) := by rfl
 
-@[simp] theorem mem_boundaryIncidentRecords_iff (R : Finset (ℤ × ℤ)) (w : RoleVertex)
+theorem mem_boundaryIncidentRecords_iff (R : Finset (ℤ × ℤ)) (w : RoleVertex)
     (e : EdgeRecord) :
     e ∈ boundaryIncidentRecords R w ↔ e ∈ boundaryRecords R ∧ w ∈ edgeRecordSym2 e := by
   rw [boundaryIncidentRecords_def, Finset.mem_filter, mem_incidentEdgeRecords_iff, and_comm]
@@ -366,7 +370,7 @@ theorem boundaryNeighbors_def (R : Finset (ℤ × ℤ)) (w : RoleVertex) :
     boundaryNeighbors R w = (boundaryIncidentRecords R w).image fun e ↦
       match w.role with
       | .point => tailVertex e.tail
-      | .tail => pointVertex e.point := rfl
+      | .tail => pointVertex e.point := by rfl
 
 @[simp] theorem mem_boundaryNeighbors_iff (R : Finset (ℤ × ℤ)) (w u : RoleVertex) :
     u ∈ boundaryNeighbors R w ↔ (boundaryGraph R).Adj w u := by
@@ -408,7 +412,9 @@ instance instFintypeBoundaryGraphNeighborSet (R : Finset (ℤ × ℤ)) (w : Role
   Fintype.ofFinset (boundaryNeighbors R w) fun _ ↦ mem_boundaryNeighbors_iff R w _
 
 @[simp] theorem boundaryGraph_neighborFinset (R : Finset (ℤ × ℤ)) (w : RoleVertex) :
-    (boundaryGraph R).neighborFinset w = boundaryNeighbors R w := by ext u; simp
+    (boundaryGraph R).neighborFinset w = boundaryNeighbors R w := by
+  ext u
+  exact (SimpleGraph.mem_neighborFinset _ w u).trans (mem_boundaryNeighbors_iff R w u).symm
 
 /-- The degree of $w$ in `boundaryGraph R` equals the number of surviving incident records. -/
 theorem boundaryGraph_degree_eq_card_incidentRecords (R : Finset (ℤ × ℤ)) (w : RoleVertex) :
@@ -750,6 +756,17 @@ noncomputable def boundaryRecordEquivBdryEdges (R : Finset (ℤ × ℤ)) :
       rw [ProbabilityTheory.hexLeft_hexRev] at hbd_rev
       exact hd'.2 hbd_rev.1
 
+@[simp] theorem boundaryRecordEquivBdryEdges_apply (R : Finset (ℤ × ℤ))
+    (e : {e : EdgeRecord // e ∈ boundaryRecords R}) :
+    (boundaryRecordEquivBdryEdges R e : ProbabilityTheory.HexDirEdge) =
+      boundaryRecordToHexDirEdge R e.1 := by rfl
+
+@[simp] theorem boundaryRecordEquivBdryEdges_symm_apply (R : Finset (ℤ × ℤ))
+    (d : {d : ProbabilityTheory.HexDirEdge //
+      d ∈ ProbabilityTheory.bdryEdges (R.image staggeredToTri)}) :
+    ((boundaryRecordEquivBdryEdges R).symm d : EdgeRecord) =
+      hexDirEdgeToBoundaryRecord d.1 := by rfl
+
 /-- Stepping along `bdryNext (R.image staggeredToTri)` produces an edge in `boundaryGraph R`. -/
 theorem boundaryGraph_adj_bdryNext {R : Finset (ℤ × ℤ)} {d : ProbabilityTheory.HexDirEdge}
     (hd : d ∈ ProbabilityTheory.bdryEdges (R.image staggeredToTri)) :
@@ -836,6 +853,15 @@ noncomputable def boundaryWalkFromDirEdge (R : Finset (ℤ × ℤ))
       ProbabilityTheory.bdryOrbitLen (R.image staggeredToTri) d := by
   rw [boundaryWalkFromDirEdge, SimpleGraph.Walk.length_copy, buildBdryWalk_length]
 
+theorem boundaryWalkFromDirEdge_edges (R : Finset (ℤ × ℤ))
+    (d : ProbabilityTheory.HexDirEdge)
+    (hd : d ∈ ProbabilityTheory.bdryEdges (R.image staggeredToTri)) :
+    (boundaryWalkFromDirEdge R d hd).edges =
+      (List.range (ProbabilityTheory.bdryOrbitLen (R.image staggeredToTri) d)).map fun k ↦
+        edgeRecordSym2 (hexDirEdgeToBoundaryRecord
+          ((ProbabilityTheory.bdryNext (R.image staggeredToTri))^[k] d)) := by
+  rw [boundaryWalkFromDirEdge, SimpleGraph.Walk.edges_copy, buildBdryWalk_edges]
+
 /-- Every closed walk `boundaryWalkFromDirEdge R d hd` is a simple cycle in `boundaryGraph R`. -/
 theorem boundaryWalkFromDirEdge_isCycle (R : Finset (ℤ × ℤ))
     (d : ProbabilityTheory.HexDirEdge)
@@ -906,7 +932,7 @@ noncomputable def bdryOrbitFinset (D : Finset (ℤ × ℤ)) (d : ProbabilityTheo
 theorem bdryOrbitFinset_def (D : Finset (ℤ × ℤ)) (d : ProbabilityTheory.HexDirEdge) :
     bdryOrbitFinset D d =
       (Finset.range (ProbabilityTheory.bdryOrbitLen D d)).image fun k ↦
-        (ProbabilityTheory.bdryNext D)^[k] d := rfl
+        (ProbabilityTheory.bdryNext D)^[k] d := by rfl
 
 theorem mem_bdryOrbitFinset_iff {D : Finset (ℤ × ℤ)} {d e : ProbabilityTheory.HexDirEdge} :
     e ∈ bdryOrbitFinset D d ↔
@@ -1077,7 +1103,7 @@ theorem boundaryCycleDecomposition_def (R : Finset (ℤ × ℤ)) :
     boundaryCycleDecomposition R =
       (bdryOrbitReps (R.image staggeredToTri)).attach.map fun ⟨d, hd⟩ ↦
         ⟨roleVertexToHexVertexEquiv.symm d.1,
-          boundaryWalkFromDirEdge R d (bdryOrbitReps_mem_bdryEdges _ hd)⟩ := rfl
+          boundaryWalkFromDirEdge R d (bdryOrbitReps_mem_bdryEdges _ hd)⟩ := by rfl
 
 /-- Every cycle in `boundaryCycleDecomposition R` is a simple cycle. -/
 theorem boundaryCycleDecomposition_isCycle (R : Finset (ℤ × ℤ)) :

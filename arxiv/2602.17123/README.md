@@ -1,5 +1,7 @@
 # Resource Allocation for STAR-RIS-enhanced Metaverse Systems with Augmented Reality (`arXiv:2602.17123v1`)
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of Sun Mao, Lei Liu, Kun Yang, F. Richard Yu, Duist Niyato, and Chau Yuen, *"Resource Allocation for STAR-RIS-enhanced Metaverse Systems with Augmented Reality"*, `arXiv:2602.17123v1` (https://arxiv.org/abs/2602.17123).
 
 ## Formalization Scope

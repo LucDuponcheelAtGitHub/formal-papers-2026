@@ -1049,12 +1049,26 @@ theorem unate_approxDegree_bound {ε : ℝ} (hε0 : 0 < ε) (hε1 : ε < 1) :
       ≤ 64 * ((k : ℝ) * (maxApproxNdeg ε f : ℝ)) ^ 4 := h3R
     _ = 64 * (k : ℝ) ^ 4 * (maxApproxNdeg ε f : ℝ) ^ 4 := by ring
 
-/-- **Remark (Section 3.2)** lower bound for Majority: `n / 2 + 1 ≤ 8 * M(MAJ_n)²` (`n ≥ 1`). -/
+/-- **Remark 1 (Section 3.2)** lower bound for Majority: `(n + 1) / 2 ≤ 8 * N(MAJ_n)²` and
+`n ≤ 16 * N(MAJ_n)²` (`n ≥ 1`), hence `N(MAJ_n) ≥ √(n / 16)`. -/
 theorem majority_approxNdegThird_lower {n : ℕ} (hn : 1 ≤ n) :
-    n / 2 + 1 ≤ 8 * maxApproxNdegThird (majority n) ^ 2 := by
-  have hs := sensitivity_majority hn
-  have hle := sensitivity_le_eight_mul_maxApproxNdegThird_sq_of_monotone
-    (Or.inl (monotone_majority (n := n)))
-  omega
+    (n + 1) / 2 ≤ 8 * approxNdegThird (majority n) ^ 2 ∧
+      n ≤ 16 * approxNdegThird (majority n) ^ 2 ∧
+      √((n : ℝ) / 16) ≤ (approxNdegThird (majority n) : ℝ) := by
+  obtain ⟨x, hx⟩ := weightLayer_nonempty (n := n) (k := (n + 1) / 2) (by omega)
+  have hwx : weight x = (n + 1) / 2 := mem_weightLayer.1 hx
+  have hmaj : majority n x = true := majority_eq_true_iff.2 hwx.ge
+  have hsens_at : sensitivityAt (majority n) x = (n + 1) / 2 :=
+    sensitivityAt_threshold_of_weight_eq hwx
+  have hsens_le : (n + 1) / 2 ≤ sensitivityFor (majority n) true :=
+    hsens_at ▸ sensitivityAt_le_sensitivityFor hmaj
+  have htrue : sensitivityFor (majority n) true ≤ 8 * approxNdegThird (majority n) ^ 2 :=
+    sensitivityFor_true_le_of_monotone (monotone_majority (n := n))
+  have h1 : (n + 1) / 2 ≤ 8 * approxNdegThird (majority n) ^ 2 := hsens_le.trans htrue
+  have h2 : n ≤ 16 * approxNdegThird (majority n) ^ 2 := by omega
+  refine ⟨h1, h2, ?_⟩
+  rw [Real.sqrt_le_left (Nat.cast_nonneg _)]
+  have hR : (n : ℝ) ≤ 16 * (approxNdegThird (majority n) : ℝ) ^ 2 := by exact_mod_cast h2
+  linarith
 
 end Papers.arxiv_2605_23336

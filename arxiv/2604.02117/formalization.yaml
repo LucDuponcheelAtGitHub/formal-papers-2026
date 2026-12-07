@@ -29,7 +29,7 @@ sources:
     url: "https://arxiv.org/abs/2604.02117"
     source_category: "arxiv"
     arxiv: "2604.02117"
-    arxiv_version: "v1"
+    arxiv_version: "v2"
     submitted_date: "2026-04-06"
 
 classification:

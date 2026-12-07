@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Yui Asai, Taiki Yamada, "Ollivier Ricci
-   curvature on graphs obtained by removing edges from complete graphs", arXiv:2605.30830 (v1),
+   curvature on graphs obtained by removing edges from complete graphs", arXiv:2605.30830 (v2),
    https://arxiv.org/abs/2605.30830. Original paper copyright (c) 2026 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -17,7 +17,7 @@ public import Papers.arxiv_2605_30830.Curvature
 # Cycle Edge Removal: Structure, Triangle Counts, and Jost–Liu Tight Cases
 
 This module formalizes the structural preliminaries, Lemma 4.7, and the Jost–Liu-tight cases of
-Proposition 4.8 of Asai and Yamada (`arXiv:2605.30830v1`, Section 4.3) for graphs `K_n - C_m`
+Proposition 4.8 of Asai and Yamada (`arXiv:2605.30830v2`, Section 4.3) for graphs `K_n - C_m`
 obtained by deleting the edges of an `m`-cycle subgraph `C` (`m ≥ 3`) from a complete graph `K_n`,
 stated directly on canonical `SimpleGraph.cycleGraph`, `SimpleGraph.Subgraph`,
 `SimpleGraph.deleteEdges`, `SimpleGraph.commonNeighborCount`, and `SimpleGraph.ollivierRicci`
@@ -63,7 +63,7 @@ carriers:
 
 ## Source correspondence
 
-- `main__5_.tex` (`arXiv:2605.30830v1`, Section 4.3):
+- `main__5_.tex` (`arXiv:2605.30830v2`, Section 4.3):
   - Lemma 4.7:
     `commonNeighborCount_cycle_off_off`,
     `commonNeighborCount_cycle_off_on`,

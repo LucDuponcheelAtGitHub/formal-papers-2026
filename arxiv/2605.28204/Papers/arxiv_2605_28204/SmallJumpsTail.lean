@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Viktor Khamzin, Mikhail Lifshits,
-   "Estimates of $mm$-entropy of a stable Lévy process", arXiv:2605.28204,
+   "Estimates of $mm$-entropy of a stable Lévy process", arXiv:2605.28204v1,
    https://arxiv.org/abs/2605.28204. Original paper copyright (c) 2026 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -19,16 +19,16 @@ import TauCeti.Probability.PointProcess.Poisson.Law
 # Probabilistic Tail Bounds for Stopping-Time Discretization (`Section 4.3`)
 
 This module formalizes the two probabilistic tail estimates of Section 4.3 of Khamzin and Lifshits
-(`arXiv:2605.28204`) for the unit-truncated Lévy process
+(`arXiv:2605.28204v1`) for the unit-truncated Lévy process
 $X_1(t) = \int_0^t \int_{|u| \le 1} u\,N(du, ds)$ (`unitTruncProcess`) and its recursive exit
 times $(\tau_j)$:
 
-1. **Step count bound (`\eqref{fewsteps}`, `prob_tau_le_bound`)**: By Markov's inequality and
-   Campbell's formula on the total variation of $X_1$ over $[0, 2\varepsilon^{-\alpha}]$,
-   $\mathbb{P}(\tau_M \le 2\varepsilon^{-\alpha}) \le \delta / 6$.
-2. **Short-step bound (`\eqref{mainlemma2: short jump 2}`, `prob_tau_sub_le_bound`)**: By dyadic
-   right-approximation of $\tau_j$, independence of disjoint Poisson restrictions, Etemadi's
-   maximal inequality (`measureReal_sSup_Icc_gt_three_mul_le_of_isCadlag`), and Markov's
+1. **Step count bound (Eq. (22), `mm_stable_J0C_260626.tex:861`, `prob_tau_le_bound`)**:
+   By Markov's inequality and Campbell's formula on the total variation of $X_1$ over
+   $[0, 2\varepsilon^{-\alpha}]$, $\mathbb{P}(\tau_M \le 2\varepsilon^{-\alpha}) \le \delta / 6$.
+2. **Short-step bound (Eq. (24), `mm_stable_J0C_260626.tex:892`, `prob_tau_sub_le_bound`)**:
+   By dyadic right-approximation of $\tau_j$, independence of disjoint Poisson restrictions,
+   Etemadi's maximal inequality (`measureReal_sSup_Icc_gt_three_mul_le_of_isCadlag`), and Markov's
    inequality, $\mathbb{P}(\tau_{j+1} \le T,\, \tau_{j+1} - \tau_j \le h) \le
    36 \frac{d_1 + d_2}{1 - \alpha} h$.
 -/
@@ -56,8 +56,8 @@ private lemma tendsto_toNNReal_nhdsGE {u : ℕ → ℝ} {t₀ : ℝ} (ht₀ : 0 
   refine ⟨continuous_real_toNNReal.continuousAt.tendsto.comp hlim, Eventually.of_forall fun n ↦ ?_⟩
   exact (Real.toNNReal_le_toNNReal_iff (ht₀.trans (hge n))).mpr (hge n)
 
-/-- Step 2 (`\eqref{fewsteps}`): Markov's inequality on total variation over `[0, 2 * ε ^ (-α)]`
-bounds `P(τ_M ≤ 2 * ε ^ (-α)) ≤ δ / 6`. -/
+/-- Step 2 (Eq. (22), `mm_stable_J0C_260626.tex:861`): Markov's inequality on total variation over
+`[0, 2 * ε ^ (-α)]` bounds `P(τ_M ≤ 2 * ε ^ (-α)) ≤ δ / 6`. -/
 lemma prob_tau_le_bound {α d₁ d₂ ε δ : ℝ}
     (hα0 : 0 < α) (hα1 : α < 1) (hd₁ : 0 ≤ d₁) (hd₂ : 0 ≤ d₂)
     (hε : 0 < ε) (hδ : 0 < δ) {M : ℕ} (hM_pos : 1 ≤ M)
@@ -284,7 +284,7 @@ private lemma prob_sup_unitTruncProcess_gt_quarter_le {α d₁ d₂ h : ℝ}
     _ = 36 * ((d₁ + d₂) / (1 - α)) * h := by ring
 
 /-- Dyadic strong-Markov bound for a single step `τ_{j+1} ≤ T_hor` and `τ_{j+1} - τ_j ≤ h`
-(`\eqref{mainlemma2: short jump 2}`). -/
+(Eq. (24), `mm_stable_J0C_260626.tex:892`). -/
 lemma prob_tau_sub_le_bound {α d₁ d₂ h : ℝ}
     (hα0 : 0 < α) (hα1 : α < 1) (hd₁ : 0 ≤ d₁) (hd₂ : 0 ≤ d₂)
     (hh0 : 0 < h) (hh1 : h < 1) (T_hor : ℝ) (j : ℕ) :

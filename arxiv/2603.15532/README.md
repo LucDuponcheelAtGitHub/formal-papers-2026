@@ -1,13 +1,15 @@
-# Formalization of `arXiv:2603.15532v1`
+# Formalization of `arXiv:2603.15532v2`
 
-Lean 4 formalization of **Phi-Dung Hoang and Hong-Duc Nguyen**, *"On the separation Łojasiewicz exponents of real analytic sets in the real plane"*, `arXiv:2603.15532v1` (submitted `2026-03-17`; compiled source `Separation_Loj_8.tex`, lines `1–533` stopping at `\end{document}`).
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
+Lean 4 formalization of **Phi-Dung Hoang and Hong-Duc Nguyen**, *"On the separation Łojasiewicz exponents of real analytic sets in the real plane"*, `arXiv:2603.15532v2` (submitted `2026-03-17`; compiled source `Separation_Loj_8.tex`, lines `1–533` stopping at `\end{document}`).
 
 ## Source & Attribution
 
 - **Title**: *On the separation Łojasiewicz exponents of real analytic sets in the real plane*
 - **Author(s)**: Phi Dung Hoang, Hong Duc Nguyen
 - **Copyright**: Copyright © 2026 Phi Dung Hoang, Hong Duc Nguyen (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2603.15532 (`arXiv:2603.15532v1`); arXiv math.AG (2026)
+- **Source**: https://arxiv.org/abs/2603.15532 (`arXiv:2603.15532v2`); arXiv math.AG (2026)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion [Formalization Notes](#formalization-notes) files are an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
@@ -67,7 +69,7 @@ Lean 4 formalization of **Phi-Dung Hoang and Hong-Duc Nguyen**, *"On the separat
 
 ## Formalization Notes
 
-All line references below refer to the compiled LaTeX source `Separation_Loj_8.tex` for `arXiv:2603.15532v1` (submitted `2026-03-17`, up to `\end{document}` at line `533`).
+All line references below refer to the compiled LaTeX source `Separation_Loj_8.tex` for `arXiv:2603.15532v2` (submitted `2026-03-17`, up to `\end{document}` at line `533`).
 
 ### 1. Lemma 2.2(ii) (lines 186–196): Reversed Hypothesis & Genericity Condition
 

@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Yuval Domb,
-   "Why Self-Supervised Encoders Want to Be Normal", arXiv:2604.27743 (v1),
+   "Why Self-Supervised Encoders Want to Be Normal", arXiv:2604.27743 (v2),
    https://arxiv.org/abs/2604.27743. Original paper copyright (c) 2026 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -18,7 +18,7 @@ import Mathlib.Logic.Equiv.Fin.Basic
 # The Information Plane, IB Curve Concavity, Tangents, and Phase Transition
 
 Formalization of Remark 1, Section 4 (Sections 4.1--4.3, Theorem 2,
-Proposition 3, Examples 2 & 3), and Appendices B, C, and D of arXiv:2604.27743v1 under standard
+Proposition 3, Examples 2 & 3), and Appendices B, C, and D of arXiv:2604.27743v2 under standard
 Lean axioms.
 
 ## Source correspondence

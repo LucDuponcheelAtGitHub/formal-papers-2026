@@ -1,18 +1,20 @@
-# Formalization of `arXiv:2606.16592v1`: Closure-Preserving Rate-Distortion for Reversible Logging
+# Formalization of `arXiv:2606.16592v2`: Closure-Preserving Rate-Distortion for Reversible Logging
+
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
 
 ## Source & Attribution
 
 - **Title**: *Closure-Preserving Rate-Distortion for Reversible Logging*
 - **Author(s)**: Jianfeng Xu
 - **Copyright**: Copyright © 2026 Jianfeng Xu (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2606.16592 (`arXiv:2606.16592v1`); arXiv cs.IT, math.IT (2026)
+- **Source**: https://arxiv.org/abs/2606.16592 (`arXiv:2606.16592v2`); arXiv cs.IT, math.IT (2026)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` is an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
 
 ## Overview & Scope
 
-This directory formalizes Jianfeng Xu's preprint *"Closure-Preserving Rate-Distortion for Reversible Logging"* (`arXiv:2606.16592v1`, compiled from `main.tex`) in Lean 4 (`v4.36.0`).
+This directory formalizes Jianfeng Xu's preprint *"Closure-Preserving Rate-Distortion for Reversible Logging"* (`arXiv:2606.16592v2`, compiled from `main.tex`) in Lean 4 (`v4.36.0`).
 
 All formalized statements and proofs are verified in Lean with standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`), with zero `sorry`s and no additional axioms. Every paper-specific declaration lives in `namespace Papers.arxiv_2606_16592`.
 
@@ -20,7 +22,7 @@ All formalized statements and proofs are verified in Lean with standard Lean axi
 
 - **Formalized in full**: All definitions, assumptions, lemmas, propositions, theorems, corollaries, and counterexamples across Sections 2–5, together with the formal definitions, baseline channels, set-valued lifting operator, and theoretical channel properties of Section 6. Non-degenerate intended-domain witnesses (`RevAtom (Fin 2)`, 3-transition fork net `forkNetFin3`, and 3-transition concurrent net `concNetFin3`) inhabit all main hypotheses simultaneously.
 - **Explicitly outside scope in the source paper**:
-  - Section 5.1.5 outlines reversible prime event structures (rPES) informally at a correspondence level and explicitly defers theorem-level rPES proofs in `arXiv:2606.16592v1` to a subsequent version.
+  - Section 5.1.5 outlines reversible prime event structures (rPES) informally at a correspondence level and explicitly defers theorem-level rPES proofs in `arXiv:2606.16592v2` to a subsequent version.
   - Section 6.3 reports Monte Carlo runs and empirical summary tables (`Tables A, B1, B2, C`) on synthetic layered DAGs, which are numerical evaluations outside the formal theorem-proving scope.
 
 ## Section-to-Module Mapping

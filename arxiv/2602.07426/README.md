@@ -1,5 +1,7 @@
 # Formalization of *"Maximally probable tree topologies with $r$-furcation"* (`arXiv:2602.07426`)
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of Emily H. Dickey and Noah A. Rosenberg, *"Maximally probable tree
 topologies with $r$-furcation"* (`arXiv:2602.07426`, `appendix_paper.tex`).
 
@@ -8,7 +10,7 @@ topologies with $r$-furcation"* (`arXiv:2602.07426`, `appendix_paper.tex`).
 - **Title**: *Maximally probable tree topologies with $r$-furcation*
 - **Author(s)**: Emily H. Dickey, Noah A. Rosenberg
 - **Copyright**: Copyright © 2026 Emily H. Dickey, Noah A. Rosenberg (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2602.07426 (`arXiv:2602.07426`); arXiv math.CO
+- **Source**: https://arxiv.org/abs/2602.07426 (`arXiv:2602.07426v1`); arXiv math.CO
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0)
   (https://creativecommons.org/licenses/by/4.0/, legal code:
   https://creativecommons.org/licenses/by/4.0/legalcode)

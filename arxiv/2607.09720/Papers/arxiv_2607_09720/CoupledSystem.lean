@@ -56,19 +56,19 @@ $Y_2 = 0$ or $Y_3 = 0$, and anti-diagonal $Y$) of Djordjević, Dinčić, and Dju
 ## Source correspondence
 
 * `Djordjevic_Dincic_Djuric-Manuscript.tex`:
-  - Section 2.2, Theorem `\label{coupled}` and `\eqref{matrix_A}` (L374–430):
+  - Section 2.2, Theorem 2.3 and Eq. (29) (L374–430):
     `coupledMatrix`, `coupledRhs`, `coupledVec`, `existsUnique_coupledVec`,
     `coupledMatrix_mulVec_coupledVec_eq_coupledRhs_iff`,
     `coupled_consistent_iff_isInnerInverse`,
     `coupled_consistent_iff_exists_isInnerInverse`, `coupled_consistent_iff_pinv`,
     `coupled_solutions_iff_exists`, `coupled_solutions_iff_exists_pinv`.
-  - Section 5.1, `\eqref{blockdiagX}` and `\eqref{systemred}` (L1238–1250):
+  - Section 5.1, Eq. (75) and Eq. (76) (L1238–1250):
     `blockDiag_Y_iff_blockDiag_X`, `mem_commutatorSolSet_blockDiag_Y_iff`.
-  - Section 5.2, Theorem `\label{singular}` (L1252–1265):
+  - Section 5.2, Theorem 5.1 (L1252–1265):
     `commute_mem_ybmeSolSet_iff`, `singular`.
-  - Section 5.3, `\eqref{Y3=0}` and `\eqref{Y2=0}` (L1270–1291):
+  - Section 5.3, Eq. (77) and Eq. (78) (L1270–1291):
     `mem_commutatorSolSet_Y3_zero_iff`, `mem_commutatorSolSet_Y2_zero_iff`.
-  - Section 5.4, `\eqref{commute_anti}`–`\eqref{quad_final}` (L1292–1349):
+  - Section 5.4, Theorem 5.2 and Eq. (79)–Eq. (88) (L1292–1349):
     `quad_final`, `quad_final_consistent`, `quad_final_of_sqc`.
 -/
 

@@ -1,12 +1,14 @@
 # Exceptional Sets for Compositions Involving Euler's Function, the Sum-of-Divisors Function and Dedekind's Function
 
-Lean 4 (`v4.36.0`) formalization of Aimin Guo, *Exceptional sets for compositions involving Euler's function, the sum-of-divisors function and Dedekind's function*, `arXiv:2608.19972` (staged preprint `arXiv:2608.19972v1`).
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
+Lean 4 (`v4.36.0`) formalization of Aimin Guo, *Exceptional sets for compositions involving Euler's function, the sum-of-divisors function and Dedekind's function*, `arXiv:2608.19972` (staged preprint `arXiv:2608.19972v2`).
 
 ## Source & Attribution
 
 - **Title**: *Exceptional sets for compositions involving Euler's function, the sum-of-divisors function and Dedekind's function*
 - **Author**: Aimin Guo (School of Mathematics and Statistics, Anhui Normal University)
-- **Source**: [https://arxiv.org/abs/2608.19972](https://arxiv.org/abs/2608.19972) (`arXiv:2608.19972v1`, 2026)
+- **Source**: [https://arxiv.org/abs/2608.19972](https://arxiv.org/abs/2608.19972) (`arXiv:2608.19972v2`, 2026)
 - **Copyright**: Copyright © 2026 Aimin Guo, retained under the license below.
 - **License**: Creative Commons Attribution 4.0 International (`CC BY 4.0`) — [https://creativecommons.org/licenses/by/4.0/](https://creativecommons.org/licenses/by/4.0/) ([legal code](https://creativecommons.org/licenses/by/4.0/legalcode)). Provided without warranties of any kind; see Section 5 (Disclaimer of Warranties and Limitation of Liability) of the `CC BY 4.0` legal code.
 - **Adaptation / Modification Notice**: The Lean 4 modules (`Papers/arxiv-2608.19972.lean` and `Papers/arxiv-2608.19972/*.lean`) and companion documentation (`README.md`) are an AI-generated formalization adapted from the source preprint.

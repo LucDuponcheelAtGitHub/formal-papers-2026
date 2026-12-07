@@ -20,7 +20,7 @@ import Mathlib.Data.Fintype.BigOperators
 Formalization of the vertex non-minimality remark in Section 6, the non-transitive boundary
 counterexample showing sharpness of target transitivity, and a non-degenerate heterogeneous polytope
 witness for Francesco Conti, Patrizio Frosini, and Nicola Quercioli, *An Algebraic Representation
-Theorem for Linear GENEOs in Machine Learning* (`arXiv:2601.03910v1`):
+Theorem for Linear GENEOs in Machine Learning* (`arXiv:2601.03910v3`):
 
 1. **Vertex non-minimality remark (Section 6)**: `oddOrbitGenerator_not_mem_extremePoints` on
    `X = Y = Fin 3` showing that the normalized odd-permutation orbit generator `F₃` is a strict
@@ -40,7 +40,7 @@ Theorem for Linear GENEOs in Machine Learning* (`arXiv:2601.03910v1`):
 
 ## Source correspondence
 
-- `main.tex` (`arXiv:2601.03910v1`), Section 6 (lines 1242–1311):
+- `main.tex` (`arXiv:2601.03910v3`), Section 6 (lines 1242–1311):
   - Vertex non-minimality remark:
     `Papers.arxiv_2601_03910.oddOrbitGenerator_not_mem_extremePoints`.
   - Sharpness witness for `\ref{cor:convexity}` and `\ref{thmcomp&conv}`:

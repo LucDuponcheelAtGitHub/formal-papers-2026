@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Athanasios Hadjidimoulas, Tirthak Patel,
    Anastasios Kyrillidis, "Identity-Paired Progressive Depth Training: When Trainability
-   Persists Beyond Expressibility", arXiv:2607.16800 (v1), https://arxiv.org/abs/2607.16800.
+   Persists Beyond Expressibility", arXiv:2607.16800 (v2), https://arxiv.org/abs/2607.16800.
    Original paper copyright (c) 2026 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -29,7 +29,7 @@ import TauCeti.Analysis.Normed.Algebra.Exponential
 This module formalizes the flattened Euclidean parameter space $\mathbb{R}^{3nD}$, $C^\infty$
 smoothness of SE states, energies, and homotopy energies, and uniform Euclidean gradient and
 Hessian perturbation bounds from Appendix A.3 of Hadjidimoulas, Patel, and Kyrillidis
-(`arXiv:2607.16800v1`).
+(`arXiv:2607.16800v2`).
 
 ## Source correspondence (`IP-PDT_new.tex`)
 

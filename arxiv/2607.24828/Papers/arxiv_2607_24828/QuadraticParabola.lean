@@ -1,7 +1,7 @@
 module
 /- Source paper attribution (adapted work):
    Adapted from: O. O. Pokutnyi, R. R. Salimov, M. V. Stefanchuk,
-   "Extremal problem of area approximation", arXiv:2607.24828 (v1),
+   "Extremal problem of area approximation", arXiv:2607.24828 (v2),
    https://arxiv.org/abs/2607.24828. Copyright (c) 2026 the authors, licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/,
    https://creativecommons.org/licenses/by/4.0/legalcode), provided without
@@ -20,7 +20,7 @@ import TauCeti.Analysis.Calculus.SecondDerivative
 
 This module formalizes Section 2 (*"The case of a quadratic parabola"*) of O. O. Pokutnyi,
 R. R. Salimov, and M. V. Stefanchuk, *"Extremal problem of area approximation"*
-(`arXiv:2607.24828v1`):
+(`arXiv:2607.24828v2`):
 
 1. **Secant line and enclosed area on a single subinterval**: for `f(x) = A x^2 + B x + C` and
    `p < q`, the chord connecting `(p, f(p))` and `(q, f(q))` is `(A (p + q) + B) x - A p q + C`
@@ -63,23 +63,23 @@ R. R. Salimov, and M. V. Stefanchuk, *"Extremal problem of area approximation"*
 
 ## Source correspondence
 
-- **Lemma 2.1 (`\label{lemma1}`, `arxivPSS.tex:132–137`)** of `arXiv:2607.24828v1`:
+- **Lemma 2.1 (`\label{lemma1}`, `arxivPSS.tex:132–137`)** of `arXiv:2607.24828v2`:
   `PiecewiseLinear.secantLine_quadParabola`.
-- **Lemma 2.2 (`\label{lemma2}`, `arxivPSS.tex:152–157`)** of `arXiv:2607.24828v1`:
+- **Lemma 2.2 (`\label{lemma2}`, `arxivPSS.tex:152–157`)** of `arXiv:2607.24828v2`:
   `PiecewiseLinear.secantArea_quadParabola`.
-- **Lemma 2.3 (`\label{lemma3}`, `arxivPSS.tex:178–183`)** of `arXiv:2607.24828v1`:
+- **Lemma 2.3 (`\label{lemma3}`, `arxivPSS.tex:178–183`)** of `arXiv:2607.24828v2`:
   `PiecewiseLinear.polygonalArea_quadParabola` and
   `PiecewiseLinear.interiorPolygonalArea_quadParabola`.
-- **Lemma 2.4 (`\label{lemma4}`, `arxivPSS.tex:202–223`)** of `arXiv:2607.24828v1`:
+- **Lemma 2.4 (`\label{lemma4}`, `arxivPSS.tex:202–223`)** of `arXiv:2607.24828v2`:
   `PiecewiseLinear.partialDeriv_quadCubicSum`,
   `PiecewiseLinear.partialDeriv_interiorPolygonalArea_quadParabola`,
   `PiecewiseLinear.hessianMatrix_quadCubicSum`, and
   `PiecewiseLinear.hessianMatrix_interiorPolygonalArea_quadParabola`.
-- **Lemma 2.5 (`\label{lemma5}`, `arxivPSS.tex:281–298`)** of `arXiv:2607.24828v1`:
+- **Lemma 2.5 (`\label{lemma5}`, `arxivPSS.tex:281–298`)** of `arXiv:2607.24828v2`:
   `PiecewiseLinear.dotProduct_quadTridiagMatrix_mulVec`,
   `PiecewiseLinear.posDef_quadTridiagMatrix`, and
   `PiecewiseLinear.posDef_hessianMatrix_interiorPolygonalArea_quadParabola`.
-- **Theorem 2.1 (`\label{theorem1}`, `arxivPSS.tex:311–322`)** of `arXiv:2607.24828v1`:
+- **Theorem 2.1 (`\label{theorem1}`, `arxivPSS.tex:311–322`)** of `arXiv:2607.24828v2`:
   `PiecewiseLinear.isUniqueGlobalMinOn_interiorPolygonalArea_quadParabola`,
   `PiecewiseLinear.quadMinArea_le_polygonalArea_quadParabola`,
   `PiecewiseLinear.polygonalArea_quadParabola_eq_quadMinArea_iff`,

@@ -121,7 +121,7 @@ automatically; `kuramotoDaidoOrder_twistedPhase` gives the full divisibility dic
   \mathrm{Re}(\mathcal{J}_{10}(0))$.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2609_08619
 
@@ -137,7 +137,7 @@ def ringSteps (N : ℕ) (i j : Fin N) : ℕ :=
 
 theorem ringSteps_def (N : ℕ) (i j : Fin N) :
     ringSteps N i j =
-      min ((i.val : ℤ) - (j.val : ℤ)).natAbs (N - ((i.val : ℤ) - (j.val : ℤ)).natAbs) := rfl
+      min ((i.val : ℤ) - (j.val : ℤ)).natAbs (N - ((i.val : ℤ) - (j.val : ℤ)).natAbs) := by rfl
 
 @[simp] theorem ringSteps_self (N : ℕ) (i : Fin N) : ringSteps N i i = 0 := by
   simp only [ringSteps_def, sub_self, Int.natAbs_zero, Nat.sub_zero, Nat.zero_min]
@@ -173,7 +173,7 @@ theorem ringSteps_neg_right (N : ℕ) [NeZero N] (j : Fin N) :
 def ringDist (N : ℕ) (d : ℝ) (i j : Fin N) : ℝ := (ringSteps N i j : ℝ) * d
 
 theorem ringDist_def (N : ℕ) (d : ℝ) (i j : Fin N) :
-    ringDist N d i j = (ringSteps N i j : ℝ) * d := rfl
+    ringDist N d i j = (ringSteps N i j : ℝ) * d := by rfl
 
 @[simp] theorem ringDist_self (N : ℕ) (d : ℝ) (i : Fin N) : ringDist N d i i = 0 := by
   simp only [ringDist_def, ringSteps_self, Nat.cast_zero, zero_mul]
@@ -219,7 +219,7 @@ theorem ringWeightGen_neg (N : ℕ) [NeZero N] (d : ℝ) (w : ℝ → ℝ) (j : 
 def ringWeightMatrix (N : ℕ) (d : ℝ) (w : ℝ → ℝ) (i j : Fin N) : ℝ := w (ringDist N d i j)
 
 theorem ringWeightMatrix_def (N : ℕ) (d : ℝ) (w : ℝ → ℝ) (i j : Fin N) :
-    ringWeightMatrix N d w i j = w (ringDist N d i j) := rfl
+    ringWeightMatrix N d w i j = w (ringDist N d i j) := by rfl
 
 theorem ringWeightMatrix_eq_gen (N : ℕ) [NeZero N] (d : ℝ) (w : ℝ → ℝ) (i j : Fin N) :
     ringWeightMatrix N d w i j = ringWeightGen N d w (j - i) := by
@@ -268,7 +268,7 @@ noncomputable def ringDelayMatrix (N : ℕ) (d v τ₀ : ℝ) (i j : Fin N) : �
   if i = j then τ₀ else ringDist N d i j / v
 
 theorem ringDelayMatrix_def (N : ℕ) (d v τ₀ : ℝ) (i j : Fin N) :
-    ringDelayMatrix N d v τ₀ i j = if i = j then τ₀ else ringDist N d i j / v := rfl
+    ringDelayMatrix N d v τ₀ i j = if i = j then τ₀ else ringDist N d i j / v := by rfl
 
 /-- Cyclic shift invariance of the ring delay matrix: $\tau_{ij} = \tau_{j - i}$. -/
 theorem ringDelayMatrix_eq_gen (N : ℕ) [NeZero N] (d v τ₀ : ℝ) (i j : Fin N) :
@@ -316,7 +316,7 @@ noncomputable def twistedPhase (N : ℕ) (q : ℤ) (i : Fin N) : ℝ :=
   2 * Real.pi * (q : ℝ) * (i.val : ℝ) / (N : ℝ)
 
 theorem twistedPhase_def (N : ℕ) (q : ℤ) (i : Fin N) :
-    twistedPhase N q i = 2 * Real.pi * (q : ℝ) * (i.val : ℝ) / (N : ℝ) := rfl
+    twistedPhase N q i = 2 * Real.pi * (q : ℝ) * (i.val : ℝ) / (N : ℝ) := by rfl
 
 @[simp] theorem twistedPhase_zero_twist (N : ℕ) : twistedPhase N 0 = fun _ ↦ 0 := by
   funext i; simp only [twistedPhase_def, Int.cast_zero, mul_zero, zero_mul, zero_div]
@@ -327,7 +327,7 @@ theorem twistedPhase_def (N : ℕ) (q : ℤ) (i : Fin N) :
 /-- Splay phase profile $\phi_i = 2\pi i / N$ ($q = 1$) on an $N$-node ring. -/
 noncomputable def splayPhase (N : ℕ) (i : Fin N) : ℝ := twistedPhase N 1 i
 
-theorem splayPhase_def (N : ℕ) (i : Fin N) : splayPhase N i = twistedPhase N 1 i := rfl
+theorem splayPhase_def (N : ℕ) (i : Fin N) : splayPhase N i = twistedPhase N 1 i := by rfl
 
 theorem splayPhase_eq_two_pi_div (N : ℕ) (i : Fin N) :
     splayPhase N i = 2 * Real.pi * (i.val : ℝ) / (N : ℝ) := by
@@ -345,7 +345,7 @@ theorem isRingTwistedFreq_def (N : ℕ) (ω σ d v τ₀ : ℝ) (w H : ℝ → �
     IsRingTwistedFreq N ω σ d v τ₀ w H q Ω =
       (0 < v ∧
         Ω = ω + σ * ∑ j : Fin N,
-          ringWeightGen N d w j * H (twistedPhase N q j - Ω * ringDelayGen N d v τ₀ j)) := rfl
+          ringWeightGen N d w j * H (twistedPhase N q j - Ω * ringDelayGen N d v τ₀ j)) := by rfl
 
 @[simp] theorem isRingTwistedFreq_iff (N : ℕ) (ω σ d v τ₀ : ℝ) (w H : ℝ → ℝ) (q : ℤ) (Ω : ℝ) :
     IsRingTwistedFreq N ω σ d v τ₀ w H q Ω ↔
@@ -527,7 +527,7 @@ noncomputable def ringJacobianGen (N : ℕ) (σ d v τ₀ : ℝ) (w H : ℝ → 
 theorem ringJacobianGen_def (N : ℕ) (σ d v τ₀ : ℝ) (w H : ℝ → ℝ) (q : ℤ) (Ω : ℝ) (z : ℂ)
     (j : Fin N) : ringJacobianGen N σ d v τ₀ w H q Ω z j = ((σ * ringWeightGen N d w j *
       deriv H (twistedPhase N q j - Ω * ringDelayGen N d v τ₀ j) : ℝ) : ℂ) *
-      Complex.exp (-z * (ringDelayGen N d v τ₀ j : ℂ)) := rfl
+      Complex.exp (-z * (ringDelayGen N d v τ₀ j : ℂ)) := by rfl
 
 /-- Constant zero-eigenvalue row sum $k = \sum_{j=0}^{N-1} \sigma W_j H'(\phi_j^{(q)} -
 \Omega \tau_j)$ along a $q$-twisted state. -/
@@ -537,7 +537,7 @@ noncomputable def ringRowSum (N : ℕ) (σ d v τ₀ : ℝ) (w H : ℝ → ℝ) 
 
 theorem ringRowSum_def (N : ℕ) (σ d v τ₀ : ℝ) (w H : ℝ → ℝ) (q : ℤ) (Ω : ℝ) :
     ringRowSum N σ d v τ₀ w H q Ω = ∑ j : Fin N, σ * ringWeightGen N d w j *
-      deriv H (twistedPhase N q j - Ω * ringDelayGen N d v τ₀ j) := rfl
+      deriv H (twistedPhase N q j - Ω * ringDelayGen N d v τ₀ j) := by rfl
 
 /-- Fourier-mode eigenvalue of the complex delay-Jacobian along a $q$-twisted state:
 $\gamma_\mu(z) = \sum_{j=0}^{N-1} \mathcal{J}_j(z) \exp(2\pi \mathrm{i} \mu j / N)$. -/
@@ -549,7 +549,7 @@ noncomputable def ringModeEigenvalue (N : ℕ) (σ d v τ₀ : ℝ) (w H : ℝ �
 theorem ringModeEigenvalue_def (N : ℕ) (σ d v τ₀ : ℝ) (w H : ℝ → ℝ) (q : ℤ) (Ω : ℝ) (μ : Fin N)
     (z : ℂ) : ringModeEigenvalue N σ d v τ₀ w H q Ω μ z = ∑ j : Fin N,
       ringJacobianGen N σ d v τ₀ w H q Ω z j *
-        Complex.exp (2 * Real.pi * Complex.I * (μ.val : ℂ) * (j.val : ℂ) / (N : ℂ)) := rfl
+        Complex.exp (2 * Real.pi * Complex.I * (μ.val : ℂ) * (j.val : ℂ) / (N : ℂ)) := by rfl
 
 private lemma exp_prim_pow_pow (N : ℕ) (μ j : Fin N) :
     (Complex.exp (2 * Real.pi * Complex.I / (N : ℂ)) ^ (μ : ℕ)) ^ (j : ℕ) =
@@ -693,7 +693,7 @@ noncomputable def kuramotoDaidoOrder {N : ℕ} (M : ℕ) (θ : Fin N → ℝ) : 
   Dynamics.kuramotoOrderParam N (fun n ↦ (M : ℝ) * θ n)
 
 theorem kuramotoDaidoOrder_def {N : ℕ} (M : ℕ) (θ : Fin N → ℝ) :
-    kuramotoDaidoOrder M θ = Dynamics.kuramotoOrderParam N (fun n ↦ (M : ℝ) * θ n) := rfl
+    kuramotoDaidoOrder M θ = Dynamics.kuramotoOrderParam N (fun n ↦ (M : ℝ) * θ n) := by rfl
 
 /-- Every Kuramoto–Daido order parameter is nonnegative. -/
 theorem kuramotoDaidoOrder_nonneg {N : ℕ} (M : ℕ) (θ : Fin N → ℝ) :
@@ -819,7 +819,7 @@ section ParametricPlotting
 /-- Exponential-decay connectivity kernel $w(x) = \exp(-|x|) / 2$. -/
 noncomputable def expDecayWeight (x : ℝ) : ℝ := Real.exp (-|x|) / 2
 
-theorem expDecayWeight_def (x : ℝ) : expDecayWeight x = Real.exp (-|x|) / 2 := rfl
+theorem expDecayWeight_def (x : ℝ) : expDecayWeight x = Real.exp (-|x|) / 2 := by rfl
 
 @[simp] theorem expDecayWeight_zero : expDecayWeight 0 = 1 / 2 := by
   simp only [expDecayWeight_def, abs_zero, neg_zero, Real.exp_zero]
@@ -833,7 +833,7 @@ theorem expDecayWeight_even (x : ℝ) : expDecayWeight (-x) = expDecayWeight x :
 noncomputable def wizardHatWeight (x : ℝ) : ℝ := (1 - |x| / 3) * Real.exp (-|x| / 3)
 
 theorem wizardHatWeight_def (x : ℝ) :
-    wizardHatWeight x = (1 - |x| / 3) * Real.exp (-|x| / 3) := rfl
+    wizardHatWeight x = (1 - |x| / 3) * Real.exp (-|x| / 3) := by rfl
 
 @[simp] theorem wizardHatWeight_zero : wizardHatWeight 0 = 1 := by
   simp only [wizardHatWeight_def, abs_zero, zero_div, sub_zero, neg_zero, Real.exp_zero, mul_one]
@@ -862,7 +862,7 @@ theorem wizardHatWeight_six_neg : wizardHatWeight 6 < 0 :=
 def selfDelayMap (σ W₀ τ₀ : ℝ) (H : ℝ → ℝ) (x : ℝ) : ℝ := x - σ * W₀ * H (-x * τ₀)
 
 theorem selfDelayMap_def (σ W₀ τ₀ : ℝ) (H : ℝ → ℝ) (x : ℝ) :
-    selfDelayMap σ W₀ τ₀ H x = x - σ * W₀ * H (-x * τ₀) := rfl
+    selfDelayMap σ W₀ τ₀ H x = x - σ * W₀ * H (-x * τ₀) := by rfl
 
 @[simp] theorem selfDelayMap_zero_delay (σ W₀ : ℝ) (H : ℝ → ℝ) (x : ℝ) :
     selfDelayMap σ W₀ 0 H x = x - σ * W₀ * H 0 := by simp only [selfDelayMap_def, mul_zero]

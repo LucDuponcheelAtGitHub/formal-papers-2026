@@ -1,5 +1,7 @@
 # Structural Analysis of Directional qLDPC Codes (`arXiv:2602.19057v1`)
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of the mathematical definitions, constructions, lemmas, propositions,
 theorems, corollaries, and concrete code witnesses in Mohammad Rowshan, *"Structural Analysis of
 Directional qLDPC Codes"* (`arXiv:2602.19057v1`), built on `InformationTheory.CSSCode`,

@@ -1,5 +1,7 @@
 # Classification of Binary, Ternary and Quaternary Hermitian LCD Codes
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of the theoretical results, algorithmic correctness proofs, closed-form mass formulas, and next-length lower bounds in Keita Ishizuka, *"Classification of binary, ternary and quaternary Hermitian LCD codes"* (`arXiv:2610.30561v1`).
 
 ## Formalization Notes

@@ -10,11 +10,11 @@ module
    authors is implied. See README.md.
 -/
 
-public import Papers.arxiv_2608_07198.DivisorTools
 public import Papers.arxiv_2608_07198.FractionalDivisor
 
 import Mathlib.Algebra.Ring.GeomSum
 import Mathlib.Data.Nat.Choose.Sum
+import Papers.arxiv_2608_07198.DivisorTools
 
 /-!
 # Heath--Brown Identities for Fractional Powers of $\zeta$
@@ -50,15 +50,15 @@ This module formalizes the algebraic Heath--Brown identities of Section 3 of Nic
 ## Source correspondence
 
 `main_HB_fractional.tex` (`arXiv:2608.07198`):
-- :
+- Eqs. (3.1), (3.2) (`eq:d-minus-half-example`, `eq:d-plus-half-example`):
   `heathBrown_minus_half_identity`, `heathBrown_plus_half_identity`.
-- , , :
+- Eqs. (3.3), (3.5), (3.6) (`eq:c-b-j-def`, `eq:lambda-bm`, `eq:collected-polynomial`):
   `hbBinomCoeff`, `hbLambdaDepth`, `hbLambda`, `hbCollected_poly`.
-- : `prop_negative_identity`.
-- : `heathBrown_negative_identity_depth`.
-- : `heathBrown_minus_third_identity`.
-- : `heathBrown_moebius_identity`.
-- , :
+- Proposition 3.1 (`prop:negative-identity`, `eq:negative-identity`): `prop_negative_identity`.
+- Remark 3.2 (`rem:depth`): `heathBrown_negative_identity_depth`.
+- Eq. (3.11) (`eq:d-minus-third-example`): `heathBrown_minus_third_identity`.
+- Eq. (3.13) (`eq:mu-identity`): `heathBrown_moebius_identity`.
+- Eqs. (3.16), (3.17) (`eq:positive-identity`, `eq:d-plus-third-example`):
   `heathBrown_positive_identity`, `heathBrown_plus_third_identity`.
 
 ## Formalization Notes

@@ -24,8 +24,8 @@ import Papers.arxiv_2608_07198.SelbergDelangeInput
 /-!
 # Uniform Supremum Bounds for Fractional-Divisor Exponential Sums
 
-Formalizes Section 5.4 and Theorem  (together with the local-factor comparison
-in Remark ) of Nicolas Robles, "Heath-Brown identities for fractional
+Formalizes Section 5.4 and Theorem 1.6 (`thm:sup`, together with the local-factor comparison
+in Remark 5.11, `rem:not-at-zero`) of Nicolas Robles, "Heath-Brown identities for fractional
 powers of $\zeta$" (`arXiv:2608.07198`).
 
 ## Main declarations
@@ -39,7 +39,7 @@ powers of $\zeta$" (`arXiv:2608.07198`).
 - `thm_sup_neg_lower`, `thm_sup_neg_upper`: Two-sided order $\asymp_{a,b} x (\log x)^{-(1+a/b)}$
   for negative rational exponents $z = -a/b \in (-1, 0)$, proved via Dirichlet dissection into
   minor arcs (`cor_minor`) and major arcs (`thm_major`).
-- `thm_sup`: Combined statement of Theorem  parts (i) and (ii).
+- `thm_sup`: Combined statement of Theorem 1.6 (`thm:sup`) parts (i) and (ii).
 - `localFactor_neg_half_two`, `one_lt_abs_localFactor_neg_half_two`: Evaluation
   $g_{-1/2}(2) = 1 - 2^{3/2}$ illustrating that the negative-exponent supremum need not sit at
   $\alpha = 0$.

@@ -26,8 +26,8 @@ characteristic zero, and constructs non-degenerate intended-domain instantiation
 * `exists_surjective_freeProunipotentObj`: every prounipotent group `U` over a field `k` of
   characteristic zero admits a continuous surjective morphism `freeProunipotentObj k U.lie ⟶ U`
   (Section 5 projectives cover).
-* Concrete end-to-end instantiations of Theorem `\ref{thm:comparison}` and Corollary
-  `\ref{cor:constant}` on `prounipotentResolutionCat ℚ` and `proPResolutionCat 2`, together with
+* Concrete end-to-end instantiations of Theorem 4.2 and Corollary
+  5.1 on `prounipotentResolutionCat ℚ` and `proPResolutionCat 2`, together with
   non-commutativity and `[Nontrivial]` witnesses on `freeProPObj 2 Bool` and
   `ProunipotentExp ℚ (CompletedFreeLie ℚ (Bool → ℚ))`.
 
@@ -49,7 +49,7 @@ characteristic zero, and constructs non-degenerate intended-domain instantiation
   `freeProunipotentObj k U.lie ⟶ U` (Section 5 projectives cover).
 * `Papers.arxiv_2609_21513.prounipotent_comparison_const_bool` and
   `Papers.arxiv_2609_21513.proP_comparison_const_bool`: concrete end-to-end instantiations of
-  Theorem `\ref{thm:comparison}` and Corollary `\ref{cor:constant}` on `ProunipotentGrpCat ℚ` and
+  Theorem 4.2 and Corollary 5.1 on `ProunipotentGrpCat ℚ` and
   `ProPGrpCat 2`.
 * `Papers.arxiv_2609_21513.freeProPObj_two_bool_not_comm` and
   `Papers.arxiv_2609_21513.prounipotentFree_rat_bool_not_comm`: non-commutativity and
@@ -59,17 +59,17 @@ characteristic zero, and constructs non-degenerate intended-domain instantiation
 ## Source correspondence
 
 * `Continuous_Comparison_revised4.tex` (`arXiv:2609.21513v2`):
-  - Section 1 (`\mathcal{C}`, `F_p(S)`, `F_k(S)`, `\eqref{eq:partition}`):
+  - Section 1 (`\mathcal{C}`, `F_p(S)`, `F_k(S)`, Equation (1)):
     `freeProunipotentObj`, `prounipotentResolutionCat`, `proPResolutionCat`.
-  - Section 2 (`\label{prop:projective}`): `freeProunipotentObj_projective`,
+  - Section 2 (Proposition 2.3): `freeProunipotentObj_projective`,
     `prounipotentResolutionCat`, `proPResolutionCat`.
-  - Section 4–5 (`\label{thm:comparison}`, `\label{cor:constant}`,
+  - Section 4–5 (Theorem 4.2, Corollary 5.1,
     `\widehat{\mathbb L}(\mathfrak u)` and `F_k(S) \twoheadrightarrow U`):
     `exists_surjective_freeProunipotentObj`, `prounipotent_comparison_const_bool`,
     `proP_comparison_const_bool`.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2609_21513
 
@@ -82,7 +82,7 @@ universe u v w
 section FreeProunipotent
 
 /-- The product topology on `S → k` over discrete `k`. -/
-@[instance_reducible]
+@[expose, instance_reducible]
 def piDiscreteFieldTopology (k : Type u) (S : Type v) : TopologicalSpace (S → k) :=
   @Pi.topologicalSpace S (fun _ ↦ k) (fun _ ↦ discreteFieldTopology k)
 
@@ -102,6 +102,7 @@ lemma piDiscreteField_isTopologicalAddGroup (k : Type u) [AddGroup k] (S : Type 
 
 /-- The free prounipotent group `F_k(S) = \exp(\widehat{\mathbb L}(k^S))` in
 `ProunipotentGrpCat.{u} k`. -/
+@[expose]
 noncomputable def freeProunipotentObj (k : Type u) [Field k] (S : Type u) :
     ProunipotentGrpCat.{u} k :=
   let _ : TopologicalSpace (S → k) := piDiscreteFieldTopology k S
@@ -112,6 +113,7 @@ noncomputable def freeProunipotentObj (k : Type u) [Field k] (S : Type u) :
     isPronilpotent := CompletedFreeLie.isPronilpotentLieAlg k (S → k) }
 
 /-- Canonical Lie algebra generator `e_s` in `(freeProunipotentObj k S).lie`. -/
+@[expose]
 noncomputable def freeProunipotentLieGen (k : Type u) [Field k] {S : Type u} (s : S) :
     (freeProunipotentObj k S).lie :=
   let _ : TopologicalSpace (S → k) := piDiscreteFieldTopology k S
@@ -127,6 +129,7 @@ private lemma freeProunipotentLieGen_eq_of (k : Type u) [Field k] {S : Type u} [
 
 /-- Canonical generator `\exp(e_s)` in
 `(ProunipotentGrpCat.forgetGrp k).obj (freeProunipotentObj k S)`. -/
+@[expose]
 noncomputable def freeProunipotentGen (k : Type u) [Field k] [CharZero k] {S : Type u} (s : S) :
     (ProunipotentGrpCat.forgetGrp k).obj (freeProunipotentObj k S) :=
   ProunipotentExp.exp k (freeProunipotentObj k S).lie (freeProunipotentObj k S).isPronilpotent
@@ -527,7 +530,7 @@ theorem lieCoprod_uniq (k : Type u) [Field k] {S₁ S₂ : Type v}
   conv_rhs => rw [hx, map_add, map_add]
   rw [h1x, h2x]
 
-/-- Binary partition isomorphism `F_k(S₁ ⊕ S₂) ≅ F_k(S₁) ⨿ F_k(S₂)` (`\eqref{eq:partition}`). -/
+/-- Binary partition isomorphism `F_k(S₁ ⊕ S₂) ≅ F_k(S₁) ⨿ F_k(S₂)` (Equation (1)). -/
 noncomputable def freeProunipotentObjSumIso (k : Type u) [Field k] (S₁ S₂ : Type u) :
     freeProunipotentObj k (S₁ ⊕ S₂) ≅
       prounipotentCoprodObj (freeProunipotentObj k S₁) (freeProunipotentObj k S₂) :=
@@ -863,7 +866,7 @@ theorem lieSigma_uniq (k : Type u) [Field k] {ι : Type*} [Finite ι]
   exact hj
 
 /-- Finite indexed partition isomorphism `F_k(∐_{j : ι} S j) ≅ ∐_{j : ι} F_k(S j)`
-(`\eqref{eq:partition}`). -/
+(Equation (1)). -/
 noncomputable def freeProunipotentObjSigmaIso (k : Type u) [Field k] {ι : Type u} [Finite ι]
     (S : ι → Type u) :
     freeProunipotentObj k (Σ j : ι, S j) ≅
@@ -991,12 +994,13 @@ theorem freeProunipotentObj_projective {k : Type u} [Field k] [CharZero k]
 
 /-- Categorical axioms `ContinuousResolutionCat` instantiated on `ProunipotentGrpCat.{u} k`
 for any field `k` of characteristic zero. -/
+@[expose]
 noncomputable def prounipotentResolutionCat (k : Type u) [Field k] [CharZero k] :
     ContinuousResolutionCat.{u + 1, u, u} (ProunipotentGrpCat.{u} k) where
   forgetGrp := ProunipotentGrpCat.forgetGrp k
   terminalObj := prounipotentTerminalObj k
-  isTerminal := isTerminal_prounipotentTerminalObj k
-  isInitial := isInitial_prounipotentTerminalObj k
+  isTerminal := prounipotentTerminalObjIsTerminal k
+  isInitial := prounipotentTerminalObjIsInitial k
   subsingleton_forgetGrp_terminalObj := subsingleton_forgetGrp_prounipotentTerminalObj k
   coprodObj := prounipotentCoprodObj
   coprodInl := prounipotentCoprodInl
@@ -1044,14 +1048,14 @@ end FreeProunipotent
 section ProPCategory
 
 /-- The underlying group functor `ProPGrpCat.{u} p ⥤ GrpCat.{u}`. -/
-def ProPGrpCat.forgetGrp (p : ℕ) : ProPGrpCat.{u} p ⥤ GrpCat.{u} where
+@[expose] def ProPGrpCat.forgetGrp (p : ℕ) : ProPGrpCat.{u} p ⥤ GrpCat.{u} where
   obj G := GrpCat.of (G.toProfiniteGrp : Type u)
   map f := GrpCat.ofHom f.hom.toMonoidHom
   map_id _ := rfl
   map_comp _ _ := rfl
 
 /-- The trivial one-element pro-`p` group in `ProPGrpCat.{u} p`. -/
-def proPTerminalObj (p : ℕ) : ProPGrpCat.{u} p :=
+@[expose] def proPTerminalObj (p : ℕ) : ProPGrpCat.{u} p :=
   ProPGrpCat.of p PUnit.{u + 1} (IsPGroup.of_subsingleton (p := p) (G := PUnit.{u + 1})).isProP
 
 @[simp]
@@ -1059,7 +1063,7 @@ theorem proPTerminalObj_toProfiniteGrp (p : ℕ) :
     (proPTerminalObj p).toProfiniteGrp = ProfiniteGrp.of PUnit.{u + 1} := rfl
 
 /-- `proPTerminalObj p` is terminal in `ProPGrpCat.{u} p`. -/
-def isTerminal_proPTerminalObj (p : ℕ) : Limits.IsTerminal (proPTerminalObj p) :=
+@[expose] def proPTerminalObjIsTerminal (p : ℕ) : Limits.IsTerminal (proPTerminalObj p) :=
   Limits.IsTerminal.ofUniqueHom (fun _ ↦ ProPGrpCat.ofHom (ProfiniteGrp.ofHom 1)) fun _ _ ↦
     ProfiniteGrp.hom_ext (ContinuousMonoidHom.ext fun _ ↦ by
       have _ : Subsingleton (proPTerminalObj p).toProfiniteGrp := by
@@ -1068,7 +1072,7 @@ def isTerminal_proPTerminalObj (p : ℕ) : Limits.IsTerminal (proPTerminalObj p)
       exact Subsingleton.elim _ _)
 
 /-- `proPTerminalObj p` is initial in `ProPGrpCat.{u} p`. -/
-def isInitial_proPTerminalObj (p : ℕ) : Limits.IsInitial (proPTerminalObj p) :=
+@[expose] def proPTerminalObjIsInitial (p : ℕ) : Limits.IsInitial (proPTerminalObj p) :=
   Limits.IsInitial.ofUniqueHom (fun _ ↦ ProPGrpCat.ofHom (ProfiniteGrp.ofHom 1)) fun _ f ↦
     ProfiniteGrp.hom_ext (ContinuousMonoidHom.ext fun x ↦ by
       have _ : Subsingleton (proPTerminalObj p).toProfiniteGrp := by
@@ -1078,25 +1082,25 @@ def isInitial_proPTerminalObj (p : ℕ) : Limits.IsInitial (proPTerminalObj p) :
       rw [hx, map_one, map_one])
 
 /-- Finite indexed product object `∏_{j : ι} F j` in `ProPGrpCat.{u} p`. -/
-def proPFinProdObj (p : ℕ) {ι : Type u} (F : ι → ProPGrpCat.{u} p) :
+@[expose] def proPFinProdObj (p : ℕ) {ι : Type u} (F : ι → ProPGrpCat.{u} p) :
     ProPGrpCat.{u} p where
   toProfiniteGrp := ProfiniteGrp.pi fun j ↦ (F j).toProfiniteGrp
   isProP := TauCeti.IsProP.pi fun j ↦ (F j).isProP
 
 /-- Product projection `proPFinProdObj p F ⟶ F j`. -/
-def proPFinProdπ (p : ℕ) {ι : Type u} (F : ι → ProPGrpCat.{u} p) (j : ι) :
+@[expose] def proPFinProdπ (p : ℕ) {ι : Type u} (F : ι → ProPGrpCat.{u} p) (j : ι) :
     proPFinProdObj p F ⟶ F j :=
   ProfiniteGrp.ofHom (X := (proPFinProdObj p F : Type u)) (Y := (F j : Type u))
     ⟨Pi.evalMonoidHom (fun i : ι ↦ (F i : Type u)) j, continuous_apply j⟩
 
 /-- Universal pairing `X ⟶ proPFinProdObj p F`. -/
-def proPFinProdLift (p : ℕ) {ι : Type u} {F : ι → ProPGrpCat.{u} p}
+@[expose] def proPFinProdLift (p : ℕ) {ι : Type u} {F : ι → ProPGrpCat.{u} p}
     {X : ProPGrpCat.{u} p} (f : ∀ j, X ⟶ F j) : X ⟶ proPFinProdObj p F :=
   ProfiniteGrp.ofHom (X := (X : Type u)) (Y := (proPFinProdObj p F : Type u))
     ⟨MonoidHom.pi fun j ↦ (f j).hom.toMonoidHom, continuous_pi fun j ↦ (f j).hom.continuous⟩
 
 /-- Closed equalizer subgroup `{ x : U | f x = g x }` of `U.toProfiniteGrp`. -/
-def eqClosedSubgroup {p : ℕ} {U V : ProPGrpCat.{u} p} (f g : U ⟶ V) :
+@[expose] def eqClosedSubgroup {p : ℕ} {U V : ProPGrpCat.{u} p} (f g : U ⟶ V) :
     ClosedSubgroup U.toProfiniteGrp where
   carrier := { x : U | f x = g x }
   one_mem' := by simp
@@ -1109,18 +1113,19 @@ def eqClosedSubgroup {p : ℕ} {U V : ProPGrpCat.{u} p} (f g : U ⟶ V) :
   isClosed' := isClosed_eq f.hom.continuous g.hom.continuous
 
 /-- Equalizer object `eq(f, g)` in `ProPGrpCat.{u} p`. -/
-def proPEqualizerObj {p : ℕ} {U V : ProPGrpCat.{u} p} (f g : U ⟶ V) : ProPGrpCat.{u} p where
+@[expose] def proPEqualizerObj {p : ℕ} {U V : ProPGrpCat.{u} p} (f g : U ⟶ V) :
+    ProPGrpCat.{u} p where
   toProfiniteGrp := ProfiniteGrp.ofClosedSubgroup (eqClosedSubgroup f g)
   isProP := U.isProP.subgroup (eqClosedSubgroup f g).toSubgroup
 
 /-- Equalizer inclusion `proPEqualizerObj f g ⟶ U`. -/
-def proPEqualizerι {p : ℕ} {U V : ProPGrpCat.{u} p} (f g : U ⟶ V) :
+@[expose] def proPEqualizerι {p : ℕ} {U V : ProPGrpCat.{u} p} (f g : U ⟶ V) :
     proPEqualizerObj f g ⟶ U :=
   ProfiniteGrp.ofHom (X := (proPEqualizerObj f g : Type u)) (Y := (U : Type u))
     ⟨(eqClosedSubgroup f g).toSubgroup.subtype, continuous_subtype_val⟩
 
 /-- Universal lift into `proPEqualizerObj f g`. -/
-def proPEqualizerLift {p : ℕ} {U V X : ProPGrpCat.{u} p} (f g : U ⟶ V) (h : X ⟶ U)
+@[expose] def proPEqualizerLift {p : ℕ} {U V X : ProPGrpCat.{u} p} (f g : U ⟶ V) (h : X ⟶ U)
     (hh : h ≫ f = h ≫ g) : X ⟶ proPEqualizerObj f g :=
   ProfiniteGrp.ofHom (X := (X : Type u)) (Y := (proPEqualizerObj f g : Type u))
     ⟨h.hom.toMonoidHom.codRestrict (eqClosedSubgroup f g).toSubgroup fun x ↦
@@ -1128,12 +1133,13 @@ def proPEqualizerLift {p : ℕ} {U V X : ProPGrpCat.{u} p} (f g : U ⟶ V) (h : 
       continuous_induced_rng.mpr h.hom.continuous⟩
 
 /-- Categorical axioms `ContinuousResolutionCat` instantiated on `ProPGrpCat.{u} p`. -/
+@[expose]
 noncomputable def proPResolutionCat (p : ℕ) :
     ContinuousResolutionCat.{u + 1, u, u} (ProPGrpCat.{u} p) where
   forgetGrp := ProPGrpCat.forgetGrp p
   terminalObj := proPTerminalObj p
-  isTerminal := isTerminal_proPTerminalObj p
-  isInitial := isInitial_proPTerminalObj p
+  isTerminal := proPTerminalObjIsTerminal p
+  isInitial := proPTerminalObjIsInitial p
   subsingleton_forgetGrp_terminalObj := by
     change Subsingleton (proPTerminalObj p).toProfiniteGrp
     rw [proPTerminalObj_toProfiniteGrp]
@@ -1463,22 +1469,22 @@ theorem nontrivial_prounipotentFree_rat_bool :
     freeProunipotentGen ℚ true * freeProunipotentGen ℚ false,
     prounipotentFree_rat_bool_not_comm⟩⟩
 
-/-- Concrete end-to-end instantiation of Corollary `\ref{cor:constant}` (and Theorem
-`\ref{thm:comparison}`) on the non-abelian free rational prounipotent group `F_ℚ(Bool)`. -/
+/-- Concrete end-to-end instantiation of Corollary 5.1 (and Theorem
+4.2) on the non-abelian free rational prounipotent group `F_ℚ(Bool)`. -/
 theorem prounipotent_comparison_const_bool :
     IsSimpliciallyHomotopyEquivOver (prounipotentResolutionCat ℚ)
       (Iso.refl (constFreeAug (prounipotentResolutionCat ℚ) Bool).right) :=
   basedFree_resolution_homotopy_equiv_const (prounipotentResolutionCat ℚ) Bool
-    (constFreeAug_basedFree (prounipotentResolutionCat ℚ) Bool)
+    (constFreeAugBasedFree (prounipotentResolutionCat ℚ) Bool)
     (constFreeAug_isResolution (prounipotentResolutionCat ℚ) Bool) rfl
 
-/-- Concrete end-to-end instantiation of Corollary `\ref{cor:constant}` (and Theorem
-`\ref{thm:comparison}`) on the non-abelian free pro-`2` group `F_2(Bool)`. -/
+/-- Concrete end-to-end instantiation of Corollary 5.1 (and Theorem
+4.2) on the non-abelian free pro-`2` group `F_2(Bool)`. -/
 theorem proP_comparison_const_bool :
     IsSimpliciallyHomotopyEquivOver (proPResolutionCat 2)
       (Iso.refl (constFreeAug (proPResolutionCat 2) Bool).right) :=
   basedFree_resolution_homotopy_equiv_const (proPResolutionCat 2) Bool
-    (constFreeAug_basedFree (proPResolutionCat 2) Bool)
+    (constFreeAugBasedFree (proPResolutionCat 2) Bool)
     (constFreeAug_isResolution (proPResolutionCat 2) Bool) rfl
 
 end NonDegenerateWitnesses

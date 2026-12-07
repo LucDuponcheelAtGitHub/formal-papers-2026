@@ -1,5 +1,7 @@
 # On the Connectedness of Sublevel Sets in Invex Optimization (`arXiv:2604.12045v1`)
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 This directory contains a complete Lean 4 formalization of **On the Connectedness of Sublevel Sets in Invex Optimization** by Vinzenz Thoma, Zebang Shen, and Niao He (`arXiv:2604.12045v1`, submitted 2026-04-13, updated 2026-04-15). Every definition, assumption, lemma, proposition, theorem, figure witness, and worked example in the compiled preprint is formalized inside `namespace Papers.arxiv_2604_12045` on canonical `Mathlib` and `PaperLib` carriers (`EuclideanSpace ℝ (Fin n)`, `UpperHemicontinuous`, `LowerHemicontinuousAt`, `VariationalAnalysis`, `Optimization`, `GameTheory`, `SetValued`, and `TopologicalSpace.IsContinuum`) and verified under **standard Lean axioms** (`propext`, `Classical.choice`, `Quot.sound`) with zero additional axioms or megatheorems.
 
 ## Formalization Notes

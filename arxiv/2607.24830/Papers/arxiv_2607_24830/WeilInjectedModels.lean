@@ -56,7 +56,7 @@ the genuine height-cutoff `riemannZeta` theorems in `WeilCriterion`:
 None.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2607_24830
 
@@ -79,7 +79,7 @@ theorem norm_zeroResidual_le_of_rh (hRH : RiemannHypothesis) (S : Finset ℂ) (�
     ‖zeroResidual a S ξ‖ ≤ ∑ ρ ∈ S, |ρ.im - ξ|⁻¹ := by
   rw [zeroResidual_apply]
   refine (norm_sum_le S _).trans (Finset.sum_le_sum fun ρ hρ ↦ ?_)
-  have hnz := (hS ρ hρ).1
+  have hnz := (isNontrivialZetaZero_iff ρ).mp (hS ρ hρ).1
   have him : ρ.im ≠ ξ := (hS ρ hρ).2
   have hre : ρ.re = 1 / 2 := hRH ρ hnz.1 hnz.2.1 hnz.2.2
   have hne : ρ ≠ (1 / 2 : ℝ) + (ξ : ℂ) * Complex.I := fun h ↦
@@ -101,8 +101,9 @@ theorem tendsto_cesaro_norm_sq_zeroResidual_of_rh (hRH : RiemannHypothesis) (S :
   let Γ : Finset ℝ := S.image Complex.im
   let c : ℝ → ℂ := fun γ ↦ ∑ ρ ∈ S, if ρ.im = γ then
     ((ρ.im - ξ : ℝ) : ℂ)⁻¹ * (-Complex.I) else 0
-  have hre_all : ∀ ρ ∈ S, ρ.re = 1 / 2 := fun ρ hρ ↦
-    hRH ρ (hS ρ hρ).1.1 (hS ρ hρ).1.2.1 (hS ρ hρ).1.2.2
+  have hre_all : ∀ ρ ∈ S, ρ.re = 1 / 2 := fun ρ hρ ↦ by
+    have hnz := (isNontrivialZetaZero_iff ρ).mp (hS ρ hρ).1
+    exact hRH ρ hnz.1 hnz.2.1 hnz.2.2
   have hinj : Set.InjOn Complex.im (S : Set ℂ) := fun ρ₁ h₁ ρ₂ h₂ him ↦
     Complex.ext ((hre_all ρ₁ h₁).trans (hre_all ρ₂ h₂).symm) him
   have hc_eval : ∀ ρ ∈ S, c ρ.im = ((ρ.im - ξ : ℝ) : ℂ)⁻¹ * (-Complex.I) := by
@@ -375,8 +376,8 @@ private lemma exists_two_sided_offLine_bound {S : Finset ℂ} {ρ₀ : ℂ} (hρ
   have hlead : ‖zeroSumTerm a ρ₀ ξ‖ = d₀⁻¹ * Real.exp (2 * a * δ) := by
     rw [norm_zeroSumTerm_eq a hne₀, hre₀, add_sub_cancel_left, div_eq_inv_mul]
   have hres_split : zeroResidual a S ξ =
-      zeroSumTerm a ρ₀ ξ + ∑ ρ ∈ S.erase ρ₀, zeroSumTerm a ρ ξ :=
-    (Finset.add_sum_erase S (fun ρ ↦ zeroSumTerm a ρ ξ) hρ₀).symm
+      zeroSumTerm a ρ₀ ξ + ∑ ρ ∈ S.erase ρ₀, zeroSumTerm a ρ ξ := by
+    rw [zeroResidual_apply, Finset.add_sum_erase S (fun ρ ↦ zeroSumTerm a ρ ξ) hρ₀]
   have htri_lo : ‖zeroSumTerm a ρ₀ ξ‖ - ∑ ρ ∈ S.erase ρ₀, ‖zeroSumTerm a ρ ξ‖ ≤
       ‖zeroResidual a S ξ‖ := by
     rw [hres_split]

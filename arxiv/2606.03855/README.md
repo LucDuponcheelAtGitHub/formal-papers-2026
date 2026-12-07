@@ -1,5 +1,7 @@
 # Approximation by Short Exponential Sums with Geometric Error Decay Based on Gauss Quadrature (`arXiv:2606.03855v2`)
 
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Complete, `sorry`-free Lean 4 formalization of Gerlind Plonka, Yannick Riebe, and Annie Cuyt, *"Approximation by short exponential sums with geometric error decay based on Gauss quadrature"* (`arXiv:2606.03855v2`, `Exponential_quadrature_revisedb.tex`), carried out entirely under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`) inside `namespace Papers.arxiv_2606_03855`.
 
 ## Overview

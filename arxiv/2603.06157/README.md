@@ -1,5 +1,7 @@
 # Design of Hierarchical Excitable Networks
 
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Formalization of *Design of Hierarchical Excitable Networks* by Sören von der Gracht and
 Alexander Lohse (`arXiv:2603.06157v2`).
 
@@ -49,45 +51,18 @@ paper's exact coefficient convention (`a k i`, `\alpha^j_{ki}`).
 Because two literal global excitable and bump-support claims in `arXiv:2603.06157v2`
 (`paper1_revision.tex:204-211, 215, 232, 243-250, 282, 302, 321, 351`) admit explicit
 counterexamples, those global excitable claims and bump-support disjointness for
-`1/2 < ε < √2 / 2` are formally refuted under standard Lean axioms in [`Errata.lean`](Papers/arxiv_2603_06157/Errata.lean)
-(see `## Refuted Key Results` and `## Formalization Notes` below) and replaced by the sharp
-2-plane and `ε ≤ 1 / 2` theorems.
+`1/2 < ε < √2 / 2` are formally negated under standard Lean axioms in [`Errata.lean`](Papers/arxiv_2603_06157/Errata.lean)
+(see `## Formalization Notes` below) and replaced by the sharp 2-plane and `ε ≤ 1 / 2` theorems.
 
 Numerical Python/SciPy RK45 trajectory plots (`sec:numerics`, Figures 6, 7, 9, and 10) are heuristic ODE
 simulations rather than mathematical theorems; the underlying hierarchical collections, explicit
 matrices, and `ε = 0.2`, `Φ = 0.1`, `Ψ = 200`, `Ω = 0.05` admissibility hypotheses are verified in
 [`Examples.lean`](Papers/arxiv_2603_06157/Examples.lean) and [`HeteroclinicModRealization.lean`](Papers/arxiv_2603_06157/HeteroclinicModRealization.lean).
 
-## Refuted Key Results
-
-- **Global phase-space excitable realization without 2-plane restriction
-  (`paper1_revision.tex:204-211, 215, 232, 243-250, 302, 351`, `def:realization_standard`,
-  `def:realization`, `thm:simplex_simplex`, `arXiv:2603.06157v2`)**:
-  Refuted on `errataPath3Digraph` (`0 → 1 → 2`) by
-  `Papers.arxiv_2603_06157.erratum3_simplexVF_global_transitivity`,
-  `Papers.arxiv_2603_06157.erratum3_heteroclinic_not_implies_excitable`,
-  `Papers.arxiv_2603_06157.erratum3_hierarchical_global_transitivity`, and the joint non-vacuity
-  witness `Papers.arxiv_2603_06157.erratum3_hierarchical_nonvacuous_witness`.
-- **Bump support disjointness for `ε < √2 / 2`
-  (`paper1_revision.tex:282, 302, 321`, `thm:simplex_simplex`, `arXiv:2603.06157v2`)**:
-  Refuted at `ε = 0.6` by `Papers.arxiv_2603_06157.erratum2_bump_supports_overlap` and sharply
-  characterized by `Papers.arxiv_2603_06157.subBumpFn_disjoint_iff_le_half`.
-- **Downstream results not formalized (depend on refuted global claims in
-  `paper1_revision.tex:204-211, 215, 232, 243-250, 302` and `thm:simplex_simplex`, refuted by
-  `Papers.arxiv_2603_06157.erratum3_simplexVF_global_transitivity`,
-  `Papers.arxiv_2603_06157.erratum3_heteroclinic_not_implies_excitable`, and
-  `Papers.arxiv_2603_06157.erratum3_hierarchical_global_transitivity`):**
-  The un-restricted global `IsExcitableRealization` (without 2-plane restriction) and global
-  `IsExcitableHierarchicalRealization` (without 2-plane restriction) conclusions of
-  `paper1_revision.tex:215, 232` and `thm:simplex_simplex` (`paper1_revision.tex:302`) are not
-  asserted in those refuted forms; all Section 3.4–3.5, Section 4, and Section 5.2 applications are
-  proved cleanly for the repaired `IsHierarchicalTwoPlaneRealization` and
-  `IsHeteroclinicHierarchicalTwoPlaneRealization`.
-
 ## Formalization Notes
 
 1. **Support disjointness threshold for $b^j_\varepsilon(X) = b_\varepsilon(\|X - \Xi^j\|^2)$
-   (`paper1_revision.tex:272-285, 302, 321`, `arXiv:2603.06157v2`)**:
+   (`paper1_revision.tex:272-285, 302, 321`, `thm:simplex_simplex`, `arXiv:2603.06157v2`)**:
    Theorem `thm:simplex_simplex` assumes $\varepsilon < \frac{\sqrt{2}}{2}$, and its proof
    (`paper1_revision.tex:321`) states that this choice guarantees pairwise disjoint supports for
    $b^j_\varepsilon(X) = b_\varepsilon(\|X - \Xi^j\|^2)$. Because the squared Euclidean distance from
@@ -95,10 +70,10 @@ matrices, and `ε = 0.2`, `Φ = 0.1`, `Ψ = 200`, `Ω = 0.05` admissibility hypo
    $\|X - e_j\|^2 = \|X - e_k\|^2 = \frac{1}{2} < \frac{\sqrt{2}}{2}$, both $b^j_\varepsilon(X)$
    and $b^k_\varepsilon(X)$ are strictly positive whenever $\frac{1}{2} < \varepsilon$. Disjointness
    of supports under the squared-norm definition holds if and only if $0 < \varepsilon \le \frac{1}{2}$
-   (`subBumpFn_disjoint_iff_le_half`), corresponding to Euclidean radius
+   (`Papers.arxiv_2603_06157.subBumpFn_disjoint_iff_le_half`), corresponding to Euclidean radius
    $\sqrt{\varepsilon} \le \frac{\sqrt{2}}{2}$ (i.e., if $b_\varepsilon$ had taken unsquared
    distance $\|X - \Xi^j\|$ instead of $\|X - \Xi^j\|^2$, as labeled in the horizontal axis of
-   Figure `fig:bump`); `erratum2_bump_supports_overlap` verifies this overlap at $\varepsilon = 0.6$
+   Figure `fig:bump`); `Papers.arxiv_2603_06157.erratum2_bump_supports_overlap` verifies this overlap at $\varepsilon = 0.6$
    (`0 < ε < √2 / 2`) on `EuclideanSpace ℝ (Fin 2)`. Meanwhile, the hierarchical realization theorem
    itself does not need disjoint supports on all of $\mathbb{R}^N$: $b^j_\varepsilon(e_k) = 0$
    ($j \neq k$) holds for $0 < \varepsilon \le 2$, and vanishing on a neighborhood of $e_k$
@@ -107,7 +82,8 @@ matrices, and `ε = 0.2`, `Φ = 0.1`, `Ψ = 200`, `Ω = 0.05` admissibility hypo
    In `\eqref{eq:simplex}` (`paper1_revision.tex:223`), the interaction sum uses $a_{ki} x_k^2$,
    matching `\eqref{eq:simplex_coeff}` and Section 4 directly under `IsSimplexCoeff`.
 2. **Global phase-space excitable connections vs. coordinate 2-plane obstructions
-   (`paper1_revision.tex:204-211, 215, 232, 243-250, 302, 351, 353-358`, `arXiv:2603.06157v2`)**:
+   (`paper1_revision.tex:204-211, 215, 232, 243-250, 302, 351, 353-358`, `def:realization_standard`,
+   `def:realization`, `thm:simplex_simplex`, `arXiv:2603.06157v2`)**:
    In `paper1_revision.tex:215, 232` and `paper1_revision.tex:302`, `thm:simplex_simplex` cites
    Ashwin--Postlethwaite Proposition 1 to conclude global `IsExcitableRealization`
    (`[S_k → S_i]_δ` iff `(v_k, v_i)` is an edge) and `[N_k → N_j]_δ` iff `(V_k, V_j)` is an edge
@@ -117,9 +93,9 @@ matrices, and `ε = 0.2`, `Φ = 0.1`, `Ψ = 200`, `Ω = 0.05` admissibility hypo
    however, perturbations near a directed path $0 \to 1 \to 2$ follow the heteroclinic chain
    $e_0 \to e_1 \to e_2$ in forward time, yielding $[e_0 \to e_2]_\delta$ (and
    $[N_0 \to N_2]_\delta$) for every $\delta > 0$ even though $(0, 2)$ is not an edge. In
-   [`Errata.lean`](Papers/arxiv_2603_06157/Errata.lean), `erratum3_simplexVF_global_transitivity`,
-   `erratum3_heteroclinic_not_implies_excitable`, `erratum3_hierarchical_global_transitivity`, and
-   `erratum3_hierarchical_nonvacuous_witness` verify this on the `Fin 3` path digraph
+   [`Errata.lean`](Papers/arxiv_2603_06157/Errata.lean), `Papers.arxiv_2603_06157.erratum3_simplexVF_global_transitivity`,
+   `Papers.arxiv_2603_06157.erratum3_heteroclinic_not_implies_excitable`, `Papers.arxiv_2603_06157.erratum3_hierarchical_global_transitivity`, and
+   `Papers.arxiv_2603_06157.erratum3_hierarchical_nonvacuous_witness` verify this on the `Fin 3` path digraph
    `errataPath3Digraph` (`0 → 1 → 2`, `¬ Adj 0 2`) and matrix `errataPath3Mat`
    (`a 0 1 = a 1 2 = 0.5`, `-0.5` on all other off-diagonal pairs) via trajectories initialized at
    `x₀ = (1, η, η)` with `0 < η ≤ 1 / 4`. By contrast, for heteroclinic connections
@@ -131,6 +107,11 @@ matrices, and `ε = 0.2`, `Φ = 0.1`, `Ψ = 200`, `Ω = 0.05` admissibility hypo
    `paper1_revision.tex:351`, namely non-connection inside the invariant coordinate 2-planes
    $\{x_l = 0 \mid l \neq i, k\}$ and $\{X_l = 0 \mid l \neq j, k\}$ (matching the 2-plane
    heteroclinic non-connection property `α(γ) = ∅` of `paper1_revision.tex:353-358`).
+   Accordingly, the unrestricted global `IsExcitableRealization` (without 2-plane restriction) and
+   global `IsExcitableHierarchicalRealization` (without 2-plane restriction) conclusions of
+   `paper1_revision.tex:215, 232` and `thm:simplex_simplex` (`paper1_revision.tex:302`) are not
+   asserted in those forms; all Section 3.4–3.5, Section 4, and Section 5.2 applications are proved
+   cleanly for `IsHierarchicalTwoPlaneRealization` and `IsHeteroclinicHierarchicalTwoPlaneRealization`.
 3. **Minor typographical convention (`paper1_revision.tex:870, 874`, `arXiv:2603.06157v2`)**:
    In `paper1_revision.tex:870`, $-x^j_j$ in the prose text stands for the substructure decay term
    $-x^j_i$ shown in the displayed equation (`paper1_revision.tex:874`).

@@ -1,10 +1,12 @@
 # On an infinite sequence of strongly regular digraphs with parameters $(9(2n+3), 3(2n+3), 2n+4, 2n+1, 2n+4)$
 
-Formalization in Lean 4 (under standard Lean axioms `propext`, `Classical.choice`, `Quot.sound`) of the results in Viktor A. Byzov and Igor A. Pushkarev, *On an infinite sequence of strongly regular digraphs with parameters $(9(2n+3), 3(2n+3), 2n+4, 2n+1, 2n+4)$*, `arXiv:2603.07707v1`.
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
+Formalization in Lean 4 (under standard Lean axioms `propext`, `Classical.choice`, `Quot.sound`) of the results in Viktor A. Byzov and Igor A. Pushkarev, *On an infinite sequence of strongly regular digraphs with parameters $(9(2n+3), 3(2n+3), 2n+4, 2n+1, 2n+4)$*, `arXiv:2603.07707v2`.
 
 ## Formalization Notes
 
-Checked against `article.tex` (`arXiv:2603.07707v1`, compiled scope up to `\end{document}` at line 447).
+Checked against `article.tex` (`arXiv:2603.07707v2`, compiled scope up to `\end{document}` at line 447).
 
 None.
 
@@ -13,10 +15,10 @@ None.
 - **Title**: *On an infinite sequence of strongly regular digraphs with parameters $(9(2n+3), 3(2n+3), 2n+4, 2n+1, 2n+4)$*
 - **Authors**: Viktor A. Byzov and Igor A. Pushkarev
 - **Copyright**: Copyright © 2026 Viktor A. Byzov and Igor A. Pushkarev (retained under CC BY 4.0)
-- **Source**: [https://arxiv.org/abs/2603.07707](https://arxiv.org/abs/2603.07707) (`arXiv:2603.07707v1`, March 2026)
+- **Source**: [https://arxiv.org/abs/2603.07707](https://arxiv.org/abs/2603.07707) (`arXiv:2603.07707v2`, March 2026)
 - **Source Paper License**: Creative Commons Attribution 4.0 International ([CC BY 4.0](https://creativecommons.org/licenses/by/4.0/); full legal text at [https://creativecommons.org/licenses/by/4.0/legalcode](https://creativecommons.org/licenses/by/4.0/legalcode))
 - **Disclaimer of Warranties**: The source work and this adapted formalization are provided without warranties of any kind (see Section 5 of [https://creativecommons.org/licenses/by/4.0/legalcode](https://creativecommons.org/licenses/by/4.0/legalcode)).
-- **Modifications & Non-Endorsement**: The Lean 4 modules under `Papers/arxiv_2603_07707/`, `Papers/arxiv_2603_07707.lean`, and `Papers/arxiv_2603_07707/README.md` constitute an AI-generated formalization adapted from the source preprint `arXiv:2603.07707v1`. Mathematical statements, definitions, and proofs have been translated into Lean 4 (including an unconditional proof for $n \ge 2$ of the Section 4 automorphism-group conjecture). No endorsement by or affiliation with the original authors or copyright holders is implied.
+- **Modifications & Non-Endorsement**: The Lean 4 modules under `Papers/arxiv_2603_07707/`, `Papers/arxiv_2603_07707.lean`, and `Papers/arxiv_2603_07707/README.md` constitute an AI-generated formalization adapted from the source preprint `arXiv:2603.07707v2`. Mathematical statements, definitions, and proofs have been translated into Lean 4 (including an unconditional proof for $n \ge 2$ of the Section 4 automorphism-group conjecture). No endorsement by or affiliation with the original authors or copyright holders is implied.
 
 ## Scope
 

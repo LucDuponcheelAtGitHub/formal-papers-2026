@@ -1,5 +1,7 @@
 # Product-State Approximation Algorithms for the Transverse Field Ising Model
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of *Product-State Approximation Algorithms for the Transverse Field Ising Model* by Vincenzo Lipardi, David Mestel, and Georgios Stamoulis (`arXiv:2601.13106`). Every definition, algorithm, lemma, theorem, corollary, certified numerical approximation bound, and optimality gap in the compiled source (`main.tex`) is proved without `sorry` strictly under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`).
 
 ## Source & Attribution
@@ -7,7 +9,7 @@ Lean 4 formalization of *Product-State Approximation Algorithms for the Transver
 - **Title**: *Product-State Approximation Algorithms for the Transverse Field Ising Model*
 - **Author(s)**: Vincenzo Lipardi, David Mestel, Georgios Stamoulis
 - **Copyright**: Copyright © 2026 Vincenzo Lipardi, David Mestel, Georgios Stamoulis (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2601.13106 (`arXiv:2601.13106`)
+- **Source**: https://arxiv.org/abs/2601.13106 (`arXiv:2601.13106v1`)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` are an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.

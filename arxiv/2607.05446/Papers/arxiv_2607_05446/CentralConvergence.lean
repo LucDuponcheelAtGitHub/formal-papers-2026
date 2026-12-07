@@ -23,35 +23,34 @@ import Mathlib.Tactic.Ring
 This module establishes the foundational analytic properties of the Heisenberg four-point
 subdivision iterates $P^k = S_H(1/16)^k P^0$ under the standing smallness hypothesis:
 
-* `Papers.«arxiv-2607.05446».SmallnessHyp`: the initial control polygon bounds
+* `Papers.arxiv_2607_05446.SmallnessHyp`: the initial control polygon bounds
   $\sup_i \|P_i^0\| \le C$, $\|\Delta_h P^0\|_\infty \le \varepsilon_0$, and
   $\|\Delta_h^2 P^0\|_\infty \le \varepsilon_0$.
-* `Papers.«arxiv-2607.05446».horizontal_c1_limit`: convergence of the horizontal channels
+* `Papers.arxiv_2607_05446.horizontal_c1_limit`: convergence of the horizontal channels
   $(x^k, y^k)$ to $C^1(\mathbb{R})$ functions $(X, Y)$ together with uniform convergence of
   scaled horizontal differences to $(X', Y')$.
-* `Papers.«arxiv-2607.05446».central_diff_recursion_even`,
-  `Papers.«arxiv-2607.05446».central_diff_recursion_odd`,
-  `Papers.«arxiv-2607.05446».scaled_central_recursion`: the exact two-scale recursion
+* `Papers.arxiv_2607_05446.central_diff_recursion_even`,
+  `Papers.arxiv_2607_05446.central_diff_recursion_odd`,
+  `Papers.arxiv_2607_05446.scaled_central_recursion`: the exact two-scale recursion
   $e^{k+1} = S e^k + \hat{g}^{k+1}$ for scaled central first differences.
-* `Papers.«arxiv-2607.05446».scaled_correction_tendsto_uniformly`: uniform convergence of the
+* `Papers.arxiv_2607_05446.scaled_correction_tendsto_uniformly`: uniform convergence of the
   scaled correction $F_i^k = 2^k R_i^k$ to $f(t) = \frac{1}{4}(X(t) Y'(t) - Y(t) X'(t))$.
-* `Papers.«arxiv-2607.05446».mean_detail_split`: exact pair-mean and pair-detail decomposition
+* `Papers.arxiv_2607_05446.mean_detail_split`: exact pair-mean and pair-detail decomposition
   of $e^{k+1}$.
-* `Papers.«arxiv-2607.05446».central_uniform_convergence`,
-  `Papers.«arxiv-2607.05446».limit_curve_regularity`: geometric decay
+* `Papers.arxiv_2607_05446.central_uniform_convergence`,
+  `Papers.arxiv_2607_05446.limit_curve_regularity`: geometric decay
   $\|\Delta z^k\|_\infty = O((5/8)^k)$ and uniform convergence of the central interpolants to a
   continuous limit $Z \in C^0(\mathbb{R})$, yielding the limit curve $\Gamma = (X, Y, Z)$ in
   $\mathrm{Heis}_3$.
 
 ## Source correspondence
 
-* `UgaileatlHeisenbergSubdivision.tex` (`arXiv:2607.05446v1`,
-  `\label{sec:convergence}`): `\label{eq:hyp}`, `\label{prop:horizontal}`,
-  `\label{prop:erecursion}`, `\label{lem:forcing}`, `\label{lem:detail}`, `\label{prop:zconv}`,
-  `\label{thm:cont}`.
+* `UgaileatlHeisenbergSubdivision.tex` (`arXiv:2607.05446v1`, Section 5):
+  Eq. (18), Proposition 5.1, Proposition 5.2, Lemma 5.4, Lemma 5.6, Proposition 5.7, and
+  Theorem 5.8.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2607_05446
 
@@ -61,9 +60,10 @@ noncomputable section
 
 /-! ### Standing smallness hypothesis and iterate notation -/
 
-/-- Standing initial polygon smallness hypothesis (`\label{eq:hyp}`):
+/-- Standing initial polygon smallness hypothesis (Eq. (18)):
 $\sup_i \|P_i^0\| \le C$, $\|\Delta_h P^0\|_\infty \le \varepsilon_0$, and
 $\|\Delta_h^2 P^0\|_\infty \le \varepsilon_0$. -/
+@[expose]
 def SmallnessHyp (P₀ : ℤ → ExpHeis3) (C ε₀ : ℝ) : Prop :=
   0 ≤ C ∧ 0 ≤ ε₀ ∧
     (∀ i : ℤ, pointNorm (P₀ i) ≤ C) ∧
@@ -72,8 +72,8 @@ def SmallnessHyp (P₀ : ℤ → ExpHeis3) (C ε₀ : ℝ) : Prop :=
 
 /-- A polygon satisfying `SmallnessHyp` is bounded. -/
 theorem SmallnessHyp.isBoundedPolygon {P₀ : ℤ → ExpHeis3} {C ε₀ : ℝ}
-    (h : SmallnessHyp P₀ C ε₀) : isBoundedPolygon P₀ :=
-  ⟨C, h.2.2.1⟩
+    (h : SmallnessHyp P₀ C ε₀) : isBoundedPolygon P₀ := by
+  exact ⟨C, h.2.2.1⟩
 
 /-- A polygon satisfying `SmallnessHyp` has bounded `x`-coordinates. -/
 theorem SmallnessHyp.abs_x_le {P₀ : ℤ → ExpHeis3} {C ε₀ : ℝ}
@@ -100,10 +100,10 @@ theorem SmallnessHyp.abs_z_le {P₀ : ℤ → ExpHeis3} {C ε₀ : ℝ}
 def heisIter (ω : ℝ) (k : ℕ) (P₀ : ℤ → ExpHeis3) : ℤ → ExpHeis3 :=
   (heisSubdivOp ω)^[k] P₀
 
-@[simp] theorem heisIter_zero (ω : ℝ) (P₀ : ℤ → ExpHeis3) : heisIter ω 0 P₀ = P₀ := rfl
+@[simp] theorem heisIter_zero (ω : ℝ) (P₀ : ℤ → ExpHeis3) : heisIter ω 0 P₀ = P₀ := by rfl
 
 @[simp] theorem heisIter_one (ω : ℝ) (P₀ : ℤ → ExpHeis3) :
-    heisIter ω 1 P₀ = heisSubdivOp ω P₀ := rfl
+    heisIter ω 1 P₀ = heisSubdivOp ω P₀ := by rfl
 
 theorem heisIter_succ (ω : ℝ) (k : ℕ) (P₀ : ℤ → ExpHeis3) :
     heisIter ω (k + 1) P₀ = heisSubdivOp ω (heisIter ω k P₀) :=
@@ -115,7 +115,7 @@ def centralDiff (ω : ℝ) (P₀ : ℤ → ExpHeis3) (k : ℕ) (i : ℤ) : ℝ :
 
 /-- Definitional unfolding of `centralDiff`. -/
 theorem centralDiff_def (ω : ℝ) (P₀ : ℤ → ExpHeis3) (k : ℕ) (i : ℤ) :
-    centralDiff ω P₀ k i = fwdDiff (fun j ↦ (heisIter ω k P₀ j).z) i := rfl
+    centralDiff ω P₀ k i = fwdDiff (fun j ↦ (heisIter ω k P₀ j).z) i := by rfl
 
 /-- Scaled central first differences $e_i^k = 2^k (z_{i+1}^k - z_i^k)$ at level $k$. -/
 def scaledCentralDiff (ω : ℝ) (P₀ : ℤ → ExpHeis3) (k : ℕ) (i : ℤ) : ℝ :=
@@ -123,7 +123,7 @@ def scaledCentralDiff (ω : ℝ) (P₀ : ℤ → ExpHeis3) (k : ℕ) (i : ℤ) :
 
 /-- Definitional unfolding of `scaledCentralDiff`. -/
 theorem scaledCentralDiff_def (ω : ℝ) (P₀ : ℤ → ExpHeis3) (k : ℕ) (i : ℤ) :
-    scaledCentralDiff ω P₀ k i = (2 : ℝ) ^ k * centralDiff ω P₀ k i := rfl
+    scaledCentralDiff ω P₀ k i = (2 : ℝ) ^ k * centralDiff ω P₀ k i := by rfl
 
 /-- Scaled central correction $F_i^k = 2^k R_i^k$ at level $k$. -/
 def scaledCorrection (ω : ℝ) (P₀ : ℤ → ExpHeis3) (k : ℕ) (i : ℤ) : ℝ :=
@@ -131,10 +131,10 @@ def scaledCorrection (ω : ℝ) (P₀ : ℤ → ExpHeis3) (k : ℕ) (i : ℤ) : 
 
 /-- Definitional unfolding of `scaledCorrection`. -/
 theorem scaledCorrection_def (ω : ℝ) (P₀ : ℤ → ExpHeis3) (k : ℕ) (i : ℤ) :
-    scaledCorrection ω P₀ k i = (2 : ℝ) ^ k * heisCorrection ω (heisIter ω k P₀) i := rfl
+    scaledCorrection ω P₀ k i = (2 : ℝ) ^ k * heisCorrection ω (heisIter ω k P₀) i := by rfl
 
 /-- Alternating forcing sequence $\hat{g}^{k+1}$ in the two-scale recursion
-$e^{k+1} = S(\omega) e^k + \hat{g}^{k+1}$ (`\label{eq:erecursion}`). -/
+$e^{k+1} = S(\omega) e^k + \hat{g}^{k+1}$ (Eq. (21)). -/
 def altForcing (ω : ℝ) (P₀ : ℤ → ExpHeis3) (k : ℕ) (n : ℤ) : ℝ :=
   if Even n then
     2 * scaledCorrection ω P₀ k (n / 2)
@@ -157,9 +157,9 @@ theorem altForcing_two_mul_add_one (ω : ℝ) (P₀ : ℤ → ExpHeis3) (k : ℕ
     exact odd_two_mul_add_one i
   simp [altForcing, hodd]
 
-/-! ### Horizontal $C^1$ limit (`\label{prop:horizontal}`) -/
+/-! ### Horizontal $C^1$ limit (Proposition 5.1) -/
 
-/-- Horizontal $C^1$ convergence (`\label{prop:horizontal}`): under `SmallnessHyp`, the horizontal
+/-- Horizontal $C^1$ convergence (Proposition 5.1): under `SmallnessHyp`, the horizontal
 iterates $(x^k, y^k)$ evolve by $L_4(1/16)$ independently of $z^0$, their dyadic interpolants
 converge uniformly on $\mathbb{R}$ to $C^1(\mathbb{R})$ functions $X, Y$, and the scaled
 horizontal differences converge uniformly on $\mathbb{R}$ to $X', Y'$. -/
@@ -209,9 +209,9 @@ theorem horizontal_c1_limit {P₀ : ℤ → ExpHeis3} {C ε₀ : ℝ} (h : Small
     obtain ⟨K, hK⟩ := hY_node ε hε
     exact ⟨K, fun k hk i ↦ by rw [congrFun (hy_eq k) i]; exact hK k hk i⟩
 
-/-! ### Exact two-scale recursion for central differences (`\label{prop:erecursion}`) -/
+/-! ### Exact two-scale recursion for central differences (Proposition 5.2) -/
 
-/-- Even-gap difference identity (`\label{eq:evengap}`):
+/-- Even-gap difference identity (Eq. (19)):
 $d_{2i}^{k+1} = R_i^k + \frac{1}{2} d_i^k - \omega d_{i+1}^k + \omega d_{i-1}^k$. -/
 theorem central_diff_recursion_even (ω : ℝ) (P₀ : ℤ → ExpHeis3) (k : ℕ) (i : ℤ) :
     centralDiff ω P₀ (k + 1) (2 * i) =
@@ -229,7 +229,7 @@ theorem central_diff_recursion_even (ω : ℝ) (P₀ : ℤ → ExpHeis3) (k : �
   rw [h1, h2]
   ring
 
-/-- Odd-gap difference identity (`\label{eq:oddgap}`):
+/-- Odd-gap difference identity (Eq. (20)):
 $d_{2i+1}^{k+1} = -R_i^k + \frac{1}{2} d_i^k + \omega d_{i+1}^k - \omega d_{i-1}^k$. -/
 theorem central_diff_recursion_odd (ω : ℝ) (P₀ : ℤ → ExpHeis3) (k : ℕ) (i : ℤ) :
     centralDiff ω P₀ (k + 1) (2 * i + 1) =
@@ -248,7 +248,7 @@ theorem central_diff_recursion_odd (ω : ℝ) (P₀ : ℤ → ExpHeis3) (k : ℕ
   rw [h1, h2]
   ring
 
-/-- Exact two-scale recursion $e^{k+1} = S(\omega) e^k + \hat{g}^{k+1}$ (`\label{eq:erecursion}`)
+/-- Exact two-scale recursion $e^{k+1} = S(\omega) e^k + \hat{g}^{k+1}$ (Eq. (21))
 for scaled central first differences. -/
 theorem scaled_central_recursion (ω : ℝ) (P₀ : ℤ → ExpHeis3) (k : ℕ) (n : ℤ) :
     scaledCentralDiff ω P₀ (k + 1) n =
@@ -261,15 +261,15 @@ theorem scaled_central_recursion (ω : ℝ) (P₀ : ℤ → ExpHeis3) (k : ℕ) 
       altForcing_two_mul_add_one, scaledCorrection, pow_succ']
     ring
 
-/-! ### Nonvanishing limit of the scaled correction (`\label{lem:forcing}`) -/
+/-! ### Nonvanishing limit of the scaled correction (Lemma 5.4) -/
 
-/-- Canonical forcing limit $f(t) = \frac{1}{4}(X(t) Y'(t) - Y(t) X'(t))$ (`\label{eq:flimit}`). -/
+/-- Canonical forcing limit $f(t) = \frac{1}{4}(X(t) Y'(t) - Y(t) X'(t))$ (Eq. (22)). -/
 def forcingLimitFn (X Y : ℝ → ℝ) (t : ℝ) : ℝ :=
   (1 / 4) * (X t * deriv Y t - Y t * deriv X t)
 
 /-- Definitional unfolding of `forcingLimitFn`. -/
 theorem forcingLimitFn_def (X Y : ℝ → ℝ) (t : ℝ) :
-    forcingLimitFn X Y t = (1 / 4) * (X t * deriv Y t - Y t * deriv X t) := rfl
+    forcingLimitFn X Y t = (1 / 4) * (X t * deriv Y t - Y t * deriv X t) := by rfl
 
 /-- Uniform convergence on $\mathbb{R}$ from geometrically decaying consecutive differences
 $|f_{k+1}(t) - f_k(t)| \le M r^k$ with $0 \le r < 1$. -/
@@ -553,136 +553,438 @@ private lemma uniformContinuous_of_tendstoUniformly_dyadicInterp {e : ℕ → �
   rw [Real.dist_eq, abs_sub_comm]
   linarith
 
+private lemma fourPoint_scaled_fwdDiff_level_bound {ω : ℝ} (hω0 : 0 < ω) {u : ℤ → ℝ}
+    {C : ℝ} (hC0 : 0 ≤ C) (hu : ∀ i, |u i| ≤ C) {V : ℝ → ℝ}
+    (hV_fl : TendstoUniformly
+      (fun k (t : ℝ) ↦ (2 : ℝ) ^ k * fwdDiff ((fourPointOp ω)^[k] u) ⌊t * (2 : ℝ) ^ k⌋)
+      V atTop) :
+    ∃ B_d : ℝ, 0 < B_d ∧ (∀ t : ℝ, |V t| ≤ B_d) ∧
+      (∀ (k : ℕ) (i : ℤ), |(2 : ℝ) ^ k * fwdDiff ((fourPointOp ω)^[k] u) i| ≤ B_d) := by
+  have hdiff1_le : ∀ {v : ℤ → ℝ} {B : ℝ}, (∀ i : ℤ, |v i| ≤ B) →
+      ∀ n : ℤ, |diff1Op ω v n| ≤ (1 / 2 + 2 * ω) * B := by
+    intro v B hv n
+    rcases Int.even_or_odd' n with ⟨i, rfl | rfl⟩
+    · rw [diff1Op_even]
+      have ha := abs_sub (ω * v (i - 1) + (1 / 2) * v i) (ω * v (i + 1))
+      have hb := abs_add_le (ω * v (i - 1)) ((1 / 2) * v i)
+      simp only [abs_mul, abs_of_pos hω0,
+        abs_of_pos (by norm_num : (0 : ℝ) < 1 / 2)] at ha hb
+      nlinarith [hv (i - 1), hv i, hv (i + 1)]
+    · rw [diff1Op_odd]
+      have ha := abs_add_le ((-ω) * v (i - 1) + (1 / 2) * v i) (ω * v (i + 1))
+      have hb := abs_add_le ((-ω) * v (i - 1)) ((1 / 2) * v i)
+      simp only [abs_mul, abs_neg, abs_of_pos hω0,
+        abs_of_pos (by norm_num : (0 : ℝ) < 1 / 2)] at ha hb
+      nlinarith [hv (i - 1), hv i, hv (i + 1)]
+  have hraw : ∀ k i,
+      |(2 : ℝ) ^ k * fwdDiff ((fourPointOp ω)^[k] u) i| ≤ (1 + 4 * ω) ^ k * (2 * C) := by
+    intro k i
+    induction k generalizing i with
+    | zero =>
+      simp only [pow_zero, one_mul, Function.iterate_zero_apply, fwdDiff_apply]
+      linarith [abs_sub (u (i + 1)) (u i), hu (i + 1), hu i]
+    | succ k ih =>
+      rw [scaled_fwdDiff_iterate_fourPointOp, scaledDerivOp_apply]
+      rw [abs_mul, abs_of_pos (by norm_num : (0 : ℝ) < 2), pow_succ']
+      have h1 := hdiff1_le ih i
+      nlinarith
+  have hfl1 := Metric.tendstoUniformly_iff.mp hV_fl 1 zero_lt_one
+  rw [Filter.eventually_atTop] at hfl1
+  obtain ⟨K0, hK0⟩ := hfl1
+  let B_d : ℝ := 2 + (1 + 4 * ω) ^ K0 * (2 * C)
+  have hBd_pos : 0 < B_d := by dsimp [B_d]; positivity
+  have hV_bd : ∀ t : ℝ, |V t| ≤ 1 + (1 + 4 * ω) ^ K0 * (2 * C) := by
+    intro t
+    have hd := hK0 K0 le_rfl t
+    rw [Real.dist_eq] at hd
+    have h1 := abs_sub_abs_le_abs_sub (V t)
+      ((2 : ℝ) ^ K0 * fwdDiff ((fourPointOp ω)^[K0] u) ⌊t * (2 : ℝ) ^ K0⌋)
+    linarith [hraw K0 ⌊t * (2 : ℝ) ^ K0⌋]
+  refine ⟨B_d, hBd_pos, fun t ↦ by dsimp [B_d]; linarith [hV_bd t], fun k i ↦ ?_⟩
+  by_cases hk : K0 ≤ k
+  · set t : ℝ := (i : ℝ) * (2 : ℝ)⁻¹ ^ k
+    have hfl : ⌊t * (2 : ℝ) ^ k⌋ = i := by
+      have hmul : t * (2 : ℝ) ^ k = (i : ℝ) := by
+        dsimp [t]
+        rw [mul_assoc, ← mul_pow, inv_mul_cancel₀ (by norm_num : (2 : ℝ) ≠ 0), one_pow, mul_one]
+      rw [hmul]
+      exact Int.floor_eq_iff.mpr ⟨le_rfl, by exact_mod_cast Int.lt_succ i⟩
+    have hd := hK0 k hk t
+    rw [Real.dist_eq, abs_sub_comm, hfl] at hd
+    have h2 := hV_bd t
+    calc
+      |(2 : ℝ) ^ k * fwdDiff ((fourPointOp ω)^[k] u) i|
+        = |((2 : ℝ) ^ k * fwdDiff ((fourPointOp ω)^[k] u) i - V t) + V t| := by ring_nf
+      _ ≤ |(2 : ℝ) ^ k * fwdDiff ((fourPointOp ω)^[k] u) i - V t| + |V t| := abs_add_le _ _
+      _ ≤ 1 + (1 + (1 + 4 * ω) ^ K0 * (2 * C)) := add_le_add hd.le h2
+      _ = B_d := by dsimp [B_d]; ring
+  · push Not at hk
+    have hpow : (1 + 4 * ω) ^ k ≤ (1 + 4 * ω) ^ K0 :=
+      pow_le_pow_right₀ (by linarith) hk.le
+    have hmul : (1 + 4 * ω) ^ k * (2 * C) ≤ (1 + 4 * ω) ^ K0 * (2 * C) :=
+      mul_le_mul_of_nonneg_right hpow (by positivity)
+    exact le_trans (hraw k i) (by dsimp [B_d]; linarith)
+
+private lemma fourPoint_iterate_abs_le {ω : ℝ} (hω0 : 0 < ω) (hω1 : ω < 1 / 8)
+    {u : ℤ → ℝ} {C : ℝ} (hC0 : 0 ≤ C) (hu : ∀ i, |u i| ≤ C) (k : ℕ) (i : ℤ) :
+    |((fourPointOp ω)^[k] u) i| ≤ (2 : ℝ) ^ k * C := by
+  induction k generalizing i with
+  | zero => simpa using hu i
+  | succ k ih =>
+    rw [Function.iterate_succ_apply']
+    rcases Int.even_or_odd' i with ⟨r, rfl | rfl⟩
+    · rw [fourPointOp_even]
+      calc
+        |((fourPointOp ω)^[k] u) r| ≤ (2 : ℝ) ^ k * C := ih r
+        _ ≤ (2 : ℝ) ^ (k + 1) * C := by
+          rw [pow_succ']; nlinarith [pow_nonneg (by norm_num : (0 : ℝ) ≤ 2) k]
+    · rw [fourPointOp_odd]
+      have htri :
+          |(-ω) * ((fourPointOp ω)^[k] u) (r - 1) + (1 / 2 + ω) * ((fourPointOp ω)^[k] u) r +
+              (1 / 2 + ω) * ((fourPointOp ω)^[k] u) (r + 1) -
+              ω * ((fourPointOp ω)^[k] u) (r + 2)| ≤
+            ω * |((fourPointOp ω)^[k] u) (r - 1)| +
+              (1 / 2 + ω) * |((fourPointOp ω)^[k] u) r| +
+              (1 / 2 + ω) * |((fourPointOp ω)^[k] u) (r + 1)| +
+              ω * |((fourPointOp ω)^[k] u) (r + 2)| := by
+        have h1 := abs_sub
+          ((-ω) * ((fourPointOp ω)^[k] u) (r - 1) + (1 / 2 + ω) * ((fourPointOp ω)^[k] u) r +
+            (1 / 2 + ω) * ((fourPointOp ω)^[k] u) (r + 1))
+          (ω * ((fourPointOp ω)^[k] u) (r + 2))
+        have h2 := abs_add_le
+          ((-ω) * ((fourPointOp ω)^[k] u) (r - 1) + (1 / 2 + ω) * ((fourPointOp ω)^[k] u) r)
+          ((1 / 2 + ω) * ((fourPointOp ω)^[k] u) (r + 1))
+        have h3 := abs_add_le
+          ((-ω) * ((fourPointOp ω)^[k] u) (r - 1)) ((1 / 2 + ω) * ((fourPointOp ω)^[k] u) r)
+        simp only [abs_mul, abs_neg, abs_of_pos hω0,
+          abs_of_pos (by linarith : 0 < 1 / 2 + ω)] at h1 h2 h3
+        linarith
+      have h2k : (2 : ℝ) ^ (k + 1) * C = 2 * ((2 : ℝ) ^ k * C) := by rw [pow_succ']; ring
+      have h2k0 : 0 ≤ (2 : ℝ) ^ k * C := mul_nonneg (by positivity) hC0
+      have h14w : 1 + 4 * ω ≤ 2 := by linarith
+      nlinarith [ih (r - 1), ih r, ih (r + 1), ih (r + 2)]
+
+private lemma horizOffset_scaled_limit_aux {ω : ℝ} (hω0 : 0 < ω) (hω1 : ω < 1 / 8)
+    {u : ℤ → ℝ} {V : ℝ → ℝ}
+    (hV_fl : TendstoUniformly
+      (fun k (t : ℝ) ↦ (2 : ℝ) ^ k * fwdDiff ((fourPointOp ω)^[k] u) ⌊t * (2 : ℝ) ^ k⌋)
+      V atTop)
+    (hV_uc : UniformContinuous V) {δ : ℝ} (hδ : 0 < δ) :
+    ∃ K : ℕ, ∀ k ≥ K, ∀ i : ℤ,
+      |(2 : ℝ) ^ k * ((1 / 2) * fwdDiff ((fourPointOp ω)^[k] u) i -
+          ω * fwdDiff ((fourPointOp ω)^[k] u) (i + 1) +
+          ω * fwdDiff ((fourPointOp ω)^[k] u) (i - 1)) -
+        (1 / 2) * V ((i : ℝ) * (2 : ℝ)⁻¹ ^ k)| < δ := by
+  have hfl := Metric.tendstoUniformly_iff.mp hV_fl (δ / 2) (half_pos hδ)
+  rw [Filter.eventually_atTop] at hfl
+  obtain ⟨Kd, hKd⟩ := hfl
+  rw [Metric.uniformContinuous_iff] at hV_uc
+  obtain ⟨η, hη_pos, hη⟩ := hV_uc (δ / 2) (half_pos hδ)
+  obtain ⟨Ke, hKe⟩ := exists_pow_lt_of_lt_one hη_pos (by norm_num : (2 : ℝ)⁻¹ < 1)
+  refine ⟨max Kd Ke, fun k hk i ↦ ?_⟩
+  have hkd : Kd ≤ k := le_trans (le_max_left _ _) hk
+  have hke : Ke ≤ k := le_trans (le_max_right _ _) hk
+  have h2k_lt : (2 : ℝ)⁻¹ ^ k < η :=
+    lt_of_le_of_lt (pow_le_pow_of_le_one (by positivity) (by norm_num) hke) hKe
+  set t : ℝ := (i : ℝ) * (2 : ℝ)⁻¹ ^ k
+  have h_d_t : ∀ r : ℤ, |r| ≤ 1 →
+      |(2 : ℝ) ^ k * fwdDiff ((fourPointOp ω)^[k] u) (i + r) - V t| < δ := by
+    intro r hr
+    set tr : ℝ := ((i + r : ℤ) : ℝ) * (2 : ℝ)⁻¹ ^ k
+    have hfl_sh : ⌊tr * (2 : ℝ) ^ k⌋ = i + r := by
+      have hmul : tr * (2 : ℝ) ^ k = ((i + r : ℤ) : ℝ) := by
+        dsimp [tr]
+        rw [mul_assoc, ← mul_pow, inv_mul_cancel₀ (by norm_num : (2 : ℝ) ≠ 0), one_pow, mul_one]
+      rw [hmul]
+      exact Int.floor_eq_iff.mpr ⟨le_rfl, by exact_mod_cast Int.lt_succ (i + r)⟩
+    have hd1 := hKd k hkd tr
+    rw [Real.dist_eq, abs_sub_comm, hfl_sh] at hd1
+    have htr_dist : dist tr t < η := by
+      rw [Real.dist_eq]
+      have heq : tr - t = (r : ℝ) * (2 : ℝ)⁻¹ ^ k := by dsimp [tr, t]; push_cast; ring
+      rw [heq, abs_mul, abs_of_pos (by positivity : (0 : ℝ) < (2 : ℝ)⁻¹ ^ k)]
+      have hr' : |(r : ℝ)| ≤ 1 := by exact_mod_cast hr
+      calc
+        |(r : ℝ)| * (2 : ℝ)⁻¹ ^ k ≤ 1 * (2 : ℝ)⁻¹ ^ k :=
+          mul_le_mul_of_nonneg_right hr' (by positivity)
+        _ = (2 : ℝ)⁻¹ ^ k := one_mul _
+        _ < η := h2k_lt
+    have hd2 := hη htr_dist
+    rw [Real.dist_eq] at hd2
+    have htri := abs_add_le
+      ((2 : ℝ) ^ k * fwdDiff ((fourPointOp ω)^[k] u) (i + r) - V tr) (V tr - V t)
+    rw [sub_add_sub_cancel] at htri
+    linarith
+  have h0 := h_d_t 0 (by norm_num)
+  have hp := h_d_t 1 (by norm_num)
+  have hm := h_d_t (-1) (by norm_num)
+  simp only [add_zero, ← sub_eq_add_neg] at h0 hm
+  set d0 := (2 : ℝ) ^ k * fwdDiff ((fourPointOp ω)^[k] u) i - V t
+  set dp := (2 : ℝ) ^ k * fwdDiff ((fourPointOp ω)^[k] u) (i + 1) - V t
+  set dm := (2 : ℝ) ^ k * fwdDiff ((fourPointOp ω)^[k] u) (i - 1) - V t
+  have hid : (2 : ℝ) ^ k * ((1 / 2) * fwdDiff ((fourPointOp ω)^[k] u) i -
+        ω * fwdDiff ((fourPointOp ω)^[k] u) (i + 1) +
+        ω * fwdDiff ((fourPointOp ω)^[k] u) (i - 1)) - (1 / 2) * V t =
+      (1 / 2) * d0 - ω * dp + ω * dm := by
+    dsimp [d0, dp, dm]; ring
+  rw [hid]
+  have ht1 := abs_add_le ((1 / 2) * d0 - ω * dp) (ω * dm)
+  have ht2 := abs_sub ((1 / 2) * d0) (ω * dp)
+  simp only [abs_mul, abs_of_pos (by norm_num : (0 : ℝ) < 1 / 2),
+    abs_of_pos hω0] at ht1 ht2
+  have hsum_le : (1 / 2) * |d0| + ω * |dp| + ω * |dm| < (1 / 2 + 2 * ω) * δ := by nlinarith
+  nlinarith
+
+private lemma scaled_correction_unif_of_bounds {ω : ℝ} (hω : ω ∈ Set.Ioo (0 : ℝ) (1 / 8))
+    {P₀ : ℤ → ExpHeis3} {X Y : ℝ → ℝ}
+    (hx_eq : ∀ k, (fun j ↦ (heisIter ω k P₀ j).x) = (fourPointOp ω)^[k] (fun j ↦ (P₀ j).x))
+    (hy_eq : ∀ k, (fun j ↦ (heisIter ω k P₀ j).y) = (fourPointOp ω)^[k] (fun j ↦ (P₀ j).y))
+    (hX_node : ∀ ε > 0, ∃ K : ℕ, ∀ k ≥ K, ∀ i : ℤ,
+      |((fourPointOp ω)^[k] (fun j ↦ (P₀ j).x)) i - X ((i : ℝ) * (2 : ℝ)⁻¹ ^ k)| < ε)
+    (hY_node : ∀ ε > 0, ∃ K : ℕ, ∀ k ≥ K, ∀ i : ℤ,
+      |((fourPointOp ω)^[k] (fun j ↦ (P₀ j).y)) i - Y ((i : ℝ) * (2 : ℝ)⁻¹ ^ k)| < ε)
+    (hX_fl : TendstoUniformly
+      (fun k (t : ℝ) ↦
+        (2 : ℝ) ^ k * fwdDiff ((fourPointOp ω)^[k] (fun j ↦ (P₀ j).x)) ⌊t * (2 : ℝ) ^ k⌋)
+      (deriv X) atTop)
+    (hY_fl : TendstoUniformly
+      (fun k (t : ℝ) ↦
+        (2 : ℝ) ^ k * fwdDiff ((fourPointOp ω)^[k] (fun j ↦ (P₀ j).y)) ⌊t * (2 : ℝ) ^ k⌋)
+      (deriv Y) atTop)
+    (hDX_uc : UniformContinuous (deriv X)) (hDY_uc : UniformContinuous (deriv Y))
+    {B_dx B_dy C₀ : ℝ} (hBdx_pos : 0 < B_dx)
+    (hDX_bd : ∀ t : ℝ, |deriv X t| ≤ B_dx) (hDY_bd : ∀ t : ℝ, |deriv Y t| ≤ B_dy)
+    (hC₀ : ∀ (k : ℕ) (i : ℤ), |(heisIter ω k P₀ i).x| + |(heisIter ω k P₀ i).y| ≤ C₀) :
+    ∀ ε > 0, ∃ K : ℕ, ∀ k ≥ K, ∀ i : ℤ,
+      |scaledCorrection ω P₀ k i - forcingLimitFn X Y ((i : ℝ) * (2 : ℝ)⁻¹ ^ k)| < ε := by
+  intro ε hε
+  let M_d : ℝ := max B_dx B_dy
+  let M_xy : ℝ := max C₀ 1
+  have hM_d_pos : 0 < M_d := lt_of_lt_of_le hBdx_pos (le_max_left _ _)
+  have hM_xy_pos : 0 < M_xy := lt_of_lt_of_le zero_lt_one (le_max_right _ _)
+  let δ₁ := ε / (2 * M_d)
+  let δ₂ := ε / (2 * M_xy)
+  have hδ₁ : 0 < δ₁ := div_pos hε (by positivity)
+  have hδ₂ : 0 < δ₂ := div_pos hε (by positivity)
+  obtain ⟨Kx, hKx⟩ := hX_node δ₁ hδ₁
+  obtain ⟨Ky, hKy⟩ := hY_node δ₁ hδ₁
+  obtain ⟨Ka, hKa⟩ := horizOffset_scaled_limit_aux hω.1 hω.2 hX_fl hDX_uc hδ₂
+  obtain ⟨Kb, hKb⟩ := horizOffset_scaled_limit_aux hω.1 hω.2 hY_fl hDY_uc hδ₂
+  refine ⟨max (max Kx Ky) (max Ka Kb), fun k hk i ↦ ?_⟩
+  have hkx : Kx ≤ k := le_trans (le_trans (le_max_left _ _) (le_max_left _ _)) hk
+  have hky : Ky ≤ k := le_trans (le_trans (le_max_right _ _) (le_max_left _ _)) hk
+  have hka : Ka ≤ k := le_trans (le_trans (le_max_left _ _) (le_max_right _ _)) hk
+  have hkb : Kb ≤ k := le_trans (le_trans (le_max_right _ _) (le_max_right _ _)) hk
+  set t : ℝ := (i : ℝ) * (2 : ℝ)⁻¹ ^ k
+  have h_a_lim : |(2 : ℝ) ^ k * horizOffsetX ω (heisIter ω k P₀) i - (1 / 2) * deriv X t| < δ₂ := by
+    rw [horizOffsetX_eq_diff, hx_eq k]; exact hKa k hka i
+  have h_b_lim : |(2 : ℝ) ^ k * horizOffsetY ω (heisIter ω k P₀) i - (1 / 2) * deriv Y t| < δ₂ := by
+    rw [horizOffsetY_eq_diff, hy_eq k]; exact hKb k hkb i
+  have hx_lim : |(heisIter ω k P₀ i).x - X t| < δ₁ := by
+    have h1 := hKx k hkx i; rwa [← hx_eq] at h1
+  have hy_lim : |(heisIter ω k P₀ i).y - Y t| < δ₁ := by
+    have h1 := hKy k hky i; rwa [← hy_eq] at h1
+  set xk := (heisIter ω k P₀ i).x
+  set yk := (heisIter ω k P₀ i).y
+  set ak := (2 : ℝ) ^ k * horizOffsetX ω (heisIter ω k P₀) i
+  set bk := (2 : ℝ) ^ k * horizOffsetY ω (heisIter ω k P₀) i
+  have hF_alg : scaledCorrection ω P₀ k i - forcingLimitFn X Y t =
+      (1 / 2) * (xk * (bk - (1 / 2) * deriv Y t) + (xk - X t) * ((1 / 2) * deriv Y t) -
+        (yk * (ak - (1 / 2) * deriv X t) + (yk - Y t) * ((1 / 2) * deriv X t))) := by
+    rw [scaledCorrection, heisCorrection_def, forcingLimitFn]
+    dsimp [xk, yk, ak, bk]
+    ring
+  rw [hF_alg, abs_mul, abs_of_pos (by norm_num : (0 : ℝ) < 1 / 2)]
+  have hxy_k := hC₀ k i
+  have hx_le_M : |xk| ≤ M_xy := le_trans (by linarith [abs_nonneg yk]) (le_max_left _ _)
+  have hy_le_M : |yk| ≤ M_xy := le_trans (by linarith [abs_nonneg xk]) (le_max_left _ _)
+  have hdy_le_M : (1 / 2 : ℝ) * |deriv Y t| ≤ M_d := by
+    have h1 := hDY_bd t
+    have h2 : B_dy ≤ M_d := le_max_right B_dx B_dy
+    linarith [abs_nonneg (deriv Y t)]
+  have hdx_le_M : (1 / 2 : ℝ) * |deriv X t| ≤ M_d := by
+    have h1 := hDX_bd t
+    have h2 : B_dx ≤ M_d := le_max_left B_dx B_dy
+    linarith [abs_nonneg (deriv X t)]
+  have hb1 : M_xy * |bk - (1 / 2) * deriv Y t| < ε / 2 := by
+    have hm := mul_lt_mul_of_pos_left h_b_lim hM_xy_pos
+    have hcancel : M_xy * δ₂ = ε / 2 := by
+      calc M_xy * δ₂ = (M_xy / M_xy) * (ε / 2) := by dsimp [δ₂]; ring
+        _ = ε / 2 := by rw [div_self hM_xy_pos.ne', one_mul]
+    exact hm.trans_eq hcancel
+  have hb2 : |xk - X t| * M_d < ε / 2 := by
+    have hm := mul_lt_mul_of_pos_right hx_lim hM_d_pos
+    have hcancel : δ₁ * M_d = ε / 2 := by
+      calc δ₁ * M_d = (M_d / M_d) * (ε / 2) := by dsimp [δ₁]; ring
+        _ = ε / 2 := by rw [div_self hM_d_pos.ne', one_mul]
+    exact hm.trans_eq hcancel
+  have hb3 : M_xy * |ak - (1 / 2) * deriv X t| < ε / 2 := by
+    have hm := mul_lt_mul_of_pos_left h_a_lim hM_xy_pos
+    have hcancel : M_xy * δ₂ = ε / 2 := by
+      calc M_xy * δ₂ = (M_xy / M_xy) * (ε / 2) := by dsimp [δ₂]; ring
+        _ = ε / 2 := by rw [div_self hM_xy_pos.ne', one_mul]
+    exact hm.trans_eq hcancel
+  have hb4 : |yk - Y t| * M_d < ε / 2 := by
+    have hm := mul_lt_mul_of_pos_right hy_lim hM_d_pos
+    have hcancel : δ₁ * M_d = ε / 2 := by
+      calc δ₁ * M_d = (M_d / M_d) * (ε / 2) := by dsimp [δ₁]; ring
+        _ = ε / 2 := by rw [div_self hM_d_pos.ne', one_mul]
+    exact hm.trans_eq hcancel
+  have ht1 := abs_sub (xk * (bk - (1 / 2) * deriv Y t) + (xk - X t) * ((1 / 2) * deriv Y t))
+    (yk * (ak - (1 / 2) * deriv X t) + (yk - Y t) * ((1 / 2) * deriv X t))
+  have ht2 := abs_add_le (xk * (bk - (1 / 2) * deriv Y t)) ((xk - X t) * ((1 / 2) * deriv Y t))
+  have ht3 := abs_add_le (yk * (ak - (1 / 2) * deriv X t)) ((yk - Y t) * ((1 / 2) * deriv X t))
+  simp only [abs_mul, abs_of_pos (by norm_num : (0 : ℝ) < 1 / 2)] at ht2 ht3
+  have hp1 : |xk| * |bk - (1 / 2) * deriv Y t| < ε / 2 :=
+    lt_of_le_of_lt (mul_le_mul_of_nonneg_right hx_le_M (abs_nonneg _)) hb1
+  have hp2 : |xk - X t| * ((1 / 2 : ℝ) * |deriv Y t|) < ε / 2 :=
+    lt_of_le_of_lt (mul_le_mul_of_nonneg_left hdy_le_M (abs_nonneg _)) hb2
+  have hp3 : |yk| * |ak - (1 / 2) * deriv X t| < ε / 2 :=
+    lt_of_le_of_lt (mul_le_mul_of_nonneg_right hy_le_M (abs_nonneg _)) hb3
+  have hp4 : |yk - Y t| * ((1 / 2 : ℝ) * |deriv X t|) < ε / 2 :=
+    lt_of_le_of_lt (mul_le_mul_of_nonneg_left hdx_le_M (abs_nonneg _)) hb4
+  linarith
+
+private lemma scaled_correction_sup_tendsto {ω : ℝ} {P₀ : ℤ → ExpHeis3} {X Y : ℝ → ℝ}
+    (hX_cont : Continuous X) (hY_cont : Continuous Y)
+    (hDX_cont : Continuous (deriv X)) (hDY_cont : Continuous (deriv Y))
+    {BX BY B_dx B_dy M_star : ℝ} (hBX_nonneg : 0 ≤ BX) (hBY_nonneg : 0 ≤ BY)
+    (hBX : ∀ t : ℝ, |X t| ≤ BX) (hBY : ∀ t : ℝ, |Y t| ≤ BY)
+    (hDX_bd : ∀ t : ℝ, |deriv X t| ≤ B_dx) (hDY_bd : ∀ t : ℝ, |deriv Y t| ≤ B_dy)
+    (hF_bound : ∀ (k : ℕ) (i : ℤ), |scaledCorrection ω P₀ k i| ≤ M_star)
+    (hF_unif : ∀ ε > 0, ∃ K : ℕ, ∀ k ≥ K, ∀ i : ℤ,
+      |scaledCorrection ω P₀ k i - forcingLimitFn X Y ((i : ℝ) * (2 : ℝ)⁻¹ ^ k)| < ε) :
+    Tendsto (fun k ↦ ⨆ i : ℤ, |scaledCorrection ω P₀ k i|)
+      atTop (𝓝 (⨆ t : ℝ, |forcingLimitFn X Y t|)) := by
+  have hf_bdd : BddAbove (Set.range fun t : ℝ ↦ |forcingLimitFn X Y t|) := by
+    refine ⟨(1 / 4) * (BX * B_dy + BY * B_dx), ?_⟩
+    rintro _ ⟨t, rfl⟩
+    dsimp only
+    rw [forcingLimitFn_def, abs_mul, abs_of_pos (by norm_num : (0 : ℝ) < 1 / 4)]
+    have htri := abs_sub (X t * deriv Y t) (Y t * deriv X t)
+    rw [abs_mul, abs_mul] at htri
+    have h1 : |X t| * |deriv Y t| ≤ BX * B_dy :=
+      mul_le_mul (hBX t) (hDY_bd t) (abs_nonneg _) hBX_nonneg
+    have h2 : |Y t| * |deriv X t| ≤ BY * B_dx :=
+      mul_le_mul (hBY t) (hDX_bd t) (abs_nonneg _) hBY_nonneg
+    linarith
+  have hF_bdd : ∀ k : ℕ, BddAbove (Set.range fun i : ℤ ↦ |scaledCorrection ω P₀ k i|) :=
+    fun k ↦ ⟨M_star, by rintro _ ⟨i, rfl⟩; exact hF_bound k i⟩
+  have hf_cont : Continuous (forcingLimitFn X Y) := by
+    have hf_eq : forcingLimitFn X Y =
+        fun t ↦ (1 / 4 : ℝ) * (X t * deriv Y t - Y t * deriv X t) :=
+      funext (forcingLimitFn_def X Y)
+    rw [hf_eq]
+    fun_prop
+  rw [Metric.tendsto_atTop]
+  intro ε hε
+  obtain ⟨K₁, hK₁⟩ := hF_unif (ε / 2) (by positivity)
+  obtain ⟨t₀, ht₀⟩ := exists_lt_of_lt_ciSup
+    (by linarith : (⨆ t : ℝ, |forcingLimitFn X Y t|) - ε / 3 < ⨆ t : ℝ, |forcingLimitFn X Y t|)
+  obtain ⟨δ, hδ_pos, hδ⟩ := Metric.continuousAt_iff.mp hf_cont.continuousAt (ε / 3) (by positivity)
+  obtain ⟨K₂, hK₂⟩ := exists_pow_lt_of_lt_one hδ_pos (by norm_num : (2 : ℝ)⁻¹ < 1)
+  obtain ⟨K₃, hK₃⟩ := hF_unif (ε / 3) (by positivity)
+  refine ⟨max (max K₁ K₂) K₃, fun k hk ↦ ?_⟩
+  have hk1 : K₁ ≤ k := le_trans (le_trans (le_max_left _ _) (le_max_left _ _)) hk
+  have hk2 : K₂ ≤ k := le_trans (le_trans (le_max_right _ _) (le_max_left _ _)) hk
+  have hk3 : K₃ ≤ k := le_trans (le_max_right _ _) hk
+  have hupper : ⨆ i : ℤ, |scaledCorrection ω P₀ k i| ≤
+      (⨆ t : ℝ, |forcingLimitFn X Y t|) + ε / 2 := by
+    refine ciSup_le fun i ↦ ?_
+    have h1 := hK₁ k hk1 i
+    have h2 : |forcingLimitFn X Y ((i : ℝ) * (2 : ℝ)⁻¹ ^ k)| ≤ ⨆ t : ℝ, |forcingLimitFn X Y t| :=
+      le_ciSup hf_bdd ((i : ℝ) * (2 : ℝ)⁻¹ ^ k)
+    linarith [abs_sub_abs_le_abs_sub (scaledCorrection ω P₀ k i)
+      (forcingLimitFn X Y ((i : ℝ) * (2 : ℝ)⁻¹ ^ k))]
+  have hlower : (⨆ t : ℝ, |forcingLimitFn X Y t|) - ε < ⨆ i : ℤ, |scaledCorrection ω P₀ k i| := by
+    set i : ℤ := ⌊t₀ * (2 : ℝ) ^ k⌋
+    have hdist_t : dist ((i : ℝ) * (2 : ℝ)⁻¹ ^ k) t₀ < δ := by
+      rw [Real.dist_eq]
+      have hinv_pos : (0 : ℝ) < (2 : ℝ)⁻¹ ^ k := by positivity
+      have hcancel : (2 : ℝ) ^ k * (2 : ℝ)⁻¹ ^ k = 1 := by
+        rw [← mul_pow, mul_inv_cancel₀ (by norm_num : (2 : ℝ) ≠ 0), one_pow]
+      have hle1 : (i : ℝ) * (2 : ℝ)⁻¹ ^ k ≤ t₀ := by
+        have h1 := mul_le_mul_of_nonneg_right (Int.floor_le (t₀ * (2 : ℝ) ^ k)) hinv_pos.le
+        rwa [mul_assoc, hcancel, mul_one] at h1
+      have hlt2 : t₀ - (2 : ℝ)⁻¹ ^ k < (i : ℝ) * (2 : ℝ)⁻¹ ^ k := by
+        have h1 := mul_lt_mul_of_pos_right (Int.sub_one_lt_floor (t₀ * (2 : ℝ) ^ k)) hinv_pos
+        rw [sub_mul, one_mul, mul_assoc, hcancel, mul_one] at h1
+        exact h1
+      have hpow_le : (2 : ℝ)⁻¹ ^ k ≤ (2 : ℝ)⁻¹ ^ K₂ :=
+        pow_le_pow_of_le_one (by positivity) (by norm_num) hk2
+      rw [abs_of_nonpos (by linarith)]
+      linarith
+    have hfc := hδ hdist_t
+    rw [Real.dist_eq] at hfc
+    have hFc := hK₃ k hk3 i
+    have hle_sup : |scaledCorrection ω P₀ k i| ≤ ⨆ j : ℤ, |scaledCorrection ω P₀ k j| :=
+      le_ciSup (hF_bdd k) i
+    have ha1 := abs_sub_abs_le_abs_sub (forcingLimitFn X Y t₀)
+      (forcingLimitFn X Y ((i : ℝ) * (2 : ℝ)⁻¹ ^ k))
+    have ha2 := abs_sub_abs_le_abs_sub (forcingLimitFn X Y ((i : ℝ) * (2 : ℝ)⁻¹ ^ k))
+      (scaledCorrection ω P₀ k i)
+    rw [abs_sub_comm (forcingLimitFn X Y t₀)
+      (forcingLimitFn X Y ((i : ℝ) * (2 : ℝ)⁻¹ ^ k))] at ha1
+    rw [abs_sub_comm (forcingLimitFn X Y ((i : ℝ) * (2 : ℝ)⁻¹ ^ k))
+      (scaledCorrection ω P₀ k i)] at ha2
+    linarith
+  rw [Real.dist_eq, abs_lt]
+  constructor <;> linarith
+
 /-- Uniform convergence of the scaled correction $F_i^k = 2^k R_i^k$ to
-$f(t) = \frac{1}{4}(X(t) Y'(t) - Y(t) X'(t))$ (`\label{lem:forcing}`), together with uniform
-boundedness of $F_i^k$, $x_i^k$, $y_i^k$, and geometric decay of $\|\Delta_h P^k\|_\infty$. -/
-theorem scaled_correction_tendsto_uniformly {P₀ : ℤ → ExpHeis3} {C ε₀ : ℝ}
-    (h : SmallnessHyp P₀ C ε₀) :
+$f(t) = \frac{1}{4}(X(t) Y'(t) - Y(t) X'(t))$ (Lemma 5.4) for every
+$\omega \in (0, 1/8)$, together with `TendstoUniformly` linkage of $(X, Y)$ to the horizontal
+iterates, convergence $\sup_i |F_i^k| \to \|f\|_\infty$, uniform boundedness of $F_i^k$, $x_i^k$,
+$y_i^k$, and geometric decay of $\|\Delta_h P^k\|_\infty$. -/
+theorem scaled_correction_tendsto_uniformly (ω : ℝ) (hω : ω ∈ Set.Ioo (0 : ℝ) (1 / 8))
+    {P₀ : ℤ → ExpHeis3} {C ε₀ : ℝ} (h : SmallnessHyp P₀ C ε₀) :
     ∃ (X Y : ℝ → ℝ),
       ContDiff ℝ 1 X ∧
       ContDiff ℝ 1 Y ∧
+      TendstoUniformly
+        (fun k ↦ dyadicInterp k (fun j ↦ (heisIter ω k P₀ j).x)) X atTop ∧
+      TendstoUniformly
+        (fun k ↦ dyadicInterp k (fun j ↦ (heisIter ω k P₀ j).y)) Y atTop ∧
+      TendstoUniformly
+        (fun k (t : ℝ) ↦
+          (2 : ℝ) ^ k * fwdDiff (fun j ↦ (heisIter ω k P₀ j).x) ⌊t * (2 : ℝ) ^ k⌋)
+        (deriv X) atTop ∧
+      TendstoUniformly
+        (fun k (t : ℝ) ↦
+          (2 : ℝ) ^ k * fwdDiff (fun j ↦ (heisIter ω k P₀ j).y) ⌊t * (2 : ℝ) ^ k⌋)
+        (deriv Y) atTop ∧
       (∀ ε > 0, ∃ K : ℕ, ∀ k ≥ K, ∀ i : ℤ,
-        |scaledCorrection (1 / 16) P₀ k i - forcingLimitFn X Y ((i : ℝ) * (2 : ℝ)⁻¹ ^ k)| < ε) ∧
+        |scaledCorrection ω P₀ k i - forcingLimitFn X Y ((i : ℝ) * (2 : ℝ)⁻¹ ^ k)| < ε) ∧
+      Tendsto (fun k ↦ ⨆ i : ℤ, |scaledCorrection ω P₀ k i|)
+        atTop (𝓝 (⨆ t : ℝ, |forcingLimitFn X Y t|)) ∧
       (∃ M_star : ℝ, 0 ≤ M_star ∧
-        ∀ (k : ℕ) (i : ℤ), |scaledCorrection (1 / 16) P₀ k i| ≤ M_star) ∧
+        ∀ (k : ℕ) (i : ℤ), |scaledCorrection ω P₀ k i| ≤ M_star) ∧
       (∃ C₀ : ℝ, 0 ≤ C₀ ∧ ∀ (k : ℕ) (i : ℤ),
-        |(heisIter (1 / 16) k P₀ i).x| + |(heisIter (1 / 16) k P₀ i).y| ≤ C₀) ∧
+        |(heisIter ω k P₀ i).x| + |(heisIter ω k P₀ i).y| ≤ C₀) ∧
       (∃ C₁ : ℝ, 0 ≤ C₁ ∧ ∀ (k : ℕ),
-        horizDiffBound (heisIter (1 / 16) k P₀) ≤ C₁ * (2 : ℝ)⁻¹ ^ k) := by
+        horizDiffBound (heisIter ω k P₀) ≤ C₁ * (2 : ℝ)⁻¹ ^ k) := by
+  have hω0 : 0 < ω := hω.1
+  have hω1 : ω < 1 / 8 := hω.2
   obtain ⟨VX, X, _, hVX_unif, hVX_fl, _, hX_c1, hX_deriv, ⟨BX, hBX⟩, hX_unif, hX_node⟩ :=
-    fourPoint_one_sixteenth_c1_convergence ⟨C, h.abs_x_le⟩
+    fourPoint_c1_convergence_of_mem_Ioo hω ⟨C, h.abs_x_le⟩
   obtain ⟨VY, Y, _, hVY_unif, hVY_fl, _, hY_c1, hY_deriv, ⟨BY, hBY⟩, hY_unif, hY_node⟩ :=
-    fourPoint_one_sixteenth_c1_convergence ⟨C, h.abs_y_le⟩
-  have hx_eq : ∀ k, (fun j ↦ (heisIter (1 / 16) k P₀ j).x) =
-      (fourPointOp (1 / 16))^[k] (fun j ↦ (P₀ j).x) := fun k ↦
-    funext fun j ↦ iterate_heisSubdivOp_x (1 / 16) k P₀ j
-  have hy_eq : ∀ k, (fun j ↦ (heisIter (1 / 16) k P₀ j).y) =
-      (fourPointOp (1 / 16))^[k] (fun j ↦ (P₀ j).y) := fun k ↦
-    funext fun j ↦ iterate_heisSubdivOp_y (1 / 16) k P₀ j
+    fourPoint_c1_convergence_of_mem_Ioo hω ⟨C, h.abs_y_le⟩
+  have hx_eq : ∀ k, (fun j ↦ (heisIter ω k P₀ j).x) =
+      (fourPointOp ω)^[k] (fun j ↦ (P₀ j).x) := fun k ↦
+    funext fun j ↦ iterate_heisSubdivOp_x ω k P₀ j
+  have hy_eq : ∀ k, (fun j ↦ (heisIter ω k P₀ j).y) =
+      (fourPointOp ω)^[k] (fun j ↦ (P₀ j).y) := fun k ↦
+    funext fun j ↦ iterate_heisSubdivOp_y ω k P₀ j
   have hVX_eq : deriv X = VX := funext hX_deriv
   have hVY_eq : deriv Y = VY := funext hY_deriv
   have hBX_nonneg : 0 ≤ BX := le_trans (abs_nonneg (X 0)) (hBX 0)
   have hBY_nonneg : 0 ≤ BY := le_trans (abs_nonneg (Y 0)) (hBY 0)
-  let u_x := fun j ↦ (P₀ j).x
-  let u_y := fun j ↦ (P₀ j).y
-  have hdx_raw : ∀ k i,
-      |(2 : ℝ) ^ k * fwdDiff ((fourPointOp (1 / 16))^[k] u_x) i| ≤ (5 / 4 : ℝ) ^ k * (2 * C) := by
-    intro k i
-    induction k generalizing i with
-    | zero =>
-      simp only [pow_zero, one_mul, Function.iterate_zero_apply, fwdDiff_apply]
-      linarith [abs_sub (u_x (i + 1)) (u_x i), h.abs_x_le (i + 1), h.abs_x_le i]
-    | succ k ih =>
-      rw [scaled_fwdDiff_iterate_fourPointOp, scaledDerivOp_apply]
-      rw [abs_mul, abs_of_pos (by norm_num : (0 : ℝ) < 2), pow_succ']
-      have h1 := abs_diff1Op_one_sixteenth_le ih i
-      nlinarith
-  have hdy_raw : ∀ k i,
-      |(2 : ℝ) ^ k * fwdDiff ((fourPointOp (1 / 16))^[k] u_y) i| ≤ (5 / 4 : ℝ) ^ k * (2 * C) := by
-    intro k i
-    induction k generalizing i with
-    | zero =>
-      simp only [pow_zero, one_mul, Function.iterate_zero_apply, fwdDiff_apply]
-      linarith [abs_sub (u_y (i + 1)) (u_y i), h.abs_y_le (i + 1), h.abs_y_le i]
-    | succ k ih =>
-      rw [scaled_fwdDiff_iterate_fourPointOp, scaledDerivOp_apply]
-      rw [abs_mul, abs_of_pos (by norm_num : (0 : ℝ) < 2), pow_succ']
-      have h1 := abs_diff1Op_one_sixteenth_le ih i
-      nlinarith
-  have hVX_fl1 := Metric.tendstoUniformly_iff.mp hVX_fl 1 zero_lt_one
-  rw [Filter.eventually_atTop] at hVX_fl1
-  obtain ⟨K_dx0, hK_dx0⟩ := hVX_fl1
-  have hVY_fl1 := Metric.tendstoUniformly_iff.mp hVY_fl 1 zero_lt_one
-  rw [Filter.eventually_atTop] at hVY_fl1
-  obtain ⟨K_dy0, hK_dy0⟩ := hVY_fl1
-  let B_dx : ℝ := 2 + (5 / 4 : ℝ) ^ K_dx0 * (2 * C)
-  let B_dy : ℝ := 2 + (5 / 4 : ℝ) ^ K_dy0 * (2 * C)
-  have hBdx_pos : 0 < B_dx := by dsimp [B_dx]; have := h.1; positivity
-  have hBdy_pos : 0 < B_dy := by dsimp [B_dy]; have := h.1; positivity
-  have hDX_bd : ∀ t : ℝ, |deriv X t| ≤ 1 + (5 / 4 : ℝ) ^ K_dx0 * (2 * C) := by
-    intro t
-    have hd := hK_dx0 K_dx0 le_rfl t
-    rw [Real.dist_eq, ← hVX_eq] at hd
-    have h1 := abs_sub_abs_le_abs_sub (deriv X t)
-      ((2 : ℝ) ^ K_dx0 * fwdDiff ((fourPointOp (1 / 16))^[K_dx0] u_x) ⌊t * (2 : ℝ) ^ K_dx0⌋)
-    linarith [hdx_raw K_dx0 ⌊t * (2 : ℝ) ^ K_dx0⌋]
-  have hDY_bd : ∀ t : ℝ, |deriv Y t| ≤ 1 + (5 / 4 : ℝ) ^ K_dy0 * (2 * C) := by
-    intro t
-    have hd := hK_dy0 K_dy0 le_rfl t
-    rw [Real.dist_eq, ← hVY_eq] at hd
-    have h1 := abs_sub_abs_le_abs_sub (deriv Y t)
-      ((2 : ℝ) ^ K_dy0 * fwdDiff ((fourPointOp (1 / 16))^[K_dy0] u_y) ⌊t * (2 : ℝ) ^ K_dy0⌋)
-    linarith [hdy_raw K_dy0 ⌊t * (2 : ℝ) ^ K_dy0⌋]
-  have hdx_level : ∀ k i,
-      |(2 : ℝ) ^ k * fwdDiff ((fourPointOp (1 / 16))^[k] u_x) i| ≤ B_dx := by
-    intro k i
-    by_cases hk : K_dx0 ≤ k
-    · set t : ℝ := (i : ℝ) * (2 : ℝ)⁻¹ ^ k
-      have hfl : ⌊t * (2 : ℝ) ^ k⌋ = i := by
-        have hmul : t * (2 : ℝ) ^ k = (i : ℝ) := by
-          dsimp [t]
-          rw [mul_assoc, ← mul_pow, inv_mul_cancel₀ (by norm_num : (2 : ℝ) ≠ 0), one_pow, mul_one]
-        rw [hmul]
-        exact Int.floor_eq_iff.mpr ⟨le_rfl, by exact_mod_cast Int.lt_succ i⟩
-      have hd := hK_dx0 k hk t
-      rw [Real.dist_eq, abs_sub_comm, hfl, ← hVX_eq] at hd
-      have h1 := abs_sub_abs_le_abs_sub
-        ((2 : ℝ) ^ k * fwdDiff ((fourPointOp (1 / 16))^[k] u_x) i) (deriv X t)
-      have h2 := hDX_bd t
-      have hB : B_dx = 2 + (5 / 4) ^ K_dx0 * (2 * C) := rfl
-      rw [hB]; linarith
-    · push Not at hk
-      have hpow : (5 / 4 : ℝ) ^ k ≤ (5 / 4 : ℝ) ^ K_dx0 :=
-        pow_le_pow_right₀ (by norm_num : (1 : ℝ) ≤ 5 / 4) hk.le
-      have h1 := hdx_raw k i
-      have hB : B_dx = 2 + (5 / 4) ^ K_dx0 * (2 * C) := rfl
-      rw [hB]
-      nlinarith [h.1]
-  have hdy_level : ∀ k i,
-      |(2 : ℝ) ^ k * fwdDiff ((fourPointOp (1 / 16))^[k] u_y) i| ≤ B_dy := by
-    intro k i
-    by_cases hk : K_dy0 ≤ k
-    · set t : ℝ := (i : ℝ) * (2 : ℝ)⁻¹ ^ k
-      have hfl : ⌊t * (2 : ℝ) ^ k⌋ = i := by
-        have hmul : t * (2 : ℝ) ^ k = (i : ℝ) := by
-          dsimp [t]
-          rw [mul_assoc, ← mul_pow, inv_mul_cancel₀ (by norm_num : (2 : ℝ) ≠ 0), one_pow, mul_one]
-        rw [hmul]
-        exact Int.floor_eq_iff.mpr ⟨le_rfl, by exact_mod_cast Int.lt_succ i⟩
-      have hd := hK_dy0 k hk t
-      rw [Real.dist_eq, abs_sub_comm, hfl, ← hVY_eq] at hd
-      have h1 := abs_sub_abs_le_abs_sub
-        ((2 : ℝ) ^ k * fwdDiff ((fourPointOp (1 / 16))^[k] u_y) i) (deriv Y t)
-      have h2 := hDY_bd t
-      have hB : B_dy = 2 + (5 / 4) ^ K_dy0 * (2 * C) := rfl
-      rw [hB]; linarith
-    · push Not at hk
-      have hpow : (5 / 4 : ℝ) ^ k ≤ (5 / 4 : ℝ) ^ K_dy0 :=
-        pow_le_pow_right₀ (by norm_num : (1 : ℝ) ≤ 5 / 4) hk.le
-      have h1 := hdy_raw k i
-      have hB : B_dy = 2 + (5 / 4) ^ K_dy0 * (2 * C) := rfl
-      rw [hB]
-      nlinarith [h.1]
+  obtain ⟨B_dx, hBdx_pos, hVX_bd, hdx_level⟩ :=
+    fourPoint_scaled_fwdDiff_level_bound hω0 h.1 h.abs_x_le hVX_fl
+  obtain ⟨B_dy, hBdy_pos, hVY_bd, hdy_level⟩ :=
+    fourPoint_scaled_fwdDiff_level_bound hω0 h.1 h.abs_y_le hVY_fl
+  have hDX_bd : ∀ t : ℝ, |deriv X t| ≤ B_dx := fun t ↦ by rw [hVX_eq]; exact hVX_bd t
+  have hDY_bd : ∀ t : ℝ, |deriv Y t| ≤ B_dy := fun t ↦ by rw [hVY_eq]; exact hVY_bd t
   have hDX_uc : UniformContinuous (deriv X) := by
     rw [hVX_eq]
     exact uniformContinuous_of_tendstoUniformly_dyadicInterp hVX_unif ⟨B_dx, hdx_level⟩
@@ -692,7 +994,7 @@ theorem scaled_correction_tendsto_uniformly {P₀ : ℤ → ExpHeis3} {C ε₀ :
   obtain ⟨Kx1, hKx1⟩ := hX_node 1 zero_lt_one
   obtain ⟨Ky1, hKy1⟩ := hY_node 1 zero_lt_one
   have hxy_bound : ∃ C₀ : ℝ, 0 ≤ C₀ ∧ ∀ (k : ℕ) (i : ℤ),
-      |(heisIter (1 / 16) k P₀ i).x| + |(heisIter (1 / 16) k P₀ i).y| ≤ C₀ := by
+      |(heisIter ω k P₀ i).x| + |(heisIter ω k P₀ i).y| ≤ C₀ := by
     let N := max Kx1 Ky1
     refine ⟨max (BX + BY + 2) (2 * C * (2 : ℝ) ^ N), by positivity, fun k i ↦ ?_⟩
     by_cases hk : N ≤ k
@@ -700,388 +1002,108 @@ theorem scaled_correction_tendsto_uniformly {P₀ : ℤ → ExpHeis3} {C ε₀ :
       have hy1 := hKy1 k (le_trans (le_max_right _ _) hk) i
       rw [← hx_eq] at hx1
       rw [← hy_eq] at hy1
-      have hx2 : |(heisIter (1 / 16) k P₀ i).x| ≤ BX + 1 := by
-        linarith [abs_sub_abs_le_abs_sub (heisIter (1 / 16) k P₀ i).x
+      have hx2 : |(heisIter ω k P₀ i).x| ≤ BX + 1 := by
+        linarith [abs_sub_abs_le_abs_sub (heisIter ω k P₀ i).x
           (X ((i : ℝ) * (2 : ℝ)⁻¹ ^ k)), hBX ((i : ℝ) * (2 : ℝ)⁻¹ ^ k)]
-      have hy2 : |(heisIter (1 / 16) k P₀ i).y| ≤ BY + 1 := by
-        linarith [abs_sub_abs_le_abs_sub (heisIter (1 / 16) k P₀ i).y
+      have hy2 : |(heisIter ω k P₀ i).y| ≤ BY + 1 := by
+        linarith [abs_sub_abs_le_abs_sub (heisIter ω k P₀ i).y
           (Y ((i : ℝ) * (2 : ℝ)⁻¹ ^ k)), hBY ((i : ℝ) * (2 : ℝ)⁻¹ ^ k)]
       exact le_trans (by linarith) (le_max_left _ _)
     · push Not at hk
-      have hx_step : ∀ m j, |(heisIter (1 / 16) m P₀ j).x| ≤ (2 : ℝ) ^ m * C := by
-        intro m
-        induction m with
-        | zero => intro j; simp [heisIter, h.abs_x_le j]
-        | succ m ihm =>
-          intro j
-          have hs : heisIter (1 / 16) (m + 1) P₀ =
-              heisSubdivOp (1 / 16) (heisIter (1 / 16) m P₀) :=
-            Function.iterate_succ_apply' (heisSubdivOp (1 / 16)) m P₀
-          rw [hs, heisSubdivOp_x]
-          rcases Int.even_or_odd' j with ⟨r, rfl | rfl⟩
-          · rw [fourPointOp_even]
-            calc
-              |(heisIter (1 / 16) m P₀ r).x| ≤ (2 : ℝ) ^ m * C := ihm r
-              _ ≤ (2 : ℝ) ^ (m + 1) * C := by
-                rw [pow_succ']; nlinarith [h.1, pow_nonneg (by norm_num : (0 : ℝ) ≤ 2) m]
-          · rw [fourPointOp_odd]
-            have htri :
-                |(-(1 / 16 : ℝ)) * (heisIter (1 / 16) m P₀ (r - 1)).x +
-                    (1 / 2 + 1 / 16) * (heisIter (1 / 16) m P₀ r).x +
-                    (1 / 2 + 1 / 16) * (heisIter (1 / 16) m P₀ (r + 1)).x -
-                    (1 / 16) * (heisIter (1 / 16) m P₀ (r + 2)).x| ≤
-                  (1 / 16) * |(heisIter (1 / 16) m P₀ (r - 1)).x| +
-                    (9 / 16) * |(heisIter (1 / 16) m P₀ r).x| +
-                    (9 / 16) * |(heisIter (1 / 16) m P₀ (r + 1)).x| +
-                    (1 / 16) * |(heisIter (1 / 16) m P₀ (r + 2)).x| := by
-              have h1 := abs_sub
-                ((-(1 / 16 : ℝ)) * (heisIter (1 / 16) m P₀ (r - 1)).x +
-                  (1 / 2 + 1 / 16) * (heisIter (1 / 16) m P₀ r).x +
-                  (1 / 2 + 1 / 16) * (heisIter (1 / 16) m P₀ (r + 1)).x)
-                ((1 / 16 : ℝ) * (heisIter (1 / 16) m P₀ (r + 2)).x)
-              have h2 := abs_add_le
-                ((-(1 / 16 : ℝ)) * (heisIter (1 / 16) m P₀ (r - 1)).x +
-                  (1 / 2 + 1 / 16) * (heisIter (1 / 16) m P₀ r).x)
-                ((1 / 2 + 1 / 16 : ℝ) * (heisIter (1 / 16) m P₀ (r + 1)).x)
-              have h3 := abs_add_le
-                ((-(1 / 16 : ℝ)) * (heisIter (1 / 16) m P₀ (r - 1)).x)
-                ((1 / 2 + 1 / 16 : ℝ) * (heisIter (1 / 16) m P₀ r).x)
-              simp only [abs_mul, abs_neg, abs_of_pos (by norm_num : (0 : ℝ) < 1 / 16),
-                abs_of_pos (by norm_num : (0 : ℝ) < 1 / 2 + 1 / 16)] at h1 h2 h3
-              linarith
-            have h2m : (2 : ℝ) ^ (m + 1) * C = 2 * ((2 : ℝ) ^ m * C) := by rw [pow_succ']; ring
-            have h2m0 : 0 ≤ (2 : ℝ) ^ m * C := mul_nonneg (by positivity) h.1
-            linarith [ihm (r - 1), ihm r, ihm (r + 1), ihm (r + 2)]
-      have hy_step : ∀ m j, |(heisIter (1 / 16) m P₀ j).y| ≤ (2 : ℝ) ^ m * C := by
-        intro m
-        induction m with
-        | zero => intro j; simp [heisIter, h.abs_y_le j]
-        | succ m ihm =>
-          intro j
-          have hs : heisIter (1 / 16) (m + 1) P₀ =
-              heisSubdivOp (1 / 16) (heisIter (1 / 16) m P₀) :=
-            Function.iterate_succ_apply' (heisSubdivOp (1 / 16)) m P₀
-          rw [hs, heisSubdivOp_y]
-          rcases Int.even_or_odd' j with ⟨r, rfl | rfl⟩
-          · rw [fourPointOp_even]
-            calc
-              |(heisIter (1 / 16) m P₀ r).y| ≤ (2 : ℝ) ^ m * C := ihm r
-              _ ≤ (2 : ℝ) ^ (m + 1) * C := by
-                rw [pow_succ']; nlinarith [h.1, pow_nonneg (by norm_num : (0 : ℝ) ≤ 2) m]
-          · rw [fourPointOp_odd]
-            have htri :
-                |(-(1 / 16 : ℝ)) * (heisIter (1 / 16) m P₀ (r - 1)).y +
-                    (1 / 2 + 1 / 16) * (heisIter (1 / 16) m P₀ r).y +
-                    (1 / 2 + 1 / 16) * (heisIter (1 / 16) m P₀ (r + 1)).y -
-                    (1 / 16) * (heisIter (1 / 16) m P₀ (r + 2)).y| ≤
-                  (1 / 16) * |(heisIter (1 / 16) m P₀ (r - 1)).y| +
-                    (9 / 16) * |(heisIter (1 / 16) m P₀ r).y| +
-                    (9 / 16) * |(heisIter (1 / 16) m P₀ (r + 1)).y| +
-                    (1 / 16) * |(heisIter (1 / 16) m P₀ (r + 2)).y| := by
-              have h1 := abs_sub
-                ((-(1 / 16 : ℝ)) * (heisIter (1 / 16) m P₀ (r - 1)).y +
-                  (1 / 2 + 1 / 16) * (heisIter (1 / 16) m P₀ r).y +
-                  (1 / 2 + 1 / 16) * (heisIter (1 / 16) m P₀ (r + 1)).y)
-                ((1 / 16 : ℝ) * (heisIter (1 / 16) m P₀ (r + 2)).y)
-              have h2 := abs_add_le
-                ((-(1 / 16 : ℝ)) * (heisIter (1 / 16) m P₀ (r - 1)).y +
-                  (1 / 2 + 1 / 16) * (heisIter (1 / 16) m P₀ r).y)
-                ((1 / 2 + 1 / 16 : ℝ) * (heisIter (1 / 16) m P₀ (r + 1)).y)
-              have h3 := abs_add_le
-                ((-(1 / 16 : ℝ)) * (heisIter (1 / 16) m P₀ (r - 1)).y)
-                ((1 / 2 + 1 / 16 : ℝ) * (heisIter (1 / 16) m P₀ r).y)
-              simp only [abs_mul, abs_neg, abs_of_pos (by norm_num : (0 : ℝ) < 1 / 16),
-                abs_of_pos (by norm_num : (0 : ℝ) < 1 / 2 + 1 / 16)] at h1 h2 h3
-              linarith
-            have h2m : (2 : ℝ) ^ (m + 1) * C = 2 * ((2 : ℝ) ^ m * C) := by rw [pow_succ']; ring
-            have h2m0 : 0 ≤ (2 : ℝ) ^ m * C := mul_nonneg (by positivity) h.1
-            linarith [ihm (r - 1), ihm r, ihm (r + 1), ihm (r + 2)]
+      have hx_step : |(heisIter ω k P₀ i).x| ≤ (2 : ℝ) ^ k * C := by
+        rw [congrFun (hx_eq k) i]; exact fourPoint_iterate_abs_le hω0 hω1 h.1 h.abs_x_le k i
+      have hy_step : |(heisIter ω k P₀ i).y| ≤ (2 : ℝ) ^ k * C := by
+        rw [congrFun (hy_eq k) i]; exact fourPoint_iterate_abs_le hω0 hω1 h.1 h.abs_y_le k i
       have hpow_le : (2 : ℝ) ^ k ≤ (2 : ℝ) ^ N :=
         pow_le_pow_right₀ (by norm_num : (1 : ℝ) ≤ 2) hk.le
       have h2C : 0 ≤ 2 * C := mul_nonneg (by norm_num) h.1
       calc
-        |(heisIter (1 / 16) k P₀ i).x| + |(heisIter (1 / 16) k P₀ i).y|
-          ≤ (2 : ℝ) ^ k * C + (2 : ℝ) ^ k * C := add_le_add (hx_step k i) (hy_step k i)
+        |(heisIter ω k P₀ i).x| + |(heisIter ω k P₀ i).y|
+          ≤ (2 : ℝ) ^ k * C + (2 : ℝ) ^ k * C := add_le_add hx_step hy_step
         _ = 2 * C * (2 : ℝ) ^ k := by ring
         _ ≤ 2 * C * (2 : ℝ) ^ N := mul_le_mul_of_nonneg_left hpow_le h2C
         _ ≤ max (BX + BY + 2) (2 * C * (2 : ℝ) ^ N) := le_max_right _ _
   obtain ⟨C₀, hC₀_nonneg, hC₀⟩ := hxy_bound
   have hb_diff : ∀ k : ℕ, BddAbove (Set.range fun j : ℤ ↦
-      |fwdDiff (fun l ↦ (heisIter (1 / 16) k P₀ l).x) j| +
-      |fwdDiff (fun l ↦ (heisIter (1 / 16) k P₀ l).y) j|) := by
+      |fwdDiff (fun l ↦ (heisIter ω k P₀ l).x) j| +
+      |fwdDiff (fun l ↦ (heisIter ω k P₀ l).y) j|) := by
     intro k
     refine ⟨2 * C₀, ?_⟩
     rintro _ ⟨j, rfl⟩
-    have hx : |fwdDiff (fun l ↦ (heisIter (1 / 16) k P₀ l).x) j| ≤
-        |(heisIter (1 / 16) k P₀ (j + 1)).x| + |(heisIter (1 / 16) k P₀ j).x| := by
+    have hx : |fwdDiff (fun l ↦ (heisIter ω k P₀ l).x) j| ≤
+        |(heisIter ω k P₀ (j + 1)).x| + |(heisIter ω k P₀ j).x| := by
       rw [fwdDiff_apply]; exact abs_sub _ _
-    have hy : |fwdDiff (fun l ↦ (heisIter (1 / 16) k P₀ l).y) j| ≤
-        |(heisIter (1 / 16) k P₀ (j + 1)).y| + |(heisIter (1 / 16) k P₀ j).y| := by
+    have hy : |fwdDiff (fun l ↦ (heisIter ω k P₀ l).y) j| ≤
+        |(heisIter ω k P₀ (j + 1)).y| + |(heisIter ω k P₀ j).y| := by
       rw [fwdDiff_apply]; exact abs_sub _ _
     linarith [hC₀ k j, hC₀ k (j + 1)]
   have hdiff_decay : ∀ k : ℕ,
-      horizDiffBound (heisIter (1 / 16) k P₀) ≤ (B_dx + B_dy) * (2 : ℝ)⁻¹ ^ k := by
+      horizDiffBound (heisIter ω k P₀) ≤ (B_dx + B_dy) * (2 : ℝ)⁻¹ ^ k := by
     intro k
+    rw [horizDiffBound_def]
     refine ciSup_le fun j ↦ ?_
     have hpow : (0 : ℝ) < (2 : ℝ) ^ k := by positivity
     have hx := hdx_level k j
     have hy := hdy_level k j
     rw [← hx_eq, abs_mul, abs_of_pos hpow] at hx
     rw [← hy_eq, abs_mul, abs_of_pos hpow] at hy
-    have hx' : |fwdDiff (fun l ↦ (heisIter (1 / 16) k P₀ l).x) j| ≤ B_dx * (2 : ℝ)⁻¹ ^ k := by
-      calc
-        |fwdDiff (fun l ↦ (heisIter (1 / 16) k P₀ l).x) j|
-          = (2 : ℝ) ^ k * |fwdDiff (fun l ↦ (heisIter (1 / 16) k P₀ l).x) j| * (2 : ℝ)⁻¹ ^ k := by
-          rw [mul_comm ((2 : ℝ) ^ k), mul_assoc, ← mul_pow,
-            mul_inv_cancel₀ (by norm_num : (2 : ℝ) ≠ 0), one_pow, mul_one]
+    have hinv : (2 : ℝ) ^ k * (2 : ℝ)⁻¹ ^ k = 1 := by
+      rw [← mul_pow, mul_inv_cancel₀ (by norm_num : (2 : ℝ) ≠ 0), one_pow]
+    have hx' : |fwdDiff (fun l ↦ (heisIter ω k P₀ l).x) j| ≤ B_dx * (2 : ℝ)⁻¹ ^ k := by
+      calc |fwdDiff (fun l ↦ (heisIter ω k P₀ l).x) j|
+          = (2 : ℝ) ^ k * |fwdDiff (fun l ↦ (heisIter ω k P₀ l).x) j| * (2 : ℝ)⁻¹ ^ k := by
+            rw [mul_assoc, mul_comm _ ((2 : ℝ)⁻¹ ^ k), ← mul_assoc, hinv, one_mul]
         _ ≤ B_dx * (2 : ℝ)⁻¹ ^ k := mul_le_mul_of_nonneg_right hx (by positivity)
-    have hy' : |fwdDiff (fun l ↦ (heisIter (1 / 16) k P₀ l).y) j| ≤ B_dy * (2 : ℝ)⁻¹ ^ k := by
-      calc
-        |fwdDiff (fun l ↦ (heisIter (1 / 16) k P₀ l).y) j|
-          = (2 : ℝ) ^ k * |fwdDiff (fun l ↦ (heisIter (1 / 16) k P₀ l).y) j| * (2 : ℝ)⁻¹ ^ k := by
-          rw [mul_comm ((2 : ℝ) ^ k), mul_assoc, ← mul_pow,
-            mul_inv_cancel₀ (by norm_num : (2 : ℝ) ≠ 0), one_pow, mul_one]
+    have hy' : |fwdDiff (fun l ↦ (heisIter ω k P₀ l).y) j| ≤ B_dy * (2 : ℝ)⁻¹ ^ k := by
+      calc |fwdDiff (fun l ↦ (heisIter ω k P₀ l).y) j|
+          = (2 : ℝ) ^ k * |fwdDiff (fun l ↦ (heisIter ω k P₀ l).y) j| * (2 : ℝ)⁻¹ ^ k := by
+            rw [mul_assoc, mul_comm _ ((2 : ℝ)⁻¹ ^ k), ← mul_assoc, hinv, one_mul]
         _ ≤ B_dy * (2 : ℝ)⁻¹ ^ k := mul_le_mul_of_nonneg_right hy (by positivity)
     linarith
   have hBdxdy : 0 ≤ B_dx + B_dy := add_nonneg hBdx_pos.le hBdy_pos.le
-  have hF_bound : ∀ (k : ℕ) (i : ℤ),
-      |scaledCorrection (1 / 16) P₀ k i| ≤ (5 / 8) * C₀ * (B_dx + B_dy) := by
+  let M_star : ℝ := (1 / 2) * C₀ * ((1 / 2 + 2 * ω) * (B_dx + B_dy))
+  have hM_star_nonneg : 0 ≤ M_star := by dsimp [M_star]; positivity
+  have hF_bound : ∀ (k : ℕ) (i : ℤ), |scaledCorrection ω P₀ k i| ≤ M_star := by
     intro k i
     have hpow : (0 : ℝ) < (2 : ℝ) ^ k := by positivity
     rw [scaledCorrection, abs_mul, abs_of_pos hpow]
-    have hR := abs_heisCorrection_le (hb_diff k) (hC₀ k) i
+    have hR := abs_heisCorrection_le_of_nonneg hω0.le (hb_diff k) (hC₀ k) i
     have hd := hdiff_decay k
-    calc
-      (2 : ℝ) ^ k * |heisCorrection (1 / 16) (heisIter (1 / 16) k P₀) i|
-        ≤ (2 : ℝ) ^ k * ((5 / 8) * C₀ * ((B_dx + B_dy) * (2 : ℝ)⁻¹ ^ k)) :=
-          mul_le_mul_of_nonneg_left (le_trans hR (mul_le_mul_of_nonneg_left hd (by positivity)))
-            hpow.le
-      _ = (5 / 8) * C₀ * (B_dx + B_dy) * ((2 : ℝ) ^ k * (2 : ℝ)⁻¹ ^ k) := by ring
-      _ = (5 / 8) * C₀ * (B_dx + B_dy) := by
+    calc (2 : ℝ) ^ k * |heisCorrection ω (heisIter ω k P₀) i|
+        ≤ (2 : ℝ) ^ k * ((1 / 2) * C₀ * ((1 / 2 + 2 * ω) * ((B_dx + B_dy) * (2 : ℝ)⁻¹ ^ k))) :=
+          mul_le_mul_of_nonneg_left
+            (le_trans hR (mul_le_mul_of_nonneg_left
+              (mul_le_mul_of_nonneg_left hd (by linarith)) (by positivity))) hpow.le
+      _ = M_star * ((2 : ℝ) ^ k * (2 : ℝ)⁻¹ ^ k) := by dsimp [M_star]; ring
+      _ = M_star := by
         rw [← mul_pow, mul_inv_cancel₀ (by norm_num : (2 : ℝ) ≠ 0), one_pow, mul_one]
-  refine ⟨X, Y, hX_c1, hY_c1, ?_,
-    ⟨(5 / 8) * C₀ * (B_dx + B_dy), by positivity, hF_bound⟩,
+  have hF_unif := scaled_correction_unif_of_bounds hω hx_eq hy_eq hX_node hY_node
+    (by rw [hVX_eq]; exact hVX_fl) (by rw [hVY_eq]; exact hVY_fl) hDX_uc hDY_uc
+    hBdx_pos hDX_bd hDY_bd hC₀
+  have hsup_tend := scaled_correction_sup_tendsto hX_c1.continuous hY_c1.continuous
+    hDX_uc.continuous hDY_uc.continuous hBX_nonneg hBY_nonneg
+    hBX hBY hDX_bd hDY_bd hF_bound hF_unif
+  refine ⟨X, Y, hX_c1, hY_c1, ?_, ?_, ?_, ?_, hF_unif, hsup_tend,
+    ⟨M_star, hM_star_nonneg, hF_bound⟩,
     ⟨C₀, hC₀_nonneg, hC₀⟩,
     ⟨B_dx + B_dy, hBdxdy, hdiff_decay⟩⟩
-  -- Uniform convergence F_i^k -> f(i * 2^-k)
-  intro ε hε
-  let M_d : ℝ := max B_dx B_dy
-  let M_xy : ℝ := max (BX + BY + 1) C₀
-  have hM_d_pos : 0 < M_d := lt_of_lt_of_le hBdx_pos (le_max_left _ _)
-  have hM_xy_pos : 0 < M_xy := lt_of_lt_of_le zero_lt_one (le_trans (by linarith) (le_max_left _ _))
-  let δ₁ := ε / (2 * M_d)
-  let δ₂ := ε / (2 * M_xy)
-  have hδ₁ : 0 < δ₁ := div_pos hε (by positivity)
-  have hδ₂ : 0 < δ₂ := div_pos hε (by positivity)
-  obtain ⟨Kx, hKx⟩ := hX_node δ₁ hδ₁
-  obtain ⟨Ky, hKy⟩ := hY_node δ₁ hδ₁
-  have hVX_fl2 := Metric.tendstoUniformly_iff.mp hVX_fl (δ₂ / 2) (half_pos hδ₂)
-  rw [Filter.eventually_atTop] at hVX_fl2
-  obtain ⟨Kdx, hKdx⟩ := hVX_fl2
-  have hVY_fl2 := Metric.tendstoUniformly_iff.mp hVY_fl (δ₂ / 2) (half_pos hδ₂)
-  rw [Filter.eventually_atTop] at hVY_fl2
-  obtain ⟨Kdy, hKdy⟩ := hVY_fl2
-  rw [Metric.uniformContinuous_iff] at hDX_uc hDY_uc
-  obtain ⟨ηx, hηx_pos, hηx⟩ := hDX_uc (δ₂ / 2) (half_pos hδ₂)
-  obtain ⟨ηy, hηy_pos, hηy⟩ := hDY_uc (δ₂ / 2) (half_pos hδ₂)
-  obtain ⟨K_eta, hK_eta⟩ := exists_pow_lt_of_lt_one (lt_min hηx_pos hηy_pos)
-    (by norm_num : (2 : ℝ)⁻¹ < 1)
-  refine ⟨max (max (max Kx Ky) (max Kdx Kdy)) K_eta, fun k hk i ↦ ?_⟩
-  have hkx : Kx ≤ k := le_trans (le_trans (le_trans (le_max_left _ _) (le_max_left _ _))
-    (le_max_left _ _)) hk
-  have hky : Ky ≤ k := le_trans (le_trans (le_trans (le_max_right _ _) (le_max_left _ _))
-    (le_max_left _ _)) hk
-  have hkdx : Kdx ≤ k := le_trans (le_trans (le_trans (le_max_left _ _) (le_max_right _ _))
-    (le_max_left _ _)) hk
-  have hkdy : Kdy ≤ k := le_trans (le_trans (le_trans (le_max_right _ _) (le_max_right _ _))
-    (le_max_left _ _)) hk
-  have hketa : K_eta ≤ k := le_trans (le_max_right _ _) hk
-  have h2k_lt : (2 : ℝ)⁻¹ ^ k < min ηx ηy :=
-    lt_of_le_of_lt (pow_le_pow_of_le_one (by positivity) (by norm_num) hketa) hK_eta
-  set t : ℝ := (i : ℝ) * (2 : ℝ)⁻¹ ^ k
-  have hfloor_shift : ∀ r : ℤ,
-      ⌊(((i + r : ℤ) : ℝ) * (2 : ℝ)⁻¹ ^ k) * (2 : ℝ) ^ k⌋ = i + r := by
-    intro r
-    have hmul : ((i + r : ℤ) : ℝ) * (2 : ℝ)⁻¹ ^ k * (2 : ℝ) ^ k = ((i + r : ℤ) : ℝ) := by
-      rw [mul_assoc, ← mul_pow, inv_mul_cancel₀ (by norm_num : (2 : ℝ) ≠ 0), one_pow, mul_one]
-    rw [hmul]
-    exact Int.floor_eq_iff.mpr ⟨le_rfl, by exact_mod_cast Int.lt_succ (i + r)⟩
-  have h_dx_t : ∀ r : ℤ, |r| ≤ 1 →
-      |(2 : ℝ) ^ k * fwdDiff (fun j ↦ (heisIter (1 / 16) k P₀ j).x) (i + r) -
-        deriv X t| < δ₂ := by
-    intro r hr
-    set tr : ℝ := ((i + r : ℤ) : ℝ) * (2 : ℝ)⁻¹ ^ k
-    have hd1 := hKdx k hkdx tr
-    rw [Real.dist_eq, abs_sub_comm, hfloor_shift r, ← hVX_eq, ← hx_eq] at hd1
-    have htr_dist : dist tr t < ηx := by
-      rw [Real.dist_eq]
-      have heq : tr - t = (r : ℝ) * (2 : ℝ)⁻¹ ^ k := by dsimp [tr, t]; push_cast; ring
-      rw [heq, abs_mul, abs_of_pos (by positivity : (0 : ℝ) < (2 : ℝ)⁻¹ ^ k)]
-      have hr' : |(r : ℝ)| ≤ 1 := by exact_mod_cast hr
-      calc
-        |(r : ℝ)| * (2 : ℝ)⁻¹ ^ k ≤ 1 * (2 : ℝ)⁻¹ ^ k :=
-          mul_le_mul_of_nonneg_right hr' (by positivity)
-        _ = (2 : ℝ)⁻¹ ^ k := one_mul _
-        _ < ηx := lt_of_lt_of_le h2k_lt (min_le_left _ _)
-    have hd2 := hηx htr_dist
-    rw [Real.dist_eq] at hd2
-    have htri := abs_add_le
-      ((2 : ℝ) ^ k * fwdDiff (fun j ↦ (heisIter (1 / 16) k P₀ j).x) (i + r) - deriv X tr)
-      (deriv X tr - deriv X t)
-    rw [sub_add_sub_cancel] at htri
-    linarith
-  have h_dy_t : ∀ r : ℤ, |r| ≤ 1 →
-      |(2 : ℝ) ^ k * fwdDiff (fun j ↦ (heisIter (1 / 16) k P₀ j).y) (i + r) -
-        deriv Y t| < δ₂ := by
-    intro r hr
-    set tr : ℝ := ((i + r : ℤ) : ℝ) * (2 : ℝ)⁻¹ ^ k
-    have hd1 := hKdy k hkdy tr
-    rw [Real.dist_eq, abs_sub_comm, hfloor_shift r, ← hVY_eq, ← hy_eq] at hd1
-    have htr_dist : dist tr t < ηy := by
-      rw [Real.dist_eq]
-      have heq : tr - t = (r : ℝ) * (2 : ℝ)⁻¹ ^ k := by dsimp [tr, t]; push_cast; ring
-      rw [heq, abs_mul, abs_of_pos (by positivity : (0 : ℝ) < (2 : ℝ)⁻¹ ^ k)]
-      have hr' : |(r : ℝ)| ≤ 1 := by exact_mod_cast hr
-      calc
-        |(r : ℝ)| * (2 : ℝ)⁻¹ ^ k ≤ 1 * (2 : ℝ)⁻¹ ^ k :=
-          mul_le_mul_of_nonneg_right hr' (by positivity)
-        _ = (2 : ℝ)⁻¹ ^ k := one_mul _
-        _ < ηy := lt_of_lt_of_le h2k_lt (min_le_right _ _)
-    have hd2 := hηy htr_dist
-    rw [Real.dist_eq] at hd2
-    have htri := abs_add_le
-      ((2 : ℝ) ^ k * fwdDiff (fun j ↦ (heisIter (1 / 16) k P₀ j).y) (i + r) - deriv Y tr)
-      (deriv Y tr - deriv Y t)
-    rw [sub_add_sub_cancel] at htri
-    linarith
-  have h_a_lim : |(2 : ℝ) ^ k * horizOffsetX (1 / 16) (heisIter (1 / 16) k P₀) i -
-      (1 / 2) * deriv X t| < δ₂ := by
-    rw [horizOffsetX_eq_diff]
-    have h0 := h_dx_t 0 (by norm_num)
-    have hp := h_dx_t 1 (by norm_num)
-    have hm := h_dx_t (-1) (by norm_num)
-    simp only [add_zero, ← sub_eq_add_neg] at h0 hm
-    set dx0 := (2 : ℝ) ^ k * fwdDiff (fun j ↦ (heisIter (1 / 16) k P₀ j).x) i - deriv X t
-    set dxp := (2 : ℝ) ^ k * fwdDiff (fun j ↦ (heisIter (1 / 16) k P₀ j).x) (i + 1) - deriv X t
-    set dxm := (2 : ℝ) ^ k * fwdDiff (fun j ↦ (heisIter (1 / 16) k P₀ j).x) (i - 1) - deriv X t
-    have hid : (2 : ℝ) ^ k * ((1 / 2) * fwdDiff (fun j ↦ (heisIter (1 / 16) k P₀ j).x) i -
-        (1 / 16) * fwdDiff (fun j ↦ (heisIter (1 / 16) k P₀ j).x) (i + 1) +
-        (1 / 16) * fwdDiff (fun j ↦ (heisIter (1 / 16) k P₀ j).x) (i - 1)) -
-        (1 / 2) * deriv X t =
-      (1 / 2) * dx0 - (1 / 16) * dxp + (1 / 16) * dxm := by
-      dsimp [dx0, dxp, dxm]; ring
-    rw [hid]
-    have ht1 := abs_add_le ((1 / 2) * dx0 - (1 / 16) * dxp) ((1 / 16) * dxm)
-    have ht2 := abs_sub ((1 / 2) * dx0) ((1 / 16) * dxp)
-    simp only [abs_mul, abs_of_pos (by norm_num : (0 : ℝ) < 1 / 2),
-      abs_of_pos (by norm_num : (0 : ℝ) < 1 / 16)] at ht1 ht2
-    linarith
-  have h_b_lim : |(2 : ℝ) ^ k * horizOffsetY (1 / 16) (heisIter (1 / 16) k P₀) i -
-      (1 / 2) * deriv Y t| < δ₂ := by
-    rw [horizOffsetY_eq_diff]
-    have h0 := h_dy_t 0 (by norm_num)
-    have hp := h_dy_t 1 (by norm_num)
-    have hm := h_dy_t (-1) (by norm_num)
-    simp only [add_zero, ← sub_eq_add_neg] at h0 hm
-    set dy0 := (2 : ℝ) ^ k * fwdDiff (fun j ↦ (heisIter (1 / 16) k P₀ j).y) i - deriv Y t
-    set dyp := (2 : ℝ) ^ k * fwdDiff (fun j ↦ (heisIter (1 / 16) k P₀ j).y) (i + 1) - deriv Y t
-    set dym := (2 : ℝ) ^ k * fwdDiff (fun j ↦ (heisIter (1 / 16) k P₀ j).y) (i - 1) - deriv Y t
-    have hid : (2 : ℝ) ^ k * ((1 / 2) * fwdDiff (fun j ↦ (heisIter (1 / 16) k P₀ j).y) i -
-        (1 / 16) * fwdDiff (fun j ↦ (heisIter (1 / 16) k P₀ j).y) (i + 1) +
-        (1 / 16) * fwdDiff (fun j ↦ (heisIter (1 / 16) k P₀ j).y) (i - 1)) -
-        (1 / 2) * deriv Y t =
-      (1 / 2) * dy0 - (1 / 16) * dyp + (1 / 16) * dym := by
-      dsimp [dy0, dyp, dym]; ring
-    rw [hid]
-    have ht1 := abs_add_le ((1 / 2) * dy0 - (1 / 16) * dyp) ((1 / 16) * dym)
-    have ht2 := abs_sub ((1 / 2) * dy0) ((1 / 16) * dyp)
-    simp only [abs_mul, abs_of_pos (by norm_num : (0 : ℝ) < 1 / 2),
-      abs_of_pos (by norm_num : (0 : ℝ) < 1 / 16)] at ht1 ht2
-    linarith
-  have hx_lim : |(heisIter (1 / 16) k P₀ i).x - X t| < δ₁ := by
-    have h1 := hKx k hkx i; rwa [← hx_eq] at h1
-  have hy_lim : |(heisIter (1 / 16) k P₀ i).y - Y t| < δ₁ := by
-    have h1 := hKy k hky i; rwa [← hy_eq] at h1
-  set xk := (heisIter (1 / 16) k P₀ i).x
-  set yk := (heisIter (1 / 16) k P₀ i).y
-  set ak := (2 : ℝ) ^ k * horizOffsetX (1 / 16) (heisIter (1 / 16) k P₀) i
-  set bk := (2 : ℝ) ^ k * horizOffsetY (1 / 16) (heisIter (1 / 16) k P₀) i
-  have hF_alg : scaledCorrection (1 / 16) P₀ k i - forcingLimitFn X Y t =
-      (1 / 2) * (xk * (bk - (1 / 2) * deriv Y t) + (xk - X t) * ((1 / 2) * deriv Y t) -
-        (yk * (ak - (1 / 2) * deriv X t) + (yk - Y t) * ((1 / 2) * deriv X t))) := by
-    rw [scaledCorrection, heisCorrection_def, forcingLimitFn]
-    dsimp [xk, yk, ak, bk]
-    ring
-  rw [hF_alg, abs_mul, abs_of_pos (by norm_num : (0 : ℝ) < 1 / 2)]
-  have hxy_k := hC₀ k i
-  have hx_le_M : |xk| ≤ M_xy := le_trans (by linarith [abs_nonneg yk]) (le_max_right _ _)
-  have hy_le_M : |yk| ≤ M_xy := le_trans (by linarith [abs_nonneg xk]) (le_max_right _ _)
-  have hdy_le_M : |(1 / 2) * deriv Y t| ≤ M_d := by
-    rw [abs_mul, abs_of_pos (by norm_num : (0 : ℝ) < 1 / 2)]
-    have h1 := hDY_bd t
-    have h2 : B_dy ≤ M_d := le_max_right B_dx B_dy
-    dsimp [B_dy] at h2
-    linarith [abs_nonneg (deriv Y t)]
-  have hdx_le_M : |(1 / 2) * deriv X t| ≤ M_d := by
-    rw [abs_mul, abs_of_pos (by norm_num : (0 : ℝ) < 1 / 2)]
-    have h1 := hDX_bd t
-    have h2 : B_dx ≤ M_d := le_max_left B_dx B_dy
-    dsimp [B_dx] at h2
-    linarith [abs_nonneg (deriv X t)]
-  have ht1 := abs_sub (xk * (bk - (1 / 2) * deriv Y t) + (xk - X t) * ((1 / 2) * deriv Y t))
-    (yk * (ak - (1 / 2) * deriv X t) + (yk - Y t) * ((1 / 2) * deriv X t))
-  have ht2 := abs_add_le (xk * (bk - (1 / 2) * deriv Y t))
-    ((xk - X t) * ((1 / 2) * deriv Y t))
-  have ht3 := abs_add_le (yk * (ak - (1 / 2) * deriv X t))
-    ((yk - Y t) * ((1 / 2) * deriv X t))
-  simp only [abs_mul] at ht2 ht3
-  have hp1 : |xk| * |bk - (1 / 2) * deriv Y t| ≤ M_xy * |bk - (1 / 2) * deriv Y t| :=
-    mul_le_mul_of_nonneg_right hx_le_M (abs_nonneg _)
-  have hp2 : |xk - X t| * |(1 / 2) * deriv Y t| ≤ |xk - X t| * M_d :=
-    mul_le_mul_of_nonneg_left hdy_le_M (abs_nonneg _)
-  have hp3 : |yk| * |ak - (1 / 2) * deriv X t| ≤ M_xy * |ak - (1 / 2) * deriv X t| :=
-    mul_le_mul_of_nonneg_right hy_le_M (abs_nonneg _)
-  have hp4 : |yk - Y t| * |(1 / 2) * deriv X t| ≤ |yk - Y t| * M_d :=
-    mul_le_mul_of_nonneg_left hdx_le_M (abs_nonneg _)
-  have hb1 : M_xy * |bk - (1 / 2) * deriv Y t| < ε / 2 := by
-    have hm := mul_lt_mul_of_pos_left h_b_lim hM_xy_pos
-    dsimp [δ₂] at hm
-    have hcancel : M_xy * (ε / (2 * M_xy)) = ε / 2 := by field_simp [hM_xy_pos.ne']
-    linarith
-  have hb2 : |xk - X t| * M_d < ε / 2 := by
-    have hm := mul_lt_mul_of_pos_right hx_lim hM_d_pos
-    dsimp [δ₁] at hm
-    have hcancel : ε / (2 * M_d) * M_d = ε / 2 := by field_simp [hM_d_pos.ne']
-    linarith
-  have hb3 : M_xy * |ak - (1 / 2) * deriv X t| < ε / 2 := by
-    have hm := mul_lt_mul_of_pos_left h_a_lim hM_xy_pos
-    dsimp [δ₂] at hm
-    have hcancel : M_xy * (ε / (2 * M_xy)) = ε / 2 := by field_simp [hM_xy_pos.ne']
-    linarith
-  have hb4 : |yk - Y t| * M_d < ε / 2 := by
-    have hm := mul_lt_mul_of_pos_right hy_lim hM_d_pos
-    dsimp [δ₁] at hm
-    have hcancel : ε / (2 * M_d) * M_d = ε / 2 := by field_simp [hM_d_pos.ne']
-    linarith
-  simp only [abs_of_pos (by norm_num : (0 : ℝ) < 1 / 2)] at ht2 ht3
-  rw [abs_mul, abs_of_pos (by norm_num : (0 : ℝ) < 1 / 2)] at hp2 hp4
-  have hsum4 : |xk * (bk - (1 / 2) * deriv Y t) + (xk - X t) * ((1 / 2) * deriv Y t) -
-      (yk * (ak - (1 / 2) * deriv X t) + (yk - Y t) * ((1 / 2) * deriv X t))| < 2 * ε := by
-    linarith
-  linarith
+  · simpa only [hx_eq] using hX_unif
+  · simpa only [hy_eq] using hY_unif
+  · rw [hVX_eq]; simpa only [hx_eq] using hVX_fl
+  · rw [hVY_eq]; simpa only [hy_eq] using hVY_fl
 
-/-! ### Mean--detail split of the scaled recursion (`\label{lem:detail}`) -/
+/-! ### Mean--detail split of the scaled recursion (Lemma 5.6) -/
 
-/-- Pair-mean $m_i^{k+1} = \frac{1}{2}(e_{2i}^{k+1} + e_{2i+1}^{k+1})$ (`\label{lem:detail}`). -/
+/-- Pair-mean $m_i^{k+1} = \frac{1}{2}(e_{2i}^{k+1} + e_{2i+1}^{k+1})$ (Lemma 5.6). -/
 def pairMean (ω : ℝ) (P₀ : ℤ → ExpHeis3) (k : ℕ) (i : ℤ) : ℝ :=
   (1 / 2) * (scaledCentralDiff ω P₀ (k + 1) (2 * i) + scaledCentralDiff ω P₀ (k + 1) (2 * i + 1))
 
 /-- Pair-detail $\alpha_i^{k+1} = \frac{1}{2}(e_{2i}^{k+1} - e_{2i+1}^{k+1})$
-(`\label{lem:detail}`). -/
+(Lemma 5.6). -/
 def pairDetail (ω : ℝ) (P₀ : ℤ → ExpHeis3) (k : ℕ) (i : ℤ) : ℝ :=
   (1 / 2) * (scaledCentralDiff ω P₀ (k + 1) (2 * i) - scaledCentralDiff ω P₀ (k + 1) (2 * i + 1))
 
-/-- Mean--detail split (`\label{lem:detail}`): at $\omega = 1/16$, $m_i^{k+1} = e_i^k$ and
+/-- Mean--detail split (Lemma 5.6): at $\omega = 1/16$, $m_i^{k+1} = e_i^k$ and
 $\alpha_i^{k+1} = 2 F_i^k - \frac{1}{8}(e_{i+1}^k - e_{i-1}^k)$. -/
 theorem mean_detail_split (P₀ : ℤ → ExpHeis3) (k : ℕ) (i : ℤ) :
     pairMean (1 / 16) P₀ k i = scaledCentralDiff (1 / 16) P₀ k i ∧
@@ -1113,9 +1135,9 @@ theorem scaledCentralDiff_two_mul_add_one_eq (P₀ : ℤ → ExpHeis3) (k : ℕ)
   dsimp [pairMean, pairDetail] at hm ⊢
   linarith
 
-/-! ### Uniform convergence of the central channel (`\label{prop:zconv}`, `\label{thm:cont}`) -/
+/-! ### Uniform convergence of the central channel (Proposition 5.7, Theorem 5.8) -/
 
-/-- Uniform convergence of $Z$ (`\label{prop:zconv}`): under `SmallnessHyp`, the central first
+/-- Uniform convergence of $Z$ (Proposition 5.7): under `SmallnessHyp`, the central first
 differences decay geometrically at rate $(5/8)^k$, and the dyadic piecewise-linear interpolants
 $Z^k$ converge uniformly on $\mathbb{R}$ to a bounded continuous function $Z \in C^0(\mathbb{R})$
 satisfying $Z(i \cdot 2^{-k}) = z_i^k$. -/
@@ -1128,8 +1150,8 @@ theorem central_uniform_convergence {P₀ : ℤ → ExpHeis3} {C ε₀ : ℝ}
       (∀ (k : ℕ) (i : ℤ), |centralDiff (1 / 16) P₀ k i| ≤ C_z * (5 / 8 : ℝ) ^ k) ∧
       TendstoUniformly (fun k ↦ dyadicInterp k (fun j ↦ (heisIter (1 / 16) k P₀ j).z)) Z atTop ∧
       (∀ (k : ℕ) (i : ℤ), Z ((i : ℝ) * (2 : ℝ)⁻¹ ^ k) = (heisIter (1 / 16) k P₀ i).z) := by
-  obtain ⟨_, _, _, _, _, _, ⟨C₀, hC₀_nonneg, hC₀⟩,
-    ⟨C₁, _, hdiff_decay⟩⟩ := scaled_correction_tendsto_uniformly h
+  obtain ⟨_, _, _, _, _, _, _, _, _, _, _, ⟨C₀, hC₀_nonneg, hC₀⟩,
+    ⟨C₁, _, hdiff_decay⟩⟩ := scaled_correction_tendsto_uniformly (1 / 16) (by norm_num) h
   have hb_diff : ∀ k : ℕ, BddAbove (Set.range fun j : ℤ ↦
       |fwdDiff (fun l ↦ (heisIter (1 / 16) k P₀ l).x) j| +
       |fwdDiff (fun l ↦ (heisIter (1 / 16) k P₀ l).y) j|) := by
@@ -1353,7 +1375,7 @@ theorem central_uniform_convergence {P₀ : ℤ → ExpHeis3} {C ε₀ : ℝ}
   exact ⟨Z, C_z, hCz_nonneg, hZ_cont,
     ⟨C + (8 / 3) * M_step + 1, hZ_bd⟩, hd_decay, hZ_unif, hZ_node⟩
 
-/-- Horizontal regularity and central continuity (`\label{thm:cont}`): under `SmallnessHyp`, the
+/-- Horizontal regularity and central continuity (Theorem 5.8): under `SmallnessHyp`, the
 limit curve $\Gamma = (X, Y, Z) : \mathbb{R} \to \mathrm{Heis}_3$ exists with
 $X, Y \in C^1(\mathbb{R})$ and $Z \in C^0(\mathbb{R})$, and its image in
 `TauCeti.HeisenbergGroup.WithKoranyiMetric` is continuous. -/

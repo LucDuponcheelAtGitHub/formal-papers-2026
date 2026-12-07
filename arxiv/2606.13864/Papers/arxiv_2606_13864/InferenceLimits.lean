@@ -13,6 +13,7 @@ public import Papers.arxiv_2606_13864.AsymptoticNormality
 public import TauCeti.Probability.Distributions.ChiSquared.Basic
 public import Mathlib.LinearAlgebra.Matrix.Rank
 
+import Papers.arxiv_2606_13864.GaussianSlutsky
 import PaperLib.Probability.Distributions.GaussianQuadraticForm
 import TauCeti.Probability.Distributions.Gaussian.Affine
 import Mathlib.Probability.Independence.InfinitePi
@@ -72,9 +73,9 @@ and Peter Reinhard Hansen) under standard Lean axioms:
 
 * `GFTfinitesample.tex` (`arXiv:2606.13864v1`):
   * Section 2 (line 132): diagonal scale-invariance sign condition.
-  * Section 4.1 (`\label{thm:spectral}`, lines 613–629) and Appendix A (lines 854–859): Theorem 1.
-  * Section 4.2 (`\label{cor:secondorderorthogonality}`, lines 646–656): Corollary 1.
-  * Section 5.1 (`\label{eq:Zstats}`, lines 669–678) and Section 5.4 (lines 708–714): standardized
+  * Section 4.1 (Theorem 1, lines 613–629) and Appendix A (lines 854–859): Theorem 1.
+  * Section 4.2 (Corollary 1, lines 646–656): Corollary 1.
+  * Section 5.1 (Eq. (3), lines 669–678) and Section 5.4 (lines 708–714): standardized
     normal and Wald $\chi^2_d$ asymptotic distributions.
   * Appendix B (line 898): rank bound $\mathrm{rank}(V_C) \le n(n - 1) / 2$.
 
@@ -82,10 +83,18 @@ and Peter Reinhard Hansen) under standard Lean axioms:
 
 * `GFTfinitesample.tex:132` (`arXiv:2606.13864v1`) states that $Y = D X + b$ preserves the
   correlation matrix and sample correlation matrix for any nonsingular diagonal matrix $D$.
-  `sampleCorr_affine_diag_counterexample` proves that negative diagonal entries can flip
-  off-diagonal signs even when $\hat{\Sigma}$ is positive definite, while `sampleCorr_affine_diag`
-  and `sampleCorrSeq_affine_diag` prove the sharp repaired invariance under positive diagonal
-  scalings $d_i > 0$.
+  `sampleCorr_affine_diag_counterexample` and `popCorr_affine_diag_counterexample` prove that
+  opposite-sign diagonal entries ($D = \mathrm{diag}(-1, 1)$) flip off-diagonal correlations even
+  when $\Sigma$ and $\hat{\Sigma}$ are positive definite, while `sampleCorr_affine_diag`,
+  `sampleCorrSeq_affine_diag`, `popCorr_affine_diag`, `sampleCorr_affine_diag_of_mul_pos`, and
+  `popCorr_affine_diag_of_mul_pos` prove the sharp invariance under positive (and more generally
+  same-sign nonzero, $d_i d_j > 0$) diagonal scalings.
+* `GFTfinitesample.tex:628,854–856` (`thm:spectral`, `arXiv:2606.13864v1`): in
+  `theorem_spectral_bound`, the bound sharpness identities
+  $\|V_\gamma(I_n)\|_2 = (1 + \kappa)\|\Pi_{I_n}\|_2^2$ and
+  $\|V_\gamma(I_n + \Delta)\|_2 \to (1 + \kappa)\|\Pi_{I_n}\|_2^2$ hold for all $n \in \mathbb{N}$,
+  whereas $\|\Pi_{I_n + \Delta}\|_2 \to 1$ carries the sharp dimension guard `2 ≤ n` (since
+  $d = n(n - 1)/2 = 0$ and $\Pi_{I_n} = 0$ for $n < 2$).
 -/
 
 public section
@@ -483,10 +492,11 @@ $C = \mathrm{covToCorr}(\Sigma)$:
    at $\mathrm{vec}(\log C)$, $\mathrm{vec}(\mathrm{covToCorr}(\mathrm{mat}(\cdot)))$ at
    $\mathrm{vec}(C)$, and diagonal extraction $\mathrm{vec}(M) \mapsto \mathrm{vec}(\mathrm{diag}
    M)$,
-4. Sharpness at and near $I_n$: for $n \ge 2$,
+4. Sharpness at and near $I_n$:
    $\|V_\gamma(I_n)\|_2 = (1 + \kappa)\|\Pi_{I_n}\|_2^2$,
    $\|V_\gamma(I_n + \Delta)\|_2 \to (1 + \kappa)\|\Pi_{I_n}\|_2^2$,
-   $A_{I_n + \Delta} \to I_{n^2}$, and $\|\Pi_{I_n + \Delta}\|_2 \to 1$ as $\Delta \to 0$. -/
+   $A_{I_n + \Delta} \to I_{n^2}$, and for $n \ge 2$, $\|\Pi_{I_n + \Delta}\|_2 \to 1$ as
+   $\Delta \to 0$. -/
 theorem theorem_spectral_bound {Ω Ω' : Type*} [MeasurableSpace Ω] {P : Measure Ω}
     [IsProbabilityMeasure P] [MeasurableSpace Ω'] {P' : Measure Ω'} [IsProbabilityMeasure P']
     {n : ℕ} {X : ℕ → Ω → EuclideanSpace ℝ (Fin n)} {S : Matrix (Fin n) (Fin n) ℝ} {κ : ℝ}
@@ -513,15 +523,13 @@ theorem theorem_spectral_bound {Ω Ω' : Type*} [MeasurableSpace Ω] {P : Measur
       (LinearMap.toContinuousLinearMap (corrJacobian C).toEuclideanLin)
       (vecToEuclid C) ∧
     (∀ M : Matrix (Fin n) (Fin n) ℝ, diagSelectMatrix n *ᵥ M.vec = (Matrix.diagonal M.diag).vec) ∧
-    (2 ≤ n →
-      ‖avarGft (1 : Matrix (Fin n) (Fin n) ℝ) κ‖ =
-        (1 + κ) * ‖piMatrix (1 : Matrix (Fin n) (Fin n) ℝ)‖ ^ 2) ∧
-    (2 ≤ n →
-      Tendsto
-        (fun Δ : {M : Matrix (Fin n) (Fin n) ℝ // M.IsSymm ∧ ∀ i, M i i = 0} ↦
-          ‖avarGft (1 + Δ.1) κ‖)
-        (𝓝 ⟨0, Matrix.isSymm_zero, fun _ ↦ rfl⟩)
-        (𝓝 ((1 + κ) * ‖piMatrix (1 : Matrix (Fin n) (Fin n) ℝ)‖ ^ 2))) ∧
+    ‖avarGft (1 : Matrix (Fin n) (Fin n) ℝ) κ‖ =
+      (1 + κ) * ‖piMatrix (1 : Matrix (Fin n) (Fin n) ℝ)‖ ^ 2 ∧
+    Tendsto
+      (fun Δ : {M : Matrix (Fin n) (Fin n) ℝ // M.IsSymm ∧ ∀ i, M i i = 0} ↦
+        ‖avarGft (1 + Δ.1) κ‖)
+      (𝓝 ⟨0, Matrix.isSymm_zero, fun _ ↦ rfl⟩)
+      (𝓝 ((1 + κ) * ‖piMatrix (1 : Matrix (Fin n) (Fin n) ℝ)‖ ^ 2)) ∧
     Tendsto
       (fun Δ : {M : Matrix (Fin n) (Fin n) ℝ // M.IsSymm ∧ ∀ i, M i i = 0} ↦
         expJacobian (1 + Δ.1))
@@ -541,9 +549,7 @@ theorem theorem_spectral_bound {Ω Ω' : Type*} [MeasurableSpace Ω] {P : Measur
     exact hEll.one_add_kurtosis_nonneg
   refine ⟨tendstoInDistribution_gftVec_elliptical hindep hident hEll hS hZ, ?_, ?_, ?_,
     hasFDerivAt_vecToEuclid_exp_matrixLog hC.posDef, hasFDerivAt_covToCorr_vecToEuclid hC,
-    diagSelectMatrix_mulVec_vec,
-    fun hn ↦ l2_opNorm_avarGft_one_eq_bound hn (hκ_of_pos (by omega)),
-    fun hn ↦ tendsto_l2_opNorm_avarGft_one hn (hκ_of_pos (by omega)),
+    diagSelectMatrix_mulVec_vec, ?_, ?_,
     tendsto_expJacobian_one n, fun hn ↦ tendsto_l2_opNorm_piMatrix_one hn⟩
   · cases n with
     | zero =>
@@ -567,6 +573,25 @@ theorem theorem_spectral_bound {Ω Ω' : Type*} [MeasurableSpace Ω] {P : Measur
         simp [hx]
     | succ m =>
       exact avarGft_le_smul_one hC.posDef (hκ_of_pos (Nat.succ_pos m))
+  · cases n with
+    | zero =>
+      have h1 : avarGft (1 : Matrix (Fin 0) (Fin 0) ℝ) κ = 0 := Subsingleton.elim _ _
+      have h2 : piMatrix (1 : Matrix (Fin 0) (Fin 0) ℝ) = 0 := Subsingleton.elim _ _
+      simp [h1, h2]
+    | succ m =>
+      exact l2_opNorm_avarGft_one_eq_bound (Nat.succ m) (hκ_of_pos (Nat.succ_pos m))
+  · cases n with
+    | zero =>
+      have h0 :
+          (fun Δ : {M : Matrix (Fin 0) (Fin 0) ℝ // M.IsSymm ∧ ∀ i, M i i = 0} ↦
+            ‖avarGft (1 + Δ.1) κ‖) = fun _ ↦ 0 := by
+        funext Δ
+        have h1 : avarGft (1 + Δ.1) κ = 0 := Subsingleton.elim _ _
+        rw [h1, norm_zero]
+      have h2 : piMatrix (1 : Matrix (Fin 0) (Fin 0) ℝ) = 0 := Subsingleton.elim _ _
+      simp [h0, h2]
+    | succ m =>
+      exact tendsto_l2_opNorm_avarGft_one (Nat.succ m) (hκ_of_pos (Nat.succ_pos m))
 
 /-- **Elliptical Corollary 1 (`cor:secondorderorthogonality`)**: links the Theorem 1 elliptical
 sampling hypotheses directly to the three coordinate CLTs ($\hat{\varrho}, \hat{\phi},
@@ -1098,12 +1123,96 @@ theorem tendstoInDistribution_waldStatGft_elliptical {Ω : Type*} [MeasurableSpa
 
 /-! ### 4. Section 2 Sign-Condition Counterexample and End-to-End Non-Vacuity Witnesses -/
 
+private lemma covMatrix_map_diagonal_add {Ω : Type*} [MeasurableSpace Ω] {P : Measure Ω}
+    [IsProbabilityMeasure P] {n : ℕ} {X : Ω → EuclideanSpace ℝ (Fin n)} (hX : MemLp X 2 P)
+    (d : Fin n → ℝ) (b : EuclideanSpace ℝ (Fin n)) :
+    TauCeti.covMatrix (P.map (fun ω ↦ (Matrix.diagonal d).toEuclideanLin (X ω) + b)) =
+      Matrix.diagonal d * TauCeti.covMatrix (P.map X) * Matrix.diagonal d := by
+  let L : EuclideanSpace ℝ (Fin n) →L[ℝ] EuclideanSpace ℝ (Fin n) :=
+    LinearMap.toContinuousLinearMap (Matrix.diagonal d).toEuclideanLin
+  have hY : MemLp (fun ω ↦ (Matrix.diagonal d).toEuclideanLin (X ω) + b) 2 P :=
+    (L.comp_memLp' hX).add (memLp_const b)
+  ext i j
+  rw [covMatrix_map_apply hY i j]
+  have happly : ∀ k, (fun ω ↦ ((Matrix.diagonal d).toEuclideanLin (X ω) + b) k) =
+      fun ω ↦ d k * X ω k - (-b k) := fun k ↦ by
+    funext ω
+    simp [Matrix.toEuclideanLin, Matrix.toLpLin_apply, Matrix.mulVec_diagonal, sub_neg_eq_add]
+  have hdk_int : ∀ k, Integrable (fun ω ↦ d k * X ω k) P := fun k ↦
+    ((PiLp.proj (𝕜 := ℝ) 2 (fun _ : Fin n ↦ ℝ) k).integrable_comp
+      (hX.integrable one_le_two)).const_mul (d k)
+  rw [happly i, happly j, covariance_sub_const_right (hdk_int j),
+    covariance_sub_const_left (hdk_int i), covariance_const_mul_left,
+    covariance_const_mul_right, ← covMatrix_map_apply hX i j]
+  simp only [Matrix.diagonal_mul, Matrix.mul_diagonal]
+  ring
+
+/-- **Population correlation scale-location invariance (same-sign diagonal)**: for any
+square-integrable random vector $X : \Omega \to \mathbb{R}^n$, any diagonal matrix
+$D = \mathrm{diag}(d_1, \dots, d_n)$ whose entries share a nonzero sign ($d_i d_j > 0$), and any
+location vector $b \in \mathbb{R}^n$, $Y = D X + b$ has the same population correlation matrix as
+$X$. -/
+theorem popCorr_affine_diag_of_mul_pos {Ω : Type*} [MeasurableSpace Ω] {P : Measure Ω}
+    [IsProbabilityMeasure P] {n : ℕ} {X : Ω → EuclideanSpace ℝ (Fin n)} (hX : MemLp X 2 P)
+    {d : Fin n → ℝ} (hd : ∀ i j, 0 < d i * d j) (b : EuclideanSpace ℝ (Fin n)) :
+    Matrix.covToCorr
+        (TauCeti.covMatrix (P.map (fun ω ↦ (Matrix.diagonal d).toEuclideanLin (X ω) + b))) =
+      Matrix.covToCorr (TauCeti.covMatrix (P.map X)) := by
+  rw [covMatrix_map_diagonal_add hX d b, covToCorr_conj_diagonal_of_mul_pos _ hd]
+
+/-- **Population correlation scale-location invariance (positive diagonal)**: for any
+square-integrable random vector $X : \Omega \to \mathbb{R}^n$, any positive diagonal matrix
+$D = \mathrm{diag}(d_1, \dots, d_n)$ ($d_i > 0$), and any location vector $b \in \mathbb{R}^n$,
+$Y = D X + b$ has the same population correlation matrix as $X$. -/
+theorem popCorr_affine_diag {Ω : Type*} [MeasurableSpace Ω] {P : Measure Ω}
+    [IsProbabilityMeasure P] {n : ℕ} {X : Ω → EuclideanSpace ℝ (Fin n)} (hX : MemLp X 2 P)
+    {d : Fin n → ℝ} (hd : ∀ i, 0 < d i) (b : EuclideanSpace ℝ (Fin n)) :
+    Matrix.covToCorr
+        (TauCeti.covMatrix (P.map (fun ω ↦ (Matrix.diagonal d).toEuclideanLin (X ω) + b))) =
+      Matrix.covToCorr (TauCeti.covMatrix (P.map X)) :=
+  popCorr_affine_diag_of_mul_pos hX (fun i j ↦ mul_pos (hd i) (hd j)) b
+
+/-- **Counterexample to unsigned diagonal population correlation invariance
+(`GFTfinitesample.tex:132`)**: for $X \sim \mathcal{N}_2(0, C_0)$ with
+$C_0 = \mathrm{toeplitzCorrMatrix}\,2\,(1/2)$ ($C_0 \succ 0$) and $D = \mathrm{diag}(-1, 1)$,
+$\mathrm{corr}(D X) \ne \mathrm{corr}(X)$ (the $(0, 1)$ population correlation flips from $1/2$ to
+$-1/2$). -/
+theorem popCorr_affine_diag_counterexample :
+    let S₀ : Matrix (Fin 2) (Fin 2) ℝ := toeplitzCorrMatrix 2 (1 / 2)
+    let μ : Measure (EuclideanSpace ℝ (Fin 2)) := multivariateGaussian 0 S₀
+    let d : Fin 2 → ℝ := ![-1, 1]
+    (∀ i : Fin 2, d i ≠ 0) ∧ S₀.PosDef ∧
+      Matrix.covToCorr (TauCeti.covMatrix (μ.map (Matrix.diagonal d).toEuclideanLin)) ≠
+        Matrix.covToCorr (TauCeti.covMatrix μ) := by
+  dsimp only
+  set S₀ : Matrix (Fin 2) (Fin 2) ℝ := toeplitzCorrMatrix 2 (1 / 2)
+  set μ : Measure (EuclideanSpace ℝ (Fin 2)) := multivariateGaussian 0 S₀
+  set d : Fin 2 → ℝ := ![-1, 1]
+  have hS₀ : IsCorrelationMatrix S₀ := isCorrelationMatrix_toeplitzCorrMatrix 2 (by norm_num)
+  have hEll : IsEllipticalZeroMean S₀ 0 μ :=
+    isEllipticalZeroMean_multivariateGaussian hS₀.posSemidef
+  have _ : IsProbabilityMeasure μ := hEll.isProbabilityMeasure
+  have hcov : TauCeti.covMatrix μ = S₀ := hEll.covMatrix_eq
+  have hmap_cov :
+      TauCeti.covMatrix (μ.map (Matrix.diagonal d).toEuclideanLin) =
+        Matrix.diagonal d * S₀ * Matrix.diagonal d := by
+    simpa [hcov] using covMatrix_map_diagonal_add (X := id) hEll.memLp_two d 0
+  refine ⟨fun i ↦ by fin_cases i <;> norm_num [d], hS₀.posDef, fun heq ↦ ?_⟩
+  rw [hmap_cov, hcov] at heq
+  have h01 := congrFun (congrFun heq 0) 1
+  have hS00 : S₀ 0 0 = 1 := hS₀.isStandardized 0
+  have hS11 : S₀ 1 1 = 1 := hS₀.isStandardized 1
+  have hS01 : S₀ 0 1 = 1 / 2 := by simp [S₀]
+  simp only [Matrix.covToCorr_apply, Matrix.diagonal_mul, Matrix.mul_diagonal, d, hS00, hS11,
+    hS01] at h01
+  norm_num at h01
+
 /-- **Counterexample to unsigned diagonal affine invariance (`GFTfinitesample.tex:132`)**:
 for $n = 2$, $T = 4$, $X = ((1, 1), (-1, -1), (1, 0), (-1, 0))$ (which has positive-definite sample
 covariance $\hat{\Sigma} = \bigl[\begin{smallmatrix} 1 & 1/2 \\ 1/2 & 1/2 \end{smallmatrix}\bigr]$),
 and the nonsingular diagonal scaling $D = \mathrm{diag}(-1, 1)$, $\hat{C}(D X) \ne \hat{C}(X)$ (the
-$(0, 1)$ sample correlation flips sign from $1/\sqrt{2}$ to $-1/\sqrt{2}$). Positivity $d_i > 0$ in
-`sampleCorr_affine_diag` is therefore sharp. -/
+$(0, 1)$ sample correlation flips sign from $1/\sqrt{2}$ to $-1/\sqrt{2}$). Same-sign nonzero
+diagonal scaling ($d_i d_j > 0$ in `sampleCorr_affine_diag_of_mul_pos`) is therefore sharp. -/
 theorem sampleCorr_affine_diag_counterexample :
     let X : Fin 4 → Fin 2 → ℝ := ![ ![1, 1], ![-1, -1], ![1, 0], ![-1, 0] ]
     let d : Fin 2 → ℝ := ![-1, 1]

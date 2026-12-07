@@ -21,7 +21,7 @@ public import TauCeti.Analysis.Matrix.EuclideanLin
 # Core Definitions for Quantum Channels, Affine Filtering POVMs, Subspaces, and LPs
 
 This module defines all primary mathematical structures and optimization problems studied in
-Sections 2.2 and 3 of arXiv:2606.07852v1:
+Sections 2.2 and 3 of arXiv:2606.07852v2:
 
 1. Classical-quantum channels `CQChannel`, pure-state channels `PureStateChannel`, and the codeword
    channel `codewordPureStateChannel`.

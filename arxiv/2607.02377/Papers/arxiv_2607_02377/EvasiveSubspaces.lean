@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Jianhua Zheng, Yang Xu, Yidan Chen, Haibin
    Kan, Guangyue Han, "Generalized Rank Weight and Extended Generalized Poset Weight Defined For
-   Codes Over Rings: A Galois Connection Approach", arXiv:2607.02377 (v1),
+   Codes Over Rings: A Galois Connection Approach", arXiv:2607.02377 (v4),
    https://arxiv.org/abs/2607.02377. Original paper copyright (c) 2026 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -19,14 +19,14 @@ import Mathlib.RingTheory.AdjoinRoot
 import Mathlib.Tactic
 
 /-!
-# Associated Delsarte Codes, Evasive Subspaces, and the Scattered Bound (`arXiv:2607.02377v1`)
+# Associated Delsarte Codes, Evasive Subspaces, and the Scattered Bound (`arXiv:2607.02377v4`)
 
 Formalization of Example 3.2 in Subsection 3.2, the theory of $(h, r)$-evasive subspaces and
 Remark 3.1 in Subsection 3.11, the field-specialization bridges of Remarks 4.1, 4.2, and
 4.3(1)--(2) in Subsection 4.1, and the scattered bound for $(h, h)$-evasive subspaces in
 Remark 4.7 of Jianhua Zheng, Yang Xu, Yidan Chen, Haibin Kan, and Guangyue Han, *Generalized Rank
 Weight and Extended Generalized Poset Weight Defined For Codes Over Rings: A Galois Connection
-Approach* (`arXiv:2607.02377v1`), proved under standard Lean axioms.
+Approach* (`arXiv:2607.02377v4`), proved under standard Lean axioms.
 
 ## Main declarations
 
@@ -47,7 +47,7 @@ Approach* (`arXiv:2607.02377v1`), proved under standard Lean axioms.
   `isEvasiveRankCode_iff_delsarteGMW`, `delsarteGMW_associatedDelsarteCode_evasive_index`,
   `isEvasiveSubspace_iff_isEvasiveRankCode_associated`, `scattered_bound_rankCode_field`,
   `scattered_bound_evasive_subspace`, `scattered_bound_evasive_subspace_finrank`,
-  `exists_maximum_scattered_subspace_witness`.
+  `exists_maximum_scattered_subspace_witness`, `exists_remark4_7_counterexample_of_lt_h`.
 
 ## Source correspondence
 
@@ -68,13 +68,24 @@ Approach* (`arXiv:2607.02377v1`), proved under standard Lean axioms.
   `isNMRDCode_iff_delsarteGMW`, `isIMRDCode_iff_delsarteGMW`, `isEvasiveRankCode_iff_delsarteGMW`,
   `delsarteGMW_associatedDelsarteCode_evasive_index`,
   `isEvasiveSubspace_iff_isEvasiveRankCode_associated`.
-- Subsection 4.7, Remark 4.7: `scattered_bound_rankCode_field`,
-  `scattered_bound_evasive_subspace`, `scattered_bound_evasive_subspace_finrank`, and sharpness
-  witness `exists_maximum_scattered_subspace_witness`.
+- Subsection 4.7, Remark 4.7 (`AB20150039________.tex`, lines 1390--1392):
+  `scattered_bound_rankCode_field`, `scattered_bound_evasive_subspace`,
+  `scattered_bound_evasive_subspace_finrank`, sharpness witness
+  `exists_maximum_scattered_subspace_witness`, and counterexample
+  `exists_remark4_7_counterexample_of_lt_h`.
 
 ## Formalization Notes
 
-None.
+- In Subsection 4.7, Remark 4.7 (`AB20150039________.tex:1390-1392`), `arXiv:2607.02377v4` states
+  the scattered bound for $h \in [0, m - 2]$ and $(h, h)$-evasive $U \le_{\mathbb{F}} \mathbb{E}^p$
+  by invoking Remark 4.3(2), without repeating the side condition $h \le p$ (equivalently
+  $h \le p - 1$ when $h \le m - 2$). Whenever $p < h \le m - 2$, $(h, h)$-evasiveness of $U$ in
+  $\mathbb{E}^p$ holds vacuously while $C$ fails to be $(h, h)$-evasive and the scattered bound
+  $\dim_{\mathbb{F}}(U) \le n p / (h + 1)$ (or $A = \mathbb{E}^{[m]}$) can fail;
+  `exists_remark4_7_counterexample_of_lt_h` exhibits an explicit counterexample over
+  $\mathbb{F}_{16} / \mathbb{F}_2$ ($m = 4$, $p = 1$, $h = 2$), and
+  `scattered_bound_evasive_subspace` / `scattered_bound_evasive_subspace_finrank` formalize the
+  sharp repaired statement under `hhκ : h ≤ (Fintype.card κ : ℤ)`.
 -/
 
 public section
@@ -1102,30 +1113,48 @@ end FieldRankMetricBridges
 
 /-! ### Concrete maximum $1$-scattered subspace witness over $\mathbb{F}_8 / \mathbb{F}_2$ -/
 
-section ScatteredSharpnessWitness
+private lemma gabidulinGRW_eq_card_of_cl_top {F E ι : Type*} [Field F] [Field E] [Algebra F E]
+    [Fintype ι] {S : Submodule E (ι → E)} {r : ℕ} (hr : Module.finrank E S = r)
+    (hcl : gabidulinClosure F (S : Set (ι → E)) = ⊤) :
+    gabidulinGRW F S (r : ℤ) = (Fintype.card ι : ℤ) := by
+  rw [gabidulinGRW_apply]
+  have hset : {(Module.finrank E (gabidulinClosure F (D : Set (ι → E))) : ℤ) |
+      (D : Submodule E (ι → E)) (_ : D ≤ S) (_ : (Module.finrank E D : ℤ) = r)} =
+      {(Fintype.card ι : ℤ)} := by
+    refine Set.eq_singleton_iff_unique_mem.mpr ⟨⟨S, le_rfl, by exact_mod_cast hr, ?_⟩, ?_⟩
+    · rw [hcl, finrank_top, Module.finrank_fintype_fun_eq_card]
+    · rintro _ ⟨D, hDS, hDr, rfl⟩
+      rw [Submodule.eq_of_le_of_finrank_eq hDS (by omega), hcl, finrank_top,
+        Module.finrank_fintype_fun_eq_card]
+  rw [hset, csInf_singleton]
 
-private local instance instFactPrimeTwoEvasive : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
+private lemma gabidulinClosure_eq_top_of_single {F E ι : Type*} [Field F] [Field E]
+    [Algebra F E] [Finite ι] [DecidableEq ι] {S : Submodule E (ι → E)}
+    (hsingle : ∀ k : ι, (Pi.single k (1 : F) : ι → F) ∈ (extClosedOrderIso F ι).symm
+      ⟨gabidulinClosure F (S : Set (ι → E)), isExtClosedSubspace_gabidulinClosure F _⟩) :
+    gabidulinClosure F (S : Set (ι → E)) = ⊤ := by
+  have := Fintype.ofFinite ι
+  let W := (extClosedOrderIso F ι).symm
+    ⟨gabidulinClosure F (S : Set (ι → E)), isExtClosedSubspace_gabidulinClosure F _⟩
+  have hVW : (extClosedOrderIso (E := E) F ι W).1 = gabidulinClosure F (S : Set (ι → E)) := by
+    simp [W]
+  have hW_top : W = ⊤ := eq_top_iff.mpr fun x _ ↦ by
+    have hx : x = ∑ j : ι, x j • (Pi.single j (1 : F) : ι → F) := by ext i; simp [Pi.single_apply]
+    rw [hx]; exact Submodule.sum_mem _ fun j _ ↦ Submodule.smul_mem _ _ (hsingle j)
+  rw [← hVW, hW_top, extClosedOrderIso_top]
 
-private noncomputable def f8Poly : Polynomial (ZMod 2) :=
-  Polynomial.X ^ 3 + Polynomial.X + 1
-
-private lemma natDegree_f8Poly : f8Poly.natDegree = 3 := by
-  rw [f8Poly]; compute_degree!
-
-private lemma monic_f8Poly : f8Poly.Monic := by
-  rw [Polynomial.Monic.def, Polynomial.leadingCoeff, natDegree_f8Poly, f8Poly]
-  compute_degree!
-
-private lemma irreducible_of_natDegree_three {K : Type*} [Field K] {f : Polynomial K}
-    (hdeg : f.natDegree = 3) (hroot : ∀ x : K, f.eval x ≠ 0) : Irreducible f := by
+private lemma irreducible_zmod2_of_no_root {f : Polynomial (ZMod 2)} (hdeg : 2 ≤ f.natDegree)
+    (hroot : ∀ x : ZMod 2, f.eval x ≠ 0)
+    (hge2 : ∀ a b : Polynomial (ZMod 2), f = a * b → a ≠ 0 → b ≠ 0 →
+      2 ≤ a.natDegree → 2 ≤ b.natDegree → False) : Irreducible f := by
   have hf0 : f ≠ 0 := fun h ↦ by simp [h] at hdeg
   have hnot_unit : ¬ IsUnit f := fun hu ↦ by
     have := Polynomial.natDegree_eq_zero_of_isUnit hu; omega
   refine Irreducible.mk hnot_unit fun a b hab ↦ ?_
   have ha0 : a ≠ 0 := fun h ↦ hf0 (by simp [hab, h])
   have hb0 : b ≠ 0 := fun h ↦ hf0 (by simp [hab, h])
-  have hsum : a.natDegree + b.natDegree = 3 := by
-    rw [← Polynomial.natDegree_mul ha0 hb0, ← hab, hdeg]
+  have hsum : a.natDegree + b.natDegree = f.natDegree := by
+    rw [← Polynomial.natDegree_mul ha0 hb0, ← hab]
   by_cases ha_deg : a.natDegree = 0
   · rw [Polynomial.eq_C_of_natDegree_eq_zero ha_deg] at ha0 ⊢
     exact Or.inl (IsUnit.map Polynomial.C (Ne.isUnit fun hc ↦ ha0 (by simp [hc])))
@@ -1133,23 +1162,38 @@ private lemma irreducible_of_natDegree_three {K : Type*} [Field K] {f : Polynomi
     · rw [Polynomial.eq_C_of_natDegree_eq_zero hb_deg] at hb0 ⊢
       exact Or.inr (IsUnit.map Polynomial.C (Ne.isUnit fun hc ↦ hb0 (by simp [hc])))
     · exfalso
-      rcases (show a.natDegree = 1 ∨ b.natDegree = 1 by omega) with hd1 | hd1
-      · have hc1 : a.coeff 1 ≠ 0 := hd1 ▸ Polynomial.leadingCoeff_ne_zero.mpr ha0
-        have hev : f.eval (-(a.coeff 0) / a.coeff 1) = 0 := by
-          rw [hab, Polynomial.eval_mul, Polynomial.eq_X_add_C_of_natDegree_le_one hd1.le]
-          simp [div_eq_mul_inv, mul_comm (a.coeff 1), hc1]
-        exact hroot _ hev
-      · have hc1 : b.coeff 1 ≠ 0 := hd1 ▸ Polynomial.leadingCoeff_ne_zero.mpr hb0
-        have hev : f.eval (-(b.coeff 0) / b.coeff 1) = 0 := by
-          rw [hab, Polynomial.eval_mul, Polynomial.eq_X_add_C_of_natDegree_le_one hd1.le]
-          simp [div_eq_mul_inv, mul_comm (b.coeff 1), hc1]
-        exact hroot _ hev
+      have no_deg_one : ∀ {p q : Polynomial (ZMod 2)}, p.natDegree = 1 → f = p * q →
+          p ≠ 0 → False := fun {p q} hd1 hmul hp0 ↦ by
+        have hc1 : p.coeff 1 ≠ 0 := by
+          have := Polynomial.leadingCoeff_ne_zero.mpr hp0
+          rwa [Polynomial.leadingCoeff, hd1] at this
+        have hc1_eq : p.coeff 1 = 1 := (by decide : ∀ c : ZMod 2, c ≠ 0 → c = 1) _ hc1
+        have hzero : ∀ c : ZMod 2, c + c = 0 := by decide
+        have hev : p.eval (p.coeff 0) = 0 := by
+          rw [Polynomial.eq_X_add_C_of_natDegree_le_one hd1.le]; simp [hc1_eq, hzero]
+        exact hroot _ (by rw [hmul, Polynomial.eval_mul, hev, zero_mul])
+      by_cases ha1 : a.natDegree = 1
+      · exact no_deg_one ha1 hab ha0
+      · by_cases hb1 : b.natDegree = 1
+        · exact no_deg_one hb1 (hab.trans (mul_comm a b)) hb0
+        · exact hge2 a b hab ha0 hb0 (by omega) (by omega)
+
+section ScatteredSharpnessWitness
+
+private local instance instFactPrimeTwoEvasive : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
+private noncomputable def f8Poly : Polynomial (ZMod 2) := Polynomial.X ^ 3 + Polynomial.X + 1
+private lemma natDegree_f8Poly : f8Poly.natDegree = 3 := by rw [f8Poly]; compute_degree!
+private lemma monic_f8Poly : f8Poly.Monic := by
+  rw [Polynomial.Monic.def, Polynomial.leadingCoeff, natDegree_f8Poly, f8Poly]; compute_degree!
 
 private lemma irreducible_f8Poly : Irreducible f8Poly := by
-  refine irreducible_of_natDegree_three natDegree_f8Poly fun x ↦ ?_
-  rw [f8Poly, Polynomial.eval_add, Polynomial.eval_add, Polynomial.eval_pow, Polynomial.eval_X,
-    Polynomial.eval_one]
-  fin_cases x <;> decide
+  have hd3 := natDegree_f8Poly
+  refine irreducible_zmod2_of_no_root (by omega) (fun x ↦ by
+    simp only [f8Poly, Polynomial.eval_add, Polynomial.eval_pow, Polynomial.eval_X,
+      Polynomial.eval_one]; fin_cases x <;> decide) (fun a b hab ha0 hb0 ha2 hb2 ↦ by
+    have hsum : a.natDegree + b.natDegree = 3 := by
+      rw [← Polynomial.natDegree_mul ha0 hb0, ← hab, hd3]
+    omega)
 
 private local instance instFactIrreducibleF8Poly : Fact (Irreducible f8Poly) :=
   ⟨irreducible_f8Poly⟩
@@ -1181,15 +1225,12 @@ private lemma f8ScatteredWitness_aux :
       IsEvasiveSubspace (ZMod 2) U 1 1 ∧ IsEvasiveRankCode (Fin 3) C_rank 1 1 ∧
       Module.finrank (ZMod 2) U * (1 + 1) = Fintype.card (Fin 3) * Fintype.card (Fin 2) := by
   dsimp only
-  set L := f8ScatteredMatrix
-  set A := genMatrixCode L
-  set U := rowSpanSubspace (ZMod 2) L
+  set L := f8ScatteredMatrix; set A := genMatrixCode L; set U := rowSpanSubspace (ZMod 2) L
   set C_rank : Submodule (ZMod 2) (Fin 3 → Fin 3 → ZMod 2) :=
     (associatedDelsarteCode f8Basis A).map colVecToMatrix.symm.toLinearMap
   have hL_inj : Function.Injective L.mulVecLin := fun u v huv ↦ by
     rw [Matrix.mulVecLin_apply, Matrix.mulVecLin_apply] at huv
-    ext j
-    fin_cases j
+    ext j; fin_cases j
     · simpa [L, f8ScatteredMatrix, Matrix.mulVec, dotProduct, Fin.sum_univ_two,
         f8Basis_zero_eq_one] using congr_fun huv 0
     · simpa [L, f8ScatteredMatrix, Matrix.mulVec, dotProduct, Fin.sum_univ_two,
@@ -1197,125 +1238,89 @@ private lemma f8ScatteredWitness_aux :
   have hdimA : Module.finrank (AdjoinRoot f8Poly) A = 2 := by
     have h := LinearMap.finrank_range_add_finrank_ker L.mulVecLin
     rw [← genMatrixCode_def, LinearMap.ker_eq_bot.mpr hL_inj, finrank_bot, add_zero,
-      Module.finrank_fintype_fun_eq_card, Fintype.card_fin] at h
-    exact h
-  have hA_ne_bot : A ≠ ⊥ := fun hbot ↦ by rw [hbot, finrank_bot] at hdimA; omega
-  have hA_ne_top : A ≠ ⊤ := fun htop ↦ by
-    have h3 : Module.finrank (AdjoinRoot f8Poly)
-        (⊤ : Submodule (AdjoinRoot f8Poly) (Fin 3 → AdjoinRoot f8Poly)) = 3 := by
-      rw [finrank_top, Module.finrank_fintype_fun_eq_card, Fintype.card_fin]
-    rw [htop, h3] at hdimA; omega
-  have hspan_top : ∀ W : Submodule (ZMod 2) (Fin 3 → ZMod 2),
-      ![(1 : ZMod 2), 0, 0] ∈ W → ![(0 : ZMod 2), 1, 0] ∈ W → ![(0 : ZMod 2), 0, 1] ∈ W →
-        W = ⊤ := fun W he0 he1 he2 ↦ eq_top_iff.mpr fun x _ ↦ by
-    have hx : x = x 0 • ![(1 : ZMod 2), 0, 0] + x 1 • ![0, 1, 0] + x 2 • ![0, 0, 1] := by
-      ext i; fin_cases i <;> simp
-    exact hx ▸ W.add_mem (W.add_mem (W.smul_mem _ he0) (W.smul_mem _ he1)) (W.smul_mem _ he2)
-  have hLv0 : L *ᵥ ![1, 0] = ![f8Basis 0, 0, f8Basis 1] := by
-    ext i; fin_cases i <;>
-      simp [L, f8ScatteredMatrix, Matrix.mulVec, dotProduct, Fin.sum_univ_two]
-  have hLv1 : L *ᵥ ![0, 1] = ![0, f8Basis 0, f8Basis 2] := by
-    ext i; fin_cases i <;>
-      simp [L, f8ScatteredMatrix, Matrix.mulVec, dotProduct, Fin.sum_univ_two]
+      Module.finrank_fintype_fun_eq_card, Fintype.card_fin] at h; exact h
   have hfullA : gabidulinGRW (ZMod 2) A 2 = 3 := by
-    have hclA : gabidulinClosure (ZMod 2) (A : Set (Fin 3 → AdjoinRoot f8Poly)) = ⊤ := by
-      let W := (extClosedOrderIso (ZMod 2) (Fin 3)).symm
-        ⟨gabidulinClosure (ZMod 2) (A : Set (Fin 3 → AdjoinRoot f8Poly)),
-          isExtClosedSubspace_gabidulinClosure (ZMod 2) _⟩
-      have hVW : (extClosedOrderIso (E := AdjoinRoot f8Poly) (ZMod 2) (Fin 3) W).1 =
-          gabidulinClosure (ZMod 2) (A : Set (Fin 3 → AdjoinRoot f8Poly)) := by simp [W]
-      have hv0 : ![f8Basis 0, 0, f8Basis 1] ∈
-          (extClosedOrderIso (E := AdjoinRoot f8Poly) (ZMod 2) (Fin 3) W).1 :=
-        hLv0 ▸ hVW ▸ subset_gabidulinClosure (ZMod 2) _ ⟨![1, 0], rfl⟩
-      have hv1 : ![0, f8Basis 0, f8Basis 2] ∈
-          (extClosedOrderIso (E := AdjoinRoot f8Poly) (ZMod 2) (Fin 3) W).1 :=
-        hLv1 ▸ hVW ▸ subset_gabidulinClosure (ZMod 2) _ ⟨![0, 1], rfl⟩
-      rw [mem_extClosedOrderIso_iff f8Basis W] at hv0 hv1
-      have he0 : ![(1 : ZMod 2), 0, 0] ∈ W := by
-        convert hv0 0 using 1; ext i; fin_cases i <;> simp
-      have he1 : ![(0 : ZMod 2), 1, 0] ∈ W := by
-        convert hv1 0 using 1; ext i; fin_cases i <;> simp
-      have he2 : ![(0 : ZMod 2), 0, 1] ∈ W := by
-        convert hv0 1 using 1; ext i; fin_cases i <;> simp
-      rw [← hVW, hspan_top W he0 he1 he2, extClosedOrderIso_top]
-    rw [gabidulinGRW_apply]
-    have hset : {(Module.finrank (AdjoinRoot f8Poly)
-          (gabidulinClosure (ZMod 2) (D : Set (Fin 3 → AdjoinRoot f8Poly))) : ℤ) |
-        (D : Submodule (AdjoinRoot f8Poly) (Fin 3 → AdjoinRoot f8Poly)) (_ : D ≤ A)
-        (_ : (Module.finrank (AdjoinRoot f8Poly) D : ℤ) = 2)} = {3} := by
-      refine Set.eq_singleton_iff_unique_mem.mpr ⟨⟨A, le_rfl, by exact_mod_cast hdimA, ?_⟩, ?_⟩
-      · rw [hclA, finrank_top, Module.finrank_fintype_fun_eq_card, Fintype.card_fin]; rfl
-      · rintro _ ⟨D, hDA, hD2, rfl⟩
-        rw [Submodule.eq_of_le_of_finrank_eq hDA (by omega), hclA, finrank_top,
-          Module.finrank_fintype_fun_eq_card, Fintype.card_fin]; rfl
-    rw [hset, csInf_singleton]
+    refine (gabidulinGRW_eq_card_of_cl_top hdimA ?_).trans (by simp)
+    refine gabidulinClosure_eq_top_of_single (E := AdjoinRoot f8Poly) fun k ↦ ?_
+    let W := (extClosedOrderIso (ZMod 2) (Fin 3)).symm
+      ⟨gabidulinClosure (ZMod 2) (A : Set (Fin 3 → AdjoinRoot f8Poly)),
+        isExtClosedSubspace_gabidulinClosure (ZMod 2) _⟩
+    have hVW : (extClosedOrderIso (E := AdjoinRoot f8Poly) (ZMod 2) (Fin 3) W).1 =
+        gabidulinClosure (ZMod 2) (A : Set (Fin 3 → AdjoinRoot f8Poly)) := by simp [W]
+    have hv0 : ![f8Basis 0, 0, f8Basis 1] ∈ (extClosedOrderIso (ZMod 2) (Fin 3) W).1 := by
+      rw [hVW]; refine subset_gabidulinClosure (ZMod 2) _ ⟨![1, 0], ?_⟩
+      rw [Matrix.mulVecLin_apply]; ext i; fin_cases i <;>
+        simp [L, f8ScatteredMatrix, Matrix.mulVec, dotProduct, Fin.sum_univ_two]
+    have hv1 : ![0, f8Basis 0, f8Basis 2] ∈ (extClosedOrderIso (ZMod 2) (Fin 3) W).1 := by
+      rw [hVW]; refine subset_gabidulinClosure (ZMod 2) _ ⟨![0, 1], ?_⟩
+      rw [Matrix.mulVecLin_apply]; ext i; fin_cases i <;>
+        simp [L, f8ScatteredMatrix, Matrix.mulVec, dotProduct, Fin.sum_univ_two]
+    rw [mem_extClosedOrderIso_iff f8Basis W] at hv0 hv1
+    fin_cases k
+    · exact (by ext i; fin_cases i <;> simp :
+        Pi.single (0 : Fin 3) (1 : ZMod 2) =
+          fun i ↦ f8Basis.repr (![f8Basis 0, 0, f8Basis 1] i) 0) ▸ hv0 0
+    · exact (by ext i; fin_cases i <;> simp :
+        Pi.single (1 : Fin 3) (1 : ZMod 2) =
+          fun i ↦ f8Basis.repr (![0, f8Basis 0, f8Basis 2] i) 0) ▸ hv1 0
+    · exact (by ext i; fin_cases i <;> simp :
+        Pi.single (2 : Fin 3) (1 : ZMod 2) =
+          fun i ↦ f8Basis.repr (![f8Basis 0, 0, f8Basis 1] i) 1) ▸ hv0 1
   have hdimA' : Module.finrank (AdjoinRoot f8Poly) (genMatrixCode L) = Fintype.card (Fin 2) := by
-    rw [Fintype.card_fin]; exact hdimA
+    simpa using hdimA
   have hfullA' : gabidulinGRW (ZMod 2) (genMatrixCode L) (Fintype.card (Fin 2) : ℤ) =
-      (Fintype.card (Fin 3) : ℤ) := by
-    rw [Fintype.card_fin, Fintype.card_fin]; exact hfullA
+      (Fintype.card (Fin 3) : ℤ) := by simpa using hfullA
   have hdimU : Module.finrank (ZMod 2) U = 3 :=
     (finrank_rowSpanSubspace_eq hdimA' hfullA').trans (Fintype.card_fin 3)
   have hdual_grw : 3 ≤ gabidulinGRW (ZMod 2) (Submodule.euclideanDual A) 1 := by
     let w₀ : Fin 3 → AdjoinRoot f8Poly := ![f8Basis 1, f8Basis 2, f8Basis 0]
     have hw₀_mem : w₀ ∈ Submodule.euclideanDual A := by
-      rw [Submodule.mem_euclideanDual]; rintro _ ⟨γ, rfl⟩
-      rw [Matrix.mulVecLin_apply]
+      rw [Submodule.mem_euclideanDual]; rintro _ ⟨γ, rfl⟩; rw [Matrix.mulVecLin_apply]
       have hdot : (L *ᵥ γ) ⬝ᵥ w₀ =
           (f8Basis 1 * γ 0 + f8Basis 2 * γ 1) + (f8Basis 1 * γ 0 + f8Basis 2 * γ 1) := by
         simp [L, f8ScatteredMatrix, w₀, Matrix.mulVec, dotProduct, Fin.sum_univ_three,
-          Fin.sum_univ_two, f8Basis_zero_eq_one]
-        ring
+          Fin.sum_univ_two, f8Basis_zero_eq_one]; ring
       rw [hdot]; exact add_self_adjoinRoot_f8Poly _
     have hdual_dim : Module.finrank (AdjoinRoot f8Poly) (Submodule.euclideanDual A) = 1 := by
       have h := Submodule.finrank_add_finrank_euclideanDual A
       rw [hdimA, Fintype.card_fin] at h; omega
-    have hcl_w₀ : gabidulinClosure (ZMod 2)
-        (Submodule.euclideanDual A : Set (Fin 3 → AdjoinRoot f8Poly)) = ⊤ := by
+    have heq : gabidulinGRW (ZMod 2) (Submodule.euclideanDual A) 1 = 3 := by
+      refine (gabidulinGRW_eq_card_of_cl_top hdual_dim ?_).trans (by simp)
+      refine gabidulinClosure_eq_top_of_single (E := AdjoinRoot f8Poly) fun k ↦ ?_
       let W := (extClosedOrderIso (ZMod 2) (Fin 3)).symm
         ⟨gabidulinClosure (ZMod 2) (Submodule.euclideanDual A : Set (Fin 3 → AdjoinRoot f8Poly)),
           isExtClosedSubspace_gabidulinClosure (ZMod 2) _⟩
       have hVW : (extClosedOrderIso (E := AdjoinRoot f8Poly) (ZMod 2) (Fin 3) W).1 =
           gabidulinClosure (ZMod 2)
             (Submodule.euclideanDual A : Set (Fin 3 → AdjoinRoot f8Poly)) := by simp [W]
-      have hw₀_cl : w₀ ∈ (extClosedOrderIso (E := AdjoinRoot f8Poly) (ZMod 2) (Fin 3) W).1 :=
+      have hw₀_cl : w₀ ∈ (extClosedOrderIso (ZMod 2) (Fin 3) W).1 :=
         hVW ▸ subset_gabidulinClosure (ZMod 2) _ hw₀_mem
       rw [mem_extClosedOrderIso_iff f8Basis W] at hw₀_cl
-      have he0 : ![(1 : ZMod 2), 0, 0] ∈ W := by
-        convert hw₀_cl 1 using 1; ext i; fin_cases i <;> simp [w₀]
-      have he1 : ![(0 : ZMod 2), 1, 0] ∈ W := by
-        convert hw₀_cl 2 using 1; ext i; fin_cases i <;> simp [w₀]
-      have he2 : ![(0 : ZMod 2), 0, 1] ∈ W := by
-        convert hw₀_cl 0 using 1; ext i; fin_cases i <;> simp [w₀]
-      rw [← hVW, hspan_top W he0 he1 he2, extClosedOrderIso_top]
-    rw [gabidulinGRW_apply]
-    have hset : {(Module.finrank (AdjoinRoot f8Poly)
-          (gabidulinClosure (ZMod 2) (D : Set (Fin 3 → AdjoinRoot f8Poly))) : ℤ) |
-        (D : Submodule (AdjoinRoot f8Poly) (Fin 3 → AdjoinRoot f8Poly))
-        (_ : D ≤ Submodule.euclideanDual A)
-        (_ : (Module.finrank (AdjoinRoot f8Poly) D : ℤ) = 1)} = {3} := by
-      refine Set.eq_singleton_iff_unique_mem.mpr
-        ⟨⟨Submodule.euclideanDual A, le_rfl, by exact_mod_cast hdual_dim, ?_⟩, ?_⟩
-      · rw [hcl_w₀, finrank_top, Module.finrank_fintype_fun_eq_card, Fintype.card_fin]; rfl
-      · rintro _ ⟨D, hDle, hD1, rfl⟩
-        rw [Submodule.eq_of_le_of_finrank_eq hDle (by omega), hcl_w₀, finrank_top,
-          Module.finrank_fintype_fun_eq_card, Fintype.card_fin]; rfl
-    rw [hset, csInf_singleton]
+      fin_cases k
+      · exact (by ext i; fin_cases i <;> simp [w₀] :
+          Pi.single (0 : Fin 3) (1 : ZMod 2) = fun i ↦ f8Basis.repr (w₀ i) 1) ▸ hw₀_cl 1
+      · exact (by ext i; fin_cases i <;> simp [w₀] :
+          Pi.single (1 : Fin 3) (1 : ZMod 2) = fun i ↦ f8Basis.repr (w₀ i) 2) ▸ hw₀_cl 2
+      · exact (by ext i; fin_cases i <;> simp [w₀] :
+          Pi.single (2 : Fin 3) (1 : ZMod 2) = fun i ↦ f8Basis.repr (w₀ i) 0) ▸ hw₀_cl 0
+    omega
   have hprimal_grw : (Fintype.card (Fin 3) : ℤ) - 1 ≤
       gabidulinGRW (ZMod 2) A ((Fintype.card (Fin 2) : ℤ) - 1) := by
     have h23 := (le_gabidulinGRW_iff_le_euclideanDual (F := ZMod 2) A (h := 1) (r := 1)
       (by omega) (by rw [hdimA]; simp) (by rw [hdimA, Fintype.card_fin]; omega)).mpr
       (show 1 + 2 ≤ gabidulinGRW (ZMod 2) (Submodule.euclideanDual A) (1 - 1 + 1) from hdual_grw)
-    rw [hdimA] at h23
-    rw [Fintype.card_fin 2]
-    exact h23
+    rw [hdimA] at h23; simpa [Fintype.card_fin] using h23
   have hevU : IsEvasiveSubspace (ZMod 2) U 1 1 :=
-    (isEvasiveSubspace_rowSpanSubspace_iff_le_gabidulinGRW hdimA' hfullA' (by simp)).mpr
-      hprimal_grw
+    (isEvasiveSubspace_rowSpanSubspace_iff_le_gabidulinGRW hdimA' hfullA' (by simp)).mpr hprimal_grw
   have hevC : IsEvasiveRankCode (Fin 3) C_rank 1 1 :=
     (isEvasiveSubspace_iff_isEvasiveRankCode_associated f8Basis hdimA' hfullA'
       (h := 1) (r := 1) (by simp)).mp hevU
-  exact ⟨hdimA, hA_ne_bot, hA_ne_top, hfullA, hdimU, hevU, hevC, by rw [hdimU]; rfl⟩
+  refine ⟨hdimA, fun h ↦ by rw [h, finrank_bot] at hdimA; omega, fun h ↦ ?_,
+    hfullA, hdimU, hevU, hevC, by rw [hdimU]; rfl⟩
+  have h3 : Module.finrank (AdjoinRoot f8Poly)
+      (⊤ : Submodule (AdjoinRoot f8Poly) (Fin 3 → AdjoinRoot f8Poly)) = 3 := by
+    rw [finrank_top, Module.finrank_fintype_fun_eq_card, Fintype.card_fin]
+  rw [h, h3] at hdimA; omega
 
 /-- Joint non-vacuity and sharpness witness over $\mathbb{F}_8 / \mathbb{F}_2$: there exist a
 degree-$3$ field extension $E / \mathbb{F}_2$ and a $3 \times 2$ matrix $L$ over $E$ generating a
@@ -1338,5 +1343,153 @@ theorem exists_maximum_scattered_subspace_witness :
     f8ScatteredWitness_aux⟩
 
 end ScatteredSharpnessWitness
+
+/-! ### Concrete counterexample to Remark 4.7 when $h > p$ -/
+
+section Remark47Counterexample
+
+private local instance instFactPrimeTwoRemark47 : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
+private noncomputable def f16Poly : Polynomial (ZMod 2) := Polynomial.X ^ 4 + Polynomial.X + 1
+private lemma natDegree_f16Poly : f16Poly.natDegree = 4 := by rw [f16Poly]; compute_degree!
+private lemma monic_f16Poly : f16Poly.Monic := by
+  rw [Polynomial.Monic.def, Polynomial.leadingCoeff, natDegree_f16Poly, f16Poly]; compute_degree!
+
+private lemma eq_xSq_add_x_add_one_of_natDegree_two {q : Polynomial (ZMod 2)}
+    (hq0 : q ≠ 0) (hdeg : q.natDegree = 2) (hroot : ∀ x : ZMod 2, q.eval x ≠ 0) :
+    q = Polynomial.X ^ 2 + Polynomial.X + 1 := by
+  have hz : ∀ c : ZMod 2, c ≠ 0 → c = 1 := by decide
+  have h0 : q.coeff 0 = 1 := hz _ (by rw [Polynomial.coeff_zero_eq_eval_zero]; exact hroot 0)
+  have h2 : q.coeff 2 = 1 := hz _ <| by
+    have hlc := Polynomial.leadingCoeff_ne_zero.mpr hq0; rwa [Polynomial.leadingCoeff, hdeg] at hlc
+  have h1 : q.coeff 1 = 1 := by
+    have hev := hroot 1
+    rw [Polynomial.eval_eq_sum_range, hdeg, Finset.sum_range_succ, Finset.sum_range_succ,
+      Finset.sum_range_one] at hev
+    simp only [one_pow, mul_one, add_assoc] at hev
+    exact (by decide : ∀ b : ZMod 2, 1 + (b + 1) ≠ 0 → b = 1) _ (by simpa [h0, h2] using hev)
+  ext n; rcases n with _ | _ | _ | n
+  · simp [Polynomial.coeff_X_pow, Polynomial.coeff_X, h0]
+  · simp [Polynomial.coeff_X_pow, Polynomial.coeff_X, Polynomial.coeff_one, h1]
+  · simp [Polynomial.coeff_X_pow, Polynomial.coeff_X, Polynomial.coeff_one, h2]
+  · rw [Polynomial.coeff_eq_zero_of_natDegree_lt (by omega),
+      Polynomial.coeff_eq_zero_of_natDegree_lt (lt_of_le_of_lt (by compute_degree!) (by omega))]
+
+private lemma irreducible_f16Poly : Irreducible f16Poly := by
+  have hd4 := natDegree_f16Poly
+  have hroot : ∀ x : ZMod 2, f16Poly.eval x ≠ 0 := fun x ↦ by
+    simp only [f16Poly, Polynomial.eval_add, Polynomial.eval_pow, Polynomial.eval_X,
+      Polynomial.eval_one]; fin_cases x <;> decide
+  refine irreducible_zmod2_of_no_root (by omega) hroot fun a b hab ha0 hb0 ha2 hb2 ↦ ?_
+  have hsum : a.natDegree + b.natDegree = 4 := by
+    rw [← Polynomial.natDegree_mul ha0 hb0, ← hab, hd4]
+  have ha_eq := eq_xSq_add_x_add_one_of_natDegree_two ha0 (by omega) fun x hx ↦
+    hroot x (by rw [hab, Polynomial.eval_mul, hx, zero_mul])
+  have hb_eq := eq_xSq_add_x_add_one_of_natDegree_two hb0 (by omega) fun x hx ↦
+    hroot x (by rw [hab, Polynomial.eval_mul, hx, mul_zero])
+  have hc1 := congrArg (fun p : Polynomial (ZMod 2) ↦ p.coeff 1) hab
+  rw [ha_eq, hb_eq, f16Poly, Polynomial.coeff_mul, Finset.Nat.sum_antidiagonal_succ,
+    Finset.Nat.antidiagonal_zero, Finset.sum_singleton] at hc1
+  simp [Polynomial.coeff_X_pow, Polynomial.coeff_X, Polynomial.coeff_one] at hc1
+
+private local instance instFactIrreducibleF16Poly : Fact (Irreducible f16Poly) :=
+  ⟨irreducible_f16Poly⟩
+
+private noncomputable def f16Basis : Module.Basis (Fin 4) (ZMod 2) (AdjoinRoot f16Poly) :=
+  (AdjoinRoot.powerBasis' monic_f16Poly).basis.reindex
+    (finCongr ((AdjoinRoot.powerBasis'_dim monic_f16Poly).trans natDegree_f16Poly))
+
+private noncomputable def f16Remark47Matrix : Matrix (Fin 4) (Fin 1) (AdjoinRoot f16Poly) :=
+  Matrix.of fun i _ ↦ f16Basis i
+
+private lemma f16Remark47Witness_aux :
+    let L := f16Remark47Matrix
+    let A := genMatrixCode L
+    let U := rowSpanSubspace (ZMod 2) L
+    let C_rank : Submodule (ZMod 2) (Fin 4 → Fin 4 → ZMod 2) :=
+      (associatedDelsarteCode f16Basis A).map colVecToMatrix.symm.toLinearMap
+    Module.finrank (AdjoinRoot f16Poly) A = Fintype.card (Fin 1) ∧
+      gabidulinGRW (ZMod 2) A (Fintype.card (Fin 1) : ℤ) = (Fintype.card (Fin 4) : ℤ) ∧
+      (2 : ℤ) ∈ Set.Icc 0 ((Fintype.card (Fin 4) : ℤ) - 2) ∧
+      IsEvasiveSubspace (ZMod 2) U 2 2 ∧ ¬ IsEvasiveRankCode (Fin 4) C_rank 2 2 ∧
+      ¬ ((Module.finrank (ZMod 2) U : ℤ) * (2 + 1) ≤
+          (Fintype.card (Fin 4) : ℤ) * (Fintype.card (Fin 1) : ℤ)) ∧
+      ¬ ((Module.finrank (ZMod 2) U : ℚ) ≤
+          ((Fintype.card (Fin 4) * Fintype.card (Fin 1) : ℕ) : ℚ) / ((2 : ℚ) + 1)) ∧
+      A ≠ ⊤ := by
+  dsimp only
+  set L := f16Remark47Matrix; set A := genMatrixCode L; set U := rowSpanSubspace (ZMod 2) L
+  set C_rank : Submodule (ZMod 2) (Fin 4 → Fin 4 → ZMod 2) :=
+    (associatedDelsarteCode f16Basis A).map colVecToMatrix.symm.toLinearMap
+  have hb0 : f16Basis 0 = 1 := by
+    rw [f16Basis, Module.Basis.reindex_apply, PowerBasis.coe_basis]; simp
+  have hL_inj : Function.Injective L.mulVecLin := fun u v huv ↦ by
+    have h0 := congr_fun huv 0
+    simp only [L, f16Remark47Matrix, Matrix.mulVecLin_apply, Matrix.mulVec, Matrix.of_apply,
+      dotProduct, Fin.sum_univ_one, hb0, one_mul] at h0
+    ext j; fin_cases j; exact h0
+  have hdimA : Module.finrank (AdjoinRoot f16Poly) A = Fintype.card (Fin 1) := by
+    have h := LinearMap.finrank_range_add_finrank_ker L.mulVecLin
+    rw [← genMatrixCode_def, LinearMap.ker_eq_bot.mpr hL_inj, finrank_bot, add_zero,
+      Module.finrank_fintype_fun_eq_card] at h; exact h
+  have hfullA : gabidulinGRW (ZMod 2) A (Fintype.card (Fin 1) : ℤ) =
+      (Fintype.card (Fin 4) : ℤ) := by
+    refine gabidulinGRW_eq_card_of_cl_top hdimA ?_
+    refine gabidulinClosure_eq_top_of_single (E := AdjoinRoot f16Poly) fun k ↦ ?_
+    let W := (extClosedOrderIso (ZMod 2) (Fin 4)).symm
+      ⟨gabidulinClosure (ZMod 2) (A : Set (Fin 4 → AdjoinRoot f16Poly)),
+        isExtClosedSubspace_gabidulinClosure (ZMod 2) _⟩
+    have hVW : (extClosedOrderIso (E := AdjoinRoot f16Poly) (ZMod 2) (Fin 4) W).1 =
+        gabidulinClosure (ZMod 2) (A : Set (Fin 4 → AdjoinRoot f16Poly)) := by simp [W]
+    have hvec : (fun i : Fin 4 ↦ f16Basis i) ∈
+        (extClosedOrderIso (E := AdjoinRoot f16Poly) (ZMod 2) (Fin 4) W).1 := by
+      rw [hVW]; refine subset_gabidulinClosure (ZMod 2) _ ⟨![1], ?_⟩
+      ext i; simp [L, f16Remark47Matrix, Matrix.mulVec, dotProduct]
+    rw [mem_extClosedOrderIso_iff f16Basis W] at hvec
+    have hk : Pi.single k (1 : ZMod 2) = fun i ↦ f16Basis.repr (f16Basis i) k := by
+      ext i; simp [Pi.single_apply, f16Basis.repr_self, Finsupp.single_apply, eq_comm]
+    exact hk ▸ hvec k
+  have hC_dim : Module.finrank (ZMod 2) C_rank = 4 := by
+    rw [LinearEquiv.finrank_map_eq, finrank_associatedDelsarteCode, hdimA, Fintype.card_fin,
+      Fintype.card_fin]
+  have hU_dim : Module.finrank (ZMod 2) U = 4 :=
+    (finrank_rowSpanSubspace_eq hdimA hfullA).trans (Fintype.card_fin 4)
+  refine ⟨hdimA, hfullA, by simp, fun W hW ↦ by
+    exfalso; have : Module.finrank (AdjoinRoot f16Poly) W ≤ 1 :=
+      (Submodule.finrank_le W).trans_eq
+        (by rw [Module.finrank_fintype_fun_eq_card, Fintype.card_fin])
+    omega, ?_, ?_, ?_, fun htop ↦ ?_⟩
+  · rw [isEvasiveRankCode_iff_delsarteGMW, hC_dim, Fintype.card_fin]; omega
+  · rw [hU_dim, Fintype.card_fin, Fintype.card_fin]; omega
+  · rw [hU_dim, Fintype.card_fin, Fintype.card_fin]; norm_num
+  · have h4 : Module.finrank (AdjoinRoot f16Poly)
+        (⊤ : Submodule (AdjoinRoot f16Poly) (Fin 4 → AdjoinRoot f16Poly)) = 4 := by
+      rw [finrank_top, Module.finrank_fintype_fun_eq_card, Fintype.card_fin]
+    rw [htop, h4, Fintype.card_fin] at hdimA; omega
+
+/-- Explicit counterexample to Remark 4.7 (`AB20150039________.tex:1390-1392`) when the side
+condition $h \le p$ is omitted: over $\mathbb{F}_{16} / \mathbb{F}_2$ with $m = 4$, $p = 1$, and
+$h = 2 \in [0, m - 2]$, the $\mathbb{F}_2$-row span $U \le_{\mathbb{F}_2} \mathbb{F}_{16}^1$ is
+vacuously $(2, 2)$-evasive, yet its associated Delsarte rank-metric code is not $(2, 2)$-evasive,
+the scattered bound $\dim_{\mathbb{F}_2}(U) \le 4 \cdot 1 / 3$ fails, and $A \ne \top$. -/
+theorem exists_remark4_7_counterexample_of_lt_h :
+    ∃ (E : Type) (_ : Field E) (_ : Algebra (ZMod 2) E)
+      (b : Module.Basis (Fin 4) (ZMod 2) E) (L : Matrix (Fin 4) (Fin 1) E),
+      let A := genMatrixCode L
+      let U := rowSpanSubspace (ZMod 2) L
+      let C_rank : Submodule (ZMod 2) (Fin 4 → Fin 4 → ZMod 2) :=
+        (associatedDelsarteCode b A).map colVecToMatrix.symm.toLinearMap
+      Module.finrank E A = Fintype.card (Fin 1) ∧
+        gabidulinGRW (ZMod 2) A (Fintype.card (Fin 1) : ℤ) = (Fintype.card (Fin 4) : ℤ) ∧
+        (2 : ℤ) ∈ Set.Icc 0 ((Fintype.card (Fin 4) : ℤ) - 2) ∧
+        IsEvasiveSubspace (ZMod 2) U 2 2 ∧ ¬ IsEvasiveRankCode (Fin 4) C_rank 2 2 ∧
+        ¬ ((Module.finrank (ZMod 2) U : ℤ) * (2 + 1) ≤
+            (Fintype.card (Fin 4) : ℤ) * (Fintype.card (Fin 1) : ℤ)) ∧
+        ¬ ((Module.finrank (ZMod 2) U : ℚ) ≤
+            ((Fintype.card (Fin 4) * Fintype.card (Fin 1) : ℕ) : ℚ) / ((2 : ℚ) + 1)) ∧
+        A ≠ ⊤ :=
+  ⟨AdjoinRoot f16Poly, inferInstance, inferInstance, f16Basis, f16Remark47Matrix,
+    f16Remark47Witness_aux⟩
+
+end Remark47Counterexample
 
 end Papers.arxiv_2607_02377

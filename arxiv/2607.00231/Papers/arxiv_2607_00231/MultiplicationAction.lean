@@ -29,15 +29,15 @@ proved under standard Lean axioms.
 ## Main declarations
 
 * `X_pow_eq_monic_poly_zero`, `X_pow_eq_monic_poly_one`, `X_pow_eq_monic_poly_two`,
-  `X_pow_eq_monic_poly_three`: monomial inversion expansions `\eqref{zn-3}`--`L1514`.
+  `X_pow_eq_monic_poly_three`: monomial inversion expansions Eq. (116)--`L1514`.
 * `z_mul_monic_poly`, `z_sq_mul_monic_poly`: general multiplication-by-$z$ and -$z^2$ formulas
   in any monic polynomial basis.
 * `X_mul_polyP_eq`, `X_mul_polyQ_eq`, `X_sq_mul_polyP_eq`, `X_sq_mul_polyQ_eq`: specializations
-  to `polyP` and `polyQ` (`\eqref{zP}`, `\eqref{zQ}`, `\eqref{z2P}`, `\eqref{z2Q}`).
+  to `polyP` and `polyQ` (Eq. (104), Eq. (108), Eq. (128), Eq. (132)).
 * `slantedPairingPQ_sub_add_one`, `slantedPairingPQ_sub_add_two`,
   `slantedPairingPQ_sub_sub_two`, `mixedMomentIntegral_succ_k_eq`,
   `mixedMomentIntegral_add_two_k_eq`, `mixedMomentIntegral_sub_two_k_eq` (and exact-truncation
-  corollaries): shift identities for `\eqref{Ik}`.
+  corollaries): shift identities for Eq. (103).
 
 ## Source correspondence
 
@@ -138,7 +138,7 @@ private lemma monic_top4_expansion {K : Type*} [Field K] (P : ℕ → Polynomial
   · refine Polynomial.natDegree_le_iff_coeff_eq_zero.mpr fun k hk ↦ ?_
     rw [Polynomial.coeff_sub, hcoeff k (by omega), sub_self]
 
-/-- Monomial inversion `\eqref{zn-3}` at zero subleading order:
+/-- Monomial inversion Eq. (116) at zero subleading order:
 $z^m = P_m(z) + \pi_{m-1}(z)$. -/
 theorem X_pow_eq_monic_poly_zero {K : Type*} [Field K] (P : ℕ → Polynomial K) (m : ℕ)
     (hm : (P m).Monic ∧ (P m).natDegree = m) :
@@ -155,7 +155,7 @@ theorem X_pow_eq_monic_poly_zero {K : Type*} [Field K] (P : ℕ → Polynomial K
     fun hm1 ↦ by rw [Polynomial.natDegree_neg]; exact hrem.2 hm1, ?_⟩
   linear_combination -hP
 
-/-- Monomial inversion `\eqref{zn-2}` at first subleading order:
+/-- Monomial inversion Eq. (117) at first subleading order:
 $z^m = P_m(z) - p_{m,1} P_{m-1}(z) + \pi_{m-2}(z)$. -/
 theorem X_pow_eq_monic_poly_one {K : Type*} [Field K] (P : ℕ → Polynomial K) (m : ℕ)
     (hm : ∀ k ≤ m, (P k).Monic ∧ (P k).natDegree = k) :
@@ -174,7 +174,7 @@ theorem X_pow_eq_monic_poly_one {K : Type*} [Field K] (P : ℕ → Polynomial K)
     fun hm2 ↦ by rw [Polynomial.natDegree_neg]; exact hrem.2 hm2, ?_⟩
   linear_combination -hP - Polynomial.C (seqSubLead P m 1) * hX1
 
-/-- Monomial inversion `\eqref{zn-1}` at second subleading order. -/
+/-- Monomial inversion Eq. (118) at second subleading order. -/
 theorem X_pow_eq_monic_poly_two {K : Type*} [Field K] (P : ℕ → Polynomial K) (m : ℕ)
     (hm : ∀ k ≤ m, (P k).Monic ∧ (P k).natDegree = k) :
     ∃ π : Polynomial K, (m < 3 → π = 0) ∧ (3 ≤ m → π.natDegree ≤ m - 3) ∧
@@ -229,7 +229,7 @@ theorem X_pow_eq_monic_poly_three {K : Type*} [Field K] (P : ℕ → Polynomial 
   linear_combination -hP - Polynomial.C (seqSubLead P m 1) * hX1 -
     Polynomial.C (seqSubLead P m 2) * hX2 - Polynomial.C (seqSubLead P m 3) * hX3
 
-/-- General multiplication-by-$z$ identity `\eqref{zP}`--`\eqref{An2}` in any monic polynomial
+/-- General multiplication-by-$z$ identity Eqs. (104)--(107) in any monic polynomial
 basis `{P k}` of exact degree `k`. -/
 theorem z_mul_monic_poly {K : Type*} [Field K] (P : ℕ → Polynomial K) (n : ℕ)
     (hmonic : ∀ k ≤ n + 1, (P k).Monic ∧ (P k).natDegree = k) :
@@ -343,7 +343,7 @@ private lemma poly_sq_mul_step {K : Type*} [CommRing K]
     (Polynomial.C e0) (Polynomial.C e1) (Polynomial.C e2)
     hX0 hX1 hXm1 hXm2
 
-/-- General multiplication-by-$z^2$ identity `\eqref{z2P}`--`\eqref{Cn2}` in any monic polynomial
+/-- General multiplication-by-$z^2$ identity Eqs. (128)--(131) in any monic polynomial
 basis `{P k}` of exact degree `k`. -/
 theorem z_sq_mul_monic_poly {K : Type*} [Field K] (P : ℕ → Polynomial K) (n : ℕ)
     (hmonic : ∀ k ≤ n + 2, (P k).Monic ∧ (P k).natDegree = k) :
@@ -516,7 +516,7 @@ private lemma polyQ_monic_natDegree {K : Type*} [Field K] (w : ℤ → K) (r : �
   exact monic_natDegree_of_inv_smul hD
     (unnormPolyQ_deg_coeff w r n).1 (unnormPolyQ_deg_coeff w r n).2
 
-/-- Action of multiplication by $z$ on `polyP` (`\eqref{zP}`--`\eqref{An2}`). -/
+/-- Action of multiplication by $z$ on `polyP` (Eqs. (104)--(107)). -/
 theorem X_mul_polyP_eq {K : Type*} [Field K] (w : ℤ → K) (r : ℤ) (n : ℕ)
     (hD : ∀ k ≤ n + 1, detD w r k ≠ 0) :
     ∃ π : Polynomial K, (n < 3 → π = 0) ∧ (3 ≤ n → π.natDegree ≤ n - 3) ∧
@@ -527,7 +527,7 @@ theorem X_mul_polyP_eq {K : Type*} [Field K] (w : ℤ → K) (r : ℤ) (n : ℕ)
   simpa only [← multCoeffA0_def, ← multCoeffA1_def, ← multCoeffA2_def] using
     z_mul_monic_poly (polyP w r) n fun k hk ↦ polyP_monic_natDegree w r k (hD k hk)
 
-/-- Action of multiplication by $z$ on `polyQ` (`\eqref{zQ}`--`\eqref{Bn2}`). -/
+/-- Action of multiplication by $z$ on `polyQ` (Eqs. (108)--(111)). -/
 theorem X_mul_polyQ_eq {K : Type*} [Field K] (w : ℤ → K) (r : ℤ) (n : ℕ)
     (hD : ∀ k ≤ n + 1, detD w r k ≠ 0) :
     ∃ π : Polynomial K, (n < 3 → π = 0) ∧ (3 ≤ n → π.natDegree ≤ n - 3) ∧
@@ -538,7 +538,7 @@ theorem X_mul_polyQ_eq {K : Type*} [Field K] (w : ℤ → K) (r : ℤ) (n : ℕ)
   simpa only [← multCoeffB0_def, ← multCoeffB1_def, ← multCoeffB2_def] using
     z_mul_monic_poly (polyQ w r) n fun k hk ↦ polyQ_monic_natDegree w r k (hD k hk)
 
-/-- Action of multiplication by $z^2$ on `polyP` (`\eqref{z2P}`--`\eqref{Cn2}`). -/
+/-- Action of multiplication by $z^2$ on `polyP` (Eqs. (128)--(131)). -/
 theorem X_sq_mul_polyP_eq {K : Type*} [Field K] (w : ℤ → K) (r : ℤ) (n : ℕ)
     (hD : ∀ k ≤ n + 2, detD w r k ≠ 0) :
     ∃ π : Polynomial K, (n < 2 → π = 0) ∧ (2 ≤ n → π.natDegree ≤ n - 2) ∧
@@ -549,7 +549,7 @@ theorem X_sq_mul_polyP_eq {K : Type*} [Field K] (w : ℤ → K) (r : ℤ) (n : �
   simpa only [← multCoeffC0_def, ← multCoeffC1_def, ← multCoeffC2_def] using
     z_sq_mul_monic_poly (polyP w r) n fun k hk ↦ polyP_monic_natDegree w r k (hD k hk)
 
-/-- Action of multiplication by $z^2$ on `polyQ` (`\eqref{z2Q}`--`\eqref{Dn2}`). -/
+/-- Action of multiplication by $z^2$ on `polyQ` (Eqs. (132)--(135)). -/
 theorem X_sq_mul_polyQ_eq {K : Type*} [Field K] (w : ℤ → K) (r : ℤ) (n : ℕ)
     (hD : ∀ k ≤ n + 2, detD w r k ≠ 0) :
     ∃ π : Polynomial K, (n < 2 → π = 0) ∧ (2 ≤ n → π.natDegree ≤ n - 2) ∧
@@ -711,7 +711,7 @@ private lemma slantedPairingPQ_polyP_sub_neg_even_right_zero {K : Type*} [Field 
     slantedPairingPQ_sub_neg_even_X_pow,
     slantedPairingPQ_polyP_X_pow_zero w r (by have := Finset.mem_range.mp hj; omega), mul_zero]
 
-/-- Mixed moment integral `\eqref{Ik}` shift by $k \mapsto k + 1$ with remainder polynomial of
+/-- Mixed moment integral Eq. (103) shift by $k \mapsto k + 1$ with remainder polynomial of
 degree at most $n - 3$. -/
 theorem mixedMomentIntegral_succ_k_eq {w : ℂ → ℂ} (hw : CircleIntegrable w 0 1)
     (r k : ℤ) (n m : ℕ) (hD : ∀ j ≤ n + 1, detD (circleMoment w) r j ≠ 0) :
@@ -753,7 +753,7 @@ theorem mixedMomentIntegral_one_eq {w : ℂ → ℂ} (hw : CircleIntegrable w 0 
         multCoeffA2 (circleMoment w) r n * mixedMomentIntegral w r 0 (n - 2) m := by
   simpa using mixedMomentIntegral_succ_k_exact hw r 0 n m hD (Or.inr ⟨le_rfl, by omega⟩)
 
-/-- Mixed moment integral `\eqref{Ik}` shift by $k \mapsto k + 2$ with remainder polynomial of
+/-- Mixed moment integral Eq. (103) shift by $k \mapsto k + 2$ with remainder polynomial of
 degree at most $n - 2$. -/
 theorem mixedMomentIntegral_add_two_k_eq {w : ℂ → ℂ} (hw : CircleIntegrable w 0 1)
     (r k : ℤ) (n m : ℕ) (hD : ∀ j ≤ n + 2, detD (circleMoment w) r j ≠ 0) :
@@ -795,7 +795,7 @@ theorem mixedMomentIntegral_two_eq {w : ℂ → ℂ} (hw : CircleIntegrable w 0 
         multCoeffC2 (circleMoment w) r n * mixedMomentIntegral w r 0 (n - 1) m := by
   simpa using mixedMomentIntegral_add_two_k_exact hw r 0 n m hD (Or.inr ⟨le_rfl, by omega⟩)
 
-/-- Mixed moment integral `\eqref{Ik}` shift by $k \mapsto k - 2$ with remainder polynomial of
+/-- Mixed moment integral Eq. (103) shift by $k \mapsto k - 2$ with remainder polynomial of
 degree at most $m - 3$. -/
 theorem mixedMomentIntegral_sub_two_k_eq {w : ℂ → ℂ} (hw : CircleIntegrable w 0 1)
     (r k : ℤ) (n m : ℕ) (hD : ∀ j ≤ m + 1, detD (circleMoment w) r j ≠ 0) :

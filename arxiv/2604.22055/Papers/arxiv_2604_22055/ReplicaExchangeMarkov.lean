@@ -14,7 +14,7 @@ module
 public import PaperLib.Probability.Coupling.DoeblinMinorization
 public import PaperLib.Probability.Coupling.PseudoMinorization
 public import Mathlib.Probability.Kernel.Irreducible
-public import Papers.arxiv_2604_22055.ReplicaExchangeMinorization
+public import Papers.arxiv_2604_22055.ReplicaExchangeHarris
 
 import Mathlib.MeasureTheory.Integral.Bochner.Basic
 import Mathlib.MeasureTheory.Integral.Prod
@@ -25,22 +25,31 @@ import TauCeti.Probability.Kernel.Composition.Power
 /-!
 # Global Ergodicity and `O(√ε)` Gram Bias of Replica-Exchange CHMC (`arXiv:2604.22055v1`)
 
-Formalizes symmetrized reversibility, uniform 2-step Doeblin minorization, geometric TV
-ergodicity, uniqueness, irreducibility, `O(√ε)` Gram perturbation bounds, and non-vacuity
-witnesses for Section 4.4 of `arXiv:2604.22055v1`:
+Formalizes symmetrized reversibility, Harris recurrence / total-variation ergodicity under
+cold invariance plus local hot-chain minorization (`HotLocalSamplerAssumptions`), explicit
+geometric TV convergence under cold invariance plus global `K`-step hot Doeblin minorization
+(`HotSamplerAssumptions`), `O(√ε)` Gram perturbation bounds, and non-vacuity witnesses for
+Section 4.4 of `arXiv:2604.22055v1`:
 
 - `Papers.arxiv_2604_22055.symmetrizedReplicaExchangeKernel_isReversible`,
   `Papers.arxiv_2604_22055.symmetrizedReplicaExchangeKernel_invariant`: reversibility and
   stationarity of `Q ∘ P_ε ∘ Q` with respect to `jointTargetMeasure V ξ ε`.
-- `Papers.arxiv_2604_22055.isDoeblinMinorized_replicaExchangeKernel_sq`,
-  `Papers.arxiv_2604_22055.replicaExchangeKernel_tvDist_rate`,
+- `Papers.arxiv_2604_22055.isHarrisRecurrent_replicaExchangeKernel`,
+  `Papers.arxiv_2604_22055.isIrreducible_replicaExchangeKernel`,
+  `Papers.arxiv_2604_22055.isAperiodicGeneral_replicaExchangeKernel`,
   `Papers.arxiv_2604_22055.replicaExchangeKernel_tvDist_tendsto`,
-  `Papers.arxiv_2604_22055.replicaExchangeKernel_invariant_unique`,
-  `Papers.arxiv_2604_22055.isIrreducible_replicaExchangeKernel`: **Repaired Theorem 4.4**.
+  `Papers.arxiv_2604_22055.replicaExchangeKernel_invariant_unique`: **Repaired Theorem 4.4**
+  under `[IsMarkovKernel P_cold]`, `P_cold.Invariant (manifoldTargetMeasure V ξ)`, and
+  `HotLocalSamplerAssumptions` (Harris recurrence + local closed-ball minorization of `P_hot ^ K`,
+  without component-wise cold minorization or global hot Doeblin minorization on `ℝ^n`).
+- `Papers.arxiv_2604_22055.isDoeblinMinorized_replicaExchangeKernel_sq`,
+  `Papers.arxiv_2604_22055.replicaExchangeKernel_tvDist_rate`: explicit geometric TV mixing rate
+  under `[IsMarkovKernel P_cold]`, `P_cold.Invariant`, and global `HotSamplerAssumptions`.
 - `Papers.arxiv_2604_22055.isDoeblinMinorized_gramReplicaExchangeKernel_sq_uniform`,
   `gramReplicaExchange_tvDist_bias_le`: **Repaired Theorem 4.5**, establishing uniform
   `ε`-independent 2-step Doeblin minorization,
-  existence/uniqueness/TV convergence of `\widehat{\Pi}`, and `‖\widehat{\Pi} - \Pi‖_{TV} ≤ C √ε`.
+  existence/uniqueness/TV convergence of `\widehat{\Pi}`, and `‖\widehat{\Pi} - \Pi‖_{TV} ≤ C √ε`
+  under `[IsMarkovKernel P_cold]`, `P_cold.Invariant`, and `ε`-uniform `HotSamplerAssumptions`.
 - `Papers.arxiv_2604_22055.componentResetKernel`,
   `Papers.arxiv_2604_22055.exists_samplerAssumptions_of_partition`,
   `Papers.arxiv_2604_22055.exists_samplerAssumptions_univ`: non-vacuity witnesses including a
@@ -49,15 +58,18 @@ witnesses for Section 4.4 of `arXiv:2604.22055v1`:
 ## Source correspondence
 
 - `Journal_of_Computational_and_Graphical_Statistics_template.tex`
-  (`arXiv:2604.22055v1`), `\label{thm:gram_bias}`.
+  (`arXiv:2604.22055v1`), Section 4.2 (Theorems 4.4 and 4.5).
 
 ## Formalization Notes
 
 See `README.md#formalization-notes` and `ErrataMarkovAndC3.lean`:
 `replicaExchangeKernel = exactExchangeKernel ∘ₖ indepEvolutionKernel` is invariant for
 `jointTargetMeasure` rather than reversible in general, `1 - α` need not be strictly positive when
-`r ≥ 1`, and `K`-step minorization replaces raw irreducibility to rule out periodicity and
-guarantee uniform ergodicity across disconnected components.
+`r ≥ 1`, and Theorems 4.4 and 4.5 require only `[IsMarkovKernel P_cold]` and
+`P_cold.Invariant (manifoldTargetMeasure V ξ)` on the cold chain (satisfied in particular by any
+`μ`-reversible cold kernel as in Assumption 4.1(i), without assuming component-wise cold Doeblin
+minorization), together with `HotLocalSamplerAssumptions` in Theorem 4.4 or `ε`-uniform
+`HotSamplerAssumptions` in Theorem 4.5.
 -/
 
 public section
@@ -224,12 +236,13 @@ theorem symmetrizedReplicaExchangeKernel_isReversible
     (h_hot : P_hot.IsReversible (relaxedMeasure V ξ ε)) :
     (symmetrizedReplicaExchangeKernel V ξ τ ε P_cold P_hot K).IsReversible
       (jointTargetMeasure V ξ ε) := by
+  have hint := integrable_exp_neg_of_isCompact hξ hM hM_comp hV.smooth.continuous
   have : IsProbabilityMeasure (manifoldTargetMeasure V ξ) :=
-    isProbabilityMeasure_manifoldTargetMeasure hξ hM hM_comp hV.smooth.continuous
+    isProbabilityMeasure_manifoldTargetMeasure hξ hM hV.smooth.continuous hint
   have : IsProbabilityMeasure (relaxedMeasure V ξ ε) :=
     isProbabilityMeasure_relaxedMeasure hV hξ.smooth.continuous hε
   have : IsProbabilityMeasure (jointTargetMeasure V ξ ε) :=
-    isProbabilityMeasure_jointTargetMeasure hξ hM hM_comp hV hε
+    isProbabilityMeasure_jointTargetMeasure hξ hM hV hint hε
   have : IsMarkovKernel (exactExchangeKernel V ξ τ ε) :=
     isMarkovKernel_exactExchangeKernel hξ hM hV.smooth.continuous ε hτ hreach hjac
   have : IsMarkovKernel (indepEvolutionKernel P_cold P_hot K) :=
@@ -238,7 +251,7 @@ theorem symmetrizedReplicaExchangeKernel_isReversible
   rw [← jointTargetMeasure_def] at hQ
   rw [symmetrizedReplicaExchangeKernel_def]
   exact isReversible_comp_comp_of_isReversible hQ
-    (exactExchangeKernel_isReversible hξ hM hM_comp hV hε hτ hreach hjac)
+    (exactExchangeKernel_isReversible hξ hM hV hint hε hτ hreach hjac)
 
 theorem symmetrizedReplicaExchangeKernel_invariant
     {V : EuclideanSpace ℝ (Fin n) → ℝ}
@@ -270,9 +283,9 @@ variable {n m : ℕ}
 
 /-- **Repaired Theorem 4.4 (2-step global Doeblin minorization)**:
 under `ConstraintAssumptions`, compact nonempty `M`, `PotentialAssumptions`, positive Jacobian on
-`involutiveTube ξ τ`, and `SamplerAssumptions` at any `ε > 0`, `(replicaExchangeKernel ... ) ^ 2`
-satisfies global Doeblin minorization with explicit `δ_* > 0` against `jointTargetMeasure V ξ ε`.
--/
+`involutiveTube ξ τ`, `[IsMarkovKernel P_cold]`, `P_cold.Invariant (manifoldTargetMeasure V ξ)`,
+and `HotSamplerAssumptions` at any `ε > 0`, `(replicaExchangeKernel ... ) ^ 2` satisfies global
+Doeblin minorization with explicit `δ_* > 0` against `jointTargetMeasure V ξ ε`. -/
 theorem isDoeblinMinorized_replicaExchangeKernel_sq
     {V : EuclideanSpace ℝ (Fin n) → ℝ}
     {ξ : EuclideanSpace ℝ (Fin n) → EuclideanSpace ℝ (Fin m)}
@@ -283,26 +296,26 @@ theorem isDoeblinMinorized_replicaExchangeKernel_sq
     (hjac : ∀ q ∈ implicitManifold ξ, ∀ v : EuclideanSpace ℝ (Fin m),
       ‖normalGrad ξ q v‖ < τ → 0 < tubularJac ξ q v)
     {P_cold : Kernel (↥(implicitManifold ξ)) (↥(implicitManifold ξ))}
-    {P_hot : Kernel (EuclideanSpace ℝ (Fin n)) (EuclideanSpace ℝ (Fin n))} {K M_k : ℕ}
-    {M_comp : Fin M_k → Set (↥(implicitManifold ξ))} {δ_c δ_h : ℝ}
-    (hsamp : SamplerAssumptions V ξ ε P_cold P_hot K M_comp δ_c δ_h) :
+    {P_hot : Kernel (EuclideanSpace ℝ (Fin n)) (EuclideanSpace ℝ (Fin n))} {K : ℕ} {δ_h : ℝ}
+    [IsMarkovKernel P_cold]
+    (hcold_inv : P_cold.Invariant (manifoldTargetMeasure V ξ))
+    (hhot : HotSamplerAssumptions V ξ ε P_hot K δ_h) :
     ∃ δ_star : ℝ, 0 < δ_star ∧
       IsDoeblinMinorized ((replicaExchangeKernel V ξ τ ε P_cold P_hot K) ^ 2) δ_star
         (jointTargetMeasure V ξ ε) := by
-  have := hsamp.cold.cold_isMarkov
-  have := hsamp.hot.hot_isMarkov
+  have := hhot.hot_isMarkov
+  have hint := integrable_exp_neg_of_isCompact hξ hM hM_comp hV.smooth.continuous
   have : IsProbabilityMeasure (jointTargetMeasure V ξ ε) :=
-    isProbabilityMeasure_jointTargetMeasure hξ hM hM_comp hV hε
+    isProbabilityMeasure_jointTargetMeasure hξ hM hV hint hε
   have : IsMarkovKernel (exactExchangeKernel V ξ τ ε) :=
     isMarkovKernel_exactExchangeKernel hξ hM hV.smooth.continuous ε hτ hreach hjac
   have : IsMarkovKernel (indepEvolutionKernel P_cold P_hot K) :=
     isMarkovKernel_indepEvolutionKernel P_cold P_hot K
-  obtain ⟨c_mass, c_α, T_comp, hc_mass, hc_α, _, hT_prop⟩ :=
-    component_tube_family_of_fixed hξ hM hM_comp hV hε hτ hreach hjac hsamp.cold
-  let δ_star : ℝ := δ_h * (c_α * δ_h * c_mass) * δ_c
+  obtain ⟨c_q, c_α, T_M, hc_q, hc_α, _, hTM_meas, _, hTM_prod, _, hTM_α, hTM_push⟩ :=
+    total_tube_proj_pushforward_of_fixed hξ hM hM_comp hV hε hτ hreach hjac
+  let δ_star : ℝ := δ_h * (c_α * δ_h * c_q)
   have hδ_star : 0 < δ_star :=
-    mul_pos (mul_pos hsamp.hot.delta_hot_pos (mul_pos (mul_pos hc_α hsamp.hot.delta_hot_pos)
-      hc_mass)) hsamp.cold.delta_cold_pos
+    mul_pos hhot.delta_hot_pos (mul_pos (mul_pos hc_α hhot.delta_hot_pos) hc_q)
   refine ⟨δ_star, hδ_star, isDoeblinMinorized_iff.mpr ⟨hδ_star.le, inferInstance, fun z₀ B hB ↦ ?_⟩⟩
   have hR_lb : ∀ z : StateSpace ξ, ∀ {B' : Set (StateSpace ξ)}, MeasurableSet B' →
       exactExchangeAcceptProb V ξ τ ε z * B'.indicator 1 (manifoldExchangeMap ξ τ z) ≤
@@ -310,9 +323,8 @@ theorem isDoeblinMinorized_replicaExchangeKernel_sq
     rw [exactExchangeKernel_apply hξ hM hV.smooth.continuous ε hτ hreach hjac z, add_apply,
       smul_apply, smul_eq_mul, Measure.dirac_apply' _ hB']
     exact le_self_add
-  have hmid := two_step_indep_minorized_of_exchange hξ hM hM_comp hV hε hτ hreach hsamp
-    hc_mass hc_α hR_lb (fun j ↦ ⟨(hT_prop j).1, (hT_prop j).2.2.1, (hT_prop j).2.2.2.1,
-      (hT_prop j).2.2.2.2.1, (hT_prop j).2.2.2.2.2⟩)
+  have hmid := two_step_indep_minorized_of_invariant hξ hM hM_comp hV hε hτ hreach hcold_inv hhot
+    hc_α hTM_meas hTM_prod hR_lb hTM_α hTM_push
   have hsq : (replicaExchangeKernel V ξ τ ε P_cold P_hot K) ^ 2 =
       exactExchangeKernel V ξ τ ε ∘ₖ
         (indepEvolutionKernel P_cold P_hot K ∘ₖ
@@ -320,7 +332,7 @@ theorem isDoeblinMinorized_replicaExchangeKernel_sq
     rw [show (2 : ℕ) = 1 + 1 from rfl, Kernel.pow_add, pow_one, replicaExchangeKernel_def,
       Kernel.comp_assoc]
   rw [hsq, Kernel.comp_apply' _ _ _ hB]
-  have hinv := exactExchangeKernel_invariant hξ hM hM_comp hV hε hτ hreach hjac
+  have hinv := exactExchangeKernel_invariant hξ hM hV hint hε hτ hreach hjac
   calc ENNReal.ofReal δ_star * jointTargetMeasure V ξ ε B
     _ = ENNReal.ofReal δ_star *
           (exactExchangeKernel V ξ τ ε ∘ₘ jointTargetMeasure V ξ ε) B := by rw [hinv.def]
@@ -347,33 +359,80 @@ theorem replicaExchangeKernel_tvDist_rate
     (hjac : ∀ q ∈ implicitManifold ξ, ∀ v : EuclideanSpace ℝ (Fin m),
       ‖normalGrad ξ q v‖ < τ → 0 < tubularJac ξ q v)
     {P_cold : Kernel (↥(implicitManifold ξ)) (↥(implicitManifold ξ))}
-    {P_hot : Kernel (EuclideanSpace ℝ (Fin n)) (EuclideanSpace ℝ (Fin n))} {K M_k : ℕ}
-    {M_comp : Fin M_k → Set (↥(implicitManifold ξ))} {δ_c δ_h : ℝ}
-    (hsamp : SamplerAssumptions V ξ ε P_cold P_hot K M_comp δ_c δ_h) :
+    {P_hot : Kernel (EuclideanSpace ℝ (Fin n)) (EuclideanSpace ℝ (Fin n))} {K : ℕ} {δ_h : ℝ}
+    [IsMarkovKernel P_cold]
+    (hcold_inv : P_cold.Invariant (manifoldTargetMeasure V ξ))
+    (hhot : HotSamplerAssumptions V ξ ε P_hot K δ_h) :
     ∃ δ_star : ℝ, 0 < δ_star ∧ δ_star ≤ 1 ∧
       ∀ (z : StateSpace ξ) (N : ℕ),
         tvDist (((replicaExchangeKernel V ξ τ ε P_cold P_hot K ^ N :
             Kernel (StateSpace ξ) (StateSpace ξ))) ∘ₘ Measure.dirac z)
           (jointTargetMeasure V ξ ε) ≤ 2 * (1 - δ_star) ^ (N / 2) := by
-  have := hsamp.cold.cold_isMarkov
-  have := hsamp.hot.hot_isMarkov
+  have := hhot.hot_isMarkov
   have : IsMarkovKernel (replicaExchangeKernel V ξ τ ε P_cold P_hot K) :=
     isMarkovKernel_replicaExchangeKernel hξ hM hV.smooth.continuous ε hτ hreach hjac P_cold P_hot K
+  have hint := integrable_exp_neg_of_isCompact hξ hM hM_comp hV.smooth.continuous
   have : IsProbabilityMeasure (jointTargetMeasure V ξ ε) :=
-    isProbabilityMeasure_jointTargetMeasure hξ hM hM_comp hV hε
+    isProbabilityMeasure_jointTargetMeasure hξ hM hV hint hε
   obtain ⟨δ_star, hδ_pos, hdoeb⟩ :=
-    isDoeblinMinorized_replicaExchangeKernel_sq hξ hM hM_comp hV hε hτ hreach hjac hsamp
+    isDoeblinMinorized_replicaExchangeKernel_sq hξ hM hM_comp hV hε hτ hreach hjac hcold_inv hhot
   have ⟨q₀, hq₀⟩ := hM
   have : Nonempty (StateSpace ξ) := ⟨(⟨q₀, hq₀⟩, 0)⟩
   have hinv : (replicaExchangeKernel V ξ τ ε P_cold P_hot K).Invariant
       (jointTargetMeasure V ξ ε) :=
-    replicaExchangeKernel_invariant hξ hM hM_comp hV hε hτ hreach hjac K
-      hsamp.cold.cold_reversible.invariant hsamp.hot.hot_reversible.invariant
+    replicaExchangeKernel_invariant hξ hM hV hint hε hτ hreach hjac K
+      hcold_inv hhot.hot_reversible.invariant
   refine ⟨δ_star, hδ_pos, hdoeb.eps_le_one, fun z N ↦ ?_⟩
   have hle := hdoeb.tvDist_div_two_pow_comp_invariant_le_of_pow (μ := Measure.dirac z) hinv N
   linarith
 
-/-- **Repaired Theorem 4.4 (convergence in total variation)**:
+/-- **Repaired Theorem 4.4 (`Π`-Harris recurrence under local hot minorization)**:
+`replicaExchangeKernel` is `jointTargetMeasure V ξ ε`-Harris-recurrent on `↥M × ℝ^n` assuming
+only `P_cold.Invariant (manifoldTargetMeasure V ξ)` and `HotLocalSamplerAssumptions`. -/
+theorem isHarrisRecurrent_replicaExchangeKernel
+    {V : EuclideanSpace ℝ (Fin n) → ℝ}
+    {ξ : EuclideanSpace ℝ (Fin n) → EuclideanSpace ℝ (Fin m)}
+    (hξ : ConstraintAssumptions ξ) (hM : (implicitManifold ξ).Nonempty)
+    (hM_comp : IsCompact (implicitManifold ξ)) (hV : PotentialAssumptions V)
+    {ε : ℝ} (hε : 0 < ε) {τ : ℝ} (hτ : 0 < τ)
+    (hreach : ENNReal.ofReal τ ≤ federerReachEdist (implicitManifold ξ))
+    (hjac : ∀ q ∈ implicitManifold ξ, ∀ v : EuclideanSpace ℝ (Fin m),
+      ‖normalGrad ξ q v‖ < τ → 0 < tubularJac ξ q v)
+    {P_cold : Kernel (↥(implicitManifold ξ)) (↥(implicitManifold ξ))}
+    {P_hot : Kernel (EuclideanSpace ℝ (Fin n)) (EuclideanSpace ℝ (Fin n))} {K : ℕ}
+    [IsMarkovKernel P_cold]
+    (hcold_inv : P_cold.Invariant (manifoldTargetMeasure V ξ))
+    (hhot : HotLocalSamplerAssumptions V ξ ε P_hot K) :
+    have := hhot.hot_isMarkov
+    have := isMarkovKernel_replicaExchangeKernel hξ hM hV.smooth.continuous ε hτ hreach hjac
+      P_cold P_hot K
+    (replicaExchangeKernel V ξ τ ε P_cold P_hot K).IsHarrisRecurrent
+      (jointTargetMeasure V ξ ε) :=
+  isHarrisRecurrent_replicaExchangeKernel_of_local hξ hM hM_comp hV hε hτ hreach hjac hcold_inv
+    hhot
+
+/-- **Repaired Theorem 4.4 (general-state-space aperiodicity under local hot minorization)**:
+`replicaExchangeKernel` is aperiodic on `↥M × ℝ^n` assuming only
+`P_cold.Invariant (manifoldTargetMeasure V ξ)` and `HotLocalSamplerAssumptions`. -/
+theorem isAperiodicGeneral_replicaExchangeKernel
+    {V : EuclideanSpace ℝ (Fin n) → ℝ}
+    {ξ : EuclideanSpace ℝ (Fin n) → EuclideanSpace ℝ (Fin m)}
+    (hξ : ConstraintAssumptions ξ) (hM : (implicitManifold ξ).Nonempty)
+    (hM_comp : IsCompact (implicitManifold ξ)) (hV : PotentialAssumptions V)
+    {ε : ℝ} (hε : 0 < ε) {τ : ℝ} (hτ : 0 < τ)
+    (hreach : ENNReal.ofReal τ ≤ federerReachEdist (implicitManifold ξ))
+    (hjac : ∀ q ∈ implicitManifold ξ, ∀ v : EuclideanSpace ℝ (Fin m),
+      ‖normalGrad ξ q v‖ < τ → 0 < tubularJac ξ q v)
+    {P_cold : Kernel (↥(implicitManifold ξ)) (↥(implicitManifold ξ))}
+    {P_hot : Kernel (EuclideanSpace ℝ (Fin n)) (EuclideanSpace ℝ (Fin n))} {K : ℕ}
+    [IsMarkovKernel P_cold]
+    (hcold_inv : P_cold.Invariant (manifoldTargetMeasure V ξ))
+    (hhot : HotLocalSamplerAssumptions V ξ ε P_hot K) :
+    (replicaExchangeKernel V ξ τ ε P_cold P_hot K).IsAperiodicGeneral :=
+  isAperiodicGeneral_replicaExchangeKernel_of_local hξ hM hM_comp hV hε hτ hreach hjac hcold_inv
+    hhot
+
+/-- **Repaired Theorem 4.4 (convergence in total variation under local hot minorization)**:
 `‖P^N(z, ·) - Π‖_TV → 0` as `N → ∞` for every initial state `z = (q, x) ∈ ↥M × ℝ^n`. -/
 theorem replicaExchangeKernel_tvDist_tendsto
     {V : EuclideanSpace ℝ (Fin n) → ℝ}
@@ -385,25 +444,19 @@ theorem replicaExchangeKernel_tvDist_tendsto
     (hjac : ∀ q ∈ implicitManifold ξ, ∀ v : EuclideanSpace ℝ (Fin m),
       ‖normalGrad ξ q v‖ < τ → 0 < tubularJac ξ q v)
     {P_cold : Kernel (↥(implicitManifold ξ)) (↥(implicitManifold ξ))}
-    {P_hot : Kernel (EuclideanSpace ℝ (Fin n)) (EuclideanSpace ℝ (Fin n))} {K M_k : ℕ}
-    {M_comp : Fin M_k → Set (↥(implicitManifold ξ))} {δ_c δ_h : ℝ}
-    (hsamp : SamplerAssumptions V ξ ε P_cold P_hot K M_comp δ_c δ_h) (z : StateSpace ξ) :
+    {P_hot : Kernel (EuclideanSpace ℝ (Fin n)) (EuclideanSpace ℝ (Fin n))} {K : ℕ}
+    [IsMarkovKernel P_cold]
+    (hcold_inv : P_cold.Invariant (manifoldTargetMeasure V ξ))
+    (hhot : HotLocalSamplerAssumptions V ξ ε P_hot K) (z : StateSpace ξ) :
     Tendsto
       (fun N : ℕ ↦ tvDist (((replicaExchangeKernel V ξ τ ε P_cold P_hot K ^ N :
           Kernel (StateSpace ξ) (StateSpace ξ))) ∘ₘ Measure.dirac z)
         (jointTargetMeasure V ξ ε))
-      atTop (𝓝 0) := by
-  obtain ⟨δ_star, hδ_pos, hδ_le, hrate⟩ :=
-    replicaExchangeKernel_tvDist_rate hξ hM hM_comp hV hε hτ hreach hjac hsamp
-  have hpow : Tendsto (fun N : ℕ ↦ 2 * (1 - δ_star) ^ (N / 2)) atTop (𝓝 0) := by
-    have h1 : Tendsto (fun N : ℕ ↦ (1 - δ_star) ^ (N / 2)) atTop (𝓝 0) :=
-      (tendsto_pow_atTop_nhds_zero_of_lt_one (sub_nonneg.mpr hδ_le) (sub_lt_self 1 hδ_pos)).comp
-        (tendsto_atTop_atTop.mpr fun b ↦ ⟨b * 2, fun _ hn ↦ (Nat.le_div_iff_mul_le zero_lt_two).mpr
-          hn⟩)
-    simpa only [mul_zero] using h1.const_mul 2
-  exact squeeze_zero (fun _ ↦ tvDist_nonneg) (hrate z) hpow
+      atTop (𝓝 0) :=
+  replicaExchangeKernel_tvDist_tendsto_of_local hξ hM hM_comp hV hε hτ hreach hjac hcold_inv hhot
+    z
 
-/-- **Repaired Theorem 4.4 (uniqueness of stationary measure)**:
+/-- **Repaired Theorem 4.4 (uniqueness of stationary measure under local hot minorization)**:
 `jointTargetMeasure V ξ ε` is the unique invariant probability measure of `replicaExchangeKernel`.
 -/
 theorem replicaExchangeKernel_invariant_unique
@@ -416,25 +469,17 @@ theorem replicaExchangeKernel_invariant_unique
     (hjac : ∀ q ∈ implicitManifold ξ, ∀ v : EuclideanSpace ℝ (Fin m),
       ‖normalGrad ξ q v‖ < τ → 0 < tubularJac ξ q v)
     {P_cold : Kernel (↥(implicitManifold ξ)) (↥(implicitManifold ξ))}
-    {P_hot : Kernel (EuclideanSpace ℝ (Fin n)) (EuclideanSpace ℝ (Fin n))} {K M_k : ℕ}
-    {M_comp : Fin M_k → Set (↥(implicitManifold ξ))} {δ_c δ_h : ℝ}
-    (hsamp : SamplerAssumptions V ξ ε P_cold P_hot K M_comp δ_c δ_h)
+    {P_hot : Kernel (EuclideanSpace ℝ (Fin n)) (EuclideanSpace ℝ (Fin n))} {K : ℕ}
+    [IsMarkovKernel P_cold]
+    (hcold_inv : P_cold.Invariant (manifoldTargetMeasure V ξ))
+    (hhot : HotLocalSamplerAssumptions V ξ ε P_hot K)
     {π' : Measure (StateSpace ξ)} [IsProbabilityMeasure π']
     (hπ' : (replicaExchangeKernel V ξ τ ε P_cold P_hot K).Invariant π') :
-    π' = jointTargetMeasure V ξ ε := by
-  have := hsamp.cold.cold_isMarkov
-  have := hsamp.hot.hot_isMarkov
-  have : IsMarkovKernel (replicaExchangeKernel V ξ τ ε P_cold P_hot K) :=
-    isMarkovKernel_replicaExchangeKernel hξ hM hV.smooth.continuous ε hτ hreach hjac P_cold P_hot K
-  have : IsProbabilityMeasure (jointTargetMeasure V ξ ε) :=
-    isProbabilityMeasure_jointTargetMeasure hξ hM hM_comp hV hε
-  obtain ⟨δ_star, hδ_pos, hdoeb⟩ :=
-    isDoeblinMinorized_replicaExchangeKernel_sq hξ hM hM_comp hV hε hτ hreach hjac hsamp
-  have hinv := replicaExchangeKernel_invariant hξ hM hM_comp hV hε hτ hreach hjac K
-    hsamp.cold.cold_reversible.invariant hsamp.hot.hot_reversible.invariant
-  exact hdoeb.eq_of_invariant hδ_pos (hπ'.pow 2) (hinv.pow 2)
+    π' = jointTargetMeasure V ξ ε :=
+  replicaExchangeKernel_invariant_unique_of_local hξ hM hM_comp hV hε hτ hreach hjac hcold_inv
+    hhot hπ'
 
-/-- **Repaired Theorem 4.4 (`Π`-irreducibility)**:
+/-- **Repaired Theorem 4.4 (`Π`-irreducibility under local hot minorization)**:
 `replicaExchangeKernel` is `jointTargetMeasure V ξ ε`-irreducible on `↥M × ℝ^n`. -/
 theorem isIrreducible_replicaExchangeKernel
     {V : EuclideanSpace ℝ (Fin n) → ℝ}
@@ -446,16 +491,13 @@ theorem isIrreducible_replicaExchangeKernel
     (hjac : ∀ q ∈ implicitManifold ξ, ∀ v : EuclideanSpace ℝ (Fin m),
       ‖normalGrad ξ q v‖ < τ → 0 < tubularJac ξ q v)
     {P_cold : Kernel (↥(implicitManifold ξ)) (↥(implicitManifold ξ))}
-    {P_hot : Kernel (EuclideanSpace ℝ (Fin n)) (EuclideanSpace ℝ (Fin n))} {K M_k : ℕ}
-    {M_comp : Fin M_k → Set (↥(implicitManifold ξ))} {δ_c δ_h : ℝ}
-    (hsamp : SamplerAssumptions V ξ ε P_cold P_hot K M_comp δ_c δ_h) :
+    {P_hot : Kernel (EuclideanSpace ℝ (Fin n)) (EuclideanSpace ℝ (Fin n))} {K : ℕ}
+    [IsMarkovKernel P_cold]
+    (hcold_inv : P_cold.Invariant (manifoldTargetMeasure V ξ))
+    (hhot : HotLocalSamplerAssumptions V ξ ε P_hot K) :
     Kernel.IsIrreducible (jointTargetMeasure V ξ ε)
-      (replicaExchangeKernel V ξ τ ε P_cold P_hot K) := by
-  obtain ⟨δ_star, hδ_pos, hdoeb⟩ :=
-    isDoeblinMinorized_replicaExchangeKernel_sq hξ hM hM_comp hV hε hτ hreach hjac hsamp
-  refine ⟨fun A hA hpos z ↦ ⟨2, ?_⟩⟩
-  exact lt_of_lt_of_le (ENNReal.mul_pos (ENNReal.ofReal_pos.mpr hδ_pos).ne' hpos.ne')
-    (hdoeb.le_apply z hA)
+      (replicaExchangeKernel V ξ τ ε P_cold P_hot K) :=
+  isIrreducible_replicaExchangeKernel_of_local hξ hM hM_comp hV hε hτ hreach hjac hcold_inv hhot
 
 end RepairedTheorem44
 
@@ -463,7 +505,7 @@ section RepairedTheorem45
 
 variable {n m : ℕ}
 
-private lemma hjac_of_tangentHessianOp_le
+lemma hjac_of_tangentHessianOp_le
     {ξ : EuclideanSpace ℝ (Fin n) → EuclideanSpace ℝ (Fin m)}
     (hξ : ConstraintAssumptions ξ) {τ : ℝ}
     (hE_bd : ∀ q ∈ implicitManifold ξ, ∀ v : EuclideanSpace ℝ (Fin m),
@@ -501,12 +543,13 @@ private lemma gramExchangeKernel_comp_jointTargetMeasure_minorized
       ∀ ⦃B : Set (StateSpace ξ)⦄, MeasurableSet B →
         ENNReal.ofReal (min 1 (c_acc_all * c_acc_all) * (c_acc_all * c_acc_all) * c_mass_all) *
           ν_ε B ≤ (gramExchangeKernel V ξ τ ε ∘ₘ π_joint) B := by
+  have hint := integrable_exp_neg_of_isCompact hξ hM hM_comp hV.smooth.continuous
   have : IsProbabilityMeasure (manifoldTargetMeasure V ξ) :=
-    isProbabilityMeasure_manifoldTargetMeasure hξ hM hM_comp hV.smooth.continuous
+    isProbabilityMeasure_manifoldTargetMeasure hξ hM hV.smooth.continuous hint
   have : IsProbabilityMeasure (relaxedMeasure V ξ ε) :=
     isProbabilityMeasure_relaxedMeasure hV hξ.smooth.continuous hε
   have : IsProbabilityMeasure (jointTargetMeasure V ξ ε) :=
-    isProbabilityMeasure_jointTargetMeasure hξ hM hM_comp hV hε
+    isProbabilityMeasure_jointTargetMeasure hξ hM hV hint hε
   let U_M : Set (StateSpace ξ) := univ ×ˢ T_all
   have hUM_meas : MeasurableSet U_M := MeasurableSet.univ.prod hTa_m
   let π_joint := jointTargetMeasure V ξ ε
@@ -565,7 +608,7 @@ private lemma gramExchangeKernel_comp_jointTargetMeasure_minorized
       exact (mul_le_mul' hα_ge le_rfl).trans le_self_add
     · rw [indicator_of_notMem hzU]; exact bot_le
   have hcov := lintegral_comp_manifoldExchangeMap_jointTargetMeasure
-    hξ hM hM_comp hV hε hτ hreach hjac (measurable_ind1_mk (hB.inter hUM_meas))
+    hξ hM hV hint hε hτ hreach hjac (measurable_ind1_mk (hB.inter hUM_meas))
   have hcov_lhs : ∫⁻ z in U_M, B.indicator 1 (manifoldExchangeMap ξ τ z) ∂π_joint =
       ∫⁻ z in manifoldInvolutiveTube ξ τ,
         (B ∩ U_M).indicator (1 : StateSpace ξ → ℝ≥0∞) (manifoldExchangeMap ξ τ z) ∂π_joint := by
@@ -635,9 +678,9 @@ theorem isDoeblinMinorized_gramReplicaExchangeKernel_sq_uniform
     (hE_bd : ∀ q ∈ implicitManifold ξ, ∀ v : EuclideanSpace ℝ (Fin m),
       ‖normalGrad ξ q v‖ < τ → ‖tangentHessianOp ξ q v‖ ≤ 1 / 2)
     {P_cold : Kernel (↥(implicitManifold ξ)) (↥(implicitManifold ξ))}
-    {P_hot : ℝ → Kernel (EuclideanSpace ℝ (Fin n)) (EuclideanSpace ℝ (Fin n))} {K M_k : ℕ}
-    {M_comp : Fin M_k → Set (↥(implicitManifold ξ))} {δ_c ε_h δ_h : ℝ}
-    (hcold : ColdSamplerAssumptions V ξ P_cold K M_comp δ_c)
+    {P_hot : ℝ → Kernel (EuclideanSpace ℝ (Fin n)) (EuclideanSpace ℝ (Fin n))} {K : ℕ}
+    {ε_h δ_h : ℝ} [IsMarkovKernel P_cold]
+    (hcold_inv : P_cold.Invariant (manifoldTargetMeasure V ξ))
     (hε_h : 0 < ε_h)
     (hhot : ∀ ε ∈ Ioc 0 ε_h, HotSamplerAssumptions V ξ ε (P_hot ε) K δ_h) :
     ∃ ε₀ δ_hat : ℝ, 0 < ε₀ ∧ 0 < δ_hat ∧
@@ -645,42 +688,40 @@ theorem isDoeblinMinorized_gramReplicaExchangeKernel_sq_uniform
         IsDoeblinMinorized ((gramReplicaExchangeKernel V ξ τ ε P_cold (P_hot ε) K) ^ 2)
           δ_hat ν_ε := by
   have hjac := hjac_of_tangentHessianOp_le hξ hE_bd
-  obtain ⟨ε_u, c_mass, c_α, c_mass_all, c_acc_all, hε_u, hc_mass, hc_α, _, hcm_all, hca_all,
-      htube⟩ := component_tube_family_of_uniform hξ hM hM_comp hV hcoer hτ hreach hE_bd hcold
+  obtain ⟨ε_u, c_q, c_α, c_mass_all, c_acc_all, hε_u, hc_q, hc_α, _, hcm_all, hca_all, htube⟩ :=
+    total_tube_proj_pushforward_of_uniform hξ hM hM_comp hV hcoer hτ hreach hE_bd
   have hhot_first := hhot ε_h ⟨hε_h, le_rfl⟩
   have hδ_h : 0 < δ_h := hhot_first.delta_hot_pos
-  let δ_mid : ℝ := δ_h * (c_α * δ_h * c_mass) * δ_c
+  let δ_mid : ℝ := δ_h * (c_α * δ_h * c_q)
   let c_gram : ℝ := min 1 (c_acc_all * c_acc_all) * (c_acc_all * c_acc_all) * c_mass_all
   let δ_hat : ℝ := δ_mid * c_gram
-  have hδ_mid : 0 < δ_mid :=
-    mul_pos (mul_pos hδ_h (mul_pos (mul_pos hc_α hδ_h) hc_mass)) hcold.delta_cold_pos
+  have hδ_mid : 0 < δ_mid := mul_pos hδ_h (mul_pos (mul_pos hc_α hδ_h) hc_q)
   have hc_gram : 0 < c_gram := by positivity
   have hδ_hat : 0 < δ_hat := mul_pos hδ_mid hc_gram
   refine ⟨min ε_u ε_h, δ_hat, lt_min hε_u hε_h, hδ_hat, fun ε hε ↦ ?_⟩
   have hε_u_in : ε ∈ Ioc 0 ε_u := ⟨hε.1, hε.2.trans (min_le_left _ _)⟩
   have hε_h_in : ε ∈ Ioc 0 ε_h := ⟨hε.1, hε.2.trans (min_le_right _ _)⟩
-  have hsamp : SamplerAssumptions V ξ ε P_cold (P_hot ε) K M_comp δ_c δ_h :=
-    ⟨hcold, hhot ε hε_h_in⟩
-  have := hcold.cold_isMarkov
-  have := (hhot ε hε_h_in).hot_isMarkov
+  have hhot_ε := hhot ε hε_h_in
+  have := hhot_ε.hot_isMarkov
   have : IsMarkovKernel (gramExchangeKernel V ξ τ ε) :=
     isMarkovKernel_gramExchangeKernel hξ hM hV.smooth.continuous ε hτ hreach
   have : IsMarkovKernel (indepEvolutionKernel P_cold (P_hot ε) K) :=
     isMarkovKernel_indepEvolutionKernel P_cold (P_hot ε) K
+  have hint := integrable_exp_neg_of_isCompact hξ hM hM_comp hV.smooth.continuous
   have : IsProbabilityMeasure (jointTargetMeasure V ξ ε) :=
-    isProbabilityMeasure_jointTargetMeasure hξ hM hM_comp hV hε.1
-  obtain ⟨T_comp, T_all, hTc, hTa_m, _, hTa_t, hTa_mass, hTa_inv⟩ := htube ε hε_u_in
+    isProbabilityMeasure_jointTargetMeasure hξ hM hV hint hε.1
+  obtain ⟨T_all, hTa_m, _, hTa_t, hTa_mass, hTa_inv, hTa_push⟩ := htube ε hε_u_in
   have hR_lb : ∀ z : StateSpace ξ, ∀ {B : Set (StateSpace ξ)}, MeasurableSet B →
       gramExchangeAcceptProb V ξ τ ε z * B.indicator 1 (manifoldExchangeMap ξ τ z) ≤
         gramExchangeKernel V ξ τ ε z B := fun z B hB ↦ by
     rw [gramExchangeKernel_apply hξ hM hV.smooth.continuous ε hτ hreach z, add_apply, smul_apply,
       smul_eq_mul, Measure.dirac_apply' _ hB]
     exact le_self_add
-  have hmid := two_step_indep_minorized_of_exchange hξ hM hM_comp hV hε.1 hτ hreach hsamp
-    hc_mass hc_α hR_lb (fun j ↦ ⟨(hTc j).1, (hTc j).2.2.1, (hTc j).2.2.2.1,
-      (hTc j).2.2.2.2.1, (hTc j).2.2.2.2.2⟩)
+  have hmid := two_step_indep_minorized_of_invariant hξ hM hM_comp hV hε.1 hτ hreach hcold_inv
+    hhot_ε hc_α hTa_m hTa_t hR_lb (fun z hz ↦ (hTa_inv z hz).1) hTa_push
   obtain ⟨hν_prob, hgram_lb⟩ := gramExchangeKernel_comp_jointTargetMeasure_minorized
-    hξ hM hM_comp hV hε.1 hτ hreach hjac hTa_m hTa_t hcm_all hca_all hTa_mass hTa_inv
+    hξ hM hM_comp hV hε.1 hτ hreach hjac hTa_m hTa_t hcm_all hca_all hTa_mass
+    (fun z hz ↦ (hTa_inv z hz).2)
   refine ⟨_, isDoeblinMinorized_iff.mpr ⟨hδ_hat.le, hν_prob, fun z₀ B hB ↦ ?_⟩⟩
   have hsq : (gramReplicaExchangeKernel V ξ τ ε P_cold (P_hot ε) K) ^ 2 =
       gramExchangeKernel V ξ τ ε ∘ₖ
@@ -709,7 +750,7 @@ theorem isDoeblinMinorized_gramReplicaExchangeKernel_sq_uniform
         refine lintegral_mono' (Measure.le_iff.mpr fun S hS ↦ ?_) le_rfl
         simpa only [smul_apply, smul_eq_mul] using hmid z₀ hS
 
-private lemma tvDist_gramExchange_exactExchange_comp_le
+lemma tvDist_gramExchange_exactExchange_comp_le
     {V : EuclideanSpace ℝ (Fin n) → ℝ}
     {ξ : EuclideanSpace ℝ (Fin n) → EuclideanSpace ℝ (Fin m)}
     (hξ : ConstraintAssumptions ξ) (hM : (implicitManifold ξ).Nonempty)
@@ -726,12 +767,13 @@ private lemma tvDist_gramExchange_exactExchange_comp_le
           min 1 ((unnormProdDensity V ξ ε (exchangeMap ξ τ z) /
             unnormProdDensity V ξ ε z) * exactExchangeJac ξ z)|
         ∂((targetMeasure V ξ).prod (relaxedMeasure V ξ ε)) := by
+  have hint := integrable_exp_neg_of_isCompact hξ hM hM_comp hV.smooth.continuous
   have : IsProbabilityMeasure (targetMeasure V ξ) :=
     isProbabilityMeasure_targetMeasure hξ hM hM_comp hV.smooth.continuous
   have : IsProbabilityMeasure (relaxedMeasure V ξ ε) :=
     isProbabilityMeasure_relaxedMeasure hV hξ.smooth.continuous hε
   have : IsProbabilityMeasure (jointTargetMeasure V ξ ε) :=
-    isProbabilityMeasure_jointTargetMeasure hξ hM hM_comp hV hε
+    isProbabilityMeasure_jointTargetMeasure hξ hM hV hint hε
   have : IsMarkovKernel (gramExchangeKernel V ξ τ ε) :=
     isMarkovKernel_gramExchangeKernel hξ hM hV.smooth.continuous ε hτ hreach
   have : IsMarkovKernel (exactExchangeKernel V ξ τ ε) :=
@@ -767,7 +809,7 @@ private lemma tvDist_gramExchange_exactExchange_comp_le
           min (1 : ℝ) (r_fn z * D.indicator (exactExchangeJac ξ) z)| := by
       ext z; by_cases hz : z ∈ D <;> simp [err_amb, hz]
     rw [heq]; exact hm1.indicator hD_meas
-  have hmp := measurePreserving_prodMap_coe_id (V := V) hξ hM hM_comp hV hε
+  have hmp := measurePreserving_prodMap_coe_id (V := V) hξ hM hV hint hε
   have herr_amb_int :
       IntegrableOn err_amb D ((targetMeasure V ξ).prod (relaxedMeasure V ξ ε)) := by
     refine (integrable_const (1 : ℝ)).integrableOn.mono'
@@ -946,9 +988,9 @@ theorem gramReplicaExchange_tvDist_bias_le
     (hE_bd : ∀ q ∈ implicitManifold ξ, ∀ v : EuclideanSpace ℝ (Fin m),
       ‖normalGrad ξ q v‖ < τ → ‖tangentHessianOp ξ q v‖ ≤ 1 / 2)
     {P_cold : Kernel (↥(implicitManifold ξ)) (↥(implicitManifold ξ))}
-    {P_hot : ℝ → Kernel (EuclideanSpace ℝ (Fin n)) (EuclideanSpace ℝ (Fin n))} {K M_k : ℕ}
-    {M_comp : Fin M_k → Set (↥(implicitManifold ξ))} {δ_c ε_h δ_h : ℝ}
-    (hcold : ColdSamplerAssumptions V ξ P_cold K M_comp δ_c)
+    {P_hot : ℝ → Kernel (EuclideanSpace ℝ (Fin n)) (EuclideanSpace ℝ (Fin n))} {K : ℕ}
+    {ε_h δ_h : ℝ} [IsMarkovKernel P_cold]
+    (hcold_inv : P_cold.Invariant (manifoldTargetMeasure V ξ))
     (hε_h : 0 < ε_h)
     (hhot : ∀ ε ∈ Ioc 0 ε_h, HotSamplerAssumptions V ξ ε (P_hot ε) K δ_h) :
     ∃ ε₀ C_bias : ℝ, 0 < ε₀ ∧ 0 < C_bias ∧
@@ -969,9 +1011,9 @@ theorem gramReplicaExchange_tvDist_bias_le
   have hjac := hjac_of_tangentHessianOp_le hξ hE_bd
   obtain ⟨ε_1, δ_hat, hε_1, hδ_hat, hdoeb_unif⟩ :=
     isDoeblinMinorized_gramReplicaExchangeKernel_sq_uniform hξ hM hM_comp hV hcoer hτ hreach
-      hE_bd hcold hε_h hhot
+      hE_bd hcold_inv hε_h hhot
   obtain ⟨ε_2, C_err, hε_2, hC_err, herr_bd⟩ :=
-    gram_approximation_weighted_error hξ hM hM_comp hV hcoer hτ hreach hE_bd
+    gram_approximation_weighted_error_of_isCompact hξ hM hM_comp hV hcoer hτ hreach hE_bd
   let ε₀ : ℝ := min ε_1 (min ε_2 ε_h)
   let C_bias : ℝ := (4 * C_err) / δ_hat
   have hε₀ : 0 < ε₀ := lt_min hε_1 (lt_min hε_2 hε_h)
@@ -982,7 +1024,6 @@ theorem gramReplicaExchange_tvDist_bias_le
   have hε_1_in : ε ∈ Ioc 0 ε_1 := ⟨hε.1, hε.2.trans (min_le_left _ _)⟩
   have hε_2_in : ε ∈ Ioc 0 ε_2 := ⟨hε.1, hε.2.trans ((min_le_right _ _).trans (min_le_left _ _))⟩
   have hε_h_in : ε ∈ Ioc 0 ε_h := ⟨hε.1, hε.2.trans ((min_le_right _ _).trans (min_le_right _ _))⟩
-  have := hcold.cold_isMarkov
   have := (hhot ε hε_h_in).hot_isMarkov
   have : IsMarkovKernel (exactExchangeKernel V ξ τ ε) :=
     isMarkovKernel_exactExchangeKernel hξ hM hV.smooth.continuous ε hτ hreach hjac
@@ -996,12 +1037,13 @@ theorem gramReplicaExchange_tvDist_bias_le
   have : IsMarkovKernel (gramReplicaExchangeKernel V ξ τ ε P_cold (P_hot ε) K) :=
     isMarkovKernel_gramReplicaExchangeKernel hξ hM hV.smooth.continuous ε hτ hreach P_cold
       (P_hot ε) K
+  have hint := integrable_exp_neg_of_isCompact hξ hM hM_comp hV.smooth.continuous
   have : IsProbabilityMeasure (manifoldTargetMeasure V ξ) :=
-    isProbabilityMeasure_manifoldTargetMeasure hξ hM hM_comp hV.smooth.continuous
+    isProbabilityMeasure_manifoldTargetMeasure hξ hM hV.smooth.continuous hint
   have : IsProbabilityMeasure (relaxedMeasure V ξ ε) :=
     isProbabilityMeasure_relaxedMeasure hV hξ.smooth.continuous hε.1
   have : IsProbabilityMeasure (jointTargetMeasure V ξ ε) :=
-    isProbabilityMeasure_jointTargetMeasure hξ hM hM_comp hV hε.1
+    isProbabilityMeasure_jointTargetMeasure hξ hM hV hint hε.1
   obtain ⟨ν_ε, hdoeb⟩ := hdoeb_unif ε hε_1_in
   obtain ⟨π_hat, ⟨hπ_hat_prob, hπ_hat_inv⟩, hπ_hat_uniq⟩ :=
     hdoeb.existsUnique_invariant_pow zero_lt_two hδ_hat
@@ -1022,12 +1064,12 @@ theorem gramReplicaExchange_tvDist_bias_le
   · have hQ_inv : (indepEvolutionKernel P_cold (P_hot ε) K).Invariant
         (jointTargetMeasure V ξ ε) := by
       rw [jointTargetMeasure_def]
-      exact indepEvolutionKernel_invariant hcold.cold_reversible.invariant
+      exact indepEvolutionKernel_invariant hcold_inv
         (hhot ε hε_h_in).hot_reversible.invariant K
     have hP_inv : (replicaExchangeKernel V ξ τ ε P_cold (P_hot ε) K).Invariant
         (jointTargetMeasure V ξ ε) :=
-      replicaExchangeKernel_invariant hξ hM hM_comp hV hε.1 hτ hreach hjac K
-        hcold.cold_reversible.invariant (hhot ε hε_h_in).hot_reversible.invariant
+      replicaExchangeKernel_invariant hξ hM hV hint hε.1 hτ hreach hjac K
+        hcold_inv (hhot ε hε_h_in).hot_reversible.invariant
     have hpert := dobrushin_perturbation_tvDist_le
       (replicaExchangeKernel_def V ξ τ ε P_cold (P_hot ε) K)
       (gramReplicaExchangeKernel_def V ξ τ ε P_cold (P_hot ε) K)
@@ -1291,7 +1333,7 @@ theorem coldSamplerAssumptions_componentResetKernel
     ColdSamplerAssumptions V ξ
       (componentResetKernel (manifoldTargetMeasure V ξ) M_comp hmeas) K M_comp (1 / 2) := by
   have : IsProbabilityMeasure (manifoldTargetMeasure V ξ) :=
-    isProbabilityMeasure_manifoldTargetMeasure hξ hM hM_comp hV.smooth.continuous
+    isProbabilityMeasure_manifoldTargetMeasure_of_isCompact hξ hM hM_comp hV.smooth.continuous
   refine ⟨hmeas, hdisj, hcov, hpos,
     isMarkovKernel_componentResetKernel _ M_comp hmeas hdisj hcov hpos,
     isReversible_componentResetKernel _ M_comp hmeas, by norm_num, fun i q hq B hB ↦
@@ -1366,7 +1408,7 @@ theorem exists_samplerAssumptions_of_partition
       ∀ (k : ℕ) (i : Fin M_k) (q : ↥(implicitManifold ξ)),
         q ∈ M_comp i → (P_cold ^ k) q (M_comp i)ᶜ = 0 := by
   have : IsProbabilityMeasure (manifoldTargetMeasure V ξ) :=
-    isProbabilityMeasure_manifoldTargetMeasure hξ hM hM_comp hV.smooth.continuous
+    isProbabilityMeasure_manifoldTargetMeasure_of_isCompact hξ hM hM_comp hV.smooth.continuous
   refine ⟨componentResetKernel (manifoldTargetMeasure V ξ) M_comp hmeas,
     resetMixtureKernel (1 / 2) (relaxedMeasure V ξ ε), 1 / 2, 1 / 2,
     ⟨coldSamplerAssumptions_componentResetKernel hξ hM hM_comp hV hK M_comp hmeas hdisj hcov hpos,
@@ -1387,7 +1429,7 @@ theorem exists_samplerAssumptions_univ
       (δ_c δ_h : ℝ),
       SamplerAssumptions V ξ ε P_cold P_hot K (fun _ : Fin 1 ↦ univ) δ_c δ_h := by
   have : IsProbabilityMeasure (manifoldTargetMeasure V ξ) :=
-    isProbabilityMeasure_manifoldTargetMeasure hξ hM hM_comp hV.smooth.continuous
+    isProbabilityMeasure_manifoldTargetMeasure_of_isCompact hξ hM hM_comp hV.smooth.continuous
   have hmeas : ∀ _i : Fin 1, MeasurableSet (univ : Set (↥(implicitManifold ξ))) :=
     fun _ ↦ MeasurableSet.univ
   have hdisj : Pairwise (Disjoint on fun _ : Fin 1 ↦ (univ : Set (↥(implicitManifold ξ)))) :=

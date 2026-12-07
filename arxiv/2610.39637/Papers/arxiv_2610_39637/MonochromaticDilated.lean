@@ -42,10 +42,10 @@ configurations* (`arXiv:2610.39637v1`):
 All proofs in this module rely only on standard Lean axioms.
 
 ## Source correspondence
-* `sections/integers_A2.tex` (`\label{IA:sec:q320}`, lines 291–467):
-  `\label{IA:q:320}` (`Question320`), `\label{IA:thm:320A}` (`thm_320A`),
-  `\label{IA:thm:320B}` (`\label{IA:it:lucas}`, `thm_320B`),
-  `\label{IA:cor:320}` (`cor_320`, `not_question_320`).
+* `sections/integers_A2.tex` (Subsection 9.1, lines 291–467):
+  Question 3.20 (`Question320`), Theorem 9.1 (`thm_320A`),
+  Theorem 9.2 ((i), `thm_320B`),
+  Corollary 9.3 (`cor_320`, `not_question_320`).
 
 ## Formalization Notes
 None.

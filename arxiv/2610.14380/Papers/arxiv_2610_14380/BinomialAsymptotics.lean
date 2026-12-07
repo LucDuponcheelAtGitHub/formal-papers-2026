@@ -26,9 +26,9 @@ the prime-gap consequence of the Prime Number Theorem used in dimension padding.
 ## Main declarations
 
 * `choose_isTheta_of_isLittleO`: Stirling asymptotic for $\binom{n}{k}$ when
-  $1 \le k \le n$ and $k = o(n)$ (`\label{fact:binom}`, part 1).
+  $1 \le k \le n$ and $k = o(n)$ (Fact 2.3, part 1).
 * `choose_isTheta_of_sqrt_sub_isBounded`: specialization to $k = \sqrt{n} \pm O(1)$
-  yielding $\binom{n}{k} = \Theta(n^{k/2 - 1/4} e^k)$ (`\label{fact:binom}`, part 2).
+  yielding $\binom{n}{k} = \Theta(n^{k/2 - 1/4} e^k)$ (Fact 2.3, part 2).
 * `exists_const_mul_exp_sqrt_le_choose_div_pow`: explicit global lower bound on
   $\binom{q}{2 \lfloor \sqrt{q}/2 \rfloor} / q^{\lfloor \sqrt{q}/2 \rfloor - 1}$ for all $q \ge 5$.
 * `exists_prime_between_of_lt_one`: eventual existence of a prime $q \ge 5$ with
@@ -39,9 +39,9 @@ the prime-gap consequence of the Prime Number Theorem used in dimension padding.
 
 ## Source correspondence
 
-* `\label{fact:binom}`: `choose_isTheta_of_isLittleO`, `choose_isTheta_of_sqrt_sub_isBounded`.
-* `\label{thm:craig}` (binomial lower bound): `exists_const_mul_exp_sqrt_le_choose_div_pow`.
-* `\label{rmk:padding}`: `exists_prime_between_of_lt_one`, `largestPrimeLE`,
+* Fact 2.3: `choose_isTheta_of_isLittleO`, `choose_isTheta_of_sqrt_sub_isBounded`.
+* Theorem 4.1 (binomial lower bound): `exists_const_mul_exp_sqrt_le_choose_div_pow`.
+* Remark 4.3: `exists_prime_between_of_lt_one`, `largestPrimeLE`,
   `largestPrimeLE_prime`, `largestPrimeLE_le`, `five_le_largestPrimeLE`,
   `sub_largestPrimeLE_isLittleO`, `sqrt_sub_sqrt_largestPrimeLE_isLittleO`.
 
@@ -50,7 +50,7 @@ the prime-gap consequence of the Prime Number Theorem used in dimension padding.
 None.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2610_14380
 
@@ -250,7 +250,7 @@ private lemma abs_log_one_sub_add_self_add_half_sq_le {x : ℝ} (hx0 : 0 ≤ x) 
   rw [abs_of_nonpos hfx_le]
   linarith
 
-/-- **Binomial coefficient asymptotic (`\label{fact:binom}`, part 1)**:
+/-- **Binomial coefficient asymptotic (Fact 2.3, part 1)**:
 if $k(n)$ satisfies $1 \le k(n) \le n$ eventually and $k(n) / n \to 0$, then there exists
 $\varepsilon : \mathbb{N} \to \mathbb{R}$ with $\varepsilon(n) \to 0$ such that
 $\binom{n}{k(n)} = \Theta\!\left(\frac{1}{\sqrt{k(n)}} \left(\frac{n e}{k(n)}\right)^{k(n)}
@@ -448,7 +448,7 @@ theorem choose_isTheta_of_isLittleO {k : ℕ → ℕ}
       calc g n = c_lo⁻¹ * (c_lo * g n) := by field_simp [hc_lo_pos.ne']
         _ ≤ c_lo⁻¹ * (Nat.choose n (k n) : ℝ) := mul_le_mul_of_nonneg_left h_lo (by positivity)
 
-/-- **Binomial coefficient asymptotic (`\label{fact:binom}`, part 2)**:
+/-- **Binomial coefficient asymptotic (Fact 2.3, part 2)**:
 if $k(n) = \sqrt{n} \pm O(1)$, then
 $\binom{n}{k(n)} = \Theta\!\left(n^{k(n)/2 - 1/4} e^{k(n)}\right)$ as $n \to \infty$. -/
 theorem choose_isTheta_of_sqrt_sub_isBounded {k : ℕ → ℕ}
@@ -935,7 +935,8 @@ def largestPrimeLE (n : ℕ) : ℕ :=
   (Nat.primesLE n).sup id
 
 /-- Definitional equation for `largestPrimeLE`. -/
-lemma largestPrimeLE_def (n : ℕ) : largestPrimeLE n = (Nat.primesLE n).sup id := rfl
+lemma largestPrimeLE_def (n : ℕ) : largestPrimeLE n = (Nat.primesLE n).sup id := by
+  unfold largestPrimeLE; rfl
 
 /-- `largestPrimeLE` at $0$ is $0$. -/
 @[simp]

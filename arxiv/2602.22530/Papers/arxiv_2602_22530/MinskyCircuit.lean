@@ -1,7 +1,7 @@
 module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Michael Stephen Fiske, "Dynamic Level
-   Sets", arXiv:2602.22530 (v1), https://arxiv.org/abs/2602.22530. Original paper copyright (c)
+   Sets", arXiv:2602.22530 (v2), https://arxiv.org/abs/2602.22530. Original paper copyright (c)
    2026 the author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/),
    provided without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
    Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
@@ -16,7 +16,7 @@ public import Papers.arxiv_2602_22530.MinskyAEM
 
 This module constructs the concrete Active Element Machine physical circuit and 15-bit dynamic
 level set decomposition for Minsky's Universal Turing Machine instruction $\eta_3$ from Sections 3,
-4, and 6 of Michael Stephen Fiske, *Dynamic Level Sets* (`arXiv:2602.22530v1`):
+4, and 6 of Michael Stephen Fiske, *Dynamic Level Sets* (`arXiv:2602.22530v2`):
 
 - **Dynamic 14-detector circuit**: `minskyActiveElementOffset`, `minskyDetectorPerm`,
   `minskyActiveElementFires`, and `minskyEta3PhysicalCircuit`.

@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: James Hazelden, Laura Driscoll, Eli
    Shlizerman, Eric Shea-Brown, "The Global Empirical NTK: Self-Referential Bias and
-   Dimensionality of Gradient Descent Learning", arXiv:2605.08746 (v1),
+   Dimensionality of Gradient Descent Learning", arXiv:2605.08746 (v2),
    https://arxiv.org/abs/2605.08746. Original paper copyright (c) 2026 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -22,7 +22,7 @@ public import TauCeti.LinearAlgebra.Matrix.Trace.Partial
 
 This module formalizes the space-time partial-trace reductions, matrix-free probing identities,
 Kronecker-separable bilinear matrix operators, and rank-one temporal bottleneck illustration of
-`arXiv:2605.08746v1` under standard Lean axioms. For continuous linear operators
+`arXiv:2605.08746v2` under standard Lean axioms. For continuous linear operators
 $\Phi : \mathbb{R}^{\kappa \times \nu} \to_L \mathbb{R}^{\kappa \times \nu}$ acting on
 unvectorized temporal-by-spatial state matrices (`Matrix κ ν ℝ` equipped with the real Frobenius
 Hilbert-space inner product from `Papers.arxiv_2605_08746.Defs`), we establish:
@@ -75,7 +75,7 @@ Hilbert-space inner product from `Papers.arxiv_2605_08746.Defs`), we establish:
 
 ## Source correspondence
 
-Corresponds to `main_arxiv.tex` (`arXiv:2605.08746v1`),
+Corresponds to `main_arxiv.tex` (`arXiv:2605.08746v2`),
 Section 4.3, Appendix A.1.3, and Appendix A.4:
 - `\label{eqn:ntkview}` (`main_arxiv.tex:517-523, 825-839, 1144-1151`): `matrixOpRepr`, `ntkTemp`,
   `ntkSpace`, `ntkTemp_mulVec`, `dotProduct_ntkTemp_mulVec`, `ntkSpace_mulVec`,

@@ -20,7 +20,7 @@ import Mathlib.Analysis.SpecialFunctions.Pow.Asymptotics
 # Structural Conditions, Asymptotic Scales, and Warped-Ball Comparison
 
 Formalization of the geometric and analytic remarks on structural conditions, Euclidean scale
-rates, and warped-product profile analysis in `arXiv:2610.24745v1` (*Interior gradient estimates
+rates, and warped-product profile analysis in `arXiv:2610.24745v2` (*Interior gradient estimates
 for mean curvature equations on Riemannian manifolds*, by Weiyang Li and Fanheng Xu), under
 standard Lean axioms.
 
@@ -65,7 +65,7 @@ All declarations live in `Papers.«arxiv-2610.24745»`:
 
 ## Source correspondence
 
-- `mean_curvature_equation.tex` (`arXiv:2610.24745v1`):
+- `mean_curvature_equation.tex` (`arXiv:2610.24745v2`):
   - Remark 1.7 (`\label{rem2}`):
     - Item (1): `principalOp_dist_eq`, `DistanceHessianComparison.laplaceBeltrami_dist_le`.
     - Item (2): `horizBound_zero_of_inner_nonneg`, `euclideanMixedRHS`,

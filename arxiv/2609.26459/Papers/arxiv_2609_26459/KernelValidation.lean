@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Nils Wildt, Wolfgang Nowak, "Fast
    Karhunen-Loève Expansions via FFT-Accelerated Toeplitz Operators", arXiv:2609.26459,
-   https://arxiv.org/abs/2609.26459v1. Original paper copyright (c) 2026 the author(s), licensed
+   https://arxiv.org/abs/2609.26459v2. Original paper copyright (c) 2026 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
    statements and proofs translated and formalized in Lean 4; no endorsement by the original
@@ -51,7 +51,7 @@ theorems for Section 3 of `arXiv:2609.26459`:
   `not_exists_separable_eq_paperNonsepKernel`,
   `TensorGrid.squaredExpKernel_posDef_stationaryCovMatrix`,
   `TensorGrid.mahalanobisGaussianKernel_posDef_stationaryCovMatrix`,
-  `TensorGrid.grid256_1D`, `TensorGrid.grid4096_1D`,
+  `TensorGrid.grid256OneD`, `TensorGrid.grid4096OneD`,
   `TensorGrid.grid32x32`, `TensorGrid.grid20x20`, `TensorGrid.grid2x2`,
   `TensorGrid.paper_table1_grids_posDef`.
 - `relEigenvalueErr`, `maxRelEigenvalueErr`, `normalizedResidualNorm`,
@@ -73,15 +73,14 @@ theorems for Section 3 of `arXiv:2609.26459`:
 
 ## Source correspondence
 
-- `fft_kld.tex` (`arXiv:2609.26459`): Section 3
-  (`\label{sec-results}`, lines 280--328 and lines 421--427).
+- `fft_kld.tex` (`arXiv:2609.26459`): Section 3 (lines 280--328 and lines 421--427).
 
 ## Formalization Notes
 
 None.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2609_26459
 
@@ -94,7 +93,7 @@ section StationaryGaussianKernels
 
 /-- Isotropic squared-exponential covariance kernel `c(h) = exp(-‖h‖₂² / (2 ℓ²))` on `Fin d → ℝ`.
 -/
-noncomputable def squaredExpKernel {d : ℕ} (ℓ : ℝ) (h : Fin d → ℝ) : ℝ :=
+@[expose] noncomputable def squaredExpKernel {d : ℕ} (ℓ : ℝ) (h : Fin d → ℝ) : ℝ :=
   Real.exp (-‖WithLp.toLp 2 h‖ ^ 2 / (2 * ℓ ^ 2))
 
 theorem squaredExpKernel_def {d : ℕ} (ℓ : ℝ) (h : Fin d → ℝ) :
@@ -119,7 +118,7 @@ theorem squaredExpKernel_le_one {d : ℕ} (ℓ : ℝ) (h : Fin d → ℝ) : squa
   exact neg_nonpos.mpr (div_nonneg (sq_nonneg _) (by positivity))
 
 /-- Anisotropic Mahalanobis Gaussian kernel `C(h) = exp(-hᵀ A h)` on `Fin d → ℝ`. -/
-noncomputable def mahalanobisGaussianKernel {d : ℕ} (A : Matrix (Fin d) (Fin d) ℝ)
+@[expose] noncomputable def mahalanobisGaussianKernel {d : ℕ} (A : Matrix (Fin d) (Fin d) ℝ)
     (h : Fin d → ℝ) : ℝ :=
   Real.exp (-dotProduct h (A *ᵥ h))
 
@@ -147,7 +146,7 @@ theorem squaredExpKernel_eq_mahalanobisGaussianKernel {d : ℕ} (ℓ : ℝ) (h :
     dotProduct_smul, smul_eq_mul, hnorm, div_eq_mul_inv, neg_mul, mul_comm]
 
 /-- The coupled `2 × 2` precision matrix `A = [[18, 10], [10, 18]]` from `arXiv:2609.26459`. -/
-def paperNonsepMatrix : Matrix (Fin 2) (Fin 2) ℝ := Matrix.of ![![18, 10], ![10, 18]]
+@[expose] def paperNonsepMatrix : Matrix (Fin 2) (Fin 2) ℝ := Matrix.of ![![18, 10], ![10, 18]]
 
 theorem paperNonsepMatrix_def :
     paperNonsepMatrix = Matrix.of ![![18, 10], ![10, 18]] := rfl
@@ -173,7 +172,7 @@ theorem paperNonsepMatrix_posDef : paperNonsepMatrix.PosDef := by
     · exact add_pos_of_nonneg_of_pos (by positivity) (mul_pos (by norm_num) (sq_pos_of_ne_zero hx1))
 
 /-- The non-separable 2D covariance kernel `C(h) = exp(-hᵀ A h)` from `arXiv:2609.26459`. -/
-noncomputable def paperNonsepKernel : (Fin 2 → ℝ) → ℝ :=
+@[expose] noncomputable def paperNonsepKernel : (Fin 2 → ℝ) → ℝ :=
   mahalanobisGaussianKernel paperNonsepMatrix
 
 theorem paperNonsepKernel_def (h : Fin 2 → ℝ) :
@@ -300,44 +299,44 @@ theorem mahalanobisGaussianKernel_posDef_stationaryCovMatrix {d : ℕ} (grid : T
     (isStrictlyPositiveDefiniteSub_mahalanobisGaussianKernel hA)
 
 /-- The `256`-cell 1D tensor grid on `[0, 1]` from Table 1 of `arXiv:2609.26459`. -/
-noncomputable def grid256_1D : TensorGrid 1 :=
+@[expose] noncomputable def grid256OneD : TensorGrid 1 :=
   ⟨![256], fun k ↦ by fin_cases k; norm_num, ![1 / 256], fun k ↦ by fin_cases k; norm_num⟩
 
 /-- The `4096`-cell 1D tensor grid on `[0, 1]` from Table 1 of `arXiv:2609.26459`. -/
-noncomputable def grid4096_1D : TensorGrid 1 :=
+@[expose] noncomputable def grid4096OneD : TensorGrid 1 :=
   ⟨![4096], fun k ↦ by fin_cases k; norm_num, ![1 / 4096], fun k ↦ by fin_cases k; norm_num⟩
 
 /-- The `32 × 32` 2D tensor grid on `[0, 1]^2` (`N = 1024`) from Table 1 of `arXiv:2609.26459`. -/
-noncomputable def grid32x32 : TensorGrid 2 :=
+@[expose] noncomputable def grid32x32 : TensorGrid 2 :=
   ⟨![32, 32], fun k ↦ by fin_cases k <;> norm_num, ![1 / 32, 1 / 32],
     fun k ↦ by fin_cases k <;> norm_num⟩
 
 /-- The `20 × 20` 2D tensor grid on `[0, 1]^2` (`N = 400`) from Table 1 of `arXiv:2609.26459`. -/
-noncomputable def grid20x20 : TensorGrid 2 :=
+@[expose] noncomputable def grid20x20 : TensorGrid 2 :=
   ⟨![20, 20], fun k ↦ by fin_cases k <;> norm_num, ![1 / 20, 1 / 20],
     fun k ↦ by fin_cases k <;> norm_num⟩
 
 /-- The `2 × 2` 2D unit-spacing square tensor grid (`N = 4`). -/
-noncomputable def grid2x2 : TensorGrid 2 :=
+@[expose] noncomputable def grid2x2 : TensorGrid 2 :=
   ⟨![2, 2], fun k ↦ by fin_cases k <;> norm_num, ![1, 1], fun k ↦ by fin_cases k <;> norm_num⟩
 
-@[simp, grind =] theorem grid256_1D_shape (k : Fin 1) : grid256_1D.shape k = 256 := by
+@[simp, grind =] theorem grid256_1D_shape (k : Fin 1) : grid256OneD.shape k = 256 := by
   fin_cases k; rfl
-@[simp, grind =] theorem grid256_1D_spacing (k : Fin 1) : grid256_1D.spacing k = 1 / 256 := by
+@[simp, grind =] theorem grid256_1D_spacing (k : Fin 1) : grid256OneD.spacing k = 1 / 256 := by
   fin_cases k; rfl
-@[simp, grind =] theorem grid256_1D_cellCount : grid256_1D.cellCount = 256 := by
-  simp [cellCount_def, grid256_1D]
-@[simp, grind =] theorem grid256_1D_cellVolume : grid256_1D.cellVolume = 1 / 256 := by
-  simp [cellVolume_def, grid256_1D]
+@[simp, grind =] theorem grid256_1D_cellCount : grid256OneD.cellCount = 256 := by
+  simp [cellCount_def, grid256OneD]
+@[simp, grind =] theorem grid256_1D_cellVolume : grid256OneD.cellVolume = 1 / 256 := by
+  simp [cellVolume_def, grid256OneD]
 
-@[simp, grind =] theorem grid4096_1D_shape (k : Fin 1) : grid4096_1D.shape k = 4096 := by
+@[simp, grind =] theorem grid4096_1D_shape (k : Fin 1) : grid4096OneD.shape k = 4096 := by
   fin_cases k; rfl
-@[simp, grind =] theorem grid4096_1D_spacing (k : Fin 1) : grid4096_1D.spacing k = 1 / 4096 := by
+@[simp, grind =] theorem grid4096_1D_spacing (k : Fin 1) : grid4096OneD.spacing k = 1 / 4096 := by
   fin_cases k; rfl
-@[simp, grind =] theorem grid4096_1D_cellCount : grid4096_1D.cellCount = 4096 := by
-  simp [cellCount_def, grid4096_1D]
-@[simp, grind =] theorem grid4096_1D_cellVolume : grid4096_1D.cellVolume = 1 / 4096 := by
-  simp [cellVolume_def, grid4096_1D]
+@[simp, grind =] theorem grid4096_1D_cellCount : grid4096OneD.cellCount = 4096 := by
+  simp [cellCount_def, grid4096OneD]
+@[simp, grind =] theorem grid4096_1D_cellVolume : grid4096OneD.cellVolume = 1 / 4096 := by
+  simp [cellVolume_def, grid4096OneD]
 
 @[simp, grind =] theorem grid32x32_shape (k : Fin 2) : grid32x32.shape k = 32 := by
   fin_cases k <;> rfl
@@ -370,16 +369,16 @@ noncomputable def grid2x2 : TensorGrid 2 :=
 mask `1728`, circular-cutout mask `1856`, plus the `48 × 48` bounding box) are strictly positive
 definite at `ℓ = 0.05, 0.2, 0.15` and `paperNonsepKernel`. -/
 theorem paper_table1_grids_posDef :
-    (grid256_1D.stationaryCovMatrix (squaredExpKernel 0.05)).PosDef ∧
-      (grid4096_1D.stationaryCovMatrix (squaredExpKernel 0.05)).PosDef ∧
+    (grid256OneD.stationaryCovMatrix (squaredExpKernel 0.05)).PosDef ∧
+      (grid4096OneD.stationaryCovMatrix (squaredExpKernel 0.05)).PosDef ∧
       (grid32x32.stationaryCovMatrix (squaredExpKernel 0.2)).PosDef ∧
       (grid8x8x8.stationaryCovMatrix (squaredExpKernel 0.2)).PosDef ∧
       (grid20x20.stationaryCovMatrix paperNonsepKernel).PosDef ∧
       (grid48x48.maskedCovMatrix lShapeMask (squaredExpKernel 0.15)).PosDef ∧
       (grid48x48.maskedCovMatrix circularCutoutMask (squaredExpKernel 0.15)).PosDef ∧
       (grid48x48.stationaryCovMatrix (squaredExpKernel 0.15)).PosDef :=
-  ⟨squaredExpKernel_posDef_stationaryCovMatrix grid256_1D (by norm_num),
-    squaredExpKernel_posDef_stationaryCovMatrix grid4096_1D (by norm_num),
+  ⟨squaredExpKernel_posDef_stationaryCovMatrix grid256OneD (by norm_num),
+    squaredExpKernel_posDef_stationaryCovMatrix grid4096OneD (by norm_num),
     squaredExpKernel_posDef_stationaryCovMatrix grid32x32 (by norm_num),
     squaredExpKernel_posDef_stationaryCovMatrix grid8x8x8 (by norm_num),
     mahalanobisGaussianKernel_posDef_stationaryCovMatrix grid20x20 paperNonsepMatrix_posDef,
@@ -446,7 +445,7 @@ end StrictPositivity
 section ValidationMetrics
 
 /-- Relative eigenvalue error `|λ_approx i - λ_ref i| / λ_ref i` at index `i`. -/
-noncomputable def relEigenvalueErr {I : Type*} (lam_ref lam_approx : I → ℝ) (i : I) : ℝ :=
+@[expose] noncomputable def relEigenvalueErr {I : Type*} (lam_ref lam_approx : I → ℝ) (i : I) : ℝ :=
   |lam_approx i - lam_ref i| / lam_ref i
 
 theorem relEigenvalueErr_def {I : Type*} (lam_ref lam_approx : I → ℝ) (i : I) :
@@ -471,7 +470,7 @@ theorem relEigenvalueErr_eq_zero_iff {I : Type*} (lam_ref lam_approx : I → ℝ
 
 /-- Maximum relative eigenvalue error `max_{i < m} |λ_approx i - λ_ref i| / λ_ref i` over the
 leading `m` modes. -/
-noncomputable def maxRelEigenvalueErr {m : ℕ} (lam_ref lam_approx : Fin m → ℝ) : ℝ :=
+@[expose] noncomputable def maxRelEigenvalueErr {m : ℕ} (lam_ref lam_approx : Fin m → ℝ) : ℝ :=
   sSup (Set.range (relEigenvalueErr lam_ref lam_approx))
 
 theorem maxRelEigenvalueErr_def {m : ℕ} (lam_ref lam_approx : Fin m → ℝ) :
@@ -526,7 +525,7 @@ theorem maxRelEigenvalueErr_eq_zero_iff {m : ℕ} (lam_ref lam_approx : Fin m �
   · rintro rfl; exact maxRelEigenvalueErr_self _
 
 /-- Normalized eigenpair residual norm `‖K v - λ v‖₂ / λ₁` from Table 1 of `arXiv:2609.26459`. -/
-noncomputable def normalizedResidualNorm {I : Type*} [Fintype I] (K : Matrix I I ℝ)
+@[expose] noncomputable def normalizedResidualNorm {I : Type*} [Fintype I] (K : Matrix I I ℝ)
     (lam₁ lam : ℝ) (v : EuclideanSpace ℝ I) : ℝ :=
   ‖WithLp.toLp 2 (K *ᵥ v.ofLp) - lam • v‖ / lam₁
 
@@ -561,6 +560,7 @@ theorem normalizedResidualNorm_eigenvector {I : Type*} [Fintype I] {K : Matrix I
 
 /-- Maximum normalized eigenpair residual norm `max_{k < m} ‖K v_k - λ_k v_k‖₂ / λ₁` matching
 Table 1 (`line 323`) of `arXiv:2609.26459`. -/
+@[expose]
 noncomputable def maxNormalizedResidualNorm {I : Type*} [Fintype I] {m : ℕ} (K : Matrix I I ℝ)
     (lam₁ : ℝ) (lam : Fin m → ℝ) (v : Fin m → EuclideanSpace ℝ I) : ℝ :=
   sSup (Set.range fun k : Fin m ↦ normalizedResidualNorm K lam₁ (lam k) (v k))
@@ -999,6 +999,7 @@ theorem posDef_arnoldiH_of_posDef {I : Type*} [Fintype I] {K : Matrix I I ℝ}
   exact (Matrix.posDef_iff_dotProduct_mulVec.mp hKpd).2 hw_ne
 
 /-- Leading `m ≤ k` sorted Ritz values extracted from a Hermitian `k × k` matrix `H`. -/
+@[expose]
 noncomputable def topRitzValues {k : ℕ} {H : Matrix (Fin k) (Fin k) ℝ} (hH : H.IsHermitian)
     (m : ℕ) (hmk : m ≤ k) : Fin m → ℝ :=
   fun i ↦ hH.eigenvalues₀ ⟨i.1, by rw [Fintype.card_fin]; exact i.2.trans_le hmk⟩
@@ -1014,7 +1015,7 @@ theorem topRitzValues_def {k : ℕ} {H : Matrix (Fin k) (Fin k) ℝ} (hH : H.IsH
       hH.eigenvalues₀ ⟨i.1, by rw [Fintype.card_fin]; exact i.2.trans_le hmk⟩ := rfl
 
 /-- Columns of `topRitzBasisMatrix Q hH m hmk` viewed as `EuclideanSpace ℝ I` vectors. -/
-noncomputable def topRitzVectors {I : Type*} {k : ℕ} (Q : Matrix I (Fin k) ℝ)
+@[expose] noncomputable def topRitzVectors {I : Type*} {k : ℕ} (Q : Matrix I (Fin k) ℝ)
     {H : Matrix (Fin k) (Fin k) ℝ} (hH : H.IsHermitian) (m : ℕ) (hmk : m ≤ k) :
     Fin m → EuclideanSpace ℝ I :=
   fun i ↦ WithLp.toLp 2 (fun p ↦ topRitzBasisMatrix Q hH m hmk p i)
@@ -1033,7 +1034,7 @@ operator `mv` over the leading `m ≤ k` Lanczos Ritz modes (`0 < m`): positive 
 zero `maxRelEigenvalueErr`, orthonormal top-`m` bases `Q₁` and `Q₂`, zero `maxPrincipalAngle`,
 identical `maxNormalizedResidualNorm`, and zero residual on exact breakdown
 `arnoldiSubdiag L_dense v₀ (k - 1) = 0`. -/
-def Table1ExactStepAgreement {I : Type*} [Fintype I] (K : Matrix I I ℝ)
+@[expose] def Table1ExactStepAgreement {I : Type*} [Fintype I] (K : Matrix I I ℝ)
     (mv : (I → ℝ) → (I → ℝ)) (v₀ : EuclideanSpace ℝ I) (k m : ℕ) (hm : 0 < m)
     (hmk : m ≤ k) : Prop :=
   let L₁ := fun v : EuclideanSpace ℝ I ↦ WithLp.toLp 2 (K *ᵥ v.ofLp)
@@ -1052,7 +1053,6 @@ def Table1ExactStepAgreement {I : Type*} [Fintype I] (K : Matrix I I ℝ)
       (arnoldiSubdiag L₁ v₀ (k - 1) = 0 →
         maxNormalizedResidualNorm K (lam₁ ⟨0, hm⟩) lam₂ v₂ = 0)
 
-@[simp]
 theorem table1ExactStepAgreement_iff {I : Type*} [Fintype I] (K : Matrix I I ℝ)
     (mv : (I → ℝ) → (I → ℝ)) (v₀ : EuclideanSpace ℝ I) (k m : ℕ) (hm : 0 < m)
     (hmk : m ≤ k) :
@@ -1077,14 +1077,13 @@ theorem table1ExactStepAgreement_iff {I : Type*} [Fintype I] (K : Matrix I I ℝ
 for every nonzero starting vector `v₀` (`v₀ ≠ 0`) and every step count `k ≥ m` (`hmk`)
 avoiding prior breakdown (`∀ j, j + 1 < k → arnoldiSubdiag L_dense v₀ j ≠ 0`), dense `K`
 and matrix-free `mv` satisfy `Table1ExactStepAgreement K mv v₀ k m hm hmk`. -/
-def Table1ExactAgreement {I : Type*} [Fintype I] (K : Matrix I I ℝ)
+@[expose] def Table1ExactAgreement {I : Type*} [Fintype I] (K : Matrix I I ℝ)
     (mv : (I → ℝ) → (I → ℝ)) (m : ℕ) (hm : 0 < m) : Prop :=
   ∀ (v₀ : EuclideanSpace ℝ I), v₀ ≠ 0 → ∀ (k : ℕ) (hmk : m ≤ k),
     (∀ j, j + 1 < k →
       arnoldiSubdiag (fun v ↦ WithLp.toLp 2 (K *ᵥ v.ofLp)) v₀ j ≠ 0) →
     Table1ExactStepAgreement K mv v₀ k m hm hmk
 
-@[simp]
 theorem table1ExactAgreement_iff {I : Type*} [Fintype I] (K : Matrix I I ℝ)
     (mv : (I → ℝ) → (I → ℝ)) (m : ℕ) (hm : 0 < m) :
     Table1ExactAgreement K mv m hm ↔
@@ -1201,20 +1200,20 @@ theorem masked_bttb_lanczos_table1_validation {d : ℕ} (grid : TensorGrid d)
     (fun v ↦ grid.maskedFFTMatvec_eq_maskedCovMatrix_mulVec Ω hM c v) hv₀ hm hmk hnd
 
 /-- **Table 1 exact-arithmetic validation summary**: on every configuration of Table 1
-(`grid256_1D`, `grid4096_1D`, `grid32x32`, `grid8x8x8`, `grid20x20` with `paperNonsepKernel`,
+(`grid256OneD`, `grid4096OneD`, `grid32x32`, `grid8x8x8`, `grid20x20` with `paperNonsepKernel`,
 `lShapeMask`, and `circularCutoutMask` on `grid48x48`), the covariance matrix is `PosDef` and
 exact-arithmetic BTTB / masked-FFT Lanczos with minimal padding `minPaddedShape` satisfies
 `Table1ExactAgreement` (`0 < lam_dense`, `maxRelEigenvalueErr = 0`, orthonormal Ritz bases,
 `maxPrincipalAngle = 0`, identical `maxNormalizedResidualNorm`, and zero residual upon exact
 breakdown). -/
 theorem paper_table1_exact_arithmetic_validation :
-    ((grid256_1D.stationaryCovMatrix (squaredExpKernel 0.05)).PosDef ∧
-      Table1ExactAgreement (grid256_1D.stationaryCovMatrix (squaredExpKernel 0.05))
-        (grid256_1D.bttbRealMatvec grid256_1D.minPaddedShape (squaredExpKernel 0.05))
+    ((grid256OneD.stationaryCovMatrix (squaredExpKernel 0.05)).PosDef ∧
+      Table1ExactAgreement (grid256OneD.stationaryCovMatrix (squaredExpKernel 0.05))
+        (grid256OneD.bttbRealMatvec grid256OneD.minPaddedShape (squaredExpKernel 0.05))
         15 (by decide)) ∧
-    ((grid4096_1D.stationaryCovMatrix (squaredExpKernel 0.05)).PosDef ∧
-      Table1ExactAgreement (grid4096_1D.stationaryCovMatrix (squaredExpKernel 0.05))
-        (grid4096_1D.bttbRealMatvec grid4096_1D.minPaddedShape (squaredExpKernel 0.05))
+    ((grid4096OneD.stationaryCovMatrix (squaredExpKernel 0.05)).PosDef ∧
+      Table1ExactAgreement (grid4096OneD.stationaryCovMatrix (squaredExpKernel 0.05))
+        (grid4096OneD.bttbRealMatvec grid4096OneD.minPaddedShape (squaredExpKernel 0.05))
         15 (by decide)) ∧
     ((grid32x32.stationaryCovMatrix (squaredExpKernel 0.2)).PosDef ∧
       Table1ExactAgreement (grid32x32.stationaryCovMatrix (squaredExpKernel 0.2))
@@ -1238,10 +1237,11 @@ theorem paper_table1_exact_arithmetic_validation :
         (grid48x48.maskedFFTMatvec circularCutoutMask grid48x48.minPaddedShape
           (squaredExpKernel 0.15)) 6 (by decide)) := by
   refine ⟨⟨paper_table1_grids_posDef.1, fun _ hv₀ _ hmk hnd ↦
-      grid256_1D.bttb_lanczos_table1_validation grid256_1D.two_mul_shape_sub_one_le_minPaddedShape
+      grid256OneD.bttb_lanczos_table1_validation grid256OneD.two_mul_shape_sub_one_le_minPaddedShape
         (squaredExpKernel_neg 0.05) paper_table1_grids_posDef.1 hv₀ (by decide) hmk hnd⟩,
     ⟨paper_table1_grids_posDef.2.1, fun _ hv₀ _ hmk hnd ↦
-      grid4096_1D.bttb_lanczos_table1_validation grid4096_1D.two_mul_shape_sub_one_le_minPaddedShape
+      grid4096OneD.bttb_lanczos_table1_validation
+        grid4096OneD.two_mul_shape_sub_one_le_minPaddedShape
         (squaredExpKernel_neg 0.05) paper_table1_grids_posDef.2.1 hv₀ (by decide) hmk hnd⟩,
     ⟨paper_table1_grids_posDef.2.2.1, fun _ hv₀ _ hmk hnd ↦
       grid32x32.bttb_lanczos_table1_validation grid32x32.two_mul_shape_sub_one_le_minPaddedShape

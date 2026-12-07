@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Mohamed Camil Belhadjoudja, "Backstepping
    Control of First-Order Hyperbolic Equations in Arbitrary Dimensions with Non-Trapping
-   Characteristics", arXiv:2605.25217 (v1), https://arxiv.org/abs/2605.25217. Original paper
+   Characteristics", arXiv:2605.25217 (v3), https://arxiv.org/abs/2605.25217. Original paper
    copyright (c) 2026 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -26,7 +26,7 @@ import Mathlib.MeasureTheory.Integral.IntervalIntegral.FundThmCalculus
 # Closed-Loop Stabilization, Uniqueness, and Well-Posedness (Section 4, Theorem 2)
 
 This module formalizes Theorem 2 of Section 4 of Belhadjoudja
-(`arXiv:2605.25217v1`):
+(`arXiv:2605.25217v3`):
 1. `Papers.arxiv_2605_25217.theorem_2_stabilization_and_uniqueness`: under mere coefficient
    continuity along characteristics (`ContinuityAlongCharacteristics`, Assumption 4),
    any characteristic solution under the backstepping feedback law `backsteppingFeedbackLaw` is
@@ -50,7 +50,7 @@ This module formalizes Theorem 2 of Section 4 of Belhadjoudja
 
 ## Source correspondence
 
-* `Paper_1.tex` (`arXiv:2605.25217v1`):
+* `Paper_1.tex` (`arXiv:2605.25217v3`):
   - Section 4, Theorem 2 (lines 845–854): `leafAbsorbedInitialData`,
     `CompatibleInitialData`, `theorem_2_stabilization_and_uniqueness`, `theorem_2_main`.
 

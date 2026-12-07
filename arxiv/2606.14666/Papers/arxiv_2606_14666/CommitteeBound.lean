@@ -4,7 +4,7 @@ module
    Adapted (AI-generated Lean 4 formalization) from:
    Moses Charikar, Prasanna Ramakrishnan, Kangning Wang,
    "An Exposition of Five Candidates Suffice for a Majority",
-   arXiv:2606.14666 (v1), https://arxiv.org/abs/2606.14666.
+   arXiv:2606.14666 (v2), https://arxiv.org/abs/2606.14666.
    Original paper copyright (c) 2026 Moses Charikar, Prasanna Ramakrishnan, Kangning Wang,
    licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/),
    provided without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
@@ -21,7 +21,7 @@ public import Mathlib.Analysis.MeanInequalitiesPow
 Formalization of the probabilistic committee covering argument, the main five-candidate theorem,
 and the $\Theta((\log k)/k)$ asymptotic growth of the one-shot bound from Moses Charikar,
 Prasanna Ramakrishnan, and Kangning Wang, *An Exposition of Five Candidates Suffice for a Majority*
-(`arXiv:2606.14666v1`, `main.tex`, Section 1 lines 186–188,
+(`arXiv:2606.14666v2`, `main.tex`, Section 1 lines 186–188,
 Section 2 lines 366–380, and Section 3 line 393).
 
 ## Main declarations

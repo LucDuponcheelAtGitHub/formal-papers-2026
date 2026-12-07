@@ -2,8 +2,8 @@ module
 
 /- Source paper attribution (adapted work):
 Adapted (AI-generated Lean 4 formalization) from: Stefan Weltge and Konrad Zyhalko,
-"On the number of finite additive 2-bases", arXiv:2605.19449 (v1),
-https://arxiv.org/abs/2605.19449v1. Original paper copyright (c) 2026 Stefan Weltge and
+"On the number of finite additive 2-bases", arXiv:2605.19449 (v2),
+https://arxiv.org/abs/2605.19449v2. Original paper copyright (c) 2026 Stefan Weltge and
 Konrad Zyhalko, licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/),
 provided without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode,
 Section 5). Modifications: mathematical statements and proofs translated and formalized
@@ -20,7 +20,7 @@ public import Mathlib.Basic.Real.Basic
 This module formalizes the foundational definitions, completion construction, OEIS A066062
 small-value checks, and exact one-step recurrence for finite additive 2-bases from
 Stefan Weltge and Konrad Zyhalko, *On the number of finite additive 2-bases*
-(`arXiv:2605.19449v1`):
+(`arXiv:2605.19449v2`):
 
 1. **Additive 2-bases (`Finset.IsAddTwoBase`) and family $\Gamma(n)$ (`Finset.addTwoBases`)**:
    subsets $X \subseteq \{0, 1, \dots, n\}$ satisfying $\{0, 1, \dots, n\} \subseteq X + X$,
@@ -68,19 +68,19 @@ Stefan Weltge and Konrad Zyhalko, *On the number of finite additive 2-bases*
 
 ## Source correspondence
 
-* Section 1 (`arXiv:2605.19449v1`, lines 33–40): `Finset.IsAddTwoBase`, `Finset.addTwoBases`,
+* Section 1 (`arXiv:2605.19449v2`, lines 33–40): `Finset.IsAddTwoBase`, `Finset.addTwoBases`,
   `Finset.isAddTwoBase_iff_isAddBasisOfOrder_two`, `Finset.addTwoBases_zero`,
   `Finset.card_addTwoBases_zero`, `Finset.card_addTwoBases_one`, `Finset.card_addTwoBases_two`,
   `Finset.card_addTwoBases_three`, `Finset.card_addTwoBases_four`.
-* Section 2, proof of `\label{lemFirstLowerBound}` (`arXiv:2605.19449v1`, lines 101–114):
+* Section 2, proof of `\label{lemFirstLowerBound}` (`arXiv:2605.19449v2`, lines 101–114):
   `Finset.almostAddTwoBases`, `Finset.addTwoBaseCompletion`,
   `Finset.card_addTwoBaseCompletion_sdiff_le`, `Finset.sdiff_sdiff_addTwoBaseCompletion`,
   `Finset.addTwoBaseCompletion_mem_addTwoBases`.
-* Section 2, `\label{lemRecurrence}` (`arXiv:2605.19449v1`, lines 122–140):
+* Section 2, `\label{lemRecurrence}` (`arXiv:2605.19449v2`, lines 122–140):
   `Finset.filter_mem_addTwoBases_succ`, `Finset.filter_notMem_addTwoBases_succ`,
   `Finset.card_addTwoBases_succ`, `Finset.card_addTwoBases_succ_le`,
   `Finset.antitone_card_addTwoBases_div_two_pow`.
-* Section 2, `\label{eqRecurrenceDelta}` and telescoping product (`arXiv:2605.19449v1`,
+* Section 2, `\label{eqRecurrenceDelta}` and telescoping product (`arXiv:2605.19449v2`,
   lines 143–156, 180–182): `Finset.addTwoBasesDelta`, `Finset.one_sub_addTwoBasesDelta`,
   `Finset.card_filter_notMem_addTwoBases_le`, `Finset.card_addTwoBases_succ_real`,
   `Finset.card_addTwoBases_eq_mul_prod_Ico`.

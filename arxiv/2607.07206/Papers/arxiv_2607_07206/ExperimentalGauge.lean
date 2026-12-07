@@ -2,8 +2,8 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Zavier Li, "Causal Optimizer Interaction
-   Calculus: Hidden Geometric Relaxation and Identifiable Interventions", arXiv:2607.07206 (v1),
-   https://arxiv.org/abs/2607.07206v1. Original paper copyright (c) 2026 the author(s), licensed
+   Calculus: Hidden Geometric Relaxation and Identifiable Interventions", arXiv:2607.07206 (v2),
+   https://arxiv.org/abs/2607.07206v2. Original paper copyright (c) 2026 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
    statements and proofs translated and formalized in Lean 4; no endorsement by the original
@@ -27,7 +27,7 @@ import Mathlib.Order.Extension.Linear
 Formalizes experimental gauge geometry, sharp Moore--Penrose quotient stability, exact fixed and
 adaptive intervention complexity, passive impossibility, falsifiable out-of-sample prediction, and
 the unified causal--interventional representation from Section 4 and Appendix A.3--A.6 of Zavier Li
-(`arXiv:2607.07206v1`).
+(`arXiv:2607.07206v2`).
 
 ## Main declarations
 * `Papers.arxiv_2607_07206.piLpEquivProdEuclidean`, `finrank_ker_incidenceObsEuclidean`,

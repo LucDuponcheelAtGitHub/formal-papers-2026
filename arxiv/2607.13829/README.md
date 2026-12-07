@@ -1,5 +1,7 @@
 # The Inversion Number of a Path-Reversed Tournament (`arXiv:2607.13829`)
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 This directory contains a Lean 4 formalization of Yaping Mao, *"The inversion number of a path-reversed tournament: Resolving a conjecture of Belkhechine, Bouaziz, Boudabbous, and Pouzet"*, `arXiv:2607.13829` (`qn_inversion_number_v13.tex`).
 
 ## Formalization Notes
@@ -11,7 +13,7 @@ None; see `## Formalization Notes`.
 - **Title**: *The inversion number of a path-reversed tournament: Resolving a conjecture of Belkhechine, Bouaziz, Boudabbous, and Pouzet*
 - **Author(s)**: Yaping Mao (Academy of Plateau Science and Sustainability and School of Mathematics and Statistics, Qinghai Normal University, Xining, Qinghai 810008, China)
 - **Copyright**: Copyright © 2026 Yaping Mao (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2607.13829 (`arXiv:2607.13829`, `qn_inversion_number_v13.tex`); arXiv math.CO (2026)
+- **Source**: https://arxiv.org/abs/2607.13829 (`arXiv:2607.13829v1`, `qn_inversion_number_v13.tex`); arXiv math.CO (2026)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules (`Papers/arxiv_2607_13829.lean` and `Papers/arxiv_2607_13829/*.lean`) and companion `README.md` is an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.

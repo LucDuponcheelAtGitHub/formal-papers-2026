@@ -1,5 +1,7 @@
 # Identification of Nonlinear Acyclic Networks in Continuous Time from Nonzero Initial Conditions and Full Excitations
 
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Formalization in Lean 4 (`v4.36.0`) of continuous-time identifiability conditions and derivative-based dictionary regression algorithms for nonlinear acyclic networks.
 
 ## Source & Attribution
@@ -7,7 +9,7 @@ Formalization in Lean 4 (`v4.36.0`) of continuous-time identifiability condition
 - **Title**: *Identification of Nonlinear Acyclic Networks in Continuous Time from Nonzero Initial Conditions and Full Excitations*
 - **Authors**: Ramachandran Anantharaman, Renato Vizuete, Julien M. Hendrickx, and Alexandre Mauroy
 - **Copyright**: Copyright © 2026 the author(s), retained under the Creative Commons Attribution 4.0 International license (no separate verbatim copyright line appears in `main.tex`).
-- **Source**: [https://arxiv.org/abs/2603.03943](https://arxiv.org/abs/2603.03943) (`arXiv:2603.03943`; staged source `main.tex`, dated `2026-09-28` in `SOURCE_LICENSE.txt`)
+- **Source**: [https://arxiv.org/abs/2603.03943](https://arxiv.org/abs/2603.03943) (`arXiv:2603.03943v2`; staged source `main.tex`, dated `2026-09-28` in `SOURCE_LICENSE.txt`)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0), [https://creativecommons.org/licenses/by/4.0/](https://creativecommons.org/licenses/by/4.0/) (legal code: [https://creativecommons.org/licenses/by/4.0/legalcode](https://creativecommons.org/licenses/by/4.0/legalcode))
 - **Disclaimer of Warranties**: Both the original preprint and this adaptation are provided as-is without warranties of any kind (see Section 5 of the CC BY 4.0 Legal Code, [https://creativecommons.org/licenses/by/4.0/legalcode](https://creativecommons.org/licenses/by/4.0/legalcode)).
 - **Modifications / Adaptation Notice**: This Lean 4 formalization (`Papers/arxiv_2603_03943.lean`, `Papers/arxiv_2603_03943/*.lean`, and `Papers/arxiv_2603_03943/README.md`) is an AI-generated adapted work that translates and formally proves the mathematical definitions, identifiability theorems, recovery algorithms, and noiseless numerical benchmarks from the source LaTeX preprint in Lean 4. No endorsement by or affiliation with the original authors or copyright holders is implied.

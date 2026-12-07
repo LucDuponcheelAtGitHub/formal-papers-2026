@@ -16,9 +16,9 @@ public import PaperLib.Combinatorics.Digraph.Metric
 # Kernel Dependency Graphs, Classical/Constructive Partition, and Axiom Depth
 
 Formalizes the kernel-level dependency graph, classical/constructive partition, shortest-chain
-axiom distance, depth-bucket stratification, and choice-conditioned axiom depth of Section 2,
-Section 4, and Appendix C.4 of Rodrigo Mendoza-Smith, *Geometric Measurements of the Axiom of
-Choice in Neural Proof Embeddings* (`arXiv:2606.28572v1`).
+axiom distance, depth-bucket stratification, and choice-conditioned axiom depth of Section 1,
+Section 2, Section 3, and Appendix C.2 of Rodrigo Mendoza-Smith, *Geometric Measurements of the
+Axiom of Choice in Neural Proof Embeddings* (`arXiv:2606.28572v1`).
 
 ## Main declarations
 
@@ -46,12 +46,12 @@ Choice in Neural Proof Embeddings* (`arXiv:2606.28572v1`).
 
 ## Source correspondence
 
-- Section 2: `KernelAxiom`, `DependsOn`, `isClassical`, `isConstructive`,
+- Section 1: `KernelAxiom`, `DependsOn`, `isClassical`, `isConstructive`,
   `isAcyclic_of_rank_lt`, `axiomEDist`, `axiomDist`, `exists_isPath_length_eq_axiomDist`,
   `exists_adj_axiomDist_succ`.
-- Section 3: `DepthBucket`, `DepthBucket.classify`,
+- Section 2: `DepthBucket`, `DepthBucket.classify`,
   `DepthBucket.exists_mem_of_two_le`.
-- Section 4 & Appendix C.4: `constructiveSubdigraph`,
+- Section 3 & Appendix C.2: `constructiveSubdigraph`,
   `conditionalAxiomEDist`, `conditionalAxiomDist`, `axiomEDist_le_conditionalAxiomEDist`,
   `conditionalAxiomEDist_eq_axiomEDist`, `conditionalAxiomDist_eq_axiomDist`.
 
@@ -60,7 +60,7 @@ Choice in Neural Proof Embeddings* (`arXiv:2606.28572v1`).
 None.
 -/
 
-@[expose] public section
+public section
 
 open Finset Relation
 
@@ -83,7 +83,7 @@ instance : Fintype KernelAxiom where
 
 /-- Lean's kernel tracks exactly three foundational axioms. -/
 @[simp]
-theorem card_kernelAxiom : Fintype.card KernelAxiom = 3 := rfl
+theorem card_kernelAxiom : Fintype.card KernelAxiom = 3 := by rfl
 
 /-! ### Transitive Dependence, Classical/Constructive Partition, and Acyclicity -/
 
@@ -98,7 +98,7 @@ def DependsOn (D : Digraph V) (u a : V) : Prop :=
 
 /-- Unfolding lemma for `DependsOn`. -/
 lemma dependsOn_def (D : Digraph V) (u a : V) :
-    DependsOn D u a = ReflTransGen D.Adj u a := rfl
+    DependsOn D u a = ReflTransGen D.Adj u a := by rfl
 
 /-- Characterization of `DependsOn` via reflexive-transitive reachability. -/
 @[simp, grind =]
@@ -127,7 +127,7 @@ def isClassical (D : Digraph V) (choiceVertex u : V) : Prop :=
 
 /-- Unfolding lemma for `isClassical`. -/
 lemma isClassical_def (D : Digraph V) (choiceVertex u : V) :
-    isClassical D choiceVertex u = DependsOn D u choiceVertex := rfl
+    isClassical D choiceVertex u = DependsOn D u choiceVertex := by rfl
 
 /-- Characterization of `isClassical`. -/
 @[simp, grind =]
@@ -141,7 +141,7 @@ def isConstructive (D : Digraph V) (choiceVertex u : V) : Prop :=
 
 /-- Unfolding lemma for `isConstructive`. -/
 lemma isConstructive_def (D : Digraph V) (choiceVertex u : V) :
-    isConstructive D choiceVertex u = ¬ DependsOn D u choiceVertex := rfl
+    isConstructive D choiceVertex u = ¬ DependsOn D u choiceVertex := by rfl
 
 /-- Characterization of `isConstructive`. -/
 @[simp, grind =]
@@ -196,12 +196,12 @@ noncomputable def axiomEDist (D : Digraph V) (a u : V) : ℕ∞ :=
 
 /-- Unfolding lemma for `axiomEDist`. -/
 lemma axiomEDist_def (D : Digraph V) (a u : V) :
-    axiomEDist D a u = D.edist u a := rfl
+    axiomEDist D a u = D.edist u a := by rfl
 
 /-- Evaluation of `axiomEDist` in terms of `Digraph.edist`. -/
 @[simp, grind =]
 theorem axiomEDist_apply (D : Digraph V) (a u : V) :
-    axiomEDist D a u = D.edist u a := rfl
+    axiomEDist D a u = D.edist u a := by rfl
 
 /-- Finite shortest dependency-chain distance from declaration `u` to target axiom `a` in `D`
 (totalized to `0` when `a` is not reachable from `u`). -/
@@ -210,12 +210,12 @@ noncomputable def axiomDist (D : Digraph V) (a u : V) : ℕ :=
 
 /-- Unfolding lemma for `axiomDist`. -/
 lemma axiomDist_def (D : Digraph V) (a u : V) :
-    axiomDist D a u = D.dist u a := rfl
+    axiomDist D a u = D.dist u a := by rfl
 
 /-- Evaluation of `axiomDist` in terms of `Digraph.dist`. -/
 @[simp, grind =]
 theorem axiomDist_apply (D : Digraph V) (a u : V) :
-    axiomDist D a u = D.dist u a := rfl
+    axiomDist D a u = D.dist u a := by rfl
 
 /-- The distance from an axiom `a` to itself is `0`. -/
 theorem axiomDist_self (D : Digraph V) (a : V) : axiomDist D a a = 0 := by
@@ -342,7 +342,7 @@ lemma mem_def (b : DepthBucket) (d : ℕ) :
       | .depth4 => d = 4
       | .depth5_6 => d = 5 ∨ d = 6
       | .depth7_8 => d = 7 ∨ d = 8
-      | .depth9Plus => 9 ≤ d := rfl
+      | .depth9Plus => 9 ≤ d := by rfl
 
 /-- Assigns a depth `d : ℕ` to its `DepthBucket` when `2 ≤ d`, or `none` for `d < 2`. -/
 def classify (d : ℕ) : Option DepthBucket :=
@@ -395,7 +395,7 @@ def constructiveSubdigraph (D : Digraph V) (choiceVertex : V) :
 /-- Unfolding lemma for `constructiveSubdigraph`. -/
 lemma constructiveSubdigraph_def (D : Digraph V) (choiceVertex : V) :
     constructiveSubdigraph D choiceVertex =
-      D.induce {u : V | isConstructive D choiceVertex u} := rfl
+      D.induce {u : V | isConstructive D choiceVertex u} := by rfl
 
 /-- Adjacency in `constructiveSubdigraph D choiceVertex` coincides with adjacency in `D`. -/
 @[simp, grind =]
@@ -422,7 +422,7 @@ lemma conditionalAxiomEDist_def (D : Digraph V) (choiceVertex targetAxiom : V)
     (u : {v : V // isConstructive D choiceVertex v})
     (htarget : isConstructive D choiceVertex targetAxiom) :
     conditionalAxiomEDist D choiceVertex targetAxiom u htarget =
-      (constructiveSubdigraph D choiceVertex).edist u ⟨targetAxiom, htarget⟩ := rfl
+      (constructiveSubdigraph D choiceVertex).edist u ⟨targetAxiom, htarget⟩ := by rfl
 
 /-- Finite shortest dependency-chain distance from a constructive declaration `u` to a constructive
 axiom `targetAxiom` along paths restricted to `choice`-unreached declarations. -/
@@ -436,7 +436,7 @@ lemma conditionalAxiomDist_def (D : Digraph V) (choiceVertex targetAxiom : V)
     (u : {v : V // isConstructive D choiceVertex v})
     (htarget : isConstructive D choiceVertex targetAxiom) :
     conditionalAxiomDist D choiceVertex targetAxiom u htarget =
-      (constructiveSubdigraph D choiceVertex).dist u ⟨targetAxiom, htarget⟩ := rfl
+      (constructiveSubdigraph D choiceVertex).dist u ⟨targetAxiom, htarget⟩ := by rfl
 
 /-- Unconditioned extended axiom distance is bounded above by the choice-conditioned extended axiom
 distance. -/

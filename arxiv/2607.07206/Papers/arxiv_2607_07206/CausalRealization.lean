@@ -2,8 +2,8 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Zavier Li, "Causal Optimizer Interaction
-   Calculus: Hidden Geometric Relaxation and Identifiable Interventions", arXiv:2607.07206 (v1),
-   https://arxiv.org/abs/2607.07206v1. Original paper copyright (c) 2026 the author(s), licensed
+   Calculus: Hidden Geometric Relaxation and Identifiable Interventions", arXiv:2607.07206 (v2),
+   https://arxiv.org/abs/2607.07206v2. Original paper copyright (c) 2026 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
    statements and proofs translated and formalized in Lean 4; no endorsement by the original
@@ -20,7 +20,7 @@ public import Papers.arxiv_2607_07206.Defs
 
 This module formalizes the minimal causal state representation and incidence-algebra completeness
 from Section 4 and Appendix A.1--A.2 of Zavier Li, *Causal Optimizer Interaction Calculus: Hidden
-Geometric Relaxation and Identifiable Interventions* (`arXiv:2607.07206v1`).
+Geometric Relaxation and Identifiable Interventions* (`arXiv:2607.07206v2`).
 
 ## Main declarations
 * `Papers.arxiv_2607_07206.protocolStepLaw`, `CausalStepLaw.historyRealization`

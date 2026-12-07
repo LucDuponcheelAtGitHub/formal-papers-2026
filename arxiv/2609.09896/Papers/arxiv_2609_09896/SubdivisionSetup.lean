@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Vidya S, Prasanna Poojary, Bilal Ahmad
    Rather, Vadiraja Bhatta G R, "Metric Bases of Barycentric and Matching Subdivisions of
-   Zero-Divisor Graphs", arXiv:2609.09896 (v3), https://arxiv.org/abs/2609.09896v3. Original
+   Zero-Divisor Graphs", arXiv:2609.09896 (v1), https://arxiv.org/abs/2609.09896v1. Original
    paper copyright (c) 2026 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -20,7 +20,7 @@ import Mathlib.Logic.Equiv.Fintype
 # Edge-Subdivision Partitions, Twin Classes, and Isolation Setup on $\Gamma(\mathbb{Z}_{pq})$
 
 Develops the row-partition, twin-class, and invisible-vertex setup for Section 3 of *Metric Bases
-of Barycentric and Matching Subdivisions of Zero-Divisor Graphs* (`arXiv:2609.09896v3`) under
+of Barycentric and Matching Subdivisions of Zero-Divisor Graphs* (`arXiv:2609.09896v1`) under
 standard Lean axioms:
 1. Bipartite row-partition counts (`rowEdges`, `rowSubdivCount`, `nullRowCount`, `uniqueRowCount`,
    `goodRowCount`), original/free vertex finsets (`leftVerts`, `rightVerts`, `freeLeftVerts`,
@@ -33,7 +33,7 @@ standard Lean axioms:
 
 ## Source correspondence
 * `zero_divisor_subdivision_metric_dimension_v3.tex`
-  (`arXiv:2609.09896v3`, Section 3, L329–427).
+  (`arXiv:2609.09896v1`, Section 3, L329–427).
 -/
 
 public section

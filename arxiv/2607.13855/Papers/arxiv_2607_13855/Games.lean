@@ -19,14 +19,14 @@ public import Papers.arxiv_2607_13855.Arena
 Formalization of justified moves, plays, winning strategies, monotonicity of winning strategies,
 and the stalling counterexample to the literal finite-maximal-only strategy condition, following
 Section 3 and Appendix A of Waddington, Gheorghiu, and Pym (*Inferentialist Game Semantics*,
-`arXiv:2607.13855v1`).
+`arXiv:2607.13855v2`).
 
 All results are proved under standard Lean axioms over an arbitrary universe-polymorphic atom
 carrier `At : Type u`.
 
 ## Source correspondence
 
-- `arxiv__2_.tex` (`arXiv:2607.13855v1`):
+- `arxiv__2_.tex` (`arXiv:2607.13855v2`):
   - Definition 8 (`\label{def:move}`, lines 376–382): `Player`, `MoveKind`, `MoveDatum`, `Move`,
     `Move.label`.
   - Definition 9 (`\label{def:play}`, lines 396–419): `Step`, `IsLegalStep`, `IsPlay`

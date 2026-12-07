@@ -1,5 +1,7 @@
 # `arXiv:2608.07203` — Embedding Modal Logics into Logics of Bunched Implications
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 ## Formalization Notes
 
 All references below are to the compiled text of `main_archive_version.tex` (`arXiv:2608.07203v1`, lines 1–1468). Every mathematical discrepancy below is accompanied by compiling Lean refutations and amended theorems inside `namespace Papers.arxiv_2608_07203`, summarized by `compiled_errata_counterexamples_summary` in [ErrataCounterexamples.lean](Papers/arxiv_2608_07203/ErrataCounterexamples.lean).

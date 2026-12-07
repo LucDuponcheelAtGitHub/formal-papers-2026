@@ -1,6 +1,8 @@
-# Building Codes with Transversal CCZ Using Projective Geometry and SAT Solvers (`arXiv:2610.09341v1`)
+# Building Codes with Transversal CCZ Using Projective Geometry and SAT Solvers (`arXiv:2610.09341v2`)
 
-Lean 4 formalization of **Bohan Lu and Kenneth R. Brown**, *"Building codes with transversal CCZ using projective geometry and SAT solvers"* (`arXiv:2610.09341v1`), built on `Mathlib`, `TauCeti`, and `PaperLib`.
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
+Lean 4 formalization of **Bohan Lu and Kenneth R. Brown**, *"Building codes with transversal CCZ using projective geometry and SAT solvers"* (`arXiv:2610.09341v2`), built on `Mathlib`, `TauCeti`, and `PaperLib`.
 
 ## Formalization Notes
 
@@ -11,7 +13,7 @@ None.
 - **Title**: *Building codes with transversal CCZ using projective geometry and SAT solvers*
 - **Author(s)**: Bohan Lu, Kenneth R. Brown
 - **Copyright**: Copyright © 2026 Bohan Lu, Kenneth R. Brown (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2610.09341 (`arXiv:2610.09341v1`); arXiv quant-ph (2026)
+- **Source**: https://arxiv.org/abs/2610.09341 (`arXiv:2610.09341v2`); arXiv quant-ph (2026)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` is an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
@@ -19,7 +21,7 @@ None.
 ## Scope
 
 - **Pure-algebraic proof of Proposition 4.3 & Theorem 4.5 (`n ≥ 39`)**: Rather than relying on external Reed–Muller normal-form weight tables (`RM(3, 7)` weights `< 40`), graph-isomorphism reduction (`nauty`), or SAT solver runs in Appendix D.4, this formalization derives `16 ≤ d_X` directly for multiplicity-free CH codes (`sixteen_le_xDist_of_satisfiesCH`), deduces `32 ≤ n` and `6 ≤ s` from the coset first moment (`thirty_two_le_card_of_isProjective`, `six_le_xStabRank_of_satisfiesCH`), proves the exact projective second-moment inequality `n^2 - 65 n + 1024 ≥ 0` on the `1`-augmented code (`thirty_nine_le_card_of_isProjective_of_even`), and eliminates odd lengths `≤ 38` via `translatedSupport` (`thirty_nine_le_card_of_isProjective`), establishing `39 ≤ n` unconditionally (`thirty_nine_le_card_of_satisfiesCH`, `thirty_nine_le_card_of_cssCode_of_satisfiesCH`). All intermediate structural tools of Section 4.1–4.2 and Appendix D.1–D.3 (`Theorem 4.1`, `Lemma 4.2`, `Lemma D.1`, `Lemma D.2`, `Corollary D.3`, `Lemma D.4`, `Lemma 4.4`, `Corollary D.5`, and `dim V_P = 15` at `s = 5`) are also formalized in full.
-- **Example 3.7 (`[[47, 3, 3]]` non-native CH obstruction)**: `arXiv:2610.09341v1` cites Jacinto et al. (`[jacintoCompactFactories2026]`) in Example 3.7 without printing its `9 × 47` generator matrix in the source TeX. In `Q48And47Examples.lean`, we construct and verify an explicit projective `s = 6` `[[47, 3, 3]]` CH witness (`p47Pts`, `s47Matrix`, `k47Matrix`, `q47CSSCode`) on the affine-4-flat complement `{v ∈ 𝔽₂⁶ \ {0} | ¬(v₀ = 1 ∧ v₁ = 1)}` with `d_X = 16` and `d_Z = 3`, prove a 15-term linear inconsistency certificate over `ZMod 4` (`not_exists_zmod4_solution_q47`) ruling out both `AdmitsTTdagCCZ` and every single-qubit diagonal Clifford correction, and certify existence of a `CZ`-assisted diagonal Clifford correction via Theorem 3.3.
+- **Example 3.7 (`[[47, 3, 3]]` non-native CH obstruction)**: `arXiv:2610.09341v2` cites Jacinto et al. (`[jacintoCompactFactories2026]`) in Example 3.7 without printing its `9 × 47` generator matrix in the source TeX. In `Q48And47Examples.lean`, we construct and verify an explicit projective `s = 6` `[[47, 3, 3]]` CH witness (`p47Pts`, `s47Matrix`, `k47Matrix`, `q47CSSCode`) on the affine-4-flat complement `{v ∈ 𝔽₂⁶ \ {0} | ¬(v₀ = 1 ∧ v₁ = 1)}` with `d_X = 16` and `d_Z = 3`, prove a 15-term linear inconsistency certificate over `ZMod 4` (`not_exists_zmod4_solution_q47`) ruling out both `AdmitsTTdagCCZ` and every single-qubit diagonal Clifford correction, and certify existence of a `CZ`-assisted diagonal Clifford correction via Theorem 3.3.
 - **Experimental search counts and external bounds**: The general subspace-complement family `subspaceComplementBlockMatrix p q` and block criterion (`Corollary 2.4`, `Proposition 3.8`) are formalized generically for all `p, q`, and the `(p, q) = (4, 2)` code `Q_{48}` is completely formalized. Empirical search lower bounds for `7 ≤ p + q ≤ 9` in Table 3, the external concurrent exclusion of `39 ≤ n ≤ 46` by Wills, Jain, and Singh (2026) cited in Table 4, and the open discussion in Section 5 are not formalized as standalone claims.
 
 ## Module Architecture
@@ -44,7 +46,7 @@ None.
 
 ## Paper-to-Lean Coverage
 
-| Source item (`arXiv:2610.09341v1`) | File & line | Lean declaration(s) | Module |
+| Source item (`arXiv:2610.09341v2`) | File & line | Lean declaration(s) | Module |
 |:--- |:--- |:--- |:--- |
 | CSS codes & logical states | `expedited_introduction.tex:28` (Section 1) | `NestedCSSCode`, `cosetLogicalKet` | `NestedCSSCode`, `Defs` |
 | Table 1 (Nine CH conditions K1–S3) | `expedited_introduction.tex:107` (Table 1) | `SatisfiesCHK`, `SatisfiesCHKS`, `SatisfiesCHS`, `SatisfiesCH` | `Defs` |

@@ -1,5 +1,7 @@
 # Definability via the Tilting Correspondence (`arXiv:2605.23466v1`)
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of *Arithmetic Definability of Henselian Valuations: Definability via the
 tilting correspondence* (`arXiv:2605.23466v1`) by Gessica Alecci, Ihsane Hadeg, Franziska Jahnke,
 Margarete Ketelsen, and Isabella Negrini.

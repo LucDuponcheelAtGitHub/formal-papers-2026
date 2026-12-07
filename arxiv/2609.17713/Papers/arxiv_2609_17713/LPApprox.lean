@@ -16,6 +16,7 @@ public import Papers.arxiv_2609_17713.Structure
 public import Papers.arxiv_2609_17713.LPRounding
 public import Mathlib.Order.Filter.AtTopBot.Defs
 public import Mathlib.Topology.Order.Basic
+public import CslibFrontier.Foundations.Analysis.Asymptotics.CostBound
 
 import Mathlib.Algebra.BigOperators.Fin
 import Mathlib.Topology.MetricSpace.Pseudo.Defs
@@ -28,22 +29,22 @@ import Mathlib.Tactic.Ring
 /-!
 # Linear-Time $1/3$-Approximation Algorithm, Tightness, and Bounds
 
-Formalizes Section 3 (Part B) of Ciccarelli and Furini (`arXiv:2609.17713v1`), lines 431–651:
+Formalizes Section 3 (Part B) of Ciccarelli and Furini (`arXiv:2609.17713v1`),
+`manuscript.tex:431-651`:
 
-- `\label{alg:round}`: `ColoredKnapsack.lpRound` (Algorithm 3.1, $\textsc{LP-Round}$).
-- `\label{thm:third}`, `\label{eq:fractionalbalance}`:
+- Algorithm 3.1 (`manuscript.tex:431-449`, $\textsc{LP-Round}$): `ColoredKnapsack.lpRound`.
+- Theorem 3.1 (`manuscript.tex:451-566`):
   `ColoredKnapsack.lpRound_isFeasible`, `ColoredKnapsack.lpRound_profit_ge_third_lpObj`,
   `ColoredKnapsack.lpRound_profit_ge_third_opt`, `ColoredKnapsack.lpRoundPostOps`,
-  `ColoredKnapsack.lpRound_postOps_le` (Theorem 3.1).
-- `\label{eq:bounds}`: `ColoredKnapsack.lpLowerBound`, `ColoredKnapsack.lpUpperBound`,
-  `ColoredKnapsack.pMax_le_lpLowerBound`, `ColoredKnapsack.lpLowerBound_le_opt`,
-  `ColoredKnapsack.opt_le_lpUpperBound`.
-- `\label{cor:roundtight}`,
-  `\label{eq:tight-color-bound}`: `tightnessInstance`, `tightnessLPStar`,
-  `tightnessLPStar_isOptimal_basic`, `tightness_lpRound_profit`, `tightness_opt_eq`,
-  `tightness_ratio_tendsto`, `worstCasePerformanceRatio`,
-  `lpRound_worstCasePerformanceRatio_eq_third` (Corollary 3.2).
-- Running example LP trace (lines 633–641): `runningExampleLPStar`,
+  `ColoredKnapsack.lpRound_postOps_le`, `ColoredKnapsack.lpRoundPostOps_costIsBigO`.
+- Eq. (3.6) (`manuscript.tex:646-649`): `ColoredKnapsack.lpLowerBound`,
+  `ColoredKnapsack.lpUpperBound`, `ColoredKnapsack.pMax_le_lpLowerBound`,
+  `ColoredKnapsack.lpLowerBound_le_opt`, `ColoredKnapsack.opt_le_lpUpperBound`.
+- Corollary 3.2 (`manuscript.tex:568-631`), Eq. (3.5) (`manuscript.tex:606-611`):
+  `tightnessInstance`, `tightnessLPStar`, `tightnessLPStar_isOptimal_basic`,
+  `tightness_lpRound_profit`, `tightness_opt_eq`, `tightness_ratio_tendsto`,
+  `worstCasePerformanceRatio`, `lpRound_worstCasePerformanceRatio_eq_third`.
+- Running example LP trace (`manuscript.tex:633-641`): `runningExampleLPStar`,
   `runningExampleLPStar_isOptimal_basic`, `runningExample_lpRound`.
 
 ## Formalization Notes
@@ -51,9 +52,20 @@ Formalizes Section 3 (Part B) of Ciccarelli and Furini (`arXiv:2609.17713v1`), l
 None.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2609_17713
+
+/-- Input bundle for the post-LP rounding step of Algorithm 3.1. -/
+structure LPRoundInput where
+  /-- Number of items $n$. -/
+  n : ℕ
+  /-- Number of colors $m$. -/
+  m : ℕ
+  /-- Colored knapsack instance. -/
+  inst : ColoredKnapsack n m
+  /-- LP solution vector $x \in \mathbb{R}^n$. -/
+  x : Fin n → ℝ
 
 open Finset
 
@@ -78,7 +90,7 @@ private lemma dominantClass_nonempty_of_not_isColorFeasible {S₀ : Finset (Fin 
 /-- Rounded-down and repaired candidate set $S_{\mathrm{rep}}$ in Algorithm 3.1: starting from
 $S_0 = \{i \in \mathcal{I} : x_i = 1\}$, if $S_0$ violates color feasibility then a minimum-profit
 item $j \in S_0 \cap \mathcal{I}_c$ of a dominant color $c$ of $S_0$ is removed. -/
-noncomputable def lpRoundRep (x : Fin n → ℝ) : Finset (Fin n) := by
+@[expose] noncomputable def lpRoundRep (x : Fin n → ℝ) : Finset (Fin n) := by
   classical
   let S₀ : Finset (Fin n) := Finset.univ.filter fun i ↦ x i = 1
   exact
@@ -98,18 +110,18 @@ noncomputable def lpRoundRep (x : Fin n → ℝ) : Finset (Fin n) := by
         Classical.choose (Finset.exists_min_image (S₀ ∩ I.colorClass c) I.profit hcol_ne)
       S₀.erase j
 
-private lemma lpRoundRep_subset (x : Fin n → ℝ) :
+theorem lpRoundRep_subset (x : Fin n → ℝ) :
     I.lpRoundRep x ⊆ Finset.univ.filter fun i ↦ x i = 1 := by
   classical
   dsimp [lpRoundRep]; split_ifs <;> [exact Finset.Subset.rfl; exact Finset.erase_subset _ _]
 
-private lemma lpRoundRep_eq_of_isColorFeasible {x : Fin n → ℝ}
+theorem lpRoundRep_eq_of_isColorFeasible {x : Fin n → ℝ}
     (hcf : I.IsColorFeasible (Finset.univ.filter fun i ↦ x i = 1)) :
     I.lpRoundRep x = Finset.univ.filter fun i ↦ x i = 1 := by
   classical
   dsimp [lpRoundRep]; split_ifs; rfl
 
-private lemma exists_erase_of_not_isColorFeasible {x : Fin n → ℝ}
+theorem exists_erase_of_not_isColorFeasible {x : Fin n → ℝ}
     (hncf : ¬ I.IsColorFeasible (Finset.univ.filter fun i ↦ x i = 1)) :
     ∃ (c : Fin m) (j : Fin n),
       I.IsDominantColor (Finset.univ.filter fun i ↦ x i = 1) c ∧
@@ -131,7 +143,7 @@ private lemma exists_erase_of_not_isColorFeasible {x : Fin n → ℝ}
 $S_0 = \{i \in \mathcal{I} : x_i = 1\}$, removes a minimum-profit item of a dominant color if
 $S_0$ violates color feasibility, and returns the more profitable of the resulting set and a
 maximum-profit singleton $\{r\}$ (when $n > 0$). -/
-noncomputable def lpRound (x : Fin n → ℝ) : Finset (Fin n) := by
+@[expose] noncomputable def lpRound (x : Fin n → ℝ) : Finset (Fin n) := by
   classical
   let S_rep : Finset (Fin n) := I.lpRoundRep x
   exact
@@ -234,7 +246,7 @@ private lemma frac_sdiff_sum_lt_two {x : Fin n → ℝ} (hx : I.IsBasicLPFeasibl
       exact_mod_cast le_trans (Finset.card_le_card Finset.sdiff_subset) hx.fractional_card_le_two
     simp only [Finset.sum_const, nsmul_eq_mul, mul_one] at hlt; linarith
 
-private lemma roundSet_tight_of_not_isColorFeasible {x : Fin n → ℝ} (hx : I.IsBasicLPFeasible x)
+theorem roundSet_tight_of_not_isColorFeasible {x : Fin n → ℝ} (hx : I.IsBasicLPFeasible x)
     {c : Fin m} (hncf : ¬ I.IsColorFeasible (Finset.univ.filter fun i ↦ x i = 1))
     (hdom : I.IsDominantColor (Finset.univ.filter fun i ↦ x i = 1) c) :
     I.colorCount (Finset.univ.filter fun i ↦ x i = 1) c =
@@ -481,11 +493,18 @@ theorem lpRound_profit_ge_third_opt {x : Fin n → ℝ}
 $S_0$, tallying color counts over $S_0$, scanning $S_0$ to find and remove a minimum-profit
 dominant-color item when $S_0$ is color-infeasible, and evaluating $p(S_{\mathrm{rep}})$ against
 $p_r$. -/
-noncomputable def lpRoundPostOps (x : Fin n → ℝ) : ℕ := by
+@[expose] noncomputable def lpRoundPostOps (x : Fin n → ℝ) : ℕ := by
   classical
   let S₀ : Finset (Fin n) := Finset.univ.filter fun i ↦ x i = 1
   exact 2 * n + S₀.card + (if I.IsColorFeasible S₀ then 0 else S₀.card + 1) +
     ((I.lpRoundRep x).card + 1)
+
+theorem lpRoundPostOps_def (x : Fin n → ℝ) :
+    I.lpRoundPostOps x = by
+      classical
+      let S₀ : Finset (Fin n) := Finset.univ.filter fun i ↦ x i = 1
+      exact 2 * n + S₀.card + (if I.IsColorFeasible S₀ then 0 else S₀.card + 1) +
+        ((I.lpRoundRep x).card + 1) := rfl
 
 /-- Theorem 3.1 ($O(n)$ post-LP complexity): the post-LP rounding and repair steps execute at most
 $5n + 4$ elementary operations. -/
@@ -498,17 +517,31 @@ theorem lpRound_postOps_le (x : Fin n → ℝ) : I.lpRoundPostOps x ≤ 5 * n + 
     le_trans (Finset.card_le_card (lpRoundRep_subset I x)) hS₀_le
   split_ifs <;> omega
 
+/-- Theorem 3.1 ($O(n)$ post-LP complexity): the post-LP rounding and repair operation count is
+`Cslib.CostIsBigO` in $n$ along `Filter.atTop`. -/
+theorem lpRoundPostOps_costIsBigO :
+    Cslib.CostIsBigO Filter.atTop (fun n : ℕ ↦ (n : ℝ))
+      (fun inp : LPRoundInput ↦ inp.n)
+      (fun inp ↦ inp.inst.lpRoundPostOps inp.x) :=
+  Cslib.CostIsBigO.of_le_add_mul 4 5 fun inp ↦
+    (inp.inst.lpRound_postOps_le inp.x).trans_eq (Nat.add_comm _ _)
+
 /-! ### Lower and Upper Bounds on $\mathrm{OPT}$ -/
 
 /-- Lower bound $\mathrm{LB} = p(\hat{S})$ returned by $\textsc{LP-Round}$ on an optimal basic
 solution to $\mathrm{LP_{Col}}$. -/
-noncomputable def lpLowerBound : ℤ :=
+@[expose] noncomputable def lpLowerBound : ℤ :=
   I.totalProfit (I.lpRound (Classical.choose I.exists_optimal_basic_lp))
 
-/-- Upper bound $\mathrm{UB} = 3 \cdot \mathrm{LB}$. -/
-noncomputable def lpUpperBound : ℤ := 3 * I.lpLowerBound
+theorem lpLowerBound_def :
+    I.lpLowerBound =
+      I.totalProfit (I.lpRound (Classical.choose I.exists_optimal_basic_lp)) := rfl
 
-theorem lpUpperBound_eq : I.lpUpperBound = 3 * I.lpLowerBound := rfl
+/-- Upper bound $\mathrm{UB} = 3 \cdot \mathrm{LB}$. -/
+@[expose] noncomputable def lpUpperBound : ℤ := 3 * I.lpLowerBound
+
+theorem lpUpperBound_eq : I.lpUpperBound = 3 * I.lpLowerBound := by
+  unfold lpUpperBound; rfl
 
 /-- First inequality of: $p_{\max} \le \mathrm{LB}$. -/
 theorem pMax_le_lpLowerBound [NeZero n] : I.pMax ≤ I.lpLowerBound := I.pMax_le_lpRound_profit _
@@ -535,7 +568,7 @@ theorem opt_le_lpUpperBound : I.opt ≤ I.lpUpperBound := by
 /-- The 4-item, 2-color tightness family of Corollary 3.2 for integer
 $\ell \ge 2$: $b = 3\ell$, $w = (1, \ell, \ell - 1, 2\ell)$, $p = (\ell, \ell, \ell - 1, \ell)$,
 and $\kappa = (0, 0, 0, 1)$. -/
-def tightnessInstance (ℓ : ℕ) (hℓ : 2 ≤ ℓ) : ColoredKnapsack 4 2 where
+@[expose] def tightnessInstance (ℓ : ℕ) (hℓ : 2 ≤ ℓ) : ColoredKnapsack 4 2 where
   capacity := 3 * (ℓ : ℤ)
   weight := ![1, (ℓ : ℤ), (ℓ : ℤ) - 1, 2 * (ℓ : ℤ)]
   profit := ![(ℓ : ℤ), (ℓ : ℤ), (ℓ : ℤ) - 1, (ℓ : ℤ)]
@@ -549,7 +582,7 @@ lemma tightnessInstance_weight_le_capacity (ℓ : ℕ) (hℓ : 2 ≤ ℓ) (i : F
 
 /-- Optimal basic LP solution $x^\ast = (1, t, 0, t)$ with $t = 1 - \frac{1}{3\ell}$ for
 `tightnessInstance ℓ hℓ`. -/
-noncomputable def tightnessLPStar (ℓ : ℕ) : Fin 4 → ℝ :=
+@[expose] noncomputable def tightnessLPStar (ℓ : ℕ) : Fin 4 → ℝ :=
   ![1, 1 - 1 / (3 * (ℓ : ℝ)), 0, 1 - 1 / (3 * (ℓ : ℝ))]
 
 private lemma tightnessInstance_lpWeight (ℓ : ℕ) (hℓ : 2 ≤ ℓ) (y : Fin 4 → ℝ) :
@@ -760,16 +793,26 @@ theorem tightness_ratio_tendsto :
 /-- Absolute worst-case performance ratio $R_{\mathcal{A}} = \inf_{I} \{ \mathcal{A}(I) /
 \mathrm{OPT}(I) \}$ over all $\mathrm{ColKP}$ instances $I$ with
 $w_i \le b$ and $\mathrm{OPT}(I) > 0$. -/
-noncomputable def worstCasePerformanceRatio
+@[expose] noncomputable def worstCasePerformanceRatio
     (alg : ∀ {n m : ℕ}, ColoredKnapsack n m → Finset (Fin n)) : ℝ :=
   sInf {r : ℝ | ∃ (n m : ℕ) (I : ColoredKnapsack n m),
     (∀ i : Fin n, I.weight i ≤ I.capacity) ∧ 0 < I.opt ∧
     r = (I.totalProfit (alg I) : ℝ) / (I.opt : ℝ)}
 
+theorem worstCasePerformanceRatio_def
+    (alg : ∀ {n m : ℕ}, ColoredKnapsack n m → Finset (Fin n)) :
+    worstCasePerformanceRatio alg =
+      sInf {r : ℝ | ∃ (n m : ℕ) (I : ColoredKnapsack n m),
+        (∀ i : Fin n, I.weight i ≤ I.capacity) ∧ 0 < I.opt ∧
+        r = (I.totalProfit (alg I) : ℝ) / (I.opt : ℝ)} := rfl
+
 /-- The $\textsc{LP-Round}$ algorithm instantiated with an optimal basic solution to
 $\mathrm{LP_{Col}}$. -/
-noncomputable def lpRoundAlg {n m : ℕ} (I : ColoredKnapsack n m) : Finset (Fin n) :=
+@[expose] noncomputable def lpRoundAlg {n m : ℕ} (I : ColoredKnapsack n m) : Finset (Fin n) :=
   I.lpRound (Classical.choose I.exists_optimal_basic_lp)
+
+theorem lpRoundAlg_def {n m : ℕ} (I : ColoredKnapsack n m) :
+    lpRoundAlg I = I.lpRound (Classical.choose I.exists_optimal_basic_lp) := rfl
 
 /-- Corollary 3.2: the absolute worst-case performance ratio of
 $\textsc{LP-Round}$ is exactly $1/3$. -/
@@ -802,7 +845,7 @@ theorem lpRound_worstCasePerformanceRatio_eq_third :
 
 /-- Optimal basic LP solution $x^\ast = (0, 1, 1, \frac{2}{3}, \frac{1}{3})$ for the 5-item,
 2-color running example. -/
-noncomputable def runningExampleLPStar : Fin 5 → ℝ := ![0, 1, 1, 2 / 3, 1 / 3]
+@[expose] noncomputable def runningExampleLPStar : Fin 5 → ℝ := ![0, 1, 1, 2 / 3, 1 / 3]
 
 private lemma runningExample_capacity : runningExample.capacity = 9 := by decide
 private lemma runningExample_weight (i : Fin 5) :

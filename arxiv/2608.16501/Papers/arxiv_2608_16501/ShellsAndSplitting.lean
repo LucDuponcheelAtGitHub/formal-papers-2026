@@ -41,11 +41,14 @@ Manifold* (`arXiv:2608.16501v1`).
   nearest-offset sum.
 - `Papers.arxiv_2608_16501.roundEll`, `Papers.arxiv_2608_16501.roundEigenvalue`,
   `Papers.arxiv_2608_16501.roundShellZero`, `Papers.arxiv_2608_16501.roundDegeneracy_zero`,
+  `Papers.arxiv_2608_16501.minRoundEigenvalue_eq`,
   `Papers.arxiv_2608_16501.minRoundEigenvalue_zero`,
+  `Papers.arxiv_2608_16501.isMaxRoundEigenvalue_iff`,
   `Papers.arxiv_2608_16501.isMaxRoundEigenvalue_zero_iff`:
   **Proposition 4.1 (`prop:round`)** for the ideal round $S^3$ benchmark (`eq:round-spectrum`),
   proving $(\ell+1)^2$ untwisted degeneracies, unique maximization at $(1/2, 1/2)$ modulo
-  $\mathbb{Z}^2$, lowest shell $3/R^2$ (fourfold), next shell $8/R^2$, and gap $5/R^2$.
+  $\mathbb{Z}^2$ for arbitrary $\mu \in \mathbb{R}$, and for $\mu = 0$ the lowest shell $3/R^2$
+  (fourfold), next shell $8/R^2$, and gap $5/R^2$.
 - `Papers.arxiv_2608_16501.dualQuadForm_add_eq`,
   `Papers.arxiv_2608_16501.centroid_dualQuadForm_eq`,
   `Papers.arxiv_2608_16501.centroid_grad_zero_and_hessian`,
@@ -65,20 +68,20 @@ Manifold* (`arXiv:2608.16501v1`).
   - Section 4.1 & Appendix A: `squareShell1`,
     `squareShell2`, `squareShell3`, `hexShell1`, `hexShell2`, `hexShell3`, `square_shell_data`,
     `hex_shell_data`
-  - Eq. & Proposition: `roundEll`,
-    `roundEigenvalue`, `roundDegeneracy_zero`, `minRoundEigenvalue_zero`,
-    `isMaxRoundEigenvalue_zero_iff`
-  - Proposition & Eq.:
+  - Eq. (13) & Proposition 4.1: `roundEll`,
+    `roundEigenvalue`, `roundDegeneracy_zero`, `minRoundEigenvalue_eq`,
+    `minRoundEigenvalue_zero`, `isMaxRoundEigenvalue_iff`, `isMaxRoundEigenvalue_zero_iff`
+  - Proposition 5.1 & Eq. (16):
     `dualQuadForm_add_eq`, `centroid_dualQuadForm_eq`, `centroid_grad_zero_and_hessian`,
     `dualQuadForm_branch_lt_of_sqrt_lt`, `square_sharp_domain_iff`, `round_sharp_domain_iff`
-  - Remark: `rectangular_centroid_hessian`
+  - Remark 5.2: `rectangular_centroid_hessian`
 
 ## Formalization Notes
 
 None.
 -/
 
-@[expose] public section
+public section
 
 open Complex Matrix UpperHalfPlane
 open scoped Real
@@ -92,7 +95,7 @@ def squareShell1 : Finset (Fin 2 → ℤ) :=
   {![-1, -1], ![-1, 0], ![0, -1], ![0, 0]}
 
 lemma squareShell1_def :
-    squareShell1 = {![-1, -1], ![-1, 0], ![0, -1], ![0, 0]} := rfl
+    squareShell1 = {![-1, -1], ![-1, 0], ![0, -1], ![0, 0]} := by unfold squareShell1; rfl
 
 lemma squareShell1_card : squareShell1.card = 4 := by decide
 
@@ -160,7 +163,8 @@ def squareShell2 : Finset (Fin 2 → ℤ) :=
 
 lemma squareShell2_def :
     squareShell2 =
-      {![-2, -1], ![-2, 0], ![1, -1], ![1, 0], ![-1, -2], ![-1, 1], ![0, -2], ![0, 1]} := rfl
+      {![-2, -1], ![-2, 0], ![1, -1], ![1, 0], ![-1, -2], ![-1, 1], ![0, -2], ![0, 1]} := by
+  unfold squareShell2; rfl
 
 lemma squareShell2_card : squareShell2.card = 8 := by decide
 
@@ -217,7 +221,7 @@ def squareShell3 : Finset (Fin 2 → ℤ) :=
   {![-2, -2], ![-2, 1], ![1, -2], ![1, 1]}
 
 lemma squareShell3_def :
-    squareShell3 = {![-2, -2], ![-2, 1], ![1, -2], ![1, 1]} := rfl
+    squareShell3 = {![-2, -2], ![-2, 1], ![1, -2], ![1, 1]} := by unfold squareShell3; rfl
 
 lemma squareShell3_card : squareShell3.card = 4 := by decide
 
@@ -253,7 +257,7 @@ theorem square_shell_data :
 def hexShell1 : Finset (Fin 2 → ℤ) :=
   {![0, 0], ![0, -1], ![-1, -1]}
 
-lemma hexShell1_def : hexShell1 = {![0, 0], ![0, -1], ![-1, -1]} := rfl
+lemma hexShell1_def : hexShell1 = {![0, 0], ![0, -1], ![-1, -1]} := by unfold hexShell1; rfl
 
 lemma hexShell1_card : hexShell1.card = 3 := by decide
 
@@ -301,7 +305,7 @@ theorem dualQuadForm_ge_sixteen_ninths_of_not_mem_hexShell1 {k : Fin 2 → ℤ}
 def hexShell2 : Finset (Fin 2 → ℤ) :=
   {![-1, -2], ![-1, 0], ![1, 0]}
 
-lemma hexShell2_def : hexShell2 = {![-1, -2], ![-1, 0], ![1, 0]} := rfl
+lemma hexShell2_def : hexShell2 = {![-1, -2], ![-1, 0], ![1, 0]} := by unfold hexShell2; rfl
 
 lemma hexShell2_card : hexShell2.card = 3 := by decide
 
@@ -357,7 +361,8 @@ def hexShell3 : Finset (Fin 2 → ℤ) :=
   {![-2, -2], ![-2, -1], ![0, -2], ![0, 1], ![1, -1], ![1, 1]}
 
 lemma hexShell3_def :
-    hexShell3 = {![-2, -2], ![-2, -1], ![0, -2], ![0, 1], ![1, -1], ![1, 1]} := rfl
+    hexShell3 = {![-2, -2], ![-2, -1], ![0, -2], ![0, 1], ![1, -1], ![1, 1]} := by
+  unfold hexShell3; rfl
 
 lemma hexShell3_card : hexShell3.card = 6 := by decide
 
@@ -404,7 +409,8 @@ def roundEll (j : ℕ) (m n : ℤ) (a : Fin 2 → ℝ) : ℝ :=
   2 * (j : ℝ) + |(m : ℝ) + a 0| + |(n : ℝ) + a 1|
 
 lemma roundEll_def (j : ℕ) (m n : ℤ) (a : Fin 2 → ℝ) :
-    roundEll j m n a = 2 * (j : ℝ) + |(m : ℝ) + a 0| + |(n : ℝ) + a 1| := rfl
+    roundEll j m n a = 2 * (j : ℝ) + |(m : ℝ) + a 0| + |(n : ℝ) + a 1| := by
+  unfold roundEll; rfl
 
 /-- Zero-core Friedrichs eigenvalues $\lambda_{j,m,n}(a) = \ell(\ell+2)/R^2 + \mu^2$ on round
 $S^3$ (`eq:round-spectrum`). -/
@@ -412,7 +418,8 @@ noncomputable def roundEigenvalue (R μ : ℝ) (j : ℕ) (m n : ℤ) (a : Fin 2 
   roundEll j m n a * (roundEll j m n a + 2) / R ^ 2 + μ ^ 2
 
 lemma roundEigenvalue_def (R μ : ℝ) (j : ℕ) (m n : ℤ) (a : Fin 2 → ℝ) :
-    roundEigenvalue R μ j m n a = roundEll j m n a * (roundEll j m n a + 2) / R ^ 2 + μ ^ 2 := rfl
+    roundEigenvalue R μ j m n a = roundEll j m n a * (roundEll j m n a + 2) / R ^ 2 + μ ^ 2 := by
+  unfold roundEigenvalue; rfl
 
 lemma roundEll_nonneg (j : ℕ) (m n : ℤ) (a : Fin 2 → ℝ) : 0 ≤ roundEll j m n a := by
   unfold roundEll; positivity
@@ -554,63 +561,82 @@ theorem roundDegeneracy_zero (ℓ : ℕ) :
 noncomputable def minRoundEigenvalue (R μ : ℝ) (a : Fin 2 → ℝ) : ℝ :=
   ⨅ x : ℕ × ℤ × ℤ, roundEigenvalue R μ x.1 x.2.1 x.2.2 a
 
-/-- **Proposition 4.1 (`prop:round`, Part 1)**: For $R > 0$ and $\mu = 0$, the lowest eigenvalue
-of `eq:round-spectrum` equals
+/-- **Proposition 4.1 (`prop:round`, Part 1)**: For any $R, \mu \in \mathbb{R}$, the lowest
+eigenvalue of `eq:round-spectrum` equals
 $(\mathrm{dist}(u,\mathbb{Z}) + \mathrm{dist}(v,\mathbb{Z}))
-(\mathrm{dist}(u,\mathbb{Z}) + \mathrm{dist}(v,\mathbb{Z}) + 2)/R^2$. -/
-theorem minRoundEigenvalue_zero (R : ℝ) (a : Fin 2 → ℝ) :
-    minRoundEigenvalue R 0 a =
-      (distInt (a 0) + distInt (a 1)) * (distInt (a 0) + distInt (a 1) + 2) / R ^ 2 := by
+(\mathrm{dist}(u,\mathbb{Z}) + \mathrm{dist}(v,\mathbb{Z}) + 2)/R^2 + \mu^2$. -/
+theorem minRoundEigenvalue_eq (R μ : ℝ) (a : Fin 2 → ℝ) :
+    minRoundEigenvalue R μ a =
+      (distInt (a 0) + distInt (a 1)) * (distInt (a 0) + distInt (a 1) + 2) / R ^ 2 +
+        μ ^ 2 := by
   let ℓ₀ := distInt (a 0) + distInt (a 1)
   have hℓ₀_nonneg : 0 ≤ ℓ₀ := add_nonneg (distInt_nonneg _) (distInt_nonneg _)
-  have hlb (x : ℕ × ℤ × ℤ) : ℓ₀ * (ℓ₀ + 2) / R ^ 2 ≤ roundEigenvalue R 0 x.1 x.2.1 x.2.2 a := by
-    rw [roundEigenvalue, zero_pow two_ne_zero, add_zero]
+  have hlb (x : ℕ × ℤ × ℤ) :
+      ℓ₀ * (ℓ₀ + 2) / R ^ 2 + μ ^ 2 ≤ roundEigenvalue R μ x.1 x.2.1 x.2.2 a := by
+    rw [roundEigenvalue]
     have hle : ℓ₀ ≤ roundEll x.1 x.2.1 x.2.2 a := by
       have h0 : distInt (a 0) ≤ |(x.2.1 : ℝ) + a 0| := distInt_le_abs_add _ _
       have h1 : distInt (a 1) ≤ |(x.2.2 : ℝ) + a 1| := distInt_le_abs_add _ _
       have hj : (0 : ℝ) ≤ 2 * (x.1 : ℝ) := by positivity
       unfold roundEll; linarith
-    exact div_le_div_of_nonneg_right (by nlinarith) (sq_nonneg R)
+    have hdiv : ℓ₀ * (ℓ₀ + 2) / R ^ 2 ≤
+        roundEll x.1 x.2.1 x.2.2 a * (roundEll x.1 x.2.1 x.2.2 a + 2) / R ^ 2 :=
+      div_le_div_of_nonneg_right (by nlinarith) (sq_nonneg R)
+    linarith
   obtain ⟨m₀, hm₀⟩ := exists_distInt_eq (a 0)
   obtain ⟨n₀, hm₁⟩ := exists_distInt_eq (a 1)
   refine le_antisymm ?_ (le_ciInf hlb)
-  calc minRoundEigenvalue R 0 a
-    _ ≤ roundEigenvalue R 0 0 m₀ n₀ a :=
-      ciInf_le ⟨0, Set.forall_mem_range.mpr fun x ↦ by
-        rw [roundEigenvalue, zero_pow two_ne_zero, add_zero]
+  calc minRoundEigenvalue R μ a
+    _ ≤ roundEigenvalue R μ 0 m₀ n₀ a :=
+      ciInf_le ⟨μ ^ 2, Set.forall_mem_range.mpr fun x ↦ by
+        rw [roundEigenvalue]
         have := roundEll_nonneg x.1 x.2.1 x.2.2 a
-        positivity⟩ (0, m₀, n₀)
-    _ = ℓ₀ * (ℓ₀ + 2) / R ^ 2 := by
-      simp only [roundEigenvalue, roundEll, ℓ₀, Nat.cast_zero, mul_zero, zero_add, hm₀, hm₁,
-        zero_pow two_ne_zero, add_zero]
+        have hq : 0 ≤ roundEll x.1 x.2.1 x.2.2 a * (roundEll x.1 x.2.1 x.2.2 a + 2) / R ^ 2 := by
+          positivity
+        linarith⟩ (0, m₀, n₀)
+    _ = ℓ₀ * (ℓ₀ + 2) / R ^ 2 + μ ^ 2 := by
+      simp only [roundEigenvalue, roundEll, ℓ₀, Nat.cast_zero, mul_zero, zero_add, hm₀, hm₁]
 
-/-- **Proposition 4.1 (`prop:round`, Part 2)**: For $R > 0$ and $\mu = 0$, the lowest eigenvalue
-is uniquely maximized modulo $\mathbb{Z}^2$ at $a = (1/2, 1/2)$, with lowest shell $3/R^2$
-(fourfold: $j = 0, (m,n) \in \{-1,0\}^2$), next distinct shell $8/R^2$, and gap $5/R^2$. -/
-theorem isMaxRoundEigenvalue_zero_iff {R : ℝ} (hR : 0 < R) (a : Fin 2 → ℝ) :
-    ((∀ b : Fin 2 → ℝ, minRoundEigenvalue R 0 b ≤ minRoundEigenvalue R 0 a) ↔
+/-- **Proposition 4.1 (`prop:round`, Part 1, $\mu = 0$)**: For $R > 0$ and $\mu = 0$, the lowest
+eigenvalue of `eq:round-spectrum` equals
+$(\mathrm{dist}(u,\mathbb{Z}) + \mathrm{dist}(v,\mathbb{Z}))
+(\mathrm{dist}(u,\mathbb{Z}) + \mathrm{dist}(v,\mathbb{Z}) + 2)/R^2$. -/
+theorem minRoundEigenvalue_zero (R : ℝ) (a : Fin 2 → ℝ) :
+    minRoundEigenvalue R 0 a =
+      (distInt (a 0) + distInt (a 1)) * (distInt (a 0) + distInt (a 1) + 2) / R ^ 2 := by
+  simpa using minRoundEigenvalue_eq R 0 a
+
+/-- **Proposition 4.1 (`prop:round`, Part 2)**: For $R > 0$ and arbitrary $\mu \in \mathbb{R}$,
+the lowest eigenvalue is uniquely maximized modulo $\mathbb{Z}^2$ at $a = (1/2, 1/2)$, where
+the lowest shell is $3/R^2 + \mu^2$ (fourfold: $j = 0, (m,n) \in \{-1,0\}^2$), the next distinct
+shell is $8/R^2 + \mu^2$, and the separation is $5/R^2$. -/
+theorem isMaxRoundEigenvalue_iff {R : ℝ} (hR : 0 < R) (μ : ℝ) (a : Fin 2 → ℝ) :
+    ((∀ b : Fin 2 → ℝ, minRoundEigenvalue R μ b ≤ minRoundEigenvalue R μ a) ↔
       toHolonomyTorus a = toHolonomyTorus ![1 / 2, 1 / 2]) ∧
-    (∀ k ∈ squareShell1, roundEigenvalue R 0 0 (k 0) (k 1) ![1 / 2, 1 / 2] = 3 / R ^ 2) ∧
+    (∀ k ∈ squareShell1,
+      roundEigenvalue R μ 0 (k 0) (k 1) ![1 / 2, 1 / 2] = 3 / R ^ 2 + μ ^ 2) ∧
     (∀ x : ℕ × ℤ × ℤ, ¬ (x.1 = 0 ∧ ![x.2.1, x.2.2] ∈ squareShell1) →
-      8 / R ^ 2 ≤ roundEigenvalue R 0 x.1 x.2.1 x.2.2 ![1 / 2, 1 / 2]) ∧
-    (roundEigenvalue R 0 0 1 0 ![1 / 2, 1 / 2] -
-      roundEigenvalue R 0 0 0 0 ![1 / 2, 1 / 2] = 5 / R ^ 2) := by
+      8 / R ^ 2 + μ ^ 2 ≤ roundEigenvalue R μ x.1 x.2.1 x.2.2 ![1 / 2, 1 / 2]) ∧
+    (roundEigenvalue R μ 0 1 0 ![1 / 2, 1 / 2] -
+      roundEigenvalue R μ 0 0 0 ![1 / 2, 1 / 2] = 5 / R ^ 2) := by
   have hR2 : 0 < R ^ 2 := sq_pos_of_pos hR
-  have hmax : minRoundEigenvalue R 0 ![1 / 2, 1 / 2] = 3 / R ^ 2 := by
-    rw [minRoundEigenvalue_zero]
+  have hmax : minRoundEigenvalue R μ ![1 / 2, 1 / 2] = 3 / R ^ 2 + μ ^ 2 := by
+    rw [minRoundEigenvalue_eq]
     simp only [Matrix.cons_val_zero, Matrix.cons_val_one, distInt_half]
     ring
-  have hle_all (b : Fin 2 → ℝ) : minRoundEigenvalue R 0 b ≤ 3 / R ^ 2 := by
-    rw [minRoundEigenvalue_zero]
+  have hle_all (b : Fin 2 → ℝ) : minRoundEigenvalue R μ b ≤ 3 / R ^ 2 + μ ^ 2 := by
+    rw [minRoundEigenvalue_eq]
     have h0 := distInt_le_half (b 0); have h1 := distInt_le_half (b 1)
     have hn0 := distInt_nonneg (b 0); have hn1 := distInt_nonneg (b 1)
-    exact div_le_div_of_nonneg_right (by nlinarith) hR2.le
+    have hdiv : (distInt (b 0) + distInt (b 1)) * (distInt (b 0) + distInt (b 1) + 2) / R ^ 2 ≤
+        3 / R ^ 2 := div_le_div_of_nonneg_right (by nlinarith) hR2.le
+    linarith
   refine ⟨?_, ?_, ?_, ?_⟩
   · constructor
     · intro ha
-      have heq : minRoundEigenvalue R 0 a = 3 / R ^ 2 :=
+      have heq : minRoundEigenvalue R μ a = 3 / R ^ 2 + μ ^ 2 :=
         le_antisymm (hle_all a) (hmax ▸ ha ![1 / 2, 1 / 2])
-      rw [minRoundEigenvalue_zero, div_left_inj₀ hR2.ne'] at heq
+      rw [minRoundEigenvalue_eq, add_right_cancel_iff, div_left_inj₀ hR2.ne'] at heq
       have h0 := distInt_le_half (a 0); have h1 := distInt_le_half (a 1)
       have hn0 := distInt_nonneg (a 0); have hn1 := distInt_nonneg (a 1)
       have hsum : distInt (a 0) + distInt (a 1) = 1 := by nlinarith
@@ -626,17 +652,17 @@ theorem isMaxRoundEigenvalue_zero_iff {R : ℝ} (hR : 0 < R) (a : Fin 2 → ℝ)
         fin_cases i <;> simp at hs ⊢ <;> linarith
       have hda (i : Fin 2) : distInt (a i) = 1 / 2 :=
         (distInt_eq_half_iff (a i)).mpr ⟨m i, by linarith [hm i]⟩
-      have ha_eq : minRoundEigenvalue R 0 a = 3 / R ^ 2 := by
-        rw [minRoundEigenvalue_zero, hda 0, hda 1]
+      have ha_eq : minRoundEigenvalue R μ a = 3 / R ^ 2 + μ ^ 2 := by
+        rw [minRoundEigenvalue_eq, hda 0, hda 1]
         ring
       rw [ha_eq]
       exact hle_all b
   · intro k hk
-    rw [roundEigenvalue, roundEll, zero_pow two_ne_zero, add_zero]
+    rw [roundEigenvalue, roundEll]
     obtain ⟨h0 | h0, h1 | h1⟩ := (mem_squareShell1_iff k).mp hk <;>
       · simp [h0, h1]; norm_num
   · rintro ⟨j, m, n⟩ hnot
-    rw [roundEigenvalue, zero_pow two_ne_zero, add_zero]
+    rw [roundEigenvalue]
     have hℓ_ge : 2 ≤ roundEll j m n ![1 / 2, 1 / 2] := by
       have hm_ge := abs_int_add_half_ge_one_half m
       have hn_ge := abs_int_add_half_ge_one_half n
@@ -653,11 +679,27 @@ theorem isMaxRoundEigenvalue_zero_iff {R : ℝ} (hR : 0 < R) (a : Fin 2 → ℝ)
       · unfold roundEll; simp only [Nat.cast_succ, Matrix.cons_val_zero, Matrix.cons_val_one]
         have hj' : (0 : ℝ) ≤ (j' : ℝ) := Nat.cast_nonneg j'
         linarith
-    exact div_le_div_of_nonneg_right (by nlinarith) hR2.le
+    have hdiv : 8 / R ^ 2 ≤
+        roundEll j m n ![1 / 2, 1 / 2] * (roundEll j m n ![1 / 2, 1 / 2] + 2) / R ^ 2 :=
+      div_le_div_of_nonneg_right (by nlinarith) hR2.le
+    linarith
   · simp only [roundEigenvalue, roundEll, Nat.cast_zero, mul_zero, zero_add, Int.cast_one,
-      Int.cast_zero, Matrix.cons_val_zero, Matrix.cons_val_one, zero_pow two_ne_zero, add_zero]
+      Int.cast_zero, Matrix.cons_val_zero, Matrix.cons_val_one]
     norm_num
     ring
+
+/-- **Proposition 4.1 (`prop:round`, Part 2, $\mu = 0$)**: For $R > 0$ and $\mu = 0$, the lowest
+eigenvalue is uniquely maximized modulo $\mathbb{Z}^2$ at $a = (1/2, 1/2)$, with lowest shell
+$3/R^2$ (fourfold: $j = 0, (m,n) \in \{-1,0\}^2$), next distinct shell $8/R^2$, and gap $5/R^2$. -/
+theorem isMaxRoundEigenvalue_zero_iff {R : ℝ} (hR : 0 < R) (a : Fin 2 → ℝ) :
+    ((∀ b : Fin 2 → ℝ, minRoundEigenvalue R 0 b ≤ minRoundEigenvalue R 0 a) ↔
+      toHolonomyTorus a = toHolonomyTorus ![1 / 2, 1 / 2]) ∧
+    (∀ k ∈ squareShell1, roundEigenvalue R 0 0 (k 0) (k 1) ![1 / 2, 1 / 2] = 3 / R ^ 2) ∧
+    (∀ x : ℕ × ℤ × ℤ, ¬ (x.1 = 0 ∧ ![x.2.1, x.2.2] ∈ squareShell1) →
+      8 / R ^ 2 ≤ roundEigenvalue R 0 x.1 x.2.1 x.2.2 ![1 / 2, 1 / 2]) ∧
+    (roundEigenvalue R 0 0 1 0 ![1 / 2, 1 / 2] -
+      roundEigenvalue R 0 0 0 0 ![1 / 2, 1 / 2] = 5 / R ^ 2) := by
+  simpa using isMaxRoundEigenvalue_iff hR 0 a
 
 /-! ### 3. Measurable Predictions & Sharp Domains (`prop:splitting`, `rem:no-signature`) -/
 

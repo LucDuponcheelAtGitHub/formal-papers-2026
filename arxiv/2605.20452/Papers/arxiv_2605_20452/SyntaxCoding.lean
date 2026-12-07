@@ -34,7 +34,7 @@ numerals, type inference `Term.typeOf`, and closedness predicates `Term.isClosed
 
 ## Source correspondence
 
-- `ATrans.tex` (`arXiv:2605.20452v1`, Section 2.1, Definitions 2.1
+- `ATrans.tex` (`arXiv:2605.20452v3`, Section 2.1, Definitions 2.1
   and 2.3; Section 3.1, Proposition 3.3; Section 3.2, Proposition 3.7).
 
 ## Formalization Notes

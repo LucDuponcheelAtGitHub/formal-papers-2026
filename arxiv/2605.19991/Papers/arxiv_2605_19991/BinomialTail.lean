@@ -40,10 +40,10 @@ $\binom{n}{k} p^k (1 - p)^{n - k}$ in terms of binary entropy $h(b)$ and $f_1(p,
 ## Source correspondence
 
 * `halfBinomTail_le_exp_binEntropy`, `exp_binEntropy_le_halfBinomTail`: Section II,
-  `\eqref{dec3a1a2}` (`arXiv:2605.19991v1`).
-* `one_sub_one_sub_pow_le_min`, `half_min_le_one_sub_one_sub_pow`: Section II, `\eqref{dec3a1a}`.
+  Eq. (22) (`RandomCod5e.tex:352`, `arXiv:2605.19991v1`).
+* `one_sub_one_sub_pow_le_min`, `half_min_le_one_sub_one_sub_pow`: Section II, Eq. (23).
 * `choose_mul_pow_le_exp_fOne`, `exp_fOne_div_le_choose_mul_pow`: Section II,
-  `\eqref{newed1}`–`\eqref{newed2}`.
+  Eqs. (24)–(25).
 -/
 
 public section

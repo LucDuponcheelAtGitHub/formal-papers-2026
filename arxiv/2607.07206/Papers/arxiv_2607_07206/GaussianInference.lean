@@ -2,8 +2,8 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Zavier Li, "Causal Optimizer Interaction
-   Calculus: Hidden Geometric Relaxation and Identifiable Interventions", arXiv:2607.07206 (v1),
-   https://arxiv.org/abs/2607.07206v1. Original paper copyright (c) 2026 the author(s), licensed
+   Calculus: Hidden Geometric Relaxation and Identifiable Interventions", arXiv:2607.07206 (v2),
+   https://arxiv.org/abs/2607.07206v2. Original paper copyright (c) 2026 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
    statements and proofs translated and formalized in Lean 4; no endorsement by the original
@@ -32,7 +32,7 @@ public import TauCeti.Probability.Distributions.NoncentralChiSquared.Gaussian
 
 This module formalizes parts (i)--(iii) of Theorem 4 and Appendices C.1--C.4 of Zavier Li,
 *Causal Optimizer Interaction Calculus: Hidden Geometric Relaxation and Identifiable Interventions*
-(`arXiv:2607.07206v1`).
+(`arXiv:2607.07206v2`).
 
 ## Main declarations
 

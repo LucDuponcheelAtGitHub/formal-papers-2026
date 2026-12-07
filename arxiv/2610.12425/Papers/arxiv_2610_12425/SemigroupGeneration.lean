@@ -68,7 +68,7 @@ the two-sided singular-value bounds `(1.33)`–`(1.34)` for the `L²`-relaxation
 None.
 -/
 
-@[expose] public section
+public section
 
 noncomputable section
 
@@ -153,7 +153,7 @@ private theorem tendsto_fourierTrunc (f : S.H) :
   nlinarith [norm_nonneg (fourierTrunc S.basis N f - f)]
 
 /-- The unbounded operator `L_a = D + a B : H →ₗ.[ℝ] H` with domain `H²`. -/
-def generatorOp (a : ℝ) : S.H →ₗ.[ℝ] S.H :=
+@[expose] def generatorOp (a : ℝ) : S.H →ₗ.[ℝ] S.H :=
   LinearPMap.mk S.H2 (S.L a)
 
 @[simp]
@@ -470,7 +470,7 @@ theorem semigroup_generator_eq (a : ℝ) :
     (S.isMDissipative_generatorOp a) (S.dense_generatorOp_domain a)
 
 /-- Real-time semigroup orbit `f_a(t) = Q^a_t f`. -/
-def orbit (a : ℝ) (f : S.H) (t : ℝ) : S.H :=
+@[expose] def orbit (a : ℝ) (f : S.H) (t : ℝ) : S.H :=
   (S.semigroup a).realOperator t f
 
 theorem orbit_def (a : ℝ) (f : S.H) (t : ℝ) :
@@ -827,7 +827,7 @@ theorem inner_orbit_ge_of_B_eq_zero (a : ℝ) {f_star : S.H1} (hfnorm : ‖(f_st
 /-! ### Relaxation Times `(0.1)`, `(0.2)` / `(1.31)` and Bounds `(1.33)`–`(1.34)` -/
 
 /-- The `L²`-relaxation time `τ_{rel}((Q^a_t)_{t ≥ 0})` from `(0.1)`. -/
-def relaxationTime (a : ℝ) : ℝ :=
+@[expose] def relaxationTime (a : ℝ) : ℝ :=
   sInf {t : ℝ | 0 ≤ t ∧ ‖(S.semigroup a).realOperator t‖ ≤ (Real.exp 1)⁻¹}
 
 /-- The time-averaged semigroup operator `\overline{Q}^a_t = (1/t) ∫_0^t Q^a_s ds` for `t > 0`
@@ -872,7 +872,7 @@ def avgOperator (a : ℝ) (t : ℝ) : S.H →L[ℝ] S.H :=
 
 /-- The `L²`-relaxation time of averages `\overline{τ}_{rel}((Q^a_t)_{t ≥ 0})` from `(0.2)` and
 `(1.31)`. -/
-def relaxationTimeAvg (a : ℝ) : ℝ :=
+@[expose] def relaxationTimeAvg (a : ℝ) : ℝ :=
   sInf {τ : ℝ | 0 ≤ τ ∧ ∀ t : ℝ, τ ≤ t → ‖S.avgOperator a t‖ ≤ (Real.exp 1)⁻¹}
 
 theorem relaxationTimeAvg_nonneg (a : ℝ) : 0 ≤ S.relaxationTimeAvg a :=

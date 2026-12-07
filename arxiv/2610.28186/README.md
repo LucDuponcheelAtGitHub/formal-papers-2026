@@ -1,5 +1,7 @@
 # Formalization of `arXiv:2610.28186`
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 - **Title**: *Sharp Euler-factor positivity for the BG-rank-refined five-core crank*
 - **Author**: Huan Xiong
 - **Preprint**: `arXiv:2610.28186` (math.CO, 2026-10-20; source file `bg_five_core_20261020.tex`)

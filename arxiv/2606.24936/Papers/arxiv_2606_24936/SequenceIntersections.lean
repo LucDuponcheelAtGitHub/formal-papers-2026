@@ -35,8 +35,7 @@ Theorems 2.1--2.5 and Corollary 2.1 over the standard Lean axioms:
 
 ## Source correspondence
 
-`Karagoz-Ozgur.tex`: `\label{thm:21}`,
-`\label{cor:21}`.
+`Karagoz-Ozgur.tex`: Theorems 2.1--2.5 and Corollary 2.1 (Eq. (2.1)).
 
 ## Formalization Notes
 
@@ -315,11 +314,11 @@ private lemma mod7_pow2_ne_five :
     ∀ s : Fin 3, 2 ^ s.1 % 7 ≠ 5 := by decide
 
 private lemma leonardo_eq_jacobsthal_large_impossible {n m : ℕ} (hm : 6 ≤ m) :
-    leonardo n ≠ jacobsthal m := by
+    leonardo n ≠ Nat.jacobsthal m := by
   intro h
-  have h3 : (3 : ℤ) * leonardo n = (3 : ℤ) * jacobsthal m := by
+  have h3 : (3 : ℤ) * leonardo n = (3 : ℤ) * Nat.jacobsthal m := by
     exact_mod_cast congrArg (3 * ·) h
-  rw [leonardo_intCast_eq, three_mul_jacobsthal_intCast] at h3
+  rw [leonardo_intCast_eq, Nat.three_mul_cast_jacobsthal_eq ℤ] at h3
   have hlin : 6 * (Nat.fib (n + 1) : ℤ) - 3 = (2 : ℤ) ^ m - (-1 : ℤ) ^ m := by linarith
   rcases Nat.even_or_odd m with ⟨t, rfl⟩ | ⟨t, rfl⟩
   · have hneg : (-1 : ℤ) ^ (t + t) = 1 := by
@@ -368,7 +367,7 @@ private lemma leonardo_eq_jacobsthal_large_impossible {n m : ℕ} (hm : 6 ≤ m)
 /-- **Theorem 2.3**: For non-negative integers $n \ge 2$ and $m \ge 2$,
 $\mathcal{L}_n = J_m \iff (n, m) \in \{(2, 3), (3, 4)\}$. -/
 theorem leonardo_eq_jacobsthal_iff {n m : ℕ} (hn : 2 ≤ n) (hm : 2 ≤ m) :
-    leonardo n = jacobsthal m ↔ (n = 2 ∧ m = 3) ∨ (n = 3 ∧ m = 4) := by
+    leonardo n = Nat.jacobsthal m ↔ (n = 2 ∧ m = 3) ∨ (n = 3 ∧ m = 4) := by
   constructor
   · intro h
     by_cases hm6 : 6 ≤ m
@@ -376,9 +375,9 @@ theorem leonardo_eq_jacobsthal_iff {n m : ℕ} (hn : 2 ≤ n) (hm : 2 ≤ m) :
     · interval_cases m
       · have hle : 3 ≤ leonardo n := by
           simpa [leonardo_two] using leonardo_le_leonardo (by omega) hn
-        rw [h, jacobsthal_two] at hle
+        rw [h, Nat.jacobsthal_two] at hle
         omega
-      · rw [jacobsthal_three, ← leonardo_two] at h
+      · rw [Nat.jacobsthal_three, ← leonardo_two] at h
         left
         refine ⟨?_, rfl⟩
         by_contra hne
@@ -386,7 +385,7 @@ theorem leonardo_eq_jacobsthal_iff {n m : ℕ} (hn : 2 ≤ n) (hm : 2 ≤ m) :
         · omega
         · have := (leonardo_lt_leonardo_iff (by omega) (by omega)).mpr hgt
           omega
-      · rw [jacobsthal_four, ← leonardo_three] at h
+      · rw [show Nat.jacobsthal 4 = 5 from rfl, ← leonardo_three] at h
         right
         refine ⟨?_, rfl⟩
         by_contra hne
@@ -395,7 +394,7 @@ theorem leonardo_eq_jacobsthal_iff {n m : ℕ} (hn : 2 ≤ n) (hm : 2 ≤ m) :
           omega
         · have := (leonardo_lt_leonardo_iff (by omega) (by omega)).mpr hgt
           omega
-      · rw [jacobsthal_five] at h
+      · rw [show Nat.jacobsthal 5 = 11 from rfl] at h
         rcases le_or_gt n 4 with hle4 | hgt4
         · have hle9 : leonardo n ≤ 9 := by
             simpa [leonardo_four] using leonardo_le_leonardo (by omega) hle4
@@ -496,11 +495,11 @@ private lemma mod7_fib_even_false {k t : ℕ}
   exact mod7_pow2_ne_zero ⟨(t + t) % 3, Nat.mod_lt _ (by decide)⟩ hmod7
 
 private lemma fib_eq_jacobsthal_large_impossible {k r : ℕ} (hr : 8 ≤ r) :
-    Nat.fib k ≠ jacobsthal r := by
+    Nat.fib k ≠ Nat.jacobsthal r := by
   intro h
-  have h3 : (3 : ℤ) * Nat.fib k = (3 : ℤ) * jacobsthal r := by
+  have h3 : (3 : ℤ) * Nat.fib k = (3 : ℤ) * Nat.jacobsthal r := by
     exact_mod_cast congrArg (3 * ·) h
-  rw [three_mul_jacobsthal_intCast] at h3
+  rw [Nat.three_mul_cast_jacobsthal_eq ℤ] at h3
   rcases Nat.even_or_odd r with ⟨t, rfl⟩ | ⟨t, rfl⟩
   · have hneg : (-1 : ℤ) ^ (t + t) = 1 := by rw [← two_mul, pow_mul]; norm_num
     rw [hneg] at h3
@@ -540,7 +539,7 @@ private lemma fib_eq_jacobsthal_large_impossible {k r : ℕ} (hr : 8 ≤ r) :
 $F_0 = J_0 = 0$, $F_1 = F_2 = J_1 = J_2 = 1$, $F_4 = J_3 = 3$, $F_5 = J_4 = 5$, and
 $F_8 = J_6 = 21$. -/
 theorem fib_eq_jacobsthal_iff (k r : ℕ) :
-    Nat.fib k = jacobsthal r ↔
+    Nat.fib k = Nat.jacobsthal r ↔
       (k = 0 ∧ r = 0) ∨ (k = 1 ∧ r = 1) ∨ (k = 1 ∧ r = 2) ∨
       (k = 2 ∧ r = 1) ∨ (k = 2 ∧ r = 2) ∨ (k = 4 ∧ r = 3) ∨
       (k = 5 ∧ r = 4) ∨ (k = 8 ∧ r = 6) := by
@@ -599,11 +598,11 @@ private lemma mod_47_sub_one {x y : ℕ} (hy : y < 47) (h : 3 * x % 47 = (y + 1)
     (3 * x + 46) % 47 = y := by omega
 
 private lemma lucas_eq_jacobsthal_large_impossible {k r : ℕ} (hr : 9 ≤ r) :
-    Nat.lucas k ≠ jacobsthal r := by
+    Nat.lucas k ≠ Nat.jacobsthal r := by
   intro h
-  have h3 : (3 : ℤ) * Nat.lucas k = (3 : ℤ) * jacobsthal r := by
+  have h3 : (3 : ℤ) * Nat.lucas k = (3 : ℤ) * Nat.jacobsthal r := by
     exact_mod_cast congrArg (3 * ·) h
-  rw [three_mul_jacobsthal_intCast] at h3
+  rw [Nat.three_mul_cast_jacobsthal_eq ℤ] at h3
   rcases Nat.even_or_odd r with ⟨t, rfl⟩ | ⟨t, rfl⟩
   · have hneg : (-1 : ℤ) ^ (t + t) = 1 := by rw [← two_mul, pow_mul]; norm_num
     rw [hneg] at h3
@@ -674,7 +673,7 @@ private lemma lucas_eq_jacobsthal_large_impossible {k r : ℕ} (hr : 9 ≤ r) :
 /-- **Theorem 2.5**: The common terms of the Lucas and Jacobsthal sequences are precisely
 $L_1 = J_1 = J_2 = 1$, $L_2 = J_3 = 3$, and $L_5 = J_5 = 11$. -/
 theorem lucas_eq_jacobsthal_iff (k r : ℕ) :
-    Nat.lucas k = jacobsthal r ↔
+    Nat.lucas k = Nat.jacobsthal r ↔
       (k = 1 ∧ r = 1) ∨ (k = 1 ∧ r = 2) ∨ (k = 2 ∧ r = 3) ∨ (k = 5 ∧ r = 5) := by
   have hL5 : Nat.lucas 5 = 11 := by simp [Nat.lucas_zero, Nat.lucas_one, Nat.lucas_add_two]
   have hL11 : Nat.lucas 11 = 199 := by simp [Nat.lucas_zero, Nat.lucas_one, Nat.lucas_add_two]
@@ -689,10 +688,10 @@ theorem lucas_eq_jacobsthal_iff (k r : ℕ) :
         interval_cases r <;> simp_all
       interval_cases r <;> interval_cases k <;> simp_all [Nat.lucas_zero, Nat.lucas_one]
   · rintro (⟨rfl, rfl⟩ | ⟨rfl, rfl⟩ | ⟨rfl, rfl⟩ | ⟨rfl, rfl⟩)
-    · rw [Nat.lucas_one, jacobsthal_one]
-    · rw [Nat.lucas_one, jacobsthal_two]
-    · rw [Nat.lucas_two, jacobsthal_three]
-    · rw [hL5, jacobsthal_five]
+    · rw [Nat.lucas_one, Nat.jacobsthal_one]
+    · rw [Nat.lucas_one, Nat.jacobsthal_two]
+    · rw [Nat.lucas_two, Nat.jacobsthal_three]
+    · rw [hL5, show Nat.jacobsthal 5 = 11 from rfl]
 
 /-! ### Fibonacci vs. Lucas and Corollary 2.1 -/
 
@@ -713,9 +712,9 @@ theorem sequences_pairwise_distinct {k m n r : ℕ}
     leonardo k ≠ Nat.lucas m ∧
       Nat.lucas m ≠ Nat.fib n ∧
       leonardo k ≠ Nat.fib n ∧
-      leonardo k ≠ jacobsthal r ∧
-      Nat.lucas m ≠ jacobsthal r ∧
-      Nat.fib n ≠ jacobsthal r := by
+      leonardo k ≠ Nat.jacobsthal r ∧
+      Nat.lucas m ≠ Nat.jacobsthal r ∧
+      Nat.fib n ≠ Nat.jacobsthal r := by
   refine ⟨leonardo_ne_lucas (by omega) (by omega), fib_ne_lucas_of_ge hm hn, ?_, ?_, ?_, ?_⟩
   · rcases eq_or_lt_of_le hn with rfl | hgt5
     · have hge15 : 15 ≤ leonardo k := by

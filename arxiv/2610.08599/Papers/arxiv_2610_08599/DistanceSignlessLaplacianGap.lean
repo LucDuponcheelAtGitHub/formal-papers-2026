@@ -77,26 +77,26 @@ general finite connected graphs of diameter at most `2`:
 ## Source correspondence
 
 - `ArXiv.tex` (`arXiv:2610.08599`):
-  - `\label{thm:DQgershgorin}` (Section 4.5, lines 445–451):
+  - Theorem 4.7 (`ArXiv.tex:445–451`):
     `offDiagRowSum_distSignlessLapMatrix`, `isRoot_charpoly_distSignlessLapMatrix_mem_Icc`,
     `distSignlessLapSpectralRadius_le_two_mul_maxTransmission`,
     `distSignlessLap_eigenvalues_cGraph_mem_Icc`,
     `distSignlessLapSpectralRadius_cGraph_le_two_mul_maxTransmission`.
-  - `\label{thm:DQperron}` (Section 4.5, lines 453–459):
+  - Theorem 4.8 (`ArXiv.tex:453–459`):
     `two_mul_minTransmission_le_distSignlessLapSpectralRadius`.
-  - `\label{lem:Trbound}` (Section 4.5, lines 461–471):
+  - Lemma 4.9 (`ArXiv.tex:461–471`):
     `maxTransmission_le_two_mul_minTransmission`,
     `maxTransmission_cGraph_le_two_mul_minTransmission`.
-  - `\label{prop:localbound}` (Section 4.5, lines 473–479):
+  - Proposition 4.10 (`ArXiv.tex:473–479`):
     `distSignlessLocalEig_lt_two_mul_minTransmission`.
-  - `\label{thm:DQgapthm}` (Section 4.5, lines 482–488):
+  - Theorem 4.11 (`ArXiv.tex:482–488`):
     `distSignlessLap_eigenvalues₀_le_two_mul_sub_four_of_diam_le_two`,
     `distSignlessLap_nonMax_eigenvalue_le_two_mul_sub_four_of_diam_le_two`,
     `count_distSignlessLapSpectralRadius_eq_one`,
     `distSignlessLap_nonMax_eigenvalue_lt_two_mul_minTransmission`,
     `distSignlessLap_nonMax_eigenvalue_le_two_mul_minTransmission`,
     `distSignlessLap_eigenvalue_free_Ioo`.
-  - Worked example on `C(4, 3, 2, 2)` (Section 4.5, lines 490–492):
+  - Example 4.12 (`ArXiv.tex:490–492`):
     `ex_4_3_2_2_min_max_transmission`, `ex_4_3_2_2_distSignlessLap_gap`.
 
 ## Formalization Notes
@@ -104,7 +104,7 @@ general finite connected graphs of diameter at most `2`:
 None.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2610_08599
 

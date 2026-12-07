@@ -21,7 +21,7 @@ import Mathlib.Tactic.NormNum
 
 Constructs concrete strongly connected subcritical D-SIS network instances for Hoang Phi Dung and
 Duong Khanh Ly, *"Minimizing cumulative infections in SIS epidemic models over networks via an
-edge deletion algorithm"* (`arXiv:2606.30142v1`):
+edge deletion algorithm"* (`arXiv:2606.30142v2`):
 
 1. **Theorem 2 counterexamples on $K_2$ (`Fin 2`) and $K_3$ (`Fin 3`)**:
    - `exists_counterexample_sigmaPrime_gt_sigmaHat`: strictly interior initial state

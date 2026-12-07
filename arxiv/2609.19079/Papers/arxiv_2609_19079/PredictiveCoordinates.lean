@@ -41,16 +41,16 @@ Smoothness, and Intrinsic Dimension* (`arXiv:2609.19079`):
 2. **Canonical exact encoder and decoder (Section 4.2)**:
    `freeCoordProj` (`E_⋆`) and `rolloutMap` (`D_⋆`) satisfy `E_⋆ ∘ D_⋆ = id` on `𝒟_N` and
    `D_⋆ ∘ E_⋆ = id` on `𝔅_N^+`, forming an exact `C^r` coordinate pair.
-3. **Latent-dimension lower bound and nonemptiness erratum (Section 4.3)**:
-   the compiled statement of Corollary `\label{cor:latent_lower_bound}` omits nonemptiness of
-   `𝔅_N^+`; we construct an explicit counterexample (`𝒪` open and nonempty, `p = 1 > 0`, `N = 2`,
-   `n = 2`, `m = 1`, `C^∞` dynamics, `E` and `D` globally `C^∞`, yet `𝔅_N^+ = ∅` and
-   `p < n + N * m`), and prove two sharp repaired theorems assuming
+3. **Latent-dimension lower bound and nonemptiness adjustment (Section 4.3)**:
+   the compiled statement of Corollary 4.4 (`part1.tex:694-711`) omits nonemptiness of
+   `𝔅_N^+`; we construct an explicit counterexample (`𝒪` open and nonempty, `N = 2 > 0`,
+   `p = 1 > 0`, `n = 2`, `m = 1`, `C^∞` dynamics, `E` and `D` globally `C^∞`, yet `𝔅_N^+ = ∅` and
+   `p < n + N * m`), and prove sharp repaired theorems assuming
    `(augmentedBehavior f 𝒪 N).Nonempty`:
    - a general topological invariance-of-domain theorem valid for continuous `E, D` and arbitrary
      latent domain `𝒜 ⊆ ℝ^p`;
-   - the differential chain-rule theorem on the manifold `𝔅_N^+` when `𝒜` is open and `E, D` are
-     `C^1`.
+   - the differential chain-rule theorem on the manifold `𝔅_N^+` when `E, D` are `C^1` on `𝔅_N^+`
+     and an arbitrary latent subset `𝒜 ⊆ ℝ^p` (without requiring `𝒜` to be open).
 4. **Consistency with the LTI behavior used in DeePC (Section 5)**:
    for linear dynamics `x_{k+1} = A x_k + B u_k` (`Papers.arxiv_2609_19079.ltiTransition A B`),
    the rollout map is an injective continuous linear map
@@ -94,15 +94,15 @@ Smoothness, and Intrinsic Dimension* (`arXiv:2609.19079`):
 
 ## Formalization Notes
 
-- In `part1.tex` (`arXiv:2609.19079`), Corollary `\label{cor:latent_lower_bound}` omits the
-  hypothesis that `𝔅_N^+` is nonempty. Even with `𝒪` nonempty and open and `p > 0`, `𝔅_N^+` can
-  be empty when `N ≥ 2` (witnessed by
+- In `part1.tex` (`arXiv:2609.19079`), Corollary 4.4 (`part1.tex:694-729`) omits the
+  hypothesis that `𝔅_N^+` is nonempty. Even with `𝒪` nonempty and open, `N > 0`, and `p > 0`,
+  `𝔅_N^+` can be empty when `N ≥ 2` (witnessed by
   `Papers.arxiv_2609_19079.exists_counterexample_latent_lower_bound_empty`), making
   `D ∘ E = id_{𝔅_N^+}` vacuously true for `p = 1 < n + N * m`. Adding
   `(augmentedBehavior f 𝒪 N).Nonempty` restores the inequality `n + N * m ≤ p`.
 -/
 
-@[expose] public section
+public section
 
 open Filter Function Manifold Metric Module Set TopologicalSpace Topology WithLp
 open scoped ContDiff Manifold
@@ -129,7 +129,7 @@ theorem fixedStateBehavior_def
     (𝒪 : Set (EuclideanSpace ℝ (Fin (n + m)))) (N : ℕ)
     (xBar : EuclideanSpace ℝ (Fin n)) :
     fixedStateBehavior f 𝒪 N xBar =
-      {w ∈ augmentedBehavior f 𝒪 N | trajectoryStateAt 0 w = xBar} := rfl
+      {w ∈ augmentedBehavior f 𝒪 N | trajectoryStateAt 0 w = xBar} := by rfl
 
 @[simp, grind =]
 theorem mem_fixedStateBehavior_iff
@@ -155,7 +155,7 @@ theorem fixedStateInputDomain_def
     (𝒪 : Set (EuclideanSpace ℝ (Fin (n + m)))) (N : ℕ)
     (xBar : EuclideanSpace ℝ (Fin n)) :
     fixedStateInputDomain f 𝒪 N xBar =
-      {u | (freeCoordEquiv n m N).symm (xBar, u) ∈ rolloutDomain f 𝒪 N} := rfl
+      {u | (freeCoordEquiv n m N).symm (xBar, u) ∈ rolloutDomain f 𝒪 N} := by rfl
 
 @[simp, grind =]
 theorem mem_fixedStateInputDomain_iff
@@ -193,7 +193,7 @@ theorem fixedStateSliceMap_def
     (f : EuclideanSpace ℝ (Fin (n + m)) → EuclideanSpace ℝ (Fin n)) (N : ℕ)
     (xBar : EuclideanSpace ℝ (Fin n)) :
     fixedStateSliceMap f N xBar = fun u ↦ (stateSeqSplitEquiv n N).symm
-      (xBar, futureRollout f N ((freeCoordEquiv n m N).symm (xBar, u))) := rfl
+      (xBar, futureRollout f N ((freeCoordEquiv n m N).symm (xBar, u))) := by rfl
 
 /-- `C^r` smoothness of `fixedStateSliceMap f N xBar` on `fixedStateInputDomain f 𝒪 N xBar`. -/
 theorem contDiffOn_fixedStateSliceMap
@@ -229,20 +229,28 @@ theorem fixedStateBehavior_eq_image_graphOn
       apply (freeCoordEquiv n m N).injective
       rw [ContinuousLinearEquiv.apply_symm_apply]
       ext1
-      · exact (freeInitState_apply q).symm.trans ((freeInitState_behaviorSplitEquiv w).trans hx0)
-      · exact (freeInputSeq_apply q).symm.trans (freeInputSeq_behaviorSplitEquiv w)
+      · dsimp only [q]
+        rw [← freeInitState_apply, freeCoordProj_apply]
+        exact (freeInitState_behaviorSplitEquiv w).trans hx0
+      · dsimp only [q, u]
+        rw [← freeInputSeq_apply, freeCoordProj_apply]
+        exact freeInputSeq_behaviorSplitEquiv w
     obtain ⟨hq_dom, hΦq⟩ := rolloutMap_freeCoordProj_of_mem hw
     have hu_dom : u ∈ fixedStateInputDomain f 𝒪 N xBar := by
       rwa [mem_fixedStateInputDomain_iff, ← hq_eq]
     have hx_eq : trajectoryStates w = fixedStateSliceMap f N xBar u := by
-      rw [← hΦq]
-      change trajectoryStates ((behaviorSplitEquiv n m N).symm (q, futureRollout f N q)) = _
+      rw [← hΦq, rolloutMap_def]
+      dsimp only
       rw [behaviorSplitEquiv_symm_apply, trajectoryStates_symm_split, fixedStateSliceMap_def]
       dsimp only
+      change (stateSeqSplitEquiv n N).symm (freeInitState q, futureRollout f N q) = _
       rw [hq_eq, freeInitState_symm]
-    refine ⟨(u, trajectoryStates w), ?_, (trajectorySplitEquiv m n N).symm_apply_apply w⟩
-    rw [Manifold.mem_graphOn]
-    exact ⟨hu_dom, hx_eq⟩
+    refine ⟨(u, trajectoryStates w), ?_, ?_⟩
+    · rw [Manifold.mem_graphOn]
+      exact ⟨hu_dom, hx_eq⟩
+    · dsimp only [u]
+      rw [trajectoryInputs_apply, trajectoryStates_apply]
+      exact (trajectorySplitEquiv m n N).symm_apply_apply w
   · rintro ⟨⟨u, x⟩, hmem, rfl⟩
     rw [Manifold.mem_graphOn] at hmem
     obtain ⟨hu_dom, hx⟩ := hmem
@@ -251,9 +259,10 @@ theorem fixedStateBehavior_eq_image_graphOn
     let q := (freeCoordEquiv n m N).symm (xBar, u)
     have hroll : (trajectorySplitEquiv m n N).symm (u, fixedStateSliceMap f N xBar u) =
         rolloutMap f N q := by
-      change _ = (behaviorSplitEquiv n m N).symm (q, futureRollout f N q)
+      rw [rolloutMap_def]
+      dsimp only [q]
       rw [behaviorSplitEquiv_symm_apply]
-      simp [q, fixedStateSliceMap_def]
+      simp [fixedStateSliceMap_def]
     rw [hroll]
     exact ⟨rolloutMap_mem_augmentedBehavior_iff.mpr hu_dom, by simp [q]⟩
 
@@ -324,11 +333,12 @@ theorem exists_inducedManifold_fixedStateDiffeo
         have hq_eq : freeCoordProj n m N w =
             (freeCoordEquiv n m N).symm (xBar, trajectoryInputs w) := by
           apply (freeCoordEquiv n m N).injective
-          rw [ContinuousLinearEquiv.apply_symm_apply]
+          rw [ContinuousLinearEquiv.apply_symm_apply, freeCoordProj_apply]
           ext1
-          · exact (freeInitState_apply _).symm.trans
-              ((freeInitState_behaviorSplitEquiv w).trans hx0)
-          · exact (freeInputSeq_apply _).symm.trans (freeInputSeq_behaviorSplitEquiv w)
+          · rw [← freeInitState_apply]
+            exact (freeInitState_behaviorSplitEquiv w).trans hx0
+          · rw [← freeInputSeq_apply]
+            exact freeInputSeq_behaviorSplitEquiv w
         have hu_mem : trajectoryInputs w ∈ fixedStateInputDomain f 𝒪 N xBar := by
           rwa [mem_fixedStateInputDomain_iff, ← hq_eq]
         refine ⟨⟨trajectoryInputs w, hu_mem⟩, ?_⟩
@@ -342,11 +352,12 @@ theorem exists_inducedManifold_fixedStateDiffeo
       have hq_eq : freeCoordProj n m N w =
           (freeCoordEquiv n m N).symm (xBar, trajectoryInputs w) := by
         apply (freeCoordEquiv n m N).injective
-        rw [ContinuousLinearEquiv.apply_symm_apply]
+        rw [ContinuousLinearEquiv.apply_symm_apply, freeCoordProj_apply]
         ext1
-        · exact (freeInitState_apply _).symm.trans
-            ((freeInitState_behaviorSplitEquiv w).trans hx0)
-        · exact (freeInputSeq_apply _).symm.trans (freeInputSeq_behaviorSplitEquiv w)
+        · rw [← freeInitState_apply]
+          exact (freeInitState_behaviorSplitEquiv w).trans hx0
+        · rw [← freeInputSeq_apply]
+          exact freeInputSeq_behaviorSplitEquiv w
       change trajectoryInputs w ∈ fixedStateInputDomain f 𝒪 N xBar
       rwa [mem_fixedStateInputDomain_iff, ← hq_eq]
     let Ψ : EuclideanSpace ℝ (Fin (N * m + (N + 1) * n)) → D := fun w ↦
@@ -386,11 +397,12 @@ theorem exists_inducedManifold_fixedStateDiffeo
       have hq_eq : freeCoordProj n m N w =
           (freeCoordEquiv n m N).symm (xBar, trajectoryInputs w) := by
         apply (freeCoordEquiv n m N).injective
-        rw [ContinuousLinearEquiv.apply_symm_apply]
+        rw [ContinuousLinearEquiv.apply_symm_apply, freeCoordProj_apply]
         ext1
-        · exact (freeInitState_apply _).symm.trans
-            ((freeInitState_behaviorSplitEquiv w).trans hx0)
-        · exact (freeInputSeq_apply _).symm.trans (freeInputSeq_behaviorSplitEquiv w)
+        · rw [← freeInitState_apply]
+          exact (freeInitState_behaviorSplitEquiv w).trans hx0
+        · rw [← freeInputSeq_apply]
+          exact freeInputSeq_behaviorSplitEquiv w
       have hu_mem : trajectoryInputs w ∈ fixedStateInputDomain f 𝒪 N xBar := by
         rwa [mem_fixedStateInputDomain_iff, ← hq_eq]
       exact ⟨⟨trajectoryInputs w, hu_mem⟩⟩
@@ -418,26 +430,33 @@ theorem mem_submanifoldTangentSubspace_fixedStateBehavior_iff
     rw [fixedStateBehavior_eq_image_graphOn] at h
     obtain ⟨p, hp, hpw⟩ := h
     rwa [← hpw, ContinuousLinearEquiv.apply_symm_apply]
-  have hu_eq : fixedStateSliceMap f N xBar u = trajectoryStates w :=
-    (Manifold.mem_graphOn.1 hmem_graph_w).2.symm
-  have hu_dom : u ∈ fixedStateInputDomain f 𝒪 N xBar :=
-    (Manifold.mem_graphOn.1 hmem_graph_w).1
+  have hu_eq : fixedStateSliceMap f N xBar u = trajectoryStates w := by
+    dsimp only [u]
+    rw [trajectoryInputs_apply, trajectoryStates_apply]
+    exact (Manifold.mem_graphOn.1 hmem_graph_w).2.symm
+  have hu_dom : u ∈ fixedStateInputDomain f 𝒪 N xBar := by
+    dsimp only [u]
+    rw [trajectoryInputs_apply]
+    exact (Manifold.mem_graphOn.1 hmem_graph_w).1
   have hw_eq : (trajectorySplitEquiv m n N).symm (u, fixedStateSliceMap f N xBar u) = w := by
     rw [hu_eq]
+    dsimp only [u]
+    rw [trajectoryInputs_apply, trajectoryStates_apply]
     exact (trajectorySplitEquiv m n N).symm_apply_apply w
   have htan := Manifold.submanifoldTangentSubspace_image_continuousLinearEquiv
     (trajectorySplitEquiv m n N).symm
     (Manifold.graphOn (fixedStateSliceMap f N xBar) (fixedStateInputDomain f 𝒪 N xBar))
     (u, fixedStateSliceMap f N xBar u)
   rw [← fixedStateBehavior_eq_image_graphOn, hw_eq] at htan
+  let v' : EuclideanSpace ℝ (Fin (N * m + (N + 1) * n)) := v
   have hmem_graph :
       v ∈ submanifoldTangentSubspace 𝓘(ℝ, EuclideanSpace ℝ (Fin (N * m + (N + 1) * n)))
           (fixedStateBehavior f 𝒪 N xBar) w ↔
-        trajectoryStates v = fderiv ℝ (fixedStateSliceMap f N xBar) u (trajectoryInputs v) := by
+        trajectoryStates v' = fderiv ℝ (fixedStateSliceMap f N xBar) u (trajectoryInputs v') := by
     have hv_iff :
         v ∈ submanifoldTangentSubspace 𝓘(ℝ, EuclideanSpace ℝ (Fin (N * m + (N + 1) * n)))
             (fixedStateBehavior f 𝒪 N xBar) w ↔
-          (trajectorySplitEquiv m n N v) ∈
+          (trajectorySplitEquiv m n N v') ∈
             submanifoldTangentSubspace
               𝓘(ℝ, EuclideanSpace ℝ (Fin (N * m)) × EuclideanSpace ℝ (Fin ((N + 1) * n)))
               (Manifold.graphOn (fixedStateSliceMap f N xBar) (fixedStateInputDomain f 𝒪 N xBar))
@@ -445,22 +464,26 @@ theorem mem_submanifoldTangentSubspace_fixedStateBehavior_iff
       rw [htan]
       constructor
       · rintro ⟨p, hp, hpv⟩
-        have hpv' : (trajectorySplitEquiv m n N).symm p = v := hpv
+        have hpv' : (trajectorySplitEquiv m n N).symm p = v' := hpv
         rwa [← hpv', ContinuousLinearEquiv.apply_symm_apply]
       · intro hp
-        exact ⟨trajectorySplitEquiv m n N v, hp,
-          (trajectorySplitEquiv m n N).symm_apply_apply v⟩
+        exact ⟨trajectorySplitEquiv m n N v', hp,
+          (trajectorySplitEquiv m n N).symm_apply_apply v'⟩
     rw [hv_iff, Manifold.mem_submanifoldTangentSubspace_graphOn_iff
       (isOpen_fixedStateInputDomain h𝒪 hf.continuousOn N xBar)
       (contDiffOn_fixedStateSliceMap h𝒪 hf N xBar) hu_dom]
-    rfl
+    rw [trajectoryInputs_apply v', trajectoryStates_apply v']
   let q := freeCoordProj n m N w
   have hq_eq : q = (freeCoordEquiv n m N).symm (xBar, u) := by
     apply (freeCoordEquiv n m N).injective
     rw [ContinuousLinearEquiv.apply_symm_apply]
+    dsimp only [q, u]
+    rw [freeCoordProj_apply]
     ext1
-    · exact (freeInitState_apply q).symm.trans ((freeInitState_behaviorSplitEquiv w).trans hw.2)
-    · exact (freeInputSeq_apply q).symm.trans (freeInputSeq_behaviorSplitEquiv w)
+    · rw [← freeInitState_apply]
+      exact (freeInitState_behaviorSplitEquiv w).trans hw.2
+    · rw [← freeInputSeq_apply]
+      exact freeInputSeq_behaviorSplitEquiv w
   have hG_diff : DifferentiableAt ℝ (futureRollout f N) q :=
     ((contDiffOn_futureRollout h𝒪 hf N).contDiffAt
       ((isOpen_rolloutDomain h𝒪 hf.continuousOn N).mem_nhds
@@ -495,10 +518,10 @@ theorem mem_submanifoldTangentSubspace_fixedStateBehavior_iff
   have hΦ_fd : HasFDerivAt (rolloutMap f N)
       ((behaviorSplitEquiv n m N).symm.toContinuousLinearMap.comp
         ((ContinuousLinearMap.id ℝ (EuclideanSpace ℝ (Fin (n + N * m)))).prod
-          (fderiv ℝ (futureRollout f N) q))) q :=
-    (behaviorSplitEquiv n m N).symm.toContinuousLinearMap.hasFDerivAt.comp q
+          (fderiv ℝ (futureRollout f N) q))) q := by
+    rw [rolloutMap_def]
+    exact (behaviorSplitEquiv n m N).symm.toContinuousLinearMap.hasFDerivAt.comp q
       ((hasFDerivAt_id q).prodMk hG_diff.hasFDerivAt)
-  let v' : EuclideanSpace ℝ (Fin (N * m + (N + 1) * n)) := v
   have hι_init : freeInitState (ι (trajectoryInputs v')) = 0 := by
     simp only [ι, ContinuousLinearMap.comp_apply, ContinuousLinearMap.inr_apply,
       ContinuousLinearEquiv.coe_coe, freeInitState_symm]
@@ -523,28 +546,27 @@ theorem mem_submanifoldTangentSubspace_fixedStateBehavior_iff
               (ι (trajectoryInputs v')))) := by
       apply (trajectorySplitEquiv m n N).injective
       rw [ContinuousLinearEquiv.apply_symm_apply]
-      exact Prod.ext rfl hv
+      ext1
+      · exact (trajectoryInputs_apply v').symm
+      · exact (trajectoryStates_apply v').symm.trans hv
     have hv_roll : v' = fderiv ℝ (rolloutMap f N) q (ι (trajectoryInputs v')) :=
       hv_eq.trans hΦ_eval.symm
     refine ⟨?_, ?_⟩
     · rw [← submanifoldTangentSubspace_augmentedBehavior_eq_linearizedBehavior h𝒪 hf hw.1,
         submanifoldTangentSubspace_augmentedBehavior_eq_range_fderiv_rolloutMap h𝒪 hf hw.1]
       exact ⟨ι (trajectoryInputs v'), hv_roll.symm⟩
-    · change blockAt (N + 1) n 0 (trajectoryStates v') = 0
-      rw [hv, stateSeqSplitEquiv_symm_blockAt_zero]
+    · change trajectoryStateAt 0 v' = 0
+      rw [trajectoryStateAt_apply, hv, stateSeqSplitEquiv_symm_blockAt_zero]
   · rintro ⟨hvlin, hv0⟩
     have hvlin' : v' ∈ linearizedBehavior f N w := hvlin
     have hq_proj : freeCoordProj n m N v' = ι (trajectoryInputs v') := by
       apply (freeCoordEquiv n m N).injective
+      rw [freeCoordProj_apply]
       ext1
-      · change freeInitState (freeCoordProj n m N v') =
-          (freeCoordEquiv n m N (ι (trajectoryInputs v'))).1
-        rw [freeCoordProj_apply, freeInitState_behaviorSplitEquiv, hv0]
-        exact hι_init.symm.trans (freeInitState_apply _).symm
-      · change freeInputSeq (freeCoordProj n m N v') =
-          (freeCoordEquiv n m N (ι (trajectoryInputs v'))).2
-        rw [freeCoordProj_apply, freeInputSeq_behaviorSplitEquiv]
-        exact hι_in.symm.trans (freeInputSeq_apply _).symm
+      · rw [← freeInitState_apply, ← freeInitState_apply]
+        exact (freeInitState_behaviorSplitEquiv v').trans (hv0.trans hι_init.symm)
+      · rw [← freeInputSeq_apply, ← freeInputSeq_apply]
+        exact (freeInputSeq_behaviorSplitEquiv v').trans hι_in.symm
     have hv_roll := existsUnique_mem_linearizedBehavior h𝒪 hf hw.1 (ι (trajectoryInputs v'))
     have hdiff_v : (fderiv ℝ (rolloutMap f N) q) (ι (trajectoryInputs v')) ∈
         linearizedBehavior f N w ∧
@@ -589,13 +611,14 @@ theorem canonicalDecoder_canonicalEncoder
 
 end CanonicalCoordinates
 
-/-! ### 3. Lower Bound on Exact Latent Dimension and Nonemptiness Erratum -/
+/-! ### 3. Lower Bound on Exact Latent Dimension and Nonemptiness Adjustment -/
 
 section LatentDimensionLowerBound
 
 /-- Counterexample witnessing that the lower bound `n + N * m ≤ p` fails without assuming that
-`augmentedBehavior f 𝒪 N` is nonempty, even when `𝒪` is open and nonempty, `p > 0`, `f` is `C^∞`,
-`𝒜 = Set.univ` is open, and `E, D` are globally `C^∞`. Here `n = 2`, `m = 1`, `N = 2`, `p = 1`. -/
+`augmentedBehavior f 𝒪 N` is nonempty, even when `𝒪` is open and nonempty, `N > 0`, `p > 0`,
+`f` is `C^∞`, `𝒜 = Set.univ` is open, and `E, D` are globally `C^∞`. Here `n = 2`, `m = 1`,
+`N = 2`, `p = 1`. -/
 theorem exists_counterexample_latent_lower_bound_empty :
     ∃ (n m N p : ℕ)
       (f : EuclideanSpace ℝ (Fin (n + m)) → EuclideanSpace ℝ (Fin n))
@@ -603,7 +626,7 @@ theorem exists_counterexample_latent_lower_bound_empty :
       (𝒜 : Set (EuclideanSpace ℝ (Fin p)))
       (E : EuclideanSpace ℝ (Fin (N * m + (N + 1) * n)) → EuclideanSpace ℝ (Fin p))
       (D : EuclideanSpace ℝ (Fin p) → EuclideanSpace ℝ (Fin (N * m + (N + 1) * n))),
-      0 < p ∧ IsOpen 𝒪 ∧ 𝒪.Nonempty ∧ ContDiffOn ℝ ∞ f 𝒪 ∧
+      0 < N ∧ 0 < p ∧ IsOpen 𝒪 ∧ 𝒪.Nonempty ∧ ContDiffOn ℝ ∞ f 𝒪 ∧
       IsOpen 𝒜 ∧ ContDiff ℝ ∞ E ∧ ContDiffOn ℝ ∞ D 𝒜 ∧
       E '' augmentedBehavior f 𝒪 N ⊆ 𝒜 ∧
       (∀ w ∈ augmentedBehavior f 𝒪 N, D (E w) = w) ∧ ¬ (n + N * m ≤ p) := by
@@ -617,8 +640,8 @@ theorem exists_counterexample_latent_lower_bound_empty :
     ext w
     simp only [mem_empty_iff_false, iff_false]
     intro hw
-    have hstep0 := (hw ⟨0, by norm_num⟩).2
-    have hstep1 := (hw ⟨1, by norm_num⟩).1
+    have hstep0 := (mem_augmentedBehavior_iff.mp hw ⟨0, by norm_num⟩).2
+    have hstep1 := (mem_augmentedBehavior_iff.mp hw ⟨1, by norm_num⟩).1
     have hx1_eq : trajectoryStateAt ⟨1, by norm_num⟩ w = c := hstep0
     have hball : dist (trajectoryStepPair ⟨1, by norm_num⟩ w) 0 < 1 :=
       Metric.mem_ball.mp hstep1
@@ -634,7 +657,7 @@ theorem exists_counterexample_latent_lower_bound_empty :
         PiLp.norm_apply_le (trajectoryStepPair ⟨1, by norm_num⟩ w) (Fin.castAdd 1 0)
     rw [hcoord0, abs_of_pos (by norm_num : (0 : ℝ) < 2)] at hle
     linarith
-  refine ⟨2, 1, 2, 1, f, 𝒪, 𝒜, E, D, Nat.one_pos, Metric.isOpen_ball,
+  refine ⟨2, 1, 2, 1, f, 𝒪, 𝒜, E, D, Nat.two_pos, Nat.one_pos, Metric.isOpen_ball,
     ⟨0, Metric.mem_ball_self one_pos⟩, contDiffOn_const, isOpen_univ, contDiff_const,
     contDiffOn_const, ?_, ?_, by decide⟩
   · rw [hB_empty, image_empty]
@@ -692,8 +715,8 @@ theorem latent_dim_le_of_continuous_reconstruction
 /-- **Repaired latent-dimension lower bound (smooth manifold chain-rule version)**:
 for a nonempty finite-horizon behavior `𝔅_N^+` endowed with an `r`-smooth (`1 ≤ r`) embedding
 manifold structure modeled on `Fin (n + N * m) → ℝ`, any `C^1` map `E : 𝔅_N^+ → ℝ^p` admitting
-a `C^1` left inverse `D : 𝒜 → ℝ^(Nm + (N + 1)n)` on an open set `𝒜 ⊇ Set.range E` satisfies
-`n + N * m ≤ p` by differentiating `D ∘ E = Subtype.val`. -/
+a `C^1` left inverse `D : 𝒜 → ℝ^(Nm + (N + 1)n)` on an arbitrary subset `𝒜 ⊇ Set.range E`
+satisfies `n + N * m ≤ p` by differentiating `D ∘ E = Subtype.val`. -/
 theorem latent_dim_le_of_contMDiff_reconstruction
     {n m N p : ℕ}
     {f : EuclideanSpace ℝ (Fin (n + m)) → EuclideanSpace ℝ (Fin n)}
@@ -704,7 +727,7 @@ theorem latent_dim_le_of_contMDiff_reconstruction
         𝓘(ℝ, EuclideanSpace ℝ (Fin (N * m + (N + 1) * n))) 1
         (Subtype.val : augmentedBehavior f 𝒪 N → _))
     (hne : (augmentedBehavior f 𝒪 N).Nonempty)
-    {𝒜 : Set (EuclideanSpace ℝ (Fin p))} (h𝒜 : IsOpen 𝒜)
+    {𝒜 : Set (EuclideanSpace ℝ (Fin p))}
     {E : augmentedBehavior f 𝒪 N → EuclideanSpace ℝ (Fin p)}
     {D : EuclideanSpace ℝ (Fin p) → EuclideanSpace ℝ (Fin (N * m + (N + 1) * n))}
     (hE : let _ := C
@@ -716,40 +739,58 @@ theorem latent_dim_le_of_contMDiff_reconstruction
   let _ := C
   obtain ⟨w₀, hw₀⟩ := hne
   let w : augmentedBehavior f 𝒪 N := ⟨w₀, hw₀⟩
-  have hE_mdiff : MDifferentiableAt 𝓘(ℝ, Fin (n + N * m) → ℝ) 𝓘(ℝ, EuclideanSpace ℝ (Fin p)) E w :=
-    (hE w).mdifferentiableAt one_ne_zero
-  have hD_mdiff : MDifferentiableAt 𝓘(ℝ, EuclideanSpace ℝ (Fin p))
-      𝓘(ℝ, EuclideanSpace ℝ (Fin (N * m + (N + 1) * n))) D (E w) :=
-    (hD.contDiffAt (h𝒜.mem_nhds (hEA ⟨w, rfl⟩))).contMDiffAt.mdifferentiableAt one_ne_zero
-  have hcomp_eq : D ∘ E = (Subtype.val : augmentedBehavior f 𝒪 N → _) := funext hDE
+  let I := 𝓘(ℝ, Fin (n + N * m) → ℝ)
+  let Jp := 𝓘(ℝ, EuclideanSpace ℝ (Fin p))
+  let Ja := 𝓘(ℝ, EuclideanSpace ℝ (Fin (N * m + (N + 1) * n)))
+  let y₀ : Fin (n + N * m) → ℝ := extChartAt I w w
+  have hE_mdiff : MDifferentiableAt I Jp E w := (hE w).mdifferentiableAt one_ne_zero
+  have hval_mdiff : MDifferentiableAt I Ja (Subtype.val : augmentedBehavior f 𝒪 N → _) w :=
+    (hEmb.contMDiff w).mdifferentiableAt one_ne_zero
+  have hE_diff := (mdifferentiableWithinAt_iff.mp hE_mdiff).2
+  simp only [preimage_univ, univ_inter, I.range_eq_univ, differentiableWithinAt_univ,
+    Jp, extChartAt_model_space_eq_id, PartialEquiv.refl_coe, Function.id_comp] at hE_diff
+  have hval_diff := (mdifferentiableWithinAt_iff.mp hval_mdiff).2
+  simp only [preimage_univ, univ_inter, I.range_eq_univ, differentiableWithinAt_univ,
+    Ja, extChartAt_model_space_eq_id, PartialEquiv.refl_coe, Function.id_comp] at hval_diff
+  have hE_fderiv : fderiv ℝ (E ∘ (extChartAt I w).symm) y₀ = mfderiv I Jp E w := by
+    rw [hE_mdiff.mfderiv_abuse, I.range_eq_univ, fderivWithin_univ]
+    rfl
+  have hval_fderiv :
+      fderiv ℝ ((Subtype.val : augmentedBehavior f 𝒪 N → _) ∘ (extChartAt I w).symm) y₀ =
+        mfderiv I Ja (Subtype.val : augmentedBehavior f 𝒪 N → _) w := by
+    rw [hval_mdiff.mfderiv_abuse, I.range_eq_univ, fderivWithin_univ]
+    rfl
+  have hE_has := hE_fderiv ▸ hE_diff.hasFDerivAt
+  have hval_has := hval_fderiv ▸ hval_diff.hasFDerivAt
+  have hD_has : HasFDerivWithinAt D (fderivWithin ℝ D 𝒜 (E w)) 𝒜 (E w) :=
+    ((hD.contDiffWithinAt (hEA ⟨w, rfl⟩)).differentiableWithinAt one_ne_zero).hasFDerivWithinAt
+  have hcomp_has :=
+    hD_has.comp_hasFDerivAt_of_eq y₀ hE_has
+      (Filter.Eventually.of_forall fun y ↦ hEA ⟨(extChartAt I w).symm y, rfl⟩)
+      (by simp only [Function.comp_apply, y₀, (extChartAt I w).left_inv (mem_extChartAt_source w)])
+  have hcomp_eq :
+      D ∘ (E ∘ (extChartAt I w).symm) =
+        (Subtype.val : augmentedBehavior f 𝒪 N → _) ∘ (extChartAt I w).symm := by
+    funext y
+    exact hDE _
   have hderiv_comp :
-      mfderiv 𝓘(ℝ, Fin (n + N * m) → ℝ) 𝓘(ℝ, EuclideanSpace ℝ (Fin (N * m + (N + 1) * n)))
-        (Subtype.val : augmentedBehavior f 𝒪 N → _) w =
-      (mfderiv 𝓘(ℝ, EuclideanSpace ℝ (Fin p))
-        𝓘(ℝ, EuclideanSpace ℝ (Fin (N * m + (N + 1) * n))) D (E w)).comp
-        (mfderiv 𝓘(ℝ, Fin (n + N * m) → ℝ) 𝓘(ℝ, EuclideanSpace ℝ (Fin p)) E w) := by
-    rw [← hcomp_eq]
-    exact mfderiv_comp w hD_mdiff hE_mdiff
-  have hinj_val : Injective (mfderiv 𝓘(ℝ, Fin (n + N * m) → ℝ)
-      𝓘(ℝ, EuclideanSpace ℝ (Fin (N * m + (N + 1) * n)))
-      (Subtype.val : augmentedBehavior f 𝒪 N → _) w) :=
+      mfderiv I Ja (Subtype.val : augmentedBehavior f 𝒪 N → _) w =
+        (fderivWithin ℝ D 𝒜 (E w)).comp (mfderiv I Jp E w) :=
+    hval_has.unique (hcomp_eq ▸ hcomp_has)
+  have hinj_val : Injective (mfderiv I Ja (Subtype.val : augmentedBehavior f 𝒪 N → _) w) :=
     hEmb.isImmersion.mfderiv_injective one_ne_zero w
-  have hinj_E : Injective (mfderiv 𝓘(ℝ, Fin (n + N * m) → ℝ)
-      𝓘(ℝ, EuclideanSpace ℝ (Fin p)) E w) := by
+  have hinj_E : Injective (mfderiv I Jp E w) := by
     rw [hderiv_comp] at hinj_val
-    change Injective ((mfderiv 𝓘(ℝ, EuclideanSpace ℝ (Fin p))
-      𝓘(ℝ, EuclideanSpace ℝ (Fin (N * m + (N + 1) * n))) D (E w)) ∘
-      (mfderiv 𝓘(ℝ, Fin (n + N * m) → ℝ) 𝓘(ℝ, EuclideanSpace ℝ (Fin p)) E w)) at hinj_val
+    change Injective ((fderivWithin ℝ D 𝒜 (E w)) ∘ (mfderiv I Jp E w)) at hinj_val
     exact hinj_val.of_comp
   have hle := LinearMap.finrank_le_finrank_of_injective
-    (f := (mfderiv 𝓘(ℝ, Fin (n + N * m) → ℝ) 𝓘(ℝ, EuclideanSpace ℝ (Fin p)) E w).toLinearMap)
-    hinj_E
+    (f := (mfderiv I Jp E w).toLinearMap) hinj_E
   have hle' : Module.finrank ℝ (Fin (n + N * m) → ℝ) ≤
       Module.finrank ℝ (EuclideanSpace ℝ (Fin p)) := hle
   simpa only [finrank_euclideanSpace_fin, Module.finrank_fin_fun] using hle'
 
 /-- Specialization of `latent_dim_le_of_contMDiff_reconstruction` to ambient maps `E` and `D`
-satisfying `ContDiffOn` on open neighborhoods of `𝔅_N^+` and `E '' 𝔅_N^+`. -/
+satisfying `ContDiffOn` on subsets `W ⊇ 𝔅_N^+` and `𝒜 ⊇ E '' 𝔅_N^+`. -/
 theorem latent_dim_le_of_contDiffOn_reconstruction
     {n m N p : ℕ}
     {f : EuclideanSpace ℝ (Fin (n + m)) → EuclideanSpace ℝ (Fin n)}
@@ -758,7 +799,7 @@ theorem latent_dim_le_of_contDiffOn_reconstruction
     (hne : (augmentedBehavior f 𝒪 N).Nonempty)
     {W : Set (EuclideanSpace ℝ (Fin (N * m + (N + 1) * n)))}
     (hBW : augmentedBehavior f 𝒪 N ⊆ W)
-    {𝒜 : Set (EuclideanSpace ℝ (Fin p))} (h𝒜 : IsOpen 𝒜)
+    {𝒜 : Set (EuclideanSpace ℝ (Fin p))}
     {E : EuclideanSpace ℝ (Fin (N * m + (N + 1) * n)) → EuclideanSpace ℝ (Fin p)}
     {D : EuclideanSpace ℝ (Fin p) → EuclideanSpace ℝ (Fin (N * m + (N + 1) * n))}
     (hE : ContDiffOn ℝ 1 E W) (hD : ContDiffOn ℝ 1 D 𝒜)
@@ -769,7 +810,7 @@ theorem latent_dim_le_of_contDiffOn_reconstruction
   have hE_mdiff : ContMDiff 𝓘(ℝ, Fin (n + N * m) → ℝ) 𝓘(ℝ, EuclideanSpace ℝ (Fin p)) 1
       (E ∘ (Subtype.val : augmentedBehavior f 𝒪 N → _)) :=
     hE.contMDiffOn.comp_contMDiff hEmb.contMDiff fun w ↦ hBW w.2
-  exact latent_dim_le_of_contMDiff_reconstruction C hEmb hne h𝒜 hE_mdiff hD
+  exact latent_dim_le_of_contMDiff_reconstruction C hEmb hne hE_mdiff hD
     (by rintro _ ⟨w, rfl⟩; exact hEA ⟨w.1, w.2, rfl⟩) fun w ↦ hDE w.1 w.2
 
 end LatentDimensionLowerBound
@@ -796,7 +837,7 @@ theorem ltiTransition_def
     ltiTransition A B =
       A.comp ((ContinuousLinearMap.fst ℝ _ _).comp (stateInputEquiv n m).toContinuousLinearMap) +
         B.comp ((ContinuousLinearMap.snd ℝ _ _).comp
-          (stateInputEquiv n m).toContinuousLinearMap) := rfl
+          (stateInputEquiv n m).toContinuousLinearMap) := by rfl
 
 @[simp]
 theorem ltiTransition_apply
@@ -804,7 +845,7 @@ theorem ltiTransition_apply
     (B : EuclideanSpace ℝ (Fin m) →L[ℝ] EuclideanSpace ℝ (Fin n))
     (z : EuclideanSpace ℝ (Fin (n + m))) :
     ltiTransition A B z =
-      A (stateInputEquiv n m z).1 + B (stateInputEquiv n m z).2 := rfl
+      A (stateInputEquiv n m z).1 + B (stateInputEquiv n m z).2 := by rfl
 
 /-- Evaluation of `ltiTransition A B` on a packed state-input pair `(x, u)`. -/
 theorem ltiTransition_symm
@@ -837,7 +878,7 @@ noncomputable def ltiRolloutStateLinear
 theorem ltiRolloutStateLinear_zero
     (A : EuclideanSpace ℝ (Fin n) →L[ℝ] EuclideanSpace ℝ (Fin n))
     (B : EuclideanSpace ℝ (Fin m) →L[ℝ] EuclideanSpace ℝ (Fin n)) (N : ℕ) :
-    ltiRolloutStateLinear A B N 0 = freeInitState := rfl
+    ltiRolloutStateLinear A B N 0 = freeInitState := by rfl
 
 @[simp]
 theorem ltiRolloutStateLinear_succ_of_lt
@@ -857,7 +898,7 @@ theorem ltiRolloutStateLinear_apply
     {k : ℕ} (hk : k ≤ N) (q : EuclideanSpace ℝ (Fin (n + N * m))) :
     ltiRolloutStateLinear A B N k q = rolloutState (ltiTransition A B) N k q := by
   induction k with
-  | zero => rfl
+  | zero => rw [ltiRolloutStateLinear_zero, rolloutState_zero]
   | succ k ih =>
     have hkN : k < N := hk
     rw [ltiRolloutStateLinear_succ_of_lt A B N hkN, rolloutState_succ_of_lt _ N hkN]
@@ -882,6 +923,7 @@ theorem ltiRolloutLinearMap_apply
     (B : EuclideanSpace ℝ (Fin m) →L[ℝ] EuclideanSpace ℝ (Fin n)) (N : ℕ)
     (q : EuclideanSpace ℝ (Fin (n + N * m))) :
     ltiRolloutLinearMap A B N q = rolloutMap (ltiTransition A B) N q := by
+  rw [rolloutMap_def]
   change (behaviorSplitEquiv n m N).symm
       (q, (blockSeqEquiv N n).symm fun k ↦ ltiRolloutStateLinear A B N (k.1 + 1) q) =
     (behaviorSplitEquiv n m N).symm (q, futureRollout (ltiTransition A B) N q)

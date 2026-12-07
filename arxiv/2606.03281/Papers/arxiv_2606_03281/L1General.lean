@@ -25,7 +25,7 @@ import Mathlib.Topology.Algebra.Module.FiniteDimension
 
 This module formalizes the first part of Section 3 of Arpita Mal, *Linear
 maps in $\mathcal{L}(\ell_p, \mathcal{Y})$ preserving parallel and TEA pairs*
-(`arXiv:2606.03281v4`), covering the rank-or-vanishing-basis dichotomy for $\ell_1(J)$ preservers,
+(`arXiv:2606.03281v1`), covering the rank-or-vanishing-basis dichotomy for $\ell_1(J)$ preservers,
 finite-rank support reductions to $\ell_1^{|\Lambda|}$, the sufficient condition for parallel
 pair preservers in $\mathcal{L}(\ell_1^n, \ell_\infty^m)$, and invertible parallel pair preservers
 in $\mathcal{L}(\ell_1^n, \ell_\infty^n)$ (including the $2 \times 2$ characterization).

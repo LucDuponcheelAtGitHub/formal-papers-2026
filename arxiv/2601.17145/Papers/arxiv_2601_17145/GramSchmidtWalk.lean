@@ -64,7 +64,7 @@ in Appendix K, and the algorithmic ingredients of Theorem 9 and Appendix K).
   (see `README.md#formalization-notes`).
 -/
 
-@[expose] public section
+public section
 
 noncomputable section
 
@@ -78,7 +78,7 @@ section AlgorithmConstruction
 variable {ι m : Type*}
 
 /-- Column `i` of a matrix `B : Matrix m ι ℝ` viewed in `EuclideanSpace ℝ m`. -/
-def gswCol (B : Matrix m ι ℝ) (i : ι) : EuclideanSpace ℝ m :=
+@[expose] def gswCol (B : Matrix m ι ℝ) (i : ι) : EuclideanSpace ℝ m :=
   WithLp.toLp 2 (fun k ↦ B k i)
 
 /-- Coordinate evaluation of `gswCol`. -/
@@ -91,7 +91,7 @@ theorem mulVec_eq_sum_smul_gswCol [Fintype ι] (B : Matrix m ι ℝ) (v : ι →
   ext k; simp [Matrix.mulVec, dotProduct, mul_comm]
 
 /-- Active coordinates `A(z) = {i | |z_i| < 1}` of a fractional assignment `z ∈ [-1, 1]^ι`. -/
-def gswActive [Fintype ι] (z : ι → ℝ) : Finset ι :=
+@[expose] def gswActive [Fintype ι] (z : ι → ℝ) : Finset ι :=
   @Finset.filter ι (fun i ↦ |z i| < 1) (Classical.decPred _) Finset.univ
 
 /-- Membership characterization for `gswActive`. -/
@@ -116,7 +116,7 @@ theorem gswActive_eq_empty_iff [Fintype ι] {z : ι → ℝ} (hz : ∀ i, |z i| 
     rcases h i with hi' | hi' <;> simp [hi'] at hi
 
 /-- Subspace of `EuclideanSpace ℝ m` spanned by columns `{gswCol B i | i ∈ S}`. -/
-def gswSpan (B : Matrix m ι ℝ) (S : Finset ι) : Submodule ℝ (EuclideanSpace ℝ m) :=
+@[expose] def gswSpan (B : Matrix m ι ℝ) (S : Finset ι) : Submodule ℝ (EuclideanSpace ℝ m) :=
   Submodule.span ℝ (gswCol B '' (S : Set ι))
 
 private lemma gswSpan_mono (B : Matrix m ι ℝ) {S T : Finset ι} (hST : S ⊆ T) :
@@ -154,7 +154,7 @@ theorem gswStepDir_exists [Fintype ι] [DecidableEq ι] [Fintype m]
     rw [hsum, ← Finsupp.linearCombination_apply_of_mem_supported ℝ hfs, hfe, sub_eq_add_neg]
 
 /-- Step direction `u` of Algorithm 2 (Appendix D.2) at state `z` and pivot `p`. -/
-def gswStepDir [Fintype ι] [DecidableEq ι] [Fintype m]
+@[expose] def gswStepDir [Fintype ι] [DecidableEq ι] [Fintype m]
     (B : Matrix m ι ℝ) (z : ι → ℝ) (p : ι) : ι → ℝ :=
   Classical.choose (gswStepDir_exists B z p)
 
@@ -209,14 +209,14 @@ theorem gswStepDir_norm_sq_le [Fintype ι] [DecidableEq ι] [Fintype m]
   linarith [sq_nonneg ‖W'.starProjection (gswCol B p) - w'‖]
 
 /-- Maximum positive feasible step size `δ⁺` such that `z + δ⁺ • u ∈ [-1, 1]^ι`. -/
-def gswDeltaPos [Fintype ι] (z u : ι → ℝ) : ℝ :=
+@[expose] def gswDeltaPos [Fintype ι] (z u : ι → ℝ) : ℝ :=
   let S := @Finset.filter ι (fun i ↦ u i ≠ 0) (Classical.decPred _) (gswActive z)
   if h : S.Nonempty then
     S.inf' h fun i ↦ @ite ℝ (0 < u i) (Classical.dec _) ((1 - z i) / u i) ((-1 - z i) / u i)
   else 0
 
 /-- Maximum negative feasible step size `δ⁻` such that `z - δ⁻ • u ∈ [-1, 1]^ι`. -/
-def gswDeltaNeg [Fintype ι] (z u : ι → ℝ) : ℝ :=
+@[expose] def gswDeltaNeg [Fintype ι] (z u : ι → ℝ) : ℝ :=
   gswDeltaPos z (-u)
 
 private lemma gswActive_add_step_subset [Fintype ι] {z u : ι → ℝ}
@@ -346,14 +346,14 @@ theorem gswDeltaNeg_card_lt [Fintype ι] [DecidableEq ι] [Fintype m]
     ⟨p, hp, by simp⟩).2
 
 /-- Two-point Bernoulli `PMF Bool` with probability `q ∈ [0, 1]` on `true`. -/
-def gswCoinPMF (q : ℝ) (hq0 : 0 ≤ q) (hq1 : q ≤ 1) : PMF Bool :=
+@[expose] def gswCoinPMF (q : ℝ) (hq0 : 0 ≤ q) (hq1 : q ≤ 1) : PMF Bool :=
   PMF.ofFintype (fun b : Bool ↦ cond b (ENNReal.ofReal q) (ENNReal.ofReal (1 - q))) (by
     rw [Fintype.sum_bool]
     simp only [Bool.cond_true, Bool.cond_false]
     rw [← ENNReal.ofReal_add hq0 (sub_nonneg.mpr hq1), add_sub_cancel, ENNReal.ofReal_one])
 
 /-- Uniform `PMF` over a nonempty finite set `S`. -/
-def gswUniformFinsetPMF [DecidableEq ι] (S : Finset ι) (hS : S.Nonempty) : PMF ι :=
+@[expose] def gswUniformFinsetPMF [DecidableEq ι] (S : Finset ι) (hS : S.Nonempty) : PMF ι :=
   PMF.ofFinset (fun i ↦ if i ∈ S then (S.card : ℝ≥0∞)⁻¹ else 0) S
     (by
       rw [Finset.sum_congr rfl (fun _ hi ↦ ite_eq_left hi), Finset.sum_const, nsmul_eq_mul]
@@ -370,7 +370,7 @@ theorem mem_support_gswUniformFinsetPMF [DecidableEq ι] {S : Finset ι} (hS : S
 
 /-- Recursive Gram--Schmidt Walk distribution (Algorithm 2, Appendix D.2),
 defined by well-founded recursion on `(gswActive z).card`. -/
-def gswWalkPMF [Fintype ι] [DecidableEq ι] [Fintype m]
+@[expose] def gswWalkPMF [Fintype ι] [DecidableEq ι] [Fintype m]
     (B : Matrix m ι ℝ) (z : ι → ℝ) (hz : ∀ i, |z i| ≤ 1) (optP : Option ι) : PMF (ι → ℝ) :=
   if hA : gswActive z = ∅ then PMF.pure z
   else
@@ -395,7 +395,7 @@ def gswWalkPMF [Fintype ι] [DecidableEq ι] [Fintype m]
 termination_by (gswActive z).card
 
 /-- Single Gram--Schmidt Walk step from an active pivot `p ∈ gswActive z`. -/
-def gswStepFromPivot [Fintype ι] [DecidableEq ι] [Fintype m]
+@[expose] def gswStepFromPivot [Fintype ι] [DecidableEq ι] [Fintype m]
     (B : Matrix m ι ℝ) (z : ι → ℝ) (hz : ∀ i, |z i| ≤ 1)
     (p : ι) (hp : p ∈ gswActive z) : PMF (ι → ℝ) :=
   let u := gswStepDir B z p; let dp := gswDeltaPos z u; let dn := gswDeltaNeg z u
@@ -429,12 +429,12 @@ private lemma gswWalkPMF_resample [Fintype ι] [DecidableEq ι] [Fintype m]
   | some p => have hp := hopt p rfl; simp only [hA, ↓reduceDIte, hp, gswStepFromPivot]
 
 /-- Full Gram--Schmidt Walk probability mass function initialized at `z₀ ∈ [-1, 1]^ι`. -/
-def gswPMF [Fintype ι] [DecidableEq ι] [Fintype m]
+@[expose] def gswPMF [Fintype ι] [DecidableEq ι] [Fintype m]
     (B : Matrix m ι ℝ) (z₀ : ι → ℝ) (hz₀ : ∀ i, |z₀ i| ≤ 1) : PMF (ι → ℝ) :=
   gswWalkPMF B z₀ hz₀ none
 
 /-- Borel probability measure on `ι → ℝ` induced by the Gram--Schmidt Walk `gswPMF`. -/
-def gswMeasure [Fintype ι] [DecidableEq ι] [Fintype m]
+@[expose] def gswMeasure [Fintype ι] [DecidableEq ι] [Fintype m]
     (B : Matrix m ι ℝ) (z₀ : ι → ℝ) (hz₀ : ∀ i, |z₀ i| ≤ 1) : Measure (ι → ℝ) :=
   (gswPMF B z₀ hz₀).toMeasure
 
@@ -921,6 +921,7 @@ variable {ι m : Type*}
 
 /-- Augmented Gram--Schmidt Walk matrix `B = [√λ I ; (√(1 - λ) / ξ) A]` from
 Algorithm 2 (Appendix D.2, writing `ξ` for `ω_A`). -/
+@[expose]
 def gswAugmentedMatrix [DecidableEq ι] (A : Matrix m ι ℝ) (ξ lam : ℝ) : Matrix (ι ⊕ m) ι ℝ :=
   Matrix.of fun r i ↦ match r with
     | Sum.inl j => if j = i then Real.sqrt lam else 0
@@ -967,7 +968,7 @@ theorem gswAugmentedMatrix_col_norm_sq_le_one {A : Matrix m ι ℝ} {ξ lam : �
 
 /-- Gram--Schmidt Walk design measure for matrix `A`, column norm bound `ξ`, randomization
 parameter `λ`, and initial fractional assignment `z₀ ∈ [-1, 1]^ι`. -/
-def gswDesignMeasure (A : Matrix m ι ℝ) (ξ lam : ℝ) (z₀ : ι → ℝ) (hz₀ : ∀ i, |z₀ i| ≤ 1) :
+@[expose] def gswDesignMeasure (A : Matrix m ι ℝ) (ξ lam : ℝ) (z₀ : ι → ℝ) (hz₀ : ∀ i, |z₀ i| ≤ 1) :
     Measure (ι → ℝ) :=
   gswMeasure (gswAugmentedMatrix A ξ lam) z₀ hz₀
 
@@ -1264,7 +1265,7 @@ section OptimalLambda
 
 /-- Optimal trade-off parameter `λ* = √b / (√a + √b)` minimizing `a / (1 - λ) + b / λ` on `(0, 1)`
 (Theorem 9 and Appendix K). -/
-def gswOptimalLambda (a b : ℝ) : ℝ :=
+@[expose] def gswOptimalLambda (a b : ℝ) : ℝ :=
   Real.sqrt b / (Real.sqrt a + Real.sqrt b)
 
 /-- For `a > 0` and `b > 0`, `gswOptimalLambda a b ∈ (0, 1)`. -/

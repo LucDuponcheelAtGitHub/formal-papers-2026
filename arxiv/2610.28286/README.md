@@ -1,5 +1,7 @@
 # Local Work, Global Progress: A Convergence Theory of AI Agent Collaboration (`arXiv:2610.28286v1`)
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 (`v4.36.0`) formalization of the optimization theory, convergence analysis, correction learning, calibration certificates, worked examples, multi-robot grid routing model/audits, and synthetic `6 × 8` path benchmark of:
 
 > Ivan Ilin and Peter Richtárik, *"Local Work, Global Progress: A Convergence Theory of AI Agent Collaboration"*, `arXiv:2610.28286v1` (2026).

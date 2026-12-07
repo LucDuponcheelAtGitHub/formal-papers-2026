@@ -1,5 +1,7 @@
 # An Optimal Control Approach for Neural Network Architecture Adaptation with A Posteriori Error Estimation (`arXiv:2607.07637v1`)
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Formalization in Lean 4 of the mathematical framework, variational optimality system, Dual Weighted Residual (DWR) a posteriori error estimation, piecewise-linear interpolation bounds, two-level discretization, and adaptive midpoint refinement algorithm from:
 
 > C G Krishnanunni, Thomas Scott, Tan Bui-Thanh, *An optimal control approach for neural network architecture adaptation with a posteriori error estimation*, `arXiv:2607.07637v1`.

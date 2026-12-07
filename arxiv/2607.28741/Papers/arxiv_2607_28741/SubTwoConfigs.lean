@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Run Zheng, Yaoran Yang, Yutong Zhang, Haode
    Yan, Maosheng Xiong, "Counterexamples to Charpin's Conjecture on BCH codes", arXiv:2607.28741
-   (v1), https://arxiv.org/abs/2607.28741v1. Original paper copyright (c) 2026 the author(s),
+   (v3), https://arxiv.org/abs/2607.28741v3. Original paper copyright (c) 2026 the author(s),
    licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without
    warranties (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications:
    mathematical statements and proofs translated and formalized in Lean 4; no endorsement by the
@@ -17,7 +17,7 @@ public import Papers.arxiv_2607_28741.MainTheorem
 
 This module formalizes the first half of Section VI (Appendix `\label{append}`, including Equation
 (19) `\label{sets}`) of Run Zheng, Yaoran Yang, Yutong Zhang, Haode Yan, and Maosheng Xiong,
-*Counterexamples to Charpin's Conjecture on BCH codes* (`arXiv:2607.28741v1`):
+*Counterexamples to Charpin's Conjecture on BCH codes* (`arXiv:2607.28741v3`):
 
 1. **Equation (19) and dimension reduction**:
    * `nonDefiningSet q m s`: the set
@@ -47,7 +47,7 @@ This module formalizes the first half of Section VI (Appendix `\label{append}`, 
 
 * Section VI Appendix, Equation (19), and the combinatorial
   characterization of $\mathcal{A} = \mathcal{A}_1 \sqcup \mathcal{A}_2 \sqcup \mathcal{A}_3$ in
-  `arXiv:2607.28741v1`.
+  `arXiv:2607.28741v3`.
 
 ## Formalization Notes
 

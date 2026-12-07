@@ -2,7 +2,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Adrian Barquero-Sanchez, Jack Heimrath,
    Bernd Sing, Nicolás Sirolli, Caylee Spivey, Michael Wijaya, "The distribution of $k$-free
-   ideals in ray class groups", arXiv:2608.13509, https://arxiv.org/abs/2608.13509. Original
+   ideals in ray class groups", arXiv:2608.13509v2, https://arxiv.org/abs/2608.13509v2. Original
    paper copyright (c) 2026 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -24,7 +24,7 @@ import Papers.arxiv_2608_13509.Specializations
 This module combines the specialized asymptotic distribution theorems for $k$-free ideals in ray
 classes and ordinary ideal class groups with the explicit algebraic invariants computed for
 $K = \mathbb{Q}(\sqrt{5})$ modulo $\mathfrak{m} = \langle 4 \rangle \infty_1 \infty_2$ and for
-$K = \mathbb{Q}(\sqrt[3]{7})$ (`arXiv:2608.13509`), and exhibits concrete non-degenerate number
+$K = \mathbb{Q}(\sqrt[3]{7})$ (`arXiv:2608.13509v2`), and exhibits concrete non-degenerate number
 field and modulus witnesses across all three error-term regimes of the main tuple asymptotic
 theorem.
 
@@ -70,7 +70,7 @@ To preserve exact axiom hygiene:
 
 ## Source correspondence
 
-* `ideals-in-ray-classes.tex` (`arXiv:2608.13509`):
+* `ideals-in-ray-classes.tex` (`arXiv:2608.13509v2`):
   * Section 1.3, Example 1.8 (lines 804--823): `example_cbrt7_asymptotic_sq`,
     `example_cbrt7_asymptotic_ge_three`, `ratAdjoinCbrt7_asymptotic_sq`,
     `ratAdjoinCbrt7_asymptotic_ge_three`, `ratAdjoinCbrt7_asymptotic_sq_classes`,
@@ -79,7 +79,7 @@ To preserve exact axiom hygiene:
     `example_sqrt5_asymptotic_ge_three`, `example_sqrt5_asymptotic_sq_explicit`,
     `example_sqrt5_asymptotic_ge_three_explicit`, `ratAdjoinGoldenRatio_asymptotic_sq`,
     `ratAdjoinGoldenRatio_asymptotic_ge_three`.
-  * Section 1.2, Theorem 1.1 (`\label{thm:main-theorem}`, `\label{eqn:main-error-term}`):
+  * Section 1.2, Theorem 1.1 (Equation (1.9)):
     `thm_main_theorem_subcritical_witness_sqrt5`,
     `thm_main_theorem_critical_witness_sqrt5_modulusFour`,
     `thm_main_theorem_critical_witness_cbrt7`,

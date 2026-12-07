@@ -25,10 +25,9 @@ import Mathlib.Tactic
 # Laplace Tail Separation and Marginal-Likelihood Asymptotics (`arXiv:2603.26460`)
 
 Lean 4 formalization (under standard Lean axioms, without `sorry`) of Kass--Tierney--Kadane
-uniform tail separation (`lemma:laplace_regular` (iv)), master moving-phase multivariate Laplace
-asymptotics for `phase3` and `phase2`, and almost-sure Laplace asymptotic expansions of the
-observational and mixed marginal likelihoods (`\eqref{eq:Laplace_approx_nonident}` and
-`\eqref{eq:laplace_approx_S1}`) in `arXiv:2603.26460`.
+uniform tail separation (Lemma A.3 (iv)), master moving-phase multivariate Laplace asymptotics for
+`phase3` and `phase2`, and almost-sure Laplace asymptotic expansions of the observational and mixed
+marginal likelihoods (Eq. (30) and Eq. (44), `uai2026-template.tex:765, 920`) in `arXiv:2603.26460`.
 
 ## Main declarations
 
@@ -36,7 +35,7 @@ observational and mixed marginal likelihoods (`\eqref{eq:Laplace_approx_nonident
   `integrableOn_paramDomain3_swap12_of_prod`, `integrableOn_paramDomain2_of_prod`,
   `continuousAt_paramDomain3_of_prod`, `continuousAt_paramDomain3_swap12_of_prod`,
   `continuousAt_paramDomain2_of_prod`, `setIntegral_paramDomain3_swap12`.
-- **Uniform tail separation (`lemma:laplace_regular` (iv))**: `eventually_tail_phase3`,
+- **Uniform tail separation (Lemma A.3 (iv))**: `eventually_tail_phase3`,
   `eventually_tail_phase2`, `ae_eventually_tail_obsLogLik_S1`, `ae_eventually_tail_obsLogLik_S2`,
   `ae_eventually_tail_obsLogLik_S3`.
 - **Master moving-phase Laplace asymptotics**: `tendsto_laplace_phase3`, `tendsto_laplace_phase2`.
@@ -48,12 +47,11 @@ observational and mixed marginal likelihoods (`\eqref{eq:Laplace_approx_nonident
   `ae_tendsto_mixMarginalLik_laplace_S2`, `ae_tendsto_mixMarginalLik_laplace_S3`, and almost-sure
   eventual positivity `ae_eventually_obsMarginalLik_S*_pos`, `ae_eventually_mixMarginalLik_S*_pos`.
 
-## Source correspondence & errata
+## Source correspondence
 
-Corresponds to `arXiv:2603.26460`, Appendix A (`\label{lemma:laplace_regular}` (iv)), Appendices
-B--C (`\eqref{eq:Laplace_approx_nonident}`), and Appendices D and F
-(`\eqref{eq:laplace_approx_S1}`).
-Source discrepancies: none in this module.
+Corresponds to `arXiv:2603.26460`, Appendix A (Lemma A.3 (iv), `uai2026-template.tex:551–559`),
+Appendices B--C (Eq. (30), `uai2026-template.tex:765`), and Appendices D and F (Eq. (44),
+`uai2026-template.tex:920`).
 -/
 
 public section
@@ -1064,7 +1062,7 @@ private lemma eventually_pos_laplace2 {t f : ℕ → ℝ} {d p : ℝ}
   exact eventually_pos_of_tendsto_mul hL ((ht.eventually_gt_atTop 0).mono fun _ hk ↦
     mul_pos hk (Real.exp_pos _)) hlim
 
-/-- **Observational Laplace asymptotic under `S1`** (`\eqref{eq:Laplace_approx_nonident}`):
+/-- **Observational Laplace asymptotic under `S1`** (Eq. (30), `uai2026-template.tex:765`):
 `n^(3/2) exp(-ℓ_n(θ̂¹ | S1)) f(D_obs | S1)` converges almost surely to
 `(2π)^(3/2) det(I₁(c₀))^(-1/2) π(c₀ | S1)` at `c₀ = obsMLE1Lim S w τ₁Sq τ₂Sq`. -/
 theorem ae_tendsto_obsMarginalLik_laplace_S1 (S : CausalStructure) (w : ℝ) {τ₁Sq τ₂Sq : ℝ}
@@ -1101,7 +1099,7 @@ theorem ae_tendsto_obsMarginalLik_laplace_S1 (S : CausalStructure) (w : ℝ) {τ
     rw [← hsub]; field_simp [(Nat.cast_pos.mpr hn0).ne']; ring
   rw [← mul_assoc, ← Real.exp_add, hexp]; rfl
 
-/-- **Observational Laplace asymptotic under `S2`** (`\eqref{eq:Laplace_approx_nonident}`):
+/-- **Observational Laplace asymptotic under `S2`** (Eq. (30), `uai2026-template.tex:765`):
 `n^(3/2) exp(-ℓ_n(θ̂² | S2)) f(D_obs | S2)` converges almost surely to
 `(2π)^(3/2) det(I₂(c₀))^(-1/2) π(c₀ | S2)` at `c₀ = obsMLE2Lim S w τ₁Sq τ₂Sq`. -/
 theorem ae_tendsto_obsMarginalLik_laplace_S2 (S : CausalStructure) (w : ℝ) {τ₁Sq τ₂Sq : ℝ}
@@ -1150,7 +1148,7 @@ theorem ae_tendsto_obsMarginalLik_laplace_S2 (S : CausalStructure) (w : ℝ) {τ
   simp only [swap12Vec3_apply_zero, swap12Vec3_apply_one, swap12Vec3_apply_two]
   rw [← mul_assoc, ← Real.exp_add, hexp]; rfl
 
-/-- **Observational Laplace asymptotic under `S3`** (`\eqref{eq:Laplace_approx_nonident}`):
+/-- **Observational Laplace asymptotic under `S3`** (Eq. (30), `uai2026-template.tex:765`):
 `n exp(-ℓ_n(θ̂³ | S3)) f(D_obs | S3)` converges almost surely to
 `(2π) det(I₃(c₀))^(-1/2) π(c₀ | S3)` at `c₀ = obsMLE3Lim S w τ₁Sq τ₂Sq`. -/
 theorem ae_tendsto_obsMarginalLik_laplace_S3 (S : CausalStructure) (w : ℝ) {τ₁Sq τ₂Sq : ℝ}
@@ -1242,7 +1240,7 @@ private lemma tendsto_add_natCast_atTop {n : ℕ → ℕ} (m : ℕ → ℕ) (hn 
   tendsto_atTop_mono (fun k ↦ le_add_of_nonneg_right (Nat.cast_nonneg (m k)))
     (tendsto_natCast_atTop_atTop.comp hn)
 
-/-- **Mixed Laplace asymptotic under `S1`** (`\eqref{eq:laplace_approx_S1}`):
+/-- **Mixed Laplace asymptotic under `S1`** (Eq. (44), `uai2026-template.tex:920`):
 `(n_k + m_k)^(3/2) exp(-ℓ_{n_k, m_k}(θ̂¹ | S1)) f(D_mix | S1)` converges almost surely to
 `(2π)^(3/2) det(fisherMix1 η y c₀)^(-1/2) π(c₀ | S1)` at `c₀ = mixMLE1Lim S w τ₁Sq τ₂Sq η y`. -/
 theorem ae_tendsto_mixMarginalLik_laplace_S1 (S : CausalStructure) (w : ℝ) {τ₁Sq τ₂Sq : ℝ}
@@ -1308,7 +1306,7 @@ theorem ae_tendsto_mixMarginalLik_laplace_S1 (S : CausalStructure) (w : ℝ) {τ
     rw [← hsub]; field_simp [hN]; ring
   rw [← mul_assoc, ← Real.exp_add, hexp]
 
-/-- **Mixed Laplace asymptotic under `S2`** (`\eqref{eq:laplace_approx_S1}`):
+/-- **Mixed Laplace asymptotic under `S2`** (Eq. (44), `uai2026-template.tex:920`):
 `(n_k + m_k)^(3/2) exp(-ℓ_{n_k, m_k}(θ̂² | S2)) f(D_mix | S2)` converges almost surely to
 `(2π)^(3/2) det(hessianMix2Lim (η * obsCov S w τ₁Sq τ₂Sq 0 0) η c₀)^(-1/2) π(c₀ | S2)` at
 `c₀ = mixMLE2Lim S w τ₁Sq τ₂Sq η y`. -/
@@ -1379,7 +1377,7 @@ theorem ae_tendsto_mixMarginalLik_laplace_S2 (S : CausalStructure) (w : ℝ) {τ
   simp only [swap12Vec3_apply_zero, swap12Vec3_apply_one, swap12Vec3_apply_two]
   rw [← mul_assoc, ← Real.exp_add, hexp]
 
-/-- **Mixed Laplace asymptotic under `S3`** (`\eqref{eq:laplace_approx_S1}`):
+/-- **Mixed Laplace asymptotic under `S3`** (Eq. (44), `uai2026-template.tex:920`):
 `(n_k + m_k) exp(-ℓ_{n_k, m_k}(θ̂³ | S3)) f(D_mix | S3)` converges almost surely to
 `(2π) det(fisherMix3 η c₀)^(-1/2) π(c₀ | S3)` at `c₀ = mixMLE3Lim S w τ₁Sq τ₂Sq η y`. -/
 theorem ae_tendsto_mixMarginalLik_laplace_S3 (S : CausalStructure) (w : ℝ) {τ₁Sq τ₂Sq : ℝ}

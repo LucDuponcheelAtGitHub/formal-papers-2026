@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work): Adapted (AI-generated Lean 4 formalization) from:
 Pedro Fernando Fernández Espinosa, Maritza Liliana Arciniegas Torres, and Camilo Andrés Acevedo
 Cadena, "On Some Properties of Matrices with Entries Defined by Products of k-Fibonacci and
-k-Lucas Numbers", arXiv:2601.12644 (v1), https://arxiv.org/abs/2601.12644. Original paper
+k-Lucas Numbers", arXiv:2601.12644 (v2), https://arxiv.org/abs/2601.12644. Original paper
 copyright (c) 2026 the author(s), licensed under CC BY 4.0
 (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
 https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical statements
@@ -16,7 +16,7 @@ public import Papers.arxiv_2601_12644.RankOneMatrix
 /-!
 # General Case: Matrices with Products of `k`-Fibonacci and `k`-Lucas Numbers
 
-This file formalizes Section 4 of `arXiv:2601.12644v1`, studying the
+This file formalizes Section 4 of `arXiv:2601.12644v2`, studying the
 `n × n` matrix family `A_{k, n}` whose diagonal entries are `F_{k, 2i - 1} * L_{k, 2i}` and
 whose off-diagonal entries are `F_{k, 2j} * L_{k, 2j - 1}`, together with its associated
 directed multigraph `G_{A_{k, n}}`.
@@ -64,7 +64,7 @@ directed multigraph `G_{A_{k, n}}`.
 ## Source correspondence
 
 Formalizes Section 4 of `main.tex`
-(`arXiv:2601.12644v1`):
+(`arXiv:2601.12644v2`):
 * Definition of `A_{k, n}` (lines 893–900): `fibLucasMatrixNat`, `fibLucasMatrix`.
 * Determinant (`\label{detgen}`, Table 1 at lines 949–962): `fibLucasMatrix_det_eq_mul_sum`,
   `fibLucasMatrix_det`, `det_kTwo_examples`, `det_nOne_examples`, `det_table_examples`.

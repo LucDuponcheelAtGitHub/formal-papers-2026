@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Jérôme Bolte, Edouard Pauwels, Cheik
    Traoré, "The adjoint state method for parametric definable optimization without smoothness
-   or uniqueness", arXiv:2603.26503v1, https://arxiv.org/abs/2603.26503v1. Original paper copyright
+   or uniqueness", arXiv:2603.26503, https://arxiv.org/abs/2603.26503. Original paper copyright
    (c) 2026 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -24,8 +24,8 @@ import Papers.arxiv_2603_26503.DefinableConservative
 
 Establishes closure properties of o-minimal definability under continuous linear maps, composition,
 inner products, pointwise closure, pointwise convex hull, Fréchet derivative adjoints, and the
-definable Castaing representation theorem (`lem:edlem8`, `[Pauwels 2023, Lemma 8]`) for
-`arXiv:2603.26503` (2026-04-22 snapshot) under standard Lean axioms.
+definable Castaing representation theorem (Lemma A.4, `paper.tex:1096–1100`,
+`[Pauwels 2023, Lemma 8]`) for `arXiv:2603.26503` (2026-04-22 snapshot) under standard Lean axioms.
 
 ## Main declarations
 
@@ -35,12 +35,12 @@ definable Castaing representation theorem (`lem:edlem8`, `[Pauwels 2023, Lemma 8
   stability of definable set-valued maps.
 - `IsDefinableMapIn.fderiv_of_contDiff`, `isDefinableMapIn_gradient_of_contDiff`: definability of
   `C¹` Fréchet derivative adjoints and Euclidean gradients.
-- `exists_definable_castaing`: definable Castaing representation (`lem:edlem8`).
+- `exists_definable_castaing`: definable Castaing representation (Lemma A.4, `paper.tex:1096–1100`).
 
 ## Source correspondence
 
 - `paper.tex` (`arXiv:2603.26503`, 2026-04-22 snapshot):
-  - `\label{def:definable}`, `\label{lem:edlem8}`.
+  - Definition 3.4 (`paper.tex:639–643`), Lemma A.4 (`paper.tex:1096–1100`).
 -/
 
 public section
@@ -580,9 +580,10 @@ theorem isDefinableMapIn_gradient_of_contDiff {E : Type*} [NormedAddCommGroup E]
     simp [PiLp.inner_apply]
   rwa [heq] at hadj
 
-/-- Definable Castaing representation theorem (`lem:edlem8`, `[Pauwels 2023, Lemma 8]`): every
-nonempty compact-valued definable set-valued map `J : E → Set F` admits a sequence of definable
-selections `V : ℕ → E → F` whose pointwise range is dense in `J x` for every `x : E`. -/
+/-- Definable Castaing representation theorem (Lemma A.4, `paper.tex:1096–1100`,
+`[Pauwels 2023, Lemma 8]`): every nonempty compact-valued definable set-valued map `J : E → Set F`
+admits a sequence of definable selections `V : ℕ → E → F` whose pointwise range is dense in
+`J x` for every `x : E`. -/
 theorem exists_definable_castaing {E F : Type*} [TopologicalSpace E] [AddCommMonoid E]
     [Module ℝ E] [TopologicalSpace F] [AddCommMonoid F] [Module ℝ F]
     {O : Real.OMinimalStructure} {s r : ℕ}

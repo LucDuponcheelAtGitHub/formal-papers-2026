@@ -2,7 +2,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Haoxuan Wang, Xinchen Du, Sen Na,
    "Inference of Online Newton Methods with Nesterov's Accelerated Sketching", arXiv:2604.23436
-   (v1), https://arxiv.org/abs/2604.23436. Original paper copyright (c) 2026 the author(s),
+   (v2), https://arxiv.org/abs/2604.23436. Original paper copyright (c) 2026 the author(s),
    licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without
    warranties (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications:
    mathematical statements and proofs translated and formalized in Lean 4; no endorsement by the
@@ -18,7 +18,7 @@ import Mathlib.Probability.Independence.Integration
 
 This module formalizes the scalar variance rate bounds for Cases 1–3 (`appendix.tex:1742–1778`)
 and the coordinatewise second-moment / mean-squared error rate bound (`appendix.tex:1675–1779`)
-supporting **Lemma B.11** (`\label{appen:A4:lem3}`) of Wang–Du–Na (`arXiv:2604.23436v1`), proved
+supporting **Lemma B.11** (`\label{appen:A4:lem3}`) of Wang–Du–Na (`arXiv:2604.23436v2`), proved
 under standard Lean axioms.
 
 ## Source correspondence

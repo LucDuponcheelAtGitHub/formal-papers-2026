@@ -46,9 +46,10 @@ Sekitani (`arXiv:2605.05860v1`), building on `Papers.«arxiv-2605.05860».Orthan
 
 ## Source correspondence
 
-- Section 2 (`\label{sec:prelim}`): `\label{PPS}`, `\label{eqP}`, `\label{P}`,
-  `\label{partialS}`, `\label{partialW}`, `(I)`, `(SM)`, `(WM)`.
-- Section 3 (`\label{CRSPPS}`): `crsPPS`.
+- Section 2 (Preliminaries): $T_{\mathrm{VRS\text{-}TO}}$ (eq. `(1)`), Tone polyhedral superset
+  $P$ (eqs. `(2)`–`(3)`), frontiers $\partial^s(T)$ and $\partial^w(T)$ (eqs. `(4)`–`(5)`), and
+  axioms `(I)`, `(SM)`, `(WM)`.
+- Section 3 (RGM DEA Model): $T_{\mathrm{CRS}}$ (`crsPPS`).
 -/
 
 public section

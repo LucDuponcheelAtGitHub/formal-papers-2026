@@ -21,10 +21,11 @@ Formalizes Sections 7.1 and 7.4 and Appendix EC.2 of Soumya
 Ranjan Pathy and Hamed Rahimian, *An Intersection Cutting Plane Algorithm for Chance-Constrained
 Programs with Finite Support* (`arXiv:2609.33946v1`):
 
-- **Section 7.1.1 (`\eqref{eq:nr_model}`)**: deterministic constraint matrix `nrConstraintMatrix d`
+- **Section 7.1.1 (non-recourse model)**: deterministic constraint matrix
+  `nrConstraintMatrix d`
   and demand vector `nrRhs r ω` embedding the static production-distribution chance-constrained
   program directly into `ccpFeasibleSet` and `IsCCPOptimal` over `nonRecourseScenarioSet`.
-- **Section 7.1.2 (`\eqref{eq:S_omega}`, `\eqref{eq:r_model}`)**: two-stage recourse supply-chain
+- **Section 7.1.2 (recourse model)**: two-stage recourse supply-chain
   scenario sets `recourseSupplyScenarioSet`, chance-constrained equivalence
   `mem_ccpFeasibleSet_recourseSupply_iff`, reduction to deterministic
   `(recourseSupplyTechMatrix, recourseSupplyRecMatrix d, recourseSupplyRhs r ω)`, and
@@ -35,7 +36,7 @@ Programs with Finite Support* (`arXiv:2609.33946v1`):
   `normalizedPerfScore ∈ [0, 1]` (`0` at minimum via `normalizedPerfScore_eq_zero_iff`, `1` at
   maximum via `normalizedPerfScore_eq_one_iff`) and empirical cumulative distribution functions
   `perfProfileCDF` taking values in `[0, 1]` monotonically in `τ`.
-- **Appendix EC.2 (`\eqref{eq:dij}`, `\eqref{eq:cov}`)**: delivery-rate clipping
+- **Appendix EC.2 (Eqs. (21)–(22))**: delivery-rate clipping
   `clippedDeliveryRate c μ ∈ [0, 1]`, cardinality bound `Nat.floor ((7 / 10 : ℝ) * n) < n`,
   and positive semidefiniteness of the rank-one sample covariance matrix `ecCovMatrix v`
   (`PosSemidef`).
@@ -60,7 +61,7 @@ Programs with Finite Support* (`arXiv:2609.33946v1`):
 None.
 -/
 
-@[expose] public section
+public section
 
 open scoped BigOperators Matrix
 
@@ -72,9 +73,8 @@ section NonRecourseModel
 
 variable {I J Ω : Type*}
 
-/-- Block constraint matrix `A` for `\eqref{eq:nr_model}` mapping shipment variables `x : I × J → ℝ`
-to per-retailer effective deliveries `∑ i, d i j * x (i, j)` (`main_R0.tex`, `\eqref{eq:nr_model}`).
--/
+/-- Block constraint matrix `A` for Section 7.1.1 mapping shipment variables `x : I × J → ℝ`
+to per-retailer effective deliveries `∑ i, d i j * x (i, j)`. -/
 def nrConstraintMatrix [DecidableEq J] (d : I → J → ℝ) : Matrix J (I × J) ℝ :=
   Matrix.of fun j e ↦ if e.2 = j then d e.1 j else 0
 
@@ -94,15 +94,16 @@ theorem nrConstraintMatrix_mulVec [Fintype I] [Fintype J] [DecidableEq J] (d : I
         · simp [hj]
     _ = d i j * x (i, j) := by simp
 
-/-- Right-hand side demand vector `b^ω = r_{·, ω}` for `\eqref{eq:nr_model}`. -/
+/-- Right-hand side demand vector `b^ω = r_{·, ω}` for Section 7.1.1. -/
 def nrRhs (r : J → Ω → ℝ) (ω : Ω) : J → ℝ :=
   fun j ↦ r j ω
 
 @[simp, grind =]
-lemma nrRhs_apply (r : J → Ω → ℝ) (ω : Ω) (j : J) : nrRhs r ω j = r j ω := rfl
+lemma nrRhs_apply (r : J → Ω → ℝ) (ω : Ω) (j : J) : nrRhs r ω j = r j ω := by
+  rw [nrRhs]
 
 /-- Exact equivalence between the static production-distribution chance constraint in
-`\eqref{eq:nr_model}` and membership in `ccpFeasibleSet` over `nonRecourseScenarioSet`. -/
+Section 7.1.1 and membership in `ccpFeasibleSet` over `nonRecourseScenarioSet`. -/
 theorem mem_ccpFeasibleSet_nr_iff [Fintype I] [Fintype J] [DecidableEq J] [Fintype Ω]
     (d : I → J → ℝ) (r : J → Ω → ℝ) (p : Ω → ℝ) (ε : ℝ) (x : I × J → ℝ) :
     x ∈ ccpFeasibleSet {x | ∀ e, 0 ≤ x e}
@@ -154,7 +155,7 @@ section RecourseSupplyModel
 
 variable {I J : Type*}
 
-/-- Scenario-feasible set `S_ω` from `\eqref{eq:S_omega}`: nonnegative first-stage productions
+/-- Scenario-feasible set `S_ω` from Section 7.1.2: nonnegative first-stage productions
 `x : I → ℝ` admitting nonnegative second-stage shipments `y : I × J → ℝ` with
 `∑ j, y (i, j) ≤ x i` for all `i ∈ I` and `r j ≤ ∑ i, d i j * y (i, j)` for all `j ∈ J`. -/
 def recourseSupplyScenarioSet [Fintype I] [Fintype J] (d : I → J → ℝ) (r : J → ℝ) :
@@ -165,17 +166,19 @@ def recourseSupplyScenarioSet [Fintype I] [Fintype J] (d : I → J → ℝ) (r :
 lemma recourseSupplyScenarioSet_def [Fintype I] [Fintype J] (d : I → J → ℝ) (r : J → ℝ) :
     recourseSupplyScenarioSet d r =
       {x | (∀ i, 0 ≤ x i) ∧ ∃ y : I × J → ℝ, (∀ e, 0 ≤ y e) ∧
-        (∀ i, ∑ j : J, y (i, j) ≤ x i) ∧ (∀ j, r j ≤ ∑ i : I, d i j * y (i, j))} := rfl
+        (∀ i, ∑ j : J, y (i, j) ≤ x i) ∧ (∀ j, r j ≤ ∑ i : I, d i j * y (i, j))} := by
+  rw [recourseSupplyScenarioSet]
 
 @[simp, grind =]
 lemma mem_recourseSupplyScenarioSet_iff [Fintype I] [Fintype J] {d : I → J → ℝ} {r : J → ℝ}
     {x : I → ℝ} :
     x ∈ recourseSupplyScenarioSet d r ↔
       (∀ i, 0 ≤ x i) ∧ ∃ y : I × J → ℝ, (∀ e, 0 ≤ y e) ∧
-        (∀ i, ∑ j : J, y (i, j) ≤ x i) ∧ (∀ j, r j ≤ ∑ i : I, d i j * y (i, j)) := Iff.rfl
+        (∀ i, ∑ j : J, y (i, j) ≤ x i) ∧ (∀ j, r j ≤ ∑ i : I, d i j * y (i, j)) := by
+  rw [recourseSupplyScenarioSet_def]; rfl
 
 /-- Exact equivalence between the recourse production-distribution chance constraint in
-`\eqref{eq:r_model}` and membership in `ccpFeasibleSet` over `recourseSupplyScenarioSet`. -/
+Section 7.1.2 and membership in `ccpFeasibleSet` over `recourseSupplyScenarioSet`. -/
 theorem mem_ccpFeasibleSet_recourseSupply_iff {Ω : Type*} [Fintype I] [Fintype J] [Fintype Ω]
     (d : I → J → ℝ) (r : Ω → J → ℝ) (p : Ω → ℝ) (ε : ℝ) (x : I → ℝ) :
     x ∈ ccpFeasibleSet {x | ∀ i, 0 ≤ x i} (fun ω ↦ recourseSupplyScenarioSet d (r ω)) p ε ↔
@@ -229,8 +232,8 @@ def recourseSupplyRecMatrix [DecidableEq I] [DecidableEq J] (d : I → J → ℝ
 def recourseSupplyRhs (r : J → ℝ) : (I ⊕ J) ⊕ I → ℝ :=
   Sum.elim (Sum.elim 0 r) 0
 
-/-- Exact equivalence between `recourseSupplyScenarioSet d r` (`\eqref{eq:S_omega}`) and
-`recourseScenarioSet` with deterministic `(T, W)` (`\eqref{eq:Pk_recourse}`). -/
+/-- Exact equivalence between `recourseSupplyScenarioSet d r` (Section 7.1.2) and
+`recourseScenarioSet` with deterministic `(T, W)` (Eq. (5)). -/
 theorem recourseSupplyScenarioSet_eq_recourseScenarioSet [Fintype I] [Fintype J]
     [DecidableEq I] [DecidableEq J] (d : I → J → ℝ) (r : J → ℝ) :
     recourseSupplyScenarioSet d r =
@@ -299,12 +302,13 @@ theorem recourseSupplyScenarioSet_eq_recourseScenarioSet [Fintype I] [Fintype J]
       rw [Pi.add_apply, hT_j, hW_j, zero_add] at hj
       exact hj
 
-/-- **Assumption A1** for `\eqref{eq:S_omega}`: whenever every retailer `j` has a compatible
-manufacturer `i` with `0 < d i j`, every scenario set `recourseSupplyScenarioSet d (r ω)` is
-nonempty. -/
+/-- **Assumption A1** for Section 7.1.2 recourse scenario sets `S_ω`: whenever every retailer `j`
+has a compatible manufacturer `i` with `0 < d i j`, every scenario set
+`recourseSupplyScenarioSet d (r ω)` is nonempty. -/
 theorem hasNonemptyScenarios_recourseSupplyScenarioSet {Ω : Type*} [Fintype I] [Fintype J]
     {d : I → J → ℝ} (hd : ∀ j : J, ∃ i : I, 0 < d i j) (r : Ω → J → ℝ) :
     HasNonemptyScenarios fun ω ↦ recourseSupplyScenarioSet d (r ω) := by
+  rw [hasNonemptyScenarios_iff]
   intro ω
   classical
   let m : J → I := fun j ↦ (hd j).choose
@@ -328,8 +332,8 @@ theorem hasNonemptyScenarios_recourseSupplyScenarioSet {Ω : Type*} [Fintype I] 
   rw [hsum]
   exact le_max_left _ _
 
-/-- **Assumption A2** for `\eqref{eq:S_omega}`: when `∀ j, ∃ i, 0 < d i j`, the scenario sets
-`recourseSupplyScenarioSet d (r ω)` share the common recession cone
+/-- **Assumption A2** for Section 7.1.2 recourse scenario sets `S_ω`: when `∀ j, ∃ i, 0 < d i j`,
+the scenario sets `recourseSupplyScenarioSet d (r ω)` share the common recession cone
 `ℝ_+^I = {r : I → ℝ | ∀ i, 0 ≤ r i}`. -/
 theorem hasCommonRecessionCone_recourseSupplyScenarioSet {Ω : Type*} [Fintype I] [Fintype J]
     {d : I → J → ℝ} (hd : ∀ j : J, ∃ i : I, 0 < d i j) (r : Ω → J → ℝ) :
@@ -339,6 +343,7 @@ theorem hasCommonRecessionCone_recourseSupplyScenarioSet {Ω : Type*} [Fintype I
         zero_mem' := fun _ ↦ le_rfl
         add_mem' := fun {_ _} hu hv i ↦ add_nonneg (hu i) (hv i)
         smul_mem' := fun c _ hv i ↦ mul_nonneg c.2 (hv i) } := by
+  rw [hasCommonRecessionCone_iff]
   intro ω
   refine SetLike.ext fun v ↦ ?_
   change v ∈ Set.recessionCone ℝ (recourseSupplyScenarioSet d (r ω)) ↔ ∀ i, 0 ≤ v i
@@ -347,7 +352,8 @@ theorem hasCommonRecessionCone_recourseSupplyScenarioSet {Ω : Type*} [Fintype I
       ∀ t : ℝ, 0 ≤ t → x + t • v ∈ recourseSupplyScenarioSet d (r ω)) ↔ ∀ i, 0 ≤ v i
   constructor
   · intro hv i
-    obtain ⟨x₀, hx₀⟩ := hasNonemptyScenarios_recourseSupplyScenarioSet hd r ω
+    obtain ⟨x₀, hx₀⟩ :=
+      (hasNonemptyScenarios_iff.mp (hasNonemptyScenarios_recourseSupplyScenarioSet hd r)) ω
     by_contra hneg
     have hvi : v i < 0 := lt_of_not_ge hneg
     let t : ℝ := -(x₀ i + 1) / v i
@@ -380,8 +386,9 @@ noncomputable def normalizedPerfScore [Fintype A] [Nonempty A] (val : A → ℝ)
 lemma normalizedPerfScore_def [Fintype A] [Nonempty A] (val : A → ℝ) (a : A) :
     normalizedPerfScore val a =
       (val a - Finset.univ.inf' Finset.univ_nonempty val) /
-        (Finset.univ.sup' Finset.univ_nonempty val - Finset.univ.inf' Finset.univ_nonempty val) :=
-  rfl
+        (Finset.univ.sup' Finset.univ_nonempty val -
+          Finset.univ.inf' Finset.univ_nonempty val) := by
+  rw [normalizedPerfScore]
 
 /-- Whenever `min val < max val`, `normalizedPerfScore val a ∈ [0, 1]`. -/
 theorem normalizedPerfScore_mem_Icc [Fintype A] [Nonempty A] (val : A → ℝ) (a : A)
@@ -424,7 +431,8 @@ noncomputable def perfProfileCDF [Fintype S] (score : A → S → ℝ) (a : A) (
 lemma perfProfileCDF_def [Fintype S] (score : A → S → ℝ) (a : A) (τ : ℝ) :
     perfProfileCDF score a τ =
       by classical exact ((Finset.univ.filter fun s : S ↦ score a s ≤ τ).card : ℝ) /
-        (Fintype.card S : ℝ) := rfl
+        (Fintype.card S : ℝ) := by
+  rw [perfProfileCDF]
 
 /-- `perfProfileCDF score a τ` always takes values in `[0, 1]`. -/
 theorem perfProfileCDF_mem_Icc [Fintype S] [Nonempty S] (score : A → S → ℝ) (a : A) (τ : ℝ) :
@@ -454,12 +462,13 @@ end PerformanceProfiles
 
 section ECDataGeneration
 
-/-- Clipped effective delivery rate `d_{ij} = min {1, max {0, c_i * μ'_j}}` (`\eqref{eq:dij}`). -/
+/-- Clipped effective delivery rate `d_{ij} = min {1, max {0, c_i * μ'_j}}` (Eq. (21)). -/
 def clippedDeliveryRate (c μ : ℝ) : ℝ :=
   min 1 (max 0 (c * μ))
 
 lemma clippedDeliveryRate_def (c μ : ℝ) :
-    clippedDeliveryRate c μ = min 1 (max 0 (c * μ)) := rfl
+    clippedDeliveryRate c μ = min 1 (max 0 (c * μ)) := by
+  rw [clippedDeliveryRate]
 
 /-- Clipped delivery rates always lie in `[0, 1]`. -/
 theorem clippedDeliveryRate_mem_Icc (c μ : ℝ) :
@@ -478,14 +487,15 @@ theorem floor_seven_tenths_lt {n : ℕ} (hn : 0 < n) :
   linarith
 
 /-- Rank-one empirical demand covariance matrix `V = (1.25 / |J|) * (v * vᵀ)` from
-`\eqref{eq:cov}`. -/
+Eq. (22). -/
 noncomputable def ecCovMatrix {J : Type*} [Fintype J] (v : J → ℝ) : Matrix J J ℝ :=
   ((5 / 4 : ℝ) / (Fintype.card J : ℝ)) • Matrix.vecMulVec v v
 
 lemma ecCovMatrix_def {J : Type*} [Fintype J] (v : J → ℝ) :
-    ecCovMatrix v = ((5 / 4 : ℝ) / (Fintype.card J : ℝ)) • Matrix.vecMulVec v v := rfl
+    ecCovMatrix v = ((5 / 4 : ℝ) / (Fintype.card J : ℝ)) • Matrix.vecMulVec v v := by
+  rw [ecCovMatrix]
 
-/-- The covariance matrix `ecCovMatrix v` from `\eqref{eq:cov}` is always positive semidefinite
+/-- The covariance matrix `ecCovMatrix v` from Eq. (22) is always positive semidefinite
 (`Matrix.PosSemidef`). -/
 theorem posSemidef_ecCovMatrix {J : Type*} [Fintype J] (v : J → ℝ) :
     (ecCovMatrix v).PosSemidef := by

@@ -2,7 +2,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Takara Sakai, Riki Kawase, "Coarse
    Preference Reporting in the Bottleneck Model: Approximate Strategyproofness and Efficiency",
-   arXiv:2606.17400, https://arxiv.org/abs/2606.17400v1. Original paper copyright (c) 2026 the
+   arXiv:2606.17400v1, https://arxiv.org/abs/2606.17400v1. Original paper copyright (c) 2026 the
    author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided
    without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
    Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
@@ -61,7 +61,7 @@ namespace Papers.arxiv_2606_17400
 
 open Set MeasureTheory Filter
 
-@[expose] public section
+public section
 
 /-! ### Continuous-Report Pigovian Toll, Exact Strategyproofness, and $O(\Delta)$ Convergence -/
 
@@ -261,35 +261,40 @@ theorem contDecisionCost_le {T : ℝ} (d : DemandDensity T) (c : ScheduleCostBas
     linarith
 
 /-- Strict strategyproofness in the continuous limit whenever $\tau(\hat{\theta}) \ne \tau(\theta)$
-(`prop:continuous_SP` repaired): under `ScheduleDelayCost` (`ddotMin > 0`), any report
-$\hat{\theta}$ that induces a distinct arrival time $F(\hat{\theta}) \ne F(\theta)$ incurs a
-strictly higher generalized cost $C_0(\theta; \theta) < C_0(\hat{\theta}; \theta)$. -/
+(`prop:continuous_SP` repaired, on $\mathcal{T} = [0, T]$): under `ScheduleDelayCost`
+(`ddotMin > 0`), any report $\hat{\theta}$ that induces a distinct arrival time
+$F(\hat{\theta}) \ne F(\theta)$ incurs a strictly higher generalized cost
+$C_0(\theta; \theta) < C_0(\hat{\theta}; \theta)$ at $t_0 = 0$. -/
 theorem contDecisionCost_lt_of_cumArrivalOffset_ne {T : ℝ} (d : DemandDensity T)
-    (c : ScheduleDelayCost T) (t₀ : ℝ) {θ : ℝ} (hθ : θ ∈ Icc d.thetaMin d.thetaMax)
+    (c : ScheduleDelayCost T) {θ : ℝ} (hθ : θ ∈ Icc d.thetaMin d.thetaMax)
     {θhat : ℝ} (hne : d.cumArrivalOffset θhat ≠ d.cumArrivalOffset θ) :
-    contDecisionCost d c.toScheduleCostBase t₀ θ θ <
-      contDecisionCost d c.toScheduleCostBase t₀ θhat θ := by
-  suffices h : 0 < contDecisionCost d c.toScheduleCostBase t₀ θhat θ -
-      contDecisionCost d c.toScheduleCostBase t₀ θ θ by linarith
+    contDecisionCost d c.toScheduleCostBase 0 θ θ <
+      contDecisionCost d c.toScheduleCostBase 0 θhat θ := by
+  suffices h : 0 < contDecisionCost d c.toScheduleCostBase 0 θhat θ -
+      contDecisionCost d c.toScheduleCostBase 0 θ θ by linarith
   rw [contDecisionCost_sub]
   set u₀ := d.cumArrivalOffset θ
   set u₁ := d.cumArrivalOffset θhat
   have hu₀ : u₀ ∈ Icc 0 T := ⟨d.cumArrivalOffset_nonneg θ, d.cumArrivalOffset_le_T θ⟩
   have hu₁ : u₁ ∈ Icc 0 T := ⟨d.cumArrivalOffset_nonneg θhat, d.cumArrivalOffset_le_T θhat⟩
+  have hθ0T : θ ∈ Icc 0 T := ⟨le_trans d.thetaMin_nonneg hθ.1, le_trans hθ.2 d.thetaMax_le_T⟩
   have hslope_pos : 0 < c.ddotMin * (d.mu / d.peakRate) :=
     mul_pos c.ddotMin_pos (div_pos d.mu_pos d.peakRate_pos)
   rcases lt_or_gt_of_ne (Ne.symm hne) with hlt | hgt
   · have hint_f : IntervalIntegrable
-        (fun u ↦ c.profileDeriv (arrivalQuantile d u - (t₀ + u)) -
-          c.profileDeriv (θ - (t₀ + u))) volume u₀ u₁ :=
-      (intervalIntegrable_contToll_integrand d c.toScheduleCostBase t₀ hu₀ hu₁).sub
+        (fun u ↦ c.profileDeriv (arrivalQuantile d u - (0 + u)) -
+          c.profileDeriv (θ - (0 + u))) volume u₀ u₁ :=
+      (intervalIntegrable_contToll_integrand d c.toScheduleCostBase 0 hu₀ hu₁).sub
         ((c.continuous_profileDeriv.comp
           (continuous_const.sub (continuous_const.add continuous_id))).intervalIntegrable _ _)
     have hlow_pt : ∀ u ∈ Ioc u₀ u₁,
         c.ddotMin * (d.mu / d.peakRate) * (u - u₀) ≤
-          c.profileDeriv (arrivalQuantile d u - (t₀ + u)) - c.profileDeriv (θ - (t₀ + u)) := by
+          c.profileDeriv (arrivalQuantile d u - (0 + u)) - c.profileDeriv (θ - (0 + u)) := by
       intro u hu
       have huIcc : u ∈ Icc 0 T := ⟨le_trans hu₀.1 (le_of_lt hu.1), le_trans hu.2 hu₁.2⟩
+      have hqIcc := arrivalQuantile_mem_Icc d huIcc
+      have hq0T : arrivalQuantile d u ∈ Icc 0 T :=
+        ⟨le_trans d.thetaMin_nonneg hqIcc.1, le_trans hqIcc.2 d.thetaMax_le_T⟩
       have hq_ge : θ ≤ arrivalQuantile d u :=
         le_arrivalQuantile_of_cumArrivalOffset_lt d huIcc.2 hu.1
       have hFq : d.cumArrivalOffset (arrivalQuantile d u) = u :=
@@ -305,15 +310,19 @@ theorem contDecisionCost_lt_of_cumArrivalOffset_ne {T : ℝ} (d : DemandDensity 
               mul_le_mul_of_nonneg_left hlip
                 (le_of_lt (div_pos d.mu_pos d.peakRate_pos))
           _ = arrivalQuantile d u - θ := h1
-      have hbnd := (c.profileDeriv_sub_bounds
-        (show θ - (t₀ + u) ≤ arrivalQuantile d u - (t₀ + u) by linarith)).1
-      rw [show (arrivalQuantile d u - (t₀ + u)) - (θ - (t₀ + u)) = arrivalQuantile d u - θ by
+      have hθu : θ - (0 + u) ∈ Icc (-T) T :=
+        ⟨by linarith [hθ0T.1, huIcc.2], by linarith [hθ0T.2, huIcc.1]⟩
+      have hqu : arrivalQuantile d u - (0 + u) ∈ Icc (-T) T :=
+        ⟨by linarith [hq0T.1, huIcc.2], by linarith [hq0T.2, huIcc.1]⟩
+      have hbnd := (c.profileDeriv_sub_bounds hθu hqu
+        (show θ - (0 + u) ≤ arrivalQuantile d u - (0 + u) by linarith)).1
+      rw [show (arrivalQuantile d u - (0 + u)) - (θ - (0 + u)) = arrivalQuantile d u - θ by
         ring] at hbnd
       calc c.ddotMin * (d.mu / d.peakRate) * (u - u₀)
           = c.ddotMin * ((d.mu / d.peakRate) * (u - u₀)) := by ring
         _ ≤ c.ddotMin * (arrivalQuantile d u - θ) :=
             mul_le_mul_of_nonneg_left hgap (le_of_lt c.ddotMin_pos)
-        _ ≤ c.profileDeriv (arrivalQuantile d u - (t₀ + u)) - c.profileDeriv (θ - (t₀ + u)) :=
+        _ ≤ c.profileDeriv (arrivalQuantile d u - (0 + u)) - c.profileDeriv (θ - (0 + u)) :=
             hbnd
     have hlin_int : (∫ u in u₀..u₁, c.ddotMin * (d.mu / d.peakRate) * (u - u₀)) =
         c.ddotMin * (d.mu / d.peakRate) * (u₁ - u₀) ^ 2 / 2 := by
@@ -330,7 +339,7 @@ theorem contDecisionCost_lt_of_cumArrivalOffset_ne {T : ℝ} (d : DemandDensity 
       ring
     have hmono_int : (∫ u in u₀..u₁, c.ddotMin * (d.mu / d.peakRate) * (u - u₀)) ≤
         ∫ u in u₀..u₁,
-          (c.profileDeriv (arrivalQuantile d u - (t₀ + u)) - c.profileDeriv (θ - (t₀ + u))) := by
+          (c.profileDeriv (arrivalQuantile d u - (0 + u)) - c.profileDeriv (θ - (0 + u))) := by
       rw [intervalIntegral.integral_of_le (le_of_lt hlt),
         intervalIntegral.integral_of_le (le_of_lt hlt)]
       refine setIntegral_mono_on
@@ -342,17 +351,20 @@ theorem contDecisionCost_lt_of_cumArrivalOffset_ne {T : ℝ} (d : DemandDensity 
       div_pos (mul_pos hslope_pos (sq_pos_of_pos (sub_pos.mpr hlt))) (by norm_num)
     linarith
   · have hint_f : IntervalIntegrable
-        (fun u ↦ c.profileDeriv (arrivalQuantile d u - (t₀ + u)) -
-          c.profileDeriv (θ - (t₀ + u))) volume u₁ u₀ :=
-      (intervalIntegrable_contToll_integrand d c.toScheduleCostBase t₀ hu₁ hu₀).sub
+        (fun u ↦ c.profileDeriv (arrivalQuantile d u - (0 + u)) -
+          c.profileDeriv (θ - (0 + u))) volume u₁ u₀ :=
+      (intervalIntegrable_contToll_integrand d c.toScheduleCostBase 0 hu₁ hu₀).sub
         ((c.continuous_profileDeriv.comp
           (continuous_const.sub (continuous_const.add continuous_id))).intervalIntegrable _ _)
     have hlow_pt : ∀ u ∈ Ioo u₁ u₀,
         c.ddotMin * (d.mu / d.peakRate) * (u₀ - u) ≤
-          c.profileDeriv (θ - (t₀ + u)) - c.profileDeriv (arrivalQuantile d u - (t₀ + u)) := by
+          c.profileDeriv (θ - (0 + u)) - c.profileDeriv (arrivalQuantile d u - (0 + u)) := by
       intro u hu
       have huIcc : u ∈ Icc 0 T :=
         ⟨le_trans hu₁.1 (le_of_lt hu.1), le_trans (le_of_lt hu.2) hu₀.2⟩
+      have hqIcc := arrivalQuantile_mem_Icc d huIcc
+      have hq0T : arrivalQuantile d u ∈ Icc 0 T :=
+        ⟨le_trans d.thetaMin_nonneg hqIcc.1, le_trans hqIcc.2 d.thetaMax_le_T⟩
       have hq_le : arrivalQuantile d u ≤ θ :=
         arrivalQuantile_le_of_le_cumArrivalOffset d hθ (le_of_lt hu.2)
       have hFq : d.cumArrivalOffset (arrivalQuantile d u) = u :=
@@ -368,15 +380,19 @@ theorem contDecisionCost_lt_of_cumArrivalOffset_ne {T : ℝ} (d : DemandDensity 
               mul_le_mul_of_nonneg_left hlip
                 (le_of_lt (div_pos d.mu_pos d.peakRate_pos))
           _ = θ - arrivalQuantile d u := h1
-      have hbnd := (c.profileDeriv_sub_bounds
-        (show arrivalQuantile d u - (t₀ + u) ≤ θ - (t₀ + u) by linarith)).1
-      rw [show (θ - (t₀ + u)) - (arrivalQuantile d u - (t₀ + u)) = θ - arrivalQuantile d u by
+      have hqu : arrivalQuantile d u - (0 + u) ∈ Icc (-T) T :=
+        ⟨by linarith [hq0T.1, huIcc.2], by linarith [hq0T.2, huIcc.1]⟩
+      have hθu : θ - (0 + u) ∈ Icc (-T) T :=
+        ⟨by linarith [hθ0T.1, huIcc.2], by linarith [hθ0T.2, huIcc.1]⟩
+      have hbnd := (c.profileDeriv_sub_bounds hqu hθu
+        (show arrivalQuantile d u - (0 + u) ≤ θ - (0 + u) by linarith)).1
+      rw [show (θ - (0 + u)) - (arrivalQuantile d u - (0 + u)) = θ - arrivalQuantile d u by
         ring] at hbnd
       calc c.ddotMin * (d.mu / d.peakRate) * (u₀ - u)
           = c.ddotMin * ((d.mu / d.peakRate) * (u₀ - u)) := by ring
         _ ≤ c.ddotMin * (θ - arrivalQuantile d u) :=
             mul_le_mul_of_nonneg_left hgap (le_of_lt c.ddotMin_pos)
-        _ ≤ c.profileDeriv (θ - (t₀ + u)) - c.profileDeriv (arrivalQuantile d u - (t₀ + u)) :=
+        _ ≤ c.profileDeriv (θ - (0 + u)) - c.profileDeriv (arrivalQuantile d u - (0 + u)) :=
             hbnd
     have hlin_int : (∫ u in u₁..u₀, c.ddotMin * (d.mu / d.peakRate) * (u₀ - u)) =
         c.ddotMin * (d.mu / d.peakRate) * (u₀ - u₁) ^ 2 / 2 := by
@@ -394,19 +410,19 @@ theorem contDecisionCost_lt_of_cumArrivalOffset_ne {T : ℝ} (d : DemandDensity 
       ring
     rw [intervalIntegral.integral_symm]
     have hneg_eq : -(∫ u in u₁..u₀,
-        (c.profileDeriv (arrivalQuantile d u - (t₀ + u)) - c.profileDeriv (θ - (t₀ + u)))) =
+        (c.profileDeriv (arrivalQuantile d u - (0 + u)) - c.profileDeriv (θ - (0 + u)))) =
         ∫ u in u₁..u₀,
-          (c.profileDeriv (θ - (t₀ + u)) - c.profileDeriv (arrivalQuantile d u - (t₀ + u))) := by
+          (c.profileDeriv (θ - (0 + u)) - c.profileDeriv (arrivalQuantile d u - (0 + u))) := by
       rw [← intervalIntegral.integral_neg]
       congr 1; ext u; ring
     rw [hneg_eq]
     have hint_rev : IntervalIntegrable
-        (fun u ↦ c.profileDeriv (θ - (t₀ + u)) -
-          c.profileDeriv (arrivalQuantile d u - (t₀ + u))) volume u₁ u₀ := by
+        (fun u ↦ c.profileDeriv (θ - (0 + u)) -
+          c.profileDeriv (arrivalQuantile d u - (0 + u))) volume u₁ u₀ := by
       convert hint_f.neg using 1; ext u; dsimp; ring
     have hmono_int : (∫ u in u₁..u₀, c.ddotMin * (d.mu / d.peakRate) * (u₀ - u)) ≤
         ∫ u in u₁..u₀,
-          (c.profileDeriv (θ - (t₀ + u)) - c.profileDeriv (arrivalQuantile d u - (t₀ + u))) := by
+          (c.profileDeriv (θ - (0 + u)) - c.profileDeriv (arrivalQuantile d u - (0 + u))) := by
       rw [intervalIntegral.integral_of_le (le_of_lt hgt),
         intervalIntegral.integral_of_le (le_of_lt hgt),
         ← setIntegral_congr_set Ioo_ae_eq_Ioc, ← setIntegral_congr_set Ioo_ae_eq_Ioc]
@@ -422,16 +438,16 @@ theorem contDecisionCost_lt_of_cumArrivalOffset_ne {T : ℝ} (d : DemandDensity 
     linarith
 
 /-- Strict strategyproofness on $[\theta^-, \theta^+]$ under strictly positive interior density
-(`prop:continuous_SP`): when $\nu > 0$ on $(\theta^-, \theta^+)$, $F$ is strictly increasing on
-$[\theta^-, \theta^+]$, so $C_0(\theta; \theta) < C_0(\hat{\theta}; \theta)$ for all distinct
-$\hat{\theta} \ne \theta$ in $[\theta^-, \theta^+]$. -/
+(`prop:continuous_SP`, on $\mathcal{T} = [0, T]$): when $\nu > 0$ on $(\theta^-, \theta^+)$, $F$ is
+strictly increasing on $[\theta^-, \theta^+]$, so $C_0(\theta; \theta) < C_0(\hat{\theta}; \theta)$
+for all distinct $\hat{\theta} \ne \theta$ in $[\theta^-, \theta^+]$ at $t_0 = 0$. -/
 theorem contDecisionCost_lt_of_nu_pos {T : ℝ} (d : DemandDensity T) (c : ScheduleDelayCost T)
-    (hpos : ∀ ξ ∈ Ioo d.thetaMin d.thetaMax, 0 < d.nu ξ) (t₀ : ℝ)
+    (hpos : ∀ ξ ∈ Ioo d.thetaMin d.thetaMax, 0 < d.nu ξ)
     {θ θhat : ℝ} (hθ : θ ∈ Icc d.thetaMin d.thetaMax)
     (hθhat : θhat ∈ Icc d.thetaMin d.thetaMax) (hne : θhat ≠ θ) :
-    contDecisionCost d c.toScheduleCostBase t₀ θ θ <
-      contDecisionCost d c.toScheduleCostBase t₀ θhat θ := by
-  refine contDecisionCost_lt_of_cumArrivalOffset_ne d c t₀ hθ ?_
+    contDecisionCost d c.toScheduleCostBase 0 θ θ <
+      contDecisionCost d c.toScheduleCostBase 0 θhat θ := by
+  refine contDecisionCost_lt_of_cumArrivalOffset_ne d c hθ ?_
   have hstrict : ∀ a b : ℝ, a ∈ Icc d.thetaMin d.thetaMax →
       b ∈ Icc d.thetaMin d.thetaMax → a < b →
       d.cumArrivalOffset a < d.cumArrivalOffset b := by
@@ -489,20 +505,22 @@ theorem contDecisionCost_lt_of_nu_pos {T : ℝ} (d : DemandDensity T) (c : Sched
   · exact ne_of_gt (hstrict θ θhat hθ hθhat hgt)
 
 /-- Uniform $O(\Delta)$ convergence of the slot-based managed lane toll $p^*_\Delta$ to the
-continuous Pigovian toll $p^*_0$ (Section 7.2, `paper.tex:2230-2236`): unconditionally for every
-`DemandDensity T` and `ScheduleDelayCost T`, $|p^*_\Delta(t) - p^*_0(t)| \le \frac{1}{2}
-\ddot{c}_{\max} T \Delta$ uniformly for all $t \in [t_0, t_0 + T]$. -/
+continuous Pigovian toll $p^*_0$ on $\mathcal{T} = [0, T]$ (Section 7.2, `paper.tex:2230-2236`):
+unconditionally for every `DemandDensity T` and `ScheduleDelayCost T`,
+$|p^*_\Delta(t) - p^*_0(t)| \le \frac{1}{2} \ddot{c}_{\max} T \Delta$ uniformly for all
+$t \in [0, T]$. -/
 theorem SlotGrid.abs_toll_sub_contToll_le {T : ℝ} (g : SlotGrid T) (d : DemandDensity T)
-    (c : ScheduleDelayCost T) (t₀ : ℝ) {t : ℝ} (ht : t ∈ Icc t₀ (t₀ + T)) :
-    |g.toll d c.toScheduleCostBase t₀ t - contToll d c.toScheduleCostBase t₀ t| ≤
+    (c : ScheduleDelayCost T) {t : ℝ} (ht : t ∈ Icc 0 T) :
+    |g.toll d c.toScheduleCostBase 0 t - contToll d c.toScheduleCostBase 0 t| ≤
       (c.ddotMax * T / 2) * g.delta := by
+  have hdmax_pos : 0 < c.ddotMax := c.ddotMax_pos g.T_pos
   have hq_in_slot : ∀ (k : ℕ) (u : ℝ),
-      u ∈ Ioo (g.slotStart d t₀ k - t₀) (g.slotEnd d t₀ k - t₀) →
+      u ∈ Ioo (g.slotStart d 0 k - 0) (g.slotEnd d 0 k - 0) →
         arrivalQuantile d u ∈ Icc (g.slotLeft k) (g.slotRight k) := by
     intro k u hu
-    have hL_eq : g.slotStart d t₀ k - t₀ = d.cumArrivalOffset (g.slotLeft k) := by
+    have hL_eq : g.slotStart d 0 k - 0 = d.cumArrivalOffset (g.slotLeft k) := by
       rw [g.slotStart_def, g.cumSlotWidth_eq_cumArrivalOffset]; ring
-    have hR_eq : g.slotEnd d t₀ k - t₀ = d.cumArrivalOffset (g.slotRight k) := by
+    have hR_eq : g.slotEnd d 0 k - 0 = d.cumArrivalOffset (g.slotRight k) := by
       rw [g.slotEnd_def, g.slotStart_def, g.cumSlotWidth_eq_cumArrivalOffset,
         ← g.slotRight_eq_slotLeft_succ]; ring
     have huL : d.cumArrivalOffset (g.slotLeft k) < u := by linarith [hu.1, hL_eq]
@@ -529,133 +547,151 @@ theorem SlotGrid.abs_toll_sub_contToll_le {T : ℝ} (g : SlotGrid T) (d : Demand
     exact le_trans (arrivalQuantile_le_of_le_cumArrivalOffset d hb_mem
       (hFb_eq ▸ le_of_lt huR)) (min_le_left _ _)
   have hslot_step : ∀ (k : ℕ) (hk : k < g.M) {x : ℝ}
-      (hx : x ∈ Icc (g.slotStart d t₀ k) (g.slotEnd d t₀ k)),
-      |(g.toll d c.toScheduleCostBase t₀ x -
-          g.toll d c.toScheduleCostBase t₀ (g.slotStart d t₀ k)) -
-        (contToll d c.toScheduleCostBase t₀ x -
-          contToll d c.toScheduleCostBase t₀ (g.slotStart d t₀ k))| ≤
-        (c.ddotMax / 2) * g.delta * (x - g.slotStart d t₀ k) := by
+      (hx : x ∈ Icc (g.slotStart d 0 k) (g.slotEnd d 0 k)),
+      |(g.toll d c.toScheduleCostBase 0 x -
+          g.toll d c.toScheduleCostBase 0 (g.slotStart d 0 k)) -
+        (contToll d c.toScheduleCostBase 0 x -
+          contToll d c.toScheduleCostBase 0 (g.slotStart d 0 k))| ≤
+        (c.ddotMax / 2) * g.delta * (x - g.slotStart d 0 k) := by
     intro k hk x hx
-    set tb := g.slotStart d t₀ k
-    have htb_curr : tb ∈ Icc (g.slotStart d t₀ k) (g.slotEnd d t₀ k) :=
-      ⟨le_rfl, g.slotStart_le_slotEnd d t₀ k⟩
-    have htb0 : 0 ≤ tb - t₀ := by
-      have := g.monotone_slotStart d t₀ (Nat.zero_le k)
+    set tb := g.slotStart d 0 k
+    have htb_curr : tb ∈ Icc (g.slotStart d 0 k) (g.slotEnd d 0 k) :=
+      ⟨le_rfl, g.slotStart_le_slotEnd d 0 k⟩
+    have htb0 : 0 ≤ tb - 0 := by
+      have := g.monotone_slotStart d 0 (Nat.zero_le k)
       rw [g.slotStart_zero] at this
       dsimp [tb]; linarith
-    have hx0 : 0 ≤ x - t₀ := by linarith [hx.1, htb0]
-    have hxT : x - t₀ ≤ T := by
-      have hend : g.slotEnd d t₀ k ≤ t₀ + T := by
-        rw [g.slotEnd_def, ← g.slotStart_M d t₀]
-        exact g.monotone_slotStart d t₀ (Nat.succ_le_of_lt hk)
+    have hx0 : 0 ≤ x - 0 := by linarith [hx.1, htb0]
+    have hxT : x - 0 ≤ T := by
+      have hend : g.slotEnd d 0 k ≤ 0 + T := by
+        rw [g.slotEnd_def, ← g.slotStart_M d 0]
+        exact g.monotone_slotStart d 0 (Nat.succ_le_of_lt hk)
       linarith [hx.2]
-    have htbT : tb - t₀ ≤ T := by linarith [hx.1, hxT]
-    have htb_le_x : tb - t₀ ≤ x - t₀ := by linarith [hx.1]
+    have htbT : tb - 0 ≤ T := by linarith [hx.1, hxT]
+    have htb_le_x : tb - 0 ≤ x - 0 := by linarith [hx.1]
     have hint_sk : IntervalIntegrable
-        (fun u ↦ c.profileDeriv (g.slotCenter k - (t₀ + u))) volume (tb - t₀) (x - t₀) :=
+        (fun u ↦ c.profileDeriv (g.slotCenter k - (0 + u))) volume (tb - 0) (x - 0) :=
       (c.continuous_profileDeriv.comp
         (continuous_const.sub (continuous_const.add continuous_id))).intervalIntegrable _ _
-    have hdt_step : g.toll d c.toScheduleCostBase t₀ x -
-        g.toll d c.toScheduleCostBase t₀ tb =
-        ∫ u in (tb - t₀)..(x - t₀), c.profileDeriv (g.slotCenter k - (t₀ + u)) := by
-      rw [g.toll_eq_on_slot d c.toScheduleCostBase t₀ hk hx,
-        g.toll_eq_on_slot d c.toScheduleCostBase t₀ hk htb_curr]
-      have hd : ∀ u ∈ uIcc (tb - t₀) (x - t₀),
-          HasDerivAt (fun v ↦ -c.cost (g.slotCenter k) (t₀ + v))
-            (c.profileDeriv (g.slotCenter k - (t₀ + u))) u := by
+    have hdt_step : g.toll d c.toScheduleCostBase 0 x -
+        g.toll d c.toScheduleCostBase 0 tb =
+        ∫ u in (tb - 0)..(x - 0), c.profileDeriv (g.slotCenter k - (0 + u)) := by
+      rw [g.toll_eq_on_slot d c.toScheduleCostBase 0 hk hx,
+        g.toll_eq_on_slot d c.toScheduleCostBase 0 hk htb_curr]
+      have hd : ∀ u ∈ uIcc (tb - 0) (x - 0),
+          HasDerivAt (fun v ↦ -c.cost (g.slotCenter k) (0 + v))
+            (c.profileDeriv (g.slotCenter k - (0 + u))) u := by
         intro u _
-        have h1 := (c.hasDerivAt_cost_snd (g.slotCenter k) (t₀ + u)).comp u
-          ((hasDerivAt_id u).const_add t₀)
+        have h1 := (c.hasDerivAt_cost_snd (g.slotCenter k) (0 + u)).comp u
+          ((hasDerivAt_id u).const_add 0)
         convert h1.neg using 1 <;> [ext v; skip] <;> simp [Function.comp_def]
       have hftc := intervalIntegral.integral_eq_sub_of_hasDerivAt hd hint_sk
       rw [hftc]; ring_nf
-    have hct_step : contToll d c.toScheduleCostBase t₀ x -
-        contToll d c.toScheduleCostBase t₀ tb =
-        ∫ u in (tb - t₀)..(x - t₀), c.profileDeriv (arrivalQuantile d u - (t₀ + u)) := by
+    have hct_step : contToll d c.toScheduleCostBase 0 x -
+        contToll d c.toScheduleCostBase 0 tb =
+        ∫ u in (tb - 0)..(x - 0), c.profileDeriv (arrivalQuantile d u - (0 + u)) := by
       simp only [contToll, max_eq_right hx0, min_eq_right hxT,
         max_eq_right htb0, min_eq_right htbT]
       exact intervalIntegral.integral_interval_sub_left
-        (intervalIntegrable_contToll_integrand d c.toScheduleCostBase t₀
+        (intervalIntegrable_contToll_integrand d c.toScheduleCostBase 0
           ⟨le_rfl, le_of_lt g.T_pos⟩ ⟨hx0, hxT⟩)
-        (intervalIntegrable_contToll_integrand d c.toScheduleCostBase t₀
+        (intervalIntegrable_contToll_integrand d c.toScheduleCostBase 0
           ⟨le_rfl, le_of_lt g.T_pos⟩ ⟨htb0, htbT⟩)
-    have hint_ck := intervalIntegrable_contToll_integrand d c.toScheduleCostBase t₀
+    have hint_ck := intervalIntegrable_contToll_integrand d c.toScheduleCostBase 0
       ⟨htb0, htbT⟩ ⟨hx0, hxT⟩
     rw [hdt_step, hct_step, ← intervalIntegral.integral_sub hint_sk hint_ck]
-    calc |∫ u in (tb - t₀)..(x - t₀),
-          (c.profileDeriv (g.slotCenter k - (t₀ + u)) -
-            c.profileDeriv (arrivalQuantile d u - (t₀ + u)))|
-        ≤ ∫ u in (tb - t₀)..(x - t₀),
-            |c.profileDeriv (g.slotCenter k - (t₀ + u)) -
-              c.profileDeriv (arrivalQuantile d u - (t₀ + u))| :=
+    calc |∫ u in (tb - 0)..(x - 0),
+          (c.profileDeriv (g.slotCenter k - (0 + u)) -
+            c.profileDeriv (arrivalQuantile d u - (0 + u)))|
+        ≤ ∫ u in (tb - 0)..(x - 0),
+            |c.profileDeriv (g.slotCenter k - (0 + u)) -
+              c.profileDeriv (arrivalQuantile d u - (0 + u))| :=
           intervalIntegral.abs_integral_le_integral_abs htb_le_x
-      _ ≤ ∫ _u in (tb - t₀)..(x - t₀), (c.ddotMax / 2) * g.delta := by
+      _ ≤ ∫ _u in (tb - 0)..(x - 0), (c.ddotMax / 2) * g.delta := by
           rw [intervalIntegral.integral_of_le htb_le_x, intervalIntegral.integral_of_le htb_le_x]
           refine integral_mono_ae ((hint_sk.sub hint_ck).abs.1)
             (intervalIntegrable_const.1) ?_
-          have hae : ∀ᵐ u ∂(volume.restrict (Ioc (tb - t₀) (x - t₀))),
-              u ∈ Ioo (tb - t₀) (x - t₀) := by
+          have hae : ∀ᵐ u ∂(volume.restrict (Ioc (tb - 0) (x - 0))),
+              u ∈ Ioo (tb - 0) (x - 0) := by
             rw [← Measure.restrict_congr_set Ioo_ae_eq_Ioc]
             exact ae_restrict_mem measurableSet_Ioo
           filter_upwards [hae] with u hu
-          have hu_slot : u ∈ Ioo (g.slotStart d t₀ k - t₀) (g.slotEnd d t₀ k - t₀) :=
+          have hu_slot : u ∈ Ioo (g.slotStart d 0 k - 0) (g.slotEnd d 0 k - 0) :=
             ⟨hu.1, lt_of_lt_of_le hu.2 (by linarith [hx.2])⟩
           have hq_mem := hq_in_slot k u hu_slot
           have hdist : |g.slotCenter k - arrivalQuantile d u| ≤ g.delta / 2 := by
             rw [g.slotLeft_eq_slotCenter_sub, g.slotRight_eq_slotCenter_add] at hq_mem
             rw [abs_le]
             exact ⟨by linarith [hq_mem.2], by linarith [hq_mem.1]⟩
-          have hlip := c.abs_profileDeriv_sub_le (arrivalQuantile d u - (t₀ + u))
-            (g.slotCenter k - (t₀ + u))
-          rw [show (g.slotCenter k - (t₀ + u)) - (arrivalQuantile d u - (t₀ + u)) =
+          have huIcc : u ∈ Icc 0 T :=
+            ⟨le_trans htb0 (le_of_lt hu.1), le_trans (le_of_lt hu.2) hxT⟩
+          have hq0T : arrivalQuantile d u ∈ Icc 0 T := by
+            have hL0 : 0 ≤ g.slotLeft k := by
+              rw [g.slotLeft_def]
+              exact mul_nonneg (Nat.cast_nonneg k) (le_of_lt g.delta_pos)
+            have hRT : g.slotRight k ≤ T := by
+              calc g.slotRight k = ((k + 1 : ℕ) : ℝ) * g.delta := g.slotRight_def k
+                _ ≤ (g.M : ℝ) * g.delta :=
+                    mul_le_mul_of_nonneg_right (by exact_mod_cast Nat.succ_le_of_lt hk)
+                      (le_of_lt g.delta_pos)
+                _ = T := g.M_mul_delta
+            exact ⟨le_trans hL0 hq_mem.1, le_trans hq_mem.2 hRT⟩
+          have hsc0T := g.slotCenter_mem_Icc hk
+          have hqu_mem : arrivalQuantile d u - (0 + u) ∈ Icc (-T) T :=
+            ⟨by linarith [hq0T.1, huIcc.2], by linarith [hq0T.2, huIcc.1]⟩
+          have hsu_mem : g.slotCenter k - (0 + u) ∈ Icc (-T) T :=
+            ⟨by linarith [hsc0T.1, huIcc.2], by linarith [hsc0T.2, huIcc.1]⟩
+          have hlip := c.abs_profileDeriv_sub_le hqu_mem hsu_mem
+          rw [show (g.slotCenter k - (0 + u)) - (arrivalQuantile d u - (0 + u)) =
             g.slotCenter k - arrivalQuantile d u by ring] at hlip
-          calc |c.profileDeriv (g.slotCenter k - (t₀ + u)) -
-                c.profileDeriv (arrivalQuantile d u - (t₀ + u))|
+          calc |c.profileDeriv (g.slotCenter k - (0 + u)) -
+                c.profileDeriv (arrivalQuantile d u - (0 + u))|
               ≤ c.ddotMax * |g.slotCenter k - arrivalQuantile d u| := hlip
             _ ≤ c.ddotMax * (g.delta / 2) :=
-                mul_le_mul_of_nonneg_left hdist (le_of_lt c.ddotMax_pos)
+                mul_le_mul_of_nonneg_left hdist (le_of_lt hdmax_pos)
             _ = (c.ddotMax / 2) * g.delta := by ring
       _ = (c.ddotMax / 2) * g.delta * (x - tb) := by
           rw [intervalIntegral.integral_const, smul_eq_mul]; ring
   have hslot_err : ∀ k : ℕ, k < g.M →
-      ∀ x ∈ Icc (g.slotStart d t₀ k) (g.slotEnd d t₀ k),
-        |g.toll d c.toScheduleCostBase t₀ x - contToll d c.toScheduleCostBase t₀ x| ≤
-          (c.ddotMax / 2) * g.delta * (x - t₀) := by
+      ∀ x ∈ Icc (g.slotStart d 0 k) (g.slotEnd d 0 k),
+        |g.toll d c.toScheduleCostBase 0 x - contToll d c.toScheduleCostBase 0 x| ≤
+          (c.ddotMax / 2) * g.delta * (x - 0) := by
     intro k
     induction k with
     | zero =>
       intro hk x hx
       have h0 := hslot_step 0 hk hx
       rw [g.slotStart_zero, g.toll_start] at h0
-      have hct0 : contToll d c.toScheduleCostBase t₀ t₀ = 0 := by
+      have hct0 : contToll d c.toScheduleCostBase 0 0 = 0 := by
         simp [contToll, le_of_lt g.T_pos]
       rw [hct0] at h0
       simpa using h0
     | succ k ih =>
       intro hk1 x hx
       have hk : k < g.M := Nat.lt_of_succ_lt hk1
-      set tb := g.slotStart d t₀ (k + 1)
-      have hprev := ih hk tb ⟨g.slotStart_le_slotEnd d t₀ k, le_rfl⟩
+      set tb := g.slotStart d 0 (k + 1)
+      have hprev := ih hk tb ⟨g.slotStart_le_slotEnd d 0 k, le_rfl⟩
       have hstep := hslot_step (k + 1) hk1 hx
-      calc |g.toll d c.toScheduleCostBase t₀ x - contToll d c.toScheduleCostBase t₀ x|
-          = |(g.toll d c.toScheduleCostBase t₀ tb - contToll d c.toScheduleCostBase t₀ tb) +
-             ((g.toll d c.toScheduleCostBase t₀ x - g.toll d c.toScheduleCostBase t₀ tb) -
-              (contToll d c.toScheduleCostBase t₀ x - contToll d c.toScheduleCostBase t₀ tb))| := by
+      calc |g.toll d c.toScheduleCostBase 0 x - contToll d c.toScheduleCostBase 0 x|
+          = |(g.toll d c.toScheduleCostBase 0 tb - contToll d c.toScheduleCostBase 0 tb) +
+             ((g.toll d c.toScheduleCostBase 0 x - g.toll d c.toScheduleCostBase 0 tb) -
+              (contToll d c.toScheduleCostBase 0 x - contToll d c.toScheduleCostBase 0 tb))| := by
               ring_nf
-        _ ≤ |g.toll d c.toScheduleCostBase t₀ tb - contToll d c.toScheduleCostBase t₀ tb| +
-            |(g.toll d c.toScheduleCostBase t₀ x - g.toll d c.toScheduleCostBase t₀ tb) -
-             (contToll d c.toScheduleCostBase t₀ x - contToll d c.toScheduleCostBase t₀ tb)| :=
+        _ ≤ |g.toll d c.toScheduleCostBase 0 tb - contToll d c.toScheduleCostBase 0 tb| +
+            |(g.toll d c.toScheduleCostBase 0 x - g.toll d c.toScheduleCostBase 0 tb) -
+             (contToll d c.toScheduleCostBase 0 x - contToll d c.toScheduleCostBase 0 tb)| :=
               abs_add_le _ _
-        _ ≤ (c.ddotMax / 2) * g.delta * (tb - t₀) + (c.ddotMax / 2) * g.delta * (x - tb) :=
+        _ ≤ (c.ddotMax / 2) * g.delta * (tb - 0) + (c.ddotMax / 2) * g.delta * (x - tb) :=
               add_le_add hprev hstep
-        _ = (c.ddotMax / 2) * g.delta * (x - t₀) := by ring
-  obtain ⟨k, hkM, htk⟩ := g.exists_slot_of_mem_active d ht
+        _ = (c.ddotMax / 2) * g.delta * (x - 0) := by ring
+  have ht' : t ∈ Icc (0 : ℝ) (0 + T) := by simpa using ht
+  obtain ⟨k, hkM, htk⟩ := g.exists_slot_of_mem_active d ht'
   have h1 := hslot_err k hkM t htk
-  have htT : t - t₀ ≤ T := by linarith [ht.2]
+  have htT : t - 0 ≤ T := by linarith [ht.2]
   have hcoeff_nn : 0 ≤ (c.ddotMax / 2) * g.delta :=
-    mul_nonneg (div_nonneg (le_of_lt c.ddotMax_pos) (by norm_num)) (le_of_lt g.delta_pos)
-  calc |g.toll d c.toScheduleCostBase t₀ t - contToll d c.toScheduleCostBase t₀ t|
-      ≤ (c.ddotMax / 2) * g.delta * (t - t₀) := h1
+    mul_nonneg (div_nonneg (le_of_lt hdmax_pos) (by norm_num)) (le_of_lt g.delta_pos)
+  calc |g.toll d c.toScheduleCostBase 0 t - contToll d c.toScheduleCostBase 0 t|
+      ≤ (c.ddotMax / 2) * g.delta * (t - 0) := h1
     _ ≤ (c.ddotMax / 2) * g.delta * T := mul_le_mul_of_nonneg_left htT hcoeff_nn
     _ = (c.ddotMax * T / 2) * g.delta := by ring
 

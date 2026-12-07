@@ -1,8 +1,8 @@
 module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Muskan Khaneja, Prasant Singh, "Minimum
-   Schubert Codewords and Second-Minimum Grassmann Codewords", arXiv:2609.04916 (v1),
-   https://arxiv.org/abs/2609.04916v1. Public domain dedication under CC0 1.0
+   Schubert Codewords and Second-Minimum Grassmann Codewords", arXiv:2609.04916 (v2),
+   https://arxiv.org/abs/2609.04916v2. Public domain dedication under CC0 1.0
    (https://creativecommons.org/publicdomain/zero/1.0/), provided without warranties (see
    https://creativecommons.org/publicdomain/zero/1.0/legalcode). Modifications: formalized in
    Lean 4; no endorsement by the original authors is implied. See
@@ -19,7 +19,7 @@ public import Papers.arxiv_2609_04916.DimensionSeq
 
 This module formalizes the geometric definitions and structural results for partial flags and
 Schubert varieties from Section 2 of Muskan Khaneja and Prasant Singh, *Minimum Schubert Codewords
-and Second-Minimum Grassmann Codewords* (`arXiv:2609.04916v1`):
+and Second-Minimum Grassmann Codewords* (`arXiv:2609.04916v2`):
 
 1. **Partial flags and Schubert varieties**: `PartialFlag F V α` (defined via canonical
    `Module.PartialFlag`), `schubertVariety A` ($\Omega_\alpha(\ell, m)$), the block-endpoint
@@ -35,7 +35,10 @@ and Second-Minimum Grassmann Codewords* (`arXiv:2609.04916v1`):
   `Papers.arxiv_2609_04916.schubertVariety`,
   `Papers.arxiv_2609_04916.mem_schubertVariety_iff_isBlockEndpoint`,
   `Papers.arxiv_2609_04916.IsSchubertDecomposable`,
-  `Papers.arxiv_2609_04916.exists_isSchubertDecomposable`.
+  `Papers.arxiv_2609_04916.exists_isSchubertDecomposable`,
+  `Papers.arxiv_2609_04916.counterexample_blockEndpoint_schubertVariety_omits_last`,
+  `Papers.arxiv_2609_04916.counterexample_blockEndpoint_schubertVariety_blockIndex`,
+  `Papers.arxiv_2609_04916.counterexample_isSchubertDecomposable_omits_last`.
 
 ## Source correspondence
 
@@ -44,7 +47,15 @@ and Second-Minimum Grassmann Codewords* (`arXiv:2609.04916v1`):
 
 ## Formalization Notes
 
-None.
+- Section 2 (`main.tex`, lines 164–180): `main.tex` line 164 defines $p_{u+1} = \ell$, whereas
+  line 166 writes $\Omega_\alpha(\ell, m) = \{L \in G(\ell, V) : \dim(L \cap A_{p_i}) \ge i \text{
+  for } i = 1, 2, \dots, u\}$ (omitting $p_{u+1} = \ell$ and writing $i$ for $p_i$), and
+  Definition 2.1 (line 178) writes $i = 1, \dots, u$ (omitting $p_{u+1} = \ell$). Both
+  `mem_schubertVariety_iff_isBlockEndpoint` and `IsSchubertDecomposable` include the terminal
+  endpoint $p_{u+1} = \ell$ and use $p_i$, matching Ghorpade–Singh [Def. 2.1] and the proof usage
+  at `main.tex:449`; see `counterexample_blockEndpoint_schubertVariety_omits_last`,
+  `counterexample_blockEndpoint_schubertVariety_blockIndex`, and
+  `counterexample_isSchubertDecomposable_omits_last`.
 -/
 
 public section
@@ -378,6 +389,169 @@ theorem exists_isSchubertDecomposable [FiniteDimensional F V] {ℓ m : ℕ}
   have hTS : T ∩ S p = S p \ (J ∩ S p) := by ext j; simp [T, and_comm]
   rw [hTS, Finset.card_sdiff_of_subset Finset.inter_subset_right, hS_card p, hJS,
     Finset.card_map, card_filter_le_fin]
+
+section CounterexamplesBlockEndpoints
+
+private noncomputable def coordFlag [FiniteDimensional F V] {ℓ m : ℕ}
+    (b : Module.Basis (Fin m) F V) (α : DimensionSeq ℓ m) : PartialFlag F V α where
+  subspace i := coordSubspace b (Finset.univ.filter fun j : Fin m ↦ j.1 < α i)
+  finiteDimensional := inferInstance
+  mono _ _ hij := by
+    dsimp only [coordSubspace]
+    exact Submodule.span_mono (Set.image_mono fun j hj ↦ by
+      simp only [Finset.mem_coe, Finset.mem_filter, Finset.mem_univ, true_and] at hj ⊢
+      exact lt_of_lt_of_le hj (α.strictMono.monotone hij))
+  finrank_subspace i := by
+    rw [finrank_coordSubspace]
+    have hmap : Finset.univ.filter (fun j : Fin m ↦ j.1 < α i) =
+        Finset.univ.map (Fin.castLEEmb (α.le_m i)) := by
+      ext j
+      simp only [Finset.mem_filter, Finset.mem_univ, true_and, Finset.mem_map,
+        Fin.castLEEmb_apply]
+      exact ⟨fun hj ↦ ⟨⟨j.1, hj⟩, rfl⟩, fun ⟨k, hk⟩ ↦ hk ▸ k.2⟩
+    rw [hmap, Finset.card_map, Finset.card_univ, Fintype.card_fin]
+
+private lemma coordFlag_subspace_eq [FiniteDimensional F V] {ℓ m : ℕ}
+    (b : Module.Basis (Fin m) F V) (α : DimensionSeq ℓ m) (i : Fin ℓ) :
+    (coordFlag b α).subspace i =
+      coordSubspace b (Finset.univ.filter fun j : Fin m ↦ j.1 < α i) :=
+  rfl
+
+/-- **Counterexample 1 for printed block-endpoint formula (`main.tex:166`)**: for $\ell = 2$,
+$m = 4$, and non-consecutive $\alpha = (1, 3) \in I(2, 4)$ ($u = 1$, $p_1 = 1$, $p_2 = 2$),
+omitting the terminal endpoint $p_{u+1} = 2$ admits a partial flag $A$ and
+$L \in G(2, V)$ satisfying $\dim(L \cap A_p) \ge p$ at every interior block endpoint ($p < \ell$),
+yet $L \notin \Omega_\alpha(2, 4)$. -/
+theorem counterexample_blockEndpoint_schubertVariety_omits_last
+    [FiniteDimensional F V] (b : Module.Basis (Fin 4) F V) :
+    let α : DimensionSeq 2 4 :=
+      ⟨![1, 3], fun i ↦ by fin_cases i <;> decide, fun i ↦ by fin_cases i <;> decide,
+        fun i j hij ↦ by fin_cases i <;> fin_cases j <;> simp_all⟩
+    ∃ (A : PartialFlag F V α) (L : Grassmannian F 2 V),
+      (∀ p : Fin 2, p.1 + 1 < 2 → α.IsBlockEndpoint p →
+        p.1 + 1 ≤ Module.finrank F ↥(L.submodule ⊓ A.subspace p)) ∧
+      L ∉ schubertVariety A := by
+  let α : DimensionSeq 2 4 :=
+    ⟨![1, 3], fun i ↦ by fin_cases i <;> decide, fun i ↦ by fin_cases i <;> decide,
+      fun i j hij ↦ by fin_cases i <;> fin_cases j <;> simp_all⟩
+  let A : PartialFlag F V α := coordFlag b α
+  let L : Grassmannian F 2 V :=
+    ⟨coordSubspace b {0, 3}, inferInstance, by rw [finrank_coordSubspace]; decide⟩
+  have hL_sub : L.submodule = coordSubspace b {0, 3} := rfl
+  refine ⟨A, L, fun p hp _ ↦ ?_, fun hL ↦ ?_⟩
+  · have hp0 : p = 0 := Fin.ext (by omega)
+    subst hp0
+    have hinf : L.submodule ⊓ A.subspace 0 = coordSubspace b {0} := by
+      rw [hL_sub, show A.subspace 0 = coordSubspace b _ from coordFlag_subspace_eq b α 0,
+        coordSubspace_inf]
+      congr 1
+    rw [hinf, finrank_coordSubspace]; decide
+  · have h1 := hL ⟨1, by decide⟩
+    have hinf : L.submodule ⊓ A.subspace ⟨1, by decide⟩ = coordSubspace b {0} := by
+      rw [hL_sub,
+        show A.subspace ⟨1, by decide⟩ = coordSubspace b _ from
+          coordFlag_subspace_eq b α ⟨1, by decide⟩,
+        coordSubspace_inf]
+      congr 1
+    rw [hinf, finrank_coordSubspace] at h1
+    revert h1; decide
+
+/-- **Counterexample 2 for printed block-endpoint formula (`main.tex:166`)**: for $\ell = 3$,
+$m = 5$, and $\alpha = (1, 2, 4) \in I(3, 5)$ ($u = 1$, $p_1 = 2$, $p_2 = 3$), replacing $p_i$ by
+the block index $i$ admits a partial flag $A$ and $L \in G(3, V)$ satisfying
+$\dim(L \cap A_{p_1}) = 1 \ge 1$ and $\dim(L \cap A_{p_2}) = 3 \ge 2$, yet
+$L \notin \Omega_\alpha(3, 5)$. -/
+theorem counterexample_blockEndpoint_schubertVariety_blockIndex
+    [FiniteDimensional F V] (b : Module.Basis (Fin 5) F V) :
+    let α : DimensionSeq 3 5 :=
+      ⟨![1, 2, 4], fun i ↦ by fin_cases i <;> decide, fun i ↦ by fin_cases i <;> decide,
+        fun i j hij ↦ by fin_cases i <;> fin_cases j <;> simp_all⟩
+    ∃ (A : PartialFlag F V α) (L : Grassmannian F 3 V),
+      1 ≤ Module.finrank F ↥(L.submodule ⊓ A.subspace ⟨1, by decide⟩) ∧
+      2 ≤ Module.finrank F ↥(L.submodule ⊓ A.subspace ⟨2, by decide⟩) ∧
+      L ∉ schubertVariety A := by
+  let α : DimensionSeq 3 5 :=
+    ⟨![1, 2, 4], fun i ↦ by fin_cases i <;> decide, fun i ↦ by fin_cases i <;> decide,
+      fun i j hij ↦ by fin_cases i <;> fin_cases j <;> simp_all⟩
+  let A : PartialFlag F V α := coordFlag b α
+  let L : Grassmannian F 3 V :=
+    ⟨coordSubspace b {0, 2, 3}, inferInstance, by rw [finrank_coordSubspace]; decide⟩
+  have hL_sub : L.submodule = coordSubspace b {0, 2, 3} := rfl
+  have hinf1 : L.submodule ⊓ A.subspace ⟨1, by decide⟩ = coordSubspace b {0} := by
+    rw [hL_sub,
+      show A.subspace ⟨1, by decide⟩ = coordSubspace b _ from
+        coordFlag_subspace_eq b α ⟨1, by decide⟩,
+      coordSubspace_inf]
+    congr 1
+  have hinf2 : L.submodule ⊓ A.subspace ⟨2, by decide⟩ = coordSubspace b {0, 2, 3} := by
+    rw [hL_sub,
+      show A.subspace ⟨2, by decide⟩ = coordSubspace b _ from
+        coordFlag_subspace_eq b α ⟨2, by decide⟩,
+      coordSubspace_inf]
+    congr 1
+  refine ⟨A, L, ?_, ?_, fun hL ↦ ?_⟩
+  · rw [hinf1, finrank_coordSubspace]; decide
+  · rw [hinf2, finrank_coordSubspace]; decide
+  · have h1 := hL ⟨1, by decide⟩
+    rw [hinf1, finrank_coordSubspace] at h1
+    revert h1; decide
+
+/-- **Counterexample for printed Definition 2.1 (`main.tex:178`)**: for $\ell = 2$, $m = 4$, and
+non-consecutive $\alpha = (1, 3) \in I(2, 4)$ ($u = 1$, $p_1 = 1$, $p_2 = 2$), the exterior
+product $f = b_1 \wedge b_2 \in \bigwedge^2 V$ is completely decomposable and satisfies
+$\dim(V_f \cap A_{p_i}) = \alpha_{p_i} - p_i$ at every interior block endpoint ($i = 1, \dots, u$),
+yet fails at the terminal endpoint $p_{u+1} = 2$ and is not Schubert decomposable. -/
+theorem counterexample_isSchubertDecomposable_omits_last
+    [FiniteDimensional F V] (b : Module.Basis (Fin 4) F V) :
+    let α : DimensionSeq 2 4 :=
+      ⟨![1, 3], fun i ↦ by fin_cases i <;> decide, fun i ↦ by fin_cases i <;> decide,
+        fun i j hij ↦ by fin_cases i <;> fin_cases j <;> simp_all⟩
+    ∃ A : PartialFlag F V α,
+      let f : ⋀[F]^(4 - 2) V := exteriorPower.ιMulti F (4 - 2) ![b 1, b 2]
+      IsDecomposable f ∧
+        (∀ p : Fin 2, p.1 + 1 < 2 → α.IsBlockEndpoint p →
+          Module.finrank F ↥(annihilatorSubspace f ⊓ A.subspace p) = α p - (p.1 + 1)) ∧
+        ¬ IsSchubertDecomposable A f := by
+  let α : DimensionSeq 2 4 :=
+    ⟨![1, 3], fun i ↦ by fin_cases i <;> decide, fun i ↦ by fin_cases i <;> decide,
+      fun i j hij ↦ by fin_cases i <;> fin_cases j <;> simp_all⟩
+  let A : PartialFlag F V α := coordFlag b α
+  let idx : Fin 2 → Fin 4 := ![1, 2]
+  have hidx_inj : Function.Injective idx := fun i j hij ↦ by
+    fin_cases i <;> fin_cases j <;> simp_all [idx]
+  have hli : LinearIndependent F (b ∘ idx) := b.linearIndependent.comp idx hidx_inj
+  let f : ⋀[F]^(4 - 2) V := exteriorPower.ιMulti F (4 - 2) (b ∘ idx)
+  have hf_eq : f = exteriorPower.ιMulti F (4 - 2) ![b 1, b 2] := by
+    congr 1
+  have hf_ann : annihilatorSubspace f = coordSubspace b {1, 2} := by
+    rw [annihilatorSubspace_ιMulti hli, coordSubspace]
+    congr 1; ext x; simp only [Set.mem_range, Function.comp_apply, Set.mem_image, Finset.mem_coe,
+      Finset.mem_insert, Finset.mem_singleton]
+    constructor
+    · rintro ⟨i, rfl⟩; fin_cases i <;> [exact ⟨1, Or.inl rfl, rfl⟩; exact ⟨2, Or.inr rfl, rfl⟩]
+    · rintro ⟨j, rfl | rfl, rfl⟩ <;> [exact ⟨0, rfl⟩; exact ⟨1, rfl⟩]
+  refine ⟨A, ?_⟩
+  rw [← hf_eq]
+  refine ⟨isDecomposable_ιMulti_of_linearIndependent hli, fun p hp _ ↦ ?_, fun hf_sd ↦ ?_⟩
+  · have hp0 : p = 0 := Fin.ext (by omega)
+    subst hp0
+    have hinf : annihilatorSubspace f ⊓ A.subspace 0 = coordSubspace b ∅ := by
+      rw [hf_ann, show A.subspace 0 = coordSubspace b _ from coordFlag_subspace_eq b α 0,
+        coordSubspace_inf]
+      congr 1
+    rw [hinf, finrank_coordSubspace]; decide
+  · have h1 := ((isSchubertDecomposable_iff A f).mp hf_sd).2 ⟨1, by decide⟩
+      (α.isBlockEndpoint_last (by decide))
+    have hinf : annihilatorSubspace f ⊓ A.subspace ⟨1, by decide⟩ = coordSubspace b {1, 2} := by
+      rw [hf_ann,
+        show A.subspace ⟨1, by decide⟩ = coordSubspace b _ from
+          coordFlag_subspace_eq b α ⟨1, by decide⟩,
+        coordSubspace_inf]
+      congr 1
+    rw [hinf, finrank_coordSubspace] at h1
+    revert h1; decide
+
+end CounterexamplesBlockEndpoints
 
 end PartialFlagAndSchubertVariety
 

@@ -97,12 +97,14 @@ private lemma posDef_hessianMatrix_add_eps {U : Set (EuclideanSpace ℝ (Fin d))
   have hFd : DifferentiableOn ℝ F U := hF.differentiableOn two_ne_zero
   have hFk_C2 : ContDiffOn ℝ 2 (fun y ↦ F y + ε * ‖y‖ ^ 2) U :=
     hF.add ((contDiff_const.mul (contDiff_norm_sq ℝ)).contDiffOn)
-  rw [posDef_hessianMatrix_iff hU (hFk_C2.differentiableOn two_ne_zero) hx]
+  rw [posDef_hessianMatrix_iff hU (hFk_C2.differentiableOn two_ne_zero) hx
+    (differentiableAt_gradient_of_contDiffOn hU hFk_C2 hx)]
   intro v hv
   rw [hessianOp_add_eps_norm_sq hU hF ε hx, add_apply, smul_apply, ContinuousLinearMap.id_apply,
     inner_add_left, inner_smul_left, RCLike.conj_to_real, real_inner_self_eq_norm_sq]
   have hnn : 0 ≤ ⟪hessianOp F x v, v⟫_ℝ := by
-    simpa [RCLike.re_to_real] using (isPositive_hessianOp_of_convexOn hFconv hU hFd hx).2 v
+    simpa [RCLike.re_to_real] using (isPositive_hessianOp_of_convexOn hFconv hU hFd hx
+      (differentiableAt_gradient_of_contDiffOn hU hF hx)).2 v
   have hv_pos : 0 < ‖v‖ ^ 2 := sq_pos_of_pos (norm_pos_iff.mpr hv)
   have h2ε : 0 < 2 * ε * ‖v‖ ^ 2 := mul_pos (mul_pos zero_lt_two hε) hv_pos
   linarith

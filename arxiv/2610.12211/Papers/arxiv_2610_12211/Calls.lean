@@ -22,8 +22,8 @@ import TauCeti.Probability.ProbabilityMassFunction.Finite
 /-!
 # Per-Call Alphabets, Unique-Answer Coding, and Zero-Error Call Bounds
 
-Formalizes Theorem 4(i) and the zero-error half of Theorem 4(ii) (`\label{thm:calls}`,
-`\label{app:calls}`) from `arXiv:2610.12211v1` under standard Lean axioms:
+Formalizes Theorem 4(i) and the zero-error half of Theorem 4(ii) (Section 2.2 and Appendix I)
+from `arXiv:2610.12211v1` under standard Lean axioms:
 - **Theorem 4(i)**: `callReplies`, `Proto.elgcalls`, `charge_le_logb_replies`, `baux_le_elgcalls`,
   `baux_le_pElgcalls`, `elgcalls_le_logb_card_mul_ecalls`,
   `baux_le_logb_card_mul_pEcalls`, `baux_le_pEcalls_of_card_two`, exact converses

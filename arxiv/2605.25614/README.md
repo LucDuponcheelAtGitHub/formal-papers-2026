@@ -1,5 +1,7 @@
 # On the Strong Quasiconvexity of Norms and Distance Functions
 
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of **Vo Si Trong Long** and **Nguyen Mau Nam**, *On the Strong Quasiconvexity
 of Norms and Distance Functions* (`arXiv:2605.25614v2`).
 

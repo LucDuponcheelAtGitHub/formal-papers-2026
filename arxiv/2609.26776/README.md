@@ -1,5 +1,7 @@
 # Formalization of *Birnbaum's principles in Venn diagrams: Extended version with Lean verification*
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 ## Formalization Notes
 
 Formalization of Jaime Enrique Lincovil Curivil and Alexandre Galvão Patriota, *Birnbaum's principles in Venn diagrams: Extended version with Lean verification* (`arXiv:2609.26776v1`).

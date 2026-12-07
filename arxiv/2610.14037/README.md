@@ -1,8 +1,10 @@
 # Sharp Antipode–Neighbor Bounds in Every Dimension (`arXiv:2610.14037`)
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 ## Formalization Notes
 
-Source inspected: Samuel Korsky, *"Sharp Antipode–Neighbor Bounds in Every Dimension"* (`arXiv:2610.14037v2`, submitted `2026-10-02`, updated `2026-10-14`; compiled source `Antipodes_3.tex`, manuscript `\date{August 17, 2026}`, lines 1–1191 through `\end{document}` at line 1190).
+Source inspected: Samuel Korsky, *"Sharp Antipode–Neighbor Bounds in Every Dimension"* (`arXiv:2610.14037v1`, submitted `2026-10-02`, updated `2026-10-14`; compiled source `Antipodes_3.tex`, manuscript `\date{August 17, 2026}`, lines 1–1191 through `\end{document}` at line 1190).
 
 None. All definitions, lemmas, propositions, theorems, corollaries, and sharpness statements in the compiled manuscript formalized directly under standard Lean axioms without mathematical discrepancies.
 
@@ -11,14 +13,14 @@ None. All definitions, lemmas, propositions, theorems, corollaries, and sharpnes
 - **Title**: *Sharp Antipode-Neighbor Bounds in Every Dimension*
 - **Author(s)**: Samuel Korsky
 - **Copyright**: Copyright © 2026 Samuel Korsky (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2610.14037v2 (`arXiv:2610.14037v2`); arXiv math.MG (2026)
+- **Source**: https://arxiv.org/abs/2610.14037v1 (`arXiv:2610.14037v1`); arXiv math.MG (2026)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` is an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
 
 ## Scope & Overview
 
-This directory contains a complete Lean 4 formalization—verified under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`) and zero `sorry`s—of Samuel Korsky's preprint *"Sharp Antipode–Neighbor Bounds in Every Dimension"* (`arXiv:2610.14037v2`, submitted `2026-10-02`, updated `2026-10-14`; compiled LaTeX source `Antipodes_3.tex`, dated `August 17, 2026`).
+This directory contains a complete Lean 4 formalization—verified under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`) and zero `sorry`s—of Samuel Korsky's preprint *"Sharp Antipode–Neighbor Bounds in Every Dimension"* (`arXiv:2610.14037v1`, submitted `2026-10-02`, updated `2026-10-14`; compiled LaTeX source `Antipodes_3.tex`, dated `August 17, 2026`).
 
 All paper-specific definitions, lemmas, theorems, and witnesses live in `namespace Papers.arxiv_2610_14037` and are re-exported by [`Papers/arxiv-2610.14037.lean`](Papers/arxiv_2610_14037/). Every formalizable theorem, proposition, lemma, corollary, and sharpness construction from Sections 1–5 of `Antipodes_3.tex` is mechanized faithfully:
 

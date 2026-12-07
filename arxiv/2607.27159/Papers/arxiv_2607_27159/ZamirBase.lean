@@ -77,7 +77,9 @@ def allNonempty (k : ℕ) (inst : ListColorInstance) : Bool :=
 theorem allNonempty_eq_true_iff (k : ℕ) (inst : ListColorInstance) :
     allNonempty k inst = true ↔
       ∀ u < inst.G.n, ∃ c < k, (inst.lists.getD u []).getD c false = true := by
-  simp [allNonempty]
+  change ((List.range inst.G.n).all fun u =>
+    (List.range k).any fun c => (inst.lists.getD u []).getD c false) = true ↔ _
+  simp only [List.all_eq_true, List.any_eq_true, List.mem_range]
 
 /-- `allNonempty k` is polynomial-time computable. -/
 theorem computableInPolyTime_allNonempty (k : ℕ) :

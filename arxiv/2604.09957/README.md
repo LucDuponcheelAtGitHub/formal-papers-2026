@@ -1,8 +1,10 @@
 # Mitigating Barren Plateaus in Variational Quantum Circuits through PDE-Constrained Loss Functions (`arXiv:2604.09957`)
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 (`v4.36.0`) formalization of Prasad Nimantha Madusanka Ukwatta Hewage, Midhun Chakkravarthy,
 and Ruvan Kumara Abeysekara, *"Mitigating Barren Plateaus in Variational Quantum Circuits through
-PDE-Constrained Loss Functions"* (`arXiv:2604.09957`), built on `Mathlib` and `CslibFrontier`
+PDE-Constrained Loss Functions"* (`arXiv:2604.09957v1`), built on `Mathlib` and `CslibFrontier`
 under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`).
 
 ## Scope & Status
@@ -14,7 +16,7 @@ under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`).
   loss `eq:discrete_physics`, heat `eq:heat`, Burgers `eq:burgers`, Saint-Venant `eq:sv1`–`eq:sv2`);
   and valid **output-space** dimension and volume-ratio companions to Theorem 2 on `[-1, 1]^n`.
 - **Formally refuted claims (under standard Lean axioms):** As detailed in
-  [Refuted Key Results](#refuted-key-results) and [Formalization Notes](#formalization-notes),
+  [Formalization Notes](#formalization-notes),
   three theoretical claims of Section 3 do not hold as stated on the paper's own physics-structured
   ansatz `U_phys` (`eq:phys_ansatz`) and discrete physics loss (`eq:discrete_physics`) under
   `Uniform([0, 2π)^{2nL})`: the **Section 3.1 Corollary** (`eq:pde_bound`), **Theorem 2**
@@ -26,41 +28,6 @@ under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`).
   simulations (`n ∈ {4, 6, 8}`, `L ∈ {1, …, 5}`) rather than formal theorems; their circuit
   architectures and PDE residual loss expressions are formalized in `Ansatz.lean` and
   `Locality.lean`.
-
-## Refuted Key Results
-
-- **Corollary (`eq:pde_bound`, `main.tex:177–182`, `arXiv:2604.09957`)** — refuted under standard
-  Lean axioms by `Papers.arxiv_2604_09957.corollary_pde_bound_refuted_rz_matrixOrder`,
-  `Papers.arxiv_2604_09957.corollary_pde_bound_refuted_rz_allToAll`, and
-  `Papers.arxiv_2604_09957.corollary_pde_bound_refuted_rz_circuitOrder` (exact zero variance on
-  dead `R_Z` parameters across all `n ≥ 1, L ≥ 1` under both gate orders), and by
-  `Papers.arxiv_2604_09957.variance_deriv_discretePhysicsLoss_last_ry_le`,
-  `Papers.arxiv_2604_09957.corollary_pde_bound_refuted_active_ry`, and
-  `Papers.arxiv_2604_09957.corollary_pde_bound_refuted_active_ry_refining_grid` (exponential
-  decay `(3/8)^{n-2}` on the active `R_Y` angle `θ_{n-1}` at shallow depth `L = 1` for both fixed
-  `Δx > 0` and `Δx = 1/n`); standing-hypothesis non-vacuity witness:
-  `Papers.arxiv_2604_09957.corollary_standing_hyps_nonvacuous`.
-- **Theorem 2 (`thm:narrowing`, `eq:vol_ratio`, `main.tex:189–201`, `arXiv:2604.09957`)** — refuted
-  under standard Lean axioms on the full-row-rank `N_c = n - 2` linear constraints
-  (`Papers.arxiv_2604_09957.discretePhysicsLinearMap_surjective`,
-  `Papers.arxiv_2604_09957.discretePhysicsLinearMap_finrank_range`) by
-  `Papers.arxiv_2604_09957.sublevelSet_volume_ratio_ge` and
-  `Papers.arxiv_2604_09957.theorem_2_volume_ratio_refuted` (`Vol(P_ε) / Vol(P) ≥ (Δx / π) √ε`,
-  exceeding `(ε / c_F)^{(n - 2)/2}` for every `n ≥ 4, Δx > 0, c_F > 0`), and by
-  `Papers.arxiv_2604_09957.theorem_2_dimH_sublevel_refuted` (`dimH P_ε = 2n` for all `ε > 0`)
-  and `Papers.arxiv_2604_09957.theorem_2_dimH_zero_level_refuted` (`dimH P_0 ≥ 2n - 1 > 2n - (n - 2)`
-  even at `ε = 0`); standing-hypothesis non-vacuity witness:
-  `Papers.arxiv_2604_09957.theorem_2_standing_hyps_nonvacuous`.
-- **Combined Bound (`eq:combined_bound`, `main.tex:207–212`, `arXiv:2604.09957`)** — refuted under
-  standard Lean axioms by `Papers.arxiv_2604_09957.variance_combined_loss_identity`,
-  `Papers.arxiv_2604_09957.combined_bound_covariance_cancellation`,
-  `Papers.arxiv_2604_09957.combined_bound_refuted_rz`, and
-  `Papers.arxiv_2604_09957.combined_bound_refuted_active_ry`.
-
-Downstream results not formalized (depend on refuted Corollary `eq:pde_bound` and Theorem 2
-`thm:narrowing`): no conditional derivation of Section 3.3 `eq:combined_bound` from the refuted
-Section 3.1 and Section 3.2 statements is included, as `eq:combined_bound` is itself directly
-refuted above.
 
 ## Module Overview
 
@@ -153,7 +120,9 @@ refuted above.
    with `L_data = f_0` (`main.tex:255`) and `L_PDE = L_phys` (`eq:discrete_physics`), the combined
    gradient variance vanishes on dead `R_Z` angles
    (`Papers.arxiv_2604_09957.combined_bound_refuted_rz`) and decays exponentially on `θ_{n-1}`
-   (`Papers.arxiv_2604_09957.combined_bound_refuted_active_ry`).
+   (`Papers.arxiv_2604_09957.combined_bound_refuted_active_ry`). No conditional derivation of
+   Section 3.3 `eq:combined_bound` from the Section 3.1 Corollary (`eq:pde_bound`) and Section 3.2
+   Theorem 2 (`thm:narrowing`) is included, as `eq:combined_bound` is itself directly disproved.
 
 ## Source & Attribution
 

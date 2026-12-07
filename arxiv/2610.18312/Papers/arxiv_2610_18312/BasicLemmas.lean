@@ -43,11 +43,11 @@ formalized in Lean with standard axioms.
 ## Source correspondence
 
 Corresponds to `main.tex` (`arXiv:2610.18312`):
-- `\label{lem:basic}` (Lemma 3.2): `quenchedMeasure_reachSet_eq_empty`,
+- Lemma 3.2: `quenchedMeasure_reachSet_eq_empty`,
   `quenchedMeasure_real_maxReachInt_le`, `quenchedMeasure_real_maxReachEReal_le`,
   `integrable_maxReachInt_quenchedMeasure`, `integrable_rightEdgeInt_quenchedMeasure`,
   `integrable_rightEdgeInt_couplingMeasure`.
-- `\label{lem:gain}` (Lemma 3.3): `integral_maxReachInt_sub_two`,
+- Lemma 3.3: `integral_maxReachInt_sub_two`,
   `ae_maxReachInt_sub_le_csSup_reachSet_sub`, `two_le_lintegral_csSup_reachSet_sub`,
   `two_le_integral_csSup_reachSet_sub_of_integrable`, `two_le_integral_maxReachInt_sub`.
 
@@ -56,7 +56,7 @@ Corresponds to `main.tex` (`arXiv:2610.18312`):
 None.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2610_18312
 

@@ -1,5 +1,7 @@
 # Improved Ramsey Bounds for Generalized Schur Equations
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of **Rafael Miyazaki, Eion Mulrenin, Cosmin Pohoata, and Michael Zheng**, *Improved Ramsey bounds for generalized Schur equations* (`arXiv:2605.15147v1`, 2026).
 
 ## Formalization Notes

@@ -18,7 +18,7 @@ import Mathlib.Topology.Order.Compact
 # Basins, Absence of Suboptimal Local Minima, and Steepest Descent Convergence
 
 This module formalizes Sections 4 and 5 (`\label{sec:no-local-minima}` and
-`\label{sec:steepest-descent}`) of Chung and Robertson (`arXiv:2608.14839v5`):
+`\label{sec:steepest-descent}`) of Chung and Robertson (`arXiv:2608.14839v1`):
 
 1. **Vertex boundaries and basins in the state graph**:
    `stateGraphBoundary` and `IsBasin` define the vertex boundary $\partial X$ and constant-level
@@ -61,7 +61,7 @@ This module formalizes Sections 4 and 5 (`\label{sec:no-local-minima}` and
 
 ## Source correspondence
 
-- `version_05.tex` (`arXiv:2608.14839v5`, Sections 4–5):
+- `version_05.tex` (`arXiv:2608.14839v1`, Sections 4–5):
   - `\label{def:basin}`: `stateGraphBoundary`, `IsBasin`.
   - `\label{lem:edge-descent-polytope}`: `exists_isAdjacentVertex_lt_sum_flowPolytope`,
     `exists_cycleFree_isAdjacentVertex_lt_sum_flowPolytope`.

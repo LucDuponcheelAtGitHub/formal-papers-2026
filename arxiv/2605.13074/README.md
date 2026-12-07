@@ -1,5 +1,7 @@
 # Computing Ultrabubbles in Linear Time by Reduction to Weak Superbubbles in the Double Covering Graph (`arXiv:2605.13074`)
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 (`v4.36.0`) formalization of all definitions, structural equivalences, reduction theorems,
 and linear-time Word-RAM algorithms in `arXiv:2605.13074` (compiled TeX title: *The Power of Graph
 Doubling: Computing Ultrabubbles in a Bidirected Graph by Reducing to Weak Superbubbles*) by

@@ -10,7 +10,6 @@ module
    authors is implied. See README.md.
 -/
 
-public import Mathlib.Analysis.Real.Pi.Bounds
 public import Mathlib.Analysis.SpecialFunctions.Trigonometric.Basic
 public import Mathlib.NumberTheory.PythagoreanTriples
 public import Papers.arxiv_2609_16081.Defs
@@ -18,19 +17,20 @@ public import Papers.arxiv_2609_16081.VolumeBounds
 public import Papers.arxiv_2609_16081.Perturbation
 public import Papers.arxiv_2609_16081.MainTheorems
 public import Papers.arxiv_2609_16081.PlanarCriteria
+import Mathlib.Analysis.Real.Pi.Bounds
 
 /-!
 # Planar $O(\sqrt{n})$ MAC Criterion, Mirror Symmetries, and Pythagorean Radii
 
-This module formalizes Section 3.4 (Theorem `\label{thm:effAlgorithm}`) and Section 5
-(Table `\label{tbl:symmetryTypes}` and Section 5.3) of Jianqiang Zhao,
+This module formalizes Section 3.4 (Theorem 9) and Section 5
+(Table 3 and Section 5.3) of Jianqiang Zhao,
 *"Largest Circle Enclosing Exactly $n$ Interior Lattice Points. II"* (`arXiv:2609.16081v1`):
 
 - **Improved $O(\sqrt{n})$ MAC criterion** (`isMAC_iff_forall_Ico_maxLatticeRadius_le`,
-  Theorem `\label{thm:effAlgorithm}`): for $n \ge 1$ and
+  Theorem 9): for $n \ge 1$ and
   $k = \lfloor(\sqrt{n} - \sqrt{2\pi})^2\rfloor$, $n$ is MAC iff $\rho_n \ge \rho_\ell$ for all
   $k \le \ell < n$.
-- **Mirror symmetries and Pythagorean radii** (`tbl:symmetryTypes` and Section 5.3): horizontal,
+- **Mirror symmetries and Pythagorean radii** (Table 3 and Section 5.3): horizontal,
   vertical, and diagonal reflection symmetries of decorations on $\Delta$, and the $4$-fold /
   $12$-decoration lower bounds on origin-centered circles of Pythagorean hypotenuse radius.
 
@@ -44,8 +44,8 @@ This module formalizes Section 3.4 (Theorem `\label{thm:effAlgorithm}`) and Sect
 ## Source correspondence
 
 - `arxiv2.tex` (`arXiv:2609.16081v1`):
-  - Section 3.4, Theorem `\label{thm:effAlgorithm}`.
-  - Section 5.2, Table `\label{tbl:symmetryTypes}`.
+  - Section 3.4, Theorem 9.
+  - Section 5.2, Table 3.
   - Section 5.3, Pythagorean triple decoration counts.
 
 ## Formalization Notes
@@ -53,13 +53,13 @@ This module formalizes Section 3.4 (Theorem `\label{thm:effAlgorithm}`) and Sect
 None.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2609_16081
 
 open Metric
 
-/-! ### 1. Improved $O(\sqrt{n})$ MAC criterion (Theorem `\label{thm:effAlgorithm}`) -/
+/-! ### 1. Improved $O(\sqrt{n})$ MAC criterion (Theorem 9) -/
 
 /-- Planar Theorem: for every positive integer `n ≥ 1` and
 `k = ⌊(√n - √(2π))^2⌋₊`, `n` is a MAC number if and only if `ρ_n ≥ ρ_l` for all `k ≤ l < n`. -/
@@ -227,7 +227,7 @@ theorem isMAC_iff_forall_Ico_maxLatticeRadius_le {n : ℕ} (hn : 1 ≤ n) :
         rw [(isMAC_iff_maxLatticeRadius_eq_lubor m').mp hm'_mac, ← hlub_m'n] at hrho_m'
         linarith
 
-/-! ### 2. Mirror symmetries (`tbl:symmetryTypes`) and Pythagorean radii (Section 5.3) -/
+/-! ### 2. Mirror symmetries (Table 3) and Pythagorean radii (Section 5.3) -/
 
 private lemma norm_sub_eq_of_coord_sq {p q c : EuclideanSpace ℝ (Fin 2)}
     (hcoord : (p 0 - c 0) ^ 2 + (p 1 - c 1) ^ 2 = (q 0 - c 0) ^ 2 + (q 1 - c 1) ^ 2) :
@@ -237,7 +237,7 @@ private lemma norm_sub_eq_of_coord_sq {p q c : EuclideanSpace ℝ (Fin 2)}
   simp only [PiLp.sub_apply, Real.norm_eq_abs, sq_abs]
   exact hcoord
 
-/-- Horizontal mirror symmetry (Table `\label{tbl:symmetryTypes}`): when `c 1 = 0` or `c 1 = 1/2`,
+/-- Horizontal mirror symmetry (Table 3): when `c 1 = 0` or `c 1 = 1/2`,
 `![x, y]` is a decoration iff `![x, (if c 1 = 0 then 0 else 1) - y]` is a decoration. -/
 lemma mem_decorations_horizontal_mirror {c : EuclideanSpace ℝ (Fin 2)} {r : ℝ}
     (hc1 : c 1 = 0 ∨ c 1 = 1 / 2) (x y : ℤ) :
@@ -250,7 +250,7 @@ lemma mem_decorations_horizontal_mirror {c : EuclideanSpace ℝ (Fin 2)} {r : �
   · simp [h0]
   · simp [hh]; ring_nf
 
-/-- Vertical mirror symmetry (Table `\label{tbl:symmetryTypes}`): when `c 0 = 0` or `c 0 = 1/2`,
+/-- Vertical mirror symmetry (Table 3): when `c 0 = 0` or `c 0 = 1/2`,
 `![x, y]` is a decoration iff `![(if c 0 = 0 then 0 else 1) - x, y]` is a decoration. -/
 lemma mem_decorations_vertical_mirror {c : EuclideanSpace ℝ (Fin 2)} {r : ℝ}
     (hc0 : c 0 = 0 ∨ c 0 = 1 / 2) (x y : ℤ) :
@@ -263,7 +263,7 @@ lemma mem_decorations_vertical_mirror {c : EuclideanSpace ℝ (Fin 2)} {r : ℝ}
   · simp [h0]
   · simp [hh]; ring_nf
 
-/-- Diagonal (`45°` slant) mirror symmetry (Table `\label{tbl:symmetryTypes}`): when `c 0 = c 1`,
+/-- Diagonal (`45°` slant) mirror symmetry (Table 3): when `c 0 = c 1`,
 `![x, y]` is a decoration iff `![y, x]` is a decoration. -/
 lemma mem_decorations_diagonal_mirror {c : EuclideanSpace ℝ (Fin 2)} {r : ℝ}
     (hc01 : c 0 = c 1) (x y : ℤ) :

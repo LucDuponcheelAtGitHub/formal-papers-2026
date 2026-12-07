@@ -30,7 +30,7 @@ covering `F₁`-invariant `F₂`-solitons in `Sol` and the complete geometric an
 extrinsic case under standard Lean axioms:
 
 * **Proposition 5.1** (`prop_f1_inv_f2_soliton_iff`): characterization of extrinsic and intrinsic
-  `F₁`-invariant `F₂`-solitons by the ODEs `\eqref{121}` and `\eqref{122}`.
+  `F₁`-invariant `F₂`-solitons by the ODEs Eqs. (17) and (18).
 * **Theorem 5.2** (`thm_f1_inv_f2_soliton_const_angle_extrinsic`,
   `thm_f1_inv_f2_soliton_const_angle_intrinsic`): constant-angle classification (no extrinsic
   soliton; only horizontal planes `z = z₀` in the intrinsic case).
@@ -38,9 +38,9 @@ extrinsic case under standard Lean axioms:
   `thm_f1_inv_f2_soliton_linear_angle_intrinsic`): nonexistence for nonconstant linear angle
   `θ'(s) = c ≠ 0` in both extrinsic and intrinsic cases.
 * **Theorem 5.4** (`thm_f1_inv_f2_extrinsic_graph_and_lambertW`): global graph property over the
-  `y`-axis, second-order height ODE `\eqref{211}`, exact first integral, Lambert `W` branch
-  representations (`W₀` and `W₋₁`), implicit integral `\eqref{eqf1}`, and `y(s)` integral formula.
-* **Dynamical system `\eqref{fase1}` & Theorem 5.5** (`fase1Field`, `fase1Field_eq_zero_iff`,
+  `y`-axis, second-order height ODE Eq. (20), exact first integral, Lambert `W` branch
+  representations (`W₀` and `W₋₁`), implicit integral Eq. (19), and `y(s)` integral formula.
+* **Dynamical system Eq. (22) & Theorem 5.5** (`fase1Field`, `fase1Field_eq_zero_iff`,
   `fase1Jacobian`, `fase1Jacobian_equilibria_saddle`, `thm_f1_inv_f2_extrinsic_horizontal_tangent`,
   `exists_maximal_f1_inv_f2_extrinsic_soliton`): equilibrium and saddle analysis at `(±1, 0)`,
   geometric properties of solutions with horizontal tangent `θ(0) = 0` (strict global maximum,
@@ -439,10 +439,10 @@ private theorem neg_exp_neg_one_le_mul_exp {w : ℝ} : -exp (-1) ≤ w * exp w :
 /-- **Theorem 5.4**: For any `F₁`-invariant extrinsic `F₂`-soliton on a nonempty open convex
 interval `I`:
 1. `γ` is a global graph over the `y`-axis (`cos θ ≠ 0`, `y` strictly monotone);
-2. `z` satisfies the second-order ODE `z'' = z'² + z' e^{-z} - 1` (`\eqref{211}`);
+2. `z` satisfies the second-order ODE `z'' = z'² + z' e^{-z} - 1` (Eq. (20));
 3. There exists a constant `A ∈ ℝ` giving the exact first integral
    `(z' e^{-z} - 1) e^{z' e^{-z} - 1} = A e^{-½ e^{-2z}}`, the Lambert `W` branch equations (`W₀`
-   for `z' ≥ 0` and `W₋₁` for `z' ≤ 0`), and the implicit integral formula `\eqref{eqf1}` on any
+   for `z' ≥ 0` and `W₋₁` for `z' ≤ 0`), and the implicit integral formula Eq. (19) on any
    subinterval where `z'` has constant sign;
 4. `y(s) - y(s₀) = ∫_{s₀}^s ± e^{z(τ)} √(1 - z'(τ)²) dτ`. -/
 theorem thm_f1_inv_f2_extrinsic_graph_and_lambertW {I : Set ℝ} {y z θ : ℝ → ℝ}
@@ -584,9 +584,9 @@ theorem thm_f1_inv_f2_extrinsic_graph_and_lambertW {I : Set ℝ} {y z θ : ℝ �
         (mul_neg_of_neg_of_pos (hneg s hs) (exp_pos _)).le)
       (fun s hs ↦ (hneg s hs).ne)
 
-/-! ### Dynamical system `\eqref{fase1}`: equilibria and Jacobian saddle analysis -/
+/-! ### Dynamical system Eq. (22): equilibria and Jacobian saddle analysis -/
 
-/-- Planar autonomous vector field `\eqref{fase1}` associated with extrinsic `F₂`-solitons:
+/-- Planar autonomous vector field Eq. (22) associated with extrinsic `F₂`-solitons:
 `(v', w') = (v² + v w - 1, -v w)`. -/
 def fase1Field (p : ℝ × ℝ) : ℝ × ℝ :=
   (p.1 ^ 2 + p.1 * p.2 - 1, -p.1 * p.2)
@@ -596,7 +596,7 @@ theorem fase1Field_def : fase1Field = fun p ↦ (p.1 ^ 2 + p.1 * p.2 - 1, -p.1 *
 @[simp] theorem fase1Field_apply (v w : ℝ) :
     fase1Field (v, w) = (v ^ 2 + v * w - 1, -v * w) := by rfl
 
-/-- The equilibria of `\eqref{fase1}` in `ℝ²` are precisely `P₁ = (1, 0)` and `P₂ = (-1, 0)`. -/
+/-- The equilibria of Eq. (22) in `ℝ²` are precisely `P₁ = (1, 0)` and `P₂ = (-1, 0)`. -/
 theorem fase1Field_eq_zero_iff (p : ℝ × ℝ) :
     fase1Field p = (0, 0) ↔ p = (1, 0) ∨ p = (-1, 0) := by
   rcases p with ⟨v, w⟩
@@ -649,7 +649,7 @@ theorem hasFDerivAt_fase1Field (v w : ℝ) :
     rwa [hL] at hraw
   simpa [fase1Field_def] using hc1.prodMk hc2
 
-/-- At `P₁ = (1, 0)` and `P₂ = (-1, 0)`, the Jacobian of `\eqref{fase1}` has determinant `-2 < 0`
+/-- At `P₁ = (1, 0)` and `P₂ = (-1, 0)`, the Jacobian of Eq. (22) has determinant `-2 < 0`
 and real eigenvalues of opposite signs (`2, -1` at `P₁` and `-2, 1` at `P₂`), so both equilibria
 are hyperbolic saddle points. -/
 theorem fase1Jacobian_equilibria_saddle :
@@ -674,7 +674,7 @@ theorem fase1Jacobian_equilibria_saddle :
   · rw [h2]; ext i; fin_cases i <;> simp [Matrix.mulVec, dotProduct]; norm_num
 
 /-- Any `F₁`-invariant extrinsic `F₂`-soliton produces a trajectory `(v, w) = (z', e^{-z})` of
-`\eqref{fase1}` in `[-1, 1] × (0, ∞)`. -/
+Eq. (22) in `[-1, 1] × (0, ∞)`. -/
 theorem f1_inv_f2_extrinsic_solves_fase1 {I : Set ℝ} {y z θ : ℝ → ℝ}
     (h : IsF1ArcLengthOn I y z θ)
     (hsol : IsExtrinsicSoliton (psiF1 y z) F₂ (I ×ˢ univ)) :
@@ -1398,7 +1398,7 @@ theorem exists_maximal_f1_inv_f2_extrinsic_soliton (y₀ z₀ : ℝ) :
 
 /-! ### Remark 5.6: Positive-velocity trajectories without horizontal tangent -/
 
-/-- **Remark 5.6**: If `(v, w)` solves `\eqref{fase1}` on `[0, ∞)` with `v(s) > 0` and `w(s) > 0`
+/-- **Remark 5.6**: If `(v, w)` solves Eq. (22) on `[0, ∞)` with `v(s) > 0` and `w(s) > 0`
 for all `s ≥ 0`, then `w` is strictly decreasing on `[0, ∞)` and `w(s) → 0` as `s → +∞`. -/
 theorem remark_f1_inv_f2_extrinsic_no_horiz_tangent {v w : ℝ → ℝ}
     (hv : ∀ s ∈ Ici (0 : ℝ), HasDerivAt v (v s ^ 2 + v s * w s - 1) s)

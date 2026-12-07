@@ -2,8 +2,8 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Grzegorz Jagiella,
-   "On canonicity of almost linear minimal orders", arXiv:2609.36313 (v1),
-   https://arxiv.org/abs/2609.36313v1. Original paper copyright (c) 2026 the author(s),
+   "On canonicity of almost linear minimal orders", arXiv:2609.36313 (v2),
+   https://arxiv.org/abs/2609.36313v2. Original paper copyright (c) 2026 the author(s),
    licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided
    without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
    Modifications: mathematical statements and proofs translated and formalized in Lean 4;
@@ -21,7 +21,7 @@ import PaperLib.ModelTheory.LinearOrder.IntervalWitness
 # Quantifier Elimination, Interdefinability, and Minimality for $(\omega, \le)$
 
 This module formalizes the first part of Section 4 of Grzegorz Jagiella, *On canonicity of
-almost linear minimal orders* (`arXiv:2609.36313v1`), proving quantifier elimination for
+almost linear minimal orders* (`arXiv:2609.36313v2`), proving quantifier elimination for
 $(\mathbb{N}, \le, \mathrm{succ}, 0)$, interdefinability with $(\mathbb{N}, \le)$, and
 minimality of $(\mathbb{N}, \le)$ and $(\mathbb{N}, <)$ under standard Lean axioms.
 

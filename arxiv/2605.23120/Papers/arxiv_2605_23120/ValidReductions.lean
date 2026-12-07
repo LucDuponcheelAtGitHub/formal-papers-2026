@@ -70,14 +70,14 @@ linear code permutation equivalence to weighted graph isomorphism, under standar
   `mul_permMatrix_transpose_eq_iff_exists_affineAllOnes`, `tfae_sac`,
   `mHull_permCode_iff_exists_affineAllOnes`.
 * Section 3:
-  * `\label{def:valid}`: `IsValidProjectorReduction`, `isValidProjectorReduction_def`.
-  * `\label{lem:orbit}`: `permMatrix_mul_transpose_eq_self_of_exists_smul`.
-  * `\label{lem:quadratic_proportionality}`: `exists_smul_eq_of_quadForm_eq_zero_iff`,
+  * Definition 3.3: `IsValidProjectorReduction`, `isValidProjectorReduction_def`.
+  * Lemma 3.4: `permMatrix_mul_transpose_eq_self_of_exists_smul`.
+  * Lemma 3.5: `exists_smul_eq_of_quadForm_eq_zero_iff`,
     `permMatrix_mul_transpose_eq_self_of_isMLCD_finrank_one`.
-  * `\label{lem:even}`: `permMatrix_mul_transpose_eq_self_of_isMLCD_finrank_le_two`.
-  * `\label{thm:main_characterization}`: `isValidProjectorReduction_iff_perm_invariant`,
+  * Lemma 3.6: `permMatrix_mul_transpose_eq_self_of_isMLCD_finrank_le_two`.
+  * Theorem 3.7: `isValidProjectorReduction_iff_perm_invariant`,
     `isValidProjectorReduction_affineAllOnes`, `isValidProjectorReduction_iff_odd`.
-  * `\label{cor:aIbJ}`: `isValidProjectorReduction_iff`.
+  * Corollary 3.8: `isValidProjectorReduction_iff`.
 * Section 4: `exampleGenG`, `examplePerm`, `exampleGenG'`,
   `exampleGenG'_eq`, `exampleCodeC`, `exampleCodeC'`, `exampleCodeC'_eq_permCode`,
   `exampleMatrixM`, `exampleProjC`, `exampleProjC'`, `exampleCodeC_euclideanHull`,
@@ -486,7 +486,7 @@ theorem isValidProjectorReduction_affineAllOnes (a b : F) :
   ⟨fun _ π hC => hC.permCode π,
    fun _ _ _ h₁ h₂ => isPermutationEquivalent_iff_isGraphIso_affineAllOnes h₁ h₂⟩
 
-/-- Permutation-conjugation identity for `IsMLCD` (`\eqref{eq:CP_Mprime}`): `permCode C π` is
+/-- Permutation-conjugation identity for `IsMLCD` (Equation (3)): `permCode C π` is
 `M`-LCD if and only if `C` is `(P_π * M * P_πᵀ)`-LCD. -/
 theorem isMLCD_permCode_iff (M : Matrix (Fin n) (Fin n) F)
     (C : LinearCode F (Fin n)) (π : Equiv.Perm (Fin n)) :

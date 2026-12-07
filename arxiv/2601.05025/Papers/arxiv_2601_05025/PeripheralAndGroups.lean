@@ -2,8 +2,8 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Ulrich Groh, "Spectral Properties of $
-   C_{0}$-Semigroups of Positive Operators on C$^*$-Algebras", arXiv:2601.05025v1,
-   https://arxiv.org/abs/2601.05025v1. Original paper copyright (c) 2026 the author(s), licensed
+   C_{0}$-Semigroups of Positive Operators on C$^*$-Algebras", arXiv:2601.05025v2,
+   https://arxiv.org/abs/2601.05025v2. Original paper copyright (c) 2026 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
    statements and proofs translated and formalized in Lean 4; no endorsement by the original
@@ -34,7 +34,7 @@ This module formalizes Corollaries 3.4 and 3.5 of Section 3 (`ams-sec3.tex:295-3
   `finTwoDiagGroup_nonvacuity_witness`, `id_semigroup_resolvent_pole_witness`) on `Fin 2 → ℂ`.
 -/
 
-@[expose] public section
+public section
 
 noncomputable section
 
@@ -111,42 +111,84 @@ theorem IsJordanOrderedSpace.pole_order_le_on_vertical_line
           (tendsto_const_nhds (x := (β : ℂ) * Complex.I))
     · have h1 : (α n : ℂ) = (s₀ : ℂ) := add_right_cancel heq
       exact (hα_gt_s₀ n).ne' (Complex.ofReal_inj.mp h1)
+  obtain ⟨K, hK_nn, hK_spec⟩ := hE.exists_bound_sum_four_nonneg
   have hnorm_le (n : ℕ) :
       ‖(z n - w₀) ^ m • A.resolvent (z n)‖ ≤
-        16 * ‖((α n : ℂ) - (s₀ : ℂ)) ^ m • A.resolvent (α n : ℂ)‖ := by
-    refine hE.opNorm_le_sixteen_mul_of_forall_nonneg _ (norm_nonneg _)
-      fun φ x hφ hφ_norm hx hx_norm ↦ ?_
-    have hz_re : (z n).re = α n := by simp [z]
-    have hineq := hE.resolvent_inequality hS hpos (lam := z n)
-      (by rw [hz_re]; exact hα_gt n) hφ hx
-    rw [hz_re] at hineq
-    have hre_le : ‖φ (A.resolvent (z n) x)‖ ≤ ‖φ (A.resolvent (α n : ℂ) x)‖ :=
-      (by simpa using (Complex.le_def.mp hineq).1 :
-        ‖φ (A.resolvent (z n) x)‖ ≤ (φ (A.resolvent (α n : ℂ) x)).re).trans (Complex.re_le_norm _)
-    have hdiff_eq : z n - w₀ = (α n : ℂ) - (s₀ : ℂ) := by dsimp only [z, w₀]; ring
-    calc ‖φ (((z n - w₀) ^ m • A.resolvent (z n)) x)‖
-        = ‖(α n : ℂ) - (s₀ : ℂ)‖ ^ m * ‖φ (A.resolvent (z n) x)‖ := by
-          rw [hdiff_eq, FunLike.coe_smul, Pi.smul_apply, map_smul, smul_eq_mul, norm_mul, norm_pow]
-      _ ≤ ‖(α n : ℂ) - (s₀ : ℂ)‖ ^ m * ‖φ (A.resolvent (α n : ℂ) x)‖ :=
-          mul_le_mul_of_nonneg_left hre_le (by positivity)
-      _ ≤ ‖(α n : ℂ) - (s₀ : ℂ)‖ ^ m * ‖A.resolvent (α n : ℂ)‖ := by
-          refine mul_le_mul_of_nonneg_left ?_ (by positivity)
-          calc ‖φ (A.resolvent (α n : ℂ) x)‖
-              ≤ ‖φ‖ * (‖A.resolvent (α n : ℂ)‖ * ‖x‖) :=
-                (φ.le_opNorm _).trans
-                  (mul_le_mul_of_nonneg_left ((A.resolvent (α n : ℂ)).le_opNorm x)
-                    (norm_nonneg φ))
-            _ ≤ 1 * (‖A.resolvent (α n : ℂ)‖ * 1) :=
-                mul_le_mul hφ_norm (mul_le_mul_of_nonneg_left hx_norm (norm_nonneg _))
-                  (by positivity) zero_le_one
-            _ = ‖A.resolvent (α n : ℂ)‖ := by ring
-      _ = ‖((α n : ℂ) - (s₀ : ℂ)) ^ m • A.resolvent (α n : ℂ)‖ := by
-          rw [norm_smul, norm_pow]
+        (16 * K) * ‖((α n : ℂ) - (s₀ : ℂ)) ^ m • A.resolvent (α n : ℂ)‖ := by
+    set R : E →L[ℂ] E := (z n - w₀) ^ m • A.resolvent (z n)
+    set C : ℝ := ‖((α n : ℂ) - (s₀ : ℂ)) ^ m • A.resolvent (α n : ℂ)‖
+    have hC : 0 ≤ C := norm_nonneg _
+    have hbound : ∀ (φ : StrongDual ℂ E) (x : E),
+        IsPositiveFunctional φ → ‖φ‖ ≤ 1 → 0 ≤ x → ‖x‖ ≤ 1 → ‖φ (R x)‖ ≤ C := by
+      intro φ x hφ hφ_norm hx hx_norm
+      have hz_re : (z n).re = α n := by simp [z]
+      have hineq := hE.resolvent_inequality hS hpos (lam := z n)
+        (by rw [hz_re]; exact hα_gt n) hφ hx
+      rw [hz_re] at hineq
+      have hre_le : ‖φ (A.resolvent (z n) x)‖ ≤ ‖φ (A.resolvent (α n : ℂ) x)‖ :=
+        (by simpa using (Complex.le_def.mp hineq).1 :
+          ‖φ (A.resolvent (z n) x)‖ ≤ (φ (A.resolvent (α n : ℂ) x)).re).trans (Complex.re_le_norm _)
+      have hdiff_eq : z n - w₀ = (α n : ℂ) - (s₀ : ℂ) := by dsimp only [z, w₀]; ring
+      calc ‖φ (R x)‖
+          = ‖(α n : ℂ) - (s₀ : ℂ)‖ ^ m * ‖φ (A.resolvent (z n) x)‖ := by
+            dsimp only [R]
+            rw [hdiff_eq, FunLike.coe_smul, Pi.smul_apply, map_smul, smul_eq_mul, norm_mul,
+              norm_pow]
+        _ ≤ ‖(α n : ℂ) - (s₀ : ℂ)‖ ^ m * ‖φ (A.resolvent (α n : ℂ) x)‖ :=
+            mul_le_mul_of_nonneg_left hre_le (by positivity)
+        _ ≤ ‖(α n : ℂ) - (s₀ : ℂ)‖ ^ m * ‖A.resolvent (α n : ℂ)‖ := by
+            refine mul_le_mul_of_nonneg_left ?_ (by positivity)
+            calc ‖φ (A.resolvent (α n : ℂ) x)‖
+                ≤ ‖φ‖ * (‖A.resolvent (α n : ℂ)‖ * ‖x‖) :=
+                  (φ.le_opNorm _).trans
+                    (mul_le_mul_of_nonneg_left ((A.resolvent (α n : ℂ)).le_opNorm x)
+                      (norm_nonneg φ))
+              _ ≤ 1 * (‖A.resolvent (α n : ℂ)‖ * 1) :=
+                  mul_le_mul hφ_norm (mul_le_mul_of_nonneg_left hx_norm (norm_nonneg _))
+                    (by positivity) zero_le_one
+              _ = ‖A.resolvent (α n : ℂ)‖ := by ring
+        _ = C := by
+            dsimp only [C]
+            rw [norm_smul, norm_pow]
+    have hvec : ∀ y : E, 0 ≤ y → ‖R y‖ ≤ 4 * C * ‖y‖ := by
+      intro y hy
+      rcases eq_or_lt_of_le (norm_nonneg y) with hy0 | hy_pos
+      · have h0 : y = 0 := norm_eq_zero.mp hy0.symm
+        simp [h0]
+      · set y₁ : E := ‖y‖⁻¹ • y
+        have hy₁_pos : 0 ≤ y₁ := hE.smul_nonneg (inv_nonneg.mpr hy_pos.le) hy
+        have hy₁_norm : ‖y₁‖ ≤ 1 := by
+          rw [norm_smul, Real.norm_of_nonneg (inv_nonneg.mpr hy_pos.le), inv_mul_cancel₀ hy_pos.ne']
+        have hRy₁ : ‖R y₁‖ ≤ 4 * C :=
+          hE.norm_le_four_mul_of_forall_dual_nonneg (R y₁) hC fun φ hφ hφ_norm ↦
+            hbound φ y₁ hφ hφ_norm hy₁_pos hy₁_norm
+        have heq : R y₁ = (‖y‖⁻¹ : ℝ) • R y := R.map_smul_of_tower ‖y‖⁻¹ y
+        rw [heq, norm_smul, Real.norm_of_nonneg (inv_nonneg.mpr hy_pos.le)] at hRy₁
+        linarith [(inv_mul_le_iff₀ hy_pos).mp hRy₁]
+    refine R.opNorm_le_bound (by positivity) fun x ↦ ?_
+    obtain ⟨y, hy_pos, hy_norm, hx_eq⟩ := hK_spec x
+    have hRx : R x = ∑ j : Fin 4, Complex.I ^ (j : ℕ) • R (y j) := by
+      conv_lhs => rw [hx_eq]
+      simp [map_sum, map_smul]
+    rw [hRx]
+    calc ‖∑ j : Fin 4, Complex.I ^ (j : ℕ) • R (y j)‖
+        ≤ ∑ j : Fin 4, ‖Complex.I ^ (j : ℕ) • R (y j)‖ := norm_sum_le _ _
+      _ = ∑ j : Fin 4, ‖R (y j)‖ := by
+          refine Finset.sum_congr rfl fun j _ ↦ ?_
+          rw [norm_smul, norm_pow, Complex.norm_I, one_pow, one_mul]
+      _ ≤ ∑ _j : Fin 4, 4 * C * (K * ‖x‖) := by
+          refine Finset.sum_le_sum fun j _ ↦ ?_
+          exact (hvec (y j) (hy_pos j)).trans
+            (mul_le_mul_of_nonneg_left (hy_norm j) (by positivity))
+      _ = 16 * K * C * ‖x‖ := by
+          simp only [Finset.sum_const, Finset.card_univ, Fintype.card_fin, nsmul_eq_mul,
+            Nat.cast_ofNat]
+          ring
   have hlim_s : Tendsto
-      (fun n : ℕ ↦ 16 * ‖((α n : ℂ) - (s₀ : ℂ)) ^ m • A.resolvent (α n : ℂ)‖)
+      (fun n : ℕ ↦ (16 * K) * ‖((α n : ℂ) - (s₀ : ℂ)) ^ m • A.resolvent (α n : ℂ)‖)
       atTop (𝓝 0) := by
     simpa only [Function.comp_def, norm_zero, mul_zero] using
-      (((htend_s.comp hα_tend).norm).const_mul (16 : ℝ))
+      (((htend_s.comp hα_tend).norm).const_mul (16 * K))
   have hlim_z : Tendsto (fun n : ℕ ↦ ‖(z n - w₀) ^ m • A.resolvent (z n)‖) atTop (𝓝 0) :=
     squeeze_zero (fun _ ↦ norm_nonneg _) hnorm_le hlim_s
   have hlt := hpole_β.lt_of_tendsto_norm_pow_smul_zero hz_tend hlim_z

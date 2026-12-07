@@ -2,8 +2,8 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Max Wenqiang Xu, "Escaping Chaos in Random
-   Multiplicative Functions", arXiv:2605.21737, https://arxiv.org/abs/2605.21737. Original paper
-   copyright (c) 2026 the author(s), licensed under CC BY 4.0
+   Multiplicative Functions", arXiv:2605.21737v2, https://arxiv.org/abs/2605.21737v2. Original
+   paper copyright (c) 2026 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
    statements and proofs translated and formalized in Lean 4; no endorsement by the original
@@ -26,8 +26,8 @@ import TauCeti.Probability.Independence.CondExp
 # Soundararajan–Xu Weighted Martingale Central Limit Theorem for Steinhaus Sums
 
 This module formalizes the weighted McLeish martingale central limit theorem of Soundararajan and
-Xu (`[SoundXu]`) as used in Section 3.1 of Max Wenqiang Xu's paper *Escaping Chaos in Random
-Multiplicative Functions* (`arXiv:2605.21737`):
+Xu (`[SoundXu]`) as used in Section 2 of Max Wenqiang Xu's paper *Escaping Chaos in Random
+Multiplicative Functions* (`arXiv:2605.21737v2`):
 
 Given deterministic real weights $w_N : \mathbb{N} \to \mathbb{R}$ with total variance
 $V_N = \sum_{n=1}^N w_N(n)^2 > 0$ eventually, decompose $\sum_{n=2}^N w_N(n) f(n)$ into prime
@@ -50,8 +50,7 @@ function `f`.
 ## Source correspondence
 
 Corresponds to Section 2 (Proof of Theorem 2: weighted McLeish martingale central limit theorem
-reduction to conditions `\label{eqn: cross}` and `\label{eqn: Lind}`, `main.tex:250-261`) of
-`arXiv:2605.21737`.
+reduction to Equations (8) and (9), `main.tex:250-261`) of `arXiv:2605.21737v2`.
 
 ## Formalization Notes
 

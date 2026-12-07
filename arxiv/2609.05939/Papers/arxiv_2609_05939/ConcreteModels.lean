@@ -25,33 +25,33 @@ import Mathlib.MeasureTheory.Function.LocallyIntegrable
 import Mathlib.MeasureTheory.Measure.Lebesgue.Basic
 
 /-!
-# Errata Counterexamples, Nonlinear Witness, and Test Data (`arXiv:2609.05939`)
+# Discrepancy Counterexamples, Nonlinear Witness, and Test Data (`arXiv:2609.05939`)
 
 This module formalizes:
 
 1. Two concrete counterexamples establishing the two source discrepancies under `AssumptionA`:
    * `positivity_strict_counterexample`: refutes strict positivity $u^{n+1}_{\mathbf{j}} > 0$ under
-     non-strict `\label{eq:suff_tstep_positivity}`, even when
-     `\label{eq:cfl_stability}` (`CflCondition` and `RepairedCflCondition`) also holds.
-   * `energy_stability_cfl_counterexample`: refutes `\label{eq:disc_energy-ineq}` at `d = 3` under
-     the printed `\label{eq:cfl_stability}`.
+     non-strict Eq. (3.51) (`main.tex:1327`), even when Eq. (3.22) (`main.tex:1060-1065`,
+     `CflCondition` and `RepairedCflCondition`) also holds.
+   * `energy_stability_cfl_counterexample`: refutes Eq. (3.23) (`main.tex:1069-1076`) at `d = 3`
+     under the printed Eq. (3.22) (`main.tex:1060-1065`).
 2. Non-trivial nonlinear and non-constant witnesses (`nonlinearModelParams`,
    `nonlinearModelParams_assumptionA`, `joint_stability_positivity_witness`,
    `wellPreparedDiscreteFamily_nonconst_witness`, `u0Fourth_wellPreparedFamily`,
-   `asymptotic_preserving_witness`) verifying joint satisfiability of `AssumptionA`, `ImexStep`,
-   `RepairedCflCondition`, `StrictPositivityCfl`, `WellPreparedDiscreteFamily`,
-   `WellPreparedFamily`, and `asymptotic_preserving_property`.
+   `asymptotic_preserving_witness`, `asymptotic_preserving_property_witness`) verifying joint
+   satisfiability of `AssumptionA`, `ImexStep`, `RepairedCflCondition`, `StrictPositivityCfl`,
+   `WellPreparedDiscreteFamily`, `WellPreparedFamily`, and `asymptotic_preserving_property`.
 3. Positivity and periodicity verification for the regularized degenerate mobility (`regMobility`)
-   and initial-data profiles `u0First`–`u0Fourth` in `\label{sec:numerics}`
-   (`\label{sec:1d_first}`–`\label{sec:1d_fourth}`).
+   and initial-data profiles `u0First`–`u0Fourth` in Section 4
+   (Sections 4.1–4.4, `main.tex:1561-1686`).
 
 ## Source correspondence
 
 * `main.tex` (`arXiv:2609.05939`):
-  * `\label{lemma: positivity}` (L1324–1438): `positivity_strict_counterexample`
-  * `\label{thm:eng-stable}`, `\label{eq:cfl_stability}` (L1052–1078):
+  * Lemma 3.6 (`main.tex:1324-1438`): `positivity_strict_counterexample`
+  * Theorem 3.4, Eq. (3.22) (`main.tex:1052-1078`):
     `energy_stability_cfl_counterexample`
-  * `\label{sec:1d_first}`–`\label{sec:1d_fourth}` (L1561–1670): `regMobility`, `u0First`,
+  * Sections 4.1–4.4 (`main.tex:1561-1670`): `regMobility`, `u0First`,
     `u0Second`, `u0Third`, `u0Fourth`
 
 ## Formalization Notes
@@ -67,7 +67,7 @@ open NumericalAnalysis
 
 namespace Papers.arxiv_2609_05939
 
-/-! ### Errata Counterexamples, Nonlinear Model Witness, and Test Profiles -/
+/-! ### Source-Discrepancy Counterexamples, Nonlinear Model Witness, and Test Profiles -/
 
 section CounterexamplesAndWitnesses
 
@@ -135,10 +135,10 @@ private lemma quadModel_assumptionA (gamma : ℝ) (hgamma : 0 < gamma) :
     pressure_secondDeriv_lt := fun _ ↦ by simp [quadModel]
     pressure_deriv_ge := fun _ _ ↦ by simp [quadModel]; norm_num }
 
-/-- **Erratum 1 counterexample (`lemma: positivity`)**: on `d = 1, N = 2, dx = 1, dt = 1/16,
-eps = 1, gamma = 1`, `Un.u = 1/8 > 0`, both `CflCondition` and `RepairedCflCondition` hold
-(with `theta = 1/2`), and non-strict `PositivityCfl` holds with equality, yet
-`Unext.u (fun _ ↦ 0) = 0`. -/
+/-- **Strict-positivity counterexample (Lemma 3.6, `main.tex:1324-1438`)**: on `d = 1, N = 2,
+dx = 1, dt = 1/16, eps = 1, gamma = 1`, `Un.u = 1/8 > 0`, both `CflCondition` and
+`RepairedCflCondition` hold (with `theta = 1/2`), and non-strict `PositivityCfl` holds with
+equality, yet `Unext.u (fun _ ↦ 0) = 0`. -/
 theorem positivity_strict_counterexample :
     ∃ (G : PeriodicDiffGrid 1 2) (P : ModelParams)
       (S : SchemeParams 1 2) (Un Ustar Unext : GridState 1 2)
@@ -218,8 +218,9 @@ theorem positivity_strict_counterexample :
       S.r1 * laplacian S.dx (fun k ↦ P.pressure (Ustar.u k)) (fun _ ↦ 0) at heq
     rw [hdiv, hlap, mul_zero, show Ustar.u (fun _ ↦ 0) = 1 / 8 from rfl, hdt16] at heq; linarith
 
-/-- **Erratum 2 counterexample (`thm:eng-stable` vs `eq:cfl_stability`)**: in `d = 3`,
-`CflCondition` (`4√(dγ) Δt/Δx ≤ 1 - θ`) holds yet `\label{eq:disc_energy-ineq}` fails. -/
+/-- **Energy-stability CFL counterexample (Theorem 3.4 vs. Eq. (3.22), `main.tex:1052-1078`)**:
+in `d = 3`, `CflCondition` (`4√(dγ) Δt/Δx ≤ 1 - θ`) holds yet Eq. (3.23) (`main.tex:1069-1076`)
+fails. -/
 theorem energy_stability_cfl_counterexample :
     ∃ (G : PeriodicDiffGrid 3 2) (P : ModelParams)
       (S : SchemeParams 3 2) (Un Ustar Unext : GridState 3 2)
@@ -549,7 +550,7 @@ theorem regMobility_le {M : ℝ → ℝ} {delta u : ℝ} (hdelta : 0 ≤ delta) 
 theorem regMobility_sqrt_pos {delta u : ℝ} (hdelta : 0 < delta) (hu : 0 < u) :
     0 < regMobility Real.sqrt delta u := regMobility_pos hdelta hu (Real.sqrt_pos.mpr hu)
 
-/-- Initial profile for test case `\label{sec:1d_first}`. -/
+/-- Initial profile for test case Section 4.1 (`main.tex:1563-1575`). -/
 noncomputable def u0First (x : ℝ) : ℝ :=
   0.8 - Real.cos (x - Real.pi) + 0.25 * Real.cos (2 * (x - Real.pi))
 
@@ -570,7 +571,7 @@ theorem u0First_periodic (x : ℝ) : u0First (x + 2 * Real.pi) = u0First x := by
     show 2 * (x - Real.pi + 2 * Real.pi) = 2 * (x - Real.pi) + (2 : ℕ) * (2 * Real.pi) by ring,
     Real.cos_add_two_pi, Real.cos_add_nat_mul_two_pi]
 
-/-- Initial profile for test case `\label{sec:1d_second}`. -/
+/-- Initial profile for test case Section 4.2 (`main.tex:1590-1605`). -/
 noncomputable def u0Second (x : ℝ) : ℝ :=
   0.8 - Real.cos (Real.pi * x) + 0.25 * Real.cos (2 * Real.pi * x)
 
@@ -591,7 +592,7 @@ theorem u0Second_periodic (x : ℝ) : u0Second (x + 2) = u0Second x := by
     show 2 * Real.pi * (x + 2) = 2 * Real.pi * x + (2 : ℕ) * (2 * Real.pi) by ring,
     Real.cos_add_two_pi, Real.cos_add_nat_mul_two_pi]
 
-/-- Initial profile for test case `\label{sec:1d_third}`. -/
+/-- Initial profile for test case Section 4.3 (`main.tex:1623-1635`). -/
 noncomputable def u0Third (x : ℝ) : ℝ := (x - 0.5) ^ 4 + 0.001
 
 /-- Explicit defining formula for `u0Third`. -/
@@ -605,7 +606,7 @@ theorem u0Third_ge (x : ℝ) : 0.001 ≤ u0Third x := by
 /-- Strict positivity `0 < u0Third x`. -/
 theorem u0Third_pos (x : ℝ) : 0 < u0Third x := lt_of_lt_of_le (by norm_num) (u0Third_ge x)
 
-/-- Initial profile for test case `\label{sec:1d_fourth}`. -/
+/-- Initial profile for test case Section 4.4 (`main.tex:1654-1667`). -/
 noncomputable def u0Fourth (x : ℝ) : ℝ := 1.0 + 0.005 * Real.sin (Real.pi * x)
 
 /-- Explicit defining formula for `u0Fourth`. -/
@@ -1390,6 +1391,44 @@ theorem asymptotic_preserving_witness :
     have hz : gradFwd S.dx (laplacian S.dx (divBwd S.dx (Ustar n eps).q)) j = 0 := by
       rw [h0]; ext α; simp [gradFwd_apply, diffFwd_apply]
     rw [hz, norm_zero]; norm_num
+
+/-- Direct non-vacuity instantiation of `asymptotic_preserving_property` (Theorem 3.3,
+`main.tex:936-1040`) on `nonlinearModelParams` (`d = 2, N = 2`) with non-zero decaying flux
+`q^{n,ε} ≠ 0`, confirming that the updated hypothesis set jointly satisfies and yields the
+conclusions of `asymptotic_preserving_property` without needing an assumed intermediate expansion
+or uniform mobility upper bound. -/
+theorem asymptotic_preserving_property_witness :
+    ∃ (G : PeriodicDiffGrid 2 2) (S : SchemeParams 2 2)
+      (U Ustar : ℕ → ℝ → GridState 2 2) (U0 Ustar0 : ℕ → GridState 2 2)
+      (C_n : ℕ → ℝ) (C_wp eps0 K_der : ℝ),
+      let P := nonlinearModelParams
+      S.G = G ∧ S.cq = 1 ∧ S.cw = 1 ∧ S.cu = 2 ∧ S.cψ = 2 ∧ S.cp = 2 ∧
+      S.gamma = P.gamma ∧ 0 < eps0 ∧ eps0 ≤ 1 ∧
+      (∀ {eps : ℝ}, 0 < eps → eps ≤ eps0 → (U 0 eps).q ≠ 0 ∧ (Ustar 0 eps).q ≠ 0) ∧
+      WellPreparedDiscreteFamily P G (U 0) C_wp eps0 ∧
+      (∀ n : ℕ, AsymptoticExpansion (U n) (U0 n) (C_n n) eps0) ∧
+      (∀ n : ℕ, ∃ Cstar : ℝ, AsymptoticExpansion (Ustar n) (Ustar0 n) Cstar eps0) ∧
+      (∀ n : ℕ, ∀ j : Fin 2 → ZMod 2,
+        ((U0 (n + 1)).u j - (U0 n).u j) / S.dt + divBwd S.dx (Ustar0 n).q j = 0) ∧
+      (∀ n : ℕ, ∀ j : Fin 2 → ZMod 2, (U0 n).p j = gradFwd S.dx (U0 n).u j) ∧
+      (∀ n : ℕ, ∃ C_eps : ℝ, 0 ≤ C_eps ∧
+        ∀ {eps : ℝ}, 0 < eps → eps ≤ eps0 → ∀ j : Fin 2 → ZMod 2,
+          let M_max := Finset.univ.sup' ⟨fun _ ↦ 0, Finset.mem_univ _⟩
+            (fun k ↦ P.M ((U0 n).u k))
+          ‖(Ustar n eps).q j -
+              (-P.M ((U0 n).u j) • gradFwd S.dx (fun k ↦ P.pressure ((U0 n).u k) -
+                  P.gamma * laplacian S.dx (U0 n).u k) j)‖ ≤
+            ((S.cq + S.cw) * M_max * K_der) * S.dx + C_eps * eps) := by
+  obtain ⟨G, S, U, Ustar, U0, _, C_n, C_wp, eps0, _, K_der,
+    hG, hcq, hcw, hcu, hcψ, hcp, hgam, heps0_pos, heps0_le, hq_ne,
+    hWP, hExp, _, hu_nn, _, ⟨heps0_le', hStep⟩, hLap_q, hGradLapDiv_q⟩ :=
+    asymptotic_preserving_witness
+  obtain ⟨Ustar0, hExpStar, hLim, _, _, hCons, hGrad, _⟩ :=
+    asymptotic_preserving_property nonlinearModelParams_assumptionA heps0_le' (hG ▸ hWP) hExp hu_nn
+      hStep hLap_q hGradLapDiv_q
+  exact ⟨G, S, U, Ustar, U0, Ustar0, C_n, C_wp, eps0, K_der,
+    hG, hcq, hcw, hcu, hcψ, hcp, hgam, heps0_pos, heps0_le, hq_ne,
+    hWP, hExp, hExpStar, hLim, hGrad, hCons⟩
 
 end CounterexamplesAndWitnesses
 

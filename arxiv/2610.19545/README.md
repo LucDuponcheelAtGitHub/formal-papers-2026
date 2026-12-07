@@ -1,5 +1,7 @@
 # Normalized Orbit Frames and Essential Spectrum, II (`arXiv:2610.19545v1`)
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of James Tian, *Normalized Orbit Frames and Essential Spectrum, II* (`arXiv:2610.19545v1`, `orbit2.tex`), proved under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`) with zero `sorry`s and no custom axioms. The Bownik–Londner syndetic Riesz selector theorem (`InnerProductSpace.bownikLondner_selector` / `InnerProductSpace.bownikLondner_selector_nat_factor`, corresponding to Marcin Bownik and Itay Londner, *"On syndetic Riesz sequences"*, *Israel Journal of Mathematics* 233 (2019), no. 1, 113–131, Theorem 3.8) is proved inside `PaperLib` (`PaperLib/Analysis/FeichtingerPartition/BownikLondner.lean`) under standard Lean axioms rather than assumed as an external axiom.
 
 ## Source & Attribution

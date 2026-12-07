@@ -1,5 +1,7 @@
 # On Recurrence Relations Arising from NRS(2) Applied to a Cubic Polynomial (`arXiv:2602.12494v1`)
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 ## Formalization Notes
 
 All mathematical arguments and main results in `arXiv:2602.12494v1` (`NRS_m=2_deg_3_leading_coeff-2.tex`, lines 1–952) hold once four minor index/notation typos in the compiled LaTeX are aligned with the paper's proofs. Each item below records the compiled source location in `arXiv:2602.12494v1`, the discrepancy, the Lean counterexample to the literal formula, and the repaired declaration.

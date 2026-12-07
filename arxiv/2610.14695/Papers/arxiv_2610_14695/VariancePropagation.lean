@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Michael Bücker, "The price of a weak shadow
    variable: inference under nonignorable missingness as relevance vanishes", arXiv:2610.14695
-   (v1), https://arxiv.org/abs/2610.14695. Original paper copyright (c) 2026 the author(s),
+   (v3), https://arxiv.org/abs/2610.14695. Original paper copyright (c) 2026 the author(s),
    licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without
    warranties (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications:
    mathematical statements and proofs translated and formalized in Lean 4; no endorsement by the
@@ -30,10 +30,10 @@ import Mathlib.MeasureTheory.Measure.WithDensity
 /-!
 # Variance Propagation Under the Response Tilt
 
-This module formalizes Section 3.3 (`\label{sec-varprop}`, `\label{lem-varprop}`,
-`\label{eq-varprop}`) and Section A.4 (`\label{variance-propagation}`, `\label{lem-varprop-s}`)
+This module formalizes Section 3.5 (Lemma 3.2,
+eq. (12)) and Appendix C.2 (Appendix Lemma C.1)
 of Michael Bücker's "The price of a weak shadow variable: inference under nonignorable
-missingness as relevance vanishes" (`arXiv:2610.14695v1`) under standard Lean axioms:
+missingness as relevance vanishes" (`arXiv:2610.14695v3`) under standard Lean axioms:
 
 - **Conditional respondent outcome law and Bayes conditioning bridge**:
   `respondentNormConst`, `respondentCondOutcomeLaw`, `map_cond_respondent_eq`,
@@ -42,7 +42,7 @@ missingness as relevance vanishes" (`arXiv:2610.14695v1`) under standard Lean ax
   `respondentPotential`, `respondentCondOutcomeLaw_eq_potentialMeasure`,
   `deriv_respondentPotential`, `iteratedDeriv_two_respondentPotential`, and the Hessian sandwich
   `ς⁻¹ ^ 2 ≤ V''(y) ≤ ς⁻¹ ^ 2 + γY ^ 2 / 4` (strict below when `γY ≠ 0`).
-- **Variance propagation** (`\label{lem-varprop}`, `\label{lem-varprop-s}`, `\label{eq-varprop}`):
+- **Variance propagation** (Lemma 3.2, Appendix Lemma C.1, eq. (12)):
   Brascamp–Lieb upper bound `Var ≤ ∫ (V'')⁻¹ ≤ ς ^ 2` (strict when `γY ≠ 0`, equality at `γY = 0`),
   Cramér–Rao lower bound `ς ^ 2 / (1 + γY ^ 2 * ς ^ 2 / 4) ≤ Var` via integration by parts of the
   location score, and the shadow-variable relevance specialization `ς = σ √(1 - ρ ^ 2)` showing
@@ -143,7 +143,7 @@ theorem respondentCondOutcomeLaw_zero (μ_Y ς a : ℝ) :
   rw [hd, withDensity_one]
 
 /-- The tilted outcome distribution `respondentCondOutcomeLaw` is a probability measure. -/
-instance isProbabilityMeasure_respondentCondOutcomeLaw (μ_Y ς a γY : ℝ) :
+theorem isProbabilityMeasure_respondentCondOutcomeLaw (μ_Y ς a γY : ℝ) :
     IsProbabilityMeasure (respondentCondOutcomeLaw μ_Y ς a γY) := by
   refine ⟨?_⟩
   have hZ := respondentNormConst_pos μ_Y ς a γY
@@ -152,6 +152,10 @@ instance isProbabilityMeasure_respondentCondOutcomeLaw (μ_Y ς a γY : ℝ) :
       ((integrable_expit_gaussianReal μ_Y ς a γY).div_const _)
       (ae_of_all _ fun y ↦ div_nonneg (expit_pos _).le hZ.le),
     integral_div, ← respondentNormConst_apply, div_self hZ.ne', ENNReal.ofReal_one]
+
+local instance (μ_Y ς a γY : ℝ) :
+    IsProbabilityMeasure (respondentCondOutcomeLaw μ_Y ς a γY) :=
+  isProbabilityMeasure_respondentCondOutcomeLaw μ_Y ς a γY
 
 /-- Domination of `respondentCondOutcomeLaw` by a scalar multiple of the base Gaussian measure. -/
 private lemma respondentCondOutcomeLaw_le_smul (μ_Y ς a γY : ℝ) :
@@ -485,6 +489,10 @@ end LogConcavePotential
 /-! ### Variance propagation via Brascamp–Lieb, Cramér–Rao, and shadow relevance -/
 
 section VariancePropagationBounds
+
+local instance (μ_Y ς a γY : ℝ) :
+    IsProbabilityMeasure (respondentCondOutcomeLaw μ_Y ς a γY) :=
+  isProbabilityMeasure_respondentCondOutcomeLaw μ_Y ς a γY
 
 private lemma iteratedDeriv_two_respondentPotential_pos {μ_Y ς a γY : ℝ} (hς : 0 < ς) (y : ℝ) :
     0 < iteratedDeriv 2 (respondentPotential μ_Y ς a γY) y :=

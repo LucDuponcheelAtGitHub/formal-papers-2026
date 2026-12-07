@@ -3,7 +3,7 @@ version: "v0.4"
 
 project:
   name: "arxiv-2610.37723"
-  description: "Lean 4 formalization of \"Jacob's ladders and wander from Hardy-Littlewood integral (1918) to the $ζ$-Platonic cube form of equivalent of the Fermat-Wiles theorem\" (arXiv:2610.37723)."
+  description: "Lean 4 formalization of \"Jacob's ladders and wander from Hardy-Littlewood integral (1918) to the $ζ$-Platonic cube form of equivalent of the Fermat-Wiles theorem\" (arXiv:2610.37723v1)."
   authors:
     - "Google DeepMind"
   license: "Apache-2.0"
@@ -22,6 +22,7 @@ sources:
     url: "https://arxiv.org/abs/2610.37723"
     source_category: "arxiv"
     arxiv: "2610.37723"
+    arxiv_version: "v1"
     submitted_date: "2026-10-27"
     updated_date: "2026-10-30"
 

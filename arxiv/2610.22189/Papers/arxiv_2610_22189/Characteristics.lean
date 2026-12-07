@@ -47,7 +47,7 @@ A.1 of `arXiv:2610.22189v3`.
 See `Papers/arxiv_2610_22189/README.md` (`## Formalization Notes`).
 -/
 
-@[expose] public section
+public section
 
 noncomputable section
 
@@ -57,16 +57,16 @@ open Set Real MeasureTheory
 open scoped ENNReal
 
 /-- Backward positive characteristic `z_i^+(z, t, s) = z - λ_i (t - s)`. -/
-def charPos (lam : Fin 4 → ℝ) (i : Fin 4) (z t s : ℝ) : ℝ := z - lam i * (t - s)
+@[expose] def charPos (lam : Fin 4 → ℝ) (i : Fin 4) (z t s : ℝ) : ℝ := z - lam i * (t - s)
 
 /-- Boundary hitting time `τ_i^+(z, t) = t - z / λ_i` at `z = 0`. -/
-def hitPos (lam : Fin 4 → ℝ) (i : Fin 4) (z t : ℝ) : ℝ := t - z / lam i
+@[expose] def hitPos (lam : Fin 4 → ℝ) (i : Fin 4) (z t : ℝ) : ℝ := t - z / lam i
 
 /-- Backward negative characteristic `z_i^-(z, t, s) = z + λ_i (t - s)` (Appendix A.1). -/
-def charNeg (lam : Fin 4 → ℝ) (i : Fin 4) (z t s : ℝ) : ℝ := z + lam i * (t - s)
+@[expose] def charNeg (lam : Fin 4 → ℝ) (i : Fin 4) (z t s : ℝ) : ℝ := z + lam i * (t - s)
 
 /-- Boundary hitting time `τ_i^-(z, t) = t - (1 - z) / λ_i` at `z = 1` (Appendix A.1). -/
-def hitNeg (lam : Fin 4 → ℝ) (i : Fin 4) (z t : ℝ) : ℝ := t - (1 - z) / lam i
+@[expose] def hitNeg (lam : Fin 4 → ℝ) (i : Fin 4) (z t : ℝ) : ℝ := t - (1 - z) / lam i
 
 /-- Endpoint identity `charPos lam i z t t = z`. -/
 @[simp]
@@ -150,7 +150,7 @@ theorem charNeg_mem_Icc_of_hitNeg_nonneg {lam : Fin 4 → ℝ} {i : Fin 4} (hlam
 
 /-- Zeroth-order boundary compatibility condition
 `[w_0^+(0); w_0^-(1)] = H(w_0^+(1), w_0^-(0), U(0))` (Eq. (38), manuscript.tex:588). -/
-def ZerothOrderCompatible {nU : ℕ}
+@[expose] def ZerothOrderCompatible {nU : ℕ}
     (H : (Fin 4 → ℝ) → (Fin 4 → ℝ) → (Fin nU → ℝ) → (Fin 8 → ℝ))
     (w₀ : ℝ → Fin 8 → ℝ) (U₀ : Fin nU → ℝ) : Prop :=
   (∀ i : Fin 4, wPos (w₀ 0) i = wPos (H (wPos (w₀ 1)) (wNeg (w₀ 0)) U₀) i) ∧
@@ -206,7 +206,7 @@ structure IsGeneralisedSolutionOn {n₁ n₂ nU : ℕ}
 
 /-- Generalised solution on the half-open maximal interval `[0, t_{max})` (`t_{max} : ℝ≥0∞`),
 meaning restriction to `[0, T]` is a generalised solution for every finite `0 ≤ T < t_{max}`. -/
-def IsGeneralisedSolutionBefore {n₁ n₂ nU : ℕ}
+@[expose] def IsGeneralisedSolutionBefore {n₁ n₂ nU : ℕ}
     (lam : Fin 4 → ℝ)
     (F : (FrBDIdx n₁ n₂ → ℝ) → (Fin 8 → ℝ) → ℝ → (FrBDIdx n₁ n₂ → ℝ))
     (Gsrc : (FrBDIdx n₁ n₂ → ℝ) → (Fin 8 → ℝ) → ℝ → (Fin 8 → ℝ))
@@ -219,7 +219,7 @@ def IsGeneralisedSolutionBefore {n₁ n₂ nU : ℕ}
     IsGeneralisedSolutionOn lam F Gsrc H U X₀ w₀ X w T
 
 /-- Global-in-time generalised solution on `[0, 1] × [0, ∞)` (`t_{max} = ∞`). -/
-def IsGlobalGeneralisedSolution {n₁ n₂ nU : ℕ}
+@[expose] def IsGlobalGeneralisedSolution {n₁ n₂ nU : ℕ}
     (lam : Fin 4 → ℝ)
     (F : (FrBDIdx n₁ n₂ → ℝ) → (Fin 8 → ℝ) → ℝ → (FrBDIdx n₁ n₂ → ℝ))
     (Gsrc : (FrBDIdx n₁ n₂ → ℝ) → (Fin 8 → ℝ) → ℝ → (Fin 8 → ℝ))

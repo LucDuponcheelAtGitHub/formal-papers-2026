@@ -30,31 +30,31 @@ stability, and large-$d$ asymptotics (`DefectSets`, `LargeDegree`, `LargeDegreeS
 
 ## Main declarations
 
-* `Papers.«arxiv-2605.11539».thm_distributional_convergence`: Theorem 1.2
+* `Papers.arxiv_2605_11539.thm_distributional_convergence`: Theorem 1.2
   (`thm:distributional-convergence`) — weak convergence of the law of $V_n$ in
   `ProbabilityMeasure ℝ` for every $d \ge 3$.
-* `Papers.«arxiv-2605.11539».prop_double_exp_tails`: Proposition 3.1 (`prop:double-exp-tails`) —
+* `Papers.arxiv_2605_11539.prop_double_exp_tails`: Proposition 3.1 (`prop:double-exp-tails`) —
   upper and lower tail propagation inequalities and double-exponential tail decay under tightness.
-* `Papers.«arxiv-2605.11539».isTightMeasureSet_gameValue`,
-  `Papers.«arxiv-2605.11539».thm_tightness`: Theorem 1.1 (`thm:tightness`) — tightness of
+* `Papers.arxiv_2605_11539.isTightMeasureSet_gameValue`,
+  `Papers.arxiv_2605_11539.thm_tightness`: Theorem 1.1 (`thm:tightness`) — tightness of
   $\{V_n\}_{n \ge 1}$ and double-exponential tail decay $\sup_n \Pr(|V_n| \ge 2k) \le e^{-c d^k}$
   for every $d \ge 2$.
-* `Papers.«arxiv-2605.11539».thm_almost_sure_convergence`: Theorem 1.3
+* `Papers.arxiv_2605_11539.thm_almost_sure_convergence`: Theorem 1.3
   (`thm:almost-sure-convergence`) — almost-sure convergence of $V_n$ for every $d \ge 15$.
-* `Papers.«arxiv-2605.11539».thm_fixed_points`,
-  `Papers.«arxiv-2605.11539».thm_fixed_points_existential`: Theorem 1.4 (`thm:fixed-points`) —
+* `Papers.arxiv_2605_11539.thm_fixed_points`,
+  `Papers.arxiv_2605_11539.thm_fixed_points_existential`: Theorem 1.4 (`thm:fixed-points`) —
   unified classification, limiting-law identification, and stability of fixed points across
   $d = 2$, $d \ge 3$, and $d \ge 15$.
-* `Papers.«arxiv-2605.11539».counterexample_thm_fixed_points_i_non_even`,
-  `Papers.«arxiv-2605.11539».not_thm_fixed_points_i_without_even`,
-  `Papers.«arxiv-2605.11539».not_lem_conjugation_condition`: explicit counterexamples and negated
+* `Papers.arxiv_2605_11539.counterexample_thm_fixed_points_i_non_even`,
+  `Papers.arxiv_2605_11539.not_thm_fixed_points_i_without_even`,
+  `Papers.arxiv_2605_11539.not_lem_conjugation_condition`: explicit counterexamples and negated
   universal statements for the two source-manuscript discrepancies.
-* `Papers.«arxiv-2605.11539».fig_tree_eg_values`: exact verification of the 2-round binary-tree
+* `Papers.arxiv_2605_11539.fig_tree_eg_values`: exact verification of the 2-round binary-tree
   configuration in Figure 1 (`fig:tree_eg`, `binary_tree_subgame.pdf`).
-* `Papers.«arxiv-2605.11539».witness_invariant_endogenous_rtp`,
-  `Papers.«arxiv-2605.11539».witness_thm_stability2`,
-  `Papers.«arxiv-2605.11539».witness_thm_stability`,
-  `Papers.«arxiv-2605.11539».witness_thm_fixed_points_two`: unconditional non-degenerate
+* `Papers.arxiv_2605_11539.witness_invariant_endogenous_rtp`,
+  `Papers.arxiv_2605_11539.witness_thm_stability2`,
+  `Papers.arxiv_2605_11539.witness_thm_stability`,
+  `Papers.arxiv_2605_11539.witness_thm_fixed_points_two`: unconditional non-degenerate
   joint-hypothesis witness theorems.
 
 ## Source correspondence
@@ -356,9 +356,10 @@ theorem thm_fixed_points_existential :
       rw [forwardIterTwo_apply]
       nlinarith [Real.mul_self_sqrt hα.1.le, Real.sqrt_nonneg α, Real.sqrt_le_one.mpr hα.2.le]
     have hparam := isIntCdf_and_fixedPoint_twoParamFixedPointCdfTwo hα ⟨le_rfl, hle_fwd⟩
+    rw [← evenFixedPointCdfTwo_def] at hparam
     have heq : evenFixedPointCdfTwo α = F :=
       huniq (evenFixedPointCdfTwo α)
-        ⟨⟨hparam.1, fun m ↦ by
+        ⟨(isEvenIntCdf_def _).mpr ⟨hparam.1, fun m ↦ by
           rw [evenFixedPointCdfTwo_two_mul, evenFixedPointCdfTwo_two_mul_add_one]⟩,
           evenFixedPointCdfTwo_zero α, hparam.2.2.2, hparam.2.2.1,
           (phiPrimeOp_two_eq_shiftOp_iff (evenFixedPointCdfTwo α)).mp hparam.2.2.1⟩
@@ -787,9 +788,10 @@ theorem witness_thm_fixed_points_two :
   have hle_fwd : (1 / 4 : ℝ) ≤ forwardIterTwo (1 / 4) := by
     rw [forwardIterTwo_apply, hsq_quarter]; norm_num
   have hparam := isIntCdf_and_fixedPoint_twoParamFixedPointCdfTwo hα ⟨le_rfl, hle_fwd⟩
+  rw [← evenFixedPointCdfTwo_def] at hparam
   have heq : evenFixedPointCdfTwo (1 / 4) = F :=
     huniq (evenFixedPointCdfTwo (1 / 4))
-      ⟨⟨hparam.1, fun m ↦ by
+      ⟨(isEvenIntCdf_def _).mpr ⟨hparam.1, fun m ↦ by
         rw [evenFixedPointCdfTwo_two_mul, evenFixedPointCdfTwo_two_mul_add_one]⟩,
         evenFixedPointCdfTwo_zero (1 / 4), hparam.2.2.2, hparam.2.2.1,
         (phiPrimeOp_two_eq_shiftOp_iff (evenFixedPointCdfTwo (1 / 4))).mp hparam.2.2.1⟩

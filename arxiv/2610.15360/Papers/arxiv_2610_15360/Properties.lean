@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work): Adapted (AI-generated Lean 4 formalization) from:
 V. S. Atabekyan, "Regular automorphisms of periodic p'-groups need not be splitting",
-arXiv:2610.15360v1 (2026-10-31), https://arxiv.org/abs/2610.15360v1. Original paper copyright (c)
+arXiv:2610.15360v2 (2026-10-31), https://arxiv.org/abs/2610.15360v2. Original paper copyright (c)
 2026 the author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/),
 provided without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
 Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
@@ -12,10 +12,10 @@ public import PaperLib.GroupTheory.Automorphism.SplittingAutomorphism
 public import Papers.arxiv_2610_15360.Construction
 
 /-!
-# Structural Properties of Strictly Burnside Pairs (`arXiv:2610.15360v1`, §3)
+# Structural Properties of Strictly Burnside Pairs (`arXiv:2610.15360v2`, §3)
 
-This module formalizes Section 3 (`\label{p3}`) of V. S. Atabekyan, *Regular automorphisms of
-periodic $p'$-groups need not be splitting* (`arXiv:2610.15360v1`, 2026-10-31).
+This module formalizes Section 3 of V. S. Atabekyan, *Regular automorphisms of
+periodic $p'$-groups need not be splitting* (`arXiv:2610.15360v2`, 2026-10-31).
 
 ## Main declarations
 
@@ -24,22 +24,22 @@ periodic $p'$-groups need not be splitting* (`arXiv:2610.15360v1`, 2026-10-31).
   $c \in C$.
 - `Papers.arxiv_2610_15360.orderOf_elemA`, `Papers.arxiv_2610_15360.orderOf_elemB`,
   `Papers.arxiv_2610_15360.elemA_pow_p`, `Papers.arxiv_2610_15360.elemB_pow_q`:
-  orders $p$ and $q$ of $a$ and $b$ in $F/N$ (Lemma `\ref{a,b}`).
+  orders $p$ and $q$ of $a$ and $b$ in $F/N$ (Lemma 3.1).
 - `Papers.arxiv_2610_15360.pow_pq_eq_one`,
   `Papers.arxiv_2610_15360.hasExponentDividing_strictlyBurnsidePair`,
   `Papers.arxiv_2610_15360.isMulTorsion_strictlyBurnsidePair`: $F/N$ is a periodic group of
-  period dividing $pq$ (Lemma `\ref{pq}`).
+  period dividing $pq$ (Lemma 3.2).
 - `Papers.arxiv_2610_15360.elemA_mul_elemB_pow_p_ne_one`,
   `Papers.arxiv_2610_15360.elemA_mul_elemB_pow_q_ne_one`,
   `Papers.arxiv_2610_15360.orderOf_elemA_mul_elemB`,
   `Papers.arxiv_2610_15360.orderOf_invB_mul_invA`,
   `Papers.arxiv_2610_15360.pow_p_invB_mul_invA_ne_one`,
   `Papers.arxiv_2610_15360.exponent_strictlyBurnsidePair`: element $ab$ (and $b^{-1}a^{-1}$)
-  has order $pq$ in $F/N$, yielding exact exponent $pq$ (Lemma `\ref{ab}`).
+  has order $pq$ in $F/N$, yielding exact exponent $pq$ (Lemma 3.3).
 - `Papers.arxiv_2610_15360.normalClosureB_le_ker_delta_comp_beta`,
   `Papers.arxiv_2610_15360.inf_zpowers_elemA_normalClosureB`,
   `Papers.arxiv_2610_15360.disjoint_zpowers_elemA_normalClosureB`: trivial intersection
-  $\langle a \rangle \cap \langle b \rangle^{F/N} = \{1\}$ (Lemma `\ref{acap}`).
+  $\langle a \rangle \cap \langle b \rangle^{F/N} = \{1\}$ (Lemma 3.4).
 - `Papers.arxiv_2610_15360.map_alpha_cartesianSubgroup_le_normalClosureB`,
   `Papers.arxiv_2610_15360.mem_normalClosureB_iff_delta_beta_eq_one`,
   `Papers.arxiv_2610_15360.pow_q_eq_one_of_mem_normalClosureB`,
@@ -48,20 +48,20 @@ periodic $p'$-groups need not be splitting* (`arXiv:2610.15360v1`, 2026-10-31).
   `Papers.arxiv_2610_15360.exponent_normalClosureB`,
   `Papers.arxiv_2610_15360.isPPrimeGroup_normalClosureB`: the normal closure
   $\langle b \rangle^{F/N}$ is a periodic group of period $q$ and a periodic $p'$-group when $p, q$
-  are distinct primes (Lemma `\ref{bFN}`).
+  are distinct primes (Lemma 3.5).
 
 ## Source correspondence
 
-- `arXiv:2610.15360v1` (2026-10-31):
+- `arXiv:2610.15360v2` (2026-10-31):
   - Section 3 (normal form, line 126): `existsUnique_normalForm`.
-  - Lemma `\ref{a,b}`: `orderOf_elemA`, `orderOf_elemB`, `elemA_pow_p`, `elemB_pow_q`.
-  - Lemma `\ref{pq}`: `pow_pq_eq_one`, `hasExponentDividing_strictlyBurnsidePair`,
+  - Lemma 3.1: `orderOf_elemA`, `orderOf_elemB`, `elemA_pow_p`, `elemB_pow_q`.
+  - Lemma 3.2: `pow_pq_eq_one`, `hasExponentDividing_strictlyBurnsidePair`,
     `isMulTorsion_strictlyBurnsidePair`.
-  - Lemma `\ref{ab}`: `elemA_mul_elemB_pow_p_ne_one`, `elemA_mul_elemB_pow_q_ne_one`,
+  - Lemma 3.3: `elemA_mul_elemB_pow_p_ne_one`, `elemA_mul_elemB_pow_q_ne_one`,
     `orderOf_elemA_mul_elemB`, `orderOf_invB_mul_invA`, `pow_p_invB_mul_invA_ne_one`,
     `exponent_strictlyBurnsidePair`.
-  - Lemma `\ref{acap}`: `inf_zpowers_elemA_normalClosureB`, `disjoint_zpowers_elemA_normalClosureB`.
-  - Lemma `\ref{bFN}`: `mem_normalClosureB_iff_delta_beta_eq_one`,
+  - Lemma 3.4: `inf_zpowers_elemA_normalClosureB`, `disjoint_zpowers_elemA_normalClosureB`.
+  - Lemma 3.5: `mem_normalClosureB_iff_delta_beta_eq_one`,
     `pow_q_eq_one_of_mem_normalClosureB`, `hasExponentDividing_normalClosureB`,
     `isMulTorsion_normalClosureB`, `exponent_normalClosureB`, `isPPrimeGroup_normalClosureB`.
 
@@ -70,7 +70,7 @@ periodic $p'$-groups need not be splitting* (`arXiv:2610.15360v1`, 2026-10-31).
 None.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2610_15360
 

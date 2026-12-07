@@ -8,8 +8,10 @@ provided without warranties (see https://creativecommons.org/licenses/by/4.0/leg
 Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
 endorsement by the original author is implied. See README.md. -/
 
-public import Papers.arxiv_2609_26162.MstLightSubgraph
+public import Mathlib.Probability.CDF
+public import Papers.arxiv_2609_26162.RandomMarkedGraph
 
+import Papers.arxiv_2609_26162.MstLightSubgraph
 import PaperLib.Probability.Concentration.MultiplicativeChernoff
 import Mathlib.Probability.Moments.SubGaussian
 import TauCeti.MeasureTheory.Constructions.Pi

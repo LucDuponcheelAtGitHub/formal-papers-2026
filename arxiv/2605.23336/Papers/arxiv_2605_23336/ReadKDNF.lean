@@ -338,6 +338,41 @@ private theorem term_eval_eq_of_eq_on_termVars {n : ℕ} {t : Term (Fin n)} {x y
 
 /-! ### Lemma `lem:ndeg-alpha`: `α ≤ 8 * k * β * N(¬f)²` -/
 
+/-- Counterexample showing that non-constancy `¬ Function.IsConst f` is necessary in Lemma 14
+(`lem:ndeg-alpha`): the 1-term empty-conjunction DNF `[[]]` on `1` variable is a minimal read-`1`
+DNF computing `f ≡ true`, with size `α = 1`, width `β = 0`, and `N(¬f) = 0`. -/
+theorem ndeg_alpha_const_counterexample :
+    ∃ (n k : ℕ) (f : BooleanFunction n) (φ : DNF (Fin n)),
+      (∀ x, f x = φ.eval x) ∧ IsMinimalDNF φ ∧ IsReadK k φ ∧
+      ∀ C : ℝ, ¬ ((dnfSize φ : ℝ) ≤
+        C * (k : ℝ) * (dnfMaxWidth φ : ℝ) * (approxNdegThird (negBool f) : ℝ) ^ 2) := by
+  let φ : DNF (Fin 1) := [[]]
+  refine ⟨1, 1, fun _ => true, φ, fun x => ?_, ?_, ?_, fun C => ?_⟩
+  · simp [φ, Term.eval]
+  · refine ⟨fun t ht => ?_, fun idx => ?_, fun idx l hl => ?_⟩
+    · simp only [φ, List.mem_singleton] at ht
+      subst ht
+      simp
+    · refine ⟨fun _ => false, ?_, fun j hj => ?_⟩
+      · have h0 : idx = 0 := Fin.eq_zero idx
+        subst h0
+        simp [φ, Term.eval]
+      · have hj0 : j = 0 := Fin.eq_zero j
+        have hi0 : idx = 0 := Fin.eq_zero idx
+        exact absurd (hj0.trans hi0.symm) hj
+    · have h0 : idx = 0 := Fin.eq_zero idx
+      subst h0
+      simp [φ] at hl
+  · intro v
+    have hsub : (univ.filter fun idx : Fin φ.length => v ∈ termVars φ[idx]) = ∅ := by
+      ext idx
+      have h0 : idx = 0 := Fin.eq_zero idx
+      subst h0
+      simp [φ, termVars]
+    rw [hsub, card_empty]
+    omega
+  · simp [φ, dnfSize, dnfMaxWidth, termVars]
+
 /-- **Lemma `lem:ndeg-alpha`**: if a minimal read-`k` DNF `φ` of size `α` and maximum width `β`
 computes a non-constant Boolean function `f`, then `α ≤ 8 * k * β * N(¬f)²`. -/
 theorem dnfSize_le_eight_mul_readK_mul_width_mul_approxNdegThird_neg_sq {n k : ℕ}

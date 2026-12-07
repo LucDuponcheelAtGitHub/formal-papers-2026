@@ -1,5 +1,7 @@
 # On the $q$-Multiplicity of Sums of Distinct Simple Roots of $\mathfrak{sl}_{r+1}(\mathbb{C})$
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of Matt McClinton's paper *"On the $q$-multiplicity of sums of distinct
 simple roots of $\mathfrak{sl}_{r+1}(\mathbb{C})$"* (`arXiv:2603.20053v1`, 2026), proved under
 standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`) with zero external axioms or

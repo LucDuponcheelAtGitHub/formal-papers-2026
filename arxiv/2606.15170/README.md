@@ -1,5 +1,7 @@
 # The Dunford-Choquet Integral (`arXiv:2606.15170v1`)
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of Youcef Askoura, *The Dunford-Choquet integral* (`arXiv:2606.15170v1`).
 
 ## Formalization Notes

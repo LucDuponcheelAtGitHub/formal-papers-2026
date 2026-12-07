@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Phi Dung Hoang, Hong Duc Nguyen, "On the
-   separation Łojasiewicz exponents of real analytic sets in the real plane", arXiv:2603.15532 (v1),
+   separation Łojasiewicz exponents of real analytic sets in the real plane", arXiv:2603.15532 (v2),
    https://arxiv.org/abs/2603.15532. Original paper copyright (c) 2026 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -18,7 +18,7 @@ public import Papers.arxiv_2603_15532.SeparationTheorem
 
 Completes Section 2.1 (`\label{distant-sliding}`) and the Puiseux-arc core of Section 3
 (`\label{Section3}`) of Phi-Dung Hoang and Hong-Duc Nguyen, *On the separation Łojasiewicz exponents
-of real analytic sets in the real plane* (`arXiv:2603.15532v1`, lines 186–407), proved entirely
+of real analytic sets in the real plane* (`arXiv:2603.15532v2`, lines 186–407), proved entirely
 under standard Lean axioms:
 
 1. **Lemma 2.3 specializations (`lemma_distant_sliding_part1_miniRegular`,

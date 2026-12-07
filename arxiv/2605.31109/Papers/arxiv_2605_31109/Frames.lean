@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Sabin-Viorel Anton, Bernardo Sousa Alves,
    Christian Siemes, Jose van den IJssel, Pieter N. A. M. Visser, "An extended scattering kernel
-   formalism for multi-scale gas-surface dynamics", arXiv:2605.31109 (v1),
+   formalism for multi-scale gas-surface dynamics", arXiv:2605.31109 (v2),
    https://arxiv.org/abs/2605.31109. Original paper copyright (c) 2026 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -44,7 +44,7 @@ Maxwell-Boltzmann equilibrium velocity distribution.
 
 ## Source correspondence
 
-- `sn-article.tex` (`arXiv:2605.31109v1`):
+- `sn-article.tex` (`arXiv:2605.31109v2`):
   `\label{def:MaxwellBoltzmann}`,
   `\label{fig:coordinate_systems}`.
 

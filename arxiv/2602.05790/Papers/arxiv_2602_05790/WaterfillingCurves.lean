@@ -16,7 +16,7 @@ import Mathlib.Topology.Order.IntermediateValue
 # Implicit Waterfilling Rate-Distortion Curves
 
 This module formalizes the implicit waterfilling distortion-rate and rate-distortion curves from
-`arXiv:2602.05790v1` under standard Lean axioms:
+`arXiv:2602.05790v2` under standard Lean axioms:
 
 * Permutation invariance of the parametric waterfilling and random-coding curves.
 * Implicit waterfilling level of rate `wfLevelOfRate`, vector curve `wfDistortionVec`, matrix curve

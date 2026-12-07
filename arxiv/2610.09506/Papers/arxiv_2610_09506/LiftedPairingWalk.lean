@@ -1,8 +1,8 @@
 module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Sawyer Jack Robertson, "Mixing Times of
-   Switch Chains via High-Dimensional Expansion", arXiv:2610.09506 (v4),
-   https://arxiv.org/abs/2610.09506v4. Original paper copyright (c) 2026 the author(s), licensed
+   Switch Chains via High-Dimensional Expansion", arXiv:2610.09506 (v1),
+   https://arxiv.org/abs/2610.09506v1. Original paper copyright (c) 2026 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
    statements and proofs translated and formalized in Lean 4; no endorsement by the original
@@ -17,7 +17,7 @@ public import Papers.arxiv_2610_09506.SpectralGaps
 
 This module constructs the lifted valid pairing walk $\widehat{\mathbf{P}}$ on stub pairings,
 bounds the unrestricted resampling mass escaping $\mathcal{Q}$, and proves the iterated fiber
-projection identity to $\mathbf{P}_2^s$ from `v4.tex` (`arXiv:2610.09506v4`).
+projection identity to $\mathbf{P}_2^s$ from `v4.tex` (`arXiv:2610.09506v1`).
 
 ## Main declarations
 
@@ -33,7 +33,7 @@ projection identity to $\mathbf{P}_2^s$ from `v4.tex` (`arXiv:2610.09506v4`).
 
 ## Source correspondence
 
-- `v4.tex` (`arXiv:2610.09506v4`):
+- `v4.tex` (`arXiv:2610.09506v1`):
   - `\label{eq:pairing-projection-recursion}`, `\label{eq:invalid-transitions-bound}`:
     `extLiftedWalk`, `liftedTwoEdgeWalk`, `invalid_pairingResample_mass_le`,
     `sum_extLiftedWalk_fiber`, `pow_extLiftedWalk_fiber`.

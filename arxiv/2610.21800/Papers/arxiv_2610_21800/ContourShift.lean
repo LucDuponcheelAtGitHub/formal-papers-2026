@@ -13,20 +13,22 @@ module
 public import Papers.arxiv_2610_21800.Defs
 public import PaperLib.NumberTheory.ClassFieldHecke.HeckeAnalytic.ContourShift
 
+import PaperLib.NumberTheory.LSeries.RiemannXi.Basic
 import Mathlib.Analysis.Complex.CauchyIntegral
-import Mathlib.Analysis.MellinInversion
 import Mathlib.Analysis.SpecialFunctions.Gamma.Beta
-import TauCeti.Analysis.SpecialFunctions.Gamma.Vertical
 
 /-!
 # Higher-Order Vertical Contour Shifts and Steen Function Specializations
 
 This module provides:
-1. Higher-order vertical contour shifts (`vertical_contour_shift_pole` and
-   `vertical_contour_shift_two_poles`), proved inductively from
-   `TauCeti.LFunctions.vertical_contour_shift_simple_pole` via `dslope` peeling;
-2. Evaluation of the Steen function and Koshliakov's Mellin–Barnes integral in special cases:
-   $V(x \mid 0) = e^{-x}$, $\tilde{Z}_{0, r_2}(x) = V(x \mid \bar{0}_{r_2})$, and
+1. Higher-order vertical contour shifts (`vertical_contour_shift_pole`,
+   `vertical_contour_shift_holomorphic`, and `vertical_contour_shift_two_poles`), building on
+   `TauCeti.LFunctions.vertical_contour_shift_simple_pole` and
+   `verticalLineIntegral_eq_of_differentiableOn_strip_of_uniform_decay`;
+2. Bridges from `steenFunction` and `Complex.steenV`
+   (`PaperLib.Analysis.SpecialFunctions.SteenFunction`) to `verticalLineIntegral` along any
+   pole-free vertical abscissa and evaluations of $V(x \mid 0) = e^{-x}$,
+   $\tilde{Z}_{0, r_2}(x) = V(x \mid \bar{0}_{r_2})$, and
    $\tilde{Z}_{r_1, 0}(x) = 2 V(x^2 \mid \bar{0}_{r_1})$.
 
 ## Main declarations
@@ -34,19 +36,21 @@ This module provides:
 * `Papers.arxiv_2610_21800.vertical_contour_shift_pole`
 * `Papers.arxiv_2610_21800.vertical_contour_shift_holomorphic`
 * `Papers.arxiv_2610_21800.vertical_contour_shift_two_poles`
+* `Papers.arxiv_2610_21800.steenV_eq_verticalLineIntegral`
+* `Papers.arxiv_2610_21800.steenV_ofReal_eq_verticalLineIntegral`
+* `Papers.arxiv_2610_21800.steenFunction_eq_steenV`
 * `Papers.arxiv_2610_21800.steenFunction_singleton_zero`
 * `Papers.arxiv_2610_21800.koshliakovZ_zero_left`
 * `Papers.arxiv_2610_21800.koshliakovZ_zero_right`
 
 ## Source correspondence
 
-* `Number_field_extension_of_Ramanujan_id._Bansal.tex`:
-  - Eq. `\eqref{Exp fn formula}`: `steenFunction_singleton_zero`
-  - Eq. `\eqref{Z value real}`: `koshliakovZ_zero_left`, `koshliakovZ_zero_right`
-  - Contour shifts in Lemma `\ref{Special integral lemma}`, Theorem
-    `\ref{Theorem Number field analogue Id 220}`, and Theorem
-    `\ref{Theorem Number field analogue Id 2nd paper}`: `vertical_contour_shift_pole`,
-    `vertical_contour_shift_two_poles`
+* `Number_field_extension_of_Ramanujan_id._Bansal.tex` (`arXiv:2610.21800v2`):
+  - Eq. (1.17) (`...:243`): `steenFunction_singleton_zero`
+  - Eq. (1.20) (`...:256`): `koshliakovZ_zero_left`, `koshliakovZ_zero_right`
+  - Contour shifts in Lemma 3.2 (`...:415–427`), Theorem 2.1 (`...:301–315`), and
+    Theorem 2.3 (`...:321–334`): `vertical_contour_shift_pole`,
+    `vertical_contour_shift_holomorphic`, `vertical_contour_shift_two_poles`
 
 ## Formalization Notes
 
@@ -318,6 +322,7 @@ theorem vertical_contour_shift_pole {g : ℂ → ℂ} {a b ε : ℝ} {s₀ : ℂ
           rw [ha_eq]
           exact integral_congr_ae (Eventually.of_forall (hshift_eq a))
         rw [hint_b, hint_a] at h3
+        push_cast at h3 ⊢
         exact h3
     · obtain ⟨B, T₀, hB, hT₀, hdec⟩ := hdecay
       have hopen : IsOpen {s : ℂ | a - ε < s.re ∧ s.re < b + ε} :=
@@ -435,51 +440,66 @@ theorem vertical_contour_shift_holomorphic {f : ℂ → ℂ} {a b ε : ℝ} (hε
     Integrable (fun t : ℝ ↦ f ((a : ℂ) + (t : ℂ) * I)) ∧
     verticalLineIntegral b f = verticalLineIntegral a f := by
   obtain ⟨B, T₀, hB, hT₀, hdec⟩ := hdecay
-  let s₀ : ℂ := (((a + b) / 2 : ℝ) : ℂ)
-  let g : ℂ → ℂ := fun s ↦ f s * (s - s₀)
-  have hs₀_lo : a < s₀.re := by simp [s₀]; linarith
-  have hs₀_hi : s₀.re < b := by simp [s₀]; linarith
-  have hg_diff : DifferentiableOn ℂ g {s : ℂ | a - ε < s.re ∧ s.re < b + ε} :=
-    hf_diff.mul (differentiableOn_id.sub (differentiableOn_const s₀))
-  have hdiv_eq (s : ℂ) (hs : s ≠ s₀) : g s / (s - s₀) ^ 1 = f s := by
-    simp only [g, pow_one]
-    exact mul_div_cancel_right₀ (f s) (sub_ne_zero.mpr hs)
-  have hdec' : ∃ B' T₀' : ℝ, 0 < B' ∧ |s₀.im| + 1 ≤ T₀' ∧
-      ∀ σ t : ℝ, σ ∈ Icc a b → T₀' ≤ |t| →
-        ‖g ((σ : ℂ) + (t : ℂ) * I) / (((σ : ℂ) + (t : ℂ) * I) - s₀) ^ 1‖ ≤ B' / (1 + t ^ 2) := by
-    refine ⟨B, T₀, hB, by simpa [s₀] using hT₀, fun σ t hσ ht ↦ ?_⟩
-    have hne : (σ : ℂ) + (t : ℂ) * I ≠ s₀ := fun h ↦ by
-      have him : t = 0 := by
-        have h1 := congrArg Complex.im h
-        simp only [add_im, ofReal_im, mul_im, I_im, mul_one, I_re, mul_zero, add_zero, zero_add,
-          s₀] at h1
-        exact h1
-      subst him
-      simp only [abs_zero] at ht
-      linarith
-    rw [hdiv_eq _ hne]
-    exact hdec σ t hσ ht
-  obtain ⟨hb, ha, hshift⟩ := vertical_contour_shift_pole (m := 1) le_rfl hε hs₀_lo hs₀_hi
-    hg_diff hdec'
-  have hb_eq : (fun t : ℝ ↦ g ((b : ℂ) + (t : ℂ) * I) / (((b : ℂ) + (t : ℂ) * I) - s₀) ^ 1) =
-      fun t : ℝ ↦ f ((b : ℂ) + (t : ℂ) * I) := by
-    funext t
-    exact hdiv_eq _ (fun h ↦ hs₀_hi.ne' (by simpa using congrArg Complex.re h))
-  have ha_eq : (fun t : ℝ ↦ g ((a : ℂ) + (t : ℂ) * I) / (((a : ℂ) + (t : ℂ) * I) - s₀) ^ 1) =
-      fun t : ℝ ↦ f ((a : ℂ) + (t : ℂ) * I) := by
-    funext t
-    exact hdiv_eq _ (fun h ↦ hs₀_lo.ne (by simpa using congrArg Complex.re h))
-  have hres0 : TauCeti.Contour.residue (fun s ↦ g s / (s - s₀) ^ 1) s₀ = 0 := by
-    have hopen : IsOpen {s : ℂ | a - ε < s.re ∧ s.re < b + ε} :=
-      (isOpen_lt continuous_const Complex.continuous_re).inter
-        (isOpen_lt Complex.continuous_re continuous_const)
-    have hs₀_mem : s₀ ∈ {s : ℂ | a - ε < s.re ∧ s.re < b + ε} := ⟨by linarith, by linarith⟩
-    have hgan : AnalyticAt ℂ g s₀ := (hg_diff.analyticOnNhd hopen) s₀ hs₀_mem
-    simpa [g] using TauCeti.Contour.residue_div_sub_pow_of_analyticAt hgan 0
-  refine ⟨hb_eq ▸ hb, ha_eq ▸ ha, ?_⟩
-  rw [verticalLineIntegral_def, verticalLineIntegral_def] at hshift ⊢
-  rw [hb_eq, ha_eq, hres0, zero_add] at hshift
-  exact hshift
+  have hsub_closed : {s : ℂ | a ≤ s.re ∧ s.re ≤ b} ⊆ {s : ℂ | a - ε < s.re ∧ s.re < b + ε} :=
+    fun _ hs ↦ ⟨by linarith [hs.1], by linarith [hs.2]⟩
+  have hsub_open : {s : ℂ | a < s.re ∧ s.re < b} ⊆ {s : ℂ | a - ε < s.re ∧ s.re < b + ε} :=
+    fun _ hs ↦ ⟨by linarith [hs.1], by linarith [hs.2]⟩
+  have hcont : ContinuousOn f {s : ℂ | a ≤ s.re ∧ s.re ≤ b} :=
+    hf_diff.continuousOn.mono hsub_closed
+  have hdiff : DifferentiableOn ℂ f {s : ℂ | a < s.re ∧ s.re < b} :=
+    hf_diff.mono hsub_open
+  have hint_line : ∀ {σ : ℝ}, σ ∈ Icc a b → Complex.VerticalIntegrable f σ := by
+    intro σ hσ
+    have hcont_t : Continuous (fun t : ℝ ↦ f ((σ : ℂ) + (t : ℂ) * I)) :=
+      hcont.comp_continuous (continuous_const.add (Complex.continuous_ofReal.mul continuous_const))
+        fun t ↦ by simpa using hσ
+    obtain ⟨M₀, hM₀⟩ := isCompact_Icc.exists_bound_of_continuousOn
+      (hcont_t.continuousOn :
+        ContinuousOn (fun t : ℝ ↦ f ((σ : ℂ) + (t : ℂ) * I)) (Icc (-T₀) T₀))
+    let C : ℝ := max B (max M₀ 0 * (1 + T₀ ^ 2))
+    refine (integrable_inv_one_add_sq.const_mul C).mono' hcont_t.aestronglyMeasurable
+      (Eventually.of_forall fun t ↦ ?_)
+    by_cases ht : T₀ ≤ |t|
+    · calc ‖f ((σ : ℂ) + (t : ℂ) * I)‖
+          ≤ B / (1 + t ^ 2) := hdec σ t hσ ht
+        _ = B * (1 + t ^ 2)⁻¹ := div_eq_mul_inv _ _
+        _ ≤ C * (1 + t ^ 2)⁻¹ :=
+            mul_le_mul_of_nonneg_right (le_max_left _ _) (by positivity)
+    · push Not at ht
+      have ht_mem : t ∈ Icc (-T₀) T₀ := abs_lt.mp ht |>.imp le_of_lt le_of_lt
+      have ht_sq : 1 + t ^ 2 ≤ 1 + T₀ ^ 2 := by
+        have hT₀_pos : 0 < T₀ := lt_of_le_of_lt (abs_nonneg t) ht
+        have h1 : t ^ 2 ≤ T₀ ^ 2 := by
+          rw [← sq_abs t, ← sq_abs T₀, abs_of_pos hT₀_pos]
+          exact pow_le_pow_left₀ (abs_nonneg t) ht.le 2
+        linarith
+      have h1 : ‖f ((σ : ℂ) + (t : ℂ) * I)‖ ≤ max M₀ 0 :=
+        (hM₀ t ht_mem).trans (le_max_left _ _)
+      have hdiv : (1 : ℝ) ≤ (1 + T₀ ^ 2) * (1 + t ^ 2)⁻¹ := by
+        rw [← div_eq_mul_inv, one_le_div (by positivity)]
+        exact ht_sq
+      calc ‖f ((σ : ℂ) + (t : ℂ) * I)‖
+          ≤ max M₀ 0 * 1 := by simpa using h1
+        _ ≤ max M₀ 0 * ((1 + T₀ ^ 2) * (1 + t ^ 2)⁻¹) :=
+            mul_le_mul_of_nonneg_left hdiv (by positivity)
+        _ = (max M₀ 0 * (1 + T₀ ^ 2)) * (1 + t ^ 2)⁻¹ := by ring
+        _ ≤ C * (1 + t ^ 2)⁻¹ :=
+            mul_le_mul_of_nonneg_right (le_max_right _ _) (by positivity)
+  have hb_int : Complex.VerticalIntegrable f b := hint_line ⟨hab.le, le_rfl⟩
+  have ha_int : Complex.VerticalIntegrable f a := hint_line ⟨le_rfl, hab.le⟩
+  have hB_lim : Tendsto (fun T : ℝ ↦ B / (1 + T ^ 2)) atTop (𝓝 0) :=
+    tendsto_const_nhds.div_atTop
+      (tendsto_const_nhds.add_atTop (tendsto_pow_atTop (by norm_num : 2 ≠ 0)))
+  have hbound : ∀ᶠ T : ℝ in atTop, ∀ x ∈ Icc a b,
+      ‖f ((x : ℂ) + (T : ℂ) * I)‖ ≤ B / (1 + T ^ 2) ∧
+      ‖f ((x : ℂ) + ((-T : ℝ) : ℂ) * I)‖ ≤ B / (1 + T ^ 2) := by
+    filter_upwards [eventually_ge_atTop T₀] with T hT x hx
+    have hT' : T₀ ≤ |T| := hT.trans (le_abs_self T)
+    refine ⟨hdec x T hx hT', ?_⟩
+    simpa [abs_neg, neg_sq] using hdec x (-T) hx (by simpa [abs_neg] using hT')
+  refine ⟨hb_int, ha_int,
+    (verticalLineIntegral_eq_of_differentiableOn_strip_of_uniform_decay hab.le hcont hdiff
+      ha_int hb_int hB_lim hbound).symm⟩
 
 /-- **Vertical contour shift across two poles** (`a < Re s₁ < c < Re s₂ < b`). -/
 theorem vertical_contour_shift_two_poles {F : ℂ → ℂ} {a c b : ℝ} {s₁ s₂ : ℂ}
@@ -499,21 +519,61 @@ theorem vertical_contour_shift_two_poles {F : ℂ → ℂ} {a c b : ℝ} {s₁ s
 
 /-! ### 3. Steen Function and Koshliakov's $\tilde{Z}_{r_1, r_2}$ Specializations -/
 
-/-- Eq. `\eqref{Exp fn formula}`: $V(x \mid 0) = e^{-x}$ for $x > 0$ and $c > 0$. -/
+/-- Bridge identifying `Complex.steenV a w` with the vertical contour integral along any
+pole-free abscissa `c` (`∀ z ∈ a, -z.re < c`) for `a ≠ 0`, `w ≠ 0`, and
+`|w.arg| < π * a.card / 2`. -/
+theorem steenV_eq_verticalLineIntegral {a : Multiset ℂ} (ha : a ≠ 0) {c : ℝ}
+    (hc : ∀ z ∈ a, -z.re < c) {w : ℂ} (hw0 : w ≠ 0)
+    (hw : |w.arg| < Real.pi * (a.card : ℝ) / 2) :
+    Complex.steenV a w = verticalLineIntegral c
+      (fun s ↦ (a.map fun z ↦ Complex.Gamma (s + z)).prod * w ^ (-s)) := by
+  rw [Complex.steenV_of_ne_zero a hw0,
+    Complex.steenLog_eq_verticalLineIntegral ha hc (by simpa only [Complex.log_im] using hw),
+    verticalLineIntegral_def, _root_.verticalLineIntegral_def]
+  push_cast
+  congr 1
+  refine integral_congr_ae (Eventually.of_forall fun t ↦ ?_)
+  dsimp only
+  rw [Complex.cpow_def_of_ne_zero hw0, mul_comm (Complex.log w) (-((c : ℂ) + (t : ℂ) * I))]
+
+/-- Specialization of `steenV_eq_verticalLineIntegral` to positive real arguments `x > 0`. -/
+theorem steenV_ofReal_eq_verticalLineIntegral {a : Multiset ℂ} (ha : a ≠ 0) {c : ℝ}
+    (hc : ∀ z ∈ a, -z.re < c) {x : ℝ} (hx : 0 < x) :
+    Complex.steenV a (x : ℂ) = verticalLineIntegral c
+      (fun s ↦ (a.map fun z ↦ Complex.Gamma (s + z)).prod * (x : ℂ) ^ (-s)) := by
+  have hcard : (0 : ℝ) < a.card := Nat.cast_pos.mpr (Multiset.card_pos.mpr ha)
+  have harg : |(x : ℂ).arg| < Real.pi * (a.card : ℝ) / 2 := by
+    rw [Complex.arg_ofReal_of_nonneg hx.le, abs_zero]
+    positivity
+  exact steenV_eq_verticalLineIntegral ha hc (Complex.ofReal_ne_zero.mpr hx.ne') harg
+
+/-- Bridge identifying `steenFunction w a c` with `Complex.steenV (a : Multiset ℂ) w` along any
+pole-free abscissa `c` (`∀ α ∈ a, -α.re < c`) for `a ≠ []`, `w ≠ 0`, and
+`|w.arg| < π * a.length / 2`. -/
+theorem steenFunction_eq_steenV {w : ℂ} {a : List ℂ} {c : ℝ} (ha : a ≠ [])
+    (hc : ∀ α ∈ a, -α.re < c) (hw0 : w ≠ 0)
+    (hw : |w.arg| < Real.pi * (a.length : ℝ) / 2) :
+    steenFunction w a c = Complex.steenV (a : Multiset ℂ) w := by
+  have hne : (a : Multiset ℂ) ≠ 0 := by simpa using ha
+  have hc' : ∀ z ∈ (a : Multiset ℂ), -z.re < c := fun z hz ↦ hc z (by simpa using hz)
+  have hw' : |w.arg| < Real.pi * ((a : Multiset ℂ).card : ℝ) / 2 := by simpa using hw
+  rw [steenV_eq_verticalLineIntegral hne hc' hw0 hw', steenFunction_def]
+  simp only [Multiset.map_coe, Multiset.prod_coe]
+
+/-- Eq. (1.17) (`Number_field_extension_of_Ramanujan_id._Bansal.tex:244`): $V(x \mid 0) = e^{-x}$
+for $x > 0$ and $c > 0$. -/
 theorem steenFunction_singleton_zero {x c : ℝ} (hx : 0 < x) (hc : 0 < c) :
     steenFunction (x : ℂ) [0] c = (Real.exp (-x) : ℝ) := by
-  rw [steenFunction_def, verticalLineIntegral_def]
-  simp only [List.map_cons, List.map_nil, List.prod_cons, List.prod_nil, mul_one, add_zero]
-  have hfun : (fun t : ℝ ↦ Complex.Gamma ((c : ℂ) + (t : ℂ) * I) *
-        (x : ℂ) ^ (-((c : ℂ) + (t : ℂ) * I))) =
-      fun t : ℝ ↦ (x : ℂ) ^ (-((c : ℂ) + (t : ℂ) * I)) * Complex.Gamma ((c : ℂ) + (t : ℂ) * I) := by
-    funext t; ring
-  rw [hfun, Complex.integral_cpow_neg_mul_Gamma hc hx]
-  push_cast
-  have hpi : (Real.pi : ℂ) ≠ 0 := Complex.ofReal_ne_zero.mpr Real.pi_ne_zero
-  field_simp [hpi]
+  have hbridge := steenFunction_eq_steenV (w := (x : ℂ)) (a := [0]) (c := c) (by simp)
+    (fun α hα ↦ by simp only [List.mem_singleton] at hα; subst hα; simpa using hc)
+    (Complex.ofReal_ne_zero.mpr hx.ne')
+    (by rw [Complex.arg_ofReal_of_nonneg hx.le, abs_zero]; simp [Real.pi_pos])
+  rw [hbridge]
+  simpa [Complex.ofReal_exp] using
+    Complex.steenV_singleton_zero (w := (x : ℂ)) (by simpa using hx)
 
-/-- Eq. `\eqref{Z value real}` (left): $\tilde{Z}_{0, r_2}(x) = V(x \mid \bar{0}_{r_2})$. -/
+/-- Eq. (1.20) (left, `Number_field_extension_of_Ramanujan_id._Bansal.tex:257`):
+$\tilde{Z}_{0, r_2}(x) = V(x \mid \bar{0}_{r_2})$. -/
 theorem koshliakovZ_zero_left (r₂ : ℕ) (x : ℂ) (c : ℝ) :
     koshliakovZ 0 r₂ x c = steenFunction x (List.replicate r₂ 0) c := by
   rw [koshliakovZ_def, steenFunction_def, verticalLineIntegral_def, verticalLineIntegral_def]
@@ -521,8 +581,8 @@ theorem koshliakovZ_zero_left (r₂ : ℕ) (x : ℂ) (c : ℝ) :
   funext t
   simp [List.map_replicate, List.prod_replicate]
 
-/-- Eq. `\eqref{Z value real}` (right): $\tilde{Z}_{r_1, 0}(x) = 2 V(x^2 \mid \bar{0}_{r_1})$ for
-$x > 0$ and any $c \in \mathbb{R}$. -/
+/-- Eq. (1.20) (right, `Number_field_extension_of_Ramanujan_id._Bansal.tex:258`):
+$\tilde{Z}_{r_1, 0}(x) = 2 V(x^2 \mid \bar{0}_{r_1})$ for $x > 0$ and any $c \in \mathbb{R}$. -/
 theorem koshliakovZ_zero_right (r₁ : ℕ) {x : ℝ} (hx : 0 < x) (c : ℝ) :
     koshliakovZ r₁ 0 (x : ℂ) c =
       2 * steenFunction ((x : ℂ) ^ 2) (List.replicate r₁ 0) (c / 2) := by

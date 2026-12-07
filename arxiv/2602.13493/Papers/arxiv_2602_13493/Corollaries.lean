@@ -7,7 +7,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Mahesh Godavarti, "Convergence of
-   Differential Entropies -- II", arXiv:2602.13493 (v1), https://arxiv.org/abs/2602.13493v1.
+   Differential Entropies -- II", arXiv:2602.13493 (v2), https://arxiv.org/abs/2602.13493v2.
    Original paper copyright (c) 2026 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -29,7 +29,7 @@ import Mathlib.MeasureTheory.Integral.Bochner.ContinuousLinearMap
 # Unification of Existing Sufficient Conditions for Differential Entropy Convergence
 
 Formalizes Section 4 of Mahesh Godavarti,
-*Convergence of Differential Entropies -- II* (`arXiv:2602.13493v1`), recovering the sufficient
+*Convergence of Differential Entropies -- II* (`arXiv:2602.13493v2`), recovering the sufficient
 conditions of Godavarti–Hero (2004), Piera–Parada (2009), and Ghourchian–Gohari–Amini (2017) as
 corollaries of the Orlicz criterion (Theorem 8):
 
@@ -79,7 +79,7 @@ corollaries of the Orlicz criterion (Theorem 8):
 
 ## Formalization notes
 
-Table 2 (`\label{tab:roadmap}`, `convergence_II_v28.tex:513-514` of `arXiv:2602.13493v1`) states
+Table 2 (`\label{tab:roadmap}`, `convergence_II_v28.tex:513-514` of `arXiv:2602.13493v2`) states
 the additive-noise convolution criterion without a finite `β`-moment hypothesis on the noise
 density `f_Z`. Without `∫ ‖z‖^β f_Z(z) dz < ∞`, the literal criterion fails even when
 `f_n → f_Z` a.e. and in `L¹` with `H(f_Z) = 0` (see

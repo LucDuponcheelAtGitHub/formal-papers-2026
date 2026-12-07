@@ -22,12 +22,22 @@ Formalizes the frequency-domain symbol minimizer characterization of Example 3.3
 `SIMA__11_.tex`) in `arXiv:2602.03330v2` under standard Lean axioms:
 1. **Pointwise spectral quadratic cost and pseudoinverse minimizer** (`spectralCost`,
    `IsSpectralSymbolMinimizer`, `spectralPseudoinverseSymbol`,
-   `spectralSymbol_isMinimizer_iff_ae_normalEq`,
+   `spectralAdjointPseudoinverseSymbol`, `spectralSymbol_isMinimizer_iff_ae_normalEq`,
+   `spectralSymbol_isMinimizer_iff_ae_adjointNormalEq`,
    `exists_isSpectralSymbolMinimizer_iff_memLp_pseudoinverse`,
-   `spectralSymbol_minNorm_eq_pseudoinverse`, `spectralSymbol_unique_iff_ae_ne_zero`,
-   `filtered_spectralSymbol_minNorm_eq_pseudoinverse`).
+   `spectralSymbol_minNorm_eq_pseudoinverse`,
+   `spectralSymbol_adjoint_minNorm_eq_pseudoinverse`,
+   `spectralSymbol_unique_iff_ae_ne_zero`,
+   `filtered_spectralSymbol_minNorm_eq_pseudoinverse`,
+   `filtered_spectralSymbol_adjoint_minNorm_eq_pseudoinverse`).
+   For a direct convolution filter $T u = k \star u$ with frequency symbol $\tau_T = \widehat{k}$,
+   the normal equation $T K_A^{XX} = K_A^{YX}$ gives $\tau_T = (S_{XX})^\dagger S_{YX}$
+   (`spectralPseudoinverseSymbol`). Taking adjoints yields $K_A^{XX} T^* = K_A^{XY}$
+   (`SIMA__11_.tex` lines 1265–1283), where $T^* u = k^\vee \star u$ ($k^\vee(t) = k(-t)$) has
+   the conjugate symbol $\tau_{T^*} = \overline{\tau_T} = (S_{XX})^\dagger S_{XY}$ with
+   $S_{XY} = \overline{S_{YX}}$ (`spectralAdjointPseudoinverseSymbol`).
 2. **Plancherel residual-energy bridge** (`fullLinePredResidual`, `memLp_two_fullLinePredResidual`,
-   `integral_fullLinePredResidual_sq_eq_spectralCost`).
+   `integral_fullLinePredResidual_sq_eq_spectralCost`, `scalarFourier_adjointKernel_eq_conj`).
 3. **Cross-spectrum conjugation witness** (`expImpulse`, `integrable_expImpulse`,
    `memLp_two_expImpulse`, `scalarFourier_expImpulse`, `exists_ltiKernelYX_conjugate_ne`). See
    `README.md#formalization-notes`.
@@ -70,9 +80,11 @@ def IsSpectralSymbolMinimizer (S_YY : ℝ → ℝ) (S_YX : ℝ → ℂ) (S_XX : 
         spectralCost S_YY S_YX S_XX τ₀ ≤ spectralCost S_YY S_YX S_XX τ := by
   rfl
 
-/-- Pointwise Moore–Penrose spectral symbol
-$\tau^\dagger(\omega) = S_{YX}(\omega) / S_{XX}(\omega)$ when $S_{XX}(\omega) \neq 0$, and $0$
-when $S_{XX}(\omega) = 0$. -/
+/-- Pointwise Moore–Penrose direct-filter spectral symbol
+$\tau_T^\dagger(\omega) = S_{YX}(\omega) / S_{XX}(\omega)$ when $S_{XX}(\omega) \neq 0$, and
+$0$ when $S_{XX}(\omega) = 0$ (for the direct filter $T u = k \star u$ satisfying
+$T K_A^{XX} = K_A^{YX}$; see `spectralAdjointPseudoinverseSymbol` for the conjugate symbol of
+$T^*$ satisfying $K_A^{XX} T^* = K_A^{XY}$). -/
 def spectralPseudoinverseSymbol (S_YX : ℝ → ℂ) (S_XX : ℝ → ℝ) (ω : ℝ) : ℂ :=
   if S_XX ω = 0 then 0 else S_YX ω / (S_XX ω : ℂ)
 
@@ -291,10 +303,12 @@ theorem exists_isSpectralSymbolMinimizer_iff_memLp_pseudoinverse
     · simp [h0, hc h0]
     · exact mul_div_cancel₀ _ (Complex.ofReal_ne_zero.mpr h0)
 
-/-- **Pointwise Moore–Penrose minimum-norm minimizer** (Example 3.3 of `SIMA__11_.tex`,
-`arXiv:2602.03330v2`):
+/-- **Pointwise Moore–Penrose direct-filter minimum-norm minimizer** (Example 3.3 of
+`SIMA__11_.tex`, `arXiv:2602.03330v2`):
 when `spectralPseudoinverseSymbol S_YX S_XX ∈ L²(ℝ; ℂ)`, it is the unique minimum-norm minimizer
-of `spectralCost S_YY S_YX S_XX`. -/
+of `spectralCost S_YY S_YX S_XX` (giving the direct-filter symbol $\tau_T = S_{YX}/S_{XX}$; see
+`spectralSymbol_adjoint_minNorm_eq_pseudoinverse` for the conjugate symbol
+$\tau_{T^*} = S_{XY}/S_{XX}$ of $T^*$). -/
 theorem spectralSymbol_minNorm_eq_pseudoinverse {S_YY S_XX : ℝ → ℝ} {S_YX : ℝ → ℂ}
     (hYY_int : Integrable S_YY volume) (hYX_mem : MemLp S_YX 2 volume)
     (hXX_meas : AEStronglyMeasurable S_XX volume)
@@ -439,6 +453,137 @@ theorem filtered_spectralSymbol_minNorm_eq_pseudoinverse {Ω : Type*} [Measurabl
   have hu := spectralSymbol_unique_iff_ae_ne_zero hint.1 hmem₂.1 hXX_meas hmem₂.2 hXX_nn hmin0
   exact ⟨τ₀, ⟨hmin0, hnorm0, hae0, hu⟩, fun τ ⟨h1, h2, h3, _⟩ ↦ huniq τ ⟨h1, h2, h3⟩⟩
 
+/-- Pointwise Moore–Penrose **adjoint-filter** spectral symbol
+$\tau_{T^*}^\dagger(\omega) = S_{XY}(\omega) / S_{XX}(\omega) =
+\overline{S_{YX}(\omega)} / S_{XX}(\omega)$ when $S_{XX}(\omega) \neq 0$, and $0$ when
+$S_{XX}(\omega) = 0$. For a real convolution filter $T u = k \star u$ with symbol
+$\tau_T = \widehat{k}$, the adjoint filter $T^* u = k^\vee \star u$ ($k^\vee(t) = k(-t)$) has
+symbol $\tau_{T^*}(\omega) = \overline{\tau_T(\omega)}$ solving $K_A^{XX} T^* = K_A^{XY}$
+(`SIMA__11_.tex` lines 1265–1283). -/
+def spectralAdjointPseudoinverseSymbol (S_YX : ℝ → ℂ) (S_XX : ℝ → ℝ) (ω : ℝ) : ℂ :=
+  if S_XX ω = 0 then 0 else conj (S_YX ω) / (S_XX ω : ℂ)
+
+theorem spectralAdjointPseudoinverseSymbol_def (S_YX : ℝ → ℂ) (S_XX : ℝ → ℝ) :
+    spectralAdjointPseudoinverseSymbol S_YX S_XX =
+      fun ω ↦ if S_XX ω = 0 then 0 else conj (S_YX ω) / (S_XX ω : ℂ) := by
+  rfl
+
+@[simp] theorem spectralAdjointPseudoinverseSymbol_apply
+    (S_YX : ℝ → ℂ) (S_XX : ℝ → ℝ) (ω : ℝ) :
+    spectralAdjointPseudoinverseSymbol S_YX S_XX ω =
+      if S_XX ω = 0 then 0 else conj (S_YX ω) / (S_XX ω : ℂ) := by
+  rfl
+
+theorem spectralAdjointPseudoinverseSymbol_eq_conj
+    (S_YX : ℝ → ℂ) (S_XX : ℝ → ℝ) (ω : ℝ) :
+    spectralAdjointPseudoinverseSymbol S_YX S_XX ω =
+      conj (spectralPseudoinverseSymbol S_YX S_XX ω) := by
+  dsimp only [spectralAdjointPseudoinverseSymbol, spectralPseudoinverseSymbol]
+  split_ifs with h0
+  · simp
+  · rw [map_div₀, Complex.conj_ofReal]
+
+theorem spectralAdjointPseudoinverseSymbol_eq_pseudoinverse_conj
+    (S_YX : ℝ → ℂ) (S_XX : ℝ → ℝ) :
+    spectralAdjointPseudoinverseSymbol S_YX S_XX =
+      spectralPseudoinverseSymbol (fun ω ↦ conj (S_YX ω)) S_XX := by
+  ext ω
+  rw [spectralAdjointPseudoinverseSymbol_apply, spectralPseudoinverseSymbol_apply]
+
+/-- **Adjoint normal-equation equivalence** (`SIMA__11_.tex` lines 1265–1274):
+$\tau_0 \in L^2(\mathbb{R}; \mathbb{C})$ minimizes `spectralCost S_YY S_YX S_XX` if and only if
+its adjoint symbol $\tau_{T^*}(\omega) := \overline{\tau_0(\omega)}$ satisfies
+$S_{XX}(\omega)\,\tau_{T^*}(\omega) = S_{XY}(\omega) = \overline{S_{YX}(\omega)}$ a.e. -/
+theorem spectralSymbol_isMinimizer_iff_ae_adjointNormalEq {S_YY S_XX : ℝ → ℝ} {S_YX : ℝ → ℂ}
+    (hYY_int : Integrable S_YY volume) (hYX_mem : MemLp S_YX 2 volume)
+    (hXX_meas : AEStronglyMeasurable S_XX volume)
+    (hXX_bdd : ∃ C : ℝ, ∀ ω : ℝ, ‖S_XX ω‖ ≤ C)
+    (hXX_nonneg : ∀ᵐ ω ∂volume, 0 ≤ S_XX ω)
+    (τ₀ : Lp (α := ℝ) ℂ 2 volume) :
+    IsSpectralSymbolMinimizer S_YY S_YX S_XX τ₀ ↔
+      ∀ᵐ ω ∂volume, (S_XX ω : ℂ) * conj (τ₀ ω) = conj (S_YX ω) := by
+  rw [spectralSymbol_isMinimizer_iff_ae_normalEq hYY_int hYX_mem hXX_meas hXX_bdd hXX_nonneg τ₀]
+  refine ⟨fun h ↦ h.mono fun ω hω ↦ ?_, fun h ↦ h.mono fun ω hω ↦ ?_⟩
+  · calc (S_XX ω : ℂ) * conj (τ₀ ω)
+        = conj (S_XX ω : ℂ) * conj (τ₀ ω) := by rw [Complex.conj_ofReal]
+      _ = conj ((S_XX ω : ℂ) * τ₀ ω) := (map_mul _ _ _).symm
+      _ = conj (S_YX ω) := by rw [hω]
+  · have h' := congrArg conj hω
+    simpa [map_mul, Complex.conj_ofReal, Complex.conj_conj] using h'
+
+/-- **Adjoint-filter Moore–Penrose symbol characterization** (`SIMA__11_.tex` lines 1277–1283):
+when `spectralPseudoinverseSymbol S_YX S_XX ∈ L²(ℝ; ℂ)`, the unique minimum-norm minimizer
+$\tau_0$ has adjoint symbol $\overline{\tau_0(\omega)} = (S_{XX}(\omega))^\dagger S_{XY}(\omega)$
+almost everywhere, where $S_{XY}(\omega) = \overline{S_{YX}(\omega)}$. -/
+theorem spectralSymbol_adjoint_minNorm_eq_pseudoinverse {S_YY S_XX : ℝ → ℝ} {S_YX : ℝ → ℂ}
+    (hYY_int : Integrable S_YY volume) (hYX_mem : MemLp S_YX 2 volume)
+    (hXX_meas : AEStronglyMeasurable S_XX volume)
+    (hXX_bdd : ∃ C : ℝ, ∀ ω : ℝ, ‖S_XX ω‖ ≤ C)
+    (hXX_nonneg : ∀ᵐ ω ∂volume, 0 ≤ S_XX ω)
+    (hcompat : ∀ᵐ ω ∂volume, S_XX ω = 0 → S_YX ω = 0)
+    (hmem : MemLp (spectralPseudoinverseSymbol S_YX S_XX) 2 volume) :
+    ∃! τ₀ : Lp (α := ℝ) ℂ 2 volume,
+      IsSpectralSymbolMinimizer S_YY S_YX S_XX τ₀ ∧
+        (∀ τ : Lp (α := ℝ) ℂ 2 volume,
+          IsSpectralSymbolMinimizer S_YY S_YX S_XX τ → ‖τ₀‖ ≤ ‖τ‖) ∧
+        (fun ω ↦ conj (τ₀ ω)) =ᵐ[volume] spectralAdjointPseudoinverseSymbol S_YX S_XX := by
+  obtain ⟨τ₀, ⟨hmin0, hnorm0, hae0⟩, huniq⟩ :=
+    spectralSymbol_minNorm_eq_pseudoinverse hYY_int hYX_mem hXX_meas hXX_bdd hXX_nonneg hcompat hmem
+  have hconj0 : (fun ω ↦ conj (τ₀ ω)) =ᵐ[volume]
+      spectralAdjointPseudoinverseSymbol S_YX S_XX :=
+    hae0.mono fun ω hω ↦ by
+      dsimp only
+      rw [hω, spectralAdjointPseudoinverseSymbol_eq_conj]
+  refine ⟨τ₀, ⟨hmin0, hnorm0, hconj0⟩, fun τ ⟨h1, h2, h3⟩ ↦ ?_⟩
+  have hae : (τ : ℝ → ℂ) =ᵐ[volume] spectralPseudoinverseSymbol S_YX S_XX :=
+    h3.mono fun ω hω ↦ by
+      dsimp only at hω
+      have hω' := congrArg conj hω
+      rwa [Complex.conj_conj, spectralAdjointPseudoinverseSymbol_eq_conj,
+        Complex.conj_conj] at hω'
+  exact huniq τ ⟨h1, h2, hae⟩
+
+/-- Specialization of the adjoint-filter Moore–Penrose symbol characterization to
+`filteredWSSProcess Z h hh φ hφ`, identifying the off-diagonal cross-spectral density
+$\widehat{K}_A^{XY}(\omega) = [\widehat{K}^{\mathrm{filt}}(\omega)]_{1, 0} =
+\overline{\widehat{K}_A^{YX}(\omega)}$ directly in $\tau_{T^*}(\omega) =
+(\widehat{K}_A^{XX}(\omega))^\dagger \widehat{K}_A^{XY}(\omega)$ (`SIMA__11_.tex` line 1282).
+-/
+theorem filtered_spectralSymbol_adjoint_minNorm_eq_pseudoinverse
+    {Ω : Type*} [MeasurableSpace Ω] {μ : Measure Ω} [IsFiniteMeasure μ]
+    (Z : WSSProcess Ω μ 2) {h φ : ℝ → ℝ} (hh : Integrable h volume) (hφ : Integrable φ volume)
+    (hmem : MemLp (spectralPseudoinverseSymbol (scalarFourier (ltiKernelYX Z.K h φ))
+      (fun ω ↦ (scalarFourier (ltiKernelXX Z.K φ) ω).re)) 2 volume) :
+    let S_YY := fun ω ↦ (scalarFourier (ltiKernelYY Z.K h) ω).re
+    let S_YX := scalarFourier (ltiKernelYX Z.K h φ)
+    let S_XY := fun ω ↦ matrixFourierTransform (filteredWSSProcess Z h hh φ hφ).K ω 1 0
+    let S_XX := fun ω ↦ (scalarFourier (ltiKernelXX Z.K φ) ω).re
+    ∃! τ₀ : Lp (α := ℝ) ℂ 2 volume,
+      IsSpectralSymbolMinimizer S_YY S_YX S_XX τ₀ ∧
+        (∀ τ : Lp (α := ℝ) ℂ 2 volume,
+          IsSpectralSymbolMinimizer S_YY S_YX S_XX τ → ‖τ₀‖ ≤ ‖τ‖) ∧
+        (fun ω ↦ conj (τ₀ ω)) =ᵐ[volume] spectralPseudoinverseSymbol S_XY S_XX := by
+  intro S_YY S_YX S_XY S_XX
+  have hint := integrable_filtered_spectralYX Z hh hφ
+  have hmem₂ := memLp_two_filtered_spectralYX Z hh hφ
+  have hXX_meas : AEStronglyMeasurable S_XX volume := hint.2.2.aestronglyMeasurable
+  have hXX_nn : ∀ᵐ ω ∂volume, 0 ≤ S_XX ω :=
+    Eventually.of_forall fun ω ↦ (filtered_spectral_nonneg_and_im_zero Z hh hφ ω).1
+  have hcompat : ∀ᵐ ω ∂volume, S_XX ω = 0 → S_YX ω = 0 :=
+    Eventually.of_forall fun ω h0 ↦ filtered_spectral_compat Z hh hφ ω h0
+  have hS_XY : S_XY = fun ω ↦ conj (scalarFourier (ltiKernelYX Z.K h φ) ω) := by
+    ext ω
+    change matrixFourierTransform (filteredWSSProcess Z h hh φ hφ).K ω 1 0 = conj (S_YX ω)
+    rw [filteredWSSProcess_matrixFourierTransform]
+    rfl
+  obtain ⟨τ₀, ⟨hmin0, hnorm0, hae0⟩, huniq⟩ :=
+    spectralSymbol_adjoint_minNorm_eq_pseudoinverse
+      hint.1 hmem₂.1 hXX_meas hmem₂.2 hXX_nn hcompat hmem
+  rw [spectralAdjointPseudoinverseSymbol_eq_pseudoinverse_conj, ← hS_XY] at hae0
+  refine ⟨τ₀, ⟨hmin0, hnorm0, hae0⟩, fun τ ⟨h1, h2, h3⟩ ↦ ?_⟩
+  rw [hS_XY, ← spectralAdjointPseudoinverseSymbol_eq_pseudoinverse_conj] at h3
+  exact huniq τ ⟨h1, h2, h3⟩
+
 end SymbolMinimization
 
 /-! ### Part 2: Plancherel residual-energy bridge for full-line stationary LTI filtering -/
@@ -455,7 +600,9 @@ theorem fullLinePredResidual_def (Z : WSSProcess Ω μ 2) (h φ k : ℝ → ℝ)
     fullLinePredResidual Z h φ k = fun ω ↦
       (∫ u : ℝ, h u * Z.proc ω (-u) 0 ∂volume) -
         ∫ s : ℝ, k s * (∫ v : ℝ, φ v * Z.proc ω (-s - v) 1 ∂volume) ∂volume := by
-  rfl
+  ext ω
+  exact congrArg (fun p ↦ (∫ u : ℝ, h u * p ω (-u) 0 ∂volume) -
+    ∫ s : ℝ, k s * (∫ v : ℝ, φ v * p ω (-s - v) 1 ∂volume) ∂volume) (rfl : Z.proc = Z.proc)
 
 private lemma fullLinePredResidual_eq_filtered (Z : WSSProcess Ω μ 2) [IsFiniteMeasure μ]
     {h φ k : ℝ → ℝ} (hh : Integrable h volume) (hφ : Integrable φ volume)
@@ -763,6 +910,15 @@ theorem integral_fullLinePredResidual_sq_eq_spectralCost [IsFiniteMeasure μ]
       integral_const_mul]
   rw [hcomb]; ring
 
+/-- Fourier symbol of the adjoint convolution kernel $k^\vee(t) := k(-t)$:
+$\widehat{k^\vee}(\omega) = \overline{\widehat{k}(\omega)}$. In particular, if $T u = k \star u$
+has direct transfer symbol $\tau_T = \widehat{k}$ matching `spectralPseudoinverseSymbol`, then
+$T^* u = k^\vee \star u$ has adjoint transfer symbol $\tau_{T^*} = \widehat{k^\vee}$ matching
+`spectralAdjointPseudoinverseSymbol`. -/
+theorem scalarFourier_adjointKernel_eq_conj (k : ℝ → ℝ) (ω : ℝ) :
+    scalarFourier (fun t ↦ k (-t)) ω = conj (scalarFourier k ω) := by
+  rw [scalarFourier_comp_neg, scalarFourier_neg]
+
 end PlancherelResidualBridge
 
 /-! ### Part 3: Cross-spectrum conjugation witness (Example 3.3) -/
@@ -996,13 +1152,15 @@ theorem expShotWSSProcess_matrixFourierTransform (ω : ℝ) (i j : Fin 2) :
       scalarFourier_comp_neg, scalarFourier_neg]
   rw [hconv, expImpulse_fourier_mul_conj]
 
-/-- **Cross-Spectrum Conjugation Witness** (confirming the conjugate-transpose convention in
-Example 3.3 of `SIMA__11_.tex`, `arXiv:2602.03330v2`): there exist a
-probability space $(\Omega, \mu)$, a 2-channel `WSSProcess` `Z`, and $h, \phi \in L^1(\mathbb{R})$
-such that $\widehat{K}^{XX}(\omega) > 0$ for all $\omega \in \mathbb{R}$, the pseudoinverse symbol
-$\widehat{K}^{YX} / \widehat{K}^{XX}$ belongs to $L^2(\mathbb{R}; \mathbb{C})$, yet
-$\overline{\widehat{K}^{YX}(\omega)} \neq \widehat{K}^{YX}(\omega)$ for every $\omega \neq 0$
-(hence $\widehat{K}^{XY} / \widehat{K}^{XX} \neq \widehat{K}^{YX} / \widehat{K}^{XX}$ a.e.). -/
+/-- **Cross-Spectrum Conjugation Witness** (confirming that the direct-filter symbol of $T$ and
+the adjoint-filter symbol of $T^*$ in Example 3.3 of `SIMA__11_.tex`, `arXiv:2602.03330v2`, are
+genuinely distinct): there exist a probability space $(\Omega, \mu)$, a 2-channel `WSSProcess` `Z`,
+and $h, \phi \in L^1(\mathbb{R})$ such that $\widehat{K}^{XX}(\omega) > 0$ for all
+$\omega \in \mathbb{R}$, the direct-filter symbol $\widehat{K}^{YX} / \widehat{K}^{XX}$ (and
+hence also the adjoint-filter symbol $\widehat{K}^{XY} / \widehat{K}^{XX}$) belongs to
+$L^2(\mathbb{R}; \mathbb{C})$, yet $\overline{\widehat{K}^{YX}(\omega)} \neq
+\widehat{K}^{YX}(\omega)$ for every $\omega \neq 0$ (so $\widehat{K}^{XY} / \widehat{K}^{XX} \neq
+\widehat{K}^{YX} / \widehat{K}^{XX}$ a.e.). -/
 theorem exists_ltiKernelYX_conjugate_ne :
     ∃ (Ω : Type) (_ : MeasurableSpace Ω) (μ : Measure Ω) (_ : IsProbabilityMeasure μ)
       (Z : WSSProcess Ω μ 2) (h φ : ℝ → ℝ) (_hh : Integrable h volume) (_hφ : Integrable φ volume),

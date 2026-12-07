@@ -11,7 +11,7 @@ module
    authors is implied. See README.md.
 -/
 
-public import Papers.arxiv_2610_26115.Defs
+import Papers.arxiv_2610_26115.Defs
 public import PaperLib.Statistics.Dependence.Correlation
 public import Mathlib.Probability.Moments.Variance
 public import Mathlib.Probability.Moments.Covariance

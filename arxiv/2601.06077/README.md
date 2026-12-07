@@ -1,25 +1,27 @@
 # One if by Land, Two if by Sea, Three if by Four Seas, and More to Come — Values of Perception, Prediction, Communication, and Common Sense in Decision Making
 
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 - **Author**: Aolin Xu
-- **arXiv**: [`arXiv:2601.06077v1`](https://arxiv.org/abs/2601.06077)
+- **arXiv**: [`arXiv:2601.06077v2`](https://arxiv.org/abs/2601.06077)
 
 ## Source & Attribution
 
 - **Title**: *One if by Land, Two if by Sea, Three if by Four Seas, and More to Come -- Values of Perception, Prediction, Communication, and Common Sense in Decision Making*
 - **Author(s)**: Aolin Xu
 - **Copyright**: Copyright © 2026 Aolin Xu (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2601.06077 (`arXiv:2601.06077v1`); arXiv cs.IT (2026)
+- **Source**: https://arxiv.org/abs/2601.06077 (`arXiv:2601.06077v2`); arXiv cs.IT (2026)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` are an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
 
 ## Scope
 
-This directory formalizes the mathematical definitions, examples, information-theoretic realizations, functional properties (Lemmas 1–4 and Propositions 1–3), and multi-agent extensions from Sections 2–5 of `arXiv:2601.06077v1` inside `namespace Papers.arxiv_2601_06077`. All results are proved under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`).
+This directory formalizes the mathematical definitions, examples, information-theoretic realizations, functional properties (Lemmas 1–4 and Propositions 1–3), and multi-agent extensions from Sections 2–5 of `arXiv:2601.06077v2` inside `namespace Papers.arxiv_2601_06077`. All results are proved under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`).
 
 ## Section-to-Module Mapping
 
-| Source Section (`arXiv:2601.06077v1`) | Lean Module | Key Declarations |
+| Source Section (`arXiv:2601.06077v2`) | Lean Module | Key Declarations |
 |:--- |:--- |:--- |
 | Section 2: Generic decision-making problem and values of operations (Eqs. `(1)`–`(13)`) | `Papers.arxiv_2601_06077.Defs` | `marginalX`, `marginalY`, `prodDist`, `indepJointDist`, `semidirectDist`, `pushforwardKernel`, `condKernel`, `isProbDist_marginalX`, `isProbDist_marginalY`, `isProbDist_prodDist`, `isProbDist_indepJointDist`, `isProbDist_semidirectDist`, `convex_isDiscreteMarkovKernel`, `isDiscreteMarkovKernel_condKernel`, `jointExpectedLoss`, `indepExpectedLoss`, `marginalYExpectedLoss`, `condExpectedLoss`, `policyExpectedLoss`, `indepPolicyExpectedLoss`, `commPolicyExpectedLoss`, `IsOptimalIndepAction`, `IsOptimalJointAction`, `IsOptimalIndepPolicy`, `IsPointwiseIndepPolicy`, `IsOptimalPredPolicy`, `IsPointwiseCondPolicy`, `IsPointwiseCondPolicy.isOptimalPredPolicy_of_condKernel`, `IsOptimalCommPolicy`, `IsPointwiseCommPolicy`, `valueOfCommonSenseAction`, `valueOfCommonSenseAction_nonneg`, `valueOfPerceptionPolicy`, `valueOfPredictionPolicy`, `valueOfPredictionPolicy_nonneg`, `valueOfPerceptionAndPredictionPolicy`, `valueOfPerceptionAndPredictionPolicy_eq_add`, `valueOfPerceptionAndPredictionPolicy_nonneg`, `valueOfPerceptionAndPredictionKernel_nonneg`, `valueOfCommunicationPolicy`, `valueOfCommunicationPolicy_nonneg`, `valueOfCommunicationKernel_nonneg`, `indepRisk_eq_sum_values`, `jointRisk_eq_sum_values`, `IsOptimalJointAction.isPointwiseIndepPolicy_uncontextual`, `IsOptimalJointAction.isOptimalIndepPolicy_uncontextual`, `valueOfPerceptionPolicy_eq_zero_of_uncontextual`, `jointRisk`, `condPointwiseRisk`, `predRiskKernel`, `predRiskKernel_eq_iInf`, `pointwiseMinLoss`, `commRisk`, `commRisk_eq_iInf` (over canonical `ProbabilityTheory.IsProbDist` and `InformationTheory.IsDiscreteMarkovKernel`) |
 | Section 2.3 (Fig. 1): $2 \times 2 \times 2$ lane-change example with negative value of perception | `Papers.arxiv_2601_06077.InformationRealization` | `drivingLoss`, `drivingJointDist`, `isProbDist_drivingJointDist`, `drivingOptAction`, `isOptimalJointAction_drivingOptAction`, `drivingPercepPolicy`, `isPointwiseIndepPolicy_drivingPercepPolicy`, `isOptimalIndepPolicy_drivingPercepPolicy`, `valueOfPerceptionPolicy_driving`, `valueOfPerceptionPolicy_driving_neg`, `exists_valueOfPerceptionPolicy_neg`, `drivingPredPolicy`, `valueOfPredictionPolicy_driving`, `valueOfPerceptionAndPredictionPolicy_driving` |

@@ -18,7 +18,7 @@ import Mathlib.Analysis.PSeries
 
 This module formalizes Section 3.1 (A characterization of convergent iterations) of Andrea Martin
 and Giuseppe Belgioioso, *Learning to accelerate Krasnosel'skii–Mann fixed-point iterations with
-guarantees* (`arXiv:2601.07665v1`):
+guarantees* (`arXiv:2601.07665v2`):
 
 - **Perturbed Krasnosel'skii–Mann iteration**:
   `perturbedKMIter` and `perturbedKMUpdateRule`, defining
@@ -90,7 +90,7 @@ guarantees* (`arXiv:2601.07665v1`):
 
 ## Source correspondence
 
-Read against `main.tex` (`arXiv:2601.07665v1`), Section 3.1:
+Read against `main.tex` (`arXiv:2601.07665v2`), Section 3.1:
 
 - Equation `\label{eq:KM-iteration-plus-v}`: `perturbedKMIter`, `perturbedKMUpdateRule`.
 - Proposition 1:
@@ -121,7 +121,7 @@ Read against `main.tex` (`arXiv:2601.07665v1`), Section 3.1:
 
 ## Formalization Notes
 
-- **Theorem 1(i) (`main.tex:206`, `arXiv:2601.07665v1`)**: `main.tex:206` asserts
+- **Theorem 1(i) (`main.tex:206`, `arXiv:2601.07665v2`)**: `main.tex:206` asserts
   $\zeta_\theta = \frac{\kappa_\theta^2}{\kappa_\theta^2 + \lambda(1-\lambda)} \in (0, 1)$ under
   $\kappa_\theta \ge 0$, whereas $\kappa_\theta = 0$ yields $\zeta_\theta = 0 \notin (0, 1)$
   (disproved by `exists_isMetricSubregularFixedPoint_zero_rate_not_mem_Ioo` for $T = \mathrm{Id}$).
@@ -910,7 +910,7 @@ theorem kmSubregRate_zero_not_mem_Ioo {lam : ℝ} (hlam : lam ∈ Set.Ioo (0 : �
   rintro ⟨hpos, -⟩
   linarith
 
-/-- **Erratum A counterexample (`main.tex:206`, `arXiv:2601.07665v1`)**: $T = \mathrm{Id}$ on
+/-- **Erratum A counterexample (`main.tex:206`, `arXiv:2601.07665v2`)**: $T = \mathrm{Id}$ on
 $\mathbb{R}$ satisfies Standing Assumption 1 and Assumption 2 (`IsMetricSubregularFixedPoint`) at
 $x^\star = 0$ with $\kappa = 0$ on $\mathcal{X} = \mathbb{R}$, yet for every $\lambda \in (0, 1)$
 the rate factor satisfies $\zeta = \mathrm{kmSubregRate}\, 0\, \lambda = 0 \notin (0, 1)$. -/

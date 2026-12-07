@@ -40,23 +40,22 @@ hypothetical general infinite-speed ray-integral relation on the unit disk $\mat
 ## Source correspondence
 
 From `arXiv:2608.13105v1` (`Tomography.tex`):
-- `\label{sec:xray}`: `xrayTransform2D`, `vecRadonTransform`,
+- Section 2 (`Tomography.tex:197–223`): `xrayTransform2D`, `vecRadonTransform`,
   `scalarFilteredBackprojection`, `vecFilteredBackprojection`.
-- `\label{sec:newtonian-problem}`,
-  `\label{subsec:finite-speed-expansion}`:
+- Section 3 and Section 3.2 (`Tomography.tex:224–643`):
   `launchPoint`, `launchTangent`, `launchAbsAngle`, `launchVelocity`, `momentumChange`,
   `vectorRayIntegral`, `infVectorRayIntegral`, `unperturbedChord`, `pertEpsilon`,
   `pertZeroOrderTime`, `pinnedGreenOp`, `pinnedGreenOpDerivZero`, `pertY1Source`, `pertY1`,
   `pertT1`, `pertY2Source`, `pertY2`, `pertT2`, `pertQ`, `pertP`.
-- `\label{subsec:hpJ}`, `\label{sec:ml-forward-model}`:
+- Section 4.2 (`Tomography.tex:695–768`) and Section 7.1 (`Tomography.tex:943–973`):
   `unitNormal`, `unitTangent`, `chordLength`, `chordEntry`, `chordExit`, `chordPoint`.
-- `\label{sec:generalJ}`: `hypotheticalJInf`,
+- Section 6 (`Tomography.tex:900–939`): `hypotheticalJInf`,
   `hypotheticalJInfUnrationalized`.
 
 ## Formalization Notes
 
 In `pertY2Source`, the coefficient `2 * pertT1 ... / pertZeroOrderTime m δU L` follows the
-time-ratio formula implied by the second-order ODE (`\label{mainequation}` expansion in
+time-ratio formula implied by the second-order ODE (Eq. (3.11) expansion in
 `Tomography.tex:495`) rather than the misprinted `2 * T_1 / L` factor in `Tomography.tex:501,503`.
 -/
 

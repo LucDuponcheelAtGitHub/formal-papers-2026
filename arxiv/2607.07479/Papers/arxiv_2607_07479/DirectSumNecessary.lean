@@ -44,64 +44,64 @@ necessary and sufficient conditions`) of Gianira N. Alfarano, Alessandro Neri, a
 
 ## Main declarations
 
-- `SubspaceCode.finrank_inf_add_le_of_isLTIntersectingSet_directSumCode`,
-  `SubspaceCode.finrank_inf_int_le_of_isLTIntersectingSet_directSumCode`,
-  `SubspaceCode.injOn_and_ncard_le_qBinom_of_isLTIntersectingSet_directSumCode`,
-  `SubspaceCode.injOn_and_maxCodeCard_le_qBinom_of_isLTIntersectingSet_directSumCode`
-- `SubspaceCode.isIndepSet_grassmannGraph_graphPower_preimage_directSumCode`,
-  `SubspaceCode.injOn_of_graphPower_eq_top_of_isLTIntersectingSet_directSumCode`,
-  `SubspaceCode.chromaticNumber_induce_graphPower_le_qBinom_of_directSumCode`,
-  `SubspaceCode.chromaticNumber_graphPower_le_qBinom_of_directSumCode`,
-  `SubspaceCode.maxCodeCard_le_qBinom_of_le_of_isLTIntersectingSet_directSumCode`
-- `SubspaceCode.parameter_bounds_of_isLTIntersectingSet_directSumCode_of_three_le_card`,
-  `SubspaceCode.exists_threshold_parameter_bounds_of_isLTIntersectingSet_directSumCode`
-- `SubspaceCode.exists_isPartialSpread_ncard_eq_cliqueNum_of_isLTIntersectingSet_directSumCode`,
-  `SubspaceCode.exists_isPartialSpread_ncard_eq_cliqueNum_grassmannGraph`,
-  `SubspaceCode.two_mul_le_two_mul_add_sub_of_isLTIntersectingSet_directSumCode`,
-  `SubspaceCode.le_sub_and_two_mul_le_of_lt_of_isLTIntersectingSet_directSumCode`,
-  `SubspaceCode.exists_counterexample_prop_clique_upper_cond`,
-  `SubspaceCode.parameter_bounds_of_isLTIntersectingSet_directSumCode_of_clique_nonComplete`
-- `SubspaceCode.nonComplete_necessary_of_sufficient`,
-  `SubspaceCode.beutelspacher_fin_six_ge_ten_mul_pow_six_of_even`,
-  `SubspaceCode.beutelspacher_fin_six_ge_ten_mul_pow_six_of_odd`,
-  `SubspaceCode.beutelspacher_fin_six_ge_ten_mul_pow_six_of_fifteen`,
-  `SubspaceCode.beutelspacher_fin_six_two_sixteen_lt`,
-  `SubspaceCode.beutelspacher_fin_six_nine_fifteen_lt`,
-  `SubspaceCode.maxLTIntersectingCard_example_5_6_3_2_of_even`,
-  `SubspaceCode.maxLTIntersectingCard_example_5_6_3_2_of_odd`,
-  `SubspaceCode.maxLTIntersectingCard_example_5_6_3_2_of_fifteen`,
-  `SubspaceCode.example_5_6_3_2_necessary_eleven_le`,
-  `SubspaceCode.example_5_6_3_2_chromatic_le_qBinom_of_eleven_lt`,
-  `SubspaceCode.maxLTIntersectingCard_zmod_two_fin_seventeen_five_six_three_two`
+- `finrank_inf_add_le_of_isLTIntersectingSet_directSumCode`,
+  `finrank_inf_int_le_of_isLTIntersectingSet_directSumCode`,
+  `injOn_and_ncard_le_qBinom_of_isLTIntersectingSet_directSumCode`,
+  `injOn_and_maxCodeCard_le_qBinom_of_isLTIntersectingSet_directSumCode`
+- `isIndepSet_grassmannGraph_graphPower_preimage_directSumCode`,
+  `injOn_of_graphPower_eq_top_of_isLTIntersectingSet_directSumCode`,
+  `chromaticNumber_induce_graphPower_le_qBinom_of_directSumCode`,
+  `chromaticNumber_graphPower_le_qBinom_of_directSumCode`,
+  `maxCodeCard_le_qBinom_of_le_of_isLTIntersectingSet_directSumCode`
+- `parameter_bounds_of_isLTIntersectingSet_directSumCode_of_three_le_card`,
+  `exists_threshold_parameter_bounds_of_isLTIntersectingSet_directSumCode`
+- `exists_isPartialSpread_ncard_eq_cliqueNum_of_isLTIntersectingSet_directSumCode`,
+  `exists_isPartialSpread_ncard_eq_cliqueNum_grassmannGraph`,
+  `two_mul_le_two_mul_add_sub_of_isLTIntersectingSet_directSumCode`,
+  `le_sub_and_two_mul_le_of_lt_of_isLTIntersectingSet_directSumCode`,
+  `exists_counterexample_prop_clique_upper_cond`,
+  `parameter_bounds_of_isLTIntersectingSet_directSumCode_of_clique_nonComplete`
+- `nonComplete_necessary_of_sufficient`,
+  `beutelspacher_fin_six_ge_ten_mul_pow_six_of_even`,
+  `beutelspacher_fin_six_ge_ten_mul_pow_six_of_odd`,
+  `beutelspacher_fin_six_ge_ten_mul_pow_six_of_fifteen`,
+  `beutelspacher_fin_six_two_sixteen_lt`,
+  `beutelspacher_fin_six_nine_fifteen_lt`,
+  `maxLTIntersectingCard_example_5_6_3_2_of_even`,
+  `maxLTIntersectingCard_example_5_6_3_2_of_odd`,
+  `maxLTIntersectingCard_example_5_6_3_2_of_fifteen`,
+  `example_5_6_3_2_necessary_eleven_le`,
+  `example_5_6_3_2_chromatic_le_qBinom_of_eleven_lt`,
+  `maxLTIntersectingCard_zmod_two_fin_seventeen_five_six_three_two`
 
 ## Source correspondence
 
 - `combinatorial_constructions_Schubert.tex`
   (Sections 3.2–3.3):
-  - `\label{prop:phi_injective}`: `finrank_inf_add_le_of_isLTIntersectingSet_directSumCode`,
+  - Lemma 3.12 (lines 929–934): `finrank_inf_add_le_of_isLTIntersectingSet_directSumCode`,
     `finrank_inf_int_le_of_isLTIntersectingSet_directSumCode`.
-  - `\label{cor:injective_necessary_condition}`:
+  - Corollary 3.13 (lines 952–958):
     `injOn_and_ncard_le_qBinom_of_isLTIntersectingSet_directSumCode`,
     `injOn_and_maxCodeCard_le_qBinom_of_isLTIntersectingSet_directSumCode`.
-  - `\label{cor:indep_johnson}` & remark:
+  - Proposition 3.14 (lines 978–981) & complete-graph remark (lines 998–999):
     `isIndepSet_grassmannGraph_graphPower_preimage_directSumCode`,
     `injOn_of_graphPower_eq_top_of_isLTIntersectingSet_directSumCode`.
-  - `\label{cor:chromatic_necessary_condition}` & complete-range remark:
+  - Corollary 3.15 (lines 1003–1008) & Remark 3.17 (lines 1076–1087):
     `chromaticNumber_induce_graphPower_le_qBinom_of_directSumCode`,
     `chromaticNumber_graphPower_le_qBinom_of_directSumCode`,
     `maxCodeCard_le_qBinom_of_le_of_isLTIntersectingSet_directSumCode`.
-  - `\label{cor:necess_t=l-1}`:
+  - Corollary 3.16 (lines 1030–1039):
     `parameter_bounds_of_isLTIntersectingSet_directSumCode_of_three_le_card`,
     `exists_threshold_parameter_bounds_of_isLTIntersectingSet_directSumCode`.
-  - `\label{prop:clique<spread}`:
+  - Proposition 3.18 (lines 1093–1096):
     `exists_isPartialSpread_ncard_eq_cliqueNum_of_isLTIntersectingSet_directSumCode`,
     `exists_isPartialSpread_ncard_eq_cliqueNum_grassmannGraph`.
-  - `\label{prop:clique_upper_cond}` (Proposition 3.19) & remark:
+  - Proposition 3.19 (lines 1133–1180) & Remark 3.20 (lines 1182–1202):
     `two_mul_le_two_mul_add_sub_of_isLTIntersectingSet_directSumCode`,
     `le_sub_and_two_mul_le_of_lt_of_isLTIntersectingSet_directSumCode`,
     `exists_counterexample_prop_clique_upper_cond`,
     `parameter_bounds_of_isLTIntersectingSet_directSumCode_of_clique_nonComplete`.
-  - Section 3.3 & Example 3.21: `nonComplete_necessary_of_sufficient`,
+  - Section 3.3 & Example 3.21 (lines 1259–1297): `nonComplete_necessary_of_sufficient`,
     `beutelspacher_fin_six_ge_ten_mul_pow_six_of_*`, `beutelspacher_fin_six_*_lt`,
     `maxLTIntersectingCard_example_5_6_3_2_of_*`, `example_5_6_3_2_necessary_eleven_le`,
     `example_5_6_3_2_chromatic_le_qBinom_of_eleven_lt`,
@@ -109,23 +109,25 @@ necessary and sufficient conditions`) of Gianira N. Alfarano, Alessandro Neri, a
 
 ## Formalization Notes
 
-- **Formalization note on Proposition 3.19 (`\label{prop:clique_upper_cond}`, Section 3.2)**:
+- **Formalization note on Proposition 3.19 (Section 3.2, lines 1133–1180)**:
   at $u = \ell$ (so $U$ contains no $(\ell + 1)$-subspace), Type (ii) cliques in $J_q(u, \ell)$ do
   not exist and $u \le n - k$ need not hold; `exists_counterexample_prop_clique_upper_cond` gives
   an explicit witness at $(n, k, u, \ell, t) = (4, 3, 2, 2, 1)$ over every finite field where
   $2 \not\le 4 - 3$. The bound $2u \le 2\ell + n - k$ holds unconditionally
   (`two_mul_le_two_mul_add_sub_*`), while adding $\ell < u$ restores both bounds
   (`le_sub_and_two_mul_le_of_lt_*`).
-- **Formalization note on Example 3.21 (Section 3.3, $n > 11$ vs $n \ge 11$)**: for
-  $(k, u, \ell, t) = (5, 6, 3, 2)$, `\label{cor:necess_t=l-1}` yields $11 \le n$
+- **Formalization note on Example 3.21 (Section 3.3, lines 1283–1286, $n > 11$ vs $n \ge 11$)**: for
+  $(k, u, \ell, t) = (5, 6, 3, 2)$, Corollary 3.16 yields $11 \le n$
   (`example_5_6_3_2_necessary_eleven_le`), while strict exponent dominance $6 < 2(n - 8)$ gives
   $11 < n$ and guarantees $\chi(J_q(6, 3)^2) \le \binom{n - 6}{2}_q$ for every finite field
   (`example_5_6_3_2_chromatic_le_qBinom_of_eleven_lt`).
 -/
 
-@[expose] public section
+public section
 
-namespace SubspaceCode
+namespace Papers.arxiv_2607_07479
+
+open SubspaceCode
 
 private lemma finite_submodule_aux {F V : Type*} [DivisionRing F] [Finite F]
     [AddCommGroup V] [Module F V] [FiniteDimensional F V] :
@@ -312,7 +314,7 @@ theorem isIndepSet_grassmannGraph_graphPower_preimage_directSumCode
     calc A₁' = (A₁' ⊔ φ A₁') ⊓ U := (sup_inf_left_eq_of_isCompl hUV hA₁_le hφ₁_spec.1).symm
       _ = (A₂' ⊔ φ A₂') ⊓ U := by rw [heq]
       _ = A₂' := sup_inf_left_eq_of_isCompl hUV hA₂_le hφ₂_spec.1
-  have hle_t := hS.2 _ (mem_directSumCode_iff.mpr ⟨A₁', hmem₁, rfl⟩)
+  have hle_t := (isLTIntersectingSet_iff.mp hS).2 _ (mem_directSumCode_iff.mpr ⟨A₁', hmem₁, rfl⟩)
     _ (mem_directSumCode_iff.mpr ⟨A₂', hmem₂, rfl⟩) hneS
   rw [finrank_sup_inf_sup_eq_of_isCompl hUV hA₁_le hA₂_le hφ₁_spec.1 hφ₂_spec.1] at hle_t
   have hφ_eq : φ A₁' = φ A₂' := hφ₁.trans hφ₂.symm
@@ -1238,4 +1240,4 @@ theorem maxLTIntersectingCard_zmod_two_fin_seventeen_five_six_three_two :
 
 end ComparisonAndExample321
 
-end SubspaceCode
+end Papers.arxiv_2607_07479

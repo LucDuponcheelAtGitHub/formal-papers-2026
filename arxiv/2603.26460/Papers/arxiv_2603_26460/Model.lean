@@ -130,6 +130,13 @@ def structureMatrix : CausalStructure → Matrix (Fin 2) (Fin 2) ℝ
 @[simp] theorem structureMatrix_S2 : structureMatrix .S2 = !![0, 0; 1, 0] := by rfl
 @[simp] theorem structureMatrix_S3 : structureMatrix .S3 = 0 := by rfl
 
+/-- Definitional unfolding of `structureMatrix`. -/
+theorem structureMatrix_def (S : CausalStructure) :
+    structureMatrix S = match S with
+      | .S1 => !![0, 1; 0, 0]
+      | .S2 => !![0, 0; 1, 0]
+      | .S3 => 0 := by cases S <;> rfl
+
 private lemma structureMatrix_sq (S : CausalStructure) :
     structureMatrix S * structureMatrix S = 0 := by
   cases S <;> ext i j <;> fin_cases i <;> fin_cases j <;> simp [Matrix.mul_apply, Fin.sum_univ_two]
@@ -705,6 +712,14 @@ def gammaInvFDeriv (θ : ℝ × ℝ × ℝ) : (ℝ × ℝ × ℝ) →L[ℝ] (ℝ
   swap23.toContinuousLinearMap.comp
     ((gammaFDeriv (swap23 θ)).comp swap23.toContinuousLinearMap)
 
+/-- Application of `gammaInvFDeriv θ` to a tangent vector `dp`. -/
+theorem gammaInvFDeriv_apply (θ dp : ℝ × ℝ × ℝ) :
+    gammaInvFDeriv θ dp =
+      let p := gammaFDeriv (θ.1, θ.2.2, θ.2.1) (dp.1, dp.2.2, dp.2.1)
+      (p.1, p.2.2, p.2.1) := by
+  simp only [gammaInvFDeriv, ContinuousLinearMap.comp_apply, ContinuousLinearEquiv.coe_coe,
+    swap23_apply]
+
 private lemma gammaFDeriv_apply (θ dp : ℝ × ℝ × ℝ) :
     let v := θ.1 ^ 2 * θ.2.2 + θ.2.1
     gammaFDeriv θ dp =
@@ -1212,6 +1227,19 @@ section MarginalAndPosterior
 variable (prior12 : CausalStructure → ℝ × ℝ × ℝ → ℝ) (prior3 : ℝ × ℝ → ℝ)
   (x : ℕ → EuclideanSpace ℝ (Fin 2)) (n : ℕ)
 
+/-- Definitional unfolding of `obsMarginalLik`. -/
+theorem obsMarginalLik_def (S : CausalStructure) :
+    obsMarginalLik prior12 prior3 x n S = match S with
+      | .S1 => ∫ θ in paramDomain3,
+          (∏ i ∈ Finset.range n, obsDensity .S1 (θ 0) (θ 1) (θ 2) (x i)) *
+            prior12 .S1 (θ 0, θ 1, θ 2)
+      | .S2 => ∫ θ in paramDomain3,
+          (∏ i ∈ Finset.range n, obsDensity .S2 (θ 0) (θ 1) (θ 2) (x i)) *
+            prior12 .S2 (θ 0, θ 1, θ 2)
+      | .S3 => ∫ θ in paramDomain2,
+          (∏ i ∈ Finset.range n, obsDensity .S3 0 (θ 0) (θ 1) (x i)) *
+            prior3 (θ 0, θ 1) := by cases S <;> rfl
+
 theorem obsMarginalLik_S1_def : obsMarginalLik prior12 prior3 x n .S1 =
     ∫ θ in paramDomain3, (∏ i ∈ Finset.range n, obsDensity .S1 (θ 0) (θ 1) (θ 2) (x i)) *
       prior12 .S1 (θ 0, θ 1, θ 2) := by rfl
@@ -1315,6 +1343,22 @@ section MixMarginal
 
 variable (prior12 : CausalStructure → ℝ × ℝ × ℝ → ℝ) (prior3 : ℝ × ℝ → ℝ)
   (x : ℕ → EuclideanSpace ℝ (Fin 2)) (n : ℕ) (y₁ : ℕ → ℝ) (y : ℝ) (m : ℕ)
+
+/-- Definitional unfolding of `mixMarginalLik`. -/
+theorem mixMarginalLik_def (S : CausalStructure) :
+    mixMarginalLik prior12 prior3 x n y₁ y m S = match S with
+      | .S1 => ∫ θ in paramDomain3,
+          (∏ i ∈ Finset.range n, obsDensity .S1 (θ 0) (θ 1) (θ 2) (x i)) *
+            (∏ j ∈ Finset.range m, intervDensity .S1 (θ 0) (θ 1) y (y₁ j)) *
+            prior12 .S1 (θ 0, θ 1, θ 2)
+      | .S2 => ∫ θ in paramDomain3,
+          (∏ i ∈ Finset.range n, obsDensity .S2 (θ 0) (θ 1) (θ 2) (x i)) *
+            (∏ j ∈ Finset.range m, intervDensity .S2 (θ 0) (θ 1) y (y₁ j)) *
+            prior12 .S2 (θ 0, θ 1, θ 2)
+      | .S3 => ∫ θ in paramDomain2,
+          (∏ i ∈ Finset.range n, obsDensity .S3 0 (θ 0) (θ 1) (x i)) *
+            (∏ j ∈ Finset.range m, intervDensity .S3 0 (θ 0) y (y₁ j)) *
+            prior3 (θ 0, θ 1) := by cases S <;> rfl
 
 theorem mixMarginalLik_S1_def : mixMarginalLik prior12 prior3 x n y₁ y m .S1 =
     ∫ θ in paramDomain3, (∏ i ∈ Finset.range n, obsDensity .S1 (θ 0) (θ 1) (θ 2) (x i)) *

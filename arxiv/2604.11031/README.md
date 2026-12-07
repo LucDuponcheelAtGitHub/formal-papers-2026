@@ -1,5 +1,7 @@
 # A Spectral-Based ISS Small-Gain Theorem for Boundary Control Systems with Infinite Couplings (`arXiv:2604.11031v1`)
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Formalization in Lean 4 (`v4.36.0`, `module` system) of Yassine El Gantouh, Jun Zheng,
 Guchuan Zhu, and Dingshi Li, *A Spectral-based ISS small-gain theorem for boundary control systems
 with infinite couplings*.

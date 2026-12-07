@@ -1,5 +1,7 @@
 # From Inverse Problems to Adjoint Gradients: A Discrete, Implementation-Oriented Tutorial on PDE-Constrained Optimization
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 - **Author**: Solmaz Kia
 - **Source**: `arXiv:2610.04789v1` (`math.OC`, dated `2026-10-03`, `Tutorial.tex`)
 - **Axiom footprint**: standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`); no `megatheorem` axioms and no open-conjecture hypotheses

@@ -2,8 +2,8 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Daniel Shiu, "Admissible sets of integers
-   in imaginary quadratic fields of class number 1", arXiv:2610.34556,
-   https://arxiv.org/abs/2610.34556. Original paper copyright (c) 2026 the author(s), licensed
+   in imaginary quadratic fields of class number 1", arXiv:2610.34556v2,
+   https://arxiv.org/abs/2610.34556v2. Original paper copyright (c) 2026 Daniel Shiu, licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
    statements and proofs translated and formalized in Lean 4; no endorsement by the original
@@ -18,9 +18,9 @@ import Mathlib.FieldTheory.Finite.Basic
 /-!
 # Short Line Segments Containing Ideal-Admissible Sets and Bounded Rational-Shift Prime Pairs
 
-This module formalizes Section 2, Table 1 (`\label{tab:line}`), Theorem 1 (`\label{th:line}`),
+This module formalizes Section 2, Figure 1, Theorem 1, Equation (1),
 and the Appendix A rational-interval computations of Daniel Shiu's *Admissible sets of integers in
-imaginary quadratic fields of class number 1* (`arXiv:2610.34556`):
+imaginary quadratic fields of class number 1* (`arXiv:2610.34556v2`):
 * **Engelsma's 50-element rational admissible set and Vatwani's bound**: explicit construction and
   verification under standard Lean axioms of Engelsma's diameter-`246` prime-admissible
   `50`-tuple `engelsmaSet : Finset ℕ`, its ideal-admissible lift to `𝓞 (heegnerField Δ)` for all
@@ -32,21 +32,21 @@ imaginary quadratic fields of class number 1* (`arXiv:2610.34556`):
   discriminants `Δ ∈ {3, 4, 7, 8, 11, 19, 43, 67, 163}`, every prime ideal of `𝓞 (heegnerField Δ)`
   of prime absolute norm `p ≤ 50` forces `p ∈ nonInertPrimesLeFifty Δ`, together with a fast
   generic list-backed ideal-admissibility criterion `isIdealAdmissible_intCast_of_check`;
-* **All 27 Table 1 (`\label{tab:line}`) ideal-admissible integer sets (`table1Set`)**: explicit
+* **All 27 Figure 1 ideal-admissible integer sets (`table1Set`)**: explicit
   `Finset ℤ` witnesses for every `Δ ∈ {3, 4, 7, 8, 11, 19, 43, 67, 163}` and `k ∈ {50, 49, 48}`,
   verified under standard Lean axioms to satisfy `(table1Set Δ k).card = k`, pairwise rational
   diameter `|x - y| ≤ table1Diameter Δ k`, `IsIdealAdmissible` in `𝓞 (heegnerField Δ)`, and
   algebraic norm diameter `≤ (table1Diameter Δ k) ^ 2`;
-* **Theorem 1 (`\label{th:line}`) and fixed-element scaling**: proofs (conditional on
+* **Theorem 1 and fixed-element scaling**: proofs (conditional on
   `VatwaniLineSieveProperty`) of `theorem_one_gaussian` (`0 < |h| ≤ 136`),
   `theorem_one_disc_neg_eight` (`0 < |h| ≤ 168`), `theorem_one_odd`
   (`d ∈ {1, 2, 3, 5, 11, 17, 41}` with `D = 93, 126, 100, 80, 59, 55, 50`), the combined
   `theorem_one`, and the Section 2 fixed-element scaling corollary for `γ ≠ 0` in
   `𝓞 (heegnerField Δ)`;
-* **Table 1 and Appendix A discrepancy witnesses**: verification under standard Lean axioms that
+* **Figure 1 and Appendix A discrepancy witnesses**: verification under standard Lean axioms that
   `37` admits a degree-one prime ideal in `𝓞 (heegnerField 7)` and `43` admits a degree-one prime
   ideal in `𝓞 (heegnerField 43)` (together with explicit `50`-element subsets of `ℤ` avoiding one
-  residue class modulo every prime listed in those two Table 1 rows yet failing
+  residue class modulo every prime listed in those two Figure 1 rows yet failing
   `IsIdealAdmissible`), alongside exact coprime-count evaluations on the Appendix A intervals.
 
 ## Main declarations
@@ -80,27 +80,27 @@ imaginary quadratic fields of class number 1* (`arXiv:2610.34556`):
   `Papers.arxiv_2610_34556.appendix_interval_four_coprime_count`,
   `Papers.arxiv_2610_34556.appendix_interval_seven_coprime_count`,
   `Papers.arxiv_2610_34556.appendix_interval_nineteen_coprime_count`,
-  `Papers.arxiv_2610_34556.appendix_interval_fortythree_coprime_count`: Table 1 non-inert prime
+  `Papers.arxiv_2610_34556.appendix_interval_fortythree_coprime_count`: Figure 1 non-inert prime
   witnesses and Appendix A interval evaluations.
 
 ## Source correspondence
 
-* Section 1 (`admissible_gauss.tex`, lines 78--90): Vatwani's bound (`\label{eq:vatwani}`) and
-  Theorem 1 (`\label{th:line}`).
+* Section 1 (`admissible_gauss.tex`, lines 78--90): Equation (1) (Vatwani's bound) and
+  Theorem 1.
 * Section 2 (`admissible_gauss.tex`, lines 129--171): Engelsma's `50`-element rational admissible
-  set (lines 131--135), rational-integer sieving in imaginary quadratic fields, Table 1
-  (`\label{tab:line}`, lines 148--165) for `k ∈ {50, 49, 48}`, and scaling by a fixed nonzero
-  algebraic integer (line 170).
+  set (lines 131--135), rational-integer sieving in imaginary quadratic fields, Figure 1
+  (lines 146--165) for `k ∈ {50, 49, 48}`, and scaling by a fixed nonzero algebraic integer
+  (line 170).
 * Appendix A (`admissible_gauss.tex`, lines 379, 412, 447, 481, 522, 556, 596, 640, 678):
   coprime-in-interval counts for all nine Heegner discriminants.
 
 ## Formalization notes
 
-* Table 1 (`admissible_gauss.tex`, lines 154 and 158): the listed sieving primes for `Δ = -7`
+* Figure 1 (`admissible_gauss.tex`, lines 154 and 158): the listed sieving primes for `Δ = -7`
   (`{2, 7, 11, 23, 29, 43}`) omit the split prime `37` (`N(-1 + 4 α_7) = 37`), and the listed
   sieving primes for `Δ = -43` (`{11, 13, 17, 23, 31, 41, 47}`) omit the ramified prime `43`
   (`N(1 + 2 α_{43}) = 43`). Including `37` and `43` respectively leaves all `27` diameter bounds
-  in Table 1 and Theorem 1 unchanged, as verified by `table1Set`.
+  in Figure 1 and Theorem 1 unchanged, as verified by `table1Set`.
 * Appendix A (`admissible_gauss.tex`, lines 141, 412, 447, 556, 596):
   * For `Δ = -4`, `[68917, 69053]` contains `137` integers of which `45` (not `50`) are coprime to
     `2 · 5 · 13 · 17 · 29 · 37 · 41`; a valid `50`-element ideal-admissible set of diameter `136`

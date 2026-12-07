@@ -1,16 +1,18 @@
-# On the Existence of Markovian Measures on Continuous Paths (`arXiv:2605.29036v5`)
+# On the Existence of Markovian Measures on Continuous Paths (`arXiv:2605.29036v2`)
 
-Lean 4 formalization of **Jules Pitcho**, *"On the existence of Markovian measures on continuous paths"* (`arXiv:2605.29036v5`), inside `namespace Papers.arxiv_2605_29036`.
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
+Lean 4 formalization of **Jules Pitcho**, *"On the existence of Markovian measures on continuous paths"* (`arXiv:2605.29036v2`), inside `namespace Papers.arxiv_2605_29036`.
 
 ## Formalization Notes
 
-The notes below record statement discrepancies and formalization notes encountered when formalizing Jules Pitcho, *"On the existence of Markovian measures on continuous paths"* (`arXiv:2605.29036v5`, `markov_measure_v5.tex`) in Lean 4 under standard Lean axioms. Eight statement discrepancies (Sections 1–5 and 7–9 below) are each paired with a compiling counterexample on concrete spaces satisfying the standing assumptions of the preprint together with the amended theorem used in the formalization; Section 6 records the reconciliation between the two formulations of Markov regularity in Section 1.3.8 and Definition 6.9.
+The notes below record statement discrepancies and formalization notes encountered when formalizing Jules Pitcho, *"On the existence of Markovian measures on continuous paths"* (`arXiv:2605.29036v2`, `markov_measure_v5.tex`) in Lean 4 under standard Lean axioms. Eight statement discrepancies (Sections 1–5 and 7–9 below) are each paired with a compiling counterexample on concrete spaces satisfying the standing assumptions of the preprint together with the amended theorem used in the formalization; Section 6 records the reconciliation between the two formulations of Markov regularity in Section 1.3.8 and Definition 6.9.
 
 ---
 
 ### 1. Compact-Exhaustion Vague Compactness (Corollary 3.5)
 
-- **Source location**: `arXiv:2605.29036v5`, `markov_measure_v5.tex`, Section 3.2, Corollary 3.5.
+- **Source location**: `arXiv:2605.29036v2`, `markov_measure_v5.tex`, Section 3.2, Corollary 3.5.
 - **Source statement**: For a locally compact Polish space $X$, a countable exhaustion $(A_k)_{k \in \mathbb{N}}$ of $X$ by compact sets, and a sequence $(M_k)_{k \in \mathbb{N}}$ of nonnegative real numbers, the set $B := \bigcap_{k \in \mathbb{N}} \{\nu \in \mathcal{M}(X) : \nu(A_k) = M_k\}$ is vaguely compact, argued by claiming that $\nu \mapsto \nu\lfloor_{A_k}$ is vaguely continuous.
 - **Mathematical note**: On a non-compact space $X$, restriction $\nu \mapsto \nu\lfloor_{A_k}$ to a compact set $A_k$ with non-empty boundary is not vaguely continuous: mass placed just outside $A_0$ can converge to $\partial A_0 \subseteq A_0$, strictly increasing the mass of $A_0$ in the vague limit while preserving the mass of $A_k$ for all $k \ge 1$.
 - **Compiling counterexamples** (`RadonDisintegration.lean`):
@@ -24,7 +26,7 @@ The notes below record statement discrepancies and formalization notes encounter
 
 ### 2. Piecewise Gluing Closure and Complement-Product Coverage (Section 3.4.1, Proposition 4.1, Section 5.1)
 
-- **Source location**: `arXiv:2605.29036v5`, `markov_measure_v5.tex`, Section 3.4.1, Section 4.2 (Proposition 4.1), and Section 5.1.
+- **Source location**: `arXiv:2605.29036v2`, `markov_measure_v5.tex`, Section 3.4.1, Section 4.2 (Proposition 4.1), and Section 5.1.
 - **Source statement**:
   1. Section 3.4.1 specifies an admissible path space $\Gamma \subseteq \mathcal{C}_c(\mathbb{R}; Y)$ solely by `(Comp-Γ)` and time-shift invariance `(t-trans-Γ)`, and Section 5.1 applies Proposition 4.1 to the splitting map $f = r^{I_1} \times r^{I_2} : \Gamma\lfloor_I \to \Gamma\lfloor_{I_1} \times \Gamma\lfloor_{I_2}$ with $S_i = \{\gamma \in \Gamma\lfloor_{I_i} : \gamma(t) \ne x\}$.
   2. Proposition 4.1 writes $(S_1 \times S_2)^c \subseteq f(X)$, whereas the proof of Proposition 4.1 uses $(X_1 \setminus S_1) \times (X_2 \setminus S_2) \subseteq f(X)$.
@@ -42,7 +44,7 @@ The notes below record statement discrepancies and formalization notes encounter
 
 ### 3. Equicontinuity Over Non-Compactly Supported Test Families (Lemma 6.3)
 
-- **Source location**: `arXiv:2605.29036v5`, `markov_measure_v5.tex`, Section 6.3.2, Lemma 6.3.
+- **Source location**: `arXiv:2605.29036v2`, `markov_measure_v5.tex`, Section 6.3.2, Lemma 6.3.
 - **Source statement**: For an $L^1(\mu)$-dense subset $\mathscr{T}$ of compactly supported continuous probability densities on $\mathrm{supp}\,\mu$, the family $\{\mathcal{I}_\phi \circ \iota : \mathcal{X}_\mu \to \mathcal{P}(\Gamma)\}_{\phi \in \mathscr{T}}$ is uniformly equicontinuous.
 - **Mathematical note**: The proof fixes a single compact subset $K \subseteq \mathrm{supp}\,\mu$ independently of $\phi \in \mathscr{T}$ and integrates over $K$. When $\mathrm{supp}\,\mu$ is non-compact, no single compact set $K$ contains the supports of an $L^1(\mu)$-dense family $\mathscr{T}$: for any compact $K$, an $L^1(\mu)$-dense family contains densities concentrating outside $K$, allowing perturbations of $\boldsymbol{\nu} \in \mathcal{X}_\mu$ supported outside $K$ to change $\mathcal{I}_\phi(\boldsymbol{\nu})$ by a fixed positive amount while remaining arbitrarily close to $\boldsymbol{\nu}^0$ on $K$.
 - **Compiling counterexamples** (`DisintegrationMap.lean`):
@@ -55,7 +57,7 @@ The notes below record statement discrepancies and formalization notes encounter
 
 ### 4. Converse Direction in Fiber Markov Operator Continuity (Lemma 6.5)
 
-- **Source location**: `arXiv:2605.29036v5`, `markov_measure_v5.tex`, Section 6.4, Lemma 6.5.
+- **Source location**: `arXiv:2605.29036v2`, `markov_measure_v5.tex`, Section 6.4, Lemma 6.5.
 - **Source statement**: For $\nu_n, \nu \in \mathcal{P}(\Gamma_{t, x})$, $M_{t, x}\nu_n \to M_{t, x}\nu$ vaguely as $n \to \infty$ if and only if $\nu_n \to \nu$ vaguely as $n \to \infty$.
 - **Mathematical note**: The proof identifies convergence of $(f_t)_\# \nu_n$ with convergence of the product of marginals $\nu_n^{(-\infty, t]} \times \nu_n^{[t, +\infty)} = (f_t)_\#(M_{t, x}\nu_n)$. Because $M_{t, x}$ is an idempotent projection that forgets correlations between $(-\infty, t]$ and $[t, +\infty)$ at $\gamma(t) = x$, two distinct probability measures $\nu_{\mathrm{corr}} \ne \nu_{\mathrm{anti}}$ on $\Gamma_{t, x}$ can share identical past and future marginals so that $M_{t, x}\nu_{\mathrm{corr}} = M_{t, x}\nu_{\mathrm{anti}}$, violating the converse direction.
 - **Compiling counterexample** (`FiberMarkovLimit.lean`):
@@ -68,7 +70,7 @@ The notes below record statement discrepancies and formalization notes encounter
 
 ### 5. Continuity of the Continuous-Disintegration Map $\delta'$ (Lemma 6.8)
 
-- **Source location**: `arXiv:2605.29036v5`, `markov_measure_v5.tex`, Section 6.5, Lemma 6.8.
+- **Source location**: `arXiv:2605.29036v2`, `markov_measure_v5.tex`, Section 6.5, Lemma 6.8.
 - **Source statement**: The map $\delta' : \mathcal{Y}_\mu \to \mathcal{C}_c(\mathbb{R}; \mathcal{X}_\mu)$ sending $\boldsymbol{\eta} \in \mathcal{Y}_\mu$ to $t \mapsto \boldsymbol{\eta}_t \in \mathcal{X}_\mu$ is uniformly continuous and injective, argued by writing $\delta' = \delta \circ \iota$ for $\iota : \mathcal{Y}_\mu \hookrightarrow \mathcal{M}_\mu(\Gamma)$.
 - **Mathematical note**: The map $\delta : \mathcal{M}_\mu(\Gamma) \to \mathcal{C}_c(\mathbb{R}; \mathcal{Z}_\mu)$ takes values in the coarse test-integral uniformity $\mathcal{Z}_\mu$ rather than $\mathcal{X}_\mu$ ($\iota^* \circ \delta' = \delta\lfloor_{\mathcal{Y}_\mu}$, Lemma 6.14). Rapid spatial oscillations in $x \mapsto \eta_{t, x}$ average out against test functions in $C_c(\Gamma)$ and $L^1(\mu)$, yielding vague convergence in $\mathcal{Y}_\mu$ without pointwise or compact convergence in $\mathcal{X}_\mu$.
 - **Compiling counterexamples** (`DisintegrationContinuity.lean`):
@@ -81,7 +83,7 @@ The notes below record statement discrepancies and formalization notes encounter
 
 ### 6. Ambient Domain and Time Quantifier in Markov Regularity (Definition 6.9)
 
-- **Source location**: `arXiv:2605.29036v5`, `markov_measure_v5.tex`, Section 1.3.8, Section 1.3.9 (Theorem 1.2), and Section 6.5 (Definition 6.9).
+- **Source location**: `arXiv:2605.29036v2`, `markov_measure_v5.tex`, Section 1.3.8, Section 1.3.9 (Theorem 1.2), and Section 6.5 (Definition 6.9).
 - **Mathematical note**: Section 1.3.8 defines Markov regularity for $\boldsymbol{\eta} \in \mathcal{M}_\mu(\Gamma)$ by requiring that for every compact $I \subseteq \mathbb{R}$ there exists a compact $K \subseteq \mathcal{X}_\mu$ such that for every finite $F \subseteq \mathbb{R}$ and every $t \in I$, $(M_F(\boldsymbol{\eta}))_t$ admits a representative in $K$. In Section 6.5, Definition 6.9 phrases this for $\boldsymbol{\eta} \in \mathcal{Y}_\mu$ and omits $t \in I$ in the displayed formula $(M_F(\boldsymbol{\eta}))_t \in K$ (while Lemma 6.10 and the proof of Theorem 1.4 in Section 7.3 restore $t \in I$).
 - **Formalization resolution** (`ContinuousDisintegrationMap.lean` and `StrongMarkovHull.lean`):
   - `IsMarkovRegular` is defined directly on `MuInvariantMeasure Γ μ` with the explicit `∀ t ∈ I` quantifier matching Section 1.3.8.
@@ -91,7 +93,7 @@ The notes below record statement discrepancies and formalization notes encounter
 
 ### 7. Exhaustion in Subset Orderings of Countable Dense Sets (Definition 6.12, Lemma 6.15)
 
-- **Source location**: `arXiv:2605.29036v5`, `markov_measure_v5.tex`, Section 1.3.6 and Section 6.5 (Definition 6.12 and Lemma 6.15).
+- **Source location**: `arXiv:2605.29036v2`, `markov_measure_v5.tex`, Section 1.3.6 and Section 6.5 (Definition 6.12 and Lemma 6.15).
 - **Source statement**: Section 6.5 defines a subset ordering of a countable infinite set $D$ as a map $N \mapsto D_N \in \mathscr{P}(D)$ such that $D_1$ and $D_{N+1} \setminus D_N$ are singletons (and Section 1.3.6 specifies $|D_N| = N$ and $D_N \subseteq D_{N+1} \subseteq D$), while Definition 6.12 refers to $Ord(D)$ as "the class of all orderings of the set $D$" and Step 2 of Lemma 6.15 uses density of $D$ in $[t - 1, t + 1]$ to select $t_k \in D_{N_k} \cap [t - 1, t + 1]$ converging to an arbitrary $t \in \mathbb{R}$.
 - **Mathematical note**: Without the exhaustion condition $\bigcup_{N} D_N = D$, an increasing singleton-step chain $D_N \subseteq D$ can be confined to $[1, +\infty)$ even when $D \subseteq \mathbb{R}$ is countable and dense, leaving correlations on $(-\infty, 0)$ untouched.
 - **Compiling counterexample** (`TranslationMarkovHull.lean`):
@@ -104,7 +106,7 @@ The notes below record statement discrepancies and formalization notes encounter
 
 ### 8. Setwise Group Invariance vs. Transitivity on Path Spaces (Section 1.3.9, Section 7.1)
 
-- **Source location**: `arXiv:2605.29036v5`, `markov_measure_v5.tex`, Section 1.3.9 (including Example 1.3) and Section 7.1.
+- **Source location**: `arXiv:2605.29036v2`, `markov_measure_v5.tex`, Section 1.3.9 (including Example 1.3) and Section 7.1.
 - **Source statement**: Section 1.3.9 and Section 7.1 assume that the pointwise left (or right) action $(y, \gamma) \mapsto y \cdot \gamma$ of $Y$ on $\Gamma$ is transitive, and Example 1.3 states that for $Y = \mathbb{R}^d$ and $\Gamma$ the space of $L$-Lipschitz paths ($L > 0$), the additive translation action $Y \times \Gamma \to \Gamma$ is well-defined and transitive.
 - **Mathematical note**: Pointwise multiplication/addition by $y \in Y$ preserves path increments; for $Y = \mathbb{R}^d$ with $d > 0$ and $L > 0$, a constant path and a non-constant $L$-Lipschitz path cannot be mapped to one another by spatial translation. Section 7.1 uses this assumption only to conclude that $l_y\lfloor_\Gamma : \Gamma \to \Gamma$ is bijective, which already follows from setwise invariance $y \cdot \Gamma \subseteq \Gamma$ for all $y \in Y$ via the inverse $l_{y^{-1}}\lfloor_\Gamma$.
 - **Compiling counterexamples** (`TranslationDisintegration.lean` and `TranslationMarkovHull.lean`):
@@ -117,7 +119,7 @@ The notes below record statement discrepancies and formalization notes encounter
 
 ### 9. Coherence in Completeness under $\mathfrak{S}$-Convergence (Theorem 2.21)
 
-- **Source location**: `arXiv:2605.29036v5`, `markov_measure_v5.tex`, Section 2.11, Theorem 2.21(2).
+- **Source location**: `arXiv:2605.29036v2`, `markov_measure_v5.tex`, Section 2.11, Theorem 2.21(2).
 - **Source statement**: For a topological space $X$, a subset $\mathfrak{S} \subseteq \mathscr{P}(X)$, and a uniform space $Y$, if $Y$ is complete then $\mathcal{C}_{\mathfrak{S}}(X; Y)$ is complete.
 - **Mathematical note**: While the full function space $\mathcal{F}_{\mathfrak{S}}(X; Y)$ (`UniformOnFun X Y 𝔖`) is complete whenever $Y$ is complete, the subspace $\mathcal{C}_{\mathfrak{S}}(X; Y)$ of continuous maps is closed in $\mathcal{F}_{\mathfrak{S}}(X; Y)$ — and hence complete — only when the topology of $X$ is coherent with $\mathfrak{S}$ (`Topology.IsCoherentWith 𝔖`), or under the metrizability / local-compactness hypotheses of Proposition 2.22 when $\mathfrak{S}$ is the family of compact subsets. Under pointwise convergence ($\mathfrak{S} = \{\{x\} : x \in X\}$) on a non-discrete space such as $[0, 1]$, a pointwise Cauchy sequence of continuous functions can converge to a discontinuous limit.
 - **Compiling counterexample** (`UniformSpaces.lean`):
@@ -131,14 +133,14 @@ The notes below record statement discrepancies and formalization notes encounter
 - **Title**: *On the existence of Markovian measures on continuous paths*
 - **Author(s)**: Jules Pitcho
 - **Copyright**: Copyright © 2026 Jules Pitcho (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2605.29036 (`arXiv:2605.29036v5`, `markov_measure_v5.tex`); arXiv `math.AP` (2026).
+- **Source**: https://arxiv.org/abs/2605.29036 (`arXiv:2605.29036v2`, `markov_measure_v5.tex`); arXiv `math.AP` (2026).
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
-- **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` are an AI-generated mathematical formalization adapted from the source preprint (`arXiv:2605.29036v5`). Mathematical statements and proofs have been translated and formalized in Lean 4, with statement refinements and counterexamples documented in `## Formalization Notes`. No endorsement by or affiliation with the original authors or copyright holders is implied.
+- **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` are an AI-generated mathematical formalization adapted from the source preprint (`arXiv:2605.29036v2`). Mathematical statements and proofs have been translated and formalized in Lean 4, with statement refinements and counterexamples documented in `## Formalization Notes`. No endorsement by or affiliation with the original authors or copyright holders is implied.
 
 ## Scope
 
-Every compiled mathematical definition, lemma, proposition, theorem, corollary, and concrete Lipschitz path-space example in Sections 1–7 of `arXiv:2605.29036v5` (`markov_measure_v5.tex` up to `\end{document}`) is formalized and proved **under standard Lean axioms** (`propext`, `Classical.choice`, `Quot.sound`), with zero custom axioms, zero external megatheorems, and zero unproved conditional assumptions.
+Every compiled mathematical definition, lemma, proposition, theorem, corollary, and concrete Lipschitz path-space example in Sections 1–7 of `arXiv:2605.29036v2` (`markov_measure_v5.tex` up to `\end{document}`) is formalized and proved **under standard Lean axioms** (`propext`, `Classical.choice`, `Quot.sound`), with zero custom axioms, zero external megatheorems, and zero unproved conditional assumptions.
 
 - **Open research questions in Section 1.3.10**: Questions 1 and 2 (`markov_measure_v5.tex`, Section 1.3.10) are open problems posed by the author for future investigation without mathematical claims.
 - **Statement discrepancies and formalization notes**: Eight statement refinements (covering compact-exhaustion vague compactness, piecewise gluing closure and splitting-range complements, non-compact test-family equicontinuity, the projection converse for `M_{t, x}`, compact-valued vs. global continuity of `δ'`, exhaustion in subset orderings, setwise invariance vs. transitivity on `L`-Lipschitz path spaces, and `𝔖`-coherence for completeness of `𝓒_𝔖(X; Y)`) are accompanied by compiling counterexamples on concrete spaces alongside amended theorems, together with one reconciliation note on ambient domain and time quantification in Markov regularity; see `## Formalization Notes`.

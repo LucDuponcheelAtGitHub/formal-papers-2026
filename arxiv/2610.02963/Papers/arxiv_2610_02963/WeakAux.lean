@@ -25,7 +25,7 @@ import TauCeti.Topology.Algebra.Module.WeakSpace
 /-!
 # Appendix A Auxiliary Lemmas and Quasi-Fejér Estimates for ASPPA
 
-Formalization of the adaptive-step summability condition `\eqref{eq:sumbeta}`, the SPPA remark
+Formalization of the adaptive-step summability condition Eq. (A.1), the SPPA remark
 ($\varphi_k = k$), the repaired Cauchy condensation test, the shifted quasi-Fejér convergence lemma,
 Opial's weak convergence lemma in real Hilbert spaces, uniform boundedness of $\{z_k\}$, and Step 1
 of the weak convergence proof for ASPPA, proved under standard Lean axioms.
@@ -34,12 +34,16 @@ of the weak convergence proof for ASPPA, proved under standard Lean axioms.
 
 All declarations below live in namespace `Papers.arxiv_2610_02963`:
 
-- `AsppaBetaSummable`, `asppaBetaSummable_def`, `asppaBetaSummable_iff`: the sufficient
-  summability condition $\sum_{k=0}^\infty (\varphi_{k+1} - \varphi_k - 1)^2 \varphi_k
-  \|a_{k+1}\|^2 < +\infty$.
-- `asppaBetaSummable_of_eventually_asppaPhi_succ`,
-  `asppaBetaSummable_of_forall_asppaPhi_eq_natCast`: verification of `AsppaBetaSummable` when
-  $\varphi_{k+1} = \varphi_k + 1$ eventually (or $\varphi_k = k$ for all $k$).
+- `BetaSummable`, `betaSummable_iff`, `AsppaBetaSummable`,
+  `asppaBetaSummable_def`, `asppaBetaSummable_iff`: the sufficient summability condition
+  $\sum_{k=0}^\infty (\varphi_{k+1} - \varphi_k - 1)^2 \varphi_k \|a_{k+1}\|^2 < +\infty$ for an
+  arbitrary schedule $\{\varphi_k\}$ and residual sequence $\{a_k\}$, together with its ASPPA
+  specialization.
+- `betaSummable_of_eventually_succ`, `betaSummable_of_forall_eq_natCast`,
+  `asppaBetaSummable_of_eventually_asppaPhi_succ`,
+  `asppaBetaSummable_of_forall_asppaPhi_eq_natCast`: verification of `BetaSummable` (and its
+  `AsppaBetaSummable` specialization) when $\varphi_{k+1} = \varphi_k + 1$ eventually (or
+  $\varphi_k = k$ for all $k$, Remark A.7).
 - `cauchy_condensation_iff`, `tendsto_natCast_div_asppaPhi_zero_of_summable`: Cauchy condensation
   test for nonnegative antitone sequences and the ratio decay $k / \varphi_k \to 0$ when
   $\sum_{k=1}^\infty 1 / \varphi_k < +\infty$.
@@ -47,26 +51,29 @@ All declarations below live in namespace `Papers.arxiv_2610_02963`:
   lemma on $k \ge 1$ and Opial's weak convergence lemma in real Hilbert spaces.
 - `asppaLyapunov_eq_four_terms`, `norm_asppaZ_sub_sq_le`: four-term Lyapunov identity and uniform
   boundedness $\|z_k - x^*\|^2 \le \frac{r - 1}{r - 1 - c} \|x_0 - x^*\|^2$.
-- `summable_norm_asppaX_sub_asppaZ_sq_div_asppaPhi`, `exists_tendsto_norm_asppaZ_sub_sq`,
-  `exists_tendsto_norm_asppaX_sub_asppaZ_sq`: Step 1 summability of
-  $\|x_{k+1} - z_{k+1}\|^2 / \varphi_k$ and convergence of $\|z_k - x^*\|^2$ and
-  $\|x_k - z_k\|^2$ along non-halting trajectories.
+- `step1_auxG_of_schedule`, `exists_tendsto_norm_sub_sq_of_schedule`,
+  `exists_tendsto_norm_diff_sq_of_schedule`, `summable_norm_asppaX_sub_asppaZ_sq_div_asppaPhi`,
+  `exists_tendsto_norm_asppaZ_sub_sq`, `exists_tendsto_norm_asppaX_sub_asppaZ_sq`: Step 1
+  summability of $\|x_{k+1} - z_{k+1}\|^2 / \varphi_k$ and convergence of $\|z_k - x^*\|^2$ and
+  $\|x_k - z_k\|^2$ for general schedules and non-halting ASPPA trajectories.
 
 ## Source correspondence
 
 Anchored to `Manuscript.tex` (`arXiv:2610.02963`):
-- `\label{eq:sumbeta}` (Appendix A, lines 628–630): `AsppaBetaSummable`, `asppaBetaSummable_def`,
-  `asppaBetaSummable_iff`.
+- Eq. (A.1) (Appendix A, lines 628–630): `BetaSummable`,
+  `betaSummable_iff`, `AsppaBetaSummable`, `asppaBetaSummable_def`, `asppaBetaSummable_iff`.
 - Proposition A.1 (Cauchy Condensation Test, Appendix A, lines 633–635; repaired with `Antitone`):
   `cauchy_condensation_iff`.
-- `\label{prop:sumprop}` (Appendix A, lines 637–648): `quasi_fejer_summable_and_tendsto`.
-- `\label{prop:discreteopial}` (Appendix A, lines 650–653): `opial_weak_convergence`.
-- `\label{lem:zbounded}` (Appendix A, lines 660–675): `asppaLyapunov_eq_four_terms`,
+- Proposition A.2 (Appendix A, lines 637–648): `quasi_fejer_summable_and_tendsto`.
+- Proposition A.3 (Appendix A, lines 650–653): `opial_weak_convergence`.
+- Lemma A.5 (Appendix A, lines 660–675): `asppaLyapunov_eq_four_terms`,
   `norm_asppaZ_sub_sq_le`.
-- `\label{eq:xzsum}` and `\label{eq:xzlimit}` (Appendix A, lines 686–746):
-  `summable_norm_asppaX_sub_asppaZ_sq_div_asppaPhi`, `exists_tendsto_norm_asppaZ_sub_sq`,
-  `exists_tendsto_norm_asppaX_sub_asppaZ_sq`.
-- Remark A.7 (Appendix A, lines 852–854): `asppaBetaSummable_of_eventually_asppaPhi_succ`,
+- Eq. (A.2) and Eq. (A.3) (Appendix A, lines 686–746):
+  `step1_auxG_of_schedule`, `exists_tendsto_norm_sub_sq_of_schedule`,
+  `exists_tendsto_norm_diff_sq_of_schedule`, `summable_norm_asppaX_sub_asppaZ_sq_div_asppaPhi`,
+  `exists_tendsto_norm_asppaZ_sub_sq`, `exists_tendsto_norm_asppaX_sub_asppaZ_sq`.
+- Remark A.7 (Appendix A, lines 852–854): `betaSummable_of_eventually_succ`,
+  `betaSummable_of_forall_eq_natCast`, `asppaBetaSummable_of_eventually_asppaPhi_succ`,
   `asppaBetaSummable_of_forall_asppaPhi_eq_natCast`.
 
 ## Formalization Notes
@@ -75,14 +82,54 @@ See `README.md#formalization-notes` for the omitted nonincreasing (`Antitone`) h
 Proposition A.1 (Cauchy Condensation Test), repaired in `cauchy_condensation_iff`.
 -/
 
-@[expose] public section
+public section
 
 open Filter MonotoneOperator
 open scoped InnerProductSpace Topology
 
 namespace Papers.arxiv_2610_02963
 
-/-! ### Adaptive-Step Summability Condition `\eqref{eq:sumbeta}` and SPPA Specialization -/
+/-! ### Adaptive-Step Summability Condition Eq. (A.1) and SPPA Specialization -/
+
+section BetaSchedule
+
+variable {H : Type*} [NormedAddCommGroup H]
+
+/-- General adaptive-step summability condition
+$\sum_{k=0}^\infty (\varphi_{k+1} - \varphi_k - 1)^2 \varphi_k \|a_{k+1}\|^2 < +\infty$
+for an arbitrary parameter schedule $\{\varphi_k\}$ and residual sequence $\{a_k\}$. -/
+@[expose] def BetaSummable (φ : ℕ → ℝ) (a : ℕ → H) : Prop :=
+  Summable (fun k : ℕ ↦ (φ (k + 1) - φ k - 1) ^ 2 * φ k * ‖a (k + 1)‖ ^ 2)
+
+/-- Characterization of `BetaSummable`. -/
+@[simp, grind =]
+theorem betaSummable_iff (φ : ℕ → ℝ) (a : ℕ → H) :
+    BetaSummable φ a ↔
+      Summable (fun k : ℕ ↦ (φ (k + 1) - φ k - 1) ^ 2 * φ k * ‖a (k + 1)‖ ^ 2) := Iff.rfl
+
+/-- If a general schedule $\{\varphi_k\}$ satisfies $\varphi_{k+1} = \varphi_k + 1$ eventually as
+$k \to \infty$, then `BetaSummable φ a` holds automatically for any sequence $\{a_k\}$. -/
+theorem betaSummable_of_eventually_succ {φ : ℕ → ℝ} {a : ℕ → H}
+    (hstep : ∀ᶠ k : ℕ in atTop, φ (k + 1) = φ k + 1) :
+    BetaSummable φ a := by
+  rw [betaSummable_iff]
+  obtain ⟨K, hK⟩ := eventually_atTop.mp hstep
+  refine summable_of_ne_finset_zero (s := Finset.range K) fun k hk ↦ ?_
+  have hge : K ≤ k := by simpa [Finset.mem_range, not_lt] using hk
+  simp [hK k hge]
+
+/-- Original SPPA specialization (Remark A.7): whenever $\varphi_k = k$ for all $k \in \mathbb{N}$,
+`BetaSummable φ a` holds automatically for any sequence $\{a_k\}$. -/
+theorem betaSummable_of_forall_eq_natCast {φ : ℕ → ℝ} {a : ℕ → H}
+    (hphi : ∀ k : ℕ, φ k = (k : ℝ)) :
+    BetaSummable φ a :=
+  betaSummable_of_eventually_succ <|
+    Eventually.of_forall fun k ↦ by
+      rw [hphi (k + 1), hphi k]
+      push_cast
+      ring
+
+end BetaSchedule
 
 section BetaCondition
 
@@ -91,10 +138,8 @@ variable {H : Type*} [NormedAddCommGroup H] [InnerProductSpace ℝ H]
 /-- Summability condition $\sum_{k=0}^\infty (\varphi_{k+1} - \varphi_k - 1)^2 \varphi_k
 \|a_{k+1}\|^2 < +\infty$ sufficient for weak convergence and the $o(1 / k^2)$ residual rate of
 ASPPA. -/
-def AsppaBetaSummable (A : H → Set H) (r c α : ℝ) (x₀ : H) : Prop :=
-  Summable (fun k : ℕ ↦
-    (asppaPhi A r c α x₀ (k + 1) - asppaPhi A r c α x₀ k - 1) ^ 2 *
-      asppaPhi A r c α x₀ k * ‖asppaA A r c α x₀ (k + 1)‖ ^ 2)
+@[expose] def AsppaBetaSummable (A : H → Set H) (r c α : ℝ) (x₀ : H) : Prop :=
+  BetaSummable (asppaPhi A r c α x₀) (asppaA A r c α x₀)
 
 /-- Definitional unfolding of `AsppaBetaSummable`. -/
 theorem asppaBetaSummable_def (A : H → Set H) (r c α : ℝ) (x₀ : H) :
@@ -112,27 +157,22 @@ theorem asppaBetaSummable_iff (A : H → Set H) (r c α : ℝ) (x₀ : H) :
           asppaPhi A r c α x₀ k * ‖asppaA A r c α x₀ (k + 1)‖ ^ 2) := Iff.rfl
 
 /-- If $\varphi_{k+1} = \varphi_k + 1$ holds eventually as $k \to \infty$, then
-`AsppaBetaSummable` holds automatically. -/
+`AsppaBetaSummable` holds automatically (specialization of `betaSummable_of_eventually_succ`). -/
 theorem asppaBetaSummable_of_eventually_asppaPhi_succ (A : H → Set H) (r c α : ℝ) (x₀ : H)
     (hstep : ∀ᶠ k : ℕ in atTop,
       asppaPhi A r c α x₀ (k + 1) = asppaPhi A r c α x₀ k + 1) :
-    AsppaBetaSummable A r c α x₀ := by
-  rw [asppaBetaSummable_iff]
-  obtain ⟨K, hK⟩ := eventually_atTop.mp hstep
-  refine summable_of_ne_finset_zero (s := Finset.range K) fun k hk ↦ ?_
-  have hge : K ≤ k := by simpa [Finset.mem_range, not_lt] using hk
-  simp [hK k hge]
+    AsppaBetaSummable A r c α x₀ :=
+  betaSummable_of_eventually_succ hstep
 
-/-- Original SPPA specialization: whenever $\varphi_k = k$ for all $k \in \mathbb{N}$,
-`AsppaBetaSummable` holds automatically. -/
+/-- Specialization of `betaSummable_of_forall_eq_natCast` to `asppaPhi`: whenever
+$\varphi_k = k$ for all $k \in \mathbb{N}$, `AsppaBetaSummable` holds automatically. (Note: for
+Remark A.7's SPPA schedule $\varphi_k = k$ under arbitrary $r > 1$ and $0 < c < r - 1$, use
+`betaSummable_of_forall_eq_natCast` and
+`tendsto_toWeakSpace_sppaX_and_natCast_sq_mul_norm_sppaA_sq` directly.) -/
 theorem asppaBetaSummable_of_forall_asppaPhi_eq_natCast (A : H → Set H) (r c α : ℝ) (x₀ : H)
     (hphi : ∀ k : ℕ, asppaPhi A r c α x₀ k = (k : ℝ)) :
     AsppaBetaSummable A r c α x₀ :=
-  asppaBetaSummable_of_eventually_asppaPhi_succ A r c α x₀ <|
-    Eventually.of_forall fun k ↦ by
-      rw [hphi (k + 1), hphi k]
-      push_cast
-      ring
+  betaSummable_of_forall_eq_natCast hphi
 
 end BetaCondition
 
@@ -624,7 +664,235 @@ end Step1Algebra
 
 section Step1Main
 
-variable {H : Type*} [NormedAddCommGroup H] [InnerProductSpace ℝ H] [CompleteSpace H]
+variable {H : Type*} [NormedAddCommGroup H] [InnerProductSpace ℝ H]
+
+omit [InnerProductSpace ℝ H] in
+private lemma scheduleAuxG_nonneg {r c : ℝ} (hc0 : 0 < c) (hcr : c < r - 1)
+    (φ : ℕ → ℝ) (x z : ℕ → H) (xStar : H) (k : ℕ) :
+    0 ≤ 1 / 2 * ‖x k - z k‖ ^ 2 +
+      (r - c) * (φ k + r) ^ 2 / (2 * c * φ k ^ 2) * ‖z k - xStar‖ ^ 2 := by
+  have hrc : 0 < r - c := by linarith
+  positivity
+
+/-- Step 1 energy estimate for an arbitrary parameter schedule $\{\varphi_k\}$ satisfying
+$\varphi_k \ge k$, $\varphi_{k+1} \ge \varphi_k + 1$, the proximal-extrapolation relations, and
+`BetaSummable φ a`: both $\sum_{k=0}^\infty \frac{\|x_{k+1} - z_{k+1}\|^2}{\varphi_k} < +\infty$
+and the auxiliary energy $\mathcal{G}(k)$ converges to a nonnegative finite limit. -/
+theorem step1_auxG_of_schedule {A : H → Set H} (hA : IsMaximalMonotone A)
+    {r c : ℝ} (hr : 1 < r) (hc0 : 0 < c) (hcr : c < r - 1)
+    {φ : ℕ → ℝ} {x z a : ℕ → H} {xStar : H} (hxStar : xStar ∈ zeroSet A)
+    (hφ_ge : ∀ k : ℕ, (k : ℝ) ≤ φ k)
+    (hφ_step : ∀ k : ℕ, φ k + 1 ≤ φ (k + 1))
+    (ha_mem : ∀ k : ℕ, 1 ≤ k → a k ∈ A (x k))
+    (hx_eq : ∀ k : ℕ, 1 ≤ k →
+      x k = ((φ k + r) / φ k) • x (k + 1) - (r / φ k) • z k + ((φ k + r) / φ k) • a (k + 1))
+    (hz_eq : ∀ k : ℕ, z (k + 1) = z k - (c * (φ (k + 1) - φ k) / r) • a (k + 1))
+    (hbeta : BetaSummable φ a) :
+    Summable (fun k : ℕ ↦ ‖x (k + 1) - z (k + 1)‖ ^ 2 / φ k) ∧
+      ∃ lG ≥ 0, Tendsto (fun k : ℕ ↦
+        1 / 2 * ‖x k - z k‖ ^ 2 +
+          (r - c) * (φ k + r) ^ 2 / (2 * c * φ k ^ 2) * ‖z k - xStar‖ ^ 2) atTop (𝓝 lG) := by
+  let g : ℕ → ℝ := fun k ↦
+    1 / 2 * ‖x k - z k‖ ^ 2 +
+      (r - c) * (φ k + r) ^ 2 / (2 * c * φ k ^ 2) * ‖z k - xStar‖ ^ 2
+  let b : ℕ → ℝ := fun k ↦ r / 2 * (‖x (k + 1) - z (k + 1)‖ ^ 2 / φ k)
+  let d : ℕ → ℝ := fun k ↦
+    (1 + r) ^ 4 / (2 * r) * ((φ (k + 1) - φ k - 1) ^ 2 * φ k * ‖a (k + 1)‖ ^ 2)
+  have hφ_pos : ∀ k : ℕ, 1 ≤ k → 0 < φ k := fun k hk ↦ by
+    have h1 : (1 : ℝ) ≤ (k : ℝ) := by exact_mod_cast hk
+    linarith [hφ_ge k]
+  have ha_bdd : BddBelow (g '' Set.Ici 1) := ⟨0, by
+    rintro _ ⟨k, -, rfl⟩
+    exact scheduleAuxG_nonneg hc0 hcr φ x z xStar k⟩
+  have hb_nn : ∀ k : ℕ, 1 ≤ k → 0 ≤ b k := fun k hk ↦ by
+    have hφ := hφ_pos k hk
+    dsimp only [b]; positivity
+  have hd_nn : ∀ k : ℕ, 1 ≤ k → 0 ≤ d k := fun k hk ↦ by
+    have hφ := hφ_pos k hk
+    dsimp only [d]; positivity
+  have hd_sum_all : Summable d :=
+    ((betaSummable_iff φ a).mp hbeta).mul_left ((1 + r) ^ 4 / (2 * r))
+  have hrec : ∀ k : ℕ, 1 ≤ k → g (k + 1) ≤ g k - b k + d k := fun k hk ↦ by
+    have hφ1 : 1 ≤ φ k := by
+      have h1 : (1 : ℝ) ≤ (k : ℝ) := by exact_mod_cast hk
+      exact h1.trans (hφ_ge k)
+    have hmono : 0 ≤ ⟪a (k + 1), x (k + 1) - xStar⟫_ℝ := by
+      have hm := hA.isSetMonotone (ha_mem (k + 1) (Nat.succ_pos k)) (mem_zeroSet_iff.mp hxStar)
+      rwa [sub_zero, real_inner_comm] at hm
+    have halg := auxG_step_algebra hc0 hcr hφ1 (hφ_step k) (hx_eq k hk) (hz_eq k) hmono
+    dsimp only [g, b, d]
+    linarith
+  obtain ⟨hb_sum, lG, hlG⟩ := quasi_fejer_summable_and_tendsto ha_bdd hb_nn hd_nn
+    ((summable_nat_add_iff 1).mpr hd_sum_all) hrec
+  have hxz_sum : Summable (fun k : ℕ ↦ ‖x (k + 1) - z (k + 1)‖ ^ 2 / φ k) := by
+    have hmul := ((summable_nat_add_iff 1).mp hb_sum).mul_left (2 / r)
+    refine hmul.congr fun k ↦ ?_
+    dsimp only [b]
+    have hr0 : r ≠ 0 := by linarith
+    field_simp
+  exact ⟨hxz_sum, lG, ge_of_tendsto' hlG (scheduleAuxG_nonneg hc0 hcr φ x z xStar), hlG⟩
+
+/-- Schedule-general convergence of $\|z_k - x^*\|^2$ for any trajectory satisfying the Step 1
+relations, `BetaSummable φ a`, and weighted summability
+$\sum_{k=0}^\infty (\varphi_{k+1} - \varphi_k) \varphi_k \|a_{k+1}\|^2 < +\infty$. -/
+theorem exists_tendsto_norm_sub_sq_of_schedule {A : H → Set H} (hA : IsMaximalMonotone A)
+    {r c : ℝ} (hr : 1 < r) (hc0 : 0 < c) (hcr : c < r - 1)
+    {φ : ℕ → ℝ} {x z a : ℕ → H} {xStar : H} (hxStar : xStar ∈ zeroSet A)
+    (hφ_ge : ∀ k : ℕ, (k : ℝ) ≤ φ k)
+    (hφ_step : ∀ k : ℕ, φ k + 1 ≤ φ (k + 1))
+    (ha_mem : ∀ k : ℕ, 1 ≤ k → a k ∈ A (x k))
+    (hx_eq : ∀ k : ℕ, 1 ≤ k →
+      x k = ((φ k + r) / φ k) • x (k + 1) - (r / φ k) • z k + ((φ k + r) / φ k) • a (k + 1))
+    (hz_eq : ∀ k : ℕ, z (k + 1) = z k - (c * (φ (k + 1) - φ k) / r) • a (k + 1))
+    (hbeta : BetaSummable φ a)
+    (hsum_alpha : Summable (fun k : ℕ ↦ (φ (k + 1) - φ k) * φ k * ‖a (k + 1)‖ ^ 2)) :
+    ∃ lz ≥ 0, Tendsto (fun k : ℕ ↦ ‖z k - xStar‖ ^ 2) atTop (𝓝 lz) := by
+  have hxz_sum :=
+    (step1_auxG_of_schedule hA hr hc0 hcr hxStar hφ_ge hφ_step ha_mem hx_eq hz_eq hbeta).1
+  have hsum_beta := (betaSummable_iff φ a).mp hbeta
+  have hφ_nn : ∀ k : ℕ, 0 ≤ φ k := fun k ↦ (Nat.cast_nonneg k).trans (hφ_ge k)
+  have hφ_pos : ∀ k : ℕ, 1 ≤ k → 0 < φ k := fun k hk ↦ by
+    have h1 : (1 : ℝ) ≤ (k : ℝ) := by exact_mod_cast hk
+    linarith [hφ_ge k]
+  have hsum_delta_sq : Summable (fun k ↦
+      (φ (k + 1) - φ k) ^ 2 * φ k * ‖a (k + 1)‖ ^ 2) := by
+    refine (hsum_beta.add (hsum_alpha.mul_left 2)).of_nonneg_of_le (fun k ↦ ?_) (fun k ↦ ?_)
+    · have hφ := hφ_nn k
+      positivity
+    · have hφ := hφ_nn k
+      have hstep : 1 ≤ φ (k + 1) - φ k := by linarith [hφ_step k]
+      set Δ : ℝ := φ (k + 1) - φ k
+      have hΔ : Δ ^ 2 ≤ (Δ - 1) ^ 2 + 2 * Δ := by nlinarith
+      have hmul := mul_le_mul_of_nonneg_right (mul_le_mul_of_nonneg_right hΔ hφ)
+        (sq_nonneg ‖a (k + 1)‖)
+      linarith
+  let d : ℕ → ℝ := fun k ↦
+    c ^ 2 / (2 * r ^ 2) * ((φ (k + 1) - φ k) ^ 2 * φ k * ‖a (k + 1)‖ ^ 2) +
+      1 / 2 * (‖x (k + 1) - z (k + 1)‖ ^ 2 / φ k)
+  have hd_sum : Summable d :=
+    (hsum_delta_sq.mul_left (c ^ 2 / (2 * r ^ 2))).add (hxz_sum.mul_left (1 / 2))
+  let u : ℕ → ℝ := fun k ↦ 1 / 2 * ‖z k - xStar‖ ^ 2
+  have hrec : ∀ k : ℕ, 1 ≤ k → u (k + 1) ≤ u k - 0 + d k := fun k hk ↦ by
+    have hφk : 0 < φ k := hφ_pos k hk
+    have hΔ : 1 ≤ φ (k + 1) - φ k := by linarith [hφ_step k]
+    have hz_eq' : z k - xStar =
+        z (k + 1) - xStar + (c * (φ (k + 1) - φ k) / r) • a (k + 1) := by
+      rw [hz_eq k]
+      abel
+    have hzk_sq : ‖z k - xStar‖ ^ 2 = ‖z (k + 1) - xStar‖ ^ 2 +
+        2 * (c * (φ (k + 1) - φ k) / r) * ⟪a (k + 1), z (k + 1) - xStar⟫_ℝ +
+        (c * (φ (k + 1) - φ k) / r) ^ 2 * ‖a (k + 1)‖ ^ 2 := by
+      rw [hz_eq', norm_add_sq_real, norm_smul, Real.norm_eq_abs, mul_pow, sq_abs,
+        real_inner_smul_right, real_inner_comm (z (k + 1) - xStar)]
+      ring
+    have hzk_half : 1 / 2 * ‖z k - xStar‖ ^ 2 = 1 / 2 * ‖z (k + 1) - xStar‖ ^ 2 +
+        c * (φ (k + 1) - φ k) / r * ⟪a (k + 1), z (k + 1) - xStar⟫_ℝ +
+        1 / 2 * (c * (φ (k + 1) - φ k) / r) ^ 2 * ‖a (k + 1)‖ ^ 2 := by
+      rw [hzk_sq]; ring
+    have hsplit : ⟪a (k + 1), x (k + 1) - xStar⟫_ℝ =
+        ⟪a (k + 1), x (k + 1) - z (k + 1)⟫_ℝ + ⟪a (k + 1), z (k + 1) - xStar⟫_ℝ := by
+      rw [← inner_add_right, sub_add_sub_cancel]
+    have hmono : 0 ≤ ⟪a (k + 1), x (k + 1) - xStar⟫_ℝ := by
+      have hm := hA.isSetMonotone (ha_mem (k + 1) (Nat.succ_pos k)) (mem_zeroSet_iff.mp hxStar)
+      rwa [sub_zero, real_inner_comm] at hm
+    have hmono_term : 0 ≤ c * (φ (k + 1) - φ k) / r * ⟪a (k + 1), x (k + 1) - xStar⟫_ℝ :=
+      mul_nonneg (div_nonneg (mul_nonneg hc0.le (by linarith)) (by linarith)) hmono
+    have hmono_split : c * (φ (k + 1) - φ k) / r * ⟪a (k + 1), x (k + 1) - xStar⟫_ℝ =
+        c * (φ (k + 1) - φ k) / r * ⟪a (k + 1), x (k + 1) - z (k + 1)⟫_ℝ +
+          c * (φ (k + 1) - φ k) / r * ⟪a (k + 1), z (k + 1) - xStar⟫_ℝ := by
+      rw [hsplit]; ring
+    have hyoung := inner_le_sq_div_plus_mul
+      (v := (c * (φ (k + 1) - φ k) / r) • a (k + 1)) (w := x (k + 1) - z (k + 1))
+      (p := 1 / (2 * φ k)) (by positivity)
+    have hv_inner :
+        ⟪(c * (φ (k + 1) - φ k) / r) • a (k + 1), x (k + 1) - z (k + 1)⟫_ℝ =
+          c * (φ (k + 1) - φ k) / r * ⟪a (k + 1), x (k + 1) - z (k + 1)⟫_ℝ := by
+      rw [real_inner_smul_left]
+    have hv_norm : ‖(c * (φ (k + 1) - φ k) / r) • a (k + 1)‖ ^ 2 / (4 * (1 / (2 * φ k))) =
+        c ^ 2 / (2 * r ^ 2) * ((φ (k + 1) - φ k) ^ 2 * φ k * ‖a (k + 1)‖ ^ 2) := by
+      rw [norm_smul, mul_pow, Real.norm_eq_abs, sq_abs]
+      have h1 : φ k ≠ 0 := hφk.ne'
+      have h2 : r ≠ 0 := by linarith
+      field_simp; ring
+    rw [hv_inner, hv_norm] at hyoung
+    have hsq_nn : 0 ≤ 1 / 2 * (c * (φ (k + 1) - φ k) / r) ^ 2 * ‖a (k + 1)‖ ^ 2 := by positivity
+    have hdiv_eq : 1 / (2 * φ k) * ‖x (k + 1) - z (k + 1)‖ ^ 2 =
+        1 / 2 * (‖x (k + 1) - z (k + 1)‖ ^ 2 / φ k) := by ring
+    dsimp only [u, d]
+    linarith
+  obtain ⟨-, l, hl⟩ := quasi_fejer_summable_and_tendsto
+    ⟨0, by rintro _ ⟨k, -, rfl⟩; positivity⟩ (fun _ _ ↦ le_rfl)
+    (fun k hk ↦ by
+      have hφ := hφ_pos k hk
+      dsimp only [d]; positivity)
+    ((summable_nat_add_iff 1).mpr hd_sum) hrec
+  refine ⟨2 * l, by linarith [ge_of_tendsto' hl fun k ↦ by dsimp only [u]; positivity], ?_⟩
+  exact (hl.const_mul 2).congr fun k ↦ by dsimp only [u]; ring
+
+/-- Schedule-general convergence of $\|x_k - z_k\|^2$ under the Step 1 relations,
+`BetaSummable φ a`, and weighted summability
+$\sum_{k=0}^\infty (\varphi_{k+1} - \varphi_k) \varphi_k \|a_{k+1}\|^2 < +\infty$. -/
+theorem exists_tendsto_norm_diff_sq_of_schedule {A : H → Set H} (hA : IsMaximalMonotone A)
+    (hzero : (zeroSet A).Nonempty) {r c : ℝ} (hr : 1 < r) (hc0 : 0 < c) (hcr : c < r - 1)
+    {φ : ℕ → ℝ} {x z a : ℕ → H}
+    (hφ_ge : ∀ k : ℕ, (k : ℝ) ≤ φ k)
+    (hφ_step : ∀ k : ℕ, φ k + 1 ≤ φ (k + 1))
+    (ha_mem : ∀ k : ℕ, 1 ≤ k → a k ∈ A (x k))
+    (hx_eq : ∀ k : ℕ, 1 ≤ k →
+      x k = ((φ k + r) / φ k) • x (k + 1) - (r / φ k) • z k + ((φ k + r) / φ k) • a (k + 1))
+    (hz_eq : ∀ k : ℕ, z (k + 1) = z k - (c * (φ (k + 1) - φ k) / r) • a (k + 1))
+    (hbeta : BetaSummable φ a)
+    (hsum_alpha : Summable (fun k : ℕ ↦ (φ (k + 1) - φ k) * φ k * ‖a (k + 1)‖ ^ 2)) :
+    ∃ lxz ≥ 0, Tendsto (fun k : ℕ ↦ ‖x k - z k‖ ^ 2) atTop (𝓝 lxz) := by
+  obtain ⟨xStar, hxStar⟩ := hzero
+  obtain ⟨lG, -, hlG⟩ :=
+    (step1_auxG_of_schedule hA hr hc0 hcr hxStar hφ_ge hφ_step ha_mem hx_eq hz_eq hbeta).2
+  obtain ⟨lz, -, hlz⟩ := exists_tendsto_norm_sub_sq_of_schedule hA hr hc0 hcr hxStar
+    hφ_ge hφ_step ha_mem hx_eq hz_eq hbeta hsum_alpha
+  have hφ_pos : ∀ k : ℕ, 1 ≤ k → 0 < φ k := fun k hk ↦ by
+    have h1 : (1 : ℝ) ≤ (k : ℝ) := by exact_mod_cast hk
+    linarith [hφ_ge k]
+  have hinv : Tendsto (fun k : ℕ ↦ (φ k)⁻¹) atTop (𝓝 0) :=
+    squeeze_zero'
+      (eventually_ge_atTop 1 |>.mono fun k hk ↦ inv_nonneg.mpr (hφ_pos k hk).le)
+      (eventually_ge_atTop 1 |>.mono fun k hk ↦ by
+        have hk_pos : (0 : ℝ) < (k : ℝ) := by positivity
+        exact inv_anti₀ hk_pos (hφ_ge k))
+      (tendsto_inv_atTop_zero.comp tendsto_natCast_atTop_atTop)
+  have hratio : Tendsto (fun k : ℕ ↦ (r - c) * (φ k + r) ^ 2 / (2 * c * φ k ^ 2))
+      atTop (𝓝 ((r - c) / (2 * c))) := by
+    have hlim_sq : Tendsto (fun k : ℕ ↦ (r - c) / (2 * c) * (1 + r * (φ k)⁻¹) ^ 2) atTop
+        (𝓝 ((r - c) / (2 * c) * (1 + r * 0) ^ 2)) :=
+      tendsto_const_nhds.mul ((tendsto_const_nhds.add (tendsto_const_nhds.mul hinv)).pow 2)
+    have hlim_sq' : Tendsto (fun k : ℕ ↦ (r - c) / (2 * c) * (1 + r * (φ k)⁻¹) ^ 2) atTop
+        (𝓝 ((r - c) / (2 * c))) := by
+      simpa using hlim_sq
+    refine hlim_sq'.congr' (eventually_ge_atTop 1 |>.mono fun k hk ↦ ?_)
+    have hφ : φ k ≠ 0 := (hφ_pos k hk).ne'
+    have hc0' : c ≠ 0 := hc0.ne'
+    field_simp
+  have hxz_lim : Tendsto (fun k : ℕ ↦ ‖x k - z k‖ ^ 2)
+      atTop (𝓝 (2 * (lG - (r - c) / (2 * c) * lz))) := by
+    have hdiff := (hlG.sub (hratio.mul hlz)).const_mul 2
+    refine hdiff.congr fun k ↦ ?_
+    ring
+  exact ⟨2 * (lG - (r - c) / (2 * c) * lz), ge_of_tendsto' hxz_lim (fun _ ↦ sq_nonneg _), hxz_lim⟩
+
+section ASPPA
+
+variable [CompleteSpace H]
+
+private lemma asppaX_eq_active {A : H → Set H} (hA : IsMaximalMonotone A)
+    {r c α : ℝ} (hr : 1 < r) (hc0 : 0 < c) (hcr : c < r - 1) (hα1 : α < 1)
+    {x₀ : H} (hactive : ∀ m : ℕ, asppaHalted A r c α x₀ m = false) {k : ℕ} (hk : 1 ≤ k) :
+    asppaX A r c α x₀ k =
+      ((asppaPhi A r c α x₀ k + r) / asppaPhi A r c α x₀ k) • asppaX A r c α x₀ (k + 1) -
+        (r / asppaPhi A r c α x₀ k) • asppaZ A r c α x₀ k +
+        ((asppaPhi A r c α x₀ k + r) / asppaPhi A r c α x₀ k) •
+          asppaA A r c α x₀ (k + 1) := by
+  have hφ_pos := asppaPhi_pos_of_pos hA hr hc0 hcr hα1 x₀ hk
+  have hφr_pos : 0 < asppaPhi A r c α x₀ k + r := by linarith
+  exact asppaX_eq_of_halted_eq_false (hactive k) hφ_pos.ne' hφr_pos.ne'
 
 private lemma step1_asppaAuxG {A : H → Set H} (hA : IsMaximalMonotone A)
     {r c α : ℝ} (hr : 1 < r) (hc0 : 0 < c) (hcr : c < r - 1) (hα1 : α < 1)
@@ -633,52 +901,10 @@ private lemma step1_asppaAuxG {A : H → Set H} (hA : IsMaximalMonotone A)
     (hactive : ∀ m : ℕ, asppaHalted A r c α x₀ m = false) :
     Summable (fun k : ℕ ↦ ‖asppaX A r c α x₀ (k + 1) - asppaZ A r c α x₀ (k + 1)‖ ^ 2 /
         asppaPhi A r c α x₀ k) ∧
-      ∃ lG ≥ 0, Tendsto (asppaAuxG A r c α x₀ xStar) atTop (𝓝 lG) := by
-  let a := asppaAuxG A r c α x₀ xStar
-  let b : ℕ → ℝ := fun k ↦
-    r / 2 * (‖asppaX A r c α x₀ (k + 1) - asppaZ A r c α x₀ (k + 1)‖ ^ 2 /
-      asppaPhi A r c α x₀ k)
-  let d : ℕ → ℝ := fun k ↦
-    (1 + r) ^ 4 / (2 * r) *
-      ((asppaPhi A r c α x₀ (k + 1) - asppaPhi A r c α x₀ k - 1) ^ 2 *
-        asppaPhi A r c α x₀ k * ‖asppaA A r c α x₀ (k + 1)‖ ^ 2)
-  have ha_bdd : BddBelow (a '' Set.Ici 1) := ⟨0, by
-    rintro _ ⟨k, -, rfl⟩
-    exact asppaAuxG_nonneg hc0 hcr x₀ xStar k⟩
-  have hb_nn : ∀ k : ℕ, 1 ≤ k → 0 ≤ b k := fun k hk ↦ by
-    have hφ := asppaPhi_pos_of_pos hA hr hc0 hcr hα1 x₀ hk
-    dsimp only [b]; positivity
-  have hd_nn : ∀ k : ℕ, 1 ≤ k → 0 ≤ d k := fun k hk ↦ by
-    have hφ := asppaPhi_pos_of_pos hA hr hc0 hcr hα1 x₀ hk
-    dsimp only [d]; positivity
-  have hd_sum_all : Summable d :=
-    ((asppaBetaSummable_iff A r c α x₀).mp hbeta).mul_left ((1 + r) ^ 4 / (2 * r))
-  have hrec : ∀ k : ℕ, 1 ≤ k → a (k + 1) ≤ a k - b k + d k := fun k hk ↦ by
-    have hφ_ge : 1 ≤ asppaPhi A r c α x₀ k := by
-      have h1 : (1 : ℝ) ≤ (k : ℝ) := by exact_mod_cast hk
-      exact h1.trans (natCast_le_asppaPhi hA hr hc0 hcr hα1 x₀ k)
-    have hφ_pos : 0 < asppaPhi A r c α x₀ k := by linarith
-    have hφr_pos : 0 < asppaPhi A r c α x₀ k + r := by linarith
-    have hmono : 0 ≤ ⟪asppaA A r c α x₀ (k + 1), asppaX A r c α x₀ (k + 1) - xStar⟫_ℝ := by
-      have hm := hA.isSetMonotone (asppaA_mem_apply hA r c α x₀ (Nat.succ_pos k))
-        (mem_zeroSet_iff.mp hxStar)
-      rwa [sub_zero, real_inner_comm] at hm
-    have halg := auxG_step_algebra hc0 hcr hφ_ge
-      (asppaPhi_add_one_le_succ hA hr hc0 hcr hα1 x₀ k)
-      (asppaX_eq_of_halted_eq_false (hactive k) hφ_pos.ne' hφr_pos.ne')
-      (asppaZ_succ_eq A r c α x₀ k) hmono
-    dsimp only [a, b, d, asppaAuxG]
-    linarith
-  obtain ⟨hb_sum, lG, hlG⟩ := quasi_fejer_summable_and_tendsto ha_bdd hb_nn hd_nn
-    ((summable_nat_add_iff 1).mpr hd_sum_all) hrec
-  have hxz_sum : Summable (fun k : ℕ ↦
-      ‖asppaX A r c α x₀ (k + 1) - asppaZ A r c α x₀ (k + 1)‖ ^ 2 / asppaPhi A r c α x₀ k) := by
-    have hmul := ((summable_nat_add_iff 1).mp hb_sum).mul_left (2 / r)
-    refine hmul.congr fun k ↦ ?_
-    dsimp only [b]
-    have hr0 : r ≠ 0 := by linarith
-    field_simp
-  exact ⟨hxz_sum, lG, ge_of_tendsto' hlG (asppaAuxG_nonneg hc0 hcr x₀ xStar), hlG⟩
+      ∃ lG ≥ 0, Tendsto (asppaAuxG A r c α x₀ xStar) atTop (𝓝 lG) :=
+  step1_auxG_of_schedule hA hr hc0 hcr hxStar (natCast_le_asppaPhi hA hr hc0 hcr hα1 x₀)
+    (asppaPhi_add_one_le_succ hA hr hc0 hcr hα1 x₀) (fun _ hk ↦ asppaA_mem_apply hA r c α x₀ hk)
+    (fun _ hk ↦ asppaX_eq_active hA hr hc0 hcr hα1 hactive hk) (asppaZ_succ_eq A r c α x₀) hbeta
 
 /-- Weighted primal-auxiliary difference summability: for maximally monotone $A$ with nonempty
 $\mathrm{zero}(A)$, $r > 1$, $0 < c < r - 1$, $\alpha < 1$, and a non-halting trajectory
@@ -703,95 +929,12 @@ theorem exists_tendsto_norm_asppaZ_sub_sq {A : H → Set H} (hA : IsMaximalMonot
     (hα0 : 0 < α) (hα1 : α < 1) (x₀ : H) (hbeta : AsppaBetaSummable A r c α x₀)
     (hactive : ∀ m : ℕ, asppaHalted A r c α x₀ m = false)
     {xStar : H} (hxStar : xStar ∈ zeroSet A) :
-    ∃ lz ≥ 0, Tendsto (fun k : ℕ ↦ ‖asppaZ A r c α x₀ k - xStar‖ ^ 2) atTop (𝓝 lz) := by
-  have hxz_sum := summable_norm_asppaX_sub_asppaZ_sq_div_asppaPhi hA hzero hr hc0 hcr hα1 x₀
-    hbeta hactive
-  have hsum_alpha := summable_sub_asppaPhi_mul_norm_asppaA_succ_sq hA hzero hr hc0 hcr hα0 hα1 x₀
-  have hsum_beta := (asppaBetaSummable_iff A r c α x₀).mp hbeta
-  have hsum_delta_sq : Summable (fun k ↦
-      (asppaPhi A r c α x₀ (k + 1) - asppaPhi A r c α x₀ k) ^ 2 *
-        asppaPhi A r c α x₀ k * ‖asppaA A r c α x₀ (k + 1)‖ ^ 2) := by
-    refine (hsum_beta.add (hsum_alpha.mul_left 2)).of_nonneg_of_le (fun k ↦ ?_) (fun k ↦ ?_)
-    · have hφ := asppaPhi_nonneg hA hr hc0 hcr hα1 x₀ k
-      positivity
-    · have hφ := asppaPhi_nonneg hA hr hc0 hcr hα1 x₀ k
-      have hstep : 1 ≤ asppaPhi A r c α x₀ (k + 1) - asppaPhi A r c α x₀ k := by
-        linarith [asppaPhi_add_one_le_succ hA hr hc0 hcr hα1 x₀ k]
-      set Δ : ℝ := asppaPhi A r c α x₀ (k + 1) - asppaPhi A r c α x₀ k
-      have hΔ : Δ ^ 2 ≤ (Δ - 1) ^ 2 + 2 * Δ := by nlinarith
-      have hmul := mul_le_mul_of_nonneg_right (mul_le_mul_of_nonneg_right hΔ hφ)
-        (sq_nonneg ‖asppaA A r c α x₀ (k + 1)‖)
-      linarith
-  let d : ℕ → ℝ := fun k ↦
-    c ^ 2 / (2 * r ^ 2) * ((asppaPhi A r c α x₀ (k + 1) - asppaPhi A r c α x₀ k) ^ 2 *
-      asppaPhi A r c α x₀ k * ‖asppaA A r c α x₀ (k + 1)‖ ^ 2) +
-    1 / 2 * (‖asppaX A r c α x₀ (k + 1) - asppaZ A r c α x₀ (k + 1)‖ ^ 2 /
-      asppaPhi A r c α x₀ k)
-  have hd_sum : Summable d :=
-    (hsum_delta_sq.mul_left (c ^ 2 / (2 * r ^ 2))).add (hxz_sum.mul_left (1 / 2))
-  let a : ℕ → ℝ := fun k ↦ 1 / 2 * ‖asppaZ A r c α x₀ k - xStar‖ ^ 2
-  have hrec : ∀ k : ℕ, 1 ≤ k → a (k + 1) ≤ a k - 0 + d k := fun k hk ↦ by
-    set φk : ℝ := asppaPhi A r c α x₀ k
-    set φNext : ℝ := asppaPhi A r c α x₀ (k + 1)
-    set xNext : H := asppaX A r c α x₀ (k + 1)
-    set zNext : H := asppaZ A r c α x₀ (k + 1)
-    set zk : H := asppaZ A r c α x₀ k
-    set aNext : H := asppaA A r c α x₀ (k + 1)
-    have hφ_pos : 0 < φk := asppaPhi_pos_of_pos hA hr hc0 hcr hα1 x₀ hk
-    have hΔ : 1 ≤ φNext - φk := by
-      linarith [asppaPhi_add_one_le_succ hA hr hc0 hcr hα1 x₀ k]
-    have hz_eq : zk - xStar = zNext - xStar + (c * (φNext - φk) / r) • aNext := by
-      dsimp only [zk, zNext, φk, φNext, aNext]
-      rw [asppaZ_succ_eq A r c α x₀ k]
-      abel
-    have hzk_sq : ‖zk - xStar‖ ^ 2 = ‖zNext - xStar‖ ^ 2 +
-        2 * (c * (φNext - φk) / r) * ⟪aNext, zNext - xStar⟫_ℝ +
-        (c * (φNext - φk) / r) ^ 2 * ‖aNext‖ ^ 2 := by
-      rw [hz_eq, norm_add_sq_real, norm_smul, Real.norm_eq_abs, mul_pow, sq_abs,
-        real_inner_smul_right, real_inner_comm (zNext - xStar)]
-      ring
-    have hzk_half : 1 / 2 * ‖zk - xStar‖ ^ 2 = 1 / 2 * ‖zNext - xStar‖ ^ 2 +
-        c * (φNext - φk) / r * ⟪aNext, zNext - xStar⟫_ℝ +
-        1 / 2 * (c * (φNext - φk) / r) ^ 2 * ‖aNext‖ ^ 2 := by
-      rw [hzk_sq]; ring
-    have hsplit : ⟪aNext, xNext - xStar⟫_ℝ =
-        ⟪aNext, xNext - zNext⟫_ℝ + ⟪aNext, zNext - xStar⟫_ℝ := by
-      rw [← inner_add_right, sub_add_sub_cancel]
-    have hmono : 0 ≤ ⟪aNext, xNext - xStar⟫_ℝ := by
-      have hm := hA.isSetMonotone (asppaA_mem_apply hA r c α x₀ (Nat.succ_pos k))
-        (mem_zeroSet_iff.mp hxStar)
-      rwa [sub_zero, real_inner_comm] at hm
-    have hmono_term : 0 ≤ c * (φNext - φk) / r * ⟪aNext, xNext - xStar⟫_ℝ :=
-      mul_nonneg (div_nonneg (mul_nonneg hc0.le (by linarith)) (by linarith)) hmono
-    have hmono_split : c * (φNext - φk) / r * ⟪aNext, xNext - xStar⟫_ℝ =
-        c * (φNext - φk) / r * ⟪aNext, xNext - zNext⟫_ℝ +
-          c * (φNext - φk) / r * ⟪aNext, zNext - xStar⟫_ℝ := by
-      rw [hsplit]; ring
-    have hyoung := inner_le_sq_div_plus_mul
-      (v := (c * (φNext - φk) / r) • aNext) (w := xNext - zNext) (p := 1 / (2 * φk)) (by positivity)
-    have hv_inner : ⟪(c * (φNext - φk) / r) • aNext, xNext - zNext⟫_ℝ =
-        c * (φNext - φk) / r * ⟪aNext, xNext - zNext⟫_ℝ := by
-      rw [real_inner_smul_left]
-    have hv_norm : ‖(c * (φNext - φk) / r) • aNext‖ ^ 2 / (4 * (1 / (2 * φk))) =
-        c ^ 2 / (2 * r ^ 2) * ((φNext - φk) ^ 2 * φk * ‖aNext‖ ^ 2) := by
-      rw [norm_smul, mul_pow, Real.norm_eq_abs, sq_abs]
-      have h1 : φk ≠ 0 := hφ_pos.ne'
-      have h2 : r ≠ 0 := by linarith
-      field_simp; ring
-    rw [hv_inner, hv_norm] at hyoung
-    have hsq_nn : 0 ≤ 1 / 2 * (c * (φNext - φk) / r) ^ 2 * ‖aNext‖ ^ 2 := by positivity
-    have hdiv_eq : 1 / (2 * φk) * ‖xNext - zNext‖ ^ 2 = 1 / 2 * (‖xNext - zNext‖ ^ 2 / φk) := by
-      ring
-    dsimp only [a, d]
-    linarith
-  obtain ⟨-, l, hl⟩ := quasi_fejer_summable_and_tendsto
-    ⟨0, by rintro _ ⟨k, -, rfl⟩; positivity⟩ (fun _ _ ↦ le_rfl)
-    (fun k hk ↦ by
-      have hφ := asppaPhi_pos_of_pos hA hr hc0 hcr hα1 x₀ hk
-      dsimp only [d]; positivity)
-    ((summable_nat_add_iff 1).mpr hd_sum) hrec
-  refine ⟨2 * l, by linarith [ge_of_tendsto' hl fun k ↦ by dsimp only [a]; positivity], ?_⟩
-  exact (hl.const_mul 2).congr fun k ↦ by dsimp only [a]; ring
+    ∃ lz ≥ 0, Tendsto (fun k : ℕ ↦ ‖asppaZ A r c α x₀ k - xStar‖ ^ 2) atTop (𝓝 lz) :=
+  exists_tendsto_norm_sub_sq_of_schedule hA hr hc0 hcr hxStar
+    (natCast_le_asppaPhi hA hr hc0 hcr hα1 x₀) (asppaPhi_add_one_le_succ hA hr hc0 hcr hα1 x₀)
+    (fun _ hk ↦ asppaA_mem_apply hA r c α x₀ hk)
+    (fun _ hk ↦ asppaX_eq_active hA hr hc0 hcr hα1 hactive hk) (asppaZ_succ_eq A r c α x₀) hbeta
+    (summable_sub_asppaPhi_mul_norm_asppaA_succ_sq hA hzero hr hc0 hcr hα0 hα1 x₀)
 
 /-- Convergence of the squared primal-auxiliary difference: for maximally monotone $A$ with
 nonempty $\mathrm{zero}(A)$, $r > 1$, $0 < c < r - 1$, $0 < \alpha < 1$, and a non-halting
@@ -801,40 +944,14 @@ theorem exists_tendsto_norm_asppaX_sub_asppaZ_sq {A : H → Set H} (hA : IsMaxim
     (hα0 : 0 < α) (hα1 : α < 1) (x₀ : H) (hbeta : AsppaBetaSummable A r c α x₀)
     (hactive : ∀ m : ℕ, asppaHalted A r c α x₀ m = false) :
     ∃ lxz ≥ 0, Tendsto (fun k : ℕ ↦ ‖asppaX A r c α x₀ k - asppaZ A r c α x₀ k‖ ^ 2)
-      atTop (𝓝 lxz) := by
-  obtain ⟨xStar, hxStar⟩ := hzero
-  obtain ⟨lG, -, hlG⟩ := (step1_asppaAuxG hA hr hc0 hcr hα1 x₀ hxStar hbeta hactive).2
-  obtain ⟨lz, -, hlz⟩ := exists_tendsto_norm_asppaZ_sub_sq hA ⟨xStar, hxStar⟩ hr hc0 hcr hα0 hα1
-    x₀ hbeta hactive hxStar
-  have hinv : Tendsto (fun k : ℕ ↦ (asppaPhi A r c α x₀ k)⁻¹) atTop (𝓝 0) :=
-    squeeze_zero'
-      (eventually_ge_atTop 1 |>.mono fun k hk ↦
-        inv_nonneg.mpr (asppaPhi_pos_of_pos hA hr hc0 hcr hα1 x₀ hk).le)
-      (eventually_ge_atTop 1 |>.mono fun k hk ↦ by
-        have hk_pos : (0 : ℝ) < (k : ℝ) := by positivity
-        exact inv_anti₀ hk_pos (natCast_le_asppaPhi hA hr hc0 hcr hα1 x₀ k))
-      (tendsto_inv_atTop_zero.comp tendsto_natCast_atTop_atTop)
-  have hratio : Tendsto (fun k : ℕ ↦
-      (r - c) * (asppaPhi A r c α x₀ k + r) ^ 2 / (2 * c * asppaPhi A r c α x₀ k ^ 2))
-      atTop (𝓝 ((r - c) / (2 * c))) := by
-    have hlim_sq : Tendsto (fun k : ℕ ↦ (r - c) / (2 * c) *
-        (1 + r * (asppaPhi A r c α x₀ k)⁻¹) ^ 2) atTop
-        (𝓝 ((r - c) / (2 * c) * (1 + r * 0) ^ 2)) :=
-      tendsto_const_nhds.mul ((tendsto_const_nhds.add (tendsto_const_nhds.mul hinv)).pow 2)
-    have hlim_sq' : Tendsto (fun k : ℕ ↦ (r - c) / (2 * c) *
-        (1 + r * (asppaPhi A r c α x₀ k)⁻¹) ^ 2) atTop (𝓝 ((r - c) / (2 * c))) := by
-      simpa using hlim_sq
-    refine hlim_sq'.congr' (eventually_ge_atTop 1 |>.mono fun k hk ↦ ?_)
-    have hφ : asppaPhi A r c α x₀ k ≠ 0 := (asppaPhi_pos_of_pos hA hr hc0 hcr hα1 x₀ hk).ne'
-    have hc0' : c ≠ 0 := hc0.ne'
-    field_simp
-  have hxz_lim : Tendsto (fun k : ℕ ↦ ‖asppaX A r c α x₀ k - asppaZ A r c α x₀ k‖ ^ 2)
-      atTop (𝓝 (2 * (lG - (r - c) / (2 * c) * lz))) := by
-    have hdiff := (hlG.sub (hratio.mul hlz)).const_mul 2
-    refine hdiff.congr fun k ↦ ?_
-    dsimp only [asppaAuxG]
-    ring
-  exact ⟨2 * (lG - (r - c) / (2 * c) * lz), ge_of_tendsto' hxz_lim (fun _ ↦ sq_nonneg _), hxz_lim⟩
+      atTop (𝓝 lxz) :=
+  exists_tendsto_norm_diff_sq_of_schedule hA hzero hr hc0 hcr
+    (natCast_le_asppaPhi hA hr hc0 hcr hα1 x₀) (asppaPhi_add_one_le_succ hA hr hc0 hcr hα1 x₀)
+    (fun _ hk ↦ asppaA_mem_apply hA r c α x₀ hk)
+    (fun _ hk ↦ asppaX_eq_active hA hr hc0 hcr hα1 hactive hk) (asppaZ_succ_eq A r c α x₀) hbeta
+    (summable_sub_asppaPhi_mul_norm_asppaA_succ_sq hA hzero hr hc0 hcr hα0 hα1 x₀)
+
+end ASPPA
 
 end Step1Main
 

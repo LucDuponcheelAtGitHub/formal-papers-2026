@@ -52,7 +52,7 @@ diffusions with small mutation rates* (`arXiv:2610.05804`), under standard Lean 
 None.
 -/
 
-@[expose] public section
+public section
 
 open Filter MeasureTheory Set
 open scoped ENNReal Nat NNReal Topology
@@ -73,7 +73,7 @@ noncomputable def fellerMixtureTerm (x₀ μ β x : ℝ) (l : ℕ) : ℝ :=
 @[simp, grind =] theorem fellerMixtureTerm_apply (x₀ μ β x : ℝ) (l : ℕ) :
     fellerMixtureTerm x₀ μ β x l =
       Real.exp (-x₀ * μ) * (x₀ * μ) ^ (l + 1) / (((l + 1)! : ℕ) : ℝ) *
-        (x ^ l / (β ^ (l + 1) * ((l ! : ℕ) : ℝ)) * Real.exp (-x / β)) := rfl
+        (x ^ l / (β ^ (l + 1) * ((l ! : ℕ) : ℝ)) * Real.exp (-x / β)) := by rfl
 
 /-- Continuous part of Feller's Poisson–Gamma mixture density
 on `(0, ∞)` (zero on `x ≤ 0`). -/
@@ -83,7 +83,7 @@ noncomputable def fellerContDensity (α x₀ t x : ℝ) : ℝ :=
 /-- Definitional expansion of `fellerContDensity`. -/
 theorem fellerContDensity_def (α x₀ t x : ℝ) :
     fellerContDensity α x₀ t x =
-      if 0 < x then ∑' l : ℕ, fellerMixtureTerm x₀ (fellerMu α t) (fellerBeta α t) x l else 0 :=
+      if 0 < x then ∑' l : ℕ, fellerMixtureTerm x₀ (fellerMu α t) (fellerBeta α t) x l else 0 := by
   rfl
 
 /-- Evaluation of `fellerContDensity` for `0 < x`. -/
@@ -297,7 +297,7 @@ theorem fellerMeasure_def (α x₀ t : ℝ) :
     fellerMeasure α x₀ t =
       ENNReal.ofReal (Real.exp (-x₀ * fellerMu α t)) • Measure.dirac 0 +
         (volume.restrict (Set.Ioi 0)).withDensity
-          (fun x ↦ ENNReal.ofReal (fellerContDensity α x₀ t x)) := rfl
+          (fun x ↦ ENNReal.ofReal (fellerContDensity α x₀ t x)) := by rfl
 
 private lemma lintegral_fellerContDensity_Ioi (α : ℝ) {x₀ t : ℝ} (hx₀ : 0 ≤ x₀) (ht : 0 < t) :
     ∫⁻ x in Set.Ioi 0, ENNReal.ofReal (fellerContDensity α x₀ t x) =
@@ -330,7 +330,7 @@ noncomputable def scaledFellerContDensity (α x₀ t z : ℝ) : ℝ :=
 /-- Definitional expansion of `scaledFellerContDensity`. -/
 theorem scaledFellerContDensity_def (α x₀ t z : ℝ) :
     scaledFellerContDensity α x₀ t z =
-      Real.exp (α * t) * fellerContDensity α x₀ t (z * Real.exp (α * t)) := rfl
+      Real.exp (α * t) * fellerContDensity α x₀ t (z * Real.exp (α * t)) := by rfl
 
 /-- Evaluation of `scaledFellerContDensity` for `0 < t` and `0 < z` as the
 explicit `μ(t)` series in Burden, matching `fellerMixtureTerm` with `β = μ⁻¹`.
@@ -408,7 +408,7 @@ theorem scaledFellerMeasure_def (α x₀ t : ℝ) :
     scaledFellerMeasure α x₀ t =
       ENNReal.ofReal (Real.exp (-x₀ * fellerMu α t)) • Measure.dirac 0 +
         (volume.restrict (Set.Ioi 0)).withDensity
-          (fun z ↦ ENNReal.ofReal (scaledFellerContDensity α x₀ t z)) := rfl
+          (fun z ↦ ENNReal.ofReal (scaledFellerContDensity α x₀ t z)) := by rfl
 
 /-- Pushforward bridge from `fellerMeasure α x₀ t` to `scaledFellerMeasure α x₀ t`:
 `scaledFellerMeasure α x₀ t = (fellerMeasure α x₀ t).map (fun x ↦ x * exp (-α * t))`. -/
@@ -494,7 +494,7 @@ theorem isProbabilityMeasure_scaledFellerMeasure (α : ℝ) {x₀ t : ℝ} (hx�
   rw [scaledFellerMeasure_eq_map α x₀ t]
   exact (Measure.isProbabilityMeasure_map_iff (by fun_prop)).mpr hprob
 
-/-- Supercritical (`0 < α`) large-time limit density for $Z(\infty)$ (`\label{approxFZ}`, `t = ∞`
+/-- Supercritical (`0 < α`) large-time limit density for $Z(\infty)$ (Eq. (12), `t = ∞`
 case), obtained by replacing `fellerMu α t` with `2 * α`. -/
 noncomputable def scaledFellerLimitContDensity (α x₀ z : ℝ) : ℝ :=
   if 0 < z then ∑' l : ℕ, fellerMixtureTerm x₀ (2 * α) (2 * α)⁻¹ z l else 0
@@ -502,7 +502,7 @@ noncomputable def scaledFellerLimitContDensity (α x₀ z : ℝ) : ℝ :=
 /-- Definitional expansion of `scaledFellerLimitContDensity`. -/
 theorem scaledFellerLimitContDensity_def (α x₀ z : ℝ) :
     scaledFellerLimitContDensity α x₀ z =
-      if 0 < z then ∑' l : ℕ, fellerMixtureTerm x₀ (2 * α) (2 * α)⁻¹ z l else 0 := rfl
+      if 0 < z then ∑' l : ℕ, fellerMixtureTerm x₀ (2 * α) (2 * α)⁻¹ z l else 0 := by rfl
 
 /-- Measurability of `z ↦ scaledFellerLimitContDensity α x₀ z`. -/
 @[fun_prop] theorem measurable_scaledFellerLimitContDensity (α x₀ : ℝ) :
@@ -523,7 +523,7 @@ theorem scaledFellerLimitMeasure_def (α x₀ : ℝ) :
     scaledFellerLimitMeasure α x₀ =
       ENNReal.ofReal (Real.exp (-x₀ * (2 * α))) • Measure.dirac 0 +
         (volume.restrict (Set.Ioi 0)).withDensity
-          (fun z ↦ ENNReal.ofReal (scaledFellerLimitContDensity α x₀ z)) := rfl
+          (fun z ↦ ENNReal.ofReal (scaledFellerLimitContDensity α x₀ z)) := by rfl
 
 /-- For `0 < α` and `0 ≤ x₀`, `scaledFellerLimitMeasure α x₀` is a probability measure on `ℝ`. -/
 theorem isProbabilityMeasure_scaledFellerLimitMeasure {α x₀ : ℝ} (hα : 0 < α) (hx₀ : 0 ≤ x₀) :
@@ -550,7 +550,7 @@ noncomputable def zetaOneAllele (α x₀ t phi : ℝ) : ℝ :=
 
 /-- Definitional expansion of `zetaOneAllele`. -/
 theorem zetaOneAllele_def (α x₀ t phi : ℝ) :
-    zetaOneAllele α x₀ t phi = Real.exp (-x₀ * phi / (1 + phi / fellerMu α t)) := rfl
+    zetaOneAllele α x₀ t phi = Real.exp (-x₀ * phi / (1 + phi / fellerMu α t)) := by rfl
 
 /-- Supercritical $t = \infty$ limit of the 1-allele Laplace transform:
 `exp (-x₀ * φ / (1 + φ / (2 * α)))`. -/
@@ -559,7 +559,7 @@ noncomputable def zetaOneAlleleLimit (α x₀ phi : ℝ) : ℝ :=
 
 /-- Definitional expansion of `zetaOneAlleleLimit`. -/
 theorem zetaOneAlleleLimit_def (α x₀ phi : ℝ) :
-    zetaOneAlleleLimit α x₀ phi = Real.exp (-x₀ * phi / (1 + phi / (2 * α))) := rfl
+    zetaOneAlleleLimit α x₀ phi = Real.exp (-x₀ * phi / (1 + phi / (2 * α))) := by rfl
 
 private lemma integral_mixture_measure_exp {x₀ μ β phi : ℝ} (hx₀ : 0 ≤ x₀) (hμ : 0 < μ)
     (hβ : β = μ⁻¹) (hphi : 0 ≤ phi) {ρ : ℝ → ℝ} (hρ_meas : Measurable ρ)
@@ -623,7 +623,7 @@ theorem integral_exp_neg_scaledFellerLimitMeasure {α x₀ phi : ℝ} (hα : 0 <
     (measurable_scaledFellerLimitContDensity α x₀)
     (fun z (hz : 0 < z) ↦ by simp [scaledFellerLimitContDensity_def, hz])
 
-/-- 1-allele characteristic ODE solution (`\label{charEq1Allele}`, lines 230–239):
+/-- 1-allele characteristic ODE solution (Eq. (8), lines 230–239):
 for `0 < t` and `0 ≤ φ`, `s ↦ φ / (1 + φ * ((fellerMu α t)⁻¹ - (fellerMu α s)⁻¹))` has
 nonvanishing denominator on `(0, t]` (and extends continuously to `s = 0` with value
 `φ / (1 + φ / fellerMu α t)`), solving `dφ/ds = (1 / 2) * exp (-α * s) * φ(s)^2` on `(0, t]`
@@ -734,9 +734,9 @@ noncomputable def oneAncestorOneAlleleDensity (α t z : ℝ) : ℝ :=
 /-- Definitional expansion of `oneAncestorOneAlleleDensity`. -/
 theorem oneAncestorOneAlleleDensity_def (α t z : ℝ) :
     oneAncestorOneAlleleDensity α t z =
-      if 0 ≤ z then fellerMu α t * Real.exp (-z * fellerMu α t) else 0 := rfl
+      if 0 ≤ z then fellerMu α t * Real.exp (-z * fellerMu α t) else 0 := by rfl
 
-/-- Single-ancestor limit (`\label{1ancestor1allele}`, lines 252–255): for `0 < t` and `0 < z`,
+/-- Single-ancestor limit (Eq. (11), lines 252–255): for `0 < t` and `0 < z`,
 `scaledFellerContDensity α x₀ t z / (1 - exp (-x₀ * fellerMu α t)) →
 fellerMu α t * exp (-z * fellerMu α t)` as `x₀ → 0⁺`. -/
 theorem tendsto_oneAncestorOneAlleleDensity (α : ℝ) {t z : ℝ} (ht : 0 < t) (hz : 0 < z) :
@@ -870,7 +870,7 @@ theorem tendsto_oneAncestorOneAlleleDensity (α : ℝ) {t z : ℝ} (ht : 0 < t) 
     scaledFellerContDensity α x₀ t z / (1 - Real.exp (-x₀ * μ))
   field_simp
 
-/-- Exact Laplace transform of the single-ancestor density (`\label{zeta1Ancestor}`, line 428):
+/-- Exact Laplace transform of the single-ancestor density (Section 4.1, line 428):
 for `0 < t` and `0 ≤ φ`,
 `∫ z in Ioi 0, exp (-φ * z) * (fellerMu α t * exp (-z * fellerMu α t)) =
 (1 + φ / fellerMu α t)⁻¹`. -/

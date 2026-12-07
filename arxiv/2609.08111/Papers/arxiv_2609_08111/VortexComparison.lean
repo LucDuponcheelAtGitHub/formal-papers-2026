@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: I. Prasetyo, U. Ubaydillah, H. S. Ramadhan,
-   "Bogomol'nyi equations for Kruglov strings", arXiv:2609.08111 (v1),
+   "Bogomol'nyi equations for Kruglov strings", arXiv:2609.08111 (v5),
    https://arxiv.org/abs/2609.08111. Original paper copyright (c) 2026 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -27,7 +27,7 @@ import Mathlib.Basic.Real.Basic
 This module formalizes the analytical ordering of the Bogomol'nyi gauge-field ratios `a' / r`
 across all six representative Kruglov models (`σ ∈ {1/2, 3/4, 1, 5/4, 3/2, 2}`) supporting
 Section 5.6 and Fig. 5 (`profil_vortex.pdf`, `main.tex:803-807`) of Prasetyo--Ubaydillah--Ramadhan
-(`arXiv:2609.08111v1`), together with the strict monotonicity signs (`f' > 0`, `a' < 0`) of radial
+(`arXiv:2609.08111v5`), together with the strict monotonicity signs (`f' > 0`, `a' < 0`) of radial
 BPS vortex profiles on the core (`0 < f < 1`, `a > 0`).
 
 ## Main declarations
@@ -47,7 +47,7 @@ BPS vortex profiles on the core (`0 < f < 1`, `a > 0`).
 
 ## Source correspondence
 
-* `main.tex` (`arXiv:2609.08111v1`):
+* `main.tex` (`arXiv:2609.08111v5`):
   - Section 5.6 (`\label{fig:numSolbeta0.9}`, `main.tex:800-814`, `profil_vortex.pdf`).
 -/
 

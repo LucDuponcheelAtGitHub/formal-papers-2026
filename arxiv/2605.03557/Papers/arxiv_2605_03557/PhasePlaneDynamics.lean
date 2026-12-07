@@ -57,10 +57,10 @@ trapping, and finite-time Riccati blow-up from Sections 3–5 of `arXiv:2605.035
 
 ## Source correspondence
 
-- Section 3 (`\label{sec:mutual}`, `main-new.tex`, line 325): local sink trapping inside `box10`.
-- Section 4 (`\label{sec:mixed}`, `main-new.tex`, lines 439–445): periodic-orbit crossing of the
+- Section 3 (`main-new.tex`, line 325): local sink trapping inside `box10`.
+- Section 4 (`main-new.tex`, lines 439–445): periodic-orbit crossing of the
   zero-divergence line `x + y = 0`.
-- Section 5 (`\label{sec:transient}`, `main-new.tex`, lines 523–671): `box10` boundary flux, top or
+- Section 5 (`main-new.tex`, lines 523–671): `box10` boundary flux, top or
   right exit restriction, repaired departure angle `1 - 4 * ψ / π`, Hurwitz trapping, and
   finite-time Riccati escape.
 
@@ -351,7 +351,7 @@ def box10 : Set (ℝ × ℝ) := Icc (-10 : ℝ) 10 ×ˢ Icc (-10 : ℝ) 10
 
 theorem box10_def : box10 = Icc (-10 : ℝ) 10 ×ˢ Icc (-10 : ℝ) 10 := by rfl
 
-@[simp, grind =] theorem mem_box10_iff {p : ℝ × ℝ} :
+@[grind =] theorem mem_box10_iff {p : ℝ × ℝ} :
     p ∈ box10 ↔ -10 ≤ p.1 ∧ p.1 ≤ 10 ∧ -10 ≤ p.2 ∧ p.2 ≤ 10 := by
   rw [box10_def, mem_prod, mem_Icc, mem_Icc]; tauto
 

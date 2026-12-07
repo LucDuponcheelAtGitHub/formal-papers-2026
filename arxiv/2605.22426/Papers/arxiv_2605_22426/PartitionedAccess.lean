@@ -22,7 +22,8 @@ import Mathlib.Tactic.Linarith
 This module formalizes the Section 7 introduction and Section 7.1 of Vivien Bammert, Annalisa
 Cimatti, Orestis Alpos, Giuliano Losa, and Christian Cachin, *"Monotone Erasure Codes"*,
 `arXiv:2605.22426v1`, under standard Lean axioms. Sections 7.2 and 7.3 (Algorithm 2, Lemmas 9 and
-10, Example 5, and Theorem 11) are formalized in `Papers.arxiv_2605_22426.FragmentAssignment`.
+10, Example 5, and Theorem 11) are formalized in `Papers.arxiv_2605_22426.FragmentAssignment` and
+`Papers.arxiv_2605_22426.OptimalPartitionedCode`.
 
 ## Main declarations
 
@@ -55,12 +56,11 @@ Cimatti, Orestis Alpos, Giuliano Losa, and Christian Cachin, *"Monotone Erasure 
   `AccessTree.padToDepth`, `mem_toAccessStructure_gate_iff_of_isPartitioned`,
   `exists_mem_toAccessStructure_of_mem_leaves`.
 * Section 7, Example 3 (lines 1173–1183): `twoLevelOrgTree`, `stellarOrgTree`.
-* Section 7.1 (`\label{sec:uniform_assignment}`, lines 1206–1266):
+* Section 7.1 (lines 1206–1266):
   `AccessTree.pathThresholdProd`, `uniformRatWeight`, `uniformRatWeight_eq_one_div_pathProd`,
   `sum_uniformRatWeight_eq_one_of_mem`, `isLppFeasible_uniformRatWeight`,
   `sum_lppFragCount_uniformRatWeight_eq_lppDim`, `exists_sum_lt_lppDim_of_lt_uniform`.
-* Section 7.1, Example 4 (`\label{example: uniform assignment is not necessarily optimal}`,
-  Figure 3 `\label{Figure: Reduced access tree 1}`, lines 1185–1203 & 1269–1278): `example4Tree`,
+* Section 7.1, Example 4 (Figure 3, lines 1185–1203 & 1269–1278): `example4Tree`,
   `example4ReducedTree`, `example4_ssubset_refinement`, `exists_example4_reduced_code_lt_uniform`,
   `not_isLppOptimal_uniformRatWeight_example4Tree`.
 

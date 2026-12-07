@@ -21,8 +21,8 @@ import Mathlib.Probability.Independence.Integration
 /-!
 # Adaptive Two-Cluster Risk Bound and Logarithmic Adaptation when `m = O(d)`
 
-Formalizes Theorem `\label{thm:two-cluster-mse}` (`adaptable-config.tex:491-506`,
-`supp-sec-4.tex:192-443`) and Corollary `\label{cor:two-cluster-log-adaptation}`
+Formalizes Theorem 18 (`adaptable-config.tex:491-506`,
+`supp-sec-4.tex:192-443`) and Corollary 19
 (`adaptable-config.tex:512-521`) from `arXiv:2605.09471v1` under standard Lean axioms, building on
 `Papers.arxiv_2605_09471.TwoClusterAdaptation`, `TwoClusterRecovery`, and `TwoClusterOracle`:
 
@@ -41,21 +41,21 @@ Formalizes Theorem `\label{thm:two-cluster-mse}` (`adaptable-config.tex:491-506`
 ## Source correspondence
 
 - `JMLR-sections/adaptable-config.tex`:
-  - `\label{thm:two-cluster-mse}` (lines 491–506): `twoClusterTildeDelta`,
+  - Theorem 18 (lines 491–506): `twoClusterTildeDelta`,
     `twoClusterRiskConst`, `twoClusterAdaptiveEstimator_mse_le`,
     `twoClusterAdaptiveEstimator_mse_le_of_sampleSize`,
     `twoClusterAdaptiveEstimator_mse_le_benchmark`.
-  - `\label{cor:two-cluster-log-adaptation}` (lines 512–521): `twoClusterLogConst`,
+  - Corollary 19 (lines 512–521): `twoClusterLogConst`,
     `twoClusterAdaptiveEstimator_log_adaptation_le`.
 - `JMLR-supp/supp-sec-4.tex`:
-  - `\label{proof:thm:two-cluster-mse}` (lines 192–443): large-separation and small-separation
+  - Appendix C.3 (proof of Theorem 18) (lines 192–443): large-separation and small-separation
     regime proof of `twoClusterAdaptiveEstimator_mse_le`.
 
 ## Formalization notes
 
 Consistent with the notes formalized in `TwoClusterOracle.lean`
-and `TwoClusterAdaptation.lean`, Theorem
-`\label{thm:two-cluster-mse}` holds with the sharp two-cluster oracle rate `twoClusterOracleRateMin`
+and `TwoClusterAdaptation.lean`,
+Theorem 18 holds with the sharp two-cluster oracle rate `twoClusterOracleRateMin`
 (having `min (‖θ₀Star - μ₁‖ ^ 2) (‖θ₀Star - μ₂‖ ^ 2)` rather than `max`), which immediately
 implies the verbatim `twoClusterOracleBenchmark` upper bound via
 `twoClusterOracleRateMin_le_twoClusterOracleBenchmark`.
@@ -75,8 +75,8 @@ namespace Papers.arxiv_2605_09471
 
 section OverheadAndConstants
 
-/-- Clustering recovery overhead functional `\widetilde{\Delta}_{m, d}` from Theorem
-`\label{thm:two-cluster-mse}` (`adaptable-config.tex:497-504`). -/
+/-- Clustering recovery overhead functional `\widetilde{\Delta}_{m, d}` from
+Theorem 18 (`adaptable-config.tex:497-504`). -/
 def twoClusterTildeDelta (m d : ℕ) : ℝ :=
   ((d : ℝ) + Real.log ((m : ℝ) * (d : ℝ))) / (m : ℝ) +
     Real.sqrt ((m : ℝ) * ((d : ℝ) + Real.log ((m : ℝ) * (d : ℝ)))) / (m : ℝ) +
@@ -960,7 +960,7 @@ end PrivateHelpers
 
 section RiskTheorems
 
-/-- **Adaptive Two-Cluster MSE Bound (`\label{thm:two-cluster-mse}`, general scale `σ` form)**:
+/-- **Adaptive Two-Cluster MSE Bound (Theorem 18, general scale `σ` form)**:
 under balanced two-cluster source structure (`c_bal * m ≤ m_min`), independent splits
 `θ₀₂ ⟂ (θ₀₁, θ₁, θ₂, θ₃)`, `(θ₀₁, θ₃) ⟂ (θ₁, θ₂)`, `θ₁ ⟂ θ₂`, independent split-1 and split-3
 coordinate errors, and directional centered sub-Gaussian tails `(Cτ, σ)`, Algorithm 1 satisfies
@@ -1084,7 +1084,7 @@ theorem twoClusterAdaptiveEstimator_mse_le {Ω : Type*} [MeasurableSpace Ω] {P 
   change 2 * (∫ ω, infCand ω ∂P) + 32 * (msCalibConst Cτ) ^ 2 * σ ^ 2 * (Real.log 3 + 1) ≤ _
   linarith
 
-/-- **Adaptive Two-Cluster MSE Bound (`\label{thm:two-cluster-mse}`, `σ = τ / √n_dom` form)**:
+/-- **Adaptive Two-Cluster MSE Bound (Theorem 18, `σ = τ / √n_dom` form)**:
 specialization of `twoClusterAdaptiveEstimator_mse_le` to split sample size `n_dom ≥ 1` and
 sub-Gaussian scale `τ > 0`. -/
 theorem twoClusterAdaptiveEstimator_mse_le_of_sampleSize {Ω : Type*} [MeasurableSpace Ω]

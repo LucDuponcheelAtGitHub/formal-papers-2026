@@ -2,7 +2,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Igor Sokolov, Laurent Condat, Peter
    Richtárik, "SILAGE: Memory-Efficient, Full-Gradient-Free Nonconvex Optimization for Nested
-   Finite Sums", arXiv:2606.15832 (v1), https://arxiv.org/abs/2606.15832v1. Original paper
+   Finite Sums", arXiv:2606.15832 (v2), https://arxiv.org/abs/2606.15832v2. Original paper
    copyright (c) 2026 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -17,7 +17,7 @@ public import Papers.arxiv_2606_15832.Auxiliary
 
 Lyapunov analysis, conditional estimator variance recursions, nonconvex stationarity convergence,
 oracle complexity bounds under arbitrary and exact initialization, and Polyak–Łojasiewicz linear
-convergence for SILAGE in the `m ≥ n` regime (`arXiv:2606.15832v1`) under standard Lean axioms.
+convergence for SILAGE in the `m ≥ n` regime (`arXiv:2606.15832v2`) under standard Lean axioms.
 
 ## Main declarations
 
@@ -36,7 +36,7 @@ convergence for SILAGE in the `m ≥ n` regime (`arXiv:2606.15832v1`) under stan
 
 ## Source correspondence
 
-From `arXiv_SILAGE.tex` (`arXiv:2606.15832v1`):
+From `arXiv_SILAGE.tex` (`arXiv:2606.15832v2`):
 * `\label{lem:silage_variance_bounds}`: `silage_mge_n_comp_error`, `silage_mge_n_avg_comp_error`,
   `silage_mge_n_global_error`, `silage_mge_n_avg_comp_error_integral`,
   `silage_mge_n_global_error_integral`.

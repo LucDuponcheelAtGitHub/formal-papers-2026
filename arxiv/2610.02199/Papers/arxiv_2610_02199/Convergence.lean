@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Jichao Jiang, Cristian McGee, El Houcine
    Bergou, HanQin Cai, Aritra Dutta, "TACO: Ternary Absolute-max Column-wise One-sparse
-   Optimizer for LLM Fine-Tuning", arXiv:2610.02199 (v1), https://arxiv.org/abs/2610.02199.
+   Optimizer for LLM Fine-Tuning", arXiv:2610.02199 (v2), https://arxiv.org/abs/2610.02199.
    Original paper copyright (c) 2026 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -26,7 +26,7 @@ import Mathlib.MeasureTheory.Integral.IntervalIntegral.FundThmCalculus
 
 This module formalizes smoothness in the TACO geometry (`TACO:L-smooth_assumption`), the descent
 inequality (`eq:desecent`), and nonconvex stationarity convergence (`thm:taco-convergence`) of
-`arXiv:2610.02199v1` for the history-free vanilla TACO iteration
+`arXiv:2610.02199v2` for the history-free vanilla TACO iteration
 `W_{t+1} = W_t - η_t (m/n) S(∇F(W_t))`.
 
 ## Main declarations

@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted from: Yihan Zhang, "Sharp One-Dimensional Sub-Gaussian Comparison in Convex Order",
-   arXiv:2604.26819 (v1), https://arxiv.org/abs/2604.26819. Copyright (c) 2026 Yihan Zhang,
+   arXiv:2604.26819 (v2), https://arxiv.org/abs/2604.26819. Copyright (c) 2026 Yihan Zhang,
    licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/,
    https://creativecommons.org/licenses/by/4.0/legalcode), provided without warranties (CC BY 4.0
    Section 5). Modifications: AI-generated Lean 4 formalization adapted from the source preprint;
@@ -86,7 +86,7 @@ Gaussian stop-loss formulas, and Gaussian maximum asymptotics for sub-Gaussian c
 
 ## Source correspondence
 
-Corresponds to `cx_mgf.tex` (`arXiv:2604.26819v1`):
+Corresponds to `cx_mgf.tex` (`arXiv:2604.26819v2`):
 * `\label{eqn:notion2}` (lines 86, 153): `isSubgaussianVec_one_iff_forall_mem_sphere`.
 * `\label{eqn:subG}`, `\label{eqn:defc}` (lines 116–124, 154–161): `IsRVConvexOrderLe`,
   `subgaussianComparisonSet1D`, `cmgf`, `subgaussianComparisonSet`, `cmgfDim`,

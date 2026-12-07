@@ -45,7 +45,7 @@ under standard Lean axioms.
 
 ## Formalization notes
 
-In Theorem 1 of `arXiv:2606.24641v1`, `th_main` uses the mathematically sound
+In Theorem 1 of `arXiv:2606.24641v2`, `th_main` uses the mathematically sound
 quantifier order `∃ κ_bar > 0, ∀ κ ≥ κ_bar, ∃ δ_bar > 0, ∀ δ ∈ (0, δ_bar)` (choosing `δ_bar`
 after `κ`); see `Papers/arxiv_2606_24641/README.md` (`## Formalization Notes`).
 -/

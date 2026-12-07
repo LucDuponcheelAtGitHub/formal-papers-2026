@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Stanley Rabinowitz, Francisco Javier García
-   Capitán, "Some Geometric Properties of the Yff Points of a Triangle", arXiv:2601.17881 (v1),
+   Capitán, "Some Geometric Properties of the Yff Points of a Triangle", arXiv:2601.17881 (v2),
    https://arxiv.org/abs/2601.17881. Original paper copyright (c) 2026 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -16,7 +16,7 @@ public import Papers.arxiv_2601_17881.YffPoints
 # AP, Double-Angle, Isosceles, and Special Triangle Properties (Sections 6–8, 10)
 
 Formalization of Sections 6, 7, 8, and 10 of Rabinowitz and García Capitán,
-*Some Geometric Properties of the Yff Points of a Triangle* (`arXiv:2601.17881v1`), proving under
+*Some Geometric Properties of the Yff Points of a Triangle* (`arXiv:2601.17881v2`), proving under
 standard Lean axioms:
 
 * **Section 6 (AP Triangles)**:
@@ -41,7 +41,7 @@ standard Lean axioms:
   - Theorem 10.2: `gergonneCenter_mem_line_C_firstYff_iff`.
 
 ## Source correspondence
-* `GeometricYff.tex` (`arXiv:2601.17881v1`):
+* `GeometricYff.tex` (`arXiv:2601.17881v2`):
   - Section 6, Theorem 6.1: `apTriangle_incenterLine_parallel_yffLine`,
     `apTriangle_incenterLine_parallel`.
   - Section 7, Lemma 7.1: `doubleAngle_side_sq`.

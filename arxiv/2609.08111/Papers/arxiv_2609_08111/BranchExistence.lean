@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: I. Prasetyo, U. Ubaydillah, H. S. Ramadhan,
-   "Bogomol'nyi equations for Kruglov strings", arXiv:2609.08111 (v1),
+   "Bogomol'nyi equations for Kruglov strings", arXiv:2609.08111 (v5),
    https://arxiv.org/abs/2609.08111. Original paper copyright (c) 2026 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -32,7 +32,7 @@ import Mathlib.Basic.Real.Basic
 # Smooth Constitutive Branch Existence, Potential Positivity, and Asymptotic Helpers
 
 This module formalizes Section 4.3 and Section 5.6 parameter admissibility of
-Prasetyo--Ubaydillah--Ramadhan (`arXiv:2609.08111v1`) under standard Lean axioms, together with
+Prasetyo--Ubaydillah--Ramadhan (`arXiv:2609.08111v5`) under standard Lean axioms, together with
 nonnegativity and positivity of `bpsPotentialOfY`, branch uniqueness for `0 < σ < 1/2`,
 supercritical nonexistence at `σ = 1/2`, and shared smoothness, derivative, polynomial-bound,
 and small-`β` asymptotic helper theorems.
@@ -64,7 +64,7 @@ and small-`β` asymptotic helper theorems.
 
 ## Source correspondence
 
-* `main.tex` (`arXiv:2609.08111v1`):
+* `main.tex` (`arXiv:2609.08111v5`):
   - Section 4.3 (`\label{sec4}`): existence and uniqueness of admissible constitutive branches,
     threshold counterexamples (`main.tex:505, 511, 535`), and induced smooth RHS/potential.
   - Section 5.6 (`main.tex:800-803`, `profil_vortex.pdf`): numerical parameter admissibility.

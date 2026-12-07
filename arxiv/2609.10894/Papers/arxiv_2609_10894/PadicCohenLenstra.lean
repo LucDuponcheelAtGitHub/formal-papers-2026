@@ -2,8 +2,8 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Nikita Lvov, "A dynamic point of view on
-   universality for random matrices over finite local rings", arXiv:2609.10894,
-   https://arxiv.org/abs/2609.10894. Original paper copyright (c) 2026 the author(s), licensed
+   universality for random matrices over finite local rings", arXiv:2609.10894v1,
+   https://arxiv.org/abs/2609.10894v1. Original paper copyright (c) 2026 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
    statements and proofs translated and formalized in Lean 4; no endorsement by the original
@@ -11,12 +11,11 @@ module
 -/
 
 public import PaperLib.NumberTheory.NumberField.CohenLenstra.Basic
-public import Mathlib.MeasureTheory.Measure.Haar.Basic
+public import PaperLib.NumberTheory.NumberField.CohenLenstra.PadicHaarMeasure
 public import Mathlib.NumberTheory.Padics.PadicIntegers
 public import Mathlib.NumberTheory.Padics.ProperSpace
 public import Mathlib.NumberTheory.Padics.RingHoms
 public import Mathlib.RingTheory.ZMod.LocalRing
-public import Mathlib.Topology.Sets.Compacts
 public import Papers.arxiv_2609_10894.FiniteGroupFourierTV
 public import Papers.arxiv_2609_10894.LocalRingCokernel
 public import Papers.arxiv_2609_10894.SawinWoodFormula
@@ -46,12 +45,12 @@ matrices over $\mathbb{Z}_p$ under standard Lean axioms.
 
 ## Main declarations
 
-* `Papers.arxiv_2609_10894.padicUnivPositiveCompacts`,
-  `Papers.arxiv_2609_10894.padicHaarProbMeasure`,
+* `Papers.arxiv_2609_10894.padicHaarProbMeasure`,
   `Papers.arxiv_2609_10894.padicHaarProbMeasure_map_toZModPow`,
   `Papers.arxiv_2609_10894.infMatrixMeasure_map_toZModPow`,
   `Papers.arxiv_2609_10894.infMatrixMeasure_corner_map_toZModPow`:
-  normalized additive Haar probability measure on `ℤ_[p]` and mod-$p^K$ pushforwards to
+  normalized additive Haar probability measure on `ℤ_[p]` (recalling
+  `PaperLib.NumberTheory.CohenLenstra.padicIntHaarProb`) and mod-$p^K$ pushforwards to
   `ZMod (p ^ K)` and `infMatrixMeasure`.
 * `Papers.arxiv_2609_10894.nonempty_matrixCoker_padicInt_addEquiv_iff`,
   `Papers.arxiv_2609_10894.measurableSet_nonempty_matrixCoker_padicInt_addEquiv`:
@@ -88,13 +87,13 @@ matrices over $\mathbb{Z}_p$ under standard Lean axioms.
 ## Source correspondence
 
 In Nikita Lvov, *A dynamic point of view on universality for random matrices over finite local
-rings* (`arXiv:2609.10894`):
+rings* (`arXiv:2609.10894v1`, `ErgodicUniversalityFinal.tex`):
 
-* `\label{thm:friedmanwashington}` and `\label{eqn:friedmanwashington}` ($u = 0$):
+* Section 1, unnumbered Theorem (Friedman–Washington) and Equation (1.1) (lines 106–118, $u = 0$):
   `tendsto_padicUniform_coker`, `cohenLenstraPadicWeight_zero`.
-* `\label{eqn:friedmanwashingtonu}` ($u \ge 0$, deduced from `\label{eqn:sawinwood}` at line 161):
+* Section 1, Equation (1.2) (lines 122–136, $u \ge 0$, deduced from Equation (1.3) at line 161):
   `tendsto_padicUniform_coker_u`.
-* `\label{eqn:ergodicuniform}` over $\mathbb{Z}_p$ (Section 1, lines 163–173):
+* Section 1, Equation (1.4) over $\mathbb{Z}_p$ (lines 163–173):
   `ae_tendsto_cesaro_padicUniform_coker_indicator`,
   `ae_tendsto_cesaro_padicUniform_coker_zero_indicator`.
 * Section 2.1 Remark (lines 412–414, universality for i.i.d. random matrices over $\mathbb{Z}_p$):
@@ -112,7 +111,7 @@ None.
 public section
 
 open MeasureTheory ProbabilityTheory Filter Finset
-open PaperLib
+open PaperLib PaperLib.NumberTheory
 open scoped BigOperators ENNReal NNReal Matrix TensorProduct Topology
 
 namespace Papers.arxiv_2609_10894
@@ -141,8 +140,7 @@ scoped instance instMeasurableSingletonClassZMod (N : ℕ) :
 @[fun_prop]
 theorem measurable_toZModPow (p : ℕ) [Fact p.Prime] (K : ℕ) :
     Measurable (PadicInt.toZModPow (p := p) K) :=
-  fun s _ ↦
-    ((PadicInt.continuous_toZModPow K).isOpen_preimage s (isOpen_discrete s)).measurableSet
+  CohenLenstra.measurable_toZModPow p K
 
 /-- Reduction modulo `p` on `ℤ_[p]` is measurable. -/
 @[fun_prop]
@@ -180,24 +178,14 @@ theorem padicUnivPositiveCompacts_def (p : ℕ) [Fact p.Prime] :
 theorem coe_padicUnivPositiveCompacts (p : ℕ) [Fact p.Prime] :
     (padicUnivPositiveCompacts p : Set ℤ_[p]) = Set.univ := (rfl)
 
-/-- Normalized additive Haar probability measure on `ℤ_[p]`. -/
-noncomputable def padicHaarProbMeasure (p : ℕ) [Fact p.Prime] : Measure ℤ_[p] :=
-  Measure.addHaarMeasure (padicUnivPositiveCompacts p)
+/-- Normalized additive Haar probability measure on `ℤ_[p]`, recalling
+`PaperLib.NumberTheory.CohenLenstra.padicIntHaarProb`. -/
+noncomputable abbrev padicHaarProbMeasure (p : ℕ) [Fact p.Prime] : Measure ℤ_[p] :=
+  NumberTheory.CohenLenstra.padicIntHaarProb p
 
 /-- Definitional unfolding of `padicHaarProbMeasure`. -/
 theorem padicHaarProbMeasure_def (p : ℕ) [Fact p.Prime] :
-    padicHaarProbMeasure p = Measure.addHaarMeasure (padicUnivPositiveCompacts p) := (rfl)
-
-instance instIsAddHaarMeasurePadicHaarProbMeasure (p : ℕ) [Fact p.Prime] :
-    (padicHaarProbMeasure p).IsAddHaarMeasure := by
-  rw [padicHaarProbMeasure_def]
-  exact Measure.isAddHaarMeasure_addHaarMeasure (padicUnivPositiveCompacts p)
-
-instance instIsProbabilityMeasurePadicHaarProbMeasure (p : ℕ) [Fact p.Prime] :
-    IsProbabilityMeasure (padicHaarProbMeasure p) := by
-  refine ⟨?_⟩
-  rw [padicHaarProbMeasure_def, ← coe_padicUnivPositiveCompacts p]
-  exact Measure.addHaarMeasure_self
+    padicHaarProbMeasure p = NumberTheory.CohenLenstra.padicIntHaarProb p := rfl
 
 /-- Pushing `padicHaarProbMeasure p` forward along `PadicInt.toZModPow K` yields the uniform
 probability measure on `ZMod (p ^ K)`. -/
@@ -206,53 +194,9 @@ theorem padicHaarProbMeasure_map_toZModPow (p : ℕ) [Fact p.Prime] (K : ℕ) :
       uniformFinMeasure (ZMod (p ^ K)) := by
   have hp : p.Prime := Fact.out
   have : NeZero (p ^ K) := ⟨pow_ne_zero K hp.ne_zero⟩
-  let φ : ℤ_[p] →+* ZMod (p ^ K) := PadicInt.toZModPow K
-  have hφ : Measurable φ := measurable_toZModPow p K
-  let μ : Measure (ZMod (p ^ K)) := (padicHaarProbMeasure p).map φ
-  have : IsProbabilityMeasure μ := (Measure.isProbabilityMeasure_map_iff hφ.aemeasurable).mpr
-    inferInstance
-  have hconst : ∀ y : ZMod (p ^ K), μ {y} = μ {0} := fun y ↦ by
-    let x₀ : ℤ_[p] := (y.val : ℤ_[p])
-    have hx₀ : φ x₀ = y := by
-      change PadicInt.toZModPow K (y.val : ℤ_[p]) = y
-      rw [map_natCast, ZMod.natCast_zmod_val]
-    have hcomp : φ ∘ (x₀ + ·) = (y + ·) ∘ φ := by
-      funext z; simp [Function.comp_apply, map_add, hx₀]
-    have htr : μ.map (y + ·) = μ := by
-      have hm_add_z : Measurable (y + · : ZMod (p ^ K) → ZMod (p ^ K)) :=
-        fun _ _ ↦ trivial
-      have hm_add_p : Measurable (x₀ + · : ℤ_[p] → ℤ_[p]) :=
-        (continuous_const.add continuous_id).measurable
-      calc μ.map (y + ·)
-          = (padicHaarProbMeasure p).map ((y + ·) ∘ φ) := Measure.map_map hm_add_z hφ
-        _ = (padicHaarProbMeasure p).map (φ ∘ (x₀ + ·)) := by rw [← hcomp]
-        _ = ((padicHaarProbMeasure p).map (x₀ + ·)).map φ := (Measure.map_map hφ hm_add_p).symm
-        _ = μ := by rw [map_add_left_eq_self]
-    have hm_add_z : Measurable (y + · : ZMod (p ^ K) → ZMod (p ^ K)) := fun _ _ ↦ trivial
-    have hpre : (y + ·) ⁻¹' ({y} : Set (ZMod (p ^ K))) = {0} := by
-      ext z; simp
-    calc μ {y}
-        = (μ.map (y + ·)) {y} := by rw [htr]
-      _ = μ ((y + ·) ⁻¹' {y}) := Measure.map_apply hm_add_z (measurableSet_singleton y)
-      _ = μ {0} := by rw [hpre]
-  have hsum : (Fintype.card (ZMod (p ^ K)) : ℝ≥0∞) * μ {0} = 1 := by
-    calc (Fintype.card (ZMod (p ^ K)) : ℝ≥0∞) * μ {0}
-        = ∑ _y : ZMod (p ^ K), μ {0} := by simp [Finset.sum_const, Finset.card_univ]
-      _ = ∑ y : ZMod (p ^ K), μ {y} := Finset.sum_congr rfl fun y _ ↦ (hconst y).symm
-      _ = μ Set.univ := by
-          rw [MeasureTheory.sum_measure_singleton, Finset.coe_univ]
-      _ = 1 := measure_univ
-  have hcard_ne_zero : (Fintype.card (ZMod (p ^ K)) : ℝ≥0∞) ≠ 0 := by
-    exact_mod_cast Fintype.card_ne_zero
-  have hcard_ne_top : (Fintype.card (ZMod (p ^ K)) : ℝ≥0∞) ≠ ⊤ := ENNReal.natCast_ne_top _
-  have hμ0 : μ {0} = (Fintype.card (ZMod (p ^ K)) : ℝ≥0∞)⁻¹ := by
-    calc μ {0}
-        = (Fintype.card (ZMod (p ^ K)) : ℝ≥0∞)⁻¹ *
-            ((Fintype.card (ZMod (p ^ K)) : ℝ≥0∞) * μ {0}) := by
-            rw [← mul_assoc, ENNReal.inv_mul_cancel hcard_ne_zero hcard_ne_top, one_mul]
-      _ = (Fintype.card (ZMod (p ^ K)) : ℝ≥0∞)⁻¹ := by rw [hsum, mul_one]
+  rw [padicHaarProbMeasure_def, NumberTheory.CohenLenstra.map_toZModPow_padicIntHaarProb]
   refine Measure.ext_of_singleton fun y ↦ ?_
-  rw [hconst y, hμ0, uniformFinMeasure_singleton]
+  rw [uniformOn_univ, Measure.count_singleton, one_div, uniformFinMeasure_singleton]
 
 /-- Pushing `infMatrixMeasure ξ` forward along entrywise application of a measurable map `f` agrees
 with `infMatrixMeasure (ξ.map f)`. -/
@@ -270,7 +214,7 @@ theorem infMatrixMeasure_map_toZModPow {p : ℕ} [Fact p.Prime] (ξ : Measure �
     (infMatrixMeasure ξ).map (fun (M : InfMatrix ℤ_[p]) (ij : ℕ × ℕ) ↦
         PadicInt.toZModPow K (M ij)) =
       infMatrixMeasure (ξ.map (PadicInt.toZModPow K)) :=
-  infMatrixMeasure_map_entrywise ξ (measurable_toZModPow p K)
+  infMatrixMeasure_map_entrywise ξ (CohenLenstra.measurable_toZModPow p K)
 
 /-- Pushing `infMatrixMeasure (padicHaarProbMeasure p)` forward modulo `p ^ K` yields the uniform
 infinite matrix measure `infMatrixMeasure (uniformFinMeasure (ZMod (p ^ K)))`. -/
@@ -287,8 +231,8 @@ theorem infMatrixMeasure_corner_map_toZModPow {p : ℕ} [Fact p.Prime] (ξ : Mea
     ((infMatrixMeasure ξ).map (infCornerMatrix n m)).map
         (fun M : Matrix (Fin n) (Fin m) ℤ_[p] ↦ M.map (PadicInt.toZModPow K)) =
       (infMatrixMeasure (ξ.map (PadicInt.toZModPow K))).map (infCornerMatrix n m) := by
-  have hm_mat := measurable_matrix_map (measurable_toZModPow p K) n m
-  have hm_inf := measurable_infMatrix_map (measurable_toZModPow p K)
+  have hm_mat := measurable_matrix_map (CohenLenstra.measurable_toZModPow p K) n m
+  have hm_inf := measurable_infMatrix_map (CohenLenstra.measurable_toZModPow p K)
   have hcomp :
       (fun M : Matrix (Fin n) (Fin m) ℤ_[p] ↦ M.map (PadicInt.toZModPow K)) ∘
         infCornerMatrix n m =
@@ -516,7 +460,8 @@ theorem measurableSet_nonempty_matrixCoker_padicInt_addEquiv (p : ℕ) [Fact p.P
     ext M
     exact nonempty_matrixCoker_padicInt_addEquiv_iff M hk (le_refl K)
   rw [hpre]
-  exact (measurable_matrix_map (measurable_toZModPow p K) n m) (Set.toFinite _).measurableSet
+  exact (measurable_matrix_map (CohenLenstra.measurable_toZModPow p K) n m)
+    (Set.toFinite _).measurableSet
 
 end NakayamaReduction
 
@@ -868,7 +813,7 @@ theorem tendsto_padicUniform_coker_u (p u : ℕ) [Fact p.Prime]
     fun _ _ ↦ (Set.toFinite _).measurableSet
   have hm_map : Measurable (fun M : Matrix (Fin n) (Fin (n + u)) ℤ_[p] ↦
       M.map (PadicInt.toZModPow (k + 1))) :=
-    measurable_matrix_map (measurable_toZModPow p (k + 1)) n (n + u)
+    measurable_matrix_map (CohenLenstra.measurable_toZModPow p (k + 1)) n (n + u)
   rw [← infMatrixMeasure_padicHaar_corner_map_toZModPow p n (n + u) (k + 1),
     map_measureReal_apply hm_coker (measurableSet_singleton _),
     map_measureReal_apply hm_map (Set.toFinite _).measurableSet]
@@ -905,7 +850,7 @@ theorem ae_tendsto_cesaro_padicUniform_coker_indicator (p u : ℕ) [Fact p.Prime
   let R := ZMod (p ^ (k + 1))
   have : NeZero (p ^ (k + 1)) := ⟨pow_ne_zero (k + 1) hp.ne_zero⟩
   let Φ : InfMatrix ℤ_[p] → InfMatrix R := fun M ij ↦ PadicInt.toZModPow (k + 1) (M ij)
-  have hΦ : Measurable Φ := measurable_infMatrix_map (measurable_toZModPow p (k + 1))
+  have hΦ : Measurable Φ := measurable_infMatrix_map (CohenLenstra.measurable_toZModPow p (k + 1))
   have haeR := ae_tendsto_cesaro_cokerCornerProcess_indicator R u B
   rw [← infMatrixMeasure_padicHaar_map_toZModPow p (k + 1)] at haeR
   filter_upwards [ae_of_ae_map hΦ.aemeasurable haeR] with M hM
@@ -1014,7 +959,7 @@ theorem notSupportedOnPadicMaximalCoset_padicHaarProbMeasure (p : ℕ) [Fact p.P
     change PadicInt.toZMod x = ZMod.cast (PadicInt.toZModPow 1 x)
     exact (PadicInt.cast_toZModPow_eq_toZMod one_ne_zero x).symm
   have hm_e : Measurable e := fun _ _ ↦ trivial
-  rw [hcomp, ← Measure.map_map hm_e (measurable_toZModPow p 1),
+  rw [hcomp, ← Measure.map_map hm_e (CohenLenstra.measurable_toZModPow p 1),
     padicHaarProbMeasure_map_toZModPow p 1, uniformFinMeasure_map_equiv e,
     uniformFinMeasure_singleton, ZMod.card]
   exact ENNReal.inv_lt_one.mpr (by exact_mod_cast hp.one_lt)
@@ -1071,7 +1016,7 @@ theorem notSupportedOnAddSubgroupCoset_map_toZModPow_of_padicMaximalCoset
     _ = ((ξ.map (PadicInt.toZModPow K)).map π) {π c} :=
         (Measure.map_apply hm_π (measurableSet_singleton _)).symm
     _ = (ξ.map (π ∘ PadicInt.toZModPow K)) {π c} :=
-        congr_arg (· {π c}) (Measure.map_map hm_π (measurable_toZModPow p K))
+        congr_arg (· {π c}) (Measure.map_map hm_π (CohenLenstra.measurable_toZModPow p K))
     _ = (ξ.map PadicInt.toZMod) {π c} := by rw [hcomp]
     _ < 1 := hξ (π c)
 
@@ -1094,15 +1039,16 @@ theorem tendsto_padicIid_coker_u (p u : ℕ) [Fact p.Prime] (ξ : Measure ℤ_[p
   have : NeZero (p ^ (k + 1)) := ⟨pow_ne_zero (k + 1) hp.ne_zero⟩
   let ξR : Measure R := ξ.map (PadicInt.toZModPow (k + 1))
   have : IsProbabilityMeasure ξR :=
-    (Measure.isProbabilityMeasure_map_iff (measurable_toZModPow p (k + 1)).aemeasurable).mpr
-      inferInstance
-  have hξR : NotSupportedOnAddSubgroupCoset ξR :=
-    notSupportedOnAddSubgroupCoset_map_toZModPow_of_padicMaximalCoset hξ (Nat.le_add_left 1 k)
+    (Measure.isProbabilityMeasure_map_iff
+      (CohenLenstra.measurable_toZModPow p (k + 1)).aemeasurable).mpr inferInstance
+  have hξR : NotSupportedOnIdealOrUnitSubringCoset ξR :=
+    notSupportedOnAddSubgroupCoset_imp_idealOrUnitSubring
+      (notSupportedOnAddSubgroupCoset_map_toZModPow_of_padicMaximalCoset hξ (Nat.le_add_left 1 k))
   rw [← hw]
   refine (tendsto_iid_matrixCoker_equiv_cohenLenstraLocalWeight R ξR hξR u B).congr fun n ↦ ?_
   have hm_map : Measurable (fun M : Matrix (Fin n) (Fin (n + u)) ℤ_[p] ↦
       M.map (PadicInt.toZModPow (k + 1))) :=
-    measurable_matrix_map (measurable_toZModPow p (k + 1)) n (n + u)
+    measurable_matrix_map (CohenLenstra.measurable_toZModPow p (k + 1)) n (n + u)
   rw [← infMatrixMeasure_corner_map_toZModPow ξ n (n + u) (k + 1),
     map_measureReal_apply hm_map (Set.toFinite _).measurableSet]
   congr 1; ext M
@@ -1143,12 +1089,13 @@ theorem ae_tendsto_cesaro_padicIid_coker_indicator (p u : ℕ) [Fact p.Prime] (�
   have : NeZero (p ^ (k + 1)) := ⟨pow_ne_zero (k + 1) hp.ne_zero⟩
   let ξR : Measure R := ξ.map (PadicInt.toZModPow (k + 1))
   have : IsProbabilityMeasure ξR :=
-    (Measure.isProbabilityMeasure_map_iff (measurable_toZModPow p (k + 1)).aemeasurable).mpr
-      inferInstance
-  have hξR : NotSupportedOnAddSubgroupCoset ξR :=
-    notSupportedOnAddSubgroupCoset_map_toZModPow_of_padicMaximalCoset hξ (Nat.le_add_left 1 k)
+    (Measure.isProbabilityMeasure_map_iff
+      (CohenLenstra.measurable_toZModPow p (k + 1)).aemeasurable).mpr inferInstance
+  have hξR : NotSupportedOnIdealOrUnitSubringCoset ξR :=
+    notSupportedOnAddSubgroupCoset_imp_idealOrUnitSubring
+      (notSupportedOnAddSubgroupCoset_map_toZModPow_of_padicMaximalCoset hξ (Nat.le_add_left 1 k))
   let Φ : InfMatrix ℤ_[p] → InfMatrix R := fun M ij ↦ PadicInt.toZModPow (k + 1) (M ij)
-  have hΦ : Measurable Φ := measurable_infMatrix_map (measurable_toZModPow p (k + 1))
+  have hΦ : Measurable Φ := measurable_infMatrix_map (CohenLenstra.measurable_toZModPow p (k + 1))
   have haeR := ae_tendsto_cesaro_iid_cokerCornerProcess_modClass R ξR hξR u B
   rw [← infMatrixMeasure_map_toZModPow ξ (k + 1)] at haeR
   filter_upwards [ae_of_ae_map hΦ.aemeasurable haeR] with M hM
@@ -1248,7 +1195,8 @@ theorem padicBernoulliMeasure_ne_padicHaarProbMeasure (p : ℕ) [Fact p.Prime] :
     calc padicHaarProbMeasure p {(0 : ℤ_[p])}
         ≤ padicHaarProbMeasure p (PadicInt.toZModPow 2 ⁻¹' {0}) := measure_mono hsub
       _ = ((padicHaarProbMeasure p).map (PadicInt.toZModPow 2)) {0} :=
-          (Measure.map_apply (measurable_toZModPow p 2) (measurableSet_singleton 0)).symm
+          (Measure.map_apply (CohenLenstra.measurable_toZModPow p 2)
+            (measurableSet_singleton 0)).symm
       _ = (uniformFinMeasure (ZMod (p ^ 2))) {0} := by rw [padicHaarProbMeasure_map_toZModPow]
       _ = ((p ^ 2 : ℕ) : ℝ≥0∞)⁻¹ := by rw [uniformFinMeasure_singleton, ZMod.card]
   have hbern : padicBernoulliMeasure p {(0 : ℤ_[p])} = (2 : ℝ≥0∞)⁻¹ := by

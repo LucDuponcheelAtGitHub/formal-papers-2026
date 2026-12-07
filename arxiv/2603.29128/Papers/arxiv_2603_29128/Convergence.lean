@@ -18,7 +18,7 @@ import Papers.arxiv_2603_29128.LyapunovError
 /-!
 # Convergence Guarantees for ADUCA (Repaired Theorem 4.4)
 
-Formalization of the Lyapunov telescoping merit bound `(4.20)`, the one-step initialization
+Formalization of the Lyapunov telescoping merit bound `(4.19)`, the one-step initialization
 distance bound, repaired Theorem 4.4 (ergodic restricted-gap and prox-center distance-contraction
 guarantees), and its specialization to the fully online adaptive sequences `aducaOnlineA`,
 `aducaOnlineU`, and `aducaOnlineV` (`arXiv:2603.29128v1`, Section 4).
@@ -29,7 +29,7 @@ guarantees), and its specialization to the fully online adaptive sequences `aduc
   $\|\mathbf{u}_1 - \mathbf{u}_0\|_{\boldsymbol{\Lambda}}^2 \le
   2 \|\mathbf{u}^* - \mathbf{u}_0\|_{\boldsymbol{\Lambda}}^2$.
 - `Papers.arxiv_2603_29128.aducaGapConst`, `Papers.arxiv_2603_29128.aducaDistConst`,
-  `Papers.arxiv_2603_29128.sum_theta_merit_le`: telescoping merit sum bound `(4.20)` and
+  `Papers.arxiv_2603_29128.sum_theta_merit_le`: telescoping merit sum bound `(4.19)` and
   repaired constants for Theorem 4.4.
 - `Papers.arxiv_2603_29128.theorem_bound_gap`,
   `Papers.arxiv_2603_29128.theorem_bound_gap_online`: repaired Theorem 4.4 and its online
@@ -39,7 +39,7 @@ guarantees), and its specialization to the fully online adaptive sequences `aduc
 
 Read against `main.tex` (`arXiv:2603.29128v1`):
 
-- `\label{theorem:bound-gap}` (`main.tex:1084-1138`): `first_step_dist_sq_le`,
+- Theorem 4.4 (`main.tex:1084-1138`): `first_step_dist_sq_le`,
   `sum_theta_merit_le`, `aducaGapConst`, `aducaDistConst`, `theorem_bound_gap`,
   `theorem_bound_gap_online`.
 
@@ -475,7 +475,7 @@ private lemma hg2_0_bound {m : ℕ} {d : Fin m → ℕ}
     field_simp [hβ.ne', h1β.ne']
   rw [aducaTheta_zero, one_mul]; linarith
 
-/-- Repaired telescoping merit sum bound (`(4.20)`, `main.tex:1093-1123`) for all $K \ge 1$ and
+/-- Repaired telescoping merit sum bound (`(4.19)`, `main.tex:1093-1123`) for all $K \ge 1$ and
 $\mathbf{u} \in \mathrm{dom}(g)$, retaining the non-vanishing initial boundary contribution
 $\frac{1 + \beta \mu a_0}{2 \beta} \|\mathbf{u}_1 - \mathbf{u}_0\|_{\boldsymbol{\Lambda}}^2$
 and affine-combination factor $\frac{1 + \mu a_0}{2 \beta (1 - \beta)}$. -/
@@ -565,7 +565,7 @@ theorem sum_theta_merit_le {m : ℕ} {d : Fin m → ℕ}
     positivity
   linarith
 
-/-- **Repaired Theorem 4.4** (`\label{theorem:bound-gap}`, `main.tex:1084-1138`):
+/-- **Repaired Theorem 4.4** (`main.tex:1084-1138`):
 for any `K ≥ 1`, under `MonotoneSolvableVI`, `BlockStronglyConvexReg`, `LocalBlockLipschitzOp`,
 `ValidHyperparams`, `CompleteStepSizeCond`, and `BacktrackStopCond` at initialization:
 1. For all $\mathbf{u} \in \mathrm{dom}(g)$, $A_K \mathrm{Gap}(\hat{\mathbf{u}}_K; \mathbf{u}) +

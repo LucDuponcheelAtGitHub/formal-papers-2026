@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Miryam Mi-Ying Huang, Chung-Wei Lee, Max
    Raffel, Er-Cheng Tang, "Attribute-based Undetectable Watermarking for Generative AI Models",
-   arXiv:2608.03174, https://arxiv.org/abs/2608.03174. Original paper copyright (c) 2026 the
+   arXiv:2608.03174v1, https://arxiv.org/abs/2608.03174. Original paper copyright (c) 2026 the
    author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided
    without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
    Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
@@ -32,7 +32,7 @@ import CslibFrontier.Tactic.SuppCases
 # Hop 3 PRC Reduction Adversary and Oracle-PPT Certificate
 
 Defines the single-key PRC pseudorandomness reduction `hop3PRCAdv` (and its open stateful handler
-`prcStepHandler`) for Hop 3 (`Env₂ → Env₃`) of Lemma 16 (`main.tex:862–909`), together with its
+`prcStepHandler`) for Hop 3 (`Env₂ → Env₃`) of Lemma 17 (`main.tex:862–909`), together with its
 uniform strict oracle-PPT certificate `isOraclePPT_hop3PRCAdv`.
 
 ## Main definitions

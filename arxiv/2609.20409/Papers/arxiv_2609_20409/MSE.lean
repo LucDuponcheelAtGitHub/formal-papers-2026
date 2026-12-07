@@ -10,18 +10,19 @@ module
    authors is implied. See README.md.
 -/
 
-public import Papers.arxiv_2609_20409.PoissonMarkov
+public import Papers.arxiv_2609_20409.ProblemBounds
+
+import Papers.arxiv_2609_20409.PoissonMarkov
 
 /-!
 # Non-Asymptotic Mean-Squared Error Bounds for Nonlinear TTSA
 
 This module formalizes the non-asymptotic mean-squared error (MSE) constants and bounds from
-Section 4 and Appendix C of Djamel Rassem Lamouri, Dorian Baudry, and Nicolas Gast,
+Section 4 and Appendix B of Djamel Rassem Lamouri, Dorian Baudry, and Nicolas Gast,
 *"The Bias of Nonlinear Two-Time-scale Stochastic Approximation under Constant Step-Sizes"*
 (`arXiv:2609.20409v1`):
 
-- **Explicit MSE constants (`\eqref{eq::B_1}`--`\eqref{eq::B_4}`, `\MSEx`,
-  `\eqref{eq::D_1}`--`\eqref{eq::D_5}`, `\MSEy`)**:
+- **Explicit MSE constants (`B_1`--`B_4`, `\MSEx`, `D_1`--`D_5`, `\MSEy`)**:
   `Papers.arxiv_2609_20409.mseConstB1`--`Papers.arxiv_2609_20409.mseConstB4`,
   `Papers.arxiv_2609_20409.mseXInf`,
   `Papers.arxiv_2609_20409.mseConstD1`--`Papers.arxiv_2609_20409.mseConstD5`, and
@@ -33,9 +34,9 @@ Section 4 and Appendix C of Djamel Rassem Lamouri, Dorian Baudry, and Nicolas Ga
 
 ## Source correspondence
 
-- Section 4 (`\label{thm : mse}`, `\eqref{eq:MSE_x}`):
+- Section 4 (Theorem 1, Eq. (4), `Sections/mse.tex:7-21`):
   `thm_mse_fast`, `thm_mse_slow`, `thm_mse`.
-- Appendix C (`\eqref{eq::B_1}`--`\eqref{eq::B_4}`, `\eqref{eq::D_1}`--`\eqref{eq::D_5}`):
+- Appendix B (`Sections/Appendix_Sections/proof_thm_mse.tex:272-281, 658-667`):
   `mseConstB1`--`mseConstB4`, `mseXInf`, `mseConstD1`--`mseConstD5`, `mseYInf`.
 -/
 
@@ -75,7 +76,8 @@ variable {ι_x ι_y Ξ : Type*} [Fintype ι_x] [Fintype ι_y] [Fintype Ξ] [Deci
   (K : EuclideanSpace ℝ ι_x → EuclideanSpace ℝ ι_y → Matrix Ξ Ξ ℝ)
   (𝒳 : Set (EuclideanSpace ℝ ι_x)) (𝒴 : Set (EuclideanSpace ℝ ι_y))
 
-/-- Fast MSE constant `B_1 = 4 M_ξ` (`\eqref{eq::B_1}`). -/
+/-- Fast MSE constant `B_1 = 4 M_ξ`
+(Appendix B.1, `Sections/Appendix_Sections/proof_thm_mse.tex:272`). -/
 def mseConstB1 (L_f : ℝ) : ℝ := 4 * boundXi f g K 𝒳 𝒴 L_f
 
 /-- Definitional expansion of `Papers.arxiv_2609_20409.mseConstB1`. -/
@@ -85,7 +87,7 @@ theorem mseConstB1_def (L_f : ℝ) : mseConstB1 f g K 𝒳 𝒴 L_f = 4 * boundX
 theorem mseConstB1_nonneg (L_f : ℝ) : 0 ≤ mseConstB1 f g K 𝒳 𝒴 L_f :=
   mul_nonneg (by norm_num) (boundXi_nonneg f g K 𝒳 𝒴 L_f)
 
-/-- Fast MSE constant `B_2` (`\eqref{eq::B_2}`). -/
+/-- Fast MSE constant `B_2` (Appendix B.1, `Sections/Appendix_Sections/proof_thm_mse.tex:275`). -/
 def mseConstB2 (L_K L_f μ_f : ℝ) : ℝ :=
   2 * boundXi f g K 𝒳 𝒴 L_f +
     (boundF f 𝒳 𝒴 L_f ^ 2 +
@@ -115,7 +117,7 @@ theorem mseConstB2_nonneg {L_K L_f μ_f : ℝ} (hLK : 0 ≤ L_K) (hLf : 0 ≤ L_
   have hLv := lipPoissonFast_nonneg K 𝒳 𝒴 f hLK hLf
   positivity
 
-/-- Fast MSE constant `B_3` (`\eqref{eq::B_3}`). -/
+/-- Fast MSE constant `B_3` (Appendix B.1, `Sections/Appendix_Sections/proof_thm_mse.tex:278`). -/
 def mseConstB3 (L_K L_f μ_f : ℝ) : ℝ :=
   (2 * (boundXi f g K 𝒳 𝒴 L_f + boundF f 𝒳 𝒴 L_f) *
       boundH 𝒳 (lipH K 𝒳 𝒴 f L_K L_f μ_f) (boundG g 𝒳 𝒴) +
@@ -148,7 +150,8 @@ theorem mseConstB3_nonneg {L_K L_f μ_f : ℝ} (hLK : 0 ≤ L_K) (hLf : 0 ≤ L_
   have hLv := lipPoissonFast_nonneg K 𝒳 𝒴 f hLK hLf
   positivity
 
-/-- Fast MSE constant `B_4 = M_h^2 / μ_f^2` (`\eqref{eq::B_4}`). -/
+/-- Fast MSE constant `B_4 = M_h^2 / μ_f^2`
+(Appendix B.1, `Sections/Appendix_Sections/proof_thm_mse.tex:281`). -/
 def mseConstB4 (L_K L_f μ_f : ℝ) : ℝ :=
   boundH 𝒳 (lipH K 𝒳 𝒴 f L_K L_f μ_f) (boundG g 𝒳 𝒴) ^ 2 / μ_f ^ 2
 
@@ -161,7 +164,7 @@ theorem mseConstB4_def (L_K L_f μ_f : ℝ) :
 theorem mseConstB4_nonneg (L_K L_f μ_f : ℝ) : 0 ≤ mseConstB4 f g K 𝒳 𝒴 L_K L_f μ_f :=
   div_nonneg (sq_nonneg _) (sq_nonneg _)
 
-/-- Steady-state fast MSE bound `\MSEx` (`\eqref{eq:MSE_x}`). -/
+/-- Steady-state fast MSE bound `\MSEx` (Theorem 1, Eq. (4), `Sections/mse.tex:7-21`). -/
 def mseXInf (L_K L_f μ_f α β : ℝ) : ℝ :=
   α * (mseConstB1 f g K 𝒳 𝒴 L_f / (1 - α * μ_f) + mseConstB2 f g K 𝒳 𝒴 L_K L_f μ_f) +
     β * mseConstB3 f g K 𝒳 𝒴 L_K L_f μ_f +
@@ -196,8 +199,8 @@ variable {ι_x ι_y Ξ : Type*} [Fintype ι_y] [Fintype Ξ] [DecidableEq Ξ]
   (𝒳 : Set (EuclideanSpace ℝ ι_x)) (𝒴 : Set (EuclideanSpace ℝ ι_y))
   (g : EuclideanSpace ℝ ι_x → EuclideanSpace ℝ ι_y → Ξ → EuclideanSpace ℝ ι_y)
 
-/-- Slow MSE transient coupling constant `D_1 = L_{ḡ}^2 / μ_g` (`\eqref{eq::D_1}`, repaired with
-`lipAvgSlow` when `L_K > 0`). -/
+/-- Slow MSE transient coupling constant `D_1 = L_{ḡ}^2 / μ_g` (Appendix B.2,
+`Sections/Appendix_Sections/proof_thm_mse.tex:658`, repaired with `lipAvgSlow` when `L_K > 0`). -/
 def mseConstD1 (L_K L_g μ_g : ℝ) : ℝ :=
   (lipAvgSlow K 𝒳 𝒴 g L_K L_g) ^ 2 / μ_g
 
@@ -214,8 +217,8 @@ theorem mseConstD1_eq_of_LK_zero (L_g μ_g : ℝ) :
     mseConstD1 K 𝒳 𝒴 g 0 L_g μ_g = L_g ^ 2 / μ_g := by
   rw [mseConstD1_def, lipAvgSlow_def, lipStationary_def]; simp
 
-/-- Slow MSE steady-state coupling constant `D_2 = L_{ḡ}^2 / μ_g^2` (`\eqref{eq::D_2}`, repaired
-with `lipAvgSlow` when `L_K > 0`). -/
+/-- Slow MSE steady-state coupling constant `D_2 = L_{ḡ}^2 / μ_g^2` (Appendix B.2,
+`Sections/Appendix_Sections/proof_thm_mse.tex:659`, repaired with `lipAvgSlow` when `L_K > 0`). -/
 def mseConstD2 (L_K L_g μ_g : ℝ) : ℝ :=
   (lipAvgSlow K 𝒳 𝒴 g L_K L_g) ^ 2 / μ_g ^ 2
 
@@ -242,7 +245,8 @@ variable {ι_x ι_y Ξ : Type*} [Fintype ι_x] [Fintype ι_y] [Fintype Ξ] [Deci
   (K : EuclideanSpace ℝ ι_x → EuclideanSpace ℝ ι_y → Matrix Ξ Ξ ℝ)
   (𝒳 : Set (EuclideanSpace ℝ ι_x)) (𝒴 : Set (EuclideanSpace ℝ ι_y))
 
-/-- Slow MSE constant `D_3 = 4 M_ξ` (`\eqref{eq::D_3}`). -/
+/-- Slow MSE constant `D_3 = 4 M_ξ`
+(Appendix B.2, `Sections/Appendix_Sections/proof_thm_mse.tex:661`). -/
 def mseConstD3 (L_f : ℝ) : ℝ := 4 * boundXi f g K 𝒳 𝒴 L_f
 
 /-- Definitional expansion of `Papers.arxiv_2609_20409.mseConstD3`. -/
@@ -253,7 +257,7 @@ theorem mseConstD3_def (L_f : ℝ) :
 theorem mseConstD3_nonneg (L_f : ℝ) : 0 ≤ mseConstD3 f g K 𝒳 𝒴 L_f :=
   mul_nonneg (by norm_num) (boundXi_nonneg f g K 𝒳 𝒴 L_f)
 
-/-- Slow MSE constant `D_4` (`\eqref{eq::D_4}`). -/
+/-- Slow MSE constant `D_4` (Appendix B.2, `Sections/Appendix_Sections/proof_thm_mse.tex:663`). -/
 def mseConstD4 (L_K L_f L_g μ_g : ℝ) : ℝ :=
   boundG g 𝒳 𝒴 ^ 2 / μ_g +
     2 * (((lipPoissonSlow K 𝒳 𝒴 g L_K L_g +
@@ -281,7 +285,7 @@ theorem mseConstD4_nonneg {L_K : ℝ} (L_f : ℝ) {L_g μ_g : ℝ}
   have hLv := lipPoissonSlow_nonneg K 𝒳 𝒴 g hLK hLg
   positivity
 
-/-- Slow MSE constant `D_5` (`\eqref{eq::D_5}`). -/
+/-- Slow MSE constant `D_5` (Appendix B.2, `Sections/Appendix_Sections/proof_thm_mse.tex:666`). -/
 def mseConstD5 (L_K L_f L_g μ_g : ℝ) : ℝ :=
   2 * ((lipPoissonSlow K 𝒳 𝒴 g L_K L_g +
         boundXi f g K 𝒳 𝒴 L_f * L_K * (Fintype.card Ξ : ℝ)) *
@@ -464,7 +468,8 @@ private lemma integrable_fast_noise [IsFiniteMeasure μ] [MeasurableSingletonCla
     fun ξ' ↦ continuous_of_lipschitz_prod (fun a b ↦ f a b ξ') fun a b c d ↦ hA3.2.2.1 a b c d ξ'
   have hf_m := measurable_eval_succ hx hy hξ (fun ξ' ↦ (hf_cont ξ').measurable) j
   have havg_m : Measurable (fun ω ↦ avgFastField f K hK (x j ω) (y j ω)) :=
-    measurable_comp_prod (avgFastField f K hK) (continuous_avgField hK_cont hf_cont) (hx j) (hy j)
+    measurable_comp_prod (avgFastField f K hK)
+      (by simpa only [avgFastField_def] using continuous_avgField hK_cont hf_cont) (hx j) (hy j)
   refine Integrable.mono' (integrable_const (boundJointRadius 𝒳 𝒴 * boundXi f g K 𝒳 𝒴 L_f))
     ((aestronglyMeasurable_fast_err hx hy hA1 hA2 hA3 j).inner
       (hf_m.sub havg_m).aestronglyMeasurable) ?_
@@ -487,7 +492,8 @@ private lemma integrable_slow_noise [IsFiniteMeasure μ] [MeasurableSingletonCla
     fun ξ' ↦ continuous_of_lipschitz_prod (fun a b ↦ g a b ξ') fun a b c d ↦ hA4.2.2.1 a b c d ξ'
   have hg_m := measurable_eval_succ hx hy hξ (fun ξ' ↦ (hg_cont ξ').measurable) j
   have havg_m : Measurable (fun ω ↦ avgSlowField g K hK (x j ω) (y j ω)) :=
-    measurable_comp_prod (avgSlowField g K hK) (continuous_avgField hK_cont hg_cont) (hx j) (hy j)
+    measurable_comp_prod (avgSlowField g K hK)
+      (by simpa only [avgSlowField_def] using continuous_avgField hK_cont hg_cont) (hx j) (hy j)
   refine Integrable.mono' (integrable_const (boundJointRadius 𝒳 𝒴 * (2 * boundG g 𝒳 𝒴)))
     (((hy j).sub measurable_const).aestronglyMeasurable.inner
       (hg_m.sub havg_m).aestronglyMeasurable) ?_
@@ -760,8 +766,8 @@ theorem mseX_le_succ_pow [IsProbabilityMeasure μ] [MeasurableSingletonClass Ξ]
       linarith
     linarith
 
-/-- **Theorem 1, Fast Iterate** (`\label{thm : mse}`, `\eqref{eq:MSE_x}`): non-asymptotic upper
-bound on the fast tracking MSE `\mathrm{MSE}^x_k` under assumptions `A.1`--`A.3`. -/
+/-- **Theorem 1, Fast Iterate** (Theorem 1, Eq. (4), `Sections/mse.tex:7-21`): non-asymptotic
+upper bound on the fast tracking MSE `\mathrm{MSE}^x_k` under assumptions `A.1`--`A.3`. -/
 theorem thm_mse_fast [IsProbabilityMeasure μ] [MeasurableSingletonClass Ξ]
     (hx : ∀ k, Measurable (x k)) (hy : ∀ k, Measurable (y k)) (hξ : ∀ k, Measurable (ξ k))
     (hA1 : AssumptionA1 μ 𝒳 𝒴 x y)

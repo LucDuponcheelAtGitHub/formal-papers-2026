@@ -33,7 +33,7 @@ import TauCeti.LinearAlgebra.Matrix.Rank
 This module formalizes Appendix E (`sec:breg_div`) and the spectral/SVD reduction of
 Proposition F.1 (`prop:equiv_convex_problem`) and Remark F.2 of Arthur Lebeurrier, Titouan Vayer,
 and Rémi Gribonval, *Path-conditioned training: a principled way to rescale ReLU neural networks*
-(`arXiv:2602.19799v1`), built on canonical `PaperLib` carriers (`bregmanDivergence`,
+(`arXiv:2602.19799v2`), built on canonical `PaperLib` carriers (`bregmanDivergence`,
 `Matrix.logDetDiv`, `InformationTheory.scalarBregmanDivReal`, `Matrix.pseudoDet`, and
 `Matrix.frobeniusNormSq`).
 

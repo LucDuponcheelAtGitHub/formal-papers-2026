@@ -1,7 +1,7 @@
 module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Wenqian Zhang, "Some lemmas on spectral
-   radius of graphs: including an application", arXiv:2601.00621 (v1),
+   radius of graphs: including an application", arXiv:2601.00621 (v3),
    https://arxiv.org/abs/2601.00621. Original paper copyright (c) 2026 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -21,7 +21,7 @@ import Papers.arxiv_2601_00621.PlanarJoinForest
 This module establishes the Claim 5 surgical rerouting lemma (`claim5Graph_isCycleFreePlanar`) and
 the Section 4 Observation characterizing when $K_2 \vee \bigcup_{i=1}^t P_{n_i}$ is $C_\ell$-free,
 for Section 4 of Wenqian Zhang's *Some lemmas on spectral radius of graphs: including an
-application* (`arXiv:2601.00621v1`).
+application* (`arXiv:2601.00621v3`).
 
 ## Main declarations
 
@@ -39,7 +39,7 @@ application* (`arXiv:2601.00621v1`).
 ## Source correspondence
 
 Corresponds to Section 4 of `Lemmas_on_spectral_radius.tex`
-(`arXiv:2601.00621v1`):
+(`arXiv:2601.00621v3`):
 - Lines 572–575 (`\label{spanning}`): Claim 5 surgical graph $G_2$ is planar and $C_\ell$-free.
 - Lines 618–620: Section 4 Observation characterizing $C_\ell$-freeness of
   $K_2 \vee \bigcup_{i=1}^t P_{n_i}$.

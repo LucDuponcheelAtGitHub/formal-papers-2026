@@ -12,9 +12,9 @@ module
 -/
 
 public import Papers.arxiv_2608_30933.Iteration
-public import Papers.arxiv_2608_30933.Updates
 
 import Mathlib.Algebra.Order.Star.Real
+import Papers.arxiv_2608_30933.Updates
 
 /-!
 # Goldfarb–Idnani Termination and Farkas Infeasibility Certificates
@@ -70,7 +70,7 @@ Anchored to Section 5 (`sections/s5_termination.tex`):
   `farkas_requires_strict_violation_witness`, `giInnerLoop_infeasible_farkas`.
 -/
 
-@[expose] public section
+public section
 
 open Matrix Set
 open scoped BigOperators ENNReal
@@ -87,7 +87,8 @@ private lemma appendCol_submatrix_eq {n m k : ℕ} (C : Matrix (Fin n) (Fin m) �
   ext r p; refine Fin.lastCases ?_ (fun q ↦ ?_) p <;> simp
 private lemma deleteCol_submatrix_eq {n m k : ℕ} (C : Matrix (Fin n) (Fin m) ℝ)
     (act : Fin (k + 1) → Fin m) (p : Fin (k + 1)) :
-    deleteCol (C.submatrix id act) p = C.submatrix id (act ∘ p.succAbove) := rfl
+    deleteCol (C.submatrix id act) p = C.submatrix id (act ∘ p.succAbove) := by
+  rw [deleteCol_def]; rfl
 private lemma snoc_comp_eq {m k : ℕ} (b : Fin m → ℝ) (act : Fin k → Fin m) (iStar : Fin m) :
     Fin.snoc (b ∘ act) (b iStar) = b ∘ Fin.snoc act iStar := by
   ext p; refine Fin.lastCases ?_ (fun q ↦ ?_) p <;> simp
@@ -104,8 +105,8 @@ private lemma isGIInvariant_submatrix_delete {n m k : ℕ} (hk1 : k + 1 ≤ n)
     {R : Matrix (Fin (k + 1)) (Fin (k + 1)) ℝ}
     (h : IsGIInvariant hk1 G (C.submatrix id act) J R) (p : Fin (k + 1)) :
     IsGIInvariant (Nat.le_of_succ_le hk1) G (C.submatrix id (act ∘ p.succAbove))
-      (deleteChaseJ hk1 J R p) (deleteChaseR R p) :=
-  isGIInvariant_delete hk1 h p
+      (deleteChaseJ hk1 J R p) (deleteChaseR R p) := by
+  rw [← deleteCol_submatrix_eq]; exact isGIInvariant_delete hk1 h p
 private lemma exists_min_dualBlocking {m k : ℕ} (mEq : ℕ) (act : Fin k → Fin m) (u r : Fin k → ℝ)
     (hfin : dualStepBound mEq act u r ≠ ⊤) :
     ∃ pDel ∈ dualBlockingIndices mEq act r,
@@ -114,7 +115,9 @@ private lemma exists_min_dualBlocking {m k : ℕ} (mEq : ℕ) (act : Fin k → F
     rw [Finset.nonempty_iff_ne_empty]; intro hemp; exact hfin (by simp [dualStepBound_def, hemp])
   obtain ⟨pDel, hpDel, hmin⟩ := Finset.exists_min_image (dualBlockingIndices mEq act r)
     (fun p ↦ ENNReal.ofReal (u p / r p)) hne
-  exact ⟨pDel, hpDel, le_antisymm (Finset.inf_le hpDel) (Finset.le_inf hmin)⟩
+  exact ⟨pDel, hpDel, by
+    rw [dualStepBound_def]
+    exact le_antisymm (Finset.inf_le hpDel) (Finset.le_inf hmin)⟩
 /-- Deterministic selection of the least-index blocking working-set inequality attaining
 `dualStepBound` (`eq:t1`). -/
 noncomputable def pickBlockingIdx {m k : ℕ} (mEq : ℕ) (act : Fin k → Fin m)
@@ -465,7 +468,7 @@ theorem farkas_infeasible_of_both_bounds_top {hkn : k ≤ n} {mEq : ℕ}
     have hr_ge : ∀ p : Fin k, mEq ≤ (act p : ℕ) → 0 ≤ giVecR hkn R J nStar p :=
       fun p hp ↦ by simpa using hr p hp
     exact feasibleSetGI_eq_empty_of_farkas_eq_pos hrev.1 hstate.subproblemSol.primal_eq hspan
-      hr_ge (sub_pos.mp hrev.2)
+      hr_ge (sub_pos.mp (constraintSlack_def C b x iStar ▸ hrev.2))
   · simp only [hrev, ↓reduceIte] at ht1
     have hr := dualStepBound_eq_top_iff.mp ht1
     have hs : constraintSlack C b x iStar < 0 := by
@@ -505,6 +508,7 @@ theorem farkas_requires_strict_violation_witness :
     · ext i j; fin_cases i; fin_cases j; simp [J, C, act, R, splitJ1_def]
     · ext i; exact Fin.elim0 i
   have hstate : IsDualActiveState 0 G a C b act x u := by
+    rw [isDualActiveState_iff, isSubproblemSol_iff]
     refine ⟨⟨?_, ?_⟩, fun p _ ↦ by fin_cases p; simp [u]⟩
     · ext i; fin_cases i; simp [C, act, x, b, mulVec, dotProduct]
     · ext i; fin_cases i; simp [G, x, a, C, act, u, mulVec, dotProduct]
@@ -515,8 +519,9 @@ theorem farkas_requires_strict_violation_witness :
   have ht1 : dualStepBound 0 act u (giVecR le_rfl R J (fun r ↦ C r 1)) = ⊤ :=
     dualStepBound_eq_top_iff.mpr fun p _ ↦ by
       fin_cases p; norm_num [giVecR_def, giVecD1_def, splitJ1_def, R, J, C, mulVec, dotProduct]
-  have hfeas : (feasibleSetGI 0 C b).Nonempty := ⟨x, fun _ hi ↦ absurd hi (Nat.not_lt_zero _),
-    fun i _ ↦ by fin_cases i <;> norm_num [C, b, x, mulVec, dotProduct]⟩
+  have hfeas : (feasibleSetGI 0 C b).Nonempty := ⟨x, (mem_feasibleSetGI_iff).mpr
+    ((isFeasibleGI_iff).mpr ⟨fun _ hi ↦ absurd hi (Nat.not_lt_zero _),
+      fun i _ ↦ by fin_cases i <;> norm_num [C, b, x, mulVec, dotProduct]⟩)⟩
   exact ⟨G, a, C, b, act, J, R, x, u, Matrix.PosDef.one, hinv, isUnit_one, hstate, hs1, hz, ht1,
     hfeas⟩
 
@@ -871,7 +876,8 @@ theorem giInnerLoop_passes_le {mEq : ℕ} {G : Matrix (Fin n) (Fin n) ℝ} {a : 
     | GIInnerOutcome.fullStep _ _ _ _ _ _ _ passes _ => 1 ≤ passes ∧ passes ≤ k + 1
     | GIInnerOutcome.infeasible passes => 1 ≤ passes ∧ passes ≤ k + 1 := by
   have hspec := giInnerLoop_spec hrev k hkn act J R x u 0 hinv hR hstate.subproblemSol.primal_eq
-    (by simpa using hstate.subproblemSol.stationary) hstate.2 hs_le (by simp)
+    (by simpa using hstate.subproblemSol.stationary) (fun _ hp ↦ hstate.nonneg_of_ge hp) hs_le
+    (by simp)
   cases hres : giInnerLoop mEq G a C b iStar reverse k hkn act J R x u 0 with
   | fullStep k' hk' act' J' R' x' u' passes tLast =>
     rw [hres] at hspec; exact ⟨hspec.1, hspec.2.1⟩
@@ -897,7 +903,8 @@ theorem giInnerLoop_fullStep_invariant {mEq : ℕ} {G : Matrix (Fin n) (Fin n) �
       Function.Injective (C.submatrix id act').mulVec ∧
       IsDualActiveState mEq G a C b act' x' u' := by
   have hspec := giInnerLoop_spec hrev k hkn act J R x u 0 hinv hR hstate.subproblemSol.primal_eq
-    (by simpa using hstate.subproblemSol.stationary) hstate.2 hs_le (by simp)
+    (by simpa using hstate.subproblemSol.stationary) (fun _ hp ↦ hstate.nonneg_of_ge hp) hs_le
+    (by simp)
   rw [hres] at hspec; dsimp only at hspec
   exact ⟨hspec.2.2.1, hspec.2.2.2.1, hspec.2.2.1.isUnit_R_iff_injective.mp hspec.2.2.2.1,
     hspec.2.2.2.2.1⟩
@@ -924,7 +931,8 @@ theorem giInnerLoop_fullStep_ascent {mEq : ℕ} {G : Matrix (Fin n) (Fin n) ℝ}
           dualObjGI G a b C (extendMultipliers act' u')) ∧
       ((if reverse then (-1 : ℝ) else 1) * constraintSlack C b x iStar < 0 → tLast ≠ 0) := by
   have hspec := giInnerLoop_spec hrev k hkn act J R x u 0 hinv hR hstate.subproblemSol.primal_eq
-    (by simpa using hstate.subproblemSol.stationary) hstate.2 hs_le (by simp)
+    (by simpa using hstate.subproblemSol.stationary) (fun _ hp ↦ hstate.nonneg_of_ge hp) hs_le
+    (by simp)
   rw [hres] at hspec; dsimp only at hspec
   refine ⟨hspec.2.2.2.2.2.2.1, fun ht0 ↦ ?_, hspec.2.2.2.2.2.2.2.2⟩
   have hinc := hspec.2.2.2.2.2.2.2.1 ht0
@@ -946,7 +954,8 @@ theorem giInnerLoop_infeasible_farkas {mEq : ℕ} {G : Matrix (Fin n) (Fin n) �
     (hres : giInnerLoop mEq G a C b iStar reverse k hkn act J R x u 0 =
       GIInnerOutcome.infeasible passes) : feasibleSetGI mEq C b = ∅ := by
   have hspec := giInnerLoop_spec hrev k hkn act J R x u 0 hinv hR hstate.subproblemSol.primal_eq
-    (by simpa using hstate.subproblemSol.stationary) hstate.2 hs_lt.le (by simp)
+    (by simpa using hstate.subproblemSol.stationary) (fun _ hp ↦ hstate.nonneg_of_ge hp) hs_lt.le
+    (by simp)
   rw [hres] at hspec; exact hspec.2.2.1 hs_lt
 
 /-- Starting `giInnerLoop` from an empty working set (`k = 0`) with `nStar ≠ 0` always takes a
@@ -965,8 +974,8 @@ theorem giInnerLoop_empty_workingSet_fullStep {mEq : ℕ} {G : Matrix (Fin n) (F
         GIInnerOutcome.fullStep 1 hk1 act' J' R' x' u' 1 tLast := by
   have hR : IsUnit R := isUnit_of_subsingleton R
   have hspec := giInnerLoop_spec hrev 0 (Nat.zero_le n) act J R x u 0 hinv hR
-    hstate.subproblemSol.primal_eq (by simpa using hstate.subproblemSol.stationary) hstate.2 hs_le
-    (by simp)
+    hstate.subproblemSol.primal_eq (by simpa using hstate.subproblemSol.stationary)
+    (fun _ hp ↦ hstate.nonneg_of_ge hp) hs_le (by simp)
   cases hres : giInnerLoop mEq G a C b iStar reverse 0 (Nat.zero_le n) act J R x u 0 with
   | fullStep k' hk' act' J' R' x' u' passes tLast =>
     rw [hres] at hspec; obtain ⟨hp1, hp2, _⟩ := hspec
@@ -1095,14 +1104,16 @@ private lemma selectEnteringConstraint_some_spec {mEq : ℕ} {C : Matrix (Fin n)
       · have hle0 : constraintViolation mEq C b x i ≤ 0 :=
           not_lt.mp fun hlt ↦ hiV (Finset.mem_filter.mpr ⟨Finset.mem_univ i, hlt⟩)
         have hpos_i : 0 < colNorm2 C i := lt_of_le_of_ne (colNorm2_nonneg C i) hi.symm
-        have hscaled_le0 : scaledViolation mEq C b x i ≤ 0 :=
-          div_nonpos_of_nonpos_of_nonneg hle0 hpos_i.le
+        have hscaled_le0 : scaledViolation mEq C b x i ≤ 0 := by
+          rw [scaledViolation_def]
+          exact div_nonpos_of_nonpos_of_nonneg hle0 hpos_i.le
         have hne_j : colNorm2 C (M.min' hM) ≠ 0 := fun h0 ↦
           hZ ⟨M.min' hM, Finset.mem_filter.mpr ⟨hmem.1, h0⟩⟩
         have hpos_j : 0 < colNorm2 C (M.min' hM) :=
           lt_of_le_of_ne (colNorm2_nonneg C _) hne_j.symm
-        have hscaled_pos : 0 < scaledViolation mEq C b x (M.min' hM) :=
-          div_pos hviol hpos_j
+        have hscaled_pos : 0 < scaledViolation mEq C b x (M.min' hM) := by
+          rw [scaledViolation_def]
+          exact div_pos hviol hpos_j
         have hle_max : scaledViolation mEq C b x (M.min' hM) ≤ maxVal :=
           Finset.le_max' _ _ (Finset.mem_image_of_mem _ hmem.1)
         exact (hscaled_le0.trans hscaled_pos.le).trans hle_max
@@ -1146,6 +1157,7 @@ theorem selectEnteringConstraint_scaleSingleConstraint {mEq : ℕ} (i₀ : Fin m
     (hγ : 0 < γ) (C : Matrix (Fin n) (Fin m) ℝ) (b : Fin m → ℝ) (x : Fin n → ℝ) :
     selectEnteringConstraint mEq (scaleSingleConstraintC i₀ γ C)
       (scaleSingleConstraintB i₀ γ b) x = selectEnteringConstraint mEq C b x := by
+  rw [scaleSingleConstraintC_def, scaleSingleConstraintB_def]
   refine selectEnteringConstraint_scaleConstraints (fun i ↦ ?_) x
   by_cases hi : i = i₀
   · subst hi; simpa using hγ
@@ -1448,6 +1460,7 @@ theorem remDegeneracy_zero_step_witness :
     · ext i j; fin_cases i; fin_cases j
       simp [J, C, act, splitJ2_def, Matrix.mul_apply, Matrix.one_apply]
   have hstate : IsDualActiveState 0 G a C b act x u := by
+    rw [isDualActiveState_iff, isSubproblemSol_iff]
     refine ⟨⟨?_, ?_⟩, fun p _ ↦ by fin_cases p; simp [u]⟩
     · ext i; fin_cases i; simp [C, act, x, b, mulVec, dotProduct, Matrix.one_apply]
     · ext i; fin_cases i <;> simp [G, x, a, C, act, u, mulVec, dotProduct, Matrix.one_apply]

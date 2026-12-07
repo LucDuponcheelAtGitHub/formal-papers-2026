@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Christoph Benzmueller, Daniel Kirchner,
    "Monadic Second-Order Logic in HOL: Deep and Shallow with Automated Faithfulness (Extended
-   Preprint)", arXiv:2609.07345 (v1), https://arxiv.org/abs/2609.07345. Original paper copyright
+   Preprint)", arXiv:2609.07345 (v3), https://arxiv.org/abs/2609.07345. Original paper copyright
    (c) 2026 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -20,7 +20,7 @@ This module formalizes Part B (second-order monadic variable machinery) of
 `MSOinHOL_deep_subst_lemma.thy`, `rename_eval2` from `MSOinHOL_subst_extras.thy`, the derived
 second-order quantifier rewrite lemmas from `MSOinHOL_experiments_classic_elementary.thy`, and the
 two-sorted coincidence lemma `coincidence` from `MSOinHOL_lowenheim_skolem_lemmas.thy` in
-`arXiv:2609.07345v1`.
+`arXiv:2609.07345v3`.
 
 ## Main declarations
 

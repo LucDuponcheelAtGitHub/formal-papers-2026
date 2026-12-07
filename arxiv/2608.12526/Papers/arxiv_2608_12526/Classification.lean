@@ -2,8 +2,8 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Benjamin Marsh, "Cyclic Shuffle Groups:
-   Universal Two-Transitivity and Complete Classification", arXiv:2608.12526,
-   https://arxiv.org/abs/2608.12526. Original paper copyright (c) 2026 the author(s), licensed
+   Universal Two-Transitivity and Complete Classification", arXiv:2608.12526v1,
+   https://arxiv.org/abs/2608.12526v1. Original paper copyright (c) 2026 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
    statements and proofs translated and formalized in Lean 4; no endorsement by the original
@@ -29,7 +29,7 @@ dichotomy (`Parity.lean`), universal $2$-transitivity (`Antipodal.lean`), and al
 containment for $k \ge 5$, $k = 4$, and $k = 3$ (`AlternatingLargePiles.lean`,
 `ThreePileBoundary.lean`) to establish the main classification theorems of Benjamin Marsh,
 *Cyclic Shuffle Groups: Universal Two-Transitivity and Complete Classification*
-(`arXiv:2608.12526`):
+(`arXiv:2608.12526v1`):
 
 1. **Theorem 1.1**:
    - `cyclicShuffleGroup_alternatingGroup_le_of_generic`: for every $k \ge 3$ and $n \ge 1$ outside
@@ -74,14 +74,14 @@ containment for $k \ge 5$, $k = 4$, and $k = 3$ (`AlternatingLargePiles.lean`,
 
 ## Source correspondence
 
-- `main.tex` (`arXiv:2608.12526`):
-  - Section 1, Theorem 1.1 (`\label{thm:classification}`, `lines 99–129`):
+- `main.tex` (`arXiv:2608.12526v1`):
+  - Section 1, Theorem 1.1 (`lines 99–129`):
     `cyclicShuffleGroup_alternatingGroup_le_of_generic`, `cyclicShuffleGroup_generic_dichotomy`,
     `cyclicShuffleGroup_classification`.
-  - Section 9, Theorem 9.1 (`\label{thm:cycle-containing-pile-groups}`, `lines 1173–1212`):
+  - Section 9, Theorem 9.1 (`lines 1173–1212`):
     `pileShuffleGroup_alternatingGroup_le_of_generic`, `pileShuffleGroup_generic_dichotomy`,
     `pileShuffleGroup_classification`.
-  - Section 9, Corollary 9.2 (`\label{cor:alternating-pile-groups-odd}`, `lines 1214–1233`):
+  - Section 9, Corollary 9.2 (`lines 1214–1233`):
     `pileShuffleGroup_alternatingGroup_odd_classification`.
 
 ## Formalization Notes

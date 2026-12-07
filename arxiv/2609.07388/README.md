@@ -1,11 +1,13 @@
-# Frequency Domain Biot--Allard Equations (`arXiv:2609.07388v2`)
+# Frequency Domain Biot--Allard Equations (`arXiv:2609.07388v1`)
+
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
 
 ## Source & Attribution
 
 - **Title**: *Frequency Domain Biot--Allard Equations for Isotropic and Anisotropic Poroelastic Media: Two-field formulations and iterative splitting*
 - **Author(s)**: Morten Jakobsen, Jakob Seierstad Stokke, Kundan Kumar, Florin Adrian Radu
 - **Copyright**: Copyright © 2026 Morten Jakobsen, Jakob Seierstad Stokke, Kundan Kumar, Florin Adrian Radu (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2609.07388 (`arXiv:2609.07388v2`); arXiv math.NA (2026), source file `SplittingarXivV2.tex` (`arXiv:2609.07388v2`, revised version `v2`)
+- **Source**: https://arxiv.org/abs/2609.07388 (`arXiv:2609.07388v1`); arXiv math.NA (2026), source file `SplittingarXivV2.tex` (`arXiv:2609.07388v1`, revised version `v2`)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` are an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
@@ -32,7 +34,7 @@ Every compiled mathematical definition, equivalence, operator estimate, weak/Gal
 
 ## Formalization Notes
 
-This document records verified mathematical discrepancies found in the compiled text of *Frequency Domain Biot--Allard Equations for Isotropic and Anisotropic Poroelastic Media: Two-field formulations and iterative splitting* (`arXiv:2609.07388v2`, `SplittingarXivV2.tex`) under the paper's standing assumptions, together with genuine-carrier Lean 4 counterexamples and sharp repairs proved under standard Lean axioms in `Papers.arxiv_2609_07388`.
+This document records verified mathematical discrepancies found in the compiled text of *Frequency Domain Biot--Allard Equations for Isotropic and Anisotropic Poroelastic Media: Two-field formulations and iterative splitting* (`arXiv:2609.07388v1`, `SplittingarXivV2.tex`) under the paper's standing assumptions, together with genuine-carrier Lean 4 counterexamples and sharp repairs proved under standard Lean axioms in `Papers.arxiv_2609_07388`.
 
 1. **Biot effective stress tensor `eq_alpha` omits the contraction over the strain indices (Section 2.1, `SplittingarXivV2.tex` lines 392–399)**
    - **Source text**: Equation `(eq_alpha)` writes $\alpha_{ij} = \delta_{ij} - K_s^{-1} C^{(m)}_{ijkl}$, leaving two free indices $(k, l)$ on the right-hand side instead of contracting against the Kronecker delta $\delta_{kl}$ as in Carcione Eq. (7.165), $\alpha_{ij} = \delta_{ij} - (3 K_s)^{-1} \sum_k C^{(m)}_{ijkk}$.

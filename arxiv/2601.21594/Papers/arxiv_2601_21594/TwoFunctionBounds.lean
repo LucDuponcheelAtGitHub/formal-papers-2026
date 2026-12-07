@@ -13,10 +13,10 @@ module
 
 public import Mathlib.Analysis.Calculus.Deriv.Basic
 public import Papers.arxiv_2601_21594.Defs
-public import Papers.arxiv_2601_21594.ReverseLp
 
 import Mathlib.Analysis.Calculus.ParametricIntegral
 import Mathlib.Analysis.SpecialFunctions.Pow.Deriv
+import Papers.arxiv_2601_21594.ReverseLp
 
 /-!
 # Lemma 2.1, Reverse Minkowski Corollaries, and Parametric $L^p$ Derivative
@@ -30,9 +30,14 @@ Theorem 1.1 in Aghajani and Kinnunen (`arXiv:2601.21594`, Section 2).
 * `Papers.arxiv_2601_21594.norm_mul_le_norm_sub_norm_of_one_lt`: Lemma 2.1
   for `1 < p`.
 * `Papers.arxiv_2601_21594.norm_sub_norm_le_norm_mul_of_lt_one`: Lemma 2.1
-  for `0 < p < 1`.
+  for `0 < p < 1` (finite-integral `lpNorm` form).
+* `Papers.arxiv_2601_21594.norm_sub_norm_le_eLpNorm_mul_of_lt_one`: Lemma 2.1
+  for `0 < p < 1` in extended-valued `eLpNorm` form without `Integrable` hypotheses.
 * `Papers.arxiv_2601_21594.reverse_minkowski_of_one_lt`: Remark 2.2 for `1 < p`.
-* `Papers.arxiv_2601_21594.reverse_minkowski_of_lt_one`: Remark 2.2 for `0 < p < 1`.
+* `Papers.arxiv_2601_21594.reverse_minkowski_of_lt_one`: Remark 2.2 for `0 < p < 1`
+  (finite-integral `lpNorm` form).
+* `Papers.arxiv_2601_21594.reverse_minkowski_eLpNorm_of_lt_one`: Remark 2.2 for `0 < p < 1`
+  in extended-valued `eLpNorm` form without `Integrable` hypotheses.
 * `Papers.arxiv_2601_21594.continuousOn_integral_add_mul_rpow`: continuity of
   `t ↦ ∫ x, (f x + t * g x) ^ p ∂μ` on `[0, ∞)` for `1 < p`.
 * `Papers.arxiv_2601_21594.hasDerivAt_integral_add_mul_rpow`: differentiability of
@@ -42,9 +47,10 @@ Theorem 1.1 in Aghajani and Kinnunen (`arXiv:2601.21594`, Section 2).
 ## Source correspondence
 
 * `pams.tex` (`arXiv:2601.21594`):
-  * Lemma 2.1 (`\label{main'}`, lines 326--348): `norm_mul_le_norm_sub_norm_of_one_lt`,
-    `norm_sub_norm_le_norm_mul_of_lt_one`.
-  * Remark 2.2 (lines 350--359): `reverse_minkowski_of_one_lt`, `reverse_minkowski_of_lt_one`.
+  * Lemma 2.1 (lines 326--348): `norm_mul_le_norm_sub_norm_of_one_lt`,
+    `norm_sub_norm_le_norm_mul_of_lt_one`, `norm_sub_norm_le_eLpNorm_mul_of_lt_one`.
+  * Remark 2.2 (lines 350--359): `reverse_minkowski_of_one_lt`, `reverse_minkowski_of_lt_one`,
+    `reverse_minkowski_eLpNorm_of_lt_one`.
   * Differentiation under the integral sign (lines 364--365, 396--398):
     `continuousOn_integral_add_mul_rpow`, `hasDerivAt_integral_add_mul_rpow`.
 
@@ -52,13 +58,15 @@ Theorem 1.1 in Aghajani and Kinnunen (`arXiv:2601.21594`, Section 2).
 
 * In `pams.tex` line 352 (Remark 2.2), the conjugate exponent is printed as `$q = \frac{q}{q-1}$`,
   a typographical misprint for $q = \frac{p}{p-1}$.
-* In `pams.tex` lines 333 and 358 (`0 < p < 1`), the paper implicitly treats $L^1$ norms of
-  nonnegative measurable functions as extended-valued in $[0, \infty]$; for finite real-valued
-  `lpNorm ... 1 μ` (`0` when non-integrable), `Integrable` of `f * g` (resp. `f * g ^ (p - 1)`) is
-  included as an explicit hypothesis.
+* In `pams.tex` lines 333 and 358 (`0 < p < 1`), the paper treats $L^1$ and $L^q$ ($q < 0$) norms
+  as extended-valued in $[0, \infty]$. The extended-valued declarations
+  `norm_sub_norm_le_eLpNorm_mul_of_lt_one` and `reverse_minkowski_eLpNorm_of_lt_one` formalize
+  these inequalities directly via `eLpNorm` / `lintegral` with no extra `Integrable` hypotheses,
+  while `norm_sub_norm_le_norm_mul_of_lt_one` and `reverse_minkowski_of_lt_one` provide the
+  real-valued `lpNorm` specialization in the finite-integral regime.
 -/
 
-@[expose] public section
+public section
 
 open Filter MeasureTheory Real Set
 open scoped ENNReal Topology
@@ -355,6 +363,130 @@ theorem norm_sub_norm_le_norm_mul_of_lt_one {p : ℝ} (hp0 : 0 < p) (hp1 : p < 1
         (∫ x, g x ^ conjExpReal p ∂μ) ^ (1 / conjExpReal p) *
           lpNorm (fun x ↦ g x ^ (1 / (p - 1))) (ENNReal.ofReal p) μ by ring]
 
+/-- **Lemma 2.1 (`0 < p < 1`, extended-valued `eLpNorm` form).** For `0 < p < 1`,
+`q = p / (p - 1) < 0`, nonnegative `f ∈ L^p(μ)`, and strictly positive measurable `g` a.e.
+(with no extra `Integrable` hypotheses on `g^q` or `f * g`):
+`(∫⁻ g^q)^{1/q} * ‖f‖_{p,e} ≤ (∫⁻ g^q)^{1/q} * (‖f + g^{1/(p-1)}‖_{p,e} - ‖g^{1/(p-1)}‖_{p,e})`
+`≤ ‖f * g‖_{1,e}`. -/
+theorem norm_sub_norm_le_eLpNorm_mul_of_lt_one {p : ℝ} (hp0 : 0 < p) (hp1 : p < 1) {f g : α → ℝ}
+    (hf : MemLp f (ENNReal.ofReal p) μ) (hg_meas : AEStronglyMeasurable g μ)
+    (hf_nn : ∀ᵐ x ∂μ, 0 ≤ f x) (hg_pos : ∀ᵐ x ∂μ, 0 < g x) :
+    (∫⁻ x, ENNReal.ofReal (g x ^ conjExpReal p) ∂μ) ^ (1 / conjExpReal p) *
+        eLpNorm f (ENNReal.ofReal p) μ ≤
+      (∫⁻ x, ENNReal.ofReal (g x ^ conjExpReal p) ∂μ) ^ (1 / conjExpReal p) *
+        (eLpNorm (fun x ↦ f x + g x ^ (1 / (p - 1))) (ENNReal.ofReal p) μ -
+          eLpNorm (fun x ↦ g x ^ (1 / (p - 1))) (ENNReal.ofReal p) μ) ∧
+      (∫⁻ x, ENNReal.ofReal (g x ^ conjExpReal p) ∂μ) ^ (1 / conjExpReal p) *
+        (eLpNorm (fun x ↦ f x + g x ^ (1 / (p - 1))) (ENNReal.ofReal p) μ -
+          eLpNorm (fun x ↦ g x ^ (1 / (p - 1))) (ENNReal.ofReal p) μ) ≤
+        eLpNorm (fun x ↦ f x * g x) 1 μ := by
+  have hp1_ne : p - 1 ≠ 0 := by linarith
+  have hq_neg : conjExpReal p < 0 := by
+    rw [conjExpReal_def]; exact div_neg_of_pos_of_neg hp0 (by linarith)
+  have hq_inv_neg : 1 / conjExpReal p < 0 := one_div_neg.2 hq_neg
+  have hgq_meas : AEStronglyMeasurable (fun x ↦ g x ^ conjExpReal p) μ :=
+    (hg_meas.aemeasurable.pow_const _).aestronglyMeasurable
+  have hgq_nn : ∀ᵐ x ∂μ, 0 ≤ g x ^ conjExpReal p :=
+    hg_pos.mono fun _ hx ↦ Real.rpow_nonneg hx.le _
+  by_cases hgq_int : Integrable (fun x ↦ g x ^ conjExpReal p) μ
+  · let v : α → ℝ := fun x ↦ g x ^ (1 / (p - 1))
+    have hv_pos : ∀ᵐ x ∂μ, 0 < v x := hg_pos.mono fun _ hx ↦ Real.rpow_pos_of_pos hx _
+    have hv_nn : ∀ᵐ x ∂μ, 0 ≤ v x := hv_pos.mono fun _ hx ↦ hx.le
+    have hvp_eq_gq : (fun x ↦ v x ^ p) =ᵐ[μ] fun x ↦ g x ^ conjExpReal p := by
+      filter_upwards [hg_pos] with x hgx
+      dsimp only [v]
+      rw [← Real.rpow_mul hgx.le, one_div_mul_eq_div, conjExpReal_def]
+    have hv_mem : MemLp v (ENNReal.ofReal p) μ :=
+      memLp_of_nonneg_integrable_rpow hp0 (hg_meas.aemeasurable.pow_const _).aestronglyMeasurable
+        hv_nn (hgq_int.congr hvp_eq_gq.symm)
+    have hfv_mem : MemLp (f + v) (ENNReal.ofReal p) μ := hf.add hv_mem
+    let I : ℝ := ∫ x, g x ^ conjExpReal p ∂μ
+    have hI_eq : ∫⁻ x, ENNReal.ofReal (g x ^ conjExpReal p) ∂μ = ENNReal.ofReal I :=
+      (ofReal_integral_eq_lintegral_ofReal hgq_int hgq_nn).symm
+    have hI_nn : 0 ≤ I := integral_nonneg_of_ae hgq_nn
+    rcases eq_or_lt_of_le hI_nn with hI0 | hI_pos
+    · have hgq_zero : (fun x ↦ g x ^ conjExpReal p) =ᵐ[μ] 0 :=
+        (integral_eq_zero_iff_of_nonneg_ae hgq_nn hgq_int).1 hI0.symm
+      have h_ae_false : ∀ᵐ x ∂μ, False := by
+        filter_upwards [hg_pos, hgq_zero] with x hgx hzero
+        have hpos : 0 < g x ^ conjExpReal p := Real.rpow_pos_of_pos hgx _
+        simp only [Pi.zero_apply] at hzero
+        linarith
+      have hf_zero : f =ᵐ[μ] 0 := h_ae_false.mono fun _ h ↦ False.elim h
+      have hv_zero : (fun x ↦ g x ^ (1 / (p - 1))) =ᵐ[μ] 0 :=
+        h_ae_false.mono fun _ h ↦ False.elim h
+      have hfv_zero : (fun x ↦ f x + g x ^ (1 / (p - 1))) =ᵐ[μ] 0 :=
+        h_ae_false.mono fun _ h ↦ False.elim h
+      have hfg_zero : (fun x ↦ f x * g x) =ᵐ[μ] 0 := h_ae_false.mono fun _ h ↦ False.elim h
+      rw [eLpNorm_congr_ae hf_zero, eLpNorm_congr_ae hv_zero, eLpNorm_congr_ae hfv_zero,
+        eLpNorm_congr_ae hfg_zero, eLpNorm_zero]
+      simp
+    · have hI_rpow : (∫⁻ x, ENNReal.ofReal (g x ^ conjExpReal p) ∂μ) ^ (1 / conjExpReal p) =
+          ENNReal.ofReal (I ^ (1 / conjExpReal p)) := by
+        rw [hI_eq, ENNReal.ofReal_rpow_of_pos hI_pos]
+      have hf_eLp : eLpNorm f (ENNReal.ofReal p) μ =
+          ENNReal.ofReal (lpNorm f (ENNReal.ofReal p) μ) :=
+        (ENNReal.ofReal_toReal hf.eLpNorm_lt_top.ne).symm
+      have hv_eLp : eLpNorm v (ENNReal.ofReal p) μ =
+          ENNReal.ofReal (lpNorm v (ENNReal.ofReal p) μ) :=
+        (ENNReal.ofReal_toReal hv_mem.eLpNorm_lt_top.ne).symm
+      have hfv_eLp : eLpNorm (f + v) (ENNReal.ofReal p) μ =
+          ENNReal.ofReal (lpNorm (f + v) (ENNReal.ofReal p) μ) :=
+        (ENNReal.ofReal_toReal hfv_mem.eLpNorm_lt_top.ne).symm
+      have hrev_m := lpNorm_add_lpNorm_le_lpNorm_add hp0 hp1 hf hv_mem hf_nn hv_nn
+      have hsub_le : lpNorm f (ENNReal.ofReal p) μ ≤
+          lpNorm (f + v) (ENNReal.ofReal p) μ - lpNorm v (ENNReal.ofReal p) μ := by
+        linarith
+      have hsub_eLp :
+          eLpNorm (fun x ↦ f x + g x ^ (1 / (p - 1))) (ENNReal.ofReal p) μ -
+            eLpNorm (fun x ↦ g x ^ (1 / (p - 1))) (ENNReal.ofReal p) μ =
+          ENNReal.ofReal (lpNorm (fun x ↦ f x + g x ^ (1 / (p - 1))) (ENNReal.ofReal p) μ -
+            lpNorm (fun x ↦ g x ^ (1 / (p - 1))) (ENNReal.ofReal p) μ) := by
+        change eLpNorm (f + v) (ENNReal.ofReal p) μ - eLpNorm v (ENNReal.ofReal p) μ =
+          ENNReal.ofReal (lpNorm (f + v) (ENNReal.ofReal p) μ - lpNorm v (ENNReal.ofReal p) μ)
+        rw [hfv_eLp, hv_eLp, ← ENNReal.ofReal_sub _ lpNorm_nonneg]
+      have h1 : (∫⁻ x, ENNReal.ofReal (g x ^ conjExpReal p) ∂μ) ^ (1 / conjExpReal p) *
+            eLpNorm f (ENNReal.ofReal p) μ ≤
+          (∫⁻ x, ENNReal.ofReal (g x ^ conjExpReal p) ∂μ) ^ (1 / conjExpReal p) *
+            (eLpNorm (fun x ↦ f x + g x ^ (1 / (p - 1))) (ENNReal.ofReal p) μ -
+              eLpNorm (fun x ↦ g x ^ (1 / (p - 1))) (ENNReal.ofReal p) μ) := by
+        rw [hI_rpow, hf_eLp, hsub_eLp,
+          ← ENNReal.ofReal_mul (Real.rpow_nonneg hI_pos.le _),
+          ← ENNReal.ofReal_mul (Real.rpow_nonneg hI_pos.le _)]
+        exact ENNReal.ofReal_le_ofReal
+          (mul_le_mul_of_nonneg_left hsub_le (Real.rpow_nonneg hI_pos.le _))
+      refine ⟨h1, ?_⟩
+      by_cases hfg_int : Integrable (fun x ↦ f x * g x) μ
+      · have h2 := (norm_sub_norm_le_norm_mul_of_lt_one hp0 hp1 hf hg_meas hf_nn hg_pos
+          hgq_int hfg_int).2
+        have hfg_mem : MemLp (fun x ↦ f x * g x) 1 μ := memLp_one_iff_integrable.2 hfg_int
+        have hfg_eLp : eLpNorm (fun x ↦ f x * g x) 1 μ =
+            ENNReal.ofReal (lpNorm (fun x ↦ f x * g x) 1 μ) :=
+          (ENNReal.ofReal_toReal hfg_mem.eLpNorm_lt_top.ne).symm
+        rw [hI_rpow, hsub_eLp, hfg_eLp, ← ENNReal.ofReal_mul (Real.rpow_nonneg hI_pos.le _)]
+        exact ENNReal.ofReal_le_ofReal h2
+      · have hfg_meas : AEStronglyMeasurable (fun x ↦ f x * g x) μ :=
+          hf.aestronglyMeasurable.mul hg_meas
+        have hfg_top : eLpNorm (fun x ↦ f x * g x) 1 μ = ⊤ := by
+          by_contra hne
+          exact hfg_int ⟨hfg_meas, by
+            rw [hasFiniteIntegral_iff_eNorm, ← eLpNorm_one_eq_lintegral_eNorm hfg_meas]
+            exact lt_top_iff_ne_top.2 hne⟩
+        rw [hfg_top]
+        exact le_top
+  · have hgq_top : ∫⁻ x, ENNReal.ofReal (g x ^ conjExpReal p) ∂μ = ⊤ := by
+      by_contra hne
+      have hfin : HasFiniteIntegral (fun x ↦ g x ^ conjExpReal p) μ := by
+        rw [hasFiniteIntegral_iff_eNorm]
+        have heq : (fun x ↦ ‖g x ^ conjExpReal p‖ₑ) =ᵐ[μ]
+            fun x ↦ ENNReal.ofReal (g x ^ conjExpReal p) :=
+          hgq_nn.mono fun x hx ↦ Real.eNorm_eq_ofReal hx
+        rw [lintegral_congr_ae heq]
+        exact lt_top_iff_ne_top.2 hne
+      exact hgq_int ⟨hgq_meas, hfin⟩
+    rw [hgq_top, ENNReal.top_rpow_of_neg hq_inv_neg, zero_mul, zero_mul]
+    exact ⟨le_rfl, bot_le⟩
+
 /-- **Remark 2.2 (`1 < p`).** Reverse Minkowski inequality for nonnegative `f, g ∈ L^p(μ)`:
 `‖g‖_p + ‖f * g^{p-1}‖_1 / ‖g‖_p^{p-1} ≤ ‖f + g‖_p ≤ ‖f‖_p + ‖g‖_p`. -/
 theorem reverse_minkowski_of_one_lt {p : ℝ} (hp : 1 < p) {f g : α → ℝ}
@@ -484,6 +616,75 @@ theorem reverse_minkowski_of_lt_one {p : ℝ} (hp0 : 0 < p) (hp1 : p < 1) {f g :
       Real.rpow_pos_of_pos hg_norm_pos _
     rw [add_comm (lpNorm g _ _), ← sub_le_iff_le_add, le_div_iff₀ hden_pos, mul_comm]
     exact hlem
+
+/-- **Remark 2.2 (`0 < p < 1`, extended-valued `eLpNorm` form).** Reverse Minkowski inequality for
+nonnegative `f ∈ L^p(μ)` and strictly positive `g ∈ L^p(μ)` a.e. (without an `Integrable`
+hypothesis on `f * g^{p-1}`):
+`‖f‖_{p,e} + ‖g‖_{p,e} ≤ ‖f + g‖_{p,e} ≤ ‖g‖_{p,e} + ‖f * g^{p-1}‖_{1,e} / ‖g‖_{p,e}^{p-1}`. -/
+theorem reverse_minkowski_eLpNorm_of_lt_one {p : ℝ} (hp0 : 0 < p) (hp1 : p < 1) {f g : α → ℝ}
+    (hf : MemLp f (ENNReal.ofReal p) μ) (hg : MemLp g (ENNReal.ofReal p) μ)
+    (hf_nn : ∀ᵐ x ∂μ, 0 ≤ f x) (hg_pos : ∀ᵐ x ∂μ, 0 < g x) :
+    eLpNorm f (ENNReal.ofReal p) μ + eLpNorm g (ENNReal.ofReal p) μ ≤
+        eLpNorm (f + g) (ENNReal.ofReal p) μ ∧
+      eLpNorm (f + g) (ENNReal.ofReal p) μ ≤
+        eLpNorm g (ENNReal.ofReal p) μ +
+          eLpNorm (fun x ↦ f x * g x ^ (p - 1)) 1 μ /
+            eLpNorm g (ENNReal.ofReal p) μ ^ (p - 1) := by
+  refine ⟨eLpNorm_add_eLpNorm_le_eLpNorm_add hp0 hp1 hf.aestronglyMeasurable
+    hg.aestronglyMeasurable hf_nn (hg_pos.mono fun _ hx ↦ hx.le), ?_⟩
+  rcases eq_or_lt_of_le (lpNorm_nonneg (f := g) (p := ENNReal.ofReal p) (μ := μ)) with
+    hg0 | hg_norm_pos
+  · have hg_zero_ae : (fun x ↦ g x ^ p) =ᵐ[μ] 0 := by
+      have h1 := lpNorm_rpow_eq_integral_of_nonneg hp0 (hg_pos.mono fun _ hx ↦ hx.le) hg
+      rw [← hg0, Real.zero_rpow hp0.ne'] at h1
+      refine (integral_eq_zero_iff_of_nonneg_ae
+        (hg_pos.mono fun _ hx ↦ Real.rpow_nonneg hx.le _) ?_).1 h1.symm
+      have h3 := hg.integrable_norm_rpow (ENNReal.ofReal_pos.2 hp0).ne' ENNReal.ofReal_ne_top
+      rw [ENNReal.toReal_ofReal hp0.le] at h3
+      refine h3.congr (hg_pos.mono fun x hx ↦ ?_)
+      dsimp only; rw [Real.norm_of_nonneg hx.le]
+    have h_ae_false : ∀ᵐ x ∂μ, False := by
+      filter_upwards [hg_pos, hg_zero_ae] with x hx1 hx2
+      have hpos : 0 < g x ^ p := Real.rpow_pos_of_pos hx1 _
+      simp only [Pi.zero_apply] at hx2
+      linarith
+    have hfg_zero : (f + g) =ᵐ[μ] 0 := h_ae_false.mono fun _ h ↦ False.elim h
+    rw [eLpNorm_congr_ae hfg_zero, eLpNorm_zero]
+    exact bot_le
+  · have hg_eLp : eLpNorm g (ENNReal.ofReal p) μ =
+        ENNReal.ofReal (lpNorm g (ENNReal.ofReal p) μ) :=
+      (ENNReal.ofReal_toReal hg.eLpNorm_lt_top.ne).symm
+    have hfg_eLp : eLpNorm (f + g) (ENNReal.ofReal p) μ =
+        ENNReal.ofReal (lpNorm (f + g) (ENNReal.ofReal p) μ) :=
+      (ENNReal.ofReal_toReal (hf.add hg).eLpNorm_lt_top.ne).symm
+    have hg_rpow_eLp : eLpNorm g (ENNReal.ofReal p) μ ^ (p - 1) =
+        ENNReal.ofReal (lpNorm g (ENNReal.ofReal p) μ ^ (p - 1)) := by
+      rw [hg_eLp, ENNReal.ofReal_rpow_of_pos hg_norm_pos]
+    by_cases hfg_int : Integrable (fun x ↦ f x * g x ^ (p - 1)) μ
+    · have h2 := (reverse_minkowski_of_lt_one hp0 hp1 hf hg hf_nn hg_pos hfg_int).2
+      have hprod_mem : MemLp (fun x ↦ f x * g x ^ (p - 1)) 1 μ :=
+        memLp_one_iff_integrable.2 hfg_int
+      have hprod_eLp : eLpNorm (fun x ↦ f x * g x ^ (p - 1)) 1 μ =
+          ENNReal.ofReal (lpNorm (fun x ↦ f x * g x ^ (p - 1)) 1 μ) :=
+        (ENNReal.ofReal_toReal hprod_mem.eLpNorm_lt_top.ne).symm
+      have hden_pos : 0 < lpNorm g (ENNReal.ofReal p) μ ^ (p - 1) :=
+        Real.rpow_pos_of_pos hg_norm_pos _
+      rw [hfg_eLp, hprod_eLp, hg_rpow_eLp, hg_eLp,
+        ← ENNReal.ofReal_div_of_pos hden_pos,
+        ← ENNReal.ofReal_add lpNorm_nonneg
+          (div_nonneg lpNorm_nonneg hden_pos.le)]
+      exact ENNReal.ofReal_le_ofReal h2
+    · have hprod_meas : AEStronglyMeasurable (fun x ↦ f x * g x ^ (p - 1)) μ :=
+        hf.aestronglyMeasurable.mul (hg.aemeasurable.pow_const _).aestronglyMeasurable
+      have hprod_top : eLpNorm (fun x ↦ f x * g x ^ (p - 1)) 1 μ = ⊤ := by
+        by_contra hne
+        exact hfg_int ⟨hprod_meas, by
+          rw [hasFiniteIntegral_iff_eNorm, ← eLpNorm_one_eq_lintegral_eNorm hprod_meas]
+          exact lt_top_iff_ne_top.2 hne⟩
+      have hden_ne_top : eLpNorm g (ENNReal.ofReal p) μ ^ (p - 1) ≠ ⊤ := by
+        rw [hg_rpow_eLp]; exact ENNReal.ofReal_ne_top
+      rw [hprod_top, ENNReal.top_div_of_ne_top hden_ne_top, add_top]
+      exact le_top
 
 end LemmaAndRemark
 

@@ -18,7 +18,7 @@ public import Papers.arxiv_2605_19097.Basic
 
 Formalization of the box-counting and Hausdorff dimension results in Section 2
 (`main.tex` lines 422–451) of Subhash Chandra, *Some topological
-properties and bi-Lipschitz equivalence of graph-directed attractors* (`arXiv:2605.19097v1`).
+properties and bi-Lipschitz equivalence of graph-directed attractors* (`arXiv:2605.19097v2`).
 
 ## Main declarations
 
@@ -41,18 +41,18 @@ properties and bi-Lipschitz equivalence of graph-directed attractors* (`arXiv:26
 
 ## Source correspondence
 
-- `\label{TH2.2}` (`main.tex` lines 422–435): `trivialComponentUnion`, `nonTrivialComponentPoints`,
+- Theorem 2.2 (`main.tex` lines 422–435): `trivialComponentUnion`, `nonTrivialComponentPoints`,
   `image_nonTrivialComponentPoints_subset`, `gdWordMap_nonTrivialComponentPoints_subset`,
   `GraphDirectedIFS.iInter_gdCell_prefix_eq_singleton`,
   `GraphDirectedIFS.tendsto_gdWordMap_prefix_of_mem_attractor`,
   `dense_nonTrivialComponentPoints`, `theorem_2_2`, and `theorem_2_2_alt`.
-- Unlabelled Hausdorff dimension theorem (`main.tex` lines 439–451):
+- Theorem 2.3 (`main.tex` lines 439–451):
   `GraphDirectedIFS.IsOSCOpenSets`, `GraphDirectedIFS.diam_gdCell_le`, and `theorem_2_3`.
 
 ## Formalization Notes
 
 - Both the global dichotomy in `theorem_2_2_alt` (`main.tex` line 427) and `theorem_2_3`
-  (`main.tex` lines 439–451, invoking `\ref{equaldiem}` on line 449) rely on the standing
+  (`main.tex` lines 439–451, invoking Lemma 1.3 on line 449) rely on the standing
   strong-connectivity convention stated on `main.tex` line 178, which is included explicitly via
   `IsStronglyConnected`. In `dense_nonTrivialComponentPoints` and `theorem_2_2`, where
   $A_i \setminus \Theta(A_i) \ne \emptyset$ is assumed for every $i \in V$, strong connectivity is

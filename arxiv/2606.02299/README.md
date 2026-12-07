@@ -1,5 +1,7 @@
 # Sharp Sign Uncertainty for Trigonometric Polynomials (`arXiv:2606.02299v1`)
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of Tolibjon Ismoilov, *Sharp sign uncertainty for trigonometric polynomials*, `arXiv:2606.02299v1` (source TeX (`main.tex`)).
 
 All definitions, constructions, intermediate lemmas, propositions, theorems, and corollaries in the compiled manuscript are formalized in `namespace Papers.arxiv_2606_02299`, verified with zero `sorry`s under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`) only. A sign discrepancy in the unnumbered Remark on OPUC for trivial measures (`main.tex:853-855`) is documented with explicit counterexamples and exact sign formulas under `## Formalization Notes` below; no downstream results depend on that sign claim. Figure 1 (`extremal_functions.eps`, `main.tex:439-445`) illustrates the normalized Lebesgue extremizers proved analytically in `circleBestSignRadius_haarAddCircle`, `circleBestSignRadius_volume`, and `circleExtremizer_haarAddCircle_numer`.

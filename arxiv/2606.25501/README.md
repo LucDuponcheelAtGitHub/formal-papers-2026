@@ -1,5 +1,7 @@
 # Formalization of `arXiv:2606.25501v1`
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Formalization in Lean 4 of Mihailo Stojnic, *"An RDT based approach to large deviations of Wishart and Wigner matrices spectral edges"* (`arXiv:2606.25501v1`, 24 June 2026), proven completely under **standard Lean axioms** (`propext`, `Classical.choice`, `Quot.sound`) with zero `sorry`s and no additional axioms or conjecture hypotheses.
 
 ## Formalization Notes

@@ -34,7 +34,7 @@ with the required injectivity hypothesis `Function.Injective B.mulVec`), existen
 of the global minimizer (`lemma:existence_solution`), and the constant-diagonal triviality theorem
 (`prop:constant-diagonal`) from Arthur Lebeurrier, Titouan Vayer, and Rémi Gribonval,
 *Path-conditioned training: a principled way to rescale ReLU neural networks*
-(`arXiv:2602.19799v1`), all proved under standard Lean axioms.
+(`arXiv:2602.19799v2`), all proved under standard Lean axioms.
 
 ## Main declarations
 

@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Guglielmo Vesco, "Why Is Nicomachus'
-   Identity Special?", arXiv:2608.15294 (v1), https://arxiv.org/abs/2608.15294. Original paper
+   Identity Special?", arXiv:2608.15294 (v2), https://arxiv.org/abs/2608.15294. Original paper
    copyright (c) 2026 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -19,7 +19,7 @@ import Mathlib.Tactic.Ring
 # Nicomachus' Odd-Number Pattern and Triangular Numbers
 
 This module formalizes Section 2 of Guglielmo Vesco, *"Why Is Nicomachus' Identity Special?"*
-(`arXiv:2608.15294v1`), deriving Nicomachus' sum-of-cubes identity from Nicomachus' partition of
+(`arXiv:2608.15294v2`), deriving Nicomachus' sum-of-cubes identity from Nicomachus' partition of
 positive odd integers into consecutive blocks of lengths $1, 2, \dots, n$, as well as the standard
 telescoping proof via consecutive triangular squares.
 

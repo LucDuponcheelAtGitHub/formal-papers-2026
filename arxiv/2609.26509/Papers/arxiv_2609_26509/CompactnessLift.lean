@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Edgar A. Valenzuela Nuncio, "Compactness via
-   Consistency Properties", arXiv:2609.26509v1, https://arxiv.org/abs/2609.26509. Original paper
+   Consistency Properties", arXiv:2609.26509v2, https://arxiv.org/abs/2609.26509. Original paper
    copyright (c) 2026 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -18,7 +18,7 @@ import Mathlib.SetTheory.Cardinal.HasCardinalLT
 # Ultrafilter Lift Clauses and `(1) ↔ (2)` Consistency-Property Equivalence
 
 Completes the scale-generalized `(2) → (1)` lift for Theorem 4 (Compactness) of
-`arXiv:2609.26509v1` at an arbitrary regular cardinal parameter `μ` satisfying
+`arXiv:2609.26509v2` at an arbitrary regular cardinal parameter `μ` satisfying
 `κ ≤ μ ≤ Order.succ lam` and `μ ≤ #C`: proves the ultrafilter-powered closure clauses `(c5)`,
 `(c6)`, and `(c9)` (`smallSat_iSup_mem`, `smallSat_ex_mem`, `smallSat_eq_name`), bridges
 `InfConsistencyProperty.ofSatisfiable` at scale `κ` to `smallSubsetsSet (smallSatFamily ...) κ`,
@@ -43,7 +43,7 @@ regular scale `μ`, at successor scale `Order.succ lam`, and at regular scale `l
 
 ## Source correspondence
 
-- Compiled source: `main_1_.tex` (`arXiv:2609.26509v1`), Section 2,
+- Compiled source: `main_1_.tex` (`arXiv:2609.26509v2`), Section 2,
   Theorem 4 (Compactness). See `README.md#formalization-notes` for formalization notes.
 -/
 

@@ -54,10 +54,10 @@ Lean axioms, formalizing Proposition 4.2 and Appendix A.1.3 of
 ## Source correspondence
 
 * `main.tex` (`arXiv:2606.16926v1`):
-  * Proposition 4.2 (`\label{prop:gradient-pde}`, lines 491–508) and proof in Appendix A.1.3
-    (lines 850–925): `hasFDerivAt_wavePDELoss`, `differentiable_wavePDELoss`,
-    `fderiv_wavePDELoss_apply`, `lineDeriv_wavePDELoss`, `isKSmooth_wavePDELoss`,
-    `waveFreqSymbol`, `fourierH2_gradient_wavePDELoss_ae`.
+  * Proposition 4.2 (`main.tex:491–508`) and proof in Appendix A.1.3 (`main.tex:850–925`):
+    `hasFDerivAt_wavePDELoss`, `differentiable_wavePDELoss`, `fderiv_wavePDELoss_apply`,
+    `lineDeriv_wavePDELoss`, `isKSmooth_wavePDELoss`, `waveFreqSymbol`,
+    `fourierH2_gradient_wavePDELoss_ae`.
 
 ## Formalization Notes
 
@@ -191,7 +191,7 @@ constant `3 + c ^ 4`. -/
 theorem isKSmooth_wavePDELoss (c : ℝ) (h : Lp ℝ 2 (volume : Measure WavePlane)) :
     IsKSmooth (wavePDELoss c h) (3 + c ^ 4) := by
   rw [isKSmooth_iff]
-  intro f f'
+  refine ⟨differentiable_wavePDELoss c h, fun f f' ↦ ?_⟩
   have hquad := wavePDELoss_sub_linear_eq_half_quad c h f' f
   rw [wavePDELossFDerivCLM_apply, ← fderiv_wavePDELoss_apply c h f' (f - f')] at hquad
   have hle := quad_wavePDELoss_le c (f - f')

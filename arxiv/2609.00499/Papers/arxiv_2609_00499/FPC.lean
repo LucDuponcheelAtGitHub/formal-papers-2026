@@ -13,8 +13,6 @@ module
 public import Papers.arxiv_2609_00499.TupleEncoding
 public import Mathlib.GroupTheory.SpecificGroups.Alternating
 
-import all Papers.arxiv_2609_00499.Logics
-import all Papers.arxiv_2609_00499.TupleEncoding
 import Mathlib.GroupTheory.Perm.Sign
 
 /-!
@@ -39,7 +37,7 @@ universe u u' v s₁ s₂ s₃
 /-! ### Tuple Cons, Second-Order Assignments, and Inflationary Fixed-Point Iteration -/
 
 /-- Prepend a single typed value `a : SortVal A s` to a tuple `v : Tuple A Γ` without casts. -/
-def consTuple {A : Type u} [Fintype A] {s : VarSort} {Γ : List VarSort}
+@[expose] def consTuple {A : Type u} [Fintype A] {s : VarSort} {Γ : List VarSort}
     (a : SortVal A s) (v : Tuple A Γ) : Tuple A (s :: Γ)
   | ⟨0, _⟩ => a
   | ⟨k + 1, hk⟩ => v ⟨k, Nat.lt_of_succ_lt_succ hk⟩
@@ -120,10 +118,10 @@ lemma appendTuple_nil_left {A : Type u} [Fintype A] {Γ : List VarSort}
   ∀ j : Fin Δ.length, Tuple A (Δ[j]) → Prop
 
 /-- The empty second-order assignment. -/
-def PredAssign.nil {A : Type u} [Fintype A] : PredAssign A [] := fun j ↦ j.elim0
+@[expose] def PredAssign.nil {A : Type u} [Fintype A] : PredAssign A [] := fun j ↦ j.elim0
 
 /-- Extend a second-order assignment `I` by binding variable `0` to predicate `X`. -/
-def PredAssign.cons {A : Type u} [Fintype A] {w : List VarSort} {Δ : List (List VarSort)}
+@[expose] def PredAssign.cons {A : Type u} [Fintype A] {w : List VarSort} {Δ : List (List VarSort)}
     (X : Tuple A w → Prop) (I : PredAssign A Δ) : PredAssign A (w :: Δ)
   | ⟨0, _⟩ => X
   | ⟨k + 1, hk⟩ => I ⟨k, Nat.lt_of_succ_lt_succ hk⟩
@@ -137,8 +135,8 @@ def PredAssign.cons {A : Type u} [Fintype A] {w : List VarSort} {Δ : List (List
     PredAssign.cons X I j.succ = I j := by rfl
 
 /-- Transport a second-order predicate assignment along a domain bijection `f : A ≃ B`. -/
-def mapPredAssign {A : Type u} {B : Type u'} [Fintype A] [Fintype B] {Δ : List (List VarSort)}
-    (f : A ≃ B) (I : PredAssign A Δ) : PredAssign B Δ :=
+@[expose] def mapPredAssign {A : Type u} {B : Type u'} [Fintype A] [Fintype B]
+    {Δ : List (List VarSort)} (f : A ≃ B) (I : PredAssign A Δ) : PredAssign B Δ :=
   fun j y ↦ I j ((mapTuple f).symm y)
 
 lemma mapPredAssign_apply {A : Type u} {B : Type u'} [Fintype A] [Fintype B]
@@ -157,7 +155,7 @@ lemma mapPredAssign_cons {A : Type u} {B : Type u'} [Fintype A] [Fintype B]
   funext ⟨j, hj⟩; cases j <;> rfl
 
 /-- `k`-th inflationary fixed-point stage of an operator `F` (`prelim.tex:23`). -/
-def ifpIter {α : Type*} (F : (α → Prop) → α → Prop) : ℕ → α → Prop
+@[expose] def ifpIter {α : Type*} (F : (α → Prop) → α → Prop) : ℕ → α → Prop
   | 0, _ => False
   | k + 1, a => ifpIter F k a ∨ F (ifpIter F k) a
 
@@ -262,7 +260,8 @@ mutual
 end
 
 mutual
-  private noncomputable def evalTermAux {sig : TypedRelSig.{v}} (A : Type u) [Fintype A]
+  /-- Auxiliary evaluator for `FP + ord` terms. -/
+  @[expose] noncomputable def evalTermAux {sig : TypedRelSig.{v}} (A : Type u) [Fintype A]
       [TypedStructure sig A] {Δ : List (List VarSort)} {Γ : List VarSort} {s : VarSort}
       (I : PredAssign A Δ) (t : FPOrdTerm sig Δ Γ s) (v : Tuple A Γ) : SortVal A s :=
     match t with
@@ -273,7 +272,8 @@ mutual
         Nat.lt_succ_of_le (@Finset.card_filter_le A Finset.univ _ (Classical.decPred _))⟩
   termination_by structural t
 
-  private noncomputable def evalFormulaAux {sig : TypedRelSig.{v}} (A : Type u) [Fintype A]
+  /-- Auxiliary evaluator for `FP + ord` formulas. -/
+  @[expose] noncomputable def evalFormulaAux {sig : TypedRelSig.{v}} (A : Type u) [Fintype A]
       [TypedStructure sig A] {Δ : List (List VarSort)} {Γ : List VarSort}
       (I : PredAssign A Δ) (φ : FPOrdFormula sig Δ Γ) (v : Tuple A Γ) : ULift.{u} Prop :=
     ULift.up <| match φ with
@@ -300,14 +300,14 @@ mutual
 end
 
 /-- Evaluate an `FP + ord` term on a finite `sig`-structure `A` (`prelim.tex:26`). -/
-noncomputable def evalTerm {sig : TypedRelSig.{v}} (A : Type u) [Fintype A]
+@[expose] noncomputable def evalTerm {sig : TypedRelSig.{v}} (A : Type u) [Fintype A]
     [TypedStructure sig A] {Δ : List (List VarSort)} {Γ : List VarSort} {s : VarSort}
     (I : PredAssign A Δ) (t : FPOrdTerm sig Δ Γ s) (v : Tuple A Γ) : SortVal A s :=
   evalTermAux A I t v
 
 /-- Evaluate an `FP + ord` formula on a finite `sig`-structure `A`
 (`prelim.tex:21-26, 92-97`). -/
-noncomputable def evalFormula {sig : TypedRelSig.{v}} (A : Type u) [Fintype A]
+@[expose] noncomputable def evalFormula {sig : TypedRelSig.{v}} (A : Type u) [Fintype A]
     [TypedStructure sig A] {Δ : List (List VarSort)} {Γ : List VarSort}
     (I : PredAssign A Δ) (φ : FPOrdFormula sig Δ Γ) (v : Tuple A Γ) : Prop :=
   (evalFormulaAux A I φ v).down
@@ -468,22 +468,22 @@ variable {sig : TypedRelSig.{v}} {Δ : List (List VarSort)} {Γ : List VarSort}
   .and (.imp φ₁ φ₂) (.imp φ₂ φ₁)
 
 /-- Finite conjunction of a list of formulas. -/
-def conjList : List (FPOrdFormula sig Δ Γ) → FPOrdFormula sig Δ Γ
+@[expose] def conjList : List (FPOrdFormula sig Δ Γ) → FPOrdFormula sig Δ Γ
   | [] => topFormula
   | φ :: rest => .and φ (conjList rest)
 
 /-- Finite disjunction of a list of formulas. -/
-def disjList : List (FPOrdFormula sig Δ Γ) → FPOrdFormula sig Δ Γ
+@[expose] def disjList : List (FPOrdFormula sig Δ Γ) → FPOrdFormula sig Δ Γ
   | [] => .falsum
   | φ :: rest => .or φ (disjList rest)
 
 /-- Universal quantification over a tuple of variables of typeword `w`. -/
-def allTuple : ∀ (w : List VarSort), FPOrdFormula sig Δ (w ++ Γ) → FPOrdFormula sig Δ Γ
+@[expose] def allTuple : ∀ (w : List VarSort), FPOrdFormula sig Δ (w ++ Γ) → FPOrdFormula sig Δ Γ
   | [], φ => φ
   | s :: ws, φ => allTuple ws (.all s φ)
 
 /-- Existential quantification over a tuple of variables of typeword `w`. -/
-def exTuple : ∀ (w : List VarSort), FPOrdFormula sig Δ (w ++ Γ) → FPOrdFormula sig Δ Γ
+@[expose] def exTuple : ∀ (w : List VarSort), FPOrdFormula sig Δ (w ++ Γ) → FPOrdFormula sig Δ Γ
   | [], φ => φ
   | s :: ws, φ => exTuple ws (.ex s φ)
 
@@ -731,7 +731,7 @@ lemma LogicLe.trans {ℒ₁ : TypedLogic.{v, u, s₁}} {ℒ₂ : TypedLogic.{v, 
   exact ⟨χ, fun A _ _ xs ↦ (hχ A xs).trans (hψ A xs)⟩
 
 /-- First-order logic `FO` as an isomorphism-invariant `TypedLogic` (`prelim.tex:21`). -/
-noncomputable def foLogic : TypedLogic.{v, u, v} where
+@[expose] noncomputable def foLogic : TypedLogic.{v, u, v} where
   Formula sig w := { φ : FPOrdFormula sig [] w // IsFO φ }
   realizeSet := fun A _ _ φ ↦ {xs | evalFormula A PredAssign.nil φ.1 xs}
   realize_equiv := fun e φ xs ↦ by
@@ -739,7 +739,7 @@ noncomputable def foLogic : TypedLogic.{v, u, v} where
 
 /-- Inflationary fixed-point logic `FP` as an isomorphism-invariant `TypedLogic`
 (`prelim.tex:22-23`). -/
-noncomputable def fpLogic : TypedLogic.{v, u, v} where
+@[expose] noncomputable def fpLogic : TypedLogic.{v, u, v} where
   Formula sig w := { φ : FPOrdFormula sig [] w // IsFP φ }
   realizeSet := fun A _ _ φ ↦ {xs | evalFormula A PredAssign.nil φ.1 xs}
   realize_equiv := fun e φ xs ↦ by
@@ -747,7 +747,7 @@ noncomputable def fpLogic : TypedLogic.{v, u, v} where
 
 /-- Fixed-point logic with counting `FPC` as an isomorphism-invariant `TypedLogic`
 (`prelim.tex:26`). -/
-noncomputable def fpcLogic : TypedLogic.{v, u, v} where
+@[expose] noncomputable def fpcLogic : TypedLogic.{v, u, v} where
   Formula sig w := { φ : FPOrdFormula sig [] w // IsFPC φ }
   realizeSet := fun A _ _ φ ↦ {xs | evalFormula A PredAssign.nil φ.1 xs}
   realize_equiv := fun e φ xs ↦ by
@@ -755,7 +755,7 @@ noncomputable def fpcLogic : TypedLogic.{v, u, v} where
 
 /-- Group Order Logic `FP + ord` as an isomorphism-invariant `TypedLogic`
 (`prelim.tex:74, 92-97`). -/
-noncomputable def fpOrdLogic : TypedLogic.{v, u, v} where
+@[expose] noncomputable def fpOrdLogic : TypedLogic.{v, u, v} where
   Formula sig w := FPOrdFormula sig [] w
   realizeSet := fun A _ _ φ ↦ {xs | evalFormula A PredAssign.nil φ xs}
   realize_equiv := fun e φ xs ↦ by
@@ -962,7 +962,7 @@ mutual
 end
 
 /-- Shift free variables of a formula by prepending a prefix `w` to the context `Γ`. -/
-def shiftFormula {sig : TypedRelSig.{v}} {Δ : List (List VarSort)} (w : List VarSort)
+@[expose] def shiftFormula {sig : TypedRelSig.{v}} {Δ : List (List VarSort)} (w : List VarSort)
     {Γ : List VarSort} (φ : FPOrdFormula sig Δ Γ) : FPOrdFormula sig Δ (w ++ Γ) :=
   renameFormula (fun i ↦ ⟨w.length + i.val, by rw [List.length_append]; omega⟩)
     (fun i ↦ by simp [List.getElem_append_right (Nat.le_add_right _ _)]) φ
@@ -1251,7 +1251,7 @@ private def tupleSingleEquiv (A : Type u) [Fintype A] : Tuple A [.elem] ≃ A wh
   right_inv _ := rfl
 
 /-- `FO` formula `φ(p₁, p₂, s, t)` defining transpositions `(p₁ p₂)` (`prelim.tex:99-106`). -/
-def transpositionFormula {sig : TypedRelSig.{v}} :
+@[expose] def transpositionFormula {sig : TypedRelSig.{v}} :
     FPOrdFormula sig [] [.elem, .elem, .elem, .elem] :=
   let p₁ : FPOrdTerm sig [] [.elem, .elem, .elem, .elem] .elem := .var ⟨0, by decide⟩
   let p₂ : FPOrdTerm sig [] [.elem, .elem, .elem, .elem] .elem := .var ⟨1, by decide⟩
@@ -1320,7 +1320,7 @@ theorem natCard_groupSpan_transpositionFormula {sig : TypedRelSig.{v}} (A : Type
     Nat.card_eq_fintype_card, Fintype.card_perm, Fintype.card_congr (tupleSingleEquiv A)]
 
 /-- `FO` formula `ψ(p₁, p₂, p₃, s, t)` defining 3-cycles `(p₁ p₂ p₃)` (`prelim.tex:107-116`). -/
-def threeCycleFormula {sig : TypedRelSig.{v}} :
+@[expose] def threeCycleFormula {sig : TypedRelSig.{v}} :
     FPOrdFormula sig [] [.elem, .elem, .elem, .elem, .elem] :=
   let p₁ : FPOrdTerm sig [] [.elem, .elem, .elem, .elem, .elem] .elem := .var ⟨0, by decide⟩
   let p₂ : FPOrdTerm sig [] [.elem, .elem, .elem, .elem, .elem] .elem := .var ⟨1, by decide⟩

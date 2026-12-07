@@ -1,5 +1,7 @@
 # Orthogonal Dendritic Intrinsic Networks (`arXiv:2607.05653v1`)
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization under standard Lean axioms of the mathematical theory of **Orthogonal
 Dendritic Intrinsic Networks (ODIN)** and significance-ordered Principal Component Analysis (PCA)
 from Jeanie Schreiber, Tyrus Berry, and Zeeshan Ahmed, `arXiv:2607.05653v1`.

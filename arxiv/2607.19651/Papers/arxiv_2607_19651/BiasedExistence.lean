@@ -27,15 +27,15 @@ import TauCeti.Probability.Kernel.Invariance
 
 This module formalizes the communication-biased (`0 < α < 1 / (M - 1)`) existence, uniqueness,
 steep-ladder stability, and embedded-chain concentration results from Appendix
-`\ref{ap:part2theorem4}` of Penafiel and Laxa (`arXiv:2607.19651`):
-- `theorem_1_2_nonexplosive` and `theorem_1_2` (`Theorem \ref{Theorem 1_2}`): almost-sure
+C of Penafiel and Laxa (`arXiv:2607.19651`):
+- `theorem_1_2_nonexplosive` and `theorem_1_2` (Theorem 25): almost-sure
   non-explosivity, 2N-step Doeblin minorization on `biasedBoundedBox`, and existence/uniqueness of
   `biasedEmbeddedInvariant` (`\tilde{\mu}^{\alpha,\beta}`) and `biasedInvariantMeasure`
   (`\mu^{\alpha,\beta}`).
 - `biasedHatLadder_pos_closed_mem`, `biasedHatLadder_pos_closed`,
   `biasedHatLadder_pos_stepProb_ge`, and `remark_biased_hatladder`: invariance of
   `\hat{\mathcal{L}}_\alpha` under positive-entry jumps and the `\eta` lower bound.
-- `theo2prop1_2` (`Proposition \ref{theo2prop1_2}`): exponential upper bound on
+- `theo2prop1_2` (Proposition 26): exponential upper bound on
   `\tilde{\mu}^{\alpha,\beta}(u)` for `u ∉ \hat{\mathcal{L}}_\alpha`.
 
 All results are proved under standard Lean axioms.
@@ -58,7 +58,7 @@ private theorem one_div_sub_le_one_be {M : ℕ} (hM : 2 ≤ M) : 1 / ((M : ℝ) 
 
 /-! ### Non-explosivity, bounded box, Doeblin minorization, and Theorem `1_2` -/
 
-/-- Part 1 of `Theorem \ref{Theorem 1_2}`: for `3 ≤ N`, `2 ≤ M`, `α < 1 / (M - 1)`, and `β ≥ 0`,
+/-- Part 1 of Theorem 25: for `3 ≤ N`, `2 ≤ M`, `α < 1 / (M - 1)`, and `β ≥ 0`,
 the communication-biased Markov jump process is almost surely non-explosive from every starting
 state `u ∈ \mathcal{S}^\alpha`. -/
 theorem theorem_1_2_nonexplosive {N M : ℕ} [NeZero N] [NeZero M] (hN : 3 ≤ N) (hM : 2 ≤ M)
@@ -328,7 +328,7 @@ theorem biasedInvariantMeasure_invariant {N M : ℕ} [NeZero N] [NeZero M] (hN :
     (Nat.cast_pos.mpr (NeZero.pos M)) (biased_totalRate_ge hM α β)
     (theorem_1_2_nonexplosive hN hM hα hβ) ht
 
-/-- `Theorem \ref{Theorem 1_2}`: for `3 ≤ N`, `2 ≤ M`, `0 < α < 1 / (M - 1)`, and `β ≥ 0`, the
+/-- Theorem 25: for `3 ≤ N`, `2 ≤ M`, `0 < α < 1 / (M - 1)`, and `β ≥ 0`, the
 communication-biased process is almost surely non-explosive and admits a unique invariant
 probability measure `\mu^{\alpha,\beta}`. -/
 theorem theorem_1_2 {N M : ℕ} [NeZero N] [NeZero M] (hN : 3 ≤ N) (hM : 2 ≤ M)
@@ -352,7 +352,7 @@ theorem eq_biasedInvariantMeasure_of_invariant {N M : ℕ} [NeZero N] [NeZero M]
     ⟨isProbabilityMeasure_biasedInvariantMeasure hN hM hα0 hα hβ,
       fun _ ht ↦ biasedInvariantMeasure_invariant hN hM hα0 hα hβ ht⟩
 
-/-! ### Steep biased ladder stability, `\eta` remark, and `Proposition \ref{theo2prop1_2}` -/
+/-! ### Steep biased ladder stability, `\eta` remark, and Proposition 26 -/
 
 /-- A positive-entry jump from `\hat{\mathcal{L}}_\alpha^o` preserves
 `\hat{\mathcal{L}}_\alpha^o`. -/
@@ -571,7 +571,7 @@ theorem biasedHatLadder_pos_stepProb_ge {N M : ℕ} [NeZero N] [NeZero M] (hN : 
       rw [← Real.exp_neg]; ring_nf]
   push_cast; field_simp [(Real.exp_pos (β * ((N : ℝ) - 1))).ne']
 
-/-- Biased analogue of `Remark \ref{rem:hatladder}` (Appendix `\ref{ap:part2theorem4}`): for
+/-- Biased analogue of Remark 5 (Appendix C): for
 `3 ≤ N`, `2 ≤ M`, `α < 1 / (M - 1)`, `β ≥ 0`, any `\hat{l} ∈ \hat{\mathcal{L}}_\alpha`, and any
 `l ∈ \mathcal{L}_\alpha`, choosing a strictly positive entry satisfies
 `P(U_0^{\alpha,\hat{l}}(A_1^\alpha, O_1^\alpha) > 0) ≥`
@@ -674,7 +674,7 @@ theorem remark_biased_hatladder {N M : ℕ} [NeZero N] [NeZero M] (hN : 3 ≤ N)
   · rw [div_le_div_iff₀ (by positivity) (by positivity)]; nlinarith [hBl_mn, hA_pos]
   · rw [div_le_div_iff₀ (by positivity) (by positivity)]; nlinarith [hA_le, hB_le, hA_pos]
 
-/-- `Proposition \ref{theo2prop1_2}`: for `3 ≤ N`, `2 ≤ M`, and `0 < α < 1 / (M - 1)`, there
+/-- Proposition 26: for `3 ≤ N`, `2 ≤ M`, and `0 < α < 1 / (M - 1)`, there
 exists `C_tilde > 0` (depending only on `M, N, α`) such that for all `β > 0` and all
 `u ∉ \hat{\mathcal{L}}_\alpha`, `\tilde{\mu}^{\alpha,\beta}(u) ≤ C_tilde e^{-\beta(N-1)}`. -/
 theorem theo2prop1_2 {N M : ℕ} [NeZero N] [NeZero M] (hN : 3 ≤ N) (hM : 2 ≤ M)

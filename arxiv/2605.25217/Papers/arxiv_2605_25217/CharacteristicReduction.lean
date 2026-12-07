@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Mohamed Camil Belhadjoudja, "Backstepping
    Control of First-Order Hyperbolic Equations in Arbitrary Dimensions with Non-Trapping
-   Characteristics", arXiv:2605.25217 (v1), https://arxiv.org/abs/2605.25217. Original paper
+   Characteristics", arXiv:2605.25217 (v3), https://arxiv.org/abs/2605.25217. Original paper
    copyright (c) 2026 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -21,7 +21,7 @@ import Mathlib.MeasureTheory.Integral.IntervalIntegral.Basic
 /-!
 # Classical Solutions, Characteristic Reduction, and Characteristic Solutions
 
-This module formalizes Sections 2.2 and 3 of Belhadjoudja (`arXiv:2605.25217v1`): the
+This module formalizes Sections 2.2 and 3 of Belhadjoudja (`arXiv:2605.25217v3`): the
 multidimensional first-order hyperbolic PDE problem with recirculation and downstream arc-length
 terms, classical solutions, the characteristic coordinate reduction (Theorem 1), characteristic
 solutions (Definition 2), and a witness showing that characteristic solutions strictly extend
@@ -55,7 +55,7 @@ classical solutions.
 
 ## Source correspondence
 
-* `Paper_1.tex` (`arXiv:2605.25217v1`):
+* `Paper_1.tex` (`arXiv:2605.25217v3`):
   - Section 2.2, Equations Eqs. (6)–(10) (lines 318–355):
     `downstreamIntegral`, `classicalPdeRhs`.
   - Section 3, Definition 1 (lines 369–378): `IsClassicalSolution`,

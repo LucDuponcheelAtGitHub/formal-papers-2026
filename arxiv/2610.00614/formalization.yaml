@@ -49,14 +49,11 @@ automation:
 
 status:
   axioms:
-    - "propext"
-    - "Classical.choice"
-    - "Quot.sound"
+    - propext
+    - Classical.choice
+    - Quot.sound
   sorry_count: 0
   sorry_in_definitions: 0
-
-fidelity:
-  divergences: "See README.md"
 
 review:
   status: "agent-reviewed"

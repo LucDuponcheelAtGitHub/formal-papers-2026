@@ -2,7 +2,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Swati Gupta, Tianjiao Li, "When is a better
    LLM worth paying for? Stochastic Optimization with Switching Mixed-Fidelity Oracles",
-   arXiv:2610.21139, https://arxiv.org/abs/2610.21139. Original paper copyright (c) 2026 the
+   arXiv:2610.21139v1, https://arxiv.org/abs/2610.21139. Original paper copyright (c) 2026 the
    author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided
    without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
    Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
@@ -21,19 +21,19 @@ import Mathlib.MeasureTheory.Integral.Prod
 Formalization of Section 5 (Definition 2) and Section 5.1 (Homogeneous Block Planner, Block
 Execution, Certified Level, Block Admissibility, Lemma 2, and Lemma 3) of Swati Gupta and Tianjiao
 Li, *When is a better LLM worth paying for? Stochastic Optimization with Switching Mixed-Fidelity
-Oracles*, `arXiv:2610.21139` (`main_arXiv.tex`), proved under
+Oracles*, `arXiv:2610.21139v1` (`main_arXiv.tex`), proved under
 standard Lean axioms.
 
 ## Main declarations
 
-- **Definition 2 (`\label{def:pg-reduction-routine}`)**: `IsPGReductionSubroutine`,
+- **Definition 2**: `IsPGReductionSubroutine`,
   `isPGReductionSubroutine_of_pointwise_affine`, `projGradMapCanonical_eq_zero_of_isMinOn`,
   `deterministicPGReduction_isPGReductionSubroutine`.
-- **Homogeneous block planner, execution & certification (`\eqref{eq:block-stop-budget}`–
-  `\eqref{eq:block-admissibility}`)**: `BlockStopReason`, `planBlockAux`, `planBlockEndpoint`,
+- **Homogeneous block planner, execution & certification (`Eq. (5.6)`–
+  `Eq. (5.12)`)**: `BlockStopReason`, `planBlockAux`, `planBlockEndpoint`,
   `planBlockStopReason`, `BlockTrialSpace`, `blockTrialMeasure`, `blockContractIter`, `blockRun`,
   `certifiedLevel`, `IsBlockAdmissible`.
-- **Lemmas 2–3 (`\label{lem:block-validity}`, `\label{prop:sequential-block-cert}`)**:
+- **Lemmas 2–3**:
   `block_validity`, `SeqBlockOutcome`, `seqBlockScan`, `seqBlockOutcome`, `seqBlockBest`,
   `seqBlockTrials`, `seqBlockFail`, `seqBlockOutcome_spec`, `measurable_seqBlockOutcome`,
   `sequential_block_certification`.
@@ -43,7 +43,7 @@ standard Lean axioms.
 None.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2610_21139
 
@@ -53,8 +53,8 @@ universe u
 
 /-! ### 1. Projected-gradient reduction subroutines (Definition 2) -/
 
-/-- A valid projected-gradient reduction subroutine (Definition 2,
-`\label{def:pg-reduction-routine}`): `Ttilde R lam ≥ 0` for `R > 0`, `pgReduce lam · R ·` is
+/-- A valid projected-gradient reduction subroutine (Definition 2): `Ttilde R lam ≥ 0` for
+`R > 0`, `pgReduce lam · R ·` is
 jointly measurable and preserves `X`, and for every PG-admissible oracle `lam` at `R > 0` and
 independent `X`-valued `L²`-integrable random warm start `Y` with `E‖Y - xStar‖² ≤ R²`, the
 canonical projected-gradient norm at the output is integrable on `μin.prod νp` with expectation
@@ -182,7 +182,7 @@ theorem deterministicPGReduction_isPGReductionSubroutine {d : ℕ} {ι : Type*} 
 /-! ### 2. Homogeneous block planner, block execution, certified level, and admissibility -/
 
 /-- Stopping reason for a planned homogeneous block
-(`\eqref{eq:block-stop-budget}`–`\eqref{eq:block-stop-final}`). -/
+(`Eq. (5.6)`–`Eq. (5.8)`). -/
 inductive BlockStopReason where
   | budget
   | economicSwitch
@@ -214,7 +214,7 @@ noncomputable def planBlockEndpoint (K s : ℕ) (lam : ι) : ℕ :=
 /-- Definitional unfolding of `planBlockEndpoint`. -/
 theorem planBlockEndpoint_def (K s : ℕ) (lam : ι) :
     planBlockEndpoint pool stageCost B K s lam =
-      (planBlockAux pool stageCost B K lam (K - 1 - s) s 0).1 := rfl
+      (planBlockAux pool stageCost B K lam (K - 1 - s) s 0).1 := by rfl
 
 /-- Planned stopping reason of a homogeneous block starting at level `s` with oracle `lam`. -/
 noncomputable def planBlockStopReason (K s : ℕ) (lam : ι) : BlockStopReason :=
@@ -223,7 +223,7 @@ noncomputable def planBlockStopReason (K s : ℕ) (lam : ι) : BlockStopReason :
 /-- Definitional unfolding of `planBlockStopReason`. -/
 theorem planBlockStopReason_def (K s : ℕ) (lam : ι) :
     planBlockStopReason pool stageCost B K s lam =
-      (planBlockAux pool stageCost B K lam (K - 1 - s) s 0).2 := rfl
+      (planBlockAux pool stageCost B K lam (K - 1 - s) s 0).2 := by rfl
 
 private lemma planBlockAux_spec (K s : ℕ) (lam : ι) :
     ∀ fuel k W, s ≤ k → k + fuel = K - 1 → s < K →
@@ -276,14 +276,14 @@ theorem planBlockEndpoint_le {K s : ℕ} (hsK : s < K) (lam : ι) :
     planBlockEndpoint pool stageCost B K s lam ≤ K :=
   (planBlockAux_spec pool stageCost B K s lam (K - 1 - s) s 0 le_rfl (by omega) hsK (by simp)).2.1
 
-/-- Uncertified-training budget invariant (`\eqref{eq:block-budget}`): for `s < K` and `0 ≤ B`,
+/-- Uncertified-training budget invariant (`Eq. (5.9)`): for `s < K` and `0 ≤ B`,
 `∑ k ∈ [s, t - 1), stageCost lam k ≤ B`. -/
 theorem sum_stageCost_planBlock_le {B : ℝ} (hB : 0 ≤ B) {K s : ℕ} (hsK : s < K) (lam : ι) :
     ∑ k ∈ Finset.Ico s (planBlockEndpoint pool stageCost B K s lam - 1), stageCost lam k ≤ B :=
   (planBlockAux_spec pool stageCost B K s lam (K - 1 - s) s 0 le_rfl (by omega) hsK
     (by simp)).2.2.1 hB
 
-/-- Stagewise economic optimality throughout a planned block (`\eqref{eq:block-vs-pg-switching}`):
+/-- Stagewise economic optimality throughout a planned block (`Eq. (5.28)`):
 if `lam` minimizes `stageCost · s` over `pool`, then `lam` remains minimal over `pool` at every
 stage `k ∈ [s, t)`, including the terminal stage `t - 1`. -/
 theorem planBlock_stagewise_le {K s : ℕ} (hsK : s < K) {lam : ι}
@@ -341,7 +341,7 @@ noncomputable def blockTrialMeasure {Ωs Ωp : Type u} [MeasurableSpace Ωs] [Me
 /-- Definitional unfolding of `blockTrialMeasure`. -/
 theorem blockTrialMeasure_def {Ωs Ωp : Type u} [MeasurableSpace Ωs] [MeasurableSpace Ωp]
     (νs : Measure Ωs) (νp : Measure Ωp) :
-    blockTrialMeasure νs νp = (Measure.infinitePi fun _ : ℕ ↦ νs).prod νp := rfl
+    blockTrialMeasure νs νp = (Measure.infinitePi fun _ : ℕ ↦ νs).prod νp := by rfl
 
 /-- Probability measure instance for `blockTrialMeasure νs νp`. -/
 instance instIsProbabilityMeasureBlockTrialMeasure {Ωs Ωp : Type u}
@@ -401,7 +401,7 @@ theorem blockContractIter_update_of_le
         Function.update_of_ne (show m ≠ n by omega)]
 
 /-- One independent trial of a homogeneous block `\mathsf{Block}(y; s, t, λ)`
-(`\eqref{eq:block-definition}`): `t - 1 - s` contraction stages followed by one terminal
+(`Eq. (5.10)`): `t - 1 - s` contraction stages followed by one terminal
 projected-gradient reduction at radius `R_{t - 1}`. -/
 noncomputable def blockRun
     (contract : ι → EuclideanSpace ℝ (Fin d) → ℝ → Ωs → EuclideanSpace ℝ (Fin d))
@@ -419,7 +419,7 @@ theorem blockRun_def
     (ω : BlockTrialSpace Ωs Ωp) :
     blockRun contract pgReduce R₀ s t lam y ω =
       pgReduce lam (blockContractIter contract R₀ s lam y (t - 1 - s) ω.1)
-        (stageRadius R₀ (t - 1)) ω.2 := rfl
+        (stageRadius R₀ (t - 1)) ω.2 := by rfl
 
 /-- Joint measurability of `blockRun` in `(y, ω)`. -/
 theorem measurable_blockRun_uncurry [MeasurableSpace Ωs] [MeasurableSpace Ωp]
@@ -454,14 +454,15 @@ variable {d : ℕ} (X : Set (EuclideanSpace ℝ (Fin d)))
   (hXne : X.Nonempty) (hXclosed : IsClosed X) (hXconv : Convex ℝ X)
   (μ L : ℝ) (f : EuclideanSpace ℝ (Fin d) → ℝ) (R₀ : ℝ)
 
-/-- Finite set of levels certified by `y` inside `[s, t]` (`\eqref{eq:certified-level}`). -/
+/-- Finite set of levels certified by `y` inside `[s, t]` (`Eq. (5.11)`). -/
+@[expose]
 noncomputable def certifiedLevelSet (s t : ℕ) (y : EuclideanSpace ℝ (Fin d)) : Finset ℕ :=
   insert s <| @Finset.filter ℕ
     (fun j ↦ ‖projGradMapCanonical X hXne hXclosed hXconv L f y‖ ≤
       Real.sqrt 2 * μ * stageRadius R₀ (j - 1) / 4)
     (Classical.decPred _) (Finset.Icc (s + 1) t)
 
-/-- Certified progress level `\mathsf{Lev}_{s,t}(y)` (`\eqref{eq:certified-level}`). -/
+/-- Certified progress level `\mathsf{Lev}_{s,t}(y)` (`Eq. (5.11)`). -/
 noncomputable def certifiedLevel (s t : ℕ) (y : EuclideanSpace ℝ (Fin d)) : ℕ :=
   (certifiedLevelSet X hXne hXclosed hXconv μ L f R₀ s t y).max' (Finset.insert_nonempty s _)
 
@@ -469,7 +470,7 @@ noncomputable def certifiedLevel (s t : ℕ) (y : EuclideanSpace ℝ (Fin d)) : 
 theorem certifiedLevel_def (s t : ℕ) (y : EuclideanSpace ℝ (Fin d)) :
     certifiedLevel X hXne hXclosed hXconv μ L f R₀ s t y =
       (certifiedLevelSet X hXne hXclosed hXconv μ L f R₀ s t y).max'
-        (Finset.insert_nonempty s _) := rfl
+        (Finset.insert_nonempty s _) := by rfl
 
 /-- Lower bound `s ≤ certifiedLevel ... s t y`. -/
 theorem le_certifiedLevel (s t : ℕ) (y : EuclideanSpace ℝ (Fin d)) :
@@ -591,19 +592,18 @@ theorem measurable_certifiedLevel {μ L : ℝ} {f : EuclideanSpace ℝ (Fin d) �
 
 end CertifiedLevel
 
-/-- Block admissibility (`\eqref{eq:block-admissibility}`): contraction-admissible on stages
+/-- Block admissibility (`Eq. (5.12)`): contraction-admissible on stages
 `s, ..., t - 2` and PG-admissible on the terminal stage `t - 1`. -/
 def IsBlockAdmissible (admC admPG : ℝ → ℝ → Prop) (R₀ : ℝ) (s t : ℕ) (B_lam : ℝ) : Prop :=
   (∀ k, s ≤ k → k + 1 < t → admC (stageRadius R₀ k) B_lam) ∧
     admPG (stageRadius R₀ (t - 1)) B_lam
 
 /-- Unfolding equivalence for `IsBlockAdmissible`. -/
-@[simp]
 theorem isBlockAdmissible_iff {admC admPG : ℝ → ℝ → Prop} {R₀ : ℝ} {s t : ℕ} {B_lam : ℝ} :
     IsBlockAdmissible admC admPG R₀ s t B_lam ↔
       (∀ k, s ≤ k → k + 1 < t → admC (stageRadius R₀ k) B_lam) ∧
         admPG (stageRadius R₀ (t - 1)) B_lam :=
-  Iff.rfl
+  by rfl
 
 /-- Antitonicity of `stageRadius R₀` in the stage index for `0 < R₀`. -/
 theorem stageRadius_anti {R₀ : ℝ} (hR₀ : 0 < R₀) {j k : ℕ} (hjk : j ≤ k) :
@@ -612,7 +612,7 @@ theorem stageRadius_anti {R₀ : ℝ} (hR₀ : 0 < R₀) {j k : ℕ} (hjk : j �
   exact div_le_div_of_nonneg_left hR₀.le (Real.sqrt_pos.mpr (by positivity))
     (Real.sqrt_le_sqrt (pow_le_pow_right₀ (by norm_num) hjk))
 
-/-- Compatibility (`\eqref{relationship_admissiblity}`): if PG-admissibility implies contraction
+/-- Compatibility (`Eq. (5.19)`): if PG-admissibility implies contraction
 admissibility and `admC` is monotone in radius, then terminal PG-admissibility at `t - 1` implies
 full block admissibility on `(s, t)`. -/
 theorem isBlockAdmissible_of_terminal_admPG {admC admPG : ℝ → ℝ → Prop} {R₀ : ℝ} (hR₀ : 0 < R₀)
@@ -720,8 +720,8 @@ private lemma blockContractIter_bound {d : ℕ} {ι : Type*} {Ωs : Type u} [Mea
       exact ⟨hmeas_next, fun ω ↦ hsubC.mem_X lam _ _ _ (hmem_m ω), hg_int,
         hg_eq.le.trans (hstep.2.trans_eq hhalf)⟩
 
-/-- Lemma 2 (`\label{lem:block-validity}`, `\eqref{eq:block-expected-pg}`,
-`\eqref{eq:block-success}`): a block-admissible oracle started from a level-`s` certified point
+/-- Lemma 2 (`Eq. (5.13)`,
+`Eq. (5.14)`): a block-admissible oracle started from a level-`s` certified point
 produces an integrable expected projected-gradient norm at most `√2 * μ * R_{t - 1} / 16` and
 certifies the full target level `t` with probability at least `3 / 4`. -/
 theorem block_validity {d : ℕ} {ι : Type*} {Ωs Ωp : Type u}
@@ -842,7 +842,7 @@ private lemma seqBlockScan_spec {d : ℕ} {Rrep : ℕ} {s t : ℕ} (hst : s < t)
           if prev.succeeded then prev
           else if lev r₀ = t then ⟨t, z r₀, prev.trialsUsed + 1, true⟩
           else if prev.bestLevel < lev r₀ then ⟨lev r₀, z r₀, prev.trialsUsed + 1, false⟩
-          else ⟨prev.bestLevel, prev.bestPoint, prev.trialsUsed + 1, false⟩ := rfl
+          else ⟨prev.bestLevel, prev.bestPoint, prev.trialsUsed + 1, false⟩ := by rfl
       dsimp only
       rw [hscan]
       split_ifs with hsucc hrt hlt
@@ -963,7 +963,24 @@ theorem seqBlockOutcome_def (R₀ : ℝ) (s t : ℕ) (lam : ι)
       seqBlockScan s t y
         (fun r ↦ blockRun contract pgReduce R₀ s t lam y (ω r))
         (fun r ↦ certifiedLevel X hXne hXclosed hXconv μ L f R₀ s t
-          (blockRun contract pgReduce R₀ s t lam y (ω r))) Rrep le_rfl := rfl
+          (blockRun contract pgReduce R₀ s t lam y (ω r))) Rrep le_rfl := by rfl
+
+/-- Two-trial unfolding equation for `seqBlockOutcome`. -/
+theorem seqBlockOutcome_two (R₀ : ℝ) (s t : ℕ) (lam : ι)
+    (y : EuclideanSpace ℝ (Fin d)) (ω : Fin 2 → BlockTrialSpace Ωs Ωp) :
+    let z0 := blockRun contract pgReduce R₀ s t lam y (ω 0)
+    let l0 := certifiedLevel X hXne hXclosed hXconv μ L f R₀ s t z0
+    let z1 := blockRun contract pgReduce R₀ s t lam y (ω 1)
+    let l1 := certifiedLevel X hXne hXclosed hXconv μ L f R₀ s t z1
+    let out1 : SeqBlockOutcome d :=
+      if l0 = t then ⟨t, z0, 1, true⟩
+      else if s < l0 then ⟨l0, z0, 1, false⟩
+      else ⟨s, y, 1, false⟩
+    seqBlockOutcome X hXne hXclosed hXconv μ L f contract pgReduce R₀ s t lam y 2 ω =
+      if out1.succeeded then out1
+      else if l1 = t then ⟨t, z1, out1.trialsUsed + 1, true⟩
+      else if out1.bestLevel < l1 then ⟨l1, z1, out1.trialsUsed + 1, false⟩
+      else ⟨out1.bestLevel, out1.bestPoint, out1.trialsUsed + 1, false⟩ := by rfl
 
 /-- Best certified `(level, point)` returned by sequential block certification (Algorithm 3). -/
 noncomputable def seqBlockBest (R₀ : ℝ) (s t : ℕ) (lam : ι)
@@ -977,7 +994,7 @@ theorem seqBlockBest_def (R₀ : ℝ) (s t : ℕ) (lam : ι)
     (y : EuclideanSpace ℝ (Fin d)) (Rrep : ℕ) (ω : Fin Rrep → BlockTrialSpace Ωs Ωp) :
     seqBlockBest X hXne hXclosed hXconv μ L f contract pgReduce R₀ s t lam y Rrep ω =
       let out := seqBlockOutcome X hXne hXclosed hXconv μ L f contract pgReduce R₀ s t lam y Rrep ω
-      (out.bestLevel, out.bestPoint) := rfl
+      (out.bestLevel, out.bestPoint) := by rfl
 
 /-- Number of sequential block trials (and trusted-gradient queries) used before accepting target
 level `t` or exhausting `Rrep` trials. -/
@@ -990,7 +1007,7 @@ theorem seqBlockTrials_def (R₀ : ℝ) (s t : ℕ) (lam : ι)
     (y : EuclideanSpace ℝ (Fin d)) (Rrep : ℕ) (ω : Fin Rrep → BlockTrialSpace Ωs Ωp) :
     seqBlockTrials X hXne hXclosed hXconv μ L f contract pgReduce R₀ s t lam y Rrep ω =
       (seqBlockOutcome X hXne hXclosed hXconv μ L f contract pgReduce
-        R₀ s t lam y Rrep ω).trialsUsed := rfl
+        R₀ s t lam y Rrep ω).trialsUsed := by rfl
 
 /-- Failure predicate for sequential certification: none of the `Rrep` trials certifies target
 level `t`. -/
@@ -1000,13 +1017,12 @@ def seqBlockFail (R₀ : ℝ) (s t : ℕ) (lam : ι)
     (blockRun contract pgReduce R₀ s t lam y (ω r)) < t
 
 /-- Unfolding equivalence for `seqBlockFail`. -/
-@[simp]
 theorem seqBlockFail_iff (R₀ : ℝ) (s t : ℕ) (lam : ι)
     (y : EuclideanSpace ℝ (Fin d)) (Rrep : ℕ) (ω : Fin Rrep → BlockTrialSpace Ωs Ωp) :
     seqBlockFail X hXne hXclosed hXconv μ L f contract pgReduce R₀ s t lam y Rrep ω ↔
       ∀ r : Fin Rrep, certifiedLevel X hXne hXclosed hXconv μ L f R₀ s t
         (blockRun contract pgReduce R₀ s t lam y (ω r)) < t :=
-  Iff.rfl
+  by rfl
 
 /-- Public specification of `seqBlockOutcome`: bounds on `bestLevel` and `trialsUsed`,
 characterizations of `succeeded`, and provenance of `(bestLevel, bestPoint)`. -/
@@ -1070,7 +1086,7 @@ theorem measurable_seqBlockOutcome {Ω : Type*} [MeasurableSpace Ω]
 
 end SequentialCert
 
-/-- Lemma 3 (`\label{prop:sequential-block-cert}`, `\eqref{eq:sequential-expected-trials}`):
+/-- Lemma 3 (`Eq. (5.15)`):
 for a block-admissible oracle started from a level-`s` certified point, all `Rrep` independent
 trials fail with probability at most `(1 / 4) ^ Rrep` and the expected number of trials used is
 at most `4 / 3`. -/

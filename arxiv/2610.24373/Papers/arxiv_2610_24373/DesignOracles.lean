@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Amir Ali Farzin, Yuen-Man Pun, Philipp
    Braun, Iman Shames, "Spherical-Design Oracles for Zeroth-Order Optimisation: Deterministic,
-   Variance-Free Gradient Estimation", arXiv:2610.24373v2, https://arxiv.org/abs/2610.24373v2.
+   Variance-Free Gradient Estimation", arXiv:2610.24373v1, https://arxiv.org/abs/2610.24373v1.
    Original paper copyright (c) 2026 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -21,7 +21,7 @@ import TauCeti.Analysis.Calculus.IteratedFDeriv.DirectionList
 # Deterministic Spherical-Design Oracles: Exactness, Bias Bounds, and Higher-Order Stencils
 
 Formalization of Sections 3.2 and 3.3 (`\label{subsec:central-difference}` and
-`\label{subsec:higher-order}`) of `arXiv:2610.24373v2`: cross-polytope reduction, exactness
+`\label{subsec:higher-order}`) of `arXiv:2610.24373v1`: cross-polytope reduction, exactness
 (`thm:exact`), smoothing bias (`lem:bias`), `C^{1,1}` and forward-difference remarks
 (`rem:c11-bias`, `rem:central-vs-forward`), and higher-order radial stencils (`thm:ho`, Example 3).
 

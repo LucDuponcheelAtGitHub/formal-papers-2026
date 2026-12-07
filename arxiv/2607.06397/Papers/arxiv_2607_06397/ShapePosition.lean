@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Alexander Demin and Fabrice Rouillier,
-   "Fast Rational Univariate Representation via Gaussian Elimination", arXiv:2607.06397 (v1),
+   "Fast Rational Univariate Representation via Gaussian Elimination", arXiv:2607.06397 (v2),
    https://arxiv.org/abs/2607.06397. Original paper copyright (c) 2026 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -32,7 +32,7 @@ the quotient dimension and multiplicity bridges of Definition 1, the Rational Un
 Representation (RUR) induced by shape position (wiring `Polynomial.monicSquarefreePart` and the
 radical perfect-field specialization), concrete shape-position and errata witnesses, and the
 repaired radical equivalence between shape position and injectivity of the last coordinate
-(`arXiv:2607.06397v1`, Section 2.1, lines 95–113), proved under standard Lean axioms.
+(`arXiv:2607.06397v2`, Section 2.1, lines 95–113), proved under standard Lean axioms.
 
 ## Main declarations
 
@@ -294,7 +294,7 @@ theorem rename_shapeCoordGen {τ : Type*} [CommRing k] (e : σ → τ) (x_n : σ
 
 /-- The shape-position generating set
 $$G = \{g(x_n)\} \cup \{x_i - g_i(x_n) \mid i \neq x_n\} \subseteq k[x_\sigma]$$
-(`arXiv:2607.06397v1`, Section 2.1, Definition 1). -/
+(`arXiv:2607.06397v2`, Section 2.1, Definition 1). -/
 noncomputable def shapeBasis [CommRing k] (x_n : σ) (g : Polynomial k)
     (g_coord : σ → Polynomial k) : Set (MvPolynomial σ k) :=
   insert (univarToMv x_n g) ((shapeCoordGen x_n g_coord) '' {i : σ | i ≠ x_n})
@@ -316,7 +316,7 @@ theorem mem_shapeBasis_iff [CommRing k] {x_n : σ} {g : Polynomial k}
 /-- An ideal `I : Ideal (MvPolynomial σ k)` is in *shape position* with respect to the maximal
 index `x_n : σ` (which is the smallest variable under `MonomialOrder.lex`), with defining
 univariate polynomial `g : Polynomial k` and coordinate polynomials `g_coord : σ → Polynomial k`
-(`arXiv:2607.06397v1`, Section 2.1, Definition 1), if:
+(`arXiv:2607.06397v2`, Section 2.1, Definition 1), if:
 1. `∀ i : σ, i ≤ x_n` ($x_n \prec_{\mathrm{lex}} x_i$ for all $i \neq x_n$);
 2. `g` is monic of degree $D = \mathrm{natDegree}(g) \ge 1$;
 3. for every $i \neq x_n$, $\deg(g_i) < \deg(g)$, and $g_{x_n}(T) = T$;
@@ -658,7 +658,7 @@ variable [Field k] [Field K] [Algebra k K]
 /-- The RUR coordinate numerator polynomial $f_i := (g_i \cdot f') \bmod f \in k[T]$ associated
 to an ideal in shape position with coordinate polynomials `g_coord : σ → Polynomial k` and a
 monic defining polynomial `f : Polynomial k`
-(`arXiv:2607.06397v1`, Section 2.1, line 111, with the corrected positive sign on $g_i$). -/
+(`arXiv:2607.06397v2`, Section 2.1, line 111, with the corrected positive sign on $g_i$). -/
 noncomputable def shapeRurCoord (f : Polynomial k) (g_coord : σ → Polynomial k)
     (i : σ) : Polynomial k :=
   (g_coord i * Polynomial.derivative f) %ₘ f
@@ -717,7 +717,7 @@ theorem IsInShapePosition.mem_zeroLocus_iff {x_n : σ} {I : Ideal (MvPolynomial 
     · rw [aeval_shapeCoordGen, hcoord i, sub_self]
 
 /-- If `I` is in shape position with respect to `x_n`, then the last-coordinate projection
-`x ↦ x x_n` is injective on `zeroLocus K I` (`arXiv:2607.06397v1`, Section 2.1, line 112). -/
+`x ↦ x x_n` is injective on `zeroLocus K I` (`arXiv:2607.06397v2`, Section 2.1, line 112). -/
 theorem IsInShapePosition.injOn_eval_last {x_n : σ} {I : Ideal (MvPolynomial σ k)}
     {g : Polynomial k} {g_coord : σ → Polynomial k}
     (h : IsInShapePosition x_n I g g_coord) :
@@ -756,7 +756,7 @@ theorem IsInShapePosition.coe_zeroLocusEquivRoots_symm_apply {x_n : σ}
     (h.zeroLocusEquivRoots.symm β : σ → K) i = Polynomial.aeval β.1 (g_coord i) := by rfl
 
 variable (K) in
-/-- **RUR from shape position** (`arXiv:2607.06397v1`, Section 2.1, line 111, with corrected
+/-- **RUR from shape position** (`arXiv:2607.06397v2`, Section 2.1, line 111, with corrected
 sign): if `I` is in shape position with respect to `(x_n, g, g_coord)` and `f` divides `g` with
 the same roots in `K` as `g`, all of which are simple roots of `f` (`f'(β) ≠ 0`), then the
 linear form $t = x_n$ (`Pi.single x_n 1`), `f`, and `shapeRurCoord f g_coord` form a Rational
@@ -853,7 +853,7 @@ theorem IsInShapePosition.ne_top [CommRing k] [Nontrivial k] {x_n : σ}
   omega
 
 /-- For an ideal `I` in shape position over a field `k`, `g.natDegree` equals the `k`-dimension
-$D = \mathrm{finrank}_k(k[x_\sigma] / I)$ (`arXiv:2607.06397v1`, Section 2.1, Definition 1). -/
+$D = \mathrm{finrank}_k(k[x_\sigma] / I)$ (`arXiv:2607.06397v2`, Section 2.1, Definition 1). -/
 theorem IsInShapePosition.natDegree_eq_finrank [Field k] {x_n : σ}
     {I : Ideal (MvPolynomial σ k)} {g : Polynomial k} {g_coord : σ → Polynomial k}
     (h : IsInShapePosition x_n I g g_coord) :
@@ -895,7 +895,7 @@ theorem IsInShapePosition.squarefree_of_isRadical [Field k] {x_n : σ}
   exact isUnit_iff_exists_inv.2 ⟨r, h1⟩
 
 /-- Over a perfect field `k` and algebraically closed extension `K / k`, a radical ideal `I` in
-shape position has `(zeroLocus K I).ncard = g.natDegree` (`arXiv:2607.06397v1`, Section 2.1,
+shape position has `(zeroLocus K I).ncard = g.natDegree` (`arXiv:2607.06397v2`, Section 2.1,
 Definition 1). -/
 theorem IsInShapePosition.ncard_zeroLocus_eq_natDegree_of_isRadical [Field k] [PerfectField k]
     [Field K] [Algebra k K] [IsAlgClosed K] {x_n : σ} {I : Ideal (MvPolynomial σ k)}
@@ -938,7 +938,7 @@ theorem monicSquarefreePart_dvd [Field k] (g : Polynomial k) :
     (EuclideanDomain.div_dvd_of_dvd (EuclideanDomain.gcd_dvd_left g g.derivative))
 
 variable (K) in
-/-- **RUR from shape position via `Polynomial.monicSquarefreePart`** (`arXiv:2607.06397v1`,
+/-- **RUR from shape position via `Polynomial.monicSquarefreePart`** (`arXiv:2607.06397v2`,
 Section 1 line 84 and Section 2.1 line 111): over a characteristic-zero field `k` and any field
 extension `K / k`, any ideal `I` in shape position with respect to `(x_n, g, g_coord)` admits the
 Rational Univariate Representation with `f := Polynomial.monicSquarefreePart g` and
@@ -1000,7 +1000,7 @@ theorem IsInShapePosition.isRationalUnivariateRepr_monicSquarefreePart
       exact (hnot hmem_roots).elim
 
 variable (K) in
-/-- **RUR from radical shape position over a perfect field** (`arXiv:2607.06397v1`, Section 2.1,
+/-- **RUR from radical shape position over a perfect field** (`arXiv:2607.06397v2`, Section 2.1,
 line 111): if `I` is radical and in shape position with respect to `(x_n, g, g_coord)` over a
 perfect field `k`, then `(Pi.single x_n 1, g, shapeRurCoord g g_coord)` is an RUR of `I` over any
 extension `K / k`. -/
@@ -1081,7 +1081,7 @@ theorem isRationalUnivariateRepr_shapeExampleIdeal (K : Type*) [Field K] [Algebr
     simpa using (algebraMap ℚ K).injective.ne (by norm_num : (4 : ℚ) ≠ 0)
   exact h4_ne h4
 
-/-- **Counterexample to the negative sign in Section 2.1, line 111 of `arXiv:2607.06397v1`**:
+/-- **Counterexample to the negative sign in Section 2.1, line 111 of `arXiv:2607.06397v2`**:
 for `shapeExampleIdeal` ($I = \langle x_0 - 1, x_1^2 - 1 \rangle \subseteq \mathbb{Q}[x_0, x_1]$,
 in shape position with $g(T) = T^2 - 1$ and $g_0(T) = 1$), using the negative sign
 $f_0^{\mathrm{neg}}(T) = (-g_0 \cdot f') \bmod f$ gives $x_0 = f_0^{\mathrm{neg}}(1) / f'(1) = -1$
@@ -1116,7 +1116,7 @@ theorem not_isRationalUnivariateRepr_neg_of_shapeExampleIdeal
   exact h4_ne h4
 
 /-- **Counterexample to the literal all-negative sign formula in Section 2.1, line 111 of
-`arXiv:2607.06397v1`**: the manuscript writes $f_i := -g_i f' \bmod f$ for all $i = 1, \dots, n$
+`arXiv:2607.06397v2`**: the manuscript writes $f_i := -g_i f' \bmod f$ for all $i = 1, \dots, n$
 (with $g = T^2 - 1$, $g_0 = 1$, $g_1 = T$ on `shapeExampleIdeal`), which sends the root $\beta = 1$
 to $(-1, -1) \notin V(\mathrm{shapeExampleIdeal})$ over any field extension `K / ℚ` (in particular
 `AlgebraicClosure ℚ`). -/
@@ -1212,7 +1212,7 @@ theorem isInShapePosition_nonRadicalShapeIdeal :
     rw [Polynomial.degree_one, Polynomial.degree_X_pow]; decide
   · exact (hi rfl).elim
 
-/-- **Counterexample to literal $f := g$ in Section 2.1, line 111 of `arXiv:2607.06397v1`**:
+/-- **Counterexample to literal $f := g$ in Section 2.1, line 111 of `arXiv:2607.06397v2`**:
 `nonRadicalShapeIdeal = ⟨x₀ - 1, x₁²⟩` is in shape position with $g(T) = T^2$, yet for EVERY
 choice of coordinate numerators `f_coord`, $(e_1, T^2, f_{\mathrm{coord}})$ is not a Rational
 Univariate Representation over any field extension `K / ℚ` (in particular `AlgebraicClosure ℚ`)
@@ -1320,7 +1320,7 @@ theorem injOn_last_zeroLocus_nonRadicalNotShapeIdeal (K : Type*) [Field K] [Alge
   · exact hx1.trans hy1.symm
 
 /-- **Counterexample to the unconditioned "if and only if" in Section 2.1, line 112 of
-`arXiv:2607.06397v1`**: `nonRadicalNotShapeIdeal = ⟨x₀², x₁⟩` is zero-dimensional and proper,
+`arXiv:2607.06397v2`**: `nonRadicalNotShapeIdeal = ⟨x₀², x₁⟩` is zero-dimensional and proper,
 and $x_1$ is injective on $V(I)$, yet `nonRadicalNotShapeIdeal` is not in shape position with
 respect to `x₁` for any `(g, g_coord)`. -/
 theorem not_exists_isInShapePosition_of_injOn_last_nonRadical :
@@ -1345,7 +1345,7 @@ section RadicalConverse
 variable {σ k K : Type*} [LinearOrder σ] [WellFoundedGT σ] [Finite σ]
   [Field k] [PerfectField k] [Field K] [Algebra k K] [IsAlgClosed K]
 
-/-- **Repaired radical shape-position characterization** (`arXiv:2607.06397v1`, Section 2.1,
+/-- **Repaired radical shape-position characterization** (`arXiv:2607.06397v2`, Section 2.1,
 line 112, repaired by assuming radicality over a perfect field): for a proper zero-dimensional
 radical ideal `I ⊆ MvPolynomial σ k` over a perfect field `k` and algebraically closed extension
 `K / k`, the maximal coordinate `x ↦ x x_n` is injective on `zeroLocus K I` if and only if `I` is

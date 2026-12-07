@@ -24,6 +24,7 @@ sources:
     url: "https://arxiv.org/abs/2605.15107"
     source_category: "arxiv"
     arxiv: "2605.15107"
+    arxiv_version: "v2"
     note: "source_tarball_sha256=73140f128c6d52ad20b6f864687f3cfc4a3e0af76d2f8719f8836c5aa882d4e7; tex=Solution_Bnrj-Brng_conjectture.tex (May 2026)"
 
 classification:

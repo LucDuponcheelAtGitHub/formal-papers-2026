@@ -52,8 +52,8 @@ $F(2^{\mathbb{Z}^n})$ from any clopen strong marker set existence theorem:
 
 ## Source correspondence
 
-- Source paper: `SMLAG.tex` (arXiv:2606.15627)
-- `\label{cor:coloring}`, `\label{sec:app}` (`SMLAG.tex:188-192, 1406-1461`):
+- Source paper: `SMLAG.tex` (`arXiv:2606.15627`)
+- Corollary 1.3 and Section 5 (`SMLAG.tex:188-192, 1406-1461`):
   `posHalf`, `dirThresh`, `sepThreshold`, `dirEdgeColor`,
   `exists_continuous_proper_edgeColoring_of_strongMarker`.
 

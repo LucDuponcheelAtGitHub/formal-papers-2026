@@ -1,5 +1,7 @@
 # Adjacency Spectral Radius Under Laplacian Sparsification: Deterministic and Probabilistic Bounds
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of **Joshua Steier**, *Adjacency Spectral Radius Under Laplacian Sparsification: Deterministic and Probabilistic Bounds* (`arXiv:2606.07459v1`), verified under **standard Lean axioms** (`propext`, `Classical.choice`, `Quot.sound`) with zero external `megatheorem` axioms and zero unproved conjecture assumptions.
 
 ## Formalization Notes

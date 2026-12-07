@@ -700,7 +700,8 @@ theorem exampleHD_multiplicativeMarginal_repaired :
           fun y (hy : y ∈ U) ↦ hy.2.ne')
     refine ⟨hU_open, hU_conv, hF_c2, fun x hx ↦ ?_⟩
     have hFd : DifferentiableOn ℝ F U := hF_c2.differentiableOn two_ne_zero
-    rw [posDef_hessianMatrix_iff hU_open hFd hx]
+    rw [posDef_hessianMatrix_iff hU_open hFd hx
+      (differentiableAt_gradient_of_contDiffOn hU_open hF_c2 hx)]
     have hgrad_U : ∀ y ∈ U, gradient F y =
         WithLp.toLp 2 ![-(y 0 ^ 2)⁻¹ * (y 1)⁻¹, -(y 0)⁻¹ * (y 1 ^ 2)⁻¹] := fun y hy ↦ by
       have hd0 := ((hasDerivAt_inv hy.1.ne').hasFDerivAt).comp y
@@ -981,6 +982,32 @@ theorem nonvacuity_thm_existence_r_gt_two_d2 :
       rw [← measure_add_measure_compl (μ := P) Γ.measurableSet, hP_Γ, hP_Γc, add_zero]
     simp [measure_univ] at h1
 
+private lemma rnDeriv_unitCubeMeasure_ae (d : ℕ) :
+    (unitCubeMeasure d).rnDeriv volume =ᵐ[volume]
+      (box (0 : EuclideanSpace ℝ (Fin d)) 1).indicator 1 := by
+  have hwd : unitCubeMeasure d = volume.withDensity ((box 0 1).indicator 1) := by
+    rw [← boxUniformMeasure_zero_one d,
+      boxUniformMeasure_eq_smul_volume_restrict 0 zero_lt_one, one_pow, inv_one,
+      ENNReal.ofReal_one, one_smul, withDensity_indicator (measurableSet_box 0 1),
+      withDensity_one, Measure.restrict_congr_set (box_ae_eq_boxClosed 0 1)]
+  rw [hwd]
+  exact Measure.rnDeriv_withDensity volume (measurable_one.indicator (measurableSet_box 0 1))
+
+private lemma unitCubeMeasure_moment_lt_top (d : ℕ) :
+    ∫⁻ ξ, ‖ξ‖ₑ ^ ((2 : ℝ) + 1) ∂(unitCubeMeasure d) < ⊤ := by
+  have hbox_supp : (unitCubeMeasure d) (boxClosed 0 1)ᶜ = 0 :=
+    unitCubeMeasure_compl_boxClosed_eq_zero d
+  have hcont : Continuous (fun ξ : EuclideanSpace ℝ (Fin d) ↦ ‖ξ‖ ^ ((2 : ℝ) + 1)) :=
+    continuous_norm.rpow_const fun _ ↦ Or.inr (by positivity)
+  obtain ⟨ξ₁, _, hmax⟩ := (isCompact_boxClosed (0 : EuclideanSpace ℝ (Fin d)) 1).exists_isMaxOn
+    ⟨0, fun _ ↦ ⟨le_rfl, by simp⟩⟩ hcont.continuousOn
+  refine (lintegral_mono_ae (g := fun _ ↦ ENNReal.ofReal (‖ξ₁‖ ^ ((2 : ℝ) + 1)))
+    ((ae_iff.mpr hbox_supp).mono fun ξ hξ ↦ ?_)).trans_lt ?_
+  · rw [← ofReal_norm, ENNReal.ofReal_rpow_of_nonneg (norm_nonneg ξ) (by positivity)]
+    exact ENNReal.ofReal_le_ofReal (hmax hξ)
+  · rw [lintegral_const]
+    exact ENNReal.mul_lt_top ENNReal.ofReal_lt_top (measure_lt_top (unitCubeMeasure d) _)
+
 /-- **Joint Non-Vacuity Witness (`thm:ZadorBregman`, `d = 2, r = 2`)**: the non-quadratic generator
 `F(x) = log(1 + e^{x_0}) + log(1 + e^{x_1}) + ‖x‖^2` on `U = ℝ^2` with `P = unitCubeMeasure 2`
 satisfies all hypotheses of `tendsto_realBregmanOptQuantError_zadorBregman` and has strictly
@@ -1049,16 +1076,8 @@ theorem nonvacuity_thm_zadorBregman_d2 :
   have hQ_pos : 0 < hypercubeConstant 2 (normSeminorm ℝ (EuclideanSpace ℝ (Fin 2))) 2 :=
     hypercubeConstant_pos (by norm_num) _ (fun _ h ↦ norm_eq_zero.mp h) zero_lt_two
   refine mul_pos (mul_pos (by positivity) hQ_pos) (Real.rpow_pos_of_pos ?_ _)
-  have hP_wd : P = volume.withDensity ((box 0 1).indicator 1) := by
-    dsimp only [P]
-    rw [← boxUniformMeasure_zero_one 2,
-      boxUniformMeasure_eq_smul_volume_restrict 0 zero_lt_one, one_pow, inv_one,
-      ENNReal.ofReal_one, one_smul, withDensity_indicator (measurableSet_box 0 1),
-      withDensity_one, Measure.restrict_congr_set (box_ae_eq_boxClosed 0 1)]
   have hrn : P.rnDeriv volume =ᵐ[volume]
-      (box (0 : EuclideanSpace ℝ (Fin 2)) 1).indicator 1 := by
-    rw [hP_wd]
-    exact Measure.rnDeriv_withDensity volume (measurable_one.indicator (measurableSet_box 0 1))
+      (box (0 : EuclideanSpace ℝ (Fin 2)) 1).indicator 1 := rnDeriv_unitCubeMeasure_ae 2
   let d_r : ℝ := ((2 : ℕ) : ℝ)
   let g_int := fun ξ : EuclideanSpace ℝ (Fin 2) ↦
     ((hessianMatrix F ξ).det ^ ((2 : ℝ) / (2 * d_r)) * (P.rnDeriv volume ξ).toReal) ^
@@ -1160,17 +1179,7 @@ theorem nonvacuity_cor_zadorBregman_convex_degenerate_d2 :
     have hd_ne3 : (((2 : ℕ) : ℝ) + 2) / ((2 : ℕ) : ℝ) ≠ 0 := by positivity
     simp_rw [hdet0, Real.zero_rpow hd_ne1, zero_mul, Real.zero_rpow hd_ne2, integral_zero,
       Real.zero_rpow hd_ne3, mul_zero]
-  have hbox_supp : P (boxClosed 0 1)ᶜ = 0 := unitCubeMeasure_compl_boxClosed_eq_zero 2
-  have hmom : ∫⁻ ξ, ‖ξ‖ₑ ^ ((2 : ℝ) + 1) ∂P < ⊤ := by
-    have hcont : Continuous (fun ξ : EuclideanSpace ℝ (Fin 2) ↦ ‖ξ‖ ^ ((2 : ℝ) + 1)) :=
-      continuous_norm.rpow_const fun _ ↦ Or.inr (by positivity)
-    obtain ⟨ξ₁, _, hmax⟩ := (isCompact_boxClosed (0 : EuclideanSpace ℝ (Fin 2)) 1).exists_isMaxOn
-      ⟨0, fun _ ↦ ⟨le_rfl, by simp⟩⟩ hcont.continuousOn
-    refine (lintegral_mono_ae (g := fun _ ↦ ENNReal.ofReal (‖ξ₁‖ ^ ((2 : ℝ) + 1)))
-      ((ae_iff.mpr hbox_supp).mono fun ξ hξ ↦ ?_)).trans_lt ?_
-    · rw [← ofReal_norm, ENNReal.ofReal_rpow_of_nonneg (norm_nonneg ξ) (by positivity)]
-      exact ENNReal.ofReal_le_ofReal (hmax hξ)
-    · rw [lintegral_const]; exact ENNReal.mul_lt_top ENNReal.ofReal_lt_top (measure_lt_top P _)
+  have hmom : ∫⁻ ξ, ‖ξ‖ₑ ^ ((2 : ℝ) + 1) ∂P < ⊤ := unitCubeMeasure_moment_lt_top 2
   have hcor := limsup_realBregmanOptQuantError_le_of_convex (by norm_num) zero_lt_two zero_lt_one
     ⟨0, trivial⟩ isOpen_univ convex_univ hF_c2 hFconv (M := ‖L‖) (fun x _ ↦ by rw [hhop x])
     P (by simp) hmom
@@ -1179,7 +1188,7 @@ theorem nonvacuity_cor_zadorBregman_convex_degenerate_d2 :
 
 /-- **Joint Non-Vacuity Witness (`thm:ZadorFields`, `d = 2, r = 2`)**: the non-constant continuous
 matrix field `S(x) = (1 + (1 + ‖x‖^2)⁻¹) • 1` on `U = ℝ^2` with `P = unitCubeMeasure 2` satisfies
-uniform lower ellipticity (`c_ell = 1`) and all hypotheses of
+uniform lower ellipticity (hence `matrixFieldEscapeControl_of_elliptic`) and all hypotheses of
 `tendsto_realMatrixFieldOptQuantError_zadorFields` with strictly positive limit. -/
 theorem nonvacuity_thm_zadorFields_d2 :
     let S : EuclideanSpace ℝ (Fin 2) → Matrix (Fin 2) (Fin 2) ℝ :=
@@ -1207,34 +1216,18 @@ theorem nonvacuity_thm_zadorFields_d2 :
         LinearMap.smul_apply, LinearMap.id_apply, real_inner_smul_right, real_inner_self_eq_norm_sq]
       exact mul_le_mul_of_nonneg_right (hc_pos x) (sq_nonneg ‖v‖)
   have hbox_supp : P (boxClosed 0 1)ᶜ = 0 := unitCubeMeasure_compl_boxClosed_eq_zero 2
-  have hmom : ∫⁻ ξ, ‖ξ‖ₑ ^ ((2 : ℝ) + 1) ∂P < ⊤ := by
-    have hcont : Continuous (fun ξ : EuclideanSpace ℝ (Fin 2) ↦ ‖ξ‖ ^ ((2 : ℝ) + 1)) :=
-      continuous_norm.rpow_const fun _ ↦ Or.inr (by positivity)
-    obtain ⟨ξ₁, _, hmax⟩ := (isCompact_boxClosed (0 : EuclideanSpace ℝ (Fin 2)) 1).exists_isMaxOn
-      ⟨0, fun _ ↦ ⟨le_rfl, by simp⟩⟩ hcont.continuousOn
-    refine (lintegral_mono_ae (g := fun _ ↦ ENNReal.ofReal (‖ξ₁‖ ^ ((2 : ℝ) + 1)))
-      ((ae_iff.mpr hbox_supp).mono fun ξ hξ ↦ ?_)).trans_lt ?_
-    · rw [← ofReal_norm, ENNReal.ofReal_rpow_of_nonneg (norm_nonneg ξ) (by positivity)]
-      exact ENNReal.ofReal_le_ofReal (hmax hξ)
-    · rw [lintegral_const]; exact ENNReal.mul_lt_top ENNReal.ofReal_lt_top (measure_lt_top P _)
   have htend := tendsto_realMatrixFieldOptQuantError_zadorFields (by norm_num) zero_lt_two
-    zero_lt_one ⟨0, trivial⟩ isOpen_univ convex_univ hS_cont.continuousOn hPos zero_lt_one hellip
-    P (by simp) hmom (Or.inl ⟨boxClosed 0 1, isCompact_boxClosed 0 1, Set.subset_univ _, hbox_supp⟩)
+    zero_lt_one ⟨0, trivial⟩ isOpen_univ convex_univ hS_cont.continuousOn hPos
+    (matrixFieldEscapeControl_of_elliptic isOpen_univ zero_lt_one hellip)
+    P (by simp) (unitCubeMeasure_moment_lt_top 2)
+    (Or.inl ⟨boxClosed 0 1, isCompact_boxClosed 0 1, Set.subset_univ _, hbox_supp⟩)
   refine ⟨Real.rpow_pos_of_pos ?_ _, htend⟩
   rw [realMatrixFieldZadorConst_def]
   have hQ_pos : 0 < hypercubeConstant 2 (normSeminorm ℝ (EuclideanSpace ℝ (Fin 2))) 2 :=
     hypercubeConstant_pos (by norm_num) _ (fun _ h ↦ norm_eq_zero.mp h) zero_lt_two
   refine mul_pos hQ_pos (Real.rpow_pos_of_pos ?_ _)
-  have hP_wd : P = volume.withDensity ((box 0 1).indicator 1) := by
-    dsimp only [P]
-    rw [← boxUniformMeasure_zero_one 2,
-      boxUniformMeasure_eq_smul_volume_restrict 0 zero_lt_one, one_pow, inv_one,
-      ENNReal.ofReal_one, one_smul, withDensity_indicator (measurableSet_box 0 1),
-      withDensity_one, Measure.restrict_congr_set (box_ae_eq_boxClosed 0 1)]
   have hrn : P.rnDeriv volume =ᵐ[volume]
-      (box (0 : EuclideanSpace ℝ (Fin 2)) 1).indicator 1 := by
-    rw [hP_wd]
-    exact Measure.rnDeriv_withDensity volume (measurable_one.indicator (measurableSet_box 0 1))
+      (box (0 : EuclideanSpace ℝ (Fin 2)) 1).indicator 1 := rnDeriv_unitCubeMeasure_ae 2
   let d_r : ℝ := ((2 : ℕ) : ℝ)
   let g_int := fun ξ : EuclideanSpace ℝ (Fin 2) ↦
     ((S ξ).det ^ ((2 : ℝ) / (2 * d_r)) * (P.rnDeriv volume ξ).toReal) ^
@@ -1275,6 +1268,148 @@ theorem nonvacuity_thm_zadorFields_d2 :
     (integrableOn_const (by
       rw [volume_box 0 zero_le_one, one_pow, ENNReal.ofReal_one]; exact ENNReal.one_lt_top.ne))
     hint_on (measurableSet_box 0 1) hge1)
+
+/-- **Non-Uniformly Elliptic Witness (`thm:ZadorFields`, `d = 2, r = 2`)**: the decaying matrix
+field `S(x) = (1 + ‖x‖^2)⁻¹ • 1` on `U = ℝ^2` with `P = unitCubeMeasure 2` is NOT uniformly lower
+elliptic (`λ_min(S(x)) → 0` as `‖x‖ → ∞`), yet satisfies the minimal boundary/infinity escape
+control `hesc` and all hypotheses of `tendsto_realMatrixFieldOptQuantError_zadorFields` with
+strictly positive limit. -/
+theorem nonvacuity_thm_zadorFields_decaying_ellipticity_d2 :
+    let S : EuclideanSpace ℝ (Fin 2) → Matrix (Fin 2) (Fin 2) ℝ :=
+      fun x ↦ (1 + ‖x‖ ^ 2)⁻¹ • (1 : Matrix (Fin 2) (Fin 2) ℝ)
+    let P : Measure (EuclideanSpace ℝ (Fin 2)) := unitCubeMeasure 2
+    ¬ (∃ c_ell : ℝ, 0 < c_ell ∧ ∀ x ∈ (Set.univ : Set (EuclideanSpace ℝ (Fin 2))),
+        ∀ v : EuclideanSpace ℝ (Fin 2), c_ell * ‖v‖ ^ 2 ≤ ⟪v, (S x).toEuclideanLin v⟫_ℝ) ∧
+      0 < realMatrixFieldZadorConst S P 2 ^ (1 / (2 : ℝ)) ∧
+      Tendsto (fun n : ℕ ↦ (n : ℝ) ^ ((1 : ℝ) / (2 : ℝ)) *
+        realMatrixFieldOptQuantError S P Set.univ 2 n)
+        atTop (𝓝 (realMatrixFieldZadorConst S P 2 ^ (1 / (2 : ℝ)))) := by
+  intro S P
+  have hS_pos : ∀ x : EuclideanSpace ℝ (Fin 2), 0 < 1 + ‖x‖ ^ 2 := fun x ↦ by positivity
+  have hS_cont : Continuous S :=
+    (((continuous_const (y := (1 : ℝ))).add (continuous_norm.pow 2)).inv₀
+      fun x ↦ (hS_pos x).ne').smul continuous_const
+  have hPos : ∀ x ∈ (Set.univ : Set (EuclideanSpace ℝ (Fin 2))), (S x).PosDef := fun x _ ↦
+    Matrix.PosDef.one.smul (inv_pos.mpr (hS_pos x))
+  have hnot_ell : ¬ (∃ c_ell : ℝ, 0 < c_ell ∧
+      ∀ x ∈ (Set.univ : Set (EuclideanSpace ℝ (Fin 2))),
+        ∀ v : EuclideanSpace ℝ (Fin 2), c_ell * ‖v‖ ^ 2 ≤ ⟪v, (S x).toEuclideanLin v⟫_ℝ) := by
+    rintro ⟨c_ell, hc_ell, hell⟩
+    let v : EuclideanSpace ℝ (Fin 2) := WithLp.toLp 2 (Pi.single 0 (1 : ℝ))
+    have hv : ‖v‖ = 1 := by simp [v]
+    obtain ⟨k, hk⟩ := exists_nat_gt c_ell⁻¹
+    have hk_pos : (0 : ℝ) < (k : ℝ) := (inv_pos.mpr hc_ell).trans hk
+    let x : EuclideanSpace ℝ (Fin 2) := (k : ℝ) • v
+    have hle := hell x trivial v
+    dsimp only [S] at hle
+    rw [map_smul, show (1 : Matrix (Fin 2) (Fin 2) ℝ).toEuclideanLin = LinearMap.id by simp,
+      LinearMap.smul_apply, LinearMap.id_apply, real_inner_smul_right, real_inner_self_eq_norm_sq,
+      hv, one_pow, mul_one, norm_smul, Real.norm_eq_abs, abs_of_pos hk_pos, hv, mul_one] at hle
+    simp only [mul_one] at hle
+    have hinv : (1 + (k : ℝ) ^ 2)⁻¹ < c_ell := by
+      have hlt : c_ell⁻¹ < 1 + (k : ℝ) ^ 2 := by nlinarith [sq_nonneg ((k : ℝ) - 1)]
+      exact (inv_lt_comm₀ hc_ell (by positivity)).mp hlt
+    linarith
+  have hesc : ∀ K : Set (EuclideanSpace ℝ (Fin 2)), IsCompact K → K ⊆ Set.univ →
+      ∃ K' : Set (EuclideanSpace ℝ (Fin 2)), IsCompact K' ∧ K' ⊆ Set.univ ∧
+        ∃ c : ℝ, 0 < c ∧ ∀ ξ ∈ K, ∀ x ∈ (Set.univ : Set _) \ K', c ≤ matrixFieldCost S ξ x := by
+    intro K hKcomp _
+    obtain ⟨R, hR⟩ := hKcomp.isBounded.subset_closedBall 0
+    let R₀ : ℝ := max R 0
+    have hR₀ : 0 ≤ R₀ := le_max_right R 0
+    refine ⟨Metric.closedBall 0 (2 * R₀ + 1), isCompact_closedBall 0 _, Set.subset_univ _,
+      1 / 8, by norm_num, fun ξ hξ x hx ↦ ?_⟩
+    have hξ_le : ‖ξ‖ ≤ R₀ := by
+      have := hR hξ; rw [Metric.mem_closedBall, dist_zero_right] at this
+      exact this.trans (le_max_left R 0)
+    have hx_gt : 2 * R₀ + 1 < ‖x‖ := by
+      simpa [Metric.mem_closedBall, dist_zero_right] using hx.2
+    have h1_le_x : 1 ≤ ‖x‖ := by linarith
+    have hx_sq_ge : 1 + ‖x‖ ^ 2 ≤ 2 * ‖x‖ ^ 2 := by nlinarith
+    have hdiff_ge : ‖x‖ / 2 ≤ ‖ξ - x‖ := by
+      have htri : ‖x‖ - ‖ξ‖ ≤ ‖ξ - x‖ := by
+        rw [norm_sub_rev]; exact norm_sub_norm_le x ξ
+      linarith
+    have hdiff_sq : ‖x‖ ^ 2 / 4 ≤ ‖ξ - x‖ ^ 2 := by nlinarith
+    rw [matrixFieldCost_def]; dsimp only [S]
+    rw [map_smul, show (1 : Matrix (Fin 2) (Fin 2) ℝ).toEuclideanLin = LinearMap.id by simp,
+      LinearMap.smul_apply, LinearMap.id_apply, real_inner_smul_right, real_inner_self_eq_norm_sq]
+    have hden : (2 * ‖x‖ ^ 2)⁻¹ ≤ (1 + ‖x‖ ^ 2)⁻¹ := inv_anti₀ (hS_pos x) hx_sq_ge
+    calc (1 / 8 : ℝ)
+      _ = (2 * ‖x‖ ^ 2)⁻¹ * (‖x‖ ^ 2 / 4) := by
+          field_simp [(by linarith : ‖x‖ ≠ 0)]; norm_num
+      _ ≤ (1 + ‖x‖ ^ 2)⁻¹ * ‖ξ - x‖ ^ 2 :=
+          mul_le_mul hden hdiff_sq (by positivity) (by positivity)
+  have hbox_supp : P (boxClosed 0 1)ᶜ = 0 := unitCubeMeasure_compl_boxClosed_eq_zero 2
+  have htend := tendsto_realMatrixFieldOptQuantError_zadorFields (by norm_num) zero_lt_two
+    zero_lt_one ⟨0, trivial⟩ isOpen_univ convex_univ hS_cont.continuousOn hPos hesc
+    P (by simp) (unitCubeMeasure_moment_lt_top 2)
+    (Or.inl ⟨boxClosed 0 1, isCompact_boxClosed 0 1, Set.subset_univ _, hbox_supp⟩)
+  refine ⟨hnot_ell, Real.rpow_pos_of_pos ?_ _, htend⟩
+  rw [realMatrixFieldZadorConst_def]
+  have hQ_pos : 0 < hypercubeConstant 2 (normSeminorm ℝ (EuclideanSpace ℝ (Fin 2))) 2 :=
+    hypercubeConstant_pos (by norm_num) _ (fun _ h ↦ norm_eq_zero.mp h) zero_lt_two
+  refine mul_pos hQ_pos (Real.rpow_pos_of_pos ?_ _)
+  have hrn : P.rnDeriv volume =ᵐ[volume]
+      (box (0 : EuclideanSpace ℝ (Fin 2)) 1).indicator 1 := rnDeriv_unitCubeMeasure_ae 2
+  let d_r : ℝ := ((2 : ℕ) : ℝ)
+  let p : ℝ := d_r / (d_r + 2)
+  have hp : 0 < p := by dsimp [p, d_r]; positivity
+  let g_int := fun ξ : EuclideanSpace ℝ (Fin 2) ↦
+    ((S ξ).det ^ ((2 : ℝ) / (2 * d_r)) * (P.rnDeriv volume ξ).toReal) ^ p
+  have hg_ae : g_int =ᵐ[volume] (box 0 1).indicator
+      (fun ξ ↦ ((S ξ).det ^ ((2 : ℝ) / (2 * d_r))) ^ p) := hrn.mono fun ξ hξ ↦ by
+    dsimp only [g_int]; rw [hξ]
+    by_cases hm : ξ ∈ box 0 1
+    · simp [hm]
+    · simp [hm, Real.zero_rpow hp.ne']
+  change 0 < ∫ ξ, g_int ξ
+  rw [integral_congr_ae hg_ae, integral_indicator (measurableSet_box 0 1)]
+  have hge : ∀ ξ ∈ box (0 : EuclideanSpace ℝ (Fin 2)) 1,
+      (1 / 9 : ℝ) ^ p ≤ ((S ξ).det ^ ((2 : ℝ) / (2 * d_r))) ^ p := fun ξ hξ ↦ by
+    have hnorm_sq : ‖ξ‖ ^ 2 ≤ 2 := by
+      rw [EuclideanSpace.norm_sq_eq]
+      have h0 : (ξ 0) ^ 2 ≤ 1 := by
+        have h := hξ 0; simp only [PiLp.zero_apply, zero_add, Set.mem_Ico] at h
+        nlinarith [h.1, h.2]
+      have h1 : (ξ 1) ^ 2 ≤ 1 := by
+        have h := hξ 1; simp only [PiLp.zero_apply, zero_add, Set.mem_Ico] at h
+        nlinarith [h.1, h.2]
+      rw [Fin.sum_univ_two]
+      simp only [Real.norm_eq_abs, sq_abs]
+      linarith
+    have hdet : (1 / 9 : ℝ) ≤ (S ξ).det := by
+      dsimp only [S]
+      rw [Matrix.det_smul, Fintype.card_fin, Matrix.det_one, mul_one]
+      have hinv : (1 / 3 : ℝ) ≤ (1 + ‖ξ‖ ^ 2)⁻¹ :=
+        (show (1 / 3 : ℝ) = 3⁻¹ by norm_num) ▸ inv_anti₀ (hS_pos ξ) (by linarith)
+      nlinarith
+    have hd2 : (2 : ℝ) / (2 * d_r) = 1 / 2 := by dsimp [d_r]; norm_num
+    have hsq_ge : (1 / 9 : ℝ) ≤ (S ξ).det ^ ((2 : ℝ) / (2 * d_r)) := by
+      have h13 : (1 / 9 : ℝ) ≤ (1 / 3 : ℝ) := by norm_num
+      have h_rpow := Real.rpow_le_rpow (by norm_num) hdet (by positivity : (0 : ℝ) ≤ 1 / 2)
+      rw [show (1 / 9 : ℝ) ^ (1 / 2 : ℝ) = 1 / 3 by
+        rw [← Real.sqrt_eq_rpow, Real.sqrt_div (by norm_num), Real.sqrt_one,
+          show (9 : ℝ) = 3 ^ 2 by norm_num, Real.sqrt_sq (by norm_num)]] at h_rpow
+      rw [hd2]
+      exact h13.trans h_rpow
+    exact Real.rpow_le_rpow (by norm_num) hsq_ge hp.le
+  have hint_on : IntegrableOn (fun ξ : EuclideanSpace ℝ (Fin 2) ↦
+      ((S ξ).det ^ ((2 : ℝ) / (2 * d_r))) ^ p) (box 0 1) volume := by
+    have hcont : Continuous (fun ξ : EuclideanSpace ℝ (Fin 2) ↦
+        ((S ξ).det ^ ((2 : ℝ) / (2 * d_r))) ^ p) :=
+      ((Continuous.matrix_det hS_cont).rpow_const
+        fun _ ↦ Or.inr (by dsimp [d_r]; positivity)).rpow_const fun _ ↦ Or.inr hp.le
+    exact (hcont.continuousOn.integrableOn_compact (isCompact_boxClosed 0 1)).mono_set
+      (box_subset_boxClosed 0 1)
+  have hvol_pos : (0 : ℝ) < ∫ _ξ in box (0 : EuclideanSpace ℝ (Fin 2)) 1, (1 / 9 : ℝ) ^ p := by
+    rw [setIntegral_const, Measure.real, volume_box 0 zero_le_one, one_pow, ENNReal.ofReal_one,
+      ENNReal.toReal_one, one_smul]
+    positivity
+  exact hvol_pos.trans_le (setIntegral_mono_on
+    (integrableOn_const (by
+      rw [volume_box 0 zero_le_one, one_pow, ENNReal.ofReal_one]; exact ENNReal.one_lt_top.ne))
+    hint_on (measurableSet_box 0 1) hge)
 
 end NonVacuityWitnesses
 

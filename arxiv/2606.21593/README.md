@@ -1,18 +1,20 @@
-# Geometric and Information Compression of Representations in Deep Learning (`arXiv:2606.21593v1`)
+# Geometric and Information Compression of Representations in Deep Learning (`arXiv:2606.21593v2`)
+
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
 
 ## Source & Attribution
 
 - **Title**: *Geometric and Information Compression of Representations in Deep Learning*
 - **Author(s)**: Linara Adilova, Henning Petzka, Asja Fischer, Bernhard C. Geiger
 - **Copyright**: Copyright © 2026 Linara Adilova, Henning Petzka, Asja Fischer, Bernhard C. Geiger (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2606.21593 (`arXiv:2606.21593v1`); arXiv cs.LG (2026)
+- **Source**: https://arxiv.org/abs/2606.21593 (`arXiv:2606.21593v2`); arXiv cs.LG (2026)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` (`## Formalization Notes`) files are an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
 
 ## Scope & Overview
 
-This package formalizes the theoretical definitions, propositions, theorems, variational decompositions, neural collapse clustering metrics, Difference-of-Entropies (DoE) estimator identities, rank correlation normalizations, and two-dimensional Gaussian toy encoder formulas from Adilova, Petzka, Fischer, and Geiger (*Geometric and Information Compression of Representations in Deep Learning*, `arXiv:2606.21593v1`). All declarations live strictly in `namespace Papers.arxiv_2606_21593`, built upon canonical `Mathlib`, `TauCeti`, and paper-independent `PaperLib` carriers.
+This package formalizes the theoretical definitions, propositions, theorems, variational decompositions, neural collapse clustering metrics, Difference-of-Entropies (DoE) estimator identities, rank correlation normalizations, and two-dimensional Gaussian toy encoder formulas from Adilova, Petzka, Fischer, and Geiger (*Geometric and Information Compression of Representations in Deep Learning*, `arXiv:2606.21593v2`). All declarations live strictly in `namespace Papers.arxiv_2606_21593`, built upon canonical `Mathlib`, `TauCeti`, and paper-independent `PaperLib` carriers.
 
 Empirical deep-learning training runs and benchmark plots from `experiments.tex` and `appendix.tex` (`fig:mi_nc_ceb`, `fig:observations`, `fig:other_mi_correl`, `fig:other_mi_converg`, `fig:doe`, Tables 1–2, and `app:tab:seed_correlations`) are experimental rather than mathematical theorems; the mathematical framework underlying the theoretical plots (`fig:theoretical`) and DoE/CEB/NC1 equations is formalized in full.
 
@@ -37,7 +39,7 @@ Two paper-independent `PaperLib` leaf modules were authored/used for this formal
 
 ## Claim-to-Formalization Correspondence
 
-| Source Reference (`arXiv:2606.21593v1`) | Mathematical Content | Lean 4 Declaration (`Papers.arxiv_2606_21593.*`) |
+| Source Reference (`arXiv:2606.21593v2`) | Mathematical Content | Lean 4 Declaration (`Papers.arxiv_2606_21593.*`) |
 | --- | --- | --- |
 | `appendix.tex:51-53` | $\mathbb{E}[\log |f(X)|]$ is finite for nonzero real-analytic $f$ / DNN `Φ` and bounded compactly supported density $p$ | `prop_finiteExp`, `prop_finiteExp_ann` (`FiniteMI.lean`) |
 | `methodology.tex:41-44` | $I(X; Z) < \infty$ for $Z = f(X) \circ D(X)$ under real-analytic $f$ / `Φ` and bounded conditional second moments & differential entropies | `thm_finiteMI_analytic`, `thm_finiteMI`, `productCoordinateKernel` (`FiniteMI.lean`) |

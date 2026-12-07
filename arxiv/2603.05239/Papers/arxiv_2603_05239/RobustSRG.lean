@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Talitha Nauta, Richard Pates, "Computing
-   Scaled Relative Graphs of Discrete-time LTI Systems from Data", arXiv:2603.05239 (v1),
+   Scaled Relative Graphs of Discrete-time LTI Systems from Data", arXiv:2603.05239 (v2),
    https://arxiv.org/abs/2603.05239, DOI: https://doi.org/10.1109/LCSYS.2026.3700680. Original
    paper copyright (c) 2026 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
@@ -33,21 +33,21 @@ truncated-operator claim in Theorem 3 part 4 while certifying its $\ell_2$-opera
 - `robustMaxGain_truncL2Op_le`, `robustMinGain_truncL2Op_ge`, `robustMaxGain_l2Op_le`,
   `robustMinGain_l2Op_ge`, `setLimit_linearSRG_truncL2Op_subset_robust`,
   `closure_linearSRG_l2Op_subset_robust`: robust data-driven gain bounds and SRG
-  over-approximations (Theorem 3 + Remark 1).
+  over-approximations (Theorem 3 + Remark 2).
 - `noiseBall_mem_noiseSet`: Euclidean noise-ball membership in `NoiseSet` (Section V).
 - `counterexample_robustMinGain_trunc_indefinite`: minimal 1-step delay counterexample to the
   printed fourth part of Theorem 3 with indefinite `P`.
 
 ## Source correspondence
 
-Corresponds to Section IV (`\label{sec:noisetrajectories}`, Theorem 3 `\label{thm:Robust_LMIs}`,
-Remark 1) and Section V of Talitha Nauta and
-Richard Pates, *Computing Scaled Relative Graphs of Discrete-time LTI Systems from Data*,
-`arXiv:2603.05239v1`.
+Corresponds to Section IV (`sections/results.tex:254-470`, Theorem 3 at
+`sections/results.tex:358-361`, Remark 2 at `sections/results.tex:245-247`) and Section V
+(`sections/examples.tex:9`) of Talitha Nauta and Richard Pates, *Computing Scaled Relative Graphs
+of Discrete-time LTI Systems from Data*, `arXiv:2603.05239v2`.
 
 ## Formalization Notes
 
-In `sections/results.tex` line 356 (`arXiv:2603.05239v1`, Theorem 3), dropping `P ⪰ 0` in the
+In `sections/results.tex:359` (`arXiv:2603.05239v2`, Theorem 3), dropping `P ⪰ 0` in the
 minimum-gain case is printed as `minGain (T^τ) ≥ ζ` instead of `minGain T ≥ ζ`.
 `robustMinGain_l2Op_ge` proves `ζ ≤ minGain (l2Op sys)`, and
 `counterexample_robustMinGain_trunc_indefinite` refutes the printed `T^τ` inequality on a minimal
@@ -158,7 +158,8 @@ private def robustOuterMat (m l : ℕ) :
       (Matrix.fromCols (0 : Matrix (Fin m) (ExtIdx m l) ℝ) (1 : Matrix (Fin m) (Fin m) ℝ)) 0
       0 (1 : Matrix (Fin m) (Fin m) ℝ))
 
-/-- Robust data-driven gain LMI matrix (`eq:noise_LMI`) on `((ExtIdx m l ⊕ Fin m) ⊕ Fin m)`. -/
+/-- Robust data-driven gain LMI matrix (Eq. (50), `sections/results.tex:363`) on
+`((ExtIdx m l ⊕ Fin m) ⊕ Fin m)`. -/
 noncomputable def robustGainLMI {m m_v l N : ℕ} (u y : ℕ → Fin m → ℝ)
     (B_v : Matrix (Fin m) (Fin m_v) ℝ) (Q : Matrix (Fin (N - l)) (Fin (N - l)) ℝ)
     (S : Matrix (Fin (N - l)) (Fin m_v) ℝ) (R : Matrix (Fin m_v) (Fin m_v) ℝ)
@@ -238,10 +239,10 @@ theorem quadForm_robustGainLMI_eq {m m_v l N : ℕ} (u y : ℕ → Fin m → ℝ
 
 /-- Every state-space system `sys` with `IsLagUpperBound sys.A sys.C l` admits a difference-operator
 (`ARXCoefficients m l`) representation matching all zero-initial-state trajectories (`Koch22`,
-Lemma 3, `eq:difference_operator`). -/
+Lemma 3, Eq. (33), `sections/results.tex:259`). -/
 theorem exists_differenceOp_of_isLagUpperBound {n m l : ℕ} (sys : StateSpaceSystem n m)
     (hlag : IsLagUpperBound sys.A sys.C l) :
-    ∃ arx : ARXCoefficients m l, arx.D_coeff = sys.D ∧
+    ∃ arx : ARXCoefficients m l, arx.coeffD = sys.D ∧
       ∀ (u_z : ℕ → Fin m → ℝ) (k : ℕ),
         outputSeq sys 0 u_z k = arxOutputMap arx u_z (outputSeq sys 0 u_z) k := by
   obtain ⟨arx, _, hD, htraj⟩ :=
@@ -249,9 +250,9 @@ theorem exists_differenceOp_of_isLagUpperBound {n m l : ℕ} (sys : StateSpaceSy
   exact ⟨arx, hD, fun u_z k ↦ ((htraj (stateSeq sys 0 u_z) u_z (outputSeq sys 0 u_z)
     (stateSeq_zero sys 0 u_z) (stateSeq_succ sys 0 u_z) (outputSeq_apply sys 0 u_z)).2 k).2⟩
 
-/-- If `(u, y)` satisfies the noisy difference-operator equation (`eq:difference_operator_noise`)
-with noise matrix `V ∈ NoiseSet Q S R`, then `(arxToCtilde arx, arxToDtilde arx)` belongs to
-`ConsistentModelSet u y B_v Q S R`. -/
+/-- If `(u, y)` satisfies the noisy difference-operator equation (Eq. (34),
+`sections/results.tex:267`) with noise matrix `V ∈ NoiseSet Q S R`, then
+`(arxToCtilde arx, arxToDtilde arx)` belongs to `ConsistentModelSet u y B_v Q S R`. -/
 theorem arx_mem_consistentModelSet_of_noisy {m m_v l N : ℕ} (arx : ARXCoefficients m l)
     (u y : ℕ → Fin m → ℝ) (B_v : Matrix (Fin m) (Fin m_v) ℝ)
     {Q : Matrix (Fin (N - l)) (Fin (N - l)) ℝ} {S : Matrix (Fin (N - l)) (Fin m_v) ℝ}
@@ -261,7 +262,8 @@ theorem arx_mem_consistentModelSet_of_noisy {m m_v l N : ℕ} (arx : ARXCoeffici
     (arxToCtilde arx, arxToDtilde arx) ∈ ConsistentModelSet u y B_v Q S R := by
   rw [mem_consistentModelSet_iff]
   refine ⟨V, hV, Matrix.ext fun i j ↦ ?_⟩
-  rw [dataYXi_apply, congrFun (hNoisy j) i, ← arxToCtilde_mulVec_add arx u y (l + j.1)]; rfl
+  rw [dataYXi_apply, congrFun (hNoisy j) i, ← arxToCtilde_mulVec_add arx u y (l + j.1)]
+  simp [Matrix.add_apply, Matrix.mul_apply, Matrix.mulVec, dotProduct, dataXi_apply, dataUXi_apply]
 
 private lemma robust_telescope_le {m m_v l N : ℕ} (arx : ARXCoefficients m l)
     (u y : ℕ → Fin m → ℝ) (B_v : Matrix (Fin m) (Fin m_v) ℝ)
@@ -299,7 +301,7 @@ private lemma robust_telescope_le {m m_v l N : ℕ} (arx : ARXCoefficients m l)
   | zero =>
     have h0 : extendedStateVec u_z y_z l 0 = 0 := by
       ext (⟨i, c⟩ | ⟨i, c⟩) <;>
-        [change laggedSlice u_z l 0 i c = 0; change laggedSlice y_z l 0 i c = 0] <;>
+        [rw [extendedStateVec_inl]; rw [extendedStateVec_inr]] <;>
         · rw [laggedSlice_eq_zeroPadSeq, zeroPadSeq_of_neg _ (by omega)]; rfl
     simp only [Finset.range_zero, Finset.sum_empty, add_zero]
     dsimp only [ξ]; rw [h0, Matrix.mulVec_zero, dotProduct_zero]
@@ -396,9 +398,9 @@ private lemma robust_l2_supply_le {n m m_v l N : ℕ} (sys : StateSpaceSystem n 
     simpa only [Matrix.smul_mulVec, Matrix.one_mulVec, dotProduct_smul, smul_eq_mul] using
       robust_telescope_le arx u y B_v hDual hτ hLMI u_z y_z (hArx u_z) K)
 
-/-- **Theorem 3, Part 1** (`thm:Robust_LMIs`, truncated maximum gain): under Assumption 1 and
-invertibility of `primalNoiseBlock`, feasibility of `robustGainLMI` with `P ⪰ 0`, `τ_mult ≥ 0`,
-`Λ = -γ^2 I`, and `Ψ = I` yields `⨆ τ, maxGain (truncL2Op sys (τ + 1)) ≤ γ`. -/
+/-- **Theorem 3, Part 1** (`sections/results.tex:358-361`, truncated maximum gain): under
+Assumption 1 and invertibility of `primalNoiseBlock`, feasibility of `robustGainLMI` with `P ⪰ 0`,
+`τ_mult ≥ 0`, `Λ = -γ^2 I`, and `Ψ = I` yields `⨆ τ, maxGain (truncL2Op sys (τ + 1)) ≤ γ`. -/
 theorem robustMaxGain_truncL2Op_le {n m m_v l N : ℕ} (sys : StateSpaceSystem n m)
     (arx : ARXCoefficients m l) (hArx : ∀ (u_z : ℕ → Fin m → ℝ) (k : ℕ),
       outputSeq sys 0 u_z k = arxOutputMap arx u_z (outputSeq sys 0 u_z) k)
@@ -415,9 +417,9 @@ theorem robustMaxGain_truncL2Op_le {n m m_v l N : ℕ} (sys : StateSpaceSystem n
   linarith [robust_trunc_supply_le sys arx hArx u y B_v hQsymm S hRsymm hQneg hNoisy hUnit
     (-((γ : ℝ) ^ 2)) 1 hP hτ (by simpa using hLMI) K u_z]
 
-/-- **Theorem 3, Part 2** (`thm:Robust_LMIs`, truncated minimum gain): under Assumption 1 and
-invertibility of `primalNoiseBlock`, feasibility of `robustGainLMI` with `P ⪰ 0`, `τ_mult ≥ 0`,
-`Λ = ζ^2 I`, and `Ψ = -I` yields `ζ ≤ ⨅ τ, minGain (truncL2Op sys (τ + 1))`. -/
+/-- **Theorem 3, Part 2** (`sections/results.tex:358-361`, truncated minimum gain): under
+Assumption 1 and invertibility of `primalNoiseBlock`, feasibility of `robustGainLMI` with `P ⪰ 0`,
+`τ_mult ≥ 0`, `Λ = ζ^2 I`, and `Ψ = -I` yields `ζ ≤ ⨅ τ, minGain (truncL2Op sys (τ + 1))`. -/
 theorem robustMinGain_truncL2Op_ge {n m m_v l N : ℕ} (sys : StateSpaceSystem n m)
     (arx : ARXCoefficients m l) (hArx : ∀ (u_z : ℕ → Fin m → ℝ) (k : ℕ),
       outputSeq sys 0 u_z k = arxOutputMap arx u_z (outputSeq sys 0 u_z) k)
@@ -434,9 +436,9 @@ theorem robustMinGain_truncL2Op_ge {n m m_v l N : ℕ} (sys : StateSpaceSystem n
   linarith [robust_trunc_supply_le sys arx hArx u y B_v hQsymm S hRsymm hQneg hNoisy hUnit
     ((ζ : ℝ) ^ 2) (-1) hP hτ (by simpa using hLMI) K u_z]
 
-/-- **Theorem 3, Part 3** (`thm:Robust_LMIs`, $\ell_2$ maximum gain): dropping `P ⪰ 0` (`P = Pᵀ`),
-feasibility of `robustGainLMI` with `τ_mult ≥ 0`, `Λ = -γ^2 I`, and `Ψ = I` yields
-`maxGain (l2Op sys) ≤ γ`. -/
+/-- **Theorem 3, Part 3** (`sections/results.tex:358-361`, $\ell_2$ maximum gain): dropping
+`P ⪰ 0` (`P = Pᵀ`), feasibility of `robustGainLMI` with `τ_mult ≥ 0`, `Λ = -γ^2 I`, and `Ψ = I`
+yields `maxGain (l2Op sys) ≤ γ`. -/
 theorem robustMaxGain_l2Op_le {n m m_v l N : ℕ} (sys : StateSpaceSystem n m)
     (arx : ARXCoefficients m l) (hArx : ∀ (u_z : ℕ → Fin m → ℝ) (k : ℕ),
       outputSeq sys 0 u_z k = arxOutputMap arx u_z (outputSeq sys 0 u_z) k)
@@ -453,9 +455,10 @@ theorem robustMaxGain_l2Op_le {n m m_v l N : ℕ} (sys : StateSpaceSystem n m)
   linarith [robust_l2_supply_le sys arx hArx u y B_v hQsymm S hRsymm hQneg hNoisy hUnit
     (-((γ : ℝ) ^ 2)) 1 hτ (by simpa using hLMI) u_z hu hy]
 
-/-- **Theorem 3, Part 4 (repaired)** (`thm:Robust_LMIs`, $\ell_2$ minimum gain): dropping `P ⪰ 0`
-(`P = Pᵀ`), feasibility of `robustGainLMI` with `τ_mult ≥ 0`, `Λ = ζ^2 I`, and `Ψ = -I` yields
-`ζ ≤ minGain (l2Op sys)` (repairing the printed `T^τ` typo at `sections/results.tex` line 356). -/
+/-- **Theorem 3, Part 4 (repaired)** (`sections/results.tex:359`, $\ell_2$ minimum gain): dropping
+`P ⪰ 0` (`P = Pᵀ`), feasibility of `robustGainLMI` with `τ_mult ≥ 0`, `Λ = ζ^2 I`, and `Ψ = -I`
+yields `ζ ≤ minGain (l2Op sys)` (repairing the printed `T^τ` typo at `sections/results.tex:359`).
+-/
 theorem robustMinGain_l2Op_ge {n m m_v l N : ℕ} (sys : StateSpaceSystem n m)
     (arx : ARXCoefficients m l) (hArx : ∀ (u_z : ℕ → Fin m → ℝ) (k : ℕ),
       outputSeq sys 0 u_z k = arxOutputMap arx u_z (outputSeq sys 0 u_z) k)
@@ -473,8 +476,8 @@ theorem robustMinGain_l2Op_ge {n m m_v l N : ℕ} (sys : StateSpaceSystem n m)
     ((ζ : ℝ) ^ 2) (-1) hτ (by simpa using hLMI) u_z hu hy]
 
 private def shiftARX {m l : ℕ} (arx : ARXCoefficients m l) (α : ℝ) : ARXCoefficients m l where
-  A_coeff := arx.A_coeff; B_coeff := fun i ↦ arx.B_coeff i - α • arx.A_coeff i
-  D_coeff := arx.D_coeff - α • 1
+  coeffA := arx.coeffA; coeffB := fun i ↦ arx.coeffB i - α • arx.coeffA i
+  coeffD := arx.coeffD - α • 1
 
 private lemma arxOutputMap_shiftARX {m l : ℕ} (arx : ARXCoefficients m l) (α : ℝ)
     (u y : ℕ → Fin m → ℝ) (k : ℕ) :
@@ -489,10 +492,10 @@ private lemma arxOutputMap_shiftARX {m l : ℕ} (arx : ARXCoefficients m l) (α 
   rw [arxOutputMap_def, arxOutputMap_def]; dsimp [shiftARX]
   simp_rw [hlag, Matrix.sub_mulVec, Matrix.smul_mulVec, Matrix.one_mulVec, Matrix.mulVec_sub,
     Matrix.mulVec_smul]
-  rw [Finset.sum_congr rfl fun i _ ↦ show (arx.B_coeff i *ᵥ laggedSlice u l k i -
-      α • arx.A_coeff i *ᵥ laggedSlice u l k i) - (arx.A_coeff i *ᵥ laggedSlice y l k i -
-        α • arx.A_coeff i *ᵥ laggedSlice u l k i) =
-      arx.B_coeff i *ᵥ laggedSlice u l k i - arx.A_coeff i *ᵥ laggedSlice y l k i from by abel]
+  rw [Finset.sum_congr rfl fun i _ ↦ show (arx.coeffB i *ᵥ laggedSlice u l k i -
+      α • arx.coeffA i *ᵥ laggedSlice u l k i) - (arx.coeffA i *ᵥ laggedSlice y l k i -
+        α • arx.coeffA i *ᵥ laggedSlice u l k i) =
+      arx.coeffB i *ᵥ laggedSlice u l k i - arx.coeffA i *ᵥ laggedSlice y l k i from by abel]
   abel
 
 private lemma shiftARX_spec {n m m_v l N : ℕ} (sys : StateSpaceSystem n m)
@@ -510,7 +513,10 @@ private lemma shiftARX_spec {n m m_v l N : ℕ} (sys : StateSpaceSystem n m)
   obtain ⟨V, hV, hVeq⟩ := hNoisy
   have hout : ∀ (u_z : ℕ → Fin m → ℝ) (t : ℕ),
       outputSeq (sys.shiftOutput α) 0 u_z t = outputSeq sys 0 u_z t - α • u_z t := fun u_z t ↦ by
-    have hst : stateSeq (sys.shiftOutput α) 0 u_z t = stateSeq sys 0 u_z t := rfl
+    have hst : stateSeq (sys.shiftOutput α) 0 u_z t = stateSeq sys 0 u_z t := by
+      induction t with
+      | zero => simp [stateSeq_zero]
+      | succ k ih => simp [stateSeq_succ, ih]
     rw [outputSeq_apply, outputSeq_apply, hst, StateSpaceSystem.shiftOutput_C,
       StateSpaceSystem.shiftOutput_D, Matrix.sub_mulVec, Matrix.smul_mulVec, Matrix.one_mulVec]
     abel
@@ -542,8 +548,8 @@ theorem isUnit_primalNoiseBlock_sub_smul {m m_v l N : ℕ} (u y : ℕ → Fin m 
     have hXi : Matrix.fromBlocks (1 : Matrix (Fin l × Fin m) (Fin l × Fin m) ℝ) 0 ((-α) • 1) 1 *
         dataXi u y l N = dataXi u (fun k ↦ y k - α • u k) l N := by
       ext (p | p) j <;> simp [Matrix.fromBlocks, Matrix.mul_apply, Fintype.sum_sum_type,
-        Matrix.one_apply, extendedStateVec_l_add_inl, extendedStateVec_l_add_inr, sub_eq_add_neg,
-        add_comm]
+        Matrix.one_apply, dataXi_apply, extendedStateVec_l_add_inl, extendedStateVec_l_add_inr,
+        sub_eq_add_neg, add_comm]
     dsimp [rowOp]
     rw [Matrix.fromBlocks_multiply, fromBlocks_mul_fromRows, fromCols_mul_fromRows_eq, hXi]
     congr 1; · simp
@@ -558,11 +564,12 @@ theorem isUnit_primalNoiseBlock_sub_smul {m m_v l N : ℕ} (u y : ℕ → Fin m 
     simp [Matrix.mul_assoc, Matrix.transpose_mul]]
   exact (hT_unit.mul hUnit).mul (isUnit_transpose_of_isUnit hT_unit)
 
-/-- **Robust Truncated SRG Over-Approximation** (Section IV + Remark 1): `lim_{τ → ∞} SRG(T^{τ+1})`
-is contained in the intersection over `α : ℝ` of the robust data-driven LMI annuli computed from
-the shifted data `(u, fun k ↦ y k - α • u k)` with `P ⪰ 0`. -/
+/-- **Robust Truncated SRG Over-Approximation** (Section IV + Remark 2 at
+`sections/results.tex:245-247`): `lim_{τ → ∞} SRG(T^{τ+1})` is contained in the intersection over
+`α : ℝ` of the robust data-driven LMI annuli computed from the shifted data
+`(u, fun k ↦ y k - α • u k)` with `P ⪰ 0`. -/
 theorem setLimit_linearSRG_truncL2Op_subset_robust {n m m_v l N : ℕ} (sys : StateSpaceSystem n m)
-    (hm : 0 < m) (arx : ARXCoefficients m l) (hArx : ∀ (u_z : ℕ → Fin m → ℝ) (k : ℕ),
+    (arx : ARXCoefficients m l) (hArx : ∀ (u_z : ℕ → Fin m → ℝ) (k : ℕ),
       outputSeq sys 0 u_z k = arxOutputMap arx u_z (outputSeq sys 0 u_z) k)
     (u y : ℕ → Fin m → ℝ) (B_v : Matrix (Fin m) (Fin m_v) ℝ)
     {Q : Matrix (Fin (N - l)) (Fin (N - l)) ℝ} (hQsymm : Q.IsSymm)
@@ -580,7 +587,7 @@ theorem setLimit_linearSRG_truncL2Op_subset_robust {n m m_v l N : ℕ} (sys : St
           P.PosSemidef ∧ 0 ≤ τ_mult ∧
             (-robustGainLMI u (fun k ↦ y k - α • u k) B_v Q S R P
               (-((γ : ℝ) ^ 2) • 1) 1 τ_mult).PosSemidef), (γ : ℝ≥0∞)) := by
-  rw [setLimit_linearSRG_truncL2Op sys hm]; refine iInter_mono fun α ↦ ?_
+  rw [setLimit_linearSRG_truncL2Op sys]; refine iInter_mono fun α ↦ ?_
   simp_rw [← truncL2Op_shiftOutput sys _ α]
   obtain ⟨hArx_α, hNoisy_α⟩ := shiftARX_spec sys arx hArx u y B_v hNoisy α
   have hUnit_α := isUnit_primalNoiseBlock_sub_smul u y B_v Q S R α hUnit
@@ -590,11 +597,12 @@ theorem setLimit_linearSRG_truncL2Op_subset_robust {n m m_v l N : ℕ} (sys : St
     (le_iInf₂ fun γ hFeas ↦ robustMaxGain_truncL2Op_le (sys.shiftOutput α) (shiftARX arx α)
       hArx_α u (fun k ↦ y k - α • u k) B_v hQsymm S hRsymm hQneg hNoisy_α hUnit_α hFeas)
 
-/-- **Robust $\ell_2$ SRG Over-Approximation** (Section IV + Remark 1): `cl SRG(T)` is contained in
-the intersection over `α : ℝ` of the robust data-driven LMI annuli computed from the shifted data
-`(u, fun k ↦ y k - α • u k)` with symmetric `P`. -/
+/-- **Robust $\ell_2$ SRG Over-Approximation** (Section IV + Remark 2 at
+`sections/results.tex:245-247`): `cl SRG(T)` is contained in the intersection over `α : ℝ` of the
+robust data-driven LMI annuli computed from the shifted data `(u, fun k ↦ y k - α • u k)` with
+symmetric `P`. -/
 theorem closure_linearSRG_l2Op_subset_robust {n m m_v l N : ℕ} (sys : StateSpaceSystem n m)
-    (hm : 0 < m) (arx : ARXCoefficients m l) (hArx : ∀ (u_z : ℕ → Fin m → ℝ) (k : ℕ),
+    (arx : ARXCoefficients m l) (hArx : ∀ (u_z : ℕ → Fin m → ℝ) (k : ℕ),
       outputSeq sys 0 u_z k = arxOutputMap arx u_z (outputSeq sys 0 u_z) k)
     (u y : ℕ → Fin m → ℝ) (B_v : Matrix (Fin m) (Fin m_v) ℝ)
     {Q : Matrix (Fin (N - l)) (Fin (N - l)) ℝ} (hQsymm : Q.IsSymm)
@@ -612,7 +620,7 @@ theorem closure_linearSRG_l2Op_subset_robust {n m m_v l N : ℕ} (sys : StateSpa
           P.IsSymm ∧ 0 ≤ τ_mult ∧
             (-robustGainLMI u (fun k ↦ y k - α • u k) B_v Q S R P
               (-((γ : ℝ) ^ 2) • 1) 1 τ_mult).PosSemidef), (γ : ℝ≥0∞)) := by
-  rw [closure_linearSRG_l2Op sys hm]; refine iInter_mono fun α ↦ ?_
+  rw [closure_linearSRG_l2Op sys]; refine iInter_mono fun α ↦ ?_
   rw [← l2Op_shiftOutput sys α]
   obtain ⟨hArx_α, hNoisy_α⟩ := shiftARX_spec sys arx hArx u y B_v hNoisy α
   have hUnit_α := isUnit_primalNoiseBlock_sub_smul u y B_v Q S R α hUnit
@@ -669,8 +677,8 @@ private lemma cex_hIN1 {d : ℕ} (B_v R inner22 : Matrix (Fin 1) (Fin 1) ℝ)
   subst hQ hS hBv hR h22; rw [Matrix.fromBlocks_multiply, ← Matrix.fromBlocks_one]
   congr 1 <;> simp [smul_smul]
 
-/-- **Counterexample to printed Theorem 3 part 4** (`sections/results.tex` line 356,
-`arXiv:2603.05239v1`): there exist a minimal 1-state unit-delay system `sys : StateSpaceSystem 1 1`
+/-- **Counterexample to printed Theorem 3 part 4** (`sections/results.tex:359`,
+`arXiv:2603.05239v2`): there exist a minimal 1-state unit-delay system `sys : StateSpaceSystem 1 1`
 with lag `1`, difference-operator realization `arx`, trajectory `(u, y)` of length `N = 4`,
 symmetric noise parameters `(Q, S, R)` with `(-Q).PosDef`, invertible `primalNoiseBlock`,
 symmetric indefinite `P`, `τ_mult ≥ 0`, and `ζ = 1 / 2 > 0` satisfying all hypotheses of
@@ -694,7 +702,7 @@ theorem counterexample_robustMinGain_trunc_indefinite :
       (⨅ τ : ℕ, minGain (truncL2Op sys (τ + 1))) < (ζ : ℝ≥0∞) ∧
       minGain (l2Op sys) = 1 ∧ (ζ : ℝ≥0∞) ≤ minGain (l2Op sys) := by
   let sys : StateSpaceSystem 1 1 := { A := 0, B := 1, C := 1, D := 0 }
-  let arx : ARXCoefficients 1 1 := { A_coeff := fun _ ↦ 0, B_coeff := fun _ ↦ 1, D_coeff := 0 }
+  let arx : ARXCoefficients 1 1 := { coeffA := fun _ ↦ 0, coeffB := fun _ ↦ 1, coeffD := 0 }
   let u : ℕ → Fin 1 → ℝ := fun k _ ↦ if k = 0 ∨ k = 3 then 1 else 0
   let y : ℕ → Fin 1 → ℝ := outputSeq sys 0 u
   let B_v : Matrix (Fin 1) (Fin 1) ℝ := 1; let Q : Matrix (Fin (4 - 1)) (Fin (4 - 1)) ℝ := -1
@@ -743,11 +751,11 @@ theorem counterexample_robustMinGain_trunc_indefinite :
       (∀ j : Fin 3, Z (Sum.inr 0) j = if j = 2 then 1 else 0) ∧
       (∀ j : Fin 3, Y 0 j = if j = 0 then 1 else 0) :=
     ⟨fun j ↦ by
-      change extendedStateVec u y 1 (1 + j.1) (Sum.inl (0, 0)) = _
-      rw [extendedStateVec_l_add_inl]; fin_cases j <;> simp [u],
+      simp only [Z, Matrix.fromRows_apply_inl, dataXi_apply, extendedStateVec_l_add_inl]
+      fin_cases j <;> simp [u],
      fun j ↦ by
-      change extendedStateVec u y 1 (1 + j.1) (Sum.inr (0, 0)) = _
-      rw [extendedStateVec_l_add_inr]; fin_cases j <;> simp [hy_vals],
+      simp only [Z, Matrix.fromRows_apply_inl, dataXi_apply, extendedStateVec_l_add_inr]
+      fin_cases j <;> simp [hy_vals],
      fun j ↦ by fin_cases j <;> simp [Z, dataUXi_apply, u],
      fun j ↦ by fin_cases j <;> simp [Y, dataYXi_apply, hy_vals]⟩
   have hZZT : Z * Zᵀ = 1 := by
@@ -867,7 +875,8 @@ theorem counterexample_robustMinGain_trunc_indefinite :
     have h1 := minGain_le
       (show (u₀ : L2Seqℂ 1) ≠ 0 by rw [← norm_ne_zero_iff, hu₀]; exact one_ne_zero)
     rwa [hl2_isom u₀, hu₀, div_one, ENNReal.ofReal_one] at h1
-  refine ⟨sys, arx, u, y, B_v, Q, S, R, P, τ_mult, ζ, ⟨hCtrl, hObs⟩,
+  refine ⟨sys, arx, u, y, B_v, Q, S, R, P, τ_mult, ζ,
+    (StateSpaceSystem.isMinimal_iff sys).mpr ⟨hCtrl, hObs⟩,
     isLagUpperBound_stateDim (by decide) hObs, hArx, by simp [Q, Matrix.IsSymm],
     by simp [R, Matrix.IsSymm],
     by simpa [Q] using (Matrix.PosDef.one : (1 : Matrix (Fin (4 - 1)) (Fin (4 - 1)) ℝ).PosDef),

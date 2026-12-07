@@ -26,8 +26,8 @@ import Mathlib.MeasureTheory.Measure.CharacteristicFunction.Basic
 /-!
 # Bivariate and Lateral Laplace Transforms of the Explicit Symmetric Stationary Density
 
-This module completes Proposition `prop:ex` (`main.tex`,
-equations `\eqref{eq:lateral_laplace}` and `\eqref{eq:laplace_symmetric}`) by directly computing
+This module completes Proposition 3.7 (`arXiv:2604.27951v2`,
+Equations (17) and (18)) by directly computing
 the bivariate Laplace transform of `symmetricStationaryMeasure` ($\pi(u, v)\,du\,dv$) and the
 lateral Laplace transforms of `symmetricLateralMeasurePos` and `symmetricLateralMeasureNeg`
 ($\pi_\pm(u)\,du$), and proving that they match `symmetricClosedFormLaplace` and satisfy the
@@ -48,12 +48,12 @@ kernel functional equation.
 * `symmetricStationaryMeasure_satisfies_kernel_fe`: verification that the explicit density triple
   `(symmetricStationaryMeasure, symmetricLateralMeasurePos, symmetricLateralMeasureNeg)` satisfies
   the kernel functional equation.
-* `symmetric_bar_measure_unique`: Proposition `prop:ex` uniqueness showing that any stationary BAR
+* `symmetric_bar_measure_unique`: Proposition 3.7 uniqueness showing that any stationary BAR
   probability triple for $(\mu_1, \mu_2, r_-, r_+) = (0, -1, 1, -1)$ coincides with
   `(symmetricStationaryMeasure, symmetricLateralMeasurePos, symmetricLateralMeasureNeg)`.
 -/
 
-@[expose] public section
+public section
 
 noncomputable section
 
@@ -167,6 +167,16 @@ for $(\mu_1, \mu_2, r_-, r_+) = (0, -1, 1, -1)$ (`main.tex`, line 465). -/
 def symmetricLateralMeasureNeg : Measure ℝ :=
   (volume.restrict negAxis).withDensity (fun u ↦ ENNReal.ofReal (symmetricLateralDensity u))
 
+lemma symmetricLateralMeasurePos_def :
+    symmetricLateralMeasurePos =
+      (volume.restrict posAxis).withDensity
+        (fun u ↦ ENNReal.ofReal (symmetricLateralDensity u)) := by rfl
+
+lemma symmetricLateralMeasureNeg_def :
+    symmetricLateralMeasureNeg =
+      (volume.restrict negAxis).withDensity
+        (fun u ↦ ENNReal.ofReal (symmetricLateralDensity u)) := by rfl
+
 private lemma symmetricLateralDensity_nonneg (u : ℝ) : 0 ≤ symmetricLateralDensity u := by
   rw [symmetricLateralDensity_def]
   split_ifs
@@ -216,7 +226,7 @@ instance instIsFiniteMeasureSymmetricLateralMeasureNeg :
 
 /-- Exact lateral Laplace transform $\phi_+(x) = \frac{1}{2\sqrt{1 - x}}$ of
 `symmetricLateralMeasurePos` for $\mathrm{Re}(x) < 1$
-(`main.tex`, eq. `\eqref{eq:lateral_laplace}`). -/
+(`arXiv:2604.27951v2`, Equation (17)). -/
 theorem symmetricLateralMeasurePos_laplace {x : ℂ} (hx : x.re < 1) :
     lateralLaplacePos symmetricLateralMeasurePos x = 1 / (2 * Complex.sqrt (1 - x)) := by
   let U : Set ℂ := {z : ℂ | z.re < 1}
@@ -366,7 +376,7 @@ theorem symmetricLateralMeasurePos_laplace {x : ℂ} (hx : x.re < 1) :
 
 /-- Exact lateral Laplace transform $\phi_-(x) = \frac{1}{2\sqrt{1 + x}}$ of
 `symmetricLateralMeasureNeg` for $\mathrm{Re}(x) > -1$
-(`main.tex`, eq. `\eqref{eq:lateral_laplace}`). -/
+(`arXiv:2604.27951v2`, Equation (17)). -/
 theorem symmetricLateralMeasureNeg_laplace {x : ℂ} (hx : -1 < x.re) :
     lateralLaplaceNeg symmetricLateralMeasureNeg x = 1 / (2 * Complex.sqrt (1 + x)) := by
   have hmeas_w : Measurable (fun u : ℝ ↦ ENNReal.ofReal (symmetricLateralDensity u)) :=
@@ -921,7 +931,7 @@ private lemma integrable_norm_mul_exp_symmetricDensity {r y : ℝ} (hr : r < 1) 
   rw [h_lint_eq, ← hasFiniteIntegral_iff_ofReal h_pos_target]
   exact h_polar_int.2
 
-/-- Proposition `prop:ex` (`main.tex`, equation `\eqref{eq:laplace_symmetric}`): the bivariate
+/-- Proposition 3.7 (`arXiv:2604.27951v2`, Equation (18)): the bivariate
 Laplace transform of the explicit stationary probability measure `symmetricStationaryMeasure`
 along the imaginary slice $x = it$ ($t \in \mathbb{R}$, $\mathrm{Re}(y) \le 0$) equals
 `symmetricClosedFormLaplace (Complex.I * t) y`. -/
@@ -1174,7 +1184,8 @@ theorem symmetricStationaryMeasure_bivariateLaplace (t : ℝ) {y : ℂ} (hy : y.
               (Complex.I * (t : ℂ) * (p.1 : ℂ))
           convert ((Complex.hasDerivAt_exp _).comp z hd1) using 1
           rfl)
-      · exact h_hd.2.differentiableAt.differentiableWithinAt
+      · simp_rw [bivariateLaplace_def]
+        exact h_hd.2.differentiableAt.differentiableWithinAt
       · filter_upwards [symmetricStationaryMeasure_ae_upperHalfPlane2D] with p (hp : 0 ≤ p.2) z hz
         rw [Metric.mem_ball, Complex.dist_eq] at hz
         have hre_diff : z.re - y₀.re ≤ ‖z - y₀‖ := by
@@ -1231,7 +1242,7 @@ theorem symmetricStationaryMeasure_bivariateLaplace (t : ℝ) {y : ℂ} (hy : y.
   have hlhs_tendsto : Tendsto
       (fun n : ℕ ↦ bivariateLaplace symmetricStationaryMeasure (Complex.I * t) (yn n))
       atTop (𝓝 (bivariateLaplace symmetricStationaryMeasure (Complex.I * t) y)) := by
-    rw [bivariateLaplace_def]
+    simp_rw [bivariateLaplace_def]
     refine tendsto_integral_filter_of_dominated_convergence (fun _ ↦ (1 : ℝ))
       (Eventually.of_forall fun n ↦
         (by fun_prop : Continuous fun p : ℝ × ℝ ↦
@@ -1298,7 +1309,7 @@ theorem symmetricLateralMeasureNeg_ae_negAxis :
   filter_upwards [ae_restrict_mem measurableSet_Iic] with u hu _
   exact hu
 
-/-- Proposition `prop:ex` (`main.tex`, lines 448--455): any stationary Basic Adjoint Relationship
+/-- Proposition 3.7 (`main.tex`, lines 453--457): any stationary Basic Adjoint Relationship
 probability triple $(\boldsymbol{\pi}, \boldsymbol{\pi}_+, \boldsymbol{\pi}_-)$ supported on
 $(\mathbb{H}_+, \mathbb{R}_+, \mathbb{R}_-)$ for the symmetric parameters
 $(\mu_1, \mu_2, r_-, r_+) = (0, -1, 1, -1)$ coincides with the explicit density measures

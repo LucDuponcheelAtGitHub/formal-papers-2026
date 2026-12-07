@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Maciej Tadej, Ricardo Martinez-Garcia,
    Michael Hecht, "Extinction and persistence criteria in non-local Klausmeier model of
-   vegetation dynamics on flat landscapes", arXiv:2601.06681 (v1),
+   vegetation dynamics on flat landscapes", arXiv:2601.06681 (v2),
    https://arxiv.org/abs/2601.06681. Original paper copyright (c) 2026 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -37,10 +37,10 @@ import TauCeti.Analysis.Semigroups.Generator.OrbitDerivative
 import TauCeti.Analysis.Semigroups.Resolvent.Basic
 
 /-!
-# Global Extinction Below the Critical Biomass Threshold (`arXiv:2601.06681v1`)
+# Global Extinction Below the Critical Biomass Threshold (`arXiv:2601.06681v2`)
 
 This module formalizes the global vegetation extinction criterion in Section 4.1 of Tadej,
-Martinez-Garcia, and Hecht (`arXiv:2601.06681v1`), proved under standard Lean axioms:
+Martinez-Garcia, and Hecht (`arXiv:2601.06681v2`), proved under standard Lean axioms:
 
 - **Desert equilibrium**: `W₀ := waterProfile hΩ.isC11Domain hd_w A 0` is invariant under
   `waterDuhamel` (`waterDuhamel_waterProfile_zero`, `isMildKlausmeierSolution_desert`).

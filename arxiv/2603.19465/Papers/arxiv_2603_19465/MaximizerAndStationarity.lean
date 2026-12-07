@@ -2,7 +2,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Keith Rush,
    "Global Convergence of Multiplicative Updates for the Matrix Mechanism:
-   A Collaborative Proof with Gemini 3", arXiv:2603.19465 (v1),
+   A Collaborative Proof with Gemini 3", arXiv:2603.19465 (v2),
    https://arxiv.org/abs/2603.19465. Original paper copyright (c) 2026 the
    author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties
@@ -33,7 +33,7 @@ global maximizer of `potentialJ` on both `ℝ_+^ι` and `ℝ_{++}^ι` (Lemma 3),
 first-order stationarity equivalence between fixed points of `phiMap` and the unique global
 maximizer from Sections 1, 2.1, and 2.3 of Keith Rush, *"Global
 Convergence of Multiplicative Updates for the Matrix Mechanism: A Collaborative Proof with Gemini
-3"* (`arXiv:2603.19465v1`).
+3"* (`arXiv:2603.19465v2`).
 
 ## Source correspondence
 

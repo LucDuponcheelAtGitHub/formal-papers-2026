@@ -2,7 +2,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Takara Sakai, Riki Kawase, "Coarse
    Preference Reporting in the Bottleneck Model: Approximate Strategyproofness and Efficiency",
-   arXiv:2606.17400, https://arxiv.org/abs/2606.17400v1. Original paper copyright (c) 2026 the
+   arXiv:2606.17400v1, https://arxiv.org/abs/2606.17400v1. Original paper copyright (c) 2026 the
    author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided
    without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
    Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
@@ -19,7 +19,7 @@ import Mathlib.Topology.Order.Compact
 
 This module formalizes Section 7.2 (`subsec:role_of_tolling`, `eq:cost_NP`, `eq:eps_NP_def`,
 `prop:NP_lower_bound`, `eq:eps_NP_bound`) and Appendix B.7 (`app:proof_NP_lower_bound`) of
-`arXiv:2606.17400`:
+`arXiv:2606.17400v1`:
 - The no-toll strategyproofness parameter $\varepsilon^{*,\mathrm{NT}}(\Delta)$
   (`SlotGrid.noTollEpsParam`, `eq:eps_NP_def`), its nonnegativity
   (`SlotGrid.noTollEpsParam_nonneg`), and its pointwise domination over every misreporting gain
@@ -52,7 +52,7 @@ This module formalizes Section 7.2 (`subsec:role_of_tolling`, `eq:cost_NP`, `eq:
 
 ## Source correspondence
 
-- `arXiv:2606.17400`, Section 7.2 (`subsec:role_of_tolling`, `eq:cost_NP`, `eq:eps_NP_def`,
+- `arXiv:2606.17400v1`, Section 7.2 (`subsec:role_of_tolling`, `eq:cost_NP`, `eq:eps_NP_def`,
   `prop:NP_lower_bound`, `eq:eps_NP_bound`) and Appendix B.7 (`app:proof_NP_lower_bound`,
   `paper.tex:3302-3386`).
 
@@ -65,7 +65,7 @@ namespace Papers.arxiv_2606_17400
 
 open Set MeasureTheory Filter
 
-@[expose] public section
+public section
 
 /-! ### Private Helper Lemmas -/
 
@@ -149,40 +149,87 @@ private lemma contOptStart_mem_support_window {T : ℝ} (d : DemandDensity T)
     (c : ScheduleDelayCost T) :
     contOptStart d c ∈ Icc (d.thetaMin - T) d.thetaMax := by
   have hle : d.thetaMin ≤ d.thetaMax := le_of_lt d.thetaMin_lt_thetaMax
+  have hnu_int : (∫ θ in d.thetaMin..d.thetaMax, d.nu θ) = d.totalMass := by
+    rw [d.binding_capacity, d.totalMass_eq]
   refine ⟨?_, ?_⟩
   · by_contra hlt
     push Not at hlt
-    have hneg : profileStartFoc d c.toScheduleCostBase id (d.thetaMin - T) ≤ 0 := by
-      rw [profileStartFoc_eq, ← neg_nonneg, ← intervalIntegral.integral_neg]
-      refine intervalIntegral.integral_nonneg hle fun θ hθ ↦ ?_
-      have hdev : 0 ≤ θ - ((d.thetaMin - T) + d.cumArrivalOffset θ) := by
-        linarith [hθ.1, d.cumArrivalOffset_le_T θ]
-      have hfp : 0 ≤ c.profileDeriv (θ - ((d.thetaMin - T) + d.cumArrivalOffset θ)) := by
-        simpa [c.profileDeriv_zero] using c.monotone_profileDeriv hdev
-      have hprod : d.nu θ * (-c.profileDeriv (θ - ((d.thetaMin - T) + d.cumArrivalOffset θ))) ≤ 0 :=
-        mul_nonpos_of_nonneg_of_nonpos (d.nu_nonneg θ) (neg_nonpos.mpr hfp)
-      dsimp only [id]
-      linarith
-    have hbnd := (profileStartFoc_sub_bounds d c continuousOn_id (le_of_lt hlt)).1
-    rw [contOptStart_foc] at hbnd
-    have hpos : 0 < d.totalMass * c.ddotMin * (d.thetaMin - T - contOptStart d c) :=
-      mul_pos (mul_pos d.totalMass_pos c.ddotMin_pos) (by linarith)
-    linarith
+    set a := contOptStart d c
+    have hδ : 0 < c.profileDeriv (d.thetaMin - T - a) :=
+      c.profileDeriv_pos_of_pos d.T_pos (by linarith)
+    have hint_foc : IntervalIntegrable
+        (fun θ ↦ d.nu θ * (-c.profileDeriv (θ - (a + d.cumArrivalOffset θ))))
+        volume d.thetaMin d.thetaMax := by
+      rw [intervalIntegrable_iff_integrableOn_Ioc_of_le hle]
+      have hcont : Continuous
+          (fun θ ↦ -c.profileDeriv (θ - (a + d.cumArrivalOffset θ))) :=
+        (c.continuous_profileDeriv.comp
+          (continuous_id.sub (continuous_const.add d.continuous_cumArrivalOffset))).neg
+      obtain ⟨M, hM⟩ := isCompact_Icc.exists_bound_of_continuousOn
+        (s := Icc d.thetaMin d.thetaMax) hcont.continuousOn
+      refine ((d.integrable_nu.const_mul M).integrableOn).mono'
+        (d.integrable_nu.aestronglyMeasurable.restrict.mul hcont.aestronglyMeasurable.restrict) ?_
+      filter_upwards [ae_restrict_mem measurableSet_Ioc] with θ hθ
+      have hMθ := hM θ (Ioc_subset_Icc_self hθ)
+      rw [Real.norm_eq_abs] at hMθ ⊢
+      rw [abs_mul, abs_of_nonneg (d.nu_nonneg θ), mul_comm]
+      exact mul_le_mul_of_nonneg_right hMθ (d.nu_nonneg θ)
+    have hle_neg : profileStartFoc d c.toScheduleCostBase id a ≤
+        -(d.totalMass * c.profileDeriv (d.thetaMin - T - a)) := by
+      rw [profileStartFoc_eq]
+      calc (∫ θ in d.thetaMin..d.thetaMax,
+              d.nu θ * (-c.profileDeriv (θ - (a + d.cumArrivalOffset θ))))
+          ≤ ∫ θ in d.thetaMin..d.thetaMax,
+              d.nu θ * (-c.profileDeriv (d.thetaMin - T - a)) := by
+            refine intervalIntegral.integral_mono_on hle hint_foc
+              ((d.intervalIntegrable_nu _ _).mul_const _) fun θ hθ ↦ ?_
+            refine mul_le_mul_of_nonneg_left ?_ (d.nu_nonneg θ)
+            exact neg_le_neg (c.monotone_profileDeriv
+              (by linarith [hθ.1, d.cumArrivalOffset_le_T θ]))
+        _ = -(d.totalMass * c.profileDeriv (d.thetaMin - T - a)) := by
+            rw [intervalIntegral.integral_mul_const, hnu_int]; ring
+    have hneg_lt : -(d.totalMass * c.profileDeriv (d.thetaMin - T - a)) < 0 :=
+      neg_lt_zero.mpr (mul_pos d.totalMass_pos hδ)
+    linarith [contOptStart_foc d c]
   · by_contra hgt
     push Not at hgt
-    have hpos_max : 0 ≤ profileStartFoc d c.toScheduleCostBase id d.thetaMax := by
+    set a := contOptStart d c
+    have hδ : 0 < -c.profileDeriv (d.thetaMax - a) :=
+      neg_pos.mpr (c.profileDeriv_neg_of_neg d.T_pos (by linarith))
+    have hint_foc : IntervalIntegrable
+        (fun θ ↦ d.nu θ * (-c.profileDeriv (θ - (a + d.cumArrivalOffset θ))))
+        volume d.thetaMin d.thetaMax := by
+      rw [intervalIntegrable_iff_integrableOn_Ioc_of_le hle]
+      have hcont : Continuous
+          (fun θ ↦ -c.profileDeriv (θ - (a + d.cumArrivalOffset θ))) :=
+        (c.continuous_profileDeriv.comp
+          (continuous_id.sub (continuous_const.add d.continuous_cumArrivalOffset))).neg
+      obtain ⟨M, hM⟩ := isCompact_Icc.exists_bound_of_continuousOn
+        (s := Icc d.thetaMin d.thetaMax) hcont.continuousOn
+      refine ((d.integrable_nu.const_mul M).integrableOn).mono'
+        (d.integrable_nu.aestronglyMeasurable.restrict.mul hcont.aestronglyMeasurable.restrict) ?_
+      filter_upwards [ae_restrict_mem measurableSet_Ioc] with θ hθ
+      have hMθ := hM θ (Ioc_subset_Icc_self hθ)
+      rw [Real.norm_eq_abs] at hMθ ⊢
+      rw [abs_mul, abs_of_nonneg (d.nu_nonneg θ), mul_comm]
+      exact mul_le_mul_of_nonneg_right hMθ (d.nu_nonneg θ)
+    have hge_pos : d.totalMass * (-c.profileDeriv (d.thetaMax - a)) ≤
+        profileStartFoc d c.toScheduleCostBase id a := by
       rw [profileStartFoc_eq]
-      refine intervalIntegral.integral_nonneg hle fun θ hθ ↦ ?_
-      have hdev : θ - (d.thetaMax + d.cumArrivalOffset θ) ≤ 0 := by
-        linarith [hθ.2, d.cumArrivalOffset_nonneg θ]
-      have hfp : c.profileDeriv (θ - (d.thetaMax + d.cumArrivalOffset θ)) ≤ 0 := by
-        simpa [c.profileDeriv_zero] using c.monotone_profileDeriv hdev
-      exact mul_nonneg (d.nu_nonneg θ) (neg_nonneg.mpr hfp)
-    have hbnd := (profileStartFoc_sub_bounds d c continuousOn_id (le_of_lt hgt)).1
-    rw [contOptStart_foc] at hbnd
-    have hpos : 0 < d.totalMass * c.ddotMin * (contOptStart d c - d.thetaMax) :=
-      mul_pos (mul_pos d.totalMass_pos c.ddotMin_pos) (by linarith)
-    linarith
+      calc d.totalMass * (-c.profileDeriv (d.thetaMax - a))
+          = ∫ θ in d.thetaMin..d.thetaMax,
+              d.nu θ * (-c.profileDeriv (d.thetaMax - a)) := by
+            rw [intervalIntegral.integral_mul_const, hnu_int]
+        _ ≤ ∫ θ in d.thetaMin..d.thetaMax,
+              d.nu θ * (-c.profileDeriv (θ - (a + d.cumArrivalOffset θ))) := by
+            refine intervalIntegral.integral_mono_on hle
+              ((d.intervalIntegrable_nu _ _).mul_const _) hint_foc fun θ hθ ↦ ?_
+            refine mul_le_mul_of_nonneg_left ?_ (d.nu_nonneg θ)
+            exact neg_le_neg (c.monotone_profileDeriv
+              (by linarith [hθ.2, d.cumArrivalOffset_nonneg θ]))
+    have hpos : 0 < d.totalMass * (-c.profileDeriv (d.thetaMax - a)) :=
+      mul_pos d.totalMass_pos hδ
+    linarith [contOptStart_foc d c]
 
 private lemma exists_nonzero_delay_in_active_window {T : ℝ} (d : DemandDensity T)
     (c : ScheduleDelayCost T) (hcong : d.mu < d.peakRate) :
@@ -323,7 +370,7 @@ namespace SlotGrid
 supremum of the nonnegative misreporting gain $C^{\mathrm{NT}}_\Delta(r_\Delta(\theta); \theta) -
 C^{\mathrm{NT}}_\Delta(s_j; \theta)$ over all true preferred arrival times $\theta \in
 [\theta^-, \theta^+]$ and admissible slot reports $j < M$. -/
-noncomputable def noTollEpsParam {T : ℝ} (g : SlotGrid T) (d : DemandDensity T)
+@[expose] noncomputable def noTollEpsParam {T : ℝ} (g : SlotGrid T) (d : DemandDensity T)
     (c : ScheduleCostBase) (t₀ : ℝ) : ℝ :=
   sSup {v : ℝ | ∃ θ ∈ Icc d.thetaMin d.thetaMax, ∃ j < g.M,
     v = max 0 (g.noTollCost d c t₀ (g.roundIdx θ).1 θ - g.noTollCost d c t₀ j θ)}
@@ -399,28 +446,33 @@ private theorem noTollEpsParam_lower_bound_of_near_start {T : ℝ} (d : DemandDe
   set D := t₀ + d.cumArrivalOffset θ₀ - θ₀
   set tTarget := t₀ + d.cumArrivalOffset θ₀
   set ρ := d.peakRate / d.mu
+  have hdmax_pos : 0 < c.ddotMax := c.ddotMax_pos d.T_pos
   have hρ_pos : 0 < ρ := div_pos d.peakRate_pos d.mu_pos
   have hD_abs_pos : 0 < |D| := abs_pos.mpr hD
+  have hnegD_mem : -D ∈ Icc (-T) T := by
+    have hF0 : 0 ≤ d.cumArrivalOffset θ₀ := d.cumArrivalOffset_nonneg θ₀
+    have hFT : d.cumArrivalOffset θ₀ ≤ T := d.cumArrivalOffset_le_T θ₀
+    exact ⟨by dsimp [D]; linarith [hθ₀_act.1, hFT], by dsimp [D]; linarith [hθ₀_act.2, hF0]⟩
   have hf_pos : 0 < c.profile (-D) := by
-    have hlow := c.profile_lower_quad (-D)
+    have hlow := c.profile_lower_quad (le_of_lt d.T_pos) hnegD_mem
     have hsq : 0 < (-D) ^ 2 := sq_pos_of_ne_zero (neg_ne_zero.mpr hD)
     have : 0 < c.ddotMin / 2 * (-D) ^ 2 := mul_pos (half_pos c.ddotMin_pos) hsq
     linarith
-  set K₁ := 4 * c.ddotMax * |D| * (1 / 2 + ρ)
+  obtain ⟨δc, hδc_pos, hδc⟩ := Metric.continuous_iff.mp c.continuous_profile (-D)
+    (c.profile (-D) / 4) (by linarith)
   set K₂ := 2 * c.ddotMax * (1 / 2 + ρ) ^ 2
-  have hK₁_pos : 0 < K₁ := by
-    have := c.ddotMax_pos; positivity
-  have hK₂_pos : 0 < K₂ := by
-    have := c.ddotMax_pos; positivity
-  set Δ₀ := min 1 (min (c.profile (-D) / K₁) (c.profile (-D) / K₂))
-  have hΔ₀_pos : 0 < Δ₀ :=
-    lt_min zero_lt_one (lt_min (div_pos hf_pos hK₁_pos) (div_pos hf_pos hK₂_pos))
+  have hK₂_pos : 0 < K₂ := by positivity
+  set Δ₀ := min 1 (min (δc / (2 * (1 / 2 + ρ))) (min (T / (1 / 2 + ρ)) (c.profile (-D) / K₂)))
+  have hΔ₀_pos : 0 < Δ₀ := lt_min zero_lt_one (lt_min (div_pos hδc_pos (by linarith))
+    (lt_min (div_pos d.T_pos (by linarith)) (div_pos hf_pos hK₂_pos)))
   refine ⟨Δ₀, hΔ₀_pos, fun g t₁ hδ ht₁ ↦ ?_⟩
   have hδ1 : g.delta ≤ 1 := le_trans hδ (min_le_left _ _)
-  have hδK₁ : g.delta ≤ c.profile (-D) / K₁ :=
+  have hδc_bd : g.delta ≤ δc / (2 * (1 / 2 + ρ)) :=
     le_trans hδ (le_trans (min_le_right _ _) (min_le_left _ _))
+  have hδT_bd : g.delta ≤ T / (1 / 2 + ρ) :=
+    le_trans hδ (le_trans (min_le_right _ _) (le_trans (min_le_right _ _) (min_le_left _ _)))
   have hδK₂ : g.delta ≤ c.profile (-D) / K₂ :=
-    le_trans hδ (le_trans (min_le_right _ _) (min_le_right _ _))
+    le_trans hδ (le_trans (min_le_right _ _) (le_trans (min_le_right _ _) (min_le_right _ _)))
   -- Step 1: lower bound on truthful no-toll cost for slot i = roundIdx θ₀
   set i := (g.roundIdx θ₀).1
   have hθ₀_0T : θ₀ ∈ Icc 0 T :=
@@ -456,29 +508,18 @@ private theorem noTollEpsParam_lower_bound_of_near_start {T : ℝ} (d : DemandDe
         _ ≤ |t₁ - t₀| + |(t - t₁) - d.cumArrivalOffset θ₀| := abs_add_le _ _
         _ ≤ g.delta / 2 + ρ * g.delta := add_le_add ht₁ hdist_F
         _ = (1 / 2 + ρ) * g.delta := by ring
-    have htay := (c.profile_taylor_bounds (-D) (θ₀ - t)).1
-    have hdiff : (θ₀ - t) - (-D) = tTarget - t := by dsimp [D, tTarget]; ring
-    rw [hdiff] at htay
-    have hquad_nn : 0 ≤ c.ddotMin / 2 * (tTarget - t) ^ 2 :=
-      mul_nonneg (div_nonneg (le_of_lt c.ddotMin_pos) (by norm_num)) (sq_nonneg _)
-    have hlin : |c.profileDeriv (-D) * (tTarget - t)| ≤ (K₁ / 4) * g.delta := by
-      have hfp : |c.profileDeriv (-D)| ≤ c.ddotMax * |D| := by
-        simpa [abs_neg] using c.abs_profileDeriv_le_ddotMax (-D)
-      rw [abs_mul, abs_sub_comm]
-      calc |c.profileDeriv (-D)| * |t - tTarget|
-          ≤ (c.ddotMax * |D|) * ((1 / 2 + ρ) * g.delta) :=
-            mul_le_mul hfp hdist_t (abs_nonneg _)
-              (mul_nonneg (le_of_lt c.ddotMax_pos) (abs_nonneg _))
-        _ = (K₁ / 4) * g.delta := by dsimp [K₁]; ring
-    have hK₁_mul : (K₁ / 4) * g.delta ≤ c.profile (-D) / 4 := by
-      have := mul_le_mul_of_nonneg_left hδK₁ (by positivity : (0 : ℝ) ≤ K₁ / 4)
-      have heq : (K₁ / 4) * (c.profile (-D) / K₁) = c.profile (-D) / 4 := by
-        field_simp [ne_of_gt hK₁_pos]
+    have hdist_c : dist (θ₀ - t) (-D) < δc := by
+      rw [Real.dist_eq, show (θ₀ - t) - (-D) = -(t - tTarget) by dsimp [D, tTarget]; ring,
+        abs_neg]
+      have hmul := mul_le_mul_of_nonneg_left hδc_bd (by linarith : (0 : ℝ) ≤ 1 / 2 + ρ)
+      have heq : (1 / 2 + ρ) * (δc / (2 * (1 / 2 + ρ))) = δc / 2 := by
+        have hne : (1 / 2 + ρ) ≠ 0 := by linarith
+        field_simp [hne]
       linarith
-    have hneg_lin : -((K₁ / 4) * g.delta) ≤ c.profileDeriv (-D) * (tTarget - t) := by
-      linarith [neg_abs_le (c.profileDeriv (-D) * (tTarget - t))]
+    have hnear := hδc (θ₀ - t) hdist_c
+    rw [Real.dist_eq, abs_lt] at hnear
     rw [c.cost_def]
-    linarith
+    linarith [hnear.1]
   -- Step 2: upper bound on near-optimal misreport slot j covering clamped θ₀
   set tNear := max t₁ (min (t₁ + T) θ₀)
   have htNear_mem : tNear ∈ Icc t₁ (t₁ + T) :=
@@ -510,6 +551,14 @@ private theorem noTollEpsParam_lower_bound_of_near_start {T : ℝ} (d : DemandDe
         _ ≤ |t - tNear| + |tNear - θ₀| := abs_add_le _ _
         _ ≤ ρ * g.delta + g.delta / 2 := add_le_add ht_near_d htNear_dist
         _ = (1 / 2 + ρ) * g.delta := by ring
+    have hθ₀_t_mem : θ₀ - t ∈ Icc (-T) T := by
+      have h1 : (1 / 2 + ρ) * g.delta ≤ T := by
+        have hmul := mul_le_mul_of_nonneg_left hδT_bd (by linarith : (0 : ℝ) ≤ 1 / 2 + ρ)
+        have heq : (1 / 2 + ρ) * (T / (1 / 2 + ρ)) = T := by
+          have hne : (1 / 2 + ρ) ≠ 0 := by linarith
+          field_simp [hne]
+        linarith
+      exact abs_le.mp (le_trans ht_θ₀ h1)
     have hsq : (θ₀ - t) ^ 2 ≤ ((1 / 2 + ρ) * g.delta) ^ 2 := by
       rw [← sq_abs (θ₀ - t)]
       exact pow_le_pow_left₀ (abs_nonneg _) ht_θ₀ 2
@@ -523,9 +572,10 @@ private theorem noTollEpsParam_lower_bound_of_near_start {T : ℝ} (d : DemandDe
         field_simp [ne_of_gt hK₂_pos]
       linarith
     rw [c.cost_def]
-    calc c.profile (θ₀ - t) ≤ c.ddotMax / 2 * (θ₀ - t) ^ 2 := c.profile_upper_quad (θ₀ - t)
+    calc c.profile (θ₀ - t) ≤ c.ddotMax / 2 * (θ₀ - t) ^ 2 :=
+          c.profile_upper_quad (le_of_lt d.T_pos) hθ₀_t_mem
       _ ≤ c.ddotMax / 2 * ((1 / 2 + ρ) * g.delta) ^ 2 :=
-          mul_le_mul_of_nonneg_left hsq (div_nonneg (le_of_lt c.ddotMax_pos) (by norm_num))
+          mul_le_mul_of_nonneg_left hsq (div_nonneg (le_of_lt hdmax_pos) (by norm_num))
       _ = (K₂ / 4) * g.delta ^ 2 := by dsimp [K₂]; ring
       _ ≤ c.profile (-D) / 4 := hK₂_mul
   have hgain := g.le_noTollEpsParam d c.toScheduleCostBase t₁ hθ₀_supp hjM
@@ -566,7 +616,10 @@ theorem noTollEpsParam_lower_bound_of_peakRate_gt_mu {T : ℝ} (d : DemandDensit
   obtain ⟨θ₀, hθ₀_supp, hθ₀_act, hne⟩ := exists_nonzero_delay_in_active_window d c hcong
   set c₀ := c.cost θ₀ (contOptStart d c + d.cumArrivalOffset θ₀) / 2
   have hc₀_pos : 0 < c₀ := by
-    have hlow := c.profile_lower_quad (θ₀ - (contOptStart d c + d.cumArrivalOffset θ₀))
+    have hmem : θ₀ - (contOptStart d c + d.cumArrivalOffset θ₀) ∈ Icc (-T) T :=
+      ⟨by linarith [hθ₀_act.1, d.cumArrivalOffset_le_T θ₀],
+       by linarith [hθ₀_act.2, d.cumArrivalOffset_nonneg θ₀]⟩
+    have hlow := c.profile_lower_quad (le_of_lt d.T_pos) hmem
     have hne' : θ₀ - (contOptStart d c + d.cumArrivalOffset θ₀) ≠ 0 :=
       sub_ne_zero.mpr hne.symm
     have hsq : 0 < (θ₀ - (contOptStart d c + d.cumArrivalOffset θ₀)) ^ 2 := sq_pos_of_ne_zero hne'

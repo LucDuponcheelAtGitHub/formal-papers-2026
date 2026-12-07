@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Miao Lu, Yuxuan Han, Han Zhong, Zhengyuan
    Zhou, Jose Blanchet, "Robust Assortment Optimization from Observational Data",
-   arXiv:2602.10696 (v1), https://arxiv.org/abs/2602.10696. Original paper copyright (c) 2026
+   arXiv:2602.10696 (v3), https://arxiv.org/abs/2602.10696. Original paper copyright (c) 2026
    the author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/),
    provided without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
    Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
@@ -20,7 +20,7 @@ public import Mathlib.Probability.ProbabilityMassFunction.Constructions
 This module defines the multinomial logit (MNL) choice model, expected revenue, KL-divergence
 distributionally robust expected revenue, and the constant and varying robust set size models
 (Examples 1 and 2) from Lu, Han, Zhong, Zhou, and Blanchet,
-*Robust Assortment Optimization from Observational Data* (`arXiv:2602.10696v1`), stated on
+*Robust Assortment Optimization from Observational Data* (`arXiv:2602.10696v3`), stated on
 canonical `Mathlib` probability and information-theory carriers (`PMF`, `InformationTheory.klDiv`).
 
 ## Main declarations

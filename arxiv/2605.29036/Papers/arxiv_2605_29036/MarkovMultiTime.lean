@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Jules Pitcho, "On the existence of
-   Markovian measures on continuous paths", arXiv:2605.29036v4 (v4),
+   Markovian measures on continuous paths", arXiv:2605.29036v2 (v4),
    https://arxiv.org/abs/2605.29036. Original paper copyright (c) 2026 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -21,7 +21,7 @@ import Mathlib.Probability.Kernel.Composition.MeasureComp
 
 Formalization of Sections 5.2, 5.3, and 5.4 (`\label{lem_bilinearity}`, and
 `\label{subsec_markov_several_time}`) of Jules Pitcho,
-*On the existence of Markovian measures on continuous paths* (`arXiv:2605.29036v4`):
+*On the existence of Markovian measures on continuous paths* (`arXiv:2605.29036v2`):
 left and right bilinearity of `tensorAt` with respect to kernel integration, associativity of
 `tensorAt` along three consecutive intervals, commutativity of single-time Markovianisation
 operators `M_{t₁}` and `M_{t₂}`, permutation invariance of `markovOpList`, and the multi-time
@@ -41,7 +41,7 @@ Markovianisation operator `markovOpFinset` (`M_F`) over finite sets of times `F 
 
 ## Source correspondence
 
-Source: `markov_measure_v4.tex` (`arXiv:2605.29036v4`),
+Source: `markov_measure_v4.tex` (`arXiv:2605.29036v2`),
 Sections 5.2, 5.3, and `\label{subsec_markov_several_time}` (5.4).
 
 ## Formalization Notes

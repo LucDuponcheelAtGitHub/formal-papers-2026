@@ -2,7 +2,7 @@ module
 /- Source paper attribution (adapted work):
 Adapted (AI-generated Lean 4 formalization) from: Peter Harremoës,
 "An Information Theoretic Proof of the Radon-Nikodym Theorem",
-arXiv:2601.09308 (v1), https://arxiv.org/abs/2601.09308.
+arXiv:2601.09308 (v2), https://arxiv.org/abs/2601.09308.
 Original paper copyright (c) 2026 the author(s), licensed under CC BY 4.0
 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
 (see https://creativecommons.org/licenses/by/4.0/legalcode).
@@ -22,7 +22,7 @@ import PaperLib.Order.Lattice.ForbiddenSublattice
 
 Formalization of the first half of Section III ("Information divergences", `RadonArXiv.tex`
 lines 373–447) of Peter Harremoës, *An Information Theoretic Proof of the Radon-Nikodym Theorem*
-(`arXiv:2601.09308v1`).
+(`arXiv:2601.09308v2`).
 
 We formalize:
 1. **Extended scalar divergence and finite distributive lattice divergence** (`RadonArXiv.tex`
@@ -64,7 +64,7 @@ We formalize:
 
 ## Source correspondence
 
-* `RadonArXiv.tex` (`arXiv:2601.09308v1`, Section III,
+* `RadonArXiv.tex` (`arXiv:2601.09308v2`, Section III,
   lines 373–447):
   - Lines 375–388: `ennrealScalarKLDiv`, `IsExtendedValuation`, `irredIncrement`,
     `finDistribLatticeKLDiv`.
@@ -76,7 +76,7 @@ We formalize:
 
 ## Formalization notes
 
-* `RadonArXiv.tex` lines 389–394 and 409–447 (`arXiv:2601.09308v1`, Proposition 7 and
+* `RadonArXiv.tex` lines 389–394 and 409–447 (`arXiv:2601.09308v2`, Proposition 7 and
   Proposition 9): the statements assume arbitrary $[0, \infty]$-valued valuations without
   requiring $\mu(\top) < \infty$ and $\nu(\top) < \infty$. Under extended-real subtraction
   $\infty - \infty = 0$, on $\{0, 1\}^2$ with $\mu(0,0) = \nu(0,0) = 0$,
@@ -85,7 +85,7 @@ We formalize:
   $(0,0) \lessdot (0,1) \lessdot (1,1)$ and $D(\mu \Vert \nu)$ equal $1 - \ln 2 > 0$
   (`exists_boolProd_chainKLDiv_ne_of_top`). Both propositions hold with $\mu(\top) \ne \top$
   and $\nu(\top) \ne \top$.
-* `RadonArXiv.tex` line 435 (`arXiv:2601.09308v1`, proof of Proposition 9): asserts
+* `RadonArXiv.tex` line 435 (`arXiv:2601.09308v2`, proof of Proposition 9): asserts
   $a_{k+1} \vee b_{k+1} = a_{n+1}$ ($= \top$), which can fail in non-modular lattices of rank
   $\ge 3$; the proof holds unconditionally using $a_{k+1} \vee b_n = \top$ and
   $b_{k+1} \vee a_m = \top$, and is witnessed positively on the five-element non-distributive

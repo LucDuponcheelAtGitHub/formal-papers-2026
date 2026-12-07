@@ -59,7 +59,7 @@ linearization bounds of `arXiv:2604.22055v1`.
 ## Source correspondence
 
 - `Journal_of_Computational_and_Graphical_Statistics_template.tex`
-  (`arXiv:2604.22055v1`), `\label{eq:appro}`.
+  (`arXiv:2604.22055v1`), Theorem 4.3(i)–(ii).
 
 ## Formalization Notes
 

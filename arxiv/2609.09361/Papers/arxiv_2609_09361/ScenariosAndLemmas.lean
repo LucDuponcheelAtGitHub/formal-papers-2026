@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Binh Nguyen, Shuangqing Wei, Truong X.
-   Nghiem, "Communication-efficient ADMM over Hierarchical Networks", arXiv:2609.09361 (v1),
+   Nghiem, "Communication-efficient ADMM over Hierarchical Networks", arXiv:2609.09361 (v2),
    https://arxiv.org/abs/2609.09361. Original paper copyright (c) 2026 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -30,7 +30,7 @@ Formalizes full-column-rank matrix coercivity, Scenarios 1–3 (Section 4 `\ref{
 existence and uniqueness of solutions under Scenario 2, forward-pass generalized first-order
 conditions (`\eqref{thm:prf_KKTyk1}`–`\eqref{thm:prf_KKTyk3}`), and Appendix Lemmas
 `\ref{lem:convex}`, `\ref{lem:strong_convexity}`, and `\ref{lem:convex_lip}` from
-`arXiv:2609.09361v1`.
+`arXiv:2609.09361v2`.
 
 ## Main declarations
 
@@ -54,7 +54,7 @@ conditions (`\eqref{thm:prf_KKTyk1}`–`\eqref{thm:prf_KKTyk3}`), and Appendix L
 ## Source correspondence
 
 Corresponds to `main.tex` and `appendix.tex`
-(`arXiv:2609.09361v1`):
+(`arXiv:2609.09361v2`):
 - Section `\ref{sec:convergence}` (`\ref{scn:convex_rank}`, `\ref{scn:str_convex}`) and Section 4.2
   (`main.tex:719-729`, `\ref{ass:Lipschitz}`): `IsScenario1`, `IsScenario2`, `IsScenario3`.
 - Appendix `\ref{apdx:thm1_prf}` (`\ref{lem:convex}`,

@@ -51,7 +51,7 @@ example from Section 3 of *Version-Robust Methods for Identifying Minimal Suffic
 
 ## Source correspondence
 
-Source file: `Cavalcante-Patriota.tex` (`arXiv:2603.10288v1`).
+Source file: `Cavalcante-Patriota.tex` (`arXiv:2603.10288v2`).
 
 - Example 4.1 (`\label{ex:4.1}`): `SymmetricDensity`, `symmetricSampleModel`, `absOrderStats`,
   `isSufficientStat_absOrderStats`, `isMinimalSufficientStat_absOrderStats`.

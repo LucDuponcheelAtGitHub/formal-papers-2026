@@ -12,6 +12,7 @@ module
 
 public import Papers.arxiv_2610_22189.FrictionDissipation
 
+import Mathlib.Analysis.Calculus.Deriv.MeanValue
 import Mathlib.Analysis.Calculus.Deriv.Pow
 import Mathlib.Analysis.SpecialFunctions.ExpDeriv
 import Mathlib.Analysis.SpecialFunctions.Log.Basic
@@ -104,12 +105,12 @@ theorem constCf2_pos {μ₂ : ℝ → ℝ} (hμ₂_cont : ContinuousOn μ₂ (Ic
   exact (mul_pos (div_pos (by linarith [R.hk₀_pos 0 h0]) (R.qfRate_pos h0))
     (lt_of_lt_of_le zero_lt_one (le_max_right _ _))).trans_le (le_csSup hbdd ⟨0, h0, rfl⟩)
 
-/-- **Sharp `(1 + ε_gain)` exponential fading-memory comparison bound** for `0 < R.ε`:
-for every `ε_gain > 0` and velocity bound `vBar`, there exists `κf > 0` (depending only on
-`R, μ₁, μ₂, vBar, ε_gain`) such that for every `δ ∈ (0, κf]`, along any fibre ODE solution with
-`|v z s| ≤ vBar` on `[0, 1] × [0, T]`, `exp (δ * t) * |X z t (.inl ())|` is bounded by
+/-- **Unbounded sharp `(1 + ε_gain)` exponential fading-memory comparison bound** for `0 < R.ε`:
+for every `ε_gain > 0`, there exists `κf > 0` (depending only on `R, μ₁, μ₂, ε_gain`, with no
+velocity bound `vBar`) such that for every `δ ∈ (0, κf]`, along any fibre ODE solution,
+`exp (δ * t) * |X z t (.inl ())|` is bounded by
 `(1 + ε_gain) * constCf1 * exp (δ * t) + (1 + ε_gain) * constCf2 * sup_{z', s ≤ t} exp(δ s) |v|`. -/
-theorem lemma_friction_sharp_fading_memory_of_eps_pos {μ₁ μ₂ : ℝ → ℝ} {vBar εGain : ℝ}
+theorem lemma_friction_sharp_fading_memory_of_eps_pos_global {μ₁ μ₂ : ℝ → ℝ} {εGain : ℝ}
     (hε_pos : 0 < R.ε) (hεGain : 0 < εGain)
     (hμ₁_cont : ContinuousOn μ₁ (Icc 0 1)) (hμ₂_cont : ContinuousOn μ₂ (Icc 0 1))
     (hμ₁_nonneg : ∀ z ∈ Icc (0 : ℝ) 1, 0 ≤ μ₁ z)
@@ -119,7 +120,6 @@ theorem lemma_friction_sharp_fading_memory_of_eps_pos {μ₁ μ₂ : ℝ → ℝ
       ∀ {X : ℝ → ℝ → FrBDIdx n₁ n₂ → ℝ} {v : ℝ → ℝ → ℝ} {T : ℝ},
         (∀ k, ContinuousOn (fun z ↦ X z 0 k) (Icc 0 1)) →
         ContinuousOn (Function.uncurry v) (Icc 0 1 ×ˢ Icc 0 T) →
-        (∀ z ∈ Icc (0 : ℝ) 1, ∀ s ∈ Icc (0 : ℝ) T, |v z s| ≤ vBar) →
         R.IsFrBDODESolution X v T →
         ∀ z ∈ Icc (0 : ℝ) 1, ∀ t ∈ Icc (0 : ℝ) T,
           Real.exp (δ * t) * |X z t (.inl ())| ≤
@@ -131,15 +131,15 @@ theorem lemma_friction_sharp_fading_memory_of_eps_pos {μ₁ μ₂ : ℝ → ℝ
   obtain ⟨z_q, hz_q, hq_min⟩ := isCompact_Icc.exists_isMinOn hne R.continuousOn_qfRate
   obtain ⟨z_m, _, hm_max⟩ := isCompact_Icc.exists_isMaxOn hne (hμ₁_cont.add
     ((hμ₂_cont.sup (continuousOn_const (c := (0 : ℝ)))).mul
-      (continuousOn_const (c := regAbs R.ε vBar))))
+      (continuousOn_const (c := Real.sqrt R.ε))))
   set qMin := R.qfRate z_q
-  set μMax := max (μ₁ z_m + max (μ₂ z_m) 0 * regAbs R.ε vBar) R.μMin
+  set μMax := max (μ₁ z_m + max (μ₂ z_m) 0 * Real.sqrt R.ε) R.μMin
   have hqMin : 0 < qMin := R.qfRate_pos hz_q
   have hμMax : 0 < μMax := R.hμMin_pos.trans_le (le_max_right _ _)
   set cMin := min (Real.sqrt R.ε / μMax) 1
   have hcMin : 0 < cMin := lt_min (by positivity) one_pos
   set κf := εGain / (2 * (1 + εGain)) * (qMin * cMin)
-  refine ⟨κf, by positivity, fun {δ} hδ {X v T} hX₀_cont hv_cont hv_bdd hode z hz t ht ↦ ?_⟩
+  refine ⟨κf, by positivity, fun {δ} hδ {X v T} hX₀_cont hv_cont hode z hz t ht ↦ ?_⟩
   have hsub_t : Icc (0 : ℝ) t ⊆ Icc 0 T := Icc_subset_Icc_right ht.2
   have hqf_z : 0 < R.qfRate z := R.qfRate_pos hz
   have hk₀_z : 0 < R.k₀ z := R.hk₀_pos z hz
@@ -240,15 +240,36 @@ theorem lemma_friction_sharp_fading_memory_of_eps_pos {μ₁ μ₂ : ℝ → ℝ
             R.lyapunovV (X z s) z =
           1 / (1 + εGain) * (min (R.gRate (v z s) z) 1 * R.qfRate z * R.lyapunovV (X z s) z)
           by ring]
-      have hreg_v : regAbs R.ε (v z s) ≤ regAbs R.ε vBar := Real.sqrt_le_sqrt <| by
-        have := pow_le_pow_left₀ (abs_nonneg (v z s)) (hv_bdd z hz s (hsub_t hst)) 2
-        rw [sq_abs] at this; linarith
-      have hg_ge : Real.sqrt R.ε / μMax ≤ R.gRate (v z s) z :=
-        (div_le_div_of_nonneg_right (Real.sqrt_le_sqrt (by nlinarith [sq_nonneg (v z s)]))
-          hμMax.le).trans (div_le_div_of_nonneg_left (regAbs_nonneg R.ε _) (R.hμ_pos _ hz)
-          (((hgrowth (v z s) z hz).trans (add_le_add_right ((mul_le_mul_of_nonneg_right
-            (le_max_left _ _) (regAbs_nonneg R.ε _)).trans (mul_le_mul_of_nonneg_left hreg_v
-            (le_max_right _ _))) _)).trans ((hm_max hz).trans (le_max_left _ _))))
+      have hg_ge : Real.sqrt R.ε / μMax ≤ R.gRate (v z s) z := by
+        set r₀ := Real.sqrt R.ε
+        set r := regAbs R.ε (v z s)
+        set a := μ₁ z
+        set b := max (μ₂ z) 0
+        have hr₀_pos : 0 < r₀ := Real.sqrt_pos.mpr hε_pos
+        have hr₀_le : r₀ ≤ r := Real.sqrt_le_sqrt (by nlinarith [sq_nonneg (v z s)])
+        have ha_nn : 0 ≤ a := hμ₁_nonneg z hz
+        have hb_nn : 0 ≤ b := le_max_right _ _
+        have hreg0 : regAbs R.ε 0 = r₀ := by
+          change Real.sqrt (0 ^ 2 + R.ε) = r₀
+          rw [sq, zero_mul, zero_add]
+        have hab0_ge_min : R.μMin ≤ a + b * r₀ := by
+          have h0 := (R.hμ_ge 0 z hz).trans (hgrowth 0 z hz)
+          rw [hreg0] at h0
+          linarith [mul_le_mul_of_nonneg_right (le_max_left (μ₂ z) 0) hr₀_pos.le]
+        have hab0_pos : 0 < a + b * r₀ := R.hμMin_pos.trans_le hab0_ge_min
+        have hab0_le_max : a + b * r₀ ≤ μMax := (hm_max hz).trans (le_max_left _ _)
+        have hμ_le_abr : R.μ (v z s) z ≤ a + b * r :=
+          (hgrowth (v z s) z hz).trans (add_le_add le_rfl
+            (mul_le_mul_of_nonneg_right (le_max_left (μ₂ z) 0) (regAbs_nonneg R.ε (v z s))))
+        have habr_pos : 0 < a + b * r := (R.hμ_pos _ hz).trans_le hμ_le_abr
+        have h1 : r₀ / μMax ≤ r₀ / (a + b * r₀) :=
+          div_le_div_of_nonneg_left hr₀_pos.le hab0_pos hab0_le_max
+        have h2 : r₀ / (a + b * r₀) ≤ r / (a + b * r) := by
+          rw [div_le_div_iff₀ hab0_pos habr_pos]
+          nlinarith [mul_le_mul_of_nonneg_right hr₀_le ha_nn]
+        have h3 : r / (a + b * r) ≤ R.gRate (v z s) z :=
+          div_le_div_of_nonneg_left (regAbs_nonneg R.ε _) (R.hμ_pos _ hz) hμ_le_abr
+        exact h1.trans (h2.trans h3)
       have hrate_s : qMin * cMin ≤ min (R.gRate (v z s) z) 1 * R.qfRate z :=
         (mul_comm qMin cMin).le.trans (mul_le_mul (min_le_min_right 1 hg_ge)
           (hq_min hz) hqMin.le (hcMin.le.trans (min_le_min_right 1 hg_ge)))
@@ -375,6 +396,33 @@ theorem lemma_friction_sharp_fading_memory_of_eps_pos {μ₁ μ₂ : ℝ → ℝ
           (mul_le_mul_of_nonneg_right
             (mul_le_mul_of_nonneg_left hCf2_z (by positivity)) hVδ0)
 
+/-- **Sharp `(1 + ε_gain)` exponential fading-memory comparison bound** for `0 < R.ε`
+(bounded-velocity form; direct corollary of
+`lemma_friction_sharp_fading_memory_of_eps_pos_global`). -/
+theorem lemma_friction_sharp_fading_memory_of_eps_pos {μ₁ μ₂ : ℝ → ℝ} {vBar εGain : ℝ}
+    (hε_pos : 0 < R.ε) (hεGain : 0 < εGain)
+    (hμ₁_cont : ContinuousOn μ₁ (Icc 0 1)) (hμ₂_cont : ContinuousOn μ₂ (Icc 0 1))
+    (hμ₁_nonneg : ∀ z ∈ Icc (0 : ℝ) 1, 0 ≤ μ₁ z)
+    (hgrowth : ∀ val, ∀ z ∈ Icc (0 : ℝ) 1, R.μ val z ≤ μ₁ z + μ₂ z * regAbs R.ε val) :
+    ∃ κf > 0,
+      ∀ {δ : ℝ}, δ ∈ Ioc (0 : ℝ) κf →
+      ∀ {X : ℝ → ℝ → FrBDIdx n₁ n₂ → ℝ} {v : ℝ → ℝ → ℝ} {T : ℝ},
+        (∀ k, ContinuousOn (fun z ↦ X z 0 k) (Icc 0 1)) →
+        ContinuousOn (Function.uncurry v) (Icc 0 1 ×ˢ Icc 0 T) →
+        (∀ z ∈ Icc (0 : ℝ) 1, ∀ s ∈ Icc (0 : ℝ) T, |v z s| ≤ vBar) →
+        R.IsFrBDODESolution X v T →
+        ∀ z ∈ Icc (0 : ℝ) 1, ∀ t ∈ Icc (0 : ℝ) T,
+          Real.exp (δ * t) * |X z t (.inl ())| ≤
+            (1 + εGain) * R.constCf1 μ₁ μ₂ (fun ζ ↦ X ζ 0) * Real.exp (δ * t) +
+              (1 + εGain) * R.constCf2 μ₂ *
+                sSup ((fun p : ℝ × ℝ ↦ Real.exp (δ * p.2) * |v p.1 p.2|) ''
+                  (Icc (0 : ℝ) 1 ×ˢ Icc 0 t)) := by
+  obtain ⟨κf, hκf, hmain⟩ :=
+    R.lemma_friction_sharp_fading_memory_of_eps_pos_global hε_pos hεGain hμ₁_cont hμ₂_cont
+      hμ₁_nonneg hgrowth
+  exact ⟨κf, hκf, fun {δ} hδ {X} {v} {T} hX0 hv _ hode z hz t ht ↦
+    hmain hδ hX0 hv hode z hz t ht⟩
+
 end KelvinVoigtRheology
 
 /-! ### 4. Counterexample to exponential fading memory when `ε = 0` -/
@@ -409,7 +457,15 @@ def epsZeroRheology : KelvinVoigtRheology 0 0 where
 @[simp]
 theorem epsZeroRheology_eps : epsZeroRheology.ε = 0 := by rfl
 
-/-- `epsZeroRheology` satisfies the linear friction-growth bound  with
+/-- Stiffness parameter of `epsZeroRheology` equals `1` everywhere. -/
+@[simp]
+theorem epsZeroRheology_k₀ (z : ℝ) : epsZeroRheology.k₀ z = 1 := by rfl
+
+/-- Friction coefficient of `epsZeroRheology` equals `1 + |v|`. -/
+@[simp]
+theorem epsZeroRheology_μ (v z : ℝ) : epsZeroRheology.μ v z = 1 + |v| := by rfl
+
+/-- `epsZeroRheology` satisfies the linear friction-growth bound with
 `μ₁ = 1` and `μ₂ = 1` (with equality, since `regAbs 0 val = |val|`). -/
 theorem epsZeroRheology_growth (val : ℝ) {z : ℝ} (_hz : z ∈ Icc (0 : ℝ) 1) :
     epsZeroRheology.μ val z ≤ (1 : ℝ) + (1 : ℝ) * regAbs epsZeroRheology.ε val := by
@@ -495,7 +551,7 @@ theorem epsZeroRheology_constCf2 : epsZeroRheology.constCf2 (fun _ ↦ 1) = 1 :=
   rw [himg, csSup_singleton]
 
 /-- **Counterexample refuting exponential fading memory when `ε = 0`**
-(, , `manuscript.tex:1801–1808,1826–1832`):
+(`manuscript.tex:1801–1808,1826–1832`):
 on `epsZeroRheology` (`ε = 0`, `μ(v, z) = 1 + |v| ≤ 1 + 1 · |v|_0`), for **every** decay exponent
 `δ > 0` and **every** gain margin `εGain > 0`, there exist `T > 1`, a continuous compactly
 supported velocity pulse `v` vanishing for `t ≥ 1`, and a classical fibre ODE solution `X` with

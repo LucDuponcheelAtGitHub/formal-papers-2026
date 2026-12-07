@@ -19,7 +19,7 @@ import Mathlib.Analysis.Real.Pi.Bounds
 # Counterexamples for Truncation-Set Clipping and Gradient-Sampler Errata
 
 Genuine-carrier counterexamples demonstrating the remaining compiled statement and proof
-discrepancies in `arXiv:2602.12534v1` (`main.tex`), satisfying all standing assumptions:
+discrepancies in `arXiv:2602.12534v2` (`main.tex`), satisfying all standing assumptions:
 
 1. `counterexample_inner_wStar_mean_sub_obsMean_gt`: refutes the intermediate step
    $|\langle w^\star, \hat{\mu} - \mu \rangle| \le \Lambda / \alpha$ at `main.tex` L2001--2002

@@ -12,13 +12,14 @@ module
 -/
 
 public import Mathlib.Algebra.BigOperators.Group.Finset.Basic
-public import Mathlib.Algebra.Order.BigOperators.Group.Finset
 public import Mathlib.Data.Fin.VecNotation
 public import Mathlib.Data.Finset.Max
 public import Mathlib.Data.Finset.Powerset
+public import Mathlib.Data.Fintype.Fin
 public import Mathlib.Data.List.Chain
 public import Mathlib.Data.List.Nodup
 
+import Mathlib.Algebra.Order.BigOperators.Group.Finset
 import Mathlib.Tactic.Linarith
 
 /-!
@@ -47,13 +48,13 @@ characterization, and the 5-item, 2-color running example.
 
 ## Source correspondence
 
-- `\label{sec:intro}` (`manuscript.tex`, lines 99–256): core problem definitions and notation.
-- `\label{eq:colorcons}`, `\label{eq:feas}` (`manuscript.tex`, lines 122–134):
+- Section 1 (`manuscript.tex`, lines 99–256): core problem definitions and notation.
+- Eq. (1.1)–(1.2) (`manuscript.tex`, lines 122–134):
   `ColoredKnapsack.isColorFeasible_iff_forall_colorCount` and
   `ColoredKnapsack.isColorFeasible_iff_exists_alternating_list`.
-- `\label{eq:ColKP}` (`manuscript.tex`, lines 136–142): `ColoredKnapsack.opt`,
+- Eq. (1.3) (`manuscript.tex`, lines 136–142): `ColoredKnapsack.opt`,
   `ColoredKnapsack.IsOptimal`, and `ColoredKnapsack.IsCriticalColor.unique`.
-- `\label{ex:running}` (`manuscript.tex`, lines 145–249): `runningExample`,
+- Example 1.1 (`manuscript.tex`, lines 145–249): `runningExample`,
   `runningExample_kp_not_colorFeasible`, and `runningExample_isOptimal_star`.
 
 ## Formalization Notes
@@ -61,7 +62,7 @@ characterization, and the 5-item, 2-color running example.
 None.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2609_17713
 
@@ -92,7 +93,7 @@ variable {n m : ℕ} (I : ColoredKnapsack n m)
 
 /-- Replace the profit vector of a `ColoredKnapsack` instance while preserving capacity, weights,
 and colors. -/
-def withProfit (p' : Fin n → ℤ) : ColoredKnapsack n m where
+@[expose] def withProfit (p' : Fin n → ℤ) : ColoredKnapsack n m where
   capacity := I.capacity
   weight := I.weight
   profit := p'
@@ -113,7 +114,7 @@ theorem withProfit_profit (p' : Fin n → ℤ) : (I.withProfit p').profit = p' :
 theorem withProfit_color (p' : Fin n → ℤ) : (I.withProfit p').color = I.color := rfl
 
 /-- Total weight $w(S) = \sum_{i \in S} w_i$ of a subset $S$ of items. -/
-def totalWeight (S : Finset (Fin n)) : ℤ :=
+@[expose] def totalWeight (S : Finset (Fin n)) : ℤ :=
   ∑ i ∈ S, I.weight i
 
 theorem totalWeight_def (S : Finset (Fin n)) :
@@ -147,7 +148,7 @@ theorem totalWeight_erase {S : Finset (Fin n)} {i : Fin n} (hi : i ∈ S) :
   linarith
 
 /-- Total profit $p(S) = \sum_{i \in S} p_i$ of a subset $S$ of items. -/
-def totalProfit (S : Finset (Fin n)) : ℤ :=
+@[expose] def totalProfit (S : Finset (Fin n)) : ℤ :=
   ∑ i ∈ S, I.profit i
 
 theorem totalProfit_def (S : Finset (Fin n)) :
@@ -179,7 +180,7 @@ theorem totalProfit_erase {S : Finset (Fin n)} {i : Fin n} (hi : i ∈ S) :
   linarith
 
 /-- Color class $\mathcal{I}_c = \{i \in \mathcal{I} : \kappa_i = c\}$ of all items of color $c$. -/
-def colorClass (c : Fin m) : Finset (Fin n) :=
+@[expose] def colorClass (c : Fin m) : Finset (Fin n) :=
   Finset.univ.filter fun i ↦ I.color i = c
 
 theorem mem_colorClass_iff {c : Fin m} {i : Fin n} :
@@ -187,7 +188,7 @@ theorem mem_colorClass_iff {c : Fin m} {i : Fin n} :
   simp [colorClass]
 
 /-- Number $k_c(S) = |S \cap \mathcal{I}_c|$ of items of color $c$ in $S$. -/
-def colorCount (S : Finset (Fin n)) (c : Fin m) : ℕ :=
+@[expose] def colorCount (S : Finset (Fin n)) (c : Fin m) : ℕ :=
   (S ∩ I.colorClass c).card
 
 theorem colorCount_def (S : Finset (Fin n)) (c : Fin m) :
@@ -250,7 +251,7 @@ theorem colorCount_erase_of_ne {S : Finset (Fin n)} {i : Fin n} {c : Fin m}
   rw [Finset.erase_eq_of_notMem hi]
 
 /-- Maximum color multiplicity $d(S) = \max \{k_c(S) : c \in \mathcal{C}\}$ in $S$. -/
-def maxColorCount (S : Finset (Fin n)) : ℕ :=
+@[expose] def maxColorCount (S : Finset (Fin n)) : ℕ :=
   Finset.univ.sup fun c ↦ I.colorCount S c
 
 theorem maxColorCount_def (S : Finset (Fin n)) :
@@ -277,7 +278,7 @@ theorem exists_colorCount_eq_maxColorCount_of_nonempty {S : Finset (Fin n)} (hS 
   exact ⟨c, hc.symm⟩
 
 /-- A color $c \in \mathcal{C}$ is *dominant* in $S$ if $k_c(S) = d(S)$. -/
-def IsDominantColor (S : Finset (Fin n)) (c : Fin m) : Prop :=
+@[expose] def IsDominantColor (S : Finset (Fin n)) (c : Fin m) : Prop :=
   I.colorCount S c = I.maxColorCount S
 
 theorem isDominantColor_iff {S : Finset (Fin n)} {c : Fin m} :
@@ -301,7 +302,7 @@ theorem two_mul_maxColorCount_le_iff {S : Finset (Fin n)} {k : ℕ} :
       exact h c
 
 /-- A subset $S \subseteq \mathcal{I}$ is *color-feasible* if $2 d(S) \le |S| + 1$. -/
-def IsColorFeasible (S : Finset (Fin n)) : Prop :=
+@[expose] def IsColorFeasible (S : Finset (Fin n)) : Prop :=
   2 * I.maxColorCount S ≤ S.card + 1
 
 instance instDecidableIsColorFeasible (S : Finset (Fin n)) :
@@ -331,8 +332,11 @@ theorem isColorFeasible_iff_forall_colorCount (S : Finset (Fin n)) :
       omega
 
 /-- A list of items has no two consecutive items of the same color. -/
-def IsAlternatingList (L : List (Fin n)) : Prop :=
+@[expose] def IsAlternatingList (L : List (Fin n)) : Prop :=
   L.IsChain fun i j ↦ I.color i ≠ I.color j
+
+theorem isAlternatingList_iff {L : List (Fin n)} :
+    I.IsAlternatingList L ↔ L.IsChain fun i j ↦ I.color i ≠ I.color j := Iff.rfl
 
 private theorem count_color_le_of_isAlternatingList :
     ∀ (L : List (Fin n)) (c : Fin m), I.IsAlternatingList L →
@@ -517,7 +521,7 @@ theorem isColorFeasible_iff_exists_alternating_list (S : Finset (Fin n)) :
 
 /-- A subset $S \subseteq \mathcal{I}$ is *feasible* for $\mathrm{ColKP}$ if $w(S) \le b$ and
 $2 d(S) \le |S| + 1$. -/
-def IsFeasible (S : Finset (Fin n)) : Prop :=
+@[expose] def IsFeasible (S : Finset (Fin n)) : Prop :=
   I.totalWeight S ≤ I.capacity ∧ I.IsColorFeasible S
 
 instance instDecidableIsFeasible (S : Finset (Fin n)) : Decidable (I.IsFeasible S) :=
@@ -527,7 +531,7 @@ theorem isFeasible_iff {S : Finset (Fin n)} :
     I.IsFeasible S ↔ I.totalWeight S ≤ I.capacity ∧ I.IsColorFeasible S := Iff.rfl
 
 /-- A dominant color $c$ is *critical* for $S$ if $k_c(S) = |S \setminus \mathcal{I}_c| + 1$. -/
-def IsCriticalColor (S : Finset (Fin n)) (c : Fin m) : Prop :=
+@[expose] def IsCriticalColor (S : Finset (Fin n)) (c : Fin m) : Prop :=
   I.IsDominantColor S c ∧ I.colorCount S c = (S \ I.colorClass c).card + 1
 
 theorem isCriticalColor_iff {S : Finset (Fin n)} {c : Fin m} :
@@ -556,7 +560,7 @@ theorem IsCriticalColor.unique {S : Finset (Fin n)} {c₁ c₂ : Fin m}
   omega
 
 /-- The non-empty finite collection of feasible $\mathrm{ColKP}$ subsets. -/
-def feasibleSubsets : Finset (Finset (Fin n)) :=
+@[expose] def feasibleSubsets : Finset (Finset (Fin n)) :=
   (Finset.univ : Finset (Fin n)).powerset.filter I.IsFeasible
 
 theorem mem_feasibleSubsets_iff {S : Finset (Fin n)} :
@@ -574,7 +578,7 @@ theorem feasibleSubsets_nonempty : I.feasibleSubsets.Nonempty :=
 
 /-- Optimal objective value $\mathrm{OPT} = \max \{p(S) : S \subseteq \mathcal{I},\; w(S) \le b,\;
 2 d(S) \le |S| + 1\}$. -/
-def opt : ℤ :=
+@[expose] def opt : ℤ :=
   (I.feasibleSubsets.image I.totalProfit).max' (I.feasibleSubsets_nonempty.image _)
 
 theorem totalProfit_le_opt {S : Finset (Fin n)} (hS : I.IsFeasible S) :
@@ -583,7 +587,7 @@ theorem totalProfit_le_opt {S : Finset (Fin n)} (hS : I.IsFeasible S) :
 
 /-- A subset $S \subseteq \mathcal{I}$ is *optimal* if it is feasible and achieves
 $p(S) = \mathrm{OPT}$. -/
-def IsOptimal (S : Finset (Fin n)) : Prop :=
+@[expose] def IsOptimal (S : Finset (Fin n)) : Prop :=
   I.IsFeasible S ∧ I.totalProfit S = I.opt
 
 theorem isOptimal_iff {S : Finset (Fin n)} :
@@ -596,7 +600,7 @@ theorem exists_isOptimal : ∃ S : Finset (Fin n), I.IsOptimal S := by
   exact ⟨S, I.mem_feasibleSubsets_iff.mp hS_mem, hS_eq⟩
 
 /-- Largest item profit $p_{\max} = \max \{p_i : i \in \mathcal{I}\}$ when $n \ge 1$. -/
-def pMax [NeZero n] : ℤ :=
+@[expose] def pMax [NeZero n] : ℤ :=
   Finset.univ.sup' Finset.univ_nonempty I.profit
 
 theorem profit_le_pMax [NeZero n] (i : Fin n) : I.profit i ≤ I.pMax :=
@@ -606,13 +610,156 @@ theorem exists_profit_eq_pMax [NeZero n] : ∃ i : Fin n, I.profit i = I.pMax :=
   obtain ⟨i, _, hi⟩ := Finset.exists_mem_eq_sup' Finset.univ_nonempty I.profit
   exact ⟨i, hi.symm⟩
 
+/-! ### Item Reindexing and Sorting by Color -/
+
+/-- Reindex the items of a `ColoredKnapsack` instance along a permutation `σ : Fin n ≃ Fin n`. -/
+@[expose] def permute (σ : Fin n ≃ Fin n) : ColoredKnapsack n m where
+  capacity := I.capacity
+  weight := I.weight ∘ σ
+  profit := I.profit ∘ σ
+  color := I.color ∘ σ
+  capacity_pos := I.capacity_pos
+  weight_pos := fun i ↦ I.weight_pos (σ i)
+
+@[simp]
+theorem permute_capacity (σ : Fin n ≃ Fin n) : (I.permute σ).capacity = I.capacity := rfl
+
+@[simp]
+theorem permute_weight (σ : Fin n ≃ Fin n) (i : Fin n) :
+    (I.permute σ).weight i = I.weight (σ i) := rfl
+
+@[simp]
+theorem permute_profit (σ : Fin n ≃ Fin n) (i : Fin n) :
+    (I.permute σ).profit i = I.profit (σ i) := rfl
+
+@[simp]
+theorem permute_color (σ : Fin n ≃ Fin n) (i : Fin n) :
+    (I.permute σ).color i = I.color (σ i) := rfl
+
+theorem permute_totalWeight (σ : Fin n ≃ Fin n) (S : Finset (Fin n)) :
+    (I.permute σ).totalWeight S = I.totalWeight (S.image σ) := by
+  simp only [totalWeight, permute_weight]
+  rw [Finset.sum_image (fun _ _ _ _ h ↦ σ.injective h)]
+
+theorem permute_totalProfit (σ : Fin n ≃ Fin n) (S : Finset (Fin n)) :
+    (I.permute σ).totalProfit S = I.totalProfit (S.image σ) := by
+  simp only [totalProfit, permute_profit]
+  rw [Finset.sum_image (fun _ _ _ _ h ↦ σ.injective h)]
+
+theorem permute_colorCount (σ : Fin n ≃ Fin n) (S : Finset (Fin n)) (c : Fin m) :
+    (I.permute σ).colorCount S c = I.colorCount (S.image σ) c := by
+  rw [colorCount_eq_card_filter, colorCount_eq_card_filter]
+  have himg : (S.filter fun i ↦ (I.permute σ).color i = c).image σ =
+      (S.image σ).filter fun j ↦ I.color j = c := by
+    ext j
+    simp_rw [Finset.mem_image, Finset.mem_filter, Finset.mem_image, permute_color]
+    constructor
+    · rintro ⟨a, ⟨ha, hc⟩, rfl⟩
+      exact ⟨⟨a, ha, rfl⟩, hc⟩
+    · rintro ⟨⟨a, ha, rfl⟩, hc⟩
+      exact ⟨a, ⟨ha, hc⟩, rfl⟩
+  rw [← himg, Finset.card_image_of_injective _ σ.injective]
+
+theorem permute_maxColorCount (σ : Fin n ≃ Fin n) (S : Finset (Fin n)) :
+    (I.permute σ).maxColorCount S = I.maxColorCount (S.image σ) := by
+  simp only [maxColorCount_def, permute_colorCount]
+
+theorem permute_isColorFeasible_iff (σ : Fin n ≃ Fin n) (S : Finset (Fin n)) :
+    (I.permute σ).IsColorFeasible S ↔ I.IsColorFeasible (S.image σ) := by
+  simp only [isColorFeasible_iff, permute_maxColorCount,
+    Finset.card_image_of_injective S σ.injective]
+
+theorem permute_isFeasible_iff (σ : Fin n ≃ Fin n) (S : Finset (Fin n)) :
+    (I.permute σ).IsFeasible S ↔ I.IsFeasible (S.image σ) := by
+  simp only [isFeasible_iff, permute_totalWeight, permute_capacity,
+    permute_isColorFeasible_iff]
+
+theorem permute_opt (σ : Fin n ≃ Fin n) : (I.permute σ).opt = I.opt := by
+  apply le_antisymm
+  · obtain ⟨S, hS_feas, hS_opt⟩ := (I.permute σ).exists_isOptimal
+    rw [← hS_opt, I.permute_totalProfit σ S]
+    exact I.totalProfit_le_opt ((I.permute_isFeasible_iff σ S).mp hS_feas)
+  · obtain ⟨T, hT_feas, hT_opt⟩ := I.exists_isOptimal
+    have himg : (T.image σ.symm).image σ = T := by
+      ext j
+      simp
+    have hfeas' : (I.permute σ).IsFeasible (T.image σ.symm) := by
+      rwa [I.permute_isFeasible_iff, himg]
+    have hle := (I.permute σ).totalProfit_le_opt hfeas'
+    rwa [I.permute_totalProfit, himg, hT_opt] at hle
+
+theorem permute_pMax [NeZero n] (σ : Fin n ≃ Fin n) : (I.permute σ).pMax = I.pMax := by
+  apply le_antisymm
+  · obtain ⟨i, hi⟩ := (I.permute σ).exists_profit_eq_pMax
+    rw [← hi, permute_profit]
+    exact I.profit_le_pMax (σ i)
+  · obtain ⟨j, hj⟩ := I.exists_profit_eq_pMax
+    rw [← hj]
+    have hle := (I.permute σ).profit_le_pMax (σ.symm j)
+    simpa [permute_profit] using hle
+
+/-- Permutation sorting the items $\mathcal{I}$ in nondecreasing order of color $\kappa_i$
+(stably preserving relative order within each color class). -/
+@[expose] noncomputable def sortByColorEquiv : Fin n ≃ Fin n :=
+  let L : List (Fin n) :=
+    (List.finRange n).mergeSort (fun i j ↦ decide (I.color i ≤ I.color j))
+  have hperm : L.Perm (List.finRange n) := List.mergeSort_perm _ _
+  have hlen : L.length = n := by rw [hperm.length_eq, List.length_finRange]
+  have hnodup : L.Nodup := (List.nodup_finRange n).perm hperm.symm
+  let f : Fin n → Fin n := fun k ↦ L[k.val]'(by rw [hlen]; exact k.isLt)
+  have hinj : Function.Injective f := fun a b hab ↦
+    Fin.ext ((List.Nodup.getElem_inj_iff hnodup).mp hab)
+  have hsurj : Function.Surjective f := fun x ↦ by
+    have hx : x ∈ L := hperm.mem_iff.mpr (List.mem_finRange x)
+    obtain ⟨k, hk, hkx⟩ := List.mem_iff_getElem.mp hx
+    exact ⟨⟨k, by rw [← hlen]; exact hk⟩, hkx⟩
+  Equiv.ofBijective f ⟨hinj, hsurj⟩
+
+theorem sortByColorEquiv_def :
+    I.sortByColorEquiv =
+      (let L : List (Fin n) :=
+        (List.finRange n).mergeSort (fun i j ↦ decide (I.color i ≤ I.color j))
+      have hperm : L.Perm (List.finRange n) := List.mergeSort_perm _ _
+      have hlen : L.length = n := by rw [hperm.length_eq, List.length_finRange]
+      have hnodup : L.Nodup := (List.nodup_finRange n).perm hperm.symm
+      let f : Fin n → Fin n := fun k ↦ L[k.val]'(by rw [hlen]; exact k.isLt)
+      have hinj : Function.Injective f := fun a b hab ↦
+        Fin.ext ((List.Nodup.getElem_inj_iff hnodup).mp hab)
+      have hsurj : Function.Surjective f := fun x ↦ by
+        have hx : x ∈ L := hperm.mem_iff.mpr (List.mem_finRange x)
+        obtain ⟨k, hk, hkx⟩ := List.mem_iff_getElem.mp hx
+        exact ⟨⟨k, by rw [← hlen]; exact hk⟩, hkx⟩
+      Equiv.ofBijective f ⟨hinj, hsurj⟩) := rfl
+
+theorem sortByColorEquiv_monotone : Monotone (I.color ∘ I.sortByColorEquiv) := by
+  intro a b hab
+  rcases eq_or_lt_of_le hab with rfl | hlt
+  · exact le_rfl
+  · let L : List (Fin n) :=
+      (List.finRange n).mergeSort (fun i j ↦ decide (I.color i ≤ I.color j))
+    have hperm : L.Perm (List.finRange n) := List.mergeSort_perm _ _
+    have hlen : L.length = n := by rw [hperm.length_eq, List.length_finRange]
+    have hpw : L.Pairwise (fun i j ↦ decide (I.color i ≤ I.color j) = true) := by
+      refine List.pairwise_mergeSort (le := fun i j ↦ decide (I.color i ≤ I.color j)) ?_ ?_ _
+      · intro x y z hxy hyz
+        simp only [decide_eq_true_eq] at hxy hyz ⊢
+        exact le_trans hxy hyz
+      · intro x y
+        simp only [Bool.or_eq_true, decide_eq_true_eq]
+        exact le_total (I.color x) (I.color y)
+    have ha : a.val < L.length := by rw [hlen]; exact a.isLt
+    have hb : b.val < L.length := by rw [hlen]; exact b.isLt
+    have hrel := List.pairwise_iff_getElem.mp hpw a.val b.val ha hb hlt
+    simp only [decide_eq_true_eq] at hrel
+    exact hrel
+
 end ColoredKnapsack
 
 /-! ### Running Example -/
 
 /-- The 5-item, 2-color running example with capacity $b = 9$, weights $(3, 1, 5, 1, 7)$,
 profits $(4, 4, 11, 1, 12)$, and colors $(0, 0, 0, 1, 1)$ (0-indexed). -/
-def runningExample : ColoredKnapsack 5 2 where
+@[expose] def runningExample : ColoredKnapsack 5 2 where
   capacity := 9
   weight := ![3, 1, 5, 1, 7]
   profit := ![4, 4, 11, 1, 12]

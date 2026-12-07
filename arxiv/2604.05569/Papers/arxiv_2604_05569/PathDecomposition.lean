@@ -34,31 +34,33 @@ ball contains a square point (`NormedSpace.IsSquarePoint`).
 
 ## Source correspondence
 
-* Source paper: `main.tex` (`arXiv:2604.05569`).
-* `\label{lemma:molecule_in_slice}`: `Papers.arxiv_2604_05569.molecule_slice_along_path`.
-* `\label{thm:ASD2P_main}`: `Papers.arxiv_2604_05569.hasASD2P_lipschitzFree`.
-* Remark 2.3: `Papers.arxiv_2604_05569.exists_isSquarePoint_convexCombSlices_lipschitzFree`.
+* Source paper: `main.tex` (`arXiv:2604.05569v1`).
+* Lemma 2.1 (`main.tex:153-209`): `Papers.arxiv_2604_05569.molecule_slice_along_path`.
+* Theorem 2.2 (`main.tex:214-349`): `Papers.arxiv_2604_05569.hasASD2P_lipschitzFree`.
+* Remark 2.3 (`main.tex:350-357`):
+  `Papers.arxiv_2604_05569.exists_isSquarePoint_convexCombSlices_lipschitzFree`.
 
 ## Formalization Notes
 
-* Statement discrepancy in Lemma 2.1: the hypothesis
+* Statement discrepancy in Lemma 2.1 (`main.tex:153-209`): the hypothesis
   `d(x, u) < d(x, v)` on `u, v ∈ Im γ` does not guarantee that `u` precedes `v` in parameter
   order along `γ`, so `d(x, u) + d(u, v) + d(v, y) ≤ L(γ)` can fail when `γ` visits `v`
   before `u`. Replacing `d(x, u) < d(x, v)` with parameter order `s ≤ t` for `u = γ s` and
   `v = γ t` (while requiring finite variation `BoundedVariationOn γ Set.univ` for real-valued
   length conversion and dropping the unused length-space assumption on `M`) yields
   `Papers.arxiv_2604_05569.molecule_slice_along_path`.
-* Proof discrepancy in Theorem 2.2: the inductive ball-avoidance
-  claim cannot bound the path length `L(γ_i)` by `∑ p ∈ F_i, diam (B(p, 2 r_i))`, since a
-  rectifiable path may oscillate inside a ball. Replacing that bound with a connectedness
-  estimate bounding `d(u_i, v_i)` by `|F_i| · 4 r_i` preserves the contradiction, and selecting
-  `z_i` on `[t_x, 1]` and `w_i` on `[0, t_y]` by the intermediate value theorem supplies the
-  parameter order required by repaired Lemma 2.1. In Remark 2.3, achieving `3 r_i`-separation
-  scales the parameter choice to `r_i = d(u_i, v_i) / (13 n)` and `ε = α / (26 n)` so the
-  covering bound remains below `d(u_i, v_i)`.
+* Proof discrepancy in Theorem 2.2 (`main.tex:265-274`, `282-287`, and Remark 2.3 at `350-357`):
+  the inductive ball-avoidance claim cannot bound the path length `L(γ_i)` by
+  `∑ p ∈ F_i, diam (B(p, 2 r_i))`, since a rectifiable path may oscillate inside a ball.
+  Replacing that bound with a connectedness estimate bounding `d(u_i, v_i)` by `|F_i| · 4 r_i`
+  preserves the contradiction, and selecting `z_i` on `[t_x, 1]` and `w_i` on `[0, t_y]` by the
+  intermediate value theorem supplies the parameter order required by repaired Lemma 2.1. In
+  Remark 2.3, achieving `3 r_i`-separation scales the parameter choice to
+  `r_i = d(u_i, v_i) / (13 n)` and `ε = α / (26 n)` so the covering bound remains below
+  `d(u_i, v_i)`.
 -/
 
-@[expose] public section
+public section
 
 open Metric Set NormedSpace PaperLib.NormedSpace
 open scoped unitInterval ENNReal

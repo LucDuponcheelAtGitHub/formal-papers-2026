@@ -1,6 +1,8 @@
-# Lacunary Recurrences and 2-Adic Properties of Eisenstein Series (`arXiv:2605.09738v1`)
+# Lacunary Recurrences and 2-Adic Properties of Eisenstein Series (`arXiv:2605.09738v2`)
 
-This directory contains a complete Lean 4 formalization of `arXiv:2605.09738v1` (2026-06-02) by
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
+This directory contains a complete Lean 4 formalization of `arXiv:2605.09738v2` (2026-06-02) by
 Liubomir Chiriac and Andrei Jorza. Every definition, recurrence identity, intermediate lemma,
 proposition, and main theorem in Sections 1–5 of the paper — together with all external literature
 identities invoked in its proofs (Hurwitz's quadratic Eisenstein recurrence, Romik's and
@@ -14,7 +16,7 @@ hypotheses.
 
 The notes below record one minor boundary-condition discrepancy and one integer-division convention note
 encountered while formalizing Liubomir Chiriac and Andrei Jorza, *"Lacunary recurrences and 2-adic
-properties of Eisenstein series"* (`arXiv:2605.09738v1`, 2026-06-02;
+properties of Eisenstein series"* (`arXiv:2605.09738v2`, 2026-06-02;
 `EisenRecCoefv3.tex`).
 
 ### 1. Proposition 5(b) (`\label{Min-Witness}`(b)) at $n = 1$ ($k = 6$)
@@ -68,7 +70,7 @@ properties of Eisenstein series"* (`arXiv:2605.09738v1`, 2026-06-02;
 - **Title**: *Lacunary recurrences and 2-adic properties of Eisenstein series*
 - **Author(s)**: Liubomir Chiriac, Andrei Jorza
 - **Copyright**: Copyright © 2026 Liubomir Chiriac, Andrei Jorza (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2605.09738 (`arXiv:2605.09738v1`, version `arXiv:2605.09738v1`,
+- **Source**: https://arxiv.org/abs/2605.09738 (`arXiv:2605.09738v2`, version `arXiv:2605.09738v2`,
   2026-06-02); arXiv math.NT (2026)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0)
   (https://creativecommons.org/licenses/by/4.0/, legal code:

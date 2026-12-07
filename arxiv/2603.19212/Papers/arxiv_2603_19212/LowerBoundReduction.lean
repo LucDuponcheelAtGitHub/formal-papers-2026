@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Jeremy Schlitt, "Multiplication Tables for
-   Integers with Restricted Prime Factors", arXiv:2603.19212v1, https://arxiv.org/abs/2603.19212.
+   Integers with Restricted Prime Factors", arXiv:2603.19212v2, https://arxiv.org/abs/2603.19212.
    Original paper copyright (c) 2026 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -22,7 +22,7 @@ import Papers.arxiv_2603_19212.SieveCount
 # Lower Bound Reduction to Propinquity Sum (Lemma 3.1)
 
 Formalization under standard Lean axioms of Lemma 3.1 of Jeremy
-Schlitt, *Multiplication tables for integers with restricted prime factors* (`arXiv:2603.19212v1`,
+Schlitt, *Multiplication tables for integers with restricted prime factors* (`arXiv:2603.19212v2`,
 Section 3, lines 435–438; proof in Section 7, lines 989–1013): reducing a lower bound on
 `divisorCountIn Q x y (2 * y)` to a weighted sum of `divisorPropinquity a / a` over squarefree
 `a ∈ S_Q ∩ [1, y^(1/8)]`.
@@ -33,7 +33,7 @@ Section 3, lines 435–438; proof in Section 7, lines 989–1013): reducing a lo
 
 ## Source correspondence
 
-`MTP_arxiv_v1.tex` (`arXiv:2603.19212v1`, Section 3, Lemma 3.1):
+`MTP_arxiv_v1.tex` (`arXiv:2603.19212v2`, Section 3, Lemma 3.1):
 `exists_divisorCountIn_lower_propinquity`.
 
 ## Formalization Notes

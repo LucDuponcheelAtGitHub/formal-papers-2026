@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Zhidan Li, Kuan Yang, "Rapid Mixing for
    Sampling Colorings of Random Graphs up to Tree Uniqueness Threshold", arXiv:2610.25391,
-   https://arxiv.org/abs/2610.25391v1. Original paper copyright (c) 2026 the author(s), licensed
+   https://arxiv.org/abs/2610.25391v2. Original paper copyright (c) 2026 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
    statements and proofs translated and formalized in Lean 4; no endorsement by the original
@@ -19,7 +19,7 @@ import Papers.arxiv_2610_25391.RandomGraphLocality
 /-!
 # Buffered Percolation Lemma (`lem:buffered-percolation`)
 
-Formalizes Lemma `lem:buffered-percolation` from `arXiv:2610.25391v1`
+Formalizes Lemma `lem:buffered-percolation` from `arXiv:2610.25391v2`
 (`section/rapid-mixing.tex`, lines 236--368) under standard Lean axioms: for fixed `η > 0` and
 sufficiently large `d`, there exists a vertex-marking probability `p ∈ (0, 1)` such that:
 1. For every `J > 0`, there is `K_J > 0` such that under `(G, Z) ~ bufferedJointMeasure n d p`,
@@ -42,7 +42,7 @@ All declarations reside in `namespace Papers.arxiv_2610_25391`.
 
 ## Source correspondence
 
-`section/rapid-mixing.tex`, lines 236--368 (`arXiv:2610.25391v1`).
+`section/rapid-mixing.tex`, lines 236--368 (`arXiv:2610.25391v2`).
 
 ## Formalization Notes
 
@@ -490,7 +490,7 @@ private lemma prob_small_tree_deg_sum_gt_le {n m : ℕ} {d M : ℝ} (hd : 1 < d)
     _ = (Bd / (d * (Bd - 1))) * (n : ℝ) ^ (1 - M) * Bd ^ m := by
         rw [← Real.rpow_add hn0, show (1 : ℝ) + -M = 1 - M by ring]
 
-/-- **Buffered percolation, Part 1 (explicit bound)** (`arXiv:2610.25391v1`,
+/-- **Buffered percolation, Part 1 (explicit bound)** (`arXiv:2610.25391v2`,
 `lem:buffered-percolation`): given `d > 1`, `d + 6 < D`, and `p ∈ (0, 1)` such that
 `θ₀ = (2 e d) ^ 3 * (exp (-(d / 2) * ψ((D - 6) / d)) + p * ((D - 6) / d) ^ 3) < 1 / 16`,
 for every `J > 0` there is `K > 0` such that under `bufferedJointMeasure n d p`, every component
@@ -720,7 +720,7 @@ private lemma edgeSet_ncard_twoSurplus_map {n : ℕ} {W : Finset (Fin n)} (hW : 
     Set.ncard_pair hne, hFc]
   omega
 
-/-- **Tree-or-unicyclic component bound on `G[bufS G D]` (explicit bound)** (`arXiv:2610.25391v1`,
+/-- **Tree-or-unicyclic component bound on `G[bufS G D]` (explicit bound)** (`arXiv:2610.25391v2`,
 `lem:buffered-percolation`, second part): given `d > 1` and `d + 6 < D` with
 `(2 e d) ^ 3 * exp (-(d / 2) * ψ((D - 6) / d)) < 1 / 16`, the probability that `G[bufS G D]` has
 a component that is neither a tree nor unicyclic is at most `C / n` for all `n ≥ d`. -/
@@ -988,7 +988,7 @@ theorem buffered_percolation_treeOrUnicyclic_of_bound {D : ℕ} {d : ℝ} (hd : 
         mul_le_mul_of_nonneg_left hsum_k (by positivity)
     _ = C / (n : ℝ) := by dsimp [C]; ring
 
-/-- **Buffered percolation (explicit marking probability `p`)** (`arXiv:2610.25391v1`,
+/-- **Buffered percolation (explicit marking probability `p`)** (`arXiv:2610.25391v2`,
 `lem:buffered-percolation`): given `d > 1`, `d + 6 < D`, and `p ∈ (0, 1)` satisfying
 `(2 e d) ^ 3 * (exp (-(d / 2) * ψ((D - 6) / d)) + p * ((D - 6) / d) ^ 3) < 1 / 16`, both the
 all-`J` joint `(G, Z)` size bound and the `O(1/n)` tree-or-unicyclic + `K₁ log n` bound on
@@ -1088,7 +1088,7 @@ end TreeOrUnicyclicBufS
 
 section MainTheorems
 
-/-- **Buffered percolation from explicit cutoff threshold** (`arXiv:2610.25391v1`,
+/-- **Buffered percolation from explicit cutoff threshold** (`arXiv:2610.25391v2`,
 `lem:buffered-percolation`): given `d > 1` and `D : ℕ` with `d + 6 < D` and
 `(2 e d) ^ 3 * exp (-(d / 2) * ψ((D - 6) / d)) < 1 / 16`, there exists `p ∈ (0, 1)` satisfying
 both parts of `lem:buffered-percolation`. -/
@@ -1211,7 +1211,7 @@ theorem buffered_percolation_exists_d0_cutoff {η : ℝ} (hη : 0 < η) :
     exact lt_of_le_of_lt h1 h2
   refine ⟨hD_gt, lt_of_le_of_lt (mul_le_mul_of_nonneg_left hexp_le (by positivity)) hprod_lt⟩
 
-/-- **Buffered percolation lemma** (`arXiv:2610.25391v1`, `lem:buffered-percolation`):
+/-- **Buffered percolation lemma** (`arXiv:2610.25391v2`, `lem:buffered-percolation`):
 for fixed `η > 0` and all sufficiently large `d`, with high-degree cutoff `D = erCutoffD η d`,
 there exists a vertex-marking probability `p ∈ (0, 1)` (depending on `η, d`) such that:
 1. For every `J > 0`, there exists `K_J > 0` such that under `bufferedJointMeasure n d p`, every

@@ -1,5 +1,7 @@
 # Product and Quotient Set Dominance in Finite Groups (`arXiv:2610.12912v1`)
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of *Product and Quotient Set Dominance in Finite Groups* by Yuval Amit, Lucas Chen, Christopher Housholder, Joshua Im, Joshua Khan, Steven J. Miller, Mateo Palomares, and Devayani Pradhan (`arXiv:2610.12912v1`).
 
 ## Formalization Notes
@@ -17,7 +19,7 @@ None.
 - **Source**: https://arxiv.org/abs/2610.12912 (`arXiv:2610.12912v1`); arXiv math.NT (2026)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
-- **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` is an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
+- **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` are an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
 
 ## Scope
 
@@ -28,17 +30,17 @@ All declarations in `Papers/arxiv_2610_12912/` reside inside `namespace Papers.a
 
 ## Axioms
 
-Beyond Lean's standard foundational axioms (`propext`, `Classical.choice`, `Quot.sound`), Theorem 6.4 (`\label{thm:simplegroups}`) in `Papers/arxiv_2610_12912/GroupFamilies.lean` relies on `Group.IsNonabelianSimple.exists_orderOf_eq_two` from `PaperLib.GroupTheory.FiniteSimpleGroup.OddOrder` (a corollary of the Feit–Thompson Odd Order Theorem `Group.isSolvable_of_odd_natCard`, itself derived from the `PaperLib` `@[megatheorem]` `PaperLib.GroupTheory.FiniteSimpleGroup.finite_isSimpleGroup_and_natCard_eq_iff`). All other modules and theorems use standard Lean axioms only.
+Beyond Lean's standard foundational axioms (`propext`, `Classical.choice`, `Quot.sound`), Theorem 6.4 in `Papers/arxiv_2610_12912/GroupFamilies.lean` relies on `Group.IsNonabelianSimple.exists_orderOf_eq_two` from `PaperLib.GroupTheory.FiniteSimpleGroup.OddOrder` (a corollary of the Feit–Thompson Odd Order Theorem `Group.isSolvable_of_odd_natCard`, itself derived from the `PaperLib` `@[megatheorem]` `PaperLib.GroupTheory.FiniteSimpleGroup.finite_isSimpleGroup_and_natCard_eq_iff`). All other modules and theorems use standard Lean axioms only.
 
 ## Module Map
 
 ### Paper Modules (`Papers/arxiv_2610_12912/`)
 
 - `Papers/arxiv_2610_12912/Defs.lean`: Section 1 definitions of product/sum sets (`prodSet`, `sumSet`), quotient/difference sets (`quotSet`, `diffSet`), MPTQ/MSTD, MQTP/MDTS, and balanced subset predicates, signed difference `prodQuotDiff` (`d(A)`), group subset counts (`mptqCount`, `mqtpCount`, `balancedCount`), group dominance predicates (`IsProductDominant`, `IsQuotientDominant`, `IsBalancedGroup`, and additive analogues), raw moments and moment sums (`rawMoment`, `momentSum`), group statistics (`involutionCount`, `centerCard`, `squareCentralCount`, `squareRootCount`), and forbiddance digraphs (`forbProdDigraph`, `forbQuotDigraph`, `forbPPDigraph`, `forbQQDigraph`, `forbPQDigraph`, `forbGenDigraph`).
-- `Papers/arxiv_2610_12912/DominanceInequality.lean`: Section 2 Cantelli concentration proof of the dominance inequality (`dom_ineq`, `isProductDominant_of_dom_ineq`, `isQuotientDominant_of_dom_ineq`, `add_dom_ineq`; Theorem 1.3 / `\label{thm:dom_ineq}`).
+- `Papers/arxiv_2610_12912/DominanceInequality.lean`: Section 2 Cantelli concentration proof of the dominance inequality (`dom_ineq`, `isProductDominant_of_dom_ineq`, `isQuotientDominant_of_dom_ineq`, `add_dom_ineq`; Theorem 1.3).
 - `Papers/arxiv_2610_12912/FirstMoment.lean`: Section 3 first-moment forbiddance identity (`momentSum_one_eq`, Lemma 3.5), functional-digraph disjoint-cycle structure and iterate formulas (Lemmas 3.6–3.7, Remark 3.8), Lucas-number exact formulas and `7^(N/4)` upper bounds (Lemmas 3.9–3.10, Corollary 3.11), and Jensen lower/upper bounds on `∑ i(F_P(g))` (`sum_forbProdDigraph_merrifieldSimmonsIndex_bounds`, Lemma 3.12).
 - `Papers/arxiv_2610_12912/SecondMoment.lean`: Section 4 second-moment forbiddance identity (`momentSum_two_eq`, Lemma 4.3), path independent-set bound (`pathGraph_merrifieldSimmonsIndex_le`, Lemma 4.6), and `19^(N/6)` double-forbiddance bounds on `F_{QQ}(g, h)` and `F_{PP}(g, h)` (`forbQQDigraph_merrifieldSimmonsIndex_le`, `forbPPDigraph_merrifieldSimmonsIndex_le`, Lemma 4.7).
-- `Papers/arxiv_2610_12912/AsymptoticCriteria.lean`: Section 5 asymptotic bounds on `M_1`, `M_2`, and `2^N - B` (`momentSum_one_cast_eq`, `momentSum_two_cast_le`, `two_pow_sub_balancedCount_le`, Lemma 5.1), the `(u, v)` polynomial criterion and strict coordinate decreasingness (`uvCriterionPoly`, `uvCriterionPoly_strictAntiOn_left`, `uvCriterionPoly_strictAntiOn_right`, `uvCriterionPoly_antitone`, `uvCriterion_dominance`, Lemma 5.2), and the main sequential `o(1)` product/quotient dominance criteria (`isProductDominant_eventually_of_isLittleO`, `isQuotientDominant_eventually_of_isLittleO`, `mptq_asymptotic_criteria`, Theorem 1.5 / `\label{thm:mptqresult}`).
+- `Papers/arxiv_2610_12912/AsymptoticCriteria.lean`: Section 5 asymptotic bounds on `M_1`, `M_2`, and `2^N - B` (`momentSum_one_cast_eq`, `momentSum_two_cast_le`, `two_pow_sub_balancedCount_le`, Lemma 5.1), the `(u, v)` polynomial criterion and strict coordinate decreasingness (`uvCriterionPoly`, `uvCriterionPoly_strictAntiOn_left`, `uvCriterionPoly_strictAntiOn_right`, `uvCriterionPoly_antitone`, `uvCriterion_dominance`, Lemma 5.2), and the main sequential `o(1)` product/quotient dominance criteria (`isProductDominant_eventually_of_isLittleO`, `isQuotientDominant_eventually_of_isLittleO`, `mptq_asymptotic_criteria`, Theorem 1.5).
 - `Papers/arxiv_2610_12912/DihedralBounds.lean`: Section 6.1 dihedral group statistics (`centerCard_dihedralGroup`, `involutionCount_dihedralGroup`), balanced `D_1` and `D_2` edge cases (`isBalancedGroup_dihedralGroup_one`, `isBalancedGroup_dihedralGroup_two`), asymptotic product dominance (`isProductDominant_eventually_dihedralGroup`), the sharpened `(9 / 7) * 19^(N / 6)` bound on `i(F_{PP}(g, h))` (`forbPPDigraph_merrifieldSimmonsIndex_dihedral_le`, Lemma 6.1), and analytic product dominance for all `k ≥ 61` (`isProductDominant_dihedralGroup_of_ge_61`).
 - `Papers/arxiv_2610_12912/DihedralSmall.lean`: Appendix A finite-range product dominance of `DihedralGroup k` for `3 ≤ k ≤ 60` (`isProductDominant_dihedralGroup_of_Icc`).
 - `Papers/arxiv_2610_12912/DihedralDominance.lean`: Theorem 6.2 and resolution of Conjecture 1.1, proving `isProductDominant_dihedralGroup` for all `n ≥ 3` together with `dihedral_dominance_classification`.

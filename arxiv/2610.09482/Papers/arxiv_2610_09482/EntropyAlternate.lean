@@ -3,7 +3,7 @@ module
 /-
 Source paper attribution (adapted work):
 Adapted (AI-generated Lean 4 formalization) from: Gabriel Lacerda, "Typical expansive measures for
-infinite-dimensional maps", arXiv:2610.09482 (v2), https://arxiv.org/abs/2610.09482. Original paper
+infinite-dimensional maps", arXiv:2610.09482 (v1), https://arxiv.org/abs/2610.09482. Original paper
 copyright (c) 2026 Gabriel Lacerda, licensed under Creative Commons Attribution 4.0 International
 (CC BY 4.0, https://creativecommons.org/licenses/by/4.0/), provided without warranties (see Section
 5 of https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical statements
@@ -20,7 +20,7 @@ import PaperLib.Dynamics.TopologicalEntropy.VariationalPrinciple
 /-!
 # Infinite-Entropy Ergodic Measures and Alternate Proof of Hilbert Cube Shift Expansiveness
 
-This module formalizes Subsection 2.1 (*An alternate proof of Theorem A*) of `arXiv:2610.09482v2`.
+This module formalizes Subsection 2.1 (*An alternate proof of Theorem A*) of `arXiv:2610.09482v1`.
 
 Specifically, we prove:
 1. Exact invariance and $\{0, 1\}$-measure dichotomy of the zero-measure dynamical-ball locus
@@ -81,7 +81,7 @@ Specifically, we prove:
 ## Source correspondence
 
 Corresponds to Gabriel Lacerda, *Typical expansive measures for infinite-dimensional maps*,
-`arXiv:2610.09482v2`:
+`arXiv:2610.09482v1`:
 
 - Subsection 2.1, Lemma 2.2
   (`\label{lemma:ergodic-invariant-measure-infinite-entropy-is-expansive}`):

@@ -2,8 +2,8 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Ekaterina Piotrovskaya, "From Phase
-   Semantics to Base-extension Semantics (and back)", arXiv:2606.13855 (v1),
-   https://arxiv.org/abs/2606.13855v1. Original paper copyright (c) 2026 the author(s), licensed
+   Semantics to Base-extension Semantics (and back)", arXiv:2606.13855 (v2),
+   https://arxiv.org/abs/2606.13855v2. Original paper copyright (c) 2026 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
    statements and proofs translated and formalized in Lean 4; no endorsement by the original
@@ -19,7 +19,7 @@ public import Papers.arxiv_2606_13855.Soundness
 This module formalizes the simulation base construction, the classification of its structural
 atoms, the completeness lemma, and the base-extension completeness theorem from Appendix A of
 Ekaterina Piotrovskaya, *From Phase Semantics to Base-extension Semantics (and back)*
-(`arXiv:2606.13855v1`), together with the combined soundness-and-completeness characterization
+(`arXiv:2606.13855v2`), together with the combined soundness-and-completeness characterization
 under standard Lean axioms:
 
 - The simulation rule predicate `IsSimulationRule` and the atomic simulation base

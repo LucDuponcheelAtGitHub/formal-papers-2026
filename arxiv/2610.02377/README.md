@@ -1,5 +1,7 @@
 # Flow Matching for Fast Posterior Sampling in Bayesian Inverse Problems
 
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of the mathematical theory, diagnostic inequalities, and exact analytical
 constructions in *Flow Matching for Fast Posterior Sampling in Bayesian Inverse Problems*
 (`arXiv:2610.02377`). All declarations are isolated inside `namespace Papers.arxiv_2610_02377`
@@ -53,7 +55,7 @@ Björn Sprungk, 2026-10-29).
 - **Title**: *Flow Matching for Fast Posterior Sampling in Bayesian Inverse Problems*
 - **Author(s)**: Jan Blechschmidt, Oliver G. Ernst, Moritz Poguntke, Björn Sprungk
 - **Copyright**: Copyright © 2026 Jan Blechschmidt, Oliver G. Ernst, Moritz Poguntke, Björn Sprungk (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2610.02377 (`arXiv:2610.02377`; arXiv math.NA, 2026-10-29)
+- **Source**: https://arxiv.org/abs/2610.02377 (`arXiv:2610.02377v2`; arXiv math.NA, 2026-10-29)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` are an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.

@@ -10,10 +10,11 @@ module
    authors is implied. See README.md.
 -/
 
+public import Mathlib.Algebra.Group.Pointwise.Set.Basic
 public import Mathlib.Data.Finsupp.Basic
 public import Mathlib.Data.Multiset.Basic
 public import Mathlib.Data.Set.Card
-public import Papers.arxiv_2610_39637.Defs
+import Papers.arxiv_2610_39637.Defs
 
 /-!
 # Rapidly Growing Rigid Sets and Additive Shift Rigidity in `Λ + Λ`
@@ -53,14 +54,14 @@ dissociated sequences `Λ = {λ_0 < λ_1 < ⋯}` satisfying `λ_j > 8 ∑_{i < j
 
 ## Source correspondence
 
-* `sections/integers_B.tex` (`\label{IB:sec:u44a}`, lines 814–868):
+* `sections/integers_B.tex` (Section 12, lines 814–868):
   * Lines 816–817: `IsRigidSeq`, `nineRigidSeq`, `isRigidSeq_nineRigidSeq`, `rigidSet`.
-  * `\label{IB:lem:rigid}` (lines 819–830): `lem_rigid`, `lem_rigid_finsupp`,
+  * Lemma 12.11 (lines 819–830): `lem_rigid`, `lem_rigid_finsupp`,
     `rigid_multiset_eq`, `lem_rigid_pair`, `existsUnique_rigid_pair`, `rigidPair`,
     `lem_rigid_sidon`.
-  * `\label{IB:lem:R}` (lines 832–861): `IsRigidShift`, `lem_R`, `lem_R_encard`, `rigidShiftVal`,
+  * Lemma 12.12 (lines 832–861): `IsRigidShift`, `lem_R`, `lem_R_encard`, `rigidShiftVal`,
     `lem_R_mono`.
-  * `\label{IB:cor:R}` (lines 863–866): `cor_R`, `cor_R_nat`.
+  * Corollary 12.13 (lines 863–866): `cor_R`, `cor_R_nat`.
 
 ## Formalization Notes
 

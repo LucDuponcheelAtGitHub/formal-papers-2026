@@ -22,11 +22,11 @@ staged in `AVD_total_coloring_of_Product.tex`.
 
 Let $G_1$ and $G_2$ be finite simple graphs on $V$ ($m = |V|$) and $W$ ($n = |W|$) satisfying
 $m > n + 1$, $\Delta(G_1) \le \Delta(G_2)$, and $\chi''(G_2) \le \Delta(G_2) + 2$. Using
-`Δ(G₁ ⧬ G₂) = Δ(G₂) + m + 1` (`SimpleGraph.maxDegree_induBalaProd_eq`) when $W$ is nonempty, we
+`Δ(G₁ ⧬ G₂) = Δ(G₂) + m + 1` (`maxDegree_induBalaProd_eq`) when $W$ is nonempty, we
 explicitly color $G_1 \blacktriangledown G_2$ over the disjoint palette
 `Fin (m + 1) ⊕ (Fin (Δ(G₂) + 2) ⊕ Unit)` of cardinality `Δ(G₁ ⧬ G₂) + 3`:
 - The two cross-bipartite subgraphs $B(H_1)$ and $B(H_2)$ and the left-copy vertices $V(G_1)$,
-  $V(G_1')$ are colored from `Fin (m + 1)` via `LatinSquare.antiCirculantEntry (m + 1)` (with a
+  $V(G_1')$ are colored from `Fin (m + 1)` via `antiCirculantEntry (m + 1)` (with a
   1-column shift between $H_1$ and $H_2$), giving `claim8_bipartite_subcoloring_properties`
   and `claim9_cross_copy_edgeColorSet_ne`.
 - $G_2$ receives a total coloring `g₂` in `Fin (Δ(G₂) + 2)`, $G_2'$ receives `g₂` shifted by `1`,
@@ -39,31 +39,30 @@ explicitly color $G_1 \blacktriangledown G_2$ over the disjoint palette
 
 ## Main declarations
 
-- **Construction**: `SimpleGraph.induBalaProdEdgeColor`, `SimpleGraph.induBalaProdColoringFun`,
-  `SimpleGraph.induBalaProdColoringFun_valid`, `SimpleGraph.induBalaProdColoring`.
-- **Claims 8–10**: `SimpleGraph.claim8_bipartite_subcoloring_properties`,
-  `SimpleGraph.claim9_cross_copy_edgeColorSet_ne`,
-  `SimpleGraph.claim10_induBalaProd_avd_total_coloring`.
-- **Main theorem (Theorem 8.1)**: `SimpleGraph.avdTotalColorable_induBalaProd`,
-  `SimpleGraph.avdTotalChromaticNumber_induBalaProd_le`,
-  `SimpleGraph.satisfiesAvdTotalColoringConjecture_induBalaProd`.
-- **Concrete witness ($P_5 \blacktriangledown P_3$)**:
-  `SimpleGraph.maxDegree_pathGraph_five`,
-  `SimpleGraph.satisfiesAvdTotalColoringConjecture_pathGraph_five_induBalaProd_three`.
+- **Construction**: `induBalaProdEdgeColor`, `induBalaProdColoringFun`,
+  `induBalaProdColoringFun_valid`, `induBalaProdColoring`.
+- **Claims 8–10**: `claim8_bipartite_subcoloring_properties`,
+  `claim9_cross_copy_edgeColorSet_ne`, `claim10_induBalaProd_avd_total_coloring`.
+- **Main theorem (Theorem 8.1)**: `avdTotalColorable_induBalaProd`,
+  `avdTotalChromaticNumber_induBalaProd_le`, `satisfiesAvdTotalColoringConjecture_induBalaProd`.
+- **Concrete witness ($P_5 \blacktriangledown P_3$)**: `maxDegree_pathGraph_five`,
+  `satisfiesAvdTotalColoringConjecture_pathGraph_five_induBalaProd_three`.
 
 ## Source correspondence
 
 - `AVD_total_coloring_of_Product.tex`, Section 1.2 (lines 223–230)
   and Section 8 (lines 1352–1618):
-  - `\label{Claim 8}`: `SimpleGraph.claim8_bipartite_subcoloring_properties`.
-  - `\label{Claim 9}`: `SimpleGraph.claim9_cross_copy_edgeColorSet_ne`.
-  - `\label{Claim 10}`: `SimpleGraph.claim10_induBalaProd_avd_total_coloring`.
-  - `\label{Theorem 8.1}`: `SimpleGraph.avdTotalColorable_induBalaProd`,
-    `SimpleGraph.avdTotalChromaticNumber_induBalaProd_le`,
-    `SimpleGraph.satisfiesAvdTotalColoringConjecture_induBalaProd`.
+  - Claim 8 (`AVD_total_coloring_of_Product.tex:1476-1491`):
+    `claim8_bipartite_subcoloring_properties`.
+  - Claim 9 (`AVD_total_coloring_of_Product.tex:1552-1557`):
+    `claim9_cross_copy_edgeColorSet_ne`.
+  - Claim 10 (`AVD_total_coloring_of_Product.tex:1559-1618`):
+    `claim10_induBalaProd_avd_total_coloring`.
+  - Theorem 8.1 (`AVD_total_coloring_of_Product.tex:1354-1363`): `avdTotalColorable_induBalaProd`,
+    `avdTotalChromaticNumber_induBalaProd_le`, `satisfiesAvdTotalColoringConjecture_induBalaProd`.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2609_03411
 
@@ -88,7 +87,7 @@ private lemma addRight_one_ne_self (n : ℕ) (x : Fin (n + 2)) :
 
 /-- Ordered edge color assignment on `induBalaProd G₁ G₂` into
 `Fin (Fintype.card V + 1) ⊕ (Fin (G₂.maxDegree + 2) ⊕ Unit)`. -/
-def induBalaProdEdgeColor [DecidableRel G₂.Adj] (hm : Fintype.card W + 1 < Fintype.card V)
+@[expose] def induBalaProdEdgeColor [DecidableRel G₂.Adj] (hm : Fintype.card W + 1 < Fintype.card V)
     (eV : V ≃ Fin (Fintype.card V)) (eW : W ≃ Fin (Fintype.card W))
     (g₂ : G₂.totalGraph.Coloring (Fin (G₂.maxDegree + 2)))
     (g₃ g₃' : G₁.EdgeLabeling (Fin (G₂.maxDegree + 2)))
@@ -143,6 +142,7 @@ lemma induBalaProdEdgeColor_symm [DecidableRel G₂.Adj]
 
 /-- Underlying color assignment on `((V ⊕ W) ⊕ (V ⊕ W)) ⊕ (induBalaProd G₁ G₂).edgeSet` into
 `Fin (Fintype.card V + 1) ⊕ (Fin (G₂.maxDegree + 2) ⊕ Unit)`. -/
+@[expose]
 def induBalaProdColoringFun [DecidableRel G₂.Adj] (hm : Fintype.card W + 1 < Fintype.card V)
     (eV : V ≃ Fin (Fintype.card V)) (eW : W ≃ Fin (Fintype.card W))
     (g₂ : G₂.totalGraph.Coloring (Fin (G₂.maxDegree + 2)))
@@ -371,7 +371,7 @@ theorem induBalaProdColoringFun_valid [DecidableRel G₂.Adj]
 
 /-- Explicit proper total coloring of `induBalaProd G₁ G₂` into
 `Fin (Fintype.card V + 1) ⊕ (Fin (G₂.maxDegree + 2) ⊕ Unit)`. -/
-def induBalaProdColoring [DecidableRel G₂.Adj] (hm : Fintype.card W + 1 < Fintype.card V)
+@[expose] def induBalaProdColoring [DecidableRel G₂.Adj] (hm : Fintype.card W + 1 < Fintype.card V)
     (eV : V ≃ Fin (Fintype.card V)) (eW : W ≃ Fin (Fintype.card W))
     (g₂ : G₂.totalGraph.Coloring (Fin (G₂.maxDegree + 2)))
     {g₃ g₃' : G₁.EdgeLabeling (Fin (G₂.maxDegree + 2))}

@@ -20,14 +20,14 @@ import Mathlib.Tactic.Ring
 # General $k$-Maxima Cone-Pair Counts, Grid Symmetries, and Ridge Helpers
 
 Shared cone-pair enumeration and grid-symmetry infrastructure used by both the degree-$4$
-(`\label{thm:deg4count}`) and degree-$5$ (`\label{thm:deg5count}`) counts:
+(Theorem 3.9) and degree-$5$ (Theorem 3.12) counts:
 
 - Klein-four (`gridRowRevEquiv`, `gridColRevEquiv`) and transpose (`gridSwapEquiv`) symmetries
   of the rectangular grid and invariance of `admissibleConePairKCount`.
 - General cone-pair bijection `card_twoMinKMax_eq_sum` counting `RectGridHeightFn` $m$ $n$ with
   $2$ strict local minima and $k$ strict local maxima as $\sum_{p_1 < p_2} N_k(p_1, p_2)$.
 - Open-edge boundary decompositions, top-bottom ridge characterization, and the $M_{3,3}$
-  degree-$4$ witness of `\label{fig:conepair}`.
+  degree-$4$ witness of Figure 1.
 
 ## Main declarations
 
@@ -44,11 +44,11 @@ Shared cone-pair enumeration and grid-symmetry infrastructure used by both the d
 
 ## Source correspondence
 
-- `main.tex` (`arXiv:2606.22614v1`, Section `\label{sec:degrees}`):
-  - `\label{fig:conepair}`: `strictLocalMinSet_figConePair`, `strictLocalMaxSet_figConePair`,
+- `main.tex` (`arXiv:2606.22614v2`, Section 3):
+  - Figure 1: `strictLocalMinSet_figConePair`, `strictLocalMaxSet_figConePair`,
     `isAdmissibleConePair_figConePair`.
-  - `\label{prop:conepair}` ($k$-maxima generalization for `\label{thm:deg4count}` and
-    `\label{thm:deg5count}`): `admissibleConePairKCount`, `card_twoMinKMax_eq_sum`.
+  - Proposition 3.7 ($k$-maxima generalization for Theorem 3.9 and
+    Theorem 3.12): `admissibleConePairKCount`, `card_twoMinKMax_eq_sum`.
 -/
 
 public section
@@ -713,7 +713,7 @@ end GridEdgeAndCountingHelpers
 
 section FigureConePairWitness
 
-/-- Strict local minima for the $M_{3,3}$ cone-pair witness `\label{fig:conepair}`. -/
+/-- Strict local minima for the $M_{3,3}$ cone-pair witness (Figure 1). -/
 theorem strictLocalMinSet_figConePair
     (hpar : Even (1 - (rectGridDist ((0 : Fin 3), (0 : Fin 3)) (2, 1) : ℤ)) :=
       ⟨-1, by rw [rectGridDist_def]; decide⟩) :
@@ -725,7 +725,7 @@ theorem strictLocalMinSet_figConePair
   rcases v with ⟨r, c⟩
   fin_cases r <;> fin_cases c <;> decide
 
-/-- Strict local maxima for the $M_{3,3}$ cone-pair witness `\label{fig:conepair}`. -/
+/-- Strict local maxima for the $M_{3,3}$ cone-pair witness (Figure 1). -/
 theorem strictLocalMaxSet_figConePair
     (hpar : Even (1 - (rectGridDist ((0 : Fin 3), (0 : Fin 3)) (2, 1) : ℤ)) :=
       ⟨-1, by rw [rectGridDist_def]; decide⟩) :
@@ -737,7 +737,7 @@ theorem strictLocalMaxSet_figConePair
   rcases v with ⟨r, c⟩
   fin_cases r <;> fin_cases c <;> decide
 
-/-- The $M_{3,3}$ cone-pair witness of `\label{fig:conepair}` is an admissible cone pair. -/
+/-- The $M_{3,3}$ cone-pair witness of Figure 1 is an admissible cone pair. -/
 theorem isAdmissibleConePair_figConePair :
     IsAdmissibleConePair ((0 : Fin 3), (0 : Fin 3)) (2, 1) 1 := by
   have hpar : Even (1 - (rectGridDist ((0 : Fin 3), (0 : Fin 3)) (2, 1) : ℤ)) :=

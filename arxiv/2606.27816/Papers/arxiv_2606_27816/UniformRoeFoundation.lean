@@ -2,8 +2,8 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Vladimir Manuilov, "On ideals in the
-   semilattice of coarse equivalence classes of metrics", arXiv:2606.27816v2,
-   https://arxiv.org/abs/2606.27816v2. Original paper copyright (c) 2026 the author(s), licensed
+   semilattice of coarse equivalence classes of metrics", arXiv:2606.27816v1,
+   https://arxiv.org/abs/2606.27816v1. Original paper copyright (c) 2026 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
    statements and proofs translated and formalized in Lean 4 (licensed under Apache-2.0); no
@@ -76,7 +76,7 @@ unconditional `HasSum` matrix multiplication on $\ell^2(X)$), we construct:
 ## Source correspondence
 
 Adapted from Section 5 ("Uniform Roe algebras for ideals") of Vladimir Manuilov,
-*On ideals in the semilattice of coarse equivalence classes of metrics*, `arXiv:2606.27816v2`:
+*On ideals in the semilattice of coarse equivalence classes of metrics*, `arXiv:2606.27816v1`:
 
 - Standard point-mass basis $\{\delta_x\}_{x \in X}$ of $\ell^2(X)$, matrix coefficients
   $T_{xy} = \langle \delta_x, T \delta_y \rangle$, support relation $\mathrm{supp}(T)$, algebraic

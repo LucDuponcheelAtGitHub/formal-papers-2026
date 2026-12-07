@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Mahbod Abtahi, Hamed Rahimian, Amin
    Khademi, "A Two-Stage Stochastic Facility Location Problem with Endogenous Demand Learning",
-   arXiv:2609.37489, https://arxiv.org/abs/2609.37489. Original paper copyright (c) 2026 the
+   arXiv:2609.37489v1, https://arxiv.org/abs/2609.37489. Original paper copyright (c) 2026 the
    author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided
    without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
    Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
@@ -33,7 +33,7 @@ import TauCeti.MeasureTheory.Integral.IntervalIntegral.FundThmCalculus
 
 Formalization of Section 4 (`sec: comparativestatics`, `thm:cs_min`, `thm:cs_value`) from Abtahi,
 Rahimian, and Khademi, *A Two-Stage Stochastic Facility Location Problem with Endogenous Demand
-Learning* (`arXiv:2609.37489`). For joint `benchmarkStdDev` non-vacuity witnesses and the
+Learning* (`arXiv:2609.37489v1`). For joint `benchmarkStdDev` non-vacuity witnesses and the
 `flatLearningStdDev` non-differentiability counterexample (`thm:cs_min`), see
 `Papers.arxiv_2609_37489.ComparativeStaticsWitnesses`.
 
@@ -65,7 +65,7 @@ Learning* (`arXiv:2609.37489`). For joint `benchmarkStdDev` non-vacuity witnesse
 
 ## Formalization Notes
 
-See `Subproblem.lean` and `README.md#formalization-notes` for errata in the underlying Lemma 1
+See `Subproblem.lean` and `README.md#formalization-notes` for repairs in the underlying Lemma 1
 (`lem:char-g`),
 Corollary 1 (`cor:min-g`), and Lemma 3 (`lem:g-signs`). In `thm:cs_min`, the implicit-function
 derivative formulas require `C²` regularity with `φ''(n*(θ₀)) > 0` (`h''(n*) > 0 ∨ ∃ i, g_i ≠ 0`),
@@ -76,7 +76,7 @@ By contrast, global monotonicity (`strictAntiOn_nStar_d`, `strictMonoOn_nStar_si
 `IsLearningStdDev` and `IsLocalRegularAt` alone.
 -/
 
-@[expose] public section
+public section
 
 open Filter MeasureTheory ProbabilityTheory Set
 open scoped Topology NNReal

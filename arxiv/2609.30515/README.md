@@ -1,16 +1,18 @@
 # Prevalence and the rate of antigenic evolution are jointly determined in an eco-evolutionary SIR model
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of Daniel Gomez and Joshua B. Plotkin, *"Prevalence and the rate of antigenic evolution are jointly determined in an eco-evolutionary SIR model"*, `arXiv:2609.30515v1`.
 
 ## Formalization Notes
 
-All entries below refer to the compiled source `arxiv-submission-01.tex` (`arXiv:2609.30515v1`). Each mathematical discrepancy is minor and locally repairable (Case 1); counterexamples and amended forms are proved inside `namespace Papers.arxiv_2609_30515` under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`), and all downstream equations in the paper remain unaffected.
+All entries below refer to the compiled source `arxiv-submission-01.tex` (`arXiv:2609.30515v1`). Each mathematical discrepancy is minor and locally repairable; counterexamples and amended forms are proved inside `namespace Papers.arxiv_2609_30515` under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`), and all downstream equations in the paper remain unaffected.
 
 ### 1. Small-`m` Expansion Prefactor Sign and `R₀` Placement (`arxiv-submission-01.tex:770`)
 
 ### Source Claim
 
-In Appendix B (`arxiv-submission-01.tex:770`), substituting the composite integrals from lines 762 and 766 into `(2.12a)` (`eq:nonlin_sys_0_1`) and expanding in powers of `m` is written as:
+In Appendix B (`arxiv-submission-01.tex:770`), substituting the composite integrals from lines 762 and 766 into Eq. (20a) and expanding in powers of `m` is written as:
 
 $$-\frac{m}{\mathcal{R}_0 c_{\mathrm{asy}}} \left( \frac{c_{\mathrm{asy}}}{\mathcal{R}_0 I_{\mathrm{asy}}}(\mathcal{R}_0 - w) - (1 - w)\mathcal{K}\!\left(\frac{\mathcal{R}_0 I_{\mathrm{asy}}}{c_{\mathrm{asy}}}\right) - c_{\mathrm{asy}} + \frac{I_{\mathrm{asy}} \sigma_{\mathrm{asy}}^2}{4\mathcal{R}_0} \right) - (1 - w)\frac{I_{\mathrm{asy}} \sigma_{\mathrm{asy}}^2}{4 c_{\mathrm{asy}}} + \mathrm{h.o.t.} = 0.$$
 
@@ -28,12 +30,12 @@ yields two local typographical discrepancies in line 770:
 With these two corrections, the exact algebraic identity (including the explicit `O(m²)` remainder) is:
 $$\text{composite residual} = +\frac{m}{\mathcal{R}_0 c_{\mathrm{asy}}} \left( \frac{c_{\mathrm{asy}}}{\mathcal{R}_0 I_{\mathrm{asy}}}(\mathcal{R}_0 - w) - (1 - w)\mathcal{K}(\zeta) - c_{\mathrm{asy}} + \frac{\mathcal{R}_0 I_{\mathrm{asy}} \sigma_{\mathrm{asy}}^2}{4} \right) - (1 - w)\frac{I_{\mathrm{asy}}\sigma_{\mathrm{asy}}^2}{4 c_{\mathrm{asy}}} + \frac{m^2}{\mathcal{R}_0 c_{\mathrm{asy}}}\mathcal{K}(\zeta) - \frac{m^2(\mathcal{R}_0 - w)}{\mathcal{R}_0^2 I_{\mathrm{asy}}(m + \mathcal{R}_0 I_{\mathrm{asy}})}.$$
 
-Because `m / (R₀ c_asy) ≫ 1` when `ε² ≪ m ≪ ε` and `c_asy, I_asy, σ_asy² = O(ε)`, setting the leading `O(m / (R₀ c_asy))` coefficient to zero yields the exact downstream equation `ζ K(ζ) - (R₀ - w) / (1 - w) = 0` (`eq:small-m-nonlinear-eq`, line 774) regardless of the overall sign of `m / (R₀ c_asy)`.
+Because `c_asy, I_asy, σ_asy² = O(ε)` and `ε² ≪ m ≪ ε` imply `(1 - w) I_asy σ_asy² / (4 c_asy) = O(ε) ≪ m / (R₀ c_asy)` (and the `O(m² / ε)` and `O(m² / ε²)` remainder terms as well as `-c_asy + R₀ I_asy σ_asy² / 4 = O(ε)` are subleading relative to `m / (R₀ c_asy)`), setting the leading `O(m / (R₀ c_asy))` coefficient to zero yields the exact downstream equation `ζ K(ζ) - (R₀ - w) / (1 - w) = 0` (Eq. (27b), line 774) regardless of the overall sign of `m / (R₀ c_asy)`.
 
 ### Lean Verification
 
 - Exact amended identity: `Papers.arxiv_2609_30515.erratum_L770_exact_expansion` (`Papers/arxiv_2609_30515/SmallMPeakAndErrata.lean`)
-- Downstream equivalence of `eq:small-m-nonlinear-eq`: `Papers.arxiv_2609_30515.erratum_L770_downstream_sound` (`Papers/arxiv_2609_30515/SmallMPeakAndErrata.lean`)
+- Downstream equivalence of Eq. (27b): `Papers.arxiv_2609_30515.erratum_L770_downstream_sound` (`Papers/arxiv_2609_30515/SmallMPeakAndErrata.lean`)
 - Concrete counterexample on `expKernel` showing `printedL770Expr` differs strictly from both `repairedL770Expr` and `smallMCompositeOuterResidual`: `Papers.arxiv_2609_30515.erratum_L770_counterexample` (`Papers/arxiv_2609_30515/SmallMPeakAndErrata.lean`)
 
 ---
@@ -48,11 +50,11 @@ $$\int_0^\infty K'(u) r_{\mathrm{asy}}(-u)\,du \sim \frac{1 - w}{c_{\mathrm{asy}
 
 ### Discrepancy and Adjusted formulation
 
-From the composite approximation `eq:m-small-asy-r-comp` (`arxiv-submission-01.tex:757`), the prefactor multiplying `(1 - m - w) / c_asy` is **`I_asy`** (so `I_asy / c_asy = ζ_star / R₀ = O(1)`). Consequently, the factor `I_asy` was omitted on the right-hand side of line 788; the true leading-order asymptotic is:
+From the composite approximation Eq. (35) (`arxiv-submission-01.tex:757`), the prefactor multiplying `(1 - m - w) / c_asy` is **`I_asy`** (so `I_asy / c_asy = ζ_star / R₀ = O(1)`). Consequently, the factor `I_asy` was omitted on the right-hand side of line 788; the true leading-order asymptotic is:
 
 $$\int_0^\infty K'(u) r_{\mathrm{asy}}(-u)\,du \sim \frac{1 - w}{c_{\mathrm{asy}}} I_{\mathrm{asy}} \mathcal{H}\!\left(\frac{\mathcal{R}_0 I_{\mathrm{asy}}}{c_{\mathrm{asy}}}\right) + O(\sigma_{\mathrm{asy}}, m).$$
 
-Since `I_asy = O(ε)` and `c_asy = O(ε)`, the repaired right-hand side remains finite and positive as `ε → 0⁺`, whereas the literally printed right-hand side `(1 - w) / c_asy * H(R₀ I_asy / c_asy)` diverges to `+∞`. Moreover, line 792 directly below (`(1 - w) σ_asy² (R₀ I_asy / c_asy) H(R₀ I_asy / c_asy) - c_asy = 0`) already uses the repaired expression with `I_asy` present, so all downstream results (`eq:small-m-asymptotics`) are unaffected.
+Since `I_asy = O(ε)` and `c_asy = O(ε)`, the repaired right-hand side remains finite and positive as `ε → 0⁺`, whereas the literally printed right-hand side `(1 - w) / c_asy * H(R₀ I_asy / c_asy)` diverges to `+∞`. Moreover, line 792 directly below (`(1 - w) σ_asy² (R₀ I_asy / c_asy) H(R₀ I_asy / c_asy) - c_asy = 0`) already uses the repaired expression with `I_asy` present, so all downstream results (Eq. (27a)) are unaffected.
 
 ### Lean Verification
 
@@ -81,11 +83,12 @@ $$0 < g_1'(0) \leq \mathcal{R}_0 R_e.$$
 
 Conditions `i.)–iii.)` (`K(z) = 0` for `z ≤ 0`, `0 < K(z) ≤ 1` monotone increasing for `z > 0`, `lim_{z→0⁺} K(z)/z = 1`) together with `lim_{z→∞} K(z) = 1` do not prevent `K'(z) > 1` on `(0, ∞)`. For instance,
 $$K_1(z) = \begin{cases} 1 - \dfrac{1}{1 + z + 100 z^3}, & z > 0, \\ 0, & z \leq 0, \end{cases}$$
-satisfies `IsNormalizedKernel K₁` and `lim_{z→∞} K₁(z) = 1`, yet `K₁'(1/10) = 25/9 > 1`. Choosing the strictly positive integrable recovered density `r_e(v) = exp(-|v|) + 1000 · 1_{(-11/100, -9/100]}(v)` (`R_e = ∫ r_e = 22`) yields `g₁'(0) ≥ 40 R₀ > 22 R₀ = R₀ R_e`. Adding the sharp hypothesis `∀ z > 0, K'(z) ≤ 1` restores `0 < g₁'(0) ≤ R₀ R_e` (`ModelReduction.pulseG1_deriv_zero_bounds`).
+satisfies `IsNormalizedKernel K₁` and `lim_{z→∞} K₁(z) = 1`, yet `K₁'(1/10) = 25/9 > 1`. Choosing the smooth (`C^∞`) strictly positive integrable recovered density `r_e(v) = (1/1000) exp(-v²) + 200 exp(-10⁶ (v + 1/10)²)` (`R_e = ∫ r_e = (201/1000) √π < 1/2`, compatible with `S_e + I_e + R_e = 1` for `S_e, I_e > 0`) yields `g₁'(0) ≥ 0.375 R₀ > 0.37 R₀ > R₀ R_e`. Adding the sharp hypothesis `∀ z > 0, K'(z) ≤ 1` restores `0 < g₁'(0) ≤ R₀ R_e` (`ModelReduction.pulseG1_deriv_zero_bounds`).
 
 ### Lean Verification
 
 - Kernel construction and `K₁'(1/10) > 1`: `Papers.arxiv_2609_30515.counterexampleK1`, `Papers.arxiv_2609_30515.isNormalizedKernel_counterexampleK1` (`Papers/arxiv_2609_30515/KernelErrata.lean`)
+- Regularity, decay, and mass `< 1/2` of `counterexampleR1`: `Papers.arxiv_2609_30515.erratum_L305_counterexampleR1_regularity` (`Papers/arxiv_2609_30515/KernelErrata.lean`)
 - Explicit `g₁'(0) > R₀ R_e` counterexample: `Papers.arxiv_2609_30515.erratum_L305_pulseG1_deriv_counterexample` (`Papers/arxiv_2609_30515/KernelErrata.lean`)
 - Repaired upper bound with `hK'_le_one`: `Papers.arxiv_2609_30515.pulseG1_deriv_zero_bounds` (`Papers/arxiv_2609_30515/ModelReduction.lean`)
 
@@ -117,7 +120,7 @@ Adding the explicit far-field normalization `Tendsto K atTop (𝓝 1)` repairs b
 
 ### 6. Lambert-W Crossover Upper-Threshold Typographical Note (`arxiv-submission-01.tex:816, 819`)
 
-In Appendix B (`arxiv-submission-01.tex:816, 819`), the upper validity threshold of the Lambert-W peak-separation branch is printed as `ε² ≪ m ≪ ε² √|log ε|`. Because `c_asy = O(ε)`, `σ_asy = O(√ε)`, and `z ~ √(2 |log ε|)` (`L814`), the dominance condition `m / c_asy ≪ σ_asy z` (`L808`) actually yields `m ≪ c_asy σ_asy z = O(ε^{3/2} √|log ε|)`, matching the adjacent logarithmic regime `ε^{3/2} √|log ε| ≪ m ≪ ε` (`L808, 820`). The `O(√(ε |log ε|))` peak-separation scaling (`L823`) holds rigorously for both branches (`SmallMPeakAndErrata.isBigO_smallMPeakSepLambertW_leading` and `SmallMPeakAndErrata.isBigO_smallMPeakSepLog_leading`).
+In Appendix B (`arxiv-submission-01.tex:816, 819`), the upper validity threshold of the Lambert-W peak-separation branch is printed as `ε² ≪ m ≪ ε² √|log ε|`. Because `c_asy = O(ε)`, `σ_asy = O(√ε)`, and `z ~ √(2 log(1 / σ_asy)) ~ √|log ε|` (`L814`), the dominance condition `m / c_asy ≪ σ_asy z` (`L808`) actually yields `m ≪ c_asy σ_asy z = O(ε^{3/2} √|log ε|)`, matching the adjacent logarithmic regime `ε^{3/2} √|log ε| ≪ m ≪ ε` (`L808, 820`). This scaling (`c σ z / (ε^{3/2} √|log ε|) → C₀ √S₀ > 0` while `(ε² √|log ε|) / (c σ z) → 0`) is proved in `SmallMPeakAndErrata.lambertW_crossover_threshold_verified`, and the `O(√(ε |log ε|))` peak-separation scaling (`L823`) holds rigorously for both branches (`SmallMPeakAndErrata.isBigO_smallMPeakSepLambertW_leading` and `SmallMPeakAndErrata.isBigO_smallMPeakSepLog_leading`).
 
 ## Source & Attribution
 
@@ -131,21 +134,20 @@ In Appendix B (`arxiv-submission-01.tex:816, 819`), the upper validity threshold
 
 ## Scope
 
-All formalized definitions, theorems, asymptotics, exact integral identities, exponential-kernel reductions, large-`m` optimal-virulence results, and Case-1 formalization notes verifications are proved inside `namespace Papers.arxiv_2609_30515` strictly under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`).
+All formalized definitions, theorems, asymptotics, exact integral identities, exponential-kernel reductions, large-`m` optimal-virulence results, and discrepancy verifications are proved inside `namespace Papers.arxiv_2609_30515` strictly under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`).
 
-Sections 3.1–3.2 of `arxiv-submission-01.tex` (numerical continuation of the nonlinear closure system via `SciPy` `brentq`/`fsolve` and `SBDF-2 IMEX` PDE simulations plotted in Figures 2–5) are empirical computational studies rather than analytical theorems; their underlying analytical equations, monotonicity properties, and leading-order regime asymptotics are formalized in full. Minor kernel-hypothesis clarifications (`arxiv-submission-01.tex:150, 282, 299, 305, 775, 780`) and display discrepancies in Appendix B (`arxiv-submission-01.tex:770, 788`) are verified and repaired with explicit counterexamples under Case 1 in `## Formalization Notes`, leaving all downstream formulas (`eq:small-m-nonlinear-eq` and `eq:small-m-asymptotics`) intact.
+Sections 3.1–3.2 of `arxiv-submission-01.tex` (numerical continuation of the nonlinear closure system via `SciPy` `brentq`/`fsolve` and `SBDF-2 IMEX` PDE simulations plotted in Figures 2–5) are empirical computational studies rather than analytical theorems; their underlying analytical equations, monotonicity properties, and leading-order regime asymptotics are formalized in full. Minor kernel-hypothesis clarifications (`arxiv-submission-01.tex:150, 282, 299, 305, 775, 780`) and display discrepancies in Remark 2 (`L388`) and Appendix B (`L770, 788, 816, 819`) are verified and repaired with explicit counterexamples in `## Formalization Notes`, leaving all downstream formulas (Eqs. (27a)–(27b)) intact.
 
 ## Module Map
 
-- [Papers/arxiv_2609_30515.lean](Papers/arxiv_2609_30515/) — Top-level umbrella module exporting all paper modules.
 - [Defs.lean](Papers/arxiv_2609_30515/Defs.lean) — Cross-immunity kernel predicates (`IsCrossImmunityKernel`, `IsNormalizedKernel`), `expKernel`, dimensional/non-dimensional eco-evolutionary SIR systems, traveling pulse ODEs, WKB Gaussian and recovered profiles, small-`m` functionals `smallMFuncK`/`smallMFuncH`, and large-`m` `totalInfectedLargeM`/`optimalVirulenceLargeM`.
-- [ModelReduction.lean](Papers/arxiv_2609_30515/ModelReduction.lean) — Dimensional population balance `(1.6)`, Fubini kernel rescaling and non-dimensionalization `(1.8)–(1.13)`, disease-free linearization threshold `R₀ > 1`, traveling-pulse reduction `(2.1)–(2.3)`, mass conservation and proportion bounds `(2.4)`, strict monotonicity and unique root of `g₁` `(2.5)`, and marginal stability speed lower bound `c ≥ ε c₀` `(2.6)`.
-- [ExactIdentities.lean](Papers/arxiv_2609_30515/ExactIdentities.lean) — Population-weighted moments (`pulseAvg`, `pulseCov`, `pulseVar`), exact mean growth balance `⟨g₁⟩ = 0`, Price equation `cov[g₁, u] = c`, Fisher's fundamental theorem counterpart `var[g₁] + ε² ⟨g₁''⟩ = c ⟨g₁'⟩`, moving-frame Fisher balance `(2.16)`, and leading-order Gaussian checks.
-- [AsymptoticPulse.lean](Papers/arxiv_2609_30515/AsymptoticPulse.lean) — Liouville WKB transformation, quadratic Taylor expansion of the phase integral `(2.8)`, asymptotic recovered ODE `(2.10)` with integrability and backward-integrating-factor uniqueness, closure equivalence `(2.12)`, Remark 1 asymptotic mass conservation, and Remark 2 `erfc`/`erfcU` representation and rescaled IVP `(2.13)–(2.14)`.
-- [LargeMRegime.lean](Papers/arxiv_2609_30515/LargeMRegime.lean) — Large-`m` (`m ≫ √ε`) closed-form solution `(2.17)`, uniqueness, hyperbola identity `c_asy σ_asy² = 8 ε²`, comparative statics in `(m, w, R₀, ε)`, `erfc` tail asymptotic for `r_asy`, outer Gaussian approximation `recoveredAsyOuter`, and dominated-convergence outer closure integrals (Appendix A).
-- [SmallMRegime.lean](Papers/arxiv_2609_30515/SmallMRegime.lean) — Small-`m` (`ε² ≪ m ≪ ε`) functionals `smallMFuncK` and `smallMFuncH` `(2.18)`, integration-by-parts identities, exact `erfc` inner integral `-1/4` and dominated-convergence limit, continuity, strict monotonicity, boundary limits, unique solvability of `ζ K(ζ) = (R₀ - w) / (1 - w)` `(2.19b)`, and leading-order system `(2.19a)`.
-- [SmallMPeakAndErrata.lean](Papers/arxiv_2609_30515/SmallMPeakAndErrata.lean) — Matched composite recovered profile `smallMRComp` (`eq:m-small-asy-r-comp`), stationary-point derivative, approximate peak root existence/uniqueness (`eq:m-small-peak-eq`), negativity and strict `m`-monotonicity of the peak lag (`L458–459, L823`), logarithmic and `Real.lambertW` peak-separation branches (`eq:m-small-peak-sep`) with `O(√(ε |log ε|))` bounds and leading-order limits, and Appendix B Case-1 formalization notes verifications (`L770`, `L788`).
-- [KernelErrata.lean](Papers/arxiv_2609_30515/KernelErrata.lean) — Case-1 normalized-kernel counterexamples `counterexampleK1` (`L305–307`, exhibiting the need for `K'(z) ≤ 1`) and `counterexampleK2` (`L150, 282, 299, 775, 780`, exhibiting the need for `lim_{z→∞} K(z) = 1`).
-- [ExponentialKernel.lean](Papers/arxiv_2609_30515/ExponentialKernel.lean) — Three simplifications for `expKernel` (§2.5 and Appendix C): localization PDEs `(2.21a)` and far-field limits `(2.21b)–(2.21c)`, moments `momentQ`/`momentJ` via `erfcU`, closure system reduction `(C.6)`, three-term linear recursion, convergent series `(C.5)`, and `TauCeti.lowerIncompleteGamma` representations of `K(ζ)` and `H(ζ)`.
-- [OptimalVirulence.lean](Papers/arxiv_2609_30515/OptimalVirulence.lean) — Large-`m` total infected population maximization (§3.3, `(3.2)` and Figure 7), positivity threshold, quadratic reparameterization, strict global optimum at `optimalVirulenceLargeM`, complete `(R₀, b₀)` phase diagram across `2 ≤ b₀`, `2 m ≤ b₀ < 2`, and `m < b₀ < 2 m`, interval-width monotonicity and blow-up, and joint non-vacuity witnesses.
-- [Formalization Notes](#formalization-notes) — Statement discrepancies and Case-1 repairs for `arxiv-submission-01.tex:150, 282, 299, 305, 388, 770, 775, 780, 788, 816, 819`.
+- [ModelReduction.lean](Papers/arxiv_2609_30515/ModelReduction.lean) — Dimensional population balance Eq. (6), Fubini kernel rescaling and non-dimensionalization Eqs. (9a)–(11b), disease-free linearization threshold `R₀ > 1` (plus `isDimSIRSolution_dfe`), traveling-pulse reduction Eqs. (12)–(14b), mass conservation and proportion bounds Eq. (15), strict monotonicity and unique root of `g₁` Eq. (16a) (with `pulseG1_deriv_zero_bounds` and `deriv_pulseG1_zero_bounds`), and marginal stability speed lower bound `c ≥ ε c₀` Eq. (17).
+- [ExactIdentities.lean](Papers/arxiv_2609_30515/ExactIdentities.lean) — Population-weighted moments (`pulseAvg`, `pulseCov`, `pulseVar`), exact mean growth balance `⟨g₁⟩ = 0`, Price equation `cov[g₁, u] = c`, Fisher's fundamental theorem counterpart `var[g₁] + ε² ⟨g₁''⟩ = c ⟨g₁'⟩`, moving-frame Fisher balance Eq. (24), and leading-order Gaussian checks.
+- [AsymptoticPulse.lean](Papers/arxiv_2609_30515/AsymptoticPulse.lean) — Liouville WKB transformation, quadratic Taylor expansion of the phase integral Eqs. (18a)–(18b), asymptotic recovered ODE Eqs. (19a)–(19c) with integrability and backward-integrating-factor uniqueness, closure equivalence Eqs. (20a)–(20b), Remark 1 asymptotic mass conservation, and Remark 2 `erfc`/`erfcU` representation and rescaled IVP Eqs. (21)–(22c).
+- [LargeMRegime.lean](Papers/arxiv_2609_30515/LargeMRegime.lean) — Large-`m` (`m ≫ √ε`) closed-form solution Eq. (25), uniqueness, hyperbola identity `c_asy σ_asy² = 8 ε²`, comparative statics in `(m, w, R₀, ε)`, `erfc` tail asymptotic Eq. (32) for `r_asy`, outer Gaussian approximation `recoveredAsyOuter`, and dominated-convergence outer closure integrals (Appendix A).
+- [SmallMRegime.lean](Papers/arxiv_2609_30515/SmallMRegime.lean) — Small-`m` (`ε² ≪ m ≪ ε`) functionals `smallMFuncK` and `smallMFuncH` Eq. (26), integration-by-parts identities, exact `erfc` inner integral `-1/4` and dominated-convergence limit, continuity, strict monotonicity, boundary limits, unique solvability of `ζ K(ζ) = (R₀ - w) / (1 - w)` Eq. (27b), and leading-order system Eq. (27a).
+- [SmallMPeakAndErrata.lean](Papers/arxiv_2609_30515/SmallMPeakAndErrata.lean) — Matched composite recovered profile `smallMRComp` (Eq. (35)), stationary-point derivative, approximate peak root existence/uniqueness (Eq. (36)), negativity and strict `m`-monotonicity of the peak lag (`L458–459, L823`), logarithmic and `Real.lambertW` peak-separation branches (Eq. (37)) with `O(√(ε |log ε|))` bounds and crossover threshold `lambertW_crossover_threshold_verified`, and Appendix B formalization-note verifications (`L770`, `L788`, `L816`, `L819`).
+- [KernelErrata.lean](Papers/arxiv_2609_30515/KernelErrata.lean) — Normalized-kernel counterexamples `counterexampleK1` (`L305–307`, exhibiting the need for `K'(z) ≤ 1`) and `counterexampleK2` (`L150, 282, 299, 775, 780`, exhibiting the need for `lim_{z→∞} K(z) = 1`).
+- [ExponentialKernel.lean](Papers/arxiv_2609_30515/ExponentialKernel.lean) — Three simplifications for `expKernel` (§2.5, Eq. (28), and Appendix C): localization PDEs Eq. (29a) and far-field limits Eqs. (29b)–(29c), moments `momentQ`/`momentJ` via `erfcU`, closure system reduction Eqs. (39a)–(39b), three-term linear recursion, convergent series Eq. (38), and `TauCeti.lowerIncompleteGamma` representations of `K(ζ)` and `H(ζ)`.
+- [OptimalVirulence.lean](Papers/arxiv_2609_30515/OptimalVirulence.lean) — Large-`m` total infected population maximization (§3.3, Eq. (31) and Figure 7), positivity threshold, quadratic reparameterization, strict global optimum at `optimalVirulenceLargeM`, complete `(R₀, b₀)` phase diagram across `2 ≤ b₀`, `2 m ≤ b₀ < 2`, and `m < b₀ < 2 m`, interval-width monotonicity and blow-up, and joint non-vacuity witnesses.
+- [Formalization Notes](#formalization-notes) — Statement discrepancies and local repairs for `arxiv-submission-01.tex:150, 282, 299, 305, 388, 770, 775, 780, 788, 816, 819`.

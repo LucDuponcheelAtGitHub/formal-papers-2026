@@ -2,7 +2,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Aksel Eruysal, S. Kaan Gürbüzer,
    "Asymptotic Bounds for Irredundant Covers of Square Grids by 2 x 2 Cards", arXiv:2609.10063
-   (v1), https://arxiv.org/abs/2609.10063v1. Original paper copyright (c) 2026 the author(s),
+   (v2), https://arxiv.org/abs/2609.10063v2. Original paper copyright (c) 2026 the author(s),
    licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without
    warranties (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications:
    mathematical statements and proofs translated and formalized in Lean 4; no endorsement by the
@@ -24,7 +24,7 @@ import Mathlib.Tactic.Ring
 
 This module formalizes the foundational definitions of Aksel Eruysal and S. Kaan Gürbüzer,
 *"Asymptotic Bounds for Irredundant Covers of Square Grids by `2 × 2` Cards"*
-(`arXiv:2609.10063v1`), under standard Lean axioms. It defines the `m × m` square grid `G_m`,
+(`arXiv:2609.10063v2`), under standard Lean axioms. It defines the `m × m` square grid `G_m`,
 axis-aligned `2 × 2` cards `C_{a,b}`, boundary and interior grid squares and cards, configurations,
 square covering multiplicities, private squares, irredundant covers, the extremal function `F(m)`,
 multiplicity classes, private-square surplus, cover defect, and `3 × 3` footprints.
@@ -52,7 +52,7 @@ multiplicity classes, private-square surplus, cover defect, and `3 × 3` footpri
 
 ## Source correspondence
 
-- `\label{sec:definitions}` (`arXiv:2609.10063v1`, lines 213–293, Definitions 2.1–2.5): `grid`,
+- `\label{sec:definitions}` (`arXiv:2609.10063v2`, lines 213–293, Definitions 2.1–2.5): `grid`,
   `cardAt`, `allCards`, `boundaryGrid`, `interiorGrid`, `IsBoundaryCard`, `IsConfiguration`,
   `coverMult`, `IsPrivateSquare`, `IsIrredundantCover`, `maxIrredundantCard`, `multClass`,
   `multCount`, `privateSurplus`, `coverDefect`, `footprint`.

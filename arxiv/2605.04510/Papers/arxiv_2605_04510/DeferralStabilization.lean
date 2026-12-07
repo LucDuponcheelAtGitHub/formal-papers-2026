@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Leonard Boussioux, Alexandre Jacquillat,
    Ryne Reger, Jacob Wachspress, "Predictive and Prescriptive AI toward Optimizing Wildfire
-   Suppression", arXiv:2605.04510 (v1), https://arxiv.org/abs/2605.04510v1. Original paper copyright
+   Suppression", arXiv:2605.04510 (v2), https://arxiv.org/abs/2605.04510v2. Original paper copyright
    (c) 2026 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -26,7 +26,7 @@ import Mathlib.Tactic.Zify
 This module formalizes Section 5.1 (dual stabilization via deferral-proofness, Definition 1,
 Proposition 1, Equation (5), and the dual price antitonicity constraint
 `ρ_{g, t+1} - ρ_{gt} ≤ 0`) and Appendix B.2 of Boussioux, Jacquillat, Reger, and Wachspress
-(`arXiv:2605.04510v1`), proved under standard Lean axioms.
+(`arXiv:2605.04510v2`), proved under standard Lean axioms.
 
 ## Main declarations
 
@@ -54,12 +54,12 @@ Proposition 1, Equation (5), and the dual price antitonicity constraint
 
 Corresponds to Section 5.1 (Definition 1, Proposition 1, Equation (5), dual stabilization
 inequality `ρ_{g(t+1)} - ρ_{gt} ≤ 0`) and Appendix B.2 (proof of Proposition 1) of `main.tex`
-(`arXiv:2605.04510v1`).
+(`arXiv:2605.04510v2`).
 
 ## Formalization notes
 
 Proposition 1 and Appendix B.2
-(`main.tex:1357-1417`, `arXiv:2605.04510v1`) treat every integer
+(`main.tex:1357-1417`, `arXiv:2605.04510v2`) treat every integer
 demand vector in `{0, ..., J}^T` as realizable in `𝒬_g` and reconstruct `x_t` via a forward
 difference formula `B_{q^* t} + ⌊δ_{gt}⌋ - ⌊δ_{g,t-1}⌋` (and `B_{q^* T} - ⌊δ_{g,T-1}⌋` at `t = T`).
 That forward difference can be strictly negative (`appendixB2_formula_neg_exists`), and

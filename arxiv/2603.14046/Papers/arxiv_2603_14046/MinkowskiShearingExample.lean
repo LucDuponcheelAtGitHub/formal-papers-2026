@@ -30,9 +30,9 @@ import TauCeti.Geometry.Manifold.DifferentialForm.Wedge.Smooth.Basic
 /-!
 # Example 4 and Appendix 5.1: Minkowski Shearing Null Congruence and Non-Aligned Current
 
-This module formalizes Example 4 and Appendix 5.1 (`\label{ShearyAPP}`) of Govind Menon and
-Rakshak Adhikari, *Further Results on Null and Force-free Electromagnetic Fields*,
-`arXiv:2603.14046v1` (lines 581--638 and 745--797):
+This module formalizes Example 4 and Appendix 5.1 of Govind Menon and Rakshak Adhikari,
+*Further Results on Null and Force-free Electromagnetic Fields*, `arXiv:2603.14046v1`
+(lines 581--638 and 745--797):
 
 * `ex4Domain`, `ex4AppDomain`, `ex4L`, `ex4S`, `ex4Alpha`, `ex4N`, `ex4STilde`, `ex4Phi`,
   `ex4FieldForm`: the twisting congruence
@@ -48,7 +48,9 @@ Rakshak Adhikari, *Further Results on Null and Force-free Electromagnetic Fields
   (`ex4_rotated_isNullFieldSheetFoliation_unique`), has Maxwell current
   $j^\sharp \notin \mathrm{span}\{l\}$ whenever $f(\Phi, z) \ne 0$ and $\xi'(z) \ne 0$, and cannot
   yield a vacuum solution unless $\xi'(z) = 0$ (`ex4FieldForm_isVacuum_imp`).
-* `errata_ex4_shearyj_counterexample`: refutes eqs. (783) and (791) of `Arxiv_macro.tex` at
+* `errata_ex4_eq15_l_flat_counterexample`: refutes the printed Eq. (15) sign (line 771) at
+  $\xi = \mathrm{id}$, $p_0 = (0, 1, 0, 0)$, $v = \partial_z$.
+* `errata_ex4_shearyj_counterexample`: refutes Eq. (16) (lines 782--794) of `Arxiv_macro.tex` at
   $\xi = \mathrm{id}$, $f \equiv 1$, $p_0 = (0, 0, 2, \pi/4)$.
 -/
 
@@ -102,7 +104,7 @@ def ex4AppDomain (ξ : ℝ → ℝ) (hξ : ContDiff ℝ ∞ ξ) : Opens ℝ4 whe
         (hξ.continuous.comp (EuclideanSpace.proj 3 : ℝ4 →L[ℝ] ℝ).continuous)))
 
 /-- Membership characterization for `ex4AppDomain`. -/
-@[simp, grind =]
+@[grind =]
 theorem mem_ex4AppDomain_iff (ξ : ℝ → ℝ) (hξ : ContDiff ℝ ∞ ξ) (p : ℝ4) :
     p ∈ ex4AppDomain ξ hξ ↔ 0 < Real.cos (ξ (p 3)) ∧ 0 < Real.sin (ξ (p 3)) := by rfl
 
@@ -1383,19 +1385,16 @@ theorem ex4FieldForm_emCurrentVec_not_mem_span (ξ : ℝ → ℝ) (hξ : ContDif
     emCurrentVec (ex4Metric ξ hξ) (ex4Orientation ξ hξ) finrank_euclideanSpace_fin
         (ex4FieldForm ξ hξ f hf) p ∉
       Submodule.span ℝ {ex4L ξ hξ p} := by
-  intro hmem
-  obtain ⟨c, hc⟩ := Submodule.mem_span_singleton.mp hmem
+  intro hmem; obtain ⟨c, hc⟩ := Submodule.mem_span_singleton.mp hmem
   have htet := (isNullTetrad_iff _ _ _ _ _).mp (ex4_isNullTetrad ξ hξ) p
   have hg1 : (ex4Metric ξ hξ) p (ex4S ξ hξ p)
       (emCurrentVec (ex4Metric ξ hξ) (ex4Orientation ξ hξ) finrank_euclideanSpace_fin
         (ex4FieldForm ξ hξ f hf) p) = 0 := by
     rw [← hc, map_smul, smul_eq_mul, htet.2.2.2.2.2.1, mul_zero]
   rw [ex4FieldForm_emCurrentVec_eq] at hg1
-  simp only [map_add, map_smul, smul_eq_mul,
-    htet.2.2.2.2.2.1, htet.1, mul_zero, zero_add, mul_one, neg_mul, neg_eq_zero,
-    mul_eq_zero] at hg1
+  simp only [map_add, map_smul, smul_eq_mul, htet.2.2.2.2.2.1, htet.1, mul_zero, zero_add,
+    mul_one, neg_mul, neg_eq_zero, mul_eq_zero] at hg1
   exact hg1.elim hf0 hξ0
-
 /-- Vacuum necessity for Example 4: if `ex4FieldForm` solves the vacuum Maxwell equations on
 `ex4Domain ξ hξ`, then at every point where $f(\Phi, z) \ne 0$, both $\xi'(z) = 0$ and the null
 shear tensor vanishes. -/
@@ -1408,22 +1407,16 @@ theorem ex4FieldForm_isVacuum_imp (ξ : ℝ → ℝ) (hξ : ContDiff ℝ ∞ ξ)
       ∀ u v : TangentSpace I4 p,
         nullShearTensor (ex4Metric ξ hξ) (ex4L ξ hξ) (ex4S ξ hξ) (ex4Alpha ξ hξ) p u v = 0 := by
   have hj0 : emCurrentForm (ex4Metric ξ hξ) (ex4Orientation ξ hξ) finrank_euclideanSpace_fin
-      (ex4FieldForm ξ hξ f hf) = 0 :=
-    ((isVacuumEMField_iff _ _ _ _).mp hvac).2
+      (ex4FieldForm ξ hξ f hf) = 0 := ((isVacuumEMField_iff _ _ _ _).mp hvac).2
   have hjvec0 : emCurrentVec (ex4Metric ξ hξ) (ex4Orientation ξ hξ) finrank_euclideanSpace_fin
-      (ex4FieldForm ξ hξ f hf) p = 0 :=
-    ((ex4Metric ξ hξ).nondegenerate p).1 _ fun v ↦ by
-      rw [ContinuousLinearMap.toBilinForm_apply, g_emCurrentVec_eq, hj0]; simp
+      (ex4FieldForm ξ hξ f hf) p = 0 := ((ex4Metric ξ hξ).nondegenerate p).1 _ fun v ↦ by
+    rw [ContinuousLinearMap.toBilinForm_apply, g_emCurrentVec_eq, hj0]; simp
   have hξ0 : deriv ξ (p.1 3) = 0 := by
     by_contra hne
-    exact ex4FieldForm_emCurrentVec_not_mem_span ξ hξ f hf p hf0 hne
-      (hjvec0 ▸ Submodule.zero_mem _)
+    exact ex4FieldForm_emCurrentVec_not_mem_span ξ hξ f hf p hf0 hne (hjvec0 ▸ Submodule.zero_mem _)
   refine ⟨hξ0, fun u v ↦ ?_⟩
-  have hsh := ex4_nullShearTensor_eq ξ hξ p u v
-  rw [hξ0, zero_mul] at hsh
-  linarith
-
-/-- Errata counterexample for the Appendix current formula (`\label{ShearyAPP}`): at
+  have hsh := ex4_nullShearTensor_eq ξ hξ p u v; rw [hξ0, zero_mul] at hsh; linarith
+/-- Counterexample for the Appendix 5.1 current formula (Eq. (16), lines 782--794): at
 $\xi = \mathrm{id}$, $f \equiv 1$, and $p_0 = (0, 0, 2, \pi/4)$, the actual current is independent
 of $y$ and equals $-l + \tilde{s} = l - s$, whereas the printed formula
 $(-y)\,l - \xi'(z)\,\tilde{s}$ differs from both $+j^\sharp$ and $-j^\sharp$. -/
@@ -1449,37 +1442,56 @@ theorem errata_ex4_shearyj_counterexample :
   let n₀ := ex4NOn U id contDiff_id hUcos p₀
   have hcur := ex4FieldForm_emCurrentVec_sTilde_eq id contDiff_id
     (fun _ : EuclideanSpace ℝ (Fin 2) ↦ (1 : ℝ)) contDiff_const p₀
-  have hz : p₀.1 3 = Real.pi / 4 := by simp [p₀, p₀_vec]
-  have hy : p₀.1 2 = 2 := by simp [p₀, p₀_vec]
-  have hdid : deriv id (Real.pi / 4) = 1 := deriv_id _
-  have hj_eq :
-      jActual = (-1 : ℝ) • ex4LOn U id contDiff_id p₀ + ex4STilde id contDiff_id p₀ := by
+  have ⟨hz, hy⟩ : p₀.1 3 = Real.pi / 4 ∧ p₀.1 2 = 2 := by simp [p₀, p₀_vec]
+  have hj_eq : jActual = (-1 : ℝ) • ex4LOn U id contDiff_id p₀ + ex4STilde id contDiff_id p₀ := by
     dsimp only [jActual]; rw [hcur]
-    simp only [hz, id_eq, hdid, Real.cos_pi_div_four, Real.sin_pi_div_four, mvfderiv_const,
+    simp only [hz, id_eq, deriv_id, Real.cos_pi_div_four, Real.sin_pi_div_four, mvfderiv_const,
       zero_apply, neg_zero, mul_one, div_self (by positivity : Real.sqrt 2 / 2 ≠ 0), zero_sub]
     module
   have htet := (isNullTetrad_iff _ _ _ _ _).mp (ex4On_isNullTetrad U id contDiff_id hUcos) p₀
   have hn_l :=
-    (minkowskiMetricOn U).apply_comm p₀ (ex4LOn U id contDiff_id p₀) n₀ |>.trans htet.2.2.1
+    ((minkowskiMetricOn U).apply_comm p₀ (ex4LOn U id contDiff_id p₀) n₀).trans htet.2.2.1
   have hn_s : minkowskiMetricOn U p₀ (ex4SOn U id contDiff_id hUcos p₀) n₀ = 0 :=
     htet.2.2.2.2.2.2.2.1
   have hsT : ex4STilde id contDiff_id p₀ =
       -(ex4SOn U id contDiff_id hUcos p₀) + (2 : ℝ) • ex4LOn U id contDiff_id p₀ := by
     rw [ex4STilde_eq, hz]; simp [show (2 : ℝ) * (Real.pi / 4) = Real.pi / 2 by ring]; rfl
   have hgn_act : minkowskiMetricOn U p₀ jActual n₀ = -1 := by
-    rw [hj_eq, hsT, map_add, map_add, map_neg, map_smul, map_smul]
-    simp [hn_l, hn_s]; norm_num
+    rw [hj_eq, hsT, map_add, map_add, map_neg, map_smul, map_smul]; simp [hn_l, hn_s]; norm_num
   have hgn_prt : minkowskiMetricOn U p₀ jPrinted n₀ = 4 := by
     simp only [jPrinted, hy, hsT, map_sub, map_add, map_neg, map_smul, sub_apply, add_apply,
-      neg_apply, smul_apply, smul_eq_mul, hn_l, hn_s]
-    norm_num
-  refine ⟨hj_eq, fun h ↦ ?_, fun h ↦ ?_⟩
-  · have hg := congrArg (fun v ↦ minkowskiMetricOn U p₀ v n₀) h
-    rw [hgn_prt, hgn_act] at hg; norm_num at hg
-  · have hg := congrArg (fun v ↦ minkowskiMetricOn U p₀ v n₀) h
-    rw [hgn_prt, map_neg, neg_apply, hgn_act] at hg; norm_num at hg
-
+      neg_apply, smul_apply, smul_eq_mul, hn_l, hn_s]; norm_num
+  exact ⟨hj_eq,
+    fun h ↦ absurd (congrArg (fun v ↦ minkowskiMetricOn U p₀ v n₀) h)
+      (by rw [hgn_prt, hgn_act]; norm_num),
+    fun h ↦ absurd (congrArg (fun v ↦ minkowskiMetricOn U p₀ v n₀) h)
+      (by rw [hgn_prt, map_neg, neg_apply, hgn_act]; norm_num)⟩
+/-- Counterexample for the Appendix 5.1 Eq. (15) $l^\flat$ sign (line 771): at $\xi = \mathrm{id}$,
+$p_0 = (0, 1, 0, 0)$, and $v = \partial_z = \alpha(p_0)$, `ex4_l_flat_eq_adapted` gives $0$
+whereas the printed RHS $-d\Phi + (x\cos\xi - y\sin\xi)\xi'\,dz$ evaluates to $2$. -/
+theorem errata_ex4_eq15_l_flat_counterexample :
+    let U := ex4Domain id contDiff_id; let p₀_vec : ℝ4 := WithLp.toLp 2 ![0, 1, 0, 0]
+    have hp₀ : p₀_vec ∈ U := by rw [mem_ex4Domain_iff]; simp [p₀_vec]
+    let p₀ : U := ⟨p₀_vec, hp₀⟩; let v : TangentSpace I4 p₀ := ex4Alpha id contDiff_id p₀
+    let lAct := (flatForm (ex4Metric id contDiff_id) (ex4L id contDiff_id)).1 p₀ ![v]
+    let lPrt := -mvfderiv I4 (fun q : U ↦ ex4Phi id q.1) p₀ v +
+      ((p₀.1 1 * Real.cos (id (p₀.1 3)) - p₀.1 2 * Real.sin (id (p₀.1 3))) * deriv id (p₀.1 3)) *
+        (flatForm (ex4Metric id contDiff_id) (ex4Alpha id contDiff_id)).1 p₀ ![v]
+    lAct = 0 ∧ lPrt = 2 ∧ lPrt ≠ lAct := by
+  intro U p₀_vec hp₀ p₀ v lAct lPrt
+  have hd : DifferentiableAt ℝ (ex4Phi id) p₀.1 :=
+    (contDiff_ex4Phi contDiff_id).differentiable (by simp) p₀.1
+  have hα : (flatForm (ex4Metric id contDiff_id) (ex4Alpha id contDiff_id)).1 p₀ ![v] = 1 := by
+    rw [ex4_alpha_flat_eq_dz]; simp [v, ex4Alpha_def, ex4AlphaOn_coord, ex4Vec4_3]
+  have hPhi : mvfderiv I4 (fun q : U ↦ ex4Phi id q.1) p₀ v = -1 := by
+    rw [mvfderiv_coord_eq_sum_partial U (fun _ ↦ rfl) hd (fun i ↦ hasDerivAt_coord_add hd i) v]
+    dsimp only [U, v]; rw [ex4Alpha_def, ex4AlphaOn_coord]
+    simp [Fin.sum_univ_four, ex4Vec4_0, ex4Vec4_1, ex4Vec4_2, ex4Vec4_3,
+      ex4Phi_fderiv_z id contDiff_id p₀.1, p₀, p₀_vec]
+  have hAct : lAct = 0 := by
+    dsimp only [lAct]; rw [ex4_l_flat_eq_adapted, hPhi, hα]; simp [p₀, p₀_vec]
+  have hPrt : lPrt = 2 := by dsimp only [lPrt]; rw [hPhi, hα]; simp [p₀, p₀_vec]; norm_num
+  exact ⟨hAct, hPrt, by rw [hAct, hPrt]; norm_num⟩
 end Example4
-
 end Papers.arxiv_2603_14046
 end

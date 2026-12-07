@@ -2,7 +2,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Antonino Favano, Mohammadamin Baniasadi,
    Ian Zieder, Luca Barletta, Alex Dytso, "The Binomial Channel: On Capacity, Optimal Inputs,
-   and Beta-Binomial Approximation", arXiv:2607.02683 (v1), https://arxiv.org/abs/2607.02683v1.
+   and Beta-Binomial Approximation", arXiv:2607.02683 (v2), https://arxiv.org/abs/2607.02683v2.
    Original paper copyright (c) 2026 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -25,7 +25,7 @@ import Papers.arxiv_2607_02683.EntropyBounds
 Boundary-corrected Jeffreys/arcsine mixture output distribution `xieBarronOutput n η` and uniform
 Kullback–Leibler redundancy upper bound `infoDensity_xieBarronOutput_le` (repaired Theorem
 `\label{thm:Barron}`, Eq. (232)) via size-biased factorial-moment expansions, Gamma-remainder
-bounds, and Gaussian/AM-GM tail estimates for `arXiv:2607.02683v1` (Appendix F), formalized
+bounds, and Gaussian/AM-GM tail estimates for `arXiv:2607.02683v2` (Appendix F), formalized
 under standard Lean axioms.
 -/
 

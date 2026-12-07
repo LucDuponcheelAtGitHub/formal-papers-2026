@@ -1,15 +1,17 @@
-# Operator-Norm Sudakov Minoration for Gaussian Chaos of Order Two (`arXiv:2609.23558v1`)
+# Operator-Norm Sudakov Minoration for Gaussian Chaos of Order Two (`arXiv:2609.23558v2`)
+
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
 
 Lean 4 formalization of:
 
 - **Title**: *Operator-norm Sudakov minoration for Gaussian chaos of order two*
 - **Authors**: Witold Bednorz, Rafał Martynek, Rafał Meller
-- **Source**: `arXiv:2609.23558v1` (https://arxiv.org/abs/2609.23558)
+- **Source**: `arXiv:2609.23558v2` (https://arxiv.org/abs/2609.23558)
 
 ## Overview
 
 This package formalizes all definitions, lemmas, propositions, theorems, and corollaries of
-`nowy_operator_sudakov_gaussian_chaos.tex` (`arXiv:2609.23558v1`),
+`nowy_operator_sudakov_gaussian_chaos.tex` (`arXiv:2609.23558v2`),
 including the main operator-norm Sudakov minoration (Theorem 1.1, eqs. `(1.2)`–`(1.3)`),
 Talagrand's Hilbert–Schmidt chaos Sudakov minoration (eq. `(6.1)`), and
 the equal-rank orthogonal-projection oscillation bound (Corollary 6.3, eq. `(6.8)`). All
@@ -48,7 +50,7 @@ None.
 - **Title**: *Operator-norm Sudakov minoration for Gaussian chaos of order two*
 - **Authors / Creators**: Witold Bednorz, Rafał Martynek, Rafał Meller
 - **Copyright**: Copyright © 2026 Witold Bednorz, Rafał Martynek, Rafał Meller
-- **Source**: `arXiv:2609.23558v1` — https://arxiv.org/abs/2609.23558
+- **Source**: `arXiv:2609.23558v2` — https://arxiv.org/abs/2609.23558
 - **License**: Creative Commons Attribution 4.0 International (CC BY 4.0) —
   https://creativecommons.org/licenses/by/4.0/ (legal code:
   https://creativecommons.org/licenses/by/4.0/legalcode)

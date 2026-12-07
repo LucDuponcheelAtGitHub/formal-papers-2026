@@ -49,14 +49,14 @@ Mahmud and Herrman (`arXiv:2607.11596v1`).
   `Papers.arxiv_2607_11596.stencilTaylorRemainder`: per-offset and stencil Taylor remainders
   $R_{r+1}(hj, t, h)$ and $\mathcal{R}_{r+1,h}(j)$.
 - `Papers.arxiv_2607_11596.stencilLM_sampleGrid_taylor`,
-  `Papers.arxiv_2607_11596.scaledGridNorm_stencilTaylorRemainder_le`: **Theorem 3.5**
+  `Papers.arxiv_2607_11596.scaledGridNorm_stencilTaylorRemainder_le`: **Theorem III.6**
   (`thm:taylor-reminder-physical`), physical-space Taylor-moment expansion and $\ell_h^2$ bound.
 - `Papers.arxiv_2607_11596.diffOpAtMomentOrder`,
   `Papers.arxiv_2607_11596.stencilLM_sampleGrid_recovery`,
-  `Papers.arxiv_2607_11596.scaledGridNorm_recoveryRemainder_le`: **Corollary 3.6**
+  `Papers.arxiv_2607_11596.scaledGridNorm_recoveryRemainder_le`: **Corollary III.7**
   (`cor:recovery`), continuum differential operator $D_m$ and $O(h^{m+1})$ recovery.
 - `Papers.arxiv_2607_11596.stencilLM_sampleGrid_sharper_recovery`,
-  `Papers.arxiv_2607_11596.scaledGridNorm_sharperRemainder_le`: **Corollary 3.7**
+  `Papers.arxiv_2607_11596.scaledGridNorm_sharperRemainder_le`: **Corollary III.8**
   (`cor:sharper-expansion`), sharper two-term recovery with $O(h^{m+\rho+1})$ remainder.
 
 ## Source correspondence
@@ -76,7 +76,7 @@ Mahmud and Herrman (`arXiv:2607.11596v1`).
 None.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2607_11596
 
@@ -92,7 +92,7 @@ noncomputable def coordPartialDeriv {d : ℕ} (i : Fin d) (v : (Fin d → ℝ) �
 
 /-- Definitional formula for `coordPartialDeriv`. -/
 theorem coordPartialDeriv_def {d : ℕ} (i : Fin d) (v : (Fin d → ℝ) → ℂ) (x : Fin d → ℝ) :
-    coordPartialDeriv i v x = deriv (fun s : ℝ ↦ v (Function.update x i s)) (x i) :=
+    coordPartialDeriv i v x = deriv (fun s : ℝ ↦ v (Function.update x i s)) (x i) := by
   rfl
 
 private lemma hasDerivAt_update_self {d : ℕ} (x : Fin d → ℝ) (i : Fin d) :
@@ -197,7 +197,7 @@ noncomputable def mixedPartialDeriv {d : ℕ} (α : MultiIndex d) (v : (Fin d �
 /-- Definitional formula for `mixedPartialDeriv`. -/
 theorem mixedPartialDeriv_def {d : ℕ} (α : MultiIndex d) (v : (Fin d → ℝ) → ℂ) :
     mixedPartialDeriv α v =
-      (List.finRange d).foldl (fun g i ↦ (coordPartialDeriv i)^[α i] g) v :=
+      (List.finRange d).foldl (fun g i ↦ (coordPartialDeriv i)^[α i] g) v := by
   rfl
 
 private lemma foldl_coordPartialDeriv_zero {d : ℕ} (l : List (Fin d)) (v : (Fin d → ℝ) → ℂ) :
@@ -713,7 +713,7 @@ end OneDimTaylorAndDirectional
 
 section PhysicalTaylorAndRecovery
 
-/-- **Theorem 3.5** (`thm:taylor-reminder-physical`, expansion): for any $\mathbb{Z}^d$-periodic
+/-- **Theorem III.6** (`thm:taylor-reminder-physical`, expansion): for any $\mathbb{Z}^d$-periodic
 $v \in C^{r+1}(\mathbb{R}^d, \mathbb{C})$ and every grid point $j \in G_N = \mathbb{Z}_N^d$,
 $(A_h v_h)(j) = \sum_{q=0}^r h^q \sum_{|\alpha|=q} \frac{(-1)^{|\alpha|} \mu_\alpha}{\alpha!}
 \partial^\alpha v(hj) + \mathcal{R}_{r+1,h}(j)$. -/
@@ -887,7 +887,7 @@ private lemma norm_pointTaylorRemainder_le {d : ℕ} (r : ℕ) {v : (Fin d → �
             ((∑ i : Fin d, |(t i : ℝ)|) ^ (r + 1) / ((r + 1).factorial : ℝ)) * M := by
           rw [hmulti]
 
-/-- **Theorem 3.5** (`thm:taylor-reminder-physical`, remainder bound): if every $(r+1)$-st mixed
+/-- **Theorem III.6** (`thm:taylor-reminder-physical`, remainder bound): if every $(r+1)$-st mixed
 partial derivative of $v \in C^{r+1}(\mathbb{R}^d, \mathbb{C})$ is uniformly bounded by $M$,
 then $\|\mathcal{R}_{r+1,h}\|_{\ell_h^2} \le h^{r+1} \left(\sum_{t \in T} |c_t|
 \frac{\|t\|_1^{r+1}}{(r+1)!}\right) M$. -/
@@ -938,8 +938,8 @@ theorem diffOpAtMomentOrder_def {d : ℕ} (S : ShiftStencil d) (m : ℕ)
     diffOpAtMomentOrder S m v x =
       (-1 : ℂ) ^ m *
         ∑ α ∈ Finset.piAntidiag Finset.univ m,
-          (discreteMoment S α / (MultiIndex.factorial α : ℂ)) * mixedPartialDeriv α v x :=
-  rfl
+          (discreteMoment S α / (MultiIndex.factorial α : ℂ)) *
+            mixedPartialDeriv α v x := by rfl
 
 private lemma taylor_order_term_eq_diffOp {d N : ℕ} (S : ShiftStencil d) (q : ℕ)
     (v : (Fin d → ℝ) → ℂ) (x : Fin d → ℝ) :
@@ -957,7 +957,7 @@ private lemma taylor_order_term_eq_diffOp {d N : ℕ} (S : ShiftStencil d) (q : 
   have hdeg : MultiIndex.degree α = q := hα.1
   rw [hdeg]; ring
 
-/-- **Corollary 3.6** (`cor:recovery`, expansion): if $S$ has moment order $m \ge 1$ and
+/-- **Corollary III.7** (`cor:recovery`, expansion): if $S$ has moment order $m \ge 1$ and
 $v \in C^{m+1}(\mathbb{R}^d, \mathbb{C})$ is $\mathbb{Z}^d$-periodic, then
 $(A_h v_h)(j) = h^m (D_m v)(hj) + \mathcal{R}_{m+1,h}(j)$. -/
 theorem stencilLM_sampleGrid_recovery {d N : ℕ} [NeZero N] {S : ShiftStencil d} {m : ℕ}
@@ -990,7 +990,7 @@ theorem stencilLM_sampleGrid_recovery {d N : ℕ} [NeZero N] {S : ShiftStencil d
     rw [hinner, mul_zero]
   rw [hlt, zero_add, taylor_order_term_eq_diffOp]
 
-/-- **Corollary 3.6** (`cor:recovery`, remainder bound): explicit $O(h^{m+1})$ bound on the
+/-- **Corollary III.7** (`cor:recovery`, remainder bound): explicit $O(h^{m+1})$ bound on the
 continuum recovery remainder $\|\mathcal{R}_{m+1,h}\|_{\ell_h^2}$. -/
 theorem scaledGridNorm_recoveryRemainder_le {d N : ℕ} [NeZero N] (S : ShiftStencil d)
     (m : ℕ) {v : (Fin d → ℝ) → ℂ} (hv_diff : ContDiff ℝ (m + 1 : ℕ) v) {M : ℝ}
@@ -1002,7 +1002,7 @@ theorem scaledGridNorm_recoveryRemainder_le {d N : ℕ} [NeZero N] (S : ShiftSte
           ‖S.coeff t‖ * ((∑ i : Fin d, |(t i : ℝ)|) ^ (m + 1) / ((m + 1).factorial : ℝ))) * M :=
   scaledGridNorm_stencilTaylorRemainder_le S m hv_diff hbound
 
-/-- **Corollary 3.7** (`cor:sharper-expansion`, expansion): if $S$ has moment order $m$ and
+/-- **Corollary III.8** (`cor:sharper-expansion`, expansion): if $S$ has moment order $m$ and
 $\mu_\alpha = 0$ for all $m < |\alpha| < m + \rho$ ($\rho \ge 1$), then for $\mathbb{Z}^d$-periodic
 $v \in C^{m+\rho+1}(\mathbb{R}^d, \mathbb{C})$,
 $(A_h v_h)(j) = h^m (D_m v)(hj) + h^{m+\rho} (D_{m+\rho} v)(hj) + \mathcal{R}_{m+\rho+1,h}(j)$. -/
@@ -1071,7 +1071,7 @@ theorem stencilLM_sampleGrid_sharper_recovery {d N : ℕ} [NeZero N] {S : ShiftS
     rw [hlt, zero_add, hmid, add_zero, taylor_order_term_eq_diffOp]
   rw [hrange, taylor_order_term_eq_diffOp]
 
-/-- **Corollary 3.7** (`cor:sharper-expansion`, remainder bound): explicit $O(h^{m+\rho+1})$
+/-- **Corollary III.8** (`cor:sharper-expansion`, remainder bound): explicit $O(h^{m+\rho+1})$
 bound on $\|\mathcal{R}_{m+\rho+1,h}\|_{\ell_h^2}$. -/
 theorem scaledGridNorm_sharperRemainder_le {d N : ℕ} [NeZero N] (S : ShiftStencil d)
     (m ρ : ℕ) {v : (Fin d → ℝ) → ℂ} (hv_diff : ContDiff ℝ (m + ρ + 1 : ℕ) v) {M : ℝ}

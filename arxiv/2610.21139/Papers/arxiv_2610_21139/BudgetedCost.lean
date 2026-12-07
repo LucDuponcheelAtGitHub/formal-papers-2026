@@ -2,7 +2,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Swati Gupta, Tianjiao Li, "When is a better
    LLM worth paying for? Stochastic Optimization with Switching Mixed-Fidelity Oracles",
-   arXiv:2610.21139, https://arxiv.org/abs/2610.21139. Original paper copyright (c) 2026 the
+   arXiv:2610.21139v1, https://arxiv.org/abs/2610.21139. Original paper copyright (c) 2026 the
    author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided
    without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
    Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
@@ -17,13 +17,13 @@ import Mathlib.Data.Finset.Powerset
 # Certification-Frequency Cost Tradeoff (Lemma 5, Theorem 3, and Corollary 2)
 
 Formalization of Section 5.3 of Swati Gupta and Tianjiao Li, *When is a better LLM worth paying
-for? Stochastic Optimization with Switching Mixed-Fidelity Oracles*, `arXiv:2610.21139`
+for? Stochastic Optimization with Switching Mixed-Fidelity Oracles*, `arXiv:2610.21139v1`
 (`main_arXiv.tex`), proved under standard Lean axioms.
 
 ## Main declarations
 
-- **Benchmarks (`\eqref{eq:pg-switching-benchmark-stage}`–
-  `\eqref{eq:bad-oracle-identification-cost}`)**: `pgAdmissibleOracles`, `pgBenchStageCost`,
+- **Benchmarks (`Eq. (5.26)`–
+  `Eq. (5.30)`)**: `pgAdmissibleOracles`, `pgBenchStageCost`,
   `pgBenchTotalCost`, `globalAdmissibleOracles`, `globalStageCost`, `globalBenchTotalCost`,
   `firstPGInadmStage`, `badOracleSingleIdentCost`, `badOracleIdentCostWith`, `badOracleIdentCost`,
   `badOracleIdentCostGlobal`.
@@ -31,19 +31,19 @@ for? Stochastic Optimization with Switching Mixed-Fidelity Oracles*, `arXiv:2610
   `blockTotalCost`, `budgetedTotalCost`, `budgetedWorstCaseCost`, `numFailedBlocks`,
   `numSuccessBlocks`, `numEconSwitchSuccessBlocks`, `numBudgetSuccessBlocks`,
   `numFinalSuccessBlocks`.
-- **Lemma 5 (`\label{lem:block-counts}`)**: `twoPiece_crossing_unique`,
+- **Lemma 5**: `twoPiece_crossing_unique`,
   `economic_switches_le_choose_two`, `sge_economic_switches_le_choose_two`.
-- **Theorem 3 (`\label{thm:budgeted-cost}`, `\eqref{eq:budgeted-cost-first}`)**:
+- **Theorem 3 (`Eq. (5.33)`)**:
   `budgeted_cost_le_against_benchmark`, `poolRetention_of_budget_zero`,
   `poolRetention_of_all_pgAdmissible`, `budgeted_cost_le` (Version A),
   `budgeted_cost_le_global` (Version B).
-- **Corollary 2 (`\label{cor:budgeted-U}`, `\eqref{eq:budgeted-fixed-cost}`–
-  `\eqref{eq:budgeted-clean-U}`)**: `budgetedBIndependentCost`, `budgetedOptimalBudget`,
+- **Corollary 2 (`Eq. (5.38)`–
+  `Eq. (5.39)`)**: `budgetedBIndependentCost`, `budgetedOptimalBudget`,
   `budgeted_u_shape_amgm`, `budgeted_u_shape_amgm_eq`, `budgeted_u_shape_tradeoff`,
   `budgeted_u_shape_optimal`, `budgeted_u_shape_tradeoff_global`,
   `budgeted_u_shape_optimal_global`.
 
-See `Papers/arxiv-2610.21139/README.md` (`## Formalization Notes`) for the pool-retention gap at
+See `README.md` (`## Formalization Notes`) for the pool-retention gap at
 `B > 0` in Theorem 3 and Corollary 2; both the pool-retention repair (Version A) and the
 unconditional global-benchmark bound on `noFalseEliminationEvent` (Version B) are proved below.
 -/
@@ -193,7 +193,7 @@ theorem pgBenchTotalCost_nonneg {K : ℕ} (hnn : ∀ lam ∈ pool₀, ∀ k < K,
     hnn lam hlam k (Finset.mem_range.mp hk)
 
 /-- Membership characterization for `globalAdmissibleOracles`. -/
-@[simp] theorem mem_globalAdmissibleOracles {K : ℕ} {lam : ι} :
+theorem mem_globalAdmissibleOracles {K : ℕ} {lam : ι} :
     lam ∈ globalAdmissibleOracles pool₀ bias admPG R₀ K ↔
       lam ∈ pool₀ ∧ ∀ k < K, admPG (stageRadius R₀ k) (bias lam) := by
   simp [globalAdmissibleOracles]
@@ -543,7 +543,7 @@ variable {d : ℕ} {ι : Type*} [DecidableEq ι] {Ωs Ωp : Type u}
   (contract : ι → EuclideanSpace ℝ (Fin d) → ℝ → Ωs → EuclideanSpace ℝ (Fin d))
   (pgReduce : ι → EuclideanSpace ℝ (Fin d) → ℝ → Ωp → EuclideanSpace ℝ (Fin d))
 
-/-- Lemma 5 (`\label{lem:block-counts}`): under two-piece SGE stage costs, the number `Q` of
+/-- Lemma 5: under two-piece SGE stage costs, the number `Q` of
 fully successful blocks terminated by economic switching satisfies `Q ≤ |pool₀|.choose 2`. -/
 theorem economic_switches_le_choose_two (stageCost : ι → ℕ → ℝ) (A B_coeff : ι → ℝ)
     (B R₀ : ℝ) (K Rrep : ℕ) (y₀ : EuclideanSpace ℝ (Fin d)) (pool₀ : Finset ι) {n : ℕ}
@@ -623,7 +623,7 @@ theorem economic_switches_le_choose_two (stageCost : ι → ℕ → ℝ) (A B_co
         obtain ⟨br, hbr, rfl⟩ := List.mem_map.mp (List.mem_toFinset.mp hs); exact hpair_mem br hbr
     _ = pool₀.card.choose 2 := Finset.card_powersetCard 2 pool₀
 
-/-- SGE specialization of Lemma 5 (`\label{lem:block-counts}`): `Q ≤ |pool₀|.choose 2`. -/
+/-- SGE specialization of Lemma 5: `Q ≤ |pool₀|.choose 2`. -/
 theorem sge_economic_switches_le_choose_two (cost cL sigmaSq : ι → ℝ) (B : ℝ) {R₀ : ℝ}
     (hR₀ : R₀ ≠ 0) (K Rrep : ℕ) (y₀ : EuclideanSpace ℝ (Fin d)) (pool₀ : Finset ι)
     (hcost : ∀ lam ∈ pool₀, 0 ≤ cost lam) {n : ℕ}
@@ -872,7 +872,9 @@ private lemma exists_failed_block_of_notMem_pool (stageCost : ι → ℕ → ℝ
       (ν ∉ st.pool → ∃ br' ∈ st.blocks, br'.succeeded = false ∧ br'.oracle = ν) ∧
       (∀ br ∈ st.blocks, ν ∉ br.poolBefore →
         ∃ br' ∈ st.blocks, br'.succeeded = false ∧ br'.oracle = ν ∧ br'.startLevel ≤ br.startLevel)
-  | 0, _ => ⟨fun h ↦ absurd hν₀ h, fun _ h ↦ by cases h⟩
+  | 0, _ => by
+      simp only [budgetedRun_zero]
+      exact ⟨fun h ↦ absurd hν₀ h, fun _ h ↦ by cases h⟩
   | m + 1, hm => by
       obtain ⟨ih_p, ih_b⟩ := exists_failed_block_of_notMem_pool stageCost B R₀ K Rrep y₀ pool₀ ω
         hν₀ m (Nat.le_of_succ_le hm)
@@ -964,7 +966,7 @@ theorem poolRetention_of_all_pgAdmissible (bias : ι → ℝ) (admC admPG : ℝ 
     (fun _ t _ htK ↦ isBlockAdmissible_of_terminal_admPG hR₀ hcompat hmonoC
       (hall ν hν₀ (t - 1) (by omega))) m hm)
 
-/-- Theorem 3, Version A (`\label{thm:budgeted-cost}`, `\eqref{eq:budgeted-cost-first}`):
+/-- Theorem 3, Version A (`Eq. (5.33)`):
 under pool retention of `pgAdmissibleOracles` on `noFalseEliminationEvent`, Algorithm 3 satisfies
 the cost bound against `C_{\mathrm{sw}}^{\mathrm{PG}}` and `C_{\mathrm{bad}}^{\mathrm{PG}}`. -/
 theorem budgeted_cost_le (bias : ι → ℝ) (admC admPG : ℝ → ℝ → Prop) (stageCost pgCost : ι → ℕ → ℝ)
@@ -1003,7 +1005,7 @@ theorem budgeted_cost_le (bias : ι → ℝ) (admC admPG : ℝ → ℝ → Prop)
         (hne k (lt_of_lt_of_le hkt hb.2.1))
       exact (hb.2.2.2.2.2.2.2.2.2.2.1 k hk ν (hret br hbr k hsk hkt hν_adm)).trans_eq hν_eq
 
-/-- Theorem 3, Version B (`\label{thm:budgeted-cost}`, unconditional global-benchmark repair):
+/-- Theorem 3, Version B (unconditional global-benchmark repair):
 on `noFalseEliminationEvent`, with zero pool-retention hypothesis and at least one universally
 PG-admissible oracle in `pool₀`, Algorithm 3 satisfies the cost bound against
 `C_{\mathrm{sw}}^{\mathrm{global}}` and `C_{\mathrm{bad}}^{\mathrm{global}}`. -/
@@ -1049,7 +1051,7 @@ end BudgetedCostTheory
 /-! ### 5. Corollary 2: U-shaped certification-frequency tradeoff -/
 
 /-- `B`-independent cost component `C_{\mathrm{B-independent}}`
-(`\eqref{eq:budgeted-fixed-cost}`). -/
+(`Eq. (5.38)`). -/
 def budgetedBIndependentCost (Rrep : ℕ) (ζ c_cert C_sw C_bad : ℝ) (ell : ℕ) : ℝ :=
   (Rrep : ℝ) * (ζ * C_sw + C_bad) + (Rrep : ℝ) * c_cert * ((ell.choose 2 : ℝ) + (ell : ℝ) + 2)
 
@@ -1138,7 +1140,7 @@ variable {d : ℕ} {ι : Type*} [DecidableEq ι] {Ωs Ωp : Type u}
   (pgReduce : ι → EuclideanSpace ℝ (Fin d) → ℝ → Ωp → EuclideanSpace ℝ (Fin d))
   (bias : ι → ℝ) (admC admPG : ℝ → ℝ → Prop) (stageCost pgCost : ι → ℕ → ℝ) (A B_coeff : ι → ℝ)
 
-/-- Corollary 2, Version A (`\label{cor:budgeted-U}`, `\eqref{eq:budgeted-clean-U}`):
+/-- Corollary 2, Version A (`Eq. (5.39)`):
 under two-piece SGE stage costs and pool retention, for `0 < B ≤ C_{\mathrm{sw}}^{\mathrm{PG}}`,
 `\mathrm{Cost}_B ≤ C_{\mathrm{B-independent}} + \mathcal{R}(\ell B + c_{\mathrm{cert}}
 C_{\mathrm{sw}}^{\mathrm{PG}} / B)`. -/
@@ -1216,7 +1218,7 @@ theorem budgeted_u_shape_optimal {R₀ ζ c_cert : ℝ} (hR₀ : 0 < R₀) (hζ 
     hBpos
   dsimp only at htr ⊢; rw [heq] at htr; linarith
 
-/-- Corollary 2, Version B (`\label{cor:budgeted-U}`, unconditional global-benchmark repair):
+/-- Corollary 2, Version B (unconditional global-benchmark repair):
 for `0 < B ≤ C_{\mathrm{sw}}^{\mathrm{global}}`, `\mathrm{Cost}_B ≤
 C_{\mathrm{B-independent}}^{\mathrm{global}} + \mathcal{R}(\ell B + c_{\mathrm{cert}}
 C_{\mathrm{sw}}^{\mathrm{global}} / B)` unconditionally on `noFalseEliminationEvent`. -/

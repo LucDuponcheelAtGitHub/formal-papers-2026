@@ -21,7 +21,7 @@ import Mathlib.Topology.Algebra.Polynomial
 
 Formalizes strict root interlacing (`HasStrictInterlacingRoots`) for real-rooted univariate
 polynomials with simple roots together with the two Liu–Wang linear-combination criteria recalled in
-Section 4 of `arXiv:2610.37931v2` for proving real-rootedness and root interlacing of univariate
+Section 4 of `arXiv:2610.37931v1` for proving real-rootedness and root interlacing of univariate
 reduced hyperbolic polynomials.
 
 ## Main declarations

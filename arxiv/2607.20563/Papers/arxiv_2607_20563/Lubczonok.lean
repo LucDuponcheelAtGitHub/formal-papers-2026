@@ -67,7 +67,7 @@ Corresponds to `FUZZY_VECTOR.tex`:
 None.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2607_20563
 
@@ -76,7 +76,7 @@ open unitInterval
 section FuzzyNumbers
 
 /-- The symmetric tent membership function on `ℝ` bundled as `FuzzySet.LFuzzySet unitInterval ℝ`. -/
-noncomputable def tentFuzzySet : FuzzySet.LFuzzySet unitInterval ℝ where
+@[expose] noncomputable def tentFuzzySet : FuzzySet.LFuzzySet unitInterval ℝ where
   memGrade z := ⟨FuzzySet.tentMembership z,
     FuzzySet.isUnitIntervalValued_tentMembership.mem_Icc (Set.mem_univ z)⟩
 
@@ -258,14 +258,20 @@ theorem apply_add_eq_min_of_ne (E : LubczonokFuzzyVectorSpace 𝕜 V) {v w : V}
 theorem levelSubspace_antitone (E : LubczonokFuzzyVectorSpace 𝕜 V) {α₁ α₂ : unitInterval}
     (h₁ : α₁ ≤ E 0) (h₂ : α₂ ≤ E 0) (hle : α₁ ≤ α₂) :
     E.levelSubspace α₂ h₂ ≤ E.levelSubspace α₁ h₁ :=
-  fun _ hv ↦ le_trans hle hv
+  fun v hv ↦ by
+    change α₁ ≤ E.toLFuzzySet v
+    exact le_trans hle hv
 
 /-- When `E 0 = 1`, the `(0, 1]`-indexed level subspaces form an `IsSubspaceFiltration`. -/
 theorem isSubspaceFiltration_posLevelSubspace (E : LubczonokFuzzyVectorSpace 𝕜 V)
     (h0 : E 0 = 1) :
     IsSubspaceFiltration (fun α : Set.Ioc (0 : ℝ) 1 ↦
       E.posLevelSubspace α (le_trans unitInterval.le_one' h0.symm.le)) :=
-  fun _ _ hle _ hv ↦ le_trans (posUnitToUnit_strictMono.monotone hle) hv
+  fun _ _ hle ↦
+    E.levelSubspace_antitone
+      (le_trans unitInterval.le_one' h0.symm.le)
+      (le_trans unitInterval.le_one' h0.symm.le)
+      (posUnitToUnit_strictMono.monotone hle)
 
 end LubczonokFuzzyVectorSpace
 
@@ -348,7 +354,7 @@ lemma witnessGradeFinTwo_off {v : EuclideanSpace ℝ (Fin 2)} (hv1 : v.ofLp 1 �
 /-- Concrete non-vacuity witness: a non-crisp Lubczonok fuzzy vector space on
 `EuclideanSpace ℝ (Fin 2)` taking values `1` at `0`, `4/5` on the first coordinate axis, and
 `2/5` outside it. -/
-noncomputable def witnessLubczonokFinTwo :
+@[expose] noncomputable def witnessLubczonokFinTwo :
     LubczonokFuzzyVectorSpace ℝ (EuclideanSpace ℝ (Fin 2)) where
   toLFuzzySet := { memGrade := witnessGradeFinTwo }
   min_le_linearComb' a b x y := by

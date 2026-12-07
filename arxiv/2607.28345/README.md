@@ -1,5 +1,7 @@
 # The Cycle $C_9$ Does Not Admit Uniform Mixing
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of **Alison Gray, Pransu Patel, and Isaiah Young**, *"The cycle $C_9$ does not admit uniform mixing"* (`arXiv:2607.28345v1`).
 
 ## Formalization Notes

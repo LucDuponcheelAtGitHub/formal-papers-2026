@@ -24,7 +24,7 @@ import Mathlib.Tactic.Ring
 Formalizes the linearization bounds of Section 2.1, the degree-bounded parameter check of
 Section 4.1, and the convergence analysis (Section 2.2, **Theorem 1**) of
 Hoang Phi Dung and Duong Khanh Ly, *"Minimizing cumulative infections in SIS epidemic models over
-networks via an edge deletion algorithm"* (`arXiv:2606.30142v1`):
+networks via an edge deletion algorithm"* (`arXiv:2606.30142v2`):
 
 1. **Mean-field linearization and matrix form (Section 2.1)**:
    - Weierstrass product bound $1 - \prod_j (1 - a_j) \le \sum_j a_j$

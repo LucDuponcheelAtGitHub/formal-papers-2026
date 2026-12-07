@@ -23,7 +23,7 @@ Formalizes Section 5 of Soumya Ranjan Pathy and Hamed Rahimian, *An Intersection
 Algorithm for Chance-Constrained Programs with Finite Support* (`arXiv:2609.33946v1`), covering:
 
 - **Dual cones and recourse sets**: `dualCone`, `mem_dualCone_recessionCone_recourse_deterministic`,
-  `recourseChanceSet` ($G'$), `recourseVal` ($u^\omega(\alpha)$ in `\eqref{eq:h_omega}`), and
+  `recourseChanceSet` ($G'$), `recourseVal` ($u^\omega(\alpha)$ in Eq. (17)), and
   `recourseSliceSet` ($F'(\alpha)$).
 - **Single-scenario LP well-posedness**: finite matrix presentation of
   any `TauCeti.IsConvexPolyhedron Xbar`, dual feasibility via homogeneous Farkas duality
@@ -35,10 +35,10 @@ Algorithm for Chance-Constrained Programs with Finite Support* (`arXiv:2609.3394
   `recourseChanceSet_subset_iInter_recourseSliceSet`,
   `convexHull_recourseChanceSet_subset_iInter`, `valid_recourseChanceSet_of_slice`, and
   `recourseModularIntersectionCut_valid_and_violated`.
-- **Erratum 4 counterexample and shifted-value repair**:
+- **Discrepancy 4 counterexample and shifted-value repair**:
   `exists_recourseVal_neg_and_not_submodular_fin_two` showing that `recourseVal` can be negative
-  even with `Xbar = ℝ_+^2` and `α ∈ C*`, causing `\eqref{eq:recourse_chance-c4}` to violate
-  `y ≥ 0` in `\eqref{eq:genprob_chance}` and `submodularReqFn (recourseVal ...)` to fail
+  even with `Xbar = ℝ_+^2` and `α ∈ C*`, causing Eq. (18) to violate
+  `y ≥ 0` in Eq. (8) and `submodularReqFn (recourseVal ...)` to fail
   submodularity; followed by the constant-shifted repair `shiftedRecourseVal` and valid
   `recourseShiftedSubmodularIntersectionCut_valid_and_violated`.
 
@@ -58,16 +58,16 @@ Algorithm for Chance-Constrained Programs with Finite Support* (`arXiv:2609.3394
 ## Formalization Notes
 
 Documents and resolves one discrepancy in `main_R0.tex` (`arXiv:2609.33946v1`):
-- Section 5 (`\eqref{eq:recourse_chance-c4}`, lines 704–716) maps
+- Section 5 (Eq. (18), lines 704–716) maps
   $(y, \beta) := (\alpha^\top x, \beta)$ and $h^\omega := u^\omega(\alpha)$ directly to
-  `\eqref{eq:genprob_chance}` (`y ≥ 0`) and the submodular cut machinery (`0 ≤ h` for
+  Eq. (8) (`y ≥ 0`) and the submodular cut machinery (`0 ≤ h` for
   `isSubmodular_submodularReqFn`), which fails when $u^\omega(\alpha) < 0$
   (`exists_recourseVal_neg_and_not_submodular_fin_two`). Subtracting `uMin = min_ω u^ω(α)` restores
   both `0 ≤ h̃` and `0 ≤ ỹ` (`recourseChanceSet_mem_mixingKnapsackSet_shifted`) and yields valid
   shifted submodular intersection cuts.
 -/
 
-@[expose] public section
+public section
 
 open scoped BigOperators Matrix
 
@@ -94,11 +94,14 @@ def dualCone [Fintype n] (C : Set (n → ℝ)) : PointedCone ℝ (n → ℝ) whe
     exact mul_nonneg c.2 (hα r hr)
 
 lemma dualCone_def [Fintype n] (C : Set (n → ℝ)) :
-    (dualCone C : Set (n → ℝ)) = {α | ∀ r ∈ C, 0 ≤ α ⬝ᵥ r} := rfl
+    (dualCone C : Set (n → ℝ)) = {α | ∀ r ∈ C, 0 ≤ α ⬝ᵥ r} := by
+  rw [dualCone]; rfl
 
 @[simp, grind =]
 lemma mem_dualCone_iff [Fintype n] {C : Set (n → ℝ)} {α : n → ℝ} :
-    α ∈ dualCone C ↔ ∀ r ∈ C, 0 ≤ α ⬝ᵥ r := Iff.rfl
+    α ∈ dualCone C ↔ ∀ r ∈ C, 0 ≤ α ⬝ᵥ r := by
+  change α ∈ (dualCone C : Set (n → ℝ)) ↔ _
+  rw [dualCone_def]; rfl
 
 /-- Explicit deterministic-matrix dual-cone characterization (`main_R0.tex`, line 648):
 `α ∈ dualCone (Set.recessionCone ℝ (recourseScenarioSet T W rhs))` iff `Tᵀ *ᵥ σ = α` for some
@@ -117,15 +120,17 @@ def recourseChanceSet {Ω : Type*} [Fintype Ω] (Xbar : Set (n → ℝ)) (P : Ω
 
 lemma recourseChanceSet_def {Ω : Type*} [Fintype Ω] (Xbar : Set (n → ℝ)) (P : Ω → Set (n → ℝ))
     (p : Ω → ℝ) (ε : ℝ) :
-    recourseChanceSet Xbar P p ε = {q | IsDetEquivFeasible Xbar P p ε q.1 q.2} := rfl
+    recourseChanceSet Xbar P p ε = {q | IsDetEquivFeasible Xbar P p ε q.1 q.2} := by
+  rw [recourseChanceSet]
 
 @[simp, grind =]
 lemma mem_recourseChanceSet_iff {Ω : Type*} [Fintype Ω] {Xbar : Set (n → ℝ)}
     {P : Ω → Set (n → ℝ)} {p : Ω → ℝ} {ε : ℝ} {x : n → ℝ} {β : Ω → ℝ} :
-    (x, β) ∈ recourseChanceSet Xbar P p ε ↔ IsDetEquivFeasible Xbar P p ε x β := Iff.rfl
+    (x, β) ∈ recourseChanceSet Xbar P p ε ↔ IsDetEquivFeasible Xbar P p ε x β := by
+  rw [recourseChanceSet_def]; rfl
 
 /-- Single-scenario recourse projection LP optimal value `u^ω(α) = inf {α ⬝ᵥ x | x ∈ P_ω ∩ Xbar}`
-from `\eqref{eq:h_omega}`. -/
+from Eq. (17). -/
 noncomputable def recourseVal [Fintype n] [Fintype d] (T : Matrix m n ℝ) (W : Matrix m d ℝ)
     (rhs : m → ℝ) (Xbar : Set (n → ℝ)) (α : n → ℝ) : ℝ :=
   sInf ((α ⬝ᵥ ·) '' (recourseScenarioSet T W rhs ∩ Xbar))
@@ -133,7 +138,8 @@ noncomputable def recourseVal [Fintype n] [Fintype d] (T : Matrix m n ℝ) (W : 
 lemma recourseVal_def [Fintype n] [Fintype d] (T : Matrix m n ℝ) (W : Matrix m d ℝ)
     (rhs : m → ℝ) (Xbar : Set (n → ℝ)) (α : n → ℝ) :
     recourseVal T W rhs Xbar α =
-      sInf ((α ⬝ᵥ ·) '' (recourseScenarioSet T W rhs ∩ Xbar)) := rfl
+      sInf ((α ⬝ᵥ ·) '' (recourseScenarioSet T W rhs ∩ Xbar)) := by
+  rw [recourseVal]
 
 /-- Single-direction relaxation set `F'(α)` from Section 5 (`main_R0.tex`, line 694). -/
 def recourseSliceSet {Ω : Type*} [Fintype Ω] [Fintype n] [Fintype d]
@@ -149,7 +155,8 @@ lemma recourseSliceSet_def {Ω : Type*} [Fintype Ω] [Fintype n] [Fintype d]
     recourseSliceSet Xbar T W rhs p ε α =
       {q | q.1 ∈ Xbar ∧ (∀ ω, Optimization.IsBinary (q.2 ω)) ∧
         (∀ ω, q.2 ω = 0 → recourseVal (T ω) (W ω) (rhs ω) Xbar α ≤ α ⬝ᵥ q.1) ∧
-        ∑ ω, p ω * q.2 ω ≤ ε} := rfl
+        ∑ ω, p ω * q.2 ω ≤ ε} := by
+  rw [recourseSliceSet]
 
 @[simp, grind =]
 lemma mem_recourseSliceSet_iff {Ω : Type*} [Fintype Ω] [Fintype n] [Fintype d]
@@ -158,7 +165,8 @@ lemma mem_recourseSliceSet_iff {Ω : Type*} [Fintype Ω] [Fintype n] [Fintype d]
     (x, β) ∈ recourseSliceSet Xbar T W rhs p ε α ↔
       x ∈ Xbar ∧ (∀ ω, Optimization.IsBinary (β ω)) ∧
         (∀ ω, β ω = 0 → recourseVal (T ω) (W ω) (rhs ω) Xbar α ≤ α ⬝ᵥ x) ∧
-        ∑ ω, p ω * β ω ≤ ε := Iff.rfl
+        ∑ ω, p ω * β ω ≤ ε := by
+  rw [recourseSliceSet_def]; rfl
 
 private lemma isConvexPolyhedron_exists_matrix [Fintype n] {Xbar : Set (n → ℝ)}
     (hpoly : TauCeti.IsConvexPolyhedron Xbar) :
@@ -189,7 +197,7 @@ private lemma isConvexPolyhedron_exists_matrix [Fintype n] {Xbar : Set (n → �
 
 /-- **Single-scenario LP well-posedness**: for any convex polyhedral
 outer relaxation `Xbar` (`TauCeti.IsConvexPolyhedron Xbar`) with `(P_ω ∩ Xbar).Nonempty` and
-`rec(P_ω ∩ Xbar) ⊆ C`, and any `α ∈ dualCone C`, problem `\eqref{eq:h_omega}` is feasible,
+`rec(P_ω ∩ Xbar) ⊆ C`, and any `α ∈ dualCone C`, problem (Eq. (17)) is feasible,
 bounded below, and attained at an optimal solution `x₀ ∈ P_ω ∩ Xbar`, with `u^ω(α) ≤ α ⬝ᵥ x` valid
 for every `x ∈ P_ω ∩ Xbar`. -/
 theorem recourseVal_feasible_bddBelow_attained [Finite m] [Fintype n] [Fintype d]
@@ -246,7 +254,8 @@ theorem recourseVal_feasible_bddBelow_attained [Finite m] [Fintype n] [Fintype d
       · rw [hXbar] at hxX; simpa [rhsM, hM_xbar] using hxX s
   have hP_feas : ∃ z : n ⊕ d → ℝ,
       LinearProgramming.IsUnrestrictedIneqPrimalFeasible M rhsM z := by
-    obtain ⟨x₀, ⟨y₀, hy₀, hTW₀⟩, hx₀X⟩ := hne
+    obtain ⟨x₀, hx₀P, hx₀X⟩ := hne
+    obtain ⟨y₀, hy₀, hTW₀⟩ := mem_recourseScenarioSet_iff.mp hx₀P
     exact ⟨Sum.elim x₀ y₀, (hfeas_iff x₀ y₀).mpr ⟨hx₀X, hy₀, hTW₀⟩⟩
   have hhom : ∀ v : n ⊕ d → ℝ, (-M) *ᵥ v ≤ 0 → (-cvec) ⬝ᵥ v ≤ 0 := by
     intro v hv
@@ -270,8 +279,10 @@ theorem recourseVal_feasible_bddBelow_attained [Finite m] [Fintype n] [Fintype d
       exact hs
     have hv_rec : vx ∈ Set.recessionCone ℝ (recourseScenarioSet T W rhs ∩ Xbar) := by
       rw [Set.mem_recessionCone]
-      rintro x ⟨⟨y, hy0, hTW⟩, hxX⟩ t ht
-      refine ⟨⟨y + t • vy, fun l ↦ add_nonneg (hy0 l) (mul_nonneg ht (hvy0 l)), fun i ↦ ?_⟩, ?_⟩
+      rintro x ⟨hxP, hxX⟩ t ht
+      obtain ⟨y, hy0, hTW⟩ := mem_recourseScenarioSet_iff.mp hxP
+      refine ⟨mem_recourseScenarioSet_iff.mpr
+        ⟨y + t • vy, fun l ↦ add_nonneg (hy0 l) (mul_nonneg ht (hvy0 l)), fun i ↦ ?_⟩, ?_⟩
       · have hi1 : rhs i ≤ (T *ᵥ x) i + (W *ᵥ y) i := hTW i
         have hi2 : 0 ≤ (T *ᵥ vx) i + (W *ᵥ vy) i := hTWv i
         simp only [Matrix.mulVec_add, Matrix.mulVec_smul, Pi.add_apply, Pi.smul_apply, smul_eq_mul]
@@ -301,9 +312,10 @@ theorem recourseVal_feasible_bddBelow_attained [Finite m] [Fintype n] [Fintype d
     hzopt_eq ▸ hzopt.isUnrestrictedIneqPrimalFeasible
   obtain ⟨hxoptX, hyopt0, hTWopt⟩ := (hfeas_iff xopt yopt).mp hxopt_sub
   have hxopt_mem : xopt ∈ recourseScenarioSet T W rhs ∩ Xbar :=
-    ⟨⟨yopt, hyopt0, hTWopt⟩, hxoptX⟩
+    ⟨mem_recourseScenarioSet_iff.mpr ⟨yopt, hyopt0, hTWopt⟩, hxoptX⟩
   have hleast_val : ∀ x ∈ recourseScenarioSet T W rhs ∩ Xbar, α ⬝ᵥ xopt ≤ α ⬝ᵥ x := by
-    rintro x ⟨⟨y, hy0, hTW⟩, hxX⟩
+    rintro x ⟨hxP, hxX⟩
+    obtain ⟨y, hy0, hTW⟩ := mem_recourseScenarioSet_iff.mp hxP
     have hle := hzopt.le_dotProduct ((hfeas_iff x y).mpr ⟨hxX, hy0, hTW⟩)
     simpa only [hc_dot, xopt, Sum.elim_comp_inl] using hle
   have hleast : IsLeast ((α ⬝ᵥ ·) '' (recourseScenarioSet T W rhs ∩ Xbar)) (α ⬝ᵥ xopt) :=
@@ -339,7 +351,10 @@ theorem recourseChanceSet_subset_recourseSliceSet {Ω : Type*} [Fintype Ω]
     (p : Ω → ℝ) (ε : ℝ) {α : n → ℝ} (hα : α ∈ dualCone C) :
     recourseChanceSet Xbar (fun ω ↦ recourseScenarioSet (T ω) (W ω) (rhs ω)) p ε ⊆
       recourseSliceSet Xbar T W rhs p ε α := by
-  rintro ⟨x, β⟩ ⟨hxX, hbin, himp, hbudget⟩
+  rintro ⟨x, β⟩ hq
+  rw [mem_recourseChanceSet_iff, isDetEquivFeasible_iff] at hq
+  obtain ⟨hxX, hbin, himp, hbudget⟩ := hq
+  rw [mem_recourseSliceSet_iff]
   refine ⟨hxX, hbin, fun ω h0 ↦ ?_, hbudget⟩
   exact recourseVal_le_dotProduct hpoly (hne ω) (hrec ω) hα ⟨himp ω h0, hxX⟩
 
@@ -426,17 +441,17 @@ theorem recourseModularIntersectionCut_valid_and_violated {Ω : Type*} [Fintype 
 
 end RecourseLP
 
-/-! ### Erratum 4: Negative Recourse Optimal Values and Shifted Submodular Cut Repair -/
+/-! ### Discrepancy 4: Negative Recourse Optimal Values and Shifted Submodular Cut Repair -/
 
-section Erratum4AndRepair
+section Discrepancy4AndRepair
 
-/-- **Erratum 4 counterexample**: even with `Xbar = {x : Fin 2 → ℝ | ∀ j, 0 ≤ x j}` (the full
+/-- **Discrepancy 4 counterexample**: even with `Xbar = {x : Fin 2 → ℝ | ∀ j, 0 ≤ x j}` (the full
 nonnegative orthant), deterministic `(T, W)`, `0 < p ω ≤ ε`, `∑ p = 1`, `0 < ε < 1`, **A1**,
 **A2** (`C = {r | 0 ≤ r 0 - r 1}`), and `α = ![1, -1] ∈ dualCone C`:
 1. `recourseVal T W rhs Xbar α = -1 < 0` for every scenario `ω`,
 2. the feasible point `(![0, 1], ![0, 0]) ∈ recourseChanceSet Xbar ...` maps under `(α ⬝ᵥ x, β)`
    to `(-1, ![0, 0]) ∉ mixingKnapsackSet (fun ω ↦ recourseVal ...) p ε` (violating `y ≥ 0` in
-   `\eqref{eq:genprob_chance}`), and
+   Eq. (8)), and
 3. `submodularReqFn (fun ω ↦ recourseVal ...)` fails `TauCeti.IsSubmodular`. -/
 theorem exists_recourseVal_neg_and_not_submodular_fin_two :
     ∃ (Xbar : Set (Fin 2 → ℝ)) (T : Matrix (Fin 1) (Fin 2) ℝ) (W : Matrix (Fin 1) (Fin 1) ℝ)
@@ -512,13 +527,13 @@ theorem exists_recourseVal_neg_and_not_submodular_fin_two :
         change rhs ω 0 ≤ (T *ᵥ x + W *ᵥ (0 : Fin 1 → ℝ)) 0
         rw [hTW0]
         exact hx
-  have hA1 : HasNonemptyScenarios (fun ω ↦ recourseScenarioSet T W (rhs ω)) := fun ω ↦ by
-    dsimp only
-    rw [hrecSet_eq ω]
-    exact ⟨0, by norm_num⟩
-  have hA2 : HasCommonRecessionCone (fun ω ↦ recourseScenarioSet T W (rhs ω)) C := fun ω ↦ by
+  have hA1 : HasNonemptyScenarios (fun ω ↦ recourseScenarioSet T W (rhs ω)) :=
+    hasNonemptyScenarios_iff.mpr fun ω ↦ by
+      rw [hrecSet_eq ω]
+      exact ⟨0, by norm_num⟩
+  have hA2 : HasCommonRecessionCone (fun ω ↦ recourseScenarioSet T W (rhs ω)) C :=
+    hasCommonRecessionCone_iff.mpr fun ω ↦ by
     refine SetLike.ext fun r ↦ ?_
-    change r ∈ Set.recessionCone ℝ (recourseScenarioSet T W (rhs ω)) ↔ r ∈ C
     rw [Set.mem_recessionCone, hrecSet_eq ω]
     change (∀ x : Fin 2 → ℝ, -1 ≤ x 0 - x 1 → ∀ t : ℝ, 0 ≤ t →
       -1 ≤ (x + t • r) 0 - (x + t • r) 1) ↔ 0 ≤ r 0 - r 1
@@ -580,9 +595,9 @@ theorem exists_recourseVal_neg_and_not_submodular_fin_two :
     exact hleast.csInf_eq
   have hx₀_feas :
       (x₀, β₀) ∈ recourseChanceSet Xbar (fun ω ↦ recourseScenarioSet T W (rhs ω)) p ε := by
+    rw [mem_recourseChanceSet_iff, isDetEquivFeasible_iff]
     refine ⟨fun j ↦ by fin_cases j <;> norm_num [x₀], fun _ ↦ Or.inl rfl, fun ω _ ↦ ?_,
       by simp [β₀, ε]⟩
-    change x₀ ∈ recourseScenarioSet T W (rhs ω)
     rw [hrecSet_eq ω]
     norm_num [x₀]
   have hnot_mk :
@@ -614,7 +629,7 @@ theorem exists_recourseVal_neg_and_not_submodular_fin_two :
 variable {m n d : Type*}
 
 /-- Shifted single-scenario recourse requirement `h̃ ω = u^ω(α) - min_{ω'} u^{ω'}(α) ≥ 0`
-repairing Erratum 4. -/
+repairing Discrepancy 4. -/
 noncomputable def shiftedRecourseVal {Ω : Type*} [Fintype Ω] [Nonempty Ω]
     [Fintype n] [Fintype d]
     (T : Ω → Matrix m n ℝ) (W : Ω → Matrix m d ℝ) (rhs : Ω → m → ℝ)
@@ -629,7 +644,8 @@ lemma shiftedRecourseVal_def {Ω : Type*} [Fintype Ω] [Nonempty Ω]
     shiftedRecourseVal T W rhs Xbar α ω =
       recourseVal (T ω) (W ω) (rhs ω) Xbar α -
         Finset.univ.inf' Finset.univ_nonempty
-          (fun ω' ↦ recourseVal (T ω') (W ω') (rhs ω') Xbar α) := rfl
+          (fun ω' ↦ recourseVal (T ω') (W ω') (rhs ω') Xbar α) := by
+  rw [shiftedRecourseVal]
 
 /-- `shiftedRecourseVal` is always nonnegative on every scenario `ω`. -/
 theorem shiftedRecourseVal_nonneg {Ω : Type*} [Fintype Ω] [Nonempty Ω]
@@ -668,6 +684,7 @@ theorem recourseChanceSet_mem_mixingKnapsackSet_shifted {Ω : Type*} [Fintype Ω
       mixingKnapsackSet (shiftedRecourseVal T W rhs Xbar α) p ε := by
   let uMin := Finset.univ.inf' Finset.univ_nonempty
     (fun ω' ↦ recourseVal (T ω') (W ω') (rhs ω') Xbar α)
+  rw [mem_recourseChanceSet_iff, isDetEquivFeasible_iff] at hfeas
   obtain ⟨hxX, hbin, himp, hbudget⟩ := hfeas
   have hex_zero : ∃ ω₀, β ω₀ = 0 := by
     by_contra hnone
@@ -685,7 +702,7 @@ theorem recourseChanceSet_mem_mixingKnapsackSet_shifted {Ω : Type*} [Fintype Ω
   exact sub_le_sub_right (recourseVal_le_dotProduct hpoly (hne ω) (hrec ω) hα ⟨himp ω h0, hxX⟩)
     uMin
 
-/-- **Shifted Submodular Intersection Cut for Recourse CCPs (repairing Erratum 4)**: for any
+/-- **Shifted Submodular Intersection Cut for Recourse CCPs (repairing Discrepancy 4)**: for any
 `π ∈ epmSet (shiftedRecourseVal T W rhs Xbar α)` and fractional point `(xbar, βbar)` with
 `α ⬝ᵥ xbar - uMin < π ⬝ᵥ (1 - βbar)`, the shifted submodular intersection cut is valid for all
 `(x, β) ∈ P ∩ recourseChanceSet ...` and strictly violated at `(xbar, βbar)`. -/
@@ -750,6 +767,7 @@ theorem recourseShiftedSubmodularIntersectionCut_valid_and_violated {Ω : Type*}
     recourseChanceSet_mem_mixingKnapsackSet_shifted hpoly hne hrec hsum hε hα hqG
   have hT_epi : (α ⬝ᵥ q.1 - uMin, fun ω ↦ 1 - q.2 ω) ∈ submodularHypercubeEpi htilde :=
     (mem_mixingKnapsackSet_iff_mem_submodularHypercubeEpi.mp hmk).2.1
+  rw [isClosedConvexSFree_iff] at hB
   have hvalid := Optimization.LatticeFree.intersectionCut_valid_of_conic hB.1 hB.2.1 hB.2.2
     hqbar_int (r := fun j ↦ (α ⬝ᵥ rx j, -rβ j)) (hnn q hqP)
     (by simpa only [← hT_congr q hqP] using hT_epi)
@@ -760,6 +778,6 @@ theorem recourseShiftedSubmodularIntersectionCut_valid_and_violated {Ω : Type*}
     rw [invStepLength_submodularHalfspace hlt, dotProduct_neg, sub_neg_eq_add]
   simpa only [hcoef, ybar] using hvalid
 
-end Erratum4AndRepair
+end Discrepancy4AndRepair
 
 end Papers.arxiv_2609_33946

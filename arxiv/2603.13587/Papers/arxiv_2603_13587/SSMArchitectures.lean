@@ -1,7 +1,7 @@
 module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Ye Feng, Jianfeng Lu, "State-space models
-   through the lens of ensemble control", arXiv:2603.13587, https://arxiv.org/abs/2603.13587.
+   through the lens of ensemble control", arXiv:2603.13587v1, https://arxiv.org/abs/2603.13587.
    Original paper copyright (c) 2026 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -31,18 +31,17 @@ import Mathlib.MeasureTheory.Integral.IntervalIntegral.FundThmCalculus
 Formalization of the S4 and S6 state-space model architectures from Section 2.3
 (`main.tex:370-465`):
 
-1. **Structured SSM S4 (`main.tex:370-400`, `\eqref{eq:diag_linear_ssm}`, `\eqref{eq:s4_rec}`)**:
+1. **Structured SSM S4 (`main.tex:370-400`, Eq. (2.7), Eq. (2.8))**:
    `s4BlockDiagA`, `s4BlockB`, channel decomposition `s4ChannelEquiv`, `s4_ode_iff_channel_ode`,
    `s4_channel_independence`, and ZOH discretization `s4ZOH_exact_solution`.
-2. **Selective SSM S6 (`main.tex:401-465`, `\eqref{eq:s6_rec}`, `\eqref{eq:cont_limit_s6}`)**:
+2. **Selective SSM S6 (`main.tex:401-465`, Eq. (2.9), Eq. (2.10))**:
    `softplus` derivative bounds, discrete selective gates, `norm_s6RecStep_sub_s6EulerStep_le`,
    continuous S6 coefficients `s6BlockA`, `s6VectB`, `s6_channel_drift_eq`, and `s6_regularity`.
 
 ## Source correspondence
 
 Anchored to `main.tex` (`arXiv:2603.13587v1`, Section 2.3):
-S4 (`\label{eq:diag_linear_ssm}`, `main.tex:370-400`) and S6
-(`\label{eq:s6_rec}`, `main.tex:401-465`).
+S4 (Eq. (2.7)–(2.8), `main.tex:370-400`) and S6 (Eq. (2.9)–(2.10), `main.tex:401-465`).
 
 ## Formalization Notes
 
@@ -237,7 +236,7 @@ theorem s4BlockDiagA_diagonal {N d : ℕ} (diagVals : Fin d → Fin N → ℝ) :
       simp [h1, h2]
     · simp [h1]
 
-/-- **S4 ODE Decoupling (`\eqref{eq:diag_linear_ssm}`)**: `x(t)` satisfies the full `Nd`-dimensional
+/-- **S4 ODE Decoupling (Eq. (2.7))**: `x(t)` satisfies the full `Nd`-dimensional
 S4 ODE at `t` iff each channel trajectory `x_i(t) = s4Channel i (x t)` satisfies
 `\dot{x}_i = A_i x_i + \tilde{B} \omega_i(t)`. -/
 theorem s4_ode_iff_channel_ode {N d : ℕ}
@@ -343,7 +342,7 @@ theorem s4_channel_independence {N d : ℕ} {T : ℝ} (hT : 0 ≤ T)
   rw [hzt, matVec_zero_right] at hy_eq; exact sub_eq_zero.mp hy_eq
 
 /-- Zero-order hold (ZOH) discrete state matrix `\bar{A}_i = \exp(\Delta_i A_i)`
-(`\eqref{eq:s4_rec}`). -/
+(Eq. (2.8)). -/
 noncomputable def s4ZOHMatA {N : ℕ} (Δ : ℝ) (A : Matrix (Fin N) (Fin N) ℝ) :
     Matrix (Fin N) (Fin N) ℝ := NormedSpace.exp (Δ • A)
 
@@ -352,18 +351,18 @@ theorem s4ZOHMatA_def {N : ℕ} (Δ : ℝ) (A : Matrix (Fin N) (Fin N) ℝ) :
     s4ZOHMatA Δ A = NormedSpace.exp (Δ • A) := by rfl
 
 /-- Zero-order hold (ZOH) discrete input vector
-`\bar{B}_i = (\int_0^{\Delta_i} \exp(s A_i)\,ds)\,\tilde{B}` (`\eqref{eq:s4_rec}`). -/
+`\bar{B}_i = (\int_0^{\Delta_i} \exp(s A_i)\,ds)\,\tilde{B}` (Eq. (2.8)). -/
 noncomputable def s4ZOHVecB {N : ℕ} (Δ : ℝ) (A : Matrix (Fin N) (Fin N) ℝ)
     (B_tilde : Matrix (Fin N) (Fin 1) ℝ) : EuclideanSpace ℝ (Fin N) :=
   ∫ s in (0 : ℝ)..Δ, matVec (NormedSpace.exp (s • A)) (s4ColVec B_tilde)
 
 /-- Single discrete S4 ZOH recurrence step
-`x_{i, l} = \bar{A}_i x_{i, l-1} + \bar{B}_i \omega_{i, l}` (`\eqref{eq:s4_rec}`). -/
+`x_{i, l} = \bar{A}_i x_{i, l-1} + \bar{B}_i \omega_{i, l}` (Eq. (2.8)). -/
 noncomputable def s4ZOHStep {N : ℕ} (A_bar : Matrix (Fin N) (Fin N) ℝ)
     (B_bar x_prev : EuclideanSpace ℝ (Fin N)) (ω_val : ℝ) : EuclideanSpace ℝ (Fin N) :=
   matVec A_bar x_prev + ω_val • B_bar
 
-/-- Multi-step S4 ZOH recurrence trajectory `l ↦ x_{i, l}` (`\eqref{eq:s4_rec}`). -/
+/-- Multi-step S4 ZOH recurrence trajectory `l ↦ x_{i, l}` (Eq. (2.8)). -/
 noncomputable def s4ZOHRun {N : ℕ} (A_bar : Matrix (Fin N) (Fin N) ℝ)
     (B_bar x_init : EuclideanSpace ℝ (Fin N)) (ω_seq : ℕ → ℝ) : ℕ → EuclideanSpace ℝ (Fin N)
   | 0 => x_init
@@ -426,8 +425,7 @@ theorem s4ZOH_exact_solution {N : ℕ} {Δ : ℝ} (hΔ : 0 ≤ Δ)
 
 end S4Model
 
-/-! ### 4. Selective State-Space Model S6 (`main.tex:401-465`, `\eqref{eq:s6_rec}`,
-`\eqref{eq:cont_limit_s6}`) -/
+/-! ### 4. Selective State-Space Model S6 (`main.tex:401-465`, Eq. (2.9), Eq. (2.10)) -/
 
 section S6Model
 
@@ -504,7 +502,7 @@ noncomputable def s6GateA {N : ℕ} (A : Matrix (Fin N) (Fin N) ℝ) (Δ : ℝ) 
 noncomputable def s6GateB {N d : ℕ} (B : Matrix (Fin N) (Fin d) ℝ)
     (y : EuclideanSpace ℝ (Fin d)) (Δ : ℝ) : EuclideanSpace ℝ (Fin N) := Δ • matVec B y
 
-/-- Single step of the discrete S6 recurrence `\eqref{eq:s6_rec}` with step scale `δ > 0`. -/
+/-- Single step of the discrete S6 recurrence Eq. (2.9) with step scale `δ > 0`. -/
 noncomputable def s6RecStep {N d : ℕ} (A : Matrix (Fin N) (Fin N) ℝ)
     (B : Matrix (Fin N) (Fin d) ℝ) (α : EuclideanSpace ℝ (Fin d)) (β δ : ℝ)
     (x_prev : EuclideanSpace ℝ (Fin N)) (y : EuclideanSpace ℝ (Fin d)) (y_i : ℝ) :
@@ -512,7 +510,7 @@ noncomputable def s6RecStep {N d : ℕ} (A : Matrix (Fin N) (Fin N) ℝ)
   let Δ := s6ScaledStepSize δ α β y
   matVec (s6GateA A Δ) x_prev + y_i • s6GateB B y Δ
 
-/-- Forward Euler discretization step of `\eqref{eq:cont_limit_s6}` (`main.tex:422`). -/
+/-- Forward Euler discretization step of Eq. (2.10) (`main.tex:422`). -/
 noncomputable def s6EulerStep {N d : ℕ} (A : Matrix (Fin N) (Fin N) ℝ)
     (B : Matrix (Fin N) (Fin d) ℝ) (α : EuclideanSpace ℝ (Fin d)) (β δ : ℝ)
     (x_prev : EuclideanSpace ℝ (Fin N)) (y : EuclideanSpace ℝ (Fin d)) (y_i : ℝ) :
@@ -676,7 +674,7 @@ noncomputable def s6VectB {N d : ℕ} {T : ℝ} (hT : 0 ≤ T) (δ : ℝ)
     (u : EuclideanSpace ℝ (Fin (s6ParamDim N d))) : EuclideanSpace ℝ (Fin (N * d)) :=
   currentValParam hT (s6VectBVal δ) t ω u
 
-/-- **S6 Channel Drift Formula (`\eqref{eq:cont_limit_s6}`)**: on `[0, T]`, the `i`-th channel
+/-- **S6 Channel Drift Formula (Eq. (2.10))**: on `[0, T]`, the `i`-th channel
 block of `A(t, ω; u) x + B(t, ω; u)` equals
 `σ_δ(α_i · ω(t) + β_i) A_i x_i + (ω_i(t) σ_δ(α_i · ω(t) + β_i)) B ω(t)`. -/
 theorem s6_channel_drift_eq {N d : ℕ} {T : ℝ} (hT : 0 ≤ T) (δ : ℝ)
@@ -738,13 +736,13 @@ theorem contDiff_s6BlockAVal_vectBVal {N d : ℕ} (δ : ℝ) :
         (((isBoundedBilinearMap_matVec N d).contDiff (n := ⊤)).comp BL.contDiff))
 
 /-- **Regularity of the Continuous-Time S6 Model (`main.tex:464`)**: both `s6BlockA` and `s6VectB`
-satisfy `IsCurrentValRegular` on `[0, T] × Ω_tilde × U` and equicontinuity on `Ω_set × U`. -/
+satisfy `IsCurrentValRegular` on `[0, T] × ΩTilde × U` and equicontinuity on `ΩSet × U`. -/
 theorem s6_regularity {N d : ℕ} {T : ℝ} (hT : 0 ≤ T) (δ : ℝ)
-    {Ω_tilde Ω_set : Set C(Icc (0 : ℝ) T, EuclideanSpace ℝ (Fin d))}
-    (hΩ_bdd : Bornology.IsBounded Ω_tilde) (hΩ_comp : IsCompact Ω_set)
+    {ΩTilde ΩSet : Set C(Icc (0 : ℝ) T, EuclideanSpace ℝ (Fin d))}
+    (hΩ_bdd : Bornology.IsBounded ΩTilde) (hΩ_comp : IsCompact ΩSet)
     {U : Set (EuclideanSpace ℝ (Fin (s6ParamDim N d)))} (hU_comp : IsCompact U) :
-    IsCurrentValRegular hT (s6BlockA hT δ) Ω_tilde Ω_set U ∧
-    IsCurrentValRegular hT (s6VectB hT δ) Ω_tilde Ω_set U := by
+    IsCurrentValRegular hT (s6BlockA hT δ) ΩTilde ΩSet U ∧
+    IsCurrentValRegular hT (s6VectB hT δ) ΩTilde ΩSet U := by
   obtain ⟨hA_cd, hB_cd⟩ := contDiff_s6BlockAVal_vectBVal (N := N) (d := d) δ
   exact ⟨currentValParam_regularity (hT := hT) (s6BlockAVal δ) (hA_cd.of_le (by decide))
       hΩ_bdd hΩ_comp hU_comp,
@@ -752,5 +750,404 @@ theorem s6_regularity {N d : ℕ} {T : ℝ} (hT : 0 ≤ T) (δ : ℝ)
       hΩ_bdd hΩ_comp hU_comp⟩
 
 end S6Model
+
+/-! ### 5. End-to-End Instantiation of S6 on `SSMRepairedAssumption` -/
+
+section S6EndToEnd
+
+/-- Continuous-time selective state-space model S6 (Eq. (2.10)) realized as an
+`SSMProblem` with state dimension `N * d` and vectorized parameter space
+`ℝ^{d N^2 + N d + d^2 + d}`. -/
+@[expose] noncomputable def s6SSMProblem {N d d' : ℕ}
+    (T : ℝ) (hT : 0 < T) (δ α : ℝ) (hα : 0 < α) (β : ℝ) (hβ : 0 < β)
+    (ΩTilde ΩSet : Set C(Icc (0 : ℝ) T, EuclideanSpace ℝ (Fin d)))
+    (hΩ_sub : ΩSet ⊆ ΩTilde) (μ : Measure ↥ΩSet) (isProb : IsProbabilityMeasure μ)
+    (ΩOut : Set C(Icc (0 : ℝ) T, EuclideanSpace ℝ (Fin d')))
+    (FTarget : C(Icc (0 : ℝ) T, EuclideanSpace ℝ (Fin d)) →
+      C(Icc (0 : ℝ) T, EuclideanSpace ℝ (Fin d')))
+    (hF_maps : MapsTo FTarget ΩTilde ΩOut)
+    (x₀ : C(Icc (0 : ℝ) T, EuclideanSpace ℝ (Fin d)) → EuclideanSpace ℝ (Fin (N * d)))
+    (hx₀_cont : ContinuousOn x₀ ΩSet)
+    (U : Set (EuclideanSpace ℝ (Fin (s6ParamDim N d))))
+    (C : Matrix (Fin d') (Fin (N * d)) ℝ) : SSMProblem (N * d) (s6ParamDim N d) d d' where
+  T := T; hT := hT; α := α; hα := hα; β := β; hβ := hβ
+  ΩTilde := ΩTilde; ΩSet := ΩSet; hΩ_sub := hΩ_sub
+  μ := μ; isProb := isProb; ΩOut := ΩOut
+  FTarget := FTarget; hF_maps := hF_maps; x₀ := x₀; hx₀_cont := hx₀_cont; U := U
+  A := s6BlockA hT.le δ
+  B := s6VectB hT.le δ
+  C := C
+
+@[simp] theorem s6SSMProblem_T {N d d' : ℕ}
+    (T : ℝ) (hT : 0 < T) (δ α : ℝ) (hα : 0 < α) (β : ℝ) (hβ : 0 < β)
+    (ΩTilde ΩSet : Set C(Icc (0 : ℝ) T, EuclideanSpace ℝ (Fin d)))
+    (hΩ_sub : ΩSet ⊆ ΩTilde) (μ : Measure ↥ΩSet) (isProb : IsProbabilityMeasure μ)
+    (ΩOut : Set C(Icc (0 : ℝ) T, EuclideanSpace ℝ (Fin d')))
+    (FTarget : C(Icc (0 : ℝ) T, EuclideanSpace ℝ (Fin d)) →
+      C(Icc (0 : ℝ) T, EuclideanSpace ℝ (Fin d')))
+    (hF_maps : MapsTo FTarget ΩTilde ΩOut)
+    (x₀ : C(Icc (0 : ℝ) T, EuclideanSpace ℝ (Fin d)) → EuclideanSpace ℝ (Fin (N * d)))
+    (hx₀_cont : ContinuousOn x₀ ΩSet)
+    (U : Set (EuclideanSpace ℝ (Fin (s6ParamDim N d))))
+    (C : Matrix (Fin d') (Fin (N * d)) ℝ) :
+    (s6SSMProblem T hT δ α hα β hβ ΩTilde ΩSet hΩ_sub μ isProb ΩOut FTarget
+      hF_maps x₀ hx₀_cont U C).T = T := by rfl
+
+@[simp] theorem s6SSMProblem_A {N d d' : ℕ}
+    (T : ℝ) (hT : 0 < T) (δ α : ℝ) (hα : 0 < α) (β : ℝ) (hβ : 0 < β)
+    (ΩTilde ΩSet : Set C(Icc (0 : ℝ) T, EuclideanSpace ℝ (Fin d)))
+    (hΩ_sub : ΩSet ⊆ ΩTilde) (μ : Measure ↥ΩSet) (isProb : IsProbabilityMeasure μ)
+    (ΩOut : Set C(Icc (0 : ℝ) T, EuclideanSpace ℝ (Fin d')))
+    (FTarget : C(Icc (0 : ℝ) T, EuclideanSpace ℝ (Fin d)) →
+      C(Icc (0 : ℝ) T, EuclideanSpace ℝ (Fin d')))
+    (hF_maps : MapsTo FTarget ΩTilde ΩOut)
+    (x₀ : C(Icc (0 : ℝ) T, EuclideanSpace ℝ (Fin d)) → EuclideanSpace ℝ (Fin (N * d)))
+    (hx₀_cont : ContinuousOn x₀ ΩSet)
+    (U : Set (EuclideanSpace ℝ (Fin (s6ParamDim N d))))
+    (C : Matrix (Fin d') (Fin (N * d)) ℝ) :
+    (s6SSMProblem T hT δ α hα β hβ ΩTilde ΩSet hΩ_sub μ isProb ΩOut FTarget
+      hF_maps x₀ hx₀_cont U C).A = s6BlockA hT.le δ := by rfl
+
+@[simp] theorem s6SSMProblem_B {N d d' : ℕ}
+    (T : ℝ) (hT : 0 < T) (δ α : ℝ) (hα : 0 < α) (β : ℝ) (hβ : 0 < β)
+    (ΩTilde ΩSet : Set C(Icc (0 : ℝ) T, EuclideanSpace ℝ (Fin d)))
+    (hΩ_sub : ΩSet ⊆ ΩTilde) (μ : Measure ↥ΩSet) (isProb : IsProbabilityMeasure μ)
+    (ΩOut : Set C(Icc (0 : ℝ) T, EuclideanSpace ℝ (Fin d')))
+    (FTarget : C(Icc (0 : ℝ) T, EuclideanSpace ℝ (Fin d)) →
+      C(Icc (0 : ℝ) T, EuclideanSpace ℝ (Fin d')))
+    (hF_maps : MapsTo FTarget ΩTilde ΩOut)
+    (x₀ : C(Icc (0 : ℝ) T, EuclideanSpace ℝ (Fin d)) → EuclideanSpace ℝ (Fin (N * d)))
+    (hx₀_cont : ContinuousOn x₀ ΩSet)
+    (U : Set (EuclideanSpace ℝ (Fin (s6ParamDim N d))))
+    (C : Matrix (Fin d') (Fin (N * d)) ℝ) :
+    (s6SSMProblem T hT δ α hα β hβ ΩTilde ΩSet hΩ_sub μ isProb ΩOut FTarget
+      hF_maps x₀ hx₀_cont U C).B = s6VectB hT.le δ := by rfl
+
+/-- The continuous-time S6 SSM (`s6SSMProblem`) satisfies `SSMRepairedAssumption` under standard
+domain, compactness, smoothness, and rank hypotheses. -/
+theorem s6SSMProblem_repairedAssumption {N d d' : ℕ} {T : ℝ} {hT : 0 < T} {δ : ℝ}
+    {α : ℝ} {hα : 0 < α} {β : ℝ} {hβ : 0 < β}
+    {ΩTilde ΩSet : Set C(Icc (0 : ℝ) T, EuclideanSpace ℝ (Fin d))}
+    {hΩ_sub : ΩSet ⊆ ΩTilde} {μ : Measure ↥ΩSet} {isProb : IsProbabilityMeasure μ}
+    {ΩOut : Set C(Icc (0 : ℝ) T, EuclideanSpace ℝ (Fin d'))}
+    {FTarget : C(Icc (0 : ℝ) T, EuclideanSpace ℝ (Fin d)) →
+      C(Icc (0 : ℝ) T, EuclideanSpace ℝ (Fin d'))}
+    {hF_maps : MapsTo FTarget ΩTilde ΩOut}
+    {x₀ : C(Icc (0 : ℝ) T, EuclideanSpace ℝ (Fin d)) → EuclideanSpace ℝ (Fin (N * d))}
+    {hx₀_cont : ContinuousOn x₀ ΩSet} {U : Set (EuclideanSpace ℝ (Fin (s6ParamDim N d)))}
+    {C : Matrix (Fin d') (Fin (N * d)) ℝ} {M_out : ℝ}
+    (hOpen_tilde : IsOpen ΩTilde) (hBdd_tilde : Bornology.IsBounded ΩTilde)
+    (hCmp_omega : IsCompact ΩSet) (hConv_omega : Convex ℝ ΩSet)
+    (hCmp_out : IsCompact ΩOut) (hM_out_pos : 0 < M_out)
+    (hBound_out : ∀ ω' ∈ ΩOut, ‖ω'‖ ≤ M_out)
+    (hF_cd : ContDiffOn ℝ 1 FTarget ΩTilde) (hx0_cd : ContDiffOn ℝ 1 x₀ ΩTilde)
+    (hU_ne : U.Nonempty) (hU_conv : Convex ℝ U) (hU_cmp : IsCompact U)
+    (hdim : N * d ≤ d') (hinj_C : Function.Injective (Matrix.toEuclideanLin C)) :
+    ∃ M_A M_B : ℝ,
+      SSMRepairedAssumption (s6SSMProblem T hT δ α hα β hβ ΩTilde ΩSet hΩ_sub μ isProb
+        ΩOut FTarget hF_maps x₀ hx₀_cont U C) M_out M_A M_B := by
+  obtain ⟨hA, hB⟩ := s6_regularity hT.le δ hBdd_tilde hCmp_omega hU_cmp
+  exact exists_ssmRepairedAssumption_of_currentValRegular _ hOpen_tilde hBdd_tilde hCmp_omega
+    hConv_omega hCmp_out hM_out_pos hBound_out hF_cd hx0_cd hU_ne hU_conv hU_cmp hA hB
+    hdim hinj_C
+
+/-- **Theorem 3.2 (PMP) instantiated on `s6SSMProblem`** via `SSMRepairedAssumption`. -/
+theorem s6_pontryagin_maximum_principle {N d d' : ℕ} {T : ℝ} {hT : 0 < T} {δ : ℝ}
+    {α : ℝ} {hα : 0 < α} {β : ℝ} {hβ : 0 < β}
+    {ΩTilde ΩSet : Set C(Icc (0 : ℝ) T, EuclideanSpace ℝ (Fin d))}
+    {hΩ_sub : ΩSet ⊆ ΩTilde} {μ : Measure ↥ΩSet} {isProb : IsProbabilityMeasure μ}
+    {ΩOut : Set C(Icc (0 : ℝ) T, EuclideanSpace ℝ (Fin d'))}
+    {FTarget : C(Icc (0 : ℝ) T, EuclideanSpace ℝ (Fin d)) →
+      C(Icc (0 : ℝ) T, EuclideanSpace ℝ (Fin d'))}
+    {hF_maps : MapsTo FTarget ΩTilde ΩOut}
+    {x₀ : C(Icc (0 : ℝ) T, EuclideanSpace ℝ (Fin d)) → EuclideanSpace ℝ (Fin (N * d))}
+    {hx₀_cont : ContinuousOn x₀ ΩSet} {U : Set (EuclideanSpace ℝ (Fin (s6ParamDim N d)))}
+    {C : Matrix (Fin d') (Fin (N * d)) ℝ} {M_out M_A M_B : ℝ}
+    (h : SSMRepairedAssumption (s6SSMProblem T hT δ α hα β hβ ΩTilde ΩSet hΩ_sub μ isProb
+      ΩOut FTarget hF_maps x₀ hx₀_cont U C) M_out M_A M_B)
+    {u_star : ℝ → EuclideanSpace ℝ (Fin (s6ParamDim N d))}
+    {x_star : ℝ → ↥ΩSet → EuclideanSpace ℝ (Fin (N * d))}
+    (hmin : IsW11LocalMinimizer (s6SSMProblem T hT δ α hα β hβ ΩTilde ΩSet hΩ_sub μ isProb
+      ΩOut FTarget hF_maps x₀ hx₀_cont U C).toEnsembleProblem u_star x_star) :
+    let S := s6SSMProblem T hT δ α hα β hβ ΩTilde ΩSet hΩ_sub μ isProb
+      ΩOut FTarget hF_maps x₀ hx₀_cont U C
+    ∃ p : ℝ → ↥S.ΩSet → EuclideanSpace ℝ (Fin (N * d)),
+      (∀ ω : ↥S.ΩSet, AbsolutelyContinuousOnInterval (fun t ↦ p t ω) 0 S.T) ∧
+      (∀ ω : ↥S.ΩSet,
+        IsSSMAdjointTrajectory S u_star ω.val (fun t ↦ x_star t ω) (fun t ↦ p t ω)) ∧
+      (∀ t ∈ Icc 0 S.T, Measurable (fun ω ↦ p t ω)) ∧
+      (∀ ω : ↥S.ΩSet, ∀ t ∈ Icc 0 S.T, ‖p t ω‖ ≤ constMP S M_out M_A M_B) ∧
+      (∀ᵐ t ∂volume.restrict (Icc 0 S.T),
+        IsMaxOn (fun u ↦ ssmHamiltonian S (x_star t) (p t) u t) S.U (u_star t)) :=
+  ssm_pontryagin_maximum_principle_repaired h hmin
+
+/-- **Theorem 4.1 (Method of Successive Approximations) instantiated on `s6SSMProblem`** via
+`SSMRepairedAssumption`. -/
+theorem s6_conv_max_prin {N d d' : ℕ} {T : ℝ} {hT : 0 < T} {δ : ℝ}
+    {α : ℝ} {hα : 0 < α} {β : ℝ} {hβ : 0 < β}
+    {ΩTilde ΩSet : Set C(Icc (0 : ℝ) T, EuclideanSpace ℝ (Fin d))}
+    {hΩ_sub : ΩSet ⊆ ΩTilde} {μ : Measure ↥ΩSet} {isProb : IsProbabilityMeasure μ}
+    {ΩOut : Set C(Icc (0 : ℝ) T, EuclideanSpace ℝ (Fin d'))}
+    {FTarget : C(Icc (0 : ℝ) T, EuclideanSpace ℝ (Fin d)) →
+      C(Icc (0 : ℝ) T, EuclideanSpace ℝ (Fin d'))}
+    {hF_maps : MapsTo FTarget ΩTilde ΩOut}
+    {x₀ : C(Icc (0 : ℝ) T, EuclideanSpace ℝ (Fin d)) → EuclideanSpace ℝ (Fin (N * d))}
+    {hx₀_cont : ContinuousOn x₀ ΩSet} {U : Set (EuclideanSpace ℝ (Fin (s6ParamDim N d)))}
+    {C : Matrix (Fin d') (Fin (N * d)) ℝ} {M_out M_A M_B : ℝ}
+    (h : SSMRepairedAssumption (s6SSMProblem T hT δ α hα β hβ ΩTilde ΩSet hΩ_sub μ isProb
+      ΩOut FTarget hF_maps x₀ hx₀_cont U C) M_out M_A M_B)
+    (u₀ : ℝ → EuclideanSpace ℝ (Fin (s6ParamDim N d)))
+    (hu₀_cont : ContinuousOn u₀ (Icc 0 T)) (hu₀_U : ∀ t ∈ Icc 0 T, u₀ t ∈ U)
+    (hβ_gt : constBeta0 (s6SSMProblem T hT δ α hα β hβ ΩTilde ΩSet hΩ_sub μ isProb
+      ΩOut FTarget hF_maps x₀ hx₀_cont U C) M_out M_A M_B < β) :
+    let S := s6SSMProblem T hT δ α hα β hβ ΩTilde ΩSet hΩ_sub μ isProb
+      ΩOut FTarget hF_maps x₀ hx₀_cont U C
+    let hlam := constLambda_pos_of_constBeta0_lt S h hβ_gt
+    ∃ (φ : ℕ → ℕ) (u_star : ℝ → EuclideanSpace ℝ (Fin (s6ParamDim N d)))
+      (x_star p_star : ℝ → ↥S.ΩSet → EuclideanSpace ℝ (Fin (N * d))),
+      IsSSMUniformSubseq S h u₀ hu₀_cont hu₀_U hlam φ u_star x_star p_star ∧
+      IsAdmissiblePair S.toEnsembleProblem u_star x_star ∧
+      IsEnsembleAdjoint S.toEnsembleProblem u_star x_star p_star ∧
+      (∀ ω : ↥S.ΩSet, IsSSMStateTrajectory S u_star ω.val (fun t ↦ x_star t ω)) ∧
+      (∀ ω : ↥S.ΩSet,
+        IsSSMAdjointTrajectory S u_star ω.val (fun t ↦ x_star t ω) (fun t ↦ p_star t ω)) ∧
+      (∀ t ∈ Icc 0 S.T,
+        IsMaxOn (fun u ↦ ssmHamiltonian S (x_star t) (p_star t) u t) S.U (u_star t)) :=
+  thm_conv_max_prin_repaired _ h u₀ hu₀_cont hu₀_U hβ_gt
+
+/-- **Corollary 5.1 (Global optimality of Algorithm 1 limit) instantiated on `s6SSMProblem`** via
+`SSMRepairedAssumption`. -/
+theorem s6_cor_ssm_global_optimality {N d d' : ℕ} {T : ℝ} {hT : 0 < T} {δ : ℝ}
+    {α : ℝ} {hα : 0 < α} {β : ℝ} {hβ : 0 < β}
+    {ΩTilde ΩSet : Set C(Icc (0 : ℝ) T, EuclideanSpace ℝ (Fin d))}
+    {hΩ_sub : ΩSet ⊆ ΩTilde} {μ : Measure ↥ΩSet} {isProb : IsProbabilityMeasure μ}
+    {ΩOut : Set C(Icc (0 : ℝ) T, EuclideanSpace ℝ (Fin d'))}
+    {FTarget : C(Icc (0 : ℝ) T, EuclideanSpace ℝ (Fin d)) →
+      C(Icc (0 : ℝ) T, EuclideanSpace ℝ (Fin d'))}
+    {hF_maps : MapsTo FTarget ΩTilde ΩOut}
+    {x₀ : C(Icc (0 : ℝ) T, EuclideanSpace ℝ (Fin d)) → EuclideanSpace ℝ (Fin (N * d))}
+    {hx₀_cont : ContinuousOn x₀ ΩSet} {U : Set (EuclideanSpace ℝ (Fin (s6ParamDim N d)))}
+    {C : Matrix (Fin d') (Fin (N * d)) ℝ} {M_out M_A M_B : ℝ}
+    (h : SSMRepairedAssumption (s6SSMProblem T hT δ α hα β hβ ΩTilde ΩSet hΩ_sub μ isProb
+      ΩOut FTarget hF_maps x₀ hx₀_cont U C) M_out M_A M_B)
+    (hn : 0 < N * d) (hα_gt : 1 / (2 * minEigCtC C) < α)
+    (hβ_gt :
+      let S := s6SSMProblem T hT δ α hα β hβ ΩTilde ΩSet hΩ_sub μ isProb
+        ΩOut FTarget hF_maps x₀ hx₀_cont U C
+      (1 / 2) * constMP S M_out M_A M_B * (constHA S * constMX S M_A M_B + constHB S) +
+        max (constCE S M_out M_A M_B) ((1 / 2) * (constMP S M_out M_A M_B * constGA S) ^ 2) <
+          β)
+    (u₀ : ℝ → EuclideanSpace ℝ (Fin (s6ParamDim N d)))
+    (hu₀_cont : ContinuousOn u₀ (Icc 0 T)) (hu₀_U : ∀ t ∈ Icc 0 T, u₀ t ∈ U) :
+    let S := s6SSMProblem T hT δ α hα β hβ ΩTilde ΩSet hΩ_sub μ isProb
+      ΩOut FTarget hF_maps x₀ hx₀_cont U C
+    let hβ₀ : constBeta0 S M_out M_A M_B < S.β := by
+      rw [constBeta0_def]
+      have hm := le_max_left (constCE S M_out M_A M_B)
+        ((1 / 2) * (constMP S M_out M_A M_B * constGA S) ^ 2)
+      exact (add_le_add le_rfl hm).trans_lt hβ_gt
+    let hlam := constLambda_pos_of_constBeta0_lt S h hβ₀
+    ∃ (φ : ℕ → ℕ) (u_star : ℝ → EuclideanSpace ℝ (Fin (s6ParamDim N d)))
+      (x_star p_star : ℝ → ↥S.ΩSet → EuclideanSpace ℝ (Fin (N * d))),
+      IsSSMUniformSubseq S h u₀ hu₀_cont hu₀_U hlam φ u_star x_star p_star ∧
+      IsAdmissiblePair S.toEnsembleProblem u_star x_star ∧
+      IsEnsembleAdjoint S.toEnsembleProblem u_star x_star p_star ∧
+      (∀ t ∈ Icc 0 S.T,
+        IsMaxOn (fun u ↦ ssmHamiltonian S (x_star t) (p_star t) u t) S.U (u_star t)) ∧
+      IsOptimalPair S.toEnsembleProblem u_star x_star :=
+  cor_ssm_global_optimality_repaired _ h hn hα_gt hβ_gt u₀ hu₀_cont hu₀_U
+
+private noncomputable def s6ConstPath :
+    ℝ →L[ℝ] C(Icc (0 : ℝ) 1, EuclideanSpace ℝ (Fin 1)) :=
+  LinearMap.mkContinuous
+    { toFun := fun c ↦ ContinuousMap.const _ (WithLp.toLp 2 fun _ ↦ c)
+      map_add' := fun _ _ ↦ by ext τ i; simp
+      map_smul' := fun _ _ ↦ by ext τ i; simp }
+    1 (fun c ↦ by
+      rw [one_mul, ContinuousMap.norm_le _ (norm_nonneg c)]
+      intro _; rw [EuclideanSpace.norm_eq]; simp [Real.norm_eq_abs, Real.sqrt_sq_eq_abs])
+
+private noncomputable def s6ConstVecPath :
+    EuclideanSpace ℝ (Fin 1) →L[ℝ] C(Icc (0 : ℝ) 1, EuclideanSpace ℝ (Fin 1)) :=
+  LinearMap.mkContinuous
+    { toFun := fun v ↦ ContinuousMap.const _ v
+      map_add' := fun _ _ ↦ by ext τ i; simp
+      map_smul' := fun _ _ ↦ by ext τ i; simp }
+    1 (fun v ↦ by
+      rw [one_mul, ContinuousMap.norm_le _ (norm_nonneg v)]
+      intro _; exact le_rfl)
+
+private noncomputable def s6ProbMeasure :
+    Measure ↥(s6ConstPath '' Icc (-1 : ℝ) 1) :=
+  let ν₀ : Measure ℝ := (2⁻¹ : ℝ≥0∞) • volume.restrict (Icc (-1 : ℝ) 1)
+  let φ : ℝ → ↥(s6ConstPath '' Icc (-1 : ℝ) 1) := fun c ↦
+    let c' := (Set.projIcc (-1 : ℝ) 1 (by norm_num) c : ℝ)
+    ⟨s6ConstPath c', c', (Set.projIcc (-1 : ℝ) 1 (by norm_num) c).2, rfl⟩
+  Measure.map φ ν₀
+
+private lemma isProbabilityMeasure_s6ProbMeasure :
+    IsProbabilityMeasure s6ProbMeasure := by
+  let ν₀ : Measure ℝ := (2⁻¹ : ℝ≥0∞) • volume.restrict (Icc (-1 : ℝ) 1)
+  have hν₀ : IsProbabilityMeasure ν₀ := by
+    refine ⟨?_⟩; simp only [ν₀, smul_apply, smul_eq_mul, Measure.restrict_apply_univ,
+      Real.volume_Icc, sub_neg_eq_add]
+    norm_num; rw [ENNReal.inv_mul_cancel (by norm_num) (by norm_num)]
+  have hφ : Continuous (fun c : ℝ ↦
+      (⟨s6ConstPath (Set.projIcc (-1 : ℝ) 1 (by norm_num) c),
+        (Set.projIcc (-1 : ℝ) 1 (by norm_num) c : ℝ),
+        (Set.projIcc (-1 : ℝ) 1 (by norm_num) c).2, rfl⟩ :
+        ↥(s6ConstPath '' Icc (-1 : ℝ) 1))) :=
+    (s6ConstPath.continuous.comp (continuous_subtype_val.comp continuous_projIcc)).subtype_mk _
+  refine ⟨?_⟩; change (Measure.map _ ν₀) univ = 1
+  rw [Measure.map_apply hφ.measurable MeasurableSet.univ, Set.preimage_univ]; exact hν₀.measure_univ
+
+private noncomputable def s6TargetCLM :
+    C(Icc (0 : ℝ) 1, EuclideanSpace ℝ (Fin 1)) →L[ℝ]
+      C(Icc (0 : ℝ) 1, EuclideanSpace ℝ (Fin 1)) :=
+  s6ConstVecPath.comp (evalCLM ⟨0, left_mem_Icc.mpr zero_le_one⟩ 1)
+
+private noncomputable def s6WitnessProblem (α : ℝ) (hα : 0 < α) (β : ℝ) (hβ : 0 < β) :
+    SSMProblem (1 * 1) (s6ParamDim 1 1) 1 1 :=
+  s6SSMProblem 1 zero_lt_one 1 α hα β hβ (Metric.ball 0 2) (s6ConstPath '' Icc (-1 : ℝ) 1)
+    (by
+      rintro ω ⟨c, hc, rfl⟩; rw [Metric.mem_ball, dist_zero_right]
+      have hnorm : ‖s6ConstPath c‖ ≤ |c| := by
+        simpa [Real.norm_eq_abs] using (s6ConstPath.le_opNorm c).trans
+          (mul_le_of_le_one_left (norm_nonneg c) (LinearMap.mkContinuous_norm_le _ zero_le_one _))
+      linarith [abs_le.mpr ⟨hc.1, hc.2⟩])
+    s6ProbMeasure isProbabilityMeasure_s6ProbMeasure
+    (s6ConstVecPath '' Metric.closedBall 0 2) s6TargetCLM
+    (fun ω hω ↦ by
+      rw [Metric.mem_ball, dist_zero_right] at hω
+      refine ⟨evalCLM ⟨0, left_mem_Icc.mpr zero_le_one⟩ 1 ω, ?_, rfl⟩
+      rw [Metric.mem_closedBall, dist_zero_right]
+      exact ((evalCLM ⟨0, left_mem_Icc.mpr zero_le_one⟩ 1).le_opNorm ω).trans
+        ((mul_le_of_le_one_left (norm_nonneg ω) (norm_evalCLM_le_one _ 1)).trans hω.le))
+    (fun _ ↦ 0) continuousOn_const (Metric.closedBall 0 1) (1 : Matrix (Fin 1) (Fin (1 * 1)) ℝ)
+
+/-- **Non-degenerate witness for `s6SSMProblem`**: exhibits a concrete `s6SSMProblem` that
+satisfies `SSMRepairedAssumption` and all hypotheses and weight thresholds of Theorems 3.2, 4.1,
+and Corollary 5.1. -/
+theorem exists_nondegenerate_s6_global_optimality :
+    ∃ (α : ℝ) (hα : 0 < α) (β : ℝ) (hβ : 0 < β)
+      (ΩSet : Set C(Icc (0 : ℝ) 1, EuclideanSpace ℝ (Fin 1)))
+      (hΩ_sub : ΩSet ⊆ Metric.ball 0 2) (μ : Measure ↥ΩSet) (isProb : IsProbabilityMeasure μ)
+      (ΩOut : Set C(Icc (0 : ℝ) 1, EuclideanSpace ℝ (Fin 1)))
+      (FTarget : C(Icc (0 : ℝ) 1, EuclideanSpace ℝ (Fin 1)) →
+        C(Icc (0 : ℝ) 1, EuclideanSpace ℝ (Fin 1)))
+      (hF_maps : MapsTo FTarget (Metric.ball 0 2) ΩOut)
+      (M_out M_A M_B : ℝ) (u₀ : ℝ → EuclideanSpace ℝ (Fin (s6ParamDim 1 1))),
+      let S := s6SSMProblem 1 zero_lt_one 1 α hα β hβ (Metric.ball 0 2) ΩSet hΩ_sub μ isProb
+        ΩOut FTarget hF_maps (fun _ ↦ 0) continuousOn_const (Metric.closedBall 0 1)
+        (1 : Matrix (Fin 1) (Fin (1 * 1)) ℝ)
+      SSMRepairedAssumption S M_out M_A M_B ∧
+      1 / (2 * minEigCtC S.C) < S.α ∧
+      constBeta0 S M_out M_A M_B < S.β ∧
+      (1 / 2) * constMP S M_out M_A M_B * (constHA S * constMX S M_A M_B + constHB S) +
+        max (constCE S M_out M_A M_B)
+          ((1 / 2) * (constMP S M_out M_A M_B * constGA S) ^ 2) < S.β ∧
+      ContinuousOn u₀ (Icc 0 S.T) ∧
+      (∀ t ∈ Icc 0 S.T, u₀ t ∈ S.U) ∧
+      (∃ u₁ u₂, u₁ ∈ S.U ∧ u₂ ∈ S.U ∧ u₁ ≠ u₂) ∧
+      (∃ ω₁ ω₂, ω₁ ∈ S.ΩSet ∧ ω₂ ∈ S.ΩSet ∧ ω₁ ≠ ω₂ ∧
+        S.FTarget ω₁ ≠ S.FTarget ω₂) := by
+  have hC_inj : Function.Injective
+      (Matrix.toEuclideanLin (1 : Matrix (Fin 1) (Fin (1 * 1)) ℝ)) := fun x y hxy ↦ by
+    ext i; have := congrArg (fun v : EuclideanSpace ℝ (Fin 1) ↦ v.ofLp i) hxy
+    simpa [Matrix.toEuclideanLin] using this
+  have hlamC : 0 < minEigCtC (1 : Matrix (Fin 1) (Fin (1 * 1)) ℝ) :=
+    minEigCtC_pos_of_injective Nat.one_pos hC_inj
+  let α_val : ℝ := 1 / (2 * minEigCtC (1 : Matrix (Fin 1) (Fin (1 * 1)) ℝ)) + 1
+  have hα_pos : 0 < α_val := by positivity
+  have hrep : ∀ (α : ℝ) (hα : 0 < α) (β : ℝ) (hβ : 0 < β),
+      ∃ M_A M_B : ℝ, SSMRepairedAssumption (s6WitnessProblem α hα β hβ) 2 M_A M_B :=
+    fun α hα β hβ ↦ s6SSMProblem_repairedAssumption Metric.isOpen_ball Metric.isBounded_ball
+      (isCompact_Icc.image s6ConstPath.continuous)
+      ((convex_Icc (-1 : ℝ) 1).linear_image s6ConstPath.toLinearMap)
+      ((isCompact_closedBall (0 : EuclideanSpace ℝ (Fin 1)) 2).image s6ConstVecPath.continuous)
+      two_pos (by
+        rintro _ ⟨v, hv, rfl⟩
+        rw [Metric.mem_closedBall, dist_zero_right] at hv
+        exact ((s6ConstVecPath.le_opNorm v).trans
+          (mul_le_of_le_one_left (norm_nonneg v)
+            (LinearMap.mkContinuous_norm_le _ zero_le_one _))).trans hv)
+      (s6TargetCLM.contDiff : ContDiff ℝ 1 s6TargetCLM).contDiffOn
+      (contDiff_const : ContDiff ℝ 1 (fun _ ↦ (0 : EuclideanSpace ℝ (Fin (1 * 1))))).contDiffOn
+      ⟨0, Metric.mem_closedBall_self zero_le_one⟩
+      (convex_closedBall (0 : EuclideanSpace ℝ (Fin (s6ParamDim 1 1))) 1)
+      (isCompact_closedBall (0 : EuclideanSpace ℝ (Fin (s6ParamDim 1 1))) 1)
+      le_rfl hC_inj
+  obtain ⟨M_A, M_B, h₁⟩ := hrep α_val hα_pos 1 one_pos
+  let S₁ := s6WitnessProblem α_val hα_pos 1 one_pos
+  let β_thresh : ℝ :=
+    (1 / 2) * constMP S₁ 2 M_A M_B * (constHA S₁ * constMX S₁ M_A M_B + constHB S₁) +
+      max (constCE S₁ 2 M_A M_B) ((1 / 2) * (constMP S₁ 2 M_A M_B * constGA S₁) ^ 2)
+  have hβ_thresh_nn : 0 ≤ β_thresh := by
+    have h1 := h₁.constMP_nonneg; have h2 := h₁.constHA_nonneg; have h3 := h₁.constMX_pos.le
+    have h4 := h₁.constHB_nonneg; have h5 := h₁.constCE_nonneg
+    have hmax : 0 ≤ max (constCE S₁ 2 M_A M_B)
+        ((1 / 2) * (constMP S₁ 2 M_A M_B * constGA S₁) ^ 2) :=
+      h5.trans (le_max_left _ _)
+    dsimp only [β_thresh]; positivity
+  let β_val : ℝ := β_thresh + 1
+  have hβ_pos : 0 < β_val := by linarith
+  let S := s6WitnessProblem α_val hα_pos β_val hβ_pos
+  have hS : SSMRepairedAssumption S 2 M_A M_B :=
+    { h₁ with
+      isOpen_tilde := h₁.isOpen_tilde }
+  have hα_gt : 1 / (2 * minEigCtC S.C) < S.α := by
+    change 1 / (2 * minEigCtC (1 : Matrix (Fin 1) (Fin (1 * 1)) ℝ)) < α_val
+    dsimp only [α_val]; linarith
+  have hconst_eq :
+      (1 / 2) * constMP S 2 M_A M_B * (constHA S * constMX S M_A M_B + constHB S) +
+        max (constCE S 2 M_A M_B) ((1 / 2) * (constMP S 2 M_A M_B * constGA S) ^ 2) =
+          β_thresh := by
+    simp only [β_thresh, constMP_def, constCE_def, constCX_def, constMX_def, supNormX0_def,
+      constGA_def, constGB_def, constHA_def, constHB_def, S, S₁, s6WitnessProblem,
+      s6SSMProblem]
+  have hβ_gt : (1 / 2) * constMP S 2 M_A M_B * (constHA S * constMX S M_A M_B + constHB S) +
+      max (constCE S 2 M_A M_B) ((1 / 2) * (constMP S 2 M_A M_B * constGA S) ^ 2) < S.β := by
+    rw [hconst_eq]; change β_thresh < β_thresh + 1; linarith
+  have hβ₀_gt : constBeta0 S 2 M_A M_B < S.β := by
+    rw [constBeta0_def]
+    have hm := le_max_left (constCE S 2 M_A M_B)
+      ((1 / 2) * (constMP S 2 M_A M_B * constGA S) ^ 2)
+    linarith
+  let u₂ : EuclideanSpace ℝ (Fin (s6ParamDim 1 1)) := WithLp.toLp 2 fun _ ↦ (1 / 2 : ℝ)
+  have hu₁ : (0 : EuclideanSpace ℝ (Fin (s6ParamDim 1 1))) ∈ S.U :=
+    Metric.mem_closedBall_self zero_le_one
+  have hu₂ : u₂ ∈ S.U := by
+    change dist u₂ 0 ≤ 1
+    rw [dist_zero_right, EuclideanSpace.norm_eq]
+    have hsum : (∑ i : Fin (s6ParamDim 1 1), ‖u₂.ofLp i‖ ^ 2) = 1 := by
+      simp only [u₂, Real.norm_eq_abs, sq_abs]
+      rw [Finset.sum_const, Finset.card_univ, Fintype.card_fin, nsmul_eq_mul]
+      dsimp [s6ParamDim]; norm_num
+    rw [hsum, Real.sqrt_one]
+  have hune : (0 : EuclideanSpace ℝ (Fin (s6ParamDim 1 1))) ≠ u₂ := fun h ↦ by
+    have := congrArg (fun v : EuclideanSpace ℝ (Fin (s6ParamDim 1 1)) ↦
+      v.ofLp ⟨0, by dsimp [s6ParamDim]; decide⟩) h
+    simp [u₂] at this
+  let ω₁ := s6ConstPath 0
+  let ω₂ := s6ConstPath 1
+  have hω₁ : ω₁ ∈ S.ΩSet := ⟨0, by norm_num, rfl⟩
+  have hω₂ : ω₂ ∈ S.ΩSet := ⟨1, by norm_num, rfl⟩
+  have hωne : ω₁ ≠ ω₂ := fun h ↦ by
+    have := congrArg (fun w : C(Icc (0 : ℝ) 1, EuclideanSpace ℝ (Fin 1)) ↦
+      (w ⟨0, left_mem_Icc.mpr zero_le_one⟩).ofLp 0) h
+    simp [ω₁, ω₂, s6ConstPath] at this
+  have hFne : S.FTarget ω₁ ≠ S.FTarget ω₂ := fun h ↦ by
+    have := congrArg (fun w : C(Icc (0 : ℝ) 1, EuclideanSpace ℝ (Fin 1)) ↦
+      (w ⟨0, left_mem_Icc.mpr zero_le_one⟩).ofLp 0) h
+    simp [S, s6WitnessProblem, s6SSMProblem, s6TargetCLM, s6ConstVecPath, evalCLM_apply,
+      ω₁, ω₂, s6ConstPath] at this
+  exact ⟨α_val, hα_pos, β_val, hβ_pos, s6ConstPath '' Icc (-1 : ℝ) 1,
+    S.hΩ_sub, s6ProbMeasure, isProbabilityMeasure_s6ProbMeasure,
+    s6ConstVecPath '' Metric.closedBall 0 2, s6TargetCLM, S.hF_maps,
+    2, M_A, M_B, fun _ ↦ 0,
+    hS, hα_gt, hβ₀_gt, hβ_gt, continuousOn_const, fun _ _ ↦ hu₁,
+    ⟨0, u₂, hu₁, hu₂, hune⟩, ⟨ω₁, ω₂, hω₁, hω₂, hωne, hFne⟩⟩
+
+end S6EndToEnd
 
 end Papers.arxiv_2603_13587

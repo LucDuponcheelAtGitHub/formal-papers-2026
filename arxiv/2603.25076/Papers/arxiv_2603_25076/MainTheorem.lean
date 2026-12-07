@@ -2,8 +2,8 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Artur Kawalec, "Analytical continuation of
-   prime zeta function for $\Re(s)>\frac{1}{2}$ assuming (RH)", arXiv:2603.25076,
-   https://arxiv.org/abs/2603.25076. Original paper copyright (c) 2026 the author(s), licensed
+   prime zeta function for $\Re(s)>\frac{1}{2}$ assuming (RH)", arXiv:2603.25076v2,
+   https://arxiv.org/abs/2603.25076v2. Original paper copyright (c) 2026 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
    statements and proofs translated and formalized in Lean 4; no endorsement by the original
@@ -14,11 +14,11 @@ public import PaperLib.NumberTheory.LSeries.RiemannHypothesis
 public import Papers.arxiv_2603_25076.BranchCutAndZetaIdentity
 
 /-!
-# Main Theorems and Unconditionalized RH Consequences (`arXiv:2603.25076`)
+# Main Theorems and Unconditionalized RH Consequences (`arXiv:2603.25076v2`)
 
 This module provides the headline unconditionalized formulations of Theorem 1 and Eqs (3), (11),
 (12), (14), (15) from Artur Kawalec, *Analytical continuation of prime zeta function for
-$\Re(s)>\frac{1}{2}$ assuming (RH)* (`arXiv:2603.25076`), together with concrete domain and
+$\Re(s)>\frac{1}{2}$ assuming (RH)* (`arXiv:2603.25076v2`), together with concrete domain and
 branch-cut sanity checks.
 
 Every unconditionalized headline theorem below applies `PaperLib.RiemannZeta.re_eq_half_of_eq_zero`

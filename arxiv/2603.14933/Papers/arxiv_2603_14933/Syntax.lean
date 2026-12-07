@@ -238,7 +238,7 @@ theorem Term.isClosed_inhabitant (c : L.Constants) (U : Ty) :
     (Term.inhabitant c (Γ := []) U).IsClosed :=
   Term.freeIndVars_inhabitant c U
 
-/-- **Proposition 1** (`\label{p:inhabited}`, `main.tex:440-446`): Every type `U` is inhabited by
+/-- **Proposition 1** (`p:inhabited`, `main.tex:440-446`): Every type `U` is inhabited by
 a closed term, given that `L` contains at least one individual constant. -/
 theorem type_inhabited (hL : Nonempty L.Constants) (U : Ty) :
     ∃ t : Term L [] U, t.IsClosed := by

@@ -1,5 +1,7 @@
 # Collusion Relations and their Applications to Balance Theory
 
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of Jean-Baptiste Joinet and Carlos Olarte, *Collusion Relations and their Applications to Balance Theory* (`arXiv:2605.01843v2`; multi-file TeX sources `main.tex`, `intro.tex`, `relations.tex`, `agonal.tex`, `protection.tex`, `balance.tex`, `logic.tex`, `conclusion.tex`).
 
 ## Formalization Notes

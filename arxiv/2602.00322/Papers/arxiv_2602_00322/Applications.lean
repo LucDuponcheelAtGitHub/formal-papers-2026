@@ -20,7 +20,7 @@ import TauCeti.Analysis.Normed.Module.Dual.Functoriality
 /-!
 # Discrete Bourgain–Morrey Spaces: Operator Theory, Adjoints, and Compactness
 
-This module formalizes Subsections 7.1, 7.2, and 7.3 of Villegas Acuña (`arXiv:2602.00322v1`)
+This module formalizes Subsections 7.1, 7.2, and 7.3 of Villegas Acuña (`arXiv:2602.00322v2`)
 under standard Lean axioms:
 
 * **Subsection 7.1 (Basic operator structure — Proposition: Canonical basis)**:

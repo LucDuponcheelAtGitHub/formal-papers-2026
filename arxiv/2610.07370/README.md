@@ -1,5 +1,7 @@
 # Optimal Codes for the Coverage Depth Problem and the Performance of Random Codes (`arXiv:2610.07370v1`)
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of Roee Gross, Yitzchak Grunbaum, Matteo Bertuzzo, Eitan Yaakobi, and
 Alberto Ravagnani, *"Optimal Codes for the Coverage Depth Problem and the Performance of Random
 Codes"* (`arXiv:2610.07370v1`), all placed inside `namespace Papers.arxiv_2610_07370` and exported

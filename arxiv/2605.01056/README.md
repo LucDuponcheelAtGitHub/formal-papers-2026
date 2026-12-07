@@ -1,5 +1,7 @@
 # `arXiv:2605.01056v2` — Numerical Reliability of Logistic Gene Regulatory Network Models
 
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Formalization in Lean 4 (`v4.36.0`, module system) of Ismail Belgacem's paper on the numerical reliability of logistic vs. Hill gene regulatory network (GRN) models, covering every mathematical definition, analytical theorem, bifurcation classification, singularity/branch-cut obstruction, biological case study, and *a priori* Runge–Kutta error bound from `paper2.tex` (`arXiv:2605.01056v2`).
 
 ## Source & Attribution

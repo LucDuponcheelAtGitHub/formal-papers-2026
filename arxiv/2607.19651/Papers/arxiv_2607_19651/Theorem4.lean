@@ -32,7 +32,7 @@ Lean axioms:
   measure (`theorem_1_zero`), ladder concentration and fast hitting (`theorem_2_zero_part1`,
   `theorem_2_zero_part2`), and metastability (`theorem_3_zero`).
 - `theorem_3_tendsto_exp`: uniform convergence in distribution of normalized exit times to `Exp(1)`.
-- `theorem_4` (`Theorem \ref{Theorem 4}`): full two-part phase transition combining negative bias
+- `theorem_4` (Theorem 4): full two-part phase transition combining negative bias
   (`α < 0`) and non-negative subcritical bias (`0 ≤ α < 1 / (M - 1)`).
 - High-bias remarks (`α > 1 / (M - 1)` and `α ≥ 1 + 1 / (M - 1)`): strictly positive pressure
   increments towards all opinions, emptiness of `biasedConsensusSet N M α o`, and dominance of
@@ -93,8 +93,7 @@ def toUnbiasedZero {N M : ℕ} [NeZero N] [NeZero M] (hM : 2 ≤ M) (u : BiasedS
 
 @[simp, grind =]
 theorem val_toUnbiasedZero {N M : ℕ} [NeZero N] [NeZero M] (hM : 2 ≤ M)
-    (u : BiasedState N M 0) : (toUnbiasedZero hM u).val = u.val := by
-  unfold toUnbiasedZero; rfl
+    (u : BiasedState N M 0) : (toUnbiasedZero hM u).val = u.val := by rfl
 
 theorem toUnbiasedZero_injective {N M : ℕ} [NeZero N] [NeZero M] (hM : 2 ≤ M) :
     Function.Injective (toUnbiasedZero (N := N) hM) := fun _ _ h ↦
@@ -109,7 +108,10 @@ theorem toUnbiasedZero_step {N M : ℕ} [NeZero N] [NeZero M] (hM : 2 ≤ M) (β
     (i : Fin N × Fin M) (u : BiasedState N M 0) :
     toUnbiasedZero hM ((biasedProcess N M hM 0 β).step i u) =
       (unbiasedProcess N M hM β).step i (toUnbiasedZero hM u) := by
-  ext a p; simp
+  exact UnbiasedState.ext (Matrix.ext fun a p ↦ by
+    have hval : (toUnbiasedZero hM u).val = u.val := rfl
+    rw [val_toUnbiasedZero, biasedProcess_step, val_biasedStep,
+      unbiasedProcess_step, val_unbiasedStep, hval, biasOp_zero])
 
 theorem biasedProcess_zero_rate {N M : ℕ} [NeZero N] [NeZero M] (hM : 2 ≤ M) (β : ℝ)
     (u : BiasedState N M 0) (i : Fin N × Fin M) :
@@ -388,7 +390,7 @@ theorem biasedZeroInvariantMeasure_invariant {N M : ℕ} [NeZero N] [NeZero M] (
     (Nat.cast_pos.mpr (NeZero.pos M)) (biased_totalRate_ge hM 0 β)
     (theorem_1_2_nonexplosive hN hM (div_pos zero_lt_one (m_sub_one_pos_t4 hM)) hβ) ht
 
-/-- Adapted `Theorem \ref{Theorem 1}` for `α = 0` on `BiasedState N M 0`. -/
+/-- Adapted Theorem 1 for `α = 0` on `BiasedState N M 0`. -/
 theorem theorem_1_zero {N M : ℕ} [NeZero N] [NeZero M] (hN : 3 ≤ N) (hM : 2 ≤ M)
     {β : ℝ} (hβ : 0 ≤ β) :
     (∀ u : BiasedState N M 0, ∀ᵐ ω ∂markJumpClockMeasure (Fin N × Fin M),
@@ -428,7 +430,7 @@ theorem biasedZeroInvariantMeasure_map_eq {N M : ℕ} [NeZero N] [NeZero M] (hN 
   rw [← Measure.map_bind (Kernel.aemeasurable _) hφ_meas.aemeasurable]
   exact congrArg (Measure.map φ) (biasedZeroInvariantMeasure_invariant hN hM hβ ht).def
 
-/-- Adapted `Theorem \ref{Theorem 2}`, Part 1, for `α = 0` on `BiasedState N M 0`. -/
+/-- Adapted Theorem 2, Part 1, for `α = 0` on `BiasedState N M 0`. -/
 theorem theorem_2_zero_part1 {N M : ℕ} [NeZero N] [NeZero M] (hN : 3 ≤ N) (hM : 2 ≤ M) :
     ∃ C : ℝ, 0 < C ∧ ∀ {β : ℝ} (hβ : 0 ≤ β),
       1 - C * Real.exp (-β / ((M : ℝ) - 1)) ≤
@@ -446,7 +448,7 @@ theorem theorem_2_zero_part1 {N M : ℕ} [NeZero N] [NeZero M] (hN : 3 ≤ N) (h
       biasedZeroInvariantMeasure_map_eq hN hM hβ]
   exact hmeas_eq ▸ hpart1 hβ
 
-/-- Adapted `Theorem \ref{Theorem 2}`, Part 2, for `α = 0` on `BiasedState N M 0`. -/
+/-- Adapted Theorem 2, Part 2, for `α = 0` on `BiasedState N M 0`. -/
 theorem theorem_2_zero_part2 {N M : ℕ} [NeZero N] [NeZero M] (hN : 3 ≤ N) (hM : 2 ≤ M)
     {δ : ℝ} (hδ : 0 < δ) :
     Filter.Tendsto (fun β : ℝ ↦ sSup
@@ -495,7 +497,7 @@ theorem theorem_2_zero_part2 {N M : ℕ} [NeZero N] [NeZero M] (hN : 3 ≤ N) (h
         rintro _ ⟨u, _, rfl⟩; exact measureReal_le_one⟩
       (hS₀_ne.image _) (hsub β))
 
-/-- Adapted `Theorem \ref{Theorem 3}` for `α = 0` on `BiasedState N M 0`. -/
+/-- Adapted Theorem 3 for `α = 0` on `BiasedState N M 0`. -/
 theorem theorem_3_zero {N M : ℕ} [NeZero N] [NeZero M] (hN : 3 ≤ N) (hM : 2 ≤ M) :
     ∃ β₀ C₁ C₂ : ℝ, 0 < β₀ ∧ 0 < C₁ ∧ 0 < C₂ ∧ C₂ < 1 / 2 ∧
       ∀ {β : ℝ}, β₀ ≤ β → ∀ o : Fin M, ∀ u : BiasedState N M 0,
@@ -574,7 +576,7 @@ theorem theorem_3_zero {N M : ℕ} [NeZero N] [NeZero M] (hN : 3 ≤ N) (hM : 2 
 
 /-! ### `Exp(1)` distribution-convergence corollary, `Theorem 4`, and high-bias remarks -/
 
-/-- Distribution convergence corollary of `Theorem \ref{Theorem 3}` (`Penafiel_Laxa_arxiv.tex`
+/-- Distribution convergence corollary of Theorem 3 (`Penafiel_Laxa_arxiv.tex`
 lines 188–190): normalized exit times from `\mathcal{C}^o` converge to `Exp(1)` as `β → +∞`. -/
 theorem theorem_3_tendsto_exp {N M : ℕ} [NeZero N] [NeZero M] (hN : 3 ≤ N) (hM : 2 ≤ M)
     (o : Fin M) (u : UnbiasedState N M) (hu : u.val ∈ consensusSet N M o) {t : ℝ} (ht : 0 ≤ t) :
@@ -638,7 +640,7 @@ theorem theorem_3_tendsto_exp {N M : ℕ} [NeZero N] [NeZero M] (hN : 3 ≤ N) (
       have := lt_of_lt_of_le (by positivity : 0 < β₀) (le_trans (le_max_left _ _) hβ)
       exact this.le) 3)) (Real.exp_pos _).le
 
-/-- `Theorem \ref{Theorem 4}` (Phase transition):
+/-- Theorem 4 (Phase transition):
 1. For any `β > 0`, `α < 0`, and `u : BiasedState N M α`, almost surely all actors except one
    eventually stop expressing opinions.
 2. For any `0 ≤ α < 1 / (M - 1)`, the communication-biased process satisfies the adapted versions

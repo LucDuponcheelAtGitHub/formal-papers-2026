@@ -89,7 +89,7 @@ Smoothness, and Intrinsic Dimension* (`arXiv:2609.19079`):
 None.
 -/
 
-@[expose] public section
+public section
 
 open Filter Function Manifold Metric Module Set TopologicalSpace Topology
 open scoped ContDiff Manifold
@@ -344,7 +344,7 @@ def constraintDomain (𝒪 : Set (EuclideanSpace ℝ (Fin (n + m)))) (N : ℕ) :
 
 /-- Defining equality for `Papers.arxiv_2609_19079.constraintDomain`. -/
 theorem constraintDomain_def (𝒪 : Set (EuclideanSpace ℝ (Fin (n + m)))) (N : ℕ) :
-    constraintDomain 𝒪 N = {w | ∀ k : Fin N, trajectoryStepPair k w ∈ 𝒪} := rfl
+    constraintDomain 𝒪 N = {w | ∀ k : Fin N, trajectoryStepPair k w ∈ 𝒪} := by rfl
 
 @[simp, grind =]
 theorem mem_constraintDomain_iff {𝒪 : Set (EuclideanSpace ℝ (Fin (n + m)))} {N : ℕ}
@@ -372,7 +372,7 @@ noncomputable def constraintBlock
 theorem constraintBlock_apply
     (f : EuclideanSpace ℝ (Fin (n + m)) → EuclideanSpace ℝ (Fin n)) {N : ℕ} (k : Fin N)
     (w : EuclideanSpace ℝ (Fin (N * m + (N + 1) * n))) :
-    constraintBlock f k w = trajectoryStateAt k.succ w - f (trajectoryStepPair k w) := rfl
+    constraintBlock f k w = trajectoryStateAt k.succ w - f (trajectoryStepPair k w) := by rfl
 
 /-- Dynamic constraint map
 `Γ_N(w) := col(x₁ - f(x₀, u₀), ..., x_N - f(x_{N-1}, u_{N-1})) ∈ ℝ^(Nn)`. -/

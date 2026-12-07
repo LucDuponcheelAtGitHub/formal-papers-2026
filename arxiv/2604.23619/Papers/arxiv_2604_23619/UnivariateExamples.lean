@@ -1,8 +1,8 @@
 module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: R. Labouriau, "Weak Moment Methods for
-   Statistical Inference: with an Application to Robust Estimation", arXiv:2604.23619 (v1),
-   https://arxiv.org/abs/2604.23619v1. Original paper copyright (c) 2026 the author(s), licensed
+   Statistical Inference: with an Application to Robust Estimation", arXiv:2604.23619 (v2),
+   https://arxiv.org/abs/2604.23619v2. Original paper copyright (c) 2026 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
    statements and proofs translated and formalized in Lean 4; no endorsement by the original
@@ -30,7 +30,7 @@ import Mathlib.Probability.Distributions.Gaussian.Real
 This module formalizes the univariate worked examples of Section 5.1,
 Section 5.2, Section 6.1, and Section 6.2 of R. Labouriau, *"Weak Moment Methods for Statistical
 Inference:
-with an Application to Robust Estimation"* (`arXiv:2604.23619v1`), under standard Lean axioms.
+with an Application to Robust Estimation"* (`arXiv:2604.23619v2`), under standard Lean axioms.
 
 Both parametric families are constructed directly on canonical upstream probability laws:
 `ProbabilityTheory.cauchyMeasure μ 1` for the Cauchy location model and affine pushforwards of

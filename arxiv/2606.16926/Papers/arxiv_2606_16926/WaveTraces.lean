@@ -55,10 +55,10 @@ standard Lean axioms, following Section 4.2 and Appendix A.1.3 of `arXiv:2606.16
 ## Source correspondence
 
 * `main.tex` (`arXiv:2606.16926v1`):
-  * Section 4.2 (`\label{sec:exp2}`, lines 462–485):
+  * Section 4.2 (`main.tex:462–485`):
     `timeSecondDerivL`, `spatialLaplacianL`, `waveOperatorL`, `initialPositionTraceL`,
     `initialVelocityTraceL`, `wavePDELoss`, `wavePDELoss_nonneg`, `wavePDELoss_eq_zero_iff`.
-  * Appendix A.1.3 (lines 873–894): `bochnerFourier_waveOperatorL_ae`,
+  * Appendix A.1.3 (`main.tex:873–894`): `bochnerFourier_waveOperatorL_ae`,
     `ae_integrable_fourierH2_slice`, `ae_integrable_mul_fourierH2_slice`,
     `fourierPlane_initialPositionTraceL_ae`, `fourierPlane_initialVelocityTraceL_ae`.
 

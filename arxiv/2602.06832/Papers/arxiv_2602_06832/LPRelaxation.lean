@@ -21,7 +21,7 @@ import Papers.arxiv_2602_06832.ScoreConcentration
 
 Formalization of the bistochastic `ℓ₁` LP relaxation and Hungarian projection analysis from
 Nicolas Fraiman and Michael Nisenzon, *Exact recovery for seeded graph matching*
-(`arXiv:2602.06832v1`), proved under standard Lean axioms.
+(`arXiv:2602.06832v2`), proved under standard Lean axioms.
 
 ## Main declarations & source correspondence (`graph_matching.tex`, Section 4.2)
 

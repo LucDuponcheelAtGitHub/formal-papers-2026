@@ -59,8 +59,9 @@ Bernoulli and normal stopping times per threshold and dominates both at the syst
 * `berfInitialHeuristicCheck`, `berfPassBStoppingTime`, `berfPassBAlgStoppingTime`,
   `berfPassNStoppingTime`, `berfPassBNStoppingTime`, `berfPassBNStoppingTime_eq_min`,
   `mpbFirstPassSystemStoppingTime`, `mpbSystemPassBStoppingTime`, `mpbSystemPassNStoppingTime`,
-  `mpbSystemPassBNStoppingTime`, `mpbSystemPassBNStoppingTime_le_min`: multi-pass heuristic checks
-  and per-pass stopping-time dominance guarantees.
+  `mpbSystemPassBNStoppingTime`, `mpbSystemPassBNStoppingTime_le_min`: multi-pass heuristic
+  checks and per-pass stopping-time dominance guarantees (see `MultiPass.lean` for later-pass
+  decision events and sequential multi-pass state).
 
 ## Source correspondence
 
@@ -78,19 +79,19 @@ Bernoulli and normal stopping times per threshold and dominates both at the syst
 * Section 4.1 (Equation (7)): `berfDummyMean_mono_threshold`,
   `berfWalk_antitone_threshold`, `berfDeclaredFeasible_mono_threshold`,
   `berfDeclaredInfeasible_anti_threshold`.
-* Section 3.2 (Algorithms 2–4) and Section 5.3.1:
-  `berfNotBothStrictUpdates_of_crossing`, `berfLastUpdate_crossing_dichotomy`,
-  `berfInitialHeuristicCheck`, `berfInitialHeuristicCheck_isSome_iff`, `berfPassBStoppingTime`,
-  `berfPassBAlgStoppingTime`, `berfPassNStoppingTime`, `berfPassBNStoppingTime`,
-  `berfPassBStoppingTime_le_passBAlg`, `berfPassBNStoppingTime_eq_min`,
-  `berfPassBNStoppingTime_le_passB`, `berfPassBNStoppingTime_le_passN`,
-  `berfPassBNStoppingTime_le_passBAlg`, `mpbSystemPassBStoppingTime`,
-  `mpbSystemPassBAlgStoppingTime`, `mpbSystemPassNStoppingTime`, `mpbSystemPassBNStoppingTime`,
-  `mpbSystemPassBNStoppingTime_le_min`, `mpbSystemPassBNStoppingTime_le_passB`,
-  `mpbSystemPassBNStoppingTime_le_passN`, `mpbSystemPassBNStoppingTime_le_passBAlg`.
+* Section 3.2 (Algorithms 2–4): `berfNotBothStrictUpdates_of_crossing`,
+  `berfLastUpdate_crossing_dichotomy`, `berfInitialHeuristicCheck`,
+  `berfInitialHeuristicCheck_isSome_iff`, `berfPassBStoppingTime`, `berfPassBAlgStoppingTime`,
+  `berfPassNStoppingTime`, `berfPassBNStoppingTime`, `berfPassBStoppingTime_le_passBAlg`,
+  `berfPassBNStoppingTime_eq_min`, `berfPassBNStoppingTime_le_passB`,
+  `berfPassBNStoppingTime_le_passN`, `berfPassBNStoppingTime_le_passBAlg`,
+  `mpbSystemPassBStoppingTime`, `mpbSystemPassBAlgStoppingTime`, `mpbSystemPassNStoppingTime`,
+  `mpbSystemPassBNStoppingTime`, `mpbSystemPassBNStoppingTime_le_min`,
+  `mpbSystemPassBNStoppingTime_le_passB`, `mpbSystemPassBNStoppingTime_le_passN`,
+  `mpbSystemPassBNStoppingTime_le_passBAlg`.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2605_27237
 
@@ -118,16 +119,16 @@ noncomputable def berfDummyMean {Ω : Type*} (U : ℕ → Ω → ℝ) (h : ℝ) 
 
 /-- Unfolding equation for `berfWalk`. -/
 theorem berfWalk_def {Ω : Type*} (Y : ℕ → Ω → ℤ) (U : ℕ → Ω → ℝ) (h : ℝ) (r : ℕ) (ω : Ω) :
-    berfWalk Y U h r ω = ∑ n ∈ Finset.range r, (Y n ω - dummyBernoulli (U n) h ω) := (rfl)
+    berfWalk Y U h r ω = ∑ n ∈ Finset.range r, (Y n ω - dummyBernoulli (U n) h ω) := by rfl
 
 /-- Unfolding equation for `berfSampleMean`. -/
 theorem berfSampleMean_def {Ω : Type*} (Y : ℕ → Ω → ℤ) (r : ℕ) (ω : Ω) :
-    berfSampleMean Y r ω = (∑ n ∈ Finset.range r, (Y n ω : ℝ)) / (r : ℝ) := (rfl)
+    berfSampleMean Y r ω = (∑ n ∈ Finset.range r, (Y n ω : ℝ)) / (r : ℝ) := by rfl
 
 /-- Unfolding equation for `berfDummyMean`. -/
 theorem berfDummyMean_def {Ω : Type*} (U : ℕ → Ω → ℝ) (h : ℝ) (r : ℕ) (ω : Ω) :
     berfDummyMean U h r ω =
-      (∑ n ∈ Finset.range r, (dummyBernoulli (U n) h ω : ℝ)) / (r : ℝ) := (rfl)
+      (∑ n ∈ Finset.range r, (dummyBernoulli (U n) h ω : ℝ)) / (r : ℝ) := by rfl
 
 @[simp, grind =]
 theorem berfWalk_zero {Ω : Type*} (Y : ℕ → Ω → ℤ) (U : ℕ → Ω → ℝ) (h : ℝ) (ω : Ω) :
@@ -232,19 +233,19 @@ theorem berfStoppingTime_def {Ω : Type*} (H : ℕ) (Y : ℕ → Ω → ℤ) (U 
     (ω : Ω) :
     berfStoppingTime H Y U h ω =
       hittingAfter (fun r w ↦ w r) (Set.Iic (-(H : ℤ)) ∪ Set.Ici (H : ℤ)) 0
-        (fun r ↦ berfWalk Y U h r ω) := (rfl)
+        (fun r ↦ berfWalk Y U h r ω) := by rfl
 
 /-- Unfolding equation for `berfDeclaredFeasible`. -/
 theorem berfDeclaredFeasible_def {Ω : Type*} (H : ℕ) (Y : ℕ → Ω → ℤ) (U : ℕ → Ω → ℝ) (h : ℝ) :
     berfDeclaredFeasible H Y U h =
       (fun ω r ↦ berfWalk Y U h r ω) ⁻¹'
-        hitBeforeEvent (Set.Iic (-(H : ℤ))) (Set.Ici (H : ℤ)) := (rfl)
+        hitBeforeEvent (Set.Iic (-(H : ℤ))) (Set.Ici (H : ℤ)) := by rfl
 
 /-- Unfolding equation for `berfDeclaredInfeasible`. -/
 theorem berfDeclaredInfeasible_def {Ω : Type*} (H : ℕ) (Y : ℕ → Ω → ℤ) (U : ℕ → Ω → ℝ) (h : ℝ) :
     berfDeclaredInfeasible H Y U h =
       (fun ω r ↦ berfWalk Y U h r ω) ⁻¹'
-        hitBeforeEvent (Set.Ici (H : ℤ)) (Set.Iic (-(H : ℤ))) := (rfl)
+        hitBeforeEvent (Set.Ici (H : ℤ)) (Set.Iic (-(H : ℤ))) := by rfl
 
 @[simp, grind =]
 theorem mem_berfDeclaredFeasible_iff {Ω : Type*} {H : ℕ} {Y : ℕ → Ω → ℤ} {U : ℕ → Ω → ℝ}
@@ -636,15 +637,23 @@ noncomputable def berfLastUpdate {Ω : Type*} (Y : ℕ → Ω → ℤ) (H r : �
 
 /-- Unfolding equation for `berfRunningLB`. -/
 theorem berfRunningLB_def {Ω : Type*} (Y : ℕ → Ω → ℤ) (H r : ℕ) (ω : Ω) :
-    berfRunningLB Y H r ω = (berfEnvelopeState Y H r ω).1 := (rfl)
+    berfRunningLB Y H r ω = (berfEnvelopeState Y H r ω).1 := by rfl
 
 /-- Unfolding equation for `berfRunningUB`. -/
 theorem berfRunningUB_def {Ω : Type*} (Y : ℕ → Ω → ℤ) (H r : ℕ) (ω : Ω) :
-    berfRunningUB Y H r ω = (berfEnvelopeState Y H r ω).2.1 := (rfl)
+    berfRunningUB Y H r ω = (berfEnvelopeState Y H r ω).2.1 := by rfl
 
 /-- Unfolding equation for `berfLastUpdate`. -/
 theorem berfLastUpdate_def {Ω : Type*} (Y : ℕ → Ω → ℤ) (H r : ℕ) (ω : Ω) :
-    berfLastUpdate Y H r ω = (berfEnvelopeState Y H r ω).2.2 := (rfl)
+    berfLastUpdate Y H r ω = (berfEnvelopeState Y H r ω).2.2 := by rfl
+
+@[simp, grind =]
+theorem berfRunningLB_zero {Ω : Type*} (Y : ℕ → Ω → ℤ) (H : ℕ) (ω : Ω) :
+    berfRunningLB Y H 0 ω = 0 := by rfl
+
+@[simp, grind =]
+theorem berfRunningUB_zero {Ω : Type*} (Y : ℕ → Ω → ℤ) (H : ℕ) (ω : Ω) :
+    berfRunningUB Y H 0 ω = 0 := by rfl
 
 @[simp, grind =]
 theorem berfRunningLB_one {Ω : Type*} (Y : ℕ → Ω → ℤ) (H : ℕ) (ω : Ω) :
@@ -658,11 +667,11 @@ theorem berfRunningUB_one {Ω : Type*} (Y : ℕ → Ω → ℤ) (H : ℕ) (ω : 
 
 @[simp, grind =]
 theorem berfLastUpdate_zero {Ω : Type*} (Y : ℕ → Ω → ℤ) (H : ℕ) (ω : Ω) :
-    berfLastUpdate Y H 0 ω = .none := (rfl)
+    berfLastUpdate Y H 0 ω = .none := by rfl
 
 @[simp, grind =]
 theorem berfLastUpdate_one {Ω : Type*} (Y : ℕ → Ω → ℤ) (H : ℕ) (ω : Ω) :
-    berfLastUpdate Y H 1 ω = .ub := (rfl)
+    berfLastUpdate Y H 1 ω = .ub := by rfl
 
 /-- One-step recurrence of `berfRunningLB` for `1 ≤ r`. -/
 theorem berfRunningLB_succ_of_one_le {Ω : Type*} (Y : ℕ → Ω → ℤ) (H : ℕ) {r : ℕ} (hr : 1 ≤ r)
@@ -681,6 +690,31 @@ theorem berfRunningUB_succ_of_one_le {Ω : Type*} (Y : ℕ → Ω → ℤ) (H : 
         (berfSampleMean Y (r + 1) ω + (H : ℝ) / ((r + 1 : ℕ) : ℝ)) := by
   obtain ⟨t, rfl⟩ := Nat.exists_eq_add_of_le' hr
   rfl
+
+/-- One-step recurrence of `berfLastUpdate` for `1 ≤ r`. -/
+theorem berfLastUpdate_succ_of_one_le {Ω : Type*} (Y : ℕ → Ω → ℤ) (H : ℕ) {r : ℕ} (hr : 1 ≤ r)
+    (ω : Ω)
+    [Decidable (berfSampleMean Y (r + 1) ω + (H : ℝ) / ((r + 1 : ℕ) : ℝ) <
+      berfRunningUB Y H r ω)]
+    [Decidable (berfRunningLB Y H r ω <
+      berfSampleMean Y (r + 1) ω - (H : ℝ) / ((r + 1 : ℕ) : ℝ))] :
+    berfLastUpdate Y H (r + 1) ω =
+      if berfSampleMean Y (r + 1) ω + (H : ℝ) / ((r + 1 : ℕ) : ℝ) < berfRunningUB Y H r ω
+      then .ub
+      else if berfRunningLB Y H r ω <
+        berfSampleMean Y (r + 1) ω - (H : ℝ) / ((r + 1 : ℕ) : ℝ)
+      then .lb else berfLastUpdate Y H r ω := by
+  obtain ⟨t, rfl⟩ := Nat.exists_eq_add_of_le' hr
+  classical
+  have hL : berfLastUpdate Y H (t + 1 + 1) ω =
+      if berfSampleMean Y (t + 2) ω + (H : ℝ) / ((t + 2 : ℕ) : ℝ) <
+          (berfEnvelopeState Y H (t + 1) ω).2.1 then .ub
+      else if (berfEnvelopeState Y H (t + 1) ω).1 <
+          berfSampleMean Y (t + 2) ω - (H : ℝ) / ((t + 2 : ℕ) : ℝ) then .lb
+      else (berfEnvelopeState Y H (t + 1) ω).2.2 := rfl
+  rw [hL]
+  dsimp only [berfRunningUB, berfRunningLB, berfLastUpdate]
+  simp only [show t + 1 + 1 = t + 2 from rfl]
 
 /-- For every `1 ≤ r`, `berfLastUpdate Y H r ω` is either `.lb` or `.ub`. -/
 theorem berfLastUpdate_eq_lb_or_ub {Ω : Type*} (Y : ℕ → Ω → ℤ) (H : ℕ) {r : ℕ} (hr : 1 ≤ r)
@@ -797,7 +831,7 @@ theorem berfLastUpdate_crossing_dichotomy {Ω : Type*} (Y : ℕ → Ω → ℤ) 
       classical
       exact if candUB < berfRunningUB Y H (k + 1) ω then LastBoundUpdate.ub
         else if berfRunningLB Y H (k + 1) ω < candLB then LastBoundUpdate.lb
-        else berfLastUpdate Y H (k + 1) ω := rfl
+        else berfLastUpdate Y H (k + 1) ω := by rfl
   by_cases hUB : candUB < berfRunningUB Y H (k + 1) ω
   · have hLB_le : candLB ≤ berfRunningLB Y H (k + 1) ω :=
       le_of_not_gt fun hLB ↦ hnot_both ⟨hLB, hUB⟩
@@ -977,24 +1011,61 @@ noncomputable def berfPassBNStoppingTime {Ω : Type*} (H r₀ : ℕ) (Y : ℕ �
 theorem berfPassBStoppingTime_def {Ω : Type*} (H r₀ : ℕ) (Y : ℕ → Ω → ℤ) (U : ℕ → Ω → ℝ) (h : ℝ)
     (ω : Ω) :
     berfPassBStoppingTime H r₀ Y U h ω =
-      hittingAfter (berfPassBStepPred H r₀ Y U h) {True} r₀ ω := (rfl)
+      hittingAfter (berfPassBStepPred H r₀ Y U h) {True} r₀ ω := by rfl
 
 /-- Unfolding equation for `berfPassBAlgStoppingTime`. -/
 theorem berfPassBAlgStoppingTime_def {Ω : Type*} (H r₀ : ℕ) (Y : ℕ → Ω → ℤ) (U : ℕ → Ω → ℝ)
     (h : ℝ) (ω : Ω) :
     berfPassBAlgStoppingTime H r₀ Y U h ω =
-      hittingAfter (berfPassBAlgStepPred H r₀ Y U h) {True} r₀ ω := (rfl)
+      hittingAfter (berfPassBAlgStepPred H r₀ Y U h) {True} r₀ ω := by rfl
 
 /-- Unfolding equation for `berfPassNStoppingTime`. -/
 theorem berfPassNStoppingTime_def {Ω : Type*} (H r₀ : ℕ) (Y : ℕ → Ω → ℤ) (h : ℝ) (ω : Ω) :
     berfPassNStoppingTime H r₀ Y h ω =
-      hittingAfter (berfPassNStepPred H r₀ Y h) {True} r₀ ω := (rfl)
+      hittingAfter (berfPassNStepPred H r₀ Y h) {True} r₀ ω := by rfl
 
 /-- Unfolding equation for `berfPassBNStoppingTime`. -/
 theorem berfPassBNStoppingTime_def {Ω : Type*} (H r₀ : ℕ) (Y : ℕ → Ω → ℤ) (U : ℕ → Ω → ℝ)
     (h : ℝ) (ω : Ω) :
     berfPassBNStoppingTime H r₀ Y U h ω =
-      hittingAfter (berfPassBNStepPred H r₀ Y U h) {True} r₀ ω := (rfl)
+      hittingAfter (berfPassBNStepPred H r₀ Y U h) {True} r₀ ω := by rfl
+
+/-- Unfolding equation for `berfPassBStepPred`. -/
+theorem berfPassBStepPred_def {Ω : Type*} (H r₀ : ℕ) (Y : ℕ → Ω → ℤ) (U : ℕ → Ω → ℝ) (h : ℝ)
+    (r : ℕ) (ω : Ω) :
+    berfPassBStepPred H r₀ Y U h r ω = (if r = r₀ then
+      (berfInitialHeuristicCheck (berfRunningLB Y H r₀ ω) (berfRunningUB Y H r₀ ω)
+        (berfLastUpdate Y H r₀ ω) (berfDummyMean U h r₀ ω)).isSome = true
+    else berfRunningUB Y H r ω ≤ berfDummyMean U h r ω ∨
+      berfDummyMean U h r ω ≤ berfRunningLB Y H r ω) := by rfl
+
+/-- Unfolding equation for `berfPassBAlgStepPred`. -/
+theorem berfPassBAlgStepPred_def {Ω : Type*} (H r₀ : ℕ) (Y : ℕ → Ω → ℤ) (U : ℕ → Ω → ℝ)
+    (h : ℝ) (r : ℕ) (ω : Ω) :
+    berfPassBAlgStepPred H r₀ Y U h r ω = (if r = r₀ then
+      (berfInitialHeuristicCheck (berfRunningLB Y H r₀ ω) (berfRunningUB Y H r₀ ω)
+        (berfLastUpdate Y H r₀ ω) (berfDummyMean U h r₀ ω)).isSome = true
+    else berfSampleMean Y r ω + (H : ℝ) / (r : ℝ) ≤ berfDummyMean U h r ω ∨
+      berfDummyMean U h r ω ≤ berfSampleMean Y r ω - (H : ℝ) / (r : ℝ)) := by rfl
+
+/-- Unfolding equation for `berfPassNStepPred`. -/
+theorem berfPassNStepPred_def {Ω : Type*} (H r₀ : ℕ) (Y : ℕ → Ω → ℤ) (h : ℝ) (r : ℕ) (ω : Ω) :
+    berfPassNStepPred H r₀ Y h r ω = (if r = r₀ then
+      (berfInitialHeuristicCheck (berfRunningLB Y H r₀ ω) (berfRunningUB Y H r₀ ω)
+        (berfLastUpdate Y H r₀ ω) h).isSome = true
+    else berfRunningUB Y H r ω ≤ h ∨ h ≤ berfRunningLB Y H r ω) := by rfl
+
+/-- Unfolding equation for `berfPassBNStepPred`. -/
+theorem berfPassBNStepPred_def {Ω : Type*} (H r₀ : ℕ) (Y : ℕ → Ω → ℤ) (U : ℕ → Ω → ℝ) (h : ℝ)
+    (r : ℕ) (ω : Ω) :
+    berfPassBNStepPred H r₀ Y U h r ω = (if r = r₀ then
+      ((berfInitialHeuristicCheck (berfRunningLB Y H r₀ ω) (berfRunningUB Y H r₀ ω)
+          (berfLastUpdate Y H r₀ ω) h).or
+        (berfInitialHeuristicCheck (berfRunningLB Y H r₀ ω) (berfRunningUB Y H r₀ ω)
+          (berfLastUpdate Y H r₀ ω) (berfDummyMean U h r₀ ω))).isSome = true
+    else (berfRunningUB Y H r ω ≤ h ∨ h ≤ berfRunningLB Y H r ω) ∨
+      (berfRunningUB Y H r ω ≤ berfDummyMean U h r ω ∨
+        berfDummyMean U h r ω ≤ berfRunningLB Y H r ω)) := by rfl
 
 /-- Every later-pass stopping time is bounded below by the initial observation count `r₀`. -/
 theorem le_berfPassBNStoppingTime {Ω : Type*} (H r₀ : ℕ) (Y : ℕ → Ω → ℤ) (U : ℕ → Ω → ℝ) (h : ℝ)
@@ -1118,7 +1189,7 @@ theorem mpbFirstPassSystemStoppingTime_def {Ω : Type*} {s : ℕ} (d : Fin s →
     mpbFirstPassSystemStoppingTime d θ β thresholds Y U ω =
       Finset.univ.sup fun ℓ : Fin s ↦
         Finset.univ.sup fun m : Fin (d ℓ) ↦
-          berfStoppingTime (berfBarrierHeight (θ ℓ) (β ℓ)) (Y ℓ) U (thresholds ℓ m) ω := (rfl)
+          berfStoppingTime (berfBarrierHeight (θ ℓ) (β ℓ)) (Y ℓ) U (thresholds ℓ m) ω := by rfl
 
 /-- **Almost-sure finite termination of `mpbFirstPassSystemStoppingTime`.** When all thresholds lie
 strictly inside `(0, 1)` and each constraint observation sequence `Y ℓ` is i.i.d. Bernoulli
@@ -1203,7 +1274,7 @@ theorem mpbSystemPassBStoppingTime_def {Ω : Type*} {s : ℕ} (d : Fin s → ℕ
     mpbSystemPassBStoppingTime d H r₀ thresholds Y U ω =
       max (r₀ : WithTop ℕ) (Finset.univ.sup fun ℓ : Fin s ↦
         Finset.univ.sup fun m : Fin (d ℓ) ↦
-          berfPassBStoppingTime (H ℓ) r₀ (Y ℓ) U (thresholds ℓ m) ω) := (rfl)
+          berfPassBStoppingTime (H ℓ) r₀ (Y ℓ) U (thresholds ℓ m) ω) := by rfl
 
 /-- Unfolding equation for `mpbSystemPassBAlgStoppingTime`. -/
 theorem mpbSystemPassBAlgStoppingTime_def {Ω : Type*} {s : ℕ} (d : Fin s → ℕ) (H : Fin s → ℕ)
@@ -1212,7 +1283,7 @@ theorem mpbSystemPassBAlgStoppingTime_def {Ω : Type*} {s : ℕ} (d : Fin s → 
     mpbSystemPassBAlgStoppingTime d H r₀ thresholds Y U ω =
       max (r₀ : WithTop ℕ) (Finset.univ.sup fun ℓ : Fin s ↦
         Finset.univ.sup fun m : Fin (d ℓ) ↦
-          berfPassBAlgStoppingTime (H ℓ) r₀ (Y ℓ) U (thresholds ℓ m) ω) := (rfl)
+          berfPassBAlgStoppingTime (H ℓ) r₀ (Y ℓ) U (thresholds ℓ m) ω) := by rfl
 
 /-- Unfolding equation for `mpbSystemPassNStoppingTime`. -/
 theorem mpbSystemPassNStoppingTime_def {Ω : Type*} {s : ℕ} (d : Fin s → ℕ) (H : Fin s → ℕ)
@@ -1220,7 +1291,7 @@ theorem mpbSystemPassNStoppingTime_def {Ω : Type*} {s : ℕ} (d : Fin s → ℕ
     mpbSystemPassNStoppingTime d H r₀ thresholds Y ω =
       max (r₀ : WithTop ℕ) (Finset.univ.sup fun ℓ : Fin s ↦
         Finset.univ.sup fun m : Fin (d ℓ) ↦
-          berfPassNStoppingTime (H ℓ) r₀ (Y ℓ) (thresholds ℓ m) ω) := (rfl)
+          berfPassNStoppingTime (H ℓ) r₀ (Y ℓ) (thresholds ℓ m) ω) := by rfl
 
 /-- Unfolding equation for `mpbSystemPassBNStoppingTime`. -/
 theorem mpbSystemPassBNStoppingTime_def {Ω : Type*} {s : ℕ} (d : Fin s → ℕ) (H : Fin s → ℕ)
@@ -1229,7 +1300,7 @@ theorem mpbSystemPassBNStoppingTime_def {Ω : Type*} {s : ℕ} (d : Fin s → �
     mpbSystemPassBNStoppingTime d H r₀ thresholds Y U ω =
       max (r₀ : WithTop ℕ) (Finset.univ.sup fun ℓ : Fin s ↦
         Finset.univ.sup fun m : Fin (d ℓ) ↦
-          berfPassBNStoppingTime (H ℓ) r₀ (Y ℓ) U (thresholds ℓ m) ω) := (rfl)
+          berfPassBNStoppingTime (H ℓ) r₀ (Y ℓ) U (thresholds ℓ m) ω) := by rfl
 
 /-- **System-level stopping-time dominance of `\mathcal{BRF}_{BN}^{(w)}` over
 `\mathcal{BRF}_B^{(w)}`.** -/

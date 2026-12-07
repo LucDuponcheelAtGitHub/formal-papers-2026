@@ -41,22 +41,22 @@ bound on `repairedStructuredTwoSourceClass`
 ## Source correspondence
 
 - `JMLR-sections/adapt-temp.tex` (`arXiv:2605.09471v1`):
-  - `\label{eq:estimator-m2}`: `twoSourceProj`, `twoSourceCandidate`,
+  - Eq. (3.4): `twoSourceProj`, `twoSourceCandidate`,
     `restrictedTwoSourceEstimator`.
-  - `\label{lemma:upper-bound-cost-m2-restricted}`: `restrictedTwoSourceCostConst`,
+  - Lemma 7: `restrictedTwoSourceCostConst`,
     `restrictedTwoSourceEstimator_adaptationCost_le`,
     `repairedStructuredTwoSourceClass_intrinsicCost_le`.
 - `JMLR-supp/restricted-config-prev.tex` (`arXiv:2605.09471v1`):
-  - `\label{lemma:expectation-ub-1}` (`660–756`): `restrictedTwoSourceMseConst`,
+  - Lemma 30 (`660–756`): `restrictedTwoSourceMseConst`,
     `restrictedTwoSourceEstimator_mse_le`.
-  - Proof of `\label{lemma:upper-bound-cost-m2-restricted}` (`150–269`):
+  - Proof of Lemma 7 (`150–269`):
     `restrictedTwoSourceEstimator_adaptationCost_le`.
 
 ## Formalization notes
 
 See `RestrictedTwoSource` and `RestrictedTwoSourceDefs` for the calibrated threshold (`10 C²`)
 and repaired class `repairedStructuredTwoSourceClass`. In Case 2 (`h 0 ≤ h 1`) of
-`\label{lemma:upper-bound-cost-m2-restricted}`, when `ν₂ ≤ ν₁`, `restrictedTwoSourceEstimator`
+Lemma 7, when `ν₂ ≤ ν₁`, `restrictedTwoSourceEstimator`
 incurs bias `≤ ν₁ ≤ h 0` directly on both branches without invoking the `K_sq` relaxation of
 `bias_bounds_calibrated` Case 2, avoiding the invalid `K_sq ≤ O(h 0 ^ 2 * log n)` comparison.
 -/
@@ -797,7 +797,7 @@ end ConcentrationHelpers
 
 section MseBound
 
-/-- Explicit MSE prefactor `C₁(Cτ) > 0` for `\label{lemma:expectation-ub-1}` on
+/-- Explicit MSE prefactor `C₁(Cτ) > 0` for Lemma 30 on
 `restrictedTwoSourceEstimator`. -/
 def restrictedTwoSourceMseConst (Cτ : ℝ) : ℝ :=
   20000000 * diffStatConcConst Cτ * (1 + 2 * Cτ)
@@ -1071,7 +1071,7 @@ private lemma twoSource_mse_le_of_branch_le {d n₀ n_src : ℕ} (hd : 1 ≤ d) 
     (add_le_add le_rfl (mul_le_mul_of_nonneg_right (mul_le_mul_of_nonneg_left hmin_S
       (by positivity)) hlog_nn))).trans_eq (by dsimp only [M]; ring)
 
-/-- **Three-regime expected squared error bound (`\label{lemma:expectation-ub-1}`,
+/-- **Three-regime expected squared error bound (Lemma 30,
 `restricted-config-prev.tex:660-756`)** for `restrictedTwoSourceEstimator` at
 `δ := (n_src : ℝ)⁻¹ ^ 2`:
 1. (**Regime 1**) `ν₁ ≤ τ √(d / n_src)` and `ν₂ ≤ τ √(d / n_src)` yields `O_{Cτ}(d τ² / n_src)`
@@ -1190,7 +1190,7 @@ end MseBound
 section AdaptationCost
 
 /-- Explicit polylogarithmic adaptation-cost prefactor `c_U(Cτ) > 0` for
-`\label{lemma:upper-bound-cost-m2-restricted}` on `repairedStructuredTwoSourceClass`. -/
+Lemma 7 on `repairedStructuredTwoSourceClass`. -/
 def restrictedTwoSourceCostConst (Cτ : ℝ) : ℝ :=
   15 * diffStatConcConst Cτ * restrictedTwoSourceMseConst Cτ
 
@@ -1288,7 +1288,7 @@ private lemma twoSource_ordered_case_mse_le {d n₀ n_src : ℕ} (hd : 1 ≤ d) 
       (by linarith only [hC2] : 518412 * 1 + 550000 ≤ 2 * (20000000 * diffStatConcConst Cτ))
       (by positivity)) hS_nn) hlog_nn).trans_eq (by ring)
 
-/-- **Polylogarithmic adaptation cost upper bound (`\label{lemma:upper-bound-cost-m2-restricted}`,
+/-- **Polylogarithmic adaptation cost upper bound (Lemma 7,
 `adapt-temp.tex:486-529`, `restricted-config-prev.tex:150-269`)** on
 `repairedStructuredTwoSourceClass`: for `1 ≤ d`, `1 ≤ n₀`, `2 ≤ n_src`, `0 < τ`, `0 < Cτ`, and
 `8 * diffStatConcConst Cτ ^ 2 * n₀ * (d / log n_src + 2) ≤ n_src`,

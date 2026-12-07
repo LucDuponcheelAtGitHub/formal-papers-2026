@@ -29,7 +29,7 @@ import TauCeti.Analysis.Calculus.Deriv.Polynomial
 
 Invertibility of `matrixB`, exact $O(z^{-2})$ infinity matrix `matrixX2Exact` and refined
 third-column expansion `phiCol3Vec`, the three rank-$3$ nondegeneracy conditions, and the proof
-that `matrixX` solves `IsXRHPSolution` (Theorem `\ref{thm Q}`), building on `AssocHCauchy` and
+that `matrixX` solves `IsXRHPSolution` (Theorem 5), building on `AssocHCauchy` and
 following Gharakhloo and Witte (`arXiv:2607.00231v1`). All results are proved under standard Lean
 axioms.
 
@@ -47,9 +47,9 @@ axioms.
 
 ## Source correspondence
 
-* Section 1 `\ref{thm Q}`, `\eqref{X_1 is nice!}`--`\eqref{X intrinsic nondegeneracy}`,
-  Section 7.1 `\eqref{X matrix B inverse}`--`\eqref{X rank v0 v1 e3 forward}`,
-  `(\ref{sec converse thm Q})`.
+* Section 1 Theorem 5, Eqs. (42)--(44),
+  Section 7.1 `GW2.tex:3076--3093` and Eqs. (251)--(254),
+  Section 7.2.
 
 ## Formalization notes
 
@@ -138,7 +138,7 @@ theorem normG_two_mul_sub_one_ne_zero {K : Type*} [Field K] {w : ℤ → K} {s :
   rw [normG_def, show 2 * m - 1 + 1 = 2 * m by omega]
   exact div_ne_zero hE0 hE1
 
-/-- Invertibility of `matrixB w s m` under the nonvanishing hypotheses of Theorem `\ref{thm Q}`. -/
+/-- Invertibility of `matrixB w s m` under the nonvanishing hypotheses of Theorem 5. -/
 theorem isUnit_matrixB_det {K : Type*} [Field K] [CharZero K] {w : ℤ → K} {s : ℤ} {m : ℕ}
     (hm : 1 ≤ m) (hE0 : detE w s (2 * m) ≠ 0) (hE1 : detE w s (2 * m - 1) ≠ 0)
     (hE2 : detE w s (2 * m - 2) ≠ 0) (hgen : genericWeightDet w s m ≠ 0) :
@@ -658,7 +658,7 @@ private lemma rank_three_of_matrixB_mul_det_ne_zero {w : ℂ → ℂ} {s : ℤ} 
   rw [← Matrix.rank_mul_eq_right_of_det_ne_zero _ M hB]
   simpa using Matrix.rank_of_det_ne_zero hdet
 
-/-- First rank-3 nondegeneracy condition `\eqref{X rank v0 e3 a2 forward}`:
+/-- First rank-3 nondegeneracy condition Eq. (253):
 $\mathrm{rank}(\boldsymbol{v}_0, \boldsymbol{e}_3, \boldsymbol{\phi}) = 3$. -/
 theorem matrixX_v0_e3_phi_rank {w : ℂ → ℂ} {s : ℤ} {m : ℕ} (hm : 1 ≤ m)
     (hE0 : detE (circleMoment w) s (2 * m) ≠ 0)
@@ -686,7 +686,7 @@ theorem matrixX_v0_e3_phi_rank {w : ℂ → ℂ} {s : ℤ} {m : ℕ} (hm : 1 ≤
       (normG_two_mul_sub_two_ne_zero hm hE1 hE2)
   exact fun hzero ↦ hne (by linear_combination hzero)
 
-/-- Second rank-3 nondegeneracy condition `\eqref{X rank v0 v1 e3 forward}`:
+/-- Second rank-3 nondegeneracy condition Eq. (254):
 $\mathrm{rank}(\boldsymbol{v}_0, \boldsymbol{v}_1, \boldsymbol{e}_3) = 3$. -/
 theorem matrixX_v0_v1_e3_rank {w : ℂ → ℂ} {s : ℤ} {m : ℕ} (hm : 1 ≤ m)
     (hE0 : detE (circleMoment w) s (2 * m) ≠ 0)
@@ -715,7 +715,7 @@ theorem matrixX_v0_v1_e3_rank {w : ℂ → ℂ} {s : ℤ} {m : ℕ} (hm : 1 ≤ 
     mul_ne_zero (neg_ne_zero.mpr (by norm_num : (2 : ℂ) ≠ 0))
       (normG_two_mul_sub_two_ne_zero hm hE1 hE2)
 
-/-- Third rank-3 nondegeneracy condition `\eqref{X rank v0v1v2 forward}`:
+/-- Third rank-3 nondegeneracy condition Eq. (251):
 $\mathrm{rank}(\boldsymbol{v}_0, \boldsymbol{v}_1, \boldsymbol{v}_2) = 3$. -/
 theorem matrixX_v0_v1_v2_rank {w : ℂ → ℂ} {s : ℤ} {m : ℕ} (hm : 1 ≤ m)
     (hE0 : detE (circleMoment w) s (2 * m) ≠ 0)
@@ -744,7 +744,7 @@ theorem matrixX_v0_v1_v2_rank {w : ℂ → ℂ} {s : ℤ} {m : ℕ} (hm : 1 ≤ 
 
 end MatrixBAndX2
 
-/-! ### Forward Verification of Theorem `\ref{thm Q}` (`matrixX_isXRHPSolution`) -/
+/-! ### Forward Verification of Theorem 5 (`matrixX_isXRHPSolution`) -/
 
 section ForwardTheorem
 
@@ -879,7 +879,7 @@ theorem matrixX_differentiableOn {w : ℂ → ℂ} (hw : CircleIntegrable w 0 1)
   rw [hfun]
   exact DifferentiableOn.fun_sum fun k _ ↦ (differentiableOn_const _).mul (hPhi k j)
 
-/-- Theorem `\ref{thm Q}`: when the generic nonvanishing condition `genericWeightDet ≠ 0` and
+/-- Theorem 5: when the generic nonvanishing condition `genericWeightDet ≠ 0` and
 the three moment determinants `detE ... (2 * m)`, `detE ... (2 * m - 1)`, and
 `detE ... (2 * m - 2)` are nonzero for an `α`-Hölder weight `w` with `α ∈ (0, 1)` and `1 ≤ m`,
 `matrixX w s m` satisfies `IsXRHPSolution w m s`. -/

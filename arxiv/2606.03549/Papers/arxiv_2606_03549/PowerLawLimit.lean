@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work): Adapted (AI-generated Lean 4 formalization) from:
 Vadim A. Porvatov, Andrey A. Dukhovny, and Andrey M. Lange, "How Many Trees in a Random Forest?
-A Revisited Approach With Plateau Search and Optuna Integration", arXiv:2606.03549 (v1),
+A Revisited Approach With Plateau Search and Optuna Integration", arXiv:2606.03549 (v2),
 https://arxiv.org/abs/2606.03549 (IEEE Access 14, 2026, pp. 93670-93693, DOI:
 10.1109/ACCESS.2026.3705574). Original paper copyright (c) 2026 the authors, licensed under CC BY
 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
@@ -28,7 +28,7 @@ import Mathlib.Tactic.Ring
 
 This module formalizes Proposition 1 and the limiting tolerance relation `ε_∞ = ε / (1 - sf^(-γ))`
 from Section 3.3 and the Appendix of Porvatov, Dukhovny, and Lange, *How Many Trees in a Random
-Forest? A Revisited Approach With Plateau Search and Optuna Integration* (`arXiv:2606.03549v1`).
+Forest? A Revisited Approach With Plateau Search and Optuna Integration* (`arXiv:2606.03549v2`).
 
 ## Main declarations
 

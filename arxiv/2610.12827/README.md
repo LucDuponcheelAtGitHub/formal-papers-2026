@@ -1,5 +1,7 @@
 # Adaptive Node Distribution via Probability Density Functions for Birkhoff Pseudospectral Trajectory Optimisation
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of the analytical mathematical framework in **Andrian A. Yasintus and Xiaofeng Wu**, *Adaptive Node Distribution via Probability Density Functions for Birkhoff Pseudospectral Trajectory Optimisation* (`arXiv:2610.12827`).
 
 ## Source & Attribution
@@ -7,7 +9,7 @@ Lean 4 formalization of the analytical mathematical framework in **Andrian A. Ya
 - **Title**: *Adaptive Node Distribution via Probability Density Functions for Birkhoff Pseudospectral Trajectory Optimisation*
 - **Author(s)**: Andrian A. Yasintus, Xiaofeng Wu (The University of Sydney)
 - **Copyright**: Copyright © 2026 Andrian A. Yasintus, Xiaofeng Wu (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2610.12827 (`arXiv:2610.12827`, posted 2026-10-09); arXiv math.OC (2026)
+- **Source**: https://arxiv.org/abs/2610.12827 (`arXiv:2610.12827v1`, posted 2026-10-09); arXiv math.OC (2026)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules (`Papers/arxiv_2610_12827.lean` and `Papers/arxiv_2610_12827/*.lean`) and companion `README.md` is an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.

@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Rahul Chandelkar, Samrath Singh Chadha,
-   "Quadratic bounds for uncompletable words and matrix mortality", arXiv:2609.30817 (v1),
+   "Quadratic bounds for uncompletable words and matrix mortality", arXiv:2609.30817 (v2),
    https://arxiv.org/abs/2609.30817. Original paper copyright (c) 2026 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -13,7 +13,7 @@ module
 public import Papers.arxiv_2609_30817.FlowerAutomaton
 
 /-!
-# Finite Renewal on the Literal Flower Automaton (`arXiv:2609.30817v1`)
+# Finite Renewal on the Literal Flower Automaton (`arXiv:2609.30817v2`)
 
 Finite path-counting renewal identities on the literal flower automaton with arbitrary terminal
 and initial weights. Every walk of length `n ≥ 2 * k - 1` reaches the central root within at most

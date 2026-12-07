@@ -58,7 +58,7 @@ yield identical boundary edge sets and closed-cycle decompositions for every fin
 None.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2610_25451
 
@@ -72,7 +72,7 @@ def staggeredToCubeTriple (p : ℤ × ℤ) : ℤ × ℤ × ℤ :=
 
 theorem staggeredToCubeTriple_def (p : ℤ × ℤ) :
     staggeredToCubeTriple p =
-      (p.1 - (p.2 - p.2 % 2) / 2, p.2, -(p.1 - (p.2 - p.2 % 2) / 2) - p.2) := rfl
+      (p.1 - (p.2 - p.2 % 2) / 2, p.2, -(p.1 - (p.2 - p.2 % 2) / 2) - p.2) := by rfl
 
 /-- Every flattened cube triple lies on the sum-zero cube plane $q + r + s = 0$. -/
 theorem staggeredToCubeTriple_mem (p : ℤ × ℤ) :
@@ -86,14 +86,14 @@ def staggeredToCube (p : ℤ × ℤ) : cubePlaneSubmodule :=
   ⟨staggeredToCubeTriple p, staggeredToCubeTriple_mem p⟩
 
 theorem staggeredToCube_def (p : ℤ × ℤ) :
-    staggeredToCube p = ⟨staggeredToCubeTriple p, staggeredToCubeTriple_mem p⟩ := rfl
+    staggeredToCube p = ⟨staggeredToCubeTriple p, staggeredToCubeTriple_mem p⟩ := by rfl
 
 /-- Inverse map from `cubePlaneSubmodule` back to staggered-row cell coordinates $(x, y)$. -/
 def cubeToStaggered (q : cubePlaneSubmodule) : ℤ × ℤ :=
   (q.1.1 + (q.1.2.1 - q.1.2.1 % 2) / 2, q.1.2.1)
 
 theorem cubeToStaggered_def (q : cubePlaneSubmodule) :
-    cubeToStaggered q = (q.1.1 + (q.1.2.1 - q.1.2.1 % 2) / 2, q.1.2.1) := rfl
+    cubeToStaggered q = (q.1.1 + (q.1.2.1 - q.1.2.1 % 2) / 2, q.1.2.1) := by rfl
 
 @[simp] theorem cubeToStaggered_staggeredToCube (p : ℤ × ℤ) :
     cubeToStaggered (staggeredToCube p) = p := by
@@ -309,7 +309,8 @@ def cubeVertexOfCells (c₀ c₁ c₂ : ℤ × ℤ) : CubeTriple3 :=
 
 theorem cubeVertexOfCells_def (c₀ c₁ c₂ : ℤ × ℤ) :
     cubeVertexOfCells c₀ c₁ c₂ =
-      sort3 (staggeredToCubeTriple c₀) (staggeredToCubeTriple c₁) (staggeredToCubeTriple c₂) := rfl
+      sort3 (staggeredToCubeTriple c₀) (staggeredToCubeTriple c₁)
+        (staggeredToCubeTriple c₂) := by rfl
 
 /-- `cubeVertexOfCells` depends only on the multiset of the three input cells. -/
 theorem cubeVertexOfCells_eq_iff (c₀ c₁ c₂ d₀ d₁ d₂ : ℤ × ℤ) :
@@ -332,7 +333,7 @@ def cubeCorner (f : ℤ × ℤ) (i j : Fin 6) : CubeTriple3 :=
 
 theorem cubeCorner_def (f : ℤ × ℤ) (i j : Fin 6) :
     cubeCorner f i j =
-      cubeVertexOfCells f (f + neighborOffset f.2 i) (f + neighborOffset f.2 j) := rfl
+      cubeVertexOfCells f (f + neighborOffset f.2 i) (f + neighborOffset f.2 j) := by rfl
 
 end SortedCubeTriples
 
@@ -366,7 +367,7 @@ def cubeHalfEdge (x y : ℤ) (i : Fin 6) : CubeHalfEdge :=
 
 theorem cubeHalfEdge_def (x y : ℤ) (i : Fin 6) :
     cubeHalfEdge x y i =
-      ⟨cubeCorner (x, y) i (cubePointAdj i), cubeCorner (x, y) i (cubeTailAdj i)⟩ := rfl
+      ⟨cubeCorner (x, y) i (cubePointAdj i), cubeCorner (x, y) i (cubeTailAdj i)⟩ := by rfl
 
 /-- Map from a role-qualified vertex $w$ to the sorted cube-coordinate triple of its three
 incident cells. -/
@@ -376,7 +377,7 @@ def roleVertexToCubeCorner (w : RoleVertex) : CubeTriple3 :=
 theorem roleVertexToCubeCorner_def (w : RoleVertex) :
     roleVertexToCubeCorner w =
       cubeVertexOfCells (incidentCellSides w 0).1 (incidentCellSides w 1).1
-        (incidentCellSides w 2).1 := rfl
+        (incidentCellSides w 2).1 := by rfl
 
 private lemma multiset_triple_eq_of_perm3 {α : Type*} (a b c : α) :
     ({a, c, b} : Multiset α) = {a, b, c} ∧
@@ -567,10 +568,11 @@ def cubeRecordsFinset (x y : ℤ) : Finset CubeHalfEdge :=
   Finset.univ.image (cubeHalfEdge x y)
 
 theorem cubeRecordsFinset_def (x y : ℤ) :
-    cubeRecordsFinset x y = Finset.univ.image (cubeHalfEdge x y) := rfl
+    cubeRecordsFinset x y = Finset.univ.image (cubeHalfEdge x y) := by rfl
 
 @[simp] theorem mem_cubeRecordsFinset_iff (x y : ℤ) (h : CubeHalfEdge) :
     h ∈ cubeRecordsFinset x y ↔ ∃ i : Fin 6, cubeHalfEdge x y i = h := by
+  rcases h with ⟨pt, tl⟩
   simp [cubeRecordsFinset_def]
 
 @[simp] theorem cubeRecordsFinset_card (x y : ℤ) : (cubeRecordsFinset x y).card = 6 := by
@@ -588,7 +590,7 @@ def cubeRecordMultiset (R : Finset (ℤ × ℤ)) : Multiset CubeHalfEdge :=
   R.val.bind fun c ↦ (cubeRecordsFinset c.1 c.2).val
 
 theorem cubeRecordMultiset_def (R : Finset (ℤ × ℤ)) :
-    cubeRecordMultiset R = R.val.bind fun c ↦ (cubeRecordsFinset c.1 c.2).val := rfl
+    cubeRecordMultiset R = R.val.bind fun c ↦ (cubeRecordsFinset c.1 c.2).val := by rfl
 
 @[simp] theorem card_cubeRecordMultiset (R : Finset (ℤ × ℤ)) :
     (cubeRecordMultiset R).card = 6 * R.card := by
@@ -618,12 +620,13 @@ def cubeBoundaryRecords (R : Finset (ℤ × ℤ)) : Finset CubeHalfEdge :=
 theorem cubeBoundaryRecords_def (R : Finset (ℤ × ℤ)) :
     cubeBoundaryRecords R =
       (R.biUnion fun c ↦ cubeRecordsFinset c.1 c.2).filter fun h ↦
-        Multiset.count h (cubeRecordMultiset R) % 2 = 1 := rfl
+        Multiset.count h (cubeRecordMultiset R) % 2 = 1 := by rfl
 
 theorem count_cubeRecordMultiset_eq_card (R : Finset (ℤ × ℤ)) (h : CubeHalfEdge) :
     Multiset.count h (cubeRecordMultiset R) =
       (R.filter fun c ↦ h ∈ cubeRecordsFinset c.1 c.2).card := by
-  rw [cubeRecordMultiset_def, Multiset.count_bind, Finset.card_filter, Finset.sum_eq_multiset_sum]
+  rw [cubeRecordMultiset_def, Multiset.count_bind (a := h), Finset.card_filter,
+    Finset.sum_eq_multiset_sum]
   refine congrArg Multiset.sum (Multiset.map_congr rfl fun c _ ↦ ?_)
   split_ifs with hc
   · exact Multiset.count_eq_one_of_mem (Finset.nodup _) hc
@@ -683,7 +686,7 @@ def cubeBoundaryGraph (R : Finset (ℤ × ℤ)) : SimpleGraph CubeTriple3 :=
 
 theorem cubeBoundaryGraph_def (R : Finset (ℤ × ℤ)) :
     cubeBoundaryGraph R = SimpleGraph.fromEdgeSet
-      ((cubeBoundaryRecords R : Set CubeHalfEdge).image fun h ↦ s(h.point, h.tail)) := rfl
+      ((cubeBoundaryRecords R : Set CubeHalfEdge).image fun h ↦ s(h.point, h.tail)) := by rfl
 
 /-- **Equivalence of exact incidence encodings**: for every finite cell
 set $R \subset \mathbb{Z}^2$, `roleVertexToCubeCorner` induces a graph isomorphism between the

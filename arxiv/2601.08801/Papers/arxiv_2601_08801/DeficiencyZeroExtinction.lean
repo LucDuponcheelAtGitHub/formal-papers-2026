@@ -13,6 +13,7 @@ module
 public import Papers.arxiv_2601_08801.ConsistentLyapunov
 
 import Mathlib.Analysis.Calculus.MeanValue
+import Mathlib.Analysis.SpecialFunctions.Sqrt
 import Mathlib.LinearAlgebra.Dual.Lemmas
 import Mathlib.Topology.MetricSpace.Bounded
 
@@ -35,6 +36,8 @@ Agarwal, Craciun, Deshpande, and Jin (`arXiv:2601.08801`, 2026).
   `ReactionNetwork.exists_globalForward_weak_extinction_of_deficiency_zero_of_not_weaklyReversible`
   (Theorem 1.2).
 - `deficiencyZero_weakExtinction_witness`: unconditional witness on `X₀ → X₁`.
+- `deficiencyZero_nonNat_counterexample`: sharpness counterexample on `(1/2) X₀ → X₁` showing
+  Theorem 1.2 fails without `G.HasNatComplexes` (Definition 2.3(b)).
 
 ## Source correspondence
 
@@ -44,7 +47,12 @@ Agarwal, Craciun, Deshpande, and Jin (`arXiv:2601.08801`, 2026).
 
 ## Formalization notes
 
-None.
+Theorem 1.2 (`weak_extinction_of_deficiency_zero_of_not_weaklyReversible_of_trajectory`,
+`exhibitsWeakExtinction_of_deficiency_zero_of_not_weaklyReversible`, and
+`exists_globalForward_weak_extinction_of_deficiency_zero_of_not_weaklyReversible`) explicitly
+carries `G.HasNatComplexes` (`V ⊂ ℤ_{≥0}^σ`), matching the standing Definition 2.3(b) assumption
+for Sontag's forward-invariance theorem; `deficiencyZero_nonNat_counterexample` proves its
+necessity on `(1/2) X₀ → X₁`.
 -/
 
 public section
@@ -584,6 +592,138 @@ theorem deficiencyZero_weakExtinction_witness :
       hδ hnwr hk',
     G.exhibitsWeakExtinction_of_deficiency_zero_of_not_weaklyReversible
       hnat hδ hnwr (fun _ ↦ zero_lt_one) hx₀ hbdd⟩
+
+/-- **Sharpness of `G.HasNatComplexes` (Definition 2.3(b)) in Theorem 1.2**: on the two-species
+deficiency-zero, non-weakly-reversible network `(1/2) X₀ → X₁` (`V = {(1/2, 0), (0, 1)}`), every
+stoichiometric compatibility class `𝒮_{x₀}` is bounded, yet `¬ G.HasNatComplexes` and along
+any positive trajectory `√(x₀(t))' = -1/4`, forcing `x₀(t)` out of `ℝ_{>0}²` in finite time
+`t = 4 √(x₀(0))`. Hence neither `G.ExhibitsWeakExtinction (fun _ ↦ 1)` nor global positive
+weak-extinction trajectories exist without `G.HasNatComplexes`. -/
+theorem deficiencyZero_nonNat_counterexample :
+    let G : ReactionNetwork (Fin 2) :=
+      { V := ({(![1 / 2, 0] : Fin 2 → ℝ), ![0, 1]} : Finset (Fin 2 → ℝ))
+        E := ({((![1 / 2, 0] : Fin 2 → ℝ), ![0, 1])} : Finset ((Fin 2 → ℝ) × (Fin 2 → ℝ)))
+        source_mem := by intro e he; rw [Finset.mem_singleton] at he; subst he; simp
+        target_mem := by intro e he; rw [Finset.mem_singleton] at he; subst he; simp
+        no_self_loop := by
+          intro e he h; rw [Finset.mem_singleton] at he; subst he
+          exact absurd (congrFun h 0) (by norm_num)
+        no_isolated := by
+          intro y hy; simp only [Finset.mem_insert, Finset.mem_singleton] at hy
+          rcases hy with rfl | rfl
+          · exact ⟨(![1 / 2, 0], ![0, 1]), by simp, Or.inl rfl⟩
+          · exact ⟨(![1 / 2, 0], ![0, 1]), by simp, Or.inr rfl⟩ }
+    ¬ G.HasNatComplexes ∧ G.deficiency = 0 ∧ ¬ G.IsWeaklyReversible ∧
+      (∀ x₀ ∈ posOrthant, Bornology.IsBounded (G.stoichiometricCompatibilityClass x₀)) ∧
+      ¬ G.ExhibitsWeakExtinction (fun _ ↦ 1) := by
+  intro G
+  have hnot_nat : ¬ G.HasNatComplexes := by
+    intro hnat
+    obtain ⟨n, hn⟩ := hnat (![1 / 2, 0] : Fin 2 → ℝ) (by simp [G]) 0
+    simp only [Matrix.cons_val_zero] at hn
+    have hlt0 : (0 : ℝ) < n := by linarith
+    have h1 : 1 ≤ n := by exact_mod_cast (by linarith : (0 : ℝ) < n)
+    have hle1 : (1 : ℝ) ≤ n := by exact_mod_cast h1
+    linarith
+  have hne : (![1 / 2, 0] : Fin 2 → ℝ) ≠ ![0, 1] := fun h ↦ by
+    have := congrFun h 0; norm_num at this
+  have hcard : G.V.card = 2 := by simp [G]
+  have hlink : G.linkageClassCount = 1 := by
+    have : Finite G.LinkageClass := Finite.of_surjective _ G.toDigraph.toWCC_surjective
+    let v₀ : G.V := ⟨![1 / 2, 0], by simp [G]⟩
+    let v₁ : G.V := ⟨![0, 1], by simp [G]⟩
+    have hadj01 : G.toDigraph.Adj v₀ v₁ := by simp [G, v₀, v₁]
+    have hsub : Subsingleton G.LinkageClass := ⟨fun W₁ W₂ ↦ by
+      obtain ⟨u, rfl⟩ := G.toDigraph.toWCC_surjective W₁
+      obtain ⟨v, rfl⟩ := G.toDigraph.toWCC_surjective W₂
+      have hall : ∀ w : G.V, G.toDigraph.toWCC w = G.toDigraph.toWCC v₀ := fun w ↦ by
+        rcases Finset.mem_insert.mp w.2 with hw | hw
+        · exact congrArg _ (Subtype.ext hw)
+        · rw [Finset.mem_singleton] at hw
+          exact (Subtype.ext hw : w = v₁) ▸ (Digraph.toWCC_eq_of_adj hadj01).symm
+      exact (hall u).trans (hall v).symm⟩
+    have : Nonempty G.LinkageClass := ⟨G.toLinkageClass v₀⟩
+    rw [ReactionNetwork.linkageClassCount_def]; exact Nat.card_unique
+  have hvec : ReactionNetwork.reactionVec ((![1 / 2, 0] : Fin 2 → ℝ), ![0, 1]) =
+      ![-1 / 2, 1] := by
+    ext i; fin_cases i <;> norm_num [ReactionNetwork.reactionVec_apply]
+  have hspan : G.stoichiometricSubspace =
+      Submodule.span ℝ ({(![-1 / 2, 1] : Fin 2 → ℝ)} : Set (Fin 2 → ℝ)) := by
+    apply le_antisymm
+    · rw [ReactionNetwork.stoichiometricSubspace_def, Submodule.span_le]
+      rintro _ ⟨⟨e, he⟩, rfl⟩; dsimp only; rw [Finset.mem_singleton] at he; subst he
+      rw [hvec]; exact Submodule.subset_span rfl
+    · rw [Submodule.span_le, Set.singleton_subset_iff, ← hvec]
+      exact G.reactionVec_mem_stoichiometricSubspace ⟨(![1 / 2, 0], ![0, 1]), by simp [G]⟩
+  have hdim : G.stoichiometricDim = 1 := by
+    rw [ReactionNetwork.stoichiometricDim_def, hspan]
+    refine finrank_span_singleton fun h0 ↦ by have := congrFun h0 0; norm_num at this
+  have hδ : G.deficiency = 0 := by rw [ReactionNetwork.deficiency_def, hcard, hlink, hdim]
+  have hnwr : ¬ G.IsWeaklyReversible := by
+    intro hwr
+    let v₀ : G.V := ⟨![1 / 2, 0], by simp [G]⟩
+    let v₁ : G.V := ⟨![0, 1], by simp [G]⟩
+    have hret := (ReactionNetwork.isWeaklyReversible_iff_forall_adj G).mp
+      hwr v₀ v₁ (by simp [G, v₀, v₁])
+    rcases ReflTransGen.cases_head hret with hv | ⟨w, hw, _⟩
+    · exact absurd (congrFun (congrArg Subtype.val hv) 0) (by norm_num [v₀, v₁])
+    · simp only [ReactionNetwork.toDigraph_adj_iff, G, Finset.mem_singleton, v₁] at hw
+      exact absurd (congrFun (congrArg Prod.fst hw) 0) (by norm_num)
+  have hbdd : ∀ x₀ ∈ posOrthant, Bornology.IsBounded (G.stoichiometricCompatibilityClass x₀) := by
+    intro x₀ hx₀
+    refine isBounded_iff_forall_norm_le.mpr ⟨2 * x₀ 0 + x₀ 1, fun x hx ↦ ?_⟩
+    have hsub : x - x₀ ∈ Submodule.span ℝ ({(![-1 / 2, 1] : Fin 2 → ℝ)} : Set (Fin 2 → ℝ)) := by
+      simpa only [← hspan] using hx.1
+    obtain ⟨c, hc⟩ := Submodule.mem_span_singleton.mp hsub
+    have h0 : x 0 - x₀ 0 = c * (-1 / 2) := by
+      have := congrFun hc.symm 0; simpa using this
+    have h1 : x 1 - x₀ 1 = c := by
+      have := congrFun hc.symm 1; simpa using this
+    have hinv : 2 * x 0 + x 1 = 2 * x₀ 0 + x₀ 1 := by linarith
+    rw [pi_norm_le_iff_of_nonneg (by linarith [hx₀ 0, hx₀ 1])]; intro i
+    rw [Real.norm_eq_abs, abs_of_pos (hx.2 i)]
+    fin_cases i <;> simp <;> linarith [hx.2 0, hx.2 1]
+  refine ⟨hnot_nat, hδ, hnwr, hbdd, ?_⟩
+  intro hweak
+  obtain ⟨i, hi⟩ := G.exhibitsWeakExtinction_iff.mp hweak
+  obtain ⟨x₀, hx₀, x, hx, hx_pos, _, _⟩ := G.exhibitsWeakExtinctionIn_iff.mp hi
+  let T : ℝ := 4 * Real.sqrt (x 0 0) + 1
+  have hT_pos : 0 < T := by positivity
+  let u : ℝ → ℝ := fun t ↦ Real.sqrt (x t 0)
+  have hu_cont : ContinuousOn u (Icc 0 T) :=
+    Real.continuous_sqrt.comp_continuousOn
+      ((continuous_apply 0).comp_continuousOn (hx.2.continuousOn.mono Icc_subset_Ici_self))
+  have hu_deriv : ∀ t ∈ Ioo 0 T, HasDerivAt u (-1 / 4) t := by
+    intro t ht
+    have hxt_deriv : HasDerivAt (fun s ↦ x s 0) (G.massActionDrift (fun _ ↦ 1) (x t) 0) t := by
+      simpa [Function.comp_def] using (HasFDerivAt.comp t
+        (ContinuousLinearMap.proj (R := ℝ) (φ := fun _ : Fin 2 ↦ ℝ) 0).hasFDerivAt
+        (hx.hasDerivAt ht.1)).hasDerivAt
+    have hdrift : G.massActionDrift (fun _ ↦ 1) (x t) 0 =
+        -(1 / 2) * Real.sqrt (x t 0) := by
+      rw [ReactionNetwork.massActionDrift_apply]
+      change (∑ e ∈ G.E.attach,
+        (1 : ℝ) * ReactionNetwork.complexPower (x t) e.1.1 * (e.1.2 0 - e.1.1 0)) = _
+      rw [Finset.sum_attach G.E (fun e : (Fin 2 → ℝ) × (Fin 2 → ℝ) ↦
+        (1 : ℝ) * ReactionNetwork.complexPower (x t) e.1 * (e.2 0 - e.1 0))]
+      simp only [G, Finset.sum_singleton, one_mul, ReactionNetwork.complexPower_def,
+        Fin.prod_univ_two, Matrix.cons_val_zero, Matrix.cons_val_one, Real.rpow_zero, mul_one,
+        zero_sub]
+      rw [← Real.sqrt_eq_rpow (x t 0)]
+      ring
+    rw [hdrift] at hxt_deriv
+    have hpos0 : x t 0 ≠ 0 := (hx_pos t ht.1.le 0).ne'
+    have hsq_pos : 0 < Real.sqrt (x t 0) := Real.sqrt_pos.mpr (hx_pos t ht.1.le 0)
+    refine ((Real.hasDerivAt_sqrt hpos0).comp t hxt_deriv).congr_deriv ?_
+    field_simp [hsq_pos.ne']
+    ring
+  obtain ⟨c, _, hc⟩ := exists_hasDerivAt_eq_slope u (fun _ ↦ -1 / 4) hT_pos hu_cont hu_deriv
+  have huT_eq : u T = u 0 - T / 4 := by
+    have hdiv : (u T - u 0) / T = -1 / 4 := by simpa [sub_zero] using hc.symm
+    have hmul := (div_eq_iff hT_pos.ne').mp hdiv
+    linarith
+  have hneg : u T < 0 := by dsimp [T] at huT_eq; linarith
+  exact (Real.sqrt_nonneg (x T 0)).not_gt hneg
 
 end DeficiencyZeroExtinction
 

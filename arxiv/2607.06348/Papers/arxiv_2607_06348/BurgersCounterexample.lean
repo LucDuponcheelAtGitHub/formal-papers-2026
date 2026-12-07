@@ -457,6 +457,217 @@ theorem hasDerivAt_mixed_of_contDiff {n : ℕ} {ψ : ℝ × ℝ → Fin n → �
     (contDiff_one_spatialDeriv hψ i).comp (contDiff_const.prodMk contDiff_id)
   exact (h1.differentiable (by norm_num) t).hasDerivAt
 
+/-! ### 2b. Domain-restricted `ContDiffOn ℝ 2` derivatives on `[xMin, xMax] × [tMin, tMax]` -/
+
+/-- Continuous extension of `spatialDeriv ψ · i` on `[xMin, xMax] × [tMin, tMax]` via
+`fderivWithin` along `(1, 0)`. -/
+@[expose] noncomputable def spatialDerivOn {n : ℕ} (xMin xMax tMin tMax : ℝ)
+    (ψ : ℝ × ℝ → Fin n → ℝ) (ξ : ℝ × ℝ) (i : Fin n) : ℝ :=
+  fderivWithin ℝ (fun p ↦ ψ p i) (Icc xMin xMax ×ˢ Icc tMin tMax) ξ (1, 0)
+
+/-- Continuous extension of `timeDeriv ψ · i` on `[xMin, xMax] × [tMin, tMax]` via
+`fderivWithin` along `(0, 1)`. -/
+@[expose] noncomputable def timeDerivOn {n : ℕ} (xMin xMax tMin tMax : ℝ)
+    (ψ : ℝ × ℝ → Fin n → ℝ) (ξ : ℝ × ℝ) (i : Fin n) : ℝ :=
+  fderivWithin ℝ (fun p ↦ ψ p i) (Icc xMin xMax ×ˢ Icc tMin tMax) ξ (0, 1)
+
+/-- Continuous extension of `spatialSecondDeriv ψ · i` on `[xMin, xMax] × [tMin, tMax]`. -/
+@[expose] noncomputable def spatialSecondDerivOn {n : ℕ} (xMin xMax tMin tMax : ℝ)
+    (ψ : ℝ × ℝ → Fin n → ℝ) (ξ : ℝ × ℝ) (i : Fin n) : ℝ :=
+  fderivWithin ℝ (fun p ↦ spatialDerivOn xMin xMax tMin tMax ψ p i)
+    (Icc xMin xMax ×ˢ Icc tMin tMax) ξ (1, 0)
+
+/-- Continuous extension of `mixedTimeSpatialDeriv ψ · i` on `[xMin, xMax] × [tMin, tMax]`. -/
+@[expose] noncomputable def mixedTimeSpatialDerivOn {n : ℕ} (xMin xMax tMin tMax : ℝ)
+    (ψ : ℝ × ℝ → Fin n → ℝ) (ξ : ℝ × ℝ) (i : Fin n) : ℝ :=
+  fderivWithin ℝ (fun p ↦ spatialDerivOn xMin xMax tMin tMax ψ p i)
+    (Icc xMin xMax ×ˢ Icc tMin tMax) ξ (0, 1)
+
+private lemma uniqueDiffOn_rect {xMin xMax tMin tMax : ℝ} (hx : xMin < xMax) (ht : tMin < tMax) :
+    UniqueDiffOn ℝ (Icc xMin xMax ×ˢ Icc tMin tMax) :=
+  (uniqueDiffOn_Icc hx).prod (uniqueDiffOn_Icc ht)
+
+/-- For a `C²` field on `[xMin, xMax] × [tMin, tMax]`, `spatialDerivOn` is `C¹` on the rectangle. -/
+theorem contDiffOn_one_spatialDerivOn {n : ℕ} {xMin xMax tMin tMax : ℝ}
+    (hx : xMin < xMax) (ht : tMin < tMax) {ψ : ℝ × ℝ → Fin n → ℝ}
+    (hψ : ∀ i, ContDiffOn ℝ 2 (fun ξ ↦ ψ ξ i) (Icc xMin xMax ×ˢ Icc tMin tMax)) (i : Fin n) :
+    ContDiffOn ℝ 1 (fun ξ ↦ spatialDerivOn xMin xMax tMin tMax ψ ξ i)
+      (Icc xMin xMax ×ˢ Icc tMin tMax) := by
+  have h1 : ContDiffOn ℝ 1
+      (fderivWithin ℝ (fun p ↦ ψ p i) (Icc xMin xMax ×ˢ Icc tMin tMax))
+      (Icc xMin xMax ×ˢ Icc tMin tMax) :=
+    (hψ i).fderivWithin (uniqueDiffOn_rect hx ht) (by norm_num)
+  exact h1.clm_apply contDiffOn_const
+
+/-- For a `C²` field on `[xMin, xMax] × [tMin, tMax]`, `timeDerivOn` is `C¹` on the rectangle. -/
+theorem contDiffOn_one_timeDerivOn {n : ℕ} {xMin xMax tMin tMax : ℝ}
+    (hx : xMin < xMax) (ht : tMin < tMax) {ψ : ℝ × ℝ → Fin n → ℝ}
+    (hψ : ∀ i, ContDiffOn ℝ 2 (fun ξ ↦ ψ ξ i) (Icc xMin xMax ×ˢ Icc tMin tMax)) (i : Fin n) :
+    ContDiffOn ℝ 1 (fun ξ ↦ timeDerivOn xMin xMax tMin tMax ψ ξ i)
+      (Icc xMin xMax ×ˢ Icc tMin tMax) := by
+  have h1 : ContDiffOn ℝ 1
+      (fderivWithin ℝ (fun p ↦ ψ p i) (Icc xMin xMax ×ˢ Icc tMin tMax))
+      (Icc xMin xMax ×ˢ Icc tMin tMax) :=
+    (hψ i).fderivWithin (uniqueDiffOn_rect hx ht) (by norm_num)
+  exact h1.clm_apply contDiffOn_const
+
+/-- For a `C²` field on `[xMin, xMax] × [tMin, tMax]`, `spatialSecondDerivOn` is continuous on the
+rectangle. -/
+theorem continuousOn_spatialSecondDerivOn {n : ℕ} {xMin xMax tMin tMax : ℝ}
+    (hx : xMin < xMax) (ht : tMin < tMax) {ψ : ℝ × ℝ → Fin n → ℝ}
+    (hψ : ∀ i, ContDiffOn ℝ 2 (fun ξ ↦ ψ ξ i) (Icc xMin xMax ×ˢ Icc tMin tMax)) (i : Fin n) :
+    ContinuousOn (fun ξ ↦ spatialSecondDerivOn xMin xMax tMin tMax ψ ξ i)
+      (Icc xMin xMax ×ˢ Icc tMin tMax) := by
+  have h0 : ContDiffOn ℝ 0
+      (fderivWithin ℝ (fun p ↦ spatialDerivOn xMin xMax tMin tMax ψ p i)
+        (Icc xMin xMax ×ˢ Icc tMin tMax))
+      (Icc xMin xMax ×ˢ Icc tMin tMax) :=
+    (contDiffOn_one_spatialDerivOn hx ht hψ i).fderivWithin (uniqueDiffOn_rect hx ht) le_rfl
+  exact (h0.clm_apply contDiffOn_const).continuousOn
+
+/-- For a `C²` field on `[xMin, xMax] × [tMin, tMax]`, `mixedTimeSpatialDerivOn` is continuous on
+the rectangle. -/
+theorem continuousOn_mixedTimeSpatialDerivOn {n : ℕ} {xMin xMax tMin tMax : ℝ}
+    (hx : xMin < xMax) (ht : tMin < tMax) {ψ : ℝ × ℝ → Fin n → ℝ}
+    (hψ : ∀ i, ContDiffOn ℝ 2 (fun ξ ↦ ψ ξ i) (Icc xMin xMax ×ˢ Icc tMin tMax)) (i : Fin n) :
+    ContinuousOn (fun ξ ↦ mixedTimeSpatialDerivOn xMin xMax tMin tMax ψ ξ i)
+      (Icc xMin xMax ×ˢ Icc tMin tMax) := by
+  have h0 : ContDiffOn ℝ 0
+      (fderivWithin ℝ (fun p ↦ spatialDerivOn xMin xMax tMin tMax ψ p i)
+        (Icc xMin xMax ×ˢ Icc tMin tMax))
+      (Icc xMin xMax ×ˢ Icc tMin tMax) :=
+    (contDiffOn_one_spatialDerivOn hx ht hψ i).fderivWithin (uniqueDiffOn_rect hx ht) le_rfl
+  exact (h0.clm_apply contDiffOn_const).continuousOn
+
+/-- Spatial `HasDerivAt` for `C²` fields on `[xMin, xMax] × [tMin, tMax]` at any `x ∈ (xMin, xMax)`
+and `t ∈ [tMin, tMax]`. -/
+theorem hasDerivAt_space_of_contDiffOn {n : ℕ} {xMin xMax tMin tMax : ℝ}
+    {ψ : ℝ × ℝ → Fin n → ℝ}
+    (hψ : ∀ i, ContDiffOn ℝ 2 (fun ξ ↦ ψ ξ i) (Icc xMin xMax ×ˢ Icc tMin tMax))
+    {x t : ℝ} (hx_in : x ∈ Ioo xMin xMax) (ht_in : t ∈ Icc tMin tMax) (i : Fin n) :
+    HasDerivAt (fun y ↦ ψ (y, t) i) (spatialDerivOn xMin xMax tMin tMax ψ (x, t) i) x := by
+  have hmem : (x, t) ∈ Icc xMin xMax ×ˢ Icc tMin tMax := ⟨Ioo_subset_Icc_self hx_in, ht_in⟩
+  have hdiff : HasFDerivWithinAt (fun p ↦ ψ p i)
+      (fderivWithin ℝ (fun p ↦ ψ p i) (Icc xMin xMax ×ˢ Icc tMin tMax) (x, t))
+      (Icc xMin xMax ×ˢ Icc tMin tMax) (x, t) :=
+    ((hψ i).differentiableOn (by norm_num) (x, t) hmem).hasFDerivWithinAt
+  have hline : HasDerivWithinAt (fun y : ℝ ↦ (y, t)) ((1 : ℝ), (0 : ℝ)) (Ioo xMin xMax) x :=
+    (hasDerivAt_id x).hasDerivWithinAt.prodMk (hasDerivAt_const x t).hasDerivWithinAt
+  have hmaps : MapsTo (fun y : ℝ ↦ (y, t)) (Ioo xMin xMax) (Icc xMin xMax ×ˢ Icc tMin tMax) :=
+    fun y hy ↦ ⟨Ioo_subset_Icc_self hy, ht_in⟩
+  have hcomp := hdiff.comp_hasDerivWithinAt x hline hmaps
+  exact hcomp.hasDerivAt (isOpen_Ioo.mem_nhds hx_in)
+
+/-- Time `HasDerivAt` for `C²` fields on `[xMin, xMax] × [tMin, tMax]` at any `x ∈ [xMin, xMax]`
+and `t ∈ (tMin, tMax)`. -/
+theorem hasDerivAt_time_of_contDiffOn {n : ℕ} {xMin xMax tMin tMax : ℝ}
+    {ψ : ℝ × ℝ → Fin n → ℝ}
+    (hψ : ∀ i, ContDiffOn ℝ 2 (fun ξ ↦ ψ ξ i) (Icc xMin xMax ×ˢ Icc tMin tMax))
+    {x t : ℝ} (hx_in : x ∈ Icc xMin xMax) (ht_in : t ∈ Ioo tMin tMax) (i : Fin n) :
+    HasDerivAt (fun s ↦ ψ (x, s) i) (timeDerivOn xMin xMax tMin tMax ψ (x, t) i) t := by
+  have hmem : (x, t) ∈ Icc xMin xMax ×ˢ Icc tMin tMax := ⟨hx_in, Ioo_subset_Icc_self ht_in⟩
+  have hdiff : HasFDerivWithinAt (fun p ↦ ψ p i)
+      (fderivWithin ℝ (fun p ↦ ψ p i) (Icc xMin xMax ×ˢ Icc tMin tMax) (x, t))
+      (Icc xMin xMax ×ˢ Icc tMin tMax) (x, t) :=
+    ((hψ i).differentiableOn (by norm_num) (x, t) hmem).hasFDerivWithinAt
+  have hline : HasDerivWithinAt (fun s : ℝ ↦ (x, s)) ((0 : ℝ), (1 : ℝ)) (Ioo tMin tMax) t :=
+    (hasDerivAt_const t x).hasDerivWithinAt.prodMk (hasDerivAt_id t).hasDerivWithinAt
+  have hmaps : MapsTo (fun s : ℝ ↦ (x, s)) (Ioo tMin tMax) (Icc xMin xMax ×ˢ Icc tMin tMax) :=
+    fun s hs ↦ ⟨hx_in, Ioo_subset_Icc_self hs⟩
+  have hcomp := hdiff.comp_hasDerivWithinAt t hline hmaps
+  exact hcomp.hasDerivAt (isOpen_Ioo.mem_nhds ht_in)
+
+/-- Second spatial `HasDerivAt` for `C²` fields on `[xMin, xMax] × [tMin, tMax]` at any
+`x ∈ (xMin, xMax)` and `t ∈ [tMin, tMax]`. -/
+theorem hasDerivAt_space_second_of_contDiffOn {n : ℕ} {xMin xMax tMin tMax : ℝ}
+    (hx : xMin < xMax) (ht : tMin < tMax) {ψ : ℝ × ℝ → Fin n → ℝ}
+    (hψ : ∀ i, ContDiffOn ℝ 2 (fun ξ ↦ ψ ξ i) (Icc xMin xMax ×ˢ Icc tMin tMax))
+    {x t : ℝ} (hx_in : x ∈ Ioo xMin xMax) (ht_in : t ∈ Icc tMin tMax) (i : Fin n) :
+    HasDerivAt (fun y ↦ spatialDerivOn xMin xMax tMin tMax ψ (y, t) i)
+      (spatialSecondDerivOn xMin xMax tMin tMax ψ (x, t) i) x := by
+  have hmem : (x, t) ∈ Icc xMin xMax ×ˢ Icc tMin tMax := ⟨Ioo_subset_Icc_self hx_in, ht_in⟩
+  have hdiff : HasFDerivWithinAt (fun p ↦ spatialDerivOn xMin xMax tMin tMax ψ p i)
+      (fderivWithin ℝ (fun p ↦ spatialDerivOn xMin xMax tMin tMax ψ p i)
+        (Icc xMin xMax ×ˢ Icc tMin tMax) (x, t))
+      (Icc xMin xMax ×ˢ Icc tMin tMax) (x, t) :=
+    ((contDiffOn_one_spatialDerivOn hx ht hψ i).differentiableOn one_ne_zero (x, t)
+      hmem).hasFDerivWithinAt
+  have hline : HasDerivWithinAt (fun y : ℝ ↦ (y, t)) ((1 : ℝ), (0 : ℝ)) (Ioo xMin xMax) x :=
+    (hasDerivAt_id x).hasDerivWithinAt.prodMk (hasDerivAt_const x t).hasDerivWithinAt
+  have hmaps : MapsTo (fun y : ℝ ↦ (y, t)) (Ioo xMin xMax) (Icc xMin xMax ×ˢ Icc tMin tMax) :=
+    fun y hy ↦ ⟨Ioo_subset_Icc_self hy, ht_in⟩
+  have hcomp := hdiff.comp_hasDerivWithinAt x hline hmaps
+  exact hcomp.hasDerivAt (isOpen_Ioo.mem_nhds hx_in)
+
+/-- Mixed time-spatial `HasDerivAt` for `C²` fields on `[xMin, xMax] × [tMin, tMax]` at any
+`x ∈ [xMin, xMax]` and `t ∈ (tMin, tMax)`. -/
+theorem hasDerivAt_mixed_of_contDiffOn {n : ℕ} {xMin xMax tMin tMax : ℝ}
+    (hx : xMin < xMax) (ht : tMin < tMax) {ψ : ℝ × ℝ → Fin n → ℝ}
+    (hψ : ∀ i, ContDiffOn ℝ 2 (fun ξ ↦ ψ ξ i) (Icc xMin xMax ×ˢ Icc tMin tMax))
+    {x t : ℝ} (hx_in : x ∈ Icc xMin xMax) (ht_in : t ∈ Ioo tMin tMax) (i : Fin n) :
+    HasDerivAt (fun s ↦ spatialDerivOn xMin xMax tMin tMax ψ (x, s) i)
+      (mixedTimeSpatialDerivOn xMin xMax tMin tMax ψ (x, t) i) t := by
+  have hmem : (x, t) ∈ Icc xMin xMax ×ˢ Icc tMin tMax := ⟨hx_in, Ioo_subset_Icc_self ht_in⟩
+  have hdiff : HasFDerivWithinAt (fun p ↦ spatialDerivOn xMin xMax tMin tMax ψ p i)
+      (fderivWithin ℝ (fun p ↦ spatialDerivOn xMin xMax tMin tMax ψ p i)
+        (Icc xMin xMax ×ˢ Icc tMin tMax) (x, t))
+      (Icc xMin xMax ×ˢ Icc tMin tMax) (x, t) :=
+    ((contDiffOn_one_spatialDerivOn hx ht hψ i).differentiableOn one_ne_zero (x, t)
+      hmem).hasFDerivWithinAt
+  have hline : HasDerivWithinAt (fun s : ℝ ↦ (x, s)) ((0 : ℝ), (1 : ℝ)) (Ioo tMin tMax) t :=
+    (hasDerivAt_const t x).hasDerivWithinAt.prodMk (hasDerivAt_id t).hasDerivWithinAt
+  have hmaps : MapsTo (fun s : ℝ ↦ (x, s)) (Ioo tMin tMax) (Icc xMin xMax ×ˢ Icc tMin tMax) :=
+    fun s hs ↦ ⟨hx_in, Ioo_subset_Icc_self hs⟩
+  have hcomp := hdiff.comp_hasDerivWithinAt t hline hmaps
+  exact hcomp.hasDerivAt (isOpen_Ioo.mem_nhds ht_in)
+
+/-- On `(xMin, xMax) × [tMin, tMax]`, `spatialDeriv` coincides with `spatialDerivOn`. -/
+theorem spatialDeriv_eq_spatialDerivOn {n : ℕ} {xMin xMax tMin tMax : ℝ}
+    {ψ : ℝ × ℝ → Fin n → ℝ}
+    (hψ : ∀ i, ContDiffOn ℝ 2 (fun ξ ↦ ψ ξ i) (Icc xMin xMax ×ˢ Icc tMin tMax))
+    {x t : ℝ} (hx_in : x ∈ Ioo xMin xMax) (ht_in : t ∈ Icc tMin tMax) (i : Fin n) :
+    spatialDeriv ψ (x, t) i = spatialDerivOn xMin xMax tMin tMax ψ (x, t) i :=
+  (hasDerivAt_space_of_contDiffOn hψ hx_in ht_in i).deriv
+
+/-- On `[xMin, xMax] × (tMin, tMax)`, `timeDeriv` coincides with `timeDerivOn`. -/
+theorem timeDeriv_eq_timeDerivOn {n : ℕ} {xMin xMax tMin tMax : ℝ}
+    {ψ : ℝ × ℝ → Fin n → ℝ}
+    (hψ : ∀ i, ContDiffOn ℝ 2 (fun ξ ↦ ψ ξ i) (Icc xMin xMax ×ˢ Icc tMin tMax))
+    {x t : ℝ} (hx_in : x ∈ Icc xMin xMax) (ht_in : t ∈ Ioo tMin tMax) (i : Fin n) :
+    timeDeriv ψ (x, t) i = timeDerivOn xMin xMax tMin tMax ψ (x, t) i :=
+  (hasDerivAt_time_of_contDiffOn hψ hx_in ht_in i).deriv
+
+/-- On `(xMin, xMax) × (tMin, tMax)`, `spatialSecondDeriv` coincides with
+`spatialSecondDerivOn`. -/
+theorem spatialSecondDeriv_eq_spatialSecondDerivOn {n : ℕ} {xMin xMax tMin tMax : ℝ}
+    (hx : xMin < xMax) (ht : tMin < tMax) {ψ : ℝ × ℝ → Fin n → ℝ}
+    (hψ : ∀ i, ContDiffOn ℝ 2 (fun ξ ↦ ψ ξ i) (Icc xMin xMax ×ˢ Icc tMin tMax))
+    {x t : ℝ} (hx_in : x ∈ Ioo xMin xMax) (ht_in : t ∈ Ioo tMin tMax) (i : Fin n) :
+    spatialSecondDeriv ψ (x, t) i =
+      spatialSecondDerivOn xMin xMax tMin tMax ψ (x, t) i := by
+  have hev : (fun y ↦ deriv (fun w ↦ ψ (w, t) i) y) =ᶠ[𝓝 x]
+      fun y ↦ spatialDerivOn xMin xMax tMin tMax ψ (y, t) i := by
+    filter_upwards [Ioo_mem_nhds hx_in.1 hx_in.2] with y hy
+    exact spatialDeriv_eq_spatialDerivOn hψ hy (Ioo_subset_Icc_self ht_in) i
+  rw [spatialSecondDeriv_apply, hev.deriv_eq]
+  exact (hasDerivAt_space_second_of_contDiffOn hx ht hψ hx_in
+    (Ioo_subset_Icc_self ht_in) i).deriv
+
+/-- On `(xMin, xMax) × (tMin, tMax)`, `mixedTimeSpatialDeriv` coincides with
+`mixedTimeSpatialDerivOn`. -/
+theorem mixedTimeSpatialDeriv_eq_mixedTimeSpatialDerivOn {n : ℕ} {xMin xMax tMin tMax : ℝ}
+    (hx : xMin < xMax) (ht : tMin < tMax) {ψ : ℝ × ℝ → Fin n → ℝ}
+    (hψ : ∀ i, ContDiffOn ℝ 2 (fun ξ ↦ ψ ξ i) (Icc xMin xMax ×ˢ Icc tMin tMax))
+    {x t : ℝ} (hx_in : x ∈ Ioo xMin xMax) (ht_in : t ∈ Ioo tMin tMax) (i : Fin n) :
+    mixedTimeSpatialDeriv ψ (x, t) i =
+      mixedTimeSpatialDerivOn xMin xMax tMin tMax ψ (x, t) i := by
+  have hev : (fun s ↦ spatialDeriv ψ (x, s) i) =ᶠ[𝓝 t]
+      fun s ↦ spatialDerivOn xMin xMax tMin tMax ψ (x, s) i := by
+    filter_upwards [Ioo_mem_nhds ht_in.1 ht_in.2] with s hs
+    exact spatialDeriv_eq_spatialDerivOn hψ hx_in (Ioo_subset_Icc_self hs) i
+  rw [mixedTimeSpatialDeriv_apply, hev.deriv_eq]
+  exact (hasDerivAt_mixed_of_contDiffOn hx ht hψ (Ioo_subset_Icc_self hx_in) ht_in i).deriv
+
 /-! ### 3. Counterexample to singular-time `H¹_x` stability (`paper_NCA.tex`, lines 1257–1270) -/
 
 /-- High-frequency viscous Burgers mode `ψ_{k,c}(x, t) = c sin(k x) t exp(-k² t)` on `Fin 1`,

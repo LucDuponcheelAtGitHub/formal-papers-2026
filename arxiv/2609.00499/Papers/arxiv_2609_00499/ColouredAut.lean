@@ -12,21 +12,6 @@ module
 
 public import Papers.arxiv_2609_00499.ColouredReindex
 
-import all Papers.arxiv_2609_00499.ColouredReindex
-import all Papers.arxiv_2609_00499.ColouredGraphs
-import all Papers.arxiv_2609_00499.OrderedSchreierSims
-import all Papers.arxiv_2609_00499.PSGSProto
-import all Papers.arxiv_2609_00499.PSGSInsert
-import all Papers.arxiv_2609_00499.PSGSSift
-import all Papers.arxiv_2609_00499.PSGS
-import all Papers.arxiv_2609_00499.FPCArithmetic
-import all Papers.arxiv_2609_00499.FPCSifp
-import all Papers.arxiv_2609_00499.FPCSubst
-import all Papers.arxiv_2609_00499.FPC
-import all Papers.arxiv_2609_00499.TupleEncoding
-import all Papers.arxiv_2609_00499.Logics
-import all Papers.arxiv_2609_00499.SchreierSims
-
 /-!
 # Definability of Coloured Graph Automorphisms in `FPC` (`sec:col_graph_aut`, §5.2–5.3)
 

@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Hong Liu, "Ramp, Plateau, and Wormholes
-   without Averaging, and Hyper-non-perturbative Structures in Gravity", arXiv:2608.02743 (v1),
+   without Averaging, and Hyper-non-perturbative Structures in Gravity", arXiv:2608.02743 (v2),
    https://arxiv.org/abs/2608.02743. Original paper copyright (c) 2026 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -37,7 +37,7 @@ import Mathlib.MeasureTheory.Integral.Prod
 # Spectral Curve Regularization and Sokhotski--Plemelj Boundary Values
 
 Formalization of Section 3.1 of `erratic_draft_revised.tex`
-(`arXiv:2608.02743v1`):
+(`arXiv:2608.02743v2`):
 
 * Diagonal analytic regulators `DiagonalResolventRegulator`, the Gaussian regulator
   `gaussianRegulator` (including QFT sub-Gaussian growth `|ρ̄(E)| ≤ C exp(M |E|^α)` for
@@ -48,7 +48,7 @@ Formalization of Section 3.1 of `erratic_draft_revised.tex`
 
 ## Source correspondence
 
-`erratic_draft_revised.tex` (`arXiv:2608.02743v1`), Sec. 3.1.
+`erratic_draft_revised.tex` (`arXiv:2608.02743v2`), Sec. 3.1.
 
 ## Formalization Notes
 

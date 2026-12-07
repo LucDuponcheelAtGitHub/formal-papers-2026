@@ -2,8 +2,8 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Adam Piaseczny, Md Kamran Chowdhury
    Shisher, Shiqiang Wang, Christopher G. Brinton, "Distributed Learning with Selective State
-   Space Models: Architecture-Aware Convergence Analysis", arXiv:2610.02659 (v1),
-   https://arxiv.org/abs/2610.02659v1. Original paper copyright (c) 2026 the author(s), licensed
+   Space Models: Architecture-Aware Convergence Analysis", arXiv:2610.02659 (v2),
+   https://arxiv.org/abs/2610.02659v2. Original paper copyright (c) 2026 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
    statements and proofs translated and formalized in Lean 4; no endorsement by the original
@@ -24,7 +24,7 @@ Layerwise parameter envelopes `M_{K_Δ,q}`, `M_{K_B,q}`, `M_{K_W,q}`, `H_{R_q}`,
 `M_{Λ_x,q}`, `M_{κ,q}`, first- and second-order sensitivity recursions `Θ_m`, `𝓔_q`, `Ω_m`,
 and smoothness/moment/variance/heterogeneity constants `L_{SSM,R_Q}^{(Q)}`, `G_{SSM,R_Q}^{(Q)}`,
 `(σ_{SSM,R_Q,Ξ}^{(Q)})²`, `(Γ_{SSM,R_Q}^{(Q)})²` for depth-`Q` selective SSMs
-(`arXiv:2610.02659v1`, `appendix.tex` lines 1761–2280), proved under standard Lean axioms.
+(`arXiv:2610.02659v2`, `appendix.tex` lines 1761–2280), proved under standard Lean axioms.
 
 ## Main declarations
 
@@ -40,7 +40,7 @@ and smoothness/moment/variance/heterogeneity constants `L_{SSM,R_Q}^{(Q)}`, `G_{
 
 ## Source correspondence
 
-Formalizes `arXiv:2610.02659v1`, `appendix.tex`:
+Formalizes `arXiv:2610.02659v2`, `appendix.tex`:
 - `\label{eq:multi_layer_parameter_envelopes}`, `\label{eq:multi_layer_M_kappa}`.
 - `\label{eq:Theta_Q_def_lemma}`,
   `\label{eq:lem_multilayer_second_sensitivity_recursion}`.

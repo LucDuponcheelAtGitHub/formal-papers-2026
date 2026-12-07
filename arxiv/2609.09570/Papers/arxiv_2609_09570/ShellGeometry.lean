@@ -26,7 +26,7 @@ import Mathlib.Algebra.Order.Star.Real
 
 Formalizes Section 1 (Geometrical preliminaries, lines 8--26 and 39--47) of Paolo Piersanti's
 *On the feasible set of a membrane shell under confinement. Smooth inactive admissible
-displacements are dense* (`arXiv:2609.09570v1`):
+displacements are dense* (`arXiv:2609.09570v2`):
 
 1. **Unique differentiability of Lipschitz domain closures**: `UniqueDiffOn ℝ (closure Ω)` for
    any domain with `HasLipschitzBoundary` or `IsBoundedLipschitzDomain`, proved via an open
@@ -68,7 +68,7 @@ displacements are dense* (`arXiv:2609.09570v1`):
 ## Source correspondence
 
 Corresponds to Section 1 (Geometrical preliminaries, lines 8--26 and 39--47) of
-`paper.tex` (`arXiv:2609.09570v1`).
+`paper.tex` (`arXiv:2609.09570v2`).
 -/
 
 @[expose] public section

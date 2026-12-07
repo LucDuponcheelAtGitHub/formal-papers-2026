@@ -9,8 +9,10 @@ warranties (see Section 5 of https://creativecommons.org/licenses/by/4.0/legalco
 Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
 endorsement by the original author is implied. See README.md. -/
 
+public import Mathlib.Analysis.InnerProductSpace.PiL2
 public import Papers.arxiv_2610_05804.FellerOneAllele
 
+import PaperLib.Analysis.ODE.Compartmental
 import Mathlib.Analysis.Calculus.Deriv.Prod
 
 /-!
@@ -38,22 +40,25 @@ Lean axioms.
   `backwardCharCurve_zero_gamma`, `backwardCharCurve_diag`:
   global existence, uniqueness, box-invariance ($0 \le \psi_i(s) \le \max_j \phi_j$), cocycle
   splitting, unperturbed ($\gamma = 0$) 1-allele collapse, and diagonal neutrality evaluation.
-* `exactBranchingLT`: exact Laplace transform formula
+* `exactBranchingLT`, `eq_exactBranchingLT_of_laplaceDualOp`,
+  `integral_exp_neg_eq_exactBranchingLT_of_forward`: exact Laplace transform formula
   $\zeta(t, \phi; \mathbf{x}(0)) = \exp(-\mathbf{x}(0) \cdot \psi(0; t, \phi))$ with
-  zero-initial-value, unperturbed ($\gamma = 0$), and diagonal
-  neutrality evaluations.
+  zero-initial-value, unperturbed ($\gamma = 0$), and diagonal neutrality evaluations, plus the
+  uniqueness bridge identifying the Laplace transform of any forward-equation solution with
+  `exactBranchingLT`.
 
 ## Source correspondence
 
 `Multitype_branching_paper_ArXiv.tex`:
-* Appendix A (`\label{charEqns}`, lines 649–684): all declarations above.
+* Appendix A (Eq. (25), lines 649–684) and Section 2.1 (Eq. (7),
+  lines 219–222): all declarations above.
 
 ## Formalization Notes
 
 None.
 -/
 
-@[expose] public section
+public section
 
 open Filter MeasureTheory Set
 open scoped ENNReal Matrix NNReal Topology
@@ -78,6 +83,10 @@ def nonnegBox (d : ℕ) (R : ℝ) : Set (EuclideanSpace ℝ (Fin d)) :=
 providing the sharp invariant upper bound for the backward characteristic box. -/
 noncomputable def maxCoord {d : ℕ} (φ : EuclideanSpace ℝ (Fin d)) : ℝ :=
   Finset.univ.fold max 0 φ
+
+/-- Definitional expansion of `maxCoord`. -/
+theorem maxCoord_def {d : ℕ} (φ : EuclideanSpace ℝ (Fin d)) :
+    maxCoord φ = Finset.univ.fold max 0 φ := by rfl
 
 /-- Nonnegativity of `maxCoord`. -/
 theorem maxCoord_nonneg {d : ℕ} (φ : EuclideanSpace ℝ (Fin d)) : 0 ≤ maxCoord φ := by
@@ -123,16 +132,16 @@ theorem charVectorField_def {d : ℕ} (α : ℝ) (γ : Matrix (Fin d) (Fin d) �
     (ψ : EuclideanSpace ℝ (Fin d)) :
     charVectorField α γ s ψ =
       WithLp.toLp 2 fun i ↦
-        (1 / 2 : ℝ) * Real.exp (-α * s) * (ψ i) ^ 2 - ∑ j, γ i j * ψ j := rfl
+        (1 / 2 : ℝ) * Real.exp (-α * s) * (ψ i) ^ 2 - ∑ j, γ i j * ψ j := by rfl
 
 /-- Coordinatewise evaluation of `charVectorField`. -/
 @[simp, grind =] theorem charVectorField_apply {d : ℕ} (α : ℝ) (γ : Matrix (Fin d) (Fin d) ℝ)
     (s : ℝ) (ψ : EuclideanSpace ℝ (Fin d)) (i : Fin d) :
     charVectorField α γ s ψ i =
-      (1 / 2 : ℝ) * Real.exp (-α * s) * (ψ i) ^ 2 - ∑ j, γ i j * ψ j := rfl
+      (1 / 2 : ℝ) * Real.exp (-α * s) * (ψ i) ^ 2 - ∑ j, γ i j * ψ j := by rfl
 
 /-- Predicate stating that `ψ : ℝ → EuclideanSpace ℝ (Fin d)` is a solution on `[0, t]` to the
-backward characteristic ODE `\label{charEqns}` with terminal value `ψ t = φ` remaining in
+backward characteristic ODE (Eq. (25)) with terminal value `ψ t = φ` remaining in
 `[0, M]^d`. -/
 def IsBackwardCharCurve {d : ℕ} (α : ℝ) (γ : Matrix (Fin d) (Fin d) ℝ) (t : ℝ)
     (φ : EuclideanSpace ℝ (Fin d)) (M : ℝ) (ψ : ℝ → EuclideanSpace ℝ (Fin d)) : Prop :=
@@ -140,6 +149,15 @@ def IsBackwardCharCurve {d : ℕ} (α : ℝ) (γ : Matrix (Fin d) (Fin d) ℝ) (
     (∀ s ∈ Set.Icc 0 t, ψ s ∈ nonnegBox d M) ∧
     (∀ s ∈ Set.Icc 0 t, HasDerivWithinAt ψ (charVectorField α γ s (ψ s)) (Set.Icc 0 t) s) ∧
     (∀ s ∈ Set.Ioo 0 t, HasDerivAt ψ (charVectorField α γ s (ψ s)) s)
+
+/-- Logical characterization of `IsBackwardCharCurve`. -/
+theorem isBackwardCharCurve_iff {d : ℕ} {α : ℝ} {γ : Matrix (Fin d) (Fin d) ℝ} {t : ℝ}
+    {φ : EuclideanSpace ℝ (Fin d)} {M : ℝ} {ψ : ℝ → EuclideanSpace ℝ (Fin d)} :
+    IsBackwardCharCurve α γ t φ M ψ ↔
+      ContinuousOn ψ (Set.Icc 0 t) ∧ ψ t = φ ∧
+        (∀ s ∈ Set.Icc 0 t, ψ s ∈ nonnegBox d M) ∧
+        (∀ s ∈ Set.Icc 0 t, HasDerivWithinAt ψ (charVectorField α γ s (ψ s)) (Set.Icc 0 t) s) ∧
+        (∀ s ∈ Set.Ioo 0 t, HasDerivAt ψ (charVectorField α γ s (ψ s)) s) := Iff.rfl
 
 private noncomputable def charClamp {d : ℕ} (M : ℝ) (ψ : EuclideanSpace ℝ (Fin d)) :
     EuclideanSpace ℝ (Fin d) :=
@@ -508,7 +526,7 @@ noncomputable def backwardCharInit {d : ℕ} (α : ℝ) (γ : Matrix (Fin d) (Fi
 /-- Definitional expansion of `backwardCharInit`. -/
 theorem backwardCharInit_def {d : ℕ} (α : ℝ) (γ : Matrix (Fin d) (Fin d) ℝ) (t : ℝ)
     (φ : EuclideanSpace ℝ (Fin d)) :
-    backwardCharInit α γ t φ = backwardCharCurve α γ t φ 0 := rfl
+    backwardCharInit α γ t φ = backwardCharCurve α γ t φ 0 := by rfl
 
 /-- Specification theorem for `backwardCharCurve`: for any Markov generator `γ`,
 `0 ≤ t`, and nonnegative `φ`, `backwardCharCurve α γ t φ` satisfies
@@ -641,7 +659,7 @@ private lemma hasDerivWithinAt_Icc_of_continuousOn_of_hasDerivAt {f f' : ℝ →
     exact hδ_ball ⟨hc_dist, hc_Icc⟩
 
 /-- Unperturbed ($\gamma = 0$) collapse to the exact 1-allele Feller characteristic curve
-(`\label{charEq1Allele}`, line 239): when `γ = 0`, `0 < t`, and `0 ≤ φ`,
+(Eq. (8), line 239): when `γ = 0`, `0 < t`, and `0 ≤ φ`,
 `backwardCharCurve α 0 t φ s i = φ i / (1 + φ i * ((fellerMu α t)⁻¹ - (fellerMu α s)⁻¹))`
 for `s ∈ (0, t]`, and `backwardCharInit α 0 t φ i = φ i / (1 + φ i / fellerMu α t)`. -/
 theorem backwardCharCurve_zero_gamma {d : ℕ} (α : ℝ) {t : ℝ} (ht : 0 < t)
@@ -804,10 +822,10 @@ noncomputable def exactBranchingLT {d : ℕ} (α : ℝ) (γ : Matrix (Fin d) (Fi
 theorem exactBranchingLT_def {d : ℕ} (α : ℝ) (γ : Matrix (Fin d) (Fin d) ℝ)
     (t : ℝ) (φ x₀ : EuclideanSpace ℝ (Fin d)) :
     exactBranchingLT α γ t φ x₀ =
-      Real.exp (-∑ i : Fin d, x₀ i * backwardCharInit α γ t φ i) := rfl
+      Real.exp (-∑ i : Fin d, x₀ i * backwardCharInit α γ t φ i) := by rfl
 
 /-- At `t = 0`, `exactBranchingLT α γ 0 φ x₀ = exp (-∑ i, x₀ i * φ i)` (the initial condition
-`\label{zetaIC}`). -/
+Eq. (14)). -/
 theorem exactBranchingLT_zero {d : ℕ} (α : ℝ) {γ : Matrix (Fin d) (Fin d) ℝ}
     (hγ : γ.IsMarkovGenerator) {φ : EuclideanSpace ℝ (Fin d)} (hφ : ∀ i, 0 ≤ φ i)
     (x₀ : EuclideanSpace ℝ (Fin d)) :
@@ -847,6 +865,164 @@ theorem exactBranchingLT_diag {d : ℕ} (α : ℝ) {γ : Matrix (Fin d) (Fin d) 
     rw [Finset.sum_mul]
     exact Finset.sum_congr rfl fun i _ ↦ by rw [hdiag i]
   rw [hsum]; congr 1; ring
+
+/-- Uniqueness bridge from the Laplace-transformed forward Kolmogorov PDE
+$\partial_t \zeta = \mathcal{L}_{\text{dual}}\,\zeta$ (Eq. (7)) to `exactBranchingLT`:
+if `ζ : ℝ → (Fin d → ℝ) → ℝ` is continuous along `s ↦ (s, backwardCharCurve α γ t φ s)`,
+jointly Fréchet-differentiable at `(s, backwardCharCurve α γ t φ s)` on `(0, t)` with time
+derivative `laplaceDualOp α s γ (ζ s) (fun i ↦ backwardCharCurve α γ t φ s i)`, and matches the
+initial value `exp (-∑ i, x₀ i * backwardCharInit α γ t φ i)` at `s = 0`, then
+`ζ t (fun i ↦ φ i) = exactBranchingLT α γ t φ x₀`. -/
+theorem eq_exactBranchingLT_of_laplaceDualOp {d : ℕ} (α : ℝ) {γ : Matrix (Fin d) (Fin d) ℝ}
+    (hγ : γ.IsMarkovGenerator) {t : ℝ} (ht : 0 ≤ t) {φ x₀ : EuclideanSpace ℝ (Fin d)}
+    (hφ : ∀ i, 0 ≤ φ i) (ζ : ℝ → (Fin d → ℝ) → ℝ)
+    (hcont : ContinuousOn (fun s ↦ ζ s (fun i ↦ backwardCharCurve α γ t φ s i)) (Set.Icc 0 t))
+    (hderiv : ∀ s ∈ Set.Ioo 0 t,
+      let ψs : Fin d → ℝ := fun i ↦ backwardCharCurve α γ t φ s i
+      ∃ D : ℝ × (Fin d → ℝ) →L[ℝ] ℝ,
+        HasFDerivAt (Function.uncurry ζ) D (s, ψs) ∧
+        D (1, 0) = laplaceDualOp α s γ (ζ s) ψs)
+    (hinit : ζ 0 (fun i ↦ backwardCharInit α γ t φ i) =
+      Real.exp (-∑ i : Fin d, x₀ i * backwardCharInit α γ t φ i)) :
+    ζ t (fun i ↦ φ i) = exactBranchingLT α γ t φ x₀ := by
+  rcases eq_or_lt_of_le ht with rfl | ht_pos
+  · have hterm := backwardCharCurve_terminal α hγ le_rfl hφ
+    have hinit0 : backwardCharInit α γ 0 φ = φ := by rw [backwardCharInit_def, hterm]
+    rw [hinit0] at hinit
+    rw [hinit, exactBranchingLT_zero α hγ hφ x₀]
+  · set g : ℝ → ℝ := fun s ↦ ζ s (fun i ↦ backwardCharCurve α γ t φ s i)
+    have hg_zero : ∀ s ∈ Set.Ioo 0 t, HasDerivAt g 0 s := fun s hs ↦ by
+      let ψs : Fin d → ℝ := fun i ↦ backwardCharCurve α γ t φ s i
+      obtain ⟨D, hD, hD1⟩ := hderiv s hs
+      have hψ_deriv : HasDerivAt (fun r ↦ (fun i ↦ backwardCharCurve α γ t φ r i))
+          (fun i ↦ charVectorField α γ s (backwardCharCurve α γ t φ s) i) s := by
+        have hb := (backwardCharCurve_spec α hγ ht hφ).2.2.2.2 s hs
+        exact (EuclideanSpace.equiv (Fin d) ℝ).toContinuousLinearEquiv.hasFDerivAt.comp_hasDerivAt
+          s hb
+      have hpair : HasDerivAt (fun r ↦ (r, fun i ↦ backwardCharCurve α γ t φ r i))
+          ((1 : ℝ), fun i ↦ charVectorField α γ s (backwardCharCurve α γ t φ s) i) s :=
+        (hasDerivAt_id s).prodMk hψ_deriv
+      have hg_s :
+          HasDerivAt g (D (1, fun i ↦ charVectorField α γ s (backwardCharCurve α γ t φ s) i))
+            s := by
+        change HasDerivAt
+          (Function.uncurry ζ ∘ fun r ↦ (r, fun i ↦ backwardCharCurve α γ t φ r i)) _ s
+        exact hD.comp_hasDerivAt s hpair
+      have hpart : ∀ j : Fin d, coordPartial j (ζ s) ψs = D (0, Pi.single j 1) := fun j ↦ by
+        have hline : HasDerivAt (fun u : ℝ ↦ (s, Function.update ψs j u)) (0, Pi.single j 1)
+            (ψs j) := by
+          have heq : (fun u : ℝ ↦ (s, Function.update ψs j u)) =
+              fun u ↦ (s, ψs) + (u - ψs j) • ((0 : ℝ), Pi.single j (1 : ℝ)) := by
+            ext u
+            · simp
+            · rename_i i
+              simp only [Prod.snd_add, Prod.smul_snd, Pi.add_apply, Pi.smul_apply, smul_eq_mul,
+                Function.update_apply, Pi.single_apply]
+              split_ifs with hij
+              · subst hij; ring
+              · simp
+          rw [heq]
+          have hsub : HasDerivAt (fun u : ℝ ↦ u - ψs j) 1 (ψs j) :=
+            (hasDerivAt_id (ψs j)).sub_const _
+          have hadd := (hasDerivAt_const (ψs j) (s, ψs)).add
+            (hsub.smul_const ((0 : ℝ), Pi.single j (1 : ℝ)))
+          exact hadd.congr_deriv (by ext <;> simp)
+        have hD' : HasFDerivAt (Function.uncurry ζ) D (s, Function.update ψs j (ψs j)) := by
+          simpa [Function.update_eq_self] using hD
+        have hcomp : HasDerivAt (fun u ↦ ζ s (Function.update ψs j u)) (D (0, Pi.single j 1))
+            (ψs j) := by
+          change HasDerivAt (Function.uncurry ζ ∘ fun u ↦ (s, Function.update ψs j u)) _ _
+          exact hD'.comp_hasDerivAt (ψs j) hline
+        rw [coordPartial_eq_deriv_update, hcomp.deriv]
+      let v : Fin d → ℝ := fun i ↦ charVectorField α γ s (backwardCharCurve α γ t φ s) i
+      have hv_decomp : ((1 : ℝ), v) = (1, 0) + ∑ j : Fin d, v j • ((0 : ℝ), Pi.single j 1) := by
+        ext
+        · simp [Prod.fst_sum]
+        · rename_i i
+          simp [Prod.snd_sum, Pi.single_apply]
+      have hD_zero : D (1, v) = 0 := by
+        rw [hv_decomp, map_add, map_sum]
+        simp_rw [map_smul, smul_eq_mul, hD1, ← hpart, laplaceDualOp_apply]
+        have hv_term : ∀ j : Fin d, v j * coordPartial j (ζ s) ψs =
+            (1 / 2 : ℝ) * Real.exp (-α * s) * (ψs j) ^ 2 * coordPartial j (ζ s) ψs -
+              ∑ i : Fin d, γ j i * ψs i * coordPartial j (ζ s) ψs := fun j ↦ by
+          have hvj : v j =
+              (1 / 2 : ℝ) * Real.exp (-α * s) * (ψs j) ^ 2 - ∑ i : Fin d, γ j i * ψs i := rfl
+          rw [hvj, sub_mul, Finset.sum_mul]
+        have hsum_v : (∑ j : Fin d, v j * coordPartial j (ζ s) ψs) =
+            (1 / 2 : ℝ) * Real.exp (-α * s) *
+                (∑ j : Fin d, (ψs j) ^ 2 * coordPartial j (ζ s) ψs) -
+              ∑ i : Fin d, ∑ j : Fin d, γ j i * ψs i * coordPartial j (ζ s) ψs := by
+          simp_rw [hv_term, Finset.sum_sub_distrib]
+          congr 1
+          · rw [Finset.mul_sum]
+            refine Finset.sum_congr rfl fun j _ ↦ by ring
+          · exact Finset.sum_comm
+        rw [hsum_v]
+        ring
+      have hg_zero_s : HasDerivAt g 0 s := by
+        rw [show (fun i ↦ charVectorField α γ s (backwardCharCurve α γ t φ s) i) = v from rfl,
+          hD_zero] at hg_s
+        exact hg_s
+      exact hg_zero_s
+    obtain ⟨c, _, hslope⟩ := exists_hasDerivAt_eq_slope g (fun _ ↦ (0 : ℝ)) ht_pos hcont hg_zero
+    have hgt : g t = g 0 := by
+      have ht0 : t - 0 ≠ 0 := sub_ne_zero.mpr ht_pos.ne'
+      have := (div_eq_zero_iff.mp hslope.symm).resolve_right ht0
+      linarith
+    have hterm := backwardCharCurve_terminal α hγ ht hφ
+    have hg_t : g t = ζ t (fun i ↦ φ i) := by dsimp only [g]; rw [hterm]
+    have hg_0 : g 0 = exactBranchingLT α γ t φ x₀ := by
+      dsimp only [g]; rw [← backwardCharInit_def, hinit, exactBranchingLT_def]
+    rw [← hg_t, hgt, hg_0]
+
+/-- Forward-equation measure bridge: any measure-valued solution `ν : ℝ → Measure (Fin d → ℝ)`
+starting at `ν 0 = Measure.dirac (fun i ↦ x₀ i)` whose Laplace transform satisfies the forward
+Kolmogorov equation (`hasDerivAt_laplaceTransform_of_forward`) and is jointly
+Fréchet-differentiable along the backward characteristic curve `backwardCharCurve α γ t φ` has
+exact Laplace transform `exactBranchingLT α γ t φ x₀`. -/
+theorem integral_exp_neg_eq_exactBranchingLT_of_forward {d : ℕ} (α : ℝ)
+    {γ : Matrix (Fin d) (Fin d) ℝ} (hγ : γ.IsMarkovGenerator) {t : ℝ} (ht : 0 ≤ t)
+    {φ x₀ : EuclideanSpace ℝ (Fin d)} (hφ : ∀ i, 0 ≤ φ i) (ν : ℝ → Measure (Fin d → ℝ))
+    (hν_zero : ν 0 = Measure.dirac (fun i ↦ x₀ i))
+    (hcont : ContinuousOn
+      (fun s ↦ ∫ z, Real.exp (-dotProduct (fun i ↦ backwardCharCurve α γ t φ s i) z) ∂(ν s))
+      (Set.Icc 0 t))
+    (hfderiv : ∀ s ∈ Set.Ioo 0 t,
+      ∃ D : ℝ × (Fin d → ℝ) →L[ℝ] ℝ,
+        HasFDerivAt
+          (Function.uncurry fun r (psi : Fin d → ℝ) ↦
+            ∫ z, Real.exp (-dotProduct psi z) ∂(ν r))
+          D (s, fun i ↦ backwardCharCurve α γ t φ s i))
+    (hfwd : ∀ s ∈ Set.Ioo 0 t,
+      let ψs : Fin d → ℝ := fun i ↦ backwardCharCurve α γ t φ s i
+      HasDerivAt (fun r ↦ ∫ z, Real.exp (-dotProduct ψs z) ∂(ν r))
+        (∫ z, scaledBranchingGen α s γ (fun w ↦ Real.exp (-dotProduct ψs w)) z ∂(ν s)) s)
+    (hd1 : ∀ s ∈ Set.Ioo 0 t, ∀ j : Fin d,
+      let ψs : Fin d → ℝ := fun i ↦ backwardCharCurve α γ t φ s i
+      coordPartial j (fun psi ↦ ∫ z, Real.exp (-dotProduct psi z) ∂(ν s)) ψs =
+        ∫ z, (-z j) * Real.exp (-dotProduct ψs z) ∂(ν s))
+    (hint : ∀ s ∈ Set.Ioo 0 t, ∀ j : Fin d,
+      let ψs : Fin d → ℝ := fun i ↦ backwardCharCurve α γ t φ s i
+      Integrable (fun z ↦ (-z j) * Real.exp (-dotProduct ψs z)) (ν s)) :
+    ∫ z, Real.exp (-dotProduct (fun i ↦ φ i) z) ∂(ν t) = exactBranchingLT α γ t φ x₀ := by
+  let ζ : ℝ → (Fin d → ℝ) → ℝ := fun s psi ↦ ∫ z, Real.exp (-dotProduct psi z) ∂(ν s)
+  refine eq_exactBranchingLT_of_laplaceDualOp α hγ ht hφ ζ hcont (fun s hs ↦ ?_) ?_
+  · obtain ⟨D, hD⟩ := hfderiv s hs
+    let ψs : Fin d → ℝ := fun i ↦ backwardCharCurve α γ t φ s i
+    have hD_time : HasDerivAt (fun r ↦ ζ r ψs) (D (1, 0)) s := by
+      have hpair : HasDerivAt (fun r ↦ (r, ψs)) (1, 0) s :=
+        (hasDerivAt_id s).prodMk (hasDerivAt_const s ψs)
+      change HasDerivAt (Function.uncurry ζ ∘ fun r ↦ (r, ψs)) _ s
+      exact hD.comp_hasDerivAt s hpair
+    have h_pde : HasDerivAt (fun r ↦ ζ r ψs) (laplaceDualOp α s γ (ζ s) ψs) s :=
+      hasDerivAt_laplaceTransform_of_forward α s γ ν ζ ψs (hfwd s hs) (hd1 s hs) (hint s hs)
+    exact ⟨D, hD, hD_time.unique h_pde⟩
+  · dsimp only [ζ]
+    rw [hν_zero, integral_dirac]
+    congr 1
+    simp only [dotProduct]
+    exact neg_inj.mpr (Finset.sum_congr rfl fun i _ ↦ mul_comm _ _)
 
 end Characteristics
 

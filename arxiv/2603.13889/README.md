@@ -1,5 +1,7 @@
 # A Note on the Invariants of the $L$-Functions (`arXiv:2603.13889v1`)
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of **Jerzy Kaczorowski and Alberto Perelli**, *A note on the invariants of the $L$-functions*, `arXiv:2603.13889v1` (*Functiones et Approximatio Commentarii Mathematici* **73** (2025), no. 1, 91–96, DOI: `10.7169/facm/240908-15-9`).
 
 ## Mathematical Overview & Scope

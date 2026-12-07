@@ -1,7 +1,7 @@
 module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Yibo Gao, Yulin Peng, Hanlin Xu, "Bounded
-   joins of biclosed sets", arXiv:2609.27253, https://arxiv.org/abs/2609.27253v1. Public domain
+   joins of biclosed sets", arXiv:2609.27253, https://arxiv.org/abs/2609.27253v2. Public domain
    dedication under CC0 1.0 (https://creativecommons.org/publicdomain/zero/1.0/), provided
    without warranties (see https://creativecommons.org/publicdomain/zero/1.0/legalcode).
    Modifications: formalized in Lean 4; no endorsement by the original authors is implied. See
@@ -24,7 +24,7 @@ indexed by `B`, acting on `B →₀ ℝ` via `cs.geometricRepresentation` with p
 `cs.posGeometricRoots` (`Φ⁺`), left root inversions `cs.rootInversions w` (`I(w)`), and right root
 inversions `cs.rightRootInversions w` (`I_R(w)`). Working in full generality under standard Lean
 axioms without any finiteness hypothesis on `B` or `W`, this module establishes the root-selection
-theorem for `arXiv:2609.27253v1`:
+theorem for `arXiv:2609.27253v2`:
 
 1. **Internal dihedral suffix least-carrier length bound
    (`braid_internal_leastCarrier_length_lt`)**: for distinct `s, t : B` with `M s t ≠ 0` and any
@@ -43,7 +43,7 @@ theorem for `arXiv:2609.27253v1`:
 
 ## Source correspondence
 
-`main.tex` (`arXiv:2609.27253v1`):
+`main.tex` (`arXiv:2609.27253v2`):
 
 * Subsection 3.4, Lemma 3.8: `braid_internal_leastCarrier_length_lt`.
 * Subsection 3.4, Proposition 3.9:

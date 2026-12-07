@@ -62,12 +62,12 @@ Projection Tests, Counterexamples and Gaussian Mixtures* (`arXiv:2610.07404`), b
 
 ## Source correspondence
 
-* Section 1.3, Definition 1 (`\\label{eq:projected-cx}`), Remark 2, and `\\label{lem:symmetric-cx}`:
+* Section 1.3, Definition 1 (Eq. (2)), Remark 2, and Lemma 3:
   `ProjectedConvexOrder`, `ProjectedConvexOrderRV`, `projectedConvexOrderRV_iff_sphere`,
   `projectedConvexOrderRV_iff_sphere_stopLoss`, `ConvexOrderRV.projectedConvexOrderRV`,
   `projectedConvexOrderRV_iff_convexOrderRV_of_finrank_le_one`,
   `convexOrderRV_iff_increasingConvexOrderRV_abs`.
-* Section 1.3, radial linear images, Remark 3, and `\\eqref{eq:gaussian-covariance}`:
+* Section 1.3, radial linear images, Remark 3, and Eq. (3):
   `IsRadialMeasure`, `IsRadialRV`, `IsRadialRV.convexOrderRV_of_mul_transpose_le`,
   `IsRadialRV.integral_abs_inner_toEuclideanLin`, `IsRadialRV.tfae_convexOrderRV_toEuclideanLin`,
   `convexOrderRV_multivariateGaussian_iff_le`, `projectedConvexOrderRV_multivariateGaussian_iff_le`,
@@ -307,31 +307,46 @@ theorem projectedConvexOrderRV_iff_sphere {Ω₁ Ω₂ E : Type*}
     rwa [heqX, heqY] at hscale
 
 /-- **Stop-loss unit-sphere characterization of `ProjectedConvexOrderRV`** (Remark 2): for `L¹`
-random vectors `X` and `Y`, `X ≲_{proj-cx} Y` holds if and only if `𝔼[X] = 𝔼[Y]` and
+random vectors `X` and `Y`, `X ≲_{proj-cx} Y` holds if and only if
 `𝔼[(⟪ξ, X⟫ - t)₊] ≤ 𝔼[(⟪ξ, Y⟫ - t)₊]` for all `ξ ∈ S^{d-1}` and `t : ℝ`. -/
 theorem projectedConvexOrderRV_iff_sphere_stopLoss {Ω₁ Ω₂ E : Type*}
     [MeasurableSpace Ω₁] [MeasurableSpace Ω₂]
-    [NormedAddCommGroup E] [InnerProductSpace ℝ E] [FiniteDimensional ℝ E]
+    [NormedAddCommGroup E] [InnerProductSpace ℝ E]
     {ℙ₁ : Measure Ω₁} [IsProbabilityMeasure ℙ₁] {X : Ω₁ → E} (hX : Integrable X ℙ₁)
     {ℙ₂ : Measure Ω₂} [IsProbabilityMeasure ℙ₂] {Y : Ω₂ → E} (hY : Integrable Y ℙ₂) :
     ProjectedConvexOrderRV ℙ₁ X ℙ₂ Y ↔
-      (∫ ω, X ω ∂ℙ₁ = ∫ ω, Y ω ∂ℙ₂) ∧
-        ∀ ξ ∈ Metric.sphere (0 : E) 1, ∀ t : ℝ,
-          ∫ ω, max (⟪ξ, X ω⟫ - t) 0 ∂ℙ₁ ≤ ∫ ω, max (⟪ξ, Y ω⟫ - t) 0 ∂ℙ₂ := by
-  refine ⟨fun h ↦ ⟨h.integral_eq, fun ξ _ t ↦ ?_⟩, fun ⟨hmean, hcall⟩ ↦ ?_⟩
+      ∀ ξ ∈ Metric.sphere (0 : E) 1, ∀ t : ℝ,
+        ∫ ω, max (⟪ξ, X ω⟫ - t) 0 ∂ℙ₁ ≤ ∫ ω, max (⟪ξ, Y ω⟫ - t) 0 ∂ℙ₂ := by
+  refine ⟨fun h ξ _ t ↦ ?_, fun hcall ↦ ?_⟩
   · have hξX : Integrable (fun ω ↦ ⟪ξ, X ω⟫) ℙ₁ := (innerSL ℝ ξ).integrable_comp hX
     have hξY : Integrable (fun ω ↦ ⟪ξ, Y ω⟫) ℙ₂ := (innerSL ℝ ξ).integrable_comp hY
-    have h12 := (tfae_convexOrderRV_real hξX hξY).out 1 2
-    exact (h12.mp (h.convexOrderRV_inner ξ)).2 t
+    have hicx := (convexOrderRV_iff_increasingConvexOrderRV_and_integral_eq.mp
+      (h.convexOrderRV_inner ξ)).1
+    exact (increasingConvexOrderRV_iff_stopLoss hξX hξY).mp hicx t
   · rw [projectedConvexOrderRV_iff_sphere hX hY]
     intro ξ hξ
     have hξX : Integrable (fun ω ↦ ⟪ξ, X ω⟫) ℙ₁ := (innerSL ℝ ξ).integrable_comp hX
     have hξY : Integrable (fun ω ↦ ⟪ξ, Y ω⟫) ℙ₂ := (innerSL ℝ ξ).integrable_comp hY
-    have h12 := (tfae_convexOrderRV_real hξX hξY).out 1 2
-    refine h12.mpr ⟨?_, hcall ξ hξ⟩
-    have h1 : ∫ ω, ⟪ξ, X ω⟫ ∂ℙ₁ = ⟪ξ, ∫ ω, X ω ∂ℙ₁⟫ := (innerSL ℝ ξ).integral_comp_comm hX
-    have h2 : ∫ ω, ⟪ξ, Y ω⟫ ∂ℙ₂ = ⟪ξ, ∫ ω, Y ω ∂ℙ₂⟫ := (innerSL ℝ ξ).integral_comp_comm hY
-    rw [h1, h2, hmean]
+    have h_icx : IncreasingConvexOrderRV ℙ₁ (fun ω ↦ ⟪ξ, X ω⟫) ℙ₂ (fun ω ↦ ⟪ξ, Y ω⟫) :=
+      (increasingConvexOrderRV_iff_stopLoss hξX hξY).mpr (hcall ξ hξ)
+    have hneg_ξ : -ξ ∈ Metric.sphere (0 : E) 1 := by
+      simpa [Metric.mem_sphere, dist_zero_right] using hξ
+    have h_icx_neg : IncreasingConvexOrderRV ℙ₁ (fun ω ↦ -⟪ξ, X ω⟫) ℙ₂ (fun ω ↦ -⟪ξ, Y ω⟫) := by
+      refine (increasingConvexOrderRV_iff_stopLoss hξX.neg hξY.neg).mpr fun t ↦ ?_
+      simpa [inner_neg_left] using hcall (-ξ) hneg_ξ t
+    have hmean_le : ∫ ω, ⟪ξ, X ω⟫ ∂ℙ₁ ≤ ∫ ω, ⟪ξ, Y ω⟫ ∂ℙ₂ := by
+      have h1 := h_icx.extendedExpectation_le monotone_id (convexOn_id convex_univ)
+      dsimp only [id_eq] at h1
+      rwa [extendedExpectation_eq_coe_integral hξX, extendedExpectation_eq_coe_integral hξY,
+        EReal.coe_le_coe_iff] at h1
+    have hmean_ge : ∫ ω, ⟪ξ, Y ω⟫ ∂ℙ₂ ≤ ∫ ω, ⟪ξ, X ω⟫ ∂ℙ₁ := by
+      have h1 := h_icx_neg.extendedExpectation_le monotone_id (convexOn_id convex_univ)
+      dsimp only [id_eq] at h1
+      rwa [extendedExpectation_eq_coe_integral (f := fun ω ↦ -⟪ξ, X ω⟫) hξX.neg,
+        extendedExpectation_eq_coe_integral (f := fun ω ↦ -⟪ξ, Y ω⟫) hξY.neg,
+        integral_neg, integral_neg, EReal.coe_le_coe_iff, neg_le_neg_iff] at h1
+    exact convexOrderRV_iff_increasingConvexOrderRV_and_integral_eq.mpr
+      ⟨h_icx, le_antisymm hmean_le hmean_ge⟩
 
 /-- **Absolute-deviation unit-sphere characterization of `ProjectedConvexOrderRV`**: for `L¹`
 random vectors `X` and `Y`, `X ≲_{proj-cx} Y` holds if and only if
@@ -461,7 +476,7 @@ private lemma integrable_comp_lipschitz {Ω E : Type*} [MeasurableSpace Ω]
     _ ≤ ‖φ 0‖ + ‖φ (Z ω) - φ 0‖ := norm_add_le _ _
     _ ≤ ‖φ 0‖ + (K : ℝ) * ‖Z ω‖ := add_le_add_right hd _
 
-/-- **Convex order for symmetric real random variables** (`\label{lem:symmetric-cx}`): for
+/-- **Convex order for symmetric real random variables** (Lemma 3): for
 real-valued `L¹` random variables `Ξ` and `Υ` with symmetric distributions, `Ξ ≲_cx Υ` holds if and
 only if `|Ξ| ≲_icx |Υ|`. -/
 theorem convexOrderRV_iff_increasingConvexOrderRV_abs {Ω₁ Ω₂ : Type*}
@@ -1103,7 +1118,7 @@ theorem IsRadialRV.tfae_convexOrderRV_toEuclideanLin {Ω ι κ : Type*}
   tfae_finish
 
 /-- **Covariance comparison for centred multivariate Gaussian random vectors**
-(`\eqref{eq:gaussian-covariance}`): for positive-semidefinite matrices `M₁, M₂ : Matrix ι ι ℝ` and
+(Eq. (3)): for positive-semidefinite matrices `M₁, M₂ : Matrix ι ι ℝ` and
 random vectors `X ~ N(0, M₁)` and `Y ~ N(0, M₂)`, the following are equivalent:
 1. `ConvexOrderRV ℙ₁ X ℙ₂ Y` (`X ≲_cx Y`);
 2. `ProjectedConvexOrderRV ℙ₁ X ℙ₂ Y` (`X ≲_{proj-cx} Y`);

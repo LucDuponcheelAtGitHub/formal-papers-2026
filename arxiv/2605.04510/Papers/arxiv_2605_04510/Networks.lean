@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Leonard Boussioux, Alexandre Jacquillat,
    Ryne Reger, Jacob Wachspress, "Predictive and Prescriptive AI toward Optimizing Wildfire
-   Suppression", arXiv:2605.04510 (v1), https://arxiv.org/abs/2605.04510v1. Original paper copyright
+   Suppression", arXiv:2605.04510 (v2), https://arxiv.org/abs/2605.04510v2. Original paper copyright
    (c) 2026 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -64,7 +64,7 @@ and deterministic wildfire dynamics:
 
 Corresponds to Section 4.1–4.2 and Appendix A.4 (`Lemma EC.1` via
 `crewAssign_and_sum_mem_zero_one`, `Lemma EC.2` via `fireDemand_mem_Icc_maxArcReq`) of
-`main.tex` (`arXiv:2605.04510v1`), proved under standard Lean axioms. Remark 1 and
+`main.tex` (`arXiv:2605.04510v2`), proved under standard Lean axioms. Remark 1 and
 Appendix A.2 are formalized in `MultiRestEquivalence.lean`.
 
 ## Formalization notes

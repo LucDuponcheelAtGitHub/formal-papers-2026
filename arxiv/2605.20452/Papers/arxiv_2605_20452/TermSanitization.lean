@@ -32,7 +32,7 @@ bound variables and optionally instantiating base type variables with $\mathbb{B
 
 ## Source correspondence
 
-- `ATrans.tex` (`arXiv:2605.20452v1`, Section 3.1,
+- `ATrans.tex` (`arXiv:2605.20452v3`, Section 3.1,
   `prop:casesUndecidable`, lines 695--703).
 
 ## Formalization Notes

@@ -2,8 +2,8 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Mingen Pan, "Strict Optimality of Frequency
-   and Distribution Estimation Under Local Differential Privacy", arXiv:2603.11523 (v1),
-   https://arxiv.org/abs/2603.11523v1. Original paper copyright (c) 2026 the author(s), licensed
+   and Distribution Estimation Under Local Differential Privacy", arXiv:2603.11523 (v2),
+   https://arxiv.org/abs/2603.11523v2. Original paper copyright (c) 2026 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
    statements and proofs translated and formalized in Lean 4; no endorsement by the original
@@ -24,11 +24,11 @@ import Mathlib.Tactic.Positivity
 import Mathlib.Tactic.Ring
 
 /-!
-# Communication Cost, Subset Selection, and Weighted Subset Selection (`arXiv:2603.11523v1`)
+# Communication Cost, Subset Selection, and Weighted Subset Selection (`arXiv:2603.11523v2`)
 
 This module formalizes Section 4, Section 5.1, Section 5.3, and Appendix C of Mingen Pan,
 *"Strict Optimality of Frequency and Distribution Estimation Under Local Differential Privacy"*
-(`arXiv:2603.11523v1`):
+(`arXiv:2603.11523v2`):
 
 ## Main declarations
 - `subsetSelectionSupport`, `subsetSelectionBaseProb`, `subsetSelectionMatrix`,
@@ -48,7 +48,7 @@ This module formalizes Section 4, Section 5.1, Section 5.3, and Appendix C of Mi
 
 ## Source correspondence
 - `usenix.tex` lines 652–673, 729–752, and 1232–1267
-  (`arXiv:2603.11523v1`).
+  (`arXiv:2603.11523v2`).
 
 ## Formalization Notes
 None.

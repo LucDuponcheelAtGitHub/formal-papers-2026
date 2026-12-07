@@ -60,13 +60,13 @@ All proofs in this module use only standard Lean axioms.
 ## Source correspondence
 
 Formalizes the definitions and scaling properties from Sections 1 and 2 of
-`35-eng.tex` (`arXiv:2603.28235v1`, equations `\label{35-02}`,
-`\label{35-04}`, `\label{35-05}`, `\label{35-06}`, `\label{35-07}`, `\label{35-08}`,
-`\label{35-20}`, `\label{35-03}`, `\label{35-e-5}`, `\label{35-e-2}`, `\label{35-e-3}`).
+`35-eng.tex` (`arXiv:2603.28235v1`, Eqs. (1),
+Eq. (2), Eq. (3), Eq. (4), Eq. (5), Eq. (6),
+Eq. (7), Eq. (9), Eq. (33), Eq. (17), Eq. (18)).
 
 ## Formalization notes
 
-In `35-eng.tex` (`arXiv:2603.28235v1`), equation `\label{35-06}` (line 123) writes the scaling
+In `35-eng.tex` (`arXiv:2603.28235v1`), Eq. (4) (line 123) writes the scaling
 factor for `n ≠ 2` as `Λ^{2 - n}` instead of `Λ^{n - 2}`, and line 181 writes `g_1(r, s, t) =
 (r - t - s) / 2` instead of `(t + s - r) / 4`. Both repaired forms are used here; explicit
 counterexamples are recorded in `README.md#formalization-notes`.

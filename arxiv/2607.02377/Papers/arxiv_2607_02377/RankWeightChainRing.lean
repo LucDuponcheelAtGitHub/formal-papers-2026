@@ -2,7 +2,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Jianhua Zheng, Yang Xu, Yidan Chen, Haibin
    Kan, Guangyue Han, "Generalized Rank Weight and Extended Generalized Poset Weight Defined For
-   Codes Over Rings: A Galois Connection Approach", arXiv:2607.02377 (v1),
+   Codes Over Rings: A Galois Connection Approach", arXiv:2607.02377 (v4),
    https://arxiv.org/abs/2607.02377. Original paper copyright (c) 2026 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -18,12 +18,12 @@ public import Papers.arxiv_2607_02377.RingPreliminaries
 import Mathlib.Tactic
 
 /-!
-# Generalized Rank Weight Duality and MRD-Type Families Over Chain Rings (`arXiv:2607.02377v1`)
+# Generalized Rank Weight Duality and MRD-Type Families Over Chain Rings (`arXiv:2607.02377v4`)
 
 Formalization of the one-sided left chain ring counterexample to Proposition 4.6, together with
 Subsections 4.2--4.7 of Jianhua Zheng, Yang Xu, Yidan Chen, Haibin Kan, and Guangyue Han,
 *Generalized Rank Weight and Extended Generalized Poset Weight Defined For Codes Over Rings:
-A Galois Connection Approach* (`arXiv:2607.02377v1`), proved under standard Lean axioms.
+A Galois Connection Approach* (`arXiv:2607.02377v4`), proved under standard Lean axioms.
 
 Over a two-sided chain ring $R$ (`Ring.IsChainRing R`), a nondegenerate $(R, R)$-bilinear pairing
 $f : P \times Q \to R$ between finitely generated free modules $P$ (left $R$-module) and $Q$
@@ -93,7 +93,7 @@ hypotheses and conclusions of the duality theory.
 
 ## Formalization Notes
 
-- In Subsection 4.1 (lines 1134--1138), Proposition 4.6 of `arXiv:2607.02377v1` assumes only that
+- In Subsection 4.1 (lines 1134--1138), Proposition 4.6 of `arXiv:2607.02377v4` assumes only that
   $R$ is a left chain ring (`Ring.IsLeftChainRing R`) and $M$ is a finitely generated free left
   $R$-module, claiming both that $\psi(l)$ is attained over free left $R$-submodules $V \le_R M$
   of rank $l$ and that every code $C \le_R M^\Omega$ embeds into a free code $E \le_R M^\Omega$ of

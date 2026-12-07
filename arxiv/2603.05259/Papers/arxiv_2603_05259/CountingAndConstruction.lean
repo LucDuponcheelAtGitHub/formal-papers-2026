@@ -7,8 +7,8 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Garreth Kemp, Sanjaye Ramgoolam,
-   "Gauge-string duality, monomial bases and graph determinants", arXiv:2603.05259 (v1),
-   https://arxiv.org/abs/2603.05259v1. Original paper copyright (c) 2026 the author(s), licensed
+   "Gauge-string duality, monomial bases and graph determinants", arXiv:2603.05259 (v2),
+   https://arxiv.org/abs/2603.05259v2. Original paper copyright (c) 2026 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
    statements and proofs translated and formalized in Lean 4; no endorsement by the original
@@ -29,7 +29,7 @@ import Mathlib.RingTheory.Artinian.Module
 # General Counting Proof, Constructive `L = 1, 2` Bases, and Properties of the Monomial Basis
 
 Formalization of Sections 4, 5, and 7 of Garreth Kemp and Sanjaye Ramgoolam,
-*Gauge-string duality, monomial bases and graph determinants* (`arXiv:2603.05259v1`).
+*Gauge-string duality, monomial bases and graph determinants* (`arXiv:2603.05259v2`).
 
 ## Main declarations
 

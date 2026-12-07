@@ -1,5 +1,7 @@
 # Formalization of `arXiv:2601.07776v1`: *On wall-crossing coordinates in Cerf theory*
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 ## Formalization Notes
 
 Four local sign/normalization/typographical discrepancies in `arXiv:2601.07776v1` (E1: `∂₀` sign in

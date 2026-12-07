@@ -45,8 +45,9 @@ Toulis, and Wang (2026), *Finite-sample Valid Permutation Inference under Multi-
   `prop1BicliqueRate_eq_of_le_obsOdds`: Balanced biclique rate and missingness regimes (i)–(iii).
 * `maxBalancedBicliqueSize`, `le_maxBalancedBicliqueSize_iff`, `chooseMaxBalancedBiclique`,
   `measurable_chooseMaxBalancedBiclique`, `prop1_maxBalancedBicliqueSize_whp`,
-  `tendsto_maxBalancedBicliqueSize_ge_const_one`: Largest balanced biclique size $s_1(G)$,
-  measurable block selector $(I_1(G), J_1(G))$, and divergence in probability.
+  `tendsto_maxBalancedBicliqueSize_ge_const_one`, `tendsto_prop1BicliqueSize_of_eventually_ge`:
+  Largest balanced biclique size $s_1(G)$, measurable block selector $(I_1(G), J_1(G))$, and
+  divergence in probability.
 
 ## Source correspondence
 
@@ -124,13 +125,16 @@ theorem obsOdds_def (ρ : ℝ) : obsOdds ρ = ρ / (1 - ρ) := by rfl
 theorem obsOdds_pos {ρ : ℝ} (h0 : 0 < ρ) (h1 : ρ < 1) : 0 < obsOdds ρ := by
   rw [obsOdds_def]; exact div_pos h0 (sub_pos.mpr h1)
 
-/-- Reciprocal odds identity $1 + 1 / r_{\mathrm{odds}}(\rho) = 1 / \rho$ for $\rho \ne 0$. -/
-theorem one_add_inv_obsOdds {ρ : ℝ} (h0 : ρ ≠ 0) : 1 + (obsOdds ρ)⁻¹ = ρ⁻¹ := by
-  rw [obsOdds_def, inv_div]; field_simp [h0]; ring
+/-- Reciprocal odds identity $1 + 1 / r_{\mathrm{odds}}(\rho) = 1 / \rho$ for $\rho \ne 0, 1$. -/
+theorem one_add_inv_obsOdds {ρ : ℝ} (h0 : ρ ≠ 0) (h1 : ρ ≠ 1) : 1 + (obsOdds ρ)⁻¹ = ρ⁻¹ := by
+  have h1m : 1 - ρ ≠ 0 := sub_ne_zero.mpr (Ne.symm h1)
+  rw [obsOdds_def, inv_div]; field_simp [h0, h1m]; ring
 
-/-- Logarithmic upper bound $\log(1 / \rho) \le 1 / r_{\mathrm{odds}}(\rho)$ for $\rho > 0$. -/
-theorem log_inv_le_inv_obsOdds {ρ : ℝ} (h0 : 0 < ρ) : Real.log (ρ⁻¹) ≤ (obsOdds ρ)⁻¹ := by
-  linarith [Real.log_le_sub_one_of_pos (inv_pos.mpr h0), one_add_inv_obsOdds h0.ne']
+/-- Logarithmic upper bound $\log(1 / \rho) \le 1 / r_{\mathrm{odds}}(\rho)$ for
+$\rho > 0$, $\rho \ne 1$. -/
+theorem log_inv_le_inv_obsOdds {ρ : ℝ} (h0 : 0 < ρ) (h1 : ρ ≠ 1) :
+    Real.log (ρ⁻¹) ≤ (obsOdds ρ)⁻¹ := by
+  linarith [Real.log_le_sub_one_of_pos (inv_pos.mpr h0), one_add_inv_obsOdds h0.ne' h1]
 
 /-- Index finset $\binom{[n]}{s} \times \binom{[n]}{s}$ of all balanced $s \times s$ biclique
 candidates $(S, S')$ in an $n \times n$ bipartite design graph. -/
@@ -141,7 +145,7 @@ theorem bicliqueCandidates_def (n s : ℕ) :
     bicliqueCandidates n s =
       (Finset.univ.powersetCard s) ×ˢ (Finset.univ.powersetCard s) := by rfl
 
-@[simp, grind =]
+@[grind =]
 theorem mem_bicliqueCandidates {n s : ℕ} {P : Finset (Fin n) × Finset (Fin n)} :
     P ∈ bicliqueCandidates n s ↔ #P.1 = s ∧ #P.2 = s := by simp [bicliqueCandidates_def]
 
@@ -195,7 +199,8 @@ theorem bicliqueCount_nonneg (n s : ℕ) (G : Set (Fin n × Fin n)) : 0 ≤ bicl
 @[simp, grind =]
 theorem bicliqueCount_zero (n : ℕ) (G : Set (Fin n × Fin n)) : bicliqueCount n 0 G = 1 := by
   classical
-  have hc : bicliqueCandidates n 0 = {(∅, ∅)} := by ext ⟨S, S'⟩; simp [Finset.card_eq_zero]
+  have hc : bicliqueCandidates n 0 = {(∅, ∅)} := by
+    ext ⟨S, S'⟩; simp [mem_bicliqueCandidates, Finset.card_eq_zero]
   rw [bicliqueCount_def, hc, Finset.sum_singleton, bicliqueEdges_def, Finset.empty_product]
   simp
 
@@ -686,7 +691,7 @@ theorem bicliqueDecayFactor_le_two_mul_rpow {n s : ℕ} {ρ b₀ : ℝ}
       show Real.log ρ * (-(s : ℝ) / 2) = ((s : ℝ) / 2) * Real.log (ρ⁻¹) by rw [Real.log_inv]; ring]
     calc ((s : ℝ) / 2) * Real.log (ρ⁻¹)
         ≤ ((s : ℝ) / 2) * (obsOdds ρ)⁻¹ :=
-          mul_le_mul_of_nonneg_left (log_inv_le_inv_obsOdds hρ0) (by positivity)
+          mul_le_mul_of_nonneg_left (log_inv_le_inv_obsOdds hρ0 hρ1.ne) (by positivity)
       _ ≤ (((2 / 3 - b₀) * obsOdds ρ * Real.log (n : ℝ)) / 2) * (obsOdds ρ)⁻¹ :=
           mul_le_mul_of_nonneg_right (div_le_div_of_nonneg_right hs_odds (by norm_num))
             (inv_nonneg.mpr hodds_pos.le)
@@ -1071,7 +1076,7 @@ private lemma tendsto_bicliqueDecayFactor_const_zero {ρ : ℕ → unitInterval}
   have hinv_odds_le : (obsOdds (ρ n : ℝ))⁻¹ ≤ Real.log (n : ℝ) / 3 := by
     rw [inv_le_iff_one_le_mul₀' hodds_pos]; linarith
   have hinv_ρ_le : (ρ n : ℝ)⁻¹ ≤ 1 + Real.log (n : ℝ) / 3 := by
-    linarith [one_add_inv_obsOdds hρ0.ne']
+    linarith [one_add_inv_obsOdds hρ0.ne' hρ1.ne]
   let α : ℝ := 1 / (2 * (M : ℝ))
   have h1_le_rpow : (1 : ℝ) ≤ (n : ℝ) ^ α :=
     Real.one_le_rpow (Nat.one_le_cast.mpr (by omega)) (by positivity)
@@ -1123,6 +1128,60 @@ theorem tendsto_maxBalancedBicliqueSize_ge_const_one (ρ : ℕ → unitInterval)
     exact tendsto_deltaBar_div_sq_zero_of_decayFactor (fun n ↦ (hρ n).1)
       ((eventually_gt_atTop (2 * M)).mono fun _ h ↦ h)
       (tendsto_bicliqueDecayFactor_const_zero hρ hs1 (Nat.one_le_iff_ne_zero.mpr hM0))
+
+/-- For any sequence $\rho_n \in (0, 1)$ bounded below eventually by $c > 0$ (covering both
+constant $\rho \in (0, 1)$ and diminishing missingness $1 - \rho_n \to 0$ in Scenarios (i)–(iii)),
+`prop1BicliqueSize n (ρ n : ℝ)` diverges to $\infty$. -/
+theorem tendsto_prop1BicliqueSize_of_eventually_ge (ρ : ℕ → unitInterval)
+    (hρ : ∀ n, 0 < (ρ n : ℝ) ∧ (ρ n : ℝ) < 1) {c : ℝ} (hc : 0 < c)
+    (hρ_ge : ∀ᶠ n in atTop, c ≤ (ρ n : ℝ)) :
+    Tendsto (fun n ↦ prop1BicliqueSize n (ρ n : ℝ)) atTop atTop := by
+  let c₀ := min c (1 / 2)
+  have hc₀_pos : 0 < c₀ := lt_min hc (by norm_num)
+  have hc₀_lt : c₀ < 1 := (min_le_right c (1 / 2)).trans_lt (by norm_num)
+  have h1c₀ : 0 < 1 - c₀ := sub_pos.mpr hc₀_lt
+  have hmin : Tendsto (fun n : ℕ ↦
+      min ((1 / 3 : ℝ) * (c / (1 - c₀)) * Real.log (n : ℝ))
+        ((n : ℝ) ^ (1 / 3 : ℝ) / Real.log (n : ℝ))) atTop atTop := by
+    have hlog : Tendsto (fun n : ℕ ↦
+        (1 / 3 : ℝ) * (c / (1 - c₀)) * Real.log (n : ℝ)) atTop atTop :=
+      ((Real.tendsto_log_atTop.comp tendsto_natCast_atTop_atTop).const_mul_atTop (by positivity))
+    have hrpow_ratio : Tendsto (fun n : ℕ ↦ (n : ℝ) ^ (1 / 3 : ℝ) / Real.log (n : ℝ))
+        atTop atTop := by
+      have hlim : Tendsto (fun n : ℕ ↦ (1 / 6 : ℝ) * (n : ℝ) ^ (1 / 6 : ℝ)) atTop atTop :=
+        ((tendsto_rpow_atTop (by norm_num : (0 : ℝ) < 1 / 6)).comp
+          tendsto_natCast_atTop_atTop).const_mul_atTop (by norm_num)
+      refine tendsto_atTop_mono' atTop ?_ hlim
+      filter_upwards [eventually_gt_atTop 1] with n hn1
+      have hn_pos : 0 < (n : ℝ) := Nat.cast_pos.mpr (zero_lt_one.trans hn1)
+      have hlog_pos : 0 < Real.log (n : ℝ) := Real.log_pos (Nat.one_lt_cast.mpr hn1)
+      have hlog_le : Real.log (n : ℝ) ≤ 6 * (n : ℝ) ^ (1 / 6 : ℝ) := by
+        simpa using log_le_inv_mul_rpow hn_pos (by norm_num : (0 : ℝ) < 1 / 6)
+      rw [le_div_iff₀ hlog_pos]
+      calc (1 / 6 : ℝ) * (n : ℝ) ^ (1 / 6 : ℝ) * Real.log (n : ℝ)
+          ≤ (1 / 6 : ℝ) * (n : ℝ) ^ (1 / 6 : ℝ) * (6 * (n : ℝ) ^ (1 / 6 : ℝ)) := by gcongr
+        _ = (n : ℝ) ^ (1 / 3 : ℝ) := by
+            rw [show (1 / 6 : ℝ) * (n : ℝ) ^ (1 / 6 : ℝ) * (6 * (n : ℝ) ^ (1 / 6 : ℝ)) =
+                (n : ℝ) ^ (1 / 6 : ℝ) * (n : ℝ) ^ (1 / 6 : ℝ) by ring,
+              ← Real.rpow_add hn_pos]
+            norm_num
+    refine tendsto_atTop.mpr fun B ↦ ?_
+    filter_upwards [hlog.eventually_ge_atTop B, hrpow_ratio.eventually_ge_atTop B] with n h1 h2
+    exact le_min h1 h2
+  have hc₀_le : c₀ ≤ c := min_le_left c (1 / 2)
+  have hrate : Tendsto (fun n ↦ prop1BicliqueRate n (ρ n : ℝ)) atTop atTop := by
+    refine tendsto_atTop_mono' atTop ?_ hmin
+    filter_upwards [eventually_ge_atTop 1, hρ_ge] with n hn1 hcn
+    have hlog_nn : 0 ≤ Real.log (n : ℝ) := Real.log_nonneg (Nat.one_le_cast.mpr hn1)
+    have hρ1 : (ρ n : ℝ) < 1 := (hρ n).2
+    have hodds_ge : c / (1 - c₀) ≤ obsOdds (ρ n : ℝ) := by
+      rw [obsOdds_def]
+      exact div_le_div₀ (hc.le.trans hcn) hcn (sub_pos.mpr hρ1) (by linarith)
+    rw [prop1BicliqueRate_def]
+    exact min_le_min (mul_le_mul_of_nonneg_right
+      (mul_le_mul_of_nonneg_left hodds_ge (by positivity)) hlog_nn) le_rfl
+  simp_rw [prop1BicliqueSize_def]
+  exact tendsto_nat_floor_atTop.comp hrate
 
 end MaxBalancedBiclique
 

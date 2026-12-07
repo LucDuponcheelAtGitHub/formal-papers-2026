@@ -73,15 +73,15 @@ average block nonlinear Kaczmarz method with adaptive momentum:
 ## Source correspondence
 
 - `ex_article.tex` (`arXiv:2603.26381v1`):
-  - Lemma `\label{le:mvs}`:
+  - `Lemma 3.4` (`ex_article.tex:492–496`):
     `NonlinearKaczmarz.sq_minPosSingularValue_mul_norm_sq_le_transpose_and_le_opNorm_sq`,
     `NonlinearKaczmarz.sq_minPosSingularValue_mul_norm_sq_le_and_le_opNorm_sq`.
-  - Section 2.2 (`\label{eq:optimal goal}`, `\label{eq:cond}`, `\label{eq:origin sol}`,
-    `\label{eq:simple approx sol}`, `\label{eq:cond sol}`, `\label{eq cond sol sol}`):
+  - Section 2.2 (`Eqs. (2.3)–(2.5), (2.7), (2.11)–(2.12)`,
+    `ex_article.tex:217–256, 314–326`):
     `NonlinearKaczmarz.gramDet`, `NonlinearKaczmarz.optStepAlpha`, `NonlinearKaczmarz.optStepBeta`,
     `NonlinearKaczmarz.isLeast_norm_sq_affine_two`, `NonlinearKaczmarz.inner_optStep_diff_eq_zero`,
     `NonlinearKaczmarz.isLeast_norm_sq_affine_one`.
-  - Section 3 (`\label{le:estimate1}` angle identities):
+  - Section 3 (`Lemma 3.8` angle identities, `ex_article.tex:547, 580–600`):
     `NonlinearKaczmarz.vecAngle`, `NonlinearKaczmarz.cos_vecAngle`,
     `NonlinearKaczmarz.sin_sq_vecAngle`, `NonlinearKaczmarz.one_sub_two_mul_add_cot_sq_div_sin_sq`,
     `NonlinearKaczmarz.div_one_sub_two_mul_le_of_le`.

@@ -2,7 +2,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Jun Sur Richard Park, Auroni Huque Hashim,
    Siu Wun Cheung, Youngsoo Choi, Yeonjong Shin, "WGFINNs: Weak formulation-based GENERIC
-   formalism informed neural networks", arXiv:2604.02601 (v1), https://arxiv.org/abs/2604.02601.
+   formalism informed neural networks", arXiv:2604.02601 (v2), https://arxiv.org/abs/2604.02601.
    Original paper copyright (c) 2026 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -32,7 +32,7 @@ import Mathlib.Analysis.ODE.ExistUnique
 
 Formalizes the ODE problem setup, noise-free one-step ODE uniqueness, continuous and discrete weak
 formulations, piecewise polynomial test functions, State-RBA, and relative $\ell_2$ test error from
-Sections 2, 3, and 5 of arXiv:2604.02601v1 under standard Lean axioms.
+Sections 2, 3, and 5 of arXiv:2604.02601v2 under standard Lean axioms.
 
 ## Main declarations
 

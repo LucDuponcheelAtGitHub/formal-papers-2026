@@ -24,7 +24,7 @@ expressing the moment-inequality ingredients `(M_1, M_2, 2^{|G|} - B)` in terms 
 double-forbiddance sums `forbProdSum`, `forbQuotSum`, `forbPPSum`, and
 `forbQQSum`, formulating the `(u, v)` polynomial criterion `uvCriterionPoly`, deriving
 explicit quantitative ratio-threshold criteria for both product and quotient dominance, and proving
-the sequential `o(1)` asymptotic dominance criteria `\label{thm:mptqresult}`.
+the sequential `o(1)` asymptotic dominance criteria (Theorem 1.5).
 
 ## Main declarations
 
@@ -59,25 +59,25 @@ the sequential `o(1)` asymptotic dominance criteria `\label{thm:mptqresult}`.
 ## Source correspondence
 
 `main.tex` (`arXiv:2610.12912v1`):
-- Section 1.2:
+- Section 1.2 (Theorem 1.5):
   `isProductDominant_eventually_of_isLittleO`,
   `isQuotientDominant_eventually_of_isLittleO`, `mptq_asymptotic_criteria`.
 - Section 5:
-  - `\label{lem:PQPPQQ}` (`\label{eq:M1_in_terms}`–`\label{eq:B_in_terms}`):
+  - Lemma 5.1 (Equations (5.4)–(5.6)):
     `momentSum_one_cast_eq`, `momentSum_two_cast_le`,
     `two_pow_sub_balancedCount_le`.
-  - `\label{lem:uv_criterion}`:
+  - Lemma 5.2:
     `uvCriterionPoly`, `uvCriterionPoly_pos_iff_mul`,
     `uvCriterionPoly_strictAntiOn_left`, `uvCriterionPoly_strictAntiOn_right`,
     `uvCriterionPoly_antitone`, `uvCriterionPoly_pos_of_six_mul_add_two_mul_lt_one`,
     `isProductDominant_of_forbSums_mul`, `isQuotientDominant_of_forbSums_mul`,
     `isProductDominant_of_uvCriterion`, `isQuotientDominant_of_uvCriterion`,
     `uvCriterion_dominance`.
-  - `\label{eq:Q_explicit}`, `\label{eq:sqrt3_le_N}`:
+  - Equations (5.17) and (5.25):
     `forbQuotSum_explicit_bounds`, `forbProdSum_explicit_bounds`,
     `forbPPSum_add_forbQQSum_le`, `tendsto_pow_three_mul_div_sqrt_three`,
     `rpow_sqrt_three_squareCentral_div_center_le_card`.
-  - `\label{eq:case1_u}`–`\label{eq:case2_v}`:
+  - Equations (5.21)–(5.29):
     `isProductDominant_of_ratio_threshold`, `isQuotientDominant_of_ratio_threshold`.
 
 ## Formalization Notes
@@ -85,7 +85,7 @@ the sequential `o(1)` asymptotic dominance criteria `\label{thm:mptqresult}`.
 None.
 -/
 
-@[expose] public section
+public section
 
 
 namespace Papers.arxiv_2610_12912
@@ -113,7 +113,7 @@ section ForbiddanceSums
 variable (G : Type*) [Group G] [Fintype G]
 
 /-- The single-product forbiddance sum `P(G) := ∑ g : G, i(F_P(g))` over a finite group `G`. -/
-noncomputable def forbProdSum : ℝ :=
+@[expose] noncomputable def forbProdSum : ℝ :=
   ∑ g : G, ((forbProdDigraph G g).merrifieldSimmonsIndex : ℝ)
 
 /-- Definitional unfolding of `forbProdSum`. -/
@@ -131,7 +131,7 @@ theorem forbProdSum_pos : 0 < forbProdSum G :=
     ⟨1, Finset.mem_univ 1⟩
 
 /-- The single-quotient forbiddance sum `Q(G) := ∑ g : G, i(F_Q(g))` over a finite group `G`. -/
-noncomputable def forbQuotSum : ℝ :=
+@[expose] noncomputable def forbQuotSum : ℝ :=
   ∑ g : G, ((forbQuotDigraph G g).merrifieldSimmonsIndex : ℝ)
 
 /-- Definitional unfolding of `forbQuotSum`. -/
@@ -149,7 +149,7 @@ theorem forbQuotSum_pos : 0 < forbQuotSum G :=
     ⟨1, Finset.mem_univ 1⟩
 
 /-- The off-diagonal double-product forbiddance sum `PP(G) := ∑ g ≠ h, i(F_{PP}(g, h))`. -/
-noncomputable def forbPPSum : ℝ :=
+@[expose] noncomputable def forbPPSum : ℝ :=
   ∑ p ∈ (Finset.univ : Finset G).offDiag,
     ((forbPPDigraph G p.1 p.2).merrifieldSimmonsIndex : ℝ)
 
@@ -164,7 +164,7 @@ theorem forbPPSum_nonneg : 0 ≤ forbPPSum G :=
   Finset.sum_nonneg fun _ _ ↦ Nat.cast_nonneg _
 
 /-- The off-diagonal double-quotient forbiddance sum `QQ(G) := ∑ g ≠ h, i(F_{QQ}(g, h))`. -/
-noncomputable def forbQQSum : ℝ :=
+@[expose] noncomputable def forbQQSum : ℝ :=
   ∑ p ∈ (Finset.univ : Finset G).offDiag,
     ((forbQQDigraph G p.1 p.2).merrifieldSimmonsIndex : ℝ)
 
@@ -181,7 +181,7 @@ theorem forbQQSum_nonneg : 0 ≤ forbQQSum G :=
 end ForbiddanceSums
 
 /-- The quadratic dominance criterion polynomial `f(u, v) := u ^ 2 - 6 * u + 1 - v * (1 + u)`. -/
-def uvCriterionPoly (u v : ℝ) : ℝ := u ^ 2 - 6 * u + 1 - v * (1 + u)
+@[expose] def uvCriterionPoly (u v : ℝ) : ℝ := u ^ 2 - 6 * u + 1 - v * (1 + u)
 
 /-- Definitional unfolding of `uvCriterionPoly`. -/
 lemma uvCriterionPoly_def (u v : ℝ) :

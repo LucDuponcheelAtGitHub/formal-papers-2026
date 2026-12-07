@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
 Adapted (AI-generated Lean 4 formalization) from: Yuerong Bian, Xu Xu,
 "Combinatorial Yamabe flow on infinitely triangulated hyperbolic surfaces",
-arXiv:2607.25691 (v1), https://arxiv.org/abs/2607.25691v1. Original paper copyright (c) 2026
+arXiv:2607.25691 (v2), https://arxiv.org/abs/2607.25691v2. Original paper copyright (c) 2026
 Yuerong Bian, Xu Xu, licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/),
 provided without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
 Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
@@ -16,7 +16,7 @@ public import Papers.arxiv_2607_25691.Defs
 
 Establishes the single-triangle uniform hyperbolic angle perturbation lemma (`\label{lem: zl}`,
 Appendix), persistence of uniform nondegeneracy on triangulated surfaces, and uniform angle,
-tangent, and weighted cotangent bounds for curvature variations (`arXiv:2607.25691v1`).
+tangent, and weighted cotangent bounds for curvature variations (`arXiv:2607.25691v2`).
 
 ## Main declarations
 
@@ -51,7 +51,7 @@ tangent, and weighted cotangent bounds for curvature variations (`arXiv:2607.256
 ## Source correspondence
 
 Corresponds to Yuerong Bian and Xu Xu, *Combinatorial Yamabe flow on infinitely triangulated
-hyperbolic surfaces*, `arXiv:2607.25691v1`:
+hyperbolic surfaces*, `arXiv:2607.25691v2`:
 - Section 3 and Appendix: hyperbolic second law of cosines,
   half-length $\sinh^2$ upper and ratio bounds, four-term cosine perturbation estimate,
   continuity-based persistence of strict triangle inequalities, and uniform angle perturbation.

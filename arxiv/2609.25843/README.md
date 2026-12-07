@@ -1,5 +1,7 @@
 # The Unique Limit Subvariety of the Max-Plus Variety and Finite Basis Properties
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of Xiaolei Shao and Mengya Yue, *The unique limit subvariety of the max-plus
 variety and finite basis properties* (`arXiv:2609.25843`, compiled TeX source
 `SY.tex`, lines 1–1123).
@@ -19,7 +21,7 @@ lines 1–1123) were verified and formalized faithfully under standard Lean axio
 - **Title**: *The unique limit subvariety of the max-plus variety and finite basis properties*
 - **Author(s)**: Xiaolei Shao, Mengya Yue
 - **Copyright**: Copyright © 2026 Xiaolei Shao, Mengya Yue (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2609.25843 (`arXiv:2609.25843`); arXiv math.GR (2026)
+- **Source**: https://arxiv.org/abs/2609.25843 (`arXiv:2609.25843v1`); arXiv math.GR (2026)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` is an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.

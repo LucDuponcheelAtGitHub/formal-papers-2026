@@ -1,15 +1,17 @@
 # The Interval $[\mathsf{V}(S_7),\mathsf{V}(B_2^1)]$ of Semiring Varieties Has the Cardinality of the Continuum
 
-Formalization in Lean 4 of Zidong Gao, Miaomiao Ren, and Mengya Yue, *The Interval $[\mathsf{V}(S_7),\mathsf{V}(B_2^1)]$ of Semiring Varieties Has the Cardinality of the Continuum* (`arXiv:2601.07116`).
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
+Formalization in Lean 4 of Zidong Gao, Miaomiao Ren, and Mengya Yue, *The Interval $[\mathsf{V}(S_7),\mathsf{V}(B_2^1)]$ of Semiring Varieties Has the Cardinality of the Continuum* (`arXiv:2601.07116v1`).
 
 ## Formalization Notes
 
-In `GRY.tex` (`arXiv:2601.07116`), the main theorems (Theorem 1.1, Theorem 1.2, Theorem 3.3), Corollary 3.4 (for $M(abacdc)$), Proposition 3.5, Corollary 3.6, Lemma 3.1, Lemma 3.2, Lemma 2.1, and Proposition 2.2 hold exactly as stated. Two intermediate proof steps in Proposition 1.3 (`GRY.tex:316-361`) require minor refinements:
+In `GRY.tex` (`arXiv:2601.07116v1`), the main theorems (Theorem 1.1, Theorem 1.2, Theorem 3.3), Corollary 3.4 (for $M(abacdc)$), Proposition 3.5, Corollary 3.6, Lemma 3.1, Lemma 3.2, Lemma 2.1, and Proposition 2.2 hold exactly as stated. Two issues in Proposition 1.3 (`GRY.tex:316-361`) require formalization repairs:
 
-1. **Order embedding vs. lattice embedding (`GRY.tex:320, 343-350`)**:
-   - *Source text*: Proposition 1.3(a) refers to a lattice embedding $\mathcal{P}(I) \hookrightarrow \mathcal{L}(\mathcal{V})$, and the proof defines $\varphi(M) = \mathsf{V}(\{A_m \mid m \in M\})$ and deduces from $M \subseteq N \iff \varphi(M) \subseteq \varphi(N)$ that $\varphi$ is a lattice embedding.
-   - *Formalization note*: An arbitrary order embedding between lattices need not preserve joins or meets. Here, the specific join-generated map `subvarietyMapOfFamily` ($\varphi(M) = \mathsf{V}(\{A_m \mid m \in M\})$) preserves arbitrary joins (`subvarietyMapOfFamily_sSup`), whereas it need not preserve binary meets ($\varphi(M \cap N)$ can be strictly smaller than $\varphi(M) \wedge \varphi(N)$).
-   - *Counterexample & repair*: `semantics_varphi_not_meet_preserving` (`Papers/arxiv_2601_07116/Errata.lean`) refutes meet-preservation of the proof's map $\varphi$ by constructing an explicit countably infinite separated family of semigroups ($A_0$ the three-element left-zero-with-zero semigroup on `Option Bool` (`leftZeroZeroSemigroup`), $A_1$ the three-element right-zero-with-zero semigroup on `Option Bool` (`rightZeroZeroSemigroup`), and $A_{n+2} = S(\mathbf{w}_{n+1})$) for which $\varphi(\{0, 2\} \cap \{1, 2\}) < \varphi(\{0, 2\}) \wedge \varphi(\{1, 2\})$, witnessed by the two-element semilattice `Bool` (`semilatticeBoolSemigroup`). `semantics_orderEmbedding_iff` (`Papers/arxiv_2601_07116/SubvarietyLattice.lean`) states the exact order-embedding equivalence $\mathcal{P}(I) \hookrightarrow_o \mathcal{L}(\mathcal{V})$.
+1. **Order embedding vs. lattice embedding (`GRY.tex:316-325, 343-350`)**:
+   - *Source text*: Proposition 1.3(a) asserts that condition (b) (existence of a separated family $(A_i, \sigma_i)_{i \in I}$ in $\mathcal{V}$) implies (a) (that the lattice $\mathcal{P}(I)$ embeds into the subvariety lattice $\mathcal{L}(\mathcal{V})$), and the proof defines $\varphi(M) = \mathsf{V}(\{A_m \mid m \in M\})$ and deduces from $M \subseteq N \iff \varphi(M) \subseteq \varphi(N)$ that $\varphi$ is a lattice embedding.
+   - *Formalization note & counterexample*: An arbitrary order embedding between lattices preserves neither binary joins nor binary meets in general. Here, the specific map `subvarietyMapOfFamily` ($\varphi(M) = \mathsf{V}(\{A_m \mid m \in M\})$) preserves arbitrary joins (`subvarietyMapOfFamily_sSup`), yet fails to preserve binary meets (`semantics_varphi_not_meet_preserving` in `Papers/arxiv_2601_07116/Errata.lean`, using an explicit separated family of semigroups with `leftZeroZeroSemigroup`, `rightZeroZeroSemigroup`, $S(\mathbf{w}_{n+1})$, and the two-element semilattice `Bool`). Moreover, the existential lattice-embedding implication $(b) \Rightarrow (a)$ of Proposition 1.3(a) itself is **false**, even over countable algebraic languages (`semantics_latticeEmbedding_false` in `Papers/arxiv_2601_07116/Errata.lean`, proved via `FreeLatticeIdeal.lean`, `PActVertices.lean`, `PActIdealRealization.lean`, `NMonoidCong.lean`, and `LatticeEmbeddingCounterexample.lean`): the variety `vN` of pointed left `NMonoid`-acts in the countable algebraic language `actLang` admits a countably infinite separated family `(aN, sigmaN)` (`exists_separated_family_V_N`), yet no injective map $\psi \colon \mathcal{P}(\mathbb{N}) \to \mathcal{L}(\mathcal{V}_N)$ preserves both binary joins ($\cup \mapsto \text{join}$) and binary meets ($\cap \mapsto \text{meet}$) (`no_latticeEmbedding_V_N`). Specifically, `nCong_trichotomy` classifies every congruence on `NMonoid` as `⊤`, `nablaA`, or `thetaCong I` for an ideal $I$ of the free lattice $\mathrm{FL}(P)$ generated by the poset $P = \{a_n, b_n \mid n \in \mathbb{N}\}$ ordered by $a_i \le b_j \iff i \neq j$, and $\mathcal{P}(\mathrm{Fin}\; 4)$ admits no injective proper-subset lattice homomorphism into `IdealFL` (`no_bool4_proper_latticeHom_idealFL`).
+   - *Sharp repair*: Every cardinality conclusion of Proposition 1.3 (`card_subvariety_eq_continuum_of_family`, `card_varietyInterval_eq_continuum_of_family`) and all main theorems require only that $\mathcal{P}(I)$ **order-embeds** into $\mathcal{L}(\mathcal{V})$, which holds equivalently as formalized by `semantics_orderEmbedding_iff` (`Papers/arxiv_2601_07116/SubvarietyLattice.lean`).
 
 2. **Empty-set image $\varphi(\emptyset)$ in subvariety intervals (`GRY.tex:357-360`)**:
    - *Source text*: In the final paragraph of the proof of Proposition 1.3, when $\mathcal{W} \subseteq \mathsf{V}(A_i)$ for all $i \in I$, the authors write that the same map $\varphi(M) = \mathsf{V}(\{A_m \mid m \in M\})$ maps $\mathcal{P}(I)$ into the interval $[\mathcal{W}, \mathcal{V}]$.
@@ -21,20 +23,19 @@ In `GRY.tex` (`arXiv:2601.07116`), the main theorems (Theorem 1.1, Theorem 1.2, 
 - **Title**: *The Interval $[\mathsf{V}(S_7),\mathsf{V}(B_2^1)]$ of Semiring Varieties Has the Cardinality of the Continuum*
 - **Author(s)**: Zidong Gao, Miaomiao Ren, Mengya Yue
 - **Copyright**: Copyright © 2026 Zidong Gao, Miaomiao Ren, Mengya Yue (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2601.07116 (`arXiv:2601.07116`); arXiv math.RA (2026)
+- **Source**: https://arxiv.org/abs/2601.07116 (`arXiv:2601.07116v1`); arXiv math.RA (2026)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` are an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
 
 ## Scope
 
-Every definition, construction, lemma, proposition, theorem, corollary, and cited background lemma in the compiled source `GRY.tex` (`arXiv:2601.07116`) is formalized and proved unconditionally under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`), with zero `sorry`s and zero additional axioms. All cited literature lemmas (Burris–Sankappanavar, Lemma 11.8; Shao–Ren, Lemma 1.1; Ren et al., Lemma 5.6 and Example 5.7; Sapir, Lemma 3.3.32; and Dolinka–Gusev–Volkov, Lemma 5.3) are proved from first principles.
+Every definition, construction, lemma, proposition, theorem, corollary, and cited background lemma in the compiled source `GRY.tex` (`arXiv:2601.07116v1`) is formalized and proved unconditionally under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`), with zero `sorry`s and zero additional axioms, together with formal counterexamples refuting the false lattice-embedding claim and auxiliary proof gaps in Proposition 1.3. All cited literature lemmas (Burris–Sankappanavar, Lemma 11.8; Shao–Ren, Lemma 1.1; Ren et al., Lemma 5.6 and Example 5.7; Sapir, Lemma 3.3.32; and Dolinka–Gusev–Volkov, Lemma 5.3) are proved from first principles.
 
 ## Module Architecture
 
 | Module | Role |
 |:--- |:--- |
-| `Papers/arxiv_2601_07116.lean` | Umbrella import re-exporting all 10 modules under `namespace Papers.arxiv_2601_07116` |
 | `Papers/arxiv_2601_07116/Defs.lean` | Subvariety lattices, variety intervals, `2^ℵ₀` upper bound, `S_7`, `B_2^1`, embeddings (`S_7 ↪ B_2^1`, `M_2 ↪ B_2^1`, `M_2 ↪ S_7`), minimal words, isoterms, `u`-free words, `SatisfiesAiZero`, `deleteVars`, Zimin words $\mathbf{z}_n$, and test words $\mathbf{w}_n, \mathbf{w}_n'$ |
 | `Papers/arxiv_2601_07116/SubvarietyLattice.lean` | Order-embedding characterization (Proposition 1.3), join preservation, continuum cardinality of subvariety intervals, flat word semiring isoterm characterizations (Lemma 2.1 and semigroup counterpart), and word-freeness equivalence (Proposition 2.2) |
 | `Papers/arxiv_2601_07116/WWordCombinatorics.lean` | Unique 2-letter subword occurrence in $\mathbf{w}_n$ and $\mathbf{w}_n'$, pairwise freeness of $\{\mathbf{w}_n\}_{n \in \mathbb{N}+}$, satisfaction of $\mathbf{w}_m \approx \mathbf{w}_m'$ in $S_7$, and failure in $S(\mathbf{w}_m)$ |
@@ -44,7 +45,12 @@ Every definition, construction, lemma, proposition, theorem, corollary, and cite
 | `Papers/arxiv_2601_07116/TestWordCriterion.lean` | The six-letter word $xyxztz$ and proof that if $M_2 \in \mathsf{V}(S)$ and $xyxztz$ is an isoterm for a unital ai-semiring $S$, then every $\mathbf{w}_n$ is an isoterm for $S$ (Proposition 3.5) |
 | `Papers/arxiv_2601_07116/ZiminWordsB21.lean` | Minimality of Zimin words $\mathbf{z}_n$ in $B_2^1$, isoterm property of $xyxztz$ in $B_2^1$, and isoterm property of every $\mathbf{w}_n$ in $B_2^1$ (Corollary 3.6) |
 | `Papers/arxiv_2601_07116/MainTheorems.lean` | Lemma 3.1, Lemma 3.2, Theorem 3.3, Corollary 3.4, Theorem 1.1, and Theorem 1.2 |
-| `Papers/arxiv_2601_07116/Errata.lean` | Compiling genuine-carrier counterexamples for the proof discrepancies in Proposition 1.3 and joint non-vacuity verifications |
+| `Papers/arxiv_2601_07116/FreeLatticeIdeal.lean` | Free lattice `FL` on $\{a_n, b_n\}$, normal-form order decision `leLTerm`, ideals `IdealFL`, and `no_bool4_proper_latticeHom_idealFL` |
+| `Papers/arxiv_2601_07116/PActVertices.lean` | Directed act space `AVertex`, partial generators `evalQ`, and ideal congruence `RelX` |
+| `Papers/arxiv_2601_07116/PActIdealRealization.lean` | Exact bijection between closed equivalence relations `IsClosedRel` on `AVertex` and ideals `IdealFL` (`eq_relX_idealOfClosed`) |
+| `Papers/arxiv_2601_07116/NMonoidCong.lean` | Monoid with zero `NMonoid = P_Σ^1 ∪ A ∪ {0}`, countability, congruence lattice `NCong`, and congruence trichotomy `nCong_trichotomy` |
+| `Papers/arxiv_2601_07116/LatticeEmbeddingCounterexample.lean` | Pointed `NMonoid`-act variety `vN`, separated family `(aN, sigmaN)` (`exists_separated_family_V_N`), and refutation of lattice embeddings `Set ℕ → Subvariety vN` (`no_latticeEmbedding_V_N`) |
+| `Papers/arxiv_2601_07116/Errata.lean` | Counterexamples to Proposition 1.3 (`semantics_latticeEmbedding_false`, `semantics_varphi_not_meet_preserving`, `semantics_varphi_empty_not_mem_interval`) and joint non-vacuity (`nonVacuity_S7_B21_hypotheses`) |
 
 ## Source Correspondence
 
@@ -54,7 +60,7 @@ Every definition, construction, lemma, proposition, theorem, corollary, and cite
 | Figure 1 (Hasse diagram and matrices of $B_2^1$) | `B21`, `B21.instAddIdempSemiring`, `B21.toMatrix` (`Defs.lean`) |
 | Theorem 1.1 ($\lvert[\mathsf{V}(S_7), \mathsf{V}(B_2^1)]\rvert = 2^{\aleph_0}$) | `card_varietyInterval_S7_B21_eq_continuum` (`MainTheorems.lean`) |
 | Theorem 1.2 ($\lvert[\mathsf{V}_s(S_7), \mathsf{V}_s(B_2^1)]\rvert = 2^{\aleph_0}$) | `card_semigroupVarietyInterval_S7_B21_eq_continuum` (`MainTheorems.lean`) |
-| Proposition 1.3 (subvariety lattice embedding & continuum intervals) | `semantics_orderEmbedding_iff`, `subvarietyMapOfFamily_sSup`, `card_subvariety_eq_continuum_of_family`, `card_varietyInterval_eq_continuum_of_family` (`SubvarietyLattice.lean`) |
+| Proposition 1.3 (order embedding & continuum intervals; lattice-embedding claim refuted) | `semantics_orderEmbedding_iff`, `subvarietyMapOfFamily_sSup`, `card_subvariety_eq_continuum_of_family`, `card_varietyInterval_eq_continuum_of_family` (`SubvarietyLattice.lean`), `semantics_latticeEmbedding_false` (`Errata.lean`) |
 | Lemma 2.1 ($\mathbf{w}$ isoterm for $S \iff S(\mathbf{w}) \in \mathsf{V}(S)$) | `isIsoterm_iff_flatWordSemiring_mem_variety`, `isIsoterm_iff_ulift_flatWordSemiring_mem_variety` (`SubvarietyLattice.lean`) |
 | Proposition 2.2 (pairwise free words and $\mathbf{w}_j \approx 0$ in $S(\mathbf{w}_i)$) | `isWordFree_iff_satisfiesAiZero`, `pairwiseWordFree_satisfiesAiZero_iff` (`SubvarietyLattice.lean`) |
 | Lemma 3.1 ($S(\mathbf{w}_n) \models \mathbf{w}_m \approx 0 \iff n \neq m$) | `flatWordSemiring_wWord_satisfiesAiZero_iff` (`MainTheorems.lean`) |

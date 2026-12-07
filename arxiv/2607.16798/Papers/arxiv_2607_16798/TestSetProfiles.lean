@@ -13,13 +13,14 @@ module
 public import PaperLib.Optimization.FirstOrder.QualityProfile
 public import PaperLib.Statistics.Resampling.Bootstrap
 public import PaperLib.Probability.Concentration.MartingaleBernstein
+public import Mathlib.Probability.Distributions.Gaussian.Real
 
 /-!
 # Test Set Profiles and Bootstrap Variance
 
 Formalization of test set profiles for assessing benchmark suite reliability and solver
-robustness via nonparametric bootstrap resampling (`arXiv:2607.16798`), together with the
-stochastic quality profile formulation.
+robustness via nonparametric bootstrap resampling (`arXiv:2607.16798`, Section 4), together with
+the stochastic quality profile random variable (Section 5, Eq. (5.1)).
 
 ## Main declarations
 
@@ -41,8 +42,11 @@ stochastic quality profile formulation.
   `Papers.arxiv_2607_16798.variance_bootstrap_indexedQualityProfile_antitone_card`,
   `Papers.arxiv_2607_16798.variance_bootstrap_indexedQualityProfile_lt_iff`,
   `Papers.arxiv_2607_16798.measureReal_bootstrap_indexedQualityProfile_tail_le`.
-- Stochastic quality profile and concrete `Fin 2` non-vacuity witness:
+- Stochastic quality profile random variable (`N(0, 1)` Gaussian perturbation) and concrete
+  witnesses:
   `Papers.arxiv_2607_16798.stochasticQualityProfile`,
+  `Papers.arxiv_2607_16798.integral_stochasticQualityProfile_gaussian`,
+  `Papers.arxiv_2607_16798.stochasticQualityProfile_gaussian_witness`,
   `Papers.arxiv_2607_16798.testSetProfile_fin2_witness`.
 
 ## Axiom footprint
@@ -545,50 +549,199 @@ theorem measureReal_bootstrap_indexedQualityProfile_tail_le {m : ℕ} (hm : 0 < 
 
 end BootstrapMoments
 
-/-! ### Section 4: Stochastic Quality Profile and Concrete `Fin 2` Witness -/
+/-! ### Section 4: Stochastic Quality Profile Random Variable and Witnesses -/
 
 section StochasticAndWitness
 
-variable {σ ι : Type*} (P : Finset ι) (solves : σ → ι → Prop)
-  (fMean : σ → ι → ℝ) (xi : ι → ℝ) (fInit : ι → ℝ) (fRef : ι → ℝ)
+variable {σ ι Ω : Type*} (P : Finset ι) (solves : σ → ι → Prop)
+  (fMean : σ → ι → ℝ) (fInit : ι → ℝ) (fRef : ι → ℝ) (ξ : Ω → ℝ)
 
-/-- Stochastic quality profile `Q̂_s(τ)` evaluating the fraction of `p ∈ P` solved by `s` with
-perturbed optimal objective `(fMean s p + xi p) - fRef p ≤ τ * (fInit p - fRef p)`. -/
-noncomputable def stochasticQualityProfile (s : σ) (τ : ℝ) : ℝ :=
-  qualityProfile P solves (fun s' p ↦ fMean s' p + xi p) fInit fRef s τ
+/-- Stochastic quality profile `Q̂_s(τ)` of Section 5 Eq. (5.1) as a random variable on sample
+space `Ω`: for each outcome `ω : Ω`, the fraction of `p ∈ P` solved by `s` with perturbed
+optimal objective `(fMean s p + ξ ω) - fRef p ≤ τ * (fInit p - fRef p)`. -/
+noncomputable def stochasticQualityProfile (s : σ) (τ : ℝ) (ω : Ω) : ℝ :=
+  qualityProfile P solves (fun s' p ↦ fMean s' p + ξ ω) fInit fRef s τ
 
 /-- Defining formula for `stochasticQualityProfile`. -/
-theorem stochasticQualityProfile_def (s : σ) (τ : ℝ)
+theorem stochasticQualityProfile_def (s : σ) (τ : ℝ) (ω : Ω)
     [DecidablePred (fun p ↦ solves s p ∧
-      (fMean s p + xi p) - fRef p ≤ τ * (fInit p - fRef p))] :
-    stochasticQualityProfile P solves fMean xi fInit fRef s τ =
+      (fMean s p + ξ ω) - fRef p ≤ τ * (fInit p - fRef p))] :
+    stochasticQualityProfile P solves fMean fInit fRef ξ s τ ω =
       ((P.filter (fun p ↦ solves s p ∧
-        (fMean s p + xi p) - fRef p ≤ τ * (fInit p - fRef p))).card : ℝ) / (P.card : ℝ) := by
+        (fMean s p + ξ ω) - fRef p ≤ τ * (fInit p - fRef p))).card : ℝ) / (P.card : ℝ) := by
   unfold stochasticQualityProfile
-  exact qualityProfile_def P solves (fun s' p ↦ fMean s' p + xi p) fInit fRef s τ
+  exact qualityProfile_def P solves (fun s' p ↦ fMean s' p + ξ ω) fInit fRef s τ
 
-/-- Nonnegativity of `stochasticQualityProfile`. -/
-theorem stochasticQualityProfile_nonneg (s : σ) (τ : ℝ) :
-    0 ≤ stochasticQualityProfile P solves fMean xi fInit fRef s τ :=
-  qualityProfile_nonneg P solves (fun s' p ↦ fMean s' p + xi p) fInit fRef s τ
+/-- Pointwise nonnegativity of `stochasticQualityProfile`. -/
+theorem stochasticQualityProfile_nonneg (s : σ) (τ : ℝ) (ω : Ω) :
+    0 ≤ stochasticQualityProfile P solves fMean fInit fRef ξ s τ ω :=
+  qualityProfile_nonneg P solves (fun s' p ↦ fMean s' p + ξ ω) fInit fRef s τ
 
-/-- Upper bound `stochasticQualityProfile ≤ 1`. -/
-theorem stochasticQualityProfile_le_one (s : σ) (τ : ℝ) :
-    stochasticQualityProfile P solves fMean xi fInit fRef s τ ≤ 1 :=
-  qualityProfile_le_one P solves (fun s' p ↦ fMean s' p + xi p) fInit fRef s τ
+/-- Pointwise upper bound `stochasticQualityProfile ≤ 1`. -/
+theorem stochasticQualityProfile_le_one (s : σ) (τ : ℝ) (ω : Ω) :
+    stochasticQualityProfile P solves fMean fInit fRef ξ s τ ω ≤ 1 :=
+  qualityProfile_le_one P solves (fun s' p ↦ fMean s' p + ξ ω) fInit fRef s τ
 
-/-- Monotonicity of `stochasticQualityProfile` in `τ` whenever `fRef p ≤ fInit p` on `P`. -/
-theorem stochasticQualityProfile_mono {s : σ} (hgap : ∀ p ∈ P, fRef p ≤ fInit p) :
-    Monotone (stochasticQualityProfile P solves fMean xi fInit fRef s) :=
-  qualityProfile_mono P solves (fun s' p ↦ fMean s' p + xi p) fInit fRef hgap
+/-- Samplewise monotonicity of `stochasticQualityProfile` in `τ` whenever `fRef p ≤ fInit p` on
+`P`. -/
+theorem stochasticQualityProfile_mono {s : σ} (hgap : ∀ p ∈ P, fRef p ≤ fInit p) (ω : Ω) :
+    Monotone (fun τ ↦ stochasticQualityProfile P solves fMean fInit fRef ξ s τ ω) :=
+  qualityProfile_mono P solves (fun s' p ↦ fMean s' p + ξ ω) fInit fRef hgap
 
-/-- When the perturbation `xi` vanishes identically, `stochasticQualityProfile` reduces to
+/-- Larger noise realization `ξ ω₁ ≤ ξ ω₂` yields smaller or equal quality profile value. -/
+theorem stochasticQualityProfile_antitone_noise {s : σ} {τ : ℝ} {ω₁ ω₂ : Ω}
+    (hξ : ξ ω₁ ≤ ξ ω₂) :
+    stochasticQualityProfile P solves fMean fInit fRef ξ s τ ω₂ ≤
+      stochasticQualityProfile P solves fMean fInit fRef ξ s τ ω₁ := by
+  classical
+  rw [stochasticQualityProfile_def, stochasticQualityProfile_def]
+  refine div_le_div_of_nonneg_right (Nat.cast_le.2 (Finset.card_le_card fun p hp ↦ ?_))
+    (Nat.cast_nonneg _)
+  rcases Finset.mem_filter.1 hp with ⟨hpP, hsol, hle⟩
+  exact Finset.mem_filter.2 ⟨hpP, hsol, by linarith⟩
+
+/-- At any outcome `ω` with `ξ ω = 0`, `stochasticQualityProfile` equals
 `Optimization.qualityProfile`. -/
-theorem stochasticQualityProfile_zero_noise (s : σ) (τ : ℝ) :
-    stochasticQualityProfile P solves fMean (fun _ ↦ 0) fInit fRef s τ =
+theorem stochasticQualityProfile_eq_of_noise_eq_zero {s : σ} {τ : ℝ} {ω : Ω} (hω : ξ ω = 0) :
+    stochasticQualityProfile P solves fMean fInit fRef ξ s τ ω =
       qualityProfile P solves fMean fInit fRef s τ := by
   unfold stochasticQualityProfile
-  simp
+  simp [hω]
+
+/-- When the perturbation `ξ` vanishes identically, `stochasticQualityProfile` reduces to
+`Optimization.qualityProfile`. -/
+theorem stochasticQualityProfile_zero_noise (s : σ) (τ : ℝ) (ω : Ω) :
+    stochasticQualityProfile P solves fMean fInit fRef (fun _ ↦ 0) s τ ω =
+      qualityProfile P solves fMean fInit fRef s τ :=
+  stochasticQualityProfile_eq_of_noise_eq_zero P solves fMean fInit fRef (fun _ ↦ 0) rfl
+
+/-- Measurability of `stochasticQualityProfile` as a random variable on `Ω` whenever
+`ξ : Ω → ℝ` is measurable. -/
+theorem measurable_stochasticQualityProfile [MeasurableSpace Ω] {ξ : Ω → ℝ}
+    (hξ : Measurable ξ) (s : σ) (τ : ℝ) :
+    Measurable (stochasticQualityProfile P solves fMean fInit fRef ξ s τ) := by
+  classical
+  have hEq : stochasticQualityProfile P solves fMean fInit fRef ξ s τ =
+      fun ω ↦ (P.card : ℝ)⁻¹ *
+        ∑ p ∈ P, (if solves s p ∧ (fMean s p + ξ ω) - fRef p ≤ τ * (fInit p - fRef p)
+          then (1 : ℝ) else 0) := by
+    ext ω
+    rw [stochasticQualityProfile_def, Finset.card_filter, Nat.cast_sum, div_eq_inv_mul]
+    congr 1
+    refine Finset.sum_congr rfl fun p _ ↦ ?_
+    split_ifs <;> simp
+  rw [hEq]
+  refine measurable_const.mul (Finset.measurable_sum P fun p _ ↦ ?_)
+  by_cases hsol : solves s p
+  · have hset : MeasurableSet
+        {ω : Ω | solves s p ∧ (fMean s p + ξ ω) - fRef p ≤ τ * (fInit p - fRef p)} := by
+      have heq_set :
+          {ω : Ω | solves s p ∧ (fMean s p + ξ ω) - fRef p ≤ τ * (fInit p - fRef p)} =
+            ξ ⁻¹' Set.Iic (τ * (fInit p - fRef p) - fMean s p + fRef p) := by
+        ext ω
+        change (solves s p ∧ (fMean s p + ξ ω) - fRef p ≤ τ * (fInit p - fRef p)) ↔
+          ξ ω ≤ τ * (fInit p - fRef p) - fMean s p + fRef p
+        simp only [hsol, true_and]
+        constructor <;> intro h <;> linarith
+      rw [heq_set]
+      exact hξ measurableSet_Iic
+    exact Measurable.ite hset measurable_const measurable_const
+  · simp [hsol]
+
+/-- Integrability of `stochasticQualityProfile` on any finite measure space whenever `ξ` is
+measurable. -/
+theorem integrable_stochasticQualityProfile [MeasurableSpace Ω] {μ : Measure Ω}
+    [IsFiniteMeasure μ] {ξ : Ω → ℝ} (hξ : Measurable ξ) (s : σ) (τ : ℝ) :
+    Integrable (stochasticQualityProfile P solves fMean fInit fRef ξ s τ) μ :=
+  Integrable.of_bound
+    (measurable_stochasticQualityProfile P solves fMean fInit fRef hξ s τ).aestronglyMeasurable 1
+    (Filter.Eventually.of_forall fun ω ↦ by
+      rw [Real.norm_of_nonneg (stochasticQualityProfile_nonneg P solves fMean fInit fRef ξ s τ ω)]
+      exact stochasticQualityProfile_le_one P solves fMean fInit fRef ξ s τ ω)
+
+/-- On any probability space `(Ω, μ)`, the expected stochastic quality profile lies in `[0, 1]`. -/
+theorem integral_stochasticQualityProfile_bounds [MeasurableSpace Ω] {μ : Measure Ω}
+    [IsProbabilityMeasure μ] {ξ : Ω → ℝ} (hξ : Measurable ξ) (s : σ) (τ : ℝ) :
+    0 ≤ ∫ ω, stochasticQualityProfile P solves fMean fInit fRef ξ s τ ω ∂μ ∧
+      ∫ ω, stochasticQualityProfile P solves fMean fInit fRef ξ s τ ω ∂μ ≤ 1 := by
+  refine ⟨integral_nonneg fun ω ↦
+      stochasticQualityProfile_nonneg P solves fMean fInit fRef ξ s τ ω, ?_⟩
+  calc ∫ ω, stochasticQualityProfile P solves fMean fInit fRef ξ s τ ω ∂μ
+      ≤ ∫ _ : Ω, (1 : ℝ) ∂μ :=
+        integral_mono (integrable_stochasticQualityProfile P solves fMean fInit fRef hξ s τ)
+          (integrable_const 1)
+          (fun ω ↦ stochasticQualityProfile_le_one P solves fMean fInit fRef ξ s τ ω)
+    _ = 1 := by simp
+
+/-- Section 5 Eq. (5.1) under standard Gaussian noise `ξ ~ N(0, 1)`
+(`HasLaw ξ (gaussianReal 0 1) μ`): the perturbation has mean `0` and variance `1`, and the
+expected stochastic quality profile equals the integral against `gaussianReal 0 1`. -/
+theorem integral_stochasticQualityProfile_gaussian [MeasurableSpace Ω] {μ : Measure Ω}
+    {ξ : Ω → ℝ} (hξ_meas : Measurable ξ) (hξ : HasLaw ξ (gaussianReal 0 1) μ)
+    (s : σ) (τ : ℝ) :
+    ∫ ω, ξ ω ∂μ = 0 ∧
+    Var[ξ; μ] = 1 ∧
+    ∫ ω, stochasticQualityProfile P solves fMean fInit fRef ξ s τ ω ∂μ =
+      ∫ x, qualityProfile P solves (fun s' p ↦ fMean s' p + x) fInit fRef s τ
+        ∂(gaussianReal 0 1) := by
+  have hmean : ∫ ω, ξ ω ∂μ = 0 := by
+    change ∫ ω, id (ξ ω) ∂μ = 0
+    rw [← integral_map hξ_meas.aemeasurable measurable_id.aestronglyMeasurable, hξ.map_eq]
+    simp [integral_id_gaussianReal]
+  have hvar : Var[ξ; μ] = 1 := by
+    rw [← variance_id_map hξ_meas.aemeasurable, hξ.map_eq, variance_id_gaussianReal]
+    norm_num
+  have hint : ∫ ω, stochasticQualityProfile P solves fMean fInit fRef ξ s τ ω ∂μ =
+      ∫ x, qualityProfile P solves (fun s' p ↦ fMean s' p + x) fInit fRef s τ
+        ∂(gaussianReal 0 1) := by
+    let g : ℝ → ℝ := fun x ↦ qualityProfile P solves (fun s' p ↦ fMean s' p + x) fInit fRef s τ
+    have hg_meas : Measurable g :=
+      measurable_stochasticQualityProfile P solves fMean fInit fRef measurable_id s τ
+    change ∫ ω, g (ξ ω) ∂μ = ∫ x, g x ∂(gaussianReal 0 1)
+    rw [← integral_map hξ_meas.aemeasurable hg_meas.aestronglyMeasurable, hξ.map_eq]
+  exact ⟨hmean, hvar, hint⟩
+
+/-- Concrete non-vacuity witness for `stochasticQualityProfile` with standard Gaussian noise
+`ξ = id` on `(ℝ, gaussianReal 0 1)`: `ξ ~ N(0, 1)` has mean `0` and variance `1`, the expected
+stochastic quality profile lies in `[0, 1]`, and at `ω = 0` evaluates to `1 / 2`. -/
+theorem stochasticQualityProfile_gaussian_witness :
+    let P : Finset (Fin 2) := Finset.univ
+    let solves : Fin 2 → Fin 2 → Prop := fun _ _ ↦ True
+    let fInit : Fin 2 → ℝ := fun _ ↦ 10
+    let fRef : Fin 2 → ℝ := fun _ ↦ 2
+    let fMean : Fin 2 → Fin 2 → ℝ := fun s p ↦
+      if p = 0 then (if s = 0 then 2 else 6) else (if s = 0 then 4 else 2)
+    let μ : Measure ℝ := gaussianReal 0 1
+    let ξ : ℝ → ℝ := id
+    HasLaw ξ (gaussianReal 0 1) μ ∧
+    ∫ ω, ξ ω ∂μ = 0 ∧
+    Var[ξ; μ] = 1 ∧
+    (0 ≤ ∫ ω, stochasticQualityProfile P solves fMean fInit fRef ξ 0 0 ω ∂μ ∧
+      ∫ ω, stochasticQualityProfile P solves fMean fInit fRef ξ 0 0 ω ∂μ ≤ 1) ∧
+    stochasticQualityProfile P solves fMean fInit fRef ξ 0 0 0 = 1 / 2 := by
+  classical
+  set P : Finset (Fin 2) := Finset.univ
+  set solves : Fin 2 → Fin 2 → Prop := fun _ _ ↦ True
+  set fInit : Fin 2 → ℝ := fun _ ↦ 10
+  set fRef : Fin 2 → ℝ := fun _ ↦ 2
+  set fMean : Fin 2 → Fin 2 → ℝ := fun s p ↦
+    if p = 0 then (if s = 0 then 2 else 6) else (if s = 0 then 4 else 2)
+  set μ : Measure ℝ := gaussianReal 0 1
+  set ξ : ℝ → ℝ := id
+  have hlaw : HasLaw ξ (gaussianReal 0 1) μ := ⟨measurable_id.aemeasurable, Measure.map_id⟩
+  have hgauss := integral_stochasticQualityProfile_gaussian P solves fMean fInit fRef
+    measurable_id hlaw 0 0
+  have hbounds := integral_stochasticQualityProfile_bounds P solves fMean fInit fRef
+    measurable_id 0 0 (μ := μ)
+  have hat0 : stochasticQualityProfile P solves fMean fInit fRef ξ 0 0 0 = 1 / 2 := by
+    rw [stochasticQualityProfile_eq_of_noise_eq_zero P solves fMean fInit fRef ξ rfl,
+      qualityProfile_def]
+    have hf : P.filter (fun p ↦ solves 0 p ∧
+        fMean 0 p - fRef p ≤ 0 * (fInit p - fRef p)) = {0} := by
+      ext p; fin_cases p <;> simp [P, solves, fMean, fInit, fRef]; norm_num
+    rw [hf]
+    norm_num [P]
+  exact ⟨hlaw, hgauss.1, hgauss.2.1, hbounds, hat0⟩
 
 /-- Concrete `Fin 2` non-vacuity witness computing the exact theoretical bootstrap variance
 `q * (1 - q) / 2 = 1 / 8 > 0`, the exact empirical bootstrap variance across all four two-draw

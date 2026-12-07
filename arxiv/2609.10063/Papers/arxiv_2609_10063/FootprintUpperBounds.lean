@@ -2,7 +2,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Aksel Eruysal, S. Kaan Gürbüzer,
    "Asymptotic Bounds for Irredundant Covers of Square Grids by 2 x 2 Cards", arXiv:2609.10063
-   (v1), https://arxiv.org/abs/2609.10063v1. Original paper copyright (c) 2026 the author(s),
+   (v2), https://arxiv.org/abs/2609.10063v2. Original paper copyright (c) 2026 the author(s),
    licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without
    warranties (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications:
    mathematical statements and proofs translated and formalized in Lean 4; no endorsement by the
@@ -27,7 +27,7 @@ import Mathlib.Tactic.Ring
 This module formalizes the `S_4`-footprint geometry, packing and coupled upper bounds, main
 asymptotic results, and finite benchmark specializations of Aksel Eruysal and S. Kaan Gürbüzer,
 *"Asymptotic Bounds for Irredundant Covers of Square Grids by `2 × 2` Cards"*
-(`arXiv:2609.10063v1`), under standard Lean axioms.
+(`arXiv:2609.10063v2`), under standard Lean axioms.
 
 ## Main declarations
 
@@ -47,11 +47,11 @@ asymptotic results, and finite benchmark specializations of Aksel Eruysal and S.
 
 ## Source correspondence
 
-- `arXiv:2609.10063v1`, Section 2 (lines 288–310) and Section 3.2 (lines 635–833):
+- `arXiv:2609.10063v2`, Section 2 (lines 288–310) and Section 3.2 (lines 635–833):
   Lemma 3.7 `\label{lem:external-footprint-card}`, Lemma 3.8 `\label{lem:s4-isolation}`,
   Corollary 3.9 `\label{cor:s4-footprints-disjoint}`, Lemma 3.10, and Theorem 3.11.
-- `arXiv:2609.10063v1`, Section 3.3 (lines 836–975): Lemma 3.12 and Theorem 3.13.
-- `arXiv:2609.10063v1`, Abstract (lines 51–60), Section 1 (lines 196–207), and Section 4
+- `arXiv:2609.10063v2`, Section 3.3 (lines 836–975): Lemma 3.12 and Theorem 3.13.
+- `arXiv:2609.10063v2`, Abstract (lines 51–60), Section 1 (lines 196–207), and Section 4
   (lines 1141–1153, 1210–1260): combined linear deficit inequalities, `Θ(m)` order, asymptotic
   density `1 / 2`, `m = 8` protected period-four card counts, and `m = 10` coupling criterion.
 

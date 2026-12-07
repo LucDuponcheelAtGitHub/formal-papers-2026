@@ -44,20 +44,20 @@ ascent, and non-degenerate mixed-arity (`K = 3, n = 2`) witnesses.
 
 ## Main declarations
 
-* `Papers.«arxiv-2603.12098».MergeLayerIdx`,
-  `Papers.«arxiv-2603.12098».lam_sum_eq_one_of_feasible`: flattened context index and layer-weight
+* `Papers.arxiv_2603_12098.MergeLayerIdx`,
+  `Papers.arxiv_2603_12098.lam_sum_eq_one_of_feasible`: flattened context index and layer-weight
   normalization.
-* `Papers.«arxiv-2603.12098».sinkhornMergeStep_fixedPoint_min`,
-  `Papers.«arxiv-2603.12098».sinkhornMergeStep_fixedPoint_unique_tensor`,
-  `Papers.«arxiv-2603.12098».exists_sinkhornMergeStep_fixedPoint`,
-  `Papers.«arxiv-2603.12098».sinkhornMergeStep_fixedPoint_gauge`,
-  `Papers.«arxiv-2603.12098».sinkhornMergeStep_iterate_pos_and_xi`: fixed-point optimality,
+* `Papers.arxiv_2603_12098.sinkhornMergeStep_fixedPoint_min`,
+  `Papers.arxiv_2603_12098.sinkhornMergeStep_fixedPoint_unique_tensor`,
+  `Papers.arxiv_2603_12098.exists_sinkhornMergeStep_fixedPoint`,
+  `Papers.arxiv_2603_12098.sinkhornMergeStep_fixedPoint_gauge`,
+  `Papers.arxiv_2603_12098.sinkhornMergeStep_iterate_pos_and_xi`: fixed-point optimality,
   uniqueness, Slater existence, power-weighted gauge uniqueness, and iterate invariants.
-* `Papers.«arxiv-2603.12098».mergeSinkhorn_linear_convergence`: global linear convergence of
+* `Papers.arxiv_2603_12098.mergeSinkhorn_linear_convergence`: global linear convergence of
   Algorithm 2 (`prop:bregman-merge-convergence`, `main.tex:1057-1135`) under Slater relative
   interior.
-* `Papers.«arxiv-2603.12098».witnessMergeSinkhorn_mixed_arity`,
-  `Papers.«arxiv-2603.12098».witnessMergeSinkhorn_pos_contraction_k3`: non-degenerate mixed-arity
+* `Papers.arxiv_2603_12098.witnessMergeSinkhorn_mixed_arity`,
+  `Papers.arxiv_2603_12098.witnessMergeSinkhorn_pos_contraction_k3`: non-degenerate mixed-arity
   intended-domain witnesses.
 -/
 

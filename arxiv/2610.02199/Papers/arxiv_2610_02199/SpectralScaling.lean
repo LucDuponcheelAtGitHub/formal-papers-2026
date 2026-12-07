@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Jichao Jiang, Cristian McGee, El Houcine
    Bergou, HanQin Cai, Aritra Dutta, "TACO: Ternary Absolute-max Column-wise One-sparse
-   Optimizer for LLM Fine-Tuning", arXiv:2610.02199 (v1), https://arxiv.org/abs/2610.02199.
+   Optimizer for LLM Fine-Tuning", arXiv:2610.02199 (v2), https://arxiv.org/abs/2610.02199.
    Original paper copyright (c) 2026 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -19,7 +19,7 @@ public import Mathlib.Analysis.Asymptotics.Theta
 
 This module formalizes balanced winner counts (`assum:winner_balance`), width-dependent $\mu$P
 spectral scaling (`thm:taco_mup`), degenerate single-row concentration, and the zero-column
-counterexamples of `arXiv:2610.02199v1`.
+counterexamples of `arXiv:2610.02199v2`.
 
 ## Main declarations
 
@@ -43,7 +43,7 @@ counterexamples of `arXiv:2610.02199v1`.
 
 ## Formalization Notes
 
-In `taco.tex` (line 449) and `Appendix.tex` (lines 360–371 of `arXiv:2610.02199v1`), the
+In `taco.tex` (line 449) and `Appendix.tex` (lines 360–371 of `arXiv:2610.02199v2`), the
 unconditional identity `S(G) S(G)ᵀ = diag(c_1, ..., c_m)` and `‖D‖₂ = (m / n) √(max_i c_i)` omit
 the case where `G` contains identically zero columns, for which `S(G)` places `0` at the selected
 row `i_j`. When any column is zero, `S(G) S(G)ᵀ = diag(c_act(1), ..., c_act(m))` counts only

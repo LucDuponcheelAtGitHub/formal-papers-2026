@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work): Adapted (AI-generated Lean 4
 formalization) from: Harbir Antil, Alonso J. Bustos, Sean P. Carney,
 Benjamín Venegas, "Risk-averse optimization under distributional
-uncertainty with Rockafellian relaxation", arXiv:2604.00226 (v1),
+uncertainty with Rockafellian relaxation", arXiv:2604.00226 (v2),
 https://arxiv.org/abs/2604.00226. Original paper copyright (c) 2026
 the author(s), licensed under CC BY 4.0
 (https://creativecommons.org/licenses/by/4.0/), provided without
@@ -34,7 +34,7 @@ import TauCeti.Analysis.Normed.Module.DoubleDual
 
 This module constructs the canonical direct-sum penalty `enrichedDirectSumPenalty` on the enriched
 perturbation spaces from Sections 4.1–4.2 of Antil, Bustos, Carney, and Venegas
-(`arXiv:2604.00226v1`), proves `PenaltyAssump` for its pullback, shows that compactly embedded
+(`arXiv:2604.00226v2`), proves `PenaltyAssump` for its pullback, shows that compactly embedded
 ambient `L^q` norms fail coercivity in infinite dimensions, establishes Bochner and admissibility
 lemmas for `smoothedCorruptedRockafellian`, and proves weak lower semicontinuity, coercivity, and
 existence of minimizers for `abstractRockafellianPullback`.
@@ -58,20 +58,20 @@ existence of minimizers for `abstractRockafellianPullback`.
 
 ## Source correspondence
 
-* `Preprint.tex` (`arXiv:2604.00226v1`),
-  `\label{eq:smoothed corrupted Rockafellian}` and `\label{as:growth-condition-on-gos}`:
+* `Preprint.tex` (`arXiv:2604.00226v2`),
+  eq. (4.10) and Assumption 4.3:
   `Papers.«arxiv-2604.00226».enrichedDirectSumPenalty`,
   `penaltyAssump_pullback_enrichedDirectSumPenalty`, `smoothedCorruptedRockafellian_eq_bochner`.
-* `Preprint.tex` (`arXiv:2604.00226v1`),
-  `\label{thm:existence-of-minimizers}`:
+* `Preprint.tex` (`arXiv:2604.00226v2`),
+  Theorem 4.1:
   `Papers.«arxiv-2604.00226».mem_admissible_of_isMinOn_smoothedCorruptedRockafellian`,
   `isWeakSeqLowerSemicontinuousOn_abstractIntegralPullback`,
   `isNormCoerciveOn_abstractRockafellianPullback`, `exists_minimizer_abstractRockafellianPullback`.
 
 ## Source notes
 
-* In `arXiv:2604.00226v1`, Section 4.1 and the proof of `\label{thm:existence-of-minimizers}`
-  deduce coercivity on `Z × ℝ × T_ε × 𝐓_ε` from coercivity of `H` in the ambient `L^q × L^{q'}`
+* In `arXiv:2604.00226v2`, Section 4.1 and the proof of Theorem 4.1 deduce coercivity on
+  `Z × ℝ × T_ε × 𝐓_ε` from coercivity of `H` in the ambient `L^q × L^{q'}`
   norm, which fails when `W_ε` is infinite-dimensional and compactly embedded
   (`Papers.«arxiv-2604.00226».not_isNormCoercive_norm_comp_of_isCompactOperator`). Requiring weak
   sequential lower semicontinuity and norm coercivity of `H` on the pulled-back direct-sum space

@@ -1,8 +1,8 @@
 module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Sawyer Jack Robertson, "Mixing Times of
-   Switch Chains via High-Dimensional Expansion", arXiv:2610.09506 (v4),
-   https://arxiv.org/abs/2610.09506v4. Original paper copyright (c) 2026 the author(s), licensed
+   Switch Chains via High-Dimensional Expansion", arXiv:2610.09506 (v1),
+   https://arxiv.org/abs/2610.09506v1. Original paper copyright (c) 2026 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
    statements and proofs translated and formalized in Lean 4; no endorsement by the original
@@ -19,7 +19,7 @@ This module proves unconditional two-switch connectivity and irreducibility of
 Hakimi–Havel algorithm, establishes the Cooper–Dyer–Greenhill $O_d(n \log n)$ mixing conjecture
 for all $d$-regular graphs ($d \ge 3$) across all vertex counts $n$, and constructs explicit
 infinite families of $1$-regular and $3$-regular graphs jointly instantiating the hypotheses of the
-main theorems of `v4.tex` (`arXiv:2610.09506v4`).
+main theorems of `v4.tex` (`arXiv:2610.09506v1`).
 
 ## Main declarations
 
@@ -32,7 +32,7 @@ main theorems of `v4.tex` (`arXiv:2610.09506v4`).
 
 ## Source correspondence
 
-- `v4.tex` (`arXiv:2610.09506v4`):
+- `v4.tex` (`arXiv:2610.09506v1`):
   - Section 1:
     Hakimi–Havel irreducibility of $\mathbf{S}$ (`isIrreducible_classicalSwitchChain`),
     `\label{conj:cdg}` (`cooper_dyer_greenhill`).

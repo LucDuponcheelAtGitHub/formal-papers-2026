@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Haricharan Balasundaram, Andrew Thangaraj,
-   "Distribution Estimation with Side Information", arXiv:2601.08535 (v1),
+   "Distribution Estimation with Side Information", arXiv:2601.08535 (v2),
    https://arxiv.org/abs/2601.08535. Original paper copyright (c) 2026 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -21,7 +21,7 @@ import Mathlib.Analysis.SpecialFunctions.Log.Basic
 Formalization of Theorem III.3 (eq. (16), lines 177–181) and its
 Section VI-C proof (Lemma VI.3 eqs. (32)–(36), lines 414–465) of
 Haricharan Balasundaram and Andrew Thangaraj, *"Distribution Estimation with Side Information"*
-(`arXiv:2601.08535v1`), on canonical `PaperLib` and `Mathlib` carriers
+(`arXiv:2601.08535v2`), on canonical `PaperLib` and `Mathlib` carriers
 (`Convex.simplexBarycenter (Fin d)`, `EuclideanSpace ℝ (Fin d)`, `Convex.probSimplex`,
 `Convex.probSimplexInt`, `Metric.closedBall`, `minimaxL2Risk`, `ProbabilityTheory.hypercubeFlip`,
 `hammingDist`, and `InformationTheory.discreteKLDiv`).

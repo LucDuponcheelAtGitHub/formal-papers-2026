@@ -1,5 +1,7 @@
 # Gordan-Rankin-Cohen Operators on the Spaces of Weighted Densities in Superdimension $1\vert 1$ (`arXiv:2603.08280v2`)
 
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of V. Bovdi and D. Leites, *Gordan-Rankin-Cohen operators on the spaces of weighted densities in superdimension $1\vert 1$* (`arXiv:2603.08280v2`, `2026-04-27`, `math.RT`).
 
 ## Formalization Notes

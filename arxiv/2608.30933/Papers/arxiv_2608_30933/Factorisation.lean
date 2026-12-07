@@ -12,8 +12,9 @@ module
 -/
 
 public import PaperLib.NumericalAnalysis.FloatingPoint.Binade
+public import PaperLib.NumericalAnalysis.FloatingPoint.ExtendedFloat
 public import Papers.arxiv_2608_30933.Problem
-public import TauCeti.Analysis.Matrix.LDL
+import TauCeti.Analysis.Matrix.LDL
 
 /-!
 # Goldfarb–Idnani Active-Set Factorisation: Invariants, Block Structure, and Exact Invariance
@@ -48,7 +49,8 @@ the Limits of Guessing* (`arXiv:2608.30933v1`).
   `mulVec_backSubWith_id`, `rnSum`, `rnDot`, `rnMulVec`, `rnBackSub`, `isBinaryFloat_rnDot`,
   `isBinaryFloat_rnBackSub`, `rnDot_sign_mul_left`, `rnDot_sign_mul_right`, `rnDot_sign_cancel`,
   `rnMulVec_sign_diag_left`, `rnBackSub_sign_invariant`, `rnGiVecD1_sign_flip`,
-  `rnGiVecZ_sign_flip`, `rnGiVecR_sign_flip`.
+  `rnGiVecZ_sign_flip`, `rnGiVecR_sign_flip`, `extSum`, `extDot`, `extMulVec`, `extBackSub`,
+  `extGiVecD1_sign_flip`, `extGiVecZ_sign_flip`, `extGiVecR_sign_flip`.
 
 ## Source correspondence
 
@@ -65,10 +67,11 @@ Anchored to Section 3 (`sections/s3_factorisation.tex`):
   `giVecD`, `giVecD1`, `giVecD2`, `giVecZ`, `giVecR`, `giVecR_eq_closed`,
   `giVecZ_eq_closed`, `giVecZ_eq_of_isGIInvariant`, `giVecR_eq_of_isGIInvariant`,
   `rnBinade_sign_mul`, `rnDot`, `rnMulVec`, `rnBackSub`, `rnGiVecD1_sign_flip`,
-  `rnGiVecZ_sign_flip`, `rnGiVecR_sign_flip`.
+  `rnGiVecZ_sign_flip`, `rnGiVecR_sign_flip`, `extGiVecD1_sign_flip`, `extGiVecZ_sign_flip`,
+  `extGiVecR_sign_flip` (and `FactorisationIEEE.lean` for signed-zero IEEE-754-2019).
 -/
 
-@[expose] public section
+public section
 
 open Matrix Set
 open scoped BigOperators
@@ -145,9 +148,10 @@ diagonal entries in `{1, -1}`. -/
 def IsSignDiag {k : ℕ} (S : Matrix (Fin k) (Fin k) ℝ) : Prop :=
   ∃ s : Fin k → ℝ, (∀ i, s i = 1 ∨ s i = -1) ∧ S = Matrix.diagonal s
 lemma isSignDiag_def {k : ℕ} (S : Matrix (Fin k) (Fin k) ℝ) :
-    IsSignDiag S = (∃ s : Fin k → ℝ, (∀ i, s i = 1 ∨ s i = -1) ∧ S = Matrix.diagonal s) := rfl
-@[simp, grind =] lemma isSignDiag_iff {k : ℕ} (S : Matrix (Fin k) (Fin k) ℝ) :
-    IsSignDiag S ↔ ∃ s : Fin k → ℝ, (∀ i, s i = 1 ∨ s i = -1) ∧ S = Matrix.diagonal s := Iff.rfl
+    IsSignDiag S = (∃ s : Fin k → ℝ, (∀ i, s i = 1 ∨ s i = -1) ∧ S = Matrix.diagonal s) := by rfl
+@[grind =] lemma isSignDiag_iff {k : ℕ} (S : Matrix (Fin k) (Fin k) ℝ) :
+    IsSignDiag S ↔ ∃ s : Fin k → ℝ, (∀ i, s i = 1 ∨ s i = -1) ∧ S = Matrix.diagonal s := by
+      exact Iff.rfl
 /-- The identity matrix is sign-diagonal. -/
 theorem isSignDiag_one {k : ℕ} : IsSignDiag (1 : Matrix (Fin k) (Fin k) ℝ) :=
   ⟨fun _ ↦ 1, fun _ ↦ Or.inl rfl, Matrix.diagonal_one.symm⟩
@@ -179,23 +183,23 @@ variable {n k : ℕ}
 def splitJ1 (hkn : k ≤ n) (J : Matrix (Fin n) (Fin n) ℝ) : Matrix (Fin n) (Fin k) ℝ :=
   J.submatrix id (Fin.castLE hkn)
 lemma splitJ1_def (hkn : k ≤ n) (J : Matrix (Fin n) (Fin n) ℝ) :
-    splitJ1 hkn J = J.submatrix id (Fin.castLE hkn) := rfl
+    splitJ1 hkn J = J.submatrix id (Fin.castLE hkn) := by rfl
 @[simp, grind =] lemma splitJ1_apply (hkn : k ≤ n) (J : Matrix (Fin n) (Fin n) ℝ) (i : Fin n)
-    (j : Fin k) : splitJ1 hkn J i j = J i (Fin.castLE hkn j) := rfl
+    (j : Fin k) : splitJ1 hkn J i j = J i (Fin.castLE hkn j) := by rfl
 /-- Trailing `n × (n - k)` column block `J₂` of `J : Matrix (Fin n) (Fin n) ℝ` for `k ≤ n`. -/
 def splitJ2 (hkn : k ≤ n) (J : Matrix (Fin n) (Fin n) ℝ) : Matrix (Fin n) (Fin (n - k)) ℝ :=
   J.submatrix id (fun j ↦ ⟨k + j.1, by omega⟩)
 lemma splitJ2_def (hkn : k ≤ n) (J : Matrix (Fin n) (Fin n) ℝ) :
-    splitJ2 hkn J = J.submatrix id (fun j ↦ ⟨k + j.1, by omega⟩) := rfl
+    splitJ2 hkn J = J.submatrix id (fun j ↦ ⟨k + j.1, by omega⟩) := by rfl
 @[simp, grind =] lemma splitJ2_apply (hkn : k ≤ n) (J : Matrix (Fin n) (Fin n) ℝ) (i : Fin n)
-    (j : Fin (n - k)) : splitJ2 hkn J i j = J i ⟨k + j.1, by omega⟩ := rfl
+    (j : Fin (n - k)) : splitJ2 hkn J i j = J i ⟨k + j.1, by omega⟩ := by rfl
 /-- Horizontal concatenation `[B₁ B₂] : Matrix (Fin n) (Fin n) ℝ` for `k ≤ n`. -/
 def joinCols (_hkn : k ≤ n) (B₁ : Matrix (Fin n) (Fin k) ℝ) (B₂ : Matrix (Fin n) (Fin (n - k)) ℝ) :
     Matrix (Fin n) (Fin n) ℝ :=
   Matrix.of fun i j ↦ if h : j.1 < k then B₁ i ⟨j.1, h⟩ else B₂ i ⟨j.1 - k, by omega⟩
 lemma joinCols_def (hkn : k ≤ n) (B₁ : Matrix (Fin n) (Fin k) ℝ)
     (B₂ : Matrix (Fin n) (Fin (n - k)) ℝ) : joinCols hkn B₁ B₂ =
-      Matrix.of fun i j ↦ if h : j.1 < k then B₁ i ⟨j.1, h⟩ else B₂ i ⟨j.1 - k, by omega⟩ := rfl
+      Matrix.of fun i j ↦ if h : j.1 < k then B₁ i ⟨j.1, h⟩ else B₂ i ⟨j.1 - k, by omega⟩ := by rfl
 @[simp, grind =] lemma splitJ1_joinCols (hkn : k ≤ n) (B₁ : Matrix (Fin n) (Fin k) ℝ)
     (B₂ : Matrix (Fin n) (Fin (n - k)) ℝ) : splitJ1 hkn (joinCols hkn B₁ B₂) = B₁ := by
   ext i j; simp [joinCols_def, j.isLt]
@@ -237,9 +241,9 @@ def IsGIInvariant {n k : ℕ} (hkn : k ≤ n) (G : Matrix (Fin n) (Fin n) ℝ)
 lemma isGIInvariant_def {n k : ℕ} (hkn : k ≤ n) (G : Matrix (Fin n) (Fin n) ℝ)
     (A : Matrix (Fin n) (Fin k) ℝ) (J : Matrix (Fin n) (Fin n) ℝ)
     (R : Matrix (Fin k) (Fin k) ℝ) : IsGIInvariant hkn G A J R = (Jᵀ * G * J = 1 ∧
-      R.IsUpperTriangular ∧ (splitJ1 hkn J)ᵀ * A = R ∧ (splitJ2 hkn J)ᵀ * A = 0) := rfl
+      R.IsUpperTriangular ∧ (splitJ1 hkn J)ᵀ * A = R ∧ (splitJ2 hkn J)ᵀ * A = 0) := by rfl
 /-- Entrywise characterization of `IsGIInvariant`. -/
-@[simp, grind =] theorem isGIInvariant_iff {n k : ℕ} (hkn : k ≤ n) (G : Matrix (Fin n) (Fin n) ℝ)
+@[grind =] theorem isGIInvariant_iff {n k : ℕ} (hkn : k ≤ n) (G : Matrix (Fin n) (Fin n) ℝ)
     (A : Matrix (Fin n) (Fin k) ℝ) (J : Matrix (Fin n) (Fin n) ℝ) (R : Matrix (Fin k) (Fin k) ℝ) :
     IsGIInvariant hkn G A J R ↔ Jᵀ * G * J = 1 ∧ R.IsUpperTriangular ∧
       ∀ (i : Fin n) (j : Fin k), (Jᵀ * A) i j = if h : (i : ℕ) < k then R ⟨i, h⟩ j else 0 := by
@@ -386,7 +390,7 @@ theorem isUnit_coldStartCholeskyUpper {n : ℕ} {G : Matrix (Fin n) (Fin n) ℝ}
 noncomputable def coldStartJ {n : ℕ} {G : Matrix (Fin n) (Fin n) ℝ} (hG : G.PosDef) :
     Matrix (Fin n) (Fin n) ℝ := (coldStartCholeskyUpper hG)⁻¹
 lemma coldStartJ_def {n : ℕ} {G : Matrix (Fin n) (Fin n) ℝ} (hG : G.PosDef) :
-    coldStartJ hG = (coldStartCholeskyUpper hG)⁻¹ := rfl
+    coldStartJ hG = (coldStartCholeskyUpper hG)⁻¹ := by rfl
 /-- `coldStartJ hG` is upper triangular. -/
 theorem isUpperTriangular_coldStartJ {n : ℕ} {G : Matrix (Fin n) (Fin n) ℝ} (hG : G.PosDef) :
     (coldStartJ hG).IsUpperTriangular := by
@@ -649,43 +653,43 @@ variable {n k : ℕ}
 noncomputable def giVecD (J : Matrix (Fin n) (Fin n) ℝ) (nStar : Fin n → ℝ) : Fin n → ℝ :=
   Jᵀ *ᵥ nStar
 lemma giVecD_def (J : Matrix (Fin n) (Fin n) ℝ) (nStar : Fin n → ℝ) :
-    giVecD J nStar = Jᵀ *ᵥ nStar := rfl
+    giVecD J nStar = Jᵀ *ᵥ nStar := by rfl
 @[simp, grind =] lemma giVecD_zero (J : Matrix (Fin n) (Fin n) ℝ) : giVecD J 0 = 0 := by
   simp [giVecD_def]
 /-- Leading `k`-vector `d₁ = J₁ᵀ *ᵥ nStar`. -/
 noncomputable def giVecD1 (hkn : k ≤ n) (J : Matrix (Fin n) (Fin n) ℝ) (nStar : Fin n → ℝ) :
     Fin k → ℝ := (splitJ1 hkn J)ᵀ *ᵥ nStar
 lemma giVecD1_def (hkn : k ≤ n) (J : Matrix (Fin n) (Fin n) ℝ) (nStar : Fin n → ℝ) :
-    giVecD1 hkn J nStar = (splitJ1 hkn J)ᵀ *ᵥ nStar := rfl
+    giVecD1 hkn J nStar = (splitJ1 hkn J)ᵀ *ᵥ nStar := by rfl
 @[simp, grind =] lemma giVecD1_zero (hkn : k ≤ n) (J : Matrix (Fin n) (Fin n) ℝ) :
     giVecD1 hkn J 0 = 0 := by simp [giVecD1_def]
 /-- Trailing `(n - k)`-vector `d₂ = J₂ᵀ *ᵥ nStar`. -/
 noncomputable def giVecD2 (hkn : k ≤ n) (J : Matrix (Fin n) (Fin n) ℝ) (nStar : Fin n → ℝ) :
     Fin (n - k) → ℝ := (splitJ2 hkn J)ᵀ *ᵥ nStar
 lemma giVecD2_def (hkn : k ≤ n) (J : Matrix (Fin n) (Fin n) ℝ) (nStar : Fin n → ℝ) :
-    giVecD2 hkn J nStar = (splitJ2 hkn J)ᵀ *ᵥ nStar := rfl
+    giVecD2 hkn J nStar = (splitJ2 hkn J)ᵀ *ᵥ nStar := by rfl
 @[simp, grind =] lemma giVecD2_zero (hkn : k ≤ n) (J : Matrix (Fin n) (Fin n) ℝ) :
     giVecD2 hkn J 0 = 0 := by simp [giVecD2_def]
 /-- Primal step direction `z = J₂ *ᵥ d₂`. -/
 noncomputable def giVecZ (hkn : k ≤ n) (J : Matrix (Fin n) (Fin n) ℝ) (nStar : Fin n → ℝ) :
     Fin n → ℝ := splitJ2 hkn J *ᵥ giVecD2 hkn J nStar
 lemma giVecZ_def (hkn : k ≤ n) (J : Matrix (Fin n) (Fin n) ℝ) (nStar : Fin n → ℝ) :
-    giVecZ hkn J nStar = splitJ2 hkn J *ᵥ giVecD2 hkn J nStar := rfl
+    giVecZ hkn J nStar = splitJ2 hkn J *ᵥ giVecD2 hkn J nStar := by rfl
 @[simp, grind =] lemma giVecZ_zero (hkn : k ≤ n) (J : Matrix (Fin n) (Fin n) ℝ) :
     giVecZ hkn J 0 = 0 := by simp [giVecZ_def]
 /-- Dual multiplier step direction `r = R⁻¹ *ᵥ d₁`. -/
 noncomputable def giVecR (hkn : k ≤ n) (R : Matrix (Fin k) (Fin k) ℝ)
     (J : Matrix (Fin n) (Fin n) ℝ) (nStar : Fin n → ℝ) : Fin k → ℝ := R⁻¹ *ᵥ giVecD1 hkn J nStar
 lemma giVecR_def (hkn : k ≤ n) (R : Matrix (Fin k) (Fin k) ℝ) (J : Matrix (Fin n) (Fin n) ℝ)
-    (nStar : Fin n → ℝ) : giVecR hkn R J nStar = R⁻¹ *ᵥ giVecD1 hkn J nStar := rfl
+    (nStar : Fin n → ℝ) : giVecR hkn R J nStar = R⁻¹ *ᵥ giVecD1 hkn J nStar := by rfl
 @[simp, grind =] lemma giVecR_zero (hkn : k ≤ n) (R : Matrix (Fin k) (Fin k) ℝ)
     (J : Matrix (Fin n) (Fin n) ℝ) : giVecR hkn R J 0 = 0 := by simp [giVecR_def]
 /-- Coordinate identification: `giVecD1` equals the first `k` entries of `giVecD`. -/
 theorem giVecD1_eq_giVecD_castLE (hkn : k ≤ n) (J : Matrix (Fin n) (Fin n) ℝ) (nStar : Fin n → ℝ)
-    (i : Fin k) : giVecD1 hkn J nStar i = giVecD J nStar (Fin.castLE hkn i) := rfl
+    (i : Fin k) : giVecD1 hkn J nStar i = giVecD J nStar (Fin.castLE hkn i) := by rfl
 /-- Coordinate identification: `giVecD2` equals the trailing `n - k` entries of `giVecD`. -/
 theorem giVecD2_eq_giVecD_natAdd (hkn : k ≤ n) (J : Matrix (Fin n) (Fin n) ℝ) (nStar : Fin n → ℝ)
-    (j : Fin (n - k)) : giVecD2 hkn J nStar j = giVecD J nStar ⟨k + j.1, by omega⟩ := rfl
+    (j : Fin (n - k)) : giVecD2 hkn J nStar j = giVecD J nStar ⟨k + j.1, by omega⟩ := by rfl
 
 section ClosedForms
 variable {hkn : k ≤ n} {G : Matrix (Fin n) (Fin n) ℝ} {A : Matrix (Fin n) (Fin k) ℝ}
@@ -858,21 +862,21 @@ theorem isBinaryFloat_sign_mul_iff {s : ℝ} (hs : s = 1 ∨ s = -1) (x : ℝ) :
   rcases hs with rfl | rfl <;> simp [FloatingPoint.isBinaryFloat_neg_iff]
 /-- IEEE-754 left-to-right rounded summation under `FloatingPoint.rnBinade p`. -/
 noncomputable def rnSum {m : ℕ} (x : Fin m → ℝ) : ℝ := sumWith (FloatingPoint.rnBinade p) x
-lemma rnSum_def {m : ℕ} (x : Fin m → ℝ) : rnSum p x = sumWith (FloatingPoint.rnBinade p) x := rfl
+lemma rnSum_def {m : ℕ} (x : Fin m → ℝ) : rnSum p x = sumWith (FloatingPoint.rnBinade p) x := by rfl
 /-- IEEE-754 rounded inner product under `FloatingPoint.rnBinade p`. -/
 noncomputable def rnDot {m : ℕ} (x y : Fin m → ℝ) : ℝ := dotWith (FloatingPoint.rnBinade p) x y
 lemma rnDot_def {m : ℕ} (x y : Fin m → ℝ) :
-    rnDot p x y = dotWith (FloatingPoint.rnBinade p) x y := rfl
+    rnDot p x y = dotWith (FloatingPoint.rnBinade p) x y := by rfl
 /-- IEEE-754 rounded matrix-vector product under `FloatingPoint.rnBinade p`. -/
 noncomputable def rnMulVec {m r : ℕ} (M : Matrix (Fin m) (Fin r) ℝ) (v : Fin r → ℝ) : Fin m → ℝ :=
   mulVecWith (FloatingPoint.rnBinade p) M v
 lemma rnMulVec_def {m r : ℕ} (M : Matrix (Fin m) (Fin r) ℝ) (v : Fin r → ℝ) :
-    rnMulVec p M v = mulVecWith (FloatingPoint.rnBinade p) M v := rfl
+    rnMulVec p M v = mulVecWith (FloatingPoint.rnBinade p) M v := by rfl
 /-- IEEE-754 rounded upper-triangular back-substitution under `FloatingPoint.rnBinade p`. -/
 noncomputable def rnBackSub {k : ℕ} (R : Matrix (Fin k) (Fin k) ℝ) (b : Fin k → ℝ) : Fin k → ℝ :=
   backSubWith (FloatingPoint.rnBinade p) R b
 lemma rnBackSub_def {k : ℕ} (R : Matrix (Fin k) (Fin k) ℝ) (b : Fin k → ℝ) :
-    rnBackSub p R b = backSubWith (FloatingPoint.rnBinade p) R b := rfl
+    rnBackSub p R b = backSubWith (FloatingPoint.rnBinade p) R b := by rfl
 private lemma isBinaryFloat_sumWith_rnBinade (hp : 1 ≤ p) : ∀ {m : ℕ} (x : Fin m → ℝ),
     (∀ i, FloatingPoint.IsBinaryFloat p (x i)) →
       FloatingPoint.IsBinaryFloat p (sumWith (FloatingPoint.rnBinade p) x)
@@ -984,6 +988,325 @@ theorem rnGiVecR_sign_flip {n k : ℕ} (hkn : k ≤ n) (J : Matrix (Fin n) (Fin 
       rnBackSub p R (rnMulVec p (splitJ1 hkn J)ᵀ nStar) := by
   rw [rnGiVecD1_sign_flip p hkn J hS nStar, rnBackSub_sign_invariant p hS R]
 end RN
+
+/-! #### Extended IEEE-754 Arithmetic (`ExtFloat`: Overflow, Subnormal Underflow, and NaN) -/
+
+section ExtIEEE
+open FloatingPoint
+
+/-- Sign action on `ExtFloat`: leaves `x` unchanged for `s = 1`, negates for `s = -1`. -/
+noncomputable def extSignAct (s : ℝ) (x : ExtFloat) : ExtFloat := if s = 1 then x else x.extNeg
+
+@[simp] lemma extSignAct_one (x : ExtFloat) : extSignAct 1 x = x := by simp [extSignAct]
+@[simp] lemma extSignAct_neg_one (x : ExtFloat) : extSignAct (-1) x = x.extNeg := by
+  have h : (-1 : ℝ) ≠ 1 := by norm_num
+  simp [extSignAct, h]
+lemma extSignAct_finite {s : ℝ} (hs : s = 1 ∨ s = -1) (y : ℝ) :
+    extSignAct s (.finite y) = .finite (s * y) := by
+  rcases hs with rfl | rfl <;> simp
+
+private lemma extAdd_extNeg (fmt : BinaryFormat) (a b : ExtFloat) :
+    extAdd fmt a.extNeg b.extNeg = (extAdd fmt a b).extNeg := by
+  rcases a with x | s₁ | _ <;> rcases b with y | s₂ | _
+  · simp only [ExtFloat.extNeg_finite, extAdd_finite_finite]
+    rw [show -x + -y = -(x + y) by ring, rnFormat_neg]
+  · simp
+  · simp
+  · simp
+  · by_cases h : s₁ = s₂ <;> simp [h]
+  · simp
+  · simp
+  · simp
+  · simp
+
+private lemma extSub_extNeg (fmt : BinaryFormat) (a b : ExtFloat) :
+    extSub fmt a.extNeg b.extNeg = (extSub fmt a b).extNeg := by
+  rw [extSub_eq_extAdd_extNeg, extSub_eq_extAdd_extNeg, extAdd_extNeg]
+
+private lemma extMul_extNeg_left (fmt : BinaryFormat) (a b : ExtFloat) :
+    extMul fmt a.extNeg b = (extMul fmt a b).extNeg := by
+  rcases a with x | s₁ | _ <;> rcases b with y | s₂ | _
+  · simp only [ExtFloat.extNeg_finite, extMul_finite_finite]
+    rw [show -x * y = -(x * y) by ring, rnFormat_neg]
+  · simp only [ExtFloat.extNeg_finite, extMul_finite_inf]
+    rcases lt_trichotomy x 0 with h | rfl | h
+    · simp [h.ne, h, not_lt.mpr (neg_pos.mpr h).le, Bool.xor_comm]
+    · simp
+    · simp [h.ne', not_lt.mpr h.le, neg_neg_of_pos h, Bool.xor_comm]
+  · simp
+  · simp only [ExtFloat.extNeg_inf, extMul_inf_finite]
+    by_cases hy : y = 0 <;> simp [hy]
+  · simp [Bool.xor_comm]
+  · simp
+  · simp
+  · simp
+  · simp
+
+private lemma extMul_extNeg_right (fmt : BinaryFormat) (a b : ExtFloat) :
+    extMul fmt a b.extNeg = (extMul fmt a b).extNeg := by
+  rw [extMul_comm, extMul_extNeg_left, extMul_comm]
+
+private lemma extMul_extNeg_extNeg (fmt : BinaryFormat) (a b : ExtFloat) :
+    extMul fmt a.extNeg b.extNeg = extMul fmt a b := by
+  rw [extMul_extNeg_left, extMul_extNeg_right, ExtFloat.extNeg_extNeg]
+
+private lemma extDiv_extNeg_extNeg (fmt : BinaryFormat) {a b : ExtFloat} (hb : b ≠ .finite 0) :
+    extDiv fmt a.extNeg b.extNeg = extDiv fmt a b := by
+  rcases a with x | s₁ | _ <;> rcases b with y | s₂ | _
+  · have hy : y ≠ 0 := fun h0 ↦ hb (by simp [h0])
+    simp only [ExtFloat.extNeg_finite, extDiv_finite_finite, neg_ne_zero.mpr hy, hy, ↓reduceIte]
+    rw [neg_div_neg_eq]
+  · simp
+  · simp
+  · have hy : y ≠ 0 := fun h0 ↦ hb (by simp [h0])
+    simp only [ExtFloat.extNeg_inf, ExtFloat.extNeg_finite, extDiv_inf_finite]
+    rcases lt_trichotomy y 0 with h | rfl | h
+    · simp [h, not_lt.mpr (neg_pos.mpr h).le]
+    · exact absurd rfl hy
+    · simp [not_lt.mpr h.le, neg_neg_of_pos h]
+  · simp
+  · simp
+  · simp
+  · simp
+  · simp
+
+/-- Left-to-right `ExtFloat` summation in IEEE-754 binary format `fmt`. -/
+noncomputable def extSum (fmt : BinaryFormat) : {m : ℕ} → (Fin m → ExtFloat) → ExtFloat
+  | 0, _ => .finite 0
+  | 1, x => x 0
+  | _ + 2, x => extAdd fmt (extSum fmt (Fin.init x)) (x (Fin.last _))
+
+/-- `ExtFloat` inner product in IEEE-754 binary format `fmt`. -/
+noncomputable def extDot (fmt : BinaryFormat) {m : ℕ} (x y : Fin m → ExtFloat) : ExtFloat :=
+  extSum fmt fun i ↦ extMul fmt (x i) (y i)
+
+/-- `ExtFloat` matrix-vector product in IEEE-754 binary format `fmt`. -/
+noncomputable def extMulVec (fmt : BinaryFormat) {m r : ℕ}
+    (M : Matrix (Fin m) (Fin r) ExtFloat) (v : Fin r → ExtFloat) : Fin m → ExtFloat :=
+  fun i ↦ extDot fmt (M i) v
+
+/-- Single back-substitution update step in `ExtFloat` arithmetic for format `fmt`. -/
+noncomputable def extBackSubStep (fmt : BinaryFormat) {k : ℕ}
+    (R : Matrix (Fin k) (Fin k) ExtFloat) (b x : Fin k → ExtFloat) (i : Fin k) : ExtFloat :=
+  extDiv fmt
+    (extSub fmt (b i) (extSum fmt fun t : Fin (k - (i.1 + 1)) ↦
+      extMul fmt (R i ⟨(i.1 + 1) + t.1, by omega⟩) (x ⟨(i.1 + 1) + t.1, by omega⟩)))
+    (R i i)
+
+/-- Recursive back-substitution sweep in `ExtFloat` arithmetic for format `fmt`. -/
+noncomputable def extBackSubIter (fmt : BinaryFormat) {k : ℕ}
+    (R : Matrix (Fin k) (Fin k) ExtFloat) (b : Fin k → ExtFloat) : ℕ → (Fin k → ExtFloat)
+  | 0 => fun _ ↦ .finite 0
+  | m + 1 => let x := extBackSubIter fmt R b m; if h : m < k then
+      Function.update x ⟨k - 1 - m, by omega⟩
+        (extBackSubStep fmt R b x ⟨k - 1 - m, by omega⟩)
+    else x
+
+/-- Upper-triangular back-substitution in `ExtFloat` arithmetic for format `fmt`. -/
+noncomputable def extBackSub (fmt : BinaryFormat) {k : ℕ}
+    (R : Matrix (Fin k) (Fin k) ExtFloat) (b : Fin k → ExtFloat) : Fin k → ExtFloat :=
+  extBackSubIter fmt R b k
+
+lemma extSum_zero (fmt : BinaryFormat) (x : Fin 0 → ExtFloat) :
+    extSum fmt x = .finite 0 := by rfl
+
+lemma extSum_one (fmt : BinaryFormat) (x : Fin 1 → ExtFloat) :
+    extSum fmt x = x 0 := by rfl
+
+lemma extSum_add_two (fmt : BinaryFormat) {m : ℕ} (x : Fin (m + 2) → ExtFloat) :
+    extSum fmt x = extAdd fmt (extSum fmt (Fin.init x)) (x (Fin.last _)) := by rfl
+
+lemma extDot_eq (fmt : BinaryFormat) {m : ℕ} (x y : Fin m → ExtFloat) :
+    extDot fmt x y = extSum fmt fun i ↦ extMul fmt (x i) (y i) := by rfl
+
+lemma extMulVec_apply (fmt : BinaryFormat) {m r : ℕ}
+    (M : Matrix (Fin m) (Fin r) ExtFloat) (v : Fin r → ExtFloat) (i : Fin m) :
+    extMulVec fmt M v i = extDot fmt (M i) v := by rfl
+
+lemma extBackSubStep_eq (fmt : BinaryFormat) {k : ℕ}
+    (R : Matrix (Fin k) (Fin k) ExtFloat) (b x : Fin k → ExtFloat) (i : Fin k) :
+    extBackSubStep fmt R b x i = extDiv fmt
+      (extSub fmt (b i) (extSum fmt fun t : Fin (k - (i.1 + 1)) ↦
+        extMul fmt (R i ⟨(i.1 + 1) + t.1, by omega⟩) (x ⟨(i.1 + 1) + t.1, by omega⟩)))
+      (R i i) := by rfl
+
+lemma extBackSubIter_zero (fmt : BinaryFormat) {k : ℕ}
+    (R : Matrix (Fin k) (Fin k) ExtFloat) (b : Fin k → ExtFloat) :
+    extBackSubIter fmt R b 0 = fun _ ↦ .finite 0 := by rfl
+
+lemma extBackSubIter_succ (fmt : BinaryFormat) {k : ℕ}
+    (R : Matrix (Fin k) (Fin k) ExtFloat) (b : Fin k → ExtFloat) (m : ℕ) :
+    extBackSubIter fmt R b (m + 1) =
+      let x := extBackSubIter fmt R b m
+      if h : m < k then
+        Function.update x ⟨k - 1 - m, by omega⟩
+          (extBackSubStep fmt R b x ⟨k - 1 - m, by omega⟩)
+      else x := by rfl
+
+lemma extBackSub_eq (fmt : BinaryFormat) {k : ℕ}
+    (R : Matrix (Fin k) (Fin k) ExtFloat) (b : Fin k → ExtFloat) :
+    extBackSub fmt R b = extBackSubIter fmt R b k := by rfl
+
+private lemma extSum_extNeg (fmt : BinaryFormat) : ∀ {m : ℕ} (x : Fin m → ExtFloat),
+    extSum fmt (fun i ↦ (x i).extNeg) = (extSum fmt x).extNeg
+  | 0, _ => by simp [extSum]
+  | 1, _ => by simp [extSum]
+  | m + 2, x => by
+    change extAdd fmt (extSum fmt (Fin.init fun i ↦ (x i).extNeg))
+        (x (Fin.last (m + 1))).extNeg =
+      (extAdd fmt (extSum fmt (Fin.init x)) (x (Fin.last (m + 1)))).extNeg
+    rw [show Fin.init (fun i : Fin (m + 2) ↦ (x i).extNeg) =
+        fun i ↦ (Fin.init x i).extNeg from rfl,
+      extSum_extNeg fmt (Fin.init x), extAdd_extNeg]
+
+lemma extSum_signAct (fmt : BinaryFormat) {s : ℝ} (hs : s = 1 ∨ s = -1) {m : ℕ}
+    (x : Fin m → ExtFloat) :
+    extSum fmt (fun i ↦ extSignAct s (x i)) = extSignAct s (extSum fmt x) := by
+  rcases hs with rfl | rfl
+  · simp
+  · simp [extSum_extNeg]
+
+/-- Exact `ExtFloat` sign pull-out on the left of `extDot`. -/
+theorem extDot_signAct_left (fmt : BinaryFormat) {m : ℕ} {s : ℝ} (hs : s = 1 ∨ s = -1)
+    (x y : Fin m → ExtFloat) :
+    extDot fmt (fun i ↦ extSignAct s (x i)) y = extSignAct s (extDot fmt x y) := by
+  rcases hs with rfl | rfl
+  · simp
+  · unfold extDot
+    simp only [extSignAct_neg_one, extMul_extNeg_left]
+    exact extSum_extNeg fmt _
+
+/-- Exact `ExtFloat` paired sign-cancellation in `extDot` (including `±∞`, subnormals, `NaN`). -/
+theorem extDot_signAct_cancel (fmt : BinaryFormat) {m : ℕ} {s : Fin m → ℝ}
+    (hs : ∀ i, s i = 1 ∨ s i = -1) (x y : Fin m → ExtFloat) :
+    extDot fmt (fun i ↦ extSignAct (s i) (x i)) (fun i ↦ extSignAct (s i) (y i)) =
+      extDot fmt x y := by
+  unfold extDot; congr 1; ext i
+  rcases hs i with h | h <;> simp [h, extMul_extNeg_extNeg]
+
+/-- Exact `ExtFloat` sign-diagonal scaling on the left of `extMulVec`. -/
+theorem extMulVec_sign_diag_left (fmt : BinaryFormat) {m r : ℕ}
+    {S : Matrix (Fin m) (Fin m) ℝ} (hS : IsSignDiag S) (M : Matrix (Fin m) (Fin r) ℝ)
+    (v : Fin r → ℝ) :
+    extMulVec fmt ((S * M).map ExtFloat.finite) (ExtFloat.finite ∘ v) =
+      fun i ↦ extSignAct (if S i i = 1 then 1 else -1)
+        (extMulVec fmt (M.map ExtFloat.finite) (ExtFloat.finite ∘ v) i) := by
+  obtain ⟨s, hs, rfl⟩ := hS; ext i
+  have hs_diag : (if Matrix.diagonal s i i = 1 then (1 : ℝ) else -1) = s i := by
+    rcases hs i with h | h <;> simp [h]; norm_num
+  rw [hs_diag]
+  have hrow : (fun j ↦ ((Matrix.diagonal s * M).map ExtFloat.finite) i j) =
+      fun j ↦ extSignAct (s i) ((M.map ExtFloat.finite) i j) := by
+    ext j; simp [Matrix.diagonal_mul, extSignAct_finite (hs i)]
+  change extDot fmt (fun j ↦ ((Matrix.diagonal s * M).map ExtFloat.finite) i j) _ = _
+  rw [hrow]; exact extDot_signAct_left fmt (hs i) _ _
+
+/-- Exact `ExtFloat` sign-flip invariance of back-substitution in IEEE-754 format `fmt`
+(handling overflow to `±∞`, subnormal underflow/flush-to-zero, and `NaN`). -/
+theorem extBackSub_sign_invariant (fmt : BinaryFormat) {k : ℕ}
+    {S : Matrix (Fin k) (Fin k) ℝ} (hS : IsSignDiag S) (R : Matrix (Fin k) (Fin k) ℝ)
+    (hdiag : ∀ i, R i i ≠ 0) (b : Fin k → ExtFloat) :
+    extBackSub fmt ((S * R).map ExtFloat.finite)
+        (fun i ↦ extSignAct (if S i i = 1 then 1 else -1) (b i)) =
+      extBackSub fmt (R.map ExtFloat.finite) b := by
+  obtain ⟨s, hs, rfl⟩ := hS
+  have hs_diag : ∀ i, (if Matrix.diagonal s i i = 1 then (1 : ℝ) else -1) = s i := fun i ↦ by
+    rcases hs i with h | h <;> simp [h]; norm_num
+  simp_rw [hs_diag]
+  suffices h : ∀ m,
+      extBackSubIter fmt ((Matrix.diagonal s * R).map ExtFloat.finite)
+        (fun i ↦ extSignAct (s i) (b i)) m =
+      extBackSubIter fmt (R.map ExtFloat.finite) b m by
+    exact h k
+  intro m; induction m with
+  | zero => rfl
+  | succ r ih =>
+    dsimp only [extBackSubIter]; rw [ih]; split_ifs with hr
+    · congr 1
+      let idx : Fin k := ⟨k - 1 - r, by omega⟩
+      let x := extBackSubIter fmt (R.map ExtFloat.finite) b r
+      have hsub : (extSub fmt (extSignAct (s idx) (b idx))
+            (extSum fmt fun t : Fin (k - (idx.1 + 1)) ↦
+              extMul fmt (((Matrix.diagonal s * R).map ExtFloat.finite) idx
+                ⟨(idx.1 + 1) + t.1, by omega⟩) (x ⟨(idx.1 + 1) + t.1, by omega⟩))) =
+          extSignAct (s idx) (extSub fmt (b idx) (extSum fmt fun t : Fin (k - (idx.1 + 1)) ↦
+            extMul fmt ((R.map ExtFloat.finite) idx ⟨(idx.1 + 1) + t.1, by omega⟩)
+              (x ⟨(idx.1 + 1) + t.1, by omega⟩))) := by
+        have hfn : (fun t : Fin (k - (idx.1 + 1)) ↦
+              extMul fmt (((Matrix.diagonal s * R).map ExtFloat.finite) idx
+                ⟨(idx.1 + 1) + t.1, by omega⟩) (x ⟨(idx.1 + 1) + t.1, by omega⟩)) =
+            fun t : Fin (k - (idx.1 + 1)) ↦
+              extSignAct (s idx) (extMul fmt ((R.map ExtFloat.finite) idx
+                ⟨(idx.1 + 1) + t.1, by omega⟩) (x ⟨(idx.1 + 1) + t.1, by omega⟩)) := by
+          ext t; rcases hs idx with h | h
+          · simp [h, Matrix.diagonal_mul]
+          · simp only [Matrix.map_apply, Matrix.diagonal_mul, h, neg_one_mul, extSignAct_neg_one]
+            rw [← ExtFloat.extNeg_finite]
+            exact extMul_extNeg_left fmt (ExtFloat.finite _) _
+        rw [hfn, extSum_signAct fmt (hs idx)]
+        rcases hs idx with h | h <;> simp [h, extSub_extNeg]
+      dsimp only [extBackSubStep]
+      rw [hsub]; simp only [Matrix.map_apply, Matrix.diagonal_mul]
+      change extDiv fmt _ (ExtFloat.finite (s idx * R idx idx)) = _
+      rcases hs idx with h | h
+      · simp [h]; rfl
+      · simp only [h, extSignAct_neg_one, neg_one_mul]
+        rw [← ExtFloat.extNeg_finite]
+        have hne : ExtFloat.finite (R idx idx) ≠ .finite 0 := by simp [hdiag idx]
+        exact extDiv_extNeg_extNeg fmt hne
+    · rfl
+
+/-- Exact `ExtFloat` sign-flip transformation of `d₁ = J₁ᵀ *ᵥ nStar` in IEEE-754 format `fmt`. -/
+theorem extGiVecD1_sign_flip (fmt : BinaryFormat) {n k : ℕ} (hkn : k ≤ n)
+    (J : Matrix (Fin n) (Fin n) ℝ) {S : Matrix (Fin k) (Fin k) ℝ} (hS : IsSignDiag S)
+    (nStar : Fin n → ℝ) :
+    extMulVec fmt ((splitJ1 hkn J * S)ᵀ.map ExtFloat.finite) (ExtFloat.finite ∘ nStar) =
+      fun i ↦ extSignAct (if S i i = 1 then 1 else -1)
+        (extMulVec fmt ((splitJ1 hkn J)ᵀ.map ExtFloat.finite) (ExtFloat.finite ∘ nStar) i) := by
+  rw [Matrix.transpose_mul, hS.isSymm.eq]
+  exact extMulVec_sign_diag_left fmt hS (splitJ1 hkn J)ᵀ nStar
+
+/-- Exact `ExtFloat` sign-flip invariance of `z = J₂ *ᵥ (J₂ᵀ *ᵥ nStar)` in IEEE-754 format `fmt`
+(covering overflow to `±∞`, subnormal underflow/flush-to-zero, and `NaN`). -/
+theorem extGiVecZ_sign_flip (fmt : BinaryFormat) {n k : ℕ} (hkn : k ≤ n)
+    (J : Matrix (Fin n) (Fin n) ℝ) {V : Matrix (Fin (n - k)) (Fin (n - k)) ℝ}
+    (hV : IsSignDiag V) (nStar : Fin n → ℝ) :
+    extMulVec fmt ((splitJ2 hkn J * V).map ExtFloat.finite)
+        (extMulVec fmt ((splitJ2 hkn J * V)ᵀ.map ExtFloat.finite) (ExtFloat.finite ∘ nStar)) =
+      extMulVec fmt ((splitJ2 hkn J).map ExtFloat.finite)
+        (extMulVec fmt ((splitJ2 hkn J)ᵀ.map ExtFloat.finite) (ExtFloat.finite ∘ nStar)) := by
+  have hV' := hV; obtain ⟨v, hv, rfl⟩ := hV
+  have hd2 : extMulVec fmt ((splitJ2 hkn J * Matrix.diagonal v)ᵀ.map ExtFloat.finite)
+        (ExtFloat.finite ∘ nStar) =
+      fun j ↦ extSignAct (v j)
+        (extMulVec fmt ((splitJ2 hkn J)ᵀ.map ExtFloat.finite) (ExtFloat.finite ∘ nStar) j) := by
+    rw [Matrix.transpose_mul, hV'.isSymm.eq]
+    have hmul := extMulVec_sign_diag_left fmt hV' (splitJ2 hkn J)ᵀ nStar
+    ext j; rw [hmul]
+    rcases hv j with h | h
+    · simp [h]
+    · simp [h, show (-1 : ℝ) ≠ 1 by norm_num]
+  rw [hd2]; ext i
+  have hrow : (fun j ↦ ((splitJ2 hkn J * Matrix.diagonal v).map ExtFloat.finite) i j) =
+      fun j ↦ extSignAct (v j) (((splitJ2 hkn J).map ExtFloat.finite) i j) := by
+    ext j; simp [Matrix.mul_diagonal, extSignAct_finite (hv j), mul_comm]
+  change extDot fmt (fun j ↦ ((splitJ2 hkn J * Matrix.diagonal v).map ExtFloat.finite) i j) _ = _
+  rw [hrow]; exact extDot_signAct_cancel fmt hv _ _
+
+/-- Exact `ExtFloat` sign-flip invariance of `r` under `(J₁, R) ↦ (J₁ * S, S * R)` in IEEE-754
+format `fmt` (e.g. `binary64Format`), covering overflow, subnormal underflow, and `NaN`. -/
+theorem extGiVecR_sign_flip (fmt : BinaryFormat) {n k : ℕ} (hkn : k ≤ n)
+    (J : Matrix (Fin n) (Fin n) ℝ) (R : Matrix (Fin k) (Fin k) ℝ)
+    (hdiag : ∀ i, R i i ≠ 0) {S : Matrix (Fin k) (Fin k) ℝ} (hS : IsSignDiag S)
+    (nStar : Fin n → ℝ) :
+    extBackSub fmt ((S * R).map ExtFloat.finite)
+        (extMulVec fmt ((splitJ1 hkn J * S)ᵀ.map ExtFloat.finite) (ExtFloat.finite ∘ nStar)) =
+      extBackSub fmt (R.map ExtFloat.finite)
+        (extMulVec fmt ((splitJ1 hkn J)ᵀ.map ExtFloat.finite) (ExtFloat.finite ∘ nStar)) := by
+  rw [extGiVecD1_sign_flip fmt hkn J hS nStar]
+  exact extBackSub_sign_invariant fmt hS R hdiag _
+end ExtIEEE
+
 end IEEESignFlip
 
 end Papers.arxiv_2608_30933

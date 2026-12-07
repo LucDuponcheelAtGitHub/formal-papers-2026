@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Chetan Singh, Harish Kumar, Deepak Bhoriya,
    Dinshaw S. Balsara, "Entropy stable numerical schemes for divergence diminishing Chew,
-   Goldberger & Low equations for plasma flows", arXiv:2602.20757 (v1),
+   Goldberger & Low equations for plasma flows", arXiv:2602.20757 (v2),
    https://arxiv.org/abs/2602.20757. Original paper copyright (c) 2026 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -33,7 +33,7 @@ Formalization of the Barth renormalization coefficients (`alphaF`, `alphaS`, `be
 directional eigenvector equations (`primRightEigX_col_eig`, `primRightEigY_col_eig`), linear
 independence / invertibility (`isUnit_primRightEigX`, `isUnit_primRightEigY`), and conservative
 right eigenvector matrices (`consRightEigX`, `consRightEigY`) for the GLM-CGL equations of
-Singh, Kumar, Bhoriya, and Balsara (`arXiv:2602.20757v1`), under standard Lean axioms.
+Singh, Kumar, Bhoriya, and Balsara (`arXiv:2602.20757v2`), under standard Lean axioms.
 
 ## Main declarations
 
@@ -48,7 +48,7 @@ Singh, Kumar, Bhoriya, and Balsara (`arXiv:2602.20757v1`), under standard Lean a
 
 ## Source correspondence
 
-* `cas-sc-main.tex` (`arXiv:2602.20757v1`):
+* `cas-sc-main.tex` (`arXiv:2602.20757v2`):
   Section 3.3 (`\eqref{eq:eigenval_x}`, `\eqref{eq:eigenval_y}`) and
   Appendix C.1 (`\label{App:RE}`, `cas-sc-main.tex:1402-1580`).
 -/

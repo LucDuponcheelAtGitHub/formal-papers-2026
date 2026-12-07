@@ -25,7 +25,7 @@ import Mathlib.Tactic.Ring
 # Compositional Inverses of the Fifth and Sixth Families (`arxiv-2601.02919`)
 
 This module formalizes the odd-degree $\mathbb{F}_{2^2} \setminus \mathbb{F}_2$ compositional
-inverse results in Section 3 of Singh, Kumar, and Prakash (`arXiv:2601.02919v1`) under standard
+inverse results in Section 3 of Singh, Kumar, and Prakash (`arXiv:2601.02919v2`) under standard
 Lean axioms:
 
 1. **Fifth family (`permF5`, `invG5`)**: over a quadratic extension $L / K$ with $|K| = 2^m$, $m$
@@ -64,7 +64,7 @@ Lean axioms:
 
 ## Source correspondence
 
-* `inverse.tex` (`arXiv:2601.02919v1`):
+* `inverse.tex` (`arXiv:2601.02919v2`):
   * Section 3, fifth family (`inverse.tex:765-814`):
     * `inverse.tex:770`: $\gamma^2 + \gamma + 1 = 0$, $\gamma^{2^m} = \gamma + 1$, and
       $\mathrm{Tr}(\gamma) = 1$ from `mem_subfieldFour_and_notMem_bot_iff` and

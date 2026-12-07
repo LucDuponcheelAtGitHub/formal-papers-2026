@@ -37,8 +37,8 @@ Yong Su, *Solutions to several problems on infinite sumset configurations* (`arX
 
 ## Source correspondence
 * `sections/integers_A.tex`:
-  `\label{IA:prop:TD}` (`prop_TD`), `\label{IA:thm:u32a}` and `\label{IA:it:u32a-all}`
-  (`thm_u32a_b`, `thm_u32a`), `\label{IA:rem:u32a}` (`rem_u32a_ii`, `rem_u32a_iii`).
+  Proposition 6.7 (`prop_TD`), Theorem 6.1 and (b)
+  (`thm_u32a_b`, `thm_u32a`), Remark 6.2 (`rem_u32a_ii`, `rem_u32a_iii`).
 
 ## Formalization Notes
 None.

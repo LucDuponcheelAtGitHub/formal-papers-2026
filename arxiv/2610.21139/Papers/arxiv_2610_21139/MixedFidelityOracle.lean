@@ -2,7 +2,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Swati Gupta, Tianjiao Li, "When is a better
    LLM worth paying for? Stochastic Optimization with Switching Mixed-Fidelity Oracles",
-   arXiv:2610.21139, https://arxiv.org/abs/2610.21139. Original paper copyright (c) 2026 the
+   arXiv:2610.21139v1, https://arxiv.org/abs/2610.21139. Original paper copyright (c) 2026 the
    author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided
    without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
    Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
@@ -40,10 +40,10 @@ exact and biased state-dependent quadratic witnesses.
 ## Source correspondence
 
 Anchored to Swati Gupta and Tianjiao Li, *When is a better LLM worth paying for? Stochastic
-Optimization with Switching Mixed-Fidelity Oracles*, `arXiv:2610.21139`
+Optimization with Switching Mixed-Fidelity Oracles*, `arXiv:2610.21139v1`
 (`main_arXiv.tex`):
 
-- Section 1 (`\eqref{eq:bias}`, `\eqref{eq:variance}`): `StochasticOracle`,
+- Section 1 (`Eq. (1.2)`, `Eq. (1.3)`): `StochasticOracle`,
   `StochasticOracle.meanGrad`, `IsMixedFidelityOracle`, `exactGradientOracle`,
   `stateDepQuadraticOracle`.
 - Section 3.1 (Algorithm 2 Step 5) and Appendix A.1 (mini-batch variance reduction):
@@ -51,7 +51,7 @@ Optimization with Switching Mixed-Fidelity Oracles*, `arXiv:2610.21139`
   `isMixedFidelityOracle_minibatchOracle`.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2610_21139
 
@@ -78,6 +78,7 @@ structure StochasticOracle (d : ℕ) (Ξ : Type*) where
   residualVarSq : ℝ
 
 /-- Mean stochastic gradient `g(x) = ∫ ξ, so.query x ξ ∂ν` of `so` under measure `ν`. -/
+@[expose]
 noncomputable def StochasticOracle.meanGrad {d : ℕ} {Ξ : Type*}
     (so : StochasticOracle d Ξ) [MeasurableSpace Ξ] (ν : Measure Ξ)
     (x : EuclideanSpace ℝ (Fin d)) : EuclideanSpace ℝ (Fin d) :=
@@ -88,7 +89,7 @@ theorem StochasticOracle.meanGrad_def {d : ℕ} {Ξ : Type*}
     (so : StochasticOracle d Ξ) [MeasurableSpace Ξ] (ν : Measure Ξ)
     (x : EuclideanSpace ℝ (Fin d)) :
     so.meanGrad ν x = ∫ ξ, so.query x ξ ∂ν :=
-  rfl
+  by rfl
 
 /-- Under a probability measure `ν`, the centered stochastic gradient noise
 `ξ ↦ so.query x ξ - so.meanGrad ν x` has zero expectation whenever `so.query x` is integrable. -/
@@ -105,6 +106,7 @@ measurability of `Function.uncurry so.query`, `L²(ν)` integrability over `X`, 
 `‖so.meanGrad ν x - gradient f x‖ ≤ so.bias`, and state-dependent variance bound
 `∫ ξ, ‖so.query x ξ - so.meanGrad ν x‖ ^ 2 ∂ν ≤ so.stateModulus * (f x - fStar) + so.residualVarSq`.
 -/
+@[expose]
 def IsMixedFidelityOracle {d : ℕ} {Ξ : Type*} [MeasurableSpace Ξ]
     (ν : Measure Ξ) (X : Set (EuclideanSpace ℝ (Fin d)))
     (f : EuclideanSpace ℝ (Fin d) → ℝ) (fStar : ℝ) (so : StochasticOracle d Ξ) : Prop :=
@@ -126,10 +128,10 @@ theorem isMixedFidelityOracle_def {d : ℕ} {Ξ : Type*} [MeasurableSpace Ξ]
         (∀ x ∈ X, ‖so.meanGrad ν x - gradient f x‖ ≤ so.bias) ∧
         (∀ x ∈ X, ∫ ξ, ‖so.query x ξ - so.meanGrad ν x‖ ^ 2 ∂ν ≤
           so.stateModulus * (f x - fStar) + so.residualVarSq)) :=
-  rfl
+  by rfl
 
 /-- Logical equivalence unfolding `IsMixedFidelityOracle`. -/
-@[simp, grind =]
+@[grind =]
 theorem isMixedFidelityOracle_iff {d : ℕ} {Ξ : Type*} [MeasurableSpace Ξ]
     {ν : Measure Ξ} {X : Set (EuclideanSpace ℝ (Fin d))}
     {f : EuclideanSpace ℝ (Fin d) → ℝ} {fStar : ℝ} {so : StochasticOracle d Ξ} :
@@ -140,7 +142,7 @@ theorem isMixedFidelityOracle_iff {d : ℕ} {Ξ : Type*} [MeasurableSpace Ξ]
         (∀ x ∈ X, ‖so.meanGrad ν x - gradient f x‖ ≤ so.bias) ∧
         (∀ x ∈ X, ∫ ξ, ‖so.query x ξ - so.meanGrad ν x‖ ^ 2 ∂ν ≤
           so.stateModulus * (f x - fStar) + so.residualVarSq) :=
-  Iff.rfl
+  by rfl
 
 section MixedFidelityOracleProjections
 
@@ -234,7 +236,7 @@ theorem minibatchOracle_def {d : ℕ} {Ξ : Type*} (so : StochasticOracle d Ξ) 
         bias := so.bias
         stateModulus := so.stateModulus / (m : ℝ)
         residualVarSq := so.residualVarSq / (m : ℝ) } :=
-  rfl
+  by rfl
 
 private lemma integrable_finset_sum_vec {α ι E : Type*} [MeasurableSpace α] {μ : Measure α}
     [NormedAddCommGroup E] (s : Finset ι) {f : ι → α → E} (hf : ∀ i ∈ s, Integrable (f i) μ) :
@@ -453,7 +455,7 @@ theorem exactGradientOracle_def {d : ℕ} (Ξ : Type*)
         bias := 0
         stateModulus := 0
         residualVarSq := 0 } :=
-  rfl
+  by rfl
 
 /-- Under any probability measure `ν`, the mean gradient of `exactGradientOracle` equals
 `gradient f x`. -/
@@ -529,7 +531,7 @@ theorem stateDepQuadraticOracle_def {d : ℕ} {Ξ : Type*} [MeasurableSpace Ξ]
         bias := ‖b‖
         stateModulus := 2 * μ * ∫ ξ, (ζ ξ) ^ 2 ∂ν
         residualVarSq := 0 } :=
-  rfl
+  by rfl
 
 /-- For any measurable centered `L²(ν)` scalar multiplier `ζ`, `0 < μ`, and `0 ≤ cost`,
 `stateDepQuadraticOracle ν μ xStar b ζ cost` satisfies `IsMixedFidelityOracle` for

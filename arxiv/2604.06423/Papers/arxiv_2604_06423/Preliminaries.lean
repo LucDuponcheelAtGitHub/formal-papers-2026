@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Manu Upadhyaya, "The Chambolle--Pock method
    also converges weakly with $0 < \theta \le 1$ and $\tau\sigma\|L\|^{2} < 4\theta(2-\theta)/(1
-   - 2\theta + 9\theta^{2} - 4\theta^{3})$", arXiv:2604.06423v1,
+   - 2\theta + 9\theta^{2} - 4\theta^{3})$", arXiv:2604.06423v2,
    https://arxiv.org/abs/2604.06423. Original paper copyright (c) 2026 Manu Upadhyaya, licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical statements
@@ -27,7 +27,7 @@ import TauCeti.Analysis.Convex.FenchelMoreau
 # Chambolle--Pock Preliminaries, Duality Gap, Parameter Bounds, and Preconditioning Operator
 
 Foundational definitions and preliminary lemmas for the primal-first Chambolle--Pock
-(primal-dual hybrid gradient) algorithm in real Hilbert spaces `H` and `G` (`arXiv:2604.06423v1`):
+(primal-dual hybrid gradient) algorithm in real Hilbert spaces `H` and `G` (`arXiv:2604.06423v2`):
 
 - KKT optimality predicate `IsKKTPoint` and KKT sets `kktSet`, `kktLpSet`.
 - Saddle-point Lagrangian `lagrangian` and primal-dual gap `dualityGap` (with real-valued

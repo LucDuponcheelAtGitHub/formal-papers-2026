@@ -36,7 +36,7 @@ illustrating Sato's Method 3.2 (`meth_3_2`) and the Exponential-Family Method 3.
 
 ## Source correspondence
 
-Source file: `Cavalcante-Patriota.tex` (`arXiv:2603.10288v1`).
+Source file: `Cavalcante-Patriota.tex` (`arXiv:2603.10288v2`).
 
 - Example 4.5 (`\label{ex:4.5}`): `cauchyLocationDensity1D`, `cauchyLocationProdDensity`,
   `cauchyLocationModel`, `orderStats_eq_iff_mem_propLocusUniv_cauchyLocation`,

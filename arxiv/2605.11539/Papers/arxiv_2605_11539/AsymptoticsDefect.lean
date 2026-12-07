@@ -1,7 +1,7 @@
 module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Omer Angel, Gourab Ray, Yinon Spinka, "A
-   noisy min-max game on trees", arXiv:2605.11539, https://arxiv.org/abs/2605.11539. Original
+   noisy min-max game on trees", arXiv:2605.11539v1, https://arxiv.org/abs/2605.11539. Original
    paper copyright (c) 2026 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -20,18 +20,18 @@ import Mathlib.Tactic
 # Limiting Defect Sets and Large-Cluster Upper Bounds
 
 This module formalizes the first part of Section 4.4 of Angel, Ray, and Spinka
-(`arXiv:2605.11539`) under standard Lean axioms: the limiting defect sets $S_\infty^\pm$ and
+(`arXiv:2605.11539v1`) under standard Lean axioms: the limiting defect sets $S_\infty^\pm$ and
 $S_\infty$, the root defect component $K_\infty$, almost-sure structural properties of the
 limiting game value $V_\infty$, and upper bounds on $\Pr(|K_\infty| \ge 3)$.
 
 ## Main declarations
 
-* `Papers.«arxiv-2605.11539».limitPosDefectSet`, `limitNegDefectSet`, `limitDefectSet`,
+* `Papers.arxiv_2605_11539.limitPosDefectSet`, `limitNegDefectSet`, `limitDefectSet`,
   `limitDefectRootComp`, `limitDefectProb`: limiting defect sets $S_\infty^\pm, S_\infty$, root
   component $K_\infty$, and $p = \Pr(V_\infty \ne 0)$.
-* `Papers.«arxiv-2605.11539».GoodLimit`, `ae_goodLimit`: full-measure event on which $V_\infty$
+* `Papers.arxiv_2605_11539.GoodLimit`, `ae_goodLimit`: full-measure event on which $V_\infty$
   satisfies the min-max recursion, parity relation, and finite defect cluster property.
-* `Papers.«arxiv-2605.11539».prob_limitDefectRootComp_ncard_gt_le`,
+* `Papers.arxiv_2605_11539.prob_limitDefectRootComp_ncard_gt_le`,
   `prob_limitDefectRootComp_ncard_eq_three_le`, `prob_limitDefectRootComp_ncard_eq_four_le`,
   `prob_limitDefectRootComp_ncard_ge_three_isBigO`: upper bounds for $|K_\infty| \ge 3$.
 -/
@@ -106,8 +106,9 @@ theorem measureReal_congr_ae {d : ℕ} {s t : Set (CookieSpace d)}
 
 /-- The root belongs to $K_\infty(\omega)$ if and only if it belongs to $S_\infty(\omega)$. -/
 theorem treeRoot_mem_limitDefectRootComp_iff {d : ℕ} {ω : CookieSpace d} :
-    treeRoot d ∈ limitDefectRootComp ω ↔ treeRoot d ∈ limitDefectSet ω :=
-  ⟨fun h ↦ h _ List.prefix_rfl, fun h u hu ↦
+    treeRoot d ∈ limitDefectRootComp ω ↔ treeRoot d ∈ limitDefectSet ω := by
+  rw [limitDefectRootComp_def, rootConnectedComp_def]
+  exact ⟨fun h ↦ h _ List.prefix_rfl, fun h u hu ↦
     (by rw [treeRoot_def] at hu ⊢; exact List.prefix_nil.mp hu : u = treeRoot d) ▸ h⟩
 
 /-- Full-measure regularity event on `CookieSpace d`: all edge cookies are $\pm 1$, every vertex
@@ -222,9 +223,11 @@ theorem goodLimit_val_eq_neg_one_of_not_defect {d : ℕ} (hd : 1 ≤ d) {ω : Co
     (mt (goodLimit_even_iff hd hω v).mp (not_isEvenVertex_iff.mpr ho)); omega
 
 private lemma goodLimit_subset_defectRootComp {d : ℕ} {ω : CookieSpace d} (hω : GoodLimit ω) :
-    limitDefectRootComp ω ⊆ defectRootComp ω := fun _ hv u huv ↦
+    limitDefectRootComp ω ⊆ defectRootComp ω := by
+  rw [limitDefectRootComp_def, defectRootComp_def, rootConnectedComp_def, rootConnectedComp_def]
+  intro _ hv u huv
   let ⟨N, hNlen, hNeq⟩ := goodLimit_exists_eq_gameValueAt hω u
-  mem_totalDefectSet_iff.mpr ⟨N, (mem_limitDefectSet_iff.mp (hv u huv)).elim
+  exact mem_totalDefectSet_iff.mpr ⟨N, (mem_limitDefectSet_iff.mp (hv u huv)).elim
     (fun h ↦ Or.inl (mem_posDefectSet_iff.mpr ⟨hNlen, hNeq ▸ h⟩))
     (fun h ↦ Or.inr (mem_negDefectSet_iff.mpr ⟨hNlen, hNeq ▸ h⟩))⟩
 
@@ -432,8 +435,10 @@ private lemma prob_limitDefectRootComp_eq_le_of_three_le {d : ℕ} (hd : 15 ≤ 
         Finset.mem_sdiff]
       exact ⟨fun ⟨hvA, hneg⟩ ↦ ⟨hvA, fun hvpos ↦ by
           have : 0 < limitGameValueAt _ v := (hω.2.symm ▸ Finset.mem_coe.mpr hvpos).2; omega⟩,
-        fun ⟨hvA, hvnot⟩ ↦ ⟨hvA, (mem_limitDefectSet_iff.mp
-          ((hω.1.symm ▸ Finset.mem_coe.mpr hvA) v List.prefix_rfl)).elim (fun hpos ↦
+        fun ⟨hvA, hvnot⟩ ↦ ⟨hvA, by
+          have hvK : v ∈ limitDefectRootComp _ := hω.1.symm ▸ Finset.mem_coe.mpr hvA
+          rw [limitDefectRootComp_def, rootConnectedComp_def] at hvK
+          exact (mem_limitDefectSet_iff.mp (hvK v List.prefix_rfl)).elim (fun hpos ↦
             (hvnot (Finset.mem_coe.mp (hω.2 ▸ ⟨Finset.mem_coe.mpr hvA, hpos⟩))).elim) id⟩⟩
     have hch : ∀ {ω}, ω ∈ Eevt Apos → ∀ {v : TreeVertex d}, v ∈ A →
         ∀ {i : Fin d}, treeChild v i ∈ limitDefectSet ω → treeChild v i ∈ A :=

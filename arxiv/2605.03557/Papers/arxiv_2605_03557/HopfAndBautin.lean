@@ -24,7 +24,7 @@ import Mathlib.Analysis.Calculus.IteratedDeriv.Lemmas
 
 Formalization under standard Lean axioms of the trace-zero equilibrium Hopf vs. neutral-saddle
 classification, local Hurwitz stability transition across `μ = 0`, the repaired Hopf frequency and
-first Lyapunov coefficient `\eqref{eq:hopf:l1}`, eigenbasis sign-invariance, the eigenvalue
+first Lyapunov coefficient Eq. (11), eigenbasis sign-invariance, the eigenvalue
 real-part crossing speed, and the Bautin second Lyapunov coefficient from Section 2.3 (lines
 231–273) and Section 4 (lines 389–392, 439–445, 475, 487) of `arXiv:2605.03557v1` (`main-new.tex`
 in `arXiv:2605.03557`):
@@ -34,18 +34,20 @@ in `arXiv:2605.03557`):
    `isNeutralSaddle_traceZeroEq_iff`, `isHopfLinear_traceZeroEq_iff`, and local smooth equilibrium
    branch stability transition `exists_equilibrium_branch_stability_near_hopf` (`μ > 0` Hurwitz
    sink vs. `μ < 0` Lyapunov-unstable source when `0 < α + β`).
-2. **First Lyapunov coefficient `\eqref{eq:hopf:l1}`, eigenbasis invariance, and crossing speed
+2. **First Lyapunov coefficient Eq. (11), eigenbasis invariance, and crossing speed
    (Section 2.3, lines 255–262, 266–272)**: general nonzero-basis formula
    `firstLyapunov_traceZeroEq_arbitrary_basis`, unit-basis evaluation
    `firstLyapunov_traceZeroEq_unit`, scaled-basis identity
    `firstLyapunov_traceZeroEq_omega_basis`, sign-invariance `firstLyapunovKuznetsov_neg_iff` /
    `firstLyapunovKuznetsov_pos_iff`, and exact eigenvalue crossing speed
    `hopfCrossSpeed_vectorFieldMu` (`= -2 * (α + β) / ω ^ 2`).
-3. **Bautin point (`γ = 0, μ = 0`) and exact second Lyapunov coefficient (Section 2.3, line 263;
-   Section 4.3, lines 390, 475, 487)**: `bautin_traceZeroEq_at_zero`, exact evaluation
-   `bautinSecondLyapunov_vectorFieldMu_zero` (`= β ^ 2 * (α + β) / ω ^ 6`), nonvanishing
-   characterization `bautinSecondLyapunov_ne_zero_iff` (`↔ α + β ≠ 0 ↔ β ≠ α ∧ β ≠ -α`), and the
-   Figure 2 benchmark witness `mixed_bautin_benchmark_witness` at `(α, β) = (31/10, -13/10)`.
+3. **Bautin point (`γ = 0, λ = 0`, and `μ = 0` when `α + β ≠ 0`) and exact second Lyapunov
+   coefficient (Section 2.3, line 263; Section 4.3, lines 390, 475, 487)**: division-free
+   `bautin_at_zero` and `bautinSecondLyapunov_vectorField_zero` (`= β ^ 2 * (α + β) / ω ^ 6`),
+   `α + β ≠ 0`-guarded `bautin_traceZeroEq_at_zero` and `bautinSecondLyapunov_vectorFieldMu_zero`,
+   nonvanishing characterization `bautinSecondLyapunov_ne_zero_iff`
+   (`↔ α + β ≠ 0 ↔ β ≠ α ∧ β ≠ -α`), and the Figure 2 benchmark witness
+   `mixed_bautin_benchmark_witness` at `(α, β) = (31/10, -13/10)`.
 
 ## Main declarations
 
@@ -61,14 +63,16 @@ in `arXiv:2605.03557`):
   `Papers.arxiv_2605_03557.firstLyapunovKuznetsov_neg_iff`,
   `Papers.arxiv_2605_03557.firstLyapunovKuznetsov_pos_iff`,
   `Papers.arxiv_2605_03557.hopfCrossSpeed_vectorFieldMu`.
-- `Papers.arxiv_2605_03557.bautin_traceZeroEq_at_zero`,
+- `Papers.arxiv_2605_03557.bautin_at_zero`,
+  `Papers.arxiv_2605_03557.bautin_traceZeroEq_at_zero`,
+  `Papers.arxiv_2605_03557.bautinSecondLyapunov_vectorField_zero`,
   `Papers.arxiv_2605_03557.bautinSecondLyapunov_vectorFieldMu_zero`,
   `Papers.arxiv_2605_03557.bautinSecondLyapunov_ne_zero_iff`,
   `Papers.arxiv_2605_03557.mixed_bautin_benchmark_witness`.
 
 ## Source correspondence
 
-- Section 2.3 (`\label{sec:hopf}`, `\eqref{eq:hopf:l1}`, `\eqref{eq:mu_def}`, `main-new.tex`,
+- Section 2.3 (Eq. (11), Eq. (12), `main-new.tex`,
   lines 231–273): trace-zero Hopf vs. neutral-saddle classification, first Lyapunov coefficient,
   eigenbasis scaling, and Bautin point at `γ = 0`.
 - Section 4 & Section 4.3 (`main-new.tex`, lines 389–392, 439–445, 475, 487): equilibrium gain of
@@ -81,7 +85,7 @@ in `arXiv:2605.03557`):
   `y = -x`, `ODE.IsHopfLinear` (`det(J) > 0`) requires `<` (`isHopfLinear_traceZeroEq_iff`), while
   `>` characterizes neutral saddles (`det(J) < 0`, `isNeutralSaddle_traceZeroEq_iff`; see
   `README.md#formalization-notes`, Item 8).
-- Section 2.3, line 257 (`\eqref{eq:hopf:l1}`): `\sqrt{\det(J)}` equals
+- Section 2.3, line 257 (Eq. (11)): `\sqrt{\det(J)}` equals
   `2 * √(-γ ^ 2 - α * β * (α + β) ^ 2) / |α + β|` (`hopfOmega`), including `/ |α + β|` (preserving
   the sign of `ℓ₁`; see `README.md#formalization-notes`, Item 3).
 - Section 4, line 442: *"For `μ > 0`, the Hopf bifurcation is supercritical"* is a prose typo for
@@ -112,7 +116,7 @@ theorem traceZeroEq_def (α β : ℝ) :
     traceZeroEq α β gam = (-gam / (α + β), gam / (α + β)) := by rfl
 
 /-- Repaired Hopf frequency `ω = 2 * √(-gam ^ 2 - α * β * (α + β) ^ 2) / |α + β|` matching
-`√(det J)` along the trace-zero curve (`\eqref{eq:hopf:l1}`). -/
+`√(det J)` along the trace-zero curve (Eq. (11)). -/
 noncomputable def hopfOmega (α β gam : ℝ) : ℝ :=
   2 * Real.sqrt (-gam ^ 2 - α * β * (α + β) ^ 2) / |α + β|
 
@@ -373,7 +377,7 @@ theorem exists_equilibrium_branch_stability_near_hopf {α β gam : ℝ} (hadd : 
   have htr0 : (jacobian α β (pEq 0).1 (pEq 0).2).trace = 0 := by
     rw [hp0]; exact (isEquilibrium_traceZeroEq hab gam).2.2
   have hdet0_ne : (jacobian α β (pEq 0).1 (pEq 0).2).det ≠ 0 := by rw [hp0]; exact hdet0_pos.ne'
-  have htr_deriv := hasDerivAt_trace_along_branch hx hy heq_ev htr0 hdet0_ne
+  have htr_deriv := hasDerivAt_trace_along_branch hab hx hy heq_ev htr0 hdet0_ne
   set d := -4 * (α + β) / (jacobian α β (pEq 0).1 (pEq 0).2).det
   have hd_neg : d < 0 := by
     dsimp [d]; rw [hp0, div_neg_iff]
@@ -684,7 +688,7 @@ theorem firstLyapunov_traceZeroEq_arbitrary_basis {α β gam : ℝ} (hab : α + 
   refine ⟨hκ_pos, hD_kap, hGH_mu, ?_⟩
   rw [ODE.firstLyapunovKuznetsov_def, hGH_mu]; field_simp [hω]; ring
 
-/-- Exact first Lyapunov coefficients (`\eqref{eq:hopf:l1}`) in the unit basis `e₁ = (1, 0)`:
+/-- Exact first Lyapunov coefficients (Eq. (11)) in the unit basis `e₁ = (1, 0)`:
 `ODE.firstLyapunovGH = 2 * β * gam / ω ^ 4` and
 `ODE.firstLyapunovKuznetsov = 4 * β * gam / ω ^ 3`. -/
 theorem firstLyapunov_traceZeroEq_unit {α β gam : ℝ} (hab : α + β ≠ 0)
@@ -804,7 +808,7 @@ theorem hopfCrossSpeed_vectorFieldMu {α β gam : ℝ} (hab : α + β ≠ 0)
     (ContinuousLinearMap.snd ℝ ℝ ℝ).hasFDerivAt.comp_hasDerivAt 0 hp_diff.hasDerivAt
   have htr0 : (jacobian α β (pEq 0).1 (pEq 0).2).trace = 0 := by
     rw [hp0]; exact (isEquilibrium_traceZeroEq hab gam).2.2
-  have hd_tr := hasDerivAt_trace_along_branch hx hy heq_ev htr0 (hp0.symm ▸ hdet_ne)
+  have hd_tr := hasDerivAt_trace_along_branch hab hx hy heq_ev htr0 (hp0.symm ▸ hdet_ne)
   rw [hp0, hdet_eq] at hd_tr
   have heq_d := hd_cs.unique hd_tr
   have hval : ODE.hopfCrossSpeed (fun mu ↦ vectorFieldMu α β mu gam) 0 p₀ =
@@ -935,34 +939,34 @@ private lemma bautin_rat_simplify {α β w : ℝ} (hw : w ≠ 0) (hsq : w ^ 2 = 
   field_simp [hw]
   ring
 
-/-- Bautin degeneration of the first Lyapunov coefficient at `gam = 0, mu = 0` (`Section 2.3`,
-line 263): for `IsMixed α β`, `(0, 0)` is a Hopf equilibrium with frequency
-`ω₀ = 2 * √(-α * β)` (equal to `hopfOmega α β 0` whenever `α + β ≠ 0`) and vanishing first
-Lyapunov coefficients `firstLyapunovGH = 0` and `firstLyapunovKuznetsov = 0`. -/
-theorem bautin_traceZeroEq_at_zero {α β : ℝ} (hmix : IsMixed α β) :
+/-- Bautin degeneration of the first Lyapunov coefficient at `gam = 0, lam = 0` (`Section 2.3`,
+line 263): for `IsMixed α β`, `(0, 0)` is a Hopf equilibrium of the division-free Eq. (4) system
+`vectorField α β 0 0` with frequency `ω₀ = 2 * √(-α * β)` and vanishing first Lyapunov
+coefficients `firstLyapunovGH = 0` and `firstLyapunovKuznetsov = 0`. Whenever `α + β ≠ 0`, this
+coincides with `traceZeroEq α β 0 = (0, 0)`, `lambdaTr0 0 α β = 0`, `hopfOmega α β 0 = ω₀`, and
+`vectorFieldMu α β 0 0`. -/
+theorem bautin_at_zero {α β : ℝ} (hmix : IsMixed α β) :
     let ω₀ := 2 * Real.sqrt (-α * β)
     let J := jacobian α β 0 0
-    traceZeroEq α β 0 = (0, 0) ∧
-      lambdaTr0 0 α β = 0 ∧
+    IsEquilibrium α β 0 0 (0, 0) ∧
       0 < ω₀ ∧
       ODE.IsHopfLinear J ω₀ ∧
-      (α + β ≠ 0 → hopfOmega α β 0 = ω₀) ∧
-      ODE.firstLyapunovGH (vectorFieldMu α β 0 0) (0, 0) (1, 0) J ω₀ = 0 ∧
-      ODE.firstLyapunovKuznetsov (vectorFieldMu α β 0 0) (0, 0) (1, 0) J ω₀ = 0 := by
+      ODE.firstLyapunovGH (vectorField α β 0 0) (0, 0) (1, 0) J ω₀ = 0 ∧
+      ODE.firstLyapunovKuznetsov (vectorField α β 0 0) (0, 0) (1, 0) J ω₀ = 0 ∧
+      (α + β ≠ 0 →
+        traceZeroEq α β 0 = (0, 0) ∧
+        lambdaTr0 0 α β = 0 ∧
+        hopfOmega α β 0 = ω₀ ∧
+        ODE.firstLyapunovGH (vectorFieldMu α β 0 0) (0, 0) (1, 0) J ω₀ = 0 ∧
+        ODE.firstLyapunovKuznetsov (vectorFieldMu α β 0 0) (0, 0) (1, 0) J ω₀ = 0) := by
   intro ω₀ J
   have hpos : 0 < -α * β := by linarith [isMixed_iff.mp hmix]
   have hω₀_pos : 0 < ω₀ := by dsimp [ω₀]; positivity
+  have heq0 : IsEquilibrium α β 0 0 (0, 0) := by
+    rw [isEquilibrium_iff]; norm_num
   have hJ : ODE.IsHopfLinear J ω₀ := by
     refine ⟨hω₀_pos, by dsimp [J]; rw [jacobian_trace]; ring, ?_⟩
     dsimp [J, ω₀]; rw [jacobian_det, mul_pow, Real.sq_sqrt hpos.le]; ring
-  have hom_eq : α + β ≠ 0 → hopfOmega α β 0 = ω₀ := fun hab ↦ by
-    rw [hopfOmega_apply]; simp only [ne_eq, OfNat.ofNat_ne_zero, not_false_eq_true, zero_pow,
-      neg_zero, zero_sub]
-    have h1 : -(α * β * (α + β) ^ 2) = (α + β) ^ 2 * (-α * β) := by ring
-    rw [h1, Real.sqrt_mul (sq_nonneg _), Real.sqrt_sq_eq_abs]
-    dsimp [ω₀]; field_simp [abs_ne_zero.mpr hab]
-  have hvf : vectorFieldMu α β 0 0 = vectorField α β 0 0 := by
-    rw [vectorFieldMu_def, lambdaTr0_zero, add_zero]
   have he₂ : ODE.hopfBasisSecond J ω₀ (1, 0) = (0, 2 * β / ω₀) := by
     dsimp only [J]; rw [ODE.hopfBasisSecond_apply]; ext <;> simp [div_eq_inv_mul]
   have hzero3 :
@@ -999,37 +1003,68 @@ theorem bautin_traceZeroEq_at_zero {α β : ℝ} (hmix : IsMixed α β) :
     rw [ODE.hopfJetSnd_def, iteratedFDeriv_vectorField_two _ _ _ _ _ _ _ 1 1 rfl,
       ODE.hopfCoordSnd_def, he₂]
     simp only [Nat.reduceEqDiff, ↓reduceIte]; ring
-  have hGH0 : ODE.firstLyapunovGH (vectorFieldMu α β 0 0) (0, 0) (1, 0) J ω₀ = 0 := by
-    rw [hvf, ODE.firstLyapunovGH_def, hzero3.1, hzero3.2.1, hzero3.2.2.1, hzero3.2.2.2,
+  have hGH0 : ODE.firstLyapunovGH (vectorField α β 0 0) (0, 0) (1, 0) J ω₀ = 0 := by
+    rw [ODE.firstLyapunovGH_def, hzero3.1, hzero3.2.1, hzero3.2.2.1, hzero3.2.2.2,
       hF11, hF02, hG20, hG11]
     ring
-  refine ⟨by simp [traceZeroEq_apply], lambdaTr0_zero α β, hω₀_pos, hJ, hom_eq, hGH0, ?_⟩
-  rw [ODE.firstLyapunovKuznetsov_def, hGH0, mul_zero]
+  have hKuz0 : ODE.firstLyapunovKuznetsov (vectorField α β 0 0) (0, 0) (1, 0) J ω₀ = 0 := by
+    rw [ODE.firstLyapunovKuznetsov_def, hGH0, mul_zero]
+  refine ⟨heq0, hω₀_pos, hJ, hGH0, hKuz0, fun hab ↦ ?_⟩
+  have hlam : lambdaTr0 0 α β = 0 := lambdaTr0_zero hab
+  have hvf : vectorFieldMu α β 0 0 = vectorField α β 0 0 := by
+    rw [vectorFieldMu_def, hlam, add_zero]
+  have hom_eq : hopfOmega α β 0 = ω₀ := by
+    rw [hopfOmega_apply]; simp only [ne_eq, OfNat.ofNat_ne_zero, not_false_eq_true, zero_pow,
+      neg_zero, zero_sub]
+    have h1 : -(α * β * (α + β) ^ 2) = (α + β) ^ 2 * (-α * β) := by ring
+    rw [h1, Real.sqrt_mul (sq_nonneg _), Real.sqrt_sq_eq_abs]
+    dsimp [ω₀]; field_simp [abs_ne_zero.mpr hab]
+  have htr : traceZeroEq α β 0 = (0, 0) := by
+    rw [traceZeroEq_apply]; ext <;> simp only [neg_zero, zero_div]
+  exact ⟨htr, hlam, hom_eq, hvf ▸ hGH0, hvf ▸ hKuz0⟩
 
-/-- Exact closed-form evaluation of `ODE.bautinSecondLyapunov` at the Bautin point `(0, 0)` for
-`gam = 0, mu = 0` (`Section 2.3`, line 263):
-`ODE.bautinSecondLyapunov (vectorFieldMu α β 0 0) (0, 0) (1, 0) (jacobian α β 0 0) ω₀ =
-β ^ 2 * (α + β) / ω₀ ^ 6 = -(α + β) / (64 * α ^ 3 * β)`. -/
-theorem bautinSecondLyapunov_vectorFieldMu_zero {α β : ℝ} (hmix : IsMixed α β) :
+/-- Guarded trace-zero-coordinate corollary of `bautin_at_zero` at `gam = 0, mu = 0` when
+`α + β ≠ 0`. -/
+theorem bautin_traceZeroEq_at_zero {α β : ℝ} (hmix : IsMixed α β) (hab : α + β ≠ 0) :
     let ω₀ := 2 * Real.sqrt (-α * β)
     let J := jacobian α β 0 0
-    ODE.bautinSecondLyapunov (vectorFieldMu α β 0 0) (0, 0) (1, 0) J ω₀ =
+    traceZeroEq α β 0 = (0, 0) ∧
+      lambdaTr0 0 α β = 0 ∧
+      0 < ω₀ ∧
+      ODE.IsHopfLinear J ω₀ ∧
+      hopfOmega α β 0 = ω₀ ∧
+      ODE.firstLyapunovGH (vectorFieldMu α β 0 0) (0, 0) (1, 0) J ω₀ = 0 ∧
+      ODE.firstLyapunovKuznetsov (vectorFieldMu α β 0 0) (0, 0) (1, 0) J ω₀ = 0 := by
+  intro ω₀ J
+  obtain ⟨_, hω₀_pos, hJ, _, _, hguard⟩ := bautin_at_zero hmix
+  obtain ⟨htr, hlam, hom_eq, hGH0, hKuz0⟩ := hguard hab
+  exact ⟨htr, hlam, hω₀_pos, hJ, hom_eq, hGH0, hKuz0⟩
+
+/-- Exact closed-form evaluation of `ODE.bautinSecondLyapunov` at the Bautin point `(0, 0)` for
+the division-free Eq. (4) system `gam = 0, lam = 0` (`Section 2.3`, line 263):
+`ODE.bautinSecondLyapunov (vectorField α β 0 0) (0, 0) (1, 0) (jacobian α β 0 0) ω₀ =
+β ^ 2 * (α + β) / ω₀ ^ 6 = -(α + β) / (64 * α ^ 3 * β)`, and when `α + β ≠ 0` the same
+formulas hold for `vectorFieldMu α β 0 0` and `hopfOmega α β 0`. -/
+theorem bautinSecondLyapunov_vectorField_zero {α β : ℝ} (hmix : IsMixed α β) :
+    let ω₀ := 2 * Real.sqrt (-α * β)
+    let J := jacobian α β 0 0
+    ODE.bautinSecondLyapunov (vectorField α β 0 0) (0, 0) (1, 0) J ω₀ =
         β ^ 2 * (α + β) / ω₀ ^ 6 ∧
-      ODE.bautinSecondLyapunov (vectorFieldMu α β 0 0) (0, 0) (1, 0) J ω₀ =
+      ODE.bautinSecondLyapunov (vectorField α β 0 0) (0, 0) (1, 0) J ω₀ =
         -(α + β) / (64 * α ^ 3 * β) ∧
       (α + β ≠ 0 →
         ODE.bautinSecondLyapunov (vectorFieldMu α β 0 0) (0, 0) (1, 0) J (hopfOmega α β 0) =
-          β ^ 2 * (α + β) / (hopfOmega α β 0) ^ 6) := by
+          β ^ 2 * (α + β) / (hopfOmega α β 0) ^ 6 ∧
+        ODE.bautinSecondLyapunov (vectorFieldMu α β 0 0) (0, 0) (1, 0) J (hopfOmega α β 0) =
+          -(α + β) / (64 * α ^ 3 * β)) := by
   intro ω₀ J
   have hab_neg : α * β < 0 := isMixed_iff.mp hmix
   have hα : α ≠ 0 := left_ne_zero_of_mul hab_neg.ne
   have hβ : β ≠ 0 := right_ne_zero_of_mul hab_neg.ne
-  obtain ⟨_, _, hω₀_pos, hJ, hom_eq, _, _⟩ := bautin_traceZeroEq_at_zero hmix
+  obtain ⟨_, hω₀_pos, hJ, _, _, hguard⟩ := bautin_at_zero hmix
   have hω : ω₀ ≠ 0 := hω₀_pos.ne'
   have hω_sq : ω₀ ^ 2 = -4 * α * β := by
     have hd := hJ.2.2; rw [jacobian_det] at hd; change ω₀ ^ 2 = -4 * α * β; linarith
-  have hvf : vectorFieldMu α β 0 0 = vectorField α β 0 0 := by
-    rw [vectorFieldMu_def, lambdaTr0_zero, add_zero]
   have hf_cd : ContDiffAt ℝ ⊤ (vectorField α β 0 0) (0, 0) :=
     (contDiff_vectorField α β 0 0).contDiffAt
   have hhot : ∀ p r : ℕ, 3 ≤ p + r → p + r ≤ 5 →
@@ -1102,12 +1137,12 @@ theorem bautinSecondLyapunov_vectorFieldMu_zero {α β : ℝ} (hmix : IsMixed α
     have h := div_mul_I_ofReal z (-4) (by norm_num) hω
     rw [Complex.ofReal_neg, Complex.ofReal_ofNat] at h
     rw [h, show ((-4 : ℝ)⁻¹ : ℝ) = -(1 / 4 : ℝ) by norm_num, Complex.ofReal_neg]; ring
-  have hmain : ODE.bautinSecondLyapunov (vectorFieldMu α β 0 0) (0, 0) (1, 0) J ω₀ =
+  have hmain : ODE.bautinSecondLyapunov (vectorField α β 0 0) (0, 0) (1, 0) J ω₀ =
       (β * ω₀⁻¹) * ((β * ω₀⁻¹) ^ 2 - 1 / 4) * (ω₀⁻¹) ^ 3 := by
-    rw [hvf, ODE.bautinSecondLyapunov_quadratic _ _ _ _ _ hhot, ha20, ha11, ha02]
+    rw [ODE.bautinSecondLyapunov_quadratic _ _ _ _ _ hhot, ha20, ha11, ha02]
     simp only [div_I_ofReal _ hω, div_neg_I_ofReal _ hω, hd2, hdn2, hdn3, hdn4]
     exact bautin_quadratic_re_eval (β * ω₀⁻¹) ω₀⁻¹
-  have h1 : ODE.bautinSecondLyapunov (vectorFieldMu α β 0 0) (0, 0) (1, 0) J ω₀ =
+  have h1 : ODE.bautinSecondLyapunov (vectorField α β 0 0) (0, 0) (1, 0) J ω₀ =
       β ^ 2 * (α + β) / ω₀ ^ 6 := by
     rw [hmain]; exact bautin_rat_simplify hω hω_sq
   have h2 : β ^ 2 * (α + β) / ω₀ ^ 6 = -(α + β) / (64 * α ^ 3 * β) := by
@@ -1116,26 +1151,52 @@ theorem bautinSecondLyapunov_vectorFieldMu_zero {α β : ℝ} (hmix : IsMixed α
         _ = (-4 * α * β) ^ 3 := by rw [hω_sq]
         _ = -64 * α ^ 3 * β ^ 3 := by ring
     rw [hω6]; field_simp [hα, hβ]
-  exact ⟨h1, h1.trans h2, fun hab ↦ by rw [hom_eq hab, h1]⟩
+  refine ⟨h1, h1.trans h2, fun hab ↦ ?_⟩
+  obtain ⟨_, hlam, hom_eq, _, _⟩ := hguard hab
+  have hvf : vectorFieldMu α β 0 0 = vectorField α β 0 0 := by
+    rw [vectorFieldMu_def, hlam, add_zero]
+  rw [hvf, hom_eq]
+  exact ⟨h1, h1.trans h2⟩
+
+/-- Guarded `vectorFieldMu α β 0 0` corollary of `bautinSecondLyapunov_vectorField_zero` when
+`α + β ≠ 0`. -/
+theorem bautinSecondLyapunov_vectorFieldMu_zero {α β : ℝ} (hmix : IsMixed α β)
+    (hab : α + β ≠ 0) :
+    let ω₀ := 2 * Real.sqrt (-α * β)
+    let J := jacobian α β 0 0
+    ODE.bautinSecondLyapunov (vectorFieldMu α β 0 0) (0, 0) (1, 0) J ω₀ =
+        β ^ 2 * (α + β) / ω₀ ^ 6 ∧
+      ODE.bautinSecondLyapunov (vectorFieldMu α β 0 0) (0, 0) (1, 0) J ω₀ =
+        -(α + β) / (64 * α ^ 3 * β) ∧
+      ODE.bautinSecondLyapunov (vectorFieldMu α β 0 0) (0, 0) (1, 0) J (hopfOmega α β 0) =
+        β ^ 2 * (α + β) / (hopfOmega α β 0) ^ 6 := by
+  intro ω₀ J
+  obtain ⟨h1, h2, hguard⟩ := bautinSecondLyapunov_vectorField_zero hmix
+  have hvf : vectorFieldMu α β 0 0 = vectorField α β 0 0 := by
+    rw [vectorFieldMu_def, lambdaTr0_zero hab, add_zero]
+  exact ⟨hvf ▸ h1, hvf ▸ h2, (hguard hab).1⟩
 
 /-- Nonvanishing characterization of the Bautin second Lyapunov coefficient (`Section 2.3`, line
-263): for `IsMixed α β`, `ODE.bautinSecondLyapunov ≠ 0` holds iff `α + β ≠ 0`, and equivalently
-iff `β ≠ α ∧ β ≠ -α` (positive in the canonical mixed half-plane `0 < α + β`). -/
+263): for `IsMixed α β`, `ODE.bautinSecondLyapunov` of the division-free Eq. (4) system
+`vectorField α β 0 0` is nonzero iff `α + β ≠ 0`, equivalently iff `β ≠ α ∧ β ≠ -α`, and is
+strictly positive in the canonical mixed half-plane `0 < α + β` (where `vectorFieldMu α β 0 0`
+and `hopfOmega α β 0` are well-defined and agree). -/
 theorem bautinSecondLyapunov_ne_zero_iff {α β : ℝ} (hmix : IsMixed α β) :
     let ω₀ := 2 * Real.sqrt (-α * β)
     let J := jacobian α β 0 0
-    (ODE.bautinSecondLyapunov (vectorFieldMu α β 0 0) (0, 0) (1, 0) J ω₀ ≠ 0 ↔ α + β ≠ 0) ∧
-    (ODE.bautinSecondLyapunov (vectorFieldMu α β 0 0) (0, 0) (1, 0) J ω₀ ≠ 0 ↔
+    (ODE.bautinSecondLyapunov (vectorField α β 0 0) (0, 0) (1, 0) J ω₀ ≠ 0 ↔ α + β ≠ 0) ∧
+    (ODE.bautinSecondLyapunov (vectorField α β 0 0) (0, 0) (1, 0) J ω₀ ≠ 0 ↔
       β ≠ α ∧ β ≠ -α) ∧
     (0 < α + β →
+      0 < ODE.bautinSecondLyapunov (vectorField α β 0 0) (0, 0) (1, 0) J ω₀ ∧
       0 < ODE.bautinSecondLyapunov (vectorFieldMu α β 0 0) (0, 0) (1, 0)
         J (hopfOmega α β 0)) := by
   intro ω₀ J
   have hab_neg : α * β < 0 := isMixed_iff.mp hmix
   have hβ : β ≠ 0 := right_ne_zero_of_mul hab_neg.ne
-  have hω₀_pos : 0 < ω₀ := (bautin_traceZeroEq_at_zero hmix).2.2.1
-  obtain ⟨h1, _, h3⟩ := bautinSecondLyapunov_vectorFieldMu_zero hmix
-  have hiff1 : ODE.bautinSecondLyapunov (vectorFieldMu α β 0 0) (0, 0) (1, 0) J ω₀ ≠ 0 ↔
+  obtain ⟨_, hω₀_pos, _, _, _, hguard⟩ := bautin_at_zero hmix
+  obtain ⟨h1, _, h3⟩ := bautinSecondLyapunov_vectorField_zero hmix
+  have hiff1 : ODE.bautinSecondLyapunov (vectorField α β 0 0) (0, 0) (1, 0) J ω₀ ≠ 0 ↔
       α + β ≠ 0 := by
     rw [h1, ne_eq, div_eq_zero_iff, or_iff_left (pow_ne_zero 6 hω₀_pos.ne'), mul_eq_zero,
       or_iff_right (pow_ne_zero 2 hβ)]
@@ -1143,14 +1204,21 @@ theorem bautinSecondLyapunov_ne_zero_iff {α β : ℝ} (hmix : IsMixed α β) :
   have hiff2 : α + β ≠ 0 ↔ β ≠ α ∧ β ≠ -α :=
     ⟨fun h ↦ ⟨hne_same, fun hneg ↦ h (by linarith)⟩, fun ⟨_, hneg⟩ h0 ↦ hneg (by linarith)⟩
   refine ⟨hiff1, hiff1.trans hiff2, fun hadd ↦ ?_⟩
-  rw [h3 hadd.ne']
-  have hom_pos : 0 < hopfOmega α β 0 := by
-    rw [(bautin_traceZeroEq_at_zero hmix).2.2.2.2.1 hadd.ne']; exact hω₀_pos
-  exact div_pos (mul_pos (sq_pos_of_ne_zero hβ) hadd) (pow_pos hom_pos 6)
+  have hpos_vf : 0 < ODE.bautinSecondLyapunov (vectorField α β 0 0) (0, 0) (1, 0) J ω₀ := by
+    rw [h1]
+    exact div_pos (mul_pos (sq_pos_of_ne_zero hβ) hadd) (pow_pos hω₀_pos 6)
+  have hpos_mu :
+      0 < ODE.bautinSecondLyapunov (vectorFieldMu α β 0 0) (0, 0) (1, 0) J (hopfOmega α β 0) := by
+    rw [(h3 hadd.ne').1]
+    have hom_pos : 0 < hopfOmega α β 0 := by
+      rw [(hguard hadd.ne').2.2.1]; exact hω₀_pos
+    exact div_pos (mul_pos (sq_pos_of_ne_zero hβ) hadd) (pow_pos hom_pos 6)
+  exact ⟨hpos_vf, hpos_mu⟩
 
 /-- Concrete Figure 2 Bautin benchmark witness at `(α, β) = (31 / 10, -13 / 10)`: at
-`gam = 0, mu = 0`, `firstLyapunovGH = 0`, `firstLyapunovKuznetsov = 0`, and strictly positive
-second Lyapunov coefficient `ODE.bautinSecondLyapunov = 1125 / 1549132 > 0`. -/
+`gam = 0, lam = 0` (equivalently `gam = 0, mu = 0`), `firstLyapunovGH = 0`,
+`firstLyapunovKuznetsov = 0`, and strictly positive second Lyapunov coefficient
+`ODE.bautinSecondLyapunov = 1125 / 1549132 > 0`. -/
 theorem mixed_bautin_benchmark_witness :
     let α : ℝ := 31 / 10
     let β : ℝ := -13 / 10
@@ -1165,9 +1233,9 @@ theorem mixed_bautin_benchmark_witness :
   intro α β ω J
   have hmix : IsMixed α β := by rw [isMixed_iff]; norm_num [α, β]
   have hab : α + β ≠ 0 := by norm_num [α, β]
-  obtain ⟨_, _, _, hJ0, hom_eq, hGH0, hKuz0⟩ := bautin_traceZeroEq_at_zero hmix
-  obtain ⟨_, hrat, _⟩ := bautinSecondLyapunov_vectorFieldMu_zero hmix
-  have hω_eq : ω = 2 * Real.sqrt (-α * β) := hom_eq hab
+  obtain ⟨_, _, _, hJ0, hom_eq, hGH0, hKuz0⟩ := bautin_traceZeroEq_at_zero hmix hab
+  obtain ⟨_, hrat, _⟩ := bautinSecondLyapunov_vectorFieldMu_zero hmix hab
+  have hω_eq : ω = 2 * Real.sqrt (-α * β) := hom_eq
   have hval : ODE.bautinSecondLyapunov (vectorFieldMu α β 0 0) (0, 0) (1, 0) J ω =
       1125 / 1549132 := by
     rw [hω_eq, hrat]; norm_num [α, β]

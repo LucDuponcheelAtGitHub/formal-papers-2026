@@ -2,8 +2,8 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Chance Sanford, "On a Notion of Density
-   Related to Restricted Diophantine Approximation", arXiv:2610.27497,
-   https://arxiv.org/abs/2610.27497. Original paper copyright (c) 2026 the author(s), licensed
+   Related to Restricted Diophantine Approximation", arXiv:2610.27497v1,
+   https://arxiv.org/abs/2610.27497v1. Original paper copyright (c) 2026 Chance Sanford, licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
    statements and proofs translated and formalized in Lean 4; no endorsement by the original
@@ -18,7 +18,7 @@ public import Papers.arxiv_2610_27497.RestrictedApproximation
 # Diophantine Density of Piatetski-Shapiro Sets, Squares, and Open Questions
 
 Formalizes Sections 6–7 of *On a Notion of Density Related to Restricted Diophantine
-Approximation* (`arXiv:2610.27497`, `main_generalized.tex`, lines 633–791):
+Approximation* (`arXiv:2610.27497v1`, `main_generalized.tex`, lines 633–791):
 
 - **Piatetski-Shapiro sets and Lemma 2**: definition of $\mathcal{S}_\tau = \{\lfloor n^\tau
   \rfloor : n \in \mathbb{N}^+\}$ (`Papers.arxiv_2610_27497.piatetskiShapiroSet`), exact counting
@@ -107,7 +107,7 @@ Approximation* (`arXiv:2610.27497`, `main_generalized.tex`, lines 633–791):
     `diophantineDensity_le_of_asymp`.
 -/
 
-@[expose] public section
+public section
 
 open Asymptotics Filter PNat Set
 
@@ -119,6 +119,7 @@ section PiatetskiShapiroBase
 
 /-- The Piatetski-Shapiro set $\mathcal{S}_\tau := \{\lfloor n^\tau \rfloor : n \in \mathbb{N}^+\}$
 viewed as a subset of $\mathbb{N}^+$. -/
+@[expose]
 def piatetskiShapiroSet (τ : ℝ) : Set ℕ+ :=
   {m : ℕ+ | ∃ n : ℕ+, (m : ℕ) = Nat.floor ((n : ℝ) ^ τ)}
 
@@ -450,6 +451,7 @@ theorem max_diophantineDensity_le_union (A B : Set ℕ+) :
 /-- An infinite subset $\mathcal{A} \subseteq \mathbb{N}^+$ is *minimally dense* if every
 partition $\mathcal{A} = \mathcal{A}_1 \sqcup \mathcal{A}_2$ into two infinite subsets satisfies
 $\max(\delta(\mathcal{A}_1), \delta(\mathcal{A}_2)) < \delta(\mathcal{A})$. -/
+@[expose]
 def IsMinimallyDense (A : Set ℕ+) : Prop :=
   A.Infinite ∧ ∀ A₁ A₂ : Set ℕ+, A = A₁ ∪ A₂ → Disjoint A₁ A₂ → A₁.Infinite → A₂.Infinite →
     max (diophantineDensity A₁) (diophantineDensity A₂) < diophantineDensity A

@@ -1,5 +1,7 @@
 # Formalization of *Stochastic Zeroth-Order Optimization Under Heavy-Tailed Noise*
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 This directory contains a complete Lean 4 formalization of the mathematical definitions, lemmas, propositions, theorems, corollaries, and analytical remarks from `arXiv:2605.17394v1` (`main.tex`), built on Mathlib, TauCeti, and two reusable mathematical foundations in `PaperLib`.
 
 ## Source & Attribution

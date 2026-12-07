@@ -21,7 +21,7 @@ import Mathlib.Probability.Kernel.Composition.IntegralCompProd
 Formalization of the untruncated response marginal distributions, positive/unlabeled oracle laws,
 and Lemma 3.4 (`lem:smoothness`) from Section 3.2 (`subsec:learningTruncationSet`) and
 Appendix E.1.2 (`subsubsec:smoothnessProof`) of *Linear Regression with Unknown Truncation Beyond
-Gaussian Features* (`arXiv:2602.12534v1`), proved under standard Lean axioms:
+Gaussian Features* (`arXiv:2602.12534v2`), proved under standard Lean axioms:
 
 1. **Response marginal measures and oracle laws (`eq:closenessGuaranteeS`, `alg:wStar` L468--469)**:
    - `untruncatedGaussianKernel`, `responseMarginalMeasure`, `baseResponseMeasure`.
@@ -47,7 +47,7 @@ Gaussian Features* (`arXiv:2602.12534v1`), proved under standard Lean axioms:
 
 ## Formalization notes
 
-- At `main.tex` L680 and L1845 (`arXiv:2602.12534v1`), the prose identifies the positive-sample
+- At `main.tex` L680 and L1845 (`arXiv:2602.12534v2`), the prose identifies the positive-sample
   response law $(x, y) \sim \mathcal{D}_{\mathrm{trunc}} \mapsto y$ with
   $\mathcal{D}_y(w^\star)\vert_{S^\star}$. Because the survival factor $p(x, w^\star; S^\star)$ in
   $\mathcal{D}_{\mathrm{obs}}$ cancels $1 / p(x, w^\star; S^\star)$ in

@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Inês Aniceto, Paolo Arnaudo, Alex
    Ratcliffe, Michał Spaliński, "Analytic approaches to perturbations of strongly coupled
-   Yang-Mills plasma", arXiv:2606.12529 (v1), https://arxiv.org/abs/2606.12529. Original paper
+   Yang-Mills plasma", arXiv:2606.12529 (v2), https://arxiv.org/abs/2606.12529. Original paper
    copyright (c) 2026 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -26,7 +26,7 @@ import Mathlib.Tactic
 /-!
 # Double-Scaling Expansion, Perturbative `E_n` Recurrence, and Bell Transseries
 
-Formalization of Sections 4.5, 5.3, and 5.4 of `arXiv:2606.12529v1` under standard Lean axioms,
+Formalization of Sections 4.5, 5.3, and 5.4 of `arXiv:2606.12529v2` under standard Lean axioms,
 building on the Section 4.4 and Appendix E.1 Bell-polynomial machinery in
 `Papers.arxiv_2606_12529.FaaDiBrunoBell`:
 
@@ -41,7 +41,7 @@ building on the Section 4.4 and Appendix E.1 Bell-polynomial machinery in
 
 ## Source correspondence
 
-- `article.tex` (`arXiv:2606.12529v1`): `\label{E defn}`, `\label{resummed E recursion}`.
+- `article.tex` (`arXiv:2606.12529v2`): `\label{E defn}`, `\label{resummed E recursion}`.
 
 ## Formalization notes
 

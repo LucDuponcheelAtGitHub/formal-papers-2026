@@ -12,17 +12,17 @@ sources:
   - title: "On the Kolmogorov Superposition Theorem and Regular Means"
     authors:
       - "Miguel de Carvalho"
-    id: "https://arxiv.org/abs/2601.09659v2"
+    id: "https://arxiv.org/abs/2601.09659v1"
     type: "article"
     relationship: "formalizes"
     license: "CC-BY-4.0"
     license_url: "https://creativecommons.org/licenses/by/4.0/"
     author_endorsement: "not-contacted"
     year: 2026
-    url: "https://arxiv.org/abs/2601.09659v2"
+    url: "https://arxiv.org/abs/2601.09659v1"
     source_category: "arxiv"
     arxiv: "2601.09659"
-    arxiv_version: "v2"
+    arxiv_version: "v1"
     submitted_date: "2026-01-14"
     updated_date: "2026-01-15"
 

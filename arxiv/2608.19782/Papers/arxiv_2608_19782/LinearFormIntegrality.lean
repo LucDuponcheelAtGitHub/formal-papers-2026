@@ -57,7 +57,7 @@ Yufei Bai, *The irrationality measure of $\arctan(1/2)$ is at most $8.585166$*
 None.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2608_19782
 
@@ -878,6 +878,7 @@ theorem exists_int_scaled_reducedLcm_mul_higher_poles_integral (n : ℕ) :
 
 /-- The rational scaling factor $2^{-3n+1} 5^n 17^2 L_n$ clearing the denominators of
 $I'_n = -i I_n = a_n + b_n \arctan(1/2)$. -/
+@[expose]
 noncomputable def linearFormScale (n : ℕ) : ℚ :=
   (2 : ℚ) ^ (-3 * (n : ℤ) + 1) * (5 : ℚ) ^ n * 17 ^ 2 * (reducedLcm n : ℚ)
 

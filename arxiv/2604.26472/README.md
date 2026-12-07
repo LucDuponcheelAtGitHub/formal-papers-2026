@@ -1,5 +1,7 @@
 # Lean 4 Formalization of *Order-Sensitive Sequential Interventions on Ideal Lattices* (`arXiv:2604.26472`)
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 ## Formalization Notes
 
 During the formalization of Dmitry Pasechnyuk-Vilensky, *Order-Sensitive Sequential Interventions on Ideal Lattices* (`arXiv:2604.26472`, `nipsreal.tex`), four mathematical discrepancies were identified in Sections 5–6 and Appendices C–D. Each discrepancy is witnessed below by a compiling Lean 4 counterexample on genuine ideal-lattice carriers together with the corresponding repaired formalization.
@@ -37,7 +39,7 @@ During the formalization of Dmitry Pasechnyuk-Vilensky, *Order-Sensitive Sequent
 - **Title**: *Order-Sensitive Sequential Interventions on Ideal Lattices*
 - **Author(s)**: Dmitry Pasechnyuk-Vilensky
 - **Copyright**: Copyright © 2026 Dmitry Pasechnyuk-Vilensky (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2604.26472 (`arXiv:2604.26472`); arXiv math.CO (2026)
+- **Source**: https://arxiv.org/abs/2604.26472 (`arXiv:2604.26472v1`); arXiv math.CO (2026)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` is an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.

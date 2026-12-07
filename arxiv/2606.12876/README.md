@@ -1,5 +1,7 @@
 # Multi-Bitwidth Quantization for LLMs Using Additive Codebooks (`arXiv:2606.12876v2`)
 
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of the mathematical definitions, operational successive-refinement theorems,
 weighted MSE rate-distortion equivalence, reverse water-filling analysis, and Drop-by-Drop (DbyD)
 multi-bitwidth quantization loss and storage formulations from `arXiv:2606.12876v2`, proved under

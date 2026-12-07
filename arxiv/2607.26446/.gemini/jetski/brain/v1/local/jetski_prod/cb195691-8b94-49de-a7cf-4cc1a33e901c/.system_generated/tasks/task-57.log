@@ -1,1 +1,0 @@
-1538:def stamp_status_axioms_text(yaml_text: str, axioms: Sequence[str]) -> str:

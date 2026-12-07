@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Frédéric Vrins, Damiano Brigo, "Exact
-   calibration of structural models via time-change", arXiv:2609.12666 (v1),
+   calibration of structural models via time-change", arXiv:2609.12666 (v2),
    https://arxiv.org/abs/2609.12666. Original paper copyright (c) 2026 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -33,7 +33,7 @@ import TauCeti.Topology.Separation.InvFunOn
 
 This module formalizes the foundational structural-model setup, clock definitions, regularity
 conditions, and implied-clock inversion results from Sections 1–2 of Frédéric Vrins and
-Damiano Brigo, *Exact calibration of structural models via time-change* (`arXiv:2609.12666v1`),
+Damiano Brigo, *Exact calibration of structural models via time-change* (`arXiv:2609.12666v2`),
 under standard Lean axioms.
 
 ## Main declarations
@@ -59,7 +59,7 @@ under standard Lean axioms.
 ## Source correspondence
 
 * Frédéric Vrins and Damiano Brigo, *Exact calibration of structural models via time-change*,
-  `arXiv:2609.12666v1`, Sections 1–2:
+  `arXiv:2609.12666v2`, Sections 1–2:
   * First-passage default time and survival probability: `runningInf`, `firstPassageBelow`,
     `barrierFirstPassage`, `survivalProb`, `fptSurvival`, `barrierSurvival`.
   * Deterministic clock and clock rate: `IsClockWeak`, `IsClockRate`, `IsClock`,

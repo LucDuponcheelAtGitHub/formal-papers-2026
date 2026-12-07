@@ -5,7 +5,7 @@ Source paper attribution (adapted work):
 Adapted (AI-generated Lean 4 formalization) from: Luke S. Baker, Sungil Kwon, Kwame Jyamfi,
 Quinten Cole, Isaac Roybal, AJ Garcia, Phil Torrez, and Lawrence Castellano,
 "Extended State Observer for Localized Fault Awareness in RF Accelerating Structures",
-arXiv:2604.00340 (v1), https://arxiv.org/abs/2604.00340.
+arXiv:2604.00340 (v3), https://arxiv.org/abs/2604.00340.
 Original paper copyright (c) 2026 the author(s), licensed under CC BY 4.0
 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
 (see Section 5 of https://creativecommons.org/licenses/by/4.0/legalcode).
@@ -25,7 +25,7 @@ Formalization of the cavity regulation metrics, receiver-drift regulation contra
 false-localization probability, multi-channel steady-state fault separability versus single-pickup
 aliasing, and LANSCE 805 MHz joint observer benchmark from Section V and Tables I–II of Luke S.
 Baker et al., *Extended State Observer for Localized Fault Awareness in RF Accelerating Structures*,
-`arXiv:2604.00340v1`:
+`arXiv:2604.00340v3`:
 
 1. **Cavity amplitude and phase regulation error metrics (`cavityAmplitude`, `amplitudeError`,
    `phaseError`)**: Euclidean cavity field amplitude `√(x 0 ^ 2 + x 1 ^ 2)` (rotation-invariant

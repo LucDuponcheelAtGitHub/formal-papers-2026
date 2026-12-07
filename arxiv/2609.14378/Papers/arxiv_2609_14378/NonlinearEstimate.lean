@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Stephen Wiggins, "From Transition-State
    Geometry to Gap Times: What Lagrangian Betweenness Measures in Chemical Reaction Dynamics",
-   arXiv:2609.14378 (v1), https://arxiv.org/abs/2609.14378. Original paper copyright (c) 2026
+   arXiv:2609.14378 (v2), https://arxiv.org/abs/2609.14378. Original paper copyright (c) 2026
    the author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/),
    provided without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
    Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
@@ -31,7 +31,7 @@ import TauCeti.Analysis.Normed.Operator.Exponential
 
 Formalizes Sections 3.4-3.5 (Eqs. 280-314) and Appendix A (Eqs. 817-846) of Stephen Wiggins,
 *From Transition-State Geometry to Gap Times: What Lagrangian Betweenness Measures in Chemical
-Reaction Dynamics* (`arXiv:2609.14378v1`), under standard Lean axioms. Source discrepancies: None.
+Reaction Dynamics* (`arXiv:2609.14378v2`), under standard Lean axioms. Source discrepancies: None.
 -/
 
 public section

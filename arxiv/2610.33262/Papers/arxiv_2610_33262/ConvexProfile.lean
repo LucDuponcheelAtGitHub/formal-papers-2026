@@ -20,7 +20,7 @@ import Mathlib.Analysis.Convex.Deriv
 # Convex Profile, Supporting-Plane Bound, and Stake Mixtures for Lower Entropy Auditing
 
 This module formalizes the convex optimization certificate and stake-scale mixture closure for the
-lower-end entropy e-process from `arXiv:2610.33262v1`:
+lower-end entropy e-process from `arXiv:2610.33262v2`:
 
 - **Convexity of `F_t(p; h)` (`ent:prop:profile`)**: `lowerStepFactor`, `convexOn_lowerLogProfile`,
   proving convexity of the lower log wealth profile over the standard probability simplex `Δ^{L-1}`

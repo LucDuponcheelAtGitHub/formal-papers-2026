@@ -1,5 +1,7 @@
 # Formalization of `arxiv-2601.18173` — *Vertex degrees in grid graphs associated with 213-avoiding permutations*
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 ## Formalization Notes
 
 This section records the two proof-step discrepancies identified during the formalization of

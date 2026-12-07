@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Michael Bücker, "The price of a weak shadow
    variable: inference under nonignorable missingness as relevance vanishes", arXiv:2610.14695
-   (v1), https://arxiv.org/abs/2610.14695. Original paper copyright (c) 2026 the author(s),
+   (v3), https://arxiv.org/abs/2610.14695. Original paper copyright (c) 2026 the author(s),
    licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without
    warranties (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications:
    mathematical statements and proofs translated and formalized in Lean 4; no endorsement by the
@@ -30,53 +30,53 @@ import Mathlib.Topology.ContinuousOn
 /-!
 # Model, Identified Curve, and Continuous Relevance Parameter
 
-This module formalizes Section 2 (`\label{sec-curve}`) of Michael Bücker's
+This module formalizes Section 2 of Michael Bücker's
 "The price of a weak shadow variable: inference under nonignorable missingness as relevance
-vanishes" (`arXiv:2610.14695v1`):
+vanishes" (`arXiv:2610.14695v3`):
 
 - Working logistic propensity `expit`, `linearPred`, `workingPropensity`, conditional-independence
   exclusion restriction `ShadowExclusion`, propensity-weighted score `propensityWeightedScore`,
   the stacked estimating vector `momentVector`, and its `Z`-coordinate `zMomentCoord`.
-- **The identified curve** (`\label{prp-curve}`): local implicit-function existence, uniqueness,
+- **The identified curve** (Proposition 2.1): local implicit-function existence, uniqueness,
   and derivative `-J(s)⁻¹ ∂F/∂s`, together with global open-closed continuation along any convex
   interval `S ⊆ ℝ` on which solutions remain precompact in the parameter domain.
-- **Factorization of the identifying signal** (`\label{lem-signal}`, `\label{eq-factorisation}`):
+- **Factorization of the identifying signal** (Lemma 2.1, eq. (5)):
   mean zero, unit-variance preservation, and covariance `ρ` for the continuous relevance
   parametrization `Z = ρ S + √(1 - ρ²) ν`, and exact factorization `E[g_Z(θ(s))] = ρ · φ(s)`
   along the identified curve.
 
 ## Main declarations
 
-- `Papers.«arxiv-2610.14695».expit`, `Papers.«arxiv-2610.14695».workingPropensity`,
-  `Papers.«arxiv-2610.14695».ShadowExclusion`, `Papers.«arxiv-2610.14695».propensityWeightedScore`,
-  `Papers.«arxiv-2610.14695».momentVector`, `Papers.«arxiv-2610.14695».zMomentCoord`.
-- `Papers.«arxiv-2610.14695».existsUnique_local_identifiedCurve`,
-  `Papers.«arxiv-2610.14695».existsUnique_global_identifiedCurve`.
-- `Papers.«arxiv-2610.14695».relevanceParam`,
-  `Papers.«arxiv-2610.14695».integral_relevanceParam`,
-  `Papers.«arxiv-2610.14695».variance_relevanceParam`,
-  `Papers.«arxiv-2610.14695».cov_relevanceParam`,
-  `Papers.«arxiv-2610.14695».integral_zMomentCoord_eq_mul`.
+- `Papers.arxiv_2610_14695.expit`, `Papers.arxiv_2610_14695.workingPropensity`,
+  `Papers.arxiv_2610_14695.ShadowExclusion`, `Papers.arxiv_2610_14695.propensityWeightedScore`,
+  `Papers.arxiv_2610_14695.momentVector`, `Papers.arxiv_2610_14695.zMomentCoord`.
+- `Papers.arxiv_2610_14695.existsUnique_local_identifiedCurve`,
+  `Papers.arxiv_2610_14695.existsUnique_global_identifiedCurve`.
+- `Papers.arxiv_2610_14695.relevanceParam`,
+  `Papers.arxiv_2610_14695.integral_relevanceParam`,
+  `Papers.arxiv_2610_14695.variance_relevanceParam`,
+  `Papers.arxiv_2610_14695.cov_relevanceParam`,
+  `Papers.arxiv_2610_14695.integral_zMomentCoord_eq_mul`.
 
 ## Source correspondence
 
-- `\label{eq-propensity}`: `expit`, `linearPred`, `workingPropensity`.
-- `\label{eq-exclusion}`: `ShadowExclusion`.
-- `\label{eq-moments}`: `propensityWeightedScore`, `weightingResidual`, `momentVector`,
+- eq. (1): `expit`, `linearPred`, `workingPropensity`.
+- eq. (2): `ShadowExclusion`.
+- eq. (3): `propensityWeightedScore`, `weightingResidual`, `momentVector`,
   `zMomentCoord`.
-- `\label{prp-curve}`: `existsUnique_local_identifiedCurve`,
+- Proposition 2.1: `existsUnique_local_identifiedCurve`,
   `existsUnique_global_identifiedCurve`.
-- `\label{eq-relevance}` & `\label{lem-signal}` (`\label{eq-factorisation}`):
+- eq. (4) & Lemma 2.1 (eq. (5)):
   `relevanceParam`, `integral_relevanceParam`, `variance_relevanceParam`, `cov_relevanceParam`,
   `integral_zMomentCoord_eq_mul`.
 
 ## Source notes
 
-See `Papers/arxiv-2610.14695/README.md` (`## Formalization Notes`) for global-continuation
-domain bounds on `\label{prp-curve}`.
+See `README.md` (`## Formalization Notes`) for global-continuation domain bounds on
+Proposition 2.1.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2610_14695
 
@@ -88,7 +88,7 @@ open scoped Pointwise Topology ProbabilityTheory
 section PropensityModel
 
 /-- Inverse logit link $\mathrm{expit}(u) = (1 + e^{-u})^{-1}$, realized via `Real.sigmoid`. -/
-noncomputable def expit (u : ℝ) : ℝ := Real.sigmoid u
+@[expose] noncomputable def expit (u : ℝ) : ℝ := Real.sigmoid u
 
 /-- Definitional expansion of `expit`. -/
 theorem expit_def : expit = Real.sigmoid := rfl
@@ -112,8 +112,8 @@ theorem inv_expit_eq_one_add_exp (u : ℝ) : (expit u)⁻¹ = 1 + exp (-u) := by
 
 /-- Data-dependent linear predictor $w = \langle \gamma_X, x \rangle + \gamma_Y y$ on an arbitrary
 real inner product covariate space `E`. -/
-noncomputable def linearPred {E : Type*} [NormedAddCommGroup E] [InnerProductSpace ℝ E]
-    (γX : E) (γY : ℝ) (y : ℝ) (x : E) : ℝ :=
+@[expose] noncomputable def linearPred {E : Type*} [NormedAddCommGroup E]
+    [InnerProductSpace ℝ E] (γX : E) (γY : ℝ) (y : ℝ) (x : E) : ℝ :=
   inner ℝ γX x + γY * y
 
 /-- Definitional unfolding of `linearPred`. -/
@@ -128,8 +128,8 @@ theorem linearPred_apply {E : Type*} [NormedAddCommGroup E] [InnerProductSpace �
 
 /-- Working response propensity $\pi_\gamma(y, x) = \mathrm{expit}(\gamma_0 +
 \langle \gamma_X, x \rangle + \gamma_Y y)$. -/
-noncomputable def workingPropensity {E : Type*} [NormedAddCommGroup E] [InnerProductSpace ℝ E]
-    (γ₀ : ℝ) (γX : E) (γY : ℝ) (y : ℝ) (x : E) : ℝ :=
+@[expose] noncomputable def workingPropensity {E : Type*} [NormedAddCommGroup E]
+    [InnerProductSpace ℝ E] (γ₀ : ℝ) (γX : E) (γY : ℝ) (y : ℝ) (x : E) : ℝ :=
   expit (γ₀ + linearPred γX γY y x)
 
 /-- Definitional unfolding of `workingPropensity`. -/
@@ -163,7 +163,7 @@ theorem inv_workingPropensity {E : Type*} [NormedAddCommGroup E] [InnerProductSp
   rw [workingPropensity, inv_expit_eq_one_add_exp]
 
 /-- Shadow-variable exclusion restriction $Z \perp\!\!\!\perp R \mid (Y, X)$ under `P`. -/
-def ShadowExclusion {Ω 𝓨 𝓧 𝓩 𝓡 : Type*} [MeasurableSpace Ω] [StandardBorelSpace Ω]
+@[expose] def ShadowExclusion {Ω 𝓨 𝓧 𝓩 𝓡 : Type*} [MeasurableSpace Ω] [StandardBorelSpace Ω]
     [MeasurableSpace 𝓨] [MeasurableSpace 𝓧] [MeasurableSpace 𝓩] [MeasurableSpace 𝓡]
     (P : Measure Ω) [IsFiniteMeasure P] (Y : Ω → 𝓨) (X : Ω → 𝓧) (Z : Ω → 𝓩) (R : Ω → 𝓡)
     (hYX : Measurable (fun ω ↦ (Y ω, X ω))) : Prop :=
@@ -179,7 +179,7 @@ theorem shadowExclusion_iff {Ω 𝓨 𝓧 𝓩 𝓡 : Type*} [MeasurableSpace Ω
   Iff.rfl
 
 /-- Propensity-weighted estimating score $(R / \pi_\gamma)\,\psi$. -/
-noncomputable def propensityWeightedScore {Ω F : Type*} [SMul ℝ F]
+@[expose] noncomputable def propensityWeightedScore {Ω F : Type*} [SMul ℝ F]
     (R prop : Ω → ℝ) (ψ : Ω → F) (ω : Ω) : F :=
   (R ω / prop ω) • ψ ω
 
@@ -195,7 +195,7 @@ theorem propensityWeightedScore_apply {Ω F : Type*} [SMul ℝ F]
     propensityWeightedScore R prop ψ ω = (R ω / prop ω) • ψ ω := rfl
 
 /-- Inverse-probability weighting residual $R / \pi_\gamma - 1$. -/
-noncomputable def weightingResidual {Ω : Type*} (R prop : Ω → ℝ) (ω : Ω) : ℝ :=
+@[expose] noncomputable def weightingResidual {Ω : Type*} (R prop : Ω → ℝ) (ω : Ω) : ℝ :=
   R ω / prop ω - 1
 
 /-- Definitional unfolding of `weightingResidual`. -/
@@ -208,7 +208,7 @@ theorem weightingResidual_apply {Ω : Type*} (R prop : Ω → ℝ) (ω : Ω) :
     weightingResidual R prop ω = R ω / prop ω - 1 := rfl
 
 /-- Stacked estimating moment vector `((R / π_γ) • ψ, (R / π_γ - 1) • h)`. -/
-noncomputable def momentVector {Ω F₁ F₂ : Type*} [SMul ℝ F₁] [SMul ℝ F₂]
+@[expose] noncomputable def momentVector {Ω F₁ F₂ : Type*} [SMul ℝ F₁] [SMul ℝ F₂]
     (R prop : Ω → ℝ) (ψ : Ω → F₁) (h : Ω → F₂) (ω : Ω) : F₁ × F₂ :=
   (propensityWeightedScore R prop ψ ω, weightingResidual R prop ω • h ω)
 
@@ -225,7 +225,7 @@ theorem momentVector_apply {Ω F₁ F₂ : Type*} [SMul ℝ F₁] [SMul ℝ F₂
     momentVector R prop ψ h ω = ((R ω / prop ω) • ψ ω, (R ω / prop ω - 1) • h ω) := rfl
 
 /-- The $Z$-coordinate $g_Z = (R / \pi_\gamma - 1) Z$ of the stacked estimating vector. -/
-noncomputable def zMomentCoord {Ω : Type*} (R prop Z : Ω → ℝ) (ω : Ω) : ℝ :=
+@[expose] noncomputable def zMomentCoord {Ω : Type*} (R prop Z : Ω → ℝ) (ω : Ω) : ℝ :=
   weightingResidual R prop ω * Z ω
 
 /-- Definitional unfolding of `zMomentCoord`. -/
@@ -246,7 +246,7 @@ section IdentifiedCurve
 variable {E F : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] [CompleteSpace E]
   [NormedAddCommGroup F] [NormedSpace ℝ F] [CompleteSpace F]
 
-/-- **Local identified curve** (`\label{prp-curve}`, local part): if `Φ : ℝ × E → F` is $C^1$ near
+/-- **Local identified curve** (Proposition 2.1, local part): if `Φ : ℝ × E → F` is $C^1$ near
 `(s₀, η₀)` with `Φ (s₀, η₀) = 0` and invertible partial derivative `D₂Φ(s₀, η₀)`, then there exists
 a `C^1` curve `η : ℝ → E` with `η s₀ = η₀`, locally solving `Φ (s, η s) = 0`, unique on a
 neighborhood of `(s₀, η₀)`, with derivative `-J(s₀)⁻¹ (∂Φ/∂s)(s₀, η₀)`. -/
@@ -663,7 +663,7 @@ private lemma exists_left_identifiedBranch
   · intro s hs
     simpa [Φ', L] using hsol_rev (-s) ⟨neg_le_neg hs.2, neg_le_neg hs.1⟩
 
-/-- **Global identified curve** (`\label{prp-curve}`): on a convex interval `S ⊆ ℝ` containing `s₀`,
+/-- **Global identified curve** (Proposition 2.1): on a convex interval `S ⊆ ℝ` containing `s₀`,
 if `Φ` is `C¹` on an open `U ⊇ S ×ˢ V`, `Φ (s₀, η₀) = 0`, the partial Jacobian `D₂Φ` is
 invertible along zeros in `S ×ˢ V`, and zeros over compact subintervals `[a, b] ⊆ S` stay inside
 compact subsets of `V`, then there exists a unique continuous curve `η : ℝ → E` on `S` with
@@ -887,8 +887,8 @@ end IdentifiedCurve
 
 section RelevanceParam
 
-/-- Continuous relevance parametrization `Z = ρ S + √(1 - ρ²) ν` (`\label{eq-relevance}`). -/
-noncomputable def relevanceParam {Ω : Type*} (ρ : ℝ) (S ν : Ω → ℝ) (ω : Ω) : ℝ :=
+/-- Continuous relevance parametrization `Z = ρ S + √(1 - ρ²) ν` (eq. (4)). -/
+@[expose] noncomputable def relevanceParam {Ω : Type*} (ρ : ℝ) (S ν : Ω → ℝ) (ω : Ω) : ℝ :=
   ρ * S ω + Real.sqrt (1 - ρ ^ 2) * ν ω
 
 /-- Definitional unfolding of `relevanceParam`. -/
@@ -910,7 +910,7 @@ theorem integral_relevanceParam {Ω : Type*} [MeasurableSpace Ω] {P : Measure �
     integral_const_mul, integral_const_mul, hS_mean, hν_mean]
   ring
 
-/-- Unit-variance preservation for `relevanceParam` (`\label{eq-relevance}`): when `ρ² ≤ 1` and
+/-- Unit-variance preservation for `relevanceParam` (eq. (4)): when `ρ² ≤ 1` and
 `S, ν` have unit variance and zero covariance, `Var[relevanceParam ρ S ν; P] = 1`. -/
 theorem variance_relevanceParam {Ω : Type*} [MeasurableSpace Ω] {P : Measure Ω}
     [IsProbabilityMeasure P] {ρ : ℝ} (hρ : ρ ^ 2 ≤ 1) {S ν : Ω → ℝ}
@@ -926,7 +926,7 @@ theorem variance_relevanceParam {Ω : Type*} [MeasurableSpace Ω] {P : Measure �
   have hsq : Real.sqrt (1 - ρ ^ 2) ^ 2 = 1 - ρ ^ 2 := Real.sq_sqrt (sub_nonneg.mpr hρ)
   linarith
 
-/-- Covariance with `S` equals `ρ` for `relevanceParam` (`\label{eq-relevance}`). -/
+/-- Covariance with `S` equals `ρ` for `relevanceParam` (eq. (4)). -/
 theorem cov_relevanceParam {Ω : Type*} [MeasurableSpace Ω] {P : Measure Ω}
     [IsProbabilityMeasure P] (ρ : ℝ) {S ν : Ω → ℝ}
     (hS_mem : MemLp S 2 P) (hν_mem : MemLp ν 2 P)
@@ -942,7 +942,7 @@ theorem cov_relevanceParam {Ω : Type*} [MeasurableSpace Ω] {P : Measure Ω}
     covariance_comm ν S, hS_var, hcov]
   ring
 
-/-- **Signal factorization** (`\label{lem-signal}`, `\label{eq-factorisation}`): along any curve
+/-- **Signal factorization** (Lemma 2.1, eq. (5)): along any curve
 `s ↦ (γ₀ s, γX s, s)` with `Z = relevanceParam ρ S ν` and `ν` independent of `(R, Y, X)` of
 mean zero, the `Z`-coordinate moment expectation factorizes as `ρ · φ(s)` where `φ(s)` is
 independent of `ρ`. -/

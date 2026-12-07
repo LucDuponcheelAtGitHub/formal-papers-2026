@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Hideaki Iiduka, "Muon Converges under
    Heavy-Tailed Noise: Nonconvex Hölder-Smooth Empirical Risk Minimization", arXiv:2603.15059
-   (v1), https://arxiv.org/abs/2603.15059. Original paper copyright (c) 2026 the author(s),
+   (v2), https://arxiv.org/abs/2603.15059. Original paper copyright (c) 2026 the author(s),
    licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without
    warranties (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications:
    mathematical statements and proofs translated and formalized in Lean 4; no endorsement by the
@@ -15,13 +15,13 @@ public import Papers.arxiv_2603_15059.MuonDescent
 public import Papers.arxiv_2603_15059.StepSizeSchedules
 
 /-!
-# Muon Optimizer with Momentum: Almost Sure Convergence and Convergence Rates (`arXiv:2603.15059v1`)
+# Muon Optimizer with Momentum: Almost Sure Convergence and Convergence Rates (`arXiv:2603.15059v2`)
 
 Formalizes the almost sure stationarity convergence, Cesàro upper and lower convergence rate bounds,
 and polynomial step-size rate analysis for the Muon optimizer with momentum $\beta \in [0, 1)$ from
 Section 1.3.3 (`L144–169`) and Section 5.2–5.3 (`L1236–1337`) of Hideaki Iiduka's *"Muon Converges
 under Heavy-Tailed Noise: Nonconvex Hölder-Smooth Empirical Risk Minimization"*
-(`arXiv:2603.15059v1`) under standard Lean axioms:
+(`arXiv:2603.15059v2`) under standard Lean axioms:
 
 - **Almost sure convergence (`\label{thm:muon_convergence}`, `L1239–1259`)**: proves via the
   Robbins–Siegmund theorem (`MeasureTheory.IsAlmostSupermartingale`) along `pastFiltration ℱ`
@@ -55,7 +55,7 @@ under Heavy-Tailed Noise: Nonconvex Hölder-Smooth Empirical Risk Minimization"*
 - `\label{sec:1.3.3}` (`L144–169`), `\label{thm:muon_convergence}` (`L1239–1259`),
   `\eqref{muon_condition}`, `\label{thm:muon_convergence_rate_upper}` (`L1265–1321`), and
   `\label{thm:muon_convergence_rate_lower}` (`L1326–1336`) in
-  `iiduka2026_v1.tex` (`arXiv:2603.15059v1`).
+  `iiduka2026_v1.tex` (`arXiv:2603.15059v2`).
 
 ## Formalization Notes
 

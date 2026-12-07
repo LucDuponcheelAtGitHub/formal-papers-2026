@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Phi Dung Hoang, Hong Duc Nguyen, "On the
-   separation Łojasiewicz exponents of real analytic sets in the real plane", arXiv:2603.15532 (v1),
+   separation Łojasiewicz exponents of real analytic sets in the real plane", arXiv:2603.15532 (v2),
    https://arxiv.org/abs/2603.15532. Original paper copyright (c) 2026 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -28,7 +28,7 @@ import TauCeti.RingTheory.LaurentSeries.Ramified
 Formalizes the geometric and algebraic foundations of Subsection 2.1
 (`\label{subsection-key-lemmas}`) of Phi-Dung Hoang and Hong-Duc Nguyen,
 *On the separation Łojasiewicz exponents of real analytic sets in the real plane*
-(`arXiv:2603.15532v1`):
+(`arXiv:2603.15532v2`):
 
 1. **Mini-regularity in $x$ and bivariate Taylor expansion**: `IsMiniRegularInX`,
    `taylorCoeff2D`, formal Puiseux substitution `substPuiseux` ($f(\phi(y), y)$), and shifted

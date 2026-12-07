@@ -4,7 +4,7 @@ module
    Adapted (AI-generated Lean 4 formalization) from: Aristides V. Doumas, S. Spektor,
    "Kolmogorov-Type Maximal Inequalities for Independent and Dependent Negative Binomial Random
    Variables: Sharp Bounds, Sub-Exponential Refinements, and Applications to Overdispersed Count
-   Data", arXiv:2602.18184 (v1), https://arxiv.org/abs/2602.18184. Public domain dedication
+   Data", arXiv:2602.18184 (v2), https://arxiv.org/abs/2602.18184. Public domain dedication
    under CC0 1.0 (https://creativecommons.org/publicdomain/zero/1.0/), provided without
    warranties (see https://creativecommons.org/publicdomain/zero/1.0/legalcode). Modifications:
    formalized in Lean 4; no endorsement by the original authors is implied. See
@@ -26,7 +26,7 @@ import Mathlib.Probability.Independence.Basic
 # Moment-Matched Numerical Comparisons, COVID-19 Surveillance, and Non-Vacuity Witnesses
 
 Formalizes the concrete parameterizations and control-limit instantiations in Sections 5.1 and 6
-of Doumas and Spektor (`arXiv:2602.18184v1`), together with joint non-vacuity witnesses on canonical
+of Doumas and Spektor (`arXiv:2602.18184v2`), together with joint non-vacuity witnesses on canonical
 product and Poisson-Gamma mixture spaces for every main theorem of the formalization.
 
 ## Main declarations

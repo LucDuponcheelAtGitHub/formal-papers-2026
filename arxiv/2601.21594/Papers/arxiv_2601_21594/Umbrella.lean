@@ -11,14 +11,14 @@ module
    implied. See README.md.
 -/
 
-public import «Papers».arxiv_2601_21594.Defs
-public import «Papers».arxiv_2601_21594.ReverseLp
-public import «Papers».arxiv_2601_21594.ElementaryInequalities
-public import «Papers».arxiv_2601_21594.SequenceBounds
-public import «Papers».arxiv_2601_21594.TwoFunctionBounds
-public import «Papers».arxiv_2601_21594.MainTwoFunctionTheorem
-public import «Papers».arxiv_2601_21594.TwoFunctionApplications
-public import «Papers».arxiv_2601_21594.EqualityAndComparison
+import «Papers».arxiv_2601_21594.Defs
+import «Papers».arxiv_2601_21594.ReverseLp
+import «Papers».arxiv_2601_21594.ElementaryInequalities
+import «Papers».arxiv_2601_21594.SequenceBounds
+import «Papers».arxiv_2601_21594.TwoFunctionBounds
+import «Papers».arxiv_2601_21594.MainTwoFunctionTheorem
+import «Papers».arxiv_2601_21594.TwoFunctionApplications
+import «Papers».arxiv_2601_21594.EqualityAndComparison
 
 /-!
 # Formalization of Aghajani–Kinnunen (`arXiv:2601.21594v1`)
@@ -38,9 +38,9 @@ to sums of $L^p$ functions in connection with Carbery's problems"*, `arXiv:2601.
   and `2 ≤ p`), and `L^p` power/Hölder bridges.
 - `Papers.arxiv_2601_21594.ElementaryInequalities`: Lemma 3.1 sharp constants `cpConst` and
   `cpPrimeConst`, two-variable and `n`-term scalar inequalities, Ivanisvili–Mooney scalar
-  inequalities, Example 2.4 scalar strict comparison, and calculus bounds for `(1 + t)^p - t^p`.
+  inequalities, Example 2.5 scalar strict comparison, and calculus bounds for `(1 + t)^p - t^p`.
 - `Papers.arxiv_2601_21594.SequenceBounds`: Theorem 1.2 finite-sum and infinite-series `L^p`
-  bounds for `2 ≤ p` and `1 ≤ p < 2`.
+  bounds for `2 ≤ p` and `1 ≤ p ≤ 2`.
 - `Papers.arxiv_2601_21594.TwoFunctionBounds`: Lemma 2.1 norm product/difference bounds,
   Remark 2.2 reverse Minkowski inequalities, and parametric integral differentiability.
 - `Papers.arxiv_2601_21594.MainTwoFunctionTheorem`: Theorem 1.1 two-function `L^p` sum bounds
@@ -51,7 +51,7 @@ to sums of $L^p$ functions in connection with Carbery's problems"*, `arXiv:2601.
   comparison and Lipschitz error bound.
 - `Papers.arxiv_2601_21594.EqualityAndComparison`: Remark 2.4 full equality characterization
   (`upperJ p μ f g = lowerJ p μ f g` iff disjoint or proportional on `{g ≠ 0}`) and Example 2.5
-  strict improvement over the Ivanisvili–Mooney upper bound.
+  strict improvement over the Ivanisvili–Mooney upper and lower bounds.
 -/
 
 namespace Papers.arxiv_2601_21594

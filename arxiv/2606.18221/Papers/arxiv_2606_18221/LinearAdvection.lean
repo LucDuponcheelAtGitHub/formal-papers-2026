@@ -25,7 +25,7 @@ import Mathlib.MeasureTheory.Integral.IntervalIntegral.Periodic
 
 Mathematical formalization (under standard Lean axioms) of Section 4.1 and Appendix B.3.1 of Hao
 Wang, Chi-Wang Shu, and Qi Tang, *LGNO: A Local--Global Neural Operator for Hyperbolic Conservation
-Laws* (`arXiv:2606.18221v1`):
+Laws* (`arXiv:2606.18221v2`):
 
 1. **Classical and distributional linear advection transport**: `advectionFlux1D`, traveling wave
    `advectionWave c u₀ t x = u₀ (x - c * t)`, classical conservation-law solutions

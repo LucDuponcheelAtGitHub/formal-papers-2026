@@ -1,5 +1,7 @@
 # A Tight Channel-Capacity Lower Bound for the Simultaneous Wireless Information and Power Transfer Integrated Receiver (`arXiv:2604.18986v1`)
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of the mathematical system model, Lemma 1, Proposition 1, Appendix
 derivations, and Gamma-optimized channel-capacity lower bound of `arXiv:2604.18986v1`.
 

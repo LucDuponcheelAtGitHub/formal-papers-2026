@@ -24,7 +24,7 @@ import Mathlib.RingTheory.Polynomial.Pochhammer
 
 Formalizes the general Cauchy-product and Euler-transformation reduction for series of the form
 Eq. (1.4) (Section 1 and Table 1 of Roman Le Lan, *Series for $1/\pi$ arising from Cauchy product*,
-`arXiv:2604.03327v1`):
+`arXiv:2604.03327v2`):
 
 1. **General reduction (`generalSeriesTerm_hasSum_pochhammer`,
    `generalSeriesTerm_tsum_eq_pochhammer`)**: for every $a, b \in \mathbb{Z}$ and every
@@ -55,7 +55,7 @@ Eq. (1.4) (Section 1 and Table 1 of Roman Le Lan, *Series for $1/\pi$ arising fr
 
 ## Source correspondence
 
-* `arXiv:2604.03327v1`, Section 1 (Eq. (1.4)), Section 2 (p. 2), and Table 1. See
+* `arXiv:2604.03327v2`, Section 1 (Eq. (1.4)), Section 2 (p. 2), and Table 1. See
   `Papers/arxiv_2604_03327/Errata.lean` and `README.md#formalization-notes` for the three
   discrepant entries in Table 1 (Col 1 Row 3, Col 2 Row 2 / unnumbered display following Eq. (5.1),
   and Col 2 Row 4).

@@ -25,7 +25,7 @@ import Mathlib.Analysis.SpecialFunctions.Stirling
 
 This module formalizes the subpacketization comparison and Stirling asymptotic analysis
 (Section III, Remark 1) together with the phantom-user padding and adjacent-integer memory-sharing
-extensions for non-integer operating parameters (Section III, Remark 2) of `arXiv:2606.01353v1`.
+extensions for non-integer operating parameters (Section III, Remark 2) of `arXiv:2606.01353v2`.
 
 ## Main declarations
 

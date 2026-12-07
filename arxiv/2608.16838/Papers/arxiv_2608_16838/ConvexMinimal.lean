@@ -43,7 +43,7 @@ Waggoner, "Sample Complexity of Peer Prediction" (`arXiv:2608.16838v1`).
   inequality.
 * `existsUnique_isConvexMinimal`, `unique_convexMinimal_characterization`: existence and uniqueness
   of the convex-minimal unbiased estimator.
-* `convexMinimalDMI_tally`, `convexMinimalDMI`, `tallyExpectation_convexMinimalDMI_tally`,
+* `convexMinimalDMITally`, `convexMinimalDMI`, `tallyExpectation_convexMinimalDMI_tally`,
   `isConvexMinimal_convexMinimalDMI`, `convexMinimalDMI_tally_eq_plugin`,
   `sampleVariance_convexMinimalDMI_antitone`: closed-form `k`-sample convex-minimal estimator of
   unit-normalized binary DMI for `4 ≤ k`, plug-in representation, and variance monotonicity.
@@ -264,7 +264,7 @@ lemma sampleExpectation_comp_perm (F : PMF (Fin n × Fin m))
   rw [hprod]
   rfl
 
-/-- Observation (`\label{obs:make-new-estimators}`, part 1): the output of the permutation variance
+/-- Observation 22 (part 1): the output of the permutation variance
 grinder is sample-order-invariant. -/
 theorem permGrinder_isSampleOrderInvariant (g : (Fin k → Fin n × Fin m) → ℝ) :
     IsSampleOrderInvariant (permGrinder g) := by
@@ -275,7 +275,7 @@ theorem permGrinder_isSampleOrderInvariant (g : (Fin k → Fin n × Fin m) → �
   refine Fintype.sum_equiv (Equiv.mulLeft τ) _ _ fun σ ↦ ?_
   rfl
 
-/-- Observation (`\label{obs:make-new-estimators}`, part 2): the permutation variance grinder
+/-- Observation 22 (part 2): the permutation variance grinder
 preserves expectations under every joint distribution `F`. -/
 theorem sampleExpectation_permGrinder (F : PMF (Fin n × Fin m))
     (g : (Fin k → Fin n × Fin m) → ℝ) :
@@ -287,7 +287,7 @@ theorem sampleExpectation_permGrinder (F : PMF (Fin n × Fin m))
     Nat.cast_ne_zero.mpr Fintype.card_ne_zero
   rw [← mul_assoc, inv_mul_cancel₀ hpos, one_mul]
 
-/-- Observation (`\label{obs:make-new-estimators}`, part 3): if `g` is an unbiased estimator of `G`,
+/-- Observation 22 (part 3): if `g` is an unbiased estimator of `G`,
 then `permGrinder g` is also an unbiased estimator of `G`. -/
 theorem permGrinder_isUnbiasedEstimator {G : PMF (Fin n × Fin m) → ℝ}
     {g : (Fin k → Fin n × Fin m) → ℝ} (hg : IsUnbiasedEstimator g G) :
@@ -325,7 +325,7 @@ theorem eq_of_isUnbiasedEstimator_of_isSampleOrderInvariant [NeZero n] [NeZero m
       ← (isUnbiasedEstimator_iff _ _).mp h₁ F, ← (isUnbiasedEstimator_iff _ _).mp h₂ F]
   rw [hteq]
 
-/-- Lemma (`\label{lma:sample-order-invariance-implies-convex-minimal}`, weak form): the output of
+/-- Theorem 24 (weak form): the output of
 the permutation variance grinder is convex-dominated by the input estimator `g`. -/
 theorem convexDominates_permGrinder (g : (Fin k → Fin n × Fin m) → ℝ) :
     ConvexDominates g (permGrinder g) := by
@@ -398,7 +398,7 @@ private lemma jointMatrix_uniformJointPMF_pos [NeZero n] [NeZero m] (i : Fin n) 
       (Nat.pos_of_ne_zero (NeZero.ne m)))
   exact inv_pos.mpr hnm
 
-/-- Lemma (`\label{lma:sample-order-invariance-implies-convex-minimal}`, strict form): if `g` is
+/-- Theorem 24 (strict form): if `g` is
 not sample-order-invariant, then `g` strictly convex-dominates `permGrinder g`. -/
 theorem strictConvexDominates_permGrinder_of_not_isSampleOrderInvariant [NeZero n] [NeZero m]
     {g : (Fin k → Fin n × Fin m) → ℝ} (hnot : ¬ IsSampleOrderInvariant g) :
@@ -505,8 +505,7 @@ theorem existsUnique_isConvexMinimal [NeZero n] [NeZero m]
   exact eq_of_isUnbiasedEstimator_of_isSampleOrderInvariant
     hmin.1 (permGrinder_isUnbiasedEstimator hg₀) hinv (permGrinder_isSampleOrderInvariant g₀)
 
-/-- Full characterization of the unique convex-minimal estimator from
-`\label{cor:output-of-permutation-variance-grinder-is-unique-and-convex-minimal}`: it equals
+/-- Full characterization of the unique convex-minimal estimator from `Theorem 25`: it equals
 `permGrinder g` for every unbiased estimator `g`, is sample-order-invariant, and is strictly
 convex-dominated by every other unbiased estimator. -/
 theorem unique_convexMinimal_characterization [NeZero n] [NeZero m]
@@ -661,7 +660,7 @@ section BinaryConvexMinimalDMI
 
 /-- The tally-matrix form of the `k`-sample convex-minimal unbiased estimator of unit-normalized
 binary DMI. -/
-def convexMinimalDMI_tally (k : ℕ) (q : TallyMatrix k 2 2) : ℝ :=
+def convexMinimalDMITally (k : ℕ) (q : TallyMatrix k 2 2) : ℝ :=
   let q00 : ℝ := q.toFun 0 0
   let q01 : ℝ := q.toFun 0 1
   let q10 : ℝ := q.toFun 1 0
@@ -671,7 +670,7 @@ def convexMinimalDMI_tally (k : ℕ) (q : TallyMatrix k 2 2) : ℝ :=
       q10 * q01 * ((q10 - 1) * (q01 - 1) - q00 * q11))
 
 lemma convexMinimalDMI_tally_def (k : ℕ) (q : TallyMatrix k 2 2) :
-    convexMinimalDMI_tally k q =
+    convexMinimalDMITally k q =
       (16 * ((k - 4).factorial : ℝ) / (k.factorial : ℝ)) *
         ((q.toFun 0 0 : ℝ) * (q.toFun 1 1 : ℝ) *
             (((q.toFun 0 0 : ℝ) - 1) * ((q.toFun 1 1 : ℝ) - 1) -
@@ -683,21 +682,21 @@ lemma convexMinimalDMI_tally_def (k : ℕ) (q : TallyMatrix k 2 2) :
 
 /-- Sequence-level `k`-sample convex-minimal estimator of unit-normalized binary DMI. -/
 def convexMinimalDMI (k : ℕ) (seq : Fin k → Fin 2 × Fin 2) : ℝ :=
-  convexMinimalDMI_tally k (seqToTally seq)
+  convexMinimalDMITally k (seqToTally seq)
 
 lemma convexMinimalDMI_def (k : ℕ) :
-    convexMinimalDMI k = convexMinimalDMI_tally k ∘ seqToTally :=
+    convexMinimalDMI k = convexMinimalDMITally k ∘ seqToTally :=
   (rfl)
 
 @[simp, grind =]
 lemma convexMinimalDMI_apply (k : ℕ) (seq : Fin k → Fin 2 × Fin 2) :
-    convexMinimalDMI k seq = convexMinimalDMI_tally k (seqToTally seq) :=
+    convexMinimalDMI k seq = convexMinimalDMITally k (seqToTally seq) :=
   (rfl)
 
 lemma isSampleOrderInvariant_convexMinimalDMI (k : ℕ) :
     IsSampleOrderInvariant (convexMinimalDMI k) :=
   (isSampleOrderInvariant_iff_exists_tally (convexMinimalDMI k)).mpr
-    ⟨convexMinimalDMI_tally k, rfl⟩
+    ⟨convexMinimalDMITally k, rfl⟩
 
 /-- Empirical joint distribution `q / k` associated to a nonempty tally matrix `q`. -/
 def empiricalPMF {k n m : ℕ} (hk : 0 < k) (q : TallyMatrix k n m) : PMF (Fin n × Fin m) :=
@@ -936,14 +935,14 @@ private lemma descFactorial_four_mul_factorial_sub {k : ℕ} (hk : 4 ≤ k) :
   simp only [Nat.factorial_succ]
   ring
 
-/-- Theorem (`\label{thm:convex-minimal-dmi-estimator-with-binary-alphabet}`, unbiasedness):
+/-- Theorem 26 (unbiasedness):
 for any `4 ≤ k` and any binary joint distribution `F`, the tally-matrix estimator
-`convexMinimalDMI_tally k` is unbiased for `dmiNormalized F = 16 * det(F)^2`. -/
+`convexMinimalDMITally k` is unbiased for `dmiNormalized F = 16 * det(F)^2`. -/
 theorem tallyExpectation_convexMinimalDMI_tally {k : ℕ} (hk : 4 ≤ k)
     (F : PMF (Fin 2 × Fin 2)) :
-    tallyExpectation F (convexMinimalDMI_tally k) = dmiNormalized F := by
+    tallyExpectation F (convexMinimalDMITally k) = dmiNormalized F := by
   rw [← sampleExpectation_comp_seqToTally]
-  have hdecomp : (convexMinimalDMI_tally k ∘ seqToTally) =
+  have hdecomp : (convexMinimalDMITally k ∘ seqToTally) =
       fun seq : Fin k → Fin 2 × Fin 2 ↦
         (16 * ((k - 4).factorial : ℝ) / (k.factorial : ℝ)) *
           ((((Finset.univ.filter fun e : Fin 4 ↪ Fin k ↦
@@ -1005,11 +1004,11 @@ theorem isConvexMinimal_convexMinimalDMI {k : ℕ} (hk : 4 ≤ k) :
   isConvexMinimal_iff_isSampleOrderInvariant.mpr
     ⟨isUnbiasedEstimator_convexMinimalDMI hk, isSampleOrderInvariant_convexMinimalDMI k⟩
 
-/-- Plug-in empirical DMI representation (`arxiv-main.tex:612`) of `convexMinimalDMI_tally k` for
+/-- Plug-in empirical DMI representation (`arxiv-main.tex:612`) of `convexMinimalDMITally k` for
 `4 ≤ k`: it equals a rescaled and shifted version of `dmiNormalized` evaluated at the empirical
 joint distribution `empiricalPMF`. -/
 theorem convexMinimalDMI_tally_eq_plugin {k : ℕ} (hk : 4 ≤ k) (q : TallyMatrix k 2 2) :
-    convexMinimalDMI_tally k q =
+    convexMinimalDMITally k q =
       (((k - 4).factorial : ℝ) * (k : ℝ) ^ 4 / (k.factorial : ℝ)) *
         (dmiNormalized (empiricalPMF (by omega) q) +
           (16 / (k : ℝ) ^ 4) *
@@ -1035,11 +1034,10 @@ theorem sampleVariance_convexMinimalDMI_antitone {k₁ k₂ : ℕ} (hk₁ : 4 �
 
 /-! ### Four-Sample Binary DMI Lookup Table (Corollary 3.5) -/
 
-/-- Corollary (`\label{cor:four-sample-convex-minimal-dmi-estimator-with-binary-alphabet}`,
-lookup table): explicit evaluation of `convexMinimalDMI_tally 4` on every `4`-sample binary tally
-matrix. -/
+/-- Corollary 27 (lookup table): explicit evaluation of `convexMinimalDMITally 4` on every
+`4`-sample binary tally matrix. -/
 theorem convexMinimalDMI_tally_four (q : TallyMatrix 4 2 2) :
-    convexMinimalDMI_tally 4 q =
+    convexMinimalDMITally 4 q =
       if (q.toFun 0 0, q.toFun 0 1, q.toFun 1 0, q.toFun 1 1) = (2, 0, 0, 2) ∨
           (q.toFun 0 0, q.toFun 0 1, q.toFun 1 0, q.toFun 1 1) = (0, 2, 2, 0) then (8 : ℝ) / 3
       else if (q.toFun 0 0, q.toFun 0 1, q.toFun 1 0, q.toFun 1 1) = (1, 1, 1, 1) then -(4 : ℝ) / 3
@@ -1093,9 +1091,8 @@ theorem convexMinimalDMI_tally_four (q : TallyMatrix 4 2 2) :
     rw [hrewrite, ht1, ht2, ht3]
     norm_num
 
-/-- Corollary (`\label{cor:four-sample-convex-minimal-dmi-estimator-with-binary-alphabet}`,
-convex-minimality): the 4-sample estimator `convexMinimalDMI 4` is the unique convex-minimal
-4-sample unbiased estimator of `dmiNormalized`. -/
+/-- Corollary 27 (convex-minimality): the 4-sample estimator `convexMinimalDMI 4` is the unique
+convex-minimal 4-sample unbiased estimator of `dmiNormalized`. -/
 theorem isConvexMinimal_convexMinimalDMI_four :
     IsConvexMinimal (convexMinimalDMI 4) dmiNormalized :=
   isConvexMinimal_convexMinimalDMI (le_refl 4)

@@ -1,5 +1,7 @@
 # Formalization of arXiv:2611.22213v1 — *On continuous unitriangular matrices on $\mathbb{R}^2$*
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Complete, `sorry`-free Lean 4 formalization of Jürgen Leiterer,
 *On continuous unitriangular matrices on $\mathbb{R}^2$* (`arXiv:2611.22213v1`), built over
 `Mathlib` and `TauCeti` (`TauCeti.AlgebraicTopology.Singular.BrouwerFixedPoint`) in Lean with

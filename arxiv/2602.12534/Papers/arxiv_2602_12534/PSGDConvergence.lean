@@ -25,7 +25,7 @@ import TauCeti.MeasureTheory.Function.L2Space
 # Analysis of Projected SGD with Biased Gradients and Majority-Ball Boosting
 
 Formalization of Section E.2.5 (`\label{subsubsec:psgdAnalysis}`, `main.tex` L2528–2802) of
-*Linear Regression with Unknown Truncation Beyond Gaussian Features* (`arXiv:2602.12534v1`), under
+*Linear Regression with Unknown Truncation Beyond Gaussian Features* (`arXiv:2602.12534v2`), under
 standard Lean axioms:
 
 1. **Algorithm 5 (`alg:psgd`, `main.tex` L2531–2557)**: `psgdStepSize`, `psgdIterates`,

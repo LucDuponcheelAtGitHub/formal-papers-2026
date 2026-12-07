@@ -74,7 +74,7 @@ Formalizes the remaining analytical and manufactured exact profiles from Section
   exceed size $1$); `diracCase2Density` restores $\mathbf{1}_{(0, 1)}(x)$.
 - `NCFE.tex` lines 2325 and 2384 write $u(\mathbf{x}, 0)$ instead of $u(\mathbf{x}, t)$ for the
   2D/3D manufactured profiles (`manufacturedProductProfile`) with nonzero manufactured source
-  `manufacturedProductSource`; see Section 6 (line 2473) and `README.md#formalization-notes` §6.
+  `manufacturedProductSource`; see Section 6 (line 2473) and `README.md#formalization-notes` §8.
 -/
 
 public section

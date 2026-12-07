@@ -40,7 +40,7 @@ Corresponds to `appendix.tex` (`Lemmas C.1–C.2`).
   See `README.md#formalization-notes`.
 -/
 
-@[expose] public section
+public section
 
 open Filter MeasureTheory ProbabilityTheory
 open scoped Matrix NNReal RealInnerProductSpace Topology

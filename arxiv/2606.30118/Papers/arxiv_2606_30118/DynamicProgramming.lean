@@ -1,7 +1,7 @@
 module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Jung-hun Kim, Vianney Perchet, "Effective
-   Horizons for Prophet Inequalities with Discounted I.I.D. Rewards", arXiv:2606.30118 (v1),
+   Horizons for Prophet Inequalities with Discounted I.I.D. Rewards", arXiv:2606.30118 (v2),
    https://arxiv.org/abs/2606.30118. Original paper copyright (c) 2026 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -21,7 +21,7 @@ import Papers.arxiv_2606_30118.EffectiveHorizon
 # Dynamic Programming Optimality via the Snell Envelope
 
 This module formalizes Proposition 16 of
-`arXiv:2606.30118v1` (Appendix A.6, `proof_DP.tex`), establishing finite-horizon optimality of the
+`arXiv:2606.30118v2` (Appendix A.6, `proof_DP.tex`), establishing finite-horizon optimality of the
 backward-induction dynamic programming policy $\tau_{\mathrm{DP}}$ among all stopping times
 adapted to the natural filtration of independent reward observations $(X_i)_{i < n}$:
 

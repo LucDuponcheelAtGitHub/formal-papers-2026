@@ -1,5 +1,7 @@
 # Why Self-Supervised Encoders Want to Be Normal (`arXiv:2604.27743v2`)
 
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of all mathematical definitions, propositions, theorems, corollaries, remarks,
 analytical examples, and appendix derivations from Yuval Domb,
 *"Why Self-Supervised Encoders Want to Be Normal"* (`arXiv:2604.27743v2`), proved in Lean under

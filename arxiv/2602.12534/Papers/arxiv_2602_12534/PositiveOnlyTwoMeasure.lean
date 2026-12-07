@@ -21,7 +21,7 @@ import Mathlib.Data.Fin.Tuple.Sort
 # Two-Measure Positive/Unlabeled Set Learning Transfer (`alg:unions`)
 
 Formalizes the two-measure transfer of repaired `alg:unions` from Section 3.2 and Appendix E.1 of
-*Linear Regression with Unknown Truncation Beyond Gaussian Features* (`arXiv:2602.12534v1`),
+*Linear Regression with Unknown Truncation Beyond Gaussian Features* (`arXiv:2602.12534v2`),
 proved under standard Lean axioms:
 
 - `setLearningSampleSize_bounds`: explicit sample-complexity inequalities for

@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Leonard Boussioux, Alexandre Jacquillat,
    Ryne Reger, Jacob Wachspress, "Predictive and Prescriptive AI toward Optimizing Wildfire
-   Suppression", arXiv:2605.04510 (v1), https://arxiv.org/abs/2605.04510v1. Original paper copyright
+   Suppression", arXiv:2605.04510 (v2), https://arxiv.org/abs/2605.04510v2. Original paper copyright
    (c) 2026 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -69,7 +69,7 @@ standard Lean axioms:
 ## Source correspondence
 
 Corresponds to Appendix A.3 (Problem `(EC.1)`, `(EC.1a)–(EC.1h)`, `Proposition EC.1`) and
-Section 4.3 (Problem `(1)`, `(1a)–(1f)`) of `main.tex` (`arXiv:2605.04510v1`).
+Section 4.3 (Problem `(1)`, `(1a)–(1f)`) of `main.tex` (`arXiv:2605.04510v2`).
 
 ## Formalization notes
 

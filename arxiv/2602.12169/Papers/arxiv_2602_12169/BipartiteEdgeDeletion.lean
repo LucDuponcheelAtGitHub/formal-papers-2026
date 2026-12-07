@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Ton That Quoc Tan, "Independence
-   Polynomials of graphs and degree of $h$-polynomials of edge ideals", arXiv:2602.12169v1,
+   Polynomials of graphs and degree of $h$-polynomials of edge ideals", arXiv:2602.12169v2,
    https://arxiv.org/abs/2602.12169. Original paper copyright (c) 2026 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -14,7 +14,7 @@ public import Papers.arxiv_2602_12169.MultipartiteTrees
 public import Mathlib.Combinatorics.SimpleGraph.DeleteEdges
 
 /-!
-# Section 4.2 (Part 2): Bipartite Edge Deletion from `K_{m, n}` (`arXiv:2602.12169v1`)
+# Section 4.2 (Part 2): Bipartite Edge Deletion from `K_{m, n}` (`arXiv:2602.12169v2`)
 
 Formalizes the second half of Section 4.2 on iterative edge deletion from complete bipartite
 graphs and the resulting degree criteria for `h`-polynomials.

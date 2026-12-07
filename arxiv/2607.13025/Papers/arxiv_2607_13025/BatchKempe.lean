@@ -28,16 +28,16 @@ Masataka Yoneda, *The Balanced Four-Color Theorem* (`arXiv:2607.13025v1`).
   (`ncard_colorClass_kempeBatchChange_c0`, `ncard_colorClass_kempeBatchChange_i`,
   `colorClass_kempeBatchChange_other`).
 * `Papers.arxiv_2607_13025.exists_color_sum_penalty_le_neg_half_excessDelta`:
-  Lemma 9 (`\label{lem:penalty2}`).
+  Lemma 9.
 * `Papers.arxiv_2607_13025.colorClass_lt_and_comp_diff_le_of_sum_max_le`:
-  Lemma 10 (`\label{lem:max-cond}`).
+  Lemma 10.
 * `Papers.arxiv_2607_13025.exists_comp_finset_sum_diff_mem_Icc_of_sum_max_le`:
-  Lemma 12 (`\label{lem:subsetsum2}`).
+  Lemma 12.
 * `Papers.arxiv_2607_13025.exists_color_and_comp_finset_sum_diff_mem_Icc`:
-  Lemma 13 (`\label{lem:subsetsum3}`).
+  Lemma 13.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2607_13025
 
@@ -57,14 +57,14 @@ theorem kempeBatchSet_def {V C : Type*} {G : SimpleGraph V} (φ : G.Coloring C) 
     (S : Finset (bicolorSubgraph φ c₀ i).ConnectedComponent) :
     kempeBatchSet φ c₀ i S =
       {v : V | ∃ hv : v ∈ bicolorSet φ c₀ i,
-        (bicolorSubgraph φ c₀ i).connectedComponentMk ⟨v, hv⟩ ∈ S} := rfl
+        (bicolorSubgraph φ c₀ i).connectedComponentMk ⟨v, hv⟩ ∈ S} := by rfl
 
 @[simp, grind =]
 theorem mem_kempeBatchSet_iff {V C : Type*} {G : SimpleGraph V} {φ : G.Coloring C} {c₀ i : C}
     {S : Finset (bicolorSubgraph φ c₀ i).ConnectedComponent} {v : V} :
     v ∈ kempeBatchSet φ c₀ i S ↔
       ∃ hv : v ∈ bicolorSet φ c₀ i,
-        (bicolorSubgraph φ c₀ i).connectedComponentMk ⟨v, hv⟩ ∈ S := Iff.rfl
+        (bicolorSubgraph φ c₀ i).connectedComponentMk ⟨v, hv⟩ ∈ S := by rfl
 
 /-- `kempeBatchSet φ c₀ i S` equals the biUnion $\bigcup_{K \in S} \mathrm{compVertexSet}\, K$. -/
 theorem kempeBatchSet_eq_biUnion {V C : Type*} {G : SimpleGraph V} (φ : G.Coloring C) (c₀ i : C)
@@ -138,7 +138,7 @@ theorem kempeBatchChange_apply {V C : Type*} [DecidableEq C] {G : SimpleGraph V}
     (φ : G.Coloring C) (c₀ i : C)
     (S : Finset (bicolorSubgraph φ c₀ i).ConnectedComponent) (v : V) :
     kempeBatchChange φ c₀ i S v =
-      (by classical exact if v ∈ kempeBatchSet φ c₀ i S then Equiv.swap c₀ i (φ v) else φ v) :=
+      (by classical exact if v ∈ kempeBatchSet φ c₀ i S then Equiv.swap c₀ i (φ v) else φ v) := by
   rfl
 
 /-- For any color `j` distinct from `c₀` and `i`, `kempeBatchChange φ c₀ i S` leaves
@@ -368,7 +368,7 @@ theorem ncard_colorClass_kempeBatchChange_i {V C : Type*} [Finite V] [DecidableE
 
 /-! ### Section 4.2: Component Penalty Selection Lemmas (Lemmas 9, 10, 12, 13) -/
 
-/-- **Lemma 9** (`\label{lem:penalty2}`): when
+/-- **Lemma 9**: when
 $|V_{c_0}| > \left\lceil \frac{n + \alpha + 2}{k - 2} \right\rceil$ (under $n \ge 3$, $k \ge 3$,
 $\alpha \ge -4$), there exists a color $i \ne c_0$ such that
 $\sum_{j=1}^{q_i} \max(b_{i,j} - a_{i,j}, -1) \le -\left(\frac{1}{2}\delta + 1\right)$. -/
@@ -426,7 +426,7 @@ theorem exists_color_sum_penalty_le_neg_half_excessDelta {V : Type*} [Finite V] 
   rw [Finset.sum_const, nsmul_eq_mul, hcard_erase] at hsum_gt
   linarith
 
-/-- **Lemma 10** (`\label{lem:max-cond}`): for any color $i$ and $x > 0$, if
+/-- **Lemma 10**: for any color $i$ and $x > 0$, if
 $\sum_{j=1}^{q_i} \max(b_{i,j} - a_{i,j}, -1) \le -x$, then
 (a) $|V_{c_0}| > |V_i|$, and
 (b) $a_{i,j} - b_{i,j} \le (|V_{c_0}| - |V_i|) - (x - 1)$ for all components `K` of $H_i$. -/
@@ -452,7 +452,7 @@ theorem colorClass_lt_and_comp_diff_le_of_sum_max_le {V C : Type*} [Finite V]
   have hK := hbound K
   rwa [ha_real, hb_real] at hK
 
-/-- **Lemma 12** (`\label{lem:subsetsum2}`): for any color $i$ and $x > 1$, if
+/-- **Lemma 12**: for any color $i$ and $x > 1$, if
 $\sum_{j=1}^{q_i} \max(b_{i,j} - a_{i,j}, -1) \le -x$, then there exists a subset of components
 $S \subseteq \mathrm{Components}(H_i)$ such that
 $\frac{x - 1}{2} \le \sum_{K \in S} (a_{i,K} - b_{i,K}) \le
@@ -475,7 +475,7 @@ theorem exists_comp_finset_sum_diff_mem_Icc_of_sum_max_le {V C : Type*} [Finite 
   rw [ha_real, hb_real] at hhigh
   exact ⟨S, hlow, hhigh⟩
 
-/-- **Lemma 13** (`\label{lem:subsetsum3}`): under the hypotheses of Lemma 9, there exist a color
+/-- **Lemma 13**: under the hypotheses of Lemma 9, there exist a color
 $i \ne c_0$ and a subset of components $S \subseteq \mathrm{Components}(H_i)$ such that
 $\frac{1}{4}\delta \le \sum_{K \in S} (a_{i,K} - b_{i,K}) \le
 (|V_{c_0}| - |V_i|) - \frac{1}{4}\delta$, and after applying `kempeBatchChange φ c₀ i S`, both

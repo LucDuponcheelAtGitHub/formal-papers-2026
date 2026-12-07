@@ -2,7 +2,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Adrian Barquero-Sanchez, Jack Heimrath,
    Bernd Sing, Nicolás Sirolli, Caylee Spivey, Michael Wijaya, "The distribution of $k$-free
-   ideals in ray class groups", arXiv:2608.13509, https://arxiv.org/abs/2608.13509. Original
+   ideals in ray class groups", arXiv:2608.13509v2, https://arxiv.org/abs/2608.13509v2. Original
    paper copyright (c) 2026 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -27,7 +27,7 @@ import TauCeti.NumberTheory.ArithmeticDirichletSeries.Moebius
 This module formalizes the analytic partial-summation bounds on bounded-norm ideals prime to a
 modulus $\mathfrak{m}$, the truncated Möbius Dirichlet series approximation to
 $\zeta_K(s; \mathfrak{m})^{-1}$, the uniform $r$-fold product asymptotic for ray-class ideal
-counting functions, and the Landau--Narkiewicz ideal-counting asymptotic for `arXiv:2608.13509`.
+counting functions, and the Landau--Narkiewicz ideal-counting asymptotic for `arXiv:2608.13509v2`.
 
 All partial-summation estimates, Möbius series evaluations, tail bounds, general uniform product
 estimates, and `deltaModulus_eq_landauRayExponent` are proved under standard Lean axioms. The
@@ -58,20 +58,15 @@ standard Lean axioms).
 
 ## Source correspondence
 
-* `ideals-in-ray-classes.tex` (`arXiv:2608.13509`):
-  * Section 2.3, Theorem 2.5(ii) (`\label{thm:ideal-counting-admissible-exponents}`,
-    `\label{eqn:ideal-counting-asymptotic-for-ray-classes-improved}`):
-    `thm_landau_asymptotic_formula`.
-  * Section 3, Lemma 3.5 (`\label{lem:several-cases-estimation}`, `\label{eqn:H-linear-bound}`,
-    `\label{eqn:partial-summation-ideal-sum}`): `sum_rpow_neg_eq_add_integral`,
+* `ideals-in-ray-classes.tex` (`arXiv:2608.13509v2`):
+  * Section 2.3, Theorem 2.5(ii) (Equation (2.11)): `thm_landau_asymptotic_formula`.
+  * Section 3, Lemma 3.5 (Equations (3.4) and (3.6)): `sum_rpow_neg_eq_add_integral`,
     `exists_bound_sum_rpow_neg_lt_one`, `exists_bound_sum_rpow_neg_eq_one`,
     `exists_bound_sum_rpow_neg_gt_one`, `lem_sum_rpow_neg_lt_one`, `lem_sum_rpow_neg_eq_one`,
     `lem_sum_rpow_neg_gt_one`.
-  * Section 3, Lemma 3.6 (`\label{lem:finite-sum-with-moebius-to-dedekind-zeta}`):
-    `summable_moebius_div_rpow`, `tsum_moebius_div_rpow`, `exists_bound_sum_moebius_sub`,
-    `lem_sum_moebius_to_dedekindZeta`.
-  * Section 3, Equations (3.7) and (3.9) (`\label{eqn:unified-ideal-counting}`,
-    `\label{eqn:product-H-asymptotic-unified}`): `deltaModulus_eq_landauRayExponent`,
+  * Section 3, Lemma 3.6: `summable_moebius_div_rpow`, `tsum_moebius_div_rpow`,
+    `exists_bound_sum_moebius_sub`, `lem_sum_moebius_to_dedekindZeta`.
+  * Section 3, Equations (3.7) and (3.9): `deltaModulus_eq_landauRayExponent`,
     `isBigO_idealCountRayClass_sub_deltaModulus`, `exists_uniform_bound_idealCountRayClass_sub`,
     `exists_uniform_bound_prod_idealCountRayClass`,
     `exists_uniform_bound_prod_idealCountRayClass_deltaModulus`.

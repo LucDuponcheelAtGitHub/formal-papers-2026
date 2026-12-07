@@ -30,17 +30,18 @@ mismatch bounds on `Fin d → S` for `arXiv:2605.17232v5` under standard Lean ax
 
 ## Main results
 
-* `\label{lemma:sum_uniform}`: `sum_productTokGenerator_uniform_incoming`,
+* `Lemma E.2` (`main.tex:1194-1202`): `sum_productTokGenerator_uniform_incoming`,
   `integral_sum_uniformRateMatrix_le`, `sqrt_integral_sum_uniformRateMatrix_le`.
-* `\label{lemma:relative_matching}`, `\label{ssec:bound_detail}`:
+* `Lemma E.3` (`main.tex:1228-1234`), `Appendix H.2` (`main.tex:1943`):
   `productTokGenerator_masked_eq_ite_mem_successorFinset`,
   `sum_maskedRateMatrix_eq_sum_successorFinset`, `sum_nonMask_successor_eq_condExpect`.
-* `\label{lem:elementary}`, `\label{eq:bregman-cubic}`: `elementary_log_cubic_lt_of_ne_zero`,
+* `Lemma E.4` (`main.tex:1247-1254`), `Eq. (57)` (`main.tex:1304`):
+  `elementary_log_cubic_lt_of_ne_zero`,
   `elementary_log_cubic_bound`, `hasDerivAt_bregmanGen`, `bregmanDiv_eq_sub_deriv`,
   `bregmanDiv_nonneg`, `half_rel_sq_le_bregmanDiv_add_cubic`.
-* `\label{lemma:LWRSM_SE}`, `\label{eq:LWRSM-LSE}`:
+* `Lemma E.12` (`main.tex:1508-1527`), `Eq. (69)` (`main.tex:1521`):
   `wrsmLoss_le_two_seLoss_add_cubic_masked`, `integral_wrsm_Icc_le_wrsmLoss`.
-* `\label{lemma:prior_mismatch_masked}`: `singleTokenMaskProb`,
+* `Lemma E.14` (`main.tex:1595-1600`): `singleTokenMaskProb`,
   `ae_hasDerivAt_singleTokenMaskProb`, `forwardMarginal_masked_allMaskSeq_eq_pow`,
   `pow_singleTokenMaskProb_le_forwardMarginal_masked_allMaskSeq`,
   `tvDistVec_maskedBaseDist_eq`, `tvDistVec_forwardMarginal_masked_le`.

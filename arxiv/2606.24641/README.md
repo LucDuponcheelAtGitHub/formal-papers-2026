@@ -1,5 +1,7 @@
 # Suboptimal and Reduced-Order MPC via Timescale Separation (`arXiv:2606.24641`)
 
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of the mathematical definitions, assumptions, timescale-separation lemmas, generic two-timescale Lyapunov theorem, main recursive-feasibility and exponential-stability theorem (SMART-MPC), worked examples, and statement-discrepancy counterexamples from:
 
 - Stefano Di Gregorio, Guido Carnevale, Giuseppe Notarstefano, *Suboptimal and Reduced-Order MPC via Timescale Separation*, `arXiv:2606.24641v2`.

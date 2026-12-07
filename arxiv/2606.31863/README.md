@@ -1,5 +1,7 @@
 # Formalization of *Most Properties are Undecidable for Transitive Tense Logics* (`arXiv:2606.31863v1`)
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 ## Formalization Notes
 
 - **First-order definability (`cor_undec_properties_3` and `cor_undec_properties_3_strong`)**: In Section 2.1 of the paper, a tense logic $L$ is defined to be first-order definable if $L = \mathrm{Log}(\mathcal{K})$ for a class $\mathcal{K}$ of Kripke frames defined by a set of first-order sentences. `cor_undec_properties_3` and `remark_undec_nextKt_3` formalize this exact criterion (over `FirstOrder.Language.graph.Theory`), while `cor_undec_properties_3_strong` and `remark_undec_nextKt_3_strong` record undecidability for `MultiModal.IsFirstOrderDefinable` (which additionally requires $\mathrm{Fr}(L) = \mathrm{Mod}(T)$).

@@ -1,10 +1,12 @@
-# Dijkstra Is NOT Greedy: A Global-to-Local Proof of Correctness (`arXiv:2610.10596v1`)
+# Dijkstra Is NOT Greedy: A Global-to-Local Proof of Correctness (`arXiv:2610.10596v2`)
 
-Lean 4 formalization of Shengbao Wang, *"Dijkstra Is NOT Greedy: A Global-to-Local Proof of Correctness"*, `arXiv:2610.10596v1`.
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
+Lean 4 formalization of Shengbao Wang, *"Dijkstra Is NOT Greedy: A Global-to-Local Proof of Correctness"*, `arXiv:2610.10596v2`.
 
 ## Formalization Notes
 
-**Paper**: Shengbao Wang, *"Dijkstra Is NOT Greedy: A Global-to-Local Proof of Correctness"*, `arXiv:2610.10596v1` (https://arxiv.org/abs/2610.10596).
+**Paper**: Shengbao Wang, *"Dijkstra Is NOT Greedy: A Global-to-Local Proof of Correctness"*, `arXiv:2610.10596v2` (https://arxiv.org/abs/2610.10596).
 
 None.
 
@@ -13,14 +15,14 @@ None.
 - **Title**: *Dijkstra Is NOT Greedy: A Global-to-Local Proof of Correctness*
 - **Author**: Shengbao Wang (Hangzhou Normal University, China)
 - **Copyright**: Copyright © 2026 Shengbao Wang (retained under the Creative Commons Attribution 4.0 International license)
-- **Source**: https://arxiv.org/abs/2610.10596 (`arXiv:2610.10596v1`, submitted October 13, 2026; updated October 15, 2026)
+- **Source**: https://arxiv.org/abs/2610.10596 (`arXiv:2610.10596v2`, submitted October 13, 2026; updated October 15, 2026)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) — https://creativecommons.org/licenses/by/4.0/ (full legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: The original work is provided by its author "as-is" without warranties of any kind, as set forth in Section 5 of the Creative Commons Attribution 4.0 International legal code (https://creativecommons.org/licenses/by/4.0/legalcode).
-- **Modifications / Adaptation Notice**: The Lean 4 files `Papers/arxiv-2610.10596.lean` and `Papers/arxiv-2610.10596/*.lean`, together with `Papers/arxiv-2610.10596/README.md`, are an AI-generated formalization adapted from the source preprint `arXiv:2610.10596v1` by translating its definitions, mathematical claims, algorithm correspondence, and proofs into Lean 4. No endorsement by or affiliation with the original author or copyright holder is implied.
+- **Modifications / Adaptation Notice**: The Lean 4 files `Papers/arxiv-2610.10596.lean` and `Papers/arxiv-2610.10596/*.lean`, together with `Papers/arxiv-2610.10596/README.md`, are an AI-generated formalization adapted from the source preprint `arXiv:2610.10596v2` by translating its definitions, mathematical claims, algorithm correspondence, and proofs into Lean 4. No endorsement by or affiliation with the original author or copyright holder is implied.
 
 ## Mathematical Scope
 
-This formalization covers all mathematical definitions, claims, proofs, algorithm correspondence, and discussion properties in `arXiv:2610.10596v1` under standard Lean axioms (`propext`, `Classical.choice`, and `Quot.sound`), with zero custom axioms or unproved assumptions. All paper declarations live inside `namespace Papers.arxiv_2610_10596` and are stated on the canonical directed-graph and shortest-path carriers `Quiver`, `Quiver.Path`, `Quiver.Path.addWeight`, `Quiver.Path.vertices`, `Quiver.shortestPathDist`, `Quiver.IsDijkstraInvariant`, and `Quiver.dijkstraDist` from `PaperLib.Optimization.Combinatorial.ShortestPath` and `PaperLib.Optimization.Combinatorial.Dijkstra`:
+This formalization covers all mathematical definitions, claims, proofs, algorithm correspondence, and discussion properties in `arXiv:2610.10596v2` under standard Lean axioms (`propext`, `Classical.choice`, and `Quot.sound`), with zero custom axioms or unproved assumptions. All paper declarations live inside `namespace Papers.arxiv_2610_10596` and are stated on the canonical directed-graph and shortest-path carriers `Quiver`, `Quiver.Path`, `Quiver.Path.addWeight`, `Quiver.Path.vertices`, `Quiver.shortestPathDist`, `Quiver.IsDijkstraInvariant`, and `Quiver.dijkstraDist` from `PaperLib.Optimization.Combinatorial.ShortestPath` and `PaperLib.Optimization.Combinatorial.Dijkstra`:
 
 - **Section 2 (`\label{sec:prelim}` — Preliminaries, Subsections 2.1–2.2, Figure 1 `\label{fig:spatial}`)**:
   - Strict positivity of path extensions (`path_addWeight_lt_addWeight_comp_of_length_pos`), prefix simplicity of vertex-simple walks (`path_nodup_vertices_left_of_comp`), strictly length- and weight-reducing cycle deletion on non-simple walks under positive edge weights (`path_exists_nodup_vertices_addWeight_lt_of_not_nodup`), and nonnegative extension monotonicity (`path_addWeight_le_addWeight_comp_of_nonneg`).

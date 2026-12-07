@@ -33,7 +33,7 @@ linearly ordered field `K`:
 * `span_eq_top_of_common_ker_eq_zero`: finite-dimensional dual spanning criterion.
 * `fin_sum_eq_sub_one` and `fin_sum_eq_n_cases`: counting pigeonhole lemmas for group degrees.
 * `vertex_beta_bounds`, `vertex_alpha_pos_iff`, `vertex_alpha_eq_y_of_beta_zero`: basic properties
-  of vertices of the adversarial LP polyhedron (`\label{mipa0}`--`\label{mipa10}`).
+  of vertices of the adversarial LP polyhedron (Eqs. (15)–(20)).
 * `lemma_rank` (Lemma 1): Rank-Lemma characterization of any vertex solution
   `(y, α, β)` with `β > 0`, yielding a square nonsingular tight linear system `E` of size
   `n + |W'| = |Y| + |L| + 1`.
@@ -391,7 +391,7 @@ section VertexBasics
 
 variable {K : Type*} [Field K] [LinearOrder K] [IsStrictOrderedRing K]
 
-/-- Every vertex solution of LP (`\label{mipa0}`--`\label{mipa10}`) satisfies `0 ≤ β ≤ 1`. -/
+/-- Every vertex solution of LP (Eqs. (15)–(20)) satisfies `0 ≤ β ≤ 1`. -/
 theorem vertex_beta_bounds {inst : RRRSInstance K} {x : ItemIdx inst → K}
     {z : AdvVar inst → K} (hz : z ∈ Set.extremePoints K (advPolyhedron inst x)) :
     0 ≤ advBeta z ∧ advBeta z ≤ 1 := by
@@ -428,7 +428,7 @@ theorem vertex_beta_bounds {inst : RRRSInstance K} {x : ItemIdx inst → K}
   have h1 : advBeta w = 0 := by rw [hw0, advBeta_eq_apply]; rfl
   simp [w] at h1
 
-/-- At any vertex solution of LP (`\label{mipa0}`--`\label{mipa10}`), `α_{ij} > 0` implies the
+/-- At any vertex solution of LP (Eqs. (15)–(20)), `α_{ij} > 0` implies the
 bound constraint `y_{ij} = α_{ij} + β` is tight, hence `α_{ij} > 0 ↔ y_{ij} > β`. -/
 theorem vertex_alpha_pos_iff {inst : RRRSInstance K} {x : ItemIdx inst → K}
     {z : AdvVar inst → K} (hz : z ∈ Set.extremePoints K (advPolyhedron inst x))
@@ -515,7 +515,7 @@ theorem posVarEmbed_posVarRestrict {inst : RRRSInstance K} {x : ItemIdx inst →
     simp [posVarEmbed, posVarRestrict]
 
 /-- **Lemma 1** of `arXiv:2608.15836`: for any vertex solution `(y, α, β)` of
-LP (`\label{mipa0}`--`\label{mipa10}`) with `β > 0`, there exists a subset `W' ⊆ W` of tight
+LP (Eqs. (15)–(20)) with `β > 0`, there exists a subset `W' ⊆ W` of tight
 cardinality/bound constraints such that:
 (i) `|Y| + |L| + 1 = n + |W'|`;
 (ii) the `n + |W'|` equations of `E` restricted to the positive variables are linearly independent;

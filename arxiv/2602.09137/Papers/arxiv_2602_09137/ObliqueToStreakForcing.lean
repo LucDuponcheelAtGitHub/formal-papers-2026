@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Dušan Božić, Anubhav Dwivedi, Mihailo R.
    Jovanović, "From oblique-wave forcing to streak reinforcement: A perturbation-based
-   frequency-response framework", arXiv:2602.09137 (v1), https://arxiv.org/abs/2602.09137, DOI:
+   frequency-response framework", arXiv:2602.09137 (v3), https://arxiv.org/abs/2602.09137, DOI:
    https://doi.org/10.1103/sgrw-g148. Original paper copyright (c) 2026 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -29,7 +29,7 @@ Formalization of the `O(ε)` oblique-wave and `O(ε²)` streak velocity represen
 (`tab.ow-ss`, `eq.u-eps2`, `eq.psi-u-eps2`) and the exact streamwise/spanwise harmonic averaging
 derivation of the nonlinear oblique-to-streak forcing components (`app.stream-const`,
 `eq.dpsi-du-eps2`, `eq.dpsi2-du2-2kz`) of Dušan Božić, Anubhav Dwivedi, and Mihailo R.
-Jovanović (`arXiv:2602.09137v1`), under standard Lean axioms.
+Jovanović (`arXiv:2602.09137v3`), under standard Lean axioms.
 
 ## Main declarations
 
@@ -46,7 +46,7 @@ Jovanović (`arXiv:2602.09137v1`), under standard Lean axioms.
 
 * Section 3.1–3.2 (`\label{eq.u-eps2}`, `\label{tab.ow-ss}`, `\label{eq.psi-u-eps2}`) and
   Appendix E (`\label{app.stream-const}`, `\label{eq.dpsi-du-eps2}`, `\label{eq.dpsi2-du2-2kz}`)
-  of `arXiv:2602.09137v1`.
+  of `arXiv:2602.09137v3`.
 -/
 
 @[expose] public section

@@ -32,7 +32,7 @@ import TauCeti.LinearAlgebra.QuadraticForm.Signature
 Coordinate metric, Lorentzian signature `(3, 1)`, affinely parameterized null geodesic congruence
 $l$, completed smooth null tetrad $(s, l, \alpha, n)$, and counterexample to the printed $\alpha$
 formula for Example 2 of Govind Menon and Rakshak Adhikari, *Further Results on Null and Force-free
-Electromagnetic Fields* (`arXiv:2603.14046v1`, `Arxiv_macro.tex` lines 391--417). All results
+Electromagnetic Fields* (`arXiv:2603.14046v1`, `Arxiv_macro.tex` lines 392--417). All results
 hold under standard Lean axioms.
 -/
 
@@ -217,7 +217,7 @@ def kerrBLDomain (M a : ℝ) : Opens E4 where
       (isOpen_lt continuous_const (((hc1.pow 2).sub (continuous_const.mul hc1)).add
         continuous_const)).inter <| (isOpen_lt continuous_const (hd _)).inter
         (isOpen_lt continuous_const (hd _))
-@[simp, grind =] theorem mem_kerrBLDomain_iff (M a : ℝ) (y : E4) :
+@[grind =] theorem mem_kerrBLDomain_iff (M a : ℝ) (y : E4) :
     y ∈ kerrBLDomain M a ↔ 0 < y 1 ∧ y 2 ∈ Set.Ioo 0 Real.pi ∧ 0 < kerrDelta M a y ∧
       0 < kerrXlDiscr M a y ∧ 0 < kerrXaDiscr M a y := Iff.rfl
 theorem kerrRhoSq_pos_of_mem {M a : ℝ} {y : E4} (hy : y ∈ kerrBLDomain M a) :
@@ -467,7 +467,7 @@ def kerrBLAlpha (M a : ℝ) : CoordVF(kerrBLDomain M a) :=
   kerrBLAlphaOn (kerrBLDomain M a) M a Subset.rfl
 theorem kerrBLAlpha_def (M a : ℝ) :
     kerrBLAlpha M a = kerrBLAlphaOn (kerrBLDomain M a) M a Subset.rfl := by rfl
-/-- Printed $\alpha$ formula from Example 2 (for erratum counterexample). -/
+/-- Printed $\alpha$ formula from Example 2 (`Arxiv_macro.tex` lines 415--416). -/
 def kerrBLAlphaPrinted (M a : ℝ) : CoordVF(kerrBLDomain M a) :=
   mkCoordVecField (kerrBLDomain M a) (kerrBLAlphaPrintedComp M a) fun i ↦ by
     have h := kerr_alphaLike_cd M a Subset.rfl ((contDiffOn_const (c := 2 * a * M)).mul
@@ -484,7 +484,7 @@ def kerrBLN (M a : ℝ) (f : ℝ → ℝ) (hf : ContDiff ℝ ∞ f)
     (hf0 : ∀ y ∈ kerrBLDomain M a, f (y 2) ≠ 0) : CoordVF(kerrBLDomain M a) :=
   kerrBLNOn (kerrBLDomain M a) M a Subset.rfl f hf hf0
 
-/-! ### 4. Covectors, Orthonormality, Lorentzian Signature, Geodesicity, Erratum -/
+/-! ### 4. Covectors, Orthonormality, Lorentzian Signature, Geodesicity, Counterexample -/
 
 /-- Covariant 1-form components $l^\flat$ in Boyer--Lindquist coordinates. -/
 def kerrBLLCov (M a : ℝ) (f : ℝ → ℝ) : Fin 4 → E4 → ℝ := fun i y ↦ match i with

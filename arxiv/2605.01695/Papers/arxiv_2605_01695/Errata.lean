@@ -15,7 +15,7 @@ public import Papers.arxiv_2605_01695.Defs
 import Papers.arxiv_2605_01695.Duhamel
 
 /-!
-# Counterexample for Source Erratum (`arXiv:2605.01695v2`)
+# Counterexample for Source Erratum (`arXiv:2605.01695v1`)
 
 This module provides a compiling, `sorry`-free counterexample on the canonical inertial Winfree
 carrier for the typographical factor error documented in `README.md#formalization-notes`:

@@ -21,7 +21,7 @@ Formalization of Subsection 3.2 ("Interpolating local kernels")
 of Alexander Auras, Martin Burger, Samira Kabri, Michael Moeller, and Michael Schopf-Kuester,
 *A neural operator view on U-Nets for inverse imaging problems* (`arXiv:2608.05839v1`):
 
-1. **Piecewise linear and bilinear kernel interpolation (`\eqref{aa_eq:bilinInterp}`)**:
+1. **Piecewise linear and bilinear kernel interpolation (Eq. (14), `aa_eq:bilinInterp`)**:
    - Elementary cell formulas `linCell` and `bilinCell` on `[x₀, x₁]` and `[x₀, x₁] × [y₀, y₁]`.
    - Global 1D piecewise-linear interpolation `piecewiseLinear1D` and 2D piecewise-bilinear
      interpolation `bilinKernelInterp`, vanishing outside `(xGrid 0, xGrid (m - 1))` and
@@ -29,7 +29,7 @@ of Alexander Auras, Martin Burger, Samira Kabri, Michael Moeller, and Michael Sc
    - Cell agreement, compact support and discrete convolution sparsity, interior continuity on
      `(xGrid 0, xGrid (m - 1))²`, global continuity on `ℝ × ℝ` under zero boundary values, and
      convex combination bounds.
-2. **Exact reproduction of bilinear polynomials (`\eqref{aa_eq:bilinPoly}`)**:
+2. **Exact reproduction of bilinear polynomials (Eq. (15), `aa_eq:bilinPoly`)**:
    - `bilinPoly a b c d x y = a * x + b * y + c * x * y + d`.
    - Exact cell identity `bilinCell_bilinPoly`, interior reproduction
      `bilinKernelInterp_eq_bilinPoly_of_strictMono`, and unique determination of `(a, b, c, d)`
@@ -63,12 +63,12 @@ of Alexander Auras, Martin Burger, Samira Kabri, Michael Moeller, and Michael Sc
 ## Source correspondence
 
 * `main.tex` (Subsection 3.2):
-  - `\eqref{aa_eq:bilinInterp}` and compact support: `linCell`, `bilinCell`,
+  - Eq. (14) (`aa_eq:bilinInterp`) and compact support: `linCell`, `bilinCell`,
     `piecewiseLinear1D`, `bilinKernelInterp`, `sampleBilinKernel`,
     `bilinKernelInterp_eq_bilinCell`, `support_bilinKernelInterp_subset`,
     `continuousOn_bilinKernelInterp_Ioo`, `continuous_bilinKernelInterp_of_boundary_zero`,
     `bilinKernelInterp_le_sup`.
-  - `\eqref{aa_eq:bilinPoly}` and unique determination: `bilinPoly`, `bilinCell_bilinPoly`,
+  - Eq. (15) (`aa_eq:bilinPoly`) and unique determination: `bilinPoly`, `bilinCell_bilinPoly`,
     `bilinKernelInterp_eq_bilinPoly_of_strictMono`, `bilinPoly_params_unique`,
     `existsUnique_bilinPoly_params`.
   - Discretized identity kernel $k^n$ and peak deficit / spreading: `diracKernelGrid`,
@@ -86,7 +86,7 @@ open scoped BigOperators
 
 namespace Papers.arxiv_2608_05839
 
-/-! ### 1. Elementary Linear and Bilinear Cell Interpolation (`\eqref{aa_eq:bilinInterp}`) -/
+/-! ### 1. Elementary Linear and Bilinear Cell Interpolation (Eq. (14), `aa_eq:bilinInterp`) -/
 
 section CellInterpolation
 
@@ -100,7 +100,7 @@ theorem linCell_def (x₀ x₁ v₀ v₁ : ℝ) :
     linCell x₀ x₁ v₀ v₁ x =
       (1 - (x - x₀) / (x₁ - x₀)) * v₀ + ((x - x₀) / (x₁ - x₀)) * v₁ := by rfl
 
-/-- Elementary four-corner bilinear interpolation formula (`\eqref{aa_eq:bilinInterp}`) on
+/-- Elementary four-corner bilinear interpolation formula (Eq. (14), `aa_eq:bilinInterp`) on
 `[x₀, x₁] × [y₀, y₁]` with corner values `k₀₀, k₁₀, k₀₁, k₁₁`. -/
 noncomputable def bilinCell (x₀ x₁ y₀ y₁ k₀₀ k₁₀ k₀₁ k₁₁ x y : ℝ) : ℝ :=
   (1 - (x - x₀) / (x₁ - x₀)) * (1 - (y - y₀) / (y₁ - y₀)) * k₀₀ +
@@ -193,7 +193,7 @@ theorem bilinCell_const (x₀ x₁ y₀ y₁ c x y : ℝ) :
 
 end CellInterpolation
 
-/-! ### 2. Piecewise Linear and Bilinear Kernel Interpolation (`\eqref{aa_eq:bilinInterp}`) -/
+/-! ### 2. Piecewise Linear and Bilinear Kernel Interpolation (Eq. (14), `aa_eq:bilinInterp`) -/
 
 section PiecewiseBilinear
 
@@ -279,7 +279,7 @@ theorem piecewiseLinear1D_def (m : ℕ) (xGrid : Fin m → ℝ) (vals : Fin m �
         else 0
       else 0 := by rfl
 
-/-- Piecewise bilinear interpolation (`\eqref{aa_eq:bilinInterp}`) of a discrete kernel
+/-- Piecewise bilinear interpolation (Eq. (14), `aa_eq:bilinInterp`) of a discrete kernel
 `kTilde : Fin m → Fin m → ℝ` on grid nodes `xGrid : Fin m → ℝ`, vanishing outside
 `(xGrid 0, xGrid (m - 1))²`. -/
 noncomputable def bilinKernelInterp (m : ℕ) (xGrid : Fin m → ℝ)
@@ -468,7 +468,7 @@ theorem support_bilinKernelInterp_subset_omegaSet {m : ℕ} (xGrid : Fin m → �
   exact ⟨Set.Ioo_subset_Ioo h0 h1 hmem.1, Set.Ioo_subset_Ioo h0 h1 hmem.2⟩
 
 /-- Discrete resolution-`n` grid sampling $k^n$ of the bilinearly interpolated kernel
-`bilinKernelInterp m xGrid kTilde` (`\eqref{aa_eq:discreteIntegralApproximation}`). -/
+`bilinKernelInterp m xGrid kTilde` (Eq. (7), `aa_eq:discreteIntegralApproximation`). -/
 noncomputable def sampleBilinKernel (m : ℕ) (xGrid : Fin m → ℝ)
     (kTilde : Fin m → Fin m → ℝ) (n : ℕ) (j : ℤ × ℤ) : ℝ :=
   bilinKernelInterp m xGrid kTilde ((j.1 : ℝ) / n) ((j.2 : ℝ) / n)
@@ -503,9 +503,9 @@ theorem sampleBilinKernel_eq_zero_of_not_mem (m : ℕ) (xGrid : Fin m → ℝ)
 `centeredBoxFinset n`. -/
 theorem discConvZero_sampleBilinKernel_eq_sum_localBox (m n : ℕ) (xGrid : Fin m → ℝ)
     (kTilde : Fin m → Fin m → ℝ) (u : (ℤ × ℤ) → ℝ) (hm : 0 < m) (i : ℤ × ℤ) :
-    discConvZero m n (sampleBilinKernel m xGrid kTilde n) u i =
+    discConvZero n n (sampleBilinKernel m xGrid kTilde n) u i =
       if i ∈ centeredBoxFinset n then
-        ∑ j ∈ (centeredBoxFinset m).filter (fun j ↦
+        ∑ j ∈ (centeredBoxFinset n).filter (fun j ↦
             xGrid ⟨0, hm⟩ < (j.1 : ℝ) / n ∧
               (j.1 : ℝ) / n < xGrid ⟨m - 1, Nat.sub_lt hm zero_lt_one⟩ ∧
               xGrid ⟨0, hm⟩ < (j.2 : ℝ) / n ∧
@@ -515,9 +515,9 @@ theorem discConvZero_sampleBilinKernel_eq_sum_localBox (m n : ℕ) (xGrid : Fin 
   by_cases hi : i ∈ centeredBoxFinset n
   · simp only [discConvZero_apply, hi, ↓reduceIte]
     symm
-    refine Finset.sum_subset (Finset.filter_subset _ _) fun j _ hj_not ↦ ?_
-    simp only [Finset.mem_filter, not_and] at hj_not
-    rw [sampleBilinKernel_eq_zero_of_not_mem m xGrid kTilde n hm (by grind), zero_mul]
+    refine Finset.sum_subset (Finset.filter_subset _ _) fun j hj_mem hj_not ↦ ?_
+    rw [sampleBilinKernel_eq_zero_of_not_mem m xGrid kTilde n hm
+      (fun h ↦ hj_not (Finset.mem_filter.mpr ⟨hj_mem, h⟩)), zero_mul]
   · simp [discConvZero_apply, hi]
 
 end PiecewiseBilinear
@@ -892,11 +892,11 @@ theorem inf_le_bilinKernelInterp_of_mem_Ioo {m : ℕ} {xGrid : Fin m → ℝ}
 
 end ContinuityAndBounds
 
-/-! ### 4. Exact Reproduction of Bilinear Polynomials (`\eqref{aa_eq:bilinPoly}`) -/
+/-! ### 4. Exact Reproduction of Bilinear Polynomials (Eq. (15), `aa_eq:bilinPoly`) -/
 
 section BilinearPolynomials
 
-/-- Bilinear polynomial $k(x, y) = a x + b y + c x y + d$ (`\eqref{aa_eq:bilinPoly}`). -/
+/-- Bilinear polynomial $k(x, y) = a x + b y + c x y + d$ (Eq. (15), `aa_eq:bilinPoly`). -/
 def bilinPoly (a b c d x y : ℝ) : ℝ :=
   a * x + b * y + c * x * y + d
 theorem bilinPoly_def (a b c d : ℝ) :

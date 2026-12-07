@@ -11,7 +11,7 @@ module
 -/
 
 public import Papers.arxiv_2603_19530.StorageModel
-public import PaperLib.Optimization.LinearProgramming.UnrestrictedDual
+import PaperLib.Optimization.LinearProgramming.UnrestrictedDual
 
 /-!
 # Strong Duality and Lexicographic Equivalence for the Multi-Period Storage Model
@@ -51,8 +51,8 @@ dispatch from `arXiv:2603.19530v1`:
 ## Source correspondence
 
 - `managment_science_paper.tex` (`arXiv:2603.19530v1`):
-  `\label{sec:storage}`,
-  `\label{p:CDualOPFstorage}`.
+  `Section 4`,
+  `Appendix B` (`Eq. (Combined Storage Dual)`).
 
 ## Formalization Notes
 
@@ -533,8 +533,8 @@ private lemma sdMat_dual_of_feasible [DecidableEq N] [DecidableEq G] [DecidableE
     simp only [mulToSDDual, sdCost, q] at h ⊢; linarith
   · rw [storageDCOPFDualObj_def, mkEqIneq_rhs_dot, sdRhs_dot]; rfl
 
-/-- **Strong duality for the multi-period storage DC-OPF (`p:dcOPFstorage`)**: every primal
-optimal dispatch `x` admits an optimal dual solution `d` satisfying
+/-- **Strong duality for the multi-period storage DC-OPF (`Eq. (DCOPF Storage Model)`)**: every
+primal optimal dispatch `x` admits an optimal dual solution `d` satisfying
 `storageCost net x = storageDCOPFDualObj net load d`. -/
 theorem storageDCOPF_strong_duality_of_primalOptimal [DecidableEq N]
     {net : StorageGridNetwork N G L S H} {load : N → Fin H → ℝ}
@@ -606,7 +606,7 @@ lemma storageLexDCOPFOptimal_iff [Fintype G] [Fintype L] [Fintype S] [DecidableE
     StorageLexDCOPFOptimal net load x ↔
       (StorageDCOPFOptimal net load x ∧
         ∀ x', StorageDCOPFOptimal net load x' →
-          storageEmissions net x ≤ storageEmissions net x') := Iff.rfl
+          storageEmissions net x ≤ storageEmissions net x') := by rfl
 
 variable [Fintype N] [Fintype G] [Fintype L] [Fintype S] [DecidableEq N]
 
@@ -661,7 +661,8 @@ theorem StorageCombinedOptimal.storageLexDCOPFOptimal
 
 end StorageLexEquivalence
 
-/-! ### Combined Storage Model Strong Duality (`p:storageCOPF`, `p:CDualOPFstorage`) -/
+/-! ### Combined Storage Model Strong Duality
+(`Eq. (Combined Storage Model)`, `Eq. (Combined Storage Dual)`) -/
 
 section StorageCombinedStrongDuality
 
@@ -1107,9 +1108,10 @@ private lemma scMat_dual_of_feasible [DecidableEq N] [DecidableEq G] [DecidableE
       ∑ r, sdIneqRhs net r * yIP r
     rw [hDual]; simp only [mulToStorageCombinedDual, qP, qD, yIP] at hPrim ⊢; linarith
 
-/-- **Strong duality for the Combined Storage Model (`p:storageCOPF`, `p:CDualOPFstorage`)**:
-every optimal Combined Storage Model solution `(x, d)` admits an optimal Combined Storage Model
-dual `p` satisfying `storageEmissions net x = storageCombinedDualObj net load p`. -/
+/-- **Strong duality for the Combined Storage Model
+(`Eq. (Combined Storage Model)`, `Eq. (Combined Storage Dual)`)**: every optimal Combined Storage
+Model solution `(x, d)` admits an optimal Combined Storage Model dual `p` satisfying
+`storageEmissions net x = storageCombinedDualObj net load p`. -/
 theorem storageCombined_strong_duality_of_primalOptimal [DecidableEq N]
     {net : StorageGridNetwork N G L S H} {load : N → Fin H → ℝ}
     {x : StorageDCOPFPrimal N G L S H} {d : StorageDCOPFDual N G L S H}

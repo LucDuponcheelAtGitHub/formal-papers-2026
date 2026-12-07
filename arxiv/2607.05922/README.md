@@ -1,5 +1,7 @@
 # Radial symmetry of positive solutions of an integral system associated with the reversed Stein-Weiss inequality (`arXiv:2607.05922`)
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of Tiantian Zhou and Yutian Lei, *"Radial symmetry of positive solutions of an integral system associated with the reversed Stein-Weiss inequality"* (`arXiv:2607.05922`, `math.AP`), proved completely under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`).
 
 ## Mathematical Overview
@@ -54,7 +56,7 @@ Using the deweighted auxiliary functions $t(x) = |x|^{-\alpha} u(x)$, $s(x) = |x
 - **Title**: *Radial symmetry of positive solutions of an integral system associated with the reversed Stein-Weiss inequality*
 - **Author(s)**: Tiantian Zhou, Yutian Lei
 - **Copyright**: Dedicated to the public domain under CC0 1.0 Universal (CC0 1.0) Public Domain Dedication.
-- **Source**: https://arxiv.org/abs/2607.05922 (`arXiv:2607.05922`); arXiv math.AP (2026)
+- **Source**: https://arxiv.org/abs/2607.05922 (`arXiv:2607.05922v1`); arXiv math.AP (2026)
 - **Source Paper License**: CC0 1.0 Universal (CC0 1.0) Public Domain Dedication (https://creativecommons.org/publicdomain/zero/1.0/, legal code: https://creativecommons.org/publicdomain/zero/1.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 4(b) of CC0 1.0; see https://creativecommons.org/publicdomain/zero/1.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` is an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.

@@ -11,11 +11,13 @@ module
    authors is implied. See README.md.
 -/
 
-public import PaperLib.Optimization.FirstOrder.ConvexGradient
+public import Mathlib.Analysis.Calculus.Gradient.Basic
+public import Mathlib.Analysis.Convex.Strong
 public import Mathlib.LinearAlgebra.Matrix.IsDiag
 public import Papers.arxiv_2606_20304.Defs
 
 import Mathlib.Analysis.Calculus.Deriv.Abs
+import PaperLib.Optimization.FirstOrder.ConvexGradient
 
 /-!
 # Convexity, First-Order Optimality, and Diagonal Equivalence of the Penalty Model
@@ -72,9 +74,8 @@ Hessian conjugacy model (`arXiv:2606.20304`, Section 2).
 
 ## Source correspondence
 
-* `DMADFO.tex`, Section 2 (`\label{diagonal}`, lines 495–502,
-  lines 528–592, and lines 649–658):
-  - `\eqref{conjugacy+}` (lines 495–502) ->
+* `DMADFO.tex`, Section 2 (lines 495–502, 528–592, and 649–658):
+  - Eq. (2.4) (lines 495–502) ->
     `Papers.arxiv_2606_20304.matConjugacy_pair_diagonal_eq_zero_iff`,
     `matConjugacy_pair_diagonal_eq_sum`, `multiPenaltyObj`,
     `multiMatrixPenaltyObj`, `multiMatrixPenaltyObj_diagonal_eq`,
@@ -88,18 +89,18 @@ Hessian conjugacy model (`arXiv:2606.20304`, Section 2).
     `Papers.arxiv_2606_20304.hasDerivAt_abs_pow`, `Papers.arxiv_2606_20304.hasDerivAt_abs_pow_div`,
     `strictMono_abs_pow_deriv`, `monotone_abs_pow_deriv`,
     `Papers.arxiv_2606_20304.strictConvexOn_abs_pow`, `Papers.arxiv_2606_20304.convexOn_abs_pow`
-  - `\eqref{modelgeneral}` -> `Papers.arxiv_2606_20304.strongConvexOn_penaltyObj`,
+  - Eq. (2.7) -> `Papers.arxiv_2606_20304.strongConvexOn_penaltyObj`,
     `convexOn_penaltyObj`, `existsUnique_isMinOn_penaltyObj`,
     `Papers.arxiv_2606_20304.isMinOn_matrixPenaltyObj_diag_iff`,
     `Papers.arxiv_2606_20304.existsUnique_isDiag_isMinOn_matrixPenaltyObj`
-  - `\eqref{generalFOC}` -> `penaltyGrad`, `hasGradientAt_penaltyObj`,
+  - Eq. (2.22) -> `penaltyGrad`, `hasGradientAt_penaltyObj`,
     `Papers.arxiv_2606_20304.isMinOn_penaltyObj_iff_penaltyGrad_eq_zero`,
     `Papers.arxiv_2606_20304.isMinOn_penaltyObj_iff_foc`,
     `Papers.arxiv_2606_20304.isMinOn_matrixPenaltyObj_diag_iff_foc`,
     `Papers.arxiv_2606_20304.isMinOn_matrixPenaltyObj_diag_of_foc`
 -/
 
-@[expose] public section
+public section
 
 open scoped InnerProductSpace
 
@@ -222,7 +223,7 @@ variable {ι : Type*} [Fintype ι]
 
 /-- Gradient of the penalized diagonal conjugacy objective `penaltyObj prm pCurr tau` at
 `pNext`. -/
-noncomputable def penaltyGrad (prm : PenaltyParams)
+@[expose] noncomputable def penaltyGrad (prm : PenaltyParams)
     (pCurr tau pNext : EuclideanSpace ℝ ι) : EuclideanSpace ℝ ι :=
   (1 + prm.rho) • (pNext - bVec prm.rho pCurr) +
     (prm.mu * |⟪tau, pNext⟫_ℝ| ^ (prm.order - 2) * ⟪tau, pNext⟫_ℝ) • tau
@@ -566,7 +567,7 @@ theorem matConjugacy_pair_diagonal_eq_sum [DecidableEq ι]
 
 /-- Weighted multi-pair vectorized penalized conjugacy objective combining Frobenius least-change
 and conditioning with a finite weighted sum of conjugacy penalties over `pairs : Finset κ`. -/
-noncomputable def multiPenaltyObj {κ : Type*} (prm : PenaltyParams) (pairs : Finset κ)
+@[expose] noncomputable def multiPenaltyObj {κ : Type*} (prm : PenaltyParams) (pairs : Finset κ)
     (w : κ → ℝ) (pCurr : EuclideanSpace ℝ ι) (tauFam : κ → EuclideanSpace ℝ ι)
     (pNext : EuclideanSpace ℝ ι) : ℝ :=
   (1 / 2 : ℝ) * ‖pNext - pCurr‖ ^ 2 + (prm.rho / 2) * ‖pNext - invVec pCurr‖ ^ 2 +
@@ -591,7 +592,7 @@ theorem multiPenaltyObj_singleton {κ : Type*} (prm : PenaltyParams) (c₀ : κ)
 open scoped Matrix.Norms.Frobenius in
 /-- Weighted multi-pair matrix penalized conjugacy objective over `pairs : Finset κ` for
 direction-pair families `d₁, d₂ : κ → EuclideanSpace ℝ ι`. -/
-noncomputable def multiMatrixPenaltyObj {κ : Type*} [DecidableEq ι] (prm : PenaltyParams)
+@[expose] noncomputable def multiMatrixPenaltyObj {κ : Type*} [DecidableEq ι] (prm : PenaltyParams)
     (pairs : Finset κ) (w : κ → ℝ) (pCurr : EuclideanSpace ℝ ι)
     (d₁ d₂ : κ → EuclideanSpace ℝ ι) (P : Matrix ι ι ℝ) : ℝ :=
   (1 / 2 : ℝ) * ‖P - Matrix.diagonal (fun i ↦ pCurr i)‖ ^ 2 +
@@ -634,7 +635,7 @@ theorem multiMatrixPenaltyObj_diagonal_eq {κ : Type*} [DecidableEq ι] (prm : P
   rw [matConjugacy_diagonal_eq, conjugacyVal_def]
 
 /-- Gradient of the weighted multi-pair penalized conjugacy objective `multiPenaltyObj`. -/
-noncomputable def multiPenaltyGrad {κ : Type*} (prm : PenaltyParams) (pairs : Finset κ)
+@[expose] noncomputable def multiPenaltyGrad {κ : Type*} (prm : PenaltyParams) (pairs : Finset κ)
     (w : κ → ℝ) (pCurr : EuclideanSpace ℝ ι) (tauFam : κ → EuclideanSpace ℝ ι)
     (pNext : EuclideanSpace ℝ ι) : EuclideanSpace ℝ ι :=
   (1 + prm.rho) • (pNext - bVec prm.rho pCurr) +

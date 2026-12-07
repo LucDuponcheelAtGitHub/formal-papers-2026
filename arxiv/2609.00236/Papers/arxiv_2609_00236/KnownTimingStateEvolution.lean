@@ -27,7 +27,7 @@ import Mathlib.Topology.Order.MonotoneConvergence
 # Known-Timing Spatially Coupled State Evolution
 
 Formalizes continuity of `bpskAWGNMMSE` and the known-timing spatial-coupling state evolution
-recursion in Section III (`\label{MoreGranAnalysis}`, Eq. (9)) of Alireza
+recursion in Section III (Eq. (9)) of Alireza
 Karami and Dmitry Trukhachev, *"An Approach to Asynchronous Unsourced Random Access"*,
 `arXiv:2609.00236v1`, under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`).
 
@@ -43,7 +43,7 @@ Karami and Dmitry Trukhachev, *"An Approach to Asynchronous Unsourced Random Acc
 
 ## Source correspondence
 
-- Section III, Eq. (9) (`\label{eq:xitauo}`, line 493).
+- Section III, Eq. (9) (line 493).
 
 ## Formalization Notes
 

@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Jérôme Bolte, Edouard Pauwels, Cheik
    Traoré, "The adjoint state method for parametric definable optimization without smoothness or
-   uniqueness", arXiv:2603.26503v1, https://arxiv.org/abs/2603.26503v1. Original paper copyright (c)
+   uniqueness", arXiv:2603.26503, https://arxiv.org/abs/2603.26503. Original paper copyright (c)
    2026 the author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/),
    provided without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
    Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
@@ -37,7 +37,7 @@ import Papers.arxiv_2603_26503.MainTheorem
 
 Establishes the definable Morse–Sard theorem for conservative set-valued fields, global
 differential-inclusion Lyapunov descent for conservative potentials, and the repaired small-step
-adjoint gradient method (`\label{cor:smallStepMethod}`, `\label{sect:implicopt}`) of
+adjoint gradient method (Section 4.4, Proposition 4.11, `paper.tex:927–939`) of
 `arXiv:2603.26503` (2026-04-22 snapshot) under standard Lean axioms.
 
 ## Main declarations
@@ -48,21 +48,21 @@ adjoint gradient method (`\label{cor:smallStepMethod}`, `\label{sect:implicopt}`
   `H := conv D` is a Marchaud map and `f` is a global Lyapunov function for `γ̇ ∈ -H(γ)` relative
   to the closed critical set `{x | 0 ∈ conv D(x)}`.
 - `smallStepMethod_repaired`, `smallStepMethod_repaired_ae`, `smallStepMethod_smooth_repaired`:
-  repaired statements of `\label{cor:smallStepMethod}` supplying the omitted non-summability
-  condition `¬ Summable α` and target critical set `{θ̄ | 0 ∈ conv D_f(θ̄)}`.
+  repaired statements of Proposition 4.11 (`paper.tex:931–939`) supplying the omitted
+  non-summability condition `¬ Summable α` and target critical set `{θ̄ | 0 ∈ conv D_f(θ̄)}`.
 
 ## Source correspondence
 
 - `paper.tex` (`arXiv:2603.26503`, 2026-04-22 snapshot):
-  - Section `\label{sect:implicopt}`, `\label{cor:smallStepMethod}`, citing
+  - Section 4.4 (`paper.tex:927–942`), Proposition 4.11 (`paper.tex:931–939`), citing
     `[Bolte–Pauwels 2021, Theorem 9]`, `[Bolte–Pauwels–Ríos-Zertuche 2023, Theorem 7]`, and
     `[Pauwels 2023, Theorem 4]`.
 
 ## Formalization notes
 
-- `\label{cor:smallStepMethod}` in `arXiv:2603.26503` omits `¬ Summable α` (disproved in
-  `SmallStepErrata`) and states criticality as `0 ∈ ∂^c f(θ̄)` instead of `0 ∈ conv D_f(θ̄)`
-  (disproved in `ClarkeStepErratum`). Both omissions are repaired here.
+- Proposition 4.11 (`paper.tex:931–939`) omits `¬ Summable α` (refuted in `SmallStepErrata`)
+  and states criticality as `0 ∈ ∂^c f(θ̄)` instead of `0 ∈ conv D_f(θ̄)` (refuted in
+  `ClarkeStepErratum`). Both omissions are repaired here.
 -/
 
 public section
@@ -177,7 +177,7 @@ private lemma isDefinable_zeroSet_of_definableSetValued {E : Type*} [Topological
 /-- **Definable Morse–Sard Theorem**: for any locally Lipschitz definable potential `f : E → ℝ`
 and any o-minimal definable conservative set-valued field `D : E → Set E`, the set of critical
 values `f '' {x | 0 ∈ conv D(x)}` is finite (`[Bolte–Pauwels 2021]`, cited in
-`cor:smallStepMethod`). -/
+Proposition 4.11, `paper.tex:931–939`). -/
 theorem definable_sard_finite_critical_values {E : Type*} [NormedAddCommGroup E]
     [InnerProductSpace ℝ E] [FiniteDimensional ℝ E] {O : Real.OMinimalStructure} {d : ℕ}
     (e : E ≃L[ℝ] (Fin d → ℝ)) {f : E → ℝ} {D : E → Set E}
@@ -389,9 +389,10 @@ theorem isDiffInclusionLyapunov_of_conservative {E : Type*} [NormedAddCommGroup 
       simpa using hmono
     linarith
 
-/-- **Repaired Small-Step Method (`cor:smallStepMethod`)**: under `StandingAssumptions`,
-consider the adjoint-state recursion `θ (k + 1) = θ k - (s * α k) • ASM (θ k)` where `ASM` is
-any selection of `P.asmOutputSet D_F`, `s > 0`, `∀ k, 0 < α k`, `¬ Summable α`, and `α k → 0`.
+/-- **Repaired Small-Step Method (Proposition 4.11, `paper.tex:931–939`)**: under
+`StandingAssumptions`, consider the adjoint-state recursion
+`θ (k + 1) = θ k - (s * α k) • ASM (θ k)` where `ASM` is any selection of `P.asmOutputSet D_F`,
+`s > 0`, `∀ k, 0 < α k`, `¬ Summable α`, and `α k → 0`.
 For every initialization `θ₀` and every `s > 0`, whenever the sequence `θ` is bounded:
 1. the critical set `A := {θBar | 0 ∈ conv (P.asmOutputSet D_F θBar)}` is nonempty,
 2. `Metric.infDist (θ k) A → 0`, and
@@ -597,8 +598,8 @@ theorem smallStepMethod_repaired {n q m : ℕ} {P : ParamConicProgram n q m}
         ODE.subset_setValuedEnlargement hδ.le (θSeq k) (subset_convexHull ℝ _ (hASM (θSeq k)))
 
 /-- Measure-theoretic and finite-excluded-step-size wrapper matching the quantifier skeleton of
-`\label{cor:smallStepMethod}` (repaired with `¬ Summable α` and `0 ∈ conv (P.asmOutputSet D_F θ̄)`).
--/
+Proposition 4.11 (`paper.tex:931–939`, repaired with `¬ Summable α` and
+`0 ∈ conv (P.asmOutputSet D_F θ̄)`). -/
 theorem smallStepMethod_repaired_ae {n q m : ℕ} {P : ParamConicProgram n q m}
     {O : Real.OMinimalStructure} {D_F : JointSpace n q → Set (JointSpace n q)}
     (h : StandingAssumptions P O D_F)
@@ -619,8 +620,9 @@ theorem smallStepMethod_repaired_ae {n q m : ℕ} {P : ParamConicProgram n q m}
   Eventually.of_forall fun θ₀ ↦ ⟨∅, Set.finite_empty, fun _ hs _ hbdd θBar hcl ↦
     (smallStepMethod_repaired h hASM hα_pos hα_div hα_lim θ₀ hs hbdd).2.2 θBar hcl⟩
 
-/-- Smooth definable NLP specialization of `smallStepMethod_repaired` (`theo:mainsmooth` and
-`cor:smallStepMethod` repaired with `¬ Summable α` and `0 ∈ conv (P.asmOutputSet θ̄)`). -/
+/-- Smooth definable NLP specialization of `smallStepMethod_repaired` (Theorem 2.4,
+`paper.tex:471–480`, and Proposition 4.11, `paper.tex:931–939`, repaired with `¬ Summable α` and
+`0 ∈ conv (P.asmOutputSet θ̄)`). -/
 theorem smallStepMethod_smooth_repaired {n q m p : ℕ} {P : ParamNLP n q m p}
     {O : Real.OMinimalStructure} (h : SmoothStandingAssumptionsGen P O)
     {ASM : EuclideanSpace ℝ (Fin q) → EuclideanSpace ℝ (Fin q)}

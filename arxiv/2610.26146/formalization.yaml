@@ -13,16 +13,17 @@ sources:
   - title: "Prescribed Beurling densities in spectral eigen-subspaces"
     authors:
       - "Zheng-Yi Lu"
-    id: "https://arxiv.org/abs/2610.26146v2"
+    id: "https://arxiv.org/abs/2610.26146v1"
     type: "article"
     relationship: "formalizes"
     license: "CC0-1.0"
     license_url: "https://creativecommons.org/publicdomain/zero/1.0/"
     author_endorsement: "not-contacted"
     year: 2026
-    url: "https://arxiv.org/abs/2610.26146v2"
+    url: "https://arxiv.org/abs/2610.26146v1"
     source_category: "arxiv"
-    arxiv: "2610.26146v2"
+    arxiv: "2610.26146"
+    arxiv_version: "v1"
     submitted_date: "2026-10-19"
     updated_date: "2026-10-20"
 

@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Jianhua Zheng, Yang Xu, Yidan Chen, Haibin
    Kan, Guangyue Han, "Generalized Rank Weight and Extended Generalized Poset Weight Defined For
-   Codes Over Rings: A Galois Connection Approach", arXiv:2607.02377 (v1),
+   Codes Over Rings: A Galois Connection Approach", arXiv:2607.02377 (v4),
    https://arxiv.org/abs/2607.02377. Original paper copyright (c) 2026 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -16,12 +16,12 @@ public import Papers.arxiv_2607_02377.CodingExamples
 import Mathlib.Tactic
 
 /-!
-# Coding-Theoretic Applications of Integer Galois Connections (`arXiv:2607.02377v1`)
+# Coding-Theoretic Applications of Integer Galois Connections (`arXiv:2607.02377v4`)
 
 Formalization of Section 3 coding applications (Examples 3.1 and 3.3--3.9) of Jianhua Zheng,
 Yang Xu, Yidan Chen, Haibin Kan, and Guangyue Han, *Generalized Rank Weight and Extended
 Generalized Poset Weight Defined For Codes Over Rings: A Galois Connection Approach*
-(`arXiv:2607.02377v1`), proved under standard Lean axioms on canonical carriers
+(`arXiv:2607.02377v4`), proved under standard Lean axioms on canonical carriers
 (`TauCeti.LinearCode`, `Submodule.euclideanDual`, `TauCeti.IsMDS`, `ghwMap`, `dlpMap`, `gpwMap`,
 `posetProfileMap`, `gabidulinGRW`, `gabidulinDIP`, `delsarteGMW`, `delsarteDRP`, `delsarteDual`).
 

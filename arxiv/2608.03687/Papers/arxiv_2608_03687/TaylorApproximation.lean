@@ -2,15 +2,17 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Alexander Barvinok, "On the dependence of
-   the zero-free region of a partition function on the external field", arXiv:2608.03687 (v1),
-   https://arxiv.org/abs/2608.03687v1. Original paper copyright (c) 2026 the author(s), licensed
+   the zero-free region of a partition function on the external field", arXiv:2608.03687 (v2),
+   https://arxiv.org/abs/2608.03687v2. Original paper copyright (c) 2026 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
    statements and proofs translated and formalized in Lean 4; no endorsement by the original
    authors is implied. See README.md.
 -/
 
+public import PaperLib.Computability.Complexity.RealRAM.TimeComplexity
 public import Papers.arxiv_2608_03687.Defs
+public import Papers.arxiv_2608_03687.RealRAMAlgorithms
 public import Mathlib.Analysis.Calculus.IteratedDeriv.Defs
 
 import Mathlib.Analysis.Calculus.Deriv.Mul
@@ -58,12 +60,16 @@ Formalization of Section 2 (`Lemma (2.1)` and `(2.1.1)–(2.1.4)`) of
   `Papers.arxiv_2608_03687.logDerivSeq`,
   `Papers.arxiv_2608_03687.logDerivTaylorPoly`,
   `Papers.arxiv_2608_03687.logDerivStepOps`: triangular recurrence `(2.1.4)`, explicit
-  `O(k^2)` recursive solver, correctness, and quadratic operation count.
+  recurrence correctness, and quadratic operation count.
+* `Papers.arxiv_2608_03687.logDerivSolver_computableInTime` and
+  `Papers.arxiv_2608_03687.lemma_2_1_realRAM_run`: formal `PaperLib.Computability.RealRAM`
+  `O(k^2)` time complexity (`ComputableInTime`) for computing `(h^{(1)}(0), ..., h^{(k)}(0))` and
+  `T_k(h; 1)` from `(g^{(1)}(0), ..., g^{(k)}(0))` (`Lemma (2.1)`, `fields.tex:236, 254-255`).
 
 ## Source correspondence
 
 * `fields.tex`, Section 2 (`Lemma (2.1)`, `(2.1.1)–(2.1.4)`),
-  `arXiv:2608.03687v1`.
+  `arXiv:2608.03687v2`.
 
 ## Formalization Notes
 
@@ -806,5 +812,103 @@ theorem sum_logDerivStepOps_le (k : ℕ) :
     _ = k ^ 2 := (sq k).symm
 
 end RecurrenceAndSolver
+
+section RealRAMComplexity
+
+open PaperLib.Computability.RealRAM
+
+/-- The normalized Taylor recurrence `logDerivSeq` in `TaylorApproximation` coincides with the
+unnormalized solver recurrence `triLogSeq` in `RealRAMAlgorithms`. -/
+theorem logDerivSeq_eq_triLogSeq (gDeriv : ℕ → ℂ) (l : ℕ) :
+    logDerivSeq gDeriv l = triLogSeq gDeriv l := by
+  induction l using Nat.strong_induction_on with
+  | ind l ih =>
+    rcases l with _ | m
+    · simp
+    · simp only [logDerivSeq_succ, triLogSeq_succ]
+      congr 1
+      refine Finset.sum_congr rfl fun i hi ↦ ?_
+      have hi1 : 1 ≤ i := (Finset.mem_Ico.mp hi).1
+      rw [ih (m + 1 - i) (by omega)]
+
+/-- Sum of `normLogDerivSeq gDeriv l` over `1 ≤ l ≤ k` equals `logDerivTaylorPoly gDeriv k 1`. -/
+theorem sum_normLogDerivSeq_eq_logDerivTaylorPoly (gDeriv : ℕ → ℂ) (k : ℕ) :
+    ∑ l ∈ Finset.Icc 1 k, normLogDerivSeq gDeriv l = logDerivTaylorPoly gDeriv k 1 := by
+  rw [logDerivTaylorPoly_def]
+  refine Finset.sum_congr rfl fun l _ ↦ ?_
+  have hfac_ne : (((l.factorial : ℝ) : ℂ) ≠ 0) := by
+    exact_mod_cast (Nat.factorial_pos l).ne'
+  rw [one_pow, mul_one, logDerivSeq_eq_triLogSeq, ← factorial_mul_normLogDerivSeq_eq_triLogSeq]
+  exact (mul_div_cancel_left₀ (normLogDerivSeq gDeriv l) hfac_ne).symm
+
+/-- **Formal Real-RAM `O(k^2)` time complexity (`Lemma (2.1)`, `fields.tex:236, 254-255`)**:
+given `xs = [g^{(1)}(0), ..., g^{(k)}(0)]`, `triLogDerivProg` computes both the triangular
+recurrence outputs `[logDerivSeq gDeriv 1, ..., logDerivSeq gDeriv k]` and
+`logDerivTaylorPoly gDeriv k 1` in `O(k^2)` Real-RAM steps (`ComputableInTime`). -/
+theorem logDerivSolver_computableInTime :
+    ComputableInTime encodeComplexDerivList triLogOutputSpec (fun xs ↦ xs.length ^ 2)
+      (fun xs out ↦
+        let gDeriv : ℕ → ℂ := fun l ↦
+          if hl : 1 ≤ l ∧ l ≤ xs.length then xs[l - 1]'(by omega) else 0
+        out.1 = List.ofFn (fun j : Fin xs.length ↦ logDerivSeq gDeriv (j.1 + 1)) ∧
+        out.2 = logDerivTaylorPoly gDeriv xs.length 1) := by
+  refine triLogDeriv_computableInTime.mono_rel fun xs out ⟨h1, h2⟩ ↦ ?_
+  dsimp only at h1 h2 ⊢
+  refine ⟨?_, ?_⟩
+  · rw [h1]
+    congr 1
+    funext j
+    exact (logDerivSeq_eq_triLogSeq _ _).symm
+  · rw [h2, sum_normLogDerivSeq_eq_logDerivTaylorPoly]
+
+/-- Concrete holomorphic-branch `Lemma (2.1)` Real-RAM execution (`fields.tex:236, 254-255`):
+given `[g^{(1)}(0), ..., g^{(k)}(0)]` for holomorphic `g = exp ∘ h` with `g 0 = 1`, `h 0 = 0` on
+an open set `U ∋ 0`, `triLogDerivProg` halts in `≤ 60 * k^2 + 20` Real-RAM steps with
+`[h^{(1)}(0), ..., h^{(k)}(0)]` and `T_k(h; 1) = taylorPolyZero h k 1` in the output state. -/
+theorem lemma_2_1_realRAM_run {U : Set ℂ} (hUo : IsOpen U) (h0U : (0 : ℂ) ∈ U)
+    {g h : ℂ → ℂ} (hg : DifferentiableOn ℂ g U) (hg0 : g 0 = 1)
+    (hh : DifferentiableOn ℂ h U) (hh0 : h 0 = 0)
+    (hexp : Set.EqOn (Complex.exp ∘ h) g U) (k : ℕ) :
+    let xs : List ℂ := List.ofFn (fun j : Fin k ↦ iteratedDeriv (j.1 + 1) g 0)
+    let enc := encodeComplexDerivList xs
+    let sf := run triLogDerivProg (60 * k ^ 2 + 20) (State.init enc.1 enc.2)
+    sf.halted = true ∧
+    sf.steps ≤ 60 * k ^ 2 + 20 ∧
+    triLogOutputSpec sf
+      (List.ofFn (fun j : Fin k ↦ iteratedDeriv (j.1 + 1) h 0), taylorPolyZero h k 1) := by
+  intro xs enc
+  let gDeriv : ℕ → ℂ := fun l ↦
+    if hl : 1 ≤ l ∧ l ≤ xs.length then xs[l - 1]'(by omega) else 0
+  have hgDeriv : ∀ i, 1 ≤ i → i ≤ k → gDeriv i = iteratedDeriv i g 0 := by
+    intro i hi1 hik
+    have hlen : xs.length = k := by simp [xs]
+    have hhl : 1 ≤ i ∧ i ≤ xs.length := ⟨hi1, hlen ▸ hik⟩
+    simp only [gDeriv, dite_eq_left hhl, xs, List.getElem_ofFn, show i - 1 + 1 = i by omega]
+  have henc_g : ∀ l, 1 ≤ l → l ≤ k →
+      enc.1 (20 + 8 * l) = (gDeriv l).re ∧ enc.1 (20 + 8 * l + 1) = (gDeriv l).im := by
+    intro l hl1 hlk
+    have hlen : xs.length = k := by simp [xs]
+    have hhl : 1 ≤ l ∧ l ≤ xs.length := ⟨hl1, hlen ▸ hlk⟩
+    have hr := encodeComplexDerivList_rmem_pair xs hl1 (hlen ▸ hlk)
+    simpa only [enc, gDeriv, dite_eq_left hhl] using hr
+  have hlen0 : enc.2 0 = k := by simp [enc, encodeComplexDerivList_imem_zero, xs]
+  obtain ⟨hhalted, hsteps, houts, hr4, hr5⟩ :=
+    triLogDerivProg_correct enc.1 enc.2 k hlen0 gDeriv henc_g
+  refine ⟨hhalted, hsteps, (triLogOutputSpec_iff _ _).mpr ⟨fun l hl1 hl_len ↦ ?_, ?_, ?_⟩⟩
+  · have hlk : l ≤ k := by simpa using hl_len
+    have htri := houts l hl1 hlk
+    have hh_eq : triLogSeq gDeriv l = iteratedDeriv l h 0 := by
+      rw [← logDerivSeq_eq_triLogSeq]
+      exact logDerivSeq_eq_iteratedDeriv hUo h0U hg hg0 hh hh0 hexp hgDeriv l hlk
+    have hidx : (List.ofFn (fun j : Fin k ↦ iteratedDeriv (j.1 + 1) h 0))[l - 1] =
+        iteratedDeriv l h 0 := by
+      simp [show l - 1 + 1 = l by omega]
+    simpa [hidx, hh_eq] using htri
+  · rw [hr4, sum_normLogDerivSeq_eq_logDerivTaylorPoly,
+      logDerivTaylorPoly_eq_taylorPolyZero hUo h0U hg hg0 hh hh0 hexp hgDeriv]
+  · rw [hr5, sum_normLogDerivSeq_eq_logDerivTaylorPoly,
+      logDerivTaylorPoly_eq_taylorPolyZero hUo h0U hg hg0 hh hh0 hexp hgDeriv]
+
+end RealRAMComplexity
 
 end Papers.arxiv_2608_03687

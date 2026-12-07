@@ -27,8 +27,7 @@ public import Papers.arxiv_2610_13631.DPAlgorithm
 # Trajectory Probability Space, Measurability, Independence, and Gaussian Moments
 
 Constructs the canonical `T`-round product Gaussian probability space for DP-Fed DRO
-(`arXiv:2610.13631v1`, Section `\label{sec:convergence}`, Theorem
-`\label{thm:ergodic_convergence_dp_fed_dro}`, and Appendix A.7 `\label{app:proof_thm3}`):
+(`arXiv:2610.13631v1`, Section 6, Theorem 3, and Appendix A.7):
 
 1. **General probability-space expectations and second moments**:
    `integral_inner_eq_zero_of_indepFun`, `integral_mul_eq_zero_of_indepFun`,
@@ -59,11 +58,10 @@ Constructs the canonical `T`-round product Gaussian probability space for DP-Fed
 
 ## Source correspondence
 
-- `main.tex`, Theorem `\label{thm:ergodic_convergence_dp_fed_dro}`
-  (lines 600–624) and Appendix A.7 (`\label{app:proof_thm3}`, lines 3013–3200).
+- `main.tex`, Theorem 3 (lines 600–624) and Appendix A.7 (lines 3013–3200).
 -/
 
-@[expose] public section
+public section
 
 open Filter MeasureTheory ProbabilityTheory Set Topology
 open scoped BigOperators Matrix Matrix.Norms.Frobenius NNReal Pointwise RealInnerProductSpace
@@ -266,6 +264,7 @@ abbrev ConvergenceTraceSpace (G K P T : ℕ) : Type :=
 
 /-- Single-round product Gaussian probability measure on `ConvergenceRoundSpace G K P` with
 matrix standard deviations `σ_M` and scalar standard deviations `σ_lam`. -/
+@[expose]
 noncomputable def roundMeasure (G K P : ℕ) (σ_M σ_lam : Fin G → ℝ) :
     Measure (ConvergenceRoundSpace G K P) :=
   (Measure.pi fun g : Fin G ↦
@@ -281,6 +280,7 @@ instance isProbabilityMeasure_roundMeasure (G K P : ℕ) (σ_M σ_lam : Fin G �
 
 /-- Canonical `T`-round i.i.d. product Gaussian probability measure on
 `ConvergenceTraceSpace G K P T`. -/
+@[expose]
 noncomputable def traceMeasure (G K P T : ℕ) (σ_M σ_lam : Fin G → ℝ) :
     Measure (ConvergenceTraceSpace G K P T) :=
   Measure.pi fun _ : Fin T ↦ roundMeasure G K P σ_M σ_lam
@@ -291,11 +291,13 @@ instance isProbabilityMeasure_traceMeasure (G K P T : ℕ) (σ_M σ_lam : Fin G 
   infer_instance
 
 /-- Matrix Gaussian perturbation sequence `ξ_g^t(ω)` extracted from `ω : ConvergenceTraceSpace`. -/
+@[expose]
 noncomputable def traceXi {G K P T : ℕ} (ω : ConvergenceTraceSpace G K P T) :
     ℕ → Fin G → Matrix (Fin K) (Fin P) ℝ
   | t => if h : t < T then fun g ↦ matrixFrobeniusEquiv K P ((ω ⟨t, h⟩).1 g) else 0
 
 /-- Scalar Gaussian perturbation sequence `ζ_g^t(ω)` extracted from `ω : ConvergenceTraceSpace`. -/
+@[expose]
 def traceZeta {G K P T : ℕ} (ω : ConvergenceTraceSpace G K P T) :
     ℕ → Fin G → ℝ
   | t => if h : t < T then fun g ↦ (ω ⟨t, h⟩).2 g else 0
@@ -970,11 +972,11 @@ private lemma aestronglyMeasurable_bertsekas_succ {G K P T : ℕ} [NeZero K] {E 
     (hm_Mt : AEStronglyMeasurable (fun ω : ConvergenceTraceSpace G K P T ↦
       (matrixFrobeniusEquiv K P).symm
         ((dpFedDROTrace e r κ γ ρ η ν α N samples (traceXi ω) (traceZeta ω)
-          (m_fin.1 + 1)).M_tilde g))
+          (m_fin.1 + 1)).MTilde g))
       (traceMeasure G K P T σ_M σ_lam))
     (hm_lt : AEStronglyMeasurable (fun ω : ConvergenceTraceSpace G K P T ↦
       (dpFedDROTrace e r κ γ ρ η ν α N samples (traceXi ω) (traceZeta ω)
-        (m_fin.1 + 1)).lam_tilde g)
+        (m_fin.1 + 1)).lamTilde g)
       (traceMeasure G K P T σ_M σ_lam))
     (hm_tau : AEStronglyMeasurable (fun ω : ConvergenceTraceSpace G K P T ↦
       (dpFedDROTrace e r κ γ ρ η ν α N samples (traceXi ω) (traceZeta ω)
@@ -983,10 +985,10 @@ private lemma aestronglyMeasurable_bertsekas_succ {G K P T : ℕ} [NeZero K] {E 
     let st_s := fun ω : ConvergenceTraceSpace G K P T ↦
       dpFedDROTrace e r κ γ ρ η ν α N samples (traceXi ω) (traceZeta ω) (m_fin.1 + 1)
     AEStronglyMeasurable (fun ω ↦ (matrixFrobeniusEquiv K P).symm
-      (subgradBertsekasM e γ ((st_s ω).tau g) ((st_s ω).M_tilde g) ((st_s ω).lam_tilde g)))
+      (subgradBertsekasM e γ ((st_s ω).tau g) ((st_s ω).MTilde g) ((st_s ω).lamTilde g)))
       (traceMeasure G K P T σ_M σ_lam) ∧
     AEStronglyMeasurable (fun ω ↦ subgradBertsekasLam e γ
-      ((st_s ω).tau g) ((st_s ω).M_tilde g) ((st_s ω).lam_tilde g))
+      ((st_s ω).tau g) ((st_s ω).MTilde g) ((st_s ω).lamTilde g))
       (traceMeasure G K P T σ_M σ_lam) := by
   let P_tr := traceMeasure G K P T σ_M σ_lam
   let st_m := fun ω : ConvergenceTraceSpace G K P T ↦
@@ -995,13 +997,13 @@ private lemma aestronglyMeasurable_bertsekas_succ {G K P T : ℕ} [NeZero K] {E 
     dpFedDROTrace e r κ γ ρ η ν α N samples (traceXi ω) (traceZeta ω) (m_fin.1 + 1)
   let u_det : ConvergenceTraceSpace G K P T → EuclideanSpace ℝ (Fin K × Fin P) := fun ω ↦
     (matrixFrobeniusEquiv K P).symm (dpClientUpdateM e κ γ ρ (η g) (samples g)
-      (st_m ω).M ((st_m ω).M_tilde g) ((st_m ω).lam_tilde g) ((st_m ω).mu g) ((st_m ω).tau g))
+      (st_m ω).M ((st_m ω).MTilde g) ((st_m ω).lamTilde g) ((st_m ω).mu g) ((st_m ω).tau g))
   let u_noise : ConvergenceTraceSpace G K P T → EuclideanSpace ℝ (Fin K × Fin P) :=
     fun ω ↦ (ω m_fin).1 g
   have hu_sum_eq : ∀ ω, u_det ω + u_noise ω =
-      (matrixFrobeniusEquiv K P).symm ((st_s ω).M_tilde g) := fun ω ↦ by
-    have hstep : (st_s ω).M_tilde g = dpClientUpdateM e κ γ ρ (η g) (samples g)
-        (st_m ω).M ((st_m ω).M_tilde g) ((st_m ω).lam_tilde g) ((st_m ω).mu g)
+      (matrixFrobeniusEquiv K P).symm ((st_s ω).MTilde g) := fun ω ↦ by
+    have hstep : (st_s ω).MTilde g = dpClientUpdateM e κ γ ρ (η g) (samples g)
+        (st_m ω).M ((st_m ω).MTilde g) ((st_m ω).lamTilde g) ((st_m ω).mu g)
         ((st_m ω).tau g) + traceXi ω m_fin.1 g :=
       dpFedDROStep_M_tilde e r κ γ ρ η ν α N samples
         (st_m ω) (traceXi ω m_fin.1) (traceZeta ω m_fin.1) g
@@ -1012,7 +1014,7 @@ private lemma aestronglyMeasurable_bertsekas_succ {G K P T : ℕ} [NeZero K] {E 
     rw [hstep, LinearIsometryEquiv.map_add, hxi]
   have hu_det_meas : AEStronglyMeasurable u_det P_tr := by
     have hsub : u_det = fun ω ↦
-        (matrixFrobeniusEquiv K P).symm ((st_s ω).M_tilde g) - u_noise ω := by
+        (matrixFrobeniusEquiv K P).symm ((st_s ω).MTilde g) - u_noise ω := by
       ext ω; rw [← hu_sum_eq ω, add_sub_cancel_right]
     rw [hsub]; exact hm_Mt.sub (by fun_prop)
   have hu_det_dep : ∀ ω₁ ω₂ : ConvergenceTraceSpace G K P T,
@@ -1028,15 +1030,15 @@ private lemma aestronglyMeasurable_bertsekas_succ {G K P T : ℕ} [NeZero K] {E 
     exact multivariateGaussian_diag_absolutelyContinuous (hσM g)
   obtain ⟨gφ_m, hgφ_m, hgφ_ae⟩ := aestronglyMeasurable_subgradDualNormPenalty_ae (K := K) e
   have hsub_phi_ae : (fun ω ↦ (matrixFrobeniusEquiv K P).symm
-      (subgradDualNormPenalty e ((st_s ω).M_tilde g))) =ᵐ[P_tr]
+      (subgradDualNormPenalty e ((st_s ω).MTilde g))) =ᵐ[P_tr]
       (fun ω ↦ gφ_m (u_det ω + u_noise ω)) := by
     filter_upwards [ae_comp_add_of_ae_eq hind_u hu_det_meas.aemeasurable
       hu_noise_meas.aemeasurable hac_u hgφ_ae] with ω hω
-    have hmat : matrixFrobeniusEquiv K P (u_det ω + u_noise ω) = (st_s ω).M_tilde g := by
+    have hmat : matrixFrobeniusEquiv K P (u_det ω + u_noise ω) = (st_s ω).MTilde g := by
       rw [hu_sum_eq ω, (matrixFrobeniusEquiv K P).apply_symm_apply]
     rwa [← hmat]
   have hsub_phi_meas : AEStronglyMeasurable (fun ω ↦ (matrixFrobeniusEquiv K P).symm
-      (subgradDualNormPenalty e ((st_s ω).M_tilde g))) P_tr :=
+      (subgradDualNormPenalty e ((st_s ω).MTilde g))) P_tr :=
     AEStronglyMeasurable.congr
       (hgφ_m.comp_aemeasurable
         (hu_det_meas.aemeasurable.add hu_noise_meas.aemeasurable)).aestronglyMeasurable
@@ -1048,36 +1050,36 @@ private lemma aestronglyMeasurable_bertsekas_succ {G K P T : ℕ} [NeZero K] {E 
         (continuous_snd.comp continuous_snd))))
   have hbert_coeff_meas : AEStronglyMeasurable (fun ω ↦ max 0
       ((st_s ω).tau g + γ * (dualNormPenalty e (matrixFrobeniusEquiv K P
-        ((matrixFrobeniusEquiv K P).symm ((st_s ω).M_tilde g))) -
-        (st_s ω).lam_tilde g))) P_tr :=
+        ((matrixFrobeniusEquiv K P).symm ((st_s ω).MTilde g))) -
+        (st_s ω).lamTilde g))) P_tr :=
     hcont_tau.comp_aestronglyMeasurable (hm_tau.prodMk (hm_Mt.prodMk hm_lt))
   refine ⟨?_, ?_⟩
   · have heq : (fun ω ↦ (matrixFrobeniusEquiv K P).symm
-        (subgradBertsekasM e γ ((st_s ω).tau g) ((st_s ω).M_tilde g)
-          ((st_s ω).lam_tilde g))) =
+        (subgradBertsekasM e γ ((st_s ω).tau g) ((st_s ω).MTilde g)
+          ((st_s ω).lamTilde g))) =
         fun ω ↦ max 0 ((st_s ω).tau g + γ * (dualNormPenalty e (matrixFrobeniusEquiv K P
-          ((matrixFrobeniusEquiv K P).symm ((st_s ω).M_tilde g))) -
-          (st_s ω).lam_tilde g)) •
+          ((matrixFrobeniusEquiv K P).symm ((st_s ω).MTilde g))) -
+          (st_s ω).lamTilde g)) •
           (matrixFrobeniusEquiv K P).symm
-            (subgradDualNormPenalty e ((st_s ω).M_tilde g)) := by
+            (subgradDualNormPenalty e ((st_s ω).MTilde g)) := by
       ext ω p
-      have hdef : subgradBertsekasM e γ ((st_s ω).tau g) ((st_s ω).M_tilde g)
-          ((st_s ω).lam_tilde g) =
-          max 0 ((st_s ω).tau g + γ * (dualNormPenalty e ((st_s ω).M_tilde g) -
-            (st_s ω).lam_tilde g)) •
-            subgradDualNormPenalty e ((st_s ω).M_tilde g) := rfl
+      have hdef : subgradBertsekasM e γ ((st_s ω).tau g) ((st_s ω).MTilde g)
+          ((st_s ω).lamTilde g) =
+          max 0 ((st_s ω).tau g + γ * (dualNormPenalty e ((st_s ω).MTilde g) -
+            (st_s ω).lamTilde g)) •
+            subgradDualNormPenalty e ((st_s ω).MTilde g) := rfl
       rw [hdef]; simp
     rw [heq]; exact hbert_coeff_meas.smul hsub_phi_meas
-  · have heq : (fun ω ↦ subgradBertsekasLam e γ ((st_s ω).tau g) ((st_s ω).M_tilde g)
-        ((st_s ω).lam_tilde g)) =
+  · have heq : (fun ω ↦ subgradBertsekasLam e γ ((st_s ω).tau g) ((st_s ω).MTilde g)
+        ((st_s ω).lamTilde g)) =
         fun ω ↦ -max 0 ((st_s ω).tau g + γ * (dualNormPenalty e (matrixFrobeniusEquiv K P
-          ((matrixFrobeniusEquiv K P).symm ((st_s ω).M_tilde g))) -
-          (st_s ω).lam_tilde g)) := by
+          ((matrixFrobeniusEquiv K P).symm ((st_s ω).MTilde g))) -
+          (st_s ω).lamTilde g)) := by
       ext ω
-      have hdef : subgradBertsekasLam e γ ((st_s ω).tau g) ((st_s ω).lam_tilde g
-          |> fun _ ↦ ((st_s ω).M_tilde g)) ((st_s ω).lam_tilde g) =
-          -max 0 ((st_s ω).tau g + γ * (dualNormPenalty e ((st_s ω).M_tilde g) -
-            (st_s ω).lam_tilde g)) := rfl
+      have hdef : subgradBertsekasLam e γ ((st_s ω).tau g) ((st_s ω).lamTilde g
+          |> fun _ ↦ ((st_s ω).MTilde g)) ((st_s ω).lamTilde g) =
+          -max 0 ((st_s ω).tau g + γ * (dualNormPenalty e ((st_s ω).MTilde g) -
+            (st_s ω).lamTilde g)) := rfl
       rw [hdef]; simp
     rw [heq]; exact hbert_coeff_meas.neg
 
@@ -1098,11 +1100,11 @@ theorem aestronglyMeasurable_dpFedDROTrace {G K P T : ℕ} [NeZero K] {E : Type*
       (∀ g : Fin G,
         AEStronglyMeasurable
           (fun ω : ConvergenceTraceSpace G K P T ↦ (matrixFrobeniusEquiv K P).symm
-            ((dpFedDROTrace e r κ γ ρ η ν α N samples (traceXi ω) (traceZeta ω) k).M_tilde g))
+            ((dpFedDROTrace e r κ γ ρ η ν α N samples (traceXi ω) (traceZeta ω) k).MTilde g))
           (traceMeasure G K P T σ_M σ_lam) ∧
         AEStronglyMeasurable
           (fun ω : ConvergenceTraceSpace G K P T ↦
-            (dpFedDROTrace e r κ γ ρ η ν α N samples (traceXi ω) (traceZeta ω) k).lam_tilde g)
+            (dpFedDROTrace e r κ γ ρ η ν α N samples (traceXi ω) (traceZeta ω) k).lamTilde g)
           (traceMeasure G K P T σ_M σ_lam) ∧
         AEStronglyMeasurable
           (fun ω : ConvergenceTraceSpace G K P T ↦ (matrixFrobeniusEquiv K P).symm
@@ -1141,14 +1143,14 @@ theorem aestronglyMeasurable_dpFedDROTrace {G K P T : ℕ} [NeZero K] {E : Type*
         AEStronglyMeasurable (fun ω : ConvergenceTraceSpace G K P T ↦
           (matrixFrobeniusEquiv K P).symm (subgradNonsmoothM e κ γ (samples g)
             ((dpFedDROTrace e r κ γ ρ η ν α N samples (traceXi ω) (traceZeta ω) k).tau g)
-            ((dpFedDROTrace e r κ γ ρ η ν α N samples (traceXi ω) (traceZeta ω) k).M_tilde g)
-            ((dpFedDROTrace e r κ γ ρ η ν α N samples (traceXi ω) (traceZeta ω) k).lam_tilde g)))
+            ((dpFedDROTrace e r κ γ ρ η ν α N samples (traceXi ω) (traceZeta ω) k).MTilde g)
+            ((dpFedDROTrace e r κ γ ρ η ν α N samples (traceXi ω) (traceZeta ω) k).lamTilde g)))
           P_tr ∧
         AEStronglyMeasurable (fun ω : ConvergenceTraceSpace G K P T ↦
           subgradNonsmoothLam e κ γ (samples g)
             ((dpFedDROTrace e r κ γ ρ η ν α N samples (traceXi ω) (traceZeta ω) k).tau g)
-            ((dpFedDROTrace e r κ γ ρ η ν α N samples (traceXi ω) (traceZeta ω) k).M_tilde g)
-            ((dpFedDROTrace e r κ γ ρ η ν α N samples (traceXi ω) (traceZeta ω) k).lam_tilde g))
+            ((dpFedDROTrace e r κ γ ρ η ν α N samples (traceXi ω) (traceZeta ω) k).MTilde g)
+            ((dpFedDROTrace e r κ γ ρ η ν α N samples (traceXi ω) (traceZeta ω) k).lamTilde g))
           P_tr := fun g ↦ by
       cases k with
       | zero =>
@@ -1162,16 +1164,16 @@ theorem aestronglyMeasurable_dpFedDROTrace {G K P T : ℕ} [NeZero K] {E : Type*
           dpFedDROTrace e r κ γ ρ η ν α N samples (traceXi ω) (traceZeta ω) (m + 1)
         let u_det : ConvergenceTraceSpace G K P T → EuclideanSpace ℝ (Fin K × Fin P) := fun ω ↦
           (matrixFrobeniusEquiv K P).symm (dpClientUpdateM e κ γ ρ (η g) (samples g)
-            (st_m ω).M ((st_m ω).M_tilde g) ((st_m ω).lam_tilde g) ((st_m ω).mu g) ((st_m ω).tau g))
+            (st_m ω).M ((st_m ω).MTilde g) ((st_m ω).lamTilde g) ((st_m ω).mu g) ((st_m ω).tau g))
         let lam_det : ConvergenceTraceSpace G K P T → ℝ := fun ω ↦
           dpClientUpdateLam e (r g) κ γ (ν g) (samples g)
-            ((st_m ω).M_tilde g) ((st_m ω).lam_tilde g) ((st_m ω).tau g)
+            ((st_m ω).MTilde g) ((st_m ω).lamTilde g) ((st_m ω).tau g)
         let u_noise : ConvergenceTraceSpace G K P T → EuclideanSpace ℝ (Fin K × Fin P) :=
           fun ω ↦ (ω m_fin).1 g
         have hu_sum_eq : ∀ ω, u_det ω + u_noise ω =
-            (matrixFrobeniusEquiv K P).symm ((st_s ω).M_tilde g) := fun ω ↦ by
-          have hstep : (st_s ω).M_tilde g = dpClientUpdateM e κ γ ρ (η g) (samples g)
-              (st_m ω).M ((st_m ω).M_tilde g) ((st_m ω).lam_tilde g) ((st_m ω).mu g)
+            (matrixFrobeniusEquiv K P).symm ((st_s ω).MTilde g) := fun ω ↦ by
+          have hstep : (st_s ω).MTilde g = dpClientUpdateM e κ γ ρ (η g) (samples g)
+              (st_m ω).M ((st_m ω).MTilde g) ((st_m ω).lamTilde g) ((st_m ω).mu g)
               ((st_m ω).tau g) + traceXi ω m g :=
             dpFedDROStep_M_tilde e r κ γ ρ η ν α N samples (st_m ω) (traceXi ω m) (traceZeta ω m) g
           have hxi : u_noise ω = (matrixFrobeniusEquiv K P).symm (traceXi ω m g) := by
@@ -1179,22 +1181,22 @@ theorem aestronglyMeasurable_dpFedDROTrace {G K P T : ℕ} [NeZero K] {E : Type*
             exact (congrArg (fun M : Matrix (Fin K) (Fin P) ℝ ↦ M p.1 p.2)
               (traceXi_apply_lt ω m_fin g)).symm
           rw [hstep, LinearIsometryEquiv.map_add, hxi]
-        have hlam_sum_eq : ∀ ω, lam_det ω + (ω m_fin).2 g = (st_s ω).lam_tilde g := fun ω ↦ by
-          have hstep : (st_s ω).lam_tilde g = dpClientUpdateLam e (r g) κ γ (ν g) (samples g)
-              ((st_m ω).M_tilde g) ((st_m ω).lam_tilde g) ((st_m ω).tau g) + traceZeta ω m g :=
+        have hlam_sum_eq : ∀ ω, lam_det ω + (ω m_fin).2 g = (st_s ω).lamTilde g := fun ω ↦ by
+          have hstep : (st_s ω).lamTilde g = dpClientUpdateLam e (r g) κ γ (ν g) (samples g)
+              ((st_m ω).MTilde g) ((st_m ω).lamTilde g) ((st_m ω).tau g) + traceZeta ω m g :=
             dpFedDROStep_lam_tilde e r κ γ ρ η ν α N samples
               (st_m ω) (traceXi ω m) (traceZeta ω m) g
           rw [hstep]
           exact congrArg (_ + ·) (traceZeta_apply_lt ω m_fin g).symm
         have hu_det_meas : AEStronglyMeasurable u_det P_tr := by
           have hsub : u_det = fun ω ↦
-              (matrixFrobeniusEquiv K P).symm ((st_s ω).M_tilde g) - u_noise ω := by
+              (matrixFrobeniusEquiv K P).symm ((st_s ω).MTilde g) - u_noise ω := by
             ext ω
             rw [← hu_sum_eq ω, add_sub_cancel_right]
           rw [hsub]
           exact (ih_g g).1.sub (by fun_prop)
         have hlam_det_meas : AEStronglyMeasurable lam_det P_tr := by
-          have hsub : lam_det = fun ω ↦ (st_s ω).lam_tilde g - traceZeta ω m g := by
+          have hsub : lam_det = fun ω ↦ (st_s ω).lamTilde g - traceZeta ω m g := by
             ext ω
             have h1 := hlam_sum_eq ω
             rw [← traceZeta_apply_lt ω m_fin g] at h1
@@ -1223,18 +1225,18 @@ theorem aestronglyMeasurable_dpFedDROTrace {G K P T : ℕ} [NeZero K] {E : Type*
           η ν α N samples hσM m_fin g (ih_g g).1 (ih_g g).2.1 (ih_g g).2.2.2
         have hloss_meas : ∀ n : Fin (N g),
             AEStronglyMeasurable (fun ω ↦ (matrixFrobeniusEquiv K P).symm (subgradRobustLossM e κ
-              ((st_s ω).M_tilde g) (samples g n).1 (samples g n).2 ((st_s ω).lam_tilde g))) P_tr ∧
+              ((st_s ω).MTilde g) (samples g n).1 (samples g n).2 ((st_s ω).lamTilde g))) P_tr ∧
             AEStronglyMeasurable (fun ω ↦ subgradRobustLossLam e κ
-              ((st_s ω).M_tilde g) (samples g n).1 (samples g n).2 ((st_s ω).lam_tilde g))
+              ((st_s ω).MTilde g) (samples g n).1 (samples g n).2 ((st_s ω).lamTilde g))
               P_tr := fun n ↦ by
           rcases hσlam with rfl | hσlam_pos
-          · have hlam0 : (fun ω ↦ subgradRobustLossLam e 0 ((st_s ω).M_tilde g)
-                (samples g n).1 (samples g n).2 ((st_s ω).lam_tilde g)) = fun _ ↦ 0 := by
+          · have hlam0 : (fun ω ↦ subgradRobustLossLam e 0 ((st_s ω).MTilde g)
+                (samples g n).1 (samples g n).2 ((st_s ω).lamTilde g)) = fun _ ↦ 0 := by
               ext ω
-              have hdef : subgradRobustLossLam e 0 ((st_s ω).M_tilde g)
-                  (samples g n).1 (samples g n).2 ((st_s ω).lam_tilde g) =
-                  if oneHotLabel (robustLossActivePair e 0 ((st_s ω).M_tilde g)
-                    (samples g n).1 (samples g n).2 ((st_s ω).lam_tilde g)).1 =
+              have hdef : subgradRobustLossLam e 0 ((st_s ω).MTilde g)
+                  (samples g n).1 (samples g n).2 ((st_s ω).lamTilde g) =
+                  if oneHotLabel (robustLossActivePair e 0 ((st_s ω).MTilde g)
+                    (samples g n).1 (samples g n).2 ((st_s ω).lamTilde g)).1 =
                     (samples g n).2 then 0 else -(0 : ℝ) := rfl
               rw [hdef]
               split_ifs <;> simp
@@ -1245,11 +1247,11 @@ theorem aestronglyMeasurable_dpFedDROTrace {G K P T : ℕ} [NeZero K] {E : Type*
             have hae := ae_comp_add_of_ae_eq hind_u hu_det_meas.aemeasurable
               hu_noise_meas.aemeasurable hac_u hgM_ae
             have hM_eq : (fun ω ↦ (matrixFrobeniusEquiv K P).symm (subgradRobustLossM e 0
-                ((st_s ω).M_tilde g) (samples g n).1 (samples g n).2
-                  ((st_s ω).lam_tilde g))) =ᵐ[P_tr]
+                ((st_s ω).MTilde g) (samples g n).1 (samples g n).2
+                  ((st_s ω).lamTilde g))) =ᵐ[P_tr]
                 fun ω ↦ gM_m (u_det ω + u_noise ω) := by
               filter_upwards [hae] with ω hω
-              have hmat : matrixFrobeniusEquiv K P (u_det ω + u_noise ω) = (st_s ω).M_tilde g := by
+              have hmat : matrixFrobeniusEquiv K P (u_det ω + u_noise ω) = (st_s ω).MTilde g := by
                 rw [hu_sum_eq ω, (matrixFrobeniusEquiv K P).apply_symm_apply]
               have hpair_def : ∀ (M : Matrix (Fin K) (Fin P) ℝ) (lam : ℝ),
                   robustLossActivePair e 0 M (samples g n).1 (samples g n).2 lam =
@@ -1260,8 +1262,8 @@ theorem aestronglyMeasurable_dpFedDROTrace {G K P T : ℕ} [NeZero K] {E : Type*
                         (if oneHotLabel q.1 = (samples g n).2 then 0 else 0 * lam))
                     Finset.univ_nonempty) :=
                 fun _ _ ↦ rfl
-              have hpair_eq : robustLossActivePair e 0 ((st_s ω).M_tilde g)
-                  (samples g n).1 (samples g n).2 ((st_s ω).lam_tilde g) =
+              have hpair_eq : robustLossActivePair e 0 ((st_s ω).MTilde g)
+                  (samples g n).1 (samples g n).2 ((st_s ω).lamTilde g) =
                   robustLossActivePair e 0 (matrixFrobeniusEquiv K P (u_det ω + u_noise ω))
                     (samples g n).1 (samples g n).2 0 := by
                 rw [hpair_def, hpair_def, hmat]
@@ -1273,8 +1275,8 @@ theorem aestronglyMeasurable_dpFedDROTrace {G K P T : ℕ} [NeZero K] {E : Type*
                   let p := robustLossActivePair e 0 M (samples g n).1 (samples g n).2 lam
                   Matrix.vecMulVec (oneHotLabel p.2 - oneHotLabel p.1).ofLp (e (samples g n).1) :=
                 fun _ _ ↦ rfl
-              have hsubM_eq : subgradRobustLossM e 0 ((st_s ω).M_tilde g)
-                  (samples g n).1 (samples g n).2 ((st_s ω).lam_tilde g) =
+              have hsubM_eq : subgradRobustLossM e 0 ((st_s ω).MTilde g)
+                  (samples g n).1 (samples g n).2 ((st_s ω).lamTilde g) =
                   subgradRobustLossM e 0 (matrixFrobeniusEquiv K P (u_det ω + u_noise ω))
                     (samples g n).1 (samples g n).2 0 := by
                 rw [hsubM_def, hsubM_def, hpair_eq]
@@ -1322,24 +1324,24 @@ theorem aestronglyMeasurable_dpFedDROTrace {G K P T : ℕ} [NeZero K] {E : Type*
             have haelam := ae_comp_add_of_ae_eq hind_p hp_det_meas.aemeasurable
               hp_noise_meas.aemeasurable hac_p (hg_ae.mono fun p hp ↦ hp.2)
             have hM_eq : (fun ω ↦ (matrixFrobeniusEquiv K P).symm (subgradRobustLossM e κ
-                ((st_s ω).M_tilde g) (samples g n).1 (samples g n).2
-                  ((st_s ω).lam_tilde g))) =ᵐ[P_tr]
+                ((st_s ω).MTilde g) (samples g n).1 (samples g n).2
+                  ((st_s ω).lamTilde g))) =ᵐ[P_tr]
                 fun ω ↦ gM_m (p_det ω + p_noise ω) := by
               filter_upwards [haeM] with ω hω
-              have hp1 : matrixFrobeniusEquiv K P (p_det ω + p_noise ω).1 = (st_s ω).M_tilde g := by
-                change matrixFrobeniusEquiv K P (u_det ω + u_noise ω) = (st_s ω).M_tilde g
+              have hp1 : matrixFrobeniusEquiv K P (p_det ω + p_noise ω).1 = (st_s ω).MTilde g := by
+                change matrixFrobeniusEquiv K P (u_det ω + u_noise ω) = (st_s ω).MTilde g
                 rw [hu_sum_eq ω, (matrixFrobeniusEquiv K P).apply_symm_apply]
-              have hp2 : (p_det ω + p_noise ω).2 = (st_s ω).lam_tilde g :=
+              have hp2 : (p_det ω + p_noise ω).2 = (st_s ω).lamTilde g :=
                 hlam_sum_eq ω
               rwa [← hp1, ← hp2]
-            have hlam_eq : (fun ω ↦ subgradRobustLossLam e κ ((st_s ω).M_tilde g)
-                (samples g n).1 (samples g n).2 ((st_s ω).lam_tilde g)) =ᵐ[P_tr]
+            have hlam_eq : (fun ω ↦ subgradRobustLossLam e κ ((st_s ω).MTilde g)
+                (samples g n).1 (samples g n).2 ((st_s ω).lamTilde g)) =ᵐ[P_tr]
                 fun ω ↦ glam_m (p_det ω + p_noise ω) := by
               filter_upwards [haelam] with ω hω
-              have hp1 : matrixFrobeniusEquiv K P (p_det ω + p_noise ω).1 = (st_s ω).M_tilde g := by
-                change matrixFrobeniusEquiv K P (u_det ω + u_noise ω) = (st_s ω).M_tilde g
+              have hp1 : matrixFrobeniusEquiv K P (p_det ω + p_noise ω).1 = (st_s ω).MTilde g := by
+                change matrixFrobeniusEquiv K P (u_det ω + u_noise ω) = (st_s ω).MTilde g
                 rw [hu_sum_eq ω, (matrixFrobeniusEquiv K P).apply_symm_apply]
-              have hp2 : (p_det ω + p_noise ω).2 = (st_s ω).lam_tilde g :=
+              have hp2 : (p_det ω + p_noise ω).2 = (st_s ω).lamTilde g :=
                 hlam_sum_eq ω
               rwa [← hp1, ← hp2]
             exact ⟨AEStronglyMeasurable.congr
@@ -1352,19 +1354,19 @@ theorem aestronglyMeasurable_dpFedDROTrace {G K P T : ℕ} [NeZero K] {E : Type*
                 hlam_eq.symm⟩
         refine ⟨?_, ?_⟩
         · have heq : (fun ω ↦ (matrixFrobeniusEquiv K P).symm (subgradNonsmoothM e κ γ (samples g)
-              ((st_s ω).tau g) ((st_s ω).M_tilde g) ((st_s ω).lam_tilde g))) =
+              ((st_s ω).tau g) ((st_s ω).MTilde g) ((st_s ω).lamTilde g))) =
               fun ω ↦ ((N g : ℝ)⁻¹ • ∑ n : Fin (N g), (matrixFrobeniusEquiv K P).symm
-                (subgradRobustLossM e κ ((st_s ω).M_tilde g) (samples g n).1 (samples g n).2
-                  ((st_s ω).lam_tilde g))) +
+                (subgradRobustLossM e κ ((st_s ω).MTilde g) (samples g n).1 (samples g n).2
+                  ((st_s ω).lamTilde g))) +
                 (matrixFrobeniusEquiv K P).symm (subgradBertsekasM e γ
-                  ((st_s ω).tau g) ((st_s ω).M_tilde g) ((st_s ω).lam_tilde g)) := by
+                  ((st_s ω).tau g) ((st_s ω).MTilde g) ((st_s ω).lamTilde g)) := by
             ext ω p
             have hdef : subgradNonsmoothM e κ γ (samples g) ((st_s ω).tau g)
-                ((st_s ω).M_tilde g) ((st_s ω).lam_tilde g) =
-                (N g : ℝ)⁻¹ • (∑ n : Fin (N g), subgradRobustLossM e κ ((st_s ω).M_tilde g)
-                  (samples g n).1 (samples g n).2 ((st_s ω).lam_tilde g)) +
-                  subgradBertsekasM e γ ((st_s ω).tau g) ((st_s ω).M_tilde g)
-                    ((st_s ω).lam_tilde g) := rfl
+                ((st_s ω).MTilde g) ((st_s ω).lamTilde g) =
+                (N g : ℝ)⁻¹ • (∑ n : Fin (N g), subgradRobustLossM e κ ((st_s ω).MTilde g)
+                  (samples g n).1 (samples g n).2 ((st_s ω).lamTilde g)) +
+                  subgradBertsekasM e γ ((st_s ω).tau g) ((st_s ω).MTilde g)
+                    ((st_s ω).lamTilde g) := rfl
             rw [hdef]
             simp
           rw [heq]
@@ -1374,21 +1376,21 @@ theorem aestronglyMeasurable_dpFedDROTrace {G K P T : ℕ} [NeZero K] {E : Type*
             (hloss_meas n).2).const_mul ((N g : ℝ)⁻¹)).add hbert_lam_meas
     have hM_tilde_next : ∀ g : Fin G, AEStronglyMeasurable
         (fun ω : ConvergenceTraceSpace G K P T ↦ (matrixFrobeniusEquiv K P).symm
-          ((dpFedDROTrace e r κ γ ρ η ν α N samples (traceXi ω) (traceZeta ω) (k + 1)).M_tilde g))
+          ((dpFedDROTrace e r κ γ ρ η ν α N samples (traceXi ω) (traceZeta ω) (k + 1)).MTilde g))
         P_tr := fun g ↦ by
       have heq : (fun ω : ConvergenceTraceSpace G K P T ↦ (matrixFrobeniusEquiv K P).symm
-          ((dpFedDROTrace e r κ γ ρ η ν α N samples (traceXi ω) (traceZeta ω) (k + 1)).M_tilde g)) =
+          ((dpFedDROTrace e r κ γ ρ η ν α N samples (traceXi ω) (traceZeta ω) (k + 1)).MTilde g)) =
           fun ω ↦ (ρ + (η g)⁻¹)⁻¹ • (-(matrixFrobeniusEquiv K P).symm (subgradNonsmoothM e κ γ
             (samples g)
             ((dpFedDROTrace e r κ γ ρ η ν α N samples (traceXi ω) (traceZeta ω) k).tau g)
-            ((dpFedDROTrace e r κ γ ρ η ν α N samples (traceXi ω) (traceZeta ω) k).M_tilde g)
-            ((dpFedDROTrace e r κ γ ρ η ν α N samples (traceXi ω) (traceZeta ω) k).lam_tilde g)) +
+            ((dpFedDROTrace e r κ γ ρ η ν α N samples (traceXi ω) (traceZeta ω) k).MTilde g)
+            ((dpFedDROTrace e r κ γ ρ η ν α N samples (traceXi ω) (traceZeta ω) k).lamTilde g)) +
             ρ • ((matrixFrobeniusEquiv K P).symm
               (dpFedDROTrace e r κ γ ρ η ν α N samples (traceXi ω) (traceZeta ω) k).M -
               (matrixFrobeniusEquiv K P).symm
                 ((dpFedDROTrace e r κ γ ρ η ν α N samples (traceXi ω) (traceZeta ω) k).mu g)) +
             (η g)⁻¹ • (matrixFrobeniusEquiv K P).symm
-              ((dpFedDROTrace e r κ γ ρ η ν α N samples (traceXi ω) (traceZeta ω) k).M_tilde g)) +
+              ((dpFedDROTrace e r κ γ ρ η ν α N samples (traceXi ω) (traceZeta ω) k).MTilde g)) +
             (matrixFrobeniusEquiv K P).symm (traceXi ω k g) := by
         ext ω p
         simp [dpFedDROTrace_succ, dpFedDROStep_M_tilde, dpClientUpdateM_def]
@@ -1397,7 +1399,7 @@ theorem aestronglyMeasurable_dpFedDROTrace {G K P T : ℕ} [NeZero K] {E : Type*
         ((ih_g g).1.const_smul ((η g)⁻¹))).const_smul ((ρ + (η g)⁻¹)⁻¹)).add (hξ_meas g)
     have hlam_tilde_next : ∀ g : Fin G, AEStronglyMeasurable
         (fun ω : ConvergenceTraceSpace G K P T ↦
-          (dpFedDROTrace e r κ γ ρ η ν α N samples (traceXi ω) (traceZeta ω) (k + 1)).lam_tilde g)
+          (dpFedDROTrace e r κ γ ρ η ν α N samples (traceXi ω) (traceZeta ω) (k + 1)).lamTilde g)
         P_tr := fun g ↦ by
       simp_rw [dpFedDROTrace_succ, dpFedDROStep_lam_tilde, dpClientUpdateLam_def]
       exact ((ih_g g).2.1.sub
@@ -1410,7 +1412,7 @@ theorem aestronglyMeasurable_dpFedDROTrace {G K P T : ℕ} [NeZero K] {E : Type*
           (dpFedDROTrace e r κ γ ρ η ν α N samples (traceXi ω) (traceZeta ω) (k + 1)).M) =
           fun ω ↦ ∑ g : Fin G, α g • ((matrixFrobeniusEquiv K P).symm
             ((dpFedDROTrace e r κ γ ρ η ν α N samples
-              (traceXi ω) (traceZeta ω) (k + 1)).M_tilde g) +
+              (traceXi ω) (traceZeta ω) (k + 1)).MTilde g) +
             (matrixFrobeniusEquiv K P).symm
               ((dpFedDROTrace e r κ γ ρ η ν α N samples (traceXi ω) (traceZeta ω) k).mu g)) := by
         ext ω p
@@ -1428,7 +1430,7 @@ theorem aestronglyMeasurable_dpFedDROTrace {G K P T : ℕ} [NeZero K] {E : Type*
             ((dpFedDROTrace e r κ γ ρ η ν α N samples (traceXi ω) (traceZeta ω) k).mu g) +
             (matrixFrobeniusEquiv K P).symm
               ((dpFedDROTrace e r κ γ ρ η ν α N samples
-                (traceXi ω) (traceZeta ω) (k + 1)).M_tilde g) -
+                (traceXi ω) (traceZeta ω) (k + 1)).MTilde g) -
             (matrixFrobeniusEquiv K P).symm
               (dpFedDROTrace e r κ γ ρ η ν α N samples (traceXi ω) (traceZeta ω) (k + 1)).M := by
         ext ω p
@@ -1445,9 +1447,9 @@ theorem aestronglyMeasurable_dpFedDROTrace {G K P T : ℕ} [NeZero K] {E : Type*
             (traceXi ω) (traceZeta ω) k).tau g +
             γ * (dualNormPenalty e (matrixFrobeniusEquiv K P ((matrixFrobeniusEquiv K P).symm
               ((dpFedDROTrace e r κ γ ρ η ν α N samples
-                (traceXi ω) (traceZeta ω) (k + 1)).M_tilde g))) -
+                (traceXi ω) (traceZeta ω) (k + 1)).MTilde g))) -
               (dpFedDROTrace e r κ γ ρ η ν α N samples
-                (traceXi ω) (traceZeta ω) (k + 1)).lam_tilde g)) := by
+                (traceXi ω) (traceZeta ω) (k + 1)).lamTilde g)) := by
         ext ω
         simp [dpFedDROTrace_succ, dpFedDROStep_tau]
       rw [heq]
@@ -1466,10 +1468,10 @@ theorem aestronglyMeasurable_subgradBertsekas_trace {G K P T : ℕ} [NeZero K] {
     let st := fun ω : ConvergenceTraceSpace G K P T ↦
       dpFedDROTrace e r κ γ ρ η ν α N samples (traceXi ω) (traceZeta ω) k
     AEStronglyMeasurable (fun ω ↦ (matrixFrobeniusEquiv K P).symm
-      (subgradBertsekasM e γ ((st ω).tau g) ((st ω).M_tilde g) ((st ω).lam_tilde g)))
+      (subgradBertsekasM e γ ((st ω).tau g) ((st ω).MTilde g) ((st ω).lamTilde g)))
       (traceMeasure G K P T σ_M σ_lam) ∧
     AEStronglyMeasurable (fun ω ↦ subgradBertsekasLam e γ
-      ((st ω).tau g) ((st ω).M_tilde g) ((st ω).lam_tilde g))
+      ((st ω).tau g) ((st ω).MTilde g) ((st ω).lamTilde g))
       (traceMeasure G K P T σ_M σ_lam) := by
   have hae := aestronglyMeasurable_dpFedDROTrace (T := T) e r κ γ ρ η ν α N samples hσM hσlam
   cases k with

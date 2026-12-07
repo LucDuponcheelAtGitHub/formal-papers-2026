@@ -19,8 +19,8 @@ import Papers.arxiv_2605_17232.UniformCoupling
 /-!
 # General-Rate and Uniform Score-Entropy IPM and Total-Variation Convergence Bounds
 
-Final assembly of the remaining cases of Lemma `\label{lem:IPM}`, Theorem `\label{thm:spec}`, and
-Corollary `\label{cor:TV}` for `arXiv:2605.17232v5` under standard Lean axioms:
+Final assembly of the remaining cases of `Lemma 3.2`, `Theorem 3.1`, and
+`Corollary D.1` for `arXiv:2605.17232v5` under standard Lean axioms:
 - Case 3(a): general-rate bounds via score entropy `L_SE + (2 / 3) * L_3` and exit rate `μ^out`.
 - Case 3(b): general-rate bounds via weighted score matching `L_WSM` and entrance rate `μ^in`.
 - Case 2(a): uniform-rate vocabulary-size-independent bounds via `L_SE + (2 / 3) * L_3` with
@@ -29,13 +29,13 @@ Corollary `\label{cor:TV}` for `arXiv:2605.17232v5` under standard Lean axioms:
 
 ## Main results
 
-* `\label{lem:IPM}`, `\label{cor:TV}`
+* `Lemma 3.2`, `Corollary D.1`
   (Case 3a): `abs_expectation_sub_general_se_le`, `abs_expectation_sub_general_se_centered_le`,
   `ipmDist_general_se_le`, `ipmDist_general_se_of_osc_le`, `tvDistVec_general_se_le`.
-* `\label{lem:IPM}`, `\label{cor:TV}`
+* `Lemma 3.2`, `Corollary D.1`
   (Case 3b): `abs_expectation_sub_general_wsm_le`, `abs_expectation_sub_general_wsm_centered_le`,
   `ipmDist_general_wsm_le`, `ipmDist_general_wsm_of_osc_le`, `tvDistVec_general_wsm_le`.
-* `\label{lem:IPM}`, `\label{cor:TV}` (Case 2a):
+* `Lemma 3.2`, `Corollary D.1` (Case 2a):
   `abs_expectation_sub_uniform_se_tv_le`, `abs_expectation_sub_uniform_se_le`,
   `abs_expectation_sub_uniform_se_centered_le`, `ipmDist_uniform_se_le`,
   `ipmDist_uniform_se_of_osc_le`, `tvDistVec_uniform_se_le`.
@@ -43,7 +43,8 @@ Corollary `\label{cor:TV}` for `arXiv:2605.17232v5` under standard Lean axioms:
 
 ## References
 
-* `main.tex` (`arXiv:2605.17232v5`).
+* `main.tex` (`arXiv:2605.17232v5`): `Theorem 3.1` (`main.tex:276-326`),
+  `Lemma 3.2` (`main.tex:366-388`), `Corollary D.1` (`main.tex:1010-1030`).
 -/
 
 public section
@@ -163,7 +164,7 @@ theorem ipmDist_general_se_of_osc_le (hpBase : ProbabilityTheory.IsProbDist pBas
       (add_nonneg (ProbabilityTheory.tvDistVec_nonneg _ _) (by positivity)))
 
 /-- General-rate total-variation convergence bound via score entropy and exit rate
-(`\label{cor:TV}`, Case 3a). -/
+(`Corollary D.1`, Case 3a). -/
 theorem tvDistVec_general_se_le :
     ProbabilityTheory.tvDistVec p₀ (approxReverseMarginal Q sTil T pBase 0) ≤
       ProbabilityTheory.tvDistVec (forwardMarginalGeneral Q T p₀ T) pBase +
@@ -268,7 +269,7 @@ theorem ipmDist_general_wsm_of_osc_le (hpBase : ProbabilityTheory.IsProbDist pBa
       (add_nonneg (ProbabilityTheory.tvDistVec_nonneg _ _) (by positivity)))
 
 /-- General-rate total-variation convergence bound via weighted score matching and entrance rate
-(`\label{cor:TV}`, Case 3b). -/
+(`Corollary D.1`, Case 3b). -/
 theorem tvDistVec_general_wsm_le :
     ProbabilityTheory.tvDistVec p₀ (approxReverseMarginal Q sTil T pBase 0) ≤
       ProbabilityTheory.tvDistVec (forwardMarginalGeneral Q T p₀ T) pBase +
@@ -310,7 +311,7 @@ variable {S : Type*} [Fintype S] [DecidableEq S] [Nonempty S] (d : ℕ) {β : �
 include hT hnn hint_β hp₀ hsTil_meas hsTil_nn hint_rev hsTil_bdd
 
 /-- Uniform-rate score-entropy weak error bound with explicit total-variation prior mismatch
-(`\label{lem:IPM}`, Case 2a). -/
+(`Lemma 3.2`, Case 2a). -/
 theorem abs_expectation_sub_uniform_se_tv_le (ψ : (Fin d → S) → ℝ) :
     |∑ x, p₀ x * ψ x - ∑ x, approxReverseMarginal (uniformRateMatrix S d β) sTil T
         (uniformBaseDist S d) 0 x * ψ x| ≤
@@ -380,7 +381,7 @@ theorem abs_expectation_sub_uniform_se_tv_le (ψ : (Fin d → S) → ℝ) :
     (mul_le_mul_of_nonneg_right hsqrt_le (Real.sqrt_nonneg _))) (by positivity))
 
 /-- Vocabulary-size-independent score-entropy weak error bound for uniform discrete diffusion on
-`[0, T]` (`\label{lem:IPM}`, Case 2a). -/
+`[0, T]` (`Lemma 3.2`, Case 2a). -/
 theorem abs_expectation_sub_uniform_se_le (ψ : (Fin d → S) → ℝ) :
     |∑ x, p₀ x * ψ x - ∑ x, approxReverseMarginal (uniformRateMatrix S d β) sTil T
         (uniformBaseDist S d) 0 x * ψ x| ≤
@@ -398,7 +399,7 @@ theorem abs_expectation_sub_uniform_se_le (ψ : (Fin d → S) → ℝ) :
       (tvDistVec_forwardMarginal_uniform_le d hT hnn hint_β hp₀) le_rfl) (by positivity))
 
 /-- Oscillation-centered score-entropy weak error bound `(b - a) * (...)` for uniform discrete
-diffusion when `a ≤ ψ x ≤ b` (`\label{lem:IPM}`, Case 2a). -/
+diffusion when `a ≤ ψ x ≤ b` (`Lemma 3.2`, Case 2a). -/
 theorem abs_expectation_sub_uniform_se_centered_le {ψ : (Fin d → S) → ℝ} {a b : ℝ} (hab : a ≤ b)
     (hψ : ∀ x, a ≤ ψ x ∧ ψ x ≤ b) :
     |∑ x, p₀ x * ψ x - ∑ x, approxReverseMarginal (uniformRateMatrix S d β) sTil T
@@ -418,7 +419,7 @@ theorem abs_expectation_sub_uniform_se_centered_le {ψ : (Fin d → S) → ℝ} 
       hint_rev hsTil_bdd) hab hψ
 
 /-- Unified sup-norm score-entropy IPM bound for uniform discrete diffusion
-(`\label{thm:spec}`, Case 2a). -/
+(`Theorem 3.1`, Case 2a). -/
 theorem ipmDist_uniform_se_le {Psi : Set ((Fin d → S) → ℝ)} (hPsi : Psi.Nonempty) {C_Psi : ℝ}
     (hC : ∀ ψ ∈ Psi, ‖ψ‖ ≤ C_Psi) :
     ipmDist Psi p₀ (approxReverseMarginal (uniformRateMatrix S d β) sTil T
@@ -438,7 +439,7 @@ theorem ipmDist_uniform_se_le {Psi : Set ((Fin d → S) → ℝ)} (hPsi : Psi.No
         (mul_le_mul_of_nonneg_left (hC ψ hψ) zero_le_two) (by positivity))
 
 /-- Oscillation-centered score-entropy IPM bound for uniform discrete diffusion
-(`\label{thm:spec}`, Case 2a). -/
+(`Theorem 3.1`, Case 2a). -/
 theorem ipmDist_uniform_se_of_osc_le {Psi : Set ((Fin d → S) → ℝ)} (hPsi : Psi.Nonempty)
     {C_Psi : ℝ}
     (hosc : ∀ ψ ∈ Psi, ∃ a b : ℝ, a ≤ b ∧ (∀ x, a ≤ ψ x ∧ ψ x ≤ b) ∧ b - a ≤ 2 * C_Psi) :
@@ -459,7 +460,7 @@ theorem ipmDist_uniform_se_of_osc_le {Psi : Set ((Fin d → S) → ℝ)} (hPsi :
     hint_rev hsTil_bdd hab hψ_ab).trans (mul_le_mul_of_nonneg_right hba (by positivity))
 
 /-- Vocabulary-size-independent score-entropy total-variation bound for uniform discrete diffusion
-(`\label{cor:TV}`, Case 2a). -/
+(`Corollary D.1`, Case 2a). -/
 theorem tvDistVec_uniform_se_le :
     ProbabilityTheory.tvDistVec p₀
         (approxReverseMarginal (uniformRateMatrix S d β) sTil T (uniformBaseDist S d) 0) ≤

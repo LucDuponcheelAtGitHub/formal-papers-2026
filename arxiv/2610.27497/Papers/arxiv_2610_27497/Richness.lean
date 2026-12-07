@@ -2,8 +2,8 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Chance Sanford, "On a Notion of Density
-   Related to Restricted Diophantine Approximation", arXiv:2610.27497,
-   https://arxiv.org/abs/2610.27497. Original paper copyright (c) 2026 the author(s), licensed
+   Related to Restricted Diophantine Approximation", arXiv:2610.27497v1,
+   https://arxiv.org/abs/2610.27497v1. Original paper copyright (c) 2026 Chance Sanford, licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
    statements and proofs translated and formalized in Lean 4; no endorsement by the original
@@ -16,7 +16,7 @@ public import Papers.arxiv_2610_27497.LogarithmicBounds
 # Richness of Diophantine Density
 
 Formalizes Section 4 of *On a Notion of Density Related to Restricted Diophantine Approximation*
-(`arXiv:2610.27497`, `main_generalized.tex`, lines 474–558),
+(`arXiv:2610.27497v1`, `main_generalized.tex`, lines 474–558),
 constructing for every $x \in (0, 1)$ a subset $\mathcal{A}_x \subseteq \mathbb{N}^+$ with
 Diophantine density $\delta(\mathcal{A}_x) = x$:
 
@@ -72,7 +72,7 @@ Diophantine density $\delta(\mathcal{A}_x) = x$:
     `three_notMem_prescribedDensitySet_half`.
 -/
 
-@[expose] public section
+public section
 
 open Asymptotics Filter PNat Set
 open scoped Topology
@@ -84,6 +84,7 @@ namespace Papers.arxiv_2610_27497
 section Construction
 
 /-- Block length $N_k := \lfloor 2^{xk} \rfloor$ in the prescribed-density construction. -/
+@[expose]
 noncomputable def prescribedSeqN (x : ℝ) (k : ℕ) : ℕ :=
   Nat.floor ((2 : ℝ) ^ (x * (k : ℝ)))
 
@@ -106,6 +107,7 @@ theorem prescribedSeqN_le_rpow (x : ℝ) (k : ℕ) :
   exact Nat.floor_le (Real.rpow_nonneg zero_le_two _)
 
 /-- Step size $d_k := \lfloor 2^k / N_k \rfloor$ in the prescribed-density construction. -/
+@[expose]
 noncomputable def prescribedStep (x : ℝ) (k : ℕ) : ℕ :=
   Nat.floor ((2 : ℝ) ^ k / (prescribedSeqN x k : ℝ))
 
@@ -167,6 +169,7 @@ theorem half_rpow_le_prescribedStep {x : ℝ} (hx0 : 0 ≤ x) (hx1 : x ≤ 1) (k
 
 /-- The $k$-th arithmetic-progression block $\mathcal{A}_{x,k} := \{d_k, 2d_k, \dots,
 N_k d_k\} \subseteq \mathbb{N}^+$. -/
+@[expose]
 def prescribedBlock (x : ℝ) (k : ℕ) : Set ℕ+ :=
   {v : ℕ+ | ∃ n : ℕ, 1 ≤ n ∧ n ≤ prescribedSeqN x k ∧ (v : ℕ) = n * prescribedStep x k}
 
@@ -191,6 +194,7 @@ theorem prescribedBlock_nonempty {x : ℝ} (hx0 : 0 ≤ x) (hx1 : x ≤ 1) (k : 
 
 /-- The prescribed-density set $\mathcal{A}_x := \bigcup_{k \ge 0} \mathcal{A}_{x,k} \subseteq
 \mathbb{N}^+$. -/
+@[expose]
 def prescribedDensitySet (x : ℝ) : Set ℕ+ :=
   ⋃ k : ℕ, prescribedBlock x k
 

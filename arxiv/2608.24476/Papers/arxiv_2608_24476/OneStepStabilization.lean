@@ -19,7 +19,7 @@ import Mathlib.Data.Finset.Sort
 /-!
 # One-Step Stabilization, Pattern Avoidance (`101` and `201`), and Extension Parameters
 
-Formalization of Section 5.1 of `arXiv:2608.24476v1`
+Formalization of Section 5.1 of `arXiv:2608.24476v2`
 (characterization of one-step stabilization, Catalan enumeration of `S_{n,1}`, and the
 prefix/extension parameters for the generating tree of `I_{n,1} = I_n(101, 201)`):
 

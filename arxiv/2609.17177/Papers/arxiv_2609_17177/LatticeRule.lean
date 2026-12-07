@@ -11,12 +11,13 @@ module
 -/
 
 public import PaperLib.SetTheory.Descriptive.GreedyMarker
-public import Papers.arxiv_2609_17177.Defs
+public import Mathlib.Combinatorics.SimpleGraph.Basic
 public import Mathlib.Data.Fintype.Pi
 public import Mathlib.Data.Int.Interval
+public import Mathlib.Data.Set.Card
 
 import Mathlib.Data.Finset.Card
-import Mathlib.Data.Set.Card
+import Mathlib.Data.Finset.Max
 import Mathlib.Order.PiLex
 import Mathlib.Tactic.Linarith
 import Mathlib.Tactic.Ring
@@ -24,7 +25,7 @@ import Mathlib.Tactic.Ring
 /-!
 # Finite-Window Lattice Rule on $\mathbb{Z}^r$
 
-This module formalizes Section 6, Part 1 (`lem:lattice-rule`) of Ruijun Wang,
+This module formalizes Section 6, Part 1 (Lemma 6.1) of Ruijun Wang,
 *Finite Borel asymptotic dimension of bounded-to-one commutative monoid actions*
 (`arXiv:2609.17177`):
 
@@ -40,14 +41,14 @@ This module formalizes Section 6, Part 1 (`lem:lattice-rule`) of Ruijun Wang,
    index `boxIdx` and the $3^r$ image cardinality bound `lem_lattice_rule`.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2609_17177
 
 section LatticeBox
 
 /-- The centered integer lattice box $C_R = [-R, R]^r \cap \mathbb{Z}^r$. -/
-def boxFinset (r R : ℕ) : Finset (Fin r → ℤ) :=
+@[expose] def boxFinset (r R : ℕ) : Finset (Fin r → ℤ) :=
   Fintype.piFinset fun _ : Fin r ↦ Finset.Icc (-(R : ℤ)) (R : ℤ)
 
 /-- Definitional unfolding of `boxFinset`. -/
@@ -124,6 +125,7 @@ section LatticeCloseGraph
 
 /-- The distance-$2R$ graph $H_R$ on $\mathbb{Z}^r$, joining distinct vertices $g \ne h$ with
 $\|g - h\|_\infty \le 2R$. -/
+@[expose]
 def latticeCloseGraph (r R : ℕ) : SimpleGraph (Fin r → ℤ) where
   Adj g h := g ≠ h ∧ Descriptive.intVecSupDist g h ≤ 2 * R
   symm := ⟨fun _ _ ⟨hne, hdist⟩ ↦ ⟨hne.symm, by rwa [Descriptive.intVecSupDist_comm]⟩⟩
@@ -314,7 +316,7 @@ section FiniteWindowRule
 
 /-- Extension of a local coloring pattern on $C_{2R(q+1)}$ to all of $\mathbb{Z}^r$ by repeating
 the origin color outside $C_{2R(q+1)}$. -/
-def extendWindowColoring (r R q : ℕ)
+@[expose] def extendWindowColoring (r R q : ℕ)
     (w : boxFinset r (2 * R * (q + 1)) → Fin q) (x : Fin r → ℤ) : Fin q :=
   if hx : x ∈ boxFinset r (2 * R * (q + 1)) then w ⟨x, hx⟩
   else w ⟨0, zero_mem_boxFinset⟩
@@ -398,7 +400,7 @@ theorem latticeWindowRule_eq_zero_of_not_exists {r R q : ℕ}
   simp [latticeWindowRule, candidates, hnot]
 
 /-- The shifted point $\psi_c(g) = g + \mathcal{A}((c(g + v))_{v \in C_{2R(q+1)}})$. -/
-noncomputable def latticeWindowShift (r R q : ℕ)
+@[expose] noncomputable def latticeWindowShift (r R q : ℕ)
     (c : (Fin r → ℤ) → Fin q) (g : Fin r → ℤ) : Fin r → ℤ :=
   g + (latticeWindowRule r R q (fun v ↦ c (g + v.1)) : Fin r → ℤ)
 
@@ -456,7 +458,7 @@ section LatticeRuleBound
 
 /-- Partition index in $\{0, 1, 2\}^r$ splitting $[-3R, 3R]^r$ into $3^r$ sub-boxes
 $[-3R, -R]$, $[-R + 1, R]$, and $[R + 1, 3R]$ along each coordinate. -/
-def boxIdx (R : ℕ) {r : ℕ} (x : Fin r → ℤ) : Fin r → Fin 3 :=
+@[expose] def boxIdx (R : ℕ) {r : ℕ} (x : Fin r → ℤ) : Fin r → Fin 3 :=
   fun i ↦ if x i ≤ -(R : ℤ) then 0 else if x i ≤ (R : ℤ) then 1 else 2
 
 /-- Definitional unfolding of `boxIdx`. -/
@@ -492,7 +494,7 @@ theorem injOn_boxIdx_selected {r R q : ℕ} {c : (Fin r → ℤ) → Fin q}
     intVecSupDist_le_of_boxIdx_eq hxbox hybox hidx
   exact greedyLatticeSelected_indep hc hxsel hysel ⟨hne, hdist⟩
 
-/-- **Finite-window lattice rule bound** (`lem:lattice-rule`, Equation `(eq:lattice-count)`):
+/-- **Finite-window lattice rule bound** (Lemma 6.1, Eq. (10)):
 for $r, R, q \in \mathbb{N}$ and any proper $q$-coloring $c$ of $H_R$, the image of $C_R$ under
 $\psi_c$ has cardinality at most $3^r$. -/
 theorem lem_lattice_rule {r R q : ℕ}

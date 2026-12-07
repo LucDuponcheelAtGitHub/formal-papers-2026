@@ -1,5 +1,7 @@
 # Formalization of `arXiv:2603.18568v1`
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 ## Source & Attribution
 
 - **Title**: *Some structural properties of mixed orthogonal arrays and their irredundancy*
@@ -34,6 +36,14 @@ All declarations live in `namespace Papers.arxiv_2603_18568` and build directly 
    - *Counterexample to the proof step*: Taking $q = 3$ and $\pi = [2][1]$ ($s = 2$, $n_1 = 2$, $n_2 = 1$), both $q = 3$ and $n = 3$ are odd, yet $\mathbb{F}_9$ admits no self-dual $\mathbb{F}_3$-basis (formalized under standard Lean axioms in `Papers.arxiv_2603_18568.not_exists_isSelfDualBasis_zmod3_gf9`).
    - *Resolution*: Both conclusions 2(a) and 2(b) of Theorem 6.9 hold unconditionally for all finite fields and all block partitions $\pi = [n_1]\cdots[n_s]$ (without any parity restriction on $q$ or $n$) by applying Theorem 5.5 directly to $C^\perp$ via $(C^\perp)^\perp = C$, as formalized in `Papers.arxiv_2603_18568.isLinearIrMOA_rho_symm_map_euclideanDual_iff` and `Papers.arxiv_2603_18568.both_isLinearIrMOA_iff`.
 
+3. **Exponent-sum hypothesis in Theorem 6.6 (`arXiv:2603.18568v1`)**:
+   - *Observation*: Theorem 6.6 states the hypothesis $\sum_{j=t+1}^{2t+1} n_j = \sum_{i=1}^t n_i$ alongside $t = \lfloor s / 2 \rfloor$. When $s = 2t$, the upper index $2t + 1$ exceeds $s$, and the proof in that case does not use the sum equality (in fact, $\sum_{j=t+1}^{2t} n_j = \sum_{i=1}^t n_i$ holds automatically for any $\mathrm{IrMOA}$ with $s = 2t$ and $n_1 \ge \dots \ge n_s$ by Theorem 6.4).
+   - *Resolution*: `Papers.arxiv_2603_18568.isIrMOAMDS_iff_minIndex_eq_one_of_half_strength` and `Papers.arxiv_2603_18568.isErrorBlockMDS_rho_map_iff_minIndex_eq_one` condition the exponent-sum hypothesis on $s = 2t + 1$, preserving the theorem for both parities of $s$ while avoiding an out-of-bounds index.
+
+4. **Totalization guards for minimum distance and integer logarithm**:
+   - *Observation*: In Lean/Mathlib/TauCeti, `Set.hammingMinDist` (and hence `arrayMinHammingDist` and `piMinDist`) totalizes the minimum distance of a $0$- or $1$-element set to `0`, and `Nat.log q M` takes the integer floor $\lfloor \log_q M \rfloor$.
+   - *Resolution*: `Papers.arxiv_2603_18568.IsIrredundantMOA` matches Definition 6.1 directly without an extra row-count guard; `isIrredundantMOA_iff_succ_le_minHammingDist` explicitly assumes `Function.Injective A` (distinct rows, also assumed in `moa_singleton_bound` since `Set.hammingMinDist (Set.range A)` collapses duplicate rows) and `2 ≤ Fintype.card ι` (automatic for $t \ge 1$ over nontrivial alphabets and for $C \neq \bot$), `le_piMinDist_of_parityCheck_linearIndependent` and `le_piMinDist_euclideanDual_of_isLinearMOA` assume non-triviality (`C ≠ ⊥` / dual `≠ ⊥`), `isLinearIrMOA_rho_symm_map_iff` and its dual/conjunction companions assume `C ≠ ⊥` and `C ≠ ⊤`, and `isAlmostMDSMOA_iff_singletonDefect_eq_one_of_card_eq_pow` assumes `∃ k, Fintype.card ι = q ^ k`.
+
 ## Module Map
 
 | Paper Section | Lean Module | Key Declarations |
@@ -45,5 +55,4 @@ All declarations live in `namespace Papers.arxiv_2603_18568` and build directly 
 | Section 5 ($\mathbb{F}_q$-linear MOAs) | `Papers/arxiv_2603_18568/LinearMOACorrespondence.lean` | `piMinDist_euclideanDual_le_of_not_surjective`, `card_fiber_eq_card_ker_of_surjective`, `isLinearMOA_iff_linearIndependent_blockCols`, `isLinearMOA_iff_dualFunctional_indep`, `counterexample_ma20_literal`, `le_piMinDist_euclideanDual_of_isLinearMOA`, `piMinDist_euclideanDual_eq_of_isLinearMOA_not_succ`, `isLinearMOA_rho_symm_map` |
 | Section 6 (Irredundant MOAs) | `Papers/arxiv_2603_18568/IrredundantMOA.lean` | `IsIrredundantMOA`, `IsLinearIrMOA`, `isIrredundantMOA_iff_succ_le_minHammingDist`, `irMOA_head_prod_le_tail_prod`, `two_mul_le_of_isIrredundantMOA`, `isIrMOAMDS_iff_minIndex_eq_one_of_half_strength`, `isErrorBlockMDS_rho_map_iff_minIndex_eq_one`, `isLinearIrMOA_rho_symm_map_iff`, `isLinearIrMOA_rho_symm_map_euclideanDual_iff`, `both_isLinearIrMOA_iff` |
 | Section 6 (Worked examples) | `Papers/arxiv_2603_18568/IrredundantMOAExample.lean` | `exampleE1_isIrredundantMOA`, `exampleE1_satisfies_extreme_cases`, `exampleSec6Code`, `piMinDist_exampleSec6Code`, `piMinDist_exampleSec6Code_euclideanDual`, `exampleSec6_isLinearIrMOA`, `natCard_exampleSec6_rho_symm_map`, `exampleSec6_subarrayIndex` |
-| Root umbrella | `Papers/arxiv_2603_18568.lean` | Re-exports all seven modules above |
-| Shared finite-field theory | `PaperLib/FieldTheory/Finite/SelfDualBasis.lean` | `Module.Basis.IsSelfDual`, `FiniteField.exists_isSelfDualBasis_iff`, `FiniteField.not_exists_isSelfDualBasis_zmod3_gf9`, `FiniteField.exists_isSelfDualBasis_zmod2_gf4` |
+| Shared finite-field theory (`PaperLib`) | `PaperLib.FieldTheory.Finite.SelfDualBasis` | `Module.Basis.IsSelfDual`, `FiniteField.exists_isSelfDualBasis_iff`, `FiniteField.not_exists_isSelfDualBasis_zmod3_gf9`, `FiniteField.exists_isSelfDualBasis_zmod2_gf4` |

@@ -17,7 +17,7 @@ public import Papers.arxiv_2605_09569.Model
 # Tail MGF Lower-Bound Lemmas for Submatrix Detection
 
 Moment-generating function bounds on the upper binomial overlap ranges in Appendix A.3 of
-`arXiv:2605.09569v1`: monotone extension of the geometric-series control (`lem_geom_series_of_le`),
+`arXiv:2605.09569v2`: monotone extension of the geometric-series control (`lem_geom_series_of_le`),
 max-test tail MGF control, truncated chi-squared and max-linear tail MGF bounds under
 $s_2^2 / d_2 \le 2e s_1^2 / d_1$ and $s_2^2 / d_2 \ge 2e s_1^2 / d_1$, and all three branches in
 the dense case $s_1^2 \ge (2e)^{-4} d_1 s_2$.

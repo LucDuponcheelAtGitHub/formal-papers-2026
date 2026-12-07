@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: William Verreault, "Almost sure upper bound
-   for sums of random multiplicative functions and critical chaos", arXiv:2608.21354 (v1),
+   for sums of random multiplicative functions and critical chaos", arXiv:2608.21354 (v2),
    https://arxiv.org/abs/2608.21354. Original paper copyright (c) 2026 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -19,7 +19,7 @@ import Mathlib.Analysis.PSeries
 
 This module formalizes all corollaries of Section 1.3 (`main.tex:187-241`) and concrete canonical
 realizations of William Verreault, *"Almost sure upper bound for sums of random multiplicative
-functions and critical chaos"* (`arXiv:2608.21354v1`), under standard Lean axioms:
+functions and critical chaos"* (`arXiv:2608.21354v2`), under standard Lean axioms:
 
 * **Corollary 1.2 (`main.tex:190-218`)**:
   - `corollary_explicit_bound`: for every `ε > 0`, almost surely eventually

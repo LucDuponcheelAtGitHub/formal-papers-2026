@@ -2,7 +2,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Swati Gupta, Tianjiao Li, "When is a better
    LLM worth paying for? Stochastic Optimization with Switching Mixed-Fidelity Oracles",
-   arXiv:2610.21139, https://arxiv.org/abs/2610.21139. Original paper copyright (c) 2026 the
+   arXiv:2610.21139v1, https://arxiv.org/abs/2610.21139. Original paper copyright (c) 2026 the
    author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided
    without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
    Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
@@ -38,15 +38,15 @@ and the projected-gradient mapping together with Lemma 1 (projected-gradient cer
 ## Source correspondence
 
 Anchored to Swati Gupta and Tianjiao Li, *When is a better LLM worth paying for? Stochastic
-Optimization with Switching Mixed-Fidelity Oracles*, `arXiv:2610.21139`
+Optimization with Switching Mixed-Fidelity Oracles*, `arXiv:2610.21139v1`
 (`main_arXiv.tex`):
 
-- Section 1.2 (`\eqref{def_projected_gradient}`) and Section 5 (`\eqref{def:projected_gradient}`):
+- Section 1.2 (`Eq. (1.4)`) and Section 5 (`Eq. (5.1)`):
   `euclidProj`, `projGradStep`, `projGradMap`, `projGradMapCanonical`.
 - Section 3.1 (Algorithm 2 Step 4) and Appendix A.1.1 (Step 3 optimality condition):
   `proxQuadStep`, `proxQuadStep_isMinOn`, `proxQuadStep_three_point_le`.
-- Section 5, Lemma 1 (`\label{lem:pg-certificate}`, `\eqref{decent_ineq}`,
-  `\eqref{projected_gradient_ineq}`) and Appendix B.1 (`\label{proof:lem:pg-certificate}`):
+- Section 5, Lemma 1 (`Eq. (5.2)`,
+  `Eq. (5.3)`) and Appendix B.1:
   `projGradMap_three_point_le`, `projGradMap_descent_le`, `projGradMapCanonical_descent_le`,
   `projGradMapCanonical_descent_le_sharp`, `norm_sub_opt_le_projGradMap`,
   `norm_sub_opt_le_projGradMapCanonical`, `norm_sub_opt_sq_le_half_sq_of_projGradMap_le`,
@@ -57,7 +57,7 @@ Optimization with Switching Mixed-Fidelity Oracles*, `arXiv:2610.21139`
 None.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2610_21139
 
@@ -69,6 +69,7 @@ variable {d : ℕ}
 
 /-- Euclidean metric projection `Π_Y(x)` onto a nonempty closed convex subset `Y` of
 `EuclideanSpace ℝ (Fin d)`. -/
+@[expose]
 noncomputable def euclidProj (Y : Set (EuclideanSpace ℝ (Fin d)))
     (hYne : Y.Nonempty) (hYclosed : IsClosed Y) (hYconv : Convex ℝ Y)
     (x : EuclideanSpace ℝ (Fin d)) : EuclideanSpace ℝ (Fin d) :=
@@ -80,7 +81,7 @@ theorem euclidProj_def (Y : Set (EuclideanSpace ℝ (Fin d)))
     (x : EuclideanSpace ℝ (Fin d)) :
     euclidProj Y hYne hYclosed hYconv x =
       GameTheory.hilbertProjection Y hYne hYclosed.isComplete hYconv x :=
-  rfl
+  by rfl
 
 /-- The Euclidean projection of any point `x` onto `Y` lies in `Y`. -/
 theorem euclidProj_mem (Y : Set (EuclideanSpace ℝ (Fin d)))
@@ -146,6 +147,7 @@ theorem measurable_euclidProj (Y : Set (EuclideanSpace ℝ (Fin d)))
 /-- Closed-form proximal-quadratic update
 `argmin_{z ∈ X} {⟪g, z⟫ + (a / 2) ‖x₀ - z‖² + (b / 2) ‖z₀ - z‖²}` realized as a Euclidean
 projection onto `X`. -/
+@[expose]
 noncomputable def proxQuadStep (X : Set (EuclideanSpace ℝ (Fin d)))
     (hXne : X.Nonempty) (hXclosed : IsClosed X) (hXconv : Convex ℝ X)
     (a b : ℝ) (g x₀ z₀ : EuclideanSpace ℝ (Fin d)) : EuclideanSpace ℝ (Fin d) :=
@@ -157,7 +159,7 @@ theorem proxQuadStep_def (X : Set (EuclideanSpace ℝ (Fin d)))
     (a b : ℝ) (g x₀ z₀ : EuclideanSpace ℝ (Fin d)) :
     proxQuadStep X hXne hXclosed hXconv a b g x₀ z₀ =
       euclidProj X hXne hXclosed hXconv ((1 / (a + b)) • (a • x₀ + b • z₀ - g)) :=
-  rfl
+  by rfl
 
 /-- `proxQuadStep` lies in `X`. -/
 theorem proxQuadStep_mem (X : Set (EuclideanSpace ℝ (Fin d)))
@@ -227,6 +229,7 @@ theorem proxQuadStep_isMinOn {X : Set (EuclideanSpace ℝ (Fin d))}
 
 /-- Projected-gradient step `x^+ = Π_Y(x - γ • gradient f x)` on a nonempty closed convex set `Y`.
 -/
+@[expose]
 noncomputable def projGradStep (Y : Set (EuclideanSpace ℝ (Fin d)))
     (hYne : Y.Nonempty) (hYclosed : IsClosed Y) (hYconv : Convex ℝ Y)
     (f : EuclideanSpace ℝ (Fin d) → ℝ) (γ : ℝ) (x : EuclideanSpace ℝ (Fin d)) :
@@ -239,7 +242,7 @@ theorem projGradStep_def (Y : Set (EuclideanSpace ℝ (Fin d)))
     (f : EuclideanSpace ℝ (Fin d) → ℝ) (γ : ℝ) (x : EuclideanSpace ℝ (Fin d)) :
     projGradStep Y hYne hYclosed hYconv f γ x =
       euclidProj Y hYne hYclosed hYconv (x - γ • gradient f x) :=
-  rfl
+  by rfl
 
 /-- Every projected-gradient step belongs to `Y`. -/
 theorem projGradStep_mem (Y : Set (EuclideanSpace ℝ (Fin d)))
@@ -249,6 +252,7 @@ theorem projGradStep_mem (Y : Set (EuclideanSpace ℝ (Fin d)))
   euclidProj_mem Y hYne hYclosed hYconv (x - γ • gradient f x)
 
 /-- Projected-gradient mapping `PG^f_{Y, γ}(x) = (1 / γ) • (x - Π_Y(x - γ • gradient f x))`. -/
+@[expose]
 noncomputable def projGradMap (Y : Set (EuclideanSpace ℝ (Fin d)))
     (hYne : Y.Nonempty) (hYclosed : IsClosed Y) (hYconv : Convex ℝ Y)
     (f : EuclideanSpace ℝ (Fin d) → ℝ) (γ : ℝ) (x : EuclideanSpace ℝ (Fin d)) :
@@ -261,7 +265,7 @@ theorem projGradMap_def (Y : Set (EuclideanSpace ℝ (Fin d)))
     (f : EuclideanSpace ℝ (Fin d) → ℝ) (γ : ℝ) (x : EuclideanSpace ℝ (Fin d)) :
     projGradMap Y hYne hYclosed hYconv f γ x =
       (1 / γ) • (x - projGradStep Y hYne hYclosed hYconv f γ x) :=
-  rfl
+  by rfl
 
 /-- For `γ ≠ 0`, `projGradStep Y ... f γ x = x - γ • projGradMap Y ... f γ x`. -/
 theorem projGradStep_eq_sub_smul_projGradMap {Y : Set (EuclideanSpace ℝ (Fin d))}
@@ -320,6 +324,7 @@ theorem norm_projGradMap_sub_le {Y : Set (EuclideanSpace ℝ (Fin d))}
 
 /-- Canonical projected-gradient mapping `PG_X(x) = PG^f_{X, 1/(2L)}(x)` at step size `1 / (2 * L)`.
 -/
+@[expose]
 noncomputable def projGradMapCanonical (X : Set (EuclideanSpace ℝ (Fin d)))
     (hXne : X.Nonempty) (hXclosed : IsClosed X) (hXconv : Convex ℝ X)
     (L : ℝ) (f : EuclideanSpace ℝ (Fin d) → ℝ) (x : EuclideanSpace ℝ (Fin d)) :
@@ -332,7 +337,7 @@ theorem projGradMapCanonical_def (X : Set (EuclideanSpace ℝ (Fin d)))
     (L : ℝ) (f : EuclideanSpace ℝ (Fin d) → ℝ) (x : EuclideanSpace ℝ (Fin d)) :
     projGradMapCanonical X hXne hXclosed hXconv L f x =
       projGradMap X hXne hXclosed hXconv f (1 / (2 * L)) x :=
-  rfl
+  by rfl
 
 /-- Explicit `(2 * L)`-scaled representation of `projGradMapCanonical` when `L ≠ 0`. -/
 theorem projGradMapCanonical_eq_two_mul_smul {X : Set (EuclideanSpace ℝ (Fin d))}

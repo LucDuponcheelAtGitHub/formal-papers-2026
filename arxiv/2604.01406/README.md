@@ -1,5 +1,7 @@
 # Causal Optimal Coupling for Gaussian Input-Output Distributional Data (`arXiv:2604.01406v1`)
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 ## Formalization Notes
 
 The notes below record two minor typographical and boundary discrepancies in the compiled source of Daran Xu and Amirhossein Taghvaei, *"Causal Optimal Coupling for Gaussian Input-Output Distributional Data"*, `arXiv:2604.01406v1` (`main.tex`), along with Lean counterexamples on non-degenerate Gaussian distributions in [`Errata.lean`](Papers/arxiv_2604_01406/Errata.lean) and the corresponding amended theorems.

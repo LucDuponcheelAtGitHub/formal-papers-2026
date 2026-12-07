@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Takuma Byakuno, "An isometric embedding of
    the space of non-increasing sequences with non-negative terms into the Gromov-Hausdorff
-   space", arXiv:2610.34727, https://arxiv.org/abs/2610.34727. Original paper copyright (c) 2026
+   space", arXiv:2610.34727v1, https://arxiv.org/abs/2610.34727. Original paper copyright (c) 2026
    the author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/),
    provided without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
    Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
@@ -13,7 +13,7 @@ module
 public import Papers.arxiv_2610_34727.Combinatorics
 
 /-!
-# Finite-Dimensional Isometric Embedding for `arXiv:2610.34727`
+# Finite-Dimensional Isometric Embedding for `arXiv:2610.34727v1`
 
 Formalizes Section 3 and the closure extension in Section 4: for every $n \in \mathbb{N}$,
 $$2\,d_{\mathrm{GH}}(P_n(a), P_n(b)) = \sup_{k \in [n]} |a_k - b_k|$$

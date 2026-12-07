@@ -12,6 +12,13 @@ module
 
 public import Papers.arxiv_2603_19530.StorageDuality
 
+import Mathlib.Algebra.BigOperators.Ring.Finset
+import Mathlib.Algebra.Order.BigOperators.Group.Finset
+import Mathlib.Tactic.LinearCombination
+import Mathlib.Tactic.Linarith
+import Mathlib.Tactic.Ring
+import Papers.arxiv_2603_19530.DCOPF
+
 /-!
 # Carbon Footprint and Fundamental LME Equilibrium Theorems for Energy Storage
 
@@ -63,17 +70,17 @@ Electricity Markets: A Two-Layered Dispatch Mechanism and Its Fundamental Theore
 ## Source correspondence
 
 - `managment_science_paper.tex` (`arXiv:2603.19530v1`):
-  `\label{eq:carbonfootprintstorage}`, and Appendix B single-period corollary.
+  Section 4 (Theorem 6, Eqs. (76), (79), Theorem 7, Theorem 8) and Appendix B (Corollary 3).
 
 ## Formalization Notes
 
-- `\label{thm:stor-fft}`: pure decentralized generator and storage LME/LMP optimality together
+- Theorem 7: pure decentralized generator and storage LME/LMP optimality together
   with primal feasibility does not prevent suboptimal congestion rents when multiple feasible
   line-flow patterns share the same LMPs and LMEs; `storage_first_fundamental_theorem_lme` (and
   `storage_lmp_first_fundamental_theorem`) therefore include line-congestion complementarity with
   respect to the supporting dual multipliers `(dHat.rhoPos, dHat.rhoNeg)` and
   `(pHat.pRhoPos, pHat.pRhoNeg)`.
-- In the Appendix B derivation of `\label{thm:stor-sft}`, multiplying the primary LMP inequality
+- In the Appendix B derivation of Theorem 8, multiplying the primary LMP inequality
   directly by `p_o ≤ 0` reverses the inequality; `storage_second_fundamental_theorem_lme` proves
   the exact unconditional result by obtaining equality on the `p_o · π` term from primary
   optimality (`StorageLMPBestResp`) and bounding the `p_π` term via Abel summation
@@ -86,7 +93,7 @@ open scoped BigOperators
 
 namespace Papers.arxiv_2603_19530
 
-/-! ### Storage Arbitrage Identities and Carbon Footprint (`eq:carbonfootprintstorage`) -/
+/-! ### Storage Arbitrage Identities and Carbon Footprint (Theorem 6) -/
 
 section StorageCarbonHelpers
 
@@ -415,7 +422,7 @@ theorem storage_carbon_footprint_single_period
   rw [hload, hgen, hline, hstor]
   linear_combination -(hp_bal + p.pO * hd_bal)
 
-/-- **Carbon Footprint Theorem for Storage Variant (`eq:carbonfootprintstorage`)**: at any
+/-- **Carbon Footprint Theorem for Storage Variant (`Theorem 6`)**: at any
 optimal Combined Storage Model primal–dual triple `(x, d, p)`, the horizon-total carbon accounts
 of all loads, generators, transmission lines, and storage resources sum exactly to the total
 multi-period system carbon emissions `storageEmissions net x`. -/
@@ -435,11 +442,11 @@ theorem storage_carbon_footprint_theorem
   rw [storageEmissions_def]
   exact Finset.sum_congr rfl fun t _ ↦ storage_carbon_footprint_single_period hopt hp t
 
-/-- Existence form of the Carbon Footprint Theorem for energy storage
-(`eq:carbonfootprintstorage`): every lexicographically optimal multi-period storage dispatch `x`
-admits supporting duals `(d, p)` such that `(x, d)` is Combined Storage Model optimal, `p` is
-Combined Storage Model dual optimal, and the horizon-total load, generator, transmission line,
-and storage carbon accounts sum to `storageEmissions net x`. -/
+/-- Existence form of the Carbon Footprint Theorem for energy storage (`Theorem 6`): every
+lexicographically optimal multi-period storage dispatch `x` admits supporting duals `(d, p)` such
+that `(x, d)` is Combined Storage Model optimal, `p` is Combined Storage Model dual optimal, and
+the horizon-total load, generator, transmission line, and storage carbon accounts sum to
+`storageEmissions net x`. -/
 theorem storage_carbon_footprint_theorem_of_lexOptimal
     {net : StorageGridNetwork N G L S H} {load : N → Fin H → ℝ}
     {x : StorageDCOPFPrimal N G L S H} (hx : StorageLexDCOPFOptimal net load x) :
@@ -458,7 +465,7 @@ theorem storage_carbon_footprint_theorem_of_lexOptimal
 
 end StorageCarbonFootprint
 
-/-! ### Decentralized Storage and Generator Problems (`eq:storcost-dec`, `eq:stor-dec`) -/
+/-! ### Decentralized Storage and Generator Problems (`Eq. (76)`, `Eq. (79)`) -/
 
 section DecentralizedProblems
 
@@ -486,7 +493,7 @@ lemma storageFeasibleTraj_def (net : StorageGridNetwork N G L S H) (s : S)
         (∀ t : Fin H, 0 ≤ ch t) ∧
         (∀ t : Fin H, 0 ≤ dis t)) := by rfl
 
-@[simp, grind =]
+@[grind =]
 lemma storageFeasibleTraj_iff (net : StorageGridNetwork N G L S H) (s : S)
     (ch dis : Fin H → ℝ) (e : Fin (H + 1) → ℝ) :
     StorageFeasibleTraj net s ch dis e ↔
@@ -498,7 +505,7 @@ lemma storageFeasibleTraj_iff (net : StorageGridNetwork N G L S H) (s : S)
         (∀ t : Fin H, 0 ≤ dis t)) := by rfl
 
 /-- Decentralized primary (economic arbitrage) storage best-response set `P^{S*}_s(LMP)`
-(`eq:storcost-dec`): feasible trajectories minimizing net LMP charging cost
+(`Eq. (76)`): feasible trajectories minimizing net LMP charging cost
 `∑ t, LMP_{bus(s),t} * (P^{S+}_t - P^{S-}_t)`. -/
 def StorageLMPBestResp (net : StorageGridNetwork N G L S H) (lmp : N → Fin H → ℝ) (s : S)
     (ch dis : Fin H → ℝ) (e : Fin (H + 1) → ℝ) : Prop :=
@@ -527,7 +534,7 @@ lemma storageLMPBestResp_iff (net : StorageGridNetwork N G L S H) (lmp : N → F
             (∑ t : Fin H, lmp (net.storBus s) t * (ch t - dis t)) ≤
               ∑ t : Fin H, lmp (net.storBus s) t * (ch' t - dis' t)) := by rfl
 
-/-- Decentralized secondary (carbon-account) storage best-response predicate (`eq:stor-dec`):
+/-- Decentralized secondary (carbon-account) storage best-response predicate (`Eq. (79)`):
 economically optimal storage trajectories minimizing the LME storage carbon account
 `∑ t, LME_{bus(s),t} * (P^{S+}_t - P^{S-}_t)` over `StorageLMPBestResp net lmp s`. -/
 def StorageCarbonBestResp (net : StorageGridNetwork N G L S H) (lmp lme : N → Fin H → ℝ) (s : S)
@@ -574,7 +581,7 @@ lemma storageGenLMPBestResp_def (net : StorageGridNetwork N G L S H) (lmp : N �
           (net.cost g - lmp (net.genBus g) t) * pg ≤
             (net.cost g - lmp (net.genBus g) t) * pg') := by rfl
 
-@[simp, grind =]
+@[grind =]
 lemma storageGenLMPBestResp_iff (net : StorageGridNetwork N G L S H) (lmp : N → Fin H → ℝ)
     (g : G) (t : Fin H) (pg : ℝ) :
     StorageGenLMPBestResp net lmp g t pg ↔
@@ -637,7 +644,7 @@ private lemma storage_pi_net_lower_bound
 
 end DecentralizedProblems
 
-/-! ### Second and First Fundamental Theorems for Storage (`thm:stor-sft`, `thm:stor-fft`) -/
+/-! ### Second and First Fundamental Theorems for Storage (`Theorem 8`, `Theorem 7`) -/
 
 section StorageFundamentalTheorems
 
@@ -678,11 +685,11 @@ theorem storage_lmp_bestResp_of_dcopfOptimal
       linear_combination -(pg' - x.gen g t) * hgd g t
     linarith [mul_sub (net.cost g - d.pi (net.genBus g) t) pg' (x.gen g t)]
 
-/-- **Second Fundamental Theorem of LME Equilibrium for Storage (`thm:stor-sft`)**: for any
+/-- **Second Fundamental Theorem of LME Equilibrium for Storage (`Theorem 8`)**: for any
 optimal Combined Storage Model primal–dual triple `(xHat, dHat, pHat)` with `LMP = dHat.pi` and
 `LME = storageExtendedLME dHat pHat`, every storage resource's optimal trajectory solves the
-decentralized storage carbon problem (`eq:stor-dec`), and every generator's dispatch at every
-period solves the decentralized generator carbon problem (`eq:gen-dec`). -/
+decentralized storage carbon problem (`Eq. (79)`), and every generator's dispatch at every
+period solves the decentralized generator carbon problem (`Eq. (36)`). -/
 theorem storage_second_fundamental_theorem_lme
     {net : StorageGridNetwork N G L S H} {load : N → Fin H → ℝ}
     {xHat : StorageDCOPFPrimal N G L S H} {dHat : StorageDCOPFDual N G L S H}
@@ -741,7 +748,7 @@ theorem storage_second_fundamental_theorem_lme
     linarith [mul_sub (net.sigma g - storageExtendedLME dHat pHat (net.genBus g) t)
       pg' (xHat.gen g t)]
 
-/-- **Existence of supporting LMP/LME signals for storage (`thm:stor-sft`)**: every
+/-- **Existence of supporting LMP/LME signals for storage (`Theorem 8`)**: every
 lexicographically optimal multi-period storage dispatch `xHat` admits optimal storage DC-OPF and
 Combined Storage Model dual solutions `(dHat, pHat)` such that `(dHat.pi, storageExtendedLME
 dHat pHat)` supports `xHat` in decentralized carbon optimization for every storage resource and
@@ -764,7 +771,7 @@ theorem exists_storage_lme_supporting_dispatch
 /-- **First Fundamental Theorem of LMP Equilibrium for Storage**: given an optimal multi-period
 storage DC-OPF primal–dual pair `(xHat, dHat)`, any feasible multi-period dispatch `x` where every
 generator maximizes LMP profit, every storage resource solves its decentralized LMP arbitrage
-problem (`eq:storcost-dec`), and line flows satisfy complementary slackness with
+problem (`Eq. (76)`), and line flows satisfy complementary slackness with
 `(dHat.rhoPos, dHat.rhoNeg)` achieves the same minimum cost and is globally optimal for the
 multi-period storage DC-OPF. -/
 theorem storage_lmp_first_fundamental_theorem
@@ -818,12 +825,12 @@ theorem storage_lmp_first_fundamental_theorem
   exact ⟨(storageDCOPFOptimal_iff net load x).mpr
     ⟨hx, fun x' hx' ↦ hcost.le.trans (hxHat_opt x' hx')⟩, hcost⟩
 
-/-- **First Fundamental Theorem of LME Equilibrium for Storage (`thm:stor-fft`)** (repaired with
+/-- **First Fundamental Theorem of LME Equilibrium for Storage (`Theorem 7`)** (repaired with
 economic and carbon line-congestion complementarity): given an optimal Combined Storage Model
 primal–dual triple `(xHat, dHat, pHat)` with `LMP = dHat.pi` and
 `LME = storageExtendedLME dHat pHat`, any feasible multi-period dispatch `x` where every
 generator solves its decentralized carbon problem, every storage resource solves its
-decentralized carbon problem (`eq:stor-dec`), and line flows satisfy complementary slackness with
+decentralized carbon problem (`Eq. (79)`), and line flows satisfy complementary slackness with
 both `(dHat.rhoPos, dHat.rhoNeg)` and `(pHat.pRhoPos, pHat.pRhoNeg)` yields a globally optimal
 Combined Storage Model solution `(x, dHat)`. -/
 theorem storage_first_fundamental_theorem_lme

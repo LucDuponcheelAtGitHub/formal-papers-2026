@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Mustafa Bakr, Robin Wopalenski, "Exact
    Multimode Quantization of Superconducting Circuits via Boundary Admittance and Continued
-   Fractions", arXiv:2601.04407 (v1), https://arxiv.org/abs/2601.04407. Original paper copyright
+   Fractions", arXiv:2601.04407 (v3), https://arxiv.org/abs/2601.04407. Original paper copyright
    (c) 2026 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -47,7 +47,7 @@ transmission-line boundary value problem.
 
 ## Source correspondence
 
-Corresponds to `arXiv:2601.04407v1`:
+Corresponds to `arXiv:2601.04407v3`:
 - `\label{def:positive_real}`: `IsPositiveReal`, `isPositiveReal_const_of_nonneg`,
   `isPositiveReal_mul_id`, `isPositiveReal_inv_mul_id`, `isPositiveReal_add`,
   `isPositiveReal_inv_of_ne_zero`, `isPositiveReal_seriesLC`, `IsPositiveRealMatrix`,
@@ -66,7 +66,7 @@ Corresponds to `arXiv:2601.04407v1`:
 
 ## Formalization Notes
 
-In `arXiv:2601.04407v1`, `\label{prop:pr_preservation}` omits invertibility of `Y.toBlocks₂₂` on
+In `arXiv:2601.04407v3`, `\label{prop:pr_preservation}` omits invertibility of `Y.toBlocks₂₂` on
 `Complex.openRightHalfPlane` (guaranteed when `Y.toBlocks₂₂ + (Y.toBlocks₂₂)ᴴ` is positive
 definite, shown in `isUnit_of_posDef_add_conjTranspose`), and its informal proof identifies
 `Y_in + Y_inᴴ` with the Schur complement of `Y + Yᴴ`. Here `positiveRealMatrix_schurComplement`

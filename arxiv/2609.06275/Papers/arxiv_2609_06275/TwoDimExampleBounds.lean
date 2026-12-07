@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Jeffrey Humpherys, "Riccati Stability
-   Without Auxiliary Matrices", arXiv:2609.06275, https://arxiv.org/abs/2609.06275v1. Public
+   Without Auxiliary Matrices", arXiv:2609.06275, https://arxiv.org/abs/2609.06275v2. Public
    domain dedication under CC0 1.0 (https://creativecommons.org/publicdomain/zero/1.0/),
    provided without warranties (see
    https://creativecommons.org/publicdomain/zero/1.0/legalcode). Modifications: formalized in
@@ -23,7 +23,7 @@ import TauCeti.Analysis.Matrix.Sqrt
 
 Formalizes the second half of Section 4 (`Example 4.1`,
 `Riccati_final.tex`, lines 328–362) of Jeffrey Humpherys, *Riccati Stability Without Auxiliary
-Matrices* (`arXiv:2609.06275v1`), building on `Papers.arxiv_2609_06275.TwoDimExampleExact`:
+Matrices* (`arXiv:2609.06275v2`), building on `Papers.arxiv_2609_06275.TwoDimExampleExact`:
 
 - Certified rational bounds establishing the strict separation
   `sup_ω r(G_{A,B}(ω)) ≤ 7 / 20 < 2 / 5 < ρ_R(A, B) < 12 / 25 < sup_ω ‖G_{A,B}(ω)‖₂`
@@ -44,7 +44,7 @@ Matrices* (`arXiv:2609.06275v1`), building on `Papers.arxiv_2609_06275.TwoDimExa
 
 ## Source correspondence & errata
 
-`arXiv:2609.06275v1`, Section 4 (`Riccati_final.tex`:328–362). Source discrepancies: none.
+`arXiv:2609.06275v2`, Section 4 (`Riccati_final.tex`:328–362). Source discrepancies: none.
 -/
 
 public section

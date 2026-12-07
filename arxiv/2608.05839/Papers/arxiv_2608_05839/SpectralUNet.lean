@@ -15,7 +15,7 @@ public import Papers.arxiv_2608_05839.SpectralConvolution
 /-!
 # Spectral U-Net Architecture and Trigonometric-Interpolation Resizing
 
-Formalization of Definition `\label{aa_def:spectralunet}` and the trigonometric-interpolation
+Formalization of Definition 1 (`aa_def:spectralunet`) and the trigonometric-interpolation
 resizing variant from Subsection 3.1.3 (`main.tex` lines 422–461) of Auras, Burger, Kabri,
 Moeller, and Schopf-Kuester (`arXiv:2608.05839v1`):
 
@@ -47,7 +47,7 @@ namespace Papers.arxiv_2608_05839
 
 section SpectralUNet
 
-/-- Parameters of a Spectral U-Net (`\label{aa_def:spectralunet}`, lines 422–446) with `cIn`
+/-- Parameters of a Spectral U-Net (Definition 1, `aa_def:spectralunet`, lines 422–446) with `cIn`
 input/output channels, `c` hidden channels, depth `d`, input spectral kernel size `mIn`, and
 monotone kernel sizes `0 < m 0 ≤ m 1 ≤ ⋯ ≤ m d ≤ mIn`. -/
 structure SpectralUNetParams (cIn c d mIn : ℕ) (m : Fin (d + 1) → ℕ) where
@@ -163,14 +163,14 @@ theorem spectralUNetOutBlock_eq_sum_zero {cIn c d mIn : ℕ} {m : Fin (d + 1) �
   have hbox1 : centeredBoxFinset 1 = {((0 : ℤ), (0 : ℤ))} := by
     ext i; rw [mem_centeredBoxFinset, mem_centeredIndexFinset, mem_centeredIndexFinset,
       Finset.mem_singleton, Prod.ext_iff]; omega
-  rw [spectralUNetOutBlock_apply, multiChannelConvCirc_apply]
+  rw [spectralUNetOutBlock_apply n P, multiChannelConvCirc_apply]
   refine Finset.sum_congr rfl fun ch _ ↦ ?_
   rw [discConvCirc_apply, hbox1, Finset.sum_singleton]; simp
 
 /-! ### 2. Recursive Contracting/Expanding Composition & Zero-Kernel Identity -/
 
-/-- Recursive contracting composition `U^-_\ell = B_{-\ell} \circ B_{-\ell+1} \circ \cdots \circ
-B_{-d}` for `ℓ ≤ d` (line 458). -/
+/-- Recursive contracting composition `U^-_\ell = B_{-\ell} \circ B_{-(\ell+1)} \circ \cdots
+\circ B_{-d}` for `ℓ ≤ d` (line 458; correcting `main.tex:458`'s typo `B_{-\ell+1}`). -/
 noncomputable def spectralUNetContract {cIn c d mIn : ℕ} {m : Fin (d + 1) → ℕ}
     (n : ℕ) (σ : ℂ → ℂ) (P : SpectralUNetParams cIn c d mIn m) :
     (ℓ : ℕ) → ℓ ≤ d → (Fin c → (ℤ × ℤ) → ℂ) → Fin c → (ℤ × ℤ) → ℂ
@@ -183,7 +183,9 @@ termination_by ℓ => d - ℓ
 theorem spectralUNetContract_self {cIn c d mIn : ℕ} {m : Fin (d + 1) → ℕ}
     (n : ℕ) (σ : ℂ → ℂ) (P : SpectralUNetParams cIn c d mIn m) (u : Fin c → (ℤ × ℤ) → ℂ) :
     spectralUNetContract n σ P d (le_refl d) u =
-      spectralUNetContractBlock n σ P (Fin.last d) u := by rw [spectralUNetContract]; simp
+      spectralUNetContractBlock n σ P (Fin.last d) u := by
+  let _ := P.kappaDown
+  rw [spectralUNetContract]; simp
 
 theorem spectralUNetContract_of_lt {cIn c d mIn : ℕ} {m : Fin (d + 1) → ℕ}
     (n : ℕ) (σ : ℂ → ℂ) (P : SpectralUNetParams cIn c d mIn m)
@@ -191,6 +193,7 @@ theorem spectralUNetContract_of_lt {cIn c d mIn : ℕ} {m : Fin (d + 1) → ℕ}
     spectralUNetContract n σ P ℓ (le_of_lt hℓ) u =
       spectralUNetContractBlock n σ P ⟨ℓ, Nat.lt_succ_of_lt hℓ⟩
         (spectralUNetContract n σ P (ℓ + 1) (Nat.succ_le_of_lt hℓ) u) := by
+  let _ := P.kappaDown
   rw [spectralUNetContract]; simp [Nat.ne_of_lt hℓ]
 
 /-- Recursive expanding composition `U^+_\ell` for `ℓ ≤ d` (lines 453–456). -/
@@ -206,7 +209,9 @@ noncomputable def spectralUNetExpand {cIn c d mIn : ℕ} {m : Fin (d + 1) → �
 @[simp] theorem spectralUNetExpand_zero {cIn c d mIn : ℕ} {m : Fin (d + 1) → ℕ}
     (n : ℕ) (σ : ℂ → ℂ) (P : SpectralUNetParams cIn c d mIn m) (u : Fin c → (ℤ × ℤ) → ℂ) :
     spectralUNetExpand n σ P 0 (Nat.zero_le d) u =
-      spectralUNetContract n σ P 0 (Nat.zero_le d) u := by rw [spectralUNetExpand]
+      spectralUNetContract n σ P 0 (Nat.zero_le d) u := by
+  let _ := P.kappaUp
+  rw [spectralUNetExpand]
 
 theorem spectralUNetExpand_succ {cIn c d mIn : ℕ} {m : Fin (d + 1) → ℕ}
     (n : ℕ) (σ : ℂ → ℂ) (P : SpectralUNetParams cIn c d mIn m)
@@ -214,10 +219,12 @@ theorem spectralUNetExpand_succ {cIn c d mIn : ℕ} {m : Fin (d + 1) → ℕ}
     spectralUNetExpand n σ P (r + 1) hr u =
       spectralUNetExpandBlock n σ P ⟨r, Nat.lt_of_succ_le hr⟩
         (spectralUNetContract n σ P (r + 1) hr u)
-        (spectralUNetExpand n σ P r (Nat.le_of_succ_le hr) u) := by rw [spectralUNetExpand]
+        (spectralUNetExpand n σ P r (Nat.le_of_succ_le hr) u) := by
+  let _ := P.kappaUp
+  rw [spectralUNetExpand]
 
 /-- Full Spectral U-Net operator `B_{\mathrm{out}} \circ U^+_d \circ B_{\mathrm{in}}`
-(`\label{aa_def:spectralunet}`, line 449). -/
+(Definition 1, `aa_def:spectralunet`, line 449). -/
 noncomputable def spectralUNetEval {cIn c d mIn : ℕ} {m : Fin (d + 1) → ℕ}
     (n : ℕ) [NeZero n] (σ : ℂ → ℂ) (P : SpectralUNetParams cIn c d mIn m)
     (uIn : Fin cIn → (ℤ × ℤ) → ℂ) : Fin cIn → (ℤ × ℤ) → ℂ :=
@@ -237,7 +244,7 @@ theorem spectralUNetContractBlock_zero_kernel {cIn c d mIn : ℕ} {m : Fin (d + 
     (n : ℕ) {σ : ℂ → ℂ} (hσ : σ 0 = 0) (P : SpectralUNetParams cIn c d mIn m)
     (hdown : P.kappaDown = 0) (ℓ : Fin (d + 1)) (v : Fin c → (ℤ × ℤ) → ℂ) :
     spectralUNetContractBlock n σ P ℓ v = v := by
-  ext ch j; simp [spectralUNetContractBlock_apply, hdown, hσ]
+  rw [spectralUNetContractBlock_def n σ P]; ext ch j; simp [hdown, hσ]
 
 /-- Zero-kernel residual identity preservation for `U^-_\ell`. -/
 theorem spectralUNetContract_zero_kernel {cIn c d mIn : ℕ} {m : Fin (d + 1) → ℕ}
@@ -263,7 +270,7 @@ theorem spectralUNetExpandBlock_zero_kernel {cIn c d mIn : ℕ} {m : Fin (d + 1)
     (n : ℕ) {σ : ℂ → ℂ} (hσ : σ 0 = 0) (P : SpectralUNetParams cIn c d mIn m)
     (hup : P.kappaUp = 0) (r : Fin d) (vSkip vUp : Fin c → (ℤ × ℤ) → ℂ) :
     spectralUNetExpandBlock n σ P r vSkip vUp = vUp := by
-  ext ch j; simp [spectralUNetExpandBlock_apply, hup, hσ]
+  rw [spectralUNetExpandBlock_def n σ P]; ext ch j; simp [hup, hσ]
 
 /-- Zero-kernel residual identity preservation for `U^+_\ell` and full `spectralUNetEval`. -/
 theorem spectralUNetExpand_zero_kernel {cIn c d mIn : ℕ} {m : Fin (d + 1) → ℕ}
@@ -342,6 +349,7 @@ theorem spectralUNetResizingContract_self {cIn c d mIn : ℕ} {m : Fin (d + 1) �
     spectralUNetResizingContract n σ P d (le_refl d) u =
       spectralUNetContractBlock (min n (m (Fin.last d))) σ P (Fin.last d)
         (trigResizeChannels n (min n (m (Fin.last d))) u) := by
+  let _ := P.kappaDown
   rw [spectralUNetResizingContract]; simp
 
 theorem spectralUNetResizingContract_of_lt {cIn c d mIn : ℕ} {m : Fin (d + 1) → ℕ}
@@ -353,6 +361,7 @@ theorem spectralUNetResizingContract_of_lt {cIn c d mIn : ℕ} {m : Fin (d + 1) 
         (trigResizeChannels (min n (m ⟨ℓ + 1, by omega⟩))
           (min n (m ⟨ℓ, Nat.lt_succ_of_lt hℓ⟩))
           (spectralUNetResizingContract n σ P (ℓ + 1) (Nat.succ_le_of_lt hℓ) u)) := by
+  let _ := P.kappaDown
   rw [spectralUNetResizingContract]; simp [Nat.ne_of_lt hℓ]
 
 /-- Recursive expanding composition with trigonometric-interpolation upsampling from
@@ -372,6 +381,7 @@ noncomputable def spectralUNetResizingExpand {cIn c d mIn : ℕ} {m : Fin (d + 1
     (n : ℕ) (σ : ℂ → ℂ) (P : SpectralUNetParams cIn c d mIn m) (u : Fin c → (ℤ × ℤ) → ℂ) :
     spectralUNetResizingExpand n σ P 0 (Nat.zero_le d) u =
       spectralUNetResizingContract n σ P 0 (Nat.zero_le d) u := by
+  let _ := P.kappaUp
   rw [spectralUNetResizingExpand]
 
 theorem spectralUNetResizingExpand_succ {cIn c d mIn : ℕ} {m : Fin (d + 1) → ℕ}
@@ -385,6 +395,7 @@ theorem spectralUNetResizingExpand_succ {cIn c d mIn : ℕ} {m : Fin (d + 1) →
           (min n (m (⟨r, Nat.lt_of_succ_le hr⟩ : Fin d).castSucc))
           (min n (m (⟨r, Nat.lt_of_succ_le hr⟩ : Fin d).succ))
           (spectralUNetResizingExpand n σ P r (Nat.le_of_succ_le hr) u)) := by
+  let _ := P.kappaUp
   rw [spectralUNetResizingExpand]
 
 /-- Full Spectral U-Net with trigonometric-interpolation downsampling and upsampling

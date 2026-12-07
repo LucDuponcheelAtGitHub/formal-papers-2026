@@ -10,6 +10,7 @@ module
 -/
 
 public import «Papers».arxiv_2609_26337.ProofTheory.Defs
+import «Papers».arxiv_2609_26337.EqLStepDecider
 import PaperLib.Combinatorics.Ramsey.InfiniteRamsey
 import Mathlib.Data.Fintype.Pi
 
@@ -23,20 +24,20 @@ semigroup closure, and the infinite Ramsey theorem.
 
 ## Main declarations
 
-- `Papers.«arxiv-2609.26337».RuleApp.stepTraceBool`,
-  `Papers.«arxiv-2609.26337».RuleApp.stepProgressBool`: Computable Boolean deciders for one-step
+- `Papers.arxiv_2609_26337.RuleApp.stepTraceBool`,
+  `Papers.arxiv_2609_26337.RuleApp.stepProgressBool`: Computable Boolean deciders for one-step
   trace and progression relations across inference-rule branches.
-- `Papers.«arxiv-2609.26337».CycPreProof.decideHasTraceCondition`,
-  `Papers.«arxiv-2609.26337».CycPreProof.decideIsCycProofOf`: Computable Boolean deciders for
+- `Papers.arxiv_2609_26337.CycPreProof.decideHasTraceCondition`,
+  `Papers.arxiv_2609_26337.CycPreProof.decideIsCycProofOf`: Computable Boolean deciders for
   the cyclic trace condition and cyclic proofhood.
-- `Papers.«arxiv-2609.26337».thm_decidable_hasTraceCondition`,
-  `Papers.«arxiv-2609.26337».thm_decidable_isCycProof`: Computable `Decidable` instances for
+- `Papers.arxiv_2609_26337.decidableHasTraceCondition`,
+  `Papers.arxiv_2609_26337.decidableIsCycProof`: Computable `Decidable` instances for
   `P.toGraph.HasTraceCondition` and `P.IsCycProofOf S`.
 
 ## Source correspondence
 
-- `cyclic-proofs.tex`: `\label{sec:cyclic-proofs}`.
-- `generic-calculus.tex`: `\label{sec:generic-calculus}`
+- `cyclic-proofs.tex`: Section 4.
+- `generic-calculus.tex`: Section 5, Theorem 5.2
   (lines 31–34: decidability of whether an
   $\mathrm{SC}_{\mathrm{FO(ID)}}^\circlearrowleft$-pre-proof is an
   $\mathrm{SC}_{\mathrm{FO(ID)}}^\circlearrowleft$-proof).
@@ -49,147 +50,6 @@ namespace Papers.arxiv_2609_26337
 /-! ### Constructive Decidability of Cyclic Proofhood -/
 
 section Decidability
-
-/-! #### Structural Inversion of Two-Variable Substitution for `(=L)` -/
-
-private def finPiFinset {k : ℕ} (sets : Fin k → Finset FOTerm) : Finset (Fin k → FOTerm) :=
-  Fintype.piFinset sets
-
-private theorem mem_finPiFinset {k : ℕ} {sets : Fin k → Finset FOTerm} {f : Fin k → FOTerm} :
-    f ∈ finPiFinset sets ↔ ∀ i : Fin k, f i ∈ sets i :=
-  Fintype.mem_piFinset
-
-private def invTerm (dom : Finset ObjSym) (σ : ObjSym → FOTerm) : FOTerm → Finset FOTerm
-  | .app f args =>
-    let base : Finset FOTerm :=
-      (dom.filter fun z ↦ σ z = .app f args).image FOTerm.var
-    if f.arity = 0 then
-      if f.name ∈ dom then base else insert (.app f args) base
-    else
-      base ∪ (finPiFinset fun i ↦ invTerm dom σ (args i)).image (FOTerm.app f)
-
-private theorem mem_invTerm {dom : Finset ObjSym} {σ : ObjSym → FOTerm}
-    (hdom : ∀ z, z ∉ dom → σ z = FOTerm.var z) (u : FOTerm) :
-    u ∈ invTerm dom σ (u.simulSubst σ) := by
-  induction u with
-  | app f args ih =>
-    by_cases hf : f.arity = 0
-    · rw [FOTerm.eq_var_of_arity_eq_zero hf args, FOTerm.var_simulSubst]
-      cases hval : σ f.name with
-      | app g gargs =>
-        dsimp only [invTerm]
-        by_cases hmem : f.name ∈ dom
-        · have hbase : FOTerm.var f.name ∈
-              (dom.filter fun z ↦ σ z = .app g gargs).image FOTerm.var :=
-            Finset.mem_image.mpr ⟨f.name, Finset.mem_filter.mpr ⟨hmem, hval⟩, rfl⟩
-          by_cases hg : g.arity = 0
-          · simp only [hg, ↓reduceIte]
-            by_cases hgm : g.name ∈ dom
-            · simp only [hgm, ↓reduceIte]; exact hbase
-            · simp only [hgm, ↓reduceIte]; exact Finset.mem_insert_of_mem hbase
-          · simp only [hg, ↓reduceIte]; exact Finset.mem_union_left _ hbase
-        · have hveq : FOTerm.app g gargs = FOTerm.var f.name := hval.symm.trans (hdom f.name hmem)
-          have hgn : g = FuncSym.ofObj f.name := by injection hveq
-          subst hgn
-          have hga : (FuncSym.ofObj f.name).arity = 0 := rfl
-          have hgname : (FuncSym.ofObj f.name).name = f.name := rfl
-          simp only [hga, ↓reduceIte, hgname, hmem]
-          exact hveq ▸ Finset.mem_insert_self _ _
-    · rw [FOTerm.simulSubst_app_of_arity_ne_zero hf]
-      dsimp only [invTerm]
-      simp only [hf, ↓reduceIte]
-      exact Finset.mem_union_right _ (Finset.mem_image.mpr
-        ⟨args, mem_finPiFinset.mpr ih, rfl⟩)
-
-private theorem captured_mem_of_hdom {ψ : FOFormula} {y : ObjSym} {dom : Finset ObjSym}
-    {σ : ObjSym → FOTerm} (hdom : ∀ z, z ∉ dom → σ z = FOTerm.var z)
-    (hy : y ∈ (ψ.freeObjs.erase y).biUnion fun z ↦ (σ z).freeObjs) :
-    y ∈ dom.biUnion fun z ↦ (σ z).freeObjs := by
-  rcases Finset.mem_biUnion.mp hy with ⟨z, hz, hyz⟩
-  rcases Finset.mem_erase.mp hz with ⟨hzy, _⟩
-  by_cases hzd : z ∈ dom
-  · exact Finset.mem_biUnion.mpr ⟨z, hzd, hyz⟩
-  · rw [hdom z hzd, FOTerm.freeObjs_var, Finset.mem_singleton] at hyz
-    exact absurd hyz hzy.symm
-
-private def invFormula (dom : Finset ObjSym) (σ : ObjSym → FOTerm) :
-    FOFormula → Finset FOFormula
-  | .top => {.top}
-  | .bot => {.bot}
-  | .eq u v => (invTerm dom σ u ×ˢ invTerm dom σ v).image fun p ↦ .eq p.1 p.2
-  | .atom P args => (finPiFinset fun i ↦ invTerm dom σ (args i)).image (FOFormula.atom P)
-  | .neg α => (invFormula dom σ α).image FOFormula.neg
-  | .conj α β => (invFormula dom σ α ×ˢ invFormula dom σ β).image fun p ↦ .conj p.1 p.2
-  | .disj α β => (invFormula dom σ α ×ˢ invFormula dom σ β).image fun p ↦ .disj p.1 p.2
-  | .imp α β => (invFormula dom σ α ×ˢ invFormula dom σ β).image fun p ↦ .imp p.1 p.2
-  | .all w β =>
-    let imgDom := dom.biUnion fun z ↦ (σ z).freeObjs
-    let candY := insert w imgDom
-    candY.biUnion fun y ↦
-      let dom' := insert y dom
-      let σ' := Function.update σ y (FOTerm.var w)
-      (invFormula dom' σ' β).image (FOFormula.all y)
-  | .ex w β =>
-    let imgDom := dom.biUnion fun z ↦ (σ z).freeObjs
-    let candY := insert w imgDom
-    candY.biUnion fun y ↦
-      let dom' := insert y dom
-      let σ' := Function.update σ y (FOTerm.var w)
-      (invFormula dom' σ' β).image (FOFormula.ex y)
-
-private theorem mem_invFormula {φ : FOFormula} {dom : Finset ObjSym} {σ : ObjSym → FOTerm}
-    (hdom : ∀ z, z ∉ dom → σ z = FOTerm.var z) :
-    φ ∈ invFormula dom σ (φ.simulSubst σ) := by
-  induction φ generalizing dom σ with
-  | top | bot => exact Finset.mem_singleton_self _
-  | eq u v =>
-    exact Finset.mem_image.mpr ⟨(u, v),
-      Finset.mem_product.mpr ⟨mem_invTerm hdom u, mem_invTerm hdom v⟩, rfl⟩
-  | atom P args =>
-    exact Finset.mem_image.mpr ⟨args, mem_finPiFinset.mpr fun i ↦ mem_invTerm hdom (args i), rfl⟩
-  | neg ψ ih =>
-    exact Finset.mem_image.mpr ⟨ψ, ih hdom, rfl⟩
-  | conj ψ χ ih₁ ih₂ | disj ψ χ ih₁ ih₂ | imp ψ χ ih₁ ih₂ =>
-    exact Finset.mem_image.mpr ⟨(ψ, χ), Finset.mem_product.mpr ⟨ih₁ hdom, ih₂ hdom⟩, rfl⟩
-  | all y ψ ih | ex y ψ ih =>
-    have hdom' : ∀ w : ObjSym, ∀ z, z ∉ insert y dom →
-        Function.update σ y (FOTerm.var w) z = FOTerm.var z := by
-      intro w z hz
-      have hzy : z ≠ y := fun h ↦ hz (h ▸ Finset.mem_insert_self _ _)
-      have hzd : z ∉ dom := fun h ↦ hz (Finset.mem_insert_of_mem h)
-      rw [Function.update_of_ne hzy, hdom z hzd]
-    by_cases hcap : y ∈ (ψ.freeObjs.erase y).biUnion fun z ↦ (σ z).freeObjs
-    · simp only [FOFormula.simulSubst, hcap, not_true_eq_false, ↓reduceIte]
-      dsimp only [invFormula]
-      have hy_img : y ∈ dom.biUnion fun z ↦ (σ z).freeObjs :=
-        captured_mem_of_hdom hdom hcap
-      exact Finset.mem_biUnion.mpr ⟨y, Finset.mem_insert_of_mem hy_img,
-        Finset.mem_image.mpr ⟨ψ, ih (hdom' _), rfl⟩⟩
-    · simp only [FOFormula.simulSubst, hcap, not_false_eq_true, ↓reduceIte]
-      dsimp only [invFormula]
-      exact Finset.mem_biUnion.mpr ⟨y, Finset.mem_insert_self _ _,
-        Finset.mem_image.mpr ⟨ψ, ih (hdom' y), rfl⟩⟩
-
-private def decideEqLStep (x y : ObjSym) (t s : FOTerm) (τ τ' : FOFormula) : Bool :=
-  decide (∃ φ ∈ invFormula {x, y} (substPairMap x t y s) τ,
-    τ = φ.substPair x t y s ∧ τ' = φ.substPair x s y t)
-
-private theorem decideEqLStep_eq_true_iff (x y : ObjSym) (t s : FOTerm) (τ τ' : FOFormula) :
-    decideEqLStep x y t s τ τ' = true ↔
-      ∃ φ : FOFormula, τ = φ.substPair x t y s ∧ τ' = φ.substPair x s y t := by
-  simp only [decideEqLStep, decide_eq_true_eq]
-  constructor
-  · rintro ⟨φ, -, h⟩; exact ⟨φ, h⟩
-  · rintro ⟨φ, hτ, hτ'⟩
-    have hdom : ∀ z, z ∉ ({x, y} : Finset ObjSym) → substPairMap x t y s z = FOTerm.var z := by
-      intro z hz
-      have hzx : z ≠ x := fun h ↦ hz (h ▸ Finset.mem_insert_self _ _)
-      have hzy : z ≠ y := fun h ↦ hz (h ▸ Finset.mem_insert_of_mem (Finset.mem_singleton_self _))
-      simp [substPairMap, hzx, hzy]
-    have hmem : φ ∈ invFormula {x, y} (substPairMap x t y s) τ := by
-      rw [hτ, FOFormula.substPair_def]
-      exact mem_invFormula hdom
-    exact ⟨φ, hmem, hτ, hτ'⟩
 
 /-! #### Computable One-Step Trace and Progress Deciders -/
 
@@ -251,7 +111,7 @@ def RuleApp.stepTraceBool : RuleApp → PremTag → FOFormula → FOFormula → 
   | .eqL _ Γ Δ x y t s _ _, .unary, τ, τ' =>
     decide (τ ∈ insert (.eq t s) (substPairFinset Γ x t y s) ∪ substPairFinset Δ x t y s ∧
       τ' ∈ substPairFinset Γ x s y t ∪ substPairFinset Δ x s y t) &&
-      decideEqLStep x y t s τ τ'
+      decideEqLStepAny t s τ τ'
   | .defR _ Γ Δ r _ ss _, .unary, τ, τ' =>
     decide (τ ∈ Γ ∪ insert (r.instHead ss) Δ ∧ τ' ∈ Γ ∪ insert (r.instBody ss) Δ ∧
       ((τ = r.instHead ss ∧ τ' = r.instBody ss) ∨ (τ ∈ Γ ∪ Δ ∧ τ' = τ)))
@@ -271,7 +131,7 @@ theorem RuleApp.stepTraceBool_eq_true_iff (app : RuleApp) (tag : PremTag) (τ τ
     app.stepTraceBool tag τ τ' = true ↔ app.stepTrace tag τ τ' := by
   cases app <;> cases tag <;>
     simp only [RuleApp.stepTraceBool, RuleApp.stepTrace, decide_eq_true_eq, Bool.false_eq_true]
-  · simp [Bool.and_eq_true, decideEqLStep_eq_true_iff, and_assoc]
+  · simp [Bool.and_eq_true, decideEqLStepAny_eq_true_iff, and_assoc]
   · split_ifs with hr
     · simp only [decide_eq_true_eq]
       exact ⟨fun h ↦ ⟨hr, h⟩, fun ⟨_, h⟩ ↦ h⟩
@@ -1293,18 +1153,19 @@ theorem CycPreProof.decideHasTraceCondition_eq_true_iff (P : CycPreProof Node) :
 /-- Soundness and completeness of `CycPreProof.decideIsCycProofOf`. -/
 theorem CycPreProof.decideIsCycProofOf_eq_true_iff (P : CycPreProof Node) (S : FOIDSequent) :
     P.decideIsCycProofOf S = true ↔ P.IsCycProofOf S := by
+  cases S
   simp only [CycPreProof.decideIsCycProofOf, Bool.and_eq_true, decide_eq_true_eq,
     P.decideHasTraceCondition_eq_true_iff, CycPreProof.IsCycProofOf]
 
 /-- Computable decidability of the trace condition for cyclic pre-proofs
 (`generic-calculus.tex` lines 31–34). -/
-def thm_decidable_hasTraceCondition (P : CycPreProof Node) :
+def decidableHasTraceCondition (P : CycPreProof Node) :
     Decidable P.toGraph.HasTraceCondition :=
   decidable_of_iff (P.decideHasTraceCondition = true) P.decideHasTraceCondition_eq_true_iff
 
 /-- Computable decidability of cyclic proofhood (`generic-calculus.tex` lines 31–34): it is
 decidable whether a cyclic pre-proof `P` is a cyclic proof of a sequent `S`. -/
-def thm_decidable_isCycProof (P : CycPreProof Node) (S : FOIDSequent) :
+def decidableIsCycProof (P : CycPreProof Node) (S : FOIDSequent) :
     Decidable (P.IsCycProofOf S) :=
   decidable_of_iff (P.decideIsCycProofOf S = true) (P.decideIsCycProofOf_eq_true_iff S)
 

@@ -47,12 +47,12 @@ Section 4 live in `Papers/arxiv_2607_20677/SteepestDescentCounterexamples.lean`.
 ## Source correspondence
 
 In `LukPinYan_arxiv.tex` (`arXiv:2607.20677v1`):
-- Proposition 4.4 (`\label{pr: SD method}`, Eq. (40), lines 917–953):
+- Proposition 4.4 (Eq. (40), lines 917–953):
   `prop44_uniform_steepness_bound`, `prop44_steepest_descent_step`.
-- Theorem 1.3 (`\label{th:suff descent - suff}`, Eq. (8) and Eq. (10), lines 251–266 & 954):
+- Theorem 1.3 (Eq. (8) and Eq. (10), lines 251–266 & 954):
   `theorem13_steepest_descent_sufficient_decrease`, `theorem13_exists_steepest_descent_sequence`.
-- Lemma 4.5 (`\label{lm: ID method 1}`, lines 964–1006): `lemma45_rel_approx_steepest_step`.
-- Theorem 4.6 (`\label{th: ID method 1}`, lines 1008–1046):
+- Lemma 4.5 (lines 964–1006): `lemma45_rel_approx_steepest_step`.
+- Theorem 4.6 (lines 1008–1046):
   `theorem46_almost_steepest_relative`, `theorem46_almost_steepest_relative_active`,
   `theorem46_rel_approx_steepest_step`, `theorem46_almost_steepest_relative_next_nonempty`,
   `theorem46_exists_almost_steepest_relative_sequence_of_policy`,
@@ -367,7 +367,7 @@ section Prop44AndLemma45
 
 /-- Uniform steepness finiteness and upper bound on the compact initial sublevel set
 `V := lowerLevelSet (ofRealFn f) (f x0)` whenever `closedBall x ρ ⊆ geodesicInterior U` for all
-`x ∈ V` (`\label{pr: SD method}` proof lines 931–934). -/
+`x ∈ V` (Proposition 4.4 proof lines 931–934). -/
 theorem prop44_uniform_steepness_bound
     {G : Type*} [MetricSpace G] [ProperSpace G] {p c : ℝ}
     [IsPUniformlyConvexMetricSpace G p c] {U : Set G} {L ρ : ℝ} {f : G → ℝ} (x0 : G)
@@ -438,7 +438,7 @@ theorem prop44_uniform_steepness_bound
     refine ⟨by rw [hsteep0]; simp, ?_⟩
     rw [steepnessReal_def, hsteep0]; simp
 
-/-- **Lemma 4.5** (`\label{lm: ID method 1}`, `\eqref{eq: ID method y^k}`): relative-accuracy
+/-- **Lemma 4.5** (Eq. (43)): relative-accuracy
 one-step guarantee at radius `ρ > 0` for any relative approximation factor `r ∈ (0, 1]`. -/
 theorem lemma45_rel_approx_steepest_step
     {G : Type*} [MetricSpace G] [ProperSpace G] {p c : ℝ}
@@ -503,7 +503,7 @@ end Prop44AndLemma45
 
 section Theorem46AndTheorem13
 
-/-- **Theorem 4.6** (`\label{th: ID method 1}`, relative-error almost steepest descent): when
+/-- **Theorem 4.6** (relative-error almost steepest descent): when
 `0 < r ≤ rSeq k ≤ 1` for all `k` (allowing `rSeq k = 1`), there exists a uniform `δ_r > 0` such
 that for all `δ ≥ δ_r`, active steps admit nonempty `admissibleStepInterval` and every admissible
 trajectory satisfies `IsBDSequenceOn`, `IsSufficientDecreaseSeq`, `IsStableBDSeq`, and
@@ -946,7 +946,7 @@ theorem theorem46_exists_almost_steepest_relative_sequence
   · obtain ⟨hy, _, _, hrel, hadm, hlam, hx_next⟩ := hact k hne
     exact ⟨hy, hrel, hadm, hlam, hx_next⟩
 
-/-- **Theorem 1.3** (`\label{th:suff descent - suff}`, Eq. (8) and Eq. (10)): under the uniform
+/-- **Theorem 1.3** (Eq. (8) and Eq. (10)): under the uniform
 `ρ > 0` interior condition
 `∀ z ∈ lowerLevelSet (ofRealFn f) (f x0), closedBall z ρ ⊆ geodesicInterior U`,
 there exists `δ_ > 0` such that for all `δ ≥ δ_` and any steepest-descent Basic Descent trajectory

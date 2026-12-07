@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Mohammad Al-Jarrah, Michele Martino, Marcus
    Yim, Bamdad Hosseini, Amirhossein Taghvaei, "Conditional Sampling via Wasserstein
-   Autoencoders and Triangular Transport", arXiv:2604.02644 (v1),
+   Autoencoders and Triangular Transport", arXiv:2604.02644 (v2),
    https://arxiv.org/abs/2604.02644. Original paper copyright (c) 2026 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -11,14 +11,17 @@ module
    authors is implied. See README.md.
 -/
 
-public import Papers.arxiv_2604_02644.ConditionalBounds
+public import PaperLib.MeasureTheory.OptimalTransport.FiberedTransport
+public import Papers.arxiv_2604_02644.Defs
+
+import Papers.arxiv_2604_02644.TransportProperties
 
 /-!
 # Main CWAE Representation Theorem (Theorem 1), Compositional Parametrization, and Examples
 
 Formalizes Theorem 1, Remark 3, and the CWAE1/2/3 conditional sampler equivalence from Sections
 3.3–4.1 of
-Al-Jarrah, Martino, Yim, Hosseini, and Taghvaei (`arXiv:2604.02644v1`), together with a concrete
+Al-Jarrah, Martino, Yim, Hosseini, and Taghvaei (`arXiv:2604.02644v2`), together with a concrete
 instantiation on `ℝ`:
 
 * `Papers.arxiv_2604_02644.latentLiftMap` and
@@ -37,7 +40,7 @@ instantiation on `ℝ`:
 
 ## Source correspondence
 
-* `arXiv:2604.02644v1`, `main-CDC-format.tex`, Sections 3.3–4.1 (`L435-531`).
+* `arXiv:2604.02644v2`, `main-CDC-format.tex`, Sections 3.3–4.1 (`L855-906`, `L1214-1286`).
 -/
 
 public section
@@ -97,8 +100,9 @@ theorem latentConditionalOTCost_eq_transportCost_fiberedCost
   have := isMarkovKernel_compositionalConditionalKernel G_bar_X P_U hGbar
   set P_Z : Measure Z := encodedLatentDist Phi_Y_star P_YX
   set P_ZX : Measure (Z × X) := encodedJointDist Phi_Y_star P_YX
-  have : IsProbabilityMeasure P_Z :=
-    (Measure.isProbabilityMeasure_map_iff hPhi.aemeasurable).mpr inferInstance
+  have : IsProbabilityMeasure P_Z := by
+    rw [show P_Z = P_YX.fst.map Phi_Y_star from encodedLatentDist_def _ _]
+    exact (Measure.isProbabilityMeasure_map_iff hPhi.aemeasurable).mpr inferInstance
   have hPZX_dis : P_ZX = P_Z ⊗ₘ condDistrib Prod.snd Prod.fst P_ZX := by
     have h0 : P_ZX.fst ⊗ₘ condDistrib Prod.snd Prod.fst P_ZX = P_ZX := by
       simpa [Measure.fst] using
@@ -209,8 +213,9 @@ theorem cwae_latentConditionalOTCost_eq_iInf
           ∂((encodedJointDist Phi_Y_star P_YX) ⊗ₘ Q) := by
   classical
   set P_ZX : Measure (Z × X) := encodedJointDist Phi_Y_star P_YX
-  have : IsProbabilityMeasure P_ZX :=
-    (Measure.isProbabilityMeasure_map_iff (hPhi.prodMap measurable_id).aemeasurable).mpr
+  have : IsProbabilityMeasure P_ZX := by
+    rw [show P_ZX = P_YX.map (Prod.map Phi_Y_star id) from encodedJointDist_def _ _]
+    exact (Measure.isProbabilityMeasure_map_iff (hPhi.prodMap measurable_id).aemeasurable).mpr
       inferInstance
   rw [latentConditionalOTCost_eq_transportCost_fiberedCost
     (P_YX := P_YX) (P_U := P_U) hGbar hPhi hcX]
@@ -231,7 +236,8 @@ theorem cwae_latentConditionalOTCost_eq_iInf
   · refine le_iInf fun Q ↦ le_iInf fun hQ_markov ↦ le_iInf fun hQ_marg ↦ ?_
     have hbt_markov : IsMarkovKernel (blockTriangularEncoder Q) :=
       isMarkovKernel_blockTriangularEncoder Q
-    have hbt_marg : blockTriangularEncoder Q ∘ₘ P_ZX = P_Z.prod P_U := hQ_marg
+    have hbt_marg : blockTriangularEncoder Q ∘ₘ P_ZX = P_Z.prod P_U := by
+      rwa [aggregatedLatentPosterior_def] at hQ_marg
     calc
       ⨅ (Q_joint : Kernel (Z × X) (Z × U)) (_ : IsMarkovKernel Q_joint)
           (_ : Q_joint ∘ₘ P_ZX = P_Z.prod P_U),
@@ -365,6 +371,13 @@ theorem cwae13ConditionalSampler_ae_eq_cwae2 {P_Y : Measure Y} {P_U : Measure U}
 noncomputable def realAffineTestJoint : Measure (ℝ × ℝ) :=
   ((Measure.dirac (0 : ℝ)).prod (Measure.dirac (0 : ℝ))).map
     (blockTriangularMap id fun yu : ℝ × ℝ ↦ yu.1 + yu.2)
+
+/-- Definitional unfolding of `realAffineTestJoint`. -/
+lemma realAffineTestJoint_def :
+    realAffineTestJoint =
+      ((Measure.dirac (0 : ℝ)).prod (Measure.dirac (0 : ℝ))).map
+        (blockTriangularMap id fun yu : ℝ × ℝ ↦ yu.1 + yu.2) := by
+  rfl
 
 /-- Non-vacuity witness on `ℝ`: `realAffineTestJoint` satisfies both Assumption 1 and
 Assumption 2 (`HasInvertibleLowDimRep`) with full-measure support `Set.univ`. -/

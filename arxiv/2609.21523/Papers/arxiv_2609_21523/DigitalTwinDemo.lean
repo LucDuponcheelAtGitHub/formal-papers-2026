@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Ronald Katende, "What Must Survive? Exact
-   Task-Information--State Frontiers Under Partial Task Revelation", arXiv:2609.21523 (v1),
+   Task-Information--State Frontiers Under Partial Task Revelation", arXiv:2609.21523 (v2),
    https://arxiv.org/abs/2609.21523. Original paper copyright (c) 2026 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -22,7 +22,7 @@ import Mathlib.Logic.Equiv.Fin.Basic
 # Domain-Decomposed Digital-Twin Demonstration (Section 3.2)
 
 Formalizes the domain-decomposed finite-element / reduced-order digital-twin frontier of Katende
-(arXiv:2609.21523v1, Section 3.2, eqs. `eq:digitaltwin` and `eq:weightedrom`):
+(arXiv:2609.21523v2, Section 3.2, eqs. `eq:digitaltwin` and `eq:weightedrom`):
 
 - Interface/interior state splitting `digitalTwinEquiv` and regional task operators
   `digitalTwinOp rΓ g u` mapping $x = (x_\Gamma, x_1, \dots, x_m) \mapsto (x_\Gamma, x_u)$.
@@ -32,7 +32,7 @@ Formalizes the domain-decomposed finite-element / reduced-order digital-twin fro
 
 ## Source correspondence
 
-- `main.tex` (arXiv:2609.21523v1): Section 3.2 (L377–409),
+- `main.tex` (arXiv:2609.21523v2): Section 3.2 (L377–409),
   eqs. `eq:digitaltwin` (L391–395) and `eq:weightedrom` (L403–408).
 
 ## Formalization Notes

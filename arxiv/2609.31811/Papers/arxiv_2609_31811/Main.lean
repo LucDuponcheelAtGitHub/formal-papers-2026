@@ -17,7 +17,7 @@ public import Papers.arxiv_2609_31811.UpperBound
 # The Stacking Formula, Extremal Characterizations, and Boundary Conventions
 
 This module completes the formalization of John Fairfax-Ball, *"The stacking number of a tree"*
-(`arXiv:2609.31811v1`), assembling Sections 3–5 into the main results of Section 1, Section 4,
+(`arXiv:2609.31811v2`), assembling Sections 3–5 into the main results of Section 1, Section 4,
 Section 5, and Section 6 (`main.tex:70–80, 146–191`, `sections/obstruction.tex:39–74`,
 `sections/upper.tex:429–432`):
 

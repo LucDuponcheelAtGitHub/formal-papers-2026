@@ -54,11 +54,11 @@ infinitude of periodic normal extremals that are not one-parameter subgroups:
   - Fourier expansion (`main.tex:1462--1511`): `normalFreqU`, `normalFreqV`,
     `extremalAlpha1_normal_eq`, `extremalAlpha2_normal_eq`, `extremalAlpha3_normal_eq`,
     `extremalAlpha4_normal_eq`, `normalFourierCoeffs`, `normalExtremalRealCoords_eq_twoFreqTrig`.
-  - Lemma 4 (`\label{celochisl}`, `main.tex:2001--2110`): `intRelAuxQ`,
+  - Lemma 4 (`main.tex:2001--2110`): `intRelAuxQ`,
     `intRelAuxQ_radicand_pos_iff`, `one_le_intRelAuxQ_iff`,
     `not_normalFreqV_eq_int_mul_normalFreqU`, `normalFreqU_eq_int_mul_normalFreqV_iff`,
     `disproof_lemma4_printed_constants`.
-  - Lemma 5 (`\label{racion}`, `main.tex:2112--2273`): `ratRelAuxQ`,
+  - Lemma 5 (`main.tex:2112--2273`): `ratRelAuxQ`,
     `ratRelAuxQ_radicand_pos_iff_of_pos`, `one_le_ratRelAuxQ_iff_of_pos`,
     `ratRelAuxQ_radicand_pos_iff_of_neg`, `one_le_ratRelAuxQ_iff_of_neg`,
     `exists_theta_ratRel_normalFreq_iff`, `infinite_theta_rational_normalFreq`.
@@ -67,7 +67,7 @@ infinitude of periodic normal extremals that are not one-parameter subgroups:
 
 ## Formalization notes
 
-* In the statement of `\label{celochisl}` (`main.tex:2005`, `arXiv:2607.11592v1`), the arguments of
+* In the statement of Lemma 4 (`main.tex:2005`, `arXiv:2607.11592v1`), the arguments of
   $\mathrm{arcosh}$ for $k = 4$ and $k = 5$ are printed without denominator square roots as
   $5/14$ and $3/4$ (both strictly less than $1$, outside the real range $[1, \infty)$ of $\cosh$),
   whereas the proof at `main.tex:2087` derives $\pm\mathrm{arcosh}(5/\sqrt{14})$ and

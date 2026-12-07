@@ -1,5 +1,7 @@
 # A Delsarte Linear Programming Approach to the Erdős--Falconer Distance Problem over Finite Fields
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of `arXiv:2606.29965v1` (`arXiv:2606.29965v1`), establishing the Delsarte
 linear programming bound $|\Delta_Q(E)| > 1 + \alpha(q - 1)$ whenever $|E| \ge C_\alpha q^{m + 1/3}$
 for every nondegenerate quadratic form $Q$ on $\mathbb{F}_q^{2m}$ ($m \ge 1$, odd $q \ge q_\alpha$,

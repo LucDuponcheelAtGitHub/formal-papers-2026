@@ -1,5 +1,7 @@
 # Stochastic Nonconvex Bilevel Optimization: Improved Rates Without Rare-Visit Assumption
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 ## Formalization Notes
 
 Reference source: Daniel Cortild, Mathias Staudigl, Juan Peypouquet, Coralia Cartis, *Stochastic Nonconvex Bilevel Optimization: Improved Rates Without Rare-Visit Assumption*, `arXiv:2609.06580v1` (dated `2026-09-06`).

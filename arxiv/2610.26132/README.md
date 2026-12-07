@@ -1,5 +1,7 @@
 # Peak Estimation of Scalar Polynomial Systems via Integrability
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of *On the Peak Estimation of Scalar Polynomial Systems via Integrability* (`arXiv:2610.26132`, math.OC, 2026-10-19) by Karolína Sehnalová.
 
 All declarations in `Papers.arxiv_2610_26132` and its supporting library module `PaperLib.Optimization.SumOfSquares.LasserreConvergence` are formally verified with zero `sorry`s **under standard Lean axioms** (`propext`, `Classical.choice`, `Quot.sound`), with no custom or literature axioms.
@@ -9,7 +11,7 @@ All declarations in `Papers.arxiv_2610_26132` and its supporting library module 
 - **Title**: *On the Peak Estimation of Scalar Polynomial Systems via Integrability*
 - **Author(s)**: Karolína Sehnalová
 - **Copyright**: Copyright © 2026 Karolína Sehnalová (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2610.26132 (`arXiv:2610.26132`, arXiv math.OC, 2026-10-19)
+- **Source**: https://arxiv.org/abs/2610.26132 (`arXiv:2610.26132v1`, arXiv math.OC, 2026-10-19)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` is an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.

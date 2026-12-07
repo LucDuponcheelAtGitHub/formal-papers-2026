@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Yui Asai, Taiki Yamada, "Ollivier Ricci
-   curvature on graphs obtained by removing edges from complete graphs", arXiv:2605.30830 (v1),
+   curvature on graphs obtained by removing edges from complete graphs", arXiv:2605.30830 (v2),
    https://arxiv.org/abs/2605.30830. Original paper copyright (c) 2026 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -16,7 +16,7 @@ public import Papers.arxiv_2605_30830.CycleBasic
 # Cycle Edge Removal: Off-Cycle to On-Cycle Optimal Transport Couplings
 
 This module formalizes the off-cycle to on-cycle Ollivier–Ricci curvature calculation in
-Proposition 4.8 of Asai and Yamada (`arXiv:2605.30830v1`, Section 4.3) on canonical
+Proposition 4.8 of Asai and Yamada (`arXiv:2605.30830v2`, Section 4.3) on canonical
 `SimpleGraph.cycleGraph`, `SimpleGraph.Subgraph`, `SimpleGraph.deleteEdges`, and
 `SimpleGraph.ollivierRicci` carriers, proving `κ(v, u) = (n - 4) / (n - 1)` in `K_n - C_m`
 (`m ≥ 3`, `v ∉ C.verts`, `u ∈ C.verts`) via the Jost–Liu small-`n` regime (`n ≤ 5`) together with
@@ -29,7 +29,7 @@ the four explicit optimal transport couplings (`m = 3`, `m = 4`, `m = 5 ∧ n = 
 
 ## Source correspondence
 
-- `main__5_.tex` (`arXiv:2605.30830v1`, Section 4.3,
+- `main__5_.tex` (`arXiv:2605.30830v2`, Section 4.3,
   Proposition 4.8, off-cycle to on-cycle case): `ollivierRicci_cycle_off_on`.
 
 ## Formalization Notes

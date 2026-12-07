@@ -23,13 +23,13 @@ import Mathlib.Probability.Distributions.Gaussian.Multivariate
 import Mathlib.Probability.Independence.Integration
 
 /-!
-# Matrix-Product Error, RTN Expectations, and SIC Cholesky Analysis (`arXiv:2610.08231v1`)
+# Matrix-Product Error, RTN Expectations, and SIC Cholesky Analysis (`arXiv:2610.08231v2`)
 
 Exact block-16 matrix-product quantization error identities, probabilistic RTN Frobenius-norm
 expectations under the additive FP4 noise model, trace and Cholesky reformulations for successive
 interference cancellation (SIC), damped positive-definite Cholesky existence, unconditional
 diagonal domination `L^{SIC} ≤ L^{RTN}`, and sharp Gaussian prediction-variance conditioning
-theorems from `arXiv:2610.08231v1`.
+theorems from `arXiv:2610.08231v2`.
 
 ## Main declarations
 

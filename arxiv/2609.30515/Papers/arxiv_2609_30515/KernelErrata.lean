@@ -16,6 +16,8 @@ public import Papers.arxiv_2609_30515.Defs
 
 import Mathlib.Analysis.Calculus.Deriv.Inv
 import Mathlib.Analysis.Calculus.Deriv.Pow
+import Mathlib.Analysis.Real.Pi.Bounds
+import Mathlib.Analysis.SpecialFunctions.Gaussian.GaussianIntegral
 import Mathlib.Analysis.SpecialFunctions.ImproperIntegrals
 import Mathlib.MeasureTheory.Integral.Bochner.Set
 import Papers.arxiv_2609_30515.AsymptoticPulse
@@ -23,9 +25,9 @@ import Papers.arxiv_2609_30515.ModelReduction
 import Papers.arxiv_2609_30515.SmallMRegime
 
 /-!
-# Case-1 Kernel Assumption Clarifications and Counterexamples (`arXiv:2609.30515v1`)
+# Kernel Assumption Clarifications and Counterexamples (`arXiv:2609.30515v1`)
 
-Formalizes two explicit Case-1 counterexamples exhibiting tacit cross-immunity kernel assumptions
+Formalizes two explicit counterexamples exhibiting tacit cross-immunity kernel assumptions
 beyond conditions `i.)–iii.)` (`arxiv-submission-01.tex:149–156`) in Gomez and Plotkin:
 1. **`counterexampleK1` (`L305–307`)**: satisfies `IsNormalizedKernel counterexampleK1` and
    `counterexampleK1 z → 1` as `z → +∞`, yet `counterexampleK1Deriv (1 / 10) = 25 / 9 > 1`, so
@@ -38,7 +40,8 @@ beyond conditions `i.)–iii.)` (`arxiv-submission-01.tex:149–156`) in Gomez a
 ## Main declarations
 
 * `Papers.arxiv_2609_30515.counterexampleK1`, `counterexampleK1Deriv`, `counterexampleR1`,
-  `isNormalizedKernel_counterexampleK1`, `erratum_L305_pulseG1_deriv_counterexample`:
+  `isNormalizedKernel_counterexampleK1`, `erratum_L305_counterexampleR1_regularity`,
+  `erratum_L305_pulseG1_deriv_counterexample`:
   Counterexample showing `0 < g₁'(0) ≤ R₀ R_e` requires `K'(z) ≤ 1` on `(0, ∞)`.
 * `Papers.arxiv_2609_30515.counterexampleK2`, `isNormalizedKernel_counterexampleK2`,
   `erratum_L282_pulseG1_atTop_counterexample`, `erratum_L775_smallM_nonlinear_counterexample`:
@@ -113,7 +116,7 @@ private lemma integral_exp_neg_abs :
     integral_exp_neg_abs_Ioi]
   norm_num
 
-/-! ### Case-1 Counterexample `K₁` (`arxiv-submission-01.tex:305–307`) -/
+/-! ### Counterexample `K₁` (`arxiv-submission-01.tex:305–307`) -/
 
 /-- Counterexample normalized kernel `K₁(z) = 1 - 1 / (1 + z + 100 z³)` (`z > 0`), `0`
 (`z ≤ 0`), having `K₁'(1 / 10) = 25 / 9 > 1` (`L305–307`). -/
@@ -140,19 +143,22 @@ theorem counterexampleK1Deriv_def :
 @[simp] theorem counterexampleK1Deriv_apply (z : ℝ) :
     counterexampleK1Deriv z = (1 + 300 * z ^ 2) / (1 + z + 100 * z ^ 3) ^ 2 := by rfl
 
-/-- Positive integrable recovered density concentrated near `-1 / 10` for `K₁` (`L305`). -/
+/-- Smooth positive integrable recovered density concentrated near `-1 / 10` with mass `< 1 / 2`
+for `K₁` (`L305`). -/
 noncomputable def counterexampleR1 (v : ℝ) : ℝ :=
-  Real.exp (-|v|) + (Set.Ioc (-11 / 100 : ℝ) (-9 / 100)).indicator (fun _ ↦ 1000) v
+  (1 / 1000 : ℝ) * Real.exp (-v ^ 2) + 200 * Real.exp (-1000000 * (v + 1 / 10) ^ 2)
 
 /-- Unfolding formula for `counterexampleR1`. -/
 theorem counterexampleR1_def :
     counterexampleR1 = fun v ↦
-      Real.exp (-|v|) + (Set.Ioc (-11 / 100 : ℝ) (-9 / 100)).indicator (fun _ ↦ 1000) v := by rfl
+      (1 / 1000 : ℝ) * Real.exp (-v ^ 2) + 200 * Real.exp (-1000000 * (v + 1 / 10) ^ 2) := by
+  rfl
 
 /-- Pointwise evaluation formula for `counterexampleR1`. -/
 @[simp] theorem counterexampleR1_apply (v : ℝ) :
     counterexampleR1 v =
-      Real.exp (-|v|) + (Set.Ioc (-11 / 100 : ℝ) (-9 / 100)).indicator (fun _ ↦ 1000) v := by rfl
+      (1 / 1000 : ℝ) * Real.exp (-v ^ 2) + 200 * Real.exp (-1000000 * (v + 1 / 10) ^ 2) := by
+  rfl
 
 /-- `counterexampleK1` satisfies `IsNormalizedKernel`, `K₁(z) → 1` as `z → +∞`, and
 `HasDerivAt K₁ (K₁'(z)) z` for all `z > 0`, yet `K₁'(1 / 10) = 25 / 9 > 1`. -/
@@ -221,9 +227,86 @@ theorem isNormalizedKernel_counterexampleK1 :
     rw [counterexampleK1Deriv_apply]; norm_num
   exact ⟨hnorm, htop, hderiv, hgt1⟩
 
-/-- Case-1 counterexample at `arxiv-submission-01.tex:305–307`: `counterexampleK1` satisfies
-`IsNormalizedKernel` and `K₁(∞) = 1`, `counterexampleR1 > 0` is integrable, yet
-`g₁'(0) > R₀ R_e`. -/
+private lemma integrable_counterexampleR1_terms :
+    Integrable (fun v : ℝ ↦ Real.exp (-v ^ 2)) ∧
+      Integrable (fun v : ℝ ↦ Real.exp (-1000000 * (v + 1 / 10) ^ 2)) := by
+  have h1 : Integrable (fun v : ℝ ↦ Real.exp (-v ^ 2)) :=
+    (integrable_exp_neg_mul_sq one_pos).congr (ae_of_all _ fun v ↦ by ring_nf)
+  have h2_base : Integrable (fun v : ℝ ↦ Real.exp (-1000000 * v ^ 2)) :=
+    (integrable_exp_neg_mul_sq (by norm_num : (0 : ℝ) < 1000000)).congr
+      (ae_of_all _ fun v ↦ by ring_nf)
+  exact ⟨h1, h2_base.comp_add_right (1 / 10)⟩
+
+private lemma integral_counterexampleR1_eq :
+    ∫ v : ℝ, counterexampleR1 v = (201 / 1000 : ℝ) * Real.sqrt Real.pi := by
+  obtain ⟨h1, h2⟩ := integrable_counterexampleR1_terms
+  have hi1 : ∫ v : ℝ, Real.exp (-v ^ 2) = Real.sqrt Real.pi := by
+    have h := integral_gaussian (1 : ℝ)
+    simp only [div_one] at h
+    simpa [neg_one_mul] using h
+  have hi2 : ∫ v : ℝ, Real.exp (-1000000 * (v + 1 / 10) ^ 2) = Real.sqrt Real.pi / 1000 := by
+    rw [integral_add_right_eq_self (fun v : ℝ ↦ Real.exp (-1000000 * v ^ 2)) (1 / 10)]
+    have h := integral_gaussian (1000000 : ℝ)
+    have heq : (fun v : ℝ ↦ Real.exp (-1000000 * v ^ 2)) =
+        fun v : ℝ ↦ Real.exp (-(1000000 : ℝ) * v ^ 2) := by
+      ext v; ring_nf
+    rw [heq, h, Real.sqrt_div Real.pi_pos.le,
+      show Real.sqrt (1000000 : ℝ) = 1000 by
+        rw [show (1000000 : ℝ) = 1000 ^ 2 by norm_num, Real.sqrt_sq (by norm_num)]]
+  rw [counterexampleR1_def, integral_add (h1.const_mul _) (h2.const_mul _),
+    integral_const_mul, integral_const_mul, hi1, hi2]
+  ring
+
+/-- Regularity, decay, and proportion-mass bound for `counterexampleR1`: `counterexampleR1` is
+`C^∞` smooth, strictly positive, decays to `0` at `±∞`, and has total integral `< 1 / 2`
+(allowing `S_e + I_e + R_e = 1` with `S_e, I_e, R_e > 0`). -/
+theorem erratum_L305_counterexampleR1_regularity :
+    ContDiff ℝ ⊤ counterexampleR1 ∧
+      Tendsto counterexampleR1 atTop (𝓝 0) ∧
+      Tendsto counterexampleR1 atBot (𝓝 0) ∧
+      ∫ v, counterexampleR1 v < 1 / 2 := by
+  have hsmooth : ContDiff ℝ ⊤ counterexampleR1 := by
+    rw [counterexampleR1_def]; fun_prop
+  have hquad_top : ∀ a c : ℝ, 0 < a →
+      Tendsto (fun v : ℝ ↦ Real.exp (-a * (v + c) ^ 2)) atTop (𝓝 0) := fun a c ha ↦ by
+    refine Real.tendsto_exp_atBot.comp ?_
+    have hneg : Tendsto (fun v : ℝ ↦ -(a * (v + c) ^ 2)) atTop atBot :=
+      tendsto_neg_atTop_atBot.comp
+        ((((tendsto_pow_atTop (by norm_num : (2 : ℕ) ≠ 0)).comp
+          (tendsto_id.atTop_add tendsto_const_nhds))).const_mul_atTop ha)
+    exact hneg.congr fun v ↦ by ring
+  have hquad_bot : ∀ a c : ℝ, 0 < a →
+      Tendsto (fun v : ℝ ↦ Real.exp (-a * (v + c) ^ 2)) atBot (𝓝 0) := fun a c ha ↦ by
+    refine Real.tendsto_exp_atBot.comp ?_
+    have hsq : Tendsto (fun v : ℝ ↦ (v + c) ^ 2) atBot atTop := by
+      have hlin : Tendsto (fun v : ℝ ↦ -(v + c)) atBot atTop :=
+        tendsto_neg_atBot_atTop.comp (tendsto_id.atBot_add tendsto_const_nhds)
+      exact ((tendsto_pow_atTop (by norm_num : (2 : ℕ) ≠ 0)).comp hlin).congr
+        fun v ↦ by dsimp only [Function.comp_apply]; ring
+    have hneg : Tendsto (fun v : ℝ ↦ -(a * (v + c) ^ 2)) atBot atBot :=
+      tendsto_neg_atTop_atBot.comp (hsq.const_mul_atTop ha)
+    exact hneg.congr fun v ↦ by ring
+  have htop : Tendsto counterexampleR1 atTop (𝓝 0) := by
+    rw [counterexampleR1_def, show (0 : ℝ) = (1 / 1000 : ℝ) * 0 + 200 * 0 by norm_num]
+    refine (Tendsto.const_mul _ ?_).add (Tendsto.const_mul _ (hquad_top 1000000 (1 / 10)
+      (by norm_num)))
+    exact (hquad_top 1 0 one_pos).congr fun v ↦ by ring_nf
+  have hbot : Tendsto counterexampleR1 atBot (𝓝 0) := by
+    rw [counterexampleR1_def, show (0 : ℝ) = (1 / 1000 : ℝ) * 0 + 200 * 0 by norm_num]
+    refine (Tendsto.const_mul _ ?_).add (Tendsto.const_mul _ (hquad_bot 1000000 (1 / 10)
+      (by norm_num)))
+    exact (hquad_bot 1 0 one_pos).congr fun v ↦ by ring_nf
+  have hsqrt_lt : Real.sqrt Real.pi < 18 / 10 := by
+    rw [Real.sqrt_lt' (by norm_num)]
+    linarith [Real.pi_lt_d2]
+  have hmass : ∫ v, counterexampleR1 v < 1 / 2 := by
+    rw [integral_counterexampleR1_eq]
+    nlinarith
+  exact ⟨hsmooth, htop, hbot, hmass⟩
+
+/-- Counterexample at `arxiv-submission-01.tex:305–307`: `counterexampleK1` satisfies
+`IsNormalizedKernel` and `K₁(∞) = 1`, `counterexampleR1 > 0` is `C^∞` integrable with
+`∫ counterexampleR1 < 1 / 2`, yet `g₁'(0) > R₀ R_e`. -/
 theorem erratum_L305_pulseG1_deriv_counterexample {R₀ : ℝ} (hR₀ : 0 < R₀) (S_e : ℝ) :
     Integrable counterexampleR1 ∧ (∀ v, 0 < counterexampleR1 v) ∧
       HasDerivAt (pulseG1 R₀ S_e counterexampleK1 counterexampleR1)
@@ -259,27 +342,22 @@ theorem erratum_L305_pulseG1_deriv_counterexample {R₀ : ℝ} (hR₀ : 0 < R₀
       have hsimp : (301 * z ^ 2) / (10000 * z ^ 2) = 301 / 10000 := by
         field_simp [hz.ne']
       linarith
-  have hind_int : Integrable
-      ((Set.Ioc (-11 / 100 : ℝ) (-9 / 100)).indicator (fun _ ↦ (1000 : ℝ))) :=
-    (integrableOn_const (hs := measure_Ioc_lt_top.ne)).integrable_indicator measurableSet_Ioc
+  obtain ⟨h1_int, h2_int⟩ := integrable_counterexampleR1_terms
   have hr_int : Integrable counterexampleR1 := by
-    rw [counterexampleR1_def]; exact integrable_exp_neg_abs.add hind_int
+    rw [counterexampleR1_def]; exact (h1_int.const_mul _).add (h2_int.const_mul _)
   have hr_pos : ∀ v, 0 < counterexampleR1 v := fun v ↦ by
-    rw [counterexampleR1_apply]
-    have hexp : 0 < Real.exp (-|v|) := Real.exp_pos _
-    have hind : 0 ≤ (Set.Ioc (-11 / 100 : ℝ) (-9 / 100)).indicator (fun _ ↦ (1000 : ℝ)) v :=
-      Set.indicator_nonneg (fun _ _ ↦ by norm_num) v
-    linarith
+    rw [counterexampleR1_apply]; positivity
   have hderiv0 : HasDerivAt (pulseG1 R₀ S_e counterexampleK1 counterexampleR1)
       (R₀ * ∫ v in Set.Iic 0, counterexampleK1Deriv (0 - v) * counterexampleR1 v) 0 :=
     hasDerivAt_pulseG1 (fun z hz ↦ hK.eq_zero_of_nonpos hz) hK_cont
       (fun z ↦ by rw [Real.norm_of_nonneg (hK.nonneg z)]; exact hK.le_one z)
       hK_deriv hK'_bdd hr_int 0
-  have hint_R1 : ∫ v, counterexampleR1 v = 22 := by
-    rw [counterexampleR1_def, integral_add integrable_exp_neg_abs hind_int, integral_exp_neg_abs,
-      integral_indicator measurableSet_Ioc, MeasureTheory.setIntegral_const, smul_eq_mul,
-      Real.volume_real_Ioc_of_le (by norm_num)]
-    norm_num
+  have hint_R1_lt : ∫ v, counterexampleR1 v < 37 / 100 := by
+    rw [integral_counterexampleR1_eq]
+    have hsqrt_lt : Real.sqrt Real.pi < 18 / 10 := by
+      rw [Real.sqrt_lt' (by norm_num)]
+      linarith [Real.pi_lt_d2]
+    nlinarith
   have hIic_int : IntegrableOn
       (fun v ↦ counterexampleK1Deriv (0 - v) * counterexampleR1 v) (Set.Iic 0) := by
     have hmeas : AEStronglyMeasurable
@@ -297,40 +375,51 @@ theorem erratum_L305_pulseG1_deriv_counterexample {R₀ : ℝ} (hR₀ : 0 < R₀
           rw [sub_zero, counterexampleK1Deriv_apply]; norm_num
         exact mul_le_mul_of_nonneg_right h0 (norm_nonneg _)
       · exact mul_le_mul_of_nonneg_right (hK'_bdd (0 - v) (sub_pos.mpr hlt)) (norm_nonneg _)
-  let S : Set ℝ := Set.Ioc (-11 / 100 : ℝ) (-9 / 100)
+  let S : Set ℝ := Set.Ioc (-1005 / 10000 : ℝ) (-995 / 10000)
   have hS_sub : S ⊆ Set.Iic 0 := fun v hv ↦ le_trans hv.2 (by norm_num)
-  have hlow_S : (40 : ℝ) ≤ ∫ v in S, counterexampleK1Deriv (0 - v) * counterexampleR1 v := by
+  have hlow_S : (375 / 1000 : ℝ) ≤
+      ∫ v in S, counterexampleK1Deriv (0 - v) * counterexampleR1 v := by
     have hlow := MeasureTheory.setIntegral_ge_of_const_le_real measurableSet_Ioc
-      measure_Ioc_lt_top.ne (c := (2000 : ℝ)) (fun v hv ↦ by
-        have hz_lo : 9 / 100 ≤ 0 - v := by linarith [hv.2]
-        have hz_hi : 0 - v ≤ 11 / 100 := by linarith [hv.1]
-        have hK'_ge : 2 ≤ counterexampleK1Deriv (0 - v) := by
+      measure_Ioc_lt_top.ne (c := (375 : ℝ)) (fun v hv ↦ by
+        have hz_lo : 995 / 10000 ≤ 0 - v := by linarith [hv.2]
+        have hz_hi : 0 - v ≤ 1005 / 10000 := by linarith [hv.1]
+        have hK'_ge : 5 / 2 ≤ counterexampleK1Deriv (0 - v) := by
           rw [counterexampleK1Deriv_apply, le_div_iff₀ (by positivity)]
-          have h1 : (343 / 100 : ℝ) ≤ 1 + 300 * (0 - v) ^ 2 := by nlinarith
-          have h2 : 0 - v + 100 * (0 - v) ^ 3 ≤ 11 / 100 + 100 * (11 / 100) ^ 3 := by
-            have hc : (0 - v) ^ 3 ≤ (11 / 100 : ℝ) ^ 3 :=
+          have h1 : (397 / 100 : ℝ) ≤ 1 + 300 * (0 - v) ^ 2 := by nlinarith
+          have h2 : 0 - v + 100 * (0 - v) ^ 3 ≤ 1005 / 10000 + 100 * (1005 / 10000) ^ 3 := by
+            have hc : (0 - v) ^ 3 ≤ (1005 / 10000 : ℝ) ^ 3 :=
               pow_le_pow_left₀ (by linarith) hz_hi 3
             linarith
-          have hden : (1 + (0 - v) + 100 * (0 - v) ^ 3) ^ 2 ≤ (5 / 4 : ℝ) ^ 2 := by
+          have hden : (1 + (0 - v) + 100 * (0 - v) ^ 3) ^ 2 ≤ (1203 / 1000 : ℝ) ^ 2 := by
             have h0 : 0 ≤ 1 + (0 - v) + 100 * (0 - v) ^ 3 := by positivity
             nlinarith
           nlinarith
-        have hR_ge : (1000 : ℝ) ≤ counterexampleR1 v := by
-          rw [counterexampleR1_apply, Set.indicator_of_mem hv]
-          linarith [Real.exp_pos (-|v|)]
+        have hR_ge : (150 : ℝ) ≤ counterexampleR1 v := by
+          rw [counterexampleR1_apply]
+          have hsq_le : (v + 1 / 10) ^ 2 ≤ (5 / 10000 : ℝ) ^ 2 := by
+            have habs : |v + 1 / 10| ≤ 5 / 10000 :=
+              abs_le.mpr ⟨by linarith [hv.1], by linarith [hv.2]⟩
+            nlinarith [sq_abs (v + 1 / 10)]
+          have hexp_ge : (3 / 4 : ℝ) ≤ Real.exp (-1000000 * (v + 1 / 10) ^ 2) := by
+            have hlin := Real.add_one_le_exp (-1 / 4 : ℝ)
+            have hexp_mono : Real.exp (-1 / 4 : ℝ) ≤ Real.exp (-1000000 * (v + 1 / 10) ^ 2) :=
+              Real.exp_le_exp.mpr (by nlinarith)
+            linarith
+          have ht1 : 0 ≤ (1 / 1000 : ℝ) * Real.exp (-v ^ 2) := by positivity
+          linarith
         nlinarith) (hIic_int.mono_set hS_sub)
     rw [Real.volume_real_Ioc_of_le (by norm_num)] at hlow
     dsimp [S]; linarith
-  have hIic_ge : (40 : ℝ) ≤
+  have hIic_ge : (375 / 1000 : ℝ) ≤
       ∫ v in Set.Iic 0, counterexampleK1Deriv (0 - v) * counterexampleR1 v := by
     refine hlow_S.trans (MeasureTheory.setIntegral_mono_set hIic_int ?_ hS_sub.eventuallySubset)
     exact ae_of_all _ fun v ↦ mul_nonneg
       (by rw [counterexampleK1Deriv_apply]; positivity) (hr_pos v).le
   refine ⟨hr_int, hr_pos, hderiv0, ?_⟩
-  rw [hderiv0.deriv, hint_R1]
+  rw [hderiv0.deriv]
   nlinarith
 
-/-! ### Case-1 Counterexample `K₂` (`arxiv-submission-01.tex:150, 282, 299, 775, 780`) -/
+/-! ### Counterexample `K₂` (`arxiv-submission-01.tex:150, 282, 299, 775, 780`) -/
 
 /-- Counterexample normalized kernel `K₂(z) = (1 - exp (-2 z)) / 2` (`z > 0`), `0` (`z ≤ 0`),
 satisfying `i.)–iii.)` yet converging to `1 / 2` instead of `1` as `z → +∞`. -/
@@ -390,7 +479,7 @@ theorem isNormalizedKernel_counterexampleK2 :
     rw [counterexampleK2_apply, ite_eq_left_iff.mpr (fun h ↦ (h hz).elim)]
   exact ⟨hnorm, htop, hle⟩
 
-/-- Case-1 counterexample at `arxiv-submission-01.tex:282, 299`: for `K₂` (`K₂(∞) = 1 / 2`),
+/-- Counterexample at `arxiv-submission-01.tex:282, 299`: for `K₂` (`K₂(∞) = 1 / 2`),
 `R₀ = 2`, `S_e = 1 / 3`, `I_e = 1 / 3`, and `r_e(v) = 1 / 6 * exp(-|v|)` satisfy
 `S_e + I_e + ∫ r_e = 1`, yet `g₁(u) ≤ 0` everywhere and `g₁` does not tend to
 `R₀(1 - I_e) - 1 = 1 / 3`. -/
@@ -434,7 +523,7 @@ theorem erratum_L282_pulseG1_atTop_counterexample :
     norm_num at hle
   exact ⟨hr_int, hr_pos, hcons, hg_le, hnot_lim⟩
 
-/-- Case-1 counterexample at `arxiv-submission-01.tex:150, 775, 780`: since `K₂(z) ≤ 1 / 2`,
+/-- Counterexample at `arxiv-submission-01.tex:150, 775, 780`: since `K₂(z) ≤ 1 / 2`,
 `2 ≤ ζ * smallMFuncK K₂ ζ` for every `ζ > 0`, so `ζ K₂(ζ)` does not tend to `1` as `ζ → 0⁺`
 and `ζ K₂(ζ) = (R₀ - w) / (1 - w)` has no root for `(R₀, w) = (3 / 2, 0)`. -/
 theorem erratum_L775_smallM_nonlinear_counterexample :

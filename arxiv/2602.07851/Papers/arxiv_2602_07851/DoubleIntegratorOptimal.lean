@@ -2,8 +2,8 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Regina S. Burachik, Bethany I. Caldwell, C.
    Yalçın Kaya, Walaa M. Moursi, "Best Approximation Optimal Control for Infeasible Double
-   Integrator and Douglas--Rachford Algorithm", arXiv:2602.07851,
-   https://arxiv.org/abs/2602.07851. Original paper copyright (c) 2026 the author(s), licensed
+   Integrator and Douglas--Rachford Algorithm", arXiv:2602.07851v2,
+   https://arxiv.org/abs/2602.07851v2. Original paper copyright (c) 2026 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
    statements and proofs translated and formalized in Lean 4; no endorsement by the original
@@ -21,9 +21,9 @@ import Mathlib.Topology.Order.IntermediateValue
 
 Complete analytical characterization of the unique best-approximation control pair `(u_A^*, u_B^*)`
 for the infeasible double-integrator optimal control problem `(PDI)` (`0 < a < a_c`) from Theorem 2
-(`\label{DI_infeas_control}`, eqs. (18)–(23), lines 427–607) of Burachik--Caldwell--Kaya--Moursi
+(eqs. (18)–(23), lines 426–590) of Burachik--Caldwell--Kaya--Moursi
 (*Best Approximation Optimal Control for Infeasible Double Integrator and Douglas--Rachford
-Algorithm*, `arXiv:2602.07851`), together with the boundary-saturation counterexample on
+Algorithm*, `arXiv:2602.07851v2`), together with the boundary-saturation counterexample on
 `(s₀, sf, v₀, vf, a) = (0, 4, 0, 10, 1)`:
 
 1. `IsDIBestApproxPair`, `diUncLeft` ($L_0$), `diUncRight` ($L_1$), and `IsDISwitchingSol`
@@ -41,28 +41,26 @@ Algorithm*, `arXiv:2602.07851`), together with the boundary-saturation counterex
 
 ## Main declarations
 
-* `Papers.«arxiv-2602.07851».IsDIBestApproxPair`,
-  `Papers.«arxiv-2602.07851».diUncLeft`, `Papers.«arxiv-2602.07851».diUncRight`,
-  `Papers.«arxiv-2602.07851».IsDISwitchingSol`,
-  `Papers.«arxiv-2602.07851».existsUnique_diSwitchingSol_of_case_ai`,
-  `Papers.«arxiv-2602.07851».not_le_min_and_not_max_le_of_mul_nonpos`,
-  `Papers.«arxiv-2602.07851».diBestApprox_case_ai_const_upper`,
-  `Papers.«arxiv-2602.07851».diBestApprox_case_ai_const_lower`,
-  `Papers.«arxiv-2602.07851».diBestApprox_case_ai_switch`,
-  `Papers.«arxiv-2602.07851».diBestApprox_case_aii`,
-  `Papers.«arxiv-2602.07851».diBestApprox_case_b`,
-  `Papers.«arxiv-2602.07851».existsUnique_isDIBestApproxPair`,
-  `Papers.«arxiv-2602.07851».diBestApprox_infeasible`,
-  `Papers.«arxiv-2602.07851».counterexample_di_infeasible_thm2_ai`
+* `Papers.arxiv_2602_07851.IsDIBestApproxPair`,
+  `Papers.arxiv_2602_07851.diUncLeft`, `Papers.arxiv_2602_07851.diUncRight`,
+  `Papers.arxiv_2602_07851.IsDISwitchingSol`,
+  `Papers.arxiv_2602_07851.existsUnique_diSwitchingSol_of_case_ai`,
+  `Papers.arxiv_2602_07851.not_le_min_and_not_max_le_of_mul_nonpos`,
+  `Papers.arxiv_2602_07851.diBestApprox_case_ai_const_upper`,
+  `Papers.arxiv_2602_07851.diBestApprox_case_ai_const_lower`,
+  `Papers.arxiv_2602_07851.diBestApprox_case_ai_switch`,
+  `Papers.arxiv_2602_07851.diBestApprox_case_aii`,
+  `Papers.arxiv_2602_07851.diBestApprox_case_b`,
+  `Papers.arxiv_2602_07851.existsUnique_isDIBestApproxPair`,
+  `Papers.arxiv_2602_07851.diBestApprox_infeasible`,
+  `Papers.arxiv_2602_07851.counterexample_di_infeasible_thm2_ai`
 
 ## Source correspondence
 
-* `infeasible_DI.tex`, Section 3 (`\label{sec:DI}`, lines 427–607):
-  Theorem 2 (`\label{DI_infeas_control}`), eqs. (18)–(23) (`\label{uB_DI1}`, `\label{r1}`,
-  `\label{c1_ts}`, `\label{eqn1}`, `\label{eqn2}`, `\label{r2}`, `\label{uB_DI2}`).
+* `infeasible_DI.tex`, Section 3 (lines 426–590): Theorem 2, eqs. (18)–(23).
 -/
 
-@[expose] public section
+public section
 
 open Filter MeasureTheory Set
 open scoped InnerProductSpace Topology
@@ -194,31 +192,35 @@ lemma isDIBestApproxPair_def (s₀ sf v₀ vf a : ℝ)
     IsDIBestApproxPair s₀ sf v₀ vf a p =
       (p.1 ∈ diDynamicsSet s₀ sf v₀ vf ∧ p.2 ∈ diBoxSet a ∧
         ∀ wA ∈ diDynamicsSet s₀ sf v₀ vf, ∀ wB ∈ diBoxSet a,
-          (1 / 2 : ℝ) * ‖p.1 - p.2‖ ^ 2 ≤ (1 / 2 : ℝ) * ‖wA - wB‖ ^ 2) := rfl
+          (1 / 2 : ℝ) * ‖p.1 - p.2‖ ^ 2 ≤ (1 / 2 : ℝ) * ‖wA - wB‖ ^ 2) := by
+  unfold IsDIBestApproxPair; rfl
 
 /-- Equivalence unfolding of `IsDIBestApproxPair`. -/
-@[simp, grind =]
+@[grind =]
 lemma isDIBestApproxPair_iff {s₀ sf v₀ vf a : ℝ}
     {p : Lp ℝ 2 (volume.restrict (Icc (0 : ℝ) 1)) ×
       Lp ℝ 2 (volume.restrict (Icc (0 : ℝ) 1))} :
     IsDIBestApproxPair s₀ sf v₀ vf a p ↔
       p.1 ∈ diDynamicsSet s₀ sf v₀ vf ∧ p.2 ∈ diBoxSet a ∧
         ∀ wA ∈ diDynamicsSet s₀ sf v₀ vf, ∀ wB ∈ diBoxSet a,
-          (1 / 2 : ℝ) * ‖p.1 - p.2‖ ^ 2 ≤ (1 / 2 : ℝ) * ‖wA - wB‖ ^ 2 := Iff.rfl
+          (1 / 2 : ℝ) * ‖p.1 - p.2‖ ^ 2 ≤ (1 / 2 : ℝ) * ‖wA - wB‖ ^ 2 := by
+  unfold IsDIBestApproxPair; rfl
 
 /-- Left endpoint `L₀ = 6 (sf - s₀) - 4 v₀ - 2 vf` of the unconstrained affine control. -/
 def diUncLeft (s₀ sf v₀ vf : ℝ) : ℝ := 6 * (sf - s₀) - 4 * v₀ - 2 * vf
 
 /-- Definitional unfolding of `diUncLeft`. -/
 lemma diUncLeft_def (s₀ sf v₀ vf : ℝ) :
-    diUncLeft s₀ sf v₀ vf = 6 * (sf - s₀) - 4 * v₀ - 2 * vf := rfl
+    diUncLeft s₀ sf v₀ vf = 6 * (sf - s₀) - 4 * v₀ - 2 * vf := by
+  unfold diUncLeft; rfl
 
 /-- Right endpoint `L₁ = 2 v₀ + 4 vf - 6 (sf - s₀)` of the unconstrained affine control. -/
 def diUncRight (s₀ sf v₀ vf : ℝ) : ℝ := 2 * v₀ + 4 * vf - 6 * (sf - s₀)
 
 /-- Definitional unfolding of `diUncRight`. -/
 lemma diUncRight_def (s₀ sf v₀ vf : ℝ) :
-    diUncRight s₀ sf v₀ vf = 2 * v₀ + 4 * vf - 6 * (sf - s₀) := rfl
+    diUncRight s₀ sf v₀ vf = 2 * v₀ + 4 * vf - 6 * (sf - s₀) := by
+  unfold diUncRight; rfl
 
 /-- Switching equation system (eqs. (20)–(21)) for `(ts, c₁)` with `r = -Real.sign c₁ * a`. -/
 noncomputable def IsDISwitchingSol (s₀ sf v₀ vf a ts c₁ : ℝ) : Prop :=
@@ -235,17 +237,19 @@ lemma isDISwitchingSol_def (s₀ sf v₀ vf a ts c₁ : ℝ) :
         let r := -Real.sign c₁ * a
         (2 * r - c₁) * ts + (1 / 2 : ℝ) * c₁ - vf + v₀ - r = 0 ∧
           (r - c₁) * ts ^ 2 + (v₀ - vf + c₁ - r) * ts - (1 / 3 : ℝ) * c₁ +
-            (1 / 2 : ℝ) * r + vf + s₀ - sf = 0) := rfl
+            (1 / 2 : ℝ) * r + vf + s₀ - sf = 0) := by
+  unfold IsDISwitchingSol; rfl
 
 /-- Equivalence unfolding of `IsDISwitchingSol`. -/
-@[simp, grind =]
+@[grind =]
 lemma isDISwitchingSol_iff {s₀ sf v₀ vf a ts c₁ : ℝ} :
     IsDISwitchingSol s₀ sf v₀ vf a ts c₁ ↔
       c₁ ≠ 0 ∧
         let r := -Real.sign c₁ * a
         (2 * r - c₁) * ts + (1 / 2 : ℝ) * c₁ - vf + v₀ - r = 0 ∧
           (r - c₁) * ts ^ 2 + (v₀ - vf + c₁ - r) * ts - (1 / 3 : ℝ) * c₁ +
-            (1 / 2 : ℝ) * r + vf + s₀ - sf = 0 := Iff.rfl
+            (1 / 2 : ℝ) * r + vf + s₀ - sf = 0 := by
+  unfold IsDISwitchingSol; rfl
 
 /-- Equivalent polynomial elimination form of `IsDISwitchingSol` in terms of `L₀` and `L₁`. -/
 lemma isDISwitchingSol_iff_g (s₀ sf v₀ vf a ts c₁ : ℝ) :
@@ -317,7 +321,8 @@ private lemma isDIBestApproxPair_of_affine_gap {s₀ sf v₀ vf a : ℝ}
     have hA0 := inner_affine_sub_eq_zero_of_mem_diDynamicsSet'' huA hwA hgap
     have hB0 : ⟪uA - uB, wB - uB⟫_ℝ ≤ 0 := by
       rw [L2.inner_def]; refine integral_nonpos_of_ae ?_
-      filter_upwards [hgap, hbb, hwB, Lp.coeFn_sub wB uB] with t htgap htbb hwt hsub
+      filter_upwards [hgap, hbb, mem_diBoxSet_iff.mp hwB, Lp.coeFn_sub wB uB] with
+        t htgap htbb hwt hsub
       rw [RCLike.inner_apply, conj_trivial, htgap, hsub, Pi.sub_apply, htbb, Pi.zero_apply]
       have hnn := diBangBangGap_mul_sub_nonneg (a := a) (c₁ := c₁) (c₂ := c₂) (t := t) hwt
       linarith
@@ -362,7 +367,8 @@ private lemma isDIBestApproxPair_of_affine_gap {s₀ sf v₀ vf a : ℝ}
     rwa [hdiff_gap] at hvi
   have hprod_nonneg : ∀ᵐ t ∂volume.restrict (Icc (0 : ℝ) 1),
       0 ≤ (c₁ * t + c₂) * (uB t - wB t) := by
-    filter_upwards [hbb, hwB] with t htbb hwt; rw [htbb]; exact diBangBangGap_mul_sub_nonneg hwt
+    filter_upwards [hbb, mem_diBoxSet_iff.mp hwB] with t htbb hwt
+    rw [htbb]; exact diBangBangGap_mul_sub_nonneg hwt
   have hprod_ae0 : (fun t ↦ (c₁ * t + c₂) * (uB t - wB t)) =ᵐ[
       volume.restrict (Icc (0 : ℝ) 1)] 0 := by
     have hint_int : Integrable (fun t ↦ (c₁ * t + c₂) * (uB t - wB t))
@@ -853,7 +859,7 @@ theorem existsUnique_isDIBestApproxPair {s₀ sf v₀ vf a : ℝ} (ha : 0 < a)
         · exact (diBestApprox_case_ai_const_lower hd hv ha hac h2).1
         · exact (diBestApprox_case_ai_switch hd hv ha hac h1 h2).2.1
 
-/-- **Theorem 2 (`\label{DI_infeas_control}`)**: Complete analytical classification of the
+/-- **Theorem 2**: Complete analytical classification of the
 unique best-approximation control pair `(u_A^*, u_B^*)` for Problem `(PDI)` whenever
 `0 < a < diCritBound s₀ sf v₀ vf`. -/
 theorem diBestApprox_infeasible {s₀ sf v₀ vf a : ℝ} (ha : 0 < a)

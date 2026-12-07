@@ -55,8 +55,7 @@ from `arXiv:2603.17058v1` under standard Lean axioms:
 
 ## Source correspondence
 
-Anchored to `root.tex` (`arXiv:2603.17058v1`, Section VI):
-`\label{sec:example}`, and `\label{eq:ex_eps}` (`root.tex:1255–1369`).
+Anchored to `root.tex` (`arXiv:2603.17058v1`, Section VI, `root.tex:1255–1369`).
 
 ## Formalization Notes
 

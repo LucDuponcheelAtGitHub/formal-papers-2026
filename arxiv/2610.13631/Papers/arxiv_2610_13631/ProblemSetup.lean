@@ -59,15 +59,14 @@ Distributionally Robust Federated Multiclass Classification"*):
 
 ## Source correspondence
 
-- `main.tex`, Section `\label{sec:prelim}` (`arXiv:2610.13631v1`,
-  lines 118–193).
+- `main.tex`, Section 2 (`arXiv:2610.13631v1`, lines 118–193).
 
 ## Formalization Notes
 
 None.
 -/
 
-@[expose] public section
+public section
 
 open MeasureTheory Set
 open scoped ENNReal NNReal Matrix Matrix.Norms.Frobenius RealInnerProductSpace
@@ -80,6 +79,7 @@ section Frobenius
 
 /-- Linear isometric equivalence identifying `EuclideanSpace ℝ (Fin K × Fin P)` with
 `Matrix (Fin K) (Fin P) ℝ` equipped with the Frobenius norm. -/
+@[expose]
 noncomputable def matrixFrobeniusEquiv (K P : ℕ) :
     EuclideanSpace ℝ (Fin K × Fin P) ≃ₗᵢ[ℝ] Matrix (Fin K) (Fin P) ℝ where
   toFun v := Matrix.of fun i j ↦ v (i, j)
@@ -146,6 +146,7 @@ end Frobenius
 section LabelsAndLoss
 
 /-- Standard one-hot label vector `v_{(k)} ∈ ℝ^K` for class `k : Fin K`. -/
+@[expose]
 def oneHotLabel {K : ℕ} (k : Fin K) : EuclideanSpace ℝ (Fin K) :=
   WithLp.toLp 2 (Pi.single k (1 : ℝ))
 
@@ -163,6 +164,7 @@ theorem oneHotLabel_injective {K : ℕ} : Function.Injective (@oneHotLabel K) :=
 
 /-- Set of one-hot encoded class label vectors
 `𝒴 = { y ∈ ℝ^K : ∑ k, y_k = 1 ∧ ∀ k, y_k ∈ {0, 1} }` from Section 2.1. -/
+@[expose]
 def oneHotLabelSet (K : ℕ) : Set (EuclideanSpace ℝ (Fin K)) :=
   {y | (∑ k : Fin K, y k = 1) ∧ ∀ k : Fin K, y k = 0 ∨ y k = 1}
 
@@ -256,6 +258,7 @@ theorem norm_oneHotLabel_sub_le {K : ℕ} {y₁ y₂ : EuclideanSpace ℝ (Fin K
 
 /-- Crammer–Singer multiclass classification loss (Section 2.1):
 `ℓ_CS(M; x, y) := max_{k ∈ [K]} { v_{(k)}ᵀ (M x - y) + 1 } - yᵀ M x`. -/
+@[expose]
 def crammerSingerLoss {K P : ℕ} [NeZero K] (M : Matrix (Fin K) (Fin P) ℝ) (x : Fin P → ℝ)
     (y : EuclideanSpace ℝ (Fin K)) : ℝ :=
   Finset.univ.sup' Finset.univ_nonempty
@@ -355,6 +358,7 @@ section WassersteinSetup
 
 /-- Separable feature–label transportation metric `d((x, y), (x', y')) := ‖x - x'‖ + κ 1_{y ≠ y'}`
 (Section 2.2, equation (3)). -/
+@[expose]
 noncomputable def separableTransportCost {E : Type*} [NormedAddCommGroup E] {K : ℕ} (κ : ℝ)
     (ξ ξ' : E × EuclideanSpace ℝ (Fin K)) : ℝ :=
   ‖ξ.1 - ξ'.1‖ + if ξ.2 = ξ'.2 then 0 else κ
@@ -404,6 +408,7 @@ theorem separableTransportCost_triangle {E : Type*} [NormedAddCommGroup E] {K : 
   linarith
 
 /-- Extended nonnegative separable transportation cost `ENNReal.ofReal (d(ξ, ξ'))`. -/
+@[expose]
 noncomputable def separableTransportCostENNReal {E : Type*} [NormedAddCommGroup E] {K : ℕ}
     (κ : ℝ) (z : (E × EuclideanSpace ℝ (Fin K)) × (E × EuclideanSpace ℝ (Fin K))) : ℝ≥0∞ :=
   ENNReal.ofReal (separableTransportCost κ z.1 z.2)
@@ -421,6 +426,7 @@ theorem measurable_separableTransportCostENNReal {E : Type*} [NormedAddCommGroup
 
 /-- Type-1 Wasserstein ambiguity ball `𝒜_{r, d, 1}(Ξ)` around nominal distribution `P₀` with
 support `Ξ = E × 𝒴` and separable transportation cost `d` (Section 2.2, equation (2)). -/
+@[expose]
 noncomputable def wassersteinAmbiguitySet {E : Type*} [NormedAddCommGroup E] [MeasurableSpace E]
     {K : ℕ} (r κ : ℝ) (P₀ : Measure (E × EuclideanSpace ℝ (Fin K))) :
     Set (Measure (E × EuclideanSpace ℝ (Fin K))) :=
@@ -437,6 +443,7 @@ theorem mem_wassersteinAmbiguitySet_iff {E : Type*} [NormedAddCommGroup E] [Meas
 
 /-- Dual-norm constraint penalty `φ(M_g) := max_{i, j ∈ [K]} ‖(v_{(i)} - v_{(j)})ᵀ M_g‖_*`
 (Section 3 Proposition 1 and Section 4). -/
+@[expose]
 noncomputable def dualNormPenalty {K P : ℕ} {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
     (e : E ≃ₗ[ℝ] (Fin P → ℝ)) (M_g : Matrix (Fin K) (Fin P) ℝ) : ℝ :=
   ((Finset.univ.sup fun p : Fin K × Fin K ↦
@@ -470,6 +477,7 @@ theorem dualNormPenalty_le_iff {K P : ℕ} [NeZero K] {E : Type*} [NormedAddComm
 
 /-- Sample-wise robust Crammer–Singer loss `L_n(M_g, λ_g) := max_{y ∈ 𝒴} (ℓ_CS(M_g; x_n, y) -
 κ λ_g 1_{y ≠ y_n})` (Section 6, equation after Theorem 2). -/
+@[expose]
 noncomputable def localRobustLoss {K P : ℕ} [NeZero K] {E : Type*} [NormedAddCommGroup E]
     [NormedSpace ℝ E] (e : E ≃ₗ[ℝ] (Fin P → ℝ)) (κ : ℝ) (M_g : Matrix (Fin K) (Fin P) ℝ)
     (x_n : E) (y_n : EuclideanSpace ℝ (Fin K)) (lam_g : ℝ) : ℝ :=

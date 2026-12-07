@@ -1,8 +1,10 @@
 # Matrix Multiplication from Polynomial Packings: A Constructive Proof of $\omega \le 9/4$
 
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of every definition, observation, lemma, claim, theorem, corollary, and remark
 of Rafael Pass, *"Matrix Multiplication from Polynomial Packings: A Constructive Proof of
-$\omega \le 9/4$"* (`arXiv:2610.28627v1`), verified under standard Lean axioms (`propext`,
+$\omega \le 9/4$"* (`arXiv:2610.28627v2`), verified under standard Lean axioms (`propext`,
 `Classical.choice`, `Quot.sound`) in `namespace Papers.arxiv_2610_28627` across the modules under
 `Papers/arxiv_2610_28627/`.
 
@@ -12,7 +14,7 @@ $\omega \le 9/4$"* (`arXiv:2610.28627v1`), verified under standard Lean axioms (
 - **Author(s)**: Rafael Pass
 - **Date**: October 30, 2026 (`MM-rewritten-updated.tex`)
 - **Copyright**: Copyright © 2026 Rafael Pass (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2610.28627 (`arXiv:2610.28627v1`)
+- **Source**: https://arxiv.org/abs/2610.28627 (`arXiv:2610.28627v2`)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` are an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
@@ -105,7 +107,7 @@ packing definitions (`HasExactPP`, `HasModEpsPP`, `HasExactSLPP`, `HasModEpsSLPP
 ## Formalization Notes
 
 Every compiled definition, observation, lemma, claim, theorem, corollary, and remark in
-`MM-rewritten-updated.tex` (`arXiv:2610.28627v1`) is formalized inline under standard Lean axioms
+`MM-rewritten-updated.tex` (`arXiv:2610.28627v2`) is formalized inline under standard Lean axioms
 (`propext`, `Classical.choice`, `Quot.sound`) without relying on source-specific upstream theorems:
 
 - **Inline Section 3 constructions**: Theorem 3.1 (`primal_isSLDegen`, `primal_packing`) and

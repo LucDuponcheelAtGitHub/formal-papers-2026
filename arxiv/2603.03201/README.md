@@ -1,10 +1,12 @@
 # A Dynamical Theory of Sequential Retrieval in Input-Driven Hopfield Networks
 
-Lean 4 formalization of the mathematical theory in **arXiv:2603.03201v1** (*A Dynamical Theory of Sequential Retrieval in Input-Driven Hopfield Networks*, by Simone Betteti, Giacomo Baggio, and Sandro Zampieri).
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
+Lean 4 formalization of the mathematical theory in **arXiv:2603.03201v2** (*A Dynamical Theory of Sequential Retrieval in Input-Driven Hopfield Networks*, by Simone Betteti, Giacomo Baggio, and Sandro Zampieri).
 
 ## Formalization Notes
 
-The following minor typographical discrepancies appear in the compiled LaTeX source (`A_dynamical_theory_of_sequential_retrieval_in_input-driven_Hopfield_networks.tex`, `arXiv:2603.03201v1`). Each item is documented below alongside its formal counterexample in `Papers/arxiv_2603_03201/SequentialTransitions.lean`:
+The following minor typographical discrepancies appear in the compiled LaTeX source (`A_dynamical_theory_of_sequential_retrieval_in_input-driven_Hopfield_networks.tex`, `arXiv:2603.03201v2`). Each item is documented below alongside its formal counterexample in `Papers/arxiv_2603_03201/SequentialTransitions.lean`:
 
 1. **Cyclic shift reasoning matrix index notation (Section 3, line 255)**
    - **Compiled statement**: Defines the circulant reasoning matrix entrywise by $A_{\nu\mu} = \delta_{\nu+1,\nu}$.
@@ -31,14 +33,14 @@ The following minor typographical discrepancies appear in the compiled LaTeX sou
 - **Title**: *A Dynamical Theory of Sequential Retrieval in Input-Driven Hopfield Networks*
 - **Author(s)**: Simone Betteti, Giacomo Baggio, Sandro Zampieri
 - **Copyright**: Copyright © 2026 Simone Betteti, Giacomo Baggio, Sandro Zampieri (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2603.03201 (`arXiv:2603.03201v1`); arXiv cs.NE (2026)
+- **Source**: https://arxiv.org/abs/2603.03201 (`arXiv:2603.03201v2`); arXiv cs.NE (2026)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` is an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
 
 ## Scope
 
-- All definitions, constructions, intermediate lemmas, and main results of `arXiv:2603.03201v1` (`A_dynamical_theory_of_sequential_retrieval_in_input-driven_Hopfield_networks.tex`) are formalized in Lean 4 inside `namespace Papers.arxiv_2603_03201` and verified strictly under **standard Lean axioms** (`propext`, `Classical.choice`, `Quot.sound`) with zero `sorry`s and zero additional axioms.
+- All definitions, constructions, intermediate lemmas, and main results of `arXiv:2603.03201v2` (`A_dynamical_theory_of_sequential_retrieval_in_input-driven_Hopfield_networks.tex`) are formalized in Lean 4 inside `namespace Papers.arxiv_2603_03201` and verified strictly under **standard Lean axioms** (`propext`, `Classical.choice`, `Quot.sound`) with zero `sorry`s and zero additional axioms.
 - Numerical simulation plots in Figures 2B–E and 3C–D are not simulated numerically, while the exact analytical parameter regimes illustrated in those figures (`κ = 3`, `κ = 4`, and `κ = 5`) and concrete orthogonal bipolar memory realizations (`walsh4`, `walsh2`) are proved formally.
 - Four minor typographical discrepancies in the compiled preprint text are recorded with formal counterexamples in `## Formalization Notes`.
 

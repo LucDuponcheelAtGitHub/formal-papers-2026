@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Anton Tselishchev, "A new example of
    crystalline-type measure with unit masses and an application to tiling of the real line by
-   translates of a function", arXiv:2608.09354v5, https://arxiv.org/abs/2608.09354. Original paper
+   translates of a function", arXiv:2608.09354v1, https://arxiv.org/abs/2608.09354. Original paper
    copyright (c) 2026 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -30,7 +30,7 @@ import Mathlib.Tactic.Ring
 
 Principal parts of `F(z) / Φ(z)` at the triple pole `z = 0` and simple poles `k / ω_j` (`k ≠ 0`),
 elementary rectangular boundary integrals of principal parts, and local holomorphic factorizations
-via divided differences (`dslope`) for `arXiv:2608.09354v5`.
+via divided differences (`dslope`) for `arXiv:2608.09354v1`.
 
 ## Main declarations
 
@@ -46,7 +46,7 @@ via divided differences (`dslope`) for `arXiv:2608.09354v5`.
 
 ## Source correspondence
 
-From `cryst_and_tiling_v5.tex` (`arXiv:2608.09354v5`):
+From `cryst_and_tiling_v5.tex` (`arXiv:2608.09354v1`):
 * Section 2.2.2 (lines 453–496): principal parts at `0` and `k / ω_j` (`k ≠ 0`) and local
   holomorphic extensions across poles.
 -/

@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Ioannis Kakatelis, "An upper bound on the
-   proper hat guessing number of graphs", arXiv:2610.04124v1, https://arxiv.org/abs/2610.04124.
+   proper hat guessing number of graphs", arXiv:2610.04124v2, https://arxiv.org/abs/2610.04124.
    Original paper copyright (c) 2026 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -18,11 +18,11 @@ import Mathlib.Tactic.FinCases
 import Mathlib.Tactic.Linarith
 
 /-!
-# Source Discrepancies and Concrete Counterexamples (`arXiv:2610.04124v1`)
+# Source Discrepancies and Concrete Counterexamples (`arXiv:2610.04124v2`)
 
 Formalizes compiling counterexamples on genuine finite `SimpleGraph` carriers satisfying the
 standing assumptions of Ioannis Kakatelis, *An upper bound on the proper hat guessing number of
-graphs* (`arXiv:2610.04124v1`, 2026-10-06), `main.tex`, documenting the
+graphs* (`arXiv:2610.04124v2`, 2026-10-06), `main.tex`, documenting the
 exact hypotheses required in `Papers.arxiv_2610_04124.AuxiliaryGraph` and
 `Papers.arxiv_2610_04124.MainBound`:
 

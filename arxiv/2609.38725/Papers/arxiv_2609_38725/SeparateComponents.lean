@@ -2,7 +2,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Adeel Mahmood, "Joint Source-Channel Coding
    of Gaussian Sources over Block Erasure Channels: Nonasymptotic Bounds and Channel-Uniform
-   Normal Approximations", arXiv:2609.38725 (v1), https://arxiv.org/abs/2609.38725v1. Original
+   Normal Approximations", arXiv:2609.38725 (v2), https://arxiv.org/abs/2609.38725v2. Original
    paper copyright (c) 2026 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -23,7 +23,7 @@ import TauCeti.Probability.Distributions.NoncentralChiSquared.Gaussian
 
 Non-asymptotic ensemble-average achievability bounds, noncentral chi-squared covering identities,
 and deterministic code existence for the component spherical source codes and uniform BLEC channel
-codes of `arXiv:2609.38725v1` under standard Lean axioms:
+codes of `arXiv:2609.38725v2` under standard Lean axioms:
 
 1. **Finite-codebook spherical source coding**: minimum-index spherical encoder `ssccSourceEnc`,
    Borel measurability, exact ensemble-average excess-distortion probability `ssccSourceBound`
@@ -54,7 +54,7 @@ codes of `arXiv:2609.38725v1` under standard Lean axioms:
 
 ## Source correspondence
 
-Corresponds to `main.tex` (`arXiv:2609.38725v1`):
+Corresponds to `main.tex` (`arXiv:2609.38725v2`):
 - Section V-A & V-B, Propositions 5–6, and
 - Appendix G, source- and channel-coding component proofs.
 

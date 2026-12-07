@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Dustin G. Mixon, Tom Needham, Nathan
-   Willey, "Certifiably Correct Fréchet Means in Orbit Spaces", arXiv:2610.24191 (v1),
+   Willey, "Certifiably Correct Fréchet Means in Orbit Spaces", arXiv:2610.24191 (v2),
    https://arxiv.org/abs/2610.24191. Original paper copyright (c) 2026 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -22,7 +22,7 @@ import Mathlib.LinearAlgebra.Dimension.Finrank
 # Spectral and Semidefinite Relaxations for Cyclic Group Actions
 
 Formalization of Section 4.4 (`sec:cyclic`, `Relaxations.tex:422-527`) of Mixon, Needham, and
-Willey, *Certifiably Correct Fréchet Means in Orbit Spaces* (`arXiv:2610.24191v1`), under standard
+Willey, *Certifiably Correct Fréchet Means in Orbit Spaces* (`arXiv:2610.24191v2`), under standard
 Lean axioms:
 * Unitary diagonalization $g = U D U^*$, data slices $\mathcal{Z}_m$, `eqn:cyclic_frechet`, and
   specialization to $\{\pm I_d\}$.

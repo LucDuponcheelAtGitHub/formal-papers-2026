@@ -1,5 +1,7 @@
 # On the Closed Solution of a Problem Coupling Fluid Infiltration with a Hydration Reaction (`arXiv:2608.20189`)
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Formalization in Lean 4 (`v4.36.0`, `module` system) under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`) of Diego Guevara, Sabrina Roscani, Piotr Rybka, and Vaughan Voller, *On the closed solution of a problem coupling fluid infiltration with a hydration reaction* (`arXiv:2608.20189`).
 
 ## Formalization Notes
@@ -37,7 +39,7 @@ The notes below record four minor statement discrepancies between the compiled L
 - **Title**: *On the closed solution of a problem coupling fluid infiltration with a hydration reaction*
 - **Author(s)**: Diego Guevara, Sabrina Roscani, Piotr Rybka, and Vaughan Voller
 - **Copyright**: Copyright © 2026 Diego Guevara, Sabrina Roscani, Piotr Rybka, and Vaughan Voller (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2608.20189 (`arXiv:2608.20189`); arXiv math.AP (2026)
+- **Source**: https://arxiv.org/abs/2608.20189 (`arXiv:2608.20189v1`); arXiv math.AP (2026)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` is an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.

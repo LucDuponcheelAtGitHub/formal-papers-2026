@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Miryam Mi-Ying Huang, Chung-Wei Lee, Max
    Raffel, Er-Cheng Tang, "Attribute-based Undetectable Watermarking for Generative AI Models",
-   arXiv:2608.03174, https://arxiv.org/abs/2608.03174. Original paper copyright (c) 2026 the
+   arXiv:2608.03174v1, https://arxiv.org/abs/2608.03174. Original paper copyright (c) 2026 the
    author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided
    without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
    Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
@@ -24,7 +24,7 @@ import CslibFrontier.Tactic.PolyTime
 /-!
 # Adaptive Robustness — Step C1: Single-Challenge Adaptive CPRF Switch
 
-Formalizes Step C1 of Lemma 15 (`lemma:adaptive-robustness`, `main.tex:821`): switching the
+Formalizes Step C1 of Lemma 16 (`lemma:adaptive-robustness`, `main.tex:821`): switching the
 guessed `j`-th distinct unauthorized target attribute `x̃`'s CPRF value from `CPRF.Eval(msk, x̃)`
 (`targetGuessGame`, `G₁`) to a fresh uniform `r̃ ∈ {0, 1}^{outLen κ}` (`targetRandCPRFGame`, `G₁'`)
 is computationally indistinguishable under adaptive CPRF security

@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Daniel Parrochia, "Descartes' Circle
-   Theorem, Princess Elizabeth, and Spinors", arXiv:2609.22388 (v1),
+   Theorem, Princess Elizabeth, and Spinors", arXiv:2609.22388 (v2),
    https://arxiv.org/abs/2609.22388. Original paper copyright (c) 2026 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -22,7 +22,7 @@ import Mathlib.Tactic
 # Ford Circles, Cartan Spinors, Kocik Tangency Spinors, and Mathews--Zymaris $n$-Flowers
 
 This module formalizes Footnote 8 of Section 4 and Sections 5.2 and 5.3 of Daniel Parrochia's
-*"Descartes' Circle Theorem, Princess Elizabeth, and Spinors"* (`arXiv:2609.22388v1`) under
+*"Descartes' Circle Theorem, Princess Elizabeth, and Spinors"* (`arXiv:2609.22388v2`) under
 standard Lean axioms:
 
 1. **Ford circles and Gaussian-integer spinors** (Section 4, Footnote 8):
@@ -78,7 +78,7 @@ standard Lean axioms:
 
 ## Source correspondence
 
-- `Appolonius.tex` (`arXiv:2609.22388v1`), Section 4 Footnote 8
+- `Appolonius.tex` (`arXiv:2609.22388v2`), Section 4 Footnote 8
   (line 392), Section 5.2 (lines 494--604, `\label{fig: circle22}`, `\label{fig: circle33}`), and
   Section 5.3 (lines 605--664).
 -/

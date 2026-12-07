@@ -1,5 +1,7 @@
 # Sharp Bounds for Higher-Order Schippers Functionals Associated with Lune and Bean Domains
 
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of the complex-analytic results of `arXiv:2608.06667v2` (`FINAL.tex`, submitted 2026-09-18, updated 2026-09-21), proved under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`) on holomorphic functions over the open unit disk $\mathbb{D} = \{z \in \mathbb{C} : |z| < 1\}$ (`Metric.ball (0 : ℂ) 1`).
 
 ## Formalization Notes

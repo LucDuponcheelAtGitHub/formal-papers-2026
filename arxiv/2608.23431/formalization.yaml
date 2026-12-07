@@ -3,7 +3,7 @@ version: "v0.4"
 
 project:
   name: "Papers.arxiv-2608.23431"
-  description: "Lean 4 formalization of \"Makhlin polytopes are Demazure string polytopes\" (arxiv:2608.23431)."
+  description: "Lean 4 formalization of \"Makhlin polytopes are Demazure string polytopes\" (arXiv:2608.23431v1)."
   authors:
     - "Google DeepMind"
   license: "Apache-2.0"
@@ -19,7 +19,7 @@ sources:
     license_url: "https://creativecommons.org/licenses/by/4.0/"
     author_endorsement: "not-contacted"
     year: 2026
-    url: "https://arxiv.org/abs/2608.23431"
+    url: "https://arxiv.org/abs/2608.23431v1"
     source_category: "arxiv"
     arxiv: "2608.23431"
     arxiv_version: "v1"

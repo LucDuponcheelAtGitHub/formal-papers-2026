@@ -40,6 +40,7 @@ and the generator formulation of the Freezing system.
   `Papers.arxiv_2607_06536.hasMFDerivAt_reconstructionDiffeomorph`: constructive reconstruction
   diffeomorphism solving $\partial_t g(t, x) = \partial_x g(t, x)\mu(t, x)$ with $g(0) = 1$.
 * `Papers.arxiv_2607_06536.isFreezingSolution_reconstructionDiffeomorph`,
+  `Papers.arxiv_2607_06536.isEvolutionSolution_of_isReducedFreezingSolution_on`,
   `Papers.arxiv_2607_06536.isEvolutionSolution_of_isReducedFreezingSolution`: a-posteriori
   reconstruction lifting a reduced Freezing solution $(v, \mu)$ to a full Freezing solution
   $(v, g, \mu)$ and to an evolution solution $u(t) = a(g(t), v(t))$.
@@ -53,12 +54,13 @@ and the generator formulation of the Freezing system.
 
 ## Source correspondence
 
-* Section 2.2 & Section 3.1 (`\eqref{e37a}`–`\eqref{e37c}`, `\eqref{e31}`–`\eqref{e32}`):
-  `contMDiff_neg_timeDependentField`, `isComplete_neg_timeDependentSuspension`,
-  `reconstructionDiffeomorph`, `hasMFDerivAt_reconstructionDiffeomorph`,
-  `isFreezingSolution_reconstructionDiffeomorph`,
+* Section 2.2 & Section 3.1 (Eqs. (2.19)–(2.21), Eqs. (3.1)–(3.2),
+  `diffeoequivariance_new.tex:519-573`): `contMDiff_neg_timeDependentField`,
+  `isComplete_neg_timeDependentSuspension`, `reconstructionDiffeomorph`,
+  `hasMFDerivAt_reconstructionDiffeomorph`, `isFreezingSolution_reconstructionDiffeomorph`,
+  `isEvolutionSolution_of_isReducedFreezingSolution_on`,
   `isEvolutionSolution_of_isReducedFreezingSolution`.
-* Appendix A (`\label{sec2.3}`, `\eqref{e2a}`, `\eqref{e18}`, `\eqref{e20}`, `\eqref{e22}`):
+* Appendix A (Eqs. (2.2), (A.1)–(A.2), `diffeoequivariance_new.tex:1927-2015`):
   `hasCompactSupport_of_compactSpace`, `hasMFDerivAt_leftMul_at_one`,
   `hasDerivAt_diffeoAction_at_one`, `globalFlowDiffeomorph_realizes`,
   `isFreezingSolution_generator_form`.
@@ -251,7 +253,31 @@ theorem isFreezingSolution_reconstructionDiffeomorph
   rw [isReducedFreezingSolution_iff] at hred
   rw [isFreezingSolution_iff]
   exact ⟨hred.1, reconstructionDiffeomorph_zero μ hμ, fun t ht x ↦
-    ⟨hred.2 t ht x, hasMFDerivAt_reconstructionDiffeomorph μ hμ t x⟩⟩
+    ⟨(hred.2 t ht x).1, hasMFDerivAt_reconstructionDiffeomorph μ hμ t x, (hred.2 t ht x).2,
+      (reconstructionDiffeomorph μ hμ t).mdifferentiable (by simp) x⟩⟩
+
+/-- **A-posteriori evolution reconstruction on an equivariant domain**: on a compact boundaryless
+smooth manifold `M`, if `(v, μ)` solves the reduced Freezing PDE on an open time set `S` with
+`v t ∈ D` for all `t ∈ S`, `F` is `Diff^∞(M)`-equivariant on `D`, `v` is jointly $C^1$ on
+`S ×ˢ Set.univ`, and `μ` is jointly smooth, then
+`t ↦ diffeoAction (reconstructionDiffeomorph μ hμ t) (v t)` solves the original evolution equation
+on `S`. -/
+theorem isEvolutionSolution_of_isReducedFreezingSolution_on
+    {V : Type*} [NormedAddCommGroup V] [NormedSpace ℝ V]
+    {D : Set (M → V)} {F : (M → V) → (M → V)} (hF : IsDiffeoEquivariantOn I M ∞ V D F)
+    {v : ℝ → M → V} {μ : ℝ → (x : M) → TangentSpace I x}
+    (hμ : ContMDiff (𝓘(ℝ, ℝ).prod I) I.tangent ∞
+      (fun p : ℝ × M ↦ (⟨p.2, μ p.1 p.2⟩ : TangentBundle I M)))
+    {u₀ : M → V} {S : Set ℝ} (hS : IsOpen S)
+    (hred : IsReducedFreezingSolution I F v μ u₀ S)
+    (hv_mem : ∀ t ∈ S, v t ∈ D)
+    (hv_smooth : ContMDiffOn (𝓘(ℝ, ℝ).prod I) 𝓘(ℝ, V) 1
+      (fun p : ℝ × M ↦ v p.1 p.2) (S ×ˢ Set.univ)) :
+    IsEvolutionSolution F
+      (fun t ↦ diffeoAction (reconstructionDiffeomorph μ hμ t) (v t)) u₀ S :=
+  isEvolutionSolution_of_isFreezingSolution_on (by simp : (∞ : ℕ∞ω) ≠ 0) hF hS
+    (isFreezingSolution_reconstructionDiffeomorph hμ hred) hv_mem hv_smooth
+    (((contMDiff_reconstructionDiffeomorph μ hμ).of_le (by simp)).contMDiffOn)
 
 /-- **A-posteriori evolution reconstruction**: on a compact boundaryless smooth manifold `M`, if
 `(v, μ)` solves the reduced Freezing PDE on an open time set `S`, `F` is
@@ -269,10 +295,13 @@ theorem isEvolutionSolution_of_isReducedFreezingSolution
     (hv_smooth : ContMDiffOn (𝓘(ℝ, ℝ).prod I) 𝓘(ℝ, V) 1
       (fun p : ℝ × M ↦ v p.1 p.2) (S ×ˢ Set.univ)) :
     IsEvolutionSolution F
-      (fun t ↦ diffeoAction (reconstructionDiffeomorph μ hμ t) (v t)) u₀ S :=
-  isEvolutionSolution_of_isFreezingSolution (by simp : (∞ : ℕ∞ω) ≠ 0) hF hS
-    (isFreezingSolution_reconstructionDiffeomorph hμ hred) hv_smooth
-    (((contMDiff_reconstructionDiffeomorph μ hμ).of_le (by simp)).contMDiffOn)
+      (fun t ↦ diffeoAction (reconstructionDiffeomorph μ hμ t) (v t)) u₀ S := by
+  rw [isDiffeoEquivariant_iff] at hF
+  have hFon : IsDiffeoEquivariantOn I M ∞ V Set.univ F := by
+    rw [isDiffeoEquivariantOn_iff]
+    exact fun g u _ ↦ hF g u
+  exact isEvolutionSolution_of_isReducedFreezingSolution_on hFon hμ hS hred
+    (fun _ _ ↦ mem_univ _) hv_smooth
 
 end Reconstruction
 
@@ -415,7 +444,7 @@ theorem isFreezingSolution_generator_form {n : ℕ∞ω} (hn : n ≠ 0)
     (hη_smooth.contMDiffOn.of_le (by simp)) hη0 hη_vel hvt
   have h_left := hasMFDerivAt_leftMul_at_one hn (g t) hη0 (hη_vel x)
   rw [isFreezingSolution_iff] at hsol
-  obtain ⟨hv_eq, hg_eq⟩ := hsol.2.2 t ht x
+  obtain ⟨hv_eq, hg_eq, _, _⟩ := hsol.2.2 t ht x
   refine ⟨?_, ?_⟩
   · rw [h_act.deriv, sub_neg_eq_add]
     exact hv_eq

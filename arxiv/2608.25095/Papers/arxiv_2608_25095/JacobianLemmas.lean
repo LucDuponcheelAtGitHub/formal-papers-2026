@@ -4,7 +4,7 @@ module
    Adapted (AI-generated Lean 4 formalization) from: Hoang T. Nguyen, Shaohui Liu, Reetam Sen
    Biswas, Varsha Pendyala, Nurali Virani, Deepjyoti Deka, Priya L. Donti, "Scalable
    Self-Supervised Learning for Multiphase AC-OPF in Distribution Systems with Topology
-   Reconfiguration", arXiv:2608.25095 (v1), https://arxiv.org/abs/2608.25095v1. Original paper
+   Reconfiguration", arXiv:2608.25095 (v2), https://arxiv.org/abs/2608.25095v2. Original paper
    copyright (c) 2026 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -26,7 +26,7 @@ import Mathlib.Analysis.Normed.Ring.Units
 # Auxiliary Jacobian Lemmas and Local Fixed-Point Implicit Function Theorem
 
 Formalizes the auxiliary Jacobian bounds, chain rules, operator-product identities, and local
-implicit differentiation supporting Proposition 1 (`prop:approx_error`) of `arXiv:2608.25095v1`
+implicit differentiation supporting Proposition 1 (`prop:approx_error`) of `arXiv:2608.25095v2`
 under standard Lean axioms.
 
 ## Main declarations

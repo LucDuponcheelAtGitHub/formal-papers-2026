@@ -10,7 +10,9 @@ module
    statements and proofs translated and formalized in Lean 4; no endorsement by the original
    authors is implied. See README.md. -/
 
-public import Papers.arxiv_2606_16937.BlockPartition
+public import PaperLib.SetTheory.Descriptive.GeneralizedBaire.Invariants
+
+import Papers.arxiv_2606_16937.BlockPartition
 
 /-!
 # Block Unions, Simultaneous Complement Jumping, and Special Splitting Sets
@@ -50,18 +52,18 @@ $\kappa$-Hurewicz Problem in `arXiv:2606.16937v1`:
 
 ## Source correspondence
 
-- `HBS_v1.tex` (`arXiv:2606.16937v1`):
-  - `\label{lem:existence_of_a_function_jumping_over_a_family_kappa_times}`:
+- `HBS_v1.tex` (`arXiv:2606.16937v1`), Section 4:
+  - Lemma 4.12 (L761–853):
     `Papers.arxiv_2606_16937.blockUnion`, `Papers.arxiv_2606_16937.blockUnion_def`,
     `Papers.arxiv_2606_16937.mem_blockUnion_iff`, `Papers.arxiv_2606_16937.blockUnion_mono`,
     `Papers.arxiv_2606_16937.blockUnion_mem_largeSubsets`,
     `Papers.arxiv_2606_16937.exists_largeSubset_leFreqLarge_blockUnion` (strengthened to strict
     jumps in `Papers.arxiv_2606_16937.exists_largeSubset_not_leModSmall_blockUnion`).
-  - `\label{lem:jumping_over_arbitrary_function_by_x_and_x^c}`:
+  - Lemma 4.13 (L855–886):
     `Papers.arxiv_2606_16937.blockUnion_mem_splitSubsets`,
     `Papers.arxiv_2606_16937.exists_largeSubset_blockUnion_and_compl_leFreqLarge` (strengthened
     to strict jumps in `Papers.arxiv_2606_16937.exists_largeSubset_blockUnion_and_compl_jump`).
-  - `\label{lem:constructing_special_dominating_set}`:
+  - Lemma 4.14 (L888–907):
     `Papers.arxiv_2606_16937.exists_subset_splitSubsets_of_largeSubsets`,
     `Papers.arxiv_2606_16937.exists_splitSubset_leFreqLarge` (strengthened to strict jumps in
     `Papers.arxiv_2606_16937.exists_splitSubset_not_leModSmall`).

@@ -36,7 +36,7 @@ This module proves operator-norm parameter continuity (`continuousOn_multidimRLL
 absence of nonzero eigenvalues (`multidimRLLp_no_nonzero_eigenvalue`), injectivity
 (`multidimRLLp_injective`), and dense range (`multidimRLLp_denseRange`) for multidimensional
 Riemann–Liouville operators on $\mathrm{L}^p((a, T))$ ($1 \le p < \infty$), for *Characterizations
-of fractional operators via integral transforms* (`arXiv:2604.00714v1`).
+of fractional operators via integral transforms* (`arXiv:2604.00714v2`).
 -/
 
 @[expose] public section

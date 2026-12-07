@@ -25,7 +25,7 @@ import Mathlib.Tactic.Ring
 Formalization in Lean under standard Lean axioms of the conventional local decision-sharing
 primal-dual consensus trajectory and cumulative consensus coupling bounds from Zhaoye Pan, Haozhe
 Lei, Fan Zuo, Zilin Bian, and Tao Li, *Distributed Online Convex Optimization with Nonseparable
-Costs and Constraints* (`arXiv:2602.10452v1`), contrasting conventional local decision-sharing
+Costs and Constraints* (`arXiv:2602.10452v2`), contrasting conventional local decision-sharing
 consensus with global belief consensus:
 
 1. **Conventional local decision-sharing operators and trajectory**: the local Lagrangian update
@@ -52,7 +52,7 @@ consensus with global belief consensus:
 
 ## Source correspondence
 
-Corresponds to `main.tex` (`arXiv:2602.10452v1`):
+Corresponds to `main.tex` (`arXiv:2602.10452v2`):
 
 - Section 3.2, Proposition 1 (`\label{cor:global_belief_advantage}`, lines 331–353) and Eq.
   (`\label{eq:coupling_bound}`, lines 341–348): `conventional_consensus_coupling_bound_general`,
@@ -71,7 +71,7 @@ Corresponds to `main.tex` (`arXiv:2602.10452v1`):
 
 ## Formalization Notes
 
-In `main.tex` (`arXiv:2602.10452v1`, Appendix E, lines 814–817),
+In `main.tex` (`arXiv:2602.10452v2`, Appendix E, lines 814–817),
 substituting the per-agent update bound
 `‖d_{i,t}‖ ≤ G_f + G'_g ∑_{k=1}^m max(g_{i,t,k}(x_{i,t}), 0)` into the network consensus
 inequality `∑_t ∑_i ‖x_{i,t} - x̄_t‖ ≤ C_net ∑_t α_t ∑_i ‖d_{i,t}‖` sums the constant `G_f` over

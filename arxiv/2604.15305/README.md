@@ -1,5 +1,7 @@
 # Counterexamples to a dimension-free variant of Erdős's diameter conjecture for separated distances (`arXiv:2604.15305v2`)
 
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of Boon Suan Ho's paper proving that Erdős's conjectured $(1 + o(1)) n^2$ lower bound on the diameter of $n$-point Euclidean configurations whose pairwise distances are mutually at least $1$ apart fails when the ambient dimension grows with $n$.
 
 ## Formalization Notes

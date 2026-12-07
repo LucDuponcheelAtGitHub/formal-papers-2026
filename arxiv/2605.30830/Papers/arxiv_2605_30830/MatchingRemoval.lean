@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Yui Asai, Taiki Yamada, "Ollivier Ricci
-   curvature on graphs obtained by removing edges from complete graphs", arXiv:2605.30830 (v1),
+   curvature on graphs obtained by removing edges from complete graphs", arXiv:2605.30830 (v2),
    https://arxiv.org/abs/2605.30830. Original paper copyright (c) 2026 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -18,7 +18,7 @@ public import Papers.arxiv_2605_30830.Curvature
 # Ollivier–Ricci Curvature After Removing Matching Edges from Complete Graphs
 
 This module formalizes Definition 2.6, Lemma 4.1, Proposition 4.2, and Corollary 4.3 of Asai and
-Yamada (`arXiv:2605.30830v1`, Sections 2 and 4.1), determining the Ollivier–Ricci curvature of
+Yamada (`arXiv:2605.30830v2`, Sections 2 and 4.1), determining the Ollivier–Ricci curvature of
 graphs `K_n - {m e}` obtained by deleting an `m`-matching from a complete graph on canonical
 `SimpleGraph.IsMatchingSet`, `SimpleGraph.Subgraph.IsPerfectMatching`, `SimpleGraph.deleteEdges`,
 `SimpleGraph.commonNeighborCount`, and `SimpleGraph.ollivierRicci` carriers:
@@ -58,7 +58,7 @@ graphs `K_n - {m e}` obtained by deleting an `m`-matching from a complete graph 
 
 ## Source correspondence
 
-- `main__5_.tex` (`arXiv:2605.30830v1`, Sections 2 and 4.1):
+- `main__5_.tex` (`arXiv:2605.30830v2`, Sections 2 and 4.1):
   - Definition 2.6: `SimpleGraph.IsMatchingSet`, `SimpleGraph.Subgraph.IsPerfectMatching`.
   - Lemma 4.1:
     `commonNeighborCount_matching_unmatched_unmatched`,

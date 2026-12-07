@@ -1,7 +1,7 @@
 module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Omer Angel, Gourab Ray, Yinon Spinka, "A
-   noisy min-max game on trees", arXiv:2605.11539, https://arxiv.org/abs/2605.11539. Original
+   noisy min-max game on trees", arXiv:2605.11539v1, https://arxiv.org/abs/2605.11539. Original
    paper copyright (c) 2026 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -20,16 +20,16 @@ import Mathlib.Tactic
 # Large-Degree Asymptotics for the Limiting Game Value
 
 This module formalizes the second part of Section 4.4 and Theorem 1.5 (`thm:asymptotics`) of
-Angel, Ray, and Spinka (`arXiv:2605.11539`) under standard Lean axioms: exact probabilities for
+Angel, Ray, and Spinka (`arXiv:2605.11539v1`) under standard Lean axioms: exact probabilities for
 $|K_\infty| \in \{1, 2\}$, super-exponential tail bounds on $\Pr(|V_\infty| \ge 4)$, integrability
 of $V_\infty$, and asymptotic expansions as $d \to \infty$ for $\Pr(V_\infty = 0)$,
 $\Pr(V_\infty = -2)$, $\Pr(V_\infty = 2)$, and $\mathbb{E}[V_\infty]$.
 
 ## Main declarations
 
-* `Papers.«arxiv-2605.11539».prob_limitDefectRootComp_ncard_eq_one`,
+* `Papers.arxiv_2605_11539.prob_limitDefectRootComp_ncard_eq_one`,
   `prob_limitDefectRootComp_ncard_eq_two`: exact formulas for $\Pr(|K_\infty| \in \{1, 2\})$.
-* `Papers.«arxiv-2605.11539».prob_abs_limitGameValue_ge_four_le`,
+* `Papers.arxiv_2605_11539.prob_abs_limitGameValue_ge_four_le`,
   `prob_abs_limitGameValue_ge_four_superexp`, `integrable_limitGameValue`,
   `expectation_abs_limitGameValue_ge_four_isBigO`, `thm_asymptotics`: tail bounds, integrability,
   and Theorem 1.5 (`minmax_tree.tex`, lines 126–138 and 812–878).

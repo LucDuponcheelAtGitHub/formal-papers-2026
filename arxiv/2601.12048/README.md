@@ -1,5 +1,7 @@
 # Formalization of `arXiv:2601.12048`
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of Pooneh Afsharijoo, Pedro D. González Pérez, and Hussein Mourtada,
 *Partition identities associated with $A_r$-Surface singularities* (`arXiv:2601.12048`), isolated
 inside `namespace Papers.arxiv_2601_12048` and proved under standard Lean axioms (`propext`,
@@ -84,7 +86,7 @@ Source inspected: compiled LaTeX of `arXiv:2601.12048` (submitted 2026-01-17) in
 - **Title**: *Partition identities associated with $A_r$-Surface singularities*
 - **Author(s)**: Pooneh Afsharijoo, Pedro D. González Pérez, Hussein Mourtada
 - **Copyright**: Copyright © 2026 Pooneh Afsharijoo, Pedro D. González Pérez, Hussein Mourtada (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2601.12048 (`arXiv:2601.12048`); arXiv math.AG (2026)
+- **Source**: https://arxiv.org/abs/2601.12048 (`arXiv:2601.12048v1`); arXiv math.AG (2026)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` is an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.

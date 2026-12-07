@@ -2,7 +2,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Adeel Mahmood, "Joint Source-Channel Coding
    of Gaussian Sources over Block Erasure Channels: Nonasymptotic Bounds and Channel-Uniform
-   Normal Approximations", arXiv:2609.38725 (v1), https://arxiv.org/abs/2609.38725v1. Original
+   Normal Approximations", arXiv:2609.38725 (v2), https://arxiv.org/abs/2609.38725v2. Original
    paper copyright (c) 2026 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -23,7 +23,7 @@ import TauCeti.Probability.Distributions.Gaussian.Density
 # Non-Asymptotic Converse for GMS–BLEC Joint Source–Channel Coding
 
 Non-asymptotic converse bounds for Gaussian memoryless sources over nonstationary block erasure
-channels (GMS–BLEC) for `arXiv:2609.38725v1` under standard Lean axioms (the Kostina–Verdú
+channels (GMS–BLEC) for `arXiv:2609.38725v2` under standard Lean axioms (the Kostina–Verdú
 list-code comparison lives in `Papers.arxiv_2609_38725.ListCodeConverse`):
 
 1. **Maximal spherical-cap covering bound**: `sqrt_one_sub_div_le_capHeight`,
@@ -41,7 +41,7 @@ list-code comparison lives in `Papers.arxiv_2609_38725.ListCodeConverse`):
 
 ## Source correspondence
 
-Corresponds to `main.tex` (`arXiv:2609.38725v1`):
+Corresponds to `main.tex` (`arXiv:2609.38725v2`):
 - Section IV, Theorem 3 (`\label{eq:maximal-source-cap}`, L1266–1345), and
 - Appendix E (`\label{convo2_proof}`, L2946–3020).
 

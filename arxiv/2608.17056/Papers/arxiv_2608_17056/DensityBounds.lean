@@ -44,7 +44,7 @@ standard Lean axioms:
   universal five-dimensional packing bound $\delta(\Lambda) < 1 / 2$ yielding
   $\mathrm{traceFormMin} = 2 p^2$ and exact center density
   $\delta(\sigma(\tilde{\mathcal{M}}_p)) = 1 / (8 \sqrt{2})$ whenever $s = 5$;
-- **Concrete counterexample to un-tilde'd `\label{eq-2}`**: parameter-free instantiation on
+- **Concrete counterexample to un-tilde'd Equation (9)**: parameter-free instantiation on
   $K = \mathbb{Q}(\zeta_7 + \zeta_7^{-1}) \subseteq \mathbb{Q}(\zeta_7)$ ($p = 7, s = 3, u = 5,
   \alpha = 9$) with exact $\delta(\sigma(\mathcal{M}_7)) = 1 / 8$.
 
@@ -69,18 +69,22 @@ standard Lean axioms:
 - `Papers.arxiv_2608_17056.orderOf_five_zmod_seven`,
   `Papers.arxiv_2608_17056.counterexample_eq_two_untilded`.
 
-## Source correspondence & errata
+## Source correspondence
 
-Corresponds to Subsection 5.3 (`\label{conclusao_s1}`, general $s = 3$, $s = 5$, and $p = 3, s = 2$
-density equalities, Dirichlet family discussion, and even-$s$ bounds via `\label{eq-s-cong1}` and
-`\label{corol_indice}`) of `first-paper_versao_17_ago.tex` (`arXiv:2608.17056v1`). Concrete
-generator matrices for Examples 1–3 are formalized in `ExplicitLattices`.
+Corresponds to Subsection 5.3 (Equation (15), `first-paper_versao_17_ago.tex:354`; general
+$s = 3$, $s = 5$, and $p = 3, s = 2$ density equalities; Dirichlet family discussion; and
+even-$s$ bounds via Equation (11) at `first-paper_versao_17_ago.tex:283` and Corollary 18 at
+`first-paper_versao_17_ago.tex:347`) of `first-paper_versao_17_ago.tex` (`arXiv:2608.17056v1`).
+Concrete generator matrices for Examples 19–21 are formalized in `ExplicitLattices`.
 
-In Subsection 5.1, Equation `\label{eq-2}` writes $\delta(\sigma(\mathcal{M}_p))$ instead of
-$\delta(\sigma(\tilde{\mathcal{M}}_p))$; `counterexample_eq_two_untilded` instantiates the concrete
-maximal real subfield $\mathbb{Q}(\zeta_7 + \zeta_7^{-1}) \subseteq \mathbb{Q}(\zeta_7)$ ($p = 7,
-s = 3, u = 5, \alpha = 9 = 3^2$), proving $\delta(\sigma(\mathcal{M}_7)) = 1 / 8$, strictly below
-the $(2 \cdot 7^2)^{3/2}$ expression on $\mathcal{M}_7$.
+## Formalization Notes
+
+In Subsection 5.1, Equation (9) (`first-paper_versao_17_ago.tex:272`) writes
+$\delta(\sigma(\mathcal{M}_p))$ instead of $\delta(\sigma(\tilde{\mathcal{M}}_p))$;
+`counterexample_eq_two_untilded` instantiates the concrete maximal real subfield
+$\mathbb{Q}(\zeta_7 + \zeta_7^{-1}) \subseteq \mathbb{Q}(\zeta_7)$ ($p = 7, s = 3, u = 5,
+\alpha = 9 = 3^2$), proving $\delta(\sigma(\mathcal{M}_7)) = 1 / 8$, strictly below the
+$(2 \cdot 7^2)^{3/2}$ expression on $\mathcal{M}_7$.
 -/
 
 public section

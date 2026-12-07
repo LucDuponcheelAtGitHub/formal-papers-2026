@@ -1,5 +1,7 @@
 # Systematic Extraction of Exact Yang-Mills Solutions via Algebraic Tensor Ring Decomposition (`arXiv:2605.06379v1`)
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 ## Source & Attribution
 
 - **Title**: *Systematic Extraction of Exact Yang-Mills Solutions via Algebraic Tensor Ring Decomposition*

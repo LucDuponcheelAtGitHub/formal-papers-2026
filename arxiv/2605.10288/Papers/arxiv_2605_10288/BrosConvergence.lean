@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work): Adapted (AI-generated Lean 4 formalization) from:
    Hengrui Zhang, Boao Kong, Engao Zhang, and Kun Yuan, "BROS: Bias-Corrected Randomized
-   Subspaces for Memory-Efficient Single-Loop Bilevel Optimization", arXiv:2605.10288 (v1),
+   Subspaces for Memory-Efficient Single-Loop Bilevel Optimization", arXiv:2605.10288 (v2),
    https://arxiv.org/abs/2605.10288. Original paper copyright (c) 2026 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -22,7 +22,7 @@ the multilayer stochastic execution model `BrosExecution` (`BrosExecution.lean`)
 explicit rank-uniform projection-ratio scaling for Theorem 1, and jointly instantiates the full
 convergence and independent random-stopping bounds on the non-degenerate stochastic witness
 `witnessExecution` (`WitnessExecution.lean`) from *BROS: Bias-Corrected Randomized Subspaces for
-Memory-Efficient Single-Loop Bilevel Optimization* (`arXiv:2605.10288v1`):
+Memory-Efficient Single-Loop Bilevel Optimization* (`arXiv:2605.10288v2`):
 
 * Remark 1, Theorem 2, and
   Corollary 1 lifted directly onto `BrosExecution` via

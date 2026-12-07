@@ -1,15 +1,17 @@
 # Two-Thread Coverage MCTS for SAT and XSAT (`arXiv:2607.15834`)
 
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of the mathematical theory, algorithmic invariants, and worked constructions
 in Marcel Crasmaru's preprint *Two-Thread Coverage MCTS for SAT and XSAT* (`arXiv:2607.15834`,
-initial release `arXiv:2607.15834v1`, 2026-07-20).
+initial release `arXiv:2607.15834v2`, 2026-07-20).
 
 ## Source & Attribution
 
 - **Title**: *Two-Thread Coverage MCTS for SAT and XSAT*
 - **Author(s)**: Marcel Crasmaru
 - **Copyright**: Copyright © 2026 Marcel Crasmaru (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2607.15834 (`arXiv:2607.15834`, version `arXiv:2607.15834v1`); arXiv math.OC (2026)
+- **Source**: https://arxiv.org/abs/2607.15834 (`arXiv:2607.15834`, version `arXiv:2607.15834v2`); arXiv math.OC (2026)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` are an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.

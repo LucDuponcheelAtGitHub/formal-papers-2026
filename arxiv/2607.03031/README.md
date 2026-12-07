@@ -1,5 +1,7 @@
 # Formalization of *Quantitative rapid boundary stabilization via modal decomposition and its application to the Allen--Cahn equation* (`arXiv:2607.03031v1`)
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of every definition, intermediate lemma, proposition, theorem, and corollary in Shengquan Xiang, Yu Xiao, and Can Zhang, *"Quantitative rapid boundary stabilization via modal decomposition and its application to the Allen--Cahn equation"* (`arXiv:2607.03031v1`), verified cleanly **under standard Lean axioms** (`propext`, `Classical.choice`, `Quot.sound`), with zero `sorry`s and zero extra axioms. All project declarations live inside `namespace Papers.arxiv_2607_03031`.
 
 ## Source & Attribution

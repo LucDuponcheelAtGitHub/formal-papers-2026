@@ -56,14 +56,11 @@ Exponent Computation in Stochastic Flows* (`arXiv:2606.19681v1`):
 
 ## Source correspondence
 
-- `moment_based_eulerian_vftle.tex`, Section 3.1 Remark 3.2
-  (lines 301–303), Section 3.2 (`\label{eq:Q_definition}`, `\label{eq:Q_PDE}`,
-  `\label{eq:initial_indexed_cov}`, `\label{eq:component_2d}`, lines 307–401), Section 3.3
-  (`\label{eq:mvftle_def}`, `\label{eq:normalized_mvftle_def}`, lines 404–437), Section 3.4
-  (`\label{sec:deformation_connection}`, `\label{prop:ftle_initial_covariance}`,
-  `\label{eq:initial_covariance_recovery}`, `\label{eq:ftle_recovery_constant}`,
-  `\label{eq:deformation_integral_bounds}`, `\label{prop:diffusion_monotonicity}`,
-  lines 440–517), and Section 3.6 (lines 558–588).
+- `moment_based_eulerian_vftle.tex`, Section 3.1 Remark 3.2 (lines 301–303),
+  Section 3.2 (Eqs. (3.5), (3.6), (3.7), and (3.8), lines 307–401),
+  Section 3.3 (Eqs. (3.9) and (3.10), lines 404–437),
+  Section 3.4 (Proposition 3.6, Eqs. (3.11), (3.12), and (3.14), Proposition 3.7, lines 440–517),
+  and Section 3.6 (lines 558–588).
 -/
 
 public section
@@ -444,7 +441,7 @@ section EulerianTransportPDE
 variable {d m : ℕ}
 
 /-- Eulerian arrival-coordinate covariance field `Q(x, t) = C(t; Ψ(x, t))` defined via the
-backward Liouville label `backwardLabel u a b t₀ t x` (`\label{eq:Q_definition}`). -/
+backward Liouville label `backwardLabel u a b t₀ t x` (Eq. (3.5)). -/
 noncomputable def eulerianCovField
     (u : EuclideanSpace ℝ (Fin d) → ℝ → EuclideanSpace ℝ (Fin d))
     (B : EuclideanSpace ℝ (Fin d) → ℝ → Matrix (Fin d) (Fin m) ℝ)
@@ -512,7 +509,7 @@ theorem posSemidef_eulerianCovField
     (eulerianCovField u B a b hab t₀ C₀fn x t).PosSemidef :=
   posSemidef_charCovSol u B a b hab ht₀t (hC₀ _) _
 
-/-- Evaluation of `eulerianCovField` along the forward flow map `\label{eq:Q_definition}`:
+/-- Evaluation of `eulerianCovField` along the forward flow map (Eq. (3.5)):
 `Q(Φ_{t₀}^t(x₀), t) = C(t; x₀)`. -/
 theorem eulerianCovField_detFlow
     {u : EuclideanSpace ℝ (Fin d) → ℝ → EuclideanSpace ℝ (Fin d)}
@@ -527,7 +524,7 @@ theorem eulerianCovField_detFlow
   rw [eulerianCovField_def, backwardLabel_def, detFlow_inv ht₀ hu_cont hu_lip ht x₀]
 
 /-- Pullback of the Eulerian covariance field to initial coordinates:
-`C_T(x₀) = Q(Φ_{t₀}^T(x₀), T)` (`\label{eq:initial_indexed_cov}`). -/
+`C_T(x₀) = Q(Φ_{t₀}^T(x₀), T)` (Eq. (3.7)). -/
 noncomputable def charCovPullback
     (Q : EuclideanSpace ℝ (Fin d) → ℝ → Matrix (Fin d) (Fin d) ℝ)
     (u : EuclideanSpace ℝ (Fin d) → ℝ → EuclideanSpace ℝ (Fin d))
@@ -588,7 +585,7 @@ theorem forwardInitialCovField_eq_charCovPullback
     forwardInitialCovField Q u a b t₀ x₀ T = charCovPullback Q u a b t₀ T x₀ := by
   rw [forwardInitialCovField_def, charCovPullback_def]
 
-/-- Classical solution predicate for the Eulerian covariance transport PDE (`\label{eq:Q_PDE}`):
+/-- Classical solution predicate for the Eulerian covariance transport PDE (Eq. (3.6)):
 `∂_t Q + (u · ∇_x) Q = (∇_x u) Q + Q (∇_x u)ᵀ + D` on `ℝᵈ × (a, b)` with `Q(x, t₀) = C₀fn x`. -/
 structure IsEulerianCovPDESolution
     (u : EuclideanSpace ℝ (Fin d) → ℝ → EuclideanSpace ℝ (Fin d))
@@ -726,8 +723,7 @@ theorem eulerianCovPDESolution_eq_charCovSol
   exact eq_charCovSol_of_isCharacteristicCovSolution ht₀ hu_cont hFu_cont hu_lip hB_cont
     hC_sol ht
 
-/-- Pullback of any `IsEulerianCovPDESolution` recovers `charCovSol`
-(`\label{eq:initial_indexed_cov}`). -/
+/-- Pullback of any `IsEulerianCovPDESolution` recovers `charCovSol` (Eq. (3.7)). -/
 theorem eulerianCovPDESolution_charCovPullback
     {u : EuclideanSpace ℝ (Fin d) → ℝ → EuclideanSpace ℝ (Fin d)}
     {B : EuclideanSpace ℝ (Fin d) → ℝ → Matrix (Fin d) (Fin m) ℝ}
@@ -745,7 +741,7 @@ theorem eulerianCovPDESolution_charCovPullback
   eulerianCovPDESolution_eq_charCovSol ht₀ hu_cont hFu_cont hu_lip hB_cont hQ x₀ hT
 
 /-- Every `IsEulerianCovPDESolution` agrees everywhere on `ℝᵈ × [a, b]` with `eulerianCovField`
-(uniqueness of classical solutions to `\eqref{eq:Q_PDE}`). -/
+(uniqueness of classical solutions to Eq. (3.6)). -/
 theorem eulerianCovPDESolution_eq_eulerianCovField
     {u : EuclideanSpace ℝ (Fin d) → ℝ → EuclideanSpace ℝ (Fin d)}
     {B : EuclideanSpace ℝ (Fin d) → ℝ → Matrix (Fin d) (Fin m) ℝ}
@@ -807,7 +803,7 @@ theorem posSemidef_of_isEulerianCovPDESolution
   exact posSemidef_eulerianCovField u B a b _ ht₀t hC₀ x
 
 /-- Two-dimensional scalar component form of the Eulerian covariance transport PDE (`d = 2`,
-`\label{eq:component_2d}`, lines 358–397). -/
+Eq. (3.8), lines 358–397). -/
 structure IsEulerianCov2DSolution
     (u : EuclideanSpace ℝ (Fin 2) → ℝ → EuclideanSpace ℝ (Fin 2))
     (B : EuclideanSpace ℝ (Fin 2) → ℝ → Matrix (Fin 2) (Fin m) ℝ)
@@ -853,8 +849,8 @@ private def singleCLM2 (i j : Fin 2) : ℝ →L[ℝ] Matrix (Fin 2) (Fin 2) ℝ 
 private lemma singleCLM2_apply (i j : Fin 2) (c : ℝ) :
     singleCLM2 i j c = Matrix.single i j c := rfl
 
-/-- **2D equivalence theorem** (Section 3.2, `\label{eq:component_2d}`): for symmetric `Q` and
-`C₀fn` on `Fin 2`, `IsEulerianCovPDESolution` is equivalent to the 3-component scalar system
+/-- **2D equivalence theorem** (Section 3.2, Eq. (3.8)): for symmetric `Q` and `C₀fn` on `Fin 2`,
+`IsEulerianCovPDESolution` is equivalent to the 3-component scalar system
 `IsEulerianCov2DSolution`. -/
 theorem isEulerianCovPDESolution_fin_two_iff
     (u : EuclideanSpace ℝ (Fin 2) → ℝ → EuclideanSpace ℝ (Fin 2))
@@ -1003,7 +999,7 @@ section MomentVFTLE
 
 variable {d : ℕ}
 
-/-- Moment-based variance FTLE `μ_0^T = |T|⁻¹ log √(λ_max(ε² C_T))` (`\label{eq:mvftle_def}`). -/
+/-- Moment-based variance FTLE `μ_0^T = |T|⁻¹ log √(λ_max(ε² C_T))` (Eq. (3.9)). -/
 noncomputable def momentVFTLE [NeZero d] (ε : ℝ) (C_T : Matrix (Fin d) (Fin d) ℝ)
     (T : ℝ) : ℝ :=
   covMatrixVFTLE ((ε ^ 2) • C_T) T
@@ -1013,8 +1009,7 @@ theorem momentVFTLE_def [NeZero d] (ε : ℝ) (C_T : Matrix (Fin d) (Fin d) ℝ)
     momentVFTLE ε C_T T = covMatrixVFTLE ((ε ^ 2) • C_T) T := by
   rw [momentVFTLE]
 
-/-- Normalized moment-based vFTLE `\hat{μ}_0^T = |T|⁻¹ log √(λ_max(C_T))`
-(`\label{eq:normalized_mvftle_def}`). -/
+/-- Normalized moment-based vFTLE `\hat{μ}_0^T = |T|⁻¹ log √(λ_max(C_T))` (Eq. (3.10)). -/
 noncomputable def normalizedMomentVFTLE [NeZero d] (C_T : Matrix (Fin d) (Fin d) ℝ)
     (T : ℝ) : ℝ :=
   covMatrixVFTLE C_T T
@@ -1112,9 +1107,9 @@ open scoped Matrix.Norms.L2Operator
 
 variable {d m : ℕ}
 
-/-- **Initial-covariance recovery** (`\label{eq:initial_covariance_recovery}`): when diffusion is
-identically zero (`B = 0`) and `C₀ = α • 1`, `charCovSol` equals `α • (F * Fᵀ)` where `F` is the
-flow deformation gradient `jacMatrix (fun x ↦ detFlow u a b t₀ x t₁) x₀`. -/
+/-- **Initial-covariance recovery** (Eq. (3.11)): when diffusion is identically zero (`B = 0`)
+and `C₀ = α • 1`, `charCovSol` equals `α • (F * Fᵀ)` where `F` is the flow deformation gradient
+`jacMatrix (fun x ↦ detFlow u a b t₀ x t₁) x₀`. -/
 theorem charCovSol_zero_diff_isotropic_init
     {u : EuclideanSpace ℝ (Fin d) → ℝ → EuclideanSpace ℝ (Fin d)}
     {a b K t₀ t₁ : ℝ} (ht₀ : t₀ ∈ Icc a b) (ht₁ : t₁ ∈ Icc a b)
@@ -1162,9 +1157,8 @@ private lemma eigenvalues₀_zero_mul_transpose_self_eq [NeZero d]
     rw [h1, hn, ← h2]
   exact ⟨hFFt, heq ▸ eigenvalues₀_cauchyGreenTensor_pos hF ⟨0, Fintype.card_pos⟩, heq⟩
 
-/-- **Recovery of deterministic FTLE from isotropic initial covariance**
-(`\label{prop:ftle_initial_covariance}`, `\label{eq:ftle_recovery_constant}`): for zero diffusion,
-`C₀ = α • 1` (`0 < α`), and `t₀, t₁ ∈ [a, b]`,
+/-- **Recovery of deterministic FTLE from isotropic initial covariance** (Proposition 3.6,
+Eq. (3.12)): for zero diffusion, `C₀ = α • 1` (`0 < α`), and `t₀, t₁ ∈ [a, b]`,
 `normalizedMomentVFTLE (charCovSol u 0 ... t₁) (t₁ - t₀) = detFTLE u ... x₀ + |t₁ - t₀|⁻¹ log √α`.
 -/
 theorem normalizedMomentVFTLE_zero_diff_isotropic_eq_detFTLE_add [NeZero d]
@@ -1255,10 +1249,10 @@ private lemma intervalIntegrable_variationalMat_mul_diff_mul_transpose
           (continuousOn_pi.mp (continuousOn_pi.mp hB_uIcc l) p))
   exact hcont_ij.intervalIntegrable
 
-/-- **Time-integrated deformation Loewner sandwich** (`\label{eq:deformation_integral_bounds}`):
-for zero initial covariance (`C₀ = 0`), `t₀ ≤ t₁`, and uniform Loewner bounds
-`dLo • 1 ≤ D(x(s), s) ≤ dHi • 1` on `[t₀, t₁]`, `charCovSol` is sandwiched between
-`dLo • ∫ s in t₀..t₁, F(t₁, s) F(t₁, s)ᵀ` and `dHi • ∫ s in t₀..t₁, F(t₁, s) F(t₁, s)ᵀ`. -/
+/-- **Time-integrated deformation Loewner sandwich** (Eq. (3.14)): for zero initial covariance
+(`C₀ = 0`), `t₀ ≤ t₁`, and uniform Loewner bounds `dLo • 1 ≤ D(x(s), s) ≤ dHi • 1` on `[t₀, t₁]`,
+`charCovSol` is sandwiched between `dLo • ∫ s in t₀..t₁, F(t₁, s) F(t₁, s)ᵀ` and
+`dHi • ∫ s in t₀..t₁, F(t₁, s) F(t₁, s)ᵀ`. -/
 theorem charCovSol_loewner_sandwich
     {u : EuclideanSpace ℝ (Fin d) → ℝ → EuclideanSpace ℝ (Fin d)}
     {B : EuclideanSpace ℝ (Fin d) → ℝ → Matrix (Fin d) (Fin m) ℝ}
@@ -1287,8 +1281,8 @@ theorem charCovSol_loewner_sandwich
       hB_cont x₀)
     hD_bounds
 
-/-- **Monotonicity with respect to diffusion (Loewner order)**
-(`\label{prop:diffusion_monotonicity}`): if `D₁(x(s), s) ≤ D₂(x(s), s)` for `s ∈ [t₀, t₁]`, then
+/-- **Monotonicity with respect to diffusion (Loewner order)** (Proposition 3.7): if
+`D₁(x(s), s) ≤ D₂(x(s), s)` for `s ∈ [t₀, t₁]`, then
 `charCovSol u B₁ ... 0 x₀ t₁ ≤ charCovSol u B₂ ... 0 x₀ t₁`. -/
 theorem charCovSol_mono_diffusion
     {u : EuclideanSpace ℝ (Fin d) → ℝ → EuclideanSpace ℝ (Fin d)}
@@ -1314,9 +1308,8 @@ theorem charCovSol_mono_diffusion
       hB₂_cont x₀)
     hD
 
-/-- **Monotonicity with respect to diffusion (largest eigenvalue)**
-(`\label{prop:diffusion_monotonicity}`): if `D₁(x(s), s) ≤ D₂(x(s), s)` for `s ∈ [t₀, t₁]`, then
-`λ_max(C₁(t₁; x₀)) ≤ λ_max(C₂(t₁; x₀))`. -/
+/-- **Monotonicity with respect to diffusion (largest eigenvalue)** (Proposition 3.7): if
+`D₁(x(s), s) ≤ D₂(x(s), s)` for `s ∈ [t₀, t₁]`, then `λ_max(C₁(t₁; x₀)) ≤ λ_max(C₂(t₁; x₀))`. -/
 theorem eigenvalues₀_zero_charCovSol_mono [NeZero d]
     {u : EuclideanSpace ℝ (Fin d) → ℝ → EuclideanSpace ℝ (Fin d)}
     {B₁ B₂ : EuclideanSpace ℝ (Fin d) → ℝ → Matrix (Fin d) (Fin m) ℝ}

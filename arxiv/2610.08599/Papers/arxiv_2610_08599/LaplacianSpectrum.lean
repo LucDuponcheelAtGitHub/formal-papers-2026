@@ -13,6 +13,7 @@ module
 public import PaperLib.Combinatorics.SpectralGraph.LaplacianRayleigh
 public import Papers.arxiv_2610_08599.DiameterAndMaster
 
+import PaperLib.Combinatorics.SimpleGraph.DistinctEigenvalues
 import PaperLib.Combinatorics.SpectralGraph.ConnectivityBounds
 import PaperLib.Combinatorics.SpectralGraph.LaplacianMoments
 import Mathlib.Algebra.Polynomial.Roots
@@ -26,14 +27,14 @@ This module formalizes Sections 3.1–3.2 of `arXiv:2610.08599`:
 
 1. **Complete join Laplacian spectrum**: exact root multiset of `(G.join H).lapMatrix ℝ` for
    nonempty finite simple graphs via De Morgan duality `((Gᶜ ⊕g Hᶜ)ᶜ ≃g G.join H)`.
-2. **Recursive Laplacian spectrum (`thm:laprecursion`)**: base case `m = 1` and recursive step
+2. **Recursive Laplacian spectrum (`Theorem 3.1`)**: base case `m = 1` and recursive step
    `k → k + 1` for `cGraph α`, together with total multiplicity, bounds `[0, n]`, and simplicity
    of the `0` eigenvalue for `m ≥ 2`.
-3. **Closed-form birth-and-propagate spectrum (`thm:closedform`) & integrality (`thm:integral`)**:
+3. **Closed-form birth-and-propagate spectrum (`Theorem 3.2`) & integrality (`Theorem 3.3`)**:
    explicit `propagatedLapEig` and `propagatedLapEigNat`, exact closed-form multiset identity,
    integrality of `L(cGraph α)` and `D^L(cGraph α)`, and the `C(4, 3, 2, 2)` computation
-   (`ex:main`).
-4. **Maximum eigenvalue & eigenvalue-free intervals (`thm:maxeig`, `thm:Lgap`, `thm:main`)**:
+   (`Example 3.4`).
+4. **Maximum eigenvalue & eigenvalue-free intervals (`Theorems 3.5–3.7`)**:
    disconnectedness of `(cGraph α)ᶜ`, exact identity `maxLapEigenvalue (cGraph α) = n`, the
    combinatorial Laplacian enclosure `[α_min, n - α_min]` and forbidden region
    `(0, α_min) ∪ (n - α_min, n)`, the distance-Laplacian enclosure
@@ -63,20 +64,20 @@ This module formalizes Sections 3.1–3.2 of `arXiv:2610.08599`:
 
 - `ArXiv.tex` (`arXiv:2610.08599`):
   - Join Laplacian formula (Section 3.1, line 135): `roots_charpoly_lapMatrix_join`.
-  - `\label{thm:laprecursion}`: `roots_charpoly_lapMatrix_cGraph_one`,
+  - Theorem 3.1 (`ArXiv.tex:141–146`): `roots_charpoly_lapMatrix_cGraph_one`,
     `roots_charpoly_lapMatrix_cGraph_succ`, `count_zero_roots_charpoly_lapMatrix_cGraph`.
-  - `\label{thm:closedform}`: `propagatedLapEig`, `propagatedLapEigNat`,
+  - Theorem 3.2 (`ArXiv.tex:150–160`): `propagatedLapEig`, `propagatedLapEigNat`,
     `roots_charpoly_lapMatrix_cGraph_eq_closedForm`,
     `roots_charpoly_lapMatrix_cGraph_eq_closedForm_nat`.
-  - `\label{thm:integral}`: `roots_charpoly_lapMatrix_cGraph_mem_nat`,
+  - Theorem 3.3 (`ArXiv.tex:166–168`): `roots_charpoly_lapMatrix_cGraph_mem_nat`,
     `roots_charpoly_distLapMatrix_cGraph_mem_nat`,
     `roots_charpoly_lapMatrix_cGraph_mem_int_nonneg`,
     `roots_charpoly_distLapMatrix_cGraph_mem_int_nonneg`.
-  - `\label{ex:main}`: `ex_4_3_2_2_lap_roots`, `ex_4_3_2_2_distLap_roots`.
-  - `\label{thm:maxeig}`: `not_connected_compl_cGraph`, `maxLapEigenvalue_cGraph`.
-  - `\label{thm:Lgap}`: `lapMatrix_eigenvalues_cGraph_mem_Icc`,
+  - Example 3.4 (`ArXiv.tex:174–184`): `ex_4_3_2_2_lap_roots`, `ex_4_3_2_2_distLap_roots`.
+  - Theorem 3.5 (`ArXiv.tex:190–192`): `not_connected_compl_cGraph`, `maxLapEigenvalue_cGraph`.
+  - Theorem 3.6 (`ArXiv.tex:198–200`): `lapMatrix_eigenvalues_cGraph_mem_Icc`,
     `lapMatrix_eigenvalues_cGraph_not_mem_Ioo`.
-  - `\label{thm:main}` and tightness example (lines 212–230):
+  - Theorem 3.7 and tightness example (lines 212–230):
     `distLapMatrix_eigenvalues_cGraph_spec`, `ex_4_3_2_2_distLap_gap_tight`.
 
 ## Formalization Notes
@@ -84,7 +85,7 @@ This module formalizes Sections 3.1–3.2 of `arXiv:2610.08599`:
 None.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2610_08599
 
@@ -284,7 +285,7 @@ section ClosedFormAndIntegrality
 
 /-- Propagated Laplacian eigenvalue `λ(b, v)` (`b = i.1 + 1`) born at step `i : Fin m` with
 birth value `v : ℝ` (`thm:closedform`). -/
-def propagatedLapEig {m : ℕ} (α : Fin m → ℕ) (i : Fin m) (v : ℝ) : ℝ :=
+@[expose] def propagatedLapEig {m : ℕ} (α : Fin m → ℕ) (i : Fin m) (v : ℝ) : ℝ :=
   let tail : ℝ := ∑ j : Fin m, if i.1 < j.1 ∧ j.1 % 2 = i.1 % 2 then (α j : ℝ) else 0
   if Even (m - (i.1 + 1)) then v + tail
   else ((∑ j : Fin m, α j : ℕ) : ℝ) - v - tail
@@ -299,7 +300,7 @@ theorem propagatedLapEig_def {m : ℕ} (α : Fin m → ℕ) (i : Fin m) (v : ℝ
 
 /-- Natural-number propagated Laplacian eigenvalue `λ(b, v)` (`b = i.1 + 1`) for integral birth
 values `v : ℕ`. -/
-def propagatedLapEigNat {m : ℕ} (α : Fin m → ℕ) (i : Fin m) (v : ℕ) : ℕ :=
+@[expose] def propagatedLapEigNat {m : ℕ} (α : Fin m → ℕ) (i : Fin m) (v : ℕ) : ℕ :=
   let tail : ℕ := ∑ j : Fin m, if i.1 < j.1 ∧ j.1 % 2 = i.1 % 2 then α j else 0
   if Even (m - (i.1 + 1)) then v + tail
   else (∑ j : Fin m, α j) - (v + tail)

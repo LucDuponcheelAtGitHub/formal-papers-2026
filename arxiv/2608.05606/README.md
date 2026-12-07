@@ -1,5 +1,7 @@
 # Analysis of a Coupled Magneto-Quasistatic--Mechanical Model of an Eddy Current Brake
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of *Analysis of a coupled magneto-quasistatic--mechanical model of an eddy
 current brake* by Anna Fischer, Kaja Krhač, Timo Reis, and Alexander A. Wierzba (`arXiv:2608.05606v1`).
 

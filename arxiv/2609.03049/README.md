@@ -1,14 +1,16 @@
 # Power Sums of Critical Points of Gap Polynomials for Symmetric and Pseudo-Symmetric Numerical Semigroups
 
-Lean 4 formalization of Pavel Grinfeld, *"Power sums of critical points of gap polynomials for symmetric and pseudo-symmetric numerical semigroups"* (`arXiv:2609.03049v1`, submitted 2026-09-04).
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
+Lean 4 formalization of Pavel Grinfeld, *"Power sums of critical points of gap polynomials for symmetric and pseudo-symmetric numerical semigroups"* (`arXiv:2609.03049v2`, submitted 2026-09-04).
 
 ## Formalization Notes
 
-Source audited: Pavel Grinfeld, *"Power sums of critical points of gap polynomials for symmetric and pseudo-symmetric numerical semigroups"*, `arXiv:2609.03049v1` (submitted 2026-09-04; `PowerSumsOfCriticalPoints.tex`).
+Source audited: Pavel Grinfeld, *"Power sums of critical points of gap polynomials for symmetric and pseudo-symmetric numerical semigroups"*, `arXiv:2609.03049v2` (submitted 2026-09-04; `PowerSumsOfCriticalPoints.tex`).
 
 ### 1. Nonzero Hypothesis `i ≠ 0` in the Section 3 Unnumbered Shift Lemma
 
-- **Source location**: Section 3, unnumbered Lemma (`PowerSumsOfCriticalPoints.tex`, lines 154–156 of `arXiv:2609.03049v1`).
+- **Source location**: Section 3, unnumbered Lemma (`PowerSumsOfCriticalPoints.tex`, lines 154–156 of `arXiv:2609.03049v2`).
 - **Source statement**: *"Lemma. For a pseudo-symmetric semigroup $S$, if $i \in S$ then $F/2 + i \in S$."*
 - **Discussion**: In Section 1 (lines 42–46), a numerical semigroup $S$ is defined to contain $0$, while for any numerical semigroup with an even Frobenius number $F$, $F/2$ is a gap ($F/2 \notin S$, lines 68–69 and 156). Taking $i = 0 \in S$ therefore gives $F/2 + 0 = F/2 \notin S$ for every pseudo-symmetric numerical semigroup $S$. In the proof on line 156, the step *"suppose, on the contrary, that $F/2 + i \in G$. Then, by symmetry, $F - (F/2 + i) = F/2 - i \in S$"* applies the pseudo-symmetry condition ($x \in G \implies F - x \in S$ for $x \neq F/2$, lines 70–72) to $x = F/2 + i$, which requires $F/2 + i \neq F/2$, i.e., $i \neq 0$.
 - **Lean counterexample and general sharpness**:
@@ -21,14 +23,14 @@ Source audited: Pavel Grinfeld, *"Power sums of critical points of gap polynomia
 - **Title**: *Power sums of critical points of gap polynomials for symmetric and pseudo-symmetric numerical semigroups*
 - **Author(s)**: Pavel Grinfeld (Drexel University)
 - **Copyright**: Dedicated to the public domain under CC0 1.0 Universal (CC0 1.0) Public Domain Dedication.
-- **Source**: https://arxiv.org/abs/2609.03049 (`arXiv:2609.03049v1`); arXiv math.AC (2026)
+- **Source**: https://arxiv.org/abs/2609.03049 (`arXiv:2609.03049v2`); arXiv math.AC (2026)
 - **Source Paper License**: CC0 1.0 Universal (CC0 1.0) Public Domain Dedication (https://creativecommons.org/publicdomain/zero/1.0/, legal code: https://creativecommons.org/publicdomain/zero/1.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 4(b) of CC0 1.0; see https://creativecommons.org/publicdomain/zero/1.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` are an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
 
 ## Scope
 
-Every mathematical definition, lemma, theorem, remark, corollary, and concrete example in `PowerSumsOfCriticalPoints.tex` (`arXiv:2609.03049v1`) is formalized inside `namespace Papers.arxiv_2609_03049` **under standard Lean axioms** (`propext`, `Classical.choice`, `Quot.sound`), with no imported megatheorems and no conditional or conjecture hypotheses.
+Every mathematical definition, lemma, theorem, remark, corollary, and concrete example in `PowerSumsOfCriticalPoints.tex` (`arXiv:2609.03049v2`) is formalized inside `namespace Papers.arxiv_2609_03049` **under standard Lean axioms** (`propext`, `Classical.choice`, `Quot.sound`), with no imported megatheorems and no conditional or conjecture hypotheses.
 
 Results over characteristic-zero fields are provided in two complementary forms:
 

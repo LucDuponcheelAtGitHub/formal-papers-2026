@@ -1,5 +1,7 @@
 # Formalization of `arXiv:2607.00231v1`
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Formalization in Lean 4 of Roozbeh Gharakhloo and Nicholas S. Witte, *"The $2j-k$ and $j-2k$
 Bi-orthogonal Polynomials on the Unit Circle: Further Properties and Riemann-Hilbert
 Characterizations"*, `arXiv:2607.00231v1` (`GW2.tex`).
@@ -107,12 +109,18 @@ All results in this formalization are proved in Lean 4 (`v4.36.0`) under **stand
 axioms** (`propext`, `Classical.choice`, `Quot.sound`), with no `sorry`, no custom axioms, and no
 megatheorem axioms.
 
-For analytic Riemann--Hilbert results on the unit circle (`matrixY_isYRHPSolution`,
-`matrixY_converse_of_isYRHPSolution`, `matrixX_isXRHPSolution`, `x_converse`,
-`rhp_four_term_recurrence`), the weight $w : \mathbb{C} \to \mathbb{C}$ is explicitly assumed to
-satisfy an $\alpha$-Hölder bound on $\mathbb{T} = \{z \in \mathbb{C} : |z| = 1\}$ with
+For analytic Riemann--Hilbert and Cauchy-jump results on the unit circle (`matrixY_isYRHPSolution`,
+`matrixY_converse_of_isYRHPSolution`, `large_z_gives_P_orthogonality`, `matrixX_isXRHPSolution`,
+`x_converse`, `xConverse_detE_ne_zero`, `xConverse_genericWeightDet_ne_zero`,
+`xConverse_isUnit_matrixB_det`, `xConverse_matrixB_mul_eq_matrixPhi`, `xConverse_eq_matrixX`,
+`large_z_gives_S_orthogonality`, `matrixY_succ_eq_matrixPsiPoly_mul`,
+`matrixXi_succ_eq_mul_matrixPsiPoly`, `rhp_four_term_recurrence`, `rhp_aux_equation`, and
+`polyP_pure_recurrence_even_of_rhp`), the weight $w : \mathbb{C} \to \mathbb{C}$ is explicitly
+assumed to satisfy an $\alpha$-Hölder bound on $\mathbb{T} = \{z \in \mathbb{C} : |z| = 1\}$ with
 $\alpha \in (0, 1)$, matching the standard Plemelj--Sokhotskii / Cauchy-transform setting on the
-unit circle.
+unit circle. In `IsYRHPSolutionCore`, `IsYRHPSolution`, `IsXRHPSolutionCore`, `IsXRHPSolution`,
+and the Riemann--Hilbert Theorems 3--6 and Section 8 theorems, the degree parameter $m : \mathbb{N}$
+is guarded by `1 ≤ m` so that $2m - 1$ and $2m - 2$ are genuine nonnegative polynomial degrees.
 
 Two statement discrepancies discovered in `arXiv:2607.00231v1` are documented with explicit
 counterexamples and sharp amended formulations in `## Formalization Notes`:

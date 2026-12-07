@@ -1,5 +1,7 @@
 # Pointwise Function Spaces over Compacta Are Not Weak Banach Spaces (`arXiv:2608.17549`)
 
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of *Pointwise function spaces over compacta are not weak Banach spaces* by
 Tomasz Kania and Jerzy Kąkol (`arXiv:2608.17549`), proved under standard Lean axioms (`propext`,
 `Classical.choice`, `Quot.sound`) with no external axioms or conditional hypotheses.
@@ -7,7 +9,7 @@ Tomasz Kania and Jerzy Kąkol (`arXiv:2608.17549`), proved under standard Lean a
 ## Formalization Notes
 
 - **Authors**: Tomasz Kania, Jerzy Kąkol
-- **Source**: `arXiv:2608.17549` (https://arxiv.org/abs/2608.17549)
+- **Source**: `arXiv:2608.17549v2` (https://arxiv.org/abs/2608.17549)
 
 None.
 

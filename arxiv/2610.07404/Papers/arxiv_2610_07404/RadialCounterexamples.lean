@@ -45,30 +45,24 @@ Projection Tests, Counterexamples and Gaussian Mixtures* (`arXiv:2610.07404`), b
 * `Papers.«arxiv-2610.07404».twoPointRadiusLaw01`,
   `Papers.«arxiv-2610.07404».twoPointRadiusLawAB`: two-point radius distributions.
 * `Papers.«arxiv-2610.07404».radialCxThreshold`,
-  `Papers.«arxiv-2610.07404».radial_cx_threshold_iff`: Proposition 5
-  (`\label{prop:radial-threshold}`).
+  `Papers.«arxiv-2610.07404».radial_cx_threshold_iff`: Proposition 5.
 * `Papers.«arxiv-2610.07404».radialStopLossKernel`,
   `Papers.«arxiv-2610.07404».radialProjThreshold`,
-  `Papers.«arxiv-2610.07404».projected_radial_threshold_iff`: Proposition 6
-  (`\label{prop:projected-radial-threshold}`).
-* `Papers.«arxiv-2610.07404».radial_threshold_strict_gap`: Proposition 7
-  (`\label{prop:radial-strict-gap}`).
+  `Papers.«arxiv-2610.07404».projected_radial_threshold_iff`: Proposition 6.
+* `Papers.«arxiv-2610.07404».radial_threshold_strict_gap`: Proposition 7.
 * `Papers.«arxiv-2610.07404».radial_two_point_counterexample`,
   `Papers.«arxiv-2610.07404».radial_two_point_explicit_witness`,
-  `Papers.«arxiv-2610.07404».exists_radial_counterexample_in_dim`: Theorem 2 (`\label{thm:radial}`)
-  and following remark.
+  `Papers.«arxiv-2610.07404».exists_radial_counterexample_in_dim`: Theorem 2 and Remark 9.
 
 ## Source correspondence
 
-* Section 2.3.2, `\eqref{eq:direct-radial-distributions}` and Proposition 5
-  (`\label{prop:radial-threshold}`): `twoPointRadiusLaw01`, `twoPointRadiusLawAB`,
+* Section 2.3.2, Eq. (8) and Proposition 5: `twoPointRadiusLaw01`, `twoPointRadiusLawAB`,
   `radialCxThreshold`, `radialCxThreshold_bounds`, `radial_cx_threshold_iff`.
-* Section 2.3.2, Proposition 6 (`\label{prop:projected-radial-threshold}`):
+* Section 2.3.2, Proposition 6:
   `radialStopLossKernel`, `radialProjRatio`, `radialProjThreshold`,
   `radialProjThreshold_attained`, `projected_radial_threshold_iff`.
-* Section 2.3.2, Proposition 7 (`\label{prop:radial-strict-gap}`):
-  `radial_threshold_strict_gap`.
-* Section 2.3.2, Theorem 2 (`\label{thm:radial}`) and Remark:
+* Section 2.3.2, Proposition 7: `radial_threshold_strict_gap`.
+* Section 2.3.2, Theorem 2 and Remark 9:
   `radial_thresholds_chain`, `radial_two_point_counterexample`,
   `radial_two_point_explicit_witness`, `exists_radial_counterexample_in_dim`.
 -/
@@ -277,7 +271,7 @@ private lemma q_lt_one_of_lt_div {a b q : ℝ} (ha1 : a < 1) (hb : 1 < b)
   have hdiv_lt : (1 - a) / (b - a) < 1 := (div_lt_one hba).mpr (by linarith)
   exact ⟨hq0, hq1.trans hdiv_lt⟩
 
-/-- **Proposition 5 (`\label{prop:radial-threshold}`), threshold bounds**: for `0 < a < 1 < b` and
+/-- **Proposition 5, threshold bounds**: for `0 < a < 1 < b` and
 `0 < q < (1 - a) / (b - a)`, the threshold `p_cx = q * (b - a) / (1 - a)` satisfies
 `0 < p_cx < (1 - q) * a + q * b < 1`. -/
 theorem radialCxThreshold_bounds {a b q : ℝ} (ha : 0 < a) (ha1 : a < 1) (hb : 1 < b)
@@ -298,7 +292,7 @@ theorem radialCxThreshold_bounds {a b q : ℝ} (ha : 0 < a) (ha1 : a < 1) (hb : 
     nlinarith
   exact ⟨hpcx_pos, hpcx_lt_mean, hmean_lt⟩
 
-/-- **Proposition 5 (`\label{prop:radial-threshold}`)**: for `d ≥ 2`, `0 < a < 1 < b`,
+/-- **Proposition 5**: for `d ≥ 2`, `0 < a < 1 < b`,
 `0 < q < (1 - a) / (b - a)`, `p ∈ (0, 1)`, `R ~ (1 - p) δ₀ + p δ₁`, `S ~ (1 - q) δ_a + q δ_b`
 independent of `U_d ~ Unif(𝕊^{d-1})`, we have `R U_d ≲_cx S U_d ↔ p ≤ p_cx`. -/
 theorem radial_cx_threshold_iff {Ω₁ Ω₂ : Type*} [MeasurableSpace Ω₁] [MeasurableSpace Ω₂]
@@ -776,7 +770,7 @@ private lemma tendsto_radialProjRatio_nhdsLT_one {d : ℕ} (hd : 2 ≤ d)
     funext fun t ↦ by simp [radialProjRatio_apply, num, den, div_eq_mul_inv]
   rwa [hfun]
 
-/-- **Proposition 6 (`\label{prop:projected-radial-threshold}`), attainment and bounds**: for
+/-- **Proposition 6, attainment and bounds**: for
 `d ≥ 2`, `0 < a < 1 < b`, `0 < q < (1 - a) / (b - a)`, the infimum `p_proj` of `H_d` on `[0, 1)`
 is attained at some `t₀ ∈ (0, 1)`, every minimizer on `[0, 1)` lies in `(0, 1)`, and
 `0 < p_proj < (1 - q) * a + q * b < 1`. -/
@@ -915,7 +909,7 @@ private lemma integral_stopLoss_mul_abs_sphere {Ω : Type*} [MeasurableSpace Ω]
     _ = ∫ r, (∫ u, F (r, u) ∂(uniformSphereMeasure d)) ∂(P.map R) := integral_prod F hF_int
     _ = ∫ r, radialStopLossKernel d hd t r ∂(P.map R) := by simp_rw [hinner]
 
-/-- **Proposition 6 (`\label{prop:projected-radial-threshold}`)**: for `d ≥ 2`, `0 < a < 1 < b`,
+/-- **Proposition 6**: for `d ≥ 2`, `0 < a < 1 < b`,
 `0 < q < (1 - a) / (b - a)`, `p ∈ (0, 1)`, `R ~ (1 - p) δ₀ + p δ₁`, `S ~ (1 - q) δ_a + q δ_b`
 independent of `U_d ~ Unif(𝕊^{d-1})`, we have
 `R U_d ≲_{1d-proj-cx} S U_d ↔ p ≤ p_proj`. -/
@@ -1094,7 +1088,7 @@ private lemma radialStopLossKernel_strictConvexOn_Ioi {d : ℕ} (hd : 2 ≤ d)
   rw [hg_eval] at hg_pos
   simpa only [smul_eq_mul] using sub_pos.mp hg_pos
 
-/-- **Proposition 7 (`\label{prop:radial-strict-gap}`)**: for `d ≥ 2`, `0 < a < 1 < b`, and
+/-- **Proposition 7**: for `d ≥ 2`, `0 < a < 1 < b`, and
 `0 < q < (1 - a) / (b - a)`, the projected convex order threshold strictly exceeds the
 multivariate convex order threshold: `p_cx < p_proj`. -/
 theorem radial_threshold_strict_gap {d : ℕ} (hd : 2 ≤ d)
@@ -1226,7 +1220,7 @@ theorem radial_thresholds_chain {d : ℕ} (hd : 2 ≤ d)
   have h3 := radialProjThreshold_attained hd ha ha1 hb hq0 hq1
   exact ⟨h1.1, h2, h3.2.2.2.1, h3.2.2.2.2⟩
 
-/-- **Theorem 2 (`\label{thm:radial}`)**: for every `d ≥ 2`, `0 < a < 1 < b`,
+/-- **Theorem 2**: for every `d ≥ 2`, `0 < a < 1 < b`,
 `0 < q < (1 - a) / (b - a)`, and `p ∈ (p_cx, p_proj]`, independent `R ~ (1 - p) δ₀ + p δ₁`,
 `S ~ (1 - q) δ_a + q δ_b`, and `U_d ~ Unif(𝕊^{d-1})` satisfy
 `R U_d ≲_{1d-proj-cx} S U_d` while `¬ (R U_d ≲_cx S U_d)`. -/

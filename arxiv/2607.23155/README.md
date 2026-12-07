@@ -1,13 +1,15 @@
-# Eternal Vertex Cover Problem on Halin Graphs (`arXiv:2607.23155v1`)
+# Eternal Vertex Cover Problem on Halin Graphs (`arXiv:2607.23155`)
 
-Complete Lean 4 (`v4.36.0`, `module` system) formalization under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`) of Jasine Babu, Pratik Ghosal, and Cipriyano Simoes, *Eternal Vertex Cover Problem on Halin Graphs* (`arXiv:2607.23155v1`).
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
+Complete Lean 4 (`v4.36.0`, `module` system) formalization under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`) of Jasine Babu, Pratik Ghosal, and Cipriyano Simoes, *Eternal Vertex Cover Problem on Halin Graphs* (`arXiv:2607.23155`).
 
 ## Source & Attribution
 
 - **Title**: *Eternal Vertex Cover Problem on Halin Graphs*
 - **Author(s)**: Jasine Babu, Pratik Ghosal, Cipriyano Simoes
 - **Copyright**: Copyright © 2026 Jasine Babu, Pratik Ghosal, Cipriyano Simoes (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2607.23155v1 (`arXiv:2607.23155v1`)
+- **Source**: https://arxiv.org/abs/2607.23155 (`arXiv:2607.23155`)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` are an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
@@ -18,7 +20,7 @@ For a finite graph $G$, let $\mathrm{mvc}(G)$ denote the minimum vertex cover nu
 $$
 \rho(\mathcal{F}) = \sup\left\{ r \in \mathbb{R} \;\middle|\; \text{for infinitely many } G \in \mathcal{F} \text{ with } \mathrm{mvc}(G) > 0,\; \frac{\mathrm{evc}(G)}{\mathrm{mvc}(G)} \ge r \right\}.
 $$
-This package formalizes all definitions, observations, claims, lemmas, theorems, corollaries, and linear-time algorithms in Babu–Ghosal–Simoes (`arXiv:2607.23155v1`) for the family $\mathcal{H}$ of Halin graphs and its subfamily of caterpillar Halin graphs:
+This package formalizes all definitions, observations, claims, lemmas, theorems, corollaries, and linear-time algorithms in Babu–Ghosal–Simoes (`arXiv:2607.23155`) for the family $\mathcal{H}$ of Halin graphs and its subfamily of caterpillar Halin graphs:
 
 1. **General Halin bounds (Section 4)**: $\lceil n/2 \rceil \le \mathrm{mvc}(G) \le \mathrm{evc}(G) \le \lceil 3n/4 \rceil$, giving $\rho(\mathcal{H}) \le 3/2$ (tight at $K_4$ where $\mathrm{evc}(K_4) = 3 = 3n/4$), exactness $\mathrm{evc}(W) = \mathrm{mvc}(W)$ for wheel graphs, and improved $\mathrm{evc}(G) \le \frac{4}{3}\mathrm{mvc}(G)$ bounds for high-$\mathrm{mvc}$, many-leaf, and internal-degree-$\ge 4$ Halin graphs via Algorithm 1.
 2. **Asymptotic lower bound (Section 3)**: Construction of the infinite Halin family $G_r$ ($r \ge 1$) via explicit planar rotation systems, unique minimum vertex cover $\mathrm{mvc}(G_r) = 3r + 2$, block-averaging analysis, and $\mathrm{evc}(G_r) \ge 3.5 r + 1$, proving $\frac{7}{6} \le \rho(\mathcal{H}) \le \frac{3}{2}$.
@@ -90,16 +92,16 @@ All declarations live inside `namespace Papers.arxiv_2607_23155` and are re-expo
 
 ## Formalization Notes
 
-1. **Boundary condition for the root vertex $r$ in Algorithm 2 (`main.tex:884`, `clm:classes_of_same_size` at `main.tex:926-935`, `arXiv:2607.23155v1`)**:
+1. **Boundary condition for the root vertex $r$ in Algorithm 2 (`main.tex:884`, `clm:classes_of_same_size` at `main.tex:926-935`, `arXiv:2607.23155`)**:
    - In the literal pseudocode of Algorithm 2 (`main.tex:884`), the set $F$ of added spine guards excludes both endpoints $f$ and $r$ of the spine ($u \in V(P(T)) \setminus (S \cup \{f, r\})$). When $r \notin S$ and its spine child $c(r) = f$ has a cycle neighbor in $S$, excluding $r$ from $F$ leaves $r \notin P_1$, hence $c(r) \notin P_2$, so $C_2$ fails to cover the tree edge between $c(r)$ and an uncovered cycle leaf attached to $c(r)$ (which contradicts `clm:classes_of_same_size`).
    - This is certified unconditionally under standard Lean axioms in `Papers.arxiv_2607_23155.algo2Literal_not_isVertexCover_counterexample` together with the explicit 7-vertex non-wheel caterpillar Halin graph `counterexHalin` and minimum vertex cover witness `counterexMVC_spec` ($S = \{1, 2, 3, 5\}$, $\mathrm{mvc} = 4$, no three consecutive cycle vertices in $S$, yet literal $C_2 = \{0, 3, 4, 6\}$ misses the edge $1\text{--}5$).
    - **Sharp repair**: Define $F'$ (`algo2F`) to retain the multiple-cycle-neighbor rule for internal spine vertices $u \notin \{r, f\}$ while allowing $u = r$ into $F'$ whenever $r \notin S$ and $c(r)$ has a cycle neighbor $c_{t_c} \in S$. In the charging proof of Lemma `lem:size_of_c1` (`algo2_card_le_four_thirds`), because $r$ is a fan center with at least two distinct cycle leaves $c_{t_{r1}}, c_{t_{r2}}$ (both forced into $S$ when $r \notin S$), $r \in C_1 \setminus S$ is charged to $\{c(r), c_{t_{r1}}, c_{t_c}\} \subseteq S$, while $r$'s second leaf $c_{t_{r2}} \in S$ is reserved for $f$ (charged to $\{c_{t_{f1}}, c_{t_{f2}}, c_{t_{r2}}\}$ whenever $f \notin S$). These 3-element subsets of $S$ remain pairwise disjoint across all $v \in C_1 \setminus S$, so $3|C_1| \le 4|S|$ and every downstream result (`obs:f_in_c1` through `thm:main_caterpillar_bound` and the linear-time Word-RAM certification `algo2_wordRAM_correct`) hold unconditionally.
 
-2. **Proof of Theorem `thm:improvedboundalgo1`(ii) (`main.tex:682-687`, `arXiv:2607.23155v1`)**:
+2. **Proof of Theorem `thm:improvedboundalgo1`(ii) (`main.tex:682-687`, `arXiv:2607.23155`)**:
    - In the proof of Theorem `thm:improvedboundalgo1`(ii) ($l \ge 2n/3$, `main.tex:682-687`), the paper combines $k \le n - \lfloor l/2 \rfloor$ with $l \ge \lceil 2n/3 \rceil$ to write $\mathrm{evc}(G) \le 2n/3$, and then invokes $\mathrm{mvc}(G) \ge \lceil n/2 \rceil$ to conclude $\mathrm{evc}(G) \le \frac{4}{3}\mathrm{mvc}(G)$. When $n \equiv 1 \pmod{3}$ and $l = \lceil 2n/3 \rceil = (2n+1)/3$, however, $n - \lfloor l/2 \rfloor = (2n+1)/3 > 2n/3$. For odd $n \equiv 1 \pmod{6}$, $\mathrm{mvc}(G) \ge \lceil n/2 \rceil = (n+1)/2$ still suffices, whereas for even $n \equiv 4 \pmod{6}$ (e.g., $n = 4, l = 3$), $\lceil n/2 \rceil = n/2$ gives $\frac{4}{3}\lceil n/2 \rceil = 2n/3 < (2n+1)/3$.
    - Our proof of both clauses of Theorem `thm:improvedboundalgo1` (`algo1_four_thirds_of_high_mvc_or_many_leaves`) and the accompanying Corollary 1 (`algo1_four_thirds_of_internal_deg_ge_four`) closes this rounding gap cleanly for all $n$ by using the sharp Halin lower bound $2\,\mathrm{mvc}(G) \ge n + 1$ (`HalinGraph.card_add_one_le_two_mul_mvc`, proved via $2\alpha(G) \le n - 1$ in `HalinGraph.two_mul_indep_le_card_sub_one`), which gives $\mathrm{mvc}(G) \ge n/2 + 1$ for even $n \equiv 4 \pmod{6}$.
 
-3. **Block prefix and spine-split boundary conventions (`main.tex:515-520`, `main.tex:1724`, `arXiv:2607.23155v1`)**:
+3. **Block prefix and spine-split boundary conventions (`main.tex:515-520`, `main.tex:1724`, `arXiv:2607.23155`)**:
    - In Section 3 (`main.tex:515-520`), allowing a block $U_i, \ldots, U_j$ to have an empty prefix of 3-guard units ($i \le k \le j + 1$) handles the case where all units in a maximal segment carry $\ge 4$ guards, and combining `lem:four_units` with `three_units_ge_four` handles $r \in \{1, 2, 3\}$ uniformly.
    - In Claim `clm:caterpillarproof` Case 2a (`main.tex:1724`), when the attacked edge is incident to $a = r$ in $C_1$ (or $a = f$ in $C_2$), allowing the degenerate upper/lower split index $j = i = 0$ (resp. $j = i = \mathrm{farIdx}$) in `splitspinemove_C1_to_C2` and `splitspinemove_C2_to_C1` covers the boundary uniformly.
 

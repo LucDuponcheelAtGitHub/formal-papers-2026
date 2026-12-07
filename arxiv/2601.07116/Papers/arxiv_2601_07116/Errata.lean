@@ -11,49 +11,57 @@ module
    authors is implied. See README.md.
 -/
 
+import Papers.arxiv_2601_07116.LatticeEmbeddingCounterexample
 public import Papers.arxiv_2601_07116.SubvarietyLattice
 import Papers.arxiv_2601_07116.WWordCombinatorics
 public import Papers.arxiv_2601_07116.ZiminWordsB21
 
 /-!
-# Source Discrepancies in `Proposition \ref{semantics}` and Joint Non-Vacuity Witnesses
+# Source Discrepancies in Proposition 1.3 and Joint Non-Vacuity Witnesses
 
-Formalizes counterexamples to two auxiliary claims in the proof of `Proposition \ref{semantics}`
-(`GRY.tex:343-360`) of Zidong Gao, Miaomiao Ren, and Mengya Yue, *The Interval
-$[\mathsf{V}(S_7),\mathsf{V}(B_2^1)]$ of Semiring Varieties Has the Cardinality of the Continuum*
-(`arXiv:2601.07116`), together with joint non-vacuity of the main hypotheses on $B_2^1$, all
-proved unconditionally under standard Lean axioms:
+Formalizes counterexamples to the lattice-embedding claim and auxiliary proof steps in
+Proposition 1.3 (`GRY.tex:316-360`) of Zidong Gao, Miaomiao Ren, and Mengya Yue,
+*The Interval $[\mathsf{V}(S_7),\mathsf{V}(B_2^1)]$ of Semiring Varieties Has the Cardinality of
+the Continuum* (`arXiv:2601.07116`), together with joint non-vacuity of the main hypotheses on
+$B_2^1$, all proved unconditionally under standard Lean axioms:
 
-1. `semantics_varphi_not_meet_preserving`: the map
+1. `semantics_latticeEmbedding_false`: the existential lattice-embedding claim `(b) => (a)` of
+   Proposition 1.3 (`GRY.tex:316-325`) is **false**: for the countable algebraic
+   language `actLang` and variety `vN` of pointed left `NMonoid`-acts, there exists a countably
+   infinite separated family `(aN, sigmaN)` in `vN` (`exists_separated_family_V_N`), yet **no**
+   injective map `ψ : Set ℕ → Subvariety vN` preserves binary joins and binary meets
+   (`no_latticeEmbedding_V_N`).
+2. `semantics_varphi_not_meet_preserving`: the proof's specific map
    $\varphi(M) = \mathsf{V}(\{A_m \mid m \in M\})$ induced by a separated family
    $(A_i, \sigma_i)_{i \in \mathbb{N}}$ is an order embedding (`subvarietyOrderEmbeddingOfFamily`)
    and preserves arbitrary suprema (`subvarietyMapOfFamily_sSup`), **but does not preserve binary
    meets** in general (`GRY.tex:343-350`), because $\varphi(M_1 \cap M_2)$ can be strictly smaller
    than $\varphi(M_1) \wedge \varphi(M_2)$.
-2. `semantics_varphi_empty_not_mem_interval`: even when $\mathcal{W} \subseteq \mathsf{V}(A_i)$
+3. `semantics_varphi_empty_not_mem_interval`: even when $\mathcal{W} \subseteq \mathsf{V}(A_i)$
    for every $i \in I$, $\varphi(\emptyset) = \mathsf{V}(\emptyset)$ consists solely of trivial
    (one-element) algebras (`subsingleton_of_mem_classHSP_empty`), so $\varphi(\emptyset)$ does not
    belong to the interval $[\mathcal{W}, \mathcal{V}]$ whenever $\mathcal{W}$ is nontrivial
    (`GRY.tex:357-360`).
-3. `nonVacuity_S7_B21_hypotheses`: $B_2^1$ (with `B21.mulOneClass`) jointly satisfies
+4. `nonVacuity_S7_B21_hypotheses`: $B_2^1$ (with `B21.mulOneClass`) jointly satisfies
    $S_7 \in \mathsf{V}(B_2^1)$, $M_2 \in \mathsf{V}(B_2^1)$, and the isoterm property for
    $xyxztz$ and every $\mathbf{w}_n$ ($n \in \mathbb{N}+$).
 
 ## Main declarations
 
+- `semantics_latticeEmbedding_false`
 - `semantics_varphi_not_meet_preserving`
 - `semantics_varphi_empty_not_mem_interval`
 - `nonVacuity_S7_B21_hypotheses`
 
 ## Source correspondence
 
-- `GRY.tex` (`arXiv:2601.07116`): Section 1 (`\label{semantics}`,
-  `GRY.tex:343-360`) and Section 3.
+- `GRY.tex` (`arXiv:2601.07116`): Section 1 (Proposition 1.3,
+  `GRY.tex:316-360`) and Section 3.
 
 ## Formalization Notes
 
-See `README.md#formalization-notes` for the discussion of both items in
-`Proposition \ref{semantics}`.
+See `README.md#formalization-notes` for the discussion of all items in
+Proposition 1.3.
 -/
 
 public section
@@ -435,6 +443,11 @@ private lemma last_map_freeSemigroup {α β : Type*} (f : α → β) (w : FreeSe
 private lemma last_wWord'_eq_wWord (m : ℕ+) : (wWord' m).last = (wWord m).last := by
   simp [FreeSemigroup.last_def, toList_wWord', toList_wWord, wWordList'_def, wWordList_def]
 
+private lemma head_wWord'_eq_wWord (m : ℕ+) : (wWord' m).head = (wWord m).head := by
+  have h : ((wWord' m).toList).head? = ((wWord m).toList).head? := by
+    simp [toList_wWord', toList_wWord, wWordList'_def, wWordList_def]
+  exact Option.some.inj h
+
 private lemma lift_eq_of_eqOn_vars' {α S : Type*} [Semigroup S] [DecidableEq α] {f g : α → S}
     {w : FreeSemigroup α} (h : ∀ a ∈ w.vars, f a = g a) :
     FreeSemigroup.lift f w = FreeSemigroup.lift g w := by
@@ -517,7 +530,7 @@ private lemma flatWordSemiring_length_lt_of_lift_ne_zero {α : Type*} (W : Set (
     rcases hq with ⟨w, hw, hsub⟩
     exact ⟨w, hw, (aux u q ⟨w, hw, hsub⟩ hres).trans hsub.length_le⟩
 
-/-- **Counterexample to meet-preservation in `Proposition \ref{semantics}` (`GRY.tex:343-350`)**:
+/-- **Counterexample to meet-preservation in Proposition 1.3 (`GRY.tex:343-350`)**:
 there exists a countably infinite separated family $(A_i, \sigma_i)_{i \in \mathbb{N}}$ of
 semigroups such that $\varphi(\{0, 2\} \cap \{1, 2\}) < \varphi(\{0, 2\}) \wedge \varphi(\{1, 2\})$,
 witnessed by the two-element semilattice $S_2$. -/
@@ -578,7 +591,7 @@ theorem semantics_varphi_not_meet_preserving :
           rw [satisfiesEquation_bundledSemigroup_word_iff (Option Bool)]
           refine (satisfiesLift_leftZeroZero_iff _ _).mpr ⟨?_, ?_⟩
           · rw [vars_map_freeSemigroup, vars_map_freeSemigroup, wWord'_vars_eq_wWord_vars]
-          · rw [head_map_freeSemigroup, head_map_freeSemigroup]; rfl
+          · rw [head_map_freeSemigroup, head_map_freeSemigroup, head_wWord'_eq_wWord]
     | succ i =>
       cases i with
       | zero =>
@@ -776,7 +789,7 @@ private lemma bundled_mem_variety_of_emb {S T : Type} [AddIdempSemiring S] [AddI
   exact e.injective ((HomClass.realize_term e.toHom (t := eq.2.1) (v := v)).symm.trans
     ((hsat (e ∘ v)).trans (HomClass.realize_term e.toHom (t := eq.2.2) (v := v))))
 
-/-- **Counterexample to interval containment at `M = ∅` in `Proposition \ref{semantics}`
+/-- **Counterexample to interval containment at `M = ∅` in Proposition 1.3
 (`GRY.tex:357-360`)**: for `W = V(S_7)`, `V = V(B_2^1)`, and `A_n = S_7 × S(w_n)` (`n : ℕ+`),
 every `A_n` lies in `V` and satisfies `W ⊆ V(A_n)`, yet `φ(∅) = V(∅)` does not contain `W` since
 `S_7 ∈ W` has three elements while every algebra in `HSP(∅)` is subsingleton. -/
@@ -845,5 +858,72 @@ theorem nonVacuity_S7_B21_hypotheses :
     xyxztz_isIsoterm_B21, wWord_isIsoterm_B21⟩
 
 end IntervalAndNonVacuity
+
+/-! ### Refutation of the Existential Lattice-Embedding Claim in Proposition 1.3 -/
+
+section LatticeEmbeddingRefutation
+
+/-- **Refutation of `(b) => (a)` as a lattice embedding in Proposition 1.3
+(`GRY.tex:316-325`)**: there exist a countable algebraic language `L`, an equational variety `V`,
+and a countably infinite separated family `(A_i, σ_i)_{i ∈ ℕ}` in `V`, yet **no** injective map
+`ψ : Set ℕ → Subvariety L V` preserves binary joins (`Subvariety.join`) and binary meets
+(`Subvariety.meet`). -/
+theorem semantics_latticeEmbedding_false :
+    ∃ (L : Language.{0, 0}) (_ : L.IsAlgebraic) (V : Set (Bundled.{0} L.Structure))
+      (hV : IsEquationalVariety V),
+      Countable (Σ l : ℕ, L.Functions l) ∧
+      (∃ (A : ℕ → Bundled.{0} L.Structure) (σ : ℕ → L.FinEquation),
+        (∀ i, A i ∈ V) ∧ (∀ i j, SatisfiesEquation (A i) (σ j).2.1 (σ j).2.2 ↔ i ≠ j)) ∧
+      ¬ ∃ ψ : Set ℕ → Subvariety L V,
+        Function.Injective ψ ∧
+        (∀ S T : Set ℕ, ψ (S ∪ T) = (ψ S).join hV (ψ T)) ∧
+        (∀ S T : Set ℕ, ψ (S ∩ T) = (ψ S).meet (ψ T)) := by
+  refine ⟨actLang, instIsAlgebraicActLang, vN, isEquationalVariety_V_N,
+    instCountableActLangFunctions, ⟨aN, sigmaN, exists_separated_family_V_N⟩, ?_⟩
+  rintro ⟨ψ, hinj, hjoin, hmeet⟩
+  let e := Subvariety.orderIsoPaperLib actLang vN
+  let ψ' : Set ℕ → FirstOrder.Language.Subvariety vN := fun S ↦ e (ψ S)
+  let L := FirstOrder.Language.Subvariety.completeLattice isEquationalVariety_V_N
+  have hle_iff : ∀ {U₁ U₂ : FirstOrder.Language.Subvariety vN},
+      @LE.le _ L.toLE U₁ U₂ ↔ U₁ ≤ U₂ := fun {U₁ U₂} ↦
+    (@inf_eq_left (FirstOrder.Language.Subvariety vN) L.toSemilatticeInf U₁ U₂).symm.trans
+      ⟨fun h ↦ Set.inter_eq_left.mp
+        ((FirstOrder.Language.Subvariety.completeLattice_inf_coe
+          isEquationalVariety_V_N U₁ U₂).symm.trans
+          (congrArg (fun S : FirstOrder.Language.Subvariety vN ↦ S.1) h)),
+       fun h ↦ FirstOrder.Language.Subvariety.ext
+        ((FirstOrder.Language.Subvariety.completeLattice_inf_coe
+          isEquationalVariety_V_N U₁ U₂).trans (Set.inter_eq_left.mpr h))⟩
+  refine no_latticeEmbedding_V_N ψ' (e.injective.comp hinj) ?_ ?_
+  · intro S T
+    have hsup : ψ (S ∪ T) = (ψ S).join isEquationalVariety_V_N (ψ T) := hjoin S T
+    have hle1 : ψ' S ≤ ψ' (S ∪ T) := e.map_rel_iff.mpr
+      (hsup ▸ (Set.subset_union_left.trans (subset_classHSP _)))
+    have hle2 : ψ' T ≤ ψ' (S ∪ T) := e.map_rel_iff.mpr
+      (hsup ▸ (Set.subset_union_right.trans (subset_classHSP _)))
+    apply @le_antisymm _ L.toPartialOrder
+    · refine hle_iff.mpr ?_
+      rw [FirstOrder.Language.Subvariety.le_iff_subset]
+      have hcl := isEquationalVariety_iff_closed.mp (@SemilatticeSup.sup _ L.toSemilatticeSup
+        (ψ' S) (ψ' T)).2.1
+      change (ψ (S ∪ T)).carrier ⊆ (@SemilatticeSup.sup _ L.toSemilatticeSup (ψ' S) (ψ' T)).1
+      rw [hsup, Subvariety.join_def]
+      refine (classHSP_subset_iff hcl.1 hcl.2.1 hcl.2.2).mpr (Set.union_subset ?_ ?_)
+      · exact FirstOrder.Language.Subvariety.le_iff_subset.mp
+          (hle_iff.mp (@le_sup_left _ L.toSemilatticeSup (ψ' S) (ψ' T)))
+      · exact FirstOrder.Language.Subvariety.le_iff_subset.mp
+          (hle_iff.mp (@le_sup_right _ L.toSemilatticeSup (ψ' S) (ψ' T)))
+    · exact @sup_le _ L.toSemilatticeSup (ψ' S) (ψ' T) (ψ' (S ∪ T))
+        (hle_iff.mpr hle1) (hle_iff.mpr hle2)
+  · intro S T
+    have hinf : ψ (S ∩ T) = (ψ S).meet (ψ T) := hmeet S T
+    apply FirstOrder.Language.Subvariety.ext
+    change (ψ' (S ∩ T)).1 =
+      (@SemilatticeInf.inf _ L.toSemilatticeInf (ψ' S) (ψ' T)).1
+    rw [FirstOrder.Language.Subvariety.completeLattice_inf_coe]
+    change (ψ (S ∩ T)).carrier = (ψ S).carrier ∩ (ψ T).carrier
+    rw [hinf, Subvariety.meet_carrier]
+
+end LatticeEmbeddingRefutation
 
 end Papers.arxiv_2601_07116

@@ -19,10 +19,10 @@ import TauCeti.Analysis.ODE.GlobalSolution
 /-!
 # Benchmark IVP Models, Volume Ratio Metric, and Verified Non-Vacuity Witnesses
 
-Formalization of Section 5 (`\label{tab:problems}`, `\label{eq:sigma}`) and concrete intended-domain
+Formalization of Section 5 (Table 1, volume ratio) and concrete intended-domain
 instantiations of *Taylor Tube Method for Validated IVP*:
 
-1. **Benchmark ODE Systems and Initial Boxes (`\label{tab:problems}`, Table 1)**:
+1. **Benchmark ODE Systems and Initial Boxes (Table 1, Section 5)**:
    * **Eg 1 (Volterra)**: $\mathbf{x}' = (a x (1 - y),\ -b y (1 - x))$ with $(a, b) = (2, 1)$
      and $B_0 = \mathrm{Box}_{(1, 3)}(0.1)$ (`volterraField`, `volterraInitBox`).
    * **Eg 2 (Van der Pol)**: $\mathbf{x}' = (y,\ -c(1 - x^2)y - x)$ with $c = 1$ and
@@ -39,7 +39,7 @@ instantiations of *Taylor Tube Method for Validated IVP*:
    vector fields are $C^\infty$ on Euclidean space (`contDiff_volterraField`,
    `contDiff_vanDerPolField`, `contDiff_asymptoteField`, `contDiff_lorenzField`,
    `contDiff_rosslerField`).
-3. **Full-Enclosure Volume Ratio (`\label{eq:sigma}`)**:
+3. **Full-Enclosure Volume Ratio (Section 5)**:
    `enclosureVolumeRatio` $\sigma = \mathrm{vol}(\mathrm{Direct}(E_0, [0, \bar{h}], F_1)) /
    \mathrm{vol}(E_1([0, \bar{h}]))$ and proof that $\sigma \ge 1$ whenever the hybrid enclosure
    refines the Direct Method enclosure (`one_le_enclosureVolumeRatio`).
@@ -68,12 +68,11 @@ instantiations of *Taylor Tube Method for Validated IVP*:
 
 ## Source correspondence
 
-* `inc/5-experiment.tex` (`Section 5: Experiments`,
-  `\label{tab:problems}`, `\label{eq:sigma}`) -> `volterraField`..`rosslerField`,
-  `enclosureVolumeRatio`, `one_le_enclosureVolumeRatio`.
+* `inc/5-experiment.tex` (`Section 5: Experiments`, Table 1, volume ratio) ->
+  `volterraField`..`rosslerField`, `enclosureVolumeRatio`, `one_le_enclosureVolumeRatio`.
 -/
 
-@[expose] public section
+public section
 
 open Filter MeasureTheory Metric Set Topology
 open scoped ContDiff ENNReal InnerProductSpace NNReal Pointwise
@@ -82,16 +81,16 @@ namespace Papers.arxiv_2604_19068
 
 noncomputable section
 
-/-! ### 1. Benchmark ODE Systems and Initial Boxes (`\label{tab:problems}`, Table 1) -/
+/-! ### 1. Benchmark ODE Systems and Initial Boxes (Table 1) -/
 
 section BenchmarkODEs
 
 /-- Helper constructor for vectors in `EuclideanSpace ℝ (Fin 2)`. -/
-def vec2 (x y : ℝ) : EuclideanSpace ℝ (Fin 2) :=
+@[expose] def vec2 (x y : ℝ) : EuclideanSpace ℝ (Fin 2) :=
   WithLp.toLp 2 ![x, y]
 
 /-- Helper constructor for vectors in `EuclideanSpace ℝ (Fin 3)`. -/
-def vec3 (x y z : ℝ) : EuclideanSpace ℝ (Fin 3) :=
+@[expose] def vec3 (x y z : ℝ) : EuclideanSpace ℝ (Fin 3) :=
   WithLp.toLp 2 ![x, y, z]
 
 @[simp, grind =]
@@ -136,14 +135,23 @@ private lemma contDiff_vec3 {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ 
   exact ((hf₀.smul contDiff_const).add (hf₁.smul contDiff_const)).add
     (hf₂.smul contDiff_const)
 
-/-- **Eg 1 (Volterra)** (`\label{tab:problems}`):
+/-- **Eg 1 (Volterra)** (Table 1):
 $\mathbf{f}(x, y) = (a x (1 - y),\ -b y (1 - x))$. -/
-def volterraField (a b : ℝ) (u : EuclideanSpace ℝ (Fin 2)) : EuclideanSpace ℝ (Fin 2) :=
+@[expose] def volterraField (a b : ℝ) (u : EuclideanSpace ℝ (Fin 2)) :
+    EuclideanSpace ℝ (Fin 2) :=
   vec2 (a * u 0 * (1 - u 1)) (-b * u 1 * (1 - u 0))
 
-/-- Initial box $B_0 = \mathrm{Box}_{(1, 3)}(0.1)$ for Volterra (`\label{tab:problems}`). -/
-def volterraInitBox : IntervalBox 2 :=
+/-- Defining formula for `volterraField`. -/
+theorem volterraField_def (a b : ℝ) (u : EuclideanSpace ℝ (Fin 2)) :
+    volterraField a b u = vec2 (a * u 0 * (1 - u 1)) (-b * u 1 * (1 - u 0)) := rfl
+
+/-- Initial box $B_0 = \mathrm{Box}_{(1, 3)}(0.1)$ for Volterra (Table 1). -/
+@[expose] def volterraInitBox : IntervalBox 2 :=
   IntervalBox.centered (vec2 1 3) (1 / 10)
+
+/-- Defining formula for `volterraInitBox`. -/
+theorem volterraInitBox_def :
+    volterraInitBox = IntervalBox.centered (vec2 1 3) (1 / 10) := rfl
 
 /-- Smoothness (`ContDiff ℝ ⊤`) of `volterraField`. -/
 theorem contDiff_volterraField (a b : ℝ) : ContDiff ℝ (⊤ : ℕ∞ω) (volterraField a b) := by
@@ -153,14 +161,23 @@ theorem contDiff_volterraField (a b : ℝ) : ContDiff ℝ (⊤ : ℕ∞ω) (volt
     (((contDiff_const.mul hx).mul (contDiff_const.sub hy)))
     (((contDiff_const.mul hy).mul (contDiff_const.sub hx)))
 
-/-- **Eg 2 (Van der Pol)** (`\label{tab:problems}`):
+/-- **Eg 2 (Van der Pol)** (Table 1):
 $\mathbf{f}(x, y) = (y,\ -c(1 - x^2)y - x)$. -/
-def vanDerPolField (c : ℝ) (u : EuclideanSpace ℝ (Fin 2)) : EuclideanSpace ℝ (Fin 2) :=
+@[expose] def vanDerPolField (c : ℝ) (u : EuclideanSpace ℝ (Fin 2)) :
+    EuclideanSpace ℝ (Fin 2) :=
   vec2 (u 1) (-c * (1 - (u 0) ^ 2) * u 1 - u 0)
 
-/-- Initial box $B_0 = \mathrm{Box}_{(-3, 3)}(0.1)$ for Van der Pol (`\label{tab:problems}`). -/
-def vanDerPolInitBox : IntervalBox 2 :=
+/-- Defining formula for `vanDerPolField`. -/
+theorem vanDerPolField_def (c : ℝ) (u : EuclideanSpace ℝ (Fin 2)) :
+    vanDerPolField c u = vec2 (u 1) (-c * (1 - (u 0) ^ 2) * u 1 - u 0) := rfl
+
+/-- Initial box $B_0 = \mathrm{Box}_{(-3, 3)}(0.1)$ for Van der Pol (Table 1). -/
+@[expose] def vanDerPolInitBox : IntervalBox 2 :=
   IntervalBox.centered (vec2 (-3) 3) (1 / 10)
+
+/-- Defining formula for `vanDerPolInitBox`. -/
+theorem vanDerPolInitBox_def :
+    vanDerPolInitBox = IntervalBox.centered (vec2 (-3) 3) (1 / 10) := rfl
 
 /-- Smoothness (`ContDiff ℝ ⊤`) of `vanDerPolField`. -/
 theorem contDiff_vanDerPolField (c : ℝ) : ContDiff ℝ (⊤ : ℕ∞ω) (vanDerPolField c) := by
@@ -169,14 +186,22 @@ theorem contDiff_vanDerPolField (c : ℝ) : ContDiff ℝ (⊤ : ℕ∞ω) (vanDe
   exact contDiff_vec2 hy
     (((contDiff_const.mul (contDiff_const.sub (hx.pow 2))).mul hy).sub hx)
 
-/-- **Eg 3 (Asymptote)** (`\label{tab:problems}`):
+/-- **Eg 3 (Asymptote)** (Table 1):
 $\mathbf{f}(x, y) = (x^2,\ -y^2 + 7x)$. -/
-def asymptoteField (u : EuclideanSpace ℝ (Fin 2)) : EuclideanSpace ℝ (Fin 2) :=
+@[expose] def asymptoteField (u : EuclideanSpace ℝ (Fin 2)) : EuclideanSpace ℝ (Fin 2) :=
   vec2 ((u 0) ^ 2) (-(u 1) ^ 2 + 7 * u 0)
 
-/-- Initial box $B_0 = \mathrm{Box}_{(-1.5, 8.5)}(0.01)$ for Asymptote (`\label{tab:problems}`). -/
-def asymptoteInitBox : IntervalBox 2 :=
+/-- Defining formula for `asymptoteField`. -/
+theorem asymptoteField_def (u : EuclideanSpace ℝ (Fin 2)) :
+    asymptoteField u = vec2 ((u 0) ^ 2) (-(u 1) ^ 2 + 7 * u 0) := rfl
+
+/-- Initial box $B_0 = \mathrm{Box}_{(-1.5, 8.5)}(0.01)$ for Asymptote (Table 1). -/
+@[expose] def asymptoteInitBox : IntervalBox 2 :=
   IntervalBox.centered (vec2 (-3 / 2) (17 / 2)) (1 / 100)
+
+/-- Defining formula for `asymptoteInitBox`. -/
+theorem asymptoteInitBox_def :
+    asymptoteInitBox = IntervalBox.centered (vec2 (-3 / 2) (17 / 2)) (1 / 100) := rfl
 
 /-- Smoothness (`ContDiff ℝ ⊤`) of `asymptoteField`. -/
 theorem contDiff_asymptoteField : ContDiff ℝ (⊤ : ℕ∞ω) asymptoteField := by
@@ -184,14 +209,24 @@ theorem contDiff_asymptoteField : ContDiff ℝ (⊤ : ℕ∞ω) asymptoteField :
   have hy := contDiff_coord (n := 2) 1
   exact contDiff_vec2 (hx.pow 2) ((hy.pow 2).neg.add (contDiff_const.mul hx))
 
-/-- **Eg 4 (Lorenz)** (`\label{tab:problems}`):
+/-- **Eg 4 (Lorenz)** (Table 1):
 $\mathbf{f}(x, y, z) = (\sigma(y - x),\ x(\rho - z) - y,\ x y - \beta z)$. -/
-def lorenzField (σ ρ β : ℝ) (u : EuclideanSpace ℝ (Fin 3)) : EuclideanSpace ℝ (Fin 3) :=
+@[expose] def lorenzField (σ ρ β : ℝ) (u : EuclideanSpace ℝ (Fin 3)) :
+    EuclideanSpace ℝ (Fin 3) :=
   vec3 (σ * (u 1 - u 0)) (u 0 * (ρ - u 2) - u 1) (u 0 * u 1 - β * u 2)
 
-/-- Initial box $B_0 = \mathrm{Box}_{(15, 15, 36)}(0.001)$ for Lorenz (`\label{tab:problems}`). -/
-def lorenzInitBox : IntervalBox 3 :=
+/-- Defining formula for `lorenzField`. -/
+theorem lorenzField_def (σ ρ β : ℝ) (u : EuclideanSpace ℝ (Fin 3)) :
+    lorenzField σ ρ β u =
+      vec3 (σ * (u 1 - u 0)) (u 0 * (ρ - u 2) - u 1) (u 0 * u 1 - β * u 2) := rfl
+
+/-- Initial box $B_0 = \mathrm{Box}_{(15, 15, 36)}(0.001)$ for Lorenz (Table 1). -/
+@[expose] def lorenzInitBox : IntervalBox 3 :=
   IntervalBox.centered (vec3 15 15 36) (1 / 1000)
+
+/-- Defining formula for `lorenzInitBox`. -/
+theorem lorenzInitBox_def :
+    lorenzInitBox = IntervalBox.centered (vec3 15 15 36) (1 / 1000) := rfl
 
 /-- Smoothness (`ContDiff ℝ ⊤`) of `lorenzField`. -/
 theorem contDiff_lorenzField (σ ρ β : ℝ) : ContDiff ℝ (⊤ : ℕ∞ω) (lorenzField σ ρ β) := by
@@ -203,14 +238,23 @@ theorem contDiff_lorenzField (σ ρ β : ℝ) : ContDiff ℝ (⊤ : ℕ∞ω) (l
     ((hx.mul (contDiff_const.sub hz)).sub hy)
     ((hx.mul hy).sub (contDiff_const.mul hz))
 
-/-- **Eg 5 (Rössler)** (`\label{tab:problems}`):
+/-- **Eg 5 (Rössler)** (Table 1):
 $\mathbf{f}(x, y, z) = (-y - z,\ x + a y,\ b + z(x - c))$. -/
-def rosslerField (a b c : ℝ) (u : EuclideanSpace ℝ (Fin 3)) : EuclideanSpace ℝ (Fin 3) :=
+@[expose] def rosslerField (a b c : ℝ) (u : EuclideanSpace ℝ (Fin 3)) :
+    EuclideanSpace ℝ (Fin 3) :=
   vec3 (-u 1 - u 2) (u 0 + a * u 1) (b + u 2 * (u 0 - c))
 
-/-- Initial box $B_0 = \mathrm{Box}_{(1, 2, 3)}(0.1)$ for Rössler (`\label{tab:problems}`). -/
-def rosslerInitBox : IntervalBox 3 :=
+/-- Defining formula for `rosslerField`. -/
+theorem rosslerField_def (a b c : ℝ) (u : EuclideanSpace ℝ (Fin 3)) :
+    rosslerField a b c u = vec3 (-u 1 - u 2) (u 0 + a * u 1) (b + u 2 * (u 0 - c)) := rfl
+
+/-- Initial box $B_0 = \mathrm{Box}_{(1, 2, 3)}(0.1)$ for Rössler (Table 1). -/
+@[expose] def rosslerInitBox : IntervalBox 3 :=
   IntervalBox.centered (vec3 1 2 3) (1 / 10)
+
+/-- Defining formula for `rosslerInitBox`. -/
+theorem rosslerInitBox_def :
+    rosslerInitBox = IntervalBox.centered (vec3 1 2 3) (1 / 10) := rfl
 
 /-- Smoothness (`ContDiff ℝ ⊤`) of `rosslerField`. -/
 theorem contDiff_rosslerField (a b c : ℝ) : ContDiff ℝ (⊤ : ℕ∞ω) (rosslerField a b c) := by
@@ -224,15 +268,15 @@ theorem contDiff_rosslerField (a b c : ℝ) : ContDiff ℝ (⊤ : ℕ∞ω) (ros
 
 end BenchmarkODEs
 
-/-! ### 2. Enclosure Volume Ratio (`\label{eq:sigma}`) -/
+/-! ### 2. Enclosure Volume Ratio (Section 5) -/
 
 section VolumeRatio
 
 /-- Relative volume ratio
 $\sigma = \mathrm{vol}(B_{\mathrm{direct}}) / \mathrm{vol}(B_{\mathrm{hybrid}})$ comparing the
 Direct Method full-enclosure against the Taylor Tube combined full-enclosure
-(`\label{eq:sigma}`, `inc/5-experiment.tex`). -/
-def enclosureVolumeRatio {n : ℕ} (directBox hybridBox : IntervalBox n) : ℝ :=
+(Section 5, `inc/5-experiment.tex`). -/
+@[expose] def enclosureVolumeRatio {n : ℕ} (directBox hybridBox : IntervalBox n) : ℝ :=
   directBox.volume / hybridBox.volume
 
 /-- Defining formula for `enclosureVolumeRatio`. -/
@@ -258,12 +302,12 @@ section NonVacuityWitnesses
 /-- Concrete 2D dissipative coupled oscillator $\mathbf{f}(x, y) = (-x + y,\ -x - y)$ on
 `EuclideanSpace ℝ (Fin 2)`, with Jacobian $\begin{pmatrix} -1 & 1 \\ -1 & -1 \end{pmatrix}$
 and exact Euclidean logarithmic norm $\mu_2 = -1 < 0$. -/
-def dampedOscillatorField (u : EuclideanSpace ℝ (Fin 2)) : EuclideanSpace ℝ (Fin 2) :=
+@[expose] def dampedOscillatorField (u : EuclideanSpace ℝ (Fin 2)) : EuclideanSpace ℝ (Fin 2) :=
   vec2 (-u 0 + u 1) (-u 0 - u 1)
 
 /-- Continuous linear map $L(v_0, v_1) = (-v_0 + v_1,\ -v_0 - v_1)$ on
 `EuclideanSpace ℝ (Fin 2)`. -/
-def dampedOscillatorCLM :
+@[expose] def dampedOscillatorCLM :
     EuclideanSpace ℝ (Fin 2) →L[ℝ] EuclideanSpace ℝ (Fin 2) :=
   LinearMap.toContinuousLinearMap
     { toFun := dampedOscillatorField
@@ -500,7 +544,7 @@ theorem dampedOscillator_admissibleQuad :
 
 /-- Concrete verified 2-stage `AdmissibleScaffold` for `dampedOscillatorField` starting on
 `IntervalBox.centered 0 (1 / 2)` over total time `1`. -/
-def dampedOscillatorScaffold : AdmissibleScaffold dampedOscillatorField where
+@[expose] def dampedOscillatorScaffold : AdmissibleScaffold dampedOscillatorField where
   E₀ := IntervalBox.centered 0 (1 / 2)
   stages :=
     [ { h := 1 / 2
@@ -515,6 +559,36 @@ def dampedOscillatorScaffold : AdmissibleScaffold dampedOscillatorField where
     fin_cases k
     · exact dampedOscillator_admissibleQuad
     · exact dampedOscillator_admissibleQuad
+
+/-- Initial box of `dampedOscillatorScaffold`. -/
+theorem dampedOscillatorScaffold_E₀ :
+    dampedOscillatorScaffold.E₀ = IntervalBox.centered 0 (1 / 2) := rfl
+
+/-- Stage list of `dampedOscillatorScaffold`. -/
+theorem dampedOscillatorScaffold_stages :
+    dampedOscillatorScaffold.stages =
+      [ { h := 1 / 2
+          F := IntervalBox.centered 0 1
+          E := IntervalBox.centered 0 (1 / 2)
+          hh := by norm_num },
+        { h := 1 / 2
+          F := IntervalBox.centered 0 1
+          E := IntervalBox.centered 0 (1 / 2)
+          hh := by norm_num } ] := rfl
+
+/-- Number of stages of `dampedOscillatorScaffold`. -/
+theorem dampedOscillatorScaffold_numStages :
+    dampedOscillatorScaffold.numStages = 2 := rfl
+
+/-- Total elapsed time of `dampedOscillatorScaffold`. -/
+theorem dampedOscillatorScaffold_totalTime :
+    dampedOscillatorScaffold.totalTime = 1 := by
+  simp only [AdmissibleScaffold.totalTime_def, dampedOscillatorScaffold_stages]
+  norm_num
+
+/-- Terminal box of `dampedOscillatorScaffold`. -/
+theorem dampedOscillatorScaffold_terminalBox :
+    dampedOscillatorScaffold.terminalBox = IntervalBox.centered 0 (1 / 2) := rfl
 
 private lemma dampedOscillator_taylorSeq_zero (i : ℕ) :
     taylorSeq dampedOscillatorField 2 0 (1 / 16) i = 0 := by
@@ -562,7 +636,7 @@ private lemma dampedOscillator_step_image_subset :
     (by simp)).mono (Metric.closedBall_subset_closedBall zero_le_one)
 
 /-- Concrete intended-domain instantiation of Theorem 1(a) (`taylorTube_endEnclosure`,
-`\label{thm:taylorTube}`) for `dampedOscillatorField` (`μbar = -1 < 0`, `p = 2`, `h = 1 / 2`,
+Section 4) for `dampedOscillatorField` (`μbar = -1 < 0`, `p = 2`, `h = 1 / 2`,
 `hbar = 1 / 16`, `r₀ = 3 / 4`, `δ = 1 / 4`, `Mbar = 2`). -/
 theorem dampedOscillator_taylorTube_endEnclosure :
     IsEndEnclosure dampedOscillatorField
@@ -581,7 +655,7 @@ theorem dampedOscillator_taylorTube_endEnclosure :
     dampedOscillator_step_image_subset
 
 /-- Concrete intended-domain instantiation of Theorem 1(b) (`taylorTube_fullEnclosure`,
-`\label{thm:taylorTube}`) for `dampedOscillatorField`. -/
+Section 4) for `dampedOscillatorField`. -/
 theorem dampedOscillator_taylorTube_fullEnclosure :
     IsFullEnclosure dampedOscillatorField
       (Metric.closedBall (0 : EuclideanSpace ℝ (Fin 2)) (3 / 4)) (1 / 2)

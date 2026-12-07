@@ -20,21 +20,22 @@ import Mathlib.Analysis.SpecialFunctions.Pow.Real
 import TauCeti.MeasureTheory.Measure.TotalVariation.Countable
 
 /-!
-# Parametric Look-Ahead Estimators: Data Partitioning Regimes (Corollaries 3.1–3.3 and Remark 3.4)
+# Parametric Look-Ahead Estimators: Data Partitioning Regimes (Corollaries 4.6–4.8 and Remark 4.9)
 
-Formalizes Section 3.3 (`subsec:parametric-data-partition`) and Appendix 2
+Formalizes Section 4.3 (`subsec:parametric-data-partition`) and Appendix 2
 (`appendix2.tex:204-399`) of `arXiv:2610.04069v1`:
 
-* **Corollary 3.1 (`cor:data-partition1`, Erratum 2)**: verbatim contradiction
-  (`cor_3_1_verbatim_trace_inconsistent`, `cor_3_1_verbatim_assumptions_inconsistent`), repaired
-  slow-rate divergence (`cor_3_1_data_partition1_repaired`), and 2-state non-vacuity witness
+* **Corollary 4.6 (`cor:data-partition1`, `sec-theory-parametric-kernel.tex:183-219`)**:
+  verbatim inconsistency (`cor_3_1_verbatim_trace_inconsistent`,
+  `cor_3_1_verbatim_assumptions_inconsistent`), repaired slow-rate divergence
+  (`cor_3_1_data_partition1_repaired`), and 2-state non-vacuity witness
   (`cor_3_1_repaired_nonvacuous_witness`).
-* **Corollary 3.2 (`cor:data-partition2`)**: fast-rate parameter estimation achieving the
+* **Corollary 4.7 (`cor:data-partition2`)**: fast-rate parameter estimation achieving the
   known-kernel asymptotic MSE (`cor_3_2_data_partition2`).
-* **Corollary 3.3 (`cor:data-partition3`)**: parametric-rate asymptotic MSE formula, optimal split
+* **Corollary 4.8 (`cor:data-partition3`)**: parametric-rate asymptotic MSE formula, optimal split
   fraction `α* = √R_θ / (√R_k + √R_θ)`, and improvement iff `√R_k + √R_θ < 1`
   (`cor_3_3_amse_ratio`, `cor_3_3_data_partition3`).
-* **Remark 3.4 (`rem:additional-knowledge-corollary`)**: open improvement interval `(ψ⁻, ψ⁺)`
+* **Remark 4.9 (`rem:additional-knowledge-corollary`)**: open improvement interval `(ψ⁻, ψ⁺)`
   (`rem_3_4_splitInterval_iff`, `rem_3_4_additional_knowledge_improv`) and divergence of
   non-proportional splits (`rem_3_4_nonproportional_split_amse_top`).
 -/
@@ -49,7 +50,7 @@ open scoped Topology
 
 namespace Papers.arxiv_2610_04069
 
-/-! ### 1. Corollary 3.1 (Erratum 2: Verbatim Inconsistency and Repaired Slow-Rate Divergence) -/
+/-! ### 1. Corollary 4.6 (Verbatim Inconsistency and Repaired Slow-Rate Divergence) -/
 
 section Corollary3_1
 
@@ -85,9 +86,9 @@ private lemma abs_tsum_quad_le {d : ℕ} {𝒳 Ω : Type*} [MeasurableSpace Ω]
   rw [abs_of_nonneg (tsum_nonneg fun x ↦ (hterm x).1)]
   exact (hsum_quad.tsum_le_tsum (fun x ↦ (hterm x).2) hsum_maj).trans_eq tsum_mul_right
 
-/-- **Erratum 2 (trace form)**: the verbatim assumptions of Corollary 3.1 (`cor:data-partition1`)
-in `arXiv:2610.04069v1` (`sec-theory-parametric-kernel.tex:183-219`) — third-moment bound
-`E[‖Δ_m‖³] = O(m^{-3/2})`, non-vanishing trace equivalence
+/-- **Corollary 4.6 (`cor:data-partition1`, trace-form verbatim inconsistency)**: the verbatim
+assumptions of Corollary 4.6 in `arXiv:2610.04069v1` (`sec-theory-parametric-kernel.tex:183-219`) —
+third-moment bound `E[‖Δ_m‖³] = O(m^{-3/2})`, non-vanishing trace equivalence
 `∑_x G(x)ᵀ E[Δ_m Δ_mᵀ] G(x) ~ g(m) ∑_x G(x)ᵀ Σ G(x)`, and slower rate `m⁻¹ = o(g(m))` —
 are mutually contradictory (`False`) for any square-summable gradient `G`. -/
 theorem cor_3_1_verbatim_trace_inconsistent {d : ℕ} {𝒳 Ω : Type*} [MeasurableSpace Ω]
@@ -150,9 +151,10 @@ theorem cor_3_1_verbatim_trace_inconsistent {d : ℕ} {𝒳 Ω : Type*} [Measura
   have : 0 < ((m : ℕ) : ℝ)⁻¹ := inv_pos.mpr hm_pos
   linarith
 
-/-- **Erratum 2 (entrywise covariance form)**: entrywise `E[Δ_m Δ_mᵀ] = g(m) Σ + o(g(m))`
-together with `∑_x G(x)ᵀ Σ G(x) ≠ 0`, `E[‖Δ_m‖³] = O(m^{-3/2})`, and `m⁻¹ = o(g(m))` is
-inconsistent (`False`) for any square-summable gradient `G`. -/
+/-- **Corollary 4.6 (`cor:data-partition1`, entrywise-covariance verbatim inconsistency)**:
+entrywise `E[Δ_m Δ_mᵀ] = g(m) Σ + o(g(m))` together with `∑_x G(x)ᵀ Σ G(x) ≠ 0`,
+`E[‖Δ_m‖³] = O(m^{-3/2})`, and `m⁻¹ = o(g(m))` is inconsistent (`False`) for any square-summable
+gradient `G`. -/
 theorem cor_3_1_verbatim_assumptions_inconsistent {d : ℕ} {𝒳 Ω : Type*}
     [MeasurableSpace Ω] {Q : Measure Ω} [IsProbabilityMeasure Q]
     (G : 𝒳 → EuclideanSpace ℝ (Fin d)) (hG_sum : Summable fun x : 𝒳 ↦ ‖G x‖ ^ 2)
@@ -205,7 +207,7 @@ theorem cor_3_1_verbatim_assumptions_inconsistent {d : ℕ} {𝒳 Ω : Type*}
             inv_mul_cancel₀ (abs_ne_zero.mpr hTr_ne), one_mul]⟩))
   exact cor_3_1_verbatim_trace_inconsistent G hG_sum Sigma g Δ hL3 hL3_O htrace hTr_ne hg_slow
 
-/-- **Corollary 3.1 (`cor:data-partition1`, repaired — Erratum 2)**: replacing the inconsistent
+/-- **Corollary 4.6 (`cor:data-partition1`, repaired)**: replacing the mutually inconsistent
 `E[‖Δ_m‖³] = O(m^{-3/2})` with `E[‖Δ_m‖³] = o(g(m))` and `g(m) → 0`, whenever `m⁻¹ = o(g(m))`
 and `m n → ∞` with `0 < m n < n`, the plug-in look-ahead estimator satisfies
 `asymptoticMSE (plugInLookAheadEst P X thetaHat m k) π Q = ⊤` while the empirical estimator has
@@ -608,11 +610,11 @@ theorem cor_3_1_repaired_nonvacuous_witness :
 
 end Corollary3_1
 
-/-! ### 2. Corollary 3.2: Fast-Rate Parameter Estimation (`g(m) = o(m⁻¹)`) -/
+/-! ### 2. Corollary 4.7: Fast-Rate Parameter Estimation (`g(m) = o(m⁻¹)`) -/
 
 section Corollary3_2
 
-/-- **Corollary 3.2 (`cor:data-partition2`)**: when `g(m) = o(m⁻¹)` and the split satisfies
+/-- **Corollary 4.7 (`cor:data-partition2`)**: when `g(m) = o(m⁻¹)` and the split satisfies
 `m = o(n)`, `n = o(g(m)⁻¹)`, and `n = o(m^{3/2})`, the plug-in look-ahead estimator achieves the
 exact same asymptotic MSE as the known-kernel look-ahead estimator. -/
 theorem cor_3_2_data_partition2 {d : ℕ} {𝒳 Ω : Type*} [MeasurableSpace 𝒳] [Countable 𝒳]
@@ -809,7 +811,7 @@ theorem cor_3_2_data_partition2 {d : ℕ} {𝒳 Ω : Type*} [MeasurableSpace �
 
 end Corollary3_2
 
-/-! ### 3. Corollary 3.3 and Remark 3.4: Parametric Rate (`g(m) ~ m⁻¹`) and Optimal Split -/
+/-! ### 3. Corollary 4.8 and Remark 4.9: Parametric Rate (`g(m) ~ m⁻¹`) and Optimal Split -/
 
 section Corollary3_3_And_Remark3_4
 
@@ -858,7 +860,7 @@ theorem optimalSplitFraction_unique_min {R_k R_θ α : ℝ} (hk : 0 < R_k) (hθ 
     have := Real.sqrt_pos.mpr hk; have := Real.sqrt_pos.mpr hθ; linarith
   exact ⟨fun h ↦ by rw [eq_div_iff hsum]; linarith, fun h ↦ by rw [eq_div_iff hsum] at h; linarith⟩
 
-/-- **Remark 3.4 (`rem:additional-knowledge-corollary`, interval characterization)**:
+/-- **Remark 4.9 (`rem:additional-knowledge-corollary`, interval characterization)**:
 for `0 < R_k`, `0 < R_θ`, and `√R_k + √R_θ < 1`, we have
 `0 < ψ⁻ < α* < ψ⁺ < 1` and `R_k / (1 - α) + R_θ / α < 1 ↔ α ∈ (ψ⁻, ψ⁺)`. -/
 theorem rem_3_4_splitInterval_iff {R_k R_θ : ℝ} (hk : 0 < R_k) (hθ : 0 < R_θ)
@@ -940,7 +942,7 @@ theorem rem_3_4_splitInterval_iff {R_k R_θ : ℝ} (hk : 0 < R_k) (hθ : 0 < R_�
     rw [optimalSplitFraction_eval hk hθ]; exact hsum_sq)
   exact ⟨hlo_pos, hopt_in.1, hopt_in.2, hhi_lt1, hiff⟩
 
-/-- **Corollary 3.3 (`cor:data-partition3`, proportional-split AMSE formula)**:
+/-- **Corollary 4.8 (`cor:data-partition3`, proportional-split AMSE formula)**:
 when `g(m) ~ m⁻¹` and `m ~ α * n` (`α ∈ (0, 1)`), the plug-in look-ahead estimator satisfies
 `asymptoticMSE (plugInLookAheadEst P X thetaHat m k) π Q =`
 `ENNReal.ofReal ((∑' x, σ_k^2(x)) / (1 - α) + gradCovTrace / α)`
@@ -1053,7 +1055,7 @@ theorem cor_3_3_amse_ratio {d : ℕ} {𝒳 Ω : Type*} [MeasurableSpace 𝒳] [C
     ← ENNReal.ofReal_div_of_pos hV0_pos, ratioLookAhead_def, ratioParam_def]
   congr 1; field_simp [hV0_pos.ne', hα0.ne', h1α.ne']
 
-/-- **Corollary 3.3 (`cor:data-partition3`)**: for `g(m) ~ m⁻¹` and optimal split
+/-- **Corollary 4.8 (`cor:data-partition3`)**: for `g(m) ~ m⁻¹` and optimal split
 `m ~ α* * n` where `α* = optimalSplitFraction R_k R_θ`, the plug-in look-ahead estimator
 strictly beats `lookAheadEst (P θ_star) X 0` in asymptotic MSE iff `√R_k + √R_θ < 1`. -/
 theorem cor_3_3_data_partition3 {d : ℕ} {𝒳 Ω : Type*} [MeasurableSpace 𝒳] [Countable 𝒳]
@@ -1113,7 +1115,7 @@ theorem cor_3_3_data_partition3 {d : ℕ} {𝒳 Ω : Type*} [MeasurableSpace �
   exact ⟨fun h ↦ by have hsq : s ^ 2 < 1 := (mul_lt_iff_lt_one_left hV0_pos).mp h; nlinarith,
     fun h ↦ (mul_lt_iff_lt_one_left hV0_pos).mpr (by nlinarith)⟩
 
-/-- **Remark 3.4 (`rem:additional-knowledge-corollary`, improving split interval)**:
+/-- **Remark 4.9 (`rem:additional-knowledge-corollary`, improving split interval)**:
 for `g(m) ~ m⁻¹`, `√R_k + √R_θ < 1`, and any proportional split `m ~ α * n` with
 `α ∈ (ψ⁻(R_k, R_θ), ψ⁺(R_k, R_θ))`, the plug-in look-ahead estimator strictly improves on the
 empirical estimator. -/
@@ -1166,7 +1168,7 @@ theorem rem_3_4_additional_knowledge_improv {d : ℕ} {𝒳 Ω : Type*} [Measura
       rw [ratioLookAhead_def, ratioParam_def]; field_simp [hV0_pos.ne']]
   exact (mul_lt_iff_lt_one_left hV0_pos).mpr ((hiff α hα_mem).mpr hα_int)
 
-/-- **Remark 3.4 (`rem:additional-knowledge-corollary`, converse — non-proportional splits)**:
+/-- **Remark 4.9 (`rem:additional-knowledge-corollary`, converse — non-proportional splits)**:
 under `g(m) ~ m⁻¹`, if `m = o(n)` or `n - m = o(n)` (with `m n → ∞` and `0 < m n < n`), then
 `asymptoticMSE (plugInLookAheadEst P X thetaHat m k) π Q = ⊤`. -/
 theorem rem_3_4_nonproportional_split_amse_top {d : ℕ} {𝒳 Ω : Type*} [MeasurableSpace 𝒳]

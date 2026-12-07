@@ -1,18 +1,20 @@
-# The Epistemic Support-Point Filter (`arXiv:2603.10065v1`)
+# The Epistemic Support-Point Filter (`arXiv:2603.10065v2`)
+
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
 
 This directory contains a Lean 4 formalization of:
 
 * **Author**: Moriba Kemessia Jah
 * **Title**: *The Epistemic Support-Point Filter: Jaynesian Maximum Entropy Meets Popperian
   Falsification — A Possibilistic Minimax-Entropy Optimality Proof*
-* **Version**: `arXiv:2603.10065v1` (`https://arxiv.org/abs/2603.10065`)
+* **Version**: `arXiv:2603.10065v2` (`https://arxiv.org/abs/2603.10065`)
 
 > **Important mathematical finding:** On the paper's genuine Euclidean Minimum-Volume Enclosing
 > Ellipsoids (`IsMVEE`, `mveeDet`, `mveeVolume`) and exact 7D orbital range/range-rate Jacobian,
-> three key Section 3 results of `arXiv:2603.10065v1` — **Lemma 3.3 (PCRB)**, **Lemma 3.7
+> three key Section 3 results of `arXiv:2603.10065v2` — **Lemma 3.3 (PCRB)**, **Lemma 3.7
 > (Minimax Evidence-Optimality)**, and **Proposition 3.10 (Orbital Isotropy)** — are formally
 > **refuted** under all standing and local hypotheses using standard Lean axioms alone (see
-> [Refuted Key Results](#refuted-key-results) and [Formalization Notes](#formalization-notes)).
+> [Formalization Notes](#formalization-notes)).
 > All sound definitions, upstream lemmas, independent results (including Theorem 5.2, Remark 5.3,
 > the sound clauses of Corollary 5.4, and Sections 6–7 EWM diagnostics), six repairable statement
 > discrepancies, and standing-hypothesis non-vacuity witnesses are formalized in
@@ -20,56 +22,15 @@ This directory contains a Lean 4 formalization of:
 > downstream optimality claims invalidated by the refuted Section 3 results (Theorem 4.1 and the
 > non-Gaussian minimum-$H_\pi$ optimality clause of Corollary 5.4).
 
-## Refuted Key Results
-
-All refutations and standing-hypothesis non-vacuity witnesses below are proved with zero `sorry`s
-under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`) and are analyzed in detail
-in [Formalization Notes](#formalization-notes):
-
-* **Lemma 3.3 — Possibilistic Cramér–Rao Bound (`ESPF_Optimality_v5.tex:333–385`, `arXiv:2603.10065v1`)**:
-  Refuted by `Papers.arxiv_2603_10065.refute_lemma_3_3_pcrb` on a pairwise distinct 10-point
-  origin-symmetric 2D cross-polytope cloud under exact ESPF conjunctive update and
-  max-normalization, linear identity observation $h = \mathrm{id}$, falsification regime
-  ($\log \det \Pi_k < 0$), exact innovation-state isotropy (eq. (10)), VFI
-  spectral bounds on both full and inner MVEEs, non-degenerate $\alpha$-cuts on $(0, 1]$, and
-  both Sugeno (`espfInfoContent`) and canonical Choquet (`espfChoquetInfoContent`) information
-  content. Standing-hypothesis non-vacuity is witnessed by
-  `Papers.arxiv_2603_10065.nonvacuity_pcrb_standing_hypotheses`.
-* **Lemma 3.7 — Minimax Evidence-Optimality (`ESPF_Optimality_v5.tex:401–449`, `arXiv:2603.10065v1`)**:
-  Refuted on both claims:
-  (a) `Papers.arxiv_2603_10065.refute_lemma_3_7_min_q_mvee` constructs an injective 4-point 1D
-  cloud with linear $h = \mathrm{id}$, pairwise distinct innovations, and $\log \det \Pi < 0$
-  where the unique minimum-$q$ subset $J^*$ has strictly larger genuine MVEE determinant
-  ($81/1600$) than an evidence-only ordinal alternative ($9/400$);
-  (b) `Papers.arxiv_2603_10065.refute_lemma_3_7_rhoStar_unnormalized` shows raw
-  $\rho^*(i) = e^{-q^{(i)}/2}$ fails normalization $\max_{i \in J} \rho(i) = 1$ whenever all
-  $q^{(i)} > 0$, and `Papers.arxiv_2603_10065.refute_lemma_3_7_compatibility_suboptimal` shows
-  that even after max-normalization, $\rho'(i) = (\tilde{\rho}^*(i))^2$ strictly reduces
-  $H(J^*, \rho)$ within the evidence-only normalized class under linear $h = \mathrm{id}$, exact
-  isotropy eq. (10), and $\log \det \Pi < 0$.
-* **Proposition 3.10 — Isotropy for Orbital Mechanics (`ESPF_Optimality_v5.tex:459–474`, `arXiv:2603.10065v1`)**:
-  The claimed isotropy inequality eq. (10) under diagonal sensor whitening in LEO is refuted by
-  `Papers.arxiv_2603_10065.refute_prop_3_10_diagonal_whitening_isotropy` on a 16-point pairwise
-  distinct 7D LEO cloud around a strictly non-tangential state; the claimed Frobenius-norm upper
-  bound $\|L_e^{-1} H\|_F^2 \le \sigma_R^{-2} + \sigma_{\dot{R}}^{-2}$ is refuted by
-  `Papers.arxiv_2603_10065.matrixFrobeniusNormSq_whitened_orbitalJacobian_gt_of_grad_ne_zero`
-  and `Papers.arxiv_2603_10065.matrixFrobeniusNormSq_whitened_orbitalJacobian_gt_of_orthogonal`;
-  and the radial/tangential vanishing characterization is proved in the exact (opposite) direction
-  by `Papers.arxiv_2603_10065.orbitalLOS_dot_gradPosRangeRate_eq_zero`,
-  `Papers.arxiv_2603_10065.orbitalGradPosRangeRate_eq_zero_iff_parallel`, and
-  `Papers.arxiv_2603_10065.orbitalGradPosRangeRate_ne_zero_of_orthogonal`.
-
-**Downstream results invalidated by refuted Lemma 3.3, Lemma 3.7, and Proposition 3.10:** Theorem 4.1 (`ESPF_Optimality_v5.tex:479–506`) and the non-Gaussian minimum-$H_\pi$ optimality clause of Corollary 5.4 (`ESPF_Optimality_v5.tex:581–583`) depend directly on these refuted Section 3 claims and therefore carry no conditional-on-false-premise Lean proof (their sound definitions and independent Gaussian/Hölder clauses are proved in `RegimesAndEWM.lean` and `GaussianLimit.lean`).
-
 ## Formalization Notes
 
 Every counterexample, disproof, non-vacuity witness, and repaired theorem below is proved in
 `namespace Papers.arxiv_2603_10065` under standard Lean axioms (`propext`, `Classical.choice`,
 `Quot.sound`) with zero `sorry`s and zero external megatheorem axioms.
 
-### Part I. Refuted Key Results (Section 3)
+### Part I. Section 3 Counterexamples
 
-1. **Lemma 3.3 — Possibilistic Cramér–Rao Bound (`ESPF_Optimality_v5.tex:333–385`, `arXiv:2603.10065v1`)**:
+1. **Lemma 3.3 — Possibilistic Cramér–Rao Bound (`ESPF_Optimality_v5.tex:333–385`, `arXiv:2603.10065v2`)**:
    * **Compiled source statement**: For every epistemically admissible filter $F \in \mathcal{F}$
      (Definition 2.7), $H_{\pi,k|k} \ge H_{\pi,k|k-1} + \frac{n}{2} \log(1 - I_k)$.
    * **Mathematical obstruction**: Step 2 (`ESPF_Optimality_v5.tex:349`) reverses the compatibility
@@ -79,11 +40,14 @@ Every counterexample, disproof, non-vacuity witness, and repaired theorem below 
      holds with equality, Step 3 (`ESPF_Optimality_v5.tex:355–368`) asserts that retaining $i^*$ in
      $C_\alpha^{\mathrm{post}}$ for $\alpha \le 1 - I_k$ forces $\Pi_\alpha^J \succeq
      \frac{1}{n}(1 - I_k)\Pi_\alpha^{\mathrm{pre}}$ and $V_\alpha^{\mathrm{post}} \ge
-     (1 - I_k)^{n/2} V_\alpha^{\mathrm{pre}}$. Under linear identity observation $h(x) = x$, exact
-     isotropy eq. (10), falsification regime ($\log \det \Pi_k < 0$), VFI spectral bounds on both
-     full and inner MVEEs, and non-degenerate $\alpha$-cuts on $(0, 1]$, retaining inner points
-     tightly clustered near $y_k$ shrinks the inner $\alpha$-cut MVEE arbitrarily while keeping
-     outer innovations bounded, driving $H_{\pi,k|k} - H_{\pi,k|k-1}$ arbitrarily negative.
+     (1 - I_k)^{n/2} V_\alpha^{\mathrm{pre}}$. On a pairwise distinct 10-point origin-symmetric 2D
+     cross-polytope cloud under exact ESPF conjunctive update and max-normalization, linear identity
+     observation $h(x) = x$, exact isotropy eq. (10), falsification regime ($\log \det \Pi_k < 0$),
+     VFI spectral bounds on both full and inner MVEEs, non-degenerate $\alpha$-cuts on $(0, 1]$, and
+     both Sugeno (`espfInfoContent`) and canonical Choquet (`espfChoquetInfoContent`) information
+     content, retaining inner points tightly clustered near $y_k$ shrinks the inner $\alpha$-cut
+     MVEE arbitrarily while keeping outer innovations bounded, driving $H_{\pi,k|k} - H_{\pi,k|k-1}$
+     arbitrarily negative.
    * **Formal disproof and upstream proofs (`Papers/arxiv_2603_10065/PCRBAndMinimax.lean`)**:
      `Papers.arxiv_2603_10065.refute_lemma_3_3_pcrb` (under both Sugeno `espfInfoContent` and
      Choquet `espfChoquetInfoContent`), `Papers.arxiv_2603_10065.nonvacuity_pcrb_standing_hypotheses`,
@@ -91,7 +55,7 @@ Every counterexample, disproof, non-vacuity witness, and repaired theorem below 
      `Papers.arxiv_2603_10065.pcrb_step1_alphaCutVolume_le`, and
      `Papers.arxiv_2603_10065.pcrb_step2_attaining_bounds`.
 
-2. **Lemma 3.7 — Minimax Evidence-Optimality (`ESPF_Optimality_v5.tex:401–449`, `arXiv:2603.10065v1`)**:
+2. **Lemma 3.7 — Minimax Evidence-Optimality (`ESPF_Optimality_v5.tex:401–449`, `arXiv:2603.10065v2`)**:
    * **Compiled source statement**: Within the evidence-only comparison class of normalized pairs
      $(J, \rho)$ with $|J| = N_{\mathrm{target}}$ and $\max_{i \in J} \rho(i) = 1$, (a) the
      minimum-$q$ subset $J^*$ uniquely minimizes $\log\det(\mathrm{MVEE}(\{\chi^{(i)} : i \in J\}))$,
@@ -99,11 +63,16 @@ Every counterexample, disproof, non-vacuity witness, and repaired theorem below 
    * **Mathematical obstruction**: (1) Minimum-$q$ selection minimizes distance to $\chi^*$, whereas
      the MVEE is translation-invariant and depends only on the spread of the retained points;
      replacing a point on one side of $\chi^*$ by a slightly higher-$q$ point clustered closer to
-     the remaining points strictly shrinks the MVEE determinant. (2) Raw $\rho^*(i) = e^{-q^{(i)}/2}$
-     fails $\max_{i \in J}\rho(i) = 1$ whenever all $q^{(i)} > 0$; even after max-normalization
-     $\tilde{\rho}^*(i) = \mathrm{Comp}(q_i) / \max_j \mathrm{Comp}(q_j)$, $\rho'(i) =
-     (\tilde{\rho}^*(i))^2$ remains evidence-only, normalized, and identically ordered by $q$, yet
-     achieves strictly smaller $H(J^*, \rho') < H(J^*, \tilde{\rho}^*)$.
+     the remaining points strictly shrinks the MVEE determinant. Specifically,
+     `Papers.arxiv_2603_10065.refute_lemma_3_7_min_q_mvee` constructs an injective 4-point 1D cloud
+     with linear $h = \mathrm{id}$, pairwise distinct innovations, and $\log \det \Pi < 0$ where the
+     unique minimum-$q$ subset $J^*$ has strictly larger genuine MVEE determinant ($81/1600$) than
+     an evidence-only ordinal alternative ($9/400$). (2) Raw $\rho^*(i) = e^{-q^{(i)}/2}$ fails
+     normalization $\max_{i \in J}\rho(i) = 1$ whenever all $q^{(i)} > 0$; even after
+     max-normalization $\tilde{\rho}^*(i) = \mathrm{Comp}(q_i) / \max_j \mathrm{Comp}(q_j)$,
+     $\rho'(i) = (\tilde{\rho}^*(i))^2$ remains evidence-only, normalized, and identically ordered by
+     $q$, yet strictly reduces $H(J^*, \rho') < H(J^*, \tilde{\rho}^*)$ under linear $h = \mathrm{id}$,
+     exact isotropy eq. (10), and $\log \det \Pi < 0$.
    * **Formal disproofs and upstream proofs (`Papers/arxiv_2603_10065/PCRBAndMinimax.lean`)**:
      `Papers.arxiv_2603_10065.refute_lemma_3_7_min_q_mvee`,
      `Papers.arxiv_2603_10065.refute_lemma_3_7_rhoStar_unnormalized`,
@@ -113,7 +82,7 @@ Every counterexample, disproof, non-vacuity witness, and repaired theorem below 
      `espfKernelExtension_alphaCut_subset`, `espfKernelExtension_mveeVolume_mono`, and
      `survivor_mem_espfKernelExtension_alphaCut`.
 
-3. **Proposition 3.10 — Isotropy for Orbital Mechanics (`ESPF_Optimality_v5.tex:459–474`, `arXiv:2603.10065v1`)**:
+3. **Proposition 3.10 — Isotropy for Orbital Mechanics (`ESPF_Optimality_v5.tex:459–474`, `arXiv:2603.10065v2`)**:
    * **Compiled source statement**: For $x = (r, \dot{r}, C_d) \in \mathbb{R}^7$ and
      $h(x) = (\rho(x), \dot{\rho}(x))$, claims eq. (10) holds to first order outside the
      tangential set $\hat{u} \perp \dot{r}$, claiming $\|L_e^{-1} H\|_F^2 \le \sigma_R^{-2} +
@@ -126,18 +95,21 @@ Every counterexample, disproof, non-vacuity witness, and repaired theorem below 
      $H$ has rank $2$ whenever $\rho > 0$; $\|L_e^{-1} H\|_F^2 = \sigma_R^{-2} + \sigma_{\dot{R}}^{-2}(1 +
      \|\partial \dot{\rho}/\partial r\|^2) > \sigma_R^{-2} + \sigma_{\dot{R}}^{-2}$ whenever
      $\partial \dot{\rho}/\partial r \ne 0$; and under nominal LEO diagonal whitening
-     ($\sigma_R = 10^{-3}\text{ km}$, $\sigma_{\dot{R}} = 10^{-5}\text{ km/s}$, 10 km cloud), a
-     10 km offset produces whitened squared range innovation $10^8$, violating eq. (10) by $> 10^{14}$.
+     ($\sigma_R = 10^{-3}\text{ km}$, $\sigma_{\dot{R}} = 10^{-5}\text{ km/s}$, 10 km cloud), on a
+     16-point pairwise distinct 7D LEO cloud around a strictly non-tangential state, a 10 km offset
+     produces whitened squared range innovation $10^8$, violating eq. (10) by $> 10^{14}$.
    * **Formal disproofs and sound Jacobian results (`Papers/arxiv_2603_10065/OrbitalIsotropy.lean`)**:
      `Papers.arxiv_2603_10065.refute_prop_3_10_diagonal_whitening_isotropy`,
      `Papers.arxiv_2603_10065.matrixFrobeniusNormSq_whitened_orbitalJacobian_gt_of_grad_ne_zero`,
      `Papers.arxiv_2603_10065.matrixFrobeniusNormSq_whitened_orbitalJacobian_gt_of_orthogonal`,
      plus `trace_mul_core_mul_transpose_le_frobenius_mul_lambdaMax`, `hasFDerivAt_orbitalRange`,
      `hasFDerivAt_orbitalRangeRate`, `hasFDerivAt_orbitalMeasurement`,
-     `orbitalMeasurementJacobian_rank`, `orbitalLOS_dot_gradPosRangeRate_eq_zero`,
-     `orbitalGradPosRangeRate_eq_zero_iff_parallel`,
-     `orbitalGradPosRangeRate_ne_zero_of_orthogonal`, and
+     `orbitalMeasurementJacobian_rank`, `Papers.arxiv_2603_10065.orbitalLOS_dot_gradPosRangeRate_eq_zero`,
+     `Papers.arxiv_2603_10065.orbitalGradPosRangeRate_eq_zero_iff_parallel`,
+     `Papers.arxiv_2603_10065.orbitalGradPosRangeRate_ne_zero_of_orthogonal`, and
      `matrixFrobeniusNormSq_whitened_orbitalJacobian`.
+
+**Downstream results invalidated by refuted Lemma 3.3, Lemma 3.7, and Proposition 3.10:** Theorem 4.1 (`ESPF_Optimality_v5.tex:479–506`) and the non-Gaussian minimum-$H_\pi$ optimality clause of Corollary 5.4 (`ESPF_Optimality_v5.tex:581–583`) depend directly on these refuted Section 3 claims and therefore carry no conditional-on-false-premise Lean proof (their sound definitions and independent Gaussian/Hölder clauses are proved in `RegimesAndEWM.lean` and `GaussianLimit.lean`).
 
 ### Part II. Repairable Source Statement Discrepancies
 
@@ -235,11 +207,11 @@ the Section 6.3–6.4 7D 106-point diffusion-regime stress behavior are formaliz
 | Lemma 3.3 & Remarks 3.4–3.6 (`ESPF_Optimality_v5.tex:333–397`) | `Papers.arxiv_2603_10065.pcrb_step1_alphaCut_subset`, `pcrb_step1_alphaCutVolume_le`, `pcrb_step2_attaining_bounds`, `refute_lemma_3_3_step2_compatibility_ge`, `refute_lemma_3_3_pcrb`, `nonvacuity_pcrb_standing_hypotheses` | Source takes any $F \in \mathcal{F}$ (Definition 2.7), with Step 3 invoking eq. (10) isotropy and VFI; Lean enforces ALL standing & local hypotheses (injective 10-point 2D cross-polytope, exact ESPF update, linear $h = \mathrm{id}$, falsification regime, exact eq. (10), full & inner VFI, non-degenerate $\alpha$-cuts) | Source claims $H_{\pi,k|k} \ge H_{\pi,k|k-1} + \frac{n}{2}\log(1 - I_k)$; Lean proves Steps 1–2 and formally refutes the claimed bound under both Sugeno and Choquet $I_k$, with explicit standing-hypothesis non-vacuity | `IsEpistemicallyAdmissibleStep`, `possibilisticEntropy`, `espfInfoContent`, `espfChoquetInfoContent`, `isMVEE_crossPolytope` | Standard Lean axioms only; genuine MVEEs; non-vacuity witnessed; see Formalization Notes §1 | `REFUTED` |
 | Lemma 3.7 & Remarks 3.8–3.9 (`ESPF_Optimality_v5.tex:401–457`) | `Papers.arxiv_2603_10065.IsMinQSurvivorSet`, `IsStrictMinQSurvivorSet`, `isStrictMinQSurvivorSet_unique`, `espfSurvivorAlphaCut`, `espfSurvivorAlphaCutVolume`, `espfSurvivorPairEntropy`, `espfSurvivorAlphaCut_compatibility_eq`, `whitenedInnovation_linear_eq`, `espfKernelExtension_mono`, `espfKernelExtension_alphaCut_subset`, `espfKernelExtension_mveeVolume_mono`, `survivor_mem_espfKernelExtension_alphaCut`, `refute_lemma_3_7_min_q_mvee`, `refute_lemma_3_7_rhoStar_unnormalized`, `refute_lemma_3_7_compatibility_suboptimal` | Source takes support $\{\chi^{(i)}\}$, innovations $q^{(i)}_k$, linear $h$ (or nonlinear with eq. (10)), and evidence-only pairs $(J, \rho)$ with $|J| = N_{\mathrm{target}}$ and $\max_{i \in J} \rho(i) = 1$; Lean checks all hypotheses on linear $h = \mathrm{id}$ in falsification regime | Source claims $J^*$ uniquely minimizes $\log\det(\mathrm{MVEE})$ and $(J^*, \rho^*)$ uniquely minimizes $H(J, \rho)$; Lean proves sound upstream lemmas and Remark 3.9 kernel dilation, and formally refutes both claims (including after max-normalization of $\rho^*$) | `IsStrictMinQSurvivorSet`, `espfSurvivorPairEntropy`, `espfCompatibility`, `espfNormalizedDist`, `isMVEE_oneDim_interval`, `isMVEE_crossPolytope` | Standard Lean axioms only; genuine MVEEs; see Formalization Notes §2 | `REFUTED` |
 | Proposition 3.10 (`ESPF_Optimality_v5.tex:459–474`) | `Papers.arxiv_2603_10065.trace_mul_core_mul_transpose_le_frobenius_mul_lambdaMax`, `hasFDerivAt_orbitalMeasurement`, `orbitalMeasurementJacobian_rank`, `orbitalLOS_dot_gradPosRangeRate_eq_zero`, `orbitalGradPosRangeRate_eq_zero_iff_parallel`, `orbitalGradPosRangeRate_ne_zero_of_orthogonal`, `matrixFrobeniusNormSq_whitened_orbitalJacobian`, `matrixFrobeniusNormSq_whitened_orbitalJacobian_gt_of_grad_ne_zero`, `matrixFrobeniusNormSq_whitened_orbitalJacobian_gt_of_orthogonal`, `refute_prop_3_10_diagonal_whitening_isotropy` | Source takes 7D Cartesian state $(r, \dot{r}, C_d) \in \mathbb{R}^7$, range/range-rate $h(x) = (\rho, \dot{\rho})$, and LEO sensor noise $\sigma_R = 1\text{ m}$, $\sigma_{\dot{R}} = 10^{-5}\text{ km/s}$; Lean uses exact 7D `Fin 7 → ℝ` and `HasFDerivAt` | Source proves Frobenius–trace bound and rank-2 Jacobian, but claims $\|L_e^{-1} H\|_F^2 \le \sigma_R^{-2} + \sigma_{\dot{R}}^{-2}$, radial/tangential swap, and literal eq. (10) under diagonal whitening in LEO; Lean proves the genuine Fréchet Jacobian, rank 2, orthogonality, exact Frobenius norm, and refutes the false bound and diagonal-whitening eq. (10) | `orbitalMeasurement`, `orbitalMeasurementJacobian`, `HasFDerivAt`, `Matrix.rank`, `matrixFrobeniusNormSq`, `empiricalVar` | Genuine Fréchet calculus via `HasFDerivAt` and `Matrix.rank`; standard Lean axioms only; see Formalization Notes §3 | `REFUTED` |
-| Theorem 4.1 (`ESPF_Optimality_v5.tex:479–506`) | Sound definitions `IsFalsificationRegime`, `IsDiffusionRegime`, `espfPCRBTargetSurvivors` in `RegimesAndEWM.lean` (optimality conclusion invalidated by refuted Section 3 premises) | Strictly depends on refuted Lemma 3.3 (PCRB), Lemma 3.7 (Minimax Evidence-Optimality), and Proposition 3.10 | Downstream optimality claims depend on refuted premises; no conditional-on-false-premise wrapper is given | `IsFalsificationRegime`, `IsDiffusionRegime`, `espfPCRBTargetSurvivors` | Sound definitions retained; invalidated optimality conclusion documented under Refuted Key Results | `DOWNSTREAM_OF_REFUTED (Lemma 3.3 / Lemma 3.7 / Proposition 3.10)` |
+| Theorem 4.1 (`ESPF_Optimality_v5.tex:479–506`) | Sound definitions `IsFalsificationRegime`, `IsDiffusionRegime`, `espfPCRBTargetSurvivors` in `RegimesAndEWM.lean` (optimality conclusion invalidated by refuted Section 3 premises) | Strictly depends on refuted Lemma 3.3 (PCRB), Lemma 3.7 (Minimax Evidence-Optimality), and Proposition 3.10 | Downstream optimality claims depend on refuted premises; no conditional-on-false-premise wrapper is given | `IsFalsificationRegime`, `IsDiffusionRegime`, `espfPCRBTargetSurvivors` | Sound definitions retained; invalidated optimality conclusion documented in Formalization Notes | `DOWNSTREAM_OF_REFUTED (Lemma 3.3 / Lemma 3.7 / Proposition 3.10)` |
 | Definition 5.1 (`ESPF_Optimality_v5.tex:538–540`) | `Papers.arxiv_2603_10065.GaussianEpistemicLimit`, `standardGaussianEpistemicLimit`, `standardGaussianEpistemicLimit_obsMatrix_ne_zero`, `gaussianPossibilityProfile`, `gaussianConfidenceEllipsoid`, `mem_gaussianConfidenceEllipsoid_iff_le_gaussianPossibilityProfile`, `volume_gaussianConfidenceEllipsoid` | Source specifies $\Pi_k \to \Sigma_k \succ 0$, Gaussian profile $\pi$, linear $h(x) = Hx$, linear $f(x) = Fx$, $\Pi_y = R \succ 0$; Lean bundles these in `GaussianEpistemicLimit n m` with non-degenerate observation witness `standardGaussianEpistemicLimit` | Source defines Gaussian confidence ellipsoids $\mathcal{E}_\alpha$ and volume $V_\alpha^{\mathrm{Gauss}} = c_n (-2\log\alpha)^{n/2}(\det \Sigma)^{1/2}$; Lean proves level-set equivalence, exact Lebesgue volume `volume_gaussianConfidenceEllipsoid`, and directly wires `GaussianEpistemicLimit` into Theorem 5.2 and Corollary 5.4 | `GaussianEpistemicLimit`, `gaussianPossibilityProfile`, `gaussianConfidenceEllipsoid`, `volume_scaledEllipsoidSet` | Genuine Lebesgue measure via `volume_scaledEllipsoidSet`; non-degenerate witness for all `(n, m)` with nonzero observation matrix | `FAITHFUL` |
 | Theorem 5.2 (`ESPF_Optimality_v5.tex:542–548`) | `Papers.arxiv_2603_10065.intervalIntegral_log_neg_log`, `intervalIntegral_log_neg_two_mul_log`, `gaussianPossibilisticEntropy_eq`, `gaussianPossibilisticEntropy_eq_gaussianDifferentialEntropy_sub`, `gaussianPossibilisticEntropy_le_iff_det_le`, `kalmanJosephCov`, `gaussianPossibilisticEntropy_kalmanFilterGain_le`, `gaussianPossibilisticEntropy_kalmanFilterGain_lt_of_ne`, `GaussianEpistemicLimit.possibilisticEntropy_eq`, `GaussianEpistemicLimit.kalmanPostCov_eq_inv_precision`, `GaussianEpistemicLimit.kalmanFilterGain_le`, `GaussianEpistemicLimit.kalmanFilterGain_lt_of_ne` | Source takes Gaussian epistemic limit with $\Sigma, R \succ 0$ and linear $H$; Lean proves both free-matrix forms and dot-notation theorems directly on `(G : GaussianEpistemicLimit n m)` | Source proves $\int_0^1 \log(-2\log\alpha)\,d\alpha = \log 2 - \gamma$, exact reduction to Gaussian differential entropy up to $n$-only constant, determinant-ordering equivalence, and Kalman optimality; Lean proves all four plus exact precision-matrix posterior identity and strict uniqueness of `ProbabilityTheory.kalmanFilterGain` | `GaussianEpistemicLimit`, `gaussianPossibilisticEntropy`, `gaussianDifferentialEntropy`, `Real.eulerMascheroniConstant`, `ProbabilityTheory.kalmanFilterGain`, `ProbabilityTheory.kalmanMeasUpdateCov` | Reuses canonical `ProbabilityTheory.kalmanFilterGain` & `kalmanMeasUpdateCov`; proves Euler–Mascheroni integral from Mathlib `Real.eulerMascheroniConstant_eq_neg_integral_log` | `FAITHFUL` |
 | Remark 5.3 (`ESPF_Optimality_v5.tex:550–579`) | `Papers.arxiv_2603_10065.espfLogHolderMean`, `espfLogHolderMean_zero_eq_integral`, `espfLogHolderMean_zero_espfAlphaCutVolume`, `espfLogHolderMean_zero_gaussianAlphaCutVolume`, `tendsto_espfLogHolderMean_zero`, `tendsto_espfLogHolderMean_atTop`, `tendsto_espfLogHolderMean_atBot`, `monotone_espfLogHolderMean`, `strictMono_espfLogHolderMean_iff`, `holder_hierarchy_chain`, `log_ellipsoidVolume_ne_log_det_oneDim` | Source considers continuous Hölder power means $\log M_p(\{V_\alpha\})$ for positive volume profiles on $[0, 1]$ and genuine MVEE $\alpha$-cut volumes; Lean uses canonical `intervalIntegral.powerMean` | Source establishes $p \to 0, \pm\infty$ limits, monotonicity (strict iff non-constant), and $M_{-\infty} \le M_0 \le M_{+\infty}$, while line 562 conflates $\log V_0$ with $\log\det(\mathrm{MVEE})$; Lean proves all power-mean limits, strict monotonicity iff, MVEE hierarchy, and discrepancy witness `log_ellipsoidVolume_ne_log_det_oneDim` | `espfLogHolderMean`, `intervalIntegral.powerMean`, `possibilisticEntropy`, `gaussianPossibilisticEntropy` | Reuses canonical PaperLib `intervalIntegral.powerMean`; line 562 discrepancy in Formalization Notes §9 | `SOURCE_DISCREPANCY_REPAIRED` |
-| Corollary 5.4 (`ESPF_Optimality_v5.tex:581–583`) | `Papers.arxiv_2603_10065.espf_kalman_recovery_and_nongaussian_hierarchy` | Source combines Gaussian Kalman recovery with non-Gaussian ESPF behavior; Lean takes `(G : GaussianEpistemicLimit n m)`, gain `K`, and admissible step `F` with non-degenerate $C_1$ | Lean proves the sound Gaussian Kalman recovery, differential-entropy identity, and non-Gaussian Hölder hierarchy directly on `G` and `F`; the non-Gaussian minimum-$H_\pi$ optimality clause depends on refuted Theorem 4.1 and carries no conditional-on-false-premise wrapper | `GaussianEpistemicLimit`, `GaussianEpistemicLimit.kalmanFilterGain_le`, `GaussianEpistemicLimit.possibilisticEntropy_eq_differentialEntropy_sub`, `holder_hierarchy_chain` | Sound clauses proved on `GaussianEpistemicLimit` and `IsEpistemicallyAdmissibleStep`; invalidated optimality clause documented under Refuted Key Results | `FAITHFUL (sound clauses; optimality clause DOWNSTREAM_OF_REFUTED)` |
+| Corollary 5.4 (`ESPF_Optimality_v5.tex:581–583`) | `Papers.arxiv_2603_10065.espf_kalman_recovery_and_nongaussian_hierarchy` | Source combines Gaussian Kalman recovery with non-Gaussian ESPF behavior; Lean takes `(G : GaussianEpistemicLimit n m)`, gain `K`, and admissible step `F` with non-degenerate $C_1$ | Lean proves the sound Gaussian Kalman recovery, differential-entropy identity, and non-Gaussian Hölder hierarchy directly on `G` and `F`; the non-Gaussian minimum-$H_\pi$ optimality clause depends on refuted Theorem 4.1 and carries no conditional-on-false-premise wrapper | `GaussianEpistemicLimit`, `GaussianEpistemicLimit.kalmanFilterGain_le`, `GaussianEpistemicLimit.possibilisticEntropy_eq_differentialEntropy_sub`, `holder_hierarchy_chain` | Sound clauses proved on `GaussianEpistemicLimit` and `IsEpistemicallyAdmissibleStep`; invalidated optimality clause documented in Formalization Notes | `FAITHFUL (sound clauses; optimality clause DOWNSTREAM_OF_REFUTED)` |
 | Section 6 & Remark 6.1 (`ESPF_Optimality_v5.tex:585–654`) | `Papers.arxiv_2603_10065.espfNecessity`, `espfNecessity_eq_one_sub_sSup`, `espfNecessity_eq_necessity`, `espfNecessity_mem_Icc`, `espfNecessity_uniform_eq_zero`, `espfPruneCount`, `espfPruneCount_add_card`, `espfRawMaxSurprisal`, `espfAggregateSurprisal_le_rawMaxSurprisal`, `espfShannonSurrogate`, `espfShannonSurrogate_nonneg`, `espfShannonSurrogate_uniform`, `exists_ewm_sevenDim_106_stress_without_regime_flip`, `exists_ewm_necessity_saturation_sevenDim_106` | Source studies 7D Smolyak Level 3 ($n = 7, M = 106, N_{\min} = 15$) EWM diagnostics under nominal and stress conditions; Lean constructs explicit injective 106-point 7D clouds with genuine `IsMVEE` | Source defines necessity, prune count, and Shannon surrogate, and shows epistemic stress (surprisal saturation, necessity saturation, gradient contraction) can occur while $\log\det(\mathrm{MVEE}) > 0$ remains in the diffusion regime; Lean proves all diagnostic properties and explicit 7D 106-point stress witnesses | `espfNecessity`, `ProbabilityTheory.necessity`, `espfPruneCount`, `espfRawMaxSurprisal`, `espfShannonSurrogate`, `IsMVEE`, `IsDiffusionRegime`, `isMVEE_crossPolytope` | Genuine 7D 106-point injective clouds and MVEEs; empirical 877-step simulation logs & Tables 1–2 are non-deductive numerical data | `FAITHFUL` |
 | Section 7 (`ESPF_Optimality_v5.tex:750–809`) | `Papers.arxiv_2603_10065.eq_univ_of_minSurvivors_le_of_eq_minSurvivors`, `exists_proper_survivor_subset_of_minSurvivors_le_lt`, `smolyak_level3_sevenDim_pruning`, `forfeiting_gradient_increases_entropy` | Source analyzes §7.2 gradient preservation and §7.4 Smolyak Level 2 ($M = N_{\min}$) vs. Level 3 ($M = 106 > 15$) pruning; Lean takes finite support clouds and genuine MVEEs | Source notes forfeiting a negative gradient entropy strictly increases $H_\pi$, Level 2 allows no non-degenerate pruning, and Level 3 ($M = 106, n = 7$) permits proper pruning (e.g. $N_{\mathrm{target}} = 82$); Lean proves all four theorems | `espfMinSurvivors`, `espfGradientEntropy`, `possibilisticEntropy`, `uniformFinitePossibilityDist` | Direct structural consequences of Lemma 3.1 and `espfMinSurvivors` | `FAITHFUL` |
 
@@ -251,7 +223,7 @@ the Section 6.3–6.4 7D 106-point diffusion-regime stress behavior are formaliz
   Intelligence Group, Aerospace Engineering & Engineering Mechanics, The University of Texas at
   Austin)
 - **Copyright**: Copyright © 2026 Moriba Kemessia Jah (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2603.10065 (`arXiv:2603.10065v1`; arXiv cs.IT, submitted 12
+- **Source**: https://arxiv.org/abs/2603.10065 (`arXiv:2603.10065v2`; arXiv cs.IT, submitted 12
   March 2026)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0)
   (https://creativecommons.org/licenses/by/4.0/, legal code:

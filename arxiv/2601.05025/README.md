@@ -1,8 +1,10 @@
 # Spectral Properties of $C_0$-Semigroups of Positive Operators on $C^*$-Algebras
 
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 This directory contains a complete Lean 4 formalization of the paper
 *Spectral Properties of $C_0$-Semigroups of Positive Operators on $C^*$-Algebras*
-(`arXiv:2601.05025v1`, 2026) by Ulrich Groh. Every mathematical definition, identity, lemma,
+(`arXiv:2601.05025v2`, 2026) by Ulrich Groh. Every mathematical definition, identity, lemma,
 proposition, theorem, corollary, and sharpness remark across Sections 1–3 of the paper is
 formalized and proved in Lean 4 using unbounded partial linear operators (`LinearPMap`), strongly
 continuous one-parameter semigroups and groups (`StronglyContinuousSemigroup`,
@@ -10,8 +12,7 @@ continuous one-parameter semigroups and groups (`StronglyContinuousSemigroup`,
 
 ## Module Structure
 
-The umbrella entry point `Papers/arxiv_2601_05025.lean` exports seven modules under
-`namespace Papers.arxiv_2601_05025`:
+The package provides eight modules under `namespace Papers.arxiv_2601_05025`:
 
 - `Papers/arxiv_2601_05025/Defs.lean`: Section 1 standing definitions and identities — positive
   bounded operators (`IsPositiveOperator`), positive continuous linear functionals
@@ -21,6 +22,9 @@ The umbrella entry point `Papers/arxiv_2601_05025.lean` exports seven modules un
   identities, complex four-positive Jordan decomposition (`IsJordanOrderedSpace`), $W^*$-algebra
   preduals (`WStarPredual`), and the Sherman–Takeda realization of $\mathfrak{A}^*$ as a
   $W^*$-predual (`cstarDualWStarPredual`).
+- `Papers/arxiv_2601_05025/WStarPredual.lean`: Sakai's four-positive Jordan decomposition theorem
+  for abstract $W^*$-preduals (`WStarPredual.toIsJordanOrderedSpace`), derived directly from the
+  isometric duality `M ≃ₗᵢ[ℂ] StrongDual ℂ E` and positive-cone compatibility (`nonneg_iff`).
 - `Papers/arxiv_2601_05025/PositiveOperators.lean`: Section 2 spectral theory for positive
   bounded operators on $C^*$-algebras — Lemma 2.1, Theorem 2.2, Corollary 2.3, subsingleton
   sharpness, and a concrete coordinate-swap non-vacuity witness on `Fin 2 → ℂ`.
@@ -53,14 +57,14 @@ The umbrella entry point `Papers/arxiv_2601_05025.lean` exports seven modules un
 | :--- | :--- | :--- |
 | $-\infty \le \mathrm{s}(A) \le \omega_0 < \infty$ | `ams-sec1.tex:38,61` | `Papers.arxiv_2601_05025.section1_spectralBound_le_growthBound_lt_top` |
 | $r(T(t)) = \mathrm{e}^{\omega_0 t}$ ($t > 0$) | `ams-sec1.tex:46` | `Papers.arxiv_2601_05025.gelfandRadius_complexLinearOperator_eq_exp_of_growthBound_eq`, `Papers.arxiv_2601_05025.spectralRadius_complexLinearOperator_toReal_eq_exp_of_growthBound_eq`, `Papers.arxiv_2601_05025.spectralRadius_complexLinearOperator_toReal_eq_zero_of_growthBound_eq_bot` |
-| Laplace resolvent formula ($\mathrm{Re}(\lambda) > \omega_0$) | `ams-sec1.tex:68-73` | `Papers.arxiv_2601_05025.section1_resolvent_eq_integral_of_growthBound_lt` |
+| Laplace resolvent formula ($\mathrm{Re}(\lambda) > \omega_0$) | `ams-sec1.tex:52-56` | `Papers.arxiv_2601_05025.section1_resolvent_eq_integral_of_growthBound_lt` |
 | Lemma 2.1 | `ams-sec2.tex:16-19` | `Papers.arxiv_2601_05025.lemma_2_1_resolvent_inequality`, `Papers.arxiv_2601_05025.lemma_2_1_resolvent_inequality_norm_le_re` |
 | Eq. (1) | `ams-sec2.tex:20-23` | `Papers.arxiv_2601_05025.lemma_2_1_resolvent_inequality`, `Papers.arxiv_2601_05025.lemma_2_1_resolvent_inequality_norm_le_re` |
 | Theorem 2.2 | `ams-sec2.tex:43-56` | `Papers.arxiv_2601_05025.theorem_2_2_spectralRadius_mem_spectrum`, `Papers.arxiv_2601_05025.theorem_2_2_exists_state_dualAdjoint_eq`, `Papers.arxiv_2601_05025.theorem_2_2` |
 | Corollary 2.3 | `ams-sec2.tex:134-137` | `Papers.arxiv_2601_05025.corollary_2_3_pole_order_le` |
 | Theorem 3.1 | `ams-sec3.tex:13-21` | `Papers.arxiv_2601_05025.IsJordanOrderedSpace.tendsto_integral_resolvent`, `Papers.arxiv_2601_05025.theorem_3_1_cstar`, `Papers.arxiv_2601_05025.theorem_3_1_wstar_predual` |
 | Corollary 3.2 | `ams-sec3.tex:128-132` | `Papers.arxiv_2601_05025.IsJordanOrderedSpace.resolvent_inequality`, `Papers.arxiv_2601_05025.corollary_3_2_cstar`, `Papers.arxiv_2601_05025.corollary_3_2_wstar_predual` |
-| Eq. (8) | `ams-sec3.tex:133-136` | `Papers.arxiv_2601_05025.IsJordanOrderedSpace.resolvent_inequality`, `Papers.arxiv_2601_05025.corollary_3_2_cstar`, `Papers.arxiv_2601_05025.corollary_3_2_wstar_predual` |
+| Eq. (8) | `ams-sec3.tex:132-135` | `Papers.arxiv_2601_05025.IsJordanOrderedSpace.resolvent_inequality`, `Papers.arxiv_2601_05025.corollary_3_2_cstar`, `Papers.arxiv_2601_05025.corollary_3_2_wstar_predual` |
 | Theorem 3.3(i)–(iii) | `ams-sec3.tex:141-158` | `Papers.arxiv_2601_05025.theorem_3_3_spectralBound_eq_growthBound`, `Papers.arxiv_2601_05025.IsJordanOrderedSpace.spectralBound_mem_spectrum`, `Papers.arxiv_2601_05025.theorem_3_3_spectralBound_mem_spectrum`, `Papers.arxiv_2601_05025.theorem_3_3_unital_exists_state_adjoint_eigenvector`, `Papers.arxiv_2601_05025.theorem_3_3` |
 | Corollary 3.4 | `ams-sec3.tex:295-298` | `Papers.arxiv_2601_05025.IsJordanOrderedSpace.pole_order_le_on_vertical_line`, `Papers.arxiv_2601_05025.corollary_3_4_pole_order_le` |
 | Corollary 3.5 | `ams-sec3.tex:313-316` | `Papers.arxiv_2601_05025.corollary_3_5_positive_group` |
@@ -84,14 +88,16 @@ standard operator-algebra convention where unital $C^*$-algebras satisfy $\mathb
 
 ### Abstract $W^*$-Predual Interface (`WStarPredual`)
 
-In `Papers/arxiv_2601_05025/Defs.lean`, `WStarPredual M E` bundles
-`toIsJordanOrderedSpace : IsJordanOrderedSpace E` (Sakai's normal Jordan decomposition on the
-predual $E$) as an explicit interface field alongside `toDualEquiv : M ≃ₗᵢ[ℂ] StrongDual ℂ E` and
-`nonneg_iff`, rather than deriving the predual four-positive decomposition from `M ≃ₗᵢ[ℂ]
-StrongDual ℂ E` for an arbitrary abstract $W^*$-predual. For the dual $\mathfrak{A}^*$ of any
-$C^*$-algebra $\mathfrak{A}$ (Proposition 3.6(ii)), `cstarDualWStarPredual` proves all fields of
-`WStarPredual (CStarAlgebra.envelopingVonNeumann A) (StrongDual ℂ A)` from scratch via
-Sherman–Takeda duality (`CStarAlgebra.shermanTakedaEquiv A`).
+In `Papers/arxiv_2601_05025/Defs.lean`, `WStarPredual M E` requires only the linear isometric
+duality `toDualEquiv : M ≃ₗᵢ[ℂ] StrongDual ℂ E` and positive-cone compatibility `nonneg_iff`.
+In `Papers/arxiv_2601_05025/WStarPredual.lean`, `WStarPredual.toIsJordanOrderedSpace` derives the
+full four-positive Jordan decomposition property (`IsJordanOrderedSpace E`) directly from
+`toDualEquiv` and `nonneg_iff` (via the Krein–Šmulian theorem, Banach–Dieudonné
+weak*-continuity of the involution, and Hahn–Banach separation on the self-adjoint part). For the
+dual $\mathfrak{A}^*$ of any $C^*$-algebra $\mathfrak{A}$ (Proposition 3.6(ii)),
+`cstarDualWStarPredual` constructs
+`WStarPredual (CStarAlgebra.envelopingVonNeumann A) (StrongDual ℂ A)` via Sherman–Takeda duality
+(`CStarAlgebra.shermanTakedaEquiv A`).
 
 ### Statement Discrepancy in Remarks 3.7(ii) (`ams-sec3.tex:392-393`)
 
@@ -130,7 +136,7 @@ Adapted (AI-generated Lean 4 formalization) from:
 
 - **Author**: Ulrich Groh
 - **Title**: *Spectral Properties of $ C_{0}$-Semigroups of Positive Operators on C$^*$-Algebras*
-- **Source**: `arXiv:2601.05025v1` (https://arxiv.org/abs/2601.05025v1), 2026
+- **Source**: `arXiv:2601.05025v2` (https://arxiv.org/abs/2601.05025v2), 2026
 - **Source License**: Original paper copyright (c) 2026 the author(s), licensed under Creative
   Commons Attribution 4.0 International (`CC BY 4.0`, https://creativecommons.org/licenses/by/4.0/),
   provided without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).

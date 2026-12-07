@@ -11,8 +11,10 @@ module
 -/
 
 public import Mathlib.Analysis.Matrix.Normed
+public import Mathlib.Analysis.Normed.Algebra.Spectrum
 public import Mathlib.LinearAlgebra.Matrix.PosDef
 import Mathlib.LinearAlgebra.Matrix.Determinant.Basic
+import Mathlib.LinearAlgebra.Matrix.ToLinearEquiv
 
 /-!
 # Benchmark Matrix Families and Tikhonov Regularization in Image Restoration
@@ -27,6 +29,8 @@ approximating inverse matrices* (`arXiv:2609.04433v1`).
 - `Papers.arxiv_2609_04433.lehmerMatrix`, `Papers.arxiv_2609_04433.lehmerMatrix_isSymm`,
   `Papers.arxiv_2609_04433.trace_lehmerMatrix`: the symmetric `n × n` Lehmer matrix and
   its trace identity `tr(A) = n`.
+- `Papers.arxiv_2609_04433.riemannMatrix`, `Papers.arxiv_2609_04433.riemannMatrix_not_isSymm`:
+  the `n × n` Riemann matrix and counterexample showing non-symmetry for `n ≥ 2`.
 - `Papers.arxiv_2609_04433.hilbertHalfMatrix` and
   `Papers.arxiv_2609_04433.hilbertHalfMatrix_isSymm`: the symmetric Hankel test matrix
   `a_{i,j} = 0.5 / (n - i - j + 1.5)`.
@@ -36,28 +40,33 @@ approximating inverse matrices* (`arXiv:2609.04433v1`).
 - `Papers.arxiv_2609_04433.tikhonovMatrix`, `Papers.arxiv_2609_04433.tikhonovMatrix_posDef`,
   `Papers.arxiv_2609_04433.tikhonovMatrix_isUnit`: symmetric positive definiteness and
   invertibility of `A_reg = Aᵀ A + λ I` for `λ > 0`.
-- `Papers.arxiv_2609_04433.tikhonovInitApprox` and
-  `Papers.arxiv_2609_04433.tikhonov_initial_residual_quadratic_bound`: quadratic-form
-  spectral contraction `0 ≤ ⟪x, (I - A_reg X₀) x⟫ ≤ (1 - λ² / ‖A_reg‖_F²) ‖x‖²` for
+- `Papers.arxiv_2609_04433.tikhonovInitApprox`,
+  `Papers.arxiv_2609_04433.tikhonov_initial_residual_quadratic_bound`,
+  `Papers.arxiv_2609_04433.tikhonov_initial_residual_spectralRadius_real_lt_one`, and
+  `Papers.arxiv_2609_04433.tikhonov_initial_residual_spectralRadius_lt_one`: quadratic-form
+  contraction and direct spectral radius bound `ρ(I - A_reg X₀) < 1` for
   `X₀ = A_regᵀ / ‖A_reg‖_F²`.
 
 ## Source correspondence
 
-- Section 5 (`\label{sec:experiments}`, benchmark matrices): `lehmerMatrix`,
-  `lehmerMatrix_isSymm`, `trace_lehmerMatrix`, `hilbertHalfMatrix`, `hilbertHalfMatrix_isSymm`,
-  `leslieMatrix`, `det_leslieMatrix`, `isUnit_leslieMatrix`.
-- Subsection 5.1 (*Application to digital image restoration*): `tikhonovMatrix`,
-  `tikhonovMatrix_isSymm`, `tikhonovMatrix_posDef`, `tikhonovMatrix_isUnit`,
-  `tikhonovInitApprox`, `tikhonov_initial_residual_quadratic_bound`.
+- Section 5 (`ex_article.tex:350-383`, benchmark matrices): `lehmerMatrix`,
+  `lehmerMatrix_isSymm`, `trace_lehmerMatrix`, `riemannMatrix`, `riemannMatrix_not_isSymm`,
+  `hilbertHalfMatrix`, `hilbertHalfMatrix_isSymm`, `leslieMatrix`, `det_leslieMatrix`,
+  `isUnit_leslieMatrix`.
+- Subsection 5.1 (`ex_article.tex:454-485`, *Application to digital image restoration*):
+  `tikhonovMatrix`, `tikhonovMatrix_isSymm`, `tikhonovMatrix_posDef`, `tikhonovMatrix_isUnit`,
+  `tikhonovInitApprox`, `tikhonov_initial_residual_quadratic_bound`,
+  `tikhonov_initial_residual_spectralRadius_real_lt_one`,
+  `tikhonov_initial_residual_spectralRadius_lt_one`.
 
 ## Formalization Notes
 
-None in Section 5; note that in `ex_article.tex` (Section 5, description of Table 6) the Riemann
-matrix is informally referred to as symmetric, whereas `a_{i,j} = i - 1` for `i ∣ j` and `-1`
-otherwise is non-symmetric for `n ≥ 2` (`a_{1,2} = 0 ≠ -1 = a_{2,1}`).
+- In `ex_article.tex:359-367` (Section 5, description of Table 6), the Riemann matrix is
+  informally referred to as symmetric, whereas `a_{i,j} = i - 1` for `i ∣ j` and `-1` otherwise is
+  non-symmetric for `n ≥ 2` (`a_{1,2} = 0 ≠ -1 = a_{2,1}`, proved in `riemannMatrix_not_isSymm`).
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2609_04433
 
@@ -66,7 +75,7 @@ open scoped Matrix
 section BenchmarkMatrices
 
 /-- The `n × n` Lehmer matrix `a_{i,j} = min(i+1, j+1) / max(i+1, j+1)` (0-indexed `Fin n`). -/
-noncomputable def lehmerMatrix (n : ℕ) : Matrix (Fin n) (Fin n) ℝ :=
+@[expose] noncomputable def lehmerMatrix (n : ℕ) : Matrix (Fin n) (Fin n) ℝ :=
   Matrix.of fun i j ↦
     if i ≤ j then ((i.1 + 1 : ℕ) : ℝ) / ((j.1 + 1 : ℕ) : ℝ)
     else ((j.1 + 1 : ℕ) : ℝ) / ((i.1 + 1 : ℕ) : ℝ)
@@ -103,7 +112,7 @@ theorem trace_lehmerMatrix (n : ℕ) : Matrix.trace (lehmerMatrix n) = (n : ℝ)
 
 /-- The `n × n` shifted Hilbert/Hankel benchmark matrix
 `a_{i,j} = 0.5 / (n - (i + 1) - (j + 1) + 1.5)` (0-indexed `Fin n`). -/
-noncomputable def hilbertHalfMatrix (n : ℕ) : Matrix (Fin n) (Fin n) ℝ :=
+@[expose] noncomputable def hilbertHalfMatrix (n : ℕ) : Matrix (Fin n) (Fin n) ℝ :=
   Matrix.of fun i j ↦
     (0.5 : ℝ) / ((n : ℝ) - ((i.1 + 1 : ℕ) : ℝ) - ((j.1 + 1 : ℕ) : ℝ) + 1.5)
 
@@ -120,7 +129,7 @@ theorem hilbertHalfMatrix_isSymm (n : ℕ) : (hilbertHalfMatrix n).IsSymm := by
 
 /-- The `n × n` Leslie population matrix with top row `f` and subdiagonal `s`
 (`s_i` at `(i+1, i)`). -/
-def leslieMatrix {n : ℕ} (f s : Fin n → ℝ) : Matrix (Fin n) (Fin n) ℝ :=
+@[expose] def leslieMatrix {n : ℕ} (f s : Fin n → ℝ) : Matrix (Fin n) (Fin n) ℝ :=
   Matrix.of fun i j ↦
     if i.1 = 0 then f j
     else if i.1 = j.1 + 1 then s j
@@ -215,6 +224,24 @@ theorem isUnit_leslieMatrix {m : ℕ} {f s : Fin (m + 1) → ℝ}
   refine mul_ne_zero (mul_ne_zero (pow_ne_zero m (by norm_num)) hf) ?_
   exact Finset.prod_ne_zero_iff.mpr fun i _ ↦ hs i
 
+/-- The `n × n` Riemann matrix (`ex_article.tex:360-366`), with 0-indexed entry
+`(i : ℝ)` if `(i + 1) ∣ (j + 1)` and `-1` otherwise. -/
+@[expose] def riemannMatrix (n : ℕ) : Matrix (Fin n) (Fin n) ℝ :=
+  Matrix.of fun i j ↦ if (i.1 + 1) ∣ (j.1 + 1) then (i.1 : ℝ) else (-1 : ℝ)
+
+/-- Unfolding lemma for `riemannMatrix`. -/
+theorem riemannMatrix_apply (n : ℕ) (i j : Fin n) :
+    riemannMatrix n i j = if (i.1 + 1) ∣ (j.1 + 1) then (i.1 : ℝ) else (-1 : ℝ) := rfl
+
+/-- For every `n ≥ 2`, the Riemann matrix is not symmetric (`a_{1,2} = 0 ≠ -1 = a_{2,1}` in
+1-based indexing). -/
+theorem riemannMatrix_not_isSymm {n : ℕ} (hn : 2 ≤ n) : ¬ (riemannMatrix n).IsSymm := by
+  intro hsym
+  have h01 : (riemannMatrix n)ᵀ ⟨0, by omega⟩ ⟨1, by omega⟩ =
+      riemannMatrix n ⟨0, by omega⟩ ⟨1, by omega⟩ :=
+    congrFun (congrFun hsym ⟨0, by omega⟩) ⟨1, by omega⟩
+  simp [Matrix.transpose_apply, riemannMatrix_apply] at h01
+
 end BenchmarkMatrices
 
 section TikhonovDef
@@ -223,7 +250,7 @@ variable {n : Type*} [Fintype n] [DecidableEq n]
 
 /-- Tikhonov-regularized normal matrix `A_reg = Aᵀ A + λ I` (`\lambda > 0`) used in Subsection 5.1
 (*Application to digital image restoration*). -/
-def tikhonovMatrix (A : Matrix n n ℝ) (lam : ℝ) : Matrix n n ℝ :=
+@[expose] def tikhonovMatrix (A : Matrix n n ℝ) (lam : ℝ) : Matrix n n ℝ :=
   Aᵀ * A + lam • (1 : Matrix n n ℝ)
 
 /-- Unfolding lemma for `tikhonovMatrix`. -/
@@ -270,7 +297,7 @@ variable {n : Type*} [Fintype n] [DecidableEq n]
 attribute [local instance] Matrix.frobeniusNormedRing Matrix.frobeniusNormedSpace
 
 /-- Initial inverse approximation `X₀ = A_regᵀ / ‖A_reg‖_F²` from Subsection 5.1. -/
-noncomputable def tikhonovInitApprox (A : Matrix n n ℝ) (lam : ℝ) : Matrix n n ℝ :=
+@[expose] noncomputable def tikhonovInitApprox (A : Matrix n n ℝ) (lam : ℝ) : Matrix n n ℝ :=
   (1 / ‖tikhonovMatrix A lam‖ ^ 2) • (tikhonovMatrix A lam)ᵀ
 
 /-- Unfolding lemma for `tikhonovInitApprox`. -/
@@ -392,6 +419,197 @@ theorem tikhonov_initial_residual_quadratic_bound [Nonempty n] (A : Matrix n n �
       rw [heq]
       exact mul_le_mul_of_nonneg_left hlower_sq (by positivity)
     linarith
+
+private lemma tikhonov_initial_residual_isSymm (A : Matrix n n ℝ) (lam : ℝ) :
+    (1 - tikhonovMatrix A lam * tikhonovInitApprox A lam).IsSymm := by
+  have hsymm : (tikhonovMatrix A lam)ᵀ = tikhonovMatrix A lam := tikhonovMatrix_isSymm A lam
+  rw [Matrix.IsSymm, Matrix.transpose_sub, Matrix.transpose_one, Matrix.transpose_mul,
+    tikhonovInitApprox_def, Matrix.transpose_smul, Matrix.transpose_transpose, hsymm,
+    Matrix.mul_smul, Matrix.smul_mul]
+
+/-- Real spectral radius contraction for the Tikhonov initial residual (`ex_article.tex:471-474`,
+`482-485`, Subsection 5.1): for `λ > 0` and `[Nonempty n]`,
+`spectralRadius ℝ (I - A_reg X₀) ≤ 1 - λ² / ‖A_reg‖_F² < 1`. -/
+theorem tikhonov_initial_residual_spectralRadius_real_lt_one [Nonempty n] (A : Matrix n n ℝ)
+    {lam : ℝ} (hlam : 0 < lam) :
+    let Areg := tikhonovMatrix A lam
+    let X₀ := tikhonovInitApprox A lam
+    spectralRadius ℝ (1 - Areg * X₀) ≤ ENNReal.ofReal (1 - lam ^ 2 / ‖Areg‖ ^ 2) ∧
+      spectralRadius ℝ (1 - Areg * X₀) < 1 := by
+  intro Areg X₀
+  set M : Matrix n n ℝ := 1 - Areg * X₀
+  set r : ℝ := 1 - lam ^ 2 / ‖Areg‖ ^ 2
+  obtain ⟨i₀⟩ := ‹Nonempty n›
+  obtain ⟨_, hratio_le, _, _⟩ := tikhonov_initial_residual_quadratic_bound A hlam (Pi.single i₀ 1)
+  have hr_nonneg : 0 ≤ r := sub_nonneg.mpr hratio_le
+  have hr_lt_one : r < 1 := by
+    obtain ⟨hratio_pos, _, _, _⟩ :=
+      tikhonov_initial_residual_quadratic_bound A hlam (Pi.single i₀ 1)
+    dsimp only [r]
+    linarith
+  have hspec_le : spectralRadius ℝ M ≤ ENNReal.ofReal r := by
+    rw [spectralRadius_eq_of_unital]
+    refine iSup₂_le fun μ hμ ↦ ?_
+    have hnotUnit : ¬ IsUnit (algebraMap ℝ (Matrix n n ℝ) μ - M) :=
+      spectrum.mem_iff.mp hμ
+    have hdet : (μ • (1 : Matrix n n ℝ) - M).det = 0 := by
+      have halg : algebraMap ℝ (Matrix n n ℝ) μ - M = μ • (1 : Matrix n n ℝ) - M := by
+        rw [Algebra.algebraMap_eq_smul_one]
+      rw [halg, Matrix.isUnit_iff_isUnit_det, isUnit_iff_ne_zero, not_not] at hnotUnit
+      exact hnotUnit
+    obtain ⟨v, hv0, hv_eq⟩ := Matrix.exists_mulVec_eq_zero_iff.mpr hdet
+    have hMv : M *ᵥ v = μ • v := by
+      rw [Matrix.sub_mulVec, Matrix.smul_mulVec, Matrix.one_mulVec, sub_eq_zero] at hv_eq
+      exact hv_eq.symm
+    have hvv_pos : 0 < dotProduct v v := by
+      obtain ⟨i, hi⟩ := Function.ne_iff.mp hv0
+      rw [dotProduct]
+      refine Finset.sum_pos' (fun j _ ↦ mul_self_nonneg (v j))
+        ⟨i, Finset.mem_univ i, mul_self_pos.mpr hi⟩
+    obtain ⟨_, _, hq_low, hq_high⟩ := tikhonov_initial_residual_quadratic_bound A hlam v
+    have hq_eq : dotProduct v (M *ᵥ v) = μ * dotProduct v v := by
+      rw [hMv, dotProduct_smul, smul_eq_mul]
+    rw [hq_eq] at hq_low hq_high
+    have hμ_nonneg : 0 ≤ μ := nonneg_of_mul_nonneg_left hq_low hvv_pos
+    have hμ_le : μ ≤ r := le_of_mul_le_mul_right hq_high hvv_pos
+    have hnorm_le : ‖μ‖ ≤ r := by
+      rw [Real.norm_of_nonneg hμ_nonneg]
+      exact hμ_le
+    rw [← ENNReal.ofReal_coe_nnreal, coe_nnNorm]
+    exact ENNReal.ofReal_le_ofReal hnorm_le
+  refine ⟨hspec_le, lt_of_le_of_lt hspec_le ?_⟩
+  rw [← ENNReal.ofReal_one]
+  exact (ENNReal.ofReal_lt_ofReal_iff zero_lt_one).mpr hr_lt_one
+
+/-- Complex spectral radius contraction for the Tikhonov initial residual
+(`ex_article.tex:471-474`, `482-485`, Subsection 5.1): for `λ > 0` and `[Nonempty n]`,
+`spectralRadius ℂ ((I - A_reg X₀).map Complex.ofReal) ≤ 1 - λ² / ‖A_reg‖_F² < 1`. -/
+theorem tikhonov_initial_residual_spectralRadius_lt_one [Nonempty n] (A : Matrix n n ℝ)
+    {lam : ℝ} (hlam : 0 < lam) :
+    let Areg := tikhonovMatrix A lam
+    let X₀ := tikhonovInitApprox A lam
+    spectralRadius ℂ ((1 - Areg * X₀).map Complex.ofReal) ≤
+        ENNReal.ofReal (1 - lam ^ 2 / ‖Areg‖ ^ 2) ∧
+      spectralRadius ℂ ((1 - Areg * X₀).map Complex.ofReal) < 1 := by
+  intro Areg X₀
+  set M : Matrix n n ℝ := 1 - Areg * X₀
+  set MC : Matrix n n ℂ := M.map Complex.ofReal
+  set r : ℝ := 1 - lam ^ 2 / ‖Areg‖ ^ 2
+  obtain ⟨i₀⟩ := ‹Nonempty n›
+  obtain ⟨hratio_pos, hratio_le, _, _⟩ :=
+    tikhonov_initial_residual_quadratic_bound A hlam (Pi.single i₀ 1)
+  have hr_nonneg : 0 ≤ r := sub_nonneg.mpr hratio_le
+  have hr_lt_one : r < 1 := by dsimp only [r]; linarith
+  have hMsymm : M.IsSymm := tikhonov_initial_residual_isSymm A lam
+  have hspec_le : spectralRadius ℂ MC ≤ ENNReal.ofReal r := by
+    rw [spectralRadius_eq_of_unital]
+    refine iSup₂_le fun μ hμ ↦ ?_
+    have hnotUnit : ¬ IsUnit (algebraMap ℂ (Matrix n n ℂ) μ - MC) :=
+      spectrum.mem_iff.mp hμ
+    have hdet : (μ • (1 : Matrix n n ℂ) - MC).det = 0 := by
+      have halg : algebraMap ℂ (Matrix n n ℂ) μ - MC = μ • (1 : Matrix n n ℂ) - MC := by
+        rw [Algebra.algebraMap_eq_smul_one]
+      rw [halg, Matrix.isUnit_iff_isUnit_det, isUnit_iff_ne_zero, not_not] at hnotUnit
+      exact hnotUnit
+    obtain ⟨v, hv0, hv_eq⟩ := Matrix.exists_mulVec_eq_zero_iff.mpr hdet
+    have hMv : MC *ᵥ v = μ • v := by
+      rw [Matrix.sub_mulVec, Matrix.smul_mulVec, Matrix.one_mulVec, sub_eq_zero] at hv_eq
+      exact hv_eq.symm
+    let x : n → ℝ := fun i ↦ (v i).re
+    let y : n → ℝ := fun i ↦ (v i).im
+    have hv_norm_pos : 0 < dotProduct x x + dotProduct y y := by
+      obtain ⟨i, hi⟩ := Function.ne_iff.mp hv0
+      have hxy : 0 < x i * x i + y i * y i := by
+        by_contra hle
+        push Not at hle
+        have hx0 : x i = 0 := by nlinarith [mul_self_nonneg (x i), mul_self_nonneg (y i)]
+        have hy0 : y i = 0 := by nlinarith [mul_self_nonneg (x i), mul_self_nonneg (y i)]
+        apply hi
+        exact Complex.ext hx0 hy0
+      have hxsum : 0 ≤ dotProduct x x := by
+        rw [dotProduct]; exact Finset.sum_nonneg fun j _ ↦ mul_self_nonneg (x j)
+      have hysum : 0 ≤ dotProduct y y := by
+        rw [dotProduct]; exact Finset.sum_nonneg fun j _ ↦ mul_self_nonneg (y j)
+      have hxle : x i * x i ≤ dotProduct x x := by
+        rw [dotProduct]
+        exact Finset.single_le_sum (fun j _ ↦ mul_self_nonneg (x j)) (Finset.mem_univ i)
+      have hyle : y i * y i ≤ dotProduct y y := by
+        rw [dotProduct]
+        exact Finset.single_le_sum (fun j _ ↦ mul_self_nonneg (y j)) (Finset.mem_univ i)
+      linarith
+    have hcross : ∑ i : n, ∑ j : n, M i j * (x i * y j - y i * x j) = 0 := by
+      have hsplit : ∑ i : n, ∑ j : n, M i j * (x i * y j - y i * x j) =
+          (∑ i : n, ∑ j : n, M i j * x i * y j) -
+            (∑ i : n, ∑ j : n, M i j * y i * x j) := by
+        simp_rw [mul_sub, Finset.sum_sub_distrib, mul_assoc]
+      have hswap : ∑ i : n, ∑ j : n, M i j * x i * y j =
+          ∑ i : n, ∑ j : n, M i j * y i * x j := by
+        rw [Finset.sum_comm]
+        refine Finset.sum_congr rfl fun j _ ↦ Finset.sum_congr rfl fun i _ ↦ ?_
+        have hji : M i j = M j i := congrFun (congrFun hMsymm j) i
+        rw [hji]
+        ring
+      linarith
+    have hquad_re : (dotProduct (star v) (MC *ᵥ v)).re =
+        dotProduct x (M *ᵥ x) + dotProduct y (M *ᵥ y) := by
+      simp only [dotProduct, Pi.star_apply, Complex.star_def, Matrix.mulVec, MC,
+        Matrix.map_apply, Finset.mul_sum, Complex.re_sum]
+      rw [← Finset.sum_add_distrib]
+      refine Finset.sum_congr rfl fun i _ ↦ ?_
+      rw [← Finset.sum_add_distrib]
+      refine Finset.sum_congr rfl fun j _ ↦ ?_
+      simp [x, y, Complex.mul_re, Complex.conj_re, Complex.conj_im, Complex.ofReal_re,
+        Complex.ofReal_im]
+    have hquad_im : (dotProduct (star v) (MC *ᵥ v)).im = 0 := by
+      have him : (dotProduct (star v) (MC *ᵥ v)).im =
+          ∑ i : n, ∑ j : n, M i j * (x i * y j - y i * x j) := by
+        simp only [dotProduct, Pi.star_apply, Complex.star_def, Matrix.mulVec, MC,
+          Matrix.map_apply, Finset.mul_sum, Complex.im_sum]
+        refine Finset.sum_congr rfl fun i _ ↦ Finset.sum_congr rfl fun j _ ↦ ?_
+        simp [x, y, Complex.mul_im, Complex.conj_re, Complex.conj_im, Complex.ofReal_re,
+          Complex.ofReal_im]
+        ring
+      rw [him, hcross]
+    have hstar_v : dotProduct (star v) v = ((dotProduct x x + dotProduct y y : ℝ) : ℂ) := by
+      apply Complex.ext
+      · simp only [dotProduct, Pi.star_apply, Complex.star_def, Complex.re_sum, Complex.ofReal_re]
+        rw [← Finset.sum_add_distrib]
+        refine Finset.sum_congr rfl fun i _ ↦ ?_
+        simp [x, y, Complex.mul_re, Complex.conj_re, Complex.conj_im]
+      · simp only [dotProduct, Pi.star_apply, Complex.star_def, Complex.im_sum, Complex.ofReal_im]
+        refine Finset.sum_eq_zero fun i _ ↦ ?_
+        simp [Complex.mul_im, Complex.conj_re, Complex.conj_im]
+        ring
+    have hrhs : dotProduct (star v) (MC *ᵥ v) =
+        μ * ((dotProduct x x + dotProduct y y : ℝ) : ℂ) := by
+      rw [hMv, dotProduct_smul, smul_eq_mul, hstar_v]
+    have hμ_im : μ.im = 0 := by
+      have him := congrArg Complex.im hrhs
+      rw [hquad_im] at him
+      simp only [Complex.mul_im, Complex.ofReal_re, Complex.ofReal_im, mul_zero, zero_add] at him
+      exact (mul_eq_zero.mp him.symm).resolve_right (ne_of_gt hv_norm_pos)
+    have hμ_re_eq : μ.re * (dotProduct x x + dotProduct y y) =
+        dotProduct x (M *ᵥ x) + dotProduct y (M *ᵥ y) := by
+      have hre := congrArg Complex.re hrhs
+      rw [hquad_re] at hre
+      simp only [Complex.mul_re, Complex.ofReal_re, Complex.ofReal_im, mul_zero, sub_zero] at hre
+      exact hre.symm
+    obtain ⟨_, _, hx_low, hx_high⟩ := tikhonov_initial_residual_quadratic_bound A hlam x
+    obtain ⟨_, _, hy_low, hy_high⟩ := tikhonov_initial_residual_quadratic_bound A hlam y
+    have hsum_low : 0 ≤ μ.re * (dotProduct x x + dotProduct y y) := by linarith
+    have hsum_high : μ.re * (dotProduct x x + dotProduct y y) ≤
+        r * (dotProduct x x + dotProduct y y) := by linarith
+    have hμ_nonneg : 0 ≤ μ.re := nonneg_of_mul_nonneg_left hsum_low hv_norm_pos
+    have hμ_le : μ.re ≤ r := le_of_mul_le_mul_right hsum_high hv_norm_pos
+    have hμ_real : μ = (μ.re : ℂ) := Complex.ext rfl hμ_im
+    have hnorm_le : ‖μ‖ ≤ r := by
+      rw [hμ_real, Complex.norm_real, Real.norm_of_nonneg hμ_nonneg]
+      exact hμ_le
+    rw [← ENNReal.ofReal_coe_nnreal, coe_nnNorm]
+    exact ENNReal.ofReal_le_ofReal hnorm_le
+  refine ⟨hspec_le, lt_of_le_of_lt hspec_le ?_⟩
+  rw [← ENNReal.ofReal_one]
+  exact (ENNReal.ofReal_lt_ofReal_iff zero_lt_one).mpr hr_lt_one
 
 end FrobeniusInitialization
 

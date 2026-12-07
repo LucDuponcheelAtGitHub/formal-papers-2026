@@ -1,7 +1,7 @@
 module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Omer Angel, Gourab Ray, Yinon Spinka, "A
-   noisy min-max game on trees", arXiv:2605.11539, https://arxiv.org/abs/2605.11539. Original
+   noisy min-max game on trees", arXiv:2605.11539v1, https://arxiv.org/abs/2605.11539. Original
    paper copyright (c) 2026 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -28,21 +28,21 @@ $d \ge 3$ under standard Lean axioms.
 
 ## Main declarations
 
-* `Papers.«arxiv-2605.11539».IsIntCdf`, `Papers.«arxiv-2605.11539».IsEvenIntCdf`,
-  `Papers.«arxiv-2605.11539».measureIntOfCdf`, `Papers.«arxiv-2605.11539».probMeasureRealOfIntCdf`,
-  `Papers.«arxiv-2605.11539».tendsto_probMeasureRealOfIntCdf_iff`: integer CDFs, Stieltjes measures
+* `Papers.arxiv_2605_11539.IsIntCdf`, `Papers.arxiv_2605_11539.IsEvenIntCdf`,
+  `Papers.arxiv_2605_11539.measureIntOfCdf`, `Papers.arxiv_2605_11539.probMeasureRealOfIntCdf`,
+  `Papers.arxiv_2605_11539.tendsto_probMeasureRealOfIntCdf_iff`: integer CDFs, Stieltjes measures
   on `ℤ` and `ℝ`, and equivalence between weak convergence and pointwise CDF convergence.
-* `Papers.«arxiv-2605.11539».phiOp`, `Papers.«arxiv-2605.11539».phiPrimeOp`,
-  `Papers.«arxiv-2605.11539».psiOp`, `Papers.«arxiv-2605.11539».shiftOp`,
-  `Papers.«arxiv-2605.11539».reflectOp`, `Papers.«arxiv-2605.11539».roundStepG`,
-  `Papers.«arxiv-2605.11539».upperStepH`: distributional operators and one-step cookie recursions.
-* `Papers.«arxiv-2605.11539».evenFixedPointCdfTwo`,
-  `Papers.«arxiv-2605.11539».twoParamFixedPointCdfTwo`,
-  `Papers.«arxiv-2605.11539».existsUnique_intCdf_fixedPoint_two`,
-  `Papers.«arxiv-2605.11539».existsUnique_evenIntCdf_fixedPoint_two`: fixed-point families and
+* `Papers.arxiv_2605_11539.phiOp`, `Papers.arxiv_2605_11539.phiPrimeOp`,
+  `Papers.arxiv_2605_11539.psiOp`, `Papers.arxiv_2605_11539.shiftOp`,
+  `Papers.arxiv_2605_11539.reflectOp`, `Papers.arxiv_2605_11539.roundStepG`,
+  `Papers.arxiv_2605_11539.upperStepH`: distributional operators and one-step cookie recursions.
+* `Papers.arxiv_2605_11539.evenFixedPointCdfTwo`,
+  `Papers.arxiv_2605_11539.twoParamFixedPointCdfTwo`,
+  `Papers.arxiv_2605_11539.existsUnique_intCdf_fixedPoint_two`,
+  `Papers.arxiv_2605_11539.existsUnique_evenIntCdf_fixedPoint_two`: fixed-point families and
   uniqueness for $d = 2$.
-* `Papers.«arxiv-2605.11539».not_exists_intCdf_fixedPoint_shift_of_three_le`,
-  `Papers.«arxiv-2605.11539».not_exists_evenIntCdf_fixedPoint_shift_of_three_le`: nonexistence of
+* `Papers.arxiv_2605_11539.not_exists_intCdf_fixedPoint_shift_of_three_le`,
+  `Papers.arxiv_2605_11539.not_exists_evenIntCdf_fixedPoint_shift_of_three_le`: nonexistence of
   shift-symmetric fixed points for $d \ge 3$.
 
 ## Source correspondence
@@ -62,7 +62,7 @@ $d \ge 3$ under standard Lean axioms.
   Remark gives the family $F_{\alpha,\beta}$ ($\beta \in [\alpha, h(\alpha)]$). Both are proved.
 -/
 
-@[expose] public section
+public section
 
 open Filter Function MeasureTheory ProbabilityTheory Set Topology
 open scoped ENNReal NNReal BoundedContinuousFunction
@@ -75,7 +75,7 @@ namespace Papers.arxiv_2605_11539
 `-∞` and to `1` at `+∞`. -/
 def IsIntCdf (F : ℤ → ℝ) : Prop := Monotone F ∧ Tendsto F atBot (𝓝 0) ∧ Tendsto F atTop (𝓝 1)
 theorem isIntCdf_def (F : ℤ → ℝ) :
-    IsIntCdf F ↔ Monotone F ∧ Tendsto F atBot (𝓝 0) ∧ Tendsto F atTop (𝓝 1) := Iff.rfl
+    IsIntCdf F ↔ Monotone F ∧ Tendsto F atBot (𝓝 0) ∧ Tendsto F atTop (𝓝 1) := by exact Iff.rfl
 theorem IsIntCdf.monotone {F : ℤ → ℝ} (hF : IsIntCdf F) : Monotone F := hF.1
 theorem IsIntCdf.tendsto_atBot {F : ℤ → ℝ} (hF : IsIntCdf F) : Tendsto F atBot (𝓝 0) := hF.2.1
 theorem IsIntCdf.tendsto_atTop {F : ℤ → ℝ} (hF : IsIntCdf F) : Tendsto F atTop (𝓝 1) := hF.2.2
@@ -96,17 +96,17 @@ theorem IsIntCdf.mem_Icc {F : ℤ → ℝ} (hF : IsIntCdf F) (i : ℤ) : F i ∈
 satisfies `F (2 * i) = F (2 * i + 1)` for every integer `i`. -/
 def IsEvenIntCdf (F : ℤ → ℝ) : Prop := IsIntCdf F ∧ ∀ i : ℤ, F (2 * i) = F (2 * i + 1)
 theorem isEvenIntCdf_def (F : ℤ → ℝ) :
-    IsEvenIntCdf F ↔ IsIntCdf F ∧ ∀ i : ℤ, F (2 * i) = F (2 * i + 1) := Iff.rfl
+    IsEvenIntCdf F ↔ IsIntCdf F ∧ ∀ i : ℤ, F (2 * i) = F (2 * i + 1) := by exact Iff.rfl
 theorem IsEvenIntCdf.isIntCdf {F : ℤ → ℝ} (hF : IsEvenIntCdf F) : IsIntCdf F := hF.1
 theorem IsEvenIntCdf.apply_two_mul_add_one {F : ℤ → ℝ} (hF : IsEvenIntCdf F) (i : ℤ) :
     F (2 * i + 1) = F (2 * i) := (hF.2 i).symm
 
 /-- The integer cumulative distribution function associated with a measure `μ` on `ℤ`. -/
 noncomputable def intCdfOfLaw (μ : Measure ℤ) (i : ℤ) : ℝ := μ.real (Iic i)
-theorem intCdfOfLaw_def (μ : Measure ℤ) : intCdfOfLaw μ = fun i ↦ μ.real (Iic i) := rfl
+theorem intCdfOfLaw_def (μ : Measure ℤ) : intCdfOfLaw μ = fun i ↦ μ.real (Iic i) := by rfl
 
 @[simp]
-theorem intCdfOfLaw_apply (μ : Measure ℤ) (i : ℤ) : intCdfOfLaw μ i = μ.real (Iic i) := rfl
+theorem intCdfOfLaw_apply (μ : Measure ℤ) (i : ℤ) : intCdfOfLaw μ i = μ.real (Iic i) := by rfl
 
 /-- The integer cumulative distribution function of an integer-valued random variable `Z` under a
 measure `P`. -/
@@ -114,11 +114,11 @@ noncomputable def intCdf {Ω : Type*} [MeasurableSpace Ω] (P : Measure Ω) (Z :
   P.real {ω | Z ω ≤ i}
 
 theorem intCdf_def {Ω : Type*} [MeasurableSpace Ω] (P : Measure Ω) (Z : Ω → ℤ) :
-    intCdf P Z = fun i ↦ P.real {ω | Z ω ≤ i} := rfl
+    intCdf P Z = fun i ↦ P.real {ω | Z ω ≤ i} := by rfl
 
 @[simp]
 theorem intCdf_apply {Ω : Type*} [MeasurableSpace Ω] (P : Measure Ω) (Z : Ω → ℤ) (i : ℤ) :
-    intCdf P Z i = P.real {ω | Z ω ≤ i} := rfl
+    intCdf P Z i = P.real {ω | Z ω ≤ i} := by rfl
 
 /-- For an almost-everywhere measurable integer-valued random variable `Z`, `intCdf P Z` agrees
 with `intCdfOfLaw (P.map Z)`. -/
@@ -177,7 +177,7 @@ noncomputable def measureIntOfCdf (F : ℤ → ℝ) : Measure ℤ :=
 
 theorem measureIntOfCdf_def (F : ℤ → ℝ) :
     measureIntOfCdf F =
-      Measure.sum (fun k : ℤ ↦ ENNReal.ofReal (F k - F (k - 1)) • Measure.dirac k) := rfl
+      Measure.sum (fun k : ℤ ↦ ENNReal.ofReal (F k - F (k - 1)) • Measure.dirac k) := by rfl
 
 @[simp]
 theorem measureIntOfCdf_singleton (F : ℤ → ℝ) (k : ℤ) :
@@ -281,11 +281,13 @@ noncomputable def probMeasureRealOfIntCdf (F : ℤ → ℝ) (hF : IsIntCdf F) : 
     infer_instance⟩
 
 theorem probMeasureRealOfIntCdf_def (F : ℤ → ℝ) (hF : IsIntCdf F) :
-    (probMeasureRealOfIntCdf F hF : Measure ℝ) = (measureIntOfCdf F).map (Int.cast : ℤ → ℝ) := rfl
+    (probMeasureRealOfIntCdf F hF : Measure ℝ) = (measureIntOfCdf F).map (Int.cast : ℤ → ℝ) := by
+  rfl
 
 @[simp]
 theorem coe_probMeasureRealOfIntCdf (F : ℤ → ℝ) (hF : IsIntCdf F) :
-    (probMeasureRealOfIntCdf F hF : Measure ℝ) = (measureIntOfCdf F).map (Int.cast : ℤ → ℝ) := rfl
+    (probMeasureRealOfIntCdf F hF : Measure ℝ) = (measureIntOfCdf F).map (Int.cast : ℤ → ℝ) := by
+  rfl
 
 /-- Recovering `F` as the integer cumulative distribution function of `measureIntOfCdf F`. -/
 theorem intCdfOfLaw_measureIntOfCdf {F : ℤ → ℝ} (hF : IsIntCdf F) :
@@ -508,10 +510,10 @@ theorem tendsto_probMeasureRealOfIntCdf_iff {F_seq : ℕ → ℤ → ℝ} (h_seq
 at `0`. -/
 def zeroIntCdf (i : ℤ) : ℝ := if 0 ≤ i then 1 else 0
 
-theorem zeroIntCdf_def : zeroIntCdf = fun i : ℤ ↦ if 0 ≤ i then 1 else 0 := rfl
+theorem zeroIntCdf_def : zeroIntCdf = fun i : ℤ ↦ if 0 ≤ i then 1 else 0 := by rfl
 
 @[simp]
-theorem zeroIntCdf_apply (i : ℤ) : zeroIntCdf i = if 0 ≤ i then 1 else 0 := rfl
+theorem zeroIntCdf_apply (i : ℤ) : zeroIntCdf i = if 0 ≤ i then 1 else 0 := by rfl
 
 /-- `zeroIntCdf` is an even integer cumulative distribution function. -/
 theorem isEvenIntCdf_zeroIntCdf : IsEvenIntCdf zeroIntCdf := by
@@ -535,11 +537,11 @@ noncomputable def phiOp (d : ℕ) (F : ℤ → ℝ) (i : ℤ) : ℝ :=
   ((F (i - 1) + F (i + 1)) / 2) ^ d
 
 theorem phiOp_def (d : ℕ) (F : ℤ → ℝ) :
-    phiOp d F = fun i ↦ ((F (i - 1) + F (i + 1)) / 2) ^ d := rfl
+    phiOp d F = fun i ↦ ((F (i - 1) + F (i + 1)) / 2) ^ d := by rfl
 
 @[simp]
 theorem phiOp_apply (d : ℕ) (F : ℤ → ℝ) (i : ℤ) :
-    phiOp d F i = ((F (i - 1) + F (i + 1)) / 2) ^ d := rfl
+    phiOp d F i = ((F (i - 1) + F (i + 1)) / 2) ^ d := by rfl
 
 /-- One-step minimization operator `Φ'` on integer functions:
 `phiPrimeOp d F i = 1 - (1 - (F (i - 1) + F (i + 1)) / 2) ^ d`. -/
@@ -547,34 +549,35 @@ noncomputable def phiPrimeOp (d : ℕ) (F : ℤ → ℝ) (i : ℤ) : ℝ :=
   1 - (1 - (F (i - 1) + F (i + 1)) / 2) ^ d
 
 theorem phiPrimeOp_def (d : ℕ) (F : ℤ → ℝ) :
-    phiPrimeOp d F = fun i ↦ 1 - (1 - (F (i - 1) + F (i + 1)) / 2) ^ d := rfl
+    phiPrimeOp d F = fun i ↦ 1 - (1 - (F (i - 1) + F (i + 1)) / 2) ^ d := by rfl
 
 @[simp]
 theorem phiPrimeOp_apply (d : ℕ) (F : ℤ → ℝ) (i : ℤ) :
-    phiPrimeOp d F i = 1 - (1 - (F (i - 1) + F (i + 1)) / 2) ^ d := rfl
+    phiPrimeOp d F i = 1 - (1 - (F (i - 1) + F (i + 1)) / 2) ^ d := by rfl
 
 /-- Full-round operator `Ψ = Φ ∘ Φ'` on integer functions. -/
 noncomputable def psiOp (d : ℕ) (F : ℤ → ℝ) : ℤ → ℝ := phiOp d (phiPrimeOp d F)
 
-theorem psiOp_def (d : ℕ) (F : ℤ → ℝ) : psiOp d F = phiOp d (phiPrimeOp d F) := rfl
+theorem psiOp_def (d : ℕ) (F : ℤ → ℝ) : psiOp d F = phiOp d (phiPrimeOp d F) := by rfl
 
 @[simp]
-theorem psiOp_apply (d : ℕ) (F : ℤ → ℝ) (i : ℤ) : psiOp d F i = phiOp d (phiPrimeOp d F) i := rfl
+theorem psiOp_apply (d : ℕ) (F : ℤ → ℝ) (i : ℤ) : psiOp d F i = phiOp d (phiPrimeOp d F) i := by
+  rfl
 
 /-- Forward shift operator `(SF)(i) = F(i + 1)` corresponding to `V ↦ V - 1`. -/
 def shiftOp (F : ℤ → ℝ) (i : ℤ) : ℝ := F (i + 1)
-theorem shiftOp_def (F : ℤ → ℝ) : shiftOp F = fun i ↦ F (i + 1) := rfl
-@[simp] theorem shiftOp_apply (F : ℤ → ℝ) (i : ℤ) : shiftOp F i = F (i + 1) := rfl
+theorem shiftOp_def (F : ℤ → ℝ) : shiftOp F = fun i ↦ F (i + 1) := by rfl
+@[simp] theorem shiftOp_apply (F : ℤ → ℝ) (i : ℤ) : shiftOp F i = F (i + 1) := by rfl
 
 /-- Inverse shift operator `(S⁻¹F)(i) = F(i - 1)` corresponding to `V ↦ V + 1`. -/
 def invShiftOp (F : ℤ → ℝ) (i : ℤ) : ℝ := F (i - 1)
-theorem invShiftOp_def (F : ℤ → ℝ) : invShiftOp F = fun i ↦ F (i - 1) := rfl
-@[simp] theorem invShiftOp_apply (F : ℤ → ℝ) (i : ℤ) : invShiftOp F i = F (i - 1) := rfl
+theorem invShiftOp_def (F : ℤ → ℝ) : invShiftOp F = fun i ↦ F (i - 1) := by rfl
+@[simp] theorem invShiftOp_apply (F : ℤ → ℝ) (i : ℤ) : invShiftOp F i = F (i - 1) := by rfl
 
 /-- Reflection operator `(RF)(i) = 1 - F(-i - 2)` corresponding to `V ↦ -(V + 1)`. -/
 def reflectOp (F : ℤ → ℝ) (i : ℤ) : ℝ := 1 - F (-i - 2)
-theorem reflectOp_def (F : ℤ → ℝ) : reflectOp F = fun i ↦ 1 - F (-i - 2) := rfl
-@[simp] theorem reflectOp_apply (F : ℤ → ℝ) (i : ℤ) : reflectOp F i = 1 - F (-i - 2) := rfl
+theorem reflectOp_def (F : ℤ → ℝ) : reflectOp F = fun i ↦ 1 - F (-i - 2) := by rfl
+@[simp] theorem reflectOp_apply (F : ℤ → ℝ) (i : ℤ) : reflectOp F i = 1 - F (-i - 2) := by rfl
 
 /-- Three-point lower-tail step function `g(x, y, z)` governing one full round `Ψ`. -/
 noncomputable def roundStepG (d : ℕ) (x y z : ℝ) : ℝ :=
@@ -582,7 +585,8 @@ noncomputable def roundStepG (d : ℕ) (x y z : ℝ) : ℝ :=
 
 theorem roundStepG_def (d : ℕ) :
     roundStepG d = fun x y z ↦
-      (1 - (1 / 2 : ℝ) * (1 - (x + y) / 2) ^ d - (1 / 2 : ℝ) * (1 - (y + z) / 2) ^ d) ^ d := rfl
+      (1 - (1 / 2 : ℝ) * (1 - (x + y) / 2) ^ d - (1 / 2 : ℝ) * (1 - (y + z) / 2) ^ d) ^ d := by
+  rfl
 
 /-- Three-point upper-tail step function `h(x, y, z)` governing one full round on upper tails. -/
 noncomputable def upperStepH (d : ℕ) (x y z : ℝ) : ℝ :=
@@ -590,7 +594,8 @@ noncomputable def upperStepH (d : ℕ) (x y z : ℝ) : ℝ :=
 
 theorem upperStepH_def (d : ℕ) :
     upperStepH d = fun x y z ↦
-      1 - (1 - (1 / 2 : ℝ) * ((x + y) / 2) ^ d - (1 / 2 : ℝ) * ((y + z) / 2) ^ d) ^ d := rfl
+      1 - (1 - (1 / 2 : ℝ) * ((x + y) / 2) ^ d - (1 / 2 : ℝ) * ((y + z) / 2) ^ d) ^ d := by
+  rfl
 
 /-- Evaluating `psiOp d F i` gives `roundStepG d (F (i - 2)) (F i) (F (i + 2))`. -/
 theorem psiOp_apply_eq_roundStepG (d : ℕ) (F : ℤ → ℝ) (i : ℤ) :
@@ -940,8 +945,8 @@ theorem intCdf_inf_add_cookie_eq_phiPrimeOp {d : ℕ} (hd : 1 ≤ d) {Ω : Type*
 /-- Forward one-step iteration map $h_2(x) = 2\sqrt{x} - x$ on $[0, 1]$ from the $d = 2$ fixed-point
 recursion. -/
 noncomputable def forwardIterTwo (x : ℝ) : ℝ := 2 * Real.sqrt x - x
-theorem forwardIterTwo_def : forwardIterTwo = fun x ↦ 2 * Real.sqrt x - x := rfl
-@[simp] theorem forwardIterTwo_apply (x : ℝ) : forwardIterTwo x = 2 * Real.sqrt x - x := rfl
+theorem forwardIterTwo_def : forwardIterTwo = fun x ↦ 2 * Real.sqrt x - x := by rfl
+@[simp] theorem forwardIterTwo_apply (x : ℝ) : forwardIterTwo x = 2 * Real.sqrt x - x := by rfl
 
 /-- Algebraic conjugate identity $1 - h_2(x) = (1 - \sqrt{x})^2$ for $x \ge 0$, which linearizes
 the $d = 2$ recursion under $x \mapsto 1 - \sqrt{x}$. -/
@@ -984,9 +989,10 @@ theorem psiOp_eq_self_of_phiPrimeOp_eq_shiftOp {d : ℕ} {F : ℤ → ℝ}
 
 /-- Inverse of `forwardIterTwo` on $[0, 1]$, given by $h_2^{-1}(y) = (1 - \sqrt{1 - y})^2$. -/
 noncomputable def backwardIterTwo (y : ℝ) : ℝ := (1 - Real.sqrt (1 - y)) ^ (2 : ℕ)
-theorem backwardIterTwo_def : backwardIterTwo = fun y ↦ (1 - Real.sqrt (1 - y)) ^ (2 : ℕ) := rfl
+theorem backwardIterTwo_def : backwardIterTwo = fun y ↦ (1 - Real.sqrt (1 - y)) ^ (2 : ℕ) := by
+  rfl
 @[simp] theorem backwardIterTwo_apply (y : ℝ) :
-    backwardIterTwo y = (1 - Real.sqrt (1 - y)) ^ (2 : ℕ) := rfl
+    backwardIterTwo y = (1 - Real.sqrt (1 - y)) ^ (2 : ℕ) := by rfl
 
 /-- `backwardIterTwo` maps $[0, 1]$ into $[0, 1]$. -/
 theorem backwardIterTwo_mem_Icc {y : ℝ} (hy : y ∈ Icc (0 : ℝ) 1) :
@@ -1027,7 +1033,7 @@ noncomputable def iterTwoZ : ℤ → ℝ → ℝ
   | Int.ofNat n => forwardIterTwo^[n]
   | Int.negSucc n => backwardIterTwo^[n + 1]
 
-@[simp] theorem iterTwoZ_zero (x : ℝ) : iterTwoZ 0 x = x := rfl
+@[simp] theorem iterTwoZ_zero (x : ℝ) : iterTwoZ 0 x = x := by rfl
 
 private lemma iterTwoZ_mem_Icc (m : ℤ) {x : ℝ} (hx : x ∈ Icc (0 : ℝ) 1) :
     iterTwoZ m x ∈ Icc (0 : ℝ) 1 := by
@@ -1152,7 +1158,7 @@ noncomputable def twoParamFixedPointCdfTwo (α β : ℝ) (i : ℤ) : ℝ :=
 
 theorem twoParamFixedPointCdfTwo_def (α β : ℝ) :
     twoParamFixedPointCdfTwo α β = fun i ↦
-      if Even i then iterTwoZ (i / 2) α else iterTwoZ ((i - 1) / 2) β := rfl
+      if Even i then iterTwoZ (i / 2) α else iterTwoZ ((i - 1) / 2) β := by rfl
 
 @[simp] theorem twoParamFixedPointCdfTwo_two_mul (α β : ℝ) (m : ℤ) :
     twoParamFixedPointCdfTwo α β (2 * m) = iterTwoZ m α := by
@@ -1175,18 +1181,19 @@ theorem twoParamFixedPointCdfTwo_def (α β : ℝ) :
 /-- The even-supported one-parameter fixed-point family $F_\alpha = F_{\alpha,\alpha}$ for $d = 2$
 and $\alpha \in (0, 1)$, satisfying $F_\alpha(2m) = F_\alpha(2m + 1) = h_2^{(m)}(\alpha)$. -/
 noncomputable def evenFixedPointCdfTwo (α : ℝ) : ℤ → ℝ := twoParamFixedPointCdfTwo α α
-theorem evenFixedPointCdfTwo_def (α : ℝ) : evenFixedPointCdfTwo α = twoParamFixedPointCdfTwo α α :=
-  rfl
+theorem evenFixedPointCdfTwo_def (α : ℝ) :
+    evenFixedPointCdfTwo α = twoParamFixedPointCdfTwo α α := by rfl
 
 @[simp] theorem evenFixedPointCdfTwo_two_mul (α : ℝ) (m : ℤ) :
-    evenFixedPointCdfTwo α (2 * m) = iterTwoZ m α := twoParamFixedPointCdfTwo_two_mul α α m
+    evenFixedPointCdfTwo α (2 * m) = iterTwoZ m α := by
+  rw [evenFixedPointCdfTwo_def, twoParamFixedPointCdfTwo_two_mul]
 
 @[simp] theorem evenFixedPointCdfTwo_two_mul_add_one (α : ℝ) (m : ℤ) :
-    evenFixedPointCdfTwo α (2 * m + 1) = iterTwoZ m α :=
-  twoParamFixedPointCdfTwo_two_mul_add_one α α m
+    evenFixedPointCdfTwo α (2 * m + 1) = iterTwoZ m α := by
+  rw [evenFixedPointCdfTwo_def, twoParamFixedPointCdfTwo_two_mul_add_one]
 
-@[simp] theorem evenFixedPointCdfTwo_zero (α : ℝ) : evenFixedPointCdfTwo α 0 = α :=
-  twoParamFixedPointCdfTwo_zero α α
+@[simp] theorem evenFixedPointCdfTwo_zero (α : ℝ) : evenFixedPointCdfTwo α 0 = α := by
+  rw [evenFixedPointCdfTwo_def, twoParamFixedPointCdfTwo_zero]
 
 private lemma twoParamFixedPointCdfTwo_step {α β : ℝ} (hα : α ∈ Icc (0 : ℝ) 1)
     (hβ : β ∈ Icc (0 : ℝ) 1) (i : ℤ) :
@@ -1375,9 +1382,9 @@ theorem existsUnique_evenIntCdf_fixedPoint_two {α : ℝ} (hα : α ∈ Ioo (0 :
 
 /-- General degree-$d$ step function $h_d(x) = 2 x^{1/d} - x$. -/
 noncomputable def forwardIterD (d : ℕ) (x : ℝ) : ℝ := 2 * x ^ ((d : ℝ)⁻¹) - x
-theorem forwardIterD_def (d : ℕ) : forwardIterD d = fun x ↦ 2 * x ^ ((d : ℝ)⁻¹) - x := rfl
+theorem forwardIterD_def (d : ℕ) : forwardIterD d = fun x ↦ 2 * x ^ ((d : ℝ)⁻¹) - x := by rfl
 @[simp] theorem forwardIterD_apply (d : ℕ) (x : ℝ) :
-    forwardIterD d x = 2 * x ^ ((d : ℝ)⁻¹) - x := rfl
+    forwardIterD d x = 2 * x ^ ((d : ℝ)⁻¹) - x := by rfl
 
 private lemma eq_forwardIterD_of_phiOp_eq_invShiftOp {d : ℕ} (hd : 1 ≤ d) {F : ℤ → ℝ}
     (hF : IsIntCdf F) (hphi : phiOp d F = invShiftOp F) (i : ℤ) :

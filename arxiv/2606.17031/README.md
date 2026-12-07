@@ -1,5 +1,7 @@
 # Effective Intrinsic Ergodicity for Renewal-Type Potentials on $S$-Gap Shifts (`arXiv:2606.17031`)
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 ## Formalization Notes
 
 No compiled-source mathematical discrepancies were identified while formalizing Farhod Haydarov, Shirali Kadyrov, Mirmukhsin Makhmudov, and Khudoyor Mamayusupov, *Effective Intrinsic Ergodicity for renewal-type potentials on $S$-gap shifts* (`arXiv:2606.17031`, *Monatshefte für Mathematik* 2026, DOI `10.1007/s00605-026-02255-6`). All theorems compile in Lean 4 under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`).

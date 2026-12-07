@@ -2,8 +2,8 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted from: Yuchen Ding and Junfeng Li, "An AI Proof of 18-Variable Undecidability for
-   Diophantine Equations over Z[i]", arXiv:2606.12776 (2026-06-11),
-   https://arxiv.org/abs/2606.12776. Copyright (c) 2026 Yuchen Ding and Junfeng Li, licensed
+   Diophantine Equations over Z[i]", arXiv:2606.12776v1 (2026-06-11),
+   https://arxiv.org/abs/2606.12776v1. Copyright (c) 2026 Yuchen Ding and Junfeng Li, licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/, legalcode at
    https://creativecommons.org/licenses/by/4.0/legalcode), provided without warranties
    (CC BY 4.0 Sec. 5). Modifications: AI-generated Lean 4 formalization adapted from the
@@ -16,7 +16,7 @@ public import PaperLib.NumberTheory.Diophantine.FixedUnknowns
 # Auxiliary Facts for 18-Variable Undecidability over $\mathbb{Z}[i]$
 
 Section 2 of Yuchen Ding and Junfeng Li, *An AI Proof of 18-Variable Undecidability for
-Diophantine Equations over $\mathbb Z[i]$* (`arXiv:2606.12776`), exporting the algebraic
+Diophantine Equations over $\mathbb Z[i]$* (`arXiv:2606.12776v1`), exporting the algebraic
 reductions over `GaussianInt` ($\mathbb{Z}[i]$), Sun's fixed-variable representation theorem over
 $\mathbb{Z}$, and the one-variable nonzero-divisibility gadget `(2 * R + 1) * (3 * R + 1)`.
 
@@ -46,18 +46,17 @@ $\mathbb{Z}$, and the one-variable nonzero-divisibility gadget `(2 * R + 1) * (3
 ## Source correspondence
 
 - `zi18.tex`, Section 2 (`Auxiliary facts`):
-  - `\label{lem:conjunction}`: `Papers.arxiv_2606_12776.conjunction_eq_zero_iff`,
+  - Lemma 1: `Papers.arxiv_2606_12776.conjunction_eq_zero_iff`,
     `Papers.arxiv_2606_12776.combineEqListGaussianInt`,
     `Papers.arxiv_2606_12776.eval_combineEqListGaussianInt_eq_zero_iff`,
     `Papers.arxiv_2606_12776.exists_combineEq_gaussianInt_system`,
     `Papers.arxiv_2606_12776.aeval_combineEqList_int_system_iff`.
-  - `\label{lem:combining}`: `Papers.arxiv_2606_12776.combining_squares_dvd_iff`.
-  - `\label{lem:integer-test}`, `\label{eq:int-test-one}`, `\label{eq:int-test-two}`:
-    `Papers.arxiv_2606_12776.integer_test_iff`,
+  - Lemma 2: `Papers.arxiv_2606_12776.combining_squares_dvd_iff`.
+  - Lemma 3, Eqs. (1)–(2): `Papers.arxiv_2606_12776.integer_test_iff`,
     `Papers.arxiv_2606_12776.exists_int_witness_of_isInt`.
-  - `\label{lem:rationality}`: `Papers.arxiv_2606_12776.rationality_criterion`.
-  - `\label{eq:sun}`: `Papers.arxiv_2606_12776.sun_fixed_variable_input`.
-  - `\label{lem:gadget}`: `Papers.arxiv_2606_12776.nonzeroDivGadget_ne_zero`,
+  - Lemma 4: `Papers.arxiv_2606_12776.rationality_criterion`.
+  - Eq. (3): `Papers.arxiv_2606_12776.sun_fixed_variable_input`.
+  - Lemma 5: `Papers.arxiv_2606_12776.nonzeroDivGadget_ne_zero`,
     `Papers.arxiv_2606_12776.exists_dvd_nonzeroDivGadget_int_and_gaussianInt`.
 
 ## Formalization notes
@@ -65,7 +64,7 @@ $\mathbb{Z}$, and the one-variable nonzero-divisibility gadget `(2 * R + 1) * (3
 None.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2606_12776
 
@@ -84,7 +83,7 @@ theorem conjunction_eq_zero_iff (X Y : GaussianInt) :
 
 /-- Recursively combine a finite list of `GaussianInt`-coefficient multivariate polynomials via
 `P ^ 2 + 2 * Q ^ 2` without introducing new variables. -/
-noncomputable def combineEqListGaussianInt {σ : Type*} :
+@[expose] noncomputable def combineEqListGaussianInt {σ : Type*} :
     List (MvPolynomial σ GaussianInt) → MvPolynomial σ GaussianInt
   | [] => 0
   | [p] => p

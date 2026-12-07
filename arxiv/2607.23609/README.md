@@ -1,5 +1,7 @@
 # Random Indexing for Image Change Detection: A Distance-Threshold Vocabulary Approach
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of the theoretical results, distance-threshold (leader) vocabulary construction, probabilistic-sparsity random index vector analysis, and spatial context-accumulation change detection pipeline from Cristiano Tamborrino's preprint *Random Indexing for Image Change Detection: A Distance-Threshold Vocabulary Approach* (`arXiv:2607.23609v1`).
 
 ## Source & Attribution

@@ -44,7 +44,7 @@ two-sided total variation bounds for product Bernoulli measures.
 
 ## Source correspondence
 
-* `main.tex` (`arXiv:2609.19222v1`):
+* `main.tex` (`arXiv:2609.19222v2`):
   Section 1 (Equations (1.1), (1.3)),
   Section 2 (Equations (2.3), (2.4)),
   Section 3.

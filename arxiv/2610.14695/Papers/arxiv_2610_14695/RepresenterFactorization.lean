@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Michael Bücker, "The price of a weak shadow
    variable: inference under nonignorable missingness as relevance vanishes", arXiv:2610.14695
-   (v1), https://arxiv.org/abs/2610.14695. Original paper copyright (c) 2026 the author(s),
+   (v3), https://arxiv.org/abs/2610.14695. Original paper copyright (c) 2026 the author(s),
    licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without
    warranties (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications:
    mathematical statements and proofs translated and formalized in Lean 4; no endorsement by the
@@ -21,22 +21,22 @@ import Mathlib.MeasureTheory.Integral.Bochner.Basic
 /-!
 # Design Matrix Factorization, Cancellation, and Relevance Orders
 
-This module formalizes Sections 5.2–5.3 and Appendix `\label{sec-factorisation}` of Michael
+This module formalizes Sections 5.2–5.3 and Appendix C.3 of Michael
 Bücker's "The price of a weak shadow variable: inference under nonignorable missingness as relevance
-vanishes" (`arXiv:2610.14695v1`):
+vanishes" (`arXiv:2610.14695v3`):
 
-- **Design matrix factorization & exact cancellation** (`\label{lem-factorisation}`,
-  `\label{lem-fact-s}`, `\label{eq-cancellation}`): block factorization `M = M_tilde * D(ρ)`,
+- **Design matrix factorization & exact cancellation** (Lemma 5.1,
+  Appendix Lemma C.2, eq. (16)): block factorization `M = M_tilde * D(ρ)`,
   `v = D(ρ) *ᵥ v_tilde`, `Θ = D(ρ)⁻¹ * M_tilde⁻¹ * r`, and exact cancellation of `ρ` in
   `q = M⁻¹ᵀ *ᵥ v = M_tilde⁻¹ᵀ *ᵥ v_tilde`.
-- **Relevance orders** (`\label{thm-orders}`, `\label{eq-orders}`): singular value identity
+- **Relevance orders** (Theorem 5.1, eq. (17)): singular value identity
   `σ_min(A) = ‖A⁻¹‖⁻¹`, two-sided bounds `σ_min(M) ≍ ρ`, `σ_max(M) ≍ 1`, `cond(M) ≍ ρ⁻¹`,
   `‖Θ‖ ≍ ρ⁻¹`, `‖q_λ - q‖ ≤ C λ / ρ`, and two-sided `‖G_λ(β₀)‖ ≍ λ / ρ`.
 
 All theorems are proved under standard Lean axioms.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2610_14695
 
@@ -48,7 +48,7 @@ open scoped Topology ProbabilityTheory
 section DesignFactorization
 
 /-- Partitioned sieve `b = (b₀, Z · k)` on `Fin d₁ ⊕ Fin d₂` with `Z = relevanceParam ρ S ν`. -/
-noncomputable def relevanceSieve {Ω : Type*} {d₁ d₂ : ℕ} (ρ : ℝ) (S ν : Ω → ℝ)
+@[expose] noncomputable def relevanceSieve {Ω : Type*} {d₁ d₂ : ℕ} (ρ : ℝ) (S ν : Ω → ℝ)
     (b₀ : Ω → Fin d₁ → ℝ) (k : Ω → Fin d₂ → ℝ) (ω : Ω) : Fin d₁ ⊕ Fin d₂ → ℝ :=
   Sum.elim (b₀ ω) (fun j ↦ relevanceParam ρ S ν ω * k ω j)
 
@@ -67,11 +67,11 @@ theorem relevanceSieve_inr {Ω : Type*} {d₁ d₂ : ℕ} (ρ : ℝ) (S ν : Ω 
     (b₀ : Ω → Fin d₁ → ℝ) (k : Ω → Fin d₂ → ℝ) (ω : Ω) (j : Fin d₂) :
     relevanceSieve ρ S ν b₀ k ω (Sum.inr j) = relevanceParam ρ S ν ω * k ω j := rfl
 
-/-- The `ρ`-free factored design matrix $\tilde{M}$ (`\label{lem-factorisation}`), replacing `Z`
+/-- The `ρ`-free factored design matrix $\tilde{M}$ (Lemma 5.1), replacing `Z`
 with `S` in the second block of columns. -/
-noncomputable def tildeDesignMatrix {Ω : Type*} {d₁ d₂ : ℕ} [MeasurableSpace Ω] (P : Measure Ω)
-    (R : Ω → ℝ) (a : Ω → Fin d₁ ⊕ Fin d₂ → ℝ) (b₀ : Ω → Fin d₁ → ℝ) (k : Ω → Fin d₂ → ℝ)
-    (S : Ω → ℝ) : Matrix (Fin d₁ ⊕ Fin d₂) (Fin d₁ ⊕ Fin d₂) ℝ :=
+@[expose] noncomputable def tildeDesignMatrix {Ω : Type*} {d₁ d₂ : ℕ} [MeasurableSpace Ω]
+    (P : Measure Ω) (R : Ω → ℝ) (a : Ω → Fin d₁ ⊕ Fin d₂ → ℝ) (b₀ : Ω → Fin d₁ → ℝ)
+    (k : Ω → Fin d₂ → ℝ) (S : Ω → ℝ) : Matrix (Fin d₁ ⊕ Fin d₂) (Fin d₁ ⊕ Fin d₂) ℝ :=
   Matrix.fromBlocks
     (Matrix.of fun i j ↦ ∫ ω, R ω * a ω (Sum.inl i) * b₀ ω j ∂P)
     (Matrix.of fun i j ↦ ∫ ω, R ω * a ω (Sum.inl i) * (S ω * k ω j) ∂P)
@@ -88,9 +88,9 @@ theorem tildeDesignMatrix_def {Ω : Type*} {d₁ d₂ : ℕ} [MeasurableSpace Ω
         (Matrix.of fun i j ↦ ∫ ω, R ω * a ω (Sum.inr i) * b₀ ω j ∂P)
         (Matrix.of fun i j ↦ ∫ ω, R ω * a ω (Sum.inr i) * (S ω * k ω j) ∂P) := rfl
 
-/-- The `ρ`-free factored missing-sieve mean $\tilde{v}$ (`\label{eq-cancellation}`). -/
-noncomputable def tildeMissingSieveMean {Ω : Type*} {d₁ d₂ : ℕ} [MeasurableSpace Ω] (P : Measure Ω)
-    (R : Ω → ℝ) (b₀ : Ω → Fin d₁ → ℝ) (k : Ω → Fin d₂ → ℝ) (S : Ω → ℝ) :
+/-- The `ρ`-free factored missing-sieve mean $\tilde{v}$ (eq. (16)). -/
+@[expose] noncomputable def tildeMissingSieveMean {Ω : Type*} {d₁ d₂ : ℕ} [MeasurableSpace Ω]
+    (P : Measure Ω) (R : Ω → ℝ) (b₀ : Ω → Fin d₁ → ℝ) (k : Ω → Fin d₂ → ℝ) (S : Ω → ℝ) :
     Fin d₁ ⊕ Fin d₂ → ℝ :=
   Sum.elim (fun j ↦ ∫ ω, (1 - R ω) * b₀ ω j ∂P)
     (fun j ↦ ∫ ω, (1 - R ω) * (S ω * k ω j) ∂P)
@@ -102,7 +102,7 @@ theorem tildeMissingSieveMean_def {Ω : Type*} {d₁ d₂ : ℕ} [MeasurableSpac
         (fun j ↦ ∫ ω, (1 - R ω) * (S ω * k ω j) ∂P) := rfl
 
 /-- Block scaling matrix $D(\rho) = \mathrm{diag}(I_{d_1}, \rho I_{d_2})$. -/
-noncomputable def relevanceScaleMatrix (d₁ d₂ : ℕ) (ρ : ℝ) :
+@[expose] noncomputable def relevanceScaleMatrix (d₁ d₂ : ℕ) (ρ : ℝ) :
     Matrix (Fin d₁ ⊕ Fin d₂) (Fin d₁ ⊕ Fin d₂) ℝ :=
   Matrix.fromBlocks (1 : Matrix (Fin d₁) (Fin d₁) ℝ) 0 0
     (ρ • (1 : Matrix (Fin d₂) (Fin d₂) ℝ))
@@ -163,7 +163,7 @@ theorem inv_relevanceScaleMatrix (d₁ d₂ : ℕ) {ρ : ℝ} (hρ : ρ ≠ 0) :
   refine Matrix.inv_eq_right_inv ?_
   rw [relevanceScaleMatrix_mul, mul_inv_cancel₀ hρ, relevanceScaleMatrix_one]
 
-/-- **Factorization of the design matrix** (`\label{lem-factorisation}`, `\label{lem-fact-s}`):
+/-- **Factorization of the design matrix** (Lemma 5.1, Appendix Lemma C.2):
 `designMatrix P R a (relevanceSieve ρ S ν b₀ k) = tildeDesignMatrix P R a b₀ k S *
 relevanceScaleMatrix d₁ d₂ ρ`. -/
 theorem designMatrix_eq_tildeDesignMatrix_mul {Ω : Type*} {d₁ d₂ : ℕ} [MeasurableSpace Ω]
@@ -240,7 +240,7 @@ theorem representerCoeff_eq_inv_relevanceScaleMatrix_mul {Ω κ B : Type*} {d₁
   refine ⟨hM_eq ▸ hM_tilde.mul (isUnit_relevanceScaleMatrix d₁ d₂ hρ), ?_⟩
   rw [representerCoeff_def, hM_eq, Matrix.mul_inv_rev, Matrix.mul_assoc]
 
-/-- **Exact cancellation** (`\label{eq-cancellation}`): `q = M⁻¹ᵀ *ᵥ v = M_tilde⁻¹ᵀ *ᵥ v_tilde`
+/-- **Exact cancellation** (eq. (16)): `q = M⁻¹ᵀ *ᵥ v = M_tilde⁻¹ᵀ *ᵥ v_tilde`
 is completely independent of the relevance parameter `ρ`. -/
 theorem representerWeight_eq_free_of_rho {Ω : Type*} {d₁ d₂ : ℕ} [MeasurableSpace Ω]
     {P : Measure Ω} {ρ : ℝ} (hρ : ρ ≠ 0) {R S ν : Ω → ℝ}
@@ -422,8 +422,8 @@ theorem spectralNorm_inv_relevanceScaleMatrix {d₁ d₂ : ℕ} (hd₂ : 0 < d�
     rwa [relevanceScaleMatrix_single_inr, norm_smul, Real.norm_eq_abs,
       abs_of_pos (inv_pos.mpr hρ_pos), show ‖x‖ = 1 by simp [x], mul_one, mul_one] at hle
 
-/-- **Orders for the design matrix and its condition number** (`\label{thm-orders}`,
-`\label{eq-orders}`): for `M = M_tilde * D(ρ)` with `0 < d₁`, `0 < d₂`, `IsUnit M_tilde`, and
+/-- **Orders for the design matrix and its condition number** (Theorem 5.1,
+eq. (17)): for `M = M_tilde * D(ρ)` with `0 < d₁`, `0 < d₂`, `IsUnit M_tilde`, and
 `0 < ρ ≤ 1`, `σ_min(M) ≍ ρ`, `σ_max(M) ≍ 1`, and `l2CondNumber M ≍ ρ⁻¹`. -/
 theorem orders_designMatrix_condNumber {d₁ d₂ : ℕ} (hd₁ : 0 < d₁) (hd₂ : 0 < d₂)
     {M_tilde : Matrix (Fin d₁ ⊕ Fin d₂) (Fin d₁ ⊕ Fin d₂) ℝ} (hMt : IsUnit M_tilde)
@@ -505,7 +505,7 @@ theorem orders_designMatrix_condNumber {d₁ d₂ : ℕ} (hd₁ : 0 < d₁) (hd�
     rw [mul_inv, div_eq_mul_inv, mul_div_assoc', mul_comm (Matrix.spectralNorm M_tilde⁻¹)⁻¹]
     ring_nf; rfl
 
-/-- **Orders of `Θ(β)`** (`\label{thm-orders}`): `‖Θ‖ ≤ ‖M_tilde⁻¹ r‖ / ρ`, and when the
+/-- **Orders of `Θ(β)`** (Theorem 5.1): `‖Θ‖ ≤ ‖M_tilde⁻¹ r‖ / ρ`, and when the
 `Z`-block `(M_tilde⁻¹ r)₂` is nonzero, `‖(M_tilde⁻¹ r)₂‖ / ρ ≤ ‖Θ‖`. -/
 theorem orders_representerCoeff {d₁ d₂ : ℕ} {κ : Type*} [Fintype κ] [DecidableEq κ]
     (hd₂ : 0 < d₂) {ρ : ℝ} (hρ_pos : 0 < ρ) (hρ_le : ρ ≤ 1)
@@ -550,7 +550,7 @@ theorem orders_representerCoeff {d₁ d₂ : ℕ} {κ : Type*} [Fintype κ] [Dec
         (mul_le_mul_of_nonneg_left (Matrix.norm_toEuclideanLin_le_spectralNorm Θ x) hρ_pos.le))
   exact ⟨hpos, (div_le_iff₀' hρ_pos).mpr hC₂_le⟩
 
-/-- **Orders of `q_λ` and `G_λ(β₀)`** (`\label{thm-orders}`, `\label{eq-orders}`):
+/-- **Orders of `q_λ` and `G_λ(β₀)`** (Theorem 5.1, eq. (17)):
 for `0 < ρ ≤ 1` and `0 ≤ λ ≤ c * ρ`, `‖G_λ(β₀)‖ ≤ C * λ / ρ` always, and when
 `(M_tilde⁻¹ r)₂ᵀ q₂ ≠ 0` there exist `ρ₀ ∈ (0, 1]`, `c₀ > 0`, `c_lo > 0` free of `(ρ, λ)` such
 that `c_lo * (λ / ρ) ≤ ‖G_λ(β₀)‖` for all `0 < ρ ≤ ρ₀` and `0 ≤ λ ≤ c₀ * ρ`. -/

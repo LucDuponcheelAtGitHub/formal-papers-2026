@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Noel Thomas, "No Subspace to Track:
-   Non-Identifiability and Optimizer State in Low-Rank Training", arXiv:2607.05872 (v1),
+   Non-Identifiability and Optimizer State in Low-Rank Training", arXiv:2607.05872 (v2),
    https://arxiv.org/abs/2607.05872. Original paper copyright (c) 2026 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -25,7 +25,7 @@ Haar-distributed real orthogonal matrix `R âˆˆ Matrix.orthogonalGroup (Fin r) â„
 normalized Haar probability measure `MeasureTheory.orthogonalHaarProbMeasure r`, formalizing the
 worked Weingarten moment identities of Appendix B (`sections/appendix.tex`,
 `\label{app:weingarten}`, `\label{eq:haar_moments}`) of Noel Thomas, *No Subspace to Track:
-Non-Identifiability and Optimizer State in Low-Rank Training* (`arXiv:2607.05872v1`).
+Non-Identifiability and Optimizer State in Low-Rank Training* (`arXiv:2607.05872v2`).
 
 ## Main declarations
 

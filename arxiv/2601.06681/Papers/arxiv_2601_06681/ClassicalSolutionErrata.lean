@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Maciej Tadej, Ricardo Martinez-Garcia,
    Michael Hecht, "Extinction and persistence criteria in non-local Klausmeier model of
-   vegetation dynamics on flat landscapes", arXiv:2601.06681 (v1),
+   vegetation dynamics on flat landscapes", arXiv:2601.06681 (v2),
    https://arxiv.org/abs/2601.06681. Original paper copyright (c) 2026 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -42,10 +42,10 @@ import TauCeti.Analysis.Sobolev.W1p.Morrey
 import TauCeti.MeasureTheory.Function.L2Space
 
 /-!
-# Classical Regularity, Linearized Reaction, and Boundary-Layer Errata (`arXiv:2601.06681v1`)
+# Classical Regularity, Linearized Reaction, and Boundary-Layer Errata (`arXiv:2601.06681v2`)
 
 Counterexamples and repaired companion bounds for three statement discrepancies in Tadej,
-Martinez-Garcia, and Hecht (`arXiv:2601.06681v1`), proved under standard Lean axioms:
+Martinez-Garcia, and Hecht (`arXiv:2601.06681v2`), proved under standard Lean axioms:
 
 1. **Failure of $C^1([0, T), C_0(\Omega))$ water regularity at $t = 0$**: for $A \neq 0$ and
    $w_0 = 0$, the mild Duhamel trajectory has right derivative $A \mathbf{1}_\Omega \notin

@@ -13,7 +13,7 @@ module
 public import Mathlib.Analysis.Fourier.AddCircleMulti
 public import Mathlib.MeasureTheory.Integral.IntervalIntegral.FundThmCalculus
 public import Mathlib.MeasureTheory.Integral.IntervalIntegral.Periodic
-public import Papers.arxiv_2610_39637.Defs
+import Papers.arxiv_2610_39637.Defs
 
 import Mathlib.Analysis.Calculus.Deriv.Inv
 import Mathlib.Analysis.Complex.RealDeriv
@@ -29,7 +29,7 @@ import TauCeti.Analysis.Fourier.Monomial
 This module formalizes the drift phase `f(x) = x / 2 + √x`, proves the oscillatory integral
 estimate `lem_oscint`, and derives continuous two-dimensional Weyl equidistribution on
 `UnitAddTorus (Fin 2)` and box-volume limits from Subsection 9.3
-(`sections/integers_A2.tex`, `\label{IA:lem:oscint}` and lines
+(`sections/integers_A2.tex`, Lemma 9.19 and lines
 715–744) of Shisheng Li and Yong Su, *Solutions to several problems on infinite sumset
 configurations* (`arXiv:2610.39637v1`), under standard Lean axioms:
 
@@ -62,7 +62,7 @@ configurations* (`arXiv:2610.39637v1`), under standard Lean axioms:
 
 ## Source correspondence
 
-* `sections/integers_A2.tex` (`\label{IA:lem:oscint}`, lines
+* `sections/integers_A2.tex` (Lemma 9.19, lines
   707–744): `driftPhase`, `lem_oscint`, `tendsto_driftTorusCurve_integral`,
   `tendsto_volume_driftFractSet`, `tendsto_volume_driftLinearBoxSet`.
 

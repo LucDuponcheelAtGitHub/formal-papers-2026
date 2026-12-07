@@ -51,7 +51,7 @@ Scheme II* (`arXiv:2606.29129v2`).
   `deltaConst`, `flog2`, `logb_two_le_flog2_add_four_u32`.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2606_29129
 
@@ -62,7 +62,7 @@ open FloatingPoint Matrix
 /-- IEEE-754 binary32 (FP32) unit roundoff `u₃₂ = 2 ^ (-24)`. -/
 noncomputable def u32 : ℝ := formatUnitRoundoff binary32Format
 
-theorem u32_def : u32 = formatUnitRoundoff binary32Format := rfl
+theorem u32_def : u32 = formatUnitRoundoff binary32Format := by rfl
 
 theorem u32_eq_zpow : u32 = (2 : ℝ) ^ (-24 : ℤ) := by
   rw [u32_def, formatUnitRoundoff_def, binary32Format_def, BinaryFormat.precision_def,
@@ -75,17 +75,17 @@ theorem u32_pos : 0 < u32 := by
 theorem four_mul_u32_lt_one : 4 * u32 < 1 := by
   rw [u32_eq_zpow]; norm_num
 
-/-- Single-precision (FP32, precision 24) evaluation with round-to-nearest-even (`\single`). -/
+/-- Single-precision (FP32, precision 24) evaluation with round-to-nearest-even (`single`). -/
 noncomputable def single (x : ℝ) : ℝ := rnBinade 24 x
 
-theorem single_def (x : ℝ) : single x = rnBinade 24 x := rfl
+theorem single_def (x : ℝ) : single x = rnBinade 24 x := by rfl
 
 /-- Directed round-down (toward `-∞`) in radix-2 precision `p`. -/
 noncomputable def rdBinade (p : ℕ) (x : ℝ) : ℝ :=
   if x = 0 then 0 else (⌊x / binadeUlp p x⌋ : ℝ) * binadeUlp p x
 
 theorem rdBinade_def (p : ℕ) (x : ℝ) :
-    rdBinade p x = if x = 0 then 0 else (⌊x / binadeUlp p x⌋ : ℝ) * binadeUlp p x := rfl
+    rdBinade p x = if x = 0 then 0 else (⌊x / binadeUlp p x⌋ : ℝ) * binadeUlp p x := by rfl
 
 @[simp, grind =] theorem rdBinade_zero (p : ℕ) : rdBinade p 0 = 0 := by simp [rdBinade_def]
 
@@ -143,7 +143,7 @@ noncomputable def ruBinade (p : ℕ) (x : ℝ) : ℝ :=
   if x = 0 then 0 else (⌈x / binadeUlp p x⌉ : ℝ) * binadeUlp p x
 
 theorem ruBinade_def (p : ℕ) (x : ℝ) :
-    ruBinade p x = if x = 0 then 0 else (⌈x / binadeUlp p x⌉ : ℝ) * binadeUlp p x := rfl
+    ruBinade p x = if x = 0 then 0 else (⌈x / binadeUlp p x⌉ : ℝ) * binadeUlp p x := by rfl
 
 @[simp, grind =] theorem ruBinade_zero (p : ℕ) : ruBinade p 0 = 0 := by simp [ruBinade_def]
 
@@ -196,10 +196,10 @@ theorem ruBinade_zpow_two {p : ℕ} (hp : 1 ≤ p) (k : ℤ) : ruBinade p ((2 : 
   ruBinade_eq_self_of_isBinaryFloat hp (isBinaryFloat_zpow_two hp k)
 
 /-- Single-precision (FP32, precision 24) evaluation with round-down
-(`\single_{\bigtriangledown}`). -/
+(`single_▽`). -/
 noncomputable def singleDown (x : ℝ) : ℝ := rdBinade 24 x
 
-theorem singleDown_def (x : ℝ) : singleDown x = rdBinade 24 x := rfl
+theorem singleDown_def (x : ℝ) : singleDown x = rdBinade 24 x := by rfl
 
 theorem singleDown_le (x : ℝ) : singleDown x ≤ x := rdBinade_le 24 x
 
@@ -255,10 +255,10 @@ theorem le_singleDown_of_isBinaryFloat {y x : ℝ} (hy : IsBinaryFloat 24 y) (hy
       exact_mod_cast Int.floor_mono (div_le_div_of_nonneg_right hyx hulp_pos.le)
     exact mul_le_mul_of_nonneg_right hfl hulp_pos.le
 
-/-- Single-precision (FP32, precision 24) evaluation with round-up (`\single_{\bigtriangleup}`). -/
+/-- Single-precision (FP32, precision 24) evaluation with round-up (`single_△`). -/
 noncomputable def singleUp (x : ℝ) : ℝ := ruBinade 24 x
 
-theorem singleUp_def (x : ℝ) : singleUp x = ruBinade 24 x := rfl
+theorem singleUp_def (x : ℝ) : singleUp x = ruBinade 24 x := by rfl
 
 theorem le_singleUp (x : ℝ) : x ≤ singleUp x := le_ruBinade 24 x
 
@@ -269,12 +269,12 @@ theorem singleUp_zpow_two (k : ℤ) : singleUp ((2 : ℝ) ^ k) = (2 : ℝ) ^ k :
 
 /-! ### Truncation toward zero and symmetric modular remainder -/
 
-/-- Truncation toward zero (`\trunc`): `⌊x⌋` for `0 ≤ x` and `⌈x⌉` for `x < 0`. -/
+/-- Truncation toward zero (`trunc`): `⌊x⌋` for `0 ≤ x` and `⌈x⌉` for `x < 0`. -/
 noncomputable def truncTowardZero (x : ℝ) : ℤ :=
   if 0 ≤ x then ⌊x⌋ else ⌈x⌉
 
 theorem truncTowardZero_def (x : ℝ) :
-    truncTowardZero x = if 0 ≤ x then ⌊x⌋ else ⌈x⌉ := rfl
+    truncTowardZero x = if 0 ≤ x then ⌊x⌋ else ⌈x⌉ := by rfl
 
 @[simp, grind =] theorem truncTowardZero_zero : truncTowardZero 0 = 0 := by
   simp [truncTowardZero_def]
@@ -315,7 +315,7 @@ noncomputable def rmod (x p : ℤ) : ℤ :=
   x - p * roundEven ((x : ℝ) / (p : ℝ))
 
 theorem rmod_def (x p : ℤ) :
-    rmod x p = x - p * roundEven ((x : ℝ) / (p : ℝ)) := rfl
+    rmod x p = x - p * roundEven ((x : ℝ) / (p : ℝ)) := by rfl
 
 /-- `rmod x p` is congruent to `x` modulo `p`. -/
 theorem rmod_modEq (x p : ℤ) : rmod x p ≡ x [ZMOD p] := by
@@ -364,10 +364,10 @@ noncomputable def rmodMatrix {m n : Type*} (M : Matrix m n ℤ) (p : ℤ) : Matr
   M.map (fun x ↦ rmod x p)
 
 theorem rmodMatrix_def {m n : Type*} (M : Matrix m n ℤ) (p : ℤ) :
-    rmodMatrix M p = M.map (fun x ↦ rmod x p) := rfl
+    rmodMatrix M p = M.map (fun x ↦ rmod x p) := by rfl
 
 @[simp, grind =] theorem rmodMatrix_apply {m n : Type*} (M : Matrix m n ℤ) (p : ℤ) (i : m) (j : n) :
-    rmodMatrix M p i j = rmod (M i j) p := rfl
+    rmodMatrix M p i j = rmod (M i j) p := by rfl
 
 /-! ### Row/column norms, maximum magnitudes, and effective bit width -/
 
@@ -378,7 +378,7 @@ noncomputable def rowMaxAbs {m k : Type*} [Fintype k] (A : Matrix m k ℝ) (i : 
 
 theorem rowMaxAbs_def {m k : Type*} [Fintype k] (A : Matrix m k ℝ) (i : m) :
     rowMaxAbs A i = @dite _ (Nonempty k) (Classical.dec _)
-      (fun _ ↦ Finset.univ.sup' Finset.univ_nonempty (fun j ↦ |A i j|)) (fun _ ↦ 0) := rfl
+      (fun _ ↦ Finset.univ.sup' Finset.univ_nonempty (fun j ↦ |A i j|)) (fun _ ↦ 0) := by rfl
 
 theorem rowMaxAbs_nonneg {m k : Type*} [Fintype k] (A : Matrix m k ℝ) (i : m) :
     0 ≤ rowMaxAbs A i := by
@@ -427,7 +427,7 @@ noncomputable def colMaxAbs {k n : Type*} [Fintype k] (B : Matrix k n ℝ) (j : 
   rowMaxAbs Bᵀ j
 
 theorem colMaxAbs_def {k n : Type*} [Fintype k] (B : Matrix k n ℝ) (j : n) :
-    colMaxAbs B j = rowMaxAbs Bᵀ j := rfl
+    colMaxAbs B j = rowMaxAbs Bᵀ j := by rfl
 
 theorem colMaxAbs_nonneg {k n : Type*} [Fintype k] (B : Matrix k n ℝ) (j : n) :
     0 ≤ colMaxAbs B j := rowMaxAbs_nonneg Bᵀ j
@@ -440,7 +440,7 @@ noncomputable def rowSqNorm {m k : Type*} [Fintype k] (A : Matrix m k ℝ) (i : 
   ∑ h : k, (A i h) ^ 2
 
 theorem rowSqNorm_def {m k : Type*} [Fintype k] (A : Matrix m k ℝ) (i : m) :
-    rowSqNorm A i = ∑ h : k, (A i h) ^ 2 := rfl
+    rowSqNorm A i = ∑ h : k, (A i h) ^ 2 := by rfl
 
 theorem rowSqNorm_nonneg {m k : Type*} [Fintype k] (A : Matrix m k ℝ) (i : m) :
     0 ≤ rowSqNorm A i := Finset.sum_nonneg (fun _ _ ↦ sq_nonneg _)
@@ -459,7 +459,7 @@ noncomputable def colSqNorm {k n : Type*} [Fintype k] (B : Matrix k n ℝ) (j : 
   rowSqNorm Bᵀ j
 
 theorem colSqNorm_def {k n : Type*} [Fintype k] (B : Matrix k n ℝ) (j : n) :
-    colSqNorm B j = rowSqNorm Bᵀ j := rfl
+    colSqNorm B j = rowSqNorm Bᵀ j := by rfl
 
 theorem colSqNorm_nonneg {k n : Type*} [Fintype k] (B : Matrix k n ℝ) (j : n) :
     0 ≤ colSqNorm B j := rowSqNorm_nonneg Bᵀ j
@@ -474,7 +474,7 @@ noncomputable def effectivePrecision {m k : Type*} [Fintype k] (μ_i : ℝ)
   binadeExponent μ_i + binadeExponent (rowMaxAbs A i) + 1
 
 theorem effectivePrecision_def {m k : Type*} [Fintype k] (μ_i : ℝ) (A : Matrix m k ℝ) (i : m) :
-    effectivePrecision μ_i A i = binadeExponent μ_i + binadeExponent (rowMaxAbs A i) + 1 := rfl
+    effectivePrecision μ_i A i = binadeExponent μ_i + binadeExponent (rowMaxAbs A i) + 1 := by rfl
 
 /-! ### Fast single-precision base-2 logarithm `flog2` and `delta` -/
 
@@ -484,7 +484,7 @@ def Log2fApprox (log2f : ℝ → ℝ) : Prop :=
   ∀ x ∈ Set.Ico (1 : ℝ) 2, |log2f x - Real.logb 2 x| ≤ 4 * u32
 
 theorem log2fApprox_def (log2f : ℝ → ℝ) :
-    Log2fApprox log2f = ∀ x ∈ Set.Ico (1 : ℝ) 2, |log2f x - Real.logb 2 x| ≤ 4 * u32 := rfl
+    Log2fApprox log2f = ∀ x ∈ Set.Ico (1 : ℝ) 2, |log2f x - Real.logb 2 x| ≤ 4 * u32 := by rfl
 
 /-- Exact `Real.logb 2` satisfies `Log2fApprox`. -/
 theorem log2fApprox_real_logb : Log2fApprox (Real.logb 2) := by
@@ -517,7 +517,7 @@ theorem log2fApprox_single_logb : Log2fApprox (fun x ↦ single (Real.logb 2 x))
 noncomputable def deltaConst : ℝ :=
   singleUp (0.5 / (1 - 4 * u32))
 
-theorem deltaConst_def : deltaConst = singleUp (0.5 / (1 - 4 * u32)) := rfl
+theorem deltaConst_def : deltaConst = singleUp (0.5 / (1 - 4 * u32)) := by rfl
 
 theorem half_le_deltaConst_mul : 0.5 ≤ deltaConst * (1 - 4 * u32) := by
   have hpos : 0 < 1 - 4 * u32 := sub_pos.mpr four_mul_u32_lt_one
@@ -536,7 +536,7 @@ noncomputable def flog2 (log2f : ℝ → ℝ) (x : ℝ) : ℝ :=
   singleUp (log2f (x / (2 : ℝ) ^ binadeExponent x) + (binadeExponent x : ℝ))
 
 theorem flog2_def (log2f : ℝ → ℝ) (x : ℝ) :
-    flog2 log2f x = singleUp (log2f (x / (2 : ℝ) ^ binadeExponent x) + (binadeExponent x : ℝ)) :=
+    flog2 log2f x = singleUp (log2f (x / (2 : ℝ) ^ binadeExponent x) + (binadeExponent x : ℝ)) := by
   rfl
 
 /-- For `x > 0`, the normalized mantissa `x / 2 ^ binadeExponent x` lies in `[1, 2)`. -/

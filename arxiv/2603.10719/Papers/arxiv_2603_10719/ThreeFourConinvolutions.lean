@@ -36,45 +36,50 @@ results are proved under standard Lean axioms.
   consimilarity invariance of products of $2m + 1$ coninvolutions (Lemma 4.1).
 * `isConinvolution_iff_exists_mul_inv_conjAff`: $g \in \mathrm{Aff}(n, \mathbb{C})$ is a
   coninvolution iff $g = h \overline{h}^{-1}$ for some $h \in \mathrm{Aff}(n, \mathbb{C})$
-  (Lemma 4.3 / `\label{lem:6}`).
+  (Lemma 4.3).
 * `isProdConinvolutions_three_iff_exists_isConsimilar_two`: $g \in \mathrm{Aff}(n, \mathbb{C})$
   is a product of three coninvolutions if and only if $g$ is consimilar to a product of two
-  coninvolutions (Theorem 1.4 / `\label{Thm2}`).
+  coninvolutions (Theorem 1.4).
 * `isProdConinvolutions_even_conj_iff`: conjugation invariance of products of $2m$ coninvolutions
   (Lemma 5.1).
 * `isConinvolution_translation_iff`, `conj_translation_eq`, `translation_conj_add_star_eq`,
-  `not_conj_invariant_isConinvolution`: translation coninvolutions and non-conjugacy-invariance
-  of coninvolutions for every $n \ge 1$ (Remark 5.2 and Example 5.3).
+  `isConinvolution_fin_zero`, `not_conj_invariant_isConinvolution`: translation coninvolutions,
+  triviality for $n = 0$, and non-conjugacy-invariance of coninvolutions for every $n \ge 1$
+  (Remark 5.2 and Example 5.3).
 * `isProdConinvolutions_four_of_norm_det_eq_one`,
   `exists_le_four_isProdConinvolutions_of_norm_det_eq_one`,
   `isProdConinvolutions_four_iff_norm_det_eq_one`, `not_isProdConinvolutions_of_norm_det_ne_one`,
   `not_isProdConinvolutions_two_smul_one_fin_one`: four-coninvolution decomposition for
-  $|\det(L(g))| = 1$ and the $|\det(L(g))| \ne 1$ obstruction (Theorem 1.5 / `\label{Thm3}`).
+  $|\det(L(g))| = 1$ and the $|\det(L(g))| \ne 1$ obstruction (Theorem 1.5).
 * `theorem_two_nonvacuity_witness`, `theorem_three_nonvacuity_witness`: explicit intended-domain
   witnesses in $\mathrm{Aff}(2, \mathbb{C})$ and $\mathrm{Aff}(5, \mathbb{C})$.
 
 ## Source correspondence
 
-* `DGM-3.tex` (`arXiv:2603.10719`):
-  - Section 1, Theorem `\label{Thm2}` (lines 339–343) and Section 4.1 proof (lines 842–881):
+* `DGM-3.tex` (`arXiv:2603.10719v1`):
+  - Section 1, Theorem 1.4 (lines 339–343) and Section 4.1 proof (lines 842–881):
     `isProdConinvolutions_three_iff_exists_isConsimilar_two`.
-  - Section 1, Theorem `\label{Thm3}` (lines 345–348), remark (lines 349–350), and Section 5.1
+  - Section 1, Theorem 1.5 (lines 345–348), remark (lines 349–350), and Section 5.1
     proof (lines 936–976): `isProdConinvolutions_four_of_norm_det_eq_one`,
     `exists_le_four_isProdConinvolutions_of_norm_det_eq_one`,
     `isProdConinvolutions_four_iff_norm_det_eq_one`, `not_isProdConinvolutions_of_norm_det_ne_one`.
   - Section 4, Lemma 4.1 (lines 773–800): `isProdConinvolutions_odd_of_isConsimilar`,
     `isProdConinvolutions_odd_consimilar_iff`.
-  - Section 4, Lemma `\label{lem:6}` (lines 806–841): `isConinvolution_iff_exists_mul_inv_conjAff`.
+  - Section 4, Lemma 4.3 (lines 806–841): `isConinvolution_iff_exists_mul_inv_conjAff`.
   - Section 5, Lemma 5.1 (lines 883–903): `isProdConinvolutions_even_conj_iff`.
   - Section 5, Remark 5.2 and Example 5.3 (lines 904–932): `isConinvolution_translation_iff`,
-    `conj_translation_eq`, `translation_conj_add_star_eq`, `not_conj_invariant_isConinvolution`.
+    `conj_translation_eq`, `translation_conj_add_star_eq`, `isConinvolution_fin_zero`,
+    `not_conj_invariant_isConinvolution`.
 
 ## Formalization Notes
 
-None.
+* `DGM-3.tex` lines 908–932 (Example 5.3) state that coninvolutions are not conjugacy invariant in
+  $\mathrm{Aff}(n, \mathbb{C})$, implicitly assuming $n \ge 1$. For $n = 0$,
+  $\mathrm{Aff}(0, \mathbb{C})$ is trivial so every element is a coninvolution
+  (`isConinvolution_fin_zero`); `not_conj_invariant_isConinvolution` makes `1 ≤ n` explicit.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2603_10719
 
@@ -293,6 +298,12 @@ theorem translation_conj_add_star_eq {n : ℕ} (A : Matrix.GeneralLinearGroup (F
     ext i
     simp [Matrix.mulVec, dotProduct, star_sum, star_mul']
   rw [hstar_Av, hstar_v, Matrix.mulVec_neg, Matrix.sub_mulVec, sub_eq_add_neg]
+
+/-- Every affine transformation in $\mathrm{Aff}(0, \mathbb{C})$ is a coninvolution (showing
+that the `1 ≤ n` hypothesis in `not_conj_invariant_isConinvolution` is necessary). -/
+theorem isConinvolution_fin_zero (g : AffComplex 0) : IsConinvolution g := by
+  rw [isConinvolution_def]
+  exact AffineEquiv.ext fun _ ↦ funext fun i ↦ Fin.elim0 i
 
 /-- For every $n \ge 1$, the property of being a coninvolution in $\mathrm{Aff}(n, \mathbb{C})$
 is not invariant under conjugation. -/

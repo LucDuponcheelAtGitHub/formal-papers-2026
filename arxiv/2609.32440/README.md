@@ -1,5 +1,7 @@
 # Facial Distance and Diameter (`arXiv:2609.32440v1`)
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Complete Lean 4 formalization of Antoine Deza, David Martínez-Rubio, Javier Peña, and Elias Wirth, *Facial distance and diameter* (`arXiv:2609.32440v1`).
 
 All definitions, lemmas, propositions, theorems, and corollaries in the compiled paper (`facial-distance-diameterArXiv.tex`) are formalized and proved unconditionally under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`), with zero `sorry` placeholders and zero additional axioms.

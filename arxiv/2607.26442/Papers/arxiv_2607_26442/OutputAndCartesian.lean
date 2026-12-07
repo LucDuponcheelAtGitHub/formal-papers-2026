@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Velimir Todorovski, Kwang Hak Kim,
    Alessandro Astolfi, Miroslav Krstic, "Global Exponential Stabilization of the Kinematic
-   Bicycle Model of a Car in Polar Coordinates", arXiv:2607.26442 (v1),
+   Bicycle Model of a Car in Polar Coordinates", arXiv:2607.26442 (v2),
    https://arxiv.org/abs/2607.26442. Original paper copyright (c) 2026 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -17,7 +17,7 @@ public import Papers.arxiv_2607_26442.OutputBounds
 # Cartesian Exponential Attractivity and Parallel Parking Benchmarks
 
 Formalizes Sections 4.3 and 5 of *Global Exponential Stabilization of the Kinematic Bicycle Model
-of a Car in Polar Coordinates* (`arXiv:2607.26442v1`):
+of a Car in Polar Coordinates* (`arXiv:2607.26442v2`):
 
 1. **Corollary 1 & Remark 3 (`cartesian_exp_attractivity`)**: almost global uniform exponential
    attractivity and global uniform Lagrange stability (part of GULAS) in Cartesian coordinates on
@@ -47,7 +47,7 @@ of a Car in Polar Coordinates* (`arXiv:2607.26442v1`):
 
 ## Source correspondence
 
-- Source: `CDC_Bicycle_Version2.tex` (`arXiv:2607.26442v1`),
+- Source: `CDC_Bicycle_Version2.tex` (`arXiv:2607.26442v2`),
   Sections 4.3 and 5:
   - , , Remark 3:
     `cartesian_exp_attractivity_explicit`, `cartesian_exp_attractivity`,

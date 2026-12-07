@@ -20,15 +20,15 @@ import TauCeti.Probability.Distributions.Exponential.Basic
 /-!
 # Concentration of `\mu^\beta` and Fast Ladder Hitting (`Theorem 2`, `theo2coro2`)
 
-This module formalizes the concentration and fast-consensus results of Section `\ref{subsec:T2}`
+This module formalizes the concentration and fast-consensus results of Section 5.2
 in Penafiel and Laxa (`arXiv:2607.19651`) for the unbiased model:
-- `theorem_2_part1` (`Theorem \ref{Theorem 2}`, Part 1): concentration of the continuous-time
+- `theorem_2_part1` (Theorem 2, Part 1): concentration of the continuous-time
   invariant measure `\mu^\beta` on the ladder set `\mathcal{L}`.
 - `theorem_2_part2_le`, `theorem_2_part2`, and `theorem_2_part2_uniform`
-  (`Theorem \ref{Theorem 2}`, Part 2): uniform fast hitting of `\mathcal{L}` from `u \ne 0`.
+  (Theorem 2, Part 2): uniform fast hitting of `\mathcal{L}` from `u \ne 0`.
 - `theo2coro2_independent_lower`, `theo2coro2_independent_false`, `theo2coro2_literal_false`,
   `hasLaw_unbiasedZero_jumpTime_one`, `theo2coro2_repaired_add_le`, and `theo2coro2_repaired`
-  (`Corollary \ref{theo2coro2}`): refutation of the independent-`\tau` formulation together
+  (Corollary 11): refutation of the independent-`\tau` formulation together
   with the sharp coupled `T_1^{\beta,0}` repair and step-one exponential domination bound.
 -/
 
@@ -70,7 +70,7 @@ private lemma unbiased_piOp_ne_zero_of_isGreedyPair {N M : ℕ} [NeZero N] [NeZe
     rw [hv_eq]; simp [preZeroMatrix_apply, hb₁, hp₁]
   linarith [one_div_sub_pos_uc hM, isGreedyPair_iff.mp hg, le_maxEntry v b₁ p₁]
 
-/-- Part 1 of `Theorem \ref{Theorem 2}`: there exists `C > 0` depending only on `N, M` such that
+/-- Part 1 of Theorem 2: there exists `C > 0` depending only on `N, M` such that
 `\mu^\beta(\mathcal{L}) \ge 1 - C e^{-\beta / (M - 1)}` for all `β ≥ 0`. -/
 theorem theorem_2_part1 {N M : ℕ} [NeZero N] [NeZero M] (hN : 3 ≤ N) (hM : 2 ≤ M) :
     ∃ C : ℝ, 0 < C ∧ ∀ {β : ℝ} (hβ : 0 ≤ β),
@@ -308,7 +308,7 @@ theorem theorem_2_part1 {N M : ℕ} [NeZero N] [NeZero M] (hN : 3 ≤ N) (hM : 2
     rw [hπ_split]; linarith
 
 /-- Uniform explicit tail bound for hitting `\mathcal{L}` from any non-zero state (`Theorem 2`
-Part 2 and `Lemma \ref{theo3lemm1}`). -/
+Part 2 and Lemma 13). -/
 theorem theorem_2_part2_le {N M : ℕ} [NeZero N] [NeZero M] (hN : 3 ≤ N) (hM : 2 ≤ M)
     {β : ℝ} (hβ : 0 ≤ β) {u : UnbiasedState N M} (hu : u ≠ unbiasedZero N M)
     {t : ℝ} (ht : 0 ≤ t) :
@@ -368,7 +368,7 @@ private lemma tendsto_theorem_2_part2_rhs {N M : ℕ} (hN : 3 ≤ N) (hM : 2 ≤
     fun β ↦ by rw [show β * (1 / ((M : ℝ) - 1)) = β / ((M : ℝ) - 1) by ring,
       show -β * (1 / ((M : ℝ) - 1)) * (1 - δ) = -(β / ((M : ℝ) - 1)) * (1 - δ) by ring]
 
-/-- Part 2 of `Theorem \ref{Theorem 2}` (uniform supremum convergence): for any fixed `δ > 0`,
+/-- Part 2 of Theorem 2 (uniform supremum convergence): for any fixed `δ > 0`,
 `\sup_{u \neq 0} \mathbb{P}(R^{\beta,u}(\mathcal{L}) > e^{-\beta (1 - \delta)/(M - 1)}) \to 0`
 as `\beta \to +\infty`. -/
 theorem theorem_2_part2 {N M : ℕ} [NeZero N] [NeZero M] (hN : 3 ≤ N) (hM : 2 ≤ M)
@@ -393,7 +393,7 @@ theorem theorem_2_part2 {N M : ℕ} [NeZero N] [NeZero M] (hN : 3 ≤ N) (hM : 2
     (Filter.eventually_atTop.mpr ⟨0, fun β hβ ↦ csSup_le (hSne.image _) fun _ ⟨u, hu, hu_eq⟩ ↦
       hu_eq ▸ theorem_2_part2_le hN hM hβ hu (Real.exp_pos _).le⟩)
 
-/-- Uniform `ε`-`β₀` form of Part 2 of `Theorem \ref{Theorem 2}`. -/
+/-- Uniform `ε`-`β₀` form of Part 2 of Theorem 2. -/
 theorem theorem_2_part2_uniform {N M : ℕ} [NeZero N] [NeZero M] (hN : 3 ≤ N) (hM : 2 ≤ M)
     {δ : ℝ} (hδ : 0 < δ) :
     ∀ ε > 0, ∃ β₀ : ℝ, ∀ β ≥ β₀, ∀ u : UnbiasedState N M, u ≠ unbiasedZero N M →
@@ -406,7 +406,7 @@ theorem theorem_2_part2_uniform {N M : ℕ} [NeZero N] [NeZero M] (hN : 3 ≤ N)
   exact ⟨max 0 β₁, fun β hβ u hu ↦ (theorem_2_part2_le hN hM ((le_max_left 0 β₁).trans hβ) hu
     (Real.exp_pos _).le).trans (hβ₁ β ((le_max_right 0 β₁).trans hβ))⟩
 
-/-! ### Corollary \ref{theo2coro2} (disproof & coupled repair) -/
+/-! ### Corollary 11 (disproof & coupled repair) -/
 
 private lemma unbiasedZero_totalRate_uc {N M : ℕ} [NeZero N] [NeZero M] (hM : 2 ≤ M) (β : ℝ) :
     (unbiasedProcess N M hM β).totalRate (unbiasedZero N M) = (M : ℝ) * (N : ℝ) := by
@@ -453,7 +453,7 @@ private lemma exp_prod_exp_tail_eq {r a : ℝ} (hr : 0 < r) (ha : 0 ≤ a) :
       (by linarith : -r < r)) (Filter.Eventually.of_forall fun _ ↦ Real.exp_nonneg _),
     hmgf, ← ENNReal.ofReal_mul (Real.exp_nonneg _), mul_comm]
 
-/-- Lower bound for `Corollary \ref{theo2coro2}` under an independent `Exp(MN)` variable `τ`:
+/-- Lower bound for Corollary 11 under an independent `Exp(MN)` variable `τ`:
 for all `δ > 0` and `β ≥ 0`, the tail probability is at least
 `1/2 * exp(-MN * exp(-β/(M-1) * (1-δ)))`. -/
 theorem theo2coro2_independent_lower {N M : ℕ} [NeZero N] [NeZero M] (hN : 3 ≤ N) (hM : 2 ≤ M)
@@ -516,7 +516,7 @@ theorem theo2coro2_independent_lower {N M : ℕ} [NeZero N] [NeZero M] (hN : 3 �
     _ ≤ ((markJumpClockMeasure (Fin N × Fin M)).prod (expMeasure r))
           {p | ENNReal.ofReal (p.2 + a) < P.hittingTime u₀ L p.1} := measure_mono hsub
 
-/-- Refutation of `Corollary \ref{theo2coro2}`: for any `0 < δ < 1`, the independent-`τ`
+/-- Refutation of Corollary 11: for any `0 < δ < 1`, the independent-`τ`
 tail probability is bounded below by `1/2 * exp(-MN * exp(-β/(M-1) * (1-δ))) -> 1/2`
 and hence does not converge to `0` as `\beta \to +\infty`. -/
 theorem theo2coro2_independent_false {N M : ℕ} [NeZero N] [NeZero M] (hN : 3 ≤ N) (hM : 2 ≤ M)
@@ -560,7 +560,7 @@ theorem theo2coro2_independent_false {N M : ℕ} [NeZero N] [NeZero M] (hN : 3 �
   have h2 := hβ₂ β ((le_max_right β₁ β₂).trans (le_max_right 0 _))
   dsimp only [β, Measure.real] at h1 h2; linarith
 
-/-- Literal universal statement of `Corollary \ref{theo2coro2}` is false for independent `τ`. -/
+/-- Literal universal statement of Corollary 11 is false for independent `τ`. -/
 theorem theo2coro2_literal_false {N M : ℕ} [NeZero N] [NeZero M] (hN : 3 ≤ N) (hM : 2 ≤ M) :
     ¬ (∀ δ : ℝ, 0 < δ → Filter.Tendsto (fun β : ℝ ↦
         ((markJumpClockMeasure (Fin N × Fin M)).prod (expMeasure ((M : ℝ) * (N : ℝ)))).real
@@ -604,7 +604,7 @@ theorem theo2coro2_repaired_add_le {N M : ℕ} [NeZero N] [NeZero M] (hN : 3 ≤
   rwa [unbiasedZero_totalRate_uc hM β, neg_mul,
     show -((M : ℝ) * (N : ℝ) * s) = -(M : ℝ) * (N : ℝ) * s by ring] at h
 
-/-- Sharp coupled repair of `Corollary \ref{theo2coro2}`: with
+/-- Sharp coupled repair of Corollary 11: with
 `\tau(\omega) = T_1^{\beta,0}(\omega) \sim \mathrm{Exp}(MN)`, the coupled tail probability
 converges to `0` as `\beta \to +\infty`. -/
 theorem theo2coro2_repaired {N M : ℕ} [NeZero N] [NeZero M] (hN : 3 ≤ N) (hM : 2 ≤ M)

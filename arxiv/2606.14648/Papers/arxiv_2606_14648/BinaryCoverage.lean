@@ -52,16 +52,15 @@ Kaixun Hua, *Which Directions Matter? Sparse Design for Affine Robust Optimizati
 
 ## Source correspondence
 
-`arXiv:2606.14648v1`: Section 4.1 (`content/1_Method.tex`, `\eqref{eq:F}`, `\eqref{eq:cov-design}`),
-Section 4.3, and Appendices C.6, C.7, C.9
-(`content/0_appendix_theo_1.tex`).
+`arXiv:2606.14648v1`: Section 4.1 (`content/1_Method.tex`, Equations (9)–(10)), Section 4.3, and
+Appendices D.6, D.7, D.9 (`content/0_appendix_theo_1.tex`).
 
 ## Formalization Notes
 
 None.
 -/
 
-@[expose] public section
+public section
 
 open Finset
 open Computability (ComputableInPolyTime encodeProdList unaryUnit)
@@ -105,11 +104,11 @@ def dictVec (inst : BinaryDirCoverageInstance) (i : Fin inst.N) :
 
 lemma dictVec_def (inst : BinaryDirCoverageInstance) (i : Fin inst.N) :
     inst.dictVec i =
-      WithLp.toLp 2 fun j : Fin inst.p ↦ if inst.dictBits i j then 1 else 0 := rfl
+      WithLp.toLp 2 fun j : Fin inst.p ↦ if inst.dictBits i j then 1 else 0 := by rfl
 
 @[simp, grind =]
 lemma dictVec_apply (inst : BinaryDirCoverageInstance) (i : Fin inst.N) (j : Fin inst.p) :
-    inst.dictVec i j = if inst.dictBits i j then 1 else 0 := rfl
+    inst.dictVec i j = if inst.dictBits i j then 1 else 0 := by rfl
 
 /-- Every coordinate of `inst.dictVec i` lies in `{0, 1}`. -/
 theorem dictVec_mem_zero_one (inst : BinaryDirCoverageInstance) (i : Fin inst.N)
@@ -123,11 +122,11 @@ def probeVec (inst : BinaryDirCoverageInstance) (r : Fin inst.m) :
 
 lemma probeVec_def (inst : BinaryDirCoverageInstance) (r : Fin inst.m) :
     inst.probeVec r =
-      WithLp.toLp 2 fun j : Fin inst.p ↦ if inst.probeBits r j then 1 else 0 := rfl
+      WithLp.toLp 2 fun j : Fin inst.p ↦ if inst.probeBits r j then 1 else 0 := by rfl
 
 @[simp, grind =]
 lemma probeVec_apply (inst : BinaryDirCoverageInstance) (r : Fin inst.m) (j : Fin inst.p) :
-    inst.probeVec r j = if inst.probeBits r j then 1 else 0 := rfl
+    inst.probeVec r j = if inst.probeBits r j then 1 else 0 := by rfl
 
 /-- Every coordinate of `inst.probeVec r` lies in `{0, 1}`. -/
 theorem probeVec_mem_zero_one (inst : BinaryDirCoverageInstance) (r : Fin inst.m)
@@ -139,7 +138,7 @@ def probeSet (inst : BinaryDirCoverageInstance) : Finset (EuclideanSpace ℝ (Fi
   (Finset.univ : Finset (Fin inst.m)).image inst.probeVec
 
 lemma probeSet_def (inst : BinaryDirCoverageInstance) :
-    inst.probeSet = (Finset.univ : Finset (Fin inst.m)).image inst.probeVec := rfl
+    inst.probeSet = (Finset.univ : Finset (Fin inst.m)).image inst.probeVec := by rfl
 
 @[simp, grind =]
 lemma mem_probeSet_iff (inst : BinaryDirCoverageInstance) (s : EuclideanSpace ℝ (Fin inst.p)) :
@@ -151,7 +150,7 @@ def binaryCoverageObj (inst : BinaryDirCoverageInstance) (S : Finset (Fin inst.N
 
 lemma binaryCoverageObj_def (inst : BinaryDirCoverageInstance) (S : Finset (Fin inst.N)) :
     inst.binaryCoverageObj S =
-      ((inst.probeSet).card : ℝ)⁻¹ * ∑ s ∈ inst.probeSet, dirSupport inst.dictVec S s := rfl
+      ((inst.probeSet).card : ℝ)⁻¹ * ∑ s ∈ inst.probeSet, dirSupport inst.dictVec S s := by rfl
 
 @[simp, grind =]
 lemma binaryCoverageObj_empty (inst : BinaryDirCoverageInstance) :
@@ -162,11 +161,12 @@ lemma binaryCoverageObj_nonneg (inst : BinaryDirCoverageInstance) (S : Finset (F
   mul_nonneg (inv_nonneg.mpr (Nat.cast_nonneg _))
     (Finset.sum_nonneg fun s _ ↦ dirSupport_nonneg inst.dictVec S s)
 
-/-- Direct bridge connecting `BinaryDirCoverageInstance.binaryCoverageObj` (`\eqref{eq:cov-design}`)
-to Section 4.1's `supportCoverage` (`\eqref{eq:F}`). -/
+/-- Direct bridge connecting `BinaryDirCoverageInstance.binaryCoverageObj` (Equation (10))
+to Section 4.1's `supportCoverage` (Equation (9)). -/
 theorem binaryCoverageObj_eq_supportCoverage (inst : BinaryDirCoverageInstance)
     (S : Finset (Fin inst.N)) :
-    inst.binaryCoverageObj S = supportCoverage inst.dictVec inst.probeSet S := rfl
+    inst.binaryCoverageObj S = supportCoverage inst.dictVec inst.probeSet S := by
+  rw [binaryCoverageObj_def, supportCoverage_def]
 
 /-- When `inst.probeVec` is injective, `inst.binaryCoverageObj S` (and hence
 `supportCoverage inst.dictVec inst.probeSet S`) equals the uniform average over `Fin inst.m`. -/
@@ -179,15 +179,15 @@ theorem binaryCoverageObj_eq_inv_card_mul_sum_of_injective (inst : BinaryDirCove
 
 /-- Feasibility of `S : Finset ℕ`: every `i ∈ S` satisfies `i < inst.N` and `S.card ≤ inst.budget`.
 -/
-def IsFeasibleSubset (inst : BinaryDirCoverageInstance) (S : Finset ℕ) : Prop :=
+@[expose] def IsFeasibleSubset (inst : BinaryDirCoverageInstance) (S : Finset ℕ) : Prop :=
   (∀ i ∈ S, i < inst.N) ∧ S.card ≤ inst.budget
 
 lemma isFeasibleSubset_def (inst : BinaryDirCoverageInstance) (S : Finset ℕ) :
-    inst.IsFeasibleSubset S = ((∀ i ∈ S, i < inst.N) ∧ S.card ≤ inst.budget) := rfl
+    inst.IsFeasibleSubset S = ((∀ i ∈ S, i < inst.N) ∧ S.card ≤ inst.budget) := by rfl
 
 @[simp, grind =]
 lemma isFeasibleSubset_iff (inst : BinaryDirCoverageInstance) (S : Finset ℕ) :
-    inst.IsFeasibleSubset S ↔ (∀ i ∈ S, i < inst.N) ∧ S.card ≤ inst.budget := Iff.rfl
+    inst.IsFeasibleSubset S ↔ (∀ i ∈ S, i < inst.N) ∧ S.card ≤ inst.budget := by rfl
 
 lemma isFeasibleSubset_empty (inst : BinaryDirCoverageInstance) : inst.IsFeasibleSubset ∅ :=
   ⟨by simp, Nat.zero_le inst.budget⟩
@@ -203,7 +203,7 @@ def coverageOfNatFinset (inst : BinaryDirCoverageInstance) (S : Finset ℕ) : �
 
 lemma coverageOfNatFinset_def (inst : BinaryDirCoverageInstance) (S : Finset ℕ) :
     inst.coverageOfNatFinset S =
-      inst.binaryCoverageObj (Finset.univ.filter fun i : Fin inst.N ↦ i.1 ∈ S) := rfl
+      inst.binaryCoverageObj (Finset.univ.filter fun i : Fin inst.N ↦ i.1 ∈ S) := by rfl
 
 @[simp, grind =]
 lemma coverageOfNatFinset_empty (inst : BinaryDirCoverageInstance) :
@@ -219,7 +219,7 @@ def feasibleFinsets (inst : BinaryDirCoverageInstance) : Finset (Finset ℕ) :=
 
 lemma feasibleFinsets_def (inst : BinaryDirCoverageInstance) :
     inst.feasibleFinsets =
-      (Finset.range inst.N).powerset.filter fun S ↦ S.card ≤ inst.budget := rfl
+      (Finset.range inst.N).powerset.filter fun S ↦ S.card ≤ inst.budget := by rfl
 
 @[simp, grind =]
 lemma mem_feasibleFinsets_iff (inst : BinaryDirCoverageInstance) (S : Finset ℕ) :
@@ -235,7 +235,7 @@ def optVal (inst : BinaryDirCoverageInstance) : ℝ :=
 
 lemma optVal_def (inst : BinaryDirCoverageInstance) :
     inst.optVal =
-      inst.feasibleFinsets.sup' inst.feasibleFinsets_nonempty inst.coverageOfNatFinset := rfl
+      inst.feasibleFinsets.sup' inst.feasibleFinsets_nonempty inst.coverageOfNatFinset := by rfl
 
 lemma coverageOfNatFinset_le_optVal (inst : BinaryDirCoverageInstance) {S : Finset ℕ}
     (hS : inst.IsFeasibleSubset S) : inst.coverageOfNatFinset S ≤ inst.optVal :=
@@ -260,17 +260,17 @@ lemma optVal_nonneg (inst : BinaryDirCoverageInstance) : 0 ≤ inst.optVal :=
     (inst.coverageOfNatFinset_le_optVal inst.isFeasibleSubset_empty)
 
 /-- Predicate asserting that `S : Finset ℕ` is a `c`-approximate solution for `inst`. -/
-def IsApprox (inst : BinaryDirCoverageInstance) (c : ℝ) (S : Finset ℕ) : Prop :=
+@[expose] def IsApprox (inst : BinaryDirCoverageInstance) (c : ℝ) (S : Finset ℕ) : Prop :=
   inst.IsFeasibleSubset S ∧ c * inst.optVal ≤ inst.coverageOfNatFinset S
 
 lemma isApprox_def (inst : BinaryDirCoverageInstance) (c : ℝ) (S : Finset ℕ) :
     inst.IsApprox c S =
-      (inst.IsFeasibleSubset S ∧ c * inst.optVal ≤ inst.coverageOfNatFinset S) := rfl
+      (inst.IsFeasibleSubset S ∧ c * inst.optVal ≤ inst.coverageOfNatFinset S) := by rfl
 
 @[simp, grind =]
 lemma isApprox_iff (inst : BinaryDirCoverageInstance) (c : ℝ) (S : Finset ℕ) :
     inst.IsApprox c S ↔
-      inst.IsFeasibleSubset S ∧ c * inst.optVal ≤ inst.coverageOfNatFinset S := Iff.rfl
+      inst.IsFeasibleSubset S ∧ c * inst.optVal ≤ inst.coverageOfNatFinset S := by rfl
 
 end BinaryDirCoverageInstance
 
@@ -282,12 +282,12 @@ def binaryDirCoverageDecisionLanguage : Set (BinaryDirCoverageInstance × (ℕ �
 lemma binaryDirCoverageDecisionLanguage_def :
     binaryDirCoverageDecisionLanguage =
       {q : BinaryDirCoverageInstance × (ℕ × ℕ) |
-        0 < q.2.2 ∧ (q.2.1 : ℝ) / q.2.2 ≤ q.1.optVal} := rfl
+        0 < q.2.2 ∧ (q.2.1 : ℝ) / q.2.2 ≤ q.1.optVal} := by rfl
 
 @[simp, grind =]
 lemma mem_binaryDirCoverageDecisionLanguage_iff (q : BinaryDirCoverageInstance × (ℕ × ℕ)) :
     q ∈ binaryDirCoverageDecisionLanguage ↔
-      0 < q.2.2 ∧ (q.2.1 : ℝ) / q.2.2 ≤ q.1.optVal := Iff.rfl
+      0 < q.2.2 ∧ (q.2.1 : ℝ) / q.2.2 ≤ q.1.optVal := by rfl
 
 /-- Existential witness characterization of `binaryDirCoverageDecisionLanguage`. -/
 theorem mem_binaryDirCoverageDecisionLanguage_iff_exists
@@ -333,12 +333,12 @@ private lemma getD_matrixFlat {R C : ℕ} (M : Fin R → Fin C → Bool) {r c : 
 namespace BinaryDirCoverageInstance
 
 /-- Row-major flattened Boolean list of `inst.dictBits` of length `inst.N * inst.p`. -/
-def dictFlat (inst : BinaryDirCoverageInstance) : List Bool :=
+@[expose] def dictFlat (inst : BinaryDirCoverageInstance) : List Bool :=
   (List.finRange inst.N).flatMap fun i ↦ (List.finRange inst.p).map fun j ↦ inst.dictBits i j
 
 lemma dictFlat_def (inst : BinaryDirCoverageInstance) :
     inst.dictFlat = (List.finRange inst.N).flatMap fun i ↦
-      (List.finRange inst.p).map fun j ↦ inst.dictBits i j := rfl
+      (List.finRange inst.p).map fun j ↦ inst.dictBits i j := by rfl
 
 @[simp, grind =]
 theorem length_dictFlat (inst : BinaryDirCoverageInstance) :
@@ -351,12 +351,12 @@ theorem getD_dictFlat (inst : BinaryDirCoverageInstance) {i j : ℕ}
   getD_matrixFlat inst.dictBits hi hj
 
 /-- Row-major flattened Boolean list of `inst.probeBits` of length `inst.m * inst.p`. -/
-def probeFlat (inst : BinaryDirCoverageInstance) : List Bool :=
+@[expose] def probeFlat (inst : BinaryDirCoverageInstance) : List Bool :=
   (List.finRange inst.m).flatMap fun r ↦ (List.finRange inst.p).map fun j ↦ inst.probeBits r j
 
 lemma probeFlat_def (inst : BinaryDirCoverageInstance) :
     inst.probeFlat = (List.finRange inst.m).flatMap fun r ↦
-      (List.finRange inst.p).map fun j ↦ inst.probeBits r j := rfl
+      (List.finRange inst.p).map fun j ↦ inst.probeBits r j := by rfl
 
 @[simp, grind =]
 theorem length_probeFlat (inst : BinaryDirCoverageInstance) :
@@ -390,16 +390,16 @@ def encodeBinaryDirCoverage (inst : BinaryDirCoverageInstance) :
 
 lemma encodeBinaryDirCoverage_def (inst : BinaryDirCoverageInstance) :
     encodeBinaryDirCoverage inst = binaryDirCoverageTupleEnc
-      (((((inst.p, inst.N), inst.m), inst.dictFlat), inst.probeFlat), inst.budget) := rfl
+      (((((inst.p, inst.N), inst.m), inst.dictFlat), inst.probeFlat), inst.budget) := by rfl
 
 /-- Tagged encoding of `(inst, (num, den)) : BinaryDirCoverageInstance × (ℕ × ℕ)`. -/
-def encodeBinaryDirCoverageDecision :
+@[expose] def encodeBinaryDirCoverageDecision :
     BinaryDirCoverageInstance × (ℕ × ℕ) → List BinaryDirCoverageDecisionAlphabet :=
   encodeProdList encodeBinaryDirCoverage (encodeProdList unaryUnit unaryUnit)
 
 lemma encodeBinaryDirCoverageDecision_def :
     encodeBinaryDirCoverageDecision =
-      encodeProdList encodeBinaryDirCoverage (encodeProdList unaryUnit unaryUnit) := rfl
+      encodeProdList encodeBinaryDirCoverage (encodeProdList unaryUnit unaryUnit) := by rfl
 
 private lemma unaryUnit_injective : Function.Injective unaryUnit := fun _ _ h ↦ by
   simpa only [Computability.length_unaryUnit] using congrArg List.length h

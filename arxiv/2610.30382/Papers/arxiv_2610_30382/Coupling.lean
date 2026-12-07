@@ -15,7 +15,6 @@ public import Papers.arxiv_2610_30382.AppendixLemmas
 public import Papers.arxiv_2610_30382.Defs
 public import Papers.arxiv_2610_30382.ExponentialAndLuce
 public import Papers.arxiv_2610_30382.SuperuniformityAndUpperBound
-import all Papers.arxiv_2610_30382.AppendixLemmas
 import Mathlib.Analysis.Calculus.ContDiff.Deriv
 import Mathlib.Analysis.Calculus.MeanValue
 import Mathlib.Analysis.Calculus.TangentCone.Real
@@ -321,7 +320,7 @@ lemma prefixSet_def (n : ℕ) (ε : ℝ) :
 
 private lemma expCouplingR_eq (δ η : ℝ) :
     expCouplingR δ η = (1 / η) * ((1 - Real.log (2 * δ)) / (1 - Real.log (2 * δ) + Real.log η)) :=
-  by rfl
+  expCouplingR_def δ η
 
 private lemma expCouplingMeasure_eq (θ θ' δ : ℝ) :
     expCouplingMeasure θ θ' δ =
@@ -334,19 +333,22 @@ private lemma expCouplingMeasure_eq (θ θ' δ : ℝ) :
               max 0 ((if 0 ≤ x then θ * Real.exp (-θ * x) else 0) - 2 * δ))).prod
           (volume.withDensity fun x ↦ ENNReal.ofReal
             ((if 0 ≤ x then θ' * Real.exp (-θ' * x) else 0) -
-              max 0 ((if 0 ≤ x then θ * Real.exp (-θ * x) else 0) - 2 * δ)))) := by rfl
+              max 0 ((if 0 ≤ x then θ * Real.exp (-θ * x) else 0) - 2 * δ)))) :=
+  expCouplingMeasure_def θ θ' δ
 
 private lemma expCouplingCondDensity_eq (θ δ x : ℝ) :
     expCouplingCondDensity θ δ x =
       ((if 0 ≤ x then θ * Real.exp (-θ * x) else 0) -
         max 0 ((if 0 ≤ x then θ * Real.exp (-θ * x) else 0) - 2 * δ)) /
-      expCouplingDelta θ δ := by rfl
+      expCouplingDelta θ δ :=
+  expCouplingCondDensity_def θ δ x
 
 private lemma expCouplingCondDensitySnd_eq (θ θ' δ x : ℝ) :
     expCouplingCondDensitySnd θ θ' δ x =
       ((if 0 ≤ x then θ' * Real.exp (-θ' * x) else 0) -
         max 0 ((if 0 ≤ x then θ * Real.exp (-θ * x) else 0) - 2 * δ)) /
-      expCouplingDelta θ δ := by rfl
+      expCouplingDelta θ δ :=
+  expCouplingCondDensitySnd_def θ θ' δ x
 
 private lemma mem_prefixSet_div_lt {n : ℕ} {ε : ℝ} (hε : ε ∈ Ioo (0 : ℝ) 1)
     {i : Fin n} (hi : i ∈ prefixSet n ε) : (i : ℝ) / (n : ℝ) < 1 - ε := by

@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Oleg Alekseev, "Spectral Structure of the
-   Mixed Hessian of the Dispersionless Toda $τ$-Function", arXiv:2603.23424 (v1),
+   Mixed Hessian of the Dispersionless Toda $τ$-Function", arXiv:2603.23424 (v2),
    https://arxiv.org/abs/2603.23424. Original paper copyright (c) 2026 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -21,7 +21,7 @@ import TauCeti.Analysis.InnerProductSpace.HilbertSchmidt.Columns
 
 This module formalizes Subsection `\ref{subsec:gram-operators}` (`sections/regime-i.tex`) and
 Lemma `\ref{lem:Gram-entry}` (`appendices/app-rankone.tex`) of Oleg Alekseev, *Spectral Structure
-of the Mixed Hessian of the Dispersionless Toda $\tau$-Function* (`arXiv:2603.23424v1`):
+of the Mixed Hessian of the Dispersionless Toda $\tau$-Function* (`arXiv:2603.23424v2`):
 
 * The unweighted finite-support synthesis map `unweightedSynthFin`, the renormalized synthesis
   operator `weightedSynthOp` (`\widetilde V(\zeta)`) built as a Hilbert-Schmidt column operator,

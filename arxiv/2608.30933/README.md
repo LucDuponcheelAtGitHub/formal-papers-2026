@@ -1,5 +1,7 @@
 # Goldfarb-Idnani Revisited: Invariants, Certificates, and the Limits of Guessing
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Formalization in Lean 4 (verified under standard Lean axioms) of the mathematical theory,
 algorithms, invariants, certificates, and structural counterexamples of Thomas Schmelzer and
 Martin Stoll, *Goldfarb-Idnani Revisited: Invariants, Certificates, and the Limits of Guessing*
@@ -72,6 +74,31 @@ All references below are to the compiled LaTeX source of Thomas Schmelzer and Ma
   `IsDualActiveState` and finite termination unconditionally (`giInnerLoop_fullStep_invariant`,
   `runGI_terminates`).
 
+### 3. IEEE-754 Extended Arithmetic and Signed-Zero Behaviour in Proposition 3.2
+
+- **Source location**: Section 3.2 (`sections/s3_factorisation.tex`), Proposition 3.2.
+- **Extended IEEE-754 arithmetic**: Beyond the unbounded-exponent binade theorems
+  `rnGiVecZ_sign_flip` and `rnGiVecR_sign_flip`, `Papers/arxiv_2608_30933/Factorisation.lean`
+  proves `extGiVecZ_sign_flip` and `extGiVecR_sign_flip` over `PaperLib`'s `ExtFloat` for any
+  `BinaryFormat` (e.g. `binary64Format`), covering normal round-to-nearest-even, subnormal
+  underflow / flush-to-zero, overflow to $\pm\infty$, and `NaN` (with nonzero diagonal `R i i ≠ 0`
+  matching `IsUnit R`).
+- **Signed-zero edge case (`+0.0` vs `-0.0`)**: Under IEEE-754-2019 §6.3 round-to-nearest-even
+  (`IEEE754Float` in `Papers/arxiv_2608_30933/FactorisationIEEE.lean`), exact cancellation
+  $a + (-a) = +0.0$ in $d_1 = J_1^\top n_*$ produces positive zero $+0.0$ regardless of operand
+  order ($-a + a = +0.0$ as well). When $\hat{R}_{ii} = -R_{ii}$, dividing that cancelled $+0.0$
+  by $\hat{R}_{ii}$ yields $-0.0$ whereas dividing by $R_{ii}$ yields $+0.0$, so $\hat{r}$ and $r$
+  have the same mathematical value `0` (`toExtFloat = .finite 0`) but opposite zero sign bits.
+- **Lean theorems and witness**: `Papers.arxiv_2608_30933.ieeeGiVecZ_sign_flip_toExtFloat` and
+  `ieeeGiVecR_sign_flip_toExtFloat` establish unconditional numerical-value invariance (modulo zero
+  sign bits via `toExtFloat`) across overflow, subnormal underflow, signed zero, and `NaN`;
+  `ieeeGiVecZ_sign_flip_strict` and `ieeeGiVecR_sign_flip_strict` establish strict bit-for-bit
+  invariance (including zero sign bits) under the non-cancellation predicate `IeeeSumNoZero`
+  (jointly inhabited on `binary64Format` by `ieeeSignFlip_strict_nonvacuity_witness`); and
+  `errata_propInvariance_signedZero_counterexample` constructs an explicit `Fin 2` `IsGIInvariant`
+  witness where `r 0 = +0.0` (`.zero false`) and `rHat 0 = -0.0` (`.zero true`) in
+  `binary64Format`.
+
 ## Source & Attribution
 
 - **Title**: Goldfarb-Idnani Revisited: Invariants, Certificates, and the Limits of Guessing (A working note)
@@ -80,7 +107,7 @@ All references below are to the compiled LaTeX source of Thomas Schmelzer and Ma
 - **Source**: [arXiv:2608.30933](https://arxiv.org/abs/2608.30933) (`arXiv:2608.30933v1`, submitted `2026-08-31`, updated `2026-09-01`, arXiv `math.OC`).
 - **Source Paper License**: Creative Commons Attribution 4.0 International (`CC BY 4.0`), canonical URL <https://creativecommons.org/licenses/by/4.0/>, full legal code at <https://creativecommons.org/licenses/by/4.0/legalcode>.
 - **Disclaimer of Warranties**: The underlying source work and this adaptation are provided on an "as-is" basis without warranties of any kind (see Section 5 of `CC BY 4.0`, <https://creativecommons.org/licenses/by/4.0/legalcode>).
-- **Modifications / Adaptation Notice**: This Lean 4 formalization (`Papers/arxiv_2608_30933.lean`, all files under `Papers/arxiv_2608_30933/`, and `README.md`, building on reusable optimization, numerical linear algebra, and IEEE-754 floating-point modules in `PaperLib/`) is an AI-generated adaptation translating and formalizing the mathematical definitions, statements, and proofs of the source preprint into Lean 4, including repaired hypotheses and explicit counterexamples documented in `## Formalization Notes`. No endorsement by, or affiliation with, the original authors or copyright holders is implied.
+- **Modifications / Adaptation Notice**: This Lean 4 formalization (all files under `Papers/arxiv_2608_30933/` and `README.md`, building on reusable optimization, numerical linear algebra, and IEEE-754 floating-point modules in `PaperLib/`) is an AI-generated adaptation translating and formalizing the mathematical definitions, statements, and proofs of the source preprint into Lean 4, including repaired hypotheses and explicit counterexamples documented in `## Formalization Notes`. No endorsement by, or affiliation with, the original authors or copyright holders is implied.
 
 ## Scope
 
@@ -95,12 +122,13 @@ All references below are to the compiled LaTeX source of Thomas Schmelzer and Ma
 
 ## Module Structure & Source Mapping
 
-Umbrella module: [`Papers/arxiv_2608_30933.lean`](Papers/arxiv_2608_30933/). All paper declarations live in the `Papers.arxiv_2608_30933` namespace (building on reusable optimization, numerical linear algebra, and IEEE-754 floating-point modules in `PaperLib`).
+Package directory: [`Papers/arxiv_2608_30933/`](Papers/arxiv_2608_30933/). All paper declarations live in the `Papers.arxiv_2608_30933` namespace (building on reusable optimization, numerical linear algebra, and IEEE-754 floating-point modules in `PaperLib`).
 
 | Compiled Source Section | Key Numbered Items | Lean Module | Key Formalized Results |
 |:--- |:--- |:--- |:--- |
 | §2 The problem and its optimality conditions | Equations (2)–(9), Propositions 2.1–2.3, Remark 2.1 | [`Problem.lean`](Papers/arxiv_2608_30933/Problem.lean) | `qpObjGI`, `IsFeasibleGI`, `existsUnique_isOptimalGI_of_posDef`, `IsKKTGI`, `isOptimalGI_of_isKKTGI`, `eq_of_isKKTGI`, `dualHessian`, `posDef_dualHessian_iff_injective`, `subproblemPrimal_isSubproblemSol`, `isSubproblemSol_iff_eq`, `qpObjGI_unconstrainedMinGI`, `dualObjGI_le_lagrangianGI`, `concaveOn_dualObjGI`, `concaveOn_dualObjGI_dualFeasible`, `dualObjGI_eq_qpObjGI_of_stationary_and_comp`, `weak_duality_sandwich`, `errata_propDual_equality_counterexample` |
-| §3 The matrix the solver carries | Propositions 3.1–3.2, Remark 3.1 | [`Factorisation.lean`](Papers/arxiv_2608_30933/Factorisation.lean) | `IsGIInvariant`, `coldStartJ`, `isGIInvariant_coldStart`, `isGIInvariant_of_foldedQR`, `R_transpose_mul_R_eq_dualHessian`, `upperTriangular_gram_unique_up_to_sign`, `range_splitJ2_eq_ker_transpose`, `splitJ1_eq_inv_mul_A_mul_inv`, `reducedInvHessian_eq_splitJ2_mul_transpose`, `eq_transform_of_isGIInvariant`, `giVecZ_eq_of_isGIInvariant`, `giVecR_eq_of_isGIInvariant`, `rnGiVecZ_sign_flip`, `rnGiVecR_sign_flip` |
+| §3 The matrix the solver carries | Propositions 3.1–3.2, Remark 3.1 | [`Factorisation.lean`](Papers/arxiv_2608_30933/Factorisation.lean) | `IsGIInvariant`, `coldStartJ`, `isGIInvariant_coldStart`, `isGIInvariant_of_foldedQR`, `R_transpose_mul_R_eq_dualHessian`, `upperTriangular_gram_unique_up_to_sign`, `range_splitJ2_eq_ker_transpose`, `splitJ1_eq_inv_mul_A_mul_inv`, `reducedInvHessian_eq_splitJ2_mul_transpose`, `eq_transform_of_isGIInvariant`, `giVecZ_eq_of_isGIInvariant`, `giVecR_eq_of_isGIInvariant`, `rnGiVecZ_sign_flip`, `rnGiVecR_sign_flip`, `extGiVecZ_sign_flip`, `extGiVecR_sign_flip` |
+| §3 (IEEE-754-2019 signed zero) | Proposition 3.2 | [`FactorisationIEEE.lean`](Papers/arxiv_2608_30933/FactorisationIEEE.lean) | `IEEE754Float`, `ieeeSum`, `ieeeDot`, `ieeeMulVec`, `ieeeBackSub`, `ieeeGiVecZ_sign_flip_toExtFloat`, `ieeeGiVecR_sign_flip_toExtFloat`, `IeeeSumNoZero`, `ieeeGiVecZ_sign_flip_strict`, `ieeeGiVecR_sign_flip_strict`, `ieeeSignFlip_strict_nonvacuity_witness`, `errata_propInvariance_signedZero_counterexample` |
 | §4 One iteration | Propositions 4.1–4.3, Lemma 4.1, Remarks 4.1–4.3, Algorithm 1 | [`Iteration.lean`](Papers/arxiv_2608_30933/Iteration.lean) | `IsDualActiveState`, `constraintViolation`, `scaledViolation`, `singleConstraint_scale_invariance`, `argmax_scaledViolation_scaleConstraints`, `dotProduct_giVecZ_eq_sq`, `G_mulVec_giVecZ`, `giProjPi`, `giVecR_leastSquares_Ginv`, `affinePath_workingSet_eq`, `affinePath_stationarity`, `dualStepBound`, `primalStepBound`, `affinePathU_nonneg_neg_iff_le_dualStepBound`, `qpObjGI_affinePath_sub_pos`, `errata_algGI_reverse_min_counterexample` |
 | §5 Termination (and Algorithm 1) | Propositions 5.1–5.3, Remarks 5.1–5.2 | [`Termination.lean`](Papers/arxiv_2608_30933/Termination.lean) | `feasibleSetGI_eq_empty_of_zero_col_violation`, `farkas_infeasible_of_giVecZ_eq_zero`, `farkas_requires_strict_violation_witness`, `giInnerLoop`, `giInnerLoop_passes_le`, `giInnerLoop_fullStep_invariant`, `giInnerLoop_fullStep_ascent`, `giInnerLoop_infeasible_farkas`, `giInnerLoop_empty_workingSet_fullStep`, `selectEnteringConstraint`, `selectEnteringConstraint_scaleConstraints`, `giOuterStep`, `runGIFrom_terminates`, `runGI_terminates`, `remDegeneracy_zero_step_witness` |
 | §6 Updating the factorisation | Sections 6.1–6.2, Proposition 6.1, Remarks 6.1–6.4 | [`Updates.lean`](Papers/arxiv_2608_30933/Updates.lean) | `isGIInvariant_insert`, `insert_full_column_rank`, `householderInsertV1_eq_nocancel`, `insertJ`, `insertR`, `isGIInvariant_householderInsert`, `isUnit_insertR`, `refl2Block_transpose_mul_self`, `swapBlock2_degenerate_step`, `deleteChaseJ`, `deleteChaseR`, `isGIInvariant_delete`, `isUnit_deleteChaseR`, `packedUpperOffset_bijective` |

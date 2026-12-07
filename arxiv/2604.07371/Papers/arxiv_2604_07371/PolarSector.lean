@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Abdullah Guvendi, Omar Mustafa Semra Gurtas
    Dogan, Hassan Hassanabadi, "Electromagnetic wave propagation in static black hole spacetimes:
-   an effective refractive index description in Schwarzschild geometry", arXiv:2604.07371 (v1),
+   an effective refractive index description in Schwarzschild geometry", arXiv:2604.07371 (v2),
    https://arxiv.org/abs/2604.07371, DOI: https://doi.org/10.1088/1402-4896/ae8726. Original
    paper copyright (c) 2026 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
@@ -34,7 +34,7 @@ import Mathlib.Analysis.SpecialFunctions.Trigonometric.Deriv
 # Polar Electromagnetic Perturbation Sector, Gauge Invariance, and Decoupling
 
 Formalizes Subsection 2.2 (Eqs. (2.12)--(2.14)) of Guvendi, Mustafa, Gurtas Dogan, and
-Hassanabadi (`arXiv:2604.07371v1`):
+Hassanabadi (`arXiv:2604.07371v2`):
 
 * **Polar Maxwell system (Eq. 2.12)**: `polarMaxwellSystem`,
   `maxwellDensityDiv_polarPotential_zero`, `maxwellDensityDiv_polarPotential_one`,
@@ -70,7 +70,7 @@ Hassanabadi (`arXiv:2604.07371v1`):
 ## Source correspondence
 
 Corresponds to `main.tex` Subsection 2.2: Eqs. (2.12)--(2.14)
-(L273--329) of `arXiv:2604.07371v1`.
+(L273--329) of `arXiv:2604.07371v2`.
 
 ## Formalization Notes
 

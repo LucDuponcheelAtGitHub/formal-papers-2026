@@ -1,5 +1,7 @@
 # On the Product of Coninvolutory Affine Transformations (`arXiv:2603.10719`)
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Formalization of Sandipan Dutta, Krishnendu Gongopadhyay, and Rahul Mondal,
 *On the Product of Coninvolutory Affine Transformations* (`arXiv:2603.10719v1`),
 proved unconditionally under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`)
@@ -9,9 +11,10 @@ with zero `sorry`s and zero external axioms.
 
 Source version: `DGM-3.tex` (`arXiv:2603.10719v1`).
 All main theorems (Theorems 1.2, 1.4, and 1.5), propositions, and lemmas of the paper hold as stated
-and are proved unconditionally under standard Lean axioms. The two items below record minor
-statement/formula discrepancies encountered in Section 3 of the compiled LaTeX source, together
-with compiling Lean counterexamples and the sharp amended formulations.
+and are proved unconditionally under standard Lean axioms. The three items below record minor
+statement/formula discrepancies and an implicit dimension convention encountered in Sections 3 and 5
+of the compiled LaTeX source, together with compiling Lean counterexamples and boundary theorems
+and the sharp amended formulations.
 
 ### 1. Missing $A^{-1}$ factor in the printed adjoint action formula (Section 3, lines 566–569)
 
@@ -58,6 +61,21 @@ with compiling Lean counterexamples and the sharp amended formulations.
   $c$-real while $\exp(A, 0)$ is $c$-reversible (`not_isAdjointCReal_diag_counterexample` and
   `isCReversible_expAffLie_diag_counterexample` in `Papers/arxiv_2603_10719/LieAlgebra.lean`).
 
+### 3. Implicit dimension $n \ge 1$ in Example 5.3 (Section 5, lines 908–932)
+
+- **Source location**: `DGM-3.tex` (`arXiv:2603.10719v1`), Section 5,
+  Example 5.3, lines 908–932.
+- **Note**: Example 5.3 states that coninvolutions are not conjugacy invariant in
+  $\mathrm{Aff}(n, \mathbb{C})$, implicitly assuming $n \ge 1$. When $n = 0$,
+  $\mathrm{Aff}(0, \mathbb{C})$ is the trivial one-element group, so every element is a
+  coninvolution and conjugation preserves coninvolutions trivially.
+- **Lean boundary verification**: `Papers.arxiv_2603_10719.isConinvolution_fin_zero` in
+  `Papers/arxiv_2603_10719/ThreeFourConinvolutions.lean`, showing every $g \in \mathrm{Aff}(0, \mathbb{C})$
+  is a coninvolution.
+- **Formalized statement**: `Papers.arxiv_2603_10719.not_conj_invariant_isConinvolution` explicitly
+  requires $1 \le n$ and exhibits $g = (I_n, (i, \ldots, i))$ and $h = (i I_n, 0)$ for every
+  $n \ge 1$.
+
 ## Source & Attribution
 
 - **Title**: *On the Product of Coninvolutory Affine Transformations*
@@ -86,9 +104,10 @@ with self-contained proofs under standard Lean axioms of every cited linear-alge
   product of four coninvolutions, proved via a unit-circle lower-upper factorization induction in
   `PaperLib/LinearAlgebra/Matrix/ConinvolutoryFour.lean`.
 
-Two minor formalization notes concerning Section 3 of `DGM-3.tex` (the printed adjoint action
-formula at lines 566–569 and the $r = 0$ boundary case of Remark 3.4 at lines 581–599) are
-documented with compiling Lean counterexamples and amended statements in
+Three minor formalization notes concerning Sections 3 and 5 of `DGM-3.tex` (the printed adjoint
+action formula at lines 566–569, the $r = 0$ boundary case of Remark 3.4 at lines 581–599, and the
+implicit $n \ge 1$ dimension hypothesis in Example 5.3 at lines 908–932) are documented with
+compiling Lean counterexamples, boundary theorems, and amended statements in
 `## Formalization Notes`.
 
 ## Module Map & Source Correspondence
@@ -101,5 +120,4 @@ Mathlib carrier `AffComplex n := (Fin n → ℂ) ≃ᵃ[ℂ] (Fin n → ℂ)`.
 | `Papers/arxiv_2603_10719/Basic.lean` | §1 (L269–281, L327–337, L349–350), §2 (L409–453) | `AffComplex`, `affOfPair`, `linearPart`, `transPart`, `affEquivSemidirect`, `conjGL`, `conjAff`, `IsConinvolution`, `IsCReversible`, `IsStronglyCReversible`, `IsConsimilar`, `equivalence_isConsimilar`, `IsProdConinvolutions`, `isCReversible_conj_iff` (Lemma 2.3), `isStronglyCReversible_conj_iff` (Lemma 2.3), `isStronglyCReversible_iff_isProdConinvolutions_two` (Lemma 2.4) |
 | `Papers/arxiv_2603_10719/LieAlgebra.lean` | §3 (L458–476, L549–684) | `affineEmbed`, `AffLieAlgebra`, `affineLieEmbed`, `adAction`, `expAffLie`, `IsAdjointCReal`, `IsStronglyAdjointCReal`, `IsAdjointCReal.exp_isCReversible`, `IsStronglyAdjointCReal.exp_isStronglyCReversible`, `not_isAdjointCReal_diag_counterexample` (Remark 3.4), `isCReversible_expAffLie_diag_counterexample` (Remark 3.4), `isStronglyAdjointCReal_iff` (Lemma 3.5), `isStronglyAdjointCReal_jordanBlock_zero` (Lemma 3.6), `isStronglyCReversible_jordanBlock_one` (Lemma 3.7), `isStronglyCReversible_of_isUnipotent` & `isProdConinvolutions_two_of_isUnipotent` (Proposition 3.8), `source_adAction_formula_counterexample`, `isStronglyAdjointCReal_diag_zero` |
 | `Papers/arxiv_2603_10719/TwoConinvolutions.lean` | §1 (Theorem 1.2, L309–321), §3 (L480–547, L686–771) | `isCReversible_affOfPair_iff` (Lemma 3.1), `isStronglyCReversible_affOfPair_iff` (Lemma 3.2), `exists_conj_decomp_no_eig_one_unipotent` (Lemma 3.3), `exists_conj_transPart_zero_of_isUnit_sub_one` (Lemma 3.3), `theorem_one_tfae` (Theorem 1.2), `isCReversible_iff_isStronglyCReversible`, `isCReversible_iff_isProdConinvolutions_two`, `isCReversible_iff_linearPart_isConjReversible`, `isProdConinvolutions_two_iff_linearPart_isConjReversible`, `theorem_one_nonvacuity_witness` |
-| `Papers/arxiv_2603_10719/ThreeFourConinvolutions.lean` | §1 (Theorems 1.4 and 1.5, L339–350), §4 (L772–881), §5 (L882–976) | `isProdConinvolutions_odd_of_isConsimilar` (Lemma 4.1), `isConinvolution_iff_exists_mul_inv_conjAff` (Lemma 4.3), `isProdConinvolutions_three_iff_exists_isConsimilar_two` (Theorem 1.4), `isProdConinvolutions_even_conj_iff` (Lemma 5.1), `isConinvolution_translation_iff` (Example 5.3), `conj_translation_eq`, `translation_conj_add_star_eq`, `not_conj_invariant_isConinvolution`, `isProdConinvolutions_four_of_norm_det_eq_one` (Theorem 1.5), `exists_le_four_isProdConinvolutions_of_norm_det_eq_one`, `isProdConinvolutions_four_iff_norm_det_eq_one`, `not_isProdConinvolutions_of_norm_det_ne_one`, `theorem_two_nonvacuity_witness`, `theorem_three_nonvacuity_witness` |
-| `Papers/arxiv_2603_10719.lean` | Full paper entrypoint | Re-exports all four paper modules |
+| `Papers/arxiv_2603_10719/ThreeFourConinvolutions.lean` | §1 (Theorems 1.4 and 1.5, L339–350), §4 (L772–881), §5 (L882–976) | `isProdConinvolutions_odd_of_isConsimilar` (Lemma 4.1), `isConinvolution_iff_exists_mul_inv_conjAff` (Lemma 4.3), `isProdConinvolutions_three_iff_exists_isConsimilar_two` (Theorem 1.4), `isProdConinvolutions_even_conj_iff` (Lemma 5.1), `isConinvolution_translation_iff` (Example 5.3), `conj_translation_eq`, `translation_conj_add_star_eq`, `isConinvolution_fin_zero`, `not_conj_invariant_isConinvolution`, `isProdConinvolutions_four_of_norm_det_eq_one` (Theorem 1.5), `exists_le_four_isProdConinvolutions_of_norm_det_eq_one`, `isProdConinvolutions_four_iff_norm_det_eq_one`, `not_isProdConinvolutions_of_norm_det_ne_one`, `theorem_two_nonvacuity_witness`, `theorem_three_nonvacuity_witness` |

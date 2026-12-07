@@ -6,7 +6,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Nour-Eddine Fahssi, "The limits of Schur
-   multipliers in Pólya conversion problems for the $q$-permanent function", arXiv:2605.24349v1,
+   multipliers in Pólya conversion problems for the $q$-permanent function", arXiv:2605.24349v2,
    https://arxiv.org/abs/2605.24349v1. Original paper copyright (c) 2026 Nour-Eddine Fahssi,
    licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without
    warranties (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications:
@@ -24,7 +24,7 @@ import Mathlib.LinearAlgebra.Matrix.NonsingularInverse
 # Classification of $2 \times 2$ $q$-Permanent Linear Converters
 
 This module formalizes Section 2.2 of `q-permanent.tex`
-(`arXiv:2605.24349v1`), classifying linear transformations
+(`arXiv:2605.24349v2`), classifying linear transformations
 $\varphi : \mathbb{C}^{2 \times 2} \to \mathbb{C}^{2 \times 2}$ converting $\mathrm{Per}_q$
 into $\det$ (`IsDetConverter 2 q φ`) and into $\mathrm{Per}_{q'}$ (`IsGeneralConverter 2 q q' φ`)
 for $q, q' \neq 0$.

@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: John Byrne, Colby Sherwood, Brian Wilmarth,
-   "Clean handshake sequences", arXiv:2610.17602 (v1), https://arxiv.org/abs/2610.17602.
+   "Clean handshake sequences", arXiv:2610.17602 (v2), https://arxiv.org/abs/2610.17602.
    Original paper copyright (c) 2026 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -28,7 +28,7 @@ import Mathlib.MeasureTheory.MeasurableSpace.NCard
 
 This module formalizes the probabilistic graph theory ingredients for the symmetric binomial
 random graph `G_{n, 1/2}` (`SimpleGraph.binomialRandom (Fin n) halfProb`) from Byrne, Sherwood,
-and Wilmarth (*Clean handshake sequences*, `arXiv:2610.17602v1`, Section 3.4), under standard
+and Wilmarth (*Clean handshake sequences*, `arXiv:2610.17602v2`, Section 3.4), under standard
 Lean axioms:
 
 1. Exact `Bin(|F₀|, p)` law of the edge count `edgeCountIn F₀` on any finite off-diagonal set `F₀`
@@ -62,7 +62,7 @@ Lean axioms:
 
 ## Source correspondence
 
-- `revised.tex` (`arXiv:2610.17602v1`, lines 266–271): `halfProb`, high-probability conventions
+- `revised.tex` (`arXiv:2610.17602v2`, lines 266–271): `halfProb`, high-probability conventions
   for `G_{n, 1/2}`.
 - `revised.tex` (`\label{Isolated vertices of Gnp}`, lines 477–481):
   `tendsto_noIsolated_binomialRandom_half`.

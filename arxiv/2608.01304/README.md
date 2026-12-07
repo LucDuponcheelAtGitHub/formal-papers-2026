@@ -1,5 +1,7 @@
 # Formalization of arXiv:2608.01304v1 — *High-order WENO-based semi-implicit Newton-type fast sweeping methods for static Hamilton-Jacobi equations*
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 - **Source paper**: Yuan Liu and Jianliang Qian, *High-order WENO-based semi-implicit Newton-type fast sweeping methods for static Hamilton-Jacobi equations*, `arXiv:2608.01304v1` (`report_staticHJ_arxiv.tex`)
 - **Root module**: `Papers/arxiv-2608.01304.lean` (`Papers.arxiv_2608_01304`)
 

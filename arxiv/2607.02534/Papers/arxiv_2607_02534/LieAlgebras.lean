@@ -13,10 +13,11 @@ module
 public import Mathlib.Algebra.Lie.Subalgebra
 public import Mathlib.Analysis.Calculus.VectorField
 public import Mathlib.LinearAlgebra.Basis.Basic
-public import Mathlib.LinearAlgebra.Dimension.StrongRankCondition
+public import Mathlib.LinearAlgebra.Dimension.Finrank
 public import Papers.arxiv_2607_02534.Equations
 
 import Mathlib.Analysis.Calculus.ContDiff.Operations
+import Mathlib.LinearAlgebra.Dimension.StrongRankCondition
 
 /-!
 # Admitted Point-Symmetry Lie Algebras on `ℝ⁴`
@@ -33,25 +34,24 @@ all six admitted Lie subalgebras `g^(1)_1` through `g^(2)_3`.
   `LieAlgebra ℝ` under `VectorField.lieBracket ℝ`.
 * `Papers.arxiv_2607_02534.vfT`, `vfZ`, `vfW`, `vfZW`, `vfX1`, `vfX2`, `vfX3`: smooth lifts of
   the symmetry generators, with exact commutator formulas (`lie_vfZ_vfZW`, `lie_vfX1_vfT`, ...).
-* `Papers.arxiv_2607_02534.algG1_1`, `algG2_1`, `algG1_2`, `algG2_2`, `algG1_3`, `algG2_3`:
+* `Papers.arxiv_2607_02534.algG1_1`, `algG2_1`, `algG1_2`, `algG2_2`, `algG13`, `algG23`:
   the six admitted Lie subalgebras, `algG2_3_eq_lieSpan_four`, explicit bases `basisG1_1`..
-  `basisG2_3`, and finite-rank identities `finrank_algG1_1`..`finrank_algG2_3` (`3, 4, 3, 4, 4, 5`).
+  `basisG23`, and finite-rank identities `finrank_algG1_1`..`finrank_algG2_3` (`3, 4, 3, 4, 4, 5`).
 
 ## Source correspondence
 
 * `main.tex` (`arXiv:2607.02534`, Sections 2–3):
-  - `\eqref{thermo:g1}`–`\eqref{thermo:g2}`, `\eqref{thermo:exp_algebra_nu_nonzero}`–
-    `\eqref{thermo:general_algebra_nu_zero}`: `algG1_1`..`algG2_3`, `basisG1_1`..`basisG2_3`.
+  - Eq. (70)–(72), Eq. (45)–(68): `algG1_1`..`algG23`, `basisG1_1`..`basisG23`.
   - Section 3 commutator tables: `lie_vfT_vfZ`..`lie_vfX3_vfZW`.
 
 ## Formalization Notes
 
-* In `\eqref{thermo:general_algebra_nu_zero}` and Section 3 (`O^(2)_3`), the non-vanishing bracket
+* In Eq. (68) and Section 3 (`O^(2)_3`), the non-vanishing bracket
   `[∂_z, z ∂_w] = ∂_w` is omitted from the commutator table of `g^(2)_3` (`lie_vfZ_vfZW` and
   `algG2_3_eq_lieSpan_four`).
 -/
 
-@[expose] public section
+public section
 
 noncomputable section
 
@@ -181,21 +181,25 @@ private lemma vecX3_affine (p q n : ℝ) (x : Fin 4 → ℝ) :
   rw [vecX3_apply]; ext i; fin_cases i <;> simp
 
 /-- Time-translation generator `∂_t` in `SmoothVecField4`. -/
-def vfT : SmoothVecField4 := ⟨vecT, by exact contDiff_affineVec 0 0 0 0 0 _ vecT_affine⟩
+@[expose] def vfT : SmoothVecField4 :=
+  ⟨vecT, by exact contDiff_affineVec 0 0 0 0 0 _ vecT_affine⟩
 /-- Space-translation generator `∂_z` in `SmoothVecField4`. -/
-def vfZ : SmoothVecField4 := ⟨vecZ, by exact contDiff_affineVec 0 0 0 0 0 _ vecZ_affine⟩
+@[expose] def vfZ : SmoothVecField4 :=
+  ⟨vecZ, by exact contDiff_affineVec 0 0 0 0 0 _ vecZ_affine⟩
 /-- Displacement-translation generator `∂_w` in `SmoothVecField4`. -/
-def vfW : SmoothVecField4 := ⟨vecW, by exact contDiff_affineVec 0 0 0 0 0 _ vecW_affine⟩
+@[expose] def vfW : SmoothVecField4 :=
+  ⟨vecW, by exact contDiff_affineVec 0 0 0 0 0 _ vecW_affine⟩
 /-- Linear-displacement generator `z ∂_w` in `SmoothVecField4`. -/
-def vfZW : SmoothVecField4 := ⟨vecZW, by exact contDiff_affineVec 0 0 0 0 1 0 vecZW_affine⟩
+@[expose] def vfZW : SmoothVecField4 :=
+  ⟨vecZW, by exact contDiff_affineVec 0 0 0 0 1 0 vecZW_affine⟩
 /-- Exponential-class scaling generator `X^(1)` in `SmoothVecField4`. -/
-def vfX1 (p q : ℝ) : SmoothVecField4 :=
+@[expose] def vfX1 (p q : ℝ) : SmoothVecField4 :=
   ⟨vecX1 p q, by exact contDiff_affineVec _ _ 0 p 0 _ (vecX1_affine p q)⟩
 /-- Power-law scaling generator `X^(2)` in `SmoothVecField4`. -/
-def vfX2 (p : ℝ) : SmoothVecField4 :=
+@[expose] def vfX2 (p : ℝ) : SmoothVecField4 :=
   ⟨vecX2 p, by exact contDiff_affineVec p p 1 (p + 1) 0 0 (vecX2_affine p)⟩
 /-- Unified shifted-power scaling generator `X^(3)` in `SmoothVecField4`. -/
-def vfX3 (p q n : ℝ) : SmoothVecField4 :=
+@[expose] def vfX3 (p q n : ℝ) : SmoothVecField4 :=
   ⟨vecX3 p q n, by exact contDiff_affineVec p p q (p + q) 0 _ (vecX3_affine p q n)⟩
 
 @[simp] theorem vfT_toFun : vfT.toFun = vecT := rfl
@@ -387,27 +391,27 @@ theorem linearIndependent_vfX3_nu_nonzero (p q n : ℝ) (hpqn : p ≠ 0 ∨ q �
     fin_cases i <;> fin_cases j <;> simp_all
 
 /-- Admitted symmetry algebra `g^(1)_1` (`ν ≠ 0`, exponential class). -/
-def algG1_1 (p q : ℝ) : LieSubalgebra ℝ SmoothVecField4 :=
+@[expose] def algG1_1 (p q : ℝ) : LieSubalgebra ℝ SmoothVecField4 :=
   LieSubalgebra.lieSpan ℝ SmoothVecField4 {vfT, vfW, vfX1 p q}
 /-- Admitted symmetry algebra `g^(2)_1` (`ν = 0`, exponential class). -/
-def algG2_1 (p q : ℝ) : LieSubalgebra ℝ SmoothVecField4 :=
+@[expose] def algG2_1 (p q : ℝ) : LieSubalgebra ℝ SmoothVecField4 :=
   LieSubalgebra.lieSpan ℝ SmoothVecField4 {vfT, vfZ, vfW, vfX1 p q}
 /-- Admitted symmetry algebra `g^(1)_2` (`ν ≠ 0`, power-law class). -/
-def algG1_2 (p : ℝ) : LieSubalgebra ℝ SmoothVecField4 :=
+@[expose] def algG1_2 (p : ℝ) : LieSubalgebra ℝ SmoothVecField4 :=
   LieSubalgebra.lieSpan ℝ SmoothVecField4 {vfT, vfW, vfX2 p}
 /-- Admitted symmetry algebra `g^(2)_2` (`ν = 0`, power-law class). -/
-def algG2_2 (p : ℝ) : LieSubalgebra ℝ SmoothVecField4 :=
+@[expose] def algG2_2 (p : ℝ) : LieSubalgebra ℝ SmoothVecField4 :=
   LieSubalgebra.lieSpan ℝ SmoothVecField4 {vfT, vfZ, vfW, vfX2 p}
 /-- Admitted symmetry algebra `g^(1)_3` (`ν ≠ 0`, shifted-power class). -/
-def algG1_3 (p q n : ℝ) : LieSubalgebra ℝ SmoothVecField4 :=
+@[expose] def algG13 (p q n : ℝ) : LieSubalgebra ℝ SmoothVecField4 :=
   LieSubalgebra.lieSpan ℝ SmoothVecField4 {vfT, vfW, vfZW, vfX3 p q n}
 /-- Admitted symmetry algebra `g^(2)_3` (`ν = 0`, shifted-power class). -/
-def algG2_3 (p q n : ℝ) : LieSubalgebra ℝ SmoothVecField4 :=
+@[expose] def algG23 (p q n : ℝ) : LieSubalgebra ℝ SmoothVecField4 :=
   LieSubalgebra.lieSpan ℝ SmoothVecField4 {vfT, vfZ, vfW, vfZW, vfX3 p q n}
 
 /-- `vfW` lies in the Lie span of `{vfT, vfZ, vfZW, vfX3 p q n}` via `[vfZ, vfZW] = vfW`. -/
 theorem algG2_3_eq_lieSpan_four (p q n : ℝ) :
-    algG2_3 p q n = LieSubalgebra.lieSpan ℝ SmoothVecField4 {vfT, vfZ, vfZW, vfX3 p q n} := by
+    algG23 p q n = LieSubalgebra.lieSpan ℝ SmoothVecField4 {vfT, vfZ, vfZW, vfX3 p q n} := by
   refine le_antisymm (LieSubalgebra.lieSpan_le.mpr fun v hv ↦ ?_)
     (LieSubalgebra.lieSpan_mono (by grind))
   rcases hv with rfl | rfl | rfl | rfl | rfl
@@ -515,12 +519,12 @@ def basisG1_2 (p : ℝ) : Basis (Fin 3) ℝ ↥(algG1_2 p) := basisOfLieSpan ![v
 /-- Basis `(X^(2), T, Z, W)` of `algG2_2 p`. -/
 def basisG2_2 (p : ℝ) : Basis (Fin 4) ℝ ↥(algG2_2 p) := basisOfLieSpan ![vfX2 p, vfT, vfZ, vfW]
   (linearIndependent_vfX2_family p) (closed_G2_2 p) (by ext; simp; tauto)
-/-- Basis `(X^(3), T, W, Z_W)` of `algG1_3 p q n` when `(p, q, n) ≠ (0, 0, 0)`. -/
-def basisG1_3 (p q n : ℝ) (hpqn : p ≠ 0 ∨ q ≠ 0 ∨ n ≠ 0) : Basis (Fin 4) ℝ ↥(algG1_3 p q n) :=
+/-- Basis `(X^(3), T, W, Z_W)` of `algG13 p q n` when `(p, q, n) ≠ (0, 0, 0)`. -/
+def basisG13 (p q n : ℝ) (hpqn : p ≠ 0 ∨ q ≠ 0 ∨ n ≠ 0) : Basis (Fin 4) ℝ ↥(algG13 p q n) :=
   basisOfLieSpan ![vfX3 p q n, vfT, vfW, vfZW] (linearIndependent_vfX3_nu_nonzero p q n hpqn)
     (closed_G1_3 p q n) (by ext; simp; tauto)
-/-- Basis `(X^(3), T, Z, W, Z_W)` of `algG2_3 p q n` when `(p, q, n) ≠ (0, 0, 0)`. -/
-def basisG2_3 (p q n : ℝ) (hpqn : p ≠ 0 ∨ q ≠ 0 ∨ n ≠ 0) : Basis (Fin 5) ℝ ↥(algG2_3 p q n) :=
+/-- Basis `(X^(3), T, Z, W, Z_W)` of `algG23 p q n` when `(p, q, n) ≠ (0, 0, 0)`. -/
+def basisG23 (p q n : ℝ) (hpqn : p ≠ 0 ∨ q ≠ 0 ∨ n ≠ 0) : Basis (Fin 5) ℝ ↥(algG23 p q n) :=
   basisOfLieSpan ![vfX3 p q n, vfT, vfZ, vfW, vfZW] (linearIndependent_vfX3_family p q n hpqn)
     (closed_G2_3 p q n) (by ext; simp; tauto)
 
@@ -537,11 +541,11 @@ def basisG2_3 (p q n : ℝ) (hpqn : p ≠ 0 ∨ q ≠ 0 ∨ n ≠ 0) : Basis (Fi
     ((basisG2_2 p i : ↥(algG2_2 p)) : SmoothVecField4) = ![vfX2 p, vfT, vfZ, vfW] i :=
   basisOfLieSpan_apply _ _ _ _ i
 @[simp] theorem basisG1_3_apply (p q n : ℝ) (hpqn : p ≠ 0 ∨ q ≠ 0 ∨ n ≠ 0) (i : Fin 4) :
-    ((basisG1_3 p q n hpqn i : ↥(algG1_3 p q n)) : SmoothVecField4) =
+    ((basisG13 p q n hpqn i : ↥(algG13 p q n)) : SmoothVecField4) =
       ![vfX3 p q n, vfT, vfW, vfZW] i :=
   basisOfLieSpan_apply _ _ _ _ i
 @[simp] theorem basisG2_3_apply (p q n : ℝ) (hpqn : p ≠ 0 ∨ q ≠ 0 ∨ n ≠ 0) (i : Fin 5) :
-    ((basisG2_3 p q n hpqn i : ↥(algG2_3 p q n)) : SmoothVecField4) =
+    ((basisG23 p q n hpqn i : ↥(algG23 p q n)) : SmoothVecField4) =
       ![vfX3 p q n, vfT, vfZ, vfW, vfZW] i :=
   basisOfLieSpan_apply _ _ _ _ i
 
@@ -557,14 +561,14 @@ theorem finrank_algG1_2 (p : ℝ) : finrank ℝ ↥(algG1_2 p) = 3 :=
 /-- Dimension of `algG2_2 p` is `4`. -/
 theorem finrank_algG2_2 (p : ℝ) : finrank ℝ ↥(algG2_2 p) = 4 :=
   by simpa using Module.finrank_eq_card_basis (basisG2_2 p)
-/-- Dimension of `algG1_3 p q n` is `4` when `(p, q, n) ≠ (0, 0, 0)`. -/
+/-- Dimension of `algG13 p q n` is `4` when `(p, q, n) ≠ (0, 0, 0)`. -/
 theorem finrank_algG1_3 (p q n : ℝ) (hpqn : p ≠ 0 ∨ q ≠ 0 ∨ n ≠ 0) :
-    finrank ℝ ↥(algG1_3 p q n) = 4 :=
-  by simpa using Module.finrank_eq_card_basis (basisG1_3 p q n hpqn)
-/-- Dimension of `algG2_3 p q n` is `5` when `(p, q, n) ≠ (0, 0, 0)`. -/
+    finrank ℝ ↥(algG13 p q n) = 4 :=
+  by simpa using Module.finrank_eq_card_basis (basisG13 p q n hpqn)
+/-- Dimension of `algG23 p q n` is `5` when `(p, q, n) ≠ (0, 0, 0)`. -/
 theorem finrank_algG2_3 (p q n : ℝ) (hpqn : p ≠ 0 ∨ q ≠ 0 ∨ n ≠ 0) :
-    finrank ℝ ↥(algG2_3 p q n) = 5 :=
-  by simpa using Module.finrank_eq_card_basis (basisG2_3 p q n hpqn)
+    finrank ℝ ↥(algG23 p q n) = 5 :=
+  by simpa using Module.finrank_eq_card_basis (basisG23 p q n hpqn)
 
 end AdmittedAlgebras
 

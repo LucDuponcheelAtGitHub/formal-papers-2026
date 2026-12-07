@@ -2,8 +2,8 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Huynh Viet Khanh, Vo Hoang Thanh, "Matrix
-   generators for the unit groups of $L_K(1,d)$", arXiv:2607.10351,
-   https://arxiv.org/abs/2607.10351. Original paper copyright (c) 2026 the author(s), licensed
+   generators for the unit groups of $L_K(1,d)$", arXiv:2607.10351v1,
+   https://arxiv.org/abs/2607.10351v1. Original paper copyright (c) 2026 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
    statements and proofs translated and formalized in Lean 4; no endorsement by the original
@@ -21,7 +21,7 @@ $\mathrm{LM}_d(R)$ and generated subgroup $\mathrm{LGL}_d(R)$, scalar leaf trans
 orthogonal sums, corner transvections, the single-leaf counterexample showing that
 $\mathrm{LM}_2(K)$ is not closed under multiplication, and the inclusion
 $\Theta_C(E_n(L_K(1, d))) \le \mathrm{LGL}_d(K)$ from Huynh Viet Khanh and Vo Hoang Thanh,
-*Matrix generators for the unit groups of $L_K(1,d)$* (`arXiv:2607.10351`).
+*Matrix generators for the unit groups of $L_K(1,d)$* (`arXiv:2607.10351v1`).
 
 ## Main declarations
 
@@ -53,7 +53,7 @@ $\Theta_C(E_n(L_K(1, d))) \le \mathrm{LGL}_d(K)$ from Huynh Viet Khanh and Vo Ho
 
 * `lem:leaf-matrix-multiplication`, `prop:leaf-matrix-inverse`, `prop:scalar-leaf-transvection`,
   `lem:orthogonal-sum`, `thm:corner-transvections`, `prop:single-leaf-not-exhaustive`,
-  `cor:elementary-image`, and `prop:d-ary-elementary` of `arXiv:2607.10351`.
+  `cor:elementary-image`, and `prop:d-ary-elementary` of `arXiv:2607.10351v1`.
 
 ## Formalization Notes
 

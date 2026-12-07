@@ -1,12 +1,14 @@
 # Consolidation-Expansion Operator Mechanics: A Unified Framework for Adaptive Learning
 
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 ## Formalization Notes
 
-This note documents four statements in Debashis Guha's preprint *"Consolidation-Expansion Operator Mechanics: A Unified Framework for Adaptive Learning"* (`arXiv:2605.09968v1`, `opmech_foundations.tex`) that require additional hypotheses or sharpened constants to hold as stated, together with compiling Lean 4 counterexamples on genuine operator-mechanics systems and the corresponding amended theorems proved in this formalization.
+This note documents four statements in Debashis Guha's preprint *"Consolidation-Expansion Operator Mechanics: A Unified Framework for Adaptive Learning"* (`arXiv:2605.09968v2`, `opmech_foundations.tex`) that require additional hypotheses or sharpened constants to hold as stated, together with compiling Lean 4 counterexamples on genuine operator-mechanics systems and the corresponding amended theorems proved in this formalization.
 
 ---
 
-### 1. Containment Burn-In Requirement in Stopping Theorems (`Section 4.7`, `thm:stopping_det`(iii) & `thm:stopping_hp`(ii)–(iii), `arXiv:2605.09968v1`)
+### 1. Containment Burn-In Requirement in Stopping Theorems (`Section 4.7`, `thm:stopping_det`(iii) & `thm:stopping_hp`(ii)–(iii), `arXiv:2605.09968v2`)
 
 - **Source Statement**: In Section 4.7 (`thm:stopping_det`, lines 1152–1236, and `thm:stopping_hp`, lines 1245–1401 of `opmech_foundations.tex`), the stopping times are defined from $t \ge w$ as $\bar\tau_\varepsilon := \inf\{t \ge w : \bar\Omega_{t,w} \le \varepsilon\}$ and $\hat\tau_\varepsilon := \inf\{t \ge w : \widehat\Omega_{t,w} \le \varepsilon\}$. Part (iii) of `thm:stopping_det` states that under $\varepsilon \le 2\gamma r$, $\|\theta_{\bar\tau_\varepsilon} - \theta^\star\| \le \varepsilon / \mu$ a.s.; parts (ii)–(iii) of `thm:stopping_hp` similarly state that under $r \ge \rho M / (1 - \gamma) + (\varepsilon - \varepsilon_\star^{(M)}) / 4$, the windowed average and endpoint distance satisfy $\frac{1}{w}\sum_{s=\hat\tau_\varepsilon-w}^{\hat\tau_\varepsilon-1} \|\theta_s - \theta^\star\| \le (\varepsilon + \eta)/\mu$ and $\|\theta_{\hat\tau_\varepsilon} - \theta^\star\| \le (\varepsilon + \eta)/\mu + \rho M / (1 - \gamma)$ on $\mathcal{G}$.
 - **Note**: In the proofs of `thm:stopping_det`(iii) (lines 1217–1226) and `thm:stopping_hp`(ii) (lines 1370–1384), the compatibility condition gives $N_\varepsilon \ge T_0^{\mathrm{det}}(r)$ (respectively $N_{\varepsilon,M} \ge T_0(r)$), which combines with the *upper* bound $\tau_\varepsilon \le w + N_\varepsilon$ rather than lower-bounding $\tau_\varepsilon - w \ge T_0(r)$. Because local order-gap sensitivity $\mu \|\theta - \theta^\star\| \le \mathbb{E}_e[\Omega(\theta; e)]$ is assumed only on the ball $B_r(\theta^\star)$ (`ass:nondeg`), $P_e$ and $Q$ can commute ($\Omega(\theta_s; e_s) = 0$) outside $B_r(\theta^\star)$ while $\theta_s$ is still contracting from a distant initialization $\theta_0$, causing $\bar\tau_\varepsilon = \hat\tau_\varepsilon = w$ before the trajectory enters $B_r(\theta^\star)$.
@@ -17,7 +19,7 @@ This note documents four statements in Debashis Guha's preprint *"Consolidation-
 
 ---
 
-### 2. Post-Consolidation Drift Envelope at Effective Equilibrium (`Section 4.7`, `cor:stop_eff_eq`, `arXiv:2605.09968v1`)
+### 2. Post-Consolidation Drift Envelope at Effective Equilibrium (`Section 4.7`, `cor:stop_eff_eq`, `arXiv:2605.09968v2`)
 
 - **Source Statement**: Corollary `cor:stop_eff_eq` (lines 1459–1515 of `opmech_foundations.tex`) centers coordinates at the effective equilibrium $\theta^\star_\infty = \mathbb{E}_e[Q(P_e(\theta^\star_\infty))]$ and asserts the pathwise step inequality $\|\theta_{t+1} - \theta^\star_\infty\| \le \rho L \|\theta_t - \theta^\star_\infty\| + \rho W_t^\infty$ (lines 1498–1502) together with stationary containment radius $\rho M^\infty / (1 - \gamma)$ using the pre-consolidation residual $W_e^\infty := \|P_e(\theta^\star_\infty) - \theta^\star_\infty\| \le M^\infty$.
 - **Note**: At $\theta^\star$ one has $Q(\theta^\star) = \theta^\star$, so $\|Q(P_e(\theta^\star)) - \theta^\star\| = \|Q(P_e(\theta^\star)) - Q(\theta^\star)\| \le \rho \|P_e(\theta^\star) - \theta^\star\|$. At $\theta^\star_\infty$, however, $Q(\theta^\star_\infty)$ need not equal $\theta^\star_\infty$; using $\theta^\star_\infty = \mathbb{E}_{e'}[Q(P_{e'}(\theta^\star_\infty))]$, the post-consolidation drift at $\theta^\star_\infty$ satisfies
@@ -28,7 +30,7 @@ This note documents four statements in Debashis Guha's preprint *"Consolidation-
 
 ---
 
-### 3. Mean-Subspace Degeneracy of First-Moment Commutator Sensitivity in Bayesian Bandits (`Section 4.9`, `arXiv:2605.09968v1`)
+### 3. Mean-Subspace Degeneracy of First-Moment Commutator Sensitivity in Bayesian Bandits (`Section 4.9`, `arXiv:2605.09968v2`)
 
 - **Source Statement**: In Section 4.9 ("Bandits: Bayesian State with Posterior Contraction and Mean Shrinkage", lines 1805 and 1850–1870 of `opmech_foundations.tex`), the text states positive first-moment commutator sensitivity $\mu_{\mathrm{mean}} = c_{\mathrm{mean}} \lambda > 0$ on the mean subspace (and $\sigma_{\min}(\bar\Sigma_\infty) = O(\lambda)$) whenever $\hat\mu \ne \mu_{\mathrm{arm}}$.
 - **Note**: In the bandit commutator formula (`opmech_foundations.tex`, lines 1786–1791), the only nonzero entry of $\Sigma_{(a,r)} = [D_Q, D_{P_{(a,r)}}]$ sits in the $(\hat\mu_a, \hat\sigma_a^2)$ column acting on variance perturbations $dx_v$, while the mean-to-mean block commutes because $A_Q|_{\hat\mu} = (1 - \lambda) I$. Thus $\Sigma_{(a,r)}(dx_\mu, 0) = 0$ and $\bar\Sigma(dx_\mu, 0) = 0$ identically for all states $\theta$ in the regular domain and all $(a, r)$. Moreover, at the equilibrium $\theta^\star = (\mu_p, 0)$, the nonlinear order-gap $\Omega(\theta^\star + (dx_\mu, 0); (a, r))$ vanishes identically for every mean perturbation $(dx_\mu, 0) \in \mathbb{R}^A \times \{0\}$. Nondegeneracy holds instead on the variance subspace $\{0\} \times \mathbb{R}^A$ via the second-moment Gramian $G$.
@@ -37,7 +39,7 @@ This note documents four statements in Debashis Guha's preprint *"Consolidation-
 
 ---
 
-### 4. Effective Equilibrium Collapse and Unbounded Reward Lipschitz Envelope in Bayesian Bandits (`Section 4.9`, `arXiv:2605.09968v1`)
+### 4. Effective Equilibrium Collapse and Unbounded Reward Lipschitz Envelope in Bayesian Bandits (`Section 4.9`, `arXiv:2605.09968v2`)
 
 - **Source Statement**: In Section 4.9 (lines 1767–1771, 1826, 1833, and 1844–1849 of `opmech_foundations.tex`), the bandit instantiation refers to an effective equilibrium $\theta^\star_\infty = (\hat\mu^\infty, \hat\sigma^{2,\infty})$ with $\hat\mu^\infty_a = \mu_{\mathrm{arm},a} + O(\lambda)$ and $\hat\sigma_a^{2,\infty} > 0$, and invokes a finite uniform Lipschitz constant $L$ for $\{P_{(a,r)}\}$ under Gaussian rewards $r \sim \mathcal{N}(\mu_{\mathrm{arm},a}, \sigma_r^2)$.
 - **Note**:
@@ -51,7 +53,7 @@ This note documents four statements in Debashis Guha's preprint *"Consolidation-
 - **Title**: *Consolidation-Expansion Operator Mechanics:A Unified Framework for Adaptive Learning*
 - **Author(s)**: Debashis Guha
 - **Copyright**: Copyright © 2026 Debashis Guha (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2605.09968 (`arXiv:2605.09968v1`); arXiv cs.LG (2026)
+- **Source**: https://arxiv.org/abs/2605.09968 (`arXiv:2605.09968v2`); arXiv cs.LG (2026)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` are an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
@@ -59,10 +61,10 @@ This note documents four statements in Debashis Guha's preprint *"Consolidation-
 ## Scope
 
 - **Namespace**: All declarations are isolated inside `namespace Papers.arxiv_2605_09968` and re-exported via `Papers/arxiv_2605_09968.lean`.
-- **Mathematical Coverage**: Formalizes every mathematical definition, proposition, lemma, theorem, and corollary in `arXiv:2605.09968v1` (`opmech_foundations.tex`); Sections 1, 3, 5 (outside Section 5.3's $Q = \mathrm{id}$ reduction), and 7–10 consist of qualitative and interpretive exposition with no formal theorems, propositions, lemmas, or corollaries:
+- **Mathematical Coverage**: Formalizes every mathematical definition, proposition, lemma, theorem, and corollary in `arXiv:2605.09968v2` (`opmech_foundations.tex`); Sections 1, 3, 5 (outside Section 5.3's $Q = \mathrm{id}$ reduction), and 7–10 consist of qualitative and interpretive exposition with no formal theorems, propositions, lemmas, or corollaries:
   - **Section 2**: Knowledge states, consolidation and expansion operators, order-gap functional $\Omega(\theta; e) = \|Q(P_e(\theta)) - P_e(Q(\theta))\|$, decision-level order-gap $\Omega_{\mathrm{dec}}(\theta; e)$, trajectory dynamics $\theta_{t+1} = Q(P_{e_t}(\theta_t))$, and windowed order-gap stopping rules.
   - **Section 4.1–4.8**: Contraction and containment (`thm:contraction`, `lem:containment`), equilibrium suboptimality lower bounds (`prop:lowerbound`), noise-floor bounds (`eq:hp_floor`), local order-gap sensitivity via first- and second-moment commutator Jacobians (`prop:local_nondeg`, `rem:second_moment`), noisy effective-equilibrium sensitivity (`prop:effective_eq`, `prop:noisy_nondeg`), deterministic and high-probability stopping rules (`thm:stopping_det`, `thm:stopping_hp`, `cor:op_stopping`, `cor:stop_eff_eq`), and state-dependent conditional-moment contraction and stopping (`thm:contraction_cond`, `thm:stopping_cond`).
-  - **Sections 4.9, 5.3 & 6**: Instantiations to Recursive Language Models (RLM), Bayesian Multi-Armed Bandits, Linear Actor-Critic (baseline rank deficiency `prop:rl_rank_deficient` and augmented consolidation nondegeneracy `prop:rl_nondeg`), and the vanilla-SGD limit ($Q = \mathrm{id}$, Section 5.3), together with joint non-vacuity witnesses and sharp formal repairs with counterexamples for four statements in `arXiv:2605.09968v1` (documented in `## Formalization Notes`).
+  - **Sections 4.9, 5.3 & 6**: Instantiations to Recursive Language Models (RLM), Bayesian Multi-Armed Bandits, Linear Actor-Critic (baseline rank deficiency `prop:rl_rank_deficient` and augmented consolidation nondegeneracy `prop:rl_nondeg`), and the vanilla-SGD limit ($Q = \mathrm{id}$, Section 5.3), together with joint non-vacuity witnesses and sharp formal repairs with counterexamples for four statements in `arXiv:2605.09968v2` (documented in `## Formalization Notes`).
 
 ## Section-to-Module Mapping
 

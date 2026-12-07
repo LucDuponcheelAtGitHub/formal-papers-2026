@@ -1,5 +1,7 @@
 # Formalization of *Successive Convex Optimization for Transformer Encoder Model Predictive Control* (`arXiv:2605.14846v2`)
 
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 ## Formalization Notes
 
 In `arXiv:2605.14846v2`, the authors resolved the dimensional, indexing, and typographical slips from `v1` in `\label{fun:Y}` (`root.tex` lines 269–272), `\label{fun:Pboundsup}` (`root.tex` line 460), Lemma 1 `\label{eq:softmax_lowerbnd}` (`root.tex` line 516), and the Stage-3 entrywise decomposition (`root.tex` lines 589–620). Minor leftover notation slips in `root.tex` (`V_K^\top` at line 595 vs. `W_V^\top`, and leftover transpose symbols `W_{L1}^\top` at line 684 and `W_{L1}^\top`, `b_{L2}^\top` at line 716 relative to `\label{fun:Y}` lines 269–272) are formalized according to the unambiguous `v2` definitions (`Defs.lean`, `Stage3AndSimplex.lean`, `CcpAlgorithm.lean`).

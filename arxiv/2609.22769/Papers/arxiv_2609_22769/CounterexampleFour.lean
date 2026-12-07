@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: R. Nikandish,
-   "Annihilating-Ideal Graphs and Orthogonality Graphs over F_2", arXiv:2609.22769 (v1),
+   "Annihilating-Ideal Graphs and Orthogonality Graphs over F_2", arXiv:2609.22769 (v2),
    https://arxiv.org/abs/2609.22769. Original paper copyright (c) 2026 R. Nikandish,
    licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without
    warranties (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications:
@@ -24,7 +24,7 @@ $\mathbb{F}_2^n$, proves the universal-socle reduction formulas relating $\mathb
 $\mathcal{O}_n^*$, and evaluates the clique and chromatic numbers at $n = 4$ to obtain
 $$\omega(\mathbb{AG}(R_4)) = 5 < 6 = \chi(\mathbb{AG}(R_4)),$$
 refuting weak perfection of annihilating-ideal graphs for non-reduced finite commutative local
-rings (`arXiv:2609.22769v1`; all declarations in `namespace Papers.arxiv_2609_22769`, proved
+rings (`arXiv:2609.22769v2`; all declarations in `namespace Papers.arxiv_2609_22769`, proved
 under standard Lean axioms).
 
 ## Main declarations
@@ -58,7 +58,7 @@ under standard Lean axioms).
 
 ## Source correspondence
 
-- `counter_example.tex` (`arXiv:2609.22769v1`):
+- `counter_example.tex` (`arXiv:2609.22769v2`):
   - Section 1 (`lines 121–128`, `156–174`):
     `exists_commRing_not_isWeaklyPerfect_annihilatingIdealGraph`,
     `not_forall_commRing_isWeaklyPerfect_annihilatingIdealGraph`.

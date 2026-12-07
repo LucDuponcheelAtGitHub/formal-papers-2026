@@ -41,7 +41,7 @@ $d_2 = 2^{4j} s_2^2$.
 ## Source correspondence
 
 * Supports Section 3.1, Proposition 2 (`\label{prop_ada_ub}`, lines 450–455 of
-  `arXiv:2605.09569v1`).
+  `arXiv:2605.09569v2`).
 -/
 
 public section

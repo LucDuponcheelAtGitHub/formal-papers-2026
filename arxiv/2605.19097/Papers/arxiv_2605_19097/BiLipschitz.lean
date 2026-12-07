@@ -17,7 +17,7 @@ public import Papers.arxiv_2605_19097.Basic
 
 Formalization of `main.tex` lines 453–564 of Subhash Chandra,
 *Some topological properties and bi-Lipschitz equivalence of graph-directed attractors*
-(`arXiv:2605.19097v1`).
+(`arXiv:2605.19097v2`).
 
 ## Main declarations
 
@@ -39,23 +39,24 @@ Formalization of `main.tex` lines 453–564 of Subhash Chandra,
 
 ## Source correspondence
 
-- `\label{THML}` (Theorem 2.4, `main.tex` lines 453–471): `codingEquivOfSSC`,
+- Theorem 2.4 (`main.tex` lines 453–471): `codingEquivOfSSC`,
   `exists_common_prefix_and_sep_of_ne`, `codingTransferEquiv`,
   `lipschitzWith_codingTransferEquiv`, and `theorem_2_4`.
 - Theorem 2.5 (`main.tex` lines 473–516): `theorem_2_5`.
-- Remark (`main.tex` lines 519–564): `anisotropicContraction`,
+- Remark 2.6 (`main.tex` lines 519–564): `anisotropicContraction`,
   `biLipschitzWith_anisotropicContraction`, `lipschitzSeminorm_iterate_anisotropicContraction`,
   `lowerLipschitzConst_iterate_anisotropicContraction`, `anisotropicGDIFS`,
   `isBiLipschitzGDIFS_anisotropicGDIFS`, and `not_satisfiesBDP_anisotropicGDIFS`.
 
 ## Formalization Notes
 
-- In `theorem_2_4` (`\label{THML}`, `main.tex` lines 453–471), the contractions $f_e$ of the second
+- In `theorem_2_4` (Theorem 2.4, `main.tex` lines 453–471), the contractions $f_e$ of the second
   GDIFS are only assumed upper-Lipschitz ($\|f_e(x) - f_e(y)\| \le l'_e \|x - y\|$). Without
-  injectivity of each $f_e$, a constant contraction satisfies SSC on a multi-edge graph yet maps a
-  two-point cylinder decomposition onto a single point, making the symbolic coding map into $B_i$
-  non-injective (see `Counterexamples.lean`). Adding `∀ e, Function.Injective (𝒢'.S e)` makes the
-  proof on `main.tex` lines 460–470 exact.
+  injectivity of each $f_e$ on $B_{T(e)}$, a constant contraction satisfies SSC on a multi-edge
+  graph yet maps a two-point cylinder decomposition onto a single point, making the symbolic coding
+  map into $B_i$ non-injective (see `Counterexamples.lean`). Adding the minimal hypothesis
+  `∀ e : Gamma, Set.InjOn (𝒢'.S e) (𝒢'.attractor (𝒢'.T e))` makes the proof on `main.tex` lines
+  460–470 exact.
 -/
 
 public section
@@ -315,6 +316,23 @@ theorem injective_gdWordMap (hinj : ∀ e : Gamma, Function.Injective (𝒢.S e)
   | [] => Function.injective_id
   | e :: u => (hinj e).comp (injective_gdWordMap hinj u)
 
+/-- Word maps `gdWordMap 𝒢.S w` are injective on `𝒢.attractor (gdPathTerm 𝒢.T i w)` for every
+admissible word `w` starting at `i` whenever each edge map `𝒢.S e` is injective on
+`𝒢.attractor (𝒢.T e)`. -/
+theorem injOn_gdWordMap (hinj : ∀ e : Gamma, Set.InjOn (𝒢.S e) (𝒢.attractor (𝒢.T e))) :
+    ∀ {i : V} {w : List Gamma}, IsAdmissibleGDFrom 𝒢.I 𝒢.T i w →
+      Set.InjOn (gdWordMap 𝒢.S w) (𝒢.attractor (gdPathTerm 𝒢.T i w))
+  | _, [], _ => Set.injOn_id _
+  | _, e :: u, hw => by
+      intro x hx y hy hxy
+      rw [gdPathTerm_cons] at hx hy
+      rw [gdWordMap_cons, comp_apply, comp_apply] at hxy
+      have hx' : gdWordMap 𝒢.S u x ∈ 𝒢.attractor (𝒢.T e) :=
+        𝒢.gdCell_subset_attractor hw.2 ⟨x, hx, rfl⟩
+      have hy' : gdWordMap 𝒢.S u y ∈ 𝒢.attractor (𝒢.T e) :=
+        𝒢.gdCell_subset_attractor hw.2 ⟨y, hy, rfl⟩
+      exact injOn_gdWordMap hinj hw.2 hx hy (hinj e hx' hy' hxy)
+
 /-- First branching index `m` of two distinct infinite admissible paths `σ ≠ τ` from `i`. -/
 theorem exists_common_prefix_of_ne_path {i : V} {σ τ : InfiniteGDPath 𝒢.I 𝒢.T i} (hne : σ ≠ τ) :
     ∃ (m : ℕ) (e e' : Gamma), σ.prefix m = τ.prefix m ∧ σ.edge m = e ∧ τ.edge m = e' ∧
@@ -392,13 +410,26 @@ theorem sscSep_le_norm_sub {k : V} {e e' : Gamma} (he : e ∈ gdEdgesFrom 𝒢.I
     (csInf_le ⟨0, by rintro _ ⟨⟨_, _⟩, -, rfl⟩; exact dist_nonneg⟩
       ⟨(𝒢.S e y, 𝒢.S e' y'), ⟨⟨y, hy, rfl⟩, ⟨y', hy', rfl⟩⟩, rfl⟩)
 
-/-- Under SSC and injective edge contractions, `𝒢.codingLimit` is injective at every vertex. -/
+/-- Under SSC and edge injectivity on target attractors, `𝒢.codingLimit` is injective at every
+vertex. -/
 theorem codingLimit_injective (hssc : 𝒢.SatisfiesSSC)
-    (hinj : ∀ e : Gamma, Function.Injective (𝒢.S e)) (i : V) :
+    (hinj : ∀ e : Gamma, Set.InjOn (𝒢.S e) (𝒢.attractor (𝒢.T e))) (i : V) :
     Function.Injective (𝒢.codingLimit (i := i)) := by
   intro σ τ heq; by_contra hne
   obtain ⟨m, e, e', hpre, rfl, rfl, he, he', hee'⟩ := 𝒢.exists_common_prefix_of_ne_path hne
-  have hS_eq := 𝒢.injective_gdWordMap hinj (σ.prefix m)
+  have hterm : gdPathTerm 𝒢.T i (σ.prefix m) = 𝒢.I (σ.edge m) := by
+    rw [σ.gdPathTerm_prefix m, σ.init_edge m]
+  have hterm' : gdPathTerm 𝒢.T i (σ.prefix m) = 𝒢.I (τ.edge m) := by
+    rw [hpre, τ.gdPathTerm_prefix m, τ.init_edge m]
+  have ha : 𝒢.S (σ.edge m) (𝒢.codingLimit (σ.drop (m + 1))) ∈
+      𝒢.attractor (gdPathTerm 𝒢.T i (σ.prefix m)) := by
+    rw [hterm, 𝒢.attractor_eq_biUnion_edgesFrom]
+    exact mem_iUnion₂.mpr ⟨σ.edge m, rfl, _, 𝒢.codingLimit_mem_attractor _, rfl⟩
+  have hb : 𝒢.S (τ.edge m) (𝒢.codingLimit (τ.drop (m + 1))) ∈
+      𝒢.attractor (gdPathTerm 𝒢.T i (σ.prefix m)) := by
+    rw [hterm', 𝒢.attractor_eq_biUnion_edgesFrom]
+    exact mem_iUnion₂.mpr ⟨τ.edge m, rfl, _, 𝒢.codingLimit_mem_attractor _, rfl⟩
+  have hS_eq := 𝒢.injOn_gdWordMap hinj (σ.isAdmissibleGDFrom_prefix m) ha hb
     ((𝒢.codingLimit_eq_gdWordMap_branch σ m).symm.trans (heq.trans
       (by rw [𝒢.codingLimit_eq_gdWordMap_branch τ m, ← hpre])))
   have hmem : 𝒢.S (τ.edge m) (𝒢.codingLimit (τ.drop (m + 1))) ∈
@@ -409,31 +440,34 @@ theorem codingLimit_injective (hssc : 𝒢.SatisfiesSSC)
 end GraphDirectedIFS
 
 
-/-- Symbolic coding bijection `InfiniteGDPathFrom 𝒢 i ≃ 𝒢.attractor i` under SSC and injective
-edge contractions. -/
+/-- Symbolic coding bijection `InfiniteGDPathFrom 𝒢 i ≃ 𝒢.attractor i` under SSC and edge
+injectivity on target attractors. -/
 noncomputable def codingEquivOfSSC (𝒢 : GraphDirectedIFS V Gamma d) (hssc : 𝒢.SatisfiesSSC)
-    (hinj : ∀ e : Gamma, Function.Injective (𝒢.S e)) (i : V) :
+    (hinj : ∀ e : Gamma, Set.InjOn (𝒢.S e) (𝒢.attractor (𝒢.T e))) (i : V) :
     InfiniteGDPathFrom 𝒢 i ≃ 𝒢.attractor i :=
   Equiv.ofBijective (fun σ ↦ ⟨𝒢.codingLimit σ, 𝒢.codingLimit_mem_attractor σ⟩)
     ⟨fun _ _ h ↦ 𝒢.codingLimit_injective hssc hinj i (Subtype.ext_iff.mp h), fun ⟨_, hx⟩ ↦
       let ⟨σ, hσ⟩ := 𝒢.exists_infiniteGDPath_codingLimit_eq hx; ⟨σ, Subtype.ext hσ⟩⟩
 
 @[simp] theorem codingEquivOfSSC_apply_coe (𝒢 : GraphDirectedIFS V Gamma d) (hssc : 𝒢.SatisfiesSSC)
-    (hinj : ∀ e : Gamma, Function.Injective (𝒢.S e)) (i : V) (σ : InfiniteGDPathFrom 𝒢 i) :
+    (hinj : ∀ e : Gamma, Set.InjOn (𝒢.S e) (𝒢.attractor (𝒢.T e))) (i : V)
+    (σ : InfiniteGDPathFrom 𝒢 i) :
     ((codingEquivOfSSC 𝒢 hssc hinj i σ : 𝒢.attractor i) : EuclideanSpace ℝ (Fin d)) =
       𝒢.codingLimit σ := by rfl
 
 @[simp] theorem codingLimit_codingEquivOfSSC_symm (𝒢 : GraphDirectedIFS V Gamma d)
-    (hssc : 𝒢.SatisfiesSSC) (hinj : ∀ e : Gamma, Function.Injective (𝒢.S e)) (i : V)
-    (x : 𝒢.attractor i) : 𝒢.codingLimit ((codingEquivOfSSC 𝒢 hssc hinj i).symm x) = x.1 :=
+    (hssc : 𝒢.SatisfiesSSC) (hinj : ∀ e : Gamma, Set.InjOn (𝒢.S e) (𝒢.attractor (𝒢.T e)))
+    (i : V) (x : 𝒢.attractor i) :
+    𝒢.codingLimit ((codingEquivOfSSC 𝒢 hssc hinj i).symm x) = x.1 :=
   congrArg Subtype.val ((codingEquivOfSSC 𝒢 hssc hinj i).apply_symm_apply x)
 
-/-- Under SSC and injective edge contractions, any two distinct points $x \ne x'$ in $A_i$ share a
-finite admissible prefix $w \in E_i^m$ followed by distinct edges $e \ne e'$ from the terminal
-vertex of $w$, with cylinder images separated by at least `𝒢.sscSep > 0`. -/
+/-- Under SSC and edge injectivity on target attractors, any two distinct points $x \ne x'$ in
+$A_i$ share a finite admissible prefix $w \in E_i^m$ followed by distinct edges $e \ne e'$ from the
+terminal vertex of $w$, with cylinder images separated by at least `𝒢.sscSep > 0`. -/
 theorem exists_common_prefix_and_sep_of_ne (𝒢 : GraphDirectedIFS V Gamma d) (hssc : 𝒢.SatisfiesSSC)
-    (hinj : ∀ e : Gamma, Function.Injective (𝒢.S e)) {i : V} {x x' : EuclideanSpace ℝ (Fin d)}
-    (hx : x ∈ 𝒢.attractor i) (hx' : x' ∈ 𝒢.attractor i) (hne : x ≠ x') :
+    (hinj : ∀ e : Gamma, Set.InjOn (𝒢.S e) (𝒢.attractor (𝒢.T e))) {i : V}
+    {x x' : EuclideanSpace ℝ (Fin d)} (hx : x ∈ 𝒢.attractor i) (hx' : x' ∈ 𝒢.attractor i)
+    (hne : x ≠ x') :
     ∃ (m : ℕ) (w : List Gamma) (e e' : Gamma) (y y' : EuclideanSpace ℝ (Fin d)),
       w ∈ gdWordsFrom 𝒢.I 𝒢.T i m ∧ e ∈ gdEdgesFrom 𝒢.I (gdPathTerm 𝒢.T i w) ∧
       e' ∈ gdEdgesFrom 𝒢.I (gdPathTerm 𝒢.T i w) ∧ e ≠ e' ∧ y ∈ 𝒢.attractor (𝒢.T e) ∧
@@ -457,20 +491,20 @@ theorem exists_common_prefix_and_sep_of_ne (𝒢 : GraphDirectedIFS V Gamma d) (
 /-! ### Lipschitz Coding Bijection and Bi-Lipschitz Equivalence under BDP -/
 
 /-- Canonical symbolic-coding bijection $\Phi_i : A_i \simeq B_i$ between component attractors of
-two GDIFSs on the same directed graph under SSC and injective edge contractions. -/
+two GDIFSs on the same directed graph under SSC and edge injectivity on target attractors. -/
 noncomputable def codingTransferEquiv (𝒢 𝒢' : GraphDirectedIFS V Gamma d)
     (hI : 𝒢.I = 𝒢'.I) (hT : 𝒢.T = 𝒢'.T) (hssc : 𝒢.SatisfiesSSC)
-    (hinj : ∀ e : Gamma, Function.Injective (𝒢.S e)) (hssc' : 𝒢'.SatisfiesSSC)
-    (hinj' : ∀ e : Gamma, Function.Injective (𝒢'.S e)) (i : V) :
+    (hinj : ∀ e : Gamma, Set.InjOn (𝒢.S e) (𝒢.attractor (𝒢.T e))) (hssc' : 𝒢'.SatisfiesSSC)
+    (hinj' : ∀ e : Gamma, Set.InjOn (𝒢'.S e) (𝒢'.attractor (𝒢'.T e))) (i : V) :
     𝒢.attractor i ≃ 𝒢'.attractor i :=
   ((codingEquivOfSSC 𝒢 hssc hinj i).symm.trans (InfiniteGDPath.castGraph hI hT)).trans
     (codingEquivOfSSC 𝒢' hssc' hinj' i)
 
 private theorem codingTransferEquiv_branching_of_ne (𝒢 𝒢' : GraphDirectedIFS V Gamma d)
     (hI : 𝒢.I = 𝒢'.I) (hT : 𝒢.T = 𝒢'.T) (hssc : 𝒢.SatisfiesSSC)
-    (hinj : ∀ e : Gamma, Function.Injective (𝒢.S e)) (hssc' : 𝒢'.SatisfiesSSC)
-    (hinj' : ∀ e : Gamma, Function.Injective (𝒢'.S e)) {i : V} {x x' : 𝒢.attractor i}
-    (hxx' : x ≠ x') :
+    (hinj : ∀ e : Gamma, Set.InjOn (𝒢.S e) (𝒢.attractor (𝒢.T e))) (hssc' : 𝒢'.SatisfiesSSC)
+    (hinj' : ∀ e : Gamma, Set.InjOn (𝒢'.S e) (𝒢'.attractor (𝒢'.T e)))
+    {i : V} {x x' : 𝒢.attractor i} (hxx' : x ≠ x') :
     let Φ := codingTransferEquiv 𝒢 𝒢' hI hT hssc hinj hssc' hinj' i
     ∃ (w : List Gamma) (e e' : Gamma) (y y' z z' : EuclideanSpace ℝ (Fin d)),
       IsAdmissibleGDFrom 𝒢.I 𝒢.T i w ∧ e ∈ gdEdgesFrom 𝒢.I (gdPathTerm 𝒢.T i w) ∧
@@ -557,8 +591,9 @@ private theorem prod_map_le_prod_map {Gamma : Type*} {r l : Gamma → ℝ}
       (map_prod_nonneg hr_nn u) ((hr_nn e).trans (hrl e))
 
 /-- Under SSC for two GDIFSs on the same graph where `𝒢` has lower contraction bounds `l e > 0`,
-`𝒢'` has upper Lipschitz bounds `l' e ≤ l e`, and each `𝒢'.S e` is injective, the coding transfer
-bijection `codingTransferEquiv` is Lipschitz continuous. -/
+`𝒢'` has upper Lipschitz bounds `l' e ≤ l e`, and each `𝒢'.S e` is injective on
+`𝒢'.attractor (𝒢'.T e)`, the coding transfer bijection `codingTransferEquiv` is Lipschitz
+continuous. -/
 theorem lipschitzWith_codingTransferEquiv {V Gamma : Type*} [Fintype V] [DecidableEq V]
     [Fintype Gamma] [DecidableEq Gamma] {d : ℕ} (𝒢 𝒢' : GraphDirectedIFS V Gamma d)
     (hI : 𝒢.I = 𝒢'.I) (hT : 𝒢.T = 𝒢'.T) {l l' : Gamma → ℝ} (hl_pos : ∀ e : Gamma, 0 < l e)
@@ -566,11 +601,14 @@ theorem lipschitzWith_codingTransferEquiv {V Gamma : Type*} [Fintype V] [Decidab
     (hl'_lip : ∀ (e : Gamma) (x y : EuclideanSpace ℝ (Fin d)),
       ‖𝒢'.S e x - 𝒢'.S e y‖ ≤ l' e * ‖x - y‖)
     (hl'_le : ∀ e : Gamma, l' e ≤ l e) (hssc : 𝒢.SatisfiesSSC) (hssc' : 𝒢'.SatisfiesSSC)
-    (hinj' : ∀ e : Gamma, Function.Injective (𝒢'.S e)) (i : V) :
+    (hinj' : ∀ e : Gamma, Set.InjOn (𝒢'.S e) (𝒢'.attractor (𝒢'.T e))) (i : V) :
     ∃ L : ℝ≥0, LipschitzWith L
-      (codingTransferEquiv 𝒢 𝒢' hI hT hssc (injective_of_lower_bound hl_pos hl) hssc' hinj' i) := by
+      (codingTransferEquiv 𝒢 𝒢' hI hT hssc
+        (fun e ↦ (injective_of_lower_bound hl_pos hl e).injOn (s := 𝒢.attractor (𝒢.T e)))
+        hssc' hinj' i) := by
   have : Nonempty V := ⟨i⟩
-  let hinj := injective_of_lower_bound hl_pos hl
+  let hinj : ∀ e : Gamma, Set.InjOn (𝒢.S e) (𝒢.attractor (𝒢.T e)) :=
+    fun e ↦ (injective_of_lower_bound hl_pos hl e).injOn
   let Φ := codingTransferEquiv 𝒢 𝒢' hI hT hssc hinj hssc' hinj' i
   let D₁ := 𝒢.sscSep; have hD₁ : 0 < D₁ := 𝒢.sscSep_pos hssc
   let MB : ℝ := Finset.univ.sup' Finset.univ_nonempty fun j : V ↦ Metric.diam (𝒢'.attractor j)
@@ -609,7 +647,8 @@ theorem lipschitzWith_codingTransferEquiv {V Gamma : Type*} [Fintype V] [Decidab
 
 /-- Existence of a Lipschitz bijection $\Phi_i : A_i \simeq B_i$ between component attractors of
 two GDIFSs on the same graph satisfying SSC when `𝒢` has lower contraction bounds `l e > 0` and
-`𝒢'` has injective contractions with upper Lipschitz constants `l' e ≤ l e`. -/
+`𝒢'` has contractions injective on target attractors with upper Lipschitz constants
+`l' e ≤ l e`. -/
 theorem theorem_2_4 {V Gamma : Type*} [Fintype V] [DecidableEq V]
     [Fintype Gamma] [DecidableEq Gamma] {d : ℕ} (𝒢 𝒢' : GraphDirectedIFS V Gamma d)
     (hI : 𝒢.I = 𝒢'.I) (hT : 𝒢.T = 𝒢'.T) {l l' : Gamma → ℝ} (hl_pos : ∀ e : Gamma, 0 < l e)
@@ -617,7 +656,7 @@ theorem theorem_2_4 {V Gamma : Type*} [Fintype V] [DecidableEq V]
     (hl'_lip : ∀ (e : Gamma) (x y : EuclideanSpace ℝ (Fin d)),
       ‖𝒢'.S e x - 𝒢'.S e y‖ ≤ l' e * ‖x - y‖)
     (hl'_le : ∀ e : Gamma, l' e ≤ l e) (hssc : 𝒢.SatisfiesSSC) (hssc' : 𝒢'.SatisfiesSSC)
-    (hinj' : ∀ e : Gamma, Function.Injective (𝒢'.S e)) (i : V) :
+    (hinj' : ∀ e : Gamma, Set.InjOn (𝒢'.S e) (𝒢'.attractor (𝒢'.T e))) (i : V) :
     ∃ (Φ : 𝒢.attractor i ≃ 𝒢'.attractor i) (L : ℝ≥0), LipschitzWith L Φ :=
   let ⟨L, hL⟩ := lipschitzWith_codingTransferEquiv 𝒢 𝒢' hI hT hl_pos hl hl'_lip hl'_le
     hssc hssc' hinj' i
@@ -708,8 +747,10 @@ theorem theorem_2_5 {V Gamma : Type*} [Fintype V] [DecidableEq V]
       (WithLp.equiv 2 (Fin 0 → ℝ)).injective (Subsingleton.elim _ _)
     exact AreBiLipschitzEquiv.of_nonempty_subsingleton
       (𝒢.attractor_nonempty i) (hsub0 _) (𝒢'.attractor_nonempty i) (hsub0 _)
-  · let hinj := injective_of_isBiLipschitzGDIFS 𝒢 hbi
-    let hinj' := injective_of_isBiLipschitzGDIFS 𝒢' hbi'
+  · let hinj : ∀ e : Gamma, Set.InjOn (𝒢.S e) (𝒢.attractor (𝒢.T e)) :=
+      fun e ↦ (injective_of_isBiLipschitzGDIFS 𝒢 hbi e).injOn
+    let hinj' : ∀ e : Gamma, Set.InjOn (𝒢'.S e) (𝒢'.attractor (𝒢'.T e)) :=
+      fun e ↦ (injective_of_isBiLipschitzGDIFS 𝒢' hbi' e).injOn
     let Φ := codingTransferEquiv 𝒢 𝒢' hI hT hssc hinj hssc' hinj' i
     obtain ⟨K, hK_pos, hK⟩ := hbdp
     let MA :=

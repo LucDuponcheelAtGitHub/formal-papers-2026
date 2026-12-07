@@ -51,14 +51,12 @@ singular spatial modes $\lambda_k = 0$ under standard Lean axioms.
 
 ## Source correspondence
 
-* `\label{eqn_secAnal_ZinvZ_BlockDiagonalized_w_2by2DiagBlcks}`,
-  `\label{eqn_secAnal_ParamEigPrblmFor_Xtheta}`:
+* Eq. (15), Eq. (16):
   `charpoly_irkPreconditioner_inv_mul_irkStageMatrix`,
   `spectrum_irkPreconditioner_inv_mul_irkStageMatrix`,
   `exists_eigenvector_irkPreconditioner_inv_mul_of_paramSystemMatrix`,
   `paramSystemMatrix_conj`, `paramSystemMatrix_mulVec_conj_iff`, `waveTheta_conj_of_nonneg`.
-* `\label{eqn_secAnal_CalcOfDiagonalizabilityForLambdaeq0_Atild_m_A}`,
-  `\label{sec_CondOfEigBasis}`: `charpoly_singularModeBlock`, `singularModeBlock_sub_one_sq`,
+* Eq. (17), Section 3: `charpoly_singularModeBlock`, `singularModeBlock_sub_one_sq`,
   `rank_singularModeBlock_sub_one`, `finrank_ker_singularModeBlock_sub_one_eq_add_ker`,
   `finrank_ker_singularModeBlock_sub_one`, `isDiagonalizable_singularModeBlock_iff`,
   `exists_isSimilar_jordanNormalMatrix_singularModeBlock`,
@@ -67,8 +65,7 @@ singular spatial modes $\lambda_k = 0$ under standard Lean axioms.
 
 ## Formalization Notes
 
-* In Section 2, line 387 (`arXiv:2609.34620v1`), following
-  `\label{eqn_secAnal_CalcOfDiagonalizabilityForLambdaeq0_Atild_m_A}`, the eigenspace dimension of
+* In Section 2, line 387 (`arXiv:2609.34620v1`), following Eq. (17), the eigenspace dimension of
   $\begin{bmatrix} I_s & h_t(\tilde{A} - A) \\ 0 & I_s \end{bmatrix}$ for $h_t \neq 0$ is printed
   as $s + \mathrm{rank}(\tilde{A} - A)$; the exact eigenspace dimension is
   $2s - \mathrm{rank}(\tilde{A} - A) = s + \dim \ker(\tilde{A} - A)$

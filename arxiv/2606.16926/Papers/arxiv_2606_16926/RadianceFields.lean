@@ -62,16 +62,15 @@ Luiz Velho, and Tiago Novello, *Functional Gradient Descent with Adaptive Repres
 ## Source correspondence
 
 * `main.tex` (`arXiv:2606.16926v1`):
-  * Section 4.3 and `\label{eq:photometric}` (lines 519–545), Appendix A.1.4
-    `\label{suppl:sec:functional-gradient-3d}` (lines 927–968): carriers, ray rendering,
-    antialiased rendering, and photometric loss `radianceLoss`.
-  * Camera frustum change-of-variables lemma in Appendix A.1.4 (lines 1324–1376):
+  * Section 4.3 and Eq. (10) (`main.tex:519–545`), Appendix A.1.4 (`main.tex:927–968`):
+    carriers, ray rendering, antialiased rendering, and photometric loss `radianceLoss`.
+  * Camera frustum change-of-variables Lemma A.4 in Appendix A.1.4 (`main.tex:1324–1376`):
     `camera_frustum_integrable_iff`, `camera_frustum_integral_eq`.
 
 ## Formalization Notes
 
-In `main.tex` (`arXiv:2606.16926v1`, `\label{eq:photometric}` and
-`\label{thm:gradient-derivation}`), the photometric loss is stated on
+In `main.tex` (`arXiv:2606.16926v1`, Section 4.3 Eq. (10), `main.tex:530–533`, and Proposition A.3,
+`main.tex:969–984`), the photometric loss is stated on
 $L^2(\Omega \to \mathbb{R}) \times L^2(\Omega \to [\mathcal{H}^{\mathbb{S}}]^3)$. Because optical
 transmittance grows exponentially along negative density perturbations, the loss is neither
 continuous nor Fréchet differentiable on unbounded $L^2(\Omega)$; here `radianceLoss` is defined on
@@ -339,9 +338,7 @@ def cameraRay (cam : PinholeCamera) (p : PixelPlane) (t : ℝ) : Space3 :=
 /-- Definitional unfolding of `cameraRay`. -/
 theorem cameraRay_def (cam : PinholeCamera) (p : PixelPlane) (t : ℝ) :
     cameraRay cam p t = cam.origin +
-      t • WithLp.toLp 2 (cam.transform *ᵥ ![p 0 / cam.focal, -p 1 / cam.focal, -1]) := by
-  unfold cameraRay
-  rfl
+      t • WithLp.toLp 2 (cam.transform *ᵥ ![p 0 / cam.focal, -p 1 / cam.focal, -1]) := by rfl
 
 /-- Inverse frustum depth coordinate $t(x; i) = -(A^{-1}(x - o))_2$ of `x : Space3`. -/
 def cameraDepth (cam : PinholeCamera) (x : Space3) : ℝ :=
@@ -349,9 +346,7 @@ def cameraDepth (cam : PinholeCamera) (x : Space3) : ℝ :=
 
 /-- Definitional unfolding of `cameraDepth`. -/
 theorem cameraDepth_def (cam : PinholeCamera) (x : Space3) :
-    cameraDepth cam x = -(cam.transform⁻¹ *ᵥ WithLp.ofLp (x - cam.origin)) 2 := by
-  unfold cameraDepth
-  rfl
+    cameraDepth cam x = -(cam.transform⁻¹ *ᵥ WithLp.ofLp (x - cam.origin)) 2 := by rfl
 
 /-- Continuity of `cameraDepth cam` on `Space3`. -/
 theorem continuous_cameraDepth (cam : PinholeCamera) : Continuous (cameraDepth cam) := by
@@ -447,7 +442,8 @@ def cameraRayUnitDir (cam : PinholeCamera) (p : PixelPlane) : UnitSphere2 :=
 /-- Measurability of `cameraUnitDir cam` on `Space3`. -/
 theorem measurable_cameraUnitDir (cam : PinholeCamera) :
     Measurable (cameraUnitDir cam) :=
-  measurable_normalizeSpace3.comp (measurable_id.sub measurable_const)
+  show Measurable fun x ↦ normalizeSpace3 (x - cam.origin) from
+    measurable_normalizeSpace3.comp (measurable_id.sub measurable_const)
 
 private lemma rayDirVec_ne_zero {cam : PinholeCamera} (hdet : cam.transform.det ≠ 0)
     (p : PixelPlane) :
@@ -1147,9 +1143,7 @@ theorem antialiasedRender_def {HS : Type*} [NormedAddCommGroup HS] [InnerProduct
     antialiasedRender cam k_tilde b t_near t_far σ c p =
       ∫ p' : PixelPlane,
         k_tilde (p' - p) •
-          volumeRender σ c b t_near t_far (cameraRay cam p') (cameraRayUnitDir cam p') := by
-  unfold antialiasedRender
-  rfl
+          volumeRender σ c b t_near t_far (cameraRay cam p') (cameraRayUnitDir cam p') := by rfl
 
 /-- Almost-everywhere invariance of `antialiasedRender` under $L^2 / L^\infty$ equivalence on a
 measurable domain $\Omega$: if $\sigma_1 = \sigma_2$ and $c_1 = c_2$ almost everywhere on $\Omega$
@@ -1220,9 +1214,8 @@ theorem antialiasedRenderLInfty_def (Ω : Set Space3) {HS : Type*} [NormedAddCom
     (p : PixelPlane) :
     antialiasedRenderLInfty Ω cam k_tilde b t_near t_far σc p =
       antialiasedRender cam k_tilde b t_near t_far
-        (Ω.indicator (σc.1 : Space3 → ℝ)) (Ω.indicator (σc.2 : Space3 → RGBSpherical HS)) p := by
-  unfold antialiasedRenderLInfty
-  rfl
+        (Ω.indicator (σc.1 : Space3 → ℝ)) (Ω.indicator (σc.2 : Space3 → RGBSpherical HS)) p
+    := by rfl
 
 /-- Evaluation of `antialiasedRenderLInfty` via pointwise-bounded representatives `boundedLpRep`.
 -/

@@ -48,7 +48,7 @@ Section 4.2 (`u = 1 + ε - δ` for `2δ ≤ ε` and move rating sign bounds), Se
   `L_1^u(Π)`.
 - `WeightedHypergraph.greedy_rebalancing_twoDim_terminates`,
   `WeightedHypergraph.exists_greedy_rebalancing_reach_twoDim`,
-  `WeightedHypergraph.greedyRebalanceTwoDim_isBalanced` (**Corollary 1**, `corollary:2d`,
+  `WeightedHypergraph.greedyRebalanceTwoDim_spec` (**Corollary 1**, `corollary:2d`,
   `main.tex:437-446`): for `d = 2`, repeatedly applying any `L_1^{1+δ}`-reducing move while not
   `2δ`-balanced terminates in fewer than `k ^ |V|` steps at a `2δ`-balanced partition.
 - `WeightedHypergraph.greedy_rebalancing_twoDim_eps_balanced`:

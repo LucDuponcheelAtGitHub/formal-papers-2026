@@ -27,19 +27,19 @@ This module formalizes Subsections 4.1–4.3 of Blackwood, Nik, and Nik
 
 - **Subsection 4.1**: Reduction of interior equilibria in `Ω` to roots
   of `L(y) = F(K(y), y)` on `(0, y_C)` (**Lemma 4.1**), endpoint values
-  `\eqref{Lends}`, derivative formulas `\eqref{Lderivs}`, equivalence of strict concavity of `L` on
+  Eq. (4.2), derivative formulas Eq. (4.3), equivalence of strict concavity of `L` on
   `(0, y_C]` and `[0, y_C]`, and sufficient conditions (`0 < δ ≤ 1` or `δ ≥ 2` with
-  `\eqref{concbound}`) for `L''(y) < 0` on `(0, y_C]` and strict concavity of `L` on `(0, y_C]`
+  Eq. (4.4)) for `L''(y) < 0` on `(0, y_C]` and strict concavity of `L` on `(0, y_C]`
   (**Lemma 4.2**).
-- **Subsection 4.2**: Trace (`\eqref{trJ}`), chain-rule derivative
-  identity (`\eqref{Lstar}`), determinant (`\eqref{detJ}`), positive discriminant, and local
+- **Subsection 4.2**: Trace (Eq. (4.6)), chain-rule derivative
+  identity (Eq. (4.7)), determinant (Eq. (4.8)), positive discriminant, and local
   stability of an interior equilibrium `E⋆ = (K(y⋆), y⋆)` determined by the sign of `L'(y⋆)`.
 - **Subsection 4.3**: Grazing-independent profile `g̃(y)`
-  (`\eqref{tildeg}`), critical saddle-node threshold `g⋆ = max_{y ∈ [0, y_C]} g̃(y) ∈ [g₁, γ - n)`
-  (`\eqref{gstar}`), and the full classification of interior equilibria across low, intermediate,
+  (Eq. (4.9)), critical saddle-node threshold `g⋆ = max_{y ∈ [0, y_C]} g̃(y) ∈ [g₁, γ - n)`
+  (Eq. (4.10)), and the full classification of interior equilibria across low, intermediate,
   and high grazing regimes when `L` is strictly concave on `(0, y_C]` (**Theorem 4.3**).
 
-Subsection 4.4 (`\label{subsec:nonconcave}`, the non-concave regime `1 < δ < 2`) is formalized
+Subsection 4.4 (the non-concave regime `1 < δ < 2`) is formalized
 in `Papers.arxiv_2606_14955.NonConcave`.
 -/
 
@@ -95,7 +95,7 @@ private theorem hasDerivAt_inv_one_sub_cube {y : ℝ} (hy1 : y ≠ 1) :
   convert hcube.fun_inv (pow_ne_zero 3 h1y) using 1
   field_simp [h1y]
 
-/-- First derivative `HasDerivAt` for `L(y)` on `y > 0, y ≠ 1` (`\eqref{Lderivs}`). -/
+/-- First derivative `HasDerivAt` for `L(y)` on `y > 0, y ≠ 1` (Eq. (4.3)). -/
 theorem hasDerivAt_reducedL {p : ModelParams} {y : ℝ} (hy0 : 0 < y) (hy1 : y ≠ 1) :
     HasDerivAt (reducedL p) (reducedLDeriv p y) y := by
   have hrpow : HasDerivAt (fun t : ℝ ↦ t ^ p.δ) (p.δ * y ^ (p.δ - 1)) y :=
@@ -124,7 +124,7 @@ theorem hasDerivAt_reducedL {p : ModelParams} {y : ℝ} (hy0 : 0 < y) (hy1 : y �
     ring
   exact ((h2.fun_add h3).fun_sub hgraz).congr_deriv (by simp only [reducedLDeriv_apply]; ring)
 
-/-- Second derivative `HasDerivAt` for `L'(y)` on `y > 0, y ≠ 1` (`\eqref{Lderivs}`). -/
+/-- Second derivative `HasDerivAt` for `L'(y)` on `y > 0, y ≠ 1` (Eq. (4.3)). -/
 theorem hasDerivAt_reducedLDeriv {p : ModelParams} {y : ℝ} (hy0 : 0 < y) (hy1 : y ≠ 1) :
     HasDerivAt (reducedLDeriv p) (reducedLSecondDeriv p y) y := by
   have hrpow : HasDerivAt (fun t : ℝ ↦ t ^ (p.δ - 1)) ((p.δ - 1) * y ^ (p.δ - 1 - 1)) y :=
@@ -209,7 +209,7 @@ theorem mem_bioRegion_coralNullcline {p : ModelParams} (h : GeneralAssumptions p
     linarith [h.m₀_pos]
   exact ⟨hx_pos, hy.1, hxy_lt_one⟩
 
-/-- Interior equilibria of `\eqref{dxdy}` correspond bijectively to roots of `L` in `(0, y_C)`. -/
+/-- Interior equilibria of Eq. (2.5) correspond bijectively to roots of `L` in `(0, y_C)`. -/
 theorem isInteriorEquilibrium_iff_reducedL {p : ModelParams} (h : GeneralAssumptions p)
     (x y : ℝ) :
     IsInteriorEquilibrium p (x, y) ↔
@@ -251,13 +251,13 @@ theorem isInteriorEquilibrium_iff_reducedL {p : ModelParams} (h : GeneralAssumpt
       rw [hFG, hL]
     exact ⟨mul_eq_zero_of_right _ hF, mul_eq_zero_of_right _ hG⟩
 
-/-- Endpoint value `L(0) = g₁ - g` (`\eqref{Lends}`). -/
+/-- Endpoint value `L(0) = g₁ - g` (Eq. (4.2)). -/
 theorem reducedL_zero {p : ModelParams} (h : GeneralAssumptions p) :
     reducedL p 0 = g1 p - p.g := by
   simp only [reducedL_apply, g1_apply, Real.zero_rpow h.δ_pos.ne']
   ring
 
-/-- Endpoint value `L(y_C) = (g₀ - g) / (1 - y_C)` (`\eqref{Lends}`). -/
+/-- Endpoint value `L(y_C) = (g₀ - g) / (1 - y_C)` (Eq. (4.2)). -/
 theorem reducedL_yC {p : ModelParams} (h : GeneralAssumptions p) :
     reducedL p (yC p) = (g0 p - p.g) / (1 - yC p) := by
   have hspec : p.b * yC p + p.d * yC p ^ p.δ = p.b - p.m₀ := yC_spec h
@@ -285,7 +285,7 @@ theorem reducedLSecondDeriv_neg_of_le_one {p : ModelParams} (h : GeneralAssumpti
     div_pos (mul_pos two_pos h.g_pos) (pow_pos (sub_pos.mpr hy1) 3)
   linarith
 
-/-- **Lemma 4.2(ii) (`\label{lem:concavity}`, `\eqref{concbound}`)**: For `δ ≥ 2` and
+/-- **Lemma 4.2(ii) (Eq. (4.4))**: For `δ ≥ 2` and
 `2 g ≥ γ δ (δ - 1) d / (a + b) · y_C^{δ - 2}`, `L''(y) < 0` on `(0, y_C]`. -/
 theorem reducedLSecondDeriv_neg_of_ge_two {p : ModelParams} (h : GeneralAssumptions p)
     (hδ2 : 2 ≤ p.δ)
@@ -318,7 +318,7 @@ theorem reducedLSecondDeriv_neg_of_ge_two {p : ModelParams} (h : GeneralAssumpti
     nlinarith [h.g_pos]
   linarith
 
-/-- **Lemma 4.2(ii) (`\label{lem:concavity}`, simpler bound)**: Since `y_C^{δ - 2} ≤ 1` for
+/-- **Lemma 4.2(ii) (simpler bound)**: Since `y_C^{δ - 2} ≤ 1` for
 `δ ≥ 2`, the simpler condition `2 g ≥ γ δ (δ - 1) d / (a + b)` also yields `L''(y) < 0` on
 `(0, y_C]`. -/
 theorem reducedLSecondDeriv_neg_of_ge_two_simple {p : ModelParams} (h : GeneralAssumptions p)
@@ -484,7 +484,7 @@ theorem strictConcaveOn_reducedL_of_secondDeriv_neg {p : ModelParams} (h : Gener
       exact hL'' y ⟨hy.1, hy.2.le⟩
   exact hanti.strictConcaveOn_of_deriv (convex_Icc 0 (yC p)) (continuousOn_reducedL_Icc h)
 
-/-- **Lemma 4.2 (`\label{lem:concavity}`, bundled statement)**: Under `(GA)`:
+/-- **Lemma 4.2 (bundled statement)**: Under `(GA)`:
 - **(i)** if `0 < δ ≤ 1`, then `L''(y) < 0` for all `y ∈ (0, y_C]` and `L` is strictly concave on
   `(0, y_C]`;
 - **(ii)** if `δ ≥ 2` and `2 g ≥ γ δ (δ - 1) d / (a + b) · y_C^{δ - 2}`, then `L''(y) < 0` for all
@@ -508,7 +508,7 @@ theorem lem_concavity {p : ModelParams} (h : GeneralAssumptions p) :
 
 /-! ### 2. Stability of an Interior Equilibrium (Subsection 4.2) -/
 
-/-- Exact trace formula `\eqref{trJ}` at an interior root `y⋆ ∈ (0, y_C)` of `L`. -/
+/-- Exact trace formula Eq. (4.6) at an interior root `y⋆ ∈ (0, y_C)` of `L`. -/
 theorem planarJacobian_trace_interior_eq {p : ModelParams} (h : GeneralAssumptions p)
     {y : ℝ} (hy : y ∈ Ioo (0 : ℝ) (yC p)) (hL : reducedL p y = 0) :
     (planarJacobian p (coralNullcline p y) y).trace =
@@ -525,7 +525,7 @@ theorem planarJacobian_trace_interior_eq {p : ModelParams} (h : GeneralAssumptio
     hF, hG, zero_sub]
   ring
 
-/-- Strict negativity `\eqref{trJ}` of `tr J(E⋆)` at any interior equilibrium `E⋆`. -/
+/-- Strict negativity Eq. (4.6) of `tr J(E⋆)` at any interior equilibrium `E⋆`. -/
 theorem planarJacobian_trace_interior_neg {p : ModelParams} (h : GeneralAssumptions p)
     {y : ℝ} (hy : y ∈ Ioo (0 : ℝ) (yC p)) (hL : reducedL p y = 0) :
     (planarJacobian p (coralNullcline p y) y).trace < 0 := by
@@ -536,7 +536,7 @@ theorem planarJacobian_trace_interior_neg {p : ModelParams} (h : GeneralAssumpti
     add_pos h.b_pos (mul_pos (mul_pos h.δ_pos h.d_pos) hpow)
   nlinarith [h.γ_pos, hx_pos, hy.1, hfac]
 
-/-- Chain-rule formula `\eqref{Lstar}` expressing `L'(y)` via `∂_x F · K'(y) + ∂_y F`. -/
+/-- Chain-rule formula Eq. (4.7) expressing `L'(y)` via `∂_x F · K'(y) + ∂_y F`. -/
 theorem reducedLDeriv_eq_chain {p : ModelParams} (h : GeneralAssumptions p) (x : ℝ)
     {y : ℝ} (hy0 : 0 < y) (hy1 : y ≠ 1) :
     reducedLDeriv p y =
@@ -558,7 +558,7 @@ theorem reducedLDeriv_eq_chain {p : ModelParams} (h : GeneralAssumptions p) (x :
   rw [hFx.deriv, hFy, hK, reducedLDeriv_apply]
   refine ⟨?_, ?_⟩ <;> ring
 
-/-- Determinant formula `\eqref{detJ}`: `det J(E⋆) = (a + b) x⋆ y⋆ L'(y⋆)`. -/
+/-- Determinant formula Eq. (4.8): `det J(E⋆) = (a + b) x⋆ y⋆ L'(y⋆)`. -/
 theorem planarJacobian_det_interior {p : ModelParams} (h : GeneralAssumptions p)
     {y : ℝ} (hy : y ∈ Ioo (0 : ℝ) (yC p)) (hL : reducedL p y = 0) :
     (planarJacobian p (coralNullcline p y) y).det =
@@ -659,7 +659,7 @@ theorem interior_nonhyperbolic_of_reducedLDeriv_eq_zero {p : ModelParams}
 
 /-! ### 3. Classification of the Dynamics (Subsection 4.3) -/
 
-/-- Factoring `L(y) = (g̃(y) - g) / (1 - y)` for `y ≠ 1` (`\eqref{tildeg}`). -/
+/-- Factoring `L(y) = (g̃(y) - g) / (1 - y)` for `y ≠ 1` (Eq. (4.9)). -/
 theorem reducedL_eq_tildeG_div (p : ModelParams) {y : ℝ} (hy1 : y ≠ 1) :
     reducedL p y = (tildeG p y - p.g) / (1 - y) := by
   have h1y : 1 - y ≠ 0 := sub_ne_zero.mpr (Ne.symm hy1)
@@ -733,7 +733,7 @@ theorem gStar_eq_of_isMaxOn {p : ModelParams} {yHat : ℝ}
   rintro _ ⟨y, hy, rfl⟩
   exact hmax hy
 
-/-- Critical grazing threshold inclusion `g⋆ ∈ [g₁, γ - n)` (`\eqref{gstar}`). -/
+/-- Critical grazing threshold inclusion `g⋆ ∈ [g₁, γ - n)` (Eq. (4.10)). -/
 theorem gStar_mem_Ico {p : ModelParams} (h : GeneralAssumptions p) :
     gStar p ∈ Ico (g1 p) (p.γ - p.n) := by
   obtain ⟨yHat, hyHat, hmax⟩ := exists_isMaxOn_tildeG h
@@ -781,7 +781,8 @@ theorem thm_classification {p : ModelParams} (h : GeneralAssumptions p)
         yStar ∈ Ioo (0 : ℝ) (yC p) ∧
         IsInteriorEquilibrium p (coralNullcline p yStar, yStar) ∧
         IsSaddle p (coralNullcline p yStar, yStar) ∧
-        ¬ ODE.IsLyapunovStable (planarField p) (coralNullcline p yStar, yStar)) ∧
+        ¬ ODE.IsLyapunovStable (planarField p) (coralNullcline p yStar, yStar) ∧
+        ∀ q, IsInteriorEquilibrium p q ↔ q = (coralNullcline p yStar, yStar)) ∧
     (g1 p < p.g → p.g < p.γ - p.n →
       (gStar p = g1 p → ∀ q, ¬ IsInteriorEquilibrium p q) ∧
       (gStar p < p.g → ∀ q, ¬ IsInteriorEquilibrium p q) ∧
@@ -804,7 +805,8 @@ theorem thm_classification {p : ModelParams} (h : GeneralAssumptions p)
             IsNonhyperbolic p (coralNullcline p y₃, y₃) ∧
             ¬ Dynamics.IsHyperbolicSingularity (planarField p) (coralNullcline p y₃, y₃) ∧
             (planarJacobian p (coralNullcline p y₃) y₃).det = 0 ∧
-            (planarJacobian p (coralNullcline p y₃) y₃).trace < 0))) := by
+            (planarJacobian p (coralNullcline p y₃) y₃).trace < 0 ∧
+            ∀ q, IsInteriorEquilibrium p q ↔ q = (coralNullcline p y₃, y₃)))) := by
   have hconc : StrictConcaveOn ℝ (Icc 0 (yC p)) (reducedL p) :=
     (strictConcaveOn_reducedL_Icc_iff_Ioc h).mpr hconc_ioc
   have hyC_pos : 0 < yC p := yC_pos h
@@ -861,32 +863,45 @@ theorem thm_classification {p : ModelParams} (h : GeneralAssumptions p)
       lt_trans (hderiv_anti ⟨hc.1, lt_trans hc.2 hyStar_mem.2⟩ hyStar_mem hc.2) hc_neg
     obtain ⟨hsad, hnotlyap⟩ :=
       interior_saddle_of_reducedLDeriv_neg h hyStar_mem hLyStar hyStar_deriv_neg
-    refine ⟨yStar, ⟨hyStar_mem, (isInteriorEquilibrium_iff_reducedL h _ _).mpr
-      ⟨hyStar_mem, rfl, hLyStar⟩, hsad, hnotlyap⟩, ?_⟩
-    rintro y' ⟨hy'_mem, hint', _, _⟩
+    have hintStar : IsInteriorEquilibrium p (coralNullcline p yStar, yStar) :=
+      (isInteriorEquilibrium_iff_reducedL h _ _).mpr ⟨hyStar_mem, rfl, hLyStar⟩
+    have huniq_root : ∀ y' ∈ Ioo (0 : ℝ) (yC p), reducedL p y' = 0 → y' = yStar := by
+      intro y' hy'_mem hLy'
+      by_contra hne
+      rcases lt_or_gt_of_ne hne with hlt | hgt
+      · let θ : ℝ := y' / yStar
+        have hθ_pos : 0 < θ := div_pos hy'_mem.1 hyStar_mem.1
+        have h1θ_pos : 0 < 1 - θ := sub_pos.mpr ((div_lt_one hyStar_mem.1).mpr hlt)
+        have hcomb : (1 - θ) * 0 + θ * yStar = y' := by
+          dsimp [θ]; field_simp [hyStar_mem.1.ne']; ring
+        have hineq := hconc.2 (left_mem_Icc.mpr hyC_pos.le) hyStar_icc
+          (by linarith [hyStar_mem.1] : (0 : ℝ) ≠ yStar) h1θ_pos hθ_pos (by ring)
+        simp only [smul_eq_mul] at hineq
+        rw [hcomb, hLy', hLyStar] at hineq
+        nlinarith
+      · let θ : ℝ := yStar / y'
+        have hθ_pos : 0 < θ := div_pos hyStar_mem.1 hy'_mem.1
+        have h1θ_pos : 0 < 1 - θ := sub_pos.mpr ((div_lt_one hy'_mem.1).mpr hgt)
+        have hcomb : (1 - θ) * 0 + θ * y' = yStar := by
+          dsimp [θ]; field_simp [hy'_mem.1.ne']; ring
+        have hineq := hconc.2 (left_mem_Icc.mpr hyC_pos.le) ⟨hy'_mem.1.le, hy'_mem.2.le⟩
+          (by linarith [hy'_mem.1] : (0 : ℝ) ≠ y') h1θ_pos hθ_pos (by ring)
+        simp only [smul_eq_mul] at hineq
+        rw [hcomb, hLy', hLyStar] at hineq
+        nlinarith
+    have huniq_eq : ∀ q, IsInteriorEquilibrium p q ↔ q = (coralNullcline p yStar, yStar) := by
+      intro q
+      constructor
+      · rcases q with ⟨x, y⟩
+        intro hint'
+        obtain ⟨hy', rfl, hLy'⟩ := (isInteriorEquilibrium_iff_reducedL h x y).mp hint'
+        rw [huniq_root y hy' hLy']
+      · rintro rfl
+        exact hintStar
+    refine ⟨yStar, ⟨hyStar_mem, hintStar, hsad, hnotlyap, huniq_eq⟩, ?_⟩
+    rintro y' ⟨hy'_mem, hint', _, _, _⟩
     obtain ⟨_, _, hLy'⟩ := (isInteriorEquilibrium_iff_reducedL h _ _).mp hint'
-    by_contra hne
-    rcases lt_or_gt_of_ne hne with hlt | hgt
-    · let θ : ℝ := y' / yStar
-      have hθ_pos : 0 < θ := div_pos hy'_mem.1 hyStar_mem.1
-      have h1θ_pos : 0 < 1 - θ := sub_pos.mpr ((div_lt_one hyStar_mem.1).mpr hlt)
-      have hcomb : (1 - θ) * 0 + θ * yStar = y' := by
-        dsimp [θ]; field_simp [hyStar_mem.1.ne']; ring
-      have hineq := hconc.2 (left_mem_Icc.mpr hyC_pos.le) hyStar_icc
-        (by linarith [hyStar_mem.1] : (0 : ℝ) ≠ yStar) h1θ_pos hθ_pos (by ring)
-      simp only [smul_eq_mul] at hineq
-      rw [hcomb, hLy', hLyStar] at hineq
-      nlinarith
-    · let θ : ℝ := yStar / y'
-      have hθ_pos : 0 < θ := div_pos hyStar_mem.1 hy'_mem.1
-      have h1θ_pos : 0 < 1 - θ := sub_pos.mpr ((div_lt_one hy'_mem.1).mpr hgt)
-      have hcomb : (1 - θ) * 0 + θ * y' = yStar := by
-        dsimp [θ]; field_simp [hy'_mem.1.ne']; ring
-      have hineq := hconc.2 (left_mem_Icc.mpr hyC_pos.le) ⟨hy'_mem.1.le, hy'_mem.2.le⟩
-        (by linarith [hy'_mem.1] : (0 : ℝ) ≠ y') h1θ_pos hθ_pos (by ring)
-      simp only [smul_eq_mul] at hineq
-      rw [hcomb, hLy', hLyStar] at hineq
-      nlinarith
+    exact huniq_root y' hy'_mem hLy'
   · -- (iii) High grazing `g₁ < g < γ - n`
     intro hg1 _
     have hL0 : reducedL p 0 < 0 := by rw [reducedL_zero h]; linarith
@@ -1027,23 +1042,35 @@ theorem thm_classification {p : ModelParams} (h : GeneralAssumptions p)
         obtain ⟨hnh, hnotsing⟩ :=
           interior_nonhyperbolic_of_reducedLDeriv_eq_zero h hyHat_mem hLyHat hLyHat'
         have htr := planarJacobian_trace_interior_neg h hyHat_mem hLyHat
-        refine ⟨yHat, ⟨hyHat_mem,
-          (isInteriorEquilibrium_iff_reducedL h _ _).mpr ⟨hyHat_mem, rfl, hLyHat⟩,
-          hnh, hnotsing, hnh.2, htr⟩, ?_⟩
-        rintro y' ⟨hy'_mem, hint', _, _, _, _⟩
+        have hintHat : IsInteriorEquilibrium p (coralNullcline p yHat, yHat) :=
+          (isInteriorEquilibrium_iff_reducedL h _ _).mpr ⟨hyHat_mem, rfl, hLyHat⟩
+        have huniq_root : ∀ y' ∈ Ioo (0 : ℝ) (yC p), reducedL p y' = 0 → y' = yHat := by
+          intro y' hy'_mem hLy'
+          by_contra hne
+          have hmid_mem : (yHat + y') / 2 ∈ Icc (0 : ℝ) (yC p) :=
+            ⟨by linarith [hyHat_mem.1, hy'_mem.1], by linarith [hyHat_mem.2, hy'_mem.2]⟩
+          have hineq := hconc.2 hyHat_icc ⟨hy'_mem.1.le, hy'_mem.2.le⟩ (Ne.symm hne)
+            (by norm_num : (0 : ℝ) < 1 / 2) (by norm_num : (0 : ℝ) < 1 / 2) (by norm_num)
+          have hcomb : (1 / 2 : ℝ) * yHat + (1 / 2 : ℝ) * y' = (yHat + y') / 2 := by ring
+          simp only [smul_eq_mul] at hineq
+          rw [hcomb, hLyHat, hLy'] at hineq
+          linarith [hL_nonpos _ hmid_mem]
+        have huniq_eq : ∀ q, IsInteriorEquilibrium p q ↔ q = (coralNullcline p yHat, yHat) := by
+          intro q
+          constructor
+          · rcases q with ⟨x, y⟩
+            intro hint'
+            obtain ⟨hy', rfl, hLy'⟩ := (isInteriorEquilibrium_iff_reducedL h x y).mp hint'
+            rw [huniq_root y hy' hLy']
+          · rintro rfl
+            exact hintHat
+        refine ⟨yHat, ⟨hyHat_mem, hintHat, hnh, hnotsing, hnh.2, htr, huniq_eq⟩, ?_⟩
+        rintro y' ⟨hy'_mem, hint', _, _, _, _, _⟩
         obtain ⟨_, _, hLy'⟩ := (isInteriorEquilibrium_iff_reducedL h _ _).mp hint'
-        by_contra hne
-        have hmid_mem : (yHat + y') / 2 ∈ Icc (0 : ℝ) (yC p) :=
-          ⟨by linarith [hyHat_mem.1, hy'_mem.1], by linarith [hyHat_mem.2, hy'_mem.2]⟩
-        have hineq := hconc.2 hyHat_icc ⟨hy'_mem.1.le, hy'_mem.2.le⟩ (Ne.symm hne)
-          (by norm_num : (0 : ℝ) < 1 / 2) (by norm_num : (0 : ℝ) < 1 / 2) (by norm_num)
-        have hcomb : (1 / 2 : ℝ) * yHat + (1 / 2 : ℝ) * y' = (yHat + y') / 2 := by ring
-        simp only [smul_eq_mul] at hineq
-        rw [hcomb, hLyHat, hLy'] at hineq
-        linarith [hL_nonpos _ hmid_mem]
+        exact huniq_root y' hy'_mem hLy'
 
 /-- Corollary of **Theorem 4.3** when `L''(y) < 0` on `(0, y_C]` (for example `0 < δ ≤ 1` or
-`δ ≥ 2` with `\eqref{concbound}`). -/
+`δ ≥ 2` with Eq. (4.4)). -/
 theorem thm_classification_of_secondDeriv_neg {p : ModelParams} (h : GeneralAssumptions p)
     (hL'' : ∀ y ∈ Ioc (0 : ℝ) (yC p), reducedLSecondDeriv p y < 0) :
     (p.g < g0 p → ∀ q, ¬ IsInteriorEquilibrium p q) ∧
@@ -1052,7 +1079,8 @@ theorem thm_classification_of_secondDeriv_neg {p : ModelParams} (h : GeneralAssu
         yStar ∈ Ioo (0 : ℝ) (yC p) ∧
         IsInteriorEquilibrium p (coralNullcline p yStar, yStar) ∧
         IsSaddle p (coralNullcline p yStar, yStar) ∧
-        ¬ ODE.IsLyapunovStable (planarField p) (coralNullcline p yStar, yStar)) ∧
+        ¬ ODE.IsLyapunovStable (planarField p) (coralNullcline p yStar, yStar) ∧
+        ∀ q, IsInteriorEquilibrium p q ↔ q = (coralNullcline p yStar, yStar)) ∧
     (g1 p < p.g → p.g < p.γ - p.n →
       (gStar p = g1 p → ∀ q, ¬ IsInteriorEquilibrium p q) ∧
       (gStar p < p.g → ∀ q, ¬ IsInteriorEquilibrium p q) ∧
@@ -1075,7 +1103,8 @@ theorem thm_classification_of_secondDeriv_neg {p : ModelParams} (h : GeneralAssu
             IsNonhyperbolic p (coralNullcline p y₃, y₃) ∧
             ¬ Dynamics.IsHyperbolicSingularity (planarField p) (coralNullcline p y₃, y₃) ∧
             (planarJacobian p (coralNullcline p y₃) y₃).det = 0 ∧
-            (planarJacobian p (coralNullcline p y₃) y₃).trace < 0))) :=
+            (planarJacobian p (coralNullcline p y₃) y₃).trace < 0 ∧
+            ∀ q, IsInteriorEquilibrium p q ↔ q = (coralNullcline p y₃, y₃)))) :=
   thm_classification h
     ((strictConcaveOn_reducedL_Icc_iff_Ioc h).mp
       (strictConcaveOn_reducedL_of_secondDeriv_neg h hL''))

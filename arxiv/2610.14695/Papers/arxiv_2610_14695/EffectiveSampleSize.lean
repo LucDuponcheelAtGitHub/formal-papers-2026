@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Michael Bücker, "The price of a weak shadow
    variable: inference under nonignorable missingness as relevance vanishes", arXiv:2610.14695
-   (v1), https://arxiv.org/abs/2610.14695. Original paper copyright (c) 2026 the author(s),
+   (v3), https://arxiv.org/abs/2610.14695. Original paper copyright (c) 2026 the author(s),
    licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without
    warranties (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications:
    mathematical statements and proofs translated and formalized in Lean 4; no endorsement by the
@@ -23,23 +23,23 @@ import Mathlib.Probability.StrongLaw
 /-!
 # Empirical Effective Sample Size Convergence and Respondent Bound
 
-This module formalizes the effective sample size consequences (`\label{cor-ess}`,
-`\label{eq-ess}`, `\label{cor-ess-bound}`) of Section 3.2 of Michael Bücker's
+This module formalizes the effective sample size consequences (Corollary 3.1,
+eq. (9), Corollary 3.2) of Section 3.2 of Michael Bücker's
 "The price of a weak shadow variable: inference under nonignorable missingness as relevance
-vanishes" (`arXiv:2610.14695v1`):
+vanishes" (`arXiv:2610.14695v3`):
 
 - **Empirical ratio identity and population normalization**:
   `effectiveSampleSize_normalizeWeights_div` and `popESS_div_eq`.
-- **Almost sure and in-measure convergence** (`\label{cor-ess}`, `\label{eq-ess}`):
+- **Almost sure and in-measure convergence** (Corollary 3.1, eq. (9)):
   `ae_tendsto_empiricalESS_div_of_moments`, `ae_tendsto_empiricalESS_div`,
   `tendstoInMeasure_empiricalESS_div`, and `tendstoInMeasure_empiricalESS_div_infinitePi` via
   `ProbabilityTheory.strong_law_ae` and `ProbabilityTheory.effectiveSampleSize`.
-- **Respondent upper bound and sharpness** (`\label{cor-ess-bound}`):
+- **Respondent upper bound and sharpness** (Corollary 3.2):
   `popESS_le_mul_responseRate`, `popESS_eq_mul_responseRate_iff`,
   `popESS_le_mul_responseProb_of_condExp`, and `popESS_eq_mul_responseProb_iff_of_condExp`.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2610_14695
 
@@ -95,7 +95,7 @@ private lemma aestronglyMeasurable_empiricalESS_div {Ω Ω' : Type*} [Measurable
   rw [hrew]
   exact AEStronglyMeasurable.div₀ (AEStronglyMeasurable.inv₀ hsum_sq) aestronglyMeasurable_const
 
-/-- Moment-based almost sure convergence of `widehat{ESS} / n` (`\label{cor-ess}`) for an i.i.d.
+/-- Moment-based almost sure convergence of `widehat{ESS} / n` (Corollary 3.1) for an i.i.d.
 sequence `O : ℕ → Ω' → Ω`. -/
 theorem ae_tendsto_empiricalESS_div_of_moments {Ω Ω' : Type*} [MeasurableSpace Ω]
     [MeasurableSpace Ω'] {P : Measure Ω} {P' : Measure Ω'}
@@ -161,8 +161,8 @@ theorem ae_tendsto_empiricalESS_div_of_moments {Ω Ω' : Type*} [MeasurableSpace
   simp only [smul_eq_mul, div_eq_inv_mul, Finset.sum_range]
   rfl
 
-/-- **Almost sure convergence of empirical effective sample size** (`\label{cor-ess}`,
-`\label{eq-ess}`) under conditional mean `P[R | m] =ᵐ[P] π₀` and normalized intercept `γ₀`. -/
+/-- **Almost sure convergence of empirical effective sample size** (Corollary 3.1,
+eq. (9)) under conditional mean `P[R | m] =ᵐ[P] π₀` and normalized intercept `γ₀`. -/
 theorem ae_tendsto_empiricalESS_div {Ω Ω' : Type*} {m m₀ : MeasurableSpace Ω}
     [MeasurableSpace Ω'] (hm : m ≤ m₀) {P : Measure[m₀] Ω} [IsProbabilityMeasure P]
     {P' : Measure Ω'} (O : ℕ → Ω' → Ω)
@@ -193,8 +193,8 @@ theorem ae_tendsto_empiricalESS_div {Ω Ω' : Type*} {m m₀ : MeasurableSpace �
   exact ae_tendsto_empiricalESS_div_of_moments O hO_law hO_indep hR_bin hwt_int
     (hwt_iff.mpr hγ₀_R) hwt2_int (by rwa [← hresp.2.2] at hwt2_eq) hD_pos
 
-/-- **Convergence in measure of empirical effective sample size** (`\label{cor-ess}`,
-`\label{eq-ess}`): `widehat{ESS} / n →ₚ popESS n P π₀ w / n` as `n → ∞`. -/
+/-- **Convergence in measure of empirical effective sample size** (Corollary 3.1,
+eq. (9)): `widehat{ESS} / n →ₚ popESS n P π₀ w / n` as `n → ∞`. -/
 theorem tendstoInMeasure_empiricalESS_div {Ω Ω' : Type*} {m m₀ : MeasurableSpace Ω}
     [MeasurableSpace Ω'] (hm : m ≤ m₀) {P : Measure[m₀] Ω} [IsProbabilityMeasure P]
     {P' : Measure Ω'} [IsProbabilityMeasure P'] (O : ℕ → Ω' → Ω)
@@ -222,7 +222,7 @@ theorem tendstoInMeasure_empiricalESS_div {Ω Ω' : Type*} {m m₀ : MeasurableS
   exact tendstoInMeasure_of_tendsto_ae hmeas hae
 
 /-- Canonical product-measure instantiation of `tendstoInMeasure_empiricalESS_div` on
-`(ℕ → Ω, Measure.infinitePi (fun _ ↦ P))` (`\label{cor-ess}`). -/
+`(ℕ → Ω, Measure.infinitePi (fun _ ↦ P))` (Corollary 3.1). -/
 theorem tendstoInMeasure_empiricalESS_div_infinitePi {Ω : Type*} {m m₀ : MeasurableSpace Ω}
     (hm : m ≤ m₀) {P : Measure[m₀] Ω} [IsProbabilityMeasure P] {R π₀ w : Ω → ℝ}
     (hR_meas : AEStronglyMeasurable R P) (hR_bin : ∀ᵐ ω ∂P, R ω = 0 ∨ R ω = 1)
@@ -245,7 +245,7 @@ theorem tendstoInMeasure_empiricalESS_div_infinitePi {Ω : Type*} {m m₀ : Meas
     hR_bin hcond hπ_meas hπ_ov hmom hw_m hγ₀
 
 /-- **The effective sample size never exceeds the expected number of respondents**
-(`\label{cor-ess-bound}`): `popESS n P π₀ w ≤ n * E[π₀]`. -/
+(Corollary 3.2): `popESS n P π₀ w ≤ n * E[π₀]`. -/
 theorem popESS_le_mul_responseRate (n : ℕ) {Ω : Type*} [MeasurableSpace Ω] {P : Measure Ω}
     [IsProbabilityMeasure P] {π₀ w : Ω → ℝ} (hπ_meas : AEStronglyMeasurable π₀ P)
     (hπ_ov : propensityOverlap P π₀) (hmom : propensityMoments P π₀ w) :
@@ -267,7 +267,7 @@ theorem popESS_le_mul_responseRate (n : ℕ) {Ω : Type*} [MeasurableSpace Ω] {
         div_le_div_of_nonneg_left (Nat.cast_nonneg n) (one_div_pos.mpr hp_pos) hdenom_ge
     _ = (n : ℝ) * ∫ ω, π₀ ω ∂P := by rw [one_div, div_inv_eq_mul]
 
-/-- **Sharpness of the respondent bound** (`\label{cor-ess-bound}`): for `0 < n`,
+/-- **Sharpness of the respondent bound** (Corollary 3.2): for `0 < n`,
 `popESS n P π₀ w = n * E[π₀]` if and only if `w` is `P`-a.s. constant. -/
 theorem popESS_eq_mul_responseRate_iff {n : ℕ} (hn : 0 < n) {Ω : Type*} [MeasurableSpace Ω]
     {P : Measure Ω} [IsProbabilityMeasure P] {π₀ w : Ω → ℝ}
@@ -313,7 +313,7 @@ theorem popESS_eq_mul_responseRate_iff {n : ℕ} (hn : 0 < n) {Ω : Type*} [Meas
   simp only [add_right_inj, mul_eq_mul_left_iff, pow_eq_zero_iff (by norm_num : 2 ≠ 0),
     hq_pos.ne', or_false]
 
-/-- Response-probability version of `popESS_le_mul_responseRate` (`\label{cor-ess-bound}`):
+/-- Response-probability version of `popESS_le_mul_responseRate` (Corollary 3.2):
 `popESS n P π₀ w ≤ n * P(R = 1)`. -/
 theorem popESS_le_mul_responseProb_of_condExp (n : ℕ) {Ω : Type*} {m m₀ : MeasurableSpace Ω}
     (hm : m ≤ m₀) {P : Measure[m₀] Ω} [IsProbabilityMeasure P] {R π₀ w : Ω → ℝ}
@@ -326,7 +326,7 @@ theorem popESS_le_mul_responseProb_of_condExp (n : ℕ) {Ω : Type*} {m m₀ : M
   exact popESS_le_mul_responseRate n hπ_meas hπ_ov hmom
 
 /-- Response-probability sharpness version of `popESS_eq_mul_responseRate_iff`
-(`\label{cor-ess-bound}`): for `0 < n`, `popESS n P π₀ w = n * P(R = 1)` iff `w` is a.s.
+(Corollary 3.2): for `0 < n`, `popESS n P π₀ w = n * P(R = 1)` iff `w` is a.s.
 constant. -/
 theorem popESS_eq_mul_responseProb_iff_of_condExp {n : ℕ} (hn : 0 < n) {Ω : Type*}
     {m m₀ : MeasurableSpace Ω} (hm : m ≤ m₀) {P : Measure[m₀] Ω} [IsProbabilityMeasure P]

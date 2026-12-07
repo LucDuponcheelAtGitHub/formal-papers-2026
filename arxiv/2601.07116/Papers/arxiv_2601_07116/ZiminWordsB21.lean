@@ -19,7 +19,7 @@ import Mathlib.Data.Finset.Range
 
 Formalizes the minimality of Zimin words $\\mathbf{z}_n$ in $B_2^1$ (`ziminWord_isMinimalWord_B21`,
 cited as `\\cite[Lemma 5.3]{dgv}` at `GRY.tex:619`), the isoterm property of $xyxztz$ in $B_2^1$
-(`xyxztz_isIsoterm_B21`), and Corollary `\\label{coro26010305}` (`wWord_isIsoterm_B21`,
+(`xyxztz_isIsoterm_B21`), and Corollary 3.6 (`wWord_isIsoterm_B21`,
 `GRY.tex:622-655`) under standard Lean axioms.
 
 ## Main declarations
@@ -29,7 +29,7 @@ cited as `\\cite[Lemma 5.3]{dgv}` at `GRY.tex:619`), the isoterm property of $xy
 
 ## Source correspondence
 
-- `GRY.tex` (`arXiv:2601.07116`): Section 3 (`\\label{coro26010305}`,
+- `GRY.tex` (`arXiv:2601.07116`): Section 3 (Corollary 3.6,
   `GRY.tex:619-655`).
 -/
 
@@ -65,7 +65,7 @@ private lemma realize_map_id {S α : Type*} [AddIdempSemiring S] (f : α → S)
       (g := FreeSemigroup.lift f)
       (funext fun a ↦ by simp [FreeSemigroup.map_of])) u
 
-/-! ### Zimin Words in `B_2^1` and Corollary `\label{coro26010305}` -/
+/-! ### Zimin Words in `B_2^1` and Corollary 3.6 -/
 
 section ZiminWordsB21
 
@@ -459,7 +459,7 @@ theorem xyxztz_isIsoterm_B21 : IsIsoterm B21 xyxztzWord := by
       FreeSemigroup.toList_injective hbad
     rw [hu_bad, xyxztzWord_def] at hψ; revert hψ; decide
 
-/-- **Corollary `\label{coro26010305}`**: every test word `w_n` (`n : ℕ+`) is an isoterm for
+/-- **Corollary 3.6**: every test word `w_n` (`n : ℕ+`) is an isoterm for
 `B_2^1`. -/
 theorem wWord_isIsoterm_B21 (n : ℕ+) : IsIsoterm B21 (wWord n) :=
   isIsoterm_wWord_of_xyxztz (bundled_M2_mem_variety_of_emb m2EmbB21) xyxztz_isIsoterm_B21 n

@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Clinton Enwerem, John S. Baras, Calin
    Belta, "FIRMGrasp: A Friction-Informed Risk Margin for Robust Grasp Synthesis",
-   arXiv:2607.25049 (v1), https://arxiv.org/abs/2607.25049. Original paper copyright (c) 2026
+   arXiv:2607.25049 (v2), https://arxiv.org/abs/2607.25049. Original paper copyright (c) 2026
    the author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/),
    provided without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
    Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
@@ -19,7 +19,7 @@ import Mathlib.Analysis.Normed.Module.Ball.Pointwise
 /-!
 # Risk-Adjusted Grasp Wrench Space and Probabilistic Force Closure
 
-This module formalizes Section 4 of Enwerem–Baras–Belta (`arXiv:2607.25049v1`) under standard
+This module formalizes Section 4 of Enwerem–Baras–Belta (`arXiv:2607.25049v2`) under standard
 Lean axioms (`propext`, `Classical.choice`, `Quot.sound`): Minkowski-expectation scaling,
 integrable wrench selection, repaired diameter bounds for the Grasp Wrench Space (GWS) under
 friction uncertainty, risk-adjusted friction `riskAdjustedFriction` and wrench body
@@ -58,7 +58,7 @@ exporting a duplicate carrier in `PaperLib`.
 
 ## Source correspondence
 
-Corresponds to `preprint.tex` (`arXiv:2607.25049v1`), Section 4
+Corresponds to `preprint.tex` (`arXiv:2607.25049v2`), Section 4
 (`\label{sec:radjgws}`, `preprint.tex:331-455`):
 
 * `\label{lem:linearscaling}` (`preprint.tex:338-353`):

@@ -62,7 +62,7 @@ design model from Section 2.1–2.3 and Appendix A of Mao, Gu, Fan, Jin, and Zha
 None.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2603_16710
 
@@ -87,21 +87,21 @@ instance instFintype : Fintype Direction :=
   ⟨{.east, .west, .north, .south}, fun d ↦ by cases d <;> simp⟩
 
 /-- Perpendicular operational direction $\bar{i}$, pairing east/west with north/south. -/
-def perp : Direction → Direction
+@[expose] def perp : Direction → Direction
   | .east => .north
   | .west => .south
   | .north => .east
   | .south => .west
 
 /-- Indicator for eastbound or westbound operational directions. -/
-def isEW : Direction → Bool
+@[expose] def isEW : Direction → Bool
   | .east => true
   | .west => true
   | .north => false
   | .south => false
 
 /-- Indicator for northbound or southbound operational directions. -/
-def isNS : Direction → Bool
+@[expose] def isNS : Direction → Bool
   | .east => false
   | .west => false
   | .north => true
@@ -181,7 +181,7 @@ structure TransitParams where
 namespace TransitParams
 
 /-- Sign conditions ensuring physical interpretability and nonvanishing denominators. -/
-def IsPos (p : TransitParams) : Prop :=
+@[expose] def IsPos (p : TransitParams) : Prop :=
   0 < p.sideLen ∧ 0 ≤ p.unitLineCost ∧ 0 ≤ p.unitStopCost ∧ 0 ≤ p.unitVehDistCost ∧
     0 ≤ p.unitVehTimeCost ∧ 0 < p.cruiseSpeed ∧ 0 < p.walkSpeed ∧ 0 < p.vehCapacity ∧
     0 < p.vot ∧ 0 < p.walkFactor ∧ 0 ≤ p.stopDelay ∧ 0 ≤ p.transferPenalty
@@ -191,7 +191,7 @@ theorem isPos_def (p : TransitParams) :
     p.IsPos ↔
       0 < p.sideLen ∧ 0 ≤ p.unitLineCost ∧ 0 ≤ p.unitStopCost ∧ 0 ≤ p.unitVehDistCost ∧
         0 ≤ p.unitVehTimeCost ∧ 0 < p.cruiseSpeed ∧ 0 < p.walkSpeed ∧ 0 < p.vehCapacity ∧
-        0 < p.vot ∧ 0 < p.walkFactor ∧ 0 ≤ p.stopDelay ∧ 0 ≤ p.transferPenalty := Iff.rfl
+        0 < p.vot ∧ 0 < p.walkFactor ∧ 0 ≤ p.stopDelay ∧ 0 ≤ p.transferPenalty := by rfl
 
 @[simp, grind =] theorem isPos_iff (p : TransitParams) :
     p.IsPos ↔
@@ -227,7 +227,7 @@ end TransitParams
 
 /-- Benchmark parameter values from Appendix A (`Tab_Model_Variables_Parameters`) parameterized by
 passengers' average value of time `μ`. -/
-noncomputable def paperBenchmarkParams (μ : ℝ) : TransitParams where
+@[expose] noncomputable def paperBenchmarkParams (μ : ℝ) : TransitParams where
   sideLen := 10
   unitLineCost := 0
   unitStopCost := 0
@@ -310,7 +310,7 @@ structure DemandField where
 namespace DemandField
 
 /-- Nonnegativity of all four demand density components on $[0, R]^2$ in every direction. -/
-def IsNonnegOn (lam : DemandField) (R : ℝ) : Prop :=
+@[expose] def IsNonnegOn (lam : DemandField) (R : ℝ) : Prop :=
   ∀ i x y, x ∈ Set.Icc 0 R → y ∈ Set.Icc 0 R →
     0 ≤ lam.bo i (x, y) ∧ 0 ≤ lam.al i (x, y) ∧ 0 ≤ lam.fl i (x, y) ∧ 0 ≤ lam.tr i (x, y)
 
@@ -363,7 +363,7 @@ structure TransitPolicy where
 namespace TransitPolicy
 
 /-- Vehicle flow $q_i(x, y) = \delta_i(x, y) / h_i(x, y)$ (`Eq_Vehicle_Flow`). -/
-noncomputable def vehicleFlow (pol : TransitPolicy) (i : Direction) (xy : ℝ × ℝ) : ℝ :=
+@[expose] noncomputable def vehicleFlow (pol : TransitPolicy) (i : Direction) (xy : ℝ × ℝ) : ℝ :=
   pol.density i xy / pol.headway i xy
 
 /-- Definitional unfolding of `TransitPolicy.vehicleFlow` (`Eq_Vehicle_Flow`). -/
@@ -372,7 +372,7 @@ theorem vehicleFlow_def (pol : TransitPolicy) (i : Direction) (xy : ℝ × ℝ) 
 
 /-- Strict positivity constraint $\delta_i(x, y), h_i(x, y) > 0$ on $[0, R]^2$
 (`Eq_constrant_non_negative`). -/
-def IsPositiveOn (pol : TransitPolicy) (R : ℝ) : Prop :=
+@[expose] def IsPositiveOn (pol : TransitPolicy) (R : ℝ) : Prop :=
   ∀ i x y, x ∈ Set.Icc 0 R → y ∈ Set.Icc 0 R →
     0 < pol.density i (x, y) ∧ 0 < pol.headway i (x, y)
 
@@ -380,7 +380,7 @@ def IsPositiveOn (pol : TransitPolicy) (R : ℝ) : Prop :=
 theorem isPositiveOn_def (pol : TransitPolicy) (R : ℝ) :
     pol.IsPositiveOn R ↔
       ∀ i x y, x ∈ Set.Icc 0 R → y ∈ Set.Icc 0 R →
-        0 < pol.density i (x, y) ∧ 0 < pol.headway i (x, y) := Iff.rfl
+        0 < pol.density i (x, y) ∧ 0 < pol.headway i (x, y) := by rfl
 
 @[simp, grind =] theorem isPositiveOn_iff (pol : TransitPolicy) (R : ℝ) :
     pol.IsPositiveOn R ↔
@@ -430,6 +430,7 @@ theorem vehicleFlow_ne_zero {pol : TransitPolicy} {R : ℝ} (hpol : pol.IsPositi
 
 /-- Bidirectional symmetry of transit lines: $\delta_E = \delta_W$, $\delta_N = \delta_S$,
 $h_E = h_W$, and $h_N = h_S$. -/
+@[expose]
 def IsBidirectionalSymmetric (pol : TransitPolicy) : Prop :=
   (∀ xy, pol.density .east xy = pol.density .west xy) ∧
     (∀ xy, pol.density .north xy = pol.density .south xy) ∧
@@ -442,14 +443,14 @@ theorem isBidirectionalSymmetric_def (pol : TransitPolicy) :
       (∀ xy, pol.density .east xy = pol.density .west xy) ∧
         (∀ xy, pol.density .north xy = pol.density .south xy) ∧
         (∀ xy, pol.headway .east xy = pol.headway .west xy) ∧
-        (∀ xy, pol.headway .north xy = pol.headway .south xy) := Iff.rfl
+        (∀ xy, pol.headway .north xy = pol.headway .south xy) := by rfl
 
 @[simp, grind =] theorem isBidirectionalSymmetric_iff (pol : TransitPolicy) :
     pol.IsBidirectionalSymmetric ↔
       (∀ xy, pol.density .east xy = pol.density .west xy) ∧
         (∀ xy, pol.density .north xy = pol.density .south xy) ∧
         (∀ xy, pol.headway .east xy = pol.headway .west xy) ∧
-        (∀ xy, pol.headway .north xy = pol.headway .south xy) := Iff.rfl
+        (∀ xy, pol.headway .north xy = pol.headway .south xy) := by rfl
 
 namespace IsBidirectionalSymmetric
 
@@ -474,6 +475,7 @@ end IsBidirectionalSymmetric
 
 /-- Vehicle capacity constraint $\lambda_{fl}^i(x, y) / q_i(x, y) \le C$ on $[0, |R|]^2$
 (`Eq_constrant_capacity`). -/
+@[expose]
 def SatisfiesCapacity (p : TransitParams) (lam : DemandField) (pol : TransitPolicy) : Prop :=
   ∀ i x y, x ∈ Set.Icc 0 p.sideLen → y ∈ Set.Icc 0 p.sideLen →
     lam.fl i (x, y) / pol.vehicleFlow i (x, y) ≤ p.vehCapacity
@@ -482,13 +484,13 @@ def SatisfiesCapacity (p : TransitParams) (lam : DemandField) (pol : TransitPoli
 theorem satisfiesCapacity_def (p : TransitParams) (lam : DemandField) (pol : TransitPolicy) :
     pol.SatisfiesCapacity p lam ↔
       ∀ i x y, x ∈ Set.Icc 0 p.sideLen → y ∈ Set.Icc 0 p.sideLen →
-        lam.fl i (x, y) / pol.vehicleFlow i (x, y) ≤ p.vehCapacity := Iff.rfl
+        lam.fl i (x, y) / pol.vehicleFlow i (x, y) ≤ p.vehCapacity := by rfl
 
 @[simp, grind =] theorem satisfiesCapacity_iff (p : TransitParams) (lam : DemandField)
     (pol : TransitPolicy) :
     pol.SatisfiesCapacity p lam ↔
       ∀ i x y, x ∈ Set.Icc 0 p.sideLen → y ∈ Set.Icc 0 p.sideLen →
-        lam.fl i (x, y) / pol.vehicleFlow i (x, y) ≤ p.vehCapacity := Iff.rfl
+        lam.fl i (x, y) / pol.vehicleFlow i (x, y) ≤ p.vehCapacity := by rfl
 
 /-- Multiplication form of the capacity constraint for positive policies. -/
 theorem satisfiesCapacity_iff_le_mul {p : TransitParams} {lam : DemandField}
@@ -553,6 +555,7 @@ section SpatialIntegral
 
 /-- Iterated integral $\int_{y=0}^{R} \int_{x=0}^{R} f(x, y) \, dx \, dy$ over the square
 $[0, R]^2$. -/
+@[expose]
 noncomputable def rectIntegral (R : ℝ) (f : ℝ × ℝ → ℝ) : ℝ :=
   ∫ y in (0 : ℝ)..R, ∫ x in (0 : ℝ)..R, f (x, y)
 
@@ -789,6 +792,7 @@ end SpatialIntegral
 section CostMetrics
 
 /-- Total line infrastructure length $N_l$ (`Eq_Z_A_N_l`). -/
+@[expose]
 noncomputable def lineLength (p : TransitParams) (pol : TransitPolicy) : ℝ :=
   ∑ i : Direction, rectIntegral p.sideLen (pol.density i)
 
@@ -797,6 +801,7 @@ theorem lineLength_def (p : TransitParams) (pol : TransitPolicy) :
     lineLength p pol = ∑ i : Direction, rectIntegral p.sideLen (pol.density i) := rfl
 
 /-- Total number of transit stops $N_s$ (`Eq_Z_A_N_s`). -/
+@[expose]
 noncomputable def numStops (p : TransitParams) (pol : TransitPolicy) : ℝ :=
   ∑ i : Direction, rectIntegral p.sideLen (fun xy ↦ pol.density i xy * pol.density i.perp xy)
 
@@ -807,6 +812,7 @@ theorem numStops_def (p : TransitParams) (pol : TransitPolicy) :
         rectIntegral p.sideLen (fun xy ↦ pol.density i xy * pol.density i.perp xy) := rfl
 
 /-- Total vehicle distance traveled $N_k$ (`Eq_Z_A_N_k`). -/
+@[expose]
 noncomputable def vehDist (p : TransitParams) (pol : TransitPolicy) : ℝ :=
   ∑ i : Direction, rectIntegral p.sideLen (pol.vehicleFlow i)
 
@@ -815,6 +821,7 @@ theorem vehDist_def (p : TransitParams) (pol : TransitPolicy) :
     vehDist p pol = ∑ i : Direction, rectIntegral p.sideLen (pol.vehicleFlow i) := rfl
 
 /-- Total vehicle time traveled $N_h$ (`Eq_Z_A_N_h`). -/
+@[expose]
 noncomputable def vehTime (p : TransitParams) (pol : TransitPolicy) : ℝ :=
   ∑ i : Direction, rectIntegral p.sideLen
     (fun xy ↦ pol.vehicleFlow i xy * (1 / p.cruiseSpeed + p.stopDelay * pol.density i.perp xy))
@@ -828,6 +835,7 @@ theorem vehTime_def (p : TransitParams) (pol : TransitPolicy) :
   rfl
 
 /-- Agency cost $Z_A = \pi_l N_l + \pi_s N_s + \pi_k N_k + \pi_h N_h$ (`Eq_Z_A_total`). -/
+@[expose]
 noncomputable def agencyCost (p : TransitParams) (pol : TransitPolicy) : ℝ :=
   p.unitLineCost * lineLength p pol + p.unitStopCost * numStops p pol +
     p.unitVehDistCost * vehDist p pol + p.unitVehTimeCost * vehTime p pol
@@ -839,6 +847,7 @@ theorem agencyCost_def (p : TransitParams) (pol : TransitPolicy) :
         p.unitVehDistCost * vehDist p pol + p.unitVehTimeCost * vehTime p pol := rfl
 
 /-- Passenger access and egress time $T_a$ (`Eq_Z_P_T_a`). -/
+@[expose]
 noncomputable def accessTime (p : TransitParams) (lam : DemandField) (pol : TransitPolicy) : ℝ :=
   p.walkFactor * ∑ i : Direction, rectIntegral p.sideLen
     (fun xy ↦ (lam.bo i xy + lam.al i xy) *
@@ -854,6 +863,7 @@ theorem accessTime_def (p : TransitParams) (lam : DemandField) (pol : TransitPol
             1 / (4 * p.walkSpeed * pol.density i.perp xy))) := rfl
 
 /-- Passenger out-of-vehicle wait time $T_w$ (`Eq_Z_P_T_w`). -/
+@[expose]
 noncomputable def waitTime (p : TransitParams) (lam : DemandField) (pol : TransitPolicy) : ℝ :=
   ∑ i : Direction, rectIntegral p.sideLen
     (fun xy ↦ (lam.bo i xy + lam.tr i xy) * (pol.headway i xy / 2))
@@ -865,6 +875,7 @@ theorem waitTime_def (p : TransitParams) (lam : DemandField) (pol : TransitPolic
         (fun xy ↦ (lam.bo i xy + lam.tr i xy) * (pol.headway i xy / 2)) := rfl
 
 /-- Passenger in-vehicle ride time $T_r$ (`Eq_Z_P_T_r`). -/
+@[expose]
 noncomputable def rideTime (p : TransitParams) (lam : DemandField) (pol : TransitPolicy) : ℝ :=
   ∑ i : Direction, rectIntegral p.sideLen
     (fun xy ↦ lam.fl i xy * (1 / p.cruiseSpeed + p.stopDelay * pol.density i.perp xy))
@@ -876,6 +887,7 @@ theorem rideTime_def (p : TransitParams) (lam : DemandField) (pol : TransitPolic
         (fun xy ↦ lam.fl i xy * (1 / p.cruiseSpeed + p.stopDelay * pol.density i.perp xy)) := rfl
 
 /-- Passenger transfer penalty cost $T_t$ (`Eq_Z_P_T_t`). -/
+@[expose]
 noncomputable def transferCost (p : TransitParams) (lam : DemandField) : ℝ :=
   p.transferPenalty * ∑ i : Direction, rectIntegral p.sideLen (lam.tr i)
 
@@ -885,6 +897,7 @@ theorem transferCost_def (p : TransitParams) (lam : DemandField) :
   rfl
 
 /-- Total passenger cost $Z_P = T_a + T_w + T_r + T_t$ (`Eq_Z_P_total`). -/
+@[expose]
 noncomputable def passengerCost (p : TransitParams) (lam : DemandField) (pol : TransitPolicy) :
     ℝ :=
   accessTime p lam pol + waitTime p lam pol + rideTime p lam pol + transferCost p lam
@@ -895,6 +908,7 @@ theorem passengerCost_def (p : TransitParams) (lam : DemandField) (pol : Transit
       accessTime p lam pol + waitTime p lam pol + rideTime p lam pol + transferCost p lam := rfl
 
 /-- Total system cost $Z = \frac{1}{\mu} Z_A + Z_P$ (`Eq_Z`). -/
+@[expose]
 noncomputable def totalCost (p : TransitParams) (lam : DemandField) (pol : TransitPolicy) : ℝ :=
   1 / p.vot * agencyCost p pol + passengerCost p lam pol
 
@@ -905,7 +919,7 @@ theorem totalCost_def (p : TransitParams) (lam : DemandField) (pol : TransitPoli
 /-- Division form $Z = Z_A / \mu + Z_P$ of `totalCost`. -/
 theorem totalCost_eq_div (p : TransitParams) (lam : DemandField) (pol : TransitPolicy) :
     totalCost p lam pol = agencyCost p pol / p.vot + passengerCost p lam pol := by
-  rw [totalCost_def, one_div_mul_eq_div]
+  rw [totalCost_def p lam pol, one_div_mul_eq_div]
 
 /-- Nonnegativity of `lineLength` for positive parameters and positive policies. -/
 theorem lineLength_nonneg {p : TransitParams} {pol : TransitPolicy}

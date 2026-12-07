@@ -66,10 +66,9 @@ under standard Lean axioms:
 
 ## Source correspondence
 
-- `Kerr_cat_qubit_Arxiv.tex:116-170` (`\label{eq:complex_kpo}`, `\label{eq:x_dot}`,
-  `\label{eq:y_dot}`): `complexKpoRHS`, `planarKpoField`, `complexKpoRHS_eq_planarKpoField`,
-  `hasDerivAt_complexKpo_iff_planarKpoField`, `hasDerivAt_complexKpo_iff_coords`,
-  `contDiff_planarKpoField`.
+- `Kerr_cat_qubit_Arxiv.tex:116-170` (Eqs. (1)–(3)): `complexKpoRHS`, `planarKpoField`,
+  `complexKpoRHS_eq_planarKpoField`, `hasDerivAt_complexKpo_iff_planarKpoField`,
+  `hasDerivAt_complexKpo_iff_coords`, `contDiff_planarKpoField`.
 - `Kerr_cat_qubit_Arxiv.tex:171-209`: `planarKpoField_zero`, `kpoOriginJacobian`,
   `kpoOriginJacobianCLM`, `hasFDerivAt_planarKpoField_zero`, `kpoOriginJacobian_trace`,
   `kpoOriginJacobian_det`, `kpoOriginJacobian_charpoly_roots`, `kpoThreshold`,

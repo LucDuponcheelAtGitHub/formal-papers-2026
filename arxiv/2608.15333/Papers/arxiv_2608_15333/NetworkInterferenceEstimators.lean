@@ -1,8 +1,8 @@
 module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Jinglong Zhao, "Optimal Control Variates
-   for Survey Sampling and Causal Inference", arXiv:2608.15333 (v1),
-   https://arxiv.org/abs/2608.15333v1. Original paper copyright (c) 2026 the author(s), licensed
+   for Survey Sampling and Causal Inference", arXiv:2608.15333 (v2),
+   https://arxiv.org/abs/2608.15333v2. Original paper copyright (c) 2026 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
    statements and proofs translated and formalized in Lean 4; no endorsement by the original
@@ -21,7 +21,7 @@ Formalizes Horvitz–Thompson and two-basis control variate estimators under net
 unconditional Moore–Penrose variance minimization, plug-in Horvitz–Thompson estimation, optimal
 coefficient growth bounds, consistency, first-order variance equivalence, Studentized asymptotic
 normality, and superpopulation second-moment matrix and trace objective definitions from Jinglong
-Zhao, *"Optimal Control Variates for Survey Sampling and Causal Inference"* (`arXiv:2608.15333v1`),
+Zhao, *"Optimal Control Variates for Survey Sampling and Causal Inference"* (`arXiv:2608.15333v2`),
 under standard Lean axioms.
 
 ## Main declarations
@@ -37,14 +37,11 @@ under standard Lean axioms.
 
 ## Source correspondence
 
-Corresponds to `main.tex` (`arXiv:2608.15333v1`):
-- Section 3.2 (`\label{sec:CVEstimator:Interference}`, lines 979–1061) and Lemma 2
-  (`\label{lem:OPTgammas:general}`, line 1046; proof lines 2896–3047).
-- Section 3.3 (`\label{sec:EstimatingCoefficients:general}`, lines 1065–1125), Assumption `2†`
-  (`\label{asp:RegularBasesInterference}`, line 1082), Lemma EC.6
-  (`\label{lem:UBOptimalgammasInterference}`, line 3059), and Theorem 3
-  (`\label{thm:AsymptoticInterference}`, line 1104; proof lines 3107–3513).
-- Section 3.4 matrix definitions in Theorem 4 (`\label{thm:OPTInterference}`, lines 1160–1176):
+Corresponds to `main.tex` (`arXiv:2608.15333v2`):
+- Section 3.2 (`main.tex:979–1061`) and Lemma 2 (`main.tex:1046`; proof `main.tex:2896–3047`).
+- Section 3.3 (`main.tex:1065–1125`), Assumption `2†` (`main.tex:1082`), Lemma EC.7
+  (`main.tex:3059`), and Theorem 3 (`main.tex:1104`; proof `main.tex:3107–3513`).
+- Section 3.4 matrix definitions in Theorem 4 (`main.tex:1160–1176`):
   `netOutcomeSecondMoment`, `netM`, `netTraceObj`.
 
 ## Formalization notes
@@ -54,7 +51,7 @@ Corresponds to `main.tex` (`arXiv:2608.15333v1`):
   `Papers/arxiv_2608_15333/README.md` (`## Formalization Notes`).
 -/
 
-@[expose] public section
+public section
 
 open Filter MeasureTheory ProbabilityTheory Set unitInterval
 open scoped ENNReal Matrix NNReal ProbabilityTheory Topology
@@ -87,8 +84,8 @@ def netBlockBasis {m : ℕ} (a₁ a₀ : Fin m → ℝ) : Matrix (Fin (2 * m)) (
 def IsNetBlockDiag {m : ℕ} (B : Matrix (Fin (2 * m)) (Fin 2) ℝ) : Prop :=
   ∃ a₁ a₀ : Fin m → ℝ, B = netBlockBasis a₁ a₀
 theorem isNetBlockDiag_netBlockBasis {m : ℕ} (a₁ a₀ : Fin m → ℝ) :
-    IsNetBlockDiag (netBlockBasis a₁ a₀) := ⟨a₁, a₀, rfl⟩
-@[simp] theorem isNetBlockDiag_iff {m : ℕ} (B : Matrix (Fin (2 * m)) (Fin 2) ℝ) :
+    IsNetBlockDiag (netBlockBasis a₁ a₀) := by exact ⟨a₁, a₀, rfl⟩
+theorem isNetBlockDiag_iff {m : ℕ} (B : Matrix (Fin (2 * m)) (Fin 2) ℝ) :
     IsNetBlockDiag B ↔
       (∀ i : Fin m, B (netFirstIdx i) 1 = 0) ∧ (∀ i : Fin m, B (netSecondIdx i) 0 = 0) := by
   refine ⟨by rintro ⟨a₁, a₀, rfl⟩; simp, fun ⟨h1, h0⟩ ↦
@@ -105,11 +102,12 @@ noncomputable def netBasisCV₁ (W : Fin n → Ω → Bool) (f : (i : Fin n) →
 theorem netBasisCV₁_def (W : Fin n → Ω → Bool) (f : (i : Fin n) → (Fin n → Bool) → Δ i)
     (d₁ : ∀ i, Δ i) (a₁ : Fin n → ℝ) :
     netBasisCV₁ W f d₁ a₁ =
-      fun ω ↦ (1 / (n : ℝ)) * ∑ i : Fin n, a₁ i * boolIndicator (netExpBool W f d₁) i ω := rfl
+      fun ω ↦ (1 / (n : ℝ)) * ∑ i : Fin n, a₁ i * boolIndicator (netExpBool W f d₁) i ω := by
+  rfl
 @[simp, grind =] theorem netBasisCV₁_apply (W : Fin n → Ω → Bool)
     (f : (i : Fin n) → (Fin n → Bool) → Δ i) (d₁ : ∀ i, Δ i) (a₁ : Fin n → ℝ) (ω : Ω) :
     netBasisCV₁ W f d₁ a₁ ω =
-      (1 / (n : ℝ)) * ∑ i : Fin n, a₁ i * boolIndicator (netExpBool W f d₁) i ω := rfl
+      (1 / (n : ℝ)) * ∑ i : Fin n, a₁ i * boolIndicator (netExpBool W f d₁) i ω := by rfl
 /-- Second basis control variate
 $\widehat{X}(0) = \frac{1}{n} \sum_i a_i(0) \mathbb{I}\{\mathcal{E}_i(0)\}$. -/
 noncomputable def netBasisCV₀ (W : Fin n → Ω → Bool) (f : (i : Fin n) → (Fin n → Bool) → Δ i)
@@ -118,11 +116,12 @@ noncomputable def netBasisCV₀ (W : Fin n → Ω → Bool) (f : (i : Fin n) →
 theorem netBasisCV₀_def (W : Fin n → Ω → Bool) (f : (i : Fin n) → (Fin n → Bool) → Δ i)
     (d₀ : ∀ i, Δ i) (a₀ : Fin n → ℝ) :
     netBasisCV₀ W f d₀ a₀ =
-      fun ω ↦ (1 / (n : ℝ)) * ∑ i : Fin n, a₀ i * boolIndicator (netExpBool W f d₀) i ω := rfl
+      fun ω ↦ (1 / (n : ℝ)) * ∑ i : Fin n, a₀ i * boolIndicator (netExpBool W f d₀) i ω := by
+  rfl
 @[simp, grind =] theorem netBasisCV₀_apply (W : Fin n → Ω → Bool)
     (f : (i : Fin n) → (Fin n → Bool) → Δ i) (d₀ : ∀ i, Δ i) (a₀ : Fin n → ℝ) (ω : Ω) :
     netBasisCV₀ W f d₀ a₀ ω =
-      (1 / (n : ℝ)) * ∑ i : Fin n, a₀ i * boolIndicator (netExpBool W f d₀) i ω := rfl
+      (1 / (n : ℝ)) * ∑ i : Fin n, a₀ i * boolIndicator (netExpBool W f d₀) i ω := by rfl
 /-- Two-dimensional basis control variate family `![netBasisCV₁, netBasisCV₀]`. -/
 noncomputable def netBasisCVPair (W : Fin n → Ω → Bool) (f : (i : Fin n) → (Fin n → Bool) → Δ i)
     (d₁ d₀ : ∀ i, Δ i) (a₁ a₀ : Fin n → ℝ) (r : Fin 2) (ω : Ω) : ℝ :=
@@ -131,7 +130,7 @@ noncomputable def netBasisCVPair (W : Fin n → Ω → Bool) (f : (i : Fin n) �
     (f : (i : Fin n) → (Fin n → Bool) → Δ i) (d₁ d₀ : ∀ i, Δ i) (a₁ a₀ : Fin n → ℝ)
     (r : Fin 2) (ω : Ω) :
     netBasisCVPair W f d₁ d₀ a₁ a₀ r ω =
-      if r = 0 then netBasisCV₁ W f d₁ a₁ ω else netBasisCV₀ W f d₀ a₀ ω := rfl
+      if r = 0 then netBasisCV₁ W f d₁ a₁ ω else netBasisCV₀ W f d₀ a₀ ω := by rfl
 
 theorem netBasisCVPair_eq_sum_netD (W : Fin n → Ω → Bool) (f : (i : Fin n) → (Fin n → Bool) → Δ i)
     (d₁ d₀ : ∀ i, Δ i) (a₁ a₀ : Fin n → ℝ) (r : Fin 2) (ω : Ω) :
@@ -166,13 +165,15 @@ theorem netHT_def (P : Measure Ω) (W : Fin n → Ω → Bool)
     (d₁ d₀ : ∀ i, Δ i) :
     netHT P W Yfull f d₁ d₀ = fun ω ↦ (1 / (n : ℝ)) * ∑ i : Fin n,
       (netObs W Yfull i ω * boolIndicator (netExpBool W f d₁) i ω / netProb₁ P W f d₁ i -
-        netObs W Yfull i ω * boolIndicator (netExpBool W f d₀) i ω / netProb₀ P W f d₀ i) := rfl
+        netObs W Yfull i ω * boolIndicator (netExpBool W f d₀) i ω / netProb₀ P W f d₀ i) := by
+  rfl
 @[simp, grind =] theorem netHT_apply (P : Measure Ω) (W : Fin n → Ω → Bool)
     (Yfull : Fin n → (Fin n → Bool) → ℝ) (f : (i : Fin n) → (Fin n → Bool) → Δ i)
     (d₁ d₀ : ∀ i, Δ i) (ω : Ω) :
     netHT P W Yfull f d₁ d₀ ω = (1 / (n : ℝ)) * ∑ i : Fin n,
       (netObs W Yfull i ω * boolIndicator (netExpBool W f d₁) i ω / netProb₁ P W f d₁ i -
-        netObs W Yfull i ω * boolIndicator (netExpBool W f d₀) i ω / netProb₀ P W f d₀ i) := rfl
+        netObs W Yfull i ω * boolIndicator (netExpBool W f d₀) i ω / netProb₀ P W f d₀ i) := by
+  rfl
 
 /-- Two-basis control variate estimator $\widehat{\tau}^{\mathrm{CV}}(\gamma_1, \gamma_0)$. -/
 noncomputable def netCV (P : Measure Ω) (W : Fin n → Ω → Bool)
@@ -187,14 +188,14 @@ theorem netCV_def (P : Measure Ω) (W : Fin n → Ω → Bool)
     netCV P W Yfull f d₁ d₀ a₁ a₀ γ = fun ω ↦ netHT P W Yfull f d₁ d₀ ω -
       γ 0 * (netBasisCV₁ W f d₁ a₁ ω - (1 / (n : ℝ)) * ∑ i : Fin n, a₁ i * netProb₁ P W f d₁ i) -
       γ 1 * (netBasisCV₀ W f d₀ a₀ ω -
-        (1 / (n : ℝ)) * ∑ i : Fin n, a₀ i * netProb₀ P W f d₀ i) := rfl
+        (1 / (n : ℝ)) * ∑ i : Fin n, a₀ i * netProb₀ P W f d₀ i) := by rfl
 @[simp, grind =] theorem netCV_apply (P : Measure Ω) (W : Fin n → Ω → Bool)
     (Yfull : Fin n → (Fin n → Bool) → ℝ) (f : (i : Fin n) → (Fin n → Bool) → Δ i)
     (d₁ d₀ : ∀ i, Δ i) (a₁ a₀ : Fin n → ℝ) (γ : Fin 2 → ℝ) (ω : Ω) :
     netCV P W Yfull f d₁ d₀ a₁ a₀ γ ω = netHT P W Yfull f d₁ d₀ ω -
       γ 0 * (netBasisCV₁ W f d₁ a₁ ω - (1 / (n : ℝ)) * ∑ i : Fin n, a₁ i * netProb₁ P W f d₁ i) -
       γ 1 * (netBasisCV₀ W f d₀ a₀ ω -
-        (1 / (n : ℝ)) * ∑ i : Fin n, a₀ i * netProb₀ P W f d₀ i) := rfl
+        (1 / (n : ℝ)) * ∑ i : Fin n, a₀ i * netProb₀ P W f d₀ i) := by rfl
 
 /-- Variance-minimizing coefficient vector
 $\gamma^* = (B^\top \Omega B)^+ B^\top \Omega \Pi^{-1} Y$. -/
@@ -210,7 +211,7 @@ theorem netOptGamma_def (P : Measure Ω) (W : Fin n → Ω → Bool)
     netOptGamma P W f d₁ d₀ Y₁ Y₀ a₁ a₀ =
       (psdPinv ((netBlockBasis a₁ a₀)ᵀ * netOmega P W f d₁ d₀ * netBlockBasis a₁ a₀)).mulVec
         (((netBlockBasis a₁ a₀)ᵀ * netOmega P W f d₁ d₀ *
-          (netPiMatrix P W f d₁ d₀)⁻¹).mulVec (netYVec Y₁ Y₀)) := rfl
+          (netPiMatrix P W f d₁ d₀)⁻¹).mulVec (netYVec Y₁ Y₀)) := by rfl
 
 /-- Pointwise linear representation of `netHT` in terms of `netD` under `HasExposureOutcomes`. -/
 theorem netHT_eq_sum_netD (P : Measure Ω) (W : Fin n → Ω → Bool)
@@ -221,6 +222,7 @@ theorem netHT_eq_sum_netD (P : Measure Ω) (W : Fin n → Ω → Bool)
       (1 / (n : ℝ)) * ∑ k : Fin (2 * n),
         (netYVec Y₁ Y₀ k / netPiMatrix P W f d₁ d₀ k k) * netD W f d₁ d₀ k ω := by
   rw [sum_fin_two_mul, netHT_apply]
+  rw [hasExposureOutcomes_iff] at hout
   simp only [netObs_mul_boolIndicator_netExpBool hout.1,
     netObs_mul_boolIndicator_netExpBool hout.2, netYVec_netFirstIdx, netPiMatrix_netFirstIdx,
     netD_netFirstIdx, netYVec_netSecondIdx, netPiMatrix_netSecondIdx, netD_netSecondIdx,
@@ -273,8 +275,9 @@ theorem memLp_two_netHT {P : Measure Ω} [IsProbabilityMeasure P] {W : Fin n →
   rw [netHT_apply, abs_mul]
   refine mul_le_mul_of_nonneg_left ((Finset.abs_sum_le_sum_abs _ _).trans
     (Finset.sum_le_sum fun i _ ↦ ?_)) (abs_nonneg _)
-  have hw_le : |netObs W Yfull i ω| ≤ ∑ w : Fin n → Bool, |Yfull i w| :=
-    Finset.single_le_sum (f := fun w ↦ |Yfull i w|) (fun _ _ ↦ abs_nonneg _)
+  have hw_le : |netObs W Yfull i ω| ≤ ∑ w : Fin n → Bool, |Yfull i w| := by
+    rw [netObs_apply]
+    exact Finset.single_le_sum (f := fun w ↦ |Yfull i w|) (fun _ _ ↦ abs_nonneg _)
       (Finset.mem_univ (fun j ↦ W j ω))
   have hb1 : |boolIndicator (netExpBool W f d₁) i ω| ≤ 1 :=
     abs_le.mpr ⟨by linarith [(boolIndicator_mem_Icc (netExpBool W f d₁) i ω).1],
@@ -579,6 +582,7 @@ theorem netYHatVec_eq_mul_netD (P : Measure Ω) (W : Fin n → Ω → Bool)
     (k : Fin (2 * n)) (ω : Ω) :
     netYHatVec P W Yfull f d₁ d₀ k ω =
       (netYVec Y₁ Y₀ k / netPiMatrix P W f d₁ d₀ k k) * netD W f d₁ d₀ k ω := by
+  rw [hasExposureOutcomes_iff] at hout
   rcases fin_two_mul_cases k with ⟨i, rfl⟩ | ⟨i, rfl⟩
   · simp only [netYHatVec, netYVec_netFirstIdx, netYHat₁,
       netObs_mul_boolIndicator_netExpBool hout.1, netPiMatrix_netFirstIdx, netD_netFirstIdx]; ring
@@ -684,8 +688,8 @@ theorem IsNetRegularBases.psdPinv_eq_inv {P : Measure Ω} {W : Fin n → Ω → 
     {a_bar lam_Omega : ℝ} (hreg : IsNetRegularBases P W f d₁ d₀ a₁ a₀ a_bar lam_Omega)
     (hn : 0 < n) :
     psdPinv ((netBlockBasis a₁ a₀)ᵀ * netOmega P W f d₁ d₀ * netBlockBasis a₁ a₀) =
-      ((netBlockBasis a₁ a₀)ᵀ * netOmega P W f d₁ d₀ * netBlockBasis a₁ a₀)⁻¹ :=
-  psdPinv_eq_inv_of_posDef (posDef_of_le_sortedEigenvalue_one
+      ((netBlockBasis a₁ a₀)ᵀ * netOmega P W f d₁ d₀ * netBlockBasis a₁ a₀)⁻¹ := by
+  exact psdPinv_eq_inv_of_posDef (posDef_of_le_sortedEigenvalue_one
     (isSymm_gram_netBlockBasis P W f d₁ d₀ a₁ a₀)
     (mul_pos hreg.lam_Omega_pos (Nat.cast_pos.mpr hn)) hreg.eig_ge)
 
@@ -858,6 +862,7 @@ private lemma netAsymptotic_single_step {P : Measure Ω} [IsProbabilityMeasure P
         have hkx := congrArg (fun A ↦ A x k) (isSymm_netOmega P W f d₁ d₀).eq
         simp only [Matrix.transpose_apply] at hkx; rw [hkx, mul_comm]
       rw [hsymm_eq]
+      dsimp only [Ωmat]; rw [netOmega_def]
       exact abs_mulVec_covMatrixOfRV_le hdes.dep (netD_mem_Icc W f d₁ d₀) hdes.card_le ha'_nn
         (hwX s) k
     have hmat_le : |(psdPinv H * (Bᵀ * Ωmat)) r k| ≤
@@ -1076,7 +1081,8 @@ def netOutcomeSecondMoment {n : ℕ} (μ₁ μ₀ σ₁_sq σ₀_sq σ₁₀ : �
     (μ₁ μ₀ σ₁_sq σ₀_sq σ₁₀ : ℝ) (i j : Fin n) :
     netOutcomeSecondMoment μ₁ μ₀ σ₁_sq σ₀_sq σ₁₀ (netFirstIdx i) (netFirstIdx j) =
       μ₁ ^ 2 + if i = j then σ₁_sq else 0 := by
-  rw [netOutcomeSecondMoment, dite_eq_left (netFirstIdx_lt i), dite_eq_left (netFirstIdx_lt j)]; rfl
+  rw [netOutcomeSecondMoment, dite_eq_left (netFirstIdx_lt i), dite_eq_left (netFirstIdx_lt j)]
+  simp only [val_netFirstIdx]
 
 @[simp, grind =] theorem netOutcomeSecondMoment_first_second {n : ℕ}
     (μ₁ μ₀ σ₁_sq σ₀_sq σ₁₀ : ℝ) (i j : Fin n) :
@@ -1122,7 +1128,7 @@ theorem netM_def {n : ℕ} (Ωmat PiMat : Matrix (Fin (2 * n)) (Fin (2 * n)) ℝ
     (μ₁ μ₀ σ₁_sq σ₀_sq σ₁₀ : ℝ) :
     netM Ωmat PiMat μ₁ μ₀ σ₁_sq σ₀_sq σ₁₀ =
       psdSqrt Ωmat * PiMat⁻¹ * netOutcomeSecondMoment μ₁ μ₀ σ₁_sq σ₀_sq σ₁₀ *
-        PiMat⁻¹ * psdSqrt Ωmat := rfl
+        PiMat⁻¹ * psdSqrt Ωmat := by rfl
 
 /-- Generalized Ky Fan trace objective $\mathrm{Tr}\big((B^\top \Omega B)^+
 (B^\top \Omega^{1/2} M \Omega^{1/2} B)\big)$ for expected variance reduction. -/
@@ -1133,6 +1139,6 @@ noncomputable def netTraceObj {N p : ℕ} (Ωmat M : Matrix (Fin N) (Fin N) ℝ)
 theorem netTraceObj_def {N p : ℕ} (Ωmat M : Matrix (Fin N) (Fin N) ℝ)
     (B : Matrix (Fin N) (Fin p) ℝ) :
     netTraceObj Ωmat M B =
-      (psdPinv (Bᵀ * Ωmat * B) * (Bᵀ * psdSqrt Ωmat * M * psdSqrt Ωmat * B)).trace := rfl
+      (psdPinv (Bᵀ * Ωmat * B) * (Bᵀ * psdSqrt Ωmat * M * psdSqrt Ωmat * B)).trace := by rfl
 
 end Papers.arxiv_2608_15333

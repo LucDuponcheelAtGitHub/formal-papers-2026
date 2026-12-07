@@ -875,20 +875,19 @@ def supersolScaledLipConst (b p C d_margin M : ℝ) : ℝ :=
 $-\lambda_N(D^2 u) + |Du|^p \ge -C$. -/
 def supersolLipConst (p C d_margin M : ℝ) : ℝ := supersolScaledLipConst 1 p C d_margin M
 
-/-- Positivity of `supersolScaledLipConst`. -/
-theorem supersolScaledLipConst_pos (b p C d_margin M : ℝ) :
+/-- Positivity of `supersolScaledLipConst` for $d_{\mathrm{margin}} > 0$. -/
+theorem supersolScaledLipConst_pos (b p C : ℝ) {d_margin : ℝ} (hd : 0 < d_margin) (M : ℝ) :
     0 < supersolScaledLipConst b p C d_margin M := by
   dsimp [supersolScaledLipConst]
   have hB : 0 < max 1 b := one_pos.trans_le (le_max_left _ _)
-  by_cases h0 : supersolBarrierRadius b p C d_margin M = 0
-  · exact (by rw [h0]; simp : (0 : ℝ) < 2 * max M 0 / supersolBarrierRadius b p C d_margin M + 1)
-      |>.trans_le (le_max_left _ _)
-  · exact (by have := sq_pos_of_ne_zero h0; positivity :
-      0 < (2 * max 1 b * supersolBarrierRadius b p C d_margin M ^ 2)⁻¹).trans_le (le_max_right _ _)
+  have hδ : 0 < supersolBarrierRadius b p C d_margin M := supersolBarrierRadius_pos hd b p C M
+  exact (by positivity :
+    0 < (2 * max 1 b * supersolBarrierRadius b p C d_margin M ^ 2)⁻¹).trans_le (le_max_right _ _)
 
-/-- Positivity of `supersolLipConst`. -/
-theorem supersolLipConst_pos (p C d_margin M : ℝ) : 0 < supersolLipConst p C d_margin M :=
-  supersolScaledLipConst_pos 1 p C d_margin M
+/-- Positivity of `supersolLipConst` for $d_{\mathrm{margin}} > 0$. -/
+theorem supersolLipConst_pos (p C : ℝ) {d_margin : ℝ} (hd : 0 < d_margin) (M : ℝ) :
+    0 < supersolLipConst p C d_margin M :=
+  supersolScaledLipConst_pos 1 p C hd M
 
 private lemma log_barrier_derivs {B δ r : ℝ} (hB : 0 < B) (hδ : 0 < δ) (hr : 0 < r) :
     ContDiffAt ℝ 2 (fun t : ℝ ↦ -(2 * B)⁻¹ * Real.log (1 + δ⁻¹ ^ 2 * t)) r ∧
@@ -1063,7 +1062,7 @@ theorem supersolution_lambdaN_scaled_locallyLipschitz {N : ℕ} (hN : 0 < N) (b 
   intro x hx y hy
   simpa only [Real.rpow_one, show -u x - -u y = -(u x - u y) by ring, abs_neg] using
     abs_sub_le_of_local_rpow (u := fun z ↦ -u z) hδ_pos zero_le_one
-      (supersolScaledLipConst_pos b p C d_margin M).le hLM
+      (supersolScaledLipConst_pos b p C hd M).le hLM
       (fun z hz ↦ by rw [abs_neg]; exact (hbound z (hω_sub hz)).trans (le_max_left M 0))
       (fun y hy z hz ↦ by simpa [Real.rpow_one, sub_neg_eq_add, add_comm] using hstep y hy z hz)
       x hx y hy

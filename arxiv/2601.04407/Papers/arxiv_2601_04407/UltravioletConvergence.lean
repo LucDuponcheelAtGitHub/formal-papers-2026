@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Mustafa Bakr, Robin Wopalenski, "Exact
    Multimode Quantization of Superconducting Circuits via Boundary Admittance and Continued
-   Fractions", arXiv:2601.04407 (v1), https://arxiv.org/abs/2601.04407. Original paper copyright
+   Fractions", arXiv:2601.04407 (v3), https://arxiv.org/abs/2601.04407. Original paper copyright
    (c) 2026 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -26,7 +26,7 @@ import Papers.arxiv_2601_04407.CosineFock
 /-!
 # Ultraviolet Convergence, Foster Modal Sum Rules, and General Herglotz Bounds
 
-Formalizes Sections 7.1–7.6 and Theorem 7.4 of `arXiv:2601.04407v1`:
+Formalizes Sections 7.1–7.6 and Theorem 7.4 of `arXiv:2601.04407v3`:
 - Standing UV assumptions (Assumptions 7.1–7.3: `\label{assumption:uv_capacitance}`).
 - Foster-synthesized capacitance and inverse-inductance matrices,
   positive definiteness, explicit column-zero inverse, GEP mode equations
@@ -56,7 +56,7 @@ in `Papers.arxiv_2601_04407.Errata`.
 
 ## Formalization Notes
 
-In `arXiv:2601.04407v1`:
+In `arXiv:2601.04407v3`:
 1. `\label{eq:bc_final_form}` prints denominator `ω_n^2 - ω_k^2`; the sign matching
    `\label{eq:phi_k_solution}` and `i * ω_n * Y(i * ω_n) + 1 / L_J = 0` is `ω_k^2 - ω_n^2`.
 2. `\label{eq:sharp_bound}` omits the parallel branch inductances `∑ L_k⁻¹`, and

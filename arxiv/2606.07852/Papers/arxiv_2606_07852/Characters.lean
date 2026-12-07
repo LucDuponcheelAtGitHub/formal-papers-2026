@@ -18,7 +18,7 @@ public import Papers.arxiv_2606_07852.Subspaces
 # Dual Characters, Annihilators, and Character Identities
 
 This module formalizes the dual-group and character identities from Section 2.2 (including
-Lemma 2.7) of arXiv:2606.07852v1 for local linear codes `C : TauCeti.LinearCode (ZMod q) I` over a
+Lemma 2.7) of arXiv:2606.07852v2 for local linear codes `C : TauCeti.LinearCode (ZMod q) I` over a
 prime field `ZMod q`:
 
 1. Dual character group `dualChars C`, unit-circle values (`addChar_norm_eq_one`,

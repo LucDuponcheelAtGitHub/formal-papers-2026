@@ -1,5 +1,7 @@
 # Bertrand Legendre Curves in the Unit Tangent Bundle over Euclidean Plane
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of **Nozomi Nakatsuyama and Masatomo Takahashi**, *"Bertrand Legendre curves in the unit tangent bundle over Euclidean plane"*, `arXiv:2604.07905v1`.
 
 ## Formalization Notes

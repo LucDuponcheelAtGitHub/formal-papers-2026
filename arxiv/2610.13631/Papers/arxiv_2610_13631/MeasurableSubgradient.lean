@@ -41,10 +41,8 @@ dual-multiplier state extraction `dpClientPrefixState` used in
 
 ## Source correspondence
 
-- `main.tex`, Section 5 (`\label{sec:privacy}`, lines 384–513),
-  and Appendices A.2 (`\label{app:proof_lem_sens_M}`, `lem:sensitivity_Mg`, lines 927–1013),
-  A.3 (`\label{app:proof_lem_sens_lambda}`, `lem:sensitivity_lambda`, lines 1015–1088), and
-  A.6 (`\label{app:proof_comp_theorem}`, `thm:composition`, lines 2084–2601).
+- `main.tex`, Section 5 (lines 384–513), and Appendices A.2 (Lemma 1, lines 927–1013),
+  A.3 (Lemma 2, lines 1015–1088), and A.6 (Theorem 2, lines 2084–2601).
 
 ## Formalization Notes
 
@@ -72,17 +70,17 @@ section SensitivitiesAndParameters
 @[expose] noncomputable def clientSensitivityLam (κ ν_g : ℝ) (N_g : ℕ) : ℝ := κ * ν_g / N_g
 
 /-- Calibrated Gaussian standard deviation `σ_{M, g}` for the local model update
-(Section 5, equation (444)). -/
+(Section 5, Theorem 1, `main.tex:443–448`). -/
 @[expose] noncomputable def sigmaM (L : ℝ) (N_g : ℕ) (ρ η_g ε_M δ_M : ℝ) : ℝ :=
   clientSensitivityM L N_g ρ η_g * Real.sqrt (2 * Real.log (1.25 / δ_M)) / ε_M
 
 /-- Calibrated Gaussian standard deviation `σ_{λ, g}` for the local DRO variable
-(Section 5, equation (451)). -/
+(Section 5, Theorem 1, `main.tex:450–454`). -/
 @[expose] noncomputable def sigmaLam (κ ν_g : ℝ) (N_g : ℕ) (ε_lam δ_lam : ℝ) : ℝ :=
   clientSensitivityLam κ ν_g N_g * Real.sqrt (2 * Real.log (1.25 / δ_lam)) / ε_lam
 
 /-- Composed $T$-round privacy budget `ε̄` from the moments accountant
-(Section 5, Theorem 2, equation (504)). -/
+(Section 5, Theorem 2, `main.tex:495–504`). -/
 @[expose] noncomputable def composedPrivacyEps (T : ℕ) (ε_M ε_lam δ δ_bar : ℝ) : ℝ :=
   T * (ε_M ^ 2 + ε_lam ^ 2) / (4 * Real.log (1.25 / δ)) +
     Real.sqrt (T * (ε_M ^ 2 + ε_lam ^ 2) * Real.log (1 / δ_bar) / Real.log (1.25 / δ))

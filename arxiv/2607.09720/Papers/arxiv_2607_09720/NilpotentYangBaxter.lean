@@ -12,6 +12,7 @@ module
 
 public import PaperLib.NumericalAnalysis.SaddlePoint.BlockMatrix
 public import Mathlib.LinearAlgebra.Matrix.Rank
+public import Papers.arxiv_2607_09720.Preliminaries
 public import Papers.arxiv_2607_09720.NilpotentSylvester
 import Mathlib.LinearAlgebra.Basis.Prod
 import Mathlib.LinearAlgebra.Basis.VectorSpace
@@ -61,24 +62,25 @@ square root of `J₂(0)`, and the `3 × 3` commutator-filtered example.
 * `Djordjevic_Dincic_Djuric-Manuscript.tex`:
   - Section 3.1 canonical 3-block form (L675–691): `nilpStdA`, `sq_eq_zero_iff_range_le_ker`,
     `exists_nilpStdA_decomp`.
-  - Theorem `\label{inhomYBMEsol}` (`\eqref{cond1}`–`\eqref{cond3}`, L697–867):
+  - Theorem 3.3 (Eqs. (37)–(39), L697–867):
     `inhomR₁`, `inhomR₂`, `inhomR₃`, `nilpM`, `mem_inhomYbmeSolSet_nilpStdA_iff`,
     `inhomYBMEsol_isInnerInverse_iff`, `inhomYBMEsol_consistent_iff`,
     `inhomYBMEsol_consistent_conj_iff`, `inhomYBMEsol_params_iff`,
     `inhomYBMEsol_params_exists_iff`, `inhomYBMEsol_conj_params_iff`.
   - Remark on matrix square roots (L869–874): `not_exists_sq_eq_superdiagonalShift_two`.
-  - Theorem `\label{YBME_nil_2}` and Corollary (L878–930): `ybme_nil_2_consistent`,
+  - Theorem 3.4 and Corollary (L878–930): `ybme_nil_2_consistent`,
     `mem_ybmeSolSet_nilpStdA_iff`, `ybme_nil_2_isInnerInverse_iff`, `ybme_nil_2_iff`,
     `ybme_nil_2_conj_iff`, `ybme_nil_2_zero_branch`, `ybme_nil_2_conj_zero_branch`,
     `ybme_nil_2_union_iff`, `ybme_nil_2_conj_union_iff`.
-  - Example `\label{EX1}` (L932–1010): `ex1_ybme_prod_eq`, `ex1_ybme_eq_iff`, `ex1X₁_1`..`ex1X₁_4`,
-    `ex1Y₁_1`..`ex1Y₁_4`, `ex1_commutatorSolSet_iff`, `ex1_commutatorSolSet_eq_families_iff`.
+  - Example 3.2 (L932–1010): `ex1_ybme_prod_eq`, `ex1_ybme_eq_iff`, `ex1X₁_1`, `ex1X₁_2`,
+    `ex1X₁Family3`, `ex1X₁Family4`, `ex1Y₁_1`, `ex1Y₁_2`, `ex1Y₁Family3`, `ex1Y₁Family4`,
+    `ex1_commutatorSolSet_iff`, `ex1_commutatorSolSet_eq_families_iff`.
 
 ## Formalization notes
 
-* Theorem `\label{inhomYBMEsol}` (L728) omits minus signs on `B₁₁` and `B₁₃` in `R₁(X₂₁)`;
+* Theorem 3.3 (L728) omits minus signs on `B₁₁` and `B₁₃` in `R₁(X₂₁)`;
   `inhomR₁` repairs this to `blockRow3 (-B₁₁) (X₂₁ - B₁₂) (-B₁₃)`.
-* Theorem `\label{YBME_nil_2}` (L905–920) omits `[0, X₂₁, 0] = [0, X₂₁, 0] * M' * M` when
+* Theorem 3.4 (L905–920) omits `[0, X₂₁, 0] = [0, X₂₁, 0] * M' * M` when
   `X₂₁ ≠ 0`, and Corollary (L922–930) displays only `X₂₁ = 0`; `ybme_nil_2_iff`,
   `ybme_nil_2_zero_branch`, and `ybme_nil_2_union_iff` capture the complete repaired theory.
 -/
@@ -810,18 +812,18 @@ theorem ex1_ybme_eq_iff {X₁ Y₁ : Matrix (Fin 3) (Fin 3) ℂ}
 @[expose] def ex1Y₁_2 (y₁₂ y₁₃ : ℂ) : Matrix (Fin 3) (Fin 3) ℂ := !![0, y₁₂, y₁₃; 0, 0, 0; 0, 0, 0]
 
 /-- Third solution family `X₁(3)` for `ex1A₁`. -/
-@[expose] def ex1X₁_3 (y₁₂ x₁₂ x₁₃ x₃₂ x₃₃ : ℂ) : Matrix (Fin 3) (Fin 3) ℂ :=
+@[expose] def ex1X₁Family3 (y₁₂ x₁₂ x₁₃ x₃₂ x₃₃ : ℂ) : Matrix (Fin 3) (Fin 3) ℂ :=
   !![0, x₁₂, x₁₃; 0, y₁₂, 0; 0, x₃₂, x₃₃]
 
-/-- Commutator family `Y₁(3)` paired with `ex1X₁_3`. -/
-@[expose] def ex1Y₁_3 (y₁₂ : ℂ) : Matrix (Fin 3) (Fin 3) ℂ := !![0, y₁₂, 0; 0, 0, 0; 0, 0, 0]
+/-- Commutator family `Y₁(3)` paired with `ex1X₁Family3`. -/
+@[expose] def ex1Y₁Family3 (y₁₂ : ℂ) : Matrix (Fin 3) (Fin 3) ℂ := !![0, y₁₂, 0; 0, 0, 0; 0, 0, 0]
 
 /-- Fourth solution family `X₁(4)` for `ex1A₁`. -/
-@[expose] def ex1X₁_4 (y₁₂ x₁₂ x₁₃ x₃₂ x₃₃ : ℂ) : Matrix (Fin 3) (Fin 3) ℂ :=
+@[expose] def ex1X₁Family4 (y₁₂ x₁₂ x₁₃ x₃₂ x₃₃ : ℂ) : Matrix (Fin 3) (Fin 3) ℂ :=
   !![-y₁₂, x₁₂, x₁₃; 0, 0, 0; 0, x₃₂, x₃₃]
 
-/-- Commutator family `Y₁(4)` paired with `ex1X₁_4`. -/
-@[expose] def ex1Y₁_4 (y₁₂ : ℂ) : Matrix (Fin 3) (Fin 3) ℂ := !![0, y₁₂, 0; 0, 0, 0; 0, 0, 0]
+/-- Commutator family `Y₁(4)` paired with `ex1X₁Family4`. -/
+@[expose] def ex1Y₁Family4 (y₁₂ : ℂ) : Matrix (Fin 3) (Fin 3) ℂ := !![0, y₁₂, 0; 0, 0, 0; 0, 0, 0]
 
 /-- Every matrix in `ex1X₁_1` belongs to `commutatorSolSet ex1A₁ (ex1Y₁_1 ...)`. -/
 theorem ex1X₁_1_mem_commutatorSolSet (y₁₂ y₃₂ x₁₂ x₁₃ x₃₂ x₃₃ : ℂ) :
@@ -839,18 +841,18 @@ theorem ex1X₁_2_mem_commutatorSolSet (y₁₂ y₁₃ x₁₂ x₁₃ x₃₂ 
     rw [ex1_sylvester_iff]; simp [ex1X₁_2, ex1Y₁_2]
   exact ⟨(ex1_ybme_eq_iff hSyl).mpr (by simp [ex1X₁_2, ex1Y₁_2]), hSyl⟩
 
-/-- Every matrix in `ex1X₁_3` belongs to `commutatorSolSet ex1A₁ (ex1Y₁_3 ...)`. -/
+/-- Every matrix in `ex1X₁Family3` belongs to `commutatorSolSet ex1A₁ (ex1Y₁Family3 ...)`. -/
 theorem ex1X₁_3_mem_commutatorSolSet (y₁₂ x₁₂ x₁₃ x₃₂ x₃₃ : ℂ) :
-    ex1X₁_3 y₁₂ x₁₂ x₁₃ x₃₂ x₃₃ ∈ commutatorSolSet ex1A₁ (ex1Y₁_3 y₁₂) :=
+    ex1X₁Family3 y₁₂ x₁₂ x₁₃ x₃₂ x₃₃ ∈ commutatorSolSet ex1A₁ (ex1Y₁Family3 y₁₂) :=
   ex1X₁_2_mem_commutatorSolSet y₁₂ 0 x₁₂ x₁₃ x₃₂ x₃₃
 
-/-- Every matrix in `ex1X₁_4` belongs to `commutatorSolSet ex1A₁ (ex1Y₁_4 ...)`. -/
+/-- Every matrix in `ex1X₁Family4` belongs to `commutatorSolSet ex1A₁ (ex1Y₁Family4 ...)`. -/
 theorem ex1X₁_4_mem_commutatorSolSet (y₁₂ x₁₂ x₁₃ x₃₂ x₃₃ : ℂ) :
-    ex1X₁_4 y₁₂ x₁₂ x₁₃ x₃₂ x₃₃ ∈ commutatorSolSet ex1A₁ (ex1Y₁_4 y₁₂) := by
-  have hSyl : ex1A₁ * ex1X₁_4 y₁₂ x₁₂ x₁₃ x₃₂ x₃₃ -
-      ex1X₁_4 y₁₂ x₁₂ x₁₃ x₃₂ x₃₃ * ex1A₁ = ex1Y₁_4 y₁₂ := by
-    rw [ex1_sylvester_iff]; simp [ex1X₁_4, ex1Y₁_4]
-  exact ⟨(ex1_ybme_eq_iff hSyl).mpr (by simp [ex1X₁_4, ex1Y₁_4]), hSyl⟩
+    ex1X₁Family4 y₁₂ x₁₂ x₁₃ x₃₂ x₃₃ ∈ commutatorSolSet ex1A₁ (ex1Y₁Family4 y₁₂) := by
+  have hSyl : ex1A₁ * ex1X₁Family4 y₁₂ x₁₂ x₁₃ x₃₂ x₃₃ -
+      ex1X₁Family4 y₁₂ x₁₂ x₁₃ x₃₂ x₃₃ * ex1A₁ = ex1Y₁Family4 y₁₂ := by
+    rw [ex1_sylvester_iff]; simp [ex1X₁Family4, ex1Y₁Family4]
+  exact ⟨(ex1_ybme_eq_iff hSyl).mpr (by simp [ex1X₁Family4, ex1Y₁Family4]), hSyl⟩
 
 /-- Entrywise exhaustive characterization of `X₁ ∈ commutatorSolSet ex1A₁ Y₁` into the two branches
 `(Y₁ 0 0 = 0, Y₁ 0 2 = 0, X₁ 0 0 = -Y₁ 0 1)` and `(Y₁ 0 0 = 0, Y₁ 2 1 = 0, X₁ 0 0 = 0)`. -/

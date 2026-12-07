@@ -3,8 +3,8 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Richard De la cruz, Rakib Mondal, Wladimir
    Neves, "Wave interactions and stability of Riemann solutions for a nonautonomous
-   Chromatography-type system of Langmuir isotherm", arXiv:2607.29029,
-   https://arxiv.org/abs/2607.29029. Original paper copyright (c) 2026 the author(s), licensed
+   Chromatography-type system of Langmuir isotherm", arXiv:2607.29029v1,
+   https://arxiv.org/abs/2607.29029v1. Original paper copyright (c) 2026 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
    statements and proofs translated and formalized in Lean 4; no endorsement by the original
@@ -49,16 +49,16 @@ and dominated-convergence stability engines as $\epsilon \to 0^+$ under standard
 ## Source correspondence
 
 * Spacetime half-planes, split-delta spaces $\mathcal{C}_\Gamma$, $\mathcal{M}_\Gamma$, $m(D)$, and
-  two-sided curve splitting: `\label{sec:prelim}` (`main.tex`, lines 240–254).
+  two-sided curve splitting: Section 2 (`main.tex`, lines 240–254).
 * Distributional pairing and Radon-measure / $L^1_{\mathrm{loc}}$ stability as $\epsilon \to 0$:
-  `\label{main_thm}`, `\label{weak_form}` (`main.tex`, lines 281–287, 814–820).
+  Theorem 3.1, Eqs. (30a)–(30b) (`main.tex`, lines 281–287, 814–820).
 
 ## Formalization Notes
 
 None.
 -/
 
-@[expose] public section
+public section
 
 noncomputable section
 
@@ -147,7 +147,7 @@ theorem exists_box_of_hasCompactSupport_closedUpperHalfPlane {g : ClosedUpperHal
 /-- A spacetime function $u : \mathbb{R} \to \mathbb{R} \to \mathbb{R}$ is locally bounded on the
 closed upper half-plane if $(x, t) \mapsto u(x, t)$ is Borel measurable and bounded on every
 compact box $[-R, R] \times [0, T]$. -/
-def IsLocallyBoundedOnHalfPlane (u : ℝ → ℝ → ℝ) : Prop :=
+@[expose] def IsLocallyBoundedOnHalfPlane (u : ℝ → ℝ → ℝ) : Prop :=
   Measurable (uncurry u) ∧ ∀ R T : ℝ, 0 ≤ R → 0 ≤ T →
     ∃ M : ℝ, 0 ≤ M ∧ ∀ x ∈ Icc (-R) R, ∀ t ∈ Icc 0 T, |u x t| ≤ M
 
@@ -371,7 +371,7 @@ theorem borelIntegral_radonOfSpacetimeFun (u : ℝ → ℝ → ℝ) (hu : IsLoca
 
 /-- Local boundedness condition for a weighted curve Dirac measure supported on
 $\{(\gamma(t), t) : t \in I\} \subseteq \overline{\mathbb{R}_+^2}$. -/
-def IsLocallyBoundedCurveWeight (I : Set ℝ) (γ α : ℝ → ℝ) : Prop :=
+@[expose] def IsLocallyBoundedCurveWeight (I : Set ℝ) (γ α : ℝ → ℝ) : Prop :=
   MeasurableSet I ∧ I ⊆ Ici 0 ∧ Measurable γ ∧ Measurable α ∧
     ∀ T : ℝ, 0 ≤ T → ∃ M : ℝ, 0 ≤ M ∧ ∀ t ∈ I ∩ Icc 0 T, |α t| ≤ M
 
@@ -557,7 +557,7 @@ abbrev SplitMeasureSpace {n : ℕ} (Ω : Fin n → Set (ℝ × ℝ)) : Type :=
   ∀ i : Fin n, LocallyFiniteRadonMeasure (ClosedSubregion (closure (Ω i)))
 
 /-- Product $G \cdot D \in \mathcal{M}_{\mathrm{loc}}(X)$ of $G \in \mathcal{C}_b(X)$ with $D$. -/
-def mulBoundedContinuous {X : Type*} [TopologicalSpace X] (G : X →ᵇ ℝ)
+@[expose] def mulBoundedContinuous {X : Type*} [TopologicalSpace X] (G : X →ᵇ ℝ)
     (D : LocallyFiniteRadonMeasure X) : LocallyFiniteRadonMeasure X where
   toLinearMap :=
     { toFun := fun f ↦ D (G.toContinuousMap • f)
@@ -591,7 +591,7 @@ def mulBoundedContinuous {X : Type*} [TopologicalSpace X] (G : X →ᵇ ℝ)
     mulBoundedContinuous G D f = D (G.toContinuousMap • f) := rfl
 
 /-- Componentwise product $G \cdot D = (G_1 D_1, \dots, G_n D_n)$. -/
-def splitMul {n : ℕ} {Ω : Fin n → Set (ℝ × ℝ)} (G : SplitContinuousSpace Ω)
+@[expose] def splitMul {n : ℕ} {Ω : Fin n → Set (ℝ × ℝ)} (G : SplitContinuousSpace Ω)
     (D : SplitMeasureSpace Ω) : SplitMeasureSpace Ω := fun i ↦ mulBoundedContinuous (G i) (D i)
 @[simp] theorem splitMul_apply {n : ℕ} {Ω : Fin n → Set (ℝ × ℝ)} (G : SplitContinuousSpace Ω)
     (D : SplitMeasureSpace Ω) (i : Fin n) (f : C_c(ClosedSubregion (closure (Ω i)), ℝ)) :
@@ -599,7 +599,7 @@ def splitMul {n : ℕ} {Ω : Fin n → Set (ℝ × ℝ)} (G : SplitContinuousSpa
 
 /-- Proper inclusion map from a closed subregion $S \subseteq \overline{\mathbb{R}_+^2}$ into
 $\overline{\mathbb{R}_+^2}$ as a cocompact continuous map. -/
-def closedSubregionInclusion {S : Set (ℝ × ℝ)} (hS_closed : IsClosed S)
+@[expose] def closedSubregionInclusion {S : Set (ℝ × ℝ)} (hS_closed : IsClosed S)
     (hS_sub : S ⊆ {p : ℝ × ℝ | 0 ≤ p.2}) :
     CocompactMap (ClosedSubregion S) ClosedUpperHalfPlane where
   toFun q := ⟨q.1, hS_sub q.2⟩
@@ -652,11 +652,11 @@ def splitSum {n : ℕ} {Ω : Fin n → Set (ℝ × ℝ)} (hΩ : ∀ i, Ω i ⊆ 
 /-! #### Two-Sided Curve Splitting Across $x = \Upsilon(t)$ -/
 
 /-- Left open subregion $\Omega_1 = \{(x, t) \in \mathbb{R}_+^2 : x < \Upsilon(t)\}$. -/
-def curveLeftSubregion (Υ : ℝ → ℝ) : Set (ℝ × ℝ) := {p : ℝ × ℝ | 0 < p.2 ∧ p.1 < Υ p.2}
+@[expose] def curveLeftSubregion (Υ : ℝ → ℝ) : Set (ℝ × ℝ) := {p : ℝ × ℝ | 0 < p.2 ∧ p.1 < Υ p.2}
 /-- Right open subregion $\Omega_2 = \{(x, t) \in \mathbb{R}_+^2 : \Upsilon(t) < x\}$. -/
-def curveRightSubregion (Υ : ℝ → ℝ) : Set (ℝ × ℝ) := {p : ℝ × ℝ | 0 < p.2 ∧ Υ p.2 < p.1}
+@[expose] def curveRightSubregion (Υ : ℝ → ℝ) : Set (ℝ × ℝ) := {p : ℝ × ℝ | 0 < p.2 ∧ Υ p.2 < p.1}
 /-- Explicit 2-element partition family for a curve $x = \Upsilon(t)$. -/
-def curvePartition (Υ : ℝ → ℝ) : Fin 2 → Set (ℝ × ℝ)
+@[expose] def curvePartition (Υ : ℝ → ℝ) : Fin 2 → Set (ℝ × ℝ)
   | 0 => curveLeftSubregion Υ
   | 1 => curveRightSubregion Υ
 @[simp] theorem curvePartition_zero (Υ : ℝ → ℝ) : curvePartition Υ 0 = curveLeftSubregion Υ := rfl

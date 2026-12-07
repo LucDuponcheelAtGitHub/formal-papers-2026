@@ -1,5 +1,7 @@
 # Good Integers: $(T,k)$-Subclasses and Applications to Galois Duality in Coding Theory
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of Somphong Jitman and Panthakan Boonsuriyatham, *"Good Integers: $(T,k)$-Subclasses and Applications to Galois Duality in Coding Theory"* (`arXiv:2605.27933v1`).
 
 ## Formalization Notes

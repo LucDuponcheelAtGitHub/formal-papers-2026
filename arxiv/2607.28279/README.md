@@ -1,12 +1,14 @@
 # On Sirakov's Equal-Frequency Uniqueness Conjecture (`arXiv:2607.28279`)
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of the preprint *"On Sirakov's equal-frequency uniqueness conjecture"* by Hong-Ge Chen, Yong Liu, Juncheng Wei, and Wen Yang (`arXiv:2607.28279`). All declarations reside in `namespace Papers.arxiv_2607_28279` and are exported via `Papers/arxiv-2607.28279.lean`.
 
 ## Formalization Notes
 
 - **Title**: *On Sirakov's equal-frequency uniqueness conjecture*
 - **Author(s)**: Hong-Ge Chen, Yong Liu, Juncheng Wei, Wen Yang
-- **Source**: https://arxiv.org/abs/2607.28279 (`arXiv:2607.28279`)
+- **Source**: https://arxiv.org/abs/2607.28279 (`arXiv:2607.28279v1`)
 
 None.
 

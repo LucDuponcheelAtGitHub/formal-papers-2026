@@ -18,7 +18,7 @@ public import Papers.arxiv_2603_07439.Defs
 
 This module formalizes the counterexample families and path-obstruction theorems showing that the
 subgraphs of the realization graph $\mathcal{G}(d)$ induced by bipartite graphs and by
-non-bipartite graphs are disconnected in general (`arXiv:2603.07439v1`), under standard Lean
+non-bipartite graphs are disconnected in general (`arXiv:2603.07439v3`), under standard Lean
 axioms.
 
 ## Main declarations
@@ -48,7 +48,7 @@ axioms.
 
 ## Source correspondence
 
-Corresponds to the compiled TeX source of `arXiv:2603.07439v1`:
+Corresponds to the compiled TeX source of `arXiv:2603.07439v3`:
 - Section 7 (`\label{sec_bipartite_nonbip}`, L787–1113):
   - Bipartite family $B_n, B'_n$ ($n \ge 3$, L846–856) and Figure 1 (`\label{contrabipartitos}`,
     L1003–1054, case $n = 3$).

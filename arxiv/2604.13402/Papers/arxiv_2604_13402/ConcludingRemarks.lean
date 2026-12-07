@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Zixuan Xu, "Affine Subspace Statistics in
-   the Hypercube", arXiv:2604.13402 (v2), https://arxiv.org/abs/2604.13402v2. Original paper
+   the Hypercube", arXiv:2604.13402 (v1), https://arxiv.org/abs/2604.13402v1. Original paper
    copyright (c) 2026 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -29,7 +29,7 @@ import Mathlib.Tactic.Ring
 # Concluding Remarks: Open Conjectures, Separating Examples, and Joint Non-Vacuity
 
 This module formalizes the concluding remarks from Zixuan Xu's
-*Affine Subspace Statistics in the Hypercube* (`arXiv:2604.13402v2`), together with joint
+*Affine Subspace Statistics in the Hypercube* (`arXiv:2604.13402v1`), together with joint
 non-vacuity checks across all main theorems of the paper. All results are proved under the
 standard Lean axioms.
 
@@ -58,7 +58,7 @@ standard Lean axioms.
 
 ## Source correspondence
 
-- Zixuan Xu, *Affine Subspace Statistics in the Hypercube*, `arXiv:2604.13402v2`:
+- Zixuan Xu, *Affine Subspace Statistics in the Hypercube*, `arXiv:2604.13402v1`:
   - Section 5.1: open conjectures for
     even $s$ and $s = 1$, and unconditional bounds on $\lambda^*(d, 1)$.
   - Section 5.2: separating constructions comparing $\lambda^*(d, s)$ and $\lambda(d, s)$ via

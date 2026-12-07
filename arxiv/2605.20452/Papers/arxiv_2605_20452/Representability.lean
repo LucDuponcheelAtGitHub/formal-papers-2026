@@ -34,7 +34,7 @@ $\mathsf{HA}^\omega$, and $\mathsf{NA}^\omega$ (Smith Theorems 40.1 and 43.4, ci
 ## Main declarations
 
 - `Papers.arxiv_2605_20452.haltingFormulaHA`, `Papers.arxiv_2605_20452.haltingFormulaNA`,
-  `Papers.arxiv_2605_20452.haltingFormulaNA_wellTyped`,
+  `Papers.arxiv_2605_20452.haltingFormulaNAWellTyped`,
   `Papers.arxiv_2605_20452.primrec_haltingFormulaHA`,
   `Papers.arxiv_2605_20452.primrec_haltingFormulaNA`,
   `Papers.arxiv_2605_20452.primrec_haltingFormulaNA_wellTyped`, `haltingFormulaNA_bwt`,
@@ -62,7 +62,7 @@ $\mathsf{HA}^\omega$, and $\mathsf{NA}^\omega$ (Smith Theorems 40.1 and 43.4, ci
 
 ## Source correspondence
 
-- `ATrans.tex` (`arXiv:2605.20452v1`, Section 3.1, Proposition 3.3,
+- `ATrans.tex` (`arXiv:2605.20452v3`, Section 3.1, Proposition 3.3,
   lines 697--704; Section 3.2, Proposition 3.7, lines 891--900).
 
 ## Formalization Notes
@@ -537,23 +537,23 @@ theorem primrec_wellTypedClosedHAForm_mk {α : Type*} [Primcodable α] {f : α �
   Primrec.encode_iff.1 ((Primrec.encode.comp hf).of_eq fun _ ↦ rfl)
 
 /-- Closed well-typed $\mathsf{NA}^\omega$ diagonal halting sentence `haltingFormulaNA e`. -/
-noncomputable def haltingFormulaNA_wellTyped (e : ℕ) : WellTypedClosedNAForm :=
+noncomputable def haltingFormulaNAWellTyped (e : ℕ) : WellTypedClosedNAForm :=
   ⟨(haltingFormulaNA e).1, (haltingFormulaNA e).2.1, (haltingFormulaNA e).2.2,
     haltingFormulaNA_wt e, haltingFormulaNA_bwt e⟩
 
-/-- The well-typed diagonal halting family `haltingFormulaNA_wellTyped` is primitive recursive. -/
-theorem primrec_haltingFormulaNA_wellTyped : Primrec haltingFormulaNA_wellTyped :=
+/-- The well-typed diagonal halting family `haltingFormulaNAWellTyped` is primitive recursive. -/
+theorem primrec_haltingFormulaNA_wellTyped : Primrec haltingFormulaNAWellTyped :=
   primrec_wellTypedClosedNAForm_mk (primrec_closedNAForm_val.comp primrec_haltingFormulaNA)
-    fun e ↦ (haltingFormulaNA_wellTyped e).2
+    fun e ↦ (haltingFormulaNAWellTyped e).2
 
 /-- Closed well-typed $\mathsf{HA}^\omega$/$\mathsf{PA}^\omega$ diagonal halting sentence. -/
-noncomputable def haltingFormulaHA_wellTyped (e : ℕ) : WellTypedClosedHAForm :=
+noncomputable def haltingFormulaHAWellTyped (e : ℕ) : WellTypedClosedHAForm :=
   ⟨haltingFormulaHA e, (haltingFormulaHA_spec e).1, (haltingFormulaHA_spec e).2.1,
     (haltingFormulaHA_spec e).2.2.2.2, (haltingFormulaHA_spec e).2.2.1⟩
 
-/-- The well-typed diagonal halting family `haltingFormulaHA_wellTyped` is primitive recursive. -/
-theorem primrec_haltingFormulaHA_wellTyped : Primrec haltingFormulaHA_wellTyped :=
-  primrec_wellTypedClosedHAForm_mk primrec_haltingFormulaHA fun e ↦ (haltingFormulaHA_wellTyped e).2
+/-- The well-typed diagonal halting family `haltingFormulaHAWellTyped` is primitive recursive. -/
+theorem primrec_haltingFormulaHA_wellTyped : Primrec haltingFormulaHAWellTyped :=
+  primrec_wellTypedClosedHAForm_mk primrec_haltingFormulaHA fun e ↦ (haltingFormulaHAWellTyped e).2
 
 private lemma not_computablePred_of_halting_reduction {α : Type*} [Primcodable α]
     {q : α → Prop} {f : ℕ → α} (hf : Primrec f)

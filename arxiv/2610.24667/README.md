@@ -1,5 +1,7 @@
 # Inverse Trigonometric and Hyperbolic Identities, Series and Products for Lucas Sequences (`arXiv:2610.24667`)
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Formalization in Lean 4 (`v4.36.0`) of every compiled definition, lemma, theorem, corollary, and specialization remark from `Trig1_arxiv_final.tex` under **standard Lean axioms** (`propext`, `Classical.choice`, `Quot.sound`), with zero `sorry`s and no custom or external megatheorem axioms. All numbered statements hold as written; one $0 < x < 1$ prose exhaustion remark in Section 6 (`Trig1_arxiv_final.tex:240`) is shown not to hold as stated via counterexample and amended in `Duplication.lean` and `## Formalization Notes`.
 
 ## Formalization Notes

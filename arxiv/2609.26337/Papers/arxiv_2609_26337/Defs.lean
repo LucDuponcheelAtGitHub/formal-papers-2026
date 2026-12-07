@@ -25,34 +25,36 @@ three-valued Kleene structures and transfinite well-founded inductions.
 
 ## Main declarations
 
-- `Papers.«arxiv-2609.26337».PredSym`, `Papers.«arxiv-2609.26337».FuncSym`,
-  `Papers.«arxiv-2609.26337».NonLogicalSym`: Vocabulary symbols with identifier and arity.
-- `Papers.«arxiv-2609.26337».FOTerm`, `Papers.«arxiv-2609.26337».FOFormula`: Arity-indexed
+- `Papers.arxiv_2609_26337.PredSym`, `Papers.arxiv_2609_26337.FuncSym`,
+  `Papers.arxiv_2609_26337.NonLogicalSym`: Vocabulary symbols with identifier and arity.
+- `Papers.arxiv_2609_26337.FOTerm`, `Papers.arxiv_2609_26337.FOFormula`: Arity-indexed
   first-order terms and formulas with equality.
-- `Papers.«arxiv-2609.26337».FOFormula.simulSubst`: Capture-avoiding simultaneous substitution.
-- `Papers.«arxiv-2609.26337».DefRule`, `Papers.«arxiv-2609.26337».FOIDDef`,
-  `Papers.«arxiv-2609.26337».FOIDFormula`: Definitional rules, definitions, and $\mathrm{FO(ID)}$
+- `Papers.arxiv_2609_26337.FOFormula.simulSubst`: Capture-avoiding simultaneous substitution.
+- `Papers.arxiv_2609_26337.DefRule`, `Papers.arxiv_2609_26337.FOIDDef`,
+  `Papers.arxiv_2609_26337.FOIDFormula`: Definitional rules, definitions, and $\mathrm{FO(ID)}$
   formulas.
-- `Papers.«arxiv-2609.26337».ThreeVal`, `Papers.«arxiv-2609.26337».ThreeValStruct`,
-  `Papers.«arxiv-2609.26337».TwoValStruct`, `Papers.«arxiv-2609.26337».DomainAtom`: Semantics.
-- `Papers.«arxiv-2609.26337».IsRefinement`, `Papers.«arxiv-2609.26337».IsWfInduction`,
-  `Papers.«arxiv-2609.26337».IsTerminalWfInduction`, `Papers.«arxiv-2609.26337».IsWfModel`:
+- `Papers.arxiv_2609_26337.ThreeVal`, `Papers.arxiv_2609_26337.ThreeValStruct`,
+  `Papers.arxiv_2609_26337.TwoValStruct`, `Papers.arxiv_2609_26337.DomainAtom`: Semantics.
+- `Papers.arxiv_2609_26337.IsRefinement`, `Papers.arxiv_2609_26337.IsWfInduction`,
+  `Papers.arxiv_2609_26337.IsTerminalWfInduction`, `Papers.arxiv_2609_26337.IsWfModel`:
   Transfinite well-founded inductions and well-founded models.
 
 ## Source correspondence
 
-- `foid.tex`: `\label{sec:foid}`, `\label{sec:syntax}`,
-  `\label{def:definitions}`, `\label{sec:well-founded-semantics}`.
-- `app-well-founded-semantics.tex`:
-  `\label{app:well-founded-semantics}`, `\label{def:refinement}`,
-  `\label{def:well-founded-induction}`.
+- `foid.tex`: Section 2, Section 2.1 (Definition 2.1), Section 2.2.
+- `app-well-founded-semantics.tex`: Appendix A (Definitions A.1 and A.2).
 
 ## Formalization notes
 
-None.
+- `FOFormula.IsPositiveBody` (`foid.tex` line 53): allows `.top`, `.bot`, `.eq`, `.all`, and `.ex`
+  in addition to `.atom`, `.conj`, and `.disj` (i.e., all $\lnot$- and $\Rightarrow$-free
+  formulas), matching the paper's `Nat`/`Even`/`Double` examples (`\top` bodies), its prose gloss
+  ("contains no negations or material implications"), and `cut-elimination.tex` lines 64–65, while
+  strictly strengthening `thm_cut_free_completeness` and `thm_cut_elimination`. See
+  `README.md#formalization-notes`.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2609_26337
 
@@ -69,7 +71,10 @@ structure PredSym where
   name : ℕ
   /-- Arity $\mathsf{ar}(P)$ of the predicate symbol. -/
   arity : ℕ
-  deriving DecidableEq
+
+instance instDecidableEqPredSym : DecidableEq PredSym := fun ⟨n₁, a₁⟩ ⟨n₂, a₂⟩ ↦
+  if h : n₁ = n₂ ∧ a₁ = a₂ then isTrue (by rcases h with ⟨rfl, rfl⟩; rfl)
+  else isFalse fun he ↦ h (by cases he; exact ⟨rfl, rfl⟩)
 
 instance instCountablePredSym : Countable PredSym :=
   Function.Injective.countable (f := fun P : PredSym ↦ (P.name, P.arity))
@@ -81,14 +86,17 @@ structure FuncSym where
   name : ℕ
   /-- Arity $\mathsf{ar}(f)$ of the function symbol. -/
   arity : ℕ
-  deriving DecidableEq
+
+instance instDecidableEqFuncSym : DecidableEq FuncSym := fun ⟨n₁, a₁⟩ ⟨n₂, a₂⟩ ↦
+  if h : n₁ = n₂ ∧ a₁ = a₂ then isTrue (by rcases h with ⟨rfl, rfl⟩; rfl)
+  else isFalse fun he ↦ h (by cases he; exact ⟨rfl, rfl⟩)
 
 instance instCountableFuncSym : Countable FuncSym :=
   Function.Injective.countable (f := fun f : FuncSym ↦ (f.name, f.arity))
     fun ⟨_, _⟩ ⟨_, _⟩ h ↦ by cases h; rfl
 
 /-- Embeds an object symbol $x$ as a $0$-ary function symbol. -/
-def FuncSym.ofObj (x : ObjSym) : FuncSym := ⟨x, 0⟩
+@[expose] def FuncSym.ofObj (x : ObjSym) : FuncSym := ⟨x, 0⟩
 
 @[simp] theorem FuncSym.ofObj_name (x : ObjSym) : (FuncSym.ofObj x).name = x := rfl
 @[simp] theorem FuncSym.ofObj_arity (x : ObjSym) : (FuncSym.ofObj x).arity = 0 := rfl
@@ -100,7 +108,7 @@ theorem FuncSym.eq_ofObj_of_arity_eq_zero {f : FuncSym} (hf : f.arity = 0) :
   rcases f with ⟨name, arity⟩; dsimp at hf; subst hf; rfl
 
 /-- Embeds a propositional symbol index $p$ as a $0$-ary predicate symbol. -/
-def PredSym.ofProp (p : ℕ) : PredSym := ⟨p, 0⟩
+@[expose] def PredSym.ofProp (p : ℕ) : PredSym := ⟨p, 0⟩
 
 @[simp] theorem PredSym.ofProp_name (p : ℕ) : (PredSym.ofProp p).name = p := rfl
 @[simp] theorem PredSym.ofProp_arity (p : ℕ) : (PredSym.ofProp p).arity = 0 := rfl
@@ -109,7 +117,14 @@ def PredSym.ofProp (p : ℕ) : PredSym := ⟨p, 0⟩
 inductive NonLogicalSym : Type
   | pred (P : PredSym) : NonLogicalSym
   | func (f : FuncSym) : NonLogicalSym
-  deriving DecidableEq
+
+instance instDecidableEqNonLogicalSym : DecidableEq NonLogicalSym
+  | .pred p₁, .pred p₂ =>
+    if h : p₁ = p₂ then isTrue (h ▸ rfl) else isFalse (by rintro ⟨⟩; exact h rfl)
+  | .func f₁, .func f₂ =>
+    if h : f₁ = f₂ then isTrue (h ▸ rfl) else isFalse (by rintro ⟨⟩; exact h rfl)
+  | .pred _, .func _ => isFalse (by rintro ⟨⟩)
+  | .func _, .pred _ => isFalse (by rintro ⟨⟩)
 
 instance instCountableNonLogicalSym : Countable NonLogicalSym :=
   Function.Injective.countable
@@ -117,7 +132,7 @@ instance instCountableNonLogicalSym : Countable NonLogicalSym :=
     fun a b h ↦ by cases a <;> cases b <;> cases h <;> rfl
 
 /-- Arity $\mathsf{ar}(\gamma)$ of a non-logical symbol $\gamma$. -/
-def NonLogicalSym.arity : NonLogicalSym → ℕ
+@[expose] def NonLogicalSym.arity : NonLogicalSym → ℕ
   | .pred P => P.arity
   | .func f => f.arity
 
@@ -134,7 +149,7 @@ inductive FOTerm : Type
   | app (f : FuncSym) (args : Fin f.arity → FOTerm) : FOTerm
 
 /-- Constructive equality decision procedure on `FOTerm`. -/
-def FOTerm.decEq : (t s : FOTerm) → Decidable (t = s)
+@[expose] def FOTerm.decEq : (t s : FOTerm) → Decidable (t = s)
   | .app f args, .app g args' =>
     if hfg : f = g then
       let hcast : f.arity = g.arity := congrArg FuncSym.arity hfg
@@ -167,7 +182,7 @@ private theorem FOTerm.encodeNat_injective : Function.Injective FOTerm.encodeNat
 instance instCountableFOTerm : Countable FOTerm := FOTerm.encodeNat_injective.countable
 
 /-- An object symbol $x$ viewed as a first-order term. -/
-def FOTerm.var (x : ObjSym) : FOTerm := .app (FuncSym.ofObj x) Fin.elim0
+@[expose] def FOTerm.var (x : ObjSym) : FOTerm := .app (FuncSym.ofObj x) Fin.elim0
 
 @[simp] theorem FOTerm.var_inj {x y : ObjSym} : FOTerm.var x = FOTerm.var y ↔ x = y :=
   ⟨fun h ↦ by injection h with hf; exact FuncSym.ofObj_inj.mp hf, fun h ↦ h ▸ rfl⟩
@@ -180,7 +195,7 @@ theorem FOTerm.eq_var_of_arity_eq_zero {f : FuncSym} (hf : f.arity = 0)
   rcases f with ⟨name, arity⟩; dsimp at hf; subst hf; exact FOTerm.app_ofObj name args
 
 /-- Simultaneous substitution $t[\sigma]$ replacing each object symbol $x$ by $\sigma(x)$. -/
-def FOTerm.simulSubst : FOTerm → (ObjSym → FOTerm) → FOTerm
+@[expose] def FOTerm.simulSubst : FOTerm → (ObjSym → FOTerm) → FOTerm
   | .app f args, σ =>
     if f.arity = 0 then σ f.name else .app f fun i ↦ (args i).simulSubst σ
 
@@ -198,7 +213,7 @@ def FOTerm.simulSubst : FOTerm → (ObjSym → FOTerm) → FOTerm
     · simp only [FOTerm.simulSubst_app_of_arity_ne_zero hf, ih]
 
 /-- Single substitution $t[s/x]$ of a term $s$ for an object symbol $x$ in a term $t$. -/
-def FOTerm.subst (t : FOTerm) (x : ObjSym) (s : FOTerm) : FOTerm :=
+@[expose] def FOTerm.subst (t : FOTerm) (x : ObjSym) (s : FOTerm) : FOTerm :=
   t.simulSubst (Function.update FOTerm.var x s)
 
 @[simp] theorem FOTerm.subst_var_self (x : ObjSym) (s : FOTerm) :
@@ -213,7 +228,7 @@ def FOTerm.subst (t : FOTerm) (x : ObjSym) (s : FOTerm) : FOTerm :=
     t.subst x (FOTerm.var x) = t := by simp [FOTerm.subst]
 
 /-- Non-logical symbols occurring in a term $t$. -/
-def FOTerm.syms : FOTerm → Finset NonLogicalSym
+@[expose] def FOTerm.syms : FOTerm → Finset NonLogicalSym
   | .app f args => insert (.func f) (Finset.univ.biUnion fun i ↦ (args i).syms)
 
 @[simp] theorem FOTerm.mem_syms_var (x : ObjSym) :
@@ -221,7 +236,7 @@ def FOTerm.syms : FOTerm → Finset NonLogicalSym
   Finset.mem_insert_self _ _
 
 /-- Object symbols occurring in a term $t$. -/
-def FOTerm.freeObjs : FOTerm → Finset ObjSym
+@[expose] def FOTerm.freeObjs : FOTerm → Finset ObjSym
   | .app f args =>
     if f.arity = 0 then {f.name} else Finset.univ.biUnion fun i ↦ (args i).freeObjs
 
@@ -336,7 +351,7 @@ private theorem FOFormula.encodeNat_injective : Function.Injective FOFormula.enc
 instance instCountableFOFormula : Countable FOFormula := FOFormula.encodeNat_injective.countable
 
 /-- Connective and quantifier complexity of an $\mathrm{FO}$-formula. -/
-def FOFormula.complexity : FOFormula → ℕ
+@[expose] def FOFormula.complexity : FOFormula → ℕ
   | .top | .bot | .eq _ _ | .atom _ _ => 0
   | .neg ψ | .all _ ψ | .ex _ ψ => ψ.complexity + 1
   | .conj ψ χ | .disj ψ χ | .imp ψ χ => ψ.complexity + χ.complexity + 1
@@ -360,7 +375,7 @@ def FOFormula.complexity : FOFormula → ℕ
     (FOFormula.ex x ψ).complexity = ψ.complexity + 1 := rfl
 
 /-- Freely occurring object symbols $\mathrm{Free}(\varphi)$ in an $\mathrm{FO}$-formula. -/
-def FOFormula.freeObjs : FOFormula → Finset ObjSym
+@[expose] def FOFormula.freeObjs : FOFormula → Finset ObjSym
   | .top | .bot => ∅
   | .eq t s => t.freeObjs ∪ s.freeObjs
   | .atom _ args => Finset.univ.biUnion fun i ↦ (args i).freeObjs
@@ -388,13 +403,13 @@ def FOFormula.freeObjs : FOFormula → Finset ObjSym
     (FOFormula.ex x φ).freeObjs = φ.freeObjs.erase x := rfl
 
 /-- Free object symbols $\mathrm{Free}(\Gamma)$ of a finite set of $\mathrm{FO}$-formulae. -/
-def freeObjsFinset (Γ : Finset FOFormula) : Finset ObjSym := Γ.biUnion FOFormula.freeObjs
+@[expose] def freeObjsFinset (Γ : Finset FOFormula) : Finset ObjSym := Γ.biUnion FOFormula.freeObjs
 
 @[simp] theorem mem_freeObjsFinset {Γ : Finset FOFormula} {x : ObjSym} :
     x ∈ freeObjsFinset Γ ↔ ∃ φ ∈ Γ, x ∈ φ.freeObjs := by simp [freeObjsFinset]
 
 /-- Non-logical symbols occurring freely in an $\mathrm{FO}$-formula $\varphi$. -/
-def FOFormula.voc : FOFormula → Finset NonLogicalSym
+@[expose] def FOFormula.voc : FOFormula → Finset NonLogicalSym
   | .top | .bot => ∅
   | .eq t s => t.syms ∪ s.syms
   | .atom P args => insert (.pred P) (Finset.univ.biUnion fun i ↦ (args i).syms)
@@ -407,7 +422,7 @@ def FOFormula.voc : FOFormula → Finset NonLogicalSym
 
 /-- Capture-avoiding simultaneous substitution $\varphi[\sigma]$ replacing free occurrences of
 object symbols via $\sigma : \mathrm{ObjSym} \to \mathrm{FOTerm}$ (`foid.tex` line 20). -/
-def FOFormula.simulSubst (φ : FOFormula) (σ : ObjSym → FOTerm) : FOFormula :=
+@[expose] def FOFormula.simulSubst (φ : FOFormula) (σ : ObjSym → FOTerm) : FOFormula :=
   match φ with
   | .top => .top
   | .bot => .bot
@@ -528,7 +543,7 @@ theorem FOFormula.freeObjs_simulSubst (φ : FOFormula) (σ : ObjSym → FOTerm) 
       exact herase y hy
 
 /-- Single capture-avoiding substitution $\varphi[t/x]$ replacing free occurrences of $x$ by $t$. -/
-def FOFormula.subst (φ : FOFormula) (x : ObjSym) (t : FOTerm) : FOFormula :=
+@[expose] def FOFormula.subst (φ : FOFormula) (x : ObjSym) (t : FOTerm) : FOFormula :=
   φ.simulSubst (Function.update FOTerm.var x t)
 
 @[simp] theorem FOFormula.subst_top (x : ObjSym) (t : FOTerm) :
@@ -603,7 +618,7 @@ theorem FOFormula.freeObjs_subst_subset (φ : FOFormula) (x : ObjSym) (t : FOTer
     subst hzw; exact Finset.mem_union_left _ (Finset.mem_erase.mpr ⟨hwx, hw⟩)
 
 /-- Substitution $\Gamma[t/x] = \{\varphi[t/x] \mid \varphi \in \Gamma\}$ on a formula set. -/
-def substFinset (Γ : Finset FOFormula) (x : ObjSym) (t : FOTerm) : Finset FOFormula :=
+@[expose] def substFinset (Γ : Finset FOFormula) (x : ObjSym) (t : FOTerm) : Finset FOFormula :=
   Γ.image fun φ ↦ φ.subst x t
 
 @[simp] theorem mem_substFinset {Γ : Finset FOFormula} {x : ObjSym} {t : FOTerm} {ψ : FOFormula} :
@@ -619,7 +634,7 @@ theorem substFinset_of_not_mem_freeObjs {Γ : Finset FOFormula} {x : ObjSym}
       (fun hm ↦ hx (mem_freeObjsFinset.mpr ⟨φ, hφ, hm⟩)) t⟩⟩
 
 /-- Simultaneous substitution mapping `xs` to `ts` and fixing all other object symbols. -/
-def substMapOfLists : List ObjSym → List FOTerm → ObjSym → FOTerm
+@[expose] def substMapOfLists : List ObjSym → List FOTerm → ObjSym → FOTerm
   | [], _, z | _, [], z => FOTerm.var z
   | x :: xs, t :: ts, z => if z = x then t else substMapOfLists xs ts z
 
@@ -629,7 +644,8 @@ def substMapOfLists : List ObjSym → List FOTerm → ObjSym → FOTerm
     substMapOfLists xs [] z = FOTerm.var z := by cases xs <;> rfl
 
 /-- Builds a two-variable substitution $[t/x, s/y]$ for the equality rule `(=L)`. -/
-def substPairMap (x : ObjSym) (t : FOTerm) (y : ObjSym) (s : FOTerm) (z : ObjSym) : FOTerm :=
+@[expose] def substPairMap (x : ObjSym) (t : FOTerm) (y : ObjSym) (s : FOTerm) (z : ObjSym) : FOTerm
+    :=
   if z = x then t else if z = y then s else FOTerm.var z
 
 @[simp] theorem substPairMap_fst (x : ObjSym) (t : FOTerm) (y : ObjSym) (s : FOTerm) :
@@ -638,7 +654,8 @@ def substPairMap (x : ObjSym) (t : FOTerm) (y : ObjSym) (s : FOTerm) (z : ObjSym
     substPairMap x t y s y = s := by simp [substPairMap, hxy]
 
 /-- Two-variable simultaneous substitution $\varphi[t/x, s/y]$. -/
-def FOFormula.substPair (φ : FOFormula) (x : ObjSym) (t : FOTerm) (y : ObjSym) (s : FOTerm) :
+@[expose] def FOFormula.substPair (φ : FOFormula) (x : ObjSym) (t : FOTerm) (y : ObjSym) (s :
+    FOTerm) :
     FOFormula := φ.simulSubst (substPairMap x t y s)
 
 /-- Unfolding lemma for `FOFormula.substPair`. -/
@@ -649,7 +666,7 @@ theorem FOFormula.substPair_def (φ : FOFormula) (x : ObjSym) (t : FOTerm) (y : 
   φ.complexity_simulSubst _
 
 /-- Two-variable simultaneous substitution $\Gamma[t/x, s/y]$ on a finite set of formulas. -/
-def substPairFinset (Γ : Finset FOFormula) (x : ObjSym) (t : FOTerm)
+@[expose] def substPairFinset (Γ : Finset FOFormula) (x : ObjSym) (t : FOTerm)
     (y : ObjSym) (s : FOTerm) : Finset FOFormula := Γ.image fun φ ↦ φ.substPair x t y s
 
 @[simp] theorem mem_substPairFinset {Γ : Finset FOFormula} {x y : ObjSym} {t s : FOTerm}
@@ -657,7 +674,7 @@ def substPairFinset (Γ : Finset FOFormula) (x : ObjSym) (t : FOTerm)
   simp [substPairFinset]
 
 /-- Predicate symbols occurring positively or negatively in an $\mathrm{FO}$-formula $\varphi$. -/
-def FOFormula.predsByPolarity : Bool → FOFormula → Finset PredSym
+@[expose] def FOFormula.predsByPolarity : Bool → FOFormula → Finset PredSym
   | _, .top | _, .bot | _, .eq _ _ | false, .atom _ _ => ∅
   | true, .atom P _ => {P}
   | pol, .neg φ => φ.predsByPolarity (!pol)
@@ -666,9 +683,9 @@ def FOFormula.predsByPolarity : Bool → FOFormula → Finset PredSym
   | pol, .all _ φ | pol, .ex _ φ => φ.predsByPolarity pol
 
 /-- Predicate symbols occurring positively in $\varphi$. -/
-def FOFormula.posPreds (φ : FOFormula) : Finset PredSym := φ.predsByPolarity true
+@[expose] def FOFormula.posPreds (φ : FOFormula) : Finset PredSym := φ.predsByPolarity true
 /-- Predicate symbols occurring negatively in $\varphi$. -/
-def FOFormula.negPreds (φ : FOFormula) : Finset PredSym := φ.predsByPolarity false
+@[expose] def FOFormula.negPreds (φ : FOFormula) : Finset PredSym := φ.predsByPolarity false
 
 @[simp] theorem FOFormula.posPreds_atom (P : PredSym) (args : Fin P.arity → FOTerm) :
     (FOFormula.atom P args).posPreds = {P} := rfl
@@ -680,7 +697,7 @@ def FOFormula.negPreds (φ : FOFormula) : Finset PredSym := φ.predsByPolarity f
     (FOFormula.neg φ).negPreds = φ.posPreds := rfl
 
 /-- All predicate symbols occurring in $\varphi$. -/
-def FOFormula.allPreds (φ : FOFormula) : Finset PredSym := φ.posPreds ∪ φ.negPreds
+@[expose] def FOFormula.allPreds (φ : FOFormula) : Finset PredSym := φ.posPreds ∪ φ.negPreds
 
 @[simp] theorem FOFormula.mem_allPreds {φ : FOFormula} {P : PredSym} :
     P ∈ φ.allPreds ↔ P ∈ φ.posPreds ∨ P ∈ φ.negPreds := by simp [FOFormula.allPreds]
@@ -698,7 +715,7 @@ def FOFormula.allPreds (φ : FOFormula) : Finset PredSym := φ.posPreds ∪ φ.n
   simp [FOFormula.allPreds, FOFormula.posPreds, FOFormula.negPreds]
 
 /-- An $\mathrm{FO}$-formula is positive when it is free of $\lnot$ and $\Rightarrow$. -/
-def FOFormula.IsPositiveBody : FOFormula → Prop
+@[expose] def FOFormula.IsPositiveBody : FOFormula → Prop
   | .top | .bot | .eq _ _ | .atom _ _ => True
   | .neg _ | .imp _ _ => False
   | .conj φ ψ | .disj φ ψ => φ.IsPositiveBody ∧ ψ.IsPositiveBody
@@ -706,7 +723,7 @@ def FOFormula.IsPositiveBody : FOFormula → Prop
 
 @[simp] theorem FOFormula.isPositiveBody_top : FOFormula.top.IsPositiveBody := trivial
 @[simp] theorem FOFormula.isPositiveBody_atom (P : PredSym) (args : Fin P.arity → FOTerm) :
-    (FOFormula.atom P args).IsPositiveBody := trivial
+    (FOFormula.atom P args).IsPositiveBody := by cases P; trivial
 @[simp] theorem FOFormula.not_isPositiveBody_neg (φ : FOFormula) :
     ¬ (FOFormula.neg φ).IsPositiveBody := id
 @[simp] theorem FOFormula.isPositiveBody_simulSubst (φ : FOFormula) (σ : ObjSym → FOTerm) :
@@ -739,13 +756,13 @@ instance instCountableDefRule : Countable DefRule :=
       simpa using hi
 
 /-- The head atom $P(\bar{t})$ of a definitional rule. -/
-def DefRule.headAtom (r : DefRule) : FOFormula := .atom r.headPred r.headArgs
+@[expose] def DefRule.headAtom (r : DefRule) : FOFormula := .atom r.headPred r.headArgs
 
 @[simp] theorem DefRule.headAtom_def (r : DefRule) :
     r.headAtom = .atom r.headPred r.headArgs := rfl
 
 /-- Head atom $P(\bar{t}[\bar{s}/\bar{x}])$ of a definitional rule instantiated at $\bar{s}$. -/
-def DefRule.instHead (r : DefRule) (ss : List FOTerm) : FOFormula :=
+@[expose] def DefRule.instHead (r : DefRule) (ss : List FOTerm) : FOFormula :=
   .atom r.headPred fun i ↦ (r.headArgs i).simulSubst (substMapOfLists r.vars ss)
 
 @[simp] theorem DefRule.instHead_def (r : DefRule) (ss : List FOTerm) :
@@ -753,18 +770,18 @@ def DefRule.instHead (r : DefRule) (ss : List FOTerm) : FOFormula :=
       .atom r.headPred fun i ↦ (r.headArgs i).simulSubst (substMapOfLists r.vars ss) := rfl
 
 /-- Body formula $\varphi[\bar{s}/\bar{x}]$ of a definitional rule instantiated at $\bar{s}$. -/
-def DefRule.instBody (r : DefRule) (ss : List FOTerm) : FOFormula :=
+@[expose] def DefRule.instBody (r : DefRule) (ss : List FOTerm) : FOFormula :=
   r.body.simulSubst (substMapOfLists r.vars ss)
 
 @[simp] theorem DefRule.instBody_def (r : DefRule) (ss : List FOTerm) :
     r.instBody ss = r.body.simulSubst (substMapOfLists r.vars ss) := rfl
 
 /-- Free object symbols of a definitional rule $\forall \bar{x} : P(\bar{t}) \leftarrow \varphi$. -/
-def DefRule.freeObjs (r : DefRule) : Finset ObjSym :=
+@[expose] def DefRule.freeObjs (r : DefRule) : Finset ObjSym :=
   (r.headAtom.freeObjs ∪ r.body.freeObjs).filter fun x ↦ x ∉ r.vars
 
 /-- Non-logical symbols occurring in a definitional rule. -/
-def DefRule.syms (r : DefRule) : Finset NonLogicalSym :=
+@[expose] def DefRule.syms (r : DefRule) : Finset NonLogicalSym :=
   (r.headAtom.voc ∪ r.body.voc).filter fun γ ↦ ∀ x ∈ r.vars, γ ≠ .func (FuncSym.ofObj x)
 
 /-- An $\mathrm{FO(ID)}$-definition $\Phi$ is a finite set of definitional rules. -/
@@ -773,16 +790,16 @@ abbrev FOIDDef : Type := Finset DefRule
 instance instCountableFOIDDef : Countable FOIDDef := inferInstance
 
 /-- The set $\mathrm{def}(\Phi)$ of defined predicates of a definition $\Phi$. -/
-def FOIDDef.defPreds (Φ : FOIDDef) : Finset PredSym := Φ.image DefRule.headPred
+@[expose] def FOIDDef.defPreds (Φ : FOIDDef) : Finset PredSym := Φ.image DefRule.headPred
 
 @[simp] theorem FOIDDef.mem_defPreds {Φ : FOIDDef} {P : PredSym} :
     P ∈ FOIDDef.defPreds Φ ↔ ∃ r ∈ Φ, r.headPred = P := by simp [FOIDDef.defPreds]
 
 /-- The set $\mathrm{sym}(\Phi)$ of all non-logical symbols occurring in $\Phi$. -/
-def FOIDDef.syms (Φ : FOIDDef) : Finset NonLogicalSym := Φ.biUnion DefRule.syms
+@[expose] def FOIDDef.syms (Φ : FOIDDef) : Finset NonLogicalSym := Φ.biUnion DefRule.syms
 
 /-- Parameters $\mathrm{pars}(\Phi) = \mathrm{sym}(\Phi) \setminus \mathrm{def}(\Phi)$ of $\Phi$. -/
-def FOIDDef.pars (Φ : FOIDDef) : Finset NonLogicalSym :=
+@[expose] def FOIDDef.pars (Φ : FOIDDef) : Finset NonLogicalSym :=
   (FOIDDef.syms Φ).filter fun γ ↦ ∀ P ∈ FOIDDef.defPreds Φ, γ ≠ .pred P
 
 @[simp] theorem FOIDDef.mem_pars {Φ : FOIDDef} {γ : NonLogicalSym} :
@@ -790,30 +807,32 @@ def FOIDDef.pars (Φ : FOIDDef) : Finset NonLogicalSym :=
   simp [FOIDDef.pars]
 
 /-- Free object symbols $\mathrm{Free}(\Phi)$ of a definition $\Phi$. -/
-def FOIDDef.freeObjs (Φ : FOIDDef) : Finset ObjSym := Φ.biUnion DefRule.freeObjs
+@[expose] def FOIDDef.freeObjs (Φ : FOIDDef) : Finset ObjSym := Φ.biUnion DefRule.freeObjs
 
 @[simp] theorem FOIDDef.mem_freeObjs {Φ : FOIDDef} {x : ObjSym} :
     x ∈ FOIDDef.freeObjs Φ ↔ ∃ r ∈ Φ, x ∈ r.freeObjs := by simp [FOIDDef.freeObjs]
 
 /-- Predicate symbols occurring negatively in the body of some rule of $\Phi$. -/
-def FOIDDef.negBodyPreds (Φ : FOIDDef) : Finset PredSym := Φ.biUnion fun r ↦ r.body.negPreds
+@[expose] def FOIDDef.negBodyPreds (Φ : FOIDDef) : Finset PredSym :=
+ Φ.biUnion fun r ↦ r.body.negPreds
 
 @[simp] theorem FOIDDef.mem_negBodyPreds {Φ : FOIDDef} {Q : PredSym} :
     Q ∈ FOIDDef.negBodyPreds Φ ↔ ∃ r ∈ Φ, Q ∈ r.body.negPreds := by simp [FOIDDef.negBodyPreds]
 
 /-- A definition $\Phi$ is positive if the body of every definitional rule in $\Phi$ is positive. -/
-def FOIDDef.IsPositive (Φ : FOIDDef) : Prop := ∀ r ∈ Φ, r.body.IsPositiveBody
+@[expose] def FOIDDef.IsPositive (Φ : FOIDDef) : Prop := ∀ r ∈ Φ, r.body.IsPositiveBody
 
 @[simp] theorem FOIDDef.isPositive_iff (Φ : FOIDDef) :
     FOIDDef.IsPositive Φ ↔ ∀ r ∈ Φ, r.body.IsPositiveBody := Iff.rfl
 
 /-- Stratification $\ell : \mathrm{PredSym} \to \mathbb{N}$ of a definition $\Phi$. -/
-def FOIDDef.IsStratification (Φ : FOIDDef) (ℓ : PredSym → ℕ) : Prop :=
+@[expose] def FOIDDef.IsStratification (Φ : FOIDDef) (ℓ : PredSym → ℕ) : Prop :=
   ∀ r ∈ Φ, ∀ Q ∈ FOIDDef.defPreds Φ,
     (Q ∈ r.body.allPreds → ℓ Q ≤ ℓ r.headPred) ∧ (Q ∈ r.body.negPreds → ℓ Q < ℓ r.headPred)
 
 /-- A definition $\Phi$ is stratified if it admits a stratification $\ell$. -/
-def FOIDDef.IsStratified (Φ : FOIDDef) : Prop := ∃ ℓ : PredSym → ℕ, FOIDDef.IsStratification Φ ℓ
+@[expose] def FOIDDef.IsStratified (Φ : FOIDDef) : Prop :=
+  ∃ ℓ : PredSym → ℕ, FOIDDef.IsStratification Φ ℓ
 
 @[simp] theorem FOIDDef.isStratified_iff (Φ : FOIDDef) :
     FOIDDef.IsStratified Φ ↔ ∃ ℓ : PredSym → ℕ, FOIDDef.IsStratification Φ ℓ := Iff.rfl
@@ -840,7 +859,7 @@ inductive ThreeVal : Type
   deriving DecidableEq
 
 /-- Numerical rank in the truth order $\le_{\mathrm{t}}$: $\mathbf{f} < \mathbf{u} < \mathbf{t}$. -/
-def ThreeVal.rankT : ThreeVal → ℕ
+@[expose] def ThreeVal.rankT : ThreeVal → ℕ
   | .f => 0
   | .u => 1
   | .t => 2
@@ -850,7 +869,7 @@ def ThreeVal.rankT : ThreeVal → ℕ
 @[simp] theorem ThreeVal.rankT_t : ThreeVal.t.rankT = 2 := rfl
 
 /-- Kleene truth-value negation. -/
-def ThreeVal.neg : ThreeVal → ThreeVal
+@[expose] def ThreeVal.neg : ThreeVal → ThreeVal
   | .f => .t
   | .u => .u
   | .t => .f
@@ -861,23 +880,23 @@ def ThreeVal.neg : ThreeVal → ThreeVal
 @[simp] theorem ThreeVal.neg_neg (v : ThreeVal) : v.neg.neg = v := by cases v <;> rfl
 
 /-- Truth order $\le_{\mathrm{t}}$ on `ThreeVal`. -/
-def ThreeVal.leT (v₁ v₂ : ThreeVal) : Prop := v₁.rankT ≤ v₂.rankT
+@[expose] def ThreeVal.leT (v₁ v₂ : ThreeVal) : Prop := v₁.rankT ≤ v₂.rankT
 
 /-- Strict truth order $<_{\mathrm{t}}$. -/
-def ThreeVal.ltT (v₁ v₂ : ThreeVal) : Prop := v₁.rankT < v₂.rankT
+@[expose] def ThreeVal.ltT (v₁ v₂ : ThreeVal) : Prop := v₁.rankT < v₂.rankT
 
 @[simp] theorem ThreeVal.ltT_iff (v₁ v₂ : ThreeVal) :
     v₁.ltT v₂ ↔ v₁.rankT < v₂.rankT := Iff.rfl
 
 /-- Precision order $\le_{\mathrm{p}}$ defined by
 $\mathbf{u} \le_{\mathrm{p}} \mathbf{f}, \mathbf{t}$ (and reflexivity). -/
-def ThreeVal.leP (v₁ v₂ : ThreeVal) : Prop := v₁ = .u ∨ v₁ = v₂
+@[expose] def ThreeVal.leP (v₁ v₂ : ThreeVal) : Prop := v₁ = .u ∨ v₁ = v₂
 
 @[simp] theorem ThreeVal.u_leP (v : ThreeVal) : ThreeVal.u.leP v := Or.inl rfl
 @[simp] theorem ThreeVal.leP_refl (v : ThreeVal) : v.leP v := Or.inr rfl
 
 /-- A truth value is two-valued if it lies in $\{\mathbf{f}, \mathbf{t}\}$. -/
-def ThreeVal.IsTwoValued (v : ThreeVal) : Prop := v ≠ .u
+@[expose] def ThreeVal.IsTwoValued (v : ThreeVal) : Prop := v ≠ .u
 
 @[simp] theorem ThreeVal.isTwoValued_f : ThreeVal.f.IsTwoValued := fun h ↦ by cases h
 @[simp] theorem ThreeVal.isTwoValued_t : ThreeVal.t.IsTwoValued := fun h ↦ by cases h
@@ -885,10 +904,10 @@ def ThreeVal.IsTwoValued (v : ThreeVal) : Prop := v ≠ .u
   simp [ThreeVal.IsTwoValued]
 
 /-- Minimum with respect to $\le_{\mathrm{t}}$ (Kleene conjunction). -/
-def ThreeVal.minT (v₁ v₂ : ThreeVal) : ThreeVal := if v₁.rankT ≤ v₂.rankT then v₁ else v₂
+@[expose] def ThreeVal.minT (v₁ v₂ : ThreeVal) : ThreeVal := if v₁.rankT ≤ v₂.rankT then v₁ else v₂
 
 /-- Maximum with respect to $\le_{\mathrm{t}}$ (Kleene disjunction). -/
-def ThreeVal.maxT (v₁ v₂ : ThreeVal) : ThreeVal := if v₁.rankT ≤ v₂.rankT then v₂ else v₁
+@[expose] def ThreeVal.maxT (v₁ v₂ : ThreeVal) : ThreeVal := if v₁.rankT ≤ v₂.rankT then v₂ else v₁
 
 @[simp] theorem ThreeVal.minT_t_left (v : ThreeVal) : ThreeVal.t.minT v = v := by cases v <;> rfl
 @[simp] theorem ThreeVal.minT_f_left (v : ThreeVal) : ThreeVal.f.minT v = .f := by cases v <;> rfl
@@ -896,17 +915,17 @@ def ThreeVal.maxT (v₁ v₂ : ThreeVal) : ThreeVal := if v₁.rankT ≤ v₂.ra
 @[simp] theorem ThreeVal.maxT_f_left (v : ThreeVal) : ThreeVal.f.maxT v = v := by cases v <;> rfl
 
 /-- Infimum $\min_{\le_{\mathrm{t}}}$ of truth values (Kleene universal quantification). -/
-noncomputable def ThreeVal.infT (S : Set ThreeVal) : ThreeVal :=
+@[expose] noncomputable def ThreeVal.infT (S : Set ThreeVal) : ThreeVal :=
   @ite _ (ThreeVal.f ∈ S) (Classical.propDecidable _) .f
     (@ite _ (ThreeVal.u ∈ S) (Classical.propDecidable _) .u .t)
 
 /-- Supremum $\max_{\le_{\mathrm{t}}}$ of truth values (Kleene existential quantification). -/
-noncomputable def ThreeVal.supT (S : Set ThreeVal) : ThreeVal :=
+@[expose] noncomputable def ThreeVal.supT (S : Set ThreeVal) : ThreeVal :=
   @ite _ (ThreeVal.t ∈ S) (Classical.propDecidable _) .t
     (@ite _ (ThreeVal.u ∈ S) (Classical.propDecidable _) .u .f)
 
 /-- Embeds a classical `Bool` into `ThreeVal`. -/
-def Bool.toThreeVal : Bool → ThreeVal
+@[expose] def Bool.toThreeVal : Bool → ThreeVal
   | true => .t
   | false => .f
 
@@ -936,7 +955,8 @@ structure TwoValStruct (D : Type*) where
   interpPred : (P : PredSym) → (Fin P.arity → D) → Bool
 
 /-- Views a two-valued structure $\mathcal{I}$ as a maximally precise three-valued structure. -/
-def TwoValStruct.toThreeValStruct {D : Type*} (I : TwoValStruct D) : ThreeValStruct D where
+@[expose] def TwoValStruct.toThreeValStruct {D : Type*} (I : TwoValStruct D) :
+    ThreeValStruct D where
   voc := I.voc
   interpFunc := I.interpFunc
   interpPred P args := Bool.toThreeVal (I.interpPred P args)
@@ -950,23 +970,24 @@ def TwoValStruct.toThreeValStruct {D : Type*} (I : TwoValStruct D) : ThreeValStr
     I.toThreeValStruct.interpPred P args = Bool.toThreeVal (I.interpPred P args) := rfl
 
 /-- $\mathfrak{A}$ is two-valued on `PSet` if every $P \in \mathrm{PSet}$ is two-valued. -/
-def ThreeValStruct.IsTwoValuedOn {D : Type*} (A : ThreeValStruct D)
+@[expose] def ThreeValStruct.IsTwoValuedOn {D : Type*} (A : ThreeValStruct D)
     (PSet : Finset PredSym) : Prop :=
   ∀ P ∈ PSet, ∀ args : Fin P.arity → D, (A.interpPred P args).IsTwoValued
 
 @[simp] theorem ThreeValStruct.isTwoValuedOn_iff {D : Type*} (A : ThreeValStruct D)
     (PSet : Finset PredSym) : A.IsTwoValuedOn PSet ↔
-      ∀ P ∈ PSet, ∀ args : Fin P.arity → D, (A.interpPred P args).IsTwoValued := Iff.rfl
+      ∀ P ∈ PSet, ∀ args : Fin P.arity → D, (A.interpPred P args).IsTwoValued := by rfl
 
 /-- $\mathfrak{A}$ is globally two-valued if every predicate symbol takes two-valued values. -/
-def ThreeValStruct.IsTwoValued {D : Type*} (A : ThreeValStruct D) : Prop :=
+@[expose] def ThreeValStruct.IsTwoValued {D : Type*} (A : ThreeValStruct D) : Prop :=
   ∀ (P : PredSym) (args : Fin P.arity → D), (A.interpPred P args).IsTwoValued
 
 @[simp] theorem TwoValStruct.isTwoValued_toThreeValStruct {D : Type*} (I : TwoValStruct D) :
-    I.toThreeValStruct.IsTwoValued := fun _ _ ↦ Bool.isTwoValued_toThreeVal _
+    I.toThreeValStruct.IsTwoValued := fun P args ↦
+  Bool.isTwoValued_toThreeVal (I.interpPred P args)
 
 /-- Pointwise truth order $\mathfrak{A} \le_{\mathrm{t}} \mathfrak{B}$. -/
-def ThreeValStruct.leT {D : Type*} (A B : ThreeValStruct D) : Prop :=
+@[expose] def ThreeValStruct.leT {D : Type*} (A B : ThreeValStruct D) : Prop :=
   A.voc = B.voc ∧ A.interpFunc = B.interpFunc ∧
     ∀ (P : PredSym) (args : Fin P.arity → D), (A.interpPred P args).leT (B.interpPred P args)
 
@@ -974,7 +995,7 @@ def ThreeValStruct.leT {D : Type*} (A B : ThreeValStruct D) : Prop :=
   ⟨rfl, rfl, fun _ _ ↦ le_rfl⟩
 
 /-- Pointwise precision order $\mathfrak{A} \le_{\mathrm{p}} \mathfrak{B}$. -/
-def ThreeValStruct.leP {D : Type*} (A B : ThreeValStruct D) : Prop :=
+@[expose] def ThreeValStruct.leP {D : Type*} (A B : ThreeValStruct D) : Prop :=
   A.voc = B.voc ∧ A.interpFunc = B.interpFunc ∧
     ∀ (P : PredSym) (args : Fin P.arity → D), (A.interpPred P args).leP (B.interpPred P args)
 
@@ -982,7 +1003,7 @@ def ThreeValStruct.leP {D : Type*} (A B : ThreeValStruct D) : Prop :=
   ⟨rfl, rfl, fun _ _ ↦ ThreeVal.leP_refl _⟩
 
 /-- Expansion $\mathfrak{A}[x : a]$ updating the interpretation of the object symbol $x$ to $a$. -/
-def ThreeValStruct.updateObj {D : Type*} (A : ThreeValStruct D) (x : ObjSym) (a : D) :
+@[expose] def ThreeValStruct.updateObj {D : Type*} (A : ThreeValStruct D) (x : ObjSym) (a : D) :
     ThreeValStruct D where
   voc := insert (.func (FuncSym.ofObj x)) A.voc
   interpFunc f args := if f = FuncSym.ofObj x then a else A.interpFunc f args
@@ -992,26 +1013,27 @@ def ThreeValStruct.updateObj {D : Type*} (A : ThreeValStruct D) (x : ObjSym) (a 
     (x : ObjSym) (a : D) : (A.updateObj x a).interpPred = A.interpPred := rfl
 @[simp] theorem ThreeValStruct.updateObj_interpFunc_self {D : Type*} (A : ThreeValStruct D)
     (x : ObjSym) (a : D) (args : Fin 0 → D) :
-    (A.updateObj x a).interpFunc (FuncSym.ofObj x) args = a := by simp [ThreeValStruct.updateObj]
+    (A.updateObj x a).interpFunc (FuncSym.ofObj x) args = a := by
+  cases A; simp [ThreeValStruct.updateObj]
 @[simp] theorem ThreeValStruct.updateObj_interpFunc_ofObj_ne {D : Type*} (A : ThreeValStruct D)
     {x z : ObjSym} (hzx : z ≠ x) (a : D) (args : Fin 0 → D) :
     (A.updateObj x a).interpFunc (FuncSym.ofObj z) args =
-      A.interpFunc (FuncSym.ofObj z) args := by simp [ThreeValStruct.updateObj, hzx]
+      A.interpFunc (FuncSym.ofObj z) args := by cases A; simp [ThreeValStruct.updateObj, hzx]
 
 theorem ThreeValStruct.updateObj_interpFunc_of_arity_ne_zero {D : Type*}
     (A : ThreeValStruct D) (x : ObjSym) (a : D) {f : FuncSym} (hf : f.arity ≠ 0) :
     (A.updateObj x a).interpFunc f = A.interpFunc f := by
   funext args; have hne : f ≠ FuncSym.ofObj x := by rintro rfl; exact hf rfl
-  simp [ThreeValStruct.updateObj, hne]
+  cases A; simp [ThreeValStruct.updateObj, hne]
 
 @[simp] theorem ThreeValStruct.updateObj_updateObj_self {D : Type*} (A : ThreeValStruct D)
     (x : ObjSym) (a b : D) : (A.updateObj x a).updateObj x b = A.updateObj x b := by
-  ext f args <;> simp [ThreeValStruct.updateObj]; split_ifs <;> rfl
+  cases A; ext f args <;> simp [ThreeValStruct.updateObj]; split_ifs <;> rfl
 
 theorem ThreeValStruct.updateObj_comm {D : Type*} (A : ThreeValStruct D)
     {x y : ObjSym} (hxy : x ≠ y) (a b : D) :
     (A.updateObj x a).updateObj y b = (A.updateObj y b).updateObj x a := by
-  ext f args
+  cases A; ext f args
   · simp [ThreeValStruct.updateObj, Set.insert_comm]
   · simp only [ThreeValStruct.updateObj]
     by_cases hy : f = FuncSym.ofObj y
@@ -1020,7 +1042,7 @@ theorem ThreeValStruct.updateObj_comm {D : Type*} (A : ThreeValStruct D)
   · rfl
 
 /-- Simultaneous expansion $\mathfrak{A}[\bar{x} : \bar{a}]$ updating a list of object symbols. -/
-def ThreeValStruct.updateObjs {D : Type*} (A : ThreeValStruct D) :
+@[expose] def ThreeValStruct.updateObjs {D : Type*} (A : ThreeValStruct D) :
     List ObjSym → List D → ThreeValStruct D
   | [], _ | _, [] => A
   | x :: xs, a :: as => (A.updateObjs xs as).updateObj x a
@@ -1028,10 +1050,11 @@ def ThreeValStruct.updateObjs {D : Type*} (A : ThreeValStruct D) :
 @[simp] theorem ThreeValStruct.updateObjs_nil_left {D : Type*} (A : ThreeValStruct D)
     (as : List D) : A.updateObjs [] as = A := rfl
 @[simp] theorem ThreeValStruct.updateObjs_nil_right {D : Type*} (A : ThreeValStruct D)
-    (xs : List ObjSym) : A.updateObjs xs [] = A := by cases xs <;> rfl
+    (xs : List ObjSym) : A.updateObjs xs [] = A := by cases A; cases xs <;> rfl
 @[simp] theorem ThreeValStruct.updateObjs_interpPred {D : Type*} (A : ThreeValStruct D)
     (xs : List ObjSym) (as : List D) (P : PredSym) :
     (A.updateObjs xs as).interpPred P = A.interpPred P := by
+  cases A; cases P
   induction xs generalizing as with
   | nil => rfl
   | cons _ _ ih => cases as with | nil => rfl | cons _ as => exact ih as
@@ -1048,14 +1071,14 @@ theorem ThreeValStruct.updateObjs_interpFunc_of_arity_ne_zero {D : Type*}
       exact ((A.updateObjs xs as).updateObj_interpFunc_of_arity_ne_zero x a hf).trans (ih as)
 
 /-- Expansion $\mathcal{I}[x : a]$ of a two-valued structure $\mathcal{I}$. -/
-def TwoValStruct.updateObj {D : Type*} (I : TwoValStruct D) (x : ObjSym) (a : D) :
+@[expose] def TwoValStruct.updateObj {D : Type*} (I : TwoValStruct D) (x : ObjSym) (a : D) :
     TwoValStruct D where
   voc := insert (.func (FuncSym.ofObj x)) I.voc
   interpFunc f args := if f = FuncSym.ofObj x then a else I.interpFunc f args
   interpPred := I.interpPred
 
 /-- Simultaneous expansion $\mathcal{I}[\bar{x} : \bar{a}]$ of a two-valued structure. -/
-def TwoValStruct.updateObjs {D : Type*} (I : TwoValStruct D) :
+@[expose] def TwoValStruct.updateObjs {D : Type*} (I : TwoValStruct D) :
     List ObjSym → List D → TwoValStruct D
   | [], _ | _, [] => I
   | x :: xs, a :: as => (I.updateObjs xs as).updateObj x a
@@ -1068,6 +1091,7 @@ def TwoValStruct.updateObjs {D : Type*} (I : TwoValStruct D) :
 @[simp] theorem TwoValStruct.toThreeValStruct_updateObjs {D : Type*} (I : TwoValStruct D)
     (xs : List ObjSym) (as : List D) :
     (I.updateObjs xs as).toThreeValStruct = I.toThreeValStruct.updateObjs xs as := by
+  cases I
   induction xs generalizing as with
   | nil => rfl
   | cons _ _ ih =>
@@ -1076,20 +1100,21 @@ def TwoValStruct.updateObjs {D : Type*} (I : TwoValStruct D) :
     | cons _ _ => simp [TwoValStruct.updateObjs, ThreeValStruct.updateObjs, ih]
 
 /-- Evaluation $t^{\mathfrak{A}} \in D$ of a first-order term $t$ in a function interpretation. -/
-def FOTerm.eval {D : Type*} (interpFunc : (f : FuncSym) → (Fin f.arity → D) → D) : FOTerm → D
+@[expose] def FOTerm.eval {D : Type*} (interpFunc : (f : FuncSym) → (Fin f.arity → D) → D) : FOTerm
+    → D
   | .app f args => interpFunc f fun i ↦ (args i).eval interpFunc
 
-@[simp] theorem FOTerm.eval_var {D : Type*} (interpFunc : (f : FuncSym) → (Fin f.arity → D) → D)
+@[simp] theorem FOTerm.eval_var {D : Type*} (interpFunc : ∀ f : FuncSym, (Fin f.arity → D) → D)
     (x : ObjSym) : (FOTerm.var x).eval interpFunc = interpFunc (FuncSym.ofObj x) Fin.elim0 :=
   congrArg (interpFunc (FuncSym.ofObj x)) (Subsingleton.elim _ Fin.elim0)
 @[simp] theorem FOTerm.eval_app_of_arity_ne_zero {D : Type*}
-    (interpFunc : (f : FuncSym) → (Fin f.arity → D) → D) {f : FuncSym} (_hf : f.arity ≠ 0)
+    (interpFunc : ∀ f : FuncSym, (Fin f.arity → D) → D) {f : FuncSym} (_hf : f.arity ≠ 0)
     (args : Fin f.arity → FOTerm) :
     (FOTerm.app f args).eval interpFunc = interpFunc f fun i ↦ (args i).eval interpFunc := by
   conv_lhs => unfold FOTerm.eval
 
 /-- Kleene truth evaluation $\varphi^{\mathfrak{A}}$ of an $\mathrm{FO}$-formula. -/
-noncomputable def FOFormula.eval {D : Type*} : ThreeValStruct D → FOFormula → ThreeVal
+@[expose] noncomputable def FOFormula.eval {D : Type*} : ThreeValStruct D → FOFormula → ThreeVal
   | _, .top => .t
   | _, .bot => .f
   | A, .eq t s =>
@@ -1144,8 +1169,8 @@ theorem FOTerm.eval_simulSubst {D : Type*}
       exact Finset.mem_biUnion.mpr ⟨i, Finset.mem_univ i, hz⟩
 
 theorem FOTerm.eval_congr_free {D : Type*}
-    {fn₁ fn₂ : (f : FuncSym) → (Fin f.arity → D) → D} (t : FOTerm)
-    (hfunc : ∀ (f : FuncSym), f.arity ≠ 0 → fn₁ f = fn₂ f)
+    {fn₁ fn₂ : ∀ f : FuncSym, (Fin f.arity → D) → D} (t : FOTerm)
+    (hfunc : ∀ f : FuncSym, f.arity ≠ 0 → fn₁ f = fn₂ f)
     (hfree : ∀ z ∈ t.freeObjs, fn₁ (FuncSym.ofObj z) Fin.elim0 = fn₂ (FuncSym.ofObj z) Fin.elim0) :
     t.eval fn₁ = t.eval fn₂ := by
   simpa only [FOTerm.simulSubst_var] using
@@ -1220,7 +1245,7 @@ theorem FOFormula.eval_simulSubst {D : Type*} (φ : FOFormula) (σ : ObjSym → 
     · rw [ite_eq_left hy]; simp only [FOFormula.eval, hstep y hy]
 
 theorem FOFormula.eval_congr_free {D : Type*} (φ : FOFormula) {A B : ThreeValStruct D}
-    (hfunc : ∀ (f : FuncSym), f.arity ≠ 0 → A.interpFunc f = B.interpFunc f)
+    (hfunc : ∀ f : FuncSym, f.arity ≠ 0 → A.interpFunc f = B.interpFunc f)
     (hpred : ∀ P ∈ φ.allPreds, A.interpPred P = B.interpPred P)
     (hfree : ∀ z ∈ φ.freeObjs,
       A.interpFunc (FuncSym.ofObj z) Fin.elim0 = B.interpFunc (FuncSym.ofObj z) Fin.elim0) :
@@ -1276,7 +1301,7 @@ theorem FOFormula.eval_substPair_swap_of_eval_eq {D : Type*} (A : ThreeValStruct
     (φ : FOFormula) (x : ObjSym) {t s : FOTerm} (y : ObjSym)
     (hts : t.eval A.interpFunc = s.eval A.interpFunc) :
     (φ.substPair x t y s).eval A = (φ.substPair x s y t).eval A := by
-  rw [eval_substPair_eq, eval_substPair_eq, hts]
+  rw [eval_substPair_eq A, eval_substPair_eq A, hts]
 
 theorem eval_substMapOfLists {D : Type*} (A : ThreeValStruct D)
     {xs : List ObjSym} {ts : List FOTerm} (hlen : ts.length = xs.length) (z : ObjSym) :
@@ -1307,18 +1332,18 @@ theorem FOFormula.eval_simulSubst_substMapOfLists {D : Type*} (A : ThreeValStruc
 
 /-- Three-valued satisfaction $\mathfrak{A} \models \varphi \iff
 \varphi^{\mathfrak{A}} = \mathbf{t}$. -/
-def ThreeValStruct.ModelsFO {D : Type*} (A : ThreeValStruct D) (φ : FOFormula) : Prop :=
+@[expose] def ThreeValStruct.ModelsFO {D : Type*} (A : ThreeValStruct D) (φ : FOFormula) : Prop :=
   φ.eval A = .t
 
 @[simp] theorem ThreeValStruct.modelsFO_iff {D : Type*} (A : ThreeValStruct D) (φ : FOFormula) :
-    A.ModelsFO φ ↔ φ.eval A = .t := Iff.rfl
+    A.ModelsFO φ ↔ φ.eval A = .t := by rfl
 
 /-- Classical two-valued satisfaction $\mathcal{I} \models \varphi$. -/
-def TwoValStruct.ModelsFO {D : Type*} (I : TwoValStruct D) (φ : FOFormula) : Prop :=
+@[expose] def TwoValStruct.ModelsFO {D : Type*} (I : TwoValStruct D) (φ : FOFormula) : Prop :=
   φ.eval I.toThreeValStruct = .t
 
 @[simp] theorem TwoValStruct.modelsFO_iff {D : Type*} (I : TwoValStruct D) (φ : FOFormula) :
-    I.ModelsFO φ ↔ φ.eval I.toThreeValStruct = .t := Iff.rfl
+    I.ModelsFO φ ↔ φ.eval I.toThreeValStruct = .t := by rfl
 
 /-- Every two-valued structure has a non-empty domain, witnessed by the $0$-ary object symbol
 `0`. -/
@@ -1334,14 +1359,15 @@ structure DomainAtom (D : Type*) where
   args : Fin pred.arity → D
 
 /-- Evaluates a domain atom $A = (P, \bar{a})$ in a three-valued structure $\mathfrak{A}$. -/
-def ThreeValStruct.evalAtom {D : Type*} (A : ThreeValStruct D) (atA : DomainAtom D) : ThreeVal :=
+@[expose] def ThreeValStruct.evalAtom {D : Type*} (A : ThreeValStruct D) (atA : DomainAtom D) :
+    ThreeVal :=
   A.interpPred atA.pred atA.args
 
 @[simp] theorem ThreeValStruct.evalAtom_mk {D : Type*} (A : ThreeValStruct D) (P : PredSym)
     (args : Fin P.arity → D) : A.evalAtom ⟨P, args⟩ = A.interpPred P args := rfl
 
 /-- The set $At_D^{\mathrm{PSet}}$ of domain atoms whose predicate symbol belongs to `PSet`. -/
-def domainAtomsOf {D : Type*} (PSet : Finset PredSym) : Set (DomainAtom D) :=
+@[expose] def domainAtomsOf {D : Type*} (PSet : Finset PredSym) : Set (DomainAtom D) :=
   { atA : DomainAtom D | atA.pred ∈ PSet }
 
 @[simp] theorem mem_domainAtomsOf {D : Type*} {PSet : Finset PredSym} {atA : DomainAtom D} :
@@ -1349,7 +1375,7 @@ def domainAtomsOf {D : Type*} (PSet : Finset PredSym) : Set (DomainAtom D) :=
 
 /-- Evaluates the merged body formula $\varphi_{P(\bar{a})}^{\mathfrak{A}}$ for
 $A = (P, \bar{a})$. -/
-noncomputable def evalMergedBody {D : Type*} (Φ : FOIDDef) (A : ThreeValStruct D)
+@[expose] noncomputable def evalMergedBody {D : Type*} (Φ : FOIDDef) (A : ThreeValStruct D)
     (atA : DomainAtom D) : ThreeVal :=
   ThreeVal.supT { v | ∃ r ∈ Φ, ∃ hrP : r.headPred = atA.pred,
     ∃ as : List D, as.length = r.vars.length ∧
@@ -1359,7 +1385,7 @@ noncomputable def evalMergedBody {D : Type*} (Φ : FOIDDef) (A : ThreeValStruct 
       v = r.body.eval (A.updateObjs r.vars as) }
 
 /-- Updates $\mathfrak{A}[U : v]$ by assigning truth value $v$ to all domain atoms in $U$. -/
-noncomputable def ThreeValStruct.setAtoms {D : Type*} (A : ThreeValStruct D)
+@[expose] noncomputable def ThreeValStruct.setAtoms {D : Type*} (A : ThreeValStruct D)
     (U : Set (DomainAtom D)) (v : ThreeVal) : ThreeValStruct D where
   voc := A.voc
   interpFunc := A.interpFunc
@@ -1372,7 +1398,7 @@ noncomputable def ThreeValStruct.setAtoms {D : Type*} (A : ThreeValStruct D)
     (U : Set (DomainAtom D)) (v : ThreeVal) : (A.setAtoms U v).interpFunc = A.interpFunc := rfl
 
 /-- $\mathfrak{A}'$ is a $\Phi$-refinement of $\mathfrak{A}$ (`def:refinement`). -/
-def IsRefinement {D : Type*} (Φ : FOIDDef) (A A' : ThreeValStruct D) : Prop :=
+@[expose] def IsRefinement {D : Type*} (Φ : FOIDDef) (A A' : ThreeValStruct D) : Prop :=
   ∃ U : Set (DomainAtom D), U.Nonempty ∧ U ⊆ domainAtomsOf Φ.defPreds ∧
     (∀ atA ∈ U, A.evalAtom atA = .u) ∧
     ((A' = A.setAtoms U .t ∧ ∀ atA ∈ U, evalMergedBody Φ A atA = .t) ∨
@@ -1380,14 +1406,15 @@ def IsRefinement {D : Type*} (Φ : FOIDDef) (A A' : ThreeValStruct D) : Prop :=
 
 /-- $\mathfrak{A}$ expands a $\Phi$-context $\mathcal{O}$ on functions and non-defined
 predicates. -/
-def ThreeValStruct.ExpandsContext {D : Type*} (Φ : FOIDDef) (A : ThreeValStruct D)
+@[expose] def ThreeValStruct.ExpandsContext {D : Type*} (Φ : FOIDDef) (A : ThreeValStruct D)
     (O : TwoValStruct D) : Prop :=
   A.voc = O.voc ∧ A.interpFunc = O.interpFunc ∧
     ∀ P ∉ Φ.defPreds, ∀ args : Fin P.arity → D,
       A.interpPred P args = Bool.toThreeVal (O.interpPred P args)
 
 /-- Initial three-valued structure $\mathfrak{A}_0$ mapping defined atoms to $\mathbf{u}$. -/
-def initThreeValStruct {D : Type*} (Φ : FOIDDef) (O : TwoValStruct D) : ThreeValStruct D where
+@[expose] def initThreeValStruct {D : Type*} (Φ : FOIDDef) (O : TwoValStruct D) : ThreeValStruct D
+    where
   voc := O.voc
   interpFunc := O.interpFunc
   interpPred P args := if P ∈ Φ.defPreds then .u else Bool.toThreeVal (O.interpPred P args)
@@ -1395,10 +1422,10 @@ def initThreeValStruct {D : Type*} (Φ : FOIDDef) (O : TwoValStruct D) : ThreeVa
 @[simp] theorem initThreeValStruct_evalAtom_of_mem {D : Type*} (Φ : FOIDDef) (O : TwoValStruct D)
     {atA : DomainAtom D} (hA : atA.pred ∈ FOIDDef.defPreds Φ) :
     (initThreeValStruct Φ O).evalAtom atA = .u := by
-  simp only [initThreeValStruct, ThreeValStruct.evalAtom, hA, ↓reduceIte]
+  cases O; simp only [initThreeValStruct, ThreeValStruct.evalAtom, hA, ↓reduceIte]
 
 /-- $\mathfrak{A}_\lambda$ is the $\le_{\mathrm{p}}$-limit of $(\mathfrak{A}_i)_{i < \lambda}$. -/
-def IsPLimit {D : Type u} (Φ : FOIDDef) (O : TwoValStruct D) (lam : Ordinal.{u})
+@[expose] def IsPLimit {D : Type u} (Φ : FOIDDef) (O : TwoValStruct D) (lam : Ordinal.{u})
     (A : Ordinal.{u} → ThreeValStruct D) (Alam : ThreeValStruct D) : Prop :=
   Alam.ExpandsContext Φ O ∧ (∀ i < lam, (A i).leP Alam) ∧
     (∀ B : ThreeValStruct D, B.ExpandsContext Φ O → (∀ i < lam, (A i).leP B) → Alam.leP B)
@@ -1418,32 +1445,33 @@ structure IsWfInduction {D : Type u} (Φ : FOIDDef) (O : TwoValStruct D)
   limit_step : ∀ lam ≤ β, Order.IsSuccLimit lam → IsPLimit Φ O lam A (A lam)
 
 /-- Terminal well-founded induction $(\mathfrak{A}_i)_{0 \le i \le \beta}$ of $\Phi$. -/
-def IsTerminalWfInduction {D : Type u} (Φ : FOIDDef) (O : TwoValStruct D)
+@[expose] def IsTerminalWfInduction {D : Type u} (Φ : FOIDDef) (O : TwoValStruct D)
     (β : Ordinal.{u}) (A : Ordinal.{u} → ThreeValStruct D) : Prop :=
   IsWfInduction Φ O β A ∧ ¬ ∃ A' : ThreeValStruct D, IsRefinement Φ (A β) A'
 
 /-- Well-founded model $\mathcal{W}$ of $\Phi$ in context $\mathcal{O}$. -/
-def IsWfModel {D : Type u} (Φ : FOIDDef) (O : TwoValStruct D) (W : ThreeValStruct D) : Prop :=
+@[expose] def IsWfModel {D : Type u} (Φ : FOIDDef) (O : TwoValStruct D)
+    (W : ThreeValStruct D) : Prop :=
   ∃ (β : Ordinal.{u}) (A : Ordinal.{u} → ThreeValStruct D),
     IsTerminalWfInduction Φ O β A ∧ W = A β
 
 /-- Well-founded satisfaction $\mathcal{I} \models_{\mathrm{wf}} \Phi$ of a definition. -/
-def TwoValStruct.ModelsWfDef {D : Type*} (I : TwoValStruct D) (Φ : FOIDDef) : Prop :=
+@[expose] def TwoValStruct.ModelsWfDef {D : Type*} (I : TwoValStruct D) (Φ : FOIDDef) : Prop :=
   IsWfModel Φ I I.toThreeValStruct
 
 /-- $\Phi$ is total in $\mathcal{O}$ if it has a two-valued well-founded model in $\mathcal{O}$. -/
-def FOIDDef.IsTotalInContext {D : Type*} (Φ : FOIDDef) (O : TwoValStruct D) : Prop :=
+@[expose] def FOIDDef.IsTotalInContext {D : Type*} (Φ : FOIDDef) (O : TwoValStruct D) : Prop :=
   ∃ W : ThreeValStruct D, IsWfModel Φ O W ∧ W.IsTwoValued
 
 /-- A definition $\Phi$ is total if it is total in every context. -/
-def FOIDDef.IsTotal (Φ : FOIDDef) : Prop :=
+@[expose] def FOIDDef.IsTotal (Φ : FOIDDef) : Prop :=
   ∀ (D : Type) (O : TwoValStruct D), Φ.IsTotalInContext O
 
 @[simp] theorem FOIDDef.isTotal_iff (Φ : FOIDDef) :
-    Φ.IsTotal ↔ ∀ (D : Type) (O : TwoValStruct D), Φ.IsTotalInContext O := Iff.rfl
+    Φ.IsTotal ↔ ∀ (D : Type) (O : TwoValStruct D), Φ.IsTotalInContext O := by rfl
 
 /-- Well-founded satisfaction $\mathcal{I} \models_{\mathrm{wf}} \varphi$ for $\mathrm{FO(ID)}$. -/
-def TwoValStruct.ModelsWf {D : Type*} : TwoValStruct D → FOIDFormula → Prop
+@[expose] def TwoValStruct.ModelsWf {D : Type*} : TwoValStruct D → FOIDFormula → Prop
   | I, .fo φ => I.ModelsFO φ
   | I, .defn Φ => I.ModelsWfDef Φ
   | I, .neg φ => ¬ I.ModelsWf φ
@@ -1454,15 +1482,15 @@ def TwoValStruct.ModelsWf {D : Type*} : TwoValStruct D → FOIDFormula → Prop
   | I, .ex x φ => ∃ a : D, (I.updateObj x a).ModelsWf φ
 
 @[simp] theorem TwoValStruct.modelsWf_fo {D : Type*} (I : TwoValStruct D) (φ : FOFormula) :
-    I.ModelsWf (.fo φ) ↔ I.ModelsFO φ := Iff.rfl
+    I.ModelsWf (.fo φ) ↔ I.ModelsFO φ := by rfl
 @[simp] theorem TwoValStruct.modelsWf_defn {D : Type*} (I : TwoValStruct D) (Φ : FOIDDef) :
-    I.ModelsWf (.defn Φ) ↔ I.ModelsWfDef Φ := Iff.rfl
+    I.ModelsWf (.defn Φ) ↔ I.ModelsWfDef Φ := by rfl
 
 /-- Validity of an $\mathrm{FO(ID)}$-formula under the well-founded semantics. -/
-def FOIDFormula.IsWfValid (φ : FOIDFormula) : Prop :=
+@[expose] def FOIDFormula.IsWfValid (φ : FOIDFormula) : Prop :=
   ∀ (D : Type) (I : TwoValStruct D), I.ModelsWf φ
 
 @[simp] theorem FOIDFormula.isWfValid_iff (φ : FOIDFormula) :
-    φ.IsWfValid ↔ ∀ (D : Type) (I : TwoValStruct D), I.ModelsWf φ := Iff.rfl
+    φ.IsWfValid ↔ ∀ (D : Type) (I : TwoValStruct D), I.ModelsWf φ := by rfl
 
 end Papers.arxiv_2609_26337

@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Thomas Sinclair, "An operator-theory
-   construction on geometric lattices", arXiv:2603.24949 (v1), https://arxiv.org/abs/2603.24949.
+   construction on geometric lattices", arXiv:2603.24949 (v2), https://arxiv.org/abs/2603.24949.
    Original paper copyright (c) 2026 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -26,7 +26,7 @@ import Mathlib.LinearAlgebra.Projection
 # Projective Geometries and $q$-Hahn-Type Jacobi Coefficients
 
 This module formalizes Section 5.3 ("Projective geometries and $q$-Hahn-type coefficients") of
-Thomas Sinclair, "An operator-theory construction on geometric lattices" (`arXiv:2603.24949v1`)
+Thomas Sinclair, "An operator-theory construction on geometric lattices" (`arXiv:2603.24949v2`)
 under standard Lean axioms:
 
 1. **$q$-numbers $[m]_q$**: definition `qNumber`, equivalence with `QAnalogue.qInt` and
@@ -82,7 +82,7 @@ under standard Lean axioms:
 
 ## Formalization Notes
 
-- **Projective geometry resolvent formula (`jacobi-v1.tex`, `arXiv:2603.24949v1`, line 767)**:
+- **Projective geometry resolvent formula (`jacobi-v1.tex`, `arXiv:2603.24949v2`, line 767)**:
   Specializing Corollary 4.7, the source writes
   $G_{\mathrm{PG}(r-1,q)}(t) = D^{(r,q)}_{r-1}(t) / D^{(r,q)}_r(t)$, where $D^{(r,q)}_k(t)$ is the
   leading $(k+1) \times (k+1)$ principal minor determinant. In general $\beta_k$ is not palindromic,
@@ -93,7 +93,7 @@ under standard Lean axioms:
   $D_2(1/2) = 1/16 \neq 0$, true $(0,0)$-resolvent $4$, and leading ratio
   $D_1(1/2)/D_2(1/2) = 13 \neq 4$ (`projGeom_zmod2_fin2_resolvent_counterexample`).
 - **Affine geometry radial coefficient at $k = 0$ (Remark 5.7, `jacobi-v1.tex`,
-  `arXiv:2603.24949v1`, lines 780-786)**: Adjoining a bottom element $\emptyset$ to the affine
+  `arXiv:2603.24949v2`, lines 780-786)**: Adjoining a bottom element $\emptyset$ to the affine
   subspaces of $\mathbb{F}_q^r$ gives a lattice of rank $r + 1$ with radial coefficients
   $\beta_0, \dots, \beta_r$. The displayed formula
   $\frac{1}{2}(q-1)q^{k-1/2}\sqrt{[k]_q [r-k+1]_q}$ holds for the nonempty-flat transitions

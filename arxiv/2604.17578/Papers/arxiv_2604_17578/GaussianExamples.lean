@@ -4,7 +4,7 @@ module
    Adapted (AI-generated Lean 4 formalization) from: Liangzu Peng, Uday Kiran Reddy Tadipatri,
    Ziqing Xu, Eric Eaton, René Vidal, "Recovery Guarantees for Continual Learning of Dependent
    Tasks: Memory, Data-Dependent Regularization, and Data-Dependent Weights", arXiv:2604.17578
-   (v1), https://arxiv.org/abs/2604.17578. Original paper copyright (c) 2026 the author(s),
+   (v2), https://arxiv.org/abs/2604.17578. Original paper copyright (c) 2026 the author(s),
    licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without
    warranties (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications:
    mathematical statements and proofs translated and formalized in Lean 4; no endorsement by the
@@ -23,7 +23,7 @@ import Mathlib.Probability.Independence.CharacteristicFunction
 # Worked Examples, Remarks, and Standing-Assumptions Non-Vacuity Witness
 
 Formalizes the worked examples and mathematical remarks of `CL_AISTATS_2026.tex`
-(arXiv:2604.17578v1), a joint non-vacuity witness for the standing assumptions on an infinite
+(arXiv:2604.17578v2), a joint non-vacuity witness for the standing assumptions on an infinite
 bounded parameter space. All proofs rely only on standard Lean axioms.
 
 ## Main declarations

@@ -41,8 +41,8 @@ algebras in decreasing variable order.
 
 ## Source correspondence
 
-Compiled source `TK_Kim_151.tex` (supporting non-circular basis
-definitions for eqs. (15), (18), and (28)).
+Compiled source `TK_Kim_151.tex` (supporting non-circular basis definitions for compiled
+Eqs. (16), (19), and (30), lines 207, 243, 357).
 
 ## Formalization Notes
 
@@ -317,6 +317,11 @@ variables in strictly decreasing index order. -/
 noncomputable def orderedMonomialProd {𝒜 : Type v} [Ring 𝒜] (c : ℕ → 𝒜)
     (m : ℕ →₀ ℕ) : 𝒜 :=
   ((m.support.sort (· ≥ ·)).map fun l ↦ c l ^ m l).prod
+
+/-- Definitional unfolding of `orderedMonomialProd`. -/
+theorem orderedMonomialProd_def {𝒜 : Type v} [Ring 𝒜] (c : ℕ → 𝒜) (m : ℕ →₀ ℕ) :
+    orderedMonomialProd c m = ((m.support.sort (· ≥ ·)).map fun l ↦ c l ^ m l).prod := by
+  rw [orderedMonomialProd]
 
 /-- Ordered evaluation of a universal coefficient polynomial `p : MvPolynomial (Option ℕ) ℤ` at
 scalar `lam : R` (`Option.none`) and operator sequence `c : ℕ → 𝒜` (`Option.some l`). -/

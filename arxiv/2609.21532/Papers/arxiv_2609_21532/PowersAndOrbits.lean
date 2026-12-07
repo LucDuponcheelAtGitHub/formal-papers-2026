@@ -14,7 +14,7 @@ module
 public import PaperLib.Combinatorics.LatinSquare.CriticalSetBounds
 public import Papers.arxiv_2609_21532.Conjugacy
 public import Papers.arxiv_2609_21532.Defs
-public import PaperLib.Combinatorics.LatinSquare.Interchange
+import PaperLib.Combinatorics.LatinSquare.Interchange
 
 /-!
 # Power Invariance, Order Bounds, Entry Orbits, and Algorithm 1
@@ -35,9 +35,11 @@ inside `namespace Papers.arxiv_2609_21532`:
   contains a $\Theta$-critical set of $L$.
 - Proposition 2.5 and trivial order evaluations (`n = 0, 1, 2`):
   $\mathrm{scs}_\Theta(L) \le \min_{0 \le k < o(\Theta)} \mathrm{scs}_{\Theta^k}(L)$,
-  `scsTheta Θ L ≤ L.scs`, `n = 0`/`1`/`2` exact values `0`, `0`, and `1`, and the `scsThetaOrder`
-  comparisons (`fixedLatinSquares Θ` infimum, equal fixed-square loci, coprime powers, and
-  matching minimizers).
+  `scsTheta Θ L ≤ L.scs`, `n = 0`/`1`/`2` exact values `0`, `0`, and `1`, the `scsThetaOrder`
+  comparisons (`fixedLatinSquares Θ` infimum, equal fixed-square loci, coprime powers,
+  matching minimizers, `scsThetaOrder = 0`, `scsThetaOrder ≤ 1`, prime-order reduction), and the
+  equivalence between Proposition 2.5's order-level inequality on `thetaHalf m` (`k = 0`) and
+  `LatinSquare.EvenNelderCriticalSetConjecture`.
 - Lemma 2.7: every $P \in \mathrm{CS}_\Theta(L)$ meets
   each $\Theta$-orbit in at most one entry, whence
   $\mathrm{scs}_\Theta(L) \le \mathrm{lcs}_\Theta(L) \le |\mathrm{Orb}_\Theta(L)|$.
@@ -52,11 +54,18 @@ source proof's deduction of the order-level inequality `scsThetaOrder n Θ ≤ s
 from Lemma 2.4 establishes `scsThetaOrder n Θ ≤ sInf ((scsTheta (Θ ^ k)) '' fixedLatinSquares Θ)`
 (`scsThetaOrder_le_sInf_pow_image`) directly, because `fixedLatinSquares Θ` can be a proper subset
 of `fixedLatinSquares (Θ ^ k)` (and the restricted infimum can strictly exceed
-`scsThetaOrder n (Θ ^ k)`). The order-level inequality `scsThetaOrder n Θ ≤ scsThetaOrder n (Θ ^ k)`
-is proved whenever `fixedLatinSquares (Θ ^ k) = fixedLatinSquares Θ`, whenever
-`Nat.Coprime k (orderOf Θ)`, whenever a minimizer for `Θ ^ k` lies in `fixedLatinSquares Θ`, and
-unconditionally for orders `n ≤ 2`; no counterexample to the general order-level inequality is
-known (verified for `n ≤ 4` exhaustively and across the tabulated classes for `n ∈ {5, 6}`).
+`scsThetaOrder n (Θ ^ k)`, as shown at `n = 4, k = 0` on class `c_{4.1.6}` in
+`OrderFourBounds.lean`). Moreover, `prop25_orderLevel_thetaHalf_iff_evenNelder` and
+`prop25_orderLevel_implies_evenNelder` prove that even the single `k = 0` specialization of the
+unconditional order-level inequality to the fixed-point-free involution autotopism `thetaHalf m` on
+`Fin (2 * m)` is equivalent to the open 1977 `LatinSquare.EvenNelderCriticalSetConjecture`. The
+order-level inequality `scsThetaOrder n Θ ≤ scsThetaOrder n (Θ ^ k)` is proved whenever
+`fixedLatinSquares (Θ ^ k) = fixedLatinSquares Θ`, whenever `Nat.Coprime k (orderOf Θ)`, whenever
+a minimizer for `Θ ^ k` lies in `fixedLatinSquares Θ`, whenever `scsThetaOrder n Θ ≤ 1`, whenever
+`Nat.Prime (orderOf Θ)` with `scsThetaOrder n Θ ≤ scsThetaOrder n 1`, and unconditionally for
+orders `n ≤ 2` (and `n ≤ 3` in `OrderFourBounds.lean`); no counterexample to the general
+order-level inequality is known (verified for `n ≤ 4` exhaustively and across the tabulated
+classes for `n ∈ {5, 6}`).
 
 ## Main declarations
 
@@ -72,9 +81,17 @@ known (verified for `n ≤ 4` exhaustively and across the tabulated classes for 
   `Papers.arxiv_2609_21532.scsTheta_le_scsTheta_pow`,
   `Papers.arxiv_2609_21532.scsTheta_le_sInf_pow`,
   `Papers.arxiv_2609_21532.scsThetaOrder_le_sInf_pow_image`,
+  `Papers.arxiv_2609_21532.scsThetaOrder_le_inf'_pow_image`,
   `Papers.arxiv_2609_21532.scsThetaOrder_le_scsThetaOrder_pow_of_coprime`,
   `Papers.arxiv_2609_21532.scsThetaOrder_le_scsThetaOrder_pow_of_minimizer`,
-  `Papers.arxiv_2609_21532.scsThetaOrder_le_scsThetaOrder_pow_of_le_two`.
+  `Papers.arxiv_2609_21532.scsThetaOrder_eq_zero_of_pow`,
+  `Papers.arxiv_2609_21532.scsThetaOrder_le_scsThetaOrder_pow_of_le_one`,
+  `Papers.arxiv_2609_21532.scsThetaOrder_le_scsThetaOrder_pow_of_prime_order`,
+  `Papers.arxiv_2609_21532.scsThetaOrder_le_scsThetaOrder_pow_of_le_two`,
+  `Papers.arxiv_2609_21532.halfShift`, `Papers.arxiv_2609_21532.thetaHalf`,
+  `Papers.arxiv_2609_21532.scsThetaOrder_two_mul_thetaHalf`,
+  `Papers.arxiv_2609_21532.prop25_orderLevel_thetaHalf_iff_evenNelder`,
+  `Papers.arxiv_2609_21532.prop25_orderLevel_implies_evenNelder`.
 - `Papers.arxiv_2609_21532.scsTheta_fin_zero`, `Papers.arxiv_2609_21532.lcsTheta_fin_zero`,
   `Papers.arxiv_2609_21532.scsThetaOrder_fin_zero`,
   `Papers.arxiv_2609_21532.lcsThetaOrder_fin_zero`,
@@ -91,33 +108,39 @@ known (verified for `n ≤ 4` exhaustively and across the tabulated classes for 
 ## Source correspondence
 
 `main_arxiv.tex` (`arXiv:2609.21532v1`):
-- Section 1 (`table:scs_lcs`, lines 76--92): `lcsTheta_one_eq_lcs`,
+- Section 1 (Table 1, lines 76--92): `lcsTheta_one_eq_lcs`,
   `lcsThetaOrder_one_eq_lcsOrder`, `scsThetaOrder_one_le_three_eq`, `lcsThetaOrder_one_le_two_eq`,
   and links to `LatinSquare.scsOrder_two_mul_le`, `LatinSquare.NelderCriticalSetConjecture`.
-- Lemma `\label{lemma_powers}` (lines 128--132): `isThetaCompletableTo_actPartial_iff`,
+- Lemma 2.2 (lines 128--132): `isThetaCompletableTo_actPartial_iff`,
   `isThetaCompletableTo_actPartial`, `isUniquelyThetaCompletableTo_actPartial_iff`,
   `isUniquelyThetaCompletableTo_actPartial`, `isThetaCompletable_actPartial_iff`,
   `isUniquelyThetaCompletable_actPartial_iff`.
-- Proposition `\label{proposition_powers}` (lines 134--137): `isThetaCriticalSet_actPartial_iff`,
+- Proposition 2.3 (lines 134--137): `isThetaCriticalSet_actPartial_iff`,
   `mem_thetaCriticalSets_actPartial_iff`, `actPartial_mem_thetaCriticalSets`,
   `actPartial_pow_mem_thetaCriticalSets`.
-- Lemma `\label{lemma_bounds}` (lines 143--147): `fixedLatinSquares_subset_pow`,
+- Lemma 2.4 (lines 143--147): `fixedLatinSquares_subset_pow`,
   `isUniquelyThetaCompletableTo_of_pow`, `exists_subset_thetaCriticalSets_of_pow`.
-- Line 151 and Proposition `\label{proposition_bounds}` (lines 151--155): `scsTheta_le_scs`,
+- Line 151 and Proposition 2.5 (lines 151--155): `scsTheta_le_scs`,
   `scsTheta_fin_zero`, `lcsTheta_fin_zero`, `scsThetaOrder_fin_zero`, `lcsThetaOrder_fin_zero`,
   `scsTheta_fin_one`, `lcsTheta_fin_one`, `scsThetaOrder_fin_one`, `lcsThetaOrder_fin_one`,
   `fixedLatinSquares_eq_univ_of_fin_two`, `scsTheta_fin_two`, `lcsTheta_fin_two`,
   `scsThetaOrder_fin_two`, `lcsThetaOrder_fin_two`, `scsTheta_le_scsTheta_pow`,
   `scsTheta_le_inf'_pow`, `scsTheta_le_sInf_pow`, `scsThetaOrder_le_sInf_pow_image`,
-  `scsThetaOrder_le_scsThetaOrder_pow_of_fixed_eq`,
+  `scsThetaOrder_le_inf'_pow_image`, `scsThetaOrder_le_scsThetaOrder_pow_of_fixed_eq`,
   `scsThetaOrder_le_scsThetaOrder_pow_of_coprime`,
   `scsThetaOrder_le_scsThetaOrder_pow_of_minimizer`,
-  `scsThetaOrder_le_scsThetaOrder_pow_of_le_two`.
-- Lemma `\label{lemma_orbit}`, `\label{eq_orb}` (lines 173--177):
+  `scsThetaOrder_eq_zero_of_pow`, `scsThetaOrder_le_scsThetaOrder_pow_of_le_one`,
+  `scsThetaOrder_le_scsThetaOrder_pow_of_prime_order`,
+  `scsThetaOrder_le_scsThetaOrder_pow_of_le_two`, `halfShift`, `thetaHalf`,
+  `backCirculant_mem_fixedLatinSquares_thetaHalf`, `sq_le_scsTheta_thetaHalf`,
+  `scsThetaOrder_two_mul_thetaHalf`, `prop25_orderLevel_thetaHalf_iff_evenNelder`,
+  `prop25_orderLevel_implies_evenNelder`,
+  `scsThetaOrder_two_mul_thetaHalf_le_pow_of_evenNelder`.
+- Lemma 2.7, eq. (4) (lines 173--177):
   `injOn_entryOrbit_of_mem_thetaCriticalSets`, `ncard_inter_entryOrbit_le_one`,
   `filledCellCount_le_ncard_entryOrbits_of_mem`, `scsTheta_le_lcsTheta`,
   `lcsTheta_le_ncard_entryOrbits`.
-- Algorithm `\label{alg_1}` (`Sizes`, lines 181--202): `IsOrbitTransversal`,
+- Algorithm 1 (`Sizes`, lines 181--202): `IsOrbitTransversal`,
   `exists_isOrbitTransversal`, `card_eq_ncard_entryOrbits_of_isOrbitTransversal`, `alg1Sizes`,
   `alg1PosSizes`, `coe_alg1Sizes_eq_criticalSetSizeSpectrum`,
   `alg1PosSizes_eq_alg1Sizes_of_not_empty`.
@@ -125,9 +148,16 @@ known (verified for `n ≤ 4` exhaustively and across the tabulated classes for 
 ## Formalization Notes
 
 See `Papers/arxiv_2609_21532/OrderFourBounds.lean` and `README.md#formalization-notes`:
-- Line 151's claim that `Table 1` (`scs(n)`) upper-bounds `scsTheta Θ L` fails at `n = 4` on
+- Proposition 2.5 (lines 151--155) deduces `scsThetaOrder n Θ ≤ scsThetaOrder n (Θ ^ k)` from
+  Lemma 2.4, which only yields `scsThetaOrder_le_sInf_pow_image` /
+  `scsThetaOrder_le_inf'_pow_image`; class `c_{4.1.6}` in `OrderFourBounds.lean`
+  (`scsThetaOrder_lt_sInf_pow_image_theta416`) shows the restricted infimum can strictly exceed
+  `scsThetaOrder n (Θ ^ k)`, and `prop25_orderLevel_thetaHalf_iff_evenNelder` /
+  `prop25_orderLevel_implies_evenNelder` prove that the unconditional order-level claim at
+  `k = 0` is equivalent on `thetaHalf m` to `LatinSquare.EvenNelderCriticalSetConjecture`.
+- Line 151's claim that Table 1 (`scs(n)`) upper-bounds `scsTheta Θ L` fails at `n = 4` on
   `latinSquare4_1` (`scsOrder 4 ≤ 4 < 5 = scsTheta 1 latinSquare4_1`).
-- Algorithm `\label{alg_1}` starts its loop at `k = 1`, missing size `0` when
+- Algorithm 1 (lines 181--202) starts its loop at `k = 1`, missing size `0` when
   `fixedLatinSquares Θ = {L}` (e.g. `n = 1` or class `c_{3.10}`); `alg1Sizes` includes `k = 0`
   to match `criticalSetSizeSpectrum Θ L` unconditionally.
 -/
@@ -600,6 +630,17 @@ theorem scsThetaOrder_le_sInf_pow_image {n : ℕ} {Θ : Paratopism (Fin n)}
   have hmem : scsTheta Θ L ∈ (scsTheta Θ) '' fixedLatinSquares Θ := ⟨L, hL, rfl⟩
   exact (Nat.sInf_le hmem).trans (scsTheta_le_scsTheta_pow hL k)
 
+/-- Restricted minimum bound for `scsThetaOrder`: $\mathrm{scs}_\Theta(n)$ is at most
+$\min_{0 \le k < o(\Theta)} \inf_{L \in \mathcal{L}(\Theta)} \mathrm{scs}_{\Theta^k}(L)$ via
+`Finset.inf'`. -/
+theorem scsThetaOrder_le_inf'_pow_image {n : ℕ} {Θ : Paratopism (Fin n)}
+    (hne : (fixedLatinSquares Θ).Nonempty) :
+    scsThetaOrder n Θ ≤
+      (Finset.range (orderOf Θ)).inf'
+        (Finset.nonempty_range_iff.mpr (orderOf_pos Θ).ne')
+        fun k ↦ sInf ((scsTheta (Θ ^ k)) '' fixedLatinSquares Θ) :=
+  Finset.le_inf' _ _ fun k _ ↦ scsThetaOrder_le_sInf_pow_image hne k
+
 /-- Order-level power comparison `scsThetaOrder n Θ ≤ scsThetaOrder n (Θ ^ k)` when
 `fixedLatinSquares (Θ ^ k) = fixedLatinSquares Θ`. -/
 theorem scsThetaOrder_le_scsThetaOrder_pow_of_fixed_eq {n : ℕ} {Θ : Paratopism (Fin n)}
@@ -669,6 +710,408 @@ theorem scsThetaOrder_le_scsThetaOrder_pow_of_le_two {n : ℕ} (hn : n ≤ 2)
     rw [scsThetaOrder_fin_two hne,
       scsThetaOrder_fin_two (hne.mono (fixedLatinSquares_subset_pow Θ k))]
   | _ + 3 => omega
+
+/-- If `fixedLatinSquares Θ` is nonempty and `scsThetaOrder n (Θ ^ k) = 0`, then
+`scsThetaOrder n Θ = 0`. -/
+theorem scsThetaOrder_eq_zero_of_pow {n : ℕ} {Θ : Paratopism (Fin n)}
+    (hne : (fixedLatinSquares Θ).Nonempty) {k : ℕ}
+    (h0 : scsThetaOrder n (Θ ^ k) = 0) : scsThetaOrder n Θ = 0 := by
+  obtain ⟨L, hLk, hscs⟩ :=
+    Nat.sInf_mem ((hne.mono (fixedLatinSquares_subset_pow Θ k)).image (scsTheta (Θ ^ k)))
+  have hscs0 : scsTheta (Θ ^ k) L = 0 := hscs.trans (scsThetaOrder_def n (Θ ^ k) ▸ h0)
+  obtain ⟨P, hP, hcnt⟩ :=
+    exists_mem_thetaCriticalSets_filledCellCount_eq_scsTheta hLk
+  have hP0 : LatinSquare.filledCellCount P = 0 := hcnt.trans hscs0
+  have hPnone : P = fun _ _ ↦ none := by
+    funext r c
+    by_contra hne'
+    obtain ⟨s, hs⟩ := Option.ne_none_iff_exists'.mp hne'
+    have hmem : (r, c) ∈ LatinSquare.filledCells P :=
+      LatinSquare.mem_filledCells_iff.mpr (by simp [hs])
+    have hpos : 0 < LatinSquare.filledCellCount P := by
+      rw [LatinSquare.filledCellCount_def]
+      exact Finset.card_pos.mpr ⟨(r, c), hmem⟩
+    omega
+  have hU := (isThetaCriticalSet_iff.mp (mem_thetaCriticalSets_iff.mp hP)).1
+  have hfix_sub : fixedLatinSquares (Θ ^ k) ⊆ {L} := fun M hM ↦
+    Set.mem_singleton_iff.mpr
+      ((isUniquelyThetaCompletableTo_iff.mp hU).2 M hM fun _ _ _ hs ↦ by simp [hPnone] at hs)
+  rcases hne with ⟨L₀, hL₀⟩
+  have hL₀_eq : L₀ = L :=
+    Set.mem_singleton_iff.mp (hfix_sub (fixedLatinSquares_subset_pow Θ k hL₀))
+  have hfix_eq : fixedLatinSquares (Θ ^ k) = fixedLatinSquares Θ :=
+    Set.Subset.antisymm (fun M hM ↦ by
+      have : M = L := Set.mem_singleton_iff.mp (hfix_sub hM)
+      exact this ▸ hL₀_eq ▸ hL₀) (fixedLatinSquares_subset_pow Θ k)
+  exact Nat.le_zero.mp
+    ((scsThetaOrder_le_scsThetaOrder_pow_of_fixed_eq ⟨L₀, hL₀⟩ hfix_eq).trans_eq h0)
+
+/-- Order-level power comparison `scsThetaOrder n Θ ≤ scsThetaOrder n (Θ ^ k)` whenever
+`scsThetaOrder n Θ ≤ 1`. -/
+theorem scsThetaOrder_le_scsThetaOrder_pow_of_le_one {n : ℕ} {Θ : Paratopism (Fin n)}
+    (hne : (fixedLatinSquares Θ).Nonempty) (hle : scsThetaOrder n Θ ≤ 1) (k : ℕ) :
+    scsThetaOrder n Θ ≤ scsThetaOrder n (Θ ^ k) := by
+  rcases Nat.le_one_iff_eq_zero_or_eq_one.mp hle with h0 | h1
+  · rw [h0]; exact Nat.zero_le _
+  · rw [h1]
+    by_contra hlt
+    have hpow0 : scsThetaOrder n (Θ ^ k) = 0 := by omega
+    have hΘ0 : scsThetaOrder n Θ = 0 := scsThetaOrder_eq_zero_of_pow hne hpow0
+    omega
+
+/-- Order-level power comparison `scsThetaOrder n Θ ≤ scsThetaOrder n (Θ ^ k)` whenever
+`orderOf Θ` is prime and `scsThetaOrder n Θ ≤ scsThetaOrder n 1`. -/
+theorem scsThetaOrder_le_scsThetaOrder_pow_of_prime_order {n : ℕ} {Θ : Paratopism (Fin n)}
+    (hne : (fixedLatinSquares Θ).Nonempty) (hp : (orderOf Θ).Prime)
+    (hle1 : scsThetaOrder n Θ ≤ scsThetaOrder n 1) (k : ℕ) :
+    scsThetaOrder n Θ ≤ scsThetaOrder n (Θ ^ k) := by
+  by_cases hd : orderOf Θ ∣ k
+  · rcases hd with ⟨m, rfl⟩
+    rw [pow_mul, pow_orderOf_eq_one, one_pow]
+    exact hle1
+  · exact scsThetaOrder_le_scsThetaOrder_pow_of_coprime hne (hp.coprime_iff_not_dvd.mpr hd).symm
+
+/-! ### Even-order involution `thetaHalf` and reduction to Nelder's Conjecture -/
+
+/-- The fixed-point-free involution `x ↦ (x + m) mod (2 * m)` on `Fin (2 * m)` (and identity on
+`Fin 0` when `m = 0`). -/
+def halfShift (m : ℕ) : Equiv.Perm (Fin (2 * m)) where
+  toFun x := ⟨(x.val + m) % (2 * m), Nat.mod_lt _ x.pos⟩
+  invFun x := ⟨(x.val + m) % (2 * m), Nat.mod_lt _ x.pos⟩
+  left_inv x := by
+    dsimp only; ext; simp only [Nat.mod_add_mod]
+    rw [show x.val + m + m = x.val + 2 * m by omega, Nat.add_mod_right, Nat.mod_eq_of_lt x.isLt]
+  right_inv x := by
+    dsimp only; ext; simp only [Nat.mod_add_mod]
+    rw [show x.val + m + m = x.val + 2 * m by omega, Nat.add_mod_right, Nat.mod_eq_of_lt x.isLt]
+
+@[simp]
+lemma halfShift_apply (m : ℕ) (x : Fin (2 * m)) :
+    (halfShift m x).val = (x.val + m) % (2 * m) := by rfl
+
+@[simp]
+lemma halfShift_halfShift (m : ℕ) (x : Fin (2 * m)) :
+    halfShift m (halfShift m x) = x :=
+  (halfShift m).left_inv x
+
+@[simp]
+lemma halfShift_symm (m : ℕ) : (halfShift m).symm = halfShift m := by rfl
+
+lemma halfShift_ne_self {m : ℕ} (hm : 0 < m) (x : Fin (2 * m)) :
+    halfShift m x ≠ x := by
+  intro h
+  have hv := congrArg Fin.val h
+  simp only [halfShift_apply] at hv
+  have hx := x.isLt
+  by_cases hlt : x.val + m < 2 * m
+  · rw [Nat.mod_eq_of_lt hlt] at hv; omega
+  · rw [Nat.mod_eq_sub_mod (by omega), Nat.mod_eq_of_lt (by omega)] at hv; omega
+
+/-- The involution autotopism `(1; (1, halfShift m, halfShift m))` on `Fin (2 * m)`. -/
+def thetaHalf (m : ℕ) : Paratopism (Fin (2 * m)) :=
+  Paratopism.ofPair 1 ![1, halfShift m, halfShift m]
+
+lemma thetaHalf_def (m : ℕ) :
+    thetaHalf m = Paratopism.ofPair 1 ![1, halfShift m, halfShift m] := by rfl
+
+@[simp]
+lemma thetaHalf_sq (m : ℕ) : thetaHalf m ^ 2 = 1 := by
+  rw [sq, thetaHalf_def, Paratopism.ofPair_mul]
+  apply Paratopism.ext_pair
+  · simp
+  · rw [Paratopism.compPerm_ofPair, Paratopism.compPerm_one]
+    ext i x
+    fin_cases i <;> simp [Equiv.Perm.mul_apply]
+
+@[simp]
+lemma thetaHalf_inv (m : ℕ) : (thetaHalf m)⁻¹ = thetaHalf m :=
+  inv_eq_of_mul_eq_one_right (by simpa [sq] using thetaHalf_sq m)
+
+private lemma mem_fixedLatinSquares_thetaHalf_iff {m : ℕ} (L : LatinSquare (Fin (2 * m))) :
+    L ∈ fixedLatinSquares (thetaHalf m) ↔
+      ∀ r c : Fin (2 * m), L r (halfShift m c) = halfShift m (L r c) := by
+  rw [mem_fixedLatinSquares_iff, mem_autoparatopismGroup_iff_tripleSet]
+  have hsmul : ∀ e : Fin 3 → Fin (2 * m),
+      thetaHalf m • e = ![e 0, halfShift m (e 1), halfShift m (e 2)] := fun e ↦ by
+    ext i; fin_cases i <;> simp [thetaHalf_def]
+  constructor
+  · intro h r c
+    have hm : thetaHalf m • ![r, c, L r c] ∈ (thetaHalf m • ·) '' L.tripleSet :=
+      ⟨![r, c, L r c], LatinSquare.mem_tripleSet_iff.mpr rfl, rfl⟩
+    rw [h, hsmul, LatinSquare.mem_tripleSet_iff] at hm
+    simpa using hm
+  · intro h
+    ext e
+    rw [Set.mem_image]
+    refine ⟨?_, fun he ↦ ⟨thetaHalf m • e, ?_, by rw [← mul_smul, ← sq, thetaHalf_sq, one_smul]⟩⟩
+    · rintro ⟨e', he', rfl⟩
+      rw [hsmul, LatinSquare.mem_tripleSet_iff]
+      simpa [LatinSquare.mem_tripleSet_iff.mp he'] using h (e' 0) (e' 1)
+    · rw [hsmul, LatinSquare.mem_tripleSet_iff]
+      simpa [LatinSquare.mem_tripleSet_iff.mp he] using h (e 0) (e 1)
+
+/-- The back-circulant Latin square `LatinSquare.backCirculant (2 * m)` belongs to
+`fixedLatinSquares (thetaHalf m)`. -/
+theorem backCirculant_mem_fixedLatinSquares_thetaHalf (m : ℕ) :
+    LatinSquare.backCirculant (2 * m) ∈ fixedLatinSquares (thetaHalf m) := by
+  rw [mem_fixedLatinSquares_thetaHalf_iff]
+  intro r c; ext; simp [Nat.mod_add_mod, Nat.add_mod_mod, Nat.add_assoc]
+
+private lemma halfShift_eq_or_ne_lt {m : ℕ} (a b : Fin m) :
+    (⟨a.val, by omega⟩ : Fin (2 * m)) ≠ halfShift m ⟨b.val, by omega⟩ := by
+  intro h
+  have hv := congrArg Fin.val h
+  simp only [halfShift_apply] at hv
+  rw [Nat.mod_eq_of_lt (by omega)] at hv; omega
+
+private noncomputable def thetaHalfRow {m : ℕ} (hm : 0 < m)
+    (L : LatinSquare (Fin (2 * m))) (s b : Fin m) : Fin (2 * m) :=
+  Classical.choose (L.col_surjective ⟨b.val, by omega⟩ ⟨s.val, by omega⟩)
+
+private lemma thetaHalfRow_spec {m : ℕ} (hm : 0 < m)
+    (L : LatinSquare (Fin (2 * m))) (s b : Fin m) :
+    L (thetaHalfRow hm L s b) ⟨b.val, by omega⟩ = ⟨s.val, by omega⟩ :=
+  Classical.choose_spec (L.col_surjective ⟨b.val, by omega⟩ ⟨s.val, by omega⟩)
+
+private noncomputable def thetaHalfRowPartner {m : ℕ} (hm : 0 < m)
+    (L : LatinSquare (Fin (2 * m))) (s b : Fin m) : Fin (2 * m) :=
+  Classical.choose (L.col_surjective ⟨b.val, by omega⟩ (halfShift m ⟨s.val, by omega⟩))
+
+private lemma thetaHalfRowPartner_spec {m : ℕ} (hm : 0 < m)
+    (L : LatinSquare (Fin (2 * m))) (s b : Fin m) :
+    L (thetaHalfRowPartner hm L s b) ⟨b.val, by omega⟩ = halfShift m ⟨s.val, by omega⟩ :=
+  Classical.choose_spec (L.col_surjective ⟨b.val, by omega⟩ (halfShift m ⟨s.val, by omega⟩))
+
+private noncomputable def thetaHalfSwitchTable {m : ℕ} (hm : 0 < m)
+    (L : LatinSquare (Fin (2 * m))) (s b : Fin m) (r c : Fin (2 * m)) : Fin (2 * m) := by
+  classical
+  exact if (r = thetaHalfRow hm L s b ∨ r = thetaHalfRowPartner hm L s b) ∧
+      (c = ⟨b.val, by omega⟩ ∨ c = halfShift m ⟨b.val, by omega⟩) then
+    halfShift m (L r c)
+  else L r c
+
+private lemma thetaHalfSwitchTable_isLatinRectangle {m : ℕ} (hm : 0 < m)
+    {L : LatinSquare (Fin (2 * m))} (hL : L ∈ fixedLatinSquares (thetaHalf m)) (s b : Fin m) :
+    IsLatinRectangle (thetaHalfSwitchTable hm L s b) := by
+  classical
+  have hstep := (mem_fixedLatinSquares_thetaHalf_iff L).mp hL
+  set i := thetaHalfRow hm L s b
+  set i' := thetaHalfRowPartner hm L s b
+  set j : Fin (2 * m) := ⟨b.val, by omega⟩
+  set σ : Fin (2 * m) := ⟨s.val, by omega⟩
+  have hij : L i j = σ := thetaHalfRow_spec hm L s b
+  have hi'j : L i' j = halfShift m σ := thetaHalfRowPartner_spec hm L s b
+  have hij' : L i (halfShift m j) = halfShift m σ := by rw [hstep, hij]
+  have hi'j' : L i' (halfShift m j) = σ := by rw [hstep, hi'j, halfShift_halfShift]
+  have hrow_swap : ∀ {r c₁ : Fin (2 * m)}, (r = i ∨ r = i') → (c₁ = j ∨ c₁ = halfShift m j) →
+      ∃ c₀, (c₀ = j ∨ c₀ = halfShift m j) ∧ halfShift m (L r c₁) = L r c₀ := by
+    rintro r c₁ (rfl | rfl) (rfl | rfl)
+    · exact ⟨halfShift m j, Or.inr rfl, by rw [hij, hij']⟩
+    · exact ⟨j, Or.inl rfl, by rw [hij', halfShift_halfShift, hij]⟩
+    · exact ⟨halfShift m j, Or.inr rfl, by rw [hi'j, halfShift_halfShift, hi'j']⟩
+    · exact ⟨j, Or.inl rfl, by rw [hi'j', hi'j]⟩
+  have hcol_swap : ∀ {r₁ c : Fin (2 * m)}, (r₁ = i ∨ r₁ = i') → (c = j ∨ c = halfShift m j) →
+      ∃ r₀, (r₀ = i ∨ r₀ = i') ∧ halfShift m (L r₁ c) = L r₀ c := by
+    rintro r₁ c (rfl | rfl) (rfl | rfl)
+    · exact ⟨i', Or.inr rfl, by rw [hij, hi'j]⟩
+    · exact ⟨i', Or.inr rfl, by rw [hij', halfShift_halfShift, hi'j']⟩
+    · exact ⟨i, Or.inl rfl, by rw [hi'j, halfShift_halfShift, hij]⟩
+    · exact ⟨i, Or.inl rfl, by rw [hi'j', hij']⟩
+  rw [isLatinRectangle_iff]
+  refine ⟨fun r c₁ c₂ heq ↦ ?_, fun c r₁ r₂ heq ↦ ?_⟩
+  · change (if (r = i ∨ r = i') ∧ (c₁ = j ∨ c₁ = halfShift m j) then
+        halfShift m (L r c₁) else L r c₁) =
+      (if (r = i ∨ r = i') ∧ (c₂ = j ∨ c₂ = halfShift m j) then
+        halfShift m (L r c₂) else L r c₂) at heq
+    by_cases h₁ : (r = i ∨ r = i') ∧ (c₁ = j ∨ c₁ = halfShift m j) <;>
+      by_cases h₂ : (r = i ∨ r = i') ∧ (c₂ = j ∨ c₂ = halfShift m j)
+    · rw [ite_eq_left_of_eq_true _ _ (eq_true h₁),
+        ite_eq_left_of_eq_true _ _ (eq_true h₂)] at heq
+      exact L.row_injective r ((halfShift m).injective heq)
+    · rw [ite_eq_left_of_eq_true _ _ (eq_true h₁),
+        ite_eq_right_of_eq_false _ _ (eq_false h₂)] at heq
+      obtain ⟨c₀, hc₀, hval⟩ := hrow_swap h₁.1 h₁.2
+      exact absurd (L.row_injective r (hval.symm.trans heq)) fun h ↦ h₂ ⟨h₁.1, h ▸ hc₀⟩
+    · rw [ite_eq_right_of_eq_false _ _ (eq_false h₁),
+        ite_eq_left_of_eq_true _ _ (eq_true h₂)] at heq
+      obtain ⟨c₀, hc₀, hval⟩ := hrow_swap h₂.1 h₂.2
+      exact absurd (L.row_injective r (heq.trans hval)) fun h ↦ h₁ ⟨h₂.1, h ▸ hc₀⟩
+    · rw [ite_eq_right_of_eq_false _ _ (eq_false h₁),
+        ite_eq_right_of_eq_false _ _ (eq_false h₂)] at heq
+      exact L.row_injective r heq
+  · change (if (r₁ = i ∨ r₁ = i') ∧ (c = j ∨ c = halfShift m j) then
+        halfShift m (L r₁ c) else L r₁ c) =
+      (if (r₂ = i ∨ r₂ = i') ∧ (c = j ∨ c = halfShift m j) then
+        halfShift m (L r₂ c) else L r₂ c) at heq
+    by_cases h₁ : (r₁ = i ∨ r₁ = i') ∧ (c = j ∨ c = halfShift m j) <;>
+      by_cases h₂ : (r₂ = i ∨ r₂ = i') ∧ (c = j ∨ c = halfShift m j)
+    · rw [ite_eq_left_of_eq_true _ _ (eq_true h₁),
+        ite_eq_left_of_eq_true _ _ (eq_true h₂)] at heq
+      exact L.col_injective c ((halfShift m).injective heq)
+    · rw [ite_eq_left_of_eq_true _ _ (eq_true h₁),
+        ite_eq_right_of_eq_false _ _ (eq_false h₂)] at heq
+      obtain ⟨r₀, hr₀, hval⟩ := hcol_swap h₁.1 h₁.2
+      exact absurd (L.col_injective c (hval.symm.trans heq)) fun h ↦ h₂ ⟨h ▸ hr₀, h₁.2⟩
+    · rw [ite_eq_right_of_eq_false _ _ (eq_false h₁),
+        ite_eq_left_of_eq_true _ _ (eq_true h₂)] at heq
+      obtain ⟨r₀, hr₀, hval⟩ := hcol_swap h₂.1 h₂.2
+      exact absurd (L.col_injective c (heq.trans hval)) fun h ↦ h₁ ⟨h ▸ hr₀, h₂.2⟩
+    · rw [ite_eq_right_of_eq_false _ _ (eq_false h₁),
+        ite_eq_right_of_eq_false _ _ (eq_false h₂)] at heq
+      exact L.col_injective c heq
+
+private noncomputable def thetaHalfSwitch {m : ℕ} (hm : 0 < m)
+    {L : LatinSquare (Fin (2 * m))} (hL : L ∈ fixedLatinSquares (thetaHalf m))
+    (s b : Fin m) : LatinSquare (Fin (2 * m)) :=
+  LatinSquare.ofIsLatinRectangle (thetaHalfSwitchTable_isLatinRectangle hm hL s b)
+
+private lemma thetaHalfSwitch_mem_fixedLatinSquares {m : ℕ} (hm : 0 < m)
+    {L : LatinSquare (Fin (2 * m))} (hL : L ∈ fixedLatinSquares (thetaHalf m)) (s b : Fin m) :
+    thetaHalfSwitch hm hL s b ∈ fixedLatinSquares (thetaHalf m) := by
+  classical
+  have hstep := (mem_fixedLatinSquares_thetaHalf_iff L).mp hL
+  rw [mem_fixedLatinSquares_thetaHalf_iff]
+  intro r c
+  change thetaHalfSwitchTable hm L s b r (halfShift m c) =
+    halfShift m (thetaHalfSwitchTable hm L s b r c)
+  have hiff : (halfShift m c = ⟨b.val, by omega⟩ ∨
+      halfShift m c = halfShift m ⟨b.val, by omega⟩) ↔
+      (c = ⟨b.val, by omega⟩ ∨ c = halfShift m ⟨b.val, by omega⟩) :=
+    ⟨fun h ↦ h.elim (fun e ↦ Or.inr (by rw [← e, halfShift_halfShift]))
+        (fun e ↦ Or.inl ((halfShift m).injective e)),
+      fun h ↦ h.elim (fun e ↦ Or.inr (e ▸ rfl))
+        (fun e ↦ Or.inl (by rw [e, halfShift_halfShift]))⟩
+  simp only [thetaHalfSwitchTable, hiff]
+  split_ifs <;> simp [hstep]
+
+private lemma thetaHalfSwitch_ne {m : ℕ} (hm : 0 < m)
+    {L : LatinSquare (Fin (2 * m))} (hL : L ∈ fixedLatinSquares (thetaHalf m)) (s b : Fin m) :
+    thetaHalfSwitch hm hL s b ≠ L := by
+  classical
+  intro heq
+  have hval := congrFun (congrFun (congrArg LatinSquare.toFun heq)
+    (thetaHalfRow hm L s b)) ⟨b.val, by omega⟩
+  change thetaHalfSwitchTable hm L s b (thetaHalfRow hm L s b) ⟨b.val, by omega⟩ =
+    L (thetaHalfRow hm L s b) ⟨b.val, by omega⟩ at hval
+  simp only [thetaHalfSwitchTable, true_or, true_and, ↓reduceIte] at hval
+  exact halfShift_ne_self hm _ hval
+
+/-- Every `L ∈ fixedLatinSquares (thetaHalf m)` has `m ^ 2 ≤ scsTheta (thetaHalf m) L`, because
+`L` decomposes into `m ^ 2` pairwise-disjoint `thetaHalf m`-invariant `2 × 2` intercalates. -/
+theorem sq_le_scsTheta_thetaHalf (m : ℕ) {L : LatinSquare (Fin (2 * m))}
+    (hL : L ∈ fixedLatinSquares (thetaHalf m)) :
+    m ^ 2 ≤ scsTheta (thetaHalf m) L := by
+  classical
+  obtain rfl | hm := Nat.eq_zero_or_pos m
+  · simp
+  obtain ⟨P, hP, hcnt⟩ := exists_mem_thetaCriticalSets_filledCellCount_eq_scsTheta hL
+  rw [← hcnt, LatinSquare.filledCellCount_def]
+  have hU := (isThetaCriticalSet_iff.mp (mem_thetaCriticalSets_iff.mp hP)).1
+  have hhit : ∀ p : Fin m × Fin m, ∃ rc ∈ LatinSquare.filledCells P,
+      (rc.1 = thetaHalfRow hm L p.1 p.2 ∨ rc.1 = thetaHalfRowPartner hm L p.1 p.2) ∧
+      (rc.2 = ⟨p.2.val, by omega⟩ ∨ rc.2 = halfShift m ⟨p.2.val, by omega⟩) := by
+    rintro ⟨s, b⟩
+    by_contra hnone; push Not at hnone
+    have hExt : PartialExtends P (thetaHalfSwitch hm hL s b) := fun r c val hval ↦ by
+      have hmem : (r, c) ∈ LatinSquare.filledCells P :=
+        LatinSquare.mem_filledCells_iff.mpr (by simp [hval])
+      have hLval := (isThetaCompletableTo_iff.mp
+        (isUniquelyThetaCompletableTo_iff.mp hU).1).2.2 r c val hval
+      change thetaHalfSwitchTable hm L s b r c = val
+      dsimp only [thetaHalfSwitchTable]
+      split_ifs with hcond
+      · exact absurd hcond.2 (by simpa using hnone (r, c) hmem hcond.1)
+      · exact hLval
+    exact thetaHalfSwitch_ne hm hL s b
+      ((isUniquelyThetaCompletableTo_iff.mp hU).2 _
+        (thetaHalfSwitch_mem_fixedLatinSquares hm hL s b) hExt)
+  choose f hf_mem hf_loc using hhit
+  have hinj : Function.Injective f := by
+    rintro ⟨s₁, b₁⟩ ⟨s₂, b₂⟩ hfeq
+    have hloc₁ := hf_loc (s₁, b₁)
+    have hloc₂ := hfeq ▸ hf_loc (s₂, b₂)
+    have hb : b₁ = b₂ := by
+      rcases hloc₁.2 with h1 | h1 <;> rcases hloc₂.2 with h2 | h2
+      · exact Fin.ext (Fin.mk.inj (h1.symm.trans h2))
+      · exact absurd (h1.symm.trans h2) (halfShift_eq_or_ne_lt b₁ b₂)
+      · exact absurd (h2.symm.trans h1) (halfShift_eq_or_ne_lt b₂ b₁)
+      · exact Fin.ext (Fin.mk.inj ((halfShift m).injective (h1.symm.trans h2)))
+    subst hb
+    have hcol : ∀ r, r = thetaHalfRow hm L s₁ b₁ ∨ r = thetaHalfRowPartner hm L s₁ b₁ →
+        L r ⟨b₁.val, by omega⟩ = ⟨s₁.val, by omega⟩ ∨
+        L r ⟨b₁.val, by omega⟩ = halfShift m ⟨s₁.val, by omega⟩ := by
+      rintro r (rfl | rfl)
+      · exact Or.inl (thetaHalfRow_spec hm L s₁ b₁)
+      · exact Or.inr (thetaHalfRowPartner_spec hm L s₁ b₁)
+    have hv₁ := hcol _ hloc₁.1
+    have hv₂ : L (f (s₁, b₁)).1 ⟨b₁.val, by omega⟩ = ⟨s₂.val, by omega⟩ ∨
+        L (f (s₁, b₁)).1 ⟨b₁.val, by omega⟩ = halfShift m ⟨s₂.val, by omega⟩ := by
+      rcases hloc₂.1 with h | h <;> rw [h]
+      · exact Or.inl (thetaHalfRow_spec hm L s₂ b₁)
+      · exact Or.inr (thetaHalfRowPartner_spec hm L s₂ b₁)
+    have hs : s₁ = s₂ := by
+      rcases hv₁ with h1 | h1 <;> rcases hv₂ with h2 | h2
+      · exact Fin.ext (Fin.mk.inj (h1.symm.trans h2))
+      · exact absurd (h1.symm.trans h2) (halfShift_eq_or_ne_lt s₁ s₂)
+      · exact absurd (h2.symm.trans h1) (halfShift_eq_or_ne_lt s₂ s₁)
+      · exact Fin.ext (Fin.mk.inj ((halfShift m).injective (h1.symm.trans h2)))
+    subst hs; rfl
+  have hcard := Finset.card_le_card_of_injOn f (s := Finset.univ) (fun p _ ↦ hf_mem p)
+    (fun p _ q _ h ↦ hinj h)
+  simpa [Finset.card_univ, Fintype.card_prod, Fintype.card_fin, sq] using hcard
+
+/-- Exact evaluation `scsThetaOrder (2 * m) (thetaHalf m) = m ^ 2` for every `m : ℕ`. -/
+theorem scsThetaOrder_two_mul_thetaHalf (m : ℕ) :
+    scsThetaOrder (2 * m) (thetaHalf m) = m ^ 2 := by
+  have hmem := backCirculant_mem_fixedLatinSquares_thetaHalf m
+  have hle : scsThetaOrder (2 * m) (thetaHalf m) ≤ m ^ 2 := by
+    rw [scsThetaOrder_def]
+    calc
+      sInf ((scsTheta (thetaHalf m)) '' fixedLatinSquares (thetaHalf m))
+          ≤ scsTheta (thetaHalf m) (LatinSquare.backCirculant (2 * m)) :=
+          Nat.sInf_le ⟨_, hmem, rfl⟩
+      _ ≤ (LatinSquare.backCirculant (2 * m)).scs := scsTheta_le_scs hmem
+      _ ≤ m ^ 2 := LatinSquare.scs_backCirculant_two_mul_le m
+  have hge : m ^ 2 ≤ scsThetaOrder (2 * m) (thetaHalf m) := by
+    rw [scsThetaOrder_def]
+    refine le_csInf ⟨_, _, hmem, rfl⟩ ?_
+    rintro _ ⟨L, hL, rfl⟩
+    exact sq_le_scsTheta_thetaHalf m hL
+  exact le_antisymm hle hge
+
+/-- Equivalence between Proposition 2.5's order-level inequality on `(thetaHalf m, k = 0)` and
+`LatinSquare.EvenNelderCriticalSetConjecture`. -/
+theorem prop25_orderLevel_thetaHalf_iff_evenNelder :
+    (∀ m : ℕ,
+      scsThetaOrder (2 * m) (thetaHalf m) ≤ scsThetaOrder (2 * m) (thetaHalf m ^ 0)) ↔
+      LatinSquare.EvenNelderCriticalSetConjecture := by
+  rw [LatinSquare.evenNelderCriticalSetConjecture_iff_ge]
+  refine forall_congr' fun m ↦ ?_
+  rw [scsThetaOrder_two_mul_thetaHalf m, pow_zero, scsThetaOrder_one_eq_scsOrder]
+
+/-- Unconditional validity of Proposition 2.5's order-level inequality across all `(n, Θ, k)`
+implies the open 1977 `LatinSquare.EvenNelderCriticalSetConjecture`. -/
+theorem prop25_orderLevel_implies_evenNelder
+    (hprop : ∀ (n : ℕ) (Θ : Paratopism (Fin n)) (k : ℕ),
+      (fixedLatinSquares Θ).Nonempty → scsThetaOrder n Θ ≤ scsThetaOrder n (Θ ^ k)) :
+    LatinSquare.EvenNelderCriticalSetConjecture :=
+  prop25_orderLevel_thetaHalf_iff_evenNelder.mp fun m ↦
+    hprop (2 * m) (thetaHalf m) 0 ⟨_, backCirculant_mem_fixedLatinSquares_thetaHalf m⟩
+
+/-- Assuming `LatinSquare.EvenNelderCriticalSetConjecture`, Proposition 2.5's order-level
+inequality holds for `thetaHalf m` at every exponent `k : ℕ`. -/
+theorem scsThetaOrder_two_mul_thetaHalf_le_pow_of_evenNelder
+    (hNelder : LatinSquare.EvenNelderCriticalSetConjecture) (m k : ℕ) :
+    scsThetaOrder (2 * m) (thetaHalf m) ≤ scsThetaOrder (2 * m) (thetaHalf m ^ k) := by
+  rw [LatinSquare.evenNelderCriticalSetConjecture_iff] at hNelder
+  rw [scsThetaOrder_two_mul_thetaHalf m]
+  rcases Nat.even_or_odd k with ⟨j, rfl⟩ | ⟨j, rfl⟩
+  · have hpow : thetaHalf m ^ (j + j) = 1 := by
+      rw [← two_mul, pow_mul, thetaHalf_sq, one_pow]
+    rw [hpow, scsThetaOrder_one_eq_scsOrder, hNelder m]
+  · have hpow : thetaHalf m ^ (2 * j + 1) = thetaHalf m := by
+      rw [pow_add, pow_mul, thetaHalf_sq, one_pow, one_mul, pow_one]
+    rw [hpow, scsThetaOrder_two_mul_thetaHalf m]
 
 /-! ### Orbit bound and Algorithm 1 (`Sizes`) (Lemma 2.7 & Algorithm 1) -/
 

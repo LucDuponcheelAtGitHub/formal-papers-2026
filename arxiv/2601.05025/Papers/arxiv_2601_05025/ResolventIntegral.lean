@@ -2,15 +2,15 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Ulrich Groh, "Spectral Properties of $
-   C_{0}$-Semigroups of Positive Operators on C$^*$-Algebras", arXiv:2601.05025v1,
-   https://arxiv.org/abs/2601.05025v1. Original paper copyright (c) 2026 the author(s), licensed
+   C_{0}$-Semigroups of Positive Operators on C$^*$-Algebras", arXiv:2601.05025v2,
+   https://arxiv.org/abs/2601.05025v2. Original paper copyright (c) 2026 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
    statements and proofs translated and formalized in Lean 4; no endorsement by the original
    authors is implied. See README.md.
 -/
 
-public import «Papers».arxiv_2601_05025.Defs
+public import «Papers».arxiv_2601_05025.WStarPredual
 
 import Mathlib.Analysis.Analytic.ConvergenceRadius
 import Mathlib.Analysis.Analytic.Uniqueness
@@ -32,26 +32,25 @@ This module formalizes the first half of Section 3 ("Positive Semigroups", `ams-
 * Cauchy disk power-series expansion of `LinearPMap.resolvent` (`hasSum_resolvent_on_ball`) and
   weak monotone-convergence continuation of the Laplace integral from $\lambda_0 > \omega_0$ to any
   real $\mu > \mathrm{s}(A)$ (`IsJordanOrderedSpace.weak_resolvent_eq_improper_integral`,
-  `ams-sec3.tex:24-31`, `\label{eq:resolvent-eq}`).
+  Eq. (4), `ams-sec3.tex:24-31`).
 * Banach–Alaoglu compactness and Dini uniform convergence upgrade to norm convergence for positive
   vectors $0 \le x \in E$ (`IsJordanOrderedSpace.tendsto_integral_resolvent_ofReal_of_nonneg`,
-  `ams-sec3.tex:32-55`, `\label{eq:resolvent-strong}`), together with positivity of
-  $\mathcal{R}(\mu, A)$ for all real $\mu > \mathrm{s}(A)$.
-* **Theorem 3.1 (`\label{thm:resolvent-eq}`)** (`IsJordanOrderedSpace.tendsto_integral_resolvent`,
-  `theorem_3_1_cstar`, `theorem_3_1_wstar_predual`, `ams-sec3.tex:13-124`): on both $C^*$-algebras
-  and preduals of $W^*$-algebras, for any positive $C_0$-semigroup $(T(t))_{t \ge 0}$ with generator
+  Eq. (5), `ams-sec3.tex:32-55`), together with positivity of $\mathcal{R}(\mu, A)$ for all real
+  $\mu > \mathrm{s}(A)$.
+* **Theorem 3.1** (`IsJordanOrderedSpace.tendsto_integral_resolvent`, `theorem_3_1_cstar`,
+  `theorem_3_1_wstar_predual`, Eq. (3), `ams-sec3.tex:13-124`): on both $C^*$-algebras and
+  preduals of $W^*$-algebras, for any positive $C_0$-semigroup $(T(t))_{t \ge 0}$ with generator
   $A$, $\lambda \in \mathbb{C}$ with $\mathrm{Re}(\lambda) > \mathrm{s}(A)$, and $x \in E$,
   $\mathcal{R}(\lambda, A) x =
   \lim_{t \to \infty} \int_0^t \mathrm{e}^{-\lambda s} T(s) x\,\mathrm{d}s$.
-* **Corollary 3.2 (`\label{eq:resolvent-inequality-c0}`)**
-  (`IsJordanOrderedSpace.resolvent_inequality`, `corollary_3_2_cstar`,
-  `corollary_3_2_wstar_predual`, `ams-sec3.tex:128-137`): for all $0 \le x' \in E^*$,
+* **Corollary 3.2** (`IsJordanOrderedSpace.resolvent_inequality`, `corollary_3_2_cstar`,
+  `corollary_3_2_wstar_predual`, Eq. (8), `ams-sec3.tex:128-137`): for all $0 \le x' \in E^*$,
   $0 \le x \in E$, and $\mathrm{Re}(\lambda) > \mathrm{s}(A)$,
   $|\langle \mathcal{R}(\lambda, A) x, x' \rangle| \le
   \langle \mathcal{R}(\mathrm{Re}(\lambda), A) x, x' \rangle$.
 -/
 
-@[expose] public section
+public section
 
 noncomputable section
 
@@ -182,9 +181,9 @@ theorem IsJordanOrderedSpace.intervalIntegral_nonneg (hE : IsJordanOrderedSpace 
     rw [hmul]
     exact hE.smul_nonneg ENNReal.toReal_nonneg havg
 
-/-- Equation `\eqref{eq:resolvent-eq}` (`ams-sec3.tex:27-30`): for real $\mu > \mathrm{s}(A)$,
-$0 \le x \in E$, and $0 \le \phi \in E^*$, $s \mapsto \mathrm{e}^{-\mu s} \mathrm{Re}\,\phi(T(s) x)$
-is integrable on $(0, \infty)$ with integral $\mathrm{Re}\,\phi(\mathcal{R}(\mu, A) x)$, and
+/-- Eq. (4) (`ams-sec3.tex:27-30`): for real $\mu > \mathrm{s}(A)$, $0 \le x \in E$, and
+$0 \le \phi \in E^*$, $s \mapsto \mathrm{e}^{-\mu s} \mathrm{Re}\,\phi(T(s) x)$ is integrable on
+$(0, \infty)$ with integral $\mathrm{Re}\,\phi(\mathcal{R}(\mu, A) x)$, and
 $\phi(\int_0^t \mathrm{e}^{-\mu s} T(s) x\,\mathrm{d}s) \to \phi(\mathcal{R}(\mu, A) x)$ as
 $t \to \infty$. -/
 theorem IsJordanOrderedSpace.weak_resolvent_eq_improper_integral
@@ -408,9 +407,9 @@ theorem IsJordanOrderedSpace.weak_resolvent_eq_improper_integral
   rw [map_smul, smul_eq_mul, ← Complex.ofReal_mul, ← Complex.ofReal_neg, ← Complex.ofReal_exp,
     ← hφ.ofReal_re_eq (hpos.realOperator_nonneg s hx), ← Complex.ofReal_mul]
 
-/-- Equation `\eqref{eq:resolvent-strong}` (`ams-sec3.tex:50-55`): for real $\mu > \mathrm{s}(A)$
-and $0 \le x \in E$, $\int_0^t \mathrm{e}^{-\mu s} T(s) x\,\mathrm{d}s \to \mathcal{R}(\mu, A) x$
-in the norm of $E$ as $t \to \infty$ (via Banach–Alaoglu compactness and Dini's theorem). -/
+/-- Eq. (5) (`ams-sec3.tex:50-55`): for real $\mu > \mathrm{s}(A)$ and $0 \le x \in E$,
+$\int_0^t \mathrm{e}^{-\mu s} T(s) x\,\mathrm{d}s \to \mathcal{R}(\mu, A) x$ in the norm of $E$
+as $t \to \infty$ (via Banach–Alaoglu compactness and Dini's theorem). -/
 theorem IsJordanOrderedSpace.tendsto_integral_resolvent_ofReal_of_nonneg
     (hE : IsJordanOrderedSpace E)
     {S : StronglyContinuousSemigroup E} (hS : S.IsComplexLinear) (hpos : IsPositiveSemigroup S)
@@ -700,11 +699,10 @@ theorem tendsto_integral_eq_resolvent_of_tendsto {X : Type*} [NormedAddCommGroup
   rw [← hsmul_sub]
   exact LinearPMap.resolvent_smul_sub_apply hlam ⟨L, hL_domA⟩
 
-/-- **Theorem 3.1 (Unified `IsJordanOrderedSpace` form, `\label{thm:resolvent-eq}`,
-`ams-sec3.tex:13-124`)**: for any complex-linear positive $C_0$-semigroup $S$ with generator $A$ on
-a complete space $E$ satisfying `IsJordanOrderedSpace E`, any $\lambda \in \mathbb{C}$ with
-$\mathrm{Re}(\lambda) > \mathrm{s}(A)$, and any $x \in E$,
-$\mathcal{R}(\lambda, A) x =
+/-- **Theorem 3.1 (Unified `IsJordanOrderedSpace` form, Eq. (3), `ams-sec3.tex:13-124`)**: for any
+complex-linear positive $C_0$-semigroup $S$ with generator $A$ on a complete space $E$ satisfying
+`IsJordanOrderedSpace E`, any $\lambda \in \mathbb{C}$ with $\mathrm{Re}(\lambda) > \mathrm{s}(A)$,
+and any $x \in E$, $\mathcal{R}(\lambda, A) x =
 \lim_{t \to \infty} \int_0^t \mathrm{e}^{-\lambda s} T(s) x\,\mathrm{d}s$. -/
 theorem IsJordanOrderedSpace.tendsto_integral_resolvent
     (hE : IsJordanOrderedSpace E)
@@ -713,7 +711,7 @@ theorem IsJordanOrderedSpace.tendsto_integral_resolvent
     Tendsto (fun t : ℝ ↦ ∫ s in (0 : ℝ)..t, Complex.exp (-(lam * s)) • S.realOperator s x)
       atTop (𝓝 (LinearPMap.resolvent (S.complexGenerator hS) lam x)) := by
   set μ : ℝ := lam.re
-  obtain ⟨x_j, hx_pos, -, hx_eq⟩ := hE.exists_sum_four_nonneg x
+  obtain ⟨x_j, hx_pos, hx_eq⟩ := hE.exists_sum_four_nonneg x
   let abs_x : E := ∑ j : Fin 4, x_j j
   have habs_x_pos : 0 ≤ abs_x := hE.finset_sum_nonneg Finset.univ fun j _ ↦ hx_pos j
   have htend_abs : Tendsto
@@ -858,11 +856,10 @@ theorem IsJordanOrderedSpace.tendsto_integral_resolvent
     mem_resolventSet_of_complexSpectralBound_lt hlam
   rwa [tendsto_integral_eq_resolvent_of_tendsto hS hmem_res hL]
 
-/-- **Theorem 3.1 ($C^*$-algebra form, `\label{thm:resolvent-eq}`, `ams-sec3.tex:13-21`)**: let
-$\mathfrak{A}$ be a (possibly non-unital) $C^*$-algebra and let $A$ be the generator of a positive
-complex-linear $C_0$-semigroup $(T(t))_{t \ge 0}$ on $\mathfrak{A}$. Then for all
-$\lambda \in \mathbb{C}$ with $\mathrm{Re}(\lambda) > \mathrm{s}(A)$ and $x \in \mathfrak{A}$,
-$\mathcal{R}(\lambda, A) x =
+/-- **Theorem 3.1 ($C^*$-algebra form, Eq. (3), `ams-sec3.tex:13-21`)**: let $\mathfrak{A}$ be a
+(possibly non-unital) $C^*$-algebra and let $A$ be the generator of a positive complex-linear
+$C_0$-semigroup $(T(t))_{t \ge 0}$ on $\mathfrak{A}$. Then for all $\lambda \in \mathbb{C}$ with
+$\mathrm{Re}(\lambda) > \mathrm{s}(A)$ and $x \in \mathfrak{A}$, $\mathcal{R}(\lambda, A) x =
 \lim_{t \to \infty} \int_0^t \mathrm{e}^{-\lambda s} T(s) x\,\mathrm{d}s$. -/
 theorem theorem_3_1_cstar
     {A : Type*} [NonUnitalCStarAlgebra A] [PartialOrder A] [StarOrderedRing A]
@@ -872,8 +869,8 @@ theorem theorem_3_1_cstar
       atTop (𝓝 (LinearPMap.resolvent (S.complexGenerator hS) lam x)) :=
   cstarIsJordanOrderedSpace.tendsto_integral_resolvent hS hpos hlam x
 
-/-- **Theorem 3.1 ($W^*$-algebra predual form, `\label{thm:resolvent-eq}`, `ams-sec3.tex:13-21`)**:
-let $E = \mathfrak{M}_*$ be the predual of a $W^*$-algebra $\mathfrak{M}$ (`WStarPredual M E`) and
+/-- **Theorem 3.1 ($W^*$-algebra predual form, Eq. (3), `ams-sec3.tex:13-21`)**: let
+$E = \mathfrak{M}_*$ be the predual of a $W^*$-algebra $\mathfrak{M}$ (`WStarPredual M E`) and
 let $A$ be the generator of a positive complex-linear $C_0$-semigroup $(T(t))_{t \ge 0}$ on $E$.
 Then for all $\lambda \in \mathbb{C}$ with $\mathrm{Re}(\lambda) > \mathrm{s}(A)$ and $x \in E$,
 $\mathcal{R}(\lambda, A) x =
@@ -895,11 +892,10 @@ end Theorem31
 
 section Corollary32
 
-/-- **Corollary 3.2 (Unified `IsJordanOrderedSpace` form, `\label{eq:resolvent-inequality-c0}`,
-`ams-sec3.tex:128-137`)**: for any positive complex-linear $C_0$-semigroup $S$ with generator $A$ on
-a complete space $E$ satisfying `IsJordanOrderedSpace E`, $0 \le \phi \in E^*$, $0 \le x \in E$, and
-$\mathrm{Re}(\lambda) > \mathrm{s}(A)$,
-$|\langle \mathcal{R}(\lambda, A) x, \phi \rangle| \le
+/-- **Corollary 3.2 (Unified `IsJordanOrderedSpace` form, Eq. (8), `ams-sec3.tex:128-137`)**: for
+any positive complex-linear $C_0$-semigroup $S$ with generator $A$ on a complete space $E$
+satisfying `IsJordanOrderedSpace E`, $0 \le \phi \in E^*$, $0 \le x \in E$, and
+$\mathrm{Re}(\lambda) > \mathrm{s}(A)$, $|\langle \mathcal{R}(\lambda, A) x, \phi \rangle| \le
 \langle \mathcal{R}(\mathrm{Re}(\lambda), A) x, \phi \rangle$. -/
 theorem IsJordanOrderedSpace.resolvent_inequality
     {E : Type*} [NormedAddCommGroup E] [NormedSpace ℂ E] [CompleteSpace E] [PartialOrder E]
@@ -957,11 +953,11 @@ theorem IsJordanOrderedSpace.resolvent_inequality
   have hexp_re : (-(lam * (s : ℂ))).re = -(lam.re * s) := by simp
   rw [hexp_re, hφ.norm_apply_eq_re (hpos.realOperator_nonneg s hx)]
 
-/-- **Corollary 3.2 ($C^*$-algebra form, `\label{eq:resolvent-inequality-c0}`,
-`ams-sec3.tex:128-137`)**: for any positive complex-linear $C_0$-semigroup $S$ with generator $A$ on
-a (possibly non-unital) $C^*$-algebra $\mathfrak{A}$, $0 \le \phi \in \mathfrak{A}^*$,
-$0 \le x \in \mathfrak{A}$, and $\mathrm{Re}(\lambda) > \mathrm{s}(A)$,
-$|\phi(\mathcal{R}(\lambda, A) x)| \le \phi(\mathcal{R}(\mathrm{Re}(\lambda), A) x)$. -/
+/-- **Corollary 3.2 ($C^*$-algebra form, Eq. (8), `ams-sec3.tex:128-137`)**: for any positive
+complex-linear $C_0$-semigroup $S$ with generator $A$ on a (possibly non-unital) $C^*$-algebra
+$\mathfrak{A}$, $0 \le \phi \in \mathfrak{A}^*$, $0 \le x \in \mathfrak{A}$, and
+$\mathrm{Re}(\lambda) > \mathrm{s}(A)$, $|\phi(\mathcal{R}(\lambda, A) x)| \le
+\phi(\mathcal{R}(\mathrm{Re}(\lambda), A) x)$. -/
 theorem corollary_3_2_cstar
     {A : Type*} [NonUnitalCStarAlgebra A] [PartialOrder A] [StarOrderedRing A]
     {S : StronglyContinuousSemigroup A} (hS : S.IsComplexLinear) (hpos : IsPositiveSemigroup S)
@@ -971,11 +967,11 @@ theorem corollary_3_2_cstar
       φ (LinearPMap.resolvent (S.complexGenerator hS) (lam.re : ℂ) x) :=
   cstarIsJordanOrderedSpace.resolvent_inequality hS hpos hlam hφ hx
 
-/-- **Corollary 3.2 ($W^*$-algebra predual form, `\label{eq:resolvent-inequality-c0}`,
-`ams-sec3.tex:128-137`)**: for any positive complex-linear $C_0$-semigroup $S$ with generator $A$ on
-the predual $E = \mathfrak{M}_*$ of a $W^*$-algebra $\mathfrak{M}$, $0 \le \phi \in E^*$,
-$0 \le x \in E$, and $\mathrm{Re}(\lambda) > \mathrm{s}(A)$,
-$|\phi(\mathcal{R}(\lambda, A) x)| \le \phi(\mathcal{R}(\mathrm{Re}(\lambda), A) x)$. -/
+/-- **Corollary 3.2 ($W^*$-algebra predual form, Eq. (8), `ams-sec3.tex:128-137`)**: for any
+positive complex-linear $C_0$-semigroup $S$ with generator $A$ on the predual $E = \mathfrak{M}_*$
+of a $W^*$-algebra $\mathfrak{M}$, $0 \le \phi \in E^*$, $0 \le x \in E$, and
+$\mathrm{Re}(\lambda) > \mathrm{s}(A)$, $|\phi(\mathcal{R}(\lambda, A) x)| \le
+\phi(\mathcal{R}(\mathrm{Re}(\lambda), A) x)$. -/
 theorem corollary_3_2_wstar_predual
     {M P : Type*} [CStarAlgebra M] [PartialOrder M] [StarOrderedRing M]
     [NormedAddCommGroup P] [NormedSpace ℂ P] [CompleteSpace P] [PartialOrder P]

@@ -21,7 +21,7 @@ import Mathlib.Data.Fintype.BigOperators
 
 Foundational definitions and constructions for Section 2 and the conjugation action $\alpha_T$ in
 Section 3 of Francesco Conti, Patrizio Frosini, and Nicola Quercioli, *An Algebraic Representation
-Theorem for Linear GENEOs in Machine Learning* (`arXiv:2601.03910v1`):
+Theorem for Linear GENEOs in Machine Learning* (`arXiv:2601.03910v3`):
 
 1. **Perception pairs, GEOs, and GENEOs**: right composition action of a subgroup
    `G : Subgroup (Equiv.Perm X)` on `X → ℝ` equipped with the uniform norm `‖·‖` (`Pi.norm_def`),
@@ -46,7 +46,7 @@ Theorem for Linear GENEOs in Machine Learning* (`arXiv:2601.03910v1`):
 
 ## Source correspondence
 
-- `main.tex` (`arXiv:2601.03910v1`), Sections 2–3:
+- `main.tex` (`arXiv:2601.03910v3`), Sections 2–3:
   - Section 2.1 definitions: `Papers.arxiv_2601_03910.IsGroupEquivariant`,
     `Papers.arxiv_2601_03910.IsNonExpansive`, `Papers.arxiv_2601_03910.IsGENEO`,
     `Papers.arxiv_2601_03910.IsLinearGEO`, `Papers.arxiv_2601_03910.IsLinearGENEO`.

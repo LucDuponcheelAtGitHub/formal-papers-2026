@@ -58,9 +58,9 @@ theorem posAt_zero {n d : ℕ} {wt' : Fin n → ℕ} {pb ub fb sb : ℕ} {mem : 
   exact wg.start_zero
 
 theorem posAt_d {n d : ℕ} {wt' : Fin n → ℕ} {pb ub fb sb : ℕ} {mem : ℕ → ℕ}
-    (wg : WeightGroups n d wt' pb ub fb sb mem) : posAt wg d = n := by
-  unfold posAt
-  simp
+    (wg : WeightGroups n d wt' pb ub fb sb mem) : posAt wg d = n :=
+  (dite_eq_right (lt_irrefl d) :
+    (if hk : d < d then wg.start[d]'(by rw [wg.start_len]; exact hk) else n) = n)
 
 theorem posAt_succ {n d : ℕ} {wt' : Fin n → ℕ} {pb ub fb sb : ℕ} {mem : ℕ → ℕ}
     (wg : WeightGroups n d wt' pb ub fb sb mem) {k : ℕ} (hk : k < d) :
@@ -119,12 +119,13 @@ theorem posAt_congr {n d : ℕ} {wt' : Fin n → ℕ} {pB uB fB sB : ℕ} {m1 m2
 
 namespace ProcessWeight
 
-/-- Number of caller registers (protocol `0..13` plus scratch `14..31`). -/
-abbrev callerRegs : ℕ := 32
+/-- Number of caller registers (protocol `0..15`: inputs `0..12`, output `rOut = 13`,
+witness `rWitX = 14`, `rWitZ = 15`, plus scratch `16..33`). -/
+abbrev callerRegs : ℕ := 34
 /-- Total register count `callerRegs + OneWeightFix.totalRegs r`. -/
 abbrev totalRegs (r : ℕ) : ℕ := callerRegs + OneWeightFix.totalRegs r
 
-theorem callerRegs_eq : callerRegs = 32 := by rfl
+theorem callerRegs_eq : callerRegs = 34 := by rfl
 
 theorem totalRegs_eq (r : ℕ) : totalRegs r = callerRegs + OneWeightFix.totalRegs r := by rfl
 
@@ -156,43 +157,47 @@ abbrev rMat {r : ℕ} : Fin (totalRegs r) := ⟨11, by unfold totalRegs callerRe
 abbrev rR {r : ℕ} : Fin (totalRegs r) := ⟨12, by unfold totalRegs callerRegs; omega⟩
 /-- Protocol register `13`: sticky Boolean output flag `rOut`. -/
 abbrev rOut {r : ℕ} : Fin (totalRegs r) := ⟨13, by unfold totalRegs callerRegs; omega⟩
+/-- Protocol register `14`: candidate `x` witness endpoint. -/
+abbrev rWitX {r : ℕ} : Fin (totalRegs r) := ⟨14, by unfold totalRegs callerRegs; omega⟩
+/-- Protocol register `15`: candidate `z` witness endpoint. -/
+abbrev rWitZ {r : ℕ} : Fin (totalRegs r) := ⟨15, by unfold totalRegs callerRegs; omega⟩
 
-/-- Constant register `14`: holds `0`. -/
-abbrev rZero {r : ℕ} : Fin (totalRegs r) := ⟨14, by unfold totalRegs callerRegs; omega⟩
-/-- Constant register `15`: holds `1`. -/
-abbrev rOne {r : ℕ} : Fin (totalRegs r) := ⟨15, by unfold totalRegs callerRegs; omega⟩
+/-- Constant register `16`: holds `0`. -/
+abbrev rZero {r : ℕ} : Fin (totalRegs r) := ⟨16, by unfold totalRegs callerRegs; omega⟩
+/-- Constant register `17`: holds `1`. -/
+abbrev rOne {r : ℕ} : Fin (totalRegs r) := ⟨17, by unfold totalRegs callerRegs; omega⟩
 /-- Cached weight value `w = uniqW[rIdx]`. -/
-abbrev rW {r : ℕ} : Fin (totalRegs r) := ⟨16, by unfold totalRegs callerRegs; omega⟩
+abbrev rW {r : ℕ} : Fin (totalRegs r) := ⟨18, by unfold totalRegs callerRegs; omega⟩
 /-- Cached frequency `f = freq[rIdx]`. -/
-abbrev rF {r : ℕ} : Fin (totalRegs r) := ⟨17, by unfold totalRegs callerRegs; omega⟩
+abbrev rF {r : ℕ} : Fin (totalRegs r) := ⟨19, by unfold totalRegs callerRegs; omega⟩
 /-- Cached greedy-pack capacity `2 * f`. -/
-abbrev rTwoF {r : ℕ} : Fin (totalRegs r) := ⟨18, by unfold totalRegs callerRegs; omega⟩
+abbrev rTwoF {r : ℕ} : Fin (totalRegs r) := ⟨20, by unfold totalRegs callerRegs; omega⟩
 /-- Cached `X` slice base `permBase + start[rIdx]`. -/
-abbrev rXBase {r : ℕ} : Fin (totalRegs r) := ⟨19, by unfold totalRegs callerRegs; omega⟩
+abbrev rXBase {r : ℕ} : Fin (totalRegs r) := ⟨21, by unfold totalRegs callerRegs; omega⟩
 /-- Outer scan index `i` over `0..d`. -/
-abbrev rI {r : ℕ} : Fin (totalRegs r) := ⟨20, by unfold totalRegs callerRegs; omega⟩
+abbrev rI {r : ℕ} : Fin (totalRegs r) := ⟨22, by unfold totalRegs callerRegs; omega⟩
 /-- Decreasing two-pointer index `j + 1` over `d..0`. -/
-abbrev rJP1 {r : ℕ} : Fin (totalRegs r) := ⟨21, by unfold totalRegs callerRegs; omega⟩
+abbrev rJP1 {r : ℕ} : Fin (totalRegs r) := ⟨23, by unfold totalRegs callerRegs; omega⟩
 /-- Current accumulated length of `yBuf`. -/
-abbrev rYLen {r : ℕ} : Fin (totalRegs r) := ⟨22, by unfold totalRegs callerRegs; omega⟩
+abbrev rYLen {r : ℕ} : Fin (totalRegs r) := ⟨24, by unfold totalRegs callerRegs; omega⟩
 /-- Current accumulated length of `zBuf`. -/
-abbrev rZLen {r : ℕ} : Fin (totalRegs r) := ⟨23, by unfold totalRegs callerRegs; omega⟩
+abbrev rZLen {r : ℕ} : Fin (totalRegs r) := ⟨25, by unfold totalRegs callerRegs; omega⟩
 /-- Scratch memory address register. -/
-abbrev rAddr {r : ℕ} : Fin (totalRegs r) := ⟨24, by unfold totalRegs callerRegs; omega⟩
+abbrev rAddr {r : ℕ} : Fin (totalRegs r) := ⟨26, by unfold totalRegs callerRegs; omega⟩
 /-- Scratch value register. -/
-abbrev rVal {r : ℕ} : Fin (totalRegs r) := ⟨25, by unfold totalRegs callerRegs; omega⟩
+abbrev rVal {r : ℕ} : Fin (totalRegs r) := ⟨27, by unfold totalRegs callerRegs; omega⟩
 /-- Scratch temporary arithmetic register. -/
-abbrev rTmp {r : ℕ} : Fin (totalRegs r) := ⟨26, by unfold totalRegs callerRegs; omega⟩
+abbrev rTmp {r : ℕ} : Fin (totalRegs r) := ⟨28, by unfold totalRegs callerRegs; omega⟩
 /-- Scratch copy source base address. -/
-abbrev rSrc {r : ℕ} : Fin (totalRegs r) := ⟨27, by unfold totalRegs callerRegs; omega⟩
+abbrev rSrc {r : ℕ} : Fin (totalRegs r) := ⟨29, by unfold totalRegs callerRegs; omega⟩
 /-- Scratch copy destination base address. -/
-abbrev rDst {r : ℕ} : Fin (totalRegs r) := ⟨28, by unfold totalRegs callerRegs; omega⟩
+abbrev rDst {r : ℕ} : Fin (totalRegs r) := ⟨30, by unfold totalRegs callerRegs; omega⟩
 /-- Scratch copy length / current class frequency `freq[i]`. -/
-abbrev rCnt {r : ℕ} : Fin (totalRegs r) := ⟨29, by unfold totalRegs callerRegs; omega⟩
+abbrev rCnt {r : ℕ} : Fin (totalRegs r) := ⟨31, by unfold totalRegs callerRegs; omega⟩
 /-- Scratch copy / loop counter register. -/
-abbrev rK {r : ℕ} : Fin (totalRegs r) := ⟨30, by unfold totalRegs callerRegs; omega⟩
+abbrev rK {r : ℕ} : Fin (totalRegs r) := ⟨32, by unfold totalRegs callerRegs; omega⟩
 /-- Scratch sum `w + uniqW[i]` for two-pointer `Z`-matching. -/
-abbrev rWi {r : ℕ} : Fin (totalRegs r) := ⟨31, by unfold totalRegs callerRegs; omega⟩
+abbrev rWi {r : ℕ} : Fin (totalRegs r) := ⟨33, by unfold totalRegs callerRegs; omega⟩
 
 /-- Disjoint register bank for `OneWeightFix.code mm`. -/
 abbrev owfBank {r : ℕ} (k : Fin (OneWeightFix.totalRegs r)) : Fin (totalRegs r) :=
@@ -236,13 +241,17 @@ private def prepOWF {r : ℕ} : Code .standard (totalRegs r) := ram[
   ⟪.op (.copy (owfBank OneWeightFix.rZBase) rZBuf)⟫;
   ⟪.op (.copy (owfBank OneWeightFix.rZLen) rZLen)⟫;
   ⟪.op (.copy (owfBank OneWeightFix.rMat) rMat)⟫;
-  ⟪.op (.copy (owfBank OneWeightFix.rOut) rOut)⟫ ]
+  ⟪.op (.copy (owfBank OneWeightFix.rOut) rOut)⟫;
+  ⟪.op (.copy (owfBank OneWeightFix.rWitX) rWitX)⟫;
+  ⟪.op (.copy (owfBank OneWeightFix.rWitZ) rWitZ)⟫ ]
 
 /-- Prepares arguments and invokes `OneWeightFix.code mm` on `(X, yBuf, zBuf)`. -/
 def callOWF {r : ℕ} (mm : FilteredBlockCallee r) : Code .standard (totalRegs r) := ram[
   ⟪prepOWF⟫;
   ⟪(OneWeightFix.code mm).rename owfBank⟫;
-  ⟪.op (.copy rOut (owfBank OneWeightFix.rOut))⟫ ]
+  ⟪.op (.copy rOut (owfBank OneWeightFix.rOut))⟫;
+  ⟪.op (.copy rWitX (owfBank OneWeightFix.rWitX))⟫;
+  ⟪.op (.copy rWitZ (owfBank OneWeightFix.rWitZ))⟫ ]
 
 private def decJBody {r : ℕ} : Code .standard (totalRegs r) := ram[
   if rZero < rJP1 then [
@@ -443,7 +452,7 @@ theorem FixedRegs.of_agree {r n adjBase wtBase S d permBase uniqWBase freqBase s
     (h : FixedRegs n adjBase wtBase S d permBase uniqWBase freqBase startBase
       yBufBase zBufBase matBase rIdx wVal fVal xBase u)
     (hag : ∀ k : Fin (totalRegs r),
-      (k.val ≤ 12 ∨ (14 ≤ k.val ∧ k.val ≤ 19)) → v.regs k = u.regs k) :
+      (k.val ≤ 12 ∨ (16 ≤ k.val ∧ k.val ≤ 21)) → v.regs k = u.regs k) :
     FixedRegs n adjBase wtBase S d permBase uniqWBase freqBase startBase
       yBufBase zBufBase matBase rIdx wVal fVal xBase v where
   hrN := by rw [hag _ (by simp)]; exact h.hrN
@@ -531,8 +540,9 @@ theorem exec_copySlice {r w src dst cnt : ℕ} (u : Data (totalRegs r))
   exact ⟨v, (ep0.seq ev).mono (by rw [hp0K]; simp only [Nat.sub_zero]; omega), hv⟩
 
 /-- Helper 2: `callOWF mm` runs `OneWeightFix.code mm` on the current batch `(yBuf, zBuf)` and
-updates `rOut` in `≤ 2 * ceilDiv zLen fVal * (mm.time fVal + 25 * (fVal * fVal)) + 43` steps,
-preserving ALL memory `< matBase` and ALL caller registers `< callerRegs` except `rOut`. -/
+updates `rOut` (plus `rWitX, rWitZ` when `mm.providesWitness = true`) in
+`≤ 2 * ceilDiv zLen fVal * (mm.time fVal + 26 * (fVal * fVal)) + 47` steps, preserving ALL memory
+`< matBase` and ALL caller registers `< callerRegs` except `rOut, rWitX, rWitZ`. -/
 theorem exec_callOWF {r w n adjBase wtBase S d permBase uniqWBase freqBase startBase
     yBufBase zBufBase matBase rIdx wVal fVal xBase yLen zLen maxW : ℕ}
     (mm : FilteredBlockCallee r) (u : Data (totalRegs r))
@@ -543,6 +553,7 @@ theorem exec_callOWF {r w n adjBase wtBase S d permBase uniqWBase freqBase start
     (hx_lt : xBase + fVal ≤ matBase) (hy_lt : yBufBase + yLen ≤ matBase)
     (hz_lt : zBufBase + zLen ≤ matBase)
     (hwt_le : ∀ v, wt' v ≤ maxW) (hwVal_le : wVal ≤ maxW)
+    (hwX : mm.providesWitness = true → ∀ i : Fin fVal, wt' (X i) = wVal)
     (hfit_mat : Fits w (matBase + 3 * (fVal * fVal) + fVal + 2))
     (hfit_wt : Fits w (3 * maxW + 1))
     (hw_mm : mm.widthCoeff * Nat.clog 2 (matBase + 3 * (fVal * fVal) + fVal + 2) ≤ w)
@@ -557,13 +568,17 @@ theorem exec_callOWF {r w n adjBase wtBase S d permBase uniqWBase freqBase start
     (hmZ : ∀ k : Fin zLen, u.mem (zBufBase + k.val) = (Z k).val) :
     ∃ v : Data (totalRegs r),
       ExecWithin w (callOWF mm) u v
-        (2 * ceilDiv zLen fVal * (mm.time fVal + 25 * (fVal * fVal)) + 43) ∧
-      (∀ k : Fin (totalRegs r), k.val < callerRegs → k ≠ rOut → v.regs k = u.regs k) ∧
+        (2 * ceilDiv zLen fVal * (mm.time fVal + 26 * (fVal * fVal)) + 47) ∧
+      (∀ k : Fin (totalRegs r), k.val < callerRegs →
+        k ≠ rOut → k ≠ rWitX → k ≠ rWitZ → v.regs k = u.regs k) ∧
       v.regs rOut ≤ 1 ∧
       (v.regs rOut = 1 ↔ u.regs rOut = 1 ∨
         ∃ (i : Fin fVal) (j : Fin yLen) (k : Fin zLen),
           G.Adj (X i) (Y j) ∧ G.Adj (Y j) (Z k) ∧ G.Adj (X i) (Z k) ∧
           wVal + wt' (Y j) + wt' (Z k) = S) ∧
+      (mm.providesWitness = true → v.regs rOut = 1 →
+        (u.regs rOut = 1 ∧ v.regs rWitX = u.regs rWitX ∧ v.regs rWitZ = u.regs rWitZ) ∨
+        IsValidTargetXZ G wt' S (v.regs rWitX) (v.regs rWitZ)) ∧
       ∀ a < matBase, v.mem a = u.mem a := by
   have hne : ∀ (a : Fin (totalRegs r)), a.val < callerRegs →
       ∀ k : Fin (OneWeightFix.totalRegs r), a ≠ owfBank k := fun a ha k h =>
@@ -587,7 +602,7 @@ theorem exec_callOWF {r w n adjBase wtBase S d permBase uniqWBase freqBase start
     omega
   have hr0 : u.regs 0 = n := hFix.hrN
   have hr1 : u.regs 1 = adjBase := hFix.hrAdj
-  have hprep : ∃ q, ExecWithin w prepOWF u q 13 ∧
+  have hprep : ∃ q, ExecWithin w prepOWF u q 15 ∧
       (∀ k : Fin (totalRegs r), k.val < callerRegs → q.regs k = u.regs k) ∧
       q.regs (owfBank OneWeightFix.rN) = n ∧
       q.regs (owfBank OneWeightFix.rAdj) = adjBase ∧
@@ -602,21 +617,25 @@ theorem exec_callOWF {r w n adjBase wtBase S d permBase uniqWBase freqBase start
       q.regs (owfBank OneWeightFix.rZLen) = zLen ∧
       q.regs (owfBank OneWeightFix.rMat) = matBase ∧
       q.regs (owfBank OneWeightFix.rOut) = u.regs rOut ∧
+      q.regs (owfBank OneWeightFix.rWitX) = u.regs rWitX ∧
+      q.regs (owfBank OneWeightFix.rWitZ) = u.regs rWitZ ∧
       q.mem = u.mem := by
     refine WP.exists_execWithin ?_
     unfold prepOWF
     wram_exec []
     refine ⟨fun k hk => by simp only [Data.set_regs, Function.update_of_ne (hne k hk _)],
-      ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, rfl⟩
+      ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, rfl⟩
     all_goals
       simp [callerRegs, hne1, h1_ne, h01, hr0, hr1,
         hFix.hrWt, hFix.hrW, hFix.hrT, hFix.hrF, hFix.hrX,
         hFix.hrYB, huYL, hFix.hrZB, huZL, hFix.hrMat]
-  obtain ⟨q, eq, hqFrame, h0, h1, h2, h3, h4, h5, h6, h7, h8, h9, h10, h11, h12, hqMem⟩ := hprep
-  obtain ⟨q2, eq2, ⟨_, _, _, _, _, _, _, _, _, _, _, _, hq2OutLe, hq2OutIff, hq2Mem⟩, hq2Frame⟩ :=
+  obtain ⟨q, eq, hqFrame, h0, h1, h2, h3, h4, h5, h6, h7, h8, h9, h10, h11, h12, h13, h14,
+      hqMem⟩ := hprep
+  obtain ⟨q2, eq2, ⟨_, _, _, _, _, _, _, _, _, _, _, _, hq2OutLe, hq2OutIff, hq2Wit, hq2Mem⟩,
+      hq2Frame⟩ :=
     ExecWithin.rename_post owfBank_injective
       (OneWeightFix.exec mm (q.comap owfBank) G wt' X Y Z hf hadj_lt hwt_lt hx_lt hy_lt hz_lt
-        hwt_le hwVal_le hfit_mat hfit_wt hw_mm h0 h1 h2 h3 h4 h5 h6 h7 h8 h9 h10 h11
+        hwt_le hwVal_le hwX hfit_mat hfit_wt hw_mm h0 h1 h2 h3 h4 h5 h6 h7 h8 h9 h10 h11
         (by change q.regs (owfBank OneWeightFix.rOut) ≤ 1; rw [h12]; exact huOut)
         (fun a b => by change q.mem _ = _; rw [hqMem]; exact hmAdj a b)
         (fun v => by change q.mem _ = _; rw [hqMem]; exact hmWt v)
@@ -624,39 +643,59 @@ theorem exec_callOWF {r w n adjBase wtBase S d permBase uniqWBase freqBase start
         (fun j => by change q.mem _ = _; rw [hqMem]; exact hmY j)
         (fun k => by change q.mem _ = _; rw [hqMem]; exact hmZ k))
   have hcopy : ∃ v, ExecWithin w
-      (.op (.copy rOut (owfBank OneWeightFix.rOut)) : Code .standard (totalRegs r)) q2 v 1 ∧
-      (∀ k : Fin (totalRegs r), k.val < callerRegs → k ≠ rOut → v.regs k = u.regs k) ∧
+      (ram[ ⟪.op (.copy rOut (owfBank OneWeightFix.rOut))⟫;
+            ⟪.op (.copy rWitX (owfBank OneWeightFix.rWitX))⟫;
+            ⟪.op (.copy rWitZ (owfBank OneWeightFix.rWitZ))⟫ ] : Code .standard (totalRegs r))
+      q2 v 3 ∧
+      (∀ k : Fin (totalRegs r), k.val < callerRegs →
+        k ≠ rOut → k ≠ rWitX → k ≠ rWitZ → v.regs k = u.regs k) ∧
       v.regs rOut ≤ 1 ∧
       (v.regs rOut = 1 ↔ u.regs rOut = 1 ∨
         ∃ (i : Fin fVal) (j : Fin yLen) (k : Fin zLen),
           G.Adj (X i) (Y j) ∧ G.Adj (Y j) (Z k) ∧ G.Adj (X i) (Z k) ∧
           wVal + wt' (Y j) + wt' (Z k) = S) ∧
+      (mm.providesWitness = true → v.regs rOut = 1 →
+        (u.regs rOut = 1 ∧ v.regs rWitX = u.regs rWitX ∧ v.regs rWitZ = u.regs rWitZ) ∨
+        IsValidTargetXZ G wt' S (v.regs rWitX) (v.regs rWitZ)) ∧
       ∀ a < matBase, v.mem a = u.mem a := by
     refine WP.exists_execWithin ?_
     wram_exec []
-    refine ⟨fun k hk hneOut => ?_, by wram_simp; exact hq2OutLe, ?_, fun a ha => ?_⟩
-    · simp only [Data.set_regs, Function.update_of_ne hneOut]
+    refine ⟨fun k hk hneOut hneWX hneWZ => ?_, by wram_simp; exact hq2OutLe, ?_, ?_,
+      fun a ha => ?_⟩
+    · simp only [Data.set_regs, Function.update_of_ne hneOut, Function.update_of_ne hneWX,
+        Function.update_of_ne hneWZ]
       rw [hq2Frame k (caller_ne_owfBank k hk), hqFrame k hk]
     · wram_simp
       change (q2.comap owfBank).regs OneWeightFix.rOut = 1 ↔ _
       rw [hq2OutIff]
       change q.regs (owfBank OneWeightFix.rOut) = 1 ∨ _ ↔ _
       rw [h12]
+    · wram_simp
+      intro hprov h12'
+      change (q2.comap owfBank).regs OneWeightFix.rOut = 1 at h12'
+      have hres := hq2Wit hprov h12'
+      change (q.regs (owfBank OneWeightFix.rOut) = 1 ∧
+          q2.regs (owfBank OneWeightFix.rWitX) = q.regs (owfBank OneWeightFix.rWitX) ∧
+          q2.regs (owfBank OneWeightFix.rWitZ) = q.regs (owfBank OneWeightFix.rWitZ)) ∨
+        IsValidTargetXZ G wt' S (q2.regs (owfBank OneWeightFix.rWitX))
+          (q2.regs (owfBank OneWeightFix.rWitZ)) at hres
+      rw [h12, h13, h14] at hres
+      exact hres
     · change q2.mem a = u.mem a
       have hmem : q2.mem a = q.mem a := hq2Mem a ha
       rw [hmem, hqMem]
-  obtain ⟨v, ev, hvFrame, hvOutLe, hvOutIff, hvMem⟩ := hcopy
+  obtain ⟨v, ev, hvFrame, hvOutLe, hvOutIff, hvWit, hvMem⟩ := hcopy
   have hceilY : ceilDiv yLen fVal ≤ 2 := ceilDiv_le_two_of_le_two_mul hf hy_cap
-  have htime : 13 +
-      (ceilDiv yLen fVal * ceilDiv zLen fVal * (mm.time fVal + 25 * (fVal * fVal)) +
-        12 * ceilDiv yLen fVal + 5) + 1 ≤
-      2 * ceilDiv zLen fVal * (mm.time fVal + 25 * (fVal * fVal)) + 43 := by
+  have htime : 15 +
+      (ceilDiv yLen fVal * ceilDiv zLen fVal * (mm.time fVal + 26 * (fVal * fVal)) +
+        12 * ceilDiv yLen fVal + 5) + 3 ≤
+      2 * ceilDiv zLen fVal * (mm.time fVal + 26 * (fVal * fVal)) + 47 := by
     have hmul : ceilDiv yLen fVal * ceilDiv zLen fVal ≤ 2 * ceilDiv zLen fVal :=
       Nat.mul_le_mul_right _ hceilY
-    have hmul2 := Nat.mul_le_mul_right (mm.time fVal + 25 * (fVal * fVal)) hmul
+    have hmul2 := Nat.mul_le_mul_right (mm.time fVal + 26 * (fVal * fVal)) hmul
     omega
   unfold callOWF
-  exact ⟨v, (eq.seq (eq2.seq ev)).mono htime, hvFrame, hvOutLe, hvOutIff, hvMem⟩
+  exact ⟨v, (eq.seq (eq2.seq ev)).mono htime, hvFrame, hvOutLe, hvOutIff, hvWit, hvMem⟩
 
 /-- Helper 3: `decJLoop` decrements `rJP1` while `0 < rJP1` and
 `S < wiVal + uniqW[jP1 - 1]` in `≤ 10 * (jP1_old - jP1_new) + 13` steps, leaving memory and all
@@ -816,7 +855,7 @@ theorem exec_matchZ {r w n d adjBase wtBase S permBase uniqWBase freqBase startB
       jNew ≤ jP1 ∧ addedZ + posAt wg jNew ≤ posAt wg jP1 ∧
       ExecWithin w matchZ u v (7 * addedZ + 18) ∧
       v.regs rJP1 = jNew ∧ v.regs rZLen = zLen + addedZ ∧
-      (∀ k : Fin (totalRegs r), k.val ≤ 20 ∨ k = rYLen → v.regs k = u.regs k) ∧
+      (∀ k : Fin (totalRegs r), k.val ≤ 22 ∨ k = rYLen → v.regs k = u.regs k) ∧
       Modifies (Block.mk (zBufBase + zLen) addedZ).footprint u.mem v.mem ∧
       (∀ t < addedZ, v.mem (zBufBase + zLen + t) < n) ∧
       (∀ (j : ℕ) (hj : j < d), j < jP1 → wiVal + wg.uniqW[j]'(by rw [wg.uniqW_len]; exact hj) = S →

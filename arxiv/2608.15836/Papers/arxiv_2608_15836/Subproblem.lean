@@ -29,23 +29,23 @@ import Mathlib.Tactic.Ring
 /-!
 # Local subproblems and `O(m^2)` evaluation of `f_i^\gamma`, `j_i^\gamma` (Section 4, Part 1)
 
-Formalizes the per-group subproblems (`\label{mipb0}`--`\label{mipb4}`), the split-variable
-continuous knapsack reformulation (`\label{mipc0}`--`\label{mipc3}`), and the `O(m^2)` two-pointer
+Formalizes the per-group subproblems (Eqs. (33)–(37)), the split-variable
+continuous knapsack reformulation (Eqs. (38)–(41)), and the `O(m^2)` two-pointer
 prefix-sum evaluation of `f_i^\gamma` and `j_i^\gamma` from Section 4 of
 `arXiv:2608.15836` over an arbitrary linearly ordered field `K`.
 
 ## Main definitions
 * `GammaTag`, `gammaVal`, `gammaAInc`, `gammaBInc`: structured enumeration of candidate values
   `γ ∈ {0, β, 1 - ℓβ}` (`0 ≤ ℓ < m`).
-* `SubproblemFeasible`, `subproblemObj`, `IsSubproblemVal`: LP (`\label{mipb0}`--`\label{mipb4}`).
+* `SubproblemFeasible`, `subproblemObj`, `IsSubproblemVal`: LP (Eqs. (33)–(37)).
 * `KnapsackFeasible`, `knapsackObj`, `IsKnapsackVal`: continuous knapsack
-  (`\label{mipc0}`--`\label{mipc3}`).
+  (Eqs. (38)–(41)).
 * `groupSubproblemCost`, `groupArcCost`, `groupArcItem`, `computeGroupArcCostsTime`: exact
   `d_{ip}^\gamma`, `f_i^\gamma`, `j_i^\gamma` and `O(m^2)` `TimeM ℕ` per-group evaluator.
 
 ## Main results
-* `subproblem_eq_knapsack`: exact equivalence of (`\label{mipb0}`--`\label{mipb4}`) and
-  (`\label{mipc0}`--`\label{mipc3}`).
+* `subproblem_eq_knapsack`: exact equivalence of (Eqs. (33)–(37)) and
+  (Eqs. (38)–(41)).
 * `groupSubproblemCost_isSubproblemVal`: exact optimality and reconstruction for `d_{ip}^\gamma`.
 * `groupArcCost_spec`: exact specification of `f_i^\gamma` and `j_i^\gamma`.
 * `computeGroupArcCostsTime_spec` and `computeGroupArcCostsTime_time_le`: exactness and `O(m^2)`
@@ -154,7 +154,7 @@ instance instDecidableIsValidGamma (inst : RRRSInstance K) (i : Fin inst.n) (γ 
     Decidable (IsValidGamma inst i γ) :=
   decidable_of_iff _ isValidGamma_iff.symm
 
-/-- Feasible region of the local subproblem (`\label{mipb0}`--`\label{mipb4}`) for group `i`,
+/-- Feasible region of the local subproblem (Eqs. (33)–(37)) for group `i`,
 selected item `p`, and fixed value `y_{ip} = γ`. -/
 def SubproblemFeasible (inst : RRRSInstance K) (i : Fin inst.n) (β : K)
     (p : Fin (inst.m i)) (γ : K) (y α : Fin (inst.m i) → K) : Prop :=
@@ -185,7 +185,7 @@ theorem subproblemObj_eq (inst : RRRSInstance K) (i : Fin inst.n) (y α : Fin (i
       ∑ j : Fin (inst.m i), inst.cNom i j * y j +
       ∑ j : Fin (inst.m i), inst.delta i j * α j := by rfl
 
-/-- Exact specification of `d_{ip}^\gamma` (`\label{mipb0}`--`\label{mipb4}`). -/
+/-- Exact specification of `d_{ip}^\gamma` (Eqs. (33)–(37)). -/
 def IsSubproblemVal (inst : RRRSInstance K) (i : Fin inst.n) (β : K)
     (p : Fin (inst.m i)) (γ v : K) : Prop :=
   IsLeast {w | ∃ y α, SubproblemFeasible inst i β p γ y α ∧ w = subproblemObj inst i y α} v
@@ -197,7 +197,7 @@ theorem isSubproblemVal_iff {inst : RRRSInstance K} {i : Fin inst.n} {β : K}
       IsLeast {w | ∃ y α, SubproblemFeasible inst i β p γ y α ∧ w = subproblemObj inst i y α} v :=
   Iff.rfl
 
-/-- Feasible region of the split-variable continuous knapsack (`\label{mipc0}`--`\label{mipc3}`).
+/-- Feasible region of the split-variable continuous knapsack (Eqs. (38)–(41)).
 -/
 def KnapsackFeasible (inst : RRRSInstance K) (i : Fin inst.n) (β : K)
     (p : Fin (inst.m i)) (γ : K) (yLow yHigh : Fin (inst.m i) → K) : Prop :=
@@ -211,7 +211,7 @@ def knapsackObj (inst : RRRSInstance K) (i : Fin inst.n) (yLow yHigh : Fin (inst
   ∑ j : Fin (inst.m i), inst.cNom i j * yLow j +
   ∑ j : Fin (inst.m i), (inst.cNom i j + inst.delta i j) * yHigh j
 
-/-- Exact specification of the continuous knapsack optimal value (`\label{mipc0}`--`\label{mipc3}`).
+/-- Exact specification of the continuous knapsack optimal value (Eqs. (38)–(41)).
 -/
 def IsKnapsackVal (inst : RRRSInstance K) (i : Fin inst.n) (β : K)
     (p : Fin (inst.m i)) (γ v : K) : Prop :=
@@ -262,7 +262,7 @@ def groupOtherPieces (inst : RRRSInstance K) (i : Fin inst.n) (β : K) (p : Fin 
 def selfItemCost (inst : RRRSInstance K) (i : Fin inst.n) (β γ : K) (p : Fin (inst.m i)) : K :=
   inst.cNom i p * min γ β + (inst.cNom i p + inst.delta i p) * max 0 (γ - β)
 
-/-- Exact subproblem optimal value `d_{ip}^\gamma` (`\label{mipb0}`--`\label{mipb4}`). -/
+/-- Exact subproblem optimal value `d_{ip}^\gamma` (Eqs. (33)–(37)). -/
 def groupSubproblemCost (inst : RRRSInstance K) (i : Fin inst.n) (β : K)
     (p : Fin (inst.m i)) (γ : K) : K :=
   selfItemCost inst i β γ p +
@@ -321,8 +321,8 @@ theorem isValidGamma_of_subproblemFeasible {inst : RRRSInstance K} {i : Fin inst
     rw [hsub, Finset.sum_singleton] at hsum
     linarith
 
-/-- Equivalence between the local subproblem (`\label{mipb0}`--`\label{mipb4}`) and the
-split-variable continuous knapsack (`\label{mipc0}`--`\label{mipc3}`) for `β ∈ [0, 1]`. -/
+/-- Equivalence between the local subproblem (Eqs. (33)–(37)) and the
+split-variable continuous knapsack (Eqs. (38)–(41)) for `β ∈ [0, 1]`. -/
 theorem subproblem_eq_knapsack {inst : RRRSInstance K} {i : Fin inst.n} {β : K}
     (hβ : 0 ≤ β ∧ β ≤ 1) (p : Fin (inst.m i)) (γ v : K) :
     IsSubproblemVal inst i β p γ v ↔ IsKnapsackVal inst i β p γ v := by
@@ -709,22 +709,19 @@ omit [LinearOrder K] [IsStrictOrderedRing K] in
 @[simp]
 theorem GroupArcTable.lookup_zero {m_i m : ℕ} (tab : GroupArcTable K m_i)
     (defaultItem : Fin m_i) :
-    tab.lookup defaultItem (GammaTag.zero : GammaTag m) = tab.atZero := by
-  unfold GroupArcTable.lookup; rfl
+    tab.lookup defaultItem (GammaTag.zero : GammaTag m) = tab.atZero := by rfl
 
 omit [LinearOrder K] [IsStrictOrderedRing K] in
 @[simp]
 theorem GroupArcTable.lookup_beta {m_i m : ℕ} (tab : GroupArcTable K m_i)
     (defaultItem : Fin m_i) :
-    tab.lookup defaultItem (GammaTag.beta : GammaTag m) = tab.atBeta := by
-  unfold GroupArcTable.lookup; rfl
+    tab.lookup defaultItem (GammaTag.beta : GammaTag m) = tab.atBeta := by rfl
 
 omit [LinearOrder K] [IsStrictOrderedRing K] in
 @[simp]
 theorem GroupArcTable.lookup_oneSub {m_i m : ℕ} (tab : GroupArcTable K m_i)
     (defaultItem : Fin m_i) (ℓ : Fin m) :
-    tab.lookup defaultItem (GammaTag.oneSub ℓ) = tab.atOneSub.getD ℓ.1 (0, defaultItem) := by
-  unfold GroupArcTable.lookup; rfl
+    tab.lookup defaultItem (GammaTag.oneSub ℓ) = tab.atOneSub.getD ℓ.1 (0, defaultItem) := by rfl
 
 /-- Evaluate `C_{ip} + d_{ip}^\gamma` for one item `p` across all `γ ∈ {0, β, 1 - ℓβ}`
 (`0 ≤ ℓ < m`) using the two-pointer prefix-sum sweep in `O(m_i + m)` time. -/

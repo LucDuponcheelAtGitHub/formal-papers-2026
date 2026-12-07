@@ -1,5 +1,7 @@
 # Uniform Kreiss Boundedness Does Not Imply Strong Cesàro Boundedness (`arXiv:2609.29679`)
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of Loris Arnold, *Uniform Kreiss boundedness does not imply strong Cesàro boundedness* (`arXiv:2609.29679`, submitted 2026-08-30).
 
 All definitions, intermediate lemmas, and main results are formalized in Lean 4 under **standard Lean axioms** (`propext`, `Classical.choice`, `Quot.sound`), with zero `sorry`s and zero external axioms. In particular, the Montes-Rodríguez–Sánchez-Álvarez–Zemánek rotated Cesàro characterization, the Cohen–Cuny–Eisner–Lin unimodular Cesàro characterization, the Lorist–Meyries–Veraar finite-dimensional conditional Hilbert-space bases, the Riemann-integrability Lebesgue criterion on $\mathbb{T}^d$, and Weyl equidistribution on $\mathbb{T}^d$ are all proved from `Mathlib` and `TauCeti`.

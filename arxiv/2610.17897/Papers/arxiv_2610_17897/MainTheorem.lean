@@ -1,8 +1,8 @@
 module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Yueying Lou, Youle Xu, Qichun Wang, "The
-   Maximum Nonlinearity of 8-variable Balanced Boolean Functions is 116", arXiv:2610.17897 (v1),
-   https://arxiv.org/abs/2610.17897v1. Original paper copyright (c) 2026 the author(s), licensed
+   Maximum Nonlinearity of 8-variable Balanced Boolean Functions is 116", arXiv:2610.17897 (v2),
+   https://arxiv.org/abs/2610.17897v2. Original paper copyright (c) 2026 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
    statements and proofs translated and formalized in Lean 4; no endorsement by the original
@@ -16,7 +16,7 @@ public import Papers.arxiv_2610_17897.RadicalSplit
 /-!
 # Proof that $|v_L| = 1$, Theorem 1 ($NLB_8 = 116$), and Section 4 Open Problems
 
-This module formalizes Subsections 3.4–3.5 and Section 4 of arXiv:2610.17897v1 under standard
+This module formalizes Subsections 3.4–3.5 and Section 4 of arXiv:2610.17897v2 under standard
 Lean axioms, completing the proof of Theorem 1 and recording the paper's open problems:
 
 1. **Subsection 3.4 ($|v_L| = 1$: Equation (16), Lemma 5, and Proposition 4)**:

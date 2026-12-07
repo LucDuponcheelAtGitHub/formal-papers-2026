@@ -1,5 +1,7 @@
 # Formalization of `arXiv:2610.16055v1` (`m`E-RCUSUM Robust Quickest Change Detection)
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 This directory and [`Papers/arxiv-2610.16055.lean`](Papers/arxiv_2610_16055/) provide a complete, `sorry`-free Lean 4 formalization of Patrick Vincent Lubenia and Taposh Banerjee, *Robust Quickest Change Detection with Cost-Efficient Experiment Design and Unknown Post-Change Model* (`arXiv:2610.16055v1`), proved entirely under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`) with zero megatheorems or conjecture axioms.
 
 ## Source & Attribution

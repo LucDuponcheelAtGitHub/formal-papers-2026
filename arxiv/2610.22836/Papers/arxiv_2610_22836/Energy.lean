@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Bo Tan, Zhen Zhang, Qing-Long Zhou, "Metric
-   Poissonian Pair Correlation Property Part 1: The Case \(n+\log n\)", arXiv:2610.22836 (v1),
+   Poissonian Pair Correlation Property Part 1: The Case \(n+\log n\)", arXiv:2610.22836 (v2),
    https://arxiv.org/abs/2610.22836. Original paper copyright (c) 2026 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -17,7 +17,7 @@ import Papers.arxiv_2610_22836.LocalEnergy
 /-!
 # Global Scale-Dependent Four-Point Approximate Additive Energy for $n + \log n$
 
-Global scale-dependent approximate additive energy estimates (`arXiv:2610.22836v1`) for
+Global scale-dependent approximate additive energy estimates (`arXiv:2610.22836v2`) for
 $a_n = n + \log n$:
 
 - **Global scale-dependent energy bound**

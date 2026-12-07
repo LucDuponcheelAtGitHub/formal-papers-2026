@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Junda Ying, Zhiwei Zeng, Peijie Zhou, Lei
-   Zhang, "Dynamic Generalized Gromov-Wasserstein Optimal Transport", arXiv:2609.20008 (v1),
+   Zhang, "Dynamic Generalized Gromov-Wasserstein Optimal Transport", arXiv:2609.20008 (v2),
    https://arxiv.org/abs/2609.20008. Original paper copyright (c) 2026 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -26,7 +26,7 @@ import Mathlib.Topology.Order.IntermediateValue
 Formalization of Appendix D.2 (`\label{app:IGW-OT}`, inner-product GW-OT, Eqs. (107)–(113)) and
 Appendix D.2.1 (1D IGW-OT non-attainment and polarization notes, Eq. (114)) of Junda Ying, Zhiwei
 Zeng, Peijie Zhou, and Lei Zhang, *Dynamic Generalized Gromov-Wasserstein Optimal Transport*
-(`arXiv:2609.20008v1`), under standard Lean axioms.
+(`arXiv:2609.20008v2`), under standard Lean axioms.
 
 ## Main declarations
 
@@ -41,7 +41,7 @@ Zeng, Peijie Zhou, and Lei Zhang, *Dynamic Generalized Gromov-Wasserstein Optima
 
 ## Source notes
 
-Two localized discrepancies in Appendix D.2.1 (`arXiv:2609.20008v1`, `preprint_version.tex` lines
+Two localized discrepancies in Appendix D.2.1 (`arXiv:2609.20008v2`, `preprint_version.tex` lines
 1639 and 1653): (1) 1D IGW-OT non-attainment in the opposite-sign regime $x_0 x_1 < 0, y_0 y_1 < 0$
 (sharp iff in `igw_1d_attained_iff`); (2) $1/\sqrt{2}$ polarization yields
 $2\langle x_t, y_t\rangle$, while $1/2$ yields $\langle x_t, y_t\rangle$

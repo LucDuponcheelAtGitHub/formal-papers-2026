@@ -20,7 +20,7 @@ import Mathlib.Analysis.SpecialFunctions.Trigonometric.Deriv
 This module formalizes the vertex memberships and structural bridges for the Section 5 $s = 2$
 linear boundary slices $U_0$ and $U_\pi$ from Dmitrishin, Gray, and Stokolos, *Reciprocal
 Polynomials with Zeros on the Unit Circle and Derivatives of Chebyshev Polynomials of the Second
-Kind* (`arXiv:2602.19132v1`), proved in Lean with standard axioms:
+Kind* (`arXiv:2602.19132v2`), proved in Lean with standard axioms:
 
 1. **Extremal corner and odd-$N$ reflection**: `extremalCoeffVec_two_mem_boundarySetZero`,
    `coeffSpacePoly_two_comp_neg_X_of_odd`, and
@@ -43,7 +43,7 @@ Kind* (`arXiv:2602.19132v1`), proved in Lean with standard axioms:
 
 ## Source correspondence
 
-* `main.tex` (`arXiv:2602.19132v1`), Section 5 (lines 549–561):
+* `main.tex` (`arXiv:2602.19132v2`), Section 5 (lines 549–561):
   extreme vertices and odd-$N$ reflection symmetry between $U_0$ and $U_\pi$ when $s = 2$.
 
 ## Formalization Notes

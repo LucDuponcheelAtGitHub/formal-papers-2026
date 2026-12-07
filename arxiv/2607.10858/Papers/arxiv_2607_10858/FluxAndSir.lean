@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Achraf Zinihi, Matthias Ehrhardt, Moulay
    Rchid Sidi Ammi, "Structure-Preserving Neural ODEs via Nonstandard Finite Difference
-   Discretization", arXiv:2607.10858, https://arxiv.org/abs/2607.10858. Original paper copyright
+   Discretization", arXiv:2607.10858v1, https://arxiv.org/abs/2607.10858. Original paper copyright
    (c) 2026 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -23,7 +23,7 @@ import Mathlib.Data.Fintype.BigOperators
 /-!
 # Conservative Pairwise Flux Parameterization and Classical SIR Epidemic Model
 
-This module formalizes Sections 4 and 5 (`\label{S4}`, `\label{S5}`, and Remark 2 `\label{R1}`)
+This module formalizes Sections 4 and 5 (including Remark 2)
 of Zinihi, Ehrhardt, and Sidi Ammi (`arXiv:2607.10858`, July 2026):
 - the pairwise flux parameterization $\Phi_{\theta, ij}(x, t) \ge 0$ ($i \neq j$) and exact
   continuous-time total-population conservation $\sum_i \dot{x}_i = 0$ (Section 4);
@@ -57,35 +57,35 @@ of Zinihi, Ehrhardt, and Sidi Ammi (`arXiv:2607.10858`, July 2026):
   `Papers.arxiv_2607_10858.remark1_reduced_sir_nonneg`,
   `Papers.arxiv_2607_10858.remark1_reduced_sir_conservation`,
   `Papers.arxiv_2607_10858.remark1_recovered_R_can_be_negative`:
-  Remark 2 (`\label{R1}`), reduced $(S, I)$ NSFD-NODE with algebraic recovery
+  Remark 2, reduced $(S, I)$ NSFD-NODE with algebraic recovery
   $R^n = N_0 - S^n - I^n$, exact population conservation, and non-invariance of $S + I \le N_0$.
 - `Papers.arxiv_2607_10858.errata_prop2_pointwise_only_counterexample`:
   discontinuity counterexample at $n = 2$ for Proposition 3 without state-space regularity.
 
 ## Source correspondence
 
-- `\label{S4}` (`paper.tex`, lines 318–336): `softplusFlux`,
+- Section 4 (`paper.tex`, lines 318–336): `softplusFlux`,
   `section4_flux_total_deriv_eq_zero`, `section4_flux_total_mass_conserved`.
-- `\label{S5}` (`paper.tex`, lines 340–364): `sirGain`, `sirLoss`, `sirRhs`,
+- Section 5 (`paper.tex`, lines 340–364): `sirGain`, `sirLoss`, `sirRhs`,
   `sirGain_sub_sirLoss_mul_eq_sirRhs`, `sir_continuous_conservation`, `sirNsfdStep`,
   `sirNsfdIter_nonneg`, `sirNsfdIter_susceptible_antitone`.
-- `\label{R1}` (`paper.tex`, lines 365–373): `reducedSirStep`, `reducedSirIter`, `recoveredR`,
+- Remark 2 (`paper.tex`, lines 365–373): `reducedSirStep`, `reducedSirIter`, `recoveredR`,
   `remark1_reduced_sir_nonneg`, `remark1_reduced_sir_conservation`,
   `remark1_recovered_R_can_be_negative`.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2607_10858
 
 open NumericalAnalysis
 
-/-! ### Section 4: Conservative Pairwise Flux Parameterization (`\label{S4}`) -/
+/-! ### Section 4: Conservative Pairwise Flux Parameterization -/
 
 /-- Pairwise nonnegative flux network
 $\Phi_{\theta, ij}(x, t) = \mathrm{softplus}(\psi_{\theta, ij}(x, t))$ for $i \neq j$ and $0$ on
 the diagonal $i = j$. -/
-noncomputable def softplusFlux {Θ ι : Type*} [DecidableEq ι]
+@[expose] noncomputable def softplusFlux {Θ ι : Type*} [DecidableEq ι]
     (ψ : Θ → (ι → ℝ) → ℝ → ι → ι → ℝ) (θ : Θ) (x : ι → ℝ) (t : ℝ) (i j : ι) : ℝ :=
   if i = j then 0 else Real.softplus (ψ θ x t i j)
 
@@ -99,12 +99,12 @@ theorem softplusFlux_def {Θ ι : Type*} [DecidableEq ι]
 theorem softplusFlux_nonneg {Θ ι : Type*} [DecidableEq ι]
     (ψ : Θ → (ι → ℝ) → ℝ → ι → ι → ℝ) (θ : Θ) (x : ι → ℝ) (t : ℝ) (i j : ι) :
     0 ≤ softplusFlux ψ θ x t i j := by
-  rw [softplusFlux_def]
+  dsimp [softplusFlux]
   split_ifs
   · exact le_rfl
   · exact Real.softplus_nonneg _
 
-/-- **Section 4 (`\label{S4}`, Continuous conservation rate)**:
+/-- **Section 4 (Continuous conservation rate)**:
 For any pairwise flux parameterization $\Phi_{\theta, ij}$ whose outgoing fluxes vanish on empty
 compartments, any trajectory $x(t)$ solving the flux gain-loss ODE system satisfies
 $\frac{d}{dt} \sum_i x_i(t) = 0$. -/
@@ -115,22 +115,21 @@ theorem section4_flux_total_deriv_eq_zero {ι : Type*} [Fintype ι] [DecidableEq
     HasDerivAt (fun s : ℝ ↦ ∑ i : ι, x s i) 0 t :=
   hasDerivAt_sum_of_flux Φ x t hzero (hsol t (Set.mem_singleton t))
 
-/-- **Section 4 (`\label{S4}`, Exact continuous total-population conservation)**:
+/-- **Section 4 (Exact continuous total-population conservation)**:
 If a trajectory $x : \mathbb{R} \to \mathbb{R}^\iota$ solves the pairwise flux gain-loss ODE
-system on $[0, T]$ with strictly positive components $x_i(t) > 0$, then the total population
+system on $[0, T]$ and outgoing fluxes vanish on empty compartments ($x_i(s) = 0 \implies
+\sum_{j \neq i} \Phi_{ij}(x(s), s) = 0$), then the total population
 $\sum_i x_i(t) = \sum_i x_i(0)$ is conserved identically on $[0, T]$. -/
 theorem section4_flux_total_mass_conserved {ι : Type*} [Fintype ι] [DecidableEq ι]
     (Φ : (ι → ℝ) → ℝ → ι → ι → ℝ) (x : ℝ → ι → ℝ) {T : ℝ}
-    (hpos : ∀ t ∈ Set.Icc 0 T, ∀ i : ι, 0 < x t i)
+    (hzero : ∀ s ∈ Set.Icc 0 T, ∀ i : ι, x s i = 0 →
+      ∑ j ∈ Finset.univ.erase i, Φ (x s) s i j = 0)
     (hsol : IsGainLossSolution (fluxGain Φ) (fluxLossRate Φ) x (Set.Icc 0 T))
     {t : ℝ} (ht : t ∈ Set.Icc 0 T) :
     ∑ i : ι, x t i = ∑ i : ι, x 0 i := by
   have h0 : (0 : ℝ) ∈ Set.Icc 0 T := ⟨le_rfl, ht.1.trans ht.2⟩
-  have hderiv : ∀ s ∈ Set.Icc 0 T, HasDerivAt (fun τ : ℝ ↦ ∑ i : ι, x τ i) 0 s := by
-    intro s hs
-    exact hasDerivAt_sum_of_flux Φ x s
-      (fun i hxi ↦ absurd hxi (hpos s hs i).ne')
-      (hsol s hs)
+  have hderiv : ∀ s ∈ Set.Icc 0 T, HasDerivAt (fun τ : ℝ ↦ ∑ i : ι, x τ i) 0 s :=
+    fun s hs ↦ hasDerivAt_sum_of_flux Φ x s (hzero s hs) (hsol s hs)
   have hzero_bound : ∀ s ∈ Set.Icc 0 T, ‖(0 : ℝ)‖ ≤ (0 : ℝ) := fun _ _ ↦ by simp
   have hmvt := Convex.norm_image_sub_le_of_norm_hasDerivWithin_le
     (f := fun τ : ℝ ↦ ∑ i : ι, x τ i) (f' := fun _ : ℝ ↦ (0 : ℝ))
@@ -138,21 +137,21 @@ theorem section4_flux_total_mass_conserved {ι : Type*} [Fintype ι] [DecidableE
   rw [zero_mul, norm_le_zero_iff, sub_eq_zero] at hmvt
   exact hmvt
 
-/-! ### Section 5: Classical SIR Epidemic Model (`\label{S5}`) -/
+/-! ### Section 5: Classical SIR Epidemic Model -/
 
 /-- Gain vector $(G_S, G_I, G_R) = (0, \beta S I, \gamma I)$ of the classical SIR epidemic model
 (`paper.tex`, line 350). -/
-def sirGain (β γ : ℝ) (x : Fin 3 → ℝ) (_t : ℝ) : Fin 3 → ℝ :=
+@[expose] def sirGain (β γ : ℝ) (x : Fin 3 → ℝ) (_t : ℝ) : Fin 3 → ℝ :=
   ![0, β * x 0 * x 1, γ * x 1]
 
 /-- Per-capita loss vector $(L_S, L_I, L_R) = (\beta I, \gamma, 0)$ of the classical SIR
 epidemic model (`paper.tex`, line 350). -/
-def sirLoss (β γ : ℝ) (x : Fin 3 → ℝ) (_t : ℝ) : Fin 3 → ℝ :=
+@[expose] def sirLoss (β γ : ℝ) (x : Fin 3 → ℝ) (_t : ℝ) : Fin 3 → ℝ :=
   ![β * x 1, γ, 0]
 
 /-- Right-hand side $(-\beta S I, \beta S I - \gamma I, \gamma I)$ of the classical SIR ODE
 system (`paper.tex`, lines 343–345). -/
-def sirRhs (β γ : ℝ) (x : Fin 3 → ℝ) : Fin 3 → ℝ :=
+@[expose] def sirRhs (β γ : ℝ) (x : Fin 3 → ℝ) : Fin 3 → ℝ :=
   ![-(β * x 0 * x 1), β * x 0 * x 1 - γ * x 1, γ * x 1]
 
 /-- Nonnegativity of `sirGain` on $\mathbb{R}_+^3$ for $\beta, \gamma \ge 0$. -/
@@ -220,7 +219,7 @@ theorem sir_continuous_conservation {β γ T : ℝ} {x : ℝ → Fin 3 → ℝ}
 $$S^{n+1} = \frac{S^n}{1 + \phi(\Delta t) L_{\theta, S}}, \quad
   I^{n+1} = \frac{I^n + \phi(\Delta t) G_{\theta, I}}{1 + \phi(\Delta t) L_{\theta, I}}, \quad
   R^{n+1} = R^n + \phi(\Delta t) G_{\theta, R}.$$ -/
-noncomputable def sirNsfdStep (lS gI lI gR : (Fin 3 → ℝ) → ℝ → ℝ)
+@[expose] noncomputable def sirNsfdStep (lS gI lI gR : (Fin 3 → ℝ) → ℝ → ℝ)
     (φ : ℝ → ℝ) (dt t : ℝ) (x : Fin 3 → ℝ) : Fin 3 → ℝ :=
   nsfdGainLossStep (fun y s ↦ ![0, gI y s, gR y s]) (fun y s ↦ ![lS y s, lI y s, 0]) φ dt t x
 
@@ -234,7 +233,7 @@ theorem sirNsfdStep_components (lS gI lI gR : (Fin 3 → ℝ) → ℝ → ℝ)
   refine ⟨?_, ?_, ?_⟩ <;> simp [sirNsfdStep, nsfdGainLossStep_apply]
 
 /-- Iterated three-compartment SIR NSFD trajectory. -/
-noncomputable def sirNsfdIter (lS gI lI gR : (Fin 3 → ℝ) → ℝ → ℝ)
+@[expose] noncomputable def sirNsfdIter (lS gI lI gR : (Fin 3 → ℝ) → ℝ → ℝ)
     (φ : ℝ → ℝ) (dt : ℝ) (x₀ : Fin 3 → ℝ) : ℕ → Fin 3 → ℝ :=
   nsfdGainLossIter (fun y s ↦ ![0, gI y s, gR y s]) (fun y s ↦ ![lS y s, lI y s, 0]) φ dt x₀
 
@@ -276,25 +275,25 @@ theorem sirNsfdIter_susceptible_antitone {lS gI lI gR : (Fin 3 → ℝ) → ℝ 
   apply div_le_self (hpos 0)
   linarith [mul_nonneg (hφ.nonneg hdt) (hlS _ hpos ((n : ℝ) * dt))]
 
-/-! ### Remark 2: Reduced $(S, I)$ NSFD-NODE with Algebraic Recovery (`\label{R1}`) -/
+/-! ### Remark 2: Reduced $(S, I)$ NSFD-NODE with Algebraic Recovery -/
 
-/-- Reduced two-compartment $(S, I)$ NSFD-NODE update (`paper.tex`, Remark 2 `\label{R1}`,
+/-- Reduced two-compartment $(S, I)$ NSFD-NODE update (`paper.tex`, Remark 2,
 lines 368–370). -/
-noncomputable def reducedSirStep (lS gI lI : (Fin 2 → ℝ) → ℝ → ℝ)
+@[expose] noncomputable def reducedSirStep (lS gI lI : (Fin 2 → ℝ) → ℝ → ℝ)
     (φ : ℝ → ℝ) (dt t : ℝ) (x : Fin 2 → ℝ) : Fin 2 → ℝ :=
   nsfdGainLossStep (fun y s ↦ ![0, gI y s]) (fun y s ↦ ![lS y s, lI y s]) φ dt t x
 
 /-- Iterated reduced $(S, I)$ NSFD-NODE trajectory. -/
-noncomputable def reducedSirIter (lS gI lI : (Fin 2 → ℝ) → ℝ → ℝ)
+@[expose] noncomputable def reducedSirIter (lS gI lI : (Fin 2 → ℝ) → ℝ → ℝ)
     (φ : ℝ → ℝ) (dt : ℝ) (x₀ : Fin 2 → ℝ) : ℕ → Fin 2 → ℝ :=
   nsfdGainLossIter (fun y s ↦ ![0, gI y s]) (fun y s ↦ ![lS y s, lI y s]) φ dt x₀
 
 /-- Algebraic recovery $R^n := N_0 - S^n - I^n$ of the removed compartment (`paper.tex`,
 line 369). -/
-def recoveredR (N₀ : ℝ) (x : Fin 2 → ℝ) : ℝ :=
+@[expose] def recoveredR (N₀ : ℝ) (x : Fin 2 → ℝ) : ℝ :=
   N₀ - x 0 - x 1
 
-/-- **Remark 2 (`\label{R1}`, Unconditional nonnegativity of modeled $(S, I)$ states)**:
+/-- **Remark 2 (Unconditional nonnegativity of modeled $(S, I)$ states)**:
 For any $(S^0, I^0) \in \mathbb{R}_+^2$ and arbitrary step size $\Delta t > 0$, the reduced
 NSFD-NODE iterates satisfy $S^n \ge 0$ and $I^n \ge 0$ for all $n \ge 0$. -/
 theorem remark1_reduced_sir_nonneg {lS gI lI : (Fin 2 → ℝ) → ℝ → ℝ}
@@ -312,7 +311,7 @@ theorem remark1_reduced_sir_nonneg {lS gI lI : (Fin 2 → ℝ) → ℝ → ℝ}
   · simp only [Fin.mk_one, Fin.isValue, Matrix.cons_val_one, Matrix.cons_val_fin_one]
     exact ⟨hgI x hx t, hlI x hx t⟩
 
-/-- **Remark 2 (`\label{R1}`, Exact total-population conservation)**:
+/-- **Remark 2 (Exact total-population conservation)**:
 With $R^n := N_0 - S^n - I^n$, the closed-population invariant $S^n + I^n + R^n = N_0$ holds
 identically for every step $n \ge 0$ and every step size $\Delta t$. -/
 theorem remark1_reduced_sir_conservation (lS gI lI : (Fin 2 → ℝ) → ℝ → ℝ)
@@ -323,7 +322,7 @@ theorem remark1_reduced_sir_conservation (lS gI lI : (Fin 2 → ℝ) → ℝ →
   dsimp [recoveredR]
   ring
 
-/-- **Remark 2 (`\label{R1}`, Caveat on recovered $R^n$, `paper.tex` line 372)**:
+/-- **Remark 2 (Caveat on recovered $R^n$, `paper.tex` line 372)**:
 Because $L_{\theta, S}, G_{\theta, I}, L_{\theta, I}$ are uncoupled, $S^n + I^n \le N_0$ is not
 guaranteed in general, so the algebraically recovered $R^n = N_0 - S^n - I^n$ can become
 negative even when $(S^0, I^0, R^0) = (0.99, 0.01, 0)$ satisfies $S^0 + I^0 \le N_0 = 1$. -/

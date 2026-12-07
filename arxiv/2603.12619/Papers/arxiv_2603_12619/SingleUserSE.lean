@@ -42,52 +42,53 @@ Modulation in RIS-Aided mMIMO"* (`arXiv:2603.12619v1`).
   `Papers.arxiv_2603_12619.seFD`, `Papers.arxiv_2603_12619.seFD_eq_sum_logb`,
   `Papers.arxiv_2603_12619.det_two_one_add_ge_det_one_add`,
   `Papers.arxiv_2603_12619.seFD_le_logb_det_two_one_add`,
+  `Papers.arxiv_2603_12619.seSPIM_sub_seFD_ge_of_det_gain`,
   `Papers.arxiv_2603_12619.seSPIM_sub_seFD_ge_of_subspace_sketch`,
   `Papers.arxiv_2603_12619.seSPIM_sub_seFD_ge_uniform`,
   `Papers.arxiv_2603_12619.seSPIM_sub_seFD_ge_zero`.
 - **Single-user joint optimization problem and non-vacuity witnesses**:
   `Papers.arxiv_2603_12619.Opt1Feasible`, `Papers.arxiv_2603_12619.opt1Objective`,
   `Papers.arxiv_2603_12619.opt1Feasible_witness`,
-  `Papers.arxiv_2603_12619.repairedTheorem1_nonvacuity_witness`.
+  `Papers.arxiv_2603_12619.repairedTheorem1_nonvacuity_witness`,
+  `Papers.arxiv_2603_12619.seSPIM_gt_seFD_witness`.
 
 ## Source correspondence
 
 Corresponds to `p141_SPIM_IRS_v3_TWC_revision.tex`
 (`arXiv:2603.12619v1`):
 - Section III-A, Eq. (6), Eq. (8), Eq. (13): `seAPM`, `seSPIMLowerBound`, `seSPIM`.
-- Section III-A, Eq. (9)–(12) (`\label{SE_22}`, L360–380) and Appendix B
-  Eq. (50): `seAPM_eq_add_logb_det`, `sum_logb_sum_div_eq`,
+- Section III-A, Eq. (9)–(12) (L360–380) and Appendix B Eq. (50):
+  `seAPM_eq_add_logb_det`, `sum_logb_sum_div_eq`,
   `seSPIM_eq_seAPM_add_lowerBound_add_bias`, `seSPIM_eq_normalized`.
-- Section III-B, Eq. (14), Lemma 1, and Appendix A
-  Eq. (47): `seMIMORepaired`, `seMIMOAsWritten`,
+- Section III-B, Eq. (14), Lemma 1 (L393–396), and Appendix A Eq. (47):
+  `seMIMORepaired`, `seMIMOAsWritten`,
   `seSPIM_one_eq_seMIMORepaired`, `seMIMORepaired_eq_asWritten_iff`.
-- Section III-B, Eq. (15), Theorem 2 (`\label{thereom1}`, Eq. (16)
-  `\label{thereom1eq}`), and Appendix B Eq. (48)–(57): `seFD`,
-  `seFD_eq_sum_logb`, `det_two_one_add_ge_det_one_add`, `seFD_le_logb_det_two_one_add`,
-  `seSPIM_sub_seFD_ge_of_subspace_sketch`, `seSPIM_sub_seFD_ge_uniform`,
-  `seSPIM_sub_seFD_ge_zero`.
-- Section III-C, Eq. (17a)–(17b) (`\label{opt1}`, L430–436): `Opt1Feasible`, `opt1Objective`,
-  `opt1Feasible_witness`, `repairedTheorem1_nonvacuity_witness`.
+- Section III-B, Eq. (15), Theorem 2 (Eq. (16), L414–421), and Appendix B Eq. (48)–(57):
+  `seFD`, `seFD_eq_sum_logb`, `det_two_one_add_ge_det_one_add`, `seFD_le_logb_det_two_one_add`,
+  `seSPIM_sub_seFD_ge_of_det_gain`, `seSPIM_sub_seFD_ge_of_subspace_sketch`,
+  `seSPIM_sub_seFD_ge_uniform`, `seSPIM_sub_seFD_ge_zero`.
+- Section III-C, Eq. (17a)–(17b) (L430–436): `Opt1Feasible`, `opt1Objective`,
+  `opt1Feasible_witness`, `repairedTheorem1_nonvacuity_witness`, `seSPIM_gt_seFD_witness`.
 
 ## Formalization Notes
 
-- **Eq. (11) (`\label{SE_23}`, L368–371) and Eq. (12) (L373–376)**: the second term on the RHS
-  retains `|\mathbf{M}_i|` in the numerator instead of `1` after factoring out
-  `log₂ |\mathbf{M}_i|`. Formalized with the corrected unit numerator in `sum_logb_sum_div_eq`.
-- **Eq. (14) (`\label{se_mmWave}`, L390), Lemma 1, and Eq. (47)
-  (`\label{SE_15}`, L1024)**: pulling `σ_n²` out of the `N̄ × N̄` determinant omits the dimension
-  exponent `N̄`, giving `log₂(σ_n⁻² |M₁|)` rather than `log₂(σ_n^{-2 N̄} |M₁|)`. Formalized via
-  `seMIMORepaired` with exact equivalence characterization `seMIMORepaired_eq_asWritten_iff`.
-- **Theorem 2 (`\label{thereom1}`, Eq. (16) `\label{thereom1eq}`, L414–421) and Appendix B
-  Eq. (48)–(55) (L1045–1119)**: the scalar Frobenius substitution in Eq. (48) (`\label{se_mmwave}`,
-  L1049) and omitted `2^{N̄ - 1}` / `2^{N_S - 1}` determinant scaling factors in Eq. (51)
-  (`\label{xi1}`, L1065), Eq. (54) (`\label{xi2}`, L1081–1082), and L1106 (inside Eq. (55)
-  `\label{spim2}`) yield an unsound lower bound. Replaced by the rigorous subspace-sketch lower
-  bounds `seSPIM_sub_seFD_ge_of_subspace_sketch`, `seSPIM_sub_seFD_ge_uniform`, and
+- **Eq. (11) (L368–371) and Eq. (12) (L373–376)**: the second term on the RHS retains
+  `|\mathbf{M}_i|` in the numerator instead of `1` after factoring out `log₂ |\mathbf{M}_i|`.
+  Formalized with the corrected unit numerator in `sum_logb_sum_div_eq`.
+- **Eq. (14) (L390), Lemma 1 (L393–396), and Eq. (47) (L1024)**: pulling `σ_n²` out of the
+  `N̄ × N̄` determinant omits the dimension exponent `N̄`, giving `log₂(σ_n⁻² |M₁|)` rather than
+  `log₂(σ_n^{-2 N̄} |M₁|)`. Formalized via `seMIMORepaired` with exact equivalence
+  characterization `seMIMORepaired_eq_asWritten_iff`.
+- **Theorem 2 (Eq. (16), L414–421) and Appendix B Eq. (48)–(55) (L1045–1119)**: the scalar
+  Frobenius substitution in Eq. (48) (L1049) and omitted `2^{N̄ - 1}` / `2^{N_S - 1}` determinant
+  scaling factors in Eq. (51) (L1065), Eq. (54) (L1081–1082), and L1106 (inside Eq. (55)) yield
+  an unsound lower bound. Replaced by the determinant-gain bound `seSPIM_sub_seFD_ge_of_det_gain`
+  (allowing strictly positive `seSPIM - seFD` when off-diagonal pattern averages excite
+  additional singular modes, witnessed by `seSPIM_gt_seFD_witness`) and the subspace-sketch
+  lower bounds `seSPIM_sub_seFD_ge_of_subspace_sketch`, `seSPIM_sub_seFD_ge_uniform`, and
   `seSPIM_sub_seFD_ge_zero` via `Matrix.re_det_one_add_posSemidef_subspace_sketch`.
-- **Eq. (56)–(57) (`\label{inequality_fd}`, L1121–1131)**: `|2 I_{N_S} + D| ≥ 1 + |I_{N_S} + D|`
-  holds for `N_S ≥ 1` (and fails at `N_S = 0`); formalized with explicit `1 ≤ N_S` in
-  `det_two_one_add_ge_det_one_add`.
+- **Eq. (56)–(57) (L1121–1131)**: `|2 I_{N_S} + D| ≥ 1 + |I_{N_S} + D|` holds for `N_S ≥ 1`
+  (and fails at `N_S = 0`); formalized with explicit `1 ≤ N_S` in `det_two_one_add_ge_det_one_add`.
 -/
 
 public section
@@ -468,6 +469,73 @@ theorem seFD_le_logb_det_two_one_add {NBar N N_S : ℕ} (hNS : N_S ≤ min NBar 
     rw [seFD_def]
     exact Real.logb_le_logb_of_le one_lt_two hdet1_pos (by linarith)
 
+/-- Pairwise determinant-gain lower bound on `seSPIM - seFD`: whenever each averaged pattern
+determinant satisfies `|I_{N̄} + (σSq * N_S)⁻¹ H ((F_i F_iᴴ + F_j F_jᴴ)/2) Hᴴ| ≥ α i j * |I_{N_S}
++ (σSq * N_S)⁻¹ Σ₁²|` with `0 < α i j`,
+`seSPIM - seFD ≥ log₂ S - (1 / S) ∑_i log₂(∑_j (α i j)⁻¹)`.
+Unlike pure top-`N_S` subspace sketches (where `α i j ≤ 1`), off-diagonal pairs `(i, j)` exciting
+additional singular modes can achieve `α i j > 1` and yield `0 < seSPIM - seFD`. -/
+theorem seSPIM_sub_seFD_ge_of_det_gain {NBar N N_S S : ℕ} (hS : 0 < S)
+    (hNS : N_S ≤ min NBar N) {σSq : ℝ} (hσ : 0 < σSq)
+    (H : Matrix (Fin NBar) (Fin N) ℂ) (σ : Fin (min NBar N) → ℝ)
+    (F : Fin S → Matrix (Fin N) (Fin N_S) ℂ)
+    {α : Fin S → Fin S → ℝ} (hα : ∀ i j, 0 < α i j)
+    (hDet : ∀ i j,
+      α i j * (1 + Matrix.diagonal (fun k : Fin N_S ↦
+        (((σSq * N_S)⁻¹ * σ (Fin.castLE hNS k) ^ 2 : ℝ) : ℂ))).det.re ≤
+      (1 + (((σSq * N_S)⁻¹ : ℝ) : ℂ) •
+        (H * (((2⁻¹ : ℝ) : ℂ) • (F i * (F i)ᴴ + F j * (F j)ᴴ)) * Hᴴ)).det.re) :
+    Real.logb 2 S -
+        (S : ℝ)⁻¹ * ∑ i : Fin S, Real.logb 2 (∑ j : Fin S, (α i j)⁻¹) ≤
+      seSPIM S NBar σSq (fun i ↦ receivedCov σSq H (F i)) - seFD σSq hNS σ := by
+  have hne : Nonempty (Fin S) := Fin.pos_iff_nonempty.mp hS
+  let c : ℝ := (σSq * N_S)⁻¹
+  have hc_nn : 0 ≤ c := inv_nonneg.mpr (mul_nonneg (le_of_lt hσ) (Nat.cast_nonneg N_S))
+  let detFD : ℝ := (1 + Matrix.diagonal (fun k : Fin N_S ↦
+    ((c * σ (Fin.castLE hNS k) ^ 2 : ℝ) : ℂ))).det.re
+  have hdetFD_pos : 0 < detFD := by
+    have h1 : detFD = ∏ k : Fin N_S, (1 + c * σ (Fin.castLE hNS k) ^ 2) := by
+      simpa only [detFD, Complex.ofReal_one, one_smul] using
+        re_det_add_diagonal 1 (fun k : Fin N_S ↦ c * σ (Fin.castLE hNS k) ^ 2)
+    rw [h1]
+    exact Finset.prod_pos fun k _ ↦ by
+      have hterm : 0 ≤ c * σ (Fin.castLE hNS k) ^ 2 :=
+        mul_nonneg hc_nn (sq_nonneg (σ (Fin.castLE hNS k)))
+      linarith
+  have hseFD : seFD σSq hNS σ = Real.logb 2 detFD := rfl
+  let X : Fin S → Fin S → Matrix (Fin N) (Fin N) ℂ := fun i j ↦
+    ((2⁻¹ : ℝ) : ℂ) • (F i * (F i)ᴴ + F j * (F j)ᴴ)
+  let D : Fin S → Fin S → ℝ := fun i j ↦ (1 + (c : ℂ) • (H * X i j * Hᴴ)).det.re
+  have hsum_le : ∀ i : Fin S, Real.logb 2 (∑ j : Fin S, (D i j)⁻¹) ≤
+      - seFD σSq hNS σ + Real.logb 2 (∑ j : Fin S, (α i j)⁻¹) := fun i ↦ by
+    have hD_pos : ∀ j, 0 < D i j := fun j ↦
+      lt_of_lt_of_le (mul_pos (hα i j) hdetFD_pos) (hDet i j)
+    have hsum_D_pos : 0 < ∑ j : Fin S, (D i j)⁻¹ :=
+      Finset.sum_pos (fun j _ ↦ inv_pos.mpr (hD_pos j)) Finset.univ_nonempty
+    have hsum_α_pos : 0 < ∑ j : Fin S, (α i j)⁻¹ :=
+      Finset.sum_pos (fun j _ ↦ inv_pos.mpr (hα i j)) Finset.univ_nonempty
+    have hsum_bnd : (∑ j : Fin S, (D i j)⁻¹) ≤ detFD⁻¹ * ∑ j : Fin S, (α i j)⁻¹ := by
+      rw [Finset.mul_sum]
+      refine Finset.sum_le_sum fun j _ ↦ ?_
+      have h1 : (D i j)⁻¹ ≤ (α i j * detFD)⁻¹ :=
+        inv_anti₀ (mul_pos (hα i j) hdetFD_pos) (hDet i j)
+      simpa [mul_inv, mul_comm] using h1
+    have hlog := Real.logb_le_logb_of_le one_lt_two hsum_D_pos hsum_bnd
+    rw [Real.logb_mul (inv_pos.mpr hdetFD_pos).ne' hsum_α_pos.ne', Real.logb_inv, ← hseFD] at hlog
+    exact hlog
+  have hS_ne : (S : ℝ) ≠ 0 := Nat.cast_ne_zero.mpr hS.ne'
+  have havg_le : (S : ℝ)⁻¹ * ∑ i : Fin S, Real.logb 2 (∑ j : Fin S, (D i j)⁻¹) ≤
+      - seFD σSq hNS σ + (S : ℝ)⁻¹ * ∑ i : Fin S, Real.logb 2 (∑ j : Fin S, (α i j)⁻¹) := by
+    have hsum := Finset.sum_le_sum (s := Finset.univ) fun i _ ↦ hsum_le i
+    rw [Finset.sum_add_distrib, Finset.sum_const, Finset.card_univ, Fintype.card_fin,
+      nsmul_eq_mul] at hsum
+    have hmul := mul_le_mul_of_nonneg_left hsum (by positivity : (0 : ℝ) ≤ (S : ℝ)⁻¹)
+    rwa [mul_add, ← mul_assoc, inv_mul_cancel₀ hS_ne, one_mul] at hmul
+  have hnorm := seSPIM_eq_normalized hS hσ H F
+  change seSPIM S NBar σSq (fun i ↦ receivedCov σSq H (F i)) =
+    Real.logb 2 S - (S : ℝ)⁻¹ * ∑ i : Fin S, Real.logb 2 (∑ j : Fin S, (D i j)⁻¹) at hnorm
+  linarith
+
 /-- Pairwise singular-subspace sketch lower bound on `seSPIM - seFD`: given any full unitary SVD
 `IsUnitaryFullSVD H U σ V` and pairwise subspace-sketch defect bounds `0 ≤ δ i j < 1` satisfying
 `(V₁ᴴ * ((1/2) (F_i F_iᴴ + F_j F_jᴴ)) * V₁ - (1 - δ i j) I_{N_S}) ≽ 0` on the top `N_S` right
@@ -488,63 +556,20 @@ theorem seSPIM_sub_seFD_ge_of_subspace_sketch {NBar N N_S S : ℕ} (hS : 0 < S)
     Real.logb 2 S -
         (S : ℝ)⁻¹ * ∑ i : Fin S, Real.logb 2 (∑ j : Fin S, ((1 - δ i j) ^ N_S)⁻¹) ≤
       seSPIM S NBar σSq (fun i ↦ receivedCov σSq H (F i)) - seFD σSq hNS σ := by
-  have hne : Nonempty (Fin S) := Fin.pos_iff_nonempty.mp hS
   let c : ℝ := (σSq * N_S)⁻¹
   have hc_nn : 0 ≤ c := inv_nonneg.mpr (mul_nonneg (le_of_lt hσ) (Nat.cast_nonneg N_S))
-  let detFD : ℝ := (1 + Matrix.diagonal (fun k : Fin N_S ↦
-    ((c * σ (Fin.castLE hNS k) ^ 2 : ℝ) : ℂ))).det.re
-  have hdetFD_pos : 0 < detFD := by
-    have h1 : detFD = ∏ k : Fin N_S, (1 + c * σ (Fin.castLE hNS k) ^ 2) := by
-      simpa only [detFD, Complex.ofReal_one, one_smul] using
-        re_det_add_diagonal 1 (fun k : Fin N_S ↦ c * σ (Fin.castLE hNS k) ^ 2)
-    rw [h1]
-    exact Finset.prod_pos fun k _ ↦ by
-      have hterm : 0 ≤ c * σ (Fin.castLE hNS k) ^ 2 :=
-        mul_nonneg hc_nn (sq_nonneg (σ (Fin.castLE hNS k)))
-      linarith
-  have hseFD : seFD σSq hNS σ = Real.logb 2 detFD := rfl
   let X : Fin S → Fin S → Matrix (Fin N) (Fin N) ℂ := fun i j ↦
     ((2⁻¹ : ℝ) : ℂ) • (F i * (F i)ᴴ + F j * (F j)ᴴ)
-  let D : Fin S → Fin S → ℝ := fun i j ↦ (1 + (c : ℂ) • (H * X i j * Hᴴ)).det.re
-  have hsketch_det : ∀ i j, (1 - δ i j) ^ N_S * detFD ≤ D i j := fun i j ↦ by
-    have hX_psd : (X i j).PosSemidef := posSemidef_real_smul (by norm_num)
-      ((Matrix.posSemidef_self_mul_conjTranspose (F i)).add
-        (Matrix.posSemidef_self_mul_conjTranspose (F j)))
-    simpa [X, D, detFD, RCLike.re_eq_complex_re] using
-      Matrix.re_det_one_add_posSemidef_subspace_sketch (𝕜 := ℂ) hNS hSVD hX_psd
-        (hδ₀ i j) (hδ₁ i j) hc_nn (hSketch i j)
-  have hsum_le : ∀ i : Fin S, Real.logb 2 (∑ j : Fin S, (D i j)⁻¹) ≤
-      - seFD σSq hNS σ + Real.logb 2 (∑ j : Fin S, ((1 - δ i j) ^ N_S)⁻¹) := fun i ↦ by
-    have hD_pos : ∀ j, 0 < D i j := fun j ↦ lt_of_lt_of_le
-      (mul_pos (pow_pos (sub_pos.mpr (hδ₁ i j)) N_S) hdetFD_pos) (hsketch_det i j)
-    have hsum_D_pos : 0 < ∑ j : Fin S, (D i j)⁻¹ :=
-      Finset.sum_pos (fun j _ ↦ inv_pos.mpr (hD_pos j)) Finset.univ_nonempty
-    have hsum_δ_pos : 0 < ∑ j : Fin S, ((1 - δ i j) ^ N_S)⁻¹ :=
-      Finset.sum_pos (fun j _ ↦ inv_pos.mpr (pow_pos (sub_pos.mpr (hδ₁ i j)) N_S))
-        Finset.univ_nonempty
-    have hsum_bnd : (∑ j : Fin S, (D i j)⁻¹) ≤
-        detFD⁻¹ * ∑ j : Fin S, ((1 - δ i j) ^ N_S)⁻¹ := by
-      rw [Finset.mul_sum]
-      refine Finset.sum_le_sum fun j _ ↦ ?_
-      have h1 : (D i j)⁻¹ ≤ ((1 - δ i j) ^ N_S * detFD)⁻¹ := inv_anti₀
-        (mul_pos (pow_pos (sub_pos.mpr (hδ₁ i j)) N_S) hdetFD_pos) (hsketch_det i j)
-      simpa [mul_inv, mul_comm] using h1
-    have hlog := Real.logb_le_logb_of_le one_lt_two hsum_D_pos hsum_bnd
-    rw [Real.logb_mul (inv_pos.mpr hdetFD_pos).ne' hsum_δ_pos.ne', Real.logb_inv, ← hseFD] at hlog
-    exact hlog
-  have hS_ne : (S : ℝ) ≠ 0 := Nat.cast_ne_zero.mpr hS.ne'
-  have havg_le : (S : ℝ)⁻¹ * ∑ i : Fin S, Real.logb 2 (∑ j : Fin S, (D i j)⁻¹) ≤
-      - seFD σSq hNS σ +
-        (S : ℝ)⁻¹ * ∑ i : Fin S, Real.logb 2 (∑ j : Fin S, ((1 - δ i j) ^ N_S)⁻¹) := by
-    have hsum := Finset.sum_le_sum (s := Finset.univ) fun i _ ↦ hsum_le i
-    rw [Finset.sum_add_distrib, Finset.sum_const, Finset.card_univ, Fintype.card_fin,
-      nsmul_eq_mul] at hsum
-    have hmul := mul_le_mul_of_nonneg_left hsum (by positivity : (0 : ℝ) ≤ (S : ℝ)⁻¹)
-    rwa [mul_add, ← mul_assoc, inv_mul_cancel₀ hS_ne, one_mul] at hmul
-  have hnorm := seSPIM_eq_normalized hS hσ H F
-  change seSPIM S NBar σSq (fun i ↦ receivedCov σSq H (F i)) =
-    Real.logb 2 S - (S : ℝ)⁻¹ * ∑ i : Fin S, Real.logb 2 (∑ j : Fin S, (D i j)⁻¹) at hnorm
-  linarith
+  refine seSPIM_sub_seFD_ge_of_det_gain hS hNS hσ H σ F
+    (α := fun i j ↦ (1 - δ i j) ^ N_S)
+    (fun i j ↦ pow_pos (sub_pos.mpr (hδ₁ i j)) N_S)
+    (fun i j ↦ ?_)
+  have hX_psd : (X i j).PosSemidef := posSemidef_real_smul (by norm_num)
+    ((Matrix.posSemidef_self_mul_conjTranspose (F i)).add
+      (Matrix.posSemidef_self_mul_conjTranspose (F j)))
+  simpa [X, c, RCLike.re_eq_complex_re] using
+    Matrix.re_det_one_add_posSemidef_subspace_sketch (𝕜 := ℂ) hNS hSVD hX_psd
+      (hδ₀ i j) (hδ₁ i j) hc_nn (hSketch i j)
 
 /-- Uniform defect bound on `seSPIM - seFD`: when `0 ≤ δ i j ≤ δ₀ < 1` for all `i, j`,
 `N_S * log₂(1 - δ₀) ≤ seSPIM - seFD`. -/
@@ -650,7 +675,7 @@ theorem opt1Feasible_def {N N_RF N_S M S : ℕ}
   Iff.rfl
 
 /-- Characterization of `Opt1Feasible`. -/
-@[simp, grind =]
+@[grind =]
 theorem opt1Feasible_iff {N N_RF N_S M S : ℕ}
     (A : Fin S → Matrix (Fin N) (Fin N_RF) ℂ)
     (B : Fin S → Matrix (Fin N_RF) (Fin N_S) ℂ)
@@ -804,5 +829,129 @@ theorem opt1Feasible_witness :
   obtain ⟨H_RU, H_BR, ψ, _, _, _, A, B, _, hFeas, hAne, _, hUnit, _, _, _, _, _, hObj⟩ :=
     repairedTheorem1_nonvacuity_witness
   exact ⟨H_RU, H_BR, A, B, ψ, hFeas, hAne, hUnit, by linarith⟩
+
+/-- Strict SPIM-over-FD gain witness (`S = 2, NBar = 2, M = 2, N = 2, N_RF = 1, N_S = 1,
+σSq = 1`): exhibits orthogonal constant-modulus DFT spatial patterns `A 0 ≠ A 1` over a rank-2
+RIS-cascaded channel `H = 8 I₂` where `Opt1Feasible A B ψ` and `IsUnitaryFullSVD` hold,
+`seSPIM_sub_seFD_ge_of_det_gain` yields a strictly positive lower bound (`1 - log₂(17/16) > 0`),
+and `0 < seSPIM - seFD`. -/
+theorem seSPIM_gt_seFD_witness :
+    ∃ (H_RU : Matrix (Fin 2) (Fin 2) ℂ) (H_BR : Matrix (Fin 2) (Fin 2) ℂ)
+      (ψ : Fin 2 → ℂ) (U V : Matrix.unitaryGroup (Fin 2) ℂ)
+      (σ : Fin (min 2 2) → ℝ) (A : Fin 2 → Matrix (Fin 2) (Fin 1) ℂ)
+      (B : Fin 2 → Matrix (Fin 1) (Fin 1) ℂ),
+      Opt1Feasible A B ψ ∧ A 0 ≠ A 1 ∧ ψ 1 = Complex.I ∧
+      risPhaseMatrixComplex ψ ∈ Matrix.unitaryGroup (Fin 2) ℂ ∧
+      let H := cascadedChannel H_RU (risPhaseMatrixComplex ψ) H_BR
+      let F : Fin 2 → Matrix (Fin 2) (Fin 1) ℂ := fun i ↦ A i * B i
+      Matrix.IsUnitaryFullSVD H U σ V ∧
+      0 < seSPIM 2 2 1 (fun i ↦ receivedCov 1 H (F i)) -
+        seFD 1 (by omega : 1 ≤ min 2 2) σ := by
+  let r : ℝ := (Real.sqrt 2)⁻¹
+  let H_RU : Matrix (Fin 2) (Fin 2) ℂ := Matrix.diagonal ![8, 8]
+  let ψ : Fin 2 → ℂ := ![1, Complex.I]
+  let H_BR : Matrix (Fin 2) (Fin 2) ℂ := Matrix.diagonal ![1, -Complex.I]
+  let σ : Fin (min 2 2) → ℝ := ![8, 8]
+  let A₀ : Matrix (Fin 2) (Fin 1) ℂ := Matrix.of ![![(r : ℂ)], ![r]]
+  let A₁ : Matrix (Fin 2) (Fin 1) ℂ := Matrix.of ![![(r : ℂ)], ![-r]]
+  let A : Fin 2 → Matrix (Fin 2) (Fin 1) ℂ := ![A₀, A₁]
+  let B : Fin 2 → Matrix (Fin 1) (Fin 1) ℂ := fun _ ↦ 1
+  let F : Fin 2 → Matrix (Fin 2) (Fin 1) ℂ := fun i ↦ A i * B i
+  let hNS : 1 ≤ min 2 2 := by omega
+  have hCM : ∀ i : Fin 2, HasConstantModulus (A i) := fun i ↦ by
+    rw [hasConstantModulus_iff]; intro n k
+    fin_cases i <;> fin_cases n <;> fin_cases k <;> simp [A, A₀, A₁, r, Complex.norm_real]
+  have hPow : ∀ i : Fin 2, HasHybridPower (A i * B i) := fun i ↦ by
+    rw [hasHybridPower_iff, Matrix.mul_one]
+    simpa using norm_sq_eq_card_cols_of_hasConstantModulus (by norm_num : 0 < 2) (hCM i)
+  have hψ : ∀ m : Fin 2, ‖ψ m‖ = 1 := fun m ↦ by fin_cases m <;> simp [ψ]
+  have hFeas : Opt1Feasible A B ψ := (opt1Feasible_iff A B ψ).mpr ⟨hCM, hPow, hψ⟩
+  have hAne : A 0 ≠ A 1 := by
+    intro h
+    have h10 := congrArg (fun M : Matrix (Fin 2) (Fin 1) ℂ ↦ (M 1 0).re) h
+    have hr_ne : r ≠ 0 := inv_ne_zero (Real.sqrt_pos.mpr two_pos).ne'
+    simp [A, A₀, A₁] at h10
+    exact hr_ne (by linarith)
+  have hUnit : risPhaseMatrixComplex ψ ∈ Matrix.unitaryGroup (Fin 2) ℂ :=
+    risPhaseMatrixComplex_mem_unitaryGroup hψ
+  have hH_eq : cascadedChannel H_RU (risPhaseMatrixComplex ψ) H_BR =
+      Matrix.diagonal ![8, 8] := by
+    ext i j; fin_cases i <;> fin_cases j <;>
+      simp [cascadedChannel_def, risPhaseMatrixComplex_def, H_RU, ψ, H_BR, Matrix.mul_diagonal]
+    ring_nf
+    simp
+  have hSVD : Matrix.IsUnitaryFullSVD
+      (cascadedChannel H_RU (risPhaseMatrixComplex ψ) H_BR) 1 σ 1 := by
+    rw [hH_eq]
+    refine (Matrix.isUnitaryFullSVD_iff).mpr ⟨fun i ↦ ?_, fun a b hab ↦ ?_, ?_⟩
+    · fin_cases i <;> simp [σ]
+    · fin_cases a <;> fin_cases b <;> simp [σ] at hab ⊢
+    · ext i j; fin_cases i <;> fin_cases j <;> simp [σ, Matrix.rectDiagMatrix_apply]
+  have hr_sq : (r : ℂ) * (r : ℂ) = (2⁻¹ : ℂ) := by
+    have h2 : Real.sqrt 2 * Real.sqrt 2 = 2 := Real.mul_self_sqrt (by norm_num)
+    rw [← Complex.ofReal_mul, show r * r = 2⁻¹ by dsimp [r]; rw [← mul_inv, h2]]; norm_num
+  have hF_entry : ∀ (c p q : Fin 2),
+      (F c * (F c)ᴴ) p q =
+        if c = 0 then (2⁻¹ : ℂ)
+        else if p = q then (2⁻¹ : ℂ) else -(2⁻¹ : ℂ) := by
+    intro c p q
+    rw [Matrix.mul_apply, Fin.sum_univ_one, Matrix.conjTranspose_apply]
+    fin_cases c
+    · fin_cases p <;> fin_cases q <;> simp [F, A, B, A₀, hr_sq]
+    · fin_cases p <;> fin_cases q <;> simp [F, A, B, A₁, hr_sq]
+  let α : Fin 2 → Fin 2 → ℝ := ![![1, 16], ![16, 1]]
+  have hα : ∀ i j : Fin 2, 0 < α i j := fun i j ↦ by
+    fin_cases i <;> fin_cases j <;> norm_num [α]
+  have hdetFD : (1 + Matrix.diagonal (fun k : Fin 1 ↦
+      ((((1 : ℝ) * (1 : ℕ))⁻¹ * σ (Fin.castLE hNS k) ^ 2 : ℝ) : ℂ))).det.re = 65 := by
+    have h1 : (1 : Matrix (Fin 1) (Fin 1) ℂ) +
+        Matrix.diagonal (fun k : Fin 1 ↦
+          ((((1 : ℝ) * (1 : ℕ))⁻¹ * σ (Fin.castLE hNS k) ^ 2 : ℝ) : ℂ)) =
+        Matrix.diagonal ![65] := by
+      ext p q; fin_cases p; fin_cases q; simp [σ]; norm_num
+    rw [h1, Matrix.det_diagonal]; simp
+  have hDet : ∀ i j : Fin 2,
+      α i j * (1 + Matrix.diagonal (fun k : Fin 1 ↦
+        ((((1 : ℝ) * (1 : ℕ))⁻¹ * σ (Fin.castLE hNS k) ^ 2 : ℝ) : ℂ))).det.re ≤
+      (1 + (((((1 : ℝ) * (1 : ℕ))⁻¹ : ℝ) : ℂ) •
+        ((cascadedChannel H_RU (risPhaseMatrixComplex ψ) H_BR) *
+          (((2⁻¹ : ℝ) : ℂ) • (F i * (F i)ᴴ + F j * (F j)ᴴ)) *
+          (cascadedChannel H_RU (risPhaseMatrixComplex ψ) H_BR)ᴴ))).det.re := by
+    intro i j
+    rw [hdetFD, hH_eq]
+    have hmat_eq : ∀ a b : Fin 2,
+        (1 : Matrix (Fin 2) (Fin 2) ℂ) + (((((1 : ℝ) * (1 : ℕ))⁻¹ : ℝ) : ℂ) •
+          (Matrix.diagonal ![8, 8] *
+            (((2⁻¹ : ℝ) : ℂ) • (F a * (F a)ᴴ + F b * (F b)ᴴ)) *
+            (Matrix.diagonal ![8, 8])ᴴ)) =
+          if a = b then
+            if a = 0 then Matrix.of ![![33, 32], ![32, 33]]
+            else Matrix.of ![![33, -32], ![-32, 33]]
+          else Matrix.of ![![33, 0], ![0, 33]] := by
+      intro a b
+      simp only [Matrix.mul_smul, Matrix.smul_mul, Matrix.diagonal_conjTranspose]
+      ext p q
+      simp only [Matrix.add_apply, Matrix.one_apply, Matrix.smul_apply, smul_eq_mul,
+        Matrix.mul_diagonal, Matrix.diagonal_mul, hF_entry]
+      fin_cases a <;> fin_cases b <;> fin_cases p <;> fin_cases q <;>
+        simp <;> norm_num
+    rw [hmat_eq i j]
+    fin_cases i <;> fin_cases j <;>
+      simp [α, Matrix.det_fin_two] <;> norm_num
+  have hgain := seSPIM_sub_seFD_ge_of_det_gain (by norm_num : 0 < 2) hNS zero_lt_one
+    (cascadedChannel H_RU (risPhaseMatrixComplex ψ) H_BR) σ F hα hDet
+  have hpos_lb : 0 < Real.logb 2 (2 : ℕ) -
+      ((2 : ℕ) : ℝ)⁻¹ * ∑ i : Fin 2, Real.logb 2 (∑ j : Fin 2, (α i j)⁻¹) := by
+    simp only [Fin.sum_univ_two, α, Matrix.cons_val_zero, Matrix.cons_val_one, inv_one,
+      Nat.cast_ofNat, Real.logb_self_eq_one one_lt_two]
+    have hlt : Real.logb 2 ((1 : ℝ) + 16⁻¹) < 1 := by
+      have h := Real.logb_lt_logb one_lt_two (by norm_num : (0 : ℝ) < 1 + 16⁻¹)
+        (by norm_num : (1 : ℝ) + 16⁻¹ < 2)
+      rwa [Real.logb_self_eq_one one_lt_two] at h
+    have hcomm : (16⁻¹ + 1 : ℝ) = 1 + 16⁻¹ := by ring
+    rw [hcomm]
+    linarith
+  exact ⟨H_RU, H_BR, ψ, 1, 1, σ, A, B, hFeas, hAne, rfl, hUnit, hSVD,
+    lt_of_lt_of_le hpos_lb hgain⟩
 
 end Papers.arxiv_2603_12619

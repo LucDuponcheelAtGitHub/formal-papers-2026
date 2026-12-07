@@ -1,5 +1,7 @@
 # Backward Problem for a Degenerate Viscous Hamilton–Jacobi Equation (`arXiv:2603.09509`)
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 (`v4.36.0`) formalization of the paper *Backward problem for a degenerate viscous Hamilton-Jacobi equation: stability and numerical identification* by S. E. Chorfi, A. Habbal, M. Jahid, L. Maniar, and A. Ratnani (`arXiv:2603.09509`), based on `Identication_HJ.tex`.
 
 ## Source & Attribution

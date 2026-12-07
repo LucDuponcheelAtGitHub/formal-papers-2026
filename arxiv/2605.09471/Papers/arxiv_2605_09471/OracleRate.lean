@@ -23,9 +23,9 @@ import TauCeti.Probability.Independence.Basic
 Formalizes the oracle minimax rate characterization, the
 oracle subset-weighted estimator and bias-variance trade-off, the single-source and uniform-bias
 specializations
-(`\label{remark:oracle-rate-comparison}` parts 1 and 2), the multivariate Assouad lower bound,
-the complete upper and lower bound proofs, two source note witnesses for `\label{def:setup}`
-and `\label{thm:oracle-minimax-rate}`, and a joint intended-domain non-vacuity witness at
+(Remark 4 parts 1 and 2), the multivariate Assouad lower bound,
+the complete upper and lower bound proofs, two source note witnesses for Definition 1
+and Theorem 2, and a joint intended-domain non-vacuity witness at
 `d = 2, m = 2`.
 
 ## Main declarations
@@ -58,31 +58,31 @@ and `\label{thm:oracle-minimax-rate}`, and a joint intended-domain non-vacuity w
 ## Source correspondence
 
 - `JMLR-sections/setup_v3.tex` (`arXiv:2605.09471`):
-  - `\label{def:setup}`: `uncentered_setup_nonunique_targetMean`.
-  - `\label{thm:oracle-minimax-rate}`: `oracle_minimax_rate_upper`, `oracle_minimax_rate_lower`,
+  - Definition 1: `uncentered_setup_nonunique_targetMean`.
+  - Theorem 2: `oracle_minimax_rate_upper`, `oracle_minimax_rate_lower`,
     `oracle_minimax_rate_two_sided`, `small_Cτ_modalVote_beats_oracleRate`.
-  - `\label{remark:bias-variance-tradeoff}`: `oracleSubsetWeightedEstimator`,
+  - Remark 3: `oracleSubsetWeightedEstimator`,
     `oracleSubsetWeightedEstimator_def`, `measurable_oracleSubsetWeightedEstimator`,
     `oracleSubsetWeightedEstimator_transferRiskReal_le`, `exists_oracleOptimalSubset`.
-  - `\label{remark:oracle-rate-comparison}` (parts 1 and 2):
+  - Remark 4 (parts 1 and 2):
     `oracleRate_fin_one_two_sided`, `oracleMinimaxERisk_fin_one_two_sided`,
     `oracleRate_uniformBiasBall_two_sided`, `oracleMinimaxERisk_uniformBiasBall_two_sided`.
 - `JMLR-supp/supp-sec-2.tex`:
-  - `\label{lem:multivar-lower}`: `multivar_lower_bound`.
-  - `\label{proof:thm:oracle-minimax-rate}`: `oracle_minimax_rate_lower`,
+  - Lemma 26: `multivar_lower_bound`.
+  - Appendix A.2 (proof of Theorem 2): `oracle_minimax_rate_lower`,
     `oracle_minimax_rate_upper`, `oracle_minimax_rate_two_sided`.
 
 ## Formalization notes
 
 Two statement discrepancies in `JMLR-sections/setup_v3.tex`
 (`arXiv:2605.09471`) are witnessed constructively below:
-1. `\label{def:setup}` omits the centering requirement $\mathbb{E}_P[\widetilde{\theta}_k] =
+1. Definition 1 omits the centering requirement $\mathbb{E}_P[\widetilde{\theta}_k] =
    \theta_k^\star$. Without centering, `uncentered_setup_nonunique_targetMean` shows that the
    point mass `Measure.dirac 0` satisfies the directional sub-Gaussian tail condition of
-   `\label{eq:sub-gaussian}` simultaneously for two distinct target parameters $\theta_0^\star = 0$
+   Eq. (2.1) simultaneously for two distinct target parameters $\theta_0^\star = 0$
    and $\theta_0' = \tfrac{1}{2} e_0$ at $d = 1, m = 1, C_\tau = 2, \tau = 1, n = (1, 1), h_1 = 0$.
-2. `\label{thm:oracle-minimax-rate}` asserts a minimax lower bound $c \cdot \mathfrak{R}$ for
-   arbitrary $C_\tau > 0$ from `\label{def:setup}`, whereas the Gaussian lower-bound construction
+2. Theorem 2 asserts a minimax lower bound $c \cdot \mathfrak{R}$ for
+   arbitrary $C_\tau > 0$ from Definition 1, whereas the Gaussian lower-bound construction
    requires $C_\tau \ge 1/2$. When $C_\tau = 1/8 < 1/2$, `small_Cτ_modalVote_beats_oracleRate`
    shows that every distribution in `transferClass 1 m 0 (fun _ ↦ 1) 1 (1 / 8)` places mass at
    least $3/4$ on $\theta_0^\star$ at every domain $k$, so `modalVoteEstimator` achieves
@@ -90,7 +90,7 @@ Two statement discrepancies in `JMLR-sections/setup_v3.tex`
    $m$ is large enough.
 -/
 
-@[expose] public section
+public section
 
 noncomputable section
 
@@ -107,7 +107,7 @@ section OracleUpperBound
 /-- Sample-size-weighted average estimator
 $\widehat{\theta}_{0, S} := N_S^{-1} \sum_{k \in S} n_k \omega_k$ over a domain subset
 $S \subseteq \{0, \dots, m\}$. -/
-def oracleSubsetWeightedEstimator {d m : ℕ} (n : Fin (m + 1) → ℕ)
+@[expose] def oracleSubsetWeightedEstimator {d m : ℕ} (n : Fin (m + 1) → ℕ)
     (S : Finset (Fin (m + 1))) (ω : Fin (m + 1) → EuclideanSpace ℝ (Fin d)) :
     EuclideanSpace ℝ (Fin d) :=
   (∑ k ∈ S, (n k : ℝ))⁻¹ • ∑ k ∈ S, (n k : ℝ) • ω k
@@ -787,7 +787,7 @@ private lemma min_add_two_sided {a b c : ℝ} (ha : 0 ≤ a) (hb : 0 ≤ b) (hac
     · rw [min_eq_left hbc]; exact min_le_left _ _
     · rw [min_eq_right hcb]; exact (min_le_right _ _).trans (by linarith)
 
-/-- **Single-source rate equivalence** (`\label{remark:oracle-rate-comparison}` part 1): for
+/-- **Single-source rate equivalence** (Remark 4 part 1): for
 `m = 1`, `0 ≤ h 0`, and `1 ≤ n k`, `oracleRate d 1 h n τ` is within a factor of `1/2` to `1` of
 $d\tau^2 / (n_0 + n_1) + (h_0^2 \wedge d\tau^2 / n_0)$. -/
 theorem oracleRate_fin_one_two_sided (d : ℕ) {h : Fin 1 → ℝ} (hh : 0 ≤ h 0) {n : Fin 2 → ℕ}
@@ -803,7 +803,7 @@ theorem oracleRate_fin_one_two_sided (d : ℕ) {h : Fin 1 → ℝ} (hh : 0 ≤ h
     div_le_div_of_nonneg_left (by positivity) hn0_pos (by linarith [Nat.cast_nonneg (α := ℝ) (n 1)])
   exact min_add_two_sided ha_nn (sq_nonneg _) hac
 
-/-- **Single-source oracle minimax rate** (`\label{remark:oracle-rate-comparison}` part 1): when
+/-- **Single-source oracle minimax rate** (Remark 4 part 1): when
 `1 ≤ d`, `0 ≤ h 0`, `1 ≤ n k`, `0 < τ`, and `1 / 2 ≤ Cτ`, `oracleMinimaxERisk d 1 h n τ Cτ` is
 bounded above and below by universal multiples of
 $d\tau^2 / (n_0 + n_1) + (h_0^2 \wedge d\tau^2 / n_0)$. -/
@@ -821,7 +821,7 @@ theorem oracleMinimaxERisk_fin_one_two_sided {d : ℕ} (hd : 1 ≤ d) {h : Fin 1
   refine ⟨(ENNReal.ofReal_le_ofReal (by linarith)).trans hlow,
     hup.trans (ENNReal.ofReal_le_ofReal (mul_le_mul_of_nonneg_left hR_up (by positivity)))⟩
 
-/-- **Uniform-bias rate equivalence** (`\label{remark:oracle-rate-comparison}` part 2): under the
+/-- **Uniform-bias rate equivalence** (Remark 4 part 2): under the
 uniform-bias configuration $h_k = h \mathbf{1}_{k \in A} + 1 \mathbf{1}_{k \notin A}$ with
 $0 \le h$, $1 \le n_k$, and $d \tau^2 / n_0 \le 1$, `oracleRate` is within a factor of `1/2` to
 `1` of $d\tau^2 / N_{\{0\} \cup A} + (d\tau^2 / n_0 \wedge h^2)$. -/
@@ -846,7 +846,7 @@ theorem oracleRate_uniformBiasBall_two_sided {d m : ℕ} {h : ℝ} (hh : 0 ≤ h
     div_le_div_of_nonneg_left (by positivity) hn0_pos hN_ge
   exact min_add_two_sided ha_nn (sq_nonneg h) hac
 
-/-- **Uniform-bias oracle minimax rate** (`\label{remark:oracle-rate-comparison}` part 2): when
+/-- **Uniform-bias oracle minimax rate** (Remark 4 part 2): when
 `1 ≤ d`, `1 ≤ m`, `0 ≤ h`, `1 ≤ n k`, `0 < τ`, `1 / 2 ≤ Cτ`, and $d \tau^2 / n_0 \le 1$,
 `oracleMinimaxERisk` under the uniform-bias configuration $h_k = h \mathbf{1}_{k \in A} + 1
 \mathbf{1}_{k \notin A}$ matches $d\tau^2 / N_{\{0\} \cup A} + (d\tau^2 / n_0 \wedge h^2)$ up to
@@ -882,10 +882,10 @@ private lemma iIndepFun_dirac_coord {d m : ℕ} :
         (ae_dirac_iff measurableSet_eq).mpr rfl
       exact hae.mono fun ω hω ↦ congrFun hω k⟩
 
-/-- **Note 1 (`\label{def:setup}`, uncentered target ambiguity)**: without the centering
+/-- **Note 1 (Definition 1, uncentered target ambiguity)**: without the centering
 condition $\mathbb{E}_P[\omega_k] = \theta_k^\star$, the point mass `Measure.dirac 0` at
 `d = 1, m = 1, Cτ = 2, τ = 1, n = (1, 1), h = 0` satisfies independence and the directional
-sub-Gaussian tail inequality `\label{eq:sub-gaussian}` simultaneously for two distinct parameter
+sub-Gaussian tail inequality Eq. (2.1) simultaneously for two distinct parameter
 tuples $\theta^{(1)}_k = 0$ and $\theta^{(2)}_k = \tfrac{1}{2} e_0$ in `biasBall 1 1 0`. -/
 theorem uncentered_setup_nonunique_targetMean :
     let P : Measure (Fin 2 → EuclideanSpace ℝ (Fin 1)) := Measure.dirac 0
@@ -938,7 +938,7 @@ theorem uncentered_setup_nonunique_targetMean :
 /-- Empirical strict-majority / modal-vote estimator returning an entry $\omega_k$ appearing more
 than $(m + 1) / 2$ times among $(\omega_0, \dots, \omega_m)$, defaulting to $\omega_0$ when no
 strict majority exists. -/
-noncomputable def modalVoteEstimator {d m : ℕ}
+@[expose] noncomputable def modalVoteEstimator {d m : ℕ}
     (ω : Fin (m + 1) → EuclideanSpace ℝ (Fin d)) : EuclideanSpace ℝ (Fin d) := by
   classical
   exact if h : ∃ k : Fin (m + 1),
@@ -1268,7 +1268,7 @@ private lemma modalVoteEstimator_transferSqRisk_le_small_Cτ {m : ℕ}
   rw [transferSqRisk_eq_ofReal_transferRiskReal hint_sq]
   exact ENNReal.ofReal_le_ofReal hreal_le
 
-/-- **Note 2 (`\label{thm:oracle-minimax-rate}`, `Cτ < 1 / 2` phase collapse)**: at `Cτ = 1 / 8`,
+/-- **Note 2 (Theorem 2, `Cτ < 1 / 2` phase collapse)**: at `Cτ = 1 / 8`,
 `d = 1`, `h = 0`, `n = 1`, `τ = 1`, every distribution in `transferClass 1 m 0 (fun _ ↦ 1) 1 (1/8)`
 concentrates at least mass `3 / 4` at `θ₀⋆(P)` in every domain `k`. Consequently, for every `c > 0`,
 there exists `m ≥ 1` where `transferClass 1 m 0 (fun _ ↦ 1) 1 (1 / 8)` is nonempty (witnessed by

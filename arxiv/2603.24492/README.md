@@ -1,5 +1,7 @@
 # A Faster Polynomial-Space Algorithm for Hamiltonian Cycle Parameterized by Treedepth
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of Stefan Kratsch, *"A faster polynomial-space algorithm for Hamiltonian cycle parameterized by treedepth"* (`arXiv:2603.24492`), proved unconditionally under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`) with zero `sorry`s.
 
 All results in the paper (Sections 1–5: inclusion-exclusion counting of consistent matching pairs, four-variate tree-polynomial recurrences, deterministic $4^\tau n^{O(1)}$-time polynomial-space algorithm for $|\mathcal{M}_{w,\ell}|$, bipartite parity reduction and Isolation Lemma Monte-Carlo algorithm for Partial Cycle Cover, edge-subdivision reduction to general graphs, and reductions to Hamiltonian Cycle, Hamiltonian Path, $(s,t)$-Hamiltonian Path, Long Cycle, Long Path, and Min Cycle Cover) are formalized in `namespace Papers.arxiv_2603_24492`. One statement-wording discrepancy in `Lemma lemma:reducetobipartite` (`main.tex:619`) for disconnected graphs is documented with a compiling counterexample and sharp repair in [Formalization Notes](#formalization-notes).

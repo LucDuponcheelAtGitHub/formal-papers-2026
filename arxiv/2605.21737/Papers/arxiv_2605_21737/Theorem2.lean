@@ -2,8 +2,8 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Max Wenqiang Xu, "Escaping Chaos in Random
-   Multiplicative Functions", arXiv:2605.21737, https://arxiv.org/abs/2605.21737. Original paper
-   copyright (c) 2026 the author(s), licensed under CC BY 4.0
+   Multiplicative Functions", arXiv:2605.21737v2, https://arxiv.org/abs/2605.21737v2. Original
+   paper copyright (c) 2026 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
    statements and proofs translated and formalized in Lean 4; no endorsement by the original
@@ -27,7 +27,7 @@ import Papers.arxiv_2605_21737.QuadrupleMoments
 
 This module formalizes **Theorem 2** and the **Heuristic Joint CLT**
 (`main.tex:209-210`) of Max Wenqiang Xu's paper *Escaping Chaos in Random Multiplicative Functions*
-(`arXiv:2605.21737`):
+(`arXiv:2605.21737v2`):
 
 1. **Concentration of Bernoulli subset statistics**:
    Whenever $\rho_N(1-\rho_N)N \to \infty$ (in particular, whenever $\rho_N < 1$ eventually,
@@ -65,9 +65,9 @@ This module formalizes **Theorem 2** and the **Heuristic Joint CLT**
 
 ## Source correspondence
 
-Corresponds to Theorem 2 (`\label{thm M2}`, `main.tex:174-179`),
+Corresponds to Theorem 2 (Equation (3), `main.tex:174-179`),
 its proof in Section 2 (`main.tex:238-282`), and the Heuristic joint convergence in distribution
-(`main.tex:208-211`) of `arXiv:2605.21737`.
+(`main.tex:208-211`) of `arXiv:2605.21737v2`.
 
 ## Formalization Notes
 
@@ -1059,7 +1059,7 @@ private lemma tendstoInDistribution_card_of_eventually_mem_goodSubsetEvent
   filter_upwards [h_eq_ev] with N hN
   exact ProbabilityMeasure.toMeasure_injective (by simp only [ProbabilityMeasure.coe_mk]; rw [hN])
 
-/-- **Theorem 2 (`\label{thm M2}`, most sets)**: let `f` be a Steinhaus random multiplicative
+/-- **Theorem 2 (Equation (3), most sets)**: let `f` be a Steinhaus random multiplicative
 function (`IsSteinhausRMF f P`) and let `ρ : ℕ → I` satisfy `ρ N < 1` eventually,
 `ρ N * N → ∞`, and `(1 - ρ N)⁻¹ = o((log (log N))^(1/2))`. Then for every neighborhood `U` of
 $\mathcal{CN}(0, 1)$ in `ProbabilityMeasure ℂ` and every `δ > 0`, the Bernoulli(`ρ N`) probability
@@ -1123,7 +1123,7 @@ theorem theorem_two_steinhausChar_most_sets {ρ : ℕ → I}
       atTop (𝓝 1) :=
   theorem_two_most_sets isSteinhausRMF_steinhausChar hρ_lt hρN hρ_gap hU hδ
 
-/-- **Theorem 2 (`\label{thm M2}`, deterministic existence)**: under `ρ N < 1` eventually,
+/-- **Theorem 2 (Equation (3), deterministic existence)**: under `ρ N < 1` eventually,
 `ρ N * N → ∞`, and `(1 - ρ N)⁻¹ = o((log (log N))^(1/2))`, there exists a sequence of subsets
 $A_N \subseteq \{1, \dots, N\}$ with $|A_N| / (\rho_N N) \to 1$ such that
 $$((1 - \rho_N)|A_N|)^{-1/2} \sum_{n \in A_N} f(n) \xrightarrow{d} \mathcal{CN}(0, 1).$$ -/

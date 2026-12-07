@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Qiaosheng Zhang, Lin Zhou, Xuelong Li,
    "Exact Second-Order Asymptotics for Covert Communication over DMCs with Variational Distance
-   Constraints", arXiv:2609.24675 (v1), https://arxiv.org/abs/2609.24675v1. Public domain
+   Constraints", arXiv:2609.24675 (v2), https://arxiv.org/abs/2609.24675v2. Public domain
    dedication under CC0 1.0 (https://creativecommons.org/publicdomain/zero/1.0/), provided
    without warranties (see https://creativecommons.org/publicdomain/zero/1.0/legalcode).
    Modifications: formalized in Lean 4; no endorsement by the original authors is implied. See
@@ -30,7 +30,7 @@ import TauCeti.Probability.Distributions.Gaussian.Moments
 
 This module formalizes the analytic Fourier and Gaussian-smoothing kernel toolkit used to
 approximate the variational-distance overlap expectation $\mathbb{E}[e^{-|L_{m,\ell}|/2}]$ in
-arXiv:2609.24675v1.
+arXiv:2609.24675v2.
 
 ## Main declarations
 
@@ -59,7 +59,7 @@ arXiv:2609.24675v1.
 
 ## Source correspondence
 
-`latex_0920.tex` (`arXiv:2609.24675v1`):
+`latex_0920.tex` (`arXiv:2609.24675v2`):
 - Section III.C: `laplaceKernel_fourierIntegral`,
   `laplaceKernel_eq_fourier_inversion`, `integral_laplaceKernel_eq_charFun_integral`,
   `abs_integral_laplaceKernel_sub_le_charFun`,

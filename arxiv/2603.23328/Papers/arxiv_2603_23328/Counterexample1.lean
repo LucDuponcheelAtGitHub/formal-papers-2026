@@ -56,12 +56,12 @@ Conjecture* (`arXiv:2603.23328` / `arXiv:2603.23328v1`), formalized under standa
 
 ## Source correspondence
 
-- `\label{sec:ce1}` (`gp2-1.tex` lines 211--223, 40 great-circle triples, Petersen and $10$-vertex
-  Möbius ladder antipodal quotients sharing a $5$-edge perfect matching, non-existence of a
-  nowhere-zero $5$-flow, and explicit nowhere-zero $6$-flow) together with the mod-$k$ flow remark
-  in Section 4: `ce1UnorderedTriples`, `mem_ce1UnorderedTriples_iff`, `card_ce1UnorderedTriples`,
-  `ce1SphereTriples_ncard`, `mobiusLadder10`, `ce1OldTripleGraphIsoPetersen`,
-  `ce1NewTripleGraphIsoMobiusLadder`, `ce1OrbitPartition_union`,
+- Section 3.1 (*Counterexample 1*, `gp2-1.tex` lines 211--223, 40 great-circle triples, Petersen
+  and $10$-vertex Möbius ladder antipodal quotients sharing a $5$-edge perfect matching,
+  non-existence of a nowhere-zero $5$-flow, and explicit nowhere-zero $6$-flow) together with the
+  mod-$k$ flow remark in Section 4: `ce1UnorderedTriples`, `mem_ce1UnorderedTriples_iff`,
+  `card_ce1UnorderedTriples`, `ce1SphereTriples_ncard`, `mobiusLadder10`,
+  `ce1OldTripleGraphIsoPetersen`, `ce1NewTripleGraphIsoMobiusLadder`, `ce1OrbitPartition_union`,
   `isPerfectMatching_petersenSharedSubgraph`, `isPerfectMatching_mobiusSharedSubgraph`,
   `not_exists_ce1Rep_zmod5_solution`,
   `not_exists_isSphereNowhereZeroKFlowOn_counterexample1Set_five`,

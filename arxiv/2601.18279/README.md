@@ -1,5 +1,7 @@
 # Line Spectral Estimation Using a G-Filter: Atomic Norm Minimization with Multiple Output Vectors
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of Jiale Tang and Bin Zhu, *"Line Spectral Estimation Using a G-Filter:
 Atomic Norm Minimization with Multiple Output Vectors"* (`arXiv:2601.18279v1`, compiled source
 `G-filter-MOV-v1.tex`).

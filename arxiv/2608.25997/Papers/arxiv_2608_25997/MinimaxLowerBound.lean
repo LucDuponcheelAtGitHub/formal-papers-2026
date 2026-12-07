@@ -29,13 +29,12 @@ import TauCeti.MeasureTheory.OptimalTransport.Wasserstein.Borel
 /-!
 # Minimax Lower Bound under $\sqrt{n}$-Scale Laplace Noise
 
-Formalizes Section 5 (`\label{sec:rate}`) and Appendix C of Xiong, Ju, and Rao,
+Formalizes Section 5 and Appendix C of Xiong, Ju, and Rao,
 "Statistical Properties of Nonparametric MLE under Laplace Noise" (`arXiv:2608.25997`):
-Bretagnolle–Huber (`\label{lem:BH}`, L1468–1478), two-point separation and Laplace KL bounds
-(`\label{eq:w1-two-point-distance}`, `\label{eq:kl-upperbound}`, L1482–1507), and impossibility of
-uniformly consistent $W_1$-estimation under $b_n \ge c \sqrt{n}$ (`\label{thm:impossibility-sqrtn}`,
-`\label{eq:minimax-impossibility}`, L612–631, L1482–1546) and privacy budget $\epsilon_n \lesssim
-n^{-1/2}$ (L630).
+Bretagnolle–Huber (Appendix C, Lemma C.4, `bretagnolleHuber_inequality_set`, L1468–1478), two-point
+separation and Laplace KL bounds (Eq. (35), Eq. (37), L1482–1507), and impossibility of
+uniformly consistent $W_1$-estimation under $b_n \ge c \sqrt{n}$ (Theorem 5.4, Eq. (20),
+L612–631, L1482–1546) and privacy budget $\epsilon_n \lesssim n^{-1/2}$ (L630).
 
 ## Formalization notes: None.
 -/
@@ -80,7 +79,8 @@ theorem bretagnolleHuber_inequality_bool (P Q : Measure Ω) [IsProbabilityMeasur
   rw [show {ω | φ ω = false} = {ω | φ ω = true}ᶜ from by ext ω; cases φ ω <;> simp]
   exact bretagnolleHuber_inequality_set P Q hfin (hφ (MeasurableSet.singleton true))
 
-/-- Real binary-test form of Bretagnolle–Huber (`\label{lem:BH}`) for `{0, 1}`-valued tests. -/
+/-- Real binary-test form of Bretagnolle–Huber (Appendix C, Lemma C.4) for `{0, 1}`-valued tests.
+-/
 theorem bretagnolleHuber_inequality (P Q : Measure Ω) [IsProbabilityMeasure P]
     [IsProbabilityMeasure Q] (hfin : InformationTheory.klDiv P Q ≠ ⊤)
     {φ : Ω → ℝ} (hφ : Measurable φ) (hbin : ∀ ω, φ ω = 0 ∨ φ ω = 1) :
@@ -161,7 +161,7 @@ theorem wassersteinDist_dirac_dirac {a x y : ℝ} (hx : x ∈ Set.Icc (-a) a)
   rw [hind, integral_indicator measurableSet_Ico, setIntegral_const, smul_eq_mul, mul_one,
     Real.volume_real_Ico, max_eq_left (sub_nonneg.mpr hxy)]
 
-/-- Exact two-point separation `W₁(g_+, g_-) = 2a` (`\label{eq:w1-two-point-distance}`). -/
+/-- Exact two-point separation `W₁(g_+, g_-) = 2a` (Eq. (35)). -/
 theorem wassersteinDist_dirac_neg_dirac {a : ℝ} (ha : 0 ≤ a) :
     dist (gPlus ha) (gMinus ha) = 2 * a := by
   rw [gPlus_def, gMinus_def]
@@ -440,7 +440,7 @@ theorem toReal_klDiv_jointLaw_gPlus_gMinus_eq {n : ℕ} {a b : ℝ} (ha : 0 ≤ 
   rw [jointLaw_def, jointLaw_def, mixtureMeasure_gPlus, mixtureMeasure_gMinus,
     InformationTheory.toReal_klDiv_pi_fin_const, toReal_klDiv_laplaceMeasure_eq ha hb]
 
-/-- Product KL bound `KL(ℙ_{+,n} ‖ ℙ_{-,n}) ≤ 2 * a ^ 2 * n / b ^ 2` (`\label{eq:kl-upperbound}`).
+/-- Product KL bound `KL(ℙ_{+,n} ‖ ℙ_{-,n}) ≤ 2 * a ^ 2 * n / b ^ 2` (Eq. (37)).
 -/
 theorem toReal_klDiv_jointLaw_gPlus_gMinus_le {n : ℕ} {a b : ℝ} (ha : 0 ≤ a) (hb : 0 < b) :
     (InformationTheory.klDiv (jointLaw n b (gPlus ha)) (jointLaw n b (gMinus ha))).toReal ≤
@@ -453,7 +453,7 @@ theorem toReal_klDiv_jointLaw_gPlus_gMinus_le {n : ℕ} {a b : ℝ} (ha : 0 ≤ 
     (Nat.cast_nonneg n)).trans_eq (by ring)
 
 /-- When `c * √n ≤ b` with `0 < c` and `0 < b`, `KL(ℙ_{+,n} ‖ ℙ_{-,n}) ≤ 2 * a ^ 2 / c ^ 2`
-(`\label{eq:kl-upperbound}`). -/
+(Eq. (37)). -/
 theorem toReal_klDiv_jointLaw_gPlus_gMinus_le_of_sqrt_le {n : ℕ} {a b c : ℝ} (ha : 0 ≤ a)
     (hb : 0 < b) (hc : 0 < c) (hbc : c * Real.sqrt n ≤ b) :
     (InformationTheory.klDiv (jointLaw n b (gPlus ha)) (jointLaw n b (gMinus ha))).toReal ≤
@@ -484,7 +484,7 @@ theorem measurable_dist_of_borelMeasurable {n : ℕ} {a : ℝ}
   have _ : BorelSpace (MeasureTheory.WassersteinIcc 1 (-a) a) := ⟨rfl⟩
   exact (continuous_id.dist continuous_const).measurable.comp hgHat
 
-/-- Two-point sum lower bound (`\label{thm:impossibility-sqrtn}` proof step) when `c * √n ≤ b`. -/
+/-- Two-point sum lower bound (Theorem 5.4 proof step) when `c * √n ≤ b`. -/
 theorem impossibility_two_point_sum_lower_bound {n : ℕ} {a b c : ℝ} (ha : 0 < a) (hb : 0 < b)
     (hc : 0 < c) (hbc : c * Real.sqrt n ≤ b)
     (gHat : (Fin n → ℝ) → MeasureTheory.WassersteinIcc 1 (-a) a)
@@ -555,8 +555,8 @@ theorem impossibility_minimax_lower_bound {n : ℕ} {a b c : ℝ} (ha : 0 < a) (
   exact le_ciInf fun gHat ↦ impossibility_two_point_lower_bound ha hb hc hbc gHat.1
     (hmeas gHat.1 gHat.2)
 
-/-- Asymptotic minimax impossibility (`\label{thm:impossibility-sqrtn}`,
-`\label{eq:minimax-impossibility}`): if `c * √n ≤ b_n` eventually (`a, c > 0`, `b_n > 0`), then
+/-- Asymptotic minimax impossibility (Theorem 5.4, Eq. (20)): if `c * √n ≤ b_n` eventually
+(`a, c > 0`, `b_n > 0`), then
 `4⁻¹ * exp (-2a² / c²) ≤ liminf_{n → ∞} sup_{g ∈ P([-a, a])} ℙ_g^n(W₁(gHat_n, g) ≥ a)`. -/
 theorem liminf_sup_minimax_risk_ge {a c : ℝ} (ha : 0 < a) (hc : 0 < c) {b : ℕ → ℝ}
     (hb : ∀ n, 0 < b n) (hbc : ∀ᶠ n : ℕ in Filter.atTop, c * Real.sqrt n ≤ b n)
@@ -576,8 +576,7 @@ theorem liminf_sup_minimax_risk_ge {a c : ℝ} (ha : 0 < a) (hc : 0 < c) {b : �
     impossibility_two_point_lower_bound ha (hb n) hc hn (gHat n)
       (measurableSet_le measurable_const (hmeas n (gPlus ha.le))))
 
-/-- Strict positivity of the asymptotic worst-case `liminf sup` risk
-(`\label{eq:minimax-impossibility}`). -/
+/-- Strict positivity of the asymptotic worst-case `liminf sup` risk (Eq. (20)). -/
 theorem liminf_sup_minimax_risk_pos {a c : ℝ} (ha : 0 < a) (hc : 0 < c) {b : ℕ → ℝ}
     (hb : ∀ n, 0 < b n) (hbc : ∀ᶠ n : ℕ in Filter.atTop, c * Real.sqrt n ≤ b n)
     (gHat : ∀ n, (Fin n → ℝ) → MeasureTheory.WassersteinIcc 1 (-a) a)
@@ -618,7 +617,7 @@ theorem not_tendsto_errorProb_two_point {a c : ℝ} (ha : 0 < a) (hc : 0 < c) {b
     impossibility_two_point_max_lower_bound ha (hb n) hc hn (gHat n) (hmeas n))]
 
 /-- Nonexistence of any uniformly consistent estimator sequence when `c * √n ≤ b_n` eventually
-(`\label{thm:impossibility-sqrtn}`). -/
+(Theorem 5.4). -/
 theorem nonexistence_uniformly_consistent_estimator_sqrtn {a c : ℝ} (ha : 0 < a) (hc : 0 < c)
     {b : ℕ → ℝ} (hb : ∀ n, 0 < b n) (hbc : ∀ᶠ n : ℕ in Filter.atTop, c * Real.sqrt n ≤ b n) :
     ¬ ∃ (gHat : ∀ n, (Fin n → ℝ) → MeasureTheory.WassersteinIcc 1 (-a) a),
@@ -641,7 +640,7 @@ theorem nonexistence_uniformly_consistent_borel_estimator_sqrtn {a c : ℝ} (ha 
   rintro ⟨gHat, hmeas, hcons⟩; exact nonexistence_uniformly_consistent_estimator_sqrtn ha hc hb hbc
     ⟨gHat, fun n g ↦ measurable_dist_of_borelMeasurable (hmeas n) g, hcons⟩
 
-/-- Privacy-budget interpretation (`\label{prop:laplace-ldp}`): `(2 * a / b n)`-LDP. -/
+/-- Privacy-budget interpretation (Proposition 2.2): `(2 * a / b n)`-LDP. -/
 theorem privacyBudget_laplaceMechanism_satisfiesLDP {a : ℝ} {b : ℕ → ℝ} (hb : ∀ n, 0 < b n)
     (n : ℕ) : SatisfiesLDP (2 * a / b n)
       (fun θ : Set.Icc (-a) a ↦ TauCeti.Probability.laplaceMeasure (θ : ℝ) (b n)) :=
@@ -715,7 +714,7 @@ theorem measurable_dist_of_measurable_wassersteinSpace {n : ℕ}
     TauCeti.WassersteinSpace.borelSpace ENNReal.one_ne_top
   exact (continuous_id.dist continuous_const).measurable.comp hgHat
 
-/-- Two-point sum lower bound (`\label{thm:impossibility-sqrtn}`) extended to arbitrary
+/-- Two-point sum lower bound (Theorem 5.4) extended to arbitrary
 `TauCeti.WassersteinSpace 1 ℝ`-valued estimators (not restricted to support in `[-a, a]`). -/
 theorem impossibility_two_point_sum_lower_bound_wassersteinSpace {n : ℕ} {a b c : ℝ}
     (ha : 0 < a) (hb : 0 < b) (hc : 0 < c) (hbc : c * Real.sqrt n ≤ b)
@@ -800,9 +799,8 @@ theorem impossibility_minimax_lower_bound_wassersteinSpace {n : ℕ} {a b c : �
   exact le_ciInf fun gHat ↦ impossibility_two_point_lower_bound_wassersteinSpace ha hb hc hbc
     gHat.1 (hmeas gHat.1 gHat.2)
 
-/-- Asymptotic minimax impossibility (`\label{thm:impossibility-sqrtn}`,
-`\label{eq:minimax-impossibility}`) for arbitrary `TauCeti.WassersteinSpace 1 ℝ`-valued estimator
-sequences `gHat`. -/
+/-- Asymptotic minimax impossibility (Theorem 5.4, Eq. (20)) for arbitrary
+`TauCeti.WassersteinSpace 1 ℝ`-valued estimator sequences `gHat`. -/
 theorem liminf_sup_minimax_risk_ge_wassersteinSpace {a c : ℝ} (ha : 0 < a) (hc : 0 < c)
     {b : ℕ → ℝ} (hb : ∀ n, 0 < b n) (hbc : ∀ᶠ n : ℕ in Filter.atTop, c * Real.sqrt n ≤ b n)
     (gHat : ∀ n, (Fin n → ℝ) → TauCeti.WassersteinSpace 1 ℝ)
@@ -825,7 +823,7 @@ theorem liminf_sup_minimax_risk_ge_wassersteinSpace {a c : ℝ} (ha : 0 < a) (hc
     (measurableSet_le measurable_const (hmeas n (gPlus ha.le)))
 
 /-- Strict positivity of the asymptotic worst-case `liminf sup` risk for arbitrary
-`TauCeti.WassersteinSpace 1 ℝ`-valued estimator sequences (`\label{eq:minimax-impossibility}`). -/
+`TauCeti.WassersteinSpace 1 ℝ`-valued estimator sequences (Eq. (20)). -/
 theorem liminf_sup_minimax_risk_pos_wassersteinSpace {a c : ℝ} (ha : 0 < a) (hc : 0 < c)
     {b : ℕ → ℝ} (hb : ∀ n, 0 < b n) (hbc : ∀ᶠ n : ℕ in Filter.atTop, c * Real.sqrt n ≤ b n)
     (gHat : ∀ n, (Fin n → ℝ) → TauCeti.WassersteinSpace 1 ℝ)
@@ -877,7 +875,7 @@ theorem not_tendsto_errorProb_two_point_wassersteinSpace {a c : ℝ} (ha : 0 < a
     impossibility_two_point_max_lower_bound_wassersteinSpace ha (hb n) hc hn (gHat n) (hmeas n))]
 
 /-- Nonexistence of any uniformly consistent `TauCeti.WassersteinSpace 1 ℝ`-valued estimator
-sequence when `c * √n ≤ b_n` eventually (`\label{thm:impossibility-sqrtn}`). -/
+sequence when `c * √n ≤ b_n` eventually (Theorem 5.4). -/
 theorem nonexistence_uniformly_consistent_estimator_sqrtn_wassersteinSpace {a c : ℝ} (ha : 0 < a)
     (hc : 0 < c) {b : ℕ → ℝ} (hb : ∀ n, 0 < b n)
     (hbc : ∀ᶠ n : ℕ in Filter.atTop, c * Real.sqrt n ≤ b n) :
@@ -958,7 +956,7 @@ theorem impossibility_privacyBudget_rpow_wassersteinSpace {a C : ℝ} (ha : 0 < 
     rw [Real.sqrt_eq_rpow, ← Real.rpow_neg (Nat.cast_nonneg n)]; exact hn
   exact impossibility_privacyBudget_sqrtn_wassersteinSpace ha hC hb hε'
 
-/-- Unconditional non-degenerate joint-hypothesis witness for `\label{thm:impossibility-sqrtn}`
+/-- Unconditional non-degenerate joint-hypothesis witness for Theorem 5.4
 (`liminf_sup_minimax_risk_ge` and `impossibility_privacyBudget_sqrtn`) on `a = 1`, `c = 1`,
 `b n = Real.sqrt (n + 1)`, and `gHat n _ = gPlus zero_le_one`. -/
 theorem exists_nontrivial_minimax_witness :
@@ -974,7 +972,7 @@ theorem exists_nontrivial_minimax_witness :
       rw [one_mul]; exact Real.sqrt_le_sqrt (by norm_cast; omega),
     fun _ _ ↦ measurable_const⟩
 
-/-- Unconditional non-degenerate joint-hypothesis witness for `\label{thm:impossibility-sqrtn}`
+/-- Unconditional non-degenerate joint-hypothesis witness for Theorem 5.4
 over `TauCeti.WassersteinSpace 1 ℝ`: exhibits `Nontrivial (TauCeti.WassersteinSpace 1 ℝ)`,
 `a = 1`, `c = 1`, `b n = Real.sqrt (n + 1)`, and a genuinely data-dependent, non-constant,
 Borel-measurable estimator sequence `gHat`. -/

@@ -2,7 +2,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Swati Gupta, Tianjiao Li, "When is a better
    LLM worth paying for? Stochastic Optimization with Switching Mixed-Fidelity Oracles",
-   arXiv:2610.21139, https://arxiv.org/abs/2610.21139. Original paper copyright (c) 2026 the
+   arXiv:2610.21139v1, https://arxiv.org/abs/2610.21139. Original paper copyright (c) 2026 the
    author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided
    without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
    Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
@@ -17,19 +17,19 @@ import Mathlib.Analysis.SpecialFunctions.Sqrt
 /-!
 # Biased Stochastic Gradient Extrapolation (Theorem 1) and SGE Contraction Subroutine
 
-Formalization of Section 3.1 (`\label{thm:sge}`), Section 3.2 (`\eqref{eq:sge-admissibility}`,
-`\eqref{eq:stage-complexity}`), and Appendix A.1 (`\label{sec:proof_sge_thm}`) of Gupta & Li,
-`arXiv:2610.21139` (`main_arXiv.tex`), verified under standard Lean
+Formalization of Section 3.1 (Theorem 1), Section 3.2 (`Eq. (3.4)`,
+`Eq. (3.5)`), and Appendix A.1 of Gupta & Li,
+`arXiv:2610.21139v1` (`main_arXiv.tex`), verified under standard Lean
 axioms.
 
 ## Main declarations
 
 - Master inequality: `sgeSingle_master_ineq`, `biasedSge_master_ineq`.
-- Convergence rates (Theorem 1, `\eqref{eq:sge-rate}`): `sgeSingle_general_eta_rate`,
+- Convergence rates (Theorem 1, `Eq. (3.2)`): `sgeSingle_general_eta_rate`,
   `biasedSge_general_eta_rate`, `sgeSingle_rate`, `biasedSge_rate`, `biasedSge_rate_random_init`,
   `sgeSingle_rate_of_grad_eq_zero`, `biasedSge_rate_of_grad_eq_zero`,
   `biasedSge_rate_false_for_large_eta`.
-- Distance contraction (`\eqref{sge_contraction}`) and Section 3.2 contraction subroutine:
+- Distance contraction (`Eq. (3.3)`) and Section 3.2 contraction subroutine:
   `sgeSingle_contraction_affine`, `biasedSge_contraction_of_radius`, `biasedSge_contraction`,
   `sgeIterCount`, `sgeContractSubroutine`, `sgeSingleX_eq_of_eq_lt`,
   `sgeContractSubroutine_eq_of_eq_lt`, `sgeContract_isDistanceContractionSubroutine`,
@@ -37,9 +37,9 @@ axioms.
 
 ## Formalization notes
 
-Theorem 1 (`\label{thm:sge}`) states only the lower bound
+Theorem 1 states only the lower bound
 `η₀ ≥ max {24 L, 54 cL / m + 162 cL² / (μ m²)}`, whereas Appendix A.1 upper-bounds `η₀ / 2` by
-`(24 L + 54 cL / m + 162 cL² / (μ m²)) / 2`. Without an upper bound on `η₀`, `\eqref{eq:sge-rate}`
+`(24 L + 54 cL / m + 162 cL² / (μ m²)) / 2`. Without an upper bound on `η₀`, `Eq. (3.2)`
 fails for sufficiently large `η₀` (`biasedSge_rate_false_for_large_eta`).
 `biasedSge_general_eta_rate` holds for arbitrary `η₀ ≥ sgeEtaMin μ L cL m`, while `biasedSge_rate`
 and `biasedSge_rate_of_grad_eq_zero` include `η₀ ≤ sgeEtaSum μ L cL m` (satisfied in particular by
@@ -364,7 +364,7 @@ private lemma sgeSingle_master_ineq_two_le (hf : IsSmoothStronglyConvex μ L f) 
   have hres_le := mul_le_mul_of_nonneg_right hsum hso.residualVarSq_nonneg
   rw [hbias_int_eq] at hint; linarith
 
-/-- Master expectation inequality (`\eqref{eq:app-master}`) for single-oracle biased SGE for all
+/-- Master expectation inequality (`Eq. (A.15)`) for single-oracle biased SGE for all
 `k ≥ 1`. -/
 theorem sgeSingle_master_ineq (hf : IsSmoothStronglyConvex μ L f) (hxStar : xStar ∈ X)
     (hmin : IsMinOn f X xStar) (hso : IsMixedFidelityOracle ν X f (f xStar) so) {η₀ : ℝ}
@@ -446,7 +446,7 @@ theorem sgeSingle_general_eta_rate (hf : IsSmoothStronglyConvex μ L f) (hxStar 
     rw [sgeA_def]; dsimp only [Γ]; field_simp [hk_pos.ne', hk2_pos.ne', hf.mu_pos.ne']; ring
   rw [add_div, hΓ_div] at hdiv; linarith
 
-/-- First inequality of Theorem 1 (`\eqref{eq:sge-rate}`) for single-oracle biased SGE, without
+/-- First inequality of Theorem 1 (`Eq. (3.2)`) for single-oracle biased SGE, without
 assuming `gradient f xStar = 0`. -/
 theorem sgeSingle_rate (hf : IsSmoothStronglyConvex μ L f) (hxStar : xStar ∈ X)
     (hmin : IsMinOn f X xStar) (hso : IsMixedFidelityOracle ν X f (f xStar) so) {η₀ : ℝ}
@@ -473,7 +473,7 @@ theorem sgeSingle_rate (hf : IsSmoothStronglyConvex μ L f) (hxStar : xStar ∈ 
     field_simp [hk_pos.ne', hk2_pos.ne', hf.mu_pos.ne']; ring
   linarith [mul_le_mul_of_nonneg_right hη_le (sq_nonneg ‖x₀ - xStar‖)]
 
-/-- Second inequality of Theorem 1 (`\eqref{eq:sge-rate}`) for single-oracle biased SGE under
+/-- Second inequality of Theorem 1 (`Eq. (3.2)`) for single-oracle biased SGE under
 `gradient f xStar = 0`. -/
 theorem sgeSingle_rate_of_grad_eq_zero (hf : IsSmoothStronglyConvex μ L f) (hxStar : xStar ∈ X)
     (hmin : IsMinOn f X xStar) (hgrad : gradient f xStar = 0)
@@ -551,7 +551,7 @@ variable [MeasurableSpace Ξ] {ν : Measure Ξ} [IsProbabilityMeasure ν]
   {f : EuclideanSpace ℝ (Fin d) → ℝ} {xStar : EuclideanSpace ℝ (Fin d)}
   {so : StochasticOracle d Ξ}
 
-/-- Master expectation inequality (`\eqref{eq:app-master}`) for mini-batch biased SGE (`m ≥ 1`,
+/-- Master expectation inequality (`Eq. (A.15)`) for mini-batch biased SGE (`m ≥ 1`,
 `k ≥ 1`). -/
 theorem biasedSge_master_ineq (hf : IsSmoothStronglyConvex μ L f) (hxStar : xStar ∈ X)
     (hmin : IsMinOn f X xStar) (hso : IsMixedFidelityOracle ν X f (f xStar) so) {m : ℕ}
@@ -593,7 +593,7 @@ theorem biasedSge_general_eta_rate (hf : IsSmoothStronglyConvex μ L f) (hxStar 
     at h
   simpa only [sgeTrajX_def] using h
 
-/-- Theorem 1 (`\label{thm:sge}`, first inequality of `\eqref{eq:sge-rate}`): mini-batch biased SGE
+/-- Theorem 1 (first inequality of `Eq. (3.2)`): mini-batch biased SGE
 rate without assuming `gradient f xStar = 0`, for `sgeEtaMin ≤ η₀ ≤ sgeEtaSum`. -/
 theorem biasedSge_rate (hf : IsSmoothStronglyConvex μ L f) (hxStar : xStar ∈ X)
     (hmin : IsMinOn f X xStar) (hso : IsMixedFidelityOracle ν X f (f xStar) so) {m : ℕ}
@@ -644,7 +644,7 @@ theorem biasedSge_rate_random_init {Ω₀ : Type*} [MeasurableSpace Ω₀] {P₀
       linarith [biasedSge_rate hXne hXclosed hXconv hf hxStar hmin hso hm hη₀_lo hη₀_hi hx₀ hk]⟩)
     hY_meas hY_mem hY_lp
 
-/-- Theorem 1 (`\label{thm:sge}`, second inequality of `\eqref{eq:sge-rate}`): mini-batch biased
+/-- Theorem 1 (second inequality of `Eq. (3.2)`): mini-batch biased
 SGE rate under `gradient f xStar = 0`. -/
 theorem biasedSge_rate_of_grad_eq_zero (hf : IsSmoothStronglyConvex μ L f) (hxStar : xStar ∈ X)
     (hmin : IsMinOn f X xStar) (hgrad : gradient f xStar = 0)
@@ -741,12 +741,12 @@ private lemma sge_quad_drift_le {x₀ : EuclideanSpace ℝ (Fin 1)} (hx₀ : ‖
         rwa [← mul_assoc, one_div_mul_cancel (by linarith : (1 + τ) ≠ 0), one_mul] at hmul
       exact ⟨by dsimp only [xp]; rw [sgeXPrev_succ]; push_cast; linarith, hx_next, hz_next⟩
 
-/-- Genuine-carrier counterexample showing that Theorem 1 (`\label{thm:sge}`, `\eqref{eq:sge-rate}`)
+/-- Genuine-carrier counterexample showing that Theorem 1 (`Eq. (3.2)`)
 fails without an upper bound on `η₀`: on `X = Set.univ ⊆ ℝ¹` with `f x = (1 / 2) ‖x‖²` (`μ = L = 1`,
 `xStar = 0`, `gradient f 0 = 0`), the exact noiseless unbiased gradient oracle
 (`cL = σ_*² = B = 0`), `m = 1`, `‖x₀ - xStar‖ = 1`, `k = 13 ≥ 3`, and
 `η₀ = 10000 ≥ sgeEtaMin 1 1 0 1`, the expected suboptimality strictly exceeds the right-hand sides
-of `\eqref{eq:sge-rate}`. -/
+of `Eq. (3.2)`. -/
 theorem biasedSge_rate_false_for_large_eta :
     let X : Set (EuclideanSpace ℝ (Fin 1)) := Set.univ
     let f : EuclideanSpace ℝ (Fin 1) → ℝ := fun x ↦ (1 : ℝ) / 2 * ‖x - 0‖ ^ 2
@@ -801,7 +801,7 @@ theorem biasedSge_rate_false_for_large_eta :
 
 end LargeEtaCounterexample
 
-/-! ### 3. Distance Contraction (`\eqref{sge_contraction}`) and SGE Contraction Subroutine -/
+/-! ### 3. Distance Contraction (`Eq. (3.3)`) and SGE Contraction Subroutine -/
 
 section SgeContraction
 
@@ -903,7 +903,7 @@ theorem sgeSingle_contraction_affine (hf : IsSmoothStronglyConvex μ L f) (hxSta
       (2 / μ) * (192 * so.residualVarSq / (μ * ((k : ℝ) + 2))) +
       (2 / μ) * (216 * so.bias ^ 2 / μ) by ring]
 
-/-- Radius-parameterized distance contraction (`\eqref{sge_contraction}`) for mini-batch SGE with
+/-- Radius-parameterized distance contraction (`Eq. (3.3)`) for mini-batch SGE with
 `m = 1`: under `‖x₀ - xStar‖² ≤ R²` and `k ≥ T^{SGE}(R, so)`, expected squared distance contracts
 to `(1 / 4) * R² + 432 * so.bias² / μ²`. -/
 theorem biasedSge_contraction_of_radius (hf : IsSmoothStronglyConvex μ L f) (hxStar : xStar ∈ X)
@@ -930,7 +930,7 @@ theorem biasedSge_contraction_of_radius (hf : IsSmoothStronglyConvex μ L f) (hx
   refine ⟨by simpa only [sgeTrajX_def] using h.1, ?_⟩
   have h2 := h.2; simp only [← sgeTrajX_def] at h2; linarith
 
-/-- Theorem 1 (`\label{thm:sge}`, `\eqref{sge_contraction}`): distance contraction of mini-batch
+/-- Theorem 1 (`Eq. (3.3)`): distance contraction of mini-batch
 SGE with `m = 1` at `R = ‖x₀ - xStar‖` whenever `x₀ ≠ xStar`. -/
 theorem biasedSge_contraction (hf : IsSmoothStronglyConvex μ L f) (hxStar : xStar ∈ X)
     (hmin : IsMinOn f X xStar) (hgrad : gradient f xStar = 0)
@@ -1005,7 +1005,7 @@ theorem sgeSingleX_eq_of_eq_lt (X : Set (EuclideanSpace ℝ (Fin d))) (hXne : X.
       sgeSingleX X hXne hXclosed hXconv μ η₀ so x₀ k ω₂ := by
   rw [sgeSingleX_def, sgeSingleX_def]
   exact sgeX_congr_lt X hXne hXclosed hXconv μ sgeAlpha (sgeEta μ η₀) sgeTau x₀
-    fun t ht ↦ by ext x; rw [hω t ht]
+    fun t ht ↦ funext fun x ↦ congrArg (so.query x) (hω t ht)
 
 omit [MeasurableSpace Ξ] in
 /-- Operational oracle-query bound: `sgeContractSubroutine` inspects only the first
@@ -1021,9 +1021,9 @@ theorem sgeContractSubroutine_eq_of_eq_lt {ι : Type*} (X : Set (EuclideanSpace 
   exact sgeSingleX_eq_of_eq_lt X hXne hXclosed hXconv μ
     (sgeEtaMin μ L (so lam).stateModulus 1) (so lam) y hω
 
-/-- Section 3.2 instantiation of Definition 1 (`\label{def:contraction-routine}`):
+/-- Section 3.2 instantiation of Definition 1:
 `sgeContractSubroutine` is a valid distance-contraction subroutine with bias admissibility
-`sgeBiasAdm μ` (`\eqref{eq:sge-admissibility}`) and integer stage iteration complexity
+`sgeBiasAdm μ` (`Eq. (3.4)`) and integer stage iteration complexity
 `sgeIterCount` (`⌈T^{SGE}(R, λ)⌉₊`). -/
 theorem sgeContract_isDistanceContractionSubroutine {ι : Type*}
     (hf : IsSmoothStronglyConvex μ L f) (hxStar : xStar ∈ X) (hmin : IsMinOn f X xStar)
@@ -1070,7 +1070,7 @@ theorem sgeContract_isDistanceContractionSubroutine {ι : Type*}
           (sgeComplexity_le_sgeIterCount μ L (so lam).stateModulus (so lam).residualVarSq R)
         simp only [sgeContractSubroutine_def]; linarith [haff.1.trans haff.2])
 
-/-- Section 3.2 instantiation of Definition 1 (`\label{def:contraction-routine}`) paired with the
+/-- Section 3.2 instantiation of Definition 1 paired with the
 real-valued stage complexity upper bound `sgeComplexity + 1`, which strictly dominates
 `sgeIterCount` by `sgeIterCount_lt_add_one`. -/
 theorem sgeContract_isDistanceContractionSubroutine_complexity_add_one {ι : Type*}

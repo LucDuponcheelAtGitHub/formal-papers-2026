@@ -1,5 +1,7 @@
 # Formalization of `arXiv:2604.16122v1`: Adolf Hurwitz and the Fundamental Theorem of Galois Theory
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of Math Dicker, *"Adolf Hurwitz and the Fundamental Theorem of Galois Theorie: The Königsberg Lectures of 1890-1891"* (`arXiv:2604.16122v1`, `artikel1.tex`), reconstructing Adolf Hurwitz's 1 July 1909 diary proof of the fundamental theorem of Galois theory.
 
 All mathematical constructions, intermediate lemmas, Properties I–IV, Footnotes 1–4, the Galois group isomorphism $G \simeq \mathrm{Gal}(L/\mathfrak{R})$, the order-reversing Galois correspondence, and the concrete degree-4 quartic specialization (together with an explicit biquadratic witness over $\mathbb{Q}(\sqrt{2}, \sqrt{3})$) are proved in full under the standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`) with zero `sorry` and zero extra axioms. Sections 1 (`artikel1.tex:43-65`) and 3 (`artikel1.tex:483-504`) consist of historical commentary with no mathematical claims.

@@ -55,8 +55,8 @@ and Peter Reinhard Hansen) under standard Lean axioms.
 
 * `GFTfinitesample.tex` (`arXiv:2606.13864v1`):
   * Supporting multivariate CLT, delta-method, and Slutsky infrastructure for Section 2
-    (`\label{eq:LimitDistributions}`), Appendix A (`\label{eq:VC}`), Appendix B
-    (`\label{app:additional}`), and Section 5 (`\label{eq:Zstats}` and Wald tests).
+    (Eq. (1)), Appendix A (Eq. (6)), Appendix B
+    (lines 893–932), and Section 5 (Eq. (3) and Wald tests).
 
 ## Formalization notes
 

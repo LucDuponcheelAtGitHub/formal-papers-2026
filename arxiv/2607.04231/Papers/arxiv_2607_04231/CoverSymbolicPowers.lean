@@ -52,7 +52,7 @@ Corresponds to Section 2.2 (lines 222–233) of
 None.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2607_04231
 

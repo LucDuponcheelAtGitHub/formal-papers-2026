@@ -2,8 +2,8 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Huynh Viet Khanh, Vo Hoang Thanh, "Matrix
-   generators for the unit groups of $L_K(1,d)$", arXiv:2607.10351,
-   https://arxiv.org/abs/2607.10351. Original paper copyright (c) 2026 the author(s), licensed
+   generators for the unit groups of $L_K(1,d)$", arXiv:2607.10351v1,
+   https://arxiv.org/abs/2607.10351v1. Original paper copyright (c) 2026 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
    statements and proofs translated and formalized in Lean 4; no endorsement by the original
@@ -23,7 +23,7 @@ import Mathlib.Algebra.Field.ZMod
 
 This module formalizes the full unit group identifications and finite-generation criteria from
 Sections 3, 4, 5, and 7 of Huynh Viet Khanh and Vo Hoang Thanh, *Matrix generators for the unit
-groups of $L_K(1,d)$* (`arXiv:2607.10351`). The diagonal subalgebra
+groups of $L_K(1,d)$* (`arXiv:2607.10351v1`). The diagonal subalgebra
 $\mathcal{D} \simeq_K C_{\mathrm{lc}}(\{0,1\}^{\mathbb{N}}, K)$ is formalized in
 `Papers.arxiv_2607_10351.DiagonalSubalgebra`.
 
@@ -60,7 +60,7 @@ $\mathcal{D} \simeq_K C_{\mathrm{lc}}(\{0,1\}^{\mathbb{N}}, K)$ is formalized in
 
 * Section 3 (`freelandGL_eq_leavittGL`), Section 4 (`prop:Kone-binary`, `thm:all-units`,
   `cor:fixed-corner-generation`), Section 5 (`thm:finite-generation`), and Section 7
-  (`thm:d-ary-all-units`, `cor:d-ary-finite-generation`) of `arXiv:2607.10351`.
+  (`thm:d-ary-all-units`, `cor:d-ary-finite-generation`) of `arXiv:2607.10351v1`.
 
 ## Formalization Notes
 
@@ -80,7 +80,7 @@ namespace Papers.arxiv_2607_10351
 
 /-- The subset of units of $L_R(1, d)$ of the single-leaf-set form $u(C, U, C)$ for an ordered
 $d$-ary leaf set $C$ and $U \in \mathrm{GL}_n(R)$ (Freeland's copies of $\mathrm{GL}_n(R)$,
-Section 3 of `arXiv:2607.10351`). -/
+Section 3 of `arXiv:2607.10351v1`). -/
 noncomputable def freelandSet (R : Type*) [CommRing R] (d : ℕ) [NeZero d] :
     Set (leavittAlgebra R d)ˣ :=
   {u | ∃ (n : ℕ) (C : OrderedLeafSet d n) (U : GL (Fin n) R), leafMatrixUnit R C U C = u}
@@ -376,7 +376,7 @@ theorem leavittGL_eq_top (K : Type u) [Field K] {d : ℕ} [NeZero d] (hd : 2 ≤
   eq_top_iff.mpr ((freelandGL_eq_top K hd) ▸ freelandGL_le_leavittGL K d)
 
 /-- Freeland's single-leaf-set subgroup coincides with $\mathrm{LGL}_d(K)$ for every field $K$ and
-every $d \ge 2$ (Section 3 of `arXiv:2607.10351`). -/
+every $d \ge 2$ (Section 3 of `arXiv:2607.10351v1`). -/
 theorem freelandGL_eq_leavittGL (K : Type u) [Field K] {d : ℕ} [NeZero d] (hd : 2 ≤ d) :
     freelandGL K d = leavittGL K d := by
   rw [freelandGL_eq_top K hd, leavittGL_eq_top K hd]

@@ -1,5 +1,7 @@
 # Budgeted Dynamic Trace Structures for Token-Efficient Sequential Computation
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 This directory contains a Lean 4 formalization of every mathematical definition, algorithm, lemma, proposition, theorem, complexity lower bound, appendix proof, and operational example in *Budgeted Dynamic Trace Structures for Token-Efficient Sequential Computation* (`arXiv:2605.22879`) by Faruk Alpay and Levent Sarioglu, proved unconditionally under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`).
 
 ## Source & Attribution
@@ -7,7 +9,7 @@ This directory contains a Lean 4 formalization of every mathematical definition,
 - **Title**: *Budgeted Dynamic Trace Structures for Token-Efficient Sequential Computation*
 - **Author(s)**: Faruk Alpay, Levent Sarioglu
 - **Copyright**: Copyright © 2026 Faruk Alpay, Levent Sarioglu (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2605.22879 (`arXiv:2605.22879`)
+- **Source**: https://arxiv.org/abs/2605.22879 (`arXiv:2605.22879v1`)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` are an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.

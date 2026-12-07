@@ -1,5 +1,7 @@
 # Anomalous Partial Quotients in the Continued Fraction of $\sqrt{\zeta(3) - S_N}$ (`arXiv:2607.04077v1`)
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of David Victor Feldman's paper *Anomalous Partial Quotients in the Continued Fraction of $\sqrt{\zeta(3) - S_N}$* (`arXiv:2607.04077v1`, 2026-07-05), verified under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`) and zero external megatheorems.
 
 ## Formalization Notes

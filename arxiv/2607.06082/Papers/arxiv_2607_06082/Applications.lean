@@ -10,14 +10,17 @@ See README.md. -/
 
 public import Mathlib.Analysis.Asymptotics.Defs
 public import Mathlib.Combinatorics.SimpleGraph.Hasse
+public import Papers.arxiv_2607_06082.Colorings
 public import Papers.arxiv_2607_06082.UpperBound
+
+import Papers.arxiv_2607_06082.ExtremalBounds
 
 /-!
 # Applications to Star and Acyclic Coloring of Hypergraphs
 
 Formalization of Section 2 of Özkahya and Sarıyerli,
 *"Star Coloring of Hypergraphs"* (`arXiv:2607.06082v1`), deriving four upper bounds from
-`\label{thm:general_uppbnd}`:
+Theorem 1 (`submission_arxiv2026.tex:103-108`):
 
 1. **Graph star coloring ($r = 2$)**: `IsStarColoring H c ↔ IsFamilyColoring H {pathGraphFour} c`,
    giving $\chi_s^2(d) \le \mathrm{generalUpperBound}\;2\;3\;4\;d$ ($d \ge 1$) and $O(d^{3/2})$.
@@ -54,22 +57,21 @@ Formalization of Section 2 of Özkahya and Sarıyerli,
 
 ## Source correspondence
 
-- `\label{sec:appstar}` (`submission_arxiv2026.tex`, Sec. 2,
-  lines 125–130): `pathGraphFour`, `maxStarChromaticNumber_two_isBigO`, `linearNonStarFamily`,
-  `starChromaticNumber_le_of_isLinear`, `starChromaticNumber_le_ceil_of_isLinear`.
-- `\label{thm:upperbnd_star}` (`submission_arxiv2026.tex`, Sec. 2,
-  lines 139–141): `nonSunflowerThreeFamily`, `maxStarChromaticNumber_le`.
-- `\label{thm:upperbnd_acyclic}` (`submission_arxiv2026.tex`, Sec. 2,
-  lines 146–148): `cycleTripleFamily`, `maxAcyclicChromaticNumber_le_generalUpperBound`,
-  `maxAcyclicChromaticNumber_le`.
+- Section 2 (`submission_arxiv2026.tex:125-130`): `pathGraphFour`,
+  `maxStarChromaticNumber_two_isBigO`, `linearNonStarFamily`, `starChromaticNumber_le_of_isLinear`,
+  `starChromaticNumber_le_ceil_of_isLinear`.
+- Corollary 3 (`submission_arxiv2026.tex:139-141`): `nonSunflowerThreeFamily`,
+  `maxStarChromaticNumber_le`.
+- Corollary 4 (`submission_arxiv2026.tex:146-148`): `cycleTripleFamily`,
+  `maxAcyclicChromaticNumber_le_generalUpperBound`, `maxAcyclicChromaticNumber_le`.
 
 ## Formalization Notes
 
-- TeX line 127: plugging $m = 3, a = 3r - 3$ into `\label{thm:general_uppbnd}` gives $2^{9r - 11}$,
-  not $2^{3r - 8}$.
-- Lines 127, 140, 147 require $d \ge 1$ (`generalUpperBound r m a 0 = 0 < 1`); line 147 omits the
-  $(a - 2)$-th root/ceiling on $2^{3a - 2} 3^3$ and bounds $a - 2 = \lceil 3r / 2 \rceil - 2$ below
-  by $(3r - 4) / 2$ (valid for $r \ge 3, d \ge 1$).
+- `submission_arxiv2026.tex:127`: plugging $m = 3, a = 3r - 3$ into Theorem 1
+  (`submission_arxiv2026.tex:103-108`) gives $2^{9r - 11}$, not $2^{3r - 8}$.
+- `submission_arxiv2026.tex:127, 140, 147` require $d \ge 1$ (`generalUpperBound r m a 0 = 0 < 1`);
+  `submission_arxiv2026.tex:147` omits the $(a - 2)$-th root/ceiling on $2^{3a - 2} 3^3$ and bounds
+  $a - 2 = \lceil 3r / 2 \rceil - 2$ below by $(3r - 4) / 2$ (valid for $r \ge 3, d \ge 1$).
 -/
 
 public section
@@ -140,16 +142,17 @@ private lemma iso_isSunflower {V U : Type*} {G : Hypergraph V} {H : Hypergraph U
     (φ : G.Iso H) (hG : IsSunflower G) : IsSunflower H := by
   obtain ⟨hsize, hfin, _, C, ⟨x, hxC⟩, hsun⟩ := isSunflower_iff.mp hG; have hCG : C ⊆ V(G) := by
     obtain ⟨e₁, he₁, e₂, he₂, hne⟩ := (Set.one_lt_ncard hfin).mp (by rw [← size_def]; omega)
-    rw [← (Set.isSunflowerWithCore_iff.mp hsun) he₁ he₂ hne]
+    rw [← (PaperLib.Sunflower.isSunflowerWithCore_iff.mp hsun) he₁ he₂ hne]
     exact Set.inter_subset_left.trans (G.subset_vertexSet_of_mem_edgeSet he₁)
   obtain ⟨-, -, hVH, -⟩ := isStar_iff.mp (iso_isStar φ (IsSunflower.isStar hG))
   refine isSunflower_iff.mpr ⟨φ.size_eq ▸ hsize, φ.map_edgeSet ▸ hfin.image _, hVH,
     mapSet φ.toEquiv C, ⟨(φ.toEquiv ⟨x, hCG hxC⟩).1,
-      (val_mem_mapSet_iff φ.toEquiv ⟨x, hCG hxC⟩).mpr hxC⟩, Set.isSunflowerWithCore_iff.mpr ?_⟩
+      (val_mem_mapSet_iff φ.toEquiv ⟨x, hCG hxC⟩).mpr hxC⟩,
+    PaperLib.Sunflower.isSunflowerWithCore_iff.mpr ?_⟩
   rintro f₁ hf₁ f₂ hf₂ hne; rw [← φ.map_edgeSet] at hf₁ hf₂
   obtain ⟨e₁, he₁, rfl⟩ := hf₁; obtain ⟨e₂, he₂, rfl⟩ := hf₂
-  rw [← mapSet_inter_eq,
-    (Set.isSunflowerWithCore_iff.mp hsun) he₁ he₂ fun h ↦ hne (congrArg (mapSet φ.toEquiv) h)]
+  rw [← mapSet_inter_eq, (PaperLib.Sunflower.isSunflowerWithCore_iff.mp hsun)
+    he₁ he₂ fun h ↦ hne (congrArg (mapSet φ.toEquiv) h)]
 private lemma iso_isLinear {V U : Type*} {G : Hypergraph V} {H : Hypergraph U}
     (φ : G.Iso H) (hG : G.IsLinear) : H.IsLinear := by
   rw [isLinear_def]; rintro f₁ hf₁ f₂ hf₂ hne; rw [← φ.map_edgeSet] at hf₁ hf₂
@@ -649,15 +652,16 @@ private lemma exists_three_edge_nonSunflower_of_not_isStar {V : Type*} {H' : Hyp
       fun h ↦ h02 (Subtype.ext h), fun h ↦ h12 (Subtype.ext h),
       (lineGraph_adj.mp hadj01).2, (lineGraph_adj.mp hadj12).2, fun hsun ↦ ?_⟩
     obtain ⟨-, -, -, C, ⟨z, hzC⟩, hcore⟩ := isSunflower_iff.mp hsun
-    have hz : z ∈ e₂.1 ∩ a := ((Set.isSunflowerWithCore_iff.mp hcore)
+    have hz : z ∈ e₂.1 ∩ a := ((PaperLib.Sunflower.isSunflowerWithCore_iff.mp hcore)
       (Or.inr (Or.inr rfl)) (Or.inl rfl) fun h ↦ h02 (Subtype.ext h.symm)) ▸ hzC
     exact hn02 (lineGraph_adj.mpr ⟨h02, ⟨z, hz.2, hz.1⟩⟩)
   · push Not at hdisj; have hall : ∀ x ∈ E(H'), ∀ y ∈ E(H'), (x ∩ y).Nonempty :=
       fun x hx y hy ↦ Set.not_disjoint_iff_nonempty_inter.mp (hdisj x hx y hy)
     obtain ⟨e₁, he₁, e₂, he₂, hne₁₂⟩ := (Set.one_lt_ncard hEfin).mp (by rw [← size_def]; omega)
-    let C := e₁ ∩ e₂; have hnot_core : ¬ Set.IsSunflowerWithCore C E(H') := fun hsun ↦ hnot
+    let C := e₁ ∩ e₂
+    have hnot_core : ¬ PaperLib.Sunflower.IsSunflowerWithCore C E(H') := fun hsun ↦ hnot
       (IsSunflower.isStar (isSunflower_iff.mpr ⟨hsize, hEfin, hVeq, C, hall e₁ he₁ e₂ he₂, hsun⟩))
-    rw [Set.isSunflowerWithCore_iff] at hnot_core; push Not at hnot_core
+    rw [PaperLib.Sunflower.isSunflowerWithCore_iff] at hnot_core; push Not at hnot_core
     obtain ⟨a, ha, b, hb, hab, hCab⟩ := hnot_core; dsimp [C] at hCab
     have htri : ∀ {X Y Z : Set V}, X ∈ E(H') → Y ∈ E(H') → Z ∈ E(H') →
         X ≠ Y → X ≠ Z → Y ≠ Z → X ∩ Y ≠ Y ∩ Z →
@@ -666,8 +670,8 @@ private lemma exists_three_edge_nonSunflower_of_not_isStar {V : Type*} {H' : Hyp
       fun {X Y Z} hX hY hZ hXY hXZ hYZ hneq ↦ ⟨X, hX, Y, hY, Z, hZ, hXY, hXZ, hYZ, hall X hX Y hY,
         hall Y hY Z hZ, fun hsun ↦ by
           obtain ⟨-, -, -, C', -, hcore⟩ := isSunflower_iff.mp hsun
-          exact hneq (((Set.isSunflowerWithCore_iff.mp hcore) (Or.inl rfl)
-            (Or.inr (Or.inl rfl)) hXY).trans ((Set.isSunflowerWithCore_iff.mp hcore)
+          exact hneq (((PaperLib.Sunflower.isSunflowerWithCore_iff.mp hcore) (Or.inl rfl)
+            (Or.inr (Or.inl rfl)) hXY).trans ((PaperLib.Sunflower.isSunflowerWithCore_iff.mp hcore)
             (Or.inr (Or.inl rfl)) (Or.inr (Or.inr rfl)) hYZ).symm)⟩
     have hstep : ∀ {u v : Set V}, u ∈ E(H') → v ∈ E(H') → u ≠ v → u ≠ e₁ → u ≠ e₂ →
         u ∩ v ≠ e₁ ∩ e₂ → _ := fun {u v} hu hv huv hu1 hu2 huv_cap ↦

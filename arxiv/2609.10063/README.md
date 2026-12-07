@@ -1,10 +1,12 @@
 # Asymptotic Bounds for Irredundant Covers of Square Grids by `2 × 2` Cards
 
-Lean 4 formalization of `arXiv:2609.10063v1`, proved under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`) with no external axiomatized theorems or conditional hypotheses.
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
+Lean 4 formalization of `arXiv:2609.10063v2`, proved under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`) with no external axiomatized theorems or conditional hypotheses.
 
 ## Formalization Notes
 
-**Paper**: Aksel Eruysal, S. Kaan Gürbüzer, *"Asymptotic Bounds for Irredundant Covers of Square Grids by `2 × 2` Cards"*, `arXiv:2609.10063v1`.
+**Paper**: Aksel Eruysal, S. Kaan Gürbüzer, *"Asymptotic Bounds for Irredundant Covers of Square Grids by `2 × 2` Cards"*, `arXiv:2609.10063v2`.
 
 None.
 
@@ -13,7 +15,7 @@ None.
 - **Title**: *Asymptotic Bounds for Irredundant Covers of Square Grids by 2 x 2 Cards*
 - **Author(s)**: Aksel Eruysal, S. Kaan Gürbüzer
 - **Copyright**: Copyright © 2026 Aksel Eruysal, S. Kaan Gürbüzer (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2609.10063 (`arXiv:2609.10063v1`); arXiv math.CO (2026)
+- **Source**: https://arxiv.org/abs/2609.10063 (`arXiv:2609.10063v2`); arXiv math.CO (2026)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` is an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
@@ -22,7 +24,7 @@ None.
 
 For $m \ge 2$, let $G_m = \{1, \dots, m\}^2$ be the $m \times m$ square grid and let $\mathcal{C}_m$ be the family of $(m - 1)^2$ axis-aligned $2 \times 2$ cards lying inside $G_m$. A nonempty subfamily $U \subseteq \mathcal{C}_m$ is an *irredundant cover* of $G_m$ if every square of $G_m$ belongs to at least one card in $U$ and every card $C \in U$ contains at least one *private square* covered by $C$ and by no other card of $U$. Let $F(m)$ denote the maximum cardinality of an irredundant cover of $G_m$.
 
-This formalization establishes all definitions, constructions, intermediate lemmas, theorems, corollaries, and asymptotic bounds of `arXiv:2609.10063v1` inside `namespace Papers.arxiv_2609_10063`:
+This formalization establishes all definitions, constructions, intermediate lemmas, theorems, corollaries, and asymptotic bounds of `arXiv:2609.10063v2` inside `namespace Papers.arxiv_2609_10063`:
 
 1. **Preliminaries and Dual Board Hypergraph** (`Defs.lean`, `DualHypergraph.lean`):
    - Grid squares, $2 \times 2$ cards, boundary/interior partitions, covering multiplicities, private squares, irredundant covers, $F(m)$, surpluses, defect $D_U$, and $3 \times 3$ footprints.

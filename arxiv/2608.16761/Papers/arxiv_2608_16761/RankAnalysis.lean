@@ -21,8 +21,8 @@ This module formalizes Section II (part 2, `main.tex:239-468`) of
 *Non-Binary Quasi-Cyclic LDPC Codes with Entanglement Assistance* (`arXiv:2608.16761v1`) by
 Pavan Kumar and Shayan Srinivasa Garani:
 
-1. **Model matrix class $C_M$ (`\label{model_matrix}`, `main.tex:241-294`) and block matrix class
-   $\mathcal{C}_A$ (`\label{A}`, `main.tex:294-315`)**:
+1. **Model matrix class $C_M$ (`main.tex:241-294`) and block matrix class
+   $\mathcal{C}_A$ (`main.tex:294-315`)**:
    - `IsModelMatrixCM`, `classCM`: the class $C_M$ of $r \times r$ model matrices $M = [b_{i,j}]$
      over $\mathbb{F}_r$ (for an odd prime $r$), where $b_{i,j} = k_i x_j$ for bijections
      $k, x : \mathbb{F}_r \simeq \mathbb{F}_r$ with $k_0 = 0, k_1 = 1, x_0 = 0$.
@@ -31,16 +31,17 @@ Pavan Kumar and Shayan Srinivasa Garani:
    - `canonicalModelMatrixH`, `canonicalBlockMatrixH`: the canonical multiplication model matrix
      $M_{\mathbf{H}}(i,j) = ij \bmod r$ and block matrix $\mathbf{H} = [D^{(\mathrm{mod}(ij,r))}]$.
    - `no_fourCycle_blockRowSubmatrix`, `four_lt_egirth_blockRowSubmatrix`,
-     `four_lt_girth_blockRowSubmatrix`: every submatrix of $\mathbf{A}_M \in \mathcal{C}_A$ with
-     distinct block-rows is $4$-cycle-free in `Matrix.tannerGraph` and has Tanner graph girth $> 4$
-     (`main.tex:312-313`).
-2. **Lemma 1 (`\label{lemma1}`, `main.tex:323-349`) and Remark 1 (`\label{re1}`,
-   `main.tex:350-352`)**:
+     `four_lt_girth_blockRowSubmatrix`, `isAcyclic_blockRowSubmatrix_of_subsingleton`: every
+     submatrix of $\mathbf{A}_M \in \mathcal{C}_A$ with distinct block-rows is $4$-cycle-free in
+     `Matrix.tannerGraph` and has extended girth $> 4$ (`main.tex:312-313`; when at least two
+     block-rows are selected its `SimpleGraph.girth` exceeds $4$, whereas with $\le 1$ block-row
+     the Tanner graph is acyclic).
+2. **Lemma 1 (`main.tex:323-349`) and Remark 1 (`main.tex:350-352`)**:
    - `lemma1_dotProduct_row_canonicalBlockMatrixH` and `remark1_dotProduct_row_blockMatrixAM`:
      Euclidean inner products $\langle R_i^{(k)}, R_j^{(l)} \rangle$ between rows of $\mathbf{H}$
      and of any $\mathbf{A}_M \in \mathcal{C}_A$.
-3. **Theorem 2 (`\label{theorem1}`, `main.tex:353-433`), Corollary 2 (`\label{cor1}`,
-   `main.tex:443-450`), and Remark 2 (`\label{remark.2}`, `main.tex:451-468`)**:
+3. **Theorem 2 (`main.tex:353-433`), Corollary 2 (`main.tex:443-450`), and Remark 2
+   (`main.tex:451-468`)**:
    - `theorem1_rank_submatrix_canonicalBlockMatrixH` and `corollary1_rank_submatrix_blockMatrixAM`:
      any submatrix of $\mathbf{H}$ or $\mathbf{A}_M \in \mathcal{C}_A$ consisting of $k$
      ($1 \le k \le r$) distinct block-rows has rank $r + (k - 1)(r - 1)$ over $\mathbb{F}_q$
@@ -400,6 +401,112 @@ theorem four_lt_girth_blockMatrixAM [Fact (Nat.Prime r)] (hr : 3 ≤ r) [Zero F]
   have : Nontrivial (ZMod r) := ZMod.nontrivial_iff.mpr (by omega)
   exact four_lt_girth_blockRowSubmatrix hr ha hM Function.injective_id
 
+/-- When at most one block-row is selected (`[Subsingleton ι]`, in particular $\ell = 1$), each
+variable node `(m, v')` in `(blockRowSubmatrix a M f).tannerGraph` has at most one neighbor, so
+the Tanner graph is acyclic. -/
+theorem isAcyclic_blockRowSubmatrix_of_subsingleton [Zero F] {ι : Type*} [Subsingleton ι]
+    (a : ZMod r → F) (M : Matrix (ZMod r) (ZMod r) (ZMod r)) (f : ι → ZMod r) :
+    (blockRowSubmatrix a M f).tannerGraph.IsAcyclic := by
+  let G := (blockRowSubmatrix a M f).tannerGraph
+  have hadj_inl_unique :
+      ∀ {x : ZMod r × ZMod r} {y₁ y₂ : (ZMod r × ZMod r) ⊕ (ι × ZMod r)},
+        G.Adj (.inl x) y₁ → G.Adj (.inl x) y₂ → y₁ = y₂ := by
+    intro ⟨m, v'⟩ y₁ y₂ h₁ h₂
+    rcases y₁ with ⟨_, _⟩ | ⟨s₁, i₁⟩
+    · exact False.elim ((Matrix.tannerGraph_adj_inl_inl _ _ _).mp h₁)
+    rcases y₂ with ⟨_, _⟩ | ⟨s₂, i₂⟩
+    · exact False.elim ((Matrix.tannerGraph_adj_inl_inl _ _ _).mp h₂)
+    have hs : s₁ = s₂ := Subsingleton.elim s₁ s₂
+    subst hs
+    rw [Matrix.tannerGraph_adj_inl_inr] at h₁ h₂
+    simp only [blockRowSubmatrix_apply, blockMatrixAM_apply] at h₁ h₂
+    have hv₁ : v' = i₁ + M (f s₁) m := by
+      by_contra hne
+      simp [hne] at h₁
+    have hv₂ : v' = i₂ + M (f s₁) m := by
+      by_contra hne
+      simp [hne] at h₂
+    have hi : i₁ = i₂ := by
+      calc
+        i₁ = v' - M (f s₁) m := by rw [hv₁]; ring
+        _ = i₂ := by rw [hv₂]; ring
+    subst hi
+    rfl
+  intro v w hw
+  have hlen3 : 3 ≤ w.length := hw.three_le_length
+  have hsupp_len : w.support.length = w.length + 1 := Walk.length_support w
+  have hchain := List.isChain_iff_getElem.mp w.isChain_adj_support
+  have hnodup := hw.support_nodup
+  have htail_len : w.support.tail.length = w.length := by
+    rw [List.length_tail, hsupp_len]
+    omega
+  cases hv : v with
+  | inl x =>
+    have hadj1 : G.Adj (.inl x) (w.support[1]'(by omega)) := by
+      simpa [hv] using hchain 0 (by omega)
+    have hadj2 : G.Adj (.inl x) (w.support[w.length - 1]'(by omega)) := by
+      have hlast_adj := hchain (w.length - 1) (by omega)
+      have hsub : w.length - 1 + 1 = w.length := by omega
+      have hlast_vert : w.support[w.length - 1 + 1]'(by omega) = .inl x := by
+        simp [hsub, hv]
+      rw [hlast_vert] at hlast_adj
+      exact hlast_adj.symm
+    have heq := hadj_inl_unique hadj1 hadj2
+    have hidx1 : w.support[1]'(by omega) = w.support.tail[0]'(by omega) := by
+      rw [List.getElem_tail]
+    have hidx2 :
+        w.support[w.length - 1]'(by omega) = w.support.tail[w.length - 2]'(by omega) := by
+      rw [List.getElem_tail]
+      have hsub2 : w.length - 2 + 1 = w.length - 1 := by omega
+      simp [hsub2]
+    rw [hidx1, hidx2] at heq
+    have hinj :=
+      (List.nodup_iff_injective_getElem.mp hnodup)
+        (a₁ := ⟨0, by omega⟩) (a₂ := ⟨w.length - 2, by omega⟩) heq
+    have hval := congrArg Fin.val hinj
+    dsimp only at hval
+    omega
+  | inr y =>
+    have hadj0 : G.Adj (.inr y) (w.support[1]'(by omega)) := by
+      simpa [hv] using hchain 0 (by omega)
+    rcases h1 : w.support[1]'(by omega) with x | y'
+    · have hadj_v : G.Adj (.inl x) (w.support[0]'(by omega)) := by
+        rw [Walk.support_getElem_zero, hv, ← h1]
+        exact hadj0.symm
+      have hadj_2 : G.Adj (.inl x) (w.support[2]'(by omega)) := by
+        rw [← h1]
+        exact hchain 1 (by omega)
+      have heq := hadj_inl_unique hadj_v hadj_2
+      have hidx_end : w.support[0]'(by omega) = w.support.tail[w.length - 1]'(by omega) := by
+        rw [List.getElem_tail, Walk.support_getElem_zero]
+        have hsub : w.length - 1 + 1 = w.length := by omega
+        simp [hsub]
+      have hidx2 : w.support[2]'(by omega) = w.support.tail[1]'(by omega) := by
+        rw [List.getElem_tail]
+      rw [hidx_end, hidx2] at heq
+      have hinj :=
+        (List.nodup_iff_injective_getElem.mp hnodup)
+          (a₁ := ⟨w.length - 1, by omega⟩) (a₂ := ⟨1, by omega⟩) heq
+      have hval := congrArg Fin.val hinj
+      dsimp only at hval
+      omega
+    · rw [h1] at hadj0
+      exact False.elim ((Matrix.tannerGraph_adj_inr_inr _ _ _).mp hadj0)
+
+/-- When at most one block-row is selected (`[Subsingleton ι]`, in particular $\ell = 1$), the
+extended girth of `(blockRowSubmatrix a M f).tannerGraph` is `⊤`. -/
+theorem egirth_blockRowSubmatrix_eq_top_of_subsingleton [Zero F] {ι : Type*} [Subsingleton ι]
+    (a : ZMod r → F) (M : Matrix (ZMod r) (ZMod r) (ZMod r)) (f : ι → ZMod r) :
+    (blockRowSubmatrix a M f).tannerGraph.egirth = ⊤ :=
+  (isAcyclic_blockRowSubmatrix_of_subsingleton a M f).egirth_eq_top
+
+/-- When at most one block-row is selected (`[Subsingleton ι]`, in particular $\ell = 1$), Mathlib's
+`ℕ`-valued `SimpleGraph.girth` totalizes `egirth = ⊤` to `0`. -/
+theorem girth_blockRowSubmatrix_eq_zero_of_subsingleton [Zero F] {ι : Type*} [Subsingleton ι]
+    (a : ZMod r → F) (M : Matrix (ZMod r) (ZMod r) (ZMod r)) (f : ι → ZMod r) :
+    (blockRowSubmatrix a M f).tannerGraph.girth = 0 :=
+  (isAcyclic_blockRowSubmatrix_of_subsingleton a M f).girth_eq_zero
+
 end ModelAndBlockClasses
 
 /-! ### 2. Lemma 1 and Remark 1: Row Inner Products -/
@@ -408,8 +515,8 @@ section RowInnerProducts
 
 variable {r : ℕ} {F : Type*}
 
-/-- **Remark 1** (`\label{re1}`, `main.tex:350-352`) generalizing **Lemma 1** (`\label{lemma1}`,
-`main.tex:323-331`) to every block matrix $\mathbf{A}_M \in \mathcal{C}_A$:
+/-- **Remark 1** (`main.tex:350-352`) generalizing **Lemma 1** (`main.tex:323-331`) to every block
+matrix $\mathbf{A}_M \in \mathcal{C}_A$:
 For $0 \le i, j, k, l \le r - 1$, let $R_i^{(k)}$ denote the $i$-th row in the $k$-th block-row of
 $\mathbf{A}_M$. Under the Euclidean inner product $\langle v, u \rangle = \sum v_m u_m$,
 $$\langle R_i^{(k)}, R_j^{(l)} \rangle = \begin{cases}
@@ -478,7 +585,7 @@ theorem remark1_dotProduct_row_blockMatrixAM [Fact (Nat.Prime r)] [Field F]
     · intro h
       exact False.elim (h (Finset.mem_univ _))
 
-/-- **Lemma 1** (`\label{lemma1}`, `main.tex:323-331`):
+/-- **Lemma 1** (`main.tex:323-331`):
 For $0 \le i, j, k, l \le r - 1$, let $R_i^{(k)}$ represent the $i$-th row in the $k$-th block-row
 of $\mathbf{H}$. Then
 $$\langle R_i^{(k)}, R_j^{(l)} \rangle = \begin{cases}
@@ -506,6 +613,11 @@ $\mathbf{A}_M$ (`main.tex:360`): keep all $r$ rows in the first block-row ($s = 
 last row ($i = -1 \in \mathbb{Z}_r$) from each subsequent block-row ($s \ge 1$). -/
 def IsBasisRowIdx (p : Fin k × ZMod r) : Prop :=
   p.1.val = 0 ∨ p.2 ≠ (-1 : ZMod r)
+
+/-- Definitional unfolding of `IsBasisRowIdx`. -/
+theorem isBasisRowIdx_iff (p : Fin k × ZMod r) :
+    IsBasisRowIdx p ↔ p.1.val = 0 ∨ p.2 ≠ (-1 : ZMod r) :=
+  Iff.rfl
 
 /-- Decidable instance for `IsBasisRowIdx`. -/
 instance instDecidablePredIsBasisRowIdx :
@@ -750,7 +862,7 @@ theorem linearIndependent_isBasisRowIdx_row [Fact (Nat.Prime r)] [Field F]
   have hα0 : α p.1.1 p.1.2 = 0 := (mul_eq_zero.mp hβ0).resolve_right (ha p.1.2)
   simpa [α, p.2] using hα0
 
-/-- **Corollary 2** (`\label{cor1}`, `main.tex:443-450`):
+/-- **Corollary 2** (`main.tex:443-450`):
 Let $B = \mathrm{blockRowSubmatrix}\ a\ M\ f$ be any submatrix of $\mathbf{A}_M \in \mathcal{C}_A$
 consisting of $k$ ($1 \le k \le r$) distinct block-rows. When $\mathrm{char}(\mathbb{F}_q) \nmid r$,
 $$\mathrm{rank}_{\mathbb{F}_q}(B) = r + (k - 1)(r - 1).$$ -/
@@ -764,7 +876,7 @@ theorem corollary1_rank_submatrix_blockMatrixAM [Fact (Nat.Prime r)] [Field F]
     finrank_span_eq_card (linearIndependent_isBasisRowIdx_row hk hrF ha hM hf),
     card_isBasisRowIdx hk]
 
-/-- **Theorem 2** (`\label{theorem1}`, `main.tex:353-355`):
+/-- **Theorem 2** (`main.tex:353-355`):
 Let $H = \mathrm{blockRowSubmatrix}\ a\ (\mathrm{canonicalModelMatrixH}\ r)\ f$ be a submatrix of
 $\mathbf{H}$ consisting of $k$ ($1 \le k \le r$) distinct block-rows. When
 $\mathrm{char}(\mathbb{F}_q) \nmid r$,
@@ -812,10 +924,10 @@ theorem finrank_checkedBy_blockRowSubmatrix [Fact (Nat.Prime r)] [Field F]
     ring
   omega
 
-/-- **Remark 2** (`\label{remark.2}`, `main.tex:451-468`):
+/-- **Remark 2** (`main.tex:451-468`):
 The explicit $9 \times 9$ block-circulant matrix over $\mathbb{F}_{11}$ (`ZMod 11`) with arbitrary
 nonzero circulant entries exhibited in Remark 2. -/
-def remark2Matrix : Matrix (Fin 9) (Fin 9) (ZMod 11) :=
+@[expose] def remark2Matrix : Matrix (Fin 9) (Fin 9) (ZMod 11) :=
   !![4, 0, 0, 1, 0, 0, 2, 0, 0;
      0, 5, 0, 0, 5, 0, 0, 4, 0;
      0, 0, 6, 0, 0, 1, 0, 0, 5;
@@ -845,7 +957,7 @@ private theorem remark2MatrixInv_mul :
     remark2MatrixInv * remark2Matrix = 1 := by
   decide
 
-/-- The $9 \times 9$ matrix in Remark 2 (`\label{remark.2}`, `main.tex:453-465`) has nonzero
+/-- The $9 \times 9$ matrix in Remark 2 (`main.tex:453-465`) has nonzero
 determinant over $\mathbb{F}_{11}$. -/
 theorem remark2Matrix_det_ne_zero : remark2Matrix.det ≠ 0 := by
   have : Fact (Nat.Prime 11) := ⟨by decide⟩
@@ -856,7 +968,7 @@ theorem remark2Matrix_det_ne_zero : remark2Matrix.det ≠ 0 := by
   exact zero_ne_one h1
 
 /-- Unlike $\mathbf{A}_M$ for $r = 3$ (which has rank $3 + 2 \cdot 2 = 7 < 9$), the $9 \times 9$
-matrix in Remark 2 (`\label{remark.2}`, `main.tex:452-466`) attains full rank $9$ over
+matrix in Remark 2 (`main.tex:452-466`) attains full rank $9$ over
 $\mathbb{F}_{11}$. -/
 theorem remark2Matrix_rank_eq_nine : remark2Matrix.rank = 9 := by
   have : Fact (Nat.Prime 11) := ⟨by decide⟩

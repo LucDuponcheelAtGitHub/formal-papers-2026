@@ -1,5 +1,7 @@
 # Diagonal Recovery from Noisy Fourier--Hermite Coefficients (`arXiv:2610.15610`)
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Complete, `sorry`-free Lean 4 formalization of S. G. Solodky and Y. A. Volynets, *"Diagonal recovery from noisy Fourier--Hermite coefficients: exact orders of the error"* (`arXiv:2610.15610v1`, compiled source `HerMin_20261011_en.tex`, dated `2026-10-11`), proved unconditionally under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`) with zero custom axioms.
 
 ## Formalization Notes

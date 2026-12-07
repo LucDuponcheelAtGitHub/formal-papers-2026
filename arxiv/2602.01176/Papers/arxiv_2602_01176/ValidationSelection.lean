@@ -4,7 +4,7 @@ module
    Adapted (AI-generated Lean 4 formalization) from: Olaf Yunus Laitinen Imanov, Rana Irem
    Turhan, Isgandar Jafarli, "When Does Cheap Physics Help? Gated Multi-Fidelity
    Physics-Informed Networks with Provable Sample Savings and Conformal Guarantees",
-   arXiv:2602.01176 (v1), https://arxiv.org/abs/2602.01176. Original paper copyright (c) 2026
+   arXiv:2602.01176 (v4), https://arxiv.org/abs/2602.01176. Original paper copyright (c) 2026
    the author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/),
    provided without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
    Modifications: mathematical statements and proofs translated and formalized in Lean 4; no

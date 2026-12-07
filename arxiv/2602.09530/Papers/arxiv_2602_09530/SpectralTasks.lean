@@ -28,7 +28,7 @@ import TauCeti.Analysis.Matrix.Eigenvalues.OperatorNorm
 
 This module formalizes the downstream numerical linear algebra task metrics, spectral diagonal
 reductions, metric scale-invariance (Sections 3.1 and 4.3), and classical iterative baselines for
-`arXiv:2602.09530v1` (Sections 5.1 and 5.4, and Appendices A.2, C.2, and E).
+`arXiv:2602.09530v2` (Sections 5.1 and 5.4, and Appendices A.2, C.2, and E).
 
 ## Main declarations
 

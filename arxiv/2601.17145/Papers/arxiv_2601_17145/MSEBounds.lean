@@ -34,7 +34,7 @@ Difference-in-Means bounds (Theorem 13, Corollary 14) of `arXiv:2601.17145v3`.
   `README.md#formalization-notes`.
 -/
 
-@[expose] public section
+public section
 
 noncomputable section
 

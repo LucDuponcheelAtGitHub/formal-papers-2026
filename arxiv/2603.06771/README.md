@@ -1,5 +1,7 @@
 # Efficient Neighbourhood Search in 3D Point Clouds Through Space-Filling Curves and Linear Octrees
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization (`Papers.arxiv_2603_06771`) of the mathematical definitions, geometric
 criteria, 3D space-filling curves, linear octree construction and search algorithms, best-first
 $k$-nearest-neighbour search, kNN locality histograms, and analytical memory-overhead model in

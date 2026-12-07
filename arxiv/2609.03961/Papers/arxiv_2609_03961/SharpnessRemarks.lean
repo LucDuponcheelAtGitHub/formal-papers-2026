@@ -1,7 +1,7 @@
 module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Nicolas Robles, Alexandru Zaharescu, Dirk
-   Zeindler, "On the exponential sum over squarefree integers", arXiv:2609.03961,
+   Zeindler, "On the exponential sum over squarefree integers", arXiv:2609.03961v1,
    https://arxiv.org/abs/2609.03961. Original paper copyright (c) 2026 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -21,7 +21,7 @@ import Mathlib.Analysis.Real.Pi.Bounds
 # Section 1 Coprimality and Sharpness Remarks
 
 This module formalizes Remarks 1.1 and 1.2 of Nicolas Robles, Alexandru Zaharescu, and Dirk
-Zeindler, *On the exponential sum over squarefree integers* (`arXiv:2609.03961`) in Lean with
+Zeindler, *On the exponential sum over squarefree integers* (`arXiv:2609.03961v1`) in Lean with
 standard axioms:
 
 - **Geometric progression cap**: `norm_sum_Icc_stdExp_le_halfDistCap`.

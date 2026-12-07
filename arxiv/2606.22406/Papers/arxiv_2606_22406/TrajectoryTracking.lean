@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Lan V. Truong, "Asymptotic Signal Subspace
-   Recovery in Softmax Attention Models", arXiv:2606.22406 (v1),
+   Recovery in Softmax Attention Models", arXiv:2606.22406 (v2),
    https://arxiv.org/abs/2606.22406. Original paper copyright (c) 2026 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -20,7 +20,7 @@ import Papers.arxiv_2606_22406.MartingaleBounds
 # Asymptotic Pseudotrajectory Tracking for Projected Spherical SGA
 
 Formalizes Proposition 1 of Lan V. Truong, *Asymptotic Signal Subspace
-Recovery in Softmax Attention Models* (`arXiv:2606.22406v1`), together with distributional
+Recovery in Softmax Attention Models* (`arXiv:2606.22406v2`), together with distributional
 invariance of the population drift field, Lipschitz regularity of its radial cutoff, almost sure
 increment decay of the discrete iterates, and sphere invariance of the interpolated `ω`-limit set.
 
@@ -187,7 +187,7 @@ end TrackingHelpers
 
 section Proposition1
 
-/-- **Proposition 1 (, Asymptotic Pseudo-Trajectory Approximation)**:
+/-- **Proposition 1 (`AttentionLearningv6.tex:295-297`, Asymptotic Pseudo-Trajectory)**:
 under Robbins–Monro step sizes `η_k = γ_k / d²` (`γ_k ≠ 0`), bounded parameters `|β| ≤ B`,
 `|θ| ≤ Θ`, unit-bounded signal `‖ξ‖ ≤ 1`, and fresh i.i.d. isotropic Gaussian token noise
 `z_{k+1}`, for `P`-almost every `ω` the piecewise-linear interpolated SGA trajectory

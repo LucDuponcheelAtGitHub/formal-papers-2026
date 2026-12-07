@@ -497,8 +497,7 @@ theorem stage3Eval_eq (k : ℕ) (H : ForcingTable) (x : ProfileInput k) (a_fixed
     stage3Eval k H x a_fixed A_mask T_bits =
       if a_fixed ≤ ((List.range x.G.n).filter fun v => A_mask.getD v false).length then
         queryForcing k H ⟨x.G, x.p, setOfBits x.G.n A_mask, setOfBits k T_bits⟩
-      else false := by
-  unfold stage3Eval; rfl
+      else false := by rfl
 
 /-- Round-trip recovery of a palette `R : Finset (Fin k)` from `setOfBits k (paletteBits k R)`. -/
 theorem setOfBits_paletteBits {k : ℕ} (R : Finset (Fin k)) :

@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Leyou Xu, Bo Zhou, "Positive discrepancy of
-   graphs far from Turán graphs", arXiv:2610.02681 (v2), https://arxiv.org/abs/2610.02681v2. Original
+   graphs far from Turán graphs", arXiv:2610.02681 (v1), https://arxiv.org/abs/2610.02681v1. Original
    paper copyright (c) 2026 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -40,7 +40,7 @@ import Mathlib.Tactic.Ring
 
 This module formalizes the graph-theoretic definitions and foundational lemmas from Sections 1–3
 of Leyou Xu and Bo Zhou, *Positive discrepancy of graphs far from Turán graphs*
-(`arXiv:2610.02681v2`), under standard Lean axioms:
+(`arXiv:2610.02681v1`), under standard Lean axioms:
 
 * Labeled and isomorphism-invariant graph edit distances (`labeledEditDist`, `isoEditDist`),
   degree-difference stability (`sum_abs_degree_sub_le_two_mul_labeledEditDist`), and the

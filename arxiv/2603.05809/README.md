@@ -1,5 +1,7 @@
 # An Elementary Method for Solving $Ax^4 - By^2 = 1$ (`arXiv:2603.05809v1`)
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 - **Title**: *On an elementary method for solving $Ax^4-By^2=1$.*
 - **Author**: P. G. Walsh
 - **Source**: `arXiv:2603.05809v1` (2026-03-06 e-print; *Funct. Approx. Comment. Math.* Advance Publication 1–8 (2026), DOI `10.7169/facm/251013-23-12`)

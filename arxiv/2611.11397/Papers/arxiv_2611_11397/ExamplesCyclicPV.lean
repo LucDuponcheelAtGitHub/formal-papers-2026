@@ -839,7 +839,7 @@ private lemma cyclicPV_adjoin {C : Type*} [Field C] {n m : ℕ} (hm : 0 < m)
     rw [hmk]
     exact S.mul_mem (S.algebraMap_mem a) (S.pow_mem ht_mem k)
 
-/-- **§4.4** (`\label{sub_original_8_4}`): For a finite cyclic group $G = \langle h \rangle$ of
+/-- **§4.4**: For a finite cyclic group $G = \langle h \rangle$ of
 order $m > 0$ diagonalized over $C$ as $h = P \mathrm{diag}(\zeta^{e_1}, \dots, \zeta^{e_n})
 P^{-1}$ with a primitive $m$-th root of unity $\zeta \in C$, $(R, \sigma_R, Z)$ with
 $R = K[t]/(t^m - 1)$, $\sigma_R(t) = \zeta t$, and $Z = P \mathrm{diag}(t^{e_i}) P^{-1}$

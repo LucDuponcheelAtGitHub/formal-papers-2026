@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Tomoki Yamagami, Mikio Hasegawa, Takatomo
    Mihana, Ryoichi Horisaki, Atsushi Uchida, "Autocorrelation effects in a stochastic-process
-   model for solving two-armed bandit problems", arXiv:2603.05559 (v1),
+   model for solving two-armed bandit problems", arXiv:2603.05559 (v2),
    https://arxiv.org/abs/2603.05559. Original paper copyright (c) 2026 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -20,7 +20,7 @@ public import Mathlib.Analysis.SpecialFunctions.Pow.Asymptotics
 
 This module formalizes Section 3.2 (`\label{results:thm}`, Eqs. (8)–(11)) and the final evaluation
 in Section 4.4 (`Eq. (43)`) of Yamagami et al., *Autocorrelation effects in a stochastic-process
-model for solving two-armed bandit problems* (`arXiv:2603.05559v1`).
+model for solving two-armed bandit problems* (`arXiv:2603.05559v2`).
 
 ## Main declarations
 

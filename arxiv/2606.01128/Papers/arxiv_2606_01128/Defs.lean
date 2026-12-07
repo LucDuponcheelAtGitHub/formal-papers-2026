@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Tehila Dahan, Bassel Hamoud, Roie Reshef,
    Martin Jaggi, Kfir Y. Levy, "Local MixVR: Breaking the Communication-Sample Dependence in
-   Distributed Learning", arXiv:2606.01128, https://arxiv.org/abs/2606.01128. Original paper
+   Distributed Learning", arXiv:2606.01128v1, https://arxiv.org/abs/2606.01128. Original paper
    copyright (c) 2026 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -21,7 +21,7 @@ import Mathlib.Tactic.Positivity
 import Mathlib.Tactic.Ring
 
 /-!
-# Core definitions for Local MixVR (`arXiv:2606.01128`)
+# Core definitions for Local MixVR (`arXiv:2606.01128v1`)
 
 This module defines the synchronization schedule, budget-mixing split (`K_loc`, `K_avg`),
 product probability space for `M` workers over `T` steps, Algorithms 1–3 (`μ²-SGD`,
@@ -31,13 +31,13 @@ martingale-difference noise terms `v_τ^(i)` / `ṽ_{τ-1}^(i)`, and distance bo
 
 ## Main definitions
 
-* `Papers.«arxiv-2606.01128».isSync`, `lastSync`, `numSyncs`: synchronization schedule.
-* `Papers.«arxiv-2606.01128».kLoc`, `kAvg`: budget-mixing split `⌊(1 - α) K⌋` and `⌈α K⌉`.
-* `Papers.«arxiv-2606.01128».SampleSpace`, `stepMeasure`, `sampleMeasure`: i.i.d. product
+* `Papers.arxiv_2606_01128.isSync`, `lastSync`, `numSyncs`: synchronization schedule.
+* `Papers.arxiv_2606_01128.kLoc`, `kAvg`: budget-mixing split `⌊(1 - α) K⌋` and `⌈α K⌉`.
+* `Papers.arxiv_2606_01128.SampleSpace`, `stepMeasure`, `sampleMeasure`: i.i.d. product
   probability space over steps, workers, and minibatch samples.
-* `Papers.«arxiv-2606.01128».mu2SgdStep`, `accumulationStep`, `localMixVRStep`, `localMixVRRun`:
+* `Papers.arxiv_2606_01128.mu2SgdStep`, `accumulationStep`, `localMixVRStep`, `localMixVRRun`:
   Algorithms 1, 2, and 3 from the paper.
-* `Papers.«arxiv-2606.01128».xIter`, `bxIter`, `dIter`, `xAvg`, `bxAvg`, `evalPoint`,
+* `Papers.arxiv_2606_01128.xIter`, `bxIter`, `dIter`, `xAvg`, `bxAvg`, `evalPoint`,
   `epsIter`, `deltaIter`, `deltaGlobal`, `vIter`, `vTildeIter`, `tildeDSq`, `tildeDSqPathwise`.
 
 ## Main results

@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Haricharan Balasundaram, Andrew Thangaraj,
-   "Distribution Estimation with Side Information", arXiv:2601.08535 (v1),
+   "Distribution Estimation with Side Information", arXiv:2601.08535 (v2),
    https://arxiv.org/abs/2601.08535. Original paper copyright (c) 2026 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -19,7 +19,7 @@ This module formalizes the two-level Good–Turing estimators of Section III-B (
 lines 227–231), the conditional sample factorization given
 $N_A(X^n) = m$, and the Section VI-F piecewise conditional mean-squared error bound (eq. (51),
 lines 581–608) of Haricharan Balasundaram and Andrew Thangaraj,
-*"Distribution Estimation with Side Information"* (`arXiv:2601.08535v1`), on the canonical
+*"Distribution Estimation with Side Information"* (`arXiv:2601.08535v2`), on the canonical
 `EuclideanSpace ℝ (Fin d)` / `Convex.probSimplex (Fin d)` carriers.
 
 ## Main declarations (in `Papers.arxiv_2601_08535`)

@@ -1,13 +1,15 @@
 # Semiparametric Efficiency of Residual Correlation Testing under Gaussian Additive Noise Models
 
-Formalization in Lean 4 (`v4.36.0`) of Yin Tang, Yanyuan Ma, and Bing Li, *Semiparametric Efficiency of Residual Correlation Testing under Gaussian Additive Noise Models* (`arXiv:2606.01011v1`, `math.ST`, 2026; source: `semi-ci-test.tex`), inside `namespace Papers.arxiv_2606_01011`.
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
+Formalization in Lean 4 (`v4.36.0`) of Yin Tang, Yanyuan Ma, and Bing Li, *Semiparametric Efficiency of Residual Correlation Testing under Gaussian Additive Noise Models* (`arXiv:2606.01011v2`, `math.ST`, 2026; source: `semi-ci-test.tex`), inside `namespace Papers.arxiv_2606_01011`.
 
 ## Source & Attribution
 
 - **Title**: *Semiparametric Efficiency of Residual Correlation Testing under Gaussian Additive Noise Models*
 - **Author(s)**: Yin Tang, Yanyuan Ma, Bing Li
 - **Copyright**: Copyright © 2026 Yin Tang, Yanyuan Ma, Bing Li (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2606.01011 (`arXiv:2606.01011v1`); arXiv `math.ST` (2026)
+- **Source**: https://arxiv.org/abs/2606.01011 (`arXiv:2606.01011v2`); arXiv `math.ST` (2026)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` are an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
@@ -19,7 +21,7 @@ Formalization in Lean 4 (`v4.36.0`) of Yin Tang, Yanyuan Ma, and Bing Li, *Semip
 
 ## Formalization Notes
 
-Five minor mathematical discrepancies in `semi-ci-test.tex` (`arXiv:2606.01011v1`) were identified during formalization; each has a compiling genuine-carrier disproof and a formalized repair under the paper's standing assumptions:
+Five minor mathematical discrepancies in `semi-ci-test.tex` (`arXiv:2606.01011v2`) were identified during formalization; each has a compiling genuine-carrier disproof and a formalized repair under the paper's standing assumptions:
 
 1. **Sign of $\log(2\pi)$ in the displayed log-likelihood (`semi-ci-test.tex`, Section 3.1, displayed log-likelihood following Eq. (9))**: Because $2\pi$ appears in the denominator of the density Eq. (9), its logarithm contributes $-\log(2\pi)$ rather than $+\log(2\pi)$ (differing by $2\log(2\pi) \neq 0$ everywhere, though canceling upon differentiation in all score vectors). Disproof & witness: [`erratum_logLikelihood_const_sign`](Papers/arxiv_2606_01011/TestingWitnessAndErrata.lean), [`erratum_logLikelihood_const_sign_witness`](Papers/arxiv_2606_01011/TestingWitnessAndErrata.lean). Repair: [`ganmLogLikelihood`](Papers/arxiv_2606_01011/Model.lean) and [`ganmLogLikelihood_eq_log_ganmDensity`](Papers/arxiv_2606_01011/Model.lean).
 2. **Subspace assignment in the proof of Proposition 3 (`semi-ci-test.tex`, Section S.1, Proof of Proposition 3)**: In the proof of Proposition 3, the residual polynomial $r(\tilde\epsilon_x, \tilde\epsilon_y)$ is assigned to $\Lambda_5$ (`nuisanceTangentFZ M`), whereas it is orthogonal to $\Lambda_5$ with squared $L^2$ norm $(1 - \rho^2)^{-2} > 0$. Instead $r(\tilde\epsilon_x, \tilde\epsilon_y) = \frac{\sigma_x}{2(1-\rho^2)} S_{\sigma_x} + \frac{\sigma_y}{2(1-\rho^2)} S_{\sigma_y} \in \Lambda_1 + \Lambda_2 \subseteq \Lambda$, so Proposition 3 itself holds intact. Disproof & witness: [`erratum_prop3_nuisance_subspace_step`](Papers/arxiv_2606_01011/TestingWitnessAndErrata.lean), [`erratum_prop3_nuisance_subspace_step_witness`](Papers/arxiv_2606_01011/TestingWitnessAndErrata.lean). Repair: [`prop3ResidualLp_eq_add`](Papers/arxiv_2606_01011/TestingWitnessAndErrata.lean), [`prop3ResidualLp_mem_nuisanceTangentSpace`](Papers/arxiv_2606_01011/TestingWitnessAndErrata.lean), [`efficientScoreLp_eq_starProjection`](Papers/arxiv_2606_01011/SemiparametricEfficiency.lean).

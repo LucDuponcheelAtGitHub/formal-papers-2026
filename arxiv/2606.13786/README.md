@@ -1,5 +1,7 @@
 # Formalization of `arXiv:2606.13786v2` in Lean 4
 
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of the mathematical results in Ariadna Ribes Metidieri, Béatrice Bonga,
 Badri Krishnan, and José Luis Jaramillo, *Universality in the Transition from Inspiral to Plunge
 for Extreme-Mass-Ratio-Inspirals: High-Accuracy Analytic Solutions and Catastrophe Theory*
@@ -19,7 +21,7 @@ Lean axioms (`propext`, `Classical.choice`, `Quot.sound`).
 
 ---
 
-### 1. Equatorial Kerr ISCO Energy Denominator — Eq. (11b) (`\label{eq:risco-I=0}`, `main.tex:288`)
+### 1. Equatorial Kerr ISCO Energy Denominator — Eq. (11b) (`main.tex:288`)
 
 - **Printed statement (`arXiv:2606.13786v2`, `main.tex:288`)**:
   $$E_{\mathrm{ISCO}}^{I=0} = \frac{1 - 2v^2 \pm \chi v^3}{\sqrt{1 - 3v^2 \pm \chi v^3}},$$
@@ -47,12 +49,12 @@ Lean axioms (`propext`, `Classical.choice`, `Quot.sound`).
     $-6^{1/5}\frac{7}{10} < T_0 - 6^{1/5}\frac{7}{10}$ and exhibits $0 \in R_2$ lying strictly inside
     $\left(-6^{1/5}\frac{7}{10},\, T_0 - 10^{-3}\right)$.
 
-### 3. Equatorial Fold Caustic Radius Sign for Retrograde Orbits — Eq. (84) (`\label{eq:r_l-e}`, `main.tex:1004`)
+### 3. Equatorial Fold Caustic Radius Sign for Retrograde Orbits — Eq. (84) (`main.tex:1004`)
 
 - **Printed statement (`arXiv:2606.13786v2`, `main.tex:1004`)**:
   $$r = \sqrt{3}(L - aE)$$
   at the equatorial fold caustic $x_1 = 0$.
-- **Note**: Eq. (83) (`\label{eq:condition-caustic}`, `main.tex:999`) carries a $\pm$ sign (`\pm 2\sqrt{3}M`), so for retrograde orbits with $L - aE < 0$ the unguarded expression $\sqrt{3}(L - aE)$ is negative and cannot equal the positive orbital radius $r > 0$ from the Möbius coordinate transformation in Eq. (80) (`main.tex:985`).
+- **Note**: Eq. (83) (`main.tex:999`) carries a $\pm$ sign (`\pm 2\sqrt{3}M`), so for retrograde orbits with $L - aE < 0$ the unguarded expression $\sqrt{3}(L - aE)$ is negative and cannot equal the positive orbital radius $r > 0$ from the Möbius coordinate transformation in Eq. (80) (`main.tex:985`).
 - **Formalization**: $r = \sqrt{3}|L - aE|$ (equivalently $\operatorname{sgn}(L - aE)\sqrt{3}(L - aE)$).
 - **Verified Lean theorems (`CatastropheTheory.lean`)**:
   - Counterexample: `Papers.arxiv_2606_13786.erratum_eq61_counterexample` (declaration name
@@ -91,7 +93,7 @@ Lean axioms (`propext`, `Classical.choice`, `Quot.sound`).
     and the amended formula while differing from $a^2 Q / ((1 - E^2) r_3 r_{\mathrm{fold}})$.
   - Adjusted formulation: `Papers.arxiv_2606_13786.secondFold_fourthRoot_repaired`.
 
-### 6. Opposite Branch Signs in Fold Transversality — Eq. (102) (`\label{eq:transversality}`, `main.tex:1124–1126`)
+### 6. Opposite Branch Signs in Fold Transversality — Eq. (102) (`main.tex:1124–1126`)
 
 - **Printed statement (`arXiv:2606.13786v2`, `main.tex:1124–1126`)**:
   $$\frac{\mathrm{d}}{\mathrm{d}\lambda}\left(x_1 \mp \frac{2}{3}\sqrt{-\frac{x_2^3}{3}}\right)\Bigg|_{x_1 \pm \frac{2}{3}\sqrt{-\frac{x_2^3}{3}} = 0} \neq 0.$$
@@ -105,7 +107,7 @@ Lean axioms (`propext`, `Classical.choice`, `Quot.sound`).
     on the tangent curve.
   - Sharp equivalence: `Papers.arxiv_2606_13786.fold_transversality_iff`.
 
-### 7. Prefactor Sign and Exponent in Pole Laurent Expansion — Eq. (A2) (`\label{eq:exact-series-expansion}`, `main.tex:1184–1193`)
+### 7. Prefactor Sign and Exponent in Pole Laurent Expansion — Eq. (A2) (`main.tex:1184–1193`)
 
 - **Printed statement (`arXiv:2606.13786v2`, `main.tex:1184–1193`)**:
   $$X(T) = -\frac{6}{(T - T_{\mathrm{pole}})^2} - 6^{2/5}(T - T_{\mathrm{pole}})^2 \sum_{j=0}^\infty (-1)^j \frac{\widehat{a}_j}{6^{j/5}}(T - T_{\mathrm{pole}})^j.$$

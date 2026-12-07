@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Maciej Tadej, Ricardo Martinez-Garcia,
    Michael Hecht, "Extinction and persistence criteria in non-local Klausmeier model of
-   vegetation dynamics on flat landscapes", arXiv:2601.06681 (v1),
+   vegetation dynamics on flat landscapes", arXiv:2601.06681 (v2),
    https://arxiv.org/abs/2601.06681. Original paper copyright (c) 2026 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -32,9 +32,9 @@ import Mathlib.Topology.MetricSpace.Contracting
 import Mathlib.Topology.UniformSpace.CompactConvergence
 
 /-!
-# Nonnegativity, Invariant Region, and Global Well-Posedness (arXiv:2601.06681v1)
+# Nonnegativity, Invariant Region, and Global Well-Posedness (arXiv:2601.06681v2)
 
-This module formalizes Section 2.2 of Tadej, Martinez-Garcia, and Hecht (`arXiv:2601.06681v1`),
+This module formalizes Section 2.2 of Tadej, Martinez-Garcia, and Hecht (`arXiv:2601.06681v2`),
 proved under standard Lean axioms:
 
 - **Cone-preserving fixed point**: gauge-shifted Fubini identity on `DirichletC0Space`

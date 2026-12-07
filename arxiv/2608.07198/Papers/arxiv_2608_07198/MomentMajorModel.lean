@@ -11,32 +11,32 @@ module
 -/
 
 public import Papers.arxiv_2608_07198.AnalyticKernelTools
-public import Papers.arxiv_2608_07198.ArithAppTools
-public import Papers.arxiv_2608_07198.ExpSumTools
 public import Papers.arxiv_2608_07198.FractionalDivisor
 public import Papers.arxiv_2608_07198.MainMinorArcs
-public import Papers.arxiv_2608_07198.MajorArcs
 public import Papers.arxiv_2608_07198.SelbergDelangeInput
 
 import Mathlib.MeasureTheory.Integral.DominatedConvergence
 import Mathlib.MeasureTheory.Integral.IntervalIntegral.Periodic
+import Papers.arxiv_2608_07198.ArithAppTools
+import Papers.arxiv_2608_07198.ExpSumTools
+import Papers.arxiv_2608_07198.MajorArcs
 
 /-!
 # Major and Minor Arcs and Minor-Arc Moment Bound
 
 Formalizes the major/minor arc decomposition on the shifted fundamental domain
-$[-P/X, 1 - P/X)$, Proposition , and the
-parameter choices  from Section 5.5 of Nicolas Robles, "Heath-Brown
-identities for fractional powers of $\zeta$" (`arXiv:2608.07198`). All proofs use only standard
-Lean axioms.
+$[-P/X, 1 - P/X)$, Proposition 5.12 (`prop:minor-arcs`), Lemma 5.15 (`lem:model-integral`), and
+the parameter choices Eq. (5.16) (`eq:BJ-choice`) from Section 5.5 of Nicolas Robles,
+"Heath-Brown identities for fractional powers of $\zeta$" (`arXiv:2608.07198`). All proofs use
+only standard Lean axioms.
 
 ## Main declarations
 
 - `majorArc`, `majorArcs`, `minorArcs`, `majorArcModel`: major/minor arc sets and major-arc model.
-- `momentParamB`, `momentParamJ`: the parameters $B$ and $J_1$ from .
+- `momentParamB`, `momentParamJ`: the parameters $B$ and $J_1$ from Eq. (5.16) (`eq:BJ-choice`).
 - `integral_expSum_rpow_eq_major_add_minor`, `integral_majorArcs_eq_sum`: arc decomposition.
-- `prop_minor_arcs`: Proposition  bounding the $L^s$ minor-arc moment.
-- `lem_model_integral`: Lemma  evaluating the major-arc model integral.
+- `prop_minor_arcs`: Proposition 5.12 (`prop:minor-arcs`) bounding the $L^s$ minor-arc moment.
+- `lem_model_integral`: Lemma 5.15 (`lem:model-integral`) evaluating the major-arc model integral.
 -/
 
 public section
@@ -421,7 +421,7 @@ private lemma minorArcs_dirichlet_approx {X P α : ℝ} (hP : 1 ≤ P) (hXP : 2 
     exact ⟨by linarith [(abs_sub_le_iff.mp hdistP).2], by linarith [(abs_sub_le_iff.mp hdistP).1]⟩
   exact hα.2 hmem
 
-/-- Proposition : for rational $z$ with
+/-- Proposition 5.12 (`prop:minor-arcs`): for rational $z$ with
 $0 < |z| < 1$, real $s > 2$, and $B > 0$,
 $\int_{\mathfrak{m}} |S_z(\alpha)|^s\,d\alpha \ll_{s, z, B}
 X^{s - 1} (\log X)^{(s - 2) (C - B / 2)}$. -/
@@ -773,7 +773,7 @@ private lemma integral_model_diff_weight_le {s L P : ℝ} (hs : 2 < s) (hL : 1 �
   linarith [hIoi0.2, show 2 * ((1 + 1 / (s - 2) + 1 / (s - 1)) / L) =
     2 * (1 + 1 / (s - 2) + 1 / (s - 1)) / L by ring]
 
-/-- Lemma : asymptotic evaluation of the
+/-- Lemma 5.15 (`lem:model-integral`): asymptotic evaluation of the
 $L^s$ integral of the major-arc model $T_q(\beta)$ over $|\beta| \le P/X$. -/
 theorem lem_model_integral {z : ℝ} (hz1 : |z| < 1) {s B ε : ℝ}
     (hs : 2 < s) (hB : 2 / (s - 2) ≤ B) (hε0 : 0 < ε) (J₁ : ℕ) (hJ₁ : 1 ≤ J₁) :

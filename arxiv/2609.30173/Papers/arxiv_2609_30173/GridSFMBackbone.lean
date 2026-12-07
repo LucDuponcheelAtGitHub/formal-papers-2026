@@ -19,7 +19,7 @@ public import TauCeti.Probability.Distributions.Gaussian.Smooth
 # GridSFM Heterogeneous Graph Carrier, Positional Diffusion Encoder, and Backbone Blocks
 
 Heterogeneous 7-type power-grid graph encoding, Gaussian error linear unit (`GELU`), diffusion
-positional encoder, and pre-normalized residual `GridBlock` stack for `arXiv:2609.30173v1`:
+positional encoder, and pre-normalized residual `GridBlock` stack for `arXiv:2609.30173v2`:
 
 1. **Seven-type heterogeneous power-grid graph (`GridNodeType`, `HeteroPowerGraph`)**:
    the seven node types `Σ = {bus, gen, load, shunt, line, transformer, cycle}`, positional-encoded
@@ -39,7 +39,7 @@ positional encoder, and pre-normalized residual `GridBlock` stack for `arXiv:260
 
 ## Source correspondence
 
-Anchored to `main.tex` (`arXiv:2609.30173v1`):
+Anchored to `main.tex` (`arXiv:2609.30173v2`):
 
 - Section III-A & `\label{appendix:graph-encoding}` (`main.tex:649-650, 2110-2208`):
   `GridNodeType`, `EncodedNodeType`, `HeteroPowerGraph`, `HeteroPowerGraph.toGridIncidence`,

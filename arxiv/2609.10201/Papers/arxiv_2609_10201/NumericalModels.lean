@@ -1,7 +1,7 @@
 module
 /- Source paper attribution (adapted work): Adapted (AI-generated Lean 4 formalization) from:
 Diana Vieira Fernandes and Carlos Santos Silva, "Distributed Vector Assembly via Selector-Anchored
-Diffusion with Local Innovation", arXiv:2609.10201 (v1), https://arxiv.org/abs/2609.10201v1.
+Diffusion with Local Innovation", arXiv:2609.10201 (v2), https://arxiv.org/abs/2609.10201v2.
 Original paper copyright (c) 2026 the authors, licensed under CC BY 4.0
 (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see Section 5 of
 https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical statements and
@@ -19,7 +19,7 @@ import Mathlib.Analysis.Calculus.MeanValue
 
 Formalizes Section VI.A–C (`subsec:num_setup`, `subsec:exp_discrete`, `rem:num_scope_disc`,
 `subsec:exp_smooth`) and Appendix H.1–H.4, H.6 (`app:numerical_details`,
-`app:tracking_calculations`) of `arXiv:2609.10201v1` under standard Lean axioms.
+`app:tracking_calculations`) of `arXiv:2609.10201v2` under standard Lean axioms.
 
 ## Main declarations
 
@@ -49,7 +49,7 @@ Formalizes Section VI.A–C (`subsec:num_setup`, `subsec:exp_discrete`, `rem:num
 
 ## Source correspondence
 
-- `arXiv_version_1.tex` (`arXiv:2609.10201v1`):
+- `arXiv_version_1.tex` (`arXiv:2609.10201v2`):
   Section VI.A–C (`subsec:num_setup`, `subsec:exp_discrete`, `rem:num_scope_disc`,
   `subsec:exp_smooth`) and Appendix H.1–H.4, H.6 (`app:numerical_details`,
   `app:tracking_calculations`).

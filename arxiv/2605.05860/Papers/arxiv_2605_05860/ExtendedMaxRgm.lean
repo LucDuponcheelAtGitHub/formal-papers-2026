@@ -49,12 +49,12 @@ strict lower bound, and target positivity results from Section 4 of Hori and Sek
 
 ## Source correspondence
 
-- Section 4 (`\label{sec:effMeasure}`):
-  - Extended max RGM (`\label{maxRM}`, `\label{emaxRM}`): `IsExtMaxRgmFeasible`,
-    `IsExtMaxRgmOptimal`, `extMaxRgmScore`.
-  - Well-definedness and lower bound (`\label{lemma1}`, `\label{eq26}`): `outputUpperBound`,
+- Section 4 (Extended Max Russell Graph Measure):
+  - Extended max RGM (program `(maxRM)`): `IsExtMaxRgmFeasible`, `IsExtMaxRgmOptimal`,
+    `extMaxRgmScore`.
+  - Well-definedness and lower bound (Lemma 4.1): `outputUpperBound`,
     `exists_isExtMaxRgmOptimal`, `one_sub_inv_dim_lt_extMaxRgmScore`.
-  - Positive optimal input contractions (`\label{Theorem2}`, `\label{eq33}`):
+  - Positive optimal input contractions (Theorem 4.1):
     `IsExtMaxRgmOptimal.theta_mem_posOrthant_and_pos`,
     `IsExtMaxRgmOptimal.hadamard_theta_mem_nonnegNonzero`.
 -/
@@ -230,8 +230,9 @@ theorem outputUpperBound_le_facet {m s : ℕ} {P : Set ((Fin m → ℝ) × (Fin 
     outputUpperBound F hL x y r ≤
       (F.inputNormal l ⬝ᵥ x - (Finset.univ.erase r).sum (fun q ↦ F.outputNormal l q * y q) -
         F.intercept l) / (F.outputNormal l r * y r) := by
+  have hl : l ∈ (Finset.univ : Finset (Fin F.numFacets)) := Finset.mem_univ l
   rw [outputUpperBound_def]
-  exact Finset.inf'_le _ (Finset.mem_univ l)
+  exact Finset.inf'_le _ hl
 
 /-- Lower-bound criterion for `outputUpperBound`. -/
 theorem le_outputUpperBound_iff {m s : ℕ} {P : Set ((Fin m → ℝ) × (Fin s → ℝ))}

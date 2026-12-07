@@ -13,19 +13,6 @@ module
 public import Mathlib.GroupTheory.Subgroup.Center
 public import Papers.arxiv_2609_00499.OrderedSchreierSims
 
-import all Papers.arxiv_2609_00499.OrderedSchreierSims
-import all Papers.arxiv_2609_00499.PSGSProto
-import all Papers.arxiv_2609_00499.PSGSInsert
-import all Papers.arxiv_2609_00499.PSGSSift
-import all Papers.arxiv_2609_00499.PSGS
-import all Papers.arxiv_2609_00499.FPCArithmetic
-import all Papers.arxiv_2609_00499.FPCSifp
-import all Papers.arxiv_2609_00499.FPCSubst
-import all Papers.arxiv_2609_00499.FPC
-import all Papers.arxiv_2609_00499.TupleEncoding
-import all Papers.arxiv_2609_00499.Logics
-import all Papers.arxiv_2609_00499.SchreierSims
-
 /-!
 # Polynomially Bounded Colour-Class Graphs (`sec:col_graph_aut`, §5.1–5.2)
 
@@ -60,16 +47,19 @@ abbrev pbcgSig (k : ℕ) : TypedRelSig.{0} where
   Rel := PBCGRel k
 
 /-- Edge relation `E^A(x, y)` on a `pbcgSig k`-structure `A`. -/
+@[expose]
 def pbcgEdge (k : ℕ) (A : Type u) [Fintype A] [TypedStructure (pbcgSig k) A] (x y : A) : Prop :=
   TypedStructure.interp (sig := pbcgSig k) (PBCGRel.edge (k := k))
     (consTuple (s := .elem) x (consTuple (s := .elem) y nilTuple))
 
 /-- Total-preorder relation `x ⪯^A y` on a `pbcgSig k`-structure `A`. -/
+@[expose]
 def pbcgPreord (k : ℕ) (A : Type u) [Fintype A] [TypedStructure (pbcgSig k) A] (x y : A) : Prop :=
   TypedStructure.interp (sig := pbcgSig k) (PBCGRel.preord (k := k))
     (consTuple (s := .elem) x (consTuple (s := .elem) y nilTuple))
 
 /-- Local generator relation `Φ^A(μ, ν, x, y)` on a `pbcgSig k`-structure `A`. -/
+@[expose]
 def pbcgPhi (k : ℕ) (A : Type u) [Fintype A] [TypedStructure (pbcgSig k) A]
     (μ : SortVal A .numb) (ν : Tuple A (List.replicate k .numb)) (x y : A) : Prop :=
   TypedStructure.interp (sig := pbcgSig k) (PBCGRel.phi (k := k))
@@ -548,7 +538,7 @@ end ColourFormulas
 
 /-- Centre `Z(H) = {g ∈ H | ∀ h ∈ H, h * g = g * h} ≤ G` of a subgroup `H ≤ G`, viewed inside the
 ambient group `G` (`ColouredAut.tex:145`). -/
-def subgroupCentre {G : Type*} [Group G] (H : Subgroup G) : Subgroup G :=
+@[expose] def subgroupCentre {G : Type*} [Group G] (H : Subgroup G) : Subgroup G :=
   (Subgroup.center H).map H.subtype
 
 lemma mem_subgroupCentre_iff {G : Type*} [Group G] {H : Subgroup G} {g : G} :
@@ -576,7 +566,7 @@ lemma commute_of_mem_subgroupCentre {G : Type*} [Group G] {H : Subgroup G}
     {g h : G} (hg : g ∈ subgroupCentre H) (hh : h ∈ H) : Commute g h :=
   ((mem_subgroupCentre_iff.mp hg).2 h hh).symm
 
-private lemma apply_perm_congr {k : ℕ} {A : Type u} [Fintype A] [TypedStructure (pbcgSig k) A]
+lemma apply_perm_congr {k : ℕ} {A : Type u} [Fintype A] [TypedStructure (pbcgSig k) A]
     {m : ℕ} (γ : ∀ i : Fin m, Equiv.Perm ↥(colourClass k A i.val))
     {j₁ j₂ : Fin m} (hj : j₁ = j₂)
     (y₁ : ↥(colourClass k A j₁.val)) (y₂ : ↥(colourClass k A j₂.val))
@@ -588,6 +578,7 @@ private lemma apply_perm_congr {k : ℕ} {A : Type u} [Fintype A] [TypedStructur
 
 /-- Combine a family of permutations `γ i : Equiv.Perm ↥(colourClass k A i.val)` across all
 colour classes `i : Fin m` into a colour-preserving permutation of `A`. -/
+@[expose]
 noncomputable def prodLocalPerm {k : ℕ} {A : Type u} [Fintype A] [TypedStructure (pbcgSig k) A]
     (hR : IsTotalPreorder (pbcgPreord k A)) :
     (∀ i : Fin (numColours (pbcgPreord k A)), Equiv.Perm ↥(colourClass k A i.val)) →*
@@ -656,6 +647,7 @@ lemma prodLocalPerm_injective {k : ℕ} {A : Type u} [Fintype A] [TypedStructure
   rwa [prodLocalPerm_apply hR γ₁ i x, prodLocalPerm_apply hR γ₂ i x] at hx
 
 /-- Restrict a colour-preserving permutation `σ : Equiv.Perm A` to the `i`-th colour class. -/
+@[expose]
 def restrictColourPerm {k : ℕ} {A : Type u} [Fintype A] [TypedStructure (pbcgSig k) A]
     (σ : Equiv.Perm A)
     (hσ : ∀ x : A, colourRank (pbcgPreord k A) (σ x) = colourRank (pbcgPreord k A) x)
@@ -679,6 +671,7 @@ lemma prodLocalPerm_restrictColourPerm {k : ℕ} {A : Type u} [Fintype A]
 
 /-- Single-factor embedding `Equiv.Perm ↥(colourClass k A i.val) →* Equiv.Perm A` acting as the
 identity on all other colour classes. -/
+@[expose]
 noncomputable def singleColourPerm {k : ℕ} {A : Type u} [Fintype A] [TypedStructure (pbcgSig k) A]
     (hR : IsTotalPreorder (pbcgPreord k A)) (i : Fin (numColours (pbcgPreord k A))) :
     Equiv.Perm ↥(colourClass k A i.val) →* Equiv.Perm A where
@@ -723,10 +716,11 @@ lemma singleColourPerm_injective {k : ℕ} {A : Type u} [Fintype A] [TypedStruct
   intro γ₁ γ₂ h
   apply Equiv.ext; intro x; apply Subtype.ext
   have hx := Equiv.Perm.ext_iff.mp h x.val
-  rwa [singleColourPerm_apply_same, singleColourPerm_apply_same] at hx
+  rwa [singleColourPerm_apply_same hR, singleColourPerm_apply_same hR] at hx
 
 /-- Automorphism group `Aut(A_i) ≤ Sym(A_i)` of the substructure induced by the `i`-th colour class
 (`ColouredAut.tex:32-33, 161`). -/
+@[expose]
 def localAutSubgroup (k : ℕ) (A : Type u) [Fintype A] [TypedStructure (pbcgSig k) A]
     (i : Fin (numColours (pbcgPreord k A))) :
     Subgroup (Equiv.Perm ↥(colourClass k A i.val)) where
@@ -747,6 +741,7 @@ def localAutSubgroup (k : ℕ) (A : Type u) [Fintype A] [TypedStructure (pbcgSig
 
 /-- Local generator set on colour class `i` defined by restricting `Φ^A(i, ν, ·, ·)` to `A_i × A_i`
 (`def:pbcg`, `ColouredAut.tex:100`). -/
+@[expose]
 def localPhiGenSet (k : ℕ) (A : Type u) [Fintype A] [TypedStructure (pbcgSig k) A]
     (i : Fin (numColours (pbcgPreord k A))) :
     Set (Equiv.Perm ↥(colourClass k A i.val)) :=
@@ -757,6 +752,7 @@ def localPhiGenSet (k : ℕ) (A : Type u) [Fintype A] [TypedStructure (pbcgSig k
 
 /-- Local group `Γ_i := ⟨Φ(A, i)⟩ ≤ Sym(A_i)` generated by `Φ^A(i, ·)` on colour class `i`
 (`def:pbcg`, `ColouredAut.tex:100`). -/
+@[expose]
 def localPhiGroup (k : ℕ) (A : Type u) [Fintype A] [TypedStructure (pbcgSig k) A]
     (i : Fin (numColours (pbcgPreord k A))) :
     Subgroup (Equiv.Perm ↥(colourClass k A i.val)) :=
@@ -798,14 +794,14 @@ structure IsOPBCG (k : ℕ) (A : Type u) [Fintype A] [TypedStructure (pbcgSig k)
 
 /-- Direct product `∏_{i < m} Γ_i ≤ Sym(A)` of a family of local subgroups `(Γ_i)_{i < m}`
 (`ColouredAut.tex:48, 150`). -/
-noncomputable def prodLocalSubgroup {k : ℕ} {A : Type u} [Fintype A]
+@[expose] noncomputable def prodLocalSubgroup {k : ℕ} {A : Type u} [Fintype A]
     [TypedStructure (pbcgSig k) A] (hR : IsTotalPreorder (pbcgPreord k A))
     (Γ : ∀ i : Fin (numColours (pbcgPreord k A)), Subgroup (Equiv.Perm ↥(colourClass k A i.val))) :
     Subgroup (Equiv.Perm A) :=
   (Subgroup.pi Set.univ Γ).map (prodLocalPerm hR)
 
 /-- Ambient direct-product group `G(A) = ∏_{i < m} Γ_i ≤ Sym(A)` (`ColouredAut.tex:150`). -/
-noncomputable def pbcgGlobalGroup {k : ℕ} {A : Type u} [Fintype A]
+@[expose] noncomputable def pbcgGlobalGroup {k : ℕ} {A : Type u} [Fintype A]
     [TypedStructure (pbcgSig k) A] (hR : IsTotalPreorder (pbcgPreord k A)) :
     Subgroup (Equiv.Perm A) :=
   prodLocalSubgroup hR (localPhiGroup k A)
@@ -815,15 +811,15 @@ lemma pbcgGlobalGroup_eq {k : ℕ} {A : Type u} [Fintype A]
     pbcgGlobalGroup hR = prodLocalSubgroup hR (localPhiGroup k A) := by rfl
 
 /-- Direct product of centres `Z(A) = ∏_{i < m} Z(Γ_i) ≤ Sym(A)` (`ColouredAut.tex:184, 199`). -/
-noncomputable def pbcgCentreGroup {k : ℕ} {A : Type u} [Fintype A]
+@[expose] noncomputable def pbcgCentreGroup {k : ℕ} {A : Type u} [Fintype A]
     [TypedStructure (pbcgSig k) A] (hR : IsTotalPreorder (pbcgPreord k A)) :
     Subgroup (Equiv.Perm A) :=
   prodLocalSubgroup hR (fun i ↦ subgroupCentre (localPhiGroup k A i))
 
 lemma pbcgCentreGroup_eq {k : ℕ} {A : Type u} [Fintype A]
     [TypedStructure (pbcgSig k) A] (hR : IsTotalPreorder (pbcgPreord k A)) :
-    pbcgCentreGroup hR = prodLocalSubgroup hR (fun i ↦ subgroupCentre (localPhiGroup k A i)) := by
-  rfl
+    pbcgCentreGroup hR =
+      prodLocalSubgroup hR (fun i ↦ subgroupCentre (localPhiGroup k A i)) := by rfl
 
 lemma mem_prodLocalSubgroup_iff {k : ℕ} {A : Type u} [Fintype A] [TypedStructure (pbcgSig k) A]
     (hR : IsTotalPreorder (pbcgPreord k A))
@@ -888,12 +884,12 @@ lemma subgroupCentre_prodLocalSubgroup {k : ℕ} {A : Type u} [Fintype A]
 /-! ### Babai's Colour-Pair Tower and Polynomial Index Bound (`lem:pbcg_poly_index`) -/
 
 /-- Set of unordered colour pairs `{(i, j) : Fin m × Fin m | i ≤ j}` (`ColouredAut.tex:43`). -/
-def colourPairFinset (m : ℕ) : Finset (Fin m × Fin m) :=
+@[expose] def colourPairFinset (m : ℕ) : Finset (Fin m × Fin m) :=
   Finset.univ.filter fun p ↦ p.1 ≤ p.2
 
 /-- Lexicographic rank `λ < |I|` of an unordered colour pair `(i, j)` (`i ≤ j < m`,
 `ColouredAut.tex:43-44`). -/
-def colourPairIdx {m : ℕ} (i j : Fin m) : ℕ :=
+@[expose] def colourPairIdx {m : ℕ} (i j : Fin m) : ℕ :=
   (Finset.univ.filter fun p : Fin m × Fin m ↦
     p.1 ≤ p.2 ∧ (p.1 < i ∨ (p.1 = i ∧ p.2 < j))).card
 
@@ -961,6 +957,7 @@ lemma exists_unique_colourPairIdx {m : ℕ} {lam : ℕ} (hlam : lam < (colourPai
 
 /-- Predicate stating that `σ : Equiv.Perm A` preserves the edge relation `E^A` on `A_i ∪ A_j`
 (`ColouredAut.tex:50, 225-234`). -/
+@[expose]
 def respectsEdgeOnPair {k : ℕ} {A : Type u} [Fintype A] [TypedStructure (pbcgSig k) A]
     (i j : Fin (numColours (pbcgPreord k A))) (σ : Equiv.Perm A) : Prop :=
   ∀ x y : A,
@@ -970,6 +967,7 @@ def respectsEdgeOnPair {k : ℕ} {A : Type u} [Fintype A] [TypedStructure (pbcgS
 
 /-- Babai's colour-pair subgroup tower `(G_λ)_{λ ≤ |I|}` (`eqn:subgroup_tower_for_colored_graphs`,
 `ColouredAut.tex:48-51`). -/
+@[expose]
 noncomputable def pbcgTower {k : ℕ} {A : Type u} [Fintype A] [TypedStructure (pbcgSig k) A]
     (hR : IsTotalPreorder (pbcgPreord k A))
     (Γ : ∀ i : Fin (numColours (pbcgPreord k A)), Subgroup (Equiv.Perm ↥(colourClass k A i.val)))
@@ -1000,7 +998,7 @@ lemma pbcgTower_zero {k : ℕ} {A : Type u} [Fintype A] [TypedStructure (pbcgSig
     (hR : IsTotalPreorder (pbcgPreord k A))
     (Γ : ∀ i : Fin (numColours (pbcgPreord k A)), Subgroup (Equiv.Perm ↥(colourClass k A i.val))) :
     pbcgTower hR Γ 0 = prodLocalSubgroup hR Γ := by
-  ext σ; simp [pbcgTower]
+  ext σ; have _ := hR; simp [pbcgTower]
 
 lemma pbcgTower_antitone {k : ℕ} {A : Type u} [Fintype A] [TypedStructure (pbcgSig k) A]
     (hR : IsTotalPreorder (pbcgPreord k A))

@@ -10,9 +10,10 @@ module
    authors is implied. See README.md.
 -/
 
-public import Papers.arxiv_2605_19991.Analytic
+public import Papers.arxiv_2605_19991.Defs
 public import Papers.arxiv_2605_19991.BinomialTail
-public import Papers.arxiv_2605_19991.RandomSum
+import Papers.arxiv_2605_19991.Analytic
+import Papers.arxiv_2605_19991.RandomSum
 
 /-!
 # Exact Random Coding Error Probability Exponent on the Binary Symmetric Channel
@@ -44,11 +45,11 @@ whenever $\frac{\ln M_n}{n} \to R$ with $M_n \geq 2$.
 ## Source correspondence
 
 * `toReal_dmcExtend_bscChannel_apply`, `mlErrProb_dmcExtend_bscChannel_eq`: Section I,
-  `\eqref{deftau1}`, `\eqref{dec3a1}` (`arXiv:2605.19991v1`).
-* `expectedAvgMlErrProb_eq_sum`: Section I–II, `\eqref{dec3a1}`, `\eqref{newed1}`.
+  Eq. (1), Eq. (15) (`arXiv:2605.19991v1`).
+* `expectedAvgMlErrProb_eq_sum`: Section I–II, Eq. (15), Eq. (24).
 * `tendsto_neg_log_expectedAvgMlErrProb_div_nat`,
-  `tendsto_neg_log_expectedAvgMlErrProb_codebookSizeOfRate`: Section I, `\eqref{mainres1}`–
-  `\eqref{mainres2}` (Theorem 1).
+  `tendsto_neg_log_expectedAvgMlErrProb_codebookSizeOfRate`: Section I, Eqs. (8)–(10)
+  (Theorem 1, `RandomCod5e.tex:132`).
 -/
 
 public section

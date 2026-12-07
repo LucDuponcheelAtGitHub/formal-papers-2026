@@ -1,5 +1,7 @@
 # Minimax Bounds for Watermarked and Masked Recursive Discrete Distribution Estimation (`arXiv:2608.31091v1`)
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of *Minimax bounds for watermarked and masked recursive discrete distribution estimation* by Millen Kanabar and Michael Gastpar (`arXiv:2608.31091v1`), carried out strictly inside `namespace Papers.arxiv_2608_31091` under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`).
 
 ## Formalization Notes

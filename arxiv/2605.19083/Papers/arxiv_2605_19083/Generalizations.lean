@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Steven J. Miller, Dimitrios Nikolakopoulos,
    Anitha Srinivasan, "Fibonacci Numbers and Vieta Jumping for a Rational Diophantine Equation",
-   arXiv:2605.19083 (v1), https://arxiv.org/abs/2605.19083. Original paper copyright (c) 2026 the
+   arXiv:2605.19083 (v2), https://arxiv.org/abs/2605.19083. Original paper copyright (c) 2026 the
    author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided
    without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
    Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
@@ -27,7 +27,7 @@ import Mathlib.Tactic.Ring
 
 Section 4 of Steven J. Miller, Dimitrios Nikolakopoulos, and Anitha Srinivasan,
 *"Fibonacci Numbers and Vieta Jumping for a Rational Diophantine Equation"*
-(`arXiv:2605.19083v1`, `FibNumbVietaJumpRatDiophEq_MNS_v10.tex`, Section 4, lines 879–1018).
+(`arXiv:2605.19083v2`, `FibNumbVietaJumpRatDiophEq_MNS_v10.tex`, Section 4, lines 879–1018).
 
 ## Main declarations
 
@@ -53,7 +53,7 @@ Section 4 of Steven J. Miller, Dimitrios Nikolakopoulos, and Anitha Srinivasan,
 
 ## Source correspondence
 
-* `FibNumbVietaJumpRatDiophEq_MNS_v10.tex` (`arXiv:2605.19083v1`):
+* `FibNumbVietaJumpRatDiophEq_MNS_v10.tex` (`arXiv:2605.19083v2`):
   - Subsection 4.1 (, , Remark and Conjecture at lines 882–958):
     `ratRecipSumGenSet`, `vietaJumpGenLeft`, `vietaJumpGenRight`,
     `two_lt_of_mem_ratRecipSumGenSet`, `ratRecipSumGenSet_eq_empty_of_le_two`,
@@ -440,7 +440,7 @@ theorem gcd_sq_dvd_two_mul_add_of_mem_ratRecipSumGenSet_two {k a b : ℤ}
   rw [hsum]
   exact Int.dvd_sub (Int.dvd_sub hab (pow_dvd_pow_of_dvd ha 2)) (pow_dvd_pow_of_dvd hb 2)
 
-/-- Conjecture 4.2 for `r = 2` (Miller–Nikolakopoulos–Srinivasan, `arXiv:2605.19083v1`): for every
+/-- Conjecture 4.2 for `r = 2` (Miller–Nikolakopoulos–Srinivasan, `arXiv:2605.19083v2`): for every
 solution `(a, b) ∈ ratRecipSumGenSet 2 k`, `2 * (a + b) / gcd(a, b) ^ 2` lies in
 `{1, 2, 3, 4, 5, 8}`, taking values `{1, 5}` for `k = 3`, `{2, 3}` for `k = 4`, and `{4, 8}` for
 `k = 6`. -/

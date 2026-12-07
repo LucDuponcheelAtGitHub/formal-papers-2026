@@ -1,5 +1,7 @@
 # Robust Optimal Control of Arbitrarily Switched Systems: A Path-Complete Framework
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of the mathematical definitions, propositions, theorems, corollaries, algorithmic invariants, and benchmark models in Léa Ninite, Adrien Banse, Guillaume O. Berger, and Raphaël M. Jungers, *Robust Optimal Control of Arbitrarily Switched Systems: A Path-Complete Framework* (`arXiv:2607.15055v1`).
 
 ## Source & Attribution

@@ -550,7 +550,7 @@ private theorem exists_block_skewHermitian_diag {m : ℕ} (r₀ : ℝ)
     (ρ : Fin m → ℝ) (hρ : Monotone ρ)
     {E : Matrix (Fin m) (Fin m) ℂ} (hE : E.IsSymm) :
     ∃ (W : unitary (Matrix (Fin m) (Fin m) ℍ[ℝ[ε]])) (R : Fin m → ℝ),
-      Monotone R ∧
+      Monotone R ∧ (r₀ = 0 → ∀ j, 0 ≤ R j) ∧
       W.1 * Matrix.quatDualMk (Matrix.diagImI (fun _ ↦ r₀))
               (Matrix.diagImI ρ + (quatJ • complexMatToQuat E)) * W.1ᴴ =
         Matrix.diagonal (fun j ↦ Quaternion.dualNumberEquiv.symm (r₀ • quatI, R j • quatI)) := by
@@ -562,9 +562,10 @@ private theorem exists_block_skewHermitian_diag {m : ℕ} (r₀ : ℝ)
       have hJE : (quatJ • complexMatToQuat E)ᴴ = -(quatJ • complexMatToQuat E) :=
         (isSymm_iff_quatJ_smul_skewHermitian E).mp hE
       rw [Matrix.conjTranspose_add, Matrix.conjTranspose_diagImI, hJE, neg_add]
-    obtain ⟨Q₀, R, hR_mono, _, hQ₀_diag⟩ :=
+    obtain ⟨Q₀, R, hR_mono, hR_nonneg, hQ₀_diag⟩ :=
       Matrix.exists_quatUnitary_mul_mul_conjTranspose_eq_diagImI_monotone hS
-    refine ⟨⟨Matrix.quatDualMk Q₀.1 0, quatDualMk_zero_mem_unitary Q₀.2⟩, R, hR_mono, ?_⟩
+    refine ⟨⟨Matrix.quatDualMk Q₀.1 0, quatDualMk_zero_mem_unitary Q₀.2⟩,
+      R, hR_mono, fun _ ↦ hR_nonneg, ?_⟩
     have hzero : Matrix.diagImI (fun _ : Fin m ↦ (0 : ℝ)) = 0 := by
       refine Matrix.ext fun i j ↦ ?_
       by_cases hij : i = j
@@ -591,7 +592,7 @@ private theorem exists_block_skewHermitian_diag {m : ℕ} (r₀ : ℝ)
     have hWι_unit : Wι ∈ unitary (Matrix ι₂ ι₂ ℍ[ℝ[ε]]) :=
       mul_mem (mul_mem Yblk.2 Zblk.2) Qblk.2
     let W : Matrix (Fin m) (Fin m) ℍ[ℝ[ε]] := Matrix.reindex e₂ e₂ Wι
-    refine ⟨⟨W, reindex_mem_unitary e₂ hWι_unit⟩, ρ, hρ, ?_⟩
+    refine ⟨⟨W, reindex_mem_unitary e₂ hWι_unit⟩, ρ, hρ, fun h ↦ absurd h hr₀_zero, ?_⟩
     have hA₃_re :
         Matrix.reindex e₂.symm e₂.symm
           (Matrix.quatDualMk (Matrix.diagImI (fun _ ↦ r₀))
@@ -1045,17 +1046,19 @@ private theorem step1_fst_blockDiag {n : ℕ}
     ∃ (U₁ : unitary (Matrix (Fin n) (Fin n) ℍ[ℝ[ε]])) (r : ℕ) (k : Fin r → ℕ)
       (rVal : Fin r → ℝ) (e : (Σ s : Fin r, Fin (k s)) ≃ Fin n),
       (∀ s, 0 < k s) ∧ (∑ s, k s = n) ∧ (∀ s, 0 ≤ rVal s) ∧ StrictMono rVal ∧
+      (∀ p q : Σ s : Fin r, Fin (k s),
+        e p ≤ e q ↔ p.1 < q.1 ∨ (p.1 = q.1 ∧ (p.2 : ℕ) ≤ q.2)) ∧
       let A₁ : Matrix (Σ s : Fin r, Fin (k s)) (Σ s : Fin r, Fin (k s)) ℍ[ℝ[ε]] :=
         Matrix.reindex e.symm e.symm (U₁.1 * A * U₁.1ᴴ)
       A₁ᴴ = -A₁ ∧
       Matrix.quatDualFst A₁ = Matrix.diagImI (fun a : Σ s : Fin r, Fin (k s) ↦ rVal a.1) := by
   have hA_fst_skew : (Matrix.quatDualFst A)ᴴ = -Matrix.quatDualFst A := by
     rw [← Matrix.quatDualFst_conjTranspose, hA, Matrix.quatDualFst_neg]
-  obtain ⟨U₀, r, k, rVal, e, hk_pos, hk_sum, hr_nonneg, hr_strict, hU₀_diag⟩ :=
+  obtain ⟨U₀, r, k, rVal, e, hk_pos, hk_sum, hr_nonneg, hr_strict, he_ord, hU₀_diag⟩ :=
     exists_quatUnitary_skewHermitian_blockDiag hA_fst_skew
   let U₁ : unitary (Matrix (Fin n) (Fin n) ℍ[ℝ[ε]]) :=
     ⟨Matrix.quatDualMk U₀.1 0, quatDualMk_zero_mem_unitary U₀.2⟩
-  refine ⟨U₁, r, k, rVal, e, hk_pos, hk_sum, hr_nonneg, hr_strict, ?_, ?_⟩
+  refine ⟨U₁, r, k, rVal, e, hk_pos, hk_sum, hr_nonneg, hr_strict, he_ord, ?_, ?_⟩
   · have hconj : (U₁.1 * A * U₁.1ᴴ)ᴴ = -(U₁.1 * A * U₁.1ᴴ) := by
       calc (U₁.1 * A * U₁.1ᴴ)ᴴ = U₁.1 * Aᴴ * U₁.1ᴴ := by
               simp only [Matrix.conjTranspose_mul, Matrix.conjTranspose_conjTranspose,
@@ -1090,7 +1093,7 @@ private theorem steps2to6_blockAligned_skewDiag {r : ℕ} {k : Fin r → ℕ}
       Matrix.diagImI (fun a : Σ s : Fin r, Fin (k s) ↦ rVal a.1)) :
     ∃ (Wι : unitary (Matrix (Σ s : Fin r, Fin (k s)) (Σ s : Fin r, Fin (k s)) ℍ[ℝ[ε]]))
       (RVal : ∀ s : Fin r, Fin (k s) → ℝ),
-      (∀ s, Monotone (RVal s)) ∧
+      (∀ s, Monotone (RVal s)) ∧ (∀ s, rVal s = 0 → ∀ j, 0 ≤ RVal s j) ∧
       Wι.1 * A₁ * Wι.1ᴴ =
         Matrix.diagonal fun a : Σ s : Fin r, Fin (k s) ↦
           Quaternion.dualNumberEquiv.symm (rVal a.1 • quatI, RVal a.1 a.2 • quatI) := by
@@ -1099,7 +1102,7 @@ private theorem steps2to6_blockAligned_skewDiag {r : ℕ} {k : Fin r → ℕ}
     step2_offDiag_blockElim hr_nonneg hr_strict hA₁_skew hA₁_fst
   obtain ⟨Vblk, ρ, E, hρ_mono, hE_symm, hStep3⟩ :=
     step3_complex_skewDiag rVal hM_skew hN_symm
-  choose Wblock RVal hRVal_mono hWblock_diag using fun s : Fin r ↦
+  choose Wblock RVal hRVal_mono hRVal_nonneg hWblock_diag using fun s : Fin r ↦
     exists_block_skewHermitian_diag (rVal s) (ρ s) (hρ_mono s) (hE_symm s)
   let Wtail : Matrix ι ι ℍ[ℝ[ε]] := Matrix.blockDiagonal' fun s : Fin r ↦ (Wblock s).1
   have hWtail_unit : Wtail ∈ unitary (Matrix ι ι ℍ[ℝ[ε]]) :=
@@ -1107,7 +1110,7 @@ private theorem steps2to6_blockAligned_skewDiag {r : ℕ} {k : Fin r → ℕ}
   let Wι : Matrix ι ι ℍ[ℝ[ε]] := Wtail * Vblk.1 * Pblk.1
   have hWι_unit : Wι ∈ unitary (Matrix ι ι ℍ[ℝ[ε]]) :=
     mul_mem (mul_mem hWtail_unit Vblk.2) Pblk.2
-  refine ⟨⟨Wι, hWι_unit⟩, RVal, hRVal_mono, ?_⟩
+  refine ⟨⟨Wι, hWι_unit⟩, RVal, hRVal_mono, hRVal_nonneg, ?_⟩
   calc (Wtail * Vblk.1 * Pblk.1) * A₁ * (Wtail * Vblk.1 * Pblk.1)ᴴ
       = Wtail * (Vblk.1 * (Pblk.1 * A₁ * Pblk.1ᴴ) * Vblk.1ᴴ) * Wtailᴴ := by
           simp only [Matrix.conjTranspose_mul, Matrix.mul_assoc]
@@ -1137,26 +1140,18 @@ private theorem steps2to6_blockAligned_skewDiag {r : ℕ} {k : Fin r → ℕ}
           · have hne : (⟨s, i⟩ : ι) ≠ ⟨t, j⟩ := fun h ↦ hst (congrArg Sigma.fst h)
             simp [Matrix.blockDiagonal'_apply_ne _ _ _ hst, hne]
 
-/-- **Theorem 3.8**: Suppose that
-$A = A_{st} + A_{\mathcal{I}}\varepsilon \in \mathbb{DQ}^{n \times n}$
-is a skew-Hermitian matrix ($A^* = -A$). Then there exist a unitary matrix
-$W \in \mathbb{DQ}^{n \times n}$ and a diagonal matrix $\Sigma \in \mathbb{DQ}^{n \times n}$
-such that
-$$W A W^* = \Sigma = \mathrm{diag}\bigl(
-  r_1 \boldsymbol{i} + R_{11}\boldsymbol{i}\varepsilon, \dots,
-  r_1 \boldsymbol{i} + R_{1k_1}\boldsymbol{i}\varepsilon,
-  r_2 \boldsymbol{i} + R_{21}\boldsymbol{i}\varepsilon, \dots,
-  r_r \boldsymbol{i} + R_{rk_r}\boldsymbol{i}\varepsilon
-\bigr)$$
-with $0 \le r_1 < \dots < r_r$, $R_{i1} \le \dots \le R_{ik_i}$, $\sum_{i=1}^r k_i = n$, and every
-diagonal entry of $\Sigma$ is a right eigenvalue of $A$. -/
-theorem exists_dualQuatUnitary_skewHermitian_diag {n : ℕ}
+/-- **Theorem 3.8 (with infinitesimal nonnegativity for $r_s = 0$)**:
+Unitary diagonalization of skew-Hermitian dual quaternion matrices with
+additionally `0 ≤ RVal s j` whenever `rVal s = 0`. -/
+theorem exists_dualQuatUnitary_skewHermitian_diag_nonneg {n : ℕ}
     {A : Matrix (Fin n) (Fin n) ℍ[ℝ[ε]]} (hA : Aᴴ = -A) :
     ∃ (W : unitary (Matrix (Fin n) (Fin n) ℍ[ℝ[ε]])) (r : ℕ) (k : Fin r → ℕ)
       (rVal : Fin r → ℝ) (RVal : ∀ s : Fin r, Fin (k s) → ℝ)
       (e : (Σ s : Fin r, Fin (k s)) ≃ Fin n),
       (∀ s, 0 < k s) ∧ (∑ s, k s = n) ∧ (∀ s, 0 ≤ rVal s) ∧ StrictMono rVal ∧
-      (∀ s, Monotone (RVal s)) ∧
+      (∀ s, Monotone (RVal s)) ∧ (∀ s, rVal s = 0 → ∀ j, 0 ≤ RVal s j) ∧
+      (∀ p q : Σ s : Fin r, Fin (k s),
+        e p ≤ e q ↔ p.1 < q.1 ∨ (p.1 = q.1 ∧ (p.2 : ℕ) ≤ q.2)) ∧
       W.1 * A * W.1ᴴ =
         (Matrix.diagonal fun m ↦
           Quaternion.dualNumberEquiv.symm
@@ -1165,9 +1160,9 @@ theorem exists_dualQuatUnitary_skewHermitian_diag {n : ℕ}
         Matrix.IsDualQuatRightEigenpair A (fun l ↦ W.1ᴴ l m)
           (Quaternion.dualNumberEquiv.symm
             (rVal (e.symm m).1 • quatI, RVal (e.symm m).1 (e.symm m).2 • quatI)) := by
-  obtain ⟨U₁, r, k, rVal, e, hk_pos, hk_sum, hr_nonneg, hr_strict, hA₁_skew, hA₁_fst⟩ :=
+  obtain ⟨U₁, r, k, rVal, e, hk_pos, hk_sum, hr_nonneg, hr_strict, he_ord, hA₁_skew, hA₁_fst⟩ :=
     step1_fst_blockDiag hA
-  obtain ⟨Wι, RVal, hRVal_mono, hWι_diag⟩ :=
+  obtain ⟨Wι, RVal, hRVal_mono, hRVal_nonneg, hWι_diag⟩ :=
     steps2to6_blockAligned_skewDiag hr_nonneg hr_strict hA₁_skew hA₁_fst
   let W : unitary (Matrix (Fin n) (Fin n) ℍ[ℝ[ε]]) :=
     ⟨Matrix.reindex e e Wι.1 * U₁.1, mul_mem (reindex_mem_unitary e Wι.2) U₁.2⟩
@@ -1192,10 +1187,46 @@ theorem exists_dualQuatUnitary_skewHermitian_diag {n : ℕ}
             · subst hxy; simp [d]
             · have hsymm : e.symm x ≠ e.symm y := e.symm.injective.ne hxy
               simp [d, hxy, hsymm]
-  refine ⟨W, r, k, rVal, RVal, e, hk_pos, hk_sum, hr_nonneg, hr_strict, hRVal_mono, hW_diag, ?_⟩
+  refine ⟨W, r, k, rVal, RVal, e, hk_pos, hk_sum, hr_nonneg, hr_strict, hRVal_mono,
+    hRVal_nonneg, he_ord, hW_diag, ?_⟩
   intro m
   exact Matrix.IsDualQuatRightEigenpair.col_conjTranspose_of_unitary_mul_mul_eq_diagonal
     W.2 hW_diag m
+
+/-- **Theorem 3.8**: Suppose that
+$A = A_{st} + A_{\mathcal{I}}\varepsilon \in \mathbb{DQ}^{n \times n}$
+is a skew-Hermitian matrix ($A^* = -A$). Then there exist a unitary matrix
+$W \in \mathbb{DQ}^{n \times n}$ and a diagonal matrix $\Sigma \in \mathbb{DQ}^{n \times n}$
+such that
+$$W A W^* = \Sigma = \mathrm{diag}\bigl(
+  r_1 \boldsymbol{i} + R_{11}\boldsymbol{i}\varepsilon, \dots,
+  r_1 \boldsymbol{i} + R_{1k_1}\boldsymbol{i}\varepsilon,
+  r_2 \boldsymbol{i} + R_{21}\boldsymbol{i}\varepsilon, \dots,
+  r_r \boldsymbol{i} + R_{rk_r}\boldsymbol{i}\varepsilon
+\bigr)$$
+with $0 \le r_1 < \dots < r_r$, $R_{i1} \le \dots \le R_{ik_i}$, $\sum_{i=1}^r k_i = n$, and every
+diagonal entry of $\Sigma$ is a right eigenvalue of $A$. -/
+theorem exists_dualQuatUnitary_skewHermitian_diag {n : ℕ}
+    {A : Matrix (Fin n) (Fin n) ℍ[ℝ[ε]]} (hA : Aᴴ = -A) :
+    ∃ (W : unitary (Matrix (Fin n) (Fin n) ℍ[ℝ[ε]])) (r : ℕ) (k : Fin r → ℕ)
+      (rVal : Fin r → ℝ) (RVal : ∀ s : Fin r, Fin (k s) → ℝ)
+      (e : (Σ s : Fin r, Fin (k s)) ≃ Fin n),
+      (∀ s, 0 < k s) ∧ (∑ s, k s = n) ∧ (∀ s, 0 ≤ rVal s) ∧ StrictMono rVal ∧
+      (∀ s, Monotone (RVal s)) ∧
+      (∀ p q : Σ s : Fin r, Fin (k s),
+        e p ≤ e q ↔ p.1 < q.1 ∨ (p.1 = q.1 ∧ (p.2 : ℕ) ≤ q.2)) ∧
+      W.1 * A * W.1ᴴ =
+        (Matrix.diagonal fun m ↦
+          Quaternion.dualNumberEquiv.symm
+            (rVal (e.symm m).1 • quatI, RVal (e.symm m).1 (e.symm m).2 • quatI)) ∧
+      ∀ m : Fin n,
+        Matrix.IsDualQuatRightEigenpair A (fun l ↦ W.1ᴴ l m)
+          (Quaternion.dualNumberEquiv.symm
+            (rVal (e.symm m).1 • quatI, RVal (e.symm m).1 (e.symm m).2 • quatI)) := by
+  obtain ⟨W, r, k, rVal, RVal, e, hk_pos, hk_sum, hr_nonneg, hr_strict, hRVal_mono, _,
+    he_ord, hW_diag, hEig⟩ := exists_dualQuatUnitary_skewHermitian_diag_nonneg hA
+  exact ⟨W, r, k, rVal, RVal, e, hk_pos, hk_sum, hr_nonneg, hr_strict, hRVal_mono,
+    he_ord, hW_diag, hEig⟩
 
 /-- **Theorem 3.8 (, right-eigenvalue property)**: If $W \in \mathbb{DQ}^{n \times n}$ is
 unitary and $W A W^* = \Sigma$ is diagonal, then every diagonal entry $\Sigma_{mm}$ is a right

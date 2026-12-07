@@ -95,22 +95,22 @@ of Tong and Manea (`arXiv:2607.00168v1`), proved under standard Lean axioms:
 
 ## Source correspondence
 
-- `\label{lem:period2}` (`main.tex`, lines 132–142, 567–571):
+- Lemma 1 (`main.tex`, lines 132–142 and 567–571):
   `period2OptCap_gt`, `isMaxOn_period2ExogenousProfit_period2OptCap`,
   `eq_period2OptCap_of_isMaxOn`, `twoPeriodExogenousProfit_period2OptCap`.
-- `\label{eq:phi-def}`, `\label{eq:F-SP}` (lines 143–207):
+- Equations (1)–(7) (`main.tex`, lines 143–207):
   `hasDerivAt_contValue`, `monotoneOn_contValue`, `strictMonoOn_contValue`, `valNP_diag`,
   `hasDerivAt_valNF`, `hasDerivAt_valNP_left`, `hasDerivAt_valSP`, `focSP_sub_focNP`,
   `focNP_sub_focNF`, `isNashEquilibriumOn_valNP`.
-- `\label{lem:ladder}` (lines 216–222, 572–598): `valNF_eqCapNF1_le_valSP_eqCapNP1`,
+- Lemma 2 (`main.tex`, lines 216–222 and 572–598): `valNF_eqCapNF1_le_valSP_eqCapNP1`,
   `valNF_eqCapNF1_lt_valSP_eqCapNP1`.
-- `\label{prop:ladder}` (lines 226–232, 611–615): `welfareNF_le_welfareNP`,
+- Proposition 1 (`main.tex`, lines 226–232 and 611–615): `welfareNF_le_welfareNP`,
   `welfareNP_le_welfareSP`, `welfareNF_lt_welfareNP`, `welfareNP_lt_welfareSP`.
-- `\label{prop:underinvestment}` (lines 234–242, 617–638): `deriv_pos_of_strictMonoOn_of_concaveOn`,
+- Proposition 2 (`main.tex`, lines 234–242 and 617–638): `deriv_pos_of_strictMonoOn_of_concaveOn`,
   `eqCapNP1_le_eqCapSP1`, `eqCapNP2_le_eqCapSP2`, `eqCapNP1_lt_eqCapSP1`, `eqCapNP2_lt_eqCapSP2`.
-- `\label{prop:reversal}` (lines 244–259, 640–644): `eqCapNP1_gt_eqCapNF1_iff`,
+- Proposition 3 (`main.tex`, lines 244–259 and 640–644): `eqCapNP1_gt_eqCapNF1_iff`,
   `eqCapNP1_eq_eqCapNF1_iff`, `eqCapNP1_lt_eqCapNF1_iff`.
-- `\label{prop:cs}` (lines 265–278, 646–651): `welfareWedgePool_nonneg`,
+- Proposition 4 (`main.tex`, lines 265–278 and 646–651): `welfareWedgePool_nonneg`,
   `welfareWedgeCoord_nonneg`, `eqCap_const_eq`, `welfareWedgePool_eq_zero_of_const`,
   `welfareWedgeCoord_eq_zero_of_const`, `welfareWedgePool_pos`, `welfareWedgeCoord_pos`.
 
@@ -119,7 +119,7 @@ of Tong and Manea (`arXiv:2607.00168v1`), proved under standard Lean axioms:
 None.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2607_00168
 

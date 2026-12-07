@@ -22,22 +22,22 @@ This module formalizes Section 2 (`Preliminaries`) of Ruijun Wang,
 *Finite Borel asymptotic dimension of bounded-to-one commutative monoid actions*
 (`arXiv:2609.17177`):
 
-1. **Partition definition and colored covers (`lem:colored`)**:
+1. **Partition definition and colored covers (Lemma 2.2)**:
    `HasPartitionAsdimLE`, `HasColoredSComponentsLE`, and `HasColoredSDisjointCoversLE`, their
    three-way equivalence (`lem_colored`), and equivalence with `CoarseSpace.HasAsymptoticDimLE`
    for `CoarseSpace.ofPseudoEMetricSpace` (`hasAsymptoticDimLE_iff_hasPartitionAsdimLE`).
-2. **Quasi-isometry invariance (`lem:qi`)**:
+2. **Quasi-isometry invariance (Lemma 2.4)**:
    Direct proof of quasi-isometry invariance for pseudo-extended metric spaces with parameters
    $a \ge 1$, $b \ge 0$, $R \ge 0$ (`IsQuasiIsometricEmbedding.hasAsymptoticDimLE_of_le`,
    `IsQuasiIsometric.hasAsymptoticDimLE_iff`, `IsQuasiIsometry.hasAsymptoticDimLE_iff`,
    `IsQuasiIsometric.asymptoticDim_eq`, `lem_qi`, `lem_qi_hasAsymptoticDimLE_iff`).
-3. **Finite union theorem (`lem:finite-union`)**:
+3. **Finite union theorem (Lemma 2.3)**:
    Binary union theorem via `(2 * D + 3 * s)`-disjoint enlargement
    (`hasAsymptoticDimLESet_union_of_enat`) and finite indexed union theorem
    (`hasAsymptoticDimLESet_iUnion_finset_of_enat`, `lem_finite_union`).
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2609_17177
 
@@ -50,6 +50,7 @@ section PartitionsAndColoredCovers
 space `X` has `HasPartitionAsdimLE n` if for every integer `s ≥ 1`, there exist a uniform
 diameter bound `D : ℕ` and a pairwise disjoint partition `P : Set (Set X)` of `X` whose parts
 have diameter at most `D`, such that every closed `s`-ball meets at most `n + 1` parts of `P`. -/
+@[expose]
 def HasPartitionAsdimLE (n : ℕ) {X : Type*} [PseudoEMetricSpace X] : Prop :=
   ∀ s : ℕ, 1 ≤ s → ∃ (D : ℕ) (P : Set (Set X)),
     Pairwise (Disjoint on (Subtype.val : P → Set X)) ∧
@@ -663,7 +664,7 @@ theorem IsQuasiIsometric.asymptoticDim_eq {X Y : Type*} [PseudoEMetricSpace X]
     exact hiff_sub n
   simp only [CoarseSpace.asymptoticDim, CoarseSpace.asymptoticDimSet, hiff_set]
 
-/-- **Quasi-isometry invariance of asymptotic dimension** (`lem:qi`): if two pseudo-extended metric
+/-- **Quasi-isometry invariance of asymptotic dimension** (Lemma 2.4): if two pseudo-extended metric
 spaces `X` and `Y` are quasi-isometric (with real parameters `a ≥ 1`, `b ≥ 0`, `R ≥ 0`), then they
 have equal asymptotic dimension. -/
 theorem lem_qi {X Y : Type*} [PseudoEMetricSpace X] [PseudoEMetricSpace Y]
@@ -672,7 +673,7 @@ theorem lem_qi {X Y : Type*} [PseudoEMetricSpace X] [PseudoEMetricSpace Y]
       @CoarseSpace.asymptoticDim Y (CoarseSpace.ofPseudoEMetricSpace Y) :=
   h.asymptoticDim_eq
 
-/-- Bounded-dimension form of quasi-isometry invariance (`lem:qi`): quasi-isometric
+/-- Bounded-dimension form of quasi-isometry invariance (Lemma 2.4): quasi-isometric
 pseudo-extended metric spaces satisfy `HasAsymptoticDimLE n` simultaneously for every `n : ℕ`. -/
 theorem lem_qi_hasAsymptoticDimLE_iff {X Y : Type*} [PseudoEMetricSpace X] [PseudoEMetricSpace Y]
     (h : IsQuasiIsometric X Y) {n : ℕ} :
@@ -850,7 +851,7 @@ private lemma hasAsymptoticDimLESet_empty_of_pseudoEMetric {n : ℕ} {X : Type*}
     rintro W₁ _ _ _ _
     exact False.elim W₁.2
 
-/-- **Finite indexed union theorem for asymptotic dimension** (`lem:finite-union`): for any finite
+/-- **Finite indexed union theorem for asymptotic dimension** (Lemma 2.3): for any finite
 index set `I : Finset ι` and family `A : ι → Set X` in a pseudo-extended metric space `X`, if every
 `A i` (`i ∈ I`) satisfies `CoarseSpace.HasAsymptoticDimLESet n (A i)`, then so does
 `⋃ i ∈ I, A i`. -/
@@ -870,7 +871,7 @@ theorem hasAsymptoticDimLESet_iUnion_finset_of_enat {ι X : Type*} [PseudoEMetri
       (hA i (Finset.mem_insert_self i I'))
       (ih fun j hj ↦ hA j (Finset.mem_insert_of_mem hj))
 
-/-- **Finite union theorem for asymptotic dimension** (`lem:finite-union`): for any finite index
+/-- **Finite union theorem for asymptotic dimension** (Lemma 2.3): for any finite index
 set `I : Finset ι` and family `A : ι → Set X` in a pseudo-extended metric space `X`, if every
 `A i` (`i ∈ I`) satisfies `CoarseSpace.HasAsymptoticDimLESet n (A i)`, then so does
 `⋃ i ∈ I, A i`. -/

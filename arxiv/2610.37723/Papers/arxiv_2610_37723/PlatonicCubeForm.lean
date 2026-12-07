@@ -8,8 +8,8 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Jan Moser, "Jacob's ladders and wander from
    Hardy-Littlewood integral (1918) to the $\zeta$-Platonic cube form of equivalent of the
-   Fermat-Wiles theorem", arXiv:2610.37723, https://arxiv.org/abs/2610.37723. Original paper
-   copyright (c) 2026 the author(s), licensed under CC BY 4.0
+   Fermat-Wiles theorem", arXiv:2610.37723v1, https://arxiv.org/abs/2610.37723v1. Original paper
+   copyright (c) 2026 Jan Moser, licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
    statements and proofs translated and formalized in Lean 4; no endorsement by the original
@@ -17,15 +17,17 @@ module
 -/
 
 public import Papers.arxiv_2610_37723.CubeGeometry
+public import Papers.arxiv_2610_37723.HardyLittlewoodEvolution
 public import Papers.arxiv_2610_37723.RectSignalPartition
 
 import Mathlib.Analysis.Asymptotics.SpecificAsymptotics
 import Mathlib.Analysis.SpecialFunctions.Pow.Real
+import Papers.arxiv_2610_37723.JacobsLadder
 
 /-!
 # The $\zeta$-Platonic Cube Form of the Equivalent of the Fermat–Wiles Theorem
 
-This module formalizes Sections 5.1 and 5.2 of Jan Moser's preprint `arXiv:2610.37723`
+This module formalizes Sections 5.1 and 5.2 of Jan Moser's preprint `arXiv:2610.37723v1`
 (`JL83.tex`), constructing the $\zeta$-Platonic cubes $\{\mathscr{C}_p(n)\}_{p=1}^{q(n)}$ in
 the positive octant $O^1_{tyz} \subset \mathbb{R}^3$ (`EuclideanSpace ℝ (Fin 3)`) with 2D
 Euclidean Hausdorff surface area (`μHE[2]`), and proving Theorems 2–5, Corollary 1, Lemma 2, and

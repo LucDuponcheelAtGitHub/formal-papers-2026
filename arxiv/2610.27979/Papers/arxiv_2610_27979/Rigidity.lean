@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Lorenzo Bagnasacco, Daniel Burgarth,
    Vittorio Giovannetti, Kazuya Yuasa, "Fer expansion of driven spins: closed-form recursion and
-   no-go theorems for termination", arXiv:2610.27979 (v1), https://arxiv.org/abs/2610.27979.
+   no-go theorems for termination", arXiv:2610.27979 (v2), https://arxiv.org/abs/2610.27979.
    Original paper copyright (c) 2026 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -26,7 +26,7 @@ This module formalizes the rigidity and no-go theorems showing that the Fer expa
 real-analytic $\mathfrak{su}(2)$-driven spin system cannot terminate or enter a solvable
 Rabi-precessing regime beyond first order unless the initial drive already belongs to the
 pairwise-commuting family $\mathcal{A}$ (Section II.B and Section IV of Bagnasacco, Burgarth,
-Giovannetti, and Yuasa, `arXiv:2610.27979v1`).
+Giovannetti, and Yuasa, `arXiv:2610.27979v2`).
 
 ## Main declarations
 

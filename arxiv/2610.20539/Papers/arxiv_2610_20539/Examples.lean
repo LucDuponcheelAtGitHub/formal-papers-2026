@@ -56,7 +56,7 @@ parameter-estimation structures, and concrete non-degenerate joint non-vacuity w
 
 * `main.tex` (`arXiv:2610.20539`):
   Section 3.1, Section 5.1,
-  Appendix C (`\label{app:benchmark_problems}`, Table 2 `\label{tab:benchmark_problem_summary}`),
+  Appendix C (Table 2),
   Section 5.2.1, Section 5.2.2.
 
 ## Formalization Notes
@@ -948,7 +948,7 @@ theorem witness_probabilistic_formulation_two_validity :
   have hω_val : hOmega 3 2 6 = 4 / 5 := by rw [hOmega_def]; norm_num
   have hhX : Metric.fillDistance (witnessGrid1 : Set (EuclideanSpace ℝ (Fin 1)))
       (unitBox (Fin 1)) < hOmega 3 2 6 := by rw [fillDistance_witnessGrid1, hω_val]; norm_num
-  have hprob := probabilistic_formulation_two_validity (ds := 1) (Ns := 2) (le_refl 1)
+  have hprob := probabilistic_formulation_two_validity (ds := 1) (Ns := 2)
     (by norm_num : (0 : ℝ) < 2) convex_unitBox isBounded_unitBox (unitBox_nonempty (Fin 1))
     witnessGrid1_nonempty witnessGrid1_subset_unitBox witnessObj_hasLipschitzGradOn
     hind hasLaw_clampUnitBox1_pi Sfit Zfit hZfit m neighbors h_iid_mem hSfit_sub

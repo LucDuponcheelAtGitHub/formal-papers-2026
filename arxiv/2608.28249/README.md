@@ -1,5 +1,7 @@
 # Formalization of `arXiv:2608.28249`
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of Michał Dymowski, *"Lattice points in high-dimensional $\ell^q$ balls with small radii"* (`arXiv:2608.28249v1`, 2026, `math.NT`).
 
 ## Source & Attribution

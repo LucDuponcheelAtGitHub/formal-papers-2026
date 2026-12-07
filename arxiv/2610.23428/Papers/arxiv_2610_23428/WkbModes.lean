@@ -67,14 +67,14 @@ proved under standard Lean axioms.
 ## Source correspondence
 
 * `main.tex`:
-  -  and `\eqref{eqn:use0}`: `wkbMomentum1D`, `wkbPhase1D`, `wkbAmplitude1D`,
+  - Section 2.1.1 (Case $d = 1$) and Eq. (9): `wkbMomentum1D`, `wkbPhase1D`, `wkbAmplitude1D`,
     `wkbAnsatz1D`, `sq_wkbAnsatz1D`, `deriv_wkbPhase1D_sq`, `liouvilleGreen_transport_1D`,
     `SolvesWkbOde1D`, `wkbAction1D`, `hasDerivAt_wkbAction1D_zero`, `wkbAction1D_conservation`.
-  - , `\eqref{eqn:phi}`, and `\eqref{eqn:use1}`: `polarAngularMode`,
+  - Section 2.1.2 (Case $d = 2$), Eq. (10), and Eq. (11): `polarAngularMode`,
     `integral_polarAngularMode_mul_eq_zero`, `polarRadialHelmholtzOp_sep`,
     `deriv_cylindricalOutgoingRadial_robin`, `wkbMomentum2D`, `SolvesWkbOde2D`, `wkbAction2D`,
     `hasDerivAt_wkbAction2D_zero`, `wkbAction2D_conservation`.
-  - Case $d = 3$, `\eqref{eqn:law_23d}`, and `\eqref{eqn:use2}`:
+  - Section 2.1.3 (Case $d = 3$), Eq. (12), and Eq. (13):
     `sphericalRadialLaplacianOp_inv_mul`, `deriv_sphericalOutgoingRadial_robin`,
     `realSphericalHarmonic`, `sphericalInnerReal_realSphericalHarmonic`, `wkbMomentum3D`,
     `SolvesWkbOde3D`, `wkbAction3D`, `hasDerivAt_wkbAction3D_zero`, `wkbAction3D_conservation`.

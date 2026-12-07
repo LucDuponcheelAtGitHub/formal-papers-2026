@@ -22,7 +22,7 @@ import Mathlib.MeasureTheory.Integral.IntervalIntegral.Basic
 
 This module formalizes the autocorrelation integral characterization of weak inhomogeneous
 $\gamma$-Poissonian pair correlation on the torus $\mathbb{T} = \mathrm{UnitAddCircle}$
-(Section 2, Lemma 2.1 of Tang and Zhou, `arXiv:2607.10773v1`), proved under standard Lean axioms:
+(Section 2, Lemma 2.1 of Tang and Zhou, `arXiv:2607.10773v2`), proved under standard Lean axioms:
 
 - **Circle closed-ball overlap measure**: computes the normalized Haar measure
   `volume.real (Metric.closedBall x r ∩ Metric.closedBall y r) = max 0 (2 * r - ‖x - y‖)`

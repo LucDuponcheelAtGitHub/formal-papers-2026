@@ -2,7 +2,7 @@ module
 /- Source paper attribution (adapted work):
 Adapted (AI-generated Lean 4 formalization) from: Jiaqi Liao, "EKR Results for Cuspidal
 Representations of GL_2(q)" ("EKR Results for Some Cuspidal Representations"),
-arXiv:2610.38472 (v1), https://arxiv.org/abs/2610.38472. Original paper copyright (c) 2026
+arXiv:2610.38472 (v3), https://arxiv.org/abs/2610.38472. Original paper copyright (c) 2026
 Jiaqi Liao, licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided
 without warranties (see Section 5 of https://creativecommons.org/licenses/by/4.0/legalcode).
 Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
@@ -14,7 +14,7 @@ public import Papers.arxiv_2610_38472.SpectralGraphBounds
 # Coset-Difference Matrix Spectrum and Cayley Clique–Coclique Bounds
 
 This module formalizes the subgroup coset-difference spectral bound and the Cayley clique–coclique
-bound used in Sections 4.2–4.3 of `arXiv:2610.38472v1`:
+bound used in Sections 4.2–4.3 of `arXiv:2610.38472v3`:
 
 1. **Coset-difference weights**: for nested subgroups `H ≤ T` of a finite group
    `G`, `cosetDiffWeight T H` takes value `|H|⁻¹` on `T \ H` and `0` elsewhere; `groupDiffMatrix
@@ -36,7 +36,7 @@ bound used in Sections 4.2–4.3 of `arXiv:2610.38472v1`:
 
 ## Source correspondence
 
-Corresponds to `EKR06.tex` (`arXiv:2610.38472v1`):
+Corresponds to `EKR06.tex` (`arXiv:2610.38472v3`):
 * Section 4.2: `cosetDiffWeight`, `sum_cosetDiffWeight`,
   `spectrum_real_groupDiffMatrix_cosetDiffWeight_subset`,
   `spectrum_real_groupDiffMatrix_cosetDiffWeight`.

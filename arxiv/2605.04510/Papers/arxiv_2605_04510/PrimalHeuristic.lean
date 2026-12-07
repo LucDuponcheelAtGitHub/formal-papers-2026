@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Leonard Boussioux, Alexandre Jacquillat,
    Ryne Reger, Jacob Wachspress, "Predictive and Prescriptive AI toward Optimizing Wildfire
-   Suppression", arXiv:2605.04510 (v1), https://arxiv.org/abs/2605.04510v1. Original paper copyright
+   Suppression", arXiv:2605.04510 (v2), https://arxiv.org/abs/2605.04510v2. Original paper copyright
    (c) 2026 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -22,7 +22,7 @@ import Mathlib.Tactic.NormNum
 # Iterative Demand-Capping Upper-Bounding Heuristic (Algorithm 7)
 
 Formalizes the literal iterative demand-capping upper-bounding heuristic `FireDemandHeuristic`
-(`arXiv:2605.04510v1`, Section 5.4 and Appendix B.9 (EC.2.9), Algorithm 7) built on top of the
+(`arXiv:2605.04510v2`, Section 5.4 and Appendix B.9 (EC.2.9), Algorithm 7) built on top of the
 alternating Step-1 column-and-cut solver (`step1CGAndCuts` from `ColumnCutSolver`) and the Step-2
 restricted master integer solver (`solveRmpIP` from `MasterLP`), together with exact Step-1/Step-2
 optimality certificates and a fractional-root wildfire benchmark.
@@ -56,7 +56,7 @@ optimality certificates and a fractional-root wildfire benchmark.
 ## Source correspondence
 
 Corresponds to Section 5.4 and Appendix B.9 (EC.2.9, Algorithm 7, `main.tex:1627-1639`) of
-`main.tex` (`arXiv:2605.04510v1`).
+`main.tex` (`arXiv:2605.04510v2`).
 
 ## Formalization notes
 

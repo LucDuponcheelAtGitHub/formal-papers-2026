@@ -66,16 +66,16 @@ under standard Lean axioms:
 
 ## Source correspondence
 
-* `sections/groups.tex` (`\label{G:sec:q523}`, lines 486–728):
-  §5.1 & `\label{G:lem:folnergrow}` (lines 499–545), §5.2 & `\label{G:thm:q523literal}` (lines
-  547–617), §5.3, & `\label{G:thm:repairA}` (lines 652–718).
+* `sections/groups.tex` (Section 5, lines 486–728):
+  §5.1 & Lemma 5.1 (lines 499–545), §5.2 & Theorem 5.2 (lines
+  547–617), §5.3, & Theorem 5.5 (lines 652–718).
 
 ## Formalization Notes
 
 None.
 -/
 
-@[expose] public section
+public section
 
 open Filter Set
 open scoped Pointwise Topology symmDiff
@@ -86,6 +86,7 @@ namespace Papers.arxiv_2610_39637
 
 /-- A left Følner sequence in a group $G$: nonempty finite subsets $\Phi_M \subseteq G$ with
 $|\Phi_M \cap g \Phi_M| / |\Phi_M| \to 1$ as $M \to \infty$ for every $g \in G$. -/
+@[expose]
 def IsLeftFolnerSeq {G : Type*} [Group G] (Φ : ℕ → Finset G) : Prop :=
   (∀ M : ℕ, (Φ M).Nonempty) ∧ ∀ g : G, Tendsto (fun M : ℕ ↦
     ((((Φ M : Set G) ∩ ((g * ·) '' (Φ M : Set G))).ncard : ℝ) / ((Φ M).card : ℝ))) atTop (𝓝 1)
@@ -251,6 +252,7 @@ theorem lem_folnergrow {G : Type*} [Group G] [Infinite G] {Φ : ℕ → Finset G
 /-! ### Row/column fibres in `G^2`, coordinate fibres in `G^d`, and corner configurations -/
 
 /-- Row fibre $A_g = \{h \in G : (g, h) \in A\}$ of $A \subseteq G \times G$ over $g \in G$. -/
+@[expose]
 def groupRowFibre {G : Type*} (A : Set (G × G)) (g : G) : Set G := {h : G | (g, h) ∈ A}
 theorem groupRowFibre_def {G : Type*} (A : Set (G × G)) (g : G) :
     groupRowFibre A g = {h : G | (g, h) ∈ A} := rfl
@@ -258,6 +260,7 @@ theorem groupRowFibre_def {G : Type*} (A : Set (G × G)) (g : G) :
     h ∈ groupRowFibre A g ↔ (g, h) ∈ A := Iff.rfl
 
 /-- Column fibre $A^h = \{g \in G : (g, h) \in A\}$ of $A \subseteq G \times G$ over $h \in G$. -/
+@[expose]
 def groupColFibre {G : Type*} (A : Set (G × G)) (h : G) : Set G := {g : G | (g, h) ∈ A}
 theorem groupColFibre_def {G : Type*} (A : Set (G × G)) (h : G) :
     groupColFibre A h = {g : G | (g, h) ∈ A} := rfl
@@ -266,6 +269,7 @@ theorem groupColFibre_def {G : Type*} (A : Set (G × G)) (h : G) :
 
 /-- Cofinite lower density $\liminf_{g \to \infty} \underline{d}_\Phi(A_g)$ of row fibres of
 $A \subseteq G \times G$. -/
+@[expose]
 noncomputable def rowFibreLiminf {G : Type*} (Φ : ℕ → Finset G) (A : Set (G × G)) : ℝ :=
   Filter.liminf (fun g : G ↦ folnerLowerDensity Φ (groupRowFibre A g)) Filter.cofinite
 theorem rowFibreLiminf_def {G : Type*} (Φ : ℕ → Finset G) (A : Set (G × G)) :
@@ -273,6 +277,7 @@ theorem rowFibreLiminf_def {G : Type*} (Φ : ℕ → Finset G) (A : Set (G × G)
       Filter.liminf (fun g : G ↦ folnerLowerDensity Φ (groupRowFibre A g)) Filter.cofinite := rfl
 
 /-- Positivity of the cofinite lower row-fibre density `0 < rowFibreLiminf Φ A`. -/
+@[expose]
 def SatisfiesRowFibrePosLiminf {G : Type*} (Φ : ℕ → Finset G) (A : Set (G × G)) : Prop :=
   0 < rowFibreLiminf Φ A
 theorem satisfiesRowFibrePosLiminf_def {G : Type*} (Φ : ℕ → Finset G) (A : Set (G × G)) :
@@ -281,6 +286,7 @@ theorem satisfiesRowFibrePosLiminf_def {G : Type*} (Φ : ℕ → Finset G) (A : 
     {A : Set (G × G)} : SatisfiesRowFibrePosLiminf Φ A ↔ 0 < rowFibreLiminf Φ A := Iff.rfl
 
 /-- Corner containment $\{(t, s), (b(i) t, s), (b(i) t, b(j) s) : i < j\} \subseteq A$. -/
+@[expose]
 def ContainsGroupCorner2D {G : Type*} [Mul G] (A : Set (G × G)) (p : G × G) (b : ℕ → G) : Prop :=
   p ∈ A ∧ (∀ i : ℕ, (b i * p.1, p.2) ∈ A) ∧ ∀ i j : ℕ, i < j → (b i * p.1, b j * p.2) ∈ A
 theorem containsGroupCorner2D_def {G : Type*} [Mul G] (A : Set (G × G)) (p : G × G) (b : ℕ → G) :
@@ -291,6 +297,7 @@ theorem containsGroupCorner2D_def {G : Type*} [Mul G] (A : Set (G × G)) (p : G 
       ∀ i j : ℕ, i < j → (b i * p.1, b j * p.2) ∈ A := Iff.rfl
 
 /-- The Cartesian cube $F^d = \mathrm{Fin}\, d \to F$ as a `Finset (Fin d → α)`. -/
+@[expose]
 def tupleCube {α : Type*} (d : ℕ) (F : Finset α) : Finset (Fin d → α) :=
   Fintype.piFinset fun _ : Fin d ↦ F
 theorem tupleCube_def {α : Type*} (d : ℕ) (F : Finset α) :
@@ -301,6 +308,7 @@ theorem tupleCube_def {α : Type*} (d : ℕ) (F : Finset α) :
     (tupleCube d F).card = F.card ^ d := by simp [tupleCube_def, Fintype.card_piFinset]
 
 /-- Appends $h \in \alpha$ to $y : \mathrm{Fin}\, (d - 1) \to \alpha$ as the last coordinate. -/
+@[expose]
 def appendLast {α : Type*} {d : ℕ} (y : Fin (d - 1) → α) (h : α) : Fin d → α :=
   fun r ↦ if hr : (r : ℕ) < d - 1 then y ⟨r, hr⟩ else h
 theorem appendLast_def {α : Type*} {d : ℕ} (y : Fin (d - 1) → α) (h : α) :
@@ -309,6 +317,7 @@ theorem appendLast_def {α : Type*} {d : ℕ} (y : Fin (d - 1) → α) (h : α) 
     appendLast y h r = if hr : (r : ℕ) < d - 1 then y ⟨r, hr⟩ else h := rfl
 
 /-- Prepends $x_1 \in \alpha$ to $y : \mathrm{Fin}\, (d - 1) \to \alpha$ as the first coordinate. -/
+@[expose]
 def prependFirst {α : Type*} {d : ℕ} (x₁ : α) (y : Fin (d - 1) → α) : Fin d → α :=
   fun r ↦ if hr : (r : ℕ) = 0 then x₁ else y ⟨(r : ℕ) - 1, by omega⟩
 theorem prependFirst_def {α : Type*} {d : ℕ} (x₁ : α) (y : Fin (d - 1) → α) :
@@ -318,6 +327,7 @@ theorem prependFirst_def {α : Type*} {d : ℕ} (x₁ : α) (y : Fin (d - 1) →
     prependFirst x₁ y r = if hr : (r : ℕ) = 0 then x₁ else y ⟨(r : ℕ) - 1, by omega⟩ := rfl
 
 /-- The last-coordinate fibre $\{h \in \alpha : (y_1, \dots, y_{d - 1}, h) \in A\}$ over $y$. -/
+@[expose]
 def lastCoordFibre {α : Type*} {d : ℕ} (A : Set (Fin d → α)) (y : Fin (d - 1) → α) : Set α :=
   {h : α | appendLast y h ∈ A}
 theorem lastCoordFibre_def {α : Type*} {d : ℕ} (A : Set (Fin d → α)) (y : Fin (d - 1) → α) :
@@ -326,6 +336,7 @@ theorem lastCoordFibre_def {α : Type*} {d : ℕ} (A : Set (Fin d → α)) (y : 
     {y : Fin (d - 1) → α} {h : α} : h ∈ lastCoordFibre A y ↔ appendLast y h ∈ A := Iff.rfl
 
 /-- The first-coordinate fibre $\{y \in \alpha^{d - 1} : (x_1, y) \in A\}$ over $x_1$. -/
+@[expose]
 def firstCoordFibre {α : Type*} {d : ℕ} (A : Set (Fin d → α)) (x₁ : α) : Set (Fin (d - 1) → α) :=
   {y : Fin (d - 1) → α | prependFirst x₁ y ∈ A}
 theorem firstCoordFibre_def {α : Type*} {d : ℕ} (A : Set (Fin d → α)) (x₁ : α) :
@@ -334,6 +345,7 @@ theorem firstCoordFibre_def {α : Type*} {d : ℕ} (A : Set (Fin d → α)) (x�
     {y : Fin (d - 1) → α} : y ∈ firstCoordFibre A x₁ ↔ prependFirst x₁ y ∈ A := Iff.rfl
 
 /-- Cofinite lower density of last-coordinate fibres of $A \subseteq \alpha^d$. -/
+@[expose]
 noncomputable def lastFibreLiminf {α : Type*} {d : ℕ} (Φ : ℕ → Finset α)
     (A : Set (Fin d → α)) : ℝ :=
   Filter.liminf (fun y : Fin (d - 1) → α ↦ folnerLowerDensity Φ (lastCoordFibre A y))
@@ -343,6 +355,7 @@ theorem lastFibreLiminf_def {α : Type*} {d : ℕ} (Φ : ℕ → Finset α) (A :
       (fun y : Fin (d - 1) → α ↦ folnerLowerDensity Φ (lastCoordFibre A y)) Filter.cofinite := rfl
 
 /-- Positivity condition `0 < lastFibreLiminf Φ A` on last-coordinate fibres of $A$. -/
+@[expose]
 def SatisfiesLastFibrePosLiminf {α : Type*} {d : ℕ} (Φ : ℕ → Finset α)
     (A : Set (Fin d → α)) : Prop := 0 < lastFibreLiminf Φ A
 theorem satisfiesLastFibrePosLiminf_def {α : Type*} {d : ℕ} (Φ : ℕ → Finset α)
@@ -351,6 +364,7 @@ theorem satisfiesLastFibrePosLiminf_def {α : Type*} {d : ℕ} (Φ : ℕ → Fin
     {A : Set (Fin d → α)} : SatisfiesLastFibrePosLiminf Φ A ↔ 0 < lastFibreLiminf Φ A := Iff.rfl
 
 /-- Cofinite lower density of first-coordinate fibres of $A \subseteq \alpha^d$. -/
+@[expose]
 noncomputable def firstFibreLiminf {α : Type*} {d : ℕ} (Φ : ℕ → Finset α)
     (A : Set (Fin d → α)) : ℝ :=
   Filter.liminf
@@ -362,6 +376,7 @@ theorem firstFibreLiminf_def {α : Type*} {d : ℕ} (Φ : ℕ → Finset α) (A 
       Filter.cofinite := rfl
 
 /-- Positivity condition `0 < firstFibreLiminf Φ A` on first-coordinate fibres of $A$. -/
+@[expose]
 def SatisfiesFirstFibrePosLiminf {α : Type*} {d : ℕ} (Φ : ℕ → Finset α)
     (A : Set (Fin d → α)) : Prop := 0 < firstFibreLiminf Φ A
 theorem satisfiesFirstFibrePosLiminf_def {α : Type*} {d : ℕ} (Φ : ℕ → Finset α)
@@ -371,6 +386,7 @@ theorem satisfiesFirstFibrePosLiminf_def {α : Type*} {d : ℕ} (Φ : ℕ → Fi
 
 /-- The $j$-th vertex ($0 \le j \le d$) of the $d$-dimensional multiplicative corner with base $t$
 and sequence $b$ along $i_1 < \dots < i_d$. -/
+@[expose]
 def groupCornerPoint {G : Type*} [Mul G] {d : ℕ} (t : Fin d → G) (b : ℕ → G) (i : Fin d → ℕ)
     (j : Fin (d + 1)) : Fin d → G :=
   fun r ↦ if (r : ℕ) < (j : ℕ) then b (i r) * t r else t r
@@ -383,6 +399,7 @@ theorem groupCornerPoint_def {G : Type*} [Mul G] {d : ℕ} (t : Fin d → G) (b 
     groupCornerPoint t b i j r = if (r : ℕ) < (j : ℕ) then b (i r) * t r else t r := rfl
 
 /-- Containment of the $(d + 1)$-point multiplicative corner configuration in $A \subseteq G^d$. -/
+@[expose]
 def ContainsGroupCorner {G : Type*} [Mul G] {d : ℕ} (A : Set (Fin d → G)) (t : Fin d → G)
     (b : ℕ → G) : Prop :=
   ∀ i : Fin d → ℕ, StrictMono i → ∀ j : Fin (d + 1), groupCornerPoint t b i j ∈ A
@@ -602,6 +619,7 @@ theorem twoDim_fibre_and_corner_equiv {G : Type*} [Mul G] (Φ : ℕ → Finset G
 
 /-- The enumeration counterexample $E_d = \{x \in G^d : e^{-1}(x_1) < e^{-1}(x_d)\}$ for a
 bijection $e : \mathbb{N} \simeq G$ and dimension $d \ge 2$. -/
+@[expose]
 def literalCornerCounterexample {G : Type*} (e : ℕ ≃ G) (d : ℕ) (hd : 2 ≤ d) : Set (Fin d → G) :=
   {x : Fin d → G | e.symm (x ⟨0, by omega⟩) < e.symm (x ⟨d - 1, by omega⟩)}
 theorem literalCornerCounterexample_def {G : Type*} (e : ℕ ≃ G) (d : ℕ) (hd : 2 ≤ d) :
@@ -821,6 +839,7 @@ theorem repairA_posNat_negative :
   exact hpair (idx k) (idx l) (hmono_idx (hmono_b.lt_iff_lt.mp hlt))
 
 /-- Clamped positive absolute value $|x|_+ = \max(|x|, 1)$ for $x \in \mathbb{Z}$. -/
+@[expose]
 def posAbsInt (x : ℤ) : ℕ := max x.natAbs 1
 theorem posAbsInt_def (x : ℤ) : posAbsInt x = max x.natAbs 1 := rfl
 @[simp] theorem one_le_posAbsInt (x : ℤ) : 1 ≤ posAbsInt x := le_max_right x.natAbs 1
@@ -828,6 +847,7 @@ theorem posAbsInt_mem_posNatSet (x : ℤ) : posAbsInt x ∈ posNatSet := one_le_
 
 /-- Transferred square-block set $\tilde{A} = \{(g, h) \in \mathbb{Z}^2 : h \ne 0,\; (|g|_+, |h|)
 \in A'\}$ in $\mathbb{Z} \times \mathbb{Z}$. -/
+@[expose]
 def intTransferSet : Set (ℤ × ℤ) :=
   {p : ℤ × ℤ | p.2 ≠ 0 ∧ (posAbsInt p.1, p.2.natAbs) ∈ exampleBlocksSet}
 theorem intTransferSet_def :
@@ -937,6 +957,7 @@ theorem lem_Ztransfer :
 
 /-- The $d$-dimensional integer transfer set
 $\tilde{A}^{(d)} = \{x \in \mathbb{Z}^d : (x_1, x_d) \in \tilde{A}\}$ for $d \ge 2$. -/
+@[expose]
 def intTransferSetDim (d : ℕ) (hd : 2 ≤ d) : Set (Fin d → ℤ) :=
   {x : Fin d → ℤ | (x ⟨0, by omega⟩, x ⟨d - 1, by omega⟩) ∈ intTransferSet}
 theorem intTransferSetDim_def (d : ℕ) (hd : 2 ≤ d) :
@@ -947,6 +968,7 @@ theorem intTransferSetDim_def (d : ℕ) (hd : 2 ≤ d) :
 
 /-- Containment of the additive top-corner points $(b(i_1) + t_1, \dots, b(i_d) + t_d)$ in
 $A \subseteq G^d$ for all strictly increasing index tuples $i_1 < \dots < i_d$. -/
+@[expose]
 def ContainsAddTopCorner {G : Type*} [Add G] {d : ℕ} (A : Set (Fin d → G)) (t : Fin d → G)
     (b : ℕ → G) : Prop :=
   ∀ i : Fin d → ℕ, StrictMono i → (fun r : Fin d ↦ b (i r) + t r) ∈ A

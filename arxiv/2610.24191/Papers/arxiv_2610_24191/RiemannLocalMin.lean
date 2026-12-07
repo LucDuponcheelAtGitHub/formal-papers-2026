@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Dustin G. Mixon, Tom Needham, Nathan
-   Willey, "Certifiably Correct Fréchet Means in Orbit Spaces", arXiv:2610.24191 (v1),
+   Willey, "Certifiably Correct Fréchet Means in Orbit Spaces", arXiv:2610.24191 (v2),
    https://arxiv.org/abs/2610.24191. Original paper copyright (c) 2026 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -17,7 +17,7 @@ public import Papers.arxiv_2610_24191.StateOfPlay
 # Riemannian Neighborhood Uniqueness of Karcher Means in Orbit Spaces
 
 This file formalizes Section 2.4 (`prop:riemannian`, `CurrentState.tex:217-280`) of Mixon,
-Needham, and Willey, *Certifiably Correct Fréchet Means in Orbit Spaces* (`arXiv:2610.24191v1`),
+Needham, and Willey, *Certifiably Correct Fréchet Means in Orbit Spaces* (`arXiv:2610.24191v2`),
 under standard Lean axioms:
 
 * Regular and irregular points (`IsRegularPoint`, `IsIrregularPoint`), orbit-invariance of

@@ -1,5 +1,7 @@
 # The Domb Apéry-Limit and a Proof of the Ramanujan Machine Conjecture Z2 (`arXiv:2604.06239v1`)
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of **Alex Shvets**, *"The Domb Apéry-limit and a proof of the Ramanujan
 Machine conjecture Z2"* (`arXiv:2604.06239v1`, submitted `2026-04-05`, updated `2026-04-09`),
 exported by `Papers/arxiv_2604_06239.lean` inside `namespace Papers.arxiv_2604_06239`.

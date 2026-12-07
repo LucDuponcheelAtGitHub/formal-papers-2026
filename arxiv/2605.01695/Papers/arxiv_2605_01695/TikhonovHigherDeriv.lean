@@ -21,7 +21,7 @@ import Mathlib.MeasureTheory.Integral.IntervalIntegral.FundThmCalculus
 # Higher-Order Quantitative Tikhonov Convergence (Section 3, Proposition 3.5(3))
 
 Formalizes Part 3 (Eq. (23)) of Proposition 3.5 in
-`main_v2.tex` (`arXiv:2605.01695v2`), establishing uniform-in-time
+`main_v2.tex` (`arXiv:2605.01695v1`), establishing uniform-in-time
 quantitative $C^\infty(0, \infty)$ small-$m$ error bounds between higher derivatives
 $\Theta^{(n)}(m, t)$ of the second-order inertial Winfree system and $\Theta^{(n)}(0, t)$ of the
 first-order Winfree system for every order $n \ge 1$.

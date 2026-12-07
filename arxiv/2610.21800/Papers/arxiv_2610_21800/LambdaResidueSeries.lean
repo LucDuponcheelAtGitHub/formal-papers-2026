@@ -36,10 +36,10 @@ $\mathbb{Q}$ from Section 3 of Bansal (`arXiv:2610.21800`) under standard Lean a
 
 ## Source correspondence
 
-* `Number_field_extension_of_Ramanujan_id._Bansal.tex`:
-  - Lemma `\ref{Special integral lemma}`: `numberFieldLambda_hasSum_residues`,
+* `Number_field_extension_of_Ramanujan_id._Bansal.tex` (`arXiv:2610.21800v2`):
+  - Lemma 3.2 (`...:415–427`): `numberFieldLambda_hasSum_residues`,
     `numberFieldLambda_eq_residue_sum`, `lambdaIntegrand_residue_*_eq_iteratedDeriv`
-  - Remark 1, eq. `\eqref{Integral from Titchmarsh}`: `digamma_add_one_eq_tsum`,
+  - Remark 1 (`...:444–467`), Eq. (3.6) (`...:460`): `digamma_add_one_eq_tsum`,
     `numberFieldLambda_rat_residue_*`, `numberFieldLambda_rat_eq`
 -/
 
@@ -312,7 +312,7 @@ private lemma lambdaIntegrand_pole_neg_nat_holo (K : Type*) [Field K] [NumberFie
     field_simp [pow_ne_zero (Module.finrank ℚ K) (sub_ne_zero.mpr hs0)]
 
 /-- Explicit `iteratedDeriv` formula for the residue of the $\lambda_K$-integrand at $s = 0$
-(order $d + 1$, Lemma `\ref{Special integral lemma}`). -/
+(order $d + 1$, Lemma 3.2, `Number_field_extension_of_Ramanujan_id._Bansal.tex:423`). -/
 theorem lambdaIntegrand_residue_zero_eq_iteratedDeriv (K : Type*) [Field K] [NumberField K]
     {y : ℂ} (hy : y ≠ 0) :
     ∃ g : ℂ → ℂ, AnalyticAt ℂ g 0 ∧
@@ -328,7 +328,7 @@ theorem lambdaIntegrand_residue_zero_eq_iteratedDeriv (K : Type*) [Field K] [Num
   exact ⟨_, h.1, by simpa only [sub_zero] using h.2.1, by simpa using h.2.2⟩
 
 /-- Explicit `iteratedDeriv` formula for the residue of the $\lambda_K$-integrand at $s = 1$
-(order $r_2 + 1$, Lemma `\ref{Special integral lemma}`). -/
+(order $r_2 + 1$, Lemma 3.2, `Number_field_extension_of_Ramanujan_id._Bansal.tex:424`). -/
 theorem lambdaIntegrand_residue_one_eq_iteratedDeriv (K : Type*) [Field K] [NumberField K]
     {y : ℂ} (hy : y ≠ 0) :
     ∃ g : ℂ → ℂ, AnalyticAt ℂ g 1 ∧
@@ -344,7 +344,7 @@ theorem lambdaIntegrand_residue_one_eq_iteratedDeriv (K : Type*) [Field K] [Numb
   exact ⟨_, h.1, h.2.1, by simpa using h.2.2⟩
 
 /-- Explicit `iteratedDeriv` formula for the residue of the $\lambda_K$-integrand at
-$s = -(k + 1)$ (order $d$, Lemma `\ref{Special integral lemma}`). -/
+$s = -(k + 1)$ (order $d$, Lemma 3.2, `Number_field_extension_of_Ramanujan_id._Bansal.tex:425`). -/
 theorem lambdaIntegrand_residue_neg_nat_eq_iteratedDeriv (K : Type*) [Field K] [NumberField K]
     {y : ℂ} (hy : y ≠ 0) (k : ℕ) :
     ∃ g : ℂ → ℂ, AnalyticAt ℂ g (-(k + 1 : ℂ)) ∧
@@ -951,7 +951,7 @@ private lemma differentiableOn_numberFieldLambda_rat {δ : ℝ} (hδ0 : 0 < δ) 
   rw [hlam_eq]
   exact (hd_int.const_mul _).differentiableAt.differentiableWithinAt
 
-/-- **Remark 1** (`\label{Integral from Titchmarsh}`, eq. `\eqref{Integral from Titchmarsh}`):
+/-- **Remark 1** (`Number_field_extension_of_Ramanujan_id._Bansal.tex:444–467`, Eq. (3.6)):
 for all $0 < \delta < 1$ and $\mathrm{Re}(y) > 0$,
 $\lambda_{\mathbb{Q}}(y) = -\lambda(y) / \pi$. -/
 theorem numberFieldLambda_rat_eq {y : ℂ} {δ : ℝ} (hδ0 : 0 < δ) (hδ1 : δ < 1) (hy : 0 < y.re) :

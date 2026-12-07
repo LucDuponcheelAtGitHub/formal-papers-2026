@@ -1,5 +1,7 @@
 # Time warping with Hellinger elasticity
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 ## Source & Attribution
 
 - **Title**: *Time warping with Hellinger elasticity*
@@ -12,7 +14,7 @@
 
 ## Overview & Mathematical Scope
 
-This directory contains a Lean 4 formalization of Yuly Billig, *Time warping with Hellinger elasticity* (`arXiv:2603.08807v1`), under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`), with no external megatheorem axioms or conditional open-conjecture hypotheses. All definitions, downstream results, and repaired theorems of the preprint are formalized in full; four statement discrepancies — including a formal counterexample disproving Lemma 5 (`ETW.tex:167-169`) for all three Hellinger penalties and three repaired claims (Lemma 1, Proposition 6, and Proposition 10) — are documented in `## Refuted Key Results` and `## Formalization Notes` below.
+This directory contains a Lean 4 formalization of Yuly Billig, *Time warping with Hellinger elasticity* (`arXiv:2603.08807v1`), under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`), with no external megatheorem axioms or conditional open-conjecture hypotheses. All definitions, downstream results, and repaired theorems of the preprint are formalized in full; four statement discrepancies — including a formal counterexample disproving Lemma 5 (`ETW.tex:167-169`) for all three Hellinger penalties and three repaired claims (Lemma 1, Proposition 6, and Proposition 10) — are documented in `## Formalization Notes` below.
 
 The paper develops three main mathematical components:
 
@@ -38,12 +40,6 @@ The paper develops three main mathematical components:
 | Section 4 (Elastic Time Warping Algorithm, lines 321–364) | `Papers/arxiv_2603_08807/ElasticTimeWarping.lean` | Proposition 10 (`caseA_subinterval_sum_le`, `caseAOptimalSubinterval`, `caseA_optimal_subintervals_attain`, `caseA_optimal_subinterval_uniform_proportional`, `caseA_optimal_integral_le`, `caseA_nonuniform_subinterval_discrepancy`), ETW block weights `etwF` and `etwG` with $O(1)$ square updates `etwF_succ_sq` and `etwG_succ_sq`, dynamic programming table `etwV` ($V(i, j)$), recurrences (`etwV_recurrence`, `etwV_recurrence_j_eq_two`, `etwV_recurrence_two_le_p`), path optimality (`InterlacingPath.score_le_etwV`, `exists_interlacingPath_score_eq_etwV`), cubic transition bound `etwV_transition_count_le`, and concrete benchmark `etwV_benchmarkSeriesTwo_unit` |
 | Section 4 (smooth $C^1$ corner-rounding) | `Papers/arxiv_2603_08807/ETWSmoothApprox.lean` | Trapezoidal bump mollification `trapBump`, segment chains `WarpingSeg` / `SegsWellFormed`, $C^1$ realization `exists_diff01_realizing_segs`, and path-to-segment flattening `InterlacingPath.toWarpingSegs` |
 | Section 4 (lines 242–253, 335–358 optimality) | `Papers/arxiv_2603_08807/ETWOptimality.lean` | Equivalence `admissibleInterlacing_iff_exists_matchesMap`, two-sided interlacing invariance `AdmissibleInterlacingPair`, global upper bound `generalFunSimIntegrand_le_etwV`, smooth $C^1$ attainment `exists_admissible_diff01_score_gt`, exact supremum optimality `sSup_admissible_diff01_generalFunSimIntegrand_eq_etwV` and `sSup_admissible_pair_hellingerFunSimIntegrand_eq_etwV`, and non-vacuity witnesses |
-
-## Refuted Key Results
-
-- **Section 3, Lemma 5 (`ETW.tex:167-169`, `arXiv:2603.08807v1`)**: The left-reparametrization identity $d(f \circ \gamma, g \circ \gamma) = d(f, g)$ fails for all three Hellinger penalties $D \in \{\theta, S, H\}$ even on $C^0([0, 1], \mathbb{R})$ (`C(unitInterval, ℝ)`, via $C^1$ witnesses), as proved under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`) by `Papers.arxiv_2603_08807.exists_contMap_hellingerFunDist_compDiffeo_ne` (with concrete zero-hypothesis specializations `Papers.arxiv_2603_08807.exists_contMap_hellingerAngleFunDist_compDiffeo_ne`, `Papers.arxiv_2603_08807.exists_contMap_hellingerSinFunDist_compDiffeo_ne`, and `Papers.arxiv_2603_08807.exists_contMap_hellingerDistFunDist_compDiffeo_ne`). Simultaneous right-reparametrization of $(\alpha, \beta)$ inside the objective holds (`Papers.arxiv_2603_08807.hellingerFunObjective_comp_right`), and left-reparametrization holds when $D$ is left-invariant (`Papers.arxiv_2603_08807.hellingerFunDist_compDiffeo_of_comp_left`).
-
-No downstream results depend on the refuted left-reparametrization identity in Lemma 5: the one-sided formula on `ETW.tex:172` and all subsequent results rely only on simultaneous right-reparametrization of $(\alpha, \beta)$ and are formalized in full.
 
 ## Formalization Notes
 

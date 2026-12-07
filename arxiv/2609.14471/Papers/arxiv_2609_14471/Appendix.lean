@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Qijun Gu, Minh Quang Nguyên, "An explicit
    power-saving bound for Sárközy's Theorem on shifted primes, assuming GRH",
-   arXiv:2609.14471v4, https://arxiv.org/abs/2609.14471. Original paper copyright (c) 2026 the
+   arXiv:2609.14471v2, https://arxiv.org/abs/2609.14471. Original paper copyright (c) 2026 the
    author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided
    without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
    Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
@@ -22,15 +22,15 @@ import Mathlib.MeasureTheory.Integral.Bochner.ContinuousLinearMap
 import Mathlib.NumberTheory.DiophantineApproximation.Basic
 
 /-!
-# Appendix Lemmas and `sum_min` Disproof for `arXiv:2609.14471v4`
+# Appendix Lemmas and `sum_min` Disproof for `arXiv:2609.14471v2`
 
-This module formalizes Appendix A results (`Propositions A.1–A.2` and `Lemma A.2`) from
+This module formalizes Appendix A results (Propositions A.1–A.2 and Lemma A.2) from
 `conditional_paper_v4.tex`, together with the counterexample and sharp repaired bound for
-`\label{sum over min}`. (`Proposition A.3` and `Lemma A.1` are provided directly by
+Lemma A.2. (Proposition A.3 and Lemma A.1 are provided directly by
 `Chebyshev.psi_sub_theta_le_mul_sqrt`/`Chebyshev.theta_le_psi` and
 `ZMod.ramanujanSum_intCast_eq_intRamanujanSum`/`ZMod.intRamanujanSum_def`; Fejér kernel bounds,
 Lemma 5.1's cutoff counterexample, triple geometric tails, and squarefree divisor moments live in
-`FejerKernel.lean`, and `\label{lem: character sum}` lives in `CharacterSum.lean`.)
+`FejerKernel.lean`, and Lemma A.6 lives in `CharacterSum.lean`.)
 
 ## Main declarations
 
@@ -41,7 +41,7 @@ Lemma 5.1's cutoff counterexample, triple geometric tails, and squarefree diviso
   Dirichlet rational approximation on minor arcs.
 - `Papers.arxiv_2609_14471.sum_min_counterexample`,
   `Papers.arxiv_2609_14471.sum_min_repaired`:
-  Counterexample to the omitted $+ X$ term in `\label{sum over min}` and the repaired bound.
+  Counterexample to the omitted $+ X$ term in Lemma A.2 and the repaired bound.
 
 ## Source correspondence
 
@@ -49,11 +49,11 @@ Lemma 5.1's cutoff counterexample, triple geometric tails, and squarefree diviso
 
 ## Formalization Notes
 
-1. `\label{sum over min}` (lines 1502–1519) omits $+ X$ on the right-hand side
+1. Lemma A.2 (lines 1502–1519) omits $+ X$ on the right-hand side
    (`sum_min_counterexample` and `sum_min_repaired`).
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2609_14471
 
@@ -162,7 +162,7 @@ theorem exists_rat_approx_of_mem_minorArcs_real {N R' α : ℝ} (hR : 0 < R') (h
       one_div_le_one_div_of_le (by simpa using hNR_pos) h1
     _ = R' / N := by field_simp
 
-/-! ### Erratum 1: Counterexample and repaired bound for `\label{sum over min}` -/
+/-! ### Erratum 1: Counterexample and repaired bound for Lemma A.2 -/
 
 /-- Counterexample demonstrating that the truncated sum
 $\sum_{1 \le l \le X} \min(x/l, \|l\alpha\|_{\mathbb{Z}}^{-1})$ cannot be bounded by

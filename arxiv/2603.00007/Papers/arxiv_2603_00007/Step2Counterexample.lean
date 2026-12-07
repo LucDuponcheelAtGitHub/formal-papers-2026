@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Chao Wang, "Local Stability and
    Quantitative Bounds for the Betke-Henk-Wills Conjecture", arXiv:2603.00007,
-   https://arxiv.org/abs/2603.00007v1. Original paper copyright (c) 2026 the author(s), licensed
+   https://arxiv.org/abs/2603.00007v2. Original paper copyright (c) 2026 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
    statements and proofs translated and formalized in Lean 4; no endorsement by the original
@@ -18,7 +18,7 @@ public import Papers.arxiv_2603_00007.QuantitativeRadiusAndLp
 This module provides an explicit 2-dimensional counterexample (`α_0 = 100`, `α_1 = 1 / 100`,
 rotation by `sin θ = 1 / 400`) to Step 2 of Theorem 5 (`main.tex:153-178`, `main.tex:177`)
 in Chao Wang's preprint *Quantitative Stability of the Betke-Henk-Wills Conjecture*
-(`arXiv:2603.00007v1`, March 2026), together with an explicit 3-dimensional mixed-axis witness
+(`arXiv:2603.00007v2`, March 2026), together with an explicit 3-dimensional mixed-axis witness
 (`α = ![100, 100, 1 / 100]`) outside the `hregime` and `hratio` hypotheses, proved under standard
 Lean axioms.
 

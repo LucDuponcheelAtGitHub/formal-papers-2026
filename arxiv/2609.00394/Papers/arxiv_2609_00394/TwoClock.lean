@@ -2,8 +2,8 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Sergey Ivanov, "Graphs with Long
-   Pseudosimilarity Chains under Consecutive Vertex Deletions", arXiv:2609.00394 (v2),
-   https://arxiv.org/abs/2609.00394v2. Original paper copyright (c) 2026 the author(s), licensed
+   Pseudosimilarity Chains under Consecutive Vertex Deletions", arXiv:2609.00394 (v1),
+   https://arxiv.org/abs/2609.00394v1. Original paper copyright (c) 2026 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
    statements and proofs translated and formalized in Lean 4; no endorsement by the original
@@ -23,7 +23,7 @@ import Mathlib.Tactic.Ring
 
 Formalization of Section 5 (Theorem 5.1, Corollary 5.2, and Theorem 5.4) of Sergey Ivanov's paper
 *Graphs with Long Pseudosimilarity Chains under Consecutive Vertex Deletions*
-(`arXiv:2609.00394v2`), proved under standard Lean axioms:
+(`arXiv:2609.00394v1`), proved under standard Lean axioms:
 
 1. **Two-clock construction and deletion chain (`twoClockAmbient`, `twoClockRotation`,
    `twoClockStage`)**: for coprime integers $p, q \ge 6$ (hence $p \ne q$) with $L = pq$, joining
@@ -68,7 +68,7 @@ Formalization of Section 5 (Theorem 5.1, Corollary 5.2, and Theorem 5.4) of Serg
 ## Source correspondence
 
 - `Long_Pseudosimilarity_Chains_Ivanov_v2.tex`
-  (`arXiv:2609.00394v2`):
+  (`arXiv:2609.00394v1`):
   - Section 5, Theorem 5.1 (`\label{thm:two-clock}`, lines 235–267) and Appendix A.6
     (`\label{app:two-clock}`, lines 505–529): `twoClock_ne_of_coprime`, `TwoClockVertex`,
     `twoClockAmbient`, `twoClockRotation`, `orderOf_twoClockRotation_one`, `twoClockDeleted`,

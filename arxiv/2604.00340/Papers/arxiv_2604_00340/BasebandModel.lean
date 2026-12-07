@@ -5,7 +5,7 @@ Source paper attribution (adapted work):
 Adapted (AI-generated Lean 4 formalization) from: Luke S. Baker, Sungil Kwon, Kwame Jyamfi,
 Quinten Cole, Isaac Roybal, AJ Garcia, Phil Torrez, and Lawrence Castellano,
 "Extended State Observer for Localized Fault Awareness in RF Accelerating Structures",
-arXiv:2604.00340 (v1), https://arxiv.org/abs/2604.00340.
+arXiv:2604.00340 (v3), https://arxiv.org/abs/2604.00340.
 Original paper copyright (c) 2026 the author(s), licensed under CC BY 4.0
 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
 (see Section 5 of https://creativecommons.org/licenses/by/4.0/legalcode).
@@ -29,7 +29,7 @@ import Mathlib.Analysis.Real.Pi.Bounds
 Formalization of the complex envelope and real IQ state-space RF accelerating cavity model from
 Section II and the LANSCE 805 MHz side-coupled cavity system parameters from Table I of
 Luke S. Baker et al., *Extended State Observer for Localized Fault Awareness in RF Accelerating
-Structures*, `arXiv:2604.00340v1`:
+Structures*, `arXiv:2604.00340v3`:
 
 1. **Complex-to-IQ real linear isomorphism (`iqEquiv`)**: canonical `ℝ`-linear equivalence
    `ℂ ≃ₗ[ℝ] (Fin 2 → ℝ)` sending `z ↦ ![z.re, z.im]`, preserving the real inner product and mapping

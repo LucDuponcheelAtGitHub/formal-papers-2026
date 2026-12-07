@@ -1,8 +1,10 @@
 # Formalization of *Descartes' Circle Theorem, Princess Elizabeth, and Spinors*
 
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 ## Formalization Notes
 
-All entries below apply to Daniel Parrochia, *Descartes' Circle Theorem, Princess Elizabeth, and Spinors*, `arXiv:2609.22388v1` (compiled source `Appolonius.tex`).
+All entries below apply to Daniel Parrochia, *Descartes' Circle Theorem, Princess Elizabeth, and Spinors*, `arXiv:2609.22388v2` (compiled source `Appolonius.tex`).
 
 1. **Missing radius factor in Descartes' First-Letter Pythagorean equation in Section 2, Equation (2) (`Appolonius.tex`, line 125)**:
    - **Compiled source statement**: For right triangle $BDG$ with hypotenuse $BD = b + x$, the preprint prints:
@@ -74,14 +76,14 @@ All entries below apply to Daniel Parrochia, *Descartes' Circle Theorem, Princes
 - **Title**: *Descartes' Circle Theorem, Princess Elizabeth, and Spinors*
 - **Author(s)**: Daniel Parrochia
 - **Copyright**: Copyright © 2026 Daniel Parrochia (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2609.22388 (`arXiv:2609.22388v1`); arXiv math.HO (2026)
+- **Source**: https://arxiv.org/abs/2609.22388 (`arXiv:2609.22388v2`); arXiv math.HO (2026)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` is an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
 
 ## Overview & Scope
 
-This directory contains a `sorry`-free formalization in Lean 4 under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`) of the mathematical derivations, Euclidean plane constructions, matrix and Clifford-algebra formulations, spinor theorems, Ford-circle spinors, and $n$-flower curvature equations in Daniel Parrochia's preprint *Descartes' Circle Theorem, Princess Elizabeth, and Spinors* (`arXiv:2609.22388v1`, compiled source `Appolonius.tex`).
+This directory contains a `sorry`-free formalization in Lean 4 under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`) of the mathematical derivations, Euclidean plane constructions, matrix and Clifford-algebra formulations, spinor theorems, Ford-circle spinors, and $n$-flower curvature equations in Daniel Parrochia's preprint *Descartes' Circle Theorem, Princess Elizabeth, and Spinors* (`arXiv:2609.22388v2`, compiled source `Appolonius.tex`).
 
 Historical, philosophical, and biographical commentary in Sections 1, 4, and 6 (along with passing qualitative literature mentions without stated mathematical formulas, such as spherical/hyperbolic or non-tangent sphere extensions and Apollonian gasket residual-area or Hausdorff-dimension remarks) is non-mathematical prose and lies outside formal theorem statements. Every mathematical statement, equation, and proof derivation in Sections 2–5 is formalized under standard Lean axioms without extra axioms, megatheorems, or open-conjecture assumptions.
 

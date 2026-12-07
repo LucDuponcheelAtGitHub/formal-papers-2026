@@ -63,11 +63,10 @@ for Heun rollouts, and Frobenius-optimal spectral positive-semidefinite clipping
 
 ## Source correspondence
 
-- `moment_based_eulerian_vftle.tex`, Section 4.3
-  (`\label{sec:numerical_method}`, lines 611–634).
+- `moment_based_eulerian_vftle.tex`, Section 4.3 (lines 611–634).
 -/
 
-@[expose] public section
+public section
 
 open Filter Function Matrix Set Topology
 open scoped Matrix NNReal
@@ -81,6 +80,7 @@ section LocalSourceUpdates
 variable {d : ℕ}
 
 /-- Local continuous Lyapunov source right-hand side `A * Q + Q * Aᵀ + D`. -/
+@[expose]
 def lyapunovSourceRHS (A D Q : Matrix (Fin d) (Fin d) ℝ) : Matrix (Fin d) (Fin d) ℝ :=
   A * Q + Q * Aᵀ + D
 
@@ -114,6 +114,7 @@ theorem lyapunovSourceRHS_sub (A D Q₁ Q₂ : Matrix (Fin d) (Fin d) ℝ) :
   simp only [lyapunovSourceRHS_def, Matrix.mul_sub, Matrix.sub_mul]; abel
 
 /-- General midpoint local source update `Q + dt • lyapunovSourceRHS A_mid D_mid Q_mid`. -/
+@[expose]
 def midpointSourceStep (A_mid D_mid Q Q_mid : Matrix (Fin d) (Fin d) ℝ) (dt : ℝ) :
     Matrix (Fin d) (Fin d) ℝ :=
   Q + dt • lyapunovSourceRHS A_mid D_mid Q_mid
@@ -141,6 +142,7 @@ theorem isSymm_midpointSourceStep {A_mid D_mid Q Q_mid : Matrix (Fin d) (Fin d) 
     hQ.eq, (isSymm_lyapunovSourceRHS hD hQ_mid).eq]
 
 /-- Two-stage explicit midpoint (RK2) local source update for nonautonomous `(A(t), D(t))`. -/
+@[expose]
 noncomputable def explicitMidpointSourceStep (A D : ℝ → Matrix (Fin d) (Fin d) ℝ) (t₀ dt : ℝ)
     (Q : Matrix (Fin d) (Fin d) ℝ) : Matrix (Fin d) (Fin d) ℝ :=
   midpointSourceStep (A (t₀ + dt / 2)) (D (t₀ + dt / 2)) Q
@@ -172,6 +174,7 @@ theorem isSymm_explicitMidpointSourceStep (A D : ℝ → Matrix (Fin d) (Fin d) 
 
 /-- Two-stage explicit Heun (RK2 predictor-corrector) local source update for nonautonomous
 `(A(t), D(t))`. -/
+@[expose]
 noncomputable def heunSourceStep (A D : ℝ → Matrix (Fin d) (Fin d) ℝ) (t₀ dt : ℝ)
     (Q : Matrix (Fin d) (Fin d) ℝ) : Matrix (Fin d) (Fin d) ℝ :=
   let k₁ := lyapunovSourceRHS (A t₀) (D t₀) Q
@@ -213,6 +216,7 @@ theorem isSymm_heunSourceStep (A D : ℝ → Matrix (Fin d) (Fin d) ℝ) (t₀ d
     Matrix.transpose_add, hQ.eq, hk₁.eq, hk₂.eq]
 
 /-- Classical 4-stage explicit RK4 local source update for nonautonomous `(A(t), D(t))`. -/
+@[expose]
 noncomputable def rk4SourceStep (A D : ℝ → Matrix (Fin d) (Fin d) ℝ) (t₀ dt : ℝ)
     (Q : Matrix (Fin d) (Fin d) ℝ) : Matrix (Fin d) (Fin d) ℝ :=
   let k₁ := lyapunovSourceRHS (A t₀) (D t₀) Q
@@ -532,6 +536,7 @@ theorem hasLipschitzIncrement_heunSourceStep_const (A D : Matrix (Fin d) (Fin d)
 
 /-- Nonautonomous Heun RK2 rollout trajectory advancing `Q_init` from `t₀` with step size `dt`
 over `k` time steps. -/
+@[expose]
 noncomputable def heunSourceRollout (A D : ℝ → Matrix (Fin d) (Fin d) ℝ)
     (t₀ dt : ℝ) (Q_init : Matrix (Fin d) (Fin d) ℝ) : ℕ → Matrix (Fin d) (Fin d) ℝ
   | 0 => Q_init
@@ -699,6 +704,7 @@ variable {d : ℕ}
 /-- Spectral positive-semidefinite clipping safeguard: symmetrizes `Q` via
 `Papers.arxiv_2606_19681.symPart` and projects negative eigenvalues to zero using
 `Matrix.IsHermitian.posSemidefPart`. -/
+@[expose]
 noncomputable def clipPSD (Q : Matrix (Fin d) (Fin d) ℝ) : Matrix (Fin d) (Fin d) ℝ :=
   (isHermitian_symPart Q).posSemidefPart
 

@@ -28,10 +28,10 @@ import Mathlib.Tactic.Ring
 
 This module formalizes the Schur-complement spectral lower bound and end-to-end
 identifiability-to-sample-isotropy chain from Section 5.3 ("Identifiability bridge and
-Schur-complement condition", lines 364–380, Equations 364–380) of
+Schur-complement condition", lines 364–380, Equations (30)–(31)) of
 `main.tex` (`arXiv:2605.09545`) under standard Lean axioms:
 
-1. **Block Schur-complement spectral lower bound** (Equations 364–380): `schurComplement`,
+1. **Block Schur-complement spectral lower bound** (Equations (30)–(31)): `schurComplement`,
    `schurCongruenceFactor`, `fromBlocks_eq_transpose_mul_blockDiag_mul`,
    `l2_opNorm_schurCongruenceInv_le`, `smul_one_le_fromBlocks_of_schur`, and
    `lambdaMin_fromBlocks_schur_ge`.
@@ -39,7 +39,8 @@ Schur-complement condition", lines 364–380, Equations 364–380) of
    `popCenteredCrossCov`, `popCenteredRegGram`, `popLinearProj`, `linProjResidual`,
    `popCondResCov`, `popCondResCov_eq_schurComplement`, `popLinearProj_minimizes_mse`,
    `popStdRegGram`, `popStdCoupling`, `lambdaMin_popCenteredRegGram_ge`,
-   `lambdaMin_popStdRegGram_ge`, and `identifiability_to_sample_isotropy`.
+   `lambdaMin_popStdRegGram_ge`, `identifiability_to_sample_isotropy_of_ae`,
+   `identifiability_to_sample_isotropy_of_isCompact`, and `identifiability_to_sample_isotropy`.
 3. **Concrete non-vacuity witness** (`section53_nonvacuity_witness`) instantiating the complete
    identifiability and Schur-complement hypotheses on `[-1, 1]` with quadratic features
    `ψ(x) = [x, x²]` and independent bounded control `u ∈ [-1, 1]`.
@@ -72,6 +73,8 @@ Schur-complement condition", lines 364–380, Equations 364–380) of
   `Papers.arxiv_2605_09545.popStdCoupling_eq_norm_of_stdDev_le_one`,
   `Papers.arxiv_2605_09545.lambdaMin_popCenteredRegGram_ge`,
   `Papers.arxiv_2605_09545.lambdaMin_popStdRegGram_ge`,
+  `Papers.arxiv_2605_09545.identifiability_to_sample_isotropy_of_ae`,
+  `Papers.arxiv_2605_09545.identifiability_to_sample_isotropy_of_isCompact`,
   `Papers.arxiv_2605_09545.identifiability_to_sample_isotropy`
 * `Papers.arxiv_2605_09545.witnessOpenBall`,
   `Papers.arxiv_2605_09545.witnessStateMeasure`,
@@ -83,7 +86,7 @@ Schur-complement condition", lines 364–380, Equations 364–380) of
 
 ## Source correspondence
 
-* `main.tex`, Section 5.3 (lines 364–380): Equations (364)–(380).
+* `main.tex`, Section 5.3 (lines 364–380): Equations (30)–(31).
 
 ## Formalization Notes
 
@@ -694,6 +697,81 @@ theorem lambdaMin_popStdRegGram_ge [Fintype d] [DecidableEq d] [Fintype m] [Deci
   simpa only [star_trivial, sub_mulVec, smul_mulVec, one_mulVec, dotProduct_sub, dotProduct_smul,
     smul_eq_mul, sub_nonneg] using hfinal
 
+/-- General almost-everywhere $L^2(\Omega)$ identifiability-to-sample-isotropy theorem composing
+`exists_pos_loewner_popCenteredLiftGram_of_ae`, `lambdaMin_popStdRegGram_ge`, and
+`matrixChernoff_sampleComplexity`. -/
+theorem identifiability_to_sample_isotropy_of_ae {E Ω' : Type*} [MeasurableSpace E]
+    [MeasurableSpace Ω'] [Fintype d] [DecidableEq d] [Fintype m] [DecidableEq m]
+    [Nonempty (d ⊕ m)] {ν : Measure E} {ρ : Measure Ω} [IsProbabilityMeasure ρ]
+    {μ' : Measure Ω'} [IsProbabilityMeasure μ'] {Ωset : Set E} (hΩ_fin : ν Ωset ≠ ⊤)
+    {x : Ω → E} (hx : AEMeasurable x ρ) {cDens : ℝ} (hcDens : 0 < cDens)
+    (hdens : ENNReal.ofReal cDens • ν.restrict Ωset ≤ (ρ.map x).restrict Ωset)
+    {ψA : E → d → ℝ} (hψ_mem_map : ∀ j, MemLp (fun y ↦ ψA y j) 2 (ρ.map x))
+    (hψ_mem : ∀ j, MemLp (fun ω ↦ ψA (x ω) j) 2 ρ) (hψ_li : IsLinIndepModConstAE ν Ωset ψA)
+    {u : Ω → m → ℝ} (hu_mem : ∀ k, MemLp (fun ω ↦ u ω k) 2 ρ) {β : ℝ} (hβ : 0 < β)
+    (hS : β • (1 : Matrix m m ℝ) ≤ popCondResCov ρ (fun ω ↦ ψA (x ω)) u) :
+    ∃ α : ℝ, 0 < α ∧
+      0 < min α β / (1 + popStdCoupling ρ (fun ω ↦ ψA (x ω)) u) ^ 2 ∧
+      min α β / (1 + popStdCoupling ρ (fun ω ↦ ψA (x ω)) u) ^ 2 ≤
+        (popStdRegGram ρ (fun ω ↦ ψA (x ω)) u).lambdaMin ∧
+      ∀ {Z : ℕ → Ω' → d ⊕ m → ℝ} {N : ℕ}, 0 < N → ∀ {R δ : ℝ}, 0 < δ →
+        iIndepFun (fun k : Fin N ↦ Z k) μ' → (∀ k : Fin N, AEMeasurable (Z k) μ') →
+        (∀ k : Fin N, ∀ᵐ ω' ∂μ', ‖WithLp.toLp 2 (Z k ω')‖ ≤ R) →
+        (∀ k : Fin N, popSecondMoment μ' (Z k) = popStdRegGram ρ (fun ω ↦ ψA (x ω)) u) →
+        8 * R ^ 2 / (min α β / (1 + popStdCoupling ρ (fun ω ↦ ψA (x ω)) u) ^ 2) *
+          Real.log ((Fintype.card (d ⊕ m) : ℝ) / δ) ≤ (N : ℝ) →
+        1 - δ ≤ μ'.real
+          {ω' | min α β / (1 + popStdCoupling ρ (fun ω ↦ ψA (x ω)) u) ^ 2 ≤
+            2 * empRegIsotropyPop Z N ω'} := by
+  have : IsProbabilityMeasure (ρ.map x) :=
+    (Measure.isProbabilityMeasure_map_iff hx).mpr inferInstance
+  obtain ⟨α, hα, hA_map⟩ := exists_pos_loewner_popCenteredLiftGram_of_ae hΩ_fin hcDens hdens
+    hψ_mem_map hψ_li
+  have hA : α • (1 : Matrix d d ℝ) ≤ popCenteredLiftGram ρ (fun ω ↦ ψA (x ω)) := by
+    rwa [← popCenteredLiftGram_map hx hψ_mem_map inferInstance]
+  have hμ₀_pos : 0 < min α β / (1 + popStdCoupling ρ (fun ω ↦ ψA (x ω)) u) ^ 2 :=
+    div_pos (lt_min hα hβ) (by have := popStdCoupling_nonneg ρ (fun ω ↦ ψA (x ω)) u; positivity)
+  have hG_min := lambdaMin_popStdRegGram_ge hψ_mem hu_mem hα hA hβ hS
+  refine ⟨α, hα, hμ₀_pos, hG_min, fun {Z N} hN {R δ} hδ hZ_ind hZ_meas hZ_bdd hZ_mom hN_ge ↦ ?_⟩
+  have hmc := matrixChernoff_sampleComplexity hN hμ₀_pos hδ hG_min hZ_ind hZ_meas hZ_bdd
+    hZ_mom hN_ge
+  refine hmc.trans (measureReal_mono fun ω' hω' ↦ ?_)
+  dsimp only [Set.mem_ofPred_eq] at hω' ⊢
+  linarith
+
+/-- Compact-set identifiability-to-sample-isotropy theorem on an arbitrary compact set
+`Ωset ⊆ closure (interior Ωset)` under an open-positive locally finite measure `ν`. -/
+theorem identifiability_to_sample_isotropy_of_isCompact {E Ω' : Type*} [TopologicalSpace E]
+    [MeasurableSpace E] [MeasurableSpace Ω'] [Fintype d] [DecidableEq d] [Fintype m]
+    [DecidableEq m] [Nonempty (d ⊕ m)] {ν : Measure E} [ν.IsOpenPosMeasure]
+    [IsFiniteMeasureOnCompacts ν] {ρ : Measure Ω} [IsProbabilityMeasure ρ] {μ' : Measure Ω'}
+    [IsProbabilityMeasure μ'] {Ωset : Set E} (hΩ_cpct : IsCompact Ωset)
+    (hΩ_cl : Ωset ⊆ closure (interior Ωset)) {x : Ω → E} (hx : AEMeasurable x ρ) {cDens : ℝ}
+    (hcDens : 0 < cDens) (hdens : ENNReal.ofReal cDens • ν.restrict Ωset ≤ (ρ.map x).restrict Ωset)
+    {ψA : E → d → ℝ} (hψ_cont : ContinuousOn ψA Ωset)
+    (hψ_mem_map : ∀ j, MemLp (fun y ↦ ψA y j) 2 (ρ.map x))
+    (hψ_mem : ∀ j, MemLp (fun ω ↦ ψA (x ω) j) 2 ρ) (hψ_li : IsLinIndepModConstOn Ωset ψA)
+    {u : Ω → m → ℝ} (hu_mem : ∀ k, MemLp (fun ω ↦ u ω k) 2 ρ) {β : ℝ} (hβ : 0 < β)
+    (hS : β • (1 : Matrix m m ℝ) ≤ popCondResCov ρ (fun ω ↦ ψA (x ω)) u) :
+    ∃ α : ℝ, 0 < α ∧
+      0 < min α β / (1 + popStdCoupling ρ (fun ω ↦ ψA (x ω)) u) ^ 2 ∧
+      min α β / (1 + popStdCoupling ρ (fun ω ↦ ψA (x ω)) u) ^ 2 ≤
+        (popStdRegGram ρ (fun ω ↦ ψA (x ω)) u).lambdaMin ∧
+      ∀ {Z : ℕ → Ω' → d ⊕ m → ℝ} {N : ℕ}, 0 < N → ∀ {R δ : ℝ}, 0 < δ →
+        iIndepFun (fun k : Fin N ↦ Z k) μ' → (∀ k : Fin N, AEMeasurable (Z k) μ') →
+        (∀ k : Fin N, ∀ᵐ ω' ∂μ', ‖WithLp.toLp 2 (Z k ω')‖ ≤ R) →
+        (∀ k : Fin N, popSecondMoment μ' (Z k) = popStdRegGram ρ (fun ω ↦ ψA (x ω)) u) →
+        8 * R ^ 2 / (min α β / (1 + popStdCoupling ρ (fun ω ↦ ψA (x ω)) u) ^ 2) *
+          Real.log ((Fintype.card (d ⊕ m) : ℝ) / δ) ≤ (N : ℝ) →
+        1 - δ ≤ μ'.real
+          {ω' | min α β / (1 + popStdCoupling ρ (fun ω ↦ ψA (x ω)) u) ^ 2 ≤
+            2 * empRegIsotropyPop Z N ω'} := by
+  have : IsProbabilityMeasure (ρ.map x) :=
+    (Measure.isProbabilityMeasure_map_iff hx).mpr inferInstance
+  exact identifiability_to_sample_isotropy_of_ae hΩ_cpct.measure_lt_top.ne hx hcDens hdens
+    hψ_mem_map hψ_mem (isLinIndepModConstAE_of_isLinIndepModConstOn hΩ_cl hψ_cont hψ_li)
+    hu_mem hβ hS
+
 /-- End-to-end identifiability-to-sample-isotropy theorem composing the compact $L^2(\Omega)$
 bridge, Schur-complement bound on `popStdRegGram`, and Matrix Chernoff sample complexity. -/
 theorem identifiability_to_sample_isotropy {Ω' : Type*} [MeasurableSpace Ω'] {nx : ℕ}
@@ -922,8 +1000,8 @@ theorem section53_nonvacuity_witness :
   have hψ_mem_joint : ∀ j, MemLp (fun ω ↦ witnessQuadDict1D ω.1 j) 2 witnessJointMeasure := fun j ↦
     (hψ_mem_state j).comp_measurePreserving hmp_fst
   have hu_mem_noise : MemLp id 2 witnessNoiseMeasure :=
-    memLp_two_of_continuousOn_compact_of_ae_mem (ψA := fun t (_ : Unit) ↦ t) isCompact_Icc
-      (continuousOn_pi.mpr fun _ ↦ continuousOn_id) witnessNoiseMeasure_ae_mem ()
+    memLp_two_of_continuousOn_compact_of_ae_mem (ψA := fun t (_ : Fin 1) ↦ t) isCompact_Icc
+      (continuousOn_pi.mpr fun _ ↦ continuousOn_id) witnessNoiseMeasure_ae_mem 0
   have hu_mem_joint : ∀ k, MemLp (fun ω ↦ witnessIndepControl ω k) 2 witnessJointMeasure :=
     fun k ↦ by
       simp_rw [witnessIndepControl_apply]

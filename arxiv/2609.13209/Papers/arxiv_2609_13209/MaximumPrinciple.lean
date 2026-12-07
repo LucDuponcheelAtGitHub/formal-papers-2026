@@ -12,6 +12,9 @@ module
 
 public import Papers.arxiv_2609_13209.BochnerIdentity
 
+import Mathlib.Analysis.Calculus.ContDiff.Operations
+import Mathlib.Analysis.SpecialFunctions.Pow.Deriv
+
 /-!
 # Coercivity Bound, Parabolic Bochner Inequality, and Non-Vacuity
 
@@ -282,37 +285,95 @@ section WitnessAndErratum
 
 /-- **Non-vacuity witness** (`EuclideanSpace ℝ (Fin 2)`, normalized parabolic $3$-Laplacian with
 $f = 0$, $\Phi_3(s) = \frac{2}{3} s^{3/2}$, $\psi_3(s) = \frac{4}{3} s^{3/2}$, and steady linear
-profile $u(t, x) = x_0$): every hypothesis of `bochner_parabolic_inequality_of_stationary` holds
-jointly at $(t, x) = (0, 0)$, with $\nabla u(0, 0) = e_0 \ne 0$, $\Phi_3'(1) = 1 > 0$,
-$\Lambda_3(1) = 2 > 0$, $\nabla P(0, 0) = 0$, and $P_t(0, 0) = 0$. -/
+profile $u(t, x) = x_0$): all 14 hypotheses of `bochner_parabolic_inequality_of_stationary`
+(smoothness, calibration $\psi' = \Lambda$, $F' = f$, PDE, stationarity $\nabla P(0, 0) = 0$ and
+$P_t(0, 0) = 0$, and non-degeneracy $\nabla u(0, 0) = e_0 \ne 0$, $\Phi_3'(1) = 1 > 0$,
+$\Lambda_3(1) = 2 > 0$) hold jointly at $(t, x) = (0, 0)$, yielding the inequality. -/
 theorem normalizedPLaplacian3_planar_nonvacuity :
     let E := EuclideanSpace ℝ (Fin 2)
     let Φ : ℝ → ℝ := pLaplacianPotential 3
     let ψ : ℝ → ℝ := fun s ↦ (4 / 3 : ℝ) * s ^ ((3 : ℝ) / 2)
-    let _f : ℝ → ℝ := fun _ ↦ 0
+    let f : ℝ → ℝ := fun _ ↦ 0
     let F : ℝ → ℝ := fun _ ↦ 0
     let u : ℝ → E → ℝ := fun _ x ↦ x 0
     let x₀ : E := 0
+    (ContDiffAt ℝ 3 (u 0) x₀) ∧
+    (ContDiffAt ℝ 3 Φ (‖∇ (u 0) x₀‖ ^ 2)) ∧
+    (DifferentiableAt ℝ f (u 0 x₀)) ∧
+    (∀ᶠ s in 𝓝 (‖∇ (u 0) x₀‖ ^ 2), HasDerivAt ψ (structureFn Φ s) s) ∧
+    (∀ᶠ r in 𝓝 (u 0 x₀), HasDerivAt F (f r) r) ∧
+    (DifferentiableAt ℝ (fun τ ↦ u τ x₀) 0) ∧
+    (HasDerivAt (fun τ ↦ ∇ (u τ) x₀) (∇ (timeDeriv u 0) x₀) 0) ∧
+    (ContDiffAt ℝ 2 (timeDeriv u 0) x₀) ∧
+    (∀ᶠ y in 𝓝 x₀,
+      quasilinearParabolicLHS Φ (u 0) y =
+        f (u 0 y) + deriv Φ (‖∇ (u 0) y‖ ^ 2) * timeDeriv u 0 y) ∧
+    (∇ (auxiliaryFunctional ψ F u 0) x₀ = 0) ∧
+    (timeDeriv (auxiliaryFunctional ψ F u) 0 x₀ = 0) ∧
     (∇ (u 0) x₀ ≠ 0) ∧
     (0 < deriv Φ (‖∇ (u 0) x₀‖ ^ 2)) ∧
     (0 < structureFn Φ (‖∇ (u 0) x₀‖ ^ 2)) ∧
-    (∇ (auxiliaryFunctional ψ F u 0) x₀ = 0) ∧
-    (timeDeriv (auxiliaryFunctional ψ F u) 0 x₀ = 0) := by
-  intro E Φ ψ _f F u x₀
+    (0 ≤ -timeDeriv (auxiliaryFunctional ψ F u) 0 x₀ +
+      bochnerDivTerm Φ ψ F u 0 x₀) := by
+  intro E Φ ψ f F u x₀
+  have hu_inner : ∀ t : ℝ, u t = fun z : E ↦ ⟪EuclideanSpace.single (0 : Fin 2) 1, z⟫_ℝ := by
+    intro t
+    ext z
+    simp [u, EuclideanSpace.inner_single_left]
   have hlin : ∀ t : ℝ, ∇ (u t) = fun _ ↦ EuclideanSpace.single (0 : Fin 2) 1 := by
     intro t
     refine funext fun y ↦ ?_
-    have hcoord : u t = fun z : E ↦ ⟪EuclideanSpace.single (0 : Fin 2) 1, z⟫_ℝ := by
-      ext z
-      simp [u, EuclideanSpace.inner_single_left]
     have hgrad : HasGradientAt (u t) (EuclideanSpace.single (0 : Fin 2) 1) y := by
-      rw [hasGradientAt_iff_hasFDerivAt, hcoord]
+      rw [hasGradientAt_iff_hasFDerivAt, hu_inner t]
       exact (innerSL ℝ (EuclideanSpace.single (0 : Fin 2) 1)).hasFDerivAt
     exact hgrad.gradient
   have hnorm : ∀ t y, ‖∇ (u t) y‖ ^ 2 = 1 := by
     intro t y
     rw [hlin t, ← real_inner_self_eq_norm_sq, EuclideanSpace.inner_single_left]
     simp
+  have hu : ContDiffAt ℝ 3 (u 0) x₀ := by
+    rw [hu_inner 0]
+    exact (innerSL ℝ (EuclideanSpace.single (0 : Fin 2) 1)).contDiff.contDiffAt
+  have hΦ : ContDiffAt ℝ 3 Φ (‖∇ (u 0) x₀‖ ^ 2) := by
+    rw [hnorm 0 x₀]
+    have hrpow : ContDiffAt ℝ 3 (fun s : ℝ ↦ s ^ ((3 : ℝ) / 2)) (1 : ℝ) :=
+      Real.contDiffAt_rpow_const_of_ne (x := (1 : ℝ)) one_ne_zero
+    exact contDiffAt_const.mul hrpow
+  have hf : DifferentiableAt ℝ f (u 0 x₀) := differentiableAt_const _
+  have hψ_eq : ∀ᶠ s in 𝓝 (‖∇ (u 0) x₀‖ ^ 2), HasDerivAt ψ (structureFn Φ s) s := by
+    rw [hnorm 0 x₀]
+    filter_upwards [eventually_gt_nhds zero_lt_one] with s hs
+    have hd : HasDerivAt ψ ((4 / 3 : ℝ) * (((3 : ℝ) / 2) * s ^ ((3 : ℝ) / 2 - 1))) s :=
+      (Real.hasDerivAt_rpow_const (Or.inl hs.ne')).const_mul (4 / 3 : ℝ)
+    dsimp [Φ]
+    rw [structureFn_pLaplacianPotential (by norm_num) hs]
+    convert hd using 1
+    have hexp : ((3 : ℝ) - 2) / 2 = (3 : ℝ) / 2 - 1 := by norm_num
+    rw [hexp]
+    ring
+  have hF_eq : ∀ᶠ r in 𝓝 (u 0 x₀), HasDerivAt F (f r) r :=
+    Filter.Eventually.of_forall fun r ↦ hasDerivAt_const r 0
+  have hut_t : DifferentiableAt ℝ (fun τ ↦ u τ x₀) 0 := differentiableAt_const _
+  have ht0 : timeDeriv u 0 = fun _ ↦ (0 : ℝ) := by
+    ext y
+    simp [timeDeriv_def, u]
+  have hgradt : HasDerivAt (fun τ ↦ ∇ (u τ) x₀) (∇ (timeDeriv u 0) x₀) 0 := by
+    rw [ht0, (hasGradientAt_const x₀ (0 : ℝ)).gradient]
+    have hconst : (fun τ : ℝ ↦ ∇ (u τ) x₀) = fun _ ↦ EuclideanSpace.single (0 : Fin 2) 1 :=
+      funext fun τ ↦ by rw [hlin τ]
+    rw [hconst]
+    exact hasDerivAt_const 0 _
+  have hut : ContDiffAt ℝ 2 (timeDeriv u 0) x₀ := by
+    rw [ht0]
+    exact contDiffAt_const
+  have hpde_nhds : ∀ᶠ y in 𝓝 x₀,
+      quasilinearParabolicLHS Φ (u 0) y =
+        f (u 0 y) + deriv Φ (‖∇ (u 0) y‖ ^ 2) * timeDeriv u 0 y := by
+    refine Filter.Eventually.of_forall fun y ↦ ?_
+    have hhess : hessianOperator (u 0) y = 0 := by
+      rw [← fderiv_gradient, hlin 0]
+      exact fderiv_const_apply (EuclideanSpace.single (0 : Fin 2) 1)
+    simp [quasilinearParabolicLHS_def, hhess, ht0, f]
   have hne : ∇ (u 0) x₀ ≠ 0 := by
     intro h0
     have h1 := hnorm 0 x₀
@@ -342,14 +403,20 @@ theorem normalizedPLaplacian3_planar_nonvacuity :
       funext fun τ ↦ hPconst τ x₀
     rw [timeDeriv_def, hfn]
     simp
-  exact ⟨hne, hΦ', hΛ, hDP, hPt⟩
+  have hineq : 0 ≤ -timeDeriv (auxiliaryFunctional ψ F u) 0 x₀ +
+      bochnerDivTerm Φ ψ F u 0 x₀ :=
+    bochner_parabolic_inequality_of_stationary hu hΦ hf hψ_eq hF_eq hut_t hgradt hut
+      hpde_nhds hDP hPt hne hΦ' hΛ
+  exact ⟨hu, hΦ, hf, hψ_eq, hF_eq, hut_t, hgradt, hut, hpde_nhds,
+    hDP, hPt, hne, hΦ', hΛ, hineq⟩
 
 /-- **Counterexample to the intermediate bracket cross-term on PDF p. 10**
 (`garofalo-1993-notes-scan.pdf`, PDF p. 10, reading p. 6):
-on $E = \mathbb{R}$ with $\Phi(s) = \frac{1}{2} s$ ($\Phi' \equiv \frac{1}{2}$,
-$\Lambda \equiv \frac{1}{2}$), $f(r) = -1$, $F(r) = -r$, $\psi(s) = \frac{1}{2} s$, and
-$u(t, x) = \frac{1}{2} x^2$ at $(t, x) = (0, 1)$, we have $Du(0, 1) = 1 \ne 0$,
-$H_u(0, 1) = \mathrm{id}$, $DP(0, 1) = 3$, and
+on $E = \mathbb{R}$ with $\Phi(s) = \frac{1}{2} s$ ($\Phi' \equiv \frac{1}{2} > 0$,
+$\Lambda \equiv \frac{1}{2} > 0$), $f(r) = -1$, $F(r) = -r$, $\psi(s) = \frac{1}{2} s$, and the
+global smooth solution $u(t, x) = \frac{1}{2} x^2 + 3t$ of the quasilinear parabolic equation
+$a_{ij}(\nabla u) u_{ij} = f(u) + \Phi'(\|\nabla u\|^2) u_t$ at $(t, x) = (0, 1)$, we have
+$Du(0, 1) = 1 \ne 0$, $H_u(0, 1) = \mathrm{id}$, $DP(0, 1) = 3$, and
 $\mathrm{tr}(A(\Phi, \nabla u) \circ H_u^2) = \frac{1}{2}$, matching the exact lower bound
 $\frac{1}{4|Du|^2\Lambda}[|DP|^2 + 4f^2|Du|^2 + 4f\langle Du, DP\rangle] =
 \frac{1}{2}[9 + 4 - 12] = \frac{1}{2}$, whereas the printed bracket with $+2f\langle Du, DP\rangle$
@@ -359,7 +426,7 @@ theorem erratum_p10_cross_term_counterexample :
     let ψ : ℝ → ℝ := fun s ↦ (1 / 2 : ℝ) * s
     let f : ℝ → ℝ := fun _ ↦ -1
     let F : ℝ → ℝ := fun r ↦ -r
-    let u : ℝ → ℝ → ℝ := fun _ x ↦ (1 / 2 : ℝ) * x ^ 2
+    let u : ℝ → ℝ → ℝ := fun t x ↦ (1 / 2 : ℝ) * x ^ 2 + 3 * t
     let x₀ : ℝ := 1
     let lhs := LinearMap.trace ℝ ℝ
       ((diffusionOp Φ (∇ (u 0) x₀)).toLinearMap ∘ₗ
@@ -369,6 +436,13 @@ theorem erratum_p10_cross_term_counterexample :
         (‖∇ (auxiliaryFunctional ψ F u 0) x₀‖ ^ 2 +
           4 * f (u 0 x₀) ^ 2 * ‖∇ (u 0) x₀‖ ^ 2 +
           2 * f (u 0 x₀) * ⟪∇ (u 0) x₀, ∇ (auxiliaryFunctional ψ F u 0) x₀⟫_ℝ)
+    (∀ t x, quasilinearParabolicLHS Φ (u t) x =
+      f (u t x) + deriv Φ (‖∇ (u t) x‖ ^ 2) * timeDeriv u t x) ∧
+    (∀ s, HasDerivAt ψ (structureFn Φ s) s) ∧
+    (∀ r, HasDerivAt F (f r) r) ∧
+    (0 < deriv Φ (‖∇ (u 0) x₀‖ ^ 2)) ∧
+    (0 < structureFn Φ (‖∇ (u 0) x₀‖ ^ 2)) ∧
+    (∇ (u 0) x₀ ≠ 0) ∧
     lhs = 1 / 2 ∧ rhs_printed = 7 / 2 ∧ lhs < rhs_printed := by
   intro Φ ψ f F u x₀ lhs rhs_printed
   have hΦ' : ∀ s, deriv Φ s = 1 / 2 := by
@@ -386,35 +460,73 @@ theorem erratum_p10_cross_term_counterexample :
     intro s
     rw [structureFn_def, hΦ'', hΦ']
     ring
-  have hgrad_u : ∇ (u 0) = fun x : ℝ ↦ x := by
+  have hψ_cal : ∀ s, HasDerivAt ψ (structureFn Φ s) s := by
+    intro s
+    rw [hΛ]
+    have hd : HasDerivAt ψ ((1 / 2 : ℝ) * 1) s :=
+      (hasDerivAt_id s).const_mul (1 / 2 : ℝ)
+    convert hd using 1
+    norm_num
+  have hF_cal : ∀ r, HasDerivAt F (f r) r := by
+    intro r
+    exact (hasDerivAt_id r).neg
+  have hgrad_u : ∀ t : ℝ, ∇ (u t) = fun x : ℝ ↦ x := by
+    intro t
     refine funext fun x ↦ ?_
-    have hd : HasDerivAt (fun z : ℝ ↦ (1 / 2 : ℝ) * z ^ 2) x x := by
-      have h1 : HasDerivAt (fun z : ℝ ↦ (1 / 2 : ℝ) * z ^ 2) ((1 / 2 : ℝ) * (2 * x)) x := by
-        simpa using ((hasDerivAt_id x).pow 2).const_mul (1 / 2 : ℝ)
+    have hd : HasDerivAt (fun z : ℝ ↦ (1 / 2 : ℝ) * z ^ 2 + 3 * t) x x := by
+      have h1 : HasDerivAt (fun z : ℝ ↦ (1 / 2 : ℝ) * z ^ 2 + 3 * t)
+          ((1 / 2 : ℝ) * (2 * x ^ (2 - 1) * 1)) x :=
+        (((hasDerivAt_id x).pow 2).const_mul (1 / 2 : ℝ)).add_const (3 * t)
       convert h1 using 1
       ring
     exact (hasGradientAt_iff_hasFDerivAt.mpr hd.hasFDerivAt).gradient
-  have hhess_u : ∀ x : ℝ, hessianOperator (u 0) x = ContinuousLinearMap.id ℝ ℝ := by
-    intro x
+  have hhess_u : ∀ t x : ℝ, hessianOperator (u t) x = ContinuousLinearMap.id ℝ ℝ := by
+    intro t x
     refine ContinuousLinearMap.ext fun w ↦ ?_
-    have hg : HasFDerivAt (∇ (u 0)) (ContinuousLinearMap.id ℝ ℝ) x := by
-      rw [hgrad_u]
+    have hg : HasFDerivAt (∇ (u t)) (ContinuousLinearMap.id ℝ ℝ) x := by
+      rw [hgrad_u t]
       exact hasFDerivAt_id x
     rw [← hg.fderiv, fderiv_gradient]
+  have hut : ∀ t x : ℝ, timeDeriv u t x = 3 := by
+    intro t x
+    have hd : HasDerivAt (fun τ : ℝ ↦ (1 / 2 : ℝ) * x ^ 2 + 3 * τ) 3 t := by
+      have h1 : HasDerivAt (fun τ : ℝ ↦ (1 / 2 : ℝ) * x ^ 2 + 3 * τ) ((3 : ℝ) * 1) t :=
+        ((hasDerivAt_id t).const_mul (3 : ℝ)).const_add ((1 / 2 : ℝ) * x ^ 2)
+      convert h1 using 1
+      ring
+    rw [timeDeriv_def]
+    exact hd.deriv
+  have hpde : ∀ t x, quasilinearParabolicLHS Φ (u t) x =
+      f (u t x) + deriv Φ (‖∇ (u t) x‖ ^ 2) * timeDeriv u t x := by
+    intro t x
+    have hop : ((diffusionOp Φ (∇ (u t) x)).toLinearMap ∘ₗ
+          (hessianOperator (u t) x).toLinearMap) =
+        (1 / 2 : ℝ) • (LinearMap.id : ℝ →ₗ[ℝ] ℝ) := by
+      ext
+      simp [diffusionOp_apply, hΦ'', hΦ', hhess_u]
+    rw [quasilinearParabolicLHS_def, hop, map_smul, LinearMap.trace_id, Module.finrank_self,
+      Nat.cast_one, smul_eq_mul, mul_one, hΦ', hut]
+    dsimp [f]
+    norm_num
+  have hΦ'_pos : 0 < deriv Φ (‖∇ (u 0) x₀‖ ^ 2) := by
+    rw [hΦ']
+    norm_num
+  have hΛ_pos : 0 < structureFn Φ (‖∇ (u 0) x₀‖ ^ 2) := by
+    rw [hΛ]
+    norm_num
+  have hgrad_ne : ∇ (u 0) x₀ ≠ 0 := by
+    rw [hgrad_u 0]
+    norm_num [x₀]
   have hgrad_P : ∇ (auxiliaryFunctional ψ F u 0) x₀ = 3 := by
     have hψ : HasDerivAt ψ
-        (structureFn Φ (‖∇ (u 0) x₀‖ ^ 2)) (‖∇ (u 0) x₀‖ ^ 2) := by
-      rw [hΛ]
-      have hd : HasDerivAt ψ ((1 / 2 : ℝ) * 1) (‖∇ (u 0) x₀‖ ^ 2) :=
-        (hasDerivAt_id (‖∇ (u 0) x₀‖ ^ 2)).const_mul (1 / 2 : ℝ)
-      convert hd using 1
-      norm_num
+        (structureFn Φ (‖∇ (u 0) x₀‖ ^ 2)) (‖∇ (u 0) x₀‖ ^ 2) :=
+      hψ_cal (‖∇ (u 0) x₀‖ ^ 2)
     have hF : HasDerivAt F (f (u 0 x₀)) (u 0 x₀) :=
-      (hasDerivAt_id (u 0 x₀)).neg
+      hF_cal (u 0 x₀)
     have hu2 : ContDiffAt ℝ 2 (u 0) x₀ := by
       dsimp [u]
-      exact contDiffAt_const.mul (contDiffAt_id.pow 2)
-    rw [gradient_auxiliaryFunctional hu2 hψ hF, hgrad_u, hhess_u, hΛ]
+      exact (contDiffAt_const.mul (contDiffAt_id.pow 2)).add contDiffAt_const
+    rw [gradient_auxiliaryFunctional hu2 hψ hF, hgrad_u 0, hhess_u 0, hΛ]
     dsimp [f, u, x₀]
     norm_num [real_inner_self_eq_norm_sq]
   have hlhs : lhs = 1 / 2 := by
@@ -427,10 +539,10 @@ theorem erratum_p10_cross_term_counterexample :
     rw [hop, map_smul, LinearMap.trace_id, Module.finrank_self, Nat.cast_one, smul_eq_mul, mul_one]
   have hrhs : rhs_printed = 7 / 2 := by
     dsimp [rhs_printed]
-    rw [hgrad_P, hgrad_u, hΛ]
+    rw [hgrad_P, hgrad_u 0, hΛ]
     dsimp [f, u, x₀]
     norm_num
-  refine ⟨hlhs, hrhs, ?_⟩
+  refine ⟨hpde, hψ_cal, hF_cal, hΦ'_pos, hΛ_pos, hgrad_ne, hlhs, hrhs, ?_⟩
   linarith
 
 end WitnessAndErratum

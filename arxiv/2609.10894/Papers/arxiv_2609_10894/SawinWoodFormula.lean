@@ -2,8 +2,8 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Nikita Lvov, "A dynamic point of view on
-   universality for random matrices over finite local rings", arXiv:2609.10894,
-   https://arxiv.org/abs/2609.10894. Original paper copyright (c) 2026 the author(s), licensed
+   universality for random matrices over finite local rings", arXiv:2609.10894v1,
+   https://arxiv.org/abs/2609.10894v1. Original paper copyright (c) 2026 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
    statements and proofs translated and formalized in Lean 4; no endorsement by the original
@@ -54,11 +54,11 @@ counting formula.
 ## Source correspondence
 
 In Nikita Lvov, *A dynamic point of view on universality for random matrices over finite local
-rings* (`arXiv:2609.10894`), Section 1:
+rings* (`arXiv:2609.10894v1`, `ErgodicUniversalityFinal.tex`), Section 1:
 
 * Infinite matrix corners $\mathcal{M}_{n,m}$ and $\mathrm{coker}(\mathcal{M}_{n,n+u})$:
   `InfMatrix`, `infMatrixMeasure`, `infCornerMatrix`, `cokerCornerProcess`.
-* `\label{eqn:sawinwood}` (and Sawin–Wood Lemmas 6.6–6.7): exact finite-$n$ formula
+* Equation (1.3) (lines 149–158, and Sawin–Wood Lemmas 6.6–6.7): exact finite-$n$ formula
   `uniformFinMeasure_matrixCoker_eq`.
 
 ## Formalization Notes
@@ -66,7 +66,7 @@ rings* (`arXiv:2609.10894`), Section 1:
 None.
 -/
 
-@[expose] public section
+public section
 
 open MeasureTheory ProbabilityTheory Filter Finset
 open scoped BigOperators ENNReal NNReal Matrix TensorProduct Topology
@@ -91,6 +91,7 @@ scoped instance instMeasurableSingletonClassMatrix {m n α : Type*} [Countable m
 abbrev InfMatrix (R : Type*) : Type _ := ℕ × ℕ → R
 
 /-- Infinite i.i.d. product probability measure on `InfMatrix R` with entry law `ξ`. -/
+@[expose]
 noncomputable def infMatrixMeasure {R : Type*} [MeasurableSpace R] (ξ : Measure R) :
     Measure (InfMatrix R) := Measure.infinitePi (fun _ ↦ ξ)
 
@@ -103,6 +104,7 @@ instance instIsProbabilityMeasureInfMatrixMeasure {R : Type*} [MeasurableSpace R
   rw [infMatrixMeasure_def]; infer_instance
 
 /-- The top-left `n × m` corner of an infinite matrix `M : InfMatrix R`. -/
+@[expose]
 def infCornerMatrix {R : Type*} (n m : ℕ) (M : InfMatrix R) : Matrix (Fin n) (Fin m) R :=
   Matrix.of fun i j ↦ M (i.1, j.1)
 
@@ -120,6 +122,7 @@ theorem measurable_infCornerMatrix {R : Type*} [MeasurableSpace R] (n m : ℕ) :
   exact measurable_pi_apply (i.1, j.1)
 
 /-- The cokernel corner process `n ↦ modClass R (matrixCoker (infCornerMatrix n (n + u) M))`. -/
+@[expose]
 noncomputable def cokerCornerProcess (R : Type*) [CommRing R] (u : ℕ) [Finite R]
     (M : InfMatrix R) (n : ℕ) : FinModIsoClass R :=
   modClass R (matrixCoker (infCornerMatrix n (n + u) M))
@@ -229,6 +232,7 @@ end InfMatrix
 section FiniteCounting
 
 /-- The uniform probability measure on `n × m` matrices over `R`. -/
+@[expose]
 noncomputable def uniformMatMeasure (R : Type*) [Fintype R] [MeasurableSpace R]
     (n m : ℕ) : Measure (Matrix (Fin n) (Fin m) R) :=
   uniformFinMeasure (Matrix (Fin n) (Fin m) R)

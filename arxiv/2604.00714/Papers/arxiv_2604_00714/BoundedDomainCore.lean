@@ -30,7 +30,7 @@ Intrinsic bounded-domain uniqueness engine for multidimensional Riemann–Liouvi
 $L^p((0, T))$ ($1 \le p < \infty$) and $C([0, T], \mathbb{R})$, together with the several-variable
 Cartwright–McMullen theorem on $[0, 1]^n$ (`theorem_3_1_cartwrightMcMullen_several_Lp`,
 `theorem_3_1_cartwrightMcMullen_several_cont`) from *Characterizations of fractional operators via
-integral transforms* (`arXiv:2604.00714v1`) by Daniel Cao Labora and Marc Jornet, proved under
+integral transforms* (`arXiv:2604.00714v2`) by Daniel Cao Labora and Marc Jornet, proved under
 standard Lean axioms.
 
 ## Source correspondence

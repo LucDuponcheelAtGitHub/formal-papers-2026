@@ -31,8 +31,8 @@ import TauCeti.Probability.Distributions.Uniform.Sphere.OneDimensional
 
 Formalizes Newton's shell theorem for the Euclidean fundamental solution `G_n`, rotational
 invariance and full symmetry of the double spherical average kernel `k_n(r, s, t)`, its exact
-piecewise representation (equations `\label{35-01}` and `\label{35-03}`), boundary matching
-identities (`\label{35-19}`), and Properties 1 and 2 of Theorem 1 (`\label{35-t-1}`) from
+piecewise representation (Eqs. (8) and (9)), boundary matching
+identities (Eq. (31)), and Properties 1 and 2 of Theorem 1 from
 `35-eng.tex` (`arXiv:2603.28235v1`).
 
 All proofs in this module use only standard Lean axioms.
@@ -878,7 +878,7 @@ private lemma sphereKernel_cyclic {n : ℕ} (hn : 1 ≤ n)
   refine integral_congr_ae (Eventually.of_forall fun p ↦ ?_)
   dsimp only; rw [tripleRotR_apply]; congr 2; abel
 
-/-! ### Exact 1D Beta reduction, symmetry, and piecewise formula (35-01), (35-03), (35-19) -/
+/-! ### Exact 1D Beta reduction, symmetry, and piecewise formula (Eq. (8)), (Eq. (9)), (Eq. (31)) -/
 
 /-- Exact value `k_n(0, s, t) = G_n(max t s)` for `n ≥ 1` and `(s, t) ∈ nonnegPairDomain`. -/
 theorem sphereKernel_zero_eq_max {n : ℕ} (hn : 1 ≤ n)
@@ -1015,7 +1015,7 @@ theorem sphereKernel_symm_outer {n : ℕ} (hn : 1 ≤ n)
     exact ⟨hp.1, hp.2.2.1, hp.2.1, by rcases hp.2.2.2 with h | h | h <;> tauto⟩
   rw [sphereKernel_symm_right hn hp, sphereKernel_cyclic hn hp_r]
 
-/-- Outer region `r > t + s`: `k_n(r, s, t) = G_n(r)` (eq. 35-01, third branch). -/
+/-- Outer region `r > t + s`: `k_n(r, s, t) = G_n(r)` (Eq. (8), third branch). -/
 theorem sphereKernel_eq_of_add_lt {n : ℕ} (hn : 1 ≤ n)
     {r s t : ℝ} (hs : 0 ≤ s) (ht : 0 ≤ t) (hgt : t + s < r) :
     sphereKernel n r s t = fundamentalSolution n r := by
@@ -1069,7 +1069,7 @@ private lemma sphereKernel_eq_of_le_abs_sub {n : ℕ} (hn : 1 ≤ n)
       hle.trans (by rw [← Real.sqrt_sq_eq_abs]; exact Real.sqrt_le_sqrt (by linarith))
     rw [max_eq_right hge, max_eq_right (Real.sqrt_nonneg _)]
 
-/-- Inner region `r < |t - s|`: `k_n(r, s, t) = G_n(max t s)` (eq. 35-01, first branch). -/
+/-- Inner region `r < |t - s|`: `k_n(r, s, t) = G_n(max t s)` (Eq. (8), first branch). -/
 theorem sphereKernel_eq_of_lt_abs_sub {n : ℕ} (hn : 1 ≤ n)
     {r s t : ℝ} (hr : 0 ≤ r) (hs : 0 ≤ s) (ht : 0 ≤ t) (hlt : r < |t - s|) :
     sphereKernel n r s t = fundamentalSolution n (max t s) :=
@@ -1110,7 +1110,7 @@ private lemma integrable_fundamentalSolution_max_beta {n : ℕ} (hn : 2 ≤ n)
     dsimp only; rw [max_eq_right (Real.sqrt_nonneg _)]; congr 2; ring
 
 /-- Middle region `|t - s| ≤ r ≤ t + s`:
-`k_n(r, s, t) = G_n(t + s) + g_n(r, s, t)` (eq. 35-01, second branch, and eq. 35-03). -/
+`k_n(r, s, t) = G_n(t + s) + g_n(r, s, t)` (Eq. (8), second branch, and Eq. (9)). -/
 theorem sphereKernel_eq_add_gap {n : ℕ} (hn : 1 ≤ n)
     {r s t : ℝ} (hp : (r, s, t) ∈ nonnegTripleDomain) (hlo : |t - s| ≤ r) (hhi : r ≤ t + s) :
     sphereKernel n r s t = fundamentalSolution n (t + s) + sphereKernelGap n r s t := by
@@ -1262,7 +1262,7 @@ theorem sphereKernel_eq_add_gap {n : ℕ} (hn : 1 ≤ n)
       rw [sphereKernel_eq_integral_beta hn2 hp_mem, sphereKernelGap_eq_integral_profile hn2]
       linarith
 
-/-- Complete piecewise representation of `k_n(r, s, t)` (eq. 35-01) on `nonnegTripleDomain`. -/
+/-- Complete piecewise representation of `k_n(r, s, t)` (Eq. (8)) on `nonnegTripleDomain`. -/
 theorem sphereKernel_piecewise {n : ℕ} (hn : 1 ≤ n)
     {r s t : ℝ} (hp : (r, s, t) ∈ nonnegTripleDomain) :
     sphereKernel n r s t =
@@ -1277,7 +1277,7 @@ theorem sphereKernel_piecewise {n : ℕ} (hn : 1 ≤ n)
   · exact sphereKernel_eq_add_gap hn hp_mem (not_lt.mp h1) h2
   · exact sphereKernel_eq_of_add_lt hn hs ht (not_le.mp h2)
 
-/-- Boundary matching of `g_n` at `r = |t - s|` (eq. 35-19, first equality):
+/-- Boundary matching of `g_n` at `r = |t - s|` (Eq. (31), first equality):
 `g_n(|t - s|, s, t) = G_n(max t s) - G_n(t + s)` on `nonnegPairDomain`. -/
 theorem sphereKernelGap_abs_sub {n : ℕ} (hn : 1 ≤ n)
     {s t : ℝ} (hp : (s, t) ∈ nonnegPairDomain) :
@@ -1293,7 +1293,7 @@ theorem sphereKernelGap_abs_sub {n : ℕ} (hn : 1 ≤ n)
   have hval := sphereKernel_eq_of_le_abs_sub hn (abs_nonneg _) hp_mem le_rfl
   linarith
 
-/-- Boundary matching of `g_n` at `r = t + s` (eq. 35-19, second equality):
+/-- Boundary matching of `g_n` at `r = t + s` (Eq. (31), second equality):
 `g_n(t + s, s, t) = 0` for all `n ≥ 1`. -/
 @[simp]
 theorem sphereKernelGap_add {n : ℕ} (hn : 1 ≤ n) (s t : ℝ) :
@@ -1438,7 +1438,7 @@ theorem sphereKernel_antitone_right {n : ℕ} (hn : 1 ≤ n)
   rw [sphereKernel_symm_outer hn hp₂, sphereKernel_symm_outer hn hp₁_mem]
   exact sphereKernel_antitone_left hn (mem_nonnegTripleDomain.mpr ⟨ht₁, hs, hr, by tauto⟩) hle
 
-/-- **Theorem 1, Property 1 (positivity, eq. 35-21)**: for `n ≥ 3` and
+/-- **Theorem 1, Property 1 (positivity, Eq. (10))**: for `n ≥ 3` and
 `(r, s, t) ∈ nonnegTripleDomain`, `0 < k_n(r, s, t)`. -/
 theorem sphereKernel_pos {n : ℕ} (hn : 3 ≤ n)
     {r s t : ℝ} (hp : (r, s, t) ∈ nonnegTripleDomain) :

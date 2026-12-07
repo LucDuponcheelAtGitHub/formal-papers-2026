@@ -22,7 +22,7 @@ import Mathlib.MeasureTheory.Function.ConditionalExpectation.PullOut
 
 This module formalizes the finite-population adaptive sequential audit model and the conditional
 expectation and variance laws (`lem:unbiased`, `eq:split`, `eq:score-estimator`, `eq:Zt`,
-`eq:varZ`) from `arXiv:2610.33262v1`:
+`eq:varZ`) from `arXiv:2610.33262v2`:
 
 - **Remaining stratum counts and moments**: `remRecords`, `remSize` (`M_{g,t}`), `remMean`
   (`μ_{g,t}`), `remVar` (`σ²_{g,t}`), audited verified-label counts (`O_{t,s}`, `A_{r,t}(s)`,

@@ -1,20 +1,22 @@
-# Formalization of *Hypergraph Samplers: Typical and Worst Case Behavior* (`arXiv:2601.20039v2`)
+# Formalization of *Hypergraph Samplers: Typical and Worst Case Behavior* (`arXiv:2601.20039v1`)
+
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
 
 ## Source & Attribution
 
 - **Title**: *Hypergraph Samplers: Typical and Worst Case Behavior*
 - **Author(s)**: Vedat Levi Alev, Uriya A. First
 - **Copyright**: Copyright © 2026 Vedat Levi Alev, Uriya A. First (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2601.20039v2 (`arXiv:2601.20039v2`)
+- **Source**: https://arxiv.org/abs/2601.20039v1 (`arXiv:2601.20039v1`)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` are an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
 
 ## Scope
 
-This package formalizes the compiled mathematical content (`main.tex`, `arXiv:2601.20039v2`) of Vedat Levi Alev and Uriya A. First, *Hypergraph Samplers: Typical and Worst Case Behavior*, in Lean 4 under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`).
+This package formalizes the compiled mathematical content (`main.tex`, `arXiv:2601.20039v1`) of Vedat Levi Alev and Uriya A. First, *Hypergraph Samplers: Typical and Worst Case Behavior*, in Lean 4 under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`).
 
-- **Mathematical coverage**: Every formalizable definition, fact, claim, lemma, proposition, theorem, and corollary across Sections 1–6 and Appendix A of `arXiv:2601.20039v2` is stated and proved inside `namespace Papers.arxiv_2601_20039`, paired with textbook-general hypergeometric–binomial total variation (Ehm–Künsch) and Hoeffding MGF/tail bounds in `PaperLib/Probability/Distributions/` under `namespace PaperLib.ProbabilityTheory`. Open problems and heuristic conjectures noted in prose or remarks (such as optimal polynomial vertex thresholds or conjectured relaxations to minimum degree `2`) are not asserted as theorems.
+- **Mathematical coverage**: Every formalizable definition, fact, claim, lemma, proposition, theorem, and corollary across Sections 1–6 and Appendix A of `arXiv:2601.20039v1` is stated and proved inside `namespace Papers.arxiv_2601_20039`, paired with textbook-general hypergeometric–binomial total variation (Ehm–Künsch) and Hoeffding MGF/tail bounds in `PaperLib/Probability/Distributions/` under `namespace PaperLib.ProbabilityTheory`. Open problems and heuristic conjectures noted in prose or remarks (such as optimal polynomial vertex thresholds or conjectured relaxations to minimum degree `2`) are not asserted as theorems.
 - **Intended-domain non-vacuity**: Explicit hypergraph constructions (`Papers.arxiv_2601_20039.bipartiteThreeReg3Unif`, `Papers.arxiv_2601_20039.completeTwoGraph`, `Papers.arxiv_2601_20039.exists_regular_uniform_worst_case_witness`, and `Papers.arxiv_2601_20039.exists_complete_uniform_hypergraph_witness`) verify joint satisfiability of the typical-case, worst-case, and dual theorem hypotheses on non-degenerate multi-hypergraphs.
 - **Formalization notes**: Clarified boundary hypotheses and minor typographical adjustments identified while verifying the compiled TeX are recorded in [Formalization Notes](#formalization-notes) below, each paired with a machine-checked counterexample theorem under standard Lean axioms.
 
@@ -51,7 +53,7 @@ This package formalizes the compiled mathematical content (`main.tex`, `arXiv:26
 - [`Applications.lean`](Papers/arxiv_2601_20039/Applications.lean): §1.3 showcase bounds (`isConfiner_hitting_bound_show`, `isConfiner_edges_ge_show`, `random_algs_complexity_lower_bound`, `gap_phenomenon_showcase`, `family_isConfiner_error_ge_f_kr`, `family_isConfiner_error_ge_f_kr_three`, `family_isConfiner_error_ge_dual`, `funcDisperser_seed_ge`, `vertexExpander_edge_touch_le_part2`) and intended-domain non-vacuity witnesses.
 - [`Counterexamples.lean`](Papers/arxiv_2601_20039/Counterexamples.lean): Unconditional counterexamples under standard Lean axioms verifying each statement adjustment listed in [Formalization Notes](#formalization-notes).
 
-## Source-to-Lean Theorem Index (`arXiv:2601.20039v2`)
+## Source-to-Lean Theorem Index (`arXiv:2601.20039v1`)
 
 | Source item | Section | Primary Lean declaration(s) |
 | :--- | :--- | :--- |
@@ -86,7 +88,7 @@ This package formalizes the compiled mathematical content (`main.tex`, `arXiv:26
 
 ## Formalization Notes
 
-The following localized statement adjustments in `arXiv:2601.20039v2` were made so that every theorem holds at full precision; none affects the paper's main worst-case lower bounds in Section 4, and each is accompanied by a public counterexample theorem proved under standard Lean axioms in [`Counterexamples.lean`](Papers/arxiv_2601_20039/Counterexamples.lean).
+The following localized statement adjustments in `arXiv:2601.20039v1` were made so that every theorem holds at full precision; none affects the paper's main worst-case lower bounds in Section 4, and each is accompanied by a public counterexample theorem proved under standard Lean axioms in [`Counterexamples.lean`](Papers/arxiv_2601_20039/Counterexamples.lean).
 
 1. **Sample-variance hypothesis in Theorem 2.5 (`main.tex:2304–2311`)**: The quoted lower bound `(1 / 28) * (k - 1) / (n - 1) ≤ distTV (Hyp(n, m, k), Bin(k, p))` states `n p q ≥ 1` rather than the sample-variance condition `k p q ≥ 1` (Ehm 1991). At `(n, m, k, p) = (120, 2, 2, 1 / 60)`, `n p q = 59 / 30 ≥ 1` while `distTV = 59 / 214200 < 1 / 3332 = (1 / 28) * (k - 1) / (n - 1)` (`Papers.arxiv_2601_20039.counterexample_binhyp_lower_bound`); `Papers.arxiv_2601_20039.distTV_hypergeometric_binomial_ge` assumes `1 ≤ k * p * (1 - p)`.
 2. **Diagonal pair count `D / |E|` in Theorem 3.1 (`main.tex:2641–2669`), Theorem 3.2 (`main.tex:2689–2725`), Lemma 3.4 (`main.tex:2819–2861`), Corollary 3.5 (`main.tex:2892–2902`), and Claim 3.8 (`main.tex:3313–3322`)**: Counting edges `f ∈ E` intersecting a fixed `k`-edge `e` includes `f = e` (up to `k D` edges), so `(D - 1) / |E|` is replaced by `D / |E|` (verified at `D = 1, |E| = 1, n = 16000` by `Papers.arxiv_2601_20039.counterexample_typical_maxDeg_sub_one`; Corollary 3.3 is unchanged).

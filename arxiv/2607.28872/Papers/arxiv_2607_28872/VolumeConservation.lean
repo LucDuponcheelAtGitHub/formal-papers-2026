@@ -65,15 +65,19 @@ C for dynamic Vertical Coordinate Transformations (VCTs) in $\sigma$-SPH.
     `Papers.arxiv_2607_28872.volumePercentError_condB_eq_zero`,
     `Papers.arxiv_2607_28872.particleVolumeEst_eq_repPhysVolume`,
     `Papers.arxiv_2607_28872.totalFluidVolume_eq_sum_repPhysVolume`,
+    `Papers.arxiv_2607_28872.totalFluidVolume_eq_sum_div_barJ`,
+    `Papers.arxiv_2607_28872.sum_mul_particleVolumeEst_eq_sum_repPhysVolume`,
     `Papers.arxiv_2607_28872.volumePercentError_totalFluidVolume_eq_zero`,
-    `Papers.arxiv_2607_28872.volumePercentError_totalFluidVolume_sequentialBarJSweep_eq_zero`.
+    `Papers.arxiv_2607_28872.sum_inv_barJ_sequentialBarJSweep_eq_of_const_J`,
+    `Papers.arxiv_2607_28872.volumePercentError_totalFluidVolume_sequentialBarJSweep_eq_zero`,
+    `Papers.arxiv_2607_28872.volumePercentError_totalProjVolume_sequentialBarJSweep_eq_zero`,
+    `Papers.arxiv_2607_28872.exists_volumePercentError_sequentialBarJSweep_ne_zero`.
 
 ## Source correspondence
 
-- `main.tex` (`arXiv:2607.28872`), Section 3.3 (`\label{eq:VCT_ppe}`,
-  lines 555–562), Section 3.6 (`\label{sec3-6:volume_conservation}`, lines 644–679), and Section
-  4.4.2 (Conditions A,
-  B, and C, density/volume error formulas, and $C_V$ parameter study, lines 1074–1115).
+- `main.tex` (`arXiv:2607.28872`), Section 3.3 (Eq. (39), lines 555–562), Section 3.6
+  (lines 644–679), and Section 4.4.2 (Conditions A, B, and C, density/volume error formulas, and
+  $C_V$ parameter study, lines 1074–1115).
 
 ## Formalization Notes
 
@@ -339,8 +343,9 @@ theorem sequentialBarJSweep_pos {ι : Type*} [DecidableEq ι]
     exact ih (pairwiseBarJStep_pos hre hCV0 hCV1 hJ hbarJ
       (hdist j List.mem_cons_self)) (fun q hq ↦ hdist q (List.mem_cons_of_mem j hq))
 
-/-- Total representative physical volume over any finite particle set `S` containing `i` and all
-non-self neighbors `{j ∈ neighbors | j ≠ i}` is identically conserved by `sequentialBarJSweep`. -/
+/-- Total projected-space representative volume over any finite particle set `S` containing `i`
+and all non-self neighbors `{j ∈ neighbors | j ≠ i}` is identically conserved by
+`sequentialBarJSweep`. -/
 theorem sum_repPhysVolume_sequentialBarJSweep_eq {ι : Type*} [DecidableEq ι]
     {S : Finset ι} {C_V r_e : ℝ} {posHat : ι → EuclideanSpace ℝ (Fin 3)}
     {J : ι → ℝ} {i : ι} {neighbors : List ι} {barJ : ι → ℝ}
@@ -825,49 +830,132 @@ theorem pairwise_inv_updatedBarJ_drift {C_V r_e distHat Ji Jj barJi barJj : ℝ}
   rw [h1, h2]
   ring
 
-/-- When particle mass satisfies `mi = ρ0 * barJi * repPhysVolume Ji barJi V0` (equivalently
-`mi = ρ0 * Ji * V0`) and physical density error vanishes (`physReconstructedDensity Ji barJi rhoHat
-= ρ0`), the reconstructed volume `particleVolumeEst mi Ji rhoHat` equals `repPhysVolume Ji barJi
-V0`. -/
+/-- For constant Lagrangian particle mass `mi = ρ0 * V0` in the untransformed case `Ji = 1` at
+zero physical density error (`physReconstructedDensity Ji barJi rhoHat = ρ0`), the reconstructed
+particle volume `particleVolumeEst mi Ji rhoHat` equals `repPhysVolume Ji barJi V0`. -/
 theorem particleVolumeEst_eq_repPhysVolume {mi Ji barJi rhoHat ρ0 V0 : ℝ}
-    (hρ0 : 0 < ρ0) (hJi : 0 < Ji) (hbarJi : 0 < barJi)
-    (hm : mi = ρ0 * barJi * repPhysVolume Ji barJi V0)
+    (hρ0 : 0 < ρ0) (hJi : Ji = 1) (hbarJi : 0 < barJi)
+    (hm : mi = ρ0 * V0)
     (hrho : physReconstructedDensity Ji barJi rhoHat = ρ0) :
     particleVolumeEst mi Ji rhoHat = repPhysVolume Ji barJi V0 := by
-  rw [particleVolumeEst_eq_div_barJ hJi hbarJi hrho, hm,
-    mul_div_cancel_left₀ _ (mul_ne_zero hρ0.ne' hbarJi.ne')]
+  subst hJi
+  have h := mul_particleVolumeEst_eq_repPhysVolume hρ0 one_pos hbarJi hm hrho
+  simpa using h.1
 
-/-- Summing `particleVolumeEst_eq_repPhysVolume` across `S` equates `totalFluidVolume` with the sum
-of `repPhysVolume` over `S`. -/
+/-- Summing `particleVolumeEst_eq_repPhysVolume` across `S` under constant Lagrangian particle
+mass `m i = ρ0 * V0` and `J i = 1` on `S` equates `totalFluidVolume` with the sum of
+`repPhysVolume` over `S`. -/
 theorem totalFluidVolume_eq_sum_repPhysVolume {ι : Type*} {S : Finset ι}
     {ρ0 V0 : ℝ} {m J barJ rhoHat : ι → ℝ}
-    (hρ0 : 0 < ρ0) (hJ : ∀ i ∈ S, 0 < J i) (hbarJ : ∀ i ∈ S, 0 < barJ i)
-    (hm : ∀ i ∈ S, m i = ρ0 * barJ i * repPhysVolume (J i) (barJ i) V0)
+    (hρ0 : 0 < ρ0) (hJ : ∀ i ∈ S, J i = 1) (hbarJ : ∀ i ∈ S, 0 < barJ i)
+    (hm : ∀ i ∈ S, m i = ρ0 * V0)
     (hrho : ∀ i ∈ S, physReconstructedDensity (J i) (barJ i) (rhoHat i) = ρ0) :
     totalFluidVolume S m J rhoHat = ∑ i ∈ S, repPhysVolume (J i) (barJ i) V0 := by
   rw [totalFluidVolume_def]
   exact Finset.sum_congr rfl fun i hi ↦
     particleVolumeEst_eq_repPhysVolume hρ0 (hJ i hi) (hbarJ i hi) (hm i hi) (hrho i hi)
 
-/-- When `m i = ρ0 * barJ i * repPhysVolume (J i) (barJ i) V0` and every particle in `S` has zero
-physical density error (`physReconstructedDensity (J i) (barJ i) (rhoHat i) = ρ0`),
-`volumePercentError (totalFluidVolume S m J rhoHat) V0Total = 0` whenever
-`∑ i ∈ S, repPhysVolume (J i) (barJ i) V0 = V0Total ≠ 0`. -/
+/-- For constant Lagrangian particle mass `m i = ρ0 * V0` and zero physical density error
+(`physReconstructedDensity (J i) (barJ i) (rhoHat i) = ρ0`), `totalFluidVolume S m J rhoHat`
+equals `∑ i ∈ S, V0 / barJ i`. -/
+theorem totalFluidVolume_eq_sum_div_barJ {ι : Type*} {S : Finset ι}
+    {ρ0 V0 : ℝ} {m J barJ rhoHat : ι → ℝ}
+    (hρ0 : 0 < ρ0) (hJ : ∀ i ∈ S, 0 < J i) (hbarJ : ∀ i ∈ S, 0 < barJ i)
+    (hm : ∀ i ∈ S, m i = ρ0 * V0)
+    (hrho : ∀ i ∈ S, physReconstructedDensity (J i) (barJ i) (rhoHat i) = ρ0) :
+    totalFluidVolume S m J rhoHat = ∑ i ∈ S, V0 / barJ i := by
+  rw [totalFluidVolume_def]
+  exact Finset.sum_congr rfl fun i hi ↦
+    (mul_particleVolumeEst_eq_repPhysVolume hρ0 (hJ i hi) (hbarJ i hi) (hm i hi) (hrho i hi)).2
+
+/-- For constant Lagrangian particle mass `m i = ρ0 * V0` and zero physical density error
+(`physReconstructedDensity (J i) (barJ i) (rhoHat i) = ρ0`), the Jacobian-weighted volume sum
+`∑ i ∈ S, J i * particleVolumeEst (m i) (J i) (rhoHat i)` equals
+`∑ i ∈ S, repPhysVolume (J i) (barJ i) V0`. -/
+theorem sum_mul_particleVolumeEst_eq_sum_repPhysVolume {ι : Type*} {S : Finset ι}
+    {ρ0 V0 : ℝ} {m J barJ rhoHat : ι → ℝ}
+    (hρ0 : 0 < ρ0) (hJ : ∀ i ∈ S, 0 < J i) (hbarJ : ∀ i ∈ S, 0 < barJ i)
+    (hm : ∀ i ∈ S, m i = ρ0 * V0)
+    (hrho : ∀ i ∈ S, physReconstructedDensity (J i) (barJ i) (rhoHat i) = ρ0) :
+    ∑ i ∈ S, J i * particleVolumeEst (m i) (J i) (rhoHat i) =
+      ∑ i ∈ S, repPhysVolume (J i) (barJ i) V0 := by
+  exact Finset.sum_congr rfl fun i hi ↦
+    (mul_particleVolumeEst_eq_repPhysVolume hρ0 (hJ i hi) (hbarJ i hi) (hm i hi) (hrho i hi)).1
+
+/-- Under constant Lagrangian particle mass `m i = ρ0 * V0` and zero physical density error
+(`physReconstructedDensity (J i) (barJ i) (rhoHat i) = ρ0`),
+`volumePercentError (totalFluidVolume S m J rhoHat) V0Total = 0` whenever the physical reference
+volumes satisfy `∑ i ∈ S, V0 / barJ i = V0Total ≠ 0`. -/
 theorem volumePercentError_totalFluidVolume_eq_zero {ι : Type*} {S : Finset ι}
     {ρ0 V0 V0Total : ℝ} {m J barJ rhoHat : ι → ℝ}
     (hρ0 : 0 < ρ0) (hV0T : V0Total ≠ 0)
     (hJ : ∀ i ∈ S, 0 < J i) (hbarJ : ∀ i ∈ S, 0 < barJ i)
-    (hm : ∀ i ∈ S, m i = ρ0 * barJ i * repPhysVolume (J i) (barJ i) V0)
+    (hm : ∀ i ∈ S, m i = ρ0 * V0)
     (hrho : ∀ i ∈ S, physReconstructedDensity (J i) (barJ i) (rhoHat i) = ρ0)
-    (hsum : ∑ i ∈ S, repPhysVolume (J i) (barJ i) V0 = V0Total) :
+    (hsum : ∑ i ∈ S, V0 / barJ i = V0Total) :
     volumePercentError (totalFluidVolume S m J rhoHat) V0Total = 0 := by
   rw [volumePercentError_eq_zero_iff hV0T]
-  exact (totalFluidVolume_eq_sum_repPhysVolume hρ0 hJ hbarJ hm hrho).trans hsum
+  exact (totalFluidVolume_eq_sum_div_barJ hρ0 hJ hbarJ hm hrho).trans hsum
 
-/-- Exact total-volume conservation across `sequentialBarJSweep` under Condition C: if before the
-sweep `∑ k ∈ S, repPhysVolume (J k) (barJ k) V0 = V0Total ≠ 0`, `m k = ρ0 * J k * V0`, and after
-updating `barJ' := sequentialBarJSweep C_V r_e posHat J i₀ neighbors barJ` every particle in `S`
-satisfies `ppeStabTermCondC γ ρ0 (barJ' k) (J k) (rhoHat k) dt = 0`, then
+private lemma sum_inv_barJ_pairwiseBarJStep_sub_eq {ι : Type*} [DecidableEq ι]
+    {S : Finset ι} {C_V r_e : ℝ} {posHat : ι → EuclideanSpace ℝ (Fin 3)}
+    {J barJ : ι → ℝ} {i j : ι}
+    (hre : 0 < r_e) (hCV0 : 0 ≤ C_V) (hCV1 : C_V ≤ 1)
+    (hJ : ∀ k, 0 < J k) (hbarJ : ∀ k, 0 < barJ k)
+    (hdist : ‖posHat j - posHat i‖ ≤ r_e)
+    (hi : i ∈ S) (hj_in : j ≠ i → j ∈ S) (V0 : ℝ) :
+    ∑ k ∈ S, V0 / pairwiseBarJStep C_V r_e posHat J i j barJ k - ∑ k ∈ S, V0 / barJ k =
+      if j = i then 0
+      else deltaRepVolume C_V r_e ‖posHat j - posHat i‖ (J i) (J j) (barJ i) (barJ j) V0 *
+        (1 / J i - 1 / J j) := by
+  by_cases hj : j = i
+  · simp [hj]
+  · simp only [hj, ↓reduceIte]
+    rw [sum_two_point_split hi (hj_in hj) hj, sum_two_point_split hi (hj_in hj) hj,
+      pairwiseBarJStep_target hj, pairwiseBarJStep_neighbor hj,
+      sum_unchanged_off_pair C_V r_e posHat J barJ (fun _ b ↦ V0 / b)]
+    have hdrift := pairwise_inv_updatedBarJ_drift hre (norm_nonneg _) hdist hCV0 hCV1
+      (hJ i) (hJ j) (hbarJ i) (hbarJ j) V0
+    linarith
+
+/-- When the Jacobian determinant `J` is constant across the swept particles (`J j = J i₀` for all
+`j ∈ neighbors`, corresponding to `main.tex` Sec. 2.1), `sequentialBarJSweep` preserves the total
+physical volume sum `∑ k ∈ S, V0 / barJ k`. -/
+theorem sum_inv_barJ_sequentialBarJSweep_eq_of_const_J {ι : Type*} [DecidableEq ι]
+    {S : Finset ι} {C_V r_e : ℝ} {posHat : ι → EuclideanSpace ℝ (Fin 3)}
+    {J : ι → ℝ} {i₀ : ι} {neighbors : List ι} {barJ : ι → ℝ}
+    (hre : 0 < r_e) (hCV0 : 0 ≤ C_V) (hCV1 : C_V ≤ 1)
+    (hJ : ∀ k, 0 < J k) (hbarJ : ∀ k, 0 < barJ k)
+    (hdist : ∀ j ∈ neighbors, ‖posHat j - posHat i₀‖ ≤ r_e)
+    (hi₀ : i₀ ∈ S) (hnbr : ∀ j ∈ neighbors, j ≠ i₀ → j ∈ S)
+    (hJconst : ∀ j ∈ neighbors, J j = J i₀) (V0 : ℝ) :
+    ∑ k ∈ S, V0 / sequentialBarJSweep C_V r_e posHat J i₀ neighbors barJ k =
+      ∑ k ∈ S, V0 / barJ k := by
+  induction neighbors generalizing barJ with
+  | nil => rfl
+  | cons j rest ih =>
+    have hdj : ‖posHat j - posHat i₀‖ ≤ r_e := hdist j List.mem_cons_self
+    have hJeq : J j = J i₀ := hJconst j List.mem_cons_self
+    have hstep :
+        ∑ k ∈ S, V0 / pairwiseBarJStep C_V r_e posHat J i₀ j barJ k =
+          ∑ k ∈ S, V0 / barJ k := by
+      have hsub := sum_inv_barJ_pairwiseBarJStep_sub_eq hre hCV0 hCV1 hJ hbarJ hdj hi₀
+        (hnbr j List.mem_cons_self) V0
+      rw [hJeq, sub_self, mul_zero, ite_self] at hsub
+      exact sub_eq_zero.mp hsub
+    rw [sequentialBarJSweep_cons,
+      ih (pairwiseBarJStep_pos hre hCV0 hCV1 hJ hbarJ hdj)
+        (fun q hq ↦ hdist q (List.mem_cons_of_mem j hq))
+        (fun q hq ↦ hnbr q (List.mem_cons_of_mem j hq))
+        (fun q hq ↦ hJconst q (List.mem_cons_of_mem j hq)),
+      hstep]
+
+/-- Exact total physical volume conservation across `sequentialBarJSweep` under Condition C for
+constant Lagrangian particle mass `m k = ρ0 * V0` when the Jacobian determinant is uniform across
+the swept neighborhood (`J j = J i₀` for all `j ∈ neighbors`): if before the sweep
+`∑ k ∈ S, V0 / barJ k = V0Total ≠ 0` and after updating
+`barJ' := sequentialBarJSweep C_V r_e posHat J i₀ neighbors barJ` every particle in `S` satisfies
+`ppeStabTermCondC γ ρ0 (barJ' k) (J k) (rhoHat k) dt = 0`, then
 `volumePercentError (totalFluidVolume S m J rhoHat) V0Total = 0`. -/
 theorem volumePercentError_totalFluidVolume_sequentialBarJSweep_eq_zero
     {ι : Type*} [DecidableEq ι] {S : Finset ι}
@@ -879,28 +967,156 @@ theorem volumePercentError_totalFluidVolume_sequentialBarJSweep_eq_zero
     (hJ : ∀ k, 0 < J k) (hbarJ : ∀ k, 0 < barJ k)
     (hdist : ∀ j ∈ neighbors, ‖posHat j - posHat i₀‖ ≤ r_e)
     (hi₀ : i₀ ∈ S) (hnbr : ∀ j ∈ neighbors, j ≠ i₀ → j ∈ S)
-    (hm : ∀ k ∈ S, m k = ρ0 * J k * V0)
+    (hJconst : ∀ j ∈ neighbors, J j = J i₀)
+    (hm : ∀ k ∈ S, m k = ρ0 * V0)
     (hstab : ∀ k ∈ S,
       ppeStabTermCondC γ ρ0 (sequentialBarJSweep C_V r_e posHat J i₀ neighbors barJ k)
         (J k) (rhoHat k) dt = 0)
-    (hsum : ∑ k ∈ S, repPhysVolume (J k) (barJ k) V0 = V0Total) :
+    (hsum : ∑ k ∈ S, V0 / barJ k = V0Total) :
     volumePercentError (totalFluidVolume S m J rhoHat) V0Total = 0 := by
   let barJ' : ι → ℝ := sequentialBarJSweep C_V r_e posHat J i₀ neighbors barJ
   have hbarJ'_pos : ∀ k, 0 < barJ' k :=
     sequentialBarJSweep_pos hre hCV0 hCV1 hJ hbarJ hdist
-  have hsum' : ∑ k ∈ S, repPhysVolume (J k) (barJ' k) V0 = V0Total :=
-    (sum_repPhysVolume_sequentialBarJSweep_eq hre hCV0 hCV1 hJ hbarJ hdist hi₀ hnbr V0).trans hsum
-  have hm' : ∀ k ∈ S, m k = ρ0 * barJ' k * repPhysVolume (J k) (barJ' k) V0 := by
-    intro k hk
-    rw [hm k hk, repPhysVolume_def]
-    have hne : barJ' k ≠ 0 := (hbarJ'_pos k).ne'
-    field_simp [hne]
+  have hsum' : ∑ k ∈ S, V0 / barJ' k = V0Total :=
+    (sum_inv_barJ_sequentialBarJSweep_eq_of_const_J hre hCV0 hCV1 hJ hbarJ hdist hi₀ hnbr
+      hJconst V0).trans hsum
   have hrho' : ∀ k ∈ S, physReconstructedDensity (J k) (barJ' k) (rhoHat k) = ρ0 := by
     intro k hk
     have herr := (ppeStabTermCondC_eq_zero_iff_densityPercentError_eq_zero
       hγ hdt hρ0 (hJ k) (hbarJ'_pos k)).mp (hstab k hk)
     exact (densityPercentError_eq_zero_iff hρ0.ne').mp herr
   exact volumePercentError_totalFluidVolume_eq_zero hρ0 hV0T
-    (fun k _ ↦ hJ k) (fun k _ ↦ hbarJ'_pos k) hm' hrho' hsum'
+    (fun k _ ↦ hJ k) (fun k _ ↦ hbarJ'_pos k) hm hrho' hsum'
+
+/-- Exact total projected-space volume conservation across `sequentialBarJSweep` under Condition C
+for arbitrary spatially varying `J` and constant Lagrangian particle mass `m k = ρ0 * V0`:
+the Jacobian-weighted volume sum `∑ k ∈ S, J k * particleVolumeEst (m k) (J k) (rhoHat k)`
+preserves `V0ProjTotal = ∑ k ∈ S, repPhysVolume (J k) (barJ k) V0 ≠ 0` identically. -/
+theorem volumePercentError_totalProjVolume_sequentialBarJSweep_eq_zero
+    {ι : Type*} [DecidableEq ι] {S : Finset ι}
+    {C_V r_e γ ρ0 dt V0 V0ProjTotal : ℝ}
+    {posHat : ι → EuclideanSpace ℝ (Fin 3)} {m J barJ rhoHat : ι → ℝ}
+    {i₀ : ι} {neighbors : List ι}
+    (hre : 0 < r_e) (hCV0 : 0 ≤ C_V) (hCV1 : C_V ≤ 1)
+    (hγ : γ ≠ 0) (hdt : dt ≠ 0) (hρ0 : 0 < ρ0) (hV0P : V0ProjTotal ≠ 0)
+    (hJ : ∀ k, 0 < J k) (hbarJ : ∀ k, 0 < barJ k)
+    (hdist : ∀ j ∈ neighbors, ‖posHat j - posHat i₀‖ ≤ r_e)
+    (hi₀ : i₀ ∈ S) (hnbr : ∀ j ∈ neighbors, j ≠ i₀ → j ∈ S)
+    (hm : ∀ k ∈ S, m k = ρ0 * V0)
+    (hstab : ∀ k ∈ S,
+      ppeStabTermCondC γ ρ0 (sequentialBarJSweep C_V r_e posHat J i₀ neighbors barJ k)
+        (J k) (rhoHat k) dt = 0)
+    (hsum : ∑ k ∈ S, repPhysVolume (J k) (barJ k) V0 = V0ProjTotal) :
+    volumePercentError
+      (∑ k ∈ S, J k * particleVolumeEst (m k) (J k) (rhoHat k)) V0ProjTotal = 0 := by
+  let barJ' : ι → ℝ := sequentialBarJSweep C_V r_e posHat J i₀ neighbors barJ
+  have hbarJ'_pos : ∀ k, 0 < barJ' k :=
+    sequentialBarJSweep_pos hre hCV0 hCV1 hJ hbarJ hdist
+  have hrho' : ∀ k ∈ S, physReconstructedDensity (J k) (barJ' k) (rhoHat k) = ρ0 := by
+    intro k hk
+    have herr := (ppeStabTermCondC_eq_zero_iff_densityPercentError_eq_zero
+      hγ hdt hρ0 (hJ k) (hbarJ'_pos k)).mp (hstab k hk)
+    exact (densityPercentError_eq_zero_iff hρ0.ne').mp herr
+  rw [volumePercentError_eq_zero_iff hV0P]
+  calc
+    ∑ k ∈ S, J k * particleVolumeEst (m k) (J k) (rhoHat k)
+        = ∑ k ∈ S, repPhysVolume (J k) (barJ' k) V0 :=
+      sum_mul_particleVolumeEst_eq_sum_repPhysVolume hρ0
+        (fun k _ ↦ hJ k) (fun k _ ↦ hbarJ'_pos k) hm hrho'
+    _ = ∑ k ∈ S, repPhysVolume (J k) (barJ k) V0 :=
+      sum_repPhysVolume_sequentialBarJSweep_eq hre hCV0 hCV1 hJ hbarJ hdist hi₀ hnbr V0
+    _ = V0ProjTotal := hsum
+
+/-- When the Jacobian determinant `J` varies spatially under constant Lagrangian particle mass
+`m k = ρ0 * V0`, `sequentialBarJSweep` with `0 < C_V ≤ 1` under Condition C equilibrium can
+produce strictly nonzero physical volume error `volumePercentError (totalFluidVolume ...) ≠ 0`
+(consistent with the nonzero $e_V$ curves in `main.tex` Sec. 4.4.2, Fig. 22). -/
+theorem exists_volumePercentError_sequentialBarJSweep_ne_zero :
+    ∃ (S : Finset (Fin 2)) (C_V r_e γ ρ0 dt V0 V0Total : ℝ)
+      (posHat : Fin 2 → EuclideanSpace ℝ (Fin 3)) (m J barJ rhoHat : Fin 2 → ℝ)
+      (i₀ : Fin 2) (neighbors : List (Fin 2)),
+      0 < r_e ∧ 0 < C_V ∧ C_V ≤ 1 ∧ γ ≠ 0 ∧ dt ≠ 0 ∧ 0 < ρ0 ∧ V0Total ≠ 0 ∧
+      Function.Injective posHat ∧
+      (∀ k, 0 < J k) ∧ (∀ k, 0 < barJ k) ∧
+      (∀ j ∈ neighbors, ‖posHat j - posHat i₀‖ ≤ r_e) ∧
+      i₀ ∈ S ∧ (∀ j ∈ neighbors, j ≠ i₀ → j ∈ S) ∧
+      (∀ k ∈ S, m k = ρ0 * V0) ∧
+      (∀ k ∈ S,
+        ppeStabTermCondC γ ρ0 (sequentialBarJSweep C_V r_e posHat J i₀ neighbors barJ k)
+          (J k) (rhoHat k) dt = 0) ∧
+      (∑ k ∈ S, V0 / barJ k = V0Total) ∧
+      volumePercentError (totalFluidVolume S m J rhoHat) V0Total ≠ 0 := by
+  let S : Finset (Fin 2) := Finset.univ
+  let posHat : Fin 2 → EuclideanSpace ℝ (Fin 3) := fun k ↦
+    if k = 0 then 0 else WithLp.toLp 2 ![1 / 2, 0, 0]
+  let m : Fin 2 → ℝ := fun _ ↦ 1
+  let J : Fin 2 → ℝ := fun k ↦ if k = 0 then 1 else 2
+  let barJ : Fin 2 → ℝ := fun _ ↦ 1
+  let barJ' : Fin 2 → ℝ := sequentialBarJSweep (1 / 2) 1 posHat J 0 [1] barJ
+  let rhoHat : Fin 2 → ℝ := fun k ↦ barJ' k / J k
+  have hnorm : ‖posHat 1 - posHat 0‖ = 1 / 2 := by
+    have hdiff : posHat 1 - posHat 0 = WithLp.toLp 2 ![1 / 2, 0, 0] := by
+      simp [posHat]
+    rw [hdiff, EuclideanSpace.norm_eq]
+    have hsum : (∑ i : Fin 3, ‖(WithLp.toLp 2 ![1 / 2, 0, 0] : EuclideanSpace ℝ (Fin 3)) i‖ ^ 2) =
+        (1 / 2 : ℝ) ^ 2 := by
+      simp [Fin.sum_univ_three]
+    rw [hsum, Real.sqrt_sq (by norm_num)]
+  have hdist : ∀ j ∈ ([1] : List (Fin 2)), ‖posHat j - posHat 0‖ ≤ 1 := by
+    intro j hj
+    rw [List.mem_singleton] at hj
+    subst hj
+    linarith
+  have hJ_pos : ∀ k : Fin 2, 0 < J k := by
+    intro k
+    fin_cases k <;> norm_num [J]
+  have hbarJ_pos : ∀ k : Fin 2, 0 < barJ k := fun _ ↦ zero_lt_one
+  have hbarJ'_pos : ∀ k : Fin 2, 0 < barJ' k :=
+    sequentialBarJSweep_pos zero_lt_one (by norm_num) (by norm_num) hJ_pos hbarJ_pos hdist
+  have hinj : Function.Injective posHat := by
+    intro a b hab
+    fin_cases a <;> fin_cases b
+    · rfl
+    · have h0 := congrArg (fun x : EuclideanSpace ℝ (Fin 3) ↦ x 0) hab
+      simp [posHat] at h0
+    · have h0 := congrArg (fun x : EuclideanSpace ℝ (Fin 3) ↦ x 0) hab
+      simp [posHat] at h0
+    · rfl
+  have hstab : ∀ k ∈ S,
+      ppeStabTermCondC 1 1 (barJ' k) (J k) (rhoHat k) 1 = 0 := by
+    intro k _
+    simp [ppeStabTermCondC, rhoHat]
+  have hrho' : ∀ k ∈ S, physReconstructedDensity (J k) (barJ' k) (rhoHat k) = 1 := by
+    intro k hk
+    have herr := (ppeStabTermCondC_eq_zero_iff_densityPercentError_eq_zero
+      one_ne_zero one_ne_zero zero_lt_one (hJ_pos k) (hbarJ'_pos k)).mp (hstab k hk)
+    exact (densityPercentError_eq_zero_iff one_ne_zero).mp herr
+  have htot : totalFluidVolume S m J rhoHat = 1 / barJ' 0 + 1 / barJ' 1 := by
+    rw [totalFluidVolume_eq_sum_div_barJ (V0 := (1 : ℝ)) zero_lt_one (fun k _ ↦ hJ_pos k)
+      (fun k _ ↦ hbarJ'_pos k) (fun _ _ ↦ by norm_num [m]) hrho']
+    simp [S, Fin.sum_univ_two]
+  have hbarJ'_eq : barJ' 0 = updatedBarJTarget (1 / 2) 1 (1 / 2) 1 2 1 1 ∧
+      barJ' 1 = updatedBarJNeighbor (1 / 2) 1 (1 / 2) 1 2 1 1 := by
+    dsimp [barJ']
+    have h01 : (1 : Fin 2) ≠ 0 := by decide
+    rw [pairwiseBarJStep_target h01, pairwiseBarJStep_neighbor h01, hnorm]
+    simp [J, barJ]
+  have hdrift := pairwise_inv_updatedBarJ_drift (C_V := (1 / 2 : ℝ)) (distHat := (1 / 2 : ℝ))
+    zero_lt_one (by norm_num) (by norm_num) (by norm_num) (by norm_num) zero_lt_one
+    (by norm_num : (0 : ℝ) < 2) zero_lt_one zero_lt_one 1
+  have hdelta : deltaRepVolume (1 / 2) 1 (1 / 2) 1 2 1 1 1 = 1 / 4 := by
+    rw [deltaRepVolume_def, deltaJRatio_def, volSmoothWeight_def]
+    norm_num
+  have hne : totalFluidVolume S m J rhoHat ≠ 2 := by
+    rw [htot, hbarJ'_eq.1, hbarJ'_eq.2]
+    rw [hdelta] at hdrift
+    linarith
+  refine ⟨S, 1 / 2, 1, 1, 1, 1, 1, 2, posHat, m, J, barJ, rhoHat, 0, [1],
+    zero_lt_one, by norm_num, by norm_num, one_ne_zero, one_ne_zero, zero_lt_one,
+    by norm_num, hinj, hJ_pos, hbarJ_pos, hdist, Finset.mem_univ 0,
+    fun _ _ _ ↦ Finset.mem_univ _, fun _ _ ↦ by norm_num [m], hstab,
+    by simp [S, barJ], ?_⟩
+  rw [ne_eq, volumePercentError_eq_zero_iff (by norm_num)]
+  exact hne
 
 end Papers.arxiv_2607_28872

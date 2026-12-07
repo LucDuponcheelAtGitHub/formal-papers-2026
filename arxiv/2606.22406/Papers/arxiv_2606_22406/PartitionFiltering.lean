@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Lan V. Truong, "Asymptotic Signal Subspace
-   Recovery in Softmax Attention Models", arXiv:2606.22406 (v1),
+   Recovery in Softmax Attention Models", arXiv:2606.22406 (v2),
    https://arxiv.org/abs/2606.22406. Original paper copyright (c) 2026 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -28,7 +28,7 @@ import TauCeti.Probability.Distributions.Gaussian.Moments
 # Attention Partition Filtering and Joint Non-Vacuity Witness
 
 Formalizes Corollary 1 of Lan V. Truong, *Asymptotic Signal
-Subspace Recovery in Softmax Attention Models* (`arXiv:2606.22406v1`), wires it to Theorem 1,
+Subspace Recovery in Softmax Attention Models* (`arXiv:2606.22406v2`), wires it to Theorem 1,
 and constructs a `d = 2` joint non-vacuity witness.
 
 ## Main declarations
@@ -37,7 +37,7 @@ and constructs a `d = 2` joint non-vacuity witness.
 * `Papers.arxiv_2606_22406.corollary_attention_partition_of_sgaIterate`: Theorem 1 → Corollary 1.
 * `Papers.arxiv_2606_22406.nonvacuous_sga_convergence_d2`: `d = 2` joint non-vacuity witness.
 
-## Source correspondence & errata
+## Source correspondence
 
 * `AttentionLearningv6.tex`, Section 5, Corollary 1: `R_m / N_m → ∞` activates Theorem 1
   unconditionally for
@@ -218,7 +218,7 @@ end PartitionFilteringHelpers
 
 section Corollary1
 
-/-- **Corollary 1 (, Asymptotic Attention Partition Filtering,
+/-- **Corollary 1 (`AttentionLearningv6.tex:502-511`, Asymptotic Attention Partition Filtering,
 repaired)**: for `d : ℕ`, `β > 0`, `θ : ℝ`, `‖ξ‖ = 1`, and `qStar ∈ {ξ, -ξ}`:
 1. Fixed-`X` limits `informativeAttentionMass` and `noiseAttentionMass` as `q k → qStar`.
 2. Diagonal in-probability filtering (`→ 1` and `→ 0`) along `R_m / N_m → ∞`, `R_m, N_m → ∞`.

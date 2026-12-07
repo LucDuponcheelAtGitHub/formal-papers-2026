@@ -2,8 +2,8 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Shiji Xiao, Yufeng Zhang, Chubo Liu, Yan
    Ding, Keqin Li, Kenli Li, "Relaxed Triangle Inequality for Kullback-Leibler Divergence
-   Between Multivariate Gaussian Distributions", arXiv:2602.02577 (v1),
-   https://arxiv.org/abs/2602.02577v1. Original paper copyright (c) 2026 the author(s), licensed
+   Between Multivariate Gaussian Distributions", arXiv:2602.02577 (v2),
+   https://arxiv.org/abs/2602.02577v2. Original paper copyright (c) 2026 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
    statements and proofs translated and formalized in Lean 4; no endorsement by the original
@@ -30,7 +30,7 @@ import Mathlib.Analysis.SpecialFunctions.Pow.Deriv
 # Auxiliary Lambert $W$ Branches and Bivariate Objective Functions for Gaussian KL Supremum
 
 This module formalizes Section III (`sections/notations.tex`), Lemma B.2, Lemma B.3, Remark B.4,
-and Lemma C.3 of `arXiv:2602.02577v1`:
+and Lemma C.3 of `arXiv:2602.02577v2`:
 
 1. **The log-linear kernel $f(x) = x - \log x$** (`klAuxFun`): minimum $f(x) \ge 1$ on $(0, \infty)$
    with equality iff $x = 1$, strict antitonicity on $(0, 1]$, strict monotonicity on $[1, \infty)$,

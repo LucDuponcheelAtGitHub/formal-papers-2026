@@ -1,6 +1,8 @@
 # Boundary Inference for the Makeham Term in Mortality Models
 
-Lean 4 formalization of Silvio C. Patricio, *"Boundary inference for the Makeham term in mortality models"*, `arXiv:2610.03685v1` (`main.tex`).
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
+Lean 4 formalization of Silvio C. Patricio, *"Boundary inference for the Makeham term in mortality models"*, `arXiv:2610.03685v2` (`main.tex`).
 
 All definitions, assumptions, lemmas, propositions, theorems, and concrete non-vacuity witnesses are formalized strictly **under standard Lean axioms** (`propext`, `Classical.choice`, `Quot.sound`), with no external axiom extensions (`0` megatheorems, `0` conditional conjecture axioms).
 
@@ -9,7 +11,7 @@ All definitions, assumptions, lemmas, propositions, theorems, and concrete non-v
 - **Title**: *Boundary inference for the Makeham term in mortality models*
 - **Author(s)**: Silvio C. Patricio
 - **Copyright**: Copyright © 2026 Silvio C. Patricio (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2610.03685 (`arXiv:2610.03685v1`); arXiv stat.ME (2026)
+- **Source**: https://arxiv.org/abs/2610.03685 (`arXiv:2610.03685v2`); arXiv stat.ME (2026)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` are an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.

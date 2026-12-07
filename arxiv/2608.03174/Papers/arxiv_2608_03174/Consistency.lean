@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Miryam Mi-Ying Huang, Chung-Wei Lee, Max
    Raffel, Er-Cheng Tang, "Attribute-based Undetectable Watermarking for Generative AI Models",
-   arXiv:2608.03174, https://arxiv.org/abs/2608.03174. Original paper copyright (c) 2026 the
+   arXiv:2608.03174v1, https://arxiv.org/abs/2608.03174. Original paper copyright (c) 2026 the
    author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided
    without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
    Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
@@ -17,10 +17,10 @@ import CslibFrontier.Languages.Probabilistic.Norm
 import CslibFrontier.Probability.PMF.Bind
 
 /-!
-# Lemma 14: Consistency of Construction 1
+# Lemma 15: Consistency of Construction 1
 
-Formalizes Lemma 14 (`lemma:consistency`, `main.tex:781–788`) of Huang–Lee–Raffel–Tang
-(`arXiv:2608.03174`): Construction 1 satisfies consistency (`def:consistency`) assuming only
+Formalizes Lemma 15 (`lemma:consistency`, `main.tex:781–788`) of Huang–Lee–Raffel–Tang
+(`arXiv:2608.03174v1`): Construction 1 satisfies consistency (`def:consistency`) assuming only
 correctness of the underlying constrained PRF.
 
 ## Main results
@@ -36,7 +36,7 @@ namespace Papers.arxiv_2608_03174
 open Cslib Cslib.Crypto Cslib.Probability
 open scoped NNReal ENNReal
 
-/-- **Lemma 14 (`lemma:consistency`, `main.tex:781–788`)**:
+/-- **Lemma 15 (`lemma:consistency`, `main.tex:781–788`)**:
 Construction 1 (`abWatermarkScheme K`) satisfies consistency (`def:consistency`,
 `main.tex:523–534`) whenever the underlying constrained PRF `K.cprf` satisfies correctness. -/
 theorem lemma_consistency {Sym : Type} [DecidableEq Sym] {encSym : Sym ↪ List Bool}

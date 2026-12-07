@@ -2,8 +2,8 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Nikita Lvov, "A dynamic point of view on
-   universality for random matrices over finite local rings", arXiv:2609.10894,
-   https://arxiv.org/abs/2609.10894. Original paper copyright (c) 2026 the author(s), licensed
+   universality for random matrices over finite local rings", arXiv:2609.10894v1,
+   https://arxiv.org/abs/2609.10894v1. Original paper copyright (c) 2026 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
    statements and proofs translated and formalized in Lean 4; no endorsement by the original
@@ -11,6 +11,7 @@ module
 -/
 
 public import Mathlib.Data.ZMod.Basic
+public import Mathlib.FieldTheory.Finite.GaloisField
 public import Mathlib.RingTheory.ZMod.LocalRing
 public import Papers.arxiv_2609_10894.OrbitMixingBound
 public import Papers.arxiv_2609_10894.UniformMarkovChain
@@ -20,11 +21,11 @@ public import Papers.arxiv_2609_10894.UniformMarkovChain
 
 Complete dynamic proof of asymptotic cokernel universality and almost-sure Cesàro ergodic
 universality for infinite i.i.d. random matrices over finite commutative local rings, following
-Section 1.1 and Section 2 of `arXiv:2609.10894` under standard Lean axioms.
+Section 1.1 and Section 2 of `arXiv:2609.10894v1` under standard Lean axioms.
 
 ## Main declarations
 
-* Deterministic orbit-to-corner-prefix projection and Lemma 2.1:
+* Deterministic orbit-to-corner-prefix projection and Lemma 1:
   `orbitCornerPrefix`, `iidBorderOrbitLaw_map_orbitCornerPrefix`,
   `unifBorderOrbitLaw_map_orbitCornerPrefix`,
   `exists_theta_probTvDist_realizableCornerPrefix_le`,
@@ -39,12 +40,12 @@ Section 1.1 and Section 2 of `arXiv:2609.10894` under standard Lean axioms.
   `exists_theta_probTvDist_approxRealizableCornerLaw_le`,
   `exists_theta_probTvDist_approxCokerProcessLaw_le`,
   `tendsto_probTvDist_approxRealizableCornerLaw`, `tendsto_probTvDist_approxCokerProcessLaw`.
-* Asymptotic distribution universality (Section 1.1 `Theorem*` and Section 2.1 Corollary 1):
+* Asymptotic distribution universality (Section 1.1 unnumbered Theorem and Section 2.1 Corollary 1):
   `tendsto_probTvDist_iid_realizableCornerProcess`, `tendsto_probTvDist_iid_cokerCornerProcess`,
   `tendsto_iid_matrixCoker_equiv_cohenLenstraLocalWeight`,
   `tendsto_iidMatMeasure_matrixCoker_equiv_cohenLenstraLocalWeight`.
-* Almost-sure ergodic universality (Theorem 1 `\label{thm:ergodiciid}`,
-  and Section 2.1 Corollary 2 `\label{eqn:ergodicaverages}`):
+* Almost-sure ergodic universality (Theorem 1 / Equation (1.5)
+  and Section 2.1 Corollary 2 / Equation (2.6)):
   `ae_tendsto_cesaro_iid_realizableCornerProcess_indicator`,
   `ae_tendsto_cesaro_iid_cokerCornerProcess_singleton`,
   `ae_tendsto_cesaro_iid_cokerCornerProcess_modClass`,
@@ -52,34 +53,39 @@ Section 1.1 and Section 2 of `arXiv:2609.10894` under standard Lean axioms.
 * Non-field local-ring joint non-vacuity witness on `ZMod 4`: `zmod4HalfLaw`,
   `isLocalRing_zmod4`, `not_isField_zmod4`, `zmod4HalfLaw_ne_uniformFinMeasure`,
   `notSupportedOnAddSubgroupCoset_zmod4HalfLaw`, `zmod4_nonfield_dynamic_universality_witness`.
+* Sharpness and universality witness on `GaloisField 2 3` ($\mathbb{F}_8$): `f8Subspace`,
+  `f8SubspaceLaw`, `notSupportedOnIdealOrUnitSubringCoset_f8SubspaceLaw`,
+  `not_notSupportedOnAddSubgroupCoset_f8SubspaceLaw`, `f8_sharpness_universality_witness`.
 
 ## Source correspondence
 
 In Nikita Lvov, *A dynamic point of view on universality for random matrices over finite local
-rings* (`arXiv:2609.10894`):
+rings* (`arXiv:2609.10894v1`, `ErgodicUniversalityFinal.tex`):
 
-* Section 1.1: `Theorem*` (`tendsto_probTvDist_iid_cokerCornerProcess`,
-  `tendsto_iid_matrixCoker_equiv_cohenLenstraLocalWeight`) and Theorem 1 `\label{thm:ergodiciid}` /
-  `\label{eqn:ergodiciid}` (`ae_tendsto_cesaro_iid_matrixCoker_equiv`).
-* Section 2: Lemma 2.1 `\label{lem:totvar}` (`exists_theta_probTvDist_cokerCornerPrefix_le`),
-  process definitions $X_n$ and $X_\infty$ (`approxCokerProcessLaw`, `iidCokerProcessLaw`),
-  Corollary `\label{eqn:xn}` (`exists_theta_probTvDist_approxCokerProcessLaw_succ_le`), and
-  Theorem 2 `\label{thm:xinf}` / `\label{eqn:xinf}`
-  (`exists_theta_probTvDist_approxCokerProcessLaw_le`,
+* Section 1.1: unnumbered Theorem (lines 184–187, `tendsto_probTvDist_iid_cokerCornerProcess`,
+  `tendsto_iid_matrixCoker_equiv_cohenLenstraLocalWeight`) and Theorem 1 / Equation (1.5)
+  (lines 192–200, `ae_tendsto_cesaro_iid_matrixCoker_equiv`).
+* Section 2: Lemma 1 (lines 256–283, `exists_theta_probTvDist_cokerCornerPrefix_le`),
+  process definitions $X_n$ and $X_\infty$ (lines 291–307, `approxCokerProcessLaw`,
+  `iidCokerProcessLaw`), Corollary / Equation (2.3) (lines 308–313,
+  `exists_theta_probTvDist_approxCokerProcessLaw_succ_le`), and Theorem 2 / Equation (2.4)
+  (lines 316–323, `exists_theta_probTvDist_approxCokerProcessLaw_le`,
   `tendsto_probTvDist_approxCokerProcessLaw`).
-* Section 2.1: Corollary 1 (`tendsto_probTvDist_iid_cokerCornerProcess`) and Corollary 2
-  `\label{eqn:ergodicaverages}` (`ae_tendsto_cesaro_iid_cokerCornerProcess_modClass`,
-  `ae_tendsto_cesaro_iid_matrixCoker_equiv`).
+* Section 2.1: Corollary 1 (lines 346–348, `tendsto_probTvDist_iid_cokerCornerProcess`) and
+  Corollary 2 / Equation (2.6) (lines 381–388,
+  `ae_tendsto_cesaro_iid_cokerCornerProcess_modClass`, `ae_tendsto_cesaro_iid_matrixCoker_equiv`).
 
 ## Formalization Notes
 
+* We make explicit the paper's standing `[CommRing R]` convention.
 * Corner-cokernel invariance under the unitriangular orbit quotient map $t$ uses the transposed
   left action $(L, U) \mapsto L^{\mathsf{T}} M U$ (`UnitriangularOrbit`), under which
-  `orbitCornerPrefix` is well-defined and `\label{eqn:dtvtinequality}` holds.
-* Universality holds under `NotSupportedOnAddSubgroupCoset ξ` (non-concentration on cosets of
-  proper additive subgroups of $R$), which implies non-concentration on translates of proper
-  subrings and ideals while ruling out additive-subgroup coset obstructions over rings such as
-  $\mathbb{F}_2[\varepsilon]/(\varepsilon^2)$.
+  `orbitCornerPrefix` is well-defined and Equation (2.2) (lines 233–253) holds.
+* Universality holds under the sharp condition `NotSupportedOnIdealOrUnitSubringCoset ξ` (avoiding
+  cosets of proper ideals and unit-multiples of proper unital subrings), excluding the
+  $\mathbb{F}_2[\varepsilon]/(\varepsilon^2)$ coset counterexample while strictly generalizing
+  `NotSupportedOnAddSubgroupCoset` as witnessed on $\mathbb{F}_8$ (`GaloisField 2 3`,
+  `f8_sharpness_universality_witness`).
 -/
 
 public section
@@ -311,15 +317,15 @@ theorem unifBorderOrbitLaw_map_orbitCornerPrefix (R : Type*) [CommRing R] [IsLoc
     prod_uniform_border_map_snoc_eq_oneStepMarkovPrefix n u μA, hpref_eq]
 
 /-- Exponential one-step Markov prefix total-variation bound on `RealizableCoker R u`: for any
-finite commutative local ring `R` and probability measure `ξ` not supported on any proper additive
-subgroup coset, there exists `θ ∈ [0, 1)` depending only on `(R, ξ)` such that for every `u : ℕ`,
-there is `C ≥ 0` bounding the total-variation distance between the `(n + 2)`-step prefix law of
-`realizableCornerProcess R u` and the one-step `cokerTransitionKernel R u` extension of its
-`(n + 1)`-step prefix law by `C * θ ^ n`. -/
+finite commutative local ring `R` and probability measure `ξ` not supported on any coset of a
+proper ideal or a unit-multiple of a proper unital subring, there exists `θ ∈ [0, 1)` depending
+only on `(R, ξ)` such that for every `u : ℕ`, there is `C ≥ 0` bounding the total-variation
+distance between the `(n + 2)`-step prefix law of `realizableCornerProcess R u` and the one-step
+`cokerTransitionKernel R u` extension of its `(n + 1)`-step prefix law by `C * θ ^ n`. -/
 theorem exists_theta_probTvDist_realizableCornerPrefix_le
     (R : Type*) [CommRing R] [IsLocalRing R] [Finite R]
     [MeasurableSpace R] [MeasurableSingletonClass R]
-    (ξ : Measure R) [IsProbabilityMeasure ξ] (hξ : NotSupportedOnAddSubgroupCoset ξ) :
+    (ξ : Measure R) [IsProbabilityMeasure ξ] (hξ : NotSupportedOnIdealOrUnitSubringCoset ξ) :
     ∃ θ ∈ Set.Ico (0 : ℝ) 1, ∀ u : ℕ, ∃ C ≥ 0, ∀ n : ℕ,
       probTvDist
         (((infMatrixMeasure ξ).map (realizableCornerProcess R u)).map
@@ -388,7 +394,7 @@ depending only on `(R, ξ)`. -/
 theorem exists_theta_probTvDist_cokerCornerPrefix_le
     (R : Type*) [CommRing R] [IsLocalRing R] [Finite R]
     [MeasurableSpace R] [MeasurableSingletonClass R]
-    (ξ : Measure R) [IsProbabilityMeasure ξ] (hξ : NotSupportedOnAddSubgroupCoset ξ) :
+    (ξ : Measure R) [IsProbabilityMeasure ξ] (hξ : NotSupportedOnIdealOrUnitSubringCoset ξ) :
     ∃ θ ∈ Set.Ico (0 : ℝ) 1, ∀ u : ℕ, ∃ C ≥ 0, ∀ n : ℕ,
       probTvDist
         (((infMatrixMeasure ξ).map (cokerCornerProcess R u)).map
@@ -640,7 +646,7 @@ C * θ ^ n` with `θ ∈ [0, 1)` depending only on `(R, ξ)`. -/
 theorem exists_theta_probTvDist_approxRealizableCornerLaw_succ_le
     (R : Type*) [CommRing R] [IsLocalRing R] [Finite R]
     [MeasurableSpace R] [MeasurableSingletonClass R]
-    (ξ : Measure R) [IsProbabilityMeasure ξ] (hξ : NotSupportedOnAddSubgroupCoset ξ) :
+    (ξ : Measure R) [IsProbabilityMeasure ξ] (hξ : NotSupportedOnIdealOrUnitSubringCoset ξ) :
     ∃ θ ∈ Set.Ico (0 : ℝ) 1, ∀ u : ℕ, ∃ C ≥ 0, ∀ n : ℕ,
       probTvDist (approxRealizableCornerLaw R ξ u n)
         (approxRealizableCornerLaw R ξ u (n + 1)) ≤ C * θ ^ n := by
@@ -656,7 +662,7 @@ on $(R, \xi)$. -/
 theorem exists_theta_probTvDist_approxCokerProcessLaw_succ_le
     (R : Type*) [CommRing R] [IsLocalRing R] [Finite R]
     [MeasurableSpace R] [MeasurableSingletonClass R]
-    (ξ : Measure R) [IsProbabilityMeasure ξ] (hξ : NotSupportedOnAddSubgroupCoset ξ) :
+    (ξ : Measure R) [IsProbabilityMeasure ξ] (hξ : NotSupportedOnIdealOrUnitSubringCoset ξ) :
     ∃ θ ∈ Set.Ico (0 : ℝ) 1, ∀ u : ℕ, ∃ C ≥ 0, ∀ n : ℕ,
       probTvDist (approxCokerProcessLaw R ξ u n)
         (approxCokerProcessLaw R ξ u (n + 1)) ≤ C * θ ^ n := by
@@ -671,7 +677,7 @@ theorem exists_theta_probTvDist_approxCokerProcessLaw_succ_le
 theorem exists_theta_probTvDist_approxRealizableCornerLaw_le
     (R : Type*) [CommRing R] [IsLocalRing R] [Finite R]
     [MeasurableSpace R] [MeasurableSingletonClass R]
-    (ξ : Measure R) [IsProbabilityMeasure ξ] (hξ : NotSupportedOnAddSubgroupCoset ξ) :
+    (ξ : Measure R) [IsProbabilityMeasure ξ] (hξ : NotSupportedOnIdealOrUnitSubringCoset ξ) :
     ∃ θ ∈ Set.Ico (0 : ℝ) 1, ∀ u : ℕ, ∃ C ≥ 0, ∀ n : ℕ,
       probTvDist (approxRealizableCornerLaw R ξ u n)
         (iidRealizableCornerLaw R ξ u) ≤ C * θ ^ n := by
@@ -689,7 +695,7 @@ $\theta \in [0, 1)$ depending only on $(R, \xi)$. -/
 theorem exists_theta_probTvDist_approxCokerProcessLaw_le
     (R : Type*) [CommRing R] [IsLocalRing R] [Finite R]
     [MeasurableSpace R] [MeasurableSingletonClass R]
-    (ξ : Measure R) [IsProbabilityMeasure ξ] (hξ : NotSupportedOnAddSubgroupCoset ξ) :
+    (ξ : Measure R) [IsProbabilityMeasure ξ] (hξ : NotSupportedOnIdealOrUnitSubringCoset ξ) :
     ∃ θ ∈ Set.Ico (0 : ℝ) 1, ∀ u : ℕ, ∃ C ≥ 0, ∀ n : ℕ,
       probTvDist (approxCokerProcessLaw R ξ u n) (iidCokerProcessLaw R ξ u) ≤ C * θ ^ n := by
   obtain ⟨θ, ⟨hθ0, hθ1⟩, hstep⟩ := exists_theta_probTvDist_cokerCornerPrefix_le R ξ hξ
@@ -705,7 +711,8 @@ theorem exists_theta_probTvDist_approxCokerProcessLaw_le
 theorem tendsto_probTvDist_approxRealizableCornerLaw
     (R : Type*) [CommRing R] [IsLocalRing R] [Finite R]
     [MeasurableSpace R] [MeasurableSingletonClass R]
-    (ξ : Measure R) [IsProbabilityMeasure ξ] (hξ : NotSupportedOnAddSubgroupCoset ξ) (u : ℕ) :
+    (ξ : Measure R) [IsProbabilityMeasure ξ] (hξ : NotSupportedOnIdealOrUnitSubringCoset ξ)
+    (u : ℕ) :
     Tendsto
       (fun n : ℕ ↦ probTvDist (approxRealizableCornerLaw R ξ u n) (iidRealizableCornerLaw R ξ u))
       atTop (𝓝 0) := by
@@ -719,7 +726,8 @@ theorem tendsto_probTvDist_approxRealizableCornerLaw
 theorem tendsto_probTvDist_approxCokerProcessLaw
     (R : Type*) [CommRing R] [IsLocalRing R] [Finite R]
     [MeasurableSpace R] [MeasurableSingletonClass R]
-    (ξ : Measure R) [IsProbabilityMeasure ξ] (hξ : NotSupportedOnAddSubgroupCoset ξ) (u : ℕ) :
+    (ξ : Measure R) [IsProbabilityMeasure ξ] (hξ : NotSupportedOnIdealOrUnitSubringCoset ξ)
+    (u : ℕ) :
     Tendsto
       (fun n : ℕ ↦ probTvDist (approxCokerProcessLaw R ξ u n) (iidCokerProcessLaw R ξ u))
       atTop (𝓝 0) := by
@@ -740,7 +748,8 @@ section AsymptoticUniversality
 theorem tendsto_probTvDist_iid_realizableCornerProcess
     (R : Type*) [CommRing R] [IsLocalRing R] [Finite R]
     [MeasurableSpace R] [MeasurableSingletonClass R]
-    (ξ : Measure R) [IsProbabilityMeasure ξ] (hξ : NotSupportedOnAddSubgroupCoset ξ) (u : ℕ) :
+    (ξ : Measure R) [IsProbabilityMeasure ξ] (hξ : NotSupportedOnIdealOrUnitSubringCoset ξ)
+    (u : ℕ) :
     Tendsto (fun i : ℕ ↦
       probTvDist ((infMatrixMeasure ξ).map (fun M ↦ realizableCornerProcess R u M i))
         (cohenLenstraRealizableMeasure R u)) atTop (𝓝 0) := by
@@ -756,13 +765,15 @@ theorem tendsto_probTvDist_iid_realizableCornerProcess
   rfl
 
 /-- Asymptotic cokernel universality in total variation: for any finite commutative local ring `R`,
-any probability measure `ξ` not supported on any proper additive subgroup coset, and any `u : ℕ`,
-the law of `coker(M_{i, i + u})` under `infMatrixMeasure ξ` converges in total variation to the
-local Cohen–Lenstra measure `cohenLenstraLocalMeasure R u`. -/
+any probability measure `ξ` not supported on any coset of a proper ideal or a unit-multiple of a
+proper unital subring, and any `u : ℕ`, the law of `coker(M_{i, i + u})` under
+`infMatrixMeasure ξ` converges in total variation to the local Cohen–Lenstra measure
+`cohenLenstraLocalMeasure R u`. -/
 theorem tendsto_probTvDist_iid_cokerCornerProcess
     (R : Type*) [CommRing R] [IsLocalRing R] [Finite R]
     [MeasurableSpace R] [MeasurableSingletonClass R]
-    (ξ : Measure R) [IsProbabilityMeasure ξ] (hξ : NotSupportedOnAddSubgroupCoset ξ) (u : ℕ) :
+    (ξ : Measure R) [IsProbabilityMeasure ξ] (hξ : NotSupportedOnIdealOrUnitSubringCoset ξ)
+    (u : ℕ) :
     Tendsto (fun i : ℕ ↦
       probTvDist ((infMatrixMeasure ξ).map (fun M ↦ cokerCornerProcess R u M i))
         (cohenLenstraLocalMeasure R u)) atTop (𝓝 0) := by
@@ -786,7 +797,8 @@ infinite i.i.d. `ξ`-random matrix has cokernel isomorphic to `A` converges as `
 theorem tendsto_iid_matrixCoker_equiv_cohenLenstraLocalWeight
     (R : Type*) [CommRing R] [IsLocalRing R] [Finite R]
     [MeasurableSpace R] [MeasurableSingletonClass R]
-    (ξ : Measure R) [IsProbabilityMeasure ξ] (hξ : NotSupportedOnAddSubgroupCoset ξ) (u : ℕ)
+    (ξ : Measure R) [IsProbabilityMeasure ξ] (hξ : NotSupportedOnIdealOrUnitSubringCoset ξ)
+    (u : ℕ)
     (A : Type*) [AddCommGroup A] [Module R A] [Finite A] :
     Tendsto (fun n : ℕ ↦
       ((infMatrixMeasure ξ).map (infCornerMatrix n (n + u))).real
@@ -827,7 +839,8 @@ theorem tendsto_iid_matrixCoker_equiv_cohenLenstraLocalWeight
 theorem tendsto_iidMatMeasure_matrixCoker_equiv_cohenLenstraLocalWeight
     (R : Type*) [CommRing R] [IsLocalRing R] [Finite R]
     [MeasurableSpace R] [MeasurableSingletonClass R]
-    (ξ : Measure R) [IsProbabilityMeasure ξ] (hξ : NotSupportedOnAddSubgroupCoset ξ) (u : ℕ)
+    (ξ : Measure R) [IsProbabilityMeasure ξ] (hξ : NotSupportedOnIdealOrUnitSubringCoset ξ)
+    (u : ℕ)
     (A : Type*) [AddCommGroup A] [Module R A] [Finite A] :
     Tendsto (fun n : ℕ ↦
       ((Measure.pi fun _ : Fin n × Fin (n + u) ↦ ξ).map matOfPair).real
@@ -849,7 +862,8 @@ over `1 ≤ i ≤ N` converges almost surely under `infMatrixMeasure ξ` to
 theorem ae_tendsto_cesaro_iid_realizableCornerProcess_indicator
     (R : Type*) [CommRing R] [IsLocalRing R] [Finite R]
     [MeasurableSpace R] [MeasurableSingletonClass R]
-    (ξ : Measure R) [IsProbabilityMeasure ξ] (hξ : NotSupportedOnAddSubgroupCoset ξ) (u : ℕ)
+    (ξ : Measure R) [IsProbabilityMeasure ξ] (hξ : NotSupportedOnIdealOrUnitSubringCoset ξ)
+    (u : ℕ)
     (E : Set (RealizableCoker R u)) :
     ∀ᵐ M ∂infMatrixMeasure ξ,
       Tendsto (fun N : ℕ ↦ (N : ℝ)⁻¹ * ∑ i ∈ Finset.Icc 1 N,
@@ -870,7 +884,8 @@ for every `c : FinModIsoClass R`, the empirical frequency of `cokerCornerProcess
 theorem ae_tendsto_cesaro_iid_cokerCornerProcess_singleton
     (R : Type*) [CommRing R] [IsLocalRing R] [Finite R]
     [MeasurableSpace R] [MeasurableSingletonClass R]
-    (ξ : Measure R) [IsProbabilityMeasure ξ] (hξ : NotSupportedOnAddSubgroupCoset ξ) (u : ℕ)
+    (ξ : Measure R) [IsProbabilityMeasure ξ] (hξ : NotSupportedOnIdealOrUnitSubringCoset ξ)
+    (u : ℕ)
     (c : FinModIsoClass R) :
     ∀ᵐ M ∂infMatrixMeasure ξ,
       Tendsto (fun N : ℕ ↦ (N : ℝ)⁻¹ * ∑ i ∈ Finset.Icc 1 N,
@@ -916,7 +931,8 @@ almost surely under `infMatrixMeasure ξ` to `cohenLenstraLocalWeight R u A`. -/
 theorem ae_tendsto_cesaro_iid_cokerCornerProcess_modClass
     (R : Type*) [CommRing R] [IsLocalRing R] [Finite R]
     [MeasurableSpace R] [MeasurableSingletonClass R]
-    (ξ : Measure R) [IsProbabilityMeasure ξ] (hξ : NotSupportedOnAddSubgroupCoset ξ) (u : ℕ)
+    (ξ : Measure R) [IsProbabilityMeasure ξ] (hξ : NotSupportedOnIdealOrUnitSubringCoset ξ)
+    (u : ℕ)
     (A : Type*) [AddCommGroup A] [Module R A] [Finite A] :
     ∀ᵐ M ∂infMatrixMeasure ξ,
       Tendsto (fun N : ℕ ↦ (N : ℝ)⁻¹ * ∑ i ∈ Finset.Icc 1 N,
@@ -930,14 +946,16 @@ theorem ae_tendsto_cesaro_iid_cokerCornerProcess_modClass
   exact ae_tendsto_cesaro_iid_cokerCornerProcess_singleton R ξ hξ u (modClass R A)
 
 /-- Almost-sure Cesàro ergodic universality for infinite i.i.d. random matrices over finite
-commutative local rings: for any probability measure `ξ` on `R` not supported on any proper
-additive subgroup coset, any `u : ℕ`, and any finite `R`-module `A`, the empirical average of
-`Nonempty (matrixCoker (infCornerMatrix i (i + u) M) ≃ₗ[R] A)` over `1 ≤ i ≤ N` converges almost
-surely under `infMatrixMeasure ξ` to `cohenLenstraLocalWeight R u A`. -/
+commutative local rings: for any probability measure `ξ` on `R` not supported on any coset of a
+proper ideal or a unit-multiple of a proper unital subring, any `u : ℕ`, and any finite `R`-module
+`A`, the empirical average of `Nonempty (matrixCoker (infCornerMatrix i (i + u) M) ≃ₗ[R] A)` over
+`1 ≤ i ≤ N` converges almost surely under `infMatrixMeasure ξ` to
+`cohenLenstraLocalWeight R u A`. -/
 theorem ae_tendsto_cesaro_iid_matrixCoker_equiv
     (R : Type*) [CommRing R] [IsLocalRing R] [Finite R]
     [MeasurableSpace R] [MeasurableSingletonClass R]
-    (ξ : Measure R) [IsProbabilityMeasure ξ] (hξ : NotSupportedOnAddSubgroupCoset ξ) (u : ℕ)
+    (ξ : Measure R) [IsProbabilityMeasure ξ] (hξ : NotSupportedOnIdealOrUnitSubringCoset ξ)
+    (u : ℕ)
     (A : Type*) [AddCommGroup A] [Module R A] [Finite A] :
     ∀ᵐ M ∂infMatrixMeasure ξ,
       Tendsto (fun N : ℕ ↦ (N : ℝ)⁻¹ * ∑ i ∈ Finset.Icc 1 N,
@@ -961,7 +979,8 @@ theorem ae_tendsto_cesaro_iid_matrixCoker_equiv
 theorem ae_tendsto_cesaro_iid_matrixCoker_ite
     (R : Type*) [CommRing R] [IsLocalRing R] [Finite R]
     [MeasurableSpace R] [MeasurableSingletonClass R]
-    (ξ : Measure R) [IsProbabilityMeasure ξ] (hξ : NotSupportedOnAddSubgroupCoset ξ) (u : ℕ)
+    (ξ : Measure R) [IsProbabilityMeasure ξ] (hξ : NotSupportedOnIdealOrUnitSubringCoset ξ)
+    (u : ℕ)
     (A : Type*) [AddCommGroup A] [Module R A] [Finite A] :
     ∀ᵐ M ∂infMatrixMeasure ξ,
       Tendsto (fun N : ℕ ↦ (N : ℝ)⁻¹ * ∑ i ∈ Finset.Icc 1 N,
@@ -1079,15 +1098,239 @@ theorem zmod4_nonfield_dynamic_universality_witness :
   refine ⟨isLocalRing_zmod4, not_isField_zmod4, zmod4HalfLaw_ne_uniformFinMeasure,
     notSupportedOnAddSubgroupCoset_zmod4HalfLaw,
     exists_theta_probTvDist_approxCokerProcessLaw_le (ZMod 4) zmod4HalfLaw
-      notSupportedOnAddSubgroupCoset_zmod4HalfLaw,
+      (notSupportedOnAddSubgroupCoset_imp_idealOrUnitSubring
+        notSupportedOnAddSubgroupCoset_zmod4HalfLaw),
     tendsto_probTvDist_iid_cokerCornerProcess (ZMod 4) zmod4HalfLaw
-      notSupportedOnAddSubgroupCoset_zmod4HalfLaw,
+      (notSupportedOnAddSubgroupCoset_imp_idealOrUnitSubring
+        notSupportedOnAddSubgroupCoset_zmod4HalfLaw),
     fun u ↦ ⟨?_, ae_tendsto_cesaro_iid_matrixCoker_equiv (ZMod 4) zmod4HalfLaw
-      notSupportedOnAddSubgroupCoset_zmod4HalfLaw u (matrixCoker zmod4TwoMat)⟩⟩
+      (notSupportedOnAddSubgroupCoset_imp_idealOrUnitSubring
+        notSupportedOnAddSubgroupCoset_zmod4HalfLaw) u (matrixCoker zmod4TwoMat)⟩⟩
   have hd0 : 0 ≤ cokerDimDiff (ZMod 4) (matrixCoker zmod4TwoMat) + (0 : ℤ) :=
     cokerDimDiff_add_nonneg_of_matrixCoker (u := 0) zmod4TwoMat
   exact (cohenLenstraLocalWeight_pos_iff (ZMod 4) u (matrixCoker zmod4TwoMat)).mpr (by omega)
 
 end ZMod4Witness
+
+/-! ### 7. Sharpness and universality witness on `GaloisField 2 3` ($\mathbb{F}_8$) -/
+
+section F8SharpnessWitness
+
+/-- Scoped discrete measurable space on `GaloisField 2 3`. -/
+scoped instance instMeasurableSpaceGaloisField23 : MeasurableSpace (GaloisField 2 3) := ⊤
+
+/-- Scoped measurable-singleton instance on `GaloisField 2 3`. -/
+scoped instance instMeasurableSingletonClassGaloisField23 :
+    MeasurableSingletonClass (GaloisField 2 3) where
+  measurableSet_singleton _ := trivial
+
+private noncomputable def f8Basis : Module.Basis (Fin 3) (ZMod 2) (GaloisField 2 3) :=
+  (Module.finBasis (ZMod 2) (GaloisField 2 3)).reindex
+    (finCongr (GaloisField.finrank 2 (by norm_num)))
+
+/-- Two-dimensional `ZMod 2`-subspace of `GaloisField 2 3` (cardinality `4`). -/
+noncomputable def f8Subspace : Submodule (ZMod 2) (GaloisField 2 3) :=
+  LinearMap.ker ((LinearMap.proj (0 : Fin 3)).comp f8Basis.equivFun.toLinearMap)
+
+/-- Canonical bijection `f8Subspace ≃ (ZMod 2 × ZMod 2)`. -/
+noncomputable def f8SubspaceEquiv : f8Subspace ≃ (ZMod 2 × ZMod 2) where
+  toFun x := (f8Basis.equivFun x.1 1, f8Basis.equivFun x.1 2)
+  invFun p := ⟨f8Basis.equivFun.symm ![0, p.1, p.2], by
+    change (f8Basis.equivFun (f8Basis.equivFun.symm ![0, p.1, p.2])) 0 = 0
+    rw [LinearEquiv.apply_symm_apply]; rfl⟩
+  left_inv x := Subtype.ext <| f8Basis.equivFun.injective <| by
+    rw [LinearEquiv.apply_symm_apply]
+    have hx0 : f8Basis.equivFun x.1 0 = 0 := x.2
+    ext i; fin_cases i
+    · exact hx0.symm
+    · rfl
+    · rfl
+  right_inv p := by
+    ext <;> change (f8Basis.equivFun (f8Basis.equivFun.symm ![0, p.1, p.2])) _ = _ <;>
+      rw [LinearEquiv.apply_symm_apply] <;> rfl
+
+/-- `f8Subspace` has cardinality `4`. -/
+theorem natCard_f8Subspace : Nat.card f8Subspace = 4 := by
+  rw [Nat.card_congr f8SubspaceEquiv, Nat.card_prod, Nat.card_eq_fintype_card, ZMod.card]
+
+/-- Uniform probability measure supported on the `4`-element additive subgroup `f8Subspace` of
+`GaloisField 2 3`. -/
+noncomputable def f8SubspaceLaw : Measure (GaloisField 2 3) :=
+  (uniformFinMeasure (ZMod 2 × ZMod 2)).map (fun p ↦ (f8SubspaceEquiv.symm p : GaloisField 2 3))
+
+/-- Definitional unfolding of `f8SubspaceLaw`. -/
+theorem f8SubspaceLaw_def :
+    f8SubspaceLaw =
+      (uniformFinMeasure (ZMod 2 × ZMod 2)).map
+        (fun p ↦ (f8SubspaceEquiv.symm p : GaloisField 2 3)) := by
+  rfl
+
+/-- `f8SubspaceLaw` is a probability measure on `GaloisField 2 3`. -/
+instance instIsProbabilityMeasureF8SubspaceLaw : IsProbabilityMeasure f8SubspaceLaw := by
+  rw [f8SubspaceLaw_def]
+  exact isProb_map_of_measurable (measurable_of_finite _)
+
+private lemma f8SubspaceLaw_lt_one_of_not_subset {S : Set (GaloisField 2 3)}
+    (hnot : ¬ ((f8Subspace : Set (GaloisField 2 3)) ⊆ S)) : f8SubspaceLaw S < 1 := by
+  classical
+  obtain ⟨x, hxH, hxS⟩ := Set.not_subset.mp hnot
+  let p₀ : ZMod 2 × ZMod 2 := f8SubspaceEquiv ⟨x, hxH⟩
+  have hxpos : 0 < f8SubspaceLaw {x} := by
+    have hp₀ : (f8SubspaceEquiv.symm p₀ : GaloisField 2 3) = x :=
+      congrArg Subtype.val (f8SubspaceEquiv.symm_apply_apply ⟨x, hxH⟩)
+    rw [f8SubspaceLaw_def,
+      Measure.map_apply (measurable_of_finite _) (measurableSet_singleton x)]
+    refine lt_of_lt_of_le ?_ (measure_mono (Set.singleton_subset_iff.mpr hp₀))
+    rw [uniformFinMeasure_singleton]
+    exact ENNReal.inv_pos.mpr (ENNReal.natCast_ne_top _)
+  have hle : f8SubspaceLaw S + f8SubspaceLaw {x} ≤ 1 := by
+    have hdisj : Disjoint S {x} := Set.disjoint_singleton_right.mpr hxS
+    calc f8SubspaceLaw S + f8SubspaceLaw {x}
+        = f8SubspaceLaw (S ∪ {x}) := (measure_union hdisj (Set.toFinite _).measurableSet).symm
+      _ ≤ f8SubspaceLaw Set.univ := measure_mono (Set.subset_univ _)
+      _ = 1 := measure_univ
+  have hlt1 : f8SubspaceLaw S < f8SubspaceLaw S + f8SubspaceLaw {x} :=
+    ENNReal.lt_add_right (measure_ne_top _ _) hxpos.ne'
+  exact lt_of_lt_of_le hlt1 hle
+
+private lemma natCard_subring_f8_lt_four {S : Subring (GaloisField 2 3)} (hS : S ≠ ⊤) :
+    Nat.card S < 4 := by
+  classical
+  let _ : Fintype (GaloisField 2 3) := Fintype.ofFinite _
+  let U : Subgroup (GaloisField 2 3)ˣ :=
+    { carrier := { u | (u : GaloisField 2 3) ∈ S }
+      one_mem' := S.one_mem
+      mul_mem' := fun ha hb ↦ S.mul_mem ha hb
+      inv_mem' := fun {u} hu ↦ by
+        have hcard7 : Fintype.card (GaloisField 2 3)ˣ = 7 := by
+          rw [Fintype.card_units, ← Nat.card_eq_fintype_card, GaloisField.card 2 3 (by norm_num)]
+          norm_num
+        have hpow : u ^ 7 = 1 := by rw [← hcard7]; exact pow_card_eq_one
+        have hinv : (u⁻¹ : (GaloisField 2 3)ˣ) = u ^ 6 := by
+          apply mul_left_cancel (a := u)
+          calc u * u⁻¹ = 1 := mul_inv_cancel u
+            _ = u ^ 7 := hpow.symm
+            _ = u * u ^ 6 := by rw [← pow_succ']
+        change ((u⁻¹ : (GaloisField 2 3)ˣ) : GaloisField 2 3) ∈ S
+        rw [hinv, Units.val_pow_eq_pow_val]
+        exact S.pow_mem hu 6 }
+  have hU_dvd : Nat.card U ∣ 7 := by
+    have h := Subgroup.card_subgroup_dvd_card U
+    have hcard7 : Nat.card (GaloisField 2 3)ˣ = 7 := by
+      rw [Nat.card_eq_fintype_card, Fintype.card_units, ← Nat.card_eq_fintype_card,
+        GaloisField.card 2 3 (by norm_num)]
+      norm_num
+    rwa [hcard7] at h
+  have hS_eq : Nat.card S = Nat.card U + 1 := by
+    let e : { x : S // x ≠ 0 } ≃ U :=
+      { toFun := fun x ↦ ⟨Units.mk0 x.1.1 (fun h0 ↦ x.2 (Subtype.ext h0)), x.1.2⟩
+        invFun := fun u ↦ ⟨⟨(u.1 : GaloisField 2 3), u.2⟩, fun h0 ↦
+          u.1.ne_zero (congrArg Subtype.val h0)⟩
+        left_inv := fun x ↦ Subtype.ext (Subtype.ext rfl)
+        right_inv := fun u ↦ Subtype.ext (Units.ext rfl) }
+    have he2 : S ≃ Option { x : S // x ≠ 0 } :=
+      { toFun := fun x ↦ if h : x = 0 then none else some ⟨x, h⟩
+        invFun := fun o ↦ match o with | none => 0 | some y => y.1
+        left_inv := fun x ↦ by by_cases h : x = 0 <;> simp [h]
+        right_inv := fun o ↦ by
+          rcases o with _ | y
+          · simp
+          · exact dite_eq_right y.2 }
+    rw [Nat.card_eq_fintype_card, Fintype.card_congr he2, Fintype.card_option,
+      Fintype.card_congr e, ← Nat.card_eq_fintype_card]
+  rcases (Nat.dvd_prime (by decide : Nat.Prime 7)).mp hU_dvd with h1 | h7
+  · omega
+  · exfalso; apply hS
+    rw [Subring.eq_top_iff']
+    have hS8 : Nat.card S = 8 := by omega
+    have hbij : Function.Bijective (Subtype.val : S → GaloisField 2 3) :=
+      (Fintype.bijective_iff_injective_and_card _).mpr ⟨Subtype.coe_injective, by
+        rw [← Nat.card_eq_fintype_card, ← Nat.card_eq_fintype_card, hS8,
+          GaloisField.card 2 3 (by norm_num)]; norm_num⟩
+    intro x; obtain ⟨⟨y, hy⟩, rfl⟩ := hbij.2 x; exact hy
+
+/-- `f8SubspaceLaw` satisfies `NotSupportedOnIdealOrUnitSubringCoset`: it avoids every coset of
+every proper ideal and every coset of every unit-multiple of every proper unital subring of
+`GaloisField 2 3`. -/
+theorem notSupportedOnIdealOrUnitSubringCoset_f8SubspaceLaw :
+    NotSupportedOnIdealOrUnitSubringCoset f8SubspaceLaw := by
+  refine ⟨fun I hI c ↦ f8SubspaceLaw_lt_one_of_not_subset fun hsub ↦ ?_,
+    fun S hS u c ↦ f8SubspaceLaw_lt_one_of_not_subset fun hsub ↦ ?_⟩
+  · have hbot : I = ⊥ := (Ideal.eq_bot_or_top I).resolve_right hI
+    have himg : (c + ·) '' (I : Set (GaloisField 2 3)) = {c} := by ext x; simp [hbot]
+    have hcard : Nat.card f8Subspace ≤ Nat.card ({c} : Set (GaloisField 2 3)) := by
+      rw [← himg]
+      exact Nat.card_le_card_of_injective (Set.inclusion hsub) (Set.inclusion_injective hsub)
+    rw [natCard_f8Subspace, Nat.card_unique] at hcard; omega
+  · have hlt4 := natCard_subring_f8_lt_four hS
+    have hle1 : Nat.card f8Subspace ≤
+        Nat.card ((c + ·) '' (((u : GaloisField 2 3) * ·) '' (S : Set (GaloisField 2 3)))) :=
+      Nat.card_le_card_of_injective (Set.inclusion hsub) (Set.inclusion_injective hsub)
+    have hle2 :
+        Nat.card ((c + ·) '' (((u : GaloisField 2 3) * ·) '' (S : Set (GaloisField 2 3)))) ≤
+          Nat.card S :=
+      (Nat.card_image_le (Set.toFinite _)).trans (Nat.card_image_le (Set.toFinite _))
+    rw [natCard_f8Subspace] at hle1; omega
+
+/-- `f8SubspaceLaw` fails `NotSupportedOnAddSubgroupCoset` since it is supported on the proper
+additive subgroup `f8Subspace` of cardinality `4 < 8`. -/
+theorem not_notSupportedOnAddSubgroupCoset_f8SubspaceLaw :
+    ¬ NotSupportedOnAddSubgroupCoset f8SubspaceLaw := by
+  intro hnot
+  have hne : f8Subspace.toAddSubgroup ≠ ⊤ := fun htop ↦ by
+    have hmem : f8Basis 0 ∈ f8Subspace.toAddSubgroup := htop ▸ trivial
+    have h0 : f8Basis.equivFun (f8Basis 0) 0 = 0 := hmem
+    simp [f8Basis.equivFun_self] at h0
+  have hlt := hnot f8Subspace.toAddSubgroup hne 0
+  have heq : f8SubspaceLaw ((0 + ·) '' (f8Subspace.toAddSubgroup : Set (GaloisField 2 3))) = 1 := by
+    rw [f8SubspaceLaw_def,
+      Measure.map_apply (measurable_of_finite _) (Set.toFinite _).measurableSet,
+      show (fun p : ZMod 2 × ZMod 2 ↦ (f8SubspaceEquiv.symm p : GaloisField 2 3)) ⁻¹'
+          ((0 + ·) '' (f8Subspace.toAddSubgroup : Set (GaloisField 2 3))) = Set.univ by
+        ext p; simp,
+      measure_univ]
+  rw [heq] at hlt; exact lt_irrefl 1 hlt
+
+/-- Joint sharpness and universality witness on $\mathbb{F}_8$ (`GaloisField 2 3`): `f8SubspaceLaw`
+violates `NotSupportedOnAddSubgroupCoset`, satisfies `NotSupportedOnIdealOrUnitSubringCoset`, and
+instantiates geometric path-space TV mixing, marginal TV universality, and almost-sure Cesàro
+universality (with strictly positive limiting frequency on `matrixCoker (0 : Matrix (Fin 1) (Fin 1)
+(GaloisField 2 3))`). -/
+theorem f8_sharpness_universality_witness :
+    ¬ NotSupportedOnAddSubgroupCoset f8SubspaceLaw ∧
+    NotSupportedOnIdealOrUnitSubringCoset f8SubspaceLaw ∧
+    (∃ θ ∈ Set.Ico (0 : ℝ) 1, ∀ u : ℕ, ∃ C ≥ 0, ∀ n : ℕ,
+      probTvDist (approxCokerProcessLaw (GaloisField 2 3) f8SubspaceLaw u n)
+        (iidCokerProcessLaw (GaloisField 2 3) f8SubspaceLaw u) ≤ C * θ ^ n) ∧
+    (∀ u : ℕ, Tendsto (fun i : ℕ ↦
+      probTvDist ((infMatrixMeasure f8SubspaceLaw).map
+        (fun M ↦ cokerCornerProcess (GaloisField 2 3) u M i))
+        (cohenLenstraLocalMeasure (GaloisField 2 3) u)) atTop (𝓝 0)) ∧
+    (∀ u : ℕ, 0 < cohenLenstraLocalWeight (GaloisField 2 3) u
+        (matrixCoker (0 : Matrix (Fin 1) (Fin 1) (GaloisField 2 3))) ∧
+      ∀ᵐ M ∂infMatrixMeasure f8SubspaceLaw,
+        Tendsto (fun N : ℕ ↦ (N : ℝ)⁻¹ * ∑ i ∈ Finset.Icc 1 N,
+          {B : Matrix (Fin i) (Fin (i + u)) (GaloisField 2 3) |
+            Nonempty (matrixCoker B ≃ₗ[GaloisField 2 3]
+              matrixCoker (0 : Matrix (Fin 1) (Fin 1) (GaloisField 2 3)))}.indicator
+            (1 : Matrix (Fin i) (Fin (i + u)) (GaloisField 2 3) → ℝ)
+            (infCornerMatrix i (i + u) M))
+          atTop (𝓝 (cohenLenstraLocalWeight (GaloisField 2 3) u
+            (matrixCoker (0 : Matrix (Fin 1) (Fin 1) (GaloisField 2 3)))))) := by
+  refine ⟨not_notSupportedOnAddSubgroupCoset_f8SubspaceLaw,
+    notSupportedOnIdealOrUnitSubringCoset_f8SubspaceLaw,
+    exists_theta_probTvDist_approxCokerProcessLaw_le (GaloisField 2 3) f8SubspaceLaw
+      notSupportedOnIdealOrUnitSubringCoset_f8SubspaceLaw,
+    tendsto_probTvDist_iid_cokerCornerProcess (GaloisField 2 3) f8SubspaceLaw
+      notSupportedOnIdealOrUnitSubringCoset_f8SubspaceLaw,
+    fun u ↦ ⟨?_, ae_tendsto_cesaro_iid_matrixCoker_equiv (GaloisField 2 3) f8SubspaceLaw
+      notSupportedOnIdealOrUnitSubringCoset_f8SubspaceLaw u _⟩⟩
+  have hd0 : 0 ≤ cokerDimDiff (GaloisField 2 3)
+      (matrixCoker (0 : Matrix (Fin 1) (Fin 1) (GaloisField 2 3))) + (0 : ℤ) :=
+    cokerDimDiff_add_nonneg_of_matrixCoker (u := 0)
+      (0 : Matrix (Fin 1) (Fin 1) (GaloisField 2 3))
+  exact (cohenLenstraLocalWeight_pos_iff (GaloisField 2 3) u _).mpr (by omega)
+
+end F8SharpnessWitness
 
 end Papers.arxiv_2609_10894

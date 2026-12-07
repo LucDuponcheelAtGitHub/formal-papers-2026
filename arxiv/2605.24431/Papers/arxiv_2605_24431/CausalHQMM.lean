@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Abdessatar Souissi, Amenallah Andolsi,
    "AKLT State is Indeed the Observation Process of a causal Hidden quantum Markov Model",
-   arXiv:2605.24431 (v1), https://arxiv.org/abs/2605.24431. Original paper copyright (c) 2026
+   arXiv:2605.24431 (v2), https://arxiv.org/abs/2605.24431. Original paper copyright (c) 2026
    the author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/),
    provided without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
    Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
@@ -55,11 +55,9 @@ transition architecture.
 ## Source correspondence
 
 Corresponds to `AKLT_as_observation_of_HQMM.tex`:
-- Appendix `\label{app:A}` (`\eqref{eq_HS}`, `\eqref{eq_F}`, `\eqref{eq_G}`, Definition
-  `\label{CHQMMs}`, and `\eqref{eq:caus-state-no-sup}`).
-- Section `\label{sec:HQMM_AKLT}` (`\eqref{eq:EOH_def_HQMM}`, Theorem
-  `\label{thm:causal-state-kraus}`, `\eqref{eq:psi-explicit-compact2}`, and the isometric
-  valence-bond hidden transition example in lines 558–642).
+- Appendix B (Eq. (24), Eq. (25), Eq. (26), Definition B.1, and Eq. (27)).
+- Section 3 (Eq. (14), Theorem 3.1, Eq. (15), and the isometric valence-bond hidden
+  transition example in lines 558–642).
 -/
 
 public section
@@ -86,7 +84,7 @@ theorem isTransitionExpectation_def {α β : Type*} [DecidableEq α] [DecidableE
   rfl
 
 /-- Characterization of `IsTransitionExpectation`. -/
-@[simp, grind =]
+@[grind =]
 theorem isTransitionExpectation_iff {α β : Type*} [DecidableEq α] [DecidableEq β]
     {E : Matrix (α × β) (α × β) ℂ →ₗ[ℂ] Matrix α α ℂ} :
     IsTransitionExpectation E ↔ Matrix.IsCompletelyPositiveMap E ∧ E 1 = 1 := by
@@ -1104,7 +1102,7 @@ private lemma krausEmissionMap_eq_unitaryChannel {α β : Type*} [Fintype α] [F
           rw [← Finset.sum_mul]
           exact congrArg (· * star (A l i₂ j₂)) Finset.sum_comm
 
-private lemma isCompletelyPositiveMap_unitaryChannel {m n : Type*} [Fintype m] [Finite n]
+private lemma isCompletelyPositiveMap_unitaryChannel {m n : Type*} [Fintype m]
     (W : Matrix n m ℂ) :
     Matrix.IsCompletelyPositiveMap (Matrix.unitaryChannel W) := by
   intro k X hX
@@ -1284,7 +1282,7 @@ theorem causalSuffixOp_eq_kraus_sum {dH dO n : ℕ} (Ξ : CausalHQMM dH dO)
       rw [hfin i, hidx i, Fin.cons_succ, Fin.cons_succ]
 
 /-- **Nested Kraus representation of finite-time causal HQMM expectations**
-(`Theorem \ref{thm:causal-state-kraus}`, `\eqref{eq:psi-explicit-compact2}`): when every emission
+(Theorem 3.1, Eq. (15)): when every emission
 transition expectation `Ξ.emissionTransition m` (`m < n`) is given by `krausEmissionMap A`, the
 `n`-site joint expectation on a factorized tensor `⨂_{m=0}^{n-1} (a_m ⊗ₖ b_m)` expands into the
 nested Kraus sum over `k, l : Fin n → Fin dO`. -/

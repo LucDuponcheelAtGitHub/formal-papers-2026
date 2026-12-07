@@ -1,5 +1,7 @@
 # Explicitly Combing Hedgehogs over Fields of Stufe 4
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of Peter Müller, *"Explicitly combing hedgehogs over fields of Stufe 4"*
 (`arXiv:2605.15452`).
 
@@ -108,7 +110,7 @@ fields of Stufe 4"* (`arXiv:2605.15452`, 2026-05-14).
 - **Title**: *Explicitly combing hedgehogs over fields of Stufe 4*
 - **Author(s)**: Peter Müller
 - **Copyright**: Copyright © 2026 Peter Müller (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2605.15452 (`arXiv:2605.15452`); arXiv `math.NT` (2026-05-14).
+- **Source**: https://arxiv.org/abs/2605.15452 (`arXiv:2605.15452v1`); arXiv `math.NT` (2026-05-14).
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0)
   (https://creativecommons.org/licenses/by/4.0/, legal code:
   https://creativecommons.org/licenses/by/4.0/legalcode).

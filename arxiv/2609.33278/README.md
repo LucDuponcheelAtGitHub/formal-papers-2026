@@ -1,5 +1,7 @@
 # Prime-Detecting Identities from Dirichlet Inversion and Jordan Totients
 
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Formalization in Lean 4 of Zhichen Liu, *Prime-Detecting Identities from Dirichlet Inversion and Jordan Totients* (`arXiv:2609.33278`).
 
 ## Source & Attribution
@@ -7,7 +9,7 @@ Formalization in Lean 4 of Zhichen Liu, *Prime-Detecting Identities from Dirichl
 - **Title**: Prime-Detecting Identities from Dirichlet Inversion and Jordan Totients (arXiv title: Prime-Detecting Identities from Dirichlet Inversion)
 - **Author**: Zhichen Liu
 - **Copyright**: Copyright © 2026 Zhichen Liu (retained by the author under the source license)
-- **Source**: [arXiv:2609.33278](https://arxiv.org/abs/2609.33278) (`prime_detecting_identities.tex`, `arXiv:math.NT`, staged 2026-09-29)
+- **Source**: [arXiv:2609.33278v2](https://arxiv.org/abs/2609.33278) (`prime_detecting_identities.tex`, `arXiv:math.NT`, staged 2026-09-29)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) — <https://creativecommons.org/licenses/by/4.0/> (legal code: <https://creativecommons.org/licenses/by/4.0/legalcode>)
 - **Disclaimer of Warranties**: As stated in Section 5 of CC BY 4.0 (<https://creativecommons.org/licenses/by/4.0/legalcode>), the licensed source material and adapted formalization are provided as-is without warranties of any kind.
 - **Modifications / Adaptation Notice**: The Lean 4 files in `Papers/arxiv_2609_33278/` and `Papers/arxiv_2609_33278.lean`, together with `README.md`, are an AI-generated Lean 4 formalization adapted from the source preprint, translating its definitions, Lambert-series identities, factorization cases, and prime characterizations into Lean 4. No endorsement by or affiliation with the original author is implied.

@@ -24,7 +24,7 @@ This module formalizes three complements to Theorem 1 (`Papers.arxiv_2609_20409.
 Djamel Rassem Lamouri, Dorian Baudry, and Nicolas Gast, *"The Bias of Nonlinear Two-Time-scale
 Stochastic Approximation under Constant Step-Sizes"* (`arXiv:2609.20409v1`):
 
-- **Timescale-separation MSE corollary (`\eqref{eq:corollary MSE}`)**:
+- **Timescale-separation MSE corollary (Eq. (6), `Sections/mse.tex:86`)**:
   `Papers.arxiv_2609_20409.mseXInf_le_of_timescale_sep`,
   `Papers.arxiv_2609_20409.mseYInf_le_of_timescale_sep`, and
   `Papers.arxiv_2609_20409.corollary_mse_timescale_sep`, showing that for `0 < β ≤ α^{3/2}` and
@@ -39,7 +39,7 @@ Stochastic Approximation under Constant Step-Sizes"* (`arXiv:2609.20409v1`):
   `Papers.arxiv_2609_20409.tendsto_mseDecayU`, `Papers.arxiv_2609_20409.tendsto_mseDecayW`,
   `Papers.arxiv_2609_20409.mseDecayU_le_exp`, `Papers.arxiv_2609_20409.mseDecayW_le_exp`, and
   `Papers.arxiv_2609_20409.lemma_exp_sum_mse`.
-- **Deterministic `\Omega(\beta^2 / \alpha^2)` illustration (`\eqref{eq: beta^2/alpha^2}`)**:
+- **Deterministic `\Omega(\beta^2 / \alpha^2)` illustration (`illustrations.tex:93-112`)**:
   `Papers.arxiv_2609_20409.ratioExampleF`, `Papers.arxiv_2609_20409.ratioExampleG`,
   `Papers.arxiv_2609_20409.ratioExampleX`, `Papers.arxiv_2609_20409.ratioExampleY`,
   `Papers.arxiv_2609_20409.ratioExample_isTTSARecursion`,
@@ -49,12 +49,11 @@ Stochastic Approximation under Constant Step-Sizes"* (`arXiv:2609.20409v1`):
 
 ## Source correspondence
 
-- Section 4 (`Sections/mse.tex:85-93`, `\eqref{eq:corollary MSE}`):
+- Section 4 (`Sections/mse.tex:85-93`, Eq. (6)):
   `mseXInf_le_of_timescale_sep`, `mseYInf_le_of_timescale_sep`, `corollary_mse_timescale_sep`.
-- Appendix D (`Sections/Appendix_Sections/lemmas.tex:784-850`):
+- Appendix E (`Sections/Appendix_Sections/lemmas.tex:784-850`):
   `mseDecayU`, `mseDecayW`, `tendsto_mseDecayU`, `tendsto_mseDecayW`, `lemma_exp_sum_mse`.
-- Appendix F.2 (`Sections/Appendix_Sections/illustrations.tex:93-112`,
-  `\eqref{eq: beta^2/alpha^2}`):
+- Appendix F.2 (`Sections/Appendix_Sections/illustrations.tex:93-112`):
   `ratioExampleF`, `ratioExampleG`, `ratioExampleX`, `ratioExampleY`,
   `ratioExample_isTTSARecursion`, `ratioExample_assumptionA2`, `ratioExample_assumptionA3`,
   `example_mse_ratio_limit`.
@@ -69,7 +68,7 @@ open scoped BigOperators ENNReal InnerProductSpace Matrix NNReal
 
 namespace Papers.arxiv_2609_20409
 
-/-! ### 1. Timescale-Separation Corollary (`\eqref{eq:corollary MSE}`) -/
+/-! ### 1. Timescale-Separation Corollary (Eq. (6), `Sections/mse.tex:86`) -/
 
 section TimescaleSepCorollary
 
@@ -215,7 +214,7 @@ section CorollaryBody
 
 universe uΩ
 
-/-- **Corollary** (`\eqref{eq:corollary MSE}`): under assumptions `A.1`--`A.4`, there exist
+/-- **Corollary 1** (Eq. (6), `Sections/mse.tex:86`): under assumptions `A.1`--`A.4`, there exist
 universal constants `C > 0` and `α₀ > 0` (depending only on the problem data `f, g, K, 𝒳, 𝒴` and
 Lipschitz/monotonicity parameters) such that for all `0 < α < α₀` and `0 < β ≤ α^{3/2}`, both
 asymptotic fast and slow MSE `limsup`s are bounded by `C * α`. -/
@@ -824,12 +823,13 @@ theorem lemma_exp_sum_mse {ι_x ι_y Ξ Ω : Type*} [Fintype ι_x] [Fintype ι_y
 
 end LemmaExpSumMSE
 
-/-! ### 3. Deterministic `\Omega(\beta^2 / \alpha^2)` Example (`\eqref{eq: beta^2/alpha^2}`) -/
+/-! ### 3. Deterministic `\Omega(\beta^2 / \alpha^2)` Example (Appendix F.2,
+`Sections/Appendix_Sections/illustrations.tex:95`) -/
 
 section RatioExample
 
-/-- Trivial one-state transition kernel for the deterministic example `\eqref{eq: beta^2/alpha^2}`.
--/
+/-- Trivial one-state transition kernel for the Appendix F.2 deterministic example
+(`Sections/Appendix_Sections/illustrations.tex:95`). -/
 def ratioExampleK : EuclideanSpace ℝ (Fin 1) → EuclideanSpace ℝ (Fin 1) → Matrix Unit Unit ℝ :=
   fun _ _ ↦ 1
 
@@ -841,8 +841,8 @@ theorem ratioExampleK_isUnichain (x y : EuclideanSpace ℝ (Fin 1)) :
   rw [Matrix.isUnichain_iff_exists_forall_pow_pos hstoch]
   exact ⟨(), fun _ ↦ ⟨1, by simp [ratioExampleK]⟩⟩
 
-/-- Fast vector field `f(x, y, ()) = x - y` for the deterministic example
-`\eqref{eq: beta^2/alpha^2}`. -/
+/-- Fast vector field `f(x, y, ()) = x - y` for the Appendix F.2 deterministic example
+(`Sections/Appendix_Sections/illustrations.tex:95`). -/
 def ratioExampleF (x y : EuclideanSpace ℝ (Fin 1)) (_ : Unit) : EuclideanSpace ℝ (Fin 1) :=
   x - y
 
@@ -850,8 +850,8 @@ def ratioExampleF (x y : EuclideanSpace ℝ (Fin 1)) (_ : Unit) : EuclideanSpace
 theorem ratioExampleF_def (x y : EuclideanSpace ℝ (Fin 1)) (ξ : Unit) :
     ratioExampleF x y ξ = x - y := by rfl
 
-/-- Slow vector field `g(x, y, ()) = ‖x - y‖^{-γ} (x - y)` for the deterministic example
-`\eqref{eq: beta^2/alpha^2}`. -/
+/-- Slow vector field `g(x, y, ()) = ‖x - y‖^{-γ} (x - y)` for the Appendix F.2 deterministic
+example (`Sections/Appendix_Sections/illustrations.tex:95`). -/
 def ratioExampleG (γ : ℝ) (x y : EuclideanSpace ℝ (Fin 1)) (_ : Unit) :
     EuclideanSpace ℝ (Fin 1) :=
   (1 / ‖x - y‖ ^ γ) • (x - y)
@@ -867,11 +867,13 @@ private def ratioExamplePair (α β γ : ℝ) :
     let p := ratioExamplePair α β γ k
     (p.1 - α • ratioExampleF p.1 p.2 (), p.2 - β • ratioExampleG γ p.1 p.2 ())
 
-/-- Fast iterate sequence `(x_k)` for `\eqref{eq: beta^2/alpha^2}` initialized at `x_0 = 0`. -/
+/-- Fast iterate sequence `(x_k)` for the Appendix F.2 deterministic example initialized at
+`x_0 = 0`. -/
 def ratioExampleX (α β γ : ℝ) (k : ℕ) : EuclideanSpace ℝ (Fin 1) :=
   (ratioExamplePair α β γ k).1
 
-/-- Slow iterate sequence `(y_k)` for `\eqref{eq: beta^2/alpha^2}` initialized at `y_0 = 1`. -/
+/-- Slow iterate sequence `(y_k)` for the Appendix F.2 deterministic example initialized at
+`y_0 = 1`. -/
 def ratioExampleY (α β γ : ℝ) (k : ℕ) : EuclideanSpace ℝ (Fin 1) :=
   (ratioExamplePair α β γ k).2
 
@@ -999,7 +1001,8 @@ private lemma ratioExample_gap_pos_and_step {α β γ : ℝ} (hα1 : α < 1) (h�
       ring
     rw [hy, hx]; ring
 
-/-- **Appendix F.2 Deterministic Ratio Example** (`\eqref{eq: beta^2/alpha^2}`): for all
+/-- **Appendix F.2 Deterministic Ratio Example**
+(`Sections/Appendix_Sections/illustrations.tex:95`): for all
 `0 < α < 1`, `0 < β`, and `0 < γ < 1`, the fast tracking MSE converges to `(β / α) ^ (2 / γ)`. -/
 theorem example_mse_ratio_limit {α β γ : ℝ} (hα0 : 0 < α) (hα1 : α < 1) (hβ0 : 0 < β)
     (hγ0 : 0 < γ) (hγ1 : γ < 1) :

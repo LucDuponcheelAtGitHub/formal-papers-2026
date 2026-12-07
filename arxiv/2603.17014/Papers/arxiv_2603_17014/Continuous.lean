@@ -36,7 +36,7 @@ import Mathlib.MeasureTheory.Integral.Prod
 # Continuous Forward Wave IBVP and Energy Estimates
 
 Continuous energy identities and stability bounds for the damped 1D second-order wave IBVP
-(`arXiv:2603.17014v1`, Section 2.1).
+(`arXiv:2603.17014v2`, Section 2.1).
 
 ## Main declarations
 

@@ -15,8 +15,8 @@ public import Papers.arxiv_2606_22614.DegreeFourBoundaries
 /-!
 # Ridge Lemma and Central Diagonal Arm for Cone-Pair Envelopes
 
-Formalization of the Ridge Lemma (`\label{lem:ridge}`) and the Central Diagonal Arm corollary
-(`\label{cor:centralarm}`) characterizing all strict local maxima of a cone-pair envelope
+Formalization of the Ridge Lemma (Lemma 3.10) and the Central Diagonal Arm corollary
+(Corollary 3.11) characterizing all strict local maxima of a cone-pair envelope
 `conePairRaw` $p_1$ $p_2$ $\delta$ whose apexes differ in both coordinates.
 
 ## Main declarations
@@ -39,11 +39,11 @@ Formalization of the Ridge Lemma (`\label{lem:ridge}`) and the Central Diagonal 
 
 ## Source correspondence
 
-- `main.tex` (`arXiv:2606.22614v1`, Section `\label{sec:degrees}`):
-  - `\label{lem:ridge}`: `IsQualifyingOffRidgeCorner`, `isStrictLocalMax_conePairRaw_iff`,
+- `main.tex` (`arXiv:2606.22614v2`, Section 3):
+  - Lemma 3.10: `IsQualifyingOffRidgeCorner`, `isStrictLocalMax_conePairRaw_iff`,
     `strictLocalMaxSet_conePairRaw_eq` (the characterization holds for all $\delta \in \mathbb{Z}$
     whenever $r_1 \ne r_2$ and $s_1 \ne s_2$).
-  - `\label{cor:centralarm}`: `centralBlock`, `onConePairRidge_centralBlock_iff_aligned`,
+  - Corollary 3.11: `centralBlock`, `onConePairRidge_centralBlock_iff_aligned`,
     `onConePairRidge_centralBlock_iff_antiAligned`,
     `card_strictLocalMaxSet_conePairRaw_eq_central_add_boundary`.
 -/

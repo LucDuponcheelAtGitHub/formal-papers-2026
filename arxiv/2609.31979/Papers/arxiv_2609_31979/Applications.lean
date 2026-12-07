@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Felipe Gonçalves, "A component-wise
-   inequality for permutation matches", arXiv:2609.31979 (v3),
+   inequality for permutation matches", arXiv:2609.31979 (v1),
    https://arxiv.org/abs/2609.31979. Original paper copyright (c) 2026 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -19,7 +19,7 @@ import Mathlib.Topology.Order.Compact
 
 This module formalizes Section 2 (`\label{sec:Applications}`, Corollaries `cor:family` and
 `cor:BCF`) of Felipe Gonçalves, *A component-wise inequality for permutation matches*
-(`arXiv:2609.31979v3`):
+(`arXiv:2609.31979v1`):
 
 1. **Corollary `cor:family`**: For any sample size `d ≥ 2`, alphabet size `q ≥ 1`, probability
    vector `θ` on `Fin q`, uniform distribution `θ₀ = uniformSimplex q`, interval `I ⊆ ℝ`, and

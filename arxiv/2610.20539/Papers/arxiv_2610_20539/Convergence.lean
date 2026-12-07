@@ -25,14 +25,13 @@ lower and upper bounds to `f^*`, and finite termination for any positive toleran
 
 ## Source correspondence (`main.tex`, `arXiv:2610.20539`)
 
-* Assumption 2 (`\label{assump:exhaustive_branching}`, Eq. `(37)`
-  `\label{eq:coupling_diameter_decay}`): `ExhaustiveBranching`,
+* Assumption 2 (Eq. `(58)`): `ExhaustiveBranching`,
   `exhaustiveBranching_of_longestCoord`.
 * Assumption 3: `ExhaustiveNodeRefinement`,
   `NestedBranchChain.tendsto_level`.
-* Assumption 4 (`\label{assump:lb_consistency}`, Eq. `(40)` `\label{eq:lb_consistency}`):
+* Assumption 4 (Eq. `(63)`):
   `LBConsistency`, `nodeLB_ge_min_sub_consistency`.
-* Theorem 2 (`\label{thm:convergence}`, Eq. `(42)-(46)` `\label{eq:global_termination}`):
+* Theorem 2 (Eq. `(65)–(66)`):
   `epsilon_global_optimality`, `global_convergence`, `finite_termination_of_pos_tol`.
 
 ## Formalization Notes
@@ -120,19 +119,19 @@ structure NestedBranchChain (hnonterm : ∀ t : ℕ, ¬ terminated ε (T.tr t)) 
   branchDir : ℕ → Bool
   /-- Each subsequent step selects the `branchDir n` child of the previous node. -/
   child_step : ∀ n : ℕ,
-    (T.step_data (stepIdx (n + 1)) (hnonterm (stepIdx (n + 1)))).selected.bounds =
-      bisectCoord (T.step_data (stepIdx n) (hnonterm (stepIdx n))).selected.bounds
-        (T.step_data (stepIdx n) (hnonterm (stepIdx n))).splitCoord (branchDir n) ∧
-    (T.step_data (stepIdx (n + 1)) (hnonterm (stepIdx (n + 1)))).selected.path =
-      (T.step_data (stepIdx n) (hnonterm (stepIdx n))).selected.path ++ [branchDir n]
+    (T.stepData (stepIdx (n + 1)) (hnonterm (stepIdx (n + 1)))).selected.bounds =
+      bisectCoord (T.stepData (stepIdx n) (hnonterm (stepIdx n))).selected.bounds
+        (T.stepData (stepIdx n) (hnonterm (stepIdx n))).splitCoord (branchDir n) ∧
+    (T.stepData (stepIdx (n + 1)) (hnonterm (stepIdx (n + 1)))).selected.path =
+      (T.stepData (stepIdx n) (hnonterm (stepIdx n))).selected.path ++ [branchDir n]
 
 /-- Along any nested branch chain, the tree level diverges to infinity. -/
 theorem NestedBranchChain.tendsto_level {hnonterm : ∀ t : ℕ, ¬ terminated ε (T.tr t)}
     (C : NestedBranchChain T hnonterm) :
-    Tendsto (fun n ↦ (T.step_data (C.stepIdx n) (hnonterm (C.stepIdx n))).selected.level)
+    Tendsto (fun n ↦ (T.stepData (C.stepIdx n) (hnonterm (C.stepIdx n))).selected.level)
       atTop atTop := by
-  let lv₀ := (T.step_data (C.stepIdx 0) (hnonterm (C.stepIdx 0))).selected.level
-  have hlevel : ∀ n : ℕ, (T.step_data (C.stepIdx n) (hnonterm (C.stepIdx n))).selected.level =
+  let lv₀ := (T.stepData (C.stepIdx 0) (hnonterm (C.stepIdx 0))).selected.level
+  have hlevel : ∀ n : ℕ, (T.stepData (C.stepIdx n) (hnonterm (C.stepIdx n))).selected.level =
       lv₀ + n := fun n ↦ by
     induction n with
     | zero => exact (Nat.add_zero lv₀).symm
@@ -146,22 +145,22 @@ diameters converge to `0`. -/
 def ExhaustiveBranching : Prop :=
   ∀ (hnonterm : ∀ t : ℕ, ¬ terminated ε (T.tr t)) (C : NestedBranchChain T hnonterm),
     Tendsto (fun n ↦ Metric.diam
-      ((T.step_data (C.stepIdx n) (hnonterm (C.stepIdx n))).selected.domain)) atTop (𝓝 0)
+      ((T.stepData (C.stepIdx n) (hnonterm (C.stepIdx n))).selected.domain)) atTop (𝓝 0)
 
 theorem exhaustiveBranching_def : ExhaustiveBranching T =
     (∀ (hnonterm : ∀ t : ℕ, ¬ terminated ε (T.tr t)) (C : NestedBranchChain T hnonterm),
       Tendsto (fun n ↦ Metric.diam
-        ((T.step_data (C.stepIdx n) (hnonterm (C.stepIdx n))).selected.domain))
+        ((T.stepData (C.stepIdx n) (hnonterm (C.stepIdx n))).selected.domain))
         atTop (𝓝 0)) := by rfl
 
 /-- Longest-interval coordinate bisection implies `ExhaustiveBranching`. -/
 theorem exhaustiveBranching_of_longestCoord [NeZero ds]
     (hsplit : ∀ (t : ℕ) (ht : ¬ terminated ε (T.tr t)),
-      (T.step_data t ht).splitCoord = longestCoord (T.step_data t ht).selected.bounds) :
+      (T.stepData t ht).splitCoord = longestCoord (T.stepData t ht).selected.bounds) :
     ExhaustiveBranching T := by
   intro hnonterm C
   have hseq : LongestBisectionSeq
-      (fun n ↦ (T.step_data (C.stepIdx n) (hnonterm (C.stepIdx n))).selected.bounds) := by
+      (fun n ↦ (T.stepData (C.stepIdx n) (hnonterm (C.stepIdx n))).selected.bounds) := by
     rw [longestBisectionSeq_iff]; intro n; rw [longestBisectionStep_iff]
     exact ⟨C.branchDir n, (hsplit _ _) ▸ (C.child_step n).1⟩
   simpa [OuterNode.domain_def] using longest_bisection_diam_tendsto_zero hseq
@@ -181,7 +180,7 @@ the worst-case underestimation gap vanishes. -/
 def LBConsistency : Prop :=
   ∀ (hnonterm : ∀ t : ℕ, ¬ terminated ε (T.tr t)) (tSeq : ℕ → ℕ), StrictMono tSeq →
     ∀ η > 0, ∀ᶠ n in atTop,
-      let d := T.step_data (tSeq n) (hnonterm (tSeq n))
+      let d := T.stepData (tSeq n) (hnonterm (tSeq n))
       let M := partitionResolution M₀ γ L_M d.selected.level
       ∀ (k : Fin K) (r : Fin (P.dk k) → Fin M),
         ∀ z ∈ boxProd (P.blockCouplingBox k d.selected.bounds.l d.selected.bounds.u)
@@ -191,7 +190,7 @@ def LBConsistency : Prop :=
 theorem lbConsistency_def : LBConsistency T =
     (∀ (hnonterm : ∀ t : ℕ, ¬ terminated ε (T.tr t)) (tSeq : ℕ → ℕ), StrictMono tSeq →
       ∀ η > 0, ∀ᶠ n in atTop,
-        let d := T.step_data (tSeq n) (hnonterm (tSeq n))
+        let d := T.stepData (tSeq n) (hnonterm (tSeq n))
         let M := partitionResolution M₀ γ L_M d.selected.level
         ∀ (k : Fin K) (r : Fin (P.dk k) → Fin M),
           ∀ z ∈ boxProd (P.blockCouplingBox k d.selected.bounds.l d.selected.bounds.u)
@@ -235,7 +234,7 @@ private theorem exists_selected_time_of_le_fStar {fStar : ℝ}
     (hExh : ExhaustiveNodeRefinement T fStar) (hnonterm : ∀ t : ℕ, ¬ terminated ε (T.tr t))
     {t₀ : ℕ} {q : OuterNode ds} (hq₀ : q ∈ (T.tr t₀).active)
     (hq_lb : q.lb ≤ (fStar : WithBot ℝ)) : ∃ tHit : ℕ, t₀ ≤ tHit ∧
-      (T.step_data tHit (hnonterm tHit)).selected = q ∧
+      (T.stepData tHit (hnonterm tHit)).selected = q ∧
       ∀ t : ℕ, tHit + 1 ≤ t → q ∉ (T.tr t).active := by
   classical
   have hex : ∃ k : ℕ, q ∉ (T.tr (t₀ + k)).active := by
@@ -249,8 +248,8 @@ private theorem exists_selected_time_of_le_fStar {fStar : ℝ}
     by_contra hnot; exact Nat.find_min hex (by omega) hnot
   have hk_not : q ∉ (T.tr (t₀ + k + 1)).active := by
     rw [show t₀ + k + 1 = t₀ + Nat.find hex by omega]; exact Nat.find_spec hex
-  have hsel : (T.step_data (t₀ + k) (hnonterm (t₀ + k))).selected = q := by
-    by_contra hne; exact hk_not ((T.step_data (t₀ + k) _).erase_mem hk_mem (Ne.symm hne))
+  have hsel : (T.stepData (t₀ + k) (hnonterm (t₀ + k))).selected = q := by
+    by_contra hne; exact hk_not ((T.stepData (t₀ + k) _).erase_mem hk_mem (Ne.symm hne))
   exact ⟨t₀ + k, Nat.le_add_right t₀ k, hsel, fun t ht ↦
     hsel ▸ selected_not_mem_active_of_lt T (hnonterm (t₀ + k)) (Nat.lt_of_succ_le ht)⟩
 
@@ -272,11 +271,11 @@ private structure MinimizerStep {ds K : ℕ} {P : PartiallySeparableObj ds K}
   next : MinimizerNode T.tr sOpt fStar
   leHit : cur.tCur ≤ tHit
   nextTime : next.tCur = tHit + 1
-  selEq : (T.step_data tHit (hnonterm tHit)).selected = cur.node
+  selEq : (T.stepData tHit (hnonterm tHit)).selected = cur.node
   nextBounds : next.node.bounds = bisectCoord
-    (T.step_data tHit (hnonterm tHit)).selected.bounds
-    (T.step_data tHit (hnonterm tHit)).splitCoord dir
-  nextPath : next.node.path = (T.step_data tHit (hnonterm tHit)).selected.path ++ [dir]
+    (T.stepData tHit (hnonterm tHit)).selected.bounds
+    (T.stepData tHit (hnonterm tHit)).splitCoord dir
+  nextPath : next.node.path = (T.stepData tHit (hnonterm tHit)).selected.path ++ [dir]
 
 private noncomputable def nextMinimizerBranch (hM₀ : 1 ≤ M₀) (hγ : 1 < γ)
     (hlx : ∀ k : Fin K, ∀ j : Fin (P.dk k), lx k j ≤ ux k j)
@@ -293,7 +292,7 @@ private noncomputable def nextMinimizerBranch (hM₀ : 1 ≤ M₀) (hγ : 1 < γ
   classical
   have hEx := exists_selected_time_of_le_fStar T hExh hnonterm cur.mem cur.lbLe
   let tHit := Classical.choose hEx; obtain ⟨hle, hsel, -⟩ := Classical.choose_spec hEx
-  let d := T.step_data tHit (hnonterm tHit)
+  let d := T.stepData tHit (hnonterm tHit)
   have hs_sel : sOpt ∈ boxSet d.selected.bounds.l d.selected.bounds.u := hsel ▸ cur.sOptMem
   have hnodeLB : d.nodeLB ≤ globalMinVal P S₀ lx ux := by
     rw [← hfOpt]; exact stepNodeLB_le_eval hM₀ hγ hlx d hs_sel hxOpt
@@ -348,10 +347,10 @@ private theorem tendsto_ubReal_of_assumptions (hM₀ : 1 ≤ M₀) (hγ : 1 < γ
         branchDir := fun n ↦ (stepAt n).dir
         child_step := fun n ↦ by
           rw [(stepAt (n + 1)).selEq]; exact ⟨(stepAt n).nextBounds, (stepAt n).nextPath⟩ }
-    let dSel (n : ℕ) := T.step_data (C.stepIdx n) (hnonterm (C.stepIdx n))
+    let dSel (n : ℕ) := T.stepData (C.stepIdx n) (hnonterm (C.stepIdx n))
     have hsOpt_in : ∀ n : ℕ, sOpt ∈ boxSet (dSel n).selected.bounds.l (dSel n).selected.bounds.u :=
       fun n ↦ by
-        change sOpt ∈ boxSet (T.step_data (stepAt n).tHit _).selected.bounds.l _
+        change sOpt ∈ boxSet (T.stepData (stepAt n).tHit _).selected.bounds.l _
         rw [(stepAt n).selEq]; exact (recSeq n).sOptMem
     have hcand_exists : ∀ n : ℕ, ∃ sS ∈ (dSel n).selected.domain,
         ∃ xS : (k : Fin K) → EuclideanSpace ℝ (Fin (P.dk k)),
@@ -433,15 +432,15 @@ private theorem tendsto_lbReal_of_assumptions (hM₀ : 1 ≤ M₀) (hγ : 1 < γ
     by_contra hnone; push Not at hnone; exact hnot (eventually_atTop.mpr ⟨N, fun t ht ↦ hnone t ht⟩)
   have hstep_freq : ∀ M : ℕ, ∃ t' ≥ M,
       stepNodeLB P lx ux
-        (partitionResolution M₀ γ L_M (T.step_data t' (hnonterm t')).selected.level)
-        (T.step_data t' (hnonterm t')).selected (T.step_data t' (hnonterm t')).flb ≤ a := by
+        (partitionResolution M₀ γ L_M (T.stepData t' (hnonterm t')).selected.level)
+        (T.stepData t' (hnonterm t')).selected (T.stepData t' (hnonterm t')).flb ≤ a := by
     intro M
     have hcut : ∀ t' (b : Bool), ∃ Tcut : ℕ, ∀ t ≥ Tcut,
-        let d := T.step_data t' (hnonterm t')
+        let d := T.stepData t' (hnonterm t')
         let q := d.selected.child d.splitCoord b (stepNodeLB P lx ux
           (partitionResolution M₀ γ L_M d.selected.level) d.selected d.flb)
         q ∈ (T.tr (t' + 1)).active → q.lb ≤ (fStar : WithBot ℝ) → q ∉ (T.tr t).active := by
-      intro t' b; let d := T.step_data t' (hnonterm t')
+      intro t' b; let d := T.stepData t' (hnonterm t')
       let q := d.selected.child d.splitCoord b d.nodeLB
       by_cases hm : q ∈ (T.tr (t' + 1)).active
       · by_cases hl : q.lb ≤ (fStar : WithBot ℝ)
@@ -473,13 +472,13 @@ private theorem tendsto_lbReal_of_assumptions (hM₀ : 1 ≤ M₀) (hγ : 1 < γ
   have htSeq_mono : StrictMono tSeq :=
     strictMono_nat_of_lt_succ fun n ↦ Nat.lt_of_succ_le (hnext_ge (tSeq n + 1))
   have htSeq_le : ∀ n : ℕ, stepNodeLB P lx ux (partitionResolution M₀ γ L_M
-      (T.step_data (tSeq n) (hnonterm (tSeq n))).selected.level)
-      (T.step_data (tSeq n) (hnonterm (tSeq n))).selected
-      (T.step_data (tSeq n) (hnonterm (tSeq n))).flb ≤ a := fun n ↦ by
+      (T.stepData (tSeq n) (hnonterm (tSeq n))).selected.level)
+      (T.stepData (tSeq n) (hnonterm (tSeq n))).selected
+      (T.stepData (tSeq n) (hnonterm (tSeq n))).flb ≤ a := fun n ↦ by
     cases n with | zero => exact hnext_le 0 | succ n => exact hnext_le (tSeq n + 1)
   let η : ℝ := δ / (2 * ((K : ℝ) + 1)); have hη : 0 < η := by positivity
   obtain ⟨n, hn⟩ := eventually_atTop.mp (hConsist hnonterm tSeq htSeq_mono η hη)
-  let d := T.step_data (tSeq n) (hnonterm (tSeq n))
+  let d := T.stepData (tSeq n) (hnonterm (tSeq n))
   have hnode_ge := nodeLB_ge_min_sub_consistency P lx ux hlx (partitionResolution_pos hM₀ hγ _)
     d.selected d.flb d.flb_continuousOn (fun s hs y hy ↦ globalMinVal_le_eval P S₀ lx ux hlx hcont
       (active_bounds_subset T (tSeq n) d.selected d.selected_mem hs) hy) (hn n le_rfl)
@@ -548,6 +547,5 @@ theorem finite_termination_of_pos_tol (hM₀ : 1 ≤ M₀) (hγ : 1 < γ) (hLM :
 end
 
 end GlobalConvergence
-
 
 end Papers.arxiv_2610_20539

@@ -1,7 +1,7 @@
 module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Liviu-Gabriel Marcoci, "Structural
-   Properties of the Köthe Dual of the Matricial Bloch Space", arXiv:2607.17846 (v3),
+   Properties of the Köthe Dual of the Matricial Bloch Space", arXiv:2607.17846 (v1),
    https://arxiv.org/abs/2607.17846. Original paper copyright (c) 2026 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -18,7 +18,7 @@ public import Papers.arxiv_2607_17846.Necessary
 # Structural Properties of the Köthe Dual of the Matricial Bloch Space
 
 Root umbrella module for the Lean 4 formalization of Liviu-Gabriel Marcoci's paper
-*"Structural Properties of the Köthe Dual of the Matricial Bloch Space"* (`arXiv:2607.17846v3`,
+*"Structural Properties of the Köthe Dual of the Matricial Bloch Space"* (`arXiv:2607.17846v1`,
 compiled source `main-v3__2_.tex`). All definitions, lemmas, propositions, theorems,
 corollaries, and remarks from Sections 1–5 — together with the Banach space structure on
 $\mathcal{B}(D, \ell_2)$ and closed-graph finiteness of $\|A\|_K$ on $\mathcal{B}(D, \ell_2)^K$

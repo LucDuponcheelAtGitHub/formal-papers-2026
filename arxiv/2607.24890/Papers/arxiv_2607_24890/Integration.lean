@@ -27,7 +27,7 @@ import Mathlib.Analysis.SpecialFunctions.ExpDeriv
 # End-to-End Integration and Intended-Domain Synthesis
 
 Cross-module synthesis and intended-domain non-vacuity theorems connecting every section of
-Paul W. Vos, *A New Look at the Classical Estimation Problem* (`arXiv:2607.24890v1`),
+Paul W. Vos, *A New Look at the Classical Estimation Problem* (`arXiv:2607.24890v2`),
 formalized in Lean with standard axioms.
 
 ## Main declarations

@@ -27,10 +27,12 @@ standard Lean axioms:
 - dot-product congruence homomorphisms and submodules $\mathcal{M}_{\mathbf{v}} \le \mathbb{Z}^s$;
 - $(p - 1)$-th and $s$-th primitive roots modulo $p$, the Vandermonde vectors
   $\boldsymbol{\mu}_i$ and $\overline{\boldsymbol{\mu}_i}$, the Vandermonde matrix $M$ over
-  $\mathbb{F}_p$, the orthogonality relation `\label{eq-1}`, and the $\mathbb{F}_p$-basis
-  $\{\overline{\boldsymbol{\mu}_0}, \dots, \overline{\boldsymbol{\mu}_{s-1}}\}$ of $\mathbb{F}_p^s$;
+  $\mathbb{F}_p$, the orthogonality relation in Equation (6) (`first-paper_versao_17_ago.tex:239`),
+  and the $\mathbb{F}_p$-basis $\{\overline{\boldsymbol{\mu}_0}, \dots,
+  \overline{\boldsymbol{\mu}_{s-1}}\}$ of $\mathbb{F}_p^s$;
 - the subspace $W \le \mathbb{F}_p^s$ and its dot-product orthogonal complement $W^\perp$, proving
-  Propositions `\label{prop-2}` ($s$ odd) and `\label{cor-0}` ($s$ even);
+  Proposition 9 (`first-paper_versao_17_ago.tex:245`, $s$ odd) and Proposition 10
+  (`first-paper_versao_17_ago.tex:252`, $s$ even);
 - the congruence submodules $\mathcal{N}_i$, $\mathcal{M}_p$, and $\tilde{\mathcal{M}}_p$
   together with finite
   quotient instances.
@@ -63,12 +65,12 @@ Corresponds to Section 5 and Subsection 5.1 of
 `first-paper_versao_17_ago.tex` (`arXiv:2608.17056v1`):
 - Congruence submodule $\mathcal{M}_{\mathbf{v}}$: `dotModHom`, `dotModSubmodule`,
   `mem_dotModSubmodule_iff`, `mem_dotModSubmodule_iff_zmod`.
-- `\label{eq-0}` and `\label{eq-1}`: `muVec`, `muModVec`, `vandermondeMod`,
-  `det_vandermondeMod_eq`, `counterexample_det_vandermondeMod_sign`,
+- Equations (5) and (6) (`first-paper_versao_17_ago.tex:237-240`): `muVec`, `muModVec`,
+  `vandermondeMod`, `det_vandermondeMod_eq`, `counterexample_det_vandermondeMod_sign`,
   `det_vandermondeMod_ne_zero`, `dotProduct_muModVec`, `muModBasis`.
-- `\label{prop-2}`: `orthCompMod_subspaceW_odd`.
-- `\label{cor-0}`: `orthCompMod_subspaceW_even`.
-- `\label{M_p_s_1}`, `\label{moduloMnew}`: `vecSubmoduleMp`,
+- Proposition 9 (`first-paper_versao_17_ago.tex:245`): `orthCompMod_subspaceW_odd`.
+- Proposition 10 (`first-paper_versao_17_ago.tex:252`): `orthCompMod_subspaceW_even`.
+- Equations (8), (10), and (14) (`first-paper_versao_17_ago.tex:265,275,335`): `vecSubmoduleMp`,
   `vecSubmoduleMtilde`, `submoduleMp`, `submoduleMtilde`.
 
 ## Formalization Notes
@@ -499,7 +501,7 @@ private lemma orthCompMod_subspaceW_eq_span_pred {p s : ℕ} [Fact p.Prime] (hs_
     · intro c u _ hu
       rw [smul_dotProduct, hu, smul_zero]
 
-/-- Proposition `\label{prop-2}`: when $s$ is odd,
+/-- Proposition 9 (`first-paper_versao_17_ago.tex:245`): when $s$ is odd,
 $W^\perp = \langle \overline{\boldsymbol{\mu}_1}, \dots,
 \overline{\boldsymbol{\mu}_{(s-1)/2}} \rangle_{\mathbb{F}_p}$. -/
 theorem orthCompMod_subspaceW_odd {p s : ℕ} [Fact p.Prime] (hs_pos : 0 < s) (hs_dvd : s ∣ p - 1)
@@ -509,7 +511,7 @@ theorem orthCompMod_subspaceW_odd {p s : ℕ} [Fact p.Prime] (hs_pos : 0 < s) (h
         (muModVec p s α '' {i : Fin s | 1 ≤ (i : ℕ) ∧ (i : ℕ) ≤ (s - 1) / 2}) :=
   orthCompMod_subspaceW_eq_span_pred hs_pos hs_dvd hα
 
-/-- Proposition `\label{cor-0}`: when $s$ is even,
+/-- Proposition 10 (`first-paper_versao_17_ago.tex:252`): when $s$ is even,
 $W^\perp = \langle \overline{\boldsymbol{\mu}_1}, \dots,
 \overline{\boldsymbol{\mu}_{s/2 - 1}} \rangle_{\mathbb{F}_p}$. -/
 theorem orthCompMod_subspaceW_even {p s : ℕ} [Fact p.Prime] (hs_pos : 0 < s) (hs_dvd : s ∣ p - 1)
@@ -667,8 +669,9 @@ private lemma finite_quot_map_linearEquiv {A B : Type*} [AddCommGroup A] [AddCom
   refine ⟨Submodule.Quotient.mk (e.symm y), ?_⟩
   simp [g]
 
-/-- The congruence $\mathbb{Z}$-submodule $\mathcal{M}_p \le \mathcal{O}_K$ defined in for odd
-$s$ and for even $s$. -/
+/-- The congruence $\mathbb{Z}$-submodule $\mathcal{M}_p \le \mathcal{O}_K$ defined in
+Equation (8) (`first-paper_versao_17_ago.tex:265`) for odd $s$ and Equation (10)
+(`first-paper_versao_17_ago.tex:275`) for even $s$. -/
 noncomputable def submoduleMp (K : IntermediateField ℚ L) {ζ : L} (hζ : IsPrimitiveRoot ζ p)
     (u : ℕ) (hu : orderOf (u : ZMod p) = p - 1) (α : ℤ) : Submodule ℤ (𝓞 K) :=
   (vecSubmoduleMp p (Module.finrank ℚ K) α).map (coordIso K hζ u hu).toLinearMap

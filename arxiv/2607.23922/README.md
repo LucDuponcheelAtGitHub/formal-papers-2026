@@ -1,8 +1,10 @@
 # Scalable No-Stockout Charging Scheduling for Battery Swapping Under Time-of-Use Prices
 
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of the mathematical formulations, exact equivalence theorems, column-generation
 pricing equations, rolling-window controller equivalence, and evaluation metrics of Cho, Cho, Lee,
-Sim, and Seo (`arXiv:2607.23922v1`), proved under standard Lean axioms (`propext`,
+Sim, and Seo (`arXiv:2607.23922v2`), proved under standard Lean axioms (`propext`,
 `Classical.choice`, `Quot.sound`).
 
 ## Source & Attribution
@@ -10,7 +12,7 @@ Sim, and Seo (`arXiv:2607.23922v1`), proved under standard Lean axioms (`propext
 - **Title**: *Scalable No-Stockout Charging Scheduling for Battery Swapping Under Time-of-Use Prices*
 - **Author(s)**: Eunbin Cho, Junki Cho, Hakjin Lee, Jaehoon Sim, Junghoon Seo
 - **Copyright**: Copyright © 2026 Eunbin Cho, Junki Cho, Hakjin Lee, Jaehoon Sim, Junghoon Seo (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2607.23922 (`arXiv:2607.23922v1`); arXiv cs.CE (2026)
+- **Source**: https://arxiv.org/abs/2607.23922 (`arXiv:2607.23922v2`); arXiv cs.CE (2026)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` is an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
@@ -18,7 +20,7 @@ Sim, and Seo (`arXiv:2607.23922v1`), proved under standard Lean axioms (`propext
 ## Scope
 
 - **Scope**: Formalizes all compiled mathematical definitions, optimization models, and theoretical
-  results from Sections 3–6 of `arXiv:2607.23922v1`: the discrete-time swapping station model
+  results from Sections 3–6 of `arXiv:2607.23922v2`: the discrete-time swapping station model
   (`sec:system-model`), the full MILP formulation Model F (`prob:compact-milp-paper`), the reduced
   MILP formulation Model R (`fig:reduced-milp-box`), exact feasibility and optimal-value
   equivalence (`prop:equivalence`), the set-partitioning path master problem (`prob:path-master-paper`)

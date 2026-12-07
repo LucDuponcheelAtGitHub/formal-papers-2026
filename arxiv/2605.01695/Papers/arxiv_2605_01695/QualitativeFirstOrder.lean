@@ -18,7 +18,7 @@ module
 Source paper attribution (adapted work):
   Authors: Caiman Moreno-Earle, Seung-Yeon Ryoo, Grace To
   Title: Relaxation dynamics of the Inertial Winfree model
-  Source: arXiv:2605.01695 (v2), https://arxiv.org/abs/2605.01695
+  Source: arXiv:2605.01695 (v1), https://arxiv.org/abs/2605.01695
   Copyright: Copyright © 2026 Caiman Moreno-Earle, Seung-Yeon Ryoo, Grace To (CC BY 4.0)
   License: CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/,
     legalcode: https://creativecommons.org/licenses/by/4.0/legalcode)
@@ -34,7 +34,7 @@ import Mathlib.Analysis.SpecialFunctions.Pow.Deriv
 # Qualitative Zero-Inertia Synchronization
 
 This file formalizes Section 5 and Theorem 1.3 of Moreno-Earle, Ryoo, and To,
-*Relaxation dynamics of the Inertial Winfree model* (`arXiv:2605.01695v2`):
+*Relaxation dynamics of the Inertial Winfree model* (`arXiv:2605.01695v1`):
 
 - `winfreeUnimodal`: the unimodal coupling threshold function $s \mapsto \sin s (1 + \cos s)$ on
   $[0, \pi]$, increasing on $[0, \pi/3]$ and decreasing on $[\pi/3, \pi]$.

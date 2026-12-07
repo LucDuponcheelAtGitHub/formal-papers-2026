@@ -2,8 +2,8 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Rupert L. Frank and Paata Ivanisvili,
-   "The sharp constant in the Chang--Marshall inequality", arXiv:2610.15378 (v1),
-   https://arxiv.org/abs/2610.15378v1. Original paper copyright (c) 2026 Rupert L. Frank and
+   "The sharp constant in the Chang--Marshall inequality", arXiv:2610.15378 (v2),
+   https://arxiv.org/abs/2610.15378v2. Original paper copyright (c) 2026 Rupert L. Frank and
    Paata Ivanisvili, licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/),
    provided without warranties (see Section 5 of
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -22,7 +22,7 @@ import Mathlib.Analysis.SpecialFunctions.Sqrt
 
 Develops the radial dilation differential calculus and small-radius asymptotics on the open unit
 disk `Metric.ball (0 : ℂ) 1` for Rupert L. Frank and Paata Ivanisvili, *The sharp constant in the
-Chang--Marshall inequality* (`arXiv:2610.15378v1`).
+Chang--Marshall inequality* (`arXiv:2610.15378v2`).
 
 ## Main declarations
 
@@ -49,7 +49,7 @@ Chang--Marshall inequality* (`arXiv:2610.15378v1`).
 
 ## Source correspondence
 
-* `main__CM_.tex` (`arXiv:2610.15378v1`):
+* `main__CM_.tex` (`arXiv:2610.15378v2`):
   - Section 3 (`\label{sec:radial}`, lines 247--253): `Complex.radialBoundaryDerivEnergy`,
     `Complex.hasSum_radialBoundaryDerivEnergy`, `Complex.radialBoundaryDerivEnergy_eq_tsum_div`,
     `Complex.hasDerivAt_dirichletIntegral_comp_mul_eq_boundaryEnergy`.

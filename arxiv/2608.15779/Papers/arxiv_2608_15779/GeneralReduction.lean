@@ -38,12 +38,18 @@ and $\ell_2^d$ (`EuclideanSpace`), and sequence spaces $\ell_p(\mathbb{N})$ (`lp
 
 ## Source correspondence
 
-Anchored to `main.tex` (`arXiv:2608.15779v1`): Definition 3.1
-(`\label{def:aspect-ratio}`, lines 518–522) and Theorem 3.2 (`\label{thm:gen-lb}`, lines 526–761).
+Anchored to `main.tex` (`arXiv:2608.15779v1`): Definition 3.1 (lines 518–522) and Theorem 3.2
+(lines 526–761).
 
 ## Formalization Notes
 
-None.
+See `README.md#formalization-notes`:
+1. `[Nontrivial X]` (`|X| ≥ 2`) is explicitly required because `Metric.aspectRatio X`
+   (Definition 3.1, `main.tex:518–522`) requires at least two distinct points (matching `n ≥ 2` at
+   `main.tex:546`).
+2. The graph degree bound is stated as `degree ≤ 3`, matching `reductionGraph X` (which has
+   maximum degree `2` at `|X| = 2` and attains degree `3` for `|X| ≥ 3`).
+3. The parameter hypothesis `0 < δ ≤ 1` strictly generalizes `δ ∈ (0, 1 / 100)` in `main.tex:530`.
 -/
 public section
 open scoped ENNReal
@@ -514,8 +520,10 @@ theorem exists_degree_three_euclidean_local_distortion_lower_bound {Y : Type*} [
       (∀ (h : ReductionVertex X → Y) (D' : ℝ),
         @IsLocalEmbedding _ _ instZ.toPseudoMetricSpace _ (reductionGraph X) D' h → D - δ ≤ D') ∧
       (∀ h : ReductionVertex X → Y, ENNReal.ofReal (D - δ) ≤
-        @localEDistortion _ _ instZ.toPseudoMetricSpace _ (reductionGraph X) h) :=
-  exists_degree_three_lp_local_distortion_lower_bound 2 hι hD hδ₀ hδ₁ hX_lb
+        @localEDistortion _ _ instZ.toPseudoMetricSpace _ (reductionGraph X) h) := by
+  obtain ⟨instZ, ιZ, hιZ, hcard, hcard_le, har, hdeg, hloc, he⟩ :=
+    exists_degree_three_lp_local_distortion_lower_bound 2 hι hD hδ₀ hδ₁ hX_lb
+  exact ⟨instZ, ιZ, hιZ, hcard, hcard_le, har, hdeg, hloc, he⟩
 
 end LpReduction
 

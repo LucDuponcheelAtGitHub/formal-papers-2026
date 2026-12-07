@@ -5,6 +5,7 @@ public import Papers.arxiv_2604_02925.Defs
 import Mathlib.Analysis.InnerProductSpace.Projection.FiniteDimensional
 import Mathlib.Analysis.Normed.Affine.AddTorsorBases
 import Mathlib.MeasureTheory.Measure.Lebesgue.EqHaar
+import Mathlib.MeasureTheory.Measure.Lebesgue.VolumeOfBalls
 
 /-!
 # Main Paper-Wrapping Conjecture, Denting Lemma, and Attainment Equivalences
@@ -16,24 +17,38 @@ implications between them (`wrapping.tex`, Sections 2 and 5):
 1. Conjecture and attainment predicates (`Papers.arxiv_2604_02925.MainConjectureFor`,
    `Papers.arxiv_2604_02925.MainConjectureExistentialFor`,
    `Papers.arxiv_2604_02925.MainConjecture`, `Papers.arxiv_2604_02925.ConstrainedMainConjecture`,
-   `Papers.arxiv_2604_02925.SupremumAttainedFor`, `Papers.arxiv_2604_02925.AttainmentConjecture`).
+   `Papers.arxiv_2604_02925.SupremumAttainedFor`, `Papers.arxiv_2604_02925.AttainmentConjecture`),
+   together with Karasev's boundary-glued counterparts
+   (`Papers.arxiv_2604_02925.BoundaryGluedMainConjectureFor`,
+   `Papers.arxiv_2604_02925.BoundaryGluedMainConjectureExistentialFor`,
+   `Papers.arxiv_2604_02925.BoundaryGluedMainConjecture`,
+   `Papers.arxiv_2604_02925.BoundaryGluedConstrainedMainConjecture`,
+   `Papers.arxiv_2604_02925.BoundaryGluedSupremumAttainedFor`,
+   `Papers.arxiv_2604_02925.BoundaryGluedAttainmentConjecture`).
 2. A denting lemma (`Papers.arxiv_2604_02925.exists_nonConvex_dimple_of_convex`) showing that any
    convex compact connected solid in $\mathbb{R}^3$ with nonempty interior (or positive volume,
    via `Papers.arxiv_2604_02925.IsSolid.interior_nonempty_of_convex_volume_pos`) admits a non-convex
    compact connected subsolid of arbitrarily close volume obtained by scooping out a small open
    spherical cap near an extremal boundary point.
 3. Equivalence of the supremum-non-attainment and strict-volume-improvement formulations for every
-   planar sheet (`Papers.arxiv_2604_02925.mainConjectureFor_iff_existential`), together with the
+   planar sheet (`Papers.arxiv_2604_02925.mainConjectureFor_iff_existential`,
+   `Papers.arxiv_2604_02925.boundaryGluedMainConjectureFor_iff_existential`), together with the
    non-attainment implications (`Papers.arxiv_2604_02925.mainConjectureFor_of_not_supremumAttained`,
-   `Papers.arxiv_2604_02925.mainConjectureExistentialFor_of_not_supremumAttained`) and global
-   consequences.
+   `Papers.arxiv_2604_02925.mainConjectureExistentialFor_of_not_supremumAttained`, and their
+   boundary-glued counterparts) and global consequences.
 
 ## Main declarations
 
 - `Papers.arxiv_2604_02925.MainConjectureFor`,
   `Papers.arxiv_2604_02925.MainConjectureExistentialFor`,
   `Papers.arxiv_2604_02925.MainConjecture`, `Papers.arxiv_2604_02925.ConstrainedMainConjecture`,
-  `Papers.arxiv_2604_02925.SupremumAttainedFor`, `Papers.arxiv_2604_02925.AttainmentConjecture`.
+  `Papers.arxiv_2604_02925.SupremumAttainedFor`, `Papers.arxiv_2604_02925.AttainmentConjecture`,
+  `Papers.arxiv_2604_02925.BoundaryGluedMainConjectureFor`,
+  `Papers.arxiv_2604_02925.BoundaryGluedMainConjectureExistentialFor`,
+  `Papers.arxiv_2604_02925.BoundaryGluedMainConjecture`,
+  `Papers.arxiv_2604_02925.BoundaryGluedConstrainedMainConjecture`,
+  `Papers.arxiv_2604_02925.BoundaryGluedSupremumAttainedFor`,
+  `Papers.arxiv_2604_02925.BoundaryGluedAttainmentConjecture`.
 - `Papers.arxiv_2604_02925.IsSolid.interior_nonempty_of_convex_volume_pos`,
   `Papers.arxiv_2604_02925.exists_nonConvex_dimple_of_convex`.
 - `Papers.arxiv_2604_02925.mainConjectureFor_iff_lt_maxWrappableVolume`,
@@ -41,7 +56,13 @@ implications between them (`wrapping.tex`, Sections 2 and 5):
   `Papers.arxiv_2604_02925.mainConjectureFor_of_not_supremumAttained`,
   `Papers.arxiv_2604_02925.mainConjectureExistentialFor_of_not_supremumAttained`,
   `Papers.arxiv_2604_02925.mainConjecture_implies_constrained`,
-  `Papers.arxiv_2604_02925.mainConjectureExistential_of_mainConjecture`.
+  `Papers.arxiv_2604_02925.mainConjectureExistential_of_mainConjecture`,
+  `Papers.arxiv_2604_02925.boundaryGluedMainConjectureFor_iff_lt_maxVolume`,
+  `Papers.arxiv_2604_02925.boundaryGluedMainConjectureFor_iff_existential`,
+  `Papers.arxiv_2604_02925.boundaryGluedMainConjectureFor_of_not_supremumAttained`,
+  `Papers.arxiv_2604_02925.boundaryGluedMainConjectureExistentialFor_of_not_supremumAttained`,
+  `Papers.arxiv_2604_02925.boundaryGluedMainConjecture_implies_constrained`,
+  `Papers.arxiv_2604_02925.boundaryGluedMainConjectureExistential_of_mainConjecture`.
 
 ## Source correspondence
 
@@ -50,7 +71,7 @@ implications between them (`wrapping.tex`, Sections 2 and 5):
   - Section 5, item 3 (`lines 130–135`): supremum attainment vs. non-convex optimality.
 -/
 
-@[expose] public section
+public section
 
 open Filter MeasureTheory Metric Set Topology
 open scoped Convex ENNReal RealInnerProductSpace
@@ -142,6 +163,106 @@ def AttainmentConjecture : Prop :=
 theorem attainmentConjecture_def :
     AttainmentConjecture ↔
       ∀ D : Set (EuclideanSpace ℝ (Fin 2)), IsSheet D → SupremumAttainedFor D :=
+  Iff.rfl
+
+/-- No convex compact connected solid boundary-glued wrapped by $D$ achieves
+`maxBoundaryGluedWrappableVolume D`. -/
+def BoundaryGluedMainConjectureFor (D : Set (EuclideanSpace ℝ (Fin 2))) : Prop :=
+  ¬ ∃ B : Set (EuclideanSpace ℝ (Fin 3)),
+    IsSolid B ∧ Convex ℝ B ∧ BoundaryGluedWraps D B ∧
+      volume.real B = maxBoundaryGluedWrappableVolume D
+
+/-- Definitional unfolding of `Papers.arxiv_2604_02925.BoundaryGluedMainConjectureFor`. -/
+theorem boundaryGluedMainConjectureFor_def (D : Set (EuclideanSpace ℝ (Fin 2))) :
+    BoundaryGluedMainConjectureFor D ↔
+      ¬ ∃ B : Set (EuclideanSpace ℝ (Fin 3)),
+        IsSolid B ∧ Convex ℝ B ∧ BoundaryGluedWraps D B ∧
+          volume.real B = maxBoundaryGluedWrappableVolume D :=
+  Iff.rfl
+
+/-- For a valid sheet $D$, `BoundaryGluedMainConjectureFor D` holds if and only if every
+boundary-glued wrappable convex solid has volume strictly below
+`maxBoundaryGluedWrappableVolume D`. -/
+theorem boundaryGluedMainConjectureFor_iff_lt_maxVolume
+    {D : Set (EuclideanSpace ℝ (Fin 2))} (hD : IsSheet D) :
+    BoundaryGluedMainConjectureFor D ↔ ∀ B : Set (EuclideanSpace ℝ (Fin 3)),
+      IsSolid B → Convex ℝ B → BoundaryGluedWraps D B →
+        volume.real B < maxBoundaryGluedWrappableVolume D := by
+  rw [boundaryGluedMainConjectureFor_def]
+  constructor
+  · intro h B hB hconv hw
+    refine lt_of_le_of_ne (BoundaryGluedWraps.volume_real_le_maxVolume hD hB hw) ?_
+    intro heq
+    exact h ⟨B, hB, hconv, hw, heq⟩
+  · rintro h ⟨B, hB, hconv, hw, heq⟩
+    exact (h B hB hconv hw).ne heq
+
+/-- Existential formulation of Karasev's boundary-glued conjecture for a sheet $D$: every
+boundary-glued wrappable convex solid can be strictly improved in volume by a boundary-glued
+wrappable non-convex solid. -/
+def BoundaryGluedMainConjectureExistentialFor (D : Set (EuclideanSpace ℝ (Fin 2))) : Prop :=
+  ∀ B : Set (EuclideanSpace ℝ (Fin 3)),
+    IsSolid B → Convex ℝ B → BoundaryGluedWraps D B →
+      ∃ B' : Set (EuclideanSpace ℝ (Fin 3)),
+        IsSolid B' ∧ ¬ Convex ℝ B' ∧ BoundaryGluedWraps D B' ∧ volume.real B < volume.real B'
+
+/-- Definitional unfolding of
+`Papers.arxiv_2604_02925.BoundaryGluedMainConjectureExistentialFor`. -/
+theorem boundaryGluedMainConjectureExistentialFor_def (D : Set (EuclideanSpace ℝ (Fin 2))) :
+    BoundaryGluedMainConjectureExistentialFor D ↔
+      ∀ B : Set (EuclideanSpace ℝ (Fin 3)),
+        IsSolid B → Convex ℝ B → BoundaryGluedWraps D B →
+          ∃ B' : Set (EuclideanSpace ℝ (Fin 3)),
+            IsSolid B' ∧ ¬ Convex ℝ B' ∧ BoundaryGluedWraps D B' ∧ volume.real B < volume.real B' :=
+  Iff.rfl
+
+/-- Karasev's boundary-glued main wrapping conjecture (`wrapping.tex`, Section 1, lines 46–49 and
+Section 2, Claim 1): for every planar sheet $D$, no convex solid attains
+`maxBoundaryGluedWrappableVolume D`. -/
+def BoundaryGluedMainConjecture : Prop :=
+  ∀ D : Set (EuclideanSpace ℝ (Fin 2)), IsSheet D → BoundaryGluedMainConjectureFor D
+
+/-- Definitional unfolding of `Papers.arxiv_2604_02925.BoundaryGluedMainConjecture`. -/
+theorem boundaryGluedMainConjecture_def :
+    BoundaryGluedMainConjecture ↔
+      ∀ D : Set (EuclideanSpace ℝ (Fin 2)), IsSheet D → BoundaryGluedMainConjectureFor D :=
+  Iff.rfl
+
+/-- The convex-sheet specialization of the boundary-glued main wrapping conjecture. -/
+def BoundaryGluedConstrainedMainConjecture : Prop :=
+  ∀ D : Set (EuclideanSpace ℝ (Fin 2)),
+    IsSheet D → Convex ℝ D → BoundaryGluedMainConjectureFor D
+
+/-- Definitional unfolding of
+`Papers.arxiv_2604_02925.BoundaryGluedConstrainedMainConjecture`. -/
+theorem boundaryGluedConstrainedMainConjecture_def :
+    BoundaryGluedConstrainedMainConjecture ↔
+      ∀ D : Set (EuclideanSpace ℝ (Fin 2)),
+        IsSheet D → Convex ℝ D → BoundaryGluedMainConjectureFor D :=
+  Iff.rfl
+
+/-- The supremum `maxBoundaryGluedWrappableVolume D` is attained by some boundary-glued wrappable
+compact connected solid. -/
+def BoundaryGluedSupremumAttainedFor (D : Set (EuclideanSpace ℝ (Fin 2))) : Prop :=
+  ∃ B : Set (EuclideanSpace ℝ (Fin 3)),
+    IsSolid B ∧ BoundaryGluedWraps D B ∧ volume.real B = maxBoundaryGluedWrappableVolume D
+
+/-- Definitional unfolding of `Papers.arxiv_2604_02925.BoundaryGluedSupremumAttainedFor`. -/
+theorem boundaryGluedSupremumAttainedFor_def (D : Set (EuclideanSpace ℝ (Fin 2))) :
+    BoundaryGluedSupremumAttainedFor D ↔
+      ∃ B : Set (EuclideanSpace ℝ (Fin 3)),
+        IsSolid B ∧ BoundaryGluedWraps D B ∧ volume.real B = maxBoundaryGluedWrappableVolume D :=
+  Iff.rfl
+
+/-- The boundary-glued attainment question: every planar sheet admits a maximum-volume
+boundary-glued wrappable solid. -/
+def BoundaryGluedAttainmentConjecture : Prop :=
+  ∀ D : Set (EuclideanSpace ℝ (Fin 2)), IsSheet D → BoundaryGluedSupremumAttainedFor D
+
+/-- Definitional unfolding of `Papers.arxiv_2604_02925.BoundaryGluedAttainmentConjecture`. -/
+theorem boundaryGluedAttainmentConjecture_def :
+    BoundaryGluedAttainmentConjecture ↔
+      ∀ D : Set (EuclideanSpace ℝ (Fin 2)), IsSheet D → BoundaryGluedSupremumAttainedFor D :=
   Iff.rfl
 
 /-! ### 2. Denting Lemma for Convex Solids -/
@@ -573,5 +694,79 @@ theorem mainConjectureExistential_of_mainConjecture (h : MainConjecture) :
   rw [mainConjecture_def] at h
   intro D hD
   exact (mainConjectureFor_iff_existential hD).mp (h D hD)
+
+/-- For every valid planar sheet $D$, the supremum-non-attainment form of Karasev's boundary-glued
+main conjecture is equivalent to the strict-improvement existential form. -/
+theorem boundaryGluedMainConjectureFor_iff_existential
+    {D : Set (EuclideanSpace ℝ (Fin 2))} (hD : IsSheet D) :
+    BoundaryGluedMainConjectureFor D ↔ BoundaryGluedMainConjectureExistentialFor D := by
+  constructor
+  · intro hMain
+    rw [boundaryGluedMainConjectureExistentialFor_def]
+    intro B hB hconv hw
+    have hlt : volume.real B < maxBoundaryGluedWrappableVolume D :=
+      (boundaryGluedMainConjectureFor_iff_lt_maxVolume hD).mp hMain B hB hconv hw
+    rw [maxBoundaryGluedWrappableVolume_def] at hlt
+    obtain ⟨v, ⟨B₁, hB₁, hw₁, rfl⟩, hv⟩ :=
+      exists_lt_of_lt_csSup (BoundaryGluedWraps.nonempty_volumeSet hD) hlt
+    by_cases hconv₁ : Convex ℝ B₁
+    · have hpos₁ : 0 < volume.real B₁ := lt_of_le_of_lt measureReal_nonneg hv
+      have hint₁ : (interior B₁).Nonempty :=
+        hB₁.interior_nonempty_of_convex_volume_pos hconv₁ hpos₁
+      have hε : 0 < volume.real B₁ - volume.real B := sub_pos.mpr hv
+      obtain ⟨B', hsub, hB', hnc', _, hvol'⟩ :=
+        exists_nonConvex_dimple_of_convex hB₁ hconv₁ hint₁ hε
+      obtain ⟨f, hwf⟩ := (boundaryGluedWraps_def D B₁).mp hw₁
+      have hw' : BoundaryGluedWraps D B' :=
+        (boundaryGluedWraps_def D B').mpr
+          ⟨f, hwf.of_subset_closed hB₁.isCompact hB'.isClosed hsub⟩
+      exact ⟨B', hB', hnc', hw', by linarith⟩
+    · exact ⟨B₁, hB₁, hconv₁, hw₁, hv⟩
+  · intro hEx
+    rw [boundaryGluedMainConjectureFor_def]
+    rintro ⟨B, hB, hconv, hw, heq⟩
+    obtain ⟨B', hB', _, hw', hlt⟩ := hEx B hB hconv hw
+    have hle : volume.real B' ≤ maxBoundaryGluedWrappableVolume D :=
+      BoundaryGluedWraps.volume_real_le_maxVolume hD hB' hw'
+    linarith
+
+/-- If the supremum `maxBoundaryGluedWrappableVolume D` is not attained for a sheet $D$, then no
+convex solid can attain it (`BoundaryGluedMainConjectureFor D`). -/
+theorem boundaryGluedMainConjectureFor_of_not_supremumAttained
+    {D : Set (EuclideanSpace ℝ (Fin 2))} (hD : IsSheet D)
+    (hnot : ¬ BoundaryGluedSupremumAttainedFor D) : BoundaryGluedMainConjectureFor D := by
+  rw [boundaryGluedMainConjectureFor_iff_lt_maxVolume hD]
+  intro B hB hconv hw
+  refine lt_of_le_of_ne (BoundaryGluedWraps.volume_real_le_maxVolume hD hB hw) ?_
+  intro heq
+  exact hnot ((boundaryGluedSupremumAttainedFor_def D).mpr ⟨B, hB, hw, heq⟩)
+
+/-- If the supremum `maxBoundaryGluedWrappableVolume D` is not attained for a sheet $D$, then every
+boundary-glued wrappable convex solid is strictly surpassed in volume by a boundary-glued wrappable
+non-convex solid. -/
+theorem boundaryGluedMainConjectureExistentialFor_of_not_supremumAttained
+    {D : Set (EuclideanSpace ℝ (Fin 2))} (hD : IsSheet D)
+    (hnot : ¬ BoundaryGluedSupremumAttainedFor D) :
+    BoundaryGluedMainConjectureExistentialFor D :=
+  (boundaryGluedMainConjectureFor_iff_existential hD).mp
+    (boundaryGluedMainConjectureFor_of_not_supremumAttained hD hnot)
+
+/-- The general boundary-glued main conjecture implies its convex-sheet specialization. -/
+theorem boundaryGluedMainConjecture_implies_constrained (h : BoundaryGluedMainConjecture) :
+    BoundaryGluedConstrainedMainConjecture := by
+  rw [boundaryGluedConstrainedMainConjecture_def]
+  rw [boundaryGluedMainConjecture_def] at h
+  intro D hD _
+  exact h D hD
+
+/-- The general boundary-glued main conjecture implies the existential strict-improvement property
+for every planar sheet. -/
+theorem boundaryGluedMainConjectureExistential_of_mainConjecture
+    (h : BoundaryGluedMainConjecture) :
+    ∀ D : Set (EuclideanSpace ℝ (Fin 2)),
+      IsSheet D → BoundaryGluedMainConjectureExistentialFor D := by
+  rw [boundaryGluedMainConjecture_def] at h
+  intro D hD
+  exact (boundaryGluedMainConjectureFor_iff_existential hD).mp (h D hD)
 
 end Papers.arxiv_2604_02925

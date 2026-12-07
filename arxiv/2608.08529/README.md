@@ -1,5 +1,7 @@
 # Maximum Spanning Trees of Random Geometric Graphs With Independent Edge Weights (`arXiv:2608.08529v1`)
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 This folder contains a formalization in Lean 4 of Ghurumuruhan Ganesan, *Maximum Spanning Trees of Random Geometric Graphs With Independent Edge Weights* (`arXiv:2608.08529v1`, `max_wt_mst15.tex`), compiled entirely inside `namespace Papers.arxiv_2608_08529`.
 
 All definitions, theorems, illustrative asymptotic examples, the deterministic-location variance remark, and the five formal counterexamples in `Errata.lean` are verified with zero `sorry`s strictly under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`), with zero custom axioms and zero external megatheorem or conjecture axioms. All source discrepancies identified during formalization (the `max` vs. `sSup` quantile definition, the Erdős–Rényi lower summation index `l = 1`, the closed-ray bound at atoms, the exponential `IsTailRegular` constant `C = (A₁ / A₂) ^ (s / α)`, and the quantifier order in Theorem 1(b)) are amended in the main theorems and documented with formal counterexamples in [Formalization Notes](#formalization-notes) and [`Errata.lean`](Papers/arxiv_2608_08529/Errata.lean).

@@ -67,9 +67,8 @@ axioms.
 
 ## Source correspondence
 
-- `main.tex`, Section 3.1.1 (`\label{sec3-1:SPH_approximations}`,
-  lines 422–438):
-  - Continuous kernel integral (`\label{eq:kernel_int}`, lines 424–429) and cubic B-spline kernel
+- `main.tex`, Section 3.1.1 (lines 422–438):
+  - Continuous kernel integral (Eq. (14), lines 424–429) and cubic B-spline kernel
     with two- and three-dimensional unity normalizations (lines 430–438).
 
 ## Formalization Notes

@@ -11,8 +11,7 @@ module
 -/
 
 public import Papers.arxiv_2607_04361.TargetCharacteristics
-import all Papers.arxiv_2607_04361.TargetCharacteristics
-import all Papers.arxiv_2607_04361.BacksteppingKernels
+import Papers.arxiv_2607_04361.BacksteppingKernels
 import Papers.arxiv_2607_04361.L2Operators
 import Mathlib.Analysis.SpecificLimits.Normed
 import Mathlib.MeasureTheory.Constructions.Pi

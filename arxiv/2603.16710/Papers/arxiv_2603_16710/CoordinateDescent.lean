@@ -36,8 +36,14 @@ Networks: Global Optimization of Continuous Approximation Models via Geometric P
   - `TransitNetwork.cdCandHeadwayEW_isMinOn`, `TransitNetwork.cdFeasibleHeadwayEW_isMinOn`,
     `TransitNetwork.cdCandHeadwayNS_isMinOn`, `TransitNetwork.cdFeasibleHeadwayNS_isMinOn`,
     `TransitNetwork.cdCandDensityEW_isMinOn`, `TransitNetwork.cdCandDensityNS_isMinOn`.
-  - `TransitNetwork.cdSweep`, `TransitNetwork.cdSweep_isPos`,
-    `TransitNetwork.discreteHetTotalCost_cdSweep_le`, `TransitNetwork.cdProjectHeadways`,
+  - `TransitNetwork.cdStepCandHEW`, `TransitNetwork.cdStepCandHNS`,
+    `TransitNetwork.cdCandHeadways`, `TransitNetwork.cdClampHeadways`,
+    `TransitNetwork.cdSweep`, `TransitNetwork.cdSweep_isPos`,
+    `TransitNetwork.cdSweep_satisfiesCapacity`,
+    `TransitNetwork.discreteHetTotalCost_cdSweep_le`,
+    `TransitNetwork.discreteHetTotalCost_cdUnconstrainedSweep_le`,
+    `TransitNetwork.cdSweep_cost_increase_of_binding_capacity`,
+    `TransitNetwork.cdProjectHeadways`,
     `TransitNetwork.cdProjectHeadways_isPos`, `TransitNetwork.cdProjectHeadways_satisfiesCapacity`,
     `TransitNetwork.discreteHetTotalCost_cdProjectHeadways_le`.
 - **Appendix C formula discrepancies and counterexamples**:
@@ -49,34 +55,47 @@ Networks: Global Optimization of Continuous Approximation Models via Geometric P
 
 - `IEEE-conference-template-062824.tex`:
   - Appendix C:
-    - `\label{Eq_coordinate_descent_hetnet_h}`: `cdCandHeadwayEW`, `cdCandHeadwayNS`,
-      `cdCandHeadwayEW_isMinOn`, `cdCandHeadwayNS_isMinOn`, `printedCdHeadwayEW`.
-    - `\label{Eq_coordinate_descent_hetnet_delta}`: `cdCandDensityEW`, `cdCandDensityNS`,
-      `cdCandDensityEW_isMinOn`, `cdCandDensityNS_isMinOn`, `printedCdDensityEW`.
-    - `\label{Eq_coordinate_descent_hetnet_h_update}` and Step 5 sweep: `cdFeasibleHeadwayEW`,
-      `cdFeasibleHeadwayNS`, `cdFeasibleHeadwayEW_isMinOn`, `cdFeasibleHeadwayNS_isMinOn`,
-      `cdSweep`, `cdSweep_isPos`, `discreteHetTotalCost_cdSweep_le`, `cdProjectHeadways`,
-      `cdProjectHeadways_satisfiesCapacity`.
+    - Eq. (21) (`IEEE-conference-template-062824.tex:580-593`): `cdCandHeadwayEW`,
+      `cdCandHeadwayNS`, `cdCandHeadwayEW_isMinOn`, `cdCandHeadwayNS_isMinOn`,
+      `printedCdHeadwayEW`.
+    - Eq. (22) (`IEEE-conference-template-062824.tex:597-612`): `cdCandDensityEW`,
+      `cdCandDensityNS`, `cdCandDensityEW_isMinOn`, `cdCandDensityNS_isMinOn`,
+      `printedCdDensityEW`.
+    - Eq. (23) and Steps 2-4 sweep (`IEEE-conference-template-062824.tex:576-621`):
+      `cdFeasibleHeadwayEW`, `cdFeasibleHeadwayNS`, `cdFeasibleHeadwayEW_isMinOn`,
+      `cdFeasibleHeadwayNS_isMinOn`, `cdCandHeadways`, `cdClampHeadways`, `cdSweep`,
+      `cdSweep_isPos`, `cdSweep_satisfiesCapacity`, `discreteHetTotalCost_cdSweep_le`,
+      `cdProjectHeadways`, `cdProjectHeadways_satisfiesCapacity`.
 
 ## Formalization Notes
 
-Three typographical discrepancies occur in Appendix C of `arXiv:2603.16710v1`:
-1. In `\label{Eq_coordinate_descent_hetnet_h}`, the numerator prints `2 \delta_{EW}^{(m-1)}` instead
-   of `4 \delta_{EW}^{(m-1)}` (omitting the factor of `2` from summing over both `{E, W}`
-   directions), and the denominator prints the `{E, W}`-only alighting+boarding sum
-   `\Delta \sum_n (\lambda_{bo}^{EW} + \lambda_{al}^{EW})` rather than the 4-direction
-   transferring+boarding sum `\Delta \sum_{n, i \in I} (\lambda_{bo}^i + \lambda_{tr}^i)` from
-   `\label{Eq_Z_P_T_w}`.
-2. In `\label{Eq_coordinate_descent_hetnet_delta}`, the numerator prints `\omega_w` instead of the
-   perceived walking factor `\beta_w`, retains an uncancelled factor
-   `2 \Delta` relative to the denominator (`\Delta / (4 v_w)` instead of `1 / (8 v_w)`), and
-   prints `\pi_s / \mu` instead of `2 \pi_s / \mu` on the stop-cost term (omitting the factor of
-   `2` from summing over all four operational directions `{E, W, N, S}`). See
-   `paperBenchmark_printedCdHeadwayEW_suboptimal` and
+Three formalization notes apply to the Appendix C update formulas and sweep procedure of
+`arXiv:2603.16710v1`:
+1. In Eq. (21) (`IEEE-conference-template-062824.tex:580-593`), the numerator prints
+   `2 \delta_{EW}^{(m-1)}` instead of `4 \delta_{EW}^{(m-1)}` (omitting the factor of `2` from
+   summing over both `{E, W}` directions), and the denominator prints the `{E, W}`-only
+   alighting+boarding sum `\Delta \sum_n (\lambda_{bo}^{EW} + \lambda_{al}^{EW})` rather than
+   the `{E, W}` transferring+boarding sum `\Delta \sum_n (\lambda_{bo}^{EW} + \lambda_{tr}^{EW})`
+   from Eq. (4c).
+2. In Eq. (22) (`IEEE-conference-template-062824.tex:597-612`), the numerator prints `\omega_w`
+   instead of the perceived walking factor `\beta_w`, and relative to the `4 v_w [...]`
+   denominator of the exact first-order condition (after cancelling `\Delta`), the bracket omits
+   the bidirectional factor `2` on the agency-cost terms (`\pi_l |R| / \mu`,
+   `(1 / \tilde{h}_{EW}) (...)`, and `(\tau \pi_h / \mu) \Delta \sum_n q_{NS}`) and the
+   4-direction factor `4` on the stop-cost term `(\pi_s / \mu) \Delta \sum_n \delta_{NS}`, while
+   retaining factor `1` on the perpendicular ride-dwell flux term
+   `\tau \Delta \sum_n \lambda_{fl}^{NS}`. See `paperBenchmark_printedCdHeadwayEW_suboptimal` and
    `paperBenchmark_printedCdDensityEW_suboptimal`.
+3. In Steps 2-4 (`IEEE-conference-template-062824.tex:576-621`), `cdSweep` executes Step 2
+   unconstrained headways (`cdCandHeadways`), Step 3 line densities (`cdStepDeltaEW` then
+   `cdStepDeltaNS`), and Step 4 capacity clamping (`cdClampHeadways`). This unconditionally
+   preserves positivity (`cdSweep_isPos`) and capacity feasibility (`cdSweep_satisfiesCapacity`),
+   and monotonically reduces total cost when Step 4 clamping is inactive
+   (`discreteHetTotalCost_cdSweep_le`), though active capacity clamping can slightly raise cost
+   relative to a binding capacity-feasible policy (`cdSweep_cost_increase_of_binding_capacity`).
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2603_16710
 
@@ -163,8 +182,8 @@ end RecipLinear
 section Updates
 
 /-- Numerator inside the radical of the exact east/west headway block minimizer
-(`\label{Eq_coordinate_descent_hetnet_h}` corrected for the factor of `2` over `{E, W}`). -/
-noncomputable def cdHeadwayNumerEW {N : ℕ} (p : TransitParams) (g : DiscreteHetGrid N)
+(Eq. (21) corrected for the factor of `2` over `{E, W}`). -/
+@[expose] noncomputable def cdHeadwayNumerEW {N : ℕ} (p : TransitParams) (g : DiscreteHetGrid N)
     (pol : DiscreteHetPolicy N) (n' : Fin N) : ℝ :=
   4 * pol.deltaEW n' *
     (p.unitVehDistCost * ((N : ℝ) * g.cellWidth) / p.vot +
@@ -174,17 +193,17 @@ noncomputable def cdHeadwayNumerEW {N : ℕ} (p : TransitParams) (g : DiscreteHe
 /-- Denominator inside the radical of the exact east/west headway block minimizer
 (`g.boTrEW n' / g.cellWidth`, corresponding to
 `\Delta \sum_n (\lambda_{bo}^{EW} + \lambda_{tr}^{EW})`). -/
-noncomputable def cdHeadwayDenomEW {N : ℕ} (g : DiscreteHetGrid N) (n' : Fin N) : ℝ :=
+@[expose] noncomputable def cdHeadwayDenomEW {N : ℕ} (g : DiscreteHetGrid N) (n' : Fin N) : ℝ :=
   g.boTrEW n' / g.cellWidth
 
 /-- Unconstrained candidate east/west headway `\tilde{h}_{EW}(n')` minimizing `discreteHetTotalCost`
 with respect to `h_{EW}(n') > 0`. -/
-noncomputable def cdCandHeadwayEW {N : ℕ} (p : TransitParams) (g : DiscreteHetGrid N)
+@[expose] noncomputable def cdCandHeadwayEW {N : ℕ} (p : TransitParams) (g : DiscreteHetGrid N)
     (pol : DiscreteHetPolicy N) (n' : Fin N) : ℝ :=
   Real.sqrt (cdHeadwayNumerEW p g pol n' / cdHeadwayDenomEW g n')
 
 /-- Numerator inside the radical of the exact north/south headway block minimizer. -/
-noncomputable def cdHeadwayNumerNS {N : ℕ} (p : TransitParams) (g : DiscreteHetGrid N)
+@[expose] noncomputable def cdHeadwayNumerNS {N : ℕ} (p : TransitParams) (g : DiscreteHetGrid N)
     (pol : DiscreteHetPolicy N) (n : Fin N) : ℝ :=
   4 * pol.deltaNS n *
     (p.unitVehDistCost * ((N : ℝ) * g.cellWidth) / p.vot +
@@ -192,24 +211,24 @@ noncomputable def cdHeadwayNumerNS {N : ℕ} (p : TransitParams) (g : DiscreteHe
      p.unitVehTimeCost * p.stopDelay / p.vot * g.cellWidth * ∑ n' : Fin N, pol.deltaEW n')
 
 /-- Denominator inside the radical of the exact north/south headway block minimizer. -/
-noncomputable def cdHeadwayDenomNS {N : ℕ} (g : DiscreteHetGrid N) (n : Fin N) : ℝ :=
+@[expose] noncomputable def cdHeadwayDenomNS {N : ℕ} (g : DiscreteHetGrid N) (n : Fin N) : ℝ :=
   g.boTrNS n / g.cellWidth
 
 /-- Unconstrained candidate north/south headway `\tilde{h}_{NS}(n)` minimizing
 `discreteHetTotalCost` with respect to `h_{NS}(n) > 0`. -/
-noncomputable def cdCandHeadwayNS {N : ℕ} (p : TransitParams) (g : DiscreteHetGrid N)
+@[expose] noncomputable def cdCandHeadwayNS {N : ℕ} (p : TransitParams) (g : DiscreteHetGrid N)
     (pol : DiscreteHetPolicy N) (n : Fin N) : ℝ :=
   Real.sqrt (cdHeadwayNumerNS p g pol n / cdHeadwayDenomNS g n)
 
 /-- Numerator `A_{\delta,EW}(n') = \beta_w \text{boAlEW}(n') / (4 v_w)` of the `1 / \delta_{EW}(n')`
 term in `discreteHetTotalCost`. -/
-noncomputable def cdDensityNumerEW {N : ℕ} (p : TransitParams) (g : DiscreteHetGrid N)
+@[expose] noncomputable def cdDensityNumerEW {N : ℕ} (p : TransitParams) (g : DiscreteHetGrid N)
     (n' : Fin N) : ℝ :=
   p.walkFactor * g.boAlEW n' / (4 * p.walkSpeed)
 
 /-- Denominator `B_{\delta,EW}(n')` of the linear `\delta_{EW}(n')` term in
 `discreteHetTotalCost`. -/
-noncomputable def cdDensityDenomEW {N : ℕ} (p : TransitParams) (g : DiscreteHetGrid N)
+@[expose] noncomputable def cdDensityDenomEW {N : ℕ} (p : TransitParams) (g : DiscreteHetGrid N)
     (pol : DiscreteHetPolicy N) (n' : Fin N) : ℝ :=
   2 * g.cellWidth *
     (p.unitLineCost * ((N : ℝ) * g.cellWidth) / p.vot +
@@ -223,18 +242,18 @@ noncomputable def cdDensityDenomEW {N : ℕ} (p : TransitParams) (g : DiscreteHe
 
 /-- Exact east/west line density update `\delta_{EW}(n')` minimizing `discreteHetTotalCost`
 with respect to `\delta_{EW}(n') > 0`. -/
-noncomputable def cdCandDensityEW {N : ℕ} (p : TransitParams) (g : DiscreteHetGrid N)
+@[expose] noncomputable def cdCandDensityEW {N : ℕ} (p : TransitParams) (g : DiscreteHetGrid N)
     (pol : DiscreteHetPolicy N) (n' : Fin N) : ℝ :=
   Real.sqrt (cdDensityNumerEW p g n' / cdDensityDenomEW p g pol n')
 
 /-- Numerator `A_{\delta,NS}(n) = \beta_w \text{boAlNS}(n) / (4 v_w)` of the `1 / \delta_{NS}(n)`
 term in `discreteHetTotalCost`. -/
-noncomputable def cdDensityNumerNS {N : ℕ} (p : TransitParams) (g : DiscreteHetGrid N)
+@[expose] noncomputable def cdDensityNumerNS {N : ℕ} (p : TransitParams) (g : DiscreteHetGrid N)
     (n : Fin N) : ℝ :=
   p.walkFactor * g.boAlNS n / (4 * p.walkSpeed)
 
 /-- Denominator `B_{\delta,NS}(n)` of the linear `\delta_{NS}(n)` term in `discreteHetTotalCost`. -/
-noncomputable def cdDensityDenomNS {N : ℕ} (p : TransitParams) (g : DiscreteHetGrid N)
+@[expose] noncomputable def cdDensityDenomNS {N : ℕ} (p : TransitParams) (g : DiscreteHetGrid N)
     (pol : DiscreteHetPolicy N) (n : Fin N) : ℝ :=
   2 * g.cellWidth *
     (p.unitLineCost * ((N : ℝ) * g.cellWidth) / p.vot +
@@ -248,14 +267,14 @@ noncomputable def cdDensityDenomNS {N : ℕ} (p : TransitParams) (g : DiscreteHe
 
 /-- Exact north/south line density update `\delta_{NS}(n)` minimizing `discreteHetTotalCost`
 with respect to `\delta_{NS}(n) > 0`. -/
-noncomputable def cdCandDensityNS {N : ℕ} (p : TransitParams) (g : DiscreteHetGrid N)
+@[expose] noncomputable def cdCandDensityNS {N : ℕ} (p : TransitParams) (g : DiscreteHetGrid N)
     (pol : DiscreteHetPolicy N) (n : Fin N) : ℝ :=
   Real.sqrt (cdDensityNumerNS p g n / cdDensityDenomNS p g pol n)
 
 /-- Capacity-projected feasible east/west headway update:
 `\min\{\tilde{h}_{EW}(n'), C \delta_{EW}(n') / \lambda_{fl}^{EW}(n')\}` when
 `\lambda_{fl}^{EW}(n') > 0`, and `\tilde{h}_{EW}(n')` when `\lambda_{fl}^{EW}(n') \le 0`. -/
-noncomputable def cdFeasibleHeadwayEW {N : ℕ} (p : TransitParams) (g : DiscreteHetGrid N)
+@[expose] noncomputable def cdFeasibleHeadwayEW {N : ℕ} (p : TransitParams) (g : DiscreteHetGrid N)
     (pol : DiscreteHetPolicy N) (n' : Fin N) : ℝ :=
   if 0 < g.peakFlEW n' then
     min (cdCandHeadwayEW p g pol n') (p.vehCapacity * pol.deltaEW n' / g.peakFlEW n')
@@ -263,7 +282,7 @@ noncomputable def cdFeasibleHeadwayEW {N : ℕ} (p : TransitParams) (g : Discret
     cdCandHeadwayEW p g pol n'
 
 /-- Capacity-projected feasible north/south headway update. -/
-noncomputable def cdFeasibleHeadwayNS {N : ℕ} (p : TransitParams) (g : DiscreteHetGrid N)
+@[expose] noncomputable def cdFeasibleHeadwayNS {N : ℕ} (p : TransitParams) (g : DiscreteHetGrid N)
     (pol : DiscreteHetPolicy N) (n : Fin N) : ℝ :=
   if 0 < g.peakFlNS n then
     min (cdCandHeadwayNS p g pol n) (p.vehCapacity * pol.deltaNS n / g.peakFlNS n)
@@ -362,8 +381,7 @@ private theorem discreteHetTotalCost_setHEW_sub {N : ℕ} (p : TransitParams) (g
     field_simp [hcw]
   rw [hsum_dist, hsum_time, hsum_wait, hden_cancel, h1]
   generalize (∑ x : Fin N, g.boAlEW x / (4 * p.walkSpeed * pol.deltaEW x)) = S_alEW
-  generalize (∑ x : Fin N, g.boAlNS x / (4 * p.walkSpeed * pol.deltaNS x)) = S_alNS
-  ring
+  generalize (∑ x : Fin N, g.boAlNS x / (4 * p.walkSpeed * pol.deltaNS x)) = S_alNS; ring
 
 private theorem discreteHetTotalCost_setHNS_sub {N : ℕ} (p : TransitParams) (g : DiscreteHetGrid N)
     (pol : DiscreteHetPolicy N) (n : Fin N) (h : ℝ) (hcw : g.cellWidth ≠ 0) :
@@ -416,19 +434,15 @@ private theorem discreteHetTotalCost_setHNS_sub {N : ℕ} (p : TransitParams) (g
         (∑ k : Fin N, g.boTrNS k * (pol.hNS k / 2)) +
           (g.boTrNS n * (h / 2) - g.boTrNS n * (pol.hNS n / 2)) := by linarith
   have h1 :
-      (∑ x : Fin N,
-        (pol.deltaEW x / pol.hEW x) *
-          ((N : ℝ) / p.cruiseSpeed + p.stopDelay * ∑ n : Fin N, pol.deltaNS n)) =
-      (∑ x : Fin N,
-        ((N : ℝ) / p.cruiseSpeed + p.stopDelay * ∑ n : Fin N, pol.deltaNS n) *
-          (pol.deltaEW x / pol.hEW x)) :=
-    Finset.sum_congr rfl fun _ _ ↦ by ring
+      (∑ x : Fin N, (pol.deltaEW x / pol.hEW x) *
+        ((N : ℝ) / p.cruiseSpeed + p.stopDelay * ∑ n : Fin N, pol.deltaNS n)) =
+      (∑ x : Fin N, ((N : ℝ) / p.cruiseSpeed + p.stopDelay * ∑ n : Fin N, pol.deltaNS n) *
+        (pol.deltaEW x / pol.hEW x)) := Finset.sum_congr rfl fun _ _ ↦ by ring
   have hden_cancel : (g.cellWidth / 2) * (g.boTrNS n / g.cellWidth) = g.boTrNS n / 2 := by
     field_simp [hcw]
   rw [hsum_dist, hsum_time, hsum_wait, hden_cancel, h1]
   generalize (∑ x : Fin N, g.boAlEW x / (4 * p.walkSpeed * pol.deltaEW x)) = S_alEW
-  generalize (∑ x : Fin N, g.boAlNS x / (4 * p.walkSpeed * pol.deltaNS x)) = S_alNS
-  ring
+  generalize (∑ x : Fin N, g.boAlNS x / (4 * p.walkSpeed * pol.deltaNS x)) = S_alNS; ring
 
 private theorem discreteHetTotalCost_setDeltaEW_sub {N : ℕ} (p : TransitParams)
     (g : DiscreteHetGrid N) (pol : DiscreteHetPolicy N) (n' : Fin N) (d : ℝ) :
@@ -466,18 +480,14 @@ private theorem discreteHetTotalCost_setDeltaEW_sub {N : ℕ} (p : TransitParams
         ((N : ℝ) / p.cruiseSpeed + p.stopDelay * ∑ n : Fin N, pol.deltaNS n)) +
       (d / pol.hEW n' - pol.deltaEW n' / pol.hEW n') *
         ((N : ℝ) / p.cruiseSpeed + p.stopDelay * ∑ n : Fin N, pol.deltaNS n) := by
-    simp_rw [← Finset.sum_mul]
-    rw [hq_sum]
-    ring
+    simp_rw [← Finset.sum_mul]; rw [hq_sum]; ring
   have htime_ns :
       (∑ n : Fin N, (pol.deltaNS n / pol.hNS n) *
         ((N : ℝ) / p.cruiseSpeed + p.stopDelay * ∑ k : Fin N, Function.update pol.deltaEW n' d k)) =
       (∑ n : Fin N, (pol.deltaNS n / pol.hNS n) *
         ((N : ℝ) / p.cruiseSpeed + p.stopDelay * ∑ k : Fin N, pol.deltaEW k)) +
       (∑ n : Fin N, pol.deltaNS n / pol.hNS n) * (p.stopDelay * (d - pol.deltaEW n')) := by
-    rw [hd_sum]
-    simp_rw [mul_add, Finset.sum_add_distrib, ← Finset.sum_mul]
-    ring
+    rw [hd_sum]; simp_rw [mul_add, Finset.sum_add_distrib, ← Finset.sum_mul]; ring
   have hacc :
       (∑ k : Fin N, g.boAlEW k / (4 * p.walkSpeed * Function.update pol.deltaEW n' d k)) =
         (∑ k : Fin N, g.boAlEW k / (4 * p.walkSpeed * pol.deltaEW k)) +
@@ -487,8 +497,7 @@ private theorem discreteHetTotalCost_setDeltaEW_sub {N : ℕ} (p : TransitParams
         Function.update (fun k ↦ g.boAlEW k / (4 * p.walkSpeed * pol.deltaEW k)) n'
           (g.boAlEW n' / (4 * p.walkSpeed * d)) := by
       ext k; by_cases hk : k = n' <;> simp [hk]
-    rw [hfn]
-    linarith [sum_update_sub (fun k ↦ g.boAlEW k / (4 * p.walkSpeed * pol.deltaEW k)) n'
+    rw [hfn]; linarith [sum_update_sub (fun k ↦ g.boAlEW k / (4 * p.walkSpeed * pol.deltaEW k)) n'
       (g.boAlEW n' / (4 * p.walkSpeed * d))]
   have hfl :
       (∑ k : Fin N, g.flEW k * Function.update pol.deltaEW n' d k) =
@@ -497,11 +506,9 @@ private theorem discreteHetTotalCost_setDeltaEW_sub {N : ℕ} (p : TransitParams
     have hfn : (fun k ↦ g.flEW k * Function.update pol.deltaEW n' d k) =
         Function.update (fun k ↦ g.flEW k * pol.deltaEW k) n' (g.flEW n' * d) := by
       ext k; by_cases hk : k = n' <;> simp [hk]
-    rw [hfn]
-    linarith [sum_update_sub (fun k ↦ g.flEW k * pol.deltaEW k) n' (g.flEW n' * d)]
+    rw [hfn]; linarith [sum_update_sub (fun k ↦ g.flEW k * pol.deltaEW k) n' (g.flEW n' * d)]
   rw [htime_ns, hd_sum, hq_sum, hstop, htime_ew, hacc, hfl, cdDensityNumerEW, cdDensityDenomEW]
-  simp only [DiscreteHetPolicy.qNS_def]
-  ring
+  simp only [DiscreteHetPolicy.qNS_def]; ring
 
 private theorem discreteHetTotalCost_setDeltaNS_sub {N : ℕ} (p : TransitParams)
     (g : DiscreteHetGrid N) (pol : DiscreteHetPolicy N) (n : Fin N) (d : ℝ) :
@@ -522,23 +529,19 @@ private theorem discreteHetTotalCost_setDeltaNS_sub {N : ℕ} (p : TransitParams
     have hfn : (fun k ↦ Function.update pol.deltaNS n d k / pol.hNS k) =
         Function.update (fun k ↦ pol.deltaNS k / pol.hNS k) n (d / pol.hNS n) := by
       ext k; by_cases hk : k = n <;> simp [hk]
-    rw [hfn]
-    linarith [sum_update_sub (fun k ↦ pol.deltaNS k / pol.hNS k) n (d / pol.hNS n)]
+    rw [hfn]; linarith [sum_update_sub (fun k ↦ pol.deltaNS k / pol.hNS k) n (d / pol.hNS n)]
   have hstop :
       (∑ n' : Fin N, ∑ k : Fin N, pol.deltaEW n' * Function.update pol.deltaNS n d k) =
         (∑ n' : Fin N, ∑ k : Fin N, pol.deltaEW n' * pol.deltaNS k) +
           (∑ n' : Fin N, pol.deltaEW n') * (d - pol.deltaNS n) := by
-    simp_rw [← Finset.mul_sum, ← Finset.sum_mul, hd_sum]
-    ring
+    simp_rw [← Finset.mul_sum, ← Finset.sum_mul, hd_sum]; ring
   have htime_ew :
       (∑ n' : Fin N, (pol.deltaEW n' / pol.hEW n') *
         ((N : ℝ) / p.cruiseSpeed + p.stopDelay * ∑ k : Fin N, Function.update pol.deltaNS n d k)) =
       (∑ n' : Fin N, (pol.deltaEW n' / pol.hEW n') *
         ((N : ℝ) / p.cruiseSpeed + p.stopDelay * ∑ k : Fin N, pol.deltaNS k)) +
       (∑ n' : Fin N, pol.deltaEW n' / pol.hEW n') * (p.stopDelay * (d - pol.deltaNS n)) := by
-    rw [hd_sum]
-    simp_rw [mul_add, Finset.sum_add_distrib, ← Finset.sum_mul]
-    ring
+    rw [hd_sum]; simp_rw [mul_add, Finset.sum_add_distrib, ← Finset.sum_mul]; ring
   have htime_ns :
       (∑ k : Fin N, (Function.update pol.deltaNS n d k / pol.hNS k) *
         ((N : ℝ) / p.cruiseSpeed + p.stopDelay * ∑ n' : Fin N, pol.deltaEW n')) =
@@ -546,9 +549,7 @@ private theorem discreteHetTotalCost_setDeltaNS_sub {N : ℕ} (p : TransitParams
         ((N : ℝ) / p.cruiseSpeed + p.stopDelay * ∑ n' : Fin N, pol.deltaEW n')) +
       (d / pol.hNS n - pol.deltaNS n / pol.hNS n) *
         ((N : ℝ) / p.cruiseSpeed + p.stopDelay * ∑ n' : Fin N, pol.deltaEW n') := by
-    simp_rw [← Finset.sum_mul]
-    rw [hq_sum]
-    ring
+    simp_rw [← Finset.sum_mul]; rw [hq_sum]; ring
   have hacc :
       (∑ k : Fin N, g.boAlNS k / (4 * p.walkSpeed * Function.update pol.deltaNS n d k)) =
         (∑ k : Fin N, g.boAlNS k / (4 * p.walkSpeed * pol.deltaNS k)) +
@@ -558,8 +559,7 @@ private theorem discreteHetTotalCost_setDeltaNS_sub {N : ℕ} (p : TransitParams
         Function.update (fun k ↦ g.boAlNS k / (4 * p.walkSpeed * pol.deltaNS k)) n
           (g.boAlNS n / (4 * p.walkSpeed * d)) := by
       ext k; by_cases hk : k = n <;> simp [hk]
-    rw [hfn]
-    linarith [sum_update_sub (fun k ↦ g.boAlNS k / (4 * p.walkSpeed * pol.deltaNS k)) n
+    rw [hfn]; linarith [sum_update_sub (fun k ↦ g.boAlNS k / (4 * p.walkSpeed * pol.deltaNS k)) n
       (g.boAlNS n / (4 * p.walkSpeed * d))]
   have hfl :
       (∑ k : Fin N, g.flNS k * Function.update pol.deltaNS n d k) =
@@ -568,11 +568,14 @@ private theorem discreteHetTotalCost_setDeltaNS_sub {N : ℕ} (p : TransitParams
     have hfn : (fun k ↦ g.flNS k * Function.update pol.deltaNS n d k) =
         Function.update (fun k ↦ g.flNS k * pol.deltaNS k) n (g.flNS n * d) := by
       ext k; by_cases hk : k = n <;> simp [hk]
-    rw [hfn]
-    linarith [sum_update_sub (fun k ↦ g.flNS k * pol.deltaNS k) n (g.flNS n * d)]
+    rw [hfn]; linarith [sum_update_sub (fun k ↦ g.flNS k * pol.deltaNS k) n (g.flNS n * d)]
   rw [htime_ew, hd_sum, hq_sum, hstop, htime_ns, hacc, hfl, cdDensityNumerNS, cdDensityDenomNS]
-  simp only [DiscreteHetPolicy.qEW_def]
-  ring
+  simp only [DiscreteHetPolicy.qEW_def]; ring
+
+private theorem cap_iff_le_div {C d fl h : ℝ} (hd : 0 < d) (hfl : 0 < fl) (hh : 0 < h) :
+    fl / (d / h) ≤ C ↔ h ≤ C * d / fl := by
+  rw [div_le_iff₀ (div_pos hd hh), mul_div_assoc', le_div_iff₀ hh, le_div_iff₀ hfl]
+  constructor <;> intro hle <;> nlinarith
 
 /-- **Unconstrained east/west headway block optimality**:
 when `cdHeadwayNumerEW > 0` and `cdHeadwayDenomEW > 0` (with `g.cellWidth > 0`), `cdCandHeadwayEW`
@@ -583,19 +586,13 @@ theorem cdCandHeadwayEW_isMinOn {N : ℕ} {p : TransitParams} {g : DiscreteHetGr
     0 < cdCandHeadwayEW p g pol n' ∧
       IsMinOn (fun h ↦ discreteHetTotalCost p g { pol with hEW := Function.update pol.hEW n' h })
         (Set.Ioi 0) (cdCandHeadwayEW p g pol n') := by
-  have hA : 0 < (g.cellWidth / 2) * cdHeadwayNumerEW p g pol n' := by positivity
-  have hB : 0 < (g.cellWidth / 2) * cdHeadwayDenomEW g n' := by positivity
-  have hratio : ((g.cellWidth / 2) * cdHeadwayNumerEW p g pol n') /
-      ((g.cellWidth / 2) * cdHeadwayDenomEW g n') =
-      cdHeadwayNumerEW p g pol n' / cdHeadwayDenomEW g n' := by
-    have hcw2 : g.cellWidth / 2 ≠ 0 := by positivity
-    field_simp
+  have hcw2 : (0 : ℝ) < g.cellWidth / 2 := by positivity
   refine ⟨Real.sqrt_pos.mpr (div_pos hnum hden), fun h hh ↦ ?_⟩
   change discreteHetTotalCost p g (setHEW pol n' (cdCandHeadwayEW p g pol n')) ≤
     discreteHetTotalCost p g (setHEW pol n' h)
-  have hmin := recipLinear_isMinOn_Ioi hA hB hh
+  have hmin := recipLinear_isMinOn_Ioi (mul_pos hcw2 hnum) (mul_pos hcw2 hden) hh
   change _ ≤ _ at hmin
-  rw [hratio, ← cdCandHeadwayEW] at hmin
+  rw [mul_div_mul_left _ _ hcw2.ne', ← cdCandHeadwayEW] at hmin
   linarith [discreteHetTotalCost_setHEW_sub p g pol n' (cdCandHeadwayEW p g pol n') hcw.ne',
     discreteHetTotalCost_setHEW_sub p g pol n' h hcw.ne']
 
@@ -613,56 +610,37 @@ theorem cdFeasibleHeadwayEW_isMinOn {N : ℕ} {p : TransitParams} {g : DiscreteH
         (cdFeasibleHeadwayEW p g pol n') := by
   let u := p.vehCapacity * pol.deltaEW n' / g.peakFlEW n'
   have hu : 0 < u := div_pos (mul_pos hp.vehCapacity_pos hd) hfl
-  have hcand : 0 < cdCandHeadwayEW p g pol n' := Real.sqrt_pos.mpr (div_pos hnum hden)
   have hval : cdFeasibleHeadwayEW p g pol n' = min (cdCandHeadwayEW p g pol n') u := by
     simp [cdFeasibleHeadwayEW, hfl, u]
   have hpos : 0 < cdFeasibleHeadwayEW p g pol n' := by
-    rw [hval]
-    exact lt_min hcand hu
-  have hcap_iff : ∀ h : ℝ, 0 < h →
-      (g.peakFlEW n' / (pol.deltaEW n' / h) ≤ p.vehCapacity ↔ h ≤ u) := by
-    intro h hh
-    have hq : 0 < pol.deltaEW n' / h := div_pos hd hh
-    rw [div_le_iff₀ hq, mul_div_assoc', le_div_iff₀ hh, le_div_iff₀ hfl]
-    constructor <;> intro hle <;> nlinarith
-  refine ⟨hpos, (hcap_iff _ hpos).mpr (by rw [hval]; exact min_le_right _ _), fun h hh ↦ ?_⟩
-  have hA : 0 < (g.cellWidth / 2) * cdHeadwayNumerEW p g pol n' := by positivity
-  have hB : 0 < (g.cellWidth / 2) * cdHeadwayDenomEW g n' := by positivity
-  have hratio : ((g.cellWidth / 2) * cdHeadwayNumerEW p g pol n') /
-      ((g.cellWidth / 2) * cdHeadwayDenomEW g n') =
-      cdHeadwayNumerEW p g pol n' / cdHeadwayDenomEW g n' := by
-    have hcw2 : g.cellWidth / 2 ≠ 0 := by positivity
-    field_simp
-  have hmin := recipLinear_isMinOn_Ioc hA hB hu ⟨hh.1, (hcap_iff h hh.1).mp hh.2⟩
-  change _ ≤ _ at hmin
-  rw [hratio, ← cdCandHeadwayEW, ← hval] at hmin
+    rw [hval]; exact lt_min (Real.sqrt_pos.mpr (div_pos hnum hden)) hu
+  refine ⟨hpos, (cap_iff_le_div hd hfl hpos).mpr (by rw [hval]; exact min_le_right _ _),
+    fun h hh ↦ ?_⟩
   change discreteHetTotalCost p g (setHEW pol n' (cdFeasibleHeadwayEW p g pol n')) ≤
     discreteHetTotalCost p g (setHEW pol n' h)
+  have hcw2 : (0 : ℝ) < g.cellWidth / 2 := by positivity
+  have hmin := recipLinear_isMinOn_Ioc (mul_pos hcw2 hnum) (mul_pos hcw2 hden) hu
+    ⟨hh.1, (cap_iff_le_div hd hfl hh.1).mp hh.2⟩
+  change _ ≤ _ at hmin
+  rw [mul_div_mul_left _ _ hcw2.ne', ← cdCandHeadwayEW, ← hval] at hmin
   linarith [discreteHetTotalCost_setHEW_sub p g pol n' (cdFeasibleHeadwayEW p g pol n') hcw.ne',
     discreteHetTotalCost_setHEW_sub p g pol n' h hcw.ne']
 
 /-- **Unconstrained north/south headway block optimality**: `cdCandHeadwayNS` is strictly
-positive and globally
-minimizes `discreteHetTotalCost` along coordinate `h_{NS}(n) > 0`. -/
+positive and globally minimizes `discreteHetTotalCost` along coordinate `h_{NS}(n) > 0`. -/
 theorem cdCandHeadwayNS_isMinOn {N : ℕ} {p : TransitParams} {g : DiscreteHetGrid N}
     {pol : DiscreteHetPolicy N} {n : Fin N} (hcw : 0 < g.cellWidth)
     (hnum : 0 < cdHeadwayNumerNS p g pol n) (hden : 0 < cdHeadwayDenomNS g n) :
     0 < cdCandHeadwayNS p g pol n ∧
       IsMinOn (fun h ↦ discreteHetTotalCost p g { pol with hNS := Function.update pol.hNS n h })
         (Set.Ioi 0) (cdCandHeadwayNS p g pol n) := by
-  have hA : 0 < (g.cellWidth / 2) * cdHeadwayNumerNS p g pol n := by positivity
-  have hB : 0 < (g.cellWidth / 2) * cdHeadwayDenomNS g n := by positivity
-  have hratio : ((g.cellWidth / 2) * cdHeadwayNumerNS p g pol n) /
-      ((g.cellWidth / 2) * cdHeadwayDenomNS g n) =
-      cdHeadwayNumerNS p g pol n / cdHeadwayDenomNS g n := by
-    have hcw2 : g.cellWidth / 2 ≠ 0 := by positivity
-    field_simp
+  have hcw2 : (0 : ℝ) < g.cellWidth / 2 := by positivity
   refine ⟨Real.sqrt_pos.mpr (div_pos hnum hden), fun h hh ↦ ?_⟩
   change discreteHetTotalCost p g (setHNS pol n (cdCandHeadwayNS p g pol n)) ≤
     discreteHetTotalCost p g (setHNS pol n h)
-  have hmin := recipLinear_isMinOn_Ioi hA hB hh
+  have hmin := recipLinear_isMinOn_Ioi (mul_pos hcw2 hnum) (mul_pos hcw2 hden) hh
   change _ ≤ _ at hmin
-  rw [hratio, ← cdCandHeadwayNS] at hmin
+  rw [mul_div_mul_left _ _ hcw2.ne', ← cdCandHeadwayNS] at hmin
   linarith [discreteHetTotalCost_setHNS_sub p g pol n (cdCandHeadwayNS p g pol n) hcw.ne',
     discreteHetTotalCost_setHNS_sub p g pol n h hcw.ne']
 
@@ -680,31 +658,19 @@ theorem cdFeasibleHeadwayNS_isMinOn {N : ℕ} {p : TransitParams} {g : DiscreteH
         (cdFeasibleHeadwayNS p g pol n) := by
   let u := p.vehCapacity * pol.deltaNS n / g.peakFlNS n
   have hu : 0 < u := div_pos (mul_pos hp.vehCapacity_pos hd) hfl
-  have hcand : 0 < cdCandHeadwayNS p g pol n := Real.sqrt_pos.mpr (div_pos hnum hden)
   have hval : cdFeasibleHeadwayNS p g pol n = min (cdCandHeadwayNS p g pol n) u := by
     simp [cdFeasibleHeadwayNS, hfl, u]
   have hpos : 0 < cdFeasibleHeadwayNS p g pol n := by
-    rw [hval]
-    exact lt_min hcand hu
-  have hcap_iff : ∀ h : ℝ, 0 < h →
-      (g.peakFlNS n / (pol.deltaNS n / h) ≤ p.vehCapacity ↔ h ≤ u) := by
-    intro h hh
-    have hq : 0 < pol.deltaNS n / h := div_pos hd hh
-    rw [div_le_iff₀ hq, mul_div_assoc', le_div_iff₀ hh, le_div_iff₀ hfl]
-    constructor <;> intro hle <;> nlinarith
-  refine ⟨hpos, (hcap_iff _ hpos).mpr (by rw [hval]; exact min_le_right _ _), fun h hh ↦ ?_⟩
-  have hA : 0 < (g.cellWidth / 2) * cdHeadwayNumerNS p g pol n := by positivity
-  have hB : 0 < (g.cellWidth / 2) * cdHeadwayDenomNS g n := by positivity
-  have hratio : ((g.cellWidth / 2) * cdHeadwayNumerNS p g pol n) /
-      ((g.cellWidth / 2) * cdHeadwayDenomNS g n) =
-      cdHeadwayNumerNS p g pol n / cdHeadwayDenomNS g n := by
-    have hcw2 : g.cellWidth / 2 ≠ 0 := by positivity
-    field_simp
-  have hmin := recipLinear_isMinOn_Ioc hA hB hu ⟨hh.1, (hcap_iff h hh.1).mp hh.2⟩
-  change _ ≤ _ at hmin
-  rw [hratio, ← cdCandHeadwayNS, ← hval] at hmin
+    rw [hval]; exact lt_min (Real.sqrt_pos.mpr (div_pos hnum hden)) hu
+  refine ⟨hpos, (cap_iff_le_div hd hfl hpos).mpr (by rw [hval]; exact min_le_right _ _),
+    fun h hh ↦ ?_⟩
   change discreteHetTotalCost p g (setHNS pol n (cdFeasibleHeadwayNS p g pol n)) ≤
     discreteHetTotalCost p g (setHNS pol n h)
+  have hcw2 : (0 : ℝ) < g.cellWidth / 2 := by positivity
+  have hmin := recipLinear_isMinOn_Ioc (mul_pos hcw2 hnum) (mul_pos hcw2 hden) hu
+    ⟨hh.1, (cap_iff_le_div hd hfl hh.1).mp hh.2⟩
+  change _ ≤ _ at hmin
+  rw [mul_div_mul_left _ _ hcw2.ne', ← cdCandHeadwayNS, ← hval] at hmin
   linarith [discreteHetTotalCost_setHNS_sub p g pol n (cdFeasibleHeadwayNS p g pol n) hcw.ne',
     discreteHetTotalCost_setHNS_sub p g pol n h hcw.ne']
 
@@ -748,143 +714,80 @@ theorem cdCandDensityNS_isMinOn {N : ℕ} {p : TransitParams} {g : DiscreteHetGr
 
 /-! ### 3b. Full Coordinate Descent Sweep Monotonicity and Capacity Projection (Appendix C) -/
 
+private theorem cdHeadwayBracket_pos {N : ℕ} {p : TransitParams} {g : DiscreteHetGrid N}
+    (hp : p.IsPos) (hg : g.IsNonneg) (hcost : 0 < p.unitVehDistCost ∨ 0 < p.unitVehTimeCost)
+    {s : ℝ} (hs : 0 ≤ s) (k : Fin N) :
+    0 < p.unitVehDistCost * ((N : ℝ) * g.cellWidth) / p.vot +
+      p.unitVehTimeCost * ((N : ℝ) * g.cellWidth) / (p.vot * p.cruiseSpeed) +
+      p.unitVehTimeCost * p.stopDelay / p.vot * g.cellWidth * s := by
+  have hN : (0 : ℝ) < (N : ℝ) * g.cellWidth := by
+    rcases Nat.eq_zero_or_pos N with rfl | hNpos
+    · exact Fin.elim0 k
+    · exact mul_pos (Nat.cast_pos.mpr hNpos) hg.1
+  have h1 := div_nonneg (mul_nonneg hp.unitVehDistCost_nonneg hN.le) hp.vot_pos.le
+  have h2 := div_nonneg (mul_nonneg hp.unitVehTimeCost_nonneg hN.le)
+    (mul_pos hp.vot_pos hp.cruiseSpeed_pos).le
+  have h3 := mul_nonneg (mul_nonneg (div_nonneg (mul_nonneg hp.unitVehTimeCost_nonneg
+    hp.stopDelay_nonneg) hp.vot_pos.le) hg.1.le) hs
+  rcases hcost with hd | ht
+  · have : 0 < p.unitVehDistCost * ((N : ℝ) * g.cellWidth) / p.vot :=
+      div_pos (mul_pos hd hN) hp.vot_pos
+    linarith
+  · have : 0 < p.unitVehTimeCost * ((N : ℝ) * g.cellWidth) / (p.vot * p.cruiseSpeed) :=
+      div_pos (mul_pos ht hN) (mul_pos hp.vot_pos hp.cruiseSpeed_pos)
+    linarith
+
 private theorem cdHeadwayNumerEW_pos {N : ℕ} {p : TransitParams} {g : DiscreteHetGrid N}
     {pol : DiscreteHetPolicy N} (hp : p.IsPos) (hg : g.IsNonneg) (hpol : pol.IsPos)
     (hcost : 0 < p.unitVehDistCost ∨ 0 < p.unitVehTimeCost) (n' : Fin N) :
-    0 < cdHeadwayNumerEW p g pol n' := by
-  have hN : (0 : ℝ) < (N : ℝ) * g.cellWidth := by
-    rcases Nat.eq_zero_or_pos N with rfl | hNpos
-    · exact Fin.elim0 n'
-    · exact mul_pos (Nat.cast_pos.mpr hNpos) hg.1
-  have hsum : 0 < ∑ n : Fin N, pol.deltaNS n :=
-    Finset.sum_pos (fun n _ ↦ hpol.2.1 n) ⟨n', Finset.mem_univ n'⟩
-  have h1 : 0 ≤ p.unitVehDistCost * ((N : ℝ) * g.cellWidth) / p.vot :=
-    div_nonneg (mul_nonneg hp.unitVehDistCost_nonneg hN.le) hp.vot_pos.le
-  have h2 : 0 ≤ p.unitVehTimeCost * ((N : ℝ) * g.cellWidth) / (p.vot * p.cruiseSpeed) :=
-    div_nonneg (mul_nonneg hp.unitVehTimeCost_nonneg hN.le)
-      (mul_pos hp.vot_pos hp.cruiseSpeed_pos).le
-  have h3 :
-      0 ≤ p.unitVehTimeCost * p.stopDelay / p.vot * g.cellWidth * ∑ n : Fin N, pol.deltaNS n :=
-    mul_nonneg (mul_nonneg (div_nonneg (mul_nonneg hp.unitVehTimeCost_nonneg hp.stopDelay_nonneg)
-      hp.vot_pos.le) hg.1.le) hsum.le
-  have hbr : 0 < p.unitVehDistCost * ((N : ℝ) * g.cellWidth) / p.vot +
-      p.unitVehTimeCost * ((N : ℝ) * g.cellWidth) / (p.vot * p.cruiseSpeed) +
-      p.unitVehTimeCost * p.stopDelay / p.vot * g.cellWidth * ∑ n : Fin N, pol.deltaNS n := by
-    rcases hcost with hd | ht
-    · have : 0 < p.unitVehDistCost * ((N : ℝ) * g.cellWidth) / p.vot :=
-        div_pos (mul_pos hd hN) hp.vot_pos
-      linarith
-    · have : 0 < p.unitVehTimeCost * ((N : ℝ) * g.cellWidth) / (p.vot * p.cruiseSpeed) :=
-        div_pos (mul_pos ht hN) (mul_pos hp.vot_pos hp.cruiseSpeed_pos)
-      linarith
-  exact mul_pos (mul_pos (by norm_num) (hpol.1 n')) hbr
+    0 < cdHeadwayNumerEW p g pol n' :=
+  mul_pos (mul_pos (by norm_num) (hpol.1 n'))
+    (cdHeadwayBracket_pos hp hg hcost (Finset.sum_nonneg fun n _ ↦ (hpol.2.1 n).le) n')
 
 private theorem cdHeadwayNumerNS_pos {N : ℕ} {p : TransitParams} {g : DiscreteHetGrid N}
     {pol : DiscreteHetPolicy N} (hp : p.IsPos) (hg : g.IsNonneg) (hpol : pol.IsPos)
     (hcost : 0 < p.unitVehDistCost ∨ 0 < p.unitVehTimeCost) (n : Fin N) :
-    0 < cdHeadwayNumerNS p g pol n := by
-  have hN : (0 : ℝ) < (N : ℝ) * g.cellWidth := by
-    rcases Nat.eq_zero_or_pos N with rfl | hNpos
-    · exact Fin.elim0 n
-    · exact mul_pos (Nat.cast_pos.mpr hNpos) hg.1
-  have hsum : 0 < ∑ n' : Fin N, pol.deltaEW n' :=
-    Finset.sum_pos (fun n' _ ↦ hpol.1 n') ⟨n, Finset.mem_univ n⟩
-  have h1 : 0 ≤ p.unitVehDistCost * ((N : ℝ) * g.cellWidth) / p.vot :=
-    div_nonneg (mul_nonneg hp.unitVehDistCost_nonneg hN.le) hp.vot_pos.le
-  have h2 : 0 ≤ p.unitVehTimeCost * ((N : ℝ) * g.cellWidth) / (p.vot * p.cruiseSpeed) :=
-    div_nonneg (mul_nonneg hp.unitVehTimeCost_nonneg hN.le)
-      (mul_pos hp.vot_pos hp.cruiseSpeed_pos).le
-  have h3 :
-      0 ≤ p.unitVehTimeCost * p.stopDelay / p.vot * g.cellWidth * ∑ n' : Fin N, pol.deltaEW n' :=
-    mul_nonneg (mul_nonneg (div_nonneg (mul_nonneg hp.unitVehTimeCost_nonneg hp.stopDelay_nonneg)
-      hp.vot_pos.le) hg.1.le) hsum.le
-  have hbr : 0 < p.unitVehDistCost * ((N : ℝ) * g.cellWidth) / p.vot +
-      p.unitVehTimeCost * ((N : ℝ) * g.cellWidth) / (p.vot * p.cruiseSpeed) +
-      p.unitVehTimeCost * p.stopDelay / p.vot * g.cellWidth * ∑ n' : Fin N, pol.deltaEW n' := by
-    rcases hcost with hd | ht
-    · have : 0 < p.unitVehDistCost * ((N : ℝ) * g.cellWidth) / p.vot :=
-        div_pos (mul_pos hd hN) hp.vot_pos
-      linarith
-    · have : 0 < p.unitVehTimeCost * ((N : ℝ) * g.cellWidth) / (p.vot * p.cruiseSpeed) :=
-        div_pos (mul_pos ht hN) (mul_pos hp.vot_pos hp.cruiseSpeed_pos)
-      linarith
-  exact mul_pos (mul_pos (by norm_num) (hpol.2.1 n)) hbr
+    0 < cdHeadwayNumerNS p g pol n :=
+  mul_pos (mul_pos (by norm_num) (hpol.2.1 n))
+    (cdHeadwayBracket_pos hp hg hcost (Finset.sum_nonneg fun n' _ ↦ (hpol.1 n').le) n)
 
 private theorem cdDensityDenomEW_pos {N : ℕ} {p : TransitParams} {g : DiscreteHetGrid N}
     {pol : DiscreteHetPolicy N} (hp : p.IsPos) (hg : g.IsNonneg) (hpol : pol.IsPos)
     (hcost : 0 < p.unitVehDistCost ∨ 0 < p.unitVehTimeCost) (n' : Fin N) :
     0 < cdDensityDenomEW p g pol n' := by
-  have hnum := cdHeadwayNumerEW_pos hp hg hpol hcost n'
-  have h4 : 0 < 4 * pol.deltaEW n' := mul_pos (by norm_num) (hpol.1 n')
-  have hbr : 0 < p.unitVehDistCost * ((N : ℝ) * g.cellWidth) / p.vot +
-      p.unitVehTimeCost * ((N : ℝ) * g.cellWidth) / (p.vot * p.cruiseSpeed) +
-      p.unitVehTimeCost * p.stopDelay / p.vot * g.cellWidth * ∑ n : Fin N, pol.deltaNS n :=
-    pos_of_mul_pos_right hnum h4.le
+  have hbr := cdHeadwayBracket_pos hp hg hcost
+    (Finset.sum_nonneg (s := Finset.univ) fun n _ ↦ (hpol.2.1 n).le) n'
   have hN : 0 ≤ (N : ℝ) * g.cellWidth := mul_nonneg (Nat.cast_nonneg N) hg.1.le
-  have h1 : 0 ≤ p.unitLineCost * ((N : ℝ) * g.cellWidth) / p.vot :=
-    div_nonneg (mul_nonneg hp.unitLineCost_nonneg hN) hp.vot_pos.le
-  have h2 : 0 ≤ 2 * p.unitStopCost / p.vot * g.cellWidth * ∑ n : Fin N, pol.deltaNS n :=
-    mul_nonneg (mul_nonneg (div_nonneg (mul_nonneg (by norm_num) hp.unitStopCost_nonneg)
-      hp.vot_pos.le) hg.1.le) (Finset.sum_nonneg fun n _ ↦ (hpol.2.1 n).le)
-  have h3 : 0 < (1 / pol.hEW n') *
-      (p.unitVehDistCost * ((N : ℝ) * g.cellWidth) / p.vot +
-       p.unitVehTimeCost * ((N : ℝ) * g.cellWidth) / (p.vot * p.cruiseSpeed) +
-       p.unitVehTimeCost * p.stopDelay / p.vot * g.cellWidth * ∑ n : Fin N, pol.deltaNS n) :=
-    mul_pos (one_div_pos.mpr (hpol.2.2.1 n')) hbr
-  have h5 : 0 ≤ p.unitVehTimeCost * p.stopDelay / p.vot * g.cellWidth * ∑ n : Fin N, pol.qNS n :=
-    mul_nonneg (mul_nonneg (div_nonneg (mul_nonneg hp.unitVehTimeCost_nonneg hp.stopDelay_nonneg)
-      hp.vot_pos.le) hg.1.le) (Finset.sum_nonneg fun n _ ↦ (DiscreteHetPolicy.qNS_pos hpol n).le)
+  have h1 := div_nonneg (mul_nonneg hp.unitLineCost_nonneg hN) hp.vot_pos.le
+  have h2 := mul_nonneg (mul_nonneg (div_nonneg (mul_nonneg (by norm_num : (0 : ℝ) ≤ 2)
+    hp.unitStopCost_nonneg) hp.vot_pos.le) hg.1.le)
+    (Finset.sum_nonneg (s := Finset.univ) fun n _ ↦ (hpol.2.1 n).le)
+  have h3 := mul_pos (one_div_pos.mpr (hpol.2.2.1 n')) hbr
+  have h5 := mul_nonneg (mul_nonneg (div_nonneg (mul_nonneg hp.unitVehTimeCost_nonneg
+    hp.stopDelay_nonneg) hp.vot_pos.le) hg.1.le)
+    (Finset.sum_nonneg (s := Finset.univ) fun n _ ↦ (DiscreteHetPolicy.qNS_pos hpol n).le)
   have h6 : 0 ≤ p.stopDelay * g.flEW n' := mul_nonneg hp.stopDelay_nonneg (hg.2.2.2.2.2.1 n')
-  have hcw : 0 < 2 * g.cellWidth := mul_pos (by norm_num) hg.1
-  have htot : 0 < p.unitLineCost * ((N : ℝ) * g.cellWidth) / p.vot +
-      2 * p.unitStopCost / p.vot * g.cellWidth * ∑ n : Fin N, pol.deltaNS n +
-      (1 / pol.hEW n') *
-        (p.unitVehDistCost * ((N : ℝ) * g.cellWidth) / p.vot +
-         p.unitVehTimeCost * ((N : ℝ) * g.cellWidth) / (p.vot * p.cruiseSpeed) +
-         p.unitVehTimeCost * p.stopDelay / p.vot * g.cellWidth * ∑ n : Fin N, pol.deltaNS n) +
-      p.unitVehTimeCost * p.stopDelay / p.vot * g.cellWidth * ∑ n : Fin N, pol.qNS n := by
-    linarith
-  have hmul : 0 < 2 * g.cellWidth * _ := mul_pos hcw htot
   dsimp only [cdDensityDenomEW]
-  linarith
+  exact add_pos_of_pos_of_nonneg (mul_pos (mul_pos (by norm_num) hg.1) (by linarith)) h6
 
 private theorem cdDensityDenomNS_pos {N : ℕ} {p : TransitParams} {g : DiscreteHetGrid N}
     {pol : DiscreteHetPolicy N} (hp : p.IsPos) (hg : g.IsNonneg) (hpol : pol.IsPos)
     (hcost : 0 < p.unitVehDistCost ∨ 0 < p.unitVehTimeCost) (n : Fin N) :
     0 < cdDensityDenomNS p g pol n := by
-  have hnum := cdHeadwayNumerNS_pos hp hg hpol hcost n
-  have h4 : 0 < 4 * pol.deltaNS n := mul_pos (by norm_num) (hpol.2.1 n)
-  have hbr : 0 < p.unitVehDistCost * ((N : ℝ) * g.cellWidth) / p.vot +
-      p.unitVehTimeCost * ((N : ℝ) * g.cellWidth) / (p.vot * p.cruiseSpeed) +
-      p.unitVehTimeCost * p.stopDelay / p.vot * g.cellWidth * ∑ n' : Fin N, pol.deltaEW n' :=
-    pos_of_mul_pos_right hnum h4.le
+  have hbr := cdHeadwayBracket_pos hp hg hcost
+    (Finset.sum_nonneg (s := Finset.univ) fun n' _ ↦ (hpol.1 n').le) n
   have hN : 0 ≤ (N : ℝ) * g.cellWidth := mul_nonneg (Nat.cast_nonneg N) hg.1.le
-  have h1 : 0 ≤ p.unitLineCost * ((N : ℝ) * g.cellWidth) / p.vot :=
-    div_nonneg (mul_nonneg hp.unitLineCost_nonneg hN) hp.vot_pos.le
-  have h2 : 0 ≤ 2 * p.unitStopCost / p.vot * g.cellWidth * ∑ n' : Fin N, pol.deltaEW n' :=
-    mul_nonneg (mul_nonneg (div_nonneg (mul_nonneg (by norm_num) hp.unitStopCost_nonneg)
-      hp.vot_pos.le) hg.1.le) (Finset.sum_nonneg fun n' _ ↦ (hpol.1 n').le)
-  have h3 : 0 < (1 / pol.hNS n) *
-      (p.unitVehDistCost * ((N : ℝ) * g.cellWidth) / p.vot +
-       p.unitVehTimeCost * ((N : ℝ) * g.cellWidth) / (p.vot * p.cruiseSpeed) +
-       p.unitVehTimeCost * p.stopDelay / p.vot * g.cellWidth * ∑ n' : Fin N, pol.deltaEW n') :=
-    mul_pos (one_div_pos.mpr (hpol.2.2.2 n)) hbr
-  have h5 : 0 ≤ p.unitVehTimeCost * p.stopDelay / p.vot * g.cellWidth * ∑ n' : Fin N, pol.qEW n' :=
-    mul_nonneg (mul_nonneg (div_nonneg (mul_nonneg hp.unitVehTimeCost_nonneg hp.stopDelay_nonneg)
-      hp.vot_pos.le) hg.1.le) (Finset.sum_nonneg fun n' _ ↦ (DiscreteHetPolicy.qEW_pos hpol n').le)
+  have h1 := div_nonneg (mul_nonneg hp.unitLineCost_nonneg hN) hp.vot_pos.le
+  have h2 := mul_nonneg (mul_nonneg (div_nonneg (mul_nonneg (by norm_num : (0 : ℝ) ≤ 2)
+    hp.unitStopCost_nonneg) hp.vot_pos.le) hg.1.le)
+    (Finset.sum_nonneg (s := Finset.univ) fun n' _ ↦ (hpol.1 n').le)
+  have h3 := mul_pos (one_div_pos.mpr (hpol.2.2.2 n)) hbr
+  have h5 := mul_nonneg (mul_nonneg (div_nonneg (mul_nonneg hp.unitVehTimeCost_nonneg
+    hp.stopDelay_nonneg) hp.vot_pos.le) hg.1.le)
+    (Finset.sum_nonneg (s := Finset.univ) fun n' _ ↦ (DiscreteHetPolicy.qEW_pos hpol n').le)
   have h6 : 0 ≤ p.stopDelay * g.flNS n := mul_nonneg hp.stopDelay_nonneg (hg.2.2.2.2.2.2.1 n)
-  have hcw : 0 < 2 * g.cellWidth := mul_pos (by norm_num) hg.1
-  have htot : 0 < p.unitLineCost * ((N : ℝ) * g.cellWidth) / p.vot +
-      2 * p.unitStopCost / p.vot * g.cellWidth * ∑ n' : Fin N, pol.deltaEW n' +
-      (1 / pol.hNS n) *
-        (p.unitVehDistCost * ((N : ℝ) * g.cellWidth) / p.vot +
-         p.unitVehTimeCost * ((N : ℝ) * g.cellWidth) / (p.vot * p.cruiseSpeed) +
-         p.unitVehTimeCost * p.stopDelay / p.vot * g.cellWidth * ∑ n' : Fin N, pol.deltaEW n') +
-      p.unitVehTimeCost * p.stopDelay / p.vot * g.cellWidth * ∑ n' : Fin N, pol.qEW n' := by
-    linarith
-  have hmul : 0 < 2 * g.cellWidth * _ := mul_pos hcw htot
   dsimp only [cdDensityDenomNS]
-  linarith
+  exact add_pos_of_pos_of_nonneg (mul_pos (mul_pos (by norm_num) hg.1) (by linarith)) h6
 
 private theorem cdFeasibleHeadwayEW_pos_and_cap {N : ℕ} {p : TransitParams} {g : DiscreteHetGrid N}
     {pol : DiscreteHetPolicy N} {n' : Fin N} (hp : p.IsPos) (hg : g.IsNonneg) (hpol : pol.IsPos)
@@ -892,14 +795,10 @@ private theorem cdFeasibleHeadwayEW_pos_and_cap {N : ℕ} {p : TransitParams} {g
     0 < cdFeasibleHeadwayEW p g pol n' ∧
       g.peakFlEW n' / (pol.deltaEW n' / cdFeasibleHeadwayEW p g pol n') ≤ p.vehCapacity := by
   by_cases hfl : 0 < g.peakFlEW n'
-  · have h := cdFeasibleHeadwayEW_isMinOn hp hg.1 (hpol.1 n') hfl hnum hden
-    exact ⟨h.1, h.2.1⟩
+  · have h := cdFeasibleHeadwayEW_isMinOn hp hg.1 (hpol.1 n') hfl hnum hden; exact ⟨h.1, h.2.1⟩
   · have hfl0 : g.peakFlEW n' = 0 := le_antisymm (not_lt.mp hfl) (hg.2.2.2.2.2.2.2.2.2.1 n')
-    have hcand : 0 < cdCandHeadwayEW p g pol n' := Real.sqrt_pos.mpr (div_pos hnum hden)
-    have hval : cdFeasibleHeadwayEW p g pol n' = cdCandHeadwayEW p g pol n' := by
-      simp [cdFeasibleHeadwayEW, hfl]
-    rw [hval, hfl0, zero_div]
-    exact ⟨hcand, hp.vehCapacity_pos.le⟩
+    simp only [cdFeasibleHeadwayEW, hfl, ↓reduceIte]; rw [hfl0, zero_div]
+    exact ⟨Real.sqrt_pos.mpr (div_pos hnum hden), hp.vehCapacity_pos.le⟩
 
 private theorem cdFeasibleHeadwayNS_pos_and_cap {N : ℕ} {p : TransitParams} {g : DiscreteHetGrid N}
     {pol : DiscreteHetPolicy N} {n : Fin N} (hp : p.IsPos) (hg : g.IsNonneg) (hpol : pol.IsPos)
@@ -907,14 +806,10 @@ private theorem cdFeasibleHeadwayNS_pos_and_cap {N : ℕ} {p : TransitParams} {g
     0 < cdFeasibleHeadwayNS p g pol n ∧
       g.peakFlNS n / (pol.deltaNS n / cdFeasibleHeadwayNS p g pol n) ≤ p.vehCapacity := by
   by_cases hfl : 0 < g.peakFlNS n
-  · have h := cdFeasibleHeadwayNS_isMinOn hp hg.1 (hpol.2.1 n) hfl hnum hden
-    exact ⟨h.1, h.2.1⟩
+  · have h := cdFeasibleHeadwayNS_isMinOn hp hg.1 (hpol.2.1 n) hfl hnum hden; exact ⟨h.1, h.2.1⟩
   · have hfl0 : g.peakFlNS n = 0 := le_antisymm (not_lt.mp hfl) (hg.2.2.2.2.2.2.2.2.2.2 n)
-    have hcand : 0 < cdCandHeadwayNS p g pol n := Real.sqrt_pos.mpr (div_pos hnum hden)
-    have hval : cdFeasibleHeadwayNS p g pol n = cdCandHeadwayNS p g pol n := by
-      simp [cdFeasibleHeadwayNS, hfl]
-    rw [hval, hfl0, zero_div]
-    exact ⟨hcand, hp.vehCapacity_pos.le⟩
+    simp only [cdFeasibleHeadwayNS, hfl, ↓reduceIte]; rw [hfl0, zero_div]
+    exact ⟨Real.sqrt_pos.mpr (div_pos hnum hden), hp.vehCapacity_pos.le⟩
 
 private theorem cdFeasibleHeadwayEW_le_of_cap {N : ℕ} {p : TransitParams} {g : DiscreteHetGrid N}
     {pol : DiscreteHetPolicy N} {n' : Fin N} (hp : p.IsPos) (hg : g.IsNonneg) (hpol : pol.IsPos)
@@ -924,14 +819,11 @@ private theorem cdFeasibleHeadwayEW_le_of_cap {N : ℕ} {p : TransitParams} {g :
       { pol with hEW := Function.update pol.hEW n' (cdFeasibleHeadwayEW p g pol n') } ≤
       discreteHetTotalCost p g pol := by
   by_cases hfl : 0 < g.peakFlEW n'
-  · have h := (cdFeasibleHeadwayEW_isMinOn hp hg.1 (hpol.1 n') hfl hnum hden).2.2
-      ⟨hpol.2.2.1 n', by simpa [DiscreteHetPolicy.qEW_def] using hcap⟩
-    simpa [Function.update_eq_self] using h
-  · have hval : cdFeasibleHeadwayEW p g pol n' = cdCandHeadwayEW p g pol n' := by
-      simp [cdFeasibleHeadwayEW, hfl]
-    rw [hval]
-    have h := (cdCandHeadwayEW_isMinOn hg.1 hnum hden).2 (hpol.2.2.1 n')
-    simpa [Function.update_eq_self] using h
+  · simpa [Function.update_eq_self] using
+      (cdFeasibleHeadwayEW_isMinOn hp hg.1 (hpol.1 n') hfl hnum hden).2.2
+        ⟨hpol.2.2.1 n', by simpa [DiscreteHetPolicy.qEW_def] using hcap⟩
+  · simpa [cdFeasibleHeadwayEW, hfl, Function.update_eq_self] using
+      (cdCandHeadwayEW_isMinOn hg.1 hnum hden).2 (hpol.2.2.1 n')
 
 private theorem cdFeasibleHeadwayNS_le_of_cap {N : ℕ} {p : TransitParams} {g : DiscreteHetGrid N}
     {pol : DiscreteHetPolicy N} {n : Fin N} (hp : p.IsPos) (hg : g.IsNonneg) (hpol : pol.IsPos)
@@ -941,56 +833,114 @@ private theorem cdFeasibleHeadwayNS_le_of_cap {N : ℕ} {p : TransitParams} {g :
       { pol with hNS := Function.update pol.hNS n (cdFeasibleHeadwayNS p g pol n) } ≤
       discreteHetTotalCost p g pol := by
   by_cases hfl : 0 < g.peakFlNS n
-  · have h := (cdFeasibleHeadwayNS_isMinOn hp hg.1 (hpol.2.1 n) hfl hnum hden).2.2
-      ⟨hpol.2.2.2 n, by simpa [DiscreteHetPolicy.qNS_def] using hcap⟩
-    simpa [Function.update_eq_self] using h
-  · have hval : cdFeasibleHeadwayNS p g pol n = cdCandHeadwayNS p g pol n := by
-      simp [cdFeasibleHeadwayNS, hfl]
-    rw [hval]
-    have h := (cdCandHeadwayNS_isMinOn hg.1 hnum hden).2 (hpol.2.2.2 n)
-    simpa [Function.update_eq_self] using h
+  · simpa [Function.update_eq_self] using
+      (cdFeasibleHeadwayNS_isMinOn hp hg.1 (hpol.2.1 n) hfl hnum hden).2.2
+        ⟨hpol.2.2.2 n, by simpa [DiscreteHetPolicy.qNS_def] using hcap⟩
+  · simpa [cdFeasibleHeadwayNS, hfl, Function.update_eq_self] using
+      (cdCandHeadwayNS_isMinOn hg.1 hnum hden).2 (hpol.2.2.2 n)
 
-/-- Sequential east/west capacity-projected headway block pass across `n' : Fin N`
-(Steps 2 & 4 of Appendix C). -/
-noncomputable def cdStepHEW {N : ℕ} (p : TransitParams) (g : DiscreteHetGrid N)
+/-- Sequential east/west unconstrained candidate headway block pass across `n' : Fin N`
+(Step 2 of Appendix C, Eq. (21)). -/
+@[expose] noncomputable def cdStepCandHEW {N : ℕ} (p : TransitParams) (g : DiscreteHetGrid N)
+    (pol : DiscreteHetPolicy N) : DiscreteHetPolicy N :=
+  (List.finRange N).foldl
+    (fun q n' ↦ { q with hEW := Function.update q.hEW n' (cdCandHeadwayEW p g q n') }) pol
+
+/-- Sequential north/south unconstrained candidate headway block pass across `n : Fin N`
+(Step 2 of Appendix C, Eq. (21)). -/
+@[expose] noncomputable def cdStepCandHNS {N : ℕ} (p : TransitParams) (g : DiscreteHetGrid N)
+    (pol : DiscreteHetPolicy N) : DiscreteHetPolicy N :=
+  (List.finRange N).foldl
+    (fun q n ↦ { q with hNS := Function.update q.hNS n (cdCandHeadwayNS p g q n) }) pol
+
+/-- Unconstrained candidate headway pass (`Step 2` of Appendix C, Eq. (21)), updating all
+east/west and north/south headways via `cdCandHeadwayEW` and `cdCandHeadwayNS`. -/
+@[expose] noncomputable def cdCandHeadways {N : ℕ} (p : TransitParams) (g : DiscreteHetGrid N)
+    (pol : DiscreteHetPolicy N) : DiscreteHetPolicy N :=
+  cdStepCandHNS p g (cdStepCandHEW p g pol)
+
+/-- Sequential east/west capacity-projected headway block pass across `n' : Fin N`. -/
+@[expose] noncomputable def cdStepHEW {N : ℕ} (p : TransitParams) (g : DiscreteHetGrid N)
     (pol : DiscreteHetPolicy N) : DiscreteHetPolicy N :=
   (List.finRange N).foldl
     (fun q n' ↦ { q with hEW := Function.update q.hEW n' (cdFeasibleHeadwayEW p g q n') }) pol
 
-/-- Sequential north/south capacity-projected headway block pass across `n : Fin N`
-(Steps 2 & 4 of Appendix C). -/
-noncomputable def cdStepHNS {N : ℕ} (p : TransitParams) (g : DiscreteHetGrid N)
+/-- Sequential north/south capacity-projected headway block pass across `n : Fin N`. -/
+@[expose] noncomputable def cdStepHNS {N : ℕ} (p : TransitParams) (g : DiscreteHetGrid N)
     (pol : DiscreteHetPolicy N) : DiscreteHetPolicy N :=
   (List.finRange N).foldl
     (fun q n ↦ { q with hNS := Function.update q.hNS n (cdFeasibleHeadwayNS p g q n) }) pol
 
 /-- Sequential east/west line-density block pass across `n' : Fin N`
-(Step 3 of Appendix C). -/
-noncomputable def cdStepDeltaEW {N : ℕ} (p : TransitParams) (g : DiscreteHetGrid N)
+(Step 3 of Appendix C, Eq. (22)). -/
+@[expose] noncomputable def cdStepDeltaEW {N : ℕ} (p : TransitParams) (g : DiscreteHetGrid N)
     (pol : DiscreteHetPolicy N) : DiscreteHetPolicy N :=
   (List.finRange N).foldl
     (fun q n' ↦ { q with deltaEW := Function.update q.deltaEW n' (cdCandDensityEW p g q n') }) pol
 
 /-- Sequential north/south line-density block pass across `n : Fin N`
-(Step 3 of Appendix C). -/
-noncomputable def cdStepDeltaNS {N : ℕ} (p : TransitParams) (g : DiscreteHetGrid N)
+(Step 3 of Appendix C, Eq. (22)). -/
+@[expose] noncomputable def cdStepDeltaNS {N : ℕ} (p : TransitParams) (g : DiscreteHetGrid N)
     (pol : DiscreteHetPolicy N) : DiscreteHetPolicy N :=
   (List.finRange N).foldl
     (fun q n ↦ { q with deltaNS := Function.update q.deltaNS n (cdCandDensityNS p g q n) }) pol
 
-/-- Capacity-projecting headway pass (`Step 4` of Appendix C), updating all east/west and
-north/south headways
+/-- Capacity-projecting headway pass, updating all east/west and north/south headways
 via `cdFeasibleHeadwayEW` and `cdFeasibleHeadwayNS`. -/
-noncomputable def cdProjectHeadways {N : ℕ} (p : TransitParams) (g : DiscreteHetGrid N)
+@[expose] noncomputable def cdProjectHeadways {N : ℕ} (p : TransitParams) (g : DiscreteHetGrid N)
     (pol : DiscreteHetPolicy N) : DiscreteHetPolicy N :=
   cdStepHNS p g (cdStepHEW p g pol)
 
-/-- One complete alternating block coordinate descent sweep (`Steps 2–5` of Appendix C) across
-all `4 N` decision coordinates
-`(h_{EW}, h_{NS}, \delta_{EW}, \delta_{NS})`. -/
-noncomputable def cdSweep {N : ℕ} (p : TransitParams) (g : DiscreteHetGrid N)
+/-- Capacity-clamping headway pass (`Step 4` of Appendix C, Eq. (23)), setting
+`h_{EW}(n') = min(h_{EW}(n'), C * \delta_{EW}(n') / \lambda_{fl}^{EW}(n'))` when
+`\lambda_{fl}^{EW}(n') > 0` (and keeping `h_{EW}(n')` when `\lambda_{fl}^{EW}(n') \le 0`), and
+analogously for `h_{NS}(n)`. -/
+@[expose] noncomputable def cdClampHeadways {N : ℕ} (p : TransitParams) (g : DiscreteHetGrid N)
+    (pol : DiscreteHetPolicy N) : DiscreteHetPolicy N where
+  deltaEW := pol.deltaEW
+  deltaNS := pol.deltaNS
+  hEW n' := if 0 < g.peakFlEW n' then
+    min (pol.hEW n') (p.vehCapacity * pol.deltaEW n' / g.peakFlEW n') else pol.hEW n'
+  hNS n := if 0 < g.peakFlNS n then
+    min (pol.hNS n) (p.vehCapacity * pol.deltaNS n / g.peakFlNS n) else pol.hNS n
+
+/-- One complete alternating block coordinate descent sweep (`Steps 2–4` of Appendix C) across
+all `4 N` decision coordinates: unconstrained headway update (`Step 2`), line-density update
+(`Step 3`), and headway capacity clamping (`Step 4`). -/
+@[expose] noncomputable def cdSweep {N : ℕ} (p : TransitParams) (g : DiscreteHetGrid N)
     (pol : DiscreteHetPolicy N) : DiscreteHetPolicy N :=
-  cdStepDeltaNS p g (cdStepDeltaEW p g (cdProjectHeadways p g pol))
+  cdClampHeadways p g (cdStepDeltaNS p g (cdStepDeltaEW p g (cdCandHeadways p g pol)))
+
+private theorem foldl_cap_spec {N : ℕ} (p : TransitParams) (g : DiscreteHetGrid N)
+    (step : DiscreteHetPolicy N → Fin N → DiscreteHetPolicy N)
+    (cap : DiscreteHetPolicy N → Fin N → Prop)
+    (inv : DiscreteHetPolicy N → DiscreteHetPolicy N → Prop)
+    (hinv_refl : ∀ q, inv q q)
+    (hinv_trans : ∀ q₁ q₂ q₃, inv q₁ q₂ → inv q₂ q₃ → inv q₁ q₃)
+    (hstep : ∀ q (a : Fin N), q.IsPos →
+      (step q a).IsPos ∧ cap (step q a) a ∧ inv q (step q a) ∧
+        (∀ k ≠ a, cap q k → cap (step q a) k) ∧
+        (cap q a → discreteHetTotalCost p g (step q a) ≤ discreteHetTotalCost p g q))
+    (L : List (Fin N)) (q : DiscreteHetPolicy N) (hq : q.IsPos)
+    (hout : ∀ k ∉ L, cap q k) :
+    (L.foldl step q).IsPos ∧ (∀ k, cap (L.foldl step q) k) ∧ inv q (L.foldl step q) ∧
+      ((∀ k ∈ L, cap q k) →
+        discreteHetTotalCost p g (L.foldl step q) ≤ discreteHetTotalCost p g q) := by
+  induction L generalizing q with
+  | nil => exact ⟨hq, fun k ↦ hout k (by simp), hinv_refl q, fun _ ↦ le_rfl⟩
+  | cons a tl ih =>
+    have hs := hstep q a hq
+    have hout1 : ∀ k ∉ tl, cap (step q a) k := fun k hk ↦ by
+      by_cases hka : k = a
+      · subst hka; exact hs.2.1
+      · exact hs.2.2.2.1 k hka (hout k (by simp [hka, hk]))
+    have hih := ih (step q a) hs.1 hout1
+    refine ⟨hih.1, hih.2.1, hinv_trans q (step q a) _ hs.2.2.1 hih.2.2.1, fun hin ↦ ?_⟩
+    have h2 := hih.2.2.2 fun k hk ↦ by
+      by_cases hka : k = a
+      · subst hka; exact hs.2.1
+      · exact hs.2.2.2.1 k hka (hin k (by simp [hk]))
+    exact h2.trans (hs.2.2.2.2 (hin a (by simp)))
 
 private theorem cdStepHEW_spec {N : ℕ} (p : TransitParams) (g : DiscreteHetGrid N)
     (hp : p.IsPos) (hg : g.IsNonneg) (hcost : 0 < p.unitVehDistCost ∨ 0 < p.unitVehTimeCost)
@@ -1001,50 +951,24 @@ private theorem cdStepHEW_spec {N : ℕ} (p : TransitParams) (g : DiscreteHetGri
       (∀ n, (cdStepHEW p g pol).hNS n = pol.hNS n) ∧
       (discreteHetSatisfiesCapacity p g pol →
         discreteHetTotalCost p g (cdStepHEW p g pol) ≤ discreteHetTotalCost p g pol) := by
-  suffices h : ∀ (L : List (Fin N)) (q : DiscreteHetPolicy N),
-      q.IsPos →
-      (∀ n' ∉ L, g.peakFlEW n' / q.qEW n' ≤ p.vehCapacity) →
-      let q' := L.foldl
-        (fun r n' ↦ { r with hEW := Function.update r.hEW n' (cdFeasibleHeadwayEW p g r n') }) q
-      q'.IsPos ∧
-        (∀ n', g.peakFlEW n' / q'.qEW n' ≤ p.vehCapacity) ∧
-        (∀ n, q'.deltaNS n = q.deltaNS n) ∧
-        (∀ n, q'.hNS n = q.hNS n) ∧
-        ((∀ n' ∈ L, g.peakFlEW n' / q.qEW n' ≤ p.vehCapacity) →
-          discreteHetTotalCost p g q' ≤ discreteHetTotalCost p g q) by
-    have h0 := h (List.finRange N) pol hpol (fun n' hn' ↦ absurd (List.mem_finRange n') hn')
-    exact ⟨h0.1, h0.2.1, h0.2.2.1, h0.2.2.2.1, fun hcap ↦ h0.2.2.2.2 fun n' _ ↦ hcap.1 n'⟩
-  intro L
-  induction L with
-  | nil =>
-    intro q hq hcap
-    exact ⟨hq, fun n' ↦ hcap n' (by simp), fun _ ↦ rfl, fun _ ↦ rfl, fun _ ↦ le_rfl⟩
-  | cons a tl ih =>
-    intro q hq hcap_out
-    have hnum := cdHeadwayNumerEW_pos hp hg hq hcost a
-    have hden : 0 < cdHeadwayDenomEW g a := div_pos (hboTrEW a) hg.1
-    have hfeas := cdFeasibleHeadwayEW_pos_and_cap hp hg hq hnum hden
-    let q1 : DiscreteHetPolicy N :=
-      { q with hEW := Function.update q.hEW a (cdFeasibleHeadwayEW p g q a) }
-    have hq1_pos : q1.IsPos := by
-      refine ⟨hq.1, hq.2.1, fun n' ↦ ?_, hq.2.2.2⟩
-      by_cases hn : n' = a
-      · subst hn; simpa [q1] using hfeas.1
-      · simpa [q1, hn] using hq.2.2.1 n'
-    have hq1_out : ∀ n' ∉ tl, g.peakFlEW n' / q1.qEW n' ≤ p.vehCapacity := by
-      intro n' hn'
-      by_cases hna : n' = a
-      · subst hna; simpa [q1, DiscreteHetPolicy.qEW_def] using hfeas.2
-      · have hnot : n' ∉ a :: tl := by simp [hna, hn']
-        simpa [q1, DiscreteHetPolicy.qEW_def, hna] using hcap_out n' hnot
-    have hih := ih q1 hq1_pos hq1_out
-    refine ⟨hih.1, hih.2.1, hih.2.2.1, hih.2.2.2.1, fun hcap_in ↦ ?_⟩
-    have hstep1 := cdFeasibleHeadwayEW_le_of_cap hp hg hq (hcap_in a (by simp)) hnum hden
-    have hstep2 := hih.2.2.2.2 fun n' hn' ↦ by
-      by_cases hna : n' = a
-      · subst hna; simpa [q1, DiscreteHetPolicy.qEW_def] using hfeas.2
-      · simpa [q1, DiscreteHetPolicy.qEW_def, hna] using hcap_in n' (by simp [hn'])
-    exact hstep2.trans hstep1
+  have h := foldl_cap_spec p g
+    (fun r n' ↦ { r with hEW := Function.update r.hEW n' (cdFeasibleHeadwayEW p g r n') })
+    (fun r n' ↦ g.peakFlEW n' / r.qEW n' ≤ p.vehCapacity)
+    (fun r₁ r₂ ↦ (∀ n, r₂.deltaNS n = r₁.deltaNS n) ∧ (∀ n, r₂.hNS n = r₁.hNS n))
+    (fun _ ↦ ⟨fun _ ↦ rfl, fun _ ↦ rfl⟩)
+    (fun _ _ _ h₁ h₂ ↦ ⟨fun n ↦ (h₂.1 n).trans (h₁.1 n), fun n ↦ (h₂.2 n).trans (h₁.2 n)⟩)
+    (fun q a hq ↦ by
+      have hnum := cdHeadwayNumerEW_pos hp hg hq hcost a
+      have hden : 0 < cdHeadwayDenomEW g a := div_pos (hboTrEW a) hg.1
+      have hf := cdFeasibleHeadwayEW_pos_and_cap hp hg hq hnum hden
+      refine ⟨⟨hq.1, hq.2.1, fun n' ↦ ?_, hq.2.2.2⟩,
+        by simpa [DiscreteHetPolicy.qEW_def] using hf.2,
+        ⟨fun _ ↦ rfl, fun _ ↦ rfl⟩, fun k hk hc ↦ ?_, fun hc ↦
+        cdFeasibleHeadwayEW_le_of_cap hp hg hq hc hnum hden⟩
+      · by_cases hn : n' = a <;> simp [hn, hf.1, hq.2.2.1 n']
+      · simpa [DiscreteHetPolicy.qEW_def, hk] using hc)
+    (List.finRange N) pol hpol (fun n' hn' ↦ absurd (List.mem_finRange n') hn')
+  exact ⟨h.1, h.2.1, h.2.2.1.1, h.2.2.1.2, fun hc ↦ h.2.2.2 fun n' _ ↦ hc.1 n'⟩
 
 private theorem cdStepHNS_spec {N : ℕ} (p : TransitParams) (g : DiscreteHetGrid N)
     (hp : p.IsPos) (hg : g.IsNonneg) (hcost : 0 < p.unitVehDistCost ∨ 0 < p.unitVehTimeCost)
@@ -1055,112 +979,65 @@ private theorem cdStepHNS_spec {N : ℕ} (p : TransitParams) (g : DiscreteHetGri
       (∀ n', (cdStepHNS p g pol).hEW n' = pol.hEW n') ∧
       ((∀ n, g.peakFlNS n / pol.qNS n ≤ p.vehCapacity) →
         discreteHetTotalCost p g (cdStepHNS p g pol) ≤ discreteHetTotalCost p g pol) := by
-  suffices h : ∀ (L : List (Fin N)) (q : DiscreteHetPolicy N),
-      q.IsPos →
-      (∀ n ∉ L, g.peakFlNS n / q.qNS n ≤ p.vehCapacity) →
-      let q' := L.foldl
-        (fun r n ↦ { r with hNS := Function.update r.hNS n (cdFeasibleHeadwayNS p g r n) }) q
-      q'.IsPos ∧
-        (∀ n, g.peakFlNS n / q'.qNS n ≤ p.vehCapacity) ∧
-        (∀ n', q'.deltaEW n' = q.deltaEW n') ∧
-        (∀ n', q'.hEW n' = q.hEW n') ∧
-        ((∀ n ∈ L, g.peakFlNS n / q.qNS n ≤ p.vehCapacity) →
-          discreteHetTotalCost p g q' ≤ discreteHetTotalCost p g q) by
-    have h0 := h (List.finRange N) pol hpol (fun n hn ↦ absurd (List.mem_finRange n) hn)
-    exact ⟨h0.1, h0.2.1, h0.2.2.1, h0.2.2.2.1, fun hcap ↦ h0.2.2.2.2 fun n _ ↦ hcap n⟩
-  intro L
-  induction L with
-  | nil =>
-    intro q hq hcap
-    exact ⟨hq, fun n ↦ hcap n (by simp), fun _ ↦ rfl, fun _ ↦ rfl, fun _ ↦ le_rfl⟩
+  have h := foldl_cap_spec p g
+    (fun r n ↦ { r with hNS := Function.update r.hNS n (cdFeasibleHeadwayNS p g r n) })
+    (fun r n ↦ g.peakFlNS n / r.qNS n ≤ p.vehCapacity)
+    (fun r₁ r₂ ↦ (∀ n', r₂.deltaEW n' = r₁.deltaEW n') ∧ (∀ n', r₂.hEW n' = r₁.hEW n'))
+    (fun _ ↦ ⟨fun _ ↦ rfl, fun _ ↦ rfl⟩)
+    (fun _ _ _ h₁ h₂ ↦ ⟨fun n' ↦ (h₂.1 n').trans (h₁.1 n'), fun n' ↦ (h₂.2 n').trans (h₁.2 n')⟩)
+    (fun q a hq ↦ by
+      have hnum := cdHeadwayNumerNS_pos hp hg hq hcost a
+      have hden : 0 < cdHeadwayDenomNS g a := div_pos (hboTrNS a) hg.1
+      have hf := cdFeasibleHeadwayNS_pos_and_cap hp hg hq hnum hden
+      refine ⟨⟨hq.1, hq.2.1, hq.2.2.1, fun n ↦ ?_⟩,
+        by simpa [DiscreteHetPolicy.qNS_def] using hf.2,
+        ⟨fun _ ↦ rfl, fun _ ↦ rfl⟩, fun k hk hc ↦ ?_, fun hc ↦
+        cdFeasibleHeadwayNS_le_of_cap hp hg hq hc hnum hden⟩
+      · by_cases hn : n = a <;> simp [hn, hf.1, hq.2.2.2 n]
+      · simpa [DiscreteHetPolicy.qNS_def, hk] using hc)
+    (List.finRange N) pol hpol (fun n hn ↦ absurd (List.mem_finRange n) hn)
+  exact ⟨h.1, h.2.1, h.2.2.1.1, h.2.2.1.2, fun hc ↦ h.2.2.2 fun n _ ↦ hc n⟩
+
+private theorem foldl_pos_cost_le {N : ℕ} (p : TransitParams)
+    (step : DiscreteHetPolicy N → Fin N → DiscreteHetPolicy N)
+    (g : DiscreteHetGrid N)
+    (hstep : ∀ q (k : Fin N), q.IsPos →
+      (step q k).IsPos ∧ discreteHetTotalCost p g (step q k) ≤ discreteHetTotalCost p g q)
+    (L : List (Fin N)) (q : DiscreteHetPolicy N) (hq : q.IsPos) :
+    (L.foldl step q).IsPos ∧
+      discreteHetTotalCost p g (L.foldl step q) ≤ discreteHetTotalCost p g q := by
+  induction L generalizing q with
+  | nil => exact ⟨hq, le_rfl⟩
   | cons a tl ih =>
-    intro q hq hcap_out
-    have hnum := cdHeadwayNumerNS_pos hp hg hq hcost a
-    have hden : 0 < cdHeadwayDenomNS g a := div_pos (hboTrNS a) hg.1
-    have hfeas := cdFeasibleHeadwayNS_pos_and_cap hp hg hq hnum hden
-    let q1 : DiscreteHetPolicy N :=
-      { q with hNS := Function.update q.hNS a (cdFeasibleHeadwayNS p g q a) }
-    have hq1_pos : q1.IsPos := by
-      refine ⟨hq.1, hq.2.1, hq.2.2.1, fun n ↦ ?_⟩
-      by_cases hn : n = a
-      · subst hn; simpa [q1] using hfeas.1
-      · simpa [q1, hn] using hq.2.2.2 n
-    have hq1_out : ∀ n ∉ tl, g.peakFlNS n / q1.qNS n ≤ p.vehCapacity := by
-      intro n hn
-      by_cases hna : n = a
-      · subst hna; simpa [q1, DiscreteHetPolicy.qNS_def] using hfeas.2
-      · have hnot : n ∉ a :: tl := by simp [hna, hn]
-        simpa [q1, DiscreteHetPolicy.qNS_def, hna] using hcap_out n hnot
-    have hih := ih q1 hq1_pos hq1_out
-    refine ⟨hih.1, hih.2.1, hih.2.2.1, hih.2.2.2.1, fun hcap_in ↦ ?_⟩
-    have hstep1 := cdFeasibleHeadwayNS_le_of_cap hp hg hq (hcap_in a (by simp)) hnum hden
-    have hstep2 := hih.2.2.2.2 fun n hn ↦ by
-      by_cases hna : n = a
-      · subst hna; simpa [q1, DiscreteHetPolicy.qNS_def] using hfeas.2
-      · simpa [q1, DiscreteHetPolicy.qNS_def, hna] using hcap_in n (by simp [hn])
-    exact hstep2.trans hstep1
+    have h1 := hstep q a hq
+    have h2 := ih (step q a) h1.1
+    exact ⟨h2.1, h2.2.trans h1.2⟩
 
 private theorem cdStepDeltaEW_spec {N : ℕ} (p : TransitParams) (g : DiscreteHetGrid N)
     (hp : p.IsPos) (hg : g.IsNonneg) (hcost : 0 < p.unitVehDistCost ∨ 0 < p.unitVehTimeCost)
     (hboAlEW : ∀ n', 0 < g.boAlEW n') (pol : DiscreteHetPolicy N) (hpol : pol.IsPos) :
     (cdStepDeltaEW p g pol).IsPos ∧
       discreteHetTotalCost p g (cdStepDeltaEW p g pol) ≤ discreteHetTotalCost p g pol := by
-  suffices h : ∀ (L : List (Fin N)) (q : DiscreteHetPolicy N),
-      q.IsPos →
-      let q' := L.foldl
-        (fun r n' ↦ { r with deltaEW := Function.update r.deltaEW n' (cdCandDensityEW p g r n') }) q
-      q'.IsPos ∧ discreteHetTotalCost p g q' ≤ discreteHetTotalCost p g q by
-    exact h (List.finRange N) pol hpol
-  intro L
-  induction L with
-  | nil => intro q hq; exact ⟨hq, le_rfl⟩
-  | cons a tl ih =>
-    intro q hq
-    have hnum : 0 < cdDensityNumerEW p g a :=
-      div_pos (mul_pos hp.walkFactor_pos (hboAlEW a)) (mul_pos (by norm_num) hp.walkSpeed_pos)
-    have hopt := cdCandDensityEW_isMinOn hnum (cdDensityDenomEW_pos hp hg hq hcost a)
-    let q1 : DiscreteHetPolicy N :=
-      { q with deltaEW := Function.update q.deltaEW a (cdCandDensityEW p g q a) }
-    have hq1_pos : q1.IsPos := by
-      refine ⟨fun n' ↦ ?_, hq.2.1, hq.2.2.1, hq.2.2.2⟩
-      by_cases hn : n' = a
-      · subst hn; simpa [q1] using hopt.1
-      · simpa [q1, hn] using hq.1 n'
-    have hstep1 : discreteHetTotalCost p g q1 ≤ discreteHetTotalCost p g q := by
-      simpa [q1, Function.update_eq_self] using hopt.2 (hq.1 a)
-    have hih := ih q1 hq1_pos
-    exact ⟨hih.1, hih.2.trans hstep1⟩
+  refine foldl_pos_cost_le p _ g (fun q a hq ↦ ?_) (List.finRange N) pol hpol
+  have hnum : 0 < cdDensityNumerEW p g a :=
+    div_pos (mul_pos hp.walkFactor_pos (hboAlEW a)) (mul_pos (by norm_num) hp.walkSpeed_pos)
+  have hopt := cdCandDensityEW_isMinOn hnum (cdDensityDenomEW_pos hp hg hq hcost a)
+  refine ⟨⟨fun n' ↦ ?_, hq.2.1, hq.2.2.1, hq.2.2.2⟩, ?_⟩
+  · by_cases hn : n' = a <;> simp [hn, hopt.1, hq.1 n']
+  · simpa [Function.update_eq_self] using hopt.2 (hq.1 a)
 
 private theorem cdStepDeltaNS_spec {N : ℕ} (p : TransitParams) (g : DiscreteHetGrid N)
     (hp : p.IsPos) (hg : g.IsNonneg) (hcost : 0 < p.unitVehDistCost ∨ 0 < p.unitVehTimeCost)
     (hboAlNS : ∀ n, 0 < g.boAlNS n) (pol : DiscreteHetPolicy N) (hpol : pol.IsPos) :
     (cdStepDeltaNS p g pol).IsPos ∧
       discreteHetTotalCost p g (cdStepDeltaNS p g pol) ≤ discreteHetTotalCost p g pol := by
-  suffices h : ∀ (L : List (Fin N)) (q : DiscreteHetPolicy N),
-      q.IsPos →
-      let q' := L.foldl
-        (fun r n ↦ { r with deltaNS := Function.update r.deltaNS n (cdCandDensityNS p g r n) }) q
-      q'.IsPos ∧ discreteHetTotalCost p g q' ≤ discreteHetTotalCost p g q by
-    exact h (List.finRange N) pol hpol
-  intro L
-  induction L with
-  | nil => intro q hq; exact ⟨hq, le_rfl⟩
-  | cons a tl ih =>
-    intro q hq
-    have hnum : 0 < cdDensityNumerNS p g a :=
-      div_pos (mul_pos hp.walkFactor_pos (hboAlNS a)) (mul_pos (by norm_num) hp.walkSpeed_pos)
-    have hopt := cdCandDensityNS_isMinOn hnum (cdDensityDenomNS_pos hp hg hq hcost a)
-    let q1 : DiscreteHetPolicy N :=
-      { q with deltaNS := Function.update q.deltaNS a (cdCandDensityNS p g q a) }
-    have hq1_pos : q1.IsPos := by
-      refine ⟨hq.1, fun n ↦ ?_, hq.2.2.1, hq.2.2.2⟩
-      by_cases hn : n = a
-      · subst hn; simpa [q1] using hopt.1
-      · simpa [q1, hn] using hq.2.1 n
-    have hstep1 : discreteHetTotalCost p g q1 ≤ discreteHetTotalCost p g q := by
-      simpa [q1, Function.update_eq_self] using hopt.2 (hq.2.1 a)
-    have hih := ih q1 hq1_pos
-    exact ⟨hih.1, hih.2.trans hstep1⟩
+  refine foldl_pos_cost_le p _ g (fun q a hq ↦ ?_) (List.finRange N) pol hpol
+  have hnum : 0 < cdDensityNumerNS p g a :=
+    div_pos (mul_pos hp.walkFactor_pos (hboAlNS a)) (mul_pos (by norm_num) hp.walkSpeed_pos)
+  have hopt := cdCandDensityNS_isMinOn hnum (cdDensityDenomNS_pos hp hg hq hcost a)
+  refine ⟨⟨hq.1, fun n ↦ ?_, hq.2.2.1, hq.2.2.2⟩, ?_⟩
+  · by_cases hn : n = a <;> simp [hn, hopt.1, hq.2.1 n]
+  · simpa [Function.update_eq_self] using hopt.2 (hq.2.1 a)
 
 /-- `cdProjectHeadways` preserves strict policy positivity (`DiscreteHetPolicy.IsPos`). -/
 theorem cdProjectHeadways_isPos {N : ℕ} {p : TransitParams} {g : DiscreteHetGrid N}
@@ -1204,6 +1081,94 @@ theorem discreteHetTotalCost_cdProjectHeadways_le {N : ℕ} {p : TransitParams}
     exact hcap.2 n
   exact (hNS.2.2.2.2 hcapNS).trans (hEW.2.2.2.2 hcap)
 
+private theorem cdStepCandHEW_spec {N : ℕ} (p : TransitParams) (g : DiscreteHetGrid N)
+    (hp : p.IsPos) (hg : g.IsNonneg) (hcost : 0 < p.unitVehDistCost ∨ 0 < p.unitVehTimeCost)
+    (hboTrEW : ∀ n', 0 < g.boTrEW n') (pol : DiscreteHetPolicy N) (hpol : pol.IsPos) :
+    (cdStepCandHEW p g pol).IsPos ∧
+      discreteHetTotalCost p g (cdStepCandHEW p g pol) ≤ discreteHetTotalCost p g pol := by
+  refine foldl_pos_cost_le p _ g (fun q a hq ↦ ?_) (List.finRange N) pol hpol
+  have hopt := cdCandHeadwayEW_isMinOn hg.1 (cdHeadwayNumerEW_pos hp hg hq hcost a)
+    (div_pos (hboTrEW a) hg.1)
+  refine ⟨⟨hq.1, hq.2.1, fun n' ↦ ?_, hq.2.2.2⟩, ?_⟩
+  · by_cases hn : n' = a <;> simp [hn, hopt.1, hq.2.2.1 n']
+  · simpa [Function.update_eq_self] using hopt.2 (hq.2.2.1 a)
+
+private theorem cdStepCandHNS_spec {N : ℕ} (p : TransitParams) (g : DiscreteHetGrid N)
+    (hp : p.IsPos) (hg : g.IsNonneg) (hcost : 0 < p.unitVehDistCost ∨ 0 < p.unitVehTimeCost)
+    (hboTrNS : ∀ n, 0 < g.boTrNS n) (pol : DiscreteHetPolicy N) (hpol : pol.IsPos) :
+    (cdStepCandHNS p g pol).IsPos ∧
+      discreteHetTotalCost p g (cdStepCandHNS p g pol) ≤ discreteHetTotalCost p g pol := by
+  refine foldl_pos_cost_le p _ g (fun q a hq ↦ ?_) (List.finRange N) pol hpol
+  have hopt := cdCandHeadwayNS_isMinOn hg.1 (cdHeadwayNumerNS_pos hp hg hq hcost a)
+    (div_pos (hboTrNS a) hg.1)
+  refine ⟨⟨hq.1, hq.2.1, hq.2.2.1, fun n ↦ ?_⟩, ?_⟩
+  · by_cases hn : n = a <;> simp [hn, hopt.1, hq.2.2.2 n]
+  · simpa [Function.update_eq_self] using hopt.2 (hq.2.2.2 a)
+
+private theorem clamp_pos {C d h fl : ℝ} (hC : 0 < C) (hd : 0 < d) (hh : 0 < h) :
+    0 < if 0 < fl then min h (C * d / fl) else h := by
+  split_ifs with hfl
+  · exact lt_min hh (div_pos (mul_pos hC hd) hfl)
+  · exact hh
+
+private theorem clamp_cap {C d h fl : ℝ} (hC : 0 < C) (hd : 0 < d) (hh : 0 < h)
+    (hfl0 : 0 ≤ fl) :
+    fl / (d / (if 0 < fl then min h (C * d / fl) else h)) ≤ C := by
+  split_ifs with hfl
+  · have hpos := lt_min hh (div_pos (mul_pos hC hd) hfl)
+    rw [div_le_iff₀ (div_pos hd hpos), mul_div_assoc', le_div_iff₀ hpos]
+    calc fl * min h (C * d / fl) ≤ fl * (C * d / fl) :=
+          mul_le_mul_of_nonneg_left (min_le_right _ _) hfl.le
+      _ = C * d := mul_div_cancel₀ _ hfl.ne'
+  · rw [le_antisymm (not_lt.mp hfl) hfl0, zero_div]; exact hC.le
+
+private theorem clamp_eq_self {C d h fl : ℝ} (hd : 0 < d) (hh : 0 < h)
+    (hcap : fl / (d / h) ≤ C) :
+    (if 0 < fl then min h (C * d / fl) else h) = h := by
+  split_ifs with hfl
+  · rw [div_le_iff₀ (div_pos hd hh), mul_div_assoc', le_div_iff₀ hh] at hcap
+    exact min_eq_left ((le_div_iff₀ hfl).mpr (by nlinarith))
+  · rfl
+
+private theorem cdClampHeadways_isPos {N : ℕ} {p : TransitParams} {g : DiscreteHetGrid N}
+    {pol : DiscreteHetPolicy N} (hp : p.IsPos) (hpol : pol.IsPos) :
+    (cdClampHeadways p g pol).IsPos :=
+  ⟨hpol.1, hpol.2.1,
+    fun n' ↦ clamp_pos hp.vehCapacity_pos (hpol.1 n') (hpol.2.2.1 n'),
+    fun n ↦ clamp_pos hp.vehCapacity_pos (hpol.2.1 n) (hpol.2.2.2 n)⟩
+
+private theorem cdClampHeadways_satisfiesCapacity {N : ℕ} {p : TransitParams}
+    {g : DiscreteHetGrid N} {pol : DiscreteHetPolicy N} (hp : p.IsPos) (hg : g.IsNonneg)
+    (hpol : pol.IsPos) :
+    discreteHetSatisfiesCapacity p g (cdClampHeadways p g pol) :=
+  ⟨fun n' ↦ clamp_cap hp.vehCapacity_pos (hpol.1 n') (hpol.2.2.1 n') (hg.2.2.2.2.2.2.2.2.2.1 n'),
+   fun n ↦ clamp_cap hp.vehCapacity_pos (hpol.2.1 n) (hpol.2.2.2 n) (hg.2.2.2.2.2.2.2.2.2.2 n)⟩
+
+private theorem cdClampHeadways_eq_self_of_satisfiesCapacity {N : ℕ} {p : TransitParams}
+    {g : DiscreteHetGrid N} {pol : DiscreteHetPolicy N} (hpol : pol.IsPos)
+    (hcap : discreteHetSatisfiesCapacity p g pol) :
+    cdClampHeadways p g pol = pol := by
+  ext k
+  · rfl
+  · rfl
+  · exact clamp_eq_self (hpol.1 k) (hpol.2.2.1 k)
+      (by simpa [DiscreteHetPolicy.qEW_def] using hcap.1 k)
+  · exact clamp_eq_self (hpol.2.1 k) (hpol.2.2.2 k)
+      (by simpa [DiscreteHetPolicy.qNS_def] using hcap.2 k)
+
+private theorem cdUnconstrainedSweep_spec {N : ℕ} (p : TransitParams) (g : DiscreteHetGrid N)
+    {pol : DiscreteHetPolicy N} (hp : p.IsPos) (hg : g.IsNonneg) (hpol : pol.IsPos)
+    (hcost : 0 < p.unitVehDistCost ∨ 0 < p.unitVehTimeCost)
+    (hboTrEW : ∀ n', 0 < g.boTrEW n') (hboTrNS : ∀ n, 0 < g.boTrNS n)
+    (hboAlEW : ∀ n', 0 < g.boAlEW n') (hboAlNS : ∀ n, 0 < g.boAlNS n) :
+    let pol3 := cdStepDeltaNS p g (cdStepDeltaEW p g (cdCandHeadways p g pol))
+    pol3.IsPos ∧ discreteHetTotalCost p g pol3 ≤ discreteHetTotalCost p g pol := by
+  have hEW := cdStepCandHEW_spec p g hp hg hcost hboTrEW pol hpol
+  have hNS := cdStepCandHNS_spec p g hp hg hcost hboTrNS _ hEW.1
+  have hdEW := cdStepDeltaEW_spec p g hp hg hcost hboAlEW _ hNS.1
+  have hdNS := cdStepDeltaNS_spec p g hp hg hcost hboAlNS _ hdEW.1
+  exact ⟨hdNS.1, hdNS.2.trans (hdEW.2.trans (hNS.2.trans hEW.2))⟩
+
 /-- A full coordinate descent sweep `cdSweep` preserves strict policy positivity
 (`DiscreteHetPolicy.IsPos`). -/
 theorem cdSweep_isPos {N : ℕ} {p : TransitParams} {g : DiscreteHetGrid N}
@@ -1211,26 +1176,48 @@ theorem cdSweep_isPos {N : ℕ} {p : TransitParams} {g : DiscreteHetGrid N}
     (hcost : 0 < p.unitVehDistCost ∨ 0 < p.unitVehTimeCost)
     (hboTrEW : ∀ n', 0 < g.boTrEW n') (hboTrNS : ∀ n, 0 < g.boTrNS n)
     (hboAlEW : ∀ n', 0 < g.boAlEW n') (hboAlNS : ∀ n, 0 < g.boAlNS n) :
-    (cdSweep p g pol).IsPos := by
-  have hproj := cdProjectHeadways_isPos hp hg hpol hcost hboTrEW hboTrNS
-  have hdEW := cdStepDeltaEW_spec p g hp hg hcost hboAlEW _ hproj
-  exact (cdStepDeltaNS_spec p g hp hg hcost hboAlNS _ hdEW.1).1
+    (cdSweep p g pol).IsPos :=
+  cdClampHeadways_isPos hp
+    (cdUnconstrainedSweep_spec p g hp hg hpol hcost hboTrEW hboTrNS hboAlEW hboAlNS).1
 
-/-- **Monotonic descent of the Appendix C sweep** (`\label{app3}`, Step 5): starting from any
-capacity-feasible positive policy `pol`, one complete sweep `cdSweep p g pol` never increases
-`discreteHetTotalCost`. -/
-theorem discreteHetTotalCost_cdSweep_le {N : ℕ} {p : TransitParams} {g : DiscreteHetGrid N}
+/-- A full coordinate descent sweep `cdSweep` enforces `discreteHetSatisfiesCapacity` across all
+`2 N` corridors (`Step 4` of Appendix C, Eq. (23)). -/
+theorem cdSweep_satisfiesCapacity {N : ℕ} {p : TransitParams} {g : DiscreteHetGrid N}
     {pol : DiscreteHetPolicy N} (hp : p.IsPos) (hg : g.IsNonneg) (hpol : pol.IsPos)
-    (hcap : discreteHetSatisfiesCapacity p g pol)
     (hcost : 0 < p.unitVehDistCost ∨ 0 < p.unitVehTimeCost)
     (hboTrEW : ∀ n', 0 < g.boTrEW n') (hboTrNS : ∀ n, 0 < g.boTrNS n)
     (hboAlEW : ∀ n', 0 < g.boAlEW n') (hboAlNS : ∀ n, 0 < g.boAlNS n) :
+    discreteHetSatisfiesCapacity p g (cdSweep p g pol) :=
+  cdClampHeadways_satisfiesCapacity hp hg
+    (cdUnconstrainedSweep_spec p g hp hg hpol hcost hboTrEW hboTrNS hboAlEW hboAlNS).1
+
+/-- Steps 2–3 of Appendix C (`cdCandHeadways` followed by `cdStepDeltaEW` and `cdStepDeltaNS`)
+monotonically decrease `discreteHetTotalCost` from any positive policy `pol`. -/
+theorem discreteHetTotalCost_cdUnconstrainedSweep_le {N : ℕ} {p : TransitParams}
+    {g : DiscreteHetGrid N} {pol : DiscreteHetPolicy N} (hp : p.IsPos) (hg : g.IsNonneg)
+    (hpol : pol.IsPos) (hcost : 0 < p.unitVehDistCost ∨ 0 < p.unitVehTimeCost)
+    (hboTrEW : ∀ n', 0 < g.boTrEW n') (hboTrNS : ∀ n, 0 < g.boTrNS n)
+    (hboAlEW : ∀ n', 0 < g.boAlEW n') (hboAlNS : ∀ n, 0 < g.boAlNS n) :
+    discreteHetTotalCost p g
+        (cdStepDeltaNS p g (cdStepDeltaEW p g (cdCandHeadways p g pol))) ≤
+      discreteHetTotalCost p g pol :=
+  (cdUnconstrainedSweep_spec p g hp hg hpol hcost hboTrEW hboTrNS hboAlEW hboAlNS).2
+
+/-- **Monotonic descent of the Appendix C sweep** when Step 4 capacity clamping is inactive: if the
+unconstrained Step 2–3 iterate `cdStepDeltaNS p g (cdStepDeltaEW p g (cdCandHeadways p g pol))`
+already satisfies `discreteHetSatisfiesCapacity`, then `cdSweep p g pol` never increases
+`discreteHetTotalCost`. -/
+theorem discreteHetTotalCost_cdSweep_le {N : ℕ} {p : TransitParams} {g : DiscreteHetGrid N}
+    {pol : DiscreteHetPolicy N} (hp : p.IsPos) (hg : g.IsNonneg) (hpol : pol.IsPos)
+    (hcost : 0 < p.unitVehDistCost ∨ 0 < p.unitVehTimeCost)
+    (hboTrEW : ∀ n', 0 < g.boTrEW n') (hboTrNS : ∀ n, 0 < g.boTrNS n)
+    (hboAlEW : ∀ n', 0 < g.boAlEW n') (hboAlNS : ∀ n, 0 < g.boAlNS n)
+    (hcap : discreteHetSatisfiesCapacity p g
+      (cdStepDeltaNS p g (cdStepDeltaEW p g (cdCandHeadways p g pol)))) :
     discreteHetTotalCost p g (cdSweep p g pol) ≤ discreteHetTotalCost p g pol := by
-  have hproj_pos := cdProjectHeadways_isPos hp hg hpol hcost hboTrEW hboTrNS
-  have hproj_le := discreteHetTotalCost_cdProjectHeadways_le hp hg hpol hcap hcost hboTrEW hboTrNS
-  have hdEW := cdStepDeltaEW_spec p g hp hg hcost hboAlEW _ hproj_pos
-  have hdNS := cdStepDeltaNS_spec p g hp hg hcost hboAlNS _ hdEW.1
-  exact hdNS.2.trans (hdEW.2.trans hproj_le)
+  have h := cdUnconstrainedSweep_spec p g hp hg hpol hcost hboTrEW hboTrNS hboAlEW hboAlNS
+  rw [cdSweep, cdClampHeadways_eq_self_of_satisfiesCapacity h.1 hcap]
+  exact h.2
 
 end BlockOptimality
 
@@ -1257,8 +1244,8 @@ private theorem two_mul_sqrt_lt_recipLinear {a b x : ℝ} (ha : 0 < a) (hb : 0 <
 \delta_{EW}` instead of `4 \delta_{EW}`
 in the numerator and divides by the `{E, W}`-only boarding+alighting row sum
 `boAlEW_dir / g.cellWidth = \Delta \sum_n (\lambda_{bo}^{EW} + \lambda_{al}^{EW})` rather than
-the 4-direction boarding+transferring row sum `g.boTrEW n' / g.cellWidth`. -/
-noncomputable def printedCdHeadwayEW {N : ℕ} (p : TransitParams) (g : DiscreteHetGrid N)
+the `{E, W}` boarding+transferring row sum `g.boTrEW n' / g.cellWidth`. -/
+@[expose] noncomputable def printedCdHeadwayEW {N : ℕ} (p : TransitParams) (g : DiscreteHetGrid N)
     (pol : DiscreteHetPolicy N) (boAlEW_dir : ℝ) (n' : Fin N) : ℝ :=
   Real.sqrt
     ((2 * pol.deltaEW n' *
@@ -1268,17 +1255,21 @@ noncomputable def printedCdHeadwayEW {N : ℕ} (p : TransitParams) (g : Discrete
      (boAlEW_dir / g.cellWidth))
 
 /-- Verbatim printed east/west line-density formula in Appendix C
-(`\label{Eq_coordinate_descent_hetnet_delta}` evaluated at `\omega_w = \beta_w`), which retains
-an uncancelled factor `2 \Delta` relative to the denominator (`\Delta / (4 v_w)` instead of
-`1 / (8 v_w)`) and prints `\pi_s / \mu` instead of `2 \pi_s / \mu` on the stop-cost term. -/
-noncomputable def printedCdDensityEW {N : ℕ} (p : TransitParams) (g : DiscreteHetGrid N)
+(Eq. (22), `IEEE-conference-template-062824.tex:597-612`, evaluated at `\omega_w = \beta_w`),
+which omits the factor `2` on agency-cost terms and the factor `4` on `\pi_s / \mu` inside the
+`4 v_w [...]` denominator bracket. -/
+@[expose] noncomputable def printedCdDensityEW {N : ℕ} (p : TransitParams) (g : DiscreteHetGrid N)
     (pol : DiscreteHetPolicy N) (n' : Fin N) : ℝ :=
   Real.sqrt
-    ((p.walkFactor * g.boAlEW n' / (4 * p.walkSpeed)) /
-     ((cdDensityDenomEW p g pol n' -
-         2 * g.cellWidth *
-           (p.unitStopCost / p.vot * g.cellWidth * ∑ n : Fin N, pol.deltaNS n)) /
-       (2 * g.cellWidth)))
+    ((p.walkFactor * (g.boAlEW n' / g.cellWidth) / (4 * p.walkSpeed)) /
+     (p.unitLineCost * ((N : ℝ) * g.cellWidth) / p.vot +
+      p.unitStopCost / p.vot * g.cellWidth * ∑ n : Fin N, pol.deltaNS n +
+      (1 / pol.hEW n') *
+        (p.unitVehDistCost * ((N : ℝ) * g.cellWidth) / p.vot +
+         p.unitVehTimeCost * ((N : ℝ) * g.cellWidth) / (p.vot * p.cruiseSpeed) +
+         p.unitVehTimeCost * p.stopDelay / p.vot * g.cellWidth * ∑ n : Fin N, pol.deltaNS n) +
+      p.unitVehTimeCost * p.stopDelay / p.vot * g.cellWidth * ∑ n : Fin N, pol.qNS n +
+      p.stopDelay * (g.flEW n' / g.cellWidth)))
 
 /-- Concrete Erratum 4a counterexample on `paperBenchmarkParams 25`,
 `DiscreteHetGrid.ofDemandField 2 5 asymmetricBenchmarkDemand`, and `benchmarkDiscreteHetPolicy` at
@@ -1395,14 +1386,19 @@ theorem paperBenchmark_printedCdDensityEW_suboptimal :
     norm_num
   have hcand_val : cdCandDensityEW p g pol 0 = Real.sqrt (265000 / 16841) := by
     rw [cdCandDensityEW, hnum, hden]; norm_num
-  have hpr_val : dpr = Real.sqrt (2650000 / 16841) := by
+  have hpr_val : dpr = Real.sqrt (795000 / 43699) := by
     dsimp only [dpr]
-    rw [printedCdDensityEW, hboAl, hden]
-    simp only [p, g, paperBenchmarkParams_walkFactor, paperBenchmarkParams_walkSpeed,
-      paperBenchmarkParams_unitStopCost, DiscreteHetGrid.ofDemandField_cellWidth]
+    rw [printedCdDensityEW, hboAl, hflEW]
+    simp only [p, g, pol, paperBenchmarkParams_walkFactor, paperBenchmarkParams_walkSpeed,
+      paperBenchmarkParams_unitLineCost, paperBenchmarkParams_unitStopCost,
+      paperBenchmarkParams_unitVehDistCost, paperBenchmarkParams_unitVehTimeCost,
+      paperBenchmarkParams_vot, paperBenchmarkParams_cruiseSpeed, paperBenchmarkParams_stopDelay,
+      DiscreteHetGrid.ofDemandField_cellWidth, DiscreteHetPolicy.qNS_def,
+      benchmarkDiscreteHetPolicy_deltaNS, benchmarkDiscreteHetPolicy_hEW,
+      benchmarkDiscreteHetPolicy_hNS, Fin.sum_univ_two, Matrix.cons_val_zero, Matrix.cons_val_one]
     norm_num
   have hpr_pos : 0 < dpr := by rw [hpr_val]; exact Real.sqrt_pos.mpr (by norm_num)
-  have hsq_pr : dpr ^ 2 = 2650000 / 16841 := by rw [hpr_val, Real.sq_sqrt (by norm_num)]
+  have hsq_pr : dpr ^ 2 = 795000 / 43699 := by rw [hpr_val, Real.sq_sqrt (by norm_num)]
   have hne : dpr ≠ cdCandDensityEW p g pol 0 := by
     rw [hpr_val, hcand_val]; intro heq
     have hsq := congrArg (fun x ↦ x ^ 2) heq
@@ -1423,6 +1419,75 @@ theorem paperBenchmark_printedCdDensityEW_suboptimal :
     discreteHetTotalCost p g (setDeltaEW pol 0 dpr)
   rw [hnum, hden] at hsub1 hsub2
   linarith
+
+/-- Witness showing that when Step 4 capacity clamping activates (`hcap` at Step 3 fails), the
+Appendix C sweep `cdSweep` preserves `discreteHetSatisfiesCapacity` yet can strictly increase
+`discreteHetTotalCost` from a capacity-feasible positive policy (`83 < 167 / 2`) on a grid
+realized from a nonnegative `DemandField`. -/
+theorem cdSweep_cost_increase_of_binding_capacity :
+    let p : TransitParams := ⟨1, 1, 0, 0, 1, 1, 1, 1, 1, 1, 0, 0⟩
+    let lam : DemandField :=
+      { bo := fun _ _ ↦ 4, al := fun _ _ ↦ 5, fl := fun _ _ ↦ 8, tr := fun _ _ ↦ 0 }
+    let g := DiscreteHetGrid.ofDemandField 1 1 lam
+    let pol : DiscreteHetPolicy 1 := ⟨![2], ![2], ![1 / 4], ![1 / 4]⟩
+    p.IsPos ∧ g.IsNonneg ∧ pol.IsPos ∧ discreteHetSatisfiesCapacity p g pol ∧
+      discreteHetSatisfiesCapacity p g (cdSweep p g pol) ∧
+      discreteHetTotalCost p g pol < discreteHetTotalCost p g (cdSweep p g pol) := by
+  intro p lam g pol
+  have hp : p.IsPos := by rw [TransitParams.isPos_def]; dsimp only [p]; norm_num
+  have hlam : lam.IsNonnegOn ((1 : ℕ) * (1 : ℝ)) := fun _ _ _ _ _ ↦ by norm_num [lam]
+  have hg : g.IsNonneg := DiscreteHetGrid.ofDemandField_isNonneg (by norm_num) hlam
+  let g0 : DiscreteHetGrid 1 := ⟨1, ![36], ![36], ![8], ![8], ![16], ![16], 32, 0, ![8], ![8]⟩
+  have hg_eq : g = g0 := by
+    have hcard : Fintype.card Direction = 4 := by decide
+    ext <;> simp [g, g0, lam, hcard] <;> norm_num
+  have hpol : pol.IsPos := by simp [pol]
+  refine ⟨hp, hg, hpol, ?_⟩
+  rw [hg_eq]
+  have hcap0 : discreteHetSatisfiesCapacity p g0 pol := by
+    simp [DiscreteHetPolicy.qEW_def, DiscreteHetPolicy.qNS_def, p, g0, pol]; norm_num
+  have hcap1 : discreteHetSatisfiesCapacity p g0 (cdSweep p g0 pol) :=
+    cdSweep_satisfiesCapacity hp (hg_eq ▸ hg) hpol (Or.inr (by norm_num))
+      (fun _ ↦ by norm_num [g0]) (fun _ ↦ by norm_num [g0])
+      (fun _ ↦ by norm_num [g0]) (fun _ ↦ by norm_num [g0])
+  have hsq : ∀ {a b : ℝ}, 0 ≤ b → a = b ^ 2 → Real.sqrt a = b := fun hb h ↦ h ▸ Real.sqrt_sq hb
+  have hfr : List.finRange 1 = [0] := by decide
+  have hcandEW : cdCandHeadwayEW p g0 pol 0 = 1 := by
+    dsimp only [cdCandHeadwayEW]; refine hsq (by norm_num) ?_
+    simp [cdHeadwayNumerEW, cdHeadwayDenomEW, p, g0, pol]; norm_num
+  have hstep1 : cdStepCandHEW p g0 pol = ⟨![2], ![2], ![1], ![1 / 4]⟩ := by
+    rw [cdStepCandHEW, hfr]; simp only [List.foldl_cons, List.foldl_nil, hcandEW]
+    ext k <;> fin_cases k <;> simp [pol]
+  have hcandNS : cdCandHeadwayNS p g0 (cdStepCandHEW p g0 pol) 0 = 1 := by
+    dsimp only [cdCandHeadwayNS]; refine hsq (by norm_num) ?_
+    simp [cdHeadwayNumerNS, cdHeadwayDenomNS, hstep1, p, g0]; norm_num
+  have hstep2 : cdCandHeadways p g0 pol = ⟨![2], ![2], ![1], ![1]⟩ := by
+    rw [cdCandHeadways, cdStepCandHNS, hfr]; simp only [List.foldl_cons, List.foldl_nil, hcandNS]
+    ext k <;> fin_cases k <;> simp [hstep1]
+  have hdEW : cdCandDensityEW p g0 (cdCandHeadways p g0 pol) 0 = 3 / 2 := by
+    dsimp only [cdCandDensityEW]; refine hsq (by norm_num) ?_
+    simp [cdDensityNumerEW, cdDensityDenomEW, hstep2, p, g0]; norm_num
+  have hstep3 : cdStepDeltaEW p g0 (cdCandHeadways p g0 pol) = ⟨![3 / 2], ![2], ![1], ![1]⟩ := by
+    rw [cdStepDeltaEW, hfr]; simp only [List.foldl_cons, List.foldl_nil, hdEW]
+    ext k <;> fin_cases k <;> simp [hstep2]
+  have hdNS : cdCandDensityNS p g0 (cdStepDeltaEW p g0 (cdCandHeadways p g0 pol)) 0 = 3 / 2 := by
+    dsimp only [cdCandDensityNS]; refine hsq (by norm_num) ?_
+    simp [cdDensityNumerNS, cdDensityDenomNS, hstep3, DiscreteHetPolicy.qEW_def, p, g0]; norm_num
+  have hstep4 : cdStepDeltaNS p g0 (cdStepDeltaEW p g0 (cdCandHeadways p g0 pol)) =
+      ⟨![3 / 2], ![3 / 2], ![1], ![1]⟩ := by
+    rw [cdStepDeltaNS, hfr]; simp only [List.foldl_cons, List.foldl_nil, hdNS]
+    ext k <;> fin_cases k <;> simp [hstep3]
+  have hsw : cdSweep p g0 pol = ⟨![3 / 2], ![3 / 2], ![3 / 16], ![3 / 16]⟩ := by
+    ext k <;> fin_cases k <;> simp [cdSweep, cdClampHeadways, hstep4, p, g0] <;> norm_num
+  have hc0 : discreteHetTotalCost p g0 pol = 83 := by
+    rw [discreteHetTotalCost_def, discreteHetAgencyCost_def, discreteHetPassengerCost_def]
+    simp only [DiscreteHetPolicy.qEW_def, DiscreteHetPolicy.qNS_def, Fin.sum_univ_one,
+      Matrix.cons_val_zero, p, g0, pol]; norm_num
+  have hc1 : discreteHetTotalCost p g0 (cdSweep p g0 pol) = 167 / 2 := by
+    rw [hsw, discreteHetTotalCost_def, discreteHetAgencyCost_def, discreteHetPassengerCost_def]
+    simp only [DiscreteHetPolicy.qEW_def, DiscreteHetPolicy.qNS_def, Fin.sum_univ_one,
+      Matrix.cons_val_zero, p, g0]; norm_num
+  exact ⟨hcap0, hcap1, by rw [hc0, hc1]; norm_num⟩
 
 end ErrataWitnesses
 

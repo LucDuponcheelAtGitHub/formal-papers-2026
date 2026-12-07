@@ -1,12 +1,14 @@
 # A Primal--Dual Penalty Algorithm and Optimal Control of the Double Integrator (`arXiv:2606.06756`)
 
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of **Regina S. Burachik, C. Yalçın Kaya, and Xuemei Liu**, *"A Primal--Dual Penalty Algorithm and Optimal Control of the Double Integrator"*, `arXiv:2606.06756`.
 
 ## Formalization Notes
 
 - **Paper**: *A Primal--Dual Penalty Algorithm and Optimal Control of the Double Integrator*
 - **Authors**: Regina S. Burachik, C. Yalçın Kaya, Xuemei Liu
-- **Source**: `arXiv:2606.06756` (https://arxiv.org/abs/2606.06756, `PDP_DI.tex`, submitted 2026-06-12)
+- **Source**: `arXiv:2606.06756v2` (https://arxiv.org/abs/2606.06756, `PDP_DI.tex`, submitted 2026-06-12)
 
 All counterexamples and amended statements below are formalized on the canonical Hilbert carrier
 `L2Unit := MeasureTheory.Lp ℝ 2 (MeasureTheory.volume.restrict (Set.Icc (0 : ℝ) 1))` inside

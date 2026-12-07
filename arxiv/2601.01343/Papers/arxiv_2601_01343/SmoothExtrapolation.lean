@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Chenjie Zhong, Zhipeng Li, Shangzhi Xu,
    Xiaohu Li, Luodan Zhang, Jianjun Yuan, "A Globally Convergent Variational Framework for Mode
-   Number Detection via Spectral Cutting Curves", arXiv:2601.01343 (v1),
+   Number Detection via Spectral Cutting Curves", arXiv:2601.01343 (v3),
    https://arxiv.org/abs/2601.01343. Original paper copyright (c) 2026 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -29,7 +29,7 @@ import TauCeti.MeasureTheory.Integral.IntervalIntegral.AbsolutelyContinuousFun
 # Smooth Cubic-Hermite Spectrum Extrapolation (`Section 3.2`)
 
 Formalizes the boundary-treatment smooth extrapolation step (`main.tex:618–620`, `Alg. 1` line 3,
-`Alg. 2` line 3) of `arXiv:2601.01343v1`:
+`Alg. 2` line 3) of `arXiv:2601.01343v3`:
 
 - **Cubic-Hermite end wings** (`hermiteLeftExt`, `hermiteRightExt`): on `[a - δ, a]` and
   `[b, b + δ]` (`δ > 0`), append smooth cubic Hermite segments decaying from `(f(a), f'(a))` and
@@ -59,7 +59,7 @@ Formalizes the boundary-treatment smooth extrapolation step (`main.tex:618–620
 
 ## Source correspondence
 
-* `main.tex` (`arXiv:2601.01343v1`):
+* `main.tex` (`arXiv:2601.01343v3`):
   * Algorithm 1 line 3 (`\label{alg:algorithm}`, line 214), Section 3.2 (lines 618–620),
     Algorithm 2 line 3 (`\label{alg:workflow}`, line 664).
 

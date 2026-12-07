@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Bo Tan, Zhen Zhang, Qing-Long Zhou, "Metric
-   Poissonian Pair Correlation Property Part 1: The Case \(n+\log n\)", arXiv:2610.22836 (v1),
+   Poissonian Pair Correlation Property Part 1: The Case \(n+\log n\)", arXiv:2610.22836 (v2),
    https://arxiv.org/abs/2610.22836. Original paper copyright (c) 2026 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -25,7 +25,7 @@ pointwise Mellin inversion, the exact integral representation of the dyadic bloc
 $F_{H,J}(\alpha)$, and the two-fold integration-by-parts decay estimate outside the localized
 frequency band $\mathcal{T}_X = [\pi a X / 2,\, 64 \pi b X]$ from Subsection 3.2 of Bo Tan, Zhen
 Zhang, and Qing-Long Zhou, *Metric Poissonian Pair Correlation Property Part 1: The Case $n + \log
-n$* (`arXiv:2610.22836v1`).
+n$* (`arXiv:2610.22836v2`).
 
 ## Main declarations
 

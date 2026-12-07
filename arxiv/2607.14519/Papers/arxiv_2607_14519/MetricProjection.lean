@@ -52,10 +52,11 @@ for Mohammed Alshahrani,
 
 Anchored to `main.tex` (`arXiv:2607.14519v1`):
 
-- `\label{sec:notation}`: `sdMetricInner`, `sdMetricNorm`.
-- `\label{eq:metric_projection}`, `\label{eq:proj_char}`: `sdMetricProj`, `eq_sdMetricProj_iff`,
-  `isMinOn_half_sdMetricNorm_sq_sdMetricProj`, `existsUnique_isMinOn_half_sdMetricNorm_sq`.
-- `\label{lem:metric_projection_continuity}`: `locallyLipschitzOn_uncurry_sdMetricProj`,
+- Section 2 (`main.tex:228-260`): `sdMetricInner`, `sdMetricNorm`.
+- Section 2, Eq. (2) and Lemma 1 / Eq. (3) (`main.tex:265-285`): `sdMetricProj`,
+  `eq_sdMetricProj_iff`, `isMinOn_half_sdMetricNorm_sq_sdMetricProj`,
+  `existsUnique_isMinOn_half_sdMetricNorm_sq`.
+- Section 4.3, Lemma 8 (`main.tex:690-754`): `locallyLipschitzOn_uncurry_sdMetricProj`,
   `continuousOn_uncurry_sdMetricProj`, `lipschitzOn_uncurry_sdMetricProj_of_isCompact`,
   `exists_pos_norm_sdMetricProj_sub_le_of_isCompact`, `isCompact_setOf_isMetricOperator`.
 
@@ -64,7 +65,7 @@ Anchored to `main.tex` (`arXiv:2607.14519v1`):
 See `README.md#formalization-notes`.
 -/
 
-@[expose] public section
+public section
 
 open Filter Matrix Metric Set Topology
 open scoped InnerProductSpace Matrix.Norms.L2Operator NNReal
@@ -79,7 +80,7 @@ variable {n : ℕ}
 
 /-- The matrix-weighted inner product $\langle x, y \rangle_Q := \langle x, Q y \rangle$ on
 `EuclideanSpace ℝ (Fin n)`. -/
-noncomputable def sdMetricInner (Q : Matrix (Fin n) (Fin n) ℝ)
+@[expose] noncomputable def sdMetricInner (Q : Matrix (Fin n) (Fin n) ℝ)
     (x y : EuclideanSpace ℝ (Fin n)) : ℝ :=
   ⟪x, Matrix.toEuclideanCLM (n := Fin n) (𝕜 := ℝ) Q y⟫_ℝ
 
@@ -91,7 +92,7 @@ theorem sdMetricInner_def (Q : Matrix (Fin n) (Fin n) ℝ)
 
 /-- The matrix-weighted norm $\|x\|_Q := \sqrt{\langle x, x \rangle_Q}$ on
 `EuclideanSpace ℝ (Fin n)`. -/
-noncomputable def sdMetricNorm (Q : Matrix (Fin n) (Fin n) ℝ)
+@[expose] noncomputable def sdMetricNorm (Q : Matrix (Fin n) (Fin n) ℝ)
     (x : EuclideanSpace ℝ (Fin n)) : ℝ :=
   Real.sqrt (sdMetricInner Q x x)
 
@@ -609,7 +610,7 @@ variable {n : ℕ}
 
 /-- The $Q$-metric projection $P_{S, Q}(y) := \arg\min_{z \in S} \frac{1}{2}\|z - y\|_Q^2$ onto
 `S : Set (EuclideanSpace ℝ (Fin n))` induced by `Q : Matrix (Fin n) (Fin n) ℝ`. -/
-noncomputable def sdMetricProj (S : Set (EuclideanSpace ℝ (Fin n)))
+@[expose] noncomputable def sdMetricProj (S : Set (EuclideanSpace ℝ (Fin n)))
     (Q : Matrix (Fin n) (Fin n) ℝ) (y : EuclideanSpace ℝ (Fin n)) :
     EuclideanSpace ℝ (Fin n) :=
   MonotoneOperator.metricProj (Matrix.toEuclideanCLM (n := Fin n) (𝕜 := ℝ) Q) S y

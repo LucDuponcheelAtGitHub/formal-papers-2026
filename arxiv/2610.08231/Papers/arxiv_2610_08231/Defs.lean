@@ -18,11 +18,11 @@ public import Mathlib.MeasureTheory.Integral.Bochner.Basic
 public import Mathlib.MeasureTheory.Measure.Lebesgue.Basic
 
 /-!
-# Core Definitions for OSFP4 Quantization (`arXiv:2610.08231v1`)
+# Core Definitions for OSFP4 Quantization (`arXiv:2610.08231v2`)
 
 Core constellations, nearest-neighbor and multiplicatively dithered FP4 quantizers, smoothed
 relative error functions, block-16 matrix partitioning, diagonal smoothing operators, and
-closed-form RTN and SIC quadratic loss functions from `arXiv:2610.08231v1`.
+closed-form RTN and SIC quadratic loss functions from `arXiv:2610.08231v2`.
 
 ## Main declarations
 

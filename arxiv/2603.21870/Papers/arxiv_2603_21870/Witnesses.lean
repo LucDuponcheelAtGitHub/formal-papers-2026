@@ -27,9 +27,9 @@ Concrete, non-degenerate instances of the smooth structures and theorems of `arX
 2. `omegaPlusSurface`, `omegaNegSurface`, `omegaSurface_witness` (`η̂ = η - dτ`), and
    non-constant `τ` witnesses `omegaNonConstTau_witness`, `omegaNonConstTau_dTau_ne_zero`,
    `omegaNonConstTau_plus_sign_false`.
-3. Shared helper constructors and lemmas (`oneFormOnReal`, `zeroFormOfFn`, `wedgeCLM42`,
-   `mkWedgeSurface42`, `mkOmegaPlusSurface`, `mkOmegaNegSurface`, `mkOmegaIsoWith`) used by
-   the companion witness modules:
+3. Shared helper constructors and lemmas (`mem_mk_submodule`, `oneFormOnReal`, `zeroFormOfFn`,
+   `wedgeCLM42`, `mkWedgeSurface42`, `mkOmegaPlusSurface`, `mkOmegaNegSurface`, `mkOmegaIsoWith`)
+   used by the companion witness modules:
    - `Papers.arxiv_2603_21870.WitnessesPermutability`: Theorem 2.3 global
      `φ(x) = Real.exp x` witnesses (`expPermiso_witness`, `expLieDarboux_witness`).
    - `Papers.arxiv_2603_21870.WitnessesOmega`: `Ω`-subclass witnesses

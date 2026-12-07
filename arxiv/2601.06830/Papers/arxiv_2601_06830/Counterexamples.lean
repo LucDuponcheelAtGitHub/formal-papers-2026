@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Yinan Hu, Esteban G. Tabak, "Constrained
-   Density Estimation via Optimal Transport", arXiv:2601.06830 (v1),
+   Density Estimation via Optimal Transport", arXiv:2601.06830 (v2),
    https://arxiv.org/abs/2601.06830. Original paper copyright (c) 2026 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -24,7 +24,7 @@ import Mathlib.Analysis.SpecialFunctions.Integrals.Basic
 # Counterexamples to Unrepaired Statements
 
 This module provides compiling Lean 4 counterexamples on genuine canonical carriers (satisfying all
-standing and local assumptions of `arXiv:2601.06830v1`, `Paper_Yinan.tex`) for the mathematical
+standing and local assumptions of `arXiv:2601.06830v2`, `Paper_Yinan.tex`) for the mathematical
 discrepancies identified in the source text, proved under standard Lean axioms.
 
 ## Main declarations
@@ -53,7 +53,7 @@ discrepancies identified in the source text, proved under standard Lean axioms.
 
 ## Source correspondence
 
-* `Paper_Yinan.tex` (`arXiv:2601.06830v1`):
+* `Paper_Yinan.tex` (`arXiv:2601.06830v2`):
   1. Definition 2 marginal swap (lines 183, 194): `swapped_marginal_coupling_infeasible`.
   2. Lemma 1 (`lemma:monotone_map`, lines 209–216) without atomlessness:
      `monge_minimizer_non_monotone_with_atoms`.

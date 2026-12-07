@@ -1,5 +1,7 @@
 # Formalization of *On a two-color partition series and its companions* (`arXiv:2606.30208`)
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Complete Lean 4 formalization of George E. Andrews and Mohamed El Bachraoui, *"On a two-color partition series and its companions"* (`arXiv:2606.30208`), proved entirely under standard Lean axioms.
 
 ## Overview

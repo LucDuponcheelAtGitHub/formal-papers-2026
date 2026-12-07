@@ -21,7 +21,7 @@ import TauCeti.Geometry.Manifold.Riemannian.Hessian.ChainRule
 
 Formalizes the weighted Bochner identity, adapted-frame Hessian lower bound, Ricci-bounded
 weighted Bochner inequality, and differentiated mean-curvature right-hand side identity for
-`arXiv:2610.24745v1` (*Interior gradient estimates for mean curvature equations on Riemannian
+`arXiv:2610.24745v2` (*Interior gradient estimates for mean curvature equations on Riemannian
 manifolds*, by Weiyang Li and Fanheng Xu), under standard Lean axioms.
 
 ## Main declarations
@@ -38,7 +38,7 @@ All declarations live in `Papers.«arxiv-2610.24745»`:
 
 ## Source correspondence
 
-- `mean_curvature_equation.tex` (`arXiv:2610.24745v1`):
+- `mean_curvature_equation.tex` (`arXiv:2610.24745v2`):
   - Lemma 2.3 (`\label{lem:bochner}`), part 1: `principalOp_gradNormSq_eq_at`,
     `principalOp_gradNormSq_eq_of_mem_nonvanishingGradSet`.
   - Lemma 2.3 (`\label{lem:bochner}`), part 2: `hessianSqNorm_ge_of_principalOp`.

@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Martin Klazar, "Thomassen's proof and
-   Filippov's proof of the Weak Jordan Theorem", arXiv:2604.04296 (v1),
+   Filippov's proof of the Weak Jordan Theorem", arXiv:2604.04296 (v4),
    https://arxiv.org/abs/2604.04296. Original paper copyright (c) 2026 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -19,7 +19,7 @@ public import Papers.arxiv_2604_04296.ThomassenPL
 
 Formalization of the algebraic corner-orientation and one-sided PL velocity geometry used in
 Claim 1 and Claim 2 of Martin Klazar's *"Thomassen's proof and Filippov's proof of the Weak Jordan
-Theorem"* (`arXiv:2604.04296v1`, Section 2, lines 623–721), under standard Lean axioms:
+Theorem"* (`arXiv:2604.04296v4`, Section 2, lines 623–721), under standard Lean axioms:
 
 - 2D cross product `det2` (bridged to `TauCeti.cross2` via `det2_eq_cross2`), quarter-turn `rot90`,
   and algebraic angular-sector predicates `OnLeftAtVertex` and `OnRightAtVertex` with 3-ray

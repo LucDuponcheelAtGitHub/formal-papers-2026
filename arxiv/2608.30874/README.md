@@ -1,5 +1,7 @@
 # Provably Safe Decentralized Contingency MPC under State-Only Information and Limited Sensing for Nonlinear Multi-agent Systems
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of `arXiv:2608.30874` in `namespace Papers.arxiv_2608_30874`.
 
 ## Formalization Notes
@@ -71,7 +73,7 @@ Sensing for Nonlinear Multi-agent Systems"*, `arXiv:2608.30874` (`root.tex`).
 - **Title**: *Provably Safe Decentralized Contingency MPC under State-Only Information and Limited Sensing for Nonlinear Multi-agent Systems*
 - **Author(s)**: Max Studt, Georg Schildbach
 - **Copyright**: Copyright © 2026 Max Studt, Georg Schildbach (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2608.30874 (`arXiv:2608.30874`); arXiv math.OC (2026)
+- **Source**: https://arxiv.org/abs/2608.30874 (`arXiv:2608.30874v1`); arXiv math.OC (2026)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` are an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.

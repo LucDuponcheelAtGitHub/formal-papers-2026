@@ -275,7 +275,7 @@ theorem nathansonTotient_eq_sum_moebius_sub_one {m : ℕ} (hm : 1 ≤ m) :
   rw [← hres]
   exact Nat.sum_divisorsAntidiagonal (f := fun d e ↦ (μ d : ℤ) * ((2 : ℤ) ^ e - 1)) (n := m)
 
-/-- **Theorem 1.1 (`\label{Nathanson Theorem}`, Nathanson 2007, Theorem 3)**:
+/-- **Theorem 1.1 (Nathanson 2007, Theorem 3)**:
 For all positive integers $m > 1$,
 $$\Phi(m) = \sum_{d \mid m} \mu(d) 2^{m/d}.$$ -/
 theorem nathansonTotient_eq_sum_moebius {m : ℕ} (hm : 1 < m) :
@@ -295,7 +295,7 @@ theorem nathansonTotient_eq_natAbs_sum_moebius {m : ℕ} (hm : 1 < m) :
   have h := nathansonTotient_eq_sum_moebius hm
   exact_mod_cast congrArg Int.natAbs h
 
-/-- **Theorem 2.3 (`\label{thm for bound}`, Chatterjee–Mandal–Mohan)**:
+/-- **Theorem 2.3 (Chatterjee–Mandal–Mohan)**:
 For every integer $n \ge 4$, $\Phi(n) \ge 2^n - 2^{n-2}$. -/
 theorem nathansonTotient_ge_two_pow_sub {n : ℕ} (hn : 4 ≤ n) :
     2 ^ n - 2 ^ (n - 2) ≤ nathansonTotient n := by
@@ -406,7 +406,7 @@ private lemma dvd_two_mul_of_squarefree_dvd_two_pow_mul {a m d : ℕ}
       Nat.Coprime.pow_right a (Nat.prime_two.coprime_iff_not_dvd.mpr hd_odd.not_two_dvd_nat).symm
     exact dvd_trans (hcop_d.dvd_of_dvd_mul_left hdvd) (dvd_mul_left m 2)
 
-/-- **Lemma 2.4 (`\label{Lemma 1}`, Ayad–Kihel 2009; Chatterjee–Mandal–Mohan)**:
+/-- **Lemma 2.4 (Ayad–Kihel 2009; Chatterjee–Mandal–Mohan)**:
 For every integer $n \ge 3$, $6$ divides $\Phi(n)$. -/
 theorem six_dvd_nathansonTotient {n : ℕ} (hn : 3 ≤ n) :
     6 ∣ nathansonTotient n := by

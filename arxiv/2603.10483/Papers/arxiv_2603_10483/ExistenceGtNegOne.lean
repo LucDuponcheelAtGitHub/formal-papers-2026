@@ -11,7 +11,9 @@ module
    implied. See README.md.
 -/
 
-public import Papers.arxiv_2603_10483.DiscreteApproximation
+public import Mathlib.MeasureTheory.Measure.Support
+public import Papers.arxiv_2603_10483.ConeMarginShrink
+import Papers.arxiv_2603_10483.DiscreteApproximation
 public import Papers.arxiv_2603_10483.DiscreteGtNegOne
 
 import Mathlib.Analysis.SpecificLimits.Basic
@@ -23,29 +25,31 @@ import Mathlib.Topology.Order.Compact
 # Existence of Weak Solutions for $-1 < \kappa < 0$
 
 This module formalizes the existence theorems for the near-field refraction problem with loss of
-energy in the regime $-1 < \kappa < 0$ from Section 6.2 (`\label{thm6.2}`) and Section 1
-(`\label{thm1.2}`) of Feida Jiang and Haokun Sui, *Near Field Refraction Problem With Loss of
+energy in the regime $-1 < \kappa < 0$ from Section 6.2 (`Theorem 6.2`) and Section 1
+(`Theorem 1.2`) of Feida Jiang and Haokun Sui, *Near Field Refraction Problem With Loss of
 Energy in Negative Refractive Index Material*, `arXiv:2603.10483v1`, together with a concrete
 non-degenerate $\mathbb{R}^3$ witness, under standard Lean axioms.
 
 ## Main declarations
 
 * `Papers.arxiv_2603_10483.thm6_2_discrete_existence_gt_neg_one`: existence of discrete
-  polyhedral-oval weak solutions for finite sums of Dirac masses (`\label{thm6.2}`), with exact
+  polyhedral-oval weak solutions for finite sums of Dirac masses (`Theorem 6.2`), with exact
   off-anchor energy matching and strict energy surplus at $P_0$.
-* `Papers.arxiv_2603_10483.thm1_2_existence_gt_neg_one_with_anchor`: existence of weak solutions
-  for general finite Borel measures with prescribed anchor $P_0 \in
-  \mathrm{supp}(\mu|_{\overline{D}})$
-  and exact equality $G_{\mathcal{R}}(\omega) = \mu(\omega)$ away from $P_0$ (`\label{thm1.2}`).
-* `Papers.arxiv_2603_10483.thm1_2_existence_gt_neg_one`: unconditional existence of weak
-  solutions for any finite Borel measure on $\overline{D}$ (`\label{thm1.2}`).
+* `Papers.arxiv_2603_10483.thm1_2_existence_gt_neg_one_with_anchor`,
+  `Papers.arxiv_2603_10483.thm1_2_existence_gt_neg_one`: existence of weak solutions for general
+  finite Borel measures on $\overline{D}$ (`Theorem 1.2`) directly under `(B4)`, `(B5)`, and
+  Fresnel non-degeneracy via cone-radius shrinking (`exists_shrunk_r_strict_or_margin_gt_neg_one`).
+* `Papers.arxiv_2603_10483.thm1_2_existence_gt_neg_one_with_anchor_of_hmargin`,
+  `Papers.arxiv_2603_10483.thm1_2_existence_gt_neg_one_of_hmargin`: weak-solution existence under
+  the refracted-ray margin `(2.7)` directly without shrinking $r_0$.
 * `Papers.arxiv_2603_10483.nonvacuity_thm1_2_R3`: concrete non-degenerate $\mathbb{R}^3$
   witness jointly satisfying all admissibility, Fresnel, margin, and non-triviality hypotheses.
 
 ## Source correspondence
 
-* `\label{thm6.2}`: `thm6_2_discrete_existence_gt_neg_one`.
-* `\label{thm1.2}`: `thm1_2_existence_gt_neg_one_with_anchor`, `thm1_2_existence_gt_neg_one`.
+* `Theorem 6.2`: `thm6_2_discrete_existence_gt_neg_one`.
+* `Theorem 1.2`: `thm1_2_existence_gt_neg_one_with_anchor`, `thm1_2_existence_gt_neg_one` (and
+  `*_of_hmargin`).
 -/
 
 public section
@@ -153,7 +157,7 @@ private lemma discreteRefractor_supporting_at_unique_index {n m : ℕ} [NeZero m
   exact hij ▸ hsupp_i
 
 private lemma singleOvalGtNegOne_solution {n : ℕ}
-    {κ τ r₀ c₀ z₁ z₂ A_par A_perp ε : ℝ}
+    {κ τ r₀ c₀ z₁ z₂ A_par A_perp : ℝ}
     {Ω : Set (Metric.sphere (0 : EuclideanSpace ℝ (Fin n)) 1)}
     {D : Set (EuclideanSpace ℝ (Fin n))}
     {P₀ : EuclideanSpace ℝ (Fin n)}
@@ -164,15 +168,10 @@ private lemma singleOvalGtNegOne_solution {n : ℕ}
     (hf_int : IntegrableOn f (closure Ω)
       (MeasureTheory.volume : Measure (EuclideanSpace ℝ (Fin n))).toSphere)
     (hz₁ : 0 < z₁) (hz₂ : 0 < z₂) (hA : 0 < A_par ^ 2 + A_perp ^ 2)
-    (hε : 0 < ε)
-    (hmargin : ∀ x ∈ closure Ω, ∀ Q ∈ closure D, ∀ r : ℝ, 0 < r → r ≤ r₀ →
-      κ + ε ≤ ⟪(x : EuclideanSpace ℝ (Fin n)),
-        ‖Q - r • (x : EuclideanSpace ℝ (Fin n))‖⁻¹ •
-          (Q - r • (x : EuclideanSpace ℝ (Fin n)))⟫_ℝ)
     (hμ_fin : μ (closure D) ≠ ⊤)
-    (hB5 : (μ (closure D)).toReal ≤
-      (1 - fresnelUpperBound κ z₁ z₂ A_par A_perp (κ + ε)) *
-        ∫ x in closure Ω, f x
+    (h_int_ge : ∀ ρ : Metric.sphere (0 : EuclideanSpace ℝ (Fin n)) 1 → ℝ,
+      IsNearFieldRefractorGtNegOne κ r₀ Ω D ρ → (μ (closure D)).toReal ≤
+        ∫ x in closure Ω, f x * refractorTransmission κ z₁ z₂ A_par A_perp ρ x
           ∂(MeasureTheory.volume : Measure (EuclideanSpace ℝ (Fin n))).toSphere)
     (hP₀_mem : P₀ ∈ closure D) (hμ_diff : μ (closure D \ {P₀}) = 0) :
     let b₁ := κ * ‖P₀‖ + r₀ * (1 + κ)
@@ -182,7 +181,6 @@ private lemma singleOvalGtNegOne_solution {n : ℕ}
       ∀ ω : Set (EuclideanSpace ℝ (Fin n)), ω ⊆ closure D → MeasurableSet ω → P₀ ∉ ω →
         refractorMeasureValGtNegOne κ z₁ z₂ A_par A_perp Ω D f ρ ω = (μ ω).toReal := by
   intro b₁ ρ
-  set μ_sph := (MeasureTheory.volume : Measure (EuclideanSpace ℝ (Fin n))).toSphere
   rcases (admissibleDomainsGtNegOne_def κ τ r₀ Ω D).mp hadm with
     ⟨_, hκ₁, hκ₀, _, _, _, _, _, _, _, _, _, hr₀_pos, -⟩
   have h1pk : 0 < 1 + κ := by linarith
@@ -206,26 +204,20 @@ private lemma singleOvalGtNegOne_solution {n : ℕ}
       ⟨fun x _ ↦ hρ_bounds x, fun x₀ _ ↦ ⟨P₀, hP₀_mem, b₁, hsupp_all x₀⟩⟩
   have hf_nn : ∀ x ∈ closure Ω, 0 ≤ f x := fun x hx ↦ hc₀.le.trans (hf_lb x hx)
   have hnull := measure_refractorSingularSet_eq_zero_of_gt_neg_one hadm hρ
-  have h_off : ∀ ω : Set (EuclideanSpace ℝ (Fin n)),
-      ω ⊆ closure D → MeasurableSet ω → P₀ ∉ ω →
-      refractorMeasureValGtNegOne κ z₁ z₂ A_par A_perp Ω D f ρ ω = (μ ω).toReal := by
-    intro ω hω_sub _ hP₀_not
-    have hμ_zero : μ ω = 0 :=
-      measure_mono_null
-        (fun y hy ↦ Set.mem_sdiff_of_mem (hω_sub hy)
-          (fun h ↦ hP₀_not ((Set.mem_singleton_iff.mp h : y = P₀) ▸ hy))) hμ_diff
-    have hsub_sing : traceMapGtNegOne κ Ω D ρ ω ⊆ refractorSingularSet Ω ρ := by
-      intro x hx
+  have h_off : ∀ ω : Set (EuclideanSpace ℝ (Fin n)), ω ⊆ closure D → MeasurableSet ω → P₀ ∉ ω →
+      refractorMeasureValGtNegOne κ z₁ z₂ A_par A_perp Ω D f ρ ω = (μ ω).toReal :=
+    fun ω hω_sub _ hP₀_not ↦ by
+    have hμ_zero : μ ω = 0 := measure_mono_null
+      (fun y hy ↦ Set.mem_sdiff_of_mem (hω_sub hy)
+        (fun h ↦ hP₀_not ((Set.mem_singleton_iff.mp h : y = P₀) ▸ hy))) hμ_diff
+    have hsub_sing : traceMapGtNegOne κ Ω D ρ ω ⊆ refractorSingularSet Ω ρ := fun x hx ↦ by
       by_contra hx_nsing
       rcases mem_traceMapGtNegOne_iff.mp hx with ⟨hx_cl, Q, hQω, hQ_map⟩
-      have hP₀_map : P₀ ∈ refractorMapGtNegOne κ Ω D ρ x :=
-        mem_refractorMapGtNegOne_iff.mpr ⟨hP₀_mem, b₁, hsupp_all x⟩
       have hQP := subsingleton_refractorMapGtNegOne_of_notMem_singularSet hadm hρ
-        ⟨hx_cl, hx_nsing⟩ hQ_map hP₀_map
+        ⟨hx_cl, hx_nsing⟩ hQ_map (mem_refractorMapGtNegOne_iff.mpr ⟨hP₀_mem, b₁, hsupp_all x⟩)
       exact hP₀_not (hQP ▸ hQω)
     rw [refractorMeasureValGtNegOne_def,
-      setIntegral_measure_zero _ (measure_mono_null hsub_sing hnull),
-      hμ_zero, ENNReal.toReal_zero]
+      setIntegral_measure_zero _ (measure_mono_null hsub_sing hnull), hμ_zero, ENNReal.toReal_zero]
   refine ⟨(isWeakSolutionGtNegOne_def κ r₀ z₁ z₂ A_par A_perp Ω D f μ ρ).mpr
     ⟨hρ, fun ω hω_sub hω_meas ↦ ?_⟩, h_off⟩
   have hμω_fin : μ ω ≠ ⊤ := ne_top_of_le_ne_top hμ_fin (measure_mono hω_sub)
@@ -241,42 +233,15 @@ private lemma singleOvalGtNegOne_solution {n : ℕ}
       simp only [mem_traceMapGtNegOne_iff, mem_singleton_iff, exists_eq_left,
         mem_refractorMapGtNegOne_iff]
       exact ⟨And.left, fun hx ↦ ⟨hx, hP₀_mem, b₁, hsupp_all x⟩⟩
-    obtain ⟨_, _, htrans⟩ := refractor_fresnel_bounds_gt_neg_one hadm hρ hz₁ hz₂ hA hε hmargin
-    have hae_le : ∀ᵐ x ∂(μ_sph.restrict (closure Ω)),
-        f x * (1 - fresnelUpperBound κ z₁ z₂ A_par A_perp (κ + ε)) ≤
-          f x * refractorTransmission κ z₁ z₂ A_par A_perp ρ x := by
-      filter_upwards [ae_restrict_mem isClosed_closure.measurableSet,
-        ae_mono Measure.restrict_le_self (compl_mem_ae_iff.mpr hnull)] with x hx₁ hx₂
-      exact mul_le_mul_of_nonneg_left (htrans x ⟨hx₁, hx₂⟩).2.2.1 (hf_nn x hx₁)
-    have hft_int : IntegrableOn
-        (fun x ↦ f x * refractorTransmission κ z₁ z₂ A_par A_perp ρ x) (closure Ω) μ_sph := by
-      refine hf_int.mono' (hf_int.aestronglyMeasurable.mul
-        (aestronglyMeasurable_refractorTransmission_of_gt_neg_one hadm hρ hz₁ hz₂).1) ?_
-      filter_upwards [ae_restrict_mem isClosed_closure.measurableSet,
-        ae_mono Measure.restrict_le_self (compl_mem_ae_iff.mpr hnull)] with x hx₁ hx₂
-      obtain ⟨hlb, _, _, hub⟩ := htrans x ⟨hx₁, hx₂⟩
-      have h0 : 0 ≤ refractorTransmission κ z₁ z₂ A_par A_perp ρ x := by linarith
-      simp_rw [Real.norm_eq_abs]
-      rw [abs_mul, abs_of_nonneg (hf_nn x hx₁), abs_of_nonneg h0]
-      exact mul_le_of_le_one_right (hf_nn x hx₁) hub
-    have hB5_le : (1 - fresnelUpperBound κ z₁ z₂ A_par A_perp (κ + ε)) *
-        ∫ x in closure Ω, f x ∂μ_sph ≤
-        refractorMeasureValGtNegOne κ z₁ z₂ A_par A_perp Ω D f ρ {P₀} := by
-      rw [refractorMeasureValGtNegOne_def, htrace_P₀, mul_comm, ← integral_mul_const]
-      exact integral_mono_ae (hf_int.mul_const _) hft_int hae_le
+    rw [refractorMeasureValGtNegOne_def, htrace_P₀] at hmono
     exact (ENNReal.ofReal_toReal hμω_fin).symm.trans_le
-      (ENNReal.ofReal_le_ofReal (hμ_le.trans (hB5.trans (hB5_le.trans hmono))))
+      (ENNReal.ofReal_le_ofReal (hμ_le.trans ((h_int_ge ρ hρ).trans hmono)))
   · exact le_of_eq (by rw [h_off ω hω_sub hω_meas hP₀_mem_ω, ENNReal.ofReal_toReal hμω_fin])
 
-/-! ### Section 2: Discrete existence (`\label{thm6.2}`) -/
+/-! ### Section 2: Discrete existence (`Theorem 6.2`) -/
 
-/-- Existence of a discrete weak solution for finite sums of Dirac measures in the regime
-$-1 < \kappa < 0$ (`\label{thm6.2}`): given `(B1)`–`(B5)` and $b_1 \in (\kappa \|P_0\|,
-\kappa \|P_0\| + r_0 (1 + \kappa)]$, there exists $\mathbf{b} \in \mathbb{R}^m$ with $b_0 = b_1$
-such that $\rho_{\mathbf{b}}$ is a near-field refractor achieving exact equality $G(\{P_j\}) = g_j$
-for all $j \ne 0$ and strict inequality $g_0 < G(\{P_0\})$. -/
-theorem thm6_2_discrete_existence_gt_neg_one {n m : ℕ} [NeZero m]
-    {κ τ r₀ c₀ z₁ z₂ A_par A_perp ε b₁ : ℝ}
+private lemma thm6_2_core_gt_neg_one {n m : ℕ} [NeZero m]
+    {κ τ r₀ c₀ z₁ z₂ A_par A_perp b₁ : ℝ}
     {Ω : Set (Metric.sphere (0 : EuclideanSpace ℝ (Fin n)) 1)}
     {D : Set (EuclideanSpace ℝ (Fin n))} {P : Fin m → EuclideanSpace ℝ (Fin n)}
     {f : Metric.sphere (0 : EuclideanSpace ℝ (Fin n)) 1 → ℝ} {g : Fin m → ℝ}
@@ -285,17 +250,22 @@ theorem thm6_2_discrete_existence_gt_neg_one {n m : ℕ} [NeZero m]
     (hf_int : IntegrableOn f (closure Ω)
       (MeasureTheory.volume : Measure (EuclideanSpace ℝ (Fin n))).toSphere)
     (hm : 2 ≤ m) (hP_mem : ∀ j, P j ∈ closure D) (hP_inj : Function.Injective P)
-    (hg_pos : ∀ j, 0 < g j)
-    (hz₁ : 0 < z₁) (hz₂ : 0 < z₂) (hA : 0 < A_par ^ 2 + A_perp ^ 2)
-    (hε : 0 < ε)
-    (hmargin : ∀ x ∈ closure Ω, ∀ Q ∈ closure D, ∀ r : ℝ, 0 < r → r ≤ r₀ →
-      κ + ε ≤ ⟪(x : EuclideanSpace ℝ (Fin n)),
-        ‖Q - r • (x : EuclideanSpace ℝ (Fin n))‖⁻¹ •
-          (Q - r • (x : EuclideanSpace ℝ (Fin n)))⟫_ℝ)
-    (hB5 : ∑ j : Fin m, g j ≤
-      (1 - fresnelUpperBound κ z₁ z₂ A_par A_perp (κ + ε)) *
-        ∫ x in closure Ω, f x
-          ∂(MeasureTheory.volume : Measure (EuclideanSpace ℝ (Fin n))).toSphere)
+    (hg_pos : ∀ j, 0 < g j) (hz₁ : 0 < z₁) (hz₂ : 0 < z₂) (hA : 0 < A_par ^ 2 + A_perp ^ 2)
+    (h_strict_or_margin :
+      (∀ ρ : Metric.sphere (0 : EuclideanSpace ℝ (Fin n)) 1 → ℝ,
+        IsNearFieldRefractorGtNegOne κ r₀ Ω D ρ →
+        ∑ j : Fin m, g j <
+          ∫ x in closure Ω, f x * refractorTransmission κ z₁ z₂ A_par A_perp ρ x
+            ∂(MeasureTheory.volume : Measure (EuclideanSpace ℝ (Fin n))).toSphere) ∨
+      ∃ ε > 0,
+        (∀ x ∈ closure Ω, ∀ Q ∈ closure D, ∀ r : ℝ, 0 < r → r ≤ r₀ →
+          κ + ε ≤ ⟪(x : EuclideanSpace ℝ (Fin n)),
+            ‖Q - r • (x : EuclideanSpace ℝ (Fin n))‖⁻¹ •
+              (Q - r • (x : EuclideanSpace ℝ (Fin n)))⟫_ℝ) ∧
+        ∑ j : Fin m, g j ≤
+          (1 - fresnelUpperBound κ z₁ z₂ A_par A_perp (κ + ε)) *
+            ∫ x in closure Ω, f x
+              ∂(MeasureTheory.volume : Measure (EuclideanSpace ℝ (Fin n))).toSphere)
     (hb₁_lb : κ * ‖P 0‖ < b₁) (hb₁_ub : b₁ ≤ κ * ‖P 0‖ + r₀ * (1 + κ)) :
     ∃ b : Fin m → ℝ,
       let ρ := discreteRefractorProfileGtNegOne κ P b
@@ -320,10 +290,9 @@ theorem thm6_2_discrete_existence_gt_neg_one {n m : ℕ} [NeZero m]
   have hf_nn : ∀ x ∈ closure Ω, 0 ≤ f x := fun x hx ↦ hc₀.le.trans (hf_lb x hx)
   let δ_lo : Fin m → ℝ := fun j ↦ ovalLowerBoxBoundGtNegOne κ (P 0) (P j) b₁
   let δ_hi : Fin m → ℝ := fun j ↦ (τ - κ) * ‖P j‖
-  have hthresh : ∀ j : Fin m,
-      b₁ < ‖P 0‖ ∧ κ * ‖P j‖ < δ_lo j ∧
-        δ_lo j < ovalMinThresholdGtNegOne κ (P 0) (P j) b₁ ∧
-        ovalMinThresholdGtNegOne κ (P 0) (P j) b₁ < δ_hi j ∧ δ_hi j < ‖P j‖ :=
+  have hthresh : ∀ j : Fin m, b₁ < ‖P 0‖ ∧ κ * ‖P j‖ < δ_lo j ∧
+      δ_lo j < ovalMinThresholdGtNegOne κ (P 0) (P j) b₁ ∧
+      ovalMinThresholdGtNegOne κ (P 0) (P j) b₁ < δ_hi j ∧ δ_hi j < ‖P j‖ :=
     fun j ↦ ovalGtNegOne_threshold_bounds hadm (hP_mem 0) (hP_mem j) hb₁_lb hb₁_ub
   let B : Set (Fin m → ℝ) := {b : Fin m → ℝ | b 0 = b₁ ∧ ∀ j, δ_lo j ≤ b j ∧ b j ≤ δ_hi j}
   have hB_eq : B = {b : Fin m → ℝ | b 0 = b₁} ∩
@@ -344,18 +313,26 @@ theorem thm6_2_discrete_existence_gt_neg_one {n m : ℕ} [NeZero m]
     ext b
     simp only [W, Set.mem_ofPred_eq, Set.mem_inter_iff, Set.mem_iInter, Set.mem_preimage,
       Set.mem_Iic, Subtype.forall]
-    constructor
-    · rintro ⟨hb, hle⟩
-      exact ⟨hb, fun j hj ↦ ⟨hb, hle j hj⟩⟩
-    · rintro ⟨hb, hle⟩
-      exact ⟨hb, fun j hj ↦ (hle j hj).2⟩
+    exact ⟨fun ⟨hb, h⟩ ↦ ⟨hb, fun j hj ↦ ⟨hb, h j hj⟩⟩, fun ⟨hb, h⟩ ↦ ⟨hb, fun j hj ↦ (h j hj).2⟩⟩
   have hW_closed : IsClosed W := by
     rw [hW_eq]
-    refine hB_comp.isClosed.inter (isClosed_iInter fun j ↦ ?_)
-    exact (hφ_cont j.1).preimage_isClosed_of_isClosed hB_comp.isClosed isClosed_Iic
+    exact hB_comp.isClosed.inter (isClosed_iInter fun j ↦
+      (hφ_cont j.1).preimage_isClosed_of_isClosed hB_comp.isClosed isClosed_Iic)
   have hW_comp : IsCompact W := hB_comp.of_isClosed_subset hW_closed fun _ hb ↦ hb.1
-  obtain ⟨⟨hb₀_range, hb₀_zero⟩, _⟩ := lem6_4_gt_neg_one hadm hc₀ hf_lb hf_int hz₁ hz₂ hA hε
-    hmargin hm hP_mem hP_inj hg_pos hB5 hb₁_lb hb₁_ub
+  have h_int_ge : ∀ ρ : Metric.sphere (0 : EuclideanSpace ℝ (Fin n)) 1 → ℝ,
+      IsNearFieldRefractorGtNegOne κ r₀ Ω D ρ → ∑ j : Fin m, g j ≤
+        ∫ x in closure Ω, f x * refractorTransmission κ z₁ z₂ A_par A_perp ρ x ∂μ_sph := by
+    rcases h_strict_or_margin with hstrict | ⟨ε, hε, hmargin, hB5⟩
+    · exact fun ρ hρ ↦ (hstrict ρ hρ).le
+    · have hsum_nn : 0 ≤ ∑ j : Fin m, g j := Finset.sum_nonneg fun j _ ↦ (hg_pos j).le
+      let ν_sum : Measure (EuclideanSpace ℝ (Fin n)) :=
+        ENNReal.ofReal (∑ j : Fin m, g j) • Measure.dirac (P 0)
+      have hν_val : (ν_sum (closure D)).toReal = ∑ j : Fin m, g j := by
+        simp [ν_sum, hP_mem 0, hsum_nn]
+      exact fun ρ hρ ↦ hν_val ▸ integral_ge_of_margin_gt_neg_one (μ := ν_sum)
+        hadm hc₀ hf_lb hf_int hz₁ hz₂ hA hε hmargin (hν_val.symm ▸ hB5) ρ hρ
+  obtain ⟨⟨hb₀_range, hb₀_zero⟩, hlem6_4⟩ := lem6_4_gt_neg_one_of_integral_ge hadm hc₀ hf_lb
+    hf_int hz₁ hz₂ hA hm hP_mem hP_inj hg_pos h_int_ge hb₁_lb hb₁_ub
   let b₀ : Fin m → ℝ := fun j ↦ if j = 0 then b₁ else (τ - κ) * ‖P j‖
   have hb₀_0 : ovalMinThresholdGtNegOne κ (P 0) (P 0) b₁ < b₁ := by
     rw [ovalMinThresholdGtNegOne_def]
@@ -369,17 +346,14 @@ theorem thm6_2_discrete_existence_gt_neg_one {n m : ℕ} [NeZero m]
       exact ⟨((hthresh 0).2.2.1.trans hb₀_0).le, (hb₀_range 0).2⟩
     · simp only [b₀, hj, ↓reduceIte]
       exact ⟨((hthresh j).2.2.1.trans (hthresh j).2.2.2.1).le, le_rfl⟩
-  have hsum_cont : Continuous (fun b : Fin m → ℝ ↦ ∑ j : Fin m, b j) := by
-    fun_prop
+  have hsum_cont : Continuous (fun b : Fin m → ℝ ↦ ∑ j : Fin m, b j) := by fun_prop
   obtain ⟨a, ha_W, ha_min⟩ := hW_comp.exists_isMinOn ⟨b₀, hb₀_W⟩ hsum_cont.continuousOn
   have ha_B : a ∈ B := ha_W.1
   have ha_0 : a 0 = b₁ := ha_B.1
   have ha_range : ∀ j, κ * ‖P j‖ < a j ∧ a j ≤ (τ - κ) * ‖P j‖ := fun j ↦
     ⟨(hthresh j).2.1.trans_le (ha_B.2 j).1, (ha_B.2 j).2⟩
   have ha_ub : ∀ j, a j < ‖P j‖ := fun j ↦ (ha_range j).2.trans_lt (hthresh j).2.2.2.2
-  obtain ⟨hg₀_le, ha_thresh⟩ := (lem6_4_gt_neg_one hadm hc₀ hf_lb hf_int hz₁ hz₂ hA hε hmargin
-    hm hP_mem hP_inj hg_pos hB5 hb₁_lb hb₁_ub).2 a ha_0 (fun j ↦ (ha_range j).1) ha_ub
-    ha_W.2
+  obtain ⟨hg₀_le, ha_thresh⟩ := hlem6_4 a ha_0 (fun j ↦ (ha_range j).1) ha_ub ha_W.2
   set ρ := discreteRefractorProfileGtNegOne κ P a
   obtain ⟨_, hρ_C2, hρ⟩ := discreteRefractorProfileGtNegOne_isNearFieldRefractor hadm hP_mem
     (fun j ↦ (ha_range j).1) ha_ub (ha_0 ▸ hb₁_ub)
@@ -570,12 +544,13 @@ theorem thm6_2_discrete_existence_gt_neg_one {n m : ℕ} [NeZero m]
         by_cases hj : j = 0
         · subst hj; exact h0_eq'
         · exact h_eq_off j hj
+    have ⟨ε, hε, hmargin, hB5⟩ := h_strict_or_margin.resolve_left
+      fun hstrict ↦ (hstrict ρ hρ).ne (hsum_g.symm.trans hsum_eq)
     set C_ε := fresnelUpperBound κ z₁ z₂ A_par A_perp (κ + ε)
     have hint_le :
         ∫ x in closure Ω, f x * refractorTransmission κ z₁ z₂ A_par A_perp ρ x ∂μ_sph ≤
           ∫ x in closure Ω, f x * (1 - C_ε) ∂μ_sph := by
-      rw [← hsum_eq, hsum_g, integral_mul_const, mul_comm]
-      exact hB5
+      rw [← hsum_eq, hsum_g, integral_mul_const, mul_comm]; exact hB5
     obtain ⟨_, _, htrans⟩ := refractor_fresnel_bounds_gt_neg_one hadm hρ hz₁ hz₂ hA hε hmargin
     have hnull := measure_refractorSingularSet_eq_zero_of_gt_neg_one hadm hρ
     let ψ : Metric.sphere (0 : EuclideanSpace ℝ (Fin n)) 1 → ℝ :=
@@ -789,18 +764,54 @@ theorem thm6_2_discrete_existence_gt_neg_one {n m : ℕ} [NeZero m]
       exact h_eq_off j hj0
     · simp [hj]
 
-/-! ### Section 3: Existence for general finite Borel measures (`\label{thm1.2}`) -/
-
-/-- Existence of a weak solution for any finite Borel measure $\mu$ on $\overline{D}$ with a
-prescribed anchor point $P_0 \in \mathrm{supp}(\mu|_{\overline{D}})$ in the regime
-$-1 < \kappa < 0$ (`\label{thm1.2}`), satisfying exact energy equality
-$G_{\mathcal{R}}(\omega) = \mu(\omega)$ on all Borel sets $\omega \subseteq \overline{D}$
-avoiding $P_0$. -/
-theorem thm1_2_existence_gt_neg_one_with_anchor {n : ℕ}
-    {κ τ r₀ c₀ z₁ z₂ A_par A_perp ε : ℝ}
+/-- Existence of a discrete weak solution for finite sums of Dirac measures in the regime
+$-1 < \kappa < 0$ (`Theorem 6.2`): given `(B1)`, `(B2)`, refracted-ray margin `(2.7)`, `(B5)`,
+and $b_1 \in (\kappa \|P_0\|, \kappa \|P_0\| + r_0 (1 + \kappa)]$, there exists
+$\mathbf{b} \in \mathbb{R}^m$ with $b_0 = b_1$ such that $\rho_{\mathbf{b}}$ is a near-field
+refractor achieving exact equality $G(\{P_j\}) = g_j$ for all $j \ne 0$ and strict inequality
+$g_0 < G(\{P_0\})$. -/
+theorem thm6_2_discrete_existence_gt_neg_one {n m : ℕ} [NeZero m]
+    {κ τ r₀ c₀ z₁ z₂ A_par A_perp ε b₁ : ℝ}
     {Ω : Set (Metric.sphere (0 : EuclideanSpace ℝ (Fin n)) 1)}
-    {D : Set (EuclideanSpace ℝ (Fin n))}
-    {P₀ : EuclideanSpace ℝ (Fin n)}
+    {D : Set (EuclideanSpace ℝ (Fin n))} {P : Fin m → EuclideanSpace ℝ (Fin n)}
+    {f : Metric.sphere (0 : EuclideanSpace ℝ (Fin n)) 1 → ℝ} {g : Fin m → ℝ}
+    (hadm : AdmissibleDomainsGtNegOne κ τ r₀ Ω D)
+    (hc₀ : 0 < c₀) (hf_lb : ∀ x ∈ closure Ω, c₀ ≤ f x)
+    (hf_int : IntegrableOn f (closure Ω)
+      (MeasureTheory.volume : Measure (EuclideanSpace ℝ (Fin n))).toSphere)
+    (hm : 2 ≤ m) (hP_mem : ∀ j, P j ∈ closure D) (hP_inj : Function.Injective P)
+    (hg_pos : ∀ j, 0 < g j) (hz₁ : 0 < z₁) (hz₂ : 0 < z₂) (hA : 0 < A_par ^ 2 + A_perp ^ 2)
+    (hε : 0 < ε)
+    (hmargin : ∀ x ∈ closure Ω, ∀ Q ∈ closure D, ∀ r : ℝ, 0 < r → r ≤ r₀ →
+      κ + ε ≤ ⟪(x : EuclideanSpace ℝ (Fin n)),
+        ‖Q - r • (x : EuclideanSpace ℝ (Fin n))‖⁻¹ •
+          (Q - r • (x : EuclideanSpace ℝ (Fin n)))⟫_ℝ)
+    (hB5 : ∑ j : Fin m, g j ≤
+      (1 - fresnelUpperBound κ z₁ z₂ A_par A_perp (κ + ε)) *
+        ∫ x in closure Ω, f x
+          ∂(MeasureTheory.volume : Measure (EuclideanSpace ℝ (Fin n))).toSphere)
+    (hb₁_lb : κ * ‖P 0‖ < b₁) (hb₁_ub : b₁ ≤ κ * ‖P 0‖ + r₀ * (1 + κ)) :
+    ∃ b : Fin m → ℝ,
+      let ρ := discreteRefractorProfileGtNegOne κ P b
+      b 0 = b₁ ∧
+        (∀ j, κ * ‖P j‖ < b j ∧ b j ≤ (τ - κ) * ‖P j‖) ∧
+        (∀ x ∈ closure Ω, (1 + κ) / (1 - κ) ^ 2 * (b₁ - κ * ‖P 0‖) ≤ ρ x ∧ ρ x ≤ r₀) ∧
+        IsNearFieldRefractorGtNegOne κ r₀ Ω D ρ ∧
+        (∀ j ≠ 0, refractorMeasureValGtNegOne κ z₁ z₂ A_par A_perp Ω D f ρ {P j} = g j) ∧
+        g 0 < refractorMeasureValGtNegOne κ z₁ z₂ A_par A_perp Ω D f ρ {P 0} ∧
+        let μ_disc := ∑ j : Fin m, ENNReal.ofReal (g j) • Measure.dirac (P j)
+        IsWeakSolutionGtNegOne κ r₀ z₁ z₂ A_par A_perp Ω D f μ_disc ρ ∧
+          (∀ ω : Set (EuclideanSpace ℝ (Fin n)), ω ⊆ closure D → MeasurableSet ω → P 0 ∉ ω →
+            refractorMeasureValGtNegOne κ z₁ z₂ A_par A_perp Ω D f ρ ω = (μ_disc ω).toReal) :=
+  thm6_2_core_gt_neg_one hadm hc₀ hf_lb hf_int hm hP_mem hP_inj hg_pos hz₁ hz₂ hA
+    (Or.inr ⟨ε, hε, hmargin, hB5⟩) hb₁_lb hb₁_ub
+
+/-! ### Section 3: Existence for general finite Borel measures (`Theorem 1.2`) -/
+
+private lemma thm1_2_core_gt_neg_one {n : ℕ}
+    {κ τ r₀ c₀ z₁ z₂ A_par A_perp : ℝ}
+    {Ω : Set (Metric.sphere (0 : EuclideanSpace ℝ (Fin n)) 1)}
+    {D : Set (EuclideanSpace ℝ (Fin n))} {P₀ : EuclideanSpace ℝ (Fin n)}
     {f : Metric.sphere (0 : EuclideanSpace ℝ (Fin n)) 1 → ℝ}
     {μ : Measure (EuclideanSpace ℝ (Fin n))}
     (hadm : AdmissibleDomainsGtNegOne κ τ r₀ Ω D)
@@ -808,25 +819,37 @@ theorem thm1_2_existence_gt_neg_one_with_anchor {n : ℕ}
     (hf_int : IntegrableOn f (closure Ω)
       (MeasureTheory.volume : Measure (EuclideanSpace ℝ (Fin n))).toSphere)
     (hz₁ : 0 < z₁) (hz₂ : 0 < z₂) (hA : 0 < A_par ^ 2 + A_perp ^ 2)
-    (hε : 0 < ε)
-    (hmargin : ∀ x ∈ closure Ω, ∀ Q ∈ closure D, ∀ r : ℝ, 0 < r → r ≤ r₀ →
-      κ + ε ≤ ⟪(x : EuclideanSpace ℝ (Fin n)),
-        ‖Q - r • (x : EuclideanSpace ℝ (Fin n))‖⁻¹ •
-          (Q - r • (x : EuclideanSpace ℝ (Fin n)))⟫_ℝ)
     (hμ_fin : μ (closure D) ≠ ⊤)
-    (hB5 : (μ (closure D)).toReal ≤
-      (1 - fresnelUpperBound κ z₁ z₂ A_par A_perp (κ + ε)) *
-        ∫ x in closure Ω, f x
-          ∂(MeasureTheory.volume : Measure (EuclideanSpace ℝ (Fin n))).toSphere)
-    (hP₀_mem : P₀ ∈ closure D)
-    (hP₀_supp : P₀ ∈ (μ.restrict (closure D)).support) :
+    (h_strict_or_margin :
+      (∀ ρ : Metric.sphere (0 : EuclideanSpace ℝ (Fin n)) 1 → ℝ,
+        IsNearFieldRefractorGtNegOne κ r₀ Ω D ρ →
+        (μ (closure D)).toReal <
+          ∫ x in closure Ω, f x * refractorTransmission κ z₁ z₂ A_par A_perp ρ x
+            ∂(MeasureTheory.volume : Measure (EuclideanSpace ℝ (Fin n))).toSphere) ∨
+      ∃ ε > 0,
+        (∀ x ∈ closure Ω, ∀ Q ∈ closure D, ∀ r : ℝ, 0 < r → r ≤ r₀ →
+          κ + ε ≤ ⟪(x : EuclideanSpace ℝ (Fin n)),
+            ‖Q - r • (x : EuclideanSpace ℝ (Fin n))‖⁻¹ •
+              (Q - r • (x : EuclideanSpace ℝ (Fin n)))⟫_ℝ) ∧
+        (μ (closure D)).toReal ≤
+          (1 - fresnelUpperBound κ z₁ z₂ A_par A_perp (κ + ε)) *
+            ∫ x in closure Ω, f x
+              ∂(MeasureTheory.volume : Measure (EuclideanSpace ℝ (Fin n))).toSphere)
+    (hP₀_mem : P₀ ∈ closure D) (hP₀_supp : P₀ ∈ (μ.restrict (closure D)).support) :
     ∃ ρ : Metric.sphere (0 : EuclideanSpace ℝ (Fin n)) 1 → ℝ,
       IsWeakSolutionGtNegOne κ r₀ z₁ z₂ A_par A_perp Ω D f μ ρ ∧
         ∀ ω : Set (EuclideanSpace ℝ (Fin n)), ω ⊆ closure D → MeasurableSet ω → P₀ ∉ ω →
           refractorMeasureValGtNegOne κ z₁ z₂ A_par A_perp Ω D f ρ ω = (μ ω).toReal := by
   by_cases hdiff : μ (closure D \ {P₀}) = 0
-  · exact ⟨_, singleOvalGtNegOne_solution hadm hc₀ hf_lb hf_int hz₁ hz₂ hA hε hmargin
-      hμ_fin hB5 hP₀_mem hdiff⟩
+  · have h_int_ge : ∀ ρ : Metric.sphere (0 : EuclideanSpace ℝ (Fin n)) 1 → ℝ,
+        IsNearFieldRefractorGtNegOne κ r₀ Ω D ρ → (μ (closure D)).toReal ≤
+          ∫ x in closure Ω, f x * refractorTransmission κ z₁ z₂ A_par A_perp ρ x
+            ∂(MeasureTheory.volume : Measure (EuclideanSpace ℝ (Fin n))).toSphere := by
+      rcases h_strict_or_margin with hstrict | ⟨ε, hε, hmargin, hB5⟩
+      · exact fun ρ hρ ↦ (hstrict ρ hρ).le
+      · exact integral_ge_of_margin_gt_neg_one hadm hc₀ hf_lb hf_int hz₁ hz₂ hA hε hmargin hB5
+    exact ⟨_, singleOvalGtNegOne_solution hadm hc₀ hf_lb hf_int hz₁ hz₂ hA hμ_fin h_int_ge
+      hP₀_mem hdiff⟩
   have hμ_diff : 0 < μ (closure D \ {P₀}) := pos_iff_ne_zero.mpr hdiff
   set μ_sph := (MeasureTheory.volume : Measure (EuclideanSpace ℝ (Fin n))).toSphere
   rcases (admissibleDomainsGtNegOne_def κ τ r₀ Ω D).mp hadm with
@@ -844,32 +867,41 @@ theorem thm1_2_existence_gt_neg_one_with_anchor {n : ℕ}
   have hP₀' : ∀ l, P l (@OfNat.ofNat (Fin (m l)) 0 Zero.toOfNat0) = P₀ := fun l ↦ by
     rw [hP₀_zero l, hP₀_eq l]
   let g : ∀ l, Fin (m l) → ℝ := fun l j ↦ (μ (F l j)).toReal
-  have hg_pos : ∀ l j, 0 < g l j := fun l j ↦ by
-    have hlt : μ (F l j) ≠ ⊤ := ne_top_of_le_ne_top hμ_fin (measure_mono (hF_sub l j))
-    exact ENNReal.toReal_pos (hF_pos l j).ne' hlt
-  have hB5_l : ∀ l, ∑ j : Fin (m l), g l j ≤
-      (1 - fresnelUpperBound κ z₁ z₂ A_par A_perp (κ + ε)) * ∫ x in closure Ω, f x ∂μ_sph := by
-    intro l
+  have hg_pos : ∀ l j, 0 < g l j := fun l j ↦
+    ENNReal.toReal_pos (hF_pos l j).ne' (ne_top_of_le_ne_top hμ_fin (measure_mono (hF_sub l j)))
+  have h_sum_le : ∀ l, ∑ j : Fin (m l), g l j ≤ (μ (closure D)).toReal := fun l ↦ by
     have hfin : ∀ j ∈ (Finset.univ : Finset (Fin (m l))), μ (F l j) ≠ ⊤ := fun j _ ↦
       ne_top_of_le_ne_top hμ_fin (measure_mono (hF_sub l j))
     have hsum_le : ∑ j : Fin (m l), μ (F l j) ≤ μ (closure D) := by
       rw [← measure_biUnion_finset ((hF_disj l).set_pairwise _) (fun j _ ↦ hF_meas l j)]
       exact measure_mono (Set.iUnion₂_subset fun j _ ↦ hF_sub l j)
-    have htoReal : ∑ j : Fin (m l), g l j ≤ (μ (closure D)).toReal := by
-      rw [← ENNReal.toReal_sum hfin]
-      exact ENNReal.toReal_mono hμ_fin hsum_le
-    exact htoReal.trans hB5
+    rw [← ENNReal.toReal_sum hfin]
+    exact ENNReal.toReal_mono hμ_fin hsum_le
+  have h_strict_or_margin_l : ∀ l,
+      (∀ ρ : Metric.sphere (0 : EuclideanSpace ℝ (Fin n)) 1 → ℝ,
+        IsNearFieldRefractorGtNegOne κ r₀ Ω D ρ → ∑ j : Fin (m l), g l j <
+          ∫ x in closure Ω, f x * refractorTransmission κ z₁ z₂ A_par A_perp ρ x ∂μ_sph) ∨
+      ∃ ε > 0,
+        (∀ x ∈ closure Ω, ∀ Q ∈ closure D, ∀ r : ℝ, 0 < r → r ≤ r₀ →
+          κ + ε ≤ ⟪(x : EuclideanSpace ℝ (Fin n)),
+            ‖Q - r • (x : EuclideanSpace ℝ (Fin n))‖⁻¹ •
+              (Q - r • (x : EuclideanSpace ℝ (Fin n)))⟫_ℝ) ∧
+        ∑ j : Fin (m l), g l j ≤
+          (1 - fresnelUpperBound κ z₁ z₂ A_par A_perp (κ + ε)) *
+            ∫ x in closure Ω, f x ∂μ_sph := fun l ↦ by
+    rcases h_strict_or_margin with hstrict | ⟨ε, hε, hmargin, hB5⟩
+    · exact Or.inl fun ρ hρ ↦ (h_sum_le l).trans_lt (hstrict ρ hρ)
+    · exact Or.inr ⟨ε, hε, hmargin, (h_sum_le l).trans hB5⟩
   let b₁ : ℝ := κ * ‖P₀‖ + r₀ * (1 + κ)
   have hb₁_lb : ∀ l, κ * ‖P l (@OfNat.ofNat (Fin (m l)) 0 Zero.toOfNat0)‖ < b₁ := fun l ↦ by
     rw [hP₀' l]; dsimp [b₁]; nlinarith
   have hb₁_ub : ∀ l, b₁ ≤ κ * ‖P l (@OfNat.ofNat (Fin (m l)) 0 Zero.toOfNat0)‖ +
-      r₀ * (1 + κ) := fun l ↦ by
-    rw [hP₀' l]
+      r₀ * (1 + κ) := fun l ↦ by rw [hP₀' l]
   choose b _ _ hρ_bounds hρ_near _ _ hsol h_off using fun l ↦
-    @thm6_2_discrete_existence_gt_neg_one n (m l) (hNeZero l)
-      κ τ r₀ c₀ z₁ z₂ A_par A_perp ε b₁ Ω D (P l) f (g l)
+    @thm6_2_core_gt_neg_one n (m l) (hNeZero l)
+      κ τ r₀ c₀ z₁ z₂ A_par A_perp b₁ Ω D (P l) f (g l)
       hadm hc₀ hf_lb hf_int (hm l) (fun j ↦ hF_sub l j (hP_mem l j)) (hP_inj l) (hg_pos l)
-      hz₁ hz₂ hA hε hmargin (hB5_l l) (hb₁_lb l) (hb₁_ub l)
+      hz₁ hz₂ hA (h_strict_or_margin_l l) (hb₁_lb l) (hb₁_ub l)
   let ρ : ℕ → Metric.sphere (0 : EuclideanSpace ℝ (Fin n)) 1 → ℝ :=
     fun l ↦ @discreteRefractorProfileGtNegOne n (m l) (hNeZero l) κ (P l) (b l)
   let C₂ : ℝ := (1 + κ) / (1 - κ) ^ 2 * (b₁ - κ * ‖P₀‖)
@@ -954,10 +986,83 @@ theorem thm1_2_existence_gt_neg_one_with_anchor {n : ℕ}
   · rw [← refractorMeasureGtNegOne_toReal_eq hadm hρ₀ hz₁ hz₂ hA hf_int hf_nn hω_meas]
     exact happrox.2 ω hω_sub hω_meas hP₀_not
 
-/-- Existence of a weak solution for any finite Borel measure $\mu$ on $\overline{D}$ in the
-regime $-1 < \kappa < 0$ (`\label{thm1.2}`). -/
-theorem thm1_2_existence_gt_neg_one {n : ℕ}
+/-- Anchored weak-solution existence for $-1 < \kappa < 0$ under the uniform refracted-ray
+margin `(2.7)` without shrinking $r_0$. -/
+theorem thm1_2_existence_gt_neg_one_with_anchor_of_hmargin {n : ℕ}
     {κ τ r₀ c₀ z₁ z₂ A_par A_perp ε : ℝ}
+    {Ω : Set (Metric.sphere (0 : EuclideanSpace ℝ (Fin n)) 1)}
+    {D : Set (EuclideanSpace ℝ (Fin n))} {P₀ : EuclideanSpace ℝ (Fin n)}
+    {f : Metric.sphere (0 : EuclideanSpace ℝ (Fin n)) 1 → ℝ}
+    {μ : Measure (EuclideanSpace ℝ (Fin n))}
+    (hadm : AdmissibleDomainsGtNegOne κ τ r₀ Ω D)
+    (hc₀ : 0 < c₀) (hf_lb : ∀ x ∈ closure Ω, c₀ ≤ f x)
+    (hf_int : IntegrableOn f (closure Ω)
+      (MeasureTheory.volume : Measure (EuclideanSpace ℝ (Fin n))).toSphere)
+    (hz₁ : 0 < z₁) (hz₂ : 0 < z₂) (hA : 0 < A_par ^ 2 + A_perp ^ 2) (hε : 0 < ε)
+    (hmargin : ∀ x ∈ closure Ω, ∀ Q ∈ closure D, ∀ r : ℝ, 0 < r → r ≤ r₀ →
+      κ + ε ≤ ⟪(x : EuclideanSpace ℝ (Fin n)),
+        ‖Q - r • (x : EuclideanSpace ℝ (Fin n))‖⁻¹ •
+          (Q - r • (x : EuclideanSpace ℝ (Fin n)))⟫_ℝ)
+    (hμ_fin : μ (closure D) ≠ ⊤)
+    (hB5 : (μ (closure D)).toReal ≤
+      (1 - fresnelUpperBound κ z₁ z₂ A_par A_perp (κ + ε)) *
+        ∫ x in closure Ω, f x
+          ∂(MeasureTheory.volume : Measure (EuclideanSpace ℝ (Fin n))).toSphere)
+    (hP₀_mem : P₀ ∈ closure D) (hP₀_supp : P₀ ∈ (μ.restrict (closure D)).support) :
+    ∃ ρ : Metric.sphere (0 : EuclideanSpace ℝ (Fin n)) 1 → ℝ,
+      IsWeakSolutionGtNegOne κ r₀ z₁ z₂ A_par A_perp Ω D f μ ρ ∧
+        ∀ ω : Set (EuclideanSpace ℝ (Fin n)), ω ⊆ closure D → MeasurableSet ω → P₀ ∉ ω →
+          refractorMeasureValGtNegOne κ z₁ z₂ A_par A_perp Ω D f ρ ω = (μ ω).toReal :=
+  thm1_2_core_gt_neg_one hadm hc₀ hf_lb hf_int hz₁ hz₂ hA hμ_fin
+    (Or.inr ⟨ε, hε, hmargin, hB5⟩) hP₀_mem hP₀_supp
+
+/-- Existence of a weak solution for any finite Borel measure $\mu$ on $\overline{D}$ with a
+prescribed anchor point $P_0 \in \mathrm{supp}(\mu|_{\overline{D}})$ in the regime
+$-1 < \kappa < 0$ (`Theorem 1.2`), directly under `(B4)`, `(B5)`, and Fresnel non-degeneracy,
+satisfying exact energy equality $G_{\mathcal{R}}(\omega) = \mu(\omega)$ on all Borel sets
+$\omega \subseteq \overline{D}$ avoiding $P_0$. -/
+theorem thm1_2_existence_gt_neg_one_with_anchor {n : ℕ}
+    {κ τ r₀ c₀ z₁ z₂ A_par A_perp ε : ℝ}
+    {Ω : Set (Metric.sphere (0 : EuclideanSpace ℝ (Fin n)) 1)}
+    {D : Set (EuclideanSpace ℝ (Fin n))} {P₀ : EuclideanSpace ℝ (Fin n)}
+    {f : Metric.sphere (0 : EuclideanSpace ℝ (Fin n)) 1 → ℝ}
+    {μ : Measure (EuclideanSpace ℝ (Fin n))}
+    (hadm : AdmissibleDomainsGtNegOne κ τ r₀ Ω D)
+    (hc₀ : 0 < c₀) (hf_lb : ∀ x ∈ closure Ω, c₀ ≤ f x)
+    (hf_int : IntegrableOn f (closure Ω)
+      (MeasureTheory.volume : Measure (EuclideanSpace ℝ (Fin n))).toSphere)
+    (hz₁ : 0 < z₁) (hz₂ : 0 < z₂) (hA : 0 < A_par ^ 2 + A_perp ^ 2) (hε : 0 < ε)
+    (hB4 : ∀ x ∈ closure Ω, ∀ Q ∈ closure D,
+      κ + ε ≤ ⟪(x : EuclideanSpace ℝ (Fin n)), ‖Q‖⁻¹ • Q⟫_ℝ)
+    (hμ_fin : μ (closure D) ≠ ⊤)
+    (hB5 : (μ (closure D)).toReal ≤
+      (1 - fresnelUpperBound κ z₁ z₂ A_par A_perp (κ + ε)) *
+        ∫ x in closure Ω, f x
+          ∂(MeasureTheory.volume : Measure (EuclideanSpace ℝ (Fin n))).toSphere)
+    (h_nondeg :
+      (μ (closure D)).toReal <
+        (1 - fresnelUpperBound κ z₁ z₂ A_par A_perp (κ + ε)) *
+          ∫ x in closure Ω, f x
+            ∂(MeasureTheory.volume : Measure (EuclideanSpace ℝ (Fin n))).toSphere ∨
+      fresnelReflectionCoeff κ z₁ z₂ A_par A_perp 1 <
+        fresnelUpperBound κ z₁ z₂ A_par A_perp (κ + ε) ∨
+      fresnelReflectionCoeff κ z₁ z₂ A_par A_perp (κ + ε) <
+        fresnelUpperBound κ z₁ z₂ A_par A_perp (κ + ε) ∨
+      ∃ δ > 0, ∀ x ∈ closure Ω, ∀ Q ∈ closure D,
+        κ + ε + δ ≤ ⟪(x : EuclideanSpace ℝ (Fin n)), ‖Q‖⁻¹ • Q⟫_ℝ)
+    (hP₀_mem : P₀ ∈ closure D) (hP₀_supp : P₀ ∈ (μ.restrict (closure D)).support) :
+    ∃ ρ : Metric.sphere (0 : EuclideanSpace ℝ (Fin n)) 1 → ℝ,
+      IsWeakSolutionGtNegOne κ r₀ z₁ z₂ A_par A_perp Ω D f μ ρ ∧
+        ∀ ω : Set (EuclideanSpace ℝ (Fin n)), ω ⊆ closure D → MeasurableSet ω → P₀ ∉ ω →
+          refractorMeasureValGtNegOne κ z₁ z₂ A_par A_perp Ω D f ρ ω = (μ ω).toReal := by
+  obtain ⟨r', _, hr', hadm', h_alt⟩ := exists_shrunk_r_strict_or_margin_gt_neg_one
+    hadm hc₀ hf_lb hf_int hz₁ hz₂ hA hε hB4 hB5 h_nondeg
+  obtain ⟨ρ, hsol, h_off⟩ :=
+    thm1_2_core_gt_neg_one hadm' hc₀ hf_lb hf_int hz₁ hz₂ hA hμ_fin h_alt hP₀_mem hP₀_supp
+  exact ⟨ρ, isWeakSolutionGtNegOne_mono_r0 hr' hsol, h_off⟩
+
+private lemma thm1_2_no_anchor_core_gt_neg_one {n : ℕ}
+    {κ τ r₀ c₀ z₁ z₂ A_par A_perp : ℝ}
     {Ω : Set (Metric.sphere (0 : EuclideanSpace ℝ (Fin n)) 1)}
     {D : Set (EuclideanSpace ℝ (Fin n))}
     {f : Metric.sphere (0 : EuclideanSpace ℝ (Fin n)) 1 → ℝ}
@@ -967,7 +1072,85 @@ theorem thm1_2_existence_gt_neg_one {n : ℕ}
     (hf_int : IntegrableOn f (closure Ω)
       (MeasureTheory.volume : Measure (EuclideanSpace ℝ (Fin n))).toSphere)
     (hz₁ : 0 < z₁) (hz₂ : 0 < z₂) (hA : 0 < A_par ^ 2 + A_perp ^ 2)
-    (hε : 0 < ε)
+    (hμ_fin : μ (closure D) ≠ ⊤)
+    (h_strict_or_margin :
+      (∀ ρ : Metric.sphere (0 : EuclideanSpace ℝ (Fin n)) 1 → ℝ,
+        IsNearFieldRefractorGtNegOne κ r₀ Ω D ρ → (μ (closure D)).toReal <
+          ∫ x in closure Ω, f x * refractorTransmission κ z₁ z₂ A_par A_perp ρ x
+            ∂(MeasureTheory.volume : Measure (EuclideanSpace ℝ (Fin n))).toSphere) ∨
+      ∃ ε > 0,
+        (∀ x ∈ closure Ω, ∀ Q ∈ closure D, ∀ r : ℝ, 0 < r → r ≤ r₀ →
+          κ + ε ≤ ⟪(x : EuclideanSpace ℝ (Fin n)),
+            ‖Q - r • (x : EuclideanSpace ℝ (Fin n))‖⁻¹ •
+              (Q - r • (x : EuclideanSpace ℝ (Fin n)))⟫_ℝ) ∧
+        (μ (closure D)).toReal ≤
+          (1 - fresnelUpperBound κ z₁ z₂ A_par A_perp (κ + ε)) *
+            ∫ x in closure Ω, f x
+              ∂(MeasureTheory.volume : Measure (EuclideanSpace ℝ (Fin n))).toSphere) :
+    ∃ ρ : Metric.sphere (0 : EuclideanSpace ℝ (Fin n)) 1 → ℝ,
+      IsWeakSolutionGtNegOne κ r₀ z₁ z₂ A_par A_perp Ω D f μ ρ := by
+  rcases (admissibleDomainsGtNegOne_def κ τ r₀ Ω D).mp hadm with
+    ⟨_, _, _, _, _, _, hD_comp, ⟨P₀_any, hP₀_any⟩, -⟩
+  by_cases hμ_zero : μ (closure D) = 0
+  · have h_int_ge : ∀ ρ : Metric.sphere (0 : EuclideanSpace ℝ (Fin n)) 1 → ℝ,
+        IsNearFieldRefractorGtNegOne κ r₀ Ω D ρ → (μ (closure D)).toReal ≤
+          ∫ x in closure Ω, f x * refractorTransmission κ z₁ z₂ A_par A_perp ρ x
+            ∂(MeasureTheory.volume : Measure (EuclideanSpace ℝ (Fin n))).toSphere := by
+      rcases h_strict_or_margin with hstrict | ⟨ε, hε, hmargin, hB5⟩
+      · exact fun ρ hρ ↦ (hstrict ρ hρ).le
+      · exact integral_ge_of_margin_gt_neg_one hadm hc₀ hf_lb hf_int hz₁ hz₂ hA hε hmargin hB5
+    exact ⟨_, (singleOvalGtNegOne_solution hadm hc₀ hf_lb hf_int hz₁ hz₂ hA hμ_fin h_int_ge
+      hP₀_any (measure_mono_null Set.sdiff_subset hμ_zero)).1⟩
+  · have hμ_pos : 0 < μ (closure D) := pos_iff_ne_zero.mpr hμ_zero
+    have hsupp_ne : ((μ.restrict (closure D)).support ∩ closure D).Nonempty := by
+      by_contra h_empty
+      rw [Set.not_nonempty_iff_eq_empty] at h_empty
+      have hcov : ∀ P ∈ closure D, ∃ U : Set (EuclideanSpace ℝ (Fin n)),
+          IsOpen U ∧ P ∈ U ∧ (μ.restrict (closure D)) U = 0 := fun P hP ↦ by
+        have hnot : P ∉ (μ.restrict (closure D)).support :=
+          fun h ↦ Set.notMem_empty P (h_empty ▸ ⟨h, hP⟩)
+        rw [Measure.notMem_support_iff, Filter.eventually_smallSets] at hnot
+        obtain ⟨V, hV_nhds, hV_zero⟩ := hnot
+        obtain ⟨U, hUV, hU_open, hPU⟩ := _root_.mem_nhds_iff.mp hV_nhds
+        exact ⟨U, hU_open, hPU, hV_zero U hUV⟩
+      choose U hU_open hPU hU_zero using hcov
+      classical
+      let U' : EuclideanSpace ℝ (Fin n) → Set (EuclideanSpace ℝ (Fin n)) :=
+        fun P ↦ if h : P ∈ closure D then U P h else (closure D)ᶜ
+      have hU'_open : ∀ P, IsOpen (U' P) := fun P ↦ by
+        dsimp [U']; split_ifs with h
+        · exact hU_open P h
+        · exact isClosed_closure.isOpen_compl
+      have hU'_zero : ∀ P, (μ.restrict (closure D)) (U' P) = 0 := fun P ↦ by
+        dsimp [U']; split_ifs with h
+        · exact hU_zero P h
+        · rw [Measure.restrict_apply' isClosed_closure.measurableSet, compl_inter_self,
+            measure_empty]
+      obtain ⟨t, ht⟩ := hD_comp.elim_finite_subcover U' hU'_open
+        (fun P hP ↦ Set.mem_iUnion.mpr ⟨P, by dsimp [U']; split_ifs; exact hPU P hP⟩)
+      have hzero : μ (closure D) = 0 := by
+        rw [← Measure.restrict_apply_self μ (closure D)]
+        exact le_antisymm ((measure_mono ht).trans ((measure_biUnion_finset_le _ _).trans
+          (by simp [hU'_zero]))) zero_le
+      exact hμ_pos.ne' hzero
+    obtain ⟨P₀, hP₀_supp, hP₀_mem⟩ := hsupp_ne
+    obtain ⟨ρ, hsol, -⟩ := thm1_2_core_gt_neg_one hadm hc₀ hf_lb hf_int hz₁ hz₂ hA hμ_fin
+      h_strict_or_margin hP₀_mem hP₀_supp
+    exact ⟨ρ, hsol⟩
+
+/-- Existence of a weak solution for any finite Borel measure $\mu$ on $\overline{D}$ in the
+regime $-1 < \kappa < 0$ under the uniform refracted-ray margin `(2.7)` without shrinking $r_0$. -/
+theorem thm1_2_existence_gt_neg_one_of_hmargin {n : ℕ}
+    {κ τ r₀ c₀ z₁ z₂ A_par A_perp ε : ℝ}
+    {Ω : Set (Metric.sphere (0 : EuclideanSpace ℝ (Fin n)) 1)}
+    {D : Set (EuclideanSpace ℝ (Fin n))}
+    {f : Metric.sphere (0 : EuclideanSpace ℝ (Fin n)) 1 → ℝ}
+    {μ : Measure (EuclideanSpace ℝ (Fin n))}
+    (hadm : AdmissibleDomainsGtNegOne κ τ r₀ Ω D)
+    (hc₀ : 0 < c₀) (hf_lb : ∀ x ∈ closure Ω, c₀ ≤ f x)
+    (hf_int : IntegrableOn f (closure Ω)
+      (MeasureTheory.volume : Measure (EuclideanSpace ℝ (Fin n))).toSphere)
+    (hz₁ : 0 < z₁) (hz₂ : 0 < z₂) (hA : 0 < A_par ^ 2 + A_perp ^ 2) (hε : 0 < ε)
     (hmargin : ∀ x ∈ closure Ω, ∀ Q ∈ closure D, ∀ r : ℝ, 0 < r → r ≤ r₀ →
       κ + ε ≤ ⟪(x : EuclideanSpace ℝ (Fin n)),
         ‖Q - r • (x : EuclideanSpace ℝ (Fin n))‖⁻¹ •
@@ -978,55 +1161,49 @@ theorem thm1_2_existence_gt_neg_one {n : ℕ}
         ∫ x in closure Ω, f x
           ∂(MeasureTheory.volume : Measure (EuclideanSpace ℝ (Fin n))).toSphere) :
     ∃ ρ : Metric.sphere (0 : EuclideanSpace ℝ (Fin n)) 1 → ℝ,
+      IsWeakSolutionGtNegOne κ r₀ z₁ z₂ A_par A_perp Ω D f μ ρ :=
+  thm1_2_no_anchor_core_gt_neg_one hadm hc₀ hf_lb hf_int hz₁ hz₂ hA hμ_fin
+    (Or.inr ⟨ε, hε, hmargin, hB5⟩)
+
+/-- Existence of a weak solution for any finite Borel measure $\mu$ on $\overline{D}$ in the
+regime $-1 < \kappa < 0$ (`Theorem 1.2`), directly under `(B4)`, `(B5)`, and Fresnel
+non-degeneracy. -/
+theorem thm1_2_existence_gt_neg_one {n : ℕ}
+    {κ τ r₀ c₀ z₁ z₂ A_par A_perp ε : ℝ}
+    {Ω : Set (Metric.sphere (0 : EuclideanSpace ℝ (Fin n)) 1)}
+    {D : Set (EuclideanSpace ℝ (Fin n))}
+    {f : Metric.sphere (0 : EuclideanSpace ℝ (Fin n)) 1 → ℝ}
+    {μ : Measure (EuclideanSpace ℝ (Fin n))}
+    (hadm : AdmissibleDomainsGtNegOne κ τ r₀ Ω D)
+    (hc₀ : 0 < c₀) (hf_lb : ∀ x ∈ closure Ω, c₀ ≤ f x)
+    (hf_int : IntegrableOn f (closure Ω)
+      (MeasureTheory.volume : Measure (EuclideanSpace ℝ (Fin n))).toSphere)
+    (hz₁ : 0 < z₁) (hz₂ : 0 < z₂) (hA : 0 < A_par ^ 2 + A_perp ^ 2) (hε : 0 < ε)
+    (hB4 : ∀ x ∈ closure Ω, ∀ Q ∈ closure D,
+      κ + ε ≤ ⟪(x : EuclideanSpace ℝ (Fin n)), ‖Q‖⁻¹ • Q⟫_ℝ)
+    (hμ_fin : μ (closure D) ≠ ⊤)
+    (hB5 : (μ (closure D)).toReal ≤
+      (1 - fresnelUpperBound κ z₁ z₂ A_par A_perp (κ + ε)) *
+        ∫ x in closure Ω, f x
+          ∂(MeasureTheory.volume : Measure (EuclideanSpace ℝ (Fin n))).toSphere)
+    (h_nondeg :
+      (μ (closure D)).toReal <
+        (1 - fresnelUpperBound κ z₁ z₂ A_par A_perp (κ + ε)) *
+          ∫ x in closure Ω, f x
+            ∂(MeasureTheory.volume : Measure (EuclideanSpace ℝ (Fin n))).toSphere ∨
+      fresnelReflectionCoeff κ z₁ z₂ A_par A_perp 1 <
+        fresnelUpperBound κ z₁ z₂ A_par A_perp (κ + ε) ∨
+      fresnelReflectionCoeff κ z₁ z₂ A_par A_perp (κ + ε) <
+        fresnelUpperBound κ z₁ z₂ A_par A_perp (κ + ε) ∨
+      ∃ δ > 0, ∀ x ∈ closure Ω, ∀ Q ∈ closure D,
+        κ + ε + δ ≤ ⟪(x : EuclideanSpace ℝ (Fin n)), ‖Q‖⁻¹ • Q⟫_ℝ) :
+    ∃ ρ : Metric.sphere (0 : EuclideanSpace ℝ (Fin n)) 1 → ℝ,
       IsWeakSolutionGtNegOne κ r₀ z₁ z₂ A_par A_perp Ω D f μ ρ := by
-  rcases (admissibleDomainsGtNegOne_def κ τ r₀ Ω D).mp hadm with
-    ⟨_, _, _, _, _, _, hD_comp, ⟨P₀_any, hP₀_any⟩, -⟩
-  by_cases hμ_zero : μ (closure D) = 0
-  · have hμ_diff : μ (closure D \ {P₀_any}) = 0 :=
-      measure_mono_null Set.sdiff_subset hμ_zero
-    exact ⟨_, (singleOvalGtNegOne_solution hadm hc₀ hf_lb hf_int hz₁ hz₂ hA hε hmargin hμ_fin
-      hB5 hP₀_any hμ_diff).1⟩
-  · have hμ_pos : 0 < μ (closure D) := pos_iff_ne_zero.mpr hμ_zero
-    have hsupp_ne : ((μ.restrict (closure D)).support ∩ closure D).Nonempty := by
-      by_contra h_empty
-      rw [Set.not_nonempty_iff_eq_empty] at h_empty
-      have hcov : ∀ P ∈ closure D, ∃ U : Set (EuclideanSpace ℝ (Fin n)),
-          IsOpen U ∧ P ∈ U ∧ (μ.restrict (closure D)) U = 0 := by
-        intro P hP
-        have hnot : P ∉ (μ.restrict (closure D)).support := fun h ↦
-          Set.notMem_empty P (h_empty ▸ ⟨h, hP⟩)
-        rw [Measure.notMem_support_iff, Filter.eventually_smallSets] at hnot
-        obtain ⟨V, hV_nhds, hV_zero⟩ := hnot
-        obtain ⟨U, hUV, hU_open, hPU⟩ := _root_.mem_nhds_iff.mp hV_nhds
-        exact ⟨U, hU_open, hPU, hV_zero U hUV⟩
-      choose U hU_open hPU hU_zero using hcov
-      classical
-      let U' : EuclideanSpace ℝ (Fin n) → Set (EuclideanSpace ℝ (Fin n)) :=
-        fun P ↦ if h : P ∈ closure D then U P h else (closure D)ᶜ
-      have hU'_open : ∀ P, IsOpen (U' P) := fun P ↦ by
-        dsimp [U']
-        split_ifs with h
-        · exact hU_open P h
-        · exact isClosed_closure.isOpen_compl
-      have hU'_zero : ∀ P, (μ.restrict (closure D)) (U' P) = 0 := fun P ↦ by
-        dsimp [U']
-        split_ifs with h
-        · exact hU_zero P h
-        · rw [Measure.restrict_apply' isClosed_closure.measurableSet, compl_inter_self,
-            measure_empty]
-      obtain ⟨t, ht⟩ := hD_comp.elim_finite_subcover U' hU'_open
-        (fun P hP ↦ Set.mem_iUnion.mpr ⟨P, by dsimp [U']; split_ifs; exact hPU P hP⟩)
-      have hzero : μ (closure D) = 0 := by
-        rw [← Measure.restrict_apply_self μ (closure D)]
-        exact le_antisymm
-          ((measure_mono ht).trans ((measure_biUnion_finset_le _ _).trans (by
-            simp [hU'_zero])))
-          zero_le
-      exact hμ_pos.ne' hzero
-    obtain ⟨P₀, hP₀_supp, hP₀_mem⟩ := hsupp_ne
-    obtain ⟨ρ, hsol, _⟩ := thm1_2_existence_gt_neg_one_with_anchor hadm hc₀ hf_lb hf_int hz₁ hz₂
-      hA hε hmargin hμ_fin hB5 hP₀_mem hP₀_supp
-    exact ⟨ρ, hsol⟩
+  obtain ⟨r', _, hr', hadm', h_alt⟩ := exists_shrunk_r_strict_or_margin_gt_neg_one
+    hadm hc₀ hf_lb hf_int hz₁ hz₂ hA hε hB4 hB5 h_nondeg
+  obtain ⟨ρ, hsol⟩ :=
+    thm1_2_no_anchor_core_gt_neg_one hadm' hc₀ hf_lb hf_int hz₁ hz₂ hA hμ_fin h_alt
+  exact ⟨ρ, isWeakSolutionGtNegOne_mono_r0 hr' hsol⟩
 
 /-! ### Section 4: Concrete non-degenerate $\mathbb{R}^3$ witness -/
 
@@ -1048,13 +1225,10 @@ theorem nonvacuity_thm1_2_R3 :
       0 < c₀ ∧ (∀ x ∈ closure Ω, c₀ ≤ f x) ∧
       IntegrableOn f (closure Ω)
         (MeasureTheory.volume : Measure (EuclideanSpace ℝ (Fin 3))).toSphere ∧
-      0 < ε ∧
-      (∀ x ∈ closure Ω, ∀ Q ∈ closure D, ∀ r : ℝ, 0 < r → r ≤ r₀ →
-        κ + ε ≤ ⟪(x : EuclideanSpace ℝ (Fin 3)),
-          ‖Q - r • (x : EuclideanSpace ℝ (Fin 3))‖⁻¹ •
-            (Q - r • (x : EuclideanSpace ℝ (Fin 3)))⟫_ℝ) ∧
+      0 < ε ∧ (∀ x ∈ closure Ω, ∀ Q ∈ closure D,
+        κ + ε ≤ ⟪(x : EuclideanSpace ℝ (Fin 3)), ‖Q‖⁻¹ • Q⟫_ℝ) ∧
       μ (closure D) ≠ ⊤ ∧
-      (μ (closure D)).toReal ≤
+      (μ (closure D)).toReal <
         (1 - fresnelUpperBound κ z₁ z₂ A_par A_perp (κ + ε)) *
           ∫ x in closure Ω, f x
             ∂(MeasureTheory.volume : Measure (EuclideanSpace ℝ (Fin 3))).toSphere ∧
@@ -1074,24 +1248,19 @@ theorem nonvacuity_thm1_2_R3 :
   have hP₀_norm : ‖P₀‖ = 1 := by simp [P₀, e₀]
   have hP₁_norm : ‖P₁‖ = 1 := by
     have hsq : ‖P₁‖ ^ 2 = 1 := by
-      rw [EuclideanSpace.norm_sq_eq]
-      simp [Fin.sum_univ_three, P₁, e₀, e₁]
-      norm_num
+      rw [EuclideanSpace.norm_sq_eq]; simp [Fin.sum_univ_three, P₁, e₀, e₁]; norm_num
     nlinarith [norm_nonneg P₁]
   have hP₀_ne : P₀ ≠ 0 := fun h0 ↦ by rw [h0, norm_zero] at hP₀_norm; norm_num at hP₀_norm
-  have hP_ne : P₀ ≠ P₁ := by
-    intro h
+  have hP_ne : P₀ ≠ P₁ := fun h ↦ by
     have h0 := congrArg (fun v : EuclideanSpace ℝ (Fin 3) ↦ v 0) h
-    simp [P₀, P₁, e₀, e₁] at h0
-    norm_num at h0
+    simp [P₀, P₁, e₀, e₁] at h0; norm_num at h0
   let Ω : Set (Metric.sphere (0 : EuclideanSpace ℝ (Fin 3)) 1) :=
     {x | (99 / 100 : ℝ) < ⟪x.1, P₀⟫_ℝ}
   let x_ref : Metric.sphere (0 : EuclideanSpace ℝ (Fin 3)) 1 :=
     ⟨P₀, by rw [mem_sphere_zero_iff_norm, hP₀_norm]⟩
   have hx_ref_mem : x_ref ∈ Ω := by
     simp only [Ω, Set.mem_ofPred_eq, x_ref]
-    rw [real_inner_self_eq_norm_sq, hP₀_norm, one_pow]
-    norm_num
+    rw [real_inner_self_eq_norm_sq, hP₀_norm, one_pow]; norm_num
   have hΩ_open : IsOpen Ω :=
     isOpen_lt continuous_const (continuous_subtype_val.inner continuous_const)
   have hcl_sub : closure Ω ⊆ {x | (99 / 100 : ℝ) ≤ ⟪x.1, P₀⟫_ℝ} := closure_minimal
@@ -1133,28 +1302,22 @@ theorem nonvacuity_thm1_2_R3 :
     rw [isRayTargetUnique_def, hD_closed.closure_eq]
     intro z hz m _ w₁ hw₁ w₂ hw₂
     rcases mem_truncatedCone_iff.mp hz with ⟨x, _, t, ht_pos, ht_le, rfl⟩
-    rcases hw₁ with ⟨hw₁D, t₁, -, rfl⟩
-    rcases hw₂ with ⟨hw₂D, t₂, -, rfl⟩
+    rcases hw₁ with ⟨hw₁D, t₁, -, rfl⟩; rcases hw₂ with ⟨hw₂D, t₂, -, rfl⟩
     let v : EuclideanSpace ℝ (Fin 3) := (3 : ℝ) • e₀ + (1 : ℝ) • e₁
     have hvP₀ : ⟪v, P₀⟫_ℝ = 3 := by simp [PiLp.inner_apply, v, P₀, e₀, e₁]
     have hvP₁ : ⟪v, P₁⟫_ℝ = 3 := by
       simp [PiLp.inner_apply, v, P₁, e₀, e₁, Fin.sum_univ_three]; norm_num
-    have hvw₁ : ⟪v, t • x.1 + t₁ • m⟫_ℝ = 3 := by
-      rcases hw₁D with h | h <;> rw [h] <;> [exact hvP₀; exact hvP₁]
-    have hvw₂ : ⟪v, t • x.1 + t₂ • m⟫_ℝ = 3 := by
-      rcases hw₂D with h | h <;> rw [h] <;> [exact hvP₀; exact hvP₁]
+    have hvw₁ : ⟪v, t • x.1 + t₁ • m⟫_ℝ = 3 := by rcases hw₁D with h | h <;> rw [h] <;> assumption
+    have hvw₂ : ⟪v, t • x.1 + t₂ • m⟫_ℝ = 3 := by rcases hw₂D with h | h <;> rw [h] <;> assumption
     by_cases ht12 : t₁ = t₂
     · rw [ht12]
     · have hsub : (t₁ - t₂) * ⟪v, m⟫_ℝ = 0 := by
         have h1 : ⟪v, t • x.1 + t₁ • m⟫_ℝ - ⟪v, t • x.1 + t₂ • m⟫_ℝ = 0 := by linarith
-        simp only [inner_add_right, real_inner_smul_right] at h1
-        linarith
+        simp only [inner_add_right, real_inner_smul_right] at h1; linarith
       have hvm := (mul_eq_zero.mp hsub).resolve_left (sub_ne_zero.mpr ht12)
       simp only [inner_add_right, real_inner_smul_right, hvm, mul_zero, add_zero] at hvw₁
       have hv_norm : ‖v‖ ^ 2 = 10 := by
-        rw [EuclideanSpace.norm_sq_eq]
-        simp [Fin.sum_univ_three, v, e₀, e₁]
-        norm_num
+        rw [EuclideanSpace.norm_sq_eq]; simp [Fin.sum_univ_three, v, e₀, e₁]; norm_num
       have hcs : |⟪v, x.1⟫_ℝ| ≤ ‖v‖ := by
         simpa [norm_eq_of_mem_sphere x] using abs_real_inner_le_norm v x.1
       have h1 : |t * ⟪v, x.1⟫_ℝ| ≤ r₀ * ‖v‖ := by
@@ -1163,8 +1326,7 @@ theorem nonvacuity_thm1_2_R3 :
       have hsq_bad : (t * ⟪v, x.1⟫_ℝ) ^ 2 ≤ (r₀ * ‖v‖) ^ 2 :=
         sq_le_sq' (by linarith [abs_le.mp h1]) (by linarith [abs_le.mp h1])
       have hnum : (3 : ℝ) ^ 2 ≤ r₀ ^ 2 * 10 := by nlinarith [hvw₁, hv_norm, hsq_bad]
-      dsimp [r₀] at hnum
-      norm_num at hnum
+      dsimp [r₀] at hnum; norm_num at hnum
   have hadm : AdmissibleDomainsGtNegOne κ τ r₀ Ω D := by
     rw [admissibleDomainsGtNegOne_def]
     refine ⟨by decide, by dsimp [κ]; norm_num, by dsimp [κ]; norm_num, hΩ_open,
@@ -1179,75 +1341,56 @@ theorem nonvacuity_thm1_2_R3 :
   let μ_sph := (MeasureTheory.volume : Measure (EuclideanSpace ℝ (Fin 3))).toSphere
   let f : Metric.sphere (0 : EuclideanSpace ℝ (Fin 3)) 1 → ℝ := fun _ ↦ 1
   have hf_int : IntegrableOn f (closure Ω) μ_sph := by
-    change Integrable (fun _ ↦ (1 : ℝ)) (μ_sph.restrict (closure Ω))
-    exact integrable_const 1
+    change Integrable (fun _ ↦ (1 : ℝ)) (μ_sph.restrict (closure Ω)); exact integrable_const 1
   have hμ_pos : 0 < μ_sph.real (closure Ω) := ENNReal.toReal_pos
     ((toSphere_pos_of_isOpen_nonempty (by decide) hΩ_open ⟨x_ref, hx_ref_mem⟩).trans_le
       (measure_mono subset_closure)).ne' (measure_ne_top μ_sph (closure Ω))
-  have hmargin : ∀ x ∈ closure Ω, ∀ Q ∈ closure D, ∀ r : ℝ, 0 < r → r ≤ r₀ →
-      κ + (1 / 2 : ℝ) ≤ ⟪x.1, ‖Q - r • x.1‖⁻¹ • (Q - r • x.1)⟫_ℝ := fun x hx Q hQ r _ hr ↦ by
+  have hB4 : ∀ x ∈ closure Ω, ∀ Q ∈ closure D,
+      κ + (1 / 2 : ℝ) ≤ ⟪(x : EuclideanSpace ℝ (Fin 3)), ‖Q‖⁻¹ • Q⟫_ℝ := fun x hx Q hQ ↦ by
     have hQ_norm : ‖Q‖ = 1 := by
-      rw [hD_closed.closure_eq] at hQ
-      rcases hQ with rfl | rfl <;> assumption
-    have hinner_nn : 0 ≤ ⟪x.1, Q - r • x.1⟫_ℝ := by
-      rw [inner_sub_right, real_inner_smul_right,
-        real_inner_self_eq_norm_sq, norm_eq_of_mem_sphere x, one_pow, mul_one]
-      have h1 := hang x hx Q hQ
-      rw [hQ_norm, mul_one] at h1
-      dsimp [τ, κ, r₀] at h1 hr ⊢
-      linarith
-    rw [show κ + (1 / 2 : ℝ) = 0 by dsimp [κ]; norm_num, real_inner_smul_right]
-    exact mul_nonneg (inv_nonneg.mpr (norm_nonneg _)) hinner_nn
+      rw [hD_closed.closure_eq] at hQ; rcases hQ with rfl | rfl <;> assumption
+    have h1 := hang x hx Q hQ
+    rw [hQ_norm, mul_one] at h1; rw [hQ_norm, inv_one, one_smul]
+    dsimp [τ, κ] at h1 ⊢; linarith
   let c_mass : ℝ := (1 / 4 : ℝ) * μ_sph.real (closure Ω)
   have hc_pos : 0 < c_mass := mul_pos (by norm_num) hμ_pos
   let μ : Measure (EuclideanSpace ℝ (Fin 3)) :=
     ENNReal.ofReal c_mass • Measure.dirac P₀ + ENNReal.ofReal c_mass • Measure.dirac P₁
   have hP₀_cl : P₀ ∈ closure D := by rw [hD_closed.closure_eq]; simp [D]
   have hP₁_cl : P₁ ∈ closure D := by rw [hD_closed.closure_eq]; simp [D]
-  have hμ_cl : μ (closure D) = ENNReal.ofReal c_mass + ENNReal.ofReal c_mass := by
-    simp [μ, D]
+  have hμ_cl : μ (closure D) = ENNReal.ofReal c_mass + ENNReal.ofReal c_mass := by simp [μ, D]
   have hμ_fin : μ (closure D) ≠ ⊤ := by rw [hμ_cl]; simp
-  have hB5 : (μ (closure D)).toReal ≤
+  have hB5_lt : (μ (closure D)).toReal <
       (1 - fresnelUpperBound κ 1 2 1 1 (κ + (1 / 2 : ℝ))) * ∫ x in closure Ω, f x ∂μ_sph := by
     have hf_val : ∫ x in closure Ω, f x ∂μ_sph = μ_sph.real (closure Ω) := by
       simp [f, smul_eq_mul]
     have hC : fresnelUpperBound κ 1 2 1 1 (κ + (1 / 2 : ℝ)) = 53 / 225 := by
-      simp only [fresnelUpperBound_def, fresnelP_def, fresnelQ_def]
-      dsimp [κ]
-      norm_num
+      simp only [fresnelUpperBound_def, fresnelP_def, fresnelQ_def]; dsimp [κ]; norm_num
     have hμ_real : (μ (closure D)).toReal = 2 * c_mass := by
       rw [hμ_cl, ENNReal.toReal_add ENNReal.ofReal_ne_top ENNReal.ofReal_ne_top,
         ENNReal.toReal_ofReal hc_pos.le, two_mul]
-    rw [hμ_real, hC, hf_val]
-    dsimp [c_mass]
-    linarith
+    rw [hμ_real, hC, hf_val]; dsimp [c_mass]; linarith
   have hP₀_supp : P₀ ∈ (μ.restrict (closure D)).support := by
     rw [Measure.mem_support_iff_forall]
     intro U hU
     rw [Measure.restrict_apply' isClosed_closure.measurableSet]
-    have hsub : {P₀} ⊆ U ∩ closure D :=
-      Set.singleton_subset_iff.mpr ⟨mem_of_mem_nhds hU, hP₀_cl⟩
     refine lt_of_lt_of_le (ENNReal.ofReal_pos.mpr hc_pos) ?_
-    calc
-      ENNReal.ofReal c_mass = ENNReal.ofReal c_mass * 1 := (mul_one _).symm
-      _ = (ENNReal.ofReal c_mass • Measure.dirac P₀) {P₀} := by simp
+    calc ENNReal.ofReal c_mass = (ENNReal.ofReal c_mass • Measure.dirac P₀) {P₀} := by simp
       _ ≤ μ {P₀} := le_self_add
-      _ ≤ μ (U ∩ closure D) := measure_mono hsub
+      _ ≤ μ (U ∩ closure D) :=
+        measure_mono (Set.singleton_subset_iff.mpr ⟨mem_of_mem_nhds hU, hP₀_cl⟩)
   have hμ_diff : 0 < μ (closure D \ {P₀}) := by
-    have hsub : {P₁} ⊆ closure D \ {P₀} :=
-      Set.singleton_subset_iff.mpr ⟨hP₁_cl, fun h ↦ hP_ne h.symm⟩
     refine lt_of_lt_of_le (ENNReal.ofReal_pos.mpr hc_pos) ?_
-    calc
-      ENNReal.ofReal c_mass = ENNReal.ofReal c_mass * 1 := (mul_one _).symm
-      _ = (ENNReal.ofReal c_mass • Measure.dirac P₁) {P₁} := by simp
+    calc ENNReal.ofReal c_mass = (ENNReal.ofReal c_mass • Measure.dirac P₁) {P₁} := by simp
       _ ≤ μ {P₁} := le_add_self
-      _ ≤ μ (closure D \ {P₀}) := measure_mono hsub
+      _ ≤ μ (closure D \ {P₀}) := measure_mono
+          (Set.singleton_subset_iff.mpr ⟨hP₁_cl, fun h ↦ hP_ne h.symm⟩)
   obtain ⟨ρ, hsol, h_off⟩ := thm1_2_existence_gt_neg_one_with_anchor hadm
     (by norm_num : (0 : ℝ) < 1) (fun _ _ ↦ le_rfl) hf_int (by norm_num) (by norm_num)
-    (by norm_num) (by norm_num) hmargin hμ_fin hB5 hP₀_cl hP₀_supp
+    (by norm_num) (by norm_num) hB4 hμ_fin hB5_lt.le (Or.inl hB5_lt) hP₀_cl hP₀_supp
   exact ⟨κ, τ, r₀, 1, 1, 2, 1, 1, 1 / 2, Ω, D, P₀, f, μ, ρ, hadm, by norm_num, by norm_num,
     by norm_num, by norm_num, by norm_num, hD_nonsing, hD_comp, by norm_num, fun _ _ ↦ le_rfl,
-    hf_int, by norm_num, hmargin, hμ_fin, hB5, hP₀_cl, hP₀_supp, hμ_diff, hsol, h_off⟩
+    hf_int, by norm_num, hB4, hμ_fin, hB5_lt, hP₀_cl, hP₀_supp, hμ_diff, hsol, h_off⟩
 
 end
 

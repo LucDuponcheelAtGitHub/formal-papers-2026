@@ -1,5 +1,7 @@
 # Invertibility of the Fourier Diffraction Relation in Raster Scan Diffraction Tomography
 
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of Peter Elbau and Noemi Naujoks, *Invertibility of the Fourier Diffraction Relation in Raster Scan Diffraction Tomography* (`arXiv:2602.17344v2`; published in *Inverse Problems*, DOI `10.1088/1361-6420/aea594`), from the staged LaTeX source `main.tex`.
 
 ## Formalization Notes

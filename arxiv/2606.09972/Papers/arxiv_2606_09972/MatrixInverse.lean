@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Evgeny Sobko, "Maximal Transcendentality of
-   the Double-Scaled PCM", arXiv:2606.09972 (v1), https://arxiv.org/abs/2606.09972v1. Original
+   the Double-Scaled PCM", arXiv:2606.09972 (v2), https://arxiv.org/abs/2606.09972v2. Original
    paper copyright (c) 2026 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -48,13 +48,13 @@ counting.
 
 ## Source correspondence
 
-* `arXiv:2606.09972v1` (`MTDSPCM.tex:225-235`): linear system and matrix
+* `arXiv:2606.09972v2` (`MTDSPCM.tex:225-235`): linear system and matrix
   entries `A_{sj}^{(N)}`.
-* `arXiv:2606.09972v1` (`MTDSPCM.tex:442-458`): explicit inverse `(A^(N))⁻¹`.
+* `arXiv:2606.09972v2` (`MTDSPCM.tex:442-458`): explicit inverse `(A^(N))⁻¹`.
 
 ## Formalization Notes
 
-In Appendix B (`MTDSPCM.tex:442-458`, `arXiv:2606.09972v1`), the printed
+In Appendix B (`MTDSPCM.tex:442-458`, `arXiv:2606.09972v2`), the printed
 formula for `(A^(N))⁻¹_{j,s}` contains `2^{N + 1/2 - j}` in both the diagonal branch `s = j` and
 the off-diagonal branch `s < j`. At `N = 0`, `A^{(0)}_{0,0} = 1/2` while the printed formula gives
 `2^{1/2}`, yielding `(A^{(0)} (A^{(0)})^{-1}_{printed})_{0,0} = (√2)⁻¹ ≠ 1`. Replacing

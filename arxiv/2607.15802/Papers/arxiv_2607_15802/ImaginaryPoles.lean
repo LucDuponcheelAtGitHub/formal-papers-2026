@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Alexander Zuyev, Julia Kalosha, "Analytical
-   and Reduced-Order Modeling of a Timoshenko Beam with Point Actuation", arXiv:2607.15802,
+   and Reduced-Order Modeling of a Timoshenko Beam with Point Actuation", arXiv:2607.15802v1,
    https://arxiv.org/abs/2607.15802. Original paper copyright (c) 2026 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -10,7 +10,7 @@ module
    authors is implied. See README.md.
 -/
 
-public import Mathlib.Analysis.SpecialFunctions.Trigonometric.Deriv
+public import Mathlib.Analysis.SpecialFunctions.Trigonometric.Basic
 public import Papers.arxiv_2607_15802.TransferFunction
 
 import Mathlib.Analysis.Calculus.Deriv.Comp
@@ -20,7 +20,7 @@ import Mathlib.Analysis.Calculus.FDeriv.Comp
 import Mathlib.Analysis.Calculus.ParametricIntegral
 import Mathlib.Analysis.Matrix.Normed
 import Mathlib.Analysis.Real.Pi.Bounds
-import Mathlib.Analysis.SpecialFunctions.Trigonometric.Basic
+import Mathlib.Analysis.SpecialFunctions.Trigonometric.Deriv
 import Mathlib.LinearAlgebra.Matrix.Adjugate
 import Mathlib.LinearAlgebra.Matrix.Determinant.Basic
 import Mathlib.MeasureTheory.Integral.IntervalIntegral.FundThmCalculus
@@ -35,7 +35,7 @@ import Mathlib.Topology.Instances.Matrix
 Formalization of the cutoff-frequency analysis in Subsection 2.2 (`Preprint.tex:348-378`) and the
 undamped pure-shear eigenmode discussed in Section 4 (`Preprint.tex:490-503`) of Alexander Zuyev
 and Julia Kalosha, *Analytical and Reduced-Order Modeling of a Timoshenko Beam with Point
-Actuation* (`arXiv:2607.15802`, `Preprint.tex`).
+Actuation* (`arXiv:2607.15802v1`, `Preprint.tex`).
 
 ## Main declarations
 
@@ -43,16 +43,17 @@ Actuation* (`arXiv:2607.15802`, `Preprint.tex`).
   frequency `\omega_c = \sqrt{K / I_\rho}` (`Preprint.tex:348`) and exact trigonometric matrix
   exponential `\mathcal{E}^x` at `s = ±i \omega_c` (`Preprint.tex:359-364`).
 - `boundaryMatrix_cutoff_col1`, `boundaryMatrix_cutoff_col3`, `det_boundaryMatrix_cutoff_eq_zero`:
-  Statement `\ref{re:ImEigs}` (`Preprint.tex:352-377`), proving that the second and fourth columns
+  Statement 2.1 (`Preprint.tex:352-377`), proving that the second and fourth columns
   of `\mathcal{M}(±i \omega_c)` are `(0, ±1, 0, 0)ᵀ`, hence `\det(\mathcal{M}(±i \omega_c)) = 0`
   and `±i \omega_c ∉ S`.
 - `boundaryMatrix_cutoff_adjugate_col3_eq_zero`, `reducedBoundaryMatrix`,
   `det_boundaryMatrix_eq_coeffC_mul_reduced`, `tendsto_transferFunction₁_cutoff`,
-  `tendsto_transferFunction₂_cutoff`, `not_isPole_transferFunction₁_cutoff_benchmark`: exact row
+  `tendsto_transferFunction₂_cutoff`, `not_isPole_transferFunction_cutoff`,
+  `not_isPole_transferFunction₁_cutoff_benchmark`: exact row
   dependence `\mathrm{row}_2(\mathcal{M}(±i\omega_c)) = b\,\mathrm{row}_0(\mathcal{M}(±i\omega_c))`
   and factorization `\det(\mathcal{M}(s)) = c(s) \det(\widetilde{\mathcal{M}}(s))`, showing that
   `H₁(s)` and `H₂(s)` converge to finite limits as `s → ±i \omega_c` (removable singularities,
-  contradicting Statement `\ref{re:ImEigs}`'s claim of poles at `±i \omega_c`), including for
+  refuting Statement 2.1's claim of poles at `±i \omega_c`), including for
   `TimoshenkoBeamParams.benchmark`.
 - `cutoffPureShearLaplace`, `ClassicalBeamSolution.pureShearMode`: exact pure-shear eigenmode
   `(W(x), Ψ(x)) = (0, C)` at `s = ±i \omega_c` (`Preprint.tex:493-495`) and its undamped
@@ -60,7 +61,7 @@ Actuation* (`arXiv:2607.15802`, `Preprint.tex`).
 
 ## Source correspondence
 
-- `Preprint.tex:348-377` (Statement `\ref{re:ImEigs}`): `cutoffFreq`, `zeta₁`, `zeta₂`,
+- `Preprint.tex:348-377` (Statement 2.1): `cutoffFreq`, `zeta₁`, `zeta₂`,
   `cutoffTransitionMatrix`, `stateTransition_cutoff`, `boundaryMatrix_cutoff_col1`,
   `boundaryMatrix_cutoff_col3`, `det_boundaryMatrix_cutoff_eq_zero`; discrepancy analysis and
   removable-singularity repair in `reducedBoundaryMatrix`, `tendsto_transferFunction₁_cutoff`,
@@ -69,14 +70,14 @@ Actuation* (`arXiv:2607.15802`, `Preprint.tex`).
 
 ## Formalization Notes
 
-Statement `\ref{re:ImEigs}` (`Preprint.tex:352-354`) asserts that the transfer functions `H₁(s)`
+Statement 2.1 (`Preprint.tex:352-354`) asserts that the transfer functions `H₁(s)`
 and `H₂(s)` have poles at `s = ±i \omega_c`, proving `\det(\mathcal{M}(±i \omega_c)) = 0`. In fact,
 while `\det(\mathcal{M}(±i \omega_c)) = 0` holds, row 2 of `\mathcal{M}(±i \omega_c)` also equals
 `(-K / EI)` times row 0, so every cofactor in column 3 of `\mathcal{M}(±i \omega_c)` vanishes
 (`boundaryMatrix_cutoff_adjugate_col3_eq_zero`). Factoring `c(s) = (I_\rho s² + K) / EI` from row
 2 gives `H₁(s)` and `H₂(s)` finite limits at `s = ±i \omega_c` whenever
 `\sin((\zeta_1 / \zeta_2)\ell_0) \neq 0` or `\sin((\zeta_1 / \zeta_2)(\ell_0 - \ell)) \neq 0`,
-disproving the pole claim on the benchmark `\eqref{mechpar}`
+disproving the pole claim on the benchmark (eq. `(3.1)`)
 (`not_isPole_transferFunction₁_cutoff_benchmark`). See `README.md#formalization-notes`.
 -/
 
@@ -444,7 +445,7 @@ theorem boundaryMatrix_cutoff_col3 (P : TimoshenkoBeamParams) {sign : ℂ} (hsig
   ext i
   fin_cases i <;> simp [boundaryMatrix_def, h0, h1, h2, h3]
 
-/-- Statement `\ref{re:ImEigs}` (`Preprint.tex:352-377`): at the cutoff frequencies
+/-- Statement 2.1 (`Preprint.tex:352-377`): at the cutoff frequencies
 `s = ±i \omega_c`, the second and fourth columns `(0, ±1, 0, 0)ᵀ` of `\mathcal{M}(s)` are linearly
 dependent, so `\det(\mathcal{M}(±i \omega_c)) = 0` (`±i \omega_c ∉ S`). -/
 theorem det_boundaryMatrix_cutoff_eq_zero (P : TimoshenkoBeamParams)
@@ -961,7 +962,7 @@ theorem det_reducedBoundaryMatrix_cutoff_ne_zero (P : TimoshenkoBeamParams)
 /-- Removable-singularity theorem for `H₁(s)` at `s = ±i \omega_c`: under the non-degeneracy
 condition `\sin((\zeta_1/\zeta_2)\ell_0) ≠ 0 ∨ \sin((\zeta_1/\zeta_2)(\ell_0 - \ell)) ≠ 0`,
 `H₁(s)` converges to a finite limit as `s → ±i \omega_c` (`s ≠ ±i \omega_c`), so `±i \omega_c`
-is not a pole of `H₁` (contradicting Statement `\ref{re:ImEigs}`). -/
+is not a pole of `H₁` (contradicting Statement 2.1). -/
 theorem tendsto_transferFunction₁_cutoff (P : TimoshenkoBeamParams)
     {sign : ℝ} (hsign : sign ^ 2 = 1)
     (hsine : Real.sin (zeta₁ P / zeta₂ P * P.shakerPos) ≠ 0 ∨
@@ -1155,17 +1156,34 @@ theorem tendsto_transferFunction₂_cutoff (P : TimoshenkoBeamParams)
   · rw [boundaryMatrix_inv_col3_eq_reduced P hs_reg 2,
       boundaryMatrix_inv_col3_eq_reduced P hs_reg 3]
 
-/-- Explicit counterexample to Statement `\ref{re:ImEigs}`'s pole claim on the paper's benchmark
-configuration `TimoshenkoBeamParams.benchmark` (`\eqref{mechpar}`): both `H₁(s)` and `H₂(s)`
-converge to finite limits as `s → ±i \omega_c` and remain bounded on a punctured neighborhood, so
-neither `H₁` nor `H₂` has a pole at `±i \omega_c`. -/
+/-- General refutation of Statement 2.1's pole claim (`Preprint.tex:352-354`): for every beam
+configuration satisfying `\sin((\zeta_1/\zeta_2)\ell_0) ≠ 0` or
+`\sin((\zeta_1/\zeta_2)(\ell_0 - \ell)) ≠ 0`, neither `H₁` nor `H₂` has a pole at `±i \omega_c`. -/
+theorem not_isPole_transferFunction_cutoff (P : TimoshenkoBeamParams)
+    {sign : ℝ} (hsign : sign ^ 2 = 1)
+    (hsine : Real.sin (zeta₁ P / zeta₂ P * P.shakerPos) ≠ 0 ∨
+      Real.sin (zeta₁ P / zeta₂ P * (P.shakerPos - P.length)) ≠ 0) :
+    let s₀ : ℂ := (sign : ℂ) * Complex.I * (cutoffFreq P : ℂ)
+    (¬ Filter.Tendsto (fun s ↦ ‖transferFunction₁ P s‖)
+        (nhdsWithin s₀ {s₀}ᶜ) Filter.atTop) ∧
+    (¬ Filter.Tendsto (fun s ↦ ‖transferFunction₂ P s‖)
+        (nhdsWithin s₀ {s₀}ᶜ) Filter.atTop) := by
+  intro s₀
+  have ht1 := tendsto_transferFunction₁_cutoff P hsign hsine
+  have ht2 := tendsto_transferFunction₂_cutoff P hsign hsine
+  exact ⟨fun htop ↦ not_tendsto_atTop_of_tendsto_nhds ht1.norm htop,
+    fun htop ↦ not_tendsto_atTop_of_tendsto_nhds ht2.norm htop⟩
+
+/-- Explicit counterexample to Statement 2.1's pole claim (`Preprint.tex:352-354`) on the paper's
+benchmark configuration `TimoshenkoBeamParams.benchmark` (`Preprint.tex:413-418`): both `H₁(s)` and
+`H₂(s)` converge to finite limits as `s → ±i \omega_c` and remain bounded on a punctured
+neighborhood, so neither `H₁` nor `H₂` has a pole at `±i \omega_c`. -/
 theorem not_isPole_transferFunction₁_cutoff_benchmark {sign : ℝ} (hsign : sign ^ 2 = 1) :
     let s₀ : ℂ := (sign : ℂ) * Complex.I * (cutoffFreq TimoshenkoBeamParams.benchmark : ℂ)
     (¬ Filter.Tendsto (fun s ↦ ‖transferFunction₁ TimoshenkoBeamParams.benchmark s‖)
         (nhdsWithin s₀ {s₀}ᶜ) Filter.atTop) ∧
     (¬ Filter.Tendsto (fun s ↦ ‖transferFunction₂ TimoshenkoBeamParams.benchmark s‖)
         (nhdsWithin s₀ {s₀}ᶜ) Filter.atTop) := by
-  intro s₀
   have hsine :
       Real.sin (zeta₁ TimoshenkoBeamParams.benchmark / zeta₂ TimoshenkoBeamParams.benchmark *
         TimoshenkoBeamParams.benchmark.shakerPos) ≠ 0 := by
@@ -1267,13 +1285,7 @@ theorem not_isPole_transferFunction₁_cutoff_benchmark {sign : ℝ} (hsign : si
       Real.sin_pos_of_pos_of_lt_pi (by push_cast; linarith) (by push_cast; linarith)
     rw [hsin_eq]
     linarith
-  have ht1 := tendsto_transferFunction₁_cutoff TimoshenkoBeamParams.benchmark hsign (Or.inl hsine)
-  have ht2 := tendsto_transferFunction₂_cutoff TimoshenkoBeamParams.benchmark hsign (Or.inl hsine)
-  constructor
-  · intro htop
-    exact not_tendsto_atTop_of_tendsto_nhds ht1.norm htop
-  · intro htop
-    exact not_tendsto_atTop_of_tendsto_nhds ht2.norm htop
+  exact not_isPole_transferFunction_cutoff TimoshenkoBeamParams.benchmark hsign (Or.inl hsine)
 
 end CutoffPoles
 

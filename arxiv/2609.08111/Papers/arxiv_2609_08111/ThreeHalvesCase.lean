@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: I. Prasetyo, U. Ubaydillah, H. S. Ramadhan,
-   "Bogomol'nyi equations for Kruglov strings", arXiv:2609.08111 (v1),
+   "Bogomol'nyi equations for Kruglov strings", arXiv:2609.08111 (v5),
    https://arxiv.org/abs/2609.08111. Original paper copyright (c) 2026 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -28,7 +28,7 @@ import Mathlib.Basic.Real.Basic
 /-!
 # Section 5.4: The `σ = 3/2` Bogomol'nyi Branch
 
-This module formalizes Section 5.4 of Prasetyo--Ubaydillah--Ramadhan (`arXiv:2609.08111v1`) on
+This module formalizes Section 5.4 of Prasetyo--Ubaydillah--Ramadhan (`arXiv:2609.08111v5`) on
 the analytically tractable `σ = 3/2` Kruglov--Higgs Bogomol'nyi model.
 
 ## Main declarations
@@ -55,7 +55,7 @@ the analytically tractable `σ = 3/2` Kruglov--Higgs Bogomol'nyi model.
 
 ## Source correspondence
 
-* `main.tex` (`arXiv:2609.08111v1`):
+* `main.tex` (`arXiv:2609.08111v5`):
   - Section 5.4 (`\label{sec5:threehalves}`), lines 699--761, and Fig. 4 (`Vsigma3p2.pdf`).
 
 ## Formalization notes

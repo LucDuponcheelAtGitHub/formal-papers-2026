@@ -3,7 +3,7 @@ version: "v0.4"
 
 project:
   name: "arxiv-2610.09482"
-  description: "Lean 4 formalization of \"Typical expansive measures for infinite-dimensional maps\" (arXiv:2610.09482v2)."
+  description: "Lean 4 formalization of \"Typical expansive measures for infinite-dimensional maps\" (arXiv:2610.09482v1)."
   authors:
     - "Google DeepMind"
   license: "Apache-2.0"
@@ -22,7 +22,7 @@ sources:
     url: "https://arxiv.org/abs/2610.09482"
     source_category: "arxiv"
     arxiv: "2610.09482"
-    arxiv_version: "v2"
+    arxiv_version: "v1"
     submitted_date: "2026-10-07"
     updated_date: "2026-10-08"
 

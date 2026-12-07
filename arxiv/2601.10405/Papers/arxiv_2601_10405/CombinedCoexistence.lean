@@ -48,29 +48,29 @@ the steady-state/stability audit of `baselineNondimParams` under standard Lean a
 
 ## Source correspondence
 
-* Section 4.2.3, Theorem `\label{thm:stability32}`(5), Appendix D.4, Section 4.3,
-  Table `\label{tab:steady_states}`, and Section 5.1.
+* Section 4.2.3, Theorem 4(5), Appendix D.4, Section 4.3, Table 3, and Section 5.1.
 
 ## Formalization Notes
 
-* Theorem `\label{thm:stability32}`(5) (`Main_file.tex:500`) and Appendix
-  `\label{app:VV-VSV-Combined-Model}` (`Main_file.tex:1313`) of `arXiv:2601.10405v1` state that
+* Theorem 4(5) (`Main_file.tex:500`) and Appendix D.4
+  (`Main_file.tex:1313`) of `arXiv:2601.10405v1` state that
   $X^3_c$ exists whenever $1 < \mathcal{R}_0^1, \mathcal{R}_0^2$ and both monotherapy
   coexistences are unstable; `baselineNondimParams` satisfies all these yet admits no positive
   5D equilibrium (`baseline_equilibrium_stability_summary`,
   `not_forall_unstableBoundary_exists_posCombinedEquilibrium`).
-* Table `\label{tab:steady_states}` of `arXiv:2601.10405v1` labels $X^2_c$ (row 4) stable despite
+* Table 3 of `arXiv:2601.10405v1` labels $X^2_c$ (row 4) stable despite
   $\Sigma_2(J_{\mathrm{VSV}}(X^2_c)) < 0$, and lists extra rows with $y_2 = 2.73, 4.771 > 1$
   violating $y_u + y_2 < 1$ (`vsvOnly_equilibrium_y2_lt_one`).
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2601_10405
 
 /-! ### Section 1: 5D Full Interior Coexistence Equilibria $X^3_c$ -/
 
 /-- Strictly positive 5D interior coexistence equilibrium predicate for `qssaVectorField p`. -/
+@[expose]
 def IsPosCombinedEquilibrium (p : NondimParams) (Y : Fin 5 → ℝ) : Prop :=
   0 < Y 0 ∧ 0 < Y 1 ∧ 0 < Y 2 ∧ 0 < Y 3 ∧ 0 < Y 4 ∧ qssaVectorField p Y = 0
 
@@ -752,8 +752,8 @@ theorem baseline_equilibrium_stability_summary :
     ⟨hvsv.1, fun X₂ hX₂ ↦ ⟨(hvsv.2 X₂ hX₂).2.2.2.2.1, (hvsv.2 X₂ hX₂).2.2.2.2.2⟩⟩,
     not_exists_isPosCombinedEquilibrium_baselineNondimParams⟩
 
-/-- Universal disproof of Theorem `\label{thm:stability32}`(5) (`Main_file.tex:500`) and
-Appendix `\label{app:VV-VSV-Combined-Model}` (`Main_file.tex:1313`): even under strictly positive
+/-- Universal disproof of Theorem 4(5) (`Main_file.tex:500`) and
+Appendix D.4 (`Main_file.tex:1313`): even under strictly positive
 parameters in the Strong Synergy regime where both unique positive monotherapy boundary equilibria
 $X^1_c$ and $X^2_c$ exist and are Hurwitz unstable in both 3D and 5D, a strictly positive 5D
 interior coexistence equilibrium $X^3_c$ need not exist (refuted by `baselineNondimParams`). -/

@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Anton Tselishchev, "A new example of
    crystalline-type measure with unit masses and an application to tiling of the real line by
-   translates of a function", arXiv:2608.09354v5, https://arxiv.org/abs/2608.09354. Original paper
+   translates of a function", arXiv:2608.09354v1, https://arxiv.org/abs/2608.09354. Original paper
    copyright (c) 2026 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -28,7 +28,7 @@ import Papers.arxiv_2608_09354.MainTheorem
 /-!
 # Translational Tilings of Unbounded Density by Compactly Supported Schwartz Functions
 
-Formalization of Section 3 (`\label{thm:tiling}`) of Anton Tselishchev's `arXiv:2608.09354v5`,
+Formalization of Section 3 (`\label{thm:tiling}`) of Anton Tselishchev's `arXiv:2608.09354v1`,
 deducing from the crystalline Fourier identity `𝓕 δ_Λ = rhsDistribution` that for every target
 level `w ∈ ℂ` there exists a nonzero compactly supported Schwartz function `f ∈ 𝓢(ℝ, ℂ)` tiling
 `ℝ` everywhere along `Λ` at level `w`.
@@ -51,7 +51,7 @@ level `w ∈ ℂ` there exists a nonzero compactly supported Schwartz function `
 
 ## Source correspondence
 
-From `cryst_and_tiling_v5.tex` (`arXiv:2608.09354v5`):
+From `cryst_and_tiling_v5.tex` (`arXiv:2608.09354v1`):
 * Section 3, Case `w = 0` (lines 504–524): `tilingKernelPre`, `fourier_tilingKernelPre`,
   `tilingKernelPre_ne_zero`, `fourier_tilingKernelPre_eq_zero_of_mem_spectrumS`,
   `deriv_fourier_tilingKernelPre_zero`, `deriv_deriv_fourier_tilingKernelPre_zero`.

@@ -55,7 +55,7 @@ namespace Papers.arxiv_2606_17400
 open Set MeasureTheory Filter
 open scoped BigOperators
 
-@[expose] public section
+public section
 
 /-! ### Private Calculus and Integration Helpers -/
 
@@ -182,6 +182,7 @@ $c(\theta, t) = \beta (\theta - t)^2$ for early arrival ($t \le \theta$) and
 $\gamma (t - \theta)^2$ for late arrival ($t > \theta$), with $0 < \beta \le \gamma$,
 curvature bounds $\ddot{c}_{\min} = 2\beta$, $\ddot{c}_{\max} = 2\gamma$, kink set $\{0\}$,
 and derivative bound $\dot{c}_{\max} = 2\gamma T$ on $[-T, T]$. -/
+@[expose]
 noncomputable def asymmetricQuadraticCost (β γ T : ℝ) (hβ : 0 < β) (hβγ : β ≤ γ) (hT : 0 < T) :
     ScheduleDelayCost T where
   profile z := if 0 ≤ z then β * z ^ 2 else γ * z ^ 2
@@ -227,7 +228,7 @@ noncomputable def asymmetricQuadraticCost (β γ T : ℝ) (hβ : 0 < β) (hβγ 
   ddotMax := 2 * γ
   ddotMin_pos := by linarith
   kinks := {0}
-  piecewise_c2 z hz := by
+  piecewise_c2 z _ hz := by
     have hne : z ≠ 0 := by simpa using hz
     rcases lt_or_gt_of_ne hne with hlt | hgt
     · have hev : (fun x : ℝ ↦ if 0 ≤ x then β * x ^ 2 else γ * x ^ 2) =ᶠ[nhds z]
@@ -280,12 +281,14 @@ theorem asymmetricQuadraticCost_cost (β γ T : ℝ) (hβ : 0 < β) (hβγ : β 
 
 /-- Baseline asymmetric quadratic schedule delay cost (`tab:baseline_parameters`):
 $\beta = 0.3 / 3600$, $\gamma = 0.6 / 3600$, $T = 480$. -/
+@[expose]
 noncomputable def baselineCost : ScheduleDelayCost 480 :=
   asymmetricQuadraticCost (3 / 36000) (6 / 36000) 480
     (by norm_num) (by norm_num) (by norm_num)
 
 /-- Uniform arrival-rate density supported on $[\theta^-, \theta^+] \subseteq [0, T]$ with
 constant arrival rate $\mu T / (\theta^+ - \theta^-)$ and zero Lipschitz constant. -/
+@[expose]
 noncomputable def uniformDemand (T θMin θMax mu : ℝ) (h0 : 0 ≤ θMin) (hMinMax : θMin < θMax)
     (hMaxT : θMax ≤ T) (hmu : 0 < mu) : DemandDensity T where
   thetaMin := θMin
@@ -341,6 +344,7 @@ theorem uniformDemand_peakRate (T θMin θMax mu : ℝ) (h0 : 0 ≤ θMin) (hMin
 /-- Baseline uniform demand prior (`tab:baseline_parameters`, `app:regime`):
 $[\theta^-, \theta^+] = [60, 420] \subseteq [0, 480]$, $\mu = 3/2$, $N = 720$, $\nu^{\mathrm{peak}}
 = 2$, $\nu^{\mathrm{peak}}/\mu = 4/3$. -/
+@[expose]
 noncomputable def baselineUniformDemand : DemandDensity 480 :=
   uniformDemand 480 60 420 (3 / 2) (by norm_num) (by norm_num) (by norm_num) (by norm_num)
 
@@ -607,8 +611,8 @@ private lemma interior_congested_witness {d : DemandDensity 480} (hmin : d.theta
 witness of an interior congested slot satisfying all premises of the uniform discrete concavity
 bound. -/
 theorem nonvacuity_eps_quadratic_uniform :
-    (∀ (t₀ : ℝ) (g : SlotGrid 480),
-      g.epsStrategyproofParam baselineUniformDemand baselineCost.toScheduleCostBase t₀ ≤
+    (∀ g : SlotGrid 480,
+      g.epsStrategyproofParam baselineUniformDemand baselineCost.toScheduleCostBase 0 ≤
         (1 / 225 : ℝ) * g.delta ^ 2) ∧
     (∃ Δmax > 0,
       (∀ (g : SlotGrid 480), g.delta ≤ Δmax →
@@ -644,8 +648,8 @@ theorem nonvacuity_eps_quadratic_uniform :
             phi (baselineUniformDemand.peakRate / baselineUniformDemand.mu)) := by
     rw [hlip0, hcurv_eq, hphi_eq, hdmax]; norm_num
   constructor
-  · intro t₀ g
-    have hq := SlotGrid.epsStrategyproofParam_le_quadratic baselineUniformDemand baselineCost t₀
+  · intro g
+    have hq := SlotGrid.epsStrategyproofParam_le_quadratic baselineUniformDemand baselineCost
       hcurv_eta
     have hkBar :
         Nat.ceil ((1 - (1 - baselineUniformDemand.mu / baselineUniformDemand.peakRate)) /
@@ -676,13 +680,13 @@ theorem nonvacuity_eps_quadratic_uniform :
 
 /-- Joint intended-domain non-vacuity of `SlotGrid.epsStrategyproofParam_le_quarter_quadratic` on
 `(baselineTriangularDemand, baselineCost)`: even outside the curvature regime `eq:cc_regime`,
-$\varepsilon^*(\Delta) \le \frac{1}{4500}\Delta^2$ holds for every uniform slot grid `g` and
-start time `t₀`. -/
-theorem nonvacuity_eps_quadratic_triangular (g : SlotGrid 480) (t₀ : ℝ) :
-    g.epsStrategyproofParam baselineTriangularDemand baselineCost.toScheduleCostBase t₀ ≤
+$\varepsilon^*(\Delta) \le \frac{1}{4500}\Delta^2$ holds for every uniform slot grid `g` at
+`t₀ = 0`. -/
+theorem nonvacuity_eps_quadratic_triangular (g : SlotGrid 480) :
+    g.epsStrategyproofParam baselineTriangularDemand baselineCost.toScheduleCostBase 0 ≤
       (1 / 4500 : ℝ) * g.delta ^ 2 := by
   have hbound :=
-    g.epsStrategyproofParam_le_quarter_quadratic baselineTriangularDemand baselineCost t₀
+    g.epsStrategyproofParam_le_quarter_quadratic baselineTriangularDemand baselineCost
   have hpr : baselineTriangularDemand.peakRate / baselineTriangularDemand.mu = 8 / 3 :=
     baselineTriangular_outside_cc_regime.1
   have hdmax : baselineCost.ddotMax = 1 / 3000 := by
@@ -695,15 +699,19 @@ theorem nonvacuity_eps_quadratic_triangular (g : SlotGrid 480) (t₀ : ℝ) :
 
 /-- Joint intended-domain non-vacuity of `SlotGrid.efficiencyLoss_quadratic` and
 `SlotGrid.efficiencyLoss_le_explicit` (`thm:eff_loss_quadratic`) on
-`(baselineTriangularDemand, baselineCost)`, with explicit constant $N C_L = 191/180$. -/
+`(baselineTriangularDemand, baselineCost)`, with explicit constant $N C_L = 191/180$ for all
+sufficiently small $\Delta$. -/
 theorem nonvacuity_eff_loss_quadratic :
     (∃ C_L > 0, ∀ g : SlotGrid 480,
       g.efficiencyLoss baselineTriangularDemand baselineCost ≤
         baselineTriangularDemand.totalMass * C_L * g.delta ^ 2) ∧
-    (∀ g : SlotGrid 480,
+    (∃ Δ₀ > 0, ∀ g : SlotGrid 480, g.delta ≤ Δ₀ →
       g.efficiencyLoss baselineTriangularDemand baselineCost ≤ (191 / 180 : ℝ) * g.delta ^ 2) := by
-  refine ⟨SlotGrid.efficiencyLoss_quadratic baselineTriangularDemand baselineCost, fun g ↦ ?_⟩
-  have hbound := g.efficiencyLoss_le_explicit baselineTriangularDemand baselineCost
+  obtain ⟨Δ₀, hΔ₀_pos, hexp⟩ :=
+    SlotGrid.efficiencyLoss_le_explicit baselineTriangularDemand baselineCost
+  refine ⟨SlotGrid.efficiencyLoss_quadratic baselineTriangularDemand baselineCost,
+    Δ₀, hΔ₀_pos, fun g hδ ↦ ?_⟩
+  have hbound := hexp g hδ
   have hpr : baselineTriangularDemand.peakRate / baselineTriangularDemand.mu = 8 / 3 :=
     baselineTriangular_outside_cc_regime.1
   have hdmax : baselineCost.ddotMax = 1 / 3000 := by
@@ -743,19 +751,19 @@ theorem nonvacuity_noToll_lower_bound :
 /-- Joint intended-domain non-vacuity of `SlotGrid.abs_toll_sub_contToll_le` (Section 7.2):
 unconditionally on both `(baselineUniformDemand, baselineCost)` and
 `(baselineTriangularDemand, baselineCost)`, $|p^*_\Delta(t) - p^*_0(t)| \le \frac{2}{25}\Delta$
-for every uniform slot grid `g`, start time `t₀`, and $t \in [t_0, t_0 + 480]$. -/
-theorem nonvacuity_toll_convergence (g : SlotGrid 480) (t₀ : ℝ) {t : ℝ}
-    (ht : t ∈ Icc t₀ (t₀ + 480)) :
-    |g.toll baselineUniformDemand baselineCost.toScheduleCostBase t₀ t -
-        contToll baselineUniformDemand baselineCost.toScheduleCostBase t₀ t| ≤
+for every uniform slot grid `g` and $t \in [0, 480]$ at $t_0 = 0$. -/
+theorem nonvacuity_toll_convergence (g : SlotGrid 480) {t : ℝ}
+    (ht : t ∈ Icc (0 : ℝ) 480) :
+    |g.toll baselineUniformDemand baselineCost.toScheduleCostBase 0 t -
+        contToll baselineUniformDemand baselineCost.toScheduleCostBase 0 t| ≤
       (2 / 25 : ℝ) * g.delta ∧
-    |g.toll baselineTriangularDemand baselineCost.toScheduleCostBase t₀ t -
-        contToll baselineTriangularDemand baselineCost.toScheduleCostBase t₀ t| ≤
+    |g.toll baselineTriangularDemand baselineCost.toScheduleCostBase 0 t -
+        contToll baselineTriangularDemand baselineCost.toScheduleCostBase 0 t| ≤
       (2 / 25 : ℝ) * g.delta := by
   have hconst : baselineCost.ddotMax * 480 / 2 = 2 / 25 := by
     change (2 * (6 / 36000 : ℝ)) * 480 / 2 = 2 / 25; norm_num
-  have hu := g.abs_toll_sub_contToll_le baselineUniformDemand baselineCost t₀ ht
-  have htr := g.abs_toll_sub_contToll_le baselineTriangularDemand baselineCost t₀ ht
+  have hu := g.abs_toll_sub_contToll_le baselineUniformDemand baselineCost ht
+  have htr := g.abs_toll_sub_contToll_le baselineTriangularDemand baselineCost ht
   rw [hconst] at hu htr
   exact ⟨hu, htr⟩
 
@@ -819,10 +827,10 @@ theorem nonvacuity_concavity_uniform_nonzero_lip :
     rw [hpr, hmu, hlip, hdmin, hdmax, hcdot, phi_def]; norm_num
   nlinarith [sq_nonneg g.delta]
 
-/-- Joint intended-domain non-vacuity of `SlotGrid.optimal_flow_sorted_ae` and
+/-- Joint intended-domain non-vacuity of `SlotGrid.optimal_flow_sorted_ae_window` and
 `SlotGrid.sortedFlow_isOptimal` on `(baselineUniformDemand, baselineCost)` with six slots
 ($M = 6$, $\Delta = 80$): `sortedFlow` is feasible, globally optimal, and almost-everywhere
-sorted under strict convexity of `baselineCost`. -/
+sorted under strict convexity of `baselineCost` on $[-480, 480]$. -/
 theorem nonvacuity_optimal_flow_sorted_ae :
     let g : SlotGrid 480 := ⟨6, by omega, by norm_num⟩
     let q := g.sortedFlow baselineUniformDemand 0
@@ -840,8 +848,10 @@ theorem nonvacuity_optimal_flow_sorted_ae :
       g.dsoObjective baselineCost.toScheduleCostBase 0 (g.sortedFlow baselineUniformDemand 0) ≤
         g.dsoObjective baselineCost.toScheduleCostBase 0 q' :=
     fun _ hq' ↦ g.sortedFlow_isOptimal baselineUniformDemand baselineCost.toScheduleCostBase 0 hq'
-  exact ⟨hfeas, hopt, g.optimal_flow_sorted_ae baselineUniformDemand baselineCost.toScheduleCostBase
-    baselineCost.strictConvexOn_profile 0 hfeas (hopt _ hfeas)⟩
+  have hsort := g.optimal_flow_sorted_ae_window baselineUniformDemand
+    baselineCost.toScheduleCostBase baselineCost.strictConvexOn_profile hfeas
+    (hopt _ hfeas)
+  exact ⟨hfeas, hopt, by simpa only [zero_add] using hsort⟩
 
 /-- Joint intended-domain non-vacuity of `SlotGrid.toll_lipschitz_window` and
 `SlotGrid.toll_slotOptStart_end` on `(baselineUniformDemand, baselineCost)` with sixteen slots
@@ -866,13 +876,14 @@ theorem nonvacuity_toll_lipschitz_and_end :
 /-- Joint intended-domain non-vacuity of `SlotGrid.within_slot_mean_error_delta_sq` on
 `(baselineUniformDemand, baselineCost)` with sixteen slots ($M = 16$, $\Delta = 30$): slot $3$
 covers $[90, 120] \subseteq [60, 420]$ with integer demand $d(s_3) = 60 \ge 1$, and at
-$\theta = 105 \in [90, 120]$ the discrete-to-continuous mean error is at most $2/45$. -/
-theorem nonvacuity_within_slot_mean_error (t₀ : ℝ) :
+$\theta = 105 \in [90, 120]$ the discrete-to-continuous mean error on $[0, 480]$ ($t_0 = 0$) is at
+most $2/45$. -/
+theorem nonvacuity_within_slot_mean_error :
     let g : SlotGrid 480 := ⟨16, by omega, by norm_num⟩
     g.slotDemand baselineUniformDemand 3 = (60 : ℕ) ∧
     (105 : ℝ) ∈ Icc (g.slotLeft 3) (g.slotRight 3) ∧
-    |g.discreteDecisionCost baselineUniformDemand baselineCost.toScheduleCostBase t₀ 3 60 105 -
-        g.decisionCost baselineUniformDemand baselineCost.toScheduleCostBase t₀ 3 105| ≤
+    |g.discreteDecisionCost baselineUniformDemand baselineCost.toScheduleCostBase 0 3 60 105 -
+        g.decisionCost baselineUniformDemand baselineCost.toScheduleCostBase 0 3 105| ≤
       2 / 45 := by
   let g : SlotGrid 480 := ⟨16, by omega, by norm_num⟩
   have hδ : g.delta = 30 := by rw [g.delta_def]; norm_num
@@ -883,8 +894,8 @@ theorem nonvacuity_within_slot_mean_error (t₀ : ℝ) :
       baselineUniformDemand_integral_mid (a := 90) (b := 120)
         (by norm_num) (by norm_num) (by norm_num)]
     norm_num
-  have herr := g.within_slot_mean_error_delta_sq baselineUniformDemand baselineCost t₀
-    (i := 3) (by dsimp [g]; omega) (m := 60) (by omega) hdem 105
+  have herr := g.within_slot_mean_error_delta_sq baselineUniformDemand baselineCost
+    (i := 3) (by dsimp [g]; omega) (m := 60) (by omega) hdem (θ := 105) (by norm_num)
   have hpr : baselineUniformDemand.peakRate / baselineUniformDemand.mu = 4 / 3 :=
     baselineUniform_cc_regime.1
   have hconst : (baselineCost.ddotMax / 12) *
@@ -897,12 +908,11 @@ theorem nonvacuity_within_slot_mean_error (t₀ : ℝ) :
 
 /-- Joint intended-domain non-vacuity of `contDecisionCost_lt_of_nu_pos` on
 `(baselineUniformDemand, baselineCost)`: since $\nu(\xi) = 2 > 0$ on $(60, 420)$, truthful
-reporting at $\theta = 120$ strictly beats misreporting $\hat{\theta} = 300$ for every start
-time $t_0$. -/
-theorem nonvacuity_contDecisionCost_strict (t₀ : ℝ) :
-    contDecisionCost baselineUniformDemand baselineCost.toScheduleCostBase t₀ 120 120 <
-      contDecisionCost baselineUniformDemand baselineCost.toScheduleCostBase t₀ 300 120 := by
-  refine contDecisionCost_lt_of_nu_pos baselineUniformDemand baselineCost ?_ t₀
+reporting at $\theta = 120$ strictly beats misreporting $\hat{\theta} = 300$ at $t_0 = 0$. -/
+theorem nonvacuity_contDecisionCost_strict :
+    contDecisionCost baselineUniformDemand baselineCost.toScheduleCostBase 0 120 120 <
+      contDecisionCost baselineUniformDemand baselineCost.toScheduleCostBase 0 300 120 := by
+  refine contDecisionCost_lt_of_nu_pos baselineUniformDemand baselineCost ?_
     (θ := 120) (θhat := 300)
     (by change (120 : ℝ) ∈ Icc 60 420; norm_num)
     (by change (300 : ℝ) ∈ Icc 60 420; norm_num) (by norm_num)
@@ -913,28 +923,12 @@ theorem nonvacuity_contDecisionCost_strict (t₀ : ℝ) :
   norm_num
 
 /-- Joint intended-domain non-vacuity of `SlotGrid.efficiencyLoss_le_linear` on
-`(baselineUniformDemand, baselineCost)` with sixteen slots ($M = 16$, $\Delta = 30$): evaluates
-the baseline $O(\Delta)$ efficiency-loss upper bound explicitly to $19008$. -/
+`(baselineUniformDemand, baselineCost)`. -/
 theorem nonvacuity_efficiencyLoss_linear :
-    let g : SlotGrid 480 := ⟨16, by omega, by norm_num⟩
-    g.efficiencyLoss baselineUniformDemand baselineCost ≤ 19008 := by
-  let g : SlotGrid 480 := ⟨16, by omega, by norm_num⟩
-  have hbound := g.efficiencyLoss_le_linear baselineUniformDemand baselineCost
-  have hδ : g.delta = 30 := by rw [g.delta_def]; norm_num
-  have hpr : baselineUniformDemand.peakRate / baselineUniformDemand.mu = 4 / 3 :=
-    baselineUniform_cc_regime.1
-  have hmass : baselineUniformDemand.totalMass = 720 := by
-    rw [baselineUniformDemand.totalMass_eq]
-    change (3 / 2 : ℝ) * 480 = 720
-    norm_num
-  have hval : baselineUniformDemand.totalMass *
-      (3 * baselineCost.ddotMax * 480 *
-        (1 / 2 + baselineUniformDemand.peakRate / baselineUniformDemand.mu)) * g.delta =
-      19008 := by
-    rw [hmass, hpr, hδ]
-    change 720 * (3 * (2 * (6 / 36000 : ℝ)) * 480 * (1 / 2 + 4 / 3)) * 30 = 19008
-    norm_num
-  rwa [hval] at hbound
+    ∃ C_lin > 0, ∀ g : SlotGrid 480,
+      g.efficiencyLoss baselineUniformDemand baselineCost ≤
+        baselineUniformDemand.totalMass * C_lin * g.delta :=
+  SlotGrid.efficiencyLoss_le_linear baselineUniformDemand baselineCost
 
 end
 

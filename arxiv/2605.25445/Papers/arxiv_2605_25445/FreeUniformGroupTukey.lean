@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Xuan Gong, Dekui Peng, "Cofinal types of
-   topological groups", arXiv:2605.25445, https://arxiv.org/abs/2605.25445. Original paper
+   topological groups", arXiv:2605.25445v2, https://arxiv.org/abs/2605.25445v2. Original paper
    copyright (c) 2026 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -28,29 +28,29 @@ import Mathlib.Topology.UniformSpace.Separation
 /-!
 # Cofinal Type of Free Uniform Topological Groups
 
-This module formalizes the main theorem (`Theorem \ref{main}`, `CofTypeTopG_revised.tex:931–1036`),
-its supporting claims (`Claim \ref{c0}`, `CofTypeTopG_revised.tex:955–969`, and `Claim \ref{c2}`,
+This module formalizes the main theorem (Theorem 3.8, `CofTypeTopG_revised.tex:931–1036`),
+its supporting claims (Claim 1, `CofTypeTopG_revised.tex:955–969`, and Claim 2,
 `CofTypeTopG_revised.tex:977–1010`), and the countable-base Nickolas–Tkachenko character and Tukey
-theorems (`CofTypeTopG_revised.tex:823–850`) for the free uniform topological group
+theorems (Theorem 3.3, `CofTypeTopG_revised.tex:823–850`) for the free uniform topological group
 $F(X, \mathcal{U})$:
 
-1. **$\tau$-Precompact Uniform Spaces (`IsTauPrecompactUniformSpace`,
+1. **$\tau$-Precompact Uniform Spaces (Definition 3.7, `IsTauPrecompactUniformSpace`,
    `CofTypeTopG_revised.tex:922–929`)**: a uniform space $(X, \mathcal{U})$ is $\tau$-precompact
    if every entourage $U \in \mathcal{U}$ admits a subset $A \subseteq X$ with $|A| < \tau$ whose
    $U$-balls cover $X$, together with the $T_0$ characterization
    $\mathrm{cof}(\mathcal{U}) \neq 1 \leftrightarrow \neg \mathrm{DiscreteUniformity}(X)$
    (`CofTypeTopG_revised.tex:828, 932`).
-2. **Main Theorem (`\label{main}`, `CofTypeTopG_revised.tex:931–1036`)**: for every non-discrete
+2. **Main Theorem (Theorem 3.8, `CofTypeTopG_revised.tex:931–1036`)**: for every non-discrete
    uniform space $(X, \mathcal{U})$ that is $\mathrm{add}(\mathcal{U})$-precompact,
    $$
      \mathcal{N}_e(F(X, \mathcal{U})) =_T \mathcal{U}^\omega.
    $$
    The proof constructs the $\mathrm{add}(\mathcal{U})$-small uniform-cover poset $\Gamma$
-   (`UniformCoverPoset`) with $\Gamma =_T \mathcal{U}$ (`Claim \ref{c0}`), characterizes neat
+   (`UniformCoverPoset`) with $\Gamma =_T \mathcal{U}$ (Claim 1), characterizes neat
    trees $\mathrm{NT} \cong \Gamma^\omega$, and proves that $\{O_P : P \in \mathrm{NT}^\omega\}$
-   forms a local base at $e \in F(X, \mathcal{U})$ (`Claim \ref{c2}`).
-3. **Nickolas–Tkachenko Countable-Base Theorems (`CofTypeTopG_revised.tex:823–850`)**: for every
-   $\omega$-narrow ($\aleph_1$-precompact) uniform space $(X, \mathcal{U})$, if
+   forms a local base at $e \in F(X, \mathcal{U})$ (Claim 2).
+3. **Nickolas–Tkachenko Countable-Base Theorems (Theorem 3.3, `CofTypeTopG_revised.tex:823–850`)**:
+   for every $\omega$-narrow ($\aleph_1$-precompact) uniform space $(X, \mathcal{U})$, if
    $\mathrm{cof}(\mathcal{U}) \le \aleph_0$ then $\chi(F(X, \mathcal{U})) \le \mathfrak{d}$ with
    equality whenever $\mathrm{cof}(\mathcal{U}) \neq 1$, and if $\mathcal{U} =_T \omega$ then
    $\mathcal{N}_e(F(X, \mathcal{U})) =_T \omega^\omega$.
@@ -74,21 +74,21 @@ $F(X, \mathcal{U})$:
 
 ## Source correspondence
 
-In `CofTypeTopG_revised.tex` (`arXiv:2605.25445` v2):
+In `CofTypeTopG_revised.tex` (`arXiv:2605.25445v2`):
 
-- Nickolas–Tkachenko character bound (`\cite[Lemma 3.9]{NT}`,
+- Nickolas–Tkachenko character bound (Nickolas–Tkachenko, Lemma 3.9,
   `CofTypeTopG_revised.tex:823–828`):
   `pointCharacter_freeUniformTopologicalGroup_le_dominatingNumber`,
   `cof_uniformity_ne_one_iff_not_discreteUniformity`.
-- Theorem (Nickolas–Tkachenko, `CofTypeTopG_revised.tex:830–850`):
+- Theorem 3.3 (Nickolas–Tkachenko, `CofTypeTopG_revised.tex:830–850`):
   `nickolas_tkachenko_freeUniformTopologicalGroup_nhds_one_tukeyEquiv`.
-- Definition (`CofTypeTopG_revised.tex:922–929`): `IsTauPrecompactUniformSpace`,
+- Definition 3.7 (`CofTypeTopG_revised.tex:922–929`): `IsTauPrecompactUniformSpace`,
   `isPrecompactUniformSpace_iff_isTauPrecompact_aleph0`.
-- Poset $\Gamma$ and `Claim \ref{c0}` (`CofTypeTopG_revised.tex:949–969`): `UniformCoverPoset`,
+- Poset $\Gamma$ and Claim 1 (`CofTypeTopG_revised.tex:949–969`): `UniformCoverPoset`,
   `claim_c0_uniformCoverPoset_tukeyEquiv_uniformity`.
-- Neat trees and `Claim \ref{c2}` (`CofTypeTopG_revised.tex:971–1010`):
+- Neat trees and Claim 2 (`CofTypeTopG_revised.tex:971–1010`):
   `claim_c2_exists_neatTree_localBase`.
-- Theorem `main` (`\label{main}`, `CofTypeTopG_revised.tex:931–1036`):
+- Theorem 3.8 (`CofTypeTopG_revised.tex:931–1036`):
   `freeUniformTopologicalGroup_nhds_one_tukeyEquiv_uniformity_pow`,
   `freeUniformTopologicalGroup_nhds_one_tukeyEquiv_of_not_discreteUniformity`.
 

@@ -1,5 +1,7 @@
 # Local Tensor-Train Surrogates for Quantum Learning Models
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 (`v4.36.0`) formalization of **Local tensor-train surrogates for quantum learning models** by Sreeraj Rajindran Nair and Christopher Ferrie (`arXiv:2604.25631`).
 
 All definitions and theorems live in `namespace Papers.arxiv_2604_25631`, exported through [Papers/arxiv_2604_25631.lean](Papers/arxiv_2604_25631/), and are proved unconditionally under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`) with zero `sorry`, zero external megatheorem axioms, and zero conjecture axioms.
@@ -9,7 +11,7 @@ All definitions and theorems live in `namespace Papers.arxiv_2604_25631`, export
 - **Title**: *Local tensor-train surrogates for quantum learning models*
 - **Author(s)**: Sreeraj Rajindran Nair, Christopher Ferrie
 - **Copyright**: Copyright © 2026 Sreeraj Rajindran Nair, Christopher Ferrie (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2604.25631 (`arXiv:2604.25631`)
+- **Source**: https://arxiv.org/abs/2604.25631 (`arXiv:2604.25631v1`)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` are an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.

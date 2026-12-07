@@ -21,7 +21,8 @@ sources:
     year: 2026
     url: "https://arxiv.org/abs/2603.01446"
     source_category: "arxiv"
-    arxiv: "2603.01446v1"
+    arxiv: "2603.01446"
+    arxiv_version: "v2"
     submitted_date: "2026-05-11"
     updated_date: "2026-05-11"
 

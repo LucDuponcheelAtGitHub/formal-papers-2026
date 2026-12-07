@@ -14,9 +14,9 @@ public import Papers.arxiv_2607_02534.SimilarityReductionsExp
 
 import Mathlib.Analysis.Calculus.Deriv.Add
 import Mathlib.Analysis.Calculus.Deriv.Comp
+import Mathlib.Analysis.Calculus.Deriv.CompMul
 import Mathlib.Analysis.Calculus.Deriv.Inv
 import Mathlib.Analysis.Calculus.Deriv.Mul
-import Mathlib.Analysis.Calculus.Deriv.Slope
 import Mathlib.Analysis.SpecialFunctions.Log.Deriv
 import Mathlib.Analysis.SpecialFunctions.Pow.Deriv
 import Mathlib.Tactic.FieldSimp
@@ -32,19 +32,18 @@ Reductions 1–2) and proving exact bidirectional (`↔`) equivalences between t
 thermoelastic PDEs (in both divergence and expanded forms) and the remaining four reduced ordinary
 differential systems:
 
-1. **Reduction 3 (`\eqref{thermo:red_power_first}`–`\eqref{thermo:red_power_second}`)**: scaling
+1. **Reduction 3 (Eq. (80)–(81))**: scaling
    reduction under `vecX2` in the power-law constitutive class (`RedOdeX2`, `ansatzX2_invariant`,
    `solvesThermoelasticDiv_iff_redOdeX2`, `solvesThermoelastic_iff_redOdeX2`).
-2. **Reduction 4 (`\eqref{thermo:red_power_tw_first_explicit}`–
-   `\eqref{thermo:red_power_tw_second_explicit}`)**: travelling-wave reduction under
+2. **Reduction 4 (Eq. (84)–(85))**: travelling-wave reduction under
    `∂_t + ε ∂_w` in the power-law constitutive class (`RedOdeTwPower`,
    `solvesThermoelasticDiv_iff_redOdeTwPower`, `solvesThermoelastic_iff_redOdeTwPower`,
    `solvesThermoelastic_iff_redOdeTwPower_nu_zero`).
-3. **Reduction 5 (`\eqref{thermo:red_X3_first}`–`\eqref{thermo:red_X3_second}`)**: scaling
+3. **Reduction 5 (Eq. (86)–(87))**: scaling
    reduction under `vecX3` in the unified shifted power-law constitutive class (`RedOdeX3`,
    `ansatzX3_invariant`, `solvesThermoelasticDiv_iff_redOdeX3`,
    `solvesThermoelastic_iff_redOdeX3`).
-4. **Reduction 6 (`\eqref{thermo:red_t_w_zw_first}`–`\eqref{thermo:red_t_w_zw_first_general}`)**:
+4. **Reduction 6 (Eq. (88)–(90))**:
    reduction under `∂_t + (ε₁ + ε₂ z) ∂_w` in the constant-elasticity branch and `K = K₀ C²`
    subclass (`RedOdeTwZW`, `RedOdeTwZWExp`, `ansatzTwZW_invariant`,
    `solvesThermoelasticDiv_iff_redOdeTwZW`, `solvesThermoelastic_iff_redOdeTwZW`,
@@ -72,25 +71,26 @@ differential systems:
 ## Source correspondence
 
 * `main.tex` (`arXiv:2607.02534` (`v1`), Section 4):
-  - `\eqref{thermo:red_power_first}`–`\eqref{thermo:red_power_second}`: `RedOdeX2`,
+  - Eq. (80)–(81): `RedOdeX2`,
     `solvesThermoelasticDiv_iff_redOdeX2`, `solvesThermoelastic_iff_redOdeX2`.
-  - `\eqref{thermo:red_power_tw_first_explicit}`–`\eqref{thermo:red_power_tw_second_explicit}`:
+  - Eq. (84)–(85):
     `RedOdeTwPower`, `solvesThermoelasticDiv_iff_redOdeTwPower`,
     `solvesThermoelastic_iff_redOdeTwPower`.
-  - `\eqref{thermo:red_X3_first}`–`\eqref{thermo:red_X3_second}`: `RedOdeX3`,
+  - Eq. (86)–(87): `RedOdeX3`,
     `solvesThermoelasticDiv_iff_redOdeX3`, `solvesThermoelastic_iff_redOdeX3`.
-  - `\eqref{thermo:red_t_w_zw_first}`–`\eqref{thermo:red_t_w_zw_first_general}`: `RedOdeTwZW`,
+  - Eq. (88)–(90): `RedOdeTwZW`,
     `RedOdeTwZWExp`, `solvesThermoelasticDiv_iff_redOdeTwZW`,
     `solvesThermoelasticDiv_iff_redOdeTwZWExp`.
 
 ## Formalization Notes
 
-None in Section 4; the second-order time derivative `w_tt` in scaling reductions naturally assumes
-that the profile `G` is differentiable in a neighborhood of the similarity coordinate `s = z / t`
-(as holds on any `C^2` interval of definition).
+None in Section 4; the second-order derivatives of `w` in the scaling reductions (`X^(2)`, `X^(3)`)
+and the affine-shift reduction (`∂_t + (ε₁ + ε₂ z) ∂_w`) naturally assume that the profile `G` is
+differentiable in a neighborhood of the evaluation point (as holds on any `C^2` interval of
+definition).
 -/
 
-@[expose] public section
+public section
 
 noncomputable section
 
@@ -100,45 +100,17 @@ namespace Papers.arxiv_2607_02534
 section Reduction3
 
 private lemma deriv_const_add_uncond' (c : ℝ) (f : ℝ → ℝ) (x : ℝ) :
-    deriv (fun y ↦ c + f y) x = deriv f x := by
-  by_cases h : DifferentiableAt ℝ f x
-  · exact (((hasDerivAt_const x c).add h.hasDerivAt).deriv).trans (zero_add _)
-  · have h' : ¬ DifferentiableAt ℝ (fun y ↦ c + f y) x := by
-      intro hcf; apply h
-      have heq : (fun y ↦ (c + f y) - c) = f := by ext y; ring
-      rw [← heq]; exact hcf.sub (differentiableAt_const c)
-    rw [deriv_zero_of_not_differentiableAt h, deriv_zero_of_not_differentiableAt h']
+    deriv (fun y ↦ c + f y) x = deriv f x :=
+  deriv_const_add c
 
 private lemma deriv_const_mul_uncond' (c : ℝ) (f : ℝ → ℝ) (x : ℝ) :
-    deriv (fun y ↦ c * f y) x = c * deriv f x := by
-  by_cases hc : c = 0
-  · subst hc; simp
-  · by_cases h : DifferentiableAt ℝ f x
-    · exact (h.hasDerivAt.const_mul c).deriv
-    · have h' : ¬ DifferentiableAt ℝ (fun y ↦ c * f y) x := by
-        intro hcf; apply h
-        have heq : (fun y ↦ c⁻¹ * (c * f y)) = f := by ext y; field_simp [hc]
-        rw [← heq]; exact hcf.const_mul c⁻¹
-      rw [deriv_zero_of_not_differentiableAt h, deriv_zero_of_not_differentiableAt h', mul_zero]
+    deriv (fun y ↦ c * f y) x = c * deriv f x :=
+  deriv_const_mul_field c
 
-private lemma deriv_comp_div_const_uncond (f : ℝ → ℝ) (c x : ℝ) (hc : c ≠ 0) :
+private lemma deriv_comp_div_const_uncond (f : ℝ → ℝ) (c x : ℝ) (_hc : c ≠ 0) :
     deriv (fun y ↦ f (y / c)) x = c⁻¹ * deriv f (x / c) := by
-  by_cases h : DifferentiableAt ℝ f (x / c)
-  · have hlin : HasDerivAt (fun y : ℝ ↦ y / c) c⁻¹ x := by
-      simpa [one_div] using (hasDerivAt_id x).div_const c
-    exact ((h.hasDerivAt.comp x hlin).deriv).trans (mul_comm _ _)
-  · have h' : ¬ DifferentiableAt ℝ (fun y ↦ f (y / c)) x := by
-      intro hcomp; apply h
-      have hlin : DifferentiableAt ℝ (fun y : ℝ ↦ y * c) (x / c) :=
-        differentiableAt_id.mul_const c
-      have hcomp2 : DifferentiableAt ℝ (fun y ↦ f (y / c)) (x / c * c) := by
-        simpa [div_mul_cancel₀ x hc] using hcomp
-      have hcomp3 : DifferentiableAt ℝ ((fun y ↦ f (y / c)) ∘ (fun y ↦ y * c)) (x / c) :=
-        hcomp2.comp (x / c) hlin
-      have heq2 : ((fun y ↦ f (y / c)) ∘ (fun y ↦ y * c)) = f := by
-        ext y; simp [Function.comp_apply, mul_div_cancel_right₀ y hc]
-      rwa [heq2] at hcomp3
-    rw [deriv_zero_of_not_differentiableAt h, deriv_zero_of_not_differentiableAt h', mul_zero]
+  simp_rw [div_eq_inv_mul]
+  exact deriv_comp_mul_left c⁻¹ f x
 
 private lemma mul_rpow_of_pos_left {a : ℝ} (ha : 0 < a) (x p : ℝ) :
     (a * x) ^ p = a ^ p * x ^ p := by
@@ -279,8 +251,7 @@ theorem ansatzX2_invariant (p z t : ℝ) (F G : ℝ → ℝ) (hp : p ≠ 0) (ht 
     linarith [h2]
 
 /-- Exact equivalence between `SolvesThermoelasticDiv` for the `X^(2)` similarity ansatz and the
-reduced ODE system `RedOdeX2` on `0 < z`, `0 < t` (`\eqref{thermo:red_power_first}`–
-`\eqref{thermo:red_power_second}`). -/
+reduced ODE system `RedOdeX2` on `0 < z`, `0 < t` (Eq. (80)–(81)). -/
 theorem solvesThermoelasticDiv_iff_redOdeX2
     {C₀ K₀ E₀ ν γ ρ β p : ℝ} {F G : ℝ → ℝ} {z t : ℝ}
     (hp : p ≠ 0) (hz : 0 < z) (ht : 0 < t)
@@ -445,7 +416,7 @@ end Reduction3
 section Reduction4
 
 /-- Reduced ODE system for the `∂_t + ε ∂_w` reduction in the power-law constitutive class. -/
-def RedOdeTwPower (K₀ E₀ ν γ β p ε : ℝ) (F G : ℝ → ℝ) (z : ℝ) : Prop :=
+@[expose] def RedOdeTwPower (K₀ E₀ ν γ β p ε : ℝ) (F G : ℝ → ℝ) (z : ℝ) : Prop :=
   (z ^ ν)⁻¹ * deriv (fun z' ↦ K₀ * F z' ^ (2 * p) * z' ^ ν * deriv F z') z + γ * ε = 0 ∧
   E₀ * deriv (deriv G) z + β * deriv F z = 0
 
@@ -465,7 +436,7 @@ theorem redOdeTwPower_iff_redOdeTw (K₀ E₀ ν γ β p ε : ℝ) (F G : ℝ �
   simp only [redOdeTwPower_iff, redOdeTw_iff, powerConstitutive_apply, deriv_const_mul_uncond']
 
 /-- Power-law specialization of `solvesThermoelasticDiv_iff_redOdeTw`
-(`\eqref{thermo:red_power_tw_first_explicit}`–`\eqref{thermo:red_power_tw_second_explicit}`). -/
+(Eq. (84)–(85)). -/
 theorem solvesThermoelasticDiv_iff_redOdeTwPower {C₀ K₀ E₀ ν γ ρ β p ε z t : ℝ} {F G : ℝ → ℝ} :
     SolvesThermoelasticDiv (powerConstitutive C₀ p) (powerConstitutive K₀ (2 * p))
       (fun _ ↦ E₀) ν γ ρ β (fun z' _ ↦ F z') (fun z' t' ↦ ε * t' + G z') z t ↔
@@ -611,7 +582,7 @@ theorem ansatzX3_invariant (p q n z t : ℝ) (F G : ℝ → ℝ)
 
 /-- Exact equivalence between `SolvesThermoelasticDiv` for the `X^(3)` similarity ansatz and the
 reduced ODE system `RedOdeX3` on `0 < z`, `0 < t`, and `0 < F (z / t)`
-(`\eqref{thermo:red_X3_first}`–`\eqref{thermo:red_X3_second}`). -/
+(Eq. (86)–(87)). -/
 theorem solvesThermoelasticDiv_iff_redOdeX3
     {C₀ K₀ E₀ ν γ ρ β p q n : ℝ} {F G : ℝ → ℝ} {z t : ℝ}
     (hp : p ≠ 0) (hq : q ≠ 0) (hz : 0 < z) (ht : 0 < t) (hFs : 0 < F (z / t))
@@ -858,75 +829,21 @@ theorem ansatzTwZW_invariant (ε₁ ε₂ z t : ℝ) (F G : ℝ → ℝ) :
   constructor <;> ring
 
 private lemma deriv_mul_deriv_twzw {E₀ ε₁ ε₂ t z : ℝ} {G : ℝ → ℝ}
-    (hG1 : DifferentiableAt ℝ G z) (hG2 : DifferentiableAt ℝ (deriv G) z) :
+    (hG_near : ∀ᶠ z' in nhds z, DifferentiableAt ℝ G z') :
     deriv (fun z' ↦ E₀ * deriv (fun z'' ↦ (ε₁ + ε₂ * z'') * t + G z'') z') z =
       E₀ * deriv (deriv G) z := by
-  by_cases hnear : ∀ᶠ z' in nhds z, DifferentiableAt ℝ G z'
-  · have hev : (fun z' ↦ E₀ * deriv (fun z'' ↦ (ε₁ + ε₂ * z'') * t + G z'') z') =ᶠ[nhds z]
-        fun z' ↦ E₀ * (ε₂ * t) + E₀ * deriv G z' := by
-      filter_upwards [hnear] with z' hz'
-      have hlin : HasDerivAt (fun z'' ↦ (ε₁ + ε₂ * z'') * t) (ε₂ * t) z' :=
-        (((hasDerivAt_id z').const_mul ε₂).const_add ε₁).mul_const t |>.congr_deriv (by ring)
-      rw [(hlin.fun_add hz'.hasDerivAt).deriv]; ring
-    rw [hev.deriv_eq, deriv_const_add_uncond', deriv_const_mul_uncond']
-  · by_cases hεt : ε₂ * t = 0
-    · have heq : (fun z' ↦ E₀ * deriv (fun z'' ↦ (ε₁ + ε₂ * z'') * t + G z'') z') =
-          fun z' ↦ E₀ * deriv G z' := by
-        ext z'
-        have hlin : (fun z'' ↦ (ε₁ + ε₂ * z'') * t + G z'') = fun z'' ↦ ε₁ * t + G z'' := by
-          ext z''; calc (ε₁ + ε₂ * z'') * t + G z'' = ε₁ * t + (ε₂ * t) * z'' + G z'' := by ring
-            _ = ε₁ * t + G z'' := by rw [hεt]; ring
-        rw [hlin, deriv_const_add_uncond']
-      rw [heq, deriv_const_mul_uncond']
-    · have hfreq : ∃ᶠ z' in nhdsWithin z {z}ᶜ, ¬ DifferentiableAt ℝ G z' := by
-        have hnot : ∃ᶠ z' in nhds z, ¬ DifferentiableAt ℝ G z' := Filter.not_eventually.mp hnear
-        rw [Filter.frequently_iff] at hnot ⊢
-        intro s hs; rw [mem_nhdsWithin] at hs; rcases hs with ⟨u, hu_open, hzu, hus⟩
-        rcases hnot (hu_open.mem_nhds hzu) with ⟨y, hyu, hy_nd⟩
-        exact ⟨y, hus ⟨hyu, fun heq ↦ hy_nd (heq ▸ hG1)⟩, hy_nd⟩
-      have hd_freq : ∃ᶠ z' in nhdsWithin z {z}ᶜ, deriv G z' = 0 :=
-        hfreq.mono fun y hy ↦ deriv_zero_of_not_differentiableAt hy
-      have hdz : deriv G z = 0 := by
-        by_contra hne
-        have hcont := hG2.continuousAt.tendsto.mono_left (nhdsWithin_le_nhds (s := {z}ᶜ))
-        exact (hd_freq.and_eventually (hcont.eventually_ne hne)).exists.elim fun _ ⟨h1, h2⟩ ↦ h2 h1
-      have hd2z : deriv (deriv G) z = 0 := by
-        by_contra hne
-        have hslope := hasDerivAt_iff_tendsto_slope.mp hG2.hasDerivAt
-        have hs_freq : ∃ᶠ y in nhdsWithin z {z}ᶜ, slope (deriv G) z y = 0 :=
-          hd_freq.mono fun y hy ↦ by simp [slope_def_module, hy, hdz]
-        exact (hs_freq.and_eventually (hslope.eventually_ne hne)).exists.elim
-          fun _ ⟨h1, h2⟩ ↦ h2 h1
-      by_cases hE₀ : E₀ = 0
-      · subst hE₀; simp
-      · have hw_freq : ∃ᶠ z' in nhdsWithin z {z}ᶜ,
-            E₀ * deriv (fun z'' ↦ (ε₁ + ε₂ * z'') * t + G z'') z' = 0 := by
-          refine hfreq.mono fun y hy ↦ ?_
-          have hy_nd : ¬ DifferentiableAt ℝ (fun z'' ↦ (ε₁ + ε₂ * z'') * t + G z'') y := by
-            intro hsum; apply hy
-            have hlin : DifferentiableAt ℝ (fun z'' ↦ (ε₁ + ε₂ * z'') * t) y :=
-              ((differentiableAt_id.const_mul ε₂).const_add ε₁).mul_const t
-            have heq : (fun z'' ↦ (ε₁ + ε₂ * z'') * t + G z'' - (ε₁ + ε₂ * z'') * t) = G := by
-              ext z''; ring
-            rw [← heq]; exact hsum.sub hlin
-          rw [deriv_zero_of_not_differentiableAt hy_nd, mul_zero]
-        have hval : E₀ * deriv (fun z'' ↦ (ε₁ + ε₂ * z'') * t + G z'') z ≠ 0 := by
-          have hlin : HasDerivAt (fun z'' ↦ (ε₁ + ε₂ * z'') * t) (ε₂ * t) z :=
-            (((hasDerivAt_id z).const_mul ε₂).const_add ε₁).mul_const t |>.congr_deriv (by ring)
-          rw [(hlin.fun_add hG1.hasDerivAt).deriv, hdz, add_zero]; exact mul_ne_zero hE₀ hεt
-        have hnd : ¬ DifferentiableAt ℝ
-            (fun z' ↦ E₀ * deriv (fun z'' ↦ (ε₁ + ε₂ * z'') * t + G z'') z') z := by
-          intro hdiff
-          have hcont := hdiff.continuousAt.tendsto.mono_left (nhdsWithin_le_nhds (s := {z}ᶜ))
-          exact (hw_freq.and_eventually (hcont.eventually_ne hval)).exists.elim
-            fun _ ⟨h1, h2⟩ ↦ h2 h1
-        rw [deriv_zero_of_not_differentiableAt hnd, hd2z, mul_zero]
+  have hev : (fun z' ↦ E₀ * deriv (fun z'' ↦ (ε₁ + ε₂ * z'') * t + G z'') z') =ᶠ[nhds z]
+      fun z' ↦ E₀ * (ε₂ * t) + E₀ * deriv G z' := by
+    filter_upwards [hG_near] with z' hz'
+    have hlin : HasDerivAt (fun z'' ↦ (ε₁ + ε₂ * z'') * t) (ε₂ * t) z' :=
+      (((hasDerivAt_id z').const_mul ε₂).const_add ε₁).mul_const t |>.congr_deriv (by ring)
+    rw [(hlin.fun_add hz'.hasDerivAt).deriv]; ring
+  rw [hev.deriv_eq, deriv_const_add_uncond', deriv_const_mul_uncond']
 
 /-- Exact equivalence between `SolvesThermoelasticDiv` for the `∂_t + (ε₁ + ε₂ z) ∂_w` ansatz
-and `RedOdeTwZW` for all `(z, t)` (`\eqref{thermo:red_t_w_zw_first}`–
-`\eqref{thermo:red_t_w_zw_second}`). -/
+and `RedOdeTwZW` for all `(z, t)` (Eq. (88)–(89)). -/
 theorem solvesThermoelasticDiv_iff_redOdeTwZW {C K : ℝ → ℝ} {E₀ ν γ ρ β ε₁ ε₂ z t : ℝ}
-    {F G : ℝ → ℝ} (hG1 : DifferentiableAt ℝ G z) (hG2 : DifferentiableAt ℝ (deriv G) z) :
+    {F G : ℝ → ℝ} (hG_near : ∀ᶠ z' in nhds z, DifferentiableAt ℝ G z') :
     SolvesThermoelasticDiv C K (fun _ ↦ E₀) ν γ ρ β
       (fun z' _ ↦ F z') (fun z' t' ↦ (ε₁ + ε₂ * z') * t' + G z') z t ↔
       RedOdeTwZW K E₀ ν γ β ε₁ ε₂ F G z := by
@@ -941,11 +858,11 @@ theorem solvesThermoelasticDiv_iff_redOdeTwZW {C K : ℝ → ℝ} {E₀ ν γ ρ
     rw [heq, deriv_const']
   refine and_congr ?_ ?_
   · rw [deriv_const', mul_zero, hwt, eq_comm]
-  · rw [hwtt, mul_zero, deriv_mul_deriv_twzw hG1 hG2, eq_comm]
+  · rw [hwtt, mul_zero, deriv_mul_deriv_twzw hG_near, eq_comm]
 
 private lemma solvesThermoelasticDiv_iff_solvesThermoelastic_twzw_core
     {C K : ℝ → ℝ} {E₀ ν γ ρ β ε₁ ε₂ z t : ℝ} {F G : ℝ → ℝ}
-    (hG1 : DifferentiableAt ℝ G z) (hG2 : DifferentiableAt ℝ (deriv G) z)
+    (hG_near : ∀ᶠ z' in nhds z, DifferentiableAt ℝ G z')
     (hdum : SolvesThermoelasticDiv C K (fun _ ↦ 0) ν γ 0 0
         (fun z' _ ↦ F z') (fun _ t' ↦ (ε₁ + ε₂ * z) * t') z t ↔
       SolvesThermoelastic C K (fun _ ↦ 0) ν γ 0 0
@@ -973,124 +890,127 @@ private lemma solvesThermoelasticDiv_iff_solvesThermoelastic_twzw_core
     exact ⟨fun h ↦ (hdum.mp ⟨h, hdum2_div⟩).1, fun h ↦ (hdum.mpr ⟨h, hdum2_exp⟩).1⟩
   · have hd2 : deriv (fun z' ↦ deriv (fun z'' ↦ (ε₁ + ε₂ * z'') * t + G z'') z') z =
         deriv (deriv G) z := by
-      simpa using deriv_mul_deriv_twzw (E₀ := 1) (ε₁ := ε₁) (ε₂ := ε₂) (t := t) hG1 hG2
-    rw [deriv_mul_deriv_twzw hG1 hG2]
+      simpa using deriv_mul_deriv_twzw (E₀ := 1) (ε₁ := ε₁) (ε₂ := ε₂) (t := t) hG_near
+    rw [deriv_mul_deriv_twzw hG_near]
     simp only [deriv_const', zero_mul, add_zero, hd2]
 
 /-- Exact equivalence between `SolvesThermoelastic` for the `∂_t + (ε₁ + ε₂ z) ∂_w` ansatz and
 `RedOdeTwZW` on `0 < z`. -/
 theorem solvesThermoelastic_iff_redOdeTwZW {C K : ℝ → ℝ} {E₀ ν γ ρ β ε₁ ε₂ z t : ℝ} {F G : ℝ → ℝ}
     (hz : 0 < z) (hK : DifferentiableAt ℝ K (F z)) (hF1 : DifferentiableAt ℝ F z)
-    (hF2 : DifferentiableAt ℝ (deriv F) z) (hG1 : DifferentiableAt ℝ G z)
-    (hG2 : DifferentiableAt ℝ (deriv G) z) :
+    (hF2 : DifferentiableAt ℝ (deriv F) z)
+    (hG_near : ∀ᶠ z' in nhds z, DifferentiableAt ℝ G z') :
     SolvesThermoelastic C K (fun _ ↦ E₀) ν γ ρ β
       (fun z' _ ↦ F z') (fun z' t' ↦ (ε₁ + ε₂ * z') * t' + G z') z t ↔
       RedOdeTwZW K E₀ ν γ β ε₁ ε₂ F G z :=
-  (solvesThermoelasticDiv_iff_solvesThermoelastic_twzw_core hG1 hG2
+  (solvesThermoelasticDiv_iff_solvesThermoelastic_twzw_core hG_near
     (solvesThermoelasticDiv_iff_solvesThermoelastic hz hK (differentiableAt_const 0)
-      hF1 hF2 (by simp))).symm.trans (solvesThermoelasticDiv_iff_redOdeTwZW hG1 hG2)
+      hF1 hF2 (by simp))).symm.trans (solvesThermoelasticDiv_iff_redOdeTwZW hG_near)
 
 /-- Planar (`ν = 0`) equivalence between `SolvesThermoelastic` for the `∂_t + (ε₁ + ε₂ z) ∂_w`
 ansatz and `RedOdeTwZW` for arbitrary `z : ℝ`. -/
 theorem solvesThermoelastic_iff_redOdeTwZW_nu_zero {C K : ℝ → ℝ} {E₀ γ ρ β ε₁ ε₂ z t : ℝ}
     {F G : ℝ → ℝ} (hK : DifferentiableAt ℝ K (F z)) (hF1 : DifferentiableAt ℝ F z)
-    (hF2 : DifferentiableAt ℝ (deriv F) z) (hG1 : DifferentiableAt ℝ G z)
-    (hG2 : DifferentiableAt ℝ (deriv G) z) :
+    (hF2 : DifferentiableAt ℝ (deriv F) z)
+    (hG_near : ∀ᶠ z' in nhds z, DifferentiableAt ℝ G z') :
     SolvesThermoelastic C K (fun _ ↦ E₀) 0 γ ρ β
       (fun z' _ ↦ F z') (fun z' t' ↦ (ε₁ + ε₂ * z') * t' + G z') z t ↔
       RedOdeTwZW K E₀ 0 γ β ε₁ ε₂ F G z :=
-  (solvesThermoelasticDiv_iff_solvesThermoelastic_twzw_core hG1 hG2
+  (solvesThermoelasticDiv_iff_solvesThermoelastic_twzw_core hG_near
     (solvesThermoelasticDiv_iff_solvesThermoelastic_nu_zero hK (differentiableAt_const 0)
-      hF1 hF2 (by simp))).symm.trans (solvesThermoelasticDiv_iff_redOdeTwZW hG1 hG2)
+      hF1 hF2 (by simp))).symm.trans (solvesThermoelasticDiv_iff_redOdeTwZW hG_near)
 
 /-- Subclass `K = K₀ C²` specialization of `solvesThermoelasticDiv_iff_redOdeTwZW`
-(`\eqref{thermo:red_t_w_zw_first_general}`). -/
+(Eq. (90)). -/
 theorem solvesThermoelasticDiv_iff_redOdeTwZWExp {K₀ : ℝ} {C : ℝ → ℝ} {E₀ ν γ ρ β ε₁ ε₂ z t : ℝ}
-    {F G : ℝ → ℝ} (hG1 : DifferentiableAt ℝ G z) (hG2 : DifferentiableAt ℝ (deriv G) z) :
+    {F G : ℝ → ℝ} (hG_near : ∀ᶠ z' in nhds z, DifferentiableAt ℝ G z') :
     SolvesThermoelasticDiv C (fun u ↦ K₀ * C u ^ 2) (fun _ ↦ E₀) ν γ ρ β
       (fun z' _ ↦ F z') (fun z' t' ↦ (ε₁ + ε₂ * z') * t' + G z') z t ↔
       RedOdeTwZWExp K₀ C E₀ ν γ β ε₁ ε₂ F G z :=
-  (solvesThermoelasticDiv_iff_redOdeTwZW hG1 hG2).trans
+  (solvesThermoelasticDiv_iff_redOdeTwZW hG_near).trans
     (redOdeTwZWExp_iff_redOdeTwZW K₀ C E₀ ν γ β ε₁ ε₂ F G z).symm
 
 /-- Subclass `K = K₀ C²` specialization of `solvesThermoelastic_iff_redOdeTwZW` on `0 < z`. -/
 theorem solvesThermoelastic_iff_redOdeTwZWExp {K₀ : ℝ} {C : ℝ → ℝ} {E₀ ν γ ρ β ε₁ ε₂ z t : ℝ}
     {F G : ℝ → ℝ} (hz : 0 < z) (hC : DifferentiableAt ℝ C (F z)) (hF1 : DifferentiableAt ℝ F z)
-    (hF2 : DifferentiableAt ℝ (deriv F) z) (hG1 : DifferentiableAt ℝ G z)
-    (hG2 : DifferentiableAt ℝ (deriv G) z) :
+    (hF2 : DifferentiableAt ℝ (deriv F) z)
+    (hG_near : ∀ᶠ z' in nhds z, DifferentiableAt ℝ G z') :
     SolvesThermoelastic C (fun u ↦ K₀ * C u ^ 2) (fun _ ↦ E₀) ν γ ρ β
       (fun z' _ ↦ F z') (fun z' t' ↦ (ε₁ + ε₂ * z') * t' + G z') z t ↔
       RedOdeTwZWExp K₀ C E₀ ν γ β ε₁ ε₂ F G z :=
-  (solvesThermoelastic_iff_redOdeTwZW hz ((hC.pow 2).const_mul K₀) hF1 hF2 hG1 hG2).trans
+  (solvesThermoelastic_iff_redOdeTwZW hz ((hC.pow 2).const_mul K₀) hF1 hF2 hG_near).trans
     (redOdeTwZWExp_iff_redOdeTwZW K₀ C E₀ ν γ β ε₁ ε₂ F G z).symm
 
 /-- Planar (`ν = 0`) subclass `K = K₀ C²` specialization of `solvesThermoelastic_iff_redOdeTwZW`
 for arbitrary `z : ℝ`. -/
 theorem solvesThermoelastic_iff_redOdeTwZWExp_nu_zero {K₀ : ℝ} {C : ℝ → ℝ} {E₀ γ ρ β ε₁ ε₂ z t : ℝ}
     {F G : ℝ → ℝ} (hC : DifferentiableAt ℝ C (F z)) (hF1 : DifferentiableAt ℝ F z)
-    (hF2 : DifferentiableAt ℝ (deriv F) z) (hG1 : DifferentiableAt ℝ G z)
-    (hG2 : DifferentiableAt ℝ (deriv G) z) :
+    (hF2 : DifferentiableAt ℝ (deriv F) z)
+    (hG_near : ∀ᶠ z' in nhds z, DifferentiableAt ℝ G z') :
     SolvesThermoelastic C (fun u ↦ K₀ * C u ^ 2) (fun _ ↦ E₀) 0 γ ρ β
       (fun z' _ ↦ F z') (fun z' t' ↦ (ε₁ + ε₂ * z') * t' + G z') z t ↔
       RedOdeTwZWExp K₀ C E₀ 0 γ β ε₁ ε₂ F G z :=
-  (solvesThermoelastic_iff_redOdeTwZW_nu_zero ((hC.pow 2).const_mul K₀) hF1 hF2 hG1 hG2).trans
+  (solvesThermoelastic_iff_redOdeTwZW_nu_zero ((hC.pow 2).const_mul K₀) hF1 hF2 hG_near).trans
     (redOdeTwZWExp_iff_redOdeTwZW K₀ C E₀ 0 γ β ε₁ ε₂ F G z).symm
 
 /-- Solutions `(F, G)` of `RedOdeTwZW` reconstruct solutions of `SolvesThermoelasticDiv` for
 all `(z, t)`. -/
 theorem redOdeTwZW_implies_solvesThermoelasticDiv {C K : ℝ → ℝ} {E₀ ν γ ρ β ε₁ ε₂ z t : ℝ}
-    {F G : ℝ → ℝ} (hG1 : DifferentiableAt ℝ G z) (hG2 : DifferentiableAt ℝ (deriv G) z)
+    {F G : ℝ → ℝ} (hG_near : ∀ᶠ z' in nhds z, DifferentiableAt ℝ G z')
     (hode : RedOdeTwZW K E₀ ν γ β ε₁ ε₂ F G z) :
     SolvesThermoelasticDiv C K (fun _ ↦ E₀) ν γ ρ β
       (fun z' _ ↦ F z') (fun z' t' ↦ (ε₁ + ε₂ * z') * t' + G z') z t :=
-  (solvesThermoelasticDiv_iff_redOdeTwZW hG1 hG2).mpr hode
+  (solvesThermoelasticDiv_iff_redOdeTwZW hG_near).mpr hode
 
 /-- Solutions `(F, G)` of `RedOdeTwZW` reconstruct solutions of `SolvesThermoelastic` on
 `0 < z`. -/
 theorem redOdeTwZW_implies_solvesThermoelastic {C K : ℝ → ℝ} {E₀ ν γ ρ β ε₁ ε₂ z t : ℝ}
     {F G : ℝ → ℝ} (hz : 0 < z) (hK : DifferentiableAt ℝ K (F z)) (hF1 : DifferentiableAt ℝ F z)
-    (hF2 : DifferentiableAt ℝ (deriv F) z) (hG1 : DifferentiableAt ℝ G z)
-    (hG2 : DifferentiableAt ℝ (deriv G) z) (hode : RedOdeTwZW K E₀ ν γ β ε₁ ε₂ F G z) :
+    (hF2 : DifferentiableAt ℝ (deriv F) z)
+    (hG_near : ∀ᶠ z' in nhds z, DifferentiableAt ℝ G z')
+    (hode : RedOdeTwZW K E₀ ν γ β ε₁ ε₂ F G z) :
     SolvesThermoelastic C K (fun _ ↦ E₀) ν γ ρ β
       (fun z' _ ↦ F z') (fun z' t' ↦ (ε₁ + ε₂ * z') * t' + G z') z t :=
-  (solvesThermoelastic_iff_redOdeTwZW hz hK hF1 hF2 hG1 hG2).mpr hode
+  (solvesThermoelastic_iff_redOdeTwZW hz hK hF1 hF2 hG_near).mpr hode
 
 /-- Planar (`ν = 0`) version of `redOdeTwZW_implies_solvesThermoelastic` for arbitrary `z : ℝ`. -/
 theorem redOdeTwZW_implies_solvesThermoelastic_nu_zero {C K : ℝ → ℝ} {E₀ γ ρ β ε₁ ε₂ z t : ℝ}
     {F G : ℝ → ℝ} (hK : DifferentiableAt ℝ K (F z)) (hF1 : DifferentiableAt ℝ F z)
-    (hF2 : DifferentiableAt ℝ (deriv F) z) (hG1 : DifferentiableAt ℝ G z)
-    (hG2 : DifferentiableAt ℝ (deriv G) z) (hode : RedOdeTwZW K E₀ 0 γ β ε₁ ε₂ F G z) :
+    (hF2 : DifferentiableAt ℝ (deriv F) z)
+    (hG_near : ∀ᶠ z' in nhds z, DifferentiableAt ℝ G z')
+    (hode : RedOdeTwZW K E₀ 0 γ β ε₁ ε₂ F G z) :
     SolvesThermoelastic C K (fun _ ↦ E₀) 0 γ ρ β
       (fun z' _ ↦ F z') (fun z' t' ↦ (ε₁ + ε₂ * z') * t' + G z') z t :=
-  (solvesThermoelastic_iff_redOdeTwZW_nu_zero hK hF1 hF2 hG1 hG2).mpr hode
+  (solvesThermoelastic_iff_redOdeTwZW_nu_zero hK hF1 hF2 hG_near).mpr hode
 
 /-- Subclass `K = K₀ C²` specialization of `redOdeTwZW_implies_solvesThermoelasticDiv`. -/
 theorem redOdeTwZWExp_implies_solvesThermoelasticDiv {K₀ : ℝ} {C : ℝ → ℝ} {E₀ ν γ ρ β ε₁ ε₂ z t : ℝ}
-    {F G : ℝ → ℝ} (hG1 : DifferentiableAt ℝ G z) (hG2 : DifferentiableAt ℝ (deriv G) z)
+    {F G : ℝ → ℝ} (hG_near : ∀ᶠ z' in nhds z, DifferentiableAt ℝ G z')
     (hode : RedOdeTwZWExp K₀ C E₀ ν γ β ε₁ ε₂ F G z) :
     SolvesThermoelasticDiv C (fun u ↦ K₀ * C u ^ 2) (fun _ ↦ E₀) ν γ ρ β
       (fun z' _ ↦ F z') (fun z' t' ↦ (ε₁ + ε₂ * z') * t' + G z') z t :=
-  (solvesThermoelasticDiv_iff_redOdeTwZWExp hG1 hG2).mpr hode
+  (solvesThermoelasticDiv_iff_redOdeTwZWExp hG_near).mpr hode
 
 /-- Subclass `K = K₀ C²` specialization of `redOdeTwZW_implies_solvesThermoelastic` on `0 < z`. -/
 theorem redOdeTwZWExp_implies_solvesThermoelastic {K₀ : ℝ} {C : ℝ → ℝ} {E₀ ν γ ρ β ε₁ ε₂ z t : ℝ}
     {F G : ℝ → ℝ} (hz : 0 < z) (hC : DifferentiableAt ℝ C (F z)) (hF1 : DifferentiableAt ℝ F z)
-    (hF2 : DifferentiableAt ℝ (deriv F) z) (hG1 : DifferentiableAt ℝ G z)
-    (hG2 : DifferentiableAt ℝ (deriv G) z) (hode : RedOdeTwZWExp K₀ C E₀ ν γ β ε₁ ε₂ F G z) :
+    (hF2 : DifferentiableAt ℝ (deriv F) z)
+    (hG_near : ∀ᶠ z' in nhds z, DifferentiableAt ℝ G z')
+    (hode : RedOdeTwZWExp K₀ C E₀ ν γ β ε₁ ε₂ F G z) :
     SolvesThermoelastic C (fun u ↦ K₀ * C u ^ 2) (fun _ ↦ E₀) ν γ ρ β
       (fun z' _ ↦ F z') (fun z' t' ↦ (ε₁ + ε₂ * z') * t' + G z') z t :=
-  (solvesThermoelastic_iff_redOdeTwZWExp hz hC hF1 hF2 hG1 hG2).mpr hode
+  (solvesThermoelastic_iff_redOdeTwZWExp hz hC hF1 hF2 hG_near).mpr hode
 
 /-- Planar (`ν = 0`) subclass `K = K₀ C²` specialization of `redOdeTwZW_implies_solvesThermoelastic`
 for arbitrary `z : ℝ`. -/
 theorem redOdeTwZWExp_implies_solvesThermoelastic_nu_zero {K₀ : ℝ} {C : ℝ → ℝ}
     {E₀ γ ρ β ε₁ ε₂ z t : ℝ} {F G : ℝ → ℝ} (hC : DifferentiableAt ℝ C (F z))
     (hF1 : DifferentiableAt ℝ F z) (hF2 : DifferentiableAt ℝ (deriv F) z)
-    (hG1 : DifferentiableAt ℝ G z) (hG2 : DifferentiableAt ℝ (deriv G) z)
+    (hG_near : ∀ᶠ z' in nhds z, DifferentiableAt ℝ G z')
     (hode : RedOdeTwZWExp K₀ C E₀ 0 γ β ε₁ ε₂ F G z) :
     SolvesThermoelastic C (fun u ↦ K₀ * C u ^ 2) (fun _ ↦ E₀) 0 γ ρ β
       (fun z' _ ↦ F z') (fun z' t' ↦ (ε₁ + ε₂ * z') * t' + G z') z t :=
-  (solvesThermoelastic_iff_redOdeTwZWExp_nu_zero hC hF1 hF2 hG1 hG2).mpr hode
+  (solvesThermoelastic_iff_redOdeTwZWExp_nu_zero hC hF1 hF2 hG_near).mpr hode
 
 end Reduction6
 

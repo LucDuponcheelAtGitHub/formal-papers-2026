@@ -1,5 +1,7 @@
 # Natural Policy Gradient as Doubly Smoothed Policy Iteration: A Bellman-Operator Framework
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of `arXiv:2605.10671v1` inside `namespace Papers.arxiv_2605_10671`, verified
 solely under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`) with zero external
 megatheorems or conditional conjecture hypotheses. All sound operator equivalences, monotonic
@@ -8,7 +10,7 @@ convergence rates across discounted tabular MDPs, linear function approximation,
 shortest path (SSP) MDPs are proved (with three localized statement discrepancies repaired alongside
 compiling counterexamples in `## Formalization Notes`), while Theorem 3 (,
 `Paper.tex:292–296`) is formally refuted as literally stated for unrestarted constant-$\beta \in
-(0, 1)$ Dual-Averaged Policy Iteration (see `## Refuted Key Results` and `## Formalization Notes`, together with
+(0, 1)$ Dual-Averaged Policy Iteration (see `## Formalization Notes`, together with
 positive companions for epoch-reset DPI, classical PI, and gap-dependent termination).
 
 ## Formalization Notes
@@ -48,8 +50,9 @@ of the paper in `Papers/arxiv_2605_10671/Counterexamples.lean`:
    (`Paper.tex:292–296`, Theorem 3 / , and `Paper.tex:745–748,
    801–806`, Lemma  and proof of Theorem
    `\ref{thm:strong_polynomial}`):
-   - *Source statement*: Unrestarted deterministic DPI with $\beta_0 = 1$ and
-     $\beta_k \equiv \beta \in (0, 1)$ ($k \ge 1$) terminates with an optimal policy after at most
+   - *Source statement*: Unrestarted deterministic DPI (Algorithm `\ref{alg:DSPI}` with
+     $\nu \equiv 0$, $\beta_0 = 1$, and constant $\beta_k \equiv \beta \in (0, 1)$ for $k \ge 1$)
+     terminates with an optimal policy after at most
      $n(m - 1)\lceil \beta^{-1}(1 - \gamma)^{-1} \log(2(1 - \gamma)^{-1}) \rceil$ iterations, and
      Lemma `\ref{le:DPI_certificate_decrease}` states the strict inequality
      $\|Q^* - \mathcal{H}^{\pi_k}(Q^*)\|_\infty < \|Q^* - \mathcal{H}^{\pi_0}(Q^*)\|_\infty$ for
@@ -129,34 +132,6 @@ of the paper in `Papers/arxiv_2605_10671/Counterexamples.lean`:
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` are an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
-
-## Refuted Key Results
-
-- **Theorem 3 (, `Paper.tex:292–296`, `arXiv:2605.10671v1`)**:
-  The paper claims that unrestarted deterministic Dual-Averaged Policy Iteration (Algorithm
-  `\ref{alg:DSPI}` with $\nu \equiv 0$, $\beta_0 = 1$, and constant $\beta_k \equiv \beta \in
-  (0, 1)$ for $k \ge 1$) terminates with an optimal policy in at most
-  $n(m - 1)\lceil \beta^{-1}(1 - \gamma)^{-1} \log(2(1 - \gamma)^{-1}) \rceil$ iterations. Because
-  the unreset running average $\bar{Q}_k$ retains weight $(1 - \beta)^{k - 1}$ on initial
-  $Q$-values, switching a downstream state whose optimal action has small reward advantage
-  $\epsilon > 0$ can be delayed for $\Omega(\log(1/\epsilon))$ iterations, ruling out any
-  reward-independent strongly polynomial bound for unrestarted $\beta \in (0, 1)$.
-  Formalized as public standard-Lean-axioms-only disproof theorems
-  `Papers.arxiv_2605_10671.counterexample_unrestarted_dpi_strong_polynomial` and
-  `Papers.arxiv_2605_10671.counterexample_unrestarted_dpi_arbitrary_horizon` in
-  `Papers/arxiv_2605_10671/Counterexamples.lean` (with standing-hypothesis non-vacuity witness
-  `Papers.arxiv_2605_10671.exists_nontrivial_unrestarted_dpi_witness` in
-  `Papers/arxiv_2605_10671/Witnesses.lean`; see `## Formalization Notes`, Item 2).
-  Downstream results not formalized (depend on refuted Theorem 3): None (no downstream claim in
-  `arXiv:2605.10671v1` depends on ). Positive companions proved in
-  `Papers/arxiv_2605_10671/DualAveragedPI.lean`: gap-dependent finite termination for unrestarted
-  DPI (`Papers.arxiv_2605_10671.dpi_gap_termination`,
-  `Papers.arxiv_2605_10671.dpi_eventually_optimal`), strongly polynomial $|S|(|A| - 1) k^*$
-  termination when $\bar{Q}$ is reset every $k^*$ iterations
-  (`Papers.arxiv_2605_10671.epochResetDPI_strong_polynomial`, with non-vacuity witness
-  `Papers.arxiv_2605_10671.exists_nontrivial_epochResetDPI_witness` in
-  `Papers/arxiv_2605_10671/Witnesses.lean`), and classical Policy Iteration at $\beta = 1$
-  (`Papers.arxiv_2605_10671.pi_strong_polynomial`).
 
 ## Mathematical Scope
 

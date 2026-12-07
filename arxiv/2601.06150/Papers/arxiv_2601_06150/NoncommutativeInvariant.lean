@@ -1,7 +1,7 @@
 module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Jasem Hamoud, Duaa Abdullah, "Analysis of
-   the Density of Words under Morphism $\{a,b\}$", arXiv:2601.06150 (v1),
+   the Density of Words under Morphism $\{a,b\}$", arXiv:2601.06150 (v2),
    https://arxiv.org/abs/2601.06150. Original paper copyright (c) 2026 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -22,7 +22,7 @@ import Mathlib.Tactic.Linarith
 # Noncommutative Fibonacci Word Invariants and Finite-Word Letter Densities
 
 This module formalizes Section 4.6 of `Main.tex`
-(`arXiv:2601.06150v1`, lines 752–893) over the canonical two-letter alphabet `TwoLetter` under
+(`arXiv:2601.06150v2`, lines 752–893) over the canonical two-letter alphabet `TwoLetter` under
 standard Lean axioms:
 
 1. **Noncommutative word algebra $\mathbb{Z}\langle a, b \rangle$ and `fibWordPow`**: canonical
@@ -70,7 +70,7 @@ standard Lean axioms:
 ## Source correspondence
 
 Corresponds to Section 4.6 of `Main.tex`
-(`arXiv:2601.06150v1`, lines 752–893):
+(`arXiv:2601.06150v2`, lines 752–893):
 * `\label{Power001Fibonacci}`, `\label{TheoremPOWERfIB}` (Theorem 4.3), `\label{prop:Pow-value}`
   (Proposition 4.5): `WordAlgebra`, `freeAlgebraEquivWordAlgebra`, `fibWordAB`, `fibWordPowLeft`,
   `fibWordPowRight`, `fibWordPow`, `paperPowValue`, `fibWordPow_two`,
@@ -87,7 +87,7 @@ Corresponds to Section 4.6 of `Main.tex`
 ## Formalization Notes
 
 Two compiled-source discrepancies in Section 4.6 of `Main.tex`
-(`arXiv:2601.06150v1`) are recorded with formal disproofs and sharp results:
+(`arXiv:2601.06150v2`) are recorded with formal disproofs and sharp results:
 1. In `\label{TheoremPOWERfIB}` (`Main.tex:773–779`) and `\label{prop:Pow-value}`
    (`Main.tex:803–808`), $\mathrm{Pow}(F_k) = a F_k F_{k-1}^2 + ab F_k F_{k+1}^2$ in
    $\mathbb{Z}\langle a, b \rangle$ is a sum of two distinct positive monomials whose lengths grow

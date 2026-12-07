@@ -407,18 +407,19 @@ theorem harmonicSeq_zero : harmonicSeq 0 = 0 := by
 theorem harmonicSeq_succ (k : ℕ) : harmonicSeq (k + 1) = ((k + 1 : ℕ) : ℝ)⁻¹ := by
   simp [harmonicSeq_def]
 
-private theorem harmonicSeq_eq_inv (n : ℕ) : harmonicSeq n = (n : ℝ)⁻¹ := by
-  cases n with
-  | zero => simp [harmonicSeq_def]
-  | succ k => simp [harmonicSeq_def]
+private theorem harmonicSeq_nonneg (n : ℕ) : 0 ≤ harmonicSeq n := by
+  rw [harmonicSeq_def]
+  dsimp only
+  split_ifs <;> positivity
 
 private theorem memℓp_harmonicSeq : Memℓp harmonicSeq 2 := by
-  rw [memℓp_gen_iff (by norm_num : (0 : ℝ) < (2 : ENNReal).toReal)]
-  have hsum : Summable (fun n : ℕ ↦ ((n : ℝ) ^ 2)⁻¹) :=
-    Real.summable_nat_pow_inv.mpr (by norm_num)
-  refine hsum.congr fun n ↦ ?_
-  rw [ENNReal.toReal_ofNat, harmonicSeq_eq_inv, Real.norm_eq_abs,
-    abs_of_nonneg (inv_nonneg.mpr (Nat.cast_nonneg n)), Real.rpow_two, inv_pow]
+  rw [memℓp_gen_iff (by norm_num : (0 : ℝ) < (2 : ENNReal).toReal), ENNReal.toReal_ofNat]
+  refine (summable_nat_add_iff 1).1 ?_
+  have hsum : Summable (fun k : ℕ ↦ (((k + 1 : ℕ) : ℝ) ^ 2)⁻¹) :=
+    (summable_nat_add_iff 1).2 (Real.summable_nat_pow_inv.mpr (by norm_num))
+  refine hsum.congr fun k ↦ ?_
+  rw [harmonicSeq_succ, Real.norm_eq_abs, abs_of_nonneg (inv_nonneg.mpr (Nat.cast_nonneg _)),
+    Real.rpow_two, inv_pow]
 
 /-- The harmonic vector in `RealL2` with coordinates `0, 1, 1/2, 1/3, …`. -/
 def harmonicVec : RealL2 :=
@@ -518,22 +519,29 @@ theorem schatten_one_norm_harmonicRankOneOp_tail :
 
 /-- Norm of `harmonicRankOneOp` applied to the `i`-th canonical basis vector. -/
 theorem norm_harmonicRankOneOp_basis (i : ℕ) :
-    ‖harmonicRankOneOp (stdL2Basis i)‖ = ‖harmonicVec‖⁻¹ * (i : ℝ)⁻¹ := by
+    ‖harmonicRankOneOp (stdL2Basis i)‖ = ‖harmonicVec‖⁻¹ * harmonicSeq i := by
   rw [show harmonicRankOneOp = rankOneProj harmonicUnitVec from rfl,
-    norm_rankOneProj_basis norm_harmonicUnitVec i, harmonicUnitVec_apply, harmonicSeq_eq_inv,
-    abs_of_nonneg
-      (mul_nonneg (inv_nonneg.mpr (norm_nonneg _)) (inv_nonneg.mpr (Nat.cast_nonneg i)))]
+    norm_rankOneProj_basis norm_harmonicUnitVec i, harmonicUnitVec_apply,
+    abs_of_nonneg (mul_nonneg (inv_nonneg.mpr (norm_nonneg _)) (harmonicSeq_nonneg i))]
+
+/-- Norm of `harmonicRankOneOp` applied to the `i`-th canonical basis vector for `i ≥ 1`. -/
+theorem norm_harmonicRankOneOp_basis_pos {i : ℕ} (hi : 1 ≤ i) :
+    ‖harmonicRankOneOp (stdL2Basis i)‖ = ‖harmonicVec‖⁻¹ * (i : ℝ)⁻¹ := by
+  obtain ⟨k, rfl⟩ := Nat.exists_eq_add_of_le' hi
+  rw [norm_harmonicRankOneOp_basis, harmonicSeq_succ]
 
 /-- The full series `∑_i ‖harmonicRankOneOp e_i‖` diverges. -/
 theorem not_summable_norm_harmonicRankOneOp_basis :
     ¬ Summable (fun i : ℕ ↦ ‖harmonicRankOneOp (stdL2Basis i)‖) := by
-  simp_rw [norm_harmonicRankOneOp_basis]
   intro hsum
-  have hmul : Summable (fun i : ℕ ↦ (i : ℝ)⁻¹) := by
-    have h := hsum.mul_left ‖harmonicVec‖
-    refine h.congr fun i ↦ ?_
-    rw [← mul_assoc, mul_inv_cancel₀ (norm_ne_zero_iff.mpr harmonicVec_ne_zero), one_mul]
-  exact Real.not_summable_natCast_inv hmul
+  have hshift : Summable (fun k : ℕ ↦ ‖harmonicRankOneOp (stdL2Basis (k + 1))‖) :=
+    (summable_nat_add_iff 1).2 hsum
+  have hmul : Summable (fun k : ℕ ↦ ((k + 1 : ℕ) : ℝ)⁻¹) := by
+    have h := hshift.mul_left ‖harmonicVec‖
+    refine h.congr fun k ↦ ?_
+    rw [norm_harmonicRankOneOp_basis_pos (Nat.succ_pos k), ← mul_assoc,
+      mul_inv_cancel₀ (norm_ne_zero_iff.mpr harmonicVec_ne_zero), one_mul]
+  exact Real.not_summable_natCast_inv ((summable_nat_add_iff 1).1 hmul)
 
 /-- The tail series `∑_{i ≥ 1} ‖harmonicRankOneOp e_i‖` diverges. -/
 theorem not_summable_tail_norm_harmonicRankOneOp_basis :

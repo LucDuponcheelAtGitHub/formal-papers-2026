@@ -18,12 +18,11 @@ import TauCeti.Algebra.AlgebraicGroup.HopfIdeal.Points.Vanishing
 import TauCeti.Algebra.AlgebraicGroup.HopfIdeal.Smooth.Dimension
 
 /-!
-# Alternative Realization via Rational Charts and Hermite Interpolation (Section 5.3)
+# Alternative Realization via Rational Charts and Hermite Interpolation (Section 5)
 
-This module formalizes the alternative realization theorems from Section 5
-(`\label{sec_original_10}`) of Ruyong Feng's *Inverse problem in difference Galois theory* using
-the chart-pulled Hermite curve `hermiteChartO2` constructed in
-`Papers.arxiv_2611_11397.HermiteChart`:
+This module formalizes the alternative realization theorems from Section 5 of Ruyong Feng's
+*Inverse problem in difference Galois theory* using the chart-pulled Hermite curve
+`hermiteChartO2` constructed in `Papers.arxiv_2611_11397.HermiteChart`:
 - `exists_rigidity_coeffMatrix_via_hermiteChart_of_connected`: every connected closed subgroup
   $H \subseteq \mathrm{GL}_n(C)$ admits a dilated chart-pulled Hermite curve $B \in H(C(x))$
   satisfying the rigidity hypothesis with $T_B = H$;

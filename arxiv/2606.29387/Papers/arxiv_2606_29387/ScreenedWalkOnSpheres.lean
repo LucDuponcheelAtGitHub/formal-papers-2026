@@ -17,23 +17,33 @@ public import Mathlib.MeasureTheory.Integral.Bochner.Basic
 public import Mathlib.MeasureTheory.Integral.IntervalIntegral.Basic
 public import Papers.arxiv_2606_29387.Medium
 public import TauCeti.Analysis.InnerProductSpace.Laplacian.Basic
+import Mathlib.Analysis.Calculus.ContDiff.Deriv
+import Mathlib.Analysis.Calculus.Deriv.Inv
+import Mathlib.Analysis.Calculus.Deriv.Mul
+import Mathlib.Analysis.Calculus.FDeriv.Symmetric
+import Mathlib.Analysis.Calculus.Gradient.Basic
 import Mathlib.Analysis.InnerProductSpace.Calculus
+import Mathlib.Analysis.SpecialFunctions.ImproperIntegrals
+import Mathlib.Analysis.SpecialFunctions.Integrals.Basic
 import Mathlib.Analysis.SpecialFunctions.Pow.Deriv
+import Mathlib.MeasureTheory.Integral.IntegralEqImproper
 import Mathlib.MeasureTheory.Integral.IntervalIntegral.FundThmCalculus
 import TauCeti.Analysis.InnerProductSpace.NormPow
 
 /-!
 # Grid-Free Screened Walk-on-Spheres, Single Scattering, and Curvature Perturbation
 
-Formalizes Section 5 (`\label{sec:method}`, lines 712–838) and Section 9 (`\label{sec:disc2}`,
-lines 1096–1132) of Alpay and Basaran (`arXiv:2606.29387v1`).
+Formalizes Section 5 (lines 712–838) and Section 9
+(lines 1096–1132) of Alpay and Basaran (`arXiv:2606.29387v1`). See
+`ScreenedWoSRepresentation.lean` for the 3D spherical Walk-on-Spheres integral representation
+Eq. (14) and its ball Born sensitivity specialization.
 
 ## Main declarations
 
 - `wosSurvivalWeight`, `wosSurvivalWeight_pos`, `wosSurvivalWeight_lt_one`, and
   `tendsto_wosSurvivalWeight_zero`: modified Helmholtz Poisson-kernel survival weight
   $\bar P(R) = \kappa R / \sinh(\kappa R) \in (0, 1)$ and its harmonic limit $\bar P(R) \to 1$ as
-  $R \to 0^+$ (`\eqref{eq:wos}`).
+  $R \to 0^+$ (Eq. (14)).
 - `screenedBallGreen`, `screenedBallGreen_boundary`, `screenedBallGreen_pos`,
   `tendsto_screenedBallGreen_zero`, `laplacian_radial_three`, and `screenedBallGreen_pde`:
   three-dimensional screened-Poisson ball Green's function $G^c_R(t)$, its Dirichlet boundary
@@ -46,38 +56,55 @@ lines 1096–1132) of Alpay and Basaran (`arXiv:2606.29387v1`).
   `slabExpSourceFluence_thickness`, and `slabExpSourceFluence_ode`: closed-form spherical and
   finite-slab validation benchmarks.
 - `henyeyGreenstein`, `henyeyGreenstein_pos`, `integral_henyeyGreenstein`,
-  `ScatteringMedium.singleScatterIntegrand`, and `ScatteringMedium.singleScatterReflectance`:
-  normalized Henyey--Greenstein phase function and single-scattering BSSRDF (`\label{sec:single}`,
-  `\eqref{eq:single}`).
-- `normalCoordDiffusionOp`, `flatHalfSpaceOp`, `normalCoordDiffusionOp_sub_flatHalfSpaceOp`, and
-  `normalCoordDiffusionOp_sub_flatHalfSpaceOp_medium`: curvature-perturbed normal-coordinate
-  diffusion operator $\partial_z^2 - 2H\,\partial_z - c$ isolating the dimensionless group
+  `ScatteringMedium.singleScatterIntegrand`, `ScatteringMedium.singleScatterReflectance`,
+  `ScatteringMedium.integrableOn_singleScatterIntegrand`,
+  `ScatteringMedium.singleScatterReflectance_pos`,
+  `ScatteringMedium.singleScatterReflectance_le`, and
+  `ScatteringMedium.not_integrableOn_singleScatterIntegrand_zero`:
+  normalized Henyey--Greenstein phase function and single-scattering BSSRDF (Section 5.1,
+  Eq. (15)), together with rigorous integrability for $r \ne 0$ and $\Theta(z^{-2})$
+  divergence at $r = 0$.
+- `normalCoordDiffusionOp`, `flatHalfSpaceOp`, `normalCoordDiffusionOp_sub_flatHalfSpaceOp`,
+  `normalCoordDiffusionOp_sub_flatHalfSpaceOp_medium`, `hessian_norm_grad_eq_one_apply_grad`,
+  `normalCoord_laplacian_eq`, and `normalCoord_sphere_depth_laplacian`: curvature-perturbed
+  normal-coordinate diffusion operator $\partial_z^2 - 2H\,\partial_z - c$ derived from the 3D
+  spatial Laplacian $(\Delta - c)$ in normal coordinates, isolating the dimensionless group
   $\ell_d H$.
 
 ## Source correspondence
 
-- `main.tex`, Section 5 (`\label{sec:method}`, lines 712–838),
-  Equations `\eqref{eq:wos}` and `\eqref{eq:single}`, and Section 9 (`\label{sec:disc2}`,
-  lines 1096–1132).
+- `main.tex`, Section 5 (lines 712–838),
+  Equations (14) and (15), and Section 9 (lines 1096–1132).
 
 ## Formalization Notes
 
-None.
+- For the single-scattering integral Eq. (15)
+  (`ScatteringMedium.singleScatterReflectance`), `main.tex:792-796` writes $R^{(1)}(r)$ over
+  $z \in (0, \infty)$ without noting the on-axis
+  singularity at $r = 0$. At $r = 0$, $d = z$ and the integrand behaves as $\Theta(z^{-2})$ near
+  $z = 0^+$, so it is not Lebesgue integrable on $(0, \infty)$
+  (`not_integrableOn_singleScatterIntegrand_zero`), and Mathlib's totalized Bochner integral
+  assigns `singleScatterReflectance 0 = 0` (`singleScatterReflectance_zero`). For all $r \ne 0$,
+  the integrand is strictly positive and dominated by $C e^{-\sigma_t z} / r^2$, hence Lebesgue
+  integrable with $0 < R^{(1)}(r)$ (`integrableOn_singleScatterIntegrand`,
+  `singleScatterReflectance_pos`).
+
 -/
 
-@[expose] public section
+public section
 
 noncomputable section
 
 namespace Papers.arxiv_2606_29387
 
-open Filter Gradient InnerProductSpace Laplacian MeasureTheory Set Topology
+open Filter Gradient InnerProductSpace Laplacian MeasureTheory Metric Set Topology
+open scoped RealInnerProductSpace
 
 /-! ### Walk-on-Spheres Survival Weight and Screened Ball Green's Function -/
 
 /-- Modified Helmholtz Poisson-kernel survival weight $\bar P(R) = \kappa R / \sinh(\kappa R)$
-(`\eqref{eq:wos}`). -/
-def wosSurvivalWeight (κ R : ℝ) : ℝ :=
+(Eq. (14)). -/
+@[expose] def wosSurvivalWeight (κ R : ℝ) : ℝ :=
   (κ * R) / Real.sinh (κ * R)
 
 theorem wosSurvivalWeight_def (κ R : ℝ) :
@@ -115,7 +142,7 @@ private lemma lt_sinh_of_pos {x : ℝ} (hx : 0 < x) : x < Real.sinh x := by
   linarith
 
 /-- For $\kappa > 0$ and $R > 0$, the survival weight satisfies $\bar P(R) < 1$, ensuring
-almost-sure termination of the screened Walk-on-Spheres estimator (`\eqref{eq:wos}`). -/
+almost-sure termination of the screened Walk-on-Spheres estimator (Eq. (14)). -/
 theorem wosSurvivalWeight_lt_one {κ R : ℝ} (hκ : 0 < κ) (hR : 0 < R) :
     wosSurvivalWeight κ R < 1 := by
   have hx : 0 < κ * R := mul_pos hκ hR
@@ -154,8 +181,8 @@ theorem tendsto_wosSurvivalWeight_zero {κ : ℝ} (hκ : 0 < κ) :
   exact tendsto_self_div_sinh_zero.comp hmul
 
 /-- Screened-Poisson ball Green's function
-$G^c_R(t) = \sinh(\kappa(R - t)) / (4\pi t \sinh(\kappa R))$ (`\eqref{eq:wos}`). -/
-def screenedBallGreen (κ R t : ℝ) : ℝ :=
+$G^c_R(t) = \sinh(\kappa(R - t)) / (4\pi t \sinh(\kappa R))$ (Eq. (14)). -/
+@[expose] def screenedBallGreen (κ R t : ℝ) : ℝ :=
   Real.sinh (κ * (R - t)) / (4 * Real.pi * t * Real.sinh (κ * R))
 
 theorem screenedBallGreen_def (κ R t : ℝ) :
@@ -343,7 +370,7 @@ private lemma hasDerivAt_cosh_mul_sub (κ R t : ℝ) :
     (Real.hasDerivAt_cosh (κ * (R - t))).comp (h := fun s : ℝ ↦ κ * (R - s)) t h1
 
 /-- On the punctured ball $0 < \|x\| < R$ in $\mathbb{R}^3$, $x \mapsto G^c_R(\|x\|)$ solves the
-homogeneous screened-Poisson equation $(\Delta - \kappa^2) G^c_R(\|x\|) = 0$ (`\eqref{eq:wos}`). -/
+homogeneous screened-Poisson equation $(\Delta - \kappa^2) G^c_R(\|x\|) = 0$ (Eq. (14)). -/
 theorem screenedBallGreen_pde {κ R : ℝ} (_hκ : 0 < κ) (_hR : 0 < R)
     {x : EuclideanSpace ℝ (Fin 3)} (hx0 : 0 < ‖x‖) (_hxR : ‖x‖ < R) :
     Δ (fun y : EuclideanSpace ℝ (Fin 3) ↦ screenedBallGreen κ R ‖y‖) x -
@@ -402,7 +429,7 @@ theorem screenedBallGreen_pde {κ R : ℝ} (_hκ : 0 < κ) (_hR : 0 < R)
   ring
 
 /-- Empty-ball radius $R(x) = z_b - \mathrm{sdf}(x)$ from the signed distance field (`line 744`). -/
-def sdfBallRadius (m : ScatteringMedium) (sdfVal : ℝ) : ℝ :=
+@[expose] def sdfBallRadius (m : ScatteringMedium) (sdfVal : ℝ) : ℝ :=
   m.extrapolationDist - sdfVal
 
 theorem sdfBallRadius_def (m : ScatteringMedium) (sdfVal : ℝ) :
@@ -417,7 +444,7 @@ theorem sdfBallRadius_pos_of_nonpos (m : ScatteringMedium) {sdfVal : ℝ} (hsdf 
 
 /-- Tangent half-space signed-distance field $\mathrm{sdf}(x) = \langle x - x_0, n \rangle$ at a
 surface hit $x_0$ with unit outward normal $n$ (`line 762`). -/
-def tangentHalfSpaceSdf (x x₀ n : EuclideanSpace ℝ (Fin 3)) : ℝ :=
+@[expose] def tangentHalfSpaceSdf (x x₀ n : EuclideanSpace ℝ (Fin 3)) : ℝ :=
   inner ℝ (x - x₀) n
 
 theorem tangentHalfSpaceSdf_def (x x₀ n : EuclideanSpace ℝ (Fin 3)) :
@@ -434,7 +461,7 @@ theorem tangentHalfSpaceSdf_self (x₀ n : EuclideanSpace ℝ (Fin 3)) :
 /-- Closed-form radial fluence
 $\phi(\rho) = (f_0 / c)\,[1 - (L/\rho)\sinh(\kappa\rho)/\sinh(\kappa L)]$ inside a ball of
 radius $L$ with uniform source $f_0$ and $\kappa = \sqrt{c}$ (`line 827`). -/
-def ballUniformFluence (c f₀ L r : ℝ) : ℝ :=
+@[expose] def ballUniformFluence (c f₀ L r : ℝ) : ℝ :=
   (f₀ / c) * (1 - (L / r) * (Real.sinh (Real.sqrt c * r) / Real.sinh (Real.sqrt c * L)))
 
 theorem ballUniformFluence_def (c f₀ L r : ℝ) :
@@ -555,7 +582,7 @@ $u_{\mathrm{slab}}(z) = \frac{f_0}{\kappa^2 - \sigma^2}\left(e^{-\sigma z} -
 \frac{\sinh(\kappa(T - z)) + e^{-\sigma T}\sinh(\kappa z)}{\sinh(\kappa T)}\right)$
 solving $u''(z) - \kappa^2 u(z) = -f_0 e^{-\sigma z}$ with homogeneous Dirichlet boundary
 conditions $u(0) = u(T) = 0$ (`lines 829–831`). -/
-def slabExpSourceFluence (κ σ f₀ T z : ℝ) : ℝ :=
+@[expose] def slabExpSourceFluence (κ σ f₀ T z : ℝ) : ℝ :=
   (f₀ / (κ ^ 2 - σ ^ 2)) *
     (Real.exp (-σ * z) -
       (Real.sinh (κ * (T - z)) + Real.exp (-σ * T) * Real.sinh (κ * z)) / Real.sinh (κ * T))
@@ -637,7 +664,7 @@ theorem slabExpSourceFluence_ode {κ σ f₀ T : ℝ} (hκ : 0 < κ) (hT : 0 < T
 
 /-- Henyey--Greenstein phase function
 $p_g(\cos\theta) = \frac{1 - g^2}{4\pi (1 + g^2 - 2g\cos\theta)^{3/2}}$ (`line 794`). -/
-def henyeyGreenstein (g cosTheta : ℝ) : ℝ :=
+@[expose] def henyeyGreenstein (g cosTheta : ℝ) : ℝ :=
   (1 - g ^ 2) / (4 * Real.pi * (1 + g ^ 2 - 2 * g * cosTheta) ^ ((3 : ℝ) / 2))
 
 theorem henyeyGreenstein_def (g cosTheta : ℝ) :
@@ -747,9 +774,9 @@ namespace ScatteringMedium
 
 variable (m : ScatteringMedium)
 
-/-- Single-scattering depth integrand at radial offset $r$ and depth $z > 0$ (`\eqref{eq:single}`):
+/-- Single-scattering depth integrand at radial offset $r$ and depth $z > 0$ (Eq. (15)):
 $\sigma_s e^{-\sigma_t z} p_g(z / d) e^{-\sigma_t d} (z / d^3)$ with $d = \sqrt{r^2 + z^2}$. -/
-def singleScatterIntegrand (r z : ℝ) : ℝ :=
+@[expose] def singleScatterIntegrand (r z : ℝ) : ℝ :=
   let d := Real.sqrt (r ^ 2 + z ^ 2)
   m.sigmaS * Real.exp (-m.sigmaT * z) * henyeyGreenstein m.anisotropy (z / d) *
     Real.exp (-m.sigmaT * d) * (z / d ^ 3)
@@ -781,9 +808,9 @@ theorem singleScatterIntegrand_pos (r : ℝ) {z : ℝ} (hz : 0 < z) :
   have h4 : 0 < z / Real.sqrt (r ^ 2 + z ^ 2) ^ 3 := div_pos hz (pow_pos hd_pos 3)
   positivity
 
-/-- Single-scattering radial diffuse-reflectance profile $R^{(1)}(r)$ (`\eqref{eq:single}`),
+/-- Single-scattering radial diffuse-reflectance profile $R^{(1)}(r)$ (Eq. (15)),
 integrated over depth $z \in (0, \infty)$ using the unreduced optical coefficients. -/
-def singleScatterReflectance (r : ℝ) : ℝ :=
+@[expose] def singleScatterReflectance (r : ℝ) : ℝ :=
   ∫ z in Ioi (0 : ℝ), m.singleScatterIntegrand r z
 
 theorem singleScatterReflectance_def (r : ℝ) :
@@ -796,12 +823,275 @@ theorem singleScatterReflectance_nonneg (r : ℝ) :
   refine setIntegral_nonneg measurableSet_Ioi fun z hz ↦ ?_
   exact (m.singleScatterIntegrand_pos r hz).le
 
+private lemma continuousOn_singleScatterIntegrand (r : ℝ) :
+    ContinuousOn (m.singleScatterIntegrand r) (Ioi 0) := by
+  intro z (hz : 0 < z)
+  have hd_pos : 0 < Real.sqrt (r ^ 2 + z ^ 2) := Real.sqrt_pos.mpr (by positivity)
+  have hd_cont : ContinuousAt (fun t : ℝ ↦ Real.sqrt (r ^ 2 + t ^ 2)) z :=
+    ((continuous_const.add (continuous_pow 2)).sqrt).continuousAt
+  have hcos_le_one : z / Real.sqrt (r ^ 2 + z ^ 2) ≤ 1 := by
+    rw [div_le_one hd_pos]
+    calc z = Real.sqrt (z ^ 2) := (Real.sqrt_sq hz.le).symm
+      _ ≤ Real.sqrt (r ^ 2 + z ^ 2) := Real.sqrt_le_sqrt (by nlinarith)
+  have hcos_nonneg : 0 ≤ z / Real.sqrt (r ^ 2 + z ^ 2) := div_nonneg hz.le hd_pos.le
+  have hbase_pos : 0 < 1 + m.anisotropy ^ 2 - 2 * m.anisotropy * (z / Real.sqrt (r ^ 2 + z ^ 2)) :=
+    henyeyGreenstein_denom_pos m.anisotropy_gt_neg_one m.anisotropy_lt_one (by linarith) hcos_le_one
+  have hcos_cont : ContinuousAt (fun t : ℝ ↦ t / Real.sqrt (r ^ 2 + t ^ 2)) z :=
+    continuousAt_id.div hd_cont hd_pos.ne'
+  have hhg_cont : ContinuousAt (fun t : ℝ ↦
+      henyeyGreenstein m.anisotropy (t / Real.sqrt (r ^ 2 + t ^ 2))) z := by
+    simp only [henyeyGreenstein_def]
+    refine continuousAt_const.div (continuousAt_const.mul ?_) ?_
+    · refine ContinuousAt.rpow_const ?_ (Or.inl hbase_pos.ne')
+      exact continuousAt_const.sub (continuousAt_const.mul hcos_cont)
+    · exact mul_ne_zero (mul_ne_zero (by norm_num) Real.pi_ne_zero)
+        (Real.rpow_pos_of_pos hbase_pos _).ne'
+  refine (((((continuousAt_const.mul ((Real.continuous_exp.comp
+      (continuous_const.mul continuous_id)).continuousAt)).mul hhg_cont).mul
+      (Real.continuous_exp.continuousAt.comp (continuousAt_const.mul hd_cont))).mul
+      (continuousAt_id.div (hd_cont.pow 3) (pow_ne_zero 3 hd_pos.ne')))).continuousWithinAt
+
+private lemma singleScatterIntegrand_le_exp {r : ℝ} (hr : r ≠ 0) {z : ℝ} (hz : 0 < z) :
+    m.singleScatterIntegrand r z ≤
+      (m.sigmaS * ((1 - m.anisotropy ^ 2) / (4 * Real.pi * (1 - |m.anisotropy|) ^ 3)) / r ^ 2) *
+        Real.exp (-m.sigmaT * z) := by
+  have hd_pos : 0 < Real.sqrt (r ^ 2 + z ^ 2) := Real.sqrt_pos.mpr (by positivity)
+  have hz_le_d : z ≤ Real.sqrt (r ^ 2 + z ^ 2) := by
+    calc z = Real.sqrt (z ^ 2) := (Real.sqrt_sq hz.le).symm
+      _ ≤ Real.sqrt (r ^ 2 + z ^ 2) := Real.sqrt_le_sqrt (by nlinarith)
+  have hr_abs_pos : 0 < |r| := abs_pos.mpr hr
+  have hr_le_d : |r| ≤ Real.sqrt (r ^ 2 + z ^ 2) := by
+    calc |r| = Real.sqrt (r ^ 2) := (Real.sqrt_sq_eq_abs r).symm
+      _ ≤ Real.sqrt (r ^ 2 + z ^ 2) := Real.sqrt_le_sqrt (by nlinarith)
+  have hcos_le_one : z / Real.sqrt (r ^ 2 + z ^ 2) ≤ 1 := (div_le_one hd_pos).mpr hz_le_d
+  have hcos_nonneg : 0 ≤ z / Real.sqrt (r ^ 2 + z ^ 2) := div_nonneg hz.le hd_pos.le
+  have hg1 : |m.anisotropy| < 1 :=
+    abs_lt.mpr ⟨m.anisotropy_gt_neg_one, m.anisotropy_lt_one⟩
+  have h1g_pos : 0 < 1 - |m.anisotropy| := sub_pos.mpr hg1
+  have hdenom_lb : (1 - |m.anisotropy|) ^ 2 ≤
+      1 + m.anisotropy ^ 2 - 2 * m.anisotropy * (z / Real.sqrt (r ^ 2 + z ^ 2)) := by
+    have hprod : m.anisotropy * (z / Real.sqrt (r ^ 2 + z ^ 2)) ≤ |m.anisotropy| := by
+      calc m.anisotropy * (z / Real.sqrt (r ^ 2 + z ^ 2))
+          ≤ |m.anisotropy * (z / Real.sqrt (r ^ 2 + z ^ 2))| := le_abs_self _
+        _ = |m.anisotropy| * |z / Real.sqrt (r ^ 2 + z ^ 2)| := abs_mul _ _
+        _ ≤ |m.anisotropy| * 1 := mul_le_mul_of_nonneg_left
+            (abs_le.mpr ⟨by linarith, hcos_le_one⟩) (abs_nonneg _)
+        _ = |m.anisotropy| := mul_one _
+    have hsq : |m.anisotropy| ^ 2 = m.anisotropy ^ 2 := sq_abs _
+    nlinarith
+  have hrpow_lb : (1 - |m.anisotropy|) ^ 3 ≤
+      (1 + m.anisotropy ^ 2 - 2 * m.anisotropy * (z / Real.sqrt (r ^ 2 + z ^ 2))) ^
+        ((3 : ℝ) / 2) := by
+    have hpow_eq : (1 - |m.anisotropy|) ^ 3 = ((1 - |m.anisotropy|) ^ 2) ^ ((3 : ℝ) / 2) := by
+      rw [← Real.rpow_natCast _ 3, ← Real.rpow_natCast _ 2, ← Real.rpow_mul h1g_pos.le]
+      norm_num
+    rw [hpow_eq]
+    exact Real.rpow_le_rpow (sq_nonneg _) hdenom_lb (by norm_num)
+  have hnumer_pos : 0 < 1 - m.anisotropy ^ 2 := by
+    nlinarith [m.anisotropy_gt_neg_one, m.anisotropy_lt_one]
+  have hhg_le : henyeyGreenstein m.anisotropy (z / Real.sqrt (r ^ 2 + z ^ 2)) ≤
+      (1 - m.anisotropy ^ 2) / (4 * Real.pi * (1 - |m.anisotropy|) ^ 3) := by
+    rw [henyeyGreenstein_def]
+    refine div_le_div_of_nonneg_left hnumer_pos.le (by positivity) ?_
+    exact mul_le_mul_of_nonneg_left hrpow_lb (by positivity)
+  have hexp_d_le : Real.exp (-m.sigmaT * Real.sqrt (r ^ 2 + z ^ 2)) ≤ 1 :=
+    Real.exp_le_one_iff.mpr (mul_nonpos_of_nonpos_of_nonneg (neg_nonpos.mpr m.sigmaT_pos.le)
+      hd_pos.le)
+  have hgeom_le : z / Real.sqrt (r ^ 2 + z ^ 2) ^ 3 ≤ 1 / r ^ 2 := by
+    have h1 : z / Real.sqrt (r ^ 2 + z ^ 2) ^ 3 =
+        (z / Real.sqrt (r ^ 2 + z ^ 2)) * (Real.sqrt (r ^ 2 + z ^ 2) ^ 2)⁻¹ := by
+      field_simp
+    have h2 : (Real.sqrt (r ^ 2 + z ^ 2) ^ 2)⁻¹ ≤ (r ^ 2)⁻¹ := by
+      have hsq : r ^ 2 ≤ Real.sqrt (r ^ 2 + z ^ 2) ^ 2 := by
+        rw [Real.sq_sqrt (by positivity)]
+        nlinarith
+      exact (inv_le_inv₀ (pow_pos hd_pos 2) (sq_pos_of_ne_zero hr)).mpr hsq
+    rw [h1, one_div]
+    calc (z / Real.sqrt (r ^ 2 + z ^ 2)) * (Real.sqrt (r ^ 2 + z ^ 2) ^ 2)⁻¹
+        ≤ 1 * (r ^ 2)⁻¹ := mul_le_mul hcos_le_one h2 (inv_nonneg.mpr (sq_nonneg _)) (by norm_num)
+      _ = (r ^ 2)⁻¹ := one_mul _
+  rw [singleScatterIntegrand_def]
+  have h1 : 0 < m.sigmaS := m.sigmaS_pos
+  have h2 : 0 < Real.exp (-m.sigmaT * z) := Real.exp_pos _
+  have h3 : 0 < henyeyGreenstein m.anisotropy (z / Real.sqrt (r ^ 2 + z ^ 2)) :=
+    henyeyGreenstein_pos m.anisotropy_gt_neg_one m.anisotropy_lt_one (by linarith) hcos_le_one
+  have h4 : 0 < Real.exp (-m.sigmaT * Real.sqrt (r ^ 2 + z ^ 2)) := Real.exp_pos _
+  have h5 : 0 < z / Real.sqrt (r ^ 2 + z ^ 2) ^ 3 := div_pos hz (pow_pos hd_pos 3)
+  calc
+    m.sigmaS * Real.exp (-m.sigmaT * z) *
+        henyeyGreenstein m.anisotropy (z / Real.sqrt (r ^ 2 + z ^ 2)) *
+        Real.exp (-m.sigmaT * Real.sqrt (r ^ 2 + z ^ 2)) * (z / Real.sqrt (r ^ 2 + z ^ 2) ^ 3)
+      ≤ m.sigmaS * Real.exp (-m.sigmaT * z) *
+          ((1 - m.anisotropy ^ 2) / (4 * Real.pi * (1 - |m.anisotropy|) ^ 3)) * 1 *
+          (1 / r ^ 2) := by
+          gcongr
+    _ = (m.sigmaS * ((1 - m.anisotropy ^ 2) / (4 * Real.pi * (1 - |m.anisotropy|) ^ 3)) / r ^ 2) *
+          Real.exp (-m.sigmaT * z) := by ring
+
+/-- Off-axis Lebesgue integrability of the single-scattering integrand (Eq. (15)):
+for every $r \ne 0$, $z \mapsto \sigma_s e^{-\sigma_t z} p_g(z/d) e^{-\sigma_t d} (z/d^3)$ is
+Lebesgue integrable on $(0, \infty)$. -/
+theorem integrableOn_singleScatterIntegrand {r : ℝ} (hr : r ≠ 0) :
+    IntegrableOn (m.singleScatterIntegrand r) (Ioi 0) := by
+  let C := m.sigmaS * ((1 - m.anisotropy ^ 2) / (4 * Real.pi * (1 - |m.anisotropy|) ^ 3)) / r ^ 2
+  have hdom : IntegrableOn (fun z : ℝ ↦ C * Real.exp (-m.sigmaT * z)) (Ioi 0) :=
+    (integrableOn_exp_mul_Ioi (by linarith [m.sigmaT_pos]) 0).const_mul C
+  have hmeas : AEStronglyMeasurable (m.singleScatterIntegrand r) (volume.restrict (Ioi 0)) :=
+    (m.continuousOn_singleScatterIntegrand r).aestronglyMeasurable measurableSet_Ioi
+  refine hdom.mono' hmeas ?_
+  filter_upwards [ae_restrict_mem measurableSet_Ioi] with z (hz : 0 < z)
+  rw [Real.norm_of_nonneg (m.singleScatterIntegrand_pos r hz).le]
+  exact m.singleScatterIntegrand_le_exp hr hz
+
+/-- Strict positivity of the off-axis single-scattering reflectance profile $R^{(1)}(r) > 0$ for
+every $r \ne 0$ (Eq. (15)). -/
+theorem singleScatterReflectance_pos {r : ℝ} (hr : r ≠ 0) :
+    0 < m.singleScatterReflectance r := by
+  rw [singleScatterReflectance_def]
+  have hnn : ∀ᵐ z ∂(volume.restrict (Ioi (0 : ℝ))), 0 ≤ m.singleScatterIntegrand r z := by
+    filter_upwards [ae_restrict_mem measurableSet_Ioi] with z hz
+    exact (m.singleScatterIntegrand_pos r hz).le
+  refine (setIntegral_pos_iff_support_of_nonneg_ae hnn
+    (m.integrableOn_singleScatterIntegrand hr)).mpr ?_
+  have hsup : Function.support (m.singleScatterIntegrand r) ∩ Ioi 0 = Ioi 0 := by
+    ext z
+    simp only [Set.mem_inter_iff, Function.mem_support, Set.mem_Ioi, and_iff_right_iff_imp]
+    intro hz
+    exact (m.singleScatterIntegrand_pos r hz).ne'
+  rw [hsup]
+  simp
+
+/-- Closed-form exponential-tail upper bound on the off-axis single-scattering reflectance
+$R^{(1)}(r) \le \frac{\sigma_s (1 - g^2)}{4\pi (1 - |g|)^3 \sigma_t r^2}$ for $r \ne 0$. -/
+theorem singleScatterReflectance_le {r : ℝ} (hr : r ≠ 0) :
+    m.singleScatterReflectance r ≤
+      m.sigmaS * ((1 - m.anisotropy ^ 2) / (4 * Real.pi * (1 - |m.anisotropy|) ^ 3)) /
+        (m.sigmaT * r ^ 2) := by
+  rw [singleScatterReflectance_def]
+  let C := m.sigmaS * ((1 - m.anisotropy ^ 2) / (4 * Real.pi * (1 - |m.anisotropy|) ^ 3)) / r ^ 2
+  have hdom : IntegrableOn (fun z : ℝ ↦ C * Real.exp (-m.sigmaT * z)) (Ioi 0) :=
+    (integrableOn_exp_mul_Ioi (by linarith [m.sigmaT_pos]) 0).const_mul C
+  have hle : ∫ z in Ioi (0 : ℝ), m.singleScatterIntegrand r z ≤
+      ∫ z in Ioi (0 : ℝ), C * Real.exp (-m.sigmaT * z) := by
+    refine setIntegral_mono_on (m.integrableOn_singleScatterIntegrand hr) hdom measurableSet_Ioi
+      fun z (hz : 0 < z) ↦ m.singleScatterIntegrand_le_exp hr hz
+  have hint_exp : ∫ z in Ioi (0 : ℝ), C * Real.exp (-m.sigmaT * z) = C / m.sigmaT := by
+    rw [integral_const_mul, integral_exp_mul_Ioi (by linarith [m.sigmaT_pos]) 0]
+    simp only [mul_zero, Real.exp_zero]
+    ring
+  rw [hint_exp] at hle
+  calc ∫ z in Ioi (0 : ℝ), m.singleScatterIntegrand r z
+      ≤ C / m.sigmaT := hle
+    _ = m.sigmaS * ((1 - m.anisotropy ^ 2) / (4 * Real.pi * (1 - |m.anisotropy|) ^ 3)) /
+          (m.sigmaT * r ^ 2) := by dsimp only [C]; ring
+
+/-- On-axis $\Theta(z^{-2})$ divergence of the single-scattering integrand at $r = 0$
+(Eq. (15)): for $r = 0$, $d = z$ and $z / d^3 = z^{-2}$, so
+`m.singleScatterIntegrand 0` is **not** Lebesgue integrable on $(0, \infty)$. -/
+theorem not_integrableOn_singleScatterIntegrand_zero :
+    ¬ IntegrableOn (m.singleScatterIntegrand 0) (Ioi 0) := by
+  intro hint
+  have hint_Ioc : IntegrableOn (m.singleScatterIntegrand 0) (Ioc 0 1) :=
+    hint.mono_set Ioc_subset_Ioi_self
+  let c₀ := m.sigmaS * henyeyGreenstein m.anisotropy 1 * Real.exp (-2 * m.sigmaT)
+  have hc₀ : 0 < c₀ := by
+    have hp := henyeyGreenstein_pos m.anisotropy_gt_neg_one m.anisotropy_lt_one
+      (by norm_num) le_rfl
+    exact mul_pos (mul_pos m.sigmaS_pos hp) (Real.exp_pos _)
+  obtain ⟨N, hN⟩ := exists_nat_gt ((∫ z in Ioc (0 : ℝ) 1, m.singleScatterIntegrand 0 z) / c₀ + 1)
+  have hN_pos : 0 < N := by
+    have hnn : 0 ≤ ∫ z in Ioc (0 : ℝ) 1, m.singleScatterIntegrand 0 z :=
+      setIntegral_nonneg measurableSet_Ioc fun z hz ↦ (m.singleScatterIntegrand_pos 0 hz.1).le
+    have : (0 : ℝ) < N := lt_of_le_of_lt (by positivity) hN
+    exact Nat.cast_pos.mp this
+  let a : ℝ := (N : ℝ)⁻¹
+  have ha_pos : 0 < a := inv_pos.mpr (Nat.cast_pos.mpr hN_pos)
+  have ha_le : a ≤ 1 := inv_le_one_of_one_le₀ (Nat.one_le_cast.mpr hN_pos)
+  have hsub : Ioc a 1 ⊆ Ioc 0 1 := fun z hz ↦ ⟨lt_trans ha_pos hz.1, hz.2⟩
+  have h_le_int : ∫ z in Ioc a 1, m.singleScatterIntegrand 0 z ≤
+      ∫ z in Ioc (0 : ℝ) 1, m.singleScatterIntegrand 0 z := by
+    refine setIntegral_mono_set hint_Ioc ?_ hsub.eventuallySubset
+    filter_upwards [ae_restrict_mem measurableSet_Ioc] with z hz
+    exact (m.singleScatterIntegrand_pos 0 hz.1).le
+  have h_lb_fn : ∀ z ∈ Ioc a 1, c₀ * (z ^ 2)⁻¹ ≤ m.singleScatterIntegrand 0 z := by
+    intro z hz
+    have hz_pos : 0 < z := lt_trans ha_pos hz.1
+    have hd_eq : Real.sqrt (0 ^ 2 + z ^ 2) = z := by
+      simp [Real.sqrt_sq hz_pos.le]
+    rw [singleScatterIntegrand_def, hd_eq, div_self hz_pos.ne']
+    have hexp_mul : Real.exp (-m.sigmaT * z) * Real.exp (-m.sigmaT * z) =
+        Real.exp (-2 * m.sigmaT * z) := by
+      rw [← Real.exp_add]
+      congr 1; ring
+    have hexp_ge : Real.exp (-2 * m.sigmaT) ≤ Real.exp (-2 * m.sigmaT * z) := by
+      refine Real.exp_le_exp.mpr ?_
+      have := m.sigmaT_pos
+      nlinarith [hz.2]
+    have hzd : z / z ^ 3 = (z ^ 2)⁻¹ := by
+      have hz0 : z ≠ 0 := hz_pos.ne'
+      field_simp
+    have hhg_pos : 0 < henyeyGreenstein m.anisotropy 1 :=
+      henyeyGreenstein_pos m.anisotropy_gt_neg_one m.anisotropy_lt_one (by norm_num) le_rfl
+    have hcoeff_nn : 0 ≤ m.sigmaS * henyeyGreenstein m.anisotropy 1 :=
+      (mul_pos m.sigmaS_pos hhg_pos).le
+    calc
+      c₀ * (z ^ 2)⁻¹
+        = m.sigmaS * henyeyGreenstein m.anisotropy 1 * Real.exp (-2 * m.sigmaT) * (z ^ 2)⁻¹ := rfl
+      _ ≤ m.sigmaS * henyeyGreenstein m.anisotropy 1 *
+            Real.exp (-2 * m.sigmaT * z) * (z ^ 2)⁻¹ := by
+          exact mul_le_mul_of_nonneg_right
+            (mul_le_mul_of_nonneg_left hexp_ge hcoeff_nn) (inv_nonneg.mpr (sq_nonneg z))
+      _ = m.sigmaS * Real.exp (-m.sigmaT * z) * henyeyGreenstein m.anisotropy 1 *
+            Real.exp (-m.sigmaT * z) * (z / z ^ 3) := by
+          rw [← hzd]
+          have : Real.exp (-2 * m.sigmaT * z) =
+              Real.exp (-m.sigmaT * z) * Real.exp (-m.sigmaT * z) := hexp_mul.symm
+          rw [this]
+          ring
+  have h_inv_int : IntervalIntegrable (fun z : ℝ ↦ c₀ * (z ^ 2)⁻¹) volume a 1 := by
+    refine ContinuousOn.intervalIntegrable ?_
+    rw [uIcc_of_le ha_le]
+    refine continuousOn_const.mul ((continuousOn_pow 2).inv₀ fun z hz ↦ ?_)
+    exact pow_ne_zero 2 (lt_of_lt_of_le ha_pos hz.1).ne'
+  have h_inv_val : ∫ z in Ioc a 1, c₀ * (z ^ 2)⁻¹ = c₀ * ((N : ℝ) - 1) := by
+    rw [← intervalIntegral.integral_of_le ha_le, intervalIntegral.integral_const_mul]
+    have hderiv : ∀ z ∈ uIcc a 1, HasDerivAt (fun t : ℝ ↦ -(t⁻¹)) (z ^ 2)⁻¹ z := by
+      intro z hz
+      rw [uIcc_of_le ha_le] at hz
+      have hz0 : z ≠ 0 := (lt_of_lt_of_le ha_pos hz.1).ne'
+      simpa using (hasDerivAt_inv hz0).fun_neg
+    have hpow_int : IntervalIntegrable (fun z : ℝ ↦ (z ^ 2)⁻¹) volume a 1 := by
+      refine ContinuousOn.intervalIntegrable ?_
+      rw [uIcc_of_le ha_le]
+      exact (continuousOn_pow 2).inv₀ fun z hz ↦ pow_ne_zero 2 (lt_of_lt_of_le ha_pos hz.1).ne'
+    rw [intervalIntegral.integral_eq_sub_of_hasDerivAt hderiv hpow_int]
+    dsimp only [a]
+    rw [inv_inv, inv_one]
+    ring
+  have h_lb_int : c₀ * ((N : ℝ) - 1) ≤ ∫ z in Ioc a 1, m.singleScatterIntegrand 0 z := by
+    rw [← h_inv_val]
+    refine setIntegral_mono_on h_inv_int.1 (hint_Ioc.mono_set hsub) measurableSet_Ioc h_lb_fn
+  have hcontra : (N : ℝ) ≤ (∫ z in Ioc (0 : ℝ) 1, m.singleScatterIntegrand 0 z) / c₀ + 1 := by
+    have h1 : c₀ * ((N : ℝ) - 1) ≤ ∫ z in Ioc (0 : ℝ) 1, m.singleScatterIntegrand 0 z :=
+      h_lb_int.trans h_le_int
+    rw [← le_div_iff₀' hc₀] at h1
+    linarith
+  linarith
+
+/-- Because the on-axis integrand diverges as $\Theta(z^{-2})$ near $z = 0^+$, Mathlib's
+totalized Bochner integral assigns `singleScatterReflectance 0 = 0` (`integral_undef`). -/
+@[simp]
+theorem singleScatterReflectance_zero : m.singleScatterReflectance 0 = 0 := by
+  rw [singleScatterReflectance_def]
+  exact integral_undef m.not_integrableOn_singleScatterIntegrand_zero
+
 end ScatteringMedium
 
 /-! ### Curvature-Perturbed Normal-Coordinate Diffusion Operator -/
 
 /-- Normal-coordinate diffusion operator $\partial_z^2 - 2H\,\partial_z - c$ near a boundary of
 mean curvature $H$ (`line 1116`). -/
+@[expose]
 def normalCoordDiffusionOp (H c : ℝ) (u : ℝ → ℝ) (z : ℝ) : ℝ :=
   deriv (deriv u) z - 2 * H * deriv u z - c * u z
 
@@ -810,6 +1100,7 @@ theorem normalCoordDiffusionOp_def (H c : ℝ) (u : ℝ → ℝ) (z : ℝ) :
 
 /-- Flat half-space diffusion operator $\partial_z^2 - c$ solved by the planar dipole
 (`line 1117`). -/
+@[expose]
 def flatHalfSpaceOp (c : ℝ) (u : ℝ → ℝ) (z : ℝ) : ℝ :=
   deriv (deriv u) z - c * u z
 
@@ -841,5 +1132,105 @@ theorem normalCoordDiffusionOp_sub_flatHalfSpaceOp_medium (m : ScatteringMedium)
   rw [normalCoordDiffusionOp_sub_flatHalfSpaceOp]
   have hld : m.diffusionLength ≠ 0 := m.diffusionLength_pos.ne'
   field_simp
+
+/-- **Eikonal Hessian orthogonality**: if a $C^2$ depth coordinate $d : \mathbb{R}^3 \to \mathbb{R}$
+satisfies $\|\nabla d(y)\| = 1$ in a neighborhood of $x$, then differentiating
+$\|\nabla d(y)\|^2 = 1$ annihilates the normal component of the Hessian:
+$D^2 d(x)(v, \nabla d(x)) = 0$ for all $v \in \mathbb{R}^3$. -/
+theorem hessian_norm_grad_eq_one_apply_grad
+    {d : EuclideanSpace ℝ (Fin 3) → ℝ} {x : EuclideanSpace ℝ (Fin 3)}
+    (hd : ContDiffAt ℝ 2 d x) (hunit : ∀ᶠ y in 𝓝 x, ‖∇ d y‖ = 1)
+    (v : EuclideanSpace ℝ (Fin 3)) :
+    fderiv ℝ (fderiv ℝ d) x v (∇ d x) = 0 := by
+  have hev_sq : ∀ᶠ y in 𝓝 x, ‖∇ d y‖ ^ 2 = (1 : ℝ) :=
+    hunit.mono fun y hy ↦ by rw [hy, one_pow]
+  have hd_diff1 : ContDiffAt ℝ 1 (fderiv ℝ d) x := hd.fderiv_right (m := 1) (by norm_num)
+  have hgrad_diff : ContDiffAt ℝ 1 (∇ d) x :=
+    (InnerProductSpace.toDual ℝ (EuclideanSpace ℝ (Fin 3))).symm.contDiff.contDiffAt.comp x hd_diff1
+  have h1 := (hasStrictFDerivAt_norm_sq (∇ d x)).hasFDerivAt
+  have h2 : HasFDerivAt (∇ d) (fderiv ℝ (∇ d) x) x :=
+    (hgrad_diff.differentiableAt one_ne_zero).hasFDerivAt
+  have hsq_deriv : HasFDerivAt (fun y ↦ ‖∇ d y‖ ^ 2)
+      (((2 : ℕ) • innerSL ℝ (∇ d x)).comp (fderiv ℝ (∇ d) x)) x := by
+    simpa [Function.comp_def] using h1.comp x h2
+  have hconst_deriv : HasFDerivAt (fun y ↦ ‖∇ d y‖ ^ 2) 0 x :=
+    (hasFDerivAt_const (𝕜 := ℝ) (1 : ℝ) x).congr_of_eventuallyEq hev_sq
+  have hzero_map := hsq_deriv.unique hconst_deriv
+  have hzero_v := congrArg (fun L : EuclideanSpace ℝ (Fin 3) →L[ℝ] ℝ ↦ L v) hzero_map
+  simp only [ContinuousLinearMap.comp_apply, smul_apply,
+    innerSL_apply_apply, zero_apply, nsmul_eq_mul, Nat.cast_ofNat,
+    mul_eq_zero, OfNat.ofNat_ne_zero, false_or] at hzero_v
+  have hgrad_fd : fderiv ℝ (∇ d) x v =
+      (InnerProductSpace.toDual ℝ (EuclideanSpace ℝ (Fin 3))).symm (fderiv ℝ (fderiv ℝ d) x v) := by
+    have hdual_deriv : HasFDerivAt (∇ d)
+        (((InnerProductSpace.toDual ℝ (EuclideanSpace ℝ (Fin 3))).symm.toContinuousLinearMap).comp
+          (fderiv ℝ (fderiv ℝ d) x)) x :=
+      (InnerProductSpace.toDual ℝ (EuclideanSpace ℝ (Fin 3))).symm.hasFDerivAt.comp x
+        (hd_diff1.differentiableAt one_ne_zero).hasFDerivAt
+    rw [hdual_deriv.fderiv]
+    rfl
+  have hcomm : ⟪∇ d x, fderiv ℝ (∇ d) x v⟫_ℝ = ⟪fderiv ℝ (∇ d) x v, ∇ d x⟫_ℝ :=
+    real_inner_comm _ _
+  rw [hcomm, hgrad_fd, InnerProductSpace.toDual_symm_apply] at hzero_v
+  exact hzero_v
+
+/-- **Section 9 curved-surface normal-coordinate Laplacian derivation** (`main.tex:1114-1121`):
+for any smooth normal depth function $d : \mathbb{R}^3 \to \mathbb{R}$ satisfying
+$\|\nabla d(x)\| = 1$ and $\Delta d(x) = -2H$ near a boundary of mean curvature $H$, and any $C^2$
+depth profile $f$, the 3D screened-Poisson operator $(\Delta - c)(f \circ d)$ equals the
+normal-coordinate operator `normalCoordDiffusionOp H c f (d x) = f''(d x) - 2 H f'(d x) - c f(d x)`.
+-/
+theorem normalCoord_laplacian_eq {d : EuclideanSpace ℝ (Fin 3) → ℝ} {f : ℝ → ℝ}
+    {x : EuclideanSpace ℝ (Fin 3)} {H c : ℝ}
+    (hd : ContDiffAt ℝ 2 d x) (hf : ContDiffAt ℝ 2 f (d x))
+    (hnorm : ‖∇ d x‖ = 1) (hlap : Δ d x = -2 * H) :
+    Δ (fun y ↦ f (d y)) x - c * f (d x) = normalCoordDiffusionOp H c f (d x) := by
+  have hcomp := hf.laplacian_comp hd
+  rw [hnorm, one_pow, mul_one, hlap] at hcomp
+  rw [normalCoordDiffusionOp_def, show (fun y ↦ f (d y)) = f ∘ d from rfl, hcomp]
+  ring
+
+/-- **Sphere depth witness for the curvature-perturbed operator**: for a ball of radius $R$ with
+inward normal depth $d(y) = R - \|y\|$, at any $x \ne 0$ we have $\|\nabla d(x)\| = 1$ and
+$\Delta d(x) = -2/\|x\|$ (on $\partial B(0, R)$, mean curvature $H = 1/R$), so
+$(\Delta - c)(f \circ d)(x) = (\partial_z^2 - 2H\,\partial_z - c)f(d(x))$. -/
+theorem normalCoord_sphere_depth_laplacian {R c : ℝ} {f : ℝ → ℝ}
+    {x : EuclideanSpace ℝ (Fin 3)} (hx : x ≠ 0) (hf : ContDiffAt ℝ 2 f (R - ‖x‖)) :
+    Δ (fun y : EuclideanSpace ℝ (Fin 3) ↦ f (R - ‖y‖)) x - c * f (R - ‖x‖) =
+      normalCoordDiffusionOp (1 / ‖x‖) c f (R - ‖x‖) := by
+  let d : EuclideanSpace ℝ (Fin 3) → ℝ := fun y ↦ R - ‖y‖
+  have hx_pos : 0 < ‖x‖ := norm_pos_iff.mpr hx
+  have hnorm_cd : ContDiffAt ℝ 2 (fun y : EuclideanSpace ℝ (Fin 3) ↦ ‖y‖) x := by
+    have hnorm_eq : (fun y : EuclideanSpace ℝ (Fin 3) ↦ ‖y‖) =
+        Real.sqrt ∘ (fun y : EuclideanSpace ℝ (Fin 3) ↦ ‖y‖ ^ 2) := by
+      ext y; exact (Real.sqrt_sq (norm_nonneg y)).symm
+    rw [hnorm_eq]
+    exact ((Real.contDiffAt_sqrt (n := 2) (pow_pos hx_pos 2).ne').of_le le_rfl).comp x
+      (contDiff_norm_sq ℝ).contDiffAt
+  have hd_cd : ContDiffAt ℝ 2 d x := contDiffAt_const.sub hnorm_cd
+  have hgrad_d : ∇ d x = -(‖x‖⁻¹ • x) := by
+    have hfd_d : fderiv ℝ d x = -(‖x‖⁻¹ • innerSL ℝ x) := by
+      have h : HasFDerivAt d (0 - ‖x‖⁻¹ • innerSL ℝ x) x :=
+        (hasFDerivAt_const R x).fun_sub (TauCeti.hasFDerivAt_norm_of_ne hx)
+      rw [zero_sub] at h
+      exact h.fderiv
+    rw [gradient, hfd_d, map_neg, map_smul]
+    congr 2
+    exact (InnerProductSpace.toDual ℝ (EuclideanSpace ℝ (Fin 3))).symm_apply_apply x
+  have hnorm_grad : ‖∇ d x‖ = 1 := by
+    rw [hgrad_d, norm_neg, norm_smul, Real.norm_eq_abs, abs_of_pos (inv_pos.mpr hx_pos),
+      inv_mul_cancel₀ hx_pos.ne']
+  have hlap_d : Δ d x = -2 * (1 / ‖x‖) := by
+    have hcomp := laplacian_radial_three (f := fun r ↦ R - r) hx
+      (contDiffAt_const.sub contDiffAt_id)
+    have hd1 : deriv (fun r : ℝ ↦ R - r) ‖x‖ = -1 := by simp
+    have hd2 : deriv (deriv (fun r : ℝ ↦ R - r)) ‖x‖ = 0 := by
+      have hconst : deriv (fun r : ℝ ↦ R - r) = fun _ ↦ -1 := by
+        ext r; simp
+      rw [hconst]
+      simp
+    rw [show d = fun y ↦ (fun r ↦ R - r) ‖y‖ from rfl, hcomp, hd1, hd2]
+    ring
+  exact normalCoord_laplacian_eq hd_cd hf hnorm_grad hlap_d
 
 end Papers.arxiv_2606_29387

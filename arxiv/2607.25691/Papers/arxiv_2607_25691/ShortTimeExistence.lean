@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
 Adapted (AI-generated Lean 4 formalization) from: Yuerong Bian, Xu Xu,
 "Combinatorial Yamabe flow on infinitely triangulated hyperbolic surfaces",
-arXiv:2607.25691 (v1), https://arxiv.org/abs/2607.25691v1. Original paper copyright (c) 2026
+arXiv:2607.25691 (v2), https://arxiv.org/abs/2607.25691v2. Original paper copyright (c) 2026
 Yuerong Bian, Xu Xu, licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/),
 provided without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
 Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
@@ -23,7 +23,7 @@ import TauCeti.Topology.ContinuousMap.Ascoli
 
 Formalizes Section 3 (*Short-Time Existence of the Hyperbolic Combinatorial Yamabe Flow*,
 lines 468–660) and Theorem 1.4 (`\label{thm :ste}`, lines 196–206) of Yuerong Bian and Xu Xu,
-*Combinatorial Yamabe flow on infinitely triangulated hyperbolic surfaces*, `arXiv:2607.25691v1`.
+*Combinatorial Yamabe flow on infinitely triangulated hyperbolic surfaces*, `arXiv:2607.25691v2`.
 
 Starting from the zero-initial-data normalization on an infinitely triangulated surface without
 boundary of vertex degree bounded by `D` and an `ε`-uniformly nondegenerate initial piecewise
@@ -58,7 +58,7 @@ smooth solutions.
 ## Source correspondence
 
 Corresponds to Yuerong Bian and Xu Xu, *Combinatorial Yamabe flow on infinitely triangulated
-hyperbolic surfaces*, `arXiv:2607.25691v1`:
+hyperbolic surfaces*, `arXiv:2607.25691v2`:
 - Theorem 1.4 (`\label{thm :ste}`, lines 196–206): `exists_isHyperYamabeFlowSol_shortTime`,
   `shortTime_existence_hyperYamabeFlow`.
 - Section 3 truncated flow on $V_n$ (lines 522–534): `IsTruncHyperYamabeFlowSol`,

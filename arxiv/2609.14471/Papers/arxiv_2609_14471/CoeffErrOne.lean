@@ -24,8 +24,8 @@ import Papers.arxiv_2609_14471.ShortIntervalReduction
 /-!
 # Bound on the $\gamma$-Approximation Error Terms $E_1^{(1)}$ and $E_1^{(2)}$
 
-This module formalizes Lemma 6.10 of Qijun Gu and Minh Quang Nguyễn's
-conditional power-saving bound for Sárközy's theorem on shifted primes (`arXiv:2609.14471v4`,
+This module formalizes Lemma 6.4 of Qijun Gu and Minh Quang Nguyễn's
+conditional power-saving bound for Sárközy's theorem on shifted primes (`arXiv:2609.14471v2`,
 `conditional_paper_v4.tex`, lines 1203–1240), establishing power-saving upper bounds for
 `coeffSErrOne` and `coeffSErrOneTwo` under standard Lean axioms.
 
@@ -41,7 +41,7 @@ conditional power-saving bound for Sárközy's theorem on shifted primes (`arXiv
 ## Source correspondence
 
 - `conditional_paper_v4.tex`, Section 6 (lines 1203–1240):
-  Lemma 6.10.
+  Lemma 6.4.
 
 ## Formalization Notes
 
@@ -532,7 +532,7 @@ private lemma abs_coeffSErr_term_le {q₁ q₂ u v r : ℕ} {G B : ℝ} (hG : |G
           (((natLcm3 q₁ u v).totient : ℝ) * ((natLcm3 q₂ u r).totient : ℝ)) * B := by ring
 
 /-- Power-saving bound on the first $\gamma$-approximation error term $E_1^{(1)}(q_1, q_2, q_3)$
-(Lemma 6.10). -/
+(Lemma 6.4). -/
 theorem abs_coeffSErrOne_le {θ ε : ℝ} (hθ0 : 0 < θ) (hθ1 : θ < 1) (hε : 0 < ε) :
     ∃ (K : ℕ) (C : ℝ), 0 < C ∧
       ∀ {R Q T : ℝ}, 1 ≤ R → 1 ≤ Q → 1 ≤ T →
@@ -591,7 +591,7 @@ theorem abs_coeffSErrOne_le {θ ε : ℝ} (hθ0 : 0 < θ) (hθ1 : θ < 1) (hε :
           (1 + Real.log R) ^ K * (1 + Real.log Q) ^ K := by ring
 
 /-- Power-saving bound on the second $\gamma$-approximation error term $E_1^{(2)}(q_1, q_2, q_3)$
-(Lemma 6.10). -/
+(Lemma 6.4). -/
 theorem abs_coeffSErrOneTwo_le {θ ε : ℝ} (hθ0 : 0 < θ) (hθ1 : θ < 1) (hε : 0 < ε) :
     ∃ (K : ℕ) (C : ℝ), 0 < C ∧
       ∀ {R Q T : ℝ}, 1 ≤ R → 1 ≤ Q → 1 ≤ T →

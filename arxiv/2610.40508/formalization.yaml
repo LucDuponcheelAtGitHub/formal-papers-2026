@@ -23,9 +23,9 @@ sources:
     url: "https://arxiv.org/abs/2610.40508"
     source_category: "arxiv"
     arxiv: "2610.40508"
-    arxiv_version: "v1"
+    arxiv_version: "v2"
     submitted_date: "2026-10-29"
-    updated_date: "2026-10-30"
+    updated_date: "2026-11-03"
 
 classification:
   arxiv:

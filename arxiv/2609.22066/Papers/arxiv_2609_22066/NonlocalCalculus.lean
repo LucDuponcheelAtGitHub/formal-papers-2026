@@ -53,18 +53,18 @@ local space-time field jet at `(x, t)` and on its spatially reflected counterpar
 
 ## Source correspondence
 
-Formalizes Section 2 (`\label{NL formalism}`, Part I, lines 92–166) of
+Formalizes Section 2 (Part I, lines 92–166) of
 `article_arxiv.tex` (`arXiv:2609.22066v1`):
 
-* `\label{eq:action}`, `\label{eq:generalLagrangian}`: `actionFunctional`, `relativeActionDiff`.
-* `\label{eq:firstvariation}`: `fderiv_fieldJetPair_apply`, `hasDerivAt_relativeActionDiff_fderiv`.
-* `\label{eq:variationSeparated}`, `\label{eq:ELreflected}`:
+* Eqs. (1)–(2): `actionFunctional`, `relativeActionDiff`.
+* Eq. (3): `fderiv_fieldJetPair_apply`, `hasDerivAt_relativeActionDiff_fderiv`.
+* Eqs. (8)–(10):
   `eulerLagrangeLocal`, `eulerLagrangeReflected`, `integral_fderiv_spaceTimeJetPair_eq_separated`.
-* `\label{eq:variationFinal}`: `integral_separated_eq_generalizedEulerLagrange`,
+* Eq. (12): `integral_separated_eq_generalizedEulerLagrange`,
   `hasDerivAt_relativeActionDiff`.
-* `\label{eq:GeneralizedEL1}`: `generalizedEulerLagrange`,
+* Eq. (13): `generalizedEulerLagrange`,
   `stationary_relativeActionDiff_iff_generalizedEulerLagrange`, `generalizedEulerLagrange_of_local`.
-* `\label{eq:GeneralizedEL2}`: `generalizedEulerLagrangeRefl`,
+* Eq. (14): `generalizedEulerLagrangeRefl`,
   `forall_generalizedEulerLagrange_eq_zero_iff_refl`.
 
 ## Formalization Notes
@@ -286,23 +286,22 @@ theorem forall_generalizedEulerLagrange_eq_zero_iff_refl {N n : ℕ}
 
 /-- Reduction to the classical local Euler–Lagrange equation when `L` is local. -/
 theorem generalizedEulerLagrange_of_local {N n : ℕ} {L : FieldJet N n × FieldJet N n → ℝ}
-    (hloc : ∀ p₁ p₂ : FieldJet N n, L (p₁, p₂) = L (p₁, 0))
+    (hloc : ∀ p₁ p₂ : FieldJet N n, L (p₁, p₂) = L (p₁, 0)) (hL : Differentiable ℝ L)
     (u : ℝ → ℝ → Fin N → ℝ) (x t : ℝ) (α : Fin N) :
     generalizedEulerLagrange L u x t α = eulerLagrangeLocal L u x t α := by
   have hvanish : ∀ (p : FieldJet N n × FieldJet N n) (w : FieldJet N n),
       fderiv ℝ L p (0, w) = 0 := by
-    intro p w; by_cases hd : DifferentiableAt ℝ L p
-    · have hg : HasFDerivAt (fun q : FieldJet N n ↦ (p.1, q))
-          (ContinuousLinearMap.inr ℝ (FieldJet N n) (FieldJet N n)) p.2 :=
-        (hasFDerivAt_const p.1 p.2).prodMk (hasFDerivAt_id p.2)
-      have hcomp : HasFDerivAt (L ∘ fun q : FieldJet N n ↦ (p.1, q))
-          ((fderiv ℝ L p).comp (ContinuousLinearMap.inr ℝ (FieldJet N n) (FieldJet N n))) p.2 :=
-        hd.hasFDerivAt.comp p.2 hg
-      have hconst : (L ∘ fun q : FieldJet N n ↦ (p.1, q)) = fun _ ↦ L (p.1, 0) :=
-        funext fun q ↦ hloc p.1 q
-      rw [hconst] at hcomp
-      exact DFunLike.congr_fun (hcomp.unique (hasFDerivAt_const (L (p.1, 0)) p.2)) w
-    · simp [fderiv_zero_of_not_differentiableAt hd]
+    intro p w
+    have hg : HasFDerivAt (fun q : FieldJet N n ↦ (p.1, q))
+        (ContinuousLinearMap.inr ℝ (FieldJet N n) (FieldJet N n)) p.2 :=
+      (hasFDerivAt_const p.1 p.2).prodMk (hasFDerivAt_id p.2)
+    have hcomp : HasFDerivAt (L ∘ fun q : FieldJet N n ↦ (p.1, q))
+        ((fderiv ℝ L p).comp (ContinuousLinearMap.inr ℝ (FieldJet N n) (FieldJet N n))) p.2 :=
+      (hL p).hasFDerivAt.comp p.2 hg
+    have hconst : (L ∘ fun q : FieldJet N n ↦ (p.1, q)) = fun _ ↦ L (p.1, 0) :=
+      funext fun q ↦ hloc p.1 q
+    rw [hconst] at hcomp
+    exact DFunLike.congr_fun (hcomp.unique (hasFDerivAt_const (L (p.1, 0)) p.2)) w
   have hrefl : eulerLagrangeReflected L u (-x) t α = 0 := by
     have hj : ∀ (k : Fin (n + 1)) (y : ℝ),
         partialJetRefl L (spaceTimeJetPair N n u y t) α k = 0 := fun k y ↦ hvanish _ _

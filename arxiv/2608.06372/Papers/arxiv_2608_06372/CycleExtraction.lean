@@ -61,25 +61,24 @@ by halving even exponents) under standard Lean axioms:
 
 ## Source correspondence
 
-Corresponds to Section 3 (`\label{sec:vertex-variables}`) of
-`p19_grmat_17d.tex` (`arXiv:2608.06372`):
-* Lemma `\label{lem:walk-expansion}` (`p19_grmat_17d.tex:797-828`):
+Corresponds to Section 3 of `p19_grmat_17d.tex` (`arXiv:2608.06372`):
+* Lemma 3.2 (lines 797–828):
   `trace_vertexVarMatrix_mul_pow_finRotate`, `trace_vertexVarMatrix_mul_pow`,
   `isHomogeneous_trace_vertexVarMatrix_mul_pow`, `walk_weight_eq_prod_of_forall_adj`,
   `walk_weight_ne_zero_iff_forall_adj`, `walk_term_ne_zero_iff_forall_adj`.
-* Spectral-moment specialization remark (`p19_grmat_17d.tex:830-842`):
+* Remark 3.3 (spectral-moment specialization, lines 830–842):
   `eval_one_trace_vertexVarMatrix_mul_pow`.
-* Theorem `\label{thm:sq-extraction}` (`p19_grmat_17d.tex:845-895`):
+* Theorem 3.4 (lines 845–895):
   `squarefreePart_trace_vertexVarMatrix_mul_pow`,
   `squarefreeExtract_trace_vertexVarMatrix_mul_pow`,
   `cycleWeightSum_eq_div_two_mul_squarefreeExtract`,
   `cycleWeightSum_eq_div_squarefreeExtract`,
   `cycleWeightSum_mvPolynomial_rat_eq_C_div_mul_squarefreeExtract`.
-* Diagram-level part of Corollary `\label{cor:cwrk-sq}` (`p19_grmat_17d.tex:897-917`):
+* Diagram-level part of Corollary 3.5 (lines 897–917):
   `two_mul_cbPoly_eq_squarefreeExtract_trace`, `two_mul_cwPoly_eq_squarefreeExtract_trace`,
   `map_rat_cbPoly_eq_C_div_mul_squarefreeExtract_trace`,
   `map_rat_cwPoly_eq_C_div_mul_squarefreeExtract_trace`.
-* Remark `\label{rem:k12}` (`p19_grmat_17d.tex:919-940`):
+* Remark 3.6 (lines 919–940):
   `trace_vertexVarMatrix_mul_one_eq_zero`, `squarefreeExtract_trace_vertexVarMatrix_mul_two`,
   `squarefreeExtract_trace_vertexVarMatrix_mul_two_weightedAdjMatrix`,
   `squarefreeExtract_trace_blackWeightedAdjMatrix_two`,

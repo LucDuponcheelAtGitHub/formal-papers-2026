@@ -33,8 +33,8 @@ Formalizes the explicit worked example from Section 3 of `arXiv:2606.28619v1`
 - Polynomial simplification of $7 (1 - t^2) P_2^{(1,1)}(t)^2$.
 - Closed-form evaluations of $[\partial_\mu P_\mu^{(2,2)}(x)]_{\mu = 1}$ and
   $[\partial_\mu P_\mu^{(1,1)}(x)]_{\mu = 2}$ on $(-1, 3)$.
-- Intermediate Wronskian representation `\label{wronskian1}` and polynomial antiderivative
-  `\label{wronskian2}` for $W_{\partial_\mu u, u}(x, 2)$ on $(-1, 1)$, together with the
+- Intermediate Wronskian representation (Equation (21)) and polynomial antiderivative
+  (Equation (22)) for $W_{\partial_\mu u, u}(x, 2)$ on $(-1, 1)$, together with the
   resulting definite integral identity on $(-1, 1)$.
 
 ## Main declarations
@@ -46,9 +46,9 @@ Formalizes the explicit worked example from Section 3 of `arXiv:2606.28619v1`
 - `Papers.arxiv_2606_28619.jacobiOrderDeriv_one_one_two`: closed-form formula for
   $[\partial_\mu P_\mu^{(1,1)}(x)]_{\mu = 2}$ on $(-1, 3)$.
 - `Papers.arxiv_2606_28619.example_wronskian_intermediate_eq`: intermediate representation
-  `\label{wronskian1}` of $W_{\partial_\mu u, u}(x, 2)$ in terms of order derivatives.
+  (Equation (21)) of $W_{\partial_\mu u, u}(x, 2)$ in terms of order derivatives.
 - `Papers.arxiv_2606_28619.example_wronskian_eq`: closed-form polynomial formula
-  `\label{wronskian2}` for $W_{\partial_\mu u, u}(x, 2)$ and its derivative verification on
+  (Equation (22)) for $W_{\partial_\mu u, u}(x, 2)$ and its derivative verification on
   $(-1, 1)$.
 - `Papers.arxiv_2606_28619.example_integral_eq`: definite integral evaluation for
   $a = b = 1, n = 2$ on $(-1, 1)$ via `jacobi_weight_integral_eq_wronskian`.
@@ -57,23 +57,23 @@ Formalizes the explicit worked example from Section 3 of `arXiv:2606.28619v1`
 
 - `jac_par.tex` (`arXiv:2606.28619v1`, Section 3, lines 322–346):
   - Integrand expansion (line 324): `example_integrand_eq`.
-  - Intermediate Wronskian `\label{wronskian1}` (lines 330–333):
+  - Intermediate Wronskian Equation (21) (lines 330–333):
     `example_wronskian_intermediate_eq`.
   - Special derivatives (lines 337–338): `jacobiOrderDeriv_two_two_one`,
     `jacobiOrderDeriv_one_one_two`.
-  - Final Wronskian `\label{wronskian2}` and derivative check (lines 343–346):
+  - Final Wronskian Equation (22) and derivative check (lines 343–346):
     `example_wronskian_eq`, `example_integral_eq`.
 
 ## Formalization Notes
 
 - In `jac_par.tex` (Section 3, line 324), the integrand on the left-hand side is printed with
   `(t^2 - 1)` instead of `(1 - t^2)`. `example_integrand_eq` uses `(1 - t^2)`, matching
-  `\label{inte}` (line 291) and the derivative of `\label{wronskian2}` (line 343).
+  Equation (17) (line 291) and the derivative of Equation (22) (line 343).
 - In `jac_par.tex` (Section 3, lines 330–333), the outer minus sign
   `-\Bigg[5 P_2^{(1,1)} \partial_\mu P^{(2,2)} + P_1^{(2,2)}[-P_2^{(1,1)} +`
   `5 \partial_\mu P^{(1,1)}]\Bigg]` negates the second bracket as well;
   `example_wronskian_intermediate_eq` applies the minus sign only to the first term
-  `-5 P_2^{(1,1)} \partial_\mu P^{(2,2)}`, matching `\label{wronskian2}`.
+  `-5 P_2^{(1,1)} \partial_\mu P^{(2,2)}`, matching Equation (22).
 -/
 
 public section
@@ -366,7 +366,7 @@ theorem jacobiOrderDeriv_one_one_two {x : ℝ} (hx : x ∈ Set.Ioo (-1 : ℝ) 3)
     norm_num [Nat.factorial]; field_simp [hx1, hz0]; ring
 
 /-- Explicit evaluation of `paramWronskian (fun t ν ↦ jacobiSchrodingerSol 1 1 ν t) x 2` and its
-spatial derivative on `(-1, 1)` (Section 3, line 343 `\label{wronskian2}`). -/
+spatial derivative on `(-1, 1)` (Section 3, line 343, Equation (22)). -/
 theorem example_wronskian_eq {x : ℝ} (hx : x ∈ Set.Ioo (-1 : ℝ) 1) :
     paramWronskian (fun t ν ↦ jacobiSchrodingerSol 1 1 ν t) x 2 =
       -(3 / 16) * (16 - 21 * x + 77 * x ^ 3 - 147 * x ^ 5 + 75 * x ^ 7) ∧
@@ -479,7 +479,7 @@ theorem example_wronskian_eq {x : ℝ} (hx : x ∈ Set.Ioo (-1 : ℝ) 1) :
     exact (((h1.fun_add h3).fun_sub h5).fun_add h7).const_mul (-(3 / 16))
   rw [hd.deriv]; ring
 
-/-- Intermediate Wronskian representation `\label{wronskian1}` (Section 3, lines 330–333) for
+/-- Intermediate Wronskian representation (Equation (21), Section 3, lines 330–333) for
 `a = b = 1, n = 2` on `(-1, 1)` (with the minus sign applied only to the first term). -/
 theorem example_wronskian_intermediate_eq {x : ℝ} (hx : x ∈ Set.Ioo (-1 : ℝ) 1) :
     paramWronskian (fun t ν ↦ jacobiSchrodingerSol 1 1 ν t) x 2 =

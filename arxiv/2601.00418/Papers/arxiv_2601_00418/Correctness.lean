@@ -34,14 +34,17 @@ non-degenerate joint-hypothesis witness.
 - `Papers.arxiv_2601_00418.correctness_data_checksums`:
   Theorem 1, Item 4 (`σ_{D,d} = 1` and `∑_d σ_{D,d} = D` in `𝔽_p`) under non-vanishing
   aggregate coordinates
-- `Papers.arxiv_2601_00418.theorem_correctness`:
+- `Papers.arxiv_2601_00418.theorem_correctness`,
+  `Papers.arxiv_2601_00418.theorem_correctness_add_sub`:
   bundled Theorem 1 (`thm:correctness`) under the sharp invertibility and non-vanishing conditions
+  (and unconditional key invertibility when all layers use `{+, -}`)
 - `Papers.arxiv_2601_00418.honest_protocol_succeeds`:
   sequential protocol execution with all honest clients succeeds with exact aggregate `∑_i O_i`
 - `Papers.arxiv_2601_00418.correctness_fails_zero_mul_key`,
+  `Papers.arxiv_2601_00418.correctness_fails_zero_div_key`,
   `Papers.arxiv_2601_00418.dataChecksum_fails_zero_aggregate`:
-  concrete counterexamples proving the necessity of `ConsensusKeysInvertible` and non-vanishing
-  aggregate coordinates over `𝔽_p`
+  concrete counterexamples proving the necessity of `ConsensusKeysInvertible` (for both `.mul`
+  and `.div`) and non-vanishing aggregate coordinates over `𝔽_p`
 - `Papers.arxiv_2601_00418.correctness_nonvacuity`:
   concrete non-degenerate witness exercising all four operation codes `{+, -, ×, ÷}`
 -/
@@ -215,42 +218,154 @@ theorem honest_protocol_succeeds {N p D : ℕ} [Fact p.Prime] {α : Type*} [Deci
 
 /-- Counterexample showing `ConsensusKeysInvertible` is necessary for Theorem 1, Items 1 and 3:
 in `𝔽_5` (`N = 1, D = 1`), choosing `θ_0 = ×` and `k_{c,0,0} = 0` (which belongs to `𝔽_5^1` as
-stated in `main.tex:159, 218`) satisfies `OverflowCondition`, yet `L^(1) ≠ ∑_i O_i`, and in fact
-multiplication by `0` admits no left inverse on `𝔽_5` at all. -/
+stated in `main.tex:159, 218`) satisfies `OverflowCondition`, yet `L^(1) ≠ ∑_i O_i` (Item 1 fails)
+and `σ'_{S,0} ≠ σ_{S,0}` (Item 3 fails), and in fact multiplication by `0` admits no left inverse
+on `𝔽_5` at all. -/
 theorem correctness_fails_zero_mul_key :
     let _ : Fact (Nat.Prime 5) := ⟨by decide⟩
     ∃ (keys : Fin 1 → ObfKey 5 1) (data : Fin 1 → Fin 1 → ZMod 5)
       (θ : Fin 1 → OpCode) (kc : Fin 1 → Fin 1 → ZMod 5),
+      θ 0 = .mul ∧
+      kc 0 0 = 0 ∧
       OverflowCondition data keys ∧
       (let obf := obfuscateAll keys data
        let L₀ := initialAggregate obf
-       decryptState (consensusLockedVec L₀ θ kc) θ kc (Fin.last 1) ≠ L₀) ∧
+       let LC := consensusLockedVec L₀ θ kc
+       decryptState LC θ kc (Fin.last 1) ≠ L₀ ∧
+       clientStepChecksum id LC θ kc 0 ≠ coordStepChecksums id L₀ θ kc 0) ∧
       (¬ ∃ g : ZMod 5 → ZMod 5, ∀ x : ZMod 5, g (applyOp .mul x 0) = x) := by
   let _ : Fact (Nat.Prime 5) := ⟨by decide⟩
   let keys : Fin 1 → ObfKey 5 1 := fun _ => ⟨1, fun _ => 0⟩
   let data : Fin 1 → Fin 1 → ZMod 5 := fun _ _ => 1
   let θ : Fin 1 → OpCode := fun _ => .mul
   let kc : Fin 1 → Fin 1 → ZMod 5 := fun _ _ => 0
-  refine ⟨keys, data, θ, kc, ?_, ?_, ?_⟩
+  refine ⟨keys, data, θ, kc, rfl, rfl, ?_, ?_, ?_⟩
   · rw [overflowCondition_iff]
     intro i j d d'
     fin_cases i; fin_cases j; fin_cases d; fin_cases d'
     decide
-  · intro obf L₀ hEq
-    have h0 := congrFun hEq 0
-    have hL0 : L₀ 0 = (1 : ZMod 5) := by
-      simp [L₀, obf, initialAggregate_apply, obfuscateAll_apply, obfuscate_apply, keys, data]
-    have hdec : decryptState (consensusLockedVec L₀ θ kc) θ kc (Fin.last 1) 0 = (0 : ZMod 5) := by
-      have hlast : (Fin.last 1 : Fin 2) = (0 : Fin 1).succ := rfl
-      rw [hlast, decryptState_succ, applyOpVec_apply]
-      simp [θ, kc]
-    rw [hdec, hL0] at h0
-    exact (by decide : (0 : ZMod 5) ≠ 1) h0
+  · intro obf L₀ LC
+    refine ⟨?_, ?_⟩
+    · intro hEq
+      have h0 := congrFun hEq 0
+      have hL0 : L₀ 0 = (1 : ZMod 5) := by
+        simp [L₀, obf, initialAggregate_apply, obfuscateAll_apply, obfuscate_apply, keys, data]
+      have hdec : decryptState LC θ kc (Fin.last 1) 0 = (0 : ZMod 5) := by
+        have hlast : (Fin.last 1 : Fin 2) = (0 : Fin 1).succ := rfl
+        rw [hlast, decryptState_succ, applyOpVec_apply]
+        simp [θ, kc]
+      rw [hdec, hL0] at h0
+      exact (by decide : (0 : ZMod 5) ≠ 1) h0
+    · intro hEq
+      have hL0 : L₀ 0 = (1 : ZMod 5) := by
+        simp [L₀, obf, initialAggregate_apply, obfuscateAll_apply, obfuscate_apply, keys, data]
+      have hcli : clientStepChecksum id LC θ kc 0 = (0 : ZMod 5) := by
+        rw [clientStepChecksum_eq, stepChecksum_eq, Fin.sum_univ_one, decryptState_succ,
+          applyOpVec_apply]
+        simp [id, θ, kc]
+      have hcoord : coordStepChecksums id L₀ θ kc 0 = (1 : ZMod 5) := by
+        rw [coordStepChecksums_apply, stepChecksum_eq, Fin.sum_univ_one]
+        have hlast : (0 : Fin 1).succ = Fin.last 1 := rfl
+        rw [hlast, encryptState_last]
+        exact hL0
+      rw [hcli, hcoord] at hEq
+      exact (by decide : (0 : ZMod 5) ≠ 1) hEq
   · rintro ⟨g, hg⟩
     have h0 := hg 0
     have h1 := hg 1
     simp only [applyOp_mul, zero_mul, one_mul] at h0 h1
     exact (by decide : (0 : ZMod 5) ≠ 1) (h0.symm.trans h1)
+
+/-- Counterexample showing `ConsensusKeysInvertible` is also necessary for `.div` layers (Theorem 1,
+Items 1 and 3): in `𝔽_5` (`N = 1, D = 1`), choosing `θ_0 = ÷` and `k_{c,0,0} = 0` satisfies
+`OverflowCondition`, yet `L^(1) ≠ ∑_i O_i` (Item 1 fails) and `σ'_{S,0} ≠ σ_{S,0}` (Item 3 fails).
+Over `𝔽_5`, `0` is not a unit (`0 ∉ 𝔽_5^×`, so division by `0` is undefined), and the
+complementary encryption map `applyInvOp .div _ 0` (multiplication by `0`) collapses `𝔽_5` to
+`{0}` and admits no left inverse. -/
+theorem correctness_fails_zero_div_key :
+    let _ : Fact (Nat.Prime 5) := ⟨by decide⟩
+    ∃ (keys : Fin 1 → ObfKey 5 1) (data : Fin 1 → Fin 1 → ZMod 5)
+      (θ : Fin 1 → OpCode) (kc : Fin 1 → Fin 1 → ZMod 5),
+      θ 0 = .div ∧
+      kc 0 0 = 0 ∧
+      OverflowCondition data keys ∧
+      (let obf := obfuscateAll keys data
+       let L₀ := initialAggregate obf
+       let LC := consensusLockedVec L₀ θ kc
+       decryptState LC θ kc (Fin.last 1) ≠ L₀ ∧
+       clientStepChecksum id LC θ kc 0 ≠ coordStepChecksums id L₀ θ kc 0) ∧
+      ¬ IsUnit (0 : ZMod 5) ∧
+      (¬ ∃ g : ZMod 5 → ZMod 5, ∀ x : ZMod 5, g (applyInvOp .div x 0) = x) := by
+  let _ : Fact (Nat.Prime 5) := ⟨by decide⟩
+  let keys : Fin 1 → ObfKey 5 1 := fun _ => ⟨1, fun _ => 0⟩
+  let data : Fin 1 → Fin 1 → ZMod 5 := fun _ _ => 1
+  let θ : Fin 1 → OpCode := fun _ => .div
+  let kc : Fin 1 → Fin 1 → ZMod 5 := fun _ _ => 0
+  refine ⟨keys, data, θ, kc, rfl, rfl, ?_, ?_, not_isUnit_zero, ?_⟩
+  · rw [overflowCondition_iff]
+    intro i j d d'
+    fin_cases i; fin_cases j; fin_cases d; fin_cases d'
+    decide
+  · intro obf L₀ LC
+    refine ⟨?_, ?_⟩
+    · intro hEq
+      have h0 := congrFun hEq 0
+      have hL0 : L₀ 0 = (1 : ZMod 5) := by
+        simp [L₀, obf, initialAggregate_apply, obfuscateAll_apply, obfuscate_apply, keys, data]
+      have hdec : decryptState LC θ kc (Fin.last 1) 0 = (0 : ZMod 5) := by
+        have hlast : (Fin.last 1 : Fin 2) = (0 : Fin 1).succ := rfl
+        rw [hlast, decryptState_succ, applyOpVec_apply]
+        simp [θ, kc]
+      rw [hdec, hL0] at h0
+      exact (by decide : (0 : ZMod 5) ≠ 1) h0
+    · intro hEq
+      have hL0 : L₀ 0 = (1 : ZMod 5) := by
+        simp [L₀, obf, initialAggregate_apply, obfuscateAll_apply, obfuscate_apply, keys, data]
+      have hcli : clientStepChecksum id LC θ kc 0 = (0 : ZMod 5) := by
+        rw [clientStepChecksum_eq, stepChecksum_eq, Fin.sum_univ_one, decryptState_succ,
+          applyOpVec_apply]
+        simp [id, θ, kc]
+      have hcoord : coordStepChecksums id L₀ θ kc 0 = (1 : ZMod 5) := by
+        rw [coordStepChecksums_apply, stepChecksum_eq, Fin.sum_univ_one]
+        have hlast : (0 : Fin 1).succ = Fin.last 1 := rfl
+        rw [hlast, encryptState_last]
+        exact hL0
+      rw [hcli, hcoord] at hEq
+      exact (by decide : (0 : ZMod 5) ≠ 1) hEq
+  · rintro ⟨g, hg⟩
+    have h0 := hg 0
+    have h1 := hg 1
+    simp only [applyInvOp_div, zero_mul, one_mul] at h0 h1
+    exact (by decide : (0 : ZMod 5) ≠ 1) (h0.symm.trans h1)
+
+/-- When all layers use `+` or `-`, `ConsensusKeysInvertible` holds unconditionally. -/
+theorem consensusKeysInvertible_of_add_sub {N p D : ℕ}
+    (θ : Fin N → OpCode) (kc : Fin N → Fin D → ZMod p)
+    (haddsub : ∀ i : Fin N, θ i = .add ∨ θ i = .sub) :
+    ConsensusKeysInvertible θ kc := by
+  rw [consensusKeysInvertible_iff]
+  intro i
+  rw [vecOpInvertible_iff]
+  intro d
+  rcases haddsub i with hi | hi <;> simp [hi]
+
+/-- Additive/subtractive specialization of Theorem 1: when `∀ i, θ i = .add ∨ θ i = .sub`, no key
+invertibility side condition is needed (only non-vanishing aggregate coordinates for `σ_D`). -/
+theorem theorem_correctness_add_sub {N p D : ℕ} [Fact p.Prime] {α : Type*}
+    (H : ZMod p → α) (keys : Fin N → ObfKey p D) (data : Fin N → Fin D → ZMod p)
+    (θ : Fin N → OpCode) (kc : Fin N → Fin D → ZMod p)
+    (haddsub : ∀ i : Fin N, θ i = .add ∨ θ i = .sub)
+    (hnz : ∀ d : Fin D, initialAggregate (obfuscateAll keys data) d ≠ 0) :
+    let obf := obfuscateAll keys data
+    let L₀ := initialAggregate obf
+    let LC := consensusLockedVec L₀ θ kc
+    let LN := decryptState LC θ kc (Fin.last N)
+    (LN = L₀) ∧
+      (∀ i : Fin N, deobfuscate (keys i) (obf i) = data i) ∧
+      (∀ j : Fin N, clientStepChecksum H LC θ kc j = coordStepChecksums H L₀ θ kc j) ∧
+      (∀ d : Fin D, dataChecksum obf LN d = 1) ∧
+      (∑ d : Fin D, dataChecksum obf LN d = (D : ZMod p)) :=
+  theorem_correctness H keys data θ kc (consensusKeysInvertible_of_add_sub θ kc haddsub) hnz
 
 /-- Counterexample showing non-vanishing aggregate coordinates (`∀ d, ∑_i O_{i,d} ≠ 0`) are
 necessary for Theorem 1, Item 4 (`main.tex:275, 351`): even in `𝔽_7` with nonzero payloads
@@ -315,6 +430,7 @@ theorem correctness_nonvacuity :
       (data : Fin 4 → Fin 2 → ZMod 11)
       (θ : Fin 4 → OpCode) (kc : Fin 4 → Fin 2 → ZMod 11),
       Function.Injective H ∧
+      Function.Surjective θ ∧
       OverflowCondition data keys ∧
       ConsensusKeysInvertible θ kc ∧
       (∀ d : Fin 2, initialAggregate (obfuscateAll keys data) d ≠ 0) ∧
@@ -350,6 +466,13 @@ theorem correctness_nonvacuity :
       have hb : b.val < 2 ^ 8 := lt_trans b.val_lt (by decide)
       rwa [Nat.mod_eq_of_lt ha, Nat.mod_eq_of_lt hb] at this
     exact ZMod.val_injective 11 hval
+  have hsurj : Function.Surjective θ := by
+    intro op
+    cases op with
+    | add => exact ⟨0, rfl⟩
+    | sub => exact ⟨1, rfl⟩
+    | mul => exact ⟨2, rfl⟩
+    | div => exact ⟨3, rfl⟩
   have hov : OverflowCondition data keys := by
     rw [overflowCondition_iff]
     intro i j d d'
@@ -372,7 +495,7 @@ theorem correctness_nonvacuity :
       simp only [obfuscateAll_apply, obfuscate_apply, keys, data, u2, u3, u5, u7,
         Matrix.cons_val_zero, Matrix.cons_val_one, Matrix.cons_val_two, Matrix.cons_val]
       decide
-  refine ⟨H, keys, data, θ, kc, hH, hov, hinv, hnz, ?_⟩
+  refine ⟨H, keys, data, θ, kc, hH, hsurj, hov, hinv, hnz, ?_⟩
   have hthm := theorem_correctness H keys data θ kc hinv hnz
   have hval := correctness_data_checksums_val keys data θ kc hinv hnz (by decide)
   have hrun := honest_protocol_succeeds H (initialAggregate (obfuscateAll keys data))

@@ -3,8 +3,8 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Jason P. Smith, Celia Hacker, Jānis
    Lazovskis, Florian Unger, Keith M. Smith, Daniela Egas Santander, "Higher-order rich clubs
-   and configuration models on general directed hypergraphs", arXiv:2609.01624 (v1),
-   https://arxiv.org/abs/2609.01624v1. Original paper copyright (c) 2026 the author(s), licensed
+   and configuration models on general directed hypergraphs", arXiv:2609.01624 (v2),
+   https://arxiv.org/abs/2609.01624v2. Original paper copyright (c) 2026 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
    statements and proofs translated and formalized in Lean 4; no endorsement by the original
@@ -71,7 +71,7 @@ Lean axioms:
 
 ## Source correspondence
 
-Source: `arXiv:2609.01624v1`, Appendix A (`stats_V2.tex`).
+Source: `arXiv:2609.01624v2`, Appendix A (`stats_V2.tex`).
 
 - One-sample empirical fraction (`stats_V2.tex:4-15`): `oneSamplePValue`,
   `oneSamplePValue_eq_sum_ite`, `oneSamplePValue_mem_Icc`, `oneSamplePValue_eq_zero_iff`,

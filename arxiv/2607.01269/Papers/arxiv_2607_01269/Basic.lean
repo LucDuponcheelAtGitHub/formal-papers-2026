@@ -46,8 +46,8 @@ umbral $M$-polynomial evaluation, and the formal $M$-exponential power series $e
 - `Bernoulli_Mersenne.tex`, Section 1 (lines 76–103):
   - Two-term recurrence $M_{n+2} = 3 M_{n+1} - 2 M_n$: `mersenne_two_step`
   - Mersenne factorial $M_n!$: `mersenneFactorial`, `mersenneFactorial_pos`
-  - Mersenne binomial coefficients $\binom{n}{k}_M$, Eq. `(3)` (`\label{eq: MB}`), and
-    Eq. `(4)` (`\label{eq: MF1}`): `mersenneBinom`, `mersenneBinom_sub_self`,
+  - Mersenne binomial coefficients $\binom{n}{k}_M$, Eq. `(3)` (line 89), and
+    Eq. `(4)` (line 93): `mersenneBinom`, `mersenneBinom_sub_self`,
     `mersenneBinom_succ_succ`, `mersenneBinom_three_term`
   - $M$-binomial power $(x +_M y)^n$: `mBinomPow`, `mBinomPow_comm`, `evalMBinom`
   - $M$-exponential Eq. `(5)` (`e^{xt}_M`) and product law: `mersenneExp`,
@@ -60,7 +60,7 @@ typographical omission of `!` on the left-hand side; the intended recurrence $M_
 is formalized as `mersenneFactorial_succ`).
 -/
 
-@[expose] public section
+public section
 
 open Finset
 open scoped PowerSeries
@@ -98,16 +98,18 @@ def mersenneFactorial (n : ℕ) : ℕ :=
   QAnalogue.qFactorial (2 : ℕ) n
 
 /-- Definitional unfolding of `mersenneFactorial`. -/
-theorem mersenneFactorial_def (n : ℕ) : mersenneFactorial n = QAnalogue.qFactorial (2 : ℕ) n :=
+theorem mersenneFactorial_def (n : ℕ) : mersenneFactorial n = QAnalogue.qFactorial (2 : ℕ) n := by
+  unfold mersenneFactorial
   rfl
 
 @[simp, grind =]
-theorem mersenneFactorial_zero : mersenneFactorial 0 = 1 :=
+theorem mersenneFactorial_zero : mersenneFactorial 0 = 1 := by
+  unfold mersenneFactorial
   rfl
 
 @[simp, grind =]
-theorem mersenneFactorial_one : mersenneFactorial 1 = 1 :=
-  QAnalogue.qFactorial_one_right (2 : ℕ)
+theorem mersenneFactorial_one : mersenneFactorial 1 = 1 := by
+  rw [mersenneFactorial_def, QAnalogue.qFactorial_one_right (2 : ℕ)]
 
 /-- Step recurrence $M_{n+1}! = M_n! \cdot M_{n+1}$. -/
 @[grind =]
@@ -119,7 +121,7 @@ theorem mersenneFactorial_succ (n : ℕ) :
 /-- Every Mersenne factorial $M_n!$ is strictly positive. -/
 theorem mersenneFactorial_pos (n : ℕ) : 0 < mersenneFactorial n := by
   induction n with
-  | zero => exact Nat.zero_lt_one
+  | zero => simp
   | succ n ih =>
     rw [mersenneFactorial_succ]
     exact Nat.mul_pos ih (mersenne_pos.mpr (Nat.succ_pos n))
@@ -141,7 +143,8 @@ def mersenneBinom (n k : ℕ) : ℕ :=
   QAnalogue.qBinom (2 : ℕ) n k
 
 /-- Definitional unfolding of `mersenneBinom`. -/
-theorem mersenneBinom_def (n k : ℕ) : mersenneBinom n k = QAnalogue.qBinom (2 : ℕ) n k :=
+theorem mersenneBinom_def (n k : ℕ) : mersenneBinom n k = QAnalogue.qBinom (2 : ℕ) n k := by
+  unfold mersenneBinom
   rfl
 
 @[simp, grind =]
@@ -186,7 +189,7 @@ theorem natCast_mersenneBinom_eq_div {R : Type*} [Field R] [CharZero R] {n k : �
   rw [eq_div_iff (mul_ne_zero hk hnk)]
   exact_mod_cast mersenneBinom_mul_factorial h
 
-/-- $M$-Pascal recurrence (Eq. (3), `\label{eq: MB}`):
+/-- $M$-Pascal recurrence (Eq. `(3)`, line 89):
 $\binom{n+1}{k+1}_M = 2^{k+1} \binom{n}{k+1}_M + \binom{n}{k}_M$. -/
 theorem mersenneBinom_succ_succ (n k : ℕ) :
     mersenneBinom (n + 1) (k + 1) =
@@ -200,7 +203,7 @@ theorem mersenneBinom_succ_succ' (n k : ℕ) :
       mersenneBinom n (k + 1) + 2 ^ (n - k) * mersenneBinom n k :=
   QAnalogue.qBinom_succ_succ' (2 : ℕ) n k
 
-/-- Three-term $M$-binomial identity (Eq. (4), `\label{eq: MF1}` in 0-indexed form):
+/-- Three-term $M$-binomial identity (Eq. `(4)`, line 93, in 0-indexed form):
 for $j \le k \le i$, $\binom{i}{k}_M \binom{k}{j}_M = \binom{i}{j}_M \binom{i - j}{k - j}_M$. -/
 theorem mersenneBinom_three_term {i j k : ℕ} (hjk : j ≤ k) (hki : k ≤ i) :
     mersenneBinom i k * mersenneBinom k j = mersenneBinom i j * mersenneBinom (i - j) (k - j) := by
@@ -250,7 +253,8 @@ def mBinomPow (n : ℕ) (x y : R) : R :=
 
 /-- Definitional unfolding of `mBinomPow`. -/
 theorem mBinomPow_def (n : ℕ) (x y : R) :
-    mBinomPow n x y = ∑ k ∈ range (n + 1), (mersenneBinom n k : R) * x ^ k * y ^ (n - k) :=
+    mBinomPow n x y = ∑ k ∈ range (n + 1), (mersenneBinom n k : R) * x ^ k * y ^ (n - k) := by
+  unfold mBinomPow
   rfl
 
 @[simp, grind =]
@@ -286,7 +290,8 @@ noncomputable def evalMBinom (P : Polynomial R) (x y : R) : R :=
 
 /-- Definitional unfolding of `evalMBinom`. -/
 theorem evalMBinom_def (P : Polynomial R) (x y : R) :
-    evalMBinom P x y = P.sum fun i c ↦ c * mBinomPow i x y :=
+    evalMBinom P x y = P.sum fun i c ↦ c * mBinomPow i x y := by
+  unfold evalMBinom
   rfl
 
 @[simp, grind =]
@@ -350,13 +355,16 @@ def mersenneExp (x : R) : R⟦X⟧ :=
 
 /-- Definitional unfolding of `mersenneExp`. -/
 theorem mersenneExp_def (x : R) :
-    mersenneExp x = PowerSeries.mk fun n ↦ x ^ n * algebraMap ℚ R (1 / (mersenneFactorial n : ℚ)) :=
+    mersenneExp x =
+      PowerSeries.mk fun n ↦ x ^ n * algebraMap ℚ R (1 / (mersenneFactorial n : ℚ)) := by
+  unfold mersenneExp
   rfl
 
 @[simp, grind =]
 theorem coeff_mersenneExp (x : R) (n : ℕ) :
-    PowerSeries.coeff n (mersenneExp x) = x ^ n * algebraMap ℚ R (1 / (mersenneFactorial n : ℚ)) :=
-  PowerSeries.coeff_mk _ _
+    PowerSeries.coeff n (mersenneExp x) =
+      x ^ n * algebraMap ℚ R (1 / (mersenneFactorial n : ℚ)) := by
+  rw [mersenneExp_def, PowerSeries.coeff_mk]
 
 @[simp, grind =]
 theorem constantCoeff_mersenneExp (x : R) :

@@ -2,8 +2,8 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Grzegorz Jagiella,
-   "On canonicity of almost linear minimal orders", arXiv:2609.36313 (v1),
-   https://arxiv.org/abs/2609.36313v1. Original paper copyright (c) 2026 the author(s),
+   "On canonicity of almost linear minimal orders", arXiv:2609.36313 (v2),
+   https://arxiv.org/abs/2609.36313v2. Original paper copyright (c) 2026 the author(s),
    licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided
    without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
    Modifications: mathematical statements and proofs translated and formalized in Lean 4;
@@ -18,7 +18,7 @@ public import PaperLib.ModelTheory.Stability.DefinableClosure
 # Dimension-1 Interpretations and Interpreting Linear Orders
 
 This module formalizes Sections 1.1 and 1.3 of Grzegorz Jagiella, *On canonicity of almost linear
-minimal orders* (`arXiv:2609.36313v1`), under standard Lean axioms, covering dimension-1
+minimal orders* (`arXiv:2609.36313v2`), under standard Lean axioms, covering dimension-1
 interpretations over all of `M`, formula pullbacks, minimality preservation, quotient linear
 orders modulo incomparability, order interpretability predicates, and chain/antichain
 characterizations.

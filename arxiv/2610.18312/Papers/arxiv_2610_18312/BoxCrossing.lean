@@ -81,23 +81,22 @@ even space-time lattice $\widetilde{\mathbb{Z}}^2_+$:
 ## Source correspondence
 
 Corresponds to `main.tex` (`arXiv:2610.18312`):
-- `\label{sec:geometry}` (lines 551–598): `mem_vertCrossEvent_of_isOpenPathInOn`,
+- Section 4 (lines 551–598): `mem_vertCrossEvent_of_isOpenPathInOn`,
   `vertCrossEvent_mono_of_same_heights`, `isUpperSet_doubleTransportEvent`,
   `measurableSet_doubleTransportEvent`, `quenchedMeasure_real_doubleTransportEvent_horizShift`,
   `isUpperSet_ladderEvent`, `measurableSet_ladderEvent`, `isUpperSet_renormVertexOpen`,
   `measurableSet_renormVertexOpen`, `isUpperSet_renormEdgeOpen`, `measurableSet_renormEdgeOpen`.
-- `\label{sec:boxes}`, `\label{lem:tail}`, `\label{eq:tailk}` (lines 634–697):
+- Section 5, Lemma 5.2, Equation (8) (lines 634–697):
   `exists_maxReachInt_upper_tail_exp`, `exists_crit_maxReachInt_upper_tail_exp`.
-- `\label{prop:boxsuper}` (lines 612–630, 699–742) and transport box specialization (lines
+- Proposition 5.1 (lines 612–630, 699–742) and transport box specialization (lines
   1757–1764): `exists_tilted_box_vertCrossEvent_gt_uniform`,
   `exists_tilted_box_vertCrossEvent_gt_origin`,
   `exists_crit_tilted_box_vertCrossEvent_gt_uniform`, `exists_doubleTransportEvent_gt`.
-- `\label{sec:badtimes}`, `\label{thm:DuminilCopinTassionTeixeira2018}`,
-  `\label{cor:DuminilCopinTassionTeixeira2018quenched}` (lines 745–805):
+- Section 6, Theorem 6.1, Corollary 6.3 (lines 745–805):
   `exists_crit_box_crossing`, `exists_crit_box_crossing_origin`,
   `bernoulliHomMeasure_crit_real_le_quenchedMeasure_real`, `exists_quenched_box_crossing_ge`,
   `exists_quenched_box_crossing_ge_origin`.
-- `\label{lem:laddercost}`, `\label{eq:ladcost}` (lines 1631–1680):
+- Lemma 7.9, Equation (27) (lines 1631–1680):
   `quenchedMeasure_real_ladderEvent_ge`, `quenchedMeasure_real_ladderEvent_odd_ge`,
   `quenchedMeasure_real_renormVertexOpen_ge`, `exists_quenched_ladderEvent_ge`.
 
@@ -106,7 +105,7 @@ Corresponds to `main.tex` (`arXiv:2610.18312`):
 None.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2610_18312
 

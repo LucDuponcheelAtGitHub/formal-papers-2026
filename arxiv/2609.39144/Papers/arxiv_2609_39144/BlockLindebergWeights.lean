@@ -2,8 +2,8 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Junghoon Seo, "Sharp Stationary Gaussian
-   Approximation for Constant-Stepsize SGD", arXiv:2609.39144 (v1),
-   https://arxiv.org/abs/2609.39144v1. Original paper copyright (c) 2026 the author(s), licensed
+   Approximation for Constant-Stepsize SGD", arXiv:2609.39144 (v2),
+   https://arxiv.org/abs/2609.39144v2. Original paper copyright (c) 2026 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
    statements and proofs translated and formalized in Lean 4; no endorsement by the original
@@ -34,7 +34,7 @@ import TauCeti.Probability.Moments.Covariance
 
 Helper definitions and Gaussian-coordinate moment identities for Section 4 Step 3 and
 Appendices D.4--D.5 (`main.tex` L948--1056) of Junghoon Seo, *Sharp Stationary Gaussian
-Approximation for Constant-Stepsize SGD* (`arXiv:2609.39144v1`):
+Approximation for Constant-Stepsize SGD* (`arXiv:2609.39144v2`):
 
 - `lindebergHessWeight`, `isSymm_lindebergHessWeight`, `measurable_lindebergHessWeight`,
   `opNorm_lindebergHessWeight_le`, and `opNorm_lindebergHessWeight_sub_le`.

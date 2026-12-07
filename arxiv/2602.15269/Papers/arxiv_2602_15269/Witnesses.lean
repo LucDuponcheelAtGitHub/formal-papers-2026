@@ -37,7 +37,7 @@ approach* (`arXiv:2602.15269v1`), proved under standard Lean axioms.
   improvements `0 < Imp(Midlevel) < Imp(Full)`.
 - **Strict Value of Stochastic Solution (Section 5.4 and Section 6)**:
   `exists_strict_positive_orVSS` constructing a non-degenerate 2-specialty, 2-unit hospital
-  instance with a unique optimal Expected Value Problem solution `dEVP` (`totalScenarioCost dEVP
+  instance with an optimal Expected Value Problem solution `dEVP` (`totalScenarioCost dEVP
   (meanScenario μ ξRV) = evpOptimalVal`) achieving strictly positive `orVSS` and `orVSSPercent`.
 
 ## Source correspondence

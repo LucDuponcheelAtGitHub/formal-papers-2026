@@ -19,25 +19,25 @@ import Mathlib.Tactic.Ring
 /-!
 # Numerical Examples and Constructive Non-Vacuity Witnesses (Section 6)
 
-This module formalizes the two benchmark control polygons of Section 6 (`\label{sec:numerics}`)
+This module formalizes the two benchmark control polygons of Section 6
 of Ugail and Carriazo (`arXiv:2607.05446v1`) at $\omega = 1/16$, together with a constructive
 intended-domain witness demonstrating joint consistency of `SmallnessHyp`,
 `HasLocalNonCancellation`, and `¬ ContDiff ℝ 1 Z`:
 
-* `Papers.«arxiv-2607.05446».lShapedPolygon`, `lShaped_euclidean_z_zero`, `lShaped_level1_z3`:
-  Example 1 (`\label{fig:corner}`), the L-shaped control polygon
+* `Papers.arxiv_2607_05446.lShapedPolygon`, `lShaped_euclidean_z_zero`, `lShaped_level1_z3`:
+  Example 1 (Figure 1), the L-shaped control polygon
   `{(0,0,0), (1,0,0), (1,1,0), (2,1,0), (2,2,0)}` (with one-sided endpoint clamping), showing
   that the Euclidean four-point scheme keeps $z^k_i \equiv 0$ identically whereas the Heisenberg
   scheme lifts the central coordinate to $z^1_3 = 1/4 \neq 0$ at refinement level $k = 1$.
-* `Papers.«arxiv-2607.05446».orderPolygonA`, `orderPolygonB`, `order_sensitivity_level1`:
-  Example 2 (`\label{fig:order}`), comparing traversal orders $\mathcal{A}$ and $\mathcal{B}$,
+* `Papers.arxiv_2607_05446.orderPolygonA`, `orderPolygonB`, `order_sensitivity_level1`:
+  Example 2 (Figure 2), comparing traversal orders $\mathcal{A}$ and $\mathcal{B}$,
   yielding $z_{\mathcal{A},3}^1 = 1/5 > 0$ vs. $z_{\mathcal{B},3}^1 = -5/16 < 0$.
-* `Papers.«arxiv-2607.05446».witnessPolygon_nonC1_witness`: constructive intended-domain
+* `Papers.arxiv_2607_05446.witnessPolygon_nonC1_witness`: constructive intended-domain
   witness satisfying `SmallnessHyp`, `HasLocalNonCancellation` at $t_0 = 1/7$, and
   `¬ ContDiff ℝ 1 Z`.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2607_05446
 
@@ -45,7 +45,7 @@ open Filter Topology
 
 noncomputable section
 
-/-! ### Section 6.1: Example 1 — Central-coordinate lifting (`\label{fig:corner}`) -/
+/-! ### Section 6.1: Example 1 — Central-coordinate lifting (Figure 1) -/
 
 /-- Clamped bi-infinite extension of the L-shaped control polygon of Section 6.1:
 `(0,0,0), (1,0,0), (1,1,0), (2,1,0), (2,2,0)`. -/
@@ -86,7 +86,7 @@ theorem lShaped_level1_z3 :
     norm_num
   exact ⟨h1, by rw [h1]; norm_num⟩
 
-/-! ### Section 6.2: Example 2 — Traversal-order sensitivity (`\label{fig:order}`) -/
+/-! ### Section 6.2: Example 2 — Traversal-order sensitivity (Figure 2) -/
 
 /-- Clamped bi-infinite extension of traversal order $\mathcal{A}$ in Section 6.2:
 `(0,0,0), (1,0,0), (1.5,0.8,0), (2.5,0.8,0), (3,1.6,0)`. -/
@@ -166,13 +166,13 @@ theorem witnessPolygon_smallnessHyp {η : ℝ} (hη0 : 0 < η) (hη1 : η ≤ 1 
     nlinarith
   · rw [horizDiffBound_def]
     refine ciSup_le fun i ↦ ?_
-    dsimp [witnessPolygon, fwdDiff_apply]
+    simp only [witnessPolygon, fwdDiff_apply]
     simp only [sub_self, abs_zero, zero_add, ← mul_sub, abs_mul, abs_of_pos hη0]
     have hd := abs_witnessClamp_diff_le i
     nlinarith
   · rw [horizSecondDiffBound_def]
     refine ciSup_le fun i ↦ ?_
-    dsimp [witnessPolygon, sndDiff_apply]
+    simp only [witnessPolygon, sndDiff_apply]
     have hx : (1 : ℝ) - 2 * 1 + 1 = 0 := by ring
     rw [hx, abs_zero, zero_add]
     have hy : η * (witnessClamp (i - 1 + 2) : ℝ) - 2 * (η * (witnessClamp (i - 1 + 1) : ℝ)) +
@@ -223,7 +223,7 @@ private lemma strictCone_neighbors {k : ℕ} {i : ℤ} (h : strictCone k i) :
 private lemma witnessPolygon_x_all (η : ℝ) (k : ℕ) (i : ℤ) :
     (heisIter (1 / 16) k (witnessPolygon η) i).x = 1 := by
   induction k generalizing i with
-  | zero => rfl
+  | zero => simp [heisIter_zero, witnessPolygon]
   | succ k ih =>
     rw [heisIter_succ]
     rcases Int.even_or_odd' i with ⟨r, rfl | rfl⟩
@@ -306,7 +306,7 @@ private lemma witnessGridZ_two_mul_add_one (c : ℝ) (k : ℕ) (r : ℤ) :
 private lemma witnessPolygon_z_cone (η : ℝ) (k : ℕ) {i : ℤ} (hc : witnessCone k i) :
     (heisIter (1 / 16) k (witnessPolygon η) i).z = witnessGridZ ((1 / 4) * η) k i := by
   induction k generalizing i with
-  | zero => rfl
+  | zero => simp [heisIter_zero, witnessPolygon, witnessGridZ]
   | succ k ih =>
     rw [heisIter_succ]
     rcases Int.even_or_odd' i with ⟨r, rfl | rfl⟩
@@ -614,6 +614,12 @@ theorem witnessPolygon_nonC1_witness :
         ContDiff ℝ 1 X ∧
         ContDiff ℝ 1 Y ∧
         Real.IsZygmund Z ∧
+        TendstoUniformly (fun k ↦ dyadicInterp k (fun j ↦ (heisIter (1 / 16) k P₀ j).x)) X
+          atTop ∧
+        TendstoUniformly (fun k ↦ dyadicInterp k (fun j ↦ (heisIter (1 / 16) k P₀ j).y)) Y
+          atTop ∧
+        TendstoUniformly (fun k ↦ dyadicInterp k (fun j ↦ (heisIter (1 / 16) k P₀ j).z)) Z
+          atTop ∧
         HasLocalNonCancellation P₀ X Y (1 / 7) ∧
         ¬ ContDiff ℝ 1 Z := by
   dsimp only
@@ -621,7 +627,8 @@ theorem witnessPolygon_nonC1_witness :
   have hsmall : SmallnessHyp P₀ 2 (1 / 100) :=
     witnessPolygon_smallnessHyp (by norm_num) (by norm_num)
   refine ⟨hsmall, ?_⟩
-  obtain ⟨X, Y, hXc1, hYc1, hF_unif, _, _, _⟩ := scaled_correction_tendsto_uniformly hsmall
+  obtain ⟨X, Y, hXc1, hYc1, hX_unif, hY_unif, _, _, hF_unif, _, _, _, _⟩ :=
+    scaled_correction_tendsto_uniformly (1 / 16) (by norm_num) hsmall
   obtain ⟨Z, _, _, _, _, _, _, _, _, _, hZ_unif, _, _, _, hZ_zyg, _, _⟩ :=
     central_zygmund_upper_bound hsmall
   have hcone_all : ∀ k : ℕ, strictCone k (dyadicAddress (1 / 7) k) := by
@@ -663,8 +670,8 @@ theorem witnessPolygon_nonC1_witness :
           fun t ↦ (1 / 4 : ℝ) * (X t * deriv Y t - Y t * deriv X t) := by
         ext t; rw [forcingLimitFn_def]
       rw [hf_eq]
-      have hdX : Continuous (deriv X) := hXc1.continuous_deriv_one
-      have hdY : Continuous (deriv Y) := hYc1.continuous_deriv_one
+      have hdX : Continuous (deriv X) := by rw [contDiff_one_iff_deriv] at hXc1; exact hXc1.2
+      have hdY : Continuous (deriv Y) := by rw [contDiff_one_iff_deriv] at hYc1; exact hYc1.2
       fun_prop
     have hf_tend := (hf_cont.continuousAt.tendsto).comp ht0
     rw [Metric.tendsto_atTop]
@@ -967,7 +974,7 @@ theorem witnessPolygon_nonC1_witness :
     exact le_trans hsum_ge (le_abs_self _)
   have hnotC1 : ¬ ContDiff ℝ 1 Z :=
     (central_limit_not_contDiff_one hsmall hZ_unif hnc).1
-  exact ⟨X, Y, Z, hXc1, hYc1, hZ_zyg, hnc, hnotC1⟩
+  exact ⟨X, Y, Z, hXc1, hYc1, hZ_zyg, hX_unif, hY_unif, hZ_unif, hnc, hnotC1⟩
 
 end
 

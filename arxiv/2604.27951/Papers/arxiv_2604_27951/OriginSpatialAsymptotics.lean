@@ -21,10 +21,10 @@ import Mathlib.Analysis.SpecialFunctions.Integrals.Basic
 import Mathlib.Analysis.SpecialFunctions.Pow.Deriv
 
 /-!
-# Spatial Origin Asymptotics of the Stationary Density (`Theorem thm:asymp`)
+# Spatial Origin Asymptotics of the Stationary Density (Theorem 4.1)
 
-This module completes Section 4.1 and Remark 2.1 of Jules Flin, *Stationary Distribution
-of Brownian Motion in the Half-Plane with Two-sided Reflections* (`arXiv:2604.27951`):
+This module completes Section 4.1 and Remark 2.2 of Jules Flin, *Stationary Distribution
+of Brownian Motion in the Half-Plane with Two-sided Reflections* (`arXiv:2604.27951v2`):
 
 1. **Homogeneous oblique-Laplace asymptote (`leadingOriginAsymptote`,
    `satisfiesLeadingObliqueLaplaceSystem_leadingOriginAsymptote`)**: connects
@@ -39,7 +39,7 @@ of Brownian Motion in the Half-Plane with Two-sided Reflections* (`arXiv:2604.27
    Theorem 4.1 on `symmetricDensity` with explicit constant $C_0 = \sqrt{2 / \pi} > 0$.
 -/
 
-@[expose] public section
+public section
 
 noncomputable section
 
@@ -56,6 +56,10 @@ $(r\cos\theta, r\sin\theta)$ to $C_0 \sin(\delta_+ - \alpha\theta)\, r^{-\alpha}
 def leadingOriginAsymptote (rPos rNeg C₀ : ℝ) (p : ℝ × ℝ) : ℝ :=
   C₀ * PDE.obliqueCornerMode (deltaPos rPos) (vwAlpha rPos rNeg) p
 
+lemma leadingOriginAsymptote_def (rPos rNeg C₀ : ℝ) (p : ℝ × ℝ) :
+    leadingOriginAsymptote rPos rNeg C₀ p =
+      C₀ * PDE.obliqueCornerMode (deltaPos rPos) (vwAlpha rPos rNeg) p := by rfl
+
 /-- `leadingOriginAsymptote rPos rNeg C₀` solves `SatisfiesLeadingObliqueLaplaceSystem`,
 evaluates in polar coordinates to
 $C_0 \sin(\delta_+ - \alpha\theta) r^{-\alpha}$, positive away from $(0, 0)$ for $C_0 > 0$. -/
@@ -70,15 +74,24 @@ theorem satisfiesLeadingObliqueLaplaceSystem_leadingOriginAsymptote {rPos rNeg :
   have hα_eq : vwAlpha rPos rNeg = PDE.obliqueCornerExponent rPos rNeg := by
     rw [vwAlpha_def]; rfl
   have hδ_eq : deltaPos rPos = PDE.obliqueCornerAnglePos rPos := rfl
-  obtain ⟨_, hpos, _, _, ⟨hpde, hbc_pos, hbc_neg⟩, _⟩ :=
+  obtain ⟨_, hpos, hcd, _, ⟨hpde, _, _⟩, _⟩ :=
     PDE.obliqueCornerMode_polar_and_bvp hlt zero_lt_one
   set u := PDE.obliqueCornerMode (PDE.obliqueCornerAnglePos rPos)
     (PDE.obliqueCornerExponent rPos rNeg)
   have hlead_eq : leadingOriginAsymptote rPos rNeg C₀ = fun p ↦ C₀ * u p := by
     ext p; simp [leadingOriginAsymptote, hα_eq, hδ_eq, u]
+  have hcd_uhp : ContDiffOn ℝ 2 u (upperHalfPlane2D \ {(0, 0)}) := hcd
+  have hdiff_inward : ∀ x : ℝ, x ≠ 0 →
+      DifferentiableWithinAt ℝ (fun r : ℝ ↦ u (x, r)) (Ici 0) 0 := by
+    intro x hx
+    have hline : DifferentiableOn ℝ (fun r : ℝ ↦ u (x, r)) (Ici 0) :=
+      (hcd_uhp.differentiableOn (by norm_num)).comp
+        ((differentiableOn_const x).prodMk differentiableOn_id)
+        (fun r (hr : 0 ≤ r) ↦ ⟨hr, fun h ↦ hx (congrArg Prod.fst h)⟩)
+    exact hline 0 le_rfl
   refine ⟨?_, ?_, ?_⟩
   · rw [hlead_eq]
-    refine ⟨fun x y hy ↦ ?_, fun x hx ↦ ?_, fun x hx ↦ ?_⟩
+    refine ⟨contDiffOn_const.mul hcd_uhp, fun x y hy ↦ ?_, fun x hx ↦ ?_, fun x hx ↦ ?_⟩
     · have h1 : (fun s : ℝ ↦ deriv (fun r : ℝ ↦ C₀ * u (r, y)) s) =
           fun s : ℝ ↦ C₀ * deriv (fun r : ℝ ↦ u (r, y)) s :=
         funext fun _ ↦ deriv_const_mul_field C₀
@@ -87,10 +100,28 @@ theorem satisfiesLeadingObliqueLaplaceSystem_leadingOriginAsymptote {rPos rNeg :
         funext fun _ ↦ deriv_const_mul_field C₀
       rw [h1, h2, deriv_const_mul_field C₀, deriv_const_mul_field C₀]
       linear_combination 2 * C₀ * hpde x y hy
-    · rw [deriv_const_mul_field C₀, deriv_const_mul_field C₀]
-      linear_combination C₀ * hbc_pos x hx
-    · rw [deriv_const_mul_field C₀, deriv_const_mul_field C₀]
-      linear_combination C₀ * hbc_neg x hx
+    · obtain ⟨_, _, _, _, _, _, hbc_pos_tr, _, _⟩ :=
+        PDE.obliqueCornerMode_halfPlane_truncation_bvp hlt (show (0 : ℝ) < x + 1 by linarith)
+      have hbc := hbc_pos_tr x ⟨hx, by linarith⟩
+      have hcongr_v : derivWithin (fun r : ℝ ↦ if 0 ≤ r then u (x, r) else 0) (Ici 0) 0 =
+          derivWithin (fun r : ℝ ↦ u (x, r)) (Ici 0) 0 :=
+        derivWithin_congr (fun r (hr : 0 ≤ r) ↦ ite_eq_left hr) (ite_eq_left le_rfl)
+      have hcongr_u : (fun r : ℝ ↦ if (0 : ℝ) ≤ 0 then u (r, 0) else 0) =
+          fun r : ℝ ↦ u (r, 0) := funext fun _ ↦ ite_eq_left le_rfl
+      rw [hcongr_v, hcongr_u] at hbc
+      rw [derivWithin_const_mul C₀ (hdiff_inward x hx.ne'), deriv_const_mul_field C₀]
+      linear_combination C₀ * hbc
+    · obtain ⟨_, _, _, _, _, _, _, hbc_neg_tr, _⟩ :=
+        PDE.obliqueCornerMode_halfPlane_truncation_bvp hlt (show (0 : ℝ) < -x + 1 by linarith)
+      have hbc := hbc_neg_tr x ⟨by linarith, hx⟩
+      have hcongr_v : derivWithin (fun r : ℝ ↦ if 0 ≤ r then u (x, r) else 0) (Ici 0) 0 =
+          derivWithin (fun r : ℝ ↦ u (x, r)) (Ici 0) 0 :=
+        derivWithin_congr (fun r (hr : 0 ≤ r) ↦ ite_eq_left hr) (ite_eq_left le_rfl)
+      have hcongr_u : (fun r : ℝ ↦ if (0 : ℝ) ≤ 0 then u (r, 0) else 0) =
+          fun r : ℝ ↦ u (r, 0) := funext fun _ ↦ ite_eq_left le_rfl
+      rw [hcongr_v, hcongr_u] at hbc
+      rw [derivWithin_const_mul C₀ (hdiff_inward x hx.ne), deriv_const_mul_field C₀]
+      linear_combination C₀ * hbc
   · intro r hr θ hθ
     dsimp [leadingOriginAsymptote]
     rw [PDE.obliqueCornerMode_polar _ _ hr hθ]
@@ -140,7 +171,7 @@ private lemma sin_origin_profile_pos {rPos rNeg θ : ℝ} (hlt : rPos < rNeg)
   · have hnn : 0 ≤ vwAlpha rPos rNeg * θ := mul_nonneg hα_pos.le hθ.1
     linarith [hδp.1, hδp.2, hδn.1, hδn.2]
 
-/-- **Headline Theorem 4.1 (`\label{thm:asymp}`, `main.tex` lines 506--544)**:
+/-- **Headline Theorem 4.1 (`main.tex` lines 506--544)**:
 for any positively recurrent Basic Adjoint Relationship probability triple
 $(\boldsymbol{\pi}, \pi_+\,du, \pi_-\,du)$ whose stationary density $\pi$ has a nonnegative $C^2$
 representative on `puncturedHalfPlaneNhd` with local $L^1(\mathbb{R})$ dominance near $v = 0^+$,
@@ -245,22 +276,12 @@ theorem stationary_density_origin_asymptotics {rPos rNeg mu1 mu2 : ℝ}
     have h1 := hu.2 hmem.2
     simp only [pi, le_refl, ↓reduceIte] at h1
     linarith
-  have hderiv_eq : ∀ x : ℝ, x ≠ 0 →
-      derivWithin (fun r : ℝ ↦ πFn (x, r)) (Ici 0) 0 =
-        deriv (fun r : ℝ ↦ πFn (x, r)) 0 := by
-    intro x hx
-    have hdiff_pt : DifferentiableAt ℝ πFn (x, 0) :=
-      (hπ_smooth.differentiableOn (by norm_num)).differentiableAt
-        (isOpen_puncturedHalfPlaneNhd.mem_nhds (Or.inr hx))
-    have hdiff_r : DifferentiableAt ℝ (fun r : ℝ ↦ πFn (x, r)) 0 :=
-      hdiff_pt.comp 0 ((differentiableAt_const x).prodMk differentiableAt_id)
-    exact hdiff_r.hasDerivAt.hasDerivWithinAt.derivWithin (uniqueDiffWithinAt_Ici 0)
   obtain ⟨C₀, hC₀_nonneg, hunif_kcd⟩ := PDE.kondratiev_costabel_dauge_oblique_corner_expansion
     hrec.rPos_lt_rNeg zero_lt_one
     (fun q hq _ ↦ hπ_nonneg q hq) hu_smooth hu_int hu_int_pos hu_int_neg
-    (fun x y hy _ ↦ hadn.1 x y hy)
-    (fun x hx ↦ by rw [hderiv_eq x hx.1.ne']; exact hadn.2.1 x hx.1)
-    (fun x hx ↦ by rw [hderiv_eq x hx.2.ne]; exact hadn.2.2 x hx.2)
+    (fun x y hy _ ↦ hadn.2.1 x y hy)
+    (fun x hx ↦ hadn.2.2.1 x hx.1)
+    (fun x hx ↦ hadn.2.2.2 x hx.2)
   have hα_eq : vwAlpha rPos rNeg = PDE.obliqueCornerExponent rPos rNeg := by
     rw [vwAlpha_def]; rfl
   have hδ_eq : deltaPos rPos = PDE.obliqueCornerAnglePos rPos := rfl
@@ -504,6 +525,14 @@ def symmetricDensityExt (p : ℝ × ℝ) : ℝ :=
       (Real.sqrt (Real.sqrt (p.1 ^ 2 + p.2 ^ 2) + p.2) / Real.sqrt (p.1 ^ 2 + p.2 ^ 2)) *
       Real.exp (-Real.sqrt (p.1 ^ 2 + p.2 ^ 2) - p.2)
   else 0
+
+lemma symmetricDensityExt_def (p : ℝ × ℝ) :
+    symmetricDensityExt p =
+      if 0 < p.2 ∨ p.1 ≠ 0 then
+        (Real.sqrt Real.pi)⁻¹ *
+          (Real.sqrt (Real.sqrt (p.1 ^ 2 + p.2 ^ 2) + p.2) / Real.sqrt (p.1 ^ 2 + p.2 ^ 2)) *
+          Real.exp (-Real.sqrt (p.1 ^ 2 + p.2 ^ 2) - p.2)
+      else 0 := by rfl
 
 private lemma symmetricDensityExt_polar {r θ : ℝ} (hr : 0 < r) (hθ : θ ∈ Icc 0 Real.pi) :
     symmetricDensityExt (r * Real.cos θ, r * Real.sin θ) =

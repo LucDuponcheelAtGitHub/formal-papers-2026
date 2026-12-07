@@ -46,12 +46,12 @@ $t_k = 2k\pi / \sqrt{\cosh(2\theta_0)}$ from `arXiv:2607.11592` under standard L
 
 ## Source correspondence
 
-* `main.tex`, Section 4.3 (`\label{det_vych}`,
-  `\label{sopr_tochki_tk}`).
+* `main.tex`, Section 4.3 (Proposition 2, `main.tex:914--921`;
+  Corollary 2, `main.tex:1052--1055`).
 
 ## Formalization notes
 
-In `main.tex` (Section 4.3), `\label{det_vych}` computes the
+In `main.tex` (Section 4.3), Proposition 2 (`main.tex:914--921`) computes the
 Jacobian determinant in the hemisphere chart $(y_1, x_2, y_2)$, which degenerates along the equator
 $x_1 = 0$. Here `conjugateFactorG` equals $\sqrt{\cosh(2\theta_0)}\,x_1$
 (`conjugateFactorG_eq_mul_x1`), while the intrinsic differential `normalExpPauliLinear` on `SU2`

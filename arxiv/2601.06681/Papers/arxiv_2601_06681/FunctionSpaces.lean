@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Maciej Tadej, Ricardo Martinez-Garcia,
    Michael Hecht, "Extinction and persistence criteria in non-local Klausmeier model of
-   vegetation dynamics on flat landscapes", arXiv:2601.06681 (v1),
+   vegetation dynamics on flat landscapes", arXiv:2601.06681 (v2),
    https://arxiv.org/abs/2601.06681. Original paper copyright (c) 2026 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -21,11 +21,11 @@ import Mathlib.MeasureTheory.Integral.IntegrableOn
 import Mathlib.MeasureTheory.Measure.Lebesgue.Basic
 
 /-!
-# Vegetation Space $C_{0,\Omega}(\mathbb{R}^n)$ & `DirichletC0Space` (`arXiv:2601.06681v1`)
+# Vegetation Space $C_{0,\Omega}(\mathbb{R}^n)$ & `DirichletC0Space` (`arXiv:2601.06681v2`)
 
 This module defines the supremum-normed vegetation Banach space `CZeroOmega Ω` on a flat open
 domain $\Omega \subset \mathbb{R}^n$ and connects it to the canonical Dirichlet boundary space
-`TauCeti.PDE.DirichletC0Space` for Tadej, Martinez-Garcia, and Hecht (`arXiv:2601.06681v1`),
+`TauCeti.PDE.DirichletC0Space` for Tadej, Martinez-Garcia, and Hecht (`arXiv:2601.06681v2`),
 proved under standard Lean axioms:
 
 - `CZeroOmega Ω`: models $C_{0,\Omega}(\mathbb{R}^n)$, bounded real-valued functions continuous

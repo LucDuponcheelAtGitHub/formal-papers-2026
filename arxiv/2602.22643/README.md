@@ -1,5 +1,7 @@
 # Topological Entropy, Mean Dimension, and Weakly Equivalent Flows
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Formalization in Lean 4 of Lei Jin and Yixiao Qiao, *Topological entropy, mean dimension, and weakly equivalent flows* (`arXiv:2602.22643v1`). All definitions, theorems, lemmas, and examples are packaged strictly inside `namespace Papers.arxiv_2602_22643` and proved **under standard Lean axioms** (`propext`, `Classical.choice`, `Quot.sound`), building on canonical dynamical systems, topological entropy, mean dimension, and dimension-theory carriers from `Mathlib`, `TauCeti`, and `PaperLib`.
 
 ## Formalization Notes

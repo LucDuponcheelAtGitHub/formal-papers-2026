@@ -1,5 +1,7 @@
 # Robust Bichromatic Classification in 3D Using Planes and Slices
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of Grittin Nuntasombat, Nattawut Phetmak, and Jittat Fakcharoenphol,
 *Robust Bichromatic Classification in 3D Using Planes and Slices* (`arXiv:2607.19754`), proved
 under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`) with zero `sorry`s and
@@ -10,7 +12,7 @@ zero megatheorem axioms.
 - **Title**: *Robust Bichromatic Classification in 3D Using Planes and Slices*
 - **Author(s)**: Grittin Nuntasombat, Nattawut Phetmak, Jittat Fakcharoenphol
 - **Copyright**: © 2025 IEEE
-- **Source**: https://arxiv.org/abs/2607.19754 (`arXiv:2607.19754`); DOI: https://doi.org/10.1109/ECTI-CON64996.2025.11100624
+- **Source**: https://arxiv.org/abs/2607.19754 (`arXiv:2607.19754v1`); DOI: https://doi.org/10.1109/ECTI-CON64996.2025.11100624
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` are an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
@@ -31,30 +33,6 @@ analysis in Section 5.2 (*Slice Classifier: Blue Outliers*, `main.tex:887-925`) 
 general. We commit explicit `sorry`-free refutations under standard Lean axioms, omit the strictly
 dependent Theorem 5.2 (`main.tex:922-924`), and supply a verified $O(n^5)$ replacement algorithm
 `Papers.arxiv_2607_19754.slice_blue_repaired_O_n5`.
-
-## Refuted Key Results
-
-- **Section 5.2 vertex-only `x*`-sweep algorithm (`main.tex:896-903`, `arXiv:2607.19754`)** —
-  Refuted by `Papers.arxiv_2607_19754.section5_2_vertex_sweep_insufficient`: on a concrete
-  non-degenerate 6-point instance (`|R| = 2`, `|B| = 4`, `Disjoint R B`), a zero-outlier slice
-  (`k_R = 0`, `k_B = 0`) exists at `x* = 0`, and every zero-outlier slice satisfies
-  `|x*| ≤ 11 / 101`, while `A(R* ∪ B*)` has at least one 3-plane vertex and every 3-plane vertex
-  `v` satisfies `31 / 101 ≤ |v 0|`. Thus no slice on any vertex sweep plane `x* = v 0` is optimal
-  (optimal `(2, 2)` slices are pinned by 4-plane events between 3-plane vertices).
-- **Section 5.2 `O(n²)` active-face bound (`main.tex:920`, `arXiv:2607.19754`)** — Refuted by
-  `Papers.arxiv_2607_19754.section5_2_red_cells_cubic_lower_bound`: for every `m : ℕ`, a
-  `3m`-point red set `R` yields at least `(m + 1)³` pairwise distinct open 3D cells in `A(R*)`.
-- **Section 5.2 `O(n²)`-faces × `O(n)`-blue-lines sweep update analysis (`main.tex:917-920`,
-  `arXiv:2607.19754`)** — Refuted by
-  `Papers.arxiv_2607_19754.section5_2_blue_cell_incidences_cubic_lower_bound`: for every `m : ℕ`,
-  disjoint `R` (`|R| = 3m`) and `B` (`|B| = m`) exhibit at least `m * (m + 1)²` pairwise distinct
-  `(open red cell, blue plane)` interior incidences.
-
-Downstream results not formalized (depend on refuted Section 5.2, disproved by
-`Papers.arxiv_2607_19754.section5_2_vertex_sweep_insufficient`): Theorem 5.2
-(`main.tex:922-924`). As a verified replacement,
-`Papers.arxiv_2607_19754.slice_blue_repaired_O_n5` solves the exact blue-outlier slice
-minimization problem unconditionally in `O(n⁵)` Real-RAM ticks.
 
 ## Formalization Notes
 
@@ -93,12 +71,30 @@ Lean axioms:
    both endpoints extend onto red planes) from vertically unbounded cells (where a feasible
    halfplane achieves at least as small `k_B`).
 4. **Section 5.2 (`sect:slice_blue`, `main.tex:887-925`, `arXiv:2607.19754`)** — Both the
-   vertex-only `x*`-sweep algorithm and its `O(n²)` face-count complexity claim are refuted by
-   `Papers.arxiv_2607_19754.section5_2_vertex_sweep_insufficient`,
-   `Papers.arxiv_2607_19754.section5_2_red_cells_cubic_lower_bound`, and
-   `Papers.arxiv_2607_19754.section5_2_blue_cell_incidences_cubic_lower_bound`. Accordingly,
-   Theorem 5.2 (`main.tex:922-924`) is omitted and replaced by the verified `O(n⁵)` solver
-   `Papers.arxiv_2607_19754.slice_blue_repaired_O_n5`.
+   vertex-only `x*`-sweep algorithm and its `O(n²)` face-count complexity claim admit
+   counterexamples in the formalization:
+   - **Section 5.2 vertex-only `x*`-sweep algorithm (`main.tex:896-903`, `arXiv:2607.19754`)** —
+     Negated by `Papers.arxiv_2607_19754.section5_2_vertex_sweep_insufficient`: on a concrete
+     non-degenerate 6-point instance (`|R| = 2`, `|B| = 4`, `Disjoint R B`), a zero-outlier slice
+     (`k_R = 0`, `k_B = 0`) exists at `x* = 0`, and every zero-outlier slice satisfies
+     `|x*| ≤ 11 / 101`, while `A(R* ∪ B*)` has at least one 3-plane vertex and every 3-plane
+     vertex `v` satisfies `31 / 101 ≤ |v 0|`. Thus no slice on any vertex sweep plane `x* = v 0`
+     is optimal (optimal `(2, 2)` slices are pinned by 4-plane events between 3-plane vertices).
+   - **Section 5.2 `O(n²)` active-face bound (`main.tex:920`, `arXiv:2607.19754`)** — Negated by
+     `Papers.arxiv_2607_19754.section5_2_red_cells_cubic_lower_bound`: for every `m : ℕ`, a
+     `3m`-point red set `R` yields at least `(m + 1)³` pairwise distinct open 3D cells in
+     `A(R*)`.
+   - **Section 5.2 `O(n²)`-faces × `O(n)`-blue-lines sweep update analysis (`main.tex:917-920`,
+     `arXiv:2607.19754`)** — Negated by
+     `Papers.arxiv_2607_19754.section5_2_blue_cell_incidences_cubic_lower_bound`: for every
+     `m : ℕ`, disjoint `R` (`|R| = 3m`) and `B` (`|B| = m`) exhibit at least `m * (m + 1)²`
+     pairwise distinct `(open red cell, blue plane)` interior incidences.
+
+   Accordingly, the strictly dependent downstream result Theorem 5.2 (`main.tex:922-924`, which
+   depends on Section 5.2, disproved by
+   `Papers.arxiv_2607_19754.section5_2_vertex_sweep_insufficient`) is not formalized. As a
+   verified replacement, `Papers.arxiv_2607_19754.slice_blue_repaired_O_n5` solves the exact
+   blue-outlier slice minimization problem unconditionally in `O(n⁵)` Real-RAM ticks.
 
 ## Module Structure & Upstream Reuse
 
@@ -152,5 +148,5 @@ Upstream libraries reused: Mathlib (`EuclideanSpace ℝ (Fin 3)`, `Finset`, `Sim
 | Theorem 4.1 (`main.tex:817-819`) | `card_upperEnvelopeGraph_edges_le`, `solveHalfplaneRedT`, `theorem_4_1_halfplane_red`, `solveHalfplaneBlueT`, `theorem_4_1_halfplane_blue` | `R B : List Point3`, `hR : R.Nodup`, `hB : B.Nodup` (no general-position or non-verticality assumption). | Returns optimal halfplane minimizing `k_R` (`≤ 1800 * (n³ + 1)` ticks) or `k_B` (`≤ 1801 * (n³ + 1)` ticks); covers all orientations via 6 axis transforms. | `TimeM`, `SimpleGraph`, `upperEnvelope`, `Plane3`, `IsOptimalClassifier` | Full planar Euler edge bound proved from scratch (`≤ 3 |B|`); exact `O(n³)` Real-RAM bound without assuming general position; non-vacuity verified. | `GENERALIZES` |
 | Theorem 5.1 (`main.tex:883-885`) | `solveSliceRedT`, `theorem_5_1_slice_red` | `R B : List Point3`, `hR : R.Nodup` (no `B.Nodup`, general-position, or non-verticality assumption). | Returns optimal slice minimizing `k_R` (`k_B = 0`) in `≤ 15000 * (n³ * Nat.clog 2 (n + 2) + 1)` `TimeM ℕ` ticks. | `TimeM`, `TimeM.mergeSort`, `SliceClassifier`, `ClosedInterval`, `PLChain`, `Poly2D` | Exact `O(n³ log n)` Real-RAM complexity via 2D convex-chain polygon sweeping and 6-direction coverage; non-vacuity verified. | `GENERALIZES` |
 | Section 5.2 Algorithm & complexity analysis (`main.tex:887-920`) | `IsArrangementVertex`, `section5_2_vertex_sweep_insufficient`, `section5_2_red_cells_cubic_lower_bound`, `section5_2_blue_cell_incidences_cubic_lower_bound` | Concrete 6-point non-degenerate instance (`|R| = 2`, `|B| = 4`, `Disjoint R B`) and parametric `3m`-red/`m`-blue grid families for all `m : ℕ`. | Proves vertex-only `x*`-sweep misses optimal slices (`|v 0| ≥ 31/101` vs `|x*| ≤ 11/101`), `A(R*)` has `≥ (m+1)³` open cells, and `(red cell, blue plane)` incidences are `≥ m(m+1)²`. | `IsArrangementVertex`, `InRedCell`, `OnRedPlane`, `sliceOfDualSegment` | All three refutations proved unconditionally under standard Lean axioms with `∃ v, IsArrangementVertex (R ∪ B) v` non-vacuity built in. | `SOURCE_REFUTED (disproved by Papers.arxiv_2607_19754.section5_2_vertex_sweep_insufficient; logged in README.md ## Formalization Notes)` |
-| Theorem 5.2 (`main.tex:922-924`) | `section5_2_vertex_sweep_insufficient`, `section5_2_red_cells_cubic_lower_bound`, `section5_2_blue_cell_incidences_cubic_lower_bound`; verified replacement `slice_blue_repaired_O_n5` | Depends strictly on the refuted Section 5.2 `O(n³ log n)` vertex-sweep algorithm and `O(n²)` face count. | Downstream of refuted Section 5.2 (not formalized as `O(n³ log n)`); `slice_blue_repaired_O_n5` provides a verified `O(n⁵)` solver for the same problem. | `SliceClassifier`, `IsOptimalClassifier` | Zero conditional wrappers; strictly dependent result excluded and disclosed in `## Refuted Key Results`. | `DOWNSTREAM_OF_REFUTED (Section 5.2 -> Papers.arxiv_2607_19754.section5_2_vertex_sweep_insufficient)` |
+| Theorem 5.2 (`main.tex:922-924`) | `section5_2_vertex_sweep_insufficient`, `section5_2_red_cells_cubic_lower_bound`, `section5_2_blue_cell_incidences_cubic_lower_bound`; verified replacement `slice_blue_repaired_O_n5` | Depends strictly on the refuted Section 5.2 `O(n³ log n)` vertex-sweep algorithm and `O(n²)` face count. | Downstream of refuted Section 5.2 (not formalized as `O(n³ log n)`); `slice_blue_repaired_O_n5` provides a verified `O(n⁵)` solver for the same problem. | `SliceClassifier`, `IsOptimalClassifier` | Zero conditional wrappers; strictly dependent result excluded and disclosed in `## Formalization Notes`. | `DOWNSTREAM_OF_REFUTED (Section 5.2 -> Papers.arxiv_2607_19754.section5_2_vertex_sweep_insufficient)` |
 | Theorem 5.3 (`main.tex:947-949`) | `solveSliceGeneralT`, `theorem_5_3_slice_both`, `slice_blue_repaired_O_n5` | `R B : List Point3`, `hR : R.Nodup`, `hB : B.Nodup` (no general-position assumption). | Returns optimal slice minimizing `k = k_R + k_B` (and analogously `k_B`) in `≤ 80 * (n⁵ + 1)` `TimeM ℕ` ticks. | `TimeM`, `SliceClassifier`, `IsCanonicalSlice`, `IsOptimalClassifier` | Uses repaired Lemma 3.1 (`IsCanonicalSlice`) to handle all degenerate, `(3, 1)`, and `(2, 2)` slices in `O(n⁵)` time; non-vacuity verified. | `GENERALIZES` |

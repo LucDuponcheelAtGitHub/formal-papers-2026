@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Yilie Huang, Xun Yu Zhou, "Image AID via
-   continuous-time reinforcement learning", arXiv:2605.13010 (v1),
+   continuous-time reinforcement learning", arXiv:2605.13010 (v2),
    https://arxiv.org/abs/2605.13010. Original paper copyright (c) 2026 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -22,7 +22,7 @@ import Mathlib.Probability.Distributions.Gaussian.Fernique
 
 This module formalizes the auxiliary randomized Gaussian control formulation and the exact
 optimizer-preserving equivalence bridge from Section 3 and Appendices A–C of Huang and Zhou
-(`arXiv:2605.13010v1`).
+(`arXiv:2605.13010v2`).
 
 ## Main declarations
 
@@ -51,7 +51,7 @@ optimizer-preserving equivalence bridge from Section 3 and Appendices A–C of H
 * Section 3 (`sec:bridge`, `eq:aux_value`, `eq:aux_hjb`, `eq:aux_terminal`, `lem:value_shift`,
   `thm:policy_sufficiency`, `eq:pi_star`, `thm:policy_necessity`) and Appendices A–C
   (`app:proof_value_shift`, `app:proof_policy`, `app:proof_learning_equivalence`) of
-  `main.tex` (`arXiv:2605.13010v1`).
+  `main.tex` (`arXiv:2605.13010v2`).
 
 ## Formalization Notes
 

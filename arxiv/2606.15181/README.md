@@ -1,5 +1,7 @@
 # Revisiting The PBH Test: Fast Uncontrollability Certificates via Krylov Methods
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of **Ahmad F. Taha, Mohamad H. Kazma, and Abdallah A. Albustami**, *"Revisiting The PBH Test: Fast Uncontrollability Certificates via Krylov Methods"* (`arXiv:2606.15181v1`).
 
 ## Formalization Notes

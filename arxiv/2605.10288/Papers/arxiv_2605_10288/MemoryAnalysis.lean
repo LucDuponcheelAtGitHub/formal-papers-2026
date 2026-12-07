@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work): Adapted (AI-generated Lean 4 formalization) from:
    Hengrui Zhang, Boao Kong, Engao Zhang, and Kun Yuan, "BROS: Bias-Corrected Randomized
-   Subspaces for Memory-Efficient Single-Loop Bilevel Optimization", arXiv:2605.10288 (v1),
+   Subspaces for Memory-Efficient Single-Loop Bilevel Optimization", arXiv:2605.10288 (v2),
    https://arxiv.org/abs/2605.10288. Original paper copyright (c) 2026 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -22,7 +22,7 @@ Section 4 (`\label{sec:memory_efficiency}`, Table 2 `\label{tab:memory_constants
 Appendix D (`\label{sec:memory_compute_analysis}`, Tables 3 and 4
 `\label{tab:peak_memory_no_gqa}`), together with the momentum-SGD and decoupled
 weight-decay AdamW update rules for the lifted lower and auxiliary directions from Appendix B.2
-of `arXiv:2605.10288v1`.
+of `arXiv:2605.10288v2`.
 
 ## Main declarations
 

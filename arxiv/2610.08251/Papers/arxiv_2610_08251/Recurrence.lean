@@ -46,26 +46,38 @@ $\mathcal{P}_i(\mathbf{z}, q)$, and uniqueness of solutions:
 - `Papers.arxiv_2610_08251.IsCharacterSystem`,
   `Papers.arxiv_2610_08251.charSeries_isCharacterSystem`,
   `Papers.arxiv_2610_08251.isCharacterSystem_unique`,
-  `Papers.arxiv_2610_08251.isCharacterSystem_eq_charSeries`: characterization and uniqueness of
+  `Papers.arxiv_2610_08251.isCharacterSystem_eq_charSeries`,
+  `Papers.arxiv_2610_08251.isCharacterSystem_of_zCoeff_zero`: characterization and uniqueness of
   the formal characters at fixed level $k$.
+- `Papers.arxiv_2610_08251.IsLiteralCharacterSystem`,
+  `Papers.arxiv_2610_08251.literalCharacterSystem_not_unique`: literal statement of Theorem 4.3
+  and counterexample showing non-uniqueness without the $\mathbf{z}^0$-normalization.
 
 ## Source correspondence
 
 - `Character_recurrences_and_level_one_formulas_for_B2.tex`
   (`arXiv:2610.08251v1`, Section 4):
-  - `\label{E:Pm}`: `coeffPolyP`, `constantCoeff_coeffPolyP_of_pos`.
-  - `\label{T:main}`, `\label{E:base}`:
+  - Equation (4.2): `coeffPolyP`, `constantCoeff_coeffPolyP_of_pos`.
+  - Theorem 4.1, Equations (4.1) and (4.3):
     `charSeries_sub_weightMinus_eq_sum`, `charSeries_zero_level_zero`.
-  - `\label{C:Pm explicit}`, `\label{E:Pm explicit}`: `coeffPolyP_explicit`.
-  - `\label{T:uniqueness}`: `IsCharacterSystem`, `charSeries_isCharacterSystem`,
-    `isCharacterSystem_unique`, `isCharacterSystem_eq_charSeries`.
+  - Corollary 4.2, Equation (4.4): `coeffPolyP_explicit`.
+  - Theorem 4.3: `IsCharacterSystem`, `charSeries_isCharacterSystem`,
+    `isCharacterSystem_unique`, `isCharacterSystem_eq_charSeries`,
+    `isCharacterSystem_of_zCoeff_zero`, `IsLiteralCharacterSystem`,
+    `literalCharacterSystem_not_unique`.
 
 ## Formalization Notes
 
-None.
+- `Character_recurrences_and_level_one_formulas_for_B2.tex:558-560` (Theorem 4.3) states uniqueness
+  using only the $q^0$-constant term condition $[q^0]\chi_K(\mathbf{z}, q) = 1$, which is
+  underdetermined (`literalCharacterSystem_not_unique` exhibits $(1 + q)\chi_K$ as a distinct
+  solution to `IsLiteralCharacterSystem`). The paper's proof (`L587-588`) implicitly uses
+  $[z_1^0 z_2^0 z_3^0]\chi_K(\mathbf{z}, q) = 1$ (`zCoeff 0 (χ K) = 1`), included in
+  `IsCharacterSystem` (and shown in `isCharacterSystem_of_zCoeff_zero` to already imply the
+  $q^0$-constant term condition together with the recurrences).
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2610_08251
 
@@ -74,7 +86,7 @@ namespace Papers.arxiv_2610_08251
 /-- The polynomial coefficient $\mathcal{P}_i(\mathbf{z}, q)$ summing
 $z_1^{a_1} z_2^{b_1} z_3^{c_1} q^{a_1 + b_1 + c_1}$ over all boundary triples
 $(a_1, b_1, c_1) \in \mathcal{S}(K)$ with $c_1 = i$. -/
-noncomputable def coeffPolyP (K : ℕ × ℕ × ℕ) (i : ℕ) :
+@[expose] noncomputable def coeffPolyP (K : ℕ × ℕ × ℕ) (i : ℕ) :
     PowerSeries (MvPolynomial (Fin 3) ℤ) :=
   ∑ t ∈ (boundaryTriplesFinset K).filter (fun t ↦ t.2.2 = i),
     PowerSeries.C (zVar 0 ^ t.1 * zVar 1 ^ t.2.1 * zVar 2 ^ t.2.2) *
@@ -417,6 +429,7 @@ theorem coeffPolyP_explicit (K : ℕ × ℕ × ℕ) {i : ℕ} (hi : i ≤ K.1 + 
 character system if every weight $K$ of level $k$ has $q^0$-constant
 term $1$ and $\mathbf{z}^0$-constant term $1$, the main recurrence holds
 whenever $k_0 + k_2 > 0$, and the base relation holds for $(0, k, 0)$. -/
+@[expose]
 def IsCharacterSystem (k : ℕ)
     (χ : ℕ × ℕ × ℕ → PowerSeries (MvPolynomial (Fin 3) ℤ)) : Prop :=
   (∀ K, weightLevel K = k → PowerSeries.constantCoeff (χ K) = 1) ∧
@@ -585,5 +598,163 @@ theorem isCharacterSystem_eq_charSeries {k : ℕ}
     (hχ : IsCharacterSystem k χ) {K : ℕ × ℕ × ℕ} (hK : weightLevel K = k) :
     χ K = charSeries K :=
   isCharacterSystem_unique hχ (charSeries_isCharacterSystem k) hK
+
+private lemma constantCoeff_shiftQ_of_zCoeff_zero
+    {f : PowerSeries (MvPolynomial (Fin 3) ℤ)} (hf : zCoeff 0 f = 1) :
+    PowerSeries.constantCoeff (shiftQ f) = 1 := by
+  rw [← PowerSeries.coeff_zero_eq_constantCoeff]
+  refine MvPolynomial.ext _ _ fun e ↦ ?_
+  rw [coeff_coeff_shiftQ]
+  by_cases he : e = 0
+  · subst he
+    have h0 : (PowerSeries.constantCoeff f).coeff 0 = 1 := by
+      have h := congrArg (PowerSeries.coeff 0) hf
+      rw [coeff_zCoeff, PowerSeries.coeff_one, ite_eq_left rfl,
+        PowerSeries.coeff_zero_eq_constantCoeff_apply] at h
+      exact h
+    simp [h0]
+  · have hepos : 0 < e 0 + e 1 + e 2 := by
+      by_contra hle
+      apply he
+      ext i
+      fin_cases i <;> simp <;> omega
+    have hnot : ¬ e 0 + e 1 + e 2 ≤ 0 := by omega
+    rw [ite_eq_right hnot, MvPolynomial.one_def, MvPolynomial.coeff_monomial,
+      ite_eq_right (Ne.symm he)]
+
+/-- The empty-partition normalization `zCoeff 0 (χ K) = 1` together with the recurrences (4.1) and
+(4.3) already implies the $q^0$-constant term condition `PowerSeries.constantCoeff (χ K) = 1` for
+every level-`k` weight `K`. -/
+theorem isCharacterSystem_of_zCoeff_zero {k : ℕ}
+    {χ : ℕ × ℕ × ℕ → PowerSeries (MvPolynomial (Fin 3) ℤ)}
+    (hz : ∀ K, weightLevel K = k → zCoeff 0 (χ K) = 1)
+    (hrec : ∀ K, weightLevel K = k → 0 < K.1 + K.2.2 →
+      χ K - χ (weightMinus K) =
+        ∑ i ∈ Finset.range (K.1 + K.2.2 + 1),
+          coeffPolyP K i * shiftQ (χ (K.2.1, i, K.1 + K.2.2 - i)))
+    (hbase : χ (0, k, 0) = shiftQ (χ (k, 0, 0))) :
+    IsCharacterSystem k χ := by
+  have hconst_all : ∀ s K, weightLevel K = k → K.1 + K.2.2 = s →
+      PowerSeries.constantCoeff (χ K) = 1 := by
+    intro s
+    induction s with
+    | zero =>
+      intro K hK hs
+      have hKeq : K = (0, k, 0) := by
+        rcases K with ⟨k₀, k₁, k₂⟩
+        rw [weightLevel_mk] at hK
+        dsimp only at hs
+        ext <;> dsimp only <;> omega
+      rw [hKeq, hbase]
+      exact constantCoeff_shiftQ_of_zCoeff_zero (hz (k, 0, 0) (by simp))
+    | succ s ihs =>
+      intro K hK hs
+      have hpos : 0 < K.1 + K.2.2 := by omega
+      have hwm_lvl : weightLevel (weightMinus K) = k := by
+        rw [weightLevel_weightMinus hpos, hK]
+      have hwm_sum : (weightMinus K).1 + (weightMinus K).2.2 = s := by
+        rw [weightMinus_fst_add_thd hpos]; omega
+      have hwm_eq := ihs (weightMinus K) hwm_lvl hwm_sum
+      have h0 := congrArg PowerSeries.constantCoeff (hrec K hK hpos)
+      rw [map_sub, map_sum] at h0
+      have hrhs :
+          (∑ i ∈ Finset.range (K.1 + K.2.2 + 1),
+            PowerSeries.constantCoeff
+              (coeffPolyP K i * shiftQ (χ (K.2.1, i, K.1 + K.2.2 - i)))) = 0 := by
+        refine Finset.sum_eq_zero fun i _ ↦ ?_
+        rw [map_mul, constantCoeff_coeffPolyP_of_pos hpos i, zero_mul]
+      rw [hrhs, sub_eq_zero] at h0
+      exact h0.trans hwm_eq
+  exact ⟨fun K hK ↦ hconst_all (K.1 + K.2.2) K hK rfl, hz, hrec, hbase⟩
+
+/-- Literal character-system predicate from Theorem 4.3
+(`Character_recurrences_and_level_one_formulas_for_B2.tex:558-560`), requiring only the
+$q^0$-constant term condition `PowerSeries.constantCoeff (χ K) = 1` alongside the recurrences
+(4.1) and (4.3), without `zCoeff 0 (χ K) = 1`. -/
+@[expose] def IsLiteralCharacterSystem (k : ℕ)
+    (χ : ℕ × ℕ × ℕ → PowerSeries (MvPolynomial (Fin 3) ℤ)) : Prop :=
+  (∀ K, weightLevel K = k → PowerSeries.constantCoeff (χ K) = 1) ∧
+  (∀ K, weightLevel K = k → 0 < K.1 + K.2.2 →
+    χ K - χ (weightMinus K) =
+      ∑ i ∈ Finset.range (K.1 + K.2.2 + 1),
+        coeffPolyP K i * shiftQ (χ (K.2.1, i, K.1 + K.2.2 - i))) ∧
+  χ (0, k, 0) = shiftQ (χ (k, 0, 0))
+
+/-- Definitional unfolding of `IsLiteralCharacterSystem`. -/
+lemma isLiteralCharacterSystem_def (k : ℕ)
+    (χ : ℕ × ℕ × ℕ → PowerSeries (MvPolynomial (Fin 3) ℤ)) :
+    IsLiteralCharacterSystem k χ ↔
+      (∀ K, weightLevel K = k → PowerSeries.constantCoeff (χ K) = 1) ∧
+      (∀ K, weightLevel K = k → 0 < K.1 + K.2.2 →
+        χ K - χ (weightMinus K) =
+          ∑ i ∈ Finset.range (K.1 + K.2.2 + 1),
+            coeffPolyP K i * shiftQ (χ (K.2.1, i, K.1 + K.2.2 - i))) ∧
+      χ (0, k, 0) = shiftQ (χ (k, 0, 0)) :=
+  Iff.rfl
+
+/-- Every solution to `IsCharacterSystem k` satisfies `IsLiteralCharacterSystem k`. -/
+lemma isLiteralCharacterSystem_of_isCharacterSystem {k : ℕ}
+    {χ : ℕ × ℕ × ℕ → PowerSeries (MvPolynomial (Fin 3) ℤ)}
+    (h : IsCharacterSystem k χ) : IsLiteralCharacterSystem k χ :=
+  ⟨h.1, h.2.2.1, h.2.2.2⟩
+
+/-- The formal character family `charSeries` satisfies `IsLiteralCharacterSystem k`. -/
+theorem charSeries_isLiteralCharacterSystem (k : ℕ) :
+    IsLiteralCharacterSystem k charSeries :=
+  isLiteralCharacterSystem_of_isCharacterSystem (charSeries_isCharacterSystem k)
+
+/-- Rescaling `charSeries` by `1 + q` preserves `IsLiteralCharacterSystem k` for every level
+`k`. -/
+lemma mul_one_add_X_isLiteralCharacterSystem (k : ℕ) :
+    IsLiteralCharacterSystem k (fun K ↦ (1 + PowerSeries.X) * charSeries K) := by
+  have hs : shiftQ (1 + PowerSeries.X) = 1 + PowerSeries.X := by
+    rw [map_add, map_one, shiftQ_def, shiftZ_X]
+  refine ⟨?_, ?_, ?_⟩
+  · intro K _
+    rw [map_mul, map_add, map_one, PowerSeries.constantCoeff_X, add_zero, one_mul,
+      constantCoeff_charSeries]
+  · intro K _ hK
+    calc
+      (1 + PowerSeries.X) * charSeries K - (1 + PowerSeries.X) * charSeries (weightMinus K)
+        = (1 + PowerSeries.X) * (charSeries K - charSeries (weightMinus K)) := by ring
+      _ = (1 + PowerSeries.X) *
+          ∑ i ∈ Finset.range (K.1 + K.2.2 + 1),
+            coeffPolyP K i * shiftQ (charSeries (K.2.1, i, K.1 + K.2.2 - i)) := by
+          rw [charSeries_sub_weightMinus_eq_sum hK]
+      _ = ∑ i ∈ Finset.range (K.1 + K.2.2 + 1),
+          (1 + PowerSeries.X) *
+            (coeffPolyP K i * shiftQ (charSeries (K.2.1, i, K.1 + K.2.2 - i))) := by
+          rw [Finset.mul_sum]
+      _ = ∑ i ∈ Finset.range (K.1 + K.2.2 + 1),
+          coeffPolyP K i *
+            shiftQ ((1 + PowerSeries.X) * charSeries (K.2.1, i, K.1 + K.2.2 - i)) := by
+          refine Finset.sum_congr rfl fun i _ ↦ ?_
+          rw [map_mul, hs]
+          ring
+  · dsimp only
+    rw [map_mul, hs, charSeries_zero_level_zero]
+
+/-- Counterexample to the literal uniqueness claim of Theorem 4.3
+(`Character_recurrences_and_level_one_formulas_for_B2.tex:558-560`): for every level `k : ℕ`,
+`charSeries` and `fun K ↦ (1 + q) * charSeries K` are two distinct solutions to
+`IsLiteralCharacterSystem k`. -/
+theorem literalCharacterSystem_not_unique (k : ℕ) :
+    ∃ χ₁ χ₂ : ℕ × ℕ × ℕ → PowerSeries (MvPolynomial (Fin 3) ℤ),
+      IsLiteralCharacterSystem k χ₁ ∧ IsLiteralCharacterSystem k χ₂ ∧
+        ∃ K, weightLevel K = k ∧ χ₁ K ≠ χ₂ K := by
+  refine ⟨charSeries, fun K ↦ (1 + PowerSeries.X) * charSeries K,
+    charSeries_isLiteralCharacterSystem k, mul_one_add_X_isLiteralCharacterSystem k,
+    (0, k, 0), by simp, ?_⟩
+  intro h
+  have h1 := congrArg (PowerSeries.coeff 1) h
+  dsimp only at h1
+  have hX : PowerSeries.coeff 1 (PowerSeries.X * charSeries (0, k, 0)) = 1 := by
+    rw [← pow_one (PowerSeries.X : PowerSeries (MvPolynomial (Fin 3) ℤ)),
+      PowerSeries.coeff_X_pow_mul']
+    simp [PowerSeries.coeff_zero_eq_constantCoeff_apply]
+  rw [add_mul, one_mul, map_add, hX] at h1
+  have h01 : (0 : MvPolynomial (Fin 3) ℤ) = 1 := by
+    simpa using congrArg (· - PowerSeries.coeff 1 (charSeries (0, k, 0))) h1
+  exact zero_ne_one h01
 
 end Papers.arxiv_2610_08251

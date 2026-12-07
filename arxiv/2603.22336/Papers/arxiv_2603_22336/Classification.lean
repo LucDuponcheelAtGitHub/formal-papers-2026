@@ -24,9 +24,8 @@ import Mathlib.Tactic.FinCases
 /-!
 # Geometric Classification of Biased Quantum Capacity
 
-Formalization of Section 7 (`\label{sec:discussion}`, Theorem
-`\label{thm:geometric_classification}`, and Figure `\label{fig:geometric_classification}`) of
-`arXiv:2603.22336v1` under standard Lean axioms:
+Formalization of Section 7 (Theorem 7.1 and Figure 1) of `arXiv:2603.22336v1` under standard
+Lean axioms:
 1. **Dispersive (Packing) Regime (`HasNoPositiveSubspace`, `dispersive_regime_capacity`,
    `dispersive_regime_uniform_capacity`, `dispersive_regime_singleton_witness`,
    `dispersive_regime_pair_witness`)**:
@@ -62,10 +61,10 @@ Formalization of Section 7 (`\label{sec:discussion}`, Theorem
 
 ## Source correspondence
 * `main_quantum.tex` (`arXiv:2603.22336v1`, Section 7):
-  * `\label{thm:geometric_classification}`: `dispersive_regime_capacity`,
+  * Theorem 7.1: `dispersive_regime_capacity`,
     `dispersive_regime_uniform_capacity`, `subspace_collapse_regime_bound`,
     `dual_tradeoff_regime_bound`, `dual_tradeoff_regime_asymptotic`, `geometric_classification`
-  * `\label{fig:geometric_classification}` and `main_quantum.tex:1471, 1606-1610`:
+  * Figure 1 and `main_quantum.tex:1471, 1606-1610`:
     `HasNoPositiveSubspace`, `HasPositiveNoiseSubspace`, `disp_or_subspace_dichotomy`,
     `subspace_collapse_strict_lt_full`, `regimes_two_and_three_overlap_witness`
 
@@ -128,7 +127,7 @@ theorem disp_or_subspace_dichotomy {F : Type*} [Field F] {n : ℕ}
 
 end StructuralPredicates
 
-/-! ### 2. Individual Regimes of Theorem 7.1 (`\label{thm:geometric_classification}`) -/
+/-! ### 2. Individual Regimes of Theorem 7.1 -/
 
 section Regimes
 
@@ -296,7 +295,7 @@ theorem dual_tradeoff_regime_asymptotic {F : Type*} [Field F] [Fintype F]
   cor_strict_dual_penalty_limsup C S_X S_Z Ω_X Ω_Z hev htX htZ
 
 /-- **Theorem 7.1 — Master Geometric Classification of Harmonic Capacity**
-(`\label{thm:geometric_classification}`, `main_quantum.tex:1429-1468`):
+(`main_quantum.tex:1429-1468`):
 Unifies all three structural regimes governing biased quantum capacity over `V = Fin n → F`:
 1. **Dispersive (Packing) Regime**: `maxPhaseCapacity F n Ω = (cayleyNoiseGraph Ω).indepNum` and
    `maxUniformPhaseCapacity F n t = TauCeti.maxHammingCodeCard (Fintype.card F) n (2 * t + 1)`.

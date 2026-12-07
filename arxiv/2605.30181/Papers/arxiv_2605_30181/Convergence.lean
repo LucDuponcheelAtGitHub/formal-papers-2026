@@ -34,20 +34,20 @@ sublinear convergence for the Dykstra alternating-direction iteration (`IsDykstr
 * `Papers.arxiv_2605_30181.smul_delta_succ_mem_matSubdiff`: subgradient membership
   `μ • Δ (k + 1) ∈ matSubdiff f (Y (k + 1))` from the proximal `Y`-update.
 * `Papers.arxiv_2605_30181.dykstra_x_step_trace_nonneg`: variational inequality for the
-  Frobenius nearness `X`-update (`\eqref{eq:k_inequality}`).
+  Frobenius nearness `X`-update (`(5.11)`).
 * `Papers.arxiv_2605_30181.sufficient_descent`: Fejér-type sufficient descent inequality
   for a dual-scaled saddle point `(Ystar, Deltastar)` (Lemma 5.2).
 * `Papers.arxiv_2605_30181.dykstra_sublinear_ratio`,
   `Papers.arxiv_2605_30181.dykstra_tendsto`,
   `Papers.arxiv_2605_30181.dykstra_x_tendsto_of_injective`, and
   `Papers.arxiv_2605_30181.dykstra_convergence`: global convergence of `(Y k, Δ k)` to an
-  optimal primal-dual pair, sublinear ratio bound (`\eqref{eq:sublin}`), and primal convergence
+  optimal primal-dual pair, sublinear ratio bound (`(5.12)`), and primal convergence
   `X k → Xinf` under full column/row rank (Theorem 5.3).
 
 ## Source correspondence
 
 Corresponds to `arXiv.tex` (`arXiv:2605.30181`), Section 5.1
-(`\label{sec:conv}`, lines 824–952): Lemma 5.1, Lemma 5.2, and Theorem 5.3.
+(lines 824–952): Lemma 5.1, Lemma 5.2, and Theorem 5.3.
 -/
 
 public section
@@ -108,7 +108,7 @@ private lemma norm_sq_eq_trace_transpose_mul_self (U : Matrix m n ℝ) :
     ‖U‖ ^ 2 = (Uᵀ * U).trace := by
   rw [← frobenius_inner_eq_trace_transpose_mul, real_inner_self_eq_norm_sq]
 
-/-- Squared Frobenius norm polarization identity (`\eqref{eq:factorization}` with corrected
+/-- Squared Frobenius norm polarization identity (`(5.10)` with corrected
 sign on `‖b - c‖ ^ 2`): `‖a - c‖ ^ 2 - ‖b - c‖ ^ 2 = 2 * ((a - c)ᵀ * (a - b)).trace - ‖a - b‖ ^ 2`.
 -/
 theorem frobenius_sq_factorization (a b c : Matrix m n ℝ) :
@@ -142,7 +142,7 @@ private lemma continuous_trace_transpose_mul :
   refine continuous_finset_sum' fun i _ ↦ continuous_finset_sum' fun j _ ↦ ?_
   exact (continuous_matrix_entry_fst j i).mul (continuous_matrix_entry_snd j i)
 
-/-- Monotonicity of the Frobenius subdifferential `matSubdiff` (`\eqref{eq:gradient_sp2}`): if
+/-- Monotonicity of the Frobenius subdifferential `matSubdiff` (`(5.9)`): if
 `G₁ ∈ matSubdiff f Y₁` and `G₂ ∈ matSubdiff f Y₂`, then `0 ≤ ((G₁ - G₂)ᵀ * (Y₁ - Y₂)).trace`. -/
 theorem matSubdiff_trace_sub_nonneg {f : Matrix m n ℝ → ℝ} {Y₁ Y₂ G₁ G₂ : Matrix m n ℝ}
     (h₁ : G₁ ∈ matSubdiff f Y₁) (h₂ : G₂ ∈ matSubdiff f Y₂) :
@@ -350,7 +350,7 @@ section StepInequalities
 
 variable {m n p q : Type*} [Fintype m] [Fintype n] [Fintype p] [Fintype q]
 
-/-- Proximal optimality of the `Y`-update (`\eqref{eq:Y_step}` and `\eqref{eq:D_step}`):
+/-- Proximal optimality of the `Y`-update (`(5.3)` and `(5.4)`):
 for every `k : ℕ`, `μ • Δ (k + 1) ∈ matSubdiff f (Y (k + 1))`. -/
 theorem smul_delta_succ_mem_matSubdiff
     {f : Matrix m n ℝ → ℝ} {A : Matrix m n ℝ} {B : Matrix m p ℝ} {C : Matrix q n ℝ}
@@ -405,7 +405,7 @@ theorem smul_delta_succ_mem_matSubdiff
   linarith
 
 /-- First-order variational inequality for the Frobenius nearness `X`-update
-(`\eqref{eq:k_inequality}`): when `S` is convex and `X (k + 1) ∈ S`,
+(`(5.11)`): when `S` is convex,
 `0 ≤ ((Y k - Y (k + 1) - Δ (k + 1))ᵀ * (B * (X' - X (k + 1)) * C)).trace` for all `X' ∈ S`. -/
 theorem dykstra_x_step_trace_nonneg
     {f : Matrix m n ℝ → ℝ} {A : Matrix m n ℝ} {B : Matrix m p ℝ} {C : Matrix q n ℝ}
@@ -413,10 +413,10 @@ theorem dykstra_x_step_trace_nonneg
     {X : ℕ → Matrix p q ℝ} {Y Δ : ℕ → Matrix m n ℝ}
     (hS : Convex ℝ S)
     (hdyk : IsDykstraSequence f A B C S μ X Y Δ)
-    (hX : ∀ k, X (k + 1) ∈ S)
     (k : ℕ) {X' : Matrix p q ℝ} (hX' : X' ∈ S) :
     0 ≤ ((Y k - Y (k + 1) - Δ (k + 1))ᵀ * (B * (X' - X (k + 1)) * C)).trace := by
-  have hmin := isMinOn_iff.mp (hdyk.1 k)
+  have hX_mem : X (k + 1) ∈ S := (hdyk.1 k).1
+  have hmin := isMinOn_iff.mp (hdyk.1 k).2
   have hD := hdyk.2.2 k
   set M : Matrix m n ℝ := Y k - A + B * X (k + 1) * C - Δ k
   set D : Matrix m n ℝ := B * (X' - X (k + 1)) * C
@@ -431,7 +431,7 @@ theorem dykstra_x_step_trace_nonneg
   have hev : ∀ᶠ t : ℝ in 𝓝[>] 0, 0 ≤ 2 * (Mᵀ * D).trace + t * ‖D‖ ^ 2 := by
     filter_upwards [Ioo_mem_nhdsGT zero_lt_one] with t ht
     set Xt : Matrix p q ℝ := (1 - t) • X (k + 1) + t • X'
-    have hXt_mem : Xt ∈ S := hS (hX k) hX' (sub_nonneg.mpr ht.2.le) ht.1.le (sub_add_cancel 1 t)
+    have hXt_mem : Xt ∈ S := hS hX_mem hX' (sub_nonneg.mpr ht.2.le) ht.1.le (sub_add_cancel 1 t)
     have hXt_eq : Xt = X (k + 1) + t • (X' - X (k + 1)) := by
       dsimp [Xt]
       rw [sub_smul, one_smul, smul_sub]
@@ -469,7 +469,6 @@ theorem sufficient_descent
     {Xstar : Matrix p q ℝ} {Ystar Deltastar : Matrix m n ℝ}
     (hS : Convex ℝ S) (hf : ConvexOn ℝ Set.univ f) (hμ : 0 < μ)
     (hdyk : IsDykstraSequence f A B C S μ X Y Δ)
-    (hX : ∀ k, X (k + 1) ∈ S)
     (hXstar : Xstar ∈ S) (hYstar : Ystar = A - B * Xstar * C)
     (hDeltastar : μ • Deltastar ∈ matSubdiff f Ystar)
     (hopt : ∀ X' ∈ S, 0 ≤ (Deltastarᵀ * (B * (Xstar - X') * C)).trace)
@@ -493,8 +492,8 @@ theorem sufficient_descent
       rw [← smul_sub, Matrix.transpose_smul, Matrix.smul_mul, Matrix.trace_smul, smul_eq_mul]
     rw [hlin] at h1
     exact nonneg_of_mul_nonneg_right h1 hμ
-  have hx_step := dykstra_x_step_trace_nonneg hS hdyk hX k hXstar
-  have hx_star := hopt (X (k + 1)) (hX k)
+  have hx_step := dykstra_x_step_trace_nonneg hS hdyk k hXstar
+  have hx_star := hopt (X (k + 1)) (hdyk.1 k).1
   set D : Matrix m n ℝ := B * (Xstar - X (k + 1)) * C
   have hD_eq : D = (Y (k + 1) - Ystar) - (Δ k - Δ (k + 1)) := by
     have hD := hdyk.2.2 k
@@ -543,7 +542,6 @@ theorem sufficient_descent_succ
     {Xstar : Matrix p q ℝ} {Ystar Deltastar : Matrix m n ℝ}
     (hS : Convex ℝ S) (hf : ConvexOn ℝ Set.univ f) (hμ : 0 < μ)
     (hdyk : IsDykstraSequence f A B C S μ X Y Δ)
-    (hX : ∀ k, X (k + 1) ∈ S)
     (hXstar : Xstar ∈ S) (hYstar : Ystar = A - B * Xstar * C)
     (hDeltastar : μ • Deltastar ∈ matSubdiff f Ystar)
     (hopt : ∀ X' ∈ S, 0 ≤ (Deltastarᵀ * (B * (Xstar - X') * C)).trace)
@@ -551,7 +549,7 @@ theorem sufficient_descent_succ
     ‖Y (k + 2) - Ystar‖ ^ 2 + ‖Δ (k + 2) - Deltastar‖ ^ 2 +
       (‖Y (k + 1) - Y (k + 2)‖ ^ 2 + ‖Δ (k + 1) - Δ (k + 2)‖ ^ 2) ≤
     ‖Y (k + 1) - Ystar‖ ^ 2 + ‖Δ (k + 1) - Deltastar‖ ^ 2 :=
-  sufficient_descent hS hf hμ hdyk hX hXstar hYstar hDeltastar hopt
+  sufficient_descent hS hf hμ hdyk hXstar hYstar hDeltastar hopt
     (smul_delta_succ_mem_matSubdiff hf hdyk k)
 
 end SufficientDescent
@@ -644,7 +642,6 @@ private lemma dykstra_step_tendsto_zero
     {Xstar : Matrix p q ℝ} {Ystar Deltastar : Matrix m n ℝ}
     (hS : Convex ℝ S) (hf : ConvexOn ℝ Set.univ f) (hμ : 0 < μ)
     (hdyk : IsDykstraSequence f A B C S μ X Y Δ)
-    (hX : ∀ k, X (k + 1) ∈ S)
     (hXstar : Xstar ∈ S) (hYstar : Ystar = A - B * Xstar * C)
     (hDeltastar : μ • Deltastar ∈ matSubdiff f Ystar)
     (hopt : ∀ X' ∈ S, 0 ≤ (Deltastarᵀ * (B * (Xstar - X') * C)).trace) :
@@ -654,7 +651,7 @@ private lemma dykstra_step_tendsto_zero
   let distSq (k : ℕ) : ℝ := ‖Y (k + 1) - Ystar‖ ^ 2 + ‖Δ (k + 1) - Deltastar‖ ^ 2
   let stepSq (k : ℕ) : ℝ := ‖Y (k + 1) - Y (k + 2)‖ ^ 2 + ‖Δ (k + 1) - Δ (k + 2)‖ ^ 2
   have hdesc (k : ℕ) : distSq (k + 1) + stepSq k ≤ distSq k :=
-    sufficient_descent_succ hS hf hμ hdyk hX hXstar hYstar hDeltastar hopt k
+    sufficient_descent_succ hS hf hμ hdyk hXstar hYstar hDeltastar hopt k
   have hdist_anti : Antitone distSq :=
     antitone_nat_of_succ_le fun k ↦ by
       have : 0 ≤ stepSq k := by dsimp [stepSq]; positivity
@@ -688,7 +685,6 @@ private lemma dykstra_cluster_point_optimality
     {S : Set (Matrix p q ℝ)} {μ : ℝ}
     {X : ℕ → Matrix p q ℝ} {Y Δ : ℕ → Matrix m n ℝ}
     (hS : Convex ℝ S) (hdyk : IsDykstraSequence f A B C S μ X Y Δ)
-    (hX : ∀ k, X (k + 1) ∈ S)
     {Xinf : Matrix p q ℝ} {Yinf Deltainf : Matrix m n ℝ} {φ : ℕ → ℕ}
     (hYinf_eq : (fun X' ↦ A - B * X' * C) Xinf = Yinf)
     (hY_sub1 : Tendsto (fun j ↦ Y (φ j + 1)) atTop (nhds Yinf))
@@ -724,7 +720,7 @@ private lemma dykstra_cluster_point_optimality
       Matrix.mul_neg, Matrix.trace_neg, Matrix.trace_neg, neg_neg]
   rw [hsign] at hprod
   refine ge_of_tendsto' hprod fun j ↦ ?_
-  have hstep := dykstra_x_step_trace_nonneg hS hdyk hX (φ j + 1) hX'
+  have hstep := dykstra_x_step_trace_nonneg hS hdyk (φ j + 1) hX'
   rwa [Nat.add_assoc] at hstep
 
 private lemma dykstra_cluster_point_is_saddle
@@ -734,7 +730,6 @@ private lemma dykstra_cluster_point_is_saddle
     (hS : Convex ℝ S) (hS_hat : IsClosed ((fun X' ↦ A - B * X' * C) '' S))
     (hf : ConvexOn ℝ Set.univ f) (hμ : 0 < μ)
     (hdyk : IsDykstraSequence f A B C S μ X Y Δ)
-    (hX : ∀ k, X (k + 1) ∈ S)
     (hY_step : Tendsto (fun k ↦ Y (k + 1) - Y (k + 2)) atTop (nhds 0))
     (hΔ_step : Tendsto (fun k ↦ Δ (k + 1) - Δ (k + 2)) atTop (nhds 0))
     {Yinf Deltainf : Matrix m n ℝ} {φ : ℕ → ℕ}
@@ -764,7 +759,8 @@ private lemma dykstra_cluster_point_is_saddle
     rw [heq]
     simpa using (hY_sub2.add hΔ_sub2).sub hΔ_sub1
   have hYinf_mem : Yinf ∈ (fun X' ↦ A - B * X' * C) '' S :=
-    hS_hat.mem_of_tendsto hImg_sub (Eventually.of_forall fun j ↦ ⟨X (φ j + 2), hX (φ j + 1), rfl⟩)
+    hS_hat.mem_of_tendsto hImg_sub
+      (Eventually.of_forall fun j ↦ ⟨X (φ j + 2), (hdyk.1 (φ j + 1)).1, rfl⟩)
   obtain ⟨Xinf, hXinf_mem, hYinf_eq⟩ := hYinf_mem
   dsimp only at hYinf_eq
   have hf_cont : Continuous f := continuous_of_convexOn_univ hf
@@ -785,7 +781,7 @@ private lemma dykstra_cluster_point_is_saddle
     exact le_of_tendsto' hlim fun j ↦
       mem_matSubdiff_iff.mp (smul_delta_succ_mem_matSubdiff hf hdyk (φ j)) Z
   have hopt_inf :=
-    dykstra_cluster_point_optimality hS hdyk hX hYinf_eq hY_sub1 hY_sub2 hΔ_sub2 hImg_sub
+    dykstra_cluster_point_optimality hS hdyk hYinf_eq hY_sub1 hY_sub2 hΔ_sub2 hImg_sub
   have hmin_inf : IsNearnessMinimizer f A B C S Xinf := by
     refine isNearnessMinimizer_of_mem_matSubdiff
       hXinf_mem ⟨μ • Deltainf, hYinf_eq.symm ▸ hDeltainf_sub, ?_⟩
@@ -794,7 +790,7 @@ private lemma dykstra_cluster_point_is_saddle
     exact mul_nonneg hμ.le (hopt_inf X' hX')
   exact ⟨Xinf, hmin_inf, hYinf_eq.symm, hDeltainf_sub, hopt_inf⟩
 
-/-- Sublinear ratio bound (`\eqref{eq:sublin}`) from Lemma 5.2: for every iterate `k` with
+/-- Sublinear ratio bound (`(5.12)`) from Lemma 5.2: for every iterate `k` with
 `μ • Δ k ∈ matSubdiff f (Y k)` (in particular all `k ≥ 1`, and `k = 0` when
 `μ • Δ 0 ∈ matSubdiff f (Y 0)`), the squared primal-dual distance ratio is at most `1`. -/
 theorem dykstra_sublinear_ratio
@@ -804,14 +800,13 @@ theorem dykstra_sublinear_ratio
     {Xstar : Matrix p q ℝ} {Ystar Deltastar : Matrix m n ℝ}
     (hS : Convex ℝ S) (hf : ConvexOn ℝ Set.univ f) (hμ : 0 < μ)
     (hdyk : IsDykstraSequence f A B C S μ X Y Δ)
-    (hX : ∀ k, X (k + 1) ∈ S)
     (hXstar : Xstar ∈ S) (hYstar : Ystar = A - B * Xstar * C)
     (hDeltastar : μ • Deltastar ∈ matSubdiff f Ystar)
     (hopt : ∀ X' ∈ S, 0 ≤ (Deltastarᵀ * (B * (Xstar - X') * C)).trace)
     {k : ℕ} (hΔk : μ • Δ k ∈ matSubdiff f (Y k)) :
     (‖Y (k + 1) - Ystar‖ ^ 2 + ‖Δ (k + 1) - Deltastar‖ ^ 2) /
       (‖Y k - Ystar‖ ^ 2 + ‖Δ k - Deltastar‖ ^ 2) ≤ 1 := by
-  have hdesc := sufficient_descent hS hf hμ hdyk hX hXstar hYstar hDeltastar hopt hΔk
+  have hdesc := sufficient_descent hS hf hμ hdyk hXstar hYstar hDeltastar hopt hΔk
   have hnonneg : 0 ≤ ‖Y k - Ystar‖ ^ 2 + ‖Δ k - Deltastar‖ ^ 2 := by positivity
   have hle : ‖Y (k + 1) - Ystar‖ ^ 2 + ‖Δ (k + 1) - Deltastar‖ ^ 2 ≤
       ‖Y k - Ystar‖ ^ 2 + ‖Δ k - Deltastar‖ ^ 2 := by
@@ -820,8 +815,8 @@ theorem dykstra_sublinear_ratio
   exact div_le_one_of_le₀ hle hnonneg
 
 /-- Global convergence of the dual-primal iterates `(Y k, Δ k)` in Theorem 5.3: when `S` is
-convex, `(fun X ↦ A - B * X * C) '' S` is closed, `f` is
-convex on `Set.univ`, `0 < μ`, and a dual-scaled saddle point exists, `(Y k, Δ k)` converges to
+convex, `(fun X ↦ A - B * X * C) '' S` is closed, `f` is convex on `Set.univ`, `0 < μ`, and
+`f` attains its minimum on `(fun X ↦ A - B * X * C) '' S`, `(Y k, Δ k)` converges to
 `(Yinf, Deltainf)` with `Yinf = A - B * Xinf * C` for an `IsNearnessMinimizer f A B C S Xinf`
 and `μ • Deltainf ∈ matSubdiff f Yinf` satisfying the first-order optimality condition on `S`. -/
 theorem dykstra_tendsto
@@ -831,27 +826,35 @@ theorem dykstra_tendsto
     (hS : Convex ℝ S) (hS_hat : IsClosed ((fun X' ↦ A - B * X' * C) '' S))
     (hf : ConvexOn ℝ Set.univ f) (hμ : 0 < μ)
     (hdyk : IsDykstraSequence f A B C S μ X Y Δ)
-    (hX : ∀ k, X (k + 1) ∈ S)
-    (hsaddle : ∃ (Xstar : Matrix p q ℝ) (Deltastar : Matrix m n ℝ),
-      Xstar ∈ S ∧ μ • Deltastar ∈ matSubdiff f (A - B * Xstar * C) ∧
-      ∀ X' ∈ S, 0 ≤ (Deltastarᵀ * (B * (Xstar - X') * C)).trace) :
+    (hmin : ∃ Xstar : Matrix p q ℝ, IsNearnessMinimizer f A B C S Xstar) :
     ∃ (Xinf : Matrix p q ℝ) (Yinf Deltainf : Matrix m n ℝ),
       IsNearnessMinimizer f A B C S Xinf ∧
       Yinf = A - B * Xinf * C ∧
       μ • Deltainf ∈ matSubdiff f Yinf ∧
       (∀ X' ∈ S, 0 ≤ (Deltainfᵀ * (B * (Xinf - X') * C)).trace) ∧
       Tendsto (fun k ↦ (Y k, Δ k)) atTop (nhds (Yinf, Deltainf)) := by
-  obtain ⟨Xstar, Deltastar, hXstar, hDeltastar, hopt⟩ := hsaddle
+  obtain ⟨Xstar, hXstar_min⟩ := hmin
+  obtain ⟨hXstar, Gstar, hGstar, hopt_G⟩ :=
+    (isNearnessMinimizer_iff_mem_matSubdiff hS hf).mp hXstar_min
+  let Deltastar : Matrix m n ℝ := μ⁻¹ • Gstar
+  have hDeltastar : μ • Deltastar ∈ matSubdiff f (A - B * Xstar * C) := by
+    dsimp [Deltastar]
+    rwa [smul_inv_smul₀ hμ.ne']
+  have hopt : ∀ X' ∈ S, 0 ≤ (Deltastarᵀ * (B * (Xstar - X') * C)).trace := by
+    intro X' hX'
+    dsimp [Deltastar]
+    rw [Matrix.smul_mul, Matrix.trace_smul, smul_eq_mul]
+    exact mul_nonneg (inv_nonneg.mpr hμ.le) (hopt_G X' hX')
   obtain ⟨hY_step, hΔ_step, R, hball⟩ :=
-    dykstra_step_tendsto_zero hS hf hμ hdyk hX hXstar rfl hDeltastar hopt
+    dykstra_step_tendsto_zero hS hf hμ hdyk hXstar rfl hDeltastar hopt
   obtain ⟨⟨Yinf, Deltainf⟩, _, φ, hφ_mono, hφ_tendsto⟩ :=
     (isCompact_closedBall (A - B * Xstar * C, Deltastar) R).tendsto_subseq hball
   obtain ⟨Xinf, hmin_inf, hYinf_eq, hDeltainf_sub, hopt_inf⟩ :=
-    dykstra_cluster_point_is_saddle hS hS_hat hf hμ hdyk hX hY_step hΔ_step hφ_mono hφ_tendsto
+    dykstra_cluster_point_is_saddle hS hS_hat hf hμ hdyk hY_step hΔ_step hφ_mono hφ_tendsto
   let distInf (k : ℕ) : ℝ := ‖Y (k + 1) - Yinf‖ ^ 2 + ‖Δ (k + 1) - Deltainf‖ ^ 2
   let stepSq (k : ℕ) : ℝ := ‖Y (k + 1) - Y (k + 2)‖ ^ 2 + ‖Δ (k + 1) - Δ (k + 2)‖ ^ 2
   have hdesc_inf (k : ℕ) : distInf (k + 1) + stepSq k ≤ distInf k :=
-    sufficient_descent_succ hS hf hμ hdyk hX hmin_inf.1 hYinf_eq hDeltainf_sub hopt_inf k
+    sufficient_descent_succ hS hf hμ hdyk hmin_inf.1 hYinf_eq hDeltainf_sub hopt_inf k
   have hdist_inf_anti : Antitone distInf :=
     antitone_nat_of_succ_le fun k ↦ by
       have : 0 ≤ stepSq k := by dsimp [stepSq]; positivity
@@ -950,7 +953,7 @@ theorem dykstra_x_tendsto_of_injective
       hdiff_tendsto.add tendsto_const_nhds
     simpa using hshift
 
-/-- Complete statement of Theorem 5.3 (`\label{thm:conv}`, Global, provable, and sublinear
+/-- Complete statement of Theorem 5.3 (Global, provable, and sublinear
 convergence): combines primal-dual iterate convergence (`dykstra_tendsto`), the sublinear
 ratio inequality (`dykstra_sublinear_ratio`), and primal iterate convergence under full column
 and row rank (`dykstra_x_tendsto_of_injective`). -/
@@ -961,10 +964,7 @@ theorem dykstra_convergence
     (hS : Convex ℝ S) (hS_hat : IsClosed ((fun X' ↦ A - B * X' * C) '' S))
     (hf : ConvexOn ℝ Set.univ f) (hμ : 0 < μ)
     (hdyk : IsDykstraSequence f A B C S μ X Y Δ)
-    (hX : ∀ k, X (k + 1) ∈ S)
-    (hsaddle : ∃ (Xstar : Matrix p q ℝ) (Deltastar : Matrix m n ℝ),
-      Xstar ∈ S ∧ μ • Deltastar ∈ matSubdiff f (A - B * Xstar * C) ∧
-      ∀ X' ∈ S, 0 ≤ (Deltastarᵀ * (B * (Xstar - X') * C)).trace) :
+    (hmin : ∃ Xstar : Matrix p q ℝ, IsNearnessMinimizer f A B C S Xstar) :
     ∃ (Xinf : Matrix p q ℝ) (Yinf Deltainf : Matrix m n ℝ),
       IsNearnessMinimizer f A B C S Xinf ∧
       Yinf = A - B * Xinf * C ∧
@@ -977,11 +977,11 @@ theorem dykstra_convergence
       (Function.Injective B.mulVec → Function.Injective Cᵀ.mulVec →
         (∀ X' : Matrix p q ℝ, Yinf = A - B * X' * C → X' = Xinf) ∧
           Tendsto X atTop (nhds Xinf)) := by
-  obtain ⟨Xinf, Yinf, Deltainf, hmin, hYinf, hDeltainf, hopt, hlim⟩ :=
-    dykstra_tendsto hS hS_hat hf hμ hdyk hX hsaddle
-  refine ⟨Xinf, Yinf, Deltainf, hmin, hYinf, hDeltainf, hopt, hlim, ?_, ?_⟩
+  obtain ⟨Xinf, Yinf, Deltainf, hmin_inf, hYinf, hDeltainf, hopt, hlim⟩ :=
+    dykstra_tendsto hS hS_hat hf hμ hdyk hmin
+  refine ⟨Xinf, Yinf, Deltainf, hmin_inf, hYinf, hDeltainf, hopt, hlim, ?_, ?_⟩
   · intro k hΔk
-    exact dykstra_sublinear_ratio hS hf hμ hdyk hX hmin.1 hYinf hDeltainf hopt hΔk
+    exact dykstra_sublinear_ratio hS hf hμ hdyk hmin_inf.1 hYinf hDeltainf hopt hΔk
   · intro hB hC
     exact dykstra_x_tendsto_of_injective hB hC hdyk hYinf hlim
 

@@ -37,7 +37,7 @@ import TauCeti.Analysis.ODE.ScalarLinear
 # Quartic Collapse (`k = 4`): Matched-Asymptotic Theory
 
 This module formalizes the matched-asymptotic collapse analysis for `k = 4` cooperative
-lattice Brownian bees (`arXiv:2605.29958v1`, Sec. 3.5.1):
+lattice Brownian bees (`arXiv:2605.29958v2`, Sec. 3.5.1):
 
 1. **Exact outer-region PDE** (`outerRescaledDensity`, `exact_outer_pde_iff`): transforming
    `u(x, t) = ε⁻¹ A(x / ε, ε)` with `ε = L(t)` and `μ = -ε^2 L'(t)` turns `u_t = D u_xx + λ u^4`
@@ -61,7 +61,7 @@ lattice Brownian bees (`arXiv:2605.29958v1`, Sec. 3.5.1):
 
 ## Source correspondence
 
-* Sec. 3.5.1 (`eq:k4_outer_def`--`eq:k4_composite_BL`) of `arXiv:2605.29958v1`.
+* Sec. 3.5.1 (`eq:k4_outer_def`--`eq:k4_composite_BL`) of `arXiv:2605.29958v2`.
 
 ## Formalization Notes
 

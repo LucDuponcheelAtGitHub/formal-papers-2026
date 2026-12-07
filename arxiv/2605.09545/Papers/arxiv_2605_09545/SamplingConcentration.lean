@@ -20,8 +20,8 @@ import Mathlib.Probability.Independence.Integration
 
 This module formalizes the finite-sample matrix concentration bounds and sample-complexity
 guarantees connecting population second-moment spectra to the empirical regression isotropy
-certificate from Section 5.2 (`\label{sec:theory}`, lines 335–355) of
-`main.tex` (`arXiv:2605.09545`), under standard Lean axioms.
+certificate from Section 5.2 (lines 335–355) of `main.tex` (`arXiv:2605.09545`), under
+standard Lean axioms.
 
 ## Main declarations
 
@@ -36,7 +36,7 @@ certificate from Section 5.2 (`\label{sec:theory}`, lines 335–355) of
 
 ## Source correspondence
 
-* `main.tex`, Section 5.2 (`\label{sec:theory}`, lines 335–355):
+* `main.tex`, Section 5.2 (lines 335–355):
   - Lines 348–354: `matrixBernstein_empGram_deviation_prob_le` and
     `matrixBernstein_sampleComplexity` establish the repaired
     $O((R^2 (\|G_\rho\|_2 + \mu_0 / 6) / \mu_0^2) \log(4p/\delta))$ sample complexity for the

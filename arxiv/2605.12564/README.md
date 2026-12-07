@@ -1,5 +1,7 @@
 # Multiport Antenna Q-Factor (`arXiv:2605.12564v1`)
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of the mathematical definitions, matrix identities, frequency-derivative derivations, Taylor approximations, and special-case theorems in Vojtech Neuman, Miloslav Capek, and Lukas Jelinek, *"Multiport Antenna Q-factor"* (`arXiv:2605.12564v1`). All results are proved completely under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`).
 
 ## Source & Attribution

@@ -1,5 +1,7 @@
 # Compression is all you need: Modeling Mathematics (`arXiv:2603.20396v1`)
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of the mathematical definitions, monoid macro-expansion theorems, and compression-biased PageRank theory from *Compression is all you need: Modeling Mathematics* (`arXiv:2603.20396v1`).
 
 ## Formalization Notes

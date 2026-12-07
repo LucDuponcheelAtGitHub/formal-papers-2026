@@ -2,8 +2,8 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Max Wenqiang Xu, "Escaping Chaos in Random
-   Multiplicative Functions", arXiv:2605.21737, https://arxiv.org/abs/2605.21737. Original paper
-   copyright (c) 2026 the author(s), licensed under CC BY 4.0
+   Multiplicative Functions", arXiv:2605.21737v2, https://arxiv.org/abs/2605.21737v2. Original
+   paper copyright (c) 2026 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
    statements and proofs translated and formalized in Lean 4; no endorsement by the original
@@ -20,12 +20,12 @@ import Papers.arxiv_2605_21737.Theorem1
 import Papers.arxiv_2605_21737.Theorem2
 
 /-!
-# Remarks 1–2: Density Thresholds and Complement $L^1$ Sharpness
+# Remark 3(1)–(2): Density Thresholds and Complement $L^1$ Sharpness
 
-This module formalizes **Remark 1** and **Remark 2** from Max Wenqiang Xu's paper
-*Escaping Chaos in Random Multiplicative Functions* (`arXiv:2605.21737`):
+This module formalizes **Remark 3(1)** and **Remark 3(2)** from Max Wenqiang Xu's paper
+*Escaping Chaos in Random Multiplicative Functions* (`arXiv:2605.21737v2`):
 
-1. **Remark 1 (`main.tex:183`)**:
+1. **Remark 3(1) (`main.tex:183`)**:
    - `remark_one_threshold_exists` & `remark_one_threshold_most_sets`: whenever $\rho_N = o(1)$ and
      $\rho_N N \to \infty$, Theorem 2 applies with $\sqrt{1 - \rho_N} \to 1$, yielding subsets
      $A_N \subseteq \{1, \dots, N\}$ (and almost-all Bernoulli($\rho_N$) subsets) satisfying the
@@ -34,7 +34,7 @@ This module formalizes **Remark 1** and **Remark 2** from Max Wenqiang Xu's pape
    - `remark_one_density_threshold`: combining `theorem_main` and `remark_one_threshold_exists`,
      $\rho_N = o(1)$ is necessary and sufficient for achievable density sequences with
      $\rho_N N \to \infty$ to satisfy the standard-normalized CLT.
-2. **Remark 2 (`main.tex:184, 245-246`)**:
+2. **Remark 3(2) (`main.tex:184, 245-246`)**:
    - `remark_two_l1_complement_bound`: exact $L^1$ complement bound
      $\mathbb{E}\bigl\|\sum_{n \in A} f(n) - \sum_{n=1}^N f(n)\bigr\| \le
      \sqrt{|[1, N] \setminus A|}$.
@@ -49,7 +49,7 @@ This module formalizes **Remark 1** and **Remark 2** from Max Wenqiang Xu's pape
    - `remark_two_shift_l1_tendsto_zero_iff`: $(1 - \rho_N)^{-1} = o((\log\log N)^{1/2})$ is
      necessary and sufficient for $L^1$ convergence to $0$ of the Section 2 recentering remainder
      (`main.tex:245-246`).
-   *(Note: Remark 3 at `main.tex:185` is a purely literary remark referencing `[HSX]` on short
+   *(Note: Remark 3(3) at `main.tex:185` is a purely literary remark referencing `[HSX]` on short
    intervals `[x, x + y]` with no formal statement or proof in `main.tex`.)*
 
 ## Main declarations
@@ -66,8 +66,8 @@ This module formalizes **Remark 1** and **Remark 2** from Max Wenqiang Xu's pape
 
 ## Source correspondence
 
-Corresponds to Remark 1 (`main.tex:183`) and Remark 2 (`main.tex:184, 245-246`) of
-`arXiv:2605.21737`.
+Corresponds to Remark 3(1) (`main.tex:183`) and Remark 3(2) (`main.tex:184, 245-246`) of
+`arXiv:2605.21737v2`.
 
 ## Formalization Notes
 
@@ -84,7 +84,7 @@ open scoped ENNReal NNReal Topology unitInterval
 
 namespace Papers.arxiv_2605_21737
 
-/-! ### 1. Remark 1: Sharpness of the $\rho = o(1)$ Density Threshold (`main.tex:183`) -/
+/-! ### 1. Remark 3(1): Sharpness of the $\rho = o(1)$ Density Threshold (`main.tex:183`) -/
 
 private lemma isLittleO_inv_one_sub_of_tendsto_zero {ρ : ℕ → I}
     (hρ_zero : Tendsto (fun N ↦ (ρ N : ℝ)) atTop (𝓝 0)) :
@@ -149,7 +149,7 @@ private lemma slutsky_std_norm_of_one_sub_norm {Ω : Type*} [MeasurableSpace Ω]
   filter_upwards [h_eq_ev] with N hN
   exact ProbabilityMeasure.toMeasure_injective (by simp only [ProbabilityMeasure.coe_mk]; rw [hN])
 
-/-- **Remark 1 (`main.tex:183`, existence)**: for any vanishing density sequence `ρ : ℕ → I`
+/-- **Remark 3(1) (`main.tex:183`, existence)**: for any vanishing density sequence `ρ : ℕ → I`
 with `ρ N → 0` and `ρ N * N → ∞`, there exists a sequence of subsets $A_N \subseteq \{1, \dots, N\}$
 with $|A_N| / (\rho_N N) \to 1$, $|A_N| / N \to 0$, and the standard-normalized central limit
 theorem $\frac{1}{\sqrt{|A_N|}} \sum_{n \in A_N} f(n) \xrightarrow{d} \mathcal{CN}(0, 1)$. -/
@@ -190,7 +190,7 @@ theorem remark_one_threshold_exists
     slutsky_std_norm_of_one_sub_norm hf hρ_lt hρ_zero
       (fun N _ hn ↦ (Finset.mem_Icc.mp (hA N hn)).1) hA_pos hconv⟩
 
-/-- **Remark 1 (`main.tex:183`, most sets)**: under $\rho_N \to 0$ and $\rho_N N \to \infty$, for
+/-- **Remark 3(1) (`main.tex:183`, most sets)**: under $\rho_N \to 0$ and $\rho_N N \to \infty$, for
 almost all Bernoulli($\rho_N$) subsets $A_b \subseteq \{1, \dots, N\}$, the standard-normalized sum
 $|A_b|^{-1/2} \sum_{n \in A_b} f(n)$ lies in any given weak neighborhood `U` of $\mathcal{CN}(0, 1)$
 and satisfies $||A_b| / (\rho_N N) - 1| < \delta$. -/
@@ -318,8 +318,8 @@ theorem remark_one_threshold_most_sets
   have h_in_S : b k ∈ S (φ k) := ⟨hk, lt_of_lt_of_le (hb_T k).2 (min_le_left _ _)⟩
   exact hb_notS k h_in_S
 
-/-- **Remark 1 (`main.tex:183`, necessity + sufficiency equivalence)**: for any achievable density
-sequence `ρ : ℕ → I` with `ρ N * N → ∞`, there exists a sequence of subsets
+/-- **Remark 3(1) (`main.tex:183`, necessity + sufficiency equivalence)**: for any achievable
+density sequence `ρ : ℕ → I` with `ρ N * N → ∞`, there exists a sequence of subsets
 $A_N \subseteq \{1, \dots, N\}$ with $|A_N| / (\rho_N N) \to 1$ satisfying the standard-normalized
 central limit theorem $\frac{1}{\sqrt{|A_N|}} \sum_{n \in A_N} f(n) \xrightarrow{d}
 \mathcal{CN}(0, 1)$ **if and only if** $\rho_N \to 0$. -/
@@ -353,7 +353,7 @@ theorem remark_one_density_threshold
     obtain ⟨A, hA, hcard, _, hconv⟩ := remark_one_threshold_exists hf hρ_zero hρN
     exact ⟨A, hA, hcard, hconv⟩
 
-/-! ### 2. Remark 2: Sharpness of `(1 - ρ_N)⁻¹ = o((log log N)^{1/2})` (`main.tex:184, 245-246`) -/
+/-! ### 2. Remark 3(2): Sharpness of `(1 - ρ_N)⁻¹ = o((log log N)^{1/2})` (`main.tex:184`) -/
 
 private lemma sq_integral_le_integral_sq_self {Ω : Type*} [MeasurableSpace Ω] {P : Measure Ω}
     [IsProbabilityMeasure P] {h : Ω → ℝ} (hh : Integrable h P)
@@ -501,7 +501,7 @@ theorem remark_two_same_limit_of_complement_isLittleO
   exact ⟨fun hX ↦ tendstoInDistribution_of_tendsto_measure_dist_ge hX hY_aem h_dist_prob_symm,
     fun hY ↦ tendstoInDistribution_of_tendsto_measure_dist_ge hY hX_aem h_dist_prob⟩
 
-/-- **Remark 2 (`main.tex:184`, identical limit law for overly dense subsets)**: if
+/-- **Remark 3(2) (`main.tex:184`, identical limit law for overly dense subsets)**: if
 $(1 - \rho_N)(\log\log N)^{1/2} \to 0$, $|A_N| \ge \rho_N N$ eventually, and a scaling sequence
 $s_N$ satisfies $|s_N| \ge c \sqrt{N} / (\log\log N)^{1/4}$ for some $c > 0$, then
 $s_N^{-1} \sum_{n \in A_N} f(n)$ and $s_N^{-1} \sum_{n=1}^N f(n)$ converge in distribution to any
@@ -561,7 +561,7 @@ theorem remark_two_same_limit_iff
   rw [hsqrt_ll]
   field_simp [hc.ne', hsN]
 
-/-- **Remark 2 (`main.tex:184`, $L^1$ blow-up of Theorem 2's normalization)**: if $\rho_N < 1$
+/-- **Remark 3(2) (`main.tex:184`, $L^1$ blow-up of Theorem 2's normalization)**: if $\rho_N < 1$
 eventually, $|A_N| \ge \rho_N N$ eventually, and $(1 - \rho_N)(\log\log N)^{1/2} \to 0$, then
 the $L^1(P)$-norm of $((1 - \rho_N)|A_N|)^{-1/2} \sum_{n \in A_N} f(n)$ diverges to $+\infty$. -/
 theorem remark_two_l1_blowup
@@ -691,8 +691,8 @@ theorem remark_two_l1_blowup
     _ ≤ (√((1 - (ρ N : ℝ)) * ((A N).card : ℝ)))⁻¹ * ∫ ω, ‖∑ n ∈ A N, f n ω‖ ∂P :=
         mul_le_mul_of_nonneg_right h_scale_ge h_int_nn
 
-/-- **Remark 2 (`main.tex:184`, failure of $\mathcal{CN}(0, 1)$ at standard / $\sqrt{N}$ scaling)**:
-for any sequence $A_N \subseteq \{1, \dots, N\}$ with non-vanishing lower density
+/-- **Remark 3(2) (`main.tex:184`, failure of $\mathcal{CN}(0, 1)$ at standard / $\sqrt{N}$
+scaling)**: for any sequence $A_N \subseteq \{1, \dots, N\}$ with non-vanishing lower density
 $|A_N| \ge c N$ ($c > 0$), neither $|A_N|^{-1/2} \sum_{n \in A_N} f(n)$ nor
 $N^{-1/2} \sum_{n \in A_N} f(n)$ converges in distribution to $\mathcal{CN}(0, 1)$. -/
 theorem remark_two_sqrtN_not_stdComplexGaussian
@@ -756,7 +756,7 @@ theorem remark_two_sqrtN_not_stdComplexGaussian
   filter_upwards [h_eq_ev] with N hN
   exact ProbabilityMeasure.toMeasure_injective (by simp only [ProbabilityMeasure.coe_mk]; rw [hN])
 
-/-- **Remark 2 (`main.tex:245-246`, sharpness of `(1 - ρ_N)⁻¹ = o((log log N)^{1/2})` for the
+/-- **Remark 3(2) (`main.tex:245-246`, sharpness of `(1 - ρ_N)⁻¹ = o((log log N)^{1/2})` for the
 recentering shift)**: whenever `0 < c₀ ≤ ρ N < 1` eventually and `|A N| / (ρ N * N) → 1`, the
 Section 2 recentering remainder $R_N = \frac{\rho_N}{\sqrt{(1 - \rho_N)|A_N|}} \sum_{n=1}^N f(n)$
 vanishes in $L^1(P)$ **if and only if** $(1 - \rho_N)^{-1} = o((\log\log N)^{1/2})$. -/

@@ -27,10 +27,9 @@ import TauCeti.RingTheory.KrullSchmidt.Indecomposable
 
 This module completes the formalization of the main theorem and corollaries of Weiheng Xia,
 *"The Auslander--Reiten conjecture for quantum complete intersections"*, `arXiv:2609.24007v1`
-(`Theorem A` in Section 1, lines 94--116, and `thm:main`, `cor:ARC`, `cor:LS` in Section 4,
-lines 474--645):
+(Theorem A in Section 1, and Theorem 4.2, Corollary 4.3, and Corollary 4.4 in Section 4.1):
 
-1. **Main projectivity criterion** (`Theorem A` / `\label{thm:main}`, lines 105--112 & 474--588):
+1. **Main projectivity criterion** (Theorem A / Theorem 4.2):
    over an algebraically closed field `k`, finite-step backward induction along the intermediate
    quantum complete intersections `B_j` (`QCIStepAlg`) via graded Zhang twists and Amiot--Oppermann
    gradability reduces vanishing of $\mathrm{Ext}^1$ and $\mathrm{Ext}^2$ to the commutative
@@ -38,12 +37,12 @@ lines 474--645):
    scalar extension to `AlgebraicClosure k` descends projectivity (`projective_of_ext_one_two_zero`)
    and freeness (`free_of_ext_one_two_zero`). Variants without `[NeZero c]` and phrased via
    `FiniteDimensional k` are also provided.
-2. **Auslander--Reiten conjecture and Tachikawa's second conjecture** (`\label{cor:ARC}`,
-   lines 81--84 & 590--598): automatic vanishing of $\mathrm{Ext}_A^{>0}(M, A)$ from two-sided
+2. **Auslander--Reiten conjecture and Tachikawa's second conjecture** (Corollary 4.3):
+   automatic vanishing of $\mathrm{Ext}_A^{>0}(M, A)$ from two-sided
    self-injectivity (`subsingleton_ext_qciAlg_self`), equivalence of ARC and TC2 on
    `QCIAlg k a q`, and unconditional proofs of `PaperLib.Algebra.TachikawaSecondConjectureFor` and
    `PaperLib.Algebra.AuslanderReitenConjectureFor`.
-3. **Liu--Schulz algebras** (`\label{cor:LS}`, lines 600--645): direct quotient presentation of
+3. **Liu--Schulz algebras** (Corollary 4.4): direct quotient presentation of
    $\Lambda_q = k\langle x, y, z \rangle / (x^2, y^2, z^2, yx + q xy, zy + q yz, xz + q zx)$
    (`LiuSchulzAlg`), explicit isomorphism with `QCIAlg k ![2, 2, 2] (liuSchulzQCIParam q)` where
    $(q_{12}, q_{13}, q_{23}) = (-q^{-1}, -q, -q^{-1})$, dimension `8`, explicit monomial basis,
@@ -52,20 +51,19 @@ lines 474--645):
    the $\mathrm{Ext}^1 = \mathrm{Ext}^2 = 0 \Rightarrow \text{projective}$ criterion, ARC, TC2,
    and intended-domain positive and non-projective negative witnesses over `ℚ` at `q = 2`.
 
-All declarations are proved under standard Lean axioms together with the allowlisted
-Avramov--Buchweitz pillar inherited from `IntermediateTwist`.
+All proofs rely strictly on standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`).
 
 ## Source correspondence
 
-* Section 1 `Theorem A` & Section 4.1 `\label{thm:main}` (L105--112 & L474--588):
+* Section 1, Theorem A & Section 4.1, Theorem 4.2:
   `projective_qciStepAlg_of_ext_one_two_zero_isAlgClosed`,
   `projective_of_ext_one_two_zero_isAlgClosed`, `projective_of_ext_one_two_zero`,
   `free_of_projective_qciAlg`, `free_of_ext_one_two_zero`,
   `projective_of_ext_one_two_zero_any_c`, `projective_of_ext_one_two_zero_of_finiteDimensional`.
-* Section 4.1 `\label{cor:ARC}` (L81--84 & L590--598): `subsingleton_ext_qciAlg_self`,
+* Section 4.1, Corollary 4.3: `subsingleton_ext_qciAlg_self`,
   `isLeftOrthogonalToSelf_qciAlg`, `qci_auslanderReitenConjectureFor_iff_tachikawaSecondConjecture`,
   `qci_tachikawaSecondConjecture`, `qci_auslanderReitenConjectureFor`.
-* Section 4.1 `\label{cor:LS}` (L600--645): `LiuSchulzAlg`, `liuSchulzEquivQCI`,
+* Section 4.1, Corollary 4.4: `LiuSchulzAlg`, `liuSchulzEquivQCI`,
   `liuSchulzBasis`, `finrank_liuSchulzAlg`, `isLocalRing_liuSchulzAlg`,
   `liuSchulzFrobeniusFunctional`, `isSymmetricFrobeniusFunctional_liuSchulzFrobeniusFunctional`,
   `nakayamaAut_liuSchulzAlg_eq_refl`, `liuSchulz_projective_of_ext_one_two_zero`,
@@ -89,7 +87,7 @@ open CategoryTheory CategoryTheory.Limits CategoryTheory.Abelian
 
 universe u
 
-/-! ### 1. Main Projectivity Criterion (`Theorem A` / `thm:main`, L105--112 & L474--588) -/
+/-! ### 1. Main Projectivity Criterion (Theorem A / Theorem 4.2) -/
 
 section MainTheorem
 
@@ -358,8 +356,7 @@ theorem projective_of_ext_one_two_zero_of_finiteDimensional (k : Type u) [Field 
 
 end MainTheorem
 
-/-! ### 2. Auslander--Reiten Conjecture and Tachikawa's Second Conjecture
-(`cor:ARC`, L81--84 & L590--598) -/
+/-! ### 2. Auslander--Reiten Conjecture and Tachikawa's Second Conjecture (Corollary 4.3) -/
 
 section ARCAndTachikawa
 
@@ -416,7 +413,7 @@ theorem qci_auslanderReitenConjectureFor (k : Type u) [Field k] {c : ℕ} [NeZer
 
 end ARCAndTachikawa
 
-/-! ### 3. Liu--Schulz Algebras (`cor:LS`, L600--645) and Non-Vacuity Witness -/
+/-! ### 3. Liu--Schulz Algebras (Corollary 4.4) and Non-Vacuity Witness -/
 
 section LiuSchulz
 

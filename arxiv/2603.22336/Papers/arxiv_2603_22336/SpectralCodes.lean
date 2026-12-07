@@ -46,23 +46,23 @@ upper/asymptotic rate bounds, and unique minimum-Hamming-distance decoding.
 
 ## Source correspondence
 * `main_quantum.tex` (`arXiv:2603.22336v1`):
-  * `\label{lem:spectral_translation}`: `spectral_translation`, `phaseOp_sum_fourierVec`
-  * `\label{subsec:non_collision}`: `fourierSupportCode_finrank`,
+  * Lemma 2.2: `spectral_translation`, `phaseOp_sum_fourierVec`
+  * Section 2.3: `fourierSupportCode_finrank`,
     `starProjection_fourierSupportCode_apply`, `starProjection_fourierSupportCode_fourierVec`
-  * `\label{thm:main_detection}`: `fourierSupportCode_detects_iff`,
+  * Theorem 2.5: `fourierSupportCode_detects_iff`,
     `fourierSupportCode_detects_iff_eq_singleton_zero`, `thm_main_detection`
-  * `\label{cor:correction}`: `hammingBall_zero_sub_hammingBall_zero`,
+  * Corollary 2.6: `hammingBall_zero_sub_hammingBall_zero`,
     `fourierSupportCode_corrects_iff`, `cor_correction_general`, `cor_correction_uniform`
-  * `\label{thm:distance_equivalence}`: `detects_uniform_iff_pairwise_dist`,
+  * Theorem 3.1: `detects_uniform_iff_pairwise_dist`,
     `detects_uniform_iff_hammingMinDist`, `corrects_uniform_iff_pairwise_dist`,
     `corrects_uniform_iff_hammingMinDist`
-  * `\label{cor:exact_uniform_capacity}`: `maxUniformPhaseCapacity_eq_maxHammingCodeCard`
-  * `\label{cor:upper_bounds_transfer}`: `uniform_sphere_packing_mul_bound`,
+  * Corollary 3.2: `maxUniformPhaseCapacity_eq_maxHammingCodeCard`
+  * Corollary 3.3: `uniform_sphere_packing_mul_bound`,
     `uniform_sphere_packing_bound`, `uniform_singleton_bound`
-  * `\label{cor:asymptotic_transfer}`: `uniform_gilbert_varshamov_finite_rate_bound`,
+  * Corollary 3.4: `uniform_gilbert_varshamov_finite_rate_bound`,
     `uniform_gilbert_varshamov_rate_bound`, `uniform_hamming_finite_rate_bound`,
     `uniform_hamming_asymptotic_rate_bound`
-  * `\label{prop:decoding_equivalence}`: `decoding_equivalence`
+  * Proposition 3.5: `decoding_equivalence`
 
 ## Formalization notes
 None.

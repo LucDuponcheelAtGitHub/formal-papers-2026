@@ -19,88 +19,78 @@ import Mathlib.Topology.Maps.Proper.Basic
 /-!
 # Adaptation Under Ordered Biases and the Intersection Estimator
 
-Formalizes the core theory of Section 4.1 of
-`JMLR-sections/adaptable-config.tex`
-and the supporting proofs in `JMLR-supp/supp-sec-4.tex`:
+Formalizes Section 4.1 of `JMLR-sections/adaptable-config.tex` and `JMLR-supp/supp-sec-4.tex`:
 
-1. **Ordered bias configurations**: `orderedBiasClass`,
-   monotonicity of `padBias`, reduction of `oracleRate` to prefix sets `Finset.Iic r`, and
-   specialization to `m = 1`.
+1. **Ordered bias configurations**: `orderedBiasClass`, monotonicity of `padBias`, reduction of
+   `oracleRate` to prefix sets `Finset.Iic r`, and specialization to `m = 1`.
 2. **Prefix estimators and calibrated confidence balls**: `prefixEstimator`, `rawConfidenceRadius`,
    `intersectionCalibConst`, `intersectionRadius`.
-3. **Measurable intersection index and estimator**:
-   `intersectionBall`, `intersectionIndex`, `measurable_intersectionIndex` (via closedness of finite
-   intersections of closed balls using compactness in `EuclideanSpace ℝ (Fin d)`),
-   `intersectionEstimator`, and `measurable_intersectionEstimator`.
-4. **Oracle index lemma**: `oracleIndexMax` and
-   `oracleIndexMax_spec`.
-5. **Oracle high-probability and adaptation-cost bounds**:
-   `intersectionEstimator_highProb_le`, `intersectionEstimator_transferSqRisk_le`,
-   `intersectionEstimator_adaptationCost_le`, `intersectionEstimator_adaptationCost_fin_one_le`,
-   and `intrinsicCost_fin_one_le`.
+3. **Measurable intersection index and estimator**: `intersectionBall`, `intersectionIndex`,
+   `measurable_intersectionIndex` (via compactness in `EuclideanSpace ℝ (Fin d)`),
+   `intersectionEstimator`, `measurable_intersectionEstimator`.
+4. **Oracle index lemma**: `oracleIndexMax`, `oracleIndexMax_spec`.
+5. **Oracle high-probability and adaptation-cost bounds**: `intersectionEstimator_highProb_le`,
+   `intersectionEstimator_transferSqRisk_le`, `intersectionEstimator_adaptationCost_le`,
+   `intersectionEstimator_adaptationCost_le_of_two_le`,
+   `intersectionEstimator_adaptationCost_fin_one_le`, `intrinsicCost_fin_one_le`.
 
-See `Papers.arxiv_2605_09471.OrderedBiasKNN` for the adaptive $k$-NN nonparametric regression
-specialization, the uncalibrated $C_0 = 1$ counterexample, and the multivariate Gaussian
-non-vacuity witness.
+See `Papers.arxiv_2605_09471.OrderedBiasKNN` for adaptive $k$-NN regression, the uncalibrated
+$C_0 = 1$ counterexample, and the multivariate Gaussian non-vacuity witness.
 
 ## Main declarations
 
-- `orderedBiasClass`, `mem_orderedBiasClass_iff`,
-  `orderedBiasClass_fin_one_eq`,
+- `orderedBiasClass`, `mem_orderedBiasClass_iff`, `orderedBiasClass_fin_one_eq`,
   `oracleRate_eq_inf'_Iic_of_mem_orderedBiasClass`
-- `prefixEstimator`, `measurable_prefixEstimator`,
-  `rawConfidenceRadius`, `intersectionCalibConst`,
-  `intersectionRadius`
-- `intersectionBall`, `intersectionIndex`,
-  `measurable_intersectionIndex`, `intersectionEstimator`,
-  `measurable_intersectionEstimator`
+- `prefixEstimator`, `measurable_prefixEstimator`, `rawConfidenceRadius`,
+  `intersectionCalibConst`, `intersectionRadius`
+- `intersectionBall`, `intersectionIndex`, `measurable_intersectionIndex`,
+  `intersectionEstimator`, `measurable_intersectionEstimator`
 - `oracleIndexMax`, `oracleIndexMax_spec`
-- `intersectionEstimator_highProb_le`,
-  `intersectionEstimator_transferSqRisk_le`,
-  `intersectionEstimator_adaptationCost_le`,
-  `intersectionEstimator_adaptationCost_fin_one_le`,
-  `intrinsicCost_fin_one_le`
+- `intersectionEstimator_highProb_le`, `intersectionEstimator_transferSqRisk_le`,
+  `intersectionEstimator_adaptationCost_le`, `intersectionEstimator_adaptationCost_le_of_two_le`,
+  `intersectionEstimator_adaptationCost_fin_one_le`, `intrinsicCost_fin_one_le`
 
 ## Source correspondence
 
 - `JMLR-sections/adaptable-config.tex`:
-  - `\label{assmp:ordered-biases}`: `orderedBiasClass`, `orderedBiasClass_def`,
-    `mem_orderedBiasClass_iff`.
-  - `\label{eq:prefix-estimator-section}`: `prefixEstimator`, `measurable_prefixEstimator`.
-  - `\label{eq:rad-def-section}`: `rawConfidenceRadius`, `intersectionCalibConst`,
-    `intersectionRadius`.
-  - `\label{eq:t-hat-section}`: `intersectionBall`, `intersectionIndex`,
+  - Assumption 14: `orderedBiasClass`, `orderedBiasClass_def`, `mem_orderedBiasClass_iff`.
+  - Eq. (4.1)–(4.3): `prefixEstimator`, `measurable_prefixEstimator`, `rawConfidenceRadius`,
+    `intersectionCalibConst`, `intersectionRadius`, `intersectionBall`, `intersectionIndex`,
     `measurable_intersectionIndex`, `intersectionEstimator`, `measurable_intersectionEstimator`.
-  - `\label{thm:intersection-oracle-max}`: `intersectionEstimator_highProb_le`,
-    `intersectionEstimator_transferSqRisk_le`, `intersectionEstimator_adaptationCost_le`.
-  - `\label{remark:adaptation-m-1}`: `orderedBiasClass_fin_one_eq`,
+  - Theorem 15 & Remark 16: `intersectionEstimator_highProb_le`,
+    `intersectionEstimator_transferSqRisk_le`, `intersectionEstimator_adaptationCost_le`,
+    `intersectionEstimator_adaptationCost_le_of_two_le`, `orderedBiasClass_fin_one_eq`,
     `intersectionEstimator_adaptationCost_fin_one_le`, `intrinsicCost_fin_one_le`.
 - `JMLR-supp/supp-sec-4.tex`:
-  - `\label{lem:oracle-index-max}`: `oracleIndexMax`, `oracleIndexMax_spec`.
-  - `\label{proof:thm:intersection-oracle-max}`: `intersectionEstimator_highProb_le`.
+  - Lemma 33 & Appendix C.2: `oracleIndexMax`, `oracleIndexMax_spec`,
+    `intersectionEstimator_highProb_le`.
 
 ## Formalization notes
 
-1. In `adaptable-config.tex` (`\label{eq:rad-def-section}`, lines 84–97), the confidence radius
-   $\rho_r$ is written with unit prefactor $C_0 = 1$ independent of $C_\tau$, whereas
-   `supp-sec-4.tex:78` invokes "for $C_0$ large enough in `\eqref{eq:rad-def-section}`".
-   `OrderedBiasKNN.rawConfidenceRadius_uncalibrated_counterexample` constructs an explicit
-   `P ∈ transferClass` at `d = 1`, `m = 1`, `n = ![1, 1]`, `τ = 1`, `Cτ = 10 ^ 6`, `δ = 1 / 2`
-   where the coverage failure probability at `r = 0` with uncalibrated radius
-   `2 * rawConfidenceRadius` is `1 > 1 / 2`. `intersectionRadius` restores validity using
-   `intersectionCalibConst Cτ = 24 * √(1 + 2 * Cτ)`.
-2. In `supp-sec-4.tex:68-74` (`\label{proof:thm:intersection-oracle-max}`, Step 1), the triangle
-   inequality omits the middle bias term $\|\theta_0^\star - \mathbb{E}[\widehat{\theta}^{(r)}]\|_2
-   \le h_r \le h_{r^\star}$, writing $h_{r^\star} + \rho_r$ in place of $2 h_{r^\star} + \rho_r$.
-   With `intersectionCalibConst Cτ ≥ 24`, $2 h_{r^\star} \le 2 \sigma_r \le \rho_r$ still yields
-   the claimed $2 \rho_r$ bound. Likewise `supp-sec-4.tex:102-105` (Step 2) asserts
-   $\widehat{\theta}^{(\hat t)} \in \mathcal{B}_{r^\star}$; instead, choosing $\theta \in
+1. In `adaptable-config.tex` (Eq. (4.2), lines 84–97), $\rho_r$ has unit prefactor $C_0 = 1$
+   independent of $C_\tau$, whereas `supp-sec-4.tex:78` invokes "$C_0$ large enough in Eq. (4.2)".
+   `OrderedBiasKNN.rawConfidenceRadius_uncalibrated_counterexample` exhibits `P ∈ transferClass`
+   at `d = 1`, `m = 1`, `n = ![1, 1]`, `τ = 1`, `Cτ = 10 ^ 6`, `δ = 1 / 2` where coverage failure
+   probability at `r = 0` with `2 * rawConfidenceRadius` is `1 > 1 / 2`. `intersectionRadius`
+   restores validity using `intersectionCalibConst Cτ = 24 * √(1 + 2 * Cτ)`.
+2. In `supp-sec-4.tex:68-74` (Theorem 15 proof, Step 1), the triangle inequality omits the middle
+   bias term $\|\theta_0^\star - \mathbb{E}[\widehat{\theta}^{(r)}]\|_2 \le h_r \le h_{r^\star}$,
+   writing $h_{r^\star} + \rho_r$ for $2 h_{r^\star} + \rho_r$; with
+   `intersectionCalibConst Cτ ≥ 24`, $2 h_{r^\star} \le 2 \sigma_r \le \rho_r$ still gives
+   $2\rho_r$. In Step 2 (`supp-sec-4.tex:102-105`), choosing $\theta \in
    \bigcap_{r \le \hat t} \mathcal{B}_r \subseteq \mathcal{B}_{\hat t} \cap \mathcal{B}_{r^\star}$
-   gives $\|\widehat{\theta}^{(\hat t)} - \widehat{\theta}^{(r^\star)}\|_2 \le 2\rho_{\hat t} +
-   2\rho_{r^\star} \le 4\rho_{r^\star}$, preserving the final rate up to a constant factor.
+   gives $\|\widehat{\theta}^{(\hat t)} - \widehat{\theta}^{(r^\star)}\|_2 \le 4\rho_{r^\star}$.
+3. In `adaptable-config.tex:124-127` (Theorem 15), setting $\delta = d\tau^2 / N_{\mathrm{total}}$
+   (valid in $(0, 1)$ for $m \ge 1$ under $d\tau^2 / n_0 \le 1$ from `setup_v3.tex:69`) yields
+   $\log(m N_{\mathrm{total}} / (d\tau^2))$. `intersectionEstimator_adaptationCost_le` uses exact
+   $\delta = d\tau^2 / N_{\mathrm{total}}$ (via $\mathcal{B}_0 \cap \mathcal{B}_{\hat t} \neq
+   \varnothing$ and sub-Gaussian tail integration) with $\log((m + 1) N_{\mathrm{total}} /
+   (d\tau^2))$ so the log stays $\ge \log 2$ when $m = 1, d\tau^2 = n_0, n_1 \ll n_0$, and
+   `intersectionEstimator_adaptationCost_le_of_two_le` recovers $\log(m N_{\mathrm{total}} /
+   (d\tau^2))$ for $m \ge 2$.
 -/
 
-@[expose] public section
+public section
 
 noncomputable section
 
@@ -115,7 +105,7 @@ section OrderedBiasClass
 
 /-- Ordered bias configuration set $\mathcal{H}_{\mathrm{ordered}} :=
 \{\mathbf{h} \in [0, 1]^m : h_0 \le \dots \le h_{m-1}\}$. -/
-def orderedBiasClass (m : ℕ) : Set (Fin m → ℝ) :=
+@[expose] def orderedBiasClass (m : ℕ) : Set (Fin m → ℝ) :=
   {h | (∀ k, 0 ≤ h k ∧ h k ≤ 1) ∧ Monotone h}
 
 lemma orderedBiasClass_def (m : ℕ) :
@@ -197,7 +187,7 @@ section PrefixAndRadius
 
 /-- Sample-size-weighted prefix estimator
 $\widehat{\theta}^{(r)} := (\sum_{j=0}^r n_j)^{-1} \sum_{k=0}^r n_k \widetilde{\theta}_k$. -/
-def prefixEstimator {d m : ℕ} (n : Fin (m + 1) → ℕ)
+@[expose] def prefixEstimator {d m : ℕ} (n : Fin (m + 1) → ℕ)
     (ω : Fin (m + 1) → EuclideanSpace ℝ (Fin d)) (r : Fin (m + 1)) :
     EuclideanSpace ℝ (Fin d) :=
   (∑ j ∈ Finset.Iic r, (n j : ℝ))⁻¹ • ∑ k ∈ Finset.Iic r, (n k : ℝ) • ω k
@@ -234,8 +224,8 @@ theorem prefixEstimator_zero {d m : ℕ} {n : Fin (m + 1) → ℕ} (hn0 : 1 ≤ 
     inv_mul_cancel₀ hn0_ne, one_smul]
 
 /-- Raw (uncalibrated) confidence radius $\rho_r := \frac{\tau}{\sqrt{\sum_{j=0}^r n_j}}
-(\sqrt{d} + \sqrt{\log((m + 1) / \delta)})$ from `\label{eq:rad-def-section}`. -/
-def rawConfidenceRadius (d m : ℕ) (n : Fin (m + 1) → ℕ) (τ δ : ℝ) (r : Fin (m + 1)) : ℝ :=
+(\sqrt{d} + \sqrt{\log((m + 1) / \delta)})$ from Eq. (4.2). -/
+@[expose] def rawConfidenceRadius (d m : ℕ) (n : Fin (m + 1) → ℕ) (τ δ : ℝ) (r : Fin (m + 1)) : ℝ :=
   (τ / Real.sqrt (∑ j ∈ Finset.Iic r, (n j : ℝ))) *
     (Real.sqrt d + Real.sqrt (Real.log ((m + 1 : ℝ) / δ)))
 
@@ -252,7 +242,7 @@ theorem rawConfidenceRadius_apply (d m : ℕ) (n : Fin (m + 1) → ℕ) (τ δ :
 
 /-- Explicit calibration constant $C_0(C_\tau) := 24 \sqrt{1 + 2 C_\tau}$ ensuring uniform
 high-probability coverage across all $m + 1$ prefix confidence balls. -/
-def intersectionCalibConst (Cτ : ℝ) : ℝ := 24 * Real.sqrt (1 + 2 * Cτ)
+@[expose] def intersectionCalibConst (Cτ : ℝ) : ℝ := 24 * Real.sqrt (1 + 2 * Cτ)
 
 lemma intersectionCalibConst_def (Cτ : ℝ) :
     intersectionCalibConst Cτ = 24 * Real.sqrt (1 + 2 * Cτ) := rfl
@@ -266,8 +256,9 @@ theorem twentyFour_le_intersectionCalibConst {Cτ : ℝ} (hCτ : 0 ≤ Cτ) :
     24 ≤ intersectionCalibConst Cτ := by
   rw [intersectionCalibConst_def]; linarith [Real.one_le_sqrt.mpr (by linarith : 1 ≤ 1 + 2 * Cτ)]
 
-/-- Calibrated prefix confidence radius $C_0(C_\tau) \rho_r$ (`\label{eq:rad-def-section}` with
+/-- Calibrated prefix confidence radius $C_0(C_\tau) \rho_r$ (Eq. (4.2) with
 `supp-sec-4.tex:78`). -/
+@[expose]
 def intersectionRadius (d m : ℕ) (n : Fin (m + 1) → ℕ) (τ Cτ δ : ℝ) (r : Fin (m + 1)) : ℝ :=
   intersectionCalibConst Cτ * rawConfidenceRadius d m n τ δ r
 
@@ -324,7 +315,7 @@ section IntersectionEstimator
 
 /-- Prefix confidence ball $\mathcal{B}_r := \{\theta \in \mathbb{R}^d :
 \|\theta - \widehat{\theta}^{(r)}\|_2 \le 2 \rho_r\}$. -/
-def intersectionBall {d m : ℕ} (n : Fin (m + 1) → ℕ) (τ Cτ δ : ℝ)
+@[expose] def intersectionBall {d m : ℕ} (n : Fin (m + 1) → ℕ) (τ Cτ δ : ℝ)
     (ω : Fin (m + 1) → EuclideanSpace ℝ (Fin d)) (r : Fin (m + 1)) :
     Set (EuclideanSpace ℝ (Fin d)) :=
   Metric.closedBall (prefixEstimator n ω r) (2 * intersectionRadius d m n τ Cτ δ r)
@@ -344,7 +335,7 @@ theorem mem_intersectionBall_iff {d m : ℕ} (n : Fin (m + 1) → ℕ) (τ Cτ �
 
 /-- Largest prefix index $\hat t := \max \{t : \bigcap_{r=0}^t \mathcal{B}_r \neq
 \varnothing\}$, inserting `0` as a totalizing fallback when `τ < 0`. -/
-def intersectionIndex (d m : ℕ) (n : Fin (m + 1) → ℕ) (τ Cτ δ : ℝ)
+@[expose] def intersectionIndex (d m : ℕ) (n : Fin (m + 1) → ℕ) (τ Cτ δ : ℝ)
     (ω : Fin (m + 1) → EuclideanSpace ℝ (Fin d)) : Fin (m + 1) :=
   (insert 0 (@Finset.filter (Fin (m + 1))
     (fun t ↦ (⋂ r ∈ Finset.Iic t, intersectionBall n τ Cτ δ ω r).Nonempty)
@@ -471,7 +462,7 @@ theorem measurable_intersectionIndex (d m : ℕ) (n : Fin (m + 1) → ℕ) (τ C
 
 /-- Intersection-based adaptive estimator
 $\widehat{\theta}_0 := \widehat{\theta}^{(\hat t)}$. -/
-def intersectionEstimator (d m : ℕ) (n : Fin (m + 1) → ℕ) (τ Cτ δ : ℝ)
+@[expose] def intersectionEstimator (d m : ℕ) (n : Fin (m + 1) → ℕ) (τ Cτ δ : ℝ)
     (ω : Fin (m + 1) → EuclideanSpace ℝ (Fin d)) : EuclideanSpace ℝ (Fin d) :=
   prefixEstimator n ω (intersectionIndex d m n τ Cτ δ ω)
 
@@ -510,7 +501,7 @@ section OracleIndex
 
 /-- Largest feasible index $r^\star := \max \{0 \le r \le m : \sigma_{r-1} \ge h_r\}$ with the
 convention $\sigma_{-1} = +\infty$. -/
-def oracleIndexMax {m : ℕ} (h σ : Fin (m + 1) → ℝ) : Fin (m + 1) :=
+@[expose] def oracleIndexMax {m : ℕ} (h σ : Fin (m + 1) → ℝ) : Fin (m + 1) :=
   (Finset.univ.filter fun r : Fin (m + 1) ↦
     r = 0 ∨ h r ≤ σ ⟨r.1 - 1, Nat.lt_of_le_of_lt (Nat.sub_le _ _) r.2⟩).max'
     ⟨0, Finset.mem_filter.mpr ⟨Finset.mem_univ _, Or.inl rfl⟩⟩
@@ -601,14 +592,14 @@ lemma log_div_ge_half_of_two_le {a : ℝ} (ha : 2 ≤ a) : 1 / 2 ≤ Real.log a 
     have hsq : Real.exp (1 / 2 : ℝ) ^ 2 ≤ 2 ^ 2 := by
       rw [← Real.exp_nat_mul]; norm_num; exact Real.exp_one_lt_three.le.trans (by norm_num)
     nlinarith [Real.exp_pos (1 / 2 : ℝ)]
-  have hlog_half : 1 / 2 ≤ Real.log (2 : ℝ) :=
-    (Real.log_exp (1 / 2 : ℝ)).symm.le.trans (Real.log_le_log (Real.exp_pos _) hexp_half)
-  exact hlog_half.trans (Real.log_le_log (by norm_num) ha)
+  exact ((Real.log_exp (1 / 2 : ℝ)).symm.le.trans
+    (Real.log_le_log (Real.exp_pos _) hexp_half)).trans (Real.log_le_log (by norm_num) ha)
 
 private lemma five_mul_exp_neg_two_le_one : (5 : ℝ) * Real.exp (-2 : ℝ) ≤ 1 := by
-  have h5_le : (5 : ℝ) ≤ Real.exp 2 := calc (5 : ℝ) ≤ (2.7 : ℝ) ^ 2 := by norm_num
-    _ ≤ (Real.exp 1) ^ 2 := pow_le_pow_left₀ (by norm_num) (by linarith [Real.exp_one_gt_d9]) 2
-    _ = Real.exp 2 := by rw [← Real.exp_nat_mul]; norm_num
+  have h5_le : (5 : ℝ) ≤ Real.exp 2 := by
+    have : (2.7 : ℝ) ^ 2 ≤ (Real.exp 1) ^ 2 :=
+      pow_le_pow_left₀ (by norm_num) (by linarith [Real.exp_one_gt_d9]) 2
+    rw [← Real.exp_nat_mul] at this; norm_num at this; linarith
   rw [Real.exp_neg, ← div_eq_mul_inv, div_le_one (Real.exp_pos 2)]; exact h5_le
 
 private lemma sum_Iic_pos {m : ℕ} {n : Fin (m + 1) → ℕ} (hn0 : 1 ≤ n 0) (r : Fin (m + 1)) :
@@ -620,15 +611,9 @@ private lemma prefixMean_eq {d m : ℕ} (n : Fin (m + 1) → ℕ)
     (r : Fin (m + 1)) :
     ∫ ω', prefixEstimator n ω' r ∂P = prefixEstimator n (fun k ↦ ∫ ω', ω' k ∂P) r := by
   simp_rw [prefixEstimator_def]
-  have hint_sum : ∫ a, ∑ k ∈ Finset.Iic r, (n k : ℝ) • a k ∂P =
-      ∑ k ∈ Finset.Iic r, ∫ a, (n k : ℝ) • a k ∂P :=
-    MeasureTheory.integral_finsetSum (Finset.Iic r)
-      (f := fun k (a : Fin (m + 1) → EuclideanSpace ℝ (Fin d)) ↦ (n k : ℝ) • a k)
-      fun k _ ↦ (hint k).smul (n k : ℝ)
-  rw [integral_smul, hint_sum]
-  congr 1
-  refine Finset.sum_congr rfl fun k _ ↦ ?_
-  exact integral_smul (n k : ℝ) (fun (ω' : Fin (m + 1) → EuclideanSpace ℝ (Fin d)) ↦ ω' k)
+  have hint_s : ∀ k, Integrable (fun ω' ↦ (n k : ℝ) • ω' k) P := fun k ↦ (hint k).smul (n k : ℝ)
+  rw [integral_smul, integral_finsetSum (Finset.Iic r) fun k _ ↦ hint_s k]
+  congr 1; exact Finset.sum_congr rfl fun k _ ↦ by simp_rw [integral_smul]
 
 private lemma prefixMean_bias_le {d m : ℕ} {n : Fin (m + 1) → ℕ} (hn0 : 1 ≤ n 0)
     {P : Measure (Fin (m + 1) → EuclideanSpace ℝ (Fin d))} (hint : ∀ k, Integrable (fun ω ↦ ω k) P)
@@ -658,53 +643,41 @@ private lemma setIntegral_le_sqrt_measureReal_mul_sqrt_integral_sq
     {E : Set Ω} (hE : MeasurableSet E) {g : Ω → ℝ}
     (hg_int : Integrable g P) (hg2_int : Integrable (fun ω ↦ g ω ^ 2) P) :
     ∫ ω in E, g ω ∂P ≤ Real.sqrt (P.real E) * Real.sqrt (∫ ω, g ω ^ 2 ∂P) := by
-  rw [← integral_indicator hE]
-  set p : ℝ := P.real E; set M : ℝ := ∫ ω, g ω ^ 2 ∂P
+  set p : ℝ := P.real E; set M : ℝ := ∫ ω, g ω ^ 2 ∂P; set I : ℝ := ∫ ω in E, g ω ∂P
   have hp_nn : 0 ≤ p := measureReal_nonneg
-  have hM_nn : 0 ≤ M := integral_nonneg fun ω ↦ sq_nonneg (g ω)
   rcases hp_nn.eq_or_lt with hp0 | hp_pos
-  · have hP0 : P E = 0 := by
-      have hp' : (P E).toReal = 0 := hp0.symm
-      rwa [ENNReal.toReal_eq_zero_iff, or_iff_left (measure_ne_top P E)] at hp'
-    have hind0 : E.indicator g =ᵐ[P] 0 :=
-      (ae_iff.mpr (by simpa)).mono fun ω hω ↦ Set.indicator_of_notMem hω g
-    rw [integral_congr_ae hind0]; simp [← hp0]
-  rcases hM_nn.eq_or_lt with hM0 | hM_pos
-  · have hg2_ae : (fun ω ↦ g ω ^ 2) =ᵐ[P] 0 :=
-      (integral_eq_zero_iff_of_nonneg (fun ω ↦ sq_nonneg (g ω)) hg2_int).mp hM0.symm
-    have hind0 : E.indicator g =ᵐ[P] 0 := hg2_ae.mono fun ω hω ↦ by simp [sq_eq_zero_iff.mp hω]
-    rw [integral_congr_ae hind0]; simp [← hM0]
-  let A : ℝ := Real.sqrt (M / p)
-  have hA_pos : 0 < A := Real.sqrt_pos.mpr (div_pos hM_pos hp_pos)
-  have hpt : ∀ ω, E.indicator g ω ≤ E.indicator (fun _ ↦ A / 2) ω + (1 / (2 * A)) * g ω ^ 2 :=
-    fun ω ↦ by
-      by_cases hω : ω ∈ E
-      · simp only [Set.indicator_of_mem hω]
-        have hmul : 2 * A * g ω ≤ A ^ 2 + g ω ^ 2 := by linarith [sq_nonneg (A - g ω)]
-        calc g ω = (2 * A * g ω) / (2 * A) := by field_simp [hA_pos.ne']
-          _ ≤ (A ^ 2 + g ω ^ 2) / (2 * A) := div_le_div_of_nonneg_right hmul (by positivity)
-          _ = A / 2 + (1 / (2 * A)) * g ω ^ 2 := by field_simp [hA_pos.ne']
-      · simp only [Set.indicator_of_notMem hω, zero_add]; positivity
-  have hmono : ∫ ω, E.indicator g ω ∂P ≤
-      ∫ ω, E.indicator (fun _ ↦ A / 2) ω ∂P + ∫ ω, (1 / (2 * A)) * g ω ^ 2 ∂P := by
-    calc ∫ ω, E.indicator g ω ∂P ≤
-          ∫ ω, (E.indicator (fun _ ↦ A / 2) ω + (1 / (2 * A)) * g ω ^ 2) ∂P :=
-          integral_mono (hg_int.indicator hE)
-            (((integrable_const (A / 2)).indicator hE).add (hg2_int.const_mul (1 / (2 * A)))) hpt
-      _ = ∫ ω, E.indicator (fun _ ↦ A / 2) ω ∂P + ∫ ω, (1 / (2 * A)) * g ω ^ 2 ∂P :=
-          integral_add ((integrable_const (A / 2)).indicator hE) (hg2_int.const_mul (1 / (2 * A)))
-  have hind : ∫ ω, E.indicator (fun _ ↦ A / 2) ω ∂P = p * (A / 2) := by
-    rw [integral_indicator hE, setIntegral_const, smul_eq_mul]
-  rw [hind, integral_const_mul] at hmono
-  have hA_eq : p * (A / 2) + (1 / (2 * A)) * M = Real.sqrt p * Real.sqrt M := by
-    have hA_sq : A ^ 2 = M / p := Real.sq_sqrt (div_nonneg hM_nn hp_nn)
-    have hMrt_sq : Real.sqrt M ^ 2 = M := Real.sq_sqrt hM_nn
-    have hA_div : A = Real.sqrt M / Real.sqrt p := Real.sqrt_div hM_nn p
-    calc p * (A / 2) + (1 / (2 * A)) * M = (p * A ^ 2 + M) / (2 * A) := by field_simp [hA_pos.ne']
-      _ = M / A := by rw [hA_sq, mul_div_cancel₀ _ hp_pos.ne']; ring
-      _ = Real.sqrt M ^ 2 / (Real.sqrt M / Real.sqrt p) := by rw [hMrt_sq, hA_div]
-      _ = Real.sqrt p * Real.sqrt M := by field_simp [(Real.sqrt_pos.mpr hM_pos).ne']
-  simpa only [integral_indicator hE] using hmono.trans_eq hA_eq
+  · have hP0 : P E = 0 := by_contra fun hne ↦ by
+      linarith [ENNReal.toReal_pos hne (measure_ne_top P E), show (P E).toReal = 0 from hp0.symm]
+    have hI0 : I = 0 := by
+      dsimp only [I]
+      rw [← integral_indicator hE, integral_congr_ae ((ae_iff.mpr (by simpa)).mono fun ω hω ↦
+        Set.indicator_of_notMem hω g), integral_zero]
+    rw [hI0, ← hp0, Real.sqrt_zero, zero_mul]
+  have hI2 : I ^ 2 ≤ p * M := by
+    have hpt : ∀ ω, (E.indicator (fun _ ↦ I / p) ω - g ω) ^ 2 =
+        (I / p) ^ 2 * E.indicator (fun _ ↦ (1 : ℝ)) ω -
+          2 * (I / p) * E.indicator g ω + g ω ^ 2 := fun ω ↦ by
+      by_cases hω : ω ∈ E <;> simp [hω]; ring
+    have hnn := integral_nonneg (μ := P) fun ω ↦ sq_nonneg (E.indicator (fun _ ↦ I / p) ω - g ω)
+    simp_rw [hpt] at hnn
+    have hint1 : Integrable (fun ω ↦ (I / p) ^ 2 * E.indicator (fun _ ↦ (1 : ℝ)) ω) P :=
+      ((integrable_const (1 : ℝ)).indicator hE).const_mul _
+    have hint2 : Integrable (fun ω ↦ 2 * (I / p) * E.indicator g ω) P :=
+      (hg_int.indicator hE).const_mul _
+    have hint12 : Integrable (fun ω ↦ (I / p) ^ 2 * E.indicator (fun _ ↦ (1 : ℝ)) ω -
+        2 * (I / p) * E.indicator g ω) P := hint1.sub hint2
+    rw [integral_add hint12 hg2_int, integral_sub hint1 hint2,
+      integral_const_mul, integral_const_mul,
+      show (∫ ω, E.indicator (fun _ ↦ (1 : ℝ)) ω ∂P) = p from integral_indicator_one hE,
+      integral_indicator hE] at hnn
+    rw [show (I / p) ^ 2 * p - 2 * (I / p) * I + M = (p * M - I ^ 2) / p by
+      field_simp [hp_pos.ne']; ring] at hnn
+    linarith [(div_nonneg_iff.mp hnn).elim (fun h ↦ h.1)
+      fun h ↦ absurd h.2 (not_le_of_gt hp_pos)]
+  rcases le_or_gt I 0 with hI0 | hI_pos
+  · exact hI0.trans (mul_nonneg (Real.sqrt_nonneg _) (Real.sqrt_nonneg _))
+  · exact (Real.sqrt_sq hI_pos.le).symm.trans_le
+      ((Real.sqrt_le_sqrt hI2).trans_eq (Real.sqrt_mul hp_nn M))
 
 private lemma prefixEstimator_concentration_core {d m : ℕ} (hd : 1 ≤ d)
     {n : Fin (m + 1) → ℕ} (hn : ∀ k, 1 ≤ n k) {τ Cτ δ : ℝ}
@@ -778,13 +751,13 @@ private lemma prefixEstimator_concentration_core {d m : ℕ} (hd : 1 ≤ d)
       (intersectionRadius_pos hd hn hτ hCτ δ r)
     refine hnorm.trans ?_; rw [show (1 : ℝ) * (1 + 2 / (1 / 2 : ℝ)) ^ d = 5 ^ d by norm_num]
     let L : ℝ := Real.log ((m + 1 : ℝ) / δ)
-    have hL_pos : 0 < L := Real.log_pos ((one_lt_div hδ0).mpr (by
-      linarith [Nat.cast_nonneg (α := ℝ) m]))
+    have hL_pos : 0 < L :=
+      Real.log_pos ((one_lt_div hδ0).mpr (by linarith [Nat.cast_nonneg (α := ℝ) m]))
     have hrad_sq : intersectionRadius d m n τ Cτ δ r ^ 2 =
         16 * σ_r ^ 2 * (Real.sqrt d + Real.sqrt L) ^ 2 := by
       rw [intersectionRadius_def, intersectionCalibConst_def, rawConfidenceRadius_def,
         show 24 * Real.sqrt (1 + 2 * Cτ) * ((τ / Real.sqrt N_r) * (Real.sqrt d + Real.sqrt L)) =
-          4 * σ_r * (Real.sqrt d + Real.sqrt L) by dsimp only [σ_r, N_r]; ring, mul_pow, mul_pow]
+          4 * σ_r * (Real.sqrt d + Real.sqrt L) by dsimp [σ_r, N_r]; ring, mul_pow, mul_pow]
       norm_num
     have hexp_le : -(1 - 1 / 2 : ℝ) ^ 2 * intersectionRadius d m n τ Cτ δ r ^ 2 / (2 * σ_r ^ 2) ≤
         -2 * d - 2 * L := by
@@ -802,30 +775,24 @@ private lemma prefixEstimator_concentration_core {d m : ℕ} (hd : 1 ≤ d)
       rw [show Real.exp (-2 * L) = (Real.exp (-L)) ^ 2 by rw [← Real.exp_nat_mul]; congr 1; ring,
         show Real.exp (-L) = δ / (m + 1 : ℝ) by rw [Real.exp_neg, Real.exp_log (by positivity),
           inv_div]]
-      have hδm_le : δ / (m + 1 : ℝ) ≤ 1 := (div_le_one (by positivity)).mpr
-        (by linarith [Nat.cast_nonneg (α := ℝ) m])
+      have hδm_le : δ / (m + 1 : ℝ) ≤ 1 :=
+        (div_le_one (by positivity)).mpr (by linarith [Nat.cast_nonneg (α := ℝ) m])
       nlinarith [div_nonneg hδ0.le (by positivity : (0 : ℝ) ≤ m + 1)]
     calc 5 ^ d * Real.exp (-(1 - 1 / 2 : ℝ) ^ 2 *
           intersectionRadius d m n τ Cτ δ r ^ 2 / (2 * σ_r ^ 2))
-        ≤ 5 ^ d * Real.exp (-2 * d - 2 * L) :=
-          mul_le_mul_of_nonneg_left (Real.exp_le_exp.mpr hexp_le) (by positivity)
+        ≤ 5 ^ d * Real.exp (-2 * d - 2 * L) := by gcongr
       _ = (5 ^ d * Real.exp (-2 * d)) * Real.exp (-2 * L) := by
           rw [sub_eq_add_neg, Real.exp_add, mul_assoc]; simp only [neg_mul]
       _ ≤ 1 * (δ / (m + 1 : ℝ)) := mul_le_mul hpow_le hexp_L (Real.exp_nonneg _) zero_le_one
       _ = δ / (m + 1 : ℝ) := one_mul _
-  have hsub : {ω | ∃ r : Fin (m + 1), intersectionRadius d m n τ Cτ δ r <
+  rw [show {ω | ∃ r : Fin (m + 1), intersectionRadius d m n τ Cτ δ r <
         ‖prefixEstimator n ω r - ∫ ω', prefixEstimator n ω' r ∂P‖} =
       ⋃ r ∈ (Finset.univ : Finset (Fin (m + 1))),
         {ω | intersectionRadius d m n τ Cτ δ r <
-          ‖prefixEstimator n ω r - ∫ ω', prefixEstimator n ω' r ∂P‖} := by ext ω; simp
-  rw [hsub]
-  calc P.real (⋃ r ∈ (Finset.univ : Finset (Fin (m + 1))), _)
-      ≤ ∑ r ∈ (Finset.univ : Finset (Fin (m + 1))), P.real _ := measureReal_biUnion_finset_le _ _
-    _ ≤ ∑ _r : Fin (m + 1), δ / (m + 1 : ℝ) := Finset.sum_le_sum fun r _ ↦ hsingle r
-    _ = δ := by
-        rw [Finset.sum_const, Finset.card_univ, Fintype.card_fin, nsmul_eq_mul, Nat.cast_add,
-          Nat.cast_one]
-        exact mul_div_cancel₀ δ (by positivity)
+          ‖prefixEstimator n ω r - ∫ ω', prefixEstimator n ω' r ∂P‖} by ext ω; simp]
+  exact (measureReal_biUnion_finset_le _ _).trans ((Finset.sum_le_sum fun r _ ↦ hsingle r).trans_eq
+    (by rw [Finset.sum_const, Finset.card_univ, Fintype.card_fin, nsmul_eq_mul, Nat.cast_add,
+      Nat.cast_one]; exact mul_div_cancel₀ δ (by positivity)))
 
 private lemma intersectionEstimator_goodEvent_bound {d m : ℕ} (hd : 1 ≤ d)
     {n : Fin (m + 1) → ℕ} (hn : ∀ k, 1 ≤ n k) {τ Cτ δ : ℝ}
@@ -1024,8 +991,9 @@ private lemma prefixEstimator_moment_four_bound {d m : ℕ}
   have hbias_r : ‖μ_r - θ₀‖ ≤ B := prefixMean_bias_le (hn 0) hint θ₀ r fun k _ ↦ hbiasB k
   have hdiff_eq : ∀ ω, prefixEstimator n ω r - μ_r =
       ∑ k ∈ Finset.Iic r, ((n k : ℝ) / N_r) • (ω k - θ_mean k) := fun ω ↦ by
-    dsimp only [μ_r]; rw [prefixMean_eq n hint r, prefixEstimator_def, prefixEstimator_def,
-      ← smul_sub, ← Finset.sum_sub_distrib, Finset.smul_sum]
+    rw [show μ_r = prefixEstimator n θ_mean r from prefixMean_eq n hint r,
+      prefixEstimator_def, prefixEstimator_def, ← smul_sub, ← Finset.sum_sub_distrib,
+      Finset.smul_sum]
     exact Finset.sum_congr rfl fun k _ ↦ by rw [← smul_sub, smul_smul, div_eq_inv_mul]
   have hcard : ((Finset.Iic r).card : ℝ) ≤ m + 1 := by
     have := Finset.card_le_univ (Finset.Iic r); rw [Fintype.card_fin] at this; exact_mod_cast this
@@ -1037,29 +1005,26 @@ private lemma prefixEstimator_moment_four_bound {d m : ℕ}
       rw [hdiff_eq ω]; refine (norm_sum_le _ _).trans_eq (Finset.sum_congr rfl fun k _ ↦ ?_)
       rw [norm_smul, Real.norm_of_nonneg (div_nonneg (Nat.cast_nonneg _) hNr_pos.le)]
     have hsum4 : (∑ k ∈ Finset.Iic r, f k) ^ 4 ≤ (m + 1 : ℝ) ^ 3 * ∑ k ∈ Finset.Iic r, f k ^ 4 := by
-      have h1 := sq_sum_le_card_mul_sum_sq (s := Finset.Iic r) (f := f)
-      have h2 := sq_sum_le_card_mul_sum_sq (s := Finset.Iic r) (f := fun k ↦ f k ^ 2)
-      have h1_sq := pow_le_pow_left₀ (sq_nonneg _) h1 2
-      have hc_le := pow_le_pow_left₀ (Nat.cast_nonneg ((Finset.Iic r).card)) hcard 3
+      have h1 : (∑ k ∈ Finset.Iic r, f k) ^ 2 ≤ ((Finset.Iic r).card : ℝ) *
+          ∑ k ∈ Finset.Iic r, f k ^ 2 := sq_sum_le_card_mul_sum_sq
+      have h1sq := pow_le_pow_left₀ (sq_nonneg _) h1 2
+      have h2 : (∑ k ∈ Finset.Iic r, f k ^ 2) ^ 2 ≤ ((Finset.Iic r).card : ℝ) *
+          ∑ k ∈ Finset.Iic r, (f k ^ 2) ^ 2 := sq_sum_le_card_mul_sum_sq
+      have hc := pow_le_pow_left₀ (Nat.cast_nonneg ((Finset.Iic r).card)) hcard 3
       calc (∑ k ∈ Finset.Iic r, f k) ^ 4 = ((∑ k ∈ Finset.Iic r, f k) ^ 2) ^ 2 := by ring
         _ ≤ ((Finset.Iic r).card : ℝ) ^ 2 * (∑ k ∈ Finset.Iic r, f k ^ 2) ^ 2 := by
             linarith [show (((Finset.Iic r).card : ℝ) * ∑ k ∈ Finset.Iic r, f k ^ 2) ^ 2 =
               ((Finset.Iic r).card : ℝ) ^ 2 * (∑ k ∈ Finset.Iic r, f k ^ 2) ^ 2 by ring]
         _ ≤ ((Finset.Iic r).card : ℝ) ^ 2 *
-              (((Finset.Iic r).card : ℝ) * ∑ k ∈ Finset.Iic r, (f k ^ 2) ^ 2) :=
-            mul_le_mul_of_nonneg_left h2 (sq_nonneg _)
+              (((Finset.Iic r).card : ℝ) * ∑ k ∈ Finset.Iic r, (f k ^ 2) ^ 2) := by gcongr
         _ = ((Finset.Iic r).card : ℝ) ^ 3 * ∑ k ∈ Finset.Iic r, f k ^ 4 := by
             simp_rw [show ∀ k, (f k ^ 2) ^ 2 = f k ^ 4 by intro k; ring]; ring
-        _ ≤ (m + 1 : ℝ) ^ 3 * ∑ k ∈ Finset.Iic r, f k ^ 4 :=
-            mul_le_mul_of_nonneg_right hc_le (Finset.sum_nonneg fun _ _ ↦ by positivity)
+        _ ≤ (m + 1 : ℝ) ^ 3 * ∑ k ∈ Finset.Iic r, f k ^ 4 := by gcongr
     have hpow4_center : ‖prefixEstimator n ω r - μ_r‖ ^ 4 ≤
         (m + 1 : ℝ) ^ 3 * ∑ k ∈ Finset.Iic r, ((n k : ℝ) / N_r) ^ 4 * ‖ω k - θ_mean k‖ ^ 4 := by
       simpa only [f, mul_pow] using (pow_le_pow_left₀ (norm_nonneg _) hnorm_le 4).trans hsum4
     have htri : ‖prefixEstimator n ω r - θ₀‖ ≤ ‖prefixEstimator n ω r - μ_r‖ + B :=
-      calc ‖prefixEstimator n ω r - θ₀‖ = ‖(prefixEstimator n ω r - μ_r) + (μ_r - θ₀)‖ := by
-            congr 1; abel
-        _ ≤ ‖prefixEstimator n ω r - μ_r‖ + ‖μ_r - θ₀‖ := norm_add_le _ _
-        _ ≤ ‖prefixEstimator n ω r - μ_r‖ + B := add_le_add_right hbias_r _
+      (norm_sub_le_norm_sub_add_norm_sub _ μ_r _).trans (add_le_add le_rfl hbias_r)
     have h4_split : (‖prefixEstimator n ω r - μ_r‖ + B) ^ 4 ≤
         8 * ‖prefixEstimator n ω r - μ_r‖ ^ 4 + 8 * B ^ 4 := by
       set a := ‖prefixEstimator n ω r - μ_r‖
@@ -1068,22 +1033,18 @@ private lemma prefixEstimator_moment_four_bound {d m : ℕ}
         nlinarith [sq_nonneg (a ^ 2 - B ^ 2)]
       calc (a + B) ^ 4 = ((a + B) ^ 2) ^ 2 := by ring
         _ ≤ (2 * (a ^ 2 + B ^ 2)) ^ 2 := pow_le_pow_left₀ (sq_nonneg _) h1 2
-        _ ≤ 4 * (2 * (a ^ 4 + B ^ 4)) := by linarith
-        _ = 8 * a ^ 4 + 8 * B ^ 4 := by ring
+        _ ≤ 8 * a ^ 4 + 8 * B ^ 4 := by linarith
     exact (pow_le_pow_left₀ (norm_nonneg _) htri 4).trans (h4_split.trans (by linarith))
-  have hint_rhs : Integrable (fun ω ↦
-      8 * ((m + 1 : ℝ) ^ 3 * ∑ k ∈ Finset.Iic r,
-        ((n k : ℝ) / N_r) ^ 4 * ‖ω k - θ_mean k‖ ^ 4) + 8 * B ^ 4) P :=
-    (((integrable_finsetSum _ fun k _ ↦ (hint4 k).const_mul _).const_mul _).const_mul _).add
-      (integrable_const _)
-  have hint_lhs : Integrable (fun ω ↦ ‖prefixEstimator n ω r - θ₀‖ ^ 4) P :=
-    hint_rhs.mono' (((continuous_norm.pow 4).comp
-      ((continuous_prefixEstimator n r).sub continuous_const)).aestronglyMeasurable)
-      (ae_of_all _ fun ω ↦ by rw [Real.norm_of_nonneg (by positivity)]; exact hpt4 ω)
-  refine ⟨hint_lhs, (integral_mono hint_lhs hint_rhs hpt4).trans ?_⟩
   have hint_fsum : Integrable (fun ω ↦ 8 * ((m + 1 : ℝ) ^ 3 * ∑ k ∈ Finset.Iic r,
       ((n k : ℝ) / N_r) ^ 4 * ‖ω k - θ_mean k‖ ^ 4)) P :=
     ((integrable_finsetSum _ fun k _ ↦ (hint4 k).const_mul _).const_mul _).const_mul _
+  have hint_lhs : Integrable (fun ω ↦ ‖prefixEstimator n ω r - θ₀‖ ^ 4) P :=
+    (hint_fsum.add (integrable_const _)).mono' (((continuous_norm.pow 4).comp
+      ((continuous_prefixEstimator n r).sub continuous_const)).aestronglyMeasurable)
+      (ae_of_all _ fun ω ↦ by
+        rw [Real.norm_of_nonneg (by positivity)]; exact hpt4 ω)
+  refine ⟨hint_lhs, (integral_mono hint_lhs (hint_fsum.add (integrable_const _)) hpt4).trans ?_⟩
+  dsimp only [Pi.add_apply]
   rw [integral_add hint_fsum (integrable_const _), integral_const_mul, integral_const_mul,
     integral_finsetSum _ fun k _ ↦ (hint4 k).const_mul _, integral_const, smul_eq_mul]
   have hterm_le : ∀ k ∈ Finset.Iic r,
@@ -1096,8 +1057,8 @@ private lemma prefixEstimator_moment_four_bound {d m : ℕ}
     have hnk_pos : (0 : ℝ) < n k := by exact_mod_cast hn k
     have hn0_pos : (0 : ℝ) < n 0 := by exact_mod_cast hn 0
     calc ((n k : ℝ) / N_r) ^ 4 * ∫ ω, ‖ω k - θ_mean k‖ ^ 4 ∂P
-        ≤ ((n k : ℝ) / N_r) ^ 4 * (32 * Cτ * (d : ℝ) ^ 2 * (τ ^ 2 / (n k : ℝ)) ^ 2) :=
-          mul_le_mul_of_nonneg_left (hmom4 k) (by positivity)
+        ≤ ((n k : ℝ) / N_r) ^ 4 * (32 * Cτ * (d : ℝ) ^ 2 * (τ ^ 2 / (n k : ℝ)) ^ 2) := by
+          gcongr; exact hmom4 k
       _ = 32 * Cτ * (d : ℝ) ^ 2 * τ ^ 4 * ((n k : ℝ) ^ 2 / N_r ^ 4) := by
           field_simp [hnk_pos.ne', hNr_pos.ne']
       _ ≤ 32 * Cτ * (d : ℝ) ^ 2 * τ ^ 4 * (N_r ^ 2 / N_r ^ 4) := by gcongr
@@ -1105,20 +1066,14 @@ private lemma prefixEstimator_moment_four_bound {d m : ℕ}
       _ ≤ 32 * Cτ * (d : ℝ) ^ 2 * τ ^ 4 / (n 0 : ℝ) ^ 2 := by gcongr
       _ = 32 * Cτ * (d : ℝ) ^ 2 * (τ ^ 2 / (n 0 : ℝ)) ^ 2 := by ring
   have hsum_bd : ∑ k ∈ Finset.Iic r, ∫ ω, ((n k : ℝ) / N_r) ^ 4 * ‖ω k - θ_mean k‖ ^ 4 ∂P ≤
-      (m + 1 : ℝ) * (32 * Cτ * (d : ℝ) ^ 2 * (τ ^ 2 / (n 0 : ℝ)) ^ 2) := by
-    calc ∑ k ∈ Finset.Iic r, _ ≤ ∑ _k ∈ Finset.Iic r,
-            32 * Cτ * (d : ℝ) ^ 2 * (τ ^ 2 / (n 0 : ℝ)) ^ 2 := Finset.sum_le_sum hterm_le
-      _ = ((Finset.Iic r).card : ℝ) * (32 * Cτ * (d : ℝ) ^ 2 * (τ ^ 2 / (n 0 : ℝ)) ^ 2) := by
-          rw [Finset.sum_const, nsmul_eq_mul]
-      _ ≤ (m + 1 : ℝ) * (32 * Cτ * (d : ℝ) ^ 2 * (τ ^ 2 / (n 0 : ℝ)) ^ 2) :=
-          mul_le_mul_of_nonneg_right hcard (by positivity)
+      (m + 1 : ℝ) * (32 * Cτ * (d : ℝ) ^ 2 * (τ ^ 2 / (n 0 : ℝ)) ^ 2) :=
+    (Finset.sum_le_sum hterm_le).trans (by
+      rw [Finset.sum_const, nsmul_eq_mul]; exact mul_le_mul_of_nonneg_right hcard (by positivity))
   have h1 : 8 * ((m + 1 : ℝ) ^ 3 * ∑ k ∈ Finset.Iic r,
       ∫ ω, ((n k : ℝ) / N_r) ^ 4 * ‖ω k - θ_mean k‖ ^ 4 ∂P) ≤
-      (m + 1 : ℝ) ^ 4 * 256 * Cτ * (d : ℝ) ^ 2 * (τ ^ 2 / (n 0 : ℝ)) ^ 2 := by
-    calc 8 * ((m + 1 : ℝ) ^ 3 * ∑ k ∈ Finset.Iic r, _)
-        ≤ 8 * ((m + 1 : ℝ) ^ 3 * ((m + 1 : ℝ) *
-            (32 * Cτ * (d : ℝ) ^ 2 * (τ ^ 2 / (n 0 : ℝ)) ^ 2))) := by gcongr
-      _ = _ := by ring
+      (m + 1 : ℝ) ^ 4 * 256 * Cτ * (d : ℝ) ^ 2 * (τ ^ 2 / (n 0 : ℝ)) ^ 2 :=
+    (mul_le_mul_of_nonneg_left (mul_le_mul_of_nonneg_left hsum_bd (by positivity))
+      (by norm_num)).trans_eq (by ring)
   have hconst_le : P.real Set.univ * (8 * B ^ 4) ≤ 8 * B ^ 4 := by
     nlinarith [pow_nonneg hB 4, (show P.real Set.univ ≤ 1 from measureReal_le_one)]
   linarith
@@ -1149,38 +1104,29 @@ lemma intersectionEstimator_moment_bound_core {d m : ℕ}
       (hmeas_est.sub measurable_const)).aestronglyMeasurable)
       (ae_of_all _ fun ω ↦ by rw [Real.norm_of_nonneg (by positivity)]; exact hpt4 ω)
   have hint2_est : Integrable (fun ω ↦ ‖intersectionEstimator d m n τ Cτ δ ω - θ₀‖ ^ 2) P :=
-    (hint4_est.add (integrable_const 1)).mono'
-      (((continuous_norm.pow 2).measurable.comp
-        (hmeas_est.sub measurable_const)).aestronglyMeasurable)
-      (ae_of_all _ fun ω ↦ by
-        rw [Real.norm_of_nonneg (by positivity)]
-        have : ‖intersectionEstimator d m n τ Cτ δ ω - θ₀‖ ^ 2 ≤
-            ‖intersectionEstimator d m n τ Cτ δ ω - θ₀‖ ^ 4 + 1 := by
-          nlinarith [sq_nonneg (‖intersectionEstimator d m n τ Cτ δ ω - θ₀‖ ^ 2 - 1)]
-        exact this)
+    (hint4_est.add (integrable_const 1)).mono' (((continuous_norm.pow 2).measurable.comp
+      (hmeas_est.sub measurable_const)).aestronglyMeasurable) (ae_of_all _ fun ω ↦ by
+        rw [Real.norm_of_nonneg (by positivity)]; dsimp only [Pi.add_apply]
+        nlinarith [sq_nonneg (‖intersectionEstimator d m n τ Cτ δ ω - θ₀‖ ^ 2 - 1)])
   have hmom_est : ∫ ω, ‖intersectionEstimator d m n τ Cτ δ ω - θ₀‖ ^ 4 ∂P ≤
       (m + 1 : ℝ) ^ 5 * (256 * Cτ * (d : ℝ) ^ 2 * (τ ^ 2 / (n 0 : ℝ)) ^ 2 + 8 * B ^ 4) := by
-    have hm1 : (1 : ℝ) ≤ m + 1 := by linarith [Nat.cast_nonneg (α := ℝ) m]
-    have hm4 : (1 : ℝ) ≤ (m + 1 : ℝ) ^ 4 := one_le_pow₀ hm1
+    have hm4 : (1 : ℝ) ≤ (m + 1 : ℝ) ^ 4 := one_le_pow₀ (by linarith [Nat.cast_nonneg (α := ℝ) m])
     calc ∫ ω, ‖intersectionEstimator d m n τ Cτ δ ω - θ₀‖ ^ 4 ∂P
         ≤ ∫ ω, ∑ r : Fin (m + 1), ‖prefixEstimator n ω r - θ₀‖ ^ 4 ∂P :=
           integral_mono hint4_est hint_sum hpt4
       _ = ∑ r : Fin (m + 1), ∫ ω, ‖prefixEstimator n ω r - θ₀‖ ^ 4 ∂P :=
           integral_finsetSum _ fun r _ ↦ (hr_bd r).1
-      _ ≤ ∑ _r : Fin (m + 1),
+      _ ≤ (m + 1 : ℝ) *
             ((m + 1 : ℝ) ^ 4 * 256 * Cτ * (d : ℝ) ^ 2 * (τ ^ 2 / (n 0 : ℝ)) ^ 2 + 8 * B ^ 4) :=
-          Finset.sum_le_sum fun r _ ↦ (hr_bd r).2
-      _ = (m + 1 : ℝ) *
-            ((m + 1 : ℝ) ^ 4 * 256 * Cτ * (d : ℝ) ^ 2 * (τ ^ 2 / (n 0 : ℝ)) ^ 2 + 8 * B ^ 4) := by
-          rw [Finset.sum_const, Finset.card_univ, Fintype.card_fin, nsmul_eq_mul, Nat.cast_add,
-            Nat.cast_one]
-      _ = (m + 1 : ℝ) ^ 5 * (256 * Cτ * (d : ℝ) ^ 2 * (τ ^ 2 / (n 0 : ℝ)) ^ 2) +
-            (m + 1 : ℝ) * (8 * B ^ 4) := by ring
+          (Finset.sum_le_sum fun r _ ↦ (hr_bd r).2).trans_eq (by
+            rw [Finset.sum_const, Finset.card_univ, Fintype.card_fin, nsmul_eq_mul]; norm_cast)
       _ ≤ (m + 1 : ℝ) ^ 5 * (256 * Cτ * (d : ℝ) ^ 2 * (τ ^ 2 / (n 0 : ℝ)) ^ 2) +
             (m + 1 : ℝ) ^ 5 * (8 * B ^ 4) := by
+          rw [mul_add, show (m + 1 : ℝ) * ((m + 1 : ℝ) ^ 4 * 256 * Cτ * (d : ℝ) ^ 2 *
+            (τ ^ 2 / (n 0 : ℝ)) ^ 2) = (m + 1 : ℝ) ^ 5 * (256 * Cτ * (d : ℝ) ^ 2 *
+            (τ ^ 2 / (n 0 : ℝ)) ^ 2) by ring]
           gcongr; exact le_mul_of_one_le_left (by positivity) hm4
-      _ = (m + 1 : ℝ) ^ 5 * (256 * Cτ * (d : ℝ) ^ 2 * (τ ^ 2 / (n 0 : ℝ)) ^ 2 + 8 * B ^ 4) := by
-          ring
+      _ = _ := by ring
   exact ⟨hint2_est, hint4_est, hmom_est⟩
 
 lemma split_good_bad_sq_integral {Ω : Type*} [MeasurableSpace Ω] {P : Measure Ω}
@@ -1208,7 +1154,7 @@ lemma split_good_bad_sq_integral {Ω : Type*} [MeasurableSpace Ω] {P : Measure 
   exact add_le_add hEc_int hE_int
 
 /-- **High-probability oracle bound for the intersection estimator
-(`\label{thm:intersection-oracle-max}`, Eq. `\eqref{eq:intersection-oracle-final-max}`)**:
+(Theorem 15, Eq. (4.4))**:
 for `1 ≤ d`, `1 ≤ m`, `h ∈ orderedBiasClass m`, `0 < δ < 1`, and `P ∈ transferClass d m h n τ Cτ`,
 `‖intersectionEstimator d m n τ Cτ δ ω - targetMean P‖ ^ 2` exceeds
 `172804 * (1 + 2 * Cτ) * oracleRate d m h n τ * Real.log ((m + 1 : ℝ) / δ)` with
@@ -1291,8 +1237,8 @@ theorem intersectionEstimator_transferSqRisk_le {d m : ℕ} (hd : 1 ≤ d) (hm :
   let K : ℝ := 172804 * (1 + 2 * Cτ) * oracleRate d m h n τ * Real.log ((m + 1 : ℝ) / δ)
   have hK_nn : 0 ≤ K := by
     have hm1 : (2 : ℝ) ≤ (m + 1 : ℝ) / δ := (le_div_iff₀ hδ0).mpr (by
-      have hm' : (2 : ℝ) ≤ m + 1 := by exact_mod_cast Nat.succ_le_succ hm
-      nlinarith)
+      have : (2 : ℝ) ≤ m + 1 := by exact_mod_cast Nat.succ_le_succ hm
+      linarith)
     exact mul_nonneg (mul_nonneg (mul_nonneg (by norm_num) (by linarith))
       (oracleRate_nonneg d m h n τ)) (Real.log_nonneg (by linarith))
   have hsplit := split_good_bad_sq_integral
@@ -1305,8 +1251,8 @@ theorem intersectionEstimator_transferSqRisk_le {d m : ℕ} (hd : 1 ≤ d) (hm :
   have h4_le : ∫ ω, ‖intersectionEstimator d m n τ Cτ δ ω - targetMean P‖ ^ 4 ∂P ≤
       (m + 1 : ℝ) ^ 6 * (256 * Cτ + 8) := by
     have hq : (d : ℝ) ^ 2 * (τ ^ 2 / (n 0 : ℝ)) ^ 2 ≤ 1 := by
-      have h1 : (d : ℝ) * (τ ^ 2 / (n 0 : ℝ)) ≤ 1 := by simpa only [mul_div_assoc] using hqual
-      have h2 := pow_le_pow_left₀ (by positivity) h1 2
+      have h2 := pow_le_pow_left₀ (by positivity) (by simpa [mul_div_assoc] using hqual :
+        (d : ℝ) * (τ ^ 2 / (n 0 : ℝ)) ≤ 1) 2
       linarith [show ((d : ℝ) * (τ ^ 2 / (n 0 : ℝ))) ^ 2 =
         (d : ℝ) ^ 2 * (τ ^ 2 / (n 0 : ℝ)) ^ 2 by ring]
     have hm5 := pow_le_pow_right₀ (by linarith [Nat.cast_nonneg (α := ℝ) m] : (1 : ℝ) ≤ m + 1)
@@ -1320,24 +1266,40 @@ theorem intersectionEstimator_transferSqRisk_le {d m : ℕ} (hd : 1 ≤ d) (hm :
   have hprod :
       Real.sqrt (P.real {ω | K < ‖intersectionEstimator d m n τ Cτ δ ω - targetMean P‖ ^ 2}) *
       Real.sqrt (∫ ω, ‖intersectionEstimator d m n τ Cτ δ ω - targetMean P‖ ^ 4 ∂P) ≤
-      Real.sqrt δ * (m + 1 : ℝ) ^ 3 * Real.sqrt (256 * Cτ + 8) := by
-    calc Real.sqrt (P.real _) * Real.sqrt _
-        ≤ Real.sqrt δ * ((m + 1 : ℝ) ^ 3 * Real.sqrt (256 * Cτ + 8)) :=
-          mul_le_mul (Real.sqrt_le_sqrt hE_prob) hsqrt_le (Real.sqrt_nonneg _) (Real.sqrt_nonneg _)
-      _ = Real.sqrt δ * (m + 1 : ℝ) ^ 3 * Real.sqrt (256 * Cτ + 8) := by ring
+      Real.sqrt δ * (m + 1 : ℝ) ^ 3 * Real.sqrt (256 * Cτ + 8) :=
+    (mul_le_mul (Real.sqrt_le_sqrt hE_prob) hsqrt_le (Real.sqrt_nonneg _)
+      (Real.sqrt_nonneg _)).trans_eq (by ring)
   exact hsplit.trans (add_le_add_right hprod K)
 
-/-- **Adaptation cost bound**:
+private lemma intersectionEstimator_sub_zero_norm_le {d m : ℕ} {n : Fin (m + 1) → ℕ}
+    (hn0 : 1 ≤ n 0) {τ : ℝ} (hτ : 0 < τ) (Cτ δ : ℝ)
+    (ω : Fin (m + 1) → EuclideanSpace ℝ (Fin d)) :
+    ‖intersectionEstimator d m n τ Cτ δ ω - ω 0‖ ≤ 4 * intersectionRadius d m n τ Cτ δ 0 := by
+  let t := intersectionIndex d m n τ Cτ δ ω
+  obtain ⟨θ, hθ⟩ := nonempty_iInter_intersectionBall_le_intersectionIndex n hτ.le Cτ δ ω
+  have hθ0 := (mem_intersectionBall_iff n τ Cτ δ ω 0 θ).mp
+    (Set.mem_iInter₂.mp hθ 0 (Finset.mem_Iic.mpr (Fin.zero_le t)))
+  have hθt := (mem_intersectionBall_iff n τ Cτ δ ω t θ).mp
+    (Set.mem_iInter₂.mp hθ t (Finset.mem_Iic.mpr le_rfl))
+  rw [prefixEstimator_zero hn0] at hθ0
+  have hanti := intersectionRadius_antitone d m hn0 hτ.le Cτ δ (Fin.zero_le t)
+  calc ‖intersectionEstimator d m n τ Cτ δ ω - ω 0‖
+      = ‖(prefixEstimator n ω t - θ) + (θ - ω 0)‖ := by
+        rw [intersectionEstimator_def, sub_add_sub_cancel]
+    _ ≤ ‖θ - prefixEstimator n ω t‖ + ‖θ - ω 0‖ :=
+        (norm_add_le _ _).trans_eq (by rw [norm_sub_rev])
+    _ ≤ 4 * intersectionRadius d m n τ Cτ δ 0 := by linarith
+
+/-- **Adaptation cost bound (Theorem 15, `adaptable-config.tex:124-127`)**:
 for `1 ≤ d`, `1 ≤ m`, `∀ k, 1 ≤ n k`, `0 < τ`, `0 < Cτ`, and `(d : ℝ) * τ ^ 2 / (n 0 : ℝ) ≤ 1`,
-setting `δ := (1 / 2) * ((d : ℝ) * τ ^ 2 / ((m + 1 : ℝ) ^ 3 * ∑ k, (n k : ℝ))) ^ 2` gives
+setting the source's confidence level `δ := (d : ℝ) * τ ^ 2 / N_total` gives
 `adaptationCost d m (orderedBiasClass m) n τ Cτ (intersectionEstimator d m n τ Cτ δ) ≤
-ENNReal.ofReal (1400000 * (1 + 2 * Cτ) * Real.log ((m + 1 : ℝ) * (∑ k, (n k : ℝ)) /
-((d : ℝ) * τ ^ 2)))`. -/
+ENNReal.ofReal (1400000 * (1 + 2 * Cτ) * Real.log ((m + 1 : ℝ) * N_total / ((d : ℝ) * τ ^ 2)))`. -/
 theorem intersectionEstimator_adaptationCost_le {d m : ℕ} (hd : 1 ≤ d) (hm : 1 ≤ m)
     {n : Fin (m + 1) → ℕ} (hn : ∀ k, 1 ≤ n k) {τ Cτ : ℝ} (hτ : 0 < τ) (hCτ : 0 < Cτ)
     (hqual : (d : ℝ) * τ ^ 2 / (n 0 : ℝ) ≤ 1) :
     let N_total : ℝ := ∑ k : Fin (m + 1), (n k : ℝ)
-    let δ : ℝ := (1 / 2 : ℝ) * ((d : ℝ) * τ ^ 2 / ((m + 1 : ℝ) ^ 3 * N_total)) ^ 2
+    let δ : ℝ := (d : ℝ) * τ ^ 2 / N_total
     adaptationCost d m (orderedBiasClass m) n τ Cτ (intersectionEstimator d m n τ Cτ δ) ≤
       ENNReal.ofReal
         (1400000 * (1 + 2 * Cτ) * Real.log ((m + 1 : ℝ) * N_total / ((d : ℝ) * τ ^ 2))) := by
@@ -1345,74 +1307,162 @@ theorem intersectionEstimator_adaptationCost_le {d m : ℕ} (hd : 1 ≤ d) (hm :
   have hd_pos : (0 : ℝ) < d := by exact_mod_cast hd
   have hm2 : (2 : ℝ) ≤ m + 1 := by exact_mod_cast Nat.succ_le_succ hm
   have hn0_pos : (0 : ℝ) < n 0 := by exact_mod_cast hn 0
+  let k₁ : Fin (m + 1) := Fin.succ ⟨0, hm⟩
+  have hpair := Finset.sum_le_sum_of_subset_of_nonneg (f := fun k ↦ (n k : ℝ))
+    (Finset.subset_univ {0, k₁}) fun _ _ _ ↦ Nat.cast_nonneg _
+  rw [Finset.sum_pair (Fin.succ_ne_zero _).symm] at hpair
+  have hn0_add_1_le : (n 0 : ℝ) + 1 ≤ N_total :=
+    by linarith [(by exact_mod_cast hn k₁ : (1 : ℝ) ≤ n k₁)]
+  have hN_pos : 0 < N_total := by linarith
+  have hdτ_lt_N : (d : ℝ) * τ ^ 2 < N_total := by linarith [(div_le_one hn0_pos).mp hqual]
+  have hδ0 : 0 < δ := by dsimp [δ]; positivity
+  have hδ1 : δ < 1 := (div_lt_one hN_pos).mpr hdτ_lt_N
+  let Q : ℝ := (m + 1 : ℝ) * N_total / ((d : ℝ) * τ ^ 2)
+  have hQ_eq : (m + 1 : ℝ) / δ = Q := by dsimp [δ, Q]; field_simp [hd_pos.ne', hτ.ne', hN_pos.ne']
+  have hQ_ge2 : 2 ≤ Q := (le_div_iff₀ (by positivity)).mpr
+    (mul_le_mul hm2 hdτ_lt_N.le (by positivity) (by linarith))
+  have hlogQ_ge := log_div_ge_half_of_two_le hQ_ge2
+  have hlog_inv_le : Real.log (1 / δ) ≤ Real.log Q := by
+    refine Real.log_le_log (one_div_pos.mpr hδ0) ?_
+    rw [show 1 / δ = N_total / ((d : ℝ) * τ ^ 2) by
+      dsimp [δ]; field_simp [hd_pos.ne', hτ.ne', hN_pos.ne']]
+    exact div_le_div_of_nonneg_right (le_mul_of_one_le_left hN_pos.le (by linarith)) (by positivity)
+  have hL_le : max 1 (Real.log (1 / δ)) ≤ 2 * Real.log Q := max_le (by linarith) (by linarith)
+  refine adaptationCost_le fun h hh ↦ ?_
+  have hr_pos := oracleRate_pos hd h hn hτ
+  have hr_ge : δ ≤ oracleRate d m h n τ := oracleRate_ge_allPooled d m h hn τ
+  rw [ENNReal.div_le_iff_le_mul (Or.inl (ENNReal.ofReal_pos.mpr hr_pos).ne')
+    (Or.inl ENNReal.ofReal_ne_top)]
+  refine iSup_le fun Psub ↦ ?_
+  let P : Measure (Fin (m + 1) → EuclideanSpace ℝ (Fin d)) := Psub.1
+  have hP : P ∈ transferClass d m h n τ Cτ := Psub.2
+  have _ : IsProbabilityMeasure P := isProbabilityMeasure_of_mem_transferClass hP
+  have hball := integral_mem_biasBall_of_mem_transferClass hP
+  have hbias1 : ∀ k : Fin (m + 1), ‖(∫ ω', ω' k ∂P) - targetMean P‖ ≤ 1 := fun k ↦ by
+    cases k using Fin.cases with
+    | zero => rw [targetMean_def, sub_self, norm_zero]; exact zero_le_one
+    | succ j => rw [targetMean_def]; exact (hball j).trans (hh.1 j).2
+  obtain ⟨hint2, _, _⟩ := intersectionEstimator_moment_bound_core (δ := δ) (τ := τ)
+    hn (fun k ↦ integrable_coord_of_mem_transferClass hP k)
+    (fun k ↦ integrable_norm_sub_pow_four_of_mem_transferClass hP k)
+    (fun k ↦ integral_norm_sub_pow_four_le_of_mem_transferClass hP k) hCτ (targetMean P)
+    zero_le_one hbias1
+  rw [transferSqRisk_eq_ofReal_transferRiskReal hint2, transferRiskReal_def,
+    ← ENNReal.ofReal_mul (by positivity)]
+  refine ENNReal.ofReal_le_ofReal ?_
+  let est := intersectionEstimator d m n τ Cτ δ; let θ₀ := targetMean P
+  let K : ℝ := 172804 * (1 + 2 * Cτ) * oracleRate d m h n τ * Real.log Q
+  let E : Set (Fin (m + 1) → EuclideanSpace ℝ (Fin d)) := {ω | K < ‖est ω - θ₀‖ ^ 2}
+  have hE_meas : MeasurableSet E := measurableSet_lt measurable_const
+    ((continuous_norm.measurable.comp
+      ((measurable_intersectionEstimator d m n τ Cτ δ).sub measurable_const)).pow_const 2)
+  have hE_prob : P.real E ≤ δ :=
+    (ENNReal.le_ofReal_iff_toReal_le (measure_ne_top P _) hδ0.le).mp (by
+      simpa only [E, K, hQ_eq, est, θ₀] using intersectionEstimator_highProb_le hd hm hh hδ0 hδ1 hP)
+  have hEc_int : ∫ ω in Eᶜ, ‖est ω - θ₀‖ ^ 2 ∂P ≤ K :=
+    (integral_mono_ae hint2.integrableOn (integrable_const K) ((ae_restrict_mem hE_meas.compl).mono
+      fun ω hω ↦ by simpa only [E, Set.mem_compl_iff, Set.mem_ofPred_eq, not_lt] using hω)).trans
+      ((setIntegral_const K).le.trans (by
+        rw [smul_eq_mul]
+        exact mul_le_of_le_one_left (by dsimp [K]; positivity) measureReal_le_one))
+  let ρ₀ : ℝ := intersectionRadius d m n τ Cτ δ 0
+  have hρ₀_sq : ρ₀ ^ 2 ≤ 1152 * (1 + 2 * Cτ) * (1 + Real.log Q) := by
+    have hIic0 : ∑ j ∈ Finset.Iic (0 : Fin (m + 1)), (n j : ℝ) = (n 0 : ℝ) := by
+      rw [show Finset.Iic (0 : Fin (m + 1)) = {0} by ext k; simp, Finset.sum_singleton]
+    have hρ₀_eq : ρ₀ = (24 * Real.sqrt (1 + 2 * Cτ)) *
+        ((τ / Real.sqrt (n 0 : ℝ)) * (Real.sqrt d + Real.sqrt (Real.log Q))) := by
+      dsimp only [ρ₀]; rw [intersectionRadius_apply, intersectionCalibConst_def,
+        rawConfidenceRadius_apply, hIic0, hQ_eq]
+    have hsq_sum : (Real.sqrt d + Real.sqrt (Real.log Q)) ^ 2 ≤ 2 * ((d : ℝ) + Real.log Q) := by
+      have := Real.sq_sqrt (Nat.cast_nonneg d); have := Real.sq_sqrt (by linarith : 0 ≤ Real.log Q)
+      nlinarith [sq_nonneg (Real.sqrt d - Real.sqrt (Real.log Q))]
+    have hτ_div_n0 : τ ^ 2 / (n 0 : ℝ) ≤ 1 :=
+      (le_mul_of_one_le_left (by positivity) (by exact_mod_cast hd : (1 : ℝ) ≤ d)).trans
+        (by simpa [mul_div_assoc] using hqual)
+    calc ρ₀ ^ 2 = 576 * (1 + 2 * Cτ) * (τ ^ 2 / (n 0 : ℝ)) *
+            (Real.sqrt d + Real.sqrt (Real.log Q)) ^ 2 := by
+          rw [hρ₀_eq, mul_pow, mul_pow, mul_pow, div_pow,
+            Real.sq_sqrt (by linarith), Real.sq_sqrt hn0_pos.le]; ring
+      _ ≤ 576 * (1 + 2 * Cτ) * (τ ^ 2 / (n 0 : ℝ)) * (2 * ((d : ℝ) + Real.log Q)) := by gcongr
+      _ = 1152 * (1 + 2 * Cτ) *
+            ((d : ℝ) * τ ^ 2 / (n 0 : ℝ) + (τ ^ 2 / (n 0 : ℝ)) * Real.log Q) := by ring
+      _ ≤ 1152 * (1 + 2 * Cτ) * (1 + 1 * Real.log Q) := by gcongr
+      _ = _ := by ring
+  have hint_Z2 : Integrable (fun ω ↦ ‖ω 0 - θ₀‖ ^ 2) P := by
+    simpa only [θ₀, targetMean_def] using integrable_norm_sub_sq_of_mem_transferClass hP 0
+  have hE_int : ∫ ω in E, ‖est ω - θ₀‖ ^ 2 ∂P ≤
+      32 * ρ₀ ^ 2 * P.real E + 2 * ∫ ω in E, ‖ω 0 - θ₀‖ ^ 2 ∂P := by
+    have hE_pt : ∀ ω, ‖est ω - θ₀‖ ^ 2 ≤ 32 * ρ₀ ^ 2 + 2 * ‖ω 0 - θ₀‖ ^ 2 := fun ω ↦ by
+      have htri := (norm_add_le (est ω - ω 0) (ω 0 - θ₀)).trans' (by rw [sub_add_sub_cancel])
+      have htri2 := pow_le_pow_left₀ (norm_nonneg _) htri 2
+      have hsub := intersectionEstimator_sub_zero_norm_le (hn 0) hτ Cτ δ ω
+      nlinarith [sq_nonneg (‖est ω - ω 0‖ - ‖ω 0 - θ₀‖), pow_le_pow_left₀ (norm_nonneg _) hsub 2]
+    refine (setIntegral_mono_on hint2.integrableOn
+      ((integrableOn_const (hs := measure_ne_top P E)).add (hint_Z2.integrableOn.const_mul 2))
+      hE_meas fun ω _ ↦ hE_pt ω).trans_eq ?_
+    dsimp only [Pi.add_apply]
+    rw [integral_add (integrableOn_const (hs := measure_ne_top P E))
+        (hint_Z2.integrableOn.const_mul 2),
+      setIntegral_const, smul_eq_mul, mul_comm (P.real E), integral_const_mul]
+  have hterm_rho : 32 * ρ₀ ^ 2 * P.real E ≤
+      110592 * (1 + 2 * Cτ) * oracleRate d m h n τ * Real.log Q := by
+    have h1 : 1 + Real.log Q ≤ 3 * Real.log Q := by linarith
+    have hρ_bd : 32 * ρ₀ ^ 2 ≤ 110592 * (1 + 2 * Cτ) * Real.log Q := by
+      nlinarith [hρ₀_sq, show 0 ≤ 1 + 2 * Cτ by linarith]
+    exact (mul_le_mul hρ_bd (hE_prob.trans hr_ge) measureReal_nonneg (by positivity)).trans_eq
+      (by ring)
+  have hterm_Z : 2 * ∫ ω in E, ‖ω 0 - θ₀‖ ^ 2 ∂P ≤
+      (96 + 128 * Cτ) * oracleRate d m h n τ * Real.log Q := by
+    have hC_nn : 0 ≤ 24 + 32 * Cτ := by linarith
+    have hZ1 := (setIntegral_target_norm_sq_le_of_mem_transferClass
+      hd hδ0 hδ1 hqual hP hE_meas hE_prob).trans (by gcongr :
+        (24 + 32 * Cτ) * δ * max 1 (Real.log (1 / δ)) ≤
+          (24 + 32 * Cτ) * oracleRate d m h n τ * (2 * Real.log Q))
+    exact (mul_le_mul_of_nonneg_left hZ1 zero_le_two).trans_eq (by ring)
+  rw [← integral_add_compl hE_meas hint2, add_comm]
+  refine (add_le_add hEc_int (hE_int.trans (add_le_add hterm_rho hterm_Z))).trans ?_
+  have hsum_eq : K + 110592 * (1 + 2 * Cτ) * oracleRate d m h n τ * Real.log Q +
+      (96 + 128 * Cτ) * oracleRate d m h n τ * Real.log Q =
+      (283492 + 566920 * Cτ) * (oracleRate d m h n τ * Real.log Q) := by dsimp only [K]; ring
+  rw [← add_assoc, hsum_eq]
+  have hC_le : 283492 + 566920 * Cτ ≤ 1400000 * (1 + 2 * Cτ) := by linarith
+  exact (mul_le_mul_of_nonneg_right hC_le (mul_nonneg hr_pos.le (by linarith))).trans_eq (by ring)
+
+/-- **Adaptation cost bound for $m \ge 2$ with literal
+$\log(m N_{\mathrm{total}} / (d \tau^2))$ (Theorem 15, `adaptable-config.tex:124-127`)**:
+when `2 ≤ m`, `log((m + 1) * N_total / (d * τ^2)) ≤ 2 * log(m * N_total / (d * τ^2))`,
+recovering the paper's literal logarithmic factor up to a factor of `2`. -/
+theorem intersectionEstimator_adaptationCost_le_of_two_le {d m : ℕ} (hd : 1 ≤ d) (hm : 2 ≤ m)
+    {n : Fin (m + 1) → ℕ} (hn : ∀ k, 1 ≤ n k) {τ Cτ : ℝ} (hτ : 0 < τ) (hCτ : 0 < Cτ)
+    (hqual : (d : ℝ) * τ ^ 2 / (n 0 : ℝ) ≤ 1) :
+    let N_total : ℝ := ∑ k : Fin (m + 1), (n k : ℝ)
+    let δ : ℝ := (d : ℝ) * τ ^ 2 / N_total
+    adaptationCost d m (orderedBiasClass m) n τ Cτ (intersectionEstimator d m n τ Cτ δ) ≤
+      ENNReal.ofReal
+        (2800000 * (1 + 2 * Cτ) * Real.log ((m : ℝ) * N_total / ((d : ℝ) * τ ^ 2))) := by
+  intro N_total δ
+  have hd_pos : (0 : ℝ) < d := by exact_mod_cast hd
+  have hm_ge2 : (2 : ℝ) ≤ m := by exact_mod_cast hm
+  have hn0_pos : (0 : ℝ) < n 0 := by exact_mod_cast hn 0
   have hn0_le : (n 0 : ℝ) ≤ N_total :=
     Finset.single_le_sum (fun _ _ ↦ Nat.cast_nonneg _) (Finset.mem_univ 0)
   have hN_pos : 0 < N_total := lt_of_lt_of_le hn0_pos hn0_le
   have hdτ_le_N : (d : ℝ) * τ ^ 2 ≤ N_total := ((div_le_one hn0_pos).mp hqual).trans hn0_le
-  have hfrac_le : (d : ℝ) * τ ^ 2 / ((m + 1 : ℝ) ^ 3 * N_total) ≤ 1 / 8 := by
-    rw [div_le_iff₀ (by positivity)]
-    have h8 : (8 : ℝ) ≤ (m + 1 : ℝ) ^ 3 :=
-      (by norm_num : (8 : ℝ) = 2 ^ 3).symm ▸ pow_le_pow_left₀ (by norm_num) hm2 3
-    calc (d : ℝ) * τ ^ 2 ≤ N_total := hdτ_le_N
-      _ = 1 / 8 * (8 * N_total) := by ring
-      _ ≤ 1 / 8 * ((m + 1 : ℝ) ^ 3 * N_total) := by gcongr
-  have hδ0 : 0 < δ := by dsimp only [δ]; positivity
-  have hδ1 : δ < 1 := by
-    have hsq := pow_le_pow_left₀ (by positivity) hfrac_le 2
-    dsimp only [δ]; linarith
-  let Q : ℝ := (m + 1 : ℝ) * N_total / ((d : ℝ) * τ ^ 2)
-  have hQ_ge2 : 2 ≤ Q := (le_div_iff₀ (by positivity)).mpr
-    (calc 2 * ((d : ℝ) * τ ^ 2) ≤ (m + 1 : ℝ) * N_total :=
-        mul_le_mul hm2 hdτ_le_N (by positivity) (by linarith))
-  have hlogQ_ge := log_div_ge_half_of_two_le hQ_ge2
-  have hlog_le : Real.log ((m + 1 : ℝ) / δ) ≤ 8 * Real.log Q := by
-    have hdiv_eq : (m + 1 : ℝ) / δ = 2 * (m + 1 : ℝ) ^ 7 * (N_total / ((d : ℝ) * τ ^ 2)) ^ 2 := by
-      dsimp only [δ]; field_simp [hd_pos.ne', hτ.ne', hN_pos.ne']
-    have hpow27 :=
-      pow_le_pow_right₀ ((one_le_div (by positivity)).mpr hdτ_le_N) (by norm_num : 2 ≤ 7)
-    have hle_Q8 : (m + 1 : ℝ) / δ ≤ Q ^ 8 := by
-      rw [hdiv_eq]
-      have h1 : 2 * ((m + 1 : ℝ) ^ 7 * (N_total / ((d : ℝ) * τ ^ 2)) ^ 2) ≤
-          Q * ((m + 1 : ℝ) ^ 7 * (N_total / ((d : ℝ) * τ ^ 2)) ^ 7) :=
-        mul_le_mul hQ_ge2 (mul_le_mul_of_nonneg_left hpow27 (by positivity))
-          (by positivity) (by positivity)
-      linarith [show Q * ((m + 1 : ℝ) ^ 7 * (N_total / ((d : ℝ) * τ ^ 2)) ^ 7) = Q ^ 8 by
-        dsimp only [Q]; ring]
-    exact (Real.log_le_log (by positivity) hle_Q8).trans_eq (by rw [Real.log_pow]; norm_num)
-  refine adaptationCost_le fun h hh ↦ ?_
-  have hr_pos := oracleRate_pos hd h hn hτ
-  have hr_ge := oracleRate_ge_allPooled d m h hn τ
-  rw [ENNReal.div_le_iff_le_mul (Or.inl (ENNReal.ofReal_pos.mpr hr_pos).ne')
-    (Or.inl ENNReal.ofReal_ne_top)]
-  refine iSup_le fun P ↦ (intersectionEstimator_transferSqRisk_le hd hm hh hδ0 hδ1 hqual P.2).trans
-    ?_
-  rw [← ENNReal.ofReal_mul (by positivity)]
-  refine ENNReal.ofReal_le_ofReal ?_
-  have hsqrt_δ : Real.sqrt δ =
-      (1 / Real.sqrt 2) * ((d : ℝ) * τ ^ 2 / ((m + 1 : ℝ) ^ 3 * N_total)) := by
-    dsimp only [δ]
-    rw [Real.sqrt_mul (by norm_num), Real.sqrt_sq (by positivity), one_div, Real.sqrt_inv, one_div]
-  have hsqrt_poly : Real.sqrt (256 * Cτ + 8) / Real.sqrt 2 ≤ 128 * Cτ + 5 := by
-    rw [← Real.sqrt_div (by positivity), show (256 * Cτ + 8) / 2 = 128 * Cτ + 4 by ring]
-    exact (Real.sqrt_le_sqrt (by nlinarith [sq_nonneg (128 * Cτ)])).trans_eq
-      (Real.sqrt_sq (by positivity))
-  have hcs_term : Real.sqrt δ * (m + 1 : ℝ) ^ 3 * Real.sqrt (256 * Cτ + 8) ≤
-      (256 * Cτ + 10) * oracleRate d m h n τ * Real.log Q := by
-    calc Real.sqrt δ * (m + 1 : ℝ) ^ 3 * Real.sqrt (256 * Cτ + 8)
-        = ((d : ℝ) * τ ^ 2 / N_total) * (Real.sqrt (256 * Cτ + 8) / Real.sqrt 2) := by
-          rw [hsqrt_δ]; field_simp [Real.sqrt_ne_zero'.mpr zero_lt_two]
-      _ ≤ oracleRate d m h n τ * (128 * Cτ + 5) :=
-          mul_le_mul hr_ge hsqrt_poly (by positivity) hr_pos.le
-      _ ≤ (oracleRate d m h n τ * (128 * Cτ + 5)) * (2 * Real.log Q) :=
-          le_mul_of_one_le_right (by positivity) (by linarith)
-      _ = (256 * Cτ + 10) * oracleRate d m h n τ * Real.log Q := by ring
-  have hgood_term : 172804 * (1 + 2 * Cτ) * oracleRate d m h n τ * Real.log ((m + 1 : ℝ) / δ) ≤
-      1382432 * (1 + 2 * Cτ) * oracleRate d m h n τ * Real.log Q := by
-    calc 172804 * (1 + 2 * Cτ) * oracleRate d m h n τ * Real.log ((m + 1 : ℝ) / δ)
-        ≤ 172804 * (1 + 2 * Cτ) * oracleRate d m h n τ * (8 * Real.log Q) :=
-          mul_le_mul_of_nonneg_left hlog_le (by positivity)
-      _ = 1382432 * (1 + 2 * Cτ) * oracleRate d m h n τ * Real.log Q := by ring
-  nlinarith [mul_nonneg hr_pos.le (by linarith : 0 ≤ Real.log Q)]
+  let P : ℝ := (m : ℝ) * N_total / ((d : ℝ) * τ ^ 2)
+  have hP_ge2 : 2 ≤ P :=
+    (le_div_iff₀ (by positivity)).mpr (mul_le_mul hm_ge2 hdτ_le_N (by positivity) (by linarith))
+  have hlog_le : Real.log ((m + 1 : ℝ) * N_total / ((d : ℝ) * τ ^ 2)) ≤ 2 * Real.log P := by
+    have h1 : (m + 1 : ℝ) * N_total / ((d : ℝ) * τ ^ 2) ≤ 2 * P := by
+      have hm1 : (m + 1 : ℝ) ≤ 2 * (m : ℝ) := by linarith
+      calc (m + 1 : ℝ) * N_total / ((d : ℝ) * τ ^ 2)
+          ≤ (2 * (m : ℝ)) * N_total / ((d : ℝ) * τ ^ 2) := by gcongr
+        _ = 2 * P := by dsimp only [P]; ring
+    exact (Real.log_le_log (by positivity) (h1.trans (by nlinarith : 2 * P ≤ P ^ 2))).trans_eq
+      (by rw [Real.log_pow, Nat.cast_ofNat])
+  refine (intersectionEstimator_adaptationCost_le hd (by omega) hn hτ hCτ hqual).trans
+    (ENNReal.ofReal_le_ofReal ?_)
+  have := mul_le_mul_of_nonneg_left hlog_le (by positivity : 0 ≤ 1400000 * (1 + 2 * Cτ))
+  linarith
 
 /-- **Single-source adaptation cost**: when $m = 1$,
 `orderedBiasClass 1` equals the full hypercube `{h : Fin 1 → ℝ | ∀ k, 0 ≤ h k ∧ h k ≤ 1}`. -/
@@ -1420,7 +1470,7 @@ theorem intersectionEstimator_adaptationCost_fin_one_le {d : ℕ} (hd : 1 ≤ d)
     {n : Fin 2 → ℕ} (hn : ∀ k, 1 ≤ n k) {τ Cτ : ℝ} (hτ : 0 < τ) (hCτ : 0 < Cτ)
     (hqual : (d : ℝ) * τ ^ 2 / (n 0 : ℝ) ≤ 1) :
     let N_total : ℝ := (n 0 : ℝ) + (n 1 : ℝ)
-    let δ : ℝ := (1 / 2 : ℝ) * ((d : ℝ) * τ ^ 2 / (8 * N_total)) ^ 2
+    let δ : ℝ := (d : ℝ) * τ ^ 2 / N_total
     adaptationCost d 1 {h : Fin 1 → ℝ | ∀ k, 0 ≤ h k ∧ h k ≤ 1} n τ Cτ
         (intersectionEstimator d 1 n τ Cτ δ) ≤
       ENNReal.ofReal (1400000 * (1 + 2 * Cτ) * Real.log (2 * N_total / ((d : ℝ) * τ ^ 2))) := by
@@ -1428,9 +1478,7 @@ theorem intersectionEstimator_adaptationCost_fin_one_le {d : ℕ} (hd : 1 ≤ d)
   have h := intersectionEstimator_adaptationCost_le hd le_rfl hn hτ hCτ hqual
   have hN : (∑ k : Fin 2, (n k : ℝ)) = N_total := Fin.sum_univ_two _
   have hm2 : ((1 : ℕ) + 1 : ℝ) = 2 := by norm_num
-  have h8 : (2 : ℝ) ^ 3 = 8 := by norm_num
-  dsimp only at h
-  rwa [orderedBiasClass_fin_one_eq, hN, hm2, h8] at h
+  dsimp only at h; rwa [orderedBiasClass_fin_one_eq, hN, hm2] at h
 
 /-- **Single-source intrinsic cost upper bound**:
 $\mathfrak{C}^\star([0, 1]^1) \le C_1 \log(2 (n_0 + n_1) / (d \tau^2))$. -/
@@ -1444,7 +1492,5 @@ theorem intrinsicCost_fin_one_le {d : ℕ} (hd : 1 ≤ d)
     (intersectionEstimator_adaptationCost_fin_one_le hd hn hτ hCτ hqual)
 
 end MainTheorems
-
 end Papers.arxiv_2605_09471
-
 end

@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Xuan Gong, Dekui Peng, "Cofinal types of
-   topological groups", arXiv:2605.25445, https://arxiv.org/abs/2605.25445. Original paper
+   topological groups", arXiv:2605.25445v2, https://arxiv.org/abs/2605.25445v2. Original paper
    copyright (c) 2026 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -24,15 +24,15 @@ import Mathlib.Topology.UrysohnsLemma
 /-!
 # Precompact Uniform Spaces and the Feng–Gartside Theorem
 
-This module formalizes the precompactness and uniform-weight results (`Lemma \ref{FG}` and
-`Corollary \ref{compact}`, `CofTypeTopG_revised.tex:1040–1054`) of Gong and Peng
-(`arXiv:2605.25445` v2):
+This module formalizes the precompactness and uniform-weight results (Lemma 3.9 and
+Corollary 3.10, `CofTypeTopG_revised.tex:1040–1054`) of Gong and Peng
+(`arXiv:2605.25445v2`):
 
 1. **Precompactness (`IsPrecompactUniformSpace`)**: equivalence with `TotallyBounded Set.univ`
    and automatic precompactness of compact uniform spaces.
 2. **Compact Uniform Weight (`uniformCharacter_eq_topologicalWeight_of_compact_t2`)**: for every
    infinite compact Hausdorff uniform space $(X, \mathcal{U})$, $w(\mathcal{U}) = w(X)$.
-3. **Feng–Gartside Lemma (`\label{FG}`, `uniformity_tukeyEquiv_finset_of_precompact`)**: for
+3. **Feng–Gartside Lemma (Lemma 3.9, `uniformity_tukeyEquiv_finset_of_precompact`)**: for
    every infinite $T_0$ precompact uniform space $(X, \mathcal{U})$ of uniform weight $\tau$,
    $(\mathcal{U}, \supseteq) =_T [\tau]^{<\omega}$.
 
@@ -46,12 +46,12 @@ This module formalizes the precompactness and uniform-weight results (`Lemma \re
 
 ## Source correspondence
 
-In `CofTypeTopG_revised.tex` (`arXiv:2605.25445` v2):
+In `CofTypeTopG_revised.tex` (`arXiv:2605.25445v2`):
 
-- Precompactness and Lemma `FG` (`\label{FG}`, `CofTypeTopG_revised.tex:1040`):
+- Precompactness and Lemma 3.9 (`CofTypeTopG_revised.tex:1040`):
   `IsPrecompactUniformSpace`, `isPrecompactUniformSpace_iff_totallyBounded_univ`,
   `uniformity_tukeyEquiv_finset_of_precompact`.
-- Corollary `compact` weight equality (`\label{compact}`, `CofTypeTopG_revised.tex:1043–1054`):
+- Corollary 3.10 weight equality (`CofTypeTopG_revised.tex:1043–1054`):
   `uniformCharacter_eq_topologicalWeight_of_compact_t2`.
 
 ## Formalization notes
@@ -62,7 +62,7 @@ convention (`[T2Space X]`) for compact spaces (`CofTypeTopG_revised.tex:1043–1
 stated explicitly as typeclass binders in Lean.
 -/
 
-@[expose] public section
+public section
 
 open Filter Order PaperLib PaperLib.Order Set Topology
 open scoped Cardinal Ordinal SetRel Uniformity
@@ -71,12 +71,13 @@ namespace Papers.arxiv_2605_25445
 
 universe u
 
-/-! ### Precompactness and Feng–Gartside Lemma `FG` (`\label{FG}`) -/
+/-! ### Precompactness and Feng–Gartside Lemma (Lemma 3.9) -/
 
 section PrecompactAndWeight
 
 /-- A uniform space `(X, 𝒰)` is *precompact* if for every entourage `U ∈ 𝒰`, `X` is covered by
 finitely many `U`-balls `{y : X | (a, y) ∈ U}`. -/
+@[expose]
 def IsPrecompactUniformSpace (X : Type u) [UniformSpace X] : Prop :=
   ∀ U ∈ uniformity X, ∃ s : Finset X, (⋃ a ∈ s, {y : X | (a, y) ∈ U}) = Set.univ
 

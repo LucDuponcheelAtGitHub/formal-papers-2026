@@ -63,20 +63,20 @@ Negative Refractive Index Material*, `arXiv:2603.10483v1`.
 
 ## Source correspondence
 
-* `\label{Section 1}` (`(A0-1)`, `(A0-2)`), `\label{rem2.1}`:
+* `Section 1` (`(A0-1)`, `(A0-2)`), `Remark 2.1`:
   `sInf_norm_closure_pos_of_admissibleLtNegOne`, `exists_ray_inner_margin_of_admissibleLtNegOne`.
-* `\label{Section 3.1}`, `\label{3.1}`, `\label{def3.1}`, `\label{lem3.1}`:
+* `Section 3.1`, `(3.1)`, `Definition 3.1`, `Lemma 3.1`:
   `ovalCapThreshold_inner_sub_pos`, `ovalProfileLtNegOne_radicand_nonneg`,
   `ovalProfileLtNegOne_radicand_pos`, `ovalProfileLtNegOne_pos`, `ovalProfileLtNegOne_cartesian`,
   `ovalProfileLtNegOne_ge_min`, `ovalProfileLtNegOne_axis`, `ovalProfileLtNegOne_le_max`,
   `ovalProfileLtNegOne_eq_max_of_inner_eq`, `norm_sub_ovalProfileLtNegOne_bounds`,
   `ovalCapThreshold_sub_inv_kappa_bounds`.
-* `\label{lem3.2}`, `\label{rem4.3}`, `\label{def3.2}`, `\label{rem3.1}`:
+* `Lemma 3.2`, `Remark 4.3`, `Definition 3.2`, `Remark 3.1`:
   `exists_lipschitzOnWith_of_admissibleLtNegOne`,
   `measure_refractorSingularSet_eq_zero_of_lt_neg_one`,
   `iUnion_refractorMapLtNegOne_subset`, `iUnion_refractorMapLtNegOne_eq_closure`,
   `traceMapLtNegOne_closure_eq`.
-* `\label{lem3.5}`, `\label{lem3.7}`, `\label{prop4.2}`:
+* `Lemma 3.5`, `Lemma 3.7`, `Proposition 4.2`:
   `differentiableAt_ovalProfileLtNegOne`, `isSnellRefraction_ovalProfileLtNegOne`,
   `inner_ovalNormal_tangent_eq_zero_lt_neg_one`,
   `refractorUnitNormal_eq_of_isSupportingOvalLtNegOne`,
@@ -85,10 +85,10 @@ Negative Refractive Index Material*, `arXiv:2603.10483v1`.
 
 ## Formalization notes
 
-* In `arXiv:2603.10483v1`, `\label{lem3.1}` (c), $|P - h(x, P, b)x| \le (b - |P|) / \kappa$ fails
+* In `arXiv:2603.10483v1`, `Lemma 3.1(c)`, $|P - h(x, P, b)x| \le (b - |P|) / \kappa$ fails
   near the cap boundary (`counterexample_lem3_1_c`); the sharp upper bound is $(b - |P|) /
   (\kappa + 1)$ (`norm_sub_ovalProfileLtNegOne_bounds`).
-* In `arXiv:2603.10483v1`, `\label{lem3.1}` (d), the lower bound $\sqrt{b - \kappa |P|} /
+* In `arXiv:2603.10483v1`, `Lemma 3.1(d)`, the lower bound $\sqrt{b - \kappa |P|} /
   (-\kappa |P| \sqrt{1 - \kappa})$ has an extra $\sqrt{|P|}$ factor in the denominator and fails
   for small $|P|$ (`counterexample_lem3_1_d`); `ovalCapThreshold_sub_inv_kappa_bounds` proves the
   homogeneous lower bound $(b - \kappa |P|) / (\kappa^2 |P|) \le I_\kappa(P, b) - \kappa^{-1}$.
@@ -237,7 +237,7 @@ theorem exists_ray_inner_margin_of_admissibleLtNegOne {n : ℕ} {κ τ r₀ : �
   have hr_div : 2 * r / ‖P‖ < τ / 2 := (div_lt_iff₀ hP_pos).mpr (by linarith)
   linarith [(abs_sub_le_iff.mp hcs).2, hsep x hx P hP]
 
-/-! ### Section 2: Cartesian oval equation and profile bounds (`\label{lem3.1}`) -/
+/-! ### Section 2: Cartesian oval equation and profile bounds (`Lemma 3.1`) -/
 
 private lemma oval_const_pos {n : ℕ} {κ : ℝ} (hκ : κ < -1)
     {P : EuclideanSpace ℝ (Fin n)} (hP : P ≠ 0) {b : ℝ}
@@ -669,7 +669,7 @@ theorem counterexample_lem3_1_d :
     linarith
   rw [hlhs]; linarith
 
-/-! ### Section 3: Uniform Lipschitz continuity and singular set nullity (`\label{lem3.2}`) -/
+/-! ### Section 3: Uniform Lipschitz continuity and singular set nullity (`Lemma 3.2`) -/
 
 /-- Under `AdmissibleDomainsLtNegOne κ τ r₀ Ω D`, there is a uniform margin $\delta > 0$ such that
 whenever $P \in \overline{D}$, $\kappa \|P\| < b < \|P\|$, and $b - \kappa \|P\| \le
@@ -885,7 +885,7 @@ theorem measure_refractorSingularSet_eq_zero_of_lt_neg_one {n : ℕ} {κ τ r₀
       · exact Or.inl ⟨hx_cl, hx_int⟩
   exact measure_mono_null hsub (measure_union_null hfront (ae_iff.mp hae))
 
-/-! ### Section 4: Refractor and trace mapping images (`\label{rem3.1}`) -/
+/-! ### Section 4: Refractor and trace mapping images (`Remark 3.1`) -/
 
 /-- The image $\bigcup_{x \in \overline{\Omega}} \mathcal{N}_{\mathcal{R}}(x)$ of the multi-valued
 refractor mapping is contained in $\overline{D}$. -/

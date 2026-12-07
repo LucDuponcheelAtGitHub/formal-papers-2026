@@ -11,12 +11,14 @@ module
    authors is implied. See README.md.
 -/
 
+public import PaperLib.NumberTheory.FibonacciPolynomial.Lucas
 public import PaperLib.NumberTheory.LucasLehmer.LucasNumber
 public import Mathlib.Data.Matrix.Basic
 public import Mathlib.Data.ZMod.Basic
 public import Mathlib.LinearAlgebra.Matrix.Determinant.Basic
 public import Mathlib.LinearAlgebra.Matrix.NonsingularInverse
 
+import PaperLib.NumberTheory.FibonacciPolynomial.JacobsthalIdentities
 import Mathlib.Tactic.Linarith
 import Mathlib.Tactic.NormNum
 import Mathlib.Tactic.Ring
@@ -25,24 +27,22 @@ import Mathlib.Tactic.Ring
 # Fibonacci, Lucas, Leonardo, and Jacobsthal Sequences and the Leonardo Q-Matrix
 
 This module formalizes the four integer sequences of Section 1 of Karagöz and Özgür
-(`arXiv:2606.24936v1`), reusing `Nat.fib` from Mathlib and `Nat.lucas` from `PaperLib`,
-defining the Leonardo sequence `leonardo` (OEIS A001595) and the Jacobsthal sequence
-`jacobsthal` (OEIS A001045), and establishing their linear relations, closed forms, Cassini
-identity, and the $3 \times 3$ Leonardo $Q$-matrix power and invertibility formulas.
+(`arXiv:2606.24936v1`), reusing `Nat.fib` from Mathlib and `Nat.lucas`, `Nat.jacobsthal` from
+`PaperLib`, defining the Leonardo sequence `leonardo` (OEIS A001595), and establishing their linear
+relations, closed forms, Cassini identity, and the $3 \times 3$ Leonardo $Q$-matrix power and
+invertibility formulas.
 
 ## Main declarations
 
 - `Papers.arxiv_2606_24936.leonardo`: the Leonardo sequence $\mathcal{L}_0 = 1$,
   $\mathcal{L}_1 = 1$, $\mathcal{L}_{k+2} = \mathcal{L}_{k+1} + \mathcal{L}_k + 1$.
-- `Papers.arxiv_2606_24936.jacobsthal`: the Jacobsthal sequence $J_0 = 0$, $J_1 = 1$,
-  $J_{m+2} = J_{m+1} + 2 J_m$.
+- `Papers.arxiv_2606_24936.jacobsthal_lt_jacobsthal_iff`: strict monotonicity equivalence for
+  `Nat.jacobsthal` on indices $m, n \ge 2$.
 - `Papers.arxiv_2606_24936.leonardo_eq_two_mul_fib_succ_sub_one`: the linear bridge
   $\mathcal{L}_n = 2 F_{n+1} - 1$.
 - `Papers.arxiv_2606_24936.five_mul_leonardo_add_five_eq`,
   `Papers.arxiv_2606_24936.two_mul_lucas_eq_leonardo`: linear bridges between Leonardo and Lucas
   numbers.
-- `Papers.arxiv_2606_24936.three_mul_jacobsthal_intCast`: the closed form
-  $3 J_m = 2^m - (-1)^m$ over $\mathbb{Z}$.
 - `Papers.arxiv_2606_24936.leonardo_cassini`: the Leonardo Cassini identity
   $\mathcal{L}_n^2 - \mathcal{L}_{n-1}\mathcal{L}_{n+1} =
   \mathcal{L}_{n-1} - \mathcal{L}_{n-2} + 4(-1)^n$ for $n \ge 2$.
@@ -55,15 +55,16 @@ identity, and the $3 \times 3$ Leonardo $Q$-matrix power and invertibility formu
 ## Source correspondence
 
 `Karagoz-Ozgur.tex`:
-- `\label{FibonacciS}`: `Nat.fib`, `Nat.fib_zero`, `Nat.fib_one`, `Nat.fib_add_two`
-- `\label{LucasS}`: `Nat.lucas`, `Nat.lucas_zero`, `Nat.lucas_one`, `Nat.lucas_add_two`
-- `\label{LeonardoS}`: `leonardo`, `leonardo_zero`, `leonardo_one`, `leonardo_add_two`
-- `\label{JacobsthalS}`: `jacobsthal`, `jacobsthal_zero`, `jacobsthal_one`, `jacobsthal_add_two`
-- `\label{LF-1}`: `lucas_eq_fib_sub_one_add_fib_succ`
-- `\label{Le-L-1}`: `five_mul_leonardo_add_five_eq`, `leonardo_rat_eq_lucas`
-- `\label{Le-L-2}`: `two_mul_lucas_eq_leonardo`, `lucas_rat_eq_leonardo`
-- `\label{Le-F-2}`: `leonardo_eq_two_mul_fib_succ_sub_one`, `leonardo_add_one_eq_two_mul_fib_succ`
-- `\label{Cassini identity}`: `leonardo_cassini`
+- Eq. (1.1): `Nat.fib`, `Nat.fib_zero`, `Nat.fib_one`, `Nat.fib_add_two`
+- Eq. (1.2): `Nat.lucas`, `Nat.lucas_zero`, `Nat.lucas_one`, `Nat.lucas_add_two`
+- Eq. (1.3): `leonardo`, `leonardo_zero`, `leonardo_one`, `leonardo_add_two`
+- Eq. (1.4): `Nat.jacobsthal`, `Nat.jacobsthal_zero`, `Nat.jacobsthal_one`,
+  `Nat.jacobsthal_add_two`, `Nat.three_mul_cast_jacobsthal_eq`
+- Eq. (1.5): `lucas_eq_fib_sub_one_add_fib_succ`
+- Eq. (1.6): `five_mul_leonardo_add_five_eq`, `leonardo_rat_eq_lucas`
+- Eq. (1.7): `two_mul_lucas_eq_leonardo`, `lucas_rat_eq_leonardo`
+- Eq. (1.8): `leonardo_eq_two_mul_fib_succ_sub_one`, `leonardo_add_one_eq_two_mul_fib_succ`
+- Eq. (1.9) (Cassini identity): `leonardo_cassini`
 - Section 1 $Q$-matrix displays: `leonardoQ`, `det_leonardoQ`, `det_leonardoQ_pow`,
   `two_smul_leonardoQ_pow`, `leonardoQMod`, `isUnit_leonardoQMod_pow`
 
@@ -164,37 +165,30 @@ theorem leonardo_le_leonardo {m n : ℕ} (hm : 1 ≤ m) (hmn : m ≤ n) :
   · exact le_rfl
   · exact ((leonardo_lt_leonardo_iff hm (hm.trans hmn)).mpr hlt).le
 
-/-! ### Jacobsthal sequence (OEIS A001045) -/
+/-! ### Jacobsthal sequence (reusing `Nat.jacobsthal` from `PaperLib`) -/
 
 /-- The Jacobsthal sequence defined by $J_0 = 0$, $J_1 = 1$, and
-$J_{m+2} = J_{m+1} + 2 J_m$. -/
-@[expose] def jacobsthal : ℕ → ℕ
-  | 0 => 0
-  | 1 => 1
-  | m + 2 => jacobsthal (m + 1) + 2 * jacobsthal m
+$J_{m+2} = J_{m+1} + 2 J_m$, reusing `Nat.jacobsthal` from `PaperLib`. -/
+abbrev jacobsthal : ℕ → ℕ := Nat.jacobsthal
 
 /-- Definitional equation for `jacobsthal`. -/
 theorem jacobsthal_def (m : ℕ) :
     jacobsthal m = match m with
       | 0 => 0
       | 1 => 1
-      | k + 2 => jacobsthal (k + 1) + 2 * jacobsthal k := by
-  cases m with
-  | zero => rfl
-  | succ k => cases k <;> rfl
+      | k + 2 => jacobsthal (k + 1) + 2 * jacobsthal k :=
+  Nat.jacobsthal_def m
 
 /-- Base value $J_0 = 0$. -/
-@[simp, grind =]
-theorem jacobsthal_zero : jacobsthal 0 = 0 := rfl
+theorem jacobsthal_zero : jacobsthal 0 = 0 := Nat.jacobsthal_zero
 
 /-- Base value $J_1 = 1$. -/
-@[simp, grind =]
-theorem jacobsthal_one : jacobsthal 1 = 1 := rfl
+theorem jacobsthal_one : jacobsthal 1 = 1 := Nat.jacobsthal_one
 
 /-- Two-step recurrence $J_{m+2} = J_{m+1} + 2 J_m$. -/
-@[simp, grind =]
 theorem jacobsthal_add_two (m : ℕ) :
-    jacobsthal (m + 2) = jacobsthal (m + 1) + 2 * jacobsthal m := rfl
+    jacobsthal (m + 2) = jacobsthal (m + 1) + 2 * jacobsthal m :=
+  Nat.jacobsthal_add_two m
 
 /-- Concrete evaluation $J_2 = 1$. -/
 theorem jacobsthal_two : jacobsthal 2 = 1 := rfl
@@ -215,35 +209,30 @@ theorem jacobsthal_six : jacobsthal 6 = 21 := rfl
 theorem jacobsthal_seven : jacobsthal 7 = 43 := rfl
 
 /-- Positivity $J_m > 0$ for every $m \ge 1$. -/
-theorem jacobsthal_pos {m : ℕ} (hm : 1 ≤ m) : 0 < jacobsthal m := by
-  induction m using Nat.twoStepInduction with
-  | zero => omega
-  | one => decide
-  | more k _ ih1 =>
-    rw [jacobsthal_add_two]
-    have h1 := ih1 (by omega)
-    omega
+theorem jacobsthal_pos {m : ℕ} (hm : 1 ≤ m) : 0 < jacobsthal m :=
+  Nat.zero_lt_jacobsthal hm
 
 /-- One-step strict increase $J_m < J_{m+1}$ for every $m \ge 2$. -/
 theorem jacobsthal_lt_jacobsthal_succ {m : ℕ} (hm : 2 ≤ m) :
-    jacobsthal m < jacobsthal (m + 1) := by
+    Nat.jacobsthal m < Nat.jacobsthal (m + 1) := by
   cases m with
   | zero => omega
   | succ k =>
     cases k with
     | zero => omega
     | succ r =>
-      have hpos : 0 < jacobsthal (r + 1) := jacobsthal_pos (by omega)
-      have hrec : jacobsthal (r + 3) = jacobsthal (r + 2) + 2 * jacobsthal (r + 1) :=
-        jacobsthal_add_two (r + 1)
-      have heq1 : jacobsthal (r + 1 + 1) = jacobsthal (r + 2) := rfl
-      have heq2 : jacobsthal (r + 1 + 1 + 1) = jacobsthal (r + 3) := rfl
+      have hpos : 0 < Nat.jacobsthal (r + 1) := Nat.zero_lt_jacobsthal (by omega)
+      have hrec : Nat.jacobsthal (r + 3) =
+          Nat.jacobsthal (r + 2) + 2 * Nat.jacobsthal (r + 1) :=
+        Nat.jacobsthal_add_two (r + 1)
+      have heq1 : Nat.jacobsthal (r + 1 + 1) = Nat.jacobsthal (r + 2) := rfl
+      have heq2 : Nat.jacobsthal (r + 1 + 1 + 1) = Nat.jacobsthal (r + 3) := rfl
       omega
 
 /-- Strict order equivalence $J_m < J_n \iff m < n$ for $m, n \ge 2$. -/
 theorem jacobsthal_lt_jacobsthal_iff {m n : ℕ} (hm : 2 ≤ m) (hn : 2 ≤ n) :
-    jacobsthal m < jacobsthal n ↔ m < n := by
-  have hlt : ∀ a b : ℕ, 2 ≤ a → a < b → jacobsthal a < jacobsthal b := by
+    Nat.jacobsthal m < Nat.jacobsthal n ↔ m < n := by
+  have hlt : ∀ a b : ℕ, 2 ≤ a → a < b → Nat.jacobsthal a < Nat.jacobsthal b := by
     intro a b ha hab
     induction b, hab using Nat.le_induction with
     | base => exact jacobsthal_lt_jacobsthal_succ ha
@@ -267,18 +256,7 @@ theorem jacobsthal_le_jacobsthal {m n : ℕ} (hm : 2 ≤ m) (hmn : m ≤ n) :
 /-- Closed-form integer identity $3 J_m = 2^m - (-1)^m$ for all $m \in \mathbb{N}$. -/
 theorem three_mul_jacobsthal_intCast (m : ℕ) :
     (3 : ℤ) * jacobsthal m = (2 : ℤ) ^ m - (-1 : ℤ) ^ m := by
-  induction m using Nat.twoStepInduction with
-  | zero => simp
-  | one => norm_num
-  | more k ih0 ih1 =>
-    rw [jacobsthal_add_two]
-    push_cast
-    calc
-      (3 : ℤ) * ((jacobsthal (k + 1) : ℤ) + 2 * (jacobsthal k : ℤ))
-        = ((3 : ℤ) * jacobsthal (k + 1)) + 2 * ((3 : ℤ) * jacobsthal k) := by ring
-      _ = ((2 : ℤ) ^ (k + 1) - (-1 : ℤ) ^ (k + 1)) +
-            2 * ((2 : ℤ) ^ k - (-1 : ℤ) ^ k) := by rw [ih1, ih0]
-      _ = (2 : ℤ) ^ (k + 2) - (-1 : ℤ) ^ (k + 2) := by ring
+  simpa using Nat.three_mul_cast_jacobsthal_eq ℤ m
 
 /-! ### Identities connecting Fibonacci, Lucas, and Leonardo sequences -/
 

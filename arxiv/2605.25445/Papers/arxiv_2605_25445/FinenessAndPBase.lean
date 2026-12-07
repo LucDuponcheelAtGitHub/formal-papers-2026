@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Xuan Gong, Dekui Peng, "Cofinal types of
-   topological groups", arXiv:2605.25445, https://arxiv.org/abs/2605.25445. Original paper
+   topological groups", arXiv:2605.25445v2, https://arxiv.org/abs/2605.25445v2. Original paper
    copyright (c) 2026 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -27,21 +27,22 @@ import Mathlib.Topology.Algebra.FilterBasis
 /-!
 # Tukey Calculus, $P$-Bases, and Character Spectrum of Topological Groups
 
-This module formalizes Section 1.1 (`Example \ref{ex}`) and the topological-group theory of
-Section 2 (`$P$-Base`, `Theorem \ref{Th:car}`, `Proposition \ref{poset2group}`, and the character
-spectrum $\mathrm{Sp}_\chi(P)$) of Gong and Peng (`arXiv:2605.25445` v2, `CofTypeTopG_revised.tex`):
+This module formalizes Section 1.1 (Example 1.1) and the topological-group theory of
+Section 2 ($P$-base, Theorem 2.7, Proposition 2.8, Proposition 2.9, Proposition 2.11, and the
+character spectrum $\mathrm{Sp}_\chi(P)$) of Gong and Peng (`arXiv:2605.25445v2`,
+`CofTypeTopG_revised.tex`):
 
-1. **Tukey Calculus Examples (`\label{ex}`)**: countable cofinal types, cofinality/additivity
+1. **Tukey Calculus Examples (Example 1.1)**: countable cofinal types, cofinality/additivity
    reductions, cofinal order embeddings and cofinal-subset Tukey equivalence, products as Tukey
    least upper bounds, universal embeddings into $[\kappa]^{<\omega}$, and power invariance below
    additivity.
-2. **Topological Groups with a $P$-Base and Character Spectrum (`\label{Th:car}`, `\label{Q1}`,
-   `\label{poset2group}`, `\label{Q:f(P)}`)**: equivalence between admitting an order-preserving
-   cofinal map $P \to \mathcal{N}_1(G)$ and $P \ge_T \mathcal{N}_1(G)$, character and
-   pseudocharacter bounds $\chi(G), \psi(G) \in \{1, \aleph_0\} \cup
-   [\mathfrak{fi}(P), \mathrm{cof}(P)]$, the Boolean group realization $([P]^{<\omega}, \triangle)$
-   satisfying $\forall g \in G,\; g^2 = 1$, $\mathcal{N}_1(G) =_T P$, and $\psi(G) =
-   \mathrm{add}(P)$, regular-cardinal and $\mathfrak{b}$-character realizations for
+2. **Topological Groups with a $P$-Base and Character Spectrum (Theorem 2.7, Proposition 2.8,
+   Proposition 2.9, Question 2.10, Proposition 2.11, Question 2.12)**: equivalence between
+   admitting an order-preserving cofinal map $P \to \mathcal{N}_1(G)$ and
+   $P \ge_T \mathcal{N}_1(G)$, character and pseudocharacter bounds $\chi(G), \psi(G) \in
+   \{1, \aleph_0\} \cup [\mathfrak{fi}(P), \mathrm{cof}(P)]$, the Boolean group realization
+   $([P]^{<\omega}, \triangle)$ satisfying $\forall g \in G,\; g^2 = 1$, $\mathcal{N}_1(G) =_T P$,
+   and $\psi(G) = \mathrm{add}(P)$, regular-cardinal and $\mathfrak{b}$-character realizations for
    $\omega^\omega$-bases, and characterizations of the character spectrum $\mathrm{Sp}_\chi(P)$
    (including equivalence of $\mathfrak{fi}(P) \in \mathrm{Sp}_\chi(P)$ with
    $\mathfrak{fi}(P) \le_T P$).
@@ -70,22 +71,22 @@ spectrum $\mathrm{Sp}_\chi(P)$) of Gong and Peng (`arXiv:2605.25445` v2, `CofTyp
 
 ## Source correspondence
 
-In `CofTypeTopG_revised.tex` (`arXiv:2605.25445` v2):
+In `CofTypeTopG_revised.tex` (`arXiv:2605.25445v2`):
 
-- `\label{ex}` (lines 224–252): `tukey_calculus_examples`, `tukeyEquiv_of_isCofinal`
+- Example 1.1 (lines 224–252): `tukey_calculus_examples`, `tukeyEquiv_of_isCofinal`
 - `$P$-base` equivalence (line 305): `HasPBase`, `hasPBase_iff_tukeyGe`, `HasAddPBase`,
   `hasAddPBase_iff_tukeyGe`
-- `\label{Th:car}` (lines 424–429): `character_bounds_of_hasPBase`
-- Proposition (lines 459–464): `pseudocharacter_bounds_of_hasPBase`,
+- Theorem 2.7 (lines 424–429): `character_bounds_of_hasPBase`
+- Proposition 2.8 (lines 459–464): `pseudocharacter_bounds_of_hasPBase`,
   `pseudocharacter_bounds_of_hasPBase_of_t0Space`
 - Character spectrum $\mathrm{Sp}_\chi(P)$ (lines 487–494): `CharacterSpectrum`,
   `characterSpectrum_subset_Icc`
-- Proposition (`\cite[Proposition 2.6]{LPT}`, lines 499–510):
+- Proposition 2.9 (Leiderman–Pestov–Tomita, Proposition 2.6, lines 499–510):
   `exists_group_nhds_tukeyEquiv_of_isRegular`,
   `exists_omega_omega_base_group_character_eq_boundingNumber`
-- `\label{poset2group}` (lines 520–577):
+- Proposition 2.11 (lines 520–577):
   `exists_boolean_group_nhds_tukeyEquiv_and_pseudocharacter`
-- Characterizations of $\mathrm{Sp}_\chi(P)$ and `\label{Q1}` $\leftrightarrow$ `\label{Q:f(P)}`
+- Characterizations of $\mathrm{Sp}_\chi(P)$ and Question 2.10 $\leftrightarrow$ Question 2.12
   (lines 579–594): `mem_characterSpectrum_iff_exists_tukeyLe`,
   `tukeyGe_cof_of_mem_characterSpectrum`, `mem_characterSpectrum_iff_tukeyLe_of_isRegular`,
   `mem_characterSpectrum_iff_tukeyLe_cof_of_isRegular`,
@@ -93,7 +94,7 @@ In `CofTypeTopG_revised.tex` (`arXiv:2605.25445` v2):
 
 ## Formalization notes
 
-None for the definitions and theorems of `CofTypeTopG_revised.tex` (`arXiv:2605.25445` v2).
+None for the definitions and theorems of `CofTypeTopG_revised.tex` (`arXiv:2605.25445v2`).
 The theorem `characterSpectrum_singular_counterexample` is included as a concrete ZFC witness
 illustrating the remark at `CofTypeTopG_revised.tex:583–584` that the converse
 $\kappa \le_T P \implies \kappa \in \mathrm{Sp}_\chi(P)$ requires $\kappa$ to be regular.

@@ -194,6 +194,7 @@ public theorem flattenStripsRuns_eq_flatten {α γ : Type*} (ss : List (Strip α
 /-- Flattening `st :: ss` prepends `flattenRuns st.runs` to `flattenStrips ss`. -/
 @[simp] public theorem flattenStrips_cons {α γ : Type*} (st : Strip α γ) (ss : List (Strip α γ)) :
     flattenStrips (st :: ss) = flattenRuns st.runs ++ flattenStrips ss := by
+  cases st
   simp [flattenStrips]
 
 /-- `flattenStrips` distributes over list concatenation. -/

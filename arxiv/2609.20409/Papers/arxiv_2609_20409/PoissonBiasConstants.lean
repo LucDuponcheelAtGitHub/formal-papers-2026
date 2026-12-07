@@ -11,15 +11,16 @@ module
 -/
 
 public import Papers.arxiv_2609_20409.PoissonBias
-public import Papers.arxiv_2609_20409.PoissonBiasSums
+public import Papers.arxiv_2609_20409.ProblemBounds
 
+import Papers.arxiv_2609_20409.PoissonBiasSums
 import TauCeti.Analysis.Matrix.L2OpNorm
 
 /-!
 # Bias Poisson Constants and Lemma 7
 
 This module defines the explicit bias Poisson constants `biasA1`--`biasD4` and proves Lemma 7
-from Appendix D of Djamel Rassem Lamouri, Dorian Baudry, and
+from Appendix E of Djamel Rassem Lamouri, Dorian Baudry, and
 Nicolas Gast, *"The Bias of Nonlinear Two-Time-scale Stochastic Approximation under Constant
 Step-Sizes"* (`arXiv:2609.20409v1`), under standard Lean axioms.
 
@@ -35,8 +36,8 @@ Step-Sizes"* (`arXiv:2609.20409v1`), under standard Lean axioms.
 
 ## Source correspondence
 
-- Appendix D, Lemma 7 (`\label{lemma:bias-poisson}`, `Sections/Appendix_Sections/lemmas.tex`,
-  lines 598--782): `biasA1`--`biasD4`, `lemma_bias_poisson`.
+- Appendix E, Lemma 7 (`Sections/Appendix_Sections/lemmas.tex:598-782`):
+  `biasA1`--`biasD4`, `lemma_bias_poisson`.
 -/
 
 public section
@@ -580,7 +581,8 @@ theorem lemma_bias_poisson {ι_x ι_y Ξ Ω : Type*}
   set J_yy := jacobianYY (avgSlowField g K hK) (h yStar) yStar
   set R_U := biasRadiusU J_xx J_xy J_yx J_yy; set U₀ := riccatiInit J_xx J_xy
   have hJxx : (-J_xx).IsHurwitzStable := hB1.2.2.2.2.2.2.1
-  have hDelta : (-(J_yy - J_yx * J_xx⁻¹ * J_xy)).IsHurwitzStable := hB1.2.2.2.2.2.2.2
+  have hDelta : (-(J_yy - J_yx * J_xx⁻¹ * J_xy)).IsHurwitzStable := by
+    simpa only [schurComplementDelta_def] using hB1.2.2.2.2.2.2.2
   have hU_dist : ‖U - U₀‖ ≤ R_U := by simpa [Metric.mem_closedBall, dist_eq_norm] using hU
   have hU_norm : ‖U‖ ≤ R_U + ‖U₀‖ := l2_opNorm_le_of_mem_riccatiBall hU
   have hRU_pos := biasRadiusU_pos J_xx J_xy J_yx J_yy hDelta

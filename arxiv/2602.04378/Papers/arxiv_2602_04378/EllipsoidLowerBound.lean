@@ -24,7 +24,7 @@ import Mathlib.Tactic.Positivity
 /-!
 # Tight `Ω(1 / t²)` Lower Bounds for Strongly Convex Quadratics on Centered Ellipsoids
 
-We formalize Corollary 17 of `arXiv:2602.04378v1`,
+We formalize Corollary 17 of `arXiv:2602.04378v3`,
 extending the Euclidean unit-ball lower bound (`Papers.arxiv_2602_04378.LowerBound`) via the
 positive-definite matrix square-root equivalence `Φ = A^{1/2}` (`CFC.sqrt A`) to centered
 ellipsoids `Matrix.weightedClosedBall A 0 1 = {x | ⟪x, A x⟫_ℝ ≤ 1}` (`Convex.IsEllipsoid`):

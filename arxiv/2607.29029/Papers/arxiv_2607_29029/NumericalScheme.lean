@@ -3,8 +3,8 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Richard De la cruz, Rakib Mondal, Wladimir
    Neves, "Wave interactions and stability of Riemann solutions for a nonautonomous
-   Chromatography-type system of Langmuir isotherm", arXiv:2607.29029,
-   https://arxiv.org/abs/2607.29029. Original paper copyright (c) 2026 the author(s), licensed
+   Chromatography-type system of Langmuir isotherm", arXiv:2607.29029v1,
+   https://arxiv.org/abs/2607.29029v1. Original paper copyright (c) 2026 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
    statements and proofs translated and formalized in Lean 4; no endorsement by the original
@@ -25,16 +25,16 @@ import Mathlib.Analysis.Calculus.Deriv.Pow
 import Mathlib.MeasureTheory.Integral.IntervalIntegral.FundThmCalculus
 
 /-!
-# Section 4: Bounded-Growth Damping, Lax–Friedrichs Scheme, Benchmarks, and Case 6 Erratum
+# Section 4: Bounded-Growth Damping, Lax–Friedrichs Scheme, Benchmarks, and Case 6 Discrepancy
 
 Formalizes Section 4 under standard Lean axioms:
 1. Bounded-growth damping `numericalSigma t = 0.0880 / (1 + max t 0)^2`, exact integral
    `0.0880 * t / (1 + t)`, limiting damping `h(t) → exp(-0.0880) > 0.91`, and `t ≤ Λ(t)`.
 2. Adaptive-CFL Lax–Friedrichs scheme: CFL step positivity and bounds,
    componentwise nonnegativity invariance, and discrete finite-volume window balance.
-3. Exact Section 4 benchmarks for Case 1 (`\label{RPC1}`, `T ∈ {2, 6, 12}`) and Case 7
-   (`\label{tb9}`, `T ∈ {3, 8, 12}`).
-4. Weak-solution counterexample for the Case 6 line 1484 erratum.
+3. Exact Section 4 benchmarks for Case 1 (Eq. (52), `T ∈ {2, 6, 12}`) and Case 7
+   (Table 9, `T ∈ {3, 8, 12}`).
+4. Weak-solution counterexample for the Case 6 line 1484 weight discrepancy.
 
 ## Main declarations
 
@@ -60,17 +60,17 @@ Formalizes Section 4 under standard Lean axioms:
 ## Source correspondence
 
 * Bounded-growth damping and Lax–Friedrichs finite-volume scheme: Section 4
-  (`\label{sec:numerics}`, `main.tex` lines 1112–1140).
+  (`main.tex` lines 1112–1140).
 * Case 1 benchmark and profile snapshot ordering (`0 < 2 < t₁ < 6 < t₂ < 12`): Section 4.1
-  (`\label{RPC1}`, `main.tex` lines 1149–1215).
-* Case 6 benchmark and erroneous weight display: Section 4.2 (`\label{tb8}`, `main.tex` lines
+  (Eq. (52), `main.tex` lines 1149–1215).
+* Case 6 benchmark and erroneous weight display: Section 4.2 (Table 8, `main.tex` lines
   1478–1498, line 1484).
 * Case 7 benchmark and profile snapshot ordering (`0 < 3 < t₁ < 8 < t₂ < 12`): Section 4.3
-  (`\label{tb9}`, `main.tex` lines 1510–1615).
+  (Table 9, `main.tex` lines 1510–1615).
 
 ## Formalization Notes
 
-* `main.tex`, Case 6 numerical example (line 1484, `\label{tb8}` data): prints `(4 / 3) * h(t)`
+* `main.tex`, Case 6 numerical example (line 1484, Table 8 data): prints `(4 / 3) * h(t)`
   instead of `(8 / 3) * h(t)`, refuted by `not_isDistributionalWeakSolution_case6_line1484` and
   `not_isCauchyWeakSolution_case6_line1484`.
 -/
@@ -654,7 +654,7 @@ theorem case7_benchmark_profile_time_ordering :
     (ε := 1 / 2) (x := x) (t := 12) (by norm_num) (by norm_num) (by norm_num) hτ12
   exact ⟨hpost.1, by simpa only [show (1 : ℝ) * 1 / 3 = 1 / 3 by norm_num] using hpost.2.1⟩
 
-/-! ### 4. Case 6 Benchmark and Line 1484 Erratum Counterexample -/
+/-! ### 4. Case 6 Benchmark and Line 1484 Discrepancy Counterexample -/
 
 /-- Exact Case 6 benchmark interaction invariants and true post-interaction weight constant
 `(8 / 3) * h(t) ≠ (4 / 3) * h(t)` for `(0, 2), (1, 1), (3, 1), ε = 1 / 2`. -/
@@ -793,7 +793,8 @@ theorem not_isDistributionalWeakSolution_case6_line1484 :
   have ht₁_pos := ht₁_spec.1; let c : ℝ × ℝ := (case6X1 3 (1 / 2), t₁)
   let bump : ContDiffBump c := ⟨t₁ / 4, t₁ / 2, by linarith, by linarith⟩
   have hsub : tsupport (bump : ℝ × ℝ → ℝ) ⊆ upperHalfPlane := fun p hp ↦ by
-    rw [bump.tsupport_eq, Metric.mem_closedBall, Prod.dist_eq, max_le_iff] at hp; change 0 < p.2
+    rw [bump.tsupport_eq, Metric.mem_closedBall, Prod.dist_eq, max_le_iff] at hp
+    simp only [SetLike.mem_coe, mem_upperHalfPlane]
     linarith [(abs_le.mp (by simpa [c, bump, Real.dist_eq] using hp.2 : |p.2 - t₁| ≤ t₁ / 2)).1]
   let φ : TestFunction upperHalfPlane ℝ ⊤ := ⟨bump, bump.contDiff, bump.hasCompactSupport, hsub⟩
   have hφ_c : φ c = 1 := bump.one_of_mem_closedBall (Metric.mem_closedBall_self bump.rIn_pos.le)

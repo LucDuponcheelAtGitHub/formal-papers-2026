@@ -325,7 +325,7 @@ private lemma exists_ga_or_gm_surj_of_jordan {C : Type u} [Field C] [IsAlgClosed
   · rw [TauCeti.HopfIdeal.vanishingIdeal_top]
     exact bot_le
 
-/-- **Lemma 3.2** (`\label{result_original_6_2}`): Every nontrivial connected linear algebraic
+/-- **Lemma 3.2**: Every nontrivial connected linear algebraic
 group $H = V(I_0) \subseteq \mathrm{GL}_n(C)$ is generated as an algebraic group by finitely many
 closed subgroups isomorphic to $\mathbb{G}_a$ or $\mathbb{G}_m$. -/
 theorem exists_finite_oneParam_generation {C : Type u} [Field C] [IsAlgClosed C] [CharZero C]
@@ -888,7 +888,7 @@ private lemma irreducible_X_pow_sub_two_rat (m : ℕ) (hm : 0 < m) :
     hfZ_monic.isPrimitive).mp hfZ_irred
   simpa [fZ, Polynomial.C_ofNat] using hirr
 
-/-- **Lemma 3.3** (`\label{result_original_7_1}`): For every finite set $\mathcal{P}_0 \subset C$,
+/-- **Lemma 3.3**: For every finite set $\mathcal{P}_0 \subset C$,
 there is $t \in C^\times$ such that $1 \notin \mathrm{span}_{\mathbb{Q}}(t \mathcal{P}_0)$.
 Moreover, if $\mathcal{P}_0$ lies in a number field $F$ of degree $D$, any root $t \in C$
 of $T^{D+1} - 2$ has this property. -/

@@ -1,5 +1,7 @@
 # Giaquinta's Example Revisited: Liouville Property in Low Dimensions (`arXiv:2610.11369`)
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of Michael Bildhauer and Martin Fuchs, *Giaquinta's example revisited: the Liouville property for a class of nonuniformly elliptic equations in low dimensions* (`arXiv:2610.11369`, compiled source `Giaquinta.tex`).
 
 ## Source & Attribution

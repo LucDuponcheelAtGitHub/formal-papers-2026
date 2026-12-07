@@ -22,7 +22,7 @@ import Mathlib.Data.Int.NatAbs
 /-!
 # Bandwidth Coloring Problem: Core Definitions and Reductions
 
-This module formalizes Section 2 (`sec:problem`) and Section 3.2 (`alg:dsatur` trivial upper bound)
+This module formalizes Section 2 (`sec:problem`) and Section 4.2 (`alg:dsatur` trivial upper bound)
 of Nguyen, Kieu, and To, *SAT Encodings for Bandwidth Coloring: A Systematic Design Study*
 (`arXiv:2602.08423`).
 
@@ -572,6 +572,11 @@ theorem length_mkClause_le_one {Var : Type*} (lits : List (SymLit Var)) :
     (mkClause lits).length ≤ 1 := by
   unfold mkClause
   split_ifs <;> simp
+
+/-- A symbolic clause containing `Sum.inl true` simplifies to `[]`. -/
+theorem mkClause_inl_true {Var : Type*} :
+    mkClause ([Sum.inl true] : List (SymLit Var)) = [] := by
+  simp [mkClause]
 
 /-! ### Figure 1 Benchmark Example (`fig:bcp-example`, `main.tex:158-208`) -/
 

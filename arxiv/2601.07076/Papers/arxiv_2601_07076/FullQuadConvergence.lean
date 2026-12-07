@@ -18,7 +18,7 @@ public import Papers.arxiv_2601_07076.FullQuadPrimalDual
 Finite-dimensional convergence (`alg2Op_tendsto_saddle`, Theorem 4.1(iii)), unconditional primal
 convergence and saddle-point cluster existence (`alg2Op_tendsto_primal_and_exists_saddle_cluster`),
 and non-vacuity witness (`exists_alg2OpSeq_nontrivial_witness`) for Algorithm 2 in Bednarczuk–Tran
-(`arXiv:2601.07076v2`, Section 4.1, lines 875–1046).
+(`arXiv:2601.07076v1`, Section 4.1, lines 875–1046).
 
 ## Main declarations
 

@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Rahul Chandelkar, Samrath Singh Chadha,
-   "Quadratic bounds for uncompletable words and matrix mortality", arXiv:2609.30817 (v1),
+   "Quadratic bounds for uncompletable words and matrix mortality", arXiv:2609.30817 (v2),
    https://arxiv.org/abs/2609.30817. Original paper copyright (c) 2026 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -45,7 +45,7 @@ $F_2 = 7 < 8$.
 ## Source correspondence
 
 Formalizes the concrete example in Section 3 and Figure 3 of Chandelkar and Chadha
-(`arXiv:2609.30817v1`, `code-bounds-proof.tex`, lines 634–716), extending the standalone
+(`arXiv:2609.30817v2`, `code-bounds-proof.tex`, lines 634–716), extending the standalone
 verification in `anc/proof/Proof/Concrete.lean` with unique decipherability, cycle-compression
 matrices, weighted path counts, and a kernel-efficient covering check.
 

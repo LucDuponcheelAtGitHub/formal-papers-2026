@@ -2,7 +2,7 @@ module
 /- Source paper attribution (adapted work):
 Adapted (AI-generated Lean 4 formalization) from: Shengbao Wang,
 "Dijkstra Is NOT Greedy: A Global-to-Local Proof of Correctness",
-arXiv:2610.10596 (v1), https://arxiv.org/abs/2610.10596.
+arXiv:2610.10596 (v2), https://arxiv.org/abs/2610.10596.
 Original paper copyright (c) 2026 Shengbao Wang, licensed under CC BY 4.0
 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
 (see https://creativecommons.org/licenses/by/4.0/legalcode, Section 5).
@@ -20,7 +20,7 @@ import Mathlib.Data.Fintype.EquivFin
 Formalization of Section 4 (`\label{sec:discussion}`, Subsections 4.1–4.2), Section 5, and the
 Section 2 zero-weight tie remark of Shengbao Wang,
 *Dijkstra Is NOT Greedy: A Global-to-Local Proof of Correctness*
-(`main.tex`, `arXiv:2610.10596v1`):
+(`main.tex`, `arXiv:2610.10596v2`):
 
 1. **Shrinking unsolved path spaces and monotone global minima**:
    `unsolvedPathWeights_subset_of_subset`, `unsolvedPathWeights_insert_subset`,
@@ -47,7 +47,7 @@ Section 2 zero-weight tie remark of Shengbao Wang,
   `instFintypeFinFourHom`, `finFour_discovery_vs_settlement_witness`.
 
 ## Source correspondence
-In `main.tex` (`arXiv:2610.10596v1`):
+In `main.tex` (`arXiv:2610.10596v2`):
 - Section 2 (`\label{sec:prelim}`), zero-weight tie remark:
   `finThreeZeroEdge_prefix_tie_witness`.
 - Section 4 (`\label{sec:discussion}`), Subsections 4.1–4.2, and Section 5:

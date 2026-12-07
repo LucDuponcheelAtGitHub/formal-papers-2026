@@ -2,8 +2,8 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Vladimir Manuilov, "On ideals in the
-   semilattice of coarse equivalence classes of metrics", arXiv:2606.27816v2,
-   https://arxiv.org/abs/2606.27816v2. Original paper copyright (c) 2026 the author(s), licensed
+   semilattice of coarse equivalence classes of metrics", arXiv:2606.27816v1,
+   https://arxiv.org/abs/2606.27816v1. Original paper copyright (c) 2026 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
    statements and proofs translated and formalized in Lean 4 (licensed under Apache-2.0); no
@@ -21,7 +21,7 @@ import Mathlib.Analysis.Real.Cardinality
 
 Formalization of Section 4 ("Ideals from coarse structures") of Vladimir Manuilov,
 *On ideals in the semilattice of coarse equivalence classes of metrics*
-(`corona-metrics.tex`, lines 357–437, `arXiv:2606.27816v2`), in
+(`corona-metrics.tex`, lines 357–437, `arXiv:2606.27816v1`), in
 standard Lean axioms:
 
 1. **Join-embedding of `toCoarseSpace`**: proof via chain-length bounds on deduplicated chains and
@@ -105,7 +105,7 @@ standard Lean axioms:
 
 ## Formalization notes
 
-- In `corona-metrics.tex` (lines 392–407, `arXiv:2606.27816v2`), Lemma 4.3 and the first
+- In `corona-metrics.tex` (lines 392–407, `arXiv:2606.27816v1`), Lemma 4.3 and the first
   part of Theorem 4.2 assert `Φ ∘ Ψ = id` on all coarse structures `CS(X)`, using the claim that
   every countably generated coarse structure is metrizable by a real-valued metric. Because every
   metric coarse structure is coarsely connected, `Φ(Ψ(c)) = c` holds iff `c = ⊥` or
@@ -115,14 +115,14 @@ standard Lean axioms:
   disconnected structures (`coarseSpaceOfIdeal_idealOfCoarseSpace_ne_fin_three`,
   `coarseSpaceOfIdeal_idealOfCoarseSpace_ne_nat`) as well as for `minConnected ℝ`
   (`coarseSpaceOfIdeal_idealOfCoarseSpace_minConnected_real`).
-- In `corona-metrics.tex` (lines 393, 411–424, `arXiv:2606.27816v2`), Theorem 4.2 part 2 asserts
+- In `corona-metrics.tex` (lines 393, 411–424, `arXiv:2606.27816v1`), Theorem 4.2 part 2 asserts
   `Ψ ∘ Φ ≠ id` unconditionally via a strictly increasing chain in `CoarseMetricClass X`. This
   holds whenever `X` is subsingleton or infinite
   (`idealOfCoarseSpace_comp_coarseSpaceOfIdeal_ne_id_of_subsingleton_or_infinite`), whereas on
   finite nontrivial `X` (`CoarseMetricClass X` is a singleton and `⊥ ≠ ⊤`) one has `Ψ ∘ Φ = id`
   (`idealOfCoarseSpace_coarseSpaceOfIdeal_eq_self_of_finite_nontrivial`,
   `idealOfCoarseSpace_comp_coarseSpaceOfIdeal_fin_two`).
-- In `corona-metrics.tex` (lines 428–436, `arXiv:2606.27816v2`), Proposition 4.5 states the
+- In `corona-metrics.tex` (lines 428–436, `arXiv:2606.27816v1`), Proposition 4.5 states the
   pointwise metric criterion for `Φ(F) ≤ Φ(G)` without a nontriviality hypothesis on `X`. On a
   subsingleton type such as `Unit`, `⊥ = ⊤` in `CoarseSpace Unit` so `Φ(⊤) ≤ Φ(⊥)` holds while
   `⊥` contains no metric classes (`not_coarseSpaceOfIdeal_le_iff_unit`). Adding `[Nontrivial X]`

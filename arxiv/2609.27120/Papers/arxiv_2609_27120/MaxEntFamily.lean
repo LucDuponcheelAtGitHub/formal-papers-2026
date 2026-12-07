@@ -63,20 +63,20 @@ recovery of `dbciOperator` at $\lambda = 1$, and likelihood-ratio amplification.
 ## Source correspondence
 
 In `main.tex` (`arXiv:2609.27120v1`):
-- Equation `\label{eq:gdef}`: `logOverlapStat`, `logOverlapStat_def`, `logOverlapStat_apply`,
+- Eq. (5): `logOverlapStat`, `logOverlapStat_def`, `logOverlapStat_apply`,
   `logOverlapStat_eq_log_mul`.
-- Section `\label{sec:maxent}` and Equation `\label{eq:maxent-form}`: `shannonEntropyDist`,
+- Section 4 and Eq. (6): `shannonEntropyDist`,
   `shannonEntropyDist_eq_pmfShannonEntropyReal`, `expFamilyPartition`, `expFamilyMoment`,
   `expFamilyWeight_eq_exp_div_partition`.
-- Appendix `\label{app:proofs}` (proof of `\label{thm:maxent}`):
+- Appendix A (proof of Theorem 10):
   `discreteKLDiv_eq_zero_iff_of_pos`, `shannonEntropyDist_add_discreteKLDiv_eq`,
   `hasDerivAt_expFamilyMoment`, `strictMono_expFamilyMoment`, `continuous_expFamilyMoment`,
   `tendsto_expFamilyMoment_atTop`, `tendsto_expFamilyMoment_atBot`,
   `interior_convexHull_range_eq_Ioo`, `bijOn_expFamilyMoment`.
-- Theorem `\label{thm:maxent}`: `uniformOnLevel`, `uniformOnMax`, `uniformOnMin`,
+- Theorem 10: `uniformOnLevel`, `uniformOnMax`, `uniformOnMin`,
   `maxEnt_interior_unique`, `maxEnt_extreme_max`, `maxEnt_extreme_min`,
   `maxEnt_constant_degenerate`, `maxEnt_one_eq_dbciOperator`.
-- Remark `\label{rem:maxent-interp}`: `expFamilyWeight_zero_eq_uniform`, `expFamilyMoment_zero`,
+- Remark 11: `expFamilyWeight_zero_eq_uniform`, `expFamilyMoment_zero`,
   `expFamilyWeight_div_lt_div_of_lt`, `dbciOperator_div_lt_expFamilyWeight_div_of_one_lt`.
 
 ## Formalization Notes
@@ -84,7 +84,7 @@ In `main.tex` (`arXiv:2609.27120v1`):
 None.
 -/
 
-@[expose] public section
+public section
 
 noncomputable section
 
@@ -98,6 +98,7 @@ section LogOverlapAndEntropy
 variable {X : Type*}
 
 /-- Joint log-overlap statistic $g(x) = \log p_{\mathrm{fwd}}(x) + \log p_{\mathrm{bwd}}(x)$. -/
+@[expose]
 def logOverlapStat (pfwd pbwd : X → ℝ) (x : X) : ℝ :=
   Real.log (pfwd x) + Real.log (pbwd x)
 
@@ -113,7 +114,7 @@ lemma logOverlapStat_apply (pfwd pbwd : X → ℝ) (x : X) :
   rfl
 
 /-- On strictly positive weights at $x$, `logOverlapStat pfwd pbwd x` equals
-$\log (p_{\mathrm{fwd}}(x)\, p_{\mathrm{bwd}}(x))$. -/
+$\log(p_{\mathrm{fwd}}(x)\,p_{\mathrm{bwd}}(x))$. -/
 lemma logOverlapStat_eq_log_mul {pfwd pbwd : X → ℝ} {x : X}
     (hf : 0 < pfwd x) (hb : 0 < pbwd x) :
     logOverlapStat pfwd pbwd x = Real.log (pfwd x * pbwd x) := by
@@ -121,6 +122,7 @@ lemma logOverlapStat_eq_log_mul {pfwd pbwd : X → ℝ} {x : X}
 
 /-- Real-valued discrete Shannon entropy $H(W) = \sum_{x \in X} -W(x) \log W(x)$ of a real
 weight vector $W : X \to \mathbb{R}$ on a finite space $X$. -/
+@[expose]
 def shannonEntropyDist [Fintype X] (W : X → ℝ) : ℝ :=
   ∑ x : X, Real.negMulLog (W x)
 
@@ -164,6 +166,7 @@ theorem shannonEntropyDist_eq_log_card_iff [Fintype X] [Nonempty X] {W : X → �
 
 /-- Exponential-family partition function $Z(\lambda) = \sum_{x \in X} \exp(\lambda\,g(x))$
 associated with `g = logOverlapStat pfwd pbwd`. -/
+@[expose]
 def expFamilyPartition [Fintype X] (pfwd pbwd : X → ℝ) (lam : ℝ) : ℝ :=
   ∑ x : X, Real.exp (lam * logOverlapStat pfwd pbwd x)
 
@@ -181,6 +184,7 @@ lemma expFamilyPartition_pos [Fintype X] [Nonempty X] (pfwd pbwd : X → ℝ) (l
 /-- Expected log-overlap moment
 $m(\lambda) = \sum_{x \in X} W^*_\lambda(x)\,(\log p_{\mathrm{fwd}}(x) + \log p_{\mathrm{bwd}}(x))$
 along the exponential family. -/
+@[expose]
 def expFamilyMoment [Fintype X] (pfwd pbwd : X → ℝ) (lam : ℝ) : ℝ :=
   ∑ x : X, expFamilyWeight pfwd pbwd lam x * logOverlapStat pfwd pbwd x
 
@@ -412,6 +416,7 @@ theorem strictMono_expFamilyMoment [Fintype X] [Nonempty X] {pfwd pbwd : X → �
       (Finset.single_le_sum (fun z _ ↦ hterm_nn z) (Finset.mem_univ y))
 
 /-- Uniform probability distribution supported on the level set $\{x \in X : g(x) = m\}$. -/
+@[expose]
 def uniformOnLevel (g : X → ℝ) (m : ℝ) (x : X) : ℝ := by
   classical
   exact if g x = m then (Nat.card {y : X // g y = m} : ℝ)⁻¹ else 0
@@ -444,6 +449,7 @@ lemma uniformOnLevel_of_ne {g : X → ℝ} {m : ℝ} {x : X} (hx : g x ≠ m) :
 
 /-- Uniform probability distribution supported on the maximizing level set
 $L_{\max} = \{x \in X : g(x) = \max_y g(y)\}$ for `g = logOverlapStat pfwd pbwd`. -/
+@[expose]
 def uniformOnMax [Fintype X] [Nonempty X] (pfwd pbwd : X → ℝ) (x : X) : ℝ :=
   uniformOnLevel (logOverlapStat pfwd pbwd)
     (Finset.univ.sup' Finset.univ_nonempty (logOverlapStat pfwd pbwd)) x
@@ -463,6 +469,7 @@ lemma uniformOnMax_apply [Fintype X] [Nonempty X] (pfwd pbwd : X → ℝ) (x : X
 
 /-- Uniform probability distribution supported on the minimizing level set
 $L_{\min} = \{x \in X : g(x) = \min_y g(y)\}$ for `g = logOverlapStat pfwd pbwd`. -/
+@[expose]
 def uniformOnMin [Fintype X] [Nonempty X] (pfwd pbwd : X → ℝ) (x : X) : ℝ :=
   uniformOnLevel (logOverlapStat pfwd pbwd)
     (Finset.univ.inf' Finset.univ_nonempty (logOverlapStat pfwd pbwd)) x

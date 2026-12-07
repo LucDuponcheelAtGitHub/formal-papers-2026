@@ -17,9 +17,9 @@ public import Papers.arxiv_2610_00291.EntropyCalculus
 
 Formalization of posterior-score ordering, piecewise-affine contrast frontier $A_*(q)$,
 mutual-information frontier $\Psi(q) = \mathcal{I}(q, A_*(q))$, fractional-knapsack optimality of
-threshold kernels, exact finite-observation boundaries (Theorem `\ref{thm:frontier}`),
+threshold kernels, exact finite-observation boundaries (Theorem 1),
 non-monotonicity of $\Psi$ (Remark 2), strict finite-observation representation gap
-(Theorem `\ref{thm:stat-gap}`), and boundary behavior from Sections 4.2 and 4.3
+(Theorem 3), and boundary behavior from Sections 4.2 and 4.3
 of *When Information Is Not Enough: Accuracy-Constrained Thermodynamic Costs of Binary
 Classification* (`arXiv:2610.00291v1`).
 
@@ -32,12 +32,12 @@ Classification* (`arXiv:2610.00291v1`).
   `confidenceFrontier_one_sub`: fractional-knapsack optimality and symmetry $A_*(1 - q) = A_*(q)$.
 - `infoFrontier` ($\Psi(q) = \mathcal{I}(q, A_*(q))$), `taskOptTransport` ($q_T(\varepsilon)$),
   and `infoOptTransport` ($q_I(\varepsilon)$).
-- `exact_finite_observation_boundaries` (Theorem `\ref{thm:frontier}`): exact cost--risk and
+- `exact_finite_observation_boundaries` (Theorem 1): exact cost--risk and
   cost--information frontiers, $R_D^Y(\varepsilon) = \ln 2 - h_2(\varepsilon)$, and attainment
   of $q_T(\varepsilon)$ and $q_I(\varepsilon)$.
 - `infoFrontier_not_monotone_example` (Remark 2): 3-outcome symmetric experiment with a zero-score
   observation satisfying $\Psi(1/2) < \Psi(1/4)$.
-- `posScoreMass` ($p_+$) and `strict_finite_observation_gap` (Theorem `\ref{thm:stat-gap}`):
+- `posScoreMass` ($p_+$) and `strict_finite_observation_gap` (Theorem 3):
   $0 < q_T(\varepsilon) < p_+ \le 1/2$ and $q_I(\varepsilon) < q_T(\varepsilon)$ for
   $r < \varepsilon < 1/2$.
 - Section 4.3 boundary results: behavior at $\varepsilon = 1/2$, $\varepsilon < r$,
@@ -47,10 +47,10 @@ Classification* (`arXiv:2610.00291v1`).
 
 In `main.tex` (`arXiv:2610.00291v1`):
 
-- Section 4.2: `\eqref{eq:confidence-frontier}` (`confidenceFrontier`),
-  Theorem `\ref{thm:frontier}` (`exact_finite_observation_boundaries`),
-  `\eqref{eq:psi}`–`\eqref{eq:qI}`, Remark 2 (`infoFrontier_not_monotone_example`), and
-  Theorem `\ref{thm:stat-gap}` (`strict_finite_observation_gap`).
+- Section 4.2: Eq. (11) (`confidenceFrontier`),
+  Theorem 1 (`exact_finite_observation_boundaries`),
+  Eqs. (14)–(17), Remark 2 (`infoFrontier_not_monotone_example`), and
+  Theorem 3 (`strict_finite_observation_gap`).
 - Section 4.3 (`What happens at the boundaries`): `taskOptTransport_half`,
   `infoOptTransport_half`, `taskFeasible_eq_empty_of_lt_bayesFloor`,
   `taskOptTransport_bayesFloor`, `infoOptTransport_lt_taskOptTransport_bayesFloor_iff`,
@@ -62,7 +62,7 @@ In `main.tex` (`arXiv:2610.00291v1`):
 None.
 -/
 
-@[expose] public section
+public section
 
 noncomputable section
 
@@ -86,7 +86,7 @@ def scoreOrder (W : DiscreteChannel Bool D) : Fin (Fintype.card D) ≃ D :=
 lemma scoreOrder_def (W : DiscreteChannel Bool D) :
     scoreOrder W =
       let e : Fin (Fintype.card D) ≃ D := (Fintype.equivFin D).symm
-      (Tuple.sortDesc (fun i ↦ postScore W (e i))).trans e := rfl
+      (Tuple.sortDesc (fun i ↦ postScore W (e i))).trans e := by rfl
 
 /-- `postScore W` is antitone along `scoreOrder W`. -/
 theorem antitone_postScore_scoreOrder (W : DiscreteChannel Bool D) :
@@ -101,7 +101,7 @@ def cumWeight (W : DiscreteChannel Bool D) (ord : Fin (Fintype.card D) ≃ D) (j
 /-- Definitional expansion of `cumWeight`. -/
 lemma cumWeight_def (W : DiscreteChannel Bool D) (ord : Fin (Fintype.card D) ≃ D) (j : ℕ) :
     cumWeight W ord j =
-      ∑ i ∈ Finset.univ.filter (fun i : Fin (Fintype.card D) ↦ i.val < j), obsWeight W (ord i) :=
+      ∑ i ∈ Finset.univ.filter (fun i : Fin (Fintype.card D) ↦ i.val < j), obsWeight W (ord i) := by
   rfl
 
 /-- Cumulative weighted posterior contrast
@@ -114,7 +114,7 @@ def cumContrast (W : DiscreteChannel Bool D) (ord : Fin (Fintype.card D) ≃ D) 
 lemma cumContrast_def (W : DiscreteChannel Bool D) (ord : Fin (Fintype.card D) ≃ D) (j : ℕ) :
     cumContrast W ord j =
       ∑ i ∈ Finset.univ.filter (fun i : Fin (Fintype.card D) ↦ i.val < j),
-        obsWeight W (ord i) * postScore W (ord i) := rfl
+        obsWeight W (ord i) * postScore W (ord i) := by rfl
 
 @[simp, grind =]
 theorem cumWeight_zero (W : DiscreteChannel Bool D) (ord : Fin (Fintype.card D) ≃ D) :
@@ -186,7 +186,7 @@ theorem cumWeight_le_one (W : DiscreteChannel Bool D) (ord : Fin (Fintype.card D
   exact Finset.sum_le_sum_of_subset_of_nonneg (Finset.filter_subset _ _)
     (fun i _ _ ↦ obsWeight_nonneg W _)
 
-/-- Piecewise-affine upper contrast frontier $A_*(q)$ (`\eqref{eq:confidence-frontier}`). -/
+/-- Piecewise-affine upper contrast frontier $A_*(q)$ (Eq. (11)). -/
 def confidenceFrontier (W : DiscreteChannel Bool D) (q : ℝ) : ℝ :=
   ∑ i : Fin (Fintype.card D),
     postScore W (scoreOrder W i) *
@@ -197,7 +197,7 @@ lemma confidenceFrontier_def (W : DiscreteChannel Bool D) (q : ℝ) :
     confidenceFrontier W q =
       ∑ i : Fin (Fintype.card D),
         postScore W (scoreOrder W i) *
-          max 0 (min (obsWeight W (scoreOrder W i)) (q - cumWeight W (scoreOrder W) i.val)) :=
+          max 0 (min (obsWeight W (scoreOrder W i)) (q - cumWeight W (scoreOrder W) i.val)) := by
   rfl
 
 /-- `confidenceFrontier W` is continuous everywhere. -/
@@ -212,7 +212,7 @@ theorem continuous_confidenceFrontier (W : DiscreteChannel Bool D) :
   rw [hfun]; fun_prop
 
 /-- Exact segment formula $A_*(q) = V_j + s_{\mathrm{ord}(j)} (q - Q_j)$ for
-$Q_j \le q \le Q_{j+1}$ (`\eqref{eq:confidence-frontier}`). -/
+$Q_j \le q \le Q_{j+1}$ (Eq. (11)). -/
 theorem confidenceFrontier_eq_of_mem_Icc (W : DiscreteChannel Bool D)
     (j : Fin (Fintype.card D)) {q : ℝ}
     (hq1 : cumWeight W (scoreOrder W) j.val ≤ q)
@@ -282,12 +282,12 @@ lemma thresholdKernel_def (W : DiscreteChannel Bool D) (ord : Fin (Fintype.card 
       let i := ord.symm d
       let qi := cumWeight W ord i.val
       let wi := obsWeight W d
-      if wi = 0 then 0 else max 0 (min wi (q - qi)) / wi := rfl
+      if wi = 0 then 0 else max 0 (min wi (q - qi)) / wi := by rfl
 
 /-- `thresholdKernel W ord q` defines valid conditional write probabilities in `[0, 1]`. -/
 theorem isEncoder_thresholdKernel (W : DiscreteChannel Bool D) (ord : Fin (Fintype.card D) ≃ D)
     (q : ℝ) : IsEncoder (thresholdKernel W ord q) := by
-  intro d
+  refine isEncoder_iff.mpr fun d ↦ ?_
   rw [thresholdKernel_def]
   dsimp only
   split_ifs with hw
@@ -442,6 +442,7 @@ private lemma encoderContrast_le_thresholdKernel_of_antitone (W : DiscreteChanne
       have h1 : obsWeight W d * (1 - k d) = 0 := by
         have hcomp := encoderMass_encoderComplement W k
         rw [hq, sub_self, encoderMass_def] at hcomp
+        simp_rw [encoderComplement_def] at hcomp
         exact (Finset.sum_eq_zero_iff_of_nonneg fun d' _ ↦
           mul_nonneg (obsWeight_nonneg W d') (sub_nonneg.mpr (hk.le_one d'))).mp hcomp d
             (Finset.mem_univ d)
@@ -539,7 +540,7 @@ theorem encoderContrast_thresholdKernel (W : DiscreteChannel Bool D)
 theorem confidenceFrontier_nonneg (W : DiscreteChannel Bool D) {q : ℝ} (hq0 : 0 ≤ q) (hq1 : q ≤ 1) :
     0 ≤ confidenceFrontier W q := by
   let kConst : D → ℝ := fun _ ↦ q
-  have hk : IsEncoder kConst := fun _ ↦ ⟨hq0, hq1⟩
+  have hk : IsEncoder kConst := isEncoder_iff.mpr fun _ ↦ ⟨hq0, hq1⟩
   have hmass : encoderMass W kConst = q := by
     rw [encoderMass_def, ← Finset.sum_mul, obsWeight_sum_eq_one, one_mul]
   have hcontr : encoderContrast W kConst = 0 := by
@@ -573,7 +574,7 @@ theorem concaveOn_confidenceFrontier (W : DiscreteChannel Bool D) :
   have hk₁ := isEncoder_thresholdKernel W (scoreOrder W) q₁
   have hk₂ := isEncoder_thresholdKernel W (scoreOrder W) q₂
   let kComb : D → ℝ := fun d ↦ a * k₁ d + b * k₂ d
-  have hkComb : IsEncoder kComb := fun d ↦
+  have hkComb : IsEncoder kComb := isEncoder_iff.mpr fun d ↦
     ⟨add_nonneg (mul_nonneg ha (hk₁.nonneg d)) (mul_nonneg hb (hk₂.nonneg d)), by
       calc a * k₁ d + b * k₂ d ≤ a * 1 + b * 1 :=
             add_le_add (mul_le_mul_of_nonneg_left (hk₁.le_one d) ha)
@@ -610,7 +611,7 @@ theorem confidenceFrontier_one_sub {W : DiscreteChannel Bool D} {T : D → D}
   let kStar := thresholdKernel W (scoreOrder W) r
   have hkStar := isEncoder_thresholdKernel W (scoreOrder W) r
   let kSym : D → ℝ := fun d ↦ 1 - kStar (T d)
-  have hkSym : IsEncoder kSym := fun d ↦
+  have hkSym : IsEncoder kSym := isEncoder_iff.mpr fun d ↦
     ⟨sub_nonneg.mpr (hkStar.le_one (T d)), sub_le_self 1 (hkStar.nonneg (T d))⟩
   let eT : D ≃ D := h.involutive.toPerm T
   have heT : ∀ d : D, eT d = T d := fun _ ↦ rfl
@@ -702,13 +703,13 @@ section FrontierTheorem
 
 variable {D : Type*} [Fintype D]
 
-/-- Mutual-information frontier $\Psi(q) = \mathcal{I}(q, A_*(q))$ (`\eqref{eq:psi}`). -/
+/-- Mutual-information frontier $\Psi(q) = \mathcal{I}(q, A_*(q))$ (Eq. (14)). -/
 def infoFrontier (W : DiscreteChannel Bool D) (q : ℝ) : ℝ :=
   miCurve q (confidenceFrontier W q)
 
 /-- Definitional expansion of `infoFrontier`. -/
 lemma infoFrontier_def (W : DiscreteChannel Bool D) (q : ℝ) :
-    infoFrontier W q = miCurve q (confidenceFrontier W q) := rfl
+    infoFrontier W q = miCurve q (confidenceFrontier W q) := by rfl
 
 @[simp, grind =]
 theorem infoFrontier_zero (W : DiscreteChannel Bool D) : infoFrontier W 0 = 0 := by
@@ -764,27 +765,27 @@ theorem targetMI_le_infoFrontier {W : DiscreteChannel Bool D} {T : D → D}
   exact miCurve_le_of_abs_le habs hmin
 
 /-- Optimal task-constrained transport cost
-$q_T(\varepsilon) = \min \{q \in [0, 1/2] : A_*(q) \ge 1/2 - \varepsilon\}$ (`\eqref{eq:qT}`). -/
+$q_T(\varepsilon) = \min \{q \in [0, 1/2] : A_*(q) \ge 1/2 - \varepsilon\}$ (Eq. (15)). -/
 def taskOptTransport (W : DiscreteChannel Bool D) (ε : ℝ) : ℝ :=
   sInf {q ∈ Icc (0 : ℝ) (1 / 2) | 1 / 2 - ε ≤ confidenceFrontier W q}
 
 /-- Definitional expansion of `taskOptTransport`. -/
 lemma taskOptTransport_def (W : DiscreteChannel Bool D) (ε : ℝ) :
     taskOptTransport W ε =
-      sInf {q ∈ Icc (0 : ℝ) (1 / 2) | 1 / 2 - ε ≤ confidenceFrontier W q} := rfl
+      sInf {q ∈ Icc (0 : ℝ) (1 / 2) | 1 / 2 - ε ≤ confidenceFrontier W q} := by rfl
 
 /-- Optimal information-constrained transport cost
-$q_I(\varepsilon) = \min \{q \in [0, 1/2] : \Psi(q) \ge R_D^Y(\varepsilon)\}$ (`\eqref{eq:qI}`). -/
+$q_I(\varepsilon) = \min \{q \in [0, 1/2] : \Psi(q) \ge R_D^Y(\varepsilon)\}$ (Eq. (17)). -/
 def infoOptTransport (W : DiscreteChannel Bool D) (ε : ℝ) : ℝ :=
   sInf {q ∈ Icc (0 : ℝ) (1 / 2) | minTargetInfo W ε ≤ infoFrontier W q}
 
 /-- Definitional expansion of `infoOptTransport`. -/
 lemma infoOptTransport_def (W : DiscreteChannel Bool D) (ε : ℝ) :
     infoOptTransport W ε =
-      sInf {q ∈ Icc (0 : ℝ) (1 / 2) | minTargetInfo W ε ≤ infoFrontier W q} := rfl
+      sInf {q ∈ Icc (0 : ℝ) (1 / 2) | minTargetInfo W ε ≤ infoFrontier W q} := by rfl
 
 /-- For `bayesFloor W ≤ ε ≤ 1 / 2` under a symmetric experiment,
-$R_D^Y(\varepsilon) = R(\varepsilon) = \ln 2 - h_2(\varepsilon)$ (`\eqref{eq:RD}`). -/
+$R_D^Y(\varepsilon) = R(\varepsilon) = \ln 2 - h_2(\varepsilon)$ (Eq. (16)). -/
 theorem minTargetInfo_eq_rateDistortion {W : DiscreteChannel Bool D} {T : D → D}
     (h : IsSymmBinaryExperiment W T) {ε : ℝ} (hε_lo : bayesFloor W ≤ ε) (hε_hi : ε ≤ 1 / 2) :
     minTargetInfo W ε = rateDistortion ε := by
@@ -803,7 +804,7 @@ theorem minTargetInfo_eq_rateDistortion {W : DiscreteChannel Bool D} {T : D → 
     let kBayes := bayesOptimalEncoder W
     have hkBayes := isEncoder_bayesOptimalEncoder W
     let kEps : D → ℝ := fun d ↦ (1 - η) * kBayes d + η * (1 - kBayes d)
-    have hkEps : IsEncoder kEps := fun d ↦
+    have hkEps : IsEncoder kEps := isEncoder_iff.mpr fun d ↦
       ⟨add_nonneg (mul_nonneg (by linarith) (hkBayes.nonneg d))
         (mul_nonneg hη0 (sub_nonneg.mpr (hkBayes.le_one d))), by
         calc (1 - η) * kBayes d + η * (1 - kBayes d) ≤ (1 - η) * 1 + η * 1 :=
@@ -845,8 +846,8 @@ theorem minTargetInfo_eq_rateDistortion {W : DiscreteChannel Bool D} {T : D → 
     have hr0 : 0 ≤ bayesRisk W K := bayesRisk_nonneg W K
     have hanti := rateDistortion_strictAntiOn.antitoneOn
       ⟨hr0, hK.trans hε_hi⟩ ⟨hr0.trans hK, hε_hi⟩ hK
-    rw [rateDistortion_def] at hanti
-    exact hanti.trans (log_two_sub_binEntropy_bayesRisk_le_targetMI W K)
+    exact hanti.trans
+      (by rw [rateDistortion_def]; exact log_two_sub_binEntropy_bayesRisk_le_targetMI W K)
 
 /-- Attainment and exact contrast identity $A_*(q_T(\varepsilon)) = 1/2 - \varepsilon$ for
 $r \le \varepsilon \le 1/2$. -/
@@ -980,7 +981,7 @@ theorem infoOptTransport_eq_sInf_infoFeasible {W : DiscreteChannel Bool D} {T : 
       csInf_le (s := SI) hSI_bdd ⟨hcomp_mem, hK.trans hcomp_mi⟩
     exact hle_comp.trans (by linarith)
 
-/-- **Theorem 1 (`\label{thm:frontier}`, Exact finite-observation boundaries)**:
+/-- **Theorem 1 (Exact finite-observation boundaries)**:
 For every informative finite symmetric experiment `(W, T)`:
 1. At fixed transported mass $q \in [0, 1/2]$, the maximum absolute contrast is $A_*(q)$, the
    minimum Hamming Bayes risk is $1/2 - A_*(q)$, and the maximum target mutual information is
@@ -1104,7 +1105,8 @@ private lemma totalContrast_zeroScoreTestChannel :
 
 private lemma isSymm_zeroScoreTestChannel :
     IsSymmBinaryExperiment zeroScoreTestChannel zeroScoreInvolution := by
-  refine ⟨fun i ↦ by fin_cases i <;> rfl, fun i ↦ by fin_cases i <;> rfl, fun i ↦ ?_, ?_⟩
+  refine isSymmBinaryExperiment_iff.mpr
+    ⟨fun i ↦ by fin_cases i <;> rfl, fun i ↦ by fin_cases i <;> rfl, fun i ↦ ?_, ?_⟩
   · rw [obsWeight_zeroScoreTestChannel]; fin_cases i <;> norm_num
   · rw [totalContrast_zeroScoreTestChannel]; norm_num
 
@@ -1116,7 +1118,7 @@ theorem infoFrontier_not_monotone_example :
       IsSymmBinaryExperiment W T ∧ infoFrontier W (1 / 2) < infoFrontier W (1 / 4) := by
   refine ⟨zeroScoreTestChannel, zeroScoreInvolution, isSymm_zeroScoreTestChannel, ?_⟩
   let kQuarter : Fin 3 → ℝ := fun i ↦ if i = 0 then 1 else 0
-  have hkQuarter : IsEncoder kQuarter := fun i ↦ by
+  have hkQuarter : IsEncoder kQuarter := isEncoder_iff.mpr fun i ↦ by
     dsimp [kQuarter]; split_ifs <;> constructor <;> norm_num
   have hmass : encoderMass zeroScoreTestChannel kQuarter = 1 / 4 := by
     rw [encoderMass_def, Fin.sum_univ_three]
@@ -1154,7 +1156,7 @@ def posScoreMass (W : DiscreteChannel Bool D) : ℝ :=
 
 /-- Definitional expansion of `posScoreMass`. -/
 lemma posScoreMass_def (W : DiscreteChannel Bool D) :
-    posScoreMass W = ∑ d ∈ Finset.univ.filter (fun d ↦ 0 < postScore W d), obsWeight W d := rfl
+    posScoreMass W = ∑ d ∈ Finset.univ.filter (fun d ↦ 0 < postScore W d), obsWeight W d := by rfl
 
 /-- `posScoreMass W` is nonnegative. -/
 theorem posScoreMass_nonneg (W : DiscreteChannel Bool D) : 0 ≤ posScoreMass W :=
@@ -1207,7 +1209,8 @@ theorem posScoreMass_le_half {W : DiscreteChannel Bool D} {T : D → D}
 theorem confidenceFrontier_posScoreMass (W : DiscreteChannel Bool D) :
     confidenceFrontier W (posScoreMass W) = totalContrast W := by
   let kPos : D → ℝ := fun d ↦ if 0 < postScore W d then 1 else 0
-  have hkPos : IsEncoder kPos := fun d ↦ by dsimp [kPos]; split_ifs <;> constructor <;> norm_num
+  have hkPos : IsEncoder kPos := isEncoder_iff.mpr fun d ↦ by
+    dsimp [kPos]; split_ifs <;> constructor <;> norm_num
   have hmass : encoderMass W kPos = posScoreMass W := by
     rw [encoderMass_def, posScoreMass_def, Finset.sum_filter]
     refine Finset.sum_congr rfl fun d _ ↦ ?_; dsimp [kPos]; split_ifs <;> ring
@@ -1259,7 +1262,7 @@ theorem confidenceFrontier_lt_totalContrast_of_lt_posScoreMass {W : DiscreteChan
   rw [encoderContrast_def, totalContrast_def]
   exact Finset.sum_lt_sum (fun d _ ↦ hterm d) ⟨d₀, Finset.mem_univ d₀, hstrict⟩
 
-/-- **Theorem 3 (`\label{thm:stat-gap}`, Strict finite-observation representation gap)**:
+/-- **Theorem 3 (Strict finite-observation representation gap)**:
 For every informative finite symmetric experiment `(W, T)` and every target error
 $r < \varepsilon < 1/2$, one has $0 < q_T(\varepsilon) < p_+ \le 1/2$ and
 $q_I(\varepsilon) < q_T(\varepsilon)$. -/
@@ -1319,7 +1322,7 @@ theorem infoOptTransport_half (W : DiscreteChannel Bool D) : infoOptTransport W 
   simp only [← one_div]
   have hmin0 : minTargetInfo W (1 / 2) = 0 := by
     let kHalf : D → ℝ := fun _ ↦ 1 / 2
-    have hkHalf : IsEncoder kHalf := fun _ ↦ ⟨by norm_num, by norm_num⟩
+    have hkHalf : IsEncoder kHalf := isEncoder_iff.mpr fun _ ↦ ⟨by norm_num, by norm_num⟩
     have hmass : encoderMass W kHalf = 1 / 2 := by
       rw [encoderMass_def, ← Finset.sum_mul, obsWeight_sum_eq_one, one_mul]
     have hcontr : encoderContrast W kHalf = 0 := by
@@ -1418,7 +1421,8 @@ private lemma totalContrast_bsc {ν : ℝ} (hν0 : 0 < ν) (hν1 : ν < 1 / 2) :
 binary experiment. -/
 theorem isSymmBinaryExperiment_binarySymmetricChannel {ν : ℝ} (hν0 : 0 < ν) (hν1 : ν < 1 / 2) :
     IsSymmBinaryExperiment (binarySymmetricChannel ν (by linarith) (by linarith)) Bool.not := by
-  refine ⟨Bool.not_not, fun d ↦ ?_, fun d ↦ by rw [obsWeight_bsc]; norm_num, ?_⟩
+  refine isSymmBinaryExperiment_iff.mpr
+    ⟨Bool.not_not, fun d ↦ ?_, fun d ↦ by rw [obsWeight_bsc]; norm_num, ?_⟩
   · cases d <;> simp [binarySymmetricChannel_apply]
   · rw [totalContrast_bsc hν0 hν1]; linarith
 
@@ -1450,7 +1454,7 @@ theorem binarySymmetricChannel_boundary_eq {ν : ℝ} (hν0 : 0 < ν) (hν1 : ν
       nlinarith
     · let kZ : Bool → ℝ := fun d ↦ if d then 2 * q else 0
       have h2q : 2 * q ≤ 1 := by linarith [hq.2]
-      have hkZ : IsEncoder kZ := fun d ↦ by cases d <;> simp [kZ, hq.1, h2q]
+      have hkZ : IsEncoder kZ := isEncoder_iff.mpr fun d ↦ by cases d <;> simp [kZ, hq.1, h2q]
       have hmassZ : encoderMass W kZ = q := by
         rw [encoderMass_def, Fintype.sum_bool, obsWeight_bsc, obsWeight_bsc]; simp [kZ]
       have hcontrZ : encoderContrast W kZ = (1 - 2 * ν) * q := by

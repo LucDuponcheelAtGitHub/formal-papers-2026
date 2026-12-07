@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Giuseppe Del Vecchio Del Vecchio, "On the
-   relaxation problem in statistical mechanics", arXiv:2608.30871 (v1),
+   relaxation problem in statistical mechanics", arXiv:2608.30871 (v2),
    https://arxiv.org/abs/2608.30871. Original paper copyright (c) 2026 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -28,7 +28,7 @@ import Mathlib.Tactic.Ring
 Formalizes the deterministic flow setup, Alice/Bob time-shift protocol, finite-sample empirical
 frequency statistics, forward and backward finite-horizon occupation measures, ergodic component
 mixtures, and time-reversal relations from *On the relaxation problem in statistical mechanics*
-(`arXiv:2608.30871v1`, Main Text Eqs. (1)–(5), End Matter §1, and Supplementary Material §5).
+(`arXiv:2608.30871v2`, Main Text Eqs. (1)–(5), End Matter §1, and Supplementary Material §5).
 
 ## Main declarations
 - `Papers.arxiv_2608_30871.IsAutonomousFlow`: autonomous one-parameter flow law

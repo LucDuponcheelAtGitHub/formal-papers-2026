@@ -11,8 +11,10 @@ module
 -/
 
 public import PaperLib.NumericalAnalysis.TimeIntegration.OperatorSplitting
+public import Papers.arxiv_2606_19681.EulerianTransport
 public import Papers.arxiv_2606_19681.LyapunovSource
 public import Papers.arxiv_2606_19681.SemiLagrangian
+public import Papers.arxiv_2606_19681.TransportStrangSplitting
 
 import TauCeti.Analysis.Matrix.Eigenvalues.Basic
 
@@ -22,9 +24,19 @@ import TauCeti.Analysis.Matrix.Eigenvalues.Basic
 Formalization of Sections 4.4–4.5 of Shingyu Leung's preprint *A Moment-Based Eulerian Method for
 Variance-Based Finite-Time Lyapunov Exponent Computation in Stochastic Flows*
 (`arXiv:2606.19681v1`),
-covering second-order Strang operator splitting and its non-commuting 2-point covariance-grid
-witness, the one-step Algorithm 1 operator and minimum-eigenvalue PSD monitoring, and the
-`O(K M d(d+1)/2)` vs `O(K M²)` computational complexity reduction.
+covering:
+1. Second-order Strang operator splitting both for bounded linear Banach-space generators (with
+   non-commuting 2-point covariance-grid witness) and (via `TransportStrangSplitting`) for the
+   **unbounded advection differential operator** `∂_t Q + u · ∇ Q = 0` coupled with the local
+   Lyapunov source ODE (`Papers.arxiv_2606_19681.exactTransportOp`,
+   `Papers.arxiv_2606_19681.continuousStrangStep`,
+   `Papers.arxiv_2606_19681.continuousStrangRollout`,
+   `Papers.arxiv_2606_19681.norm_continuousStrangStep_local_error_le`,
+   `Papers.arxiv_2606_19681.norm_continuousStrangRollout_sub_le`).
+2. Full `d`-dimensional Cartesian-grid Algorithm 1 (`momentVFTLEStepUnsymm`, `momentVFTLEStep`,
+   `algorithm1CovField`, `algorithm1PullbackCov`, `algorithm1MomentVFTLE`) and minimum-eigenvalue
+   PSD monitoring.
+3. The `O(K M d(d+1)/2)` vs `O(K M²)` computational complexity reduction.
 
 ## Main declarations
 
@@ -32,15 +44,21 @@ witness, the one-step Algorithm 1 operator and minimum-eigenvalue PSD monitoring
   `Papers.arxiv_2606_19681.strangSplittingGlobalError_le`,
   `Papers.arxiv_2606_19681.gridAdvectionCLM`,
   `Papers.arxiv_2606_19681.gridLyapunovSourceCLM`,
-  `Papers.arxiv_2606_19681.strangSplittingGlobalError_finTwoGrid_witness`.
-- **Algorithm 1 & minimum-eigenvalue PSD monitoring**:
+  `Papers.arxiv_2606_19681.strangSplittingGlobalError_finTwoGrid_witness`,
+  plus the continuous-space transport-splitting declarations re-exported from
+  `Papers.arxiv_2606_19681.TransportStrangSplitting`.
+- **Algorithm 1 (`d`-dimensional Cartesian grid) & minimum-eigenvalue PSD monitoring**:
   `Papers.arxiv_2606_19681.momentVFTLEStepUnsymm`,
   `Papers.arxiv_2606_19681.momentVFTLEStep`,
   `Papers.arxiv_2606_19681.isSymm_momentVFTLEStepUnsymm`,
   `Papers.arxiv_2606_19681.isSymm_momentVFTLEStep`,
   `Papers.arxiv_2606_19681.momentVFTLEStep_eq_unsymm_of_isSymm`,
+  `Papers.arxiv_2606_19681.algorithm1CovField`,
+  `Papers.arxiv_2606_19681.algorithm1PullbackCov`,
+  `Papers.arxiv_2606_19681.algorithm1MomentVFTLE`,
   `Papers.arxiv_2606_19681.posSemidef_symPart_iff_min_eigenvalues₀_nonneg`,
-  `Papers.arxiv_2606_19681.forall_posSemidef_symPart_iff_inf'_min_eigenvalues₀_nonneg`.
+  `Papers.arxiv_2606_19681.forall_posSemidef_symPart_iff_inf'_min_eigenvalues₀_nonneg`,
+  `Papers.arxiv_2606_19681.forall_posSemidef_symPart_cartesian_iff_inf'_min_eigenvalues₀_nonneg`.
 - **Computational complexity comparison**:
   `Papers.arxiv_2606_19681.symMatrixDim`,
   `Papers.arxiv_2606_19681.finrank_selfAdjoint_matrix`,
@@ -56,11 +74,10 @@ witness, the one-step Algorithm 1 operator and minimum-eigenvalue PSD monitoring
 
 ## Source correspondence
 
-- `moment_based_eulerian_vftle.tex`, Sections 4.4–4.5
-  (`\label{sec:numerical_method}`, Algorithm 1, lines 635–685).
+- `moment_based_eulerian_vftle.tex`, Sections 4.4–4.5 (Algorithm 1, lines 635–685).
 -/
 
-@[expose] public section
+public section
 
 open Filter Function Matrix Set Topology
 open scoped Matrix NNReal
@@ -101,7 +118,7 @@ open scoped Matrix.Norms.Elementwise
 
 /-- Concrete 2-point periodic grid upwind advection operator on `Fin 2 → Matrix (Fin 2) (Fin 2) ℝ`:
 `(gridAdvectionCLM Q) i = Q (i + 1) - Q i`. -/
-noncomputable def gridAdvectionCLM :=
+@[expose] noncomputable def gridAdvectionCLM :=
   LinearMap.mkContinuous
     ({ toFun := fun (Q : Fin 2 → Matrix (Fin 2) (Fin 2) ℝ) i ↦ Q (i + 1) - Q i
        map_add' := fun Q₁ Q₂ ↦ by ext i r c; simp; ring
@@ -116,7 +133,7 @@ noncomputable def gridAdvectionCLM :=
 /-- Concrete 2-point spatially varying Lyapunov source operator on
 `Fin 2 → Matrix (Fin 2) (Fin 2) ℝ` with velocity gradient `A 0 = 0`, `A 1 = 1`:
 `(gridLyapunovSourceCLM Q) 0 = 0` and `(gridLyapunovSourceCLM Q) 1 = 2 • Q 1`. -/
-noncomputable def gridLyapunovSourceCLM :=
+@[expose] noncomputable def gridLyapunovSourceCLM :=
   LinearMap.mkContinuous
     ({ toFun := fun (Q : Fin 2 → Matrix (Fin 2) (Fin 2) ℝ) i ↦
          if i = 0 then 0 else lyapunovSourceRHS 1 0 (Q i)
@@ -245,82 +262,209 @@ section AlgorithmOne
 
 variable {d : ℕ}
 
-/-- Pre-symmetrized one-step Algorithm 1 Strang splitting operator on
-`ℤ → Matrix (Fin d) (Fin d) ℝ`: half-step local Heun source update over `[t₀, t₀ + dt / 2]`,
-semi-Lagrangian transport from `t₀` to `t₁` (`dt = t₁ - t₀`), and half-step local Heun source
-update over `[t₀ + dt / 2, t₁]`. -/
-noncomputable def momentVFTLEStepUnsymm (I : (ℤ → ℝ) → ℝ → ℝ)
-    (u : EuclideanSpace ℝ (Fin 1) → ℝ → EuclideanSpace ℝ (Fin 1))
-    (A D : ℤ → ℝ → Matrix (Fin d) (Fin d) ℝ) (a b t₀ t₁ dx : ℝ)
-    (Q : ℤ → Matrix (Fin d) (Fin d) ℝ) (i : ℤ) : Matrix (Fin d) (Fin d) ℝ :=
+/-- Pre-symmetrized one-step Algorithm 1 Strang splitting operator on a `d`-dimensional Cartesian
+grid `(Fin d → ℤ) → Matrix (Fin d) (Fin d) ℝ`: half-step local Heun source update over
+`[t₀, t₀ + dt / 2]`, `d`-dimensional semi-Lagrangian transport `semiLagTransportStep` from `t₀` to
+`t₁` (`dt = t₁ - t₀`), and half-step local Heun source update over `[t₀ + dt / 2, t₁]`. -/
+@[expose] noncomputable def momentVFTLEStepUnsymm
+    (I : ((Fin d → ℤ) → ℝ) → EuclideanSpace ℝ (Fin d) → ℝ)
+    (u : EuclideanSpace ℝ (Fin d) → ℝ → EuclideanSpace ℝ (Fin d))
+    (A D : (Fin d → ℤ) → ℝ → Matrix (Fin d) (Fin d) ℝ)
+    (a b t₀ t₁ : ℝ) (dx : Fin d → ℝ)
+    (Q : (Fin d → ℤ) → Matrix (Fin d) (Fin d) ℝ) (i : Fin d → ℤ) :
+    Matrix (Fin d) (Fin d) ℝ :=
   let dt := t₁ - t₀
   let Q₁ := fun k ↦ heunSourceStep (A k) (D k) t₀ (dt / 2) (Q k)
-  let Q₂ := semiLagTransportStep1D I u a b t₀ t₁ dx Q₁ i
+  let Q₂ := semiLagTransportStep I u a b t₀ t₁ dx Q₁ i
   heunSourceStep (A i) (D i) (t₀ + dt / 2) (dt / 2) Q₂
 
-/-- Algorithm 1 one-step Strang splitting update (`momentVFTLEStepUnsymm` followed by matrix
-symmetrization `Papers.arxiv_2606_19681.symPart`). -/
-noncomputable def momentVFTLEStep (I : (ℤ → ℝ) → ℝ → ℝ)
-    (u : EuclideanSpace ℝ (Fin 1) → ℝ → EuclideanSpace ℝ (Fin 1))
-    (A D : ℤ → ℝ → Matrix (Fin d) (Fin d) ℝ) (a b t₀ t₁ dx : ℝ)
-    (Q : ℤ → Matrix (Fin d) (Fin d) ℝ) (i : ℤ) : Matrix (Fin d) (Fin d) ℝ :=
+/-- Algorithm 1 one-step Strang splitting update on a `d`-dimensional Cartesian spatial grid
+(`momentVFTLEStepUnsymm` followed by matrix symmetrization `Papers.arxiv_2606_19681.symPart`). -/
+@[expose] noncomputable def momentVFTLEStep
+    (I : ((Fin d → ℤ) → ℝ) → EuclideanSpace ℝ (Fin d) → ℝ)
+    (u : EuclideanSpace ℝ (Fin d) → ℝ → EuclideanSpace ℝ (Fin d))
+    (A D : (Fin d → ℤ) → ℝ → Matrix (Fin d) (Fin d) ℝ)
+    (a b t₀ t₁ : ℝ) (dx : Fin d → ℝ)
+    (Q : (Fin d → ℤ) → Matrix (Fin d) (Fin d) ℝ) (i : Fin d → ℤ) :
+    Matrix (Fin d) (Fin d) ℝ :=
   symPart (momentVFTLEStepUnsymm I u A D a b t₀ t₁ dx Q i)
 
 /-- Unfolded definition of `Papers.arxiv_2606_19681.momentVFTLEStep`. -/
-theorem momentVFTLEStep_def (I : (ℤ → ℝ) → ℝ → ℝ)
-    (u : EuclideanSpace ℝ (Fin 1) → ℝ → EuclideanSpace ℝ (Fin 1))
-    (A D : ℤ → ℝ → Matrix (Fin d) (Fin d) ℝ) (a b t₀ t₁ dx : ℝ)
-    (Q : ℤ → Matrix (Fin d) (Fin d) ℝ) (i : ℤ) :
+theorem momentVFTLEStep_def
+    (I : ((Fin d → ℤ) → ℝ) → EuclideanSpace ℝ (Fin d) → ℝ)
+    (u : EuclideanSpace ℝ (Fin d) → ℝ → EuclideanSpace ℝ (Fin d))
+    (A D : (Fin d → ℤ) → ℝ → Matrix (Fin d) (Fin d) ℝ)
+    (a b t₀ t₁ : ℝ) (dx : Fin d → ℝ)
+    (Q : (Fin d → ℤ) → Matrix (Fin d) (Fin d) ℝ) (i : Fin d → ℤ) :
     momentVFTLEStep I u A D a b t₀ t₁ dx Q i =
       symPart (momentVFTLEStepUnsymm I u A D a b t₀ t₁ dx Q i) := rfl
 
 /-- Evaluation formula for `Papers.arxiv_2606_19681.momentVFTLEStep`. -/
 @[simp, grind =]
-theorem momentVFTLEStep_apply (I : (ℤ → ℝ) → ℝ → ℝ)
-    (u : EuclideanSpace ℝ (Fin 1) → ℝ → EuclideanSpace ℝ (Fin 1))
-    (A D : ℤ → ℝ → Matrix (Fin d) (Fin d) ℝ) (a b t₀ t₁ dx : ℝ)
-    (Q : ℤ → Matrix (Fin d) (Fin d) ℝ) (i : ℤ) :
+theorem momentVFTLEStep_apply
+    (I : ((Fin d → ℤ) → ℝ) → EuclideanSpace ℝ (Fin d) → ℝ)
+    (u : EuclideanSpace ℝ (Fin d) → ℝ → EuclideanSpace ℝ (Fin d))
+    (A D : (Fin d → ℤ) → ℝ → Matrix (Fin d) (Fin d) ℝ)
+    (a b t₀ t₁ : ℝ) (dx : Fin d → ℝ)
+    (Q : (Fin d → ℤ) → Matrix (Fin d) (Fin d) ℝ) (i : Fin d → ℤ) :
     momentVFTLEStep I u A D a b t₀ t₁ dx Q i =
       symPart (heunSourceStep (A i) (D i) (t₀ + (t₁ - t₀) / 2) ((t₁ - t₀) / 2)
-        (semiLagTransportStep1D I u a b t₀ t₁ dx
+        (semiLagTransportStep I u a b t₀ t₁ dx
           (fun k ↦ heunSourceStep (A k) (D k) t₀ ((t₁ - t₀) / 2) (Q k)) i)) := rfl
 
 /-- Symmetry preservation of `Papers.arxiv_2606_19681.momentVFTLEStepUnsymm` when inputs and
 diffusion tensors are symmetric. -/
-theorem isSymm_momentVFTLEStepUnsymm (I : (ℤ → ℝ) → ℝ → ℝ)
-    (u : EuclideanSpace ℝ (Fin 1) → ℝ → EuclideanSpace ℝ (Fin 1))
-    (A D : ℤ → ℝ → Matrix (Fin d) (Fin d) ℝ) (a b t₀ t₁ dx : ℝ)
-    {Q : ℤ → Matrix (Fin d) (Fin d) ℝ} (hQ : ∀ k : ℤ, (Q k).IsSymm)
-    (hD : ∀ (k : ℤ) (τ : ℝ), (D k τ).IsSymm) (i : ℤ) :
+theorem isSymm_momentVFTLEStepUnsymm
+    (I : ((Fin d → ℤ) → ℝ) → EuclideanSpace ℝ (Fin d) → ℝ)
+    (u : EuclideanSpace ℝ (Fin d) → ℝ → EuclideanSpace ℝ (Fin d))
+    (A D : (Fin d → ℤ) → ℝ → Matrix (Fin d) (Fin d) ℝ)
+    (a b t₀ t₁ : ℝ) (dx : Fin d → ℝ)
+    {Q : (Fin d → ℤ) → Matrix (Fin d) (Fin d) ℝ} (hQ : ∀ k, (Q k).IsSymm)
+    (hD : ∀ (k : Fin d → ℤ) (τ : ℝ), (D k τ).IsSymm) (i : Fin d → ℤ) :
     (momentVFTLEStepUnsymm I u A D a b t₀ t₁ dx Q i).IsSymm := by
-  have hQ₁ : ∀ k : ℤ,
+  have hQ₁ : ∀ k : Fin d → ℤ,
       (heunSourceStep (A k) (D k) t₀ ((t₁ - t₀) / 2) (Q k)).IsSymm := fun k ↦
     isSymm_heunSourceStep (A k) (D k) t₀ ((t₁ - t₀) / 2) (hQ k) (hD k t₀)
       (hD k (t₀ + (t₁ - t₀) / 2))
-  have hQ₂ : (semiLagTransportStep1D I u a b t₀ t₁ dx
+  have hQ₂ : (semiLagTransportStep I u a b t₀ t₁ dx
       (fun k ↦ heunSourceStep (A k) (D k) t₀ ((t₁ - t₀) / 2) (Q k)) i).IsSymm :=
-    isSymm_semiLagTransportStep1D I u a b t₀ t₁ dx hQ₁ i
+    isSymm_semiLagTransportStep I u a b t₀ t₁ dx hQ₁ i
   exact isSymm_heunSourceStep (A i) (D i) (t₀ + (t₁ - t₀) / 2) ((t₁ - t₀) / 2) hQ₂
     (hD i (t₀ + (t₁ - t₀) / 2)) (hD i (t₀ + (t₁ - t₀) / 2 + (t₁ - t₀) / 2))
 
 /-- Unconditional symmetry preservation of `Papers.arxiv_2606_19681.momentVFTLEStep`. -/
-theorem isSymm_momentVFTLEStep (I : (ℤ → ℝ) → ℝ → ℝ)
-    (u : EuclideanSpace ℝ (Fin 1) → ℝ → EuclideanSpace ℝ (Fin 1))
-    (A D : ℤ → ℝ → Matrix (Fin d) (Fin d) ℝ) (a b t₀ t₁ dx : ℝ)
-    (Q : ℤ → Matrix (Fin d) (Fin d) ℝ) (i : ℤ) :
+theorem isSymm_momentVFTLEStep
+    (I : ((Fin d → ℤ) → ℝ) → EuclideanSpace ℝ (Fin d) → ℝ)
+    (u : EuclideanSpace ℝ (Fin d) → ℝ → EuclideanSpace ℝ (Fin d))
+    (A D : (Fin d → ℤ) → ℝ → Matrix (Fin d) (Fin d) ℝ)
+    (a b t₀ t₁ : ℝ) (dx : Fin d → ℝ)
+    (Q : (Fin d → ℤ) → Matrix (Fin d) (Fin d) ℝ) (i : Fin d → ℤ) :
     (momentVFTLEStep I u A D a b t₀ t₁ dx Q i).IsSymm :=
   isSymm_symPart _
 
 /-- When input tensors and diffusion tensors are symmetric, `momentVFTLEStep` equals
 `momentVFTLEStepUnsymm` (symmetrization is a no-op). -/
-theorem momentVFTLEStep_eq_unsymm_of_isSymm (I : (ℤ → ℝ) → ℝ → ℝ)
-    (u : EuclideanSpace ℝ (Fin 1) → ℝ → EuclideanSpace ℝ (Fin 1))
-    (A D : ℤ → ℝ → Matrix (Fin d) (Fin d) ℝ) (a b t₀ t₁ dx : ℝ)
-    {Q : ℤ → Matrix (Fin d) (Fin d) ℝ} (hQ : ∀ k : ℤ, (Q k).IsSymm)
-    (hD : ∀ (k : ℤ) (τ : ℝ), (D k τ).IsSymm) (i : ℤ) :
+theorem momentVFTLEStep_eq_unsymm_of_isSymm
+    (I : ((Fin d → ℤ) → ℝ) → EuclideanSpace ℝ (Fin d) → ℝ)
+    (u : EuclideanSpace ℝ (Fin d) → ℝ → EuclideanSpace ℝ (Fin d))
+    (A D : (Fin d → ℤ) → ℝ → Matrix (Fin d) (Fin d) ℝ)
+    (a b t₀ t₁ : ℝ) (dx : Fin d → ℝ)
+    {Q : (Fin d → ℤ) → Matrix (Fin d) (Fin d) ℝ} (hQ : ∀ k, (Q k).IsSymm)
+    (hD : ∀ (k : Fin d → ℤ) (τ : ℝ), (D k τ).IsSymm) (i : Fin d → ℤ) :
     momentVFTLEStep I u A D a b t₀ t₁ dx Q i =
       momentVFTLEStepUnsymm I u A D a b t₀ t₁ dx Q i :=
   symPart_eq_self_of_isSymm (isSymm_momentVFTLEStepUnsymm I u A D a b t₀ t₁ dx hQ hD i)
+
+/-- Full multi-step Algorithm 1 time-marching loop (Lines 1–7 of Algorithm 1): initializes
+`Q⁰ = 0` on the `d`-dimensional Cartesian grid `(Fin d → ℤ) → Matrix (Fin d) (Fin d) ℝ` and
+applies `N_t` Strang splitting steps `momentVFTLEStep` with step size `dt = T / N_t`. -/
+noncomputable def algorithm1CovField
+    (I : ((Fin d → ℤ) → ℝ) → EuclideanSpace ℝ (Fin d) → ℝ)
+    (u : EuclideanSpace ℝ (Fin d) → ℝ → EuclideanSpace ℝ (Fin d))
+    (A D : (Fin d → ℤ) → ℝ → Matrix (Fin d) (Fin d) ℝ)
+    (T : ℝ) (N_t : ℕ) (dx : Fin d → ℝ) :
+    ℕ → (Fin d → ℤ) → Matrix (Fin d) (Fin d) ℝ
+  | 0 => fun _ ↦ 0
+  | n + 1 =>
+      let dt := T / (N_t : ℝ)
+      momentVFTLEStep I u A D 0 T ((n : ℝ) * dt) (((n : ℝ) + 1) * dt) dx
+        (algorithm1CovField I u A D T N_t dx n)
+
+/-- Unfolded definition of `Papers.arxiv_2606_19681.algorithm1CovField`. -/
+theorem algorithm1CovField_def
+    (I : ((Fin d → ℤ) → ℝ) → EuclideanSpace ℝ (Fin d) → ℝ)
+    (u : EuclideanSpace ℝ (Fin d) → ℝ → EuclideanSpace ℝ (Fin d))
+    (A D : (Fin d → ℤ) → ℝ → Matrix (Fin d) (Fin d) ℝ)
+    (T : ℝ) (N_t : ℕ) (dx : Fin d → ℝ) (n : ℕ) :
+    algorithm1CovField I u A D T N_t dx n =
+      match n with
+      | 0 => fun _ ↦ 0
+      | k + 1 =>
+          let dt := T / (N_t : ℝ)
+          momentVFTLEStep I u A D 0 T ((k : ℝ) * dt) (((k : ℝ) + 1) * dt) dx
+            (algorithm1CovField I u A D T N_t dx k) := by
+  cases n <;> rfl
+
+/-- Base case `n = 0` of `Papers.arxiv_2606_19681.algorithm1CovField`. -/
+@[simp, grind =]
+theorem algorithm1CovField_zero
+    (I : ((Fin d → ℤ) → ℝ) → EuclideanSpace ℝ (Fin d) → ℝ)
+    (u : EuclideanSpace ℝ (Fin d) → ℝ → EuclideanSpace ℝ (Fin d))
+    (A D : (Fin d → ℤ) → ℝ → Matrix (Fin d) (Fin d) ℝ)
+    (T : ℝ) (N_t : ℕ) (dx : Fin d → ℝ) :
+    algorithm1CovField I u A D T N_t dx 0 = fun _ ↦ 0 := by rfl
+
+/-- Recursive step `n + 1` of `Papers.arxiv_2606_19681.algorithm1CovField`. -/
+@[simp, grind =]
+theorem algorithm1CovField_succ
+    (I : ((Fin d → ℤ) → ℝ) → EuclideanSpace ℝ (Fin d) → ℝ)
+    (u : EuclideanSpace ℝ (Fin d) → ℝ → EuclideanSpace ℝ (Fin d))
+    (A D : (Fin d → ℤ) → ℝ → Matrix (Fin d) (Fin d) ℝ)
+    (T : ℝ) (N_t : ℕ) (dx : Fin d → ℝ) (n : ℕ) :
+    algorithm1CovField I u A D T N_t dx (n + 1) =
+      let dt := T / (N_t : ℝ)
+      momentVFTLEStep I u A D 0 T ((n : ℝ) * dt) (((n : ℝ) + 1) * dt) dx
+        (algorithm1CovField I u A D T N_t dx n) := by rfl
+
+/-- Every iterate of `algorithm1CovField` is unconditionally symmetric at every grid node. -/
+theorem isSymm_algorithm1CovField
+    (I : ((Fin d → ℤ) → ℝ) → EuclideanSpace ℝ (Fin d) → ℝ)
+    (u : EuclideanSpace ℝ (Fin d) → ℝ → EuclideanSpace ℝ (Fin d))
+    (A D : (Fin d → ℤ) → ℝ → Matrix (Fin d) (Fin d) ℝ)
+    (T : ℝ) (N_t : ℕ) (dx : Fin d → ℝ) (n : ℕ) (i : Fin d → ℤ) :
+    (algorithm1CovField I u A D T N_t dx n i).IsSymm := by
+  cases n with
+  | zero => exact Matrix.isSymm_zero
+  | succ k => exact isSymm_momentVFTLEStep _ _ _ _ _ _ _ _ _ _ i
+
+/-- Algorithm 1 flow-map pullback step (Lines 8–9 of Algorithm 1): interpolates the final Eulerian
+covariance grid field `algorithm1CovField ... N_t` at the forward arrival point
+`detFlow u 0 T 0 (cartesianGridNode dx i) T`. -/
+noncomputable def algorithm1PullbackCov
+    (I : ((Fin d → ℤ) → ℝ) → EuclideanSpace ℝ (Fin d) → ℝ)
+    (u : EuclideanSpace ℝ (Fin d) → ℝ → EuclideanSpace ℝ (Fin d))
+    (A D : (Fin d → ℤ) → ℝ → Matrix (Fin d) (Fin d) ℝ)
+    (T : ℝ) (N_t : ℕ) (dx : Fin d → ℝ) (i : Fin d → ℤ) :
+    Matrix (Fin d) (Fin d) ℝ :=
+  entrywiseCartesianGridInterp I (algorithm1CovField I u A D T N_t dx N_t)
+    (detFlow u 0 T 0 (cartesianGridNode dx i) T)
+
+/-- Unfolded definition of `Papers.arxiv_2606_19681.algorithm1PullbackCov`. -/
+theorem algorithm1PullbackCov_def
+    (I : ((Fin d → ℤ) → ℝ) → EuclideanSpace ℝ (Fin d) → ℝ)
+    (u : EuclideanSpace ℝ (Fin d) → ℝ → EuclideanSpace ℝ (Fin d))
+    (A D : (Fin d → ℤ) → ℝ → Matrix (Fin d) (Fin d) ℝ)
+    (T : ℝ) (N_t : ℕ) (dx : Fin d → ℝ) (i : Fin d → ℤ) :
+    algorithm1PullbackCov I u A D T N_t dx i =
+      entrywiseCartesianGridInterp I (algorithm1CovField I u A D T N_t dx N_t)
+        (detFlow u 0 T 0 (cartesianGridNode dx i) T) := by rfl
+
+/-- Symmetry preservation of the Algorithm 1 pullback covariance `algorithm1PullbackCov`. -/
+theorem isSymm_algorithm1PullbackCov
+    (I : ((Fin d → ℤ) → ℝ) → EuclideanSpace ℝ (Fin d) → ℝ)
+    (u : EuclideanSpace ℝ (Fin d) → ℝ → EuclideanSpace ℝ (Fin d))
+    (A D : (Fin d → ℤ) → ℝ → Matrix (Fin d) (Fin d) ℝ)
+    (T : ℝ) (N_t : ℕ) (dx : Fin d → ℝ) (i : Fin d → ℤ) :
+    (algorithm1PullbackCov I u A D T N_t dx i).IsSymm :=
+  isSymm_entrywiseCartesianGridInterp I (isSymm_algorithm1CovField I u A D T N_t dx N_t) _
+
+/-- Algorithm 1 discrete moment-vFTLE output (Line 10 of Algorithm 1):
+`μ_0^T(x_i) = |T|⁻¹ log √(λ_max(ε² C_T(x_i)))`. -/
+noncomputable def algorithm1MomentVFTLE [NeZero d]
+    (I : ((Fin d → ℤ) → ℝ) → EuclideanSpace ℝ (Fin d) → ℝ)
+    (u : EuclideanSpace ℝ (Fin d) → ℝ → EuclideanSpace ℝ (Fin d))
+    (A D : (Fin d → ℤ) → ℝ → Matrix (Fin d) (Fin d) ℝ)
+    (ε T : ℝ) (N_t : ℕ) (dx : Fin d → ℝ) (i : Fin d → ℤ) : ℝ :=
+  momentVFTLE ε (algorithm1PullbackCov I u A D T N_t dx i) T
+
+/-- Unfolded definition of `Papers.arxiv_2606_19681.algorithm1MomentVFTLE`. -/
+theorem algorithm1MomentVFTLE_def [NeZero d]
+    (I : ((Fin d → ℤ) → ℝ) → EuclideanSpace ℝ (Fin d) → ℝ)
+    (u : EuclideanSpace ℝ (Fin d) → ℝ → EuclideanSpace ℝ (Fin d))
+    (A D : (Fin d → ℤ) → ℝ → Matrix (Fin d) (Fin d) ℝ)
+    (ε T : ℝ) (N_t : ℕ) (dx : Fin d → ℝ) (i : Fin d → ℤ) :
+    algorithm1MomentVFTLE I u A D ε T N_t dx i =
+      momentVFTLE ε (algorithm1PullbackCov I u A D T N_t dx i) T := by rfl
 
 /-- **Minimum-eigenvalue PSD characterization**: for `[NeZero d]`, `symPart Q` is positive
 semidefinite if and only if its smallest sorted eigenvalue `eigenvalues₀ (card (Fin d) - 1)` is
@@ -355,14 +499,25 @@ theorem forall_posSemidef_symPart_iff_inf'_min_eigenvalues₀_nonneg {M : ℕ} [
   simp_rw [posSemidef_symPart_iff_min_eigenvalues₀_nonneg, Finset.le_inf'_iff, Finset.mem_univ,
     forall_true_left]
 
-end AlgorithmOne
+/-- Cartesian-grid minimum-eigenvalue PSD monitor from Algorithm 1: over any nonempty finite set
+`Ω_grid : Finset (Fin d → ℤ)` on the `d`-dimensional Cartesian grid (`d > 0`), all symmetrized
+covariance tensors `symPart (Q i)` are positive semidefinite if and only if the grid minimum of
+their smallest sorted eigenvalues is nonnegative. -/
+theorem forall_posSemidef_symPart_cartesian_iff_inf'_min_eigenvalues₀_nonneg [NeZero d]
+    {Ω_grid : Finset (Fin d → ℤ)} (hΩ : Ω_grid.Nonempty)
+    (Q : (Fin d → ℤ) → Matrix (Fin d) (Fin d) ℝ) :
+    (∀ i ∈ Ω_grid, (symPart (Q i)).PosSemidef) ↔
+      0 ≤ Ω_grid.inf' hΩ (fun i : Fin d → ℤ ↦
+        (isHermitian_symPart (Q i)).eigenvalues₀
+          ⟨Fintype.card (Fin d) - 1, Nat.sub_lt Fintype.card_pos Nat.one_pos⟩) := by
+  simp_rw [posSemidef_symPart_iff_min_eigenvalues₀_nonneg, Finset.le_inf'_iff]
 
-/-! ### 3. Computational Complexity Comparison -/
+end AlgorithmOne
 
 section ComputationalComplexity
 
 /-- Number of independent scalar components `d * (d + 1) / 2` of a symmetric `d × d` tensor. -/
-def symMatrixDim (d : ℕ) : ℕ := d * (d + 1) / 2
+@[expose] def symMatrixDim (d : ℕ) : ℕ := d * (d + 1) / 2
 
 /-- Unfolded definition of `Papers.arxiv_2606_19681.symMatrixDim`. -/
 theorem symMatrixDim_def (d : ℕ) : symMatrixDim d = d * (d + 1) / 2 := rfl
@@ -390,7 +545,7 @@ theorem symMatrixDim_three : symMatrixDim 3 = 6 := rfl
 
 /-- Operation-count model `K * M ^ 2` for full PDF-based vFTLE over `K` time steps and `M`
 spatial grid points. -/
-def pdfVFTLEWork (K M : ℕ) : ℕ := K * M ^ 2
+@[expose] def pdfVFTLEWork (K M : ℕ) : ℕ := K * M ^ 2
 
 /-- Unfolded definition of `Papers.arxiv_2606_19681.pdfVFTLEWork`. -/
 theorem pdfVFTLEWork_def : pdfVFTLEWork = fun K M ↦ K * M ^ 2 := rfl
@@ -401,7 +556,7 @@ theorem pdfVFTLEWork_apply (K M : ℕ) : pdfVFTLEWork K M = K * M ^ 2 := rfl
 
 /-- Operation-count model `K * M * symMatrixDim d` for the moment-based Eulerian vFTLE method
 over `K` time steps, `M` grid points, and spatial dimension `d`. -/
-def momentVFTLEWork (K M d : ℕ) : ℕ := K * M * symMatrixDim d
+@[expose] def momentVFTLEWork (K M d : ℕ) : ℕ := K * M * symMatrixDim d
 
 /-- Unfolded definition of `Papers.arxiv_2606_19681.momentVFTLEWork`. -/
 theorem momentVFTLEWork_def : momentVFTLEWork = fun K M d ↦ K * M * symMatrixDim d := rfl

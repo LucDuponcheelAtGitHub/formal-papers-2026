@@ -7,8 +7,8 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Garreth Kemp, Sanjaye Ramgoolam,
-   "Gauge-string duality, monomial bases and graph determinants", arXiv:2603.05259 (v1),
-   https://arxiv.org/abs/2603.05259v1. Original paper copyright (c) 2026 the author(s), licensed
+   "Gauge-string duality, monomial bases and graph determinants", arXiv:2603.05259 (v2),
+   https://arxiv.org/abs/2603.05259v2. Original paper copyright (c) 2026 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
    statements and proofs translated and formalized in Lean 4; no endorsement by the original
@@ -33,7 +33,7 @@ import Mathlib.Logic.Equiv.Fin.Basic
 # Wedderburn Matrix Units, Maximal Commutative Subalgebras, and Centralizer Algebras
 
 Formalizes Section 8.3 (`\label{sec:MUandMultMat}`, lines 1978--2027) of Garreth Kemp and Sanjaye
-Ramgoolam, *Gauge-string duality, monomial bases and graph determinants* (`arXiv:2603.05259v1`).
+Ramgoolam, *Gauge-string duality, monomial bases and graph determinants* (`arXiv:2603.05259v2`).
 
 ## Main declarations
 

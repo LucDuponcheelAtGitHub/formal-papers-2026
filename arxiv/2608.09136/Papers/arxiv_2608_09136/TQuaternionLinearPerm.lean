@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: A. Telveenus, "Permutation Polynomials over
-   Z_n and T-quaternion Rings", arXiv:2608.09136 (v1), https://arxiv.org/abs/2608.09136.
+   Z_n and T-quaternion Rings", arXiv:2608.09136 (v2), https://arxiv.org/abs/2608.09136.
    Original paper copyright (c) 2026 A. Telveenus, licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/,
    https://creativecommons.org/licenses/by/4.0/legalcode), provided without warranties (Section 5,
@@ -19,7 +19,7 @@ public import Papers.arxiv_2608_09136.QuaternionRings
 
 This module formalizes the linear and complete linear permutation polynomial results of Section 4
 of A. Telveenus, *"Permutation Polynomials over $\mathbb{Z}_n$ and T-quaternion Rings"*
-(`arXiv:2608.09136v1`, lines 205–249):
+(`arXiv:2608.09136v2`, lines 205–249):
 
 1. **Enumeration of linear permutation polynomials over $\mathcal{S}_{\mathbb{Z}_n}$**: for every
    $n > 1$, the number of linear permutation polynomials $AX + B \in \mathcal{S}_{\mathbb{Z}_n}[X]$

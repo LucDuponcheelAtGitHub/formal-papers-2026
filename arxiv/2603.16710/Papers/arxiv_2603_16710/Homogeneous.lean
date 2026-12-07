@@ -58,10 +58,10 @@ Models via Geometric Programming* (`arXiv:2603.16710v1`).
 ## Formalization Notes
 
 One statement discrepancy occurs in Section 2.4 of `arXiv:2603.16710v1`:
-1. In `\label{Eq_specialization_homnet_objective}`, the homogeneous vehicle-time formula is
+1. In Eq. (11), the homogeneous vehicle-time formula is
    printed without the overall factor of `2` coming from the two opposite directions in each pair
-   `{E, W}` and `{N, S}` (`printedHomVehTime`). Integrating `\label{Eq_Z_A_N_h}` over `[0, |R|]^2`
-   (or specializing `\label{Eq_specialization_hetnet_objective}` to constant policies) yields
+   `{E, W}` and `{N, S}` (`printedHomVehTime`). Integrating Eq. (3e) over `[0, |R|]^2`
+   (or specializing Eq. (8) to constant policies) yields
    `vehTime p pol.toTransitPolicy = 2 * printedHomVehTime p pol`
    (`vehTime_homPolicy_eq_two_mul_printed`), so `printedHomVehTime p pol < vehTime p
    pol.toTransitPolicy` whenever `p.IsPos` and `pol.IsPos` (`printedHomVehTime_lt_vehTime`), with
@@ -69,7 +69,7 @@ One statement discrepancy occurs in Section 2.4 of `arXiv:2603.16710v1`:
    `⟨1, 1, 1, 1⟩` (`paperBenchmarkParams_printedHomVehTime_ne`).
 -/
 
-@[expose] public section
+public section
 
 open scoped Topology
 
@@ -100,12 +100,12 @@ namespace HomPolicy
 
 /-- Strict positivity constraint `\delta_{EW}, \delta_{NS}, h_{EW}, h_{NS} > 0` for a
 homogeneous transit policy. -/
-def IsPos (pol : HomPolicy) : Prop :=
+@[expose] def IsPos (pol : HomPolicy) : Prop :=
   0 < pol.deltaEW ∧ 0 < pol.deltaNS ∧ 0 < pol.hEW ∧ 0 < pol.hNS
 
 /-- Definitional unfolding of `HomPolicy.IsPos`. -/
 theorem isPos_def (pol : HomPolicy) :
-    pol.IsPos ↔ 0 < pol.deltaEW ∧ 0 < pol.deltaNS ∧ 0 < pol.hEW ∧ 0 < pol.hNS := Iff.rfl
+    pol.IsPos ↔ 0 < pol.deltaEW ∧ 0 < pol.deltaNS ∧ 0 < pol.hEW ∧ 0 < pol.hNS := by rfl
 
 @[simp, grind =] theorem isPos_iff (pol : HomPolicy) :
     pol.IsPos ↔ 0 < pol.deltaEW ∧ 0 < pol.deltaNS ∧ 0 < pol.hEW ∧ 0 < pol.hNS := Iff.rfl
@@ -128,10 +128,10 @@ theorem hNS_ne_zero {pol : HomPolicy} (hpol : pol.IsPos) : pol.hNS ≠ 0 := hpol
 end IsPos
 
 /-- East/west vehicle flow `q_{EW} = \delta_{EW} / h_{EW}`. -/
-noncomputable def qEW (pol : HomPolicy) : ℝ := pol.deltaEW / pol.hEW
+@[expose] noncomputable def qEW (pol : HomPolicy) : ℝ := pol.deltaEW / pol.hEW
 
 /-- North/south vehicle flow `q_{NS} = \delta_{NS} / h_{NS}`. -/
-noncomputable def qNS (pol : HomPolicy) : ℝ := pol.deltaNS / pol.hNS
+@[expose] noncomputable def qNS (pol : HomPolicy) : ℝ := pol.deltaNS / pol.hNS
 
 /-- Definitional unfolding of `HomPolicy.qEW`. -/
 theorem qEW_def (pol : HomPolicy) : pol.qEW = pol.deltaEW / pol.hEW := rfl
@@ -163,7 +163,7 @@ theorem qNS_ne_zero {pol : HomPolicy} (hpol : pol.IsPos) : pol.qNS ≠ 0 := (qNS
 
 /-- Embed a homogeneous policy `pol` as a spatially constant, bidirectional-symmetric
 `TransitPolicy`. -/
-def toTransitPolicy (pol : HomPolicy) : TransitPolicy where
+@[expose] def toTransitPolicy (pol : HomPolicy) : TransitPolicy where
   density i _ := if i.isEW then pol.deltaEW else pol.deltaNS
   headway i _ := if i.isEW then pol.hEW else pol.hNS
 
@@ -186,7 +186,7 @@ theorem toTransitPolicy_density_fun (pol : HomPolicy) (i : Direction) :
 /-- Evaluation of `TransitPolicy.vehicleFlow` on `pol.toTransitPolicy`. -/
 @[simp] theorem toTransitPolicy_vehicleFlow (pol : HomPolicy) (i : Direction) (xy : ℝ × ℝ) :
     pol.toTransitPolicy.vehicleFlow i xy = if i.isEW then pol.qEW else pol.qNS := by
-  rw [TransitPolicy.vehicleFlow_def, qEW_def, qNS_def]
+  rw [TransitPolicy.vehicleFlow_def pol.toTransitPolicy, qEW_def pol, qNS_def pol]
   cases i <;> simp
 
 /-- Function-level form of `toTransitPolicy_vehicleFlow`. -/
@@ -232,10 +232,10 @@ theorem toTransitPolicy_injective : Function.Injective HomPolicy.toTransitPolicy
 
 /-- Convert a homogeneous policy to its coordinate vector `![deltaEW, deltaNS, hEW, hNS]` in
 `Fin 4 → ℝ`. -/
-def toVec (pol : HomPolicy) : Fin 4 → ℝ := ![pol.deltaEW, pol.deltaNS, pol.hEW, pol.hNS]
+@[expose] def toVec (pol : HomPolicy) : Fin 4 → ℝ := ![pol.deltaEW, pol.deltaNS, pol.hEW, pol.hNS]
 
 /-- Construct a homogeneous policy from a coordinate vector `r : Fin 4 → ℝ`. -/
-def ofVec (r : Fin 4 → ℝ) : HomPolicy := ⟨r 0, r 1, r 2, r 3⟩
+@[expose] def ofVec (r : Fin 4 → ℝ) : HomPolicy := ⟨r 0, r 1, r 2, r 3⟩
 
 /-- Definitional unfolding of `HomPolicy.toVec`. -/
 theorem toVec_def (pol : HomPolicy) :
@@ -255,7 +255,7 @@ theorem ofVec_def (r : Fin 4 → ℝ) : ofVec r = ⟨r 0, r 1, r 2, r 3⟩ := rf
 @[simp] theorem ofVec_hNS (r : Fin 4 → ℝ) : (ofVec r).hNS = r 3 := rfl
 
 @[simp] theorem ofVec_toVec (pol : HomPolicy) : ofVec pol.toVec = pol := by
-  ext <;> rfl
+  cases pol; rfl
 
 @[simp] theorem toVec_ofVec (r : Fin 4 → ℝ) : (ofVec r).toVec = r := by
   ext i
@@ -270,7 +270,7 @@ theorem ofVec_injective : Function.Injective HomPolicy.ofVec :=
   Function.LeftInverse.injective toVec_ofVec
 
 /-- Bundled equivalence between `HomPolicy` and `Fin 4 → ℝ`. -/
-def toVecEquiv : HomPolicy ≃ (Fin 4 → ℝ) where
+@[expose] def toVecEquiv : HomPolicy ≃ (Fin 4 → ℝ) where
   toFun := toVec
   invFun := ofVec
   left_inv := ofVec_toVec
@@ -310,7 +310,7 @@ theorem continuous_ofVec : Continuous HomPolicy.ofVec := by
   exact continuous_id
 
 /-- Homeomorphism between `HomPolicy` and `Fin 4 → ℝ`. -/
-def toVecHomeomorph : HomPolicy ≃ₜ (Fin 4 → ℝ) where
+@[expose] def toVecHomeomorph : HomPolicy ≃ₜ (Fin 4 → ℝ) where
   toFun := toVec
   invFun := ofVec
   left_inv := ofVec_toVec
@@ -334,7 +334,7 @@ section HomObjective
 homogeneous policy. -/
 theorem lineLength_homPolicy (p : TransitParams) (pol : HomPolicy) :
     lineLength p pol.toTransitPolicy = 2 * p.sideLen ^ 2 * (pol.deltaEW + pol.deltaNS) := by
-  rw [lineLength_def, sum_direction_eq]
+  rw [lineLength_def p pol.toTransitPolicy, sum_direction_eq]
   simp only [HomPolicy.toTransitPolicy_density_fun, Direction.isEW_east, Direction.isEW_west,
     Direction.isEW_north, Direction.isEW_south, ↓reduceIte, Bool.false_eq_true,
     rectIntegral_const]
@@ -344,7 +344,7 @@ theorem lineLength_homPolicy (p : TransitParams) (pol : HomPolicy) :
 policy. -/
 theorem numStops_homPolicy (p : TransitParams) (pol : HomPolicy) :
     numStops p pol.toTransitPolicy = 4 * p.sideLen ^ 2 * pol.deltaEW * pol.deltaNS := by
-  rw [numStops_def, sum_direction_eq]
+  rw [numStops_def p pol.toTransitPolicy, sum_direction_eq]
   simp only [HomPolicy.toTransitPolicy_density, Direction.perp_east, Direction.perp_west,
     Direction.perp_north, Direction.perp_south, Direction.isEW_east, Direction.isEW_west,
     Direction.isEW_north, Direction.isEW_south, ↓reduceIte, Bool.false_eq_true,
@@ -355,7 +355,7 @@ theorem numStops_homPolicy (p : TransitParams) (pol : HomPolicy) :
 policy. -/
 theorem vehDist_homPolicy (p : TransitParams) (pol : HomPolicy) :
     vehDist p pol.toTransitPolicy = 2 * p.sideLen ^ 2 * (pol.qEW + pol.qNS) := by
-  rw [vehDist_def, sum_direction_eq]
+  rw [vehDist_def p pol.toTransitPolicy, sum_direction_eq]
   simp only [HomPolicy.toTransitPolicy_vehicleFlow_fun, Direction.isEW_east, Direction.isEW_west,
     Direction.isEW_north, Direction.isEW_south, ↓reduceIte, Bool.false_eq_true,
     rectIntegral_const]
@@ -363,13 +363,13 @@ theorem vehDist_homPolicy (p : TransitParams) (pol : HomPolicy) :
 
 /-- Closed-form vehicle time traveled
 `N_h = 2 |R|^2 (q_{EW} (1/v + \tau \delta_{NS}) + q_{NS} (1/v + \tau \delta_{EW}))` for a
-homogeneous policy (`Eq_specialization_homnet_objective` repaired with factor `2`). -/
+homogeneous policy (Eq. (11) repaired with factor `2`). -/
 theorem vehTime_homPolicy (p : TransitParams) (pol : HomPolicy) :
     vehTime p pol.toTransitPolicy =
       2 * p.sideLen ^ 2 *
         (pol.qEW * (1 / p.cruiseSpeed + p.stopDelay * pol.deltaNS) +
           pol.qNS * (1 / p.cruiseSpeed + p.stopDelay * pol.deltaEW)) := by
-  rw [vehTime_def, sum_direction_eq]
+  rw [vehTime_def p pol.toTransitPolicy, sum_direction_eq]
   simp only [HomPolicy.toTransitPolicy_vehicleFlow, HomPolicy.toTransitPolicy_density,
     Direction.perp_east, Direction.perp_west, Direction.perp_north, Direction.perp_south,
     Direction.isEW_east, Direction.isEW_west, Direction.isEW_north, Direction.isEW_south,
@@ -385,8 +385,8 @@ theorem agencyCost_homPolicy (p : TransitParams) (pol : HomPolicy) :
       p.unitVehTimeCost * (2 * p.sideLen ^ 2 *
         (pol.qEW * (1 / p.cruiseSpeed + p.stopDelay * pol.deltaNS) +
           pol.qNS * (1 / p.cruiseSpeed + p.stopDelay * pol.deltaEW))) := by
-  rw [agencyCost_def, lineLength_homPolicy, numStops_homPolicy, vehDist_homPolicy,
-    vehTime_homPolicy]
+  rw [agencyCost_def p pol.toTransitPolicy, lineLength_homPolicy, numStops_homPolicy,
+    vehDist_homPolicy, vehTime_homPolicy]
 
 /-- Closed-form passenger access and egress time `T_a` for a homogeneous policy, obtained by
 factoring the spatially constant access term out of `rectIntegral` without integrability
@@ -422,7 +422,7 @@ theorem waitTime_homPolicy (p : TransitParams) (lam : DemandField) (pol : HomPol
         rectIntegral p.sideLen (fun xy ↦ lam.bo .west xy + lam.tr .west xy)) * (pol.hEW / 2) +
       (rectIntegral p.sideLen (fun xy ↦ lam.bo .north xy + lam.tr .north xy) +
         rectIntegral p.sideLen (fun xy ↦ lam.bo .south xy + lam.tr .south xy)) * (pol.hNS / 2) := by
-  rw [waitTime_def, sum_direction_eq]
+  rw [waitTime_def p lam pol.toTransitPolicy, sum_direction_eq]
   simp only [HomPolicy.toTransitPolicy_headway, Direction.isEW_east, Direction.isEW_west,
     Direction.isEW_north, Direction.isEW_south, ↓reduceIte, Bool.false_eq_true,
     rectIntegral_mul_const]
@@ -438,7 +438,7 @@ theorem rideTime_homPolicy (p : TransitParams) (lam : DemandField) (pol : HomPol
       p.stopDelay *
         (rectIntegral p.sideLen (lam.fl .north) + rectIntegral p.sideLen (lam.fl .south)) *
         pol.deltaEW := by
-  rw [rideTime_def, sum_direction_eq, sum_direction_eq]
+  rw [rideTime_def p lam pol.toTransitPolicy, sum_direction_eq, sum_direction_eq]
   simp only [HomPolicy.toTransitPolicy_density, Direction.perp_east, Direction.perp_west,
     Direction.perp_north, Direction.perp_south, Direction.isEW_east, Direction.isEW_west,
     Direction.isEW_north, Direction.isEW_south, ↓reduceIte, Bool.false_eq_true,
@@ -463,8 +463,8 @@ theorem passengerCost_homPolicy (p : TransitParams) (lam : DemandField) (pol : H
         (rectIntegral p.sideLen (lam.fl .north) + rectIntegral p.sideLen (lam.fl .south)) *
         pol.deltaEW +
       p.transferPenalty * ∑ i : Direction, rectIntegral p.sideLen (lam.tr i) := by
-  rw [passengerCost_def, accessTime_homPolicy, waitTime_homPolicy, rideTime_homPolicy,
-    transferCost_def]
+  rw [passengerCost_def p lam pol.toTransitPolicy, accessTime_homPolicy, waitTime_homPolicy,
+    rideTime_homPolicy, transferCost_def]
   ring
 
 /-- Closed-form total system cost `Z = Z_A / \mu + Z_P` for a homogeneous policy. -/
@@ -491,13 +491,12 @@ theorem totalCost_homPolicy (p : TransitParams) (lam : DemandField) (pol : HomPo
         (rectIntegral p.sideLen (lam.fl .north) + rectIntegral p.sideLen (lam.fl .south)) *
         pol.deltaEW +
       p.transferPenalty * ∑ i : Direction, rectIntegral p.sideLen (lam.tr i) := by
-  rw [totalCost_eq_div, agencyCost_homPolicy, passengerCost_homPolicy]
+  rw [totalCost_eq_div p lam pol.toTransitPolicy, agencyCost_homPolicy, passengerCost_homPolicy]
   ring
 
-/-- Verbatim printed homogeneous vehicle-time expression from
-`\label{Eq_specialization_homnet_objective}`, which omits the factor `2` from summing opposite
-directions `{E, W}` and `{N, S}`. -/
-noncomputable def printedHomVehTime (p : TransitParams) (pol : HomPolicy) : ℝ :=
+/-- Verbatim printed homogeneous vehicle-time expression from Eq. (11), which omits the factor
+`2` from summing opposite directions `{E, W}` and `{N, S}`. -/
+@[expose] noncomputable def printedHomVehTime (p : TransitParams) (pol : HomPolicy) : ℝ :=
   p.sideLen ^ 2 *
     (pol.qEW * (1 / p.cruiseSpeed + p.stopDelay * pol.deltaNS) +
       pol.qNS * (1 / p.cruiseSpeed + p.stopDelay * pol.deltaEW))
@@ -512,7 +511,7 @@ theorem printedHomVehTime_def (p : TransitParams) (pol : HomPolicy) :
 /-- Exact discrepancy factor: `vehTime p pol.toTransitPolicy = 2 * printedHomVehTime p pol`. -/
 theorem vehTime_homPolicy_eq_two_mul_printed (p : TransitParams) (pol : HomPolicy) :
     vehTime p pol.toTransitPolicy = 2 * printedHomVehTime p pol := by
-  rw [vehTime_homPolicy, printedHomVehTime_def]
+  rw [vehTime_homPolicy p pol, printedHomVehTime_def p pol]
   ring
 
 /-- Positivity of `printedHomVehTime` for positive parameters and positive homogeneous policies. -/
@@ -569,12 +568,14 @@ end HomObjective
 section HomCapacity
 
 /-- Maximum east/west on-board passenger flux `\lambda_{fl}^{EW}` over `[0, R]^2`. -/
+@[expose]
 noncomputable def maxFluxHomEW (R : ℝ) (lam : DemandField) : ℝ :=
   max
     (sSup (lam.fl .east '' (Set.Icc 0 R ×ˢ Set.Icc 0 R)))
     (sSup (lam.fl .west '' (Set.Icc 0 R ×ˢ Set.Icc 0 R)))
 
 /-- Maximum north/south on-board passenger flux `\lambda_{fl}^{NS}` over `[0, R]^2`. -/
+@[expose]
 noncomputable def maxFluxHomNS (R : ℝ) (lam : DemandField) : ℝ :=
   max
     (sSup (lam.fl .north '' (Set.Icc 0 R ×ˢ Set.Icc 0 R)))

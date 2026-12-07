@@ -65,15 +65,14 @@ estimates of Aghajani and Kinnunen (`arXiv:2601.21594v1`):
 ## Source correspondence
 
 * `pams.tex` (`arXiv:2601.21594`):
-  * `\label{cp}` (line 285): `cpConst`, `cpPrimeConst`.
-  * `\label{many}` (line 576), `\label{ab}` (line 580), `\label{ai}` (line 584),
-    `\label{ab2}` (line 589), `\label{ai2}` (line 593): `phiRatio` extremization and
+  * Eq. (1.8) (line 285): `cpConst`, `cpPrimeConst`.
+  * Lemma 3.1 (lines 576--600), Eqs. (3.1)--(3.4): `phiRatio` extremization and
     two-variable / finite-sum power inequalities.
-  * `\label{mooney-ineq}` (line 466) and `\label{comparison}` (line 558):
+  * Eq. (2.4) (line 466) and Example 2.5 (line 558):
     `rpow_add_ge_mooney`, `rpow_add_le_mooney`, `rpow_add_ge_mooney_of_le_one`,
     `mooneyScalarCoeff`, `mooneyScalarRHS`, `lt_mooneyScalarRHS_of_two_lt`,
     `mooneyScalarRHS_lt_of_lt_two`.
-  * Line 441 and `\label{error}` (line 511): `convexOn_rpow_add_one_sub_rpow`,
+  * Line 441 and Eq. (2.6) (line 511): `convexOn_rpow_add_one_sub_rpow`,
     `rpow_add_one_sub_mul_le`, `abs_rpow_add_one_sub_rpow_sub_le`,
     `strictMonoOn_rpow_add_one_sub_rpow`.
 
@@ -82,7 +81,7 @@ estimates of Aghajani and Kinnunen (`arXiv:2601.21594v1`):
 None.
 -/
 
-@[expose] public section
+public section
 
 open Filter MeasureTheory Real Set
 open scoped Interval Topology
@@ -92,13 +91,13 @@ namespace Papers.arxiv_2601_21594
 /-! ### Constants $C_p$ and $C'_p$ -/
 
 /-- The upper-bound constant $C_p = \max\{p, (2^p - 2) / 2^{p-2}\}$ for $p$-th powers of sums. -/
-noncomputable def cpConst (p : ℝ) : ℝ := max p ((2 ^ p - 2) / 2 ^ (p - 2))
+@[expose] noncomputable def cpConst (p : ℝ) : ℝ := max p ((2 ^ p - 2) / 2 ^ (p - 2))
 
 /-- Definitional expansion of `Real.cpConst`. -/
 theorem cpConst_def (p : ℝ) : cpConst p = max p ((2 ^ p - 2) / 2 ^ (p - 2)) := rfl
 
 /-- The lower-bound constant $C'_p = (2^p - 2) / 2^{p-2}$ for $p$-th powers of sums. -/
-noncomputable def cpPrimeConst (p : ℝ) : ℝ := (2 ^ p - 2) / 2 ^ (p - 2)
+@[expose] noncomputable def cpPrimeConst (p : ℝ) : ℝ := (2 ^ p - 2) / 2 ^ (p - 2)
 
 /-- Definitional expansion of `Real.cpPrimeConst`. -/
 theorem cpPrimeConst_def (p : ℝ) : cpPrimeConst p = (2 ^ p - 2) / 2 ^ (p - 2) := rfl
@@ -127,7 +126,7 @@ theorem cpPrimeConst_nonneg {p : ℝ} (hp : 1 ≤ p) : 0 ≤ cpPrimeConst p := b
 /-! ### Extremization of `phiRatio` and finite-sum power inequalities -/
 
 /-- The ratio $((1 + t)^p - 1 - t^p) / (t (1 + t)^{p - 2})$ governing two-term power bounds. -/
-noncomputable def phiRatio (p t : ℝ) : ℝ :=
+@[expose] noncomputable def phiRatio (p t : ℝ) : ℝ :=
   ((1 + t) ^ p - 1 - t ^ p) / (t * (1 + t) ^ (p - 2))
 
 /-- Definitional expansion of `Real.phiRatio`. -/
@@ -461,7 +460,7 @@ theorem rpow_add_ge_add_rpow_add_cpPrimeConst {p a b : ℝ} (hp1 : 1 ≤ p) (hp2
   linarith [hmul, hid, hrew]
 
 /-- The sum of all off-diagonal unordered pairs `∑_{0 ≤ i < j < n} a i * a j`. -/
-noncomputable def pairProdSum (n : ℕ) (a : ℕ → ℝ) : ℝ :=
+@[expose] noncomputable def pairProdSum (n : ℕ) (a : ℕ → ℝ) : ℝ :=
   ∑ i ∈ Finset.range n, ∑ j ∈ Finset.Ioo i n, a i * a j
 
 /-- Definitional expansion of `Real.pairProdSum`. -/
@@ -803,7 +802,7 @@ theorem rpow_add_ge_mooney_of_le_one {p a b : ℝ} (hp0 : 0 ≤ p) (hp1 : p ≤ 
 
 /-- The Ivanisvili--Mooney coefficient function
 `(((1 + √(1 - γ ^ 2)) / 2) ^ (1 / p) + ((1 - √(1 - γ ^ 2)) / 2) ^ (1 / p)) ^ p`. -/
-noncomputable def mooneyScalarCoeff (p γ : ℝ) : ℝ :=
+@[expose] noncomputable def mooneyScalarCoeff (p γ : ℝ) : ℝ :=
   (((1 + √(1 - γ ^ 2)) / 2) ^ (1 / p) + ((1 - √(1 - γ ^ 2)) / 2) ^ (1 / p)) ^ p
 
 /-- Definitional expansion of `Real.mooneyScalarCoeff`. -/
@@ -812,7 +811,7 @@ theorem mooneyScalarCoeff_def (p γ : ℝ) :
       (((1 + √(1 - γ ^ 2)) / 2) ^ (1 / p) + ((1 - √(1 - γ ^ 2)) / 2) ^ (1 / p)) ^ p := rfl
 
 /-- The scalar Ivanisvili--Mooney right-hand side `mooneyScalarCoeff p (2 * c / S) * S`. -/
-noncomputable def mooneyScalarRHS (p S c : ℝ) : ℝ := mooneyScalarCoeff p (2 * c / S) * S
+@[expose] noncomputable def mooneyScalarRHS (p S c : ℝ) : ℝ := mooneyScalarCoeff p (2 * c / S) * S
 
 /-- Definitional expansion of `Real.mooneyScalarRHS`. -/
 theorem mooneyScalarRHS_def (p S c : ℝ) :
@@ -899,7 +898,7 @@ private lemma mooneyScalarRHS_sub_eq_coshGap {p α β X Y : ℝ} (hp : 0 < p)
     2 * c * (coshMooneyGap p θ₁ - coshMooneyGap p θ₀)
   rw [hrhs_eq, hB_eq, hY_eq]; simp only [coshMooneyGap, h2p]; ring
 
-/-- Strict comparison for Example 2.4 (`2 < p`):
+/-- Strict comparison for Example 2.5 (`2 < p`):
 `(α + β) ^ p * X + Y < mooneyScalarRHS p ((α ^ p + β ^ p) * X + Y) ((α * β) ^ (p / 2) * X)`. -/
 theorem lt_mooneyScalarRHS_of_two_lt {p α β X Y : ℝ} (hp : 2 < p)
     (hα : 0 < α) (hβ : 0 < β) (hX : 0 < X) (hY : 0 < Y) :
@@ -913,7 +912,7 @@ theorem lt_mooneyScalarRHS_of_two_lt {p α β X Y : ℝ} (hp : 2 < p)
     (mem_Ici.mpr (hθ₀.trans hlt.le)) hlt
   linarith [mul_pos (by positivity : 0 < 2 * ((α * β) ^ (p / 2) * X)) (sub_pos.mpr hgap)]
 
-/-- Strict comparison for Example 2.4 (`1 < p < 2`):
+/-- Strict comparison for Example 2.5 (`1 < p < 2`):
 `mooneyScalarRHS p ((α ^ p + β ^ p) * X + Y) ((α * β) ^ (p / 2) * X) < (α + β) ^ p * X + Y`. -/
 theorem mooneyScalarRHS_lt_of_lt_two {p α β X Y : ℝ} (hp1 : 1 < p) (hp2 : p < 2)
     (hα : 0 < α) (hβ : 0 < β) (hX : 0 < X) (hY : 0 < Y) :

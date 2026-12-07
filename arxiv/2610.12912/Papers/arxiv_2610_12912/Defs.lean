@@ -49,7 +49,7 @@ Section 4 (`lines 579-586`), and Section 8 (`lines 1256-1261`).
 None.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2610_12912
 
@@ -79,7 +79,7 @@ open scoped Pointwise
 variable {G : Type*} [Group G]
 
 /-- The product set `AA := {x * y | x ∈ A, y ∈ A}` of a finite subset `A ⊆ G`. -/
-@[to_additive /-- The sumset `A + A := {x + y | x ∈ A, y ∈ A}` of `A ⊆ G`. -/]
+@[expose, to_additive /-- The sumset `A + A := {x + y | x ∈ A, y ∈ A}` of `A ⊆ G`. -/]
 noncomputable def prodSet (A : Finset G) : Finset G := by classical exact A * A
 /-- Definitional characterization of `prodSet` as `A * A`. -/
 @[to_additive /-- Definitional characterization of `sumSet` as `A + A`. -/]
@@ -92,7 +92,8 @@ theorem mem_prodSet_iff {g : G} {A : Finset G} :
   classical simpa [prodSet] using Finset.mem_mul
 
 /-- The right quotient set `AA⁻¹ := {x * y⁻¹ | x ∈ A, y ∈ A}` of `A ⊆ G`. -/
-@[to_additive diffSet /-- The difference set `A - A := {x - y | x ∈ A, y ∈ A}` of `A ⊆ G`. -/]
+@[expose, to_additive diffSet
+  /-- The difference set `A - A := {x - y | x ∈ A, y ∈ A}` of `A ⊆ G`. -/]
 noncomputable def quotSet (A : Finset G) : Finset G := by classical exact A / A
 /-- Definitional characterization of `quotSet` as `A / A`. -/
 @[to_additive diffSet_def /-- Definitional characterization of `diffSet` as `A - A`. -/]
@@ -131,7 +132,7 @@ theorem mul_mem_prodSet {A : Finset G} {x y : G} (hx : x ∈ A) (hy : y ∈ A) :
   mem_prodSet_iff.mpr ⟨x, hx, y, hy, rfl⟩
 
 /-- A finite subset `A ⊆ G` is MPTQ if `#(AA⁻¹) < #(AA)`. -/
-@[to_additive IsMSTD /-- A finite subset `A ⊆ G` is MSTD if `#(A - A) < #(A + A)`. -/]
+@[expose, to_additive IsMSTD /-- A finite subset `A ⊆ G` is MSTD if `#(A - A) < #(A + A)`. -/]
 def IsMPTQ (A : Finset G) : Prop := (quotSet A).card < (prodSet A).card
 /-- Definitional unfolding of `IsMPTQ`. -/
 @[to_additive isMSTD_def /-- Definitional unfolding of `IsMSTD`. -/]
@@ -141,7 +142,7 @@ lemma isMPTQ_def (A : Finset G) : IsMPTQ A = ((quotSet A).card < (prodSet A).car
 theorem isMPTQ_iff (A : Finset G) : IsMPTQ A ↔ (quotSet A).card < (prodSet A).card := .rfl
 
 /-- A finite subset `A ⊆ G` is MQTP if `#(AA) < #(AA⁻¹)`. -/
-@[to_additive IsMDTS /-- A finite subset `A ⊆ G` is MDTS if `#(A + A) < #(A - A)`. -/]
+@[expose, to_additive IsMDTS /-- A finite subset `A ⊆ G` is MDTS if `#(A + A) < #(A - A)`. -/]
 def IsMQTP (A : Finset G) : Prop := (prodSet A).card < (quotSet A).card
 /-- Definitional unfolding of `IsMQTP`. -/
 @[to_additive isMDTS_def /-- Definitional unfolding of `IsMDTS`. -/]
@@ -151,7 +152,7 @@ lemma isMQTP_def (A : Finset G) : IsMQTP A = ((prodSet A).card < (quotSet A).car
 theorem isMQTP_iff (A : Finset G) : IsMQTP A ↔ (prodSet A).card < (quotSet A).card := .rfl
 
 /-- A finite subset `A ⊆ G` is balanced if `#(AA) = #(AA⁻¹)`. -/
-@[to_additive IsBalancedSumDiff /-- `A ⊆ G` is balanced if `#(A + A) = #(A - A)`. -/]
+@[expose, to_additive IsBalancedSumDiff /-- `A ⊆ G` is balanced if `#(A + A) = #(A - A)`. -/]
 def IsBalancedProdQuot (A : Finset G) : Prop := (prodSet A).card = (quotSet A).card
 /-- Definitional unfolding of `IsBalancedProdQuot`. -/
 @[to_additive isBalancedSumDiff_def /-- Definitional unfolding of `IsBalancedSumDiff`. -/]
@@ -164,7 +165,8 @@ theorem isBalancedProdQuot_iff (A : Finset G) :
     IsBalancedProdQuot A ↔ (prodSet A).card = (quotSet A).card := .rfl
 
 /-- The signed size difference `d(A) := #(AA) - #(AA⁻¹)` of `A ⊆ G`. -/
-@[to_additive sumDiffDiff /-- The signed difference `d(A) := #(A + A) - #(A - A)` of `A`. -/]
+@[expose, to_additive sumDiffDiff
+  /-- The signed difference `d(A) := #(A + A) - #(A - A)` of `A`. -/]
 noncomputable def prodQuotDiff (A : Finset G) : ℤ := ((prodSet A).card : ℤ) - ((quotSet A).card : ℤ)
 /-- Definitional unfolding of `prodQuotDiff`. -/
 @[to_additive sumDiffDiff_def /-- Definitional unfolding of `sumDiffDiff`. -/]
@@ -433,21 +435,21 @@ section CountsAndDominance
 variable (G : Type*) [Group G] [Fintype G]
 
 /-- The number of MPTQ subsets `A ⊆ G`. -/
-@[to_additive mstdCount /-- The number of MSTD subsets `A ⊆ G`. -/]
+@[expose, to_additive mstdCount /-- The number of MSTD subsets `A ⊆ G`. -/]
 noncomputable def mptqCount : ℕ := by classical exact #{A : Finset G | IsMPTQ A}
 /-- Definitional characterization of `mptqCount`. -/
 @[to_additive mstdCount_def /-- Definitional unfolding of `mstdCount`. -/]
 lemma mptqCount_def : mptqCount G = by classical exact #{A : Finset G | IsMPTQ A} := rfl
 
 /-- The number of MQTP subsets `A ⊆ G`. -/
-@[to_additive mdtsCount /-- The number of MDTS subsets `A ⊆ G`. -/]
+@[expose, to_additive mdtsCount /-- The number of MDTS subsets `A ⊆ G`. -/]
 noncomputable def mqtpCount : ℕ := by classical exact #{A : Finset G | IsMQTP A}
 /-- Definitional characterization of `mqtpCount`. -/
 @[to_additive mdtsCount_def /-- Definitional unfolding of `mdtsCount`. -/]
 lemma mqtpCount_def : mqtpCount G = by classical exact #{A : Finset G | IsMQTP A} := rfl
 
 /-- The number `B(G)` of balanced subsets `A ⊆ G`. -/
-@[to_additive balancedSumDiffCount /-- The number `B(G)` of balanced subsets. -/]
+@[expose, to_additive balancedSumDiffCount /-- The number `B(G)` of balanced subsets. -/]
 noncomputable def balancedCount : ℕ := by classical exact #{A : Finset G | IsBalancedProdQuot A}
 /-- Definitional characterization of `balancedCount`. -/
 @[to_additive balancedSumDiffCount_def
@@ -463,7 +465,7 @@ theorem balancedCount_eq_card_prodQuotDiff_eq_zero
   classical rw [balancedCount_def]; congr 1; ext A; simp [prodQuotDiff_eq_zero_iff]
 
 /-- A finite group `G` is product-dominant if `mqtpCount G < mptqCount G`. -/
-@[to_additive IsSumDominant
+@[expose, to_additive IsSumDominant
   /-- A finite additive group `G` is sum-dominant if `mdtsCount G < mstdCount G`. -/]
 def IsProductDominant : Prop := mqtpCount G < mptqCount G
 /-- Definitional unfolding of `IsProductDominant`. -/
@@ -475,7 +477,7 @@ lemma isProductDominant_def : IsProductDominant G = (mqtpCount G < mptqCount G) 
 theorem isProductDominant_iff : IsProductDominant G ↔ mqtpCount G < mptqCount G := .rfl
 
 /-- A finite group `G` is quotient-dominant if `mptqCount G < mqtpCount G`. -/
-@[to_additive IsDiffDominant
+@[expose, to_additive IsDiffDominant
   /-- A finite additive group `G` is difference-dominant if `mstdCount G < mdtsCount G`. -/]
 def IsQuotientDominant : Prop := mptqCount G < mqtpCount G
 /-- Definitional unfolding of `IsQuotientDominant`. -/
@@ -487,7 +489,8 @@ lemma isQuotientDominant_def : IsQuotientDominant G = (mptqCount G < mqtpCount G
 theorem isQuotientDominant_iff : IsQuotientDominant G ↔ mptqCount G < mqtpCount G := .rfl
 
 /-- A finite group `G` is balanced if `mptqCount G = mqtpCount G`. -/
-@[to_additive /-- A finite additive group `G` is balanced if `mstdCount G = mdtsCount G`. -/]
+@[expose, to_additive
+  /-- A finite additive group `G` is balanced if `mstdCount G = mdtsCount G`. -/]
 def IsBalancedGroup : Prop := mptqCount G = mqtpCount G
 /-- Definitional unfolding of `IsBalancedGroup`. -/
 @[to_additive /-- Definitional unfolding of `IsBalancedAddGroup`. -/]
@@ -540,7 +543,8 @@ theorem isBalancedGroup_of_forall_isBalancedProdQuot (h : ∀ A : Finset G, IsBa
   exact ⟨hmptq, hmqtp, by rw [isBalancedGroup_iff, hmptq, hmqtp]⟩
 
 /-- The `r`-th unnormalized moment `M_r(G) := ∑ A ⊆ G, d(A)^r`. -/
-@[to_additive addMomentSum /-- The `r`-th unnormalized moment `M_r(G) := ∑ A ⊆ G, d(A)^r`. -/]
+@[expose, to_additive addMomentSum
+  /-- The `r`-th unnormalized moment `M_r(G) := ∑ A ⊆ G, d(A)^r`. -/]
 noncomputable def momentSum (r : ℕ) : ℤ := ∑ A : Finset G, (prodQuotDiff A) ^ r
 /-- Definitional unfolding of `momentSum`. -/
 @[to_additive addMomentSum_def /-- Definitional unfolding of `momentSum`. -/]
@@ -551,7 +555,8 @@ lemma momentSum_def (r : ℕ) : momentSum G r = ∑ A : Finset G, (prodQuotDiff 
   simp, grind =]
 theorem momentSum_zero : momentSum G 0 = (2 : ℤ) ^ Fintype.card G := by simp [momentSum_def]
 /-- The `r`-th raw moment `μ_r(G) := M_r(G) / 2 ^ |G|` of `d(A)`. -/
-@[to_additive addRawMoment /-- The `r`-th raw moment `μ_r(G) := M_r(G) / 2 ^ |G|` of `d(A)`. -/]
+@[expose, to_additive addRawMoment
+  /-- The `r`-th raw moment `μ_r(G) := M_r(G) / 2 ^ |G|` of `d(A)`. -/]
 noncomputable def rawMoment (r : ℕ) : ℝ := (momentSum G r : ℝ) / (2 : ℝ) ^ Fintype.card G
 /-- Definitional unfolding of `rawMoment`. -/
 @[to_additive addRawMoment_def /-- Definitional unfolding of `rawMoment`. -/]
@@ -566,7 +571,7 @@ end CountsAndDominance
 section GroupStatistics
 
 /-- The number `T(G) := #{g ∈ G | orderOf g = 2}` of involutions in a finite group `G`. -/
-@[to_additive addInvolutionCount
+@[expose, to_additive addInvolutionCount
   /-- The number `T(G) := #{g ∈ G | addOrderOf g = 2}` of elements of order `2`. -/]
 noncomputable def involutionCount (G : Type*) [Group G] [Fintype G] : ℕ := by
   classical exact #{g : G | orderOf g = 2}
@@ -587,7 +592,8 @@ theorem involutionCount_lt_card (G : Type*) [Group G] [Fintype G] :
   simp at h1
 
 /-- The cardinality `Z(G) := |Subgroup.center G|` of the center of a group `G`. -/
-@[to_additive addCenterCard /-- The cardinality `Z(G) := |AddSubgroup.center G|` of the center. -/]
+@[expose, to_additive addCenterCard
+  /-- The cardinality `Z(G) := |AddSubgroup.center G|` of the center. -/]
 noncomputable def centerCard (G : Type*) [Group G] : ℕ := Nat.card (Subgroup.center G)
 /-- Definitional characterization of `centerCard`. -/
 @[to_additive addCenterCard_def /-- Definitional characterization of `centerCard`. -/]
@@ -605,7 +611,7 @@ theorem centerCard_le_card (G : Type*) [Group G] [Fintype G] :
   rw [centerCard_def, ← Nat.card_eq_fintype_card]
   exact Nat.card_le_card_of_injective Subtype.val Subtype.val_injective
 /-- The count `R(G) := #{g ∈ G | g ^ 2 ∈ Subgroup.center G}` of elements with central square. -/
-@[to_additive addSquareCentralCount
+@[expose, to_additive addSquareCentralCount
   /-- The count `R(G) := #{g ∈ G | 2 • g ∈ AddSubgroup.center G}`. -/]
 noncomputable def squareCentralCount (G : Type*) [Group G] : ℕ :=
   Nat.card {g : G // g ^ 2 ∈ Subgroup.center G}
@@ -633,7 +639,7 @@ theorem centerCard_le_squareCentralCount (G : Type*) [Group G] [Finite G] :
     (fun g ↦ ⟨g.1, by rw [sq]; exact (Subgroup.center G).mul_mem g.2 g.2⟩)
     (fun _ _ h ↦ Subtype.ext (congrArg (fun z : {g : G // g ^ 2 ∈ Subgroup.center G} ↦ z.1) h))
 /-- The number `r(g) := #{x ∈ G | x ^ 2 = g}` of square roots of `g` in `G`. -/
-@[to_additive addSquareRootCount
+@[expose, to_additive addSquareRootCount
   /-- The number `r(g) := #{x ∈ G | 2 • x = g}` of halves of `g` in `G`. -/]
 noncomputable def squareRootCount (G : Type*) [Group G] [Fintype G] (g : G) : ℕ := by
   classical exact #{x : G | x ^ 2 = g}
@@ -668,21 +674,21 @@ section ForbiddanceDigraphs
 variable (G : Type*) [Group G]
 
 /-- The single-product forbiddance digraph `F_P(g)` on `G`, with `x → y` iff `x * y = g`. -/
-def forbProdDigraph (g : G) : Digraph G where Adj x y := x * y = g
+@[expose] def forbProdDigraph (g : G) : Digraph G where Adj x y := x * y = g
 /-- Definitional unfolding of `forbProdDigraph`. -/
 lemma forbProdDigraph_def (g : G) : forbProdDigraph G g = ⟨fun x y ↦ x * y = g⟩ := rfl
 /-- Adjacency characterization for `forbProdDigraph`. -/
 @[simp, grind =] theorem forbProdDigraph_adj (g x y : G) :
     (forbProdDigraph G g).Adj x y ↔ x * y = g := .rfl
 /-- The single-quotient forbiddance digraph `F_Q(g)` on `G`, with `x → y` iff `x * y⁻¹ = g`. -/
-def forbQuotDigraph (g : G) : Digraph G where Adj x y := x * y⁻¹ = g
+@[expose] def forbQuotDigraph (g : G) : Digraph G where Adj x y := x * y⁻¹ = g
 /-- Definitional unfolding of `forbQuotDigraph`. -/
 lemma forbQuotDigraph_def (g : G) : forbQuotDigraph G g = ⟨fun x y ↦ x * y⁻¹ = g⟩ := rfl
 /-- Adjacency characterization for `forbQuotDigraph`. -/
 @[simp, grind =] theorem forbQuotDigraph_adj (g x y : G) :
     (forbQuotDigraph G g).Adj x y ↔ x * y⁻¹ = g := .rfl
 /-- The double-product forbiddance digraph `F_{PP}(g, h)` on `G`, with `x * y = g ∨ x * y = h`. -/
-def forbPPDigraph (g h : G) : Digraph G where Adj x y := x * y = g ∨ x * y = h
+@[expose] def forbPPDigraph (g h : G) : Digraph G where Adj x y := x * y = g ∨ x * y = h
 /-- Definitional unfolding of `forbPPDigraph`. -/
 lemma forbPPDigraph_def (g h : G) : forbPPDigraph G g h = ⟨fun x y ↦ x * y = g ∨ x * y = h⟩ := rfl
 /-- Adjacency characterization for `forbPPDigraph`. -/
@@ -690,7 +696,7 @@ lemma forbPPDigraph_def (g h : G) : forbPPDigraph G g h = ⟨fun x y ↦ x * y =
     (forbPPDigraph G g h).Adj x y ↔ x * y = g ∨ x * y = h := .rfl
 /-- The double-quotient forbiddance digraph `F_{QQ}(g, h)` on `G`, with
 `x * y⁻¹ = g ∨ x * y⁻¹ = h`. -/
-def forbQQDigraph (g h : G) : Digraph G where Adj x y := x * y⁻¹ = g ∨ x * y⁻¹ = h
+@[expose] def forbQQDigraph (g h : G) : Digraph G where Adj x y := x * y⁻¹ = g ∨ x * y⁻¹ = h
 /-- Definitional unfolding of `forbQQDigraph`. -/
 lemma forbQQDigraph_def (g h : G) :
     forbQQDigraph G g h = ⟨fun x y ↦ x * y⁻¹ = g ∨ x * y⁻¹ = h⟩ := rfl
@@ -698,7 +704,7 @@ lemma forbQQDigraph_def (g h : G) :
 @[simp, grind =] theorem forbQQDigraph_adj (g h x y : G) :
     (forbQQDigraph G g h).Adj x y ↔ x * y⁻¹ = g ∨ x * y⁻¹ = h := .rfl
 /-- The mixed forbiddance digraph `F_{PQ}(g, h)` on `G`, with `x * y = g ∨ x * y⁻¹ = h`. -/
-def forbPQDigraph (g h : G) : Digraph G where Adj x y := x * y = g ∨ x * y⁻¹ = h
+@[expose] def forbPQDigraph (g h : G) : Digraph G where Adj x y := x * y = g ∨ x * y⁻¹ = h
 /-- Definitional unfolding of `forbPQDigraph`. -/
 lemma forbPQDigraph_def (g h : G) :
     forbPQDigraph G g h = ⟨fun x y ↦ x * y = g ∨ x * y⁻¹ = h⟩ := rfl
@@ -706,7 +712,7 @@ lemma forbPQDigraph_def (g h : G) :
 @[simp, grind =] theorem forbPQDigraph_adj (g h x y : G) :
     (forbPQDigraph G g h).Adj x y ↔ x * y = g ∨ x * y⁻¹ = h := .rfl
 /-- The generalized forbiddance digraph `F(U, V)` on `G`, with `x * y ∈ U ∨ x * y⁻¹ ∈ V`. -/
-def forbGenDigraph (U V : Set G) : Digraph G where Adj x y := x * y ∈ U ∨ x * y⁻¹ ∈ V
+@[expose] def forbGenDigraph (U V : Set G) : Digraph G where Adj x y := x * y ∈ U ∨ x * y⁻¹ ∈ V
 /-- Definitional unfolding of `forbGenDigraph`. -/
 lemma forbGenDigraph_def (U V : Set G) :
     forbGenDigraph G U V = ⟨fun x y ↦ x * y ∈ U ∨ x * y⁻¹ ∈ V⟩ := rfl

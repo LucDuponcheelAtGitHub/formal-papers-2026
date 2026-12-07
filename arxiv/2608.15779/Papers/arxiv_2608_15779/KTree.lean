@@ -24,7 +24,8 @@ and the maximum-degree-$2$ treewidth bound from Section 2 and Section 3.1 of Vis
 Duan Tu, *"On graphically local versions of metric embeddings"* (`arXiv:2608.15779v1`), under
 standard Lean axioms:
 
-1. **Treewidth examples**: finite nontrivial trees (`treewidth_eq_one_of_isTree`), complete graphs
+1. **Treewidth examples**: finite nontrivial trees (`treewidth_eq_one_of_isTree`, with
+   `1`-vertex counterexample `counterexample_isTree_fin_one_treewidth_zero`), complete graphs
    $K_n$ (`treewidth_completeGraph`), and cycle graphs $C_n$ for $n \ge 3$ (`treewidth_cycleGraph`).
 2. **Maximum-degree-$2$ treewidth bound**: every finite simple graph in which every vertex has at
    most `2` neighbors has treewidth at most `2` (`treewidth_le_two_of_ncard_neighborSet_le_two`,
@@ -39,6 +40,7 @@ standard Lean axioms:
 ## Main declarations
 
 - `Papers.arxiv_2608_15779.treewidth_eq_one_of_isTree`,
+  `Papers.arxiv_2608_15779.counterexample_isTree_fin_one_treewidth_zero`,
   `Papers.arxiv_2608_15779.treewidth_completeGraph`,
   `Papers.arxiv_2608_15779.treewidth_cycleGraph`
 - `Papers.arxiv_2608_15779.treewidth_le_two_of_ncard_neighborSet_le_two`,
@@ -52,21 +54,21 @@ standard Lean axioms:
 ## Source correspondence
 
 Anchored to `main.tex` (`arXiv:2608.15779v1`):
-- Definition 2.1 (`\label{def:tw-bags}`, lines 250–262) and Example 2.2 (lines 263–265):
+- Definition 2.1 (lines 250–262) and Example 2.2 (lines 263–265):
   `SimpleGraph.IsTreeDecomposition`, `SimpleGraph.treewidth`, `treewidth_eq_one_of_isTree`,
-  `treewidth_completeGraph`, `treewidth_cycleGraph`.
-- Definitions 2.5 (`\label[definition]{def:ktree}`, lines 331–339) and 2.6
-  (`\label{def:partialktree}`, lines 341–343), and partial-$k$-tree theorem (lines 347–349):
+  `counterexample_isTree_fin_one_treewidth_zero`, `treewidth_completeGraph`, `treewidth_cycleGraph`.
+- Definitions 2.6 (lines 331–339) and 2.7 (lines 341–343), and Theorem 2.8 (lines 347–349):
   `IsKTree`, `IsPartialKTree`, `IsKTree.treewidth_eq`, `treewidth_le_iff_isPartialKTree`,
   `treewidth_le_iff_exists_isKTree_embedding`,
   `counterexample_treewidth_le_two_not_isPartialKTree_fin_two`.
-- Proposition 3.4 graph-theoretic step (`\label[proposition]{prop:ub-deg2}`, lines 775–778):
+- Proposition 3.4 graph-theoretic step (lines 775–778):
   `treewidth_le_two_of_ncard_neighborSet_le_two`, `treewidth_le_two_of_degree_le_two`.
 
 ## Formalization Notes
 
-See `README.md#formalization-notes` regarding `k + 1 ≤ Fintype.card V` in
-`treewidth_le_iff_isPartialKTree` vs `treewidth_le_iff_exists_isKTree_embedding`.
+See `README.md#formalization-notes` regarding `[Nontrivial V]` in `treewidth_eq_one_of_isTree`
+(Example 2.2) and `k + 1 ≤ Fintype.card V` in `treewidth_le_iff_isPartialKTree` vs
+`treewidth_le_iff_exists_isKTree_embedding` (Theorem 2.8).
 -/
 
 public section
@@ -87,6 +89,15 @@ theorem treewidth_eq_one_of_isTree {V : Type*} [Finite V] [Nontrivial V] {T : Si
   cases p with
   | nil => exact huv rfl
   | cons hadj _ => exact hadj
+
+/-- Genuine-carrier counterexample to omitting `[Nontrivial V]` from `treewidth_eq_one_of_isTree`:
+the `1`-vertex tree `(⊥ : SimpleGraph (Fin 1))` is a tree (`IsTree`), yet has treewidth `0`. -/
+theorem counterexample_isTree_fin_one_treewidth_zero :
+    (⊥ : SimpleGraph (Fin 1)).IsTree ∧ (⊥ : SimpleGraph (Fin 1)).treewidth = 0 := by
+  refine ⟨⟨⟨fun u v ↦ ?_⟩, ?_⟩, treewidth_bot⟩
+  · have huv : u = v := Subsingleton.elim u v
+    subst huv; exact Reachable.refl _
+  · exact treewidth_le_one_iff_isAcyclic.mp (by rw [treewidth_bot]; omega)
 
 /-- The complete graph on `Fin n` has treewidth `n - 1`. -/
 theorem treewidth_completeGraph (n : ℕ) : (⊤ : SimpleGraph (Fin n)).treewidth = n - 1 :=
@@ -268,7 +279,7 @@ theorem treewidth_cycleGraph {n : ℕ} (hn : 3 ≤ n) : (cycleGraph n).treewidth
     obtain ⟨m, rfl⟩ : ∃ m, n = m + 3 := ⟨n - 3, by omega⟩
     exact hacyc (cycleGraph.cycle m) cycleGraph.isCycle_cycle
 
-/-! ### 2. $k$-Trees, Partial $k$-Trees, and Treewidth Equivalence (Definitions 2.5–2.6) -/
+/-! ### 2. $k$-Trees, Partial $k$-Trees, and Treewidth Equivalence (Defs. 2.6–2.7, Theorem 2.8) -/
 
 /-- A finite simple graph `H` on vertex type `V` is a $k$-tree if `V` has at least `k + 1`
 vertices and there exists a construction order `e : Fin (Fintype.card V) ≃ V` such that:
@@ -295,7 +306,7 @@ theorem isKTree_def (k : ℕ) {V : Type*} [Fintype V] (H : SimpleGraph V) :
           H.Adj (e i) (e j₁) → H.Adj (e i) (e j₂) → H.Adj (e j₁) (e j₂))) := by rfl
 
 /-- Logical characterization of `IsKTree`. -/
-@[simp, grind =]
+@[grind =]
 theorem isKTree_iff {k : ℕ} {V : Type*} [Fintype V] {H : SimpleGraph V} :
     IsKTree k H ↔ k + 1 ≤ Fintype.card V ∧ ∃ e : Fin (Fintype.card V) ≃ V,
       (∀ i j : Fin (Fintype.card V), i.val < k + 1 → j.val < k + 1 → i ≠ j → H.Adj (e i) (e j)) ∧
@@ -324,7 +335,7 @@ theorem isPartialKTree_def (k : ℕ) {V : Type*} [Fintype V] (G : SimpleGraph V)
     IsPartialKTree k G = ∃ H : SimpleGraph V, G ≤ H ∧ IsKTree k H := by rfl
 
 /-- Logical characterization of `IsPartialKTree`. -/
-@[simp, grind =]
+@[grind =]
 theorem isPartialKTree_iff {k : ℕ} {V : Type*} [Fintype V] {G : SimpleGraph V} :
     IsPartialKTree k G ↔ ∃ H : SimpleGraph V, G ≤ H ∧ IsKTree k H := by rfl
 

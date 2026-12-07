@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work): Adapted (AI-generated Lean 4 formalization) from:
    Hengrui Zhang, Boao Kong, Engao Zhang, and Kun Yuan, "BROS: Bias-Corrected Randomized
-   Subspaces for Memory-Efficient Single-Loop Bilevel Optimization", arXiv:2605.10288 (v1),
+   Subspaces for Memory-Efficient Single-Loop Bilevel Optimization", arXiv:2605.10288 (v2),
    https://arxiv.org/abs/2605.10288. Original paper copyright (c) 2026 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -18,7 +18,7 @@ import Mathlib.Tactic.Positivity
 # BROS Single-Loop Convergence Rates, Randomized Stopping, and Projection-Ratio Scaling
 
 Non-asymptotic convergence rate theory for `BrosFilteredProcess` from *BROS: Bias-Corrected
-Randomized Subspaces for Memory-Efficient Single-Loop Bilevel Optimization* (`arXiv:2605.10288v1`):
+Randomized Subspaces for Memory-Efficient Single-Loop Bilevel Optimization* (`arXiv:2605.10288v2`):
 
 * stepsize thresholds `barBeta`, `barGamma`, `barAlpha`, coupling coefficient `rho0`, aggregated
   constants `B0`, `B1`, `Ah0`, `Ah1`, `Ah2`, and strictly positive `rateC0`, `rateC1` (Lemma 5,

@@ -10,7 +10,6 @@ module
    endorsement by the original authors is implied. See README.md.
 -/
 
-public import Papers.arxiv_2607_02534.Equations
 public import Papers.arxiv_2607_02534.LieAlgebras
 public import Papers.arxiv_2607_02534.SymmetryClassification
 
@@ -21,6 +20,7 @@ import Mathlib.Analysis.Calculus.Deriv.Mul
 import Mathlib.Analysis.Calculus.Deriv.Pi
 import Mathlib.Analysis.Calculus.FDeriv.Symmetric
 import Mathlib.Tactic.Linarith
+import Papers.arxiv_2607_02534.Equations
 
 /-!
 # Determining-System Predicate and Kernel Lie Algebra Classification
@@ -28,7 +28,7 @@ import Mathlib.Tactic.Linarith
 Connects `SmoothVecField4` (`LieAlgebras.lean`) to `SolvesDeterminingEqs`
 (`SymmetryClassification.lean`), establishes linearity, domain-restriction congruence, and
 `lieSpan` membership closure of `SolvesDetSystemOn`, and proves the bidirectional (`↔`) generic
-constitutive kernel Lie algebra classifications (`\eqref{thermo:kernel_algebra}`) for both
+constitutive kernel Lie algebra classifications (Eq. (33)) for both
 `ν ≠ 0` and `ν = 0` in Section 2 of Manjit Singh and Radhika (`arXiv:2607.02534v1`).
 
 ## Main declarations
@@ -41,7 +41,7 @@ constitutive kernel Lie algebra classifications (`\eqref{thermo:kernel_algebra}`
   `solvesDetSystemOn_kernel_nu_nonzero_pos_iff`, `solvesDetSystemOn_kernel_nu_zero_iff`.
 -/
 
-@[expose] public section
+public section
 
 noncomputable section
 
@@ -54,7 +54,7 @@ section DetSystemPredicate
 
 /-- Coordinates `(z, t, u, w) ↦ V ![z, t, u, w] i` of `V : SmoothVecField4` satisfy the
 second-prolongation determining system on domain `Ω ⊆ ℝ⁴`. -/
-def SolvesDetSystemOn (C K E : ℝ → ℝ) (ν γ ρ β : ℝ) (Ω : Set (Fin 4 → ℝ))
+@[expose] def SolvesDetSystemOn (C K E : ℝ → ℝ) (ν γ ρ β : ℝ) (Ω : Set (Fin 4 → ℝ))
     (V : SmoothVecField4) : Prop :=
   ∀ z t u w : ℝ, ![z, t, u, w] ∈ Ω →
     SolvesDeterminingEqs C K E ν γ ρ β
@@ -349,7 +349,7 @@ lemma span_smul_of_lie_sym {k : ℕ} {v : Fin k → SmoothVecField4} (m : Fin k)
 
 end DetSystemPredicate
 
-/-! ### 2. Kernel Lie Algebra Classification (`\eqref{thermo:kernel_algebra}`) -/
+/-! ### 2. Kernel Lie Algebra Classification (Eq. (33)) -/
 section KernelClassification
 
 /-- Generic constitutive kernel Lie algebra `g^ker = ⟨∂_t, ∂_w⟩` for `ν ≠ 0`. -/
@@ -374,7 +374,7 @@ private lemma closed_kernel_nu_zero : ∀ i j : Fin 3, ⁅![vfT, vfZ, vfW] i, ![
     | exact span_zero_of_lie_sym lie_vfT_vfZ | exact span_zero_of_lie_sym lie_vfT_vfW
     | exact span_zero_of_lie_sym lie_vfZ_vfW
 
-/-- Kernel Lie algebra classification (`ν ≠ 0`, `\eqref{thermo:kernel_algebra}`):
+/-- Kernel Lie algebra classification (`ν ≠ 0`, Eq. (33)):
 `V : SmoothVecField4` solves `SolvesDetSystemOn C K E ν γ ρ β {x | x 0 ≠ 0}` for all smooth
 positive `(C, K, E)` iff `V ∈ algKernelNuNonzero = ⟨∂_t, ∂_w⟩`. -/
 theorem solvesDetSystemOn_kernel_nu_nonzero_iff {ν γ ρ β : ℝ} (hγ : γ ≠ 0) (hν : ν ≠ 0)

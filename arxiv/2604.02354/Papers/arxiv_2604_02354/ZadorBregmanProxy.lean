@@ -606,28 +606,29 @@ private lemma inner_toEuclideanLin_sub_smul_one (S : Matrix (Fin d) (Fin d) ℝ)
 /-- `hessianMatrix F x + ε • 1` is positive definite whenever `(hessianMatrix F x).PosDef` and
 `0 ≤ ε`. -/
 theorem posDef_hessianMatrix_add_smul {U : Set (EuclideanSpace ℝ (Fin d))}
-    {F : EuclideanSpace ℝ (Fin d) → ℝ} (hU : IsOpen U) (hFd : DifferentiableOn ℝ F U)
-    {x : EuclideanSpace ℝ (Fin d)} (hx : x ∈ U) (hPos : (hessianMatrix F x).PosDef)
+    {F : EuclideanSpace ℝ (Fin d) → ℝ} (_ : IsOpen U) (_ : DifferentiableOn ℝ F U)
+    {x : EuclideanSpace ℝ (Fin d)} (_ : x ∈ U) (hPos : (hessianMatrix F x).PosDef)
     {ε : ℝ} (hε : 0 ≤ ε) :
     (hessianMatrix F x + ε • (1 : Matrix (Fin d) (Fin d) ℝ)).PosDef := by
   rw [Matrix.posDef_iff_dotProduct_mulVec]
-  refine ⟨(isHermitian_hessianMatrix hU hFd hx).add (Matrix.isHermitian_one.smul rfl),
-    fun {w} hw ↦ ?_⟩
+  refine ⟨hPos.isHermitian.add (Matrix.isHermitian_one.smul rfl), fun {w} hw ↦ ?_⟩
   let v : EuclideanSpace ℝ (Fin d) := WithLp.toLp 2 w
-  have hv : v ≠ 0 := fun h ↦ hw (by simpa [v] using congrArg (WithLp.ofLp (p := 2)) h)
-  rw [show w = v.ofLp from rfl, dotProduct_mulVec_eq_inner_toEuclideanLin,
-    inner_toEuclideanLin_add_smul_one, inner_toEuclideanLin_hessianMatrix, real_inner_comm]
-  linarith [(posDef_hessianMatrix_iff hU hFd hx).mp hPos v hv, mul_nonneg hε (sq_nonneg ‖v‖)]
+  have hpos_w := (Matrix.posDef_iff_dotProduct_mulVec.mp hPos).2 hw
+  have hvw : w = v.ofLp := rfl
+  rw [hvw, dotProduct_mulVec_eq_inner_toEuclideanLin] at hpos_w ⊢
+  rw [inner_toEuclideanLin_add_smul_one]
+  linarith [mul_nonneg hε (sq_nonneg ‖v‖)]
 
 /-- `hessianMatrix F x - ε • 1` is positive definite whenever `hessianOp F x` has lower
 ellipticity `c₀ > 0` and `ε ≤ c₀ / 2`. -/
 theorem posDef_hessianMatrix_sub_smul {U : Set (EuclideanSpace ℝ (Fin d))}
     {F : EuclideanSpace ℝ (Fin d) → ℝ} (hU : IsOpen U) (hFd : DifferentiableOn ℝ F U)
-    {x : EuclideanSpace ℝ (Fin d)} (hx : x ∈ U) {c₀ ε : ℝ} (hc₀ : 0 < c₀)
+    {x : EuclideanSpace ℝ (Fin d)} (hx : x ∈ U)
+    (hg : DifferentiableAt ℝ (gradient F) x) {c₀ ε : ℝ} (hc₀ : 0 < c₀)
     (hellip : ∀ v, c₀ * ‖v‖ ^ 2 ≤ ⟪hessianOp F x v, v⟫_ℝ) (hε : ε ≤ c₀ / 2) :
     (hessianMatrix F x - ε • (1 : Matrix (Fin d) (Fin d) ℝ)).PosDef := by
   rw [Matrix.posDef_iff_dotProduct_mulVec]
-  refine ⟨(isHermitian_hessianMatrix hU hFd hx).sub (Matrix.isHermitian_one.smul rfl),
+  refine ⟨(isHermitian_hessianMatrix hU hFd hx hg).sub (Matrix.isHermitian_one.smul rfl),
     fun {w} hw ↦ ?_⟩
   let v : EuclideanSpace ℝ (Fin d) := WithLp.toLp 2 w
   have hv : v ≠ 0 := fun h ↦ hw (by simpa [v] using congrArg (WithLp.ofLp (p := 2)) h)
@@ -752,7 +753,8 @@ theorem exists_proxy_threshold_posDef {U K : Set (EuclideanSpace ℝ (Fin d))}
   obtain ⟨m₀, hm₀, hm₀_sub⟩ := exists_activeIdx_subset_compact_epsInterior x0 hL hε₀ hKeps
   have hFd : DifferentiableOn ℝ F U := hF.differentiableOn two_ne_zero
   obtain ⟨c₀, _, hc₀, _, hc₀_le, _⟩ := exists_uniform_hessian_bounds hU hF hKenv_comp hKenv_sub
-    fun y hy ↦ (posDef_hessianMatrix_iff hU hFd (hKenv_sub hy)).mp (hPos y (hKenv_sub hy))
+    fun y hy ↦ (posDef_hessianMatrix_iff hU hFd (hKenv_sub hy)
+      (differentiableAt_gradient_of_contDiffOn hU hF (hKenv_sub hy))).mp (hPos y (hKenv_sub hy))
   obtain ⟨m₂, hm₂⟩ := ((tendsto_hessianModulus_zero hU hF hKenv_comp hKenv_sub L).eventually
     (Iic_mem_nhds (half_pos hc₀))).exists_forall_of_atTop
   refine ⟨K_env, max m₀ m₂, hKenv_comp, hKenv_sub, hm₀.trans (le_max_left _ _),
@@ -760,7 +762,8 @@ theorem exists_proxy_threshold_posDef {U K : Set (EuclideanSpace ℝ (Fin d))}
   have hbox := hm₀_sub ((le_max_left m₀ m₂).trans hm) j hj
   have hc_mem := hbox (cellCenter_mem_boxClosed x0 hL.le
     (hm₀.trans ((le_max_left m₀ m₂).trans hm)) j)
-  exact ⟨hbox, posDef_hessianMatrix_sub_smul hU hFd (hKenv_sub hc_mem) hc₀
+  exact ⟨hbox, posDef_hessianMatrix_sub_smul hU hFd (hKenv_sub hc_mem)
+    (differentiableAt_gradient_of_contDiffOn hU hF (hKenv_sub hc_mem)) hc₀
     (hc₀_le _ hc_mem) (hm₂ m ((le_max_right m₀ m₂).trans hm))⟩
 
 /-- Restricting codebooks to `boxClosed x0 s` (`0 < s`) preserves optimal Mahalanobis quantization

@@ -20,13 +20,13 @@ import TauCeti.Analysis.Fourier.LpSpace
 import TauCeti.MeasureTheory.Function.Lp.Norm
 
 /-!
-# Deconvolution Kernel L¹ Bounds (`lem:bias-bound`, `lem:K1-bound`, `lem:F2-bound`)
+# Deconvolution Kernel L¹ Bounds (Lemmas 4.3, 4.4, 4.5)
 
 Formalizes the three $L^1$ estimates of Section 4 and Appendix B of `arXiv:2608.25997`:
 1. `prob_cdf_shift`, `wassersteinIcc_cdf_shift`, `integrable_probBiasFunc`, `integrable_biasFunc`,
-   `probBiasFunc_l1_le`, `biasFunc_l1_le` (`\label{lem:bias-bound}`)
-2. `k1_l1_le` (`\label{lem:K1-bound}`)
-3. `K2_l1_le` (`\label{lem:F2-bound}`)
+   `probBiasFunc_l1_le`, `biasFunc_l1_le` (Lemma 4.3)
+2. `k1_l1_le` (Lemma 4.4)
+3. `K2_l1_le` (Lemma 4.5)
 -/
 
 public section
@@ -109,7 +109,7 @@ private lemma integrable_cdf_sub_shift (g : Measure ℝ) [IsProbabilityMeasure g
   · exact ((cdf_shift_nonneg g (s := -t) (by linarith)).1.comp_sub_right t).congr
       (ae_of_all _ fun _ ↦ by dsimp only; rw [sub_neg_eq_add, sub_add_cancel])
 
-/-- 1D CDF shift identity (`\label{eq:cdf-shift}`) for an arbitrary probability measure on `ℝ`:
+/-- 1D CDF shift identity (Eq. (27)) for an arbitrary probability measure on `ℝ`:
 `∫ x, |G(x - t) - G(x)| = |t|`. -/
 theorem prob_cdf_shift (g : Measure ℝ) [IsProbabilityMeasure g] (t : ℝ) :
     ∫ x : ℝ, |ProbabilityTheory.cdf g (x - t) - ProbabilityTheory.cdf g x| = |t| := by
@@ -130,7 +130,7 @@ theorem prob_cdf_shift (g : Measure ℝ) [IsProbabilityMeasure g] (t : ℝ) :
         (fun u : ℝ ↦ ProbabilityTheory.cdf g u - ProbabilityTheory.cdf g (u - (-t))) t]
     exact (cdf_shift_nonneg g (s := -t) (by linarith)).2
 
-/-- 1D CDF shift identity (`\label{eq:cdf-shift}`) on `WassersteinIcc 1 (-a) a`. -/
+/-- 1D CDF shift identity (Eq. (27)) on `WassersteinIcc 1 (-a) a`. -/
 theorem wassersteinIcc_cdf_shift {a : ℝ} (g : MeasureTheory.WassersteinIcc 1 (-a) a) (t : ℝ) :
     ∫ x : ℝ, |g.cdf (x - t) - g.cdf x| = |t| := by
   simpa only [MeasureTheory.WassersteinIcc.cdf_apply] using prob_cdf_shift g.toMeasure t
@@ -205,7 +205,7 @@ theorem integrable_biasFunc (d : AdmissibleDeconvKernel) {a h : ℝ} (hh : 0 < h
   (integrable_probBiasFunc d hh g.toMeasure).congr
     (ae_of_all _ fun x ↦ (biasFunc_eq_probBiasFunc d h g x).symm)
 
-/-- Smoothing bias $L^1$ bound (`\label{lem:bias-bound}`, `\label{eq:bias-bound}`) for an
+/-- Smoothing bias $L^1$ bound (Lemma 4.3, Eq. (9)) for an
 arbitrary probability measure `g` on `ℝ`:
 `∫ x, |probBiasFunc d h g x| ≤ (∫ x, |x| * |d.k x|) * h` for `h > 0`. -/
 theorem probBiasFunc_l1_le (d : AdmissibleDeconvKernel) {h : ℝ} (hh : 0 < h)
@@ -227,7 +227,7 @@ theorem probBiasFunc_l1_le (d : AdmissibleDeconvKernel) {h : ℝ} (hh : 0 < h)
     _ = ∫ u : ℝ, h * (|u| * |d.k u|) := integral_congr_ae (ae_of_all _ fun u ↦ hint_x u)
     _ = (∫ x : ℝ, |x| * |d.k x|) * h := by rw [integral_const_mul, mul_comm]
 
-/-- Smoothing bias $L^1$ bound (`\label{lem:bias-bound}`, `\label{eq:bias-bound}`) on
+/-- Smoothing bias $L^1$ bound (Lemma 4.3, Eq. (9)) on
 `WassersteinIcc 1 (-a) a`: `∫ x, |biasFunc d h g x| ≤ (∫ x, |x| * |d.k x|) * h` for `h > 0`. -/
 theorem biasFunc_l1_le (d : AdmissibleDeconvKernel) {a h : ℝ} (hh : 0 < h)
     (g : MeasureTheory.WassersteinIcc 1 (-a) a) :
@@ -280,7 +280,7 @@ private lemma eLpNorm_indicator_Icc (R A : ℝ) (hR : 0 ≤ R) (hA : 0 ≤ A) :
     ENNReal.toReal_ofReal hA, ← ENNReal.toReal_rpow, ENNReal.toReal_ofReal (by linarith),
     Real.sqrt_eq_rpow, one_div]
 
-/-- Low-frequency kernel $L^1$ bound (`\label{lem:K1-bound}`, `\label{eq:K1-bound}`):
+/-- Low-frequency kernel $L^1$ bound (Lemma 4.4, Eq. (10)):
 there exists `C₁ ≥ 0` depending only on `d` such that
 `∫ x, |k1 d h b x| ≤ C₁` for `0 < h / b < 1 / 2`. -/
 theorem k1_l1_le (d : AdmissibleDeconvKernel) :
@@ -482,7 +482,7 @@ private lemma integral_indicator_Icc_const (R A : ℝ) (hR : 0 ≤ R) :
   rw [integral_indicator measurableSet_Icc, setIntegral_const, smul_eq_mul, Measure.real_def,
     Real.volume_Icc, ENNReal.toReal_ofReal (by linarith)]; ring
 
-/-- High-frequency kernel $L^1$ bound (`\label{lem:F2-bound}`, `\label{eq:F2-bound}`):
+/-- High-frequency kernel $L^1$ bound (Lemma 4.5, Eq. (11)):
 there exists `C₂ ≥ 0` depending only on `d` such that
 `∫ x, |K2 d h b x| ≤ C₂ * b ^ 2 * |Real.log (h / b)| * h⁻¹` for `0 < h / b < 1 / 2`. -/
 theorem K2_l1_le (d : AdmissibleDeconvKernel) :

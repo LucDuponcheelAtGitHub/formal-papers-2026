@@ -26,7 +26,7 @@ eq. (18) KL decomposition and Gibbs KKT/channel/bridge eq. (23), Appendix U cert
 Gibbs strong duality, eq. (5) reference-prior dual, and strict monotonicity on `[V_n(q), 1]`.
 -/
 
-@[expose] public section
+public section
 noncomputable section
 open scoped BigOperators ENNReal NNReal
 open Finset InformationTheory
@@ -347,7 +347,7 @@ def gibbsZ {Θ Y : Type*} [Fintype Y] (f : Θ → Y → Bool) (n : ℕ) (β : �
 
 lemma gibbsZ_def {Θ Y : Type*} [Fintype Y] (f : Θ → Y → Bool) (n : ℕ) (β : ℝ)
     (μ : PMF (ListCand Y n)) (θ : Θ) :
-    gibbsZ f n β μ θ = ∑ L : ListCand Y n, (μ L).toReal * Real.exp (β * cov f θ L.val) := rfl
+    gibbsZ f n β μ θ = ∑ L : ListCand Y n, (μ L).toReal * Real.exp (β * cov f θ L.val) := by rfl
 
 lemma gibbsZ_pos {Θ Y : Type*} [Fintype Y] (f : Θ → Y → Bool) (n : ℕ) (β : ℝ)
     (μ : PMF (ListCand Y n)) (θ : Θ) : 0 < gibbsZ f n β μ θ := by
@@ -362,7 +362,7 @@ def gibbsF {Θ Y : Type*} [Fintype Θ] [Fintype Y] (f : Θ → Y → Bool) (n : 
 
 lemma gibbsF_def {Θ Y : Type*} [Fintype Θ] [Fintype Y] (f : Θ → Y → Bool) (n : ℕ) (q : PMF Θ)
     (β : ℝ) (μ : PMF (ListCand Y n)) :
-    gibbsF f n q β μ = ∑ θ : Θ, (q θ).toReal * Real.log (gibbsZ f n β μ θ) := rfl
+    gibbsF f n q β μ = ∑ θ : Θ, (q θ).toReal * Real.log (gibbsZ f n β μ θ) := by rfl
 
 /-- Gradient $g_L(\mu) = \sum_\theta q_\theta e^{\beta c_{\theta L}} / Z_\theta(\mu)$. -/
 def gibbsGrad {Θ Y : Type*} [Fintype Θ] [Fintype Y] (f : Θ → Y → Bool) (n : ℕ) (q : PMF Θ)
@@ -371,7 +371,7 @@ def gibbsGrad {Θ Y : Type*} [Fintype Θ] [Fintype Y] (f : Θ → Y → Bool) (n
 
 lemma gibbsGrad_def {Θ Y : Type*} [Fintype Θ] [Fintype Y] (f : Θ → Y → Bool) (n : ℕ) (q : PMF Θ)
     (β : ℝ) (μ : PMF (ListCand Y n)) (L : ListCand Y n) : gibbsGrad f n q β μ L =
-    ∑ θ : Θ, (q θ).toReal * Real.exp (β * cov f θ L.val) / gibbsZ f n β μ θ := rfl
+    ∑ θ : Θ, (q θ).toReal * Real.exp (β * cov f θ L.val) / gibbsZ f n β μ θ := by rfl
 
 lemma gibbsGrad_nonneg {Θ Y : Type*} [Fintype Θ] [Fintype Y] (f : Θ → Y → Bool) (n : ℕ)
     (q : PMF Θ) (β : ℝ) (μ : PMF (ListCand Y n)) (L : ListCand Y n) :
@@ -404,7 +404,8 @@ def gibbsFMax {Θ Y : Type*} [Fintype Θ] [Fintype Y] (f : Θ → Y → Bool) (n
 
 lemma gibbsFMax_def {Θ Y : Type*} [Fintype Θ] [Fintype Y] (f : Θ → Y → Bool) (n : ℕ) (q : PMF Θ)
     (β : ℝ) :
-    gibbsFMax f n q β = sSup (Set.range fun μ : PMF (ListCand Y n) ↦ gibbsF f n q β μ) := rfl
+    gibbsFMax f n q β =
+      sSup (Set.range fun μ : PMF (ListCand Y n) ↦ gibbsF f n q β μ) := by rfl
 
 /-- Existence of a maximizer `μ* : PMF (ListCand Y n)` attaining `gibbsFMax f n q β`. -/
 theorem exists_gibbsF_eq_gibbsFMax {Θ Y : Type*} [Fintype Θ] [Fintype Y] (f : Θ → Y → Bool)

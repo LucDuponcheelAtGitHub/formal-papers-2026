@@ -54,10 +54,13 @@ and Dmitry Trukhachev, *"An Approach to Asynchronous Unsourced Random Access"*,
   `Fin L_τ → Fin n_τ` via `Finset.uniformOn_univ_real_finset`, and proof of Lemma 2 (Eq. (18) /
   Eq. (29)) for `2 ≤ q`.
 - `Papers.arxiv_2609_00236.collisionProbFormula_q_eq_one_counterexample`,
+  `Papers.arxiv_2609_00236.singleQCollisionConfigs_one`,
+  `Papers.arxiv_2609_00236.uniformSingleQCollisionProb_q_eq_one_counterexample`,
   `Papers.arxiv_2609_00236.collisionFreeConfigs`,
   `Papers.arxiv_2609_00236.card_collisionFreeConfigs`:
   Exact `q = 1` analysis showing that Eq. (28) overcounts every collision-free configuration
-  `L_τ` times when `q = 1`, yielding `collisionProbFormula 2 3 1 = 4 / 3 > 1`.
+  `L_τ` times when `q = 1`, yielding `collisionProbFormula 2 3 1 = 4 / 3 > 1` while
+  `uniformSingleQCollisionProb 2 3 1 = 2 / 3`.
 - `Papers.arxiv_2609_00236.expectedCollidedPackets`,
   `Papers.arxiv_2609_00236.expectedCollidedPackets_le`,
   `Papers.arxiv_2609_00236.twoPacketCollisionApprox`,
@@ -81,10 +84,11 @@ and Dmitry Trukhachev, *"An Approach to Asynchronous Unsourced Random Access"*,
   written `\binom{n}{L_\tau - q + 1}` with unsubscripted `n`, whereas Eqs. (27)–(28) write
   `\binom{n_\tau}{L_\tau - q + 1}`; `n` denotes `n_τ`.
 - Line 556 writes `j = 1, 2, ..., α_{τ'}^{(1)} M` when introducing `p_{col:j,τ'}` before Lemma 2
-  (while Eq. (17) starts the sum at `j = 2`). Multiplying `N'_{T,1}` by `L_τ.choose q` in
-  Eq. (28) requires `q ≥ 2` so that the sole colliding fiber of size `q` is distinguished from
-  the `L_τ - q` singleton fibers; for `q = 1`, every injective configuration is counted `L_τ`
-  times (see `collisionProbFormula_q_eq_one_counterexample` and `card_collisionFreeConfigs`).
+  (lines 556–563, 715–720, while Eq. (17) starts the sum at `j = 2`). Multiplying `N'_{T,1}` by
+  `L_τ.choose q` in Eq. (28) requires `q ≥ 2` so that the sole colliding fiber of size `q` is
+  distinguished from the `L_τ - q` singleton fibers; for `q = 1`, every injective configuration is
+  counted `L_τ` times (see `collisionProbFormula_q_eq_one_counterexample`,
+  `uniformSingleQCollisionProb_q_eq_one_counterexample`, and `card_collisionFreeConfigs`).
 -/
 
 public section
@@ -413,8 +417,8 @@ lemma uniformSingleQCollisionProb_def (L_τ n_τ q : ℕ) :
   unfold uniformSingleQCollisionProb
   rfl
 
-/-- Closed-form collision probability expression in Lemma 2 (Section III, Eq. (18),
-`\label{eq:p_col}` and Appendix B, Eq. (29)):
+/-- Closed-form collision probability expression in Lemma 2 (Section III, Eq. (18) and
+Appendix B, Eq. (29)):
 `((L_τ - q + 1)! * n_τ.choose (L_τ - q + 1) * L_τ.choose q) / n_τ ^ L_τ`. -/
 noncomputable def collisionProbFormula (L_τ n_τ q : ℕ) : ℝ :=
   (((L_τ - q + 1).factorial * n_τ.choose (L_τ - q + 1) * L_τ.choose q : ℕ) : ℝ) /
@@ -444,7 +448,7 @@ theorem uniformSingleQCollisionProb_eq_uniformOn (L_τ n_τ q : ℕ) :
         (singleQCollisionConfigs L_τ n_τ q) := by
   rw [uniformSingleQCollisionProb_def, Finset.uniformOn_univ_real_finset]
 
-/-- **Lemma 2** (Section III, Eq. (18), `\label{eq:p_col}` and Appendix B, Eq. (29)):
+/-- **Lemma 2** (Section III, Eq. (18) and Appendix B, Eq. (29)):
 For `2 ≤ q`, the uniform probability that `q` of the `L_τ` packets collide at a single instant
 in the discrete interval of length `n_τ` equals
 `p_{col:q,τ} = ((L_τ - q + 1)! * n_τ.choose (L_τ - q + 1) * L_τ.choose q) / n_τ ^ L_τ`. -/
@@ -518,6 +522,45 @@ theorem collisionFreeConfigs_overcount_eq_collisionProbFormula_one (L_τ n_τ : 
   · simp only [Nat.add_sub_cancel, Nat.choose_one_right]
     push_cast
     ring
+
+/-- For `1 ≤ L_τ`, the `q = 1` single-collision configurations coincide with
+`collisionFreeConfigs L_τ n_τ`. -/
+theorem singleQCollisionConfigs_one {L_τ : ℕ} (hL : 1 ≤ L_τ) (n_τ : ℕ) :
+    singleQCollisionConfigs L_τ n_τ 1 = collisionFreeConfigs L_τ n_τ := by
+  ext f
+  rw [mem_singleQCollisionConfigs, mem_collisionFreeConfigs]
+  constructor
+  · rintro ⟨S, hS, t₀, h1, h2, h3⟩
+    obtain ⟨l₀, rfl⟩ := Finset.card_eq_one.mp hS
+    intro a b hab
+    by_cases ha : a = l₀ <;> by_cases hb : b = l₀
+    · rw [ha, hb]
+    · exfalso; exact h2 b (by simpa using hb) (hab.symm.trans (ha ▸ h1 l₀ (by simp)))
+    · exfalso; exact h2 a (by simpa using ha) (hab.trans (hb ▸ h1 l₀ (by simp)))
+    · exact h3 (by simpa using ha) (by simpa using hb) hab
+  · intro hinj
+    let l₀ : Fin L_τ := ⟨0, hL⟩
+    refine ⟨{l₀}, Finset.card_singleton l₀, f l₀, ?_, ?_, ?_⟩
+    · intro l hl; rw [Finset.mem_singleton.mp hl]
+    · intro l hl hEq
+      exact hl (Finset.mem_singleton.mpr (hinj hEq))
+    · intro a _ b _ hab; exact hinj hab
+
+/-- Direct `q = 1` refutation of Lemma 2 Eq. (18) / Appendix B Eq. (29): at `L_τ = 2, n_τ = 3`,
+the true uniform probability `uniformSingleQCollisionProb 2 3 1 = 2 / 3`, whereas
+`collisionProbFormula 2 3 1 = 4 / 3`. -/
+theorem uniformSingleQCollisionProb_q_eq_one_counterexample :
+    uniformSingleQCollisionProb 2 3 1 = 2 / 3 ∧
+      collisionProbFormula 2 3 1 = 4 / 3 ∧
+      uniformSingleQCollisionProb 2 3 1 ≠ collisionProbFormula 2 3 1 := by
+  have hprob : uniformSingleQCollisionProb 2 3 1 = 2 / 3 := by
+    rw [uniformSingleQCollisionProb_def, singleQCollisionConfigs_one (by decide) 3,
+      card_collisionFreeConfigs]
+    simp only [Fintype.card_fun, Fintype.card_fin]
+    norm_num [Nat.choose]
+  refine ⟨hprob, collisionProbFormula_q_eq_one_counterexample.1, ?_⟩
+  rw [hprob, collisionProbFormula_q_eq_one_counterexample.1]
+  norm_num
 
 /-! ### 5. Expected Collided Packets, Interference Power, and Load Adjustment (Eqs. (16)–(19)) -/
 
@@ -659,7 +702,7 @@ theorem table_segment_lengths_W_eq_five :
   decide
 
 /-- Verification of the rounded per-segment user counts `L_τ = ⌊L / 11⌉` in Table I
-(`\label{tab:Ncol_10k}`, lines 577–579) and Table II (`\label{tab:Ncol_30k}`, lines 594–596). -/
+(lines 577–579) and Table II (lines 594–596). -/
 theorem table_segment_user_counts :
     nearestIntDiv 30 11 = 3 ∧ nearestIntDiv 50 11 = 5 ∧ nearestIntDiv 70 11 = 6 ∧
       nearestIntDiv 80 11 = 7 ∧ nearestIntDiv 90 11 = 8 ∧ nearestIntDiv 100 11 = 9 ∧

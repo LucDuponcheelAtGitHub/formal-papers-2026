@@ -1,5 +1,7 @@
 # There Are No Nontrivial Chordal Square-Complementary Graphs
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of **Pierre Aboulker, Martin Milanič, Peter Muršič, and Miguel A. Pizaña**, *There are no nontrivial chordal square-complementary graphs* (`arXiv:2609.28702`, 2026).
 
 All definitions, lemmas, and theorems of the compiled paper (`chordal-squco.tex`) are formalized and verified under **standard Lean axioms** (`propext`, `Classical.choice`, `Quot.sound`) with zero additional axioms or megatheorems. All paper-specific declarations reside inside `namespace Papers.arxiv_2609_28702` and are stated on shared `Mathlib` and `PaperLib` `SimpleGraph` carriers.
@@ -9,7 +11,7 @@ All definitions, lemmas, and theorems of the compiled paper (`chordal-squco.tex`
 - **Title**: *There are no nontrivial chordal square-complementary graphs*
 - **Author(s)**: Pierre Aboulker, Martin Milanič, Peter Muršič, Miguel A. Pizaña
 - **Copyright**: Copyright © 2026 Pierre Aboulker, Martin Milanič, Peter Muršič, Miguel A. Pizaña (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2609.28702 (`arXiv:2609.28702`); arXiv math.CO (2026)
+- **Source**: https://arxiv.org/abs/2609.28702 (`arXiv:2609.28702v1`); arXiv math.CO (2026)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` is an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.

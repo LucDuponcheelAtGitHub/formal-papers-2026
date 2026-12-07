@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: SeungJu Lee, "The Hardy-Littlewood
    asymptotic for prime pairs of fixed even difference from a uniform zeta-ratios conjecture",
-   arXiv:2610.32672, https://arxiv.org/abs/2610.32672. Original paper copyright (c) 2026 the
+   arXiv:2610.32672v2, https://arxiv.org/abs/2610.32672v2. Original paper copyright (c) 2026 the
    author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided
    without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
    Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
@@ -21,36 +21,36 @@ import TauCeti.Analysis.Contour.Residue.LogDeriv
 import TauCeti.Analysis.Contour.Winding.Number.Rectangle
 
 /-!
-# Mellin Inversion with Crossed Zero Residues (`Lemma \ref{lem:contour}`, `(4.5)`--`(4.8)`)
+# Mellin Inversion with Crossed Zero Residues (`Lemma 4.1`, `(4.4)`--`(4.7)`)
 
-Formalization of `Lemma \ref{lem:contour}` (equations `(4.5)`--`(4.8)`) in Section 4.1
-(`\label{sec:mean-square}`) of SeungJu Lee, *The Hardy--Littlewood asymptotic for prime pairs
-of fixed even difference from a uniform zeta-ratios conjecture* (`arXiv:2610.32672`).
+Formalization of `Lemma 4.1` (equations `(4.4)`--`(4.7)`) in Section 4 of SeungJu Lee,
+*The Hardy--Littlewood asymptotic for prime pairs
+of fixed even difference from a uniform zeta-ratios conjecture* (`arXiv:2610.32672v2`).
 
 ## Main theorems
 
-- `Papers.«arxiv-2610.32672».dirichletPoly_eq_contourRemainder_add_pole_sub_zero`:
-  `Lemma \ref{lem:contour}`, `(4.5)`.
-- `Papers.«arxiv-2610.32672».norm_contourRemainderQ_le`,
-  `Papers.«arxiv-2610.32672».norm_poleResidueR_le`,
-  `Papers.«arxiv-2610.32672».norm_zeroResidueZ_le`: `Lemma \ref{lem:contour}`, `(4.6)`--`(4.8)`.
+- `Papers.arxiv_2610_32672.dirichletPoly_eq_contourRemainder_add_pole_sub_zero`:
+  `Lemma 4.1`, `(4.4)`.
+- `Papers.arxiv_2610_32672.norm_contourRemainderQ_le`,
+  `Papers.arxiv_2610_32672.norm_poleResidueR_le`,
+  `Papers.arxiv_2610_32672.norm_zeroResidueZ_le`: `Lemma 4.1`, `(4.5)`--`(4.7)`.
 
 ## Formalization notes
 
-In `norm_zeroResidueZ_le` (equation `(4.8)` of Lemma 4.1), the paper writes `M > 0`, whereas the
+In `norm_zeroResidueZ_le` (equation `(4.7)` of Lemma 4.1), the paper writes `M > 0`, whereas the
 real-valued infinite series over crossed zeros `∑_{β > σ_0} x^{β - 1/2} (1 + |t - γ|)^{-M}` can
-diverge for `0 < M ≤ 1`; the formalization states and proves `(4.8)` over the sharp real
+diverge for `0 < M ≤ 1`; the formalization states and proves `(4.7)` over the sharp real
 convergence range `1 < M` (all downstream uses take `M = 8`).
 -/
 
-@[expose] public section
+public section
 
 open Complex Real Filter Set Finset MeasureTheory Topology
 open scoped ArithmeticFunction.vonMangoldt BigOperators Interval
 
 namespace Papers.arxiv_2610_32672
 
-/-! ### `Lemma \ref{lem:contour}` (`(4.5)`--`(4.8)`) -/
+/-! ### `Lemma 4.1` (`(4.4)`--`(4.7)`) -/
 
 private lemma kappa_lt_two' {h : ℕ} (hh : 1 ≤ h) : kappa h < 2 := by
   rw [kappa_def]
@@ -86,7 +86,7 @@ private lemma log_two_add_abs_add_le (t y : ℝ) :
       (1 / Real.log 2) * Real.log (2 + |t|) * 1 +
         (1 / Real.log 2) * Real.log (2 + |t|) * |y| by ring]
 
-/-- **`Lemma \ref{lem:contour}`, `(4.6)`**: under `ZetaRatiosHypothesis ϑ ν`,
+/-- **Lemma 4.1, `(4.5)`**: under `ZetaRatiosHypothesis ϑ ν`,
 `‖Q_x(t)‖ ≤ C * x^η * (log(2 + |t|))^2` for all `x ≥ 2` and `t : ℝ`. -/
 theorem norm_contourRemainderQ_le {ϑ ν : ℝ} (hϑ_lo : 1 / 2 ≤ ϑ) (hϑ_hi : ϑ < thetaStar)
     (hν_lo : 0 < ν) (hν_hi : ν ≤ 1 / 4) (hrat : ZetaRatiosHypothesis ϑ ν)
@@ -168,7 +168,7 @@ theorem norm_contourRemainderQ_le {ϑ ν : ℝ} (hϑ_lo : 1 / 2 ≤ ϑ) (hϑ_hi 
           gcongr; dsimp only [C]; linarith
     _ = C * x ^ eta * (Real.log (2 + |t|)) ^ 2 := by ring
 
-/-- **`Lemma \ref{lem:contour}`, `(4.7)`**: for every `M > 0`,
+/-- **Lemma 4.1, `(4.6)`**: for every `M > 0`,
 `‖R_x(t)‖ ≤ C * x^{1/2} * (1 + |t|)^{-M}` for all `x ≥ 2` and `t : ℝ`. -/
 theorem norm_poleResidueR_le {h : ℕ} (hh : 1 ≤ h) {W : ℝ → ℝ} (hW : IsSmoothCompactWeight h W)
     {M : ℝ} (hM : 0 < M) :
@@ -327,7 +327,7 @@ private lemma summable_zeroResidueZ_majorant {x t M : ℝ} (hx : 2 ≤ x) (hM : 
             Real.log_nonneg (by linarith)
           positivity
 
-/-- **`Lemma \ref{lem:contour}`, `(4.8)`**: for every `M > 1`,
+/-- **Lemma 4.1, `(4.7)`**: for every `M > 1`,
 `‖Z_x(t)‖ ≤ C * ∑'_{Re ρ > σ_0} m_ρ x^{Re ρ - 1/2} (1 + |t - Im ρ|)^{-M}` for `x ≥ 2`, `t : ℝ`. -/
 theorem norm_zeroResidueZ_le {h : ℕ} (hh : 1 ≤ h) {W : ℝ → ℝ} (hW : IsSmoothCompactWeight h W)
     {M : ℝ} (hM : 1 < M) :
@@ -1138,7 +1138,7 @@ private lemma contour_rect_approx {ϑ ν : ℝ} (hrat : ZetaRatiosHypothesis ϑ 
       (∫ u in eta..(2 : ℝ), F ((u : ℂ) + ((-y_bot : ℝ) : ℂ) * Complex.I))
     linarith
 
-/-- **`Lemma \ref{lem:contour}`, `(4.5)`**: shifting the Mellin contour from `Re s = 2` to
+/-- **Lemma 4.1, `(4.4)`**: shifting the Mellin contour from `Re s = 2` to
 `Re s = η` yields `P_x(t) = Q_x(t) + R_x(t) - Z_x(t)` for all `x > 0` and `t : ℝ`. -/
 theorem dirichletPoly_eq_contourRemainder_add_pole_sub_zero {ϑ ν : ℝ} (hϑ_lo : 1 / 2 ≤ ϑ)
     (hϑ_hi : ϑ < thetaStar) (hν_lo : 0 < ν) (hν_hi : ν ≤ 1 / 4)

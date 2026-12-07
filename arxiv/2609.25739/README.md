@@ -1,5 +1,7 @@
 # Formalization of `arXiv:2609.25739v1` — *On the positivity of truncated pentagonal number series and some conjectures of Merca*
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 - **Paper**: Manjil P. Saikia and Abhishek Sarma, *On the positivity of truncated pentagonal number series and some conjectures of Merca* ([arXiv:2609.25739](https://arxiv.org/abs/2609.25739), `arXiv:2609.25739v1`, posted 2026-09-22)
 - **Root module**: [`Papers/arxiv_2609_25739.lean`](Papers/arxiv_2609_25739/) (`Papers.arxiv_2609_25739`, namespace `Papers.arxiv_2609_25739`)
 - **Dependencies**: `Mathlib`, `TauCeti`, and `PaperLib` (`PaperLib.NumberTheory.QSeries.{RestrictedPartition,Partitions145,PentagonalTail,PentagonalTailPositivity}`)

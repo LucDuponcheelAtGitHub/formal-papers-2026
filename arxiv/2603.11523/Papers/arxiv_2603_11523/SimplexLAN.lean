@@ -2,8 +2,8 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Mingen Pan, "Strict Optimality of Frequency
-   and Distribution Estimation Under Local Differential Privacy", arXiv:2603.11523 (v1),
-   https://arxiv.org/abs/2603.11523v1. Original paper copyright (c) 2026 the author(s), licensed
+   and Distribution Estimation Under Local Differential Privacy", arXiv:2603.11523 (v2),
+   https://arxiv.org/abs/2603.11523v2. Original paper copyright (c) 2026 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
    statements and proofs translated and formalized in Lean 4; no endorsement by the original
@@ -28,7 +28,7 @@ import TauCeti.MeasureTheory.Measure.PiWithDensity
 import TauCeti.Probability.Distributions.Gaussian.Moments
 
 /-!
-# General Non-Regular Asymptotic Distribution $L_1$ Lower Bound (`arXiv:2603.11523v1`)
+# General Non-Regular Asymptotic Distribution $L_1$ Lower Bound (`arXiv:2603.11523v2`)
 
 Proves the unconditional asymptotic minimax distribution $L_1$ lower bound
 `simplexLAN_worstDistL1Loss_lower_bound` over the standard simplex without assuming local
@@ -924,7 +924,7 @@ private lemma injective_lower_bound_of_delta {d m' : ℕ} (hd : 2 ≤ d) {P : Ma
 
 end MinimaxAndMain
 
-/-- **General Non-Regular Asymptotic Distribution $L_1$ Lower Bound** (`arXiv:2603.11523v1`):
+/-- **General Non-Regular Asymptotic Distribution $L_1$ Lower Bound** (`arXiv:2603.11523v2`):
 for any $\varepsilon$-LDP mechanism $M$ ($d \ge 2, \varepsilon > 0$) and any arbitrary (not
 necessarily unbiased or locally regular) estimator sequence `est`, letting $P_{\mathrm{ext}}$ be
 its extremalization (`extremalizePerturb`), either $P_{\mathrm{ext}}$ is not column-injective and

@@ -10,9 +10,11 @@ module
    authors is implied. See README.md.
 -/
 
-public import Papers.arxiv_2609_20409.PoissonMarkov
+public import Papers.arxiv_2609_20409.ProblemBounds
 public import Papers.arxiv_2609_20409.RiccatiSylvester
 
+import Papers.arxiv_2609_20409.PoissonMarkov
+import PaperLib.Analysis.Matrix.Cholesky
 import Mathlib.Analysis.Calculus.ContDiff.Basic
 import Mathlib.Analysis.Calculus.FDeriv.Add
 import Mathlib.Analysis.Calculus.FDeriv.Comp
@@ -28,7 +30,7 @@ import TauCeti.Analysis.Matrix.EuclideanLin
 
 This module formalizes the `C^2` Taylor linearization around the equilibrium `(h(y^*), y^*)`,
 the mean-squared-error bound on expected Taylor remainders, and the joint, Riccati-transformed,
-and Sylvester-transformed bias recursions from Appendix C of Djamel Rassem Lamouri, Dorian Baudry,
+and Sylvester-transformed bias recursions from Appendix D of Djamel Rassem Lamouri, Dorian Baudry,
 and Nicolas Gast, *"The Bias of Nonlinear Two-Time-scale Stochastic Approximation under Constant
 Step-Sizes"* (`arXiv:2609.20409v1`), under standard Lean axioms.
 
@@ -60,18 +62,16 @@ Step-Sizes"* (`arXiv:2609.20409v1`), under standard Lean axioms.
 
 ## Source correspondence
 
-- Appendix C (`Sections/Appendix_Sections/proof_thm_bias.tex`, lines 9--147,
-  `\eqref{eq:concatenated-bias-recursion}`): `taylorRemFast`, `taylorRemSlow`, `taylorLipConst`,
-  `norm_taylorRemFast_le`, `norm_taylorRemSlow_le`, `jointBiasVec`, `biasResidualFast`,
-  `biasResidualSlow`, `biasResidualVec`, `concatenated_bias_recursion`.
-- Appendix C (`proof_thm_bias.tex`, lines 257--362, `\eqref{eq:riccati-transformed-recursion}`):
-  `riccatiBiasVec`, `riccati_transformed_bias_recursion`.
-- Appendix C (`proof_thm_bias.tex`, lines 571--694,
-  `\eqref{eq:compact-transformed-bias-recursion}`, `\eqref{eq:sylvester-fast-bias}`,
-  `\eqref{eq:sylvester-slow-bias}`): `sylvesterBiasVec`, `sylvesterBiasFast`, `sylvesterBiasSlow`,
-  `sylvesterBiasVec_eq_blockVec`, `sylvester_transformed_bias_recursion`,
+- Appendix D (`Sections/Appendix_Sections/proof_thm_bias.tex:9-147`): `taylorRemFast`,
+  `taylorRemSlow`, `taylorLipConst`, `norm_taylorRemFast_le`, `norm_taylorRemSlow_le`,
+  `jointBiasVec`, `biasResidualFast`, `biasResidualSlow`, `biasResidualVec`,
+  `concatenated_bias_recursion`.
+- Appendix D (`proof_thm_bias.tex:257-362`): `riccatiBiasVec`,
+  `riccati_transformed_bias_recursion`.
+- Appendix D (`proof_thm_bias.tex:571-694`): `sylvesterBiasVec`, `sylvesterBiasFast`,
+  `sylvesterBiasSlow`, `sylvesterBiasVec_eq_blockVec`, `sylvester_transformed_bias_recursion`,
   `sylvester_fast_bias_unrolled`, `sylvester_slow_bias_unrolled`.
-- Appendix C (`proof_thm_bias.tex`, lines 846--901): `biasTrackingFactor`,
+- Appendix D (`proof_thm_bias.tex:846-901`): `biasTrackingFactor`,
   `integral_norm_taylorRemFast_le`, `integral_norm_taylorRemSlow_le`.
 
 ## Formalization Notes
@@ -832,8 +832,10 @@ private lemma blockVec_eq_iff {ι_x ι_y : Type*}
   constructor
   · intro h
     refine ⟨?_, ?_⟩
-    · ext i; exact congrArg (fun z ↦ z (Sum.inl i)) h
-    · ext j; exact congrArg (fun z ↦ z (Sum.inr j)) h
+    · ext i
+      simpa [blockVec_inl] using congrArg (fun z ↦ z (Sum.inl i)) h
+    · ext j
+      simpa [blockVec_inr] using congrArg (fun z ↦ z (Sum.inr j)) h
   · rintro ⟨rfl, rfl⟩; rfl
 
 private lemma unroll_linear_recursion {ι : Type*} [Fintype ι] [DecidableEq ι]

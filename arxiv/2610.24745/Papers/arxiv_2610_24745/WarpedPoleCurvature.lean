@@ -39,7 +39,7 @@ import TauCeti.Geometry.Manifold.VectorBundle.Section.Extension
 
 Formalizes the sectional curvature, Ricci curvature, and gradient-estimate instantiations for the
 complete warped-product pole manifold `WarpedPoleManifold n = (ℝ^{n+1}, dr² + ψ(r)² g_{S^n})`
-(`ψ(r) = r / (1 + r²)`) in Remark 1.9 (`\label{rem4}`) of `arXiv:2610.24745v1`:
+(`ψ(r) = r / (1 + r²)`) in Remark 1.9 (`\label{rem4}`) of `arXiv:2610.24745v2`:
 
 1. **Radial and tangential sectional curvatures**: `K_rad = -ψ''(r) / ψ(r) ≥ -1 / 8` (attained at
    `r = √7` when `1 ≤ n`), and `K_tan = (1 - ψ'(r)²) / ψ(r)² > 0` (non-vacuous when `2 ≤ n`).

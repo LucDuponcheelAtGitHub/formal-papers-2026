@@ -53,7 +53,7 @@ Polynomial Minors* (`arXiv:2610.19459v1`).
 ## Source correspondence
 
 * `Minors-Code-latest.tex` (`arXiv:2610.19459v1`), Section II:
-  `\label{eq:cssdimension}`, Lemma 1, Theorem 2,
+  Eq. (5), Lemma 1, Theorem 2,
   and Remark 3.
 
 ## Formalization Notes
@@ -61,7 +61,7 @@ Polynomial Minors* (`arXiv:2610.19459v1`).
 None.
 -/
 
-@[expose] public section
+public section
 
 open Polynomial Matrix Finset
 open scoped BigOperators
@@ -70,7 +70,7 @@ namespace Papers.arxiv_2610_19459
 
 /-! ### 1. CSS orthogonality and distance -/
 
-/-- Binary CSS orthogonality (`\label{eq:cssdimension}` context): for binary parity-check matrices
+/-- Binary CSS orthogonality (Eq. (5) context): for binary parity-check matrices
 `H_X` and `H_Z`, `H_X * H_Zᵀ = 0` holds iff `C_Z^\perp \le C_X` and `C_X^\perp \le C_Z`, where
 `C_X = H_X.checkedBy` and `C_Z = H_Z.checkedBy`. -/
 theorem binaryCSSOrthogonal_iff {ι ρ_X ρ_Z : Type*} [Fintype ι] [Finite ρ_X] [Finite ρ_Z]
@@ -91,8 +91,8 @@ theorem binaryCSSOrthogonal_iff {ι ρ_X ρ_Z : Type*} [Fintype ι] [Finite ρ_X
 
 /-- Number of encoded qubits `k = n - \mathrm{finrank}(\mathrm{row}(H_X)) -
 \mathrm{finrank}(\mathrm{row}(H_Z))` of a binary CSS code. -/
-noncomputable def binaryCSSDimension {ι ρ_X ρ_Z : Type*} [Fintype ι] [Fintype ρ_X] [Fintype ρ_Z]
-    (H_X : Matrix ρ_X ι (ZMod 2)) (H_Z : Matrix ρ_Z ι (ZMod 2)) : ℕ :=
+@[expose] noncomputable def binaryCSSDimension {ι ρ_X ρ_Z : Type*} [Fintype ι] [Fintype ρ_X]
+    [Fintype ρ_Z] (H_X : Matrix ρ_X ι (ZMod 2)) (H_Z : Matrix ρ_Z ι (ZMod 2)) : ℕ :=
   Fintype.card ι - Module.finrank (ZMod 2) H_X.generatedBy -
     Module.finrank (ZMod 2) H_Z.generatedBy
 
@@ -171,7 +171,7 @@ theorem blockCirculant_eq_zero_iff (N : ℕ) [NeZero N] {J L : Type*}
   · rintro rfl
     exact blockCirculant_zero N
 
-/-- Polynomial-matrix CSS orthogonality equivalence (`\label{eq:cssdimension}` context):
+/-- Polynomial-matrix CSS orthogonality equivalence (Eq. (5) context):
 `(blockCirculant N H_X) * (blockCirculant N H_Z)ᵀ = 0` holds iff
 `H_X * polyMatrixTranspose N H_Z = 0`, iff `C_Z^\perp \le C_X`, and iff `C_X^\perp \le C_Z`, where
 `C_X = (blockCirculant N H_X).checkedBy` and `C_Z = (blockCirculant N H_Z).checkedBy`. -/
@@ -197,7 +197,7 @@ theorem cssOrthogonal_iff (N : ℕ) [NeZero N] {J_X J_Z L : Type*}
 
 /-- CSS code dimension `k = |L \times \mathrm{Fin}\,N| - \mathrm{finrank}(\mathrm{row}(H_X)) -
 \mathrm{finrank}(\mathrm{row}(H_Z))` for polynomial parity-check matrices `H_X, H_Z` over `R_N`. -/
-noncomputable def cssDimension (N : ℕ) [NeZero N] {J_X J_Z L : Type*}
+@[expose] noncomputable def cssDimension (N : ℕ) [NeZero N] {J_X J_Z L : Type*}
     [Fintype J_X] [Fintype J_Z] [Fintype L]
     (H_X : Matrix J_X L (PolyQuotRing N)) (H_Z : Matrix J_Z L (PolyQuotRing N)) : ℕ :=
   binaryCSSDimension (blockCirculant N H_X) (blockCirculant N H_Z)
@@ -472,7 +472,7 @@ theorem minorDet_map_polyQuotMk (N : ℕ) {J L i : ℕ}
 /-- Parity-check matrix `H_Z` constructed from the `(J_X + 1)`-column minor kernel vectors of `H_X`
 extending a `J_X`-element column subset `S \subseteq \mathrm{Fin}\,L`:
 row `i \notin S` is `c_{S \cup \{i\}}^\top`. -/
-noncomputable def minorsCheckMatrix {N J_X L : ℕ}
+@[expose] noncomputable def minorsCheckMatrix {N J_X L : ℕ}
     (H_X : Matrix (Fin J_X) (Fin L) (PolyQuotRing N))
     (S : Finset (Fin L)) (hS : S.card = J_X) :
     Matrix {i : Fin L // i ∉ S} (Fin L) (PolyQuotRing N) :=
@@ -746,7 +746,7 @@ theorem remark3_submatrix_supercode {N J_X J' J_Z L : ℕ} [NeZero N]
 
 /-- Single-row `1 \times 2` polynomial parity-check matrix `[a(x), b(x)]` of a generalized
 bicycle code. -/
-noncomputable def gbCheckX {N : ℕ} (a b : PolyQuotRing N) :
+@[expose] noncomputable def gbCheckX {N : ℕ} (a b : PolyQuotRing N) :
     Matrix (Fin 1) (Fin 2) (PolyQuotRing N) :=
   Matrix.of fun _ j ↦ if j = 0 then a else b
 

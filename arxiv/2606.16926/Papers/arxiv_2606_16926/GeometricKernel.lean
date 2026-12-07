@@ -46,11 +46,11 @@ under standard Lean axioms.
 
 ## Source correspondence
 
-* Sections 3.1, 3.2, 4.1 and Appendix A.1.2 (lines 735–846) of
-  `main.tex` (`arXiv:2606.16926v1`):
-  * Joint infinite-dimensional RKHS instantiation of `\label{prop:convergence-to-global-minimizer}`
-    and `\label{thm:main-theorem}` via `\label{prop:gradient-kernel}` and
-    `\label{prop:gradient-bridging-rkhs}`: `geomRKHS_adaptiveFGD_global_convergence_witness`.
+* Sections 3.1, 3.2, 4.1 and Appendix A.1.2 (`main.tex:734–846`) of `main.tex`
+  (`arXiv:2606.16926v1`):
+  * Joint infinite-dimensional RKHS instantiation of Proposition 3.8 (`main.tex:301–308`) and
+    Theorem 3.10 (`main.tex:342–358`) via Proposition 4.1 (`main.tex:430–436`) and
+    Proposition A.2 (`main.tex:788–846`): `geomRKHS_adaptiveFGD_global_convergence_witness`.
 
 ## Formalization Notes
 
@@ -469,7 +469,7 @@ theorem deriv_msePointwiseLoss (y u : ℝ) :
 theorem isKSmooth_msePointwiseLoss (y : ℝ) :
     IsKSmooth (fun u ↦ msePointwiseLoss u y) 1 := by
   rw [isKSmooth_iff]
-  intro a b
+  refine ⟨differentiable_msePointwiseLoss y, fun a b ↦ ?_⟩
   have hFderiv : fderiv ℝ (fun u ↦ msePointwiseLoss u y) b (a - b) = (b - y) * (a - b) := by
     rw [fderiv_eq_smul_deriv, smul_eq_mul, deriv_msePointwiseLoss, mul_comm]
   rw [msePointwiseLoss_apply, msePointwiseLoss_apply, hFderiv, Real.norm_eq_abs, sq_abs]
@@ -675,7 +675,7 @@ theorem geomRKHS_adaptiveFGD_global_convergence_witness (T : ℕ) :
   have hLower : ∀ b : BoundedFun GeomDomain, sInf (Set.range (L ∘ ι)) ≤ L b :=
     sInf_rkhs_boundedRegLoss_le_of_stronglyConvex (by omega : 0 < 2) Y_data msePointwiseLoss
       hPD hSC1 geomKernel_bound
-  have hBddL : BddBelow (Set.range (L ∘ ι)) := (isPolyakLojasiewicz_iff.mp hPL).2.1
+  have hBddL : BddBelow (Set.range (L ∘ ι)) := (isPolyakLojasiewicz_iff.mp hPL).2.2.2.1
   have hInf0 : sInf (Set.range (L ∘ ι)) = 0 := by
     refine le_antisymm ?_ ?_
     · refine csInf_le hBddL ⟨0, ?_⟩

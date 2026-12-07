@@ -3,11 +3,12 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Christian Rosenke, Mark Scheibner,
    "Fanciful Figurines flip Free Flood-It -- Polynomial-Time Miniature Painting on Co-gem-free
-   Graphs", arXiv:2602.00690, https://arxiv.org/abs/2602.00690. Original paper copyright (c)
-   2026 the author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/),
-   provided without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
-   Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
-   endorsement by the original authors is implied. See README.md.
+   Graphs", arXiv:2602.00690 (v1), https://arxiv.org/abs/2602.00690. Original paper copyright
+   (c) 2026 the author(s), licensed under CC BY 4.0
+   (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
+   https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
+   statements and proofs translated and formalized in Lean 4; no endorsement by the original
+   authors is implied. See README.md.
 -/
 
 public import Mathlib.Combinatorics.SimpleGraph.Acyclic
@@ -16,27 +17,30 @@ public import PaperLib.Combinatorics.StructuralDecomposition.Split
 public import Papers.arxiv_2602_00690.NPMembership
 
 /-!
-# Shared Graph Classes and Shell Flooding Lemmas (`arXiv:2602.00690`)
+# Shared Graph Classes and Shell Flooding Lemmas (`arXiv:2602.00690v1`)
 
 This module supplies shared infrastructure for Corollary 7 (`cor:painting_hardness`) of Rosenke and
-Scheibner (`arXiv:2602.00690`):
+Scheibner (`arXiv:2602.00690v1`):
 
-1. Canonical graph-class predicates for co-comparability graphs, AT-free graphs, rectangular grid
-   graphs (`pathGraph m □ pathGraph n`), and templates with at most `3` colors (reusing Mathlib's
-   `SimpleGraph.IsTree` and PaperLib's `SimpleGraph.IsSplit`), together with
-   `isATFree_of_isCoComparability`.
+1. Canonical graph-class predicates for co-comparability graphs, AT-free graphs, grid graphs
+   (induced subgraphs of the two-dimensional integer lattice `gridLatticeGraph` on `ℤ × ℤ`),
+   rectangular grids (`gridGraph m n = pathGraph m □ pathGraph n`), and templates with at most
+   `3` colors (reusing Mathlib's `SimpleGraph.IsTree` and PaperLib's `SimpleGraph.IsSplit`),
+   together with `isATFree_of_isCoComparability`.
 2. A unified **Shell Flooding Lemma** (`shell_subseq_of_flooding` and
    `flooding_of_common_superseq`) shared by the 3-color tree and 3-color grid reductions.
 
 ## Main definitions
 
 * `IsComparabilityGraph`, `IsCoComparabilityGraph`, `HasNeighborAvoidingWalk`,
-  `IsAsteroidalTriple`, `IsATFree`, `gridGraph`, `IsGridGraph`, `AtMostThreeColors`.
+  `IsAsteroidalTriple`, `IsATFree`, `gridGraph`, `gridLatticeGraph`, `IsGridGraph`,
+  `AtMostThreeColors`.
 * `rootFloodColors`: subsequence of flood colors played on the component of an anchor vertex.
 
 ## Main results
 
 * `isATFree_of_isCoComparability`: every co-comparability graph is AT-free.
+* `isGridGraph_gridGraph`, `isGridGraph_of_iso_gridGraph`: rectangular grids are grid graphs.
 * `atMostThreeColors_iff_usedColorsSorted`: computable characterization of `AtMostThreeColors`.
 * `shell_subseq_of_flooding`, `flooding_of_common_superseq`: bidirectional shell-flooding bridge.
 -/
@@ -108,13 +112,66 @@ theorem gridGraph_adj {m n : ℕ} {p q : Fin m × Fin n} :
         ((p.2.1 + 1 = q.2.1 ∨ q.2.1 + 1 = p.2.1) ∧ p.1 = q.1) := by
   simp only [gridGraph, SimpleGraph.boxProd_adj, SimpleGraph.pathGraph_adj]
 
-/-- A graph is a **grid graph** if it is isomorphic to `gridGraph m n` for some `m, n : ℕ`. -/
+/-- The two-dimensional integer lattice graph on `ℤ × ℤ`, with edges connecting horizontally or
+vertically adjacent lattice points (`main.tex`, line 247). -/
+@[expose]
+def gridLatticeGraph : SimpleGraph (ℤ × ℤ) where
+  Adj p q :=
+    ((p.1 + 1 = q.1 ∨ q.1 + 1 = p.1) ∧ p.2 = q.2) ∨
+      ((p.2 + 1 = q.2 ∨ q.2 + 1 = p.2) ∧ p.1 = q.1)
+  symm := ⟨fun _ _ h ↦ by
+    rcases h with ⟨h1 | h1, h2⟩ | ⟨h1 | h1, h2⟩
+    · exact Or.inl ⟨Or.inr h1, h2.symm⟩
+    · exact Or.inl ⟨Or.inl h1, h2.symm⟩
+    · exact Or.inr ⟨Or.inr h1, h2.symm⟩
+    · exact Or.inr ⟨Or.inl h1, h2.symm⟩⟩
+  loopless := ⟨fun p h ↦ by
+    rcases h with ⟨h1 | h1, _⟩ | ⟨h1 | h1, _⟩ <;> omega⟩
+
+theorem gridLatticeGraph_adj {p q : ℤ × ℤ} :
+    gridLatticeGraph.Adj p q ↔
+      ((p.1 + 1 = q.1 ∨ q.1 + 1 = p.1) ∧ p.2 = q.2) ∨
+        ((p.2 + 1 = q.2 ∨ q.2 + 1 = p.2) ∧ p.1 = q.1) :=
+  Iff.rfl
+
+/-- A graph is a **grid graph** if its vertices can be placed on the two-dimensional integer
+lattice `ℤ × ℤ` with edges connecting precisely the horizontally or vertically adjacent vertices
+(`main.tex`, line 247), i.e. if it admits an induced embedding into `gridLatticeGraph`. -/
 def IsGridGraph {V : Type*} (G : SimpleGraph V) : Prop :=
-  ∃ m n : ℕ, Nonempty (G ≃g gridGraph m n)
+  Nonempty (G ↪g gridLatticeGraph)
 
 theorem isGridGraph_iff {V : Type*} {G : SimpleGraph V} :
-    IsGridGraph G ↔ ∃ m n : ℕ, Nonempty (G ≃g gridGraph m n) :=
+    IsGridGraph G ↔ Nonempty (G ↪g gridLatticeGraph) :=
   Iff.rfl
+
+/-- Every rectangular grid graph `gridGraph m n` is a grid graph. -/
+theorem isGridGraph_gridGraph (m n : ℕ) : IsGridGraph (gridGraph m n) := by
+  let f : Fin m × Fin n ↪ ℤ × ℤ :=
+    ⟨fun p ↦ ((p.1.1 : ℤ), (p.2.1 : ℤ)), fun p q h ↦ by
+      have h1 : p.1.1 = q.1.1 := Int.ofNat.inj (congrArg Prod.fst h)
+      have h2 : p.2.1 = q.2.1 := Int.ofNat.inj (congrArg Prod.snd h)
+      exact Prod.ext (Fin.ext h1) (Fin.ext h2)⟩
+  refine ⟨⟨f, fun {p q} ↦ ?_⟩⟩
+  change gridLatticeGraph.Adj ((p.1.1 : ℤ), (p.2.1 : ℤ)) ((q.1.1 : ℤ), (q.2.1 : ℤ)) ↔
+    (gridGraph m n).Adj p q
+  rw [gridLatticeGraph_adj, gridGraph_adj]
+  constructor
+  · rintro (⟨h1 | h1, h2⟩ | ⟨h1 | h1, h2⟩)
+    · exact Or.inl ⟨Or.inl (by omega), Fin.ext (Int.ofNat.inj h2)⟩
+    · exact Or.inl ⟨Or.inr (by omega), Fin.ext (Int.ofNat.inj h2)⟩
+    · exact Or.inr ⟨Or.inl (by omega), Fin.ext (Int.ofNat.inj h2)⟩
+    · exact Or.inr ⟨Or.inr (by omega), Fin.ext (Int.ofNat.inj h2)⟩
+  · rintro (⟨h1 | h1, h2⟩ | ⟨h1 | h1, h2⟩)
+    · exact Or.inl ⟨Or.inl (by omega), congrArg (fun x : Fin n ↦ (x.1 : ℤ)) h2⟩
+    · exact Or.inl ⟨Or.inr (by omega), congrArg (fun x : Fin n ↦ (x.1 : ℤ)) h2⟩
+    · exact Or.inr ⟨Or.inl (by omega), congrArg (fun x : Fin m ↦ (x.1 : ℤ)) h2⟩
+    · exact Or.inr ⟨Or.inr (by omega), congrArg (fun x : Fin m ↦ (x.1 : ℤ)) h2⟩
+
+/-- Any graph isomorphic to a rectangular grid graph `gridGraph m n` is a grid graph. -/
+theorem isGridGraph_of_iso_gridGraph {V : Type*} {G : SimpleGraph V} {m n : ℕ}
+    (e : G ≃g gridGraph m n) : IsGridGraph G := by
+  obtain ⟨f⟩ := isGridGraph_gridGraph m n
+  exact ⟨e.toEmbedding.trans f⟩
 
 /-- A painting instance uses at most three template colors. -/
 def AtMostThreeColors (inst : PaintingInstance) : Prop :=
@@ -122,8 +179,7 @@ def AtMostThreeColors (inst : PaintingInstance) : Prop :=
 
 /-- Characterization of `AtMostThreeColors`. -/
 theorem atMostThreeColors_iff (inst : PaintingInstance) :
-    AtMostThreeColors inst ↔ (Finset.univ.image inst.template).card ≤ 3 :=
-  Iff.rfl
+    AtMostThreeColors inst ↔ (Finset.univ.image inst.template).card ≤ 3 := by rfl
 
 /-- Every co-comparability graph is AT-free. -/
 theorem isATFree_of_isCoComparability {V : Type*} {G : SimpleGraph V}
@@ -211,6 +267,7 @@ theorem rootFloodColors_cons_of_mem {V C : Type*} (G : SimpleGraph V) (p : V →
     rootFloodColors G p (m :: F) anchor =
       m.color :: rootFloodColors G (applyFlood G p m) F anchor := by
   classical
+  cases m
   simp [rootFloodColors, h]
 
 /-- Recursive equation for `rootFloodColors` when `anchor` is outside the pivot's component. -/
@@ -220,6 +277,7 @@ theorem rootFloodColors_cons_of_notMem {V C : Type*} (G : SimpleGraph V) (p : V 
     rootFloodColors G p (m :: F) anchor =
       rootFloodColors G (applyFlood G p m) F anchor := by
   classical
+  cases m
   simp [rootFloodColors, h]
 
 /-- `rootFloodColors` never exceeds the length of the flooding sequence. -/

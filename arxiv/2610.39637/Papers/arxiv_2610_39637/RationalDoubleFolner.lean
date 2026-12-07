@@ -10,7 +10,9 @@ module
    authors is implied. See README.md.
 -/
 
-public import Papers.arxiv_2610_39637.Defs
+public import PaperLib.Combinatorics.Additive.AbelianFolnerDensity
+public import Mathlib.Algebra.Group.Pointwise.Set.Basic
+import Papers.arxiv_2610_39637.Defs
 
 import Mathlib.Algebra.Order.Floor.Ring
 import Mathlib.Data.Int.Interval
@@ -71,14 +73,14 @@ under standard Lean axioms:
 ## Source correspondence
 
 * `sections/sumsproducts.tex`:
-  * `\label{SP:sec:q56}` (lines 391–403): `IsDoubleFolnerSeqRat`, `ratDoubleFolnerSeq`,
+  * Subsection 14.3 (lines 391–403): `IsDoubleFolnerSeqRat`, `ratDoubleFolnerSeq`,
     `exists_isDoubleFolnerSeqRat`.
-  * `\label{SP:q:56}` (lines 405–408): `Question56`, `not_question_56`.
-  * `\label{SP:lem:folner}` (lines 413–440): `lem_folner_rat_card`, `lem_folner_rat_bounded`,
+  * Question 5.6 (lines 405–408): `Question56`, `not_question_56`.
+  * Lemma 14.12 (lines 413–440): `lem_folner_rat_card`, `lem_folner_rat_bounded`,
     `lem_folner_rat_neg`, `lem_folner_rat`.
-  * `\label{SP:lem:noconf}` (lines 442–455): `lem_noconf`.
-  * `\label{SP:thm:q56}` (lines 457–484): `thm_q56`, `not_question_56`.
-  * `\label{SP:rem:q56easy}` (lines 490–511, parts (ii)–(iii)): `rem_q56easy_ii`,
+  * Lemma 14.13 (lines 442–455): `lem_noconf`.
+  * Theorem 14.14 (lines 457–484): `thm_q56`, `not_question_56`.
+  * Remark 14.15 (lines 490–511, parts (ii)–(iii)): `rem_q56easy_ii`,
     `rem_q56easy_iii`, `rem_q56easy`.
 
 ## Formalization Notes

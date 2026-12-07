@@ -2,8 +2,8 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Max Wenqiang Xu, "Escaping Chaos in Random
-   Multiplicative Functions", arXiv:2605.21737, https://arxiv.org/abs/2605.21737. Original paper
-   copyright (c) 2026 the author(s), licensed under CC BY 4.0
+   Multiplicative Functions", arXiv:2605.21737v2, https://arxiv.org/abs/2605.21737v2. Original
+   paper copyright (c) 2026 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
    statements and proofs translated and formalized in Lean 4; no endorsement by the original
@@ -24,7 +24,7 @@ import Mathlib.NumberTheory.Divisors
 # Smooth-Number Divisor Bounds and Same-Shell Four-Tuple Counting
 
 This module establishes analytic number theory bounds for same-shell multiplicative four-tuples in
-Max Wenqiang Xu's *Escaping Chaos in Random Multiplicative Functions* (`arXiv:2605.21737`):
+Max Wenqiang Xu's *Escaping Chaos in Random Multiplicative Functions* (`arXiv:2605.21737v2`):
 
 1. Elementary divisor-sum and inverse-square tail bounds:
    - `sum_inv_sq_Icc_le`: $\sum_{n=M+1}^N \frac{1}{n^2} \le \frac{1}{M}$ for $M \ge 1$.
@@ -51,7 +51,7 @@ Max Wenqiang Xu's *Escaping Chaos in Random Multiplicative Functions* (`arXiv:26
 ## Source correspondence
 
 Corresponds to Section 2 (Proof of Theorem 2: Soundararajan–Xu same-shell four-tuple counting
-bound cited for `\label{eqn: concentration 2}`, `main.tex:272-276`) of `arXiv:2605.21737`.
+bound cited for Equation (11), `main.tex:272-276`) of `arXiv:2605.21737v2`.
 
 ## Formalization Notes
 

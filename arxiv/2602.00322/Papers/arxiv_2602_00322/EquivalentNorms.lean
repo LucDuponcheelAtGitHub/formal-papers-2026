@@ -30,7 +30,7 @@ import TauCeti.Analysis.Normed.Module.Dual.Reflexive.Basic
 # Equivalent Norms on $\ell^p$, the Boundary Case $q = \infty$, and Block Space Collapse at $r = p$
 
 This module formalizes Section 5 and Corollary 6.8 (together with Theorem 2.3 and Corollary 2.3.1)
-of Villegas Acuña (`arXiv:2602.00322v1`) under standard Lean axioms:
+of Villegas Acuña (`arXiv:2602.00322v2`) under standard Lean axioms:
 
 * **Theorem 2.3 (Exact collapse at $r = p$)**: for $1 \le p < q \le \infty$,
   $\ell^p_{q, p}(\mathbb{Z}) = \ell^p(\mathbb{Z})$ with exact scalar relation

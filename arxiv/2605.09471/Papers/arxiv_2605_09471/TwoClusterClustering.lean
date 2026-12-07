@@ -18,7 +18,7 @@ import Mathlib.Basic.Real.Basic
 /-!
 # Algorithm 2: Borel-Measurable 1D 2-Means and Sample-Split Clustering
 
-Formalizes Algorithm 2 (`\label{alg:sample-split-clustering}`, `adaptable-config.tex:456-489`)
+Formalizes Algorithm 2 (`adaptable-config.tex:456-489`)
 from Section 4.2 of `arXiv:2605.09471v1` under standard Lean axioms:
 
 1. **Borel-measurable 1D 2-means solver**:
@@ -39,7 +39,7 @@ from Section 4.2 of `arXiv:2605.09471v1` under standard Lean axioms:
 ## Source correspondence
 
 - `JMLR-sections/adaptable-config.tex`:
-  - `\label{alg:sample-split-clustering}` (lines 456–489): `oneDimTwoMeansObj`, `subsetMean`,
+  - Algorithm 2 (lines 456–489): `oneDimTwoMeansObj`, `subsetMean`,
     `oneDimTwoMeansCenters`, `sourceSampleMean`, `sampleSplitAxis`, `sampleSplitProjFirst`,
     `sampleSplitCenters`, `sampleSplitClusterFirst`, `sampleSplitClusterSecond`,
     `sampleSplitClusterPair`.
@@ -470,7 +470,7 @@ lemma sourceSampleMean_def {d m : ℕ} (θ : Fin m → EuclideanSpace ℝ (Fin d
     sourceSampleMean θ = (m : ℝ)⁻¹ • ∑ k : Fin m, θ k := by rfl
 
 /-- Leading unit eigenvector `û := topUnitEigenvector d hd (centeredSampleCov θ₁)` computed from
-the first-split source estimators (`\label{alg:sample-split-clustering}`, Step 2). -/
+the first-split source estimators (Algorithm 2, Step 2). -/
 def sampleSplitAxis {d m : ℕ} (hd : 1 ≤ d) (θ₁ : Fin m → EuclideanSpace ℝ (Fin d)) :
     EuclideanSpace ℝ (Fin d) :=
   Matrix.topUnitEigenvector d hd (Matrix.centeredSampleCov θ₁)
@@ -485,7 +485,7 @@ theorem norm_sampleSplitAxis {d m : ℕ} (hd : 1 ≤ d) (θ₁ : Fin m → Eucli
   rw [sampleSplitAxis_def]; exact Matrix.norm_topUnitEigenvector d hd _
 
 /-- First-split scalar projections `t_k^{(1)} := ⟪û, θ₁ k - θ̄₁⟫_ℝ`
-(`\label{alg:sample-split-clustering}`, Step 2). -/
+(Algorithm 2, Step 2). -/
 def sampleSplitProjFirst {d m : ℕ} (hd : 1 ≤ d)
     (θ₁ : Fin m → EuclideanSpace ℝ (Fin d)) : Fin m → ℝ :=
   fun k ↦ ⟪sampleSplitAxis hd θ₁, θ₁ k - sourceSampleMean θ₁⟫_ℝ

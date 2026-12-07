@@ -55,13 +55,13 @@ standard Lean axioms.
 ## Source correspondence
 
 `main.tex` (`arXiv:2604.05813v1`):
-- Section 2, Theorem 2.1 (`\label{URuu}`, lines 557–665):
+- Section 2, Theorem 2.1 (lines 557–665):
   `hasOnePointRetractionExt_iff_universal_and_ultrahomogeneous`,
   `hasOnePointRetractionExt_iff_universal_and_ultrahomogeneous_of_isLipschitzRetraction`.
-- Section 2, Theorem 2.2 (`\label{retauto}`, lines 668–731):
+- Section 2, Theorem 2.2 (lines 668–731):
   `universal_ultrahomogeneous_conjugation_tfae`,
   `universal_ultrahomogeneous_conjugation_tfae_of_isLipschitzRetraction`.
-- Section 2, Remark 2.3 (`\label{rnr}`, lines 733–740):
+- Section 2, Remark 2.3 (lines 733–740):
   `image_range_eq_of_isometryEquiv_comm`, `image_range_eq_of_retractDist_eq`.
 - Section 1, unconstrained retraction triple counterexample (lines 460–469):
   `HasUnconstrainedOnePointRetractionExt`, `not_hasUnconstrainedOnePointRetractionExt`.
@@ -78,7 +78,7 @@ satisfying `retractDist R (e x) = p x` (`exists_retractDist_realization_of_finit
 invoking universality of `U`.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2604_05813
 
@@ -1153,7 +1153,8 @@ theorem not_isBounded_range_of_mem_universalRetractionSet {U : LipschitzRetracti
 /-- Literal unconstrained counterpart of `HasOnePointRetractionExt` replacing `IsRetractionTriple`
 by `IsUnconstrainedRetractionTriple` (omitting `dist x (r x) ≤ 2 * p x`). As shown below, this
 property fails for every $1$-Lipschitz retraction on `CompleteUrysohn`. -/
-def HasUnconstrainedOnePointRetractionExt (U : CompleteUrysohn → CompleteUrysohn) : Prop :=
+@[expose] def HasUnconstrainedOnePointRetractionExt
+    (U : CompleteUrysohn → CompleteUrysohn) : Prop :=
   ∀ (B : Type) [MetricSpace B] [Finite B] (A : Set B) (b : B),
     b ∉ A → A ∪ {b} = Set.univ →
     ∀ (r : B → B) (p : B → ℝ), IsUnconstrainedRetractionTriple r p →

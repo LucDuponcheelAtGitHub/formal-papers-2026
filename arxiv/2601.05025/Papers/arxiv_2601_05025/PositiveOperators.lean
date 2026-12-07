@@ -2,14 +2,15 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Ulrich Groh, "Spectral Properties of $
-   C_{0}$-Semigroups of Positive Operators on C$^*$-Algebras", arXiv:2601.05025v1,
-   https://arxiv.org/abs/2601.05025v1. Original paper copyright (c) 2026 the author(s), licensed
+   C_{0}$-Semigroups of Positive Operators on C$^*$-Algebras", arXiv:2601.05025v2,
+   https://arxiv.org/abs/2601.05025v2. Original paper copyright (c) 2026 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
    statements and proofs translated and formalized in Lean 4; no endorsement by the original
    authors is implied. See README.md.
 -/
 
+public import TauCeti.Analysis.CStarAlgebra.State.Space
 public import «Papers».arxiv_2601_05025.Defs
 
 import Mathlib.Analysis.Analytic.Constructions
@@ -28,25 +29,24 @@ by Ulrich Groh:
   in operator norm for $|\lambda| > r(T)$ (`hasSum_resolvent_of_spectralRadius_toReal_lt`,
   `ams-sec2.tex:10-12`), together with positivity and monotonicity of the real resolvent
   $\mathcal{R}(\mu, T)$ for $\mu > r(T)$.
-* **Lemma 2.1 (`\label{eq:resolvent-inequality}`)** (`lemma_2_1_resolvent_inequality`,
-  `lemma_2_1_resolvent_inequality_norm_le_re`, `ams-sec2.tex:16-41`): for any positive operator $T$
-  on a $C^*$-algebra $\mathfrak{A}$, $|\lambda| > r(T)$, $0 \le \phi \in \mathfrak{A}^*$, and
-  $0 \le x \in \mathfrak{A}$,
+* **Lemma 2.1** (`lemma_2_1_resolvent_inequality`, `lemma_2_1_resolvent_inequality_norm_le_re`,
+  Eq. (1), `ams-sec2.tex:16-41`): for any positive operator $T$ on a $C^*$-algebra $\mathfrak{A}$,
+  $|\lambda| > r(T)$, $0 \le \phi \in \mathfrak{A}^*$, and $0 \le x \in \mathfrak{A}$,
   $|\phi(\mathcal{R}(\lambda, T) x)| \le \phi(\mathcal{R}(|\lambda|, T) x)$.
-* **Theorem 2.2 (`\label{thm:main-op}`)** (`theorem_2_2_spectralRadius_mem_spectrum`,
+* **Theorem 2.2** (`theorem_2_2_spectralRadius_mem_spectrum`,
   `theorem_2_2_exists_state_dualAdjoint_eq`, `theorem_2_2`, `ams-sec2.tex:43-132`): on any
   nontrivial $C^*$-algebra $\mathfrak{A}$, (i) $r(T) \in \sigma(T)$, and (ii) if $\mathfrak{A}$ is
   unital, there exists a state $\phi \in \mathbf{S}(\mathfrak{A})$ ($0 \le \phi$, $\|\phi\| = 1$)
   with $T' \phi = r(T) \phi$; plus `not_theorem_2_2_subsingleton` witnessing necessity of
   `[Nontrivial A]`.
-* **Corollary 2.3 (`\label{cor:r-pole}`)** (`corollary_2_3_pole_order_le`, `ams-sec2.tex:134-150`):
+* **Corollary 2.3** (`corollary_2_3_pole_order_le`, `ams-sec2.tex:134-150`):
   if $r(T)$ is a pole of $\mathcal{R}(\cdot, T)$, its order is maximal among all poles in the
   peripheral spectrum $\{\alpha \in \sigma(T) \colon |\alpha| = r(T)\}$.
 * Concrete non-vacuity witness (`swapOp` on the commutative $C^*$-algebra `Fin 2 → ℂ`) exhibiting
   distinct simple poles at $1 = r(T)$ and $-1 \in \mathrm{peripheralSpectrum}(T)$.
 -/
 
-@[expose] public section
+public section
 
 noncomputable section
 
@@ -328,11 +328,11 @@ theorem IsPositiveOperator.resolvent_ofReal_antitone_apply {E : Type*} [NormedAd
     rw [hcast1, hcast2, Complex.im_ofReal_mul, Complex.im_ofReal_mul,
       hφ.im_eq_zero ((hT.pow k) x hx), mul_zero, mul_zero]
 
-/-- **Lemma 2.1 (`\label{eq:resolvent-inequality}`, `ams-sec2.tex:16-25`)**: let $T$ be a positive
-operator on a (possibly non-unital) $C^*$-algebra $\mathfrak{A}$, and let $\lambda \in \mathbb{C}$
-satisfy $|\lambda| > r(T)$. Then for all $0 \le \phi \in \mathfrak{A}^*$ and $0 \le x \in
-\mathfrak{A}$, $|\phi(\mathcal{R}(\lambda, T) x)| \le \phi(\mathcal{R}(|\lambda|, T) x)$ in the
-complex order on $\mathbb{C}$. -/
+/-- **Lemma 2.1 (Eq. (1), `ams-sec2.tex:16-25`)**: let $T$ be a positive operator on a (possibly
+non-unital) $C^*$-algebra $\mathfrak{A}$, and let $\lambda \in \mathbb{C}$ satisfy
+$|\lambda| > r(T)$. Then for all $0 \le \phi \in \mathfrak{A}^*$ and $0 \le x \in \mathfrak{A}$,
+$|\phi(\mathcal{R}(\lambda, T) x)| \le \phi(\mathcal{R}(|\lambda|, T) x)$ in the complex order on
+$\mathbb{C}$. -/
 theorem lemma_2_1_resolvent_inequality
     {A : Type*} [NonUnitalCStarAlgebra A] [PartialOrder A] [StarOrderedRing A]
     {T : A →L[ℂ] A} (hT : IsPositiveOperator T) {lam : ℂ}
@@ -373,7 +373,7 @@ theorem lemma_2_1_resolvent_inequality
     _ = (∑ k ∈ Finset.range N, φ ((((‖lam‖ : ℂ) ^ (k + 1))⁻¹ • T ^ k) x)).re :=
         (Complex.re_sum _ _).symm
 
-/-- Real-part / norm form of Lemma 2.1 (`\label{eq:resolvent-inequality}`, `ams-sec2.tex:20-23`):
+/-- Real-part / norm form of Lemma 2.1 (Eq. (1), `ams-sec2.tex:20-23`):
 $\|\phi(\mathcal{R}(\lambda, T) x)\| \le \mathrm{Re}\,\phi(\mathcal{R}(|\lambda|, T) x) =
 \|\phi(\mathcal{R}(|\lambda|, T) x)\|$. -/
 theorem lemma_2_1_resolvent_inequality_norm_le_re
@@ -404,9 +404,9 @@ private lemma nontrivial_clm_of_nontrivial (E : Type*) [NormedAddCommGroup E] [N
   obtain ⟨x, hx⟩ := exists_ne (0 : E)
   exact ⟨⟨ContinuousLinearMap.id ℂ E, 0, fun h ↦ hx (by simpa using DFunLike.congr_fun h x)⟩⟩
 
-/-- **Theorem 2.2(i) (`\label{thm:main-op}`, `ams-sec2.tex:46-48`)**: for any positive operator $T$
-on a nontrivial (possibly non-unital) $C^*$-algebra $\mathfrak{A}$, the spectral radius $r(T)$
-belongs to the spectrum $\sigma(T)$. -/
+/-- **Theorem 2.2(i) (`ams-sec2.tex:46-48`)**: for any positive operator $T$ on a nontrivial
+(possibly non-unital) $C^*$-algebra $\mathfrak{A}$, the spectral radius $r(T)$ belongs to the
+spectrum $\sigma(T)$. -/
 theorem theorem_2_2_spectralRadius_mem_spectrum
     {A : Type*} [NonUnitalCStarAlgebra A] [PartialOrder A] [StarOrderedRing A] [Nontrivial A]
     {T : A →L[ℂ] A} (hT : IsPositiveOperator T) :
@@ -509,10 +509,10 @@ theorem theorem_2_2_spectralRadius_mem_spectrum
           (fun k _ ↦ norm_nonneg _) (Finset.mem_range.mpr hMn)).trans (le_max_right _ _)
     exact ((hpt_le_abs n).trans habs_le).not_gt hn
 
-/-- **Theorem 2.2(ii) (`\label{thm:main-op}`, `ams-sec2.tex:50-54`)**: if $T$ is a positive
-operator on a nontrivial unital $C^*$-algebra $\mathfrak{A}$, then there exists a state
-$\phi_0 \in \mathfrak{A}^*$ (`IsPositiveFunctional φ₀`, `‖φ₀‖ = 1`,
-`StrongDual.toWeakDual φ₀ ∈ TauCeti.stateSpace A`) such that $T' \phi_0 = r(T) \phi_0$. -/
+/-- **Theorem 2.2(ii) (`ams-sec2.tex:50-54`)**: if $T$ is a positive operator on a nontrivial
+unital $C^*$-algebra $\mathfrak{A}$, then there exists a state $\phi_0 \in \mathfrak{A}^*$
+(`IsPositiveFunctional φ₀`, `‖φ₀‖ = 1`, `StrongDual.toWeakDual φ₀ ∈ TauCeti.stateSpace A`) such
+that $T' \phi_0 = r(T) \phi_0$. -/
 theorem theorem_2_2_exists_state_dualAdjoint_eq
     {A : Type*} [CStarAlgebra A] [PartialOrder A] [StarOrderedRing A] [Nontrivial A]
     {T : A →L[ℂ] A} (hT : IsPositiveOperator T) :
@@ -639,8 +639,8 @@ theorem theorem_2_2_exists_state_dualAdjoint_eq
   rw [map_sub, map_smul, sub_eq_zero] at hφ₀_y
   exact hφ₀_y.symm
 
-/-- **Theorem 2.2 (`\label{thm:main-op}`, `ams-sec2.tex:43-56`)**: combined statement for a
-positive operator $T$ on a nontrivial unital $C^*$-algebra $\mathfrak{A}$. -/
+/-- **Theorem 2.2 (`ams-sec2.tex:43-56`)**: combined statement for a positive operator $T$ on a
+nontrivial unital $C^*$-algebra $\mathfrak{A}$. -/
 theorem theorem_2_2
     {A : Type*} [CStarAlgebra A] [PartialOrder A] [StarOrderedRing A] [Nontrivial A]
     {T : A →L[ℂ] A} (hT : IsPositiveOperator T) :
@@ -673,8 +673,8 @@ end Theorem22
 
 section Corollary23
 
-/-- **Corollary 2.3 (`\label{cor:r-pole}`, `ams-sec2.tex:134-137`)**: if $T$ is a positive operator
-on a (possibly non-unital) $C^*$-algebra $\mathfrak{A}$ and $r(T)$ is a pole of the resolvent
+/-- **Corollary 2.3 (`ams-sec2.tex:134-137`)**: if $T$ is a positive operator on a (possibly
+non-unital) $C^*$-algebra $\mathfrak{A}$ and $r(T)$ is a pole of the resolvent
 $\mathcal{R}(\cdot, T)$ of order $k_r$, then any pole $\alpha$ in the peripheral spectrum
 $\{\alpha \in \sigma(T) \colon |\alpha| = r(T)\}$ of order $k_\alpha$ satisfies
 $k_\alpha \le k_r$. -/
@@ -740,7 +740,8 @@ theorem corollary_2_3_pole_order_le
     have hnorm_le (n : ℕ) :
         ‖(z n - α) ^ m • resolvent T (z n)‖ ≤
           16 * ‖((μ n : ℂ) - (r : ℂ)) ^ m • resolvent T (μ n : ℂ)‖ := by
-      refine cstarIsJordanOrderedSpace.opNorm_le_sixteen_mul_of_forall_nonneg _
+      refine cstarIsJordanOrderedSpace.opNorm_le_sixteen_mul_of_forall_nonneg
+        CStarAlgebra.exists_sum_four_nonneg _
         (norm_nonneg _) fun φ x hφ hφ_norm hx hx_norm ↦ ?_
       have hgt_z : r < ‖z n‖ := (hz_norm n).symm ▸ hμ_gt n
       have hineq := (lemma_2_1_resolvent_inequality_norm_le_re hT hgt_z hφ hx).2
@@ -796,7 +797,7 @@ def swapOp : (Fin 2 → ℂ) →L[ℂ] (Fin 2 → ℂ) :=
       exact norm_le_pi_norm x (1 - i)
 
 @[simp]
-theorem swapOp_apply (x : Fin 2 → ℂ) (i : Fin 2) : swapOp x i = x (1 - i) :=
+theorem swapOp_apply (x : Fin 2 → ℂ) (i : Fin 2) : swapOp x i = x (1 - i) := by
   rfl
 
 theorem isPositiveOperator_swapOp : IsPositiveOperator swapOp :=

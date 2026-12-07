@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Jonathan Ponniah, "The Capacity of the
-   Relay Channel", arXiv:2609.15709 (v1), https://arxiv.org/abs/2609.15709. Original paper
+   Relay Channel", arXiv:2609.15709 (v2), https://arxiv.org/abs/2609.15709. Original paper
    copyright (c) 2026 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -42,7 +42,7 @@ counterexamples.
 
 Formalizes the type-induced entropy and sharp conditional typicality volume bounds of Section 2
 (`\label{def:sharplyconditionaltypicalsequences}` through
-`\label{corollary:volumeofsharplytypicalsets}`) of `arXiv:2609.15709v1`
+`\label{corollary:volumeofsharplytypicalsets}`) of `arXiv:2609.15709v2`
 (`typicalsequences.tex`).
 -/
 

@@ -3,11 +3,12 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Christian Rosenke, Mark Scheibner,
    "Fanciful Figurines flip Free Flood-It -- Polynomial-Time Miniature Painting on Co-gem-free
-   Graphs", arXiv:2602.00690, https://arxiv.org/abs/2602.00690. Original paper copyright (c)
-   2026 the author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/),
-   provided without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
-   Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
-   endorsement by the original authors is implied. See README.md.
+   Graphs", arXiv:2602.00690 (v1), https://arxiv.org/abs/2602.00690. Original paper copyright
+   (c) 2026 the author(s), licensed under CC BY 4.0
+   (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
+   https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
+   statements and proofs translated and formalized in Lean 4; no endorsement by the original
+   authors is implied. See README.md.
 -/
 
 public import Papers.arxiv_2602_00690.HardnessCommon
@@ -25,10 +26,10 @@ import Papers.arxiv_2602_00690.Equivalence
 import Papers.arxiv_2602_00690.HardnessSCS
 
 /-!
-# `NP`-Completeness of Miniature Painting on 3-Color Trees (`arXiv:2602.00690`)
+# `NP`-Completeness of Miniature Painting on 3-Color Trees (`arXiv:2602.00690v1`)
 
 This module proves the 3-color tree case of Corollary 7 (`cor:painting_hardness`) of Rosenke and
-Scheibner (`arXiv:2602.00690`): **Miniature Painting** restricted to trees with at most `3`
+Scheibner (`arXiv:2602.00690v1`): **Miniature Painting** restricted to trees with at most `3`
 template colors is `NP`-complete.
 
 The `NP`-hardness reduction is a spider-graph construction from 3-symbol no-repeat Shortest Common

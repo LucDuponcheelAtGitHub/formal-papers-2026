@@ -80,7 +80,7 @@ Anchored to Section 4 (`sections/s4_iteration.tex`):
   `qpObjGI_affinePath_sub_pos`.
 -/
 
-@[expose] public section
+public section
 
 open Matrix Set
 open scoped BigOperators ENNReal
@@ -135,16 +135,16 @@ lemma isDualActiveState_def (mEq : ℕ) (G : Matrix (Fin n) (Fin n) ℝ) (a : Fi
     (x : Fin n → ℝ) (u : Fin k → ℝ) :
     IsDualActiveState mEq G a C b act x u =
       (IsSubproblemSol G a (C.submatrix id act) (b ∘ act) x u ∧
-        ∀ p : Fin k, mEq ≤ (act p : ℕ) → 0 ≤ u p) := rfl
+        ∀ p : Fin k, mEq ≤ (act p : ℕ) → 0 ≤ u p) := by rfl
 
 section StateAPI
 variable {mEq : ℕ} {G : Matrix (Fin n) (Fin n) ℝ} {a : Fin n → ℝ} {C : Matrix (Fin n) (Fin m) ℝ}
   {b : Fin m → ℝ} {act : Fin k → Fin m} {x : Fin n → ℝ} {u : Fin k → ℝ}
 
-@[simp, grind =] lemma isDualActiveState_iff :
+@[grind =] lemma isDualActiveState_iff :
     IsDualActiveState mEq G a C b act x u ↔
       IsSubproblemSol G a (C.submatrix id act) (b ∘ act) x u ∧
-        ∀ p : Fin k, mEq ≤ (act p : ℕ) → 0 ≤ u p := Iff.rfl
+        ∀ p : Fin k, mEq ≤ (act p : ℕ) → 0 ≤ u p := by exact Iff.rfl
 /-- Working-set subproblem solution projection from `IsDualActiveState`. -/
 theorem IsDualActiveState.subproblemSol (h : IsDualActiveState mEq G a C b act x u) :
     IsSubproblemSol G a (C.submatrix id act) (b ∘ act) x u := h.1
@@ -165,7 +165,7 @@ theorem IsDualActiveState.isCompSlackGI (h : IsDualActiveState mEq G a C b act x
   isCompSlackGI_of_isSubproblemSol h.subproblemSol
 /-- Dual feasibility `IsDualFeasibleGI` for any `IsDualActiveState`. -/
 theorem IsDualActiveState.isDualFeasibleGI (h : IsDualActiveState mEq G a C b act x u) :
-    IsDualFeasibleGI mEq (extendMultipliers act u) := fun i hi ↦ by
+    IsDualFeasibleGI mEq (extendMultipliers act u) := (isDualFeasibleGI_iff).mpr fun i hi ↦ by
   rw [extendMultipliers_def]
   refine Finset.sum_nonneg fun p _ ↦ ?_
   split_ifs with hp
@@ -179,7 +179,7 @@ theorem IsDualActiveState.dualObjGI_eq_qpObjGI (hG : G.PosDef)
 /-- Any primal-feasible `IsDualActiveState` forms a full KKT pair (`IsKKTGI`). -/
 theorem IsDualActiveState.isKKTGI_of_isFeasibleGI (h : IsDualActiveState mEq G a C b act x u)
     (hfeas : IsFeasibleGI mEq C b x) : IsKKTGI G a mEq C b x (extendMultipliers act u) :=
-  ⟨hfeas, h.isStationaryGI, h.isDualFeasibleGI, h.isCompSlackGI⟩
+  (isKKTGI_iff).mpr ⟨hfeas, h.isStationaryGI, h.isDualFeasibleGI, h.isCompSlackGI⟩
 /-- Any primal-feasible `IsDualActiveState` is optimal (`IsOptimalGI`) when `G.PosDef`. -/
 theorem IsDualActiveState.isOptimalGI_of_isFeasibleGI (hG : G.PosDef)
     (h : IsDualActiveState mEq G a C b act x u) (hfeas : IsFeasibleGI mEq C b x) :
@@ -193,7 +193,8 @@ theorem isDualActiveState_coldStart {G : Matrix (Fin n) (Fin n) ℝ} (hG : G.Pos
     (mEq : ℕ) (a : Fin n → ℝ) (C : Matrix (Fin n) (Fin m) ℝ) (b : Fin m → ℝ)
     (act : Fin 0 → Fin m) (u₀ : Fin 0 → ℝ) :
     IsDualActiveState mEq G a C b act (unconstrainedMinGI G a) u₀ := by
-  refine ⟨⟨Subsingleton.elim _ _, ?_⟩, fun p ↦ Fin.elim0 p⟩
+  refine (isDualActiveState_iff).mpr
+    ⟨(isSubproblemSol_iff).mpr ⟨Subsingleton.elim _ _, ?_⟩, fun p ↦ Fin.elim0 p⟩
   rw [mulVec_unconstrainedMinGI hG a, sub_self]; ext r; simp [mulVec, dotProduct]
 end DualActiveState
 
@@ -206,7 +207,7 @@ variable {n m k : ℕ}
 def constraintSlack (C : Matrix (Fin n) (Fin m) ℝ) (b : Fin m → ℝ) (x : Fin n → ℝ)
     (i : Fin m) : ℝ := (Cᵀ *ᵥ x) i - b i
 lemma constraintSlack_def (C : Matrix (Fin n) (Fin m) ℝ) (b : Fin m → ℝ) (x : Fin n → ℝ)
-    (i : Fin m) : constraintSlack C b x i = (Cᵀ *ᵥ x) i - b i := rfl
+    (i : Fin m) : constraintSlack C b x i = (Cᵀ *ᵥ x) i - b i := by rfl
 @[simp, grind =] lemma constraintSlack_zero_x (C : Matrix (Fin n) (Fin m) ℝ) (b : Fin m → ℝ)
     (i : Fin m) : constraintSlack C b 0 i = -b i := by simp [constraintSlack_def]
 /-- Violation score $v_i = |s_i|$ (`i < mEq`) and $v_i = -s_i$ (`mEq ≤ i`), as in `eq:select`. -/
@@ -215,7 +216,7 @@ def constraintViolation (mEq : ℕ) (C : Matrix (Fin n) (Fin m) ℝ) (b : Fin m 
   if (i : ℕ) < mEq then |constraintSlack C b x i| else -constraintSlack C b x i
 lemma constraintViolation_def (mEq : ℕ) (C : Matrix (Fin n) (Fin m) ℝ) (b : Fin m → ℝ)
     (x : Fin n → ℝ) (i : Fin m) : constraintViolation mEq C b x i =
-      (if (i : ℕ) < mEq then |constraintSlack C b x i| else -constraintSlack C b x i) := rfl
+      (if (i : ℕ) < mEq then |constraintSlack C b x i| else -constraintSlack C b x i) := by rfl
 lemma constraintViolation_of_lt {mEq : ℕ} (C : Matrix (Fin n) (Fin m) ℝ) (b : Fin m → ℝ)
     (x : Fin n → ℝ) {i : Fin m} (hi : (i : ℕ) < mEq) :
     constraintViolation mEq C b x i = |constraintSlack C b x i| := by
@@ -228,7 +229,7 @@ lemma constraintViolation_of_ge {mEq : ℕ} (C : Matrix (Fin n) (Fin m) ℝ) (b 
 noncomputable def colNorm2 (C : Matrix (Fin n) (Fin m) ℝ) (i : Fin m) : ℝ :=
   ‖WithLp.toLp 2 (fun r : Fin n ↦ C r i)‖
 lemma colNorm2_def (C : Matrix (Fin n) (Fin m) ℝ) (i : Fin m) :
-    colNorm2 C i = ‖WithLp.toLp 2 (fun r : Fin n ↦ C r i)‖ := rfl
+    colNorm2 C i = ‖WithLp.toLp 2 (fun r : Fin n ↦ C r i)‖ := by rfl
 @[simp, grind =] lemma colNorm2_zero (i : Fin m) :
     colNorm2 (0 : Matrix (Fin n) (Fin m) ℝ) i = 0 := by
   rw [colNorm2_def, show (fun r : Fin n ↦ (0 : Matrix (Fin n) (Fin m) ℝ) r i) = 0 from rfl]; simp
@@ -246,7 +247,7 @@ noncomputable def scaledViolation (mEq : ℕ) (C : Matrix (Fin n) (Fin m) ℝ) (
   constraintViolation mEq C b x i / colNorm2 C i
 lemma scaledViolation_def (mEq : ℕ) (C : Matrix (Fin n) (Fin m) ℝ) (b : Fin m → ℝ)
     (x : Fin n → ℝ) (i : Fin m) :
-    scaledViolation mEq C b x i = constraintViolation mEq C b x i / colNorm2 C i := rfl
+    scaledViolation mEq C b x i = constraintViolation mEq C b x i / colNorm2 C i := by rfl
 
 /-- Primal feasibility holds iff every constraint has nonpositive violation (`eq:select`). -/
 theorem isFeasibleGI_iff_forall_constraintViolation_le_zero (mEq : ℕ)
@@ -305,26 +306,26 @@ theorem notMem_range_act_of_constraintViolation_pos {G : Matrix (Fin n) (Fin n) 
 def scaleConstraintsC (γ : Fin m → ℝ) (C : Matrix (Fin n) (Fin m) ℝ) : Matrix (Fin n) (Fin m) ℝ :=
   Matrix.of fun r i ↦ γ i * C r i
 lemma scaleConstraintsC_def (γ : Fin m → ℝ) (C : Matrix (Fin n) (Fin m) ℝ) :
-    scaleConstraintsC γ C = Matrix.of fun r i ↦ γ i * C r i := rfl
+    scaleConstraintsC γ C = Matrix.of fun r i ↦ γ i * C r i := by rfl
 @[simp, grind =] lemma scaleConstraintsC_apply (γ : Fin m → ℝ) (C : Matrix (Fin n) (Fin m) ℝ)
-    (r : Fin n) (i : Fin m) : scaleConstraintsC γ C r i = γ i * C r i := rfl
+    (r : Fin n) (i : Fin m) : scaleConstraintsC γ C r i = γ i * C r i := by rfl
 /-- Entrywise rescaled right-hand side `(b_γ)_i = γ_i b_i`. -/
 def scaleConstraintsB (γ : Fin m → ℝ) (b : Fin m → ℝ) : Fin m → ℝ := fun i ↦ γ i * b i
 lemma scaleConstraintsB_def (γ : Fin m → ℝ) (b : Fin m → ℝ) :
-    scaleConstraintsB γ b = fun i ↦ γ i * b i := rfl
+    scaleConstraintsB γ b = fun i ↦ γ i * b i := by rfl
 @[simp, grind =] lemma scaleConstraintsB_apply (γ : Fin m → ℝ) (b : Fin m → ℝ) (i : Fin m) :
-    scaleConstraintsB γ b i = γ i * b i := rfl
+    scaleConstraintsB γ b i = γ i * b i := by rfl
 /-- Single-constraint normal scaling: multiplies column `i₀` of `C` by `γ` (`prop:scale`). -/
 noncomputable def scaleSingleConstraintC (i₀ : Fin m) (γ : ℝ)
     (C : Matrix (Fin n) (Fin m) ℝ) : Matrix (Fin n) (Fin m) ℝ :=
   scaleConstraintsC (Function.update (fun _ ↦ 1) i₀ γ) C
 lemma scaleSingleConstraintC_def (i₀ : Fin m) (γ : ℝ) (C : Matrix (Fin n) (Fin m) ℝ) :
-    scaleSingleConstraintC i₀ γ C = scaleConstraintsC (Function.update (fun _ ↦ 1) i₀ γ) C := rfl
+    scaleSingleConstraintC i₀ γ C = scaleConstraintsC (Function.update (fun _ ↦ 1) i₀ γ) C := by rfl
 /-- Single-constraint RHS scaling: multiplies `b i₀` by `γ` (`prop:scale`). -/
 noncomputable def scaleSingleConstraintB (i₀ : Fin m) (γ : ℝ) (b : Fin m → ℝ) : Fin m → ℝ :=
   scaleConstraintsB (Function.update (fun _ ↦ 1) i₀ γ) b
 lemma scaleSingleConstraintB_def (i₀ : Fin m) (γ : ℝ) (b : Fin m → ℝ) :
-    scaleSingleConstraintB i₀ γ b = scaleConstraintsB (Function.update (fun _ ↦ 1) i₀ γ) b := rfl
+    scaleSingleConstraintB i₀ γ b = scaleConstraintsB (Function.update (fun _ ↦ 1) i₀ γ) b := by rfl
 
 section ScaleInvarianceAPI
 variable {G : Matrix (Fin n) (Fin n) ℝ} {a : Fin n → ℝ} {mEq : ℕ} {C : Matrix (Fin n) (Fin m) ℝ}
@@ -378,7 +379,8 @@ theorem isFeasibleGI_scaleConstraints_iff (hγ : ∀ i, 0 < γ i) :
 theorem feasibleSetGI_scaleConstraints (hγ : ∀ i, 0 < γ i) :
     feasibleSetGI mEq (scaleConstraintsC γ C) (scaleConstraintsB γ b) =
       feasibleSetGI mEq C b := by
-  ext y; exact isFeasibleGI_scaleConstraints_iff hγ
+  ext y; rw [mem_feasibleSetGI_iff, mem_feasibleSetGI_iff]
+  exact isFeasibleGI_scaleConstraints_iff hγ
 /-- **Proposition `prop:scale` (minimizer invariance)**: positive constraint scaling preserves
 `IsOptimalGI`. -/
 theorem isOptimalGI_scaleConstraints_iff (hγ : ∀ i, 0 < γ i) :
@@ -527,7 +529,7 @@ theorem giVecZ_eq_zero_iff_mem_range (h : IsGIInvariant hkn G A J R) (hR : IsUni
 def giProjPi (hkn : k ≤ n) (J G : Matrix (Fin n) (Fin n) ℝ) : Matrix (Fin n) (Fin n) ℝ :=
   splitJ2 hkn J * (splitJ2 hkn J)ᵀ * G
 lemma giProjPi_def (hkn : k ≤ n) (J G : Matrix (Fin n) (Fin n) ℝ) :
-    giProjPi hkn J G = splitJ2 hkn J * (splitJ2 hkn J)ᵀ * G := rfl
+    giProjPi hkn J G = splitJ2 hkn J * (splitJ2 hkn J)ᵀ * G := by rfl
 
 /-- Idempotence $\Pi^2 = \Pi$ of `giProjPi` under `IsGIInvariant`. -/
 theorem giProjPi_mul_self (h : IsGIInvariant hkn G A J R) :
@@ -566,7 +568,8 @@ theorem range_giProjPi_eq_ker_transpose (h : IsGIInvariant hkn G A J R) (hR : Is
 /-- `z` equals `giProjPi` applied to `G⁻¹ *ᵥ nStar`. -/
 theorem giVecZ_eq_giProjPi_mulVec (h : IsGIInvariant hkn G A J R) (nStar : Fin n → ℝ) :
     giVecZ hkn J nStar = giProjPi hkn J G *ᵥ (G⁻¹ *ᵥ nStar) := by
-  calc giVecZ hkn J nStar = splitJ2 hkn J *ᵥ ((splitJ2 hkn J)ᵀ *ᵥ nStar) := rfl
+  calc giVecZ hkn J nStar = splitJ2 hkn J *ᵥ ((splitJ2 hkn J)ᵀ *ᵥ nStar) := by
+        rw [giVecZ_def, giVecD2_def]
     _ = splitJ2 hkn J *ᵥ ((splitJ2 hkn J)ᵀ *ᵥ (G *ᵥ (G⁻¹ *ᵥ nStar))) := by
         rw [mulVec_inv_cancel_local h.posDef]
     _ = giProjPi hkn J G *ᵥ (G⁻¹ *ᵥ nStar) := by
@@ -590,7 +593,7 @@ private lemma leastSquares_JT_decomp (h : IsGIInvariant hkn G A J R) (hR : IsUni
     have hnot : ¬ (k + j.1 < k) := by omega
     simp [mulVec, dotProduct, hi ⟨k + j.1, by omega⟩, hnot]
   have hd1 : ∀ l : Fin k, (Jᵀ *ᵥ nStar) (Fin.castLE hkn l) = giVecD1 hkn J nStar l :=
-    fun l ↦ (giVecD1_eq_giVecD_castLE hkn J nStar l).symm
+    fun l ↦ by rw [← giVecD_def, giVecD1_eq_giVecD_castLE]
   have heval : ∀ w : Fin k → ℝ,
       ((Jᵀ * A) *ᵥ w - Jᵀ *ᵥ nStar) ⬝ᵥ ((Jᵀ * A) *ᵥ w - Jᵀ *ᵥ nStar) =
         (R *ᵥ w - giVecD1 hkn J nStar) ⬝ᵥ (R *ᵥ w - giVecD1 hkn J nStar) +
@@ -658,23 +661,23 @@ variable {n m k : ℕ}
 
 /-- Primal affine path $x(t) = x + t z$ (`eq:path`). -/
 def affinePathX (x z : Fin n → ℝ) (t : ℝ) : Fin n → ℝ := x + t • z
-lemma affinePathX_def (x z : Fin n → ℝ) (t : ℝ) : affinePathX x z t = x + t • z := rfl
+lemma affinePathX_def (x z : Fin n → ℝ) (t : ℝ) : affinePathX x z t = x + t • z := by rfl
 @[simp, grind =] lemma affinePathX_zero (x z : Fin n → ℝ) : affinePathX x z 0 = x := by
   simp [affinePathX_def]
 @[simp, grind =] lemma affinePathX_zero_dir (x : Fin n → ℝ) (t : ℝ) : affinePathX x 0 t = x := by
   simp [affinePathX_def]
 /-- Working-set multiplier affine path $u(t) = u - t r$ (`eq:path`). -/
 def affinePathU (u r : Fin k → ℝ) (t : ℝ) : Fin k → ℝ := u - t • r
-lemma affinePathU_def (u r : Fin k → ℝ) (t : ℝ) : affinePathU u r t = u - t • r := rfl
+lemma affinePathU_def (u r : Fin k → ℝ) (t : ℝ) : affinePathU u r t = u - t • r := by rfl
 @[simp, grind =] lemma affinePathU_zero (u r : Fin k → ℝ) : affinePathU u r 0 = u := by
   simp [affinePathU_def]
 @[simp, grind =] lemma affinePathU_zero_dir (u : Fin k → ℝ) (t : ℝ) : affinePathU u 0 t = u := by
   simp [affinePathU_def]
 lemma affinePathU_apply (u r : Fin k → ℝ) (t : ℝ) (p : Fin k) :
-    affinePathU u r t p = u p - t * r p := rfl
+    affinePathU u r t p = u p - t * r p := by rfl
 /-- Entering-constraint multiplier affine path $u_*(t) = u_* + t$ (`eq:path`). -/
 def affinePathUStar (uStar t : ℝ) : ℝ := uStar + t
-lemma affinePathUStar_def (uStar t : ℝ) : affinePathUStar uStar t = uStar + t := rfl
+lemma affinePathUStar_def (uStar t : ℝ) : affinePathUStar uStar t = uStar + t := by rfl
 @[simp, grind =] lemma affinePathUStar_zero (uStar : ℝ) : affinePathUStar uStar 0 = uStar := by
   simp [affinePathUStar_def]
 @[simp, grind =] lemma affinePathUStar_zero_left (t : ℝ) : affinePathUStar 0 t = t := by
@@ -714,7 +717,7 @@ noncomputable def dualStepBound (mEq : ℕ) (act : Fin k → Fin m) (u r : Fin k
   (dualBlockingIndices mEq act r).inf fun p ↦ ENNReal.ofReal (u p / r p)
 lemma dualStepBound_def (mEq : ℕ) (act : Fin k → Fin m) (u r : Fin k → ℝ) :
     dualStepBound mEq act u r =
-      (dualBlockingIndices mEq act r).inf fun p ↦ ENNReal.ofReal (u p / r p) := rfl
+      (dualBlockingIndices mEq act r).inf fun p ↦ ENNReal.ofReal (u p / r p) := by rfl
 @[simp, grind =] lemma dualStepBound_empty_act (mEq : ℕ) (act : Fin 0 → Fin m) (u r : Fin 0 → ℝ) :
     dualStepBound mEq act u r = ⊤ := by simp [dualStepBound_def]
 
@@ -800,7 +803,7 @@ private lemma fullStep_snoc_subproblemSol {G : Matrix (Fin n) (Fin n) ℝ} {a : 
       (affinePathX x z t) (Fin.snoc (affinePathU u r t) (affinePathUStar uStar t)) := by
   have hwork := affinePath_workingSet_eq hx hz t
   have hpath := affinePath_stationarity hstat hGz t
-  refine ⟨?_, ?_⟩
+  rw [isSubproblemSol_iff]; refine ⟨?_, ?_⟩
   · ext p; refine Fin.lastCases ?_ (fun q ↦ ?_) p
     · simpa [mulVec, dotProduct, submatrix_apply, Fin.snoc_last] using hit
     · simpa [mulVec, dotProduct, submatrix_apply, Fin.snoc_castSucc] using congrFun hwork q
@@ -834,7 +837,7 @@ theorem affinePath_partialStep_drop {mEq : ℕ} {G : Matrix (Fin n) (Fin n) ℝ}
 noncomputable def primalStepSigned (sStar : ℝ) (nStar z : Fin n → ℝ) : ℝ :=
   -sStar / (nStar ⬝ᵥ z)
 lemma primalStepSigned_def (sStar : ℝ) (nStar z : Fin n → ℝ) :
-    primalStepSigned sStar nStar z = -sStar / (nStar ⬝ᵥ z) := rfl
+    primalStepSigned sStar nStar z = -sStar / (nStar ⬝ᵥ z) := by rfl
 /-- Primal step magnitude bound $|t_2| \in \mathbb{R}_{\ge 0}^\infty$ (`eq:t2`), equal to `⊤`
 when `z = 0`. -/
 noncomputable def primalStepBound (sStar : ℝ) (nStar z : Fin n → ℝ) : ℝ≥0∞ := by
@@ -1031,7 +1034,8 @@ theorem errata_algGI_reverse_min_counterexample :
     norm_num at h0 h1
     ext i; fin_cases i <;> dsimp <;> linarith
   have hfeas : (feasibleSetGI 1 C b).Nonempty := by
-    refine ⟨![-2, 1], fun i hi ↦ ?_, fun i hi ↦ ?_⟩
+    refine ⟨![-2, 1], (mem_feasibleSetGI_iff).mpr ((isFeasibleGI_iff).mpr ⟨fun i hi ↦ ?_,
+      fun i hi ↦ ?_⟩)⟩
     · have hi0 : i = 0 := Fin.ext (by omega)
       subst hi0; norm_num [C, b, mulVec, dotProduct, Fin.sum_univ_two]
     · have hi1 : i = 1 := Fin.ext (by omega)
@@ -1046,6 +1050,7 @@ theorem errata_algGI_reverse_min_counterexample :
     · ext i j; fin_cases i; fin_cases j
       simp [J, C, act, splitJ2_def, Matrix.mul_apply, Fin.sum_univ_two]
   have hstate : IsDualActiveState 1 G a C b act x u := by
+    rw [isDualActiveState_iff, isSubproblemSol_iff]
     refine ⟨⟨?_, ?_⟩, fun p _ ↦ by fin_cases p; simp [u]⟩
     · ext i; fin_cases i; simp [C, act, x, b, mulVec, dotProduct, Fin.sum_univ_two]
     · ext i; fin_cases i <;> simp [G, x, a, C, act, u, mulVec, dotProduct]

@@ -1,7 +1,7 @@
 module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Wenqian Zhang, "Some lemmas on spectral
-   radius of graphs: including an application", arXiv:2601.00621 (v1),
+   radius of graphs: including an application", arXiv:2601.00621 (v3),
    https://arxiv.org/abs/2601.00621. Original paper copyright (c) 2026 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -22,7 +22,7 @@ import Mathlib.Topology.Algebra.InfiniteSum.Order
 
 This module formalizes the preliminary spectral graph lemmas and the complete multipartite
 walk-generating series identity in Wenqian Zhang's *Some lemmas on spectral radius of graphs:
-including an application* (`arXiv:2601.00621v1`) under standard Lean axioms:
+including an application* (`arXiv:2601.00621v3`) under standard Lean axioms:
 - Subgraph, copy (`SimpleGraph.Copy`), embedding (`↪g`), and disjoint-union monotonicity of
   `graphSpectralRadius`, plus `< 2` spectral bounds for path unions.
 - Convergence (`Summable`) and strict monotonicity of infinite walk series for $x > \rho(G)$.
@@ -58,7 +58,7 @@ including an application* (`arXiv:2601.00621v1`) under standard Lean axioms:
 
 ## Source correspondence
 Corresponds to `Lemmas_on_spectral_radius.tex`
-(`arXiv:2601.00621v1`):
+(`arXiv:2601.00621v3`):
 - Lines 158–160 (`\label{multi-set}`): `multipartiteEmbed_eq_completeMultipartiteGraph_sup`,
   `sum_multipartiteTerm_multipartiteEmbed`, `sum_multipartiteTerm_multipartiteEmbed_subset`.
 - Lines 166–168 (`\label{subgraph}`): `graphSpectralRadius_mono`,

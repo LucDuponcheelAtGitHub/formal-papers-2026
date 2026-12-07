@@ -46,21 +46,24 @@ inside `namespace Papers.arxiv_2607_20677`.
 - **Proposition 3.11 & boundary witness**: `prop311_dist_rpow_le_steepness`,
   `prop311_dist_rpow_le_steepness_of_mem_geodesicInterior`, `prop311_isPolyakLojasiewiczOn`,
   `prop311_closedBall_boundary_witness`.
+- **Eq. (6) geodesic interior counterexample**: `geodesicInterior_literal_counterexample`.
 
 ## Source correspondence
 
 In `LukPinYan_arxiv.tex` (`arXiv:2607.20677v1`):
-- `\label{pr: zero dervt}`, `\label{eq: zero dervt}` (lines 640–651):
+- Eq. (6) (lines 181–183): `geodesicInterior_literal_counterexample` refutes
+  Proposition 3.7 under literal Eq. (6) without `η(1) ∈ V` (matching `Metric.geodesicInterior`).
+- Proposition 3.7, Eq. (27) (lines 640–651):
   `prop37_dirDeriv_eq_zero_of_mem_argminOn`, `prop37_dirDeriv_eq_zero_of_mem_argmin`,
   `prop37_mem_argminOn_of_dirDeriv_eq_zero`, `prop37_mem_argmin_of_dirDeriv_eq_zero_nhds`,
   `prop37_mem_argmin_of_dirDeriv_eq_zero_argmin_subset`,
   `prop37_mem_argmin_of_dirDeriv_eq_zero_interior`.
-- `\label{lm: BD dir-dervt bound}`, `\label{eq: BD dir-dervt bound}` (lines 684–689):
+- Lemma 3.10, Eq. (30) (lines 684–689):
   `lemma310_abs_dirDeriv_le_steepness_mul_dist`,
   `lemma310_abs_dirDeriv_le_steepnessReal_mul_dist`,
   `lemma310_abs_dirDeriv_le_steepness_mul_dist_nhds`; boundary counterexample when
   `x ∈ U \ geodesicInterior U` and `U ∉ 𝓝 x`: `lemma310_boundary_counterexample`.
-- `\label{pr: suff cond for PL}`, `\label{eq: str-cvx implies PL 2}` (lines 691–723):
+- Proposition 3.11, Eq. (31) (lines 691–723):
   `prop311_dist_rpow_le_steepness`,
   `prop311_dist_rpow_le_steepness_of_mem_geodesicInterior`, `prop311_isPolyakLojasiewiczOn`,
   `prop311_closedBall_boundary_witness`.
@@ -173,9 +176,9 @@ theorem IsGeodesicallyC1On.dirDeriv_eq_zero_of_mem_argminOn {U : Set G} {f : G �
   rw [hlmin.deriv_eq_zero, hxt] at hform
   exact (div_eq_zero_iff.1 hform.symm).resolve_right (sub_pos.2 ht₀.2).ne'
 
-/-- Constrained forward direction of **Proposition 3.7** (`\label{pr: zero dervt}`,
-`\eqref{eq: zero dervt}`): under `HasLocalUniformLipschitzGradOn U L f` on geodesically convex
-`U`, any `xBar ∈ argminOn U (ofRealFn f)` in `geodesicInterior U` has zero `dirDeriv`. -/
+/-- Constrained forward direction of **Proposition 3.7** (Eq. (27)): under
+`HasLocalUniformLipschitzGradOn U L f` on geodesically convex `U`, any
+`xBar ∈ argminOn U (ofRealFn f)` in `geodesicInterior U` has zero `dirDeriv`. -/
 theorem prop37_dirDeriv_eq_zero_of_mem_argminOn {U : Set G} {L : ℝ} {f : G → ℝ}
     (hU : IsGeodesicallyConvex U) (hf : HasLocalUniformLipschitzGradOn U L f) {xBar : G}
     (hxBar : xBar ∈ argminOn U (ofRealFn f)) (hxBar_gi : xBar ∈ geodesicInterior U)
@@ -521,7 +524,7 @@ private lemma abs_dirDeriv_eq_abs_normDirDeriv_mul_dist (f : G → ℝ) {x y : G
     CenteredGeodesic.endpoint_ofEndpoint, abs_div, abs_of_nonneg dist_nonneg,
     div_mul_cancel₀ _ (dist_ne_zero.2 hxy)]
 
-/-- **Lemma 3.10** (`\label{lm: BD dir-dervt bound}`, `\eqref{eq: BD dir-dervt bound}`): under
+/-- **Lemma 3.10** (Eq. (30)): under
 `HasLocalUniformLipschitzGradOn U L f`, for every `x ∈ geodesicInterior U` and `y ∈ U` with
 `x ≠ y`, `|df(x)[γ_{[x,y]}]| ≤ |D|f(x) d(x, y)` in `ℝ≥0∞`. -/
 theorem lemma310_abs_dirDeriv_le_steepness_mul_dist {U : Set G} {L : ℝ} {f : G → ℝ}
@@ -574,8 +577,7 @@ private lemma ofReal_le_ereal_abs_of_le_neg_coe {r : ℝ} {S : EReal}
     exact ENNReal.ofReal_le_ofReal ((le_neg.1 (EReal.coe_le_coe_iff.1 hle)).trans (neg_le_abs s))
   | top => exact absurd hle (not_le_of_gt (EReal.coe_lt_top (-r)))
 
-/-- Interior version of **Lemma 3.10** (`\label{lm: BD dir-dervt bound}`,
-`\eqref{eq: BD dir-dervt bound}`) on a $p$-uniformly convex metric space: under
+/-- Interior version of **Lemma 3.10** (Eq. (30)) on a $p$-uniformly convex metric space: under
 `HasLocalUniformLipschitzGradOn U L f`, if `U ∈ 𝓝 x`, `y ∈ U`, and `x ≠ y`, then
 `|df(x)[γ_{[x,y]}]| ≤ |D|f(x) d(x, y)` in `ℝ≥0∞`. -/
 theorem lemma310_abs_dirDeriv_le_steepness_mul_dist_nhds {U : Set G} {L : ℝ} {f : G → ℝ}
@@ -596,7 +598,7 @@ theorem lemma310_abs_dirDeriv_le_steepness_mul_dist_nhds {U : Set G} {L : ℝ} {
   rw [abs_dirDeriv_eq_abs_normDirDeriv_mul_dist f hxy, ENNReal.ofReal_mul (abs_nonneg _)]
   exact mul_le_mul_of_nonneg_right hnorm_le bot_le
 
-/-- Steepness growth bound `\eqref{eq: str-cvx implies PL 2}` on all of `U` when `U ∈ 𝓝 xStar`:
+/-- Steepness growth bound (Proposition 3.11, Eq. (31)) on all of `U` when `U ∈ 𝓝 xStar`:
 `(μ / 2) d(x, xStar)^(p - 1) ≤ |D|f(x)` for every `x ∈ U` (including boundary points
 `x ∈ U \ geodesicInterior U`). -/
 theorem prop311_dist_rpow_le_steepness {U : Set G} {μ L : ℝ} {f : G → ℝ} {xStar : G}
@@ -674,7 +676,7 @@ theorem prop311_dist_rpow_le_steepness {U : Set G} {μ L : ℝ} {f : G → ℝ} 
   rw [steepness_def]
   exact le_biSup (fun η ↦ (normDirSuperderiv (ofRealFn f) x η).abs) hγ_ne
 
-/-- Steepness growth bound `\eqref{eq: str-cvx implies PL 2}` for `x ∈ geodesicInterior U`
+/-- Steepness growth bound (Proposition 3.11, Eq. (31)) for `x ∈ geodesicInterior U`
 without requiring `U ∈ 𝓝 xStar`. -/
 theorem prop311_dist_rpow_le_steepness_of_mem_geodesicInterior {U : Set G} {μ L : ℝ} {f : G → ℝ}
     {xStar : G} (hxStar : xStar ∈ argminOn U (ofRealFn f)) (_hμ : 0 < μ)
@@ -1224,5 +1226,110 @@ theorem lemma310_boundary_counterexample :
   exact not_le_of_gt zero_lt_one
 
 end Lemma310BoundaryCounterexample
+
+section LiteralGeodesicInteriorCounterexample
+
+private lemma real_id_hasRadialDirDerivAt (u v : ℝ) :
+    HasRadialDirDerivAt (ofRealFn (id : ℝ → ℝ)) u (CenteredGeodesic.ofEndpoint u v) ∧
+      dirDeriv (ofRealFn (id : ℝ → ℝ)) u (CenteredGeodesic.ofEndpoint u v) = v - u := by
+  have hderiv : HasDerivWithinAt
+      (fun t : ℝ ↦ (id : ℝ → ℝ) (CenteredGeodesic.ofEndpoint u v t)) (v - u) (Ioi 0) 0 := by
+    have hg : HasDerivAt (fun t : ℝ ↦ (1 - t) * u + t * v) (v - u) 0 := by
+      simpa using ((((hasDerivAt_const 0 (1 : ℝ)).fun_sub (hasDerivAt_id' 0)).mul_const u).fun_add
+        ((hasDerivAt_id' 0).mul_const v)).congr_deriv (by ring)
+    refine hg.hasDerivWithinAt.congr_of_eventuallyEq ?_ ?_
+    · filter_upwards [Ioo_mem_nhdsGT zero_lt_one] with t ht
+      rw [CenteredGeodesic.ofEndpoint_apply, uniqueGeodesic_eq_lineMap u v ⟨ht.1.le, ht.2.le⟩]
+      simp [smul_eq_mul]
+    · rw [(CenteredGeodesic.ofEndpoint u v).apply_zero]; simp
+  exact hasRadialDirDerivAt_of_hasDerivWithinAt_Ioi hderiv
+
+private lemma real_id_normDirDeriv_trunc (x y : ℝ) (hxy : x ≠ y) {t : ℝ}
+    (ht : t ∈ Ico (0 : ℝ) 1) :
+    normDirDeriv (ofRealFn (id : ℝ → ℝ)) (uniqueGeodesic x y t)
+        (CenteredGeodesic.ofEndpoint (uniqueGeodesic x y t) y) =
+      (y - x) / |x - y| := by
+  have ht_pos : 0 < 1 - t := sub_pos.2 ht.2
+  have hxy_abs : 0 < |x - y| := abs_pos.2 (sub_ne_zero.2 hxy)
+  have hu : uniqueGeodesic x y t = (1 - t) * x + t * y := by
+    simpa [smul_eq_mul] using uniqueGeodesic_eq_lineMap x y ⟨ht.1, ht.2.le⟩
+  rw [normDirDeriv_def, CenteredGeodesic.apply_zero, CenteredGeodesic.apply_one,
+    CenteredGeodesic.endpoint_ofEndpoint, (real_id_hasRadialDirDerivAt _ y).2, Real.dist_eq, hu]
+  have hsub : y - ((1 - t) * x + t * y) = (1 - t) * (y - x) := by ring
+  have habs : |(1 - t) * x + t * y - y| = (1 - t) * |x - y| := by
+    rw [show (1 - t) * x + t * y - y = (1 - t) * (x - y) by ring, abs_mul, abs_of_pos ht_pos]
+  rw [hsub, habs, mul_div_mul_left _ _ ht_pos.ne']
+
+/-- **Eq. (6) Geodesic Interior Counterexample**: under the literal text of Eq. (6)
+(`LukPinYan_arxiv.tex` lines 181–183), which allows the extending geodesic `η ∈ G_y^∘` to have
+endpoint outside `V`, every point of `V = Icc (0 : ℝ) 1` lies in the literal geodesic interior of
+`V`, yet at the minimizer `xBar = 0 ∈ argminOn V (ofRealFn id)` of `f(x) = x`,
+`0 ∉ geodesicInterior V` and `df(0)[γ_{[0,1]}] = 1 ≠ 0` (refuting Proposition 3.7 under literal
+Eq. (6)). -/
+theorem geodesicInterior_literal_counterexample :
+    let V : Set ℝ := Icc (0 : ℝ) 1
+    let f : ℝ → ℝ := id
+    IsPUniformlyConvexMetricSpace ℝ 2 2 ∧
+      IsGeodesicallyConvex V ∧
+      HasLocalUniformLipschitzGradOn V 1 f ∧
+      (0 : ℝ) ∈ argminOn V (ofRealFn f) ∧
+      (∀ x ∈ V, ∀ y ∈ V, y ≠ x →
+        ∃ η ∈ CenteredGeodesic.nontrivialSet y, ∃ t ∈ Ioo (0 : ℝ) 1, η t = x) ∧
+      (0 : ℝ) ∉ geodesicInterior V ∧
+      (1 : ℝ) ∈ V ∧
+      dirDeriv (ofRealFn f) 0 (CenteredGeodesic.ofEndpoint 0 1) ≠ 0 := by
+  intro V f
+  have hV_cvx : IsGeodesicallyConvex V := by
+    rw [isGeodesicallyConvex_iff_uniqueGeodesic]
+    intro x hx y hy t ht
+    rw [uniqueGeodesic_eq_lineMap x y ht, smul_eq_mul, smul_eq_mul]
+    exact ⟨by nlinarith [hx.1, hy.1, ht.1, ht.2], by nlinarith [hx.2, hy.2, ht.1, ht.2]⟩
+  have hV_c1 : IsGeodesicallyC1On V f := by
+    rw [isGeodesicallyC1On_iff]
+    refine ⟨continuousOn_id, fun x _ y _ _ ↦ ?_⟩
+    rw [isGeodesicallyC1Along_iff]
+    have hc : ContDiffOn ℝ 1 (fun t : ℝ ↦ (1 - t) * x + t * y) (Icc 0 1) :=
+      ((((contDiff_const (c := (1 : ℝ))).sub contDiff_id).mul contDiff_const).add
+        (contDiff_id.mul contDiff_const)).contDiffOn
+    refine hc.congr fun t ht ↦ ?_
+    rw [CenteredGeodesic.ofEndpoint_apply, uniqueGeodesic_eq_lineMap x y ht]
+    simp [f, smul_eq_mul]
+  have hV_lip : HasLocalUniformLipschitzGradOn V 1 f := by
+    rw [hasLocalUniformLipschitzGradOn_iff]
+    refine ⟨one_pos, hV_c1, fun x _ y _ t ht s hs ↦ ?_⟩
+    by_cases hxy : x = y
+    · subst hxy
+      rw [uniqueGeodesic_self x ⟨ht.1, ht.2.le⟩, uniqueGeodesic_self x ⟨hs.1, hs.2.le⟩,
+        normDirDeriv_ofEndpoint_self, sub_self, abs_zero, dist_self, mul_zero]
+    · rw [real_id_normDirDeriv_trunc x y hxy ht, real_id_normDirDeriv_trunc x y hxy hs,
+        sub_self, abs_zero, one_mul]
+      exact dist_nonneg
+  have h0_min : (0 : ℝ) ∈ argminOn V (ofRealFn f) :=
+    mem_argminOn_ofRealFn_iff.2 ⟨⟨le_rfl, zero_le_one⟩, fun y hy ↦ hy.1⟩
+  have hlit_gi : ∀ x ∈ V, ∀ y ∈ V, y ≠ x →
+      ∃ η ∈ CenteredGeodesic.nontrivialSet y, ∃ t ∈ Ioo (0 : ℝ) 1, η t = x := by
+    intro x _ y _ hyx
+    refine ⟨CenteredGeodesic.ofEndpoint y (y + 2 * (x - y)), ?_, 1 / 2,
+      ⟨by norm_num, by norm_num⟩, ?_⟩
+    · rw [CenteredGeodesic.mem_nontrivialSet_iff]
+      intro htriv
+      have h1 := congrArg (fun γ : CenteredGeodesic ℝ y ↦ γ 1) htriv
+      rw [(CenteredGeodesic.ofEndpoint y _).apply_one, CenteredGeodesic.endpoint_ofEndpoint,
+        (CenteredGeodesic.trivial y).apply_one, CenteredGeodesic.endpoint_trivial] at h1
+      exact hyx (by linarith)
+    · rw [CenteredGeodesic.ofEndpoint_apply,
+        uniqueGeodesic_eq_lineMap y (y + 2 * (x - y)) ⟨by norm_num, by norm_num⟩,
+        smul_eq_mul, smul_eq_mul]
+      ring
+  have h0_not_gi : (0 : ℝ) ∉ geodesicInterior V := by
+    rw [geodesicInterior_Icc_real zero_lt_one]
+    simp
+  have hdir_ne : dirDeriv (ofRealFn f) 0 (CenteredGeodesic.ofEndpoint 0 1) ≠ 0 := by
+    rw [(real_id_hasRadialDirDerivAt 0 1).2, sub_zero]
+    exact one_ne_zero
+  exact ⟨isPUniformlyConvexMetricSpace_real, hV_cvx, hV_lip, h0_min, hlit_gi, h0_not_gi,
+    ⟨zero_le_one, le_rfl⟩, hdir_ne⟩
+
+end LiteralGeodesicInteriorCounterexample
 
 end Papers.arxiv_2607_20677

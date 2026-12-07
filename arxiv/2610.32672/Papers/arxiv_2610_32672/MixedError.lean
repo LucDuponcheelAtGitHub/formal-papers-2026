@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: SeungJu Lee, "The Hardy-Littlewood
    asymptotic for prime pairs of fixed even difference from a uniform zeta-ratios conjecture",
-   arXiv:2610.32672, https://arxiv.org/abs/2610.32672. Original paper copyright (c) 2026 the
+   arXiv:2610.32672v2, https://arxiv.org/abs/2610.32672v2. Original paper copyright (c) 2026 the
    author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided
    without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
    Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
@@ -21,21 +21,21 @@ import Mathlib.MeasureTheory.Integral.IntegralEqImproper
 import TauCeti.NumberTheory.LSeries.RiemannZeta
 
 /-!
-# Mixed Zero and Pole Error Bounds (§6.1, `Lemma \ref{lem:mixed}`)
+# Mixed Zero and Pole Error Bounds (§6.1, `Lemma 6.1`)
 
-Formalization of `Lemma \ref{lem:mixed}` (`(6.1)`--`(6.2)`) in Section 6.1 (`\label{sec:mixed}`)
+Formalization of `Lemma 6.1` (`(6.1)`--`(6.2)`) in Section 6.1
 of SeungJu Lee, *The Hardy--Littlewood asymptotic for prime pairs of fixed even difference from a
-uniform zeta-ratios conjecture* (`arXiv:2610.32672`), proved under standard Lean axioms:
+uniform zeta-ratios conjecture* (`arXiv:2610.32672v2`), proved under standard Lean axioms:
 
-- `Papers.«arxiv-2610.32672».mixedZero_integral_le`: `(6.1)`,
+- `Papers.arxiv_2610_32672.mixedZero_integral_le`: `(6.1)`,
   `∫_0^∞ |g(t / T) Q_x(t) Z_x(t)| dt ≤ C x^{1 - Δ(ϑ) + ε}`.
-- `Papers.«arxiv-2610.32672».mixedPole_integral_le`: `(6.2)`,
+- `Papers.arxiv_2610_32672.mixedPole_integral_le`: `(6.2)`,
   `∫_0^∞ |g(t / T) Q_x(t) R_x(t)| dt ≤ C x^{-23/16}`.
 
 ## Source correspondence
 
 - `prime_pairs_fixed_even_difference.tex`, Section 6.1,
-  `Lemma \ref{lem:mixed}`, equations `(6.1)`--`(6.3)`.
+  `Lemma 6.1`, equations `(6.1)`--`(6.3)`.
 
 ## Formalization notes
 
@@ -49,7 +49,7 @@ namespace Papers.arxiv_2610_32672
 open Complex Real Filter Set Finset MeasureTheory Topology
 open scoped ArithmeticFunction.vonMangoldt BigOperators Interval ComplexConjugate
 
-/-! ### Section 1: The Mixed Pole Term (`Lemma \ref{lem:mixed}`, `(6.2)`) -/
+/-! ### Section 1: The Mixed Pole Term (`Lemma 6.1`, `(6.2)`) -/
 
 private lemma continuous_poleResidueR {h : ℕ} (hh : 1 ≤ h) {W : ℝ → ℝ}
     (hW : IsSmoothCompactWeight h W) {x : ℝ} (hx : 0 < x) :
@@ -67,7 +67,7 @@ private lemma continuous_poleResidueR {h : ℕ} (hh : 1 ≤ h) {W : ℝ → ℝ}
     (mellinTransform_smoothCompact_differentiable hh hW).continuous.comp (by fun_prop)
   exact h1.mul h2
 
-/-- **`Lemma \ref{lem:mixed}`, `(6.2)`**: under `ZetaRatiosHypothesis ϑ ν`,
+/-- **`Lemma 6.1`, `(6.2)`**: under `ZetaRatiosHypothesis ϑ ν`,
 `∫_0^∞ |g(t / T) Q_x(t) R_x(t)| dt ≤ C x^{-23/16}` for `x` sufficiently large. -/
 theorem mixedPole_integral_le {ϑ ν : ℝ} (hϑ_lo : 1 / 2 ≤ ϑ) (hϑ_hi : ϑ < thetaStar)
     (hν_lo : 0 < ν) (hν_hi : ν ≤ 1 / 4) (hrat : ZetaRatiosHypothesis ϑ ν)
@@ -1207,7 +1207,7 @@ private lemma zeroResidue_dyadic_sum_bound {ϑ : ℝ} (hϑ_lo : 1 / 2 ≤ ϑ) (h
           rw [Finset.sum_const, Finset.card_range, nsmul_eq_mul]; dsimp only [C_sum]; ring
   exact ⟨summable_of_sum_le hgterm_nn hfin_bound, Real.tsum_le_of_sum_le hgterm_nn hfin_bound⟩
 
-/-- **`Lemma \ref{lem:mixed}`, `(6.1)`**: under `ZetaRatiosHypothesis ϑ ν`,
+/-- **`Lemma 6.1`, `(6.1)`**: under `ZetaRatiosHypothesis ϑ ν`,
 `∫_0^∞ |g(t / T) Q_x(t) Z_x(t)| dt ≤ C x^{1 - Δ(ϑ) + ε}` for all `ε > 0` and `x` large. -/
 theorem mixedZero_integral_le {ϑ ν : ℝ} (hϑ_lo : 1 / 2 ≤ ϑ) (hϑ_hi : ϑ < thetaStar)
     (hν_lo : 0 < ν) (hν_hi : ν ≤ 1 / 4) (hrat : ZetaRatiosHypothesis ϑ ν)

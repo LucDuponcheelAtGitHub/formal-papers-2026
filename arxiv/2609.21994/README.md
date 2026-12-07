@@ -1,25 +1,27 @@
 # Minimum Distances of Primitive Narrow-Sense BCH Codes via Good Zero-Sets
 
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 ## Source & Attribution
 
 - **Title**: *Minimum distances of primitive narrow-sense BCH codes via good zero-sets*
 - **Author(s)**: Run Zheng
 - **Copyright**: Copyright © 2026 Run Zheng (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2609.21994 (`arXiv:2609.21994v1`); arXiv cs.IT (2026)
+- **Source**: https://arxiv.org/abs/2609.21994 (`arXiv:2609.21994v2`); arXiv cs.IT (2026)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` is an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
 
 ## Scope
 
-This formalization covers all definitions, lemmas, theorems, and corollaries (Definition 1, Lemmas 1–5, Theorems 1–9, and Corollaries 1–4) of Run Zheng, *"Minimum distances of primitive narrow-sense BCH codes via good zero-sets"* (`arXiv:2609.21994v1`), isolated inside `namespace Papers.arxiv_2609_21994`.
+This formalization covers all definitions, lemmas, theorems, and corollaries (Definition 1, Lemmas 1–5, Theorems 1–9, and Corollaries 1–4) of Run Zheng, *"Minimum distances of primitive narrow-sense BCH codes via good zero-sets"* (`arXiv:2609.21994v2`), isolated inside `namespace Papers.arxiv_2609_21994`.
 
 - **Axioms**: Proven strictly under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`), with zero additional axioms or conditional conjectures. In particular, Lemma 5 ($d(\mathcal{C}_{(q, m, q^t + 1)}) = q^t + 1$ for $0 < t \mid m$, $t < m$) and the dimension formula $(q - k)^m - 1$ in Corollary 4 are proved in full from finite-field trace, norm, and cyclotomic coset theory.
 - **Note on tables**: Numerical example tables (Tables I–IV, computed with Magma in the preprint) are descriptive illustrations rather than theorems and are not tabulated separately.
 
 ## Module Structure & Source Correspondence
 
-| Source (`arXiv:2609.21994v1`) | Mathematical Content | Lean 4 Declaration(s) | Module |
+| Source (`arXiv:2609.21994v2`) | Mathematical Content | Lean 4 Declaration(s) | Module |
 |:--- |:--- |:--- |:--- |
 | Section I, Definition 1 | $\mathbb{F}_q$-good and strict $\mathbb{F}_q$-good zero-sets | `IsGoodZeroSet`, `IsStrictGoodZeroSet` | [Defs.lean](Papers/arxiv_2609_21994/Defs.lean) |
 | Section III & Appendix, Lemma 1 | Euler--Jacobi vanishing identity | `eulerJacobi_vanishing` | [Defs.lean](Papers/arxiv_2609_21994/Defs.lean) |

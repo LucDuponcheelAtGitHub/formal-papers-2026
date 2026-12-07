@@ -1,5 +1,7 @@
 # Subregular Expressions and Their Expressive Power (`arXiv:2608.24244`)
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of Martin Kutrib and Matthias Wendlandt, *Subregular Expressions and Their
 Expressive Power* (`arXiv:2608.24244`, `DOI: 10.4204/EPTCS.451.2`). All numbered theorems
 (Theorems 1–16 and Corollary 11), structural collapses, Figure 1 and Figure 2 hierarchy relations,

@@ -68,17 +68,17 @@ Working on $\mathbb{N}_{>0} = \{1, 2, \dots\}$ (`posNatSet`) and canonical relat
 ## Source correspondence
 
 * `sections/groups.tex`:
-  * Subsection 4.1 (`\label{G:q:510}`, lines 297–316): `rowFibre`, `ContainsOrderedPairTranslate`,
+  * Subsection 4.1 (lines 297–316): `rowFibre`, `ContainsOrderedPairTranslate`,
     `IsPosNatFolnerSeq`, `folnerLowerDensity`, `HasFolnerDensity`.
-  * Lemma `\label{G:lem:criterion}` (lines 333–354): `fibre_eq_left`, `fibre_eq_right`,
+  * Lemma 4.1 (lines 333–354): `fibre_eq_left`, `fibre_eq_right`,
     `lem_criterion`.
-  * Example `\label{G:ex:4k}` (lines 358–371): `scale4kRowZero`, `scale4kRowOne`, `scale4kColZero`,
+  * Example 4.2 (lines 358–371): `scale4kRowZero`, `scale4kRowOne`, `scale4kColZero`,
     `scale4kColOne`, `example4kSet`, `scale4kRow_partition`.
-  * Example `\label{G:ex:blocks}` (lines 373–383): `sqBlocksRow`, `sqBlocksCol`,
+  * Example 4.3 (lines 373–383): `sqBlocksRow`, `sqBlocksCol`,
     `exampleBlocksSet`, `sqBlocksRow_partition`, `mem_sqBlocksCol_iff_int`.
-  * Proposition `\label{G:prop:examples}`(i)–(ii) (lines 385–433): `prop_examples_4k`,
+  * Proposition 4.4(i)–(ii) (lines 385–433): `prop_examples_4k`,
     `prop_examples_blocks`.
-  * Theorem `\label{G:thm:q510}` (lines 435–445): `thm_q510_4k`, `thm_q510_blocks`,
+  * Theorem 4.5 (lines 435–445): `thm_q510_4k`, `thm_q510_blocks`,
     `thm_q510_negative`.
 
 ## Formalization Notes
@@ -86,7 +86,7 @@ Working on $\mathbb{N}_{>0} = \{1, 2, \dots\}$ (`posNatSet`) and canonical relat
 None.
 -/
 
-@[expose] public section
+public section
 
 open Filter Set
 open scoped Pointwise Topology
@@ -97,6 +97,7 @@ namespace Papers.arxiv_2610_39637
 
 /-- The row fibre $A_n = \{m \in \mathbb{N} : (n, m) \in A\}$ of $A \subseteq \mathbb{N}^2$ over
 $n$. -/
+@[expose]
 def rowFibre (A : Set (ℕ × ℕ)) (n : ℕ) : Set ℕ :=
   {m : ℕ | (n, m) ∈ A}
 
@@ -111,6 +112,7 @@ lemma mem_rowFibre_iff {A : Set (ℕ × ℕ)} {n m : ℕ} :
 
 /-- Containment of the shifted ordered-pair configuration: for all $b_1, b_2 \in B$ with
 $b_1 < b_2$, the integer point $(b_1 + t_1, b_2 + t_2)$ belongs to $A \subseteq \mathbb{N}^2$. -/
+@[expose]
 def ContainsOrderedPairTranslate (A : Set (ℕ × ℕ)) (B : Set ℕ) (t : ℤ × ℤ) : Prop :=
   ∀ b₁ ∈ B, ∀ b₂ ∈ B, b₁ < b₂ →
     ∃ p ∈ A, (p.1 : ℤ) = (b₁ : ℤ) + t.1 ∧ (p.2 : ℤ) = (b₂ : ℤ) + t.2
@@ -145,6 +147,7 @@ theorem containsOrderedPairTranslate_natCast_iff {A : Set (ℕ × ℕ)} {B : Set
 
 /-- The shifted intersection $S \cap (P + s) = \{m \in S : \exists g \in P,\; m = g + s\}$ in
 $\mathbb{N}$ for an integer shift $s \in \mathbb{Z}$. -/
+@[expose]
 def shiftInterNat (S P : Set ℕ) (s : ℤ) : Set ℕ :=
   {m : ℕ | m ∈ S ∧ ∃ g ∈ P, (m : ℤ) = (g : ℤ) + s}
 
@@ -246,6 +249,7 @@ theorem lem_criterion {P₀ P₁ S₀ S₁ : Set ℕ} (hd : Disjoint P₀ P₁)
 /-- A Følner sequence in $\mathbb{N}_{>0} = \{1, 2, \dots\}$: a sequence $\Phi$ of finite subsets
 of `posNatSet` such that $|(\Phi_N + t) \cap \Phi_N| / |\Phi_N| \to 1$ for every $t \in
 \mathbb{N}$. -/
+@[expose]
 def IsPosNatFolnerSeq (Φ : ℕ → Finset ℕ) : Prop :=
   (∀ N : ℕ, (Φ N : Set ℕ) ⊆ posNatSet) ∧
     ∀ t : ℕ, Tendsto (fun N : ℕ ↦
@@ -271,6 +275,7 @@ lemma isPosNatFolnerSeq_iff {Φ : ℕ → Finset ℕ} :
 
 /-- Lower density $\underline{d}_\Phi(S) = \liminf_{N \to \infty} |S \cap \Phi_N| / |\Phi_N|$ of a
 set $S$ along a sequence $\Phi : \mathbb{N} \to \mathrm{Finset}\, \alpha$. -/
+@[expose]
 noncomputable def folnerLowerDensity {α : Type*} (Φ : ℕ → Finset α) (S : Set α) : ℝ :=
   Filter.liminf (fun N : ℕ ↦ AddCommGroup.folnerRelDensity (Φ N) S) Filter.atTop
 
@@ -281,6 +286,7 @@ theorem folnerLowerDensity_def {α : Type*} (Φ : ℕ → Finset α) (S : Set α
 
 /-- Existence of asymptotic density $d_\Phi(S) = \delta$ along $\Phi$: the relative densities
 $|S \cap \Phi_N| / |\Phi_N|$ (`AddCommGroup.folnerRelDensity (Φ N) S`) converge to $\delta$. -/
+@[expose]
 def HasFolnerDensity {α : Type*} (Φ : ℕ → Finset α) (S : Set α) (δ : ℝ) : Prop :=
   Tendsto (fun N : ℕ ↦ AddCommGroup.folnerRelDensity (Φ N) S) atTop (𝓝 δ)
 
@@ -329,6 +335,7 @@ theorem isPosNatFolnerSeq_Icc {M : ℕ → ℕ} (hM : Tendsto M atTop atTop) :
 /-! ### Subsection 4.3, Example 1: Scale `4^k` (`example4kSet`) -/
 
 /-- Row class $P_0 = \bigcup_{k \ge 0} [4^k, 2 \cdot 4^k)$ at scale $4^k$. -/
+@[expose]
 def scale4kRowZero : Set ℕ :=
   {n : ℕ | ∃ k : ℕ, 4 ^ k ≤ n ∧ n < 2 * 4 ^ k}
 
@@ -342,6 +349,7 @@ lemma mem_scale4kRowZero_iff {n : ℕ} :
   Iff.rfl
 
 /-- Row class $P_1 = \bigcup_{k \ge 0} [2 \cdot 4^k, 4^{k + 1})$ at scale $4^k$. -/
+@[expose]
 def scale4kRowOne : Set ℕ :=
   {n : ℕ | ∃ k : ℕ, 2 * 4 ^ k ≤ n ∧ n < 4 ^ (k + 1)}
 
@@ -355,6 +363,7 @@ lemma mem_scale4kRowOne_iff {n : ℕ} :
   Iff.rfl
 
 /-- Column set $S_0 = \bigcup_{k \ge 1} [9 \cdot 4^{k - 1}, 15 \cdot 4^{k - 1})$ at scale $4^k$. -/
+@[expose]
 def scale4kColZero : Set ℕ :=
   {m : ℕ | ∃ k ∈ posNatSet, 9 * 4 ^ (k - 1) ≤ m ∧ m < 15 * 4 ^ (k - 1)}
 
@@ -368,6 +377,7 @@ lemma mem_scale4kColZero_iff {m : ℕ} :
   Iff.rfl
 
 /-- Column set $S_1 = \bigcup_{k \ge 1} [5 \cdot 4^{k - 1}, 7 \cdot 4^{k - 1})$ at scale $4^k$. -/
+@[expose]
 def scale4kColOne : Set ℕ :=
   {m : ℕ | ∃ k ∈ posNatSet, 5 * 4 ^ (k - 1) ≤ m ∧ m < 7 * 4 ^ (k - 1)}
 
@@ -382,6 +392,7 @@ lemma mem_scale4kColOne_iff {m : ℕ} :
 
 /-- The scale-$4^k$ counterexample set $A = (P_0 \times S_0) \cup (P_1 \times S_1) \subseteq
 \mathbb{N}_{>0}^2$. -/
+@[expose]
 def example4kSet : Set (ℕ × ℕ) :=
   scale4kRowZero ×ˢ scale4kColZero ∪ scale4kRowOne ×ˢ scale4kColOne
 
@@ -628,6 +639,7 @@ theorem prop_examples_4k :
 
 /-- Row class $P'_c = \bigcup_{k \ge 1,\; k \equiv c \pmod 2} [k^2, (k + 1)^2)$ of the square-block
 partition. -/
+@[expose]
 def sqBlocksRow (c : ℕ) : Set ℕ :=
   {n : ℕ | ∃ k ∈ posNatSet, k % 2 = c ∧ k ^ 2 ≤ n ∧ n < (k + 1) ^ 2}
 
@@ -642,6 +654,7 @@ lemma mem_sqBlocksRow_iff {c n : ℕ} :
 
 /-- Column set $S'_c = \{k^2 + r : k \ge 1,\; k \equiv 1 - c \pmod 2,\; k \le 2r < 3k\}$ consisting
 of the middle halves of opposite-parity square blocks. -/
+@[expose]
 def sqBlocksCol (c : ℕ) : Set ℕ :=
   {m : ℕ | ∃ k ∈ posNatSet, k % 2 = 1 - c ∧
     ∃ r : ℕ, m = k ^ 2 + r ∧ k ≤ 2 * r ∧ 2 * r < 3 * k}
@@ -677,6 +690,7 @@ theorem mem_sqBlocksCol_iff_int {c m : ℕ} :
 
 /-- The square-block counterexample set $A' = (P'_0 \times S'_0) \cup (P'_1 \times S'_1) \subseteq
 \mathbb{N}_{>0}^2$. -/
+@[expose]
 def exampleBlocksSet : Set (ℕ × ℕ) :=
   sqBlocksRow 0 ×ˢ sqBlocksCol 0 ∪ sqBlocksRow 1 ×ˢ sqBlocksCol 1
 

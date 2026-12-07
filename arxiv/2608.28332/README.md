@@ -1,12 +1,14 @@
-# Formalization of *The Algebraicity Problem for Hard-Core Entropy Constants on the Discrete Hypertori* (`arXiv:2608.28332v6`)
+# Formalization of *The Algebraicity Problem for Hard-Core Entropy Constants on the Discrete Hypertori* (`arXiv:2608.28332v2`)
+
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
 
 ## Formalization Notes
 
-The notes below record minor statement discrepancies noted while formalizing Yotam Svoray, *The Algebraicity Problem for Hard-Core Entropy Constants on the Discrete Hypertori* (`arXiv:2608.28332v6`, compiled source `v6.tex`), in Lean 4 under standard Lean axioms.
+The notes below record minor statement discrepancies noted while formalizing Yotam Svoray, *The Algebraicity Problem for Hard-Core Entropy Constants on the Discrete Hypertori* (`arXiv:2608.28332v2`, compiled source `v6.tex`), in Lean 4 under standard Lean axioms.
 
 ### 1. Proposition 3.26 (`v6.tex:934–944`) — Omitted `1 / p` Factor on the Right-Hand Side
 
-- **Source statement (`arXiv:2608.28332v6`, `v6.tex:935`)**: Under the standing assumption that $p$ is an odd prime (from Proposition 3.21), Proposition 3.26 states for $d = 2$:
+- **Source statement (`arXiv:2608.28332v2`, `v6.tex:935`)**: Under the standing assumption that $p$ is an odd prime (from Proposition 3.21), Proposition 3.26 states for $d = 2$:
   $$\mathrm{orb}_1 = \frac{1}{p}\sum_{[G : H] = p} (F(H) - 1) = 2 L_p - (p - 1) + \sum_{r \in \mathbb{F}_p^\times \setminus \{\pm 1\}} i\bigl(\mathrm{Cay}(\mathbb{Z}/p\mathbb{Z}, \{\pm 1, \pm r\})\bigr).$$
 - **Note**: As derived in the author's own proof (`v6.tex:941–943`), the expression $2 L_p - (p - 1) + \sum_{r \in \mathbb{F}_p^\times \setminus \{\pm 1\}} i(\mathrm{Cay}(\mathbb{Z}/p\mathbb{Z}, \{\pm 1, \pm r\}))$ equals $p \cdot \mathrm{orb}_1$ rather than $\mathrm{orb}_1$; the prefactor $\frac{1}{p}$ is omitted before the rightmost sum in the displayed statement.
 - **Concrete counterexample on genuine carriers (`d = 2`, `p = 3`)**: For the odd prime $p = 3$, $\mathbb{F}_3^\times \setminus \{\pm 1\} = \emptyset$ and $L_3 = 4$. The number of translation orbits of cardinality $3$ on $\mathrm{Ind}(T_2(3))$ is $\mathrm{orb}_1 = 2$, whereas the unscaled expression evaluates to $2 \cdot 4 - (3 - 1) + 0 = 6 = 3 \cdot \mathrm{orb}_1 \neq 2$.
@@ -16,7 +18,7 @@ The notes below record minor statement discrepancies noted while formalizing Yot
 
 ### 2. Introduction Summary Theorem (`v6.tex:236–244`, Second Bullet) — Restriction to Non-Exceptional Indices `n ∉ E_d`
 
-- **Source statement (`arXiv:2608.28332v6`, `v6.tex:241`)**: Under $d \ge 2$ and $\kappa_d$ algebraic, the second bullet of the introductory summary theorem states $\deg(a_d(n)^{1/n^d}) \to \infty$ without restricting $n \notin E_d = \{n \ge 1 : a_d(n) = \kappa_d^{n^d}\}$.
+- **Source statement (`arXiv:2608.28332v2`, `v6.tex:241`)**: Under $d \ge 2$ and $\kappa_d$ algebraic, the second bullet of the introductory summary theorem states $\deg(a_d(n)^{1/n^d}) \to \infty$ without restricting $n \notin E_d = \{n \ge 1 : a_d(n) = \kappa_d^{n^d}\}$.
 - **Note**: In the body of the paper, Theorem 4.15(2) (`v6.tex:1146–1149, 1163`) proves the quantitative lower bound and divergence $\deg(\gamma_n) \to \infty$ specifically as $n \to \infty$ through indices $n$ with $a_d(n) \neq \kappa_d^{n^d}$ ($n \notin E_d$). For any $n \in E_d$, $\gamma_n = a_d(n)^{1/n^d} = \kappa_d$ has fixed degree $D = [\mathbb{Q}(\kappa_d) : \mathbb{Q}]$, so divergence of $\deg(\gamma_n)$ along *all* $n \in \mathbb{N}$ is logically equivalent to $E_d$ being finite, whereas Section 5 proves only $\gcd(E_d) > 1$ (Proposition 5.3) and finiteness along powers of each fixed tame prime (Proposition 5.5).
 - **Lean formalization (`Papers/arxiv-2608.28332/Approximation.lean`, `Papers/arxiv-2608.28332/Summary.lean`)**:
   - Divergence along $n \notin E_d$, unconditionally along all primes $p \to \infty$, and along powers of any tame prime: `Papers.arxiv_2608_28332.tendsto_natDegree_torusRoot_atTop`, `Papers.arxiv_2608_28332.tendsto_natDegree_torusRoot_primes_atTop`, `Papers.arxiv_2608_28332.tendsto_natDegree_torusRoot_tamePrime_pow_atTop`, and `Papers.arxiv_2608_28332.algebraicity_obstructions_summary`.
@@ -27,14 +29,14 @@ The notes below record minor statement discrepancies noted while formalizing Yot
 - **Title**: *The Algebraicity Problem for Hard-Core Entropy Constants on the Discrete Hypertori*
 - **Author(s)**: Yotam Svoray
 - **Copyright**: Copyright © 2026 Yotam Svoray (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2608.28332 (`arXiv:2608.28332v6`); arXiv math.NT (2026)
+- **Source**: https://arxiv.org/abs/2608.28332 (`arXiv:2608.28332v2`); arXiv math.NT (2026)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` is an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
 
 ## Mathematical Scope
 
-This directory provides a Lean 4 formalization of `arXiv:2608.28332v6` (`v6.tex`) inside `namespace Papers.arxiv_2608_28332`, verified under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`) with zero `sorry`s and zero external megatheorem axioms.
+This directory provides a Lean 4 formalization of `arXiv:2608.28332v2` (`v6.tex`) inside `namespace Papers.arxiv_2608_28332`, verified under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`) with zero `sorry`s and zero external megatheorem axioms.
 
 Every compiled definition, lemma, proposition, theorem, and corollary of the source manuscript is formalized on shared mathematical carriers (`SimpleGraph.addCayley`, `SymbolicDynamics.FullShift.Subshift`, `Matrix.perronRoot`, `PowerSeries`, `ℤ_[p]`, `ℚ_[p]`, `NumberField`, `IsDedekindDomain.HeightOneSpectrum`, `TauCeti.mahlerMeasure`, `NumberField.absLogHeight₁`, `TauCeti.IsPisot`, `Real.IsSalem`, and `Matrix.padicTraceLimit` in `PaperLib.LinearAlgebra.Matrix.TraceCongruence`):
 

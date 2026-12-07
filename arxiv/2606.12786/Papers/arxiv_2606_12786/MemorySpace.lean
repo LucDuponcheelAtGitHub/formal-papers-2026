@@ -44,12 +44,12 @@ suspension bridge model with Cattaneo heat conduction (`arXiv:2606.12786`, Secti
 ## Source correspondence
 
 * `Suspension-Bridge-Cattaneo-Heat3.tex` (`arXiv:2606.12786v2`),
-  Section 3: Assumption `\label{assumg}` (eq. `\eqref{g}`, L1033–1039) and phase space
+  Section 3: `Assumption 3.1` (L1033–1039) and phase space
   $\mathcal{H}_2$ (L1076–1091).
 
 ## Formalization notes
 
-Assumption `\label{assumg}` permits $g \equiv 0$ (`b₀ = 0`). `MemoryKernel` matches the literal
+`Assumption 3.1` permits $g \equiv 0$ (`b₀ = 0`). `MemoryKernel` matches the literal
 assumption so that `zeroKernel` is admissible and `zeroKernelEquiv` witnesses
 $\mathcal{H}_2 \cong \mathcal{H}_1$ when $g \equiv 0$.
 -/

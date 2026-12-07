@@ -22,7 +22,8 @@ sources:
     year: 2026
     url: "https://arxiv.org/abs/2604.26933v1"
     source_category: "arxiv"
-    arxiv: "2604.26933v1"
+    arxiv: "2604.26933"
+    arxiv_version: "v1"
     venue: "arXiv math.DS (2026)"
 
 related_formalizations:

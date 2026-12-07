@@ -50,14 +50,14 @@ of Su Gao and Tianhao Wang, *Strong Marker Sets for Arbitrary Generating Sets* (
 
 ## Source correspondence
 
-- `SMLAG.tex` (Sections 3.1.2–3.3, lines 436–608):
-  - `\label{lem:generalH}` (lines 441–535): `stripBaseRect`, `stripFundamentalSet`,
+- `SMLAG.tex` (Sections 3.2–3.3, lines 436–608):
+  - Lemma 3.2 (lines 441–535): `stripBaseRect`, `stripFundamentalSet`,
     `stripMarkerHeight`, `exists_strip_marker_set`.
-  - `\label{lem:H}` (lines 540–546): `exists_polyPackage_marker_set_of_const_coord`,
+  - Lemma 3.3 (lines 540–546): `exists_polyPackage_marker_set_of_const_coord`,
     `exists_polyhedron_package_marker_set`.
-  - `\label{lem:dim1packaging}` (lines 554–567): `exists_disjoint_real_subintervals`,
+  - Lemma 3.4 (lines 554–567): `exists_disjoint_real_subintervals`,
     `exists_disjoint_int_subintervals`.
-  - `\label{lem:1directionmultiple}` (lines 574–596):
+  - Lemma 3.5 (lines 574–596):
     `exists_disjoint_shifted_packages_one_dir_real`, `exists_disjoint_shifted_packages_one_dir`.
 
 ## Formalization Notes

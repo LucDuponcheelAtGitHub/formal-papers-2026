@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work): Adapted (AI-generated Lean 4
 formalization) from: Harbir Antil, Alonso J. Bustos, Sean P. Carney,
 Benjamín Venegas, "Risk-averse optimization under distributional
-uncertainty with Rockafellian relaxation", arXiv:2604.00226 (v1),
+uncertainty with Rockafellian relaxation", arXiv:2604.00226 (v2),
 https://arxiv.org/abs/2604.00226. Original paper copyright (c) 2026
 the author(s), licensed under CC BY 4.0
 (https://creativecommons.org/licenses/by/4.0/), provided without
@@ -12,7 +12,6 @@ Modifications: mathematical statements and proofs translated and
 formalized in Lean 4; no endorsement by the original authors is implied.
 See README.md. -/
 
-public import PaperLib.Optimization.VariationalAnalysis.NormalCone
 public import Mathlib.Analysis.InnerProductSpace.Basic
 public import Mathlib.Analysis.Normed.Operator.Compact.Basic
 public import Papers.arxiv_2604_00226.CorruptedCalculus
@@ -21,6 +20,7 @@ public import Papers.arxiv_2604_00226.PerturbationSpaces
 public import Papers.arxiv_2604_00226.Smoothing
 public import Papers.arxiv_2604_00226.SmoothingStability
 
+import PaperLib.Optimization.VariationalAnalysis.NormalCone
 import Mathlib.Analysis.Calculus.FDeriv.Pow
 import Mathlib.Analysis.Calculus.FDeriv.Prod
 import Mathlib.Analysis.Calculus.LocalExtr.Basic
@@ -40,7 +40,7 @@ This module formalizes the first-order necessary optimality conditions for minim
 smoothed-corrupted Rockafellian `Φ_ε^δ` (under the paper's standing assumptions `q ∈ (1, ∞)`, i.e.
 `q ≠ ⊤`, and `κ ≠ 0`), their specializations to the paper's admissible perturbation domains
 `T_ε ∩ (P_{ε, q} - ρ_ε)` and `T_ε ∩ (P - ρ_ε)`, and concrete Hilbert-space and
-continuous-linear-operator non-vacuity witnesses (`arXiv:2604.00226v1`, Section 4.3).
+continuous-linear-operator non-vacuity witnesses (`arXiv:2604.00226v2`, Section 4.3).
 
 ## Main declarations
 
@@ -60,16 +60,16 @@ continuous-linear-operator non-vacuity witnesses (`arXiv:2604.00226v1`, Section 
 
 ## Source correspondence
 
-* `Preprint.tex` (`arXiv:2604.00226v1`),
-  `\label{thm:optimality-conditions}`: `Papers.«arxiv-2604.00226».optimality_z`,
+* `Preprint.tex` (`arXiv:2604.00226v2`),
+  Theorem 4.2: `Papers.«arxiv-2604.00226».optimality_z`,
   `Papers.«arxiv-2604.00226».optimality_gamma`, `Papers.«arxiv-2604.00226».optimality_t`,
   `Papers.«arxiv-2604.00226».optimality_tb`,
   `Papers.«arxiv-2604.00226».optimality_conditions_smoothedCorruptedRockafellian`,
   `Papers.«arxiv-2604.00226».optimality_conditions_smoothedCorruptedRockafellian_paperDomains`,
   `Papers.«arxiv-2604.00226».optimality_conditions_smoothedCorruptedRockafellian_paperP`,
   `Papers.«arxiv-2604.00226».witness_optimality_conditions_smoothedCorruptedRockafellian`.
-* `Preprint.tex` (`arXiv:2604.00226v1`),
-  `\label{as:on-differentiability}` (operator-model non-vacuity):
+* `Preprint.tex` (`arXiv:2604.00226v2`),
+  Assumption 4.4 (operator-model non-vacuity):
   `Papers.«arxiv-2604.00226».differentiable_norm_sq_prod_lp`,
   `Papers.«arxiv-2604.00226».differentiabilityAssump_of_clm`,
   `Papers.«arxiv-2604.00226».differentiabilityAssump_sq_of_clm_of_linf_bound`.
@@ -330,7 +330,7 @@ theorem optimality_conditions_smoothedCorruptedRockafellian_paperDomains
     (hζ : SmoothingKernelAssump ζ) (hδ : 0 < δ) (hκ : κ ≠ 0)
     (hZ_conv : Convex ℝ Z_ad)
     (T_ε : Submodule ℝ (Lp ℝ q μ)) (Tb_ε : Submodule ℝ (Lp Ξ q' μ))
-    (hdiff : DifferentiabilityAssump μ q q' p H f₀ g s η_ε Z_ad V) :
+    (hdiff : DifferentiabilityAssump μ q q' p H f₀ g s η_ε Z_ad V) : (
     let D_t := (T_ε : Set (Lp ℝ q μ)) ∩ {t | ρ_ε + t ∈ probDensityLpSubSet μ q S_set}
     let D_tb := (Tb_ε : Set (Lp Ξ q' μ))
     ∀ {zStar : Z} {γStar : ℝ} {tStar : Lp ℝ q μ} {tbStar : Lp Ξ q' μ},
@@ -359,7 +359,8 @@ theorem optimality_conditions_smoothedCorruptedRockafellian_paperDomains
             ((ρ_ε + tStar) ξ) * smoothingDeriv ζ δ (g (s ((η_ε + tbStar) ξ) zStar) - γStar) *
               ((clmAdjoint (fderivStateTb μ p s η_ε tbStar zStar)
                 (fderivQoi μ p q' g
-                  (stateLp μ p (fun ξ ↦ s ((η_ε + tbStar) ξ) zStar)))) (tb - tbStar)) ξ ∂μ) := by
+                  (stateLp μ p (fun ξ ↦ s ((η_ε + tbStar) ξ) zStar)))) (tb - tbStar)) ξ ∂μ)) :=
+  by
   intro D_t D_tb zStar γStar tStar tbStar hzStar htStar htbStar hf₀ hmin
   exact optimality_conditions_smoothedCorruptedRockafellian hq hSfin hζ hδ hκ hZ_conv
     (convex_inter_preimage_add_left T_ε (convex_probDensityLpSubSet hSfin) ρ_ε)
@@ -373,7 +374,7 @@ theorem optimality_conditions_smoothedCorruptedRockafellian_paperP
     (hζ : SmoothingKernelAssump ζ) (hδ : 0 < δ) (hκ : κ ≠ 0)
     (hZ_conv : Convex ℝ Z_ad)
     (T_ε : Submodule ℝ (Lp ℝ q μ)) (Tb_ε : Submodule ℝ (Lp Ξ q' μ))
-    (hdiff : DifferentiabilityAssump μ q q' p H f₀ g s η_ε Z_ad V) :
+    (hdiff : DifferentiabilityAssump μ q q' p H f₀ g s η_ε Z_ad V) : (
     let D_t := (T_ε : Set (Lp ℝ q μ)) ∩ {t | ρ_ε + t ∈ probDensitySet μ q}
     let D_tb := (Tb_ε : Set (Lp Ξ q' μ))
     ∀ {zStar : Z} {γStar : ℝ} {tStar : Lp ℝ q μ} {tbStar : Lp Ξ q' μ},
@@ -402,7 +403,8 @@ theorem optimality_conditions_smoothedCorruptedRockafellian_paperP
             ((ρ_ε + tStar) ξ) * smoothingDeriv ζ δ (g (s ((η_ε + tbStar) ξ) zStar) - γStar) *
               ((clmAdjoint (fderivStateTb μ p s η_ε tbStar zStar)
                 (fderivQoi μ p q' g
-                  (stateLp μ p (fun ξ ↦ s ((η_ε + tbStar) ξ) zStar)))) (tb - tbStar)) ξ ∂μ) := by
+                  (stateLp μ p (fun ξ ↦ s ((η_ε + tbStar) ξ) zStar)))) (tb - tbStar)) ξ ∂μ)) :=
+  by
   intro D_t D_tb zStar γStar tStar tbStar hzStar htStar htbStar hf₀ hmin
   exact optimality_conditions_smoothedCorruptedRockafellian hq hSfin hζ hδ hκ hZ_conv
     (convex_inter_preimage_add_left T_ε convex_probDensitySet ρ_ε)
@@ -663,7 +665,7 @@ space `μ = (1 / 4) • (δ₀ + δ₁ + δ₂ + δ₃)` on `ℝ` with nonzero c
 operators `ιW, ιWb : ℝ →L[ℝ] Lp ℝ 2 (μ.restrict univ)`, nontrivial enrichment submodules
 `S_ρ` and `S_η`, `Z_ad = [-1, 1]`, `V = (-2, 2)`, `f₀ z = z ^ 2`, unified quadratic loss
 `g u = u ^ 2`, `s ξ z = ξ + z`, and `H (t, tb) = ‖t‖ ^ 2 + ‖tb‖ ^ 2`. -/
-theorem witness_optimality_conditions_smoothedCorruptedRockafellian :
+theorem witness_optimality_conditions_smoothedCorruptedRockafellian : (
     let μ : Measure ℝ :=
       (1 / 4 : ℝ≥0∞) • (Measure.dirac 0 + Measure.dirac 1 + Measure.dirac 2 + Measure.dirac 3)
     let hS : MeasurableSet (univ : Set ℝ) := MeasurableSet.univ
@@ -725,7 +727,7 @@ theorem witness_optimality_conditions_smoothedCorruptedRockafellian :
                 ((clmAdjoint (fderivStateTb μ 2 s η_ε tbStar zStar)
                   (fderivQoi μ 2 2 g
                     (stateLp μ 2 (fun ξ ↦ s ((η_ε + tbStar) ξ) zStar))))
-                  (tb - tbStar)) ξ ∂μ)) := by
+                  (tb - tbStar)) ξ ∂μ))) := by
   let μ : Measure ℝ :=
     (1 / 4 : ℝ≥0∞) • (Measure.dirac 0 + Measure.dirac 1 + Measure.dirac 2 + Measure.dirac 3)
   have hμ_univ : μ univ = 1 := by

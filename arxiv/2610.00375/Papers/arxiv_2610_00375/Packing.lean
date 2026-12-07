@@ -18,7 +18,7 @@ import Mathlib.Analysis.Convex.Radon
 # Halfplane Trace Packing Theorem
 
 This module proves under standard Lean axioms the halfplane trace packing theorem in Gleb Smirnov,
-*Optimal discrepancy for triangles* (`arXiv:2610.00375`, `arXiv:2610.00375v1`):
+*Optimal discrepancy for triangles* (`arXiv:2610.00375`, `arXiv:2610.00375v2`):
 
 1. **Planar Radon obstruction and VC-dimension `≤ 3`** (`vcDim_halfplaneTraces_le_three`,
    `vcDim_indexHalfplaneTraces_le_three`): any planar set `S ⊆ ℝ²` of cardinality at least `4` is
@@ -53,7 +53,7 @@ This module proves under standard Lean axioms the halfplane trace packing theore
 ## Source correspondence
 
 Corresponds to Section 3 Part 1 of `main.tex`
-(`arXiv:2610.00375v1`):
+(`arXiv:2610.00375v2`):
 * §3 (`main.tex:409-417`, Theorem 3.1 ): `O((n / δ) ^ 2)` packing bound for
   `δ`-separated subfamilies of halfplane traces `ℋ(X)`.
 

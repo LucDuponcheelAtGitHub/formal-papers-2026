@@ -2,7 +2,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Swati Gupta, Tianjiao Li, "When is a better
    LLM worth paying for? Stochastic Optimization with Switching Mixed-Fidelity Oracles",
-   arXiv:2610.21139, https://arxiv.org/abs/2610.21139. Original paper copyright (c) 2026 the
+   arXiv:2610.21139v1, https://arxiv.org/abs/2610.21139. Original paper copyright (c) 2026 the
    author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided
    without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
    Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
@@ -20,8 +20,8 @@ import Mathlib.Tactic.Positivity
 /-!
 # Biased SGE Parameter Schedule and Algebraic Absorption Bounds
 
-Parameter schedule and deterministic algebraic inequalities for Theorem 1 (`\label{thm:sge}`) and
-Appendix A.1 (`\label{sec:proof_sge_thm}`) of Gupta & Li, `arXiv:2610.21139`
+Parameter schedule and deterministic algebraic inequalities for Theorem 1 and
+Appendix A.1 of Gupta & Li, `arXiv:2610.21139v1`
 (`main_arXiv.tex`), verified under standard Lean axioms.
 
 ## Main declarations
@@ -42,19 +42,19 @@ namespace Papers.arxiv_2610_21139
 
 section SgeParameters
 
-/-- Extrapolation weight `α_t = (t - 1) / t` in Theorem 1 (`\label{thm:sge}`). -/
+/-- Extrapolation weight `α_t = (t - 1) / t` in Theorem 1. -/
 noncomputable def sgeAlpha (t : ℕ) : ℝ := ((t : ℝ) - 1) / (t : ℝ)
 
 /-- Definitional unfolding of `sgeAlpha`. -/
 theorem sgeAlpha_def (t : ℕ) : sgeAlpha t = ((t : ℝ) - 1) / (t : ℝ) := by rfl
 
-/-- Averaging weight `τ_t = (t - 1) / 3` in Theorem 1 (`\label{thm:sge}`). -/
+/-- Averaging weight `τ_t = (t - 1) / 3` in Theorem 1. -/
 noncomputable def sgeTau (t : ℕ) : ℝ := ((t : ℝ) - 1) / 3
 
 /-- Definitional unfolding of `sgeTau`. -/
 theorem sgeTau_def (t : ℕ) : sgeTau t = ((t : ℝ) - 1) / 3 := by rfl
 
-/-- Proximal stepsize `η_t` in Theorem 1 (`\label{thm:sge}`): `η₀ / t` for `t ≤ 2` and
+/-- Proximal stepsize `η_t` in Theorem 1: `η₀ / t` for `t ≤ 2` and
 `η₀ / t + μ (t - 3) / 2` for `t ≥ 3`. -/
 noncomputable def sgeEta (μ η₀ : ℝ) (t : ℕ) : ℝ :=
   if t ≤ 2 then η₀ / (t : ℝ) else η₀ / (t : ℝ) + μ * ((t : ℝ) - 3) / 2
@@ -64,14 +64,14 @@ theorem sgeEta_def (μ η₀ : ℝ) (t : ℕ) :
     sgeEta μ η₀ t = if t ≤ 2 then η₀ / (t : ℝ) else η₀ / (t : ℝ) + μ * ((t : ℝ) - 3) / 2 := by
   rfl
 
-/-- Telescoping weight `θ_t = t` used in Appendix A.1 (`\label{sec:proof_sge_thm}`). -/
+/-- Telescoping weight `θ_t = t` used in Appendix A.1. -/
 def sgeTheta (t : ℕ) : ℝ := (t : ℝ)
 
 /-- Definitional unfolding of `sgeTheta`. -/
 theorem sgeTheta_def (t : ℕ) : sgeTheta t = (t : ℝ) := by rfl
 
 /-- Minimum initial stepsize parameter `max {24 L, 54 cL / m + 162 cL² / (μ m²)}`
-(Theorem 1, `\label{thm:sge}`). -/
+(Theorem 1). -/
 noncomputable def sgeEtaMin (μ L cL : ℝ) (m : ℕ) : ℝ :=
   max (24 * L) (54 * cL / (m : ℝ) + 162 * cL ^ 2 / (μ * (m : ℝ) ^ 2))
 
@@ -91,7 +91,7 @@ theorem sgeEtaSum_def (μ L cL : ℝ) (m : ℕ) :
   rfl
 
 /-- Variance weight `q_r = 2 θ_{r+1} (1 + α_{r+1}²) / η_{r+1} + 2 θ_{r+2} α_{r+2}² / η_{r+2}`
-(`\eqref{eq:def_epsilon_t_adaptive}`). -/
+(`Eq. (A.6)`). -/
 noncomputable def sgeQ (μ η₀ : ℝ) (r : ℕ) : ℝ :=
   2 * sgeTheta (r + 1) * (1 + sgeAlpha (r + 1) ^ 2) / sgeEta μ η₀ (r + 1) +
     2 * sgeTheta (r + 2) * sgeAlpha (r + 2) ^ 2 / sgeEta μ η₀ (r + 2)
@@ -103,13 +103,13 @@ theorem sgeQ_def (μ η₀ : ℝ) (r : ℕ) :
         2 * sgeTheta (r + 2) * sgeAlpha (r + 2) ^ 2 / sgeEta μ η₀ (r + 2) := by
   rfl
 
-/-- Objective-gap weight `A_k = k (k + 2) / 3` (`\eqref{eq:app-master}`). -/
+/-- Objective-gap weight `A_k = k (k + 2) / 3` (`Eq. (A.15)`). -/
 noncomputable def sgeA (k : ℕ) : ℝ := (k : ℝ) * ((k : ℝ) + 2) / 3
 
 /-- Definitional unfolding of `sgeA`. -/
 theorem sgeA_def (k : ℕ) : sgeA k = (k : ℝ) * ((k : ℝ) + 2) / 3 := by rfl
 
-/-- Terminal quadratic potential `P_k = η₀ / 2 + μ k (k - 1) / 4` (`\eqref{eq:app-master}`). -/
+/-- Terminal quadratic potential `P_k = η₀ / 2 + μ k (k - 1) / 4` (`Eq. (A.15)`). -/
 noncomputable def sgeP (μ η₀ : ℝ) (k : ℕ) : ℝ := η₀ / 2 + μ * (k : ℝ) * ((k : ℝ) - 1) / 4
 
 /-- Definitional unfolding of `sgeP`. -/
@@ -445,7 +445,7 @@ theorem sge_state_var_absorption_core {μ L cL η₀ : ℝ} {m : ℕ}
           _ ≤ (r : ℝ) * D2 := mul_le_mul_of_nonneg_left hD2_ge (by linarith)
       linarith
 
-/-- State-dependent variance absorption (`\eqref{eq:batchsizeBt_adaptiveb}`):
+/-- State-dependent variance absorption (`Eq. (A.7)`):
 `θ_t τ_t + cL (q_{t-1} / m) ≤ θ_{t-1} (1 + τ_{t-1})` for every `t ≥ 2`. -/
 theorem sge_state_var_absorption {μ L cL η₀ : ℝ} {m : ℕ}
     (hμ : 0 < μ) (hμL : μ ≤ L) (hcL : 0 ≤ cL) (hm : 0 < m)
@@ -478,7 +478,7 @@ theorem sge_init_two_div_eta_le {μ L cL η₀ : ℝ} {m : ℕ}
   linarith
 
 /-- Initial `t = 0` tight state-dependent variance coefficient bound yielding the `2 / (9 k (k+2))`
-constant in Theorem 1 (`\eqref{eq:sge-rate}`). -/
+constant in Theorem 1 (`Eq. (3.2)`). -/
 theorem sge_init_state_var_le {μ L cL η₀ : ℝ} {m : ℕ}
     (hμ : 0 < μ) (hμL : μ ≤ L) (hcL : 0 ≤ cL) (hm : 0 < m)
     (hη₀ : sgeEtaMin μ L cL m ≤ η₀) :
@@ -602,7 +602,7 @@ theorem sge_telescoping_gap_sum (g : ℕ → ℝ) :
         ← sgeTheta_mul_one_add_sgeTau (k + 1)]
       ring
 
-/-- Self-bounding accumulated linear bias inequality (`\eqref{bound_R_k}`, Appendix A.1 lines
+/-- Self-bounding accumulated linear bias inequality (`Eq. (A.16)`, Appendix A.1 lines
 2498–2541). -/
 theorem sge_self_bounding_bias {μ η₀ B : ℝ} (hμ : 0 < μ) (hημ : 24 * μ ≤ η₀) (hB : 0 ≤ B)
     {k : ℕ} {Γ E_z E_zSq : ℕ → ℝ} (hΓ_nn : 0 ≤ Γ k)

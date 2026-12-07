@@ -2,7 +2,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Jens Scholten,
    "Long Time Behaviour of the Two-Component Becker--Döring System",
-   arXiv:2609.29891 (v1), https://arxiv.org/abs/2609.29891v1.
+   arXiv:2609.29891 (v2), https://arxiv.org/abs/2609.29891v2.
    Original paper copyright (c) 2026 Jens Scholten, licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see Section 5 of https://creativecommons.org/licenses/by/4.0/legalcode).
@@ -35,7 +35,7 @@ in `Papers.arxiv_2609_29891.Defs`:
    (`not_exists_isLiteralMildSolution_pureFrag`).
 3. **Weak formulation and mass conservation**: test sequences with bounded discrete first
    differences grow at most linearly (`linear_growth_of_bounded_diff`) and satisfy
-   the weak integral identity \eqref{mcBDWeak} (`mcBD_weak_form`), yielding
+   the weak integral identity `(1.6)` (`mcBD_weak_form`), yielding
    conservation of Type I and Type II monomer masses
    (`typeIMass_eq_of_isMildSolution`,
    `typeIIMass_eq_of_isMildSolution`).
@@ -54,20 +54,20 @@ in `Papers.arxiv_2609_29891.Defs`:
 
 ## Source correspondence
 
-* Weak formulation \eqref{mcBDWeak}: `Introduction.tex` §1.2–1.3.
+* Weak formulation `(1.6)`: `Introduction.tex` §1.2–1.3.
 * Mild solutions (`mcBDSolutions`, Definition 1.1) and mass conservation (`mcBDCauchy`,
   Theorem 1.2, second part): `definitions/mcBDSolutions.tex`, `Introduction.tex` §1.3.
 
 ## Formalization Notes
 
 * **Statement discrepancy in Definition 1.1 (`definitions/mcBDSolutions.tex`, line 6,
-  `arXiv:2609.29891v1`)**: `not_exists_isLiteralMildSolution_pureFrag` refutes the
+  `arXiv:2609.29891v2`)**: `not_exists_isLiteralMildSolution_pureFrag` refutes the
   literal transition sum $\sum_{r+s\ge 1}(a_{r,s}+\dot{a}_{r,s}+b_{r+1,s}+\dot{b}_{r,s+1})c_{r,s}$
   on $[0, T)$ for any $T > 0$ using the valid pure-fragmentation datum
   `(pureFragB, pureFragInit)`.
 -/
 
-@[expose] public section
+public section
 
 open scoped ENNReal Interval
 
@@ -232,12 +232,14 @@ private lemma continuousOn_cluster_rhs (a aDot b bDot : ℕ × ℕ → ℝ) {T :
 /-! ### Counterexample to Literal `mcBDSolutions` -/
 
 /-- Pure-fragmentation counterexample fragmentation kernel: $b_{r,0} = 2^{r^2}$ ($r \ge 2$). -/
+@[expose]
 def pureFragB (p : ℕ × ℕ) : ℝ := if p.2 = 0 ∧ 2 ≤ p.1 then (2 : ℝ) ^ (p.1 ^ 2) else 0
 lemma pureFragB_def (p : ℕ × ℕ) :
     pureFragB p = if p.2 = 0 ∧ 2 ≤ p.1 then (2 : ℝ) ^ (p.1 ^ 2) else 0 := rfl
 
 /-- Pure-fragmentation counterexample initial state: $c^0_{r,0} = (r 2^r)^{-1}$ ($r \ge 1$),
 $c^0_{0,1} = 1$. -/
+@[expose]
 noncomputable def pureFragInit (p : ℕ × ℕ) : ℝ :=
   if p.2 = 0 ∧ 1 ≤ p.1 then 1 / ((p.1 : ℝ) * (2 : ℝ) ^ p.1)
   else if p.1 = 0 ∧ p.2 = 1 then 1 else 0

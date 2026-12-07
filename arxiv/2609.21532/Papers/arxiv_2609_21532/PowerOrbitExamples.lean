@@ -18,7 +18,7 @@ public import Papers.arxiv_2609_21532.OrderFourBounds
 /-!
 # Example 2.8: Paratopism Powers, Entry Orbits, and Critical-Set Spectra
 
-Complete formalization of Example 2.8 (`\label{example_CriticalSet}`, lines 208--270) from
+Complete formalization of Example 2.8 (lines 208--270) from
 `arXiv:2609.21532v1` (*Critical sets of Latin squares based on autoparatopisms*), proved under
 standard Lean axioms inside `namespace Papers.arxiv_2609_21532`:
 
@@ -61,7 +61,7 @@ standard Lean axioms inside `namespace Papers.arxiv_2609_21532`:
 ## Source correspondence
 
 `main_arxiv.tex` (`arXiv:2609.21532v1`):
-- Example `\label{example_CriticalSet}` (lines 208--270): all definitions and theorems in this
+- Example 2.8 (lines 208--270): all definitions and theorems in this
   module; in particular, bullets 1 and 3 (lines 252--269) are formalized by
   `ex28_singleton_mem_thetaCriticalSets_of_odd`,
   `ex28_singleton_mem_thetaCriticalSets_one_five`,
@@ -72,7 +72,7 @@ standard Lean axioms inside `namespace Papers.arxiv_2609_21532`:
 ## Formalization Notes
 
 See `README.md#formalization-notes`:
-- Example 2.8 (`\label{example_CriticalSet}`, line 251) claims `P₂ ∈ CS_{Θ^l}(L)` for
+- Example 2.8 (line 251) claims `P₂ ∈ CS_{Θ^l}(L)` for
   `l ∈ {0, 2, 4}`; this fails at `l = 0` (`ex28P2_not_mem_thetaCriticalSets_zero`).
 -/
 
@@ -140,7 +140,7 @@ private lemma mem_fixedLatinSquares_iff_forall_step {α : Type*} [Finite α]
     rw [he', LatinSquare.mem_tripleSet_iff, ofPair_smul_eq_stepTriple3]
     exact h (e 0) (e 1)
 
-/-! ### Example 2.8 (`\label{example_CriticalSet}`, lines 208--270) -/
+/-! ### Example 2.8 (lines 208--270) -/
 
 /-- The order-`6` paratopism $\Theta = ((0\,1); (1, (0\,1\,2), (0\,1))) \in S_3 \wr S_3$. -/
 def ex28Theta : Paratopism (Fin 3) :=

@@ -1,18 +1,20 @@
 # Recovery Guarantees for Continual Learning of Dependent Tasks (`arXiv:2604.17578`)
 
-Lean 4 formalization of *Recovery Guarantees for Continual Learning of Dependent Tasks: Memory, Data-Dependent Regularization, and Data-Dependent Weights* (`arXiv:2604.17578v1`), proved under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`) with no `sorry` or custom axioms.
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
+Lean 4 formalization of *Recovery Guarantees for Continual Learning of Dependent Tasks: Memory, Data-Dependent Regularization, and Data-Dependent Weights* (`arXiv:2604.17578v2`), proved under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`) with no `sorry` or custom axioms.
 
 ## Formalization Notes
 
 ### Source & Attribution
 
-Adapted (AI-generated Lean 4 formalization notes) from Liangzu Peng, Uday Kiran Reddy Tadipatri, Ziqing Xu, Eric Eaton, and René Vidal, *Recovery Guarantees for Continual Learning of Dependent Tasks: Memory, Data-Dependent Regularization, and Data-Dependent Weights*, `arXiv:2604.17578v1` (https://arxiv.org/abs/2604.17578). Original paper copyright © 2026 the author(s), licensed under Creative Commons Attribution 4.0 International (CC BY 4.0, https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode), provided without warranties (Section 5 of CC BY 4.0). No endorsement by or affiliation with the original authors is implied. See `Papers/arxiv_2604_17578/README.md` for full attribution details.
+Adapted (AI-generated Lean 4 formalization notes) from Liangzu Peng, Uday Kiran Reddy Tadipatri, Ziqing Xu, Eric Eaton, and René Vidal, *Recovery Guarantees for Continual Learning of Dependent Tasks: Memory, Data-Dependent Regularization, and Data-Dependent Weights*, `arXiv:2604.17578v2` (https://arxiv.org/abs/2604.17578). Original paper copyright © 2026 the author(s), licensed under Creative Commons Attribution 4.0 International (CC BY 4.0, https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode), provided without warranties (Section 5 of CC BY 4.0). No endorsement by or affiliation with the original authors is implied. See `Papers/arxiv_2604_17578/README.md` for full attribution details.
 
 ---
 
 ### Overview
 
-All main recovery guarantees in `CL_AISTATS_2026.tex` (`arXiv:2604.17578v1`) — Theorem 1 (`theorem:general`, full version Theorem 4 / `theorem:general-appendix_n`), Corollaries 1–3, Theorem 2 (`theorem:regularization`, full version Theorem 5 / `theorem:regularization-full`), and Theorem 3 (`theorem:dependent-weights`) — hold under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`) once six local statement discrepancies in auxiliary lemmas and intermediate algebra are adjusted. Below we document each discrepancy collegially alongside its public counterexample theorem in `Papers.arxiv_2604_17578.Counterexamples` and the corresponding amended statement.
+All main recovery guarantees in `CL_AISTATS_2026.tex` (`arXiv:2604.17578v2`) — Theorem 1 (`theorem:general`, full version Theorem 4 / `theorem:general-appendix_n`), Corollaries 1–3, Theorem 2 (`theorem:regularization`, full version Theorem 5 / `theorem:regularization-full`), and Theorem 3 (`theorem:dependent-weights`) — hold under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`) once six local statement discrepancies in auxiliary lemmas and intermediate algebra are adjusted. Below we document each discrepancy collegially alongside its public counterexample theorem in `Papers.arxiv_2604_17578.Counterexamples` and the corresponding amended statement.
 
 ---
 
@@ -69,14 +71,14 @@ All main recovery guarantees in `CL_AISTATS_2026.tex` (`arXiv:2604.17578v1`) —
 - **Title**: *Recovery Guarantees for Continual Learning of Dependent Tasks: Memory, Data-Dependent Regularization, and Data-Dependent Weights*
 - **Author(s)**: Liangzu Peng, Uday Kiran Reddy Tadipatri, Ziqing Xu, Eric Eaton, René Vidal
 - **Copyright**: Copyright © 2026 Liangzu Peng, Uday Kiran Reddy Tadipatri, Ziqing Xu, Eric Eaton, René Vidal (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2604.17578 (`arXiv:2604.17578v1`); arXiv cs.LG (2026)
+- **Source**: https://arxiv.org/abs/2604.17578 (`arXiv:2604.17578v2`); arXiv cs.LG (2026)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` are an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
 
 ## Scope
 
-- **Formalized content**: Covers Sections 1–3 and Appendices A–C and F of `CL_AISTATS_2026.tex` (`arXiv:2604.17578v1`), including the autoregressive continual regression setup, partial trajectory memory sets, Assumptions 1–4, all three main recovery guarantees (weighted experience replay with data-independent regularization, continual knowledge distillation under both `eq:obj-distill1` and `eq:obj-distill2`, and constrained data-dependent task weights), Corollaries 1–3, weight-schedule specializations, worked Gaussian/task-transition examples, discrepancy distance analysis, a joint non-vacuity witness on an infinite bounded parameter ball, and paired counterexamples for the local statement discrepancies documented in `## Formalization Notes`.
+- **Formalized content**: Covers Sections 1–3 and Appendices A–C and F of `CL_AISTATS_2026.tex` (`arXiv:2604.17578v2`), including the autoregressive continual regression setup, partial trajectory memory sets, Assumptions 1–4, all three main recovery guarantees (weighted experience replay with data-independent regularization, continual knowledge distillation under both `eq:obj-distill1` and `eq:obj-distill2`, and constrained data-dependent task weights), Corollaries 1–3, weight-schedule specializations, worked Gaussian/task-transition examples, discrepancy distance analysis, a joint non-vacuity witness on an infinite bounded parameter ball, and paired counterexamples for the local statement discrepancies documented in `## Formalization Notes`.
 - **Out-of-scope prose**: Qualitative literature comparisons and informal future-work pointers (such as Remarks comparing prior bounds and Appendices D–E discussing noisy state transitions and misspecified regression) do not state standalone theorems and are summarized as context rather than theorem declarations.
 
 ## Module Architecture
@@ -96,7 +98,7 @@ All main recovery guarantees in `CL_AISTATS_2026.tex` (`arXiv:2604.17578v1`) —
 | `Papers/arxiv_2604_17578/GaussianExamples.lean` | Task-specific predictor conjugation (`example_ft_equivalence`, `remark_linear_task_duality`), sufficient conditions for `assumption:G-Lipschitz` (`assumption_example_full_general`, `assumption_example_full`), Gaussian kurtosis invariance `κ^2 = 3` (`example_kappa_sq_eq_three`, `example_kappa_ten_pow_ten`), discrepancy distance formula `|s^2 - 1| * diam(Θ)^2` (`discrepancyDist_linear_gaussian_scaling`), and joint standing-assumption witness (`exists_joint_standing_assumptions_witness`). |
 | `Papers/arxiv_2604_17578/Counterexamples.lean` | Public counterexample theorems paired with each formalization note in `## Formalization Notes`. |
 
-## Source-to-Lean Cross-Reference (`CL_AISTATS_2026.tex`, `arXiv:2604.17578v1`)
+## Source-to-Lean Cross-Reference (`CL_AISTATS_2026.tex`, `arXiv:2604.17578v2`)
 
 | Source Label / Item | Location (`CL_AISTATS_2026.tex`) | Lean Declaration(s) (`Papers.arxiv_2604_17578`) |
 |:--- |:--- |:--- |

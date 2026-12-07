@@ -2,8 +2,8 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Huynh Viet Khanh, Vo Hoang Thanh, "Matrix
-   generators for the unit groups of $L_K(1,d)$", arXiv:2607.10351,
-   https://arxiv.org/abs/2607.10351. Original paper copyright (c) 2026 the author(s), licensed
+   generators for the unit groups of $L_K(1,d)$", arXiv:2607.10351v1,
+   https://arxiv.org/abs/2607.10351v1. Original paper copyright (c) 2026 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
    statements and proofs translated and formalized in Lean 4; no endorsement by the original
@@ -20,7 +20,7 @@ public import Papers.arxiv_2607_10351.LeafSets
 This module develops shared Cantor-space and locally-constant uniform-layer lemmas together with
 the diagonal subalgebra $\mathcal{D} \subseteq L_K(1, 2)$ and its isomorphisms with locally
 constant functions on $\{0,1\}^{\mathbb{N}}$ from Section 6 of Huynh Viet Khanh and Vo Hoang Thanh,
-*Matrix generators for the unit groups of $L_K(1,d)$* (`arXiv:2607.10351`), using standard Lean
+*Matrix generators for the unit groups of $L_K(1,d)$* (`arXiv:2607.10351v1`), using standard Lean
 axioms.
 
 ## Main declarations
@@ -45,7 +45,7 @@ axioms.
 
 ## Source correspondence
 
-* Section 6 of `arXiv:2607.10351`.
+* Section 6 of `arXiv:2607.10351v1`.
 
 ## Formalization Notes
 
@@ -435,7 +435,7 @@ private theorem diagonalSubalgebraAlgHom_charFn (K : Type u) [Field K] (u : Word
 
 /-- Unital $K$-algebra isomorphism $C_{\mathrm{lc}}(\{0,1\}^{\mathbb{N}}, K) \simeq_K \mathcal{D}$
 sending the indicator $1_{Z(\alpha)}$ of a cylinder to $\alpha \alpha^*$ (Section 6 of
-`arXiv:2607.10351`). -/
+`arXiv:2607.10351v1`). -/
 noncomputable def diagonalSubalgebraAlgEquiv (K : Type u) [Field K] :
     LocallyConstant (CantorSpace 2) K ≃ₐ[K] diagonalSubalgebra K := by
   let toL := diagonalSubalgebraAlgHom K
@@ -493,7 +493,7 @@ theorem diagonalSubalgebraAlgEquiv_charFn (K : Type u) [Field K] (u : Word 2) :
 
 /-- Group isomorphism $C_{\mathrm{lc}}(\{0,1\}^{\mathbb{N}}, K^\times) \simeq^* \mathcal{D}^\times$
 identifying locally constant $K^\times$-valued functions on the Cantor space with units of the
-diagonal subalgebra (Section 6 of `arXiv:2607.10351`). -/
+diagonal subalgebra (Section 6 of `arXiv:2607.10351v1`). -/
 noncomputable def diagonalSubalgebraUnitsEquiv (K : Type u) [Field K] :
     LocallyConstant (CantorSpace 2) Kˣ ≃* (diagonalSubalgebra K)ˣ := by
   let invUnits (u : (LocallyConstant (CantorSpace 2) K)ˣ) (x : CantorSpace 2) : Kˣ :=

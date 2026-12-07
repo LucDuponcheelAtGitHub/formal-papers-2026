@@ -1,7 +1,7 @@
 module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Leyou Xu, Bo Zhou, "Positive discrepancy of
-   graphs far from Turán graphs", arXiv:2610.02681 (v2), https://arxiv.org/abs/2610.02681v2. Original
+   graphs far from Turán graphs", arXiv:2610.02681 (v1), https://arxiv.org/abs/2610.02681v1. Original
    paper copyright (c) 2026 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -16,7 +16,7 @@ public import PaperLib.Combinatorics.SimpleGraph.RatySudakovTomon
 
 Formalizes the introductory three-regime positive-discrepancy theorem of Räty, Sudakov, and Tomon
 quoted in Section 1 of Leyou Xu and Bo Zhou, *Positive discrepancy of graphs far from Turán
-graphs* (`arXiv:2610.02681v2`, `turan_discrepancy-2.tex` L99–109, citing Theorem 1.2 of E. Räty,
+graphs* (`arXiv:2610.02681v1`, `turan_discrepancy-2.tex` L99–109, citing Theorem 1.2 of E. Räty,
 B. Sudakov, and I. Tomon, *Trans. Amer. Math. Soc.* 379 (2026), 2111–2140), together with the
 genuine-carrier counterexample refuting the literal sparse branch when the lower bound
 $1 \le d$ on average degree is omitted and the balanced bipartite Turán sharpness witness at
@@ -41,8 +41,8 @@ $\varepsilon = 0$.
 
 ## Source correspondence
 
-- `turan_discrepancy-2.tex`, L99–109 (unnumbered introductory
-  `\begin{thm}\cite[Theorem 1.2]{RST}`): `intro_raty_sudakov_tomon_discrepancy`,
+- `turan_discrepancy-2.tex`, L99–109 (Theorem 1.1, citing Räty–Sudakov–Tomon 2026 Theorem 1.2):
+  `intro_raty_sudakov_tomon_discrepancy`,
   `intro_raty_sudakov_tomon_omitted_lower_bound_counterexample`,
   `not_intro_raty_sudakov_tomon_without_one_le`.
 - `turan_discrepancy-2.tex`, L111 (linear $O(n)$ positive
@@ -51,7 +51,7 @@ $\varepsilon = 0$.
 
 ## Formalization notes
 
-In `arXiv:2610.02681v2` (`turan_discrepancy-2.tex`, L99–109), the introductory quotation of
+In `arXiv:2610.02681v1` (`turan_discrepancy-2.tex`, L99–109), the introductory quotation of
 Räty–Sudakov–Tomon (2026), Theorem 1.2 writes the first piecewise branch as `d ≤ n ^ (2/3)`
 without the hypothesis `1 ≤ d` present in the cited source. Without `1 ≤ d`, a graph on `n`
 vertices with a single edge has average degree `d = 2 / n > 0` and positive discrepancy

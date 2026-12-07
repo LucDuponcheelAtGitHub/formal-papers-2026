@@ -11,7 +11,7 @@ module
 Source paper attribution (adapted work):
 Authors: Masashi Aiki and Mitsuo Higaki.
 Title: "Lyapunov Unstable Motion Bifurcating from a Circular Vortex Filament",
-arXiv:2604.15655 (v1), https://arxiv.org/abs/2604.15655.
+arXiv:2604.15655 (v2), https://arxiv.org/abs/2604.15655.
 Copyright © 2026 Masashi Aiki and Mitsuo Higaki, retained under CC BY 4.0
 (https://creativecommons.org/licenses/by/4.0/,
 https://creativecommons.org/licenses/by/4.0/legalcode).
@@ -31,7 +31,7 @@ on $\mathbb{T} = \mathbb{R} / (2\pi R\mathbb{Z})$, their spatial calculus, circl
 axial-rotation isometries, Sobolev cross and dot products, the Localized Induction Equation
 (`IsLIESolution`), the symmetry orbit manifold $\Sigma$ (`orbitManifold`) and orbital distance
 (`distToOrbit`), axial screw motions (`screwMotion`, `IsAxialScrewMotion`), critical angular
-velocities (`criticalAngVel`), and the Frenet–Serret perturbation operators (`arXiv:2604.15655v1`).
+velocities (`criticalAngVel`), and the Frenet–Serret perturbation operators (`arXiv:2604.15655v2`).
 
 ## Main declarations
 
@@ -61,7 +61,7 @@ velocities (`criticalAngVel`), and the Frenet–Serret perturbation operators (`
 
 ## Source correspondence
 
-Read against `arXiv_Manuscript.tex` (`arXiv:2604.15655v1`):
+Read against `arXiv_Manuscript.tex` (`arXiv:2604.15655v2`):
 - Localized Induction Equation `\label{eq.LIE}`: `VortexFilament.filamentPeriod`,
   `VortexFilament.FilamentSobolev`, `VortexFilament.circleProfile`,
   `VortexFilament.circularFilament`, `VortexFilament.IsLIESolution`,

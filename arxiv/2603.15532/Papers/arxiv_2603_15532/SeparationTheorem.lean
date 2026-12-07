@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Phi Dung Hoang, Hong Duc Nguyen, "On the
-   separation Łojasiewicz exponents of real analytic sets in the real plane", arXiv:2603.15532 (v1),
+   separation Łojasiewicz exponents of real analytic sets in the real plane", arXiv:2603.15532 (v2),
    https://arxiv.org/abs/2603.15532. Original paper copyright (c) 2026 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -18,7 +18,7 @@ public import Papers.arxiv_2603_15532.SeparationFormula
 Formalizes the Newton-sliding monotonicity claims, greedy sliding contradiction argument, and
 canonical Puiseux-arc sharpness theorem for the separation Łojasiewicz exponent from Section 3 of
 Phi-Dung Hoang and Hong-Duc Nguyen, *On the separation Łojasiewicz exponents of real analytic sets
-in the real plane* (`arXiv:2603.15532v1`), proved under standard Lean axioms:
+in the real plane* (`arXiv:2603.15532v2`), proved under standard Lean axioms:
 
 1. **Monotonicity and step-preservation along Newton sliding**:
    - `claim4_arcSeparationExp_step_ge`: $\ell(\tilde{\phi}) \ge \ell(\phi)$ along a single real

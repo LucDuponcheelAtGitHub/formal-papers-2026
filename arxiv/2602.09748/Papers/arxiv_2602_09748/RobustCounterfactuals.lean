@@ -28,7 +28,7 @@ import TauCeti.LinearAlgebra.Basis.SumExtend
 
 Formalization of Section 5.1 (Extracting the Hyperplane via Robust Counterfactuals) and the
 corresponding Appendix A.3 proofs of Daan Otto, Jannis Kurtz, Dick den Hertog, and Ilker Birbil,
-*Linear Model Extraction via Factual and Counterfactual Queries* (`arXiv:2602.09748v1`), verified
+*Linear Model Extraction via Factual and Counterfactual Queries* (`arXiv:2602.09748v2`), verified
 under standard Lean axioms:
 
 1. **Optimality conditions for robust counterfactuals**: proves Lemma 10
@@ -84,7 +84,7 @@ under standard Lean axioms:
 
 ## Source correspondence
 
-Anchored to `preprint_version.tex` (`arXiv:2602.09748v1`):
+Anchored to `preprint_version.tex` (`arXiv:2602.09748v2`):
 Section 5.1 (`preprint_version.tex:505-591`), Lemma 10 (`\label{lem:optimality_conditions_RCF}`,
 `preprint_version.tex:508-514, 915-943`), Theorem 11 (`\label{thm:RCF_diff}`,
 `preprint_version.tex:520-523, 945-952`), Corollary 12

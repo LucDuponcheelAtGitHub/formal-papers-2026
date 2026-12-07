@@ -178,7 +178,9 @@ theorem milpRightSmoothObj_apply (f : ∀ i : V, H i → ℝ) (m : MilpPoint G)
     milpRightSmoothObj H_edge f m z =
       ∑ u : ↑(rightPart m.toVertexColor m.toEdgeMap),
         subdivSmoothTermRight H_edge f m.toEdgeMap u.1 (z.ofLp u) := by
-  rw [milpRightSmoothObj, piLpSeparableSum_apply]
+  change piLpSeparableSum (fun u : ↑(rightPart m.toVertexColor m.toEdgeMap) ↦
+      subdivSmoothTermRight H_edge f m.toEdgeMap u.1) z = _
+  rw [piLpSeparableSum_apply]
 
 end SubdivSmoothRightObj
 

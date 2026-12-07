@@ -43,7 +43,7 @@ and `Corollary 4.11`, as well as concrete `SpodGTProcess` counterexamples
 None in this module; see `README.md#formalization-notes`.
 -/
 
-@[expose] public section
+public section
 
 open Filter MeasureTheory ProbabilityTheory
 open scoped Matrix NNReal RealInnerProductSpace Topology
@@ -55,6 +55,7 @@ noncomputable section
 section InfinitePiProcessBuilder
 
 /-- Deterministic variance scaling factor for synthetic stochastic gradients. -/
+@[expose]
 def gradNoiseScale {m n : ℕ} (P : DecentralizedLoss m n) (D B : Fin m → ℕ)
     (σ₀ σ₁ noiseAmp : Fin m → ℝ) (i : Fin m) (x : EuclideanSpace ℝ (Fin n)) : ℝ :=
   noiseAmp i * Real.sqrt (((1 - (B i : ℝ) / D i) / B i) *
@@ -67,6 +68,7 @@ lemma gradNoiseScale_def {m n : ℕ} (P : DecentralizedLoss m n) (D B : Fin m �
         (σ₀ i ^ 2 + σ₁ i ^ 2 * ‖globalGrad P x‖ ^ 2)) := rfl
 
 /-- Synthetic stochastic mini-batch gradient at `(k, ω, i, x)`. -/
+@[expose]
 def gOfX {m n : ℕ} (P : DecentralizedLoss m n) (D B : Fin m → ℕ)
     (σ₀ σ₁ noiseAmp : Fin m → ℝ) (u : EuclideanSpace ℝ (Fin n))
     (k : ℕ) (ω : ProdOmega m) (i : Fin m) (x : EuclideanSpace ℝ (Fin n)) :
@@ -74,6 +76,7 @@ def gOfX {m n : ℕ} (P : DecentralizedLoss m n) (D B : Fin m → ℕ)
   P.gradF i x + (radFun k ω i * gradNoiseScale P D B σ₀ σ₁ noiseAmp i x) • u
 
 /-- Mutually recursive `(X^(k), Y^(k))` state pair on `ProdOmega m`. -/
+@[expose]
 def buildXY {m n : ℕ} (P : DecentralizedLoss m n) (M : MixingGraph m)
     (D B : Fin m → ℕ) (σ₀ σ₁ noiseAmp : Fin m → ℝ) (u : EuclideanSpace ℝ (Fin n))
     (η : ℕ → Fin m → ℝ) (x₀ : Fin m → EuclideanSpace ℝ (Fin n)) :
@@ -332,6 +335,7 @@ lemma buildXY_meas_and_bound {m n : ℕ} (P : DecentralizedLoss m n) (M : Mixing
       hgi.trans ((le_max_left _ _).trans (le_max_right _ _))⟩
 
 /-- Canonical `Measure.infinitePi` realization of `SpodGTProcess`. -/
+@[expose]
 def mkInfinitePiSpodGTProcess {m n : ℕ} (P : DecentralizedLoss m n) (M : MixingGraph m)
     (D B : Fin m → ℕ) (hD : ∀ i, 1 ≤ D i) (hB : ∀ i, 1 ≤ B i) (hBD : ∀ i, B i ≤ D i)
     (σ₀ σ₁ : Fin m → ℝ) (hσ₀ : ∀ i, 0 < σ₀ i) (hσ₁ : ∀ i, 0 < σ₁ i)
@@ -542,8 +546,10 @@ lemma mkInfinitePiSpodGTProcess_v_ae_one {m n : ℕ} (P : DecentralizedLoss m n)
     (hnoise : ∀ i, noiseAmp i ^ 2 * ‖u‖ ^ 2 ≤ 1) (k : ℕ) {i : Fin m} (hp : p i = 1) :
     ∀ᵐ ω ∂(prodMeasure p hp0 hp1 pHat hpHat0 hpHat1),
       (mkInfinitePiSpodGTProcess P M D B hD hB hBD σ₀ σ₁ hσ₀ hσ₁ p hp0 hp1 pHat hpHat0 hpHat1
-        η hη x₀ noiseAmp u hnoise).v k ω i = 1 :=
-  vFun_ae_one p hp0 hp1 pHat hpHat0 hpHat1 k hp
+        η hη x₀ noiseAmp u hnoise).v k ω i = 1 := by
+  rw [show (mkInfinitePiSpodGTProcess P M D B hD hB hBD σ₀ σ₁ hσ₀ hσ₁ p hp0 hp1 pHat hpHat0 hpHat1
+    η hη x₀ noiseAmp u hnoise).v = vFun from rfl]
+  exact vFun_ae_one p hp0 hp1 pHat hpHat0 hpHat1 k hp
 
 lemma mkInfinitePiSpodGTProcess_vHat_ae_one {m n : ℕ} (P : DecentralizedLoss m n)
     (M : MixingGraph m) (D B : Fin m → ℕ) (hD : ∀ i, 1 ≤ D i) (hB : ∀ i, 1 ≤ B i)
@@ -555,8 +561,10 @@ lemma mkInfinitePiSpodGTProcess_vHat_ae_one {m n : ℕ} (P : DecentralizedLoss m
     (hnoise : ∀ i, noiseAmp i ^ 2 * ‖u‖ ^ 2 ≤ 1) (k : ℕ) {i j : Fin m} (hp : pHat i j = 1) :
     ∀ᵐ ω ∂(prodMeasure p hp0 hp1 pHat hpHat0 hpHat1),
       (mkInfinitePiSpodGTProcess P M D B hD hB hBD σ₀ σ₁ hσ₀ hσ₁ p hp0 hp1 pHat hpHat0 hpHat1
-        η hη x₀ noiseAmp u hnoise).vHat k ω i j = 1 :=
-  vHatFun_ae_one p hp0 hp1 pHat hpHat0 hpHat1 k hp
+        η hη x₀ noiseAmp u hnoise).vHat k ω i j = 1 := by
+  rw [show (mkInfinitePiSpodGTProcess P M D B hD hB hBD σ₀ σ₁ hσ₀ hσ₁ p hp0 hp1 pHat hpHat0 hpHat1
+    η hη x₀ noiseAmp u hnoise).vHat = vHatFun from rfl]
+  exact vHatFun_ae_one p hp0 hp1 pHat hpHat0 hpHat1 k hp
 
 lemma mkInfinitePiSpodGTProcess_g_eq {m n : ℕ} (P : DecentralizedLoss m n) (M : MixingGraph m)
     (D B : Fin m → ℕ) (hD : ∀ i, 1 ≤ D i) (hB : ∀ i, 1 ≤ B i) (hBD : ∀ i, B i ≤ D i)

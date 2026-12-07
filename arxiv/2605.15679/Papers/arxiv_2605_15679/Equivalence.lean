@@ -10,6 +10,7 @@ module
    authors is implied. See README.md.
 -/
 
+public import Mathlib.AlgebraicTopology.FundamentalGroupoid.SimplyConnected
 public import Papers.arxiv_2605_15679.SpectralFramework
 import Mathlib.Analysis.Calculus.ContDiff.Comp
 import Mathlib.Analysis.Calculus.ContDiff.Operations
@@ -20,7 +21,9 @@ import Mathlib.Analysis.Calculus.MeanValue
 import Mathlib.Analysis.InnerProductSpace.Calculus
 import Mathlib.Analysis.Normed.Module.Alternating.Basic
 import Mathlib.LinearAlgebra.Matrix.NonsingularInverse
+import Papers.arxiv_2605_15679.SimplyConnectedPoincare
 import TauCeti.Analysis.Calculus.DifferentialForm.Basic
+import TauCeti.Analysis.Calculus.DifferentialForm.LocalPotentials
 import TauCeti.Analysis.Calculus.DifferentialForm.Poincare
 import TauCeti.Geometry.Symplectic.Hamiltonian.EulerLagrange
 
@@ -42,26 +45,27 @@ transformations.
   `isCanonicalEL_iff_isQuadraticEL_of_sameEulerLagrangeEqs`,
   `canonicalEnergy_conserved_of_isCanonicalEL`, `quadraticEnergy_conserved_of_isQuadraticEL`,
   `energies_conserved_of_sameEulerLagrangeEqs`,
-  `isGeneralEL_canonicalLagrangian_iff_quadraticLagrangian`: Proposition 1 (`eq:sameEL`) and energy
-  conservation.
+  `isGeneralEL_canonicalLagrangian_iff_quadraticLagrangian`: Proposition 2.2 (`eq:sameEL`) and
+  energy conservation.
 * `hessian_comm_of_grad_eq`, `exists_potential_of_hessian_comm_on_starConvex`,
-  `exists_potential_iff_hessian_comm`, `exists_sameEulerLagrangeEqs_iff_hessian_comm`:
-  Proposition 2 (`eq:commHess`), relating `∇Ũ = A ∇U` to `[D²U, A] = 0` on open star-convex
-  domains and globally on `ℝ^n`.
+  `exists_potential_of_hessian_comm_on_simplyConnected`, `exists_potential_iff_hessian_comm`,
+  `exists_sameEulerLagrangeEqs_iff_hessian_comm`:
+  Proposition 2.3 (`eq:commHess`), relating `∇Ũ = A ∇U` to `[D²U, A] = 0` on open star-convex
+  domains, on arbitrary simply connected open domains, and globally on `ℝ^n`.
 * `hasDerivAt_spectralCoord`, `hasDerivAt_mulVecCLM`, `gradient_spectralPotential`,
   `partialDeriv_eq_sum_spectralPotential`: Remarks `rem:calc1a` and `rem:calc2a`.
 * `isCanonicalEL_iff_spectral`, `isCanonicalEL_iff_spectral_coord`,
   `isQuadraticEL_iff_spectral`, `isQuadraticEL_iff_spectral_coord`, `canonicalEnergy_spectral`,
-  `quadraticEnergy_spectral`: Proposition 3 (`eq:xEL`) and Remark `eq:energies`.
+  `quadraticEnergy_spectral`: Proposition 2.8 (`eq:xEL`) and Remark 2.9 (`eq:energies`).
 * `grad_eq_iff_spectral_partialDeriv`, `sameEulerLagrangeEqs_iff_spectral_partialDeriv`:
-  Proposition 4 (`eq:xsameEL`) and Remark `rem:sameEoM`.
+  Proposition 2.10 (`eq:xsameEL`) and Remark 2.11 (`rem:sameEoM`).
 * `gaugeTransformedLagrangian`, `isGeneralEL_gaugeTransformedLagrangian_iff`,
-  `quadraticLagrangian_not_gauge_of_ne_one`: the Gauge transformation remark.
+  `quadraticLagrangian_not_gauge_of_ne_one`: the Gauge transformation remark (Remark 2.12).
 
 ## Source correspondence
 
-* Section 2 (`sec:mmm` and `sec:nnn`), Remark (Trivial case), Propositions 1--4, Remarks
-  `rem:calc1a`, `rem:calc2a`, `eq:energies`, `rem:sameEoM`, and Remark (Gauge transformation).
+* Section 2 (`sec:mmm` and `sec:nnn`), Remark 2.1 (Trivial case), Propositions 2.2, 2.3, 2.8, 2.10,
+  Remarks `rem:calc1a`, `rem:calc2a`, `eq:energies`, `rem:sameEoM`, and Remark 2.12.
 
 ## Formalization Notes
 
@@ -303,6 +307,114 @@ theorem hessian_comm_of_grad_eq {A : Matrix (Fin n) (Fin n) ℝ} (hA : A.IsSymm)
     _ = Aᵀ * (Optimization.hessianMatrix U q)ᵀ := Matrix.transpose_mul _ _
     _ = A * Optimization.hessianMatrix U q := by rw [hA.eq, hsymU.eq]
 
+private lemma contDiffOn_dual_mulVecCLM_gradient {A : Matrix (Fin n) (Fin n) ℝ}
+    {Ω : Set (EuclideanSpace ℝ (Fin n))} (hΩopen : IsOpen Ω)
+    {U : EuclideanSpace ℝ (Fin n) → ℝ} (hU : ContDiffOn ℝ 2 U Ω) :
+    ContDiffOn ℝ 1 (fun q ↦
+      (InnerProductSpace.toDual ℝ (EuclideanSpace ℝ (Fin n))).toContinuousLinearMap
+        (mulVecCLM A (gradient U q))) Ω := by
+  let E := EuclideanSpace ℝ (Fin n)
+  let toDualCLM : E →L[ℝ] StrongDual ℝ E :=
+    (InnerProductSpace.toDual ℝ E).toContinuousLinearMap
+  have hgradC1 : ContDiffOn ℝ 1 (gradient U) Ω := by
+    have hfderivC1 : ContDiffOn ℝ 1 (fderiv ℝ U) Ω :=
+      (hU.fderivWithin hΩopen.uniqueDiffOn (by norm_num)).congr
+        fun y hy ↦ (fderivWithin_of_isOpen hΩopen hy).symm
+    have hEq : gradient U =
+        (InnerProductSpace.toDual ℝ E).symm.toContinuousLinearMap ∘ fderiv ℝ U := rfl
+    rw [hEq]
+    exact (InnerProductSpace.toDual ℝ E).symm.toContinuousLinearMap.contDiff.comp_contDiffOn
+      hfderivC1
+  exact (toDualCLM.comp (mulVecCLM A)).contDiff.comp_contDiffOn hgradC1
+
+private lemma extDeriv_mulVecCLM_gradient_eq_zero {A : Matrix (Fin n) (Fin n) ℝ} (hA : A.IsSymm)
+    {Ω : Set (EuclideanSpace ℝ (Fin n))} (hΩopen : IsOpen Ω)
+    {U : EuclideanSpace ℝ (Fin n) → ℝ} (hU : ContDiffOn ℝ 2 U Ω)
+    (hcomm : ∀ q ∈ Ω, Optimization.hessianMatrix U q * A = A * Optimization.hessianMatrix U q)
+    (q : EuclideanSpace ℝ (Fin n)) (hq : q ∈ Ω) :
+    extDeriv (fun y ↦
+      (ContinuousAlternatingMap.ofSubsingletonLIE (𝕜 := ℝ) (E := EuclideanSpace ℝ (Fin n))
+        (F := ℝ) (0 : Fin 1)).toLinearIsometry.toContinuousLinearMap
+        ((InnerProductSpace.toDual ℝ (EuclideanSpace ℝ (Fin n))).toContinuousLinearMap
+          (mulVecCLM A (gradient U y)))) q = 0 := by
+  let E := EuclideanSpace ℝ (Fin n)
+  let toDualCLM : E →L[ℝ] StrongDual ℝ E :=
+    (InnerProductSpace.toDual ℝ E).toContinuousLinearMap
+  let toForm : StrongDual ℝ E →L[ℝ] E [⋀^Fin 1]→L[ℝ] ℝ :=
+    (ContinuousAlternatingMap.ofSubsingletonLIE (𝕜 := ℝ) (E := E) (F := ℝ)
+      (0 : Fin 1)).toLinearIsometry.toContinuousLinearMap
+  let ω : E → E [⋀^Fin 1]→L[ℝ] ℝ :=
+    fun y ↦ toForm (toDualCLM (mulVecCLM A (gradient U y)))
+  have hgradC1 : ContDiffOn ℝ 1 (gradient U) Ω := by
+    have hfderivC1 : ContDiffOn ℝ 1 (fderiv ℝ U) Ω :=
+      (hU.fderivWithin hΩopen.uniqueDiffOn (by norm_num)).congr
+        fun y hy ↦ (fderivWithin_of_isOpen hΩopen hy).symm
+    have hEq : gradient U =
+        (InnerProductSpace.toDual ℝ E).symm.toContinuousLinearMap ∘ fderiv ℝ U := rfl
+    rw [hEq]
+    exact (InnerProductSpace.toDual ℝ E).symm.toContinuousLinearMap.contDiff.comp_contDiffOn
+      hfderivC1
+  have hωC1 : ContDiffOn ℝ 1 ω Ω :=
+    toForm.contDiff.comp_contDiffOn (contDiffOn_dual_mulVecCLM_gradient hΩopen hU)
+  have hUq : ContDiffAt ℝ 2 U q := hU.contDiffAt (hΩopen.mem_nhds hq)
+  have hdiffU : DifferentiableAt ℝ (fderiv ℝ U) q :=
+    (hUq.fderiv_right (m := 1) (by norm_num)).differentiableAt (by norm_num)
+  have hgradDiff : DifferentiableAt ℝ (gradient U) q :=
+    (hgradC1.contDiffAt (hΩopen.mem_nhds hq)).differentiableAt (by norm_num)
+  have hωDiff : DifferentiableAt ℝ ω q :=
+    (hωC1.contDiffAt (hΩopen.mem_nhds hq)).differentiableAt (by norm_num)
+  have hsymU : (Optimization.hessianMatrix U q).IsSymm :=
+    Optimization.hessianMatrix_isSymm hUq
+  have hfderiv_eval : ∀ u v : E,
+      fderiv ℝ (fun y ↦ ω y (fun _ ↦ u)) q v =
+        v.ofLp ⬝ᵥ ((Optimization.hessianMatrix U q * A) *ᵥ u.ofLp) := by
+    intro u v
+    have hfun : (fun y ↦ ω y (fun _ ↦ u)) =
+        (innerSL ℝ u).comp (mulVecCLM A) ∘ gradient U := by
+      funext y
+      change inner ℝ (mulVecCLM A (gradient U y)) u = inner ℝ u (mulVecCLM A (gradient U y))
+      exact real_inner_comm _ _
+    rw [hfun, (((innerSL ℝ u).comp (mulVecCLM A)).hasFDerivAt.comp q
+      hgradDiff.hasFDerivAt).fderiv, ContinuousLinearMap.comp_apply,
+      ContinuousLinearMap.comp_apply, innerSL_apply_apply, inner_mulVecCLM]
+    have hfg : (fderiv ℝ (gradient U) q v).ofLp = Optimization.hessianMatrix U q *ᵥ v.ofLp := by
+      ext k
+      have hgEq : gradient U =
+          (InnerProductSpace.toDual ℝ E).symm.toContinuousLinearMap ∘ fderiv ℝ U := rfl
+      have hstep : (fderiv ℝ (gradient U) q v).ofLp k =
+          fderiv ℝ (fderiv ℝ U) q v (EuclideanSpace.single k (1 : ℝ)) := by
+        rw [hgEq,
+          ((InnerProductSpace.toDual ℝ E).symm.toContinuousLinearMap.hasFDerivAt.comp q
+            hdiffU.hasFDerivAt).fderiv, ContinuousLinearMap.comp_apply]
+        have h1 : inner ℝ ((InnerProductSpace.toDual ℝ E).symm (fderiv ℝ (fderiv ℝ U) q v))
+            (EuclideanSpace.single k (1 : ℝ)) =
+            fderiv ℝ (fderiv ℝ U) q v (EuclideanSpace.single k (1 : ℝ)) :=
+          InnerProductSpace.toDual_symm_apply
+        rw [← h1, EuclideanSpace.inner_single_right]
+        simp
+      rw [hstep, Optimization.fderiv_fderiv_eq_dotProduct_mulVec,
+        Matrix.dotProduct_mulVec, ← Matrix.mulVec_transpose, hsymU.eq]
+      have hek : (Optimization.hessianMatrix U q *ᵥ v.ofLp) k =
+          inner ℝ (WithLp.toLp 2 (Optimization.hessianMatrix U q *ᵥ v.ofLp))
+            (EuclideanSpace.single k (1 : ℝ)) := by
+        rw [EuclideanSpace.inner_single_right]; simp
+      rw [hek, EuclideanSpace.inner_eq_star_dotProduct]
+      simp [dotProduct_comm]
+    rw [hfg, Matrix.dotProduct_mulVec, ← Matrix.mulVec_transpose, hA.eq,
+      Matrix.dotProduct_mulVec, ← Matrix.mulVec_transpose, hsymU.eq, Matrix.mulVec_mulVec,
+      dotProduct_comm]
+  ext m
+  have hm : m = ![m 0, m 1] := by
+    ext i; fin_cases i <;> rfl
+  rw [hm, TauCeti.extDeriv_apply_pair_of_differentiableAt hωDiff, hfderiv_eval, hfderiv_eval]
+  have hsymMA : (Optimization.hessianMatrix U q * A).IsSymm := by
+    rw [Matrix.IsSymm, Matrix.transpose_mul, hA.eq, hsymU.eq, hcomm q hq]
+  have hswap : (m 1).ofLp ⬝ᵥ ((Optimization.hessianMatrix U q * A) *ᵥ (m 0).ofLp) =
+      (m 0).ofLp ⬝ᵥ ((Optimization.hessianMatrix U q * A) *ᵥ (m 1).ofLp) := by
+    rw [Matrix.dotProduct_mulVec, ← Matrix.mulVec_transpose, hsymMA.eq, dotProduct_comm]
+  rw [hswap, sub_self]
+  rfl
+
 /-- Sufficiency of Hessian commutation on open star-convex domains: on any open star-convex domain
 `Ω ⊆ ℝ^n`, if `A` is symmetric, `U ∈ C²(Ω)`, and `[D²U(q), A] = 0` on `Ω`, then there exists
 `Ũ ∈ C²(Ω)` satisfying `∇Ũ(q) = A ∇U(q)` for all `q ∈ Ω`. -/
@@ -322,77 +434,10 @@ theorem exists_potential_of_hessian_comm_on_starConvex {A : Matrix (Fin n) (Fin 
       (0 : Fin 1)).toLinearIsometry.toContinuousLinearMap
   let ω : E → E [⋀^Fin 1]→L[ℝ] ℝ :=
     fun q ↦ toForm (toDualCLM (mulVecCLM A (gradient U q)))
-  have hgradC1 : ContDiffOn ℝ 1 (gradient U) Ω := by
-    have hfderivC1 : ContDiffOn ℝ 1 (fderiv ℝ U) Ω :=
-      (hU.fderivWithin hΩopen.uniqueDiffOn (by norm_num)).congr
-        fun y hy ↦ (fderivWithin_of_isOpen hΩopen hy).symm
-    have hEq : gradient U =
-        (InnerProductSpace.toDual ℝ E).symm.toContinuousLinearMap ∘ fderiv ℝ U := rfl
-    rw [hEq]
-    exact (InnerProductSpace.toDual ℝ E).symm.toContinuousLinearMap.contDiff.comp_contDiffOn
-      hfderivC1
   have hωC1 : ContDiffOn ℝ 1 ω Ω :=
-    (toForm.comp (toDualCLM.comp (mulVecCLM A))).contDiff.comp_contDiffOn hgradC1
-  have hclosed : ∀ q ∈ Ω, extDeriv ω q = 0 := by
-    intro q hq
-    have hUq : ContDiffAt ℝ 2 U q := hU.contDiffAt (hΩopen.mem_nhds hq)
-    have hdiffU : DifferentiableAt ℝ (fderiv ℝ U) q :=
-      (hUq.fderiv_right (m := 1) (by norm_num)).differentiableAt (by norm_num)
-    have hgradDiff : DifferentiableAt ℝ (gradient U) q :=
-      (hgradC1.contDiffAt (hΩopen.mem_nhds hq)).differentiableAt (by norm_num)
-    have hωDiff : DifferentiableAt ℝ ω q :=
-      (hωC1.contDiffAt (hΩopen.mem_nhds hq)).differentiableAt (by norm_num)
-    have hsymU : (Optimization.hessianMatrix U q).IsSymm :=
-      Optimization.hessianMatrix_isSymm hUq
-    have hfderiv_eval : ∀ u v : E,
-        fderiv ℝ (fun y ↦ ω y (fun _ ↦ u)) q v =
-          v.ofLp ⬝ᵥ ((Optimization.hessianMatrix U q * A) *ᵥ u.ofLp) := by
-      intro u v
-      have hfun : (fun y ↦ ω y (fun _ ↦ u)) =
-          (innerSL ℝ u).comp (mulVecCLM A) ∘ gradient U := by
-        funext y
-        change inner ℝ (mulVecCLM A (gradient U y)) u = inner ℝ u (mulVecCLM A (gradient U y))
-        exact real_inner_comm _ _
-      rw [hfun, (((innerSL ℝ u).comp (mulVecCLM A)).hasFDerivAt.comp q
-        hgradDiff.hasFDerivAt).fderiv, ContinuousLinearMap.comp_apply,
-        ContinuousLinearMap.comp_apply, innerSL_apply_apply, inner_mulVecCLM]
-      have hfg : (fderiv ℝ (gradient U) q v).ofLp = Optimization.hessianMatrix U q *ᵥ v.ofLp := by
-        ext k
-        have hgEq : gradient U =
-            (InnerProductSpace.toDual ℝ E).symm.toContinuousLinearMap ∘ fderiv ℝ U := rfl
-        have hstep : (fderiv ℝ (gradient U) q v).ofLp k =
-            fderiv ℝ (fderiv ℝ U) q v (EuclideanSpace.single k (1 : ℝ)) := by
-          rw [hgEq,
-            ((InnerProductSpace.toDual ℝ E).symm.toContinuousLinearMap.hasFDerivAt.comp q
-              hdiffU.hasFDerivAt).fderiv, ContinuousLinearMap.comp_apply]
-          have h1 : inner ℝ ((InnerProductSpace.toDual ℝ E).symm (fderiv ℝ (fderiv ℝ U) q v))
-              (EuclideanSpace.single k (1 : ℝ)) =
-              fderiv ℝ (fderiv ℝ U) q v (EuclideanSpace.single k (1 : ℝ)) :=
-            InnerProductSpace.toDual_symm_apply
-          rw [← h1, EuclideanSpace.inner_single_right]
-          simp
-        rw [hstep, Optimization.fderiv_fderiv_eq_dotProduct_mulVec,
-          Matrix.dotProduct_mulVec, ← Matrix.mulVec_transpose, hsymU.eq]
-        have hek : (Optimization.hessianMatrix U q *ᵥ v.ofLp) k =
-            inner ℝ (WithLp.toLp 2 (Optimization.hessianMatrix U q *ᵥ v.ofLp))
-              (EuclideanSpace.single k (1 : ℝ)) := by
-          rw [EuclideanSpace.inner_single_right]; simp
-        rw [hek, EuclideanSpace.inner_eq_star_dotProduct]
-        simp [dotProduct_comm]
-      rw [hfg, Matrix.dotProduct_mulVec, ← Matrix.mulVec_transpose, hA.eq,
-        Matrix.dotProduct_mulVec, ← Matrix.mulVec_transpose, hsymU.eq, Matrix.mulVec_mulVec,
-        dotProduct_comm]
-    ext m
-    have hm : m = ![m 0, m 1] := by
-      ext i; fin_cases i <;> rfl
-    rw [hm, TauCeti.extDeriv_apply_pair_of_differentiableAt hωDiff, hfderiv_eval, hfderiv_eval]
-    have hsymMA : (Optimization.hessianMatrix U q * A).IsSymm := by
-      rw [Matrix.IsSymm, Matrix.transpose_mul, hA.eq, hsymU.eq, hcomm q hq]
-    have hswap : (m 1).ofLp ⬝ᵥ ((Optimization.hessianMatrix U q * A) *ᵥ (m 0).ofLp) =
-        (m 0).ofLp ⬝ᵥ ((Optimization.hessianMatrix U q * A) *ᵥ (m 1).ofLp) := by
-      rw [Matrix.dotProduct_mulVec, ← Matrix.mulVec_transpose, hsymMA.eq, dotProduct_comm]
-    rw [hswap, sub_self]
-    rfl
+    toForm.contDiff.comp_contDiffOn (contDiffOn_dual_mulVecCLM_gradient hΩopen hU)
+  have hclosed : ∀ q ∈ Ω, extDeriv ω q = 0 :=
+    extDeriv_mulVecCLM_gradient_eq_zero hA hΩopen hU hcomm
   rcases hΩstar.exists_contDiffOn_forall_extDeriv_eq hΩopen (r := 1) le_rfl hωC1 hclosed with
     ⟨α, hαC1, _, hαExt⟩
   let evalEmpty : (E [⋀^Fin 0]→L[ℝ] ℝ) →L[ℝ] ℝ :=
@@ -421,7 +466,7 @@ theorem exists_potential_of_hessian_comm_on_starConvex {A : Matrix (Fin n) (Fin 
     refine ⟨(evalEmpty.contDiff.comp_contDiffOn hαC1).differentiableOn (by norm_num),
       by simp, ?_⟩
     have hfC1 : ContDiffOn ℝ 1 (fun q ↦ toDualCLM (mulVecCLM A (gradient U q))) Ω :=
-      (toDualCLM.comp (mulVecCLM A)).contDiff.comp_contDiffOn hgradC1
+      contDiffOn_dual_mulVecCLM_gradient hΩopen hU
     exact hfC1.congr fun q hq ↦ by rw [fderivWithin_of_isOpen hΩopen hq, hfderivUt q hq]
   refine ⟨Utilde, hUtC2, fun q hq ↦ ?_⟩
   have hgrad_eq : gradient Utilde q = mulVecCLM A (gradient U q) := by
@@ -429,6 +474,44 @@ theorem exists_potential_of_hessian_comm_on_starConvex {A : Matrix (Fin n) (Fin 
     rw [toDual_gradient]
     exact hfderivUt q hq
   rw [hgrad_eq, mulVecCLM_apply_ofLp]
+
+/-- Sufficiency of Hessian commutation on arbitrary simply connected open domains: on any
+simply connected open subset `Ω ⊆ ℝ^n`, if `A` is symmetric, `U ∈ C²(Ω)`, and `[D²U(q), A] = 0`
+on `Ω`, then there exists `Ũ ∈ C²(Ω)` satisfying `∇Ũ(q) = A ∇U(q)` for all `q ∈ Ω`. -/
+theorem exists_potential_of_hessian_comm_on_simplyConnected {A : Matrix (Fin n) (Fin n) ℝ}
+    (hA : A.IsSymm) {Ω : Set (EuclideanSpace ℝ (Fin n))}
+    (hΩsc : IsSimplyConnected Ω) (hΩopen : IsOpen Ω)
+    {U : EuclideanSpace ℝ (Fin n) → ℝ} (hU : ContDiffOn ℝ 2 U Ω)
+    (hcomm : ∀ q ∈ Ω, Optimization.hessianMatrix U q * A = A * Optimization.hessianMatrix U q) :
+    ∃ Utilde : EuclideanSpace ℝ (Fin n) → ℝ,
+      ContDiffOn ℝ 2 Utilde Ω ∧
+        ∀ q ∈ Ω, (gradient Utilde q).ofLp = A *ᵥ (gradient U q).ofLp := by
+  let E := EuclideanSpace ℝ (Fin n)
+  let toDualCLM : E →L[ℝ] StrongDual ℝ E :=
+    (InnerProductSpace.toDual ℝ E).toContinuousLinearMap
+  let φ : E → E →L[ℝ] ℝ := fun q ↦ toDualCLM (mulVecCLM A (gradient U q))
+  have hφC1 : ContDiffOn ℝ 1 φ Ω := contDiffOn_dual_mulVecCLM_gradient hΩopen hU
+  have hclosed : ∀ q ∈ Ω, extDeriv (fun y ↦
+      ContinuousAlternatingMap.ofSubsingletonLIE (𝕜 := ℝ) (E := E) (F := ℝ)
+        (0 : Fin 1) (φ y)) q = 0 :=
+    fun q hq ↦ extDeriv_mulVecCLM_gradient_eq_zero hA hΩopen hU hcomm q hq
+  have hloc : TauCeti.HasLocalPotentials Ω φ :=
+    TauCeti.hasLocalPotentials_of_extDeriv_eq_zero hΩopen hφC1 hclosed
+  rcases exists_hasFDerivAt_of_hasLocalPotentials_of_isSimplyConnected hΩsc hloc with
+    ⟨Utilde, hfderiv⟩
+  have hUtC2 : ContDiffOn ℝ 2 Utilde Ω := by
+    have h2 : (2 : WithTop ℕ∞) = (1 : ℕ) + 1 := by norm_num
+    rw [h2, contDiffOn_succ_iff_fderivWithin hΩopen.uniqueDiffOn]
+    refine ⟨fun q hq ↦ (hfderiv q hq).differentiableAt.differentiableWithinAt, by simp, ?_⟩
+    exact hφC1.congr fun q hq ↦ by rw [fderivWithin_of_isOpen hΩopen hq, (hfderiv q hq).fderiv]
+  refine ⟨Utilde, hUtC2, fun q hq ↦ ?_⟩
+  have hgrad_eq : gradient Utilde q = mulVecCLM A (gradient U q) := by
+    apply (InnerProductSpace.toDual ℝ E).injective
+    rw [toDual_gradient]
+    exact (hfderiv q hq).fderiv
+  rw [hgrad_eq, mulVecCLM_apply_ofLp]
+
+
 
 /-- Global equivalence on `ℝ^n` between existence of a compatible potential `Ũ` and Hessian
 commutation: for a symmetric matrix `A` and a `C^2` potential `U`, there exists a `C^2` potential
@@ -518,7 +601,7 @@ theorem partialDeriv_eq_sum_spectralPotential {Q : Matrix (Fin n) (Fin n) ℝ}
 
 end SpectralDerivatives
 
-/-! ### Proposition 3 and Remark `eq:energies`: Spectral equations of motion and energies -/
+/-! ### Proposition 2.8 and Remark 2.9 (`eq:energies`): Spectral equations of motion and energies -/
 
 section SpectralEL
 

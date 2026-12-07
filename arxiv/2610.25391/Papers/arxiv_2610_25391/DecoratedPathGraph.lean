@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Zhidan Li, Kuan Yang, "Rapid Mixing for
    Sampling Colorings of Random Graphs up to Tree Uniqueness Threshold", arXiv:2610.25391,
-   https://arxiv.org/abs/2610.25391v1. Original paper copyright (c) 2026 the author(s), licensed
+   https://arxiv.org/abs/2610.25391v2. Original paper copyright (c) 2026 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
    statements and proofs translated and formalized in Lean 4; no endorsement by the original
@@ -26,7 +26,7 @@ import Mathlib.Tactic.Linarith
 Defines canonical isolated decorated paths `DecoratedPathCand n k q` (`H_k`: a `k`-vertex path
 with `q - 2` private leaves per spine vertex) on `Fin n`, proves exact graph/forbidden-edge
 counts, and establishes mutual exclusion for overlapping candidates plus disjoint-union edge
-counts (`arXiv:2610.25391v1`, `section/coupling-independence.tex`, lines 1479–1525).
+counts (`arXiv:2610.25391v2`, `section/coupling-independence.tex`, lines 1479–1525).
 
 All declarations reside in `namespace Papers.arxiv_2610_25391`.
 

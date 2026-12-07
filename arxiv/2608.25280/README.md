@@ -1,5 +1,7 @@
 # Empirical-Bayes Elastic-Net Computation for Exponential Random Graph Models (`arXiv:2608.25280v1`)
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Formalization in Lean 4 of Dan Han, Vicki Modisette, Ting Li, and Akidul Haque, *Empirical-Bayes Elastic-Net Computation for Exponential Random Graph Models* (`arXiv:2608.25280v1`, staged source `main.tex`).
 
 ## Source & Attribution

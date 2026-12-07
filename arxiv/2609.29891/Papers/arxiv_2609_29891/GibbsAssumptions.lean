@@ -2,7 +2,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Jens Scholten,
    "Long Time Behaviour of the Two-Component Becker--Döring System",
-   arXiv:2609.29891 (v1), https://arxiv.org/abs/2609.29891v1.
+   arXiv:2609.29891 (v2), https://arxiv.org/abs/2609.29891v2.
    Original paper copyright (c) 2026 Jens Scholten, licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see Section 5 of https://creativecommons.org/licenses/by/4.0/legalcode).
@@ -27,7 +27,7 @@ formula $z \xi_{\mathrm{crit}} \varphi(\xi_{\mathrm{crit}}) + w (1 - \xi_{\mathr
 \psi(\xi_{\mathrm{crit}})$ (Claim 5 of Proposition 3.5), and proves the uniform localization of
 level maximizers $r_m(n), r^m(n)$ around $\xi_{\mathrm{crit}}(z, w)$ (Claim 4 of Proposition 3.5)
 for Jens Scholten, *Long Time Behaviour of the Two-Component Becker--Döring System*,
-`arXiv:2609.29891v1`.
+`arXiv:2609.29891v2`.
 
 ## Main declarations
 
@@ -52,7 +52,7 @@ for Jens Scholten, *Long Time Behaviour of the Two-Component Becker--Döring Sys
 None.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2609_29891
 
@@ -60,6 +60,7 @@ namespace Papers.arxiv_2609_29891
 
 /-- Critical composition $\xi_{\mathrm{crit}}(z, w) \in [0, 1]$ maximizing the binding energy
 $G_{z,w}(\xi) = \xi \ln z + (1 - \xi) \ln w + \Phi(\xi)$ on $[0, 1]$. -/
+@[expose]
 noncomputable def xiCrit (Φ : ℝ → ℝ) (z w : ℝ) : ℝ :=
   if z ≤ 0 then 0
   else if w ≤ 0 then 1
@@ -251,6 +252,7 @@ theorem xiCrit_spec {Q : ℕ × ℕ → ℝ} {Φ : ℝ → ℝ} {f g : ℕ × �
       · exact hanti_R ⟨le_rfl, hξc_Ioo.2.le⟩ ⟨hgt.le, hξ.2⟩ hgt
 
 /-- Asymptotic level growth rate $m_\infty(z, w)$ associated with the Gibbs potential $\Phi$. -/
+@[expose]
 noncomputable def gibbsRateLimit (Φ : ℝ → ℝ) (z w : ℝ) : ℝ :=
   if z ≤ 0 then w * Real.exp (Φ 0)
   else if w ≤ 0 then z * Real.exp (Φ 1)

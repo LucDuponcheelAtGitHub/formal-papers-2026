@@ -1,5 +1,7 @@
 # Bilinear Systems with Quadratic Outputs: $\mathcal{H}_2$ Analysis, Optimality Conditions for Model Reduction, and Algorithmic Solutions (`arXiv:2607.19507`)
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of the $\mathcal{H}_2$ system theory, output and model-reduction error bounds, first-order necessary $\mathcal{H}_2$ optimality conditions, Petrov–Galerkin projection characterization, and BQO-TSIA convergence optimality theorem for bilinear systems with quadratic outputs (BQO) from Sections 1–5 of `arXiv:2607.19507v1`.
 
 ## Formalization Notes

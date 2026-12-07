@@ -30,8 +30,8 @@ import Mathlib.Topology.Algebra.InfiniteSum.Real
 
 This module proves absolute summability of the untangled series for $S_{\mathrm{main}}^{(i)}$,
 establishes the exact decomposition $S^{(i)} = S_{\mathrm{main}}^{(i)} + E_1^{(i)} + E_2^{(i)}$
-(Definition 6.8), and proves Proposition 6.9 in Section 6B of Qijun Gu and Minh Quang Nguyễn's
-conditional power-saving bound for Sárközy's theorem on shifted primes (`arXiv:2609.14471v4`,
+(Definition 6.4), and proves Proposition 6.3 in Section 6 of Qijun Gu and Minh Quang Nguyễn's
+conditional power-saving bound for Sárközy's theorem on shifted primes (`arXiv:2609.14471v2`,
 `conditional_paper_v4.tex`, lines 1117–1200) under standard Lean axioms.
 
 ## Main declarations
@@ -42,10 +42,10 @@ conditional power-saving bound for Sárközy's theorem on shifted primes (`arXiv
   `Papers.arxiv_2609_14471.summable_abs_mainTermTwo`,
   `Papers.arxiv_2609_14471.summable_mainTermTwo`,
   `Papers.arxiv_2609_14471.summable_coeffSErrTwoTwo_term`:
-  Absolute summability of the untruncated series and truncation-tail sums in Definition 6.8.
+  Absolute summability of the untruncated series and truncation-tail sums in Definition 6.4.
 - `Papers.arxiv_2609_14471.coeffSMainOne_eq`, `Papers.arxiv_2609_14471.coeffSMainTwo_eq`:
   Euler-product formulas for $S_{\mathrm{main}}^{(1)}$ and $S_{\mathrm{main}}^{(2)}$
-  (Proposition 6.9).
+  (Proposition 6.3).
 - `Papers.arxiv_2609_14471.coeffSOne_eq_add_err`,
   `Papers.arxiv_2609_14471.coeffSTwo_eq_add_err`:
   Exact decompositions $S^{(i)}(q_1, q_2, q_3) = S_{\mathrm{main}}^{(i)} + E_1^{(i)} + E_2^{(i)}$.
@@ -53,7 +53,7 @@ conditional power-saving bound for Sárközy's theorem on shifted primes (`arXiv
 ## Source correspondence
 
 - `conditional_paper_v4.tex`, Section 6 (lines 1117–1200):
-  `\label{def:main and error terms for S coeffs}` and `\label{prop:main terms for S}`.
+  Definition 6.4 and Proposition 6.3.
 
 ## Formalization Notes
 
@@ -953,7 +953,7 @@ theorem summable_coeffSErrTwoTwo_term (R Q : ℝ) (q₁ q₂ q₃ : ℕ) :
   (summable_abs_mainTermTwo q₁ q₂ q₃).of_norm_bounded (fun p ↦ by
     split_ifs <;> simp [Real.norm_eq_abs])
 
-/-! ### Proposition 6.9 -/
+/-! ### Proposition 6.3 -/
 
 private lemma prod_localMainFactor_cases_eq {q₁ q₂ q₃ : ℕ} {P : Finset ℕ}
     (hP_pr : ∀ p ∈ P, p.Prime)
@@ -1124,7 +1124,7 @@ private lemma tprod_eulerFactorC_eq (q : ℕ) :
       ∏' p : Nat.Primes, if ¬((p : ℕ) ∣ q) then eulerFactorC p else 1 :=
   tprod_congr fun p ↦ by by_cases hp : (p : ℕ) ∣ q <;> simp [hp, eulerFactorC]
 
-/-- Proposition 6.9 (`\label{prop:main terms for S}`, first part):
+/-- Proposition 6.3 (first part):
 for $q_1, q_2, q_3 \ge 1$ pairwise coprime with $q_1, q_2$ squarefree,
 $S_{\mathrm{main}}^{(1)}(q_1, q_2, q_3) = C(q_1 q_2 q_3)\, h(q_1 q_2)\, k(q_3)$. -/
 theorem coeffSMainOne_eq {q₁ q₂ q₃ : ℕ} (hq₁ : 1 ≤ q₁) (hq₂ : 1 ≤ q₂) (hq₃ : 1 ≤ q₃)
@@ -1181,7 +1181,7 @@ theorem coeffSMainOne_eq {q₁ q₂ q₃ : ℕ} (hq₁ : 1 ≤ q₁) (hq₂ : 1 
   exact (le_trans (dist_triangle_left _ _ _)
     (add_le_add hF_sum.le (dist_mul_tprod_lt (hs₀ s hs₀_sub)).le)).trans_eq (add_halves ε)
 
-/-- Proposition 6.9 (`\label{prop:main terms for S}`, second part):
+/-- Proposition 6.3 (second part):
 for odd pairwise coprime $q_1, q_2, q_3 \ge 1$ with $q_1, q_2$ squarefree,
 $S_{\mathrm{main}}^{(2)}(q_1, q_2, q_3) = \frac{1}{14} S_{\mathrm{main}}^{(1)}(q_1, q_2, q_3)$. -/
 theorem coeffSMainTwo_eq {q₁ q₂ q₃ : ℕ} (hq₁ : 1 ≤ q₁) (hq₂ : 1 ≤ q₂) (hq₃ : 1 ≤ q₃)
@@ -1361,7 +1361,7 @@ theorem coeffSMainTwo_eq {q₁ q₂ q₃ : ℕ} (hq₁ : 1 ≤ q₁) (hq₂ : 1 
 /-! ### Exact decomposition $S^{(i)} = S_{\mathrm{main}}^{(i)} + E_1^{(i)} + E_2^{(i)}$ -/
 
 /-- Exact decomposition $S^{(1)}(q_1, q_2, q_3) = S_{\mathrm{main}}^{(1)}(q_1, q_2, q_3) +
-E_1^{(1)}(q_1, q_2, q_3) + E_2^{(1)}(q_1, q_2, q_3)$ (Definition 6.8). -/
+E_1^{(1)}(q_1, q_2, q_3) + E_2^{(1)}(q_1, q_2, q_3)$ (Definition 6.4). -/
 theorem coeffSOne_eq_add_err {R Q : ℝ} (hR : 1 ≤ R) (hQ : 1 ≤ Q) (T : ℝ)
     {q₁ q₂ : ℕ} (hq₁ : 1 ≤ q₁) (hq₂ : 1 ≤ q₂) (q₃ : ℕ) :
     coeffSOne R Q T q₁ q₂ q₃ =
@@ -1400,7 +1400,7 @@ theorem coeffSOne_eq_add_err {R Q : ℝ} (hR : 1 ≤ R) (hQ : 1 ≤ Q) (T : ℝ)
   linarith
 
 /-- Exact decomposition $S^{(2)}(q_1, q_2, q_3) = S_{\mathrm{main}}^{(2)}(q_1, q_2, q_3) +
-E_1^{(2)}(q_1, q_2, q_3) + E_2^{(2)}(q_1, q_2, q_3)$ (Definition 6.8). -/
+E_1^{(2)}(q_1, q_2, q_3) + E_2^{(2)}(q_1, q_2, q_3)$ (Definition 6.4). -/
 theorem coeffSTwo_eq_add_err {R Q : ℝ} (hR : 1 ≤ R) (hQ : 1 ≤ Q) (T : ℝ)
     {q₁ q₂ q₃ : ℕ} (hq₁ : Odd q₁) (hq₂ : Odd q₂) (hq₃ : Odd q₃) :
     coeffSTwo R Q T q₁ q₂ q₃ =

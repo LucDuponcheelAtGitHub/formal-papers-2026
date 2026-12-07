@@ -1,5 +1,7 @@
 # Formalization of `arXiv:2606.21104`: *On the Weak Right Order of Right-Angled Coxeter Systems*
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 ## Formalization Notes
 
 Source: Harrison Gimenez, *"On the Weak Right Order of Right-Angled Coxeter Systems"* (`arXiv:2606.21104`, CC BY 4.0).
@@ -9,7 +11,7 @@ Source: Harrison Gimenez, *"On the Weak Right Order of Right-Angled Coxeter Syst
 - **Title**: *On the Weak Right Order of a Right-Angled Coxeter System*
 - **Author(s)**: Harrison Gimenez
 - **Copyright**: Copyright © 2026 Harrison Gimenez (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2606.21104 (`arXiv:2606.21104`); arXiv math.GR (2026)
+- **Source**: https://arxiv.org/abs/2606.21104 (`arXiv:2606.21104v1`); arXiv math.GR (2026)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` are an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.

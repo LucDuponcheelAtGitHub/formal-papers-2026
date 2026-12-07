@@ -29,7 +29,7 @@ import Mathlib.Tactic.Ring
 # Area Invariance, First-Order Cayley--Klein Degeneration, and Formalization Witnesses
 
 This module formalizes Appendix A and Appendix B of Masanori Nakazato,
-*Affine Angles via Area Cross Ratio and Isoptic Hyperbolas* (`arXiv:2603.22218v1`), together
+*Affine Angles via Area Cross Ratio and Isoptic Hyperbolas* (`arXiv:2603.22218v2`), together
 with explicit compiling witnesses for items 1–3 of `README.md` (`## Formalization Notes`).
 
 ## Main declarations
@@ -56,7 +56,7 @@ with explicit compiling witnesses for items 1–3 of `README.md` (`## Formalizat
 
 ## Source correspondence
 
-Citing `affine-angles-acr.tex` (`arXiv:2603.22218v1`):
+Citing `affine-angles-acr.tex` (`arXiv:2603.22218v2`):
 
 * Appendix A, Propositions 10–12 (`affine-angles-acr.tex:1967-2154`):
   `circleChordIntersection_on_chords`, `circle_area_invariance`,

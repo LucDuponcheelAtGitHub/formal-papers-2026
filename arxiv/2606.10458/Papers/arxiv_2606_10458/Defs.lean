@@ -67,7 +67,7 @@ This module defines the mathematical objects used throughout the formalization o
 None.
 -/
 
-@[expose] public section
+public section
 
 noncomputable section
 
@@ -84,7 +84,7 @@ variable {Ω α : Type*}
 
 /-- Minimum mean squared error $\mathrm{mmse}(W \mid X) = \inf_{g : \alpha \to \mathbb{R}}
 \mathbb{E}[(W - g(X))^2]$ of estimating a real-valued random variable `W` from `X` under `P`. -/
-def mmse [MeasurableSpace Ω] (P : Measure Ω) (W : Ω → ℝ) (X : Ω → α) : ℝ :=
+@[expose] def mmse [MeasurableSpace Ω] (P : Measure Ω) (W : Ω → ℝ) (X : Ω → α) : ℝ :=
   sInf {v : ℝ | ∃ g : α → ℝ, v = ∫ ω, (W ω - g (X ω)) ^ 2 ∂P}
 
 /-- Definitional unfolding of `mmse`. -/
@@ -123,7 +123,7 @@ theorem mmse_eq_of_forall_le [MeasurableSpace Ω] (P : Measure Ω) (W : Ω → �
 
 /-- Law-level minimum mean squared error $\mathrm{mmse}(W \mid f(W))$ for a source distribution
 `μ` on `ℝ` and a quantizer `f : ℝ → α`. -/
-def lawMmse (μ : Measure ℝ) (f : ℝ → α) : ℝ :=
+@[expose] def lawMmse (μ : Measure ℝ) (f : ℝ → α) : ℝ :=
   mmse μ id f
 
 /-- Definitional unfolding of `lawMmse`. -/
@@ -133,7 +133,7 @@ theorem lawMmse_def (μ : Measure ℝ) (f : ℝ → α) :
 
 /-- Fiberwise conditional expectation $\mathbb{E}[W \mid X = i] = P(X = i)^{-1}
 \int_{\{X = i\}} W \, dP$, taking the value `0` on null fibers. -/
-def condMean [MeasurableSpace Ω] (P : Measure Ω) (W : Ω → ℝ) (X : Ω → α) (i : α) : ℝ :=
+@[expose] def condMean [MeasurableSpace Ω] (P : Measure Ω) (W : Ω → ℝ) (X : Ω → α) (i : α) : ℝ :=
   (P.real (X ⁻¹' {i}))⁻¹ * ∫ ω in X ⁻¹' {i}, W ω ∂P
 
 /-- Definitional unfolding of `condMean`. -/
@@ -156,7 +156,7 @@ theorem measureReal_mul_condMean [MeasurableSpace Ω] (P : Measure Ω) (W : Ω �
 
 /-- Law-level fiberwise conditional mean $\mathbb{E}[W \mid f(W) = i]$ for a source law `μ` on `ℝ`
 and a quantizer `f : ℝ → α`. -/
-def lawCondMean (μ : Measure ℝ) (f : ℝ → α) (i : α) : ℝ :=
+@[expose] def lawCondMean (μ : Measure ℝ) (f : ℝ → α) (i : α) : ℝ :=
   condMean μ id f i
 
 /-- Definitional unfolding of `lawCondMean`. -/
@@ -171,7 +171,7 @@ end MmseAndCondMean
 section AdmissiblePartitions
 
 /-- Lebesgue measure restricted to the open unit interval `(0, 1)`. -/
-def uniformUnitMeasure : Measure ℝ :=
+@[expose] def uniformUnitMeasure : Measure ℝ :=
   volume.restrict (Set.Ioo (0 : ℝ) 1)
 
 /-- Definitional unfolding of `uniformUnitMeasure`. -/
@@ -192,7 +192,7 @@ theorem uniformUnitMeasure_eq_restrict_Icc :
 /-- An ordered $k$-tuple of sets `S : Fin k → Set ℝ` is an **admissible partition** of `(0, 1)`
 for a target distribution `p : PMF (Fin k)` if its parts are measurable subsets of `(0, 1)` that
 are pairwise disjoint, cover `(0, 1)`, and have Lebesgue measures `p i`. -/
-def IsAdmissiblePartition {k : ℕ} (p : PMF (Fin k)) (S : Fin k → Set ℝ) : Prop :=
+@[expose] def IsAdmissiblePartition {k : ℕ} (p : PMF (Fin k)) (S : Fin k → Set ℝ) : Prop :=
   (∀ i, MeasurableSet (S i)) ∧
     (∀ i, S i ⊆ Set.Ioo (0 : ℝ) 1) ∧
     Pairwise (Disjoint on S) ∧
@@ -211,7 +211,7 @@ theorem isAdmissiblePartition_def {k : ℕ} (p : PMF (Fin k)) (S : Fin k → Set
 
 /-- Characterization of `IsAdmissiblePartition` by measurability, containment in `(0, 1)`,
 pairwise disjointness, full union, and prescribed part masses. -/
-@[simp, grind =]
+@[grind =]
 theorem isAdmissiblePartition_iff {k : ℕ} (p : PMF (Fin k)) (S : Fin k → Set ℝ) :
     IsAdmissiblePartition p S ↔
       (∀ i, MeasurableSet (S i)) ∧
@@ -249,7 +249,7 @@ theorem uniformUnitMeasure_real_eq_volume_real {s : Set ℝ} (hs : s ⊆ Set.Ioo
     Measure.restrict_apply' measurableSet_Ioo, Set.inter_eq_left.mpr hs]
 
 /-- Induced conditional quantile mean $m_i = p_i^{-1} \int_{S_i} Q_\mu(u) \, du$ on cell `S i`. -/
-def partitionCondMean {k : ℕ} (μ : Measure ℝ) (p : PMF (Fin k)) (S : Fin k → Set ℝ)
+@[expose] def partitionCondMean {k : ℕ} (μ : Measure ℝ) (p : PMF (Fin k)) (S : Fin k → Set ℝ)
     (i : Fin k) : ℝ :=
   ((p i).toReal)⁻¹ * ∫ u in S i, μ.quantile u
 
@@ -268,7 +268,8 @@ theorem mul_partitionCondMean {k : ℕ} (μ : Measure ℝ) (p : PMF (Fin k)) (S 
 
 /-- Second-moment conditional-mean objective $\sum_{i=0}^{k-1} p_i m_i^2$ of an ordered partition
 `S : Fin k → Set ℝ`. -/
-def partitionObjective {k : ℕ} (μ : Measure ℝ) (p : PMF (Fin k)) (S : Fin k → Set ℝ) : ℝ :=
+@[expose] def partitionObjective {k : ℕ} (μ : Measure ℝ) (p : PMF (Fin k)) (S : Fin k → Set ℝ) :
+    ℝ :=
   ∑ i : Fin k, (p i).toReal * partitionCondMean μ p S i ^ 2
 
 /-- Definitional unfolding of `partitionObjective`. -/
@@ -298,7 +299,7 @@ section ContiguousPartitions
 variable {k : ℕ}
 
 /-- Cumulative target probability $q_r = \sum_{j < r} p_{\sigma(j)}$ under permutation `σ`. -/
-def cumProb (p : PMF (Fin k)) (σ : Equiv.Perm (Fin k)) (r : ℕ) : ℝ :=
+@[expose] def cumProb (p : PMF (Fin k)) (σ : Equiv.Perm (Fin k)) (r : ℕ) : ℝ :=
   ∑ j ∈ Finset.univ.filter (fun j : Fin k ↦ j.val < r), (p (σ j)).toReal
 
 /-- Definitional unfolding of `cumProb`. -/
@@ -366,7 +367,7 @@ theorem cumProb_le_one (p : PMF (Fin k)) (σ : Equiv.Perm (Fin k)) (r : ℕ) :
 
 /-- Contiguous interval partition `S*` associated with permutation `σ`: cell `σ r` is the
 subinterval `[q_r, q_{r+1}) ∩ (0, 1)`. -/
-def contiguousPartition (p : PMF (Fin k)) (σ : Equiv.Perm (Fin k)) (i : Fin k) : Set ℝ :=
+@[expose] def contiguousPartition (p : PMF (Fin k)) (σ : Equiv.Perm (Fin k)) (i : Fin k) : Set ℝ :=
   Set.Ioo (0 : ℝ) 1 ∩
     Set.Ico (cumProb p σ (σ.symm i).val) (cumProb p σ ((σ.symm i).val + 1))
 
@@ -468,7 +469,7 @@ theorem isAdmissiblePartition_contiguousPartition (p : PMF (Fin k)) (σ : Equiv.
       ENNReal.toReal_ofReal (sub_nonneg.mpr hab), hdiff]
 
 /-- Cumulative distribution function $F_q(i) = \sum_{j \le i} q(j)$ of a PMF `q : PMF (Fin k)`. -/
-def discreteCdf (q : PMF (Fin k)) (i : Fin k) : ℝ :=
+@[expose] def discreteCdf (q : PMF (Fin k)) (i : Fin k) : ℝ :=
   ∑ j ∈ Finset.univ.filter (fun j : Fin k ↦ j ≤ i), (q j).toReal
 
 /-- Definitional unfolding of `discreteCdf`. -/
@@ -490,7 +491,7 @@ theorem discreteCdf_eq_cumProb (q : PMF (Fin k)) (i : Fin k) :
 
 /-- Generalized right-continuous inverse CDF $F_q^{-1}(u)$ of a PMF `q : PMF (Fin k)`, returning
 the least index `i : Fin k` with `u < F_q(i)` (and `k - 1` when `1 ≤ u`). -/
-def discreteInvCdf [NeZero k] (q : PMF (Fin k)) (u : ℝ) : Fin k :=
+@[expose] def discreteInvCdf [NeZero k] (q : PMF (Fin k)) (u : ℝ) : Fin k :=
   if h : (Finset.univ.filter fun i : Fin k ↦ u < discreteCdf q i).Nonempty then
     (Finset.univ.filter fun i : Fin k ↦ u < discreteCdf q i).min' h
   else
@@ -557,7 +558,7 @@ theorem discreteInvCdf_eq_iff [NeZero k] (q : PMF (Fin k)) {u : ℝ} (hu0 : 0 �
 /-- Closed-form candidate optimal quantizer
 $f^*_\sigma(w) = \sigma(F_{\sigma^{-1}(X)}^{-1}(F_\mu(w)))$
 associated with source law `μ`, target distribution `p`, and permutation `σ`. -/
-def optimalQuantizer [NeZero k] (μ : Measure ℝ) (p : PMF (Fin k)) (σ : Equiv.Perm (Fin k))
+@[expose] def optimalQuantizer [NeZero k] (μ : Measure ℝ) (p : PMF (Fin k)) (σ : Equiv.Perm (Fin k))
     (w : ℝ) : Fin k :=
   σ (discreteInvCdf (p.map σ.symm) (ProbabilityTheory.cdf μ w))
 

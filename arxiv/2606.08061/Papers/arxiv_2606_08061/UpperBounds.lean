@@ -23,7 +23,7 @@ public import Papers.arxiv_2606_08061.Properties
 This module formalizes the sharp upper bound on the squared second largest spectral distance from
 `1` of the normalized Laplacian in terms of the two-step Cheeger constant `h̃(G)`, together with
 its equality characterization and Bernoulli-type corollary, under standard Lean axioms, following
-Beers–Mulas–Petr (`arXiv:2606.08061v1`):
+Beers–Mulas–Petr (`arXiv:2606.08061v2`):
 
 1. **Auxiliary fraction and probabilistic inequalities (`min_le_mediant`, `mediant_le_max`,
    `measure_ratio_ge_expectation_div_pos`, `exists_ratio_ge_weighted_avg`)**: mediant bounds for
@@ -54,7 +54,7 @@ Beers–Mulas–Petr (`arXiv:2606.08061v1`):
 ## Source correspondence
 
 Corresponds to Section 6 and Section 7 of
-`Cheeger.tex` (`arXiv:2606.08061v1`):
+`Cheeger.tex` (`arXiv:2606.08061v2`):
 - `\label{thm:upper}`, `\label{cor:upper}`.
 - `\label{rmk:minmax}`, `\label{cl:equality}`.
 

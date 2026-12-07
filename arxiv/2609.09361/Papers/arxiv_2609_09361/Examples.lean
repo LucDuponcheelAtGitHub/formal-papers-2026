@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Binh Nguyen, Shuangqing Wei, Truong X.
-   Nghiem, "Communication-efficient ADMM over Hierarchical Networks", arXiv:2609.09361 (v1),
+   Nghiem, "Communication-efficient ADMM over Hierarchical Networks", arXiv:2609.09361 (v2),
    https://arxiv.org/abs/2609.09361. Original paper copyright (c) 2026 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -25,7 +25,7 @@ import TauCeti.Analysis.SpecialFunctions.Sigmoid
 # Concrete Hierarchical Network Topologies, Applications, and Non-Vacuity Witnesses
 
 Formalizes the concrete network topologies and application problem formulations from Section 2.1
-and Section 5 (`\ref{sec:examples}`) of `arXiv:2609.09361v1`, and verifies **joint intended-domain
+and Section 5 (`\ref{sec:examples}`) of `arXiv:2609.09361v2`, and verifies **joint intended-domain
 non-vacuity** of Scenarios 1–3, Proposition 1, and Theorems 1–3 on concrete multi-layer networks:
 
 1. **Section 2.1 (`main.tex:217-220`)**: Explicit 9-node, 3-level tree network (`fig1Tree`),

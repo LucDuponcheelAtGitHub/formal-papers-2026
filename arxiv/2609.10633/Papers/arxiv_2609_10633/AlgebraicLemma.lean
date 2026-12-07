@@ -2,8 +2,8 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Tserendorj Batbold, "A Proof of Liu's
-   Conjecture on the Fundamental Triangle Inequality", arXiv:2609.10633 (v1),
-   https://arxiv.org/abs/2609.10633v1. Original paper copyright (c) 2026 the author(s), licensed
+   Conjecture on the Fundamental Triangle Inequality", arXiv:2609.10633 (v2),
+   https://arxiv.org/abs/2609.10633v2. Original paper copyright (c) 2026 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
    statements and proofs translated and formalized in Lean 4; no endorsement by the original
@@ -24,7 +24,7 @@ import Mathlib.Topology.Order.Compact
 # Algebraic Power-Sum Inequality with Prescribed Sum and Product
 
 This module formalizes Lemma 2.1 of Tserendorj Batbold,
-*A Proof of Liu's Conjecture on the Fundamental Triangle Inequality* (`arXiv:2609.10633v1`):
+*A Proof of Liu's Conjecture on the Fundamental Triangle Inequality* (`arXiv:2609.10633v2`):
 for $0 < q \le 1$ and positive reals $x, y, z > 0$ satisfying $x + y + z = 2 + q$ and
 $xyz = q$, we have $x^k + y^k + z^k \ge 2 + q^k$ when $k > 1$ and
 $x^k + y^k + z^k \le 2 + q^k$ when $k < 1$, with equality for $k \ne 0, 1$ if and only if

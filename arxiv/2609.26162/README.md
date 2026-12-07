@@ -1,10 +1,12 @@
 # Extremal Spanning Trees of Random Marked Graphs with Independent Edge Weights (`arXiv:2609.26162v1`)
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Formalization in Lean 4 (`v4.36.0`, `module` system) of Ghurumuruhan Ganesan, *"Extremal Spanning Trees of Random Marked Graphs with Independent Edge Weights"* (`mst_cmb_pap16.tex`, `arXiv:2609.26162v1`).
 
 ## Formalization Notes
 
-The notes below record statement discrepancies and missing boundary hypotheses encountered while formalizing Ghurumuruhan Ganesan, *"Extremal Spanning Trees of Random Marked Graphs with Independent Edge Weights"* (`arXiv:2609.26162v1`, `mst_cmb_pap16.tex`). Each entry cites the exact compiled location in `mst_cmb_pap16.tex` (`arXiv:2609.26162v1`), exhibits a compiling counterexample constructed on the paper's canonical probability space, and describes the corresponding repaired Lean theorem.
+The notes below record statement discrepancies and missing boundary/domain hypotheses encountered while formalizing Ghurumuruhan Ganesan, *"Extremal Spanning Trees of Random Marked Graphs with Independent Edge Weights"* (`arXiv:2609.26162v1`, `mst_cmb_pap16.tex`). Each entry cites the exact compiled location in `mst_cmb_pap16.tex` (`arXiv:2609.26162v1`), provides a compiling counterexample or boundary domain-ill-definedness lemma on the paper's canonical probability space, and describes the corresponding repaired Lean theorem.
 
 ---
 
@@ -25,14 +27,14 @@ The notes below record statement discrepancies and missing boundary hypotheses e
   2. **Omitted $\mathbb{E}$ and notation swaps**: In Corollary 2(b) (line 368), the expectation display writes $C_1 n (np)^{\alpha/2} \le \chi_n \le C_2 n (np)^{\alpha/2}$ without $\mathbb{E}$ (compare line 367 with $\nu_n$, Theorem 2.3(b) `(2.19)`, and Section 7 line 1395); lines 1395 and 1397 also print $\tau_n$ instead of $\chi_n$.
   3. **Unstated continuity invocation**: Section 7 (line 1347) treats large-$x$ continuity of $F_c$ as part of Corollary 2, though `(2.20)` gives two-sided power-law tail bounds without continuity.
 - **Counterexample**: [`cor_example_two_a_not_memLp_two`](Papers/arxiv_2609_26162/MastSpatialCorollary.lean) constructs, for any $1 < s \le 2$ and $0 < \alpha < 2/(s+1)$, an exact Pareto($s$) law with $\mathbb{P}(W > x) = x^{-s}$ ($x \ge 1$) such that $\mathbb{E}[\chi_n^2] = \infty$ and $\chi_n \notin L^2$ for all $n \ge 2$.
-- **Formalization**: [`cor_example_two_a`](Papers/arxiv_2609_26162/MastSpatialCorollary.lean) proves the full two-sided high-probability and $L^2$ conclusions under $2 < s$, [`cor_example_two_a_expectation`](Papers/arxiv_2609_26162/MastSpatialCorollary.lean) preserves $1 < s$ for the high-probability lower bound and two-sided expectation bounds, and both avoid assuming continuity of $F_c$ by building a direct witness for `thm_max_cst_low_of_witness`. [`cor_example_two_b`](Papers/arxiv_2609_26162/MastSpatialCorollary.lean) and [`cor_example_two_b_exp`](Papers/arxiv_2609_26162/MastSpatialCorollary.lean) state the expectation bounds on $\mathbb{E}\chi_n$.
+- **Formalization**: [`cor_example_two_a`](Papers/arxiv_2609_26162/MastSpatialCorollary.lean) proves the full two-sided high-probability, expectation, and $L^2$ conclusions under $2 < s$, [`cor_example_two_a_expectation`](Papers/arxiv_2609_26162/MastSpatialCorollary.lean) preserves $1 < s$ for the full two-sided high-probability bounds and two-sided expectation bounds (everything except $L^2$ convergence, which fails for $1 < s \le 2$), and both avoid assuming continuity of $F_c$ by building a direct witness for `thm_max_cst_low_of_witness`. [`cor_example_two_b`](Papers/arxiv_2609_26162/MastSpatialCorollary.lean) and [`cor_example_two_b_exp`](Papers/arxiv_2609_26162/MastSpatialCorollary.lean) state the expectation bounds on $\mathbb{E}\chi_n$.
 
-### 3. Theorem 2.4: Boundary $p = \lambda (\log n)/n$ Hits $H(1)$
+### 3. Theorem 2.4: Domain Guard Avoiding Undefined Endpoint $H(1)$ at $p = \lambda (\log n)/n$
 
 - **Compiled source**: `mst_cmb_pap16.tex`, Section 2, eq. `(2.21)` (`h_def`, line 381) and Theorem 2.4 (`thm_min_cst_weak`, lines 392–404, eqs. `(2.23)`–`(2.25)`).
-- **Note**: Theorem 2.4 assumes $p \ge \lambda (\log n)/n$ and defines $\varphi_n(\lambda) := H(\lambda (\log n)/(np))$, where $H(z) := \max\{x > 0 : F(x) \le z\}$. At the boundary $p = \lambda (\log n)/n$, the argument $\lambda (\log n)/(np)$ equals $1$. For any unbounded-support positive weight distribution (such as $\mathrm{Exp}(1)$, where $F(x) < 1$ for all $x > 0$), $\{x > 0 : F(x) \le 1\} = (0, \infty)$ has no maximum, causing `(2.23)` and `(2.24)` to fail at the boundary (under the supremum-of-set convention giving $H(1) = 0$).
-- **Counterexample**: [`thm_min_cst_weak_boundary_counterexample`](Papers/arxiv_2609_26162/MstWeak.lean) verifies that for $\mathrm{Exp}(1)$ edge weights and unit cost factor, Conditions `(I)` and `(II)` hold while at $p_n = \lambda (\log n)/n$ (for any $\lambda, \gamma > 0$), $\varphi_n = 0$ and both `(2.23)` (`mn_comp_bounds`) and the expectation upper bound in `(2.24)` (`mst_var_bonda_ax`) fail for all large $n$.
-- **Formalization**: [`thm_min_cst_weak`](Papers/arxiv_2609_26162/MstWeak.lean) requires $2\lambda (\log n)/n \le p$ so that $\lambda (\log n)/(np) \le 1/2 < 1$.
+- **Note**: Theorem 2.4 assumes $p \ge \lambda (\log n)/n$ and defines $\varphi_n(\lambda) := H(\lambda (\log n)/(np))$, where $H(z) := \max\{x > 0 : F(x) \le z\}$. At the boundary $p = \lambda (\log n)/n$, the argument $\lambda (\log n)/(np)$ equals $1$. Because $F(x) \le 1$ for every $x \in \mathbb{R}$ and **every** probability measure $\nu$ (whether bounded- or unbounded-support), $\{x > 0 : F(x) \le 1\} = (0, \infty)$ is never bounded above, so $\max\{x > 0 : F(x) \le 1\}$ fails to exist in $\mathbb{R}$; its extended-real supremum is $H(1) = +\infty$ (under which the upper bounds `(2.23)` and `(2.24)` hold trivially rather than failing).
+- **Domain lemma**: [`thm_min_cst_weak_boundary_counterexample`](Papers/arxiv_2609_26162/MstWeak.lean) proves `¬ BddAbove {x : ℝ | 0 < x ∧ cdf ν x ≤ 1}` for every probability measure $\nu$, verifies Conditions `(I)` and `(II)` and $H(z) \to +\infty$ as $z \to 1^-$ for $\mathrm{Exp}(1)$ edge weights and unit cost factor, and shows that at $p_n = \lambda (\log n)/n$ (for any $\lambda > 0$), $\lambda (\log n)/(np_n) = 1$ hits the undefined endpoint.
+- **Formalization**: [`thm_min_cst_weak`](Papers/arxiv_2609_26162/MstWeak.lean) requires $2\lambda (\log n)/n \le p$ as a domain guard so that $\lambda (\log n)/(np) \le 1/2 < 1$ stays strictly inside the finite domain of $H$.
 
 ### 4. Corollary 3 (Example 2): Inverted Role of $g_n = o(1)$ Under `(2.12)`
 
@@ -41,15 +43,15 @@ The notes below record statement discrepancies and missing boundary hypotheses e
 - **Counterexample**: [`cor_mst_repeat_literal_gn_counterexample`](Papers/arxiv_2609_26162/MstRepeaterCorollary.lean) takes $g_n = (n+2)^{-2}$, $h_n = n + 2$, $\beta = 1/2$, and uniform $[0, 1]$ weights under literal `(2.12)`, proving that every hypothesis of Corollary 3 holds while both upper bounds `(2.26)` and `(2.27)` fail for all $\delta_2 > 0$ and all sufficiently large $n$.
 - **Formalization**: [`cor_mst_repeat`](Papers/arxiv_2609_26162/MstRepeaterCorollary.lean) assigns the small probability $q_n = o(1)$ to the non-repeater mark ($\mathbb{P}(X_i = 1) = q_n$, $\mathbb{P}(X_i = 0) = 1 - q_n$), matching the Section 11 bound $\mathbb{E}r^2(x, X_1) \le 1 + h_n^2 q_n$.
 
-### 5. Theorem 2.5: Edge-Weight Moment Hypothesis and Lower-Index / Boundary `H(1)` Pathology
+### 5. Theorem 2.5: Edge-Weight Moment Hypothesis and Lower-Index / Boundary `H(1)` Guard
 
 - **Compiled source**: `mst_cmb_pap16.tex`, Section 2, Theorem 2.5 (`thm_min_cst_strong`, lines 433–451, eqs. `(2.28)`–`(2.31)`); Section 9 (lines 1793, 1804, 1895, 1903).
 - **Statement discrepancies**:
   1. **Omitted finite-moment hypothesis in `(2.30)`**: Hypotheses `(A)` and `(B)` restrict $F(x)$ only near the origin ($0 < x < x_0 / k$) without controlling the upper tail, whereas Section 9 line 1903 (`thmix_ax_3`) applies Cauchy–Schwarz on $E_{nice}^c$, which uses $\mathbb{E}[W^2] < \infty$. Without an integrable weight hypothesis, $\mathbb{E}[\tau_n]$ can be $+\infty$.
-  2. **Boundary $np = \kappa \log n$ and starting index $j_0 = \kappa (\log n)/p$ in `(2.31)`**: Allowing $np = \kappa \log n$ puts $\varphi_n = H(1)$, and starting the sums in `(2.31)` at $j = \kappa (\log n)/p$ evaluates $H(\kappa (\log n)/(jp)) = H(1)$ at the initial term even when $np > \kappa \log n$. For unbounded-support weights such as $\mathrm{Exp}(1)$, $\{x > 0 : F(x) \le 1\}$ has no maximum, while at $np = \kappa \log n$ both $\nu_{wt}$ and $\mu_{wt}$ become empty and `(2.29)` degenerates. In Section 9 (lines 1793, 1804, 1895), the proof operates strictly above the threshold and indexes only strictly positive terms.
-- **Counterexamples**:
+  2. **Boundary $np = \kappa \log n$ and starting index $j_0 = \kappa (\log n)/p$ in `(2.31)`**: Allowing $np = \kappa \log n$ puts $\varphi_n = H(1)$, and starting the sums in `(2.31)` at $j = \kappa (\log n)/p$ evaluates $H(\kappa (\log n)/(jp)) = H(1)$ at the initial term even when $np > \kappa \log n$. For every probability measure $\nu$, $\{x > 0 : F(x) \le 1\} = (0, \infty)$ is not bounded above, so $H(1)$ fails to exist in $\mathbb{R}$, while at $np = \kappa \log n$ both $\nu_{wt}$ and $\mu_{wt}$ become empty sums ($\nu_{wt} = \mu_{wt} = 0$, making $\nu_{wt}^2 / (\kappa \mu_{wt})$ an indeterminate $0/0$). In Section 9 (lines 1793, 1804, 1895), the proof operates strictly above the threshold and indexes only strictly positive terms.
+- **Counterexamples & domain lemma**:
   - [`thm_min_cst_strong_not_integrable_counterexample`](Papers/arxiv_2609_26162/MstStrong.lean) exhibits a positive weight law satisfying `(A)` and `(B)` (`CdfLogScaling`) with $\mathbb{E}[W] = \infty$, so $\mathbb{E}[\tau_n] = \infty$ for all $n \ge 2$ and $p \in (0, 1)$.
-  - [`thm_min_cst_strong_boundary_counterexample`](Papers/arxiv_2609_26162/MstStrong.lean) exhibits the $\mathrm{Exp}(1)$ boundary degeneracy at $p_n = \kappa (\log n)/n$ and the literal $j_0 = \kappa (\log n)/p$ evaluation of $H(1)$ at even sizes $n = 2m$ above threshold.
+  - [`thm_min_cst_strong_boundary_counterexample`](Papers/arxiv_2609_26162/MstStrong.lean) proves `¬ BddAbove {x : ℝ | 0 < x ∧ cdf ν x ≤ 1}` for every probability measure $\nu$, and for $\mathrm{Exp}(1)$ weights verifies both the empty-sum degeneracy ($\nu_{wt} = \mu_{wt} = 0$) and argument $1$ at $p_n = \kappa (\log n)/n$ and the literal $j_0 = \kappa (\log n)/p = m$ evaluation at argument $1$ for even sizes $n = 2m$ above threshold.
 - **Formalization**: [`thm_min_cst_strong_prob`](Papers/arxiv_2609_26162/MstStrong.lean) proves the probability bound `(2.29)` without upper-tail moment assumptions, [`thm_min_cst_strong`](Papers/arxiv_2609_26162/MstStrong.lean) proves both `(2.29)` and `(2.30)` under `Integrable (fun w ↦ w ^ 2) μW`, and both require $4\kappa (\log n)/n \le p$ while starting `nuWt`/`muWt` at $\lfloor \kappa (\log n)/p \rfloor + 1$.
 
 ### 6. Theorem 2.6: Omitted Supercritical Edge-Probability Hypothesis
@@ -72,8 +74,8 @@ The notes below record statement discrepancies and missing boundary hypotheses e
 ## Scope
 
 - **Version formalized**: `arXiv:2609.26162v1` (`mst_cmb_pap16.tex`, 2,434 lines up to `\end{document}`).
-- **Namespace**: All declarations are isolated inside `namespace Papers.arxiv_2609_26162` and re-exported by [`Papers/arxiv_2609_26162.lean`](Papers/arxiv_2609_26162/).
-- **Coverage & statement discrepancies**: All 16 numbered/labelled compiled statements (Theorems 2.1–2.6, Corollaries 1–4, Lemmas 1–6 across Sections 2–11) are formalized with full proofs. Six statements (`thm_spat_mast` part (a), `cor_example_two`, `thm_min_cst_weak`, `cor_mst_repeat`, `thm_min_cst_strong`, and `thm_spat_mst`) required sharpened hypotheses or index corrections relative to the literal preprint display; each discrepancy is paired with a compiling counterexample and a repaired formalization documented in `## Formalization Notes`.
+- **Namespace**: All declarations are isolated inside `namespace Papers.arxiv_2609_26162` across the concrete module leaves under [`Papers/arxiv_2609_26162/`](Papers/arxiv_2609_26162/).
+- **Coverage & statement discrepancies**: All 16 numbered/labelled compiled statements (Theorems 2.1–2.6, Corollaries 1–4, Lemmas 1–6 across Sections 2–11) are formalized with full proofs. Six statements (`thm_spat_mast` part (a), `cor_example_two`, `thm_min_cst_weak`, `cor_mst_repeat`, `thm_min_cst_strong`, and `thm_spat_mst`) required sharpened hypotheses or domain/index guards relative to the literal preprint display; each discrepancy is paired with a compiling counterexample or domain-ill-definedness lemma and a repaired formalization documented in `## Formalization Notes`.
 
 ## Module Map
 
@@ -87,14 +89,15 @@ The notes below record statement discrepancies and missing boundary hypotheses e
 | [`MastLower.lean`](Papers/arxiv_2609_26162/MastLower.lean) | Section 4 MAST lower-bound machinery (`mast_lower_bound_weak`, `thm_max_cst_low_of_witness`, `thm_max_cst_low`) |
 | [`MastUpper.lean`](Papers/arxiv_2609_26162/MastUpper.lean) | Section 5 dyadic segmentation & Efron–Stein variance bounds (`mastCost_expectation_le_of_tail`, `mastCost_variance_le_of_tail`, `lemma_max_cst_up`, `thm_max_cst_up`) |
 | [`SpatialMastUpper.lean`](Papers/arxiv_2609_26162/SpatialMastUpper.lean) | Spatial MAST upper-tail moments, logarithmic factor `spatialMastNu`, `thm_spat_mast_b`, and `1 ≤ α` infinite-second-moment theorem (`spatialMast_edgeCostMeasure_sq_not_integrable`) |
+| [`SpatialMastHeavyTail.lean`](Papers/arxiv_2609_26162/SpatialMastHeavyTail.lean) | Sharp `1 < s` spatial MAST heavy-tail high-probability upper bound (`spatialMast_whp_upper_of_heavy_tail`) via single-level truncation and Efron–Stein variance estimation |
 | [`SpatialMast.lean`](Papers/arxiv_2609_26162/SpatialMast.lean) | Section 6 grid-matching MAST lower bound (`thm_spat_mast_a`), combined Theorem 2.3 (`thm_spat_mast`), and single-$\theta$ counterexample (`thm_spat_mast_a_single_theta_counterexample`) |
 | [`MastRepeaterCorollary.lean`](Papers/arxiv_2609_26162/MastRepeaterCorollary.lean) | Example 1 & Corollary 1 (`cor_repeat_mast`) across the full regime $n^{-\beta} \le p_n < 1$ |
 | [`MastSpatialCorollary.lean`](Papers/arxiv_2609_26162/MastSpatialCorollary.lean) | Corollary 2 spatial MAST phase transition (`cor_example_two_a`, `cor_example_two_a_expectation`, `cor_example_two_b`, `cor_example_two_b_exp`) and $1 < s \le 2$ $L^2$ counterexample (`cor_example_two_a_not_memLp_two`) |
 | [`MstLightSubgraph.lean`](Papers/arxiv_2609_26162/MstLightSubgraph.lean) | Section 8 MST lower deviation (`lemma_mst_low`) and effective-light subgraph connectivity (`lightSubgraph`, `lightSubgraph_connected_and_deg`) |
 | [`MstWeakMajorant.lean`](Papers/arxiv_2609_26162/MstWeakMajorant.lean) | Deterministic bridgeless MST fourth-moment majorant (`bridgelessMaj`, `fourth_moment_bridgelessMaj_le`) for Efron–Stein truncation |
-| [`MstWeak.lean`](Papers/arxiv_2609_26162/MstWeak.lean) | Section 8 Condition-`(I)` upper/variance bounds (`mst_upper_and_var_of_cond_I`), Theorem 2.4 (`thm_min_cst_weak`), and boundary counterexample (`thm_min_cst_weak_boundary_counterexample`) |
+| [`MstWeak.lean`](Papers/arxiv_2609_26162/MstWeak.lean) | Section 8 Condition-`(I)` upper/variance bounds (`mst_upper_and_var_of_cond_I`), Theorem 2.4 (`thm_min_cst_weak`), and boundary domain-ill-definedness lemma (`thm_min_cst_weak_boundary_counterexample`) |
 | [`GreedyPath.lean`](Papers/arxiv_2609_26162/GreedyPath.lean) | Section 9 deterministic greedy minimum-weight path construction, binomial unexplored-degree tail, and conditional order-statistic domination (`prob_pathWtSum_gt_le_sum_minLaw`) |
-| [`MstStrong.lean`](Papers/arxiv_2609_26162/MstStrong.lean) | Section 9 strong MST bounds (`nuWt`, `muWt`, `thm_min_cst_strong_prob`, `thm_min_cst_strong`), infinite-mean counterexample (`thm_min_cst_strong_not_integrable_counterexample`), and boundary/index counterexample (`thm_min_cst_strong_boundary_counterexample`) |
+| [`MstStrong.lean`](Papers/arxiv_2609_26162/MstStrong.lean) | Section 9 strong MST bounds (`nuWt`, `muWt`, `thm_min_cst_strong_prob`, `thm_min_cst_strong`), infinite-mean counterexample (`thm_min_cst_strong_not_integrable_counterexample`), and boundary/index domain lemma (`thm_min_cst_strong_boundary_counterexample`) |
 | [`MstRepeaterCorollary.lean`](Papers/arxiv_2609_26162/MstRepeaterCorollary.lean) | Example 2 & Corollary 3 (`cor_mst_repeat`) and literal `(2.12)` counterexample (`cor_mst_repeat_literal_gn_counterexample`) |
 | [`SpatialMst.lean`](Papers/arxiv_2609_26162/SpatialMst.lean) | Section 10 spatial MST bounds (`thm_spat_mst`) and subcritical counterexample (`thm_spat_mst_subcritical_counterexample`) |
 | [`MstSpatialCorollary.lean`](Papers/arxiv_2609_26162/MstSpatialCorollary.lean) | Section 11 Corollary 4 spatial MST phase transition (`cor_example_two_mst_a`, `cor_example_two_mst_b`) |
@@ -125,5 +128,5 @@ The notes below record statement discrepancies and missing boundary hypotheses e
 ```bash
 lake build
 lake exe runLinter --no-build
-lake exe axioms --module Papers.arxiv_2609_26162
+lake exe axioms --root Papers
 ```

@@ -1,5 +1,7 @@
 # The Functional Structure of Post-Compression Recovery in Low-Rank LLMs
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of the mathematical definitions, propositions, identities, and stopping-criterion properties of *The Functional Structure of Post-Compression Recovery in Low-Rank LLMs* (`arXiv:2610.05504v1`), proved inside `namespace Papers.arxiv_2610_05504` under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`).
 
 ## Formalization Notes

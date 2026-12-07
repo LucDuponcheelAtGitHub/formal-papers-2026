@@ -27,9 +27,9 @@ import Papers.arxiv_2609_14471.ShortIntervalReduction
 # Main Theorem: Conditional Power-Saving Bound for Shifted Primes (`arXiv:2609.14471`)
 
 This module formalizes the circle-method convolution identity
-`\eqref{eq:key observation with integral}`, the parameter-optimization argument (Section 2,
+(1.1), the parameter-optimization argument (Section 2,
 lines 262–317), and Theorem 1.1 of Qijun Gu and Minh Quang Nguyễn
-(`arXiv:2609.14471v4`, `conditional_paper_v4.tex`) both conditionally under standard Lean axioms
+(`arXiv:2609.14471v2`, `conditional_paper_v4.tex`) both conditionally under standard Lean axioms
 (`_of_grh`) and unconditionalized via the registered Dirichlet GRH pillar
 (`PaperLib.DirichletCharacter.generalizedRiemannHypothesis`), together with a joint non-vacuity
 check on the parameter scales and a shifted-prime-free set.
@@ -37,7 +37,7 @@ check on the parameter scales and a shifted-prime-free set.
 ## Main declarations
 
 - `Papers.arxiv_2609_14471.intervalIntegral_norm_sq_indicator_mul_fourierHat_proofF_eq_zero`:
-  The key integral vanishing identity `\eqref{eq:key observation with integral}` when
+  The key integral vanishing identity (1.1) when
   $(A - A) \cap \{p + 1 : p \text{ prime}\} = \emptyset$.
 - `Papers.arxiv_2609_14471.sarkozy_shifted_primes_of_exponents_of_grh`,
   `Papers.arxiv_2609_14471.sarkozy_shifted_primes_of_exponents`:
@@ -72,7 +72,7 @@ open scoped BigOperators
 
 /-- If $A \subseteq \{1, \dots, N\}$ contains no two elements differing by $p + 1$ ($p$ prime),
 then $\int_0^1 |\widehat{\mathbf{1}_A}(\alpha)|^2\,\widehat{f}(\alpha)\,d\alpha = 0$
-(`\eqref{eq:key observation with integral}`). -/
+(equation (1.1)). -/
 theorem intervalIntegral_norm_sq_indicator_mul_fourierHat_proofF_eq_zero
     (A : Finset ℕ) (N : ℕ) (Q T : ℝ)
     (hno : ∀ a₁ ∈ A, ∀ a₂ ∈ A, ∀ p : ℕ, p.Prime → (a₁ : ℤ) - a₂ ≠ (p : ℤ) + 1) :
@@ -713,8 +713,8 @@ theorem sarkozy_shifted_primes_of_exponents_of_grh (hGRH : GeneralizedRiemannHyp
 
 /-! ### Theorem 1.1 and joint non-vacuity -/
 
-/-- Main conditional bound on shifted-prime-free sets (`\label{shifted primes}`,
-`\ref{sec1}`, lines 121–123 and 315–317, standard Lean axioms assuming
+/-- Main conditional bound on shifted-prime-free sets (Theorem 1.1,
+Section 1, lines 121–123 and 315–317, standard Lean axioms assuming
 `GeneralizedRiemannHypothesis`): for every $\varepsilon > 0$ there exists $C > 0$ such
 that for every $N \ge 1$ and $A \subseteq \{1, \dots, N\}$ with
 $(A - A) \cap \{p + 1 : p \text{ prime}\} = \emptyset$,

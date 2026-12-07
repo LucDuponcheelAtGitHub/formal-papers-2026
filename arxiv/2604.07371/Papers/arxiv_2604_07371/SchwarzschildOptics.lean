@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Abdullah Guvendi, Omar Mustafa Semra Gurtas
    Dogan, Hassan Hassanabadi, "Electromagnetic wave propagation in static black hole spacetimes:
-   an effective refractive index description in Schwarzschild geometry", arXiv:2604.07371 (v1),
+   an effective refractive index description in Schwarzschild geometry", arXiv:2604.07371 (v2),
    https://arxiv.org/abs/2604.07371, DOI: https://doi.org/10.1088/1402-4896/ae8726. Original
    paper copyright (c) 2026 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
@@ -35,7 +35,7 @@ import Mathlib.Topology.Order.IntermediateValue
 # Schwarzschild Exterior Spacetime, Effective Potential, and Optical Refractive Index
 
 Formalizes Sections 3 and 4 (`\label{sec:Schwarzschild}` and `\label{sec:refractive-index}`,
-Eqs. (3.1)--(4.11)) of Guvendi, Mustafa, Gurtas Dogan, and Hassanabadi (`arXiv:2604.07371v1`):
+Eqs. (3.1)--(4.11)) of Guvendi, Mustafa, Gurtas Dogan, and Hassanabadi (`arXiv:2604.07371v2`):
 
 * **Schwarzschild exterior spacetime**: smoothness, positivity, and derivatives of
   `TauCeti.schwarzschildMetricCoeff M r = 1 - 2 * M / r`, together with the exterior Lorentzian
@@ -87,7 +87,7 @@ Eqs. (3.1)--(4.11)) of Guvendi, Mustafa, Gurtas Dogan, and Hassanabadi (`arXiv:2
 
 Corresponds to `main.tex` Sections `\label{sec:Schwarzschild}`
 (Eqs. (3.1)--(3.5)) and `\label{sec:refractive-index}` (Eqs. (4.1)--(4.11), Figure
-`\label{fig:ref-index-SCHW}`) of `arXiv:2604.07371v1`.
+`\label{fig:ref-index-SCHW}`) of `arXiv:2604.07371v2`.
 
 ## Formalization Notes
 

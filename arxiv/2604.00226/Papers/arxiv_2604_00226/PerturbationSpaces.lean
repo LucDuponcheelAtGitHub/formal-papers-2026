@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work): Adapted (AI-generated Lean 4
 formalization) from: Harbir Antil, Alonso J. Bustos, Sean P. Carney,
 Benjamín Venegas, "Risk-averse optimization under distributional
-uncertainty with Rockafellian relaxation", arXiv:2604.00226 (v1),
+uncertainty with Rockafellian relaxation", arXiv:2604.00226 (v2),
 https://arxiv.org/abs/2604.00226. Original paper copyright (c) 2026
 the author(s), licensed under CC BY 4.0
 (https://creativecommons.org/licenses/by/4.0/), provided without
@@ -18,7 +18,6 @@ public import Mathlib.MeasureTheory.Function.LpSpace.Basic
 public import Mathlib.MeasureTheory.Integral.Bochner.Set
 public import Mathlib.MeasureTheory.Measure.Lebesgue.Basic
 public import Mathlib.MeasureTheory.Measure.Typeclasses.SFinite
-public import Papers.arxiv_2604_00226.Preliminaries
 public import TauCeti.Analysis.Normed.Module.Dual.Reflexive.Basic
 public import TauCeti.MeasureTheory.Function.Lp.ExtendByZero
 public import TauCeti.MeasureTheory.Function.Lp.Restriction
@@ -33,6 +32,7 @@ import Mathlib.MeasureTheory.Function.ConvergenceInMeasure
 import Mathlib.MeasureTheory.Function.L1Space.Integrable
 import Mathlib.MeasureTheory.Function.L2Space
 import Mathlib.MeasureTheory.Function.LpOrder
+import Papers.arxiv_2604_00226.Preliminaries
 import TauCeti.Analysis.Normed.Module.DoubleDual
 import TauCeti.Analysis.Normed.Module.WeakSpace.Bounded
 import TauCeti.Analysis.Normed.Module.WeakSpace.SeqCompact
@@ -45,7 +45,7 @@ This module formalizes the probability density and corruption map spaces (`probD
 approximations (`ApproxSubspacesAssump`, `finiteMeasureApprox`), and compactly embedded enriched
 direct-sum perturbation spaces (`enrichedRestrictCLM`, `enrichedEmbedCLM`,
 `enrichedSpace_reflexive`, `enrichedRange`) from Section 4.1 of Antil, Bustos, Carney, and Venegas
-(`arXiv:2604.00226v1`).
+(`arXiv:2604.00226v2`).
 
 ## Main declarations
 
@@ -83,20 +83,19 @@ direct-sum perturbation spaces (`enrichedRestrictCLM`, `enrichedEmbedCLM`,
 
 ## Source correspondence
 
-* `Preprint.tex` (`arXiv:2604.00226v1`),
-  `\label{eq:definition-of-space-P}`: `Papers.«arxiv-2604.00226».probDensitySet`.
-* `Preprint.tex` (`arXiv:2604.00226v1`),
-  `\label{as:approximation-property-of-Xi}`, `\label{eq:approximation property of Xi}`:
+* `Preprint.tex` (`arXiv:2604.00226v2`),
+  eq. (4.1): `Papers.«arxiv-2604.00226».probDensitySet`.
+* `Preprint.tex` (`arXiv:2604.00226v2`),
+  Assumption 4.1, eq. (4.3):
   `Papers.«arxiv-2604.00226».ApproxSubspacesAssump`,
   `Papers.«arxiv-2604.00226».finiteMeasureApprox`,
   `Papers.«arxiv-2604.00226».ae_tendsto_indicator_finiteMeasureApprox`.
-* `Preprint.tex` (`arXiv:2604.00226v1`),
-  `\label{eq:definition-of-space-Pveps}`, `\label{eq:definition-of-space-bQveps}`:
+* `Preprint.tex` (`arXiv:2604.00226v2`),
+  eq. (4.4), eq. (4.5):
   `Papers.«arxiv-2604.00226».probDensitySubSet`, `Papers.«arxiv-2604.00226».probDensityLpSubSet`,
   `Papers.«arxiv-2604.00226».corruptionMapSubSet`.
-* `Preprint.tex` (`arXiv:2604.00226v1`),
-  `\label{as:on the embedding}`, `\label{eq:definition of Teps}`,
-  `\label{eq:definition of bTeps}`: `Papers.«arxiv-2604.00226».enrichedRestrictCLM`,
+* `Preprint.tex` (`arXiv:2604.00226v2`),
+  Assumption 4.2, eq. (4.8), eq. (4.9): `Papers.«arxiv-2604.00226».enrichedRestrictCLM`,
   `Papers.«arxiv-2604.00226».isCompactOperator_enrichedRestrictCLM`,
   `Papers.«arxiv-2604.00226».enrichedEmbedCLM`,
   `Papers.«arxiv-2604.00226».enrichedSpace_reflexive`,
@@ -104,11 +103,11 @@ direct-sum perturbation spaces (`enrichedRestrictCLM`, `enrichedEmbedCLM`,
 
 ## Source notes
 
-* In `arXiv:2604.00226v1`, eq. (4.1) (`\label{eq:definition-of-space-P}`) defines `P` with an
-  essential boundedness requirement (`MemLp ⊤`) and global unit integral over `Ξ`, and eq. (4.11)
-  poses Rockafellian existence over `T_ε ∩ (P - ρ_ε)`. Because `P` is not norm-closed in `L^q`
-  (`not_isClosed_probDensitySet_Icc`) and loses `γ`-coercivity when `μ(S_set^c) > 0`
-  (`CorruptedExistence.not_exists_minimizer_paper_P_domain`), existence theorems in
+* In `arXiv:2604.00226v2`, eq. (4.1) defines `P` with an
+  essential boundedness requirement (`MemLp ⊤`) and global unit integral over `Ξ`, while
+  eqs. (4.10)–(4.11) pose Rockafellian existence over `T_ε ∩ (P - ρ_ε)`. Because `P` is not
+  norm-closed in `L^q` (`not_isClosed_probDensitySet_Icc`) and loses `γ`-coercivity when
+  `μ(S_set^c) > 0` (`CorruptedExistence.not_exists_minimizer_paper_P_domain`), existence theorems in
   `CorruptedExistence`, `DistributionCorruption`, and `FiniteDimensionalCase` use the closed convex
   `L^q` relaxation `probDensityLpSubSet` / `probDensityLpSet`.
 -/

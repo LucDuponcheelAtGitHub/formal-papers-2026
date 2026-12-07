@@ -2,8 +2,8 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Huynh Viet Khanh, Vo Hoang Thanh, "Matrix
-   generators for the unit groups of $L_K(1,d)$", arXiv:2607.10351,
-   https://arxiv.org/abs/2607.10351. Original paper copyright (c) 2026 the author(s), licensed
+   generators for the unit groups of $L_K(1,d)$", arXiv:2607.10351v1,
+   https://arxiv.org/abs/2607.10351v1. Original paper copyright (c) 2026 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
    statements and proofs translated and formalized in Lean 4; no endorsement by the original
@@ -15,9 +15,9 @@ public import Papers.arxiv_2607_10351.Defs
 /-!
 # Leaf Sets and Matrix Units in $L_K(1, d)$
 
-This module formalizes Section 2 and the $d$-ary leaf-set foundations of Section 6 of
+This module formalizes Section 2 and the $d$-ary leaf-set foundations of Section 7 of
 Huynh Viet Khanh and Vo Hoang Thanh, *Matrix generators for the unit groups of $L_K(1,d)$*
-(`arXiv:2607.10351`).
+(`arXiv:2607.10351v1`).
 
 ## Main declarations
 
@@ -40,7 +40,7 @@ Huynh Viet Khanh and Vo Hoang Thanh, *Matrix generators for the unit groups of $
 ## Source correspondence
 
 * `lem:leaf-set-relations`, `lem:extend-antichain`, `lem:refinement-identity`,
-  `prop:theta-isomorphism`, and Section 6 (`sec:higher-arity`) of `arXiv:2607.10351`.
+  `prop:theta-isomorphism`, and Section 7 (`sec:higher-arity`) of `arXiv:2607.10351v1`.
 
 ## Formalization Notes
 

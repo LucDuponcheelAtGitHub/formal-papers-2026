@@ -12,8 +12,9 @@ module
 
 public import Papers.arxiv_2606_09015.StirlingOperators
 public import Papers.arxiv_2606_09015.RStirlingOperators
-public import Mathlib.LinearAlgebra.Finsupp.LSum
 public import Mathlib.Analysis.Real.Sqrt
+
+import Mathlib.LinearAlgebra.Finsupp.LSum
 
 /-!
 # Fock Space Representations and Eigenvalue Identities for Generalized Heisenberg Algebras
@@ -48,17 +49,17 @@ Theorem 3.4, all proved under standard Lean axioms.
 
 ## Source correspondence
 
-Compiled source `TK_Kim_151.tex` (Section 2, eqs. (11)--(14), and
-Section 3, Theorem 3.4, eqs. (26)--(27), and eq. (30)):
+Compiled source `TK_Kim_151.tex` (Section 2, compiled Eqs. (12)--(15), lines 176--195, and
+Section 3, Theorem 3.4, compiled Eqs. (28)--(29) and (32), lines 317--350, 371--376):
 
-- Fock space spectrum and ladder actions eqs. (11)--(14): `fockH_apply_ket`,
+- Fock space spectrum and ladder actions compiled Eqs. (12)--(15): `fockH_apply_ket`,
   `fockAlgNumberOp_apply_ket`, `fockRealNumberOp_apply_ket`, `fockRealA_apply_zero`,
   `fockRealA_apply_succ`, `fockRealADag_apply_ket`.
-- Theorem 3.4 and eqs. (26)--(27): `fockAlg_normalOrder_apply_ket`,
+- Theorem 3.4 and compiled Eqs. (28)--(29): `fockAlg_normalOrder_apply_ket`,
   `fockAlg_degFallingFactorial_apply_ket`, `fockReal_normalOrder_apply_ket`,
   `fockReal_degFallingFactorial_apply_ket`, `theorem_3_4_fock`, `theorem_3_4_real_fock`,
   `theorem_3_4_scalar`.
-- Fock-state shifting derivation eq. (30): `theorem_3_5_fock`, `theorem_3_5_real_fock`.
+- Fock-state shifting derivation compiled Eq. (32): `theorem_3_5_fock`, `theorem_3_5_real_fock`.
 
 ## Formalization Notes
 
@@ -66,7 +67,9 @@ Theorem 3.4 (`TK_Kim_151.tex`, line 348) prints
 $[m]_{f,n}(\alpha_0) = \sum_{k=0}^m S_{f,\lambda}(n, k, H) ([m]_f(\alpha_0))_{n,\lambda}$ with
 upper limit $m$ instead of $n$, subscript $n,\lambda$ instead of $k,\lambda$, and operator argument
 $H$ in place of $\alpha_m = f^m(\alpha_0)$; see `theorem_3_4_printed_counterexample`,
-`theorem_3_4_printed_fockReal_counterexample`, and `README.md#formalization-notes`.
+`theorem_3_4_printed_fockReal_counterexample`, and `README.md#formalization-notes` (which also
+documents the real square-root nonnegativity assumption
+`∀ m : ℕ, 0 ≤ quantumOpFirst f₀ (m : ℤ) α₀`).
 -/
 
 public section

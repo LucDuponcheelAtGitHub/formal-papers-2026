@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Nils Wildt, Wolfgang Nowak, "Fast
    Karhunen-Loève Expansions via FFT-Accelerated Toeplitz Operators", arXiv:2609.26459,
-   https://arxiv.org/abs/2609.26459v1. Original paper copyright (c) 2026 the author(s), licensed
+   https://arxiv.org/abs/2609.26459v2. Original paper copyright (c) 2026 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
    statements and proofs translated and formalized in Lean 4; no endorsement by the original
@@ -14,15 +14,17 @@ public import PaperLib.Analysis.Fourier.CooleyTukey
 public import PaperLib.Analysis.Fourier.ToeplitzEmbedding
 public import Papers.arxiv_2609_26459.DiscreteKLE
 public import Papers.arxiv_2609_26459.KrylovSubstitution
+public import Papers.arxiv_2609_26459.MixedRadixFFT
 
 /-!
-# Multilevel BTTB Circulant-Embedding Operators, Radix-2 FFT Evaluation, and Storage Scaling
+# Multilevel BTTB Circulant-Embedding Operators, FFT Evaluation, and Storage Scaling
 
 Formalizes the matrix-free multilevel Toeplitz (BTTB) covariance operator on equispaced tensor
 grids, its exact `d`-dimensional and 1D FFT circulant-embedding matrix--vector products, radix-2
-Cooley--Tukey evaluation, positive-definite covariance kernels whose valid circulant embeddings have
-negative Fourier modes yet preserve exact Krylov/Lanczos Ritz pairs, row-major multi-index
-flattening, and asymptotic storage and arithmetic cost comparisons.
+and mixed-radix 2-3-5-smooth Cooley--Tukey evaluation, positive-definite covariance kernels whose
+valid circulant embeddings have negative Fourier modes yet preserve exact Krylov/Lanczos Ritz pairs,
+row-major multi-index flattening, and asymptotic storage and arithmetic cost comparisons for
+arbitrary grids and general 2-3-5-smooth padded dimensions.
 
 ## Main declarations
 
@@ -33,8 +35,8 @@ flattening, and asymptotic storage and arithmetic cost comparisons.
   `TensorGrid.precomputedSpectrum_im_eq_zero_of_even`,
   `TensorGrid.precomputedSpectrum_eq_ofReal_re_of_even`,
   `TensorGrid.bttbMatvec`, `TensorGrid.bttbRealMatvec`,
-  `TensorGrid.bttbRadix2Matvec`.
-- **Exact `d`-D, 1D, and radix-2 FFT Toeplitz matvec & Krylov invariance**:
+  `TensorGrid.bttbRadix2Matvec`, `TensorGrid.bttbMixedRadixMatvec`.
+- **Exact `d`-D, 1D, radix-2, and mixed-radix FFT Toeplitz matvec & Krylov invariance**:
   `TensorGrid.stationaryCovMatrix_mulVec_ofReal_eq_piVarIDFT`,
   `TensorGrid.stationaryCovMatrix_mulVec_eq_bttbMatvec`,
   `TensorGrid.stationaryCovMatrix_mulVec_ofReal_eq_piVarIDFT_of_even`,
@@ -44,6 +46,7 @@ flattening, and asymptotic storage and arithmetic cost comparisons.
   `TensorGrid.stationaryCovMatrix_finOne_mulVec_eq_invDFT_of_even`,
   `TensorGrid.bttbRadix2Matvec_eq_bttbMatvec`,
   `TensorGrid.stationaryCovMatrix_mulVec_eq_radix2FFT`,
+  `TensorGrid.stationaryCovMatrix_mulVec_eq_mixedRadixFFT`,
   `TensorGrid.bttbRealMatvec_symmetric_ritz_invariant`.
 - **SPD stationary kernel with negative FFT embedding spectrum**:
   `TensorGrid.unitGrid3`, `TensorGrid.negSpecRealKernel`,
@@ -65,21 +68,25 @@ flattening, and asymptotic storage and arithmetic cost comparisons.
   `TensorGrid.piVarRadix2Size_le_two_pow_mul_cellCount`,
   `TensorGrid.dyadicOpCount_lt_cellCount_sq_of_size_le`,
   `TensorGrid.dyadicBttbTotalWork_lt_dense_sq`,
+  `TensorGrid.dyadicBttbTotalWork_eq_real_logb`,
+  `TensorGrid.dyadicBttbTotalWork_lt_dense_sq_of_general_grid`,
+  `TensorGrid.clog_dyadicBttbTotalWork_lt_dense_sq`,
+  `TensorGrid.smooth235BttbTotalWork_lt_dense_sq`,
   `TensorGrid.grid8x8x8_storage_and_dyadic_cost`,
-  `TensorGrid.grid48x48_storage_and_dyadic_cost`.
+  `TensorGrid.grid48x48_storage_and_dyadic_cost`,
+  `TensorGrid.grid48x48_and_grid20x20_smooth235_witness`.
 
 ## Source correspondence
 
-- `fft_kld.tex` (`arXiv:2609.26459`): Section 2
-  (`\label{sec-method}`, lines 160--244) and Section 3 (`\label{sec-results}`, lines 352--405,
-  Table `\label{tbl-cost}`).
+- `fft_kld.tex` (`arXiv:2609.26459`): Section 2 (lines 160--244) and Section 3 (lines 352--405,
+  Table 2).
 
 ## Formalization Notes
 
 None.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2609_26459
 
@@ -94,7 +101,7 @@ section BttbOperators
 
 /-- Discrete integer-displacement kernel `z ↦ c (z_0 h_0, ..., z_{d-1} h_{d-1})` induced by a
 stationary spatial covariance function `c : (Fin d → ℝ) → ℝ` on an equispaced tensor grid. -/
-def gridKernel {d : ℕ} (grid : TensorGrid d) (c : (Fin d → ℝ) → ℝ) (z : Fin d → ℤ) : ℝ :=
+@[expose] def gridKernel {d : ℕ} (grid : TensorGrid d) (c : (Fin d → ℝ) → ℝ) (z : Fin d → ℤ) : ℝ :=
   c (fun k ↦ (z k : ℝ) * grid.spacing k)
 
 theorem gridKernel_def {d : ℕ} (grid : TensorGrid d) (c : (Fin d → ℝ) → ℝ) :
@@ -117,12 +124,12 @@ is identically the `d`-level Toeplitz (BTTB) matrix `Matrix.multiToeplitz grid.s
 theorem stationaryCovMatrix_eq_multiToeplitz {d : ℕ} (grid : TensorGrid d)
     (c : (Fin d → ℝ) → ℝ) :
     grid.stationaryCovMatrix c = Matrix.multiToeplitz grid.shape (grid.gridKernel c) := by
-  ext i j; rw [stationaryCovMatrix_apply, Matrix.multiToeplitz_apply, gridKernel_apply]
+  ext i j; rw [grid.stationaryCovMatrix_apply, Matrix.multiToeplitz_apply, grid.gridKernel_apply]
   congr 1; ext k; simp only [Pi.sub_apply, cellPoint_apply, Int.cast_sub, Int.cast_natCast]; ring
 
 /-- Zero-padded multilevel circulant embedding array `Λ_pad` on `(k : Fin d) → ZMod (M k)`
 associated with a stationary kernel `c` on `grid`. -/
-noncomputable def paddedKernel {d : ℕ} (grid : TensorGrid d) (M : Fin d → ℕ)
+@[expose] noncomputable def paddedKernel {d : ℕ} (grid : TensorGrid d) (M : Fin d → ℕ)
     (c : (Fin d → ℝ) → ℝ) : ((k : Fin d) → ZMod (M k)) → ℝ :=
   ZMod.toeplitzEmbedKernel grid.shape M (grid.gridKernel c)
 
@@ -141,8 +148,8 @@ theorem paddedKernel_sub_fin {d : ℕ} (grid : TensorGrid d) {M : Fin d → ℕ}
     (hM : ∀ k, 2 * grid.shape k - 1 ≤ M k) (c : (Fin d → ℝ) → ℝ) (i j : GridIdx grid) :
     grid.paddedKernel M c (fun k ↦ ((i k).val : ZMod (M k)) - ((j k).val : ZMod (M k))) =
       grid.stationaryCovMatrix c i j := by
-  rw [paddedKernel_def, ZMod.toeplitzEmbedKernel_sub_fin hM, stationaryCovMatrix_eq_multiToeplitz,
-    Matrix.multiToeplitz_apply]
+  rw [grid.paddedKernel_def, ZMod.toeplitzEmbedKernel_sub_fin hM,
+    grid.stationaryCovMatrix_eq_multiToeplitz, Matrix.multiToeplitz_apply]
 
 /-- Evenness of `c` makes the padded circulant kernel `grid.paddedKernel M c` symmetric about the
 origin on `(k : Fin d) → ZMod (M k)` whenever `2 * grid.shape k - 1 ≤ M k`. -/
@@ -153,7 +160,7 @@ theorem paddedKernel_even {d : ℕ} (grid : TensorGrid d) {M : Fin d → ℕ} [�
 
 /-- Precomputed unnormalized `d`-dimensional DFT `Λ = FFT(Λ_pad)` of the padded circulant kernel on
 `(k : Fin d) → ZMod (M k)`. -/
-noncomputable def precomputedSpectrum {d : ℕ} (grid : TensorGrid d) (M : Fin d → ℕ)
+@[expose] noncomputable def precomputedSpectrum {d : ℕ} (grid : TensorGrid d) (M : Fin d → ℕ)
     [∀ k, NeZero (M k)] (c : (Fin d → ℝ) → ℝ) : ((k : Fin d) → ZMod (M k)) → ℂ :=
   ZMod.piVarDFT M (fun s ↦ (grid.paddedKernel M c s : ℂ))
 
@@ -185,6 +192,7 @@ theorem precomputedSpectrum_eq_ofReal_re_of_even {d : ℕ} (grid : TensorGrid d)
 
 /-- Matrix-free BTTB matrix--vector product evaluating `(IFFT (Λ * FFT(v_pad)))` restricted to the
 leading `grid.shape` block and taking the real part. -/
+@[expose]
 noncomputable def bttbMatvec {d : ℕ} (grid : TensorGrid d) (M : Fin d → ℕ) [∀ k, NeZero (M k)]
     (c : (Fin d → ℝ) → ℝ) (v : GridIdx grid → ℝ) : GridIdx grid → ℝ :=
   fun i ↦ (ZMod.piVarIDFT M
@@ -208,6 +216,7 @@ theorem bttbMatvec_def {d : ℕ} (grid : TensorGrid d) (M : Fin d → ℕ) [∀ 
 
 /-- Real-spectrum matrix-free BTTB matrix--vector product multiplying `FFT(v_pad)` pointwise by the
 real part `((grid.precomputedSpectrum M c m).re : ℂ)` for even stationary kernels. -/
+@[expose]
 noncomputable def bttbRealMatvec {d : ℕ} (grid : TensorGrid d) (M : Fin d → ℕ) [∀ k, NeZero (M k)]
     (c : (Fin d → ℝ) → ℝ) (v : GridIdx grid → ℝ) : GridIdx grid → ℝ :=
   fun i ↦ (ZMod.piVarIDFT M
@@ -366,7 +375,7 @@ theorem stationaryCovMatrix_finOne_mulVec_eq_invDFT_of_even (grid : TensorGrid 1
 /-- Dyadic radix-2 Cooley--Tukey BTTB matrix--vector product on `(k : Fin d) → ZMod (2 ^ K k)`,
 evaluating both the kernel spectrum and the padded vector transform via `ZMod.piVarRadix2FFT` and
 the inverse transform via `ZMod.piVarRadix2IFFT`. -/
-noncomputable def bttbRadix2Matvec {d : ℕ} (grid : TensorGrid d) (K : Fin d → ℕ)
+@[expose] noncomputable def bttbRadix2Matvec {d : ℕ} (grid : TensorGrid d) (K : Fin d → ℕ)
     (c : (Fin d → ℝ) → ℝ) (v : GridIdx grid → ℝ) : GridIdx grid → ℝ :=
   let M : Fin d → ℕ := fun k ↦ 2 ^ K k
   fun i ↦ (ZMod.piVarRadix2IFFT K
@@ -398,8 +407,9 @@ theorem bttbRadix2Matvec_eq_bttbMatvec {d : ℕ} (grid : TensorGrid d) (K : Fin 
     (c : (Fin d → ℝ) → ℝ) (v : GridIdx grid → ℝ) :
     grid.bttbRadix2Matvec K c v = grid.bttbMatvec (fun k ↦ 2 ^ K k) c v := by
   ext i
-  simp only [bttbRadix2Matvec_apply, bttbMatvec_apply, ZMod.piVarRadix2IFFT_eq_piVarIDFT,
-    ZMod.piVarRadix2FFT_eq_piVarDFT, precomputedSpectrum_apply]
+  simp only [grid.bttbRadix2Matvec_apply, grid.bttbMatvec_apply,
+    ZMod.piVarRadix2IFFT_eq_piVarIDFT, ZMod.piVarRadix2FFT_eq_piVarDFT,
+    grid.precomputedSpectrum_apply]
 
 /-- **Dyadic Cooley--Tukey BTTB evaluation**: whenever `2 * grid.shape k - 1 ≤ 2 ^ K k` along each
 axis `k`, `grid.stationaryCovMatrix c *ᵥ v` is computed without approximation by the separable
@@ -454,7 +464,7 @@ end ExactFFTMatvec
 section NegativeEmbeddingSpectrum
 
 /-- The `3`-cell 1D equispaced tensor grid of unit spacing (`shape = ![3]`, `spacing = ![1]`). -/
-def unitGrid3 : TensorGrid 1 :=
+@[expose] def unitGrid3 : TensorGrid 1 :=
   ⟨![3], fun k ↦ by fin_cases k; norm_num, ![1], fun k ↦ by fin_cases k; norm_num⟩
 
 @[simp, grind =] theorem unitGrid3_shape_zero : unitGrid3.shape 0 = 3 := rfl
@@ -464,7 +474,7 @@ def unitGrid3 : TensorGrid 1 :=
 
 /-- Even stationary covariance kernel on `Fin 1 → ℝ` (`1` at `0`, `3/4` at `±1`, `1/5` at `±2`,
 `0` elsewhere), matching `ZMod.negSpecToeplitzKernel` on integer displacements. -/
-noncomputable def negSpecRealKernel (x : Fin 1 → ℝ) : ℝ :=
+@[expose] noncomputable def negSpecRealKernel (x : Fin 1 → ℝ) : ℝ :=
   if x 0 = 0 then 1 else if x 0 = 1 ∨ x 0 = -1 then 3 / 4
   else if x 0 = 2 ∨ x 0 = -2 then 1 / 5 else 0
 
@@ -662,6 +672,7 @@ section FlatteningAndComplexity
 
 /-- Recursive row-major mixed-radix bijection `((k : Fin d) → Fin (s k)) ≃ Fin (∏ k, s k)`,
 mapping `i` on `d + 1` axes to `(i 0) * (∏_{k ≥ 1} s k) + flatten(tail i)`. -/
+@[expose]
 def shapeRowMajorEquiv : ∀ {d : ℕ} (s : Fin d → ℕ), ((k : Fin d) → Fin (s k)) ≃ Fin (∏ k, s k)
   | 0, _ =>
     { toFun := fun _ ↦ ⟨0, by simp⟩
@@ -692,6 +703,7 @@ def shapeRowMajorEquiv : ∀ {d : ℕ} (s : Fin d → ℕ), ((k : Fin d) → Fin
 
 /-- Row-major mixed-radix flattening equivalence `GridIdx grid ≃ Fin grid.cellCount` identifying
 multi-indices on an equispaced tensor grid with flat linear indices `0, ..., N - 1`. -/
+@[expose]
 def GridIdx.rowMajorEquiv {d : ℕ} (grid : TensorGrid d) : GridIdx grid ≃ Fin grid.cellCount :=
   (shapeRowMajorEquiv grid.shape).trans (finCongr grid.cellCount_def.symm)
 
@@ -713,7 +725,7 @@ theorem GridIdx.rowMajorEquiv_succ_val {d : ℕ} (grid : TensorGrid (d + 1)) (i 
 /-- On a 1D grid, `GridIdx.rowMajorEquiv` preserves the coordinate `(i 0).val`. -/
 theorem GridIdx.rowMajorEquiv_finOne_val (grid : TensorGrid 1)
     (i : GridIdx grid) : (GridIdx.rowMajorEquiv grid i).val = (i 0).val := by
-  rw [GridIdx.rowMajorEquiv_succ_val]; simp
+  rw [GridIdx.rowMajorEquiv_succ_val grid]; simp
 
 /-- On a 2D grid of shape `(n_0, n_1)`, `GridIdx.rowMajorEquiv` maps `(i_0, i_1)` to the standard
 row-major offset `i_0 * n_1 + i_1`. -/
@@ -733,7 +745,7 @@ theorem stationaryCovMatrix_submatrix_rowMajorEquiv {d : ℕ} (grid : TensorGrid
 
 /-- Tail `d`-dimensional tensor grid obtained by dropping coordinate axis `0` of a
 `(d + 1)`-dimensional tensor grid. -/
-def tail {d : ℕ} (grid : TensorGrid (d + 1)) : TensorGrid d where
+@[expose] def tail {d : ℕ} (grid : TensorGrid (d + 1)) : TensorGrid d where
   shape k := grid.shape k.succ
   shape_pos k := grid.shape_pos k.succ
   spacing k := grid.spacing k.succ
@@ -748,7 +760,7 @@ theorem tail_spacing {d : ℕ} (grid : TensorGrid (d + 1)) (k : Fin d) :
 /-- Head/tail multi-index splitting `GridIdx grid ≃ Fin (grid.shape 0) × GridIdx grid.tail`
 partitioning a `(d + 1)`-level BTTB matrix into `n_0 × n_0` Toeplitz blocks of `d`-level
 Toeplitz submatrices (`lines 189--195`). -/
-def headTailEquiv {d : ℕ} (grid : TensorGrid (d + 1)) :
+@[expose] def headTailEquiv {d : ℕ} (grid : TensorGrid (d + 1)) :
     GridIdx grid ≃ Fin (grid.shape 0) × GridIdx grid.tail :=
   (Fin.consEquiv (fun k ↦ Fin (grid.shape k))).symm
 
@@ -768,7 +780,7 @@ theorem rowMajorEquiv_headTailEquiv_symm_val {d : ℕ} (grid : TensorGrid (d + 1
     (a : Fin (grid.shape 0)) (i' : GridIdx grid.tail) :
     (GridIdx.rowMajorEquiv grid (grid.headTailEquiv.symm (a, i'))).val =
       a.val * grid.tail.cellCount + (GridIdx.rowMajorEquiv grid.tail i').val := by
-  rw [GridIdx.rowMajorEquiv_succ_val]; rfl
+  rw [GridIdx.rowMajorEquiv_succ_val grid]; rfl
 
 /-- **Recursive `(d + 1)`-level block-Toeplitz (BTTB) decomposition** (`lines 189--195`): for
 outer indices `a, b : Fin (grid.shape 0)`, the `(a, b)` block of `grid.stationaryCovMatrix c`
@@ -798,7 +810,7 @@ theorem stationaryCovMatrix_blockToeplitz_shift_invariant {d : ℕ} (grid : Tens
         (grid.headTailEquiv.symm (a₁, i')) (grid.headTailEquiv.symm (b₁, j')) =
       grid.stationaryCovMatrix c
         (grid.headTailEquiv.symm (a₂, i')) (grid.headTailEquiv.symm (b₂, j')) := by
-  rw [stationaryCovMatrix_blockToeplitz, stationaryCovMatrix_blockToeplitz, hdisp]
+  rw [grid.stationaryCovMatrix_blockToeplitz, grid.stationaryCovMatrix_blockToeplitz, hdisp]
 
 /-- Recursive `(d + 1)`-level block-Toeplitz decomposition directly on `Matrix.multiToeplitz`. -/
 theorem multiToeplitz_blockToeplitz {d : ℕ} (grid : TensorGrid (d + 1)) (g : (Fin (d + 1) → ℤ) → ℝ)
@@ -809,10 +821,10 @@ theorem multiToeplitz_blockToeplitz {d : ℕ} (grid : TensorGrid (d + 1)) (g : (
         (fun z' ↦ g (Fin.cons ((a : ℤ) - (b : ℤ)) z')) i' j' := by
   simp only [Matrix.multiToeplitz_apply]
   congr 1; ext k
-  refine Fin.cases ?_ (fun k' ↦ ?_) k <;> simp
+  refine Fin.cases ?_ (fun k' ↦ ?_) k <;> simp [tail_shape grid]
 
 /-- Minimal valid circulant-embedding length `2 * grid.shape k - 1` along coordinate axis `k`. -/
-def minPaddedShape {d : ℕ} (grid : TensorGrid d) (k : Fin d) : ℕ := 2 * grid.shape k - 1
+@[expose] def minPaddedShape {d : ℕ} (grid : TensorGrid d) (k : Fin d) : ℕ := 2 * grid.shape k - 1
 
 theorem minPaddedShape_def {d : ℕ} (grid : TensorGrid d) :
     grid.minPaddedShape = fun k ↦ 2 * grid.shape k - 1 := rfl
@@ -831,11 +843,12 @@ instance instNeZeroMinPaddedShape {d : ℕ} (grid : TensorGrid d) (k : Fin d) :
 
 /-- `grid.minPaddedShape` satisfies the exact Toeplitz circulant-embedding condition. -/
 theorem two_mul_shape_sub_one_le_minPaddedShape {d : ℕ} (grid : TensorGrid d) (k : Fin d) :
-    2 * grid.shape k - 1 ≤ grid.minPaddedShape k := le_rfl
+    2 * grid.shape k - 1 ≤ grid.minPaddedShape k := by
+  rw [grid.minPaddedShape_apply]
 
 /-- Total number of distinct `d`-level Toeplitz displacement entries `∏ k, (2 * n_k - 1)` (also the
 minimal valid circulant-embedding array size). -/
-def minPaddedCount {d : ℕ} (grid : TensorGrid d) : ℕ := ∏ k, grid.minPaddedShape k
+@[expose] def minPaddedCount {d : ℕ} (grid : TensorGrid d) : ℕ := ∏ k, grid.minPaddedShape k
 
 theorem minPaddedCount_def {d : ℕ} (grid : TensorGrid d) :
     grid.minPaddedCount = ∏ k, grid.minPaddedShape k := rfl
@@ -919,12 +932,12 @@ theorem filter_isNone_signedMultiDisp?_minPaddedShape {d : ℕ} (grid : TensorGr
   | none => simp [h] at hsome
   | some _ => simp
 
-/-- **Storage price of `d`-D circulant embedding** (`lines 240--243`, Table `\label{tbl-cost}`):
+/-- **Storage price of `d`-D circulant embedding** (`lines 240--243`, Table 2):
 the minimal padded size (and distinct Toeplitz generator entry count) satisfies
 `∏ k, (2 * n_k - 1) ≤ 2 ^ d * N`. -/
 theorem prod_two_mul_sub_one_le_two_pow_mul_cellCount {d : ℕ} (grid : TensorGrid d) :
     grid.minPaddedCount ≤ 2 ^ d * grid.cellCount := by
-  rw [minPaddedCount_def, cellCount_def,
+  rw [grid.minPaddedCount_def, grid.cellCount_def,
     show (2 ^ d : ℕ) = ∏ _k : Fin d, 2 by simp, ← Finset.prod_mul_distrib]
   exact Finset.prod_le_prod₀ (fun _ _ ↦ Nat.zero_le _) fun k _ ↦ by
     rw [minPaddedShape_apply]; omega
@@ -955,7 +968,7 @@ axis doubling), then the total FFT embedding size `ZMod.piVarRadix2Size K` is at
 theorem piVarRadix2Size_le_two_pow_mul_cellCount {d : ℕ} (grid : TensorGrid d) {K : Fin d → ℕ}
     (hupper : ∀ k, 2 ^ K k ≤ 2 * grid.shape k) :
     ZMod.piVarRadix2Size K ≤ 2 ^ d * grid.cellCount := by
-  rw [ZMod.piVarRadix2Size_apply, cellCount_def,
+  rw [ZMod.piVarRadix2Size_apply, grid.cellCount_def,
     show (2 ^ d : ℕ) = ∏ _k : Fin d, 2 by simp, ← Finset.prod_mul_distrib]
   exact Finset.prod_le_prod₀ (fun _ _ ↦ Nat.zero_le _) fun k _ ↦ hupper k
 
@@ -964,9 +977,10 @@ theorem piVarRadix2Size_le_two_pow_mul_cellCount {d : ℕ} (grid : TensorGrid d)
 theorem dyadicOpCount_lt_cellCount_sq_of_size_le {d : ℕ} (grid : TensorGrid d) {K : Fin d → ℕ}
     (hK : 3 ≤ ∑ k : Fin d, K k) (hsize : ZMod.piVarRadix2Size K ≤ grid.cellCount) :
     ZMod.piVarRadix2OpCount K < grid.cellCount ^ 2 :=
-  (ZMod.piVarRadix2OpCount_lt_sq hK).trans_le (Nat.pow_le_pow_left hsize 2)
+  (ZMod.piVarRadix2OpCount_lt_sq hK).trans_le
+    (Nat.pow_le_pow_left (hsize : ZMod.piVarRadix2Size K ≤ grid.cellCount) 2)
 
-/-- **General asymptotic dyadic BTTB speedup** (`lines 236--243`, Table `\label{tbl-cost}`): on any
+/-- **General asymptotic dyadic BTTB speedup** (`lines 236--243`, Table 2): on any
 power-of-two `d`-dimensional grid `grid.shape k = 2 ^ m k` padded to `K k = m k + 1` (`M = 2^d N`),
 the total arithmetic work of a BTTB matrix--vector product (`2` radix-2 transforms of size `M` plus
 `M` pointwise multiplications) is strictly less than the dense `N ^ 2` work whenever
@@ -992,7 +1006,7 @@ theorem dyadicBttbTotalWork_lt_dense_sq {d : ℕ} (grid : TensorGrid d) (m : Fin
   calc 3 * S * (2 ^ d * P) + 2 ^ d * P = ((3 * S + 1) * 2 ^ d) * P := by ring
     _ < P * P := Nat.mul_lt_mul_of_pos_right hN (pow_pos (by decide) _)
 
-/-- **Fixed per-axis resolution scaling** (`lines 365--368`, Figure `\label{fig-benchmark}(c)`):
+/-- **Fixed per-axis resolution scaling** (`lines 365--368`, Figure 1(c)):
 on a `d`-dimensional grid with `grid.shape k = n` along every axis, dense covariance storage is
 `N ^ 2 = n ^ (2 * d)`, whereas BTTB generator storage is `(2 * n - 1) ^ d ≤ 2 ^ d * n ^ d`,
 with `n ^ d` storage-gap amplification across dimensions (`2 ≤ n`, `1 ≤ d`). -/
@@ -1022,7 +1036,7 @@ theorem isotropicGrid_storage_scaling {d n : ℕ} (grid : TensorGrid d)
   rw [sq, mul_div_cancel_right₀ _ hcell_pos.ne', hcell, Nat.cast_pow]
 
 /-- **Multi-product Krylov solve operator work and `k`-independent speedup**
-(Table `\label{tbl-cost}`, `lines 398--413`): over `k_iter ≥ 1` matvecs, BTTB total operator work
+(Table 2, `lines 398--413`): over `k_iter ≥ 1` matvecs, BTTB total operator work
 remains strictly below dense `k_iter * N ^ 2`, while the work ratio `(k_iter * N ^ 2) /
 (k_iter * bttbWork)` is independent of `k_iter`. -/
 theorem krylov_solve_operator_work_lt_dense {d : ℕ} (grid : TensorGrid d) (m : Fin d → ℕ)
@@ -1041,7 +1055,7 @@ theorem krylov_solve_operator_work_lt_dense {d : ℕ} (grid : TensorGrid d) (m :
   rw [mul_div_mul_left _ _ hk_ne]
 
 /-- Concrete validation-table storage and cost comparison on `grid8x8x8` (`d = 3`, `N = 512`,
-Table `\label{tbl-validation}` & `\label{tbl-cost}`):
+Table 1 & Table 2):
 - distinct Toeplitz entries `minPaddedCount = 3375 ≤ 2 ^ 3 * 512 = 4096 < 512 ^ 2 = 262144`;
 - dyadic FFT padding `K = ![4, 4, 4]` (`M = 16 × 16 × 16 = 4096 ≥ 15 ^ 3`) satisfies
   `2 * ZMod.piVarRadix2OpCount ![4, 4, 4] + 4096 = 151552 < 262144 = 512 ^ 2`. -/
@@ -1065,7 +1079,7 @@ theorem grid8x8x8_storage_and_dyadic_cost :
     hdyad.1, hdyad.2.1, hdyad.2.2⟩
 
 /-- Concrete validation-table storage and cost comparison on `grid48x48` (`d = 2`, `N = 2304`,
-Table `\label{tbl-validation}` & `\label{tbl-cost}`):
+Table 1 & Table 2):
 - distinct Toeplitz entries `minPaddedCount = 95 ^ 2 = 9025 ≤ 2 ^ 2 * 2304 = 9216 < 2304 ^ 2`;
 - dyadic FFT padding `K = ![7, 7]` (`M = 128 × 128 = 16384`, `128 ≥ 95`) executes two 2D FFTs plus
   `16384` pointwise products in `704512 < 5308416 = 2304 ^ 2` operations. -/
@@ -1092,6 +1106,189 @@ theorem grid48x48_storage_and_dyadic_cost :
 
 end FlatteningAndComplexity
 
+/-! ### 5. General-Grid Dyadic Bounds and 2-3-5-Smooth Mixed-Radix BTTB Evaluation -/
+
+section Smooth235AndGeneralBounds
+
+/-- Exact logarithmic scaling law on `ℝ` for arbitrary grids and dyadic padding `K : Fin d → ℕ`:
+`2 * piVarRadix2OpCount K + piVarRadix2Size K = (3 * Real.logb 2 M + 1) * M`. -/
+theorem dyadicBttbTotalWork_eq_real_logb {d : ℕ} (K : Fin d → ℕ) :
+    2 * (ZMod.piVarRadix2OpCount K : ℝ) + (ZMod.piVarRadix2Size K : ℝ) =
+      (3 * Real.logb 2 (ZMod.piVarRadix2Size K : ℝ) + 1) * (ZMod.piVarRadix2Size K : ℝ) := by
+  rw [ZMod.two_mul_piVarRadix2OpCount_eq_real_logb K]; ring
+
+/-- **General-grid dyadic BTTB work bound** (no power-of-two grid-shape hypothesis): for any
+`grid : TensorGrid d` and any dyadic padding `K : Fin d → ℕ` with `2 * grid.shape k - 1 ≤ 2 ^ K k`,
+whenever `(3 * ∑ k, K k + 1) * ZMod.piVarRadix2Size K < grid.cellCount ^ 2`, total BTTB work is
+strictly below dense `N ^ 2`. -/
+theorem dyadicBttbTotalWork_lt_dense_sq_of_general_grid {d : ℕ} (grid : TensorGrid d)
+    (K : Fin d → ℕ) (hpad : ∀ k, 2 * grid.shape k - 1 ≤ 2 ^ K k)
+    (hwork : (3 * (∑ k : Fin d, K k) + 1) * ZMod.piVarRadix2Size K < grid.cellCount ^ 2) :
+    (∀ k, 2 * grid.shape k - 1 ≤ 2 ^ K k) ∧
+      2 * ZMod.piVarRadix2OpCount K + ZMod.piVarRadix2Size K < grid.cellCount ^ 2 := by
+  refine ⟨hpad, ?_⟩
+  rw [ZMod.two_mul_piVarRadix2OpCount]
+  calc 3 * (∑ k : Fin d, K k) * ZMod.piVarRadix2Size K + ZMod.piVarRadix2Size K
+      = (3 * (∑ k : Fin d, K k) + 1) * ZMod.piVarRadix2Size K := by ring
+    _ < grid.cellCount ^ 2 := hwork
+
+/-- **Automatic `Nat.clog 2` dyadic padding bound for arbitrary grids**: for any
+`grid : TensorGrid d`, `K k := Nat.clog 2 (2 * grid.shape k - 1)` satisfies
+`2 * grid.shape k - 1 ≤ 2 ^ K k`, `ZMod.piVarRadix2Size K ≤ 4 ^ d * grid.cellCount`, and total
+work `< grid.cellCount ^ 2` whenever `(3 * ∑ k, K k + 1) * 4 ^ d < grid.cellCount`. -/
+theorem clog_dyadicBttbTotalWork_lt_dense_sq {d : ℕ} (grid : TensorGrid d)
+    (hN : (3 * (∑ k : Fin d, Nat.clog 2 (2 * grid.shape k - 1)) + 1) * 4 ^ d <
+      grid.cellCount) :
+    let K : Fin d → ℕ := fun k ↦ Nat.clog 2 (2 * grid.shape k - 1)
+    (∀ k, 2 * grid.shape k - 1 ≤ 2 ^ K k) ∧
+      ZMod.piVarRadix2Size K ≤ 4 ^ d * grid.cellCount ∧
+      2 * ZMod.piVarRadix2OpCount K + ZMod.piVarRadix2Size K < grid.cellCount ^ 2 := by
+  intro K
+  have hpad : ∀ k, 2 * grid.shape k - 1 ≤ 2 ^ K k := fun k ↦
+    Nat.le_pow_clog (by decide) (2 * grid.shape k - 1)
+  have hupper : ∀ k, 2 ^ K k ≤ 4 * grid.shape k := fun k ↦ by
+    have hk := grid.shape_pos k
+    by_cases h1 : 2 * grid.shape k - 1 ≤ 1
+    · have hsh : grid.shape k = 1 := by omega
+      have hK0 : K k = 0 := by simp [K, hsh]
+      rw [hK0, pow_zero, hsh]; norm_num
+    · have hK_pos : 0 < K k := Nat.clog_pos (by decide) (by omega)
+      have hlt_pred : 2 ^ (K k - 1) < 2 * grid.shape k - 1 := by
+        by_contra hle; push Not at hle
+        have hle_clog : K k ≤ K k - 1 := Nat.clog_le_of_le_pow hle
+        omega
+      have hpow : 2 ^ K k = 2 * 2 ^ (K k - 1) := by
+        rw [← pow_succ', Nat.sub_add_cancel hK_pos]
+      have h1 : 2 ^ K k ≤ 2 * (2 * grid.shape k - 2) := by
+        rw [hpow]; omega
+      omega
+  have hsize : ZMod.piVarRadix2Size K ≤ 4 ^ d * grid.cellCount := by
+    rw [ZMod.piVarRadix2Size_apply, cellCount_def,
+      show (4 ^ d : ℕ) = ∏ _k : Fin d, 4 by simp, ← Finset.prod_mul_distrib]
+    exact Finset.prod_le_prod₀ (fun _ _ ↦ Nat.zero_le _) fun k _ ↦ hupper k
+  refine ⟨hpad, hsize, (dyadicBttbTotalWork_lt_dense_sq_of_general_grid grid K hpad ?_).2⟩
+  calc (3 * (∑ k : Fin d, K k) + 1) * ZMod.piVarRadix2Size K
+      ≤ (3 * (∑ k : Fin d, K k) + 1) * (4 ^ d * grid.cellCount) :=
+        Nat.mul_le_mul_left _ hsize
+    _ = ((3 * (∑ k : Fin d, K k) + 1) * 4 ^ d) * grid.cellCount := by ring
+    _ < grid.cellCount * grid.cellCount :=
+        Nat.mul_lt_mul_of_pos_right hN grid.cellCount_pos
+    _ = grid.cellCount ^ 2 := (sq _).symm
+
+/-- Mixed-radix 2-3-5-smooth BTTB matrix--vector product on `(k : Fin d) → ZMod (rs k).prod`. -/
+@[expose] noncomputable def bttbMixedRadixMatvec {d : ℕ} (grid : TensorGrid d) (rs : Fin d → List ℕ)
+    (hrs : ∀ k r, r ∈ rs k → 0 < r) (c : (Fin d → ℝ) → ℝ) (v : GridIdx grid → ℝ) :
+    GridIdx grid → ℝ :=
+  let M : Fin d → ℕ := fun k ↦ (rs k).prod
+  fun i ↦ (piVarMixedRadixIFFT rs hrs
+    (fun m ↦ piVarMixedRadixFFT rs hrs (fun s ↦ (grid.paddedKernel M c s : ℂ)) m *
+      piVarMixedRadixFFT rs hrs (fun s ↦ (ZMod.zeroPad (R := ℝ) grid.shape M v s : ℂ)) m)
+    (fun k ↦ ((i k).val : ZMod (rs k).prod))).re
+
+/-- **Exact mixed-radix 2-3-5-smooth BTTB evaluation**: whenever `∀ k r, r ∈ rs k → 0 < r` and
+`2 * grid.shape k - 1 ≤ (rs k).prod`, `grid.stationaryCovMatrix c *ᵥ v` agrees identically with
+`grid.bttbMixedRadixMatvec rs hrs c v`. -/
+theorem stationaryCovMatrix_mulVec_eq_mixedRadixFFT {d : ℕ} (grid : TensorGrid d)
+    {rs : Fin d → List ℕ} (hrs : ∀ k r, r ∈ rs k → 0 < r)
+    (hpad : ∀ k, 2 * grid.shape k - 1 ≤ (rs k).prod) (c : (Fin d → ℝ) → ℝ)
+    (v : GridIdx grid → ℝ) :
+    grid.stationaryCovMatrix c *ᵥ v = grid.bttbMixedRadixMatvec rs hrs c v := by
+  have : ∀ k, NeZero (rs k).prod := fun k ↦ ⟨(List.prod_pos (hrs k)).ne'⟩
+  rw [stationaryCovMatrix_mulVec_eq_bttbMatvec grid hpad c v]
+  ext i
+  simp only [bttbMixedRadixMatvec, bttbMatvec_apply, piVarMixedRadixFFT_eq_piVarDFT rs hrs,
+    piVarMixedRadixIFFT_eq_piVarIDFT rs hrs]
+  rfl
+
+/-- **General 2-3-5-smooth BTTB speedup and `k`-independent Krylov solve cost** (Section 2,
+`line 199` & Table 2): for ANY `grid : TensorGrid d` and ANY 2-3-5-smooth padding
+`rs : Fin d → List ℕ` with `2 * grid.shape k - 1 ≤ (rs k).prod`, total BTTB work satisfies the
+`O(M log M)` bound `2 * piVarMixedRadixOpCount rs + M ≤ (20 * log_2 M + 1) * M` and beats dense
+`N ^ 2` (and `k_iter * N ^ 2` with `k_iter`-independent speedup ratio) whenever
+`2 * piVarMixedRadixOpCount rs + M < grid.cellCount ^ 2`. -/
+theorem smooth235BttbTotalWork_lt_dense_sq {d : ℕ} (grid : TensorGrid d) (rs : Fin d → List ℕ)
+    (hrs : ∀ k, IsSmooth235Factors (rs k))
+    (hpad : ∀ k, 2 * grid.shape k - 1 ≤ (rs k).prod)
+    (hwork : 2 * piVarMixedRadixOpCount rs + piVarMixedRadixSize rs < grid.cellCount ^ 2)
+    {k_iter : ℕ} (hk : 0 < k_iter) :
+    let bttbWork := 2 * piVarMixedRadixOpCount rs + piVarMixedRadixSize rs
+    (∀ k, 2 * grid.shape k - 1 ≤ (rs k).prod) ∧
+      (bttbWork : ℝ) ≤
+        (20 * Real.logb 2 (piVarMixedRadixSize rs : ℝ) + 1) * (piVarMixedRadixSize rs : ℝ) ∧
+      bttbWork < grid.cellCount ^ 2 ∧
+      k_iter * bttbWork < k_iter * grid.cellCount ^ 2 ∧
+      ((k_iter : ℝ) * (grid.cellCount ^ 2 : ℝ)) / ((k_iter : ℝ) * (bttbWork : ℝ)) =
+        (grid.cellCount ^ 2 : ℝ) / (bttbWork : ℝ) := by
+  intro bttbWork
+  have hlog := (piVarMixedRadixOpCount_le_real_logb rs hrs).2
+  have hk_ne : (k_iter : ℝ) ≠ 0 := Nat.cast_ne_zero.mpr hk.ne'
+  refine ⟨hpad, ?_, hwork, Nat.mul_lt_mul_of_pos_left hwork hk, ?_⟩
+  · push_cast [bttbWork]; linarith
+  · rw [mul_div_mul_left _ _ hk_ne]
+
+/-- **Concrete 2-3-5-smooth non-power-of-two `2^d N` witnesses** (`grid48x48` and `grid20x20`,
+Table 1 & Table 2):
+- on `grid48x48` (`N = 2304`), `rs₄₈ = fun _ ↦ [2, 2, 2, 2, 2, 3]` gives exact axis doubling
+  `M_k = 96 = 2 * 48`, `M = 9216 = 2^2 * N`, exact `bttbMixedRadixMatvec` agreement, and
+  `2 * opCount + M = 863232 < 5308416 = 2304 ^ 2`;
+- on `grid20x20` (`N = 400`), `rs₂₀ = fun _ ↦ [2, 2, 2, 5]` gives exact axis doubling
+  `M_k = 40 = 2 * 20`, `M = 1600 = 2^2 * N`, exact `bttbMixedRadixMatvec` agreement, and
+  `2 * opCount + M = 131520 < 160000 = 400 ^ 2`. -/
+theorem grid48x48_and_grid20x20_smooth235_witness :
+    let rs48 : Fin 2 → List ℕ := fun _ ↦ [2, 2, 2, 2, 2, 3]
+    let rs20 : Fin 2 → List ℕ := fun _ ↦ [2, 2, 2, 5]
+    let hrs48 : ∀ k r, r ∈ rs48 k → 0 < r := fun _ r hr ↦ by
+      simp only [rs48, List.mem_cons, List.not_mem_nil, or_false] at hr
+      rcases hr with rfl | rfl | rfl | rfl | rfl | rfl <;> decide
+    let hrs20 : ∀ k r, r ∈ rs20 k → 0 < r := fun _ r hr ↦ by
+      simp only [rs20, List.mem_cons, List.not_mem_nil, or_false] at hr
+      rcases hr with rfl | rfl | rfl | rfl <;> decide
+    (∀ k, IsSmooth235Factors (rs48 k)) ∧
+      (∀ k, (rs48 k).prod = 96) ∧
+      piVarMixedRadixSize rs48 = 2 ^ 2 * grid48x48.cellCount ∧
+      2 * piVarMixedRadixOpCount rs48 + piVarMixedRadixSize rs48 < grid48x48.cellCount ^ 2 ∧
+      (∀ (c : (Fin 2 → ℝ) → ℝ) (v : GridIdx grid48x48 → ℝ),
+        grid48x48.stationaryCovMatrix c *ᵥ v =
+          grid48x48.bttbMixedRadixMatvec rs48 hrs48 c v) ∧
+    (∀ k, IsSmooth235Factors (rs20 k)) ∧
+      (∀ k, (rs20 k).prod = 40) ∧
+      piVarMixedRadixSize rs20 = 2 ^ 2 * 400 ∧
+      2 * piVarMixedRadixOpCount rs20 + piVarMixedRadixSize rs20 < 400 ^ 2 ∧
+      (∀ (grid20 : TensorGrid 2), (∀ k, grid20.shape k = 20) →
+        ∀ (c : (Fin 2 → ℝ) → ℝ) (v : GridIdx grid20 → ℝ),
+          grid20.stationaryCovMatrix c *ᵥ v = grid20.bttbMixedRadixMatvec rs20 hrs20 c v) := by
+  intro rs48 rs20 hrs48 hrs20
+  have h48_sm : ∀ k, IsSmooth235Factors (rs48 k) := fun _ r hr ↦ by
+    simp only [rs48, List.mem_cons, List.not_mem_nil, or_false] at hr
+    rcases hr with rfl | rfl | rfl | rfl | rfl | rfl <;> simp
+  have h20_sm : ∀ k, IsSmooth235Factors (rs20 k) := fun _ r hr ↦ by
+    simp only [rs20, List.mem_cons, List.not_mem_nil, or_false] at hr
+    rcases hr with rfl | rfl | rfl | rfl <;> simp
+  have h48_prod : ∀ k, (rs48 k).prod = 96 := fun _ ↦ by norm_num [rs48]
+  have h20_prod : ∀ k, (rs20 k).prod = 40 := fun _ ↦ by norm_num [rs20]
+  have h48_size : piVarMixedRadixSize rs48 = 2 ^ 2 * grid48x48.cellCount := by
+    rw [piVarMixedRadixSize_def, Fin.prod_univ_two, h48_prod 0, grid48x48_cellCount]; norm_num
+  have h20_size : piVarMixedRadixSize rs20 = 2 ^ 2 * 400 := by
+    rw [piVarMixedRadixSize_def, Fin.prod_univ_two, h20_prod 0]; norm_num
+  have h48_op : 2 * piVarMixedRadixOpCount rs48 + piVarMixedRadixSize rs48 <
+      grid48x48.cellCount ^ 2 := by
+    rw [grid48x48_cellCount]; decide
+  have h20_op : 2 * piVarMixedRadixOpCount rs20 + piVarMixedRadixSize rs20 < 400 ^ 2 := by
+    decide
+  have h48_mv : ∀ (c : (Fin 2 → ℝ) → ℝ) (v : GridIdx grid48x48 → ℝ),
+      grid48x48.stationaryCovMatrix c *ᵥ v = grid48x48.bttbMixedRadixMatvec rs48 hrs48 c v :=
+    fun c v ↦ grid48x48.stationaryCovMatrix_mulVec_eq_mixedRadixFFT hrs48
+      (fun k ↦ by rw [h48_prod k, grid48x48_shape k]; norm_num) c v
+  have h20_mv : ∀ (grid20 : TensorGrid 2), (∀ k, grid20.shape k = 20) →
+      ∀ (c : (Fin 2 → ℝ) → ℝ) (v : GridIdx grid20 → ℝ),
+        grid20.stationaryCovMatrix c *ᵥ v = grid20.bttbMixedRadixMatvec rs20 hrs20 c v :=
+    fun grid20 hsh c v ↦ grid20.stationaryCovMatrix_mulVec_eq_mixedRadixFFT hrs20
+      (fun k ↦ by rw [h20_prod k, hsh k]; norm_num) c v
+  exact ⟨h48_sm, h48_prod, h48_size, h48_op, h48_mv, h20_sm, h20_prod, h20_size, h20_op, h20_mv⟩
+
+end Smooth235AndGeneralBounds
+
 end TensorGrid
 
 end Papers.arxiv_2609_26459
+

@@ -29,8 +29,9 @@ import Mathlib.Analysis.Calculus.MeanValue
 
 Step II/III fine-grid error definitions, temporal linear Lagrange interpolation remainder estimates,
 mixed space-time derivative bounds, Theorem 5.2 (`step2_rough_convergence` and unconditional
-`step2_rough_max_unconditional`), and Padé auxiliary error bounds (Eqs. (5.19)--(5.21)), all
-under standard Lean axioms (`V2.tex`, Section 5.2).
+`step2_rough_max_unconditional`), and Padé auxiliary error bounds (Eqs. (5.21)--(5.23),
+`V2.tex:890-921`), all under standard Lean axioms (`V2.tex`, `arXiv:2601.00193v1`, Section 5.2;
+`ContDiff ℝ 7 u` replaces printed $C^{4,2}$ as required by Theorem 5.1 and Eq. (3.4)).
 -/
 
 public section
@@ -522,7 +523,7 @@ theorem step2_rough_convergence {μ lam L T : ℝ}
     mul_le_mul_of_nonneg_right (le_trans (le_max_right _ _) (le_max_right _ _) :
       (1 / Real.sqrt L + Real.sqrt L / 2) * C_core ≤ C) hpow_nn]
 
-/-! ### 4. Eqs. (5.19)--(5.21): Step II Padé auxiliary error equation and bounds -/
+/-! ### 4. Eqs. (5.21)--(5.23): Step II Padé auxiliary error equation and bounds -/
 
 private lemma hsq_pade_split {h : ℝ} (hh : h ≠ 0) {a b c : ℝ}
     (habc : a ≤ (6 / h ^ 2) * b + (3 / 2 : ℝ) * c) :
@@ -530,7 +531,7 @@ private lemma hsq_pade_split {h : ℝ} (hh : h ≠ 0) {a b c : ℝ}
   (mul_le_mul_of_nonneg_left habc (sq_nonneg h)).trans_eq
     (by rw [mul_add, ← mul_assoc, mul_div_cancel₀ 6 (pow_ne_zero 2 hh)])
 
-/-- Eq. (5.19): exact compact Padé auxiliary error relation satisfied
+/-- Eq. (5.21): exact compact Padé auxiliary error relation satisfied
 by `(roughErrorU, roughErrorW)` on the fine temporal grid. -/
 theorem step2_aux_pade_eq {a L T : ℝ} {M N_c β_τ : ℕ}
     {u w : ℝ × ℝ → ℝ} {u_c u_f w_f : ℕ → ZMod M → ℝ}
@@ -547,7 +548,7 @@ theorem step2_aux_pade_eq {a L T : ℝ} {M N_c β_τ : ℕ}
   simp only [secondDiffX_apply, forwardDiffX_apply, backwardDiffX_apply,
     roughErrorU_apply, roughErrorW_apply] at h1 h2 ⊢; linear_combination h2 - h1
 
-/-- Linear-operator form of Eq. (5.19) in terms of `padeLinearEquiv`. -/
+/-- Linear-operator form of Eq. (5.21) in terms of `padeLinearEquiv`. -/
 theorem step2_aux_padeLinearEquiv_eq {a L T : ℝ} (hL : 0 < L) {M N_c β_τ : ℕ} [NeZero M]
     {u w : ℝ × ℝ → ℝ} {u_c u_f w_f : ℕ → ZMod M → ℝ}
     (hstep2 : IsStep2Solution L M N_c β_τ u_c u_f w_f)
@@ -601,7 +602,7 @@ theorem gridMaxNorm_padeOperator_ge {h : ℝ} (hh : h ≠ 0) {M : ℕ} [NeZero M
         abs_apply_le_gridMaxNorm v (p + 1), abs_apply_le_gridMaxNorm v (p - 1)]
   linarith only [hv_le]
 
-/-- Eq. (5.20): discrete $L^2$ bound for `roughErrorW` in terms of
+/-- Eq. (5.22): discrete $L^2$ bound for `roughErrorW` in terms of
 `roughErrorU` and `truncErrorQ`. -/
 theorem step2_roughW_l2_le {a L T : ℝ} (hL : 0 < L) {M N_c β_τ : ℕ} [NeZero M]
     {u w : ℝ × ℝ → ℝ} {u_c u_f w_f : ℕ → ZMod M → ℝ}
@@ -665,7 +666,7 @@ theorem step2_roughW_h2_l2_convergence {μ lam L T : ℝ}
   exact ((hsq_pade_split hh.ne' hw).trans (by linarith only [h6e, hq])).trans
     (mul_le_mul_of_nonneg_right hC_ge (by positivity))
 
-/-- Eq. (5.21): discrete $L^\infty$ bound for `roughErrorW` in terms of `roughErrorU` and
+/-- Eq. (5.23): discrete $L^\infty$ bound for `roughErrorW` in terms of `roughErrorU` and
 `truncErrorQ`. -/
 theorem step2_roughW_max_le {a L T : ℝ} (hL : 0 < L) {M N_c β_τ : ℕ} [NeZero M]
     {u w : ℝ × ℝ → ℝ} {u_c u_f w_f : ℕ → ZMod M → ℝ}
@@ -691,7 +692,7 @@ theorem step2_roughW_max_le {a L T : ℝ} (hL : 0 < L) {M N_c β_τ : ℕ} [NeZe
         ((4 / spatialStep L M ^ 2) * gridMaxNorm (roughErrorU a L T M N_c β_τ u u_f k)) =
       (6 / spatialStep L M ^ 2) * gridMaxNorm (roughErrorU a L T M N_c β_τ u u_f k) by ring]
 
-/-- Eq. (5.21): unconditional uniform bound
+/-- Eq. (5.23): unconditional uniform bound
 `h^2 * ‖(ρ_f)^k‖_∞ ≤ \widetilde{C}` for all `N_c, β_τ, M ≥ 1` without step-size smallness. -/
 theorem step2_roughW_h2_max_unconditional {μ lam L T : ℝ}
     (hμ : 0 < μ) (hlam : 0 ≤ lam) (hL : 0 < L) (hT : 0 < T)

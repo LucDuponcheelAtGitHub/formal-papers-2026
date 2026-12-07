@@ -40,6 +40,8 @@ D. Russell Luke, Titus Pinta, and Qinyu Yan), formalized under standard Lean axi
   `theorem36_part2_limsup_dirSubderiv_eq_zero_of_bdd`, `theorem36_part2_of_isOpen_small_steps`.
 - **Theorem 1.1**: `theorem11_main_summary_1`,
   `theorem11_main_summary_1_limsup_dirSubderiv_of_bdd`, `theorem11_main_summary_1_of_isOpen`,
+  `theorem11_main_summary_1_continuous_lev`,
+  `theorem11_main_summary_1_continuous_lev_limsup_dirSubderiv_of_bdd`,
   `theorem11_joint_satisfiability_witness`.
 
 ## Formalization notes
@@ -125,7 +127,7 @@ private lemma small_step_strict_decrease {U : Set G} {L : ℝ} {f : G → ℝ} {
     linarith
   linarith
 
-/-- **Theorem 3.6(i)** (`\label{th: BD with unif L-gradient}`, smooth-descent version): under
+/-- **Theorem 3.6(i)** (smooth-descent version): under
 `HasLocalUniformLipschitzGradOn U L f`, any `y ∈ smoothDescentSetOn U f x` (`x ∈ U`) gives strict
 decrease for all small positive step scalings `lam` and the `M = L / 2` growth inequality for every
 `σ ∈ Ioc 0 1` and `lam ∈ Icc 0 1`. -/
@@ -247,7 +249,7 @@ section Theorem36PUniform
 
 variable {G : Type*} [MetricSpace G] {p c : ℝ} [IsPUniformlyConvexMetricSpace G p c]
 
-/-- **Theorem 3.6(i)** (`\label{th: BD with unif L-gradient}`, `p`-uniformly convex interior form):
+/-- **Theorem 3.6(i)** (`p`-uniformly convex interior form):
 when `U ∈ 𝓝 x` and `y ∈ descentSetOn U (ofRealFn f) x`, both strict decrease for small `lam` and
 Assumption 3.1(d) (`M = L / 2`) in `EReal` hold for every `σ ∈ Ioc 0 1` and `lam ∈ Icc 0 1`. -/
 theorem theorem36_part1_nhds {U : Set G} {L : ℝ} {f : G → ℝ} {x y : G}
@@ -368,7 +370,9 @@ theorem theorem36_part2_limsup_dirSubderiv_eq_zero_of_bdd
         (limsup (fun k ↦ dirSubderiv (ofRealFn f) (x k)
             (CenteredGeodesic.ofEndpoint (x k) (y k))) atTop = 0 ∧
           limsup (fun k ↦ normDirSubderiv (ofRealFn f) (x k)
-            (CenteredGeodesic.ofEndpoint (x k) (y k))) atTop = 0)) := by
+            (CenteredGeodesic.ofEndpoint (x k) (y k))) atTop = 0 ∧
+          ∀ k : ℕ, normDirSubderiv (ofRealFn f) (x k)
+            (CenteredGeodesic.ofEndpoint (x k) (y k)) < 0)) := by
   obtain ⟨fStar, hfStar⟩ := hbdd
   have hlem := lemma32_limsup_dirSubderiv_eq_zero_on_of_bdd
     (by simp : x 0 ∈ effDom (ofRealFn f)) hbd
@@ -900,7 +904,9 @@ theorem theorem36_part2_limsup_dirSubderiv_eq_zero_of_bdd_continuous_lev
         (limsup (fun k ↦ dirSubderiv (ofRealFn f) (x k)
             (CenteredGeodesic.ofEndpoint (x k) (y k))) atTop = 0 ∧
           limsup (fun k ↦ normDirSubderiv (ofRealFn f) (x k)
-            (CenteredGeodesic.ofEndpoint (x k) (y k))) atTop = 0)) := by
+            (CenteredGeodesic.ofEndpoint (x k) (y k))) atTop = 0 ∧
+          ∀ k : ℕ, normDirSubderiv (ofRealFn f) (x k)
+            (CenteredGeodesic.ofEndpoint (x k) (y k)) < 0)) := by
   have hx0 : x 0 ∈ U := hlev (mem_lowerLevelSet_iff.2 (by simp [ofRealFn_apply]))
   obtain ⟨fStar, hfStar⟩ := hbdd
   have hlem := lemma32_limsup_dirSubderiv_eq_zero_on_of_bdd
@@ -1003,7 +1009,7 @@ private lemma theorem11_case1_lift {G : Type*} [MetricSpace G] [IsUniquelyGeodes
 
 variable {G : Type*} [MetricSpace G] {p c : ℝ} [IsPUniformlyConvexMetricSpace G p c]
 
-/-- **Theorem 1.1** (`\label{th: main summary 1}`, interior-iterates form): convergence of
+/-- **Theorem 1.1** (interior-iterates form): convergence of
 directional subderivatives for Basic Descent sequences under `argmin ⊆ geodesicInterior U`,
 `HasLocalUniformLipschitzGradOn U L f`, and `∀ k, U ∈ 𝓝 (x k)`, including global minimality in
 case `(i)` when `f` is geodesically convex on `U`. -/
@@ -1055,7 +1061,9 @@ theorem theorem11_main_summary_1_limsup_dirSubderiv_of_bdd
         (limsup (fun k ↦ dirSubderiv (ofRealFn f) (x k)
             (CenteredGeodesic.ofEndpoint (x k) (y k))) atTop = 0 ∧
           limsup (fun k ↦ normDirSubderiv (ofRealFn f) (x k)
-            (CenteredGeodesic.ofEndpoint (x k) (y k))) atTop = 0)) := by
+            (CenteredGeodesic.ofEndpoint (x k) (y k))) atTop = 0 ∧
+          ∀ k : ℕ, normDirSubderiv (ofRealFn f) (x k)
+            (CenteredGeodesic.ofEndpoint (x k) (y k)) < 0)) := by
   obtain ⟨xStar, hxStar⟩ := harg_ne
   have h36 := theorem36_part2_limsup_dirSubderiv_eq_zero_of_bdd (p := p) (c := c) hU_cvx hx0 hbd
     hf hU_nhds ⟨f xStar, fun k ↦ (mem_argmin_ofRealFn_iff.1 hxStar) (x k)⟩ hsteps hdec hbdd_step
@@ -1093,6 +1101,67 @@ theorem theorem11_main_summary_1_of_isOpen {U : Set G} {L : ℝ} {f : G → ℝ}
   rcases h with ⟨xBar, hconv, hnonneg⟩
   exact theorem11_case1_lift ⟨xStar, hxStar⟩ harg_gi hconv hnonneg
 
+/-- **Theorem 1.1** under global continuity `Continuous f` (`C(G)`) and level-set containment
+`lowerLevelSet (ofRealFn f) (f (x 0)) ⊆ U` without requiring `U ∈ 𝓝 (x k)` or `IsOpen U`. -/
+theorem theorem11_main_summary_1_continuous_lev {U : Set G} {L : ℝ} {f : G → ℝ} {x y : ℕ → G}
+    {lam : ℕ → ℝ} (hU_cvx : IsGeodesicallyConvex U) (hf_cont : Continuous f)
+    (hbd : IsBDSequenceOn U (ofRealFn f) x y lam)
+    (hf : HasLocalUniformLipschitzGradOn U L f)
+    (hlev : lowerLevelSet (ofRealFn f) (f (x 0)) ⊆ U)
+    (harg_ne : (argmin (ofRealFn f)).Nonempty)
+    (harg_gi : argmin (ofRealFn f) ⊆ geodesicInterior U)
+    (hsteps : (¬ ∃ xBar : G, ConvergesFinitely x xBar) →
+      Summable (fun k ↦ (lam k * dist (x k) (y k)) ^ 2) ∧
+        ¬ Summable (fun k ↦ lam k * dist (x k) (y k)))
+    (hdec : ∀ k : ℕ, (descentSetOn U (ofRealFn f) (x k)).Nonempty → f (x (k + 1)) < f (x k)) :
+    Tendsto (fun k ↦ dist (x (k + 1)) (x k)) atTop (𝓝 0) ∧
+      ((∃ xBar : G, ConvergesFinitelyOn U x xBar ∧
+          (∀ y' ∈ U, 0 ≤ dirSubderiv (ofRealFn f) xBar (CenteredGeodesic.ofEndpoint xBar y')) ∧
+          (IsGeodesicallyConvexOn U (ofRealFn f) → xBar ∈ argmin (ofRealFn f))) ∨
+        (limsup (fun k ↦ normDirSubderiv (ofRealFn f) (x k)
+            (CenteredGeodesic.ofEndpoint (x k) (y k))) atTop = 0 ∧
+          ∀ k : ℕ, normDirSubderiv (ofRealFn f) (x k)
+            (CenteredGeodesic.ofEndpoint (x k) (y k)) < 0)) := by
+  obtain ⟨xStar, hxStar⟩ := harg_ne
+  have h36 := theorem36_part2_continuous_lev (p := p) (c := c) hU_cvx hf_cont hbd hf hlev
+    ⟨f xStar, fun k ↦ (mem_argmin_ofRealFn_iff.1 hxStar) (x k)⟩ hsteps hdec
+  refine ⟨h36.1, h36.2.imp (fun h ↦ ?_) id⟩
+  rcases h with ⟨xBar, hconv, hnonneg⟩
+  exact theorem11_case1_lift ⟨xStar, hxStar⟩ harg_gi hconv hnonneg
+
+/-- Bounded-step refinement of `theorem11_main_summary_1_continuous_lev` adding
+`limsup dirSubderiv = 0` when `dist (x k) (y k) ≤ R` for all `k`. -/
+theorem theorem11_main_summary_1_continuous_lev_limsup_dirSubderiv_of_bdd
+    {U : Set G} {L : ℝ} {f : G → ℝ} {x y : ℕ → G} {lam : ℕ → ℝ}
+    (hU_cvx : IsGeodesicallyConvex U) (hf_cont : Continuous f)
+    (hbd : IsBDSequenceOn U (ofRealFn f) x y lam)
+    (hf : HasLocalUniformLipschitzGradOn U L f)
+    (hlev : lowerLevelSet (ofRealFn f) (f (x 0)) ⊆ U)
+    (harg_ne : (argmin (ofRealFn f)).Nonempty)
+    (harg_gi : argmin (ofRealFn f) ⊆ geodesicInterior U)
+    (hsteps : (¬ ∃ xBar : G, ConvergesFinitely x xBar) →
+      Summable (fun k ↦ (lam k * dist (x k) (y k)) ^ 2) ∧
+        ¬ Summable (fun k ↦ lam k * dist (x k) (y k)))
+    (hdec : ∀ k : ℕ, (descentSetOn U (ofRealFn f) (x k)).Nonempty → f (x (k + 1)) < f (x k))
+    (hbdd_step : ∃ R : ℝ, ∀ k : ℕ, dist (x k) (y k) ≤ R) :
+    Tendsto (fun k ↦ dist (x (k + 1)) (x k)) atTop (𝓝 0) ∧
+      ((∃ xBar : G, ConvergesFinitelyOn U x xBar ∧
+          (∀ y' ∈ U, 0 ≤ dirSubderiv (ofRealFn f) xBar (CenteredGeodesic.ofEndpoint xBar y')) ∧
+          (IsGeodesicallyConvexOn U (ofRealFn f) → xBar ∈ argmin (ofRealFn f))) ∨
+        (limsup (fun k ↦ dirSubderiv (ofRealFn f) (x k)
+            (CenteredGeodesic.ofEndpoint (x k) (y k))) atTop = 0 ∧
+          limsup (fun k ↦ normDirSubderiv (ofRealFn f) (x k)
+            (CenteredGeodesic.ofEndpoint (x k) (y k))) atTop = 0 ∧
+          ∀ k : ℕ, normDirSubderiv (ofRealFn f) (x k)
+            (CenteredGeodesic.ofEndpoint (x k) (y k)) < 0)) := by
+  obtain ⟨xStar, hxStar⟩ := harg_ne
+  have h36 := theorem36_part2_limsup_dirSubderiv_eq_zero_of_bdd_continuous_lev (p := p) (c := c)
+    hU_cvx hf_cont hbd hf hlev ⟨f xStar, fun k ↦ (mem_argmin_ofRealFn_iff.1 hxStar) (x k)⟩
+    hsteps hdec hbdd_step
+  refine ⟨h36.1, h36.2.imp (fun h ↦ ?_) id⟩
+  rcases h with ⟨xBar, hconv, hnonneg⟩
+  exact theorem11_case1_lift ⟨xStar, hxStar⟩ harg_gi hconv hnonneg
+
 /-- Joint satisfiability witness for **Theorem 3.6(ii)** and **Theorem 1.1** (`EuclideanSpace ℝ
 (Fin 2)` with `U = univ` and `f v = ‖v‖ ^ 2`): both a non-terminating bounded-step BD trajectory
 (satisfying case `(ii)`) and a finitely terminating convex BD trajectory (satisfying case `(i)`
@@ -1107,6 +1176,7 @@ theorem theorem11_joint_satisfiability_witness :
         (∀ k : ℕ, (univ : Set (EuclideanSpace ℝ (Fin 2))) ∈ 𝓝 (x k)) ∧
         (argmin (ofRealFn f)).Nonempty ∧
         argmin (ofRealFn f) ⊆ geodesicInterior univ ∧
+        (¬ ∃ xBar, ConvergesFinitely x xBar) ∧
         ((¬ ∃ xBar, ConvergesFinitely x xBar) →
           Summable (fun k ↦ (lam k * dist (x k) (y k)) ^ 2) ∧
             ¬ Summable (fun k ↦ lam k * dist (x k) (y k))) ∧
@@ -1119,11 +1189,11 @@ theorem theorem11_joint_satisfiability_witness :
         ∃ xBar : EuclideanSpace ℝ (Fin 2), ConvergesFinitelyOn univ x xBar ∧
           xBar ∈ argmin (ofRealFn f)) := by
   intro f
-  obtain ⟨x, y, lam, _, hlip, harg_ne, harg_gi, hbd, _, hdist_y, hsum_sq, hnot_sum,
+  obtain ⟨x, y, lam, _, hlip, harg_ne, harg_gi, hbd, hnot_conv, hdist_y, hsum_sq, hnot_sum,
     hf_dec, _, _⟩ := lemma32_bounded_step_limsup_counterexample
   refine ⟨⟨x, y, lam, isGeodesicallyConvex_univ, mem_univ _, isBDSequence_iff.1 hbd, hlip,
-    fun _ ↦ Filter.univ_mem, harg_ne, harg_gi, fun _ ↦ ⟨hsum_sq, hnot_sum⟩, fun k _ ↦ hf_dec k,
-    ⟨1, fun k ↦ (hdist_y k).le⟩⟩, ?_⟩
+    fun _ ↦ Filter.univ_mem, harg_ne, harg_gi, hnot_conv, fun _ ↦ ⟨hsum_sq, hnot_sum⟩,
+    fun k _ ↦ hf_dec k, ⟨1, fun k ↦ (hdist_y k).le⟩⟩, ?_⟩
   let x₁ : EuclideanSpace ℝ (Fin 2) := WithLp.toLp 2 ![1, 0]
   let xf : ℕ → EuclideanSpace ℝ (Fin 2) := fun k ↦ if k = 0 then x₁ else 0
   let yf : ℕ → EuclideanSpace ℝ (Fin 2) := fun _ ↦ 0

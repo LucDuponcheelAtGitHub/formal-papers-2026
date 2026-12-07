@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work): Adapted (AI-generated Lean 4 formalization) from:
 Run Zheng, "Minimum distances of primitive narrow-sense BCH codes via good zero-sets",
-arXiv:2609.21994 (v1), https://arxiv.org/abs/2609.21994v1. Original paper copyright (c) 2026 Run
+arXiv:2609.21994 (v2), https://arxiv.org/abs/2609.21994v2. Original paper copyright (c) 2026 Run
 Zheng, licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without
 warranties (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
 statements and proofs translated and formalized in Lean 4; no endorsement by the original author is
@@ -19,7 +19,7 @@ import TauCeti.FieldTheory.Finite.RootsOfUnity
 # Sporadic BCH Families with Designed Distances $q^{2r} + 1$ and $q^{3r} + 1$
 
 This module formalizes Section V.4 (Theorem 9) of Run Zheng, *"Minimum distances of primitive
-narrow-sense BCH codes via good zero-sets"* (`arXiv:2609.21994v1`):
+narrow-sense BCH codes via good zero-sets"* (`arXiv:2609.21994v2`):
 
 1. **Designed distance $q^{2r} + 1$ for $5r \mid m$
    (`hammingMinDist_bchCode_eq_pow_two_mul_add_one`)**: using the special polynomial
@@ -49,7 +49,7 @@ narrow-sense BCH codes via good zero-sets"* (`arXiv:2609.21994v1`):
 
 ## Source correspondence
 
-* `submission_version.tex` (`arXiv:2609.21994v1`):
+* `submission_version.tex` (`arXiv:2609.21994v2`):
   * Theorem 9, part (1): `hammingMinDist_bchCode_eq_pow_two_mul_add_one`.
   * Theorem 9, part (2): `hammingMinDist_bchCode_eq_pow_three_mul_add_one`.
   * Theorem 9: `hammingMinDist_bchCode_eq_pow_two_and_three_mul_add_one`.

@@ -654,8 +654,9 @@ theorem le_liminf_proxy_bregmanOptQuantDistortion {d : ℕ} (hd : 1 ≤ d)
       realBregmanOptQuantDistortion F (proxyMeasure P x0 L m) U r n) :=
     Filter.IsCoboundedUnder.of_frequently_le (step1_eventually_le_rhs hd hr hU hUconv hF hPos
       hKenv_comp hKenv_sub P hPac hPK x0 hL hKbox hm hsub 1 zero_lt_one).frequently
-  have hPosOp : ∀ y ∈ K_env, ∀ v ≠ 0, 0 < ⟪hessianOp F y v, v⟫_ℝ :=
-    fun y hy ↦ (posDef_hessianMatrix_iff hU hFd (hKenv_sub hy)).mp (hPos y (hKenv_sub hy))
+  have hPosOp : ∀ y ∈ K_env, ∀ v ≠ 0, 0 < ⟪hessianOp F y v, v⟫_ℝ := fun y hy ↦
+    (posDef_hessianMatrix_iff hU hFd (hKenv_sub hy)
+      (differentiableAt_gradient_of_contDiffOn hU hF (hKenv_sub hy))).mp (hPos y (hKenv_sub hy))
   have hvarpi_bound : ∀ ϖ : ℝ, 0 < ϖ → ϖ < s / 2 → ∀ η : ℝ, 0 < η → η < 1 →
       (1 - η) * (s ^ d)⁻¹ * (s - 2 * ϖ) ^ ((d : ℝ) + r) * (2 : ℝ) ^ (-(r / 2)) *
         Q_r * sum_det ^ q_exp ≤

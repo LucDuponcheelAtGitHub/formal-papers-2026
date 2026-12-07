@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Sherwin Kouchekian, Razvan Teodorescu, "The
    Lagrangian and symplectic structures of the Kuramoto oscillator model", arXiv:2601.00113
-   (v1), https://arxiv.org/abs/2601.00113. Original paper copyright (c) 2026 the author(s),
+   (v2), https://arxiv.org/abs/2601.00113. Original paper copyright (c) 2026 the author(s),
    licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without
    warranties (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications:
    mathematical statements and proofs translated and formalized in Lean 4; no endorsement by the
@@ -28,7 +28,7 @@ import Mathlib.Topology.Algebra.Module.FiniteDimension
 # Lagrangian Formulation of the Generalized Spin Kuramoto Model
 
 This module formalizes Section 3.2.1 (`Thm_Lagrangian`) of Kouchekian and Teodorescu
-(`arXiv:2601.00113v1`), analyzing the spin Lagrangian on the configuration space `ℝ^{3N}`, its
+(`arXiv:2601.00113v2`), analyzing the spin Lagrangian on the configuration space `ℝ^{3N}`, its
 exact Fréchet derivatives, smoothness, and Hamilton's principle of stationary action via
 `TauCeti.lagrangianAction`, `TauCeti.IsActionStationary`, and
 `TauCeti.isActionStationary_iff_eulerLagrange`.

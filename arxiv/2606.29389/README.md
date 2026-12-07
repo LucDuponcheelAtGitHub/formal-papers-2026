@@ -1,5 +1,7 @@
 # Formalization of *Exploring the Cryptographic Limits of Transformer Networks* (`arXiv:2606.29389`)
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 (`v4.36.0`) formalization of Stefan Domunco, Andis Draguns, Philip Torr, Isaac Robinson,
 and Christian Schroeder de Witt, *Exploring the Cryptographic Limits of Transformer Networks*
 (`arXiv:2606.29389`). Every definition, cryptographic primitive, threshold-circuit construction,
@@ -13,7 +15,7 @@ non-vacuity witness is proved completely under standard Lean axioms (`propext`, 
 - **Title**: *Exploring the Cryptographic Limits of Transformer Networks*
 - **Author(s)**: Stefan Domunco, Andis Draguns, Philip Torr, Isaac Robinson, Christian Schroeder de Witt
 - **Copyright**: Copyright © 2026 Stefan Domunco, Andis Draguns, Philip Torr, Isaac Robinson, Christian Schroeder de Witt (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2606.29389 (`arXiv:2606.29389`)
+- **Source**: https://arxiv.org/abs/2606.29389 (`arXiv:2606.29389v1`)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` are an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.

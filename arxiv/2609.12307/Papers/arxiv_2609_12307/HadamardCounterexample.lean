@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: James Demmel, Greg Henry, Igor Kozachenko,
    Julien Langou, Xiaoye Sherry Li, Jason Riedy, Jackson Vanover, "How to grade the accuracy of
-   the BLAS", arXiv:2609.12307 (v3), https://arxiv.org/abs/2609.12307. Original paper copyright (c)
+   the BLAS", arXiv:2609.12307 (v1), https://arxiv.org/abs/2609.12307. Original paper copyright (c)
    2026 the author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/),
    provided without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
    Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
@@ -34,7 +34,7 @@ and `IsFloatRound u` operations, proved under standard Lean axioms.
 - `not_forall_unblockedCholesky_linear_bndC`.
 
 ## Source correspondence
-- `main_v3_long-version.tex` (`arXiv:2609.12307v3`), Section 8.1
+- `main_v3_long-version.tex` (`arXiv:2609.12307v1`), Section 8.1
   (`\label{sec:LUQRChol}`), Theorem 1 (`\label{eqn:CholBndC}`, line 2626).
 
 ## Formalization notes

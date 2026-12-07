@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Jichao Jiang, Cristian McGee, El Houcine
    Bergou, HanQin Cai, Aritra Dutta, "TACO: Ternary Absolute-max Column-wise One-sparse
-   Optimizer for LLM Fine-Tuning", arXiv:2610.02199 (v1), https://arxiv.org/abs/2610.02199.
+   Optimizer for LLM Fine-Tuning", arXiv:2610.02199 (v2), https://arxiv.org/abs/2610.02199.
    Original paper copyright (c) 2026 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -21,7 +21,7 @@ import Mathlib.Basic.Real.Sign
 
 This module formalizes the dimension-normalized vector norms, induced `(p, n → q, m)` operator
 norms, Frobenius trace inner product, and TACO dual norm `(1, n → 1, m)^*` from Section 3
-(`sec:TACO`) of `arXiv:2610.02199v1`.
+(`sec:TACO`) of `arXiv:2610.02199v2`.
 
 ## Main declarations
 

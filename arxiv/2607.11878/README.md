@@ -1,12 +1,14 @@
 # Optimal Parameter-Free First-Order Methods for Convex Optimization with Unknown Growth and Smoothness
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of `arXiv:2607.11878` (submitted 2026-07-13).
 
 ## Formalization Notes
 
 - **Title**: *Optimal Parameter-Free First-Order Methods for Convex Optimization with Unknown Growth and Smoothness*
 - **Author(s)**: Liwei Jiang, Ke Tang, Zhe Zhang
-- **Source**: `arXiv:2607.11878` (submitted 2026-07-13)
+- **Source**: `arXiv:2607.11878v1` (submitted 2026-07-13)
 
 None.
 

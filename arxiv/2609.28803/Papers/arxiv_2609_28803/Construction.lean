@@ -1,25 +1,14 @@
 module
 
 /- Source paper attribution (adapted work):
-   Adapted (AI-generated Lean 4 formalization) from: S. Shahsavand, M. Abolghasemi, "New
-   Generalized Dual Banach Frames", arXiv:2609.28803, https://arxiv.org/abs/2609.28803. Original
-   paper copyright (c) 2026 the author(s), licensed under CC BY 4.0
-   (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
-   https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
-   statements and proofs translated and formalized in Lean 4; no endorsement by the original
-   authors is implied. See README.md.
--/
-
-/-
-Source paper attribution (adapted work):
-Adapted (AI-generated Lean 4 formalization) from: S. Shahsavand and M. Abolghasemi,
-"New Generalized Dual Banach Frames", arXiv:2609.28803,
-https://arxiv.org/abs/2609.28803.
-Original paper copyright (c) 2026 S. Shahsavand and M. Abolghasemi, licensed under
-CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
-(see Section 5 of https://creativecommons.org/licenses/by/4.0/legalcode).
-Modifications: mathematical statements and proofs translated and formalized in Lean 4;
-no endorsement by the original authors is implied. See README.md.
+   Adapted (AI-generated Lean 4 formalization) from: S. Shahsavand and M. Abolghasemi,
+   "New Generalized Dual Banach Frames", arXiv:2609.28803 (v1),
+   https://arxiv.org/abs/2609.28803.
+   Original paper copyright (c) 2026 S. Shahsavand and M. Abolghasemi, licensed under
+   CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
+   (see Section 5 of https://creativecommons.org/licenses/by/4.0/legalcode).
+   Modifications: mathematical statements and proofs translated and formalized in Lean 4;
+   no endorsement by the original authors is implied. See README.md.
 -/
 
 public import Papers.arxiv_2609_28803.Defs
@@ -44,8 +33,9 @@ constructions for `g`-dual Banach frames from Section 2 of S. Shahsavand and M. 
   `isGDualBanachFrameWith_of_leftInverse`, `isDualSpaceGDualBanachFrameWith_of_rightInverse`.
 * **Characterization of all bounded left and right inverses**:
   `leftInverse_eq_add_comp_sub_id`, `isLeftInverse_iff_exists_add_comp_sub_id`,
-  `isLeftInverse_iff_xaFrameOperator`, `rightInverse_eq_add_sub_id_comp`,
-  `isRightInverse_iff_exists_add_sub_id_comp`, `isRightInverse_iff_dualFrameOperator`.
+  `isLeftInverse_iff_xaFrameOperator`, `isLeftInverse_iff_xaFrameMap`,
+  `rightInverse_eq_add_sub_id_comp`, `isRightInverse_iff_exists_add_sub_id_comp`,
+  `isRightInverse_iff_dualFrameOperator`, `isRightInverse_iff_dualFrameMap`.
 * **Duality bridge, affine combinations, equivalence, invariance, and sums**:
   `IsGDualBanachFrameWith.isDualBanachFrame_comp`, `isGDualBanachFrameWith_affine_comb`,
   `isGDualBanachFrameWith_canonicalDual_affine_comb`, `AreEquivSeq`, `AreEquivDualSeq`,
@@ -66,8 +56,9 @@ constructions for `g`-dual Banach frames from Section 2 of S. Shahsavand and M. 
   - Theorem 2.10: `isGDualBanachFrameWith_of_leftInverse`.
   - Theorem 2.11: `isDualSpaceGDualBanachFrameWith_of_rightInverse`.
   - Theorem 2.12: `leftInverse_eq_add_comp_sub_id`, `isLeftInverse_iff_exists_add_comp_sub_id`,
-    `isLeftInverse_iff_xaFrameOperator`, `rightInverse_eq_add_sub_id_comp`,
-    `isRightInverse_iff_exists_add_sub_id_comp`, `isRightInverse_iff_dualFrameOperator`.
+    `isLeftInverse_iff_xaFrameOperator`, `isLeftInverse_iff_xaFrameMap`,
+    `rightInverse_eq_add_sub_id_comp`, `isRightInverse_iff_exists_add_sub_id_comp`,
+    `isRightInverse_iff_dualFrameOperator`, `isRightInverse_iff_dualFrameMap`.
   - Theorem 2.13: `IsGDualBanachFrameWith.isDualBanachFrame_comp`.
   - Theorem 2.15: `isGDualBanachFrameWith_affine_comb`,
     `isGDualBanachFrameWith_canonicalDual_affine_comb`.
@@ -84,7 +75,10 @@ constructions for `g`-dual Banach frames from Section 2 of S. Shahsavand and M. 
   `isDualSpaceGDualBanachFrameWith_inv_reconstruct_unitVec` carries explicit synthesis and analysis
   `X_a`-Bessel hypotheses.
 * In Theorem 2.12, the perturbation operator `W` belongs to `B(X_a, X)` for left inverses of
-  `U : X → X_a` and to `B(X, X_a)` for right inverses of `V : X_a → X`.
+  `U : X → X_a` and to `B(X, X_a)` for right inverses of `V : X_a → X`; both the continuous linear
+  duality-map case (`isLeftInverse_iff_xaFrameOperator`, `isRightInverse_iff_dualFrameOperator`) and
+  the general possibly nonlinear duality-map case (`isLeftInverse_iff_xaFrameMap`,
+  `isRightInverse_iff_dualFrameMap`) are formalized.
 * In Theorem 2.17, when `g_i = R* f_i` and `y_i = R⁻¹ x_i`, the associated invertible operator for
   `(g, y)` is `R⁻¹ A R` (which reduces to `A` when `R` and `A` commute).
 -/
@@ -424,6 +418,75 @@ theorem isRightInverse_iff_dualFrameOperator (V : X_a →L[𝕜] X)
     change V (φ_Xa ((ContinuousLinearMap.precomp 𝕜 V) (S_Λ.symm v))) = v
     exact hv.symm
   exact isRightInverse_iff_exists_add_sub_id_comp V hS0 T_r
+
+/-- General (possibly nonlinear) duality-map version of `isLeftInverse_iff_xaFrameOperator`: when
+`φ_Xa : X_a → StrongDual 𝕜 X_a` is an arbitrary duality map and `S_Γ : X ≃ StrongDual 𝕜 X`
+agrees with `xaFrameMap U φ_Xa`, `S_0 := S_Γ⁻¹ ∘ U* ∘ φ_Xa` is a (possibly nonlinear) left inverse
+of `U`, and every bounded linear left inverse `T_l : X_a →L[𝕜] X` of `U` satisfies
+`T_l c = S_0 c + W (c - U (S_0 c))` for some `W : X_a →L[𝕜] X`. -/
+theorem isLeftInverse_iff_xaFrameMap (U : X →L[𝕜] X_a)
+    (φ_Xa : X_a → StrongDual 𝕜 X_a) (S_Γ : X ≃ StrongDual 𝕜 X)
+    (hSΓ : ∀ x : X, S_Γ x = xaFrameMap U φ_Xa x)
+    (T_l : X_a →L[𝕜] X) :
+    T_l.comp U = ContinuousLinearMap.id 𝕜 X ↔
+      ∃ W : X_a →L[𝕜] X,
+        let S_0 : X_a → X := fun c ↦
+          S_Γ.symm ((ContinuousLinearMap.precomp 𝕜 U :
+            StrongDual 𝕜 X_a →L[𝕜] StrongDual 𝕜 X) (φ_Xa c))
+        ∀ c : X_a, T_l c = S_0 c + W (c - U (S_0 c)) := by
+  have hS0 : ∀ v : X,
+      S_Γ.symm ((ContinuousLinearMap.precomp 𝕜 U :
+        StrongDual 𝕜 X_a →L[𝕜] StrongDual 𝕜 X) (φ_Xa (U v))) = v := fun v ↦ by
+    rw [← xaFrameMap_def, ← hSΓ v, S_Γ.symm_apply_apply]
+  refine ⟨fun hTl ↦ ⟨T_l, fun c ↦ ?_⟩, ?_⟩
+  · dsimp only
+    have hc := DFunLike.congr_fun hTl
+      (S_Γ.symm ((ContinuousLinearMap.precomp 𝕜 U :
+        StrongDual 𝕜 X_a →L[𝕜] StrongDual 𝕜 X) (φ_Xa c)))
+    simp only [ContinuousLinearMap.comp_apply, ContinuousLinearMap.id_apply] at hc
+    rw [map_sub, hc]
+    abel
+  · rintro ⟨W, hW⟩
+    ext v
+    have hv := hW (U v)
+    dsimp only at hv ⊢
+    simp only [ContinuousLinearMap.comp_apply, ContinuousLinearMap.id_apply]
+    rw [hv, hS0 v, sub_self, map_zero, add_zero]
+
+/-- General (possibly nonlinear) duality-map version of `isRightInverse_iff_dualFrameOperator`:
+when `φ_Xa : StrongDual 𝕜 X_a → X_a` is an arbitrary duality map and
+`S_Λ : StrongDual 𝕜 X ≃ X` agrees with `V ∘ φ_Xa ∘ V*`, `S_0 := φ_Xa ∘ V* ∘ S_Λ⁻¹` is a
+(possibly nonlinear) right inverse of `V`, and every bounded linear right inverse
+`T_r : X →L[𝕜] X_a` of `V` satisfies `T_r x = S_0 x + (W x - S_0 (V (W x)))` for some
+`W : X →L[𝕜] X_a`. -/
+theorem isRightInverse_iff_dualFrameMap (V : X_a →L[𝕜] X)
+    (φ_Xa : StrongDual 𝕜 X_a → X_a) (S_Λ : StrongDual 𝕜 X ≃ X)
+    (hSΛ : ∀ ψ : StrongDual 𝕜 X,
+      S_Λ ψ = V (φ_Xa ((ContinuousLinearMap.precomp 𝕜 V :
+        StrongDual 𝕜 X →L[𝕜] StrongDual 𝕜 X_a) ψ)))
+    (T_r : X →L[𝕜] X_a) :
+    V.comp T_r = ContinuousLinearMap.id 𝕜 X ↔
+      ∃ W : X →L[𝕜] X_a,
+        let S_0 : X → X_a := fun x ↦
+          φ_Xa ((ContinuousLinearMap.precomp 𝕜 V :
+            StrongDual 𝕜 X →L[𝕜] StrongDual 𝕜 X_a) (S_Λ.symm x))
+        ∀ x : X, T_r x = S_0 x + (W x - S_0 (V (W x))) := by
+  have hS0 : ∀ x : X,
+      V (φ_Xa ((ContinuousLinearMap.precomp 𝕜 V :
+        StrongDual 𝕜 X →L[𝕜] StrongDual 𝕜 X_a) (S_Λ.symm x))) = x := fun x ↦ by
+    rw [← hSΛ (S_Λ.symm x), S_Λ.apply_symm_apply]
+  refine ⟨fun hTr ↦ ⟨T_r, fun x ↦ ?_⟩, ?_⟩
+  · dsimp only
+    have hx := DFunLike.congr_fun hTr x
+    simp only [ContinuousLinearMap.comp_apply, ContinuousLinearMap.id_apply] at hx
+    rw [hx]
+    abel
+  · rintro ⟨W, hW⟩
+    ext x
+    have hx := hW x
+    dsimp only at hx ⊢
+    simp only [ContinuousLinearMap.comp_apply, ContinuousLinearMap.id_apply]
+    rw [hx, map_add, map_sub, hS0 x, hS0 (V (W x)), sub_self, add_zero]
 
 end LeftRightInverses
 

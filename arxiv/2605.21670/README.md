@@ -1,5 +1,7 @@
 # Boundedness of the Hardy–Littlewood Maximal Operator on Generalized Fofana Spaces
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of *Boundedness of the Hardy-Littlewood maximal operator on generalized fofana spaces* (`arXiv:2605.21670v1`) by Pokou Nagacy, Berenger Akon Kpata, and Nouffou Diarra.
 
 ## Source & Attribution

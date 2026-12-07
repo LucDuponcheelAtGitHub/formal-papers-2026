@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Alexander Zuyev, Julia Kalosha, "Analytical
-   and Reduced-Order Modeling of a Timoshenko Beam with Point Actuation", arXiv:2607.15802,
+   and Reduced-Order Modeling of a Timoshenko Beam with Point Actuation", arXiv:2607.15802v1,
    https://arxiv.org/abs/2607.15802. Original paper copyright (c) 2026 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -10,7 +10,6 @@ module
    authors is implied. See README.md.
 -/
 
-public import Mathlib.Algebra.Algebra.Spectrum.Basic
 public import Mathlib.Analysis.Normed.Algebra.MatrixExponential
 public import Mathlib.LinearAlgebra.Matrix.NonsingularInverse
 public import Papers.arxiv_2607_15802.Model
@@ -30,7 +29,7 @@ import Mathlib.Tactic.FinCases
 
 Formalization of Subsection 2.1 of Alexander Zuyev and Julia Kalosha,
 *Analytical and Reduced-Order Modeling of a Timoshenko Beam with Point Actuation*
-(`arXiv:2607.15802`, `Preprint.tex`).
+(`arXiv:2607.15802v1`, `Preprint.tex`).
 
 ## Main declarations
 
@@ -39,25 +38,24 @@ Formalization of Subsection 2.1 of Alexander Zuyev and Julia Kalosha,
 - `stateTransition`: matrix exponential propagator `\mathcal{E}^x = e^{x \mathcal{A}(s)}`, with
   semigroup and spatial differentiation laws (`hasDerivAt_stateTransition`, `stateTransition_add`).
 - `boundaryMatrix`, `regularFreqSet`: the `4 × 4` boundary-interface matrix `\mathcal{M}(s)`
-  (`\eqref{LD.IfC.sysM.gen}`) and the regular frequency set
+  (`Preprint.tex:243-251`) and the regular frequency set
   `S = {s ∈ ℂ | \det(\mathcal{M}(s)) ≠ 0}`.
-- `laplaceBVP_iff_boundarySystem`, `existsUnique_laplaceBVP_of_mem_regularFreqSet`,
-  `mem_regularFreqSet_of_unique_laplaceBVP`, `unique_laplaceBVP_of_resolvent`: complete
-  equivalence between solutions of the Laplace boundary-value problem (`\eqref{LD.sys}`–
-  `\eqref{LD.IfC}`) and `\mathcal{M}(s) η = (0, 0, 0, U)ᵀ`, together with Remark `\ref{st:ress}`.
+- `laplaceBVPOfBoundaryVec`, `laplaceBVP_boundaryVec_eq`,
+  `existsUnique_laplaceBVP_of_mem_regularFreqSet`, `mem_regularFreqSet_of_unique_laplaceBVP`:
+  complete equivalence between solutions of the Laplace boundary-value problem
+  (`Preprint.tex:175-190`) and `\mathcal{M}(s) η = (0, 0, 0, U)ᵀ` (see `ResolventOperator.lean`
+  for the concrete unbounded Hilbert-space operator realization of Remark 2.1).
 - `transferFunction₁`, `transferFunction₂`, `laplaceBVP_output₁_eq`, `laplaceBVP_output₂_eq`:
-  Proposition `\ref{prp:TF.gen}`, expressing `Y₁(s) = H₁(s) U(s)` and `Y₂(s) = H₂(s) U(s)` for
-  all `s ∈ S`.
+  Proposition 2.1 (`Preprint.tex:309-323`), expressing `Y₁(s) = H₁(s) U(s)` and
+  `Y₂(s) = H₂(s) U(s)` for all `s ∈ S`.
 
 ## Source correspondence
 
-- `Preprint.tex:192-211` (Remark `\ref{st:ress}`): `unique_laplaceBVP_of_resolvent`,
-  `mem_regularFreqSet_of_unique_laplaceBVP`.
-- `Preprint.tex:215-237` (`\eqref{LD.sys.gen}`): `coeffA`, `coeffB`, `coeffC`, `systemMatrix`,
+- `Preprint.tex:215-237` (Eq. (2.9)): `coeffA`, `coeffB`, `coeffC`, `systemMatrix`,
   `stateTransition`.
-- `Preprint.tex:239-255` (`\eqref{LD.IfC.sys.gen}`, `\eqref{LD.IfC.sysM.gen}`): `boundaryMatrix`,
-  `laplaceBVP_iff_boundarySystem`.
-- `Preprint.tex:292-323` (Proposition `\ref{prp:TF.gen}`): `regularFreqSet`, `laplaceBVPSolution`,
+- `Preprint.tex:239-255` (Eqs. (2.10)–(2.11)): `boundaryMatrix`, `laplaceBVP_boundaryVec_eq`,
+  `mem_regularFreqSet_of_unique_laplaceBVP`.
+- `Preprint.tex:292-323` (Proposition 2.1): `regularFreqSet`, `laplaceBVPSolution`,
   `existsUnique_laplaceBVP_of_mem_regularFreqSet`, `transferFunction₁`, `transferFunction₂`,
   `laplaceBVP_output₁_eq`, `laplaceBVP_output₂_eq`.
 
@@ -79,27 +77,24 @@ noncomputable def coeffA (P : TimoshenkoBeamParams) (s : ℂ) : ℂ :=
   (P.linearDensity : ℂ) * s ^ 2 / P.shearStiffness
 
 theorem coeffA_def (P : TimoshenkoBeamParams) (s : ℂ) :
-    coeffA P s = (P.linearDensity : ℂ) * s ^ 2 / P.shearStiffness := by
-  unfold coeffA
-  rfl
+    coeffA P s = (P.linearDensity : ℂ) * s ^ 2 / P.shearStiffness :=
+  (by unfold coeffA; rfl : coeffA P s = _)
 
 /-- First-order ODE coefficient `b = -K / (EI)` (`Preprint.tex:227`). -/
 noncomputable def coeffB (P : TimoshenkoBeamParams) : ℂ :=
   -(P.shearStiffness : ℂ) / P.bendingStiffness
 
 theorem coeffB_def (P : TimoshenkoBeamParams) :
-    coeffB P = -(P.shearStiffness : ℂ) / P.bendingStiffness := by
-  unfold coeffB
-  rfl
+    coeffB P = -(P.shearStiffness : ℂ) / P.bendingStiffness :=
+  (by unfold coeffB; rfl : coeffB P = _)
 
 /-- First-order ODE coefficient `c(s) = I_ρ s² / (EI) - b` (`Preprint.tex:227`). -/
 noncomputable def coeffC (P : TimoshenkoBeamParams) (s : ℂ) : ℂ :=
   (P.rotaryInertia : ℂ) * s ^ 2 / P.bendingStiffness - coeffB P
 
 theorem coeffC_def (P : TimoshenkoBeamParams) (s : ℂ) :
-    coeffC P s = (P.rotaryInertia : ℂ) * s ^ 2 / P.bendingStiffness - coeffB P := by
-  unfold coeffC
-  rfl
+    coeffC P s = (P.rotaryInertia : ℂ) * s ^ 2 / P.bendingStiffness - coeffB P :=
+  (by unfold coeffC; rfl : coeffC P s = _)
 
 /-- Spatial state-space matrix `\mathcal{A}(s) ∈ ℂ^{4×4}` for `\bar{W}' = \mathcal{A}(s) \bar{W}`
 with `\bar{W} = (W, W', Ψ, Ψ')ᵀ` (`Preprint.tex:221-226`). -/
@@ -114,9 +109,8 @@ theorem systemMatrix_def (P : TimoshenkoBeamParams) (s : ℂ) :
       ![![0, 1, 0, 0],
         ![coeffA P s, 0, 0, 1],
         ![0, 0, 0, 1],
-        ![0, coeffB P, coeffC P s, 0]] := by
-  unfold systemMatrix
-  rfl
+        ![0, coeffB P, coeffC P s, 0]] :=
+  (by unfold systemMatrix; rfl : systemMatrix P s = _)
 
 /-- Matrix exponential state transition propagator `\mathcal{E}^x = \exp(x \mathcal{A}(s))`
 (`Preprint.tex:230`). -/
@@ -125,14 +119,13 @@ noncomputable def stateTransition (P : TimoshenkoBeamParams) (s : ℂ) (x : ℝ)
   exp ((x : ℂ) • systemMatrix P s)
 
 theorem stateTransition_def (P : TimoshenkoBeamParams) (s : ℂ) (x : ℝ) :
-    stateTransition P s x = exp ((x : ℂ) • systemMatrix P s) := by
-  unfold stateTransition
-  rfl
+    stateTransition P s x = exp ((x : ℂ) • systemMatrix P s) :=
+  (by unfold stateTransition; rfl : stateTransition P s x = _)
 
 @[simp]
 theorem stateTransition_zero (P : TimoshenkoBeamParams) (s : ℂ) :
     stateTransition P s 0 = 1 := by
-  simp [stateTransition_def]
+  simp [stateTransition_def P s 0]
 
 theorem stateTransition_add (P : TimoshenkoBeamParams) (s : ℂ) (x y : ℝ) :
     stateTransition P s (x + y) = stateTransition P s x * stateTransition P s y := by
@@ -142,11 +135,11 @@ theorem stateTransition_add (P : TimoshenkoBeamParams) (s : ℂ) (x y : ℝ) :
 
 theorem stateTransition_neg_mul (P : TimoshenkoBeamParams) (s : ℂ) (x : ℝ) :
     stateTransition P s (-x) * stateTransition P s x = 1 := by
-  rw [← stateTransition_add, neg_add_cancel, stateTransition_zero]
+  rw [← stateTransition_add P s (-x) x, neg_add_cancel, stateTransition_zero P s]
 
 theorem stateTransition_mul_neg (P : TimoshenkoBeamParams) (s : ℂ) (x : ℝ) :
     stateTransition P s x * stateTransition P s (-x) = 1 := by
-  rw [← stateTransition_add, add_neg_cancel, stateTransition_zero]
+  rw [← stateTransition_add P s x (-x), add_neg_cancel, stateTransition_zero P s]
 
 theorem hasDerivAt_stateTransition (P : TimoshenkoBeamParams) (s : ℂ) (x : ℝ) :
     HasDerivAt (fun y : ℝ ↦ stateTransition P s y)
@@ -345,8 +338,8 @@ end MatrixODE
 
 section BoundaryMatrix
 
-/-- Boundary-interface matrix `\mathcal{M}(s) ∈ ℂ^{4×4}` enforcing `\eqref{LD.IfC}` on the general
-solution of `\eqref{LD.sys}`–`\eqref{LD.BC}` (`\eqref{LD.IfC.sysM.gen}`, `Preprint.tex:244-251`). -/
+/-- Boundary-interface matrix `\mathcal{M}(s) ∈ ℂ^{4×4}` enforcing eq. `(2.7)` on the general
+solution of eqs. `(2.5)`–`(2.6)` (eq. `(2.11)`, `Preprint.tex:244-251`). -/
 noncomputable def boundaryMatrix (P : TimoshenkoBeamParams) (s : ℂ) : Matrix (Fin 4) (Fin 4) ℂ :=
   let EL := stateTransition P s P.shakerPos
   let ER := stateTransition P s (P.shakerPos - P.length)
@@ -382,7 +375,7 @@ def regularFreqSet (P : TimoshenkoBeamParams) : Set ℂ :=
 @[simp]
 theorem mem_regularFreqSet_iff (P : TimoshenkoBeamParams) (s : ℂ) :
     s ∈ regularFreqSet P ↔ (boundaryMatrix P s).det ≠ 0 :=
-  Iff.rfl
+  (by unfold regularFreqSet; rfl : s ∈ regularFreqSet P ↔ _)
 
 /-- Construct a `LaplaceBVP P s U` from any boundary data vector
 `η = (W₁⁰, Ψ₀⁰, W₁ˡ, Ψ₀ˡ)ᵀ` solving `\mathcal{M}(s) η = (0, 0, 0, U)ᵀ`
@@ -567,7 +560,7 @@ noncomputable def laplaceBVPSolution (P : TimoshenkoBeamParams) (s U : ℂ)
     fin_cases i <;>
       simp [η, Minv, mulVec, dotProduct, Fin.sum_univ_four])
 
-/-- Existence and uniqueness of solutions to `\eqref{LD.sys}`–`\eqref{LD.IfC}` for all regular
+/-- Existence and uniqueness of solutions to eqs. `(2.5)`–`(2.7)` for all regular
 frequencies `s ∈ S` (`Preprint.tex:292`). -/
 theorem existsUnique_laplaceBVP_of_mem_regularFreqSet (P : TimoshenkoBeamParams)
     {s : ℂ} (hs : s ∈ regularFreqSet P) (U : ℂ) :
@@ -617,72 +610,12 @@ theorem mem_regularFreqSet_of_unique_laplaceBVP (P : TimoshenkoBeamParams) (s : 
   · simpa [sol, laplaceBVPOfBoundaryVec, mulVec, dotProduct, Fin.sum_univ_four] using htriv.2.2.1
   · simpa [sol, laplaceBVPOfBoundaryVec, mulVec, dotProduct, Fin.sum_univ_four] using htriv.2.2.2
 
-/-- Remark `\ref{st:ress}` (`Preprint.tex:192-211`): if `s` belongs to the resolvent set of a
-linear state-space operator `A` representing the Laplace problem `\eqref{LD.sys}`–`\eqref{LD.IfC}`
-(so `(A - s I) ξ = B U` encodes `LaplaceBVP P s U`), then `LaplaceBVP P s U` has a unique
-solution and `\det(\mathcal{M}(s)) ≠ 0`. -/
-theorem unique_laplaceBVP_of_resolvent {E : Type*} [AddCommGroup E] [Module ℂ E]
-    (A : Module.End ℂ E) (B : ℂ →ₗ[ℂ] E) (P : TimoshenkoBeamParams) {s : ℂ}
-    (hs : s ∈ resolventSet ℂ A)
-    (embed : ∀ U : ℂ, LaplaceBVP P s U → E)
-    (heq : ∀ U (sol : LaplaceBVP P s U), (A - algebraMap ℂ (Module.End ℂ E) s) (embed U sol) = B U)
-    (hinj : ∀ U (sol₁ sol₂ : LaplaceBVP P s U), embed U sol₁ = embed U sol₂ →
-      sol₁.wxL 0 = sol₂.wxL 0 ∧ sol₁.ψL 0 = sol₂.ψL 0 ∧
-        sol₁.wxR P.length = sol₂.wxR P.length ∧ sol₁.ψR P.length = sol₂.ψR P.length) :
-    (∀ U (sol₁ sol₂ : LaplaceBVP P s U),
-      sol₁.wxL 0 = sol₂.wxL 0 ∧ sol₁.ψL 0 = sol₂.ψL 0 ∧
-        sol₁.wxR P.length = sol₂.wxR P.length ∧ sol₁.ψR P.length = sol₂.ψR P.length) ∧
-      s ∈ regularFreqSet P := by
-  have hunit : IsUnit (algebraMap ℂ (Module.End ℂ E) s - A) := hs
-  obtain ⟨u, hu⟩ := hunit
-  have hsub_inj : Function.Injective (A - algebraMap ℂ (Module.End ℂ E) s) := by
-    intro x y hxy
-    have hxy' : (algebraMap ℂ (Module.End ℂ E) s - A) x =
-        (algebraMap ℂ (Module.End ℂ E) s - A) y := by
-      simpa [sub_eq_add_neg, add_comm] using congrArg Neg.neg hxy
-    rw [← hu] at hxy'
-    have hmul := congrArg (fun z ↦ (↑u⁻¹ : Module.End ℂ E) z) hxy'
-    have hassoc : (↑u⁻¹ : Module.End ℂ E) ((↑u : Module.End ℂ E) x) =
-        ((↑u⁻¹ * ↑u : Module.End ℂ E) x) := rfl
-    have hassoc' : (↑u⁻¹ : Module.End ℂ E) ((↑u : Module.End ℂ E) y) =
-        ((↑u⁻¹ * ↑u : Module.End ℂ E) y) := rfl
-    rw [hassoc, hassoc', Units.inv_mul, one_apply_eq_self, one_apply_eq_self] at hmul
-    exact hmul
-  have huniq : ∀ U (sol₁ sol₂ : LaplaceBVP P s U),
-      sol₁.wxL 0 = sol₂.wxL 0 ∧ sol₁.ψL 0 = sol₂.ψL 0 ∧
-        sol₁.wxR P.length = sol₂.wxR P.length ∧ sol₁.ψR P.length = sol₂.ψR P.length := by
-    intro U sol₁ sol₂
-    apply hinj U sol₁ sol₂
-    apply hsub_inj
-    rw [heq U sol₁, heq U sol₂]
-  refine ⟨huniq, mem_regularFreqSet_of_unique_laplaceBVP P s fun sol ↦ ?_⟩
-  let zeroSol : LaplaceBVP P s 0 :=
-    { wL := fun _ ↦ 0, wxL := fun _ ↦ 0, wxxL := fun _ ↦ 0
-      ψL := fun _ ↦ 0, ψxL := fun _ ↦ 0, ψxxL := fun _ ↦ 0
-      wR := fun _ ↦ 0, wxR := fun _ ↦ 0, wxxR := fun _ ↦ 0
-      ψR := fun _ ↦ 0, ψxR := fun _ ↦ 0, ψxxR := fun _ ↦ 0
-      hasDerivAt_wL := fun x _ ↦ hasDerivAt_const x 0
-      hasDerivAt_wxL := fun x _ ↦ hasDerivAt_const x 0
-      hasDerivAt_ψL := fun x _ ↦ hasDerivAt_const x 0
-      hasDerivAt_ψxL := fun x _ ↦ hasDerivAt_const x 0
-      hasDerivAt_wR := fun x _ ↦ hasDerivAt_const x 0
-      hasDerivAt_wxR := fun x _ ↦ hasDerivAt_const x 0
-      hasDerivAt_ψR := fun x _ ↦ hasDerivAt_const x 0
-      hasDerivAt_ψxR := fun x _ ↦ hasDerivAt_const x 0
-      ode_wL := fun _ _ ↦ by ring
-      ode_ψL := fun _ _ ↦ by ring
-      ode_wR := fun _ _ ↦ by ring
-      ode_ψR := fun _ _ ↦ by ring
-      bc_w_zero := rfl, bc_ψx_zero := rfl, bc_w_length := rfl, bc_ψx_length := rfl
-      ifc_w := rfl, ifc_ψ := rfl, ifc_ψx := rfl, ifc_force := by ring }
-  simpa [zeroSol] using huniq 0 sol zeroSol
-
 end BoundaryMatrix
 
 section TransferFunctions
 
 /-- Analytical transfer function `H₁(s) = Y₁(s) / U(s)` for transversal deflection
-`y₁(t) = w(ℓₖ, t)` (Proposition `\ref{prp:TF.gen}`, `Preprint.tex:313-316`). -/
+`y₁(t) = w(ℓₖ, t)` (Proposition 2.1, `Preprint.tex:313-316`). -/
 noncomputable def transferFunction₁ (P : TimoshenkoBeamParams) (s : ℂ) : ℂ :=
   let Minv := (boundaryMatrix P s)⁻¹
   if P.sensorPos ≤ P.shakerPos then
@@ -706,7 +639,7 @@ theorem transferFunction₁_def (P : TimoshenkoBeamParams) (s : ℂ) :
   rfl
 
 /-- Analytical transfer function `H₂(s) = Y₂(s) / U(s)` for flexural curvature
-`y₂(t) = ψ'(ℓₖ, t)` (Proposition `\ref{prp:TF.gen}`, `Preprint.tex:317-320`). -/
+`y₂(t) = ψ'(ℓₖ, t)` (Proposition 2.1, `Preprint.tex:317-320`). -/
 noncomputable def transferFunction₂ (P : TimoshenkoBeamParams) (s : ℂ) : ℂ :=
   let Minv := (boundaryMatrix P s)⁻¹
   if P.sensorPos ≤ P.shakerPos then
@@ -729,8 +662,8 @@ theorem transferFunction₂_def (P : TimoshenkoBeamParams) (s : ℂ) :
   unfold transferFunction₂
   rfl
 
-/-- Proposition `\ref{prp:TF.gen}` (deflection output, `Preprint.tex:313-316`): for every
-`s ∈ S = {s ∈ ℂ | \det(\mathcal{M}(s)) ≠ 0}` and any solution of `\eqref{LD.sys}`–`\eqref{LD.IfC}`,
+/-- Proposition 2.1 (deflection output, `Preprint.tex:313-316`): for every
+`s ∈ S = {s ∈ ℂ | \det(\mathcal{M}(s)) ≠ 0}` and any solution of eqs. `(2.5)`–`(2.7)`,
 `Y₁(s) = H₁(s) U`. -/
 theorem laplaceBVP_output₁_eq (P : TimoshenkoBeamParams) {s : ℂ} (hs : s ∈ regularFreqSet P)
     (U : ℂ) (sol : LaplaceBVP P s U) :
@@ -786,8 +719,8 @@ theorem laplaceBVP_output₁_eq (P : TimoshenkoBeamParams) {s : ℂ} (hs : s ∈
               stateTransition P s (P.sensorPos - P.length) 0 3 * 0 = _
           ring
 
-/-- Proposition `\ref{prp:TF.gen}` (curvature output, `Preprint.tex:317-320`): for every
-`s ∈ S = {s ∈ ℂ | \det(\mathcal{M}(s)) ≠ 0}` and any solution of `\eqref{LD.sys}`–`\eqref{LD.IfC}`,
+/-- Proposition 2.1 (curvature output, `Preprint.tex:317-320`): for every
+`s ∈ S = {s ∈ ℂ | \det(\mathcal{M}(s)) ≠ 0}` and any solution of eqs. `(2.5)`–`(2.7)`,
 `Y₂(s) = H₂(s) U`. -/
 theorem laplaceBVP_output₂_eq (P : TimoshenkoBeamParams) {s : ℂ} (hs : s ∈ regularFreqSet P)
     (U : ℂ) (sol : LaplaceBVP P s U) :

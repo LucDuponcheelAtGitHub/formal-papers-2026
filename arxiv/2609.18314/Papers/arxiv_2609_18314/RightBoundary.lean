@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work): Adapted (AI-generated Lean 4 formalization) from:
 Gaoxiang Tang, Huanran Chen, and Ziming Liu, "Beyond Quadratic Loss: The Stability Phase
-Diagram of Adam", arXiv:2609.18314 (v1), https://arxiv.org/abs/2609.18314v1. Original paper
+Diagram of Adam", arXiv:2609.18314 (v2), https://arxiv.org/abs/2609.18314v2. Original paper
 copyright (c) 2026 the author(s), licensed under CC BY 4.0
 (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
 https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical statements
@@ -25,7 +25,7 @@ import TauCeti.Analysis.Matrix.QuadraticBounds
 Formalization of the Stein Lyapunov norm, nonlinear Taylor remainder bound, perturbed contraction
 transfer, local fixed-point attraction, eventual Edge-of-Stability spike cessation, and the
 small-`δ` boundary-curve expansion from *Beyond Quadratic Loss: The Stability Phase Diagram of
-Adam* (`arXiv:2609.18314v1`).
+Adam* (`arXiv:2609.18314v2`).
 
 ## Main declarations
 
@@ -44,7 +44,7 @@ Adam* (`arXiv:2609.18314v1`).
 
 ## Source correspondence
 
-Anchored to `main.tex` (`arXiv:2609.18314v1`):
+Anchored to `main.tex` (`arXiv:2609.18314v2`):
 - `\label{thm:right-boundary}` and `\label{proof:right-boundary}`:
   `adam_rightBoundary_local_attraction_and_spike_cessation`,
   `adam_rightBoundary_spike_cessation_of_tendsto`,

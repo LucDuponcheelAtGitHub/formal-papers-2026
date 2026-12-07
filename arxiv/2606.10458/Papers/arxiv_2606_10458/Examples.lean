@@ -45,12 +45,17 @@ of Aolin Xu, *Minimum Distortion Quantization with Specified Output Distribution
 * `Papers.arxiv_2606_10458.uniformMeasure_partitionObjective_contiguousPartition`,
   `Papers.arxiv_2606_10458.uniformMeasure_contiguousPartition_mmse_eq`,
   `Papers.arxiv_2606_10458.uniformMeasure_mmse_ge_uniform`,
-  `Papers.arxiv_2606_10458.uniformMeasure_mmse_uniformFintype_eq`
+  `Papers.arxiv_2606_10458.uniformMeasure_mmse_uniformFintype_eq`,
+  `Papers.arxiv_2606_10458.uniformMeasure_optimalQuantizer_lawMmse_eq`,
+  `Papers.arxiv_2606_10458.uniformMeasure_optimalQuantizer_refl_isMin_lawMmse`,
+  `Papers.arxiv_2606_10458.uniformMeasure_optimalQuantizer_refl_isMin_mmse`,
+  `Papers.arxiv_2606_10458.uniformMeasure_uniformFintype_isMin_lawMmse_all`
 * `Papers.arxiv_2606_10458.uniformFintype_partitionObjective_perm_invariant`,
   `Papers.arxiv_2606_10458.uniformFintype_shannonEntropyRVReal_eq_log`,
   `Papers.arxiv_2606_10458.deterministic_quantizer_mutualInfoRV_eq_shannonEntropyRVReal`,
   `Papers.arxiv_2606_10458.deterministic_quantizer_mutualInfoRV_le_log`,
-  `Papers.arxiv_2606_10458.uniformFintype_quantizer_maximizes_mutualInfoRV`
+  `Papers.arxiv_2606_10458.uniformFintype_quantizer_maximizes_mutualInfoRV`,
+  `Papers.arxiv_2606_10458.uniformFintype_optimalQuantizer_min_mmse_among_max_mutualInfoRV`
 * `Papers.arxiv_2606_10458.quantizer_shannonEntropyRVReal_eq_pmfShannonEntropyReal`,
   `Papers.arxiv_2606_10458.quantizer_shannonEntropyRVReal_le_log`,
   `Papers.arxiv_2606_10458.quantizer_shannonEntropyRVReal_eq_log_iff`
@@ -59,16 +64,20 @@ of Aolin Xu, *Minimum Distortion Quantization with Specified Output Distribution
 
 * Section IV.A (`quantization.tex`, lines 487–492): `gaussianReal_quantile_eq`,
   `setIntegral_gaussianReal_quantile`.
-* Section IV.B (`quantization.tex`, lines 497–506):
+* Section IV.B (`quantization.tex`, lines 497–506, Eq. (63) `eq:unif_mmse`):
   `uniformMeasure_partitionObjective_contiguousPartition`,
   `uniformMeasure_contiguousPartition_mmse_eq`, `uniformMeasure_mmse_ge_uniform`,
-  `uniformMeasure_mmse_uniformFintype_eq`.
-* Section IV.C (`quantization.tex`, lines 512–520, Eq. (45)):
+  `uniformMeasure_mmse_uniformFintype_eq`, `uniformMeasure_optimalQuantizer_lawMmse_eq`,
+  `uniformMeasure_optimalQuantizer_refl_isMin_lawMmse`,
+  `uniformMeasure_optimalQuantizer_refl_isMin_mmse`,
+  `uniformMeasure_uniformFintype_isMin_lawMmse_all`.
+* Section IV.C (`quantization.tex`, lines 512–520):
   `uniformFintype_partitionObjective_perm_invariant`,
   `uniformFintype_shannonEntropyRVReal_eq_log`,
   `deterministic_quantizer_mutualInfoRV_eq_shannonEntropyRVReal`,
   `deterministic_quantizer_mutualInfoRV_le_log`,
-  `uniformFintype_quantizer_maximizes_mutualInfoRV`.
+  `uniformFintype_quantizer_maximizes_mutualInfoRV`,
+  `uniformFintype_optimalQuantizer_min_mmse_among_max_mutualInfoRV`.
 * Section IV.D (`quantization.tex`, lines 522–525):
   `quantizer_shannonEntropyRVReal_eq_pmfShannonEntropyReal`,
   `quantizer_shannonEntropyRVReal_le_log`, `quantizer_shannonEntropyRVReal_eq_log_iff`.
@@ -412,8 +421,8 @@ private lemma sum_pmf_toReal_eq_one {k : ℕ} (p : PMF (Fin k)) :
     rw [← htsum, p.tsum_coe]
   rw [← ENNReal.toReal_sum (fun i _ ↦ p.apply_ne_top i), hsum_enn, ENNReal.toReal_one]
 
-/-- Equation (44) of Section IV.B: for any target PMF $p$ on $\mathrm{Fin}\,k$ ($k \ge 1$), the
-uniform-source contiguous quantization MSE satisfies
+/-- Eq. (63) (`eq:unif_mmse`, `quantization.tex`, line 500): for any target PMF $p$ on
+$\mathrm{Fin}\,k$ ($k \ge 1$), the uniform-source contiguous quantization MSE satisfies
 $\frac{(b-a)^2}{12 k^2} \le \frac{(b-a)^2}{12}\sum_{i=0}^{k-1} p_i^3$. -/
 theorem uniformMeasure_mmse_ge_uniform {a b : ℝ} (hab : a < b) {k : ℕ} [NeZero k]
     (p : PMF (Fin k)) :
@@ -454,7 +463,8 @@ theorem uniformMeasure_mmse_ge_uniform {a b : ℝ} (hab : a < b) {k : ℕ} [NeZe
     _ ≤ (b - a) ^ 2 / 12 * ∑ i : Fin k, (p i).toReal ^ 3 :=
       mul_le_mul_of_nonneg_left hcube hscale
 
-/-- Equality in Equation (44) holds for the uniform output distribution `PMF.uniformFintype`. -/
+/-- Equality in Eq. (63) (`eq:unif_mmse`) holds for the uniform output distribution
+`PMF.uniformFintype`. -/
 theorem uniformMeasure_mmse_uniformFintype_eq {a b : ℝ} (hab : a < b) {k : ℕ} [NeZero k] :
     (b - a) ^ 2 / 12 * ∑ i : Fin k, (PMF.uniformFintype (Fin k) i).toReal ^ 3 =
       (b - a) ^ 2 / (12 * (k : ℝ) ^ 2) := by
@@ -463,6 +473,162 @@ theorem uniformMeasure_mmse_uniformFintype_eq {a b : ℝ} (hab : a < b) {k : ℕ
   simp only [PMF.uniformFintype_apply, Fintype.card_fin, ENNReal.toReal_inv, ENNReal.toReal_natCast,
     Finset.sum_const, Finset.card_univ, nsmul_eq_mul]
   field_simp [hk_ne]
+
+private lemma nullSingletonClass_uniformMeasure {a b : ℝ} :
+    NullSingletonClass (TauCeti.Probability.uniformMeasure a b) := by
+  refine ⟨fun x ↦ ?_⟩
+  rw [TauCeti.Probability.uniformMeasure_apply]
+  have hsub : ({x} : Set ℝ) ∩ Set.Ioc a b ⊆ {x} := Set.inter_subset_left
+  rw [measure_mono_null hsub (measure_singleton x), mul_zero]
+
+private lemma memLp_id_uniformMeasure_two {a b : ℝ} (hab : a < b) :
+    MemLp id 2 (TauCeti.Probability.uniformMeasure a b) := by
+  have _ : IsProbabilityMeasure (TauCeti.Probability.uniformMeasure a b) :=
+    TauCeti.Probability.isProbabilityMeasure_uniformMeasure hab
+  refine MemLp.of_bound aestronglyMeasurable_id (max |a| |b|) ?_
+  filter_upwards [TauCeti.Probability.ae_mem_Ioc_uniformMeasure] with w hw
+  rw [id_eq, Real.norm_eq_abs]
+  exact abs_le.mpr ⟨by linarith [hw.1, le_max_left |a| |b|, neg_abs_le a],
+    le_trans hw.2 (le_trans (le_abs_self b) (le_max_right |a| |b|))⟩
+
+/-- For a uniform source `uniformMeasure a b` (`a < b`) and any permutation
+`σ : Equiv.Perm (Fin k)`, the law-level MMSE of `optimalQuantizer (uniformMeasure a b) p σ`
+equals $\frac{(b-a)^2}{12}\sum_{i=0}^{k-1} p_i^3$. -/
+theorem uniformMeasure_optimalQuantizer_lawMmse_eq {a b : ℝ} (hab : a < b) {k : ℕ} [NeZero k]
+    (p : PMF (Fin k)) (σ : Equiv.Perm (Fin k)) :
+    lawMmse (TauCeti.Probability.uniformMeasure a b)
+        (optimalQuantizer (TauCeti.Probability.uniformMeasure a b) p σ) =
+      (b - a) ^ 2 / 12 * ∑ i : Fin k, (p i).toReal ^ 3 := by
+  let μ := TauCeti.Probability.uniformMeasure a b
+  have _ : IsProbabilityMeasure μ := TauCeti.Probability.isProbabilityMeasure_uniformMeasure hab
+  have _ : NullSingletonClass μ := nullSingletonClass_uniformMeasure
+  have hL2 : MemLp id 2 μ := memLp_id_uniformMeasure_two hab
+  have hadm := isAdmissiblePartition_contiguousPartition p σ
+  rw [lawMmse_optimalQuantizer_eq,
+    lawMmse_eq_secondMoment_sub μ hL2 (measurable_quantizerOfPartition μ hadm),
+    lawCondMeanSq_quantizerOfPartition_eq μ hadm]
+  exact uniformMeasure_contiguousPartition_mmse_eq hab p σ
+
+/-- **Section IV.B optimality for uniform input (`quantization.tex`, Abstract line 97 & Section
+IV.B lines 497–504)**: when $W \sim \mathrm{Unif}(a, b)$, the simple quantizer
+$f^*(w) = F_X^{-1}(F_W(w))$ (`σ = Equiv.refl _`) is measurable, has output law `p.toMeasure`,
+achieves exact MMSE $\frac{(b-a)^2}{12}\sum_{i=0}^{k-1} p_i^3 \ge \frac{(b-a)^2}{12k^2}$, and
+minimizes `lawMmse` among all measurable quantizers `f : ℝ → Fin k` with output law `p.toMeasure`.
+-/
+theorem uniformMeasure_optimalQuantizer_refl_isMin_lawMmse {a b : ℝ} (hab : a < b)
+    {k : ℕ} [NeZero k] (p : PMF (Fin k)) :
+    let μ := TauCeti.Probability.uniformMeasure a b
+    let f_star : ℝ → Fin k := fun w ↦ discreteInvCdf p (ProbabilityTheory.cdf μ w)
+    Measurable f_star ∧
+    μ.map f_star = p.toMeasure ∧
+    lawMmse μ f_star = (b - a) ^ 2 / 12 * ∑ i : Fin k, (p i).toReal ^ 3 ∧
+    (b - a) ^ 2 / (12 * (k : ℝ) ^ 2) ≤ lawMmse μ f_star ∧
+    ∀ f : ℝ → Fin k, Measurable f → μ.map f = p.toMeasure →
+      lawMmse μ f_star ≤ lawMmse μ f := by
+  let μ := TauCeti.Probability.uniformMeasure a b
+  have _ : IsProbabilityMeasure μ := TauCeti.Probability.isProbabilityMeasure_uniformMeasure hab
+  have _ : NullSingletonClass μ := nullSingletonClass_uniformMeasure
+  have hL2 : MemLp id 2 μ := memLp_id_uniformMeasure_two hab
+  have hrefl : (fun w ↦ discreteInvCdf p (ProbabilityTheory.cdf μ w)) =
+      optimalQuantizer μ p (Equiv.refl (Fin k)) := by
+    ext w
+    simp [optimalQuantizer_apply, PMF.map_id]
+  have hmmse_eq :
+      lawMmse μ (optimalQuantizer μ p (Equiv.refl (Fin k))) =
+        (b - a) ^ 2 / 12 * ∑ i : Fin k, (p i).toReal ^ 3 :=
+    uniformMeasure_optimalQuantizer_lawMmse_eq hab p (Equiv.refl (Fin k))
+  refine ⟨?_, ?_, ?_, ?_, ?_⟩
+  · rw [hrefl]; exact measurable_optimalQuantizer μ p (Equiv.refl (Fin k))
+  · rw [hrefl]; exact map_optimalQuantizer_eq μ p (Equiv.refl (Fin k))
+  · rw [hrefl]; exact hmmse_eq
+  · rw [hrefl, hmmse_eq]; exact uniformMeasure_mmse_ge_uniform hab p
+  · intro f hf hmap
+    obtain ⟨σ_star, _, _, _, hf_min⟩ := exists_optimal_perm_and_quantizer μ hL2 p
+    have h_inv :
+        lawMmse μ (optimalQuantizer μ p (Equiv.refl (Fin k))) =
+          lawMmse μ (optimalQuantizer μ p σ_star) := by
+      rw [hmmse_eq, uniformMeasure_optimalQuantizer_lawMmse_eq hab p σ_star]
+    rw [hrefl, h_inv]
+    exact hf_min f hf hmap
+
+/-- Random-variable formulation of Section IV.B optimality: when $W \sim \mathrm{Unif}(a, b)$,
+$f^*(w) = F_X^{-1}(F_W(w))$ achieves `mmse P W (f* ∘ W) = (b - a) ^ 2 / 12 * ∑ i, p_i ^ 3` and
+minimizes `mmse P W (f ∘ W)` among all measurable quantizers `f : ℝ → Fin k` with
+`P.map (f ∘ W) = p.toMeasure`. -/
+theorem uniformMeasure_optimalQuantizer_refl_isMin_mmse {Ω : Type*} [MeasurableSpace Ω]
+    (P : Measure Ω) {W : Ω → ℝ} (hW_meas : Measurable W)
+    {a b : ℝ} (hab : a < b) (hW_unif : P.map W = TauCeti.Probability.uniformMeasure a b)
+    {k : ℕ} [NeZero k] (p : PMF (Fin k)) :
+    let f_star : ℝ → Fin k :=
+      fun w ↦ discreteInvCdf p (ProbabilityTheory.cdf (TauCeti.Probability.uniformMeasure a b) w)
+    Measurable f_star ∧
+    P.map (f_star ∘ W) = p.toMeasure ∧
+    mmse P W (f_star ∘ W) = (b - a) ^ 2 / 12 * ∑ i : Fin k, (p i).toReal ^ 3 ∧
+    ∀ f : ℝ → Fin k, Measurable f → P.map (f ∘ W) = p.toMeasure →
+      mmse P W (f_star ∘ W) ≤ mmse P W (f ∘ W) := by
+  obtain ⟨hf_meas, hmap_law, hmmse_eq, _, hf_min⟩ :=
+    uniformMeasure_optimalQuantizer_refl_isMin_lawMmse hab p
+  have hlaw_eq : ∀ g : ℝ → Fin k, Measurable g →
+      mmse P W (g ∘ W) = lawMmse (TauCeti.Probability.uniformMeasure a b) g := by
+    intro g hg
+    rw [lawMmse_def, mmse_def, mmse_def, ← hW_unif]
+    congr 1
+    ext v
+    simp only [Set.mem_ofPred_eq, id_eq]
+    refine exists_congr fun h ↦ ?_
+    have hh_meas : StronglyMeasurable fun x : ℝ ↦ (x - h (g x)) ^ 2 :=
+      ((measurable_id.sub ((measurable_of_countable h).comp hg)).pow_const 2).stronglyMeasurable
+    rw [integral_map hW_meas.aemeasurable hh_meas.aestronglyMeasurable]
+    rfl
+  refine ⟨hf_meas, ?_, ?_, ?_⟩
+  · rw [← Measure.map_map hf_meas hW_meas, hW_unif, hmap_law]
+  · rw [hlaw_eq _ hf_meas, hmmse_eq]
+  · intro f hf hmap
+    rw [hlaw_eq _ hf_meas, hlaw_eq f hf]
+    apply hf_min f hf
+    rw [← hW_unif, Measure.map_map hf hW_meas, hmap]
+
+/-- Further optimizing over all target output distributions on `Fin k` (`quantization.tex`, lines
+504–506): for a uniform source `uniformMeasure a b`, the uniform-output quantizer
+$f_{\mathrm{unif}}(w) = F_{\mathrm{Unif}(\mathrm{Fin}\,k)}^{-1}(F_W(w))$ achieves the global
+minimum MMSE $\frac{(b - a)^2}{12 k^2}$ over all measurable `k`-level quantizers `f : ℝ → Fin k`.
+-/
+theorem uniformMeasure_uniformFintype_isMin_lawMmse_all {a b : ℝ} (hab : a < b)
+    {k : ℕ} [NeZero k] :
+    let μ := TauCeti.Probability.uniformMeasure a b
+    let f_unif : ℝ → Fin k :=
+      fun w ↦ discreteInvCdf (PMF.uniformFintype (Fin k)) (ProbabilityTheory.cdf μ w)
+    Measurable f_unif ∧
+    μ.map f_unif = (PMF.uniformFintype (Fin k)).toMeasure ∧
+    lawMmse μ f_unif = (b - a) ^ 2 / (12 * (k : ℝ) ^ 2) ∧
+    ∀ f : ℝ → Fin k, Measurable f → lawMmse μ f_unif ≤ lawMmse μ f := by
+  let μ := TauCeti.Probability.uniformMeasure a b
+  have _ : IsProbabilityMeasure μ := TauCeti.Probability.isProbabilityMeasure_uniformMeasure hab
+  obtain ⟨hf_meas, hmap_law, hmmse_eq, _, _⟩ :=
+    uniformMeasure_optimalQuantizer_refl_isMin_lawMmse hab (PMF.uniformFintype (Fin k))
+  have hmmse_unif :
+      lawMmse μ (fun w ↦ discreteInvCdf (PMF.uniformFintype (Fin k)) (ProbabilityTheory.cdf μ w)) =
+        (b - a) ^ 2 / (12 * (k : ℝ) ^ 2) := by
+    rw [hmmse_eq, uniformMeasure_mmse_uniformFintype_eq hab]
+  refine ⟨hf_meas, hmap_law, hmmse_unif, fun f hf ↦ ?_⟩
+  have hprob_map : IsProbabilityMeasure (μ.map f) :=
+    ⟨by simp [Measure.map_apply hf MeasurableSet.univ]⟩
+  have hsum_one : ∑ i : Fin k, (μ.map f) {i} = 1 := by
+    have hdisj :
+        ((Finset.univ : Finset (Fin k)) : Set (Fin k)).PairwiseDisjoint
+          (fun i ↦ ({i} : Set (Fin k))) :=
+      fun i _ j _ hij ↦ Set.disjoint_singleton.mpr hij
+    rw [← measure_biUnion_finset hdisj (fun i _ ↦ measurableSet_singleton i),
+      show (⋃ b ∈ (Finset.univ : Finset (Fin k)), ({b} : Set (Fin k))) = Set.univ by ext x; simp,
+      measure_univ]
+  let q : PMF (Fin k) := ⟨fun i ↦ (μ.map f) {i}, hsum_one ▸ hasSum_fintype _⟩
+  have hq_map : μ.map f = q.toMeasure := by
+    refine Measure.ext_of_singleton fun i ↦ ?_
+    rw [PMF.toMeasure_apply_singleton q i (measurableSet_singleton i)]
+    rfl
+  obtain ⟨_, _, _, hge, hmin⟩ := uniformMeasure_optimalQuantizer_refl_isMin_lawMmse hab q
+  rw [hmmse_unif]
+  exact hge.trans (hmin f hf hq_map)
 
 end UniformInput
 
@@ -650,9 +816,9 @@ private lemma mutualInfoRV_self_right_eq {Ω : Type*} [MeasurableSpace Ω]
   change InformationTheory.klDiv σ π = InformationTheory.klDiv ρ₁ π₁
   rw [← hfit, ← hπ_map, TauCeti.klDiv_fitLaw (hf.prodMap measurable_id) (hπ_map ▸ hρ₁_ac)]
 
-/-- Equation (45) of Section IV.C: for any deterministic measurable quantizer `f : ℝ → Fin k`,
-the mutual information between input `W` and output `f ∘ W` equals the output entropy
-$I(W; f(W)) = H(f(W))$. -/
+/-- Section IV.C (`quantization.tex`, line 516): for any deterministic measurable quantizer
+`f : ℝ → Fin k`, the mutual information between input `W` and output `f ∘ W` equals the output
+entropy $I(W; f(W)) = H(f(W))$. -/
 theorem deterministic_quantizer_mutualInfoRV_eq_shannonEntropyRVReal {Ω : Type*}
     [MeasurableSpace Ω] (P : Measure Ω) [IsProbabilityMeasure P] {W : Ω → ℝ}
     (hW : Measurable W) {k : ℕ} {f : ℝ → Fin k} (hf : Measurable f) :
@@ -702,13 +868,10 @@ theorem uniformFintype_optimalQuantizer_min_mmse_among_max_mutualInfoRV {Ω : Ty
     ∀ f : ℝ → Fin k, Measurable f →
       (InformationTheory.mutualInfoRV W (f ∘ W) P).toReal = Real.log k →
       mmse P W (f_star ∘ W) ≤ mmse P W (f ∘ W) := by
-  have hp_pos : ∀ i : Fin k, 0 < ((PMF.uniformFintype (Fin k)) i).toReal := by
-    intro i
-    simp [PMF.uniformFintype_apply, ENNReal.toReal_inv, Nat.cast_pos.mpr (NeZero.pos k)]
   have hid_L2 : MemLp id 2 (P.map W) :=
     (memLp_map_measure_iff aestronglyMeasurable_id hW_meas.aemeasurable).mpr hW_L2
   obtain ⟨σ_star, _, _, _, hf_min⟩ :=
-    exists_optimal_perm_and_quantizer (P.map W) hid_L2 (PMF.uniformFintype (Fin k)) hp_pos
+    exists_optimal_perm_and_quantizer (P.map W) hid_L2 (PMF.uniformFintype (Fin k))
   have hf_meas : Measurable (optimalQuantizer (P.map W) (PMF.uniformFintype (Fin k)) σ) :=
     measurable_optimalQuantizer (P.map W) (PMF.uniformFintype (Fin k)) σ
   have hf_law : P.map (optimalQuantizer (P.map W) (PMF.uniformFintype (Fin k)) σ ∘ W) =

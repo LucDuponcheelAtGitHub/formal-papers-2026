@@ -1,5 +1,7 @@
 # On a Problem of Minimal Additive Complements for Not Eventually Periodic $S$-Difference Sets (`arXiv:2607.27059v1`)
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 ## Source & Attribution
 
 - **Title**: *On a problem of minimal additive complements for not eventually periodic $S$-difference sets*

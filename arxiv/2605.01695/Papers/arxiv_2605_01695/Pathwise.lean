@@ -18,7 +18,7 @@ module
 Source paper attribution (adapted work):
   Authors: Caiman Moreno-Earle, Seung-Yeon Ryoo, Grace To
   Title: Relaxation dynamics of the Inertial Winfree model
-  Source: arXiv:2605.01695 (v2), https://arxiv.org/abs/2605.01695
+  Source: arXiv:2605.01695 (v1), https://arxiv.org/abs/2605.01695
   Copyright: Copyright © 2026 Caiman Moreno-Earle, Seung-Yeon Ryoo, Grace To (CC BY 4.0)
   License: CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/,
     legalcode: https://creativecommons.org/licenses/by/4.0/legalcode)
@@ -35,7 +35,7 @@ public import Papers.arxiv_2605_01695.Lojasiewicz
 # Partial Oscillator Death and Pathwise Synchronization
 
 This file formalizes Section 4 and Theorem 1.1 of Moreno-Earle, Ryoo, and To,
-*Relaxation dynamics of the Inertial Winfree model* (`arXiv:2605.01695v2`):
+*Relaxation dynamics of the Inertial Winfree model* (`arXiv:2605.01695v1`):
 
 - `partial_trapping` (Lemma 4.1): a priori trapping of a cluster $\mathcal{B} \subseteq [N]$
   under a lower bound $R_{\mathcal{B}}(t) \ge \rho$ on $[\eta m, T)$, yielding

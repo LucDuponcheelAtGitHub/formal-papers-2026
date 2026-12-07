@@ -24,7 +24,7 @@ import Mathlib.Tactic.FinCases
 
 Formalization of Sections 4.2.1–4.2.2 (through Lemma 7 and Example 1) of Daan Otto, Jannis Kurtz,
 Dick den Hertog, and Ilker Birbil, *Linear Model Extraction via Factual and Counterfactual
-Queries* (`arXiv:2602.09748v1`), verified under standard Lean axioms:
+Queries* (`arXiv:2602.09748v2`), verified under standard Lean axioms:
 
 1. **KKT and dual-norm optimality conditions**: proves exact distance characterization
    `isOptimalCF_iff_hyperplane_and_norm`, Lemma 4 (`optimality_conditions_cf`), and Corollary 6
@@ -74,7 +74,7 @@ Queries* (`arXiv:2602.09748v1`), verified under standard Lean axioms:
 
 ## Source correspondence
 
-Anchored to `preprint_version.tex` (`arXiv:2602.09748v1`):
+Anchored to `preprint_version.tex` (`arXiv:2602.09748v2`):
 Section 4.2 (`preprint_version.tex:345-445`) and proofs (`preprint_version.tex:813-884`),
 including Lemma 4, Theorem 5, Corollary 6, equation `\eqref{eq:syst_eq_CF}`
 and Remark 1, Lemma 7, and Example 1.

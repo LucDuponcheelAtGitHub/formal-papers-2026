@@ -69,9 +69,9 @@ planar angular representations and homogeneous tests lives in
 
 ## Source correspondence
 
-* Section 2.1, `\label{lem:gauge-boundary}` (Lemma 1): `gauge_boundary_support_criterion`,
+* Section 2.1, Lemma 1: `gauge_boundary_support_criterion`,
   `not_convexOrderRV_of_gauge_boundary_interior`.
-* Section 2.1, `\label{thm:pinelis}` (Theorem 1) and remark for `d ≥ 2`:
+* Section 2.1, Theorem 1 and Remark 5 (for `d ≥ 2`):
   `popoviciu_inequality`, `pinelis_triangle_counterexample`, `pinelis_counterexample_in_dim`.
 -/
 
@@ -88,7 +88,7 @@ namespace Papers.arxiv_2610_07404
 
 section BoundarySupport
 
-/-- **Boundary-support criterion (`\label{lem:gauge-boundary}`)**: let `C ⊆ E` be an open convex
+/-- **Boundary-support criterion (Lemma 1)**: let `C ⊆ E` be an open convex
 set with `0 ∈ C` in a real inner product space `E`. If `X ≲_cx Y`
 (`ConvexOrderRV`), `X ∈ frontier C` almost surely, and `Y ∈ closure C` almost surely, then
 `Y ∈ frontier C` almost surely. -/
@@ -352,7 +352,7 @@ theorem popoviciu_inequality {φ : ℝ → ℝ} (hφ : ConvexOn ℝ Set.univ φ)
     rw [hsum_s] at hsum_phi
     linarith [hsum_phi, h3]
 
-/-- **Pinelis's triangle counterexample (`\label{thm:pinelis}`, Theorem 1)**: for any three
+/-- **Pinelis's triangle counterexample (Theorem 1)**: for any three
 non-collinear (affinely independent) points `A, B, C` in `ℝ²` with centroid `O = (1/3)(A + B + C)`
 and edge midpoints `D = (A + B)/2`, `E = (B + C)/2`, `F = (C + A)/2`, the discrete law
 `μ_X = (1/3)(δ_D + δ_E + δ_F)` and `μ_Y = (1/6)(δ_A + δ_B + δ_C) + (1/2) δ_O` satisfies
@@ -633,12 +633,14 @@ theorem pinelis_triangle_counterexample
   exact ⟨inferInstance, inferInstance, hproj, hnot_cx⟩
 
 /-- **Strict weakness of projected convex order in every dimension `d ≥ 2`**
-(Section 2.1, Remark): embedding Pinelis's triangle distributions into the first two coordinates of
-`EuclideanSpace ℝ (Fin d)` gives finitely supported probability laws ordered in
+(Section 2.1, Remark 5): embedding Pinelis's triangle distributions into the first two
+coordinates of `EuclideanSpace ℝ (Fin d)` gives finitely supported probability laws ordered in
 `ProjectedConvexOrderRV` but not in `ConvexOrderRV`. -/
 theorem pinelis_counterexample_in_dim {d : ℕ} (hd : 2 ≤ d) :
     ∃ (μX μY : Measure (EuclideanSpace ℝ (Fin d))),
       IsProbabilityMeasure μX ∧ IsProbabilityMeasure μY ∧
+      (∃ SX : Finset (EuclideanSpace ℝ (Fin d)), μX (SX : Set _)ᶜ = 0) ∧
+      (∃ SY : Finset (EuclideanSpace ℝ (Fin d)), μY (SY : Set _)ᶜ = 0) ∧
       ProjectedConvexOrderRV μX id μY id ∧ ¬ ConvexOrderRV μX id μY id := by
   let A₀ : EuclideanSpace ℝ (Fin 2) := WithLp.toLp 2 ![-1, -1]
   let B₀ : EuclideanSpace ℝ (Fin 2) := WithLp.toLp 2 ![2, 0]
@@ -747,7 +749,18 @@ theorem pinelis_counterexample_in_dim {d : ℕ} (hd : 2 ≤ d) :
       (1 / 2 : ℝ≥0∞) • Measure.dirac O₀
   refine ⟨μX₂.map ι, μY₂.map ι,
     (Measure.isProbabilityMeasure_map_iff ι.continuous.measurable.aemeasurable).mpr hP₁,
-    (Measure.isProbabilityMeasure_map_iff ι.continuous.measurable.aemeasurable).mpr hP₂, ?_, ?_⟩
+    (Measure.isProbabilityMeasure_map_iff ι.continuous.measurable.aemeasurable).mpr hP₂,
+    ⟨{ι D₀, ι E₀, ι F₀}, ?_⟩, ⟨{ι A₀, ι B₀, ι C₀, ι O₀}, ?_⟩, ?_, ?_⟩
+  · rw [Measure.map_apply ι.continuous.measurable (Finset.measurableSet _).compl]
+    have hpre : MeasurableSet (ι ⁻¹' (({ι D₀, ι E₀, ι F₀} : Finset _) : Set _)ᶜ) :=
+      (Finset.measurableSet _).compl.preimage ι.continuous.measurable
+    simp only [μX₂, smul_apply, add_apply, Measure.dirac_apply' _ hpre, smul_eq_mul]
+    simp [Set.indicator_of_notMem]
+  · rw [Measure.map_apply ι.continuous.measurable (Finset.measurableSet _).compl]
+    have hpre : MeasurableSet (ι ⁻¹' (({ι A₀, ι B₀, ι C₀, ι O₀} : Finset _) : Set _)ᶜ) :=
+      (Finset.measurableSet _).compl.preimage ι.continuous.measurable
+    simp only [μY₂, smul_apply, add_apply, Measure.dirac_apply' _ hpre, smul_eq_mul]
+    simp [Set.indicator_of_notMem]
   · have hX₂ : Integrable id μX₂ := (projectedConvexOrderRV_iff.mp hproj₂).1
     have hY₂ : Integrable id μY₂ := (projectedConvexOrderRV_iff.mp hproj₂).2.1
     have hX_map : Integrable id (μX₂.map ι) :=

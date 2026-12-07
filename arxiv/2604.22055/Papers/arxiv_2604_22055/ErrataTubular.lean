@@ -34,7 +34,7 @@ built under standard Lean axioms:
 2. **Counterexample 1b**: Even for the linear constraint `ξ(q) = 2 • q` on `ℝ¹` satisfying both
    `ConstraintAssumptions` and `AmbientHessianAssumptions`, `‖v‖ < 1` does not imply
    `normalBundleInv ξ (0, v) ∈ tubularDomain M 1`; the fiber norm condition in
-   `\label{prop:maximal_tube}` must be `‖normalGrad ξ q v‖ < τ`.
+   Proposition 4.1 must be `‖normalGrad ξ q v‖ < τ`.
 
 ## Main declarations
 
@@ -60,12 +60,12 @@ built under standard Lean axioms:
 ## Source correspondence
 
 - `Journal_of_Computational_and_Graphical_Statistics_template.tex`
-  (`arXiv:2604.22055v1`), `\label{prop:maximal_tube}`.
+  (`arXiv:2604.22055v1`), Proposition 4.1.
 
 ## Formalization Notes
 
-Records compiling counterexamples 1a and 1b for `\label{prop:maximal_tube}` in
-`arXiv:2604.22055v1`; see `README.md#formalization-notes`.
+Records compiling counterexamples 1a and 1b for Proposition 4.1 in `arXiv:2604.22055v1`; see
+`README.md#formalization-notes`.
 -/
 
 public section

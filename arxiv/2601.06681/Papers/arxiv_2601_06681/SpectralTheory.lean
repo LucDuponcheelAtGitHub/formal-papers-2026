@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Maciej Tadej, Ricardo Martinez-Garcia,
    Michael Hecht, "Extinction and persistence criteria in non-local Klausmeier model of
-   vegetation dynamics on flat landscapes", arXiv:2601.06681 (v1),
+   vegetation dynamics on flat landscapes", arXiv:2601.06681 (v2),
    https://arxiv.org/abs/2601.06681. Original paper copyright (c) 2026 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -17,11 +17,11 @@ import TauCeti.Analysis.InnerProductSpace.Schmidt
 import TauCeti.Analysis.InnerProductSpace.Spectrum
 
 /-!
-# Spectral Theory and Domain Monotonicity (`arXiv:2601.06681v1`)
+# Spectral Theory and Domain Monotonicity (`arXiv:2601.06681v2`)
 
 This module develops the variational spectral theory of the non-local dispersal operator
 $-\mathcal{L}$ on $L^2(\Omega)$ for bounded nonempty open domains $\Omega \subset \mathbb{R}^n$
-from Tadej, Martinez-Garcia, and Hecht (`arXiv:2601.06681v1`), proved under standard Lean axioms:
+from Tadej, Martinez-Garcia, and Hecht (`arXiv:2601.06681v2`), proved under standard Lean axioms:
 
 - `principalEigenvalue`: the principal eigenvalue $\beta_1(\Omega)$, defined as the infimum of
   the Rayleigh quotient $\langle -\mathcal{L} v, v \rangle / \|v\|_{L^2(\Omega)}^2$.

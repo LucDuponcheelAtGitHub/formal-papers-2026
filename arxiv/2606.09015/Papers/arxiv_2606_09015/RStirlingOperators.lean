@@ -44,14 +44,15 @@ and generalized Heisenberg algebras $\mathrm{GHA}_f$.
 
 ## Source correspondence
 
-Compiled source `TK_Kim_151.tex` (Section 3, eqs. (28)--(30) and
-Theorem 3.5):
+Compiled source `TK_Kim_151.tex` (Section 3, compiled Eqs. (30)--(32), lines 356--376, and
+Theorem 3.5, lines 378--383):
 
-- Universal basis construction and defining expansion eq. (28): `degGenRStirlingFirstShift`,
-  `degGenRStirlingFirst`, `degFallingFactorial_numberOp_one_eq_sum_degGenRStirlingFirst`.
-- Commutation shift eq. (29): `numberOp_mul_aDag_pow`,
+- Universal basis construction and defining expansion compiled Eq. (30) (lines 356--359):
+  `degGenRStirlingFirstShift`, `degGenRStirlingFirst`,
+  `degFallingFactorial_numberOp_one_eq_sum_degGenRStirlingFirst`.
+- Commutation shift compiled Eq. (31) (lines 366--369): `numberOp_mul_aDag_pow`,
   `degFallingFactorial_numberOp_mul_aDag_pow`.
-- Operational shifting identity Theorem 3.5 / eq. (30): `theorem_3_5`.
+- Operational shifting identity Theorem 3.5 / compiled Eq. (32) (lines 371--383): `theorem_3_5`.
 
 ## Formalization Notes
 

@@ -50,6 +50,8 @@ torus manifold:
   `Papers.arxiv_2607_10764.isCompact_protectionRegionUnion`,
   `Papers.arxiv_2607_10764.apertureSpan`, `Papers.arxiv_2607_10764.norm_sub_le_apertureSpan`,
   `Papers.arxiv_2607_10764.altitudeRatio`, `Papers.arxiv_2607_10764.mainLobeRadius`,
+  `Papers.arxiv_2607_10764.mainLobeRadiusStandoff`,
+  `Papers.arxiv_2607_10764.mainLobeRadiusStandoff_eq_mainLobeRadius`,
   `Papers.arxiv_2607_10764.wavenumber`, `Papers.arxiv_2607_10764.elemRange`.
 - `Papers.arxiv_2607_10764.nearFieldSteeringVec`,
   `Papers.arxiv_2607_10764.norm_nearFieldSteeringVec_apply`,
@@ -71,11 +73,11 @@ torus manifold:
 
 Anchored to `_used_paper_TWC_FULL.tex`:
 
-- `\label{fig:system}`, `\label{sec:near-collinear}` (Section II-A,
-  lines 843–1163): `protectionRegionUnion`, `isCompact_protectionRegionUnion`, `apertureSpan`,
-  `altitudeRatio`, `mainLobeRadius`, `wavenumber`, `elemRange`.
-- `\label{eq:field}` (Section II-A, lines 1027–1053): `nearFieldSteeringVec`, `nearField`,
-  `nearField_nearFieldSteeringVec_eq_sum`, `vecNormSq`, `localMatchedWeight`,
+- System geometry and near-collinear regime (Section II-A, lines 843–1163):
+  `protectionRegionUnion`, `isCompact_protectionRegionUnion`, `apertureSpan`,
+  `altitudeRatio`, `mainLobeRadius`, `mainLobeRadiusStandoff`, `wavenumber`, `elemRange`.
+- Near-field channel Eq. (1)–(3) (Section II-A, lines 1027–1053): `nearFieldSteeringVec`,
+  `nearField`, `nearField_nearFieldSteeringVec_eq_sum`, `vecNormSq`, `localMatchedWeight`,
   `platformArrayFactor`, `hierarchicalSteeringVec`.
 - Section II-A.1 (lines 1190–1206): `constantModulusManifold`, `uniformConstantModulusManifold`,
   `vecNormSq_eq_sum_of_mem_constantModulusManifold`,
@@ -83,10 +85,12 @@ Anchored to `_used_paper_TWC_FULL.tex`:
 
 ## Formalization Notes
 
-None.
+Provides both the target-altitude convention `mainLobeRadius lam h_t D = lam * h_t / D` and the
+array-to-target standoff convention `mainLobeRadiusStandoff lam h_s h_t D = lam * (h_s - h_t) / D`
+with equivalence `mainLobeRadiusStandoff_eq_mainLobeRadius`.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2607_10764
 
@@ -103,14 +107,14 @@ def protectionRegionUnion (G_gnd G_air : Set (EuclideanSpace ℝ (Fin 3))) :
   G_gnd ∪ G_air
 
 theorem protectionRegionUnion_def (G_gnd G_air : Set (EuclideanSpace ℝ (Fin 3))) :
-    protectionRegionUnion G_gnd G_air = G_gnd ∪ G_air :=
+    protectionRegionUnion G_gnd G_air = G_gnd ∪ G_air := by
   rfl
 
 @[simp, grind =]
 theorem mem_protectionRegionUnion_iff {G_gnd G_air : Set (EuclideanSpace ℝ (Fin 3))}
     {q : EuclideanSpace ℝ (Fin 3)} :
-    q ∈ protectionRegionUnion G_gnd G_air ↔ q ∈ G_gnd ∨ q ∈ G_air :=
-  Iff.rfl
+    q ∈ protectionRegionUnion G_gnd G_air ↔ q ∈ G_gnd ∨ q ∈ G_air := by
+  rfl
 
 /-- The combined protection region `protectionRegionUnion G_gnd G_air` is compact whenever both
 sub-regions `G_gnd` and `G_air` are compact. -/
@@ -126,7 +130,7 @@ noncomputable def apertureSpan {M : ℕ} [NeZero M] (p : Fin M → EuclideanSpac
 
 theorem apertureSpan_def {M : ℕ} [NeZero M] (p : Fin M → EuclideanSpace ℝ (Fin 3)) :
     apertureSpan p =
-      Finset.univ.sup' Finset.univ_nonempty fun mn : Fin M × Fin M ↦ ‖p mn.1 - p mn.2‖ :=
+      Finset.univ.sup' Finset.univ_nonempty fun mn : Fin M × Fin M ↦ ‖p mn.1 - p mn.2‖ := by
   rfl
 
 /-- Every pairwise inter-element distance $\|p_m - p_n\|$ is bounded above by `apertureSpan p`. -/
@@ -145,7 +149,7 @@ noncomputable def altitudeRatio (h_t h_s : ℝ) : ℝ :=
   h_t / h_s
 
 theorem altitudeRatio_def (h_t h_s : ℝ) :
-    altitudeRatio h_t h_s = h_t / h_s :=
+    altitudeRatio h_t h_s = h_t / h_s := by
   rfl
 
 /-- The main-lobe radius $r_{\mathrm{ML}} = \lambda h_t / D$ at target altitude $h_t$ for carrier
@@ -154,7 +158,21 @@ noncomputable def mainLobeRadius (lam h_t D : ℝ) : ℝ :=
   lam * h_t / D
 
 theorem mainLobeRadius_def (lam h_t D : ℝ) :
-    mainLobeRadius lam h_t D = lam * h_t / D :=
+    mainLobeRadius lam h_t D = lam * h_t / D := by
+  rfl
+
+/-- Alternative vertical-standoff main-lobe radius convention
+$r_{\mathrm{ML}}^{\mathrm{st}} = \lambda (h_s - h_t) / D$ measured using the array-to-target
+vertical separation $h_s - h_t$. -/
+noncomputable def mainLobeRadiusStandoff (lam h_s h_t D : ℝ) : ℝ :=
+  lam * (h_s - h_t) / D
+
+theorem mainLobeRadiusStandoff_def (lam h_s h_t D : ℝ) :
+    mainLobeRadiusStandoff lam h_s h_t D = lam * (h_s - h_t) / D := by
+  rfl
+
+theorem mainLobeRadiusStandoff_eq_mainLobeRadius (lam h_s h_t D : ℝ) :
+    mainLobeRadiusStandoff lam h_s h_t D = mainLobeRadius lam (h_s - h_t) D := by
   rfl
 
 /-- The carrier wavenumber $k = 2\pi / \lambda$ associated with wavelength $\lambda$. -/
@@ -162,7 +180,7 @@ noncomputable def wavenumber (lam : ℝ) : ℝ :=
   2 * Real.pi / lam
 
 theorem wavenumber_def (lam : ℝ) :
-    wavenumber lam = 2 * Real.pi / lam :=
+    wavenumber lam = 2 * Real.pi / lam := by
   rfl
 
 /-- The carrier wavenumber $k = 2\pi / \lambda$ is strictly positive whenever $\lambda > 0$. -/
@@ -179,13 +197,13 @@ noncomputable def elemRange {M : ℕ} (p : Fin M → EuclideanSpace ℝ (Fin 3))
 
 theorem elemRange_def {M : ℕ} (p : Fin M → EuclideanSpace ℝ (Fin 3))
     (q : EuclideanSpace ℝ (Fin 3)) :
-    elemRange p q = fun m ↦ ‖q - p m‖ :=
+    elemRange p q = fun m ↦ ‖q - p m‖ := by
   rfl
 
 @[simp, grind =]
 theorem elemRange_apply {M : ℕ} (p : Fin M → EuclideanSpace ℝ (Fin 3))
     (q : EuclideanSpace ℝ (Fin 3)) (m : Fin M) :
-    elemRange p q m = ‖q - p m‖ :=
+    elemRange p q m = ‖q - p m‖ := by
   rfl
 
 /-- The element-to-field-point range `elemRange p q m` is always non-negative. -/
@@ -213,14 +231,14 @@ theorem nearFieldSteeringVec_def {M : ℕ} (p : Fin M → EuclideanSpace ℝ (Fi
     (q : EuclideanSpace ℝ (Fin 3)) :
     nearFieldSteeringVec p k q =
       fun m ↦ Complex.exp (Complex.I * (k : ℂ) * (elemRange p q m : ℂ)) /
-        (elemRange p q m : ℂ) :=
+        (elemRange p q m : ℂ) := by
   rfl
 
 @[simp, grind =]
 theorem nearFieldSteeringVec_apply {M : ℕ} (p : Fin M → EuclideanSpace ℝ (Fin 3)) (k : ℝ)
     (q : EuclideanSpace ℝ (Fin 3)) (m : Fin M) :
     nearFieldSteeringVec p k q m =
-      Complex.exp (Complex.I * (k : ℂ) * (elemRange p q m : ℂ)) / (elemRange p q m : ℂ) :=
+      Complex.exp (Complex.I * (k : ℂ) * (elemRange p q m : ℂ)) / (elemRange p q m : ℂ) := by
   rfl
 
 private theorem norm_exp_I_mul_ofReal (θ : ℝ) :
@@ -280,12 +298,12 @@ def nearField {M : ℕ} {Q : Type*} (a : Q → Fin M → ℂ) (w : Fin M → ℂ
   star (a q) ⬝ᵥ w
 
 theorem nearField_def {M : ℕ} {Q : Type*} (a : Q → Fin M → ℂ) (w : Fin M → ℂ) :
-    nearField a w = fun q ↦ star (a q) ⬝ᵥ w :=
+    nearField a w = fun q ↦ star (a q) ⬝ᵥ w := by
   rfl
 
 @[simp, grind =]
 theorem nearField_apply {M : ℕ} {Q : Type*} (a : Q → Fin M → ℂ) (w : Fin M → ℂ) (q : Q) :
-    nearField a w q = star (a q) ⬝ᵥ w :=
+    nearField a w q = star (a q) ⬝ᵥ w := by
   rfl
 
 /-- Under the spherical-wave steering vector `nearFieldSteeringVec p k`, the scalar near-field
@@ -308,7 +326,7 @@ noncomputable def vecNormSq {M : ℕ} (w : Fin M → ℂ) : ℝ :=
   ∑ m : Fin M, ‖w m‖ ^ 2
 
 theorem vecNormSq_def {M : ℕ} (w : Fin M → ℂ) :
-    vecNormSq w = ∑ m : Fin M, ‖w m‖ ^ 2 :=
+    vecNormSq w = ∑ m : Fin M, ‖w m‖ ^ 2 := by
   rfl
 
 /-- The squared $\ell_2$ norm `vecNormSq w` is non-negative. -/
@@ -344,7 +362,7 @@ noncomputable def localMatchedWeight {N : ℕ} (a_loc : Fin N → ℂ) : Fin N �
   ((Real.sqrt (vecNormSq a_loc) : ℂ)⁻¹) • a_loc
 
 theorem localMatchedWeight_def {N : ℕ} (a_loc : Fin N → ℂ) :
-    localMatchedWeight a_loc = ((Real.sqrt (vecNormSq a_loc) : ℂ)⁻¹) • a_loc :=
+    localMatchedWeight a_loc = ((Real.sqrt (vecNormSq a_loc) : ℂ)⁻¹) • a_loc := by
   rfl
 
 /-- The target-matched local platform weight `localMatchedWeight a_loc` has unit squared $\ell_2$
@@ -370,7 +388,7 @@ noncomputable def platformArrayFactor {N : ℕ} {Q : Type*} (a_m : Q → Fin N �
 
 theorem platformArrayFactor_def {N : ℕ} {Q : Type*} (a_m : Q → Fin N → ℂ) (q_star q : Q) :
     platformArrayFactor a_m q_star q =
-      ‖star (a_m q_star) ⬝ᵥ a_m q‖ ^ 2 / vecNormSq (a_m q_star) :=
+      ‖star (a_m q_star) ⬝ᵥ a_m q‖ ^ 2 / vecNormSq (a_m q_star) := by
   rfl
 
 /-- The per-platform array factor `platformArrayFactor a_m q_star q` is non-negative. -/
@@ -396,13 +414,13 @@ noncomputable def hierarchicalSteeringVec {M : ℕ} {Q : Type*} (G_loc : Fin M �
 
 theorem hierarchicalSteeringVec_def {M : ℕ} {Q : Type*} (G_loc : Fin M → Q → ℝ)
     (a : Q → Fin M → ℂ) (q : Q) :
-    hierarchicalSteeringVec G_loc a q = fun m ↦ (Real.sqrt (G_loc m q) : ℂ) * a q m :=
+    hierarchicalSteeringVec G_loc a q = fun m ↦ (Real.sqrt (G_loc m q) : ℂ) * a q m := by
   rfl
 
 @[simp, grind =]
 theorem hierarchicalSteeringVec_apply {M : ℕ} {Q : Type*} (G_loc : Fin M → Q → ℝ)
     (a : Q → Fin M → ℂ) (q : Q) (m : Fin M) :
-    hierarchicalSteeringVec G_loc a q m = (Real.sqrt (G_loc m q) : ℂ) * a q m :=
+    hierarchicalSteeringVec G_loc a q m = (Real.sqrt (G_loc m q) : ℂ) * a q m := by
   rfl
 
 /-! ### 3. Constant-Modulus Hardware Manifold (Section II-A.1) -/
@@ -414,13 +432,13 @@ def constantModulusManifold {M : ℕ} (P : Fin M → ℝ) : Set (Fin M → ℂ) 
   {w | ∀ m, ‖w m‖ = Real.sqrt (P m)}
 
 theorem constantModulusManifold_def {M : ℕ} (P : Fin M → ℝ) :
-    constantModulusManifold P = {w | ∀ m, ‖w m‖ = Real.sqrt (P m)} :=
+    constantModulusManifold P = {w | ∀ m, ‖w m‖ = Real.sqrt (P m)} := by
   rfl
 
 @[simp, grind =]
 theorem mem_constantModulusManifold_iff {M : ℕ} {P : Fin M → ℝ} {w : Fin M → ℂ} :
-    w ∈ constantModulusManifold P ↔ ∀ m, ‖w m‖ = Real.sqrt (P m) :=
-  Iff.rfl
+    w ∈ constantModulusManifold P ↔ ∀ m, ‖w m‖ = Real.sqrt (P m) := by
+  rfl
 
 /-- The uniform-power constant-modulus manifold $\mathcal{M} = \{w \in \mathbb{C}^M \mid \forall m,
 \, |w_m| = \sqrt{P_{\mathrm{tot}} / M}\}$ with equal per-element power $P_m = P_{\mathrm{tot}} / M$.
@@ -430,13 +448,13 @@ noncomputable def uniformConstantModulusManifold (M : ℕ) (P_tot : ℝ) : Set (
 
 theorem uniformConstantModulusManifold_def (M : ℕ) (P_tot : ℝ) :
     uniformConstantModulusManifold M P_tot =
-      constantModulusManifold (fun _ : Fin M ↦ P_tot / (M : ℝ)) :=
+      constantModulusManifold (fun _ : Fin M ↦ P_tot / (M : ℝ)) := by
   rfl
 
 @[simp, grind =]
 theorem mem_uniformConstantModulusManifold_iff {M : ℕ} {P_tot : ℝ} {w : Fin M → ℂ} :
-    w ∈ uniformConstantModulusManifold M P_tot ↔ ∀ m, ‖w m‖ = Real.sqrt (P_tot / (M : ℝ)) :=
-  Iff.rfl
+    w ∈ uniformConstantModulusManifold M P_tot ↔ ∀ m, ‖w m‖ = Real.sqrt (P_tot / (M : ℝ)) := by
+  rfl
 
 /-- Every weight vector $w$ on the constant-modulus manifold `constantModulusManifold P` with
 non-negative per-element power budgets $P_m \ge 0$ has total transmit power
@@ -493,14 +511,14 @@ noncomputable def constantModulusHomeomorphPiCircle {M : ℕ} {P : Fin M → ℝ
 @[simp]
 theorem constantModulusHomeomorphPiCircle_apply_coe {M : ℕ} {P : Fin M → ℝ}
     (hP : ∀ m, 0 < P m) (w : constantModulusManifold P) (m : Fin M) :
-    ((constantModulusHomeomorphPiCircle hP w m) : ℂ) = w.1 m / (Real.sqrt (P m) : ℂ) :=
+    ((constantModulusHomeomorphPiCircle hP w m) : ℂ) = w.1 m / (Real.sqrt (P m) : ℂ) := by
   rfl
 
 @[simp]
 theorem constantModulusHomeomorphPiCircle_symm_apply_coe {M : ℕ} {P : Fin M → ℝ}
     (hP : ∀ m, 0 < P m) (u : Fin M → Circle) (m : Fin M) :
     ((constantModulusHomeomorphPiCircle hP).symm u).1 m =
-      (Real.sqrt (P m) : ℂ) * (u m : ℂ) :=
+      (Real.sqrt (P m) : ℂ) * (u m : ℂ) := by
   rfl
 
 end Papers.arxiv_2607_10764

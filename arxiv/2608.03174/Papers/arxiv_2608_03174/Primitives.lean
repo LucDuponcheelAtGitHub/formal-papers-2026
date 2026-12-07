@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Miryam Mi-Ying Huang, Chung-Wei Lee, Max
    Raffel, Er-Cheng Tang, "Attribute-based Undetectable Watermarking for Generative AI Models",
-   arXiv:2608.03174, https://arxiv.org/abs/2608.03174. Original paper copyright (c) 2026 the
+   arXiv:2608.03174v1, https://arxiv.org/abs/2608.03174. Original paper copyright (c) 2026 the
    author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided
    without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
    Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
@@ -44,7 +44,7 @@ import Mathlib.Basic.ENNReal.Real
 # Cryptographic Primitives and Model Abstractions for Attribute-Based Watermarking
 
 Formalizes the preliminary definitions from Section 2 (`main.tex:408–491`) and Appendix A
-(`main.tex:709–771`) of Huang–Lee–Raffel–Tang (`arXiv:2608.03174`) directly over the uniform
+(`main.tex:709–771`) of Huang–Lee–Raffel–Tang (`arXiv:2608.03174v1`) directly over the uniform
 computational cryptography infrastructure of `Cslib` and `CslibFrontier`:
 
 * Generative AI models (`GenerativeModel`, Definition 1, `main.tex:412–415`) and robust
@@ -52,12 +52,12 @@ computational cryptography infrastructure of `Cslib` and `CslibFrontier`:
   `main.tex:424–433`).
 * Output classifiers (`OutputClassifier`, Definition 3, `main.tex:438–444`), $\eta$-consistency,
   and both single-prompt and adaptive-prompt $(\delta, \varepsilon)$-adversarial robustness.
-* Secret-key pseudorandom error-correcting codes (`SecretKeyPRC`, Definitions 4 and 12,
+* Secret-key pseudorandom error-correcting codes (`SecretKeyPRC`, Definitions 4 and 13,
   `main.tex:452–461, 712–739`) with adaptive robustness, soundness, and pseudorandomness.
 * Pseudorandom generators (`PRG`, Definition 5, `main.tex:464–474`), reusing
   `Cslib.Crypto.PseudorandomGenerator` directly, together with strictly monotone parameter
   inversion helpers.
-* Constrained pseudorandom functions (`ConstrainedPRF`, Definitions 6 and 13,
+* Constrained pseudorandom functions (`ConstrainedPRF`, Definitions 6 and 14,
   `main.tex:479–491, 744–771`) with correctness, literal pre-challenge-only security
   (`IsPreChallengeSecure`), and standard Boneh–Waters (2013) adaptive security
   (`IsAdaptiveSecure`).
@@ -184,7 +184,8 @@ variable {Sym : Type} [DecidableEq Sym] {encSym : Sym ↪ List Bool}
 theorem eval_sample (M : GenerativeModel encSym) (κ : ℕ) (prompt : List Bool) :
     ProbComp.eval (M.sample κ prompt) =
       (BitString.uniformList (M.outLen κ)).bind fun r => ProbComp.eval (M.run κ prompt r) := by
-  simp [sample, pmf_norm, BitString.eval_sampleList]
+  change ProbComp.eval (BitString.sampleList (M.outLen κ) >>= M.run κ prompt) = _
+  simp [pmf_norm, BitString.eval_sampleList]
 
 /-- Unseeded sampling `M.sample` is uniform strict PPT. -/
 theorem isPPTOn_sample (M : GenerativeModel encSym) :
@@ -241,7 +242,13 @@ theorem coe_randRecoveryFailProb_ennreal {Sym : Type} [DecidableEq Sym]
         (E out).map fun out' =>
           decide (relHammingDist out' out < ENNReal.ofReal (δ : ℝ) ∧
             ¬ (relHammingDist (R.recover κ out') r < ENNReal.ofReal ((2 * δ : ℚ) : ℝ)))) true := by
-  rw [randRecoveryFailProb, Game.coe_succProbability_ennreal]
+  rw [show randRecoveryFailProb M R δ κ prompt E = Game.succProbability (
+    (BitString.uniformList (M.outLen κ)).bind fun r =>
+    (ProbComp.eval (M.run κ prompt r)).bind fun out =>
+    (E out).map fun out' =>
+      decide (relHammingDist out' out < ENNReal.ofReal (δ : ℝ) ∧
+        ¬ (relHammingDist (R.recover κ out') r < ENNReal.ofReal ((2 * δ : ℚ) : ℝ))))
+    from rfl, Game.coe_succProbability_ennreal]
 
 /-- A generative AI model admits robust randomness recovery with error rate `δ`
 (Definition 2, `main.tex:424–433`): for all prompts and error channels, the failure probability is
@@ -582,10 +589,10 @@ theorem IsAdaptiveAdversariallyRobust.toAdversariallyRobust {C : OutputClassifie
 
 end OutputClassifier
 
-/-! ### Definition 4 & Definition 12: Secret-Key Pseudorandom Codes (PRC) -/
+/-! ### Definition 4 & Definition 13: Secret-Key Pseudorandom Codes (PRC) -/
 
 /-- A secret-key pseudorandom error-correcting code over the binary alphabet `{0, 1}`
-(Definitions 4 and 12, `main.tex:452–461, 712–739`). `gen κ r` is deterministic given explicit
+(Definitions 4 and 13, `main.tex:452–461, 712–739`). `gen κ r` is deterministic given explicit
 `randLen κ`-bit randomness `r`, `encode` is PPT, and `decode` is deterministic polynomial-time
 (as used in `lemma:consistency`, `main.tex:787`). -/
 structure SecretKeyPRC where
@@ -641,7 +648,10 @@ theorem eval_robustHandler (P : SecretKeyPRC) (κ : ℕ) (sk : List Bool)
     (req : Unit × List Bool) (τ : List (List Bool)) :
     ProbComp.eval ((P.robustHandler κ sk req).run τ) =
       (ProbComp.eval (P.encode κ sk)).map fun c => (c, c :: τ) := by
-  simp [robustHandler, StateT.run, pmf_norm, PMF.map, Function.comp_def]
+  change ProbComp.eval ((do
+    let c ← P.encode κ sk
+    return (c, c :: τ) : ProbComp (List Bool × List (List Bool)))) = _
+  simp [pmf_norm, PMF.map, Function.comp_def]
 
 /-- PRC `δ`-adaptive robustness security game `G^{sk-robust}_{PRC, δ, A}(κ)`
 (`main.tex:722–728`). -/
@@ -662,7 +672,14 @@ theorem eval_robustGame (P : SecretKeyPRC) (δ : ℚ)
             (P.robustHandler κ sk)) (adv κ [])).run [])).map fun p =>
           decide (relHammingDistSet p.1 p.2 < ENNReal.ofReal (δ : ℝ) ∧
             P.decode κ sk p.1 = false) := by
-  simp [robustGame, pmf_norm, PMF.map, Function.comp_def]
+  change ProbComp.eval (do
+    let sk ← P.genKey κ
+    let (cStar, τ) ← (OracleComp.interpret
+      (OracleComp.sumHandler (fun j => StateT.lift (ProbComp.unifFin j))
+        (P.robustHandler κ sk)) (adv κ [])).run []
+    return decide (relHammingDistSet cStar τ < ENNReal.ofReal (δ : ℝ) ∧
+      P.decode κ sk cStar = false)) = _
+  simp [pmf_norm, PMF.map, Function.comp_def]
 
 /-- `δ`-adaptive robustness of `P` (`PRCdef`, `main.tex:722–728`). -/
 @[expose] def IsAdaptiveRobust (P : SecretKeyPRC) (δ : ℚ) : Prop :=
@@ -677,7 +694,9 @@ theorem eval_robustGame (P : SecretKeyPRC) (δ : ℚ)
 theorem coe_soundFailProb_ennreal (P : SecretKeyPRC) (κ : ℕ) (c : List Bool) :
     (P.soundFailProb κ c : ℝ≥0∞) =
       ((ProbComp.eval (P.genKey κ)).map fun sk => P.decode κ sk c) true := by
-  rw [soundFailProb, Game.coe_succProbability_ennreal]
+  rw [show P.soundFailProb κ c =
+      Game.succProbability ((ProbComp.eval (P.genKey κ)).map fun sk => P.decode κ sk c)
+    from rfl, Game.coe_succProbability_ennreal]
 
 /-- Soundness of `P` (`PRCdef`, `main.tex:729–732`): uniformly over all words `c`, a fresh secret
 key decodes `c` to `true` with negligible probability. -/
@@ -720,7 +739,10 @@ theorem eval_realGame (P : SecretKeyPRC) (adv : OracleDistinguisher) (κ : ℕ) 
     ProbComp.eval (P.realGame adv κ) =
       (ProbComp.eval (P.genKey κ)).bind fun sk =>
         ProbComp.eval ((adv κ []).run fun _ => P.encode κ sk) := by
-  simp [realGame, pmf_norm]
+  change ProbComp.eval (do
+    let sk ← P.genKey κ
+    (adv κ []).run fun _ => P.encode κ sk) = _
+  simp [pmf_norm]
 
 /-- Ideal game for PRC pseudorandomness (`PRCdef`, `main.tex:733–737`): answers every query with
 a fresh uniform `codeLen κ`-bit string. -/
@@ -747,7 +769,7 @@ end SecretKeyPRC
 `Cslib.Crypto.PseudorandomGenerator` directly. -/
 abbrev PRG := Cslib.Crypto.PseudorandomGenerator
 
-/-! ### Definition 6 & Definition 13: Constrained Pseudorandom Functions (CPRF) -/
+/-! ### Definition 6 & Definition 14: Constrained Pseudorandom Functions (CPRF) -/
 
 /-- Oracle operations for CPRF security experiments (`CPRFdef`, `main.tex:759–768`). -/
 inductive CPRFOp
@@ -775,7 +797,7 @@ instance instFiniteCPRFOp : Finite CPRFOp := inferInstance
 /-- Initial empty CPRF challenger state. -/
 @[expose, simps] def CPRFState.init : CPRFState := ⟨[], none, none⟩
 
-/-- A Constrained Pseudorandom Function (Definitions 6 and 13, `main.tex:479–491, 744–771`) with
+/-- A Constrained Pseudorandom Function (Definitions 6 and 14, `main.tex:479–491, 744–771`) with
 input length `inLen`, output length `outLen`, and polynomial-time constraint circuit class
 `(validPolicy, evalPolicy)`. -/
 structure ConstrainedPRF where
@@ -881,7 +903,8 @@ theorem adaptiveHandler_eval (F : ConstrainedPRF) (κ : ℕ) (msk : List Bool) (
       if x.length = F.inLen κ ∧ st.challenged ≠ some x then
         pure (F.eval κ msk x, { st with queried := x :: st.queried })
       else
-        pure ([], st) := rfl
+        pure ([], st) := by
+  exact (rfl : F.adaptiveHandler κ msk b (.eval, x) st = _)
 
 theorem adaptiveHandler_constrain (F : ConstrainedPRF) (κ : ℕ) (msk : List Bool) (b : Bool)
     (C : List Bool) (st : CPRFState) :
@@ -979,7 +1002,8 @@ theorem preChallengeHandler_eval (F : ConstrainedPRF) (κ : ℕ) (msk : List Boo
       if st.constrained.isNone && st.challenged.isNone && (x.length == F.inLen κ) then
         pure (F.eval κ msk x, { st with queried := x :: st.queried })
       else
-        pure ([], st) := rfl
+        pure ([], st) := by
+  exact (rfl : F.preChallengeHandler κ msk b (.eval, x) st = _)
 
 theorem preChallengeHandler_constrain (F : ConstrainedPRF) (κ : ℕ) (msk : List Bool) (b : Bool)
     (C : List Bool) (st : CPRFState) :
@@ -988,7 +1012,8 @@ theorem preChallengeHandler_constrain (F : ConstrainedPRF) (κ : ℕ) (msk : Lis
         let csk ← F.constrain κ msk C
         return (csk, { st with constrained := some C })
       else
-        pure ([], st) := rfl
+        pure ([], st) := by
+  exact (rfl : F.preChallengeHandler κ msk b (.constrain, C) st = _)
 
 theorem preChallengeHandler_challenge (F : ConstrainedPRF) (κ : ℕ) (msk : List Bool) (b : Bool)
     (xStar : List Bool) (st : CPRFState) :

@@ -34,7 +34,7 @@ Sarıyerli, *"Star Coloring of Hypergraphs"* (`arXiv:2607.06082v1`).
 
 ## Source correspondence
 
-- `\label{sec:introduction}` (`submission_arxiv2026.tex`, Sec. 1):
+- Section 1 (`submission_arxiv2026.tex:85-116`):
   `IsBicolored`, `IsAtMostBicolored`, `IsFamilyColoring`, `IsKFamilyColorable`,
   `familyChromaticNumber`, `completeUniform`, `maxFamilyChromaticNumber`, `IsBalancedTriangle`,
   `balancedTriangle`.

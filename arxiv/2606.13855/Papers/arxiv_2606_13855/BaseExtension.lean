@@ -2,8 +2,8 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Ekaterina Piotrovskaya, "From Phase
-   Semantics to Base-extension Semantics (and back)", arXiv:2606.13855 (v1),
-   https://arxiv.org/abs/2606.13855v1. Original paper copyright (c) 2026 the author(s), licensed
+   Semantics to Base-extension Semantics (and back)", arXiv:2606.13855 (v2),
+   https://arxiv.org/abs/2606.13855v2. Original paper copyright (c) 2026 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
    statements and proofs translated and formalized in Lean 4; no endorsement by the original
@@ -17,7 +17,7 @@ public import Papers.arxiv_2606_13855.PhaseSemantics
 # Base-Extension Semantics for Classical Linear Logic
 
 This module formalizes Section 2.3 and the structural lemmas of Appendix A of Ekaterina
-Piotrovskaya, *From Phase Semantics to Base-extension Semantics (and back)* (`arXiv:2606.13855v1`):
+Piotrovskaya, *From Phase Semantics to Base-extension Semantics (and back)* (`arXiv:2606.13855v2`):
 
 - Two-zone atomic sequents `L; K ⊢ p` (`Sequent Atom`) and atomic inference rules (`Rule Atom`),
   with standard rules `Ax`, `Subs`, `Wk`, and `Ctr`.
@@ -95,7 +95,7 @@ Piotrovskaya, *From Phase Semantics to Base-extension Semantics (and back)* (`ar
 
 ## Formalization Notes
 
-1. **Structural-atom preservation in extensions**: In `arXiv:2606.13855v1`, Definition 2.11
+1. **Structural-atom preservation in extensions**: In `arXiv:2606.13855v2`, Definition 2.11
    (Extensions, lines 347–349) defines `C ⊇ B` without requiring that `C` preserve the set of
    structural atoms of `B`. Combined with the exponential support clauses `(!)` and `(?)` of
    Definition 2.14 (lines 423–425), which quantify over multisets `S` structural in `B`,

@@ -12,6 +12,7 @@ module
 
 public import Papers.arxiv_2609_20409.BiasConstants
 public import Papers.arxiv_2609_20409.BiasRecursion
+public import Papers.arxiv_2609_20409.MSEDecayExamples
 
 import Mathlib.Analysis.SpecialFunctions.ExpDeriv
 import TauCeti.Analysis.Matrix.L2OpNorm
@@ -21,7 +22,7 @@ import TauCeti.Analysis.Matrix.L2OpNorm
 
 This module formalizes the intermediate matrix-power contraction bounds, weighted Taylor remainder
 sums, transient MSE exponential bounds, and one-step Sylvester-transformed bias inequalities used
-in the proof of Theorem 3 from Appendix C of Djamel Rassem Lamouri, Dorian
+in the proof of Theorem 3 from Appendix D of Djamel Rassem Lamouri, Dorian
 Baudry, and Nicolas Gast, *"The Bias of Nonlinear Two-Time-scale Stochastic Approximation under
 Constant Step-Sizes"* (`arXiv:2609.20409v1`), under standard Lean axioms.
 

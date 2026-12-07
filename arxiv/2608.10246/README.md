@@ -1,29 +1,20 @@
 # Towards Co-Designed Event-Triggered Extremum Seeking (`arXiv:2608.10246`)
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of Roberto Luo, Pedro Henrique Silva Coutinho, Victor Hugo Pereira Rodrigues, Tiago Roux Oliveira, and Miroslav Krstic, *"Towards Co-Designed Event-Triggered Extremum Seeking"* (`arXiv:2608.10246`, compiled LaTeX source `L_CSS2026.tex`).
 
-> **Formalization Notice:** All sound definitions, Section II harmonic and averaging identities, Section III-A Lemma 1 and Remark 1, Section III-B average-system exponential stability and average-system Zeno-freeness, and Sections III-C and IV SDP optimization and 2D benchmark certificates are proved unconditionally under standard Lean axioms. However, the two headline actual-system claims of Section III-B — **Theorem 1** (`L_CSS2026.tex:522–604`) and **Proposition 1** (`L_CSS2026.tex:606–696`), together with their intermediate averaging-proximity claims (`L_CSS2026.tex:554, 681`) — are **irreparably false** under the paper's own standing hypotheses and are formally disproved in Lean under standard Lean axioms. See [`## Refuted Key Results`](#refuted-key-results) and [`## Detailed Analysis and Notation Notes`](#detailed-analysis-and-notation-notes) below.
+> **Formalization Notice:** All sound definitions, Section II harmonic and averaging identities, Section III-A Lemma 1 and Remark 1, Section III-B average-system exponential stability and average-system Zeno-freeness, and Sections III-C and IV SDP optimization and 2D benchmark certificates are proved unconditionally under standard Lean axioms. However, the two headline actual-system claims of Section III-B — **Theorem 1** (`L_CSS2026.tex:522–604`) and **Proposition 1** (`L_CSS2026.tex:606–696`), together with their intermediate averaging-proximity claims (`L_CSS2026.tex:554, 681`) — are **irreparably false** under the paper's own standing hypotheses and are formally disproved in Lean under standard Lean axioms. See [`## Detailed Analysis and Notation Notes`](#detailed-analysis-and-notation-notes) and [`## Formalization Notes`](#formalization-notes) below.
 
 ## Source & Attribution
 
 - **Title**: *Towards Co-Designed Event-Triggered Extremum Seeking*
 - **Author(s)**: Roberto Luo, Pedro Henrique Silva Coutinho, Victor Hugo Pereira Rodrigues, Tiago Roux Oliveira, Miroslav Krstic
 - **Copyright**: Copyright © 2026 Roberto Luo, Pedro Henrique Silva Coutinho, Victor Hugo Pereira Rodrigues, Tiago Roux Oliveira, Miroslav Krstic (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2608.10246v2 (`arXiv:2608.10246v2`); arXiv math.OC (2026)
+- **Source**: https://arxiv.org/abs/2608.10246v1 (`arXiv:2608.10246v1`); arXiv math.OC (2026)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` are an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
-
-## Refuted Key Results
-
-Under all standing hypotheses of `L_CSS2026.tex` (jointly inhabited on the exact Section IV 2D benchmark by `Papers.arxiv_2608_10246.benchmark_standing_hypotheses_and_average_trajectory_nonvacuity`), the following compiled claims are refuted under standard Lean axioms (see `## Detailed Analysis and Notation Notes` below for full mathematical details):
-
-- **Theorem 1 (`L_CSS2026.tex:522–604`, `arXiv:2608.10246`) — non-existence of actual closed-loop ETM trajectories under Lemma 1**: `Papers.arxiv_2608_10246.coDesign_Qe_sub_QG_posDef` and `Papers.arxiv_2608_10246.triggerFunction_self_neg_of_coDesignSchur` prove that every feasible solution of the Lemma 1 co-design LMI satisfies $Q_G \prec Q_e$ and $\Gamma(g, -g) < 0$ for all $g \ne 0$; consequently, `Papers.arxiv_2608_10246.no_actualClosedLoopTrajectory_of_coDesignLMIFeasible` and `Papers.arxiv_2608_10246.no_exactGradientActualTrajectory_of_coDesignLMIFeasible` prove that since $\hat{G}(0) = 0$ and $Q_G \prec Q_e$, no actual event-triggered closed-loop trajectory with $0 = t_0 < t_1$ exists under either the linearized (`Eq. (14)`) or exact (`Eq. (11)`) gradient estimate.
-- **Theorem 1 intermediate gradient averaging proximity (`L_CSS2026.tex:554`, `arXiv:2608.10246`)**: `Papers.arxiv_2608_10246.not_gradientEstimate_averaging_proximity` refutes $\|\hat{G}(t) - \hat{G}_{\mathrm{av}}(t)\| \le \mathcal{O}(1/\omega)$ at $t = 0$ for both the linearized and exact gradient estimates.
-- **Proposition 1 (`Eq. (56)`, `L_CSS2026.tex:606–696`, `arXiv:2608.10246`) — actual minimum inter-event time $\tau^*$**: `Papers.arxiv_2608_10246.actual_interEventTime_le_commonPerturbationPeriod` and `Papers.arxiv_2608_10246.exactGradient_interEventTime_le_commonPerturbationPeriod` prove that even on shifted intervals $[t_k, t_{k+1})$ starting from $\hat{G}(t_k) \ne 0$, periodic zeros of $\hat{G}$ at multiples of $T = \mathcal{O}(1/\omega)$ force $t_{k+1} - t_k \le T$, and `Papers.arxiv_2608_10246.refute_propzeno_actual_miet` refutes $t_{k+1} - t_k > \tau^*$ for sufficiently large $\omega$ (for both the $\beta$-corrected and literal printed $\beta^2$ formulas of `Eq. (56)`).
-- **Proposition 1 intermediate triggering-quotient averaging proximity (`L_CSS2026.tex:681`, `arXiv:2608.10246`)**: `Papers.arxiv_2608_10246.refute_triggerQuotient_averaging_proximity` refutes $|\phi(s) - \phi_{\mathrm{av}}(s)| \le c_\phi / \omega$.
-
-Downstream results not formalized (depend on refuted `Theorem 1` and `Proposition 1`): actual-system input-output convergence inequalities `Eqs. (42)–(43)` (`L_CSS2026.tex:527–530`) and actual-system Zeno-freeness $t_{k+1} - t_k > \tau^*$ (`Proposition 1`, `L_CSS2026.tex:607–619`).
 
 ## Detailed Analysis and Notation Notes
 
@@ -87,7 +78,7 @@ All refutation and discrepancy theorems cited below are proved unconditionally u
   - `Papers.arxiv_2608_10246.no_actualClosedLoopTrajectory_of_coDesignLMIFeasible` (`Papers/arxiv_2608_10246/StabilityAndZeno.lean`): refutes existence of any `IsActualClosedLoopTrajectory` (linearized model `Eq. (14)`) under all standing hypotheses of Lemma 1 and Theorem 1.
   - `Papers.arxiv_2608_10246.no_exactGradientActualTrajectory_of_coDesignLMIFeasible` (`Papers/arxiv_2608_10246/StabilityAndZeno.lean`): proves the identical refutation for the exact nonlinear gradient estimate `gradientEstimate` (`Eq. (11)`).
   - `Papers.arxiv_2608_10246.not_gradientEstimate_averaging_proximity` (`Papers/arxiv_2608_10246/StabilityAndZeno.lean`): refutes `L_CSS2026.tex:554` at $t = 0$ for both linearized and exact $\hat{G}$.
-  - **Sound upstream results retained**: Lemma 1 (`coDesign_average_exp_stability`) and the average-system parameter decay bound `Eqs. (44)–(45)` (`average_state_exp_stability`) hold unconditionally for `IsAverageClosedLoopTrajectory`. The actual-system input-output convergence inequalities `Eqs. (42)–(43)` of Theorem 1 strictly depend on the refuted actual closed-loop ETM trajectory and gradient averaging step and are therefore omitted.
+  - **Sound upstream results retained**: Lemma 1 (`coDesign_average_exp_stability`) and the average-system parameter decay bound `Eqs. (44)–(45)` (`average_state_exp_stability`) hold unconditionally for `IsAverageClosedLoopTrajectory`. The actual-system input-output convergence inequalities `Eqs. (42)–(43)` (`L_CSS2026.tex:527–530`) of Theorem 1 strictly depend on the refuted actual closed-loop ETM trajectory and gradient averaging step and are therefore omitted.
 
 ---
 
@@ -104,7 +95,7 @@ All refutation and discrepancy theorems cited below are proved unconditionally u
   - `Papers.arxiv_2608_10246.actual_interEventTime_le_commonPerturbationPeriod` and `Papers.arxiv_2608_10246.exactGradient_interEventTime_le_commonPerturbationPeriod` (`Papers/arxiv_2608_10246/ZenoAnalysis.lean`): prove $t_{k+1} - t_k \le T = \mathcal{O}(1/\omega)$ for linearized and exact gradient estimates.
   - `Papers.arxiv_2608_10246.refute_propzeno_actual_miet` (`Papers/arxiv_2608_10246/ZenoAnalysis.lean`): refutes Proposition 1 (`Eq. (56)`) for sufficiently large $\omega$ against both the corrected $\beta$-linear formula and the literal printed $\beta^2$ formula.
   - `Papers.arxiv_2608_10246.refute_triggerQuotient_averaging_proximity` (`Papers/arxiv_2608_10246/ZenoAnalysis.lean`): refutes `L_CSS2026.tex:681` ($|\phi - \phi_{\mathrm{av}}| \le c_\phi / \omega$).
-  - **Sound average-system result retained**: `Papers.arxiv_2608_10246.zeno_free_average_min_inter_event_time` proves unconditional Zeno-freeness $0 < \mathrm{minInterEventTime}(b, \beta, 0) \le t_{k+1}^{\mathrm{av}} - t_k^{\mathrm{av}}$ for the average closed-loop trajectory `IsAverageClosedLoopTrajectory`.
+  - **Sound average-system result retained**: `Papers.arxiv_2608_10246.zeno_free_average_min_inter_event_time` proves unconditional Zeno-freeness $0 < \mathrm{minInterEventTime}(b, \beta, 0) \le t_{k+1}^{\mathrm{av}} - t_k^{\mathrm{av}}$ for the average closed-loop trajectory `IsAverageClosedLoopTrajectory`. Actual-system Zeno-freeness $t_{k+1} - t_k > \tau^*$ (`Proposition 1`, `L_CSS2026.tex:607–619`) is not formalized.
 
 ---
 

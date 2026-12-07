@@ -1,5 +1,7 @@
 # On the Magic Positivity of the Ehrhart Polynomials of Dilated Base Polytopes of Minimal Matroids
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of Jiaxuan Chen, Chance Crigler, Shengtao Ding, Dana Paquin, and Julian Schennach, *On the magic positivity of the Ehrhart polynomials of dilated base polytope of minimal matroid*, `arXiv:2610.32050v1` (`arXiv:2610.32050`).
 
 ## Formalization Notes

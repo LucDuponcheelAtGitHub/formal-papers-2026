@@ -69,7 +69,7 @@ and Vesicular Stomatitis Virus (VSV) oncolytic virotherapy under standard Lean a
 
 ## Source correspondence
 
-* Section 4.1, `\label{subsec:well-posedness}` and `\label{thm:well-posedness}`:
+* Section 4.1, Theorem 1:
   - Part (a) (Existence and Uniqueness): `isOpen_regularDomain`, `contDiffOn_qssaVectorField`,
     `exists_maximal_qssaSolution_open`, `exists_maximal_qssaSolution`.
   - Part (b) (Positivity): `posVirusDomain`, `qssaVectorField_nonneg_of_coord_eq_zero`,
@@ -78,7 +78,7 @@ and Vesicular Stomatitis Virus (VSV) oncolytic virotherapy under standard Lean a
     `isCompact_boundedDomain`, `totalDimensionlessTumor_le_one_of_qssaSolution`,
     `boundedDomain_invariant`, `existsUnique_global_qssaSolution_boundedDomain`,
     `existsUnique_global_qssaSolution_nonnegOrthant`.
-* Appendix D.1, `\label{app:proofs-well-posedness}` of `arXiv:2601.10405v1`:
+* Appendix D.1 of `arXiv:2601.10405v1`:
   `qssaVectorField_nonneg_of_coord_eq_zero`, `mul_qssaVectorField_eq_zero_of_coord_eq_zero`,
   `totalDimensionlessTumor_le_max_of_qssaSolution`,
   `qssaVectorField_virus_le_of_totalTumor_le_one`, `virus_affine_exp_bounds_of_qssaSolution`,
@@ -93,7 +93,7 @@ and Vesicular Stomatitis Virus (VSV) oncolytic virotherapy under standard Lean a
   `limsup_virus_le_of_qssaSolution`).
 -/
 
-@[expose] public section
+public section
 
 open Filter Function Metric Real Set Topology
 open scoped ContDiff Topology
@@ -104,6 +104,7 @@ namespace Papers.arxiv_2601_10405
 
 /-- The non-negative orthant $\mathbb{R}^5_+ = \{Y \in \mathbb{R}^5 \mid \forall i,\, 0 \le Y_i\}$
 for the 5-dimensional dimensionless QSSA state vector $Y = (y_u, y_1, y_2, x_1, x_2)$. -/
+@[expose]
 def nonnegOrthant : Set (Fin 5 → ℝ) := {Y | ∀ i, 0 ≤ Y i}
 
 /-- Definitional unfolding of `nonnegOrthant`. -/
@@ -152,6 +153,7 @@ theorem coord_le_totalDimensionlessTumor {Y : Fin 5 → ℝ} (hY : Y ∈ nonnegO
 $\{Y \in \mathbb{R}^5 \mid 0 \le Y_0 \wedge 0 \le Y_1 \wedge 0 \le Y_2 \wedge 0 < Y_3 \wedge
 0 < Y_4\}$ consisting of non-negative tumor cell densities and strictly positive free VV and VSV
 concentrations. -/
+@[expose]
 def posVirusDomain : Set (Fin 5 → ℝ) :=
   {Y | 0 ≤ Y 0 ∧ 0 ≤ Y 1 ∧ 0 ≤ Y 2 ∧ 0 < Y 3 ∧ 0 < Y 4}
 
@@ -179,6 +181,7 @@ theorem posVirusDomain_subset_nonnegOrthant : posVirusDomain ⊆ nonnegOrthant :
 where the Michaelis-Menten denominators $\kappa_1 + y_u + y_1 + y_2$ and
 $\kappa_2 + y_u + y_1 + y_2$ and the B18R/$\mathrm{IFN}$-$\alpha$ synergy denominators
 $\theta_2 + y_1$ and $\theta_2 + y_1 + \theta_1 y_2$ are strictly positive. -/
+@[expose]
 def regularDomain (p : NondimParams) : Set (Fin 5 → ℝ) :=
   {Y | 0 < p.κ₁ + Y 0 + Y 1 + Y 2 ∧ 0 < p.κ₂ + Y 0 + Y 1 + Y 2 ∧
        0 < p.θ₂ + Y 1 ∧ 0 < p.θ₂ + Y 1 + p.θ₁ * Y 2}
@@ -319,6 +322,7 @@ theorem continuousOn_qssaVectorField (p : NondimParams) :
 /-- Generalized compact trapping region
 $\Omega(M, B_1, B_2) = \{Y \in \mathbb{R}^5_+ \mid y_u + y_1 + y_2 \le M,\, x_1 \le B_1,\,
 x_2 \le B_2\}$. -/
+@[expose]
 def generalBoundedDomain (M B₁ B₂ : ℝ) : Set (Fin 5 → ℝ) :=
   {Y ∈ nonnegOrthant | totalDimensionlessTumor Y ≤ M ∧ Y 3 ≤ B₁ ∧ Y 4 ≤ B₂}
 
@@ -381,6 +385,7 @@ theorem isBounded_generalBoundedDomain (M B₁ B₂ : ℝ) :
 /-- The biologically meaningful bounded invariant domain
 $\Omega(p) = \{Y \in \mathbb{R}^5_+ \mid y_u + y_1 + y_2 \le 1,\, x_1 \le b_1 / \delta_1,\,
 x_2 \le b_2 / \delta_2\}$ of the 5-dimensional dimensionless QSSA model. -/
+@[expose]
 noncomputable def boundedDomain (p : NondimParams) : Set (Fin 5 → ℝ) :=
   generalBoundedDomain 1 (p.b₁ / p.δ₁) (p.b₂ / p.δ₂)
 

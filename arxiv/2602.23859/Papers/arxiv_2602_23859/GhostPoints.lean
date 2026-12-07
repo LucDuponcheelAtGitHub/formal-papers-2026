@@ -13,6 +13,7 @@ module
 public import Papers.arxiv_2602_23859.Formulation
 public import Papers.arxiv_2602_23859.GrayScott
 public import Papers.arxiv_2602_23859.Helmholtz
+public import Papers.arxiv_2602_23859.HelmholtzFEM
 
 import Mathlib.MeasureTheory.Function.Floor
 import TauCeti.Probability.Moments.Variance
@@ -41,16 +42,16 @@ benchmarks from Liverani and Zuazua (`arXiv:2602.23859`, `2026-05-12`):
    potential-game, Fubini time-slice, and `H = 1000` ghost-point unbiasedness and variance
    identities (`integral_ghostIntEstimator_grayScottFD`,
    `variance_ghostIntEstimator_grayScottFD`).
-3. **Heterogeneous Helmholtz HYCO coupling**: the 1-mode Dirichlet Galerkin physical solver
-   `helmholtzGalerkinPhy` on `span {helmholtzRefU}` with coercivity bound
-   `Real.pi ^ 2 ≤ helmholtzGalerkinDenom Λ` (`pi_sq_le_helmholtzGalerkinDenom`) and exact recovery
-   `helmholtzGalerkinPhy paperHelmholtzParams = helmholtzRefU` via Green's identity
-   (`helmholtzGalerkinPhy_paperHelmholtzParams`), coupled HYCO loss functionals and potential game
-   with `ReluResNet.evalEuclidScalar` (`PaperHelmholtzResNet`), exact zero-loss Nash and global
-   optimality under domain consensus (`helmholtz_consensus_nash_and_minOn`), strict positivity at
-   `zeroPaperHelmholtzResNet` (`helmholtzTotalLoss_pos_zeroPaperHelmholtzResNet`), peer-to-peer
-   `β = 0` and `α = 0` regimes, and `H = 200` ghost-point unbiasedness, variance, and Chebyshev
-   concentration on `helmholtzDomain = [-π, π]²`.
+3. **Heterogeneous Helmholtz HYCO coupling**: building on the `m × m` bilinear `Q₁` FEM solver
+   `helmholtzQ1FEMPhy` and pure `ReluResNet` expressivity theorems in
+   `Papers.arxiv_2602_23859.HelmholtzFEM` (`helmholtz_general_consensus_nash_and_minOn`,
+   `exists_paperHelmholtzResNet_q2_sensor_fit`, `exists_reluResNet_eps_consensus_helmholtzQ1FEM`),
+   we also provide the 1-mode Dirichlet Galerkin specialization `helmholtzGalerkinPhy` on
+   `span {helmholtzRefU}`, exact zero-loss consensus theorems
+   (`helmholtz_consensus_nash_and_minOn`), strict positivity at `zeroPaperHelmholtzResNet`,
+   peer-to-peer `β = 0` and `α = 0` regimes, and `H = 200` ghost-point unbiasedness, variance, and
+   Chebyshev concentration for both `helmholtzGalerkinPhy` and the `m × m` `Q₁` FEM solver
+   `helmholtzQ1FEMPhy m` on `helmholtzDomain = [-π, π]²`.
 
 ## Main declarations
 
@@ -89,24 +90,27 @@ benchmarks from Liverani and Zuazua (`arXiv:2602.23859`, `2026-05-12`):
   `Papers.arxiv_2602_23859.helmholtzTotalLoss_pos_zeroPaperHelmholtzResNet`,
   `Papers.arxiv_2602_23859.integral_ghostIntEstimator_helmholtz`,
   `Papers.arxiv_2602_23859.variance_ghostIntEstimator_helmholtz`,
-  `Papers.arxiv_2602_23859.measureReal_abs_ghostIntEstimator_helmholtz_le`.
+  `Papers.arxiv_2602_23859.measureReal_abs_ghostIntEstimator_helmholtz_le`,
+  `Papers.arxiv_2602_23859.integral_ghostIntEstimator_helmholtzQ1`,
+  `Papers.arxiv_2602_23859.variance_ghostIntEstimator_helmholtzQ1`,
+  `Papers.arxiv_2602_23859.measureReal_abs_ghostIntEstimator_helmholtzQ1_le`.
 
 ## Source correspondence
 
 From `MAIN.tex` (`arXiv:2602.23859`):
 
-- Section 2.3 (`\label{sec:methodology}`, lines 225–236): `ghostIntEstimator`,
+- Section 2.3 (lines 225–236): `ghostIntEstimator`,
   `ghostIntEstimator_nonneg`, `ghostIntEstimator_eq_zero_of_isEmpty`,
   `integral_ghostIntEstimator_eq`, `variance_ghostIntEstimator_eq`,
   `measureReal_abs_ghostIntEstimator_sub_ge_le`, `ghostSampleMeasure`,
   `iid_ghostIntEstimator_unbiased_variance_chebyshev`, `exists_iid_ghostIntEstimator_witness`.
-- Section 4.1 (`\label{eq:gray_scott}`, lines 269–308): `grayScottGhostCount`, `GrayScottSynNet`,
+- Section 4.1, Eq. (4.1) (lines 269–308): `grayScottGhostCount`, `GrayScottSynNet`,
   `grayScottSynPred`, `continuous_grayScottSynPred`, `integrableOn_norm_sq_grayScottSynPred`,
   `grayScottPairField`, `grayScottFDField`, `grayScottFDField_gridPoint`, `grayScottTimeIntLoss`,
   `grayScottPlayerCost`, `isExactPotential_neg_grayScottPlayerCost`,
   `integral_ghostIntEstimator_grayScottFD`, `variance_ghostIntEstimator_grayScottFD`,
   `integral_ghostIntEstimator_grayScottPair`.
-- Section 4.2 (`\label{eq:helmholtz}`, lines 364–420): `helmholtzGhostCount`,
+- Section 4.2, Eq. (4.2) (lines 364–420): `helmholtzGhostCount`,
   `helmholtzGalerkinDenom`, `pi_sq_le_helmholtzGalerkinDenom`, `helmholtzGalerkinCoeff`,
   `helmholtzGalerkinPhy`, `helmholtzGalerkinCoeff_paperHelmholtzParams`,
   `helmholtzGalerkinPhy_paperHelmholtzParams`, `helmholtzPhyLossMSE`, `helmholtzSynLossMSE`,
@@ -115,10 +119,12 @@ From `MAIN.tex` (`arXiv:2602.23859`):
   `helmholtz_consensus_nash_and_minOn`, `helmholtzTotalLoss_pos_zeroPaperHelmholtzResNet`,
   `helmholtzPlayerOneLoss_zero_beta`, `helmholtzPlayerTwoLoss_zero_alpha`,
   `integral_ghostIntEstimator_helmholtz`, `variance_ghostIntEstimator_helmholtz`,
-  `measureReal_abs_ghostIntEstimator_helmholtz_le`.
+  `measureReal_abs_ghostIntEstimator_helmholtz_le`,
+  `integral_ghostIntEstimator_helmholtzQ1`, `variance_ghostIntEstimator_helmholtzQ1`,
+  `measureReal_abs_ghostIntEstimator_helmholtzQ1_le`.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2602_23859
 
@@ -144,12 +150,12 @@ noncomputable def ghostIntEstimator (μ : Measure X) (Ω : Set X)
 lemma ghostIntEstimator_def (μ : Measure X) (Ω : Set X)
     (uPhy : P → X → Y) (uSyn : S → X → Y) (H : ℕ) (Θ : S) (Λ : P) (pts : Fin H → X) :
     ghostIntEstimator μ Ω uPhy uSyn H Θ Λ pts =
-      (μ.real Ω / (H : ℝ)) * ∑ h : Fin H, ‖uSyn Θ (pts h) - uPhy Λ (pts h)‖ ^ 2 := rfl
+      (μ.real Ω / (H : ℝ)) * ∑ h : Fin H, ‖uSyn Θ (pts h) - uPhy Λ (pts h)‖ ^ 2 := by rfl
 
 @[simp, grind =] lemma ghostIntEstimator_apply (μ : Measure X) (Ω : Set X)
     (uPhy : P → X → Y) (uSyn : S → X → Y) (H : ℕ) (Θ : S) (Λ : P) (pts : Fin H → X) :
     ghostIntEstimator μ Ω uPhy uSyn H Θ Λ pts =
-      (μ.real Ω / (H : ℝ)) * ∑ h : Fin H, ‖uSyn Θ (pts h) - uPhy Λ (pts h)‖ ^ 2 := rfl
+      (μ.real Ω / (H : ℝ)) * ∑ h : Fin H, ‖uSyn Θ (pts h) - uPhy Λ (pts h)‖ ^ 2 := by rfl
 
 /-- `ghostIntEstimator` is nonnegative for every configuration of ghost points. -/
 theorem ghostIntEstimator_nonneg (μ : Measure X) (Ω : Set X)
@@ -219,43 +225,42 @@ theorem integral_ghostIntEstimator_eq {μ : Measure X} {Ω : Set X}
   simp_rw [hmean, Finset.sum_const, Finset.card_univ, Fintype.card_fin, nsmul_eq_mul]
   field_simp [hreal_ne, hH_ne]
 
-/-- **Exact `O(1 / H)` Variance of the Ghost-Point Estimator**: when the ghost points `X_rv` are
-pairwise independent under `ν` with common law `ProbabilityTheory.cond μ Ω` and the squared
-discrepancy belongs to `L²(ProbabilityTheory.cond μ Ω)`, the variance of `ghostIntEstimator`
-equals `(μ.real Ω ^ 2 / H) * Var(‖uSyn Θ - uPhy Λ‖²; μ[|Ω])`. -/
+/-- **Exact `O(1 / H)` Variance of the Ghost-Point Estimator**: for `H ≥ 1` (`[NeZero H]`) and
+`0 < μ Ω < ⊤`, when the ghost points `X_rv` are pairwise independent under `ν` with common law
+`ProbabilityTheory.cond μ Ω` and the squared discrepancy is in `L²(ProbabilityTheory.cond μ Ω)`,
+the variance of `ghostIntEstimator` equals
+`(μ.real Ω ^ 2 / H) * Var(‖uSyn Θ - uPhy Λ‖²; μ[|Ω])`. -/
 theorem variance_ghostIntEstimator_eq {μ : Measure X} {Ω : Set X}
-    {uPhy : P → X → Y} {uSyn : S → X → Y} {H : ℕ} {Θ : S} {Λ : P}
+    {uPhy : P → X → Y} {uSyn : S → X → Y} {H : ℕ} [NeZero H] {Θ : S} {Λ : P}
     {ν : Measure Ω_prob} {X_rv : Fin H → Ω_prob → X}
+    (_hΩ₀ : 0 < μ Ω) (_hΩ_top : μ Ω ≠ ⊤)
     (hlaw : ∀ h : Fin H, HasLaw (X_rv h) (ProbabilityTheory.cond μ Ω) ν)
     (hindep : Pairwise fun h₁ h₂ : Fin H ↦ IndepFun (X_rv h₁) (X_rv h₂) ν)
     (hLp : MemLp (fun x ↦ ‖uSyn Θ x - uPhy Λ x‖ ^ 2) 2 (ProbabilityTheory.cond μ Ω)) :
     variance (fun ω ↦ ghostIntEstimator μ Ω uPhy uSyn H Θ Λ (fun h ↦ X_rv h ω)) ν =
       (μ.real Ω ^ 2 / (H : ℝ)) *
         variance (fun x ↦ ‖uSyn Θ x - uPhy Λ x‖ ^ 2) (ProbabilityTheory.cond μ Ω) := by
-  rcases eq_or_ne H 0 with rfl | hH
-  · simp only [ghostIntEstimator_zero, Nat.cast_zero, div_zero, zero_mul]
-    exact variance_zero ν
-  · let g : X → ℝ := fun x ↦ ‖uSyn Θ x - uPhy Λ x‖ ^ 2
-    let a : Fin H → ℝ := fun _ ↦ μ.real Ω / (H : ℝ)
-    have hfun : (fun ω ↦ ghostIntEstimator μ Ω uPhy uSyn H Θ Λ (fun h ↦ X_rv h ω)) =
-        fun ω ↦ ∑ h : Fin H, a h * g (X_rv h ω) := by
-      ext ω; simp only [ghostIntEstimator_apply, a, g, Finset.mul_sum]
-    have hY_Lp : ∀ h : Fin H, MemLp (fun ω ↦ g (X_rv h ω)) 2 ν :=
-      fun h ↦ (hlaw h).memLp_fun_comp hLp
-    have hY_indep : Pairwise fun h₁ h₂ : Fin H ↦
-        IndepFun (fun ω ↦ g (X_rv h₁ ω)) (fun ω ↦ g (X_rv h₂ ω)) ν := fun h₁ h₂ hne ↦
-      show (g ∘ X_rv h₁) ⟂ᵢ[ν] (g ∘ X_rv h₂) from
-        (hindep hne).comp₀ (hlaw h₁).aemeasurable (hlaw h₂).aemeasurable
-          ((hlaw h₁).map_eq.symm ▸ hLp.aemeasurable) ((hlaw h₂).map_eq.symm ▸ hLp.aemeasurable)
-    have hvar_each : ∀ h : Fin H,
-        variance (fun ω ↦ g (X_rv h ω)) ν = variance g (ProbabilityTheory.cond μ Ω) := fun h ↦ by
-      have hm := variance_map (X := g) ((hlaw h).map_eq.symm ▸ hLp.aemeasurable)
-        (hlaw h).aemeasurable
-      rw [(hlaw h).map_eq] at hm; exact hm.symm
-    have hH_ne : (H : ℝ) ≠ 0 := Nat.cast_ne_zero.mpr hH
-    rw [hfun, TauCeti.Probability.variance_weighted_coordinate_sum a hY_Lp hY_indep]
-    simp_rw [hvar_each, a, Finset.sum_const, Finset.card_univ, Fintype.card_fin, nsmul_eq_mul]
-    field_simp [hH_ne]; rfl
+  let g : X → ℝ := fun x ↦ ‖uSyn Θ x - uPhy Λ x‖ ^ 2
+  let a : Fin H → ℝ := fun _ ↦ μ.real Ω / (H : ℝ)
+  have hfun : (fun ω ↦ ghostIntEstimator μ Ω uPhy uSyn H Θ Λ (fun h ↦ X_rv h ω)) =
+      fun ω ↦ ∑ h : Fin H, a h * g (X_rv h ω) := by
+    ext ω; simp only [ghostIntEstimator_apply, a, g, Finset.mul_sum]
+  have hY_Lp : ∀ h : Fin H, MemLp (fun ω ↦ g (X_rv h ω)) 2 ν :=
+    fun h ↦ (hlaw h).memLp_fun_comp hLp
+  have hY_indep : Pairwise fun h₁ h₂ : Fin H ↦
+      IndepFun (fun ω ↦ g (X_rv h₁ ω)) (fun ω ↦ g (X_rv h₂ ω)) ν := fun h₁ h₂ hne ↦
+    show (g ∘ X_rv h₁) ⟂ᵢ[ν] (g ∘ X_rv h₂) from
+      (hindep hne).comp₀ (hlaw h₁).aemeasurable (hlaw h₂).aemeasurable
+        ((hlaw h₁).map_eq.symm ▸ hLp.aemeasurable) ((hlaw h₂).map_eq.symm ▸ hLp.aemeasurable)
+  have hvar_each : ∀ h : Fin H,
+      variance (fun ω ↦ g (X_rv h ω)) ν = variance g (ProbabilityTheory.cond μ Ω) := fun h ↦ by
+    have hm := variance_map (X := g) ((hlaw h).map_eq.symm ▸ hLp.aemeasurable)
+      (hlaw h).aemeasurable
+    rw [(hlaw h).map_eq] at hm; exact hm.symm
+  have hH_ne : (H : ℝ) ≠ 0 := Nat.cast_ne_zero.mpr (NeZero.ne H)
+  rw [hfun, TauCeti.Probability.variance_weighted_coordinate_sum a hY_Lp hY_indep]
+  simp_rw [hvar_each, a, Finset.sum_const, Finset.card_univ, Fintype.card_fin, nsmul_eq_mul]
+  field_simp [hH_ne]; rfl
 
 /-- **Chebyshev `O(1 / H)` Concentration for the Ghost-Point Estimator**: for `H ≥ 1`
 (`[NeZero H]`), `0 < μ Ω < ⊤`, pairwise independent uniform ghost points `X_rv`, square-integrable
@@ -293,7 +298,7 @@ theorem measureReal_abs_ghostIntEstimator_sub_ge_le {μ : Measure X} {Ω : Set X
     have h1 := ENNReal.toReal_mono ENNReal.ofReal_ne_top hcheb
     rwa [ENNReal.toReal_ofReal (div_nonneg (variance_nonneg Z ν) (sq_nonneg δ))] at h1
   rw [← hmean]
-  exact hreal_le.trans_eq (by rw [variance_ghostIntEstimator_eq hlaw hindep hLp]; ring)
+  exact hreal_le.trans_eq (by rw [variance_ghostIntEstimator_eq hΩ₀ hΩ_top hlaw hindep hLp]; ring)
 
 end UnbiasedVarianceChebyshev
 
@@ -306,7 +311,7 @@ noncomputable def ghostSampleMeasure {X : Type*} [MeasurableSpace X]
 
 lemma ghostSampleMeasure_def {X : Type*} [MeasurableSpace X]
     (μ : Measure X) (Ω : Set X) (H : ℕ) :
-    ghostSampleMeasure μ Ω H = Measure.pi fun _ : Fin H ↦ ProbabilityTheory.cond μ Ω := rfl
+    ghostSampleMeasure μ Ω H = Measure.pi fun _ : Fin H ↦ ProbabilityTheory.cond μ Ω := by rfl
 
 /-- When `0 < μ Ω < ⊤`, `ghostSampleMeasure μ Ω H` is a probability measure on `Fin H → X`. -/
 theorem isProbabilityMeasure_ghostSampleMeasure {X : Type*} [MeasurableSpace X]
@@ -364,7 +369,7 @@ theorem iid_ghostIntEstimator_unbiased_variance_chebyshev {X Y P S : Type*}
   have hlaw := hasLaw_eval_ghostSampleMeasure hΩ₀ hΩ_top H
   have hindep := pairwise_indepFun_eval_ghostSampleMeasure hΩ₀ hΩ_top H
   exact ⟨integral_ghostIntEstimator_eq hΩ₀ hΩ_top (integrableOn_of_memLp_cond hΩ₀ hΩ_top hLp) hlaw,
-    variance_ghostIntEstimator_eq hlaw hindep hLp,
+    variance_ghostIntEstimator_eq hΩ₀ hΩ_top hlaw hindep hLp,
     fun _ hδ ↦ measureReal_abs_ghostIntEstimator_sub_ge_le hΩ₀ hΩ_top hlaw hindep hLp hδ⟩
 
 /-- **Concrete i.i.d. Product-Space Witness on `[0, 1]`**: for every `H ≥ 1` (`[NeZero H]`),
@@ -452,18 +457,21 @@ section GrayScottHYCO
 /-- Number of ghost points `H = 1000` used per training iteration in the Gray-Scott benchmark. -/
 def grayScottGhostCount : ℕ := 1000
 
-lemma grayScottGhostCount_def : grayScottGhostCount = 1000 := rfl
+lemma grayScottGhostCount_def : grayScottGhostCount = 1000 := by rfl
 
 /-- `grayScottGhostCount = 1000` is nonzero. -/
 instance instNeZeroGrayScottGhostCount : NeZero grayScottGhostCount := ⟨by decide⟩
 
 /-- Strategy subtype of `4 × 128` feedforward synthetic networks with architecture
 `[3, 128, 128, 128, 128, 2]` (`IsGrayScottSynArch`). -/
-def GrayScottSynNet : Type := {Φ : NeuralNetwork.ANN // IsGrayScottSynArch Φ}
+@[expose] def GrayScottSynNet : Type := {Φ : NeuralNetwork.ANN // IsGrayScottSynArch Φ}
 
 /-- Zero-initialized inhabitant of `GrayScottSynNet`. -/
 def zeroGrayScottSynNet : GrayScottSynNet :=
   ⟨zeroGrayScottSynNN, isGrayScottSynArch_zeroGrayScottSynNN⟩
+
+lemma zeroGrayScottSynNet_def :
+    zeroGrayScottSynNet = ⟨zeroGrayScottSynNN, isGrayScottSynArch_zeroGrayScottSynNN⟩ := by rfl
 
 /-- Space-time `(x, y, t) ↦ (u_syn, v_syn)` ReLU predictor of a `[3, 128, 128, 128, 128, 2]`
 Gray-Scott synthetic network on `TauCeti.CoordinateSpace 2 × ℝ`. -/
@@ -477,13 +485,13 @@ lemma grayScottSynPred_def {Φ : NeuralNetwork.ANN} (hΦ : IsGrayScottSynArch Φ
     (z : TauCeti.CoordinateSpace 2 × ℝ) :
     grayScottSynPred hΦ z = WithLp.toLp 2 (Φ.realizeAt NeuralNetwork.relu
       (arch_invariants_of_isGrayScottSynArch hΦ).1
-      (arch_invariants_of_isGrayScottSynArch hΦ).2.1 ![z.1 0, z.1 1, z.2]) := rfl
+      (arch_invariants_of_isGrayScottSynArch hΦ).2.1 ![z.1 0, z.1 1, z.2]) := by rfl
 
 @[simp, grind =] lemma grayScottSynPred_apply {Φ : NeuralNetwork.ANN} (hΦ : IsGrayScottSynArch Φ)
     (z : TauCeti.CoordinateSpace 2 × ℝ) (i : Fin 2) :
     grayScottSynPred hΦ z i = Φ.realizeAt NeuralNetwork.relu
       (arch_invariants_of_isGrayScottSynArch hΦ).1
-      (arch_invariants_of_isGrayScottSynArch hΦ).2.1 ![z.1 0, z.1 1, z.2] i := rfl
+      (arch_invariants_of_isGrayScottSynArch hΦ).2.1 ![z.1 0, z.1 1, z.2] i := by rfl
 
 private lemma isCompact_grayScottCylinder :
     IsCompact (grayScottDomain ×ˢ Set.Icc (0 : ℝ) grayScottHorizon) := by
@@ -531,13 +539,13 @@ noncomputable def grayScottPairField (u v : ℝ → TauCeti.CoordinateSpace 2 �
 
 lemma grayScottPairField_def (u v : ℝ → TauCeti.CoordinateSpace 2 → ℝ)
     (z : TauCeti.CoordinateSpace 2 × ℝ) :
-    grayScottPairField u v z = WithLp.toLp 2 ![u z.2 z.1, v z.2 z.1] := rfl
+    grayScottPairField u v z = WithLp.toLp 2 ![u z.2 z.1, v z.2 z.1] := by rfl
 
 @[simp, grind =] lemma grayScottPairField_apply_zero (u v : ℝ → TauCeti.CoordinateSpace 2 → ℝ)
-    (z : TauCeti.CoordinateSpace 2 × ℝ) : grayScottPairField u v z 0 = u z.2 z.1 := rfl
+    (z : TauCeti.CoordinateSpace 2 × ℝ) : grayScottPairField u v z 0 = u z.2 z.1 := by rfl
 
 @[simp, grind =] lemma grayScottPairField_apply_one (u v : ℝ → TauCeti.CoordinateSpace 2 → ℝ)
-    (z : TauCeti.CoordinateSpace 2 × ℝ) : grayScottPairField u v z 1 = v z.2 z.1 := rfl
+    (z : TauCeti.CoordinateSpace 2 × ℝ) : grayScottPairField u v z 1 = v z.2 z.1 := by rfl
 
 /-- Any classical solution `(u, v)` of the Gray-Scott PDE induces a jointly continuous space-time
 pair field `grayScottPairField u v`. -/
@@ -568,8 +576,8 @@ theorem integrableOn_and_memLp_grayScottSynPred_sub_continuous {Φ : NeuralNetwo
       Q (volume.prod volume) :=
     (hdiff_cont.pow 2).integrableOn_compact isCompact_grayScottCylinder
   have hQ₀ : 0 < (volume.prod volume) Q := by
-    rw [volume_grayScottCylinder]
-    exact ENNReal.ofReal_pos.mpr (show (0 : ℝ) < 2000 by norm_num)
+    rw [volume_grayScottCylinder, grayScottHorizon_def]
+    exact ENNReal.ofReal_pos.mpr (by norm_num)
   have haesm : AEStronglyMeasurable (fun z ↦ ‖grayScottSynPred hΦ z - w z‖ ^ 2)
       (ProbabilityTheory.cond (volume.prod volume) Q) := by
     rw [ProbabilityTheory.cond]; exact hint.aestronglyMeasurable.smul_measure _
@@ -591,7 +599,7 @@ lemma grayScottFDField_def (p : GrayScottParams) (u0 v0 : ZMod 64 × ZMod 64 →
       ![(grayScottFDPhysical p u0 v0 (min ⌊z.2 / grayScottDt⌋₊ grayScottTimeSteps)).1
           (((⌊64 * z.1 0⌋ : ℤ) : ZMod 64), ((⌊64 * z.1 1⌋ : ℤ) : ZMod 64)),
         (grayScottFDPhysical p u0 v0 (min ⌊z.2 / grayScottDt⌋₊ grayScottTimeSteps)).2
-          (((⌊64 * z.1 0⌋ : ℤ) : ZMod 64), ((⌊64 * z.1 1⌋ : ℤ) : ZMod 64))] := rfl
+          (((⌊64 * z.1 0⌋ : ℤ) : ZMod 64), ((⌊64 * z.1 1⌋ : ℤ) : ZMod 64))] := by rfl
 
 @[simp, grind =] lemma grayScottFDField_apply (p : GrayScottParams) (u0 v0 : ZMod 64 × ZMod 64 → ℝ)
     (z : TauCeti.CoordinateSpace 2 × ℝ) (i : Fin 2) :
@@ -599,7 +607,7 @@ lemma grayScottFDField_def (p : GrayScottParams) (u0 v0 : ZMod 64 × ZMod 64 →
       ![(grayScottFDPhysical p u0 v0 (min ⌊z.2 / grayScottDt⌋₊ grayScottTimeSteps)).1
           (((⌊64 * z.1 0⌋ : ℤ) : ZMod 64), ((⌊64 * z.1 1⌋ : ℤ) : ZMod 64)),
         (grayScottFDPhysical p u0 v0 (min ⌊z.2 / grayScottDt⌋₊ grayScottTimeSteps)).2
-          (((⌊64 * z.1 0⌋ : ℤ) : ZMod 64), ((⌊64 * z.1 1⌋ : ℤ) : ZMod 64))] i := rfl
+          (((⌊64 * z.1 0⌋ : ℤ) : ZMod 64), ((⌊64 * z.1 1⌋ : ℤ) : ZMod 64))] i := by rfl
 
 /-- Exact grid-node consistency: at every spatial grid point `grayScottGridPoint idx` and discrete
 time `(n : ℝ) * grayScottDt` (`n ≤ grayScottTimeSteps`), `grayScottFDField` recovers
@@ -670,7 +678,7 @@ theorem integrableOn_and_memLp_grayScottSynPred_sub_fdField {Φ : NeuralNetwork.
     exact ⟨sq_nonneg _,
       pow_le_pow_left₀ (norm_nonneg _) ((norm_sub_le _ _).trans (add_le_add (hB₁ z hz) h2)) 2⟩
   have hQ₀ : 0 < (volume.prod volume) Q := by
-    rw [volume_grayScottCylinder]; exact ENNReal.ofReal_pos.mpr (show (0 : ℝ) < 2000 by norm_num)
+    rw [volume_grayScottCylinder, grayScottHorizon_def]; exact ENNReal.ofReal_pos.mpr (by norm_num)
   have hQ_top : (volume.prod volume) Q ≠ ⊤ := by
     rw [volume_grayScottCylinder]; exact ENNReal.ofReal_ne_top
   have hLp : MemLp (fun z ↦ ‖grayScottSynPred hΦ z - grayScottFDField p u0 v0 z‖ ^ 2) 2
@@ -689,7 +697,7 @@ noncomputable def grayScottTimeIntLoss (Φ : GrayScottSynNet) (p : GrayScottPara
 lemma grayScottTimeIntLoss_def (Φ : GrayScottSynNet) (p : GrayScottParams) :
     grayScottTimeIntLoss Φ p = timeIntLoss volume grayScottDomain grayScottHorizon
       (fun q ↦ grayScottFDField q grayScottFDInitU0 grayScottFDInitV0)
-      (fun Ψ ↦ grayScottSynPred Ψ.2) Φ p := rfl
+      (fun Ψ ↦ grayScottSynPred Ψ.2) Φ p := by rfl
 
 /-- Nonnegativity and Fubini time-slice decomposition of `grayScottTimeIntLoss`. -/
 theorem grayScottTimeIntLoss_nonneg_and_eq_integral_time (Φ : GrayScottSynNet)
@@ -722,7 +730,7 @@ lemma grayScottPlayerCost_def {ι : Type*} [Fintype ι] (α β : ℝ)
       hycoPlayerCost α β (volume.prod volume) (grayScottDomain ×ˢ Set.Icc (0 : ℝ) grayScottHorizon)
         (fun q ↦ grayScottFDField q grayScottFDInitU0 grayScottFDInitV0)
         (fun Ψ ↦ grayScottSynPred Ψ.2) obsZ obsU
-        (fun y₁ y₂ ↦ ‖y₁ - y₂‖ ^ 2) (fun _ ↦ 0) (fun _ ↦ 0) i x := rfl
+        (fun y₁ y₂ ↦ ‖y₁ - y₂‖ ^ 2) (fun _ ↦ 0) (fun _ ↦ 0) i x := by rfl
 
 /-- Exact potential-game property for the Gray-Scott HYCO two-player cost profile. -/
 theorem isExactPotential_neg_grayScottPlayerCost {ι : Type*} [Fintype ι] (α β : ℝ)
@@ -751,7 +759,7 @@ theorem integral_ghostIntEstimator_grayScottFD {Ω_prob : Type*} [MeasurableSpac
         (fun Ψ ↦ grayScottSynPred Ψ.2) grayScottGhostCount Φ p (fun h ↦ Z_rv h ω) ∂ν =
       grayScottTimeIntLoss Φ p := by
   have hQ₀ : 0 < (volume.prod volume) (grayScottDomain ×ˢ Set.Icc (0 : ℝ) grayScottHorizon) := by
-    rw [volume_grayScottCylinder]; exact ENNReal.ofReal_pos.mpr (show (0 : ℝ) < 2000 by norm_num)
+    rw [volume_grayScottCylinder, grayScottHorizon_def]; exact ENNReal.ofReal_pos.mpr (by norm_num)
   have hQ_top : (volume.prod volume) (grayScottDomain ×ˢ Set.Icc (0 : ℝ) grayScottHorizon) ≠ ⊤ := by
     rw [volume_grayScottCylinder]; exact ENNReal.ofReal_ne_top
   rw [grayScottTimeIntLoss_def, timeIntLoss_def]
@@ -778,10 +786,14 @@ theorem variance_ghostIntEstimator_grayScottFD {Ω_prob : Type*} [MeasurableSpac
           grayScottFDField p grayScottFDInitU0 grayScottFDInitV0 z‖ ^ 2)
         (ProbabilityTheory.cond (volume.prod volume)
           (grayScottDomain ×ˢ Set.Icc (0 : ℝ) grayScottHorizon)) := by
+  have hQ₀ : 0 < (volume.prod volume) (grayScottDomain ×ˢ Set.Icc (0 : ℝ) grayScottHorizon) := by
+    rw [volume_grayScottCylinder, grayScottHorizon_def]; exact ENNReal.ofReal_pos.mpr (by norm_num)
+  have hQ_top : (volume.prod volume) (grayScottDomain ×ˢ Set.Icc (0 : ℝ) grayScottHorizon) ≠ ⊤ := by
+    rw [volume_grayScottCylinder]; exact ENNReal.ofReal_ne_top
   have hv := variance_ghostIntEstimator_eq
     (uPhy := fun q ↦ grayScottFDField q grayScottFDInitU0 grayScottFDInitV0)
     (uSyn := fun Ψ : GrayScottSynNet ↦ grayScottSynPred Ψ.2) (Θ := Φ) (Λ := p)
-    hlaw hindep
+    hQ₀ hQ_top hlaw hindep
     (integrableOn_and_memLp_grayScottSynPred_sub_fdField Φ.2 p
       grayScottFDInitU0 grayScottFDInitV0).2
   rw [hv, volume_real_grayScottCylinder, grayScottGhostCount_def, grayScottHorizon_def]
@@ -806,7 +818,7 @@ theorem integral_ghostIntEstimator_grayScottPair {Ω_prob : Type*} [MeasurableSp
       timeIntLoss volume grayScottDomain grayScottHorizon
         (fun q ↦ grayScottPairField (u q) (v q)) (fun Ψ ↦ grayScottSynPred Ψ.2) Φ p := by
   have hQ₀ : 0 < (volume.prod volume) (grayScottDomain ×ˢ Set.Icc (0 : ℝ) grayScottHorizon) := by
-    rw [volume_grayScottCylinder]; exact ENNReal.ofReal_pos.mpr (show (0 : ℝ) < 2000 by norm_num)
+    rw [volume_grayScottCylinder, grayScottHorizon_def]; exact ENNReal.ofReal_pos.mpr (by norm_num)
   have hQ_top : (volume.prod volume) (grayScottDomain ×ˢ Set.Icc (0 : ℝ) grayScottHorizon) ≠ ⊤ := by
     rw [volume_grayScottCylinder]; exact ENNReal.ofReal_ne_top
   rw [timeIntLoss_def]
@@ -826,7 +838,7 @@ section HelmholtzHYCO
 /-- Number of ghost points `H = 200` used per training iteration in the Helmholtz benchmark. -/
 def helmholtzGhostCount : ℕ := 200
 
-lemma helmholtzGhostCount_def : helmholtzGhostCount = 200 := rfl
+lemma helmholtzGhostCount_def : helmholtzGhostCount = 200 := by rfl
 
 /-- `helmholtzGhostCount = 200` is nonzero. -/
 instance instNeZeroHelmholtzGhostCount : NeZero helmholtzGhostCount := ⟨by decide⟩
@@ -877,13 +889,13 @@ lemma helmholtzGalerkinDenom_def (Λ : EuclideanSpace ℝ (Fin 6)) :
     helmholtzGalerkinDenom Λ = ∫ x in helmholtzDomain,
       (helmholtzKappa Λ x * ((TauCeti.coordinateDeriv [0] helmholtzRefU x) ^ 2 +
         (TauCeti.coordinateDeriv [1] helmholtzRefU x) ^ 2) +
-        helmholtzEta Λ x ^ 2 * helmholtzRefU x ^ 2) := rfl
+        helmholtzEta Λ x ^ 2 * helmholtzRefU x ^ 2) := by rfl
 
 @[simp, grind =] lemma helmholtzGalerkinDenom_apply (Λ : EuclideanSpace ℝ (Fin 6)) :
     helmholtzGalerkinDenom Λ = ∫ x in helmholtzDomain,
       (helmholtzKappa Λ x * ((TauCeti.coordinateDeriv [0] helmholtzRefU x) ^ 2 +
         (TauCeti.coordinateDeriv [1] helmholtzRefU x) ^ 2) +
-        helmholtzEta Λ x ^ 2 * helmholtzRefU x ^ 2) := rfl
+        helmholtzEta Λ x ^ 2 * helmholtzRefU x ^ 2) := by rfl
 
 /-- Identification of `helmholtzGalerkinDenom Λ` with `TauCeti.PDE.energyFormIntegral`. -/
 theorem helmholtzGalerkinDenom_eq_energyFormIntegral (Λ : EuclideanSpace ℝ (Fin 6)) :
@@ -938,12 +950,12 @@ noncomputable def helmholtzGalerkinCoeff (Λ : EuclideanSpace ℝ (Fin 6)) : ℝ
 lemma helmholtzGalerkinCoeff_def (Λ : EuclideanSpace ℝ (Fin 6)) :
     helmholtzGalerkinCoeff Λ =
       (∫ x in helmholtzDomain, helmholtzRefF paperHelmholtzParams x * helmholtzRefU x) /
-        helmholtzGalerkinDenom Λ := rfl
+        helmholtzGalerkinDenom Λ := by rfl
 
 @[simp, grind =] lemma helmholtzGalerkinCoeff_apply (Λ : EuclideanSpace ℝ (Fin 6)) :
     helmholtzGalerkinCoeff Λ =
       (∫ x in helmholtzDomain, helmholtzRefF paperHelmholtzParams x * helmholtzRefU x) /
-        helmholtzGalerkinDenom Λ := rfl
+        helmholtzGalerkinDenom Λ := by rfl
 
 /-- Concrete 1-mode Dirichlet Galerkin physical solver on `span {helmholtzRefU}`:
 `helmholtzGalerkinPhy Λ x = helmholtzGalerkinCoeff Λ * helmholtzRefU x`. -/
@@ -952,11 +964,11 @@ noncomputable def helmholtzGalerkinPhy (Λ : EuclideanSpace ℝ (Fin 6))
   helmholtzGalerkinCoeff Λ * helmholtzRefU x
 
 lemma helmholtzGalerkinPhy_def (Λ : EuclideanSpace ℝ (Fin 6)) (x : TauCeti.CoordinateSpace 2) :
-    helmholtzGalerkinPhy Λ x = helmholtzGalerkinCoeff Λ * helmholtzRefU x := rfl
+    helmholtzGalerkinPhy Λ x = helmholtzGalerkinCoeff Λ * helmholtzRefU x := by rfl
 
 @[simp, grind =] lemma helmholtzGalerkinPhy_apply (Λ : EuclideanSpace ℝ (Fin 6))
     (x : TauCeti.CoordinateSpace 2) :
-    helmholtzGalerkinPhy Λ x = helmholtzGalerkinCoeff Λ * helmholtzRefU x := rfl
+    helmholtzGalerkinPhy Λ x = helmholtzGalerkinCoeff Λ * helmholtzRefU x := by rfl
 
 /-- Smoothness (`C^n` for every `n : WithTop ℕ∞`) of `helmholtzGalerkinPhy Λ`. -/
 theorem contDiff_helmholtzGalerkinPhy {n : WithTop ℕ∞} (Λ : EuclideanSpace ℝ (Fin 6)) :
@@ -1006,7 +1018,8 @@ noncomputable def helmholtzPhyLossMSE (obsX : ι → TauCeti.CoordinateSpace 2) 
 
 lemma helmholtzPhyLossMSE_def (obsX : ι → TauCeti.CoordinateSpace 2) (obsU : ι → ℝ)
     (Λ : EuclideanSpace ℝ (Fin 6)) :
-    helmholtzPhyLossMSE obsX obsU Λ = phyLossMSE helmholtzGalerkinPhy obsX obsU (fun _ ↦ 0) Λ := rfl
+    helmholtzPhyLossMSE obsX obsU Λ =
+      phyLossMSE helmholtzGalerkinPhy obsX obsU (fun _ ↦ 0) Λ := by rfl
 
 @[simp, grind =] lemma helmholtzPhyLossMSE_apply (obsX : ι → TauCeti.CoordinateSpace 2)
     (obsU : ι → ℝ) (Λ : EuclideanSpace ℝ (Fin 6)) :
@@ -1023,7 +1036,7 @@ noncomputable def helmholtzSynLossMSE (obsX : ι → TauCeti.CoordinateSpace 2) 
 lemma helmholtzSynLossMSE_def (obsX : ι → TauCeti.CoordinateSpace 2) (obsU : ι → ℝ)
     (R : ReluResNet 2 256 1) :
     helmholtzSynLossMSE obsX obsU R =
-      synLossMSE ReluResNet.evalEuclidScalar obsX obsU (fun _ ↦ 0) R := rfl
+      synLossMSE ReluResNet.evalEuclidScalar obsX obsU (fun _ ↦ 0) R := by rfl
 
 @[simp, grind =] lemma helmholtzSynLossMSE_apply (obsX : ι → TauCeti.CoordinateSpace 2)
     (obsU : ι → ℝ) (R : ReluResNet 2 256 1) :
@@ -1038,12 +1051,13 @@ noncomputable def helmholtzIntLoss (R : ReluResNet 2 256 1) (Λ : EuclideanSpace
 
 lemma helmholtzIntLoss_def (R : ReluResNet 2 256 1) (Λ : EuclideanSpace ℝ (Fin 6)) :
     helmholtzIntLoss R Λ =
-      intLoss volume helmholtzDomain helmholtzGalerkinPhy ReluResNet.evalEuclidScalar R Λ := rfl
+      intLoss volume helmholtzDomain helmholtzGalerkinPhy ReluResNet.evalEuclidScalar R Λ := by rfl
 
 @[simp, grind =] lemma helmholtzIntLoss_apply (R : ReluResNet 2 256 1)
     (Λ : EuclideanSpace ℝ (Fin 6)) :
     helmholtzIntLoss R Λ =
-      ∫ x in helmholtzDomain, ‖R.evalEuclidScalar x - helmholtzGalerkinPhy Λ x‖ ^ 2 := rfl
+      ∫ x in helmholtzDomain, ‖R.evalEuclidScalar x - helmholtzGalerkinPhy Λ x‖ ^ 2 := by
+  rw [helmholtzIntLoss, intLoss_apply]
 
 /-- Joint HYCO objective `totalLoss` on `helmholtzDomain` coupling `helmholtzGalerkinPhy` and
 `ReluResNet.evalEuclidScalar`. -/
@@ -1084,7 +1098,7 @@ lemma helmholtzPlayerOneLoss_def (β : ℝ) (obsX : ι → TauCeti.CoordinateSpa
     helmholtzPlayerOneLoss β obsX obsU Λ R =
       β * helmholtzPhyLossMSE obsX obsU Λ + helmholtzIntLoss R Λ := by
   rw [helmholtzPlayerOneLoss, playerOneLoss_def, helmholtzPhyLossMSE_def, phyLossMSE_def,
-    helmholtzIntLoss_def]
+    helmholtzIntLoss_def R Λ]
 
 @[simp, grind =] lemma helmholtzPlayerOneLoss_apply (β : ℝ)
     (obsX : ι → TauCeti.CoordinateSpace 2) (obsU : ι → ℝ)
@@ -1106,7 +1120,7 @@ lemma helmholtzPlayerTwoLoss_def (α : ℝ) (obsX : ι → TauCeti.CoordinateSpa
     helmholtzPlayerTwoLoss α obsX obsU Λ R =
       α * helmholtzSynLossMSE obsX obsU R + helmholtzIntLoss R Λ := by
   rw [helmholtzPlayerTwoLoss, playerTwoLoss_def, helmholtzSynLossMSE_def, synLossMSE_def,
-    helmholtzIntLoss_def]
+    helmholtzIntLoss_def R Λ]
 
 @[simp, grind =] lemma helmholtzPlayerTwoLoss_apply (α : ℝ)
     (obsX : ι → TauCeti.CoordinateSpace 2) (obsU : ι → ℝ)
@@ -1128,7 +1142,7 @@ lemma helmholtzPlayerCost_def (α β : ℝ) (obsX : ι → TauCeti.CoordinateSpa
     (i : Fin 2) (x : ∀ j, HycoPlayers (EuclideanSpace ℝ (Fin 6)) (ReluResNet 2 256 1) j) :
     helmholtzPlayerCost α β obsX obsU i x =
       hycoPlayerCost α β volume helmholtzDomain helmholtzGalerkinPhy ReluResNet.evalEuclidScalar
-        obsX obsU (fun y₁ y₂ ↦ ‖y₁ - y₂‖ ^ 2) (fun _ ↦ 0) (fun _ ↦ 0) i x := rfl
+        obsX obsU (fun y₁ y₂ ↦ ‖y₁ - y₂‖ ^ 2) (fun _ ↦ 0) (fun _ ↦ 0) i x := by rfl
 
 @[simp, grind =] lemma helmholtzPlayerCost_apply (α β : ℝ)
     (obsX : ι → TauCeti.CoordinateSpace 2) (obsU : ι → ℝ)
@@ -1194,7 +1208,9 @@ theorem isCostNashEquilibrium_helmholtz_iff (α β : ℝ)
         IsMinOn (fun R ↦ helmholtzTotalLoss α β obsX obsU (ΛStar, R)) Set.univ RStar :=
   isCostNashEquilibrium_hyco_iff α β _ _ _ _ obsX obsU _ _ _ ΛStar RStar
 
-/-- **Consensus Zero-Loss, Global Minimality, and Nash Equilibrium Theorem for Helmholtz HYCO**:
+/-- **Consensus Zero-Loss, Global Minimality, and Nash Equilibrium Theorem for Helmholtz HYCO**
+(specialized to the 1-mode Galerkin physical solver `helmholtzGalerkinPhy`; see
+`helmholtz_general_consensus_nash_and_minOn` in `HelmholtzFEM.lean` for arbitrary physical solvers):
 for any synthetic predictor family `uSyn : S → TauCeti.CoordinateSpace 2 → ℝ`, nonnegative weights
 `0 ≤ α`, `0 ≤ β`, and sensor locations `obsX : ι → TauCeti.CoordinateSpace 2` in `helmholtzDomain`
 observing `helmholtzRefU`, whenever `ΘStar : S` matches `helmholtzRefU` on `helmholtzDomain`,
@@ -1216,33 +1232,18 @@ theorem helmholtz_consensus_nash_and_minOn {S : Type}
       GameTheory.IsCostNashEquilibriumOn (fun _ ↦ Set.univ)
         (hycoPlayerCost α β volume helmholtzDomain helmholtzGalerkinPhy uSyn obsX obsU ℓ
           (fun _ ↦ 0) (fun _ ↦ 0))
-        ((hycoEquivProd (EuclideanSpace ℝ (Fin 6)) S).symm (paperHelmholtzParams, ΘStar)) := by
-  intro obsU ℓ
-  have hphy0 : phyLossMSE helmholtzGalerkinPhy obsX obsU (fun _ ↦ 0) paperHelmholtzParams = 0 := by
-    rw [phyLossMSE_apply, helmholtzGalerkinPhy_paperHelmholtzParams]; simp [obsU]
-  have hsyn0 : synLossMSE uSyn obsX obsU (fun _ ↦ 0) ΘStar = 0 := by
-    rw [synLossMSE_apply]
-    have hsum : ∑ i : ι, ‖uSyn ΘStar (obsX i) - obsU i‖ ^ 2 = 0 :=
-      Finset.sum_eq_zero fun i _ ↦ by simp [obsU, hΘ (hobs i)]
-    rw [hsum, zero_div, add_zero]
-  have hint0 :
-      intLoss volume helmholtzDomain helmholtzGalerkinPhy uSyn ΘStar paperHelmholtzParams = 0 := by
-    rw [intLoss_apply, helmholtzGalerkinPhy_paperHelmholtzParams]
-    exact setIntegral_eq_zero_of_forall_eq_zero fun x hx ↦ by simp [hΘ hx]
-  have htot0 : totalLoss α β volume helmholtzDomain helmholtzGalerkinPhy uSyn obsX obsU ℓ
-      (fun _ ↦ 0) (fun _ ↦ 0) (paperHelmholtzParams, ΘStar) = 0 := by
-    rw [totalLoss_def, ← synLossMSE_def, ← phyLossMSE_def, hsyn0, hphy0, hint0]; ring
-  have hmin : IsMinOn (totalLoss α β volume helmholtzDomain helmholtzGalerkinPhy uSyn obsX obsU ℓ
-      (fun _ ↦ 0) (fun _ ↦ 0)) Set.univ (paperHelmholtzParams, ΘStar) := fun _ _ ↦ by
-    rw [htot0]
-    exact totalLoss_nonneg hα hβ volume helmholtzDomain helmholtzGalerkinPhy uSyn obsX obsU
-      (fun _ _ ↦ sq_nonneg _) le_rfl le_rfl
-  exact ⟨hphy0, hsyn0, hint0, htot0, hmin, isCostNashEquilibrium_hyco_of_isMinOn hmin⟩
+        ((hycoEquivProd (EuclideanSpace ℝ (Fin 6)) S).symm (paperHelmholtzParams, ΘStar)) :=
+  helmholtz_general_consensus_nash_and_minOn hα hβ helmholtzRefU obsX hobs
+    (fun _ _ ↦ by rw [helmholtzGalerkinPhy_paperHelmholtzParams]) hΘ
 
 /-- Non-vacuity witness for `helmholtz_consensus_nash_and_minOn`: augmenting a `(2, 256, 1)` ReLU
 ResNet with a scalar sinusoidal skip weight `(R, c) ↦ R.evalEuclidScalar x + c * helmholtzRefU x`
 realizes exact zero total loss, global minimality, and a HYCO Nash equilibrium at
-`(paperHelmholtzParams, (zeroPaperHelmholtzResNet, 1))` on sensors in `helmholtzQ2`. -/
+`(paperHelmholtzParams, (zeroPaperHelmholtzResNet, 1))` on sensors in `helmholtzQ2`.
+For pure `ReluResNet` expressivity without skip augmentation, see
+`exists_paperHelmholtzResNet_q2_sensor_fit` (exact zero data loss on `k ≤ 84` sensors) and
+`exists_reluResNet_eps_consensus_helmholtzQ1FEM` (`ε`-consensus with `helmholtzQ1FEMPhy m`) in
+`HelmholtzFEM.lean`. -/
 theorem exists_helmholtz_consensus_witness :
     let S := ReluResNet 2 256 1 × ℝ
     let uSyn : S → TauCeti.CoordinateSpace 2 → ℝ :=
@@ -1350,8 +1351,9 @@ theorem variance_ghostIntEstimator_helmholtz {ν : Measure Ω_prob}
       (2 * Real.pi ^ 4 / 25) *
         variance (fun x ↦ ‖R.evalEuclidScalar x - helmholtzGalerkinPhy Λ x‖ ^ 2)
           (ProbabilityTheory.cond volume helmholtzDomain) := by
-  have hv := variance_ghostIntEstimator_eq hlaw hindep
-    (continuousOn_and_integrableOn_helmholtz Λ R).2.2.2
+  have hv := variance_ghostIntEstimator_eq
+    volume_pos_and_ne_top_helmholtzDomain.1 volume_pos_and_ne_top_helmholtzDomain.2
+    hlaw hindep (continuousOn_and_integrableOn_helmholtz Λ R).2.2.2
   rw [hv, volume_real_helmholtzDomain, helmholtzGhostCount_def]; ring
 
 /-- **Chebyshev Concentration Bound for the `H = 200` Helmholtz Ghost-Point Estimator** on
@@ -1373,6 +1375,60 @@ theorem measureReal_abs_ghostIntEstimator_helmholtz_le {ν : Measure Ω_prob}
   have hc := measureReal_abs_ghostIntEstimator_sub_ge_le
     volume_pos_and_ne_top_helmholtzDomain.1 volume_pos_and_ne_top_helmholtzDomain.2
     hlaw hindep (continuousOn_and_integrableOn_helmholtz Λ R).2.2.2 hδ
+  refine hc.trans_eq ?_
+  rw [volume_real_helmholtzDomain, helmholtzGhostCount_def]; field_simp [hδ.ne']; ring
+
+/-- **Exact Unbiasedness of the `H = 200` Ghost-Point Estimator for `m × m` `Q₁` FEM Helmholtz**:
+under uniform sampling on `helmholtzDomain = [-π, π]²`, the `200`-point estimator for
+`helmholtzQ1FEMPhy m` has expectation equal to `helmholtzQ1IntLoss m R Λ`. -/
+theorem integral_ghostIntEstimator_helmholtzQ1 {ν : Measure Ω_prob}
+    {X_rv : Fin helmholtzGhostCount → Ω_prob → TauCeti.CoordinateSpace 2}
+    (m : ℕ) (R : ReluResNet 2 256 1) (Λ : EuclideanSpace ℝ (Fin 6))
+    (hlaw : ∀ h : Fin helmholtzGhostCount,
+      HasLaw (X_rv h) (ProbabilityTheory.cond volume helmholtzDomain) ν) :
+    ∫ ω, ghostIntEstimator volume helmholtzDomain (helmholtzQ1FEMPhy m)
+        ReluResNet.evalEuclidScalar helmholtzGhostCount R Λ (fun h ↦ X_rv h ω) ∂ν =
+      helmholtzQ1IntLoss m R Λ := by
+  rw [helmholtzQ1IntLoss_def]
+  exact integral_ghostIntEstimator_eq volume_pos_and_ne_top_helmholtzDomain.1
+    volume_pos_and_ne_top_helmholtzDomain.2
+    (continuousOn_and_integrableOn_helmholtzQ1 m Λ R).2.2.1 hlaw
+
+/-- **Exact Variance Identity for `H = 200` Ghost Points with `m × m` `Q₁` FEM Helmholtz**. -/
+theorem variance_ghostIntEstimator_helmholtzQ1 {ν : Measure Ω_prob}
+    {X_rv : Fin helmholtzGhostCount → Ω_prob → TauCeti.CoordinateSpace 2}
+    (m : ℕ) (R : ReluResNet 2 256 1) (Λ : EuclideanSpace ℝ (Fin 6))
+    (hlaw : ∀ h : Fin helmholtzGhostCount,
+      HasLaw (X_rv h) (ProbabilityTheory.cond volume helmholtzDomain) ν)
+    (hindep : Pairwise fun h₁ h₂ : Fin helmholtzGhostCount ↦ IndepFun (X_rv h₁) (X_rv h₂) ν) :
+    variance (fun ω ↦ ghostIntEstimator volume helmholtzDomain (helmholtzQ1FEMPhy m)
+        ReluResNet.evalEuclidScalar helmholtzGhostCount R Λ (fun h ↦ X_rv h ω)) ν =
+      (2 * Real.pi ^ 4 / 25) *
+        variance (fun x ↦ ‖R.evalEuclidScalar x - helmholtzQ1FEMPhy m Λ x‖ ^ 2)
+          (ProbabilityTheory.cond volume helmholtzDomain) := by
+  have hv := variance_ghostIntEstimator_eq
+    volume_pos_and_ne_top_helmholtzDomain.1 volume_pos_and_ne_top_helmholtzDomain.2
+    hlaw hindep (continuousOn_and_integrableOn_helmholtzQ1 m Λ R).2.2.2
+  rw [hv, volume_real_helmholtzDomain, helmholtzGhostCount_def]; ring
+
+/-- **Chebyshev Concentration Bound for `H = 200` Ghost Points with `m × m` `Q₁` FEM Helmholtz**. -/
+theorem measureReal_abs_ghostIntEstimator_helmholtzQ1_le {ν : Measure Ω_prob}
+    {X_rv : Fin helmholtzGhostCount → Ω_prob → TauCeti.CoordinateSpace 2}
+    (m : ℕ) (R : ReluResNet 2 256 1) (Λ : EuclideanSpace ℝ (Fin 6))
+    (hlaw : ∀ h : Fin helmholtzGhostCount,
+      HasLaw (X_rv h) (ProbabilityTheory.cond volume helmholtzDomain) ν)
+    (hindep : Pairwise fun h₁ h₂ : Fin helmholtzGhostCount ↦ IndepFun (X_rv h₁) (X_rv h₂) ν)
+    {δ : ℝ} (hδ : 0 < δ) :
+    ν.real {ω | δ ≤ |ghostIntEstimator volume helmholtzDomain (helmholtzQ1FEMPhy m)
+        ReluResNet.evalEuclidScalar helmholtzGhostCount R Λ (fun h ↦ X_rv h ω) -
+      helmholtzQ1IntLoss m R Λ|} ≤
+      (2 * Real.pi ^ 4 *
+          variance (fun x ↦ ‖R.evalEuclidScalar x - helmholtzQ1FEMPhy m Λ x‖ ^ 2)
+            (ProbabilityTheory.cond volume helmholtzDomain)) / (25 * δ ^ 2) := by
+  rw [helmholtzQ1IntLoss_def]
+  have hc := measureReal_abs_ghostIntEstimator_sub_ge_le
+    volume_pos_and_ne_top_helmholtzDomain.1 volume_pos_and_ne_top_helmholtzDomain.2
+    hlaw hindep (continuousOn_and_integrableOn_helmholtzQ1 m Λ R).2.2.2 hδ
   refine hc.trans_eq ?_
   rw [volume_real_helmholtzDomain, helmholtzGhostCount_def]; field_simp [hδ.ne']; ring
 

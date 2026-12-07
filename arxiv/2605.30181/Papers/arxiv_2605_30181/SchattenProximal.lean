@@ -10,9 +10,10 @@ module
    authors is implied. See README.md.
 -/
 
-public import PaperLib.Analysis.Matrix.MatrixShrinkage
+public import PaperLib.Analysis.Matrix.CompactSVD
 public import Papers.arxiv_2605_30181.Defs
 
+import PaperLib.Analysis.Matrix.MatrixShrinkage
 import PaperLib.Analysis.Matrix.VonNeumannTrace
 import Mathlib.Analysis.InnerProductSpace.Projection.Basic
 import Mathlib.Analysis.Normed.Module.FiniteDimension
@@ -22,22 +23,22 @@ import Mathlib.Data.Fin.Tuple.Sort
 /-!
 # Minima Attainment and Schatten Proximal Updates (Section 5.2)
 
-This module formalizes Section 5.2 (`\label{sec:Schatten}`, lines 954–1145) of Wang, Li, and Lim,
+This module formalizes Section 5.2 (lines 954–1145) of Wang, Li, and Lim,
 "Generalized matrix nearness problems II" (`arXiv:2605.30181`):
-1. **Minima attainment (`\label{prop:attain}`, Proposition 5.4)**: Coercivity and orthogonal
+1. **Minima attainment (Proposition 5.4)**: Coercivity and orthogonal
    projection attainment across all structured constraint families of Section 1 (excluding the
    positive semidefinite cone) and Sections 3.3–3.4.
-2. **Nuclear-norm proximal update (`\label{lem:nuc}`, Lemma 5.5)**: Soft-thresholding at `1 / μ`.
-3. **Spectral-norm proximal update (`\label{lem:spec}`, Lemma 5.6 — repaired)**: Clipped simplex
+2. **Nuclear-norm proximal update (Lemma 5.5)**: Soft-thresholding at `1 / μ`.
+3. **Spectral-norm proximal update (Lemma 5.6 — repaired)**: Clipped simplex
    projection `σ_* i = if i < l then max 0 ((∑_{j < l} σ_j - 1 / μ) / l) else σ i`, proved
    optimal via von Neumann's trace inequality.
-4. **Schatten `p`-norm proximal update (`\label{lem:sch}`, Lemma 5.7)**: Existence, uniqueness, and
+4. **Schatten `p`-norm proximal update (Lemma 5.7)**: Existence, uniqueness, and
    proximal optimality for `1 < p < ∞` via `p * x ^ (p - 1) + μ * (x - σ_i) = 0`.
-5. **Unified Schatten proximal operator (`\label{alg:Schatten}`, Algorithm 5.8)**:
+5. **Unified Schatten proximal operator (Algorithm 3)**:
    `schattenProxUpdate p μ M` unifying `p = 1`, `p = ⊤`, and `1 < p < ⊤`.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2605_30181
 
@@ -580,12 +581,11 @@ private lemma isCompact_stochasticSet : IsCompact (stochasticSet : Set (Matrix p
     exact (Finset.single_le_sum (fun j' _ ↦ hnn i j') (Finset.mem_univ j)).trans_eq (hrow i)
 
 /-- Proposition 5.4(a), row-stochastic matrices `stochasticSet`. -/
-theorem exists_isNearnessMinimizer_stochasticSet
-    {f : Matrix m n ℝ → ℝ} (hf : IsCoerciveMatrixNorm f) (A : Matrix m n ℝ)
-    (B : Matrix m p ℝ) (C : Matrix p n ℝ) :
-    ∃ Xstar ∈ stochasticSet, IsNearnessMinimizer f A B C stochasticSet Xstar := by
-  classical
-  exact exists_isNearnessMinimizer_of_isCompact hf A B C ⟨1, one_mem_stochasticSet⟩
+theorem exists_isNearnessMinimizer_stochasticSet {f : Matrix m n ℝ → ℝ}
+    (hf : IsCoerciveMatrixNorm f) (A : Matrix m n ℝ) (B : Matrix m p ℝ) (C : Matrix p n ℝ) :
+    ∃ Xstar ∈ stochasticSet, IsNearnessMinimizer f A B C stochasticSet Xstar :=
+  let _ := Classical.decEq p
+  exists_isNearnessMinimizer_of_isCompact hf A B C ⟨1, one_mem_stochasticSet⟩
     isCompact_stochasticSet
 
 /-- Proposition 5.4(a), doubly stochastic matrices `doublyStochasticSet` (Birkhoff polytope). -/
@@ -628,17 +628,17 @@ theorem exists_isNearnessMinimizer_productConstraintSet
       IsNearnessMinimizer f A B C (productConstraintSet F G H) Xstar :=
   exists_isNearnessMinimizer_of_linearEq hf A B C (mulRightLeftLin F G) H (fun _ ↦ Iff.rfl) hS
 
-/-- Proposition 5.4(a), prescribed eigenvector constraint `{X | X *ᵥ v = lam • v}` (when nonempty).
--/
+/-- Proposition 5.4(a), prescribed eigenvector constraint `{X | X *ᵥ v = lam • v}`. -/
 theorem exists_isNearnessMinimizer_eigenvectorConstraintSet {f : Matrix m n ℝ → ℝ}
     (hf : IsCoerciveMatrixNorm f) (A : Matrix m n ℝ) (B : Matrix m p ℝ) (C : Matrix p n ℝ)
-    (v : p → ℝ) (lam : ℝ) (hS : (eigenvectorConstraintSet v lam).Nonempty) :
+    (v : p → ℝ) (lam : ℝ) :
     ∃ Xstar ∈ eigenvectorConstraintSet v lam,
       IsNearnessMinimizer f A B C (eigenvectorConstraintSet v lam) Xstar :=
+  let _ := Classical.decEq p
   exists_isNearnessMinimizer_of_linearEq hf A B C
-    { toFun := fun X : Matrix p p ℝ ↦ X *ᵥ v,
-      map_add' := fun X Y ↦ Matrix.add_mulVec X Y v,
-      map_smul' := fun r X ↦ Matrix.smul_mulVec r X v } (lam • v) (fun _ ↦ Iff.rfl) hS
+    ⟨⟨fun X : Matrix p p ℝ ↦ X *ᵥ v, fun X Y ↦ Matrix.add_mulVec X Y v⟩,
+      fun r X ↦ Matrix.smul_mulVec r X v⟩ (lam • v) (fun _ ↦ Iff.rfl)
+    ⟨lam • 1, by change (lam • 1) *ᵥ v = lam • v; rw [Matrix.smul_mulVec, Matrix.one_mulVec]⟩
 
 private lemma exists_isNearnessMinimizer_of_linearSet {r s : Type*} [Fintype r] [Fintype s]
     {f : Matrix m n ℝ → ℝ} (hf : IsCoerciveMatrixNorm f) (A : Matrix m n ℝ)
@@ -667,23 +667,23 @@ theorem exists_isNearnessMinimizer_skewSymmetricSet {f : Matrix m n ℝ → ℝ}
     (fun h₁ h₂ ↦ by change (_ + _)ᵀ = -(_ + _); rw [Matrix.transpose_add, h₁, h₂, neg_add])
     (fun r _ h ↦ by change (r • _)ᵀ = -(r • _); rw [Matrix.transpose_smul, h, smul_neg])
 
-/-- Proposition 5.4(a), Toeplitz matrices `toeplitzSet k`. -/
-theorem exists_isNearnessMinimizer_toeplitzSet (k : ℕ) {f : Matrix m n ℝ → ℝ}
-    (hf : IsCoerciveMatrixNorm f) (A : Matrix m n ℝ) (B : Matrix m (Fin k) ℝ)
-    (C : Matrix (Fin k) n ℝ) :
-    ∃ Xstar ∈ toeplitzSet k, IsNearnessMinimizer f A B C (toeplitzSet k) Xstar :=
-  exists_isNearnessMinimizer_of_linearSet hf A B C (toeplitzSet k) (fun _ _ _ _ _ ↦ rfl)
+/-- Proposition 5.4(a), Toeplitz matrices `toeplitzSet r s`. -/
+theorem exists_isNearnessMinimizer_toeplitzSet (r s : ℕ) {f : Matrix m n ℝ → ℝ}
+    (hf : IsCoerciveMatrixNorm f) (A : Matrix m n ℝ) (B : Matrix m (Fin r) ℝ)
+    (C : Matrix (Fin s) n ℝ) :
+    ∃ Xstar ∈ toeplitzSet r s, IsNearnessMinimizer f A B C (toeplitzSet r s) Xstar :=
+  exists_isNearnessMinimizer_of_linearSet hf A B C (toeplitzSet r s) (fun _ _ _ _ _ ↦ rfl)
     (fun h₁ h₂ a b c d h ↦ by simp [h₁ a b c d h, h₂ a b c d h])
-    (fun r _ hW a b c d h ↦ by simp [hW a b c d h])
+    (fun t _ hW a b c d h ↦ by simp [hW a b c d h])
 
-/-- Proposition 5.4(a), Hankel matrices `hankelSet k`. -/
-theorem exists_isNearnessMinimizer_hankelSet (k : ℕ) {f : Matrix m n ℝ → ℝ}
-    (hf : IsCoerciveMatrixNorm f) (A : Matrix m n ℝ) (B : Matrix m (Fin k) ℝ)
-    (C : Matrix (Fin k) n ℝ) :
-    ∃ Xstar ∈ hankelSet k, IsNearnessMinimizer f A B C (hankelSet k) Xstar :=
-  exists_isNearnessMinimizer_of_linearSet hf A B C (hankelSet k) (fun _ _ _ _ _ ↦ rfl)
+/-- Proposition 5.4(a), Hankel matrices `hankelSet r s`. -/
+theorem exists_isNearnessMinimizer_hankelSet (r s : ℕ) {f : Matrix m n ℝ → ℝ}
+    (hf : IsCoerciveMatrixNorm f) (A : Matrix m n ℝ) (B : Matrix m (Fin r) ℝ)
+    (C : Matrix (Fin s) n ℝ) :
+    ∃ Xstar ∈ hankelSet r s, IsNearnessMinimizer f A B C (hankelSet r s) Xstar :=
+  exists_isNearnessMinimizer_of_linearSet hf A B C (hankelSet r s) (fun _ _ _ _ _ ↦ rfl)
     (fun h₁ h₂ a b c d h ↦ by simp [h₁ a b c d h, h₂ a b c d h])
-    (fun r _ hW a b c d h ↦ by simp [hW a b c d h])
+    (fun t _ hW a b c d h ↦ by simp [hW a b c d h])
 
 /-- Proposition 5.4(a), circulant matrices `circulantSet k`. -/
 theorem exists_isNearnessMinimizer_circulantSet (k : ℕ) {f : Matrix m n ℝ → ℝ}
@@ -913,7 +913,7 @@ variable {m n : Type*} [Fintype m] [Fintype n] [DecidableEq n]
 
 /-- Singular value soft-thresholding at `1 / μ`:
 `σ_* i = if σ i > 1 / μ then σ i - 1 / μ else 0`. -/
-noncomputable def nuclearProxSingularValues (μ : ℝ) {r : Type*} (σ : r → ℝ) : r → ℝ :=
+@[expose] noncomputable def nuclearProxSingularValues (μ : ℝ) {r : Type*} (σ : r → ℝ) : r → ℝ :=
   fun i ↦ if σ i > 1 / μ then σ i - 1 / μ else 0
 
 /-- Definitional expansion of `nuclearProxSingularValues`. -/
@@ -1053,11 +1053,11 @@ section Lemma56
 variable {m n : Type*} [Fintype m] [Fintype n] [DecidableEq n]
 
 /-- Prefix average `(∑_{j < k} σ_j - 1 / μ) / k` used in Lemma 5.6. -/
-noncomputable def spectralPrefixAvg (μ : ℝ) {r : ℕ} (σ : Fin r → ℝ) (k : ℕ) : ℝ :=
+@[expose] noncomputable def spectralPrefixAvg (μ : ℝ) {r : ℕ} (σ : Fin r → ℝ) (k : ℕ) : ℝ :=
   (1 / (k : ℝ)) * ((∑ j : Fin k, if hj : j.1 < r then σ ⟨j.1, hj⟩ else 0) - 1 / μ)
 
 /-- Candidate active index set `{k ∈ {1, ..., r} | spectralPrefixAvg μ σ k ≤ σ_{k-1}}`. -/
-noncomputable def spectralIndexSet (μ : ℝ) {r : ℕ} (σ : Fin r → ℝ) : Finset ℕ :=
+@[expose] noncomputable def spectralIndexSet (μ : ℝ) {r : ℕ} (σ : Fin r → ℝ) : Finset ℕ :=
   (Finset.Icc 1 r).filter fun k ↦
     if hk : 0 < k ∧ k ≤ r then spectralPrefixAvg μ σ k ≤ σ ⟨k - 1, by omega⟩ else False
 
@@ -1070,17 +1070,18 @@ private lemma one_mem_spectralIndexSet {μ : ℝ} (hμ : 0 < μ) {r : ℕ} (hr :
 
 /-- Active truncation index `l ∈ {1, ..., r}` (or `0` when `r = 0`) for the spectral-norm proximal
 operator. -/
-noncomputable def spectralProxIndex (μ : ℝ) {r : ℕ} (σ : Fin r → ℝ) : ℕ :=
+@[expose] noncomputable def spectralProxIndex (μ : ℝ) {r : ℕ} (σ : Fin r → ℝ) : ℕ :=
   if h : 0 < r ∧ (spectralIndexSet μ σ).Nonempty then (spectralIndexSet μ σ).max' h.2 else 0
 
 /-- Repaired nonnegatively clipped threshold
 `τ = max 0 ((1 / l) * (∑_{j < l} σ_j - 1 / μ))`. -/
-noncomputable def spectralProxThreshold (μ : ℝ) {r : ℕ} (σ : Fin r → ℝ) : ℝ :=
+@[expose] noncomputable def spectralProxThreshold (μ : ℝ) {r : ℕ} (σ : Fin r → ℝ) : ℝ :=
   max 0 (spectralPrefixAvg μ σ (spectralProxIndex μ σ))
 
 /-- Repaired spectral-norm proximal singular values:
 `σ_* i = if i < l then max 0 ((1 / l) * (∑_{j < l} σ_j - 1 / μ)) else σ i`. -/
-noncomputable def spectralProxSingularValues (μ : ℝ) {r : ℕ} (σ : Fin r → ℝ) : Fin r → ℝ :=
+@[expose] noncomputable def spectralProxSingularValues
+    (μ : ℝ) {r : ℕ} (σ : Fin r → ℝ) : Fin r → ℝ :=
   fun i ↦ if i.1 < spectralProxIndex μ σ then spectralProxThreshold μ σ else σ i
 
 private lemma spectralProx_properties {μ : ℝ} (hμ : 0 < μ) {r : ℕ} (hr : 0 < r)
@@ -1180,7 +1181,7 @@ private lemma spectralProx_properties {μ : ℝ} (hμ : 0 < μ) {r : ℕ} (hr : 
         rw [havg_sum, ← mul_assoc, mul_one_div_cancel hl_real_pos.ne', one_mul]
       rw [hlτ, sub_sub_cancel, mul_one_div_cancel hμ.ne', one_mul]; exact ⟨le_rfl, rfl⟩
 
-/-- **Lemma 5.6 (`\label{lem:spec}`, repaired)**: Given `μ > 0` and an ordered SVD
+/-- **Lemma 5.6 (repaired)**: Given `μ > 0` and an ordered SVD
 `M = U * diagonal σ * Vᵀ` (`σ_0 ≥ σ_1 ≥ ... ≥ σ_{r-1} ≥ 0`), the clipped simplex-projected
 singular values `σ_* = spectralProxSingularValues μ σ` yield a global minimizer
 `Y_* = U * diagonal σ_* * Vᵀ` of `Y ↦ ‖Y‖_{S,∞} + (μ / 2) * ‖Y - M‖_F ^ 2`. -/
@@ -1262,7 +1263,7 @@ theorem existsUnique_schattenProxRoot {p μ s : ℝ} (hp : 1 < p) (hμ : 0 < μ)
     hstrict.injOn hy_nn hx₀_mem.1 (hy_eq.trans hx₀_eq.symm)⟩
 
 /-- The unique nonnegative root `x ≥ 0` of `p * x ^ (p - 1) + μ * (x - s) = 0`. -/
-noncomputable def schattenProxRoot (p μ s : ℝ) : ℝ :=
+@[expose] noncomputable def schattenProxRoot (p μ s : ℝ) : ℝ :=
   if h : 1 < p ∧ 0 < μ ∧ 0 ≤ s then (existsUnique_schattenProxRoot h.1 h.2.1 h.2.2).choose else 0
 
 theorem schattenProxRoot_nonneg {p μ s : ℝ} (hp : 1 < p) (hμ : 0 < μ) (hs : 0 ≤ s) :
@@ -1276,7 +1277,8 @@ theorem schattenProxRoot_spec {p μ s : ℝ} (hp : 1 < p) (hμ : 0 < μ) (hs : 0
     (existsUnique_schattenProxRoot hp hμ hs).choose_spec.1.2
 
 /-- Coordinatewise Schatten `p`-proximal singular value mapping. -/
-noncomputable def schattenProxSingularValues (p μ : ℝ) {r : Type*} (σ : r → ℝ) : r → ℝ :=
+@[expose] noncomputable def schattenProxSingularValues
+    (p μ : ℝ) {r : Type*} (σ : r → ℝ) : r → ℝ :=
   fun i ↦ schattenProxRoot p μ (σ i)
 
 private lemma rpow_tangent_ineq {p a b : ℝ} (hp : 1 < p) (ha : 0 ≤ a) (hb : 0 ≤ b) :
@@ -1304,10 +1306,9 @@ private lemma rpow_tangent_ineq {p a b : ℝ} (hp : 1 < p) (ha : 0 ≤ a) (hb : 
           ⟨le_rfl, hab⟩ ⟨hab, le_rfl⟩ hab
         dsimp only [g] at this; linarith
       · have := antitoneOn_of_deriv_nonpos (convex_Icc b a) hg_cont.continuousOn (hdiff hb_pos)
-          (fun t ht ↦ by
-            have ht_pos : 0 < t := lt_of_lt_of_le hb_pos (interior_subset ht).1
-            rw [(hderiv t ht_pos).deriv]
-            nlinarith [Real.rpow_le_rpow ht_pos.le (interior_subset ht).2 hp1.le])
+          (fun t ht ↦ by have ht_pos : 0 < t := lt_of_lt_of_le hb_pos (interior_subset ht).1
+                         rw [(hderiv t ht_pos).deriv]
+                         nlinarith [Real.rpow_le_rpow ht_pos.le (interior_subset ht).2 hp1.le])
           ⟨le_rfl, hba⟩ ⟨hba, le_rfl⟩ hba
         dsimp only [g] at this; linarith
 
@@ -1424,21 +1425,21 @@ theorem isMinOn_schattenProx_svd {r : Type*} [Fintype r] [DecidableEq r]
 
 end Lemma57
 
-/-! ### 7. Unified Schatten Proximal Operator and Algorithm 5.8 -/
+/-! ### 7. Unified Schatten Proximal Operator and Algorithm 3 -/
 
-section Algorithm58
-
+section Algorithm3
 variable {m n p q : Type*} [Fintype m] [Fintype n] [DecidableEq n] [Fintype p] [Fintype q]
 
 /-- The Schatten `p`-proximal loss term: `‖Y‖_{S,∞}` for `p = ⊤`,
 `‖Y‖_{S,1}` for `p = 1`, and `‖Y‖_{S,p}^p` for `1 < p < ⊤`. -/
-noncomputable def schattenProxLoss (p : ℝ≥0∞) (Y : Matrix m n ℝ) : ℝ :=
+@[expose] noncomputable def schattenProxLoss (p : ℝ≥0∞) (Y : Matrix m n ℝ) : ℝ :=
   if p = ⊤ then Matrix.spectralNorm Y else if p = 1 then Matrix.nuclearNorm Y
   else (Matrix.schattenNorm p.toReal Y) ^ p.toReal
 
 /-- Explicit Schatten `p`-proximal update operator `schattenProxUpdate p μ M`
-(`\label{alg:Schatten}`, lines 3–13 of Algorithm 5.8). -/
-noncomputable def schattenProxUpdate (p : ℝ≥0∞) (μ : ℝ) (M : Matrix m n ℝ) : Matrix m n ℝ :=
+(Algorithm 3, lines 3–13). -/
+@[expose] noncomputable def schattenProxUpdate
+    (p : ℝ≥0∞) (μ : ℝ) (M : Matrix m n ℝ) : Matrix m n ℝ :=
   let em := Fintype.equivFin m; let en := Fintype.equivFin n
   let D := Matrix.canonicalThinSVD (M.submatrix em.symm en.symm)
   (D.U.submatrix em id) * Matrix.diagonal (if p = ⊤ then spectralProxSingularValues μ D.s
@@ -1453,8 +1454,7 @@ private lemma submatrix_equiv_isOrthonormalCols {k : Type*} [Fintype k] {s : ℕ
     (congrFun (congrFun (Matrix.isOrthonormalCols_iff.mp hW) a) b)
 
 /-- Optimality of `schattenProxUpdate p μ M` for every `1 ≤ p ≤ ⊤` and `0 < μ`. -/
-theorem isMinOn_schattenProxUpdate {p : ℝ≥0∞} (hp : 1 ≤ p) {μ : ℝ} (hμ : 0 < μ)
-    (M : Matrix m n ℝ) :
+theorem isMinOn_schattenProxUpdate {p : ℝ≥0∞} (hp : 1 ≤ p) {μ : ℝ} (hμ : 0 < μ) (M : Matrix m n ℝ) :
     IsMinOn (fun Y : Matrix m n ℝ ↦ schattenProxLoss p Y + (μ / 2) * ‖Y - M‖ ^ 2) Set.univ
       (schattenProxUpdate p μ M) := by
   let em := Fintype.equivFin m; let en := Fintype.equivFin n
@@ -1472,20 +1472,20 @@ theorem isMinOn_schattenProxUpdate {p : ℝ≥0∞} (hp : 1 ≤ p) {μ : ℝ} (h
   · simp only [schattenProxLoss, schattenProxUpdate, hone, ↓reduceIte]
     exact isMinOn_nuclearProx_svd hμ (submatrix_equiv_isOrthonormalCols em D.U hD.1.1)
       (submatrix_equiv_isOrthonormalCols en D.V hD.1.2.1) hD.1.2.2.1 hM
-  have hp1 : 1 < p.toReal := by
-    simpa using (ENNReal.toReal_lt_toReal ENNReal.one_ne_top htop).mpr
-      (lt_of_le_of_ne hp (Ne.symm hone))
+  have hp1 : 1 < p.toReal := by simpa using
+    (ENNReal.toReal_lt_toReal ENNReal.one_ne_top htop).mpr (lt_of_le_of_ne hp (Ne.symm hone))
   simp only [schattenProxLoss, schattenProxUpdate, htop, hone, ↓reduceIte]
   exact isMinOn_schattenProx_svd hp1 hμ (submatrix_equiv_isOrthonormalCols em D.U hD.1.1)
     (submatrix_equiv_isOrthonormalCols en D.V hD.1.2.1) hD.1.2.2.1 hM
 
-/-- **Algorithm 5.8**: Any sequence `(X, Y, Δ)` generated with
+/-- **Algorithm 3**: Any sequence `(X, Y, Δ)` generated with
 `Y (k + 1) = schattenProxUpdate p μ (A + Δ k - B * X (k + 1) * C)` satisfies the Dykstra
 recurrence `IsDykstraSequence (schattenProxLoss p) A B C S μ X Y Δ`. -/
 theorem isDykstraSequence_of_schattenProxUpdate {r : ℝ≥0∞} (hr : 1 ≤ r) {μ : ℝ} (hμ : 0 < μ)
     (A : Matrix m n ℝ) (B : Matrix m p ℝ) (C : Matrix q n ℝ) (S : Set (Matrix p q ℝ))
     (X : ℕ → Matrix p q ℝ) (Y : ℕ → Matrix m n ℝ) (Δ : ℕ → Matrix m n ℝ)
-    (hX : ∀ k : ℕ, IsMinOn (fun X' ↦ ‖Y k - A + B * X' * C - Δ k‖ ^ 2) S (X (k + 1)))
+    (hX : ∀ k : ℕ, X (k + 1) ∈ S ∧
+      IsMinOn (fun X' ↦ ‖Y k - A + B * X' * C - Δ k‖ ^ 2) S (X (k + 1)))
     (hY : ∀ k : ℕ, Y (k + 1) = schattenProxUpdate r μ (A + Δ k - B * X (k + 1) * C))
     (hΔ : ∀ k : ℕ, Δ (k + 1) = Δ k - Y (k + 1) + A - B * X (k + 1) * C) :
     IsDykstraSequence (schattenProxLoss r) A B C S μ X Y Δ :=
@@ -1493,6 +1493,5 @@ theorem isDykstraSequence_of_schattenProxUpdate {r : ℝ≥0∞} (hr : 1 ≤ r) 
     rw [hY k]; convert isMinOn_schattenProxUpdate hr hμ (A + Δ k - B * X (k + 1) * C) using 2
     congr 2; abel_nf, hΔ⟩
 
-end Algorithm58
-
+end Algorithm3
 end Papers.arxiv_2605_30181

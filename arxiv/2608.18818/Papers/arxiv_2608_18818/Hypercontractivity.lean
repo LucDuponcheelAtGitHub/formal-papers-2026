@@ -40,7 +40,7 @@ It re-exports `Papers.arxiv_2608_18818.Hypercontractivity.PhaseFourierBasis`.
 
 ## Source correspondence
 
-* `Lonely_Runners_Function_Fields_Xiyu_Hu_v6.tex` (`arXiv:2608.18818v6`), Section 4,
+* `Lonely_Runners_Function_Fields_Xiyu_Hu_v6.tex` (`arXiv:2608.18818v2`), Section 4,
   Subsection 4.2:
   - Lemma 4.3:
     `uniformLpNorm_le_of_mem_hammingLevelSubspace`, `exists_hypercontractive_bound`.

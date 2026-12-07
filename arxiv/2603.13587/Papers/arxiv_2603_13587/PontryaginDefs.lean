@@ -1,7 +1,7 @@
 module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Ye Feng, Jianfeng Lu, "State-space models
-   through the lens of ensemble control", arXiv:2603.13587, https://arxiv.org/abs/2603.13587.
+   through the lens of ensemble control", arXiv:2603.13587v1, https://arxiv.org/abs/2603.13587.
    Original paper copyright (c) 2026 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -39,7 +39,7 @@ and needle control primitives for problem $(\mathbf{P})$, proved under standard 
 ## Source correspondence
 
 Anchored to `main.tex` (`arXiv:2603.13587v1`, Section 3):
-Assumptions `(A1)–(A6)` of Theorem 3.1 (`\label{thm:cont_max_prin}`, `main.tex:508-532`).
+Assumptions `(A1)–(A6)` of Theorem 3.1 (`main.tex:508-532`).
 
 ## Formalization Notes
 
@@ -144,7 +144,7 @@ structure EnsemblePMPAssumption {n m : ℕ} {Ω : Type*} [MetricSpace Ω] [Measu
     ‖gradient (fun y ↦ P.L t y u ω) x‖ ≤ M
 
 /-- Definitional characterization of `EnsemblePMPAssumption`. -/
-@[simp, grind =]
+@[grind =]
 theorem ensemblePMPAssumption_iff {n m : ℕ} {Ω : Type*} [MetricSpace Ω] [MeasurableSpace Ω]
     [BorelSpace Ω] {P : EnsembleProblem n m Ω}
     {u_star : ℝ → EuclideanSpace ℝ (Fin m)} {x_star : ℝ → Ω → EuclideanSpace ℝ (Fin n)}

@@ -2,8 +2,8 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Chance Sanford, "On a Notion of Density
-   Related to Restricted Diophantine Approximation", arXiv:2610.27497,
-   https://arxiv.org/abs/2610.27497. Original paper copyright (c) 2026 the author(s), licensed
+   Related to Restricted Diophantine Approximation", arXiv:2610.27497v1,
+   https://arxiv.org/abs/2610.27497v1. Original paper copyright (c) 2026 Chance Sanford, licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
    statements and proofs translated and formalized in Lean 4; no endorsement by the original
@@ -31,7 +31,7 @@ $\underline{\varepsilon}(\mathcal{A}) := \liminf_{q \to \infty} \frac{\log \math
 and
 $\overline{\varepsilon}(\mathcal{A}) := \limsup_{q \to \infty} \frac{\log \mathcal{A}(q)}{\log q}$
 used in Sections 3, 4, 6, and 7 of *On a Notion of Density Related to Restricted Diophantine
-Approximation* (`arXiv:2610.27497`, `main_generalized.tex`).
+Approximation* (`arXiv:2610.27497v1`, `main_generalized.tex`).
 
 ## Main declarations
 
@@ -50,7 +50,7 @@ Approximation* (`arXiv:2610.27497`, `main_generalized.tex`).
   convergence characterization (Section 3, Remark 3).
 -/
 
-@[expose] public section
+public section
 
 open Asymptotics Filter Set
 open scoped Topology
@@ -67,6 +67,7 @@ theorem finite_setOf_val_lt (n : ℕ) : {v : ℕ+ | (v : ℕ) < n}.Finite :=
 
 /-- Strict prefix counting function $\mathcal{A}(n) := \#\{a \in \mathcal{A} : a < n\}$ on
 subsets $\mathcal{A} \subseteq \mathbb{N}^+$. -/
+@[expose]
 noncomputable def countingFn (A : Set ℕ+) (n : ℕ) : ℕ :=
   (A ∩ {v : ℕ+ | (v : ℕ) < n}).ncard
 
@@ -150,12 +151,14 @@ section LogDensity
 /-- Lower logarithmic density
 $\underline{\varepsilon}(\mathcal{A}) := \liminf_{q \to \infty} \frac{\log \mathcal{A}(q)}{\log q}$
 of $\mathcal{A} \subseteq \mathbb{N}^+$. -/
+@[expose]
 noncomputable def lowerLogDensity (A : Set ℕ+) : ℝ :=
   liminf (fun q : ℕ ↦ Real.log (countingFn A q : ℝ) / Real.log (q : ℝ)) atTop
 
 /-- Upper logarithmic density
 $\overline{\varepsilon}(\mathcal{A}) := \limsup_{q \to \infty} \frac{\log \mathcal{A}(q)}{\log q}$
 of $\mathcal{A} \subseteq \mathbb{N}^+$. -/
+@[expose]
 noncomputable def upperLogDensity (A : Set ℕ+) : ℝ :=
   limsup (fun q : ℕ ↦ Real.log (countingFn A q : ℝ) / Real.log (q : ℝ)) atTop
 

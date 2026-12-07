@@ -1,7 +1,7 @@
 module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Jules Pitcho, "On the existence of
-   Markovian measures on continuous paths", arXiv:2605.29036v4 (v4),
+   Markovian measures on continuous paths", arXiv:2605.29036v2 (v4),
    https://arxiv.org/abs/2605.29036. Original paper copyright (c) 2026 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -18,7 +18,7 @@ public import Mathlib.Topology.UniformSpace.OfCompactT2
 # Uniform Structures, Compact Spaces, and Compact Convergence
 
 Formalization of Section 2 of Jules Pitcho, *On the existence of Markovian
-measures on continuous paths* (`arXiv:2605.29036v4`).
+measures on continuous paths* (`arXiv:2605.29036v2`).
 
 We formalize neighborhood-system characterization of topologies, topology and Hausdorff separation
 of uniform spaces, uniform isomorphisms and order comparison of uniformities, initial uniformities,
@@ -121,7 +121,7 @@ metrizability, separability, and countable uniformity generation on `C(X, Y)`.
 
 ## Formalization Notes
 
-* In `arXiv:2605.29036v4`, `\label{theorem_hausdorff_complete}(2)` (Section 2.11) states that if
+* In `arXiv:2605.29036v2`, `\label{theorem_hausdorff_complete}(2)` (Section 2.11) states that if
   `Y` is complete then `𝓒_𝔖(X; Y)` is complete for any family `𝔖` of subsets of `X`. Completeness
   holds unconditionally on the full function space `𝓕_𝔖(X; Y)` (`completeSpace_uniformOnFun`) and
   on `𝓒_𝔖(X; Y)` whenever `X` is coherent with `𝔖`

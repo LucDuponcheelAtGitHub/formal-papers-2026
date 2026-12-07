@@ -3,7 +3,7 @@ module
 Source paper attribution (adapted work):
 Authors: Jinglong Zhao
 Title: "Optimal Control Variates for Survey Sampling and Causal Inference"
-Source: arXiv:2608.15333 (v1), https://arxiv.org/abs/2608.15333v1
+Source: arXiv:2608.15333 (v2), https://arxiv.org/abs/2608.15333v2
 Copyright: Copyright (c) 2026 Jinglong Zhao. Retained under CC BY 4.0.
 License: Creative Commons Attribution 4.0 International (CC BY 4.0)
   https://creativecommons.org/licenses/by/4.0/
@@ -32,7 +32,7 @@ its positive-semidefiniteness and sparsity bounds under `[0, 1]`-boundedness and
 neighborhoods, the general `p`-variate control variate estimator and its unconditional Moore–Penrose
 pseudoinverse variance minimization identities, and i.i.d. second-moment outer expectation formulas
 from Jinglong Zhao, *"Optimal Control Variates for Survey Sampling and Causal Inference"*
-(`arXiv:2608.15333v1`), under standard Lean axioms.
+(`arXiv:2608.15333v2`), under standard Lean axioms.
 
 ## Main declarations
 
@@ -61,14 +61,14 @@ from Jinglong Zhao, *"Optimal Control Variates for Survey Sampling and Causal In
 
 ## Source correspondence
 
-Corresponds to `main.tex` (`arXiv:2608.15333v1`):
+Corresponds to `main.tex` (`arXiv:2608.15333v2`):
 - Pairwise design covariance matrix and dependency-neighborhood bounds in Sections 2, 3, EC.1, and
-  EC.4: `covMatrixOfRV`, `posSemidef_covMatrixOfRV`, `sum_abs_covMatrixOfRV_le`,
-  `abs_mulVec_covMatrixOfRV_le`, `dotProduct_covMatrixOfRV_mulVec_le`.
-- General `p`-variate control variate quadratic expansion (`\label{eqn:VarianceCVCausalInference}`,
-  line 3909), Moore–Penrose optimal coefficients (`\label{eqn:OPTgammas:CI}`, line 1797), optimal
-  variance formula (`\label{eqn:OPTvariance}`, line 3883), and quadratic regret comparison
-  (`\label{eqn:VarComparison}`, line 4886): `controlVariate`, `variance_controlVariate_eq`,
+  EC.4: `covMatrixOfRV`, `posSemidef_covMatrixOfRV`, `memLp_two_of_mem_Icc`,
+  `sum_abs_covMatrixOfRV_le`, `abs_mulVec_covMatrixOfRV_le`, `dotProduct_covMatrixOfRV_mulVec_le`.
+- General `p`-variate control variate quadratic expansion (Eq. (EC.49), `main.tex:3909`),
+  Moore–Penrose optimal coefficients (Eq. (EC.5), `main.tex:1797`), optimal
+  variance formula (Eq. (EC.42), `main.tex:3883`), and quadratic regret comparison
+  (Eq. (EC.59), `main.tex:4886`): `controlVariate`, `variance_controlVariate_eq`,
   `optControlVariateCoeff`, `covMatrixOfRV_mulVec_optControlVariateCoeff`,
   `variance_controlVariate_sub_opt`, `variance_controlVariate_opt_le`,
   `variance_controlVariate_opt_eq`.
@@ -76,7 +76,7 @@ Corresponds to `main.tex` (`arXiv:2608.15333v1`):
   `integral_mul_iid_eq`, `integral_mul_iid_pair_eq`.
 -/
 
-@[expose] public section
+public section
 
 open MeasureTheory ProbabilityTheory Set
 open scoped Matrix ProbabilityTheory
@@ -95,14 +95,14 @@ noncomputable def covMatrixOfRV {Ω ι : Type*} [MeasurableSpace Ω] (P : Measur
 
 /-- Definitional unfolding of `covMatrixOfRV`. -/
 theorem covMatrixOfRV_def {Ω ι : Type*} [MeasurableSpace Ω] (P : Measure Ω) (D : ι → Ω → ℝ) :
-    covMatrixOfRV P D = fun i j ↦ covariance (D i) (D j) P :=
+    covMatrixOfRV P D = fun i j ↦ covariance (D i) (D j) P := by
   rfl
 
 /-- Entrywise evaluation of `covMatrixOfRV`. -/
 @[simp, grind =]
 theorem covMatrixOfRV_apply {Ω ι : Type*} [MeasurableSpace Ω] (P : Measure Ω) (D : ι → Ω → ℝ)
     (i j : ι) :
-    covMatrixOfRV P D i j = covariance (D i) (D j) P :=
+    covMatrixOfRV P D i j = covariance (D i) (D j) P := by
   rfl
 
 /-- The pairwise covariance matrix `covMatrixOfRV P D` is symmetric. -/
@@ -157,8 +157,8 @@ theorem posSemidef_covMatrixOfRV {Ω ι : Type*} [MeasurableSpace Ω]
 /-- Any measurable `[0, 1]`-valued random variable on a probability space belongs to `ℒ²(P)`. -/
 theorem memLp_two_of_mem_Icc {Ω : Type*} [MeasurableSpace Ω] {P : Measure Ω}
     [IsProbabilityMeasure P] {X : Ω → ℝ} (hmeas : Measurable X)
-    (hbdd : ∀ ω, X ω ∈ Set.Icc (0 : ℝ) 1) : MemLp X 2 P :=
-  memLp_of_bounded (Filter.Eventually.of_forall hbdd) hmeas.aestronglyMeasurable 2
+    (hbdd : ∀ ω, X ω ∈ Set.Icc (0 : ℝ) 1) : MemLp X 2 P := by
+  exact memLp_of_bounded (Filter.Eventually.of_forall hbdd) hmeas.aestronglyMeasurable 2
 
 /-- Centering a measurable `[0, 1]`-valued random variable on a probability space produces
 deviations bounded in absolute value by `1`. -/
@@ -178,16 +178,16 @@ neighborhood structure `N`. -/
 theorem hasDependencyNeighborhoods_sub_integral {Ω ι : Type*} [MeasurableSpace Ω]
     [DecidableEq ι] {P : Measure Ω} {D : ι → Ω → ℝ} {N : ι → Finset ι}
     (h : HasDependencyNeighborhoods P D N) :
-    HasDependencyNeighborhoods P (fun i ω ↦ D i ω - ∫ ω', D i ω' ∂P) N :=
-  h.comp fun i ↦ measurable_id.sub_const (∫ ω', D i ω' ∂P)
+    HasDependencyNeighborhoods P (fun i ω ↦ D i ω - ∫ ω', D i ω' ∂P) N := by
+  exact h.comp fun i ↦ measurable_id.sub_const (∫ ω', D i ω' ∂P)
 
 /-- Under `HasDependencyNeighborhoods P D N` for `[0, 1]`-valued random variables, `covMatrixOfRV`
 vanishes outside each dependency neighborhood: `covMatrixOfRV P D i j = 0` whenever `j ∉ N i`. -/
 theorem covMatrixOfRV_eq_zero_of_not_mem {Ω ι : Type*} [MeasurableSpace Ω] [DecidableEq ι]
     {P : Measure Ω} [IsProbabilityMeasure P] {D : ι → Ω → ℝ} {N : ι → Finset ι}
     (h : HasDependencyNeighborhoods P D N) (hbdd : ∀ i ω, D i ω ∈ Set.Icc (0 : ℝ) 1)
-    {i j : ι} (hj : j ∉ N i) : covMatrixOfRV P D i j = 0 :=
-  (h.indepFun_of_not_mem hj).covariance_eq_zero
+    {i j : ι} (hj : j ∉ N i) : covMatrixOfRV P D i j = 0 := by
+  exact (h.indepFun_of_not_mem hj).covariance_eq_zero
     (memLp_two_of_mem_Icc (h.measurable i) (hbdd i))
     (memLp_two_of_mem_Icc (h.measurable j) (hbdd j))
 
@@ -292,7 +292,7 @@ noncomputable def controlVariate {Ω : Type*} {p : ℕ} [MeasurableSpace Ω] (P 
 theorem controlVariate_def {Ω : Type*} {p : ℕ} [MeasurableSpace Ω] (P : Measure Ω)
     (θHat : Ω → ℝ) (XHat : Fin p → Ω → ℝ) (γ : Fin p → ℝ) :
     controlVariate P θHat XHat γ =
-      fun ω ↦ θHat ω - ∑ r : Fin p, γ r * (XHat r ω - ∫ ω', XHat r ω' ∂P) :=
+      fun ω ↦ θHat ω - ∑ r : Fin p, γ r * (XHat r ω - ∫ ω', XHat r ω' ∂P) := by
   rfl
 
 /-- Pointwise evaluation of `controlVariate`. -/
@@ -300,7 +300,7 @@ theorem controlVariate_def {Ω : Type*} {p : ℕ} [MeasurableSpace Ω] (P : Meas
 theorem controlVariate_apply {Ω : Type*} {p : ℕ} [MeasurableSpace Ω] (P : Measure Ω)
     (θHat : Ω → ℝ) (XHat : Fin p → Ω → ℝ) (γ : Fin p → ℝ) (ω : Ω) :
     controlVariate P θHat XHat γ ω =
-      θHat ω - ∑ r : Fin p, γ r * (XHat r ω - ∫ ω', XHat r ω' ∂P) :=
+      θHat ω - ∑ r : Fin p, γ r * (XHat r ω - ∫ ω', XHat r ω' ∂P) := by
   rfl
 
 /-- Unbiasedness invariance: for any coefficient vector `γ : Fin p → ℝ`, `controlVariate` has the
@@ -326,8 +326,8 @@ theorem integral_controlVariate {Ω : Type*} {p : ℕ} [MeasurableSpace Ω] {P :
 theorem memLp_two_controlVariate {Ω : Type*} {p : ℕ} [MeasurableSpace Ω] {P : Measure Ω}
     [IsProbabilityMeasure P] {θHat : Ω → ℝ} {XHat : Fin p → Ω → ℝ}
     (hθ : MemLp θHat 2 P) (hX : ∀ r, MemLp (XHat r) 2 P) (γ : Fin p → ℝ) :
-    MemLp (controlVariate P θHat XHat γ) 2 P :=
-  hθ.sub (memLp_finsetSum Finset.univ fun r _ ↦ ((hX r).sub (memLp_const _)).const_mul (γ r))
+    MemLp (controlVariate P θHat XHat γ) 2 P := by
+  exact hθ.sub (memLp_finsetSum Finset.univ fun r _ ↦ ((hX r).sub (memLp_const _)).const_mul (γ r))
 
 /-- Quadratic expansion of the variance of `controlVariate P θHat XHat γ` with respect to the
 coefficient vector `γ`. -/
@@ -361,7 +361,7 @@ noncomputable def optControlVariateCoeff {Ω : Type*} {p : ℕ} [MeasurableSpace
 theorem optControlVariateCoeff_def {Ω : Type*} {p : ℕ} [MeasurableSpace Ω]
     (P : Measure Ω) (θHat : Ω → ℝ) (XHat : Fin p → Ω → ℝ) :
     optControlVariateCoeff P θHat XHat =
-      (psdPinv (covMatrixOfRV P XHat)).mulVec (fun r ↦ covariance θHat (XHat r) P) :=
+      (psdPinv (covMatrixOfRV P XHat)).mulVec (fun r ↦ covariance θHat (XHat r) P) := by
   rfl
 
 private lemma covariance_eq_zero_of_variance_right_eq_zero {Ω : Type*} [MeasurableSpace Ω]
@@ -517,8 +517,8 @@ theorem integral_fst_mul_fst_iid_pair_eq {ΩY : Type*} {n : ℕ} [MeasurableSpac
     (hmem1 : MemLp (fun ω ↦ (Y ⟨0, hn⟩ ω).1) 2 PY) (i j : Fin n) :
     ∫ ωY, (Y i ωY).1 * (Y j ωY).1 ∂PY =
       (if i = j then variance (fun ω ↦ (Y ⟨0, hn⟩ ω).1) PY else 0) +
-        (∫ ωY, (Y ⟨0, hn⟩ ωY).1 ∂PY) ^ 2 :=
-  integral_mul_iid_eq (Y := fun k ω ↦ (Y k ω).1) hn
+        (∫ ωY, (Y ⟨0, hn⟩ ωY).1 ∂PY) ^ 2 := by
+  exact integral_mul_iid_eq (Y := fun k ω ↦ (Y k ω).1) hn
     (fun k ↦ measurable_fst.comp (hmeas k))
     (hindep.comp (fun _ ↦ Prod.fst) (fun _ ↦ measurable_fst))
     (fun k ↦ (hident k).comp measurable_fst) hmem1 i j
@@ -532,8 +532,8 @@ theorem integral_snd_mul_snd_iid_pair_eq {ΩY : Type*} {n : ℕ} [MeasurableSpac
     (hmem2 : MemLp (fun ω ↦ (Y ⟨0, hn⟩ ω).2) 2 PY) (i j : Fin n) :
     ∫ ωY, (Y i ωY).2 * (Y j ωY).2 ∂PY =
       (if i = j then variance (fun ω ↦ (Y ⟨0, hn⟩ ω).2) PY else 0) +
-        (∫ ωY, (Y ⟨0, hn⟩ ωY).2 ∂PY) ^ 2 :=
-  integral_mul_iid_eq (Y := fun k ω ↦ (Y k ω).2) hn
+        (∫ ωY, (Y ⟨0, hn⟩ ωY).2 ∂PY) ^ 2 := by
+  exact integral_mul_iid_eq (Y := fun k ω ↦ (Y k ω).2) hn
     (fun k ↦ measurable_snd.comp (hmeas k))
     (hindep.comp (fun _ ↦ Prod.snd) (fun _ ↦ measurable_snd))
     (fun k ↦ (hident k).comp measurable_snd) hmem2 i j
@@ -588,8 +588,8 @@ theorem integral_mul_iid_pair_eq {ΩY : Type*} {n : ℕ} [MeasurableSpace ΩY] {
         (∫ ωY, (Y ⟨0, hn⟩ ωY).2 ∂PY) ^ 2) ∧
     (∫ ωY, (Y i ωY).1 * (Y j ωY).2 ∂PY =
       (if i = j then covariance (fun ω ↦ (Y ⟨0, hn⟩ ω).1) (fun ω ↦ (Y ⟨0, hn⟩ ω).2) PY else 0) +
-        (∫ ωY, (Y ⟨0, hn⟩ ωY).1 ∂PY) * (∫ ωY, (Y ⟨0, hn⟩ ωY).2 ∂PY)) :=
-  ⟨integral_fst_mul_fst_iid_pair_eq hn hmeas hindep hident hmem1 i j,
+        (∫ ωY, (Y ⟨0, hn⟩ ωY).1 ∂PY) * (∫ ωY, (Y ⟨0, hn⟩ ωY).2 ∂PY)) := by
+  exact ⟨integral_fst_mul_fst_iid_pair_eq hn hmeas hindep hident hmem1 i j,
     integral_snd_mul_snd_iid_pair_eq hn hmeas hindep hident hmem2 i j,
     integral_fst_mul_snd_iid_pair_eq hn hmeas hindep hident hmem1 hmem2 i j⟩
 

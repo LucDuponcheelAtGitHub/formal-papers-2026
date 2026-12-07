@@ -1,5 +1,7 @@
 # Finite Configurations Cannot Generate a Constant Trace in Rule 30 (`arXiv:2609.09431`)
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of David Lee Condrey, *Finite Configurations Cannot Generate a Constant Trace in Rule 30* (`arXiv:2609.09431`), proved completely and unconditionally under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`) with zero `sorry`s and no external megatheorems.
 
 ## Formalization Notes
@@ -11,7 +13,7 @@ None. See `## Formalization Notes`.
 - **Title**: Finite Configurations Cannot Generate a Constant Trace in Rule 30
 - **Author**: David Lee Condrey (David L. Condrey)
 - **Copyright**: Copyright © 2026 David Lee Condrey (retained under the Creative Commons license below)
-- **Source**: [https://arxiv.org/abs/2609.09431](https://arxiv.org/abs/2609.09431) (`arXiv:2609.09431`, staged LaTeX source `zero-tail-note.tex`, dated September 2026)
+- **Source**: [https://arxiv.org/abs/2609.09431](https://arxiv.org/abs/2609.09431) (`arXiv:2609.09431v1`, staged LaTeX source `zero-tail-note.tex`, dated September 2026)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0), [https://creativecommons.org/licenses/by/4.0/](https://creativecommons.org/licenses/by/4.0/) (full legal code: [https://creativecommons.org/licenses/by/4.0/legalcode](https://creativecommons.org/licenses/by/4.0/legalcode))
 - **Disclaimer of Warranties**: The source work is provided under CC BY 4.0 without warranties (see Section 5 of the [CC BY 4.0 legal code](https://creativecommons.org/licenses/by/4.0/legalcode)).
 - **Modifications / Adaptation Notice**: The Lean 4 formalization modules under `Papers/arxiv_2609_09431/` and `Papers/arxiv_2609_09431.lean`, together with this `README.md`, constitute an AI-generated formalization adapted from the source preprint (translating and mechanizing its mathematical definitions, statements, and proofs in Lean 4). No endorsement by or affiliation with the original author or copyright holder is implied.

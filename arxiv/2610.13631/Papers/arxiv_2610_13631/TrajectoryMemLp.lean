@@ -26,15 +26,14 @@ Gaussian trajectory (`memLp_two_dpFedDROTrace`).
 
 ## Source correspondence
 
-- `main.tex`, Theorem `\label{thm:ergodic_convergence_dp_fed_dro}`
-  (lines 600–624) and Appendix A.7 (`\label{app:proof_thm3}`, lines 3013–3200).
+- `main.tex`, Theorem 3 (lines 600–624) and Appendix A.7 (lines 3013–3200).
 
 ## Formalization Notes
 
 None.
 -/
 
-@[expose] public section
+public section
 
 open MeasureTheory ProbabilityTheory
 open scoped BigOperators Matrix Matrix.Norms.Frobenius
@@ -214,11 +213,11 @@ theorem memLp_two_dpFedDROTrace {G K P T : ℕ} [NeZero K] {E : Type*}
       (∀ g : Fin G,
         MemLp
           (fun ω : ConvergenceTraceSpace G K P T ↦ (matrixFrobeniusEquiv K P).symm
-            ((dpFedDROTrace e r κ γ ρ η ν α N samples (traceXi ω) (traceZeta ω) k).M_tilde g))
+            ((dpFedDROTrace e r κ γ ρ η ν α N samples (traceXi ω) (traceZeta ω) k).MTilde g))
           2 (traceMeasure G K P T σ_M σ_lam) ∧
         MemLp
           (fun ω : ConvergenceTraceSpace G K P T ↦
-            (dpFedDROTrace e r κ γ ρ η ν α N samples (traceXi ω) (traceZeta ω) k).lam_tilde g)
+            (dpFedDROTrace e r κ γ ρ η ν α N samples (traceXi ω) (traceZeta ω) k).lamTilde g)
           2 (traceMeasure G K P T σ_M σ_lam) ∧
         MemLp
           (fun ω : ConvergenceTraceSpace G K P T ↦ (matrixFrobeniusEquiv K P).symm
@@ -245,7 +244,7 @@ theorem memLp_two_dpFedDROTrace {G K P T : ℕ} [NeZero K] {E : Type*}
       dpFedDROTrace e r κ γ ρ η ν α N samples (traceXi ω) (traceZeta ω) (k + 1)
     let S_prev : ConvergenceTraceSpace G K P T → ℝ := fun ω ↦
       ‖(st ω).M‖ + ∑ g : Fin G,
-        (‖(st ω).M_tilde g‖ + |(st ω).lam_tilde g| + ‖(st ω).mu g‖ + |(st ω).tau g|)
+        (‖(st ω).MTilde g‖ + |(st ω).lamTilde g| + ‖(st ω).mu g‖ + |(st ω).tau g|)
     have hnorm_eq : ∀ (f : ConvergenceTraceSpace G K P T → Matrix (Fin K) (Fin P) ℝ),
         (fun ω ↦ ‖(matrixFrobeniusEquiv K P).symm (f ω)‖) = fun ω ↦ ‖f ω‖ := fun f ↦ by
       ext ω
@@ -258,8 +257,8 @@ theorem memLp_two_dpFedDROTrace {G K P T : ℕ} [NeZero K] {E : Type*}
       exact Finset.induction_on Finset.univ (by simp)
         fun g s hg ihs ↦ by
           simp_rw [Finset.sum_insert hg]
-          have hMt_norm : MemLp (fun ω ↦ ‖(st ω).M_tilde g‖) 2 P_tr := by
-            rw [← hnorm_eq (fun ω ↦ (st ω).M_tilde g)]
+          have hMt_norm : MemLp (fun ω ↦ ‖(st ω).MTilde g‖) 2 P_tr := by
+            rw [← hnorm_eq (fun ω ↦ (st ω).MTilde g)]
             exact (ih_g g).1.norm
           have hmu_norm : MemLp (fun ω ↦ ‖(st ω).mu g‖) 2 P_tr := by
             rw [← hnorm_eq (fun ω ↦ (st ω).mu g)]
@@ -269,75 +268,75 @@ theorem memLp_two_dpFedDROTrace {G K P T : ℕ} [NeZero K] {E : Type*}
     have hM_le : ∀ ω, ‖(st ω).M‖ ≤ S_prev ω := fun ω ↦
       le_add_of_nonneg_right (Finset.sum_nonneg fun g _ ↦ by positivity)
     have h_client_le : ∀ g ω,
-        ‖(st ω).M_tilde g‖ + |(st ω).lam_tilde g| + ‖(st ω).mu g‖ + |(st ω).tau g| ≤ S_prev ω :=
+        ‖(st ω).MTilde g‖ + |(st ω).lamTilde g| + ‖(st ω).mu g‖ + |(st ω).tau g| ≤ S_prev ω :=
       fun g ω ↦
         (Finset.single_le_sum
           (f := fun g' : Fin G ↦
-            ‖(st ω).M_tilde g'‖ + |(st ω).lam_tilde g'| + ‖(st ω).mu g'‖ + |(st ω).tau g'|)
+            ‖(st ω).MTilde g'‖ + |(st ω).lamTilde g'| + ‖(st ω).mu g'‖ + |(st ω).tau g'|)
           (fun g' _ ↦ by positivity) (Finset.mem_univ g)).trans
           (le_add_of_nonneg_left (norm_nonneg (st ω).M))
     let Cφ := dualNormEquivConst e
     have hM_tilde_next : ∀ g : Fin G,
-        MemLp (fun ω ↦ (matrixFrobeniusEquiv K P).symm ((st_next ω).M_tilde g)) 2 P_tr :=
+        MemLp (fun ω ↦ (matrixFrobeniusEquiv K P).symm ((st_next ω).MTilde g)) 2 P_tr :=
       fun g ↦ by
         let cM := |ρ + (η g)⁻¹|⁻¹
         let L_loss := ∑ n : Fin (N g), Real.sqrt 2 * ‖WithLp.toLp 2 (e (samples g n).1)‖
         let K_M : ℝ := cM * (Cφ + |γ| * Cφ ^ 2 + |γ| * Cφ + |ρ| + |ρ| + |(η g)⁻¹|)
         let B_M : ℝ := cM * ((N g : ℝ)⁻¹ * L_loss)
-        have hbd : ∀ ω, ‖(matrixFrobeniusEquiv K P).symm ((st_next ω).M_tilde g)‖ ≤
+        have hbd : ∀ ω, ‖(matrixFrobeniusEquiv K P).symm ((st_next ω).MTilde g)‖ ≤
             B_M + (K_M * S_prev ω + ‖(matrixFrobeniusEquiv K P).symm (traceXi ω k g)‖) :=
           fun ω ↦ by
-            have hstep : (st_next ω).M_tilde g = dpClientUpdateM e κ γ ρ (η g) (samples g)
-                (st ω).M ((st ω).M_tilde g) ((st ω).lam_tilde g) ((st ω).mu g) ((st ω).tau g) +
+            have hstep : (st_next ω).MTilde g = dpClientUpdateM e κ γ ρ (η g) (samples g)
+                (st ω).M ((st ω).MTilde g) ((st ω).lamTilde g) ((st ω).mu g) ((st ω).tau g) +
                 traceXi ω k g :=
               dpFedDROStep_M_tilde e r κ γ ρ η ν α N samples
                 (st ω) (traceXi ω k) (traceZeta ω k) g
             rw [(matrixFrobeniusEquiv K P).symm.norm_map, (matrixFrobeniusEquiv K P).symm.norm_map,
               hstep]
             have htri := norm_add_le
-              (dpClientUpdateM e κ γ ρ (η g) (samples g) (st ω).M ((st ω).M_tilde g)
-                ((st ω).lam_tilde g) ((st ω).mu g) ((st ω).tau g))
+              (dpClientUpdateM e κ γ ρ (η g) (samples g) (st ω).M ((st ω).MTilde g)
+                ((st ω).lamTilde g) ((st ω).mu g) ((st ω).tau g))
               (traceXi ω k g)
             have hupd := norm_dpClientUpdateM_le e κ γ ρ (η g) (samples g)
-              (st ω).M ((st ω).M_tilde g) ((st ω).lam_tilde g) ((st ω).mu g) ((st ω).tau g)
+              (st ω).M ((st ω).MTilde g) ((st ω).lamTilde g) ((st ω).mu g) ((st ω).tau g)
             have hS1 := hM_le ω
             have hSg := h_client_le g ω
-            have hMt : ‖(st ω).M_tilde g‖ ≤ S_prev ω := by
-              linarith [abs_nonneg ((st ω).lam_tilde g), norm_nonneg ((st ω).mu g),
+            have hMt : ‖(st ω).MTilde g‖ ≤ S_prev ω := by
+              linarith [abs_nonneg ((st ω).lamTilde g), norm_nonneg ((st ω).mu g),
                 abs_nonneg ((st ω).tau g)]
-            have hlt : |(st ω).lam_tilde g| ≤ S_prev ω := by
-              linarith [norm_nonneg ((st ω).M_tilde g), norm_nonneg ((st ω).mu g),
+            have hlt : |(st ω).lamTilde g| ≤ S_prev ω := by
+              linarith [norm_nonneg ((st ω).MTilde g), norm_nonneg ((st ω).mu g),
                 abs_nonneg ((st ω).tau g)]
             have hmu : ‖(st ω).mu g‖ ≤ S_prev ω := by
-              linarith [norm_nonneg ((st ω).M_tilde g), abs_nonneg ((st ω).lam_tilde g),
+              linarith [norm_nonneg ((st ω).MTilde g), abs_nonneg ((st ω).lamTilde g),
                 abs_nonneg ((st ω).tau g)]
             have htau : |(st ω).tau g| ≤ S_prev ω := by
-              linarith [norm_nonneg ((st ω).M_tilde g), abs_nonneg ((st ω).lam_tilde g),
+              linarith [norm_nonneg ((st ω).MTilde g), abs_nonneg ((st ω).lamTilde g),
                 norm_nonneg ((st ω).mu g)]
-            have hinner : Cφ * (|(st ω).tau g| + |γ| * (Cφ * ‖(st ω).M_tilde g‖) +
-                |γ| * |(st ω).lam_tilde g|) + |ρ| * (‖(st ω).M‖ + ‖(st ω).mu g‖) +
-                |(η g)⁻¹| * ‖(st ω).M_tilde g‖ ≤
+            have hinner : Cφ * (|(st ω).tau g| + |γ| * (Cφ * ‖(st ω).MTilde g‖) +
+                |γ| * |(st ω).lamTilde g|) + |ρ| * (‖(st ω).M‖ + ‖(st ω).mu g‖) +
+                |(η g)⁻¹| * ‖(st ω).MTilde g‖ ≤
                 (Cφ + |γ| * Cφ ^ 2 + |γ| * Cφ + |ρ| + |ρ| + |(η g)⁻¹|) * S_prev ω := by
               have hCφ : 0 ≤ Cφ := dualNormEquivConst_nonneg e
               have h1 : Cφ * |(st ω).tau g| ≤ Cφ * S_prev ω :=
                 mul_le_mul_of_nonneg_left htau hCφ
-              have h2 : |γ| * Cφ ^ 2 * ‖(st ω).M_tilde g‖ ≤ |γ| * Cφ ^ 2 * S_prev ω :=
+              have h2 : |γ| * Cφ ^ 2 * ‖(st ω).MTilde g‖ ≤ |γ| * Cφ ^ 2 * S_prev ω :=
                 mul_le_mul_of_nonneg_left hMt (by positivity)
-              have h3 : |γ| * Cφ * |(st ω).lam_tilde g| ≤ |γ| * Cφ * S_prev ω :=
+              have h3 : |γ| * Cφ * |(st ω).lamTilde g| ≤ |γ| * Cφ * S_prev ω :=
                 mul_le_mul_of_nonneg_left hlt (by positivity)
               have h4 : |ρ| * ‖(st ω).M‖ ≤ |ρ| * S_prev ω :=
                 mul_le_mul_of_nonneg_left hS1 (abs_nonneg _)
               have h5 : |ρ| * ‖(st ω).mu g‖ ≤ |ρ| * S_prev ω :=
                 mul_le_mul_of_nonneg_left hmu (abs_nonneg _)
-              have h6 : |(η g)⁻¹| * ‖(st ω).M_tilde g‖ ≤ |(η g)⁻¹| * S_prev ω :=
+              have h6 : |(η g)⁻¹| * ‖(st ω).MTilde g‖ ≤ |(η g)⁻¹| * S_prev ω :=
                 mul_le_mul_of_nonneg_left hMt (abs_nonneg _)
               calc
-                Cφ * (|(st ω).tau g| + |γ| * (Cφ * ‖(st ω).M_tilde g‖) +
-                    |γ| * |(st ω).lam_tilde g|) + |ρ| * (‖(st ω).M‖ + ‖(st ω).mu g‖) +
-                    |(η g)⁻¹| * ‖(st ω).M_tilde g‖
-                    = Cφ * |(st ω).tau g| + |γ| * Cφ ^ 2 * ‖(st ω).M_tilde g‖ +
-                      |γ| * Cφ * |(st ω).lam_tilde g| + |ρ| * ‖(st ω).M‖ +
-                      |ρ| * ‖(st ω).mu g‖ + |(η g)⁻¹| * ‖(st ω).M_tilde g‖ := by ring
+                Cφ * (|(st ω).tau g| + |γ| * (Cφ * ‖(st ω).MTilde g‖) +
+                    |γ| * |(st ω).lamTilde g|) + |ρ| * (‖(st ω).M‖ + ‖(st ω).mu g‖) +
+                    |(η g)⁻¹| * ‖(st ω).MTilde g‖
+                    = Cφ * |(st ω).tau g| + |γ| * Cφ ^ 2 * ‖(st ω).MTilde g‖ +
+                      |γ| * Cφ * |(st ω).lamTilde g| + |ρ| * ‖(st ω).M‖ +
+                      |ρ| * ‖(st ω).mu g‖ + |(η g)⁻¹| * ‖(st ω).MTilde g‖ := by ring
                 _ ≤ Cφ * S_prev ω + |γ| * Cφ ^ 2 * S_prev ω + |γ| * Cφ * S_prev ω +
                       |ρ| * S_prev ω + |ρ| * S_prev ω + |(η g)⁻¹| * S_prev ω := by linarith
                 _ = (Cφ + |γ| * Cφ ^ 2 + |γ| * Cφ + |ρ| + |ρ| + |(η g)⁻¹|) * S_prev ω := by ring
@@ -348,49 +347,49 @@ theorem memLp_two_dpFedDROTrace {G K P T : ℕ} [NeZero K] {E : Type*}
         exact ((memLp_const B_M).add ((hS_prev_memLp.const_mul K_M).add
           (memLp_two_traceXi_euclid σ_M σ_lam k_fin g).norm)).mono'
           (hm_g g).1 (ae_of_all P_tr hbd)
-    have hlam_tilde_next : ∀ g : Fin G, MemLp (fun ω ↦ (st_next ω).lam_tilde g) 2 P_tr :=
+    have hlam_tilde_next : ∀ g : Fin G, MemLp (fun ω ↦ (st_next ω).lamTilde g) 2 P_tr :=
       fun g ↦ by
         let K_lam : ℝ := 1 + |ν g| * (1 + |γ| * Cφ + |γ|)
         let B_lam : ℝ := |ν g| * (|r g| + (N g : ℝ)⁻¹ * ((N g : ℝ) * |κ|))
         have hbd : ∀ ω,
-            ‖(st_next ω).lam_tilde g‖ ≤ B_lam + (K_lam * S_prev ω + ‖traceZeta ω k g‖) :=
+            ‖(st_next ω).lamTilde g‖ ≤ B_lam + (K_lam * S_prev ω + ‖traceZeta ω k g‖) :=
           fun ω ↦ by
-            have hstep : (st_next ω).lam_tilde g = dpClientUpdateLam e (r g) κ γ (ν g) (samples g)
-                ((st ω).M_tilde g) ((st ω).lam_tilde g) ((st ω).tau g) + traceZeta ω k g :=
+            have hstep : (st_next ω).lamTilde g = dpClientUpdateLam e (r g) κ γ (ν g) (samples g)
+                ((st ω).MTilde g) ((st ω).lamTilde g) ((st ω).tau g) + traceZeta ω k g :=
               dpFedDROStep_lam_tilde e r κ γ ρ η ν α N samples
                 (st ω) (traceXi ω k) (traceZeta ω k) g
             rw [hstep, Real.norm_eq_abs, Real.norm_eq_abs]
             have htri := abs_add_le
               (dpClientUpdateLam e (r g) κ γ (ν g) (samples g)
-                ((st ω).M_tilde g) ((st ω).lam_tilde g) ((st ω).tau g))
+                ((st ω).MTilde g) ((st ω).lamTilde g) ((st ω).tau g))
               (traceZeta ω k g)
             have hupd := abs_dpClientUpdateLam_le e (r g) κ γ (ν g) (samples g)
-              ((st ω).M_tilde g) ((st ω).lam_tilde g) ((st ω).tau g)
+              ((st ω).MTilde g) ((st ω).lamTilde g) ((st ω).tau g)
             have hSg := h_client_le g ω
-            have hMt : ‖(st ω).M_tilde g‖ ≤ S_prev ω := by
-              linarith [abs_nonneg ((st ω).lam_tilde g), norm_nonneg ((st ω).mu g),
+            have hMt : ‖(st ω).MTilde g‖ ≤ S_prev ω := by
+              linarith [abs_nonneg ((st ω).lamTilde g), norm_nonneg ((st ω).mu g),
                 abs_nonneg ((st ω).tau g)]
-            have hlt : |(st ω).lam_tilde g| ≤ S_prev ω := by
-              linarith [norm_nonneg ((st ω).M_tilde g), norm_nonneg ((st ω).mu g),
+            have hlt : |(st ω).lamTilde g| ≤ S_prev ω := by
+              linarith [norm_nonneg ((st ω).MTilde g), norm_nonneg ((st ω).mu g),
                 abs_nonneg ((st ω).tau g)]
             have htau : |(st ω).tau g| ≤ S_prev ω := by
-              linarith [norm_nonneg ((st ω).M_tilde g), abs_nonneg ((st ω).lam_tilde g),
+              linarith [norm_nonneg ((st ω).MTilde g), abs_nonneg ((st ω).lamTilde g),
                 norm_nonneg ((st ω).mu g)]
             have hCφ : 0 ≤ Cφ := dualNormEquivConst_nonneg e
-            have ha : |γ| * Cφ * ‖(st ω).M_tilde g‖ ≤ |γ| * Cφ * S_prev ω :=
+            have ha : |γ| * Cφ * ‖(st ω).MTilde g‖ ≤ |γ| * Cφ * S_prev ω :=
               mul_le_mul_of_nonneg_left hMt (by positivity)
-            have hb : |γ| * |(st ω).lam_tilde g| ≤ |γ| * S_prev ω :=
+            have hb : |γ| * |(st ω).lamTilde g| ≤ |γ| * S_prev ω :=
               mul_le_mul_of_nonneg_left hlt (abs_nonneg _)
-            have h1 : |(st ω).tau g| + |γ| * (Cφ * ‖(st ω).M_tilde g‖) +
-                |γ| * |(st ω).lam_tilde g| ≤ (1 + |γ| * Cφ + |γ|) * S_prev ω := by
+            have h1 : |(st ω).tau g| + |γ| * (Cφ * ‖(st ω).MTilde g‖) +
+                |γ| * |(st ω).lamTilde g| ≤ (1 + |γ| * Cφ + |γ|) * S_prev ω := by
               calc
-                |(st ω).tau g| + |γ| * (Cφ * ‖(st ω).M_tilde g‖) + |γ| * |(st ω).lam_tilde g|
-                    = |(st ω).tau g| + |γ| * Cφ * ‖(st ω).M_tilde g‖ +
-                      |γ| * |(st ω).lam_tilde g| := by ring
+                |(st ω).tau g| + |γ| * (Cφ * ‖(st ω).MTilde g‖) + |γ| * |(st ω).lamTilde g|
+                    = |(st ω).tau g| + |γ| * Cφ * ‖(st ω).MTilde g‖ +
+                      |γ| * |(st ω).lamTilde g| := by ring
                 _ ≤ S_prev ω + |γ| * Cφ * S_prev ω + |γ| * S_prev ω := by linarith
                 _ = (1 + |γ| * Cφ + |γ|) * S_prev ω := by ring
-            have h2 : |ν g| * (|(st ω).tau g| + |γ| * (Cφ * ‖(st ω).M_tilde g‖) +
-                |γ| * |(st ω).lam_tilde g|) ≤ |ν g| * ((1 + |γ| * Cφ + |γ|) * S_prev ω) :=
+            have h2 : |ν g| * (|(st ω).tau g| + |γ| * (Cφ * ‖(st ω).MTilde g‖) +
+                |γ| * |(st ω).lamTilde g|) ≤ |ν g| * ((1 + |γ| * Cφ + |γ|) * S_prev ω) :=
               mul_le_mul_of_nonneg_left h1 (abs_nonneg _)
             dsimp [B_lam, K_lam]
             linarith
@@ -398,7 +397,7 @@ theorem memLp_two_dpFedDROTrace {G K P T : ℕ} [NeZero K] {E : Type*}
           (memLp_two_traceZeta σ_M σ_lam k_fin g).norm)).mono' (hm_g g).2.1 (ae_of_all P_tr hbd)
     have hM_next : MemLp (fun ω ↦ (matrixFrobeniusEquiv K P).symm ((st_next ω).M)) 2 P_tr := by
       have heq : (fun ω ↦ (matrixFrobeniusEquiv K P).symm ((st_next ω).M)) =
-          fun ω ↦ ∑ g : Fin G, α g • ((matrixFrobeniusEquiv K P).symm ((st_next ω).M_tilde g) +
+          fun ω ↦ ∑ g : Fin G, α g • ((matrixFrobeniusEquiv K P).symm ((st_next ω).MTilde g) +
             (matrixFrobeniusEquiv K P).symm ((st ω).mu g)) := by
         ext ω p
         simp [st_next, st, dpFedDROTrace_succ, dpFedDROStep_M]
@@ -411,7 +410,7 @@ theorem memLp_two_dpFedDROTrace {G K P T : ℕ} [NeZero K] {E : Type*}
         MemLp (fun ω ↦ (matrixFrobeniusEquiv K P).symm ((st_next ω).mu g)) 2 P_tr := fun g ↦ by
       have heq : (fun ω ↦ (matrixFrobeniusEquiv K P).symm ((st_next ω).mu g)) =
           fun ω ↦ (matrixFrobeniusEquiv K P).symm ((st ω).mu g) +
-            (matrixFrobeniusEquiv K P).symm ((st_next ω).M_tilde g) -
+            (matrixFrobeniusEquiv K P).symm ((st_next ω).MTilde g) -
             (matrixFrobeniusEquiv K P).symm ((st_next ω).M) := by
         ext ω p
         simp [st_next, st, dpFedDROTrace_succ, dpFedDROStep_mu]
@@ -420,32 +419,32 @@ theorem memLp_two_dpFedDROTrace {G K P T : ℕ} [NeZero K] {E : Type*}
     have htau_next : ∀ g : Fin G, MemLp (fun ω ↦ (st_next ω).tau g) 2 P_tr := fun g ↦ by
       have hCφ : 0 ≤ Cφ := dualNormEquivConst_nonneg e
       have hbd : ∀ ω, ‖(st_next ω).tau g‖ ≤
-          |(st ω).tau g| + |γ| * (Cφ * ‖(matrixFrobeniusEquiv K P).symm ((st_next ω).M_tilde g)‖ +
-            |(st_next ω).lam_tilde g|) :=
+          |(st ω).tau g| + |γ| * (Cφ * ‖(matrixFrobeniusEquiv K P).symm ((st_next ω).MTilde g)‖ +
+            |(st_next ω).lamTilde g|) :=
         fun ω ↦ by
           have htau_eq : (st_next ω).tau g =
-              max 0 ((st ω).tau g + γ * (dualNormPenalty e ((st_next ω).M_tilde g) -
-                (st_next ω).lam_tilde g)) :=
+              max 0 ((st ω).tau g + γ * (dualNormPenalty e ((st_next ω).MTilde g) -
+                (st_next ω).lamTilde g)) :=
             dpFedDROStep_tau e r κ γ ρ η ν α N samples (st ω) (traceXi ω k) (traceZeta ω k) g
           rw [(matrixFrobeniusEquiv K P).symm.norm_map, htau_eq, Real.norm_eq_abs,
             abs_of_nonneg (le_max_left _ _)]
           refine max_le (by positivity) ?_
           have h1 : (st ω).tau g ≤ |(st ω).tau g| := le_abs_self _
-          have h2 : γ * (dualNormPenalty e ((st_next ω).M_tilde g) - (st_next ω).lam_tilde g) ≤
-              |γ| * (Cφ * ‖(st_next ω).M_tilde g‖ + |(st_next ω).lam_tilde g|) := by
+          have h2 : γ * (dualNormPenalty e ((st_next ω).MTilde g) - (st_next ω).lamTilde g) ≤
+              |γ| * (Cφ * ‖(st_next ω).MTilde g‖ + |(st_next ω).lamTilde g|) := by
             calc
-              γ * (dualNormPenalty e ((st_next ω).M_tilde g) - (st_next ω).lam_tilde g)
-                  ≤ |γ * (dualNormPenalty e ((st_next ω).M_tilde g) - (st_next ω).lam_tilde g)| :=
+              γ * (dualNormPenalty e ((st_next ω).MTilde g) - (st_next ω).lamTilde g)
+                  ≤ |γ * (dualNormPenalty e ((st_next ω).MTilde g) - (st_next ω).lamTilde g)| :=
                     le_abs_self _
-              _ = |γ| * |dualNormPenalty e ((st_next ω).M_tilde g) - (st_next ω).lam_tilde g| :=
+              _ = |γ| * |dualNormPenalty e ((st_next ω).MTilde g) - (st_next ω).lamTilde g| :=
                     abs_mul _ _
-              _ ≤ |γ| * (|dualNormPenalty e ((st_next ω).M_tilde g)| +
-                    |(st_next ω).lam_tilde g|) :=
+              _ ≤ |γ| * (|dualNormPenalty e ((st_next ω).MTilde g)| +
+                    |(st_next ω).lamTilde g|) :=
                     mul_le_mul_of_nonneg_left (abs_sub _ _) (abs_nonneg _)
-              _ ≤ |γ| * (Cφ * ‖(st_next ω).M_tilde g‖ + |(st_next ω).lam_tilde g|) := by
-                    rw [abs_of_nonneg (dualNormPenalty_nonneg e ((st_next ω).M_tilde g))]
+              _ ≤ |γ| * (Cφ * ‖(st_next ω).MTilde g‖ + |(st_next ω).lamTilde g|) := by
+                    rw [abs_of_nonneg (dualNormPenalty_nonneg e ((st_next ω).MTilde g))]
                     gcongr
-                    exact dualNormPenalty_le e ((st_next ω).M_tilde g)
+                    exact dualNormPenalty_le e ((st_next ω).MTilde g)
           linarith
       exact ((ih_g g).2.2.2.norm.add (((hM_tilde_next g).norm.const_mul Cφ).add
         (hlam_tilde_next g).norm |>.const_mul |γ|)).mono' (hm_g g).2.2.2 (ae_of_all P_tr hbd)
@@ -462,10 +461,10 @@ theorem memLp_two_subgradBertsekas_trace {G K P T : ℕ} [NeZero K] {E : Type*}
     let st := fun ω : ConvergenceTraceSpace G K P T ↦
       dpFedDROTrace e r κ γ ρ η ν α N samples (traceXi ω) (traceZeta ω) k
     MemLp (fun ω ↦ (matrixFrobeniusEquiv K P).symm
-      (subgradBertsekasM e γ ((st ω).tau g) ((st ω).M_tilde g) ((st ω).lam_tilde g))) 2
+      (subgradBertsekasM e γ ((st ω).tau g) ((st ω).MTilde g) ((st ω).lamTilde g))) 2
       (traceMeasure G K P T σ_M σ_lam) ∧
     MemLp (fun ω ↦ subgradBertsekasLam e γ
-      ((st ω).tau g) ((st ω).M_tilde g) ((st ω).lam_tilde g)) 2
+      ((st ω).tau g) ((st ω).MTilde g) ((st ω).lamTilde g)) 2
       (traceMeasure G K P T σ_M σ_lam) := by
   let P_tr := traceMeasure G K P T σ_M σ_lam
   let st := fun ω : ConvergenceTraceSpace G K P T ↦
@@ -477,48 +476,48 @@ theorem memLp_two_subgradBertsekas_trace {G K P T : ℕ} [NeZero K] {E : Type*}
   obtain ⟨_, hmem_g⟩ := (memLp_two_dpFedDROTrace e r κ γ ρ η ν α N samples hσM hσlam k hk)
   obtain ⟨hm_Mt, hm_lt, _, hm_tau⟩ := hmem_g g
   let env : ConvergenceTraceSpace G K P T → ℝ := fun ω ↦
-    |(st ω).tau g| + |γ| * (Cφ * ‖(matrixFrobeniusEquiv K P).symm ((st ω).M_tilde g)‖ +
-      |(st ω).lam_tilde g|)
+    |(st ω).tau g| + |γ| * (Cφ * ‖(matrixFrobeniusEquiv K P).symm ((st ω).MTilde g)‖ +
+      |(st ω).lamTilde g|)
   have henv_memLp : MemLp env 2 P_tr :=
     hm_tau.norm.add (((hm_Mt.norm.const_mul Cφ).add hm_lt.norm).const_mul |γ|)
-  have hlam_bd : ∀ ω, ‖subgradBertsekasLam e γ ((st ω).tau g) ((st ω).M_tilde g)
-      ((st ω).lam_tilde g)‖ ≤ env ω := fun ω ↦ by
-    have hdef : subgradBertsekasLam e γ ((st ω).tau g) ((st ω).M_tilde g) ((st ω).lam_tilde g) =
-        -max 0 ((st ω).tau g + γ * (dualNormPenalty e ((st ω).M_tilde g) -
-          (st ω).lam_tilde g)) := rfl
+  have hlam_bd : ∀ ω, ‖subgradBertsekasLam e γ ((st ω).tau g) ((st ω).MTilde g)
+      ((st ω).lamTilde g)‖ ≤ env ω := fun ω ↦ by
+    have hdef : subgradBertsekasLam e γ ((st ω).tau g) ((st ω).MTilde g) ((st ω).lamTilde g) =
+        -max 0 ((st ω).tau g + γ * (dualNormPenalty e ((st ω).MTilde g) -
+          (st ω).lamTilde g)) := rfl
     rw [hdef, Real.norm_eq_abs, abs_neg, abs_of_nonneg (le_max_left _ _)]
     dsimp [env]
     rw [(matrixFrobeniusEquiv K P).symm.norm_map]
     refine max_le (by positivity) ?_
     have h1 : (st ω).tau g ≤ |(st ω).tau g| := le_abs_self _
-    have h2 : γ * (dualNormPenalty e ((st ω).M_tilde g) - (st ω).lam_tilde g) ≤
-        |γ| * (Cφ * ‖(st ω).M_tilde g‖ + |(st ω).lam_tilde g|) := by
+    have h2 : γ * (dualNormPenalty e ((st ω).MTilde g) - (st ω).lamTilde g) ≤
+        |γ| * (Cφ * ‖(st ω).MTilde g‖ + |(st ω).lamTilde g|) := by
       calc
-        γ * (dualNormPenalty e ((st ω).M_tilde g) - (st ω).lam_tilde g)
-            ≤ |γ * (dualNormPenalty e ((st ω).M_tilde g) - (st ω).lam_tilde g)| := le_abs_self _
-        _ = |γ| * |dualNormPenalty e ((st ω).M_tilde g) - (st ω).lam_tilde g| := abs_mul _ _
-        _ ≤ |γ| * (|dualNormPenalty e ((st ω).M_tilde g)| + |(st ω).lam_tilde g|) :=
+        γ * (dualNormPenalty e ((st ω).MTilde g) - (st ω).lamTilde g)
+            ≤ |γ * (dualNormPenalty e ((st ω).MTilde g) - (st ω).lamTilde g)| := le_abs_self _
+        _ = |γ| * |dualNormPenalty e ((st ω).MTilde g) - (st ω).lamTilde g| := abs_mul _ _
+        _ ≤ |γ| * (|dualNormPenalty e ((st ω).MTilde g)| + |(st ω).lamTilde g|) :=
               mul_le_mul_of_nonneg_left (abs_sub _ _) (abs_nonneg _)
-        _ ≤ |γ| * (Cφ * ‖(st ω).M_tilde g‖ + |(st ω).lam_tilde g|) := by
-              rw [abs_of_nonneg (dualNormPenalty_nonneg e ((st ω).M_tilde g))]
+        _ ≤ |γ| * (Cφ * ‖(st ω).MTilde g‖ + |(st ω).lamTilde g|) := by
+              rw [abs_of_nonneg (dualNormPenalty_nonneg e ((st ω).MTilde g))]
               gcongr
-              exact dualNormPenalty_le e ((st ω).M_tilde g)
+              exact dualNormPenalty_le e ((st ω).MTilde g)
     linarith
   have hM_bd : ∀ ω, ‖(matrixFrobeniusEquiv K P).symm
-      (subgradBertsekasM e γ ((st ω).tau g) ((st ω).M_tilde g) ((st ω).lam_tilde g))‖ ≤
+      (subgradBertsekasM e γ ((st ω).tau g) ((st ω).MTilde g) ((st ω).lamTilde g))‖ ≤
       Cφ * env ω := fun ω ↦ by
     rw [(matrixFrobeniusEquiv K P).symm.norm_map]
-    have hdefM : subgradBertsekasM e γ ((st ω).tau g) ((st ω).M_tilde g) ((st ω).lam_tilde g) =
-        max 0 ((st ω).tau g + γ * (dualNormPenalty e ((st ω).M_tilde g) -
-          (st ω).lam_tilde g)) • subgradDualNormPenalty e ((st ω).M_tilde g) := rfl
-    have hdefL : ‖subgradBertsekasLam e γ ((st ω).tau g) ((st ω).M_tilde g)
-        ((st ω).lam_tilde g)‖ =
-        max 0 ((st ω).tau g + γ * (dualNormPenalty e ((st ω).M_tilde g) -
-          (st ω).lam_tilde g)) := by
+    have hdefM : subgradBertsekasM e γ ((st ω).tau g) ((st ω).MTilde g) ((st ω).lamTilde g) =
+        max 0 ((st ω).tau g + γ * (dualNormPenalty e ((st ω).MTilde g) -
+          (st ω).lamTilde g)) • subgradDualNormPenalty e ((st ω).MTilde g) := rfl
+    have hdefL : ‖subgradBertsekasLam e γ ((st ω).tau g) ((st ω).MTilde g)
+        ((st ω).lamTilde g)‖ =
+        max 0 ((st ω).tau g + γ * (dualNormPenalty e ((st ω).MTilde g) -
+          (st ω).lamTilde g)) := by
       change |-max 0 _| = _
       rw [abs_neg, abs_of_nonneg (le_max_left _ _)]
     rw [hdefM, norm_smul, Real.norm_of_nonneg (le_max_left _ _), ← hdefL, mul_comm Cφ]
-    exact mul_le_mul (hlam_bd ω) (norm_subgradDualNormPenalty_le e ((st ω).M_tilde g))
+    exact mul_le_mul (hlam_bd ω) (norm_subgradDualNormPenalty_le e ((st ω).MTilde g))
       (norm_nonneg _) (by dsimp [env]; positivity)
   exact ⟨(henv_memLp.const_mul Cφ).mono' hmeasM (ae_of_all P_tr hM_bd),
     henv_memLp.mono' hmeasLam (ae_of_all P_tr hlam_bd)⟩

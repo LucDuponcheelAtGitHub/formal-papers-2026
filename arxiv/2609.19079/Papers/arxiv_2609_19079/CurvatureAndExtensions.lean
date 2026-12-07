@@ -18,14 +18,14 @@ public import Mathlib.Geometry.Manifold.Instances.Icc
 public import Papers.arxiv_2609_19079.PredictiveCoordinates
 public import Papers.arxiv_2609_19079.SampledSystems
 public import TauCeti.Analysis.InnerProductSpace.SecondFundamentalForm
-public import TauCeti.Geometry.Manifold.IsManifold.Pi
-public import TauCeti.Geometry.Manifold.PullbackGroupoid
 
 import Mathlib.Analysis.Calculus.ContDiff.Operations
 import Mathlib.Analysis.SpecialFunctions.Trigonometric.Bounds
 import Mathlib.Analysis.SpecialFunctions.Trigonometric.Deriv
 import TauCeti.Analysis.Calculus.SecondDerivative
 import TauCeti.Geometry.Manifold.Instances.Icc
+import TauCeti.Geometry.Manifold.IsManifold.Pi
+import TauCeti.Geometry.Manifold.PullbackGroupoid
 
 /-!
 # Extrinsic Second-Order Geometry, Extensions, and Nonlinear Pendulum Witness
@@ -113,7 +113,7 @@ inverted-pendulum witness satisfying all joint hypotheses:
 None.
 -/
 
-@[expose] public section
+public section
 
 open Filter Function Manifold Metric Module Set TopologicalSpace Topology WithLp
 open scoped ContDiff InnerProductSpace Manifold NNReal
@@ -142,7 +142,8 @@ theorem range_fderiv_rolloutMap_orthogonal_eq
       linearizedBehavior f N w := by
     rw [← submanifoldTangentSubspace_augmentedBehavior_eq_range_fderiv_rolloutMap h𝒪 hf hw,
       submanifoldTangentSubspace_augmentedBehavior_eq_linearizedBehavior h𝒪 hf hw]
-  refine ⟨by rw [hrange], orthogonal_linearizedBehavior_eq_range_adjoint h𝒪 hf fun k ↦ (hw k).1⟩
+  refine ⟨by rw [hrange], orthogonal_linearizedBehavior_eq_range_adjoint h𝒪 hf
+    (mem_constraintDomain_iff.mpr fun k ↦ (mem_augmentedBehavior_iff.mp hw k).1)⟩
 
 /-- Extrinsic second fundamental form `II_w` in free-coordinate directions `(a₁, a₂)` at
 `w ∈ ℝ^(Nm + (N + 1)n)`, defined via `TauCeti.secondFundamentalForm ℝ (rolloutMap f N)`. -/
@@ -159,7 +160,7 @@ theorem behaviorSecondFundamentalForm_def
     (f : EuclideanSpace ℝ (Fin (n + m)) → EuclideanSpace ℝ (Fin n)) (N : ℕ)
     (w : EuclideanSpace ℝ (Fin (N * m + (N + 1) * n))) :
     behaviorSecondFundamentalForm f N w =
-      TauCeti.secondFundamentalForm ℝ (rolloutMap f N) (freeCoordProj n m N w) := rfl
+      TauCeti.secondFundamentalForm ℝ (rolloutMap f N) (freeCoordProj n m N w) := by rfl
 
 /-- Extrinsic second fundamental form `II_w(v₁, v₂)` evaluated directly on trajectory tangent
 vectors `v₁, v₂` via their unique free-coordinate representatives `freeCoordProj v_i`. -/
@@ -175,14 +176,16 @@ theorem behaviorSecondFundamentalFormAt_def
     (f : EuclideanSpace ℝ (Fin (n + m)) → EuclideanSpace ℝ (Fin n)) (N : ℕ)
     (w : EuclideanSpace ℝ (Fin (N * m + (N + 1) * n))) :
     behaviorSecondFundamentalFormAt f N w = fun v₁ v₂ ↦
-      behaviorSecondFundamentalForm f N w (freeCoordProj n m N v₁) (freeCoordProj n m N v₂) := rfl
+      behaviorSecondFundamentalForm f N w (freeCoordProj n m N v₁) (freeCoordProj n m N v₂) := by
+  rfl
 
 @[simp]
 theorem behaviorSecondFundamentalFormAt_apply
     (f : EuclideanSpace ℝ (Fin (n + m)) → EuclideanSpace ℝ (Fin n)) (N : ℕ)
     (w v₁ v₂ : EuclideanSpace ℝ (Fin (N * m + (N + 1) * n))) :
     behaviorSecondFundamentalFormAt f N w v₁ v₂ =
-      behaviorSecondFundamentalForm f N w (freeCoordProj n m N v₁) (freeCoordProj n m N v₂) := rfl
+      behaviorSecondFundamentalForm f N w (freeCoordProj n m N v₁) (freeCoordProj n m N v₂) := by
+  rfl
 
 /-- Formula `II_w(v₁, v₂) = Π_{N_w 𝔅_N^+}(D²Φ_N(q)[a₁, a₂])` projecting the second derivative of
 the rollout map onto the normal space `(linearizedBehavior f N w)ᗮ`. -/
@@ -357,7 +360,7 @@ theorem exists_reparametrization_hessian_ne_zero_of_lti :
     fun q ↦ WithLp.toLp 2 fun _ ↦ q 0 + (q 0) ^ 2
   have hw : w ∈ augmentedBehavior f univ 1 := by
     rw [← image_rolloutMap_eq_augmentedBehavior f univ 1]
-    refine ⟨0, fun _ ↦ mem_univ _, ?_⟩
+    refine ⟨0, mem_rolloutDomain_iff.mpr fun _ ↦ mem_univ _, ?_⟩
     rw [← ltiRolloutLinearMap_apply A B 1]
     exact map_zero _
   have hroll_lin : rolloutMap f 1 = ltiRolloutLinearMap A B 1 := by
@@ -419,7 +422,7 @@ theorem exists_reparametrization_hessian_ne_zero_of_lti :
         ((contDiff_ltiTransition A B).contDiffOn.of_le (by norm_num)) 1).contDiffAt
         ((isOpen_rolloutDomain isOpen_univ
           (contDiff_ltiTransition A B).continuous.continuousOn 1).mem_nhds
-          (fun _ ↦ mem_univ _))
+          (mem_rolloutDomain_iff.mpr fun _ ↦ mem_univ _))
     have hchain := TauCeti.fderiv_fderiv_comp_apply hΦ_at
       (hψ_cd.contDiffAt.of_le (WithTop.coe_le_coe.mpr le_top)) e1 e1
     have hΦ2 : fderiv ℝ (fderiv ℝ (rolloutMap f 1)) (ψ 0) = 0 := by
@@ -520,7 +523,7 @@ theorem boxAugmentedBehavior_def
     (f : EuclideanSpace ℝ (Fin (n + m)) → EuclideanSpace ℝ (Fin n))
     (𝒪 : Set (EuclideanSpace ℝ (Fin (n + m)))) (N : ℕ) (a b : Fin (N * m) → ℝ) :
     boxAugmentedBehavior f 𝒪 N a b =
-      {w ∈ augmentedBehavior f 𝒪 N | trajectoryInputs w ∈ inputBox a b} := rfl
+      {w ∈ augmentedBehavior f 𝒪 N | trajectoryInputs w ∈ inputBox a b} := by rfl
 
 @[simp, grind =]
 theorem mem_boxAugmentedBehavior_iff
@@ -543,7 +546,7 @@ theorem boxInteriorAugmentedBehavior_def
     (f : EuclideanSpace ℝ (Fin (n + m)) → EuclideanSpace ℝ (Fin n))
     (𝒪 : Set (EuclideanSpace ℝ (Fin (n + m)))) (N : ℕ) (a b : Fin (N * m) → ℝ) :
     boxInteriorAugmentedBehavior f 𝒪 N a b =
-      {w ∈ augmentedBehavior f 𝒪 N | trajectoryInputs w ∈ inputBoxInterior a b} := rfl
+      {w ∈ augmentedBehavior f 𝒪 N | trajectoryInputs w ∈ inputBoxInterior a b} := by rfl
 
 @[simp, grind =]
 theorem mem_boxInteriorAugmentedBehavior_iff
@@ -584,7 +587,7 @@ noncomputable def boxToFreeCoord {N : ℕ} {a b : Fin (N * m) → ℝ}
 /-- Defining equality for `Papers.arxiv_2609_19079.boxToFreeCoord`. -/
 theorem boxToFreeCoord_def {N : ℕ} (a b : Fin (N * m) → ℝ) :
     (boxToFreeCoord (n := n) (m := m) (N := N) (a := a) (b := b)) =
-      fun p ↦ (freeCoordEquiv n m N).symm (p.1, WithLp.toLp 2 fun j ↦ (p.2 j).1) := rfl
+      fun p ↦ (freeCoordEquiv n m N).symm (p.1, WithLp.toLp 2 fun j ↦ (p.2 j).1) := by rfl
 
 @[simp]
 theorem freeInitState_boxToFreeCoord {N : ℕ} {a b : Fin (N * m) → ℝ}
@@ -645,7 +648,7 @@ noncomputable def boxAdmissibleDomain
 theorem boxAdmissibleDomain_def
     (f : EuclideanSpace ℝ (Fin (n + m)) → EuclideanSpace ℝ (Fin n))
     (𝒪 : Set (EuclideanSpace ℝ (Fin (n + m)))) (N : ℕ) (a b : Fin (N * m) → ℝ) :
-    boxAdmissibleDomain f 𝒪 N a b = boxToFreeCoord ⁻¹' rolloutDomain f 𝒪 N := rfl
+    boxAdmissibleDomain f 𝒪 N a b = boxToFreeCoord ⁻¹' rolloutDomain f 𝒪 N := by rfl
 
 @[simp, grind =]
 theorem mem_boxAdmissibleDomain_iff
@@ -671,7 +674,8 @@ theorem exists_manifoldWithCorners_boxAugmentedBehavior
     let Hbox := ModelProd (EuclideanSpace ℝ (Fin n))
       (ModelPi fun _ : Fin (N * m) ↦ EuclideanHalfSpace 1)
     let hOpen : IsOpen (boxAdmissibleDomain f 𝒪 N a b) :=
-      (isOpen_rolloutDomain h𝒪 hf.continuousOn N).preimage continuous_boxToFreeCoord
+      (boxAdmissibleDomain_def f 𝒪 N a b).symm ▸
+        (isOpen_rolloutDomain h𝒪 hf.continuousOn N).preimage continuous_boxToFreeCoord
     ∃ C : ChartedSpace Hbox (boxAugmentedBehavior f 𝒪 N a b),
       let _ := C
       IsManifold Ibox r (boxAugmentedBehavior f 𝒪 N a b) ∧
@@ -703,14 +707,19 @@ theorem exists_manifoldWithCorners_boxAugmentedBehavior
           (trajectoryStateAt 0 w.1, fun j ↦ ⟨(trajectoryInputs w.1) j, w.2.2 j⟩) =
           freeCoordProj n m N w.1 := by
         apply (freeCoordEquiv n m N).injective
-        rw [boxToFreeCoord, ContinuousLinearEquiv.apply_symm_apply]
+        rw [boxToFreeCoord, ContinuousLinearEquiv.apply_symm_apply, freeCoordProj_apply]
         ext1
-        · exact (freeInitState_behaviorSplitEquiv w.1).symm
+        · rw [← freeInitState_apply]
+          exact (freeInitState_behaviorSplitEquiv w.1).symm
         · ext j
+          change (WithLp.toLp 2 (fun j ↦ (trajectoryInputs w.1) j)) j = _
+          rw [← freeInputSeq_apply]
           exact (congrArg (fun u : EuclideanSpace ℝ (Fin (N * m)) ↦ u j)
             (freeInputSeq_behaviorSplitEquiv w.1)).symm
-      change boxToFreeCoord _ ∈ rolloutDomain f 𝒪 N
-      rwa [hq]⟩
+      change ((trajectoryStateAt 0 w.1, fun j ↦ ⟨(trajectoryInputs w.1) j, w.2.2 j⟩)) ∈
+        boxAdmissibleDomain f 𝒪 N a b
+      rw [mem_boxAdmissibleDomain_iff, hq]
+      exact hmem⟩
   let eBox : D ≃ₜ boxAugmentedBehavior f 𝒪 N a b :=
     { toFun := toFun
       invFun := invFun
@@ -728,10 +737,13 @@ theorem exists_manifoldWithCorners_boxAugmentedBehavior
             (trajectoryStateAt 0 w.1, fun j ↦ ⟨(trajectoryInputs w.1) j, w.2.2 j⟩) =
             freeCoordProj n m N w.1 := by
           apply (freeCoordEquiv n m N).injective
-          rw [boxToFreeCoord, ContinuousLinearEquiv.apply_symm_apply]
+          rw [boxToFreeCoord, ContinuousLinearEquiv.apply_symm_apply, freeCoordProj_apply]
           ext1
-          · exact (freeInitState_behaviorSplitEquiv w.1).symm
+          · rw [← freeInitState_apply]
+            exact (freeInitState_behaviorSplitEquiv w.1).symm
           · ext j
+            change (WithLp.toLp 2 (fun j ↦ (trajectoryInputs w.1) j)) j = _
+            rw [← freeInputSeq_apply]
             exact (congrArg (fun u : EuclideanSpace ℝ (Fin (N * m)) ↦ u j)
               (freeInputSeq_behaviorSplitEquiv w.1)).symm
         rw [hq]
@@ -817,8 +829,10 @@ theorem exists_distinct_noisy_trajectories_same_init_input :
   let q₂ : EuclideanSpace ℝ (Fin (1 + 1 * (1 + 1))) :=
     (freeCoordEquiv 1 (1 + 1) 1).symm
       (0, (blockSeqEquiv 1 (1 + 1)).symm fun _ ↦ (stateInputEquiv 1 1).symm (0, ξ₂))
-  refine ⟨rolloutMap fNoise 1 q₁, rolloutMap_mem_augmentedBehavior_iff.mpr (fun _ ↦ mem_univ _),
-    rolloutMap fNoise 1 q₂, rolloutMap_mem_augmentedBehavior_iff.mpr (fun _ ↦ mem_univ _),
+  refine ⟨rolloutMap fNoise 1 q₁,
+    rolloutMap_mem_augmentedBehavior_iff.mpr (mem_rolloutDomain_iff.mpr fun _ ↦ mem_univ _),
+    rolloutMap fNoise 1 q₂,
+    rolloutMap_mem_augmentedBehavior_iff.mpr (mem_rolloutDomain_iff.mpr fun _ ↦ mem_univ _),
     ?_, ?_, ?_⟩
   · simp only [q₁, q₂, trajectoryStateAt_zero_rolloutMap, freeInitState_symm]
   · simp only [q₁, q₂, trajectoryInputAt_rolloutMap, freeInputAt_symm, blockAt_symm_blockSeqEquiv,
@@ -851,14 +865,14 @@ noncomputable def pendulumField (c₀ c₁ c₂ : ℝ)
 /-- Evaluation of `pendulumField c₀ c₁ c₂` at coordinate `0` (angular velocity `ω`). -/
 @[simp]
 theorem pendulumField_apply_zero (c₀ c₁ c₂ : ℝ) (z : EuclideanSpace ℝ (Fin (2 + 1))) :
-    pendulumField c₀ c₁ c₂ z 0 = (stateInputEquiv 2 1 z).1 1 := rfl
+    pendulumField c₀ c₁ c₂ z 0 = (stateInputEquiv 2 1 z).1 1 := by rfl
 
 /-- Evaluation of `pendulumField c₀ c₁ c₂` at coordinate `1` (angular acceleration). -/
 @[simp]
 theorem pendulumField_apply_one (c₀ c₁ c₂ : ℝ) (z : EuclideanSpace ℝ (Fin (2 + 1))) :
     pendulumField c₀ c₁ c₂ z 1 =
       c₀ * Real.sin ((stateInputEquiv 2 1 z).1 0) -
-        c₁ * (stateInputEquiv 2 1 z).1 1 + c₂ * (stateInputEquiv 2 1 z).2 0 := rfl
+        c₁ * (stateInputEquiv 2 1 z).1 1 + c₂ * (stateInputEquiv 2 1 z).2 0 := by rfl
 
 /-- The nonlinear inverted pendulum vector field is globally `C^∞`. -/
 theorem contDiff_pendulumField (c₀ c₁ c₂ : ℝ) :
@@ -983,7 +997,8 @@ theorem pendulum_sampled_joint_witness (c₀ c₁ c₂ Δ : ℝ) (N : ℕ) {r : 
       ((contDiff_pendulumField c₀ c₁ c₂).of_le (WithTop.coe_le_coe.mpr le_top))
       (lipschitzWith_pendulumField c₀ c₁ c₂) Δ N
   have hne : (augmentedBehavior f univ N).Nonempty :=
-    ⟨rolloutMap f N 0, rolloutMap_mem_augmentedBehavior_iff.mpr fun _ ↦ mem_univ _⟩
+    ⟨rolloutMap f N 0,
+      rolloutMap_mem_augmentedBehavior_iff.mpr (mem_rolloutDomain_iff.mpr fun _ ↦ mem_univ _)⟩
   refine ⟨hdom, hsub, hne, fun p 𝒜 E D hE hD hEA hDE ↦ ?_⟩
   exact latent_dim_le_of_continuous_reconstruction isOpen_univ hf_cd.continuous.continuousOn hne
     hE hD hEA hDE

@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Jean Guillaume and Tyriana Williams, "A
-   Structural Approach to Burning Number", arXiv:2606.04178 (v1), https://arxiv.org/abs/2606.04178.
+   Structural Approach to Burning Number", arXiv:2606.04178 (v3), https://arxiv.org/abs/2606.04178.
    Original paper copyright (c) 2026 the authors, licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical statements
@@ -18,7 +18,7 @@ public import Papers.arxiv_2606_04178.SplitBurning
 # Burning Number and Structure of `{K₂ + 2K₁, P₄, C₄}`-Free Graphs
 
 Formalizes Section 3.3 (and the sequential-cone remark in Section 2) of Jean Guillaume and Tyriana
-Williams, *A Structural Approach to Burning Number* (`arXiv:2606.04178v1`), establishing the
+Williams, *A Structural Approach to Burning Number* (`arXiv:2606.04178v3`), establishing the
 complete structural classification of disconnected `{K₂ + 2K₁, P₄, C₄}`-free (threshold-covered)
 graphs, the sharp repaired Theorem 3.5, and the compiling counterexamples documented in
 `README.md#formalization-notes`.
@@ -55,12 +55,12 @@ graphs, the sharp repaired Theorem 3.5, and the compiling counterexamples docume
 ## Source correspondence
 
 - Section 2 (sequential construction note at line 201 and split remark at lines 251, 477,
-  `arXiv:2606.04178v1`): `Papers.arxiv_2606_04178.IsThresholdCovered.coneGraph` (`Preliminaries`),
+  `arXiv:2606.04178v3`): `Papers.arxiv_2606_04178.IsThresholdCovered.coneGraph` (`Preliminaries`),
   `Papers.arxiv_2606_04178.diamondGraph_isThresholdCovered_and_isSplit`,
   `Papers.arxiv_2606_04178.exists_isUniversal_coneGraph`,
   `Papers.arxiv_2606_04178.not_all_isThresholdCovered_from_twoK2_cones`,
   `Papers.arxiv_2606_04178.two_k3_thresholdCovered_burningNumber_three_not_iso_twoK2`.
-- Section 3.3, Theorem 3.5 & post-proof well-burnability corollary (`arXiv:2606.04178v1`,
+- Section 3.3, Theorem 3.5 & post-proof well-burnability corollary (`arXiv:2606.04178v3`,
   lines 318–329):
   `Papers.arxiv_2606_04178.IsThresholdCovered.burningNumber_eq_two`,
   `Papers.arxiv_2606_04178.IsThresholdCovered.isWellBurnable`,
@@ -75,7 +75,7 @@ graphs, the sharp repaired Theorem 3.5, and the compiling counterexamples docume
 ## Formalization Notes
 
 See `README.md#formalization-notes`:
-1. Theorem 3.5 (`arXiv:2606.04178v1`, lines 320–326): disconnected `{K₂ + 2K₁, P₄, C₄}`-free graphs
+1. Theorem 3.5 (`arXiv:2606.04178v3`, lines 320–326): disconnected `{K₂ + 2K₁, P₄, C₄}`-free graphs
    are not restricted to `2K₂`. Specifically, `emptyGraph (Fin 4)` ($\overline{K}_4$) is
    `{K₂ + 2K₁, P₄, C₄}`-free with `burningNumber = 4 > 3`
    (`not_forall_isThresholdCovered_burningNumber_le_three`); `diamondGraph ⊕g ⊥` is a disconnected
@@ -88,10 +88,10 @@ See `README.md#formalization-notes`:
    connected `{K₂ + K₁, P₄, C₄}`-free, and `K_r ⊕g K_s` for `r, s ≥ 2`), proving that every
    non-edgeless member has `burningNumber ≤ 3` and that `burningNumber = 3` (for `G ≠ ⊥`) holds if
    and only if `G ≃g K_r ⊕g K_s` (`r, s ≥ 2`), with `2K₂` as the unique `4`-vertex case.
-2. Section 2, line 201 (`arXiv:2606.04178v1`): `2K₃` is `{K₂ + 2K₁, P₄, C₄}`-free and non-split, yet
+2. Section 2, line 201 (`arXiv:2606.04178v3`): `2K₃` is `{K₂ + 2K₁, P₄, C₄}`-free and non-split, yet
    has `6` vertices and zero universal vertices, so it cannot be constructed sequentially from
    `2K₂` by adding dominating vertices (`not_all_isThresholdCovered_from_twoK2_cones`).
-3. Section 2 & Conclusion, lines 251, 477 (`arXiv:2606.04178v1`): not every
+3. Section 2 & Conclusion, lines 251, 477 (`arXiv:2606.04178v3`): not every
    `{K₂ + 2K₁, P₄, C₄}`-free graph is non-split (`diamondGraph_isThresholdCovered_and_isSplit`).
 -/
 

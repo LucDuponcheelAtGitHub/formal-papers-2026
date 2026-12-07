@@ -33,7 +33,7 @@ under standard Lean axioms on `PreAbstractSimplicialComplex.stellarSubdivision`,
   `StellarEquiv.simplicialJoin_left`, `StellarEquiv.simplicialJoin_right`,
   `simplicialJoin_stellarEquiv`: invariance of stellar equivalence under simplicial joins.
 - `Papers.arxiv_2607_10216.combinatorialSphere`,
-  `combinatorialSphere_simplicialIso_standardSuccSimplexBoundary`, `manifoldBoundaryFaces`,
+  `combinatorialSphereSimplicialIsoStandardSuccSimplexBoundary`, `manifoldBoundaryFaces`,
   `mem_manifoldBoundaryFaces_iff`, `mem_manifoldBoundaryFaces_nat_iff`: combinatorial spheres
   and boundary faces of combinatorial manifolds.
 - `Papers.arxiv_2607_10216.stellarSubdivision_link_of_starComplement`: invariance of links
@@ -47,8 +47,7 @@ under standard Lean axioms on `PreAbstractSimplicialComplex.stellarSubdivision`,
 
 ## Source correspondence
 
-- `main.tex`, `arXiv:2607.10216v1`
-  (`\subsection{Operations on Stellar Subdivisions}`, lines 684–765):
+- `main.tex`, `arXiv:2607.10216v1` (Section 3.2, lines 684–765):
   - Lines 687–691 (`simplicialJoin_stellarSubdivision_left`):
     `simplicialJoin_stellarSubdivision_left`, `simplicialJoin_stellarSubdivision_left_of_mem`,
     `simplicialJoin_stellarSubdivision_right`.
@@ -56,7 +55,7 @@ under standard Lean axioms on `PreAbstractSimplicialComplex.stellarSubdivision`,
     `StellarEquiv.simplicialJoin_left`, `StellarEquiv.simplicialJoin_right`,
     `simplicialJoin_stellarEquiv`.
   - Lines 701–707: `combinatorialSphere`,
-    `combinatorialSphere_simplicialIso_standardSuccSimplexBoundary`, `manifoldBoundaryFaces`,
+    `combinatorialSphereSimplicialIsoStandardSuccSimplexBoundary`, `manifoldBoundaryFaces`,
     `mem_manifoldBoundaryFaces_iff`, `mem_manifoldBoundaryFaces_nat_iff`.
   - Lines 711–716 (`stellarSubdivision_link_of_starComplement`):
     `stellarSubdivision_link_of_starComplement`.
@@ -68,7 +67,9 @@ under standard Lean axioms on `PreAbstractSimplicialComplex.stellarSubdivision`,
 
 ## Formalization Notes
 
-None in this module.
+- `simplicialJoin_stellarSubdivision_left` and `simplicialJoin_stellarSubdivision_left_of_mem`
+  (Proposition 3.5, `main.tex:687-691`) make explicit `s.Nonempty` (respectively `s ∈ K`,
+  matching the face-membership parameter of `σ_s K` at `main.tex:603`).
 -/
 
 public section
@@ -188,7 +189,7 @@ theorem StellarMove.simplicialJoin_left {E : Type*} [DecidableEq E]
     rw [simplicialJoin_stellarSubdivision_left 𝕜 L Z (L.isRelLowerSet_faces hs).1 x]
     exact StellarMove.weld hsJ hxJ
   | .iso e =>
-    exact StellarMove.iso (simplicialJoin_simplicialIso 𝕜 e (SimplicialIso.refl Z))
+    exact StellarMove.iso (simplicialJoinSimplicialIso 𝕜 e (SimplicialIso.refl Z))
 
 /-- Stellar equivalence in the left factor induces stellar equivalence of joins. -/
 theorem StellarEquiv.simplicialJoin_left {E : Type*} [DecidableEq E]
@@ -208,10 +209,10 @@ theorem StellarEquiv.simplicialJoin_right {E : Type*} [DecidableEq E]
     StellarEquiv (simplicialJoin 𝕜 K Z) (simplicialJoin 𝕜 K W) := by
   calc
     StellarEquiv (simplicialJoin 𝕜 K Z) (simplicialJoin 𝕜 Z K) :=
-      StellarEquiv.of_simplicialIso (simplicialJoin_comm 𝕜 K Z)
+      StellarEquiv.of_simplicialIso (simplicialJoinComm 𝕜 K Z)
     StellarEquiv _ (simplicialJoin 𝕜 W K) := h.simplicialJoin_left 𝕜 K
     StellarEquiv _ (simplicialJoin 𝕜 K W) :=
-      StellarEquiv.of_simplicialIso (simplicialJoin_comm 𝕜 W K)
+      StellarEquiv.of_simplicialIso (simplicialJoinComm 𝕜 W K)
 
 /-- Stellar equivalence is preserved in both factors of `simplicialJoin`. -/
 theorem simplicialJoin_stellarEquiv {E : Type*} [DecidableEq E]
@@ -242,7 +243,7 @@ theorem mem_combinatorialSphere_iff {k : ℕ} {s : Finset ℕ} :
 
 /-- Canonical simplicial isomorphism between `combinatorialSphere k` over `ℕ` and TauCeti's
 `AbstractSimplicialComplex.standardSuccSimplexBoundary k` over `Fin (k + 2)`. -/
-def combinatorialSphere_simplicialIso_standardSuccSimplexBoundary (k : ℕ) :
+def combinatorialSphereSimplicialIsoStandardSuccSimplexBoundary (k : ℕ) :
     SimplicialIso (combinatorialSphere k)
       (AbstractSimplicialComplex.standardSuccSimplexBoundary k).toPreAbstractSimplicialComplex
     where

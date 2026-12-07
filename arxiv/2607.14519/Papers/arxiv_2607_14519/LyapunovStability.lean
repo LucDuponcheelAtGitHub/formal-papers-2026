@@ -43,22 +43,23 @@ cocoercive operators and general state-dependent metrics.
 - **Regularity predicates**:
   `IsLipschitzOn`, `isLipschitzOn_def`, `isLipschitzOn_iff`,
   `IsCocoerciveOn`, `isCocoerciveOn_def`, `isCocoerciveOn_iff`.
-- **Counterexample & sharp repairs for `\label{lem:T_nonexp_sufficient}`**:
+- **Counterexample & sharp repairs for Lemma 9 (`main.tex:757-831`)**:
   `counterexample_lem_T_nonexp_sufficient`, `sdMetricNorm_sdspnnStep_sub_le_const_metric`,
   `isLocallyNonexpansiveOn_const_one`, `exists_lipschitzOnWith_sdspnnStep_nhds`,
-  `locallyLipschitzOn_sdspnnStep`, `exists_lipschitzOnWith_sdspnnStep_nhds_of_map_eq_zero`.
+  `locallyLipschitzOn_sdspnnStep_of_isLipschitzOn`,
+  `exists_lipschitzOnWith_sdspnnStep_nhds_of_map_eq_zero`.
 
 ## Source correspondence
 
 Anchored to `main.tex` (`arXiv:2607.14519v1`):
-- `\label{ass:T_nonexp}`, `\label{eq:T_nonexp}`:
+- Assumption 3 / Eq. (9) (`main.tex:527-534`):
   `IsLocallyNonexpansiveOn`, `IsLocallyNonexpansiveAt`.
-- `\label{thm:Lyap_stability_I}`, `main.tex:607-613`:
+- Theorem 6 / Eq. (10) (`main.tex:547-613`):
   `euclidLyapunov`, `weightedLyapunov`, `hasDerivWithinAt_euclidLyapunov`,
   `antitoneOn_euclidLyapunov_of_isLocallyNonexpansiveOn`,
   `lyapunov_stability_of_isLocallyNonexpansiveOn`.
-- `\label{ass:F_Lipschitz}`, `\label{ass:M_Lipschitz}`: `IsLipschitzOn`.
-- `\label{lem:T_nonexp_sufficient}`, `\label{eq:stepsize_condition}`:
+- Assumptions 4–5 (`main.tex:622-638`): `IsLipschitzOn`.
+- Lemma 9 / Eq. (11) (`main.tex:757-831`):
   `counterexample_lem_T_nonexp_sufficient`, `sdMetricNorm_sdspnnStep_sub_le_const_metric`,
   `exists_lipschitzOnWith_sdspnnStep_nhds`, `exists_lipschitzOnWith_sdspnnStep_nhds_of_map_eq_zero`.
 
@@ -74,13 +75,13 @@ open scoped InnerProductSpace Matrix.Norms.L2Operator NNReal
 
 namespace Papers.arxiv_2607_14519
 
-/-! ### Local Nonexpansiveness and Lyapunov Stability (Theorem 4.2) -/
+/-! ### Local Nonexpansiveness and Lyapunov Stability (Theorem 6) -/
 
 section LyapunovStability
 
 variable {n : ℕ}
 
-/-- Assumption 4.1: `T := sdspnnStep S α M F` fixes `xbar ∈ S` and is
+/-- Assumption 3 (`main.tex:527-534`): `T := sdspnnStep S α M F` fixes `xbar ∈ S` and is
 Euclidean nonexpansive on a relative neighborhood `U ∈ 𝓝[S] xbar` with `U ⊆ S`. -/
 @[expose] def IsLocallyNonexpansiveOn (S : Set (EuclideanSpace ℝ (Fin n))) (α : ℝ)
     (M : EuclideanSpace ℝ (Fin n) → Matrix (Fin n) (Fin n) ℝ)
@@ -97,7 +98,6 @@ theorem isLocallyNonexpansiveOn_def (S : Set (EuclideanSpace ℝ (Fin n))) (α :
       (xbar ∈ S ∧ U ⊆ S ∧ U ∈ 𝓝[S] xbar ∧ sdspnnStep S α M F xbar = xbar ∧
         ∀ x ∈ U, ∀ y ∈ U, ‖sdspnnStep S α M F x - sdspnnStep S α M F y‖ ≤ ‖x - y‖) := rfl
 
-@[simp, grind =]
 theorem isLocallyNonexpansiveOn_iff {S : Set (EuclideanSpace ℝ (Fin n))} {α : ℝ}
     {M : EuclideanSpace ℝ (Fin n) → Matrix (Fin n) (Fin n) ℝ}
     {F : EuclideanSpace ℝ (Fin n) → EuclideanSpace ℝ (Fin n)}
@@ -112,7 +112,7 @@ theorem IsLocallyNonexpansiveOn.mem_nhds_self {S : Set (EuclideanSpace ℝ (Fin 
     {xbar : EuclideanSpace ℝ (Fin n)} {U : Set (EuclideanSpace ℝ (Fin n))}
     (h : IsLocallyNonexpansiveOn S α M F xbar U) : xbar ∈ U := mem_of_mem_nhdsWithin h.1 h.2.2.1
 
-/-- Existential form of Assumption 4.1: there exists a relative
+/-- Existential form of Assumption 3 (`main.tex:527-534`): there exists a relative
 neighborhood `U` of `xbar` in `S` on which `sdspnnStep S α M F` is nonexpansive. -/
 @[expose] def IsLocallyNonexpansiveAt (S : Set (EuclideanSpace ℝ (Fin n))) (α : ℝ)
     (M : EuclideanSpace ℝ (Fin n) → Matrix (Fin n) (Fin n) ℝ)
@@ -126,7 +126,6 @@ theorem isLocallyNonexpansiveAt_def (S : Set (EuclideanSpace ℝ (Fin n))) (α :
     (xbar : EuclideanSpace ℝ (Fin n)) :
     IsLocallyNonexpansiveAt S α M F xbar = ∃ U, IsLocallyNonexpansiveOn S α M F xbar U := rfl
 
-@[simp, grind =]
 theorem isLocallyNonexpansiveAt_iff {S : Set (EuclideanSpace ℝ (Fin n))} {α : ℝ}
     {M : EuclideanSpace ℝ (Fin n) → Matrix (Fin n) (Fin n) ℝ}
     {F : EuclideanSpace ℝ (Fin n) → EuclideanSpace ℝ (Fin n)}
@@ -259,7 +258,7 @@ theorem antitoneOn_euclidLyapunov_of_isLocallyNonexpansiveOn
   exact mul_nonpos_of_nonneg_of_nonpos hlam.le
     (inner_sdspnnStep_sub_nonpos_of_isLocallyNonexpansiveOn hU (hxU ⟨t, interior_subset ht, rfl⟩))
 
-/-- Theorem 4.2: under Assumption 4.1
+/-- Theorem 6 (`main.tex:547-559`): under Assumption 3
 (`IsLocallyNonexpansiveOn S α M F xbar U`) and `0 < lam`, `xbar` is a Lyapunov stable
 equilibrium of the SD-SPNN ODE on any finite interval `[0, T]`. -/
 theorem lyapunov_stability_of_isLocallyNonexpansiveOn
@@ -348,7 +347,7 @@ theorem lyapunov_stability_of_isLocallyNonexpansiveOn
   refine ⟨hr₀_sub ⟨hx.mem ht, ?_⟩, htr, lt_of_le_of_lt htr hr_lt_ε⟩
   rw [Metric.mem_closedBall, dist_eq_norm]; exact htr.trans hr_lt_r₀.le
 
-/-- Global-time (`[0, ∞)`) corollary of Theorem 4.2. -/
+/-- Global-time (`[0, ∞)`) corollary of Theorem 6 (`main.tex:547-559`). -/
 theorem lyapunov_stability_Ici_of_isLocallyNonexpansiveOn
     {S : Set (EuclideanSpace ℝ (Fin n))} {lam α : ℝ}
     {M : EuclideanSpace ℝ (Fin n) → Matrix (Fin n) (Fin n) ℝ}
@@ -381,7 +380,6 @@ theorem isLipschitzOn_def {α : Type*} [SeminormedAddCommGroup α]
     (S : Set (EuclideanSpace ℝ (Fin n))) (g : EuclideanSpace ℝ (Fin n) → α) (K : ℝ) :
     IsLipschitzOn S g K = (0 < K ∧ ∀ x ∈ S, ∀ y ∈ S, ‖g x - g y‖ ≤ K * ‖x - y‖) := rfl
 
-@[simp, grind =]
 theorem isLipschitzOn_iff {α : Type*} [SeminormedAddCommGroup α]
     {S : Set (EuclideanSpace ℝ (Fin n))} {g : EuclideanSpace ℝ (Fin n) → α} {K : ℝ} :
     IsLipschitzOn S g K ↔ 0 < K ∧ ∀ x ∈ S, ∀ y ∈ S, ‖g x - g y‖ ≤ K * ‖x - y‖ := Iff.rfl
@@ -397,7 +395,6 @@ theorem isCocoerciveOn_def (S : Set (EuclideanSpace ℝ (Fin n)))
     IsCocoerciveOn S F β =
       (0 < β ∧ ∀ x ∈ S, ∀ y ∈ S, β * ‖F x - F y‖ ^ 2 ≤ ⟪F x - F y, x - y⟫_ℝ) := rfl
 
-@[simp, grind =]
 theorem isCocoerciveOn_iff {S : Set (EuclideanSpace ℝ (Fin n))}
     {F : EuclideanSpace ℝ (Fin n) → EuclideanSpace ℝ (Fin n)} {β : ℝ} :
     IsCocoerciveOn S F β ↔
@@ -517,18 +514,18 @@ private lemma ceMetric_lipschitzOn : IsLipschitzOn ceSet ceMetric 2 := by
   nlinarith [norm_nonneg (Matrix.toEuclideanCLM (n := Fin 2) (𝕜 := ℝ) (ceMetric x - ceMetric y) u),
     mul_nonneg (norm_nonneg (x - y)) (norm_nonneg u)]
 
-/-- Counterexample to Lemma 4.7: there exist a nonempty closed convex half-plane `S ⊆ ℝ²`,
-a `1`-Lipschitz monotone map `F`, a state metric `M` with uniform bound `L = 4` and Lipschitz
-constant `K_M = 2`, a VI solution `xbar = 0`, and a step size `α = 1/12 > 0` satisfying
-`α (L K + K_M ‖F(xbar)‖) = 1/2 < 1`, such that in EVERY relative neighborhood `U ∈ 𝓝[S] xbar`,
-`sdspnnStep S α M F` fails to be nonexpansive. -/
+/-- Counterexample to Lemma 9 (`main.tex:757-831`): there exist a nonempty closed convex
+half-plane `S ⊆ ℝ²`, a `1`-Lipschitz monotone map `F`, a state metric `M` with uniform bound
+`L = 4` and Lipschitz constant `K_M = 2`, a VI solution `xbar = 0`, and a step size `α = 1/12 > 0`
+satisfying `α (L K + K_M ‖F(xbar)‖) = 1/2 < 1`, such that in EVERY relative neighborhood
+`U ∈ 𝓝[S] xbar`, `sdspnnStep S α M F` fails to be nonexpansive. -/
 theorem counterexample_lem_T_nonexp_sufficient :
     ∃ (S : Set (EuclideanSpace ℝ (Fin 2)))
       (M : EuclideanSpace ℝ (Fin 2) → Matrix (Fin 2) (Fin 2) ℝ)
       (F : EuclideanSpace ℝ (Fin 2) → EuclideanSpace ℝ (Fin 2))
       (xbar : EuclideanSpace ℝ (Fin 2)) (α L K K_M : ℝ),
-      S.Nonempty ∧ IsClosed S ∧ Convex ℝ S ∧
-      IsStateMetricOn S M ∧ IsUniformMetricBounded S M L ∧
+      S.Nonempty ∧ IsClosed S ∧ Convex ℝ S ∧ Continuous F ∧
+      IsStateMetricOn Set.univ M ∧ IsUniformMetricBounded S M L ∧ LocallyLipschitzOn S M ∧
       IsLipschitzOn S F K ∧ IsLipschitzOn S M K_M ∧
       (∀ x ∈ S, ∀ y ∈ S, 0 ≤ ⟪F x - F y, x - y⟫_ℝ) ∧
       xbar ∈ S ∧ GameTheory.IsVariationalInequalitySol S F xbar ∧
@@ -540,9 +537,13 @@ theorem counterexample_lem_T_nonexp_sufficient :
     rw [GameTheory.isVariationalInequalitySol_iff]
     refine ⟨by simp [ceSet], fun w hw ↦ ?_⟩
     dsimp [ceSet] at hw; simp [ceField, EuclideanSpace.inner_single_left, hw]
+  have hM_loc : LocallyLipschitzOn ceSet ceMetric := fun _ _ ↦
+    ⟨2, ceSet, self_mem_nhdsWithin,
+      lipschitzOnWith_iff_dist_le_mul.mpr fun u hu v hv ↦ by
+        simpa [dist_eq_norm] using ceMetric_lipschitzOn.2 u hu v hv⟩
   refine ⟨ceSet, ceMetric, ceField, 0, 1 / 12, 4, 1, 2,
-    ceSet_nonempty, ceSet_isClosed, ceSet_convex,
-    fun x _ ↦ ceMetric_posDef x, ceMetric_uniformBounded,
+    ceSet_nonempty, ceSet_isClosed, ceSet_convex, continuous_const,
+    fun x _ ↦ ceMetric_posDef x, ceMetric_uniformBounded, hM_loc,
     ⟨zero_lt_one, fun x _ y _ ↦ by simp [ceField]⟩, ceMetric_lipschitzOn,
     fun x _ y _ ↦ by simp [ceField], by simp [ceSet], hvi,
     (sdspnnStep_eq_self_iff_isVariationalInequalitySol ceSet_nonempty ceSet_isClosed ceSet_convex
@@ -655,7 +656,7 @@ theorem sdMetricNorm_sdspnnStep_sub_le_const_metric
     nlinarith [sdMetricNorm_nonneg Q⁻¹ ((x - y) - d), sdMetricNorm_nonneg Q⁻¹ (x - y)]
   refine hproj.trans ?_; rw [hG]; exact hG_le
 
-/-- Concrete instantiation of Assumption 4.1 (`IsLocallyNonexpansiveOn`) in the Euclidean metric
+/-- Concrete instantiation of Assumption 3 (`IsLocallyNonexpansiveOn`) in the Euclidean metric
 `M(x) ≡ 1` when `F` is `(1 / K)`-cocoercive on `S` and `0 < α ≤ 1 / K` (since `L = 2` for `M ≡ 1`).
 -/
 theorem isLocallyNonexpansiveOn_const_one

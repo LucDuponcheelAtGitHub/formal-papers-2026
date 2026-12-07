@@ -1,14 +1,16 @@
-# When Weak Submodularity Meets Matroids: How Does Standard Greedy Behave? (`arXiv:2610.26967v1`)
+# When Weak Submodularity Meets Matroids: How Does Standard Greedy Behave? (`arXiv:2610.26967v2`)
+
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
 
 Lean 4 (`v4.36.0`, `module` system) formalization of *When Weak Submodularity Meets Matroids:
-How Does Standard Greedy Behave?* (`arXiv:2610.26967v1`).
+How Does Standard Greedy Behave?* (`arXiv:2610.26967v2`).
 
 ## Formalization Notes
 
 None.
 
 Every formalizable theorem, proposition, and lemma statement in
-`Zhang_Greedy_Weak_Submodularity_arXiv.tex` (`arXiv:2610.26967v1`)
+`Zhang_Greedy_Weak_Submodularity_arXiv.tex` (`arXiv:2610.26967v2`)
 holds as stated under the paper's standing assumptions.
 
 ## Source & Attribution
@@ -17,7 +19,7 @@ holds as stated under the paper's standing assumptions.
 - **Authors**: Qixin Zhang, Shi Fu, Shengminjie Chen, Chao Qian, and Dacheng Tao
 - **Copyright**: Copyright © 2026 Qixin Zhang, Shi Fu, Shengminjie Chen, Chao Qian, and Dacheng Tao
   (retained under the Creative Commons Attribution 4.0 International License)
-- **Source**: [`arXiv:2610.26967v1`](https://arxiv.org/abs/2610.26967) (`arXiv:2610.26967v1`, posted
+- **Source**: [`arXiv:2610.26967v2`](https://arxiv.org/abs/2610.26967) (`arXiv:2610.26967v2`, posted
   2026-10-21)
 - **Source Paper License**: Creative Commons Attribution 4.0 International
   ([CC BY 4.0](https://creativecommons.org/licenses/by/4.0/); legal code at
@@ -35,7 +37,7 @@ holds as stated under the paper's standing assumptions.
 
 - **Scope**: Formalizes every mathematical definition, lemma, proposition, and theorem in Sections
   1–5 and Appendices A–B of
-  `Zhang_Greedy_Weak_Submodularity_arXiv.tex` (`arXiv:2610.26967v1`)
+  `Zhang_Greedy_Weak_Submodularity_arXiv.tex` (`arXiv:2610.26967v2`)
   inside `namespace Papers.arxiv_2610_26967`, over genuine finite `Matroid` types from
   `Mathlib`, `TauCeti.IsSubmodular` from `TauCeti`, `PaperLib.Combinatorics.Matroid`, and
   `PaperLib.Optimization.SubmodularityRatio`.

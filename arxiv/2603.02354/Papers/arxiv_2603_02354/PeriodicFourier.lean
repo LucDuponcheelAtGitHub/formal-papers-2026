@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Alexandru F. Radu, "Uniqueness in Lorentz
-   Spaces of the 2d Navier-Stokes equation", arXiv:2603.02354v2,
+   Spaces of the 2d Navier-Stokes equation", arXiv:2603.02354v1,
    https://arxiv.org/abs/2603.02354. Original paper copyright (c) 2026 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -23,31 +23,31 @@ import TauCeti.MeasureTheory.Measure.Haar.UnitAddTorus
 This module computes the Fourier coefficients of the periodic heat kernel `periodicHeatKernel` and
 the periodic Oseen tensor kernel `periodicOseenKernel` on `𝕋² = ℝ² / ℤ²`, establishes the exact
 Fourier multiplier identity for the `L¹ → L²` periodic Oseen convolution operator `oseenConvL1T2`
-(`\label{eq:kernel-form}`), proves that `oseenConvL1T2 t F` is distributionally divergence-free
+(`Eq. (8)` / `eq:kernel-form`), proves that `oseenConvL1T2 t F` is distributionally divergence-free
 (`IsDistributionalDivFreeT2`) for every `F ∈ L¹(𝕋²; ℝ^{2×2})` and `t > 0`, and shows that
 constant `L²` velocity fields are distributionally divergence-free.
 
 ## Main declarations
 
-* `Papers.«arxiv-2603.02354».mFourier_neg_eq_exp_repVec2`:
+* `Papers.arxiv_2603_02354.mFourier_neg_eq_exp_repVec2`:
   coordinate exponential representation of `UnitAddTorus.mFourier (-k)` via `repVec2`.
-* `Papers.«arxiv-2603.02354».fourierCoeff_periodicHeatKernel`:
+* `Papers.arxiv_2603_02354.fourierCoeff_periodicHeatKernel`:
   exact Fourier coefficient `exp(-4π² t |k|²)` of `periodicHeatKernel t`.
-* `Papers.«arxiv-2603.02354».fourierCoeff_periodicOseenKernel`:
+* `Papers.arxiv_2603_02354.fourierCoeff_periodicOseenKernel`:
   exact Fourier coefficient `(2π i k_l) exp(-4π² t |k|²) ℙ̂(k)_{jm}` of
   `periodicOseenKernel j m l t`.
-* `Papers.«arxiv-2603.02354».fourierCoeff_oseenConvL1T2`:
-  Fourier-mode representation of `oseenConvL1T2 t F` (`\label{eq:kernel-form}`).
-* `Papers.«arxiv-2603.02354».isDistributionalDivFreeT2_oseenConvL1T2`,
-  `Papers.«arxiv-2603.02354».const_isDistributionalDivFreeT2`:
+* `Papers.arxiv_2603_02354.fourierCoeff_oseenConvL1T2`:
+  Fourier-mode representation of `oseenConvL1T2 t F` (`Eq. (8)` / `eq:kernel-form`).
+* `Papers.arxiv_2603_02354.isDistributionalDivFreeT2_oseenConvL1T2`,
+  `Papers.arxiv_2603_02354.const_isDistributionalDivFreeT2`:
   distributional divergence-free property of the Oseen Duhamel integrand and of constant velocity
   fields on `𝕋²`.
 
 ## Source correspondence
 
 * `Uniqueness_in_Lorentz_Spaces_of_the_2d_NSE_tex_file.tex`
-  (`arXiv:2603.02354v2`, Section 2.1–2.3):
-  * `\label{eq:NS-torus}`, `\label{eq:kernel-form}`:
+  (`arXiv:2603.02354v1`, Section 2.1–2.3):
+  * `Eq. (5)` (`eq:NS-torus`), `Eq. (8)` (`eq:kernel-form`):
     `fourierCoeff_periodicHeatKernel`, `fourierCoeff_periodicOseenKernel`,
     `fourierCoeff_oseenConvL1T2`, `isDistributionalDivFreeT2_oseenConvL1T2`,
     `const_isDistributionalDivFreeT2`.
@@ -702,7 +702,7 @@ private lemma mFourier_sub_add (k : Fin 2 → ℤ) (x y : Torus2) :
   simpa [sub_add_cancel] using UnitAddTorus.mFourier_apply_add k (x - y) y
 
 /-- **Fourier multiplier identity for the periodic Oseen convolution operator**
-(`\label{eq:kernel-form}`): for `t > 0`, `F ∈ L¹(𝕋²; ℝ^{2×2})`, `j ∈ Fin 2`, and `k ∈ ℤ²`,
+(`Eq. (8)` / `eq:kernel-form`): for `t > 0`, `F ∈ L¹(𝕋²; ℝ^{2×2})`, `j ∈ Fin 2`, and `k ∈ ℤ²`,
 the `k`-th Fourier coefficient of `(oseenConvL1T2 t F)_j` equals
 `∑_{m,l} (2πi k_l) exp(-4π² t |k|²) ℙ̂(k)_{jm} F̂_{ml}(k)`. -/
 theorem fourierCoeff_oseenConvL1T2 {t : ℝ} (ht : 0 < t) (F : Lp Mat2 1 μT2)

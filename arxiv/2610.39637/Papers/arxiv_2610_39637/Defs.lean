@@ -46,10 +46,10 @@ them directly to canonical `Mathlib` and `PaperLib` carriers:
 
 ## Source correspondence
 
-* `sections/intro.tex` (`\label{I:sec:intro}`, lines 54–71):
+* `sections/intro.tex` (Section 1, lines 54–71):
   standing conventions for `ℕ = {1, 2, ...}`, primes `ℙ`, sumsets, natural/Banach densities, and
   harmonic logarithmic densities.
-* `sections/kr.tex` (`\label{KR:sec:main}`, lines 13–18):
+* `sections/kr.tex` (Section 7, lines 13–18):
   lower Banach density `d_*(A)`.
 
 ## Formalization Notes
@@ -57,7 +57,7 @@ them directly to canonical `Mathlib` and `PaperLib` carriers:
 None.
 -/
 
-@[expose] public section
+public section
 
 open Filter Set
 open scoped Pointwise
@@ -65,6 +65,7 @@ open scoped Pointwise
 namespace Papers.arxiv_2610_39637
 
 /-- The positive integers `{1, 2, 3, ...}`, denoted `\mathbb{N}` in `arXiv:2610.39637v1`. -/
+@[expose]
 def posNatSet : Set ℕ :=
   Set.Ici 1
 
@@ -76,6 +77,7 @@ lemma mem_posNatSet_iff {n : ℕ} : n ∈ posNatSet ↔ 1 ≤ n :=
   Iff.rfl
 
 /-- The set `{p : ℕ | Nat.Prime p}` of prime natural numbers. -/
+@[expose]
 def primeNatSet : Set ℕ :=
   {p : ℕ | Nat.Prime p}
 
@@ -87,6 +89,7 @@ lemma mem_primeNatSet_iff {p : ℕ} : p ∈ primeNatSet ↔ Nat.Prime p :=
   Iff.rfl
 
 /-- The set `{z : ℤ | ∃ p : ℕ, Nat.Prime p ∧ (p : ℤ) = z}` of prime integers. -/
+@[expose]
 def primeIntSet : Set ℤ :=
   {z : ℤ | ∃ p : ℕ, Nat.Prime p ∧ (p : ℤ) = z}
 
@@ -99,6 +102,7 @@ lemma mem_primeIntSet_iff {z : ℤ} : z ∈ primeIntSet ↔ ∃ p : ℕ, Nat.Pri
 
 /-- Pointwise sumset `{x | ∃ b ∈ B, ∃ c ∈ C, x = b + c}` of two subsets of an additive magma,
 equal to Mathlib's pointwise `B + C`. -/
+@[expose]
 def sumset {α : Type*} [Add α] (B C : Set α) : Set α :=
   {x : α | ∃ b ∈ B, ∃ c ∈ C, x = b + c}
 
@@ -120,6 +124,7 @@ theorem sumset_eq_add {α : Type*} [Add α] (B C : Set α) :
     fun ⟨b, hb, c, hc, hx⟩ ↦ ⟨b, hb, c, hc, hx.symm⟩⟩
 
 /-- Harmonic partial sum `∑_{n ∈ A ∩ [1, N]} 1 / n` over `[1, N]`. -/
+@[expose]
 noncomputable def harmonicPrefixSum (A : Set ℕ) (N : ℕ) : ℝ :=
   ∑ n ∈ Finset.Icc 1 N, A.indicator (fun k : ℕ ↦ (1 : ℝ) / (k : ℝ)) n
 
@@ -130,6 +135,7 @@ lemma harmonicPrefixSum_def (A : Set ℕ) (N : ℕ) :
 
 /-- Upper harmonic logarithmic density
 `\limsup_{N \to \infty} (1 / \log N) \sum_{n \in A \cap [N]} 1 / n`. -/
+@[expose]
 noncomputable def upperHarmonicLogDensity (A : Set ℕ) : ℝ :=
   Filter.limsup (fun N : ℕ ↦ harmonicPrefixSum A N / Real.log (N : ℝ)) Filter.atTop
 
@@ -140,6 +146,7 @@ lemma upperHarmonicLogDensity_def (A : Set ℕ) :
 
 /-- Lower harmonic logarithmic density
 `\liminf_{N \to \infty} (1 / \log N) \sum_{n \in A \cap [N]} 1 / n`. -/
+@[expose]
 noncomputable def lowerHarmonicLogDensity (A : Set ℕ) : ℝ :=
   Filter.liminf (fun N : ℕ ↦ harmonicPrefixSum A N / Real.log (N : ℝ)) Filter.atTop
 
@@ -150,6 +157,7 @@ lemma lowerHarmonicLogDensity_def (A : Set ℕ) :
 
 /-- Minimal cardinality `\inf_{M \ge 1} |A \cap [M, M + H)|` over windows of length `H` in
 `ℕ_{≥ 1}`. -/
+@[expose]
 noncomputable def minPosNatIntervalCount (A : Set ℕ) (H : ℕ) : ℕ :=
   sInf ((fun M : ℕ ↦ (A ∩ Set.Ico M (M + H)).ncard) '' Set.Ici 1)
 
@@ -160,6 +168,7 @@ lemma minPosNatIntervalCount_def (A : Set ℕ) (H : ℕ) :
 
 /-- Lower Banach density `d_*(A) = \lim_{H \to \infty} \inf_{M \ge 1} |A \cap [M, M + H)| / H` on
 `ℕ_{≥ 1}`, defined by superadditivity as `\sup_{H \ge 1} \inf_{M \ge 1} |A \cap [M, M + H)| / H`. -/
+@[expose]
 noncomputable def lowerBanachDensityNat (A : Set ℕ) : ℝ :=
   sSup ((fun H : ℕ ↦ (minPosNatIntervalCount A H : ℝ) / (H : ℝ)) '' Set.Ici 1)
 

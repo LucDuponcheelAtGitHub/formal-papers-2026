@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Artem Alexandrov, "Duck hunting with
-   quantum mechanics", arXiv:2608.00579 (v1), https://arxiv.org/abs/2608.00579v1. Original paper
+   quantum mechanics", arXiv:2608.00579 (v3), https://arxiv.org/abs/2608.00579v3. Original paper
    copyright (c) 2026 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -38,7 +38,7 @@ import TauCeti.Analysis.SpecialFunctions.Trigonometric.Bounds
 # SFP Imaginary $\beta$-Integral, Dehn-Twist Continuation & `B < 0`/`A < 0` Cycle Symmetries
 
 This module develops the single-fold and symmetry cycle evaluations from Section 2.4 and Appendices
-D–E of `main.tex` (`arXiv:2608.00579v1`):
+D–E of `main.tex` (`arXiv:2608.00579v3`):
 
 1. **SFP imaginary $\beta$-integral & Dehn-twist specialization** (`main.tex:937–954, 1050`):
    - `rsjSfpBetaImagPart_eq_legendre`: exact Legendre closed form for `rsjSfpBetaImagPart`

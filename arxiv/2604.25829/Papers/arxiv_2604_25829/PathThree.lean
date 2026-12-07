@@ -18,9 +18,9 @@ import PaperLib.Topology.JordanCurve.PlanarGraph.Kuratowski
 import Mathlib.Tactic.Linarith
 
 /-!
-# Induced Planar Turán Number of $P_3$ (`Theorem \ref{P3}`)
+# Induced Planar Turán Number of $P_3$ (Theorem 1.2)
 
-Formalizes Section 3 (`Theorem \ref{P3}`, `main.tex:285-296, 576-578`) of `arXiv:2604.25829`,
+Formalizes Section 3 (Theorem 1.2, `main.tex:285-296, 576-578`) of `arXiv:2604.25829`,
 determining $\mathrm{ex}_{\mathcal{P}}(n, P_3^{\mathrm{ind}})$ for all `n ≥ 1` (and `n = 0`)
 together with uniqueness of the extremal graph up to graph isomorphism:
 * `pathThreeExtremalGraph n`: disjoint union of `n / 4` copies of $K_4$ and one remainder
@@ -48,7 +48,7 @@ together with uniqueness of the extremal graph up to graph isomorphism:
 ## Source correspondence
 
 Corresponds to `main.tex` (arXiv:2604.25829):
-* Lines 285–296, 576–578 (`Theorem \ref{P3}`): `pathThreeExtremalGraph`,
+* Lines 285–296, 576–578 (Theorem 1.2): `pathThreeExtremalGraph`,
   `inducedPlanarExtremalNumber_pathThree`, `inducedPlanarExtremalNumber_pathThree_mod_four`,
   `isInducedPlanarExtremal_pathThree_iff_iso`.
 
@@ -549,7 +549,7 @@ private lemma pathThree_component_counts {V : Type*} [Fintype V] {G : SimpleGrap
   · rw [← hV, hV', hcnt 1, hcnt 2, hcnt 3, hcnt 4]; ring
   · rw [← hE, hE', hcnt 1, hcnt 2, hcnt 3, hcnt 4, hc1, hc2, hc3, hc4]; ring
 
-/-- **Upper bound (`Theorem \ref{P3}`)**: every finite topologically planar
+/-- **Upper bound (Theorem 1.2)**: every finite topologically planar
 $P_3^{\mathrm{ind}}$-free graph on `V` has at most
 `6 * (Nat.card V / 4) + (Nat.card V % 4).choose 2` edges (`main.tex:285-296, 576-578`). -/
 theorem ncard_edgeSet_pathThree_free_le {V : Type*} [Finite V] {G : SimpleGraph V}
@@ -560,7 +560,7 @@ theorem ncard_edgeSet_pathThree_free_le {V : Type*} [Finite V] {G : SimpleGraph 
   obtain ⟨hV, hE⟩ := pathThree_component_counts hpl hfree
   exact (component_counts_bound hV hE).1
 
-/-- **Uniqueness (`Theorem \ref{P3}`)**: any finite topologically planar $P_3^{\mathrm{ind}}$-free
+/-- **Uniqueness (Theorem 1.2)**: any finite topologically planar $P_3^{\mathrm{ind}}$-free
 graph attaining `6 * (Nat.card V / 4) + (Nat.card V % 4).choose 2` edges is isomorphic to
 `pathThreeExtremalGraph (Nat.card V)` (`main.tex:295`). -/
 theorem iso_pathThreeExtremalGraph_of_ncard_edgeSet_eq {V : Type*} [Finite V]
@@ -686,7 +686,7 @@ end UpperBoundAndUniqueness
 
 section MainTheorem
 
-/-- **Theorem 1.2 (`\label{P3}`, exact formula)**: for every `n : ℕ`,
+/-- **Theorem 1.2 (exact formula)**: for every `n : ℕ`,
 $\mathrm{ex}_{\mathcal{P}}(n, P_3^{\mathrm{ind}}) = 6 \lfloor n / 4 \rfloor + \binom{n \% 4}{2}$
 (`main.tex:285-296, 576-578`). -/
 theorem inducedPlanarExtremalNumber_pathThree (n : ℕ) :
@@ -701,7 +701,7 @@ theorem inducedPlanarExtremalNumber_pathThree (n : ℕ) :
       (isInducedSubgraphFree_pathThree_pathThreeExtremalGraph n)
       (pathThreeExtremalGraph_ncard_edgeSet n).ge
 
-/-- Residue-class form of **Theorem 1.2 (`\label{P3}`)** matching `main.tex:288-291`:
+/-- Residue-class form of **Theorem 1.2** matching `main.tex:288-291`:
 * `n % 4 = 0`: `6 * n / 4`
 * `n % 4 = 1`: `6 * (n - 1) / 4`
 * `n % 4 = 2`: `6 * (n - 2) / 4 + 1`
@@ -719,11 +719,11 @@ theorem inducedPlanarExtremalNumber_pathThree_mod_four (n : ℕ) :
   · simp; omega
   · rw [h3]; simp; omega
 
-/-- **Theorem 1.2 (`\label{P3}`, uniqueness)**: a finite graph `G` on `V` is
+/-- **Theorem 1.2 (uniqueness)**: a finite graph `G` on `V` is
 `IsInducedPlanarExtremal` for forbidding $P_3^{\mathrm{ind}}$ if and only if `G` is isomorphic to
 `pathThreeExtremalGraph (Nat.card V)` (`main.tex:295`). -/
 theorem isInducedPlanarExtremal_pathThree_iff_iso {V : Type*} [Finite V] {G : SimpleGraph V} :
-    G.IsInducedPlanarExtremal (pathGraph 3) ↔
+    IsInducedPlanarExtremal G (pathGraph 3) ↔
       Nonempty (G ≃g pathThreeExtremalGraph (Nat.card V)) := by
   constructor
   · rintro ⟨hpl, hfree, hmax⟩

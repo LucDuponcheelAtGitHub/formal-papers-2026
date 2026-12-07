@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Daniel Parrochia, "Descartes' Circle
-   Theorem, Princess Elizabeth, and Spinors", arXiv:2609.22388 (v1),
+   Theorem, Princess Elizabeth, and Spinors", arXiv:2609.22388 (v2),
    https://arxiv.org/abs/2609.22388. Original paper copyright (c) 2026 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -21,7 +21,7 @@ Clifford Algebras
 
 This module formalizes the modern higher-dimensional, matrix, and Clifford-algebra extensions of
 Descartes' circle theorem surveyed in Sections 3, 4, and 5.1 of Daniel Parrochia's *"Descartes'
-Circle Theorem, Princess Elizabeth, and Spinors"* (`arXiv:2609.22388v1`) under standard Lean
+Circle Theorem, Princess Elizabeth, and Spinors"* (`arXiv:2609.22388v2`) under standard Lean
 axioms:
 
 1. **Cayley--Menger determinant formulation** (Section 3 footnote):
@@ -80,7 +80,7 @@ axioms:
 
 ## Source correspondence
 
-- `Appolonius.tex` (`arXiv:2609.22388v1`), Section 3 Footnote 5
+- `Appolonius.tex` (`arXiv:2609.22388v2`), Section 3 Footnote 5
   (lines 344--349), Section 4 (lines 376--391), and Section 5.1 (lines 411--492, `\label{fig:
   circle11}`).
 -/

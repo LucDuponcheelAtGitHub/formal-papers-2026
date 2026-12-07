@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Romain Puech, Joseph Ye, Danique de Moor,
    Ana Trišović, and Dimitris Bertsimas, "WFDroneBench: A Benchmark for Sensor Placement and
-   Drone Routing for Wildfire Detection", arXiv:2609.11829 (v1),
+   Drone Routing for Wildfire Detection", arXiv:2609.11829 (v3),
    https://arxiv.org/abs/2609.11829v1. Original paper copyright (c) 2026 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -23,7 +23,7 @@ import Mathlib.Tactic
 This module formalizes the iterative $3 \times 3$ ($\ell_\infty$-radius-$1$) discrete convolution
 operators on the two-dimensional integer lattice $\mathbb{Z}^2$ (`Fin 2 → ℤ`) and the associated
 capped partial-coverage and aggregated charging-station accessibility kernels used in the
-Gaussian-weighted maximum-coverage placement formulation of `arXiv:2609.11829v1`.
+Gaussian-weighted maximum-coverage placement formulation of `arXiv:2609.11829v3`.
 
 Starting from a unit point mass $\delta_i$ (`Finsupp.single i 1`) at a lattice cell
 $i \in \mathbb{Z}^2$, each step applies either the unnormalized $3 \times 3$ ones kernel over
@@ -85,7 +85,7 @@ the capped multi-station accessibility functional $K_i(\bm{x}^c)$.
 
 ## Source correspondence
 
-- `neurips_2026.tex` (`arXiv:2609.11829v1`):
+- `neurips_2026.tex` (`arXiv:2609.11829v3`):
   - Section 5.1 (`\label{gaussian-coverage}`, line 604): uniform $3 \times 3$ diffusion kernel
     estimation and capped multi-station accessibility $K_i(\bm{x}^c)$, formalized by
     `Papers.arxiv_2609_11829.conv3x3UniformStep`, `Papers.arxiv_2609_11829.iterConv3x3Prob`,
@@ -101,7 +101,7 @@ the capped multi-station accessibility functional $K_i(\bm{x}^c)$.
 
 ## Formalization notes
 
-- In `neurips_2026.tex` (`arXiv:2609.11829v1`), Section 5.1
+- In `neurips_2026.tex` (`arXiv:2609.11829v3`), Section 5.1
   (`\label{gaussian-coverage}`, line 604) specifies iterative $3 \times 3$ convolutions with a
   uniform kernel, whereas Appendix E.1 (`\label{appendix:max coverage ground}`, line 1404) describes
   iterating convolutions with a $3 \times 3$ kernel of ones $m$ times and dividing by $m$, stating

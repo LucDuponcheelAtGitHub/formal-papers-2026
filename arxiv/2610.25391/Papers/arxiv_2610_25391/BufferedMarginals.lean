@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Zhidan Li, Kuan Yang, "Rapid Mixing for
    Sampling Colorings of Random Graphs up to Tree Uniqueness Threshold", arXiv:2610.25391,
-   https://arxiv.org/abs/2610.25391v1. Original paper copyright (c) 2026 the author(s), licensed
+   https://arxiv.org/abs/2610.25391v2. Original paper copyright (c) 2026 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
    statements and proofs translated and formalized in Lean 4; no endorsement by the original
@@ -23,7 +23,7 @@ connected components `IsInducedComponent`, coloring extension and `q^{-(D + 1)}`
 boundedness (`prop:marginal-lower-bound`, Parts 2--3), connected conditional supports for `ν` and
 all coordinate marginals of its conditional distributions (`cor:buffered-conditional-connectivity`),
 and spectral independence preservation (`prop:buffered-distribution-spectral-independence`) from
-`arXiv:2610.25391v1` (`section/rapid-mixing.tex`, lines 226--494).
+`arXiv:2610.25391v2` (`section/rapid-mixing.tex`, lines 226--494).
 
 All declarations reside in `namespace Papers.arxiv_2610_25391`.
 
@@ -42,7 +42,7 @@ All declarations reside in `namespace Papers.arxiv_2610_25391`.
 
 ## Source correspondence
 
-`section/rapid-mixing.tex`, lines 226--494 (`arXiv:2610.25391v1`).
+`section/rapid-mixing.tex`, lines 226--494 (`arXiv:2610.25391v2`).
 
 ## Formalization Notes
 
@@ -60,7 +60,7 @@ open scoped BigOperators Finset
 
 section BufferDefs
 
-/-- High-degree vertex set `V^{HD} = {v | D < deg_G(v)}` (`arXiv:2610.25391v1`, §5.3). -/
+/-- High-degree vertex set `V^{HD} = {v | D < deg_G(v)}` (`arXiv:2610.25391v2`, §5.3). -/
 noncomputable def bufHighSet {n : ℕ} (G : SimpleGraph (Fin n)) (D : ℕ) : Finset (Fin n) :=
   highDegVerts G D
 
@@ -75,7 +75,7 @@ theorem mem_bufHighSet_degree {n : ℕ} {G : SimpleGraph (Fin n)} [DecidableRel 
     {D : ℕ} {v : Fin n} :
     v ∈ bufHighSet G D ↔ D < G.degree v := mem_highDegVerts_degree
 
-/-- Buffered high-degree neighborhood `S = N_G[V^{HD}]` (`arXiv:2610.25391v1`, §5.3). -/
+/-- Buffered high-degree neighborhood `S = N_G[V^{HD}]` (`arXiv:2610.25391v2`, §5.3). -/
 noncomputable def bufS {n : ℕ} (G : SimpleGraph (Fin n)) [DecidableRel G.Adj] (D : ℕ) :
     Finset (Fin n) :=
   closedNeighborFinset G (highDegVerts G D)
@@ -88,7 +88,7 @@ theorem mem_bufS {n : ℕ} {G : SimpleGraph (Fin n)} [DecidableRel G.Adj] {D : �
     v ∈ bufS G D ↔ v ∈ highDegVerts G D ∨ ∃ w ∈ highDegVerts G D, G.Adj w v := by
   rw [bufS_def, mem_closedNeighborFinset]
 
-/-- Complement of the high-degree buffer `U = V \ S` (`arXiv:2610.25391v1`, §5.3). -/
+/-- Complement of the high-degree buffer `U = V \ S` (`arXiv:2610.25391v2`, §5.3). -/
 noncomputable def bufU {n : ℕ} (G : SimpleGraph (Fin n)) [DecidableRel G.Adj] (D : ℕ) :
     Finset (Fin n) :=
   (bufS G D)ᶜ
@@ -124,7 +124,7 @@ theorem neighbor_degree_le_of_mem_bufU {n : ℕ} {G : SimpleGraph (Fin n)} [Deci
   exact (mem_bufU.mp hv)
     (mem_bufS.mpr (Or.inr ⟨u, mem_highDegVerts_degree.mpr (by omega), huv.symm⟩))
 
-/-- Buffered seed set `A = V^{HD} ∪ {v | Z v = true}` (`arXiv:2610.25391v1`,
+/-- Buffered seed set `A = V^{HD} ∪ {v | Z v = true}` (`arXiv:2610.25391v2`,
 `lem:buffered-percolation`). -/
 noncomputable def bufSeeds {n : ℕ} (G : SimpleGraph (Fin n)) (D : ℕ) (Z : Fin n → Bool) :
     Finset (Fin n) :=
@@ -305,7 +305,7 @@ private lemma induce_isTreeOrUnicyclic_of_forall_comp {V : Type*}
   rw [isTreeOrUnicyclic_iff] at hCR_tu ⊢
   exact ⟨hCconn, by rw [phi.card_edgeFinset_eq, Fintype.card_congr phi.toEquiv]; exact hCR_tu.2⟩
 
-/-- **Tree-or-unicyclic extension property** (`arXiv:2610.25391v1`, `prop:marginal-lower-bound`,
+/-- **Tree-or-unicyclic extension property** (`arXiv:2610.25391v2`, `prop:marginal-lower-bound`,
 Part 2): if `3 ≤ q`, `D + 1 ≤ q`, and every connected component of `G[bufS G D]` is
 tree-or-unicyclic, then every proper `q`-coloring of `G[bufU G D]` extends to a proper
 `q`-coloring of `G`. -/
@@ -632,7 +632,7 @@ private lemma buffered_marginal_boundedness_aux {n D q : ℕ} (G : SimpleGraph (
   rw [hm_eq, div_le_div_iff₀ hq_pos hΩτ_pos, one_mul]
   exact hcount_real
 
-/-- **Marginal boundedness of the buffered distribution** (`arXiv:2610.25391v1`,
+/-- **Marginal boundedness of the buffered distribution** (`arXiv:2610.25391v2`,
 `prop:marginal-lower-bound`, Part 3): if `D + 2 ≤ q`, then the `U`-marginal `ν` of the uniform
 proper `q`-coloring distribution of `G` is `q^{-(D + 1)}`-marginally bounded. -/
 theorem buffered_marginal_boundedness {n D q : ℕ} (G : SimpleGraph (Fin n)) [DecidableRel G.Adj]
@@ -904,7 +904,7 @@ private lemma buffered_conditional_connectivity_aux {n D q : ℕ} (G : SimpleGra
         rw [condSpinDist_def]; dsimp only
         split_ifs <;> [exact div_nonneg (hν_nonneg x) hτ₀.le; exact le_rfl]) W⟩
 
-/-- **Connectivity of buffered marginals** (`arXiv:2610.25391v1`,
+/-- **Connectivity of buffered marginals** (`arXiv:2610.25391v2`,
 `cor:buffered-conditional-connectivity`): assuming the coloring extension property from `G[U]` to
 `G` and `D + 2 ≤ q`, `ν = marginalSpinDist (uniformListColoringDist G (fun _ ↦ univ)) (bufU G D)`
 has connected conditional supports, and every coordinate marginal of a feasible conditional
@@ -923,7 +923,7 @@ theorem buffered_conditional_connectivity {n D q : ℕ} (G : SimpleGraph (Fin n)
           HasConnectedCondSupports (marginalSpinDist (condSpinDist ν Λ₀ τ₀) W) :=
   buffered_conditional_connectivity_aux G (bufU G D) (fun _ hv ↦ degree_le_of_mem_bufU hv) hqD hext
 
-/-- **Spectral independence of buffered marginals** (`arXiv:2610.25391v1`,
+/-- **Spectral independence of buffered marginals** (`arXiv:2610.25391v2`,
 `prop:buffered-distribution-spectral-independence`): if `μ` is `γ`-spectrally independent, then
 every coordinate marginal `marginalSpinDist μ U` is also `γ`-spectrally independent. -/
 theorem buffered_distribution_spectral_independence {V : Type*} [Fintype V] [DecidableEq V]

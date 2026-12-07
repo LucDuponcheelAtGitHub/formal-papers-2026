@@ -1,9 +1,0 @@
-Build completed successfully (15492 jobs).
-duplicate-declarations: checked 12 local modules and 10149 dependency modules; no duplicate declarations.
-axioms: audited 1664 declaration(s) in [Papers]; all within foundational axioms [propext, Classical.choice, Quot.sound] + 1 valid PaperLib megatheorem(s).
-axioms-used: ["propext","Classical.choice","Quot.sound","PaperLib.GroupTheory.FiniteSimpleGroup.finite_isSimpleGroup_and_natCard_eq_iff"]
-Stamped status.axioms: ['propext', 'Classical.choice', 'Quot.sound', 'PaperLib.GroupTheory.FiniteSimpleGroup.finite_isSimpleGroup_and_natCard_eq_iff']
-OK   /work/paper/formalization.yaml
-eligible for public
-{"paper_id": "formal-papers-2026/arxiv/2610.12912", "status": "fixed_ready", "resolved_issues": [], "summary": "Fixed three >100-character docstring lines in DihedralDominance.lean and GroupFamilies.lean so lake build --no-ansi succeeds cleanly under warningAsError=true, audited all 1664 declarations via lake exe axioms --root Papers and stamped canonical status.axioms (including the valid PaperLib CFSG/Feit-Thompson megatheorem) into formalization.yaml, updated README.md (added ## Axioms and removed stale umbrella file link), and cleared google-status.yaml for use: [public]."}
-ALL_STEP_3_GATES_PASSED

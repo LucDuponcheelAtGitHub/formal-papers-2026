@@ -1,16 +1,18 @@
 # Adaptive Reduced-Basis Trust-Region Methods for Defect Identification in Elastic Materials
 
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 ## Formalization Notes
 
 The following discrepancies were identified when formalizing Benedikt Klein, Mario Ohlberger, and
 Thomas Schuster, *Adaptive Reduced-Basis Trust-Region Methods for Defect Identification in Elastic
-Materials* (`arXiv:2605.19896v1`, `main.tex`). Each item is
+Materials* (`arXiv:2605.19896v2`, `main.tex`). Each item is
 witnessed by a compiling genuine-carrier counterexample in `Papers/arxiv_2605_19896/PlateErrata.lean`
 and paired with the exact amended formulation proved in the corresponding module.
 
 ### 1. Gårding Coercivity Constant `\alpha_q` and Omitted Korn Constant `c_K` (`main.tex:428, 1018, 1690-1700`)
 
-* **Reported statement (`arXiv:2605.19896v1`, `main.tex:428`)**: Under Assumption 2.1
+* **Reported statement (`arXiv:2605.19896v2`, `main.tex:428`)**: Under Assumption 2.1
   (equation (2.7), stating `\kappa_p \|Y\|_F^2 \le \nabla_Y C_p(x, Y) : Y` for symmetric
   matrices `Y^\top = Y`), the paper states `\langle A(q)v, v \rangle_{V', V} + \alpha_q \|v\|_H^2
   \ge \alpha_q \|v\|_V^2` with `\alpha_q = q^\top \kappa`, and in Theorem 3.3 / Appendix A.2
@@ -33,7 +35,7 @@ and paired with the exact amended formulation proved in the corresponding module
 
 ### 2. Missing `(\Delta t)^2` Factor in Eliminated Block-Step Forcing (`main.tex:675, 731, 744, 752, 843`)
 
-* **Reported statement (`arXiv:2605.19896v1`, `main.tex:675`, `731`, `744`, `752`, `843`)**: The
+* **Reported statement (`arXiv:2605.19896v2`, `main.tex:675`, `731`, `744`, `752`, `843`)**: The
   eliminated displacement and adjoint equations write `\zeta \Delta t R_{1,h}^{k-1+\zeta}` (and
   analogously `\zeta \Delta t R_{2,h}`, `\zeta \Delta t R_{3,h}`, `\zeta \Delta t R_{4,h}`) on the
   right-hand side when multiplying by `S_h(q_h, \zeta) = \rho M_H + (\Delta t)^2 \zeta^2 A_h(q_h)`.
@@ -48,7 +50,7 @@ and paired with the exact amended formulation proved in the corresponding module
 
 ### 3. Terminal-Zero Condition Makes Unshifted Discrete Gradient Vanish (`main.tex:719, 734-738, 784, 880, 932`)
 
-* **Reported statement (`arXiv:2605.19896v1`, `main.tex:719`, `734-738`, `784`, `880`, `932`)**: The
+* **Reported statement (`arXiv:2605.19896v2`, `main.tex:719`, `734-738`, `784`, `880`, `932`)**: The
   discrete FOM/ROM objective gradients and Gauss--Newton linearizations evaluate the sum over
   `k = 1, \dots, K` at `p_h^k` (`B_h(u_h^k)^\top p_h^k`) while setting terminal condition
   `p_h^K = \dot{p}_h^K = 0` (`main.tex:734`).
@@ -66,7 +68,7 @@ and paired with the exact amended formulation proved in the corresponding module
 
 ### 4. Mass Density `\rho`, Initial Error Term, and `\sqrt{\Delta t / \rho}` Scaling in Error Estimators (`main.tex:968-1014, 1528, 1644`)
 
-* **Reported statement (`arXiv:2605.19896v1`, `main.tex:968-1014`, `1528`, `1644`)**: Theorem 3.2
+* **Reported statement (`arXiv:2605.19896v2`, `main.tex:968-1014`, `1528`, `1644`)**: Theorem 3.2
   states `(\sum_{k=1}^K \|e^k\|_E^2)^{1/2} \le \Delta^{\mathrm{pr}}(q_r)` with energy norm
   `(\dot{e}^k)^\top M_H \dot{e}^k + (e^k)^\top A_h(q_r) e^k` omitting `\rho` (likewise in
   equation (A.1) at `main.tex:1528`) and without stating `u_r^0 = u_h^0, \dot{u}_r^0 =
@@ -97,14 +99,14 @@ and paired with the exact amended formulation proved in the corresponding module
 - **Title**: *Adaptive Reduced-Basis Trust-Region Methods for Defect Identification in Elastic Materials*
 - **Author(s)**: Benedikt Klein, Mario Ohlberger, Thomas Schuster
 - **Copyright**: Copyright © 2026 Benedikt Klein, Mario Ohlberger, Thomas Schuster (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2605.19896 (`arXiv:2605.19896v1`); arXiv math.NA (2026)
+- **Source**: https://arxiv.org/abs/2605.19896 (`arXiv:2605.19896v2`); arXiv math.NA (2026)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` are an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
 
 ## Mathematical Scope
 
-This folder formalizes `arXiv:2605.19896v1` in Lean 4 (`v4.36.0`, `module` system) under
+This folder formalizes `arXiv:2605.19896v2` in Lean 4 (`v4.36.0`, `module` system) under
 **standard Lean axioms** (`propext`, `Classical.choice`, `Quot.sound`), with zero `sorry`s and
 zero external axioms. All declarations live strictly inside `namespace Papers.arxiv_2605_19896`.
 

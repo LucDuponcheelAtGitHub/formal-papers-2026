@@ -2,7 +2,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Igor Sokolov, Laurent Condat, Peter
    Richtárik, "SILAGE: Memory-Efficient, Full-Gradient-Free Nonconvex Optimization for Nested
-   Finite Sums", arXiv:2606.15832 (v1), https://arxiv.org/abs/2606.15832v1. Original paper
+   Finite Sums", arXiv:2606.15832 (v2), https://arxiv.org/abs/2606.15832v2. Original paper
    copyright (c) 2026 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -22,7 +22,7 @@ Formalizes Corollary 2 (`cor:silage_ngt_m_arbitrary_init`, arbitrary, balanced `
 exact initialization complexity), Theorem 4 (`theo:silage_pl_ngtm`, Polyak–Łojasiewicz linear
 convergence), and Appendix D.4 (`sec:app-opt-bgrp`, batch-size bounds, simplified objective
 `\Phi`, continuous relaxation derivative, component minimizers, and endpoint tradeoffs) for
-SILAGE in the `n > m` regime (`arXiv:2606.15832v1`) under standard Lean axioms.
+SILAGE in the `n > m` regime (`arXiv:2606.15832v2`) under standard Lean axioms.
 
 ## Main declarations
 
@@ -43,7 +43,7 @@ SILAGE in the `n > m` regime (`arXiv:2606.15832v1`) under standard Lean axioms.
 
 ## Source correspondence
 
-From `arXiv_SILAGE.tex` (`arXiv:2606.15832v1`):
+From `arXiv_SILAGE.tex` (`arXiv:2606.15832v2`):
 * `\label{cor:silage_ngt_m_arbitrary_init}`, `\label{eq:09709fy09gf}`: `stepsizeNgtMMax`,
   `alg2StepGradCost`, `alg2StepGradCost_le`, `silage_ngt_m_complexity_arbitrary_init`,
   `silage_ngt_m_complexity_balanced_batch`, `silage_ngt_m_complexity_exact_init`.
@@ -60,7 +60,7 @@ From `arXiv_SILAGE.tex` (`arXiv:2606.15832v1`):
 ## Formalization Notes
 
 * In `arXiv_SILAGE.tex` (Appendix D.4,
-  lines 3992–3999 of `arXiv:2606.15832v1`), the formula for `Φ'(b_grp)` is stated for
+  lines 3992–3999 of `arXiv:2606.15832v2`), the formula for `Φ'(b_grp)` is stated for
   `b_grp ∈ [1, n]`. At the right endpoint `b_grp = n`, whenever `δ₁ > 0` and `m, n ≥ 1`, `Φ` is
   not differentiable on `[1, n]` (its left difference quotient diverges to `-∞`, and the stated
   expression divides by `2 √(n - b_grp) = 0`). The formalization restricts `hasDerivAt_batchObjReal`

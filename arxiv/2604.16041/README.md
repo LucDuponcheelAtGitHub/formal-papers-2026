@@ -1,5 +1,7 @@
 # Best Approximants Relative to a $C^*$-Subalgebra, Joint Numerical Range and Subdifferentials
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 This directory contains a Lean 4 formalization of the preprint:
 
 > Tamara Bottazzi and Alejandro Varela, *Best approximants relative to a C$^*$-subalgebra, joint numerical range and subdifferentials*, `arXiv:2604.16041v1` (2026-04-17).

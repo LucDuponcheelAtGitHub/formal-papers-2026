@@ -1,5 +1,7 @@
 # Formalization of `arXiv:2601.15814`
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Complete, unconditional Lean 4 formalization of Ryosuke Yamano and Tetsuo Shibuya,
 *"Improved Approximation Ratios for the Shortest Common Superstring Problem with Reverse
 Complements"* (`arXiv:2601.15814`, DOI `10.4230/LIPIcs.CPM.2026.15`), establishing every
@@ -10,7 +12,7 @@ definition, algorithm, equation, lemma, and theorem of the paper under standard 
 - **Title**: *Improved Approximation Ratios for the Shortest Common Superstring Problem with Reverse Complements*
 - **Author(s)**: Ryosuke Yamano, Tetsuo Shibuya
 - **Copyright**: \Copyright{Ryosuke Yamano and Tetsuo Shibuya}
-- **Source**: https://arxiv.org/abs/2601.15814 (`arXiv:2601.15814`); DOI: https://doi.org/10.4230/LIPIcs.CPM.2026.15
+- **Source**: https://arxiv.org/abs/2601.15814 (`arXiv:2601.15814v1`); DOI: https://doi.org/10.4230/LIPIcs.CPM.2026.15
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` are an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.

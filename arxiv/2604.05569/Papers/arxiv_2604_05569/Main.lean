@@ -9,25 +9,26 @@ statements and proofs translated and formalized in Lean 4; no endorsement by the
 is implied. See README.md. -/
 
 public import PaperLib.Analysis.Normed.DiameterTwo.Basic
-public import PaperLib.Analysis.Normed.DiameterTwo.Bourgain
-public import PaperLib.Analysis.Normed.DiameterTwo.Daugavet
 public import PaperLib.Analysis.LipschitzFree.Basic
-public import PaperLib.Analysis.LipschitzFree.CompactMap
 public import PaperLib.Analysis.LipschitzFree.Duality
-public import PaperLib.Analysis.LipschitzFree.Length
 public import PaperLib.Analysis.LipschitzFree.LipZero
-public import PaperLib.Analysis.LipschitzFree.PropertyZ
 public import Mathlib.Analysis.InnerProductSpace.PiL2
-public import Papers.arxiv_2604_05569.PathDecomposition
 public import TauCeti.Analysis.Normed.Lp.Basic
+public import TauCeti.Topology.MetricSpace.Length
 
+import PaperLib.Analysis.Normed.DiameterTwo.Bourgain
+import PaperLib.Analysis.Normed.DiameterTwo.Daugavet
+import PaperLib.Analysis.LipschitzFree.CompactMap
+import PaperLib.Analysis.LipschitzFree.Length
+import PaperLib.Analysis.LipschitzFree.PropertyZ
+import Papers.arxiv_2604_05569.PathDecomposition
 import TauCeti.Topology.Path.Variation
 
 /-!
 # Equivalence of Diameter-Two and Attaining Diameter-Two Properties in Lipschitz-Free Spaces
 
 This module assembles the main results of Jaan Kristjan Kaasik,
-*A note on attaining diameter two properties in Lipschitz-free spaces* (`arXiv:2604.05569`):
+*A note on attaining diameter two properties in Lipschitz-free spaces* (`arXiv:2604.05569v1`):
 
 1. **Main 8-way equivalence (`Papers.arxiv_2604_05569.lipschitzFree_diameterTwo_tfae`)**: for
    every nontrivial complete metric space `M` and basepoint `p₀ : M`, the following eight assertions
@@ -66,7 +67,7 @@ This module assembles the main results of Jaan Kristjan Kaasik,
 ## Main declarations
 
 * `Papers.arxiv_2604_05569.lipschitzFree_diameterTwo_tfae`: the 8-way `List.TFAE` equivalence of
-  `\label{thm:main}` for nontrivial complete metric spaces.
+  Theorem 1.1 (`main.tex:107-119`) for nontrivial complete metric spaces.
 * `Papers.arxiv_2604_05569.lipschitzFree_sliceDiameterTwo_tfae`: 6-way `List.TFAE` equivalence
   without `[Nontrivial M]`.
 * `Papers.arxiv_2604_05569.hasDaugavetProperty_lipschitzFree_iff_isLengthSpace`,
@@ -95,8 +96,8 @@ This module assembles the main results of Jaan Kristjan Kaasik,
 
 ## Source correspondence
 
-* Source paper: `main.tex` (`arXiv:2604.05569`).
-* Abstract & `\label{thm:main}` (lines 58–60 and 107–123):
+* Source paper: `main.tex` (`arXiv:2604.05569v1`).
+* Abstract & Theorem 1.1 (lines 58–60 and 107–123):
   `Papers.arxiv_2604_05569.lipschitzFree_diameterTwo_tfae`,
   `Papers.arxiv_2604_05569.lipschitzFree_sliceDiameterTwo_tfae`,
   `Papers.arxiv_2604_05569.hasDaugavetProperty_lipschitzFree_iff_isLengthSpace`,
@@ -118,14 +119,17 @@ This module assembles the main results of Jaan Kristjan Kaasik,
 
 ## Formalization Notes
 
-None in Section 1 (`[Nontrivial M]` is made explicit where `HasD2P` / `HasAD2P` quantify over
-nonempty weakly open subsets of the unit ball, following the standard Banach-space convention
-`ℱ(M) ≠ {0}`). See `README.md#formalization-notes` and
+In Section 1, `[Nontrivial M]` is made explicit in `lipschitzFree_diameterTwo_tfae` (Theorem 1.1,
+`main.tex:107-119`), `hasD2P_lipschitzFree_iff_isLengthSpace`,
+`hasAD2P_lipschitzFree_iff_isLengthSpace`, and `separable_lipschitzFree_obstruction` (`main.tex`
+lines `124-129`), because on a one-point metric space `LipschitzFree M p₀ = {0}` fails `HasD2P`
+and `HasAD2P` (`lipschitzFree_subsingleton_contrast`) while vacuously satisfying the
+slice-quantified and perfect-Daugavet properties. See `README.md#formalization-notes` and
 `Papers.arxiv_2604_05569.ErrataWitnesses` for the two Section 2 path-ordering and ball-covering
 discrepancies repaired in `Papers.arxiv_2604_05569.PathDecomposition`.
 -/
 
-@[expose] public section
+public section
 
 open Metric NormedSpace PaperLib.NormedSpace Set TopologicalSpace
 open scoped ENNReal

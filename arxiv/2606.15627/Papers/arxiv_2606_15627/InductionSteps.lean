@@ -425,7 +425,7 @@ structure RoundState {n d₀ : ℕ} {S₀ : Set (Fin n → ℤ)}
     IsNDimLeMHedron P.a pkg.euclidSet ∧
     ∃ specs : Fin P.a → HalfSpaceSpec n,
       pkg.euclidSet = polyhedronOfSpecs specs ∧
-      ∀ j : Fin P.a, ∃ u ∈ P.W_fin (2 * (pkg.roundIdx + 1)),
+      ∀ j : Fin P.a, ∃ u ∈ P.wFin (2 * (pkg.roundIdx + 1)),
         (specs j).normal = intToEuclid u
   cover : ∀ (k : Fin P.Q) (z : addFreePart Bool (Fin n → ℤ)),
     z ∈ F.cornerSet →
@@ -914,7 +914,7 @@ private lemma levelZeroFacePkg_props {n d₀ : ℕ} {S₀ : Set (Fin n → ℤ)}
     IsNDimLeMHedron P.a p.euclidSet ∧
     (∃ specs : Fin P.a → HalfSpaceSpec n,
       p.euclidSet = polyhedronOfSpecs specs ∧
-      ∀ j : Fin P.a, ∃ u ∈ P.W_fin (2 * (r + 1)), (specs j).normal = intToEuclid u) ∧
+      ∀ j : Fin P.a, ∃ u ∈ P.wFin (2 * (r + 1)), (specs j).normal = intToEuclid u) ∧
     (∀ i' : Fin n,
       Metric.diam ((fun y : EuclideanSpace ℝ (Fin n) ↦ y i') '' p.euclidSet) ≤
         P.lSeq r * ((P.D : ℝ) + 1) + if r = 0 then (P.H : ℝ) * (P.t : ℝ) else 0) ∧
@@ -932,19 +932,19 @@ private lemma levelZeroFacePkg_props {n d₀ : ℕ} {S₀ : Set (Fin n → ℤ)}
       · exact (mem_rectLowerFaceHull_iff.mp hy).2
       · exact (mem_rectUpperFaceHull_iff.mp hy).2
     simp [hyi, intToEuclid_apply]
-  have hA_zero : (0 : Fin n → ℤ) ∉ P.A_fin := fun h0 ↦ by
-    have h0' : (0 : Fin n → ℤ) ∈ (P.W_fin (2 * P.Q) : Set (Fin n → ℤ)) :=
+  have hA_zero : (0 : Fin n → ℤ) ∉ P.aFin := fun h0 ↦ by
+    have h0' : (0 : Fin n → ℤ) ∈ (P.wFin (2 * P.Q) : Set (Fin n → ℤ)) :=
       P.A_fin_eq ▸ Finset.mem_coe.mpr h0
     rw [P.coe_W_fin] at h0'
     exact zero_notMem_normalsStep
       (fun hs0 ↦ zero_notMem_symGenSet P.hS₀_zero (P.coe_S_fin ▸ hs0)) (2 * P.Q) h0'
-  have he_pos : Combinatorics.Grid.stdBasisVec n i₀ ∈ P.A_fin := by
+  have he_pos : Combinatorics.Grid.stdBasisVec n i₀ ∈ P.aFin := by
     rw [P.A_fin_eq, ← Finset.mem_coe, P.coe_W_fin]; exact stdBasisVec_mem_normalsStep _ _ i₀
-  have he_neg : -Combinatorics.Grid.stdBasisVec n i₀ ∈ P.A_fin := by
+  have he_neg : -Combinatorics.Grid.stdBasisVec n i₀ ∈ P.aFin := by
     rw [P.A_fin_eq, ← Finset.mem_coe, P.coe_W_fin]
     exact neg_mem_normalsStep_of_mem (stdBasisVec_mem_normalsStep _ _ i₀)
   have hW0 : ∀ r' : Fin (n + n + 2),
-      ∃ w ∈ normalsStep (P.S_fin : Set (Fin n → ℤ)) 0, (specs_B r').normal = intToEuclid w := by
+      ∃ w ∈ normalsStep (P.sFin : Set (Fin n → ℤ)) 0, (specs_B r').normal = intToEuclid w := by
     intro r'; obtain ⟨u, hu_eq, hu_c⟩ := hB_norms r'; refine ⟨u, ?_, hu_eq⟩
     rcases hu_c with rfl | rfl | ⟨j, rfl | rfl⟩
     · exact stdBasisVec_mem_normalsStep _ 0 i₀
@@ -952,28 +952,28 @@ private lemma levelZeroFacePkg_props {n d₀ : ℕ} {S₀ : Set (Fin n → ℤ)}
     · exact stdBasisVec_mem_normalsStep _ 0 j
     · exact neg_mem_normalsStep_of_mem (stdBasisVec_mem_normalsStep _ 0 j)
   have hcand_W1 : candidatePrimitiveNormals {v₀}
-      (normalsStep (P.S_fin : Set (Fin n → ℤ)) 0 ∪
+      (normalsStep (P.sFin : Set (Fin n → ℤ)) 0 ∪
         {Combinatorics.Grid.stdBasisVec n i₀, -Combinatorics.Grid.stdBasisVec n i₀}) ⊆
-      normalsStep (P.S_fin : Set (Fin n → ℤ)) 1 := by
+      normalsStep (P.sFin : Set (Fin n → ℤ)) 1 := by
     intro u hu; rw [normalsStep_succ]; right
     rcases (candidatePrimitiveNormals_def _ _ ▸ hu) with ⟨hprim, w₁, hw₁, w₂, hw₂, v, hv, hrest⟩
     rw [candidatePrimitiveNormals_def]
-    have hmem0 : ∀ w ∈ normalsStep (P.S_fin : Set (Fin n → ℤ)) 0 ∪
+    have hmem0 : ∀ w ∈ normalsStep (P.sFin : Set (Fin n → ℤ)) 0 ∪
         {Combinatorics.Grid.stdBasisVec n i₀, -Combinatorics.Grid.stdBasisVec n i₀},
-        w ∈ normalsStep (P.S_fin : Set (Fin n → ℤ)) 0 := fun w hw ↦ by
+        w ∈ normalsStep (P.sFin : Set (Fin n → ℤ)) 0 := fun w hw ↦ by
       rcases hw with h | h
       · exact h
       · simp only [Set.mem_insert_iff, Set.mem_singleton_iff] at h
         rcases h with rfl | rfl
         · exact stdBasisVec_mem_normalsStep _ 0 i₀
         · exact neg_mem_normalsStep_of_mem (stdBasisVec_mem_normalsStep _ 0 i₀)
-    have hv' : v ∈ (P.S_fin : Set (Fin n → ℤ)) := by
+    have hv' : v ∈ (P.sFin : Set (Fin n → ℤ)) := by
       rw [Set.mem_singleton_iff] at hv; subst hv; exact Finset.mem_coe.mpr (P.stepVec_mem k₀)
     exact ⟨hprim, w₁, hmem0 w₁ hw₁, w₂, hmem0 w₂ hw₂, v, hv', hrest⟩
   have hcand_sub : candidatePrimitiveNormals {v₀}
-      (normalsStep (P.S_fin : Set (Fin n → ℤ)) 0 ∪
+      (normalsStep (P.sFin : Set (Fin n → ℤ)) 0 ∪
         {Combinatorics.Grid.stdBasisVec n i₀, -Combinatorics.Grid.stdBasisVec n i₀}) ⊆
-      (P.A_fin : Set (Fin n → ℤ)) := fun u hu ↦ by
+      (P.aFin : Set (Fin n → ℤ)) := fun u hu ↦ by
     rw [P.A_fin_eq, P.coe_W_fin]
     exact normalsStep_mono _ (by omega : 1 ≤ 2 * P.Q) (hcand_W1 hu)
   obtain ⟨hP_ndim_card, specs_P, hP_eq_specs, _, hP_cases⟩ :=
@@ -982,7 +982,7 @@ private lemma levelZeroFacePkg_props {n d₀ : ℕ} {S₀ : Set (Fin n → ℤ)}
         (a : ℝ) * (v₀ i₀ : ℝ))
       hW0 (hB_eq ▸ hdimB) (hB_eq ▸ hbase_coord) hvi₀
       (Nat.cast_pos.mpr P.one_le_H) hA_zero he_pos he_neg hcand_sub
-  let eCard : Fin P.a ≃ Fin P.A_fin.card := finCongr P.a_eq
+  let eCard : Fin P.a ≃ Fin P.aFin.card := finCongr P.a_eq
   let specs_P' : Fin P.a → HalfSpaceSpec n := fun j ↦ specs_P (eCard j)
   have hP_eq_specs' : polyPackage (polyhedronOfSpecs specs_B) (intToEuclid v₀) i₀ (P.H : ℝ) =
       polyhedronOfSpecs specs_P' := by
@@ -996,7 +996,7 @@ private lemma levelZeroFacePkg_props {n d₀ : ℕ} {S₀ : Set (Fin n → ℤ)}
   · obtain ⟨u, hu_eq, hu_c⟩ := hP_cases (eCard j)
     refine ⟨u, ?_, hu_eq⟩
     rw [← Finset.mem_coe, P.coe_W_fin]
-    have hu1 : u ∈ normalsStep (P.S_fin : Set (Fin n → ℤ)) 1 := by
+    have hu1 : u ∈ normalsStep (P.sFin : Set (Fin n → ℤ)) 1 := by
       rcases hu_c with rfl | rfl | hcand
       · exact stdBasisVec_mem_normalsStep _ 1 i₀
       · exact neg_mem_normalsStep_of_mem (stdBasisVec_mem_normalsStep _ 1 i₀)
@@ -1104,7 +1104,7 @@ noncomputable def advanceLevelZeroSubstep {n d₀ : ℕ} {S₀ : Set (Fin n → 
       IsNDimLeMHedron P.a pkg.euclidSet ∧
       (∃ specs : Fin P.a → HalfSpaceSpec n,
         pkg.euclidSet = polyhedronOfSpecs specs ∧
-        ∀ j : Fin P.a, ∃ u ∈ P.W_fin (2 * (pkg.roundIdx + 1)),
+        ∀ j : Fin P.a, ∃ u ∈ P.wFin (2 * (pkg.roundIdx + 1)),
           (specs j).normal = intToEuclid u) ∧
       (∀ i' : Fin n,
         Metric.diam ((fun y : EuclideanSpace ℝ (Fin n) ↦ y i') '' pkg.euclidSet) ≤

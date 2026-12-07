@@ -21,7 +21,7 @@ Generating Sets* (`arXiv:2606.15627`) in Lean 4 with standard Lean axioms:
    bound `2 ≤ (levelGenSet S hS i).card` (`2 * n ≤ Q` and `2 ≤ Q`), and the lexicographic
    order-preserving bijection `roundEquiv` with `stepLevel`, `stepRound`, and `stepVec`.
 2. **Repaired finite normals hierarchy**: `normalsStep` (`W_0 ⊆ ... ⊆ W_{2Q} = A`), finiteness,
-   primitivity, symmetry, zero-exclusion, monotonicity, and `2 * n ≤ A_fin.card`.
+   primitivity, symmetry, zero-exclusion, monotonicity, and `2 * n ≤ aFin.card`.
 3. **Inductive parameters (`ConstructionParams`)**: existence (`exists_constructionParams`),
    monotonicity of `lSeq`, `bSeq`, `cSeq`, exponential lower growth `cSeq_ge_pow_mul`, and derived
    cross-round bounds (`mainpoly_height_cond`, `one_dir_height_cond`, `b_ceil_with_D_add_one`,
@@ -53,7 +53,7 @@ Generating Sets* (`arXiv:2606.15627`) in Lean 4 with standard Lean axioms:
 - `SMLAG.tex` (Section 4.1, lines 918–1025):
   - Symmetrized generators & level indexing (lines 920–930): `symGenSet`, `levelGenSet`,
     `roundEquiv`, `stepLevel`, `stepRound`, `stepVec`.
-  - Normals hierarchy (lines 940–955): `normalsStep`, `A_fin`, `lam`.
+  - Normals hierarchy (lines 940–955): `normalsStep`, `aFin`, `lam`.
   - Scalar and inductive parameters (lines 931–1020): `ConstructionParams`,
     `exists_constructionParams`, and derived parameter inequalities.
 
@@ -450,7 +450,7 @@ end NormalsHierarchy
 section ParameterBundle
 
 /-- Complete parameter bundle for the inductive polyhedral marker construction in Sections 4.1–4.2
-of `arXiv:2606.15627` (with Case-1 repairs). -/
+of `arXiv:2606.15627` (with Euclidean-norm scaling in Lemma 3.8). -/
 structure ConstructionParams (n d₀ : ℕ) (S₀ : Set (Fin n → ℤ)) where
   hn : 1 ≤ n
   hd₀ : 1 ≤ d₀
@@ -458,8 +458,8 @@ structure ConstructionParams (n d₀ : ℕ) (S₀ : Set (Fin n → ℤ)) where
   hS₀_zero : (0 : Fin n → ℤ) ∉ S₀
   hS₀_gen : AddSubgroup.closure S₀ = ⊤
   /-- Finite symmetrized generating set `S = S₀ ∪ (-S₀)`. -/
-  S_fin : Finset (Fin n → ℤ)
-  coe_S_fin : (S_fin : Set (Fin n → ℤ)) = symGenSet S₀
+  sFin : Finset (Fin n → ℤ)
+  coe_S_fin : (sFin : Set (Fin n → ℤ)) = symGenSet S₀
   /-- Number of active generators `m i = |S_i|` at coordinate level `i`. -/
   m : Fin n → ℕ
   two_le_m : ∀ i : Fin n, 2 ≤ m i
@@ -470,32 +470,32 @@ structure ConstructionParams (n d₀ : ℕ) (S₀ : Set (Fin n → ℤ)) where
   two_le_Q : 2 ≤ Q
   /-- Enumeration of the generators `S_i` with nonzero `i`-th coordinate at level `i`. -/
   vVec : (i : Fin n) → Fin (m i) → (Fin n → ℤ)
-  vVec_mem : ∀ i r, vVec i r ∈ S_fin ∧ vVec i r i ≠ 0
+  vVec_mem : ∀ i r, vVec i r ∈ sFin ∧ vVec i r i ≠ 0
   vVec_inj : ∀ i : Fin n, Function.Injective (vVec i)
-  vVec_surj : ∀ i : Fin n, ∀ v ∈ S_fin, v i ≠ 0 → ∃ r, vVec i r = v
+  vVec_surj : ∀ i : Fin n, ∀ v ∈ sFin, v i ≠ 0 → ∃ r, vVec i r = v
   /-- Finite hierarchy `W_k` of primitive integer normals at step `k`. -/
-  W_fin : ℕ → Finset (Fin n → ℤ)
-  coe_W_fin : ∀ k : ℕ, (W_fin k : Set (Fin n → ℤ)) = normalsStep (S_fin : Set (Fin n → ℤ)) k
+  wFin : ℕ → Finset (Fin n → ℤ)
+  coe_W_fin : ∀ k : ℕ, (wFin k : Set (Fin n → ℤ)) = normalsStep (sFin : Set (Fin n → ℤ)) k
   /-- Ambient finite set `A = W_{2Q}` of all candidate primitive integer normals. -/
-  A_fin : Finset (Fin n → ℤ)
-  A_fin_eq : A_fin = W_fin (2 * Q)
+  aFin : Finset (Fin n → ℤ)
+  A_fin_eq : aFin = wFin (2 * Q)
   /-- Cardinality `a = |A|` of the ambient primitive normal set. -/
   a : ℕ
-  a_eq : a = A_fin.card
+  a_eq : a = aFin.card
   two_mul_le_a : 2 * n ≤ a
   one_le_a : 1 ≤ a
   /-- Uniform `δ`-extension Euclidean neighborhood factor `λ(A, a)` from `lem:extension`. -/
   lam : ℕ
   one_le_lam : 1 ≤ lam
   lam_spec : ∀ (δ : ℝ), 0 < δ → ∀ specs : Fin a → HalfSpaceSpec n,
-    (∀ j : Fin a, ∃ v ∈ (A_fin : Set (Fin n → ℤ)), (specs j).normal = intToEuclid v) →
+    (∀ j : Fin a, ∃ v ∈ (aFin : Set (Fin n → ℤ)), (specs j).normal = intToEuclid v) →
     IsNDimLeMHedron a (polyhedronOfSpecs specs) →
     polyExtension δ specs ⊆
       {x : EuclideanSpace ℝ (Fin n) | ∃ y ∈ polyhedronOfSpecs specs, dist x y ≤ (lam : ℝ) * δ}
   /-- Maximum supremum norm `t = max_{v ∈ S} ‖v‖_∞` of generators. -/
   t : ℕ
   one_le_t : 1 ≤ t
-  supNorm_le_t : ∀ v ∈ S_fin, intVecSupNorm v ≤ t
+  supNorm_le_t : ∀ v ∈ sFin, intVecSupNorm v ≤ t
   /-- Volume upper bound `N₀ = (4t + 5)^n` on nearby marker regions. -/
   N₀ : ℕ
   N₀_eq : N₀ = (4 * t + 5) ^ n
@@ -504,12 +504,12 @@ structure ConstructionParams (n d₀ : ℕ) (S₀ : Set (Fin n → ℤ)) where
   H : ℕ
   one_le_H : 1 ≤ H
   stripMarkerHeight_le_H : ∀ (i : Fin n) (v : Fin n → ℤ),
-    v ∈ S_fin → v i ≠ 0 → stripMarkerHeight n d₀ v i ≤ H
+    v ∈ sFin → v i ≠ 0 → stripMarkerHeight n d₀ v i ≤ H
   /-- Uniform lower bound `t₀ ∈ (0, 1)` on positive normalized projections `⟨v, u⟩ / ‖u‖²`. -/
   t₀ : ℝ
   t₀_pos : 0 < t₀
   t₀_lt_one : t₀ < 1
-  t₀_le_proj : ∀ v ∈ S_fin, ∀ u ∈ A_fin, 0 < ⟪intToEuclid v, intToEuclid u⟫ →
+  t₀_le_proj : ∀ v ∈ sFin, ∀ u ∈ aFin, 0 < ⟪intToEuclid v, intToEuclid u⟫ →
     t₀ ≤ ⟪intToEuclid v, intToEuclid u⟫ / ‖intToEuclid u‖ ^ 2
   /-- Inductive coordinate-diameter bound sequence `l_k`. -/
   lSeq : ℕ → ℝ
@@ -600,53 +600,53 @@ theorem exists_constructionParams {n d₀ : ℕ} (hn : 1 ≤ n) (hd₀ : 1 ≤ d
   have hS_0 : (0 : Fin n → ℤ) ∉ S := zero_notMem_symGenSet h0
   have hS_sym : ∀ v ∈ S, -v ∈ S := fun v hv ↦ (neg_mem_symGenSet_iff v).mpr hv
   have hS_gen : AddSubgroup.closure S = ⊤ := closure_symGenSet_eq_top hgen
-  let S_fin : Finset (Fin n → ℤ) := hS_fin.toFinset
-  have hS_coe : (S_fin : Set (Fin n → ℤ)) = S := hS_fin.coe_toFinset
+  let sFin : Finset (Fin n → ℤ) := hS_fin.toFinset
+  have hS_coe : (sFin : Set (Fin n → ℤ)) = S := hS_fin.coe_toFinset
   let m : Fin n → ℕ := fun i ↦ (levelGenSet S hS_fin i).card
   have hm : ∀ i : Fin n, 2 ≤ m i := fun i ↦ two_le_card_levelGenSet hS_fin hS_sym hS_gen i
   let Q : ℕ := ∑ i : Fin n, m i
   have h2nQ : 2 * n ≤ Q := two_mul_le_sum_card_levelGenSet hS_fin hS_sym hS_gen
   have h2Q : 2 ≤ Q := two_le_sum_card_levelGenSet hn hS_fin hS_sym hS_gen
   let vVec : (i : Fin n) → Fin (m i) → (Fin n → ℤ) := levelVec S hS_fin
-  have hvVec_mem : ∀ i r, vVec i r ∈ S_fin ∧ vVec i r i ≠ 0 := fun i r ↦ by
+  have hvVec_mem : ∀ i r, vVec i r ∈ sFin ∧ vVec i r i ≠ 0 := fun i r ↦ by
     have hmem := (mem_levelGenSet_iff hS_fin).mp (levelVec_mem_levelGenSet S hS_fin i r)
     exact ⟨hS_fin.mem_toFinset.mpr hmem.1, hmem.2⟩
   have hvVec_inj : ∀ i : Fin n, Function.Injective (vVec i) := levelVec_injective S hS_fin
-  have hvVec_surj : ∀ i : Fin n, ∀ v ∈ S_fin, v i ≠ 0 → ∃ r, vVec i r = v := fun i v hv hvi ↦
+  have hvVec_surj : ∀ i : Fin n, ∀ v ∈ sFin, v i ≠ 0 → ∃ r, vVec i r = v := fun i v hv hvi ↦
     levelVec_surjective S hS_fin i ((mem_levelGenSet_iff hS_fin).mpr
       ⟨hS_fin.mem_toFinset.mp hv, hvi⟩)
-  let hS_fin' : (S_fin : Set (Fin n → ℤ)).Finite := S_fin.finite_toSet
-  let W_fin : ℕ → Finset (Fin n → ℤ) := fun k ↦ (normalsStep_finite hS_fin' k).toFinset
-  have hW_coe : ∀ k, (W_fin k : Set (Fin n → ℤ)) = normalsStep (S_fin : Set (Fin n → ℤ)) k :=
+  let hS_fin' : (sFin : Set (Fin n → ℤ)).Finite := sFin.finite_toSet
+  let wFin : ℕ → Finset (Fin n → ℤ) := fun k ↦ (normalsStep_finite hS_fin' k).toFinset
+  have hW_coe : ∀ k, (wFin k : Set (Fin n → ℤ)) = normalsStep (sFin : Set (Fin n → ℤ)) k :=
     fun k ↦ (normalsStep_finite hS_fin' k).coe_toFinset
-  let A_fin : Finset (Fin n → ℤ) := W_fin (2 * Q)
-  let a : ℕ := A_fin.card
+  let aFin : Finset (Fin n → ℤ) := wFin (2 * Q)
+  let a : ℕ := aFin.card
   have h2na : 2 * n ≤ a := two_mul_le_card_normalsStep hS_fin' (2 * Q)
   have h1a : 1 ≤ a := by omega
-  have hA_ne : ∀ v ∈ (A_fin : Set (Fin n → ℤ)), v ≠ 0 := by
+  have hA_ne : ∀ v ∈ (aFin : Set (Fin n → ℤ)), v ≠ 0 := by
     intro v hv h0v
-    change v ∈ (W_fin (2 * Q) : Set (Fin n → ℤ)) at hv
+    change v ∈ (wFin (2 * Q) : Set (Fin n → ℤ)) at hv
     rw [hW_coe] at hv
     exact zero_notMem_normalsStep (hS_coe ▸ hS_0) (2 * Q) (h0v ▸ hv)
   obtain ⟨lam, h1lam, hlam_spec⟩ :=
-    exists_extension_radius_factor h1a hn A_fin.finite_toSet hA_ne
-  let t : ℕ := max 1 (S_fin.sup intVecSupNorm)
+    exists_extension_radius_factor h1a hn aFin.finite_toSet hA_ne
+  let t : ℕ := max 1 (sFin.sup intVecSupNorm)
   have h1t : 1 ≤ t := le_max_left 1 _
-  have hsup_t : ∀ v ∈ S_fin, intVecSupNorm v ≤ t := fun v hv ↦
+  have hsup_t : ∀ v ∈ sFin, intVecSupNorm v ≤ t := fun v hv ↦
     (Finset.le_sup (f := intVecSupNorm) hv).trans (le_max_right 1 _)
   let N₀ : ℕ := (4 * t + 5) ^ n
   have h1N₀ : 1 ≤ N₀ := Nat.one_le_pow n (4 * t + 5) (by omega)
-  let H : ℕ := max 1 ((Finset.univ ×ˢ S_fin).sup fun p : Fin n × (Fin n → ℤ) ↦
+  let H : ℕ := max 1 ((Finset.univ ×ˢ sFin).sup fun p : Fin n × (Fin n → ℤ) ↦
     stripMarkerHeight n d₀ p.2 p.1)
   have h1H : 1 ≤ H := le_max_left 1 _
   have hH_le : ∀ (i : Fin n) (v : Fin n → ℤ),
-      v ∈ S_fin → v i ≠ 0 → stripMarkerHeight n d₀ v i ≤ H := by
+      v ∈ sFin → v i ≠ 0 → stripMarkerHeight n d₀ v i ≤ H := by
     intro i v hv _
-    have hmem : (i, v) ∈ Finset.univ ×ˢ S_fin := Finset.mem_product.mpr ⟨Finset.mem_univ i, hv⟩
+    have hmem : (i, v) ∈ Finset.univ ×ˢ sFin := Finset.mem_product.mpr ⟨Finset.mem_univ i, hv⟩
     exact (Finset.le_sup (f := fun p : Fin n × (Fin n → ℤ) ↦ stripMarkerHeight n d₀ p.2 p.1)
       hmem).trans (le_max_right 1 _)
   let posVals : Finset ℝ :=
-    ((S_fin ×ˢ A_fin).image fun p : (Fin n → ℤ) × (Fin n → ℤ) ↦
+    ((sFin ×ˢ aFin).image fun p : (Fin n → ℤ) × (Fin n → ℤ) ↦
       ⟪intToEuclid p.1, intToEuclid p.2⟫ / ‖intToEuclid p.2‖ ^ 2).filter (0 < ·)
   let t₀ : ℝ := if h : posVals.Nonempty then min (1 / 2) (posVals.min' h) else 1 / 2
   have ht₀_pos : 0 < t₀ := by
@@ -658,7 +658,7 @@ theorem exists_constructionParams {n d₀ : ℕ} (hn : 1 ≤ n) (hd₀ : 1 ≤ d
     dsimp only [t₀]; split_ifs with hp
     · exact (min_le_left _ _).trans_lt (by norm_num)
     · norm_num
-  have ht₀_proj : ∀ v ∈ S_fin, ∀ u ∈ A_fin, 0 < ⟪intToEuclid v, intToEuclid u⟫ →
+  have ht₀_proj : ∀ v ∈ sFin, ∀ u ∈ aFin, 0 < ⟪intToEuclid v, intToEuclid u⟫ →
       t₀ ≤ ⟪intToEuclid v, intToEuclid u⟫ / ‖intToEuclid u‖ ^ 2 := by
     intro v hv u hu hpos
     have hu0 : intToEuclid u ≠ 0 := by simpa [intToEuclid_eq_zero_iff] using hA_ne u hu
@@ -695,7 +695,7 @@ theorem exists_constructionParams {n d₀ : ℕ} (hn : 1 ≤ n) (hd₀ : 1 ≤ d
     hS₀_fin := hS₀
     hS₀_zero := h0
     hS₀_gen := hgen
-    S_fin := S_fin
+    sFin := sFin
     coe_S_fin := hS_coe
     m := m
     two_le_m := hm
@@ -707,9 +707,9 @@ theorem exists_constructionParams {n d₀ : ℕ} (hn : 1 ≤ n) (hd₀ : 1 ≤ d
     vVec_mem := hvVec_mem
     vVec_inj := hvVec_inj
     vVec_surj := hvVec_surj
-    W_fin := W_fin
+    wFin := wFin
     coe_W_fin := hW_coe
-    A_fin := A_fin
+    aFin := aFin
     A_fin_eq := rfl
     a := a
     a_eq := rfl
@@ -792,7 +792,7 @@ lemma stepVec_def (k : Fin P.Q) :
   unfold stepVec
   rfl
 
-lemma stepVec_mem (k : Fin P.Q) : P.stepVec k ∈ P.S_fin :=
+lemma stepVec_mem (k : Fin P.Q) : P.stepVec k ∈ P.sFin :=
   (P.vVec_mem _ _).1
 
 lemma stepVec_coord_ne_zero (k : Fin P.Q) : P.stepVec k (P.stepLevel k) ≠ 0 :=
@@ -950,7 +950,7 @@ private lemma c_succ_gt_mainpoly_term (r : ℕ) :
   linarith
 
 /-- Cross-round height condition for `lem:mainpoly` at step `r + 1 < Q`. -/
-theorem mainpoly_height_cond {r : ℕ} (hr : r + 1 < P.Q) {v : Fin n → ℤ} (hv : v ∈ P.S_fin) :
+theorem mainpoly_height_cond {r : ℕ} (hr : r + 1 < P.Q) {v : Fin n → ℤ} (hv : v ∈ P.sFin) :
     40 * (P.a : ℝ) * euclidNorm v ^ 2 * (P.H : ℝ) <
       ((P.lam : ℝ) * (P.D : ℝ) / (P.cPrimeSeq (r + 1) : ℝ)) * P.t₀ := by
   have hQ_pos : 1 ≤ P.Q - 1 := by have := P.two_le_Q; omega
@@ -1016,7 +1016,7 @@ theorem mainpoly_height_cond {r : ℕ} (hr : r + 1 < P.Q) {v : Fin n → ℤ} (h
   exact (h1.trans h2).trans_lt h3
 
 /-- Cross-round height condition for `exists_disjoint_shifted_packages_one_dir` at step `r < Q`. -/
-theorem one_dir_height_cond {r : ℕ} (hr : r < P.Q) {v : Fin n → ℤ} (hv : v ∈ P.S_fin) :
+theorem one_dir_height_cond {r : ℕ} (hr : r < P.Q) {v : Fin n → ℤ} (hv : v ∈ P.sFin) :
     (P.H : ℝ) + 2 * euclidNorm v < (P.D : ℝ) / (P.cSeq r : ℝ) := by
   have hQ_pos : 1 ≤ P.Q - 1 := by have := P.two_le_Q; omega
   have hrQ : r ≤ P.Q - 1 := by omega
@@ -1204,7 +1204,7 @@ theorem partA_drift_step (r : ℕ) :
 
 /-- Separation threshold `D / c_{r+1} < ((λ D / c'_{r+1}) * t₀) / (10 a ‖v‖_2)`. -/
 theorem mainpoly_sep_gt_D_div_cSeq {r : ℕ} (_ : r + 1 < P.Q) {v : Fin n → ℤ}
-    (hv : v ∈ P.S_fin) :
+    (hv : v ∈ P.sFin) :
     (P.D : ℝ) / (P.cSeq (r + 1) : ℝ) <
       ((P.lam : ℝ) * (P.D : ℝ) / (P.cPrimeSeq (r + 1) : ℝ)) * P.t₀ /
         (10 * (P.a : ℝ) * euclidNorm v) := by
@@ -1216,7 +1216,7 @@ theorem mainpoly_sep_gt_D_div_cSeq {r : ℕ} (_ : r + 1 < P.Q) {v : Fin n → �
   have hc_pos : (0 : ℝ) < (P.cSeq (r + 1) : ℝ) := Nat.cast_pos.mpr (P.one_le_cSeq (r + 1))
   have ht₀_pos : 0 < P.t₀ := P.t₀_pos
   have hv_ne : v ≠ 0 := by
-    have hvS : v ∈ (P.S_fin : Set (Fin n → ℤ)) := Finset.mem_coe.mpr hv
+    have hvS : v ∈ (P.sFin : Set (Fin n → ℤ)) := Finset.mem_coe.mpr hv
     rw [P.coe_S_fin] at hvS
     exact fun h0 ↦ zero_notMem_symGenSet P.hS₀_zero (h0 ▸ hvS)
   have hnorm_pos : 0 < euclidNorm v :=

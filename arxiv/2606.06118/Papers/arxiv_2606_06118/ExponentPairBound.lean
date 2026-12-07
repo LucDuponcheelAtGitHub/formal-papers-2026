@@ -20,9 +20,9 @@ import Mathlib.Data.ZMod.Units
 /-!
 # Exponent-Pair Fractional Congruence Bounds
 
-Formalization of Lemma 3.3 (`\label{lem-3}`, Ding–Zhai exponent-pair bound on
+Formalization of Lemma 3.4 (`Ding-Li.tex:390-396`, Ding–Zhai exponent-pair bound on
 $2^{\lfloor m_1^{r_1} \rfloor} \equiv f \pmod{d}$) from Yuchen Ding and Liangxun Li, *On a
-conjecture on Romanoff type sumsets* (`arXiv:2606.06118`), feeding into Lemma 3.4
+conjecture on Romanoff type sumsets* (`arXiv:2606.06118v2`), feeding into Lemma 3.5
 in `Papers.arxiv_2606_06118.NonIntMomentSum`.
 
 ## Main declarations
@@ -31,22 +31,32 @@ in `Papers.arxiv_2606_06118.NonIntMomentSum`.
   `Papers.arxiv_2606_06118.twoPowRpowCongruenceMax`: count and maximum over residue classes
   $f$ of $1 \le m \le (\log(2x)/\log 2)^{1/r_1}$ satisfying
   $2^{\lfloor m^{r_1}\rfloor} \equiv f \pmod{d}$.
+- `Papers.arxiv_2606_06118.fractPowerCongruenceCount_le_of_exponentPair`,
+  `Papers.arxiv_2606_06118.twoPowRpowCongruenceMax_le_of_exponentPair`: general exponent-pair
+  congruence bound for any derivative-scale exponent pair $(\kappa, \lambda)$
+  (Ding–Li, Lemma 3.4).
 - `Papers.arxiv_2606_06118.fractPowerCongruenceCount_le_of_aProcess`,
-  `Papers.arxiv_2606_06118.twoPowRpowCongruenceMax_le_of_aProcess`: exponent-pair congruence bound
-  (Ding–Li, Lemma 3.3).
+  `Papers.arxiv_2606_06118.twoPowRpowCongruenceMax_le_of_aProcess`: exact specialization to the
+  $q$-fold Weyl–van der Corput $A^q B$-process family
+  $\bigl(1/(4 \cdot 2^q - 2),\, 1 - (q + 1)/(4 \cdot 2^q - 2)\bigr)$.
 
 ## Source correspondence
 
 - `Ding-Li.tex`:
-  - Lemma 3.3 (`\label{lem-3}`, lines 390–396): `twoPowRpowCongruenceCount`,
-    `fractPowerCongruenceCount_le_of_aProcess`, `twoPowRpowCongruenceMax_le_of_aProcess`.
+  - Lemma 3.4 (`Ding-Li.tex:390-396`): `twoPowRpowCongruenceCount`,
+    `fractPowerCongruenceCount_le_of_exponentPair`,
+    `twoPowRpowCongruenceMax_le_of_exponentPair`, `fractPowerCongruenceCount_le_of_aProcess`,
+    `twoPowRpowCongruenceMax_le_of_aProcess`.
 
 ## Formalization Notes
 
-None.
+Lemma 3.4 is formalized both for an arbitrary derivative-scale exponent pair
+`IsDerivScaleExponentPair κ lam` (which implies `CircleMethod.IsExponentPair κ lam`) and via its
+exact $q$-fold Weyl–van der Corput $A^q B$-process instantiation, with exact exponents and no
+$+\varepsilon$ loss.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2606_06118
 
@@ -59,6 +69,7 @@ section CongruenceDefs
 
 /-- Number of integers $1 \le m \le \lfloor (\log(2x)/\log 2)^{1/r_1} \rfloor_+$ satisfying
 $2^{\lfloor m^{r_1} \rfloor} \equiv f \pmod{d}$. -/
+@[expose]
 noncomputable def twoPowRpowCongruenceCount (d : ℕ) (r₁ : ℝ) (f : ℤ) (x : ℝ) : ℕ :=
   ((Finset.Icc 1 ⌊(Real.log (2 * x) / Real.log 2) ^ (1 / r₁)⌋₊).filter fun m : ℕ ↦
     ((2 : ℤ) ^ ⌊(m : ℝ) ^ r₁⌋₊ - f) % (d : ℤ) = 0).card
@@ -70,6 +81,7 @@ lemma twoPowRpowCongruenceCount_def (d : ℕ) (r₁ : ℝ) (f : ℤ) (x : ℝ) :
         ((2 : ℤ) ^ ⌊(m : ℝ) ^ r₁⌋₊ - f) % (d : ℤ) = 0).card := rfl
 
 /-- Maximum of `twoPowRpowCongruenceCount d r₁ f x` over residue classes $0 \le f < d$. -/
+@[expose]
 noncomputable def twoPowRpowCongruenceMax (d : ℕ) (r₁ : ℝ) (x : ℝ) : ℕ :=
   (Finset.range d).sup fun f : ℕ ↦ twoPowRpowCongruenceCount d r₁ (f : ℤ) x
 
@@ -180,7 +192,7 @@ private lemma exists_residue_fract_subset {d : ℕ} (hd : 3 ≤ d) (hodd : ¬ 2 
 
 end CongruenceDefs
 
-/-! ### 2. Exponent-Pair Congruence Bound (Lemma 3.3) -/
+/-! ### 2. Exponent-Pair Congruence Bound (Lemma 3.4) -/
 
 section Lemma33
 
@@ -283,7 +295,8 @@ private lemma sum_Icc_inv_sq_le (K : ℕ) :
       have hnonneg : (0 : ℝ) ≤ ((m + 1 : ℕ) : ℝ)⁻¹ := by positivity
       linarith
 
-private lemma dyadic_block_fract_bound (q : ℕ) (ε : ℝ) (hε : 0 < ε)
+private lemma dyadic_block_fract_bound_of_exponentPair {κ lam : ℝ}
+    (hpair : IsDerivScaleExponentPair κ lam)
     {r₁ : ℝ} (hr₁ : 1 < r₁) (hr₁_not_nat : ∀ n : ℕ, r₁ ≠ (n : ℝ)) :
     ∃ C_blk : ℝ, 0 < C_blk ∧ ∀ {L : ℕ} (_hL2 : 2 ≤ L) (y : ℕ) {B h : ℝ},
       (L : ℝ) ^ (1 / r₁) ≤ B → 1 ≤ h → h ≤ B →
@@ -291,27 +304,51 @@ private lemma dyadic_block_fract_bound (q : ℕ) (ε : ℝ) (hε : 0 < ε)
           Int.fract (((m : ℝ) ^ r₁ - (y : ℝ)) / (L : ℝ)) ∈
             Set.Icc (0 : ℝ) (1 / (L : ℝ))).card : ℝ) ≤
           C_blk * (B / (L : ℝ) +
-            B ^ ((r₁ * (1 / (4 * (2 : ℝ) ^ q - 2)) +
-              (1 - ((q : ℝ) + 1) / (4 * (2 : ℝ) ^ q - 2)) + ε) /
-              (1 + 1 / (4 * (2 : ℝ) ^ q - 2))) *
-              (L : ℝ) ^ (-((1 / (4 * (2 : ℝ) ^ q - 2)) /
-                (1 + 1 / (4 * (2 : ℝ) ^ q - 2)))) +
+            B ^ ((r₁ * κ + lam) / (1 + κ)) * (L : ℝ) ^ (-(κ / (1 + κ))) +
             (L : ℝ) / B ^ (r₁ - 1)) := by
+  rcases eq_or_lt_of_le hpair.1 with rfl | hκ_pos
+  · have hlam_eq1 : lam = 1 := by
+      rcases hpair.pos_or_eq_one with hlt | h1
+      · linarith
+      · exact h1
+    rw [hlam_eq1]
+    refine ⟨2, two_pos, fun {L} hL2 y {B h} hBL _ hhB ↦ ?_⟩
+    have hL_pos : (0 : ℝ) < (L : ℝ) := by exact_mod_cast (show 0 < L by omega)
+    have hL_ge1 : (1 : ℝ) ≤ (L : ℝ) ^ (1 / r₁) :=
+      Real.one_le_rpow (by exact_mod_cast (show 1 ≤ L by omega)) (by positivity)
+    have hB1 : 1 ≤ B := hL_ge1.trans hBL
+    have hB_pos : 0 < B := by linarith
+    have hs_card_le : (((Finset.Ioc ⌊B⌋₊ ⌊B + h⌋₊).filter fun m : ℕ ↦
+        Int.fract (((m : ℝ) ^ r₁ - (y : ℝ)) / (L : ℝ)) ∈
+          Set.Icc (0 : ℝ) (1 / (L : ℝ))).card : ℝ) ≤ 2 * B := by
+      calc (((Finset.Ioc ⌊B⌋₊ ⌊B + h⌋₊).filter _).card : ℝ)
+          ≤ ((Finset.Ioc ⌊B⌋₊ ⌊B + h⌋₊).card : ℝ) := by
+            exact_mod_cast Finset.card_filter_le _ _
+        _ ≤ 2 * B := by
+            rw [Nat.card_Ioc]
+            have h1 : (⌊B + h⌋₊ : ℝ) ≤ B + h := Nat.floor_le (by linarith)
+            have h2 : B < (⌊B⌋₊ : ℝ) + 1 := Nat.lt_floor_add_one B
+            rw [Nat.cast_sub (Nat.floor_mono (by linarith))]
+            linarith
+    have hpow_eq : B ^ ((r₁ * 0 + 1) / (1 + 0)) * (L : ℝ) ^ (-((0 : ℝ) / (1 + 0))) = B := by
+      norm_num
+    rw [hpow_eq]
+    have ht1 : 0 ≤ B / (L : ℝ) := by positivity
+    have ht2 : 0 ≤ (L : ℝ) / B ^ (r₁ - 1) := by positivity
+    nlinarith
   let c₁ : ℕ → ℝ := fun j ↦ (2 : ℝ) ^ (-(r₁ + (j : ℝ))) * ∏ i ∈ Finset.range j, |r₁ - (i : ℝ)|
   let c₂ : ℕ → ℝ := fun j ↦ (2 : ℝ) ^ r₁ * ∏ i ∈ Finset.range j, |r₁ - (i : ℝ)|
-  obtain ⟨C_ap, hC_ap_pos, h_ap⟩ := norm_sum_stdExp_le_aProcess q ε hε c₁ c₂
-  set Q : ℝ := (2 : ℝ) ^ q
-  have hQ_ge1 : 1 ≤ Q := one_le_pow₀ one_le_two
-  have h4Q_pos : 0 < 4 * Q - 2 := by linarith
-  set κ : ℝ := 1 / (4 * Q - 2)
-  set lam : ℝ := 1 - ((q : ℝ) + 1) / (4 * Q - 2)
-  have hκ_pos : 0 < κ := div_pos zero_lt_one h4Q_pos
-  have hκ_le1 : κ ≤ 1 := div_le_one_of_le₀ (by linarith) h4Q_pos.le
-  have hq_le_Q : (q : ℝ) + 1 ≤ 2 * Q := by
-    have h1 : (q + 1 : ℝ) ≤ 2 ^ (q + 1) := by
-      exact_mod_cast (Nat.lt_two_pow_self (n := q + 1)).le
-    dsimp [Q]; rw [pow_succ'] at h1; linarith
-  have hlam_nn : 0 ≤ lam := by dsimp [lam]; rw [sub_nonneg, div_le_one h4Q_pos]; linarith
+  have hc : ∀ j : ℕ, 1 ≤ j → 0 < c₁ j ∧ c₁ j ≤ c₂ j := fun j _ ↦ by
+    dsimp [c₁, c₂]
+    have hprod_pos : 0 < ∏ i ∈ Finset.range j, |r₁ - (i : ℝ)| :=
+      Finset.prod_pos fun i _ ↦ abs_pos.mpr (sub_ne_zero.mpr (hr₁_not_nat i))
+    have hpow_le : (2 : ℝ) ^ (-(r₁ + (j : ℝ))) ≤ (2 : ℝ) ^ r₁ :=
+      Real.rpow_le_rpow_of_exponent_le one_le_two
+        (by linarith [Nat.cast_nonneg (α := ℝ) j])
+    exact ⟨by positivity, mul_le_mul_of_nonneg_right hpow_le hprod_pos.le⟩
+  obtain ⟨C_ap, hC_ap_pos, h_ap⟩ := hpair.2.2.2.2 c₁ c₂ hc
+  have hκ_le1 : κ ≤ 1 := by linarith [hpair.2.1]
+  have hlam_nn : 0 ≤ lam := by linarith [hpair.2.2.1]
   obtain ⟨C_blk, hC_blk_def⟩ : ∃ C_blk : ℝ,
       C_blk = 6 + 12 * C_ap / κ + 36 * C_ap := ⟨_, rfl⟩
   refine ⟨C_blk, by rw [hC_blk_def]; positivity, fun {L} hL2 y {B h} hBL hh1 hhB ↦ ?_⟩
@@ -332,14 +369,14 @@ private lemma dyadic_block_fract_bound (q : ℕ) (ε : ℝ) (hε : 0 < ε)
       Int.fract (((m : ℝ) ^ r₁ - (y : ℝ)) / (L : ℝ)) ∈
         Set.Icc (0 : ℝ) (1 / (L : ℝ))).card : ℝ)) ≤ (s.card : ℝ) := by
     exact_mod_cast Finset.card_filter_le _ _
-  set α : ℝ := (r₁ * κ + lam + ε) / (1 + κ)
+  set α : ℝ := (r₁ * κ + lam) / (1 + κ)
   set β : ℝ := κ / (1 + κ)
   set mainTerm : ℝ := B ^ α * (L : ℝ) ^ (-β)
   have hmain_pos : 0 < mainTerm := by dsimp [mainTerm]; positivity
-  set T : ℝ := ((L : ℝ) ^ κ * B ^ (1 - (r₁ - 1) * κ - lam - ε)) ^ (1 / (1 + κ))
+  set T : ℝ := ((L : ℝ) ^ κ * B ^ (1 - (r₁ - 1) * κ - lam)) ^ (1 / (1 + κ))
   have hT_pos : 0 < T := by dsimp [T]; positivity
   have hB_div_T : B / T = mainTerm := by
-    have hT_inv : T⁻¹ = (L : ℝ) ^ (-β) * B ^ (-((1 - (r₁ - 1) * κ - lam - ε) / (1 + κ))) := by
+    have hT_inv : T⁻¹ = (L : ℝ) ^ (-β) * B ^ (-((1 - (r₁ - 1) * κ - lam) / (1 + κ))) := by
       dsimp [T, β]
       rw [← Real.rpow_neg_one, ← Real.rpow_mul (by positivity),
         Real.mul_rpow (by positivity) (by positivity),
@@ -347,10 +384,10 @@ private lemma dyadic_block_fract_bound (q : ℕ) (ε : ℝ) (hε : 0 < ε)
       congr 2 <;> field_simp [show 1 + κ ≠ 0 by positivity]
     rw [div_eq_mul_inv, hT_inv]
     dsimp [mainTerm, α]
-    calc B * ((L : ℝ) ^ (-β) * B ^ (-((1 - (r₁ - 1) * κ - lam - ε) / (1 + κ))))
-        = (B ^ (1 : ℝ) * B ^ (-((1 - (r₁ - 1) * κ - lam - ε) / (1 + κ)))) * (L : ℝ) ^ (-β) := by
+    calc B * ((L : ℝ) ^ (-β) * B ^ (-((1 - (r₁ - 1) * κ - lam) / (1 + κ))))
+        = (B ^ (1 : ℝ) * B ^ (-((1 - (r₁ - 1) * κ - lam) / (1 + κ)))) * (L : ℝ) ^ (-β) := by
             rw [Real.rpow_one]; ring
-      _ = B ^ ((r₁ * κ + lam + ε) / (1 + κ)) * (L : ℝ) ^ (-β) := by
+      _ = B ^ ((r₁ * κ + lam) / (1 + κ)) * (L : ℝ) ^ (-β) := by
             rw [← Real.rpow_add hB_pos]
             congr 2; field_simp [show 1 + κ ≠ 0 by positivity]; ring
   by_cases hT_lt1 : T < 1
@@ -391,7 +428,7 @@ private lemma dyadic_block_fract_bound (q : ℕ) (ε : ℝ) (hε : 0 < ε)
     linarith
   have hsum_k : ∀ k ∈ Finset.Icc 1 K,
       ‖∑ m ∈ s, CircleMethod.stdExp ((k : ℝ) * (((m : ℝ) ^ r₁ - (y : ℝ)) / (L : ℝ)))‖ ≤
-        C_ap * ((k : ℝ) ^ κ * ((L : ℝ) ^ (-κ) * B ^ ((r₁ - 1) * κ + lam + ε)) +
+        C_ap * ((k : ℝ) ^ κ * ((L : ℝ) ^ (-κ) * B ^ ((r₁ - 1) * κ + lam)) +
           ((L : ℝ) / B ^ (r₁ - 1)) * (k : ℝ)⁻¹) := by
     intro k hk
     rw [Finset.mem_Icc] at hk
@@ -411,34 +448,34 @@ private lemma dyadic_block_fract_bound (q : ℕ) (ε : ℝ) (hε : 0 < ε)
     have habs_c : |(k : ℝ) / (L : ℝ)| = (k : ℝ) / (L : ℝ) := abs_of_pos (by positivity)
     rw [habs_c] at hscale
     have hap := h_ap hB1 hh1 hhB (by positivity) hscale
-    have hpow_eq : ((k : ℝ) / (L : ℝ) * B ^ (r₁ - 1)) ^ κ * B ^ (lam + ε) =
-        (k : ℝ) ^ κ * ((L : ℝ) ^ (-κ) * B ^ ((r₁ - 1) * κ + lam + ε)) := by
+    have hpow_eq : ((k : ℝ) / (L : ℝ) * B ^ (r₁ - 1)) ^ κ * B ^ lam =
+        (k : ℝ) ^ κ * ((L : ℝ) ^ (-κ) * B ^ ((r₁ - 1) * κ + lam)) := by
       rw [div_eq_mul_inv, Real.mul_rpow (by positivity) (by positivity),
         Real.mul_rpow hk_pos.le (by positivity), Real.inv_rpow hL_pos.le,
         ← Real.rpow_mul hB_pos.le, ← Real.rpow_neg hL_pos.le]
-      calc (k : ℝ) ^ κ * (L : ℝ) ^ (-κ) * B ^ ((r₁ - 1) * κ) * B ^ (lam + ε)
-          = (k : ℝ) ^ κ * ((L : ℝ) ^ (-κ) * (B ^ ((r₁ - 1) * κ) * B ^ (lam + ε))) := by ring
-        _ = (k : ℝ) ^ κ * ((L : ℝ) ^ (-κ) * B ^ ((r₁ - 1) * κ + lam + ε)) := by
-            rw [← Real.rpow_add hB_pos, ← add_assoc]
+      calc (k : ℝ) ^ κ * (L : ℝ) ^ (-κ) * B ^ ((r₁ - 1) * κ) * B ^ lam
+          = (k : ℝ) ^ κ * ((L : ℝ) ^ (-κ) * (B ^ ((r₁ - 1) * κ) * B ^ lam)) := by ring
+        _ = (k : ℝ) ^ κ * ((L : ℝ) ^ (-κ) * B ^ ((r₁ - 1) * κ + lam)) := by
+            rw [← Real.rpow_add hB_pos]
     have hinv_eq : ((k : ℝ) / (L : ℝ) * B ^ (r₁ - 1))⁻¹ = ((L : ℝ) / B ^ (r₁ - 1)) * (k : ℝ)⁻¹ := by
       have hBr_ne : B ^ (r₁ - 1) ≠ 0 := (Real.rpow_pos_of_pos hB_pos _).ne'
       field_simp [hk_pos.ne', hL_pos.ne', hBr_ne]
     rw [hpow_eq, hinv_eq] at hap
     exact hap
-  have hT_pow_eq : T ^ κ * ((L : ℝ) ^ (-κ) * B ^ ((r₁ - 1) * κ + lam + ε)) = mainTerm := by
+  have hT_pow_eq : T ^ κ * ((L : ℝ) ^ (-κ) * B ^ ((r₁ - 1) * κ + lam)) = mainTerm := by
     have hTκ : T ^ κ = (L : ℝ) ^ (κ * κ / (1 + κ)) *
-        B ^ ((1 - (r₁ - 1) * κ - lam - ε) * (κ / (1 + κ))) := by
+        B ^ ((1 - (r₁ - 1) * κ - lam) * (κ / (1 + κ))) := by
       dsimp [T]
       rw [← Real.rpow_mul (by positivity), Real.mul_rpow (by positivity) (by positivity),
         ← Real.rpow_mul hL_pos.le, ← Real.rpow_mul hB_pos.le]
       congr 2 <;> ring
     rw [hTκ]
     dsimp [mainTerm, α, β]
-    calc (L : ℝ) ^ (κ * κ / (1 + κ)) * B ^ ((1 - (r₁ - 1) * κ - lam - ε) * (κ / (1 + κ))) *
-          ((L : ℝ) ^ (-κ) * B ^ ((r₁ - 1) * κ + lam + ε))
-        = (B ^ ((1 - (r₁ - 1) * κ - lam - ε) * (κ / (1 + κ))) * B ^ ((r₁ - 1) * κ + lam + ε)) *
+    calc (L : ℝ) ^ (κ * κ / (1 + κ)) * B ^ ((1 - (r₁ - 1) * κ - lam) * (κ / (1 + κ))) *
+          ((L : ℝ) ^ (-κ) * B ^ ((r₁ - 1) * κ + lam))
+        = (B ^ ((1 - (r₁ - 1) * κ - lam) * (κ / (1 + κ))) * B ^ ((r₁ - 1) * κ + lam)) *
             ((L : ℝ) ^ (κ * κ / (1 + κ)) * (L : ℝ) ^ (-κ)) := by ring
-      _ = B ^ ((r₁ * κ + lam + ε) / (1 + κ)) * (L : ℝ) ^ (-(κ / (1 + κ))) := by
+      _ = B ^ ((r₁ * κ + lam) / (1 + κ)) * (L : ℝ) ^ (-(κ / (1 + κ))) := by
             rw [← Real.rpow_add hB_pos, ← Real.rpow_add hL_pos]
             congr 2 <;> field_simp [show 1 + κ ≠ 0 by positivity] <;> ring
   have hk_sum_le :
@@ -448,7 +485,7 @@ private lemma dyadic_block_fract_bound (q : ℕ) (ε : ℝ) (hε : 0 < ε)
     calc (∑ k ∈ Finset.Icc 1 K, (1 / (k : ℝ)) *
           ‖∑ m ∈ s, CircleMethod.stdExp ((k : ℝ) * (((m : ℝ) ^ r₁ - (y : ℝ)) / (L : ℝ)))‖)
         ≤ ∑ k ∈ Finset.Icc 1 K,
-            (C_ap * ((k : ℝ) ^ (κ - 1) * ((L : ℝ) ^ (-κ) * B ^ ((r₁ - 1) * κ + lam + ε))) +
+            (C_ap * ((k : ℝ) ^ (κ - 1) * ((L : ℝ) ^ (-κ) * B ^ ((r₁ - 1) * κ + lam))) +
               C_ap * ((L : ℝ) / B ^ (r₁ - 1)) * ((k : ℝ) ^ 2)⁻¹) := by
           refine Finset.sum_le_sum fun k hk ↦ ?_
           have hk1 := (Finset.mem_Icc.mp hk).1
@@ -459,22 +496,22 @@ private lemma dyadic_block_fract_bound (q : ℕ) (ε : ℝ) (hε : 0 < ε)
           have hinv_k : (1 / (k : ℝ)) * (k : ℝ)⁻¹ = ((k : ℝ) ^ 2)⁻¹ := by
             rw [one_div, sq, mul_inv]
           linarith [show (1 / (k : ℝ)) * (C_ap * ((k : ℝ) ^ κ *
-              ((L : ℝ) ^ (-κ) * B ^ ((r₁ - 1) * κ + lam + ε)) +
+              ((L : ℝ) ^ (-κ) * B ^ ((r₁ - 1) * κ + lam)) +
               ((L : ℝ) / B ^ (r₁ - 1)) * (k : ℝ)⁻¹)) =
-              C_ap * ((k : ℝ) ^ (κ - 1) * ((L : ℝ) ^ (-κ) * B ^ ((r₁ - 1) * κ + lam + ε))) +
+              C_ap * ((k : ℝ) ^ (κ - 1) * ((L : ℝ) ^ (-κ) * B ^ ((r₁ - 1) * κ + lam))) +
               C_ap * ((L : ℝ) / B ^ (r₁ - 1)) * ((k : ℝ) ^ 2)⁻¹ by
             calc (1 / (k : ℝ)) * (C_ap * ((k : ℝ) ^ κ *
-                  ((L : ℝ) ^ (-κ) * B ^ ((r₁ - 1) * κ + lam + ε)) +
+                  ((L : ℝ) ^ (-κ) * B ^ ((r₁ - 1) * κ + lam)) +
                   ((L : ℝ) / B ^ (r₁ - 1)) * (k : ℝ)⁻¹))
                 = C_ap * (((1 / (k : ℝ)) * (k : ℝ) ^ κ) *
-                    ((L : ℝ) ^ (-κ) * B ^ ((r₁ - 1) * κ + lam + ε))) +
+                    ((L : ℝ) ^ (-κ) * B ^ ((r₁ - 1) * κ + lam))) +
                   C_ap * ((L : ℝ) / B ^ (r₁ - 1)) * ((1 / (k : ℝ)) * (k : ℝ)⁻¹) := by ring
               _ = _ := by rw [hpow_k, hinv_k]]
       _ = C_ap * ((∑ k ∈ Finset.Icc 1 K, (k : ℝ) ^ (κ - 1)) *
-            ((L : ℝ) ^ (-κ) * B ^ ((r₁ - 1) * κ + lam + ε))) +
+            ((L : ℝ) ^ (-κ) * B ^ ((r₁ - 1) * κ + lam))) +
           C_ap * ((L : ℝ) / B ^ (r₁ - 1)) * (∑ k ∈ Finset.Icc 1 K, ((k : ℝ) ^ 2)⁻¹) := by
           rw [Finset.sum_add_distrib, ← Finset.mul_sum, ← Finset.sum_mul, ← Finset.mul_sum]
-      _ ≤ C_ap * (((4 / κ) * T ^ κ) * ((L : ℝ) ^ (-κ) * B ^ ((r₁ - 1) * κ + lam + ε))) +
+      _ ≤ C_ap * (((4 / κ) * T ^ κ) * ((L : ℝ) ^ (-κ) * B ^ ((r₁ - 1) * κ + lam))) +
           C_ap * ((L : ℝ) / B ^ (r₁ - 1)) * 2 := by
           have hsum1 : (∑ k ∈ Finset.Icc 1 K, (k : ℝ) ^ (κ - 1)) ≤ (4 / κ) * T ^ κ :=
             (sum_Icc_rpow_sub_one_le hK_ge1 hκ_pos hκ_le1).trans
@@ -513,7 +550,7 @@ private lemma dyadic_block_fract_bound (q : ℕ) (ε : ℝ) (hε : 0 < ε)
                 (mul_le_mul_of_nonneg_right h2 hmain_pos.le)) (mul_le_mul_of_nonneg_right h3 ht2)
           _ = C_blk * (B / (L : ℝ) + mainTerm + (L : ℝ) / B ^ (r₁ - 1)) := by ring
 
-/-- Dyadic summation bound for the three regimes in Lemma 3.3. -/
+/-- Dyadic summation bound for the three regimes in Lemma 3.4. -/
 private lemma dyadic_sum_fract_bound {C_blk r₁ α β X₁ : ℝ} {L J : ℕ}
     (hC_blk_pos : 0 < C_blk) (hr₁ : 1 < r₁) (hα_pos : 0 < α) (_hX₁_pos : 0 < X₁)
     (hL2 : 2 ≤ L) (h2J_X₁ : (2 : ℝ) ^ J ≤ X₁) :
@@ -738,7 +775,7 @@ private lemma dyadic_sum_fract_bound {C_blk r₁ α β X₁ : ℝ} {L J : ℕ}
           C_blk * (2 * X₁ / (L : ℝ) + G_α * X₁ ^ α * (L : ℝ) ^ (-β) +
             (2 : ℝ) ^ (r₁ - 1) * G_r * (L : ℝ) ^ (1 / r₁)) := by ring
 
-/-- Dyadic block assembly for `d ≥ 3` in Lemma 3.3. -/
+/-- Dyadic block assembly for `d ≥ 3` in Lemma 3.4. -/
 private lemma fractPowerCongruenceCount_le_of_three_le
     {C_blk r₁ α β K_x G_α G_r C_tot X₁ x : ℝ} {d : ℕ} {f : ℤ}
     (hC_blk_pos : 0 < C_blk) (hr₁ : 1 < r₁) (hα_pos : 0 < α)
@@ -973,40 +1010,29 @@ private lemma fractPowerCongruenceCount_le_of_three_le
         have ht3 : 0 ≤ (ordTwo d : ℝ) ^ (1 / r₁) := by positivity
         nlinarith
 
-/-- **Exponent-pair congruence bound for non-integer powers** (Ding–Li, Lemma 3.3):
-for every $q \in \mathbb{N}$ ($\kappa_q = \frac{1}{4 \cdot 2^q - 2}$,
-$\lambda_q = 1 - \frac{q + 1}{4 \cdot 2^q - 2}$), $\varepsilon > 0$, and non-integer $r_1 > 1$,
+/-- **Exponent-pair congruence bound for non-integer powers** (Ding–Li, Lemma 3.4):
+for every derivative-scale exponent pair $(\kappa, \lambda)$ and every non-integer $r_1 > 1$,
 there exists $C > 0$ such that for all odd $d \ge 1$, $f \in \mathbb{Z}$, and $x \ge 2$,
 $$\begin{aligned}
 \#\Bigl\{1 \le m \le (\log(2x)/\log 2)^{1/r_1} : 2^{\lfloor m^{r_1}\rfloor} \equiv f \pmod{d}\Bigr\}
   &\le C \biggl(\frac{(\log x)^{1/r_1}}{e_2(d)} \\
-  &\quad + (\log x)^{\frac{r_1 \kappa_q + \lambda_q + \varepsilon}{r_1 (1 + \kappa_q)}}
-      e_2(d)^{-\frac{\kappa_q}{1 + \kappa_q}} + e_2(d)^{\frac{1}{r_1}}\biggr).
+  &\quad + (\log x)^{\frac{r_1 \kappa + \lambda}{r_1 (1 + \kappa)}}
+      e_2(d)^{-\frac{\kappa}{1 + \kappa}} + e_2(d)^{\frac{1}{r_1}}\biggr).
 \end{aligned}$$ -/
-theorem fractPowerCongruenceCount_le_of_aProcess (q : ℕ) (ε : ℝ) (hε : 0 < ε)
+theorem fractPowerCongruenceCount_le_of_exponentPair {κ lam : ℝ}
+    (hpair : IsDerivScaleExponentPair κ lam)
     {r₁ : ℝ} (hr₁ : 1 < r₁) (hr₁_not_nat : ∀ n : ℕ, r₁ ≠ (n : ℝ)) :
     ∃ C : ℝ, 0 < C ∧ ∀ (d : ℕ), 1 ≤ d → ¬ 2 ∣ d → ∀ (f : ℤ) (x : ℝ), 2 ≤ x →
       (twoPowRpowCongruenceCount d r₁ f x : ℝ) ≤
         C * ((Real.log x) ^ (1 / r₁) / (ordTwo d : ℝ) +
-          (Real.log x) ^ ((r₁ * (1 / (4 * (2 : ℝ) ^ q - 2)) +
-            (1 - ((q : ℝ) + 1) / (4 * (2 : ℝ) ^ q - 2)) + ε) /
-            (r₁ * (1 + 1 / (4 * (2 : ℝ) ^ q - 2)))) *
-            (ordTwo d : ℝ) ^ (-((1 / (4 * (2 : ℝ) ^ q - 2)) /
-              (1 + 1 / (4 * (2 : ℝ) ^ q - 2)))) +
+          (Real.log x) ^ ((r₁ * κ + lam) / (r₁ * (1 + κ))) *
+            (ordTwo d : ℝ) ^ (-(κ / (1 + κ))) +
           (ordTwo d : ℝ) ^ (1 / r₁)) := by
-  obtain ⟨C_blk, hC_blk_pos, h_blk⟩ := dyadic_block_fract_bound q ε hε hr₁ hr₁_not_nat
-  obtain ⟨Q, hQ_def⟩ : ∃ Q : ℝ, Q = (2 : ℝ) ^ q := ⟨_, rfl⟩
-  have hQ_ge1 : 1 ≤ Q := by rw [hQ_def]; exact one_le_pow₀ one_le_two
-  have h4Q_pos : 0 < 4 * Q - 2 := by linarith
-  obtain ⟨κ, hκ_def⟩ : ∃ κ : ℝ, κ = 1 / (4 * Q - 2) := ⟨_, rfl⟩
-  obtain ⟨lam, hlam_def⟩ : ∃ lam : ℝ, lam = 1 - ((q : ℝ) + 1) / (4 * Q - 2) := ⟨_, rfl⟩
-  have hκ_pos : 0 < κ := by rw [hκ_def]; exact div_pos zero_lt_one h4Q_pos
-  have hq_le_Q : (q : ℝ) + 1 ≤ 2 * Q := by
-    have h1 : (q + 1 : ℝ) ≤ 2 ^ (q + 1) := by
-      exact_mod_cast (Nat.lt_two_pow_self (n := q + 1)).le
-    rw [hQ_def]; rw [pow_succ'] at h1; linarith
-  have hlam_nn : 0 ≤ lam := by rw [hlam_def, sub_nonneg, div_le_one h4Q_pos]; linarith
-  obtain ⟨α, hα_def⟩ : ∃ α : ℝ, α = (r₁ * κ + lam + ε) / (1 + κ) := ⟨_, rfl⟩
+  obtain ⟨C_blk, hC_blk_pos, h_blk⟩ :=
+    dyadic_block_fract_bound_of_exponentPair hpair hr₁ hr₁_not_nat
+  have hκ_nn : 0 ≤ κ := hpair.1
+  have hlam_pos : 0 < lam := by linarith [hpair.2.2.1]
+  obtain ⟨α, hα_def⟩ : ∃ α : ℝ, α = (r₁ * κ + lam) / (1 + κ) := ⟨_, rfl⟩
   obtain ⟨β, hβ_def⟩ : ∃ β : ℝ, β = κ / (1 + κ) := ⟨_, rfl⟩
   have hα_pos : 0 < α := by rw [hα_def]; positivity
   obtain ⟨K_x, hKx_def⟩ : ∃ K_x : ℝ, K_x = (2 / Real.log 2) ^ (1 / r₁) := ⟨_, rfl⟩
@@ -1046,17 +1072,11 @@ theorem fractPowerCongruenceCount_le_of_aProcess (q : ℕ) (ε : ℝ) (hε : 0 <
           exact div_le_div_of_nonneg_right hlog2x_le hlog2_pos.le
       _ = (2 / Real.log 2) ^ (1 / r₁) * (Real.log x) ^ (1 / r₁) :=
           Real.mul_rpow (div_nonneg zero_le_two hlog2_pos.le) hlogx_pos.le
-  have hα_div_eq : (r₁ * (1 / (4 * (2 : ℝ) ^ q - 2)) +
-      (1 - ((q : ℝ) + 1) / (4 * (2 : ℝ) ^ q - 2)) + ε) /
-      (r₁ * (1 + 1 / (4 * (2 : ℝ) ^ q - 2))) = α / r₁ := by
-    have hdenom_ne : 1 + 1 / (4 * (2 : ℝ) ^ q - 2) ≠ 0 := by
-      have : 0 < 4 * (2 : ℝ) ^ q - 2 := by rw [← hQ_def]; exact h4Q_pos
-      positivity
-    rw [hα_def, hκ_def, hlam_def, hQ_def]
+  have hα_div_eq : (r₁ * κ + lam) / (r₁ * (1 + κ)) = α / r₁ := by
+    have hdenom_ne : 1 + κ ≠ 0 := by positivity
+    rw [hα_def]
     field_simp [hr₁.ne', hdenom_ne]
-  have hβ_eq : (1 / (4 * (2 : ℝ) ^ q - 2)) / (1 + 1 / (4 * (2 : ℝ) ^ q - 2)) = β := by
-    rw [hβ_def, hκ_def, hQ_def]
-  rw [hα_div_eq, hβ_eq]
+  rw [hα_div_eq, ← hβ_def]
   rcases eq_or_lt_of_le hd1 with rfl | hd_gt1
   · rw [ordTwo_one, Nat.cast_one, div_one, Real.one_rpow, mul_one, Real.one_rpow]
     have htriv : (twoPowRpowCongruenceCount 1 r₁ f x : ℝ) ≤ X₁ := by
@@ -1084,28 +1104,62 @@ theorem fractPowerCongruenceCount_le_of_aProcess (q : ℕ) (ε : ℝ) (hε : 0 <
   refine fractPowerCongruenceCount_le_of_three_le hC_blk_pos hr₁ hα_pos hGα_pos hGα_def hGr_def
     hC_tot_pos hC_tot_def hx hX₁_def hX₁_pos hX₁_le hd3 hodd fun y {B h} hBL hh1 hhB ↦ ?_
   have hb := h_blk (two_le_ordTwo_of_odd hd3 hodd) y hBL hh1 hhB
-  rwa [← hQ_def, ← hκ_def, ← hlam_def, ← hα_def, ← hβ_def] at hb
+  rwa [← hα_def, ← hβ_def] at hb
 
-/-- Uniform-in-residue-class corollary of `fractPowerCongruenceCount_le_of_aProcess`
-(Ding–Li, Lemma 3.3). -/
-theorem twoPowRpowCongruenceMax_le_of_aProcess (q : ℕ) {ε : ℝ} (hε : 0 < ε)
+/-- Uniform-in-residue-class corollary of `fractPowerCongruenceCount_le_of_exponentPair`
+(Ding–Li, Lemma 3.4). -/
+theorem twoPowRpowCongruenceMax_le_of_exponentPair {κ lam : ℝ}
+    (hpair : IsDerivScaleExponentPair κ lam)
     {r₁ : ℝ} (hr₁ : 1 < r₁) (hr₁_not_nat : ∀ n : ℕ, r₁ ≠ (n : ℝ)) :
     ∃ C : ℝ, 0 < C ∧ ∀ (d : ℕ), 1 ≤ d → ¬ 2 ∣ d → ∀ (x : ℝ), 2 ≤ x →
       (twoPowRpowCongruenceMax d r₁ x : ℝ) ≤
         C * ((Real.log x) ^ (1 / r₁) / (ordTwo d : ℝ) +
-          (Real.log x) ^ ((r₁ * (1 / (4 * (2 : ℝ) ^ q - 2)) +
-            (1 - ((q : ℝ) + 1) / (4 * (2 : ℝ) ^ q - 2)) + ε) /
-            (r₁ * (1 + 1 / (4 * (2 : ℝ) ^ q - 2)))) *
-            (ordTwo d : ℝ) ^ (-((1 / (4 * (2 : ℝ) ^ q - 2)) /
-              (1 + 1 / (4 * (2 : ℝ) ^ q - 2)))) +
+          (Real.log x) ^ ((r₁ * κ + lam) / (r₁ * (1 + κ))) *
+            (ordTwo d : ℝ) ^ (-(κ / (1 + κ))) +
           (ordTwo d : ℝ) ^ (1 / r₁)) := by
-  obtain ⟨C, hC_pos, hC⟩ := fractPowerCongruenceCount_le_of_aProcess q ε hε hr₁ hr₁_not_nat
+  obtain ⟨C, hC_pos, hC⟩ :=
+    fractPowerCongruenceCount_le_of_exponentPair hpair hr₁ hr₁_not_nat
   refine ⟨C, hC_pos, fun d hd1 hodd x hx ↦ ?_⟩
   rw [twoPowRpowCongruenceMax_def]
   obtain ⟨f, _, hsup_eq⟩ := Finset.exists_mem_eq_sup (Finset.range d)
     (Finset.nonempty_range_iff.mpr (by omega)) (fun f ↦ twoPowRpowCongruenceCount d r₁ (f : ℤ) x)
   rw [hsup_eq]
   exact hC d hd1 hodd (f : ℤ) x hx
+
+/-- Specialization of `fractPowerCongruenceCount_le_of_exponentPair` to the exact $q$-fold
+Weyl–van der Corput $A^q B$-process family
+$\bigl(\kappa_q, \lambda_q\bigr) = \bigl(\frac{1}{4 \cdot 2^q - 2},
+  1 - \frac{q + 1}{4 \cdot 2^q - 2}\bigr)$
+(Ding–Li, Lemma 3.4). -/
+theorem fractPowerCongruenceCount_le_of_aProcess (q : ℕ)
+    {r₁ : ℝ} (hr₁ : 1 < r₁) (hr₁_not_nat : ∀ n : ℕ, r₁ ≠ (n : ℝ)) :
+    ∃ C : ℝ, 0 < C ∧ ∀ (d : ℕ), 1 ≤ d → ¬ 2 ∣ d → ∀ (f : ℤ) (x : ℝ), 2 ≤ x →
+      (twoPowRpowCongruenceCount d r₁ f x : ℝ) ≤
+        C * ((Real.log x) ^ (1 / r₁) / (ordTwo d : ℝ) +
+          (Real.log x) ^ ((r₁ * (1 / (4 * (2 : ℝ) ^ q - 2)) +
+            (1 - ((q : ℝ) + 1) / (4 * (2 : ℝ) ^ q - 2))) /
+            (r₁ * (1 + 1 / (4 * (2 : ℝ) ^ q - 2)))) *
+            (ordTwo d : ℝ) ^ (-((1 / (4 * (2 : ℝ) ^ q - 2)) /
+              (1 + 1 / (4 * (2 : ℝ) ^ q - 2)))) +
+          (ordTwo d : ℝ) ^ (1 / r₁)) :=
+  fractPowerCongruenceCount_le_of_exponentPair (isDerivScaleExponentPair_aProcess_pow q)
+    hr₁ hr₁_not_nat
+
+/-- Uniform-in-residue-class corollary of `fractPowerCongruenceCount_le_of_aProcess`
+(Ding–Li, Lemma 3.4). -/
+theorem twoPowRpowCongruenceMax_le_of_aProcess (q : ℕ)
+    {r₁ : ℝ} (hr₁ : 1 < r₁) (hr₁_not_nat : ∀ n : ℕ, r₁ ≠ (n : ℝ)) :
+    ∃ C : ℝ, 0 < C ∧ ∀ (d : ℕ), 1 ≤ d → ¬ 2 ∣ d → ∀ (x : ℝ), 2 ≤ x →
+      (twoPowRpowCongruenceMax d r₁ x : ℝ) ≤
+        C * ((Real.log x) ^ (1 / r₁) / (ordTwo d : ℝ) +
+          (Real.log x) ^ ((r₁ * (1 / (4 * (2 : ℝ) ^ q - 2)) +
+            (1 - ((q : ℝ) + 1) / (4 * (2 : ℝ) ^ q - 2))) /
+            (r₁ * (1 + 1 / (4 * (2 : ℝ) ^ q - 2)))) *
+            (ordTwo d : ℝ) ^ (-((1 / (4 * (2 : ℝ) ^ q - 2)) /
+              (1 + 1 / (4 * (2 : ℝ) ^ q - 2)))) +
+          (ordTwo d : ℝ) ^ (1 / r₁)) :=
+  twoPowRpowCongruenceMax_le_of_exponentPair (isDerivScaleExponentPair_aProcess_pow q)
+    hr₁ hr₁_not_nat
 
 end Lemma33
 

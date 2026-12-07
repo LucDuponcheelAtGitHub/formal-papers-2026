@@ -1,5 +1,7 @@
 # Data Deletion Can Help in Adaptive RL (`arXiv:2605.00298v1`)
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of the mathematical theory in Section VI ("Data Deletion in a Simplified
 Setting") and Appendices A–B of Param Budhraja, Aditya Gangrade, Alex Olshevsky, and Venkatesh
 Saligrama, *Data Deletion Can Help in Adaptive RL* (`arXiv:2605.00298v1`).

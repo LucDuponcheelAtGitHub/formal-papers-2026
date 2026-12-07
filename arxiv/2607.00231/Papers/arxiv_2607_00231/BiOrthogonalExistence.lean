@@ -37,8 +37,8 @@ All results in this module are proved under standard Lean axioms.
 * `slantedPairingPQ_unnormPolyP_X_pow`, `slantedPairingPQ_polyP_X_pow`,
   `slantedPairingPQ_X_pow_unnormPolyQ`, `slantedPairingPQ_X_pow_polyQ`,
   `slantedPairingPQ_polyP_polyQ`, `eq_polyP_of_orth`, `eq_polyQ_of_orth`, `detD_eq_prod_normH`,
-  and `RS` / circle-integral analogues: Theorems `\ref{P and Q exist and are unique}` and
-  `\ref{R and S exist and are unique}`.
+  and `RS` / circle-integral analogues: Theorems 1 and
+  2.
 * `unnormPolyQ_eval_zero`, `polyQ_eval_zero`, `unnormPolyQ_derivative_eval_zero`,
   `circDetD_eq_mul_polyQ_derivative_zero`, `unnormPolyS_eval_zero`, `polyS_eval_zero`,
   `unnormPolyS_derivative_eval_zero`, `polyS_derivative_eval_zero`, `polyS_two_mul_eval_zero`,
@@ -52,9 +52,9 @@ All results in this module are proved under standard Lean axioms.
 
 ## Source correspondence
 
-* Section 1 `\eqref{PQorth}`--`\eqref{Dets from norms 2}`, `\eqref{S 0 S' 0}`,
-  `\eqref{generic weights}`; Section 4 `\eqref{LDU D}`; Section 6 `\eqref{g-evaluation}`,
-  `\eqref{h-evaluation}`; Section 8.
+* Section 1 Eqs. (6)--(19), Eq. (36),
+  Eq. (38); Section 4 Eq. (157); Section 6 Eq. (193),
+  Eq. (194); Section 8.
 -/
 
 public section

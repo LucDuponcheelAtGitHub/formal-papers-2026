@@ -1,5 +1,7 @@
 # Boolean degree one functions on the Grassmann scheme (`arXiv:2606.23465v2`)
 
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of Yuval Filmus, *"Boolean degree one functions on the Grassmann scheme"*
 (`arXiv:2606.23465v2`), carried out completely under standard Lean axioms (`propext`,
 `Classical.choice`, `Quot.sound`).

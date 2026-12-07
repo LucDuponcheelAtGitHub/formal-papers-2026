@@ -26,7 +26,7 @@ import Mathlib.Analysis.SpecialFunctions.Log.Deriv
 This module formalizes closed-form coordinate minimization of `pathCondObj`, the sparsity bound
 `nnz(B) ≤ 2p`, the idealized teleportation-gradient algorithm, the path-conditioned rescaling
 algorithm and its incremental `O(p)`-per-sweep implementation, the autodiff formula for `diag(G)`,
-and `‖Φ(1)‖₁ = |P|` from Lebeurrier, Vayer, and Gribonval (`arXiv:2602.19799v1`), under standard
+and `‖Φ(1)‖₁ = |P|` from Lebeurrier, Vayer, and Gribonval (`arXiv:2602.19799v2`), under standard
 Lean axioms.
 
 ## Main declarations

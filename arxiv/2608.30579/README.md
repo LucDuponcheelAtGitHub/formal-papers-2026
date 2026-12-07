@@ -1,5 +1,7 @@
 # A Finite-Entropy Criterion for the Entropic Conditional Central Limit Theorem (`arXiv:2608.30579v1`)
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 ## Source & Attribution
 
 - **Title**: *A Finite-Entropy Criterion for the Entropic Conditional Central Limit Theorem*

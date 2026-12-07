@@ -1,5 +1,7 @@
 # The Second Type of Power Mean Bounds for the Hypergeometric Mean
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of Zhen-Hang Yang and Jing-Feng Tian, *"The second type of power mean bounds
 for the hypergeometric mean"* (`arXiv:2610.13699v1`).
 

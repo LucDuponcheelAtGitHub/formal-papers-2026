@@ -2,8 +2,8 @@ module
 
 /- Source paper attribution (adapted work):
 Adapted (AI-generated Lean 4 formalization) from: Stefan Weltge and Konrad Zyhalko,
-"On the number of finite additive 2-bases", arXiv:2605.19449 (v1),
-https://arxiv.org/abs/2605.19449v1. Original paper copyright (c) 2026 Stefan Weltge and
+"On the number of finite additive 2-bases", arXiv:2605.19449 (v2),
+https://arxiv.org/abs/2605.19449v2. Original paper copyright (c) 2026 Stefan Weltge and
 Konrad Zyhalko, licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/),
 provided without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode,
 Section 5). Modifications: mathematical statements and proofs translated and formalized
@@ -19,7 +19,7 @@ public import Papers.arxiv_2605_19449.RandomSubset
 This module formalizes the probabilistic completion lower bound on $|\Gamma(n)|$ and the proof that
 the number of additive 2-bases for $\{0, 1, \dots, n\}$ grows as $\Omega(2^{n + 1})$, from
 Stefan Weltge and Konrad Zyhalko, *On the number of finite additive 2-bases*
-(`arXiv:2605.19449v1`):
+(`arXiv:2605.19449v2`):
 
 1. **Cardinality bounds on almost-2-bases $\Gamma'(n)$ and initial lower bound on $|\Gamma(n)|$**:
    expressing $|\Gamma'(n)|$ in terms of the tail probability
@@ -60,26 +60,26 @@ Stefan Weltge and Konrad Zyhalko, *On the number of finite additive 2-bases*
 
 ## Source correspondence
 
-* Section 2, `\label{eqBoundGammaPrime1}` (`arXiv:2605.19449v1`, lines 108–111):
+* Section 2, `\label{eqBoundGammaPrime1}` (`arXiv:2605.19449v2`, lines 108–111):
   `Finset.card_almostAddTwoBases_eq_one_sub_measureReal`,
   `Finset.two_pow_le_card_almostAddTwoBases`.
-* Section 2, `\label{eqBoundGammaPrime2}` and `\label{lemFirstLowerBound}` (`arXiv:2605.19449v1`,
+* Section 2, `\label{eqBoundGammaPrime2}` and `\label{lemFirstLowerBound}` (`arXiv:2605.19449v2`,
   lines 96–99, 115–120): `Finset.card_almostAddTwoBases_le`,
   `Finset.not_card_almostAddTwoBases_le_zero`,
   `Finset.two_pow_div_add_one_pow_le_card_addTwoBases`.
 * Section 2, proof of `\label{thmMain}`, and
-  `\label{eqGeometricDecay}` (`arXiv:2605.19449v1`, lines 152–189):
+  `\label{eqGeometricDecay}` (`arXiv:2605.19449v2`, lines 152–189):
   `Finset.addTwoBasesDecay`, `Finset.one_sub_addTwoBasesDelta_le`,
   `Finset.two_sub_addTwoBasesDecay_le_one_add_delta`, `Finset.addTwoBasesDecay_succ_div`,
   `Finset.exists_addTwoBasesDecay_le_and_geometric`,
   `Finset.card_addTwoBases_div_two_pow_succ_le`.
-* Section 1, `\label{thmMain}` (`arXiv:2605.19449v1`, lines 47–50):
+* Section 1, `\label{thmMain}` (`arXiv:2605.19449v2`, lines 47–50):
   `Finset.exists_pos_mul_two_pow_le_card_addTwoBases`.
 
 ## Formalization Notes
 
-* In Section 2 (`arXiv:2605.19449v1`, line 56), $n$ ranges over all non-negative integers. Within
-  the proof of `\label{lemFirstLowerBound}` (`arXiv:2605.19449v1`, lines 114–118), Equation
+* In Section 2 (`arXiv:2605.19449v2`, line 56), $n$ ranges over all non-negative integers. Within
+  the proof of `\label{lemFirstLowerBound}` (`arXiv:2605.19449v2`, lines 114–118), Equation
   `\label{eqBoundGammaPrime2}` asserts $|\Gamma'(n)| \le (n + 1)^{20} \cdot |\Gamma(n)|$ by
   counting subsets of at most $20$ adjoined elements in $[n]_0$. At $n = 0$, we have
   $\Gamma'(0) = \{\emptyset, \{0\}\}$ of size $2$ and $\Gamma(0) = \{\{0\}\}$ of size $1$, whereas

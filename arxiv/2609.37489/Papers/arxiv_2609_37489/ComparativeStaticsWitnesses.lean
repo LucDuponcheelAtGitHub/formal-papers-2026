@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Mahbod Abtahi, Hamed Rahimian, Amin
    Khademi, "A Two-Stage Stochastic Facility Location Problem with Endogenous Demand Learning",
-   arXiv:2609.37489, https://arxiv.org/abs/2609.37489. Original paper copyright (c) 2026 the
+   arXiv:2609.37489v1, https://arxiv.org/abs/2609.37489. Original paper copyright (c) 2026 the
    author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided
    without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
    Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
@@ -23,7 +23,7 @@ import Mathlib.Analysis.SpecialFunctions.Sqrt
 Intended-domain non-vacuity witnesses on `benchmarkStdDev` and flat-curvature non-differentiability
 counterexamples for Section 4 (`thm:cs_min`, `thm:cs_value`) of Abtahi, Rahimian, and Khademi,
 *A Two-Stage Stochastic Facility Location Problem with Endogenous Demand Learning*
-(`arXiv:2609.37489`).
+(`arXiv:2609.37489v1`).
 
 ## Main declarations
 
@@ -51,7 +51,7 @@ derivative formulas for `n*(θ)` require `C²` regularity and `φ''(n*(θ₀)) >
 jointly `C^∞` intended-domain witness `flatLearningStdDev` with `g = 0` at `n* = 1`.
 -/
 
-@[expose] public section
+public section
 
 open Filter ProbabilityTheory Set
 open scoped Topology
@@ -401,7 +401,7 @@ theorem benchmark_sigma_isLocalRegularAt_witness :
   · exact deriv_deriv_benchmarkStdDev_pos zero_lt_one zero_lt_one
       (hroot_all 1 ⟨by norm_num, by norm_num⟩).1
 
-/-! ### Flat-Curvature Counterexample to `thm:cs_min` Differentiability (`Erratum #3`) -/
+/-! ### Flat-Curvature Counterexample to `thm:cs_min` Differentiability (`Note #3`) -/
 
 private lemma hasDerivAt_flat_n (σ t : ℝ) :
     HasDerivAt (fun s ↦ flatLearningStdDev s σ) (σ * (-(t ^ 2 + 1) * Real.exp (-t))) t := by
@@ -472,7 +472,7 @@ private lemma exists_unique_flat_root_Ioo {d σ : ℝ} (hσ : 0 < σ) (hd_pos : 
       linarith
   exact ⟨n, ⟨⟨hn_pos, hn_lt4⟩, hn_root⟩, fun y ⟨hy, hyr⟩ ↦ hn_uniq y ⟨hy.1, hyr⟩⟩
 
-/-- **Erratum #3 (`thm:cs_min`) counterexample**: under `flatLearningStdDev` (which satisfies
+/-- **Note #3 (`thm:cs_min`) counterexample**: under `flatLearningStdDev` (which satisfies
 `IsLearningStdDev` and joint `ContDiff ℝ 2` smoothness) and `g = 0`, at `dStar = 2 e⁻¹ φ(0)` and
 `σ₀ = 1`, `IsLocalRegularAt` holds on open neighborhoods `T_d ∋ dStar` and `T_σ ∋ 1` with
 `n*(dStar) = 1` and `n*(1) = 1`, yet `n*` fails differentiability in both `d` (at `dStar`) and `σ`

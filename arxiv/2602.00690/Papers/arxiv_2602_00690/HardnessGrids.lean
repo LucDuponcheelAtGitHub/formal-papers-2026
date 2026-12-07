@@ -3,11 +3,12 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Christian Rosenke, Mark Scheibner,
    "Fanciful Figurines flip Free Flood-It -- Polynomial-Time Miniature Painting on Co-gem-free
-   Graphs", arXiv:2602.00690, https://arxiv.org/abs/2602.00690. Original paper copyright (c)
-   2026 the author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/),
-   provided without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
-   Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
-   endorsement by the original authors is implied. See README.md.
+   Graphs", arXiv:2602.00690 (v1), https://arxiv.org/abs/2602.00690. Original paper copyright
+   (c) 2026 the author(s), licensed under CC BY 4.0
+   (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
+   https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
+   statements and proofs translated and formalized in Lean 4; no endorsement by the original
+   authors is implied. See README.md.
 -/
 
 public import Papers.arxiv_2602_00690.HardnessCommon
@@ -25,11 +26,11 @@ import Papers.arxiv_2602_00690.HardnessGridsNP
 import Papers.arxiv_2602_00690.HardnessSCS
 
 /-!
-# `NP`-Completeness of Miniature Painting on 3-Color Grid Graphs (`arXiv:2602.00690`)
+# `NP`-Completeness of Miniature Painting on 3-Color Grid Graphs (`arXiv:2602.00690v1`)
 
 This module proves the 3-color grid case of Corollary 7 (`cor:painting_hardness`) of Rosenke and
-Scheibner (`arXiv:2602.00690`): **Miniature Painting** restricted to rectangular grid graphs with
-at most `3` template colors is `NP`-complete.
+Scheibner (`arXiv:2602.00690v1`): **Miniature Painting** restricted to grid graphs (induced
+subgraphs of `ℤ × ℤ`) with at most `3` template colors is `NP`-complete.
 
 The `NP`-hardness reduction tiles `(x.bound + 1)` concentric-square copies of each word of a
 3-symbol no-repeat Shortest Common Supersequence instance (`HardnessSCS.noRepeatThreeSCS_npHard`)
@@ -40,8 +41,7 @@ side-by-side in a `(2L + 1) × (M (k + 1) (2L + 1))` rectangular grid, analyzed 
 ## Main results
 
 * `npComplete_miniaturePainting_grids_threeColors`: **Corollary 7 (grids, 3 colors)** —
-  **Miniature Painting** on rectangular grid graphs with at most `3` template colors is
-  `NP`-complete.
+  **Miniature Painting** on grid graphs with at most `3` template colors is `NP`-complete.
 -/
 
 public section
@@ -407,13 +407,12 @@ private theorem length_le_flatten_grid {words : List (List ℕ)} {w : List ℕ} 
     · have := ih hmem; omega
 
 private theorem isGridGraph_singleton : IsGridGraph (⟨[0], []⟩ : Graph).induced := by
-  rw [isGridGraph_iff]
-  refine ⟨1, 1, ⟨⟨{
+  refine isGridGraph_of_iso_gridGraph (m := 1) (n := 1) ⟨{
     toFun := fun _ ↦ (0, 0)
     invFun := fun _ ↦ ⟨0, List.mem_cons_self⟩
     left_inv := fun v ↦ Subtype.ext (List.mem_singleton.mp v.2).symm
     right_inv := fun p ↦ Prod.ext (Subsingleton.elim _ _) (Subsingleton.elim _ _)
-  }, ?_⟩⟩⟩
+  }, ?_⟩
   intro u v
   simp only [gridGraph_adj]
   constructor
@@ -569,14 +568,13 @@ private theorem mem_scsToGridPainting_iff (x : NoRepeatThreeSCSInstance) :
             exact (hmem_edge_iff v.1 u.1).mpr
               (Or.inr ⟨v.1 / W, by omega, v.1 % W, hvc, hvEq.symm, by rw [← huEq, hcEq, ← hr2]⟩)
       have hgrid : IsGridGraph G.induced := by
-        rw [isGridGraph_iff]
-        refine ⟨s, W, ⟨⟨{
+        refine isGridGraph_of_iso_gridGraph (m := s) (n := W) ⟨{
           toFun := fun v ↦ (⟨v.1 / W, (hcoord v).1⟩, ⟨v.1 % W, (hcoord v).2.1⟩)
           invFun := fun p ↦ cell p.1.1 p.1.2 p.2.1 p.2.2
           left_inv := fun v ↦ Subtype.ext (hcoord v).2.2
           right_inv := fun p ↦ Prod.ext (Fin.ext (hcell_div p.1.1 p.2.1 p.2.2))
             (Fin.ext (hcell_mod p.1.1 p.2.1 p.2.2))
-        }, ?_⟩⟩⟩
+        }, ?_⟩
         intro u v
         rw [gridGraph_adj, hadj_iff u v]
         simp only [Fin.ext_iff]
@@ -1211,7 +1209,7 @@ private theorem mem_scsToGridPainting_iff (x : NoRepeatThreeSCSInstance) :
         (isValidNoRepeatThreeSCS_eq_true_iff x).mpr hvalid
       rw [htrue] at hval_f; cases hval_f
 
-/-- **Corollary 7 (grids, 3 colors)**: **Miniature Painting** restricted to rectangular grid graphs
+/-- **Corollary 7 (grids, 3 colors)**: **Miniature Painting** restricted to grid graphs
 with at most `3` template colors is `NP`-complete. -/
 theorem npComplete_miniaturePainting_grids_threeColors :
     NPComplete encPaintingDecisionInstance

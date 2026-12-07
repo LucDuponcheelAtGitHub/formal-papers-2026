@@ -17,9 +17,8 @@ public import Papers.arxiv_2610_13631.TrajectoryMemLp
 /-!
 # Gaussian Penalty Unboundedness and Uniform Trajectory Subgradient Bounds
 
-Establishes three trajectory-bound results for DP-Fed DRO (`arXiv:2610.13631v1`, Theorem
-`\label{thm:ergodic_convergence_dp_fed_dro}`, Section `\label{sec:pump}`, Appendix A.7
-`\label{app:proof_thm3}`):
+Establishes three trajectory-bound results for DP-Fed DRO (`arXiv:2610.13631v1`, Theorem 3,
+Section 7.1, Appendix A.7):
 
 1. **Gaussian unboundedness counterexamples** (`not_ae_subgradBertsekasLam_le_of_gaussian`,
    `not_forall_subgradBertsekasLam_le_of_gaussian`, `not_ae_subgradBertsekasLam_le_calibrated`):
@@ -32,7 +31,7 @@ Establishes three trajectory-bound results for DP-Fed DRO (`arXiv:2610.13631v1`,
 
 ## Formalization Notes
 
-Theorem `\label{thm:ergodic_convergence_dp_fed_dro}` (`arXiv:2610.13631v1`, lines 600–608) states
+Theorem 3 (`arXiv:2610.13631v1`, lines 600–608) states
 uniform trajectory bounds `‖∂_{M_g} R_g‖_F ≤ √2 C` and `|∂_{λ_g} R_g| ≤ V` alongside unbounded
 Gaussian noise `ζ_g^t ~ N(0, σ_{λ,g}^2)`. No finite `V` holds almost surely when `T ≥ 2` and
 `σ_{λ,g} ≠ 0`; uniform `L²` bounds or Rademacher perturbations resolve this discrepancy
@@ -71,7 +70,7 @@ private lemma traceMeasure_zeta_Iio_ne_zero {G K P T : ℕ} (t₀ : Fin T)
   exact isOpen_Iio.measure_ne_zero (ProbabilityTheory.gaussianReal 0 v) Set.nonempty_Iio
 
 private noncomputable def stateNormSum {G K P : ℕ} (state : DPFedDROState G K P) : ℝ :=
-  ‖state.M‖ + ∑ g : Fin G, (‖state.M_tilde g‖ + |state.lam_tilde g| + ‖state.mu g‖ + |state.tau g|)
+  ‖state.M‖ + ∑ g : Fin G, (‖state.MTilde g‖ + |state.lamTilde g| + ‖state.mu g‖ + |state.tau g|)
 
 private lemma stateNormSum_nonneg {G K P : ℕ} (state : DPFedDROState G K P) :
     0 ≤ stateNormSum state := add_nonneg (norm_nonneg _) (Finset.sum_nonneg fun _ _ ↦ by positivity)
@@ -80,16 +79,16 @@ private lemma stateNormSum_zero {G K P : ℕ} :
     stateNormSum (⟨0, 0, 0, 0, 0⟩ : DPFedDROState G K P) = 0 := by simp [stateNormSum]
 
 private lemma state_components_le_stateNormSum {G K P : ℕ} (state : DPFedDROState G K P)
-    (g : Fin G) : ‖state.M‖ ≤ stateNormSum state ∧ ‖state.M_tilde g‖ ≤ stateNormSum state ∧
-    |state.lam_tilde g| ≤ stateNormSum state ∧ ‖state.mu g‖ ≤ stateNormSum state ∧
+    (g : Fin G) : ‖state.M‖ ≤ stateNormSum state ∧ ‖state.MTilde g‖ ≤ stateNormSum state ∧
+    |state.lamTilde g| ≤ stateNormSum state ∧ ‖state.mu g‖ ≤ stateNormSum state ∧
     |state.tau g| ≤ stateNormSum state := by
   have hM : ‖state.M‖ ≤ stateNormSum state :=
     le_add_of_nonneg_right (Finset.sum_nonneg fun _ _ ↦ by positivity)
-  have hc : ‖state.M_tilde g‖ + |state.lam_tilde g| + ‖state.mu g‖ + |state.tau g| ≤
+  have hc : ‖state.MTilde g‖ + |state.lamTilde g| + ‖state.mu g‖ + |state.tau g| ≤
       stateNormSum state := (Finset.single_le_sum (f := fun g' : Fin G ↦
-        ‖state.M_tilde g'‖ + |state.lam_tilde g'| + ‖state.mu g'‖ + |state.tau g'|)
+        ‖state.MTilde g'‖ + |state.lamTilde g'| + ‖state.mu g'‖ + |state.tau g'|)
       (fun _ _ ↦ by positivity) (Finset.mem_univ g)).trans (le_add_of_nonneg_left (norm_nonneg _))
-  have h1 := norm_nonneg (state.M_tilde g); have h2 := abs_nonneg (state.lam_tilde g)
+  have h1 := norm_nonneg (state.MTilde g); have h2 := abs_nonneg (state.lamTilde g)
   have h3 := norm_nonneg (state.mu g); have h4 := abs_nonneg (state.tau g)
   exact ⟨hM, by linarith, by linarith, by linarith, by linarith⟩
 
@@ -207,29 +206,29 @@ private lemma subgradBertsekasLam_round_one_gt (hT : 2 ≤ T) (e : E ≃ₗ[ℝ]
     (hω : (ω ⟨0, by omega⟩).2 g <
       -dpClientUpdateLam e (r g) κ γ (ν g) (samples g) 0 0 0 - ((max V 0 + 1) / (2 * γ))) :
     let st₁ := dpFedDROTrace e r κ γ ρ η ν α N samples (traceXi ω) (traceZeta ω) (⟨1, hT⟩ : Fin T).1
-    V < |subgradBertsekasLam e γ (st₁.tau g) (st₁.M_tilde g) (st₁.lam_tilde g)| := by
+    V < |subgradBertsekasLam e γ (st₁.tau g) (st₁.MTilde g) (st₁.lamTilde g)| := by
   intro st₁
   let t₀ : Fin T := ⟨0, by omega⟩
   have hst₁ : st₁ = dpFedDROStep e r κ γ ρ η ν α N samples ⟨0, 0, 0, 0, 0⟩
       (traceXi ω t₀.1) (traceZeta ω t₀.1) := rfl
-  have hlam₁ : st₁.lam_tilde g =
+  have hlam₁ : st₁.lamTilde g =
       dpClientUpdateLam e (r g) κ γ (ν g) (samples g) 0 0 0 + (ω t₀).2 g := by
     rw [hst₁, dpFedDROStep_lam_tilde, traceZeta_apply_lt]; rfl
   have htau₁ :
-      st₁.tau g = max 0 (0 + γ * (dualNormPenalty e (st₁.M_tilde g) - st₁.lam_tilde g)) := by
+      st₁.tau g = max 0 (0 + γ * (dualNormPenalty e (st₁.MTilde g) - st₁.lamTilde g)) := by
     conv_lhs => rw [hst₁, dpFedDROStep_tau]
     rw [← hst₁]; rfl
-  have hφ0 : 0 ≤ dualNormPenalty e (st₁.M_tilde g) := dualNormPenalty_nonneg e (st₁.M_tilde g)
-  have hlam_lt : st₁.lam_tilde g < -((max V 0 + 1) / (2 * γ)) := by rw [hlam₁]; dsimp [t₀]; linarith
-  have hmul_gt : (max V 0 + 1) / 2 < γ * (dualNormPenalty e (st₁.M_tilde g) - st₁.lam_tilde g) := by
+  have hφ0 : 0 ≤ dualNormPenalty e (st₁.MTilde g) := dualNormPenalty_nonneg e (st₁.MTilde g)
+  have hlam_lt : st₁.lamTilde g < -((max V 0 + 1) / (2 * γ)) := by rw [hlam₁]; dsimp [t₀]; linarith
+  have hmul_gt : (max V 0 + 1) / 2 < γ * (dualNormPenalty e (st₁.MTilde g) - st₁.lamTilde g) := by
     have hmul := mul_lt_mul_of_pos_left (show (max V 0 + 1) / (2 * γ) <
-      dualNormPenalty e (st₁.M_tilde g) - st₁.lam_tilde g by linarith) hγ
+      dualNormPenalty e (st₁.MTilde g) - st₁.lamTilde g by linarith) hγ
     have hcancel : γ * ((max V 0 + 1) / (2 * γ)) = (max V 0 + 1) / 2 := by field_simp [hγ.ne']
     linarith
-  have htau_eq : st₁.tau g = γ * (dualNormPenalty e (st₁.M_tilde g) - st₁.lam_tilde g) := by
+  have htau_eq : st₁.tau g = γ * (dualNormPenalty e (st₁.MTilde g) - st₁.lamTilde g) := by
     rw [htau₁, max_eq_right (by linarith [le_max_right V 0]), zero_add]
-  have hdef : subgradBertsekasLam e γ (st₁.tau g) (st₁.M_tilde g) (st₁.lam_tilde g) =
-      -max 0 (st₁.tau g + γ * (dualNormPenalty e (st₁.M_tilde g) - st₁.lam_tilde g)) := rfl
+  have hdef : subgradBertsekasLam e γ (st₁.tau g) (st₁.MTilde g) (st₁.lamTilde g) =
+      -max 0 (st₁.tau g + γ * (dualNormPenalty e (st₁.MTilde g) - st₁.lamTilde g)) := rfl
   rw [hdef, abs_neg, abs_of_nonneg (le_max_left _ _),
     max_eq_right (by rw [htau_eq]; linarith [le_max_right V 0]), htau_eq]
   linarith [le_max_left V 0]
@@ -244,8 +243,8 @@ theorem not_ae_subgradBertsekasLam_le_of_gaussian (hT : 2 ≤ T) (e : E ≃ₗ[�
     ¬ (∀ᵐ ω ∂(traceMeasure G K P T σ_M σ_lam), ∀ t : Fin T,
       |subgradBertsekasLam e γ
         ((dpFedDROTrace e r κ γ ρ η ν α N samples (traceXi ω) (traceZeta ω) t.1).tau g)
-        ((dpFedDROTrace e r κ γ ρ η ν α N samples (traceXi ω) (traceZeta ω) t.1).M_tilde g)
-        ((dpFedDROTrace e r κ γ ρ η ν α N samples (traceXi ω) (traceZeta ω) t.1).lam_tilde g)| ≤
+        ((dpFedDROTrace e r κ γ ρ η ν α N samples (traceXi ω) (traceZeta ω) t.1).MTilde g)
+        ((dpFedDROTrace e r κ γ ρ η ν α N samples (traceXi ω) (traceZeta ω) t.1).lamTilde g)| ≤
         V) := by
   intro hae
   refine traceMeasure_zeta_Iio_ne_zero (K := K) (P := P) (⟨0, by omega⟩ : Fin T) σ_M σ_lam g hσ
@@ -264,8 +263,8 @@ theorem not_forall_subgradBertsekasLam_le_of_gaussian (hT : 2 ≤ T) (e : E ≃�
     ¬ (∀ (ω : ConvergenceTraceSpace G K P T) (t : Fin T),
       |subgradBertsekasLam e γ
         ((dpFedDROTrace e r κ γ ρ η ν α N samples (traceXi ω) (traceZeta ω) t.1).tau g)
-        ((dpFedDROTrace e r κ γ ρ η ν α N samples (traceXi ω) (traceZeta ω) t.1).M_tilde g)
-        ((dpFedDROTrace e r κ γ ρ η ν α N samples (traceXi ω) (traceZeta ω) t.1).lam_tilde g)| ≤
+        ((dpFedDROTrace e r κ γ ρ η ν α N samples (traceXi ω) (traceZeta ω) t.1).MTilde g)
+        ((dpFedDROTrace e r κ γ ρ η ν α N samples (traceXi ω) (traceZeta ω) t.1).lamTilde g)| ≤
         V) := fun hall ↦
   not_ae_subgradBertsekasLam_le_of_gaussian hT e r κ hγ ρ η ν α N samples
     (fun _ ↦ 1) (fun _ ↦ 1) g one_ne_zero V (Filter.Eventually.of_forall hall)
@@ -283,8 +282,8 @@ theorem not_ae_subgradBertsekasLam_le_calibrated (hT : 2 ≤ T) (e : E ≃ₗ[�
     ¬ (∀ᵐ ω ∂(traceMeasure G K P T σ_M σ_lam), ∀ t : Fin T,
       |subgradBertsekasLam e γ
         ((dpFedDROTrace e r κ γ ρ η ν α N samples (traceXi ω) (traceZeta ω) t.1).tau g)
-        ((dpFedDROTrace e r κ γ ρ η ν α N samples (traceXi ω) (traceZeta ω) t.1).M_tilde g)
-        ((dpFedDROTrace e r κ γ ρ η ν α N samples (traceXi ω) (traceZeta ω) t.1).lam_tilde g)| ≤
+        ((dpFedDROTrace e r κ γ ρ η ν α N samples (traceXi ω) (traceZeta ω) t.1).MTilde g)
+        ((dpFedDROTrace e r κ γ ρ η ν α N samples (traceXi ω) (traceZeta ω) t.1).lamTilde g)| ≤
         V) :=
   not_ae_subgradBertsekasLam_le_of_gaussian hT e r κ hγ ρ η ν α N samples σ_M σ_lam g
     (hσ_cal ▸ (sigmaLam_pos (mul_pos hκ hν) (N g) hε hδ0 hδ1).ne') V
@@ -306,29 +305,29 @@ private lemma max_penalty_arg_le (e : E ≃ₗ[ℝ] (Fin P → ℝ)) (γ τ : �
 
 private lemma abs_subgradBertsekas_le_stateNormSum (e : E ≃ₗ[ℝ] (Fin P → ℝ)) (γ : ℝ)
     (state : DPFedDROState G K P) (g : Fin G) :
-    |subgradBertsekasLam e γ (state.tau g) (state.M_tilde g) (state.lam_tilde g)| ≤
+    |subgradBertsekasLam e γ (state.tau g) (state.MTilde g) (state.lamTilde g)| ≤
       (1 + |γ| * dualNormEquivConst e + |γ|) * stateNormSum state ∧
-    ‖subgradBertsekasM e γ (state.tau g) (state.M_tilde g) (state.lam_tilde g)‖ ≤
+    ‖subgradBertsekasM e γ (state.tau g) (state.MTilde g) (state.lamTilde g)‖ ≤
       (dualNormEquivConst e * (1 + |γ| * dualNormEquivConst e + |γ|)) * stateNormSum state := by
   have hCφ : 0 ≤ dualNormEquivConst e := dualNormEquivConst_nonneg e
   obtain ⟨_, hMt, hlt, _, htau⟩ := state_components_le_stateNormSum state g
-  have hdefL : subgradBertsekasLam e γ (state.tau g) (state.M_tilde g) (state.lam_tilde g) =
-      -max 0 (state.tau g + γ * (dualNormPenalty e (state.M_tilde g) - state.lam_tilde g)) := rfl
-  have hlam : |subgradBertsekasLam e γ (state.tau g) (state.M_tilde g) (state.lam_tilde g)| ≤
+  have hdefL : subgradBertsekasLam e γ (state.tau g) (state.MTilde g) (state.lamTilde g) =
+      -max 0 (state.tau g + γ * (dualNormPenalty e (state.MTilde g) - state.lamTilde g)) := rfl
+  have hlam : |subgradBertsekasLam e γ (state.tau g) (state.MTilde g) (state.lamTilde g)| ≤
       (1 + |γ| * dualNormEquivConst e + |γ|) * stateNormSum state := by
     rw [hdefL, abs_neg, abs_of_nonneg (le_max_left _ _)]
     have hm := mul_le_mul_of_nonneg_left
       (add_le_add (mul_le_mul_of_nonneg_left hMt hCφ) hlt) (abs_nonneg γ)
-    linarith [max_penalty_arg_le e γ (state.tau g) (state.M_tilde g) (state.lam_tilde g)]
+    linarith [max_penalty_arg_le e γ (state.tau g) (state.MTilde g) (state.lamTilde g)]
   refine ⟨hlam, ?_⟩
-  have hdefM : subgradBertsekasM e γ (state.tau g) (state.M_tilde g) (state.lam_tilde g) =
-      max 0 (state.tau g + γ * (dualNormPenalty e (state.M_tilde g) - state.lam_tilde g)) •
-        subgradDualNormPenalty e (state.M_tilde g) := rfl
-  have habsL : |subgradBertsekasLam e γ (state.tau g) (state.M_tilde g) (state.lam_tilde g)| =
-      max 0 (state.tau g + γ * (dualNormPenalty e (state.M_tilde g) - state.lam_tilde g)) := by
+  have hdefM : subgradBertsekasM e γ (state.tau g) (state.MTilde g) (state.lamTilde g) =
+      max 0 (state.tau g + γ * (dualNormPenalty e (state.MTilde g) - state.lamTilde g)) •
+        subgradDualNormPenalty e (state.MTilde g) := rfl
+  have habsL : |subgradBertsekasLam e γ (state.tau g) (state.MTilde g) (state.lamTilde g)| =
+      max 0 (state.tau g + γ * (dualNormPenalty e (state.MTilde g) - state.lamTilde g)) := by
     rw [hdefL, abs_neg, abs_of_nonneg (le_max_left _ _)]
   rw [hdefM, norm_smul, Real.norm_of_nonneg (le_max_left _ _), ← habsL, mul_assoc, mul_comm]
-  exact mul_le_mul (norm_subgradDualNormPenalty_le e (state.M_tilde g)) hlam (abs_nonneg _) hCφ
+  exact mul_le_mul (norm_subgradDualNormPenalty_le e (state.MTilde g)) hlam (abs_nonneg _) hCφ
 
 private lemma exists_step_envelope_consts (e : E ≃ₗ[ℝ] (Fin P → ℝ))
     (r : Fin G → ℝ) (κ γ : ℝ) {ρ : ℝ} (hρ : 0 ≤ ρ) (α : Fin G → ℝ)
@@ -384,7 +383,7 @@ private lemma exists_step_envelope_consts (e : E ≃ₗ[ℝ] (Fin P → ℝ))
   have hSum_U : Sum_U = (G : ℝ) * B_c + (G : ℝ) * K_c * S + ∑ g : Fin G, (‖ξ g‖ + |ζ g|) := by
     simp only [Sum_U, U, Finset.sum_add_distrib, Finset.sum_const, Finset.card_univ,
       Fintype.card_fin, nsmul_eq_mul]; ring
-  have hU : ∀ g : Fin G, ‖next.M_tilde g‖ ≤ U g ∧ |next.lam_tilde g| ≤ U g := fun g ↦ by
+  have hU : ∀ g : Fin G, ‖next.MTilde g‖ ≤ U g ∧ |next.lamTilde g| ≤ U g := fun g ↦ by
     obtain ⟨hM_le, hMt_le, hlt_le, hmu_le, _⟩ := state_components_le_stateNormSum state g
     obtain ⟨hbertL, hbertM⟩ := abs_subgradBertsekas_le_stateNormSum e γ state g
     have htg := hle_M g; dsimp [term_env] at htg
@@ -399,30 +398,30 @@ private lemma exists_step_envelope_consts (e : E ≃ₗ[ℝ] (Fin P → ℝ))
       linarith [le_max_right (η_max g) 0, le_max_right (ν_max g) 0, abs_nonneg (α g), hL0 g]
     obtain ⟨hc1, hc2⟩ := inv_rho_add_inv_le hρ (hη g).1 hη_M
     refine ⟨?_, ?_⟩
-    · let gM := subgradNonsmoothM e κ γ (samples g) (state.tau g) (state.M_tilde g)
-        (state.lam_tilde g)
+    · let gM := subgradNonsmoothM e κ γ (samples g) (state.tau g) (state.MTilde g)
+        (state.lamTilde g)
       have hgM : ‖gM‖ ≤ L_avg g + (Cφ + |γ| * Cφ ^ 2 + |γ| * Cφ) * S := by
         have hdef : gM = (N g : ℝ)⁻¹ • (∑ n : Fin (N g), subgradRobustLossM e κ
-            (state.M_tilde g) (samples g n).1 (samples g n).2 (state.lam_tilde g)) +
-            subgradBertsekasM e γ (state.tau g) (state.M_tilde g) (state.lam_tilde g) := rfl
+            (state.MTilde g) (samples g n).1 (samples g n).2 (state.lamTilde g)) +
+            subgradBertsekasM e γ (state.tau g) (state.MTilde g) (state.lamTilde g) := rfl
         rw [hdef]
         refine (norm_add_le _ _).trans (add_le_add ?_ (hbertM.trans_eq (by dsimp [Cφ, S]; ring)))
         rw [norm_smul, Real.norm_of_nonneg (inv_nonneg.mpr (Nat.cast_nonneg _))]
         exact mul_le_mul_of_nonneg_left ((norm_sum_le _ _).trans (Finset.sum_le_sum fun n _ ↦
-          norm_subgradRobustLossM_le e κ (state.M_tilde g) (samples g n).1 (samples g n).2
-            (state.lam_tilde g))) (inv_nonneg.mpr (Nat.cast_nonneg _))
+          norm_subgradRobustLossM_le e κ (state.MTilde g) (samples g n).1 (samples g n).2
+            (state.lamTilde g))) (inv_nonneg.mpr (Nat.cast_nonneg _))
       have hsm1 : ‖ρ • (state.M - state.mu g)‖ ≤ 2 * ρ * S := by
         rw [norm_smul, Real.norm_of_nonneg hρ]
         exact (mul_le_mul_of_nonneg_left (show ‖state.M - state.mu g‖ ≤ 2 * S by
           dsimp only [S]; linarith [norm_sub_le state.M (state.mu g)]) hρ).trans_eq (by ring)
-      have hsm2 : ‖(η g)⁻¹ • state.M_tilde g‖ ≤ |(η g)⁻¹| * S := by
+      have hsm2 : ‖(η g)⁻¹ • state.MTilde g‖ ≤ |(η g)⁻¹| * S := by
         rw [norm_smul, Real.norm_eq_abs]; exact mul_le_mul_of_nonneg_left hMt_le (abs_nonneg _)
-      have hin : ‖-gM + ρ • (state.M - state.mu g) + (η g)⁻¹ • state.M_tilde g‖ ≤
+      have hin : ‖-gM + ρ • (state.M - state.mu g) + (η g)⁻¹ • state.MTilde g‖ ≤
           M_env + (Cφ + |γ| * Cφ ^ 2 + |γ| * Cφ + 2 * ρ) * S + |(η g)⁻¹| * S := by
-        linarith [norm_add_le (-gM + ρ • (state.M - state.mu g)) ((η g)⁻¹ • state.M_tilde g),
+        linarith [norm_add_le (-gM + ρ • (state.M - state.mu g)) ((η g)⁻¹ • state.MTilde g),
           norm_add_le (-gM) (ρ • (state.M - state.mu g)), norm_neg gM]
-      have hupd : ‖dpClientUpdateM e κ γ ρ (η g) (samples g) state.M (state.M_tilde g)
-          (state.lam_tilde g) (state.mu g) (state.tau g)‖ ≤ B_c + K_c * S := by
+      have hupd : ‖dpClientUpdateM e κ γ ρ (η g) (samples g) state.M (state.MTilde g)
+          (state.lamTilde g) (state.mu g) (state.tau g)‖ ≤ B_c + K_c * S := by
         rw [dpClientUpdateM_def, norm_smul, Real.norm_eq_abs, abs_inv]; dsimp only [gM] at hin
         have hm1 : M_env * M_env ≤ B_c := mul_le_mul_of_nonneg_left (by linarith [abs_nonneg κ]) hM0
         have hkM_le : Cφ + |γ| * Cφ ^ 2 + |γ| * Cφ + 2 * ρ ≤
@@ -434,19 +433,19 @@ private lemma exists_step_envelope_consts (e : E ≃ₗ[ℝ] (Fin P → ℝ))
           mul_le_mul_of_nonneg_right hc1 hM0, mul_le_mul_of_nonneg_right hc2 hS0,
           mul_le_mul_of_nonneg_right hc1
             (show 0 ≤ (Cφ + |γ| * Cφ ^ 2 + |γ| * Cφ + 2 * ρ) * S by positivity)]
-      have htri : ‖next.M_tilde g‖ ≤ ‖dpClientUpdateM e κ γ ρ (η g) (samples g) state.M
-          (state.M_tilde g) (state.lam_tilde g) (state.mu g) (state.tau g)‖ + ‖ξ g‖ :=
+      have htri : ‖next.MTilde g‖ ≤ ‖dpClientUpdateM e κ γ ρ (η g) (samples g) state.M
+          (state.MTilde g) (state.lamTilde g) (state.mu g) (state.tau g)‖ + ‖ξ g‖ :=
         dpFedDROStep_M_tilde e r κ γ ρ η ν α N samples state ξ ζ g ▸ norm_add_le _ _
       dsimp only [U]; linarith [abs_nonneg (ζ g)]
-    · have h1 : |(N g : ℝ)⁻¹ * ∑ n : Fin (N g), subgradRobustLossLam e κ (state.M_tilde g)
-          (samples g n).1 (samples g n).2 (state.lam_tilde g)| ≤ |κ| := by
+    · have h1 : |(N g : ℝ)⁻¹ * ∑ n : Fin (N g), subgradRobustLossLam e κ (state.MTilde g)
+          (samples g n).1 (samples g n).2 (state.lamTilde g)| ≤ |κ| := by
         rw [abs_mul, abs_of_nonneg (inv_nonneg.mpr (Nat.cast_nonneg _))]
-        have hsum : |∑ n : Fin (N g), subgradRobustLossLam e κ (state.M_tilde g)
-            (samples g n).1 (samples g n).2 (state.lam_tilde g)| ≤ (N g : ℝ) * |κ| :=
+        have hsum : |∑ n : Fin (N g), subgradRobustLossLam e κ (state.MTilde g)
+            (samples g n).1 (samples g n).2 (state.lamTilde g)| ≤ (N g : ℝ) * |κ| :=
           (Finset.abs_sum_le_sum_abs _ _).trans ((Finset.sum_le_sum (g := fun _ ↦ |κ|) fun n _ ↦ by
-            have hdefL : subgradRobustLossLam e κ (state.M_tilde g) (samples g n).1
-                (samples g n).2 (state.lam_tilde g) = if oneHotLabel (robustLossActivePair e κ
-                  (state.M_tilde g) (samples g n).1 (samples g n).2 (state.lam_tilde g)).1 =
+            have hdefL : subgradRobustLossLam e κ (state.MTilde g) (samples g n).1
+                (samples g n).2 (state.lamTilde g) = if oneHotLabel (robustLossActivePair e κ
+                  (state.MTilde g) (samples g n).1 (samples g n).2 (state.lamTilde g)).1 =
                   (samples g n).2 then 0 else -κ := rfl
             rw [hdefL]; split_ifs
             · exact abs_zero.trans_le (abs_nonneg κ)
@@ -455,23 +454,23 @@ private lemma exists_step_envelope_consts (e : E ≃ₗ[ℝ] (Fin P → ℝ))
         by_cases hN : N g = 0
         · simp [hN]
         · rw [← mul_assoc, inv_mul_cancel₀ (Nat.cast_ne_zero.mpr hN), one_mul]
-      let glam := subgradNonsmoothLam e κ γ (samples g) (state.tau g) (state.M_tilde g)
-        (state.lam_tilde g)
+      let glam := subgradNonsmoothLam e κ γ (samples g) (state.tau g) (state.MTilde g)
+        (state.lamTilde g)
       have hglam_le : |r g + glam| ≤ M_env + |κ| + (1 + |γ| * Cφ + |γ|) * S := by
         have hdefNL : glam = (N g : ℝ)⁻¹ * (∑ n : Fin (N g), subgradRobustLossLam e κ
-            (state.M_tilde g) (samples g n).1 (samples g n).2 (state.lam_tilde g)) +
-            subgradBertsekasLam e γ (state.tau g) (state.M_tilde g) (state.lam_tilde g) := rfl
+            (state.MTilde g) (samples g n).1 (samples g n).2 (state.lamTilde g)) +
+            subgradBertsekasLam e γ (state.tau g) (state.MTilde g) (state.lamTilde g) := rfl
         rw [hdefNL]; dsimp only [Cφ, S] at hbertL ⊢
         linarith [abs_add_le (r g) ((N g : ℝ)⁻¹ * (∑ n : Fin (N g), subgradRobustLossLam e κ
-            (state.M_tilde g) (samples g n).1 (samples g n).2 (state.lam_tilde g)) +
-            subgradBertsekasLam e γ (state.tau g) (state.M_tilde g) (state.lam_tilde g)),
+            (state.MTilde g) (samples g n).1 (samples g n).2 (state.lamTilde g)) +
+            subgradBertsekasLam e γ (state.tau g) (state.MTilde g) (state.lamTilde g)),
           abs_add_le ((N g : ℝ)⁻¹ * ∑ n : Fin (N g), subgradRobustLossLam e κ
-            (state.M_tilde g) (samples g n).1 (samples g n).2 (state.lam_tilde g))
-            (subgradBertsekasLam e γ (state.tau g) (state.M_tilde g) (state.lam_tilde g))]
-      have hupd : |dpClientUpdateLam e (r g) κ γ (ν g) (samples g) (state.M_tilde g)
-          (state.lam_tilde g) (state.tau g)| ≤ B_c + K_c * S := by
+            (state.MTilde g) (samples g n).1 (samples g n).2 (state.lamTilde g))
+            (subgradBertsekasLam e γ (state.tau g) (state.MTilde g) (state.lamTilde g))]
+      have hupd : |dpClientUpdateLam e (r g) κ γ (ν g) (samples g) (state.MTilde g)
+          (state.lamTilde g) (state.tau g)| ≤ B_c + K_c * S := by
         rw [dpClientUpdateLam_def]
-        have hsub := abs_sub (state.lam_tilde g) (ν g * (r g + glam))
+        have hsub := abs_sub (state.lamTilde g) (ν g * (r g + glam))
         rw [abs_mul, abs_of_nonneg (hν g).1] at hsub; dsimp only [glam] at hsub hglam_le
         have hm1 : M_env * (M_env + |κ|) ≤ B_c := mul_le_mul_of_nonneg_left (by linarith) hM0
         have hkL_le : 1 + |γ| * Cφ + |γ| ≤
@@ -482,14 +481,14 @@ private lemma exists_step_envelope_consts (e : E ≃ₗ[ℝ] (Fin P → ℝ))
             (by dsimp only [K_c]; linarith [mul_le_mul_of_nonneg_left hkL_le hM0]) hS0
         linarith [mul_le_mul_of_nonneg_right hν_M
             (abs_nonneg (r g + subgradNonsmoothLam e κ γ (samples g) (state.tau g)
-              (state.M_tilde g) (state.lam_tilde g))),
+              (state.MTilde g) (state.lamTilde g))),
           mul_le_mul_of_nonneg_left hglam_le hM0]
-      have htri : |next.lam_tilde g| ≤ |dpClientUpdateLam e (r g) κ γ (ν g) (samples g)
-          (state.M_tilde g) (state.lam_tilde g) (state.tau g)| + |ζ g| :=
+      have htri : |next.lamTilde g| ≤ |dpClientUpdateLam e (r g) κ γ (ν g) (samples g)
+          (state.MTilde g) (state.lamTilde g) (state.tau g)| + |ζ g| :=
         dpFedDROStep_lam_tilde e r κ γ ρ η ν α N samples state ξ ζ g ▸ abs_add_le _ _
       dsimp only [U]; linarith [norm_nonneg (ξ g)]
   have hM_next : ‖next.M‖ ≤ M_env * (Sum_U + S) := by
-    rw [show next.M = ∑ g : Fin G, α g • (next.M_tilde g + state.mu g) from
+    rw [show next.M = ∑ g : Fin G, α g • (next.MTilde g + state.mu g) from
       dpFedDROStep_M e r κ γ ρ η ν α N samples state ξ ζ]
     refine ((norm_sum_le _ _).trans ((Finset.sum_le_sum fun g _ ↦ ?_).trans_eq
       (Finset.sum_mul _ _ _).symm)).trans (mul_le_mul_of_nonneg_right hWα
@@ -499,28 +498,28 @@ private lemma exists_step_envelope_consts (e : E ≃ₗ[ℝ] (Fin P → ℝ))
       ((hU g).1.trans (Finset.single_le_sum (fun g' _ ↦ hU0 g') (Finset.mem_univ g)))
       (state_components_le_stateNormSum state g).2.2.2.1)) (abs_nonneg _)
   have hclients : ∑ g : Fin G,
-      (‖next.M_tilde g‖ + |next.lam_tilde g| + ‖next.mu g‖ + |next.tau g|) ≤
+      (‖next.MTilde g‖ + |next.lamTilde g| + ‖next.mu g‖ + |next.tau g|) ≤
       (3 + |γ| * Cφ + |γ|) * Sum_U + 2 * (G : ℝ) * S + (G : ℝ) * ‖next.M‖ := by
-    calc ∑ g : Fin G, (‖next.M_tilde g‖ + |next.lam_tilde g| + ‖next.mu g‖ + |next.tau g|)
+    calc ∑ g : Fin G, (‖next.MTilde g‖ + |next.lamTilde g| + ‖next.mu g‖ + |next.tau g|)
         ≤ ∑ g : Fin G, ((3 + |γ| * Cφ + |γ|) * U g + 2 * S + ‖next.M‖) :=
           Finset.sum_le_sum fun g _ ↦ by
             obtain ⟨hUg1, hUg2⟩ := hU g
             have hmu : ‖next.mu g‖ ≤ S + U g + ‖next.M‖ := by
-              rw [show next.mu g = state.mu g + next.M_tilde g - next.M from
+              rw [show next.mu g = state.mu g + next.MTilde g - next.M from
                 dpFedDROStep_mu e r κ γ ρ η ν α N samples state ξ ζ g]
-              linarith [norm_sub_le (state.mu g + next.M_tilde g) next.M,
-                norm_add_le (state.mu g) (next.M_tilde g),
+              linarith [norm_sub_le (state.mu g + next.MTilde g) next.M,
+                norm_add_le (state.mu g) (next.MTilde g),
                 (state_components_le_stateNormSum state g).2.2.2.1]
             have htau : |next.tau g| ≤ S + (|γ| * Cφ + |γ|) * U g := by
               rw [show next.tau g = max 0 (state.tau g + γ *
-                  (dualNormPenalty e (next.M_tilde g) - next.lam_tilde g)) from
+                  (dualNormPenalty e (next.MTilde g) - next.lamTilde g)) from
                 dpFedDROStep_tau e r κ γ ρ η ν α N samples state ξ ζ g,
                 abs_of_nonneg (le_max_left _ _)]
               have hm := mul_le_mul_of_nonneg_left
                 (add_le_add (mul_le_mul_of_nonneg_left hUg1 hCφ) hUg2) (abs_nonneg γ)
               have htau_le := (state_components_le_stateNormSum state g).2.2.2.2
               dsimp only [Cφ] at hm ⊢
-              linarith [max_penalty_arg_le e γ (state.tau g) (next.M_tilde g) (next.lam_tilde g)]
+              linarith [max_penalty_arg_le e γ (state.tau g) (next.MTilde g) (next.lamTilde g)]
             linarith
       _ = (3 + |γ| * Cφ + |γ|) * Sum_U + 2 * (G : ℝ) * S + (G : ℝ) * ‖next.M‖ := by
           simp only [Finset.sum_add_distrib, ← Finset.mul_sum, Finset.sum_const, Finset.card_univ,
@@ -545,7 +544,7 @@ private lemma memLp_two_stateNormSum_trace (e : E ≃ₗ[ℝ] (Fin P → ℝ))
   have hM_norm : MemLp (fun ω ↦ ‖(st ω).M‖) 2 P_tr := by
     simpa only [(matrixFrobeniusEquiv K P).symm.norm_map] using hm_M.norm
   refine hM_norm.add (memLp_finset_sum_two Finset.univ fun g _ ↦ ?_)
-  have hMt : MemLp (fun ω ↦ ‖(st ω).M_tilde g‖) 2 P_tr := by
+  have hMt : MemLp (fun ω ↦ ‖(st ω).MTilde g‖) 2 P_tr := by
     simpa only [(matrixFrobeniusEquiv K P).symm.norm_map] using (hm_g g).1.norm
   have hmu : MemLp (fun ω ↦ ‖(st ω).mu g‖) 2 P_tr := by
     simpa only [(matrixFrobeniusEquiv K P).symm.norm_map] using (hm_g g).2.2.1.norm
@@ -571,17 +570,17 @@ theorem exists_uniform_L2_subgradBertsekas_trace (e : E ≃ₗ[ℝ] (Fin P → �
           ∫ ω : ConvergenceTraceSpace G K P T,
               ‖subgradBertsekasM e γ
                 ((dpFedDROTrace e r κ γ ρ η ν α N samples (traceXi ω) (traceZeta ω) t.1).tau g)
-                ((dpFedDROTrace e r κ γ ρ η ν α N samples (traceXi ω) (traceZeta ω) t.1).M_tilde g)
+                ((dpFedDROTrace e r κ γ ρ η ν α N samples (traceXi ω) (traceZeta ω) t.1).MTilde g)
                 ((dpFedDROTrace e r κ γ ρ η ν α N samples
-                  (traceXi ω) (traceZeta ω) t.1).lam_tilde g)‖ ^ 2
+                  (traceXi ω) (traceZeta ω) t.1).lamTilde g)‖ ^ 2
               ∂(traceMeasure G K P T σ_M σ_lam) ≤
             2 * C_unif ^ 2 ∧
           ∫ ω : ConvergenceTraceSpace G K P T,
               |subgradBertsekasLam e γ
                 ((dpFedDROTrace e r κ γ ρ η ν α N samples (traceXi ω) (traceZeta ω) t.1).tau g)
-                ((dpFedDROTrace e r κ γ ρ η ν α N samples (traceXi ω) (traceZeta ω) t.1).M_tilde g)
+                ((dpFedDROTrace e r κ γ ρ η ν α N samples (traceXi ω) (traceZeta ω) t.1).MTilde g)
                 ((dpFedDROTrace e r κ γ ρ η ν α N samples
-                  (traceXi ω) (traceZeta ω) t.1).lam_tilde g)| ^ 2
+                  (traceXi ω) (traceZeta ω) t.1).lamTilde g)| ^ 2
               ∂(traceMeasure G K P T σ_M σ_lam) ≤
             V_unif ^ 2 := by
   obtain ⟨A_env, hA1, B_env, hB0, K_noise, hK0, hstep_env⟩ :=
@@ -646,9 +645,9 @@ theorem exists_uniform_L2_subgradBertsekas_trace (e : E ≃ₗ[ℝ] (Fin P → �
   obtain ⟨hmem_subM, hmem_subLam⟩ := memLp_two_subgradBertsekas_trace e r κ γ ρ η ν α N samples
     (fun g' ↦ (hσM g').1) hσlam.1 t.1 t.isLt.le g
   let bM := fun ω : ConvergenceTraceSpace G K P T ↦
-    subgradBertsekasM e γ ((st t.1 ω).tau g) ((st t.1 ω).M_tilde g) ((st t.1 ω).lam_tilde g)
+    subgradBertsekasM e γ ((st t.1 ω).tau g) ((st t.1 ω).MTilde g) ((st t.1 ω).lamTilde g)
   let bL := fun ω : ConvergenceTraceSpace G K P T ↦
-    subgradBertsekasLam e γ ((st t.1 ω).tau g) ((st t.1 ω).M_tilde g) ((st t.1 ω).lam_tilde g)
+    subgradBertsekasLam e γ ((st t.1 ω).tau g) ((st t.1 ω).MTilde g) ((st t.1 ω).lamTilde g)
   have hint_subM : Integrable (fun ω ↦ ‖bM ω‖ ^ 2) P_tr := by
     simpa only [(matrixFrobeniusEquiv K P).symm.norm_map] using hmem_subM.norm.integrable_sq
   have hint_subLam : Integrable (fun ω ↦ |bL ω| ^ 2) P_tr := by
@@ -692,17 +691,17 @@ theorem exists_uniform_pointwise_subgradBertsekas_rademacher (e : E ≃ₗ[ℝ] 
             ((dpFedDROTrace e r κ γ ρ η ν α N samples
               (rademacherXi σ_M ω) (rademacherZeta σ_lam ω) t.1).tau g)
             ((dpFedDROTrace e r κ γ ρ η ν α N samples
-              (rademacherXi σ_M ω) (rademacherZeta σ_lam ω) t.1).M_tilde g)
+              (rademacherXi σ_M ω) (rademacherZeta σ_lam ω) t.1).MTilde g)
             ((dpFedDROTrace e r κ γ ρ η ν α N samples
-              (rademacherXi σ_M ω) (rademacherZeta σ_lam ω) t.1).lam_tilde g)‖ ≤
+              (rademacherXi σ_M ω) (rademacherZeta σ_lam ω) t.1).lamTilde g)‖ ≤
             Real.sqrt 2 * C_rad ∧
           |subgradBertsekasLam e γ
             ((dpFedDROTrace e r κ γ ρ η ν α N samples
               (rademacherXi σ_M ω) (rademacherZeta σ_lam ω) t.1).tau g)
             ((dpFedDROTrace e r κ γ ρ η ν α N samples
-              (rademacherXi σ_M ω) (rademacherZeta σ_lam ω) t.1).M_tilde g)
+              (rademacherXi σ_M ω) (rademacherZeta σ_lam ω) t.1).MTilde g)
             ((dpFedDROTrace e r κ γ ρ η ν α N samples
-              (rademacherXi σ_M ω) (rademacherZeta σ_lam ω) t.1).lam_tilde g)| ≤
+              (rademacherXi σ_M ω) (rademacherZeta σ_lam ω) t.1).lamTilde g)| ≤
             V_rad := by
   obtain ⟨A_env, hA1, B_env, hB0, K_noise, hK0, hstep_env⟩ :=
     exists_step_envelope_consts e r κ γ hρ α N samples η_max ν_max

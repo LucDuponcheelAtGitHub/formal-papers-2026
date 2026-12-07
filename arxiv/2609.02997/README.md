@@ -1,5 +1,7 @@
 # Finite-Index Extensions of Essentially Free Countable Borel Equivalence Relations (`arXiv:2609.02997v2`)
 
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Formalization in Lean 4 (`v4.36.0`, `module` system) of Jason Zesheng Chen, *"Finite-index extensions of essentially free countable Borel equivalence relations"* (`arXiv:2609.02997v2`, September 2026; updated November 2026; source: `v0.2_finite_index_essential_freeness.tex`).
 
 ## Source & Attribution

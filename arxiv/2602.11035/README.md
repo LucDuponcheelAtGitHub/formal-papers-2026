@@ -1,5 +1,7 @@
 # Towards Term-based Verification of Diagrammatic Equivalence (`arXiv:2602.11035`)
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 This directory contains a complete Lean 4 formalization of *Towards Term-based Verification of Diagrammatic Equivalence* by Julie Cailler, Noé Delorme, Simon Perdrix, and Sophie Tourret (`arXiv:2602.11035v1`). Every compiled definition, lemma, proposition, theorem, and example in the source paper is proved unconditionally under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`), with two minor source typographical repairs and one formalization clarification documented in [Formalization Notes](#formalization-notes) alongside compiling counterexamples and repaired definitions.
 
 ## Source & Attribution

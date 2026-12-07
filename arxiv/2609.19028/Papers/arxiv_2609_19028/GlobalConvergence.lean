@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Ilya Archakov, Peter Reinhard Hansen, "Fast
    inversion of the generalized Fisher transformation of correlation matrices", arXiv:2609.19028
-   (v1), https://arxiv.org/abs/2609.19028v1. Original paper copyright (c) 2026 the author(s),
+   (v2), https://arxiv.org/abs/2609.19028v2. Original paper copyright (c) 2026 the author(s),
    licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without
    warranties (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications:
    mathematical statements and proofs translated and formalized in Lean 4; no endorsement by the
@@ -12,10 +12,11 @@ module
 
 public import Papers.arxiv_2609_19028.Defs
 public import Papers.arxiv_2609_19028.Variational
-public import Papers.arxiv_2609_19028.SpectralBounds
-public import Papers.arxiv_2609_19028.AlgorithmProperties
-public import Papers.arxiv_2609_19028.QuadratureAndVariants
+public import Papers.arxiv_2609_19028.TangentPredictor
 
+import Papers.arxiv_2609_19028.SpectralBounds
+import Papers.arxiv_2609_19028.AlgorithmProperties
+import Papers.arxiv_2609_19028.QuadratureAndVariants
 import PaperLib.Analysis.Matrix.Loewner.Basic
 import Mathlib.Analysis.CStarAlgebra.Matrix
 import Mathlib.Analysis.Complex.ExponentialBounds
@@ -42,8 +43,10 @@ identity, and non-descent example from Sections 4, 5, 6, and S5 of the source pa
 3. **Tangent predictor equation and error bound**: differentiating
    $\mathrm{diag}(e^{A[x^{\ast}(z); z]}) = \mathbf{1}$ yields
    $H^{\ast} \, \mathrm{D}x^{\ast}(z)(\Delta z) = -B(z) \, \Delta z$, and the one-step tangent
-   predictor $\hat{x}_t = x_{t-1} + p$ satisfies the first-order error bound
-   $\|\hat{x}_t - x^{\ast}(z_t)\| = O(\|\Delta z_t\|^2 + \tau + \eta_p \|\Delta z_t\|)$.
+   predictor $\hat{x}_t = x_{t-1} + p$ solving
+   $H(x_{t-1}) p = -(B(z_0, x_{t-1}) \Delta z + D(x_{t-1})\ell(x_{t-1})) + r$ satisfies
+   $\|\hat{x}_t - x^{\ast}(z_t)\| = O(\|\Delta z_t\|^2 + \tau + \eta_p \|\Delta z_t\|)$
+   along with the $O(\|\Delta z\|^2)$ Taylor remainder for $x^{\ast}$.
 4. **Log-determinant identity**:
    $\log \det \gamma^{-1}(z) = \mathrm{tr}(A[x^{\ast}(z); z]) = \mathbf{1}' x^{\ast}(z)$.
 5. **Non-descent witness for $H \delta = -D \ell$**: explicit $3 \times 3$ symmetric matrix where
@@ -57,22 +60,27 @@ identity, and non-descent example from Sections 4, 5, 6, and S5 of the source pa
   global convergence of $\theta$-safeguarded acceleration.
 - `newton_quad_decrease_ge_of_le_one`, `newton_model_decrease_ge_half_normSq`,
   `abs_exp_sub_one_sub_self_sub_half_sq_le`: quadratic Newton decrease and Taylor expansion of $V$.
-- `offDiagExpDeriv`, `fderiv_uniqueMinimizer_equation`, `tangentPredictor`,
-  `tangentPredictor_firstOrder_error`, `log_det_gftInv`: implicit differentiation of
-  $x^{\ast}(z)$, tangent predictor error decomposition, and log-determinant identity.
+- `offDiagExpDeriv`, `offDiagExpDeriv_eq_daleckiiKrein`, `fderiv_uniqueMinimizer_equation`,
+  `uniqueMinimizer_taylor_isBigO`, `uniqueMinimizer_taylor_isLittleO`, `tangentPredictor`,
+  `tangentPredictor_firstOrder_decomp`, `tangentPredictor_firstOrder_error`,
+  `tangentPredictor_firstOrder_error_precond`, `log_det_gftInv`: implicit differentiation of
+  $x^{\ast}(z)$, $O(\|\Delta z\|^2)$ Taylor remainder, $O(h^2 + \tau + \eta_p h)$ tangent
+  predictor error bound, and log-determinant identity.
 - `exists_hessian_logResidual_nonDescent_fin3`: $3 \times 3$ non-descent witness for
   $H(x) \delta = -D(x) \ell(x)$.
 
 ## Source correspondence
 
-- `arXiv:2609.19028v1`, Section 4 (`\label{sec:algorithm}`, lines 331–333 & 388–411):
+- `arXiv:2609.19028v2`, Section 4 (lines 331–333 & 388–411):
   `gftFixedPointSeq_tendsto`, `safeguardedSeq_tendsto`, `newton_model_decrease_ge_half_normSq`,
   `exists_hessian_logResidual_nonDescent_fin3`.
-- `arXiv:2609.19028v1`, Section 5 (`\label{sec:numerics}`, lines 599–615):
-  `tangentPredictor`, `tangentPredictor_firstOrder_error`.
-- `arXiv:2609.19028v1`, Section 6 (`\label{sec:discussion}`, lines 845–859):
+- `arXiv:2609.19028v2`, Section 5 (lines 599–615):
+  `offDiagExpDeriv_eq_daleckiiKrein`, `tangentPredictor`, `tangentPredictor_firstOrder_decomp`,
+  `tangentPredictor_firstOrder_error`, `tangentPredictor_firstOrder_error_precond`,
+  `uniqueMinimizer_taylor_isBigO`.
+- `arXiv:2609.19028v2`, Section 6 (lines 845–859):
   `offDiagExpDeriv`, `fderiv_uniqueMinimizer_equation`, `log_det_gftInv`.
-- `arXiv:2609.19028v1`, Section S5 (`\label{sec:variants}`, lines 1207–1252):
+- `arXiv:2609.19028v2`, Section S5 (lines 1207–1252):
   `exists_hessian_logResidual_nonDescent_fin3`, `safeguardedSeq_tendsto`,
   `abs_exp_sub_one_sub_self_sub_half_sq_le`.
 
@@ -476,165 +484,19 @@ end NewtonDecreaseRatio
 
 section TangentAndLogDet
 
-/-- Off-diagonal directional derivative map
-$B(z, x)(\Delta z) = \mathrm{D}_z \mathrm{diag}(e^{A[x; z]})(\Delta z)$, representing the
-action $B \Delta z$ in the tangent predictor equation. -/
-@[expose] def offDiagExpDeriv {n : ℕ} (z : Fin (strictLowerDim n) → ℝ) (x : Fin n → ℝ) :
-    (Fin (strictLowerDim n) → ℝ) →L[ℝ] (Fin n → ℝ) :=
-  fderiv ℝ (fun z' i ↦ (matExp (symmWithDiag z' x)) i i) z
-
-/-- Implicit differentiation identity for the solution map $z \mapsto x^{\ast}(z)$:
-$H(x^{\ast}(z)) \circ \mathrm{D}x^{\ast}(z) = -B(z, x^{\ast}(z))$. -/
-theorem fderiv_uniqueMinimizer_equation {n : ℕ} (z : Fin (strictLowerDim n) → ℝ) :
-    (Matrix.toLin' (hessianMat z (uniqueMinimizer z))).toContinuousLinearMap ∘L
-        fderiv ℝ (uniqueMinimizer (n := n)) z =
-      -offDiagExpDeriv z (uniqueMinimizer z) := by
-  let xStar : Fin n → ℝ := uniqueMinimizer z
-  let F : (Fin (strictLowerDim n) → ℝ) × (Fin n → ℝ) → (Fin n → ℝ) :=
-    fun p i ↦ (matExp (symmWithDiag p.1 p.2)) i i - 1
-  have hF_cd : ContDiff ℝ ω F := by
-    rw [contDiff_pi]
-    intro i
-    have hsub :
-        (fun p : (Fin (strictLowerDim n) → ℝ) × (Fin n → ℝ) ↦ F p i) =
-          (fun p ↦ diagEntryCLM i (NormedSpace.exp (symmWithDiagPairCLM n p))) - fun _ ↦ 1 := by
-      ext p
-      change (matExp (symmWithDiag p.1 p.2)) i i - 1 = _
-      rw [matExp_def]
-      rfl
-    rw [hsub]
-    have h1 : ContDiff ℝ ω (fun p : (Fin (strictLowerDim n) → ℝ) × (Fin n → ℝ) ↦
-        NormedSpace.exp (symmWithDiagPairCLM n p)) :=
-      (NormedSpace.contDiff_exp (𝕂 := ℝ) (k := ω)).comp (symmWithDiagPairCLM n).contDiff
-    have hcomp :
-        ContDiff ℝ ω
-          (fun p : (Fin (strictLowerDim n) → ℝ) × (Fin n → ℝ) ↦
-            diagEntryCLM i (NormedSpace.exp (symmWithDiagPairCLM n p))) :=
-      (diagEntryCLM i).contDiff.comp h1
-    exact hcomp.sub contDiff_const
-  have hF_diff : HasFDerivAt F (fderiv ℝ F (z, xStar)) (z, xStar) :=
-    (hF_cd.differentiable (by simp)).differentiableAt.hasFDerivAt
-  have hx_diff : HasFDerivAt (uniqueMinimizer (n := n)) (fderiv ℝ (uniqueMinimizer (n := n)) z) z :=
-    (analyticOnNhd_uniqueMinimizer z (Set.mem_univ z)).differentiableAt.hasFDerivAt
-  have hcomp_zero : (fun z' ↦ F (z', uniqueMinimizer z')) = 0 := by
-    ext z' i
-    simp [F, uniqueMinimizer_spec z' i]
-  have hid : HasFDerivAt (fun z' ↦ z') (ContinuousLinearMap.id ℝ (Fin (strictLowerDim n) → ℝ)) z :=
-    hasFDerivAt_id z
-  have hcomp_diff : HasFDerivAt (F ∘ fun z' ↦ (z', uniqueMinimizer z'))
-      ((fderiv ℝ F (z, xStar)).comp
-        (ContinuousLinearMap.prod (ContinuousLinearMap.id ℝ _)
-          (fderiv ℝ (uniqueMinimizer (n := n)) z))) z :=
-    hF_diff.comp z (hid.prodMk hx_diff)
-  have hzero : (fderiv ℝ F (z, xStar)).comp
-      (ContinuousLinearMap.prod (ContinuousLinearMap.id ℝ _)
-        (fderiv ℝ (uniqueMinimizer (n := n)) z)) = 0 := by
-    change HasFDerivAt (fun z' ↦ F (z', uniqueMinimizer z')) _ z at hcomp_diff
-    rw [hcomp_zero] at hcomp_diff
-    exact (hasFDerivAt_const (0 : Fin n → ℝ) z).unique hcomp_diff |>.symm
-  have hF1 : HasFDerivAt (F ∘ fun z' ↦ (z', xStar)) (offDiagExpDeriv z xStar) z := by
-    have hdiff_z : DifferentiableAt ℝ (fun z' i ↦ (matExp (symmWithDiag z' xStar)) i i) z := by
-      have h := (hF_cd.differentiable (by simp)).differentiableAt.comp z
-        (differentiableAt_id.prodMk (differentiableAt_const xStar))
-      have heq : (fun z' i ↦ (matExp (symmWithDiag z' xStar)) i i) =
-          fun z' ↦ F (z', xStar) + fun _ ↦ 1 := by
-        ext z' i; simp [F]
-      rw [heq]
-      exact h.add (differentiableAt_const _)
-    have heq2 : (F ∘ fun z' ↦ (z', xStar)) =
-        fun z' ↦ (fun z'' i ↦ (matExp (symmWithDiag z'' xStar)) i i) z' - fun _ ↦ 1 := by
-      ext z' i; rfl
-    rw [heq2]
-    simpa [offDiagExpDeriv] using
-      hdiff_z.hasFDerivAt.sub (hasFDerivAt_const (fun _ : Fin n ↦ (1 : ℝ)) z)
-  have hF2 : HasFDerivAt (fun x' ↦ F (z, x'))
-      (Matrix.toLin' (hessianMat z xStar)).toContinuousLinearMap xStar :=
-    hasFDerivAt_gradVarObj z xStar
-  have hF1_eq : (fderiv ℝ F (z, xStar)) ∘L ContinuousLinearMap.inl ℝ _ _ =
-      offDiagExpDeriv z xStar :=
-    (hF_diff.comp z (hid.prodMk (hasFDerivAt_const xStar z))).unique hF1
-  have hF2_eq : (fderiv ℝ F (z, xStar)) ∘L ContinuousLinearMap.inr ℝ _ _ =
-      (Matrix.toLin' (hessianMat z xStar)).toContinuousLinearMap :=
-    (hF_diff.comp xStar ((hasFDerivAt_const z xStar).prodMk (hasFDerivAt_id xStar))).unique hF2
-  ext Δz i
-  have h0 := congrArg (fun L ↦ (L Δz) i) hzero
-  simp only [ContinuousLinearMap.comp_apply, ContinuousLinearMap.prod_apply,
-    ContinuousLinearMap.id_apply, zero_apply, Pi.zero_apply] at h0
-  have hsplit : (Δz, fderiv ℝ (uniqueMinimizer (n := n)) z Δz) =
-      ContinuousLinearMap.inl ℝ (Fin (strictLowerDim n) → ℝ) (Fin n → ℝ) Δz +
-        ContinuousLinearMap.inr ℝ (Fin (strictLowerDim n) → ℝ) (Fin n → ℝ)
-          (fderiv ℝ (uniqueMinimizer (n := n)) z Δz) := by
-    ext <;> simp
-  rw [hsplit, map_add, Pi.add_apply] at h0
-  have h1 : (fderiv ℝ F (z, xStar))
-      ((ContinuousLinearMap.inl ℝ (Fin (strictLowerDim n) → ℝ) (Fin n → ℝ)) Δz) i =
-      (offDiagExpDeriv z xStar) Δz i :=
-    congrFun (congrArg (fun L ↦ L Δz) hF1_eq) i
-  have h2 : (fderiv ℝ F (z, xStar))
-      ((ContinuousLinearMap.inr ℝ (Fin (strictLowerDim n) → ℝ) (Fin n → ℝ))
-        (fderiv ℝ (uniqueMinimizer (n := n)) z Δz)) i =
-      (Matrix.toLin' (hessianMat z xStar)).toContinuousLinearMap
-        (fderiv ℝ (uniqueMinimizer (n := n)) z Δz) i :=
-    congrFun (congrArg (fun L ↦ L (fderiv ℝ (uniqueMinimizer (n := n)) z Δz)) hF2_eq) i
-  rw [h1, h2] at h0
-  dsimp only [xStar] at h0
-  simp only [ContinuousLinearMap.comp_apply, neg_apply, Pi.neg_apply]
-  linarith
-
-/-- First-order tangent predictor step $\hat{x}_t = x_{t-1} + p$, where $p$ solves (possibly
-inexactly) $H(x_{t-1}) p = -(B \Delta z_t + D \ell(x_{t-1}))$. -/
-@[expose] def tangentPredictor {n : ℕ} (xPrev p : Fin n → ℝ) : Fin n → ℝ :=
-  xPrev + p
-
-theorem tangentPredictor_def {n : ℕ} (xPrev p : Fin n → ℝ) :
-    tangentPredictor xPrev p = xPrev + p :=
-  rfl
-
-/-- Exact-arithmetic prediction error decomposition for the tangent predictor:
-given previous iterate $x_{\mathrm{prev}}$ with error $\tau = \|x_{\mathrm{prev}} - x^{\ast}(z_0)\|$
-and step $p$ solving $H(x^{\ast}(z_0)) p = -B(z_0, x^{\ast}(z_0)) \Delta z + r$, the predicted
-point $\hat{x} = x_{\mathrm{prev}} + p$ differs from $x^{\ast}(z_0 + \Delta z)$ by at most the
-Taylor remainder of $x^{\ast}$ plus $\tau + \|H^{\ast-1} r\|$. -/
-theorem tangentPredictor_firstOrder_error {n : ℕ} (z₀ Δz : Fin (strictLowerDim n) → ℝ)
-    (xPrev p r : Fin n → ℝ)
-    (hp : hessianMat z₀ (uniqueMinimizer z₀) *ᵥ p =
-      -offDiagExpDeriv z₀ (uniqueMinimizer z₀) Δz + r) :
-    let xStar₀ := uniqueMinimizer z₀
-    let HInv := (hessianMat z₀ xStar₀)⁻¹
-    let dx := fderiv ℝ (uniqueMinimizer (n := n)) z₀ Δz
-    ‖tangentPredictor xPrev p - uniqueMinimizer (z₀ + Δz)‖ ≤
-      ‖uniqueMinimizer (z₀ + Δz) - (xStar₀ + dx)‖ +
-        ‖xPrev - xStar₀‖ + ‖HInv *ᵥ r‖ := by
-  intro xStar₀ HInv dx
-  have hH_det_unit : IsUnit (hessianMat z₀ xStar₀).det :=
-    isUnit_iff_ne_zero.mpr (posDef_hessianMat z₀ xStar₀).det_pos.ne'
-  have hH_mul : HInv * hessianMat z₀ xStar₀ = 1 := Matrix.nonsing_inv_mul _ hH_det_unit
-  have heq_dx : hessianMat z₀ xStar₀ *ᵥ dx = -offDiagExpDeriv z₀ xStar₀ Δz := by
-    have h := congrFun (congrArg (fun L ↦ L Δz) (fderiv_uniqueMinimizer_equation z₀))
-    simpa [xStar₀, dx] using funext h
-  have hp_sub : hessianMat z₀ xStar₀ *ᵥ (p - dx) = r := by
-    rw [Matrix.mulVec_sub, hp, heq_dx]
-    abel
-  have hp_eq : p - dx = HInv *ᵥ r := by
-    calc p - dx = (1 : Matrix (Fin n) (Fin n) ℝ) *ᵥ (p - dx) := by simp
-      _ = (HInv * hessianMat z₀ xStar₀) *ᵥ (p - dx) := by rw [hH_mul]
-      _ = HInv *ᵥ (hessianMat z₀ xStar₀ *ᵥ (p - dx)) := by rw [Matrix.mulVec_mulVec]
-      _ = HInv *ᵥ r := by rw [hp_sub]
-  have hsplit : tangentPredictor xPrev p - uniqueMinimizer (z₀ + Δz) =
-      -(uniqueMinimizer (z₀ + Δz) - (xStar₀ + dx)) + (xPrev - xStar₀) + (p - dx) := by
-    rw [tangentPredictor_def]
-    abel
-  calc
-    ‖tangentPredictor xPrev p - uniqueMinimizer (z₀ + Δz)‖
-        = ‖-(uniqueMinimizer (z₀ + Δz) - (xStar₀ + dx)) + (xPrev - xStar₀) + (p - dx)‖ := by
-          rw [hsplit]
-    _ ≤ ‖-(uniqueMinimizer (z₀ + Δz) - (xStar₀ + dx)) + (xPrev - xStar₀)‖ + ‖p - dx‖ :=
-        norm_add_le _ _
-    _ ≤ (‖-(uniqueMinimizer (z₀ + Δz) - (xStar₀ + dx))‖ + ‖xPrev - xStar₀‖) + ‖p - dx‖ := by
-        gcongr
-        exact norm_add_le _ _
-    _ = ‖uniqueMinimizer (z₀ + Δz) - (xStar₀ + dx)‖ + ‖xPrev - xStar₀‖ + ‖HInv *ᵥ r‖ := by
-        rw [norm_neg, hp_eq]
+/-- Big-$O$ differentiability remainder for the solution map $z \mapsto x^{\ast}(z)$:
+$x^{\ast}(z_0 + \Delta z) - x^{\ast}(z_0) - \mathrm{D}x^{\ast}(z_0)\Delta z = O(\|\Delta z\|^2)$
+as $\Delta z \to 0$. -/
+theorem uniqueMinimizer_taylor_isBigO {n : ℕ} (z₀ : Fin (strictLowerDim n) → ℝ) :
+    (fun Δz ↦ uniqueMinimizer (z₀ + Δz) - uniqueMinimizer z₀ -
+        fderiv ℝ (uniqueMinimizer (n := n)) z₀ Δz) =O[𝓝 0]
+      (fun Δz ↦ ‖Δz‖ ^ 2) := by
+  obtain ⟨C, _, hC⟩ := uniqueMinimizer_taylor_bound z₀ one_pos
+  rw [Asymptotics.isBigO_iff]
+  refine ⟨C, ?_⟩
+  filter_upwards [Metric.closedBall_mem_nhds (0 : Fin (strictLowerDim n) → ℝ) one_pos] with Δz hΔz
+  have hnorm : ‖Δz‖ ≤ 1 := by simpa [Metric.mem_closedBall, dist_zero_right] using hΔz
+  simpa [Real.norm_eq_abs, abs_of_nonneg (sq_nonneg ‖Δz‖)] using hC Δz hnorm
 
 /-- Little-$o$ differentiability remainder for the solution map $z \mapsto x^{\ast}(z)$:
 $x^{\ast}(z_0 + \Delta z) - x^{\ast}(z_0) - \mathrm{D}x^{\ast}(z_0)\Delta z = o(\|\Delta z\|)$
@@ -651,6 +513,82 @@ theorem uniqueMinimizer_taylor_isLittleO {n : ℕ} (z₀ : Fin (strictLowerDim n
     tendsto_const_nhds.add tendsto_id
   rw [add_zero] at hcomp
   simpa [Function.comp_def] using hlo.comp_tendsto hcomp
+
+/-- First-order prediction error bound for the tangent predictor Eq. (11):
+for any previous iterate $x_{\mathrm{prev}}$ and step $p$ solving
+$H(x_{\mathrm{prev}}) p = -(B(z_0, x_{\mathrm{prev}})\Delta z +
+D(x_{\mathrm{prev}})\ell(x_{\mathrm{prev}})) + r$
+with relative residual $\|r\| \le \eta_p \|B\Delta z + D\ell\|$, on any bounded neighborhood
+$\|x_{\mathrm{prev}} - x^{\ast}(z_0)\| \le R_x$ and $\|\Delta z\| \le R_z$ with
+$\eta_p \in [0, 1]$,
+$\|\hat{x} - x^{\ast}(z_0 + \Delta z)\| \le
+C (\|\Delta z\|^2 + \|x_{\mathrm{prev}} - x^{\ast}(z_0)\| + \eta_p \|\Delta z\|)$. -/
+theorem tangentPredictor_firstOrder_error {n : ℕ}
+    (z₀ : Fin (strictLowerDim n) → ℝ) {Rx Rz : ℝ} (hRx : 0 < Rx) (hRz : 0 < Rz) :
+    ∃ C : ℝ, 0 ≤ C ∧
+      ∀ (xPrev p r : Fin n → ℝ) (Δz : Fin (strictLowerDim n) → ℝ) (ηp : ℝ),
+        ‖xPrev - uniqueMinimizer z₀‖ ≤ Rx →
+        ‖Δz‖ ≤ Rz →
+        0 ≤ ηp → ηp ≤ 1 →
+        let D := Matrix.diagonal (fun i ↦ (matExp (symmWithDiag z₀ xPrev)) i i)
+        let rhs := -(offDiagExpDeriv z₀ xPrev Δz + D *ᵥ logDiagResidual z₀ xPrev)
+        hessianMat z₀ xPrev *ᵥ p = rhs + r →
+        ‖r‖ ≤ ηp * ‖rhs‖ →
+        ‖tangentPredictor xPrev p - uniqueMinimizer (z₀ + Δz)‖ ≤
+          C * (‖Δz‖ ^ 2 + ‖xPrev - uniqueMinimizer z₀‖ + ηp * ‖Δz‖) := by
+  obtain ⟨C, hC, h⟩ := tangentPredictor_error_of_res_mul z₀ hRx hRz zero_le_one
+  refine ⟨C, hC, ?_⟩
+  intro xPrev p r Δz ηp hxPrev hΔz hη0 hη1 D rhs hp hr
+  exact h xPrev p r Δz ηp hxPrev hΔz hη0 hη1 hp (by simpa only [one_mul] using hr)
+
+/-- Preconditioned first-order prediction error bound for the tangent predictor Eq. (11)
+with $D$-preconditioned relative residual $\|D^{-1} r\| \le \eta_p \|D^{-1}(B\Delta z + D\ell)\|$
+(the conjugate-gradient stopping test used in Section 5). -/
+theorem tangentPredictor_firstOrder_error_precond {n : ℕ}
+    (z₀ : Fin (strictLowerDim n) → ℝ) {Rx Rz : ℝ} (hRx : 0 < Rx) (hRz : 0 < Rz) :
+    ∃ C : ℝ, 0 ≤ C ∧
+      ∀ (xPrev p r : Fin n → ℝ) (Δz : Fin (strictLowerDim n) → ℝ) (ηp : ℝ),
+        ‖xPrev - uniqueMinimizer z₀‖ ≤ Rx →
+        ‖Δz‖ ≤ Rz →
+        0 ≤ ηp → ηp ≤ 1 →
+        let D := Matrix.diagonal (fun i ↦ (matExp (symmWithDiag z₀ xPrev)) i i)
+        let DInv := Matrix.diagonal (fun i ↦ ((matExp (symmWithDiag z₀ xPrev)) i i)⁻¹)
+        let rhs := -(offDiagExpDeriv z₀ xPrev Δz + D *ᵥ logDiagResidual z₀ xPrev)
+        hessianMat z₀ xPrev *ᵥ p = rhs + r →
+        ‖DInv *ᵥ r‖ ≤ ηp * ‖DInv *ᵥ rhs‖ →
+        ‖tangentPredictor xPrev p - uniqueMinimizer (z₀ + Δz)‖ ≤
+          C * (‖Δz‖ ^ 2 + ‖xPrev - uniqueMinimizer z₀‖ + ηp * ‖Δz‖) := by
+  obtain ⟨_, M_D, M_Dinv, _, _, _, _, _, hM_D_nn, hM_Dinv_nn, _, _, _, _, hlocal⟩ :=
+    tangentPredictor_local_bounds z₀ hRx
+  obtain ⟨C, hC, h⟩ :=
+    tangentPredictor_error_of_res_mul z₀ hRx hRz (mul_nonneg hM_D_nn hM_Dinv_nn)
+  refine ⟨C, hC, ?_⟩
+  intro xPrev p r Δz ηp hxPrev hΔz hη0 hη1 D DInv rhs hp hr_pre
+  have hx_mem : xPrev ∈ Metric.closedBall (uniqueMinimizer z₀) Rx := by
+    simpa [Metric.mem_closedBall, dist_eq_norm] using hxPrev
+  obtain ⟨_, hD, hDinv, _, _, _, _⟩ := hlocal xPrev hx_mem
+  have hDDinv : D * DInv = 1 := by
+    ext i j
+    by_cases hij : i = j
+    · subst hij
+      simp [D, DInv, mul_inv_cancel₀ (matExp_diag_pos (isSymm_symmWithDiag z₀ xPrev) i).ne']
+    · simp [D, DInv, hij]
+  have hr_eq : r = D *ᵥ (DInv *ᵥ r) := by
+    rw [Matrix.mulVec_mulVec, hDDinv, Matrix.one_mulVec]
+  have hr_le : ‖r‖ ≤ M_D * M_Dinv * ηp * ‖rhs‖ := by
+    have h1 : ‖r‖ ≤ M_D * ‖DInv *ᵥ r‖ := by
+      conv_lhs => rw [hr_eq]
+      exact ((Matrix.toLin' D).toContinuousLinearMap.le_opNorm _).trans
+        (mul_le_mul_of_nonneg_right hD (norm_nonneg _))
+    have h2 : ‖DInv *ᵥ rhs‖ ≤ M_Dinv * ‖rhs‖ :=
+      ((Matrix.toLin' DInv).toContinuousLinearMap.le_opNorm _).trans
+        (mul_le_mul_of_nonneg_right hDinv (norm_nonneg _))
+    calc
+      ‖r‖ ≤ M_D * ‖DInv *ᵥ r‖ := h1
+      _ ≤ M_D * (ηp * ‖DInv *ᵥ rhs‖) := mul_le_mul_of_nonneg_left hr_pre hM_D_nn
+      _ ≤ M_D * (ηp * (M_Dinv * ‖rhs‖)) := by gcongr
+      _ = M_D * M_Dinv * ηp * ‖rhs‖ := by ring
+  exact h xPrev p r Δz ηp hxPrev hΔz hη0 hη1 hp hr_le
 
 /-- Log-determinant identity for the inverse generalized Fisher transformation:
 $\log \det \gamma^{-1}(z) = \mathrm{tr}(A[x^{\ast}(z); z]) = \sum_{i=1}^n x^{\ast}(z)_i$. -/

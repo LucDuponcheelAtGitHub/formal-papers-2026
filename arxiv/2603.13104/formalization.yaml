@@ -24,6 +24,7 @@ sources:
     url: "https://arxiv.org/abs/2603.13104"
     source_category: "arxiv"
     arxiv: "2603.13104"
+    arxiv_version: "v1"
     submitted_date: "2026-07-01"
     doi: "10.1063/5.0333743"
     venue: "Journal of Mathematical Physics (Rank #112)"

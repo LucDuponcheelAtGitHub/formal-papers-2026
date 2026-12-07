@@ -1,5 +1,7 @@
 # Markov Chain Convergence in Kernel-Induced Geometry (`arXiv:2610.13916v1`)
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 ## Source & Attribution
 
 - **Title**: *Markov Chain Convergence in Kernel-Induced Geometry*

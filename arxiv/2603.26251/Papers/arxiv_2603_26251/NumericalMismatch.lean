@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Jiangdong Ai, Yizhe Ji, Xiaopan Lian, Kun
    Yang, "Effect of edge-stretching on Steklov eigenvalues and sharp Steklov eigenvalue bounds
-   on leaf--boundary trees", arXiv:2603.26251v2, https://arxiv.org/abs/2603.26251. Original paper
+   on leaf--boundary trees", arXiv:2603.26251v1, https://arxiv.org/abs/2603.26251. Original paper
    copyright (c) 2026 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -25,7 +25,7 @@ import Papers.arxiv_2603_26251.EdgeStretching
 
 This module formalizes the tree family `TS(ℓ, D)` of finite trees with `ℓ` leaves and maximum
 degree at most `D`, proves the exact Steklov eigenvalues underlying the mismatch observation in
-Section 3.2 (Observation 3.1, Figure 4) and Section 4 (Problem 4.1) of `arXiv:2603.26251v2`, and
+Section 3.2 (Observation 3.1, Figure 4) and Section 4 (Problem 4.1) of `arXiv:2603.26251v1`, and
 establishes the finite boundary-case counterexamples documented in `README.md#formalization-notes`.
 
 Specifically:

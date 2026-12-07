@@ -1,6 +1,8 @@
 # Iterative Methods for Computing the Moore--Penrose Inverse of Split-Quaternion Matrices (`arXiv:2607.29270`)
 
-Lean 4 (`v4.36.0`) formalization of Salman Ahmadi-Asl, Valentin Leplat, and Mohammad S. Alkousa, *Iterative Methods for Computing the Moore--Penrose Inverse of Split-Quaternion Matrices with Applications* (`arXiv:2607.29270`, `main_split_Q_for_proofreading.tex`), declared inside `namespace Papers.arxiv_2607_29270` on canonical `Mathlib`, `TauCeti`, and `PaperLib` carriers.
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
+Lean 4 (`v4.36.0`) formalization of Salman Ahmadi-Asl, Valentin Leplat, and Mohammad S. Alkousa, *Iterative Methods for Computing the Moore--Penrose Inverse of Split-Quaternion Matrices with Applications* (`arXiv:2607.29270v1`, `main_split_Q_for_proofreading.tex`), declared inside `namespace Papers.arxiv_2607_29270` on canonical `Mathlib`, `TauCeti`, and `PaperLib` carriers.
 
 ## Source & Attribution
 

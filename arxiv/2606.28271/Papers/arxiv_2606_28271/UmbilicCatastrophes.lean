@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Inês Aniceto, Job Feldbrugge, Christopher
    J. Howls, "Which Saddles Contribute? The South-East Rule for Multidimensional Integrals",
-   arXiv:2606.28271 (v1), https://arxiv.org/abs/2606.28271. Original paper copyright (c) 2026
+   arXiv:2606.28271 (v2), https://arxiv.org/abs/2606.28271. Original paper copyright (c) 2026
    the author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/),
    provided without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
    Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
@@ -32,7 +32,7 @@ import Mathlib.MeasureTheory.Measure.Haar.InnerProductSpace
 # Umbilic Catastrophes ($D_4^-$, $D_4^+$, $D_5$): Critical Geometry and Transseries
 
 This module formalizes the two-dimensional umbilic diffraction catastrophes of Appendix A.2 in
-`arXiv:2606.28271v1` under standard Lean axioms: elliptic umbilic ($D_4^-$), hyperbolic umbilic
+`arXiv:2606.28271v2` under standard Lean axioms: elliptic umbilic ($D_4^-$), hyperbolic umbilic
 ($D_4^+$), and parabolic umbilic ($D_5$) phase functions, holomorphic critical-point equations,
 complex Hessians and determinants, critical-point Taylor expansions, 2D complex Gaussian moment
 integrability, parity vanishing, and Wick recurrences, and general-$m$ integral representations
@@ -65,7 +65,7 @@ $T_{D_5, m}^{(j)}$.
 
 ## Source correspondence
 
-- `\label{ap:hyperbolic}`, `\label{eq:hyperbolic-potential}` (`main.tex` lines 1284--1291,
+- Appendix A.2 and Eq. (61) (`main.tex` lines 1284--1291,
   1701--1750): $D_4^-, D_4^+, D_5$ phases, Hessians, Taylor expansions, 2D Gaussian moments,
   transseries coefficients $T_{D_n, m}^{(j)}$, and odd-power vanishing.
 -/

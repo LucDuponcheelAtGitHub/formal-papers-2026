@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
 Adapted (AI-generated Lean 4 formalization) from: Zak Sattar, "Geometric desingularisation of
-the sharp-to-smooth travelling wave transition", arXiv:2608.23489 (v1),
+the sharp-to-smooth travelling wave transition", arXiv:2608.23489 (v2),
 https://arxiv.org/abs/2608.23489. Original paper copyright (c) 2026 Zak Sattar, licensed under
 CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
 Section 5 of https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -27,7 +27,7 @@ crossing of $w_2 = 0$ for trajectories entering below the separatrix, exit secti
 $\Sigma_1^{\rm out}$ and $\Sigma_2^{\rm out}$, and existence, uniqueness, and asymptotic
 expansion of the smaller exit root $u_2^{\rm out}(\delta)$ from Zak Sattar, *Geometric
 desingularisation of the sharp-to-smooth travelling wave transition*
-(`arXiv:2608.23489v1`, Sections 2.2–2.3).
+(`arXiv:2608.23489v2`, Sections 2.2–2.3).
 
 ## Main declarations
 

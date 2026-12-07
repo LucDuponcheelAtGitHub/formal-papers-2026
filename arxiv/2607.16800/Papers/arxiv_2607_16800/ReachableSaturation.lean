@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Athanasios Hadjidimoulas, Tirthak Patel,
    Anastasios Kyrillidis, "Identity-Paired Progressive Depth Training: When Trainability
-   Persists Beyond Expressibility", arXiv:2607.16800 (v1), https://arxiv.org/abs/2607.16800.
+   Persists Beyond Expressibility", arXiv:2607.16800 (v2), https://arxiv.org/abs/2607.16800.
    Original paper copyright (c) 2026 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -16,10 +16,10 @@ import Mathlib.Topology.Order.Compact
 
 /-! # Reachable State Saturation, Non-Normalizing Entanglers, and Continuation Monotonicity
 
-Sections 4.1–4.2 of `arXiv:2607.16800v1`: state factorization, depth-2 saturation, strict
+Sections 4.1–4.2 of `arXiv:2607.16800v2`: state factorization, depth-2 saturation, strict
 separation for non-normalizing entanglers and CNOT rings, and continuation energy monotonicity.
 
-## Source correspondence (`IP-PDT_new.tex`, `arXiv:2607.16800v1`)
+## Source correspondence (`IP-PDT_new.tex`, `arXiv:2607.16800v2`)
 * Lemma 4.1 (, –):
   `reachableSet`, `seLayerWire`, `postEntanglerWire`, `state_factorization`, `reachableSet_two_eq`.
 * Theorem 4.2 (, –):

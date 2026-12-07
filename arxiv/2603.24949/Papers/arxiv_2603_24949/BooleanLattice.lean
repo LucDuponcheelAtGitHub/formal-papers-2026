@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Thomas Sinclair, "An operator-theory
-   construction on geometric lattices", arXiv:2603.24949 (v1), https://arxiv.org/abs/2603.24949.
+   construction on geometric lattices", arXiv:2603.24949 (v2), https://arxiv.org/abs/2603.24949.
    Original paper copyright (c) 2026 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -22,7 +22,7 @@ import Mathlib.LinearAlgebra.Determinant
 # Boolean Lattices and the Krawtchouk Jacobi Matrix
 
 This module formalizes Section 5.2 ("Boolean lattices and the Krawtchouk Jacobi matrix") of
-Thomas Sinclair, "An operator-theory construction on geometric lattices" (`arXiv:2603.24949v1`)
+Thomas Sinclair, "An operator-theory construction on geometric lattices" (`arXiv:2603.24949v2`)
 under standard Lean axioms:
 
 1. **Boolean lattice combinatorics and Jacobi coefficients**: rank and atom-count identification

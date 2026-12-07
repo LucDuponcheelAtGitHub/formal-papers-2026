@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Chetan Singh, Harish Kumar, Deepak Bhoriya,
    Dinshaw S. Balsara, "Entropy stable numerical schemes for divergence diminishing Chew,
-   Goldberger & Low equations for plasma flows", arXiv:2602.20757 (v1),
+   Goldberger & Low equations for plasma flows", arXiv:2602.20757 (v2),
    https://arxiv.org/abs/2602.20757. Original paper copyright (c) 2026 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -29,7 +29,7 @@ import Mathlib.Tactic.Ring
 # Rusanov Entropy Diffusion and Sign-Preserving Reconstructions
 
 Formalization of Section 4.2 (`cas-sc-main.tex:666-694`) of Singh, Kumar, Bhoriya, and Balsara
-(`arXiv:2602.20757v1`) under standard Lean axioms:
+(`arXiv:2602.20757v2`) under standard Lean axioms:
 
 1. Arithmetic interface averages `avgState` and preservation of strict positivity
    `isPositiveState_avgState` via quadratic convexity of kinetic energy per unit density.
@@ -47,7 +47,7 @@ Formalization of Section 4.2 (`cas-sc-main.tex:666-694`) of Singh, Kumar, Bhoriy
 
 ## Source correspondence
 
-* `cas-sc-main.tex` (`arXiv:2602.20757v1`):
+* `cas-sc-main.tex` (`arXiv:2602.20757v2`):
   Section 4.2 (`cas-sc-main.tex:656-694`), Eqs. `\eqref{es_numflux}`, `\eqref{diffusiontype}`,
   `\eqref{eq:entropy_stable_flux_x}`, `\eqref{eq:entropy_stable_flux_y}`.
 -/

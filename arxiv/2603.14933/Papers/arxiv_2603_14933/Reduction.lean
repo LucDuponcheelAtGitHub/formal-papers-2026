@@ -127,7 +127,7 @@ private theorem stepLiteral_const_not {Γ : List Ty} (c : L.Constants) (t : Term
   | funcArg _ _ i _ => exact Fin.elim0 i
 
 /-- **Counterexample to the literal 5-rule statement of Proposition 2**
-(`\label{p:strong-normalization}`, `main.tex:450-478`): under the five rewrite rules listed in
+(`p:strong-normalization`, `main.tex:450-478`): under the five rewrite rules listed in
 with a constant `c` and a unary predicate `P` (the standing assumption of `main.tex:353`), the
 closed term `π₁([ (c, c) if P(c) else (c, c) ]) : ι` is a normal form that is neither a first-order
 `L`-term nor a case distinction. -/

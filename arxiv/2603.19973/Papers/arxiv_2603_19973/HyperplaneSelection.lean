@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Eugenio Clerico,
-   "Borel selection of dominating hyperplanes", arXiv:2603.19973 (v1),
+   "Borel selection of dominating hyperplanes", arXiv:2603.19973 (v2),
    https://arxiv.org/abs/2603.19973. Original paper copyright (c) 2026
    Eugenio Clerico, licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties
@@ -23,7 +23,7 @@ import Papers.arxiv_2603_19973.AnalyticSandwich
 # Borel Selection of Dominating Hyperplanes
 
 This module formalizes Section 1 and Section 4 of Eugenio Clerico, *Borel selection of dominating
-hyperplanes* (`arXiv:2603.19973v1`), under standard Lean axioms over
+hyperplanes* (`arXiv:2603.19973v2`), under standard Lean axioms over
 `PaperLib.MeasureTheory.Semianalytic` and
 `PaperLib.MeasureTheory.Constructions.MeasurableSelection`.
 
@@ -90,7 +90,7 @@ $Y = \mathbb{R}^n$.
 
 ## Source correspondence
 
-Source file: `papero.tex` (`arXiv:2603.19973v1`)
+Source file: `papero.tex` (`arXiv:2603.19973v2`)
 
 - Section 1 (`Introduction`, lines 55–68):
   - Dominating-hyperplane multifunction (`\label{eq:S(x)}`, line 56):

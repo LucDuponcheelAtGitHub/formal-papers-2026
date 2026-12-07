@@ -1,5 +1,7 @@
 # Fast TetraBFT: Optimizing Latency Where It Matters
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 (`v4.36.0`) formalization of *"Fast TetraBFT: Optimizing Latency Where It Matters"* by Antonio J. Fernández-Pinto, Manuel Bravo, Gregory Chockler, and Alexey Gotsman (`arXiv:2606.03754`).
 
 Every protocol definition, safety property, latency bound, equivalence theorem, and liveness theorem in the paper is proved unconditionally under standard Lean axioms, with zero `sorry`s, zero custom axioms, and concrete non-degenerate witnesses inhabiting all main hypotheses.

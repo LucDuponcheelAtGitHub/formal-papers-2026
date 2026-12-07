@@ -22,7 +22,7 @@ computation, origin depot waiting-clamp vs domain-restriction invariance, the ba
 route leaves, exact move ranking via `rankSplice`, and a stepwise rounding non-associativity witness
 for Florian Rascoussier, Romain Billot, Lina Fahed, and Christine Solnon, *KAYROS: An Anytime and
 Exact Solver for the Time-Dependent Vehicle Routing Problem with Time Windows - Extended Version*
-(`arXiv:2609.29597v2`).
+(`arXiv:2609.29597v3`).
 ## Main declarations
 - **BBT RTF computation**: `bbtLevelStep`, `bbtLevelWork`, `chainListBreakpoints`, `buildBBTLevels`,
   `bbtLevels`, `bbtRoot`, `bbtTotalWork`, `bbtTotalBreakpoints`, `TemporalLeafList`, `bbtRoot_spec`,
@@ -41,7 +41,7 @@ Exact Solver for the Time-Dependent Vehicle Routing Problem with Time Windows - 
   `RoutingInstance.rankSplice`, `RoutingInstance.rankSplice_eq_top_iff`,
   `RoutingInstance.rankSplice_eq_routeMinDuration`, `stepwise_rounding_nonassociativity_witness`.
 ## Source correspondence
-- `main.tex` (`arXiv:2609.29597v2`): `theorem:comp_of_rrtf`
+- `main.tex` (`arXiv:2609.29597v3`): `theorem:comp_of_rrtf`
   (`subsec:taxonomy`, `app:taxonomy`), `subsec:kayros-folding`, and `algo:splice`
   (`app:solver-splice`).
 ## Formalization Notes

@@ -19,7 +19,7 @@ import Mathlib.Analysis.Complex.ExponentialBounds
 /-!
 # Single-Row ($s_1 = 1$) Multiple-Testing Regimes and Vector-Case Reduction ($s_1 \asymp d_1$)
 
-Formalizes Section 4.3, Section 4.4, and Appendix D.2 of `arXiv:2605.09569v1` under standard
+Formalizes Section 4.3, Section 4.4, and Appendix D.2 of `arXiv:2605.09569v2` under standard
 Lean axioms.
 
 ## Main declarations

@@ -1,5 +1,7 @@
 # Reducing the Lipschitz Constant in Tseng Algorithm and the Convergence Analysis
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 - **Authors**: Ba Khiet Le, Minh Thuan Tran, Thi Thanh Tien Pham, and Kim Thuong Vo
 - **Source**: `arXiv:2609.29552v1` (`LTTT_2026.tex`)
 - **Umbrella module**: `Papers/arxiv_2609_29552.lean` (`Papers.arxiv_2609_29552`)

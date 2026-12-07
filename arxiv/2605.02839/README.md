@@ -1,5 +1,7 @@
 # Combinatorics of Hamiltonian Normal Forms (`arXiv:2605.02839v2`)
 
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of D. Treschev, *Combinatorics of Hamiltonian Normal Forms* (`arXiv:2605.02839v2`, compiled source `hamcomb05.tex`).
 
 All definitions, lemmas, propositions, corollaries, examples, and theorems from `hamcomb05.tex` — including the 1-DOF nonlinear invariant $S[H]$ and Lagrange–Bürmann inversion formulas (Theorems 1 and 4, Corollary 3.1, Lemma 2.1, Lemma 3.1), the direct-sum and infinite-horizon time-averaging theory (Proposition 2.1, Corollary 2.1, Lemma 2.2), the homogeneous polynomial structure of normal form coefficients (Theorem 2, Definition 2.1, Lemma 6.1), the marked full binary tree calculus $\mathcal{T}_s^\circ$ (Definition 2.2, Definition 7.1, Lemmas 7.1–7.3, Corollary 7.1), the Bernoulli weights $J_k$ and $L_k$ (Lemma 8.1, Propositions 8.1 and 8.2), the normalization recursion (Lemma 5.1), and the unconditional marked-tree expansion of the Birkhoff normal form (Theorem 3 and eq. (2.7)) — are formalized and proved under standard Lean axioms with zero `sorry`.

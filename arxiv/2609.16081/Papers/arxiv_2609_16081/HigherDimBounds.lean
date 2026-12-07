@@ -20,6 +20,7 @@ import Mathlib.Analysis.SpecialFunctions.Integrals.Basic
 import Mathlib.LinearAlgebra.Matrix.ToLinearEquiv
 import Mathlib.Topology.Algebra.Order.Floor
 import Mathlib.Topology.Algebra.Polynomial
+import TauCeti.NumberTheory.Transcendental.Lindemann.Corollaries
 
 /-!
 # Higher-Dimensional Volume-Radius Bounds and Irrationality of $\pi^2$
@@ -36,17 +37,16 @@ Interior Lattice Points. II"* (`arXiv:2609.16081v1`):
   inequality
   $$(n \Gamma(d/2 + 1))^{1/d} / \sqrt{\pi} < R_n^{(d)}
     < (n \Gamma(d/2 + 1))^{1/d} / \sqrt{\pi} + \sqrt{d}$$
-  holds for all $n \ge 0$ in dimensions $d = 2, 3$ under standard Lean axioms, and in every
-  dimension $d \ge 2$ assuming `Transcendental ℚ Real.pi`
-  (`lubor_dim_bounds_of_transcendental_pi`).
+  holds for every dimension $d \ge 2$ and every $n \ge 0$ under standard Lean axioms (discharging
+  the transcendence of $\pi$ via `TauCeti.transcendental_pi`).
 
 ## Source correspondence
 
 - `arxiv2.tex` (`arXiv:2609.16081v1`):
-  - Section 7, Conjecture `\label{conj:DecorStrong-d-MAC}`(a) and Theorem at lines 657–663.
+  - Section 7, Conjecture 25(a) and Theorem 26 (lines 657–663).
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2609_16081
 
@@ -717,98 +717,12 @@ private lemma rat_sq_of_vol_sphere_eq_lubor {d n : ℕ} (hd : 2 ≤ d)
 
 /-! ### 3. Higher-dimensional volume-radius bounds (`arxiv2.tex:657-663`) -/
 
-/-- Higher-dimensional volume-radius theorem (Section 7, line 657) in dimensions `d = 2, 3`:
-for `d = 2` or `d = 3` and every `n ≥ 0`, assuming `ExistsVolNEnclosingSphereConjecture d`,
-`(n Γ(d/2 + 1))^{1/d} / √π < R_n^{(d)} < (n Γ(d/2 + 1))^{1/d} / √π + √d`. -/
-theorem lubor_dim_bounds_of_conjecture {d n : ℕ} (hd : d = 2 ∨ d = 3)
-    (hconj : ExistsVolNEnclosingSphereConjecture d) :
-    ((n : ℝ) * Real.Gamma ((d : ℝ) / 2 + 1)) ^ ((1 : ℝ) / d) / √Real.pi < lubor d n ∧
-    lubor d n < ((n : ℝ) * Real.Gamma ((d : ℝ) / 2 + 1)) ^ ((1 : ℝ) / d) / √Real.pi + √(d : ℝ) := by
-  have hd2 : 2 ≤ d := by omega
-  refine ⟨?_, lubor_lt_vol_add_sqrt hd2⟩
-  by_cases hn0 : n = 0
-  · subst hn0
-    rw [Nat.cast_zero, zero_mul,
-      Real.zero_rpow (one_div_ne_zero (Nat.cast_ne_zero.mpr (by omega))), zero_div]
-    exact lubor_pos hd2
-  · have hn1 : 1 ≤ n := Nat.pos_of_ne_zero hn0
-    obtain ⟨c, r, hr_encl, hvol⟩ := hconj n hn1
-    have hgamma_pos : 0 < Real.Gamma ((d : ℝ) / 2 + 1) :=
-      Real.Gamma_pos_of_pos (by positivity)
-    have hpi_pos : 0 < √Real.pi := Real.sqrt_pos.mpr Real.pi_pos
-    rw [volume_ball_eq_ofReal hd2 c hr_encl.1.le] at hvol
-    have hpow : r ^ d = (n : ℝ) * Real.Gamma ((d : ℝ) / 2 + 1) / √Real.pi ^ d := by
-      have hne : √Real.pi ^ d / Real.Gamma ((d : ℝ) / 2 + 1) ≠ 0 := by positivity
-      calc r ^ d = (r ^ d * (√Real.pi ^ d / Real.Gamma ((d : ℝ) / 2 + 1))) /
-            (√Real.pi ^ d / Real.Gamma ((d : ℝ) / 2 + 1)) := (mul_div_cancel_right₀ _ hne).symm
-        _ = (n : ℝ) / (√Real.pi ^ d / Real.Gamma ((d : ℝ) / 2 + 1)) := by rw [hvol]
-        _ = (n : ℝ) * Real.Gamma ((d : ℝ) / 2 + 1) / √Real.pi ^ d := by field_simp
-    have hr_eq : r = ((n : ℝ) * Real.Gamma ((d : ℝ) / 2 + 1)) ^ ((1 : ℝ) / d) / √Real.pi := by
-      have h1 : (r ^ d) ^ ((1 : ℝ) / d) =
-          ((n : ℝ) * Real.Gamma ((d : ℝ) / 2 + 1) / √Real.pi ^ d) ^ ((1 : ℝ) / d) :=
-        congr_arg (· ^ ((1 : ℝ) / d)) hpow
-      rw [← Real.rpow_natCast r d, ← Real.rpow_mul hr_encl.1.le,
-        mul_one_div_cancel (Nat.cast_ne_zero.mpr (by omega)), Real.rpow_one,
-        Real.div_rpow (by positivity) (by positivity),
-        ← Real.rpow_natCast (√Real.pi) d, ← Real.rpow_mul hpi_pos.le,
-        mul_one_div_cancel (Nat.cast_ne_zero.mpr (by omega)), Real.rpow_one] at h1
-      exact h1
-    have hr_le : r ≤ lubor d n := le_csSup (enclosingRadii_bddAbove hd2) ⟨c, hr_encl⟩
-    rw [← hr_eq]
-    refine lt_of_le_of_ne hr_le (fun heq ↦ ?_)
-    obtain ⟨q, hq⟩ := rat_sq_of_vol_sphere_eq_lubor hd2 hr_encl heq
-    have hq_pos : 0 < q := by
-      have : (0 : ℝ) < (q : ℝ) := hq ▸ sq_pos_of_pos hr_encl.1
-      exact_mod_cast this
-    rcases hd with rfl | rfl
-    · have hgamma2 : Real.Gamma (((2 : ℕ) : ℝ) / 2 + 1) = 1 := by
-        have h2 : ((2 : ℕ) : ℝ) / 2 + 1 = ((1 : ℕ) : ℝ) + 1 := by norm_num
-        rw [h2, Real.Gamma_nat_eq_factorial, Nat.factorial_one, Nat.cast_one]
-      rw [hgamma2, mul_one] at hpow
-      rw [hq, Real.sq_sqrt Real.pi_pos.le] at hpow
-      apply irrational_pi
-      refine ⟨(n : ℚ) / q, ?_⟩
-      push_cast
-      rw [div_eq_iff (Rat.cast_ne_zero.mpr hq_pos.ne')]
-      have hmul : (q : ℝ) * Real.pi = (n : ℝ) / Real.pi * Real.pi := by rw [← hpow]
-      rw [div_mul_cancel₀ _ Real.pi_pos.ne', mul_comm] at hmul
-      exact hmul.symm
-    · have hgamma3 : Real.Gamma (((3 : ℕ) : ℝ) / 2 + 1) = 3 * √Real.pi / 4 := by
-        have h1 : ((3 : ℕ) : ℝ) / 2 + 1 = (2 : ℕ) + 1 / 2 := by norm_num
-        rw [h1, Real.Gamma_nat_add_half 2]
-        norm_num [Nat.doubleFactorial]
-      have hpow_sq : (r ^ 3) ^ 2 =
-          ((n : ℝ) * Real.Gamma (((3 : ℕ) : ℝ) / 2 + 1) / √Real.pi ^ 3) ^ 2 :=
-        congr_arg (· ^ 2) hpow
-      have hLHS3 : (r ^ 3) ^ 2 = ((q ^ 3 : ℚ) : ℝ) := by
-        calc (r ^ 3) ^ 2 = (r ^ 2) ^ 3 := by ring
-          _ = ((q : ℝ)) ^ 3 := by rw [hq]
-          _ = ((q ^ 3 : ℚ) : ℝ) := by push_cast; ring
-      have hRHS3 : ((n : ℝ) * Real.Gamma (((3 : ℕ) : ℝ) / 2 + 1) / √Real.pi ^ 3) ^ 2 =
-          (((9 * (n : ℚ) ^ 2 / 16 : ℚ)) : ℝ) / Real.pi ^ 2 := by
-        rw [hgamma3]
-        have hsq_pi : √Real.pi ^ 2 = Real.pi := Real.sq_sqrt Real.pi_pos.le
-        have h6 : √Real.pi ^ 6 = Real.pi ^ 3 := by
-          calc √Real.pi ^ 6 = (√Real.pi ^ 2) ^ 3 := by ring
-            _ = Real.pi ^ 3 := by rw [hsq_pi]
-        calc ((n : ℝ) * (3 * √Real.pi / 4) / √Real.pi ^ 3) ^ 2
-            = (9 * (n : ℝ) ^ 2 * √Real.pi ^ 2) / (16 * √Real.pi ^ 6) := by ring
-          _ = (9 * (n : ℝ) ^ 2 * Real.pi) / (16 * Real.pi ^ 3) := by rw [hsq_pi, h6]
-          _ = (((9 * (n : ℚ) ^ 2 / 16 : ℚ)) : ℝ) / Real.pi ^ 2 := by
-              push_cast; field_simp
-      rw [hLHS3, hRHS3] at hpow_sq
-      apply irrational_pi_sq
-      refine ⟨(9 * (n : ℚ) ^ 2 / 16) / q ^ 3, ?_⟩
-      push_cast at hpow_sq ⊢
-      rw [div_eq_iff (pow_ne_zero 3 (Rat.cast_ne_zero.mpr hq_pos.ne'))]
-      have hmul : 9 * (n : ℝ) ^ 2 / 16 = (q : ℝ) ^ 3 * Real.pi ^ 2 :=
-        (div_eq_iff (pow_ne_zero 2 Real.pi_pos.ne')).mp hpow_sq.symm
-      rw [hmul, mul_comm]
-
-/-- Higher-dimensional volume-radius theorem (Section 7, line 657) in arbitrary dimension `d ≥ 2`:
-for every `d ≥ 2` and `n ≥ 0`, assuming `Transcendental ℚ Real.pi` and
+/-- Parameterized higher-dimensional volume-radius theorem (Section 7, line 657) in arbitrary
+dimension `d ≥ 2`: for every `d ≥ 2` and `n ≥ 0`, assuming `Transcendental ℚ Real.pi` and
 `ExistsVolNEnclosingSphereConjecture d`,
-`(n Γ(d/2 + 1))^{1/d} / √π < R_n^{(d)} < (n Γ(d/2 + 1))^{1/d} / √π + √d`. -/
+`(n Γ(d/2 + 1))^{1/d} / √π < R_n^{(d)} < (n Γ(d/2 + 1))^{1/d} / √π + √d`.
+See `lubor_dim_bounds_of_conjecture` for the unconditional discharge of `Transcendental ℚ Real.pi`
+via `TauCeti.transcendental_pi`. -/
 theorem lubor_dim_bounds_of_transcendental_pi {d n : ℕ} (hd : 2 ≤ d)
     (hpi : Transcendental ℚ Real.pi)
     (hconj : ExistsVolNEnclosingSphereConjecture d) :
@@ -904,5 +818,14 @@ theorem lubor_dim_bounds_of_transcendental_pi {d n : ℕ} (hd : 2 ≤ d)
       simp only [poly, map_sub, map_mul, Polynomial.aeval_C, Polynomial.aeval_X_pow]
       exact sub_eq_zero.mpr hrel'
     exact hpi ⟨poly, hpoly_ne, haeval⟩
+
+/-- Higher-dimensional volume-radius theorem (Section 7, line 657) for every dimension `d ≥ 2`
+and every `n ≥ 0`: assuming `ExistsVolNEnclosingSphereConjecture d`,
+`(n Γ(d/2 + 1))^{1/d} / √π < R_n^{(d)} < (n Γ(d/2 + 1))^{1/d} / √π + √d`. -/
+theorem lubor_dim_bounds_of_conjecture {d n : ℕ} (hd : 2 ≤ d)
+    (hconj : ExistsVolNEnclosingSphereConjecture d) :
+    ((n : ℝ) * Real.Gamma ((d : ℝ) / 2 + 1)) ^ ((1 : ℝ) / d) / √Real.pi < lubor d n ∧
+    lubor d n < ((n : ℝ) * Real.Gamma ((d : ℝ) / 2 + 1)) ^ ((1 : ℝ) / d) / √Real.pi + √(d : ℝ) :=
+  lubor_dim_bounds_of_transcendental_pi hd TauCeti.transcendental_pi hconj
 
 end Papers.arxiv_2609_16081

@@ -1,5 +1,7 @@
 # Normal-Ordered Equivalent of the Weyl Ordering of $\hat{q}^j \hat{p}^k$ (`arXiv:2602.21538v1`)
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Formalization in Lean 4 of Hendry M. Lim, *Normal-ordered equivalent of the Weyl ordering of $\hat{q}^j \hat{p}^k$* (`arXiv:2602.21538v1`), in `namespace Papers.arxiv_2602_21538`, proved **under standard Lean axioms** (`propext`, `Classical.choice`, `Quot.sound`) with zero external megatheorems or conjecture axioms.
 
 ## Source & Attribution

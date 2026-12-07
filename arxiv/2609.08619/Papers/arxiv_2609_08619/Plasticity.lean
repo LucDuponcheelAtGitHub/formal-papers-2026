@@ -1,22 +1,14 @@
 module
 
 /- Source paper attribution (adapted work):
-   Adapted from Grace Jolly et al. (https://arxiv.org/abs/2609.08619); copyright (c) 2026 the
-   author(s), CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without
-   warranties. Modifications: formalized in Lean 4; no endorsement implied. See
-   README.md.
--/
-
-/-
-Source paper attribution (adapted work):
-Adapted (AI-generated Lean 4 formalization) from: Grace Jolly, Rachel Nicks, Stefan Ruschel,
-Gulistan Iskenderoglu, and Stephen Coombes, "Phase oscillator networks with multiple and
-state-dependent delays: A framework for exploring white matter plasticity in neurodynamics",
-arXiv:2609.08619 (v1), https://arxiv.org/abs/2609.08619. Original paper copyright (c) 2026 the
-author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided
-without warranties (see Section 5 of https://creativecommons.org/licenses/by/4.0/legalcode).
-Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
-endorsement by the original authors is implied. See README.md.
+   Adapted (AI-generated Lean 4 formalization) from: Grace Jolly, Rachel Nicks, Stefan Ruschel,
+   Gulistan Iskenderoglu, and Stephen Coombes, "Phase oscillator networks with multiple and
+   state-dependent delays: A framework for exploring white matter plasticity in neurodynamics",
+   arXiv:2609.08619 (v1), https://arxiv.org/abs/2609.08619. Original paper copyright (c) 2026 the
+   author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided
+   without warranties (see Section 5 of https://creativecommons.org/licenses/by/4.0/legalcode).
+   Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
+   endorsement by the original authors is implied. See README.md.
 -/
 
 public import Papers.arxiv_2609_08619.SpectralDefs
@@ -43,101 +35,81 @@ white matter plasticity in neurodynamics" (`arXiv:2609.08619v1`):
    bound, and zero-baseline limit.
 3. **State-dependent delay linearization and Schur-complement spectrum**: first-order delay and
    composite phase-shift derivatives, $\varepsilon$-derivatives of both nonlinear RHSs, complex
-   exponential-mode equivalence with, effective matrix $\mathcal{B}(z)$
+   exponential-mode equivalence with Eqs. (32)–(33), effective matrix $\mathcal{B}(z)$ (Eq. (34))
    and characteristic determinant $\mathcal{E}(z)$, recovery of fixed-delay `delayLaplacian` /
-   `charDet` at $\kappa = 0$, phase-shift zero mode, Schur elimination equivalence, and
+   `charDet` at $\kappa = 0$, phase-shift zero mode, Schur elimination equivalence (including
+   zero-distance pairs $d_{ij} = 0$ such as diagonal entries of metric distance matrices), and
    non-vanishing plasticity denominator on $\{\mathrm{Re}(z) > -\alpha\}$.
 4. **Connectome functional connectivity and shifted bi-harmonic coupling**: pairwise phase-locking
    value with symmetry, half-angle formula, $[0, 1]$ bounds, exact
    synchrony/anti-synchrony characterizations, shifted bi-harmonic coupling, and a 68-node
-   witness.
+   connectome witness.
 
 ## Main declarations
 
-- `Papers.arxiv_2609_08619.IsStateDepPhaseDDESolution`,
-  `Papers.arxiv_2609_08619.IsGeneralPlasticitySolution`,
-  `Papers.arxiv_2609_08619.IsFiringRatePlasticitySolution`,
-  `Papers.arxiv_2609_08619.isGeneralPlasticitySolution_iff_firingRate`
-- `Papers.arxiv_2609_08619.IsPlasticPhaseLockedState`,
-  `Papers.arxiv_2609_08619.plasticPhaseLocked_iff_coupledDDE`,
-  `Papers.arxiv_2609_08619.stationarySpeed`,
-  `Papers.arxiv_2609_08619.stationarySpeed_pos`, `Papers.arxiv_2609_08619.le_stationarySpeed`,
-  `Papers.arxiv_2609_08619.stationarySpeed_eq`,
-  `Papers.arxiv_2609_08619.stationarySpeed_unique_iff`
-- `Papers.arxiv_2609_08619.stationarySpeed_circulant_of_uniform`,
-  `Papers.arxiv_2609_08619.stationarySpeed_symm_of_uniform`,
-  `Papers.arxiv_2609_08619.isPlasticPhaseLockedState_circulant_speed`,
-  `Papers.arxiv_2609_08619.inv_stationarySpeed_lt`,
-  `Papers.arxiv_2609_08619.strictAntiOn_inv_stationarySpeed_kappa`,
-  `Papers.arxiv_2609_08619.tendsto_stationarySpeed_zero_v0`,
-  `Papers.arxiv_2609_08619.tendsto_stationarySpeed_atTop_inv_v0`
-- `Papers.arxiv_2609_08619.hasDerivAt_delay_perturbation`,
-  `Papers.arxiv_2609_08619.hasDerivAt_stateDep_delayed_phase`,
-  `Papers.arxiv_2609_08619.hasDerivAt_perturbation_firingRatePlasticityRHS`,
-  `Papers.arxiv_2609_08619.hasDerivAt_perturbation_stateDepPhaseRHS`
-- `Papers.arxiv_2609_08619.plasticityDenom`, `Papers.arxiv_2609_08619.plasticityMatrix`,
-  `Papers.arxiv_2609_08619.plasticityCharDet`,
-  `Papers.arxiv_2609_08619.plasticityMatrix_zero_kappa`,
-  `Papers.arxiv_2609_08619.plasticityCharDet_zero_kappa`,
-  `Papers.arxiv_2609_08619.plasticityMatrix_zero`,
-  `Papers.arxiv_2609_08619.plasticityMatrix_zero_mulVec_ones`,
-  `Papers.arxiv_2609_08619.plasticityCharDet_zero`,
-  `Papers.arxiv_2609_08619.plasticityCharDet_zero_of_isPlasticPhaseLockedState`,
-  `Papers.arxiv_2609_08619.expMode_plasticity_coupled_iff`,
-  `Papers.arxiv_2609_08619.coupledMode_iff_mulVec_plasticityMatrix`,
-  `Papers.arxiv_2609_08619.exists_ne_zero_coupledMode_iff_plasticityCharDet_eq_zero`,
-  `Papers.arxiv_2609_08619.plasticityDenom_ne_zero_of_re_gt_neg_alpha`,
-  `Papers.arxiv_2609_08619.plasticityDenom_ne_zero_of_re_nonneg`
-- `Papers.arxiv_2609_08619.functionalConnectivity`,
-  `Papers.arxiv_2609_08619.functionalConnectivity_eq_one_iff`,
-  `Papers.arxiv_2609_08619.functionalConnectivity_eq_zero_iff`,
-  `Papers.arxiv_2609_08619.shiftedBiharmonic`,
-  `Papers.arxiv_2609_08619.shiftedBiharmonic_specialize`,
-  `Papers.arxiv_2609_08619.exists_plasticPhaseLockedState_witness`
+All declarations below are in `namespace Papers.arxiv_2609_08619`:
+- `IsStateDepPhaseDDESolution`, `IsGeneralPlasticitySolution`, `IsFiringRatePlasticitySolution`,
+  `isGeneralPlasticitySolution_iff_firingRate`
+- `IsPlasticPhaseLockedState`, `plasticPhaseLocked_iff_coupledDDE`, `stationarySpeed`,
+  `stationarySpeed_pos`, `le_stationarySpeed`, `stationarySpeed_eq`, `stationarySpeed_unique_iff`
+- `stationarySpeed_circulant_of_uniform`, `stationarySpeed_symm_of_uniform`,
+  `isPlasticPhaseLockedState_circulant_speed`, `inv_stationarySpeed_lt`,
+  `strictAntiOn_inv_stationarySpeed_kappa`, `tendsto_stationarySpeed_zero_v0`,
+  `tendsto_stationarySpeed_atTop_inv_v0`
+- `hasDerivAt_delay_perturbation`, `hasDerivAt_stateDep_delayed_phase`,
+  `hasDerivAt_perturbation_firingRatePlasticityRHS`, `hasDerivAt_perturbation_stateDepPhaseRHS`
+- `plasticityDenom`, `plasticityClearedDenom`, `plasticityMatrix`,
+  `plasticityMatrix_apply_eq_div_d`, `plasticityCharDet`, `plasticityMatrix_zero_kappa`,
+  `plasticityCharDet_zero_kappa`, `plasticityMatrix_zero`, `plasticityMatrix_zero_mulVec_ones`,
+  `plasticityCharDet_zero`, `plasticityCharDet_zero_of_isPlasticPhaseLockedState`,
+  `expMode_plasticity_coupled_iff`, `coupledMode_div_d_iff_cleared`,
+  `coupledMode_iff_mulVec_plasticityMatrix`,
+  `exists_ne_zero_coupledMode_iff_plasticityCharDet_eq_zero`,
+  `plasticityDenom_ne_zero_of_re_gt_neg_alpha`, `plasticityDenom_ne_zero_of_re_nonneg`,
+  `plasticityClearedDenom_ne_zero_of_re_gt_neg_alpha`,
+  `plasticityClearedDenom_ne_zero_of_re_nonneg`
+- `functionalConnectivity`, `functionalConnectivity_eq_one_iff`,
+  `functionalConnectivity_eq_zero_iff`, `shiftedBiharmonic`, `shiftedBiharmonic_specialize`,
+  `exists_plasticPhaseLockedState_witness`
 
 ## Source correspondence
 
-Corresponds to `ChaosPaperPhaseDelays.tex`, Section V:
-- , :
-  `Papers.arxiv_2609_08619.IsGeneralPlasticitySolution`,
-  `Papers.arxiv_2609_08619.IsFiringRatePlasticitySolution`,
-  `Papers.arxiv_2609_08619.isGeneralPlasticitySolution_iff_firingRate`.
-- Section V.A: `Papers.arxiv_2609_08619.IsPlasticPhaseLockedState`,
-  `Papers.arxiv_2609_08619.plasticPhaseLocked_iff_coupledDDE`,
-  `Papers.arxiv_2609_08619.stationarySpeed`,
-  `Papers.arxiv_2609_08619.stationarySpeed_unique_iff`,
-  `Papers.arxiv_2609_08619.inv_stationarySpeed_lt`,
-  `Papers.arxiv_2609_08619.tendsto_stationarySpeed_zero_v0`.
-- , : `Papers.arxiv_2609_08619.hasDerivAt_delay_perturbation`,
-  `Papers.arxiv_2609_08619.hasDerivAt_stateDep_delayed_phase`,
-  `Papers.arxiv_2609_08619.plasticityDenom`,
-  `Papers.arxiv_2609_08619.plasticityMatrix`, `Papers.arxiv_2609_08619.plasticityCharDet`,
-  `Papers.arxiv_2609_08619.coupledMode_iff_mulVec_plasticityMatrix`,
-  `Papers.arxiv_2609_08619.plasticityMatrix_zero`,
-  `Papers.arxiv_2609_08619.plasticityMatrix_zero_mulVec_ones`,
-  `Papers.arxiv_2609_08619.plasticityCharDet_zero`,
-  `Papers.arxiv_2609_08619.plasticityCharDet_zero_of_isPlasticPhaseLockedState`,
-  `Papers.arxiv_2609_08619.plasticityDenom_ne_zero_of_re_gt_neg_alpha`.
-- Section V.B: `Papers.arxiv_2609_08619.functionalConnectivity`,
-  `Papers.arxiv_2609_08619.functionalConnectivity_eq_one_iff`,
-  `Papers.arxiv_2609_08619.functionalConnectivity_eq_zero_iff`,
-  `Papers.arxiv_2609_08619.shiftedBiharmonic`,
-  `Papers.arxiv_2609_08619.exists_plasticPhaseLockedState_witness`.
+Corresponds to `ChaosPaperPhaseDelays.tex`, Section V (declarations in `Papers.arxiv_2609_08619`):
+- Eqs. (28)–(29) (`ChaosPaperPhaseDelays.tex:567–575`): `IsGeneralPlasticitySolution`,
+  `IsFiringRatePlasticitySolution`, `isGeneralPlasticitySolution_iff_firingRate`.
+- Section V.A (Eqs. (30)–(31)): `IsPlasticPhaseLockedState`, `plasticPhaseLocked_iff_coupledDDE`,
+  `stationarySpeed`, `stationarySpeed_unique_iff`, `inv_stationarySpeed_lt`,
+  `tendsto_stationarySpeed_zero_v0`.
+- Eqs. (32)–(34) (`ChaosPaperPhaseDelays.tex:593–605`): `hasDerivAt_delay_perturbation`,
+  `hasDerivAt_stateDep_delayed_phase`, `plasticityDenom`, `plasticityClearedDenom`,
+  `plasticityMatrix`, `plasticityMatrix_apply_eq_div_d`, `plasticityCharDet`,
+  `coupledMode_iff_mulVec_plasticityMatrix`, `plasticityMatrix_zero`,
+  `plasticityMatrix_zero_mulVec_ones`, `plasticityCharDet_zero`,
+  `plasticityCharDet_zero_of_isPlasticPhaseLockedState`,
+  `plasticityDenom_ne_zero_of_re_gt_neg_alpha`, `plasticityClearedDenom_ne_zero_of_re_gt_neg_alpha`.
+- Section V.B (Eq. (35)): `functionalConnectivity`, `functionalConnectivity_eq_one_iff`,
+  `functionalConnectivity_eq_zero_iff`, `shiftedBiharmonic`,
+  `exists_plasticPhaseLockedState_witness`.
 
 ## Formalization Notes
 
 - Section V.A writes $\overline{v}_{ij}(t)$ and $\overline{\tau}_{ij}(t)$ when introducing
   perturbations around a stationary state, whereas $\overline{v}_{ij}$ and $\overline{\tau}_{ij} =
   d_{ij}/\overline{v}_{ij}$ are time-independent stationary values.
-- The quotients $\overline{v}_{ij}^2 / d_{ij}$ in  and the denominator of
-  $\mathcal{B}_{ij}(\lambda)$ implicitly assume $d_{ij} > 0$, $\overline{v}_{ij} > 0$, and
-  $\alpha > 0$, made explicit in the non-vanishing denominator and Schur-elimination theorems.
+- The quotients $\overline{v}_{ij}^2 / d_{ij}$ in Eq. (32) and the denominator of
+  $\mathcal{B}_{ij}(\lambda)$ in Eq. (34) literally divide by $d_{ij}$; multiplying numerator and
+  denominator through by $\alpha d_{ij}$ yields the cleared-denominator form used directly in
+  `plasticityMatrix` (`plasticityClearedDenom`), which agrees identically with Eq. (34) whenever
+  $\alpha, d_{ij}, \overline{v}_{ij} \neq 0$ and the denominator is nonzero
+  (`plasticityMatrix_apply_eq_div_d`), while remaining free of division by $d_{ij}$ at zero-distance
+  pairs $d_{ij} = 0$ (such as diagonal entries $d_{ii} = 0$ on metric distance matrices, where
+  $\overline{\tau}_{ij} = 0$, $r_{ij} = 0$, and the plasticity feedback entry vanishes).
 - The text introduces $v_{ij} > v_{ij}^0$ for positive myelination and relaxes this to
   $\overline{v}_{ij} - v_{ij}^0 \ge 0$ to include the unplastic or zero-frequency limit
   $\kappa \Omega d_{ij} = 0$.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2609_08619
 
@@ -159,7 +131,7 @@ def IsStateDepPhaseDDESolution (ω σ : ℝ) {ι : Type*} [Fintype ι]
 theorem isStateDepPhaseDDESolution_def (ω σ : ℝ) {ι : Type*} [Fintype ι]
     (W d : ι → ι → ℝ) (H : ℝ → ℝ) (θ : ℝ → ι → ℝ) (v : ℝ → ι → ι → ℝ) :
     IsStateDepPhaseDDESolution ω σ W d H θ v = (∀ (t : ℝ) (i : ι), HasDerivAt (fun r ↦ θ r i)
-      (phaseNetworkRHS ω σ W H (θ t) (fun i' j' ↦ θ (t - d i' j' / v t i' j') j') i) t) := rfl
+      (phaseNetworkRHS ω σ W H (θ t) (fun i' j' ↦ θ (t - d i' j' / v t i' j') j') i) t) := by rfl
 
 @[simp]
 theorem isStateDepPhaseDDESolution_iff (ω σ : ℝ) {ι : Type*} [Fintype ι]
@@ -198,7 +170,7 @@ theorem isGeneralPlasticitySolution_def (α κ : ℝ) {ι : Type*}
     (v₀ d : ι → ι → ℝ) (F : ℝ → ℝ → ℝ) (θ θDot : ℝ → ι → ℝ) (v : ℝ → ι → ι → ℝ) :
     IsGeneralPlasticitySolution α κ v₀ d F θ θDot v = (∀ (t : ℝ) (i j : ι),
       HasDerivAt (fun r ↦ v r i j) (α * (v₀ i j - v t i j +
-        κ * ∫ s in (t - d i j / v t i j)..t, F (θ s j) (θDot s j))) t) := rfl
+        κ * ∫ s in (t - d i j / v t i j)..t, F (θ s j) (θDot s j))) t) := by rfl
 
 @[simp]
 theorem isGeneralPlasticitySolution_iff (α κ : ℝ) {ι : Type*}
@@ -212,8 +184,7 @@ private lemma hasDerivAt_mul_iff_div_alpha {α : ℝ} (hα : α ≠ 0) (f : ℝ 
   constructor <;> intro h
   · exact (h.const_mul (1 / α)).congr_deriv (by field_simp [hα])
   · have heq : (fun s ↦ α * ((1 / α) * f s)) = f := funext fun s ↦ by field_simp [hα]
-    rw [← heq]
-    exact h.const_mul α
+    rw [← heq]; exact h.const_mul α
 
 /-- Equivalent $\alpha^{-1}\dot{v}_{ij}$ formulation of
 `Papers.arxiv_2609_08619.IsGeneralPlasticitySolution` when $\alpha \neq 0$. -/
@@ -236,7 +207,7 @@ theorem isFiringRatePlasticitySolution_def (α κ : ℝ) {ι : Type*}
     (v₀ d : ι → ι → ℝ) (θ : ℝ → ι → ℝ) (v : ℝ → ι → ι → ℝ) :
     IsFiringRatePlasticitySolution α κ v₀ d θ v = (∀ (t : ℝ) (i j : ι),
       HasDerivAt (fun r ↦ v r i j)
-        (α * (v₀ i j - v t i j + κ * (θ t j - θ (t - d i j / v t i j) j))) t) := rfl
+        (α * (v₀ i j - v t i j + κ * (θ t j - θ (t - d i j / v t i j) j))) t) := by rfl
 
 @[simp]
 theorem isFiringRatePlasticitySolution_iff (α κ : ℝ) {ι : Type*}
@@ -289,6 +260,7 @@ $\overline{v}_{ij} = v_{ij}^0 + \kappa \Omega d_{ij} / \overline{v}_{ij}$
 and the emergent-frequency equation
 $\Omega = \omega + \sigma \sum_j W_{ij} H(\phi_j - \phi_i - \Omega d_{ij} / \overline{v}_{ij})$.
 -/
+@[expose]
 def IsPlasticPhaseLockedState (ω σ κ : ℝ) {ι : Type*} [Fintype ι]
     (W v₀ d : ι → ι → ℝ) (H : ℝ → ℝ) (Ω : ℝ) (ϕ : ι → ℝ) (vBar : ι → ι → ℝ) : Prop :=
   (∀ i j : ι, 0 < vBar i j) ∧
@@ -300,7 +272,7 @@ theorem isPlasticPhaseLockedState_def (ω σ κ : ℝ) {ι : Type*} [Fintype ι]
     IsPlasticPhaseLockedState ω σ κ W v₀ d H Ω ϕ vBar =
       ((∀ i j : ι, 0 < vBar i j) ∧
         (∀ i j : ι, vBar i j = v₀ i j + κ * Ω * d i j / vBar i j) ∧
-        (∀ i : ι, Ω = ω + σ * ∑ j : ι, W i j * H (ϕ j - ϕ i - Ω * d i j / vBar i j))) := rfl
+        (∀ i : ι, Ω = ω + σ * ∑ j : ι, W i j * H (ϕ j - ϕ i - Ω * d i j / vBar i j))) := by rfl
 
 @[simp]
 theorem isPlasticPhaseLockedState_iff (ω σ κ : ℝ) {ι : Type*} [Fintype ι]
@@ -320,8 +292,7 @@ theorem isPlasticPhaseLockedState_iff_speed_and_isPhaseLockedState
       (∀ i j : ι, 0 < vBar i j) ∧
         (∀ i j : ι, vBar i j = v₀ i j + κ * Ω * d i j / vBar i j) ∧
         IsPhaseLockedState ω σ W (fun i j ↦ d i j / vBar i j) H Ω ϕ := by
-  rw [isPlasticPhaseLockedState_iff, isPhaseLockedState_iff]
-  simp only [mul_div_assoc]
+  rw [isPlasticPhaseLockedState_iff, isPhaseLockedState_iff]; simp only [mul_div_assoc]
 
 /-- Uniform phase translations preserve `Papers.arxiv_2609_08619.IsPlasticPhaseLockedState`. -/
 theorem isPlasticPhaseLockedState_add_const_iff (ω σ κ : ℝ) {ι : Type*} [Fintype ι]
@@ -350,8 +321,7 @@ theorem existsUnique_refGauge_of_isPlasticPhaseLockedState
     ∃! ϕ' : ι → ℝ,
       (∃ c : ℝ, ϕ' = fun i ↦ ϕ i + c) ∧ ϕ' i₀ = 0 ∧
         IsPlasticPhaseLockedState ω σ κ W v₀ d H Ω ϕ' vBar := by
-  refine ⟨fun i ↦ ϕ i - ϕ i₀, ⟨⟨-ϕ i₀, ?_⟩, sub_self (ϕ i₀), ?_⟩, ?_⟩
-  · funext i; rw [sub_eq_add_neg]
+  refine ⟨fun i ↦ ϕ i - ϕ i₀, ⟨⟨-ϕ i₀, by funext i; rw [sub_eq_add_neg]⟩, sub_self _, ?_⟩, ?_⟩
   · exact (isPlasticPhaseLockedState_sub_const_iff ω σ κ W v₀ d H Ω ϕ vBar (ϕ i₀)).mpr hlock
   · rintro ψ ⟨⟨c, rfl⟩, h0, _⟩
     have hc : c = -ϕ i₀ := eq_neg_of_add_eq_zero_right h0
@@ -376,8 +346,7 @@ theorem plasticPhaseLocked_iff_coupledDDE (ω σ : ℝ) {α : ℝ} (hα : α ≠
     rw [isFiringRatePlasticitySolution_iff]
     have hdiff : ∀ (t : ℝ) (i j : ι),
         phaseLockedTrajectory Ω ϕ t j - phaseLockedTrajectory Ω ϕ (t - d i j / vBar i j) j =
-          Ω * (d i j / vBar i j) := fun t i j ↦ by
-      simp only [phaseLockedTrajectory_apply]; ring
+          Ω * (d i j / vBar i j) := fun t i j ↦ by simp only [phaseLockedTrajectory_apply]; ring
     constructor
     · intro h i j
       have h0 := (hasDerivAt_const (0 : ℝ) (vBar i j)).unique (h 0 i j)
@@ -389,10 +358,8 @@ theorem plasticPhaseLocked_iff_coupledDDE (ω σ : ℝ) {α : ℝ} (hα : α ≠
       rw [hdiff t i j]
       have hsub : v₀ i j - vBar i j + κ * (Ω * (d i j / vBar i j)) = 0 := by
         linarith [h i j, show κ * (Ω * (d i j / vBar i j)) = κ * Ω * d i j / vBar i j by ring]
-      rw [hsub, mul_zero]
-      exact hasDerivAt_const t (vBar i j)
-  rw [hspeed]
-  exact ⟨fun ⟨hp, hs⟩ ↦ ⟨hvBar, hs, hp⟩, fun ⟨_, hs, hp⟩ ↦ ⟨hp, hs⟩⟩
+      rw [hsub, mul_zero]; exact hasDerivAt_const t (vBar i j)
+  rw [hspeed]; exact ⟨fun ⟨hp, hs⟩ ↦ ⟨hvBar, hs, hp⟩, fun ⟨_, hs, hp⟩ ↦ ⟨hp, hs⟩⟩
 
 /-- Closed-form positive stationary conduction speed
 $\overline{v}(v_0, \kappa, \Omega, d) = \frac{1}{2}\bigl(v_0 + \sqrt{v_0^2 + 4\kappa\Omega d}\bigr)$
@@ -401,7 +368,7 @@ noncomputable def stationarySpeed (v₀ κ Ω d : ℝ) : ℝ :=
   (v₀ + Real.sqrt (v₀ ^ 2 + 4 * κ * Ω * d)) / 2
 
 theorem stationarySpeed_def (v₀ κ Ω d : ℝ) :
-    stationarySpeed v₀ κ Ω d = (v₀ + Real.sqrt (v₀ ^ 2 + 4 * κ * Ω * d)) / 2 := rfl
+    stationarySpeed v₀ κ Ω d = (v₀ + Real.sqrt (v₀ ^ 2 + 4 * κ * Ω * d)) / 2 := by rfl
 
 private lemma sqrt_four_mul (x : ℝ) : Real.sqrt (4 * x) = 2 * Real.sqrt x := by
   rw [Real.sqrt_mul (by norm_num : (0 : ℝ) ≤ 4), show (4 : ℝ) = 2 ^ 2 by norm_num,
@@ -433,8 +400,7 @@ theorem lt_stationarySpeed {v₀ κ Ω d : ℝ} (hv₀ : 0 ≤ v₀) (hprod : 0 
 equals $v_0$. -/
 theorem stationarySpeed_of_mul_eq_zero {v₀ κ Ω d : ℝ} (hv₀ : 0 ≤ v₀) (h0 : κ * Ω * d = 0) :
     stationarySpeed v₀ κ Ω d = v₀ := by
-  rw [stationarySpeed_def, show 4 * κ * Ω * d = 0 by linarith, add_zero, Real.sqrt_sq hv₀]
-  ring
+  rw [stationarySpeed_def, show 4 * κ * Ω * d = 0 by linarith, add_zero, Real.sqrt_sq hv₀]; ring
 
 /-- For $v_0 > 0$ and $\kappa \Omega d \ge 0$,
 `Papers.arxiv_2609_08619.stationarySpeed v₀ κ Ω d` solves
@@ -458,15 +424,13 @@ theorem stationarySpeed_unique_iff {v₀ κ Ω d v : ℝ} (hv₀ : 0 < v₀) (hp
   rintro ⟨hvpos, hveq⟩
   have hquad : v ^ 2 - v₀ * v - κ * Ω * d = 0 := by
     have hmul := congrArg (fun x ↦ x * v) hveq
-    rw [add_mul, div_mul_cancel₀ _ hvpos.ne'] at hmul
-    linarith
+    rw [add_mul, div_mul_cancel₀ _ hvpos.ne'] at hmul; linarith
   set S := Real.sqrt (v₀ ^ 2 + 4 * κ * Ω * d)
   have hSsq : S ^ 2 = v₀ ^ 2 + 4 * κ * Ω * d := Real.sq_sqrt (by nlinarith)
   have hSge : v₀ ≤ S := (Real.sqrt_sq hv₀.le).symm.trans_le (Real.sqrt_le_sqrt (by linarith))
   have hfact : (v - (v₀ + S) / 2) * (v - (v₀ - S) / 2) = 0 := by
     rw [show (v - (v₀ + S) / 2) * (v - (v₀ - S) / 2) = v ^ 2 - v₀ * v + (v₀ ^ 2 - S ^ 2) / 4 by
-      ring, hSsq]
-    linarith
+      ring, hSsq]; linarith
   rcases mul_eq_zero.mp hfact with h1 | h2
   · rw [sub_eq_zero.mp h1, stationarySpeed_def]
   · exact False.elim ((by linarith : 0 < v - (v₀ - S) / 2).ne' h2)
@@ -556,8 +520,7 @@ theorem tendsto_stationarySpeed_zero_v0 (κ Ω d : ℝ) :
       (Real.continuous_sqrt.comp ((continuous_pow 2).add continuous_const))).div_const 2
   have hat0 : stationarySpeed 0 κ Ω d = Real.sqrt (κ * Ω * d) := by
     rw [stationarySpeed_def, zero_add, sq, mul_zero, zero_add,
-      show 4 * κ * Ω * d = 4 * (κ * Ω * d) by ring, sqrt_four_mul]
-    ring
+      show 4 * κ * Ω * d = 4 * (κ * Ω * d) by ring, sqrt_four_mul]; ring
   exact ((hat0 ▸ hcont.tendsto 0)).mono_left nhdsWithin_le_nhds
 
 /-- Zero-baseline reciprocal limit: for $\kappa > 0$, $\Omega > 0$, and $d > 0$, as $v_0 \to 0^+$,
@@ -656,15 +619,14 @@ theorem hasDerivAt_perturbation_firingRatePlasticityRHS
           Ω * (-(d i j / vBar i j ^ 2) * δv i j)))) 0 := by
   refine ⟨?_, ?_⟩
   · simp only [zero_mul, add_zero, phaseLockedTrajectory_apply]
-    rw [show Ω * t + ϕ j - (Ω * (t - d i j / vBar i j) + ϕ j) = Ω * d i j / vBar i j by ring]
     have hsub : v₀ i j - vBar i j + κ * (Ω * d i j / vBar i j) = 0 := by
       linarith [hstat, show κ * (Ω * d i j / vBar i j) = κ * Ω * d i j / vBar i j by ring]
-    rw [hsub, mul_zero]
+    rw [show Ω * t + ϕ j - (Ω * (t - d i j / vBar i j) + ϕ j) = Ω * d i j / vBar i j by ring,
+      hsub, mul_zero]
   · have hv : HasDerivAt (fun ε : ℝ ↦ v₀ i j - (vBar i j + ε * δv i j)) (-δv i j) 0 := by
-      have hlin : HasDerivAt (fun ε : ℝ ↦ vBar i j + ε * δv i j) (δv i j) 0 := by
-        simpa only [one_mul] using
-          ((hasDerivAt_id' (0 : ℝ)).mul_const (δv i j)).const_add (vBar i j)
-      exact ((hasDerivAt_const 0 (v₀ i j)).fun_sub hlin).congr_deriv (by ring)
+      have hlin := ((hasDerivAt_id' (0 : ℝ)).mul_const (δv i j)).const_add (vBar i j)
+      exact ((hasDerivAt_const 0 (v₀ i j)).fun_sub (by simpa only [one_mul] using hlin)).congr_deriv
+        (by ring)
     have hnow : HasDerivAt (fun ε : ℝ ↦ phaseLockedTrajectory Ω ϕ t j + ε * δθ t j)
         (δθ t j) 0 := by
       simpa only [one_mul, phaseLockedTrajectory_apply] using
@@ -701,18 +663,15 @@ theorem hasDerivAt_perturbation_stateDepPhaseRHS
             (δθ (t - d i j / vBar i j) j - δθ t i -
               Ω * (-(d i j / vBar i j ^ 2) * δv i j))) 0 := by
   let τBar : ι → ι → ℝ := fun i' j' ↦ d i' j' / vBar i' j'
-  refine ⟨by simpa only [zero_mul, add_zero] using
-    phaseNetworkRHS_phaseLockedTrajectory hlock t i, ?_⟩
-  have hrew :
-      (fun ε : ℝ ↦ phaseNetworkRHS ω σ W H
-          (fun k ↦ phaseLockedTrajectory Ω ϕ t k + ε * δθ t k)
-          (fun i' j' ↦ phaseLockedTrajectory Ω ϕ
-              (t - d i' j' / (vBar i' j' + ε * δv i' j')) j' +
-            ε * δθ (t - d i' j' / (vBar i' j' + ε * δv i' j')) j') i) =
-        fun ε : ℝ ↦ ω + σ * ∑ j : ι, W i j *
-          H ((Ω * (t - d i j / (vBar i j + ε * δv i j)) + ϕ j +
-              ε * δθ (t - d i j / (vBar i j + ε * δv i j)) j) -
-            (Ω * t + ϕ i + ε * δθ t i)) := by
+  refine ⟨by simpa only [zero_mul, add_zero] using phaseNetworkRHS_phaseLockedTrajectory hlock t i,
+    ?_⟩
+  have hrew : (fun ε : ℝ ↦ phaseNetworkRHS ω σ W H
+      (fun k ↦ phaseLockedTrajectory Ω ϕ t k + ε * δθ t k)
+      (fun i' j' ↦ phaseLockedTrajectory Ω ϕ (t - d i' j' / (vBar i' j' + ε * δv i' j')) j' +
+        ε * δθ (t - d i' j' / (vBar i' j' + ε * δv i' j')) j') i) =
+      fun ε : ℝ ↦ ω + σ * ∑ j : ι, W i j * H ((Ω * (t - d i j / (vBar i j + ε * δv i j)) +
+        ϕ j + ε * δθ (t - d i j / (vBar i j + ε * δv i j)) j) -
+        (Ω * t + ϕ i + ε * δθ t i)) := by
     funext ε; rw [phaseNetworkRHS_def]; simp only [phaseLockedTrajectory_apply]
   rw [hrew]
   have hterm : ∀ j ∈ (Finset.univ : Finset ι), HasDerivAt (fun ε : ℝ ↦ W i j *
@@ -728,21 +687,18 @@ theorem hasDerivAt_perturbation_stateDepPhaseRHS
     have hnow : HasDerivAt (fun ε : ℝ ↦ Ω * t + ϕ i + ε * δθ t i) (δθ t i) 0 := by
       simpa only [one_mul] using
         ((hasDerivAt_id' (0 : ℝ)).mul_const (δθ t i)).const_add (Ω * t + ϕ i)
-    have harg : HasDerivAt (fun ε : ℝ ↦
-          (Ω * (t - d i j / (vBar i j + ε * δv i j)) + ϕ j +
+    have harg : HasDerivAt (fun ε : ℝ ↦ (Ω * (t - d i j / (vBar i j + ε * δv i j)) + ϕ j +
             ε * δθ (t - d i j / (vBar i j + ε * δv i j)) j) - (Ω * t + ϕ i + ε * δθ t i))
         (δθ (t - τBar i j) j - Ω * (-(d i j / vBar i j ^ 2) * δv i j) - δθ t i) 0 := by
       simpa only [zero_mul, add_zero, τBar] using hdel.fun_sub hnow
-    have hval0 :
-        (Ω * (t - d i j / (vBar i j + 0 * δv i j)) + ϕ j +
+    have hval0 : (Ω * (t - d i j / (vBar i j + 0 * δv i j)) + ϕ j +
             0 * δθ (t - d i j / (vBar i j + 0 * δv i j)) j) - (Ω * t + ϕ i + 0 * δθ t i) =
           phaseLagMatrix τBar Ω ϕ i j := by
       simp only [zero_mul, add_zero, phaseLagMatrix_apply, τBar]; ring
     have hH' : HasDerivAt H (deriv H (phaseLagMatrix τBar Ω ϕ i j))
         ((Ω * (t - d i j / (vBar i j + 0 * δv i j)) + ϕ j +
-            0 * δθ (t - d i j / (vBar i j + 0 * δv i j)) j) - (Ω * t + ϕ i + 0 * δθ t i)) := by
-      rw [hval0]
-      exact (hH j).hasDerivAt
+            0 * δθ (t - d i j / (vBar i j + 0 * δv i j)) j) -
+          (Ω * t + ϕ i + 0 * δθ t i)) := hval0 ▸ (hH j).hasDerivAt
     exact ((hH'.comp (0 : ℝ) harg).const_mul (W i j)).congr_deriv (by ring)
   exact (((HasDerivAt.fun_sum hterm).const_mul σ).const_add ω).congr_deriv (by ring)
 
@@ -754,27 +710,66 @@ noncomputable def plasticityDenom (α κ Ω vBar d : ℝ) (z : ℂ) : ℂ :=
 
 theorem plasticityDenom_def (α κ Ω vBar d : ℝ) (z : ℂ) :
     plasticityDenom α κ Ω vBar d z =
-      ((vBar ^ 2 / d : ℝ) : ℂ) * (z / (α : ℂ) + 1) + ((Ω * κ : ℝ) : ℂ) := rfl
+      ((vBar ^ 2 / d : ℝ) : ℂ) * (z / (α : ℂ) + 1) + ((Ω * κ : ℝ) : ℂ) := by rfl
 
 @[simp]
 theorem plasticityDenom_zero_kappa (α Ω vBar d : ℝ) (z : ℂ) :
     plasticityDenom α 0 Ω vBar d z = ((vBar ^ 2 / d : ℝ) : ℂ) * (z / (α : ℂ) + 1) := by
   simp only [plasticityDenom_def, mul_zero, Complex.ofReal_zero, add_zero]
 
-/-- Effective plasticity coupling matrix $\mathcal{B}(z)$ with entries
+/-- Cleared-denominator plasticity factor $\overline{v}^2 (z + \alpha) + \alpha d \Omega \kappa$,
+agreeing with $\alpha d \cdot \mathrm{plasticityDenom}$ when $\alpha, d \neq 0$ and remaining
+well-defined at $d = 0$. -/
+noncomputable def plasticityClearedDenom (α κ Ω vBar d : ℝ) (z : ℂ) : ℂ :=
+  ((vBar ^ 2 : ℝ) : ℂ) * (z + (α : ℂ)) + ((α * d * Ω * κ : ℝ) : ℂ)
+
+theorem plasticityClearedDenom_def (α κ Ω vBar d : ℝ) (z : ℂ) :
+    plasticityClearedDenom α κ Ω vBar d z =
+      ((vBar ^ 2 : ℝ) : ℂ) * (z + (α : ℂ)) + ((α * d * Ω * κ : ℝ) : ℂ) := by rfl
+
+theorem plasticityClearedDenom_eq_mul_plasticityDenom {α : ℝ} (hα : α ≠ 0) (κ Ω vBar : ℝ)
+    {d : ℝ} (hd : d ≠ 0) (z : ℂ) :
+    plasticityClearedDenom α κ Ω vBar d z =
+      (α : ℂ) * (d : ℂ) * plasticityDenom α κ Ω vBar d z := by
+  have hαc : (α : ℂ) ≠ 0 := Complex.ofReal_ne_zero.mpr hα
+  have hdc : (d : ℂ) ≠ 0 := Complex.ofReal_ne_zero.mpr hd
+  rw [plasticityClearedDenom_def, plasticityDenom_def]
+  push_cast
+  field_simp [hαc, hdc]
+
+theorem plasticityFeedback_eq_cleared {α : ℝ} (hα : α ≠ 0) (κ Ω : ℝ) {vBar d : ℝ}
+    (hvBar : vBar ≠ 0) (hd : d ≠ 0) (c z : ℂ)
+    (hdenom : plasticityClearedDenom α κ Ω vBar d z ≠ 0) :
+    ((Ω * κ : ℝ) : ℂ) * c * (1 - Complex.exp (-z * ((d / vBar : ℝ) : ℂ))) /
+        plasticityDenom α κ Ω vBar d z =
+      ((α * d * Ω * κ : ℝ) : ℂ) * c * (1 - Complex.exp (-z * ((d / vBar : ℝ) : ℂ))) /
+        plasticityClearedDenom α κ Ω vBar d z := by
+  let _ := hvBar
+  have hden1 : plasticityDenom α κ Ω vBar d z ≠ 0 := fun h0 ↦ hdenom (by
+    rw [plasticityClearedDenom_eq_mul_plasticityDenom hα κ Ω vBar hd z, h0, mul_zero])
+  rw [div_eq_div_iff hden1 hdenom,
+    plasticityClearedDenom_eq_mul_plasticityDenom hα κ Ω vBar hd z]
+  push_cast
+  ring
+
+/-- Effective plasticity coupling matrix $\mathcal{B}(z)$ (Eq. (34)) in cleared-denominator form:
 $\mathcal{B}_{ij}(z) = \mathcal{J}_{ij}(z) - \delta_{ij} k_i +
-  \frac{\Omega \kappa \mathcal{J}_{ij}(0)(1 - \mathrm{e}^{-z\overline{\tau}_{ij}})}
-       {\frac{\overline{v}_{ij}^2}{d_{ij}}\left(\frac{z}{\alpha} + 1\right) + \Omega\kappa}$,
+  \frac{\alpha d_{ij} \Omega \kappa \mathcal{J}_{ij}(0)(1 - \mathrm{e}^{-z\overline{\tau}_{ij}})}
+       {\overline{v}_{ij}^2 (z + \alpha) + \alpha d_{ij} \Omega\kappa}$,
 where $\overline{\tau}_{ij} = d_{ij} / \overline{v}_{ij}$ and $k_i = \sum_m \mathcal{J}_{im}(0)$.
--/
+Whenever $\alpha, d_{ij}, \overline{v}_{ij} \neq 0$ and the denominator is nonzero, this agrees
+identically with the divided Eq. (34) form (`plasticityMatrix_apply_eq_div_d`); when
+$d_{ij} = 0$, $\overline{\tau}_{ij} = 0$ and the feedback term vanishes without dividing by
+$d_{ij}$. -/
 noncomputable def plasticityMatrix (σ α κ Ω : ℝ) {ι : Type*} [Fintype ι] [DecidableEq ι]
     (W vBar d : ι → ι → ℝ) (H : ℝ → ℝ) (ϕ : ι → ℝ) (z : ℂ) : Matrix ι ι ℂ :=
   let τBar : ι → ι → ℝ := fun i j ↦ d i j / vBar i j
   Matrix.of fun i j ↦
     delayJacobian σ W τBar H Ω ϕ z i j -
       (if i = j then (rowSumZero σ W τBar H Ω ϕ i : ℂ) else 0) +
-      ((Ω * κ : ℝ) : ℂ) * delayJacobian σ W τBar H Ω ϕ 0 i j *
-        (1 - Complex.exp (-z * (τBar i j : ℂ))) / plasticityDenom α κ Ω (vBar i j) (d i j) z
+      ((α * d i j * Ω * κ : ℝ) : ℂ) * delayJacobian σ W τBar H Ω ϕ 0 i j *
+        (1 - Complex.exp (-z * (τBar i j : ℂ))) /
+        plasticityClearedDenom α κ Ω (vBar i j) (d i j) z
 
 theorem plasticityMatrix_def (σ α κ Ω : ℝ) {ι : Type*} [Fintype ι] [DecidableEq ι]
     (W vBar d : ι → ι → ℝ) (H : ℝ → ℝ) (ϕ : ι → ℝ) (z : ℂ) :
@@ -783,9 +778,9 @@ theorem plasticityMatrix_def (σ α κ Ω : ℝ) {ι : Type*} [Fintype ι] [Deci
       Matrix.of fun i j ↦
         delayJacobian σ W τBar H Ω ϕ z i j -
           (if i = j then (rowSumZero σ W τBar H Ω ϕ i : ℂ) else 0) +
-          ((Ω * κ : ℝ) : ℂ) * delayJacobian σ W τBar H Ω ϕ 0 i j *
+          ((α * d i j * Ω * κ : ℝ) : ℂ) * delayJacobian σ W τBar H Ω ϕ 0 i j *
             (1 - Complex.exp (-z * (τBar i j : ℂ))) /
-            plasticityDenom α κ Ω (vBar i j) (d i j) z := rfl
+            plasticityClearedDenom α κ Ω (vBar i j) (d i j) z := by rfl
 
 @[simp]
 theorem plasticityMatrix_apply (σ α κ Ω : ℝ) {ι : Type*} [Fintype ι] [DecidableEq ι]
@@ -794,10 +789,29 @@ theorem plasticityMatrix_apply (σ α κ Ω : ℝ) {ι : Type*} [Fintype ι] [De
       delayJacobian σ W (fun i' j' ↦ d i' j' / vBar i' j') H Ω ϕ z i j -
         (if i = j then
           (rowSumZero σ W (fun i' j' ↦ d i' j' / vBar i' j') H Ω ϕ i : ℂ) else 0) +
+        ((α * d i j * Ω * κ : ℝ) : ℂ) *
+          delayJacobian σ W (fun i' j' ↦ d i' j' / vBar i' j') H Ω ϕ 0 i j *
+          (1 - Complex.exp (-z * ((d i j / vBar i j : ℝ) : ℂ))) /
+          plasticityClearedDenom α κ Ω (vBar i j) (d i j) z := by rfl
+
+/-- Literal Eq. (34) divided-by-$d_{ij}$ parity: whenever $\alpha \neq 0$,
+$\overline{v}_{ij} \neq 0$, $d_{ij} \neq 0$, and the cleared denominator is nonzero, the $(i, j)$
+entry of `Papers.arxiv_2609_08619.plasticityMatrix` agrees identically with the divided form using
+`Papers.arxiv_2609_08619.plasticityDenom`. -/
+theorem plasticityMatrix_apply_eq_div_d (σ : ℝ) {α : ℝ} (hα : α ≠ 0) (κ Ω : ℝ)
+    {ι : Type*} [Fintype ι] [DecidableEq ι]
+    (W : ι → ι → ℝ) {vBar d : ι → ι → ℝ} (H : ℝ → ℝ) (ϕ : ι → ℝ) (z : ℂ) (i j : ι)
+    (hvBar : vBar i j ≠ 0) (hd : d i j ≠ 0)
+    (hdenom : plasticityClearedDenom α κ Ω (vBar i j) (d i j) z ≠ 0) :
+    plasticityMatrix σ α κ Ω W vBar d H ϕ z i j =
+      delayJacobian σ W (fun i' j' ↦ d i' j' / vBar i' j') H Ω ϕ z i j -
+        (if i = j then
+          (rowSumZero σ W (fun i' j' ↦ d i' j' / vBar i' j') H Ω ϕ i : ℂ) else 0) +
         ((Ω * κ : ℝ) : ℂ) *
           delayJacobian σ W (fun i' j' ↦ d i' j' / vBar i' j') H Ω ϕ 0 i j *
           (1 - Complex.exp (-z * ((d i j / vBar i j : ℝ) : ℂ))) /
-          plasticityDenom α κ Ω (vBar i j) (d i j) z := rfl
+          plasticityDenom α κ Ω (vBar i j) (d i j) z := by
+  rw [plasticityMatrix_apply, plasticityFeedback_eq_cleared hα κ Ω hvBar hd _ z hdenom]
 
 @[simp]
 theorem plasticityMatrix_add_const (σ α κ Ω : ℝ) {ι : Type*} [Fintype ι] [DecidableEq ι]
@@ -814,7 +828,7 @@ noncomputable def plasticityCharDet (σ α κ Ω : ℝ) {ι : Type*} [Fintype ι
 theorem plasticityCharDet_def (σ α κ Ω : ℝ) {ι : Type*} [Fintype ι] [DecidableEq ι]
     (W vBar d : ι → ι → ℝ) (H : ℝ → ℝ) (ϕ : ι → ℝ) (z : ℂ) :
     plasticityCharDet σ α κ Ω W vBar d H ϕ z =
-      (z • (1 : Matrix ι ι ℂ) - plasticityMatrix σ α κ Ω W vBar d H ϕ z).det := rfl
+      (z • (1 : Matrix ι ι ℂ) - plasticityMatrix σ α κ Ω W vBar d H ϕ z).det := by rfl
 
 @[simp]
 theorem plasticityCharDet_add_const (σ α κ Ω : ℝ) {ι : Type*} [Fintype ι] [DecidableEq ι]
@@ -823,128 +837,105 @@ theorem plasticityCharDet_add_const (σ α κ Ω : ℝ) {ι : Type*} [Fintype ι
       plasticityCharDet σ α κ Ω W vBar d H ϕ z := by
   simp only [plasticityCharDet_def, plasticityMatrix_add_const]
 
-/-- At $\kappa = 0$, whenever $\alpha \neq 0$, $d_{ij} \neq 0$, $\overline{v}_{ij} \neq 0$, and
-$z \neq -\alpha$, `Papers.arxiv_2609_08619.plasticityMatrix` has nonzero denominators and reduces
-to $-\mathcal{L}(z)$ from `Papers.arxiv_2609_08619.delayLaplacian` at delays
-$\overline{\tau}_{ij} = d_{ij}/\overline{v}_{ij}$. -/
+/-- At $\kappa = 0$, whenever $\alpha \neq 0$, $\overline{v}_{ij} \neq 0$, and $z \neq -\alpha$,
+`Papers.arxiv_2609_08619.plasticityMatrix` has nonzero cleared denominators and reduces to
+$-\mathcal{L}(z)$ from `Papers.arxiv_2609_08619.delayLaplacian` at delays
+$\overline{\tau}_{ij} = d_{ij}/\overline{v}_{ij}$ (including $d_{ij} = 0$). -/
 theorem plasticityMatrix_zero_kappa (σ : ℝ) {α : ℝ} (hα : α ≠ 0) (Ω : ℝ)
     {ι : Type*} [Fintype ι] [DecidableEq ι]
-    (W : ι → ι → ℝ) {vBar d : ι → ι → ℝ}
-    (hvBar : ∀ i j : ι, vBar i j ≠ 0) (hd : ∀ i j : ι, d i j ≠ 0)
+    (W : ι → ι → ℝ) {vBar d : ι → ι → ℝ} (hvBar : ∀ i j : ι, vBar i j ≠ 0)
     (H : ℝ → ℝ) (ϕ : ι → ℝ) {z : ℂ} (hz : z ≠ -(α : ℂ)) :
     plasticityMatrix σ α 0 Ω W vBar d H ϕ z =
       -delayLaplacian σ W (fun i j ↦ d i j / vBar i j) H Ω ϕ z := by
-  have hαc : (α : ℂ) ≠ 0 := Complex.ofReal_ne_zero.mpr hα
+  let _ := hα
   ext i j
-  have hden : plasticityDenom α 0 Ω (vBar i j) (d i j) z ≠ 0 := by
-    rw [plasticityDenom_zero_kappa]
-    have h1 : ((vBar i j ^ 2 / d i j : ℝ) : ℂ) ≠ 0 :=
-      Complex.ofReal_ne_zero.mpr (div_ne_zero (pow_ne_zero 2 (hvBar i j)) (hd i j))
-    have h2 : z / (α : ℂ) + 1 ≠ 0 := by
-      rw [div_add_one hαc]
-      exact div_ne_zero (fun hsum ↦ hz (eq_neg_of_add_eq_zero_left hsum)) hαc
-    exact mul_ne_zero h1 h2
-  have hfb : ((Ω * 0 : ℝ) : ℂ) *
+  have hden : plasticityClearedDenom α 0 Ω (vBar i j) (d i j) z ≠ 0 := by
+    rw [plasticityClearedDenom_def, mul_zero, Complex.ofReal_zero, add_zero]
+    exact mul_ne_zero (Complex.ofReal_ne_zero.mpr (pow_ne_zero 2 (hvBar i j)))
+      (fun hsum ↦ hz (eq_neg_of_add_eq_zero_left hsum))
+  have hfb : ((α * d i j * Ω * 0 : ℝ) : ℂ) *
       delayJacobian σ W (fun i' j' ↦ d i' j' / vBar i' j') H Ω ϕ 0 i j *
       (1 - Complex.exp (-z * ((d i j / vBar i j : ℝ) : ℂ))) /
-      plasticityDenom α 0 Ω (vBar i j) (d i j) z = 0 := by
-    rw [div_eq_iff hden]; simp only [mul_zero, Complex.ofReal_zero, zero_mul]
-  rw [plasticityMatrix_apply, Matrix.neg_apply, delayLaplacian_apply, hfb, add_zero]
-  ring
+      plasticityClearedDenom α 0 Ω (vBar i j) (d i j) z = 0 := by
+    rw [div_eq_iff hden]; simp
+  rw [plasticityMatrix_apply, Matrix.neg_apply, delayLaplacian_apply, hfb, add_zero]; ring
 
-/-- At $\kappa = 0$, whenever $\alpha \neq 0$, $d_{ij} \neq 0$, $\overline{v}_{ij} \neq 0$, and
-$z \neq -\alpha$, `Papers.arxiv_2609_08619.plasticityCharDet` reduces to
-`Papers.arxiv_2609_08619.charDet`. -/
+/-- At $\kappa = 0$, whenever $\alpha \neq 0$, $\overline{v}_{ij} \neq 0$, and $z \neq -\alpha$,
+`Papers.arxiv_2609_08619.plasticityCharDet` reduces to `Papers.arxiv_2609_08619.charDet`. -/
 theorem plasticityCharDet_zero_kappa (σ : ℝ) {α : ℝ} (hα : α ≠ 0) (Ω : ℝ)
     {ι : Type*} [Fintype ι] [DecidableEq ι]
-    (W : ι → ι → ℝ) {vBar d : ι → ι → ℝ}
-    (hvBar : ∀ i j : ι, vBar i j ≠ 0) (hd : ∀ i j : ι, d i j ≠ 0)
+    (W : ι → ι → ℝ) {vBar d : ι → ι → ℝ} (hvBar : ∀ i j : ι, vBar i j ≠ 0)
     (H : ℝ → ℝ) (ϕ : ι → ℝ) {z : ℂ} (hz : z ≠ -(α : ℂ)) :
     plasticityCharDet σ α 0 Ω W vBar d H ϕ z =
       charDet σ W (fun i j ↦ d i j / vBar i j) H Ω ϕ z := by
-  rw [plasticityCharDet_def, plasticityMatrix_zero_kappa σ hα Ω W hvBar hd H ϕ hz, sub_neg_eq_add,
+  rw [plasticityCharDet_def, plasticityMatrix_zero_kappa σ hα Ω W hvBar H ϕ hz, sub_neg_eq_add,
     charDet_def, charMatrix_def]
 
-/-- At $z = 0$, whenever $\alpha \neq 0$, $d_{ij} \neq 0$, $\overline{v}_{ij} \neq 0$, and
-$\overline{v}_{ij}^2 + \Omega \kappa d_{ij} \neq 0$ (so `plasticityDenom` at $z = 0$ is nonzero),
-the plasticity feedback term vanishes cleanly and `Papers.arxiv_2609_08619.plasticityMatrix`
-equals $-\mathcal{L}(0)$. -/
+/-- At $z = 0$, whenever $\alpha \neq 0$, $\overline{v}_{ij} \neq 0$, and
+$\overline{v}_{ij}^2 + \Omega \kappa d_{ij} \neq 0$, the plasticity feedback term vanishes
+cleanly (including when $d_{ij} = 0$) and `Papers.arxiv_2609_08619.plasticityMatrix` equals
+$-\mathcal{L}(0)$. -/
 theorem plasticityMatrix_zero (σ : ℝ) {α : ℝ} (hα : α ≠ 0) (κ Ω : ℝ)
     {ι : Type*} [Fintype ι] [DecidableEq ι]
-    (W : ι → ι → ℝ) {vBar d : ι → ι → ℝ}
-    (hvBar : ∀ i j : ι, vBar i j ≠ 0) (hd : ∀ i j : ι, d i j ≠ 0)
+    (W : ι → ι → ℝ) {vBar d : ι → ι → ℝ} (hvBar : ∀ i j : ι, vBar i j ≠ 0)
     (hdenom : ∀ i j : ι, vBar i j ^ 2 + Ω * κ * d i j ≠ 0)
     (H : ℝ → ℝ) (ϕ : ι → ℝ) :
     plasticityMatrix σ α κ Ω W vBar d H ϕ 0 =
       -delayLaplacian σ W (fun i j ↦ d i j / vBar i j) H Ω ϕ 0 := by
-  have hαc : (α : ℂ) ≠ 0 := Complex.ofReal_ne_zero.mpr hα
+  let _ := hvBar
   ext i j
-  have h0divα : (0 : ℂ) / (α : ℂ) = 0 := (div_eq_iff hαc).mpr (zero_mul _).symm
-  have hden : plasticityDenom α κ Ω (vBar i j) (d i j) 0 ≠ 0 := by
-    rw [plasticityDenom_def, h0divα, zero_add, mul_one, ← Complex.ofReal_add]
-    refine Complex.ofReal_ne_zero.mpr ?_
-    rw [div_add' _ _ _ (hd i j)]
-    exact div_ne_zero (hdenom i j) (hd i j)
-  have hexp0 : (1 : ℂ) - Complex.exp (-(0 : ℂ) * ((d i j / vBar i j : ℝ) : ℂ)) = 0 := by
-    have hτ : (d i j / vBar i j) * vBar i j = d i j := div_mul_cancel₀ (d i j) (hvBar i j)
-    have harg : -(0 : ℂ) * ((d i j / vBar i j : ℝ) : ℂ) =
-        -(0 : ℂ) * (((d i j : ℂ) / (vBar i j : ℂ))) := by
-      rw [← hτ]; push_cast; field_simp [Complex.ofReal_ne_zero.mpr (hvBar i j)]
-    rw [harg, neg_zero, zero_mul, Complex.exp_zero, sub_self]
-  have hfb : ((Ω * κ : ℝ) : ℂ) *
+  have hden : plasticityClearedDenom α κ Ω (vBar i j) (d i j) 0 ≠ 0 := by
+    rw [plasticityClearedDenom_def, zero_add, ← Complex.ofReal_mul, ← Complex.ofReal_add]
+    exact Complex.ofReal_ne_zero.mpr (by
+      rw [show vBar i j ^ 2 * α + α * d i j * Ω * κ = α * (vBar i j ^ 2 + Ω * κ * d i j) by ring]
+      exact mul_ne_zero hα (hdenom i j))
+  have hfb : ((α * d i j * Ω * κ : ℝ) : ℂ) *
       delayJacobian σ W (fun i' j' ↦ d i' j' / vBar i' j') H Ω ϕ 0 i j *
       (1 - Complex.exp (-(0 : ℂ) * ((d i j / vBar i j : ℝ) : ℂ))) /
-      plasticityDenom α κ Ω (vBar i j) (d i j) 0 = 0 := by
-    rw [div_eq_iff hden, hexp0, mul_zero, zero_mul]
-  rw [plasticityMatrix_apply, Matrix.neg_apply, delayLaplacian_apply, hfb, add_zero]
-  ring
+      plasticityClearedDenom α κ Ω (vBar i j) (d i j) 0 = 0 := by
+    rw [div_eq_iff hden, neg_zero, zero_mul, Complex.exp_zero, sub_self, mul_zero, zero_mul]
+  rw [plasticityMatrix_apply, Matrix.neg_apply, delayLaplacian_apply, hfb, add_zero]; ring
 
 /-- Phase-shift zero-mode eigenvector: $(1, \ldots, 1) \in \ker \mathcal{B}(0)$ under non-vanishing
-divisor hypotheses. -/
+cleared-denominator hypotheses (allowing $d_{ij} = 0$). -/
 theorem plasticityMatrix_zero_mulVec_ones (σ : ℝ) {α : ℝ} (hα : α ≠ 0) (κ Ω : ℝ)
     {ι : Type*} [Fintype ι] [DecidableEq ι]
-    (W : ι → ι → ℝ) {vBar d : ι → ι → ℝ}
-    (hvBar : ∀ i j : ι, vBar i j ≠ 0) (hd : ∀ i j : ι, d i j ≠ 0)
+    (W : ι → ι → ℝ) {vBar d : ι → ι → ℝ} (hvBar : ∀ i j : ι, vBar i j ≠ 0)
     (hdenom : ∀ i j : ι, vBar i j ^ 2 + Ω * κ * d i j ≠ 0)
     (H : ℝ → ℝ) (ϕ : ι → ℝ) :
     (plasticityMatrix σ α κ Ω W vBar d H ϕ 0).mulVec (fun _ ↦ (1 : ℂ)) = 0 := by
-  rw [plasticityMatrix_zero σ hα κ Ω W hvBar hd hdenom H ϕ, Matrix.neg_mulVec,
+  rw [plasticityMatrix_zero σ hα κ Ω W hvBar hdenom H ϕ, Matrix.neg_mulVec,
     delayLaplacian_zero_mulVec_ones, neg_zero]
 
-/-- On any nonempty network with non-vanishing divisors at $z = 0$, $\lambda = 0$ is always a root
-of `Papers.arxiv_2609_08619.plasticityCharDet`. -/
+/-- On any nonempty network with non-vanishing cleared denominators at $z = 0$ (allowing
+$d_{ij} = 0$), $\lambda = 0$ is always a root of `Papers.arxiv_2609_08619.plasticityCharDet`. -/
 theorem plasticityCharDet_zero (σ : ℝ) {α : ℝ} (hα : α ≠ 0) (κ Ω : ℝ)
     {ι : Type*} [Fintype ι] [DecidableEq ι] [Nonempty ι]
-    (W : ι → ι → ℝ) {vBar d : ι → ι → ℝ}
-    (hvBar : ∀ i j : ι, vBar i j ≠ 0) (hd : ∀ i j : ι, d i j ≠ 0)
+    (W : ι → ι → ℝ) {vBar d : ι → ι → ℝ} (hvBar : ∀ i j : ι, vBar i j ≠ 0)
     (hdenom : ∀ i j : ι, vBar i j ^ 2 + Ω * κ * d i j ≠ 0)
     (H : ℝ → ℝ) (ϕ : ι → ℝ) :
     plasticityCharDet σ α κ Ω W vBar d H ϕ 0 = 0 := by
-  rw [plasticityCharDet_def, plasticityMatrix_zero σ hα κ Ω W hvBar hd hdenom H ϕ, sub_neg_eq_add,
+  rw [plasticityCharDet_def, plasticityMatrix_zero σ hα κ Ω W hvBar hdenom H ϕ, sub_neg_eq_add,
     ← charMatrix_def, ← charDet_def]
   exact charDet_zero σ W (fun i j ↦ d i j / vBar i j) H Ω ϕ
 
-/-- Along any plastic phase-locked state with $\alpha > 0$, $d_{ij} > 0$, and $0 < v_{ij}^0 \le
-\overline{v}_{ij}$ on a nonempty network, $\lambda = 0$ is a root of
-`Papers.arxiv_2609_08619.plasticityCharDet`. -/
+/-- Along any plastic phase-locked state with $\alpha > 0$, $d_{ij} \ge 0$ (allowing $d_{ii} = 0$
+on metric distance matrices), and $0 < v_{ij}^0 \le \overline{v}_{ij}$ on a nonempty network,
+$\lambda = 0$ is a root of `Papers.arxiv_2609_08619.plasticityCharDet`. -/
 theorem plasticityCharDet_zero_of_isPlasticPhaseLockedState
     {ω σ α κ Ω : ℝ} {ι : Type*} [Fintype ι] [DecidableEq ι] [Nonempty ι]
     {W v₀ d : ι → ι → ℝ} {H : ℝ → ℝ} {ϕ : ι → ℝ} {vBar : ι → ι → ℝ}
     (hlock : IsPlasticPhaseLockedState ω σ κ W v₀ d H Ω ϕ vBar)
-    (hα : 0 < α) (hd : ∀ i j : ι, 0 < d i j) (hv₀ : ∀ i j : ι, 0 < v₀ i j)
+    (hα : 0 < α) (_hd : ∀ i j : ι, 0 ≤ d i j) (hv₀ : ∀ i j : ι, 0 < v₀ i j)
     (hvle : ∀ i j : ι, v₀ i j ≤ vBar i j) :
     plasticityCharDet σ α κ Ω W vBar d H ϕ 0 = 0 := by
   refine plasticityCharDet_zero σ hα.ne' κ Ω W
-    (fun i j ↦ (lt_of_lt_of_le (hv₀ i j) (hvle i j)).ne')
-    (fun i j ↦ (hd i j).ne') (fun i j ↦ ?_) H ϕ
+    (fun i j ↦ (lt_of_lt_of_le (hv₀ i j) (hvle i j)).ne') (fun i j ↦ ?_) H ϕ
   have hvBar : 0 < vBar i j := hlock.1 i j
-  have hstat := hlock.2.1 i j
-  have hmul : κ * Ω * d i j = (vBar i j - v₀ i j) * vBar i j := by
-    have hm := congrArg (fun x ↦ x * vBar i j) hstat
-    rw [add_mul, div_mul_cancel₀ _ hvBar.ne'] at hm; linarith
+  have hhm := congrArg (fun x ↦ x * vBar i j) (hlock.2.1 i j)
+  rw [add_mul, div_mul_cancel₀ _ hvBar.ne'] at hhm
   have hnonneg : 0 ≤ Ω * κ * d i j := by
-    have hvsub : 0 ≤ vBar i j - v₀ i j := sub_nonneg.mpr (hvle i j)
-    linarith [mul_nonneg hvsub hvBar.le]
+    nlinarith [sub_nonneg.mpr (hvle i j), hvBar.le]
   exact (add_pos_of_pos_of_nonneg (sq_pos_of_pos hvBar) hnonneg).ne'
 
 private lemma exp_sub_real_eq (z : ℂ) (t τ : ℝ) :
@@ -973,7 +964,7 @@ $d_{ij} \neq 0$, a separable ansatz $\delta\theta_i(t) = u_i \mathrm{e}^{z t}$ a
 $\delta v_{ij}(t) = w_{ij} \mathrm{e}^{z t}$ with delay amplitude
 $r_{ij} = -(d_{ij} / \overline{v}_{ij}^2) w_{ij}$ solves the complexified linearized firing-rate
 plasticity and state-dependent phase equations iff $(u, r)$ satisfies the coupled spectral system
-( and ). -/
+(Eqs. (32) and (33)). -/
 theorem expMode_plasticity_coupled_iff (σ : ℝ) {α : ℝ} (hα : α ≠ 0) (κ Ω : ℝ)
     {ι : Type*} [Fintype ι] (W : ι → ι → ℝ) {vBar d : ι → ι → ℝ}
     (hvBar : ∀ i j : ι, vBar i j ≠ 0) (hd : ∀ i j : ι, d i j ≠ 0)
@@ -1011,8 +1002,7 @@ theorem expMode_plasticity_coupled_iff (σ : ℝ) {α : ℝ} (hα : α ≠ 0) (�
   have hderiv_w (t : ℝ) (i j : ι) :
       HasDerivAt (fun s : ℝ ↦ wAmp i j * Complex.exp (z * (s : ℂ)))
         (z * (wAmp i j * Complex.exp (z * (t : ℂ)))) t := by
-    have hexp := hasDerivAt_expMode (fun _ : Unit ↦ wAmp i j) z t ()
-    simpa only [expMode_apply] using hexp
+    simpa only [expMode_apply] using hasDerivAt_expMode (fun _ : Unit ↦ wAmp i j) z t ()
   constructor
   · rintro ⟨hrw, hw, hu⟩
     have hwr : ∀ i j : ι, wAmp i j = -((vBar i j ^ 2 / d i j : ℝ) : ℂ) * r i j :=
@@ -1038,8 +1028,7 @@ theorem expMode_plasticity_coupled_iff (σ : ℝ) {α : ℝ} (hα : α ≠ 0) (�
       have hmul := congrArg (fun x : ℂ ↦ (α : ℂ) * (x * Complex.exp (z * (t : ℂ)))) (hr i j)
       simp only [expMode_apply, exp_sub_real_eq]
       have hr_eq : -((d i j / vBar i j ^ 2 : ℝ) : ℂ) * (wAmp i j * Complex.exp (z * (t : ℂ))) =
-          r i j * Complex.exp (z * (t : ℂ)) := by
-        rw [← mul_assoc, ← hrw i j]
+          r i j * Complex.exp (z * (t : ℂ)) := by rw [← mul_assoc, ← hrw i j]
       rw [hr_eq, hwr i j]
       have hlhs :
           (α : ℂ) * (-(((vBar i j ^ 2 / d i j : ℝ) : ℂ) * (z / (α : ℂ) + 1)) * r i j *
@@ -1051,91 +1040,108 @@ theorem expMode_plasticity_coupled_iff (σ : ℝ) {α : ℝ} (hα : α ≠ 0) (�
           rw [mul_add, mul_one, mul_div_cancel₀ _ hαc]
         linear_combination
           -((vBar i j ^ 2 / d i j : ℝ) : ℂ) * r i j * Complex.exp (z * (t : ℂ)) * hzα
-      rw [hlhs] at hmul
-      linear_combination hmul
+      rw [hlhs] at hmul; linear_combination hmul
     · refine (hasDerivAt_expMode u z t i).congr_deriv ?_
-      rw [complex_stateDep_linearized_rhs_expMode, ← hu i, expMode_apply]
-      ring
+      rw [complex_stateDep_linearized_rhs_expMode, ← hu i, expMode_apply]; ring
 
-/-- Schur-complement elimination equivalence: whenever $\alpha \neq 0$, $\overline{v}_{ij} \neq 0$,
-$d_{ij} \neq 0$, and the cleared denominator $\overline{v}_{ij}^2 (z + \alpha) + \alpha d_{ij}
-\Omega \kappa \neq 0$ (equivalently `plasticityDenom ≠ 0`) for all $(i, j)$, $(u, r)$ solves at
-stationary delays $\overline{\tau}_{ij}$ ($\overline{v}_{ij}
-\overline{\tau}_{ij} = d_{ij}$) iff $r_{ij}$ satisfies the elimination formula and
-$\mathcal{B}(z) u = z u$. -/
+/-- For $d \neq 0$, Eq. (32) dividing by $d$ is equivalent to the cleared-denominator equation
+$-\overline{v}^2 (z / \alpha + 1) r = d \kappa (\Omega r + u (1 - \mathrm{e}^{-z\overline{\tau}}))$.
+-/
+theorem coupledMode_div_d_iff_cleared {α κ Ω vBar d : ℝ} (hd : d ≠ 0) (τBar : ℝ) (u r z : ℂ) :
+    (-(((vBar ^ 2 / d : ℝ) : ℂ) * (z / (α : ℂ) + 1)) * r =
+        (κ : ℂ) * ((Ω : ℂ) * r + u * (1 - Complex.exp (-z * (τBar : ℂ))))) ↔
+      (-((vBar ^ 2 : ℝ) : ℂ) * (z / (α : ℂ) + 1) * r =
+        (d : ℂ) * (κ : ℂ) * ((Ω : ℂ) * r + u * (1 - Complex.exp (-z * (τBar : ℂ))))) := by
+  have hdc : (d : ℂ) ≠ 0 := Complex.ofReal_ne_zero.mpr hd
+  have hdiv : (d : ℂ) * ((vBar ^ 2 / d : ℝ) : ℂ) = ((vBar ^ 2 : ℝ) : ℂ) := by
+    push_cast; field_simp [hdc]
+  constructor <;> intro h
+  · have hmul := congrArg (fun x : ℂ ↦ (d : ℂ) * x) h
+    linear_combination hmul + (z / (α : ℂ) + 1) * r * hdiv
+  · exact mul_left_cancel₀ hdc (by linear_combination h - (z / (α : ℂ) + 1) * r * hdiv)
+
+/-- Schur-complement elimination equivalence (including zero-distance pairs $d_{ij} = 0$):
+whenever $\alpha \neq 0$, $\overline{v}_{ij} \neq 0$, and the cleared denominator
+`plasticityClearedDenom` $\overline{v}_{ij}^2 (z + \alpha) + \alpha d_{ij} \Omega \kappa \neq 0$
+for all $(i, j)$, $(u, r)$ solves the cleared-denominator Eq. (32) and Eq. (33) at stationary
+delays $\overline{\tau}_{ij}$ ($\overline{v}_{ij} \overline{\tau}_{ij} = d_{ij}$) iff $r_{ij}$
+satisfies the cleared elimination formula and $\mathcal{B}(z) u = z u$. -/
 theorem coupledMode_iff_mulVec_plasticityMatrix (σ : ℝ) {α : ℝ} (hα : α ≠ 0) (κ Ω : ℝ)
     {ι : Type*} [Fintype ι] [DecidableEq ι]
-    (W : ι → ι → ℝ) {vBar d τBar : ι → ι → ℝ}
-    (hvBar : ∀ i j : ι, vBar i j ≠ 0) (hd : ∀ i j : ι, d i j ≠ 0)
+    (W : ι → ι → ℝ) {vBar d τBar : ι → ι → ℝ} (hvBar : ∀ i j : ι, vBar i j ≠ 0)
     (hτ : ∀ i j : ι, vBar i j * τBar i j = d i j)
-    (H : ℝ → ℝ) (ϕ : ι → ℝ)
-    (u : ι → ℂ) (r : ι → ι → ℂ) (z : ℂ)
-    (hdenom : ∀ i j : ι,
-      ((vBar i j ^ 2 : ℝ) : ℂ) * (z + (α : ℂ)) + ((α * d i j * Ω * κ : ℝ) : ℂ) ≠ 0) :
-    ((∀ i j : ι, -(((vBar i j ^ 2 / d i j : ℝ) : ℂ) * (z / (α : ℂ) + 1)) * r i j =
-          (κ : ℂ) * ((Ω : ℂ) * r i j +
+    (H : ℝ → ℝ) (ϕ : ι → ℝ) (u : ι → ℂ) (r : ι → ι → ℂ) (z : ℂ)
+    (hdenom : ∀ i j : ι, plasticityClearedDenom α κ Ω (vBar i j) (d i j) z ≠ 0) :
+    ((∀ i j : ι, -((vBar i j ^ 2 : ℝ) : ℂ) * (z / (α : ℂ) + 1) * r i j =
+          (d i j : ℂ) * (κ : ℂ) * ((Ω : ℂ) * r i j +
             u j * (1 - Complex.exp (-z * (τBar i j : ℂ))))) ∧
       (∀ i : ι, z * u i = ∑ j : ι,
         (delayJacobian σ W τBar H Ω ϕ z i j * u j -
-          delayJacobian σ W τBar H Ω ϕ 0 i j *
-            (u i + (Ω : ℂ) * r i j)))) ↔
-      ((∀ i j : ι, r i j = -((κ : ℂ) * u j *
-          (1 - Complex.exp (-z * (τBar i j : ℂ)))) /
-          plasticityDenom α κ Ω (vBar i j) (d i j) z) ∧
+          delayJacobian σ W τBar H Ω ϕ 0 i j * (u i + (Ω : ℂ) * r i j)))) ↔
+      ((∀ i j : ι, r i j = -((α * d i j * κ : ℝ) : ℂ) * u j *
+          (1 - Complex.exp (-z * (τBar i j : ℂ))) /
+          plasticityClearedDenom α κ Ω (vBar i j) (d i j) z) ∧
         (plasticityMatrix σ α κ Ω W vBar d H ϕ z).mulVec u = z • u) := by
   have hτ_eq : τBar = fun i j ↦ d i j / vBar i j := by
     funext i j; exact (eq_div_iff (hvBar i j)).mpr (by rw [mul_comm, hτ i j])
   subst hτ_eq
   have hαc : (α : ℂ) ≠ 0 := Complex.ofReal_ne_zero.mpr hα
-  have hden_ne : ∀ i j : ι, plasticityDenom α κ Ω (vBar i j) (d i j) z ≠ 0 := fun i j ↦ by
-    have hdc : (d i j : ℂ) ≠ 0 := Complex.ofReal_ne_zero.mpr (hd i j)
-    have hrew : plasticityDenom α κ Ω (vBar i j) (d i j) z =
-        (((vBar i j ^ 2 : ℝ) : ℂ) * (z + (α : ℂ)) + ((α * d i j * Ω * κ : ℝ) : ℂ)) /
-          ((α : ℂ) * (d i j : ℂ)) := by
-      rw [plasticityDenom_def]; push_cast; field_simp [hαc, hdc]
-    rw [hrew]
-    exact div_ne_zero (hdenom i j) (mul_ne_zero hαc hdc)
   have hr_iff : ∀ i j : ι,
-      (-(((vBar i j ^ 2 / d i j : ℝ) : ℂ) * (z / (α : ℂ) + 1)) * r i j =
-          (κ : ℂ) * ((Ω : ℂ) * r i j +
+      (-((vBar i j ^ 2 : ℝ) : ℂ) * (z / (α : ℂ) + 1) * r i j =
+          (d i j : ℂ) * (κ : ℂ) * ((Ω : ℂ) * r i j +
             u j * (1 - Complex.exp (-z * ((d i j / vBar i j : ℝ) : ℂ))))) ↔
-        r i j = -((κ : ℂ) * u j *
-            (1 - Complex.exp (-z * ((d i j / vBar i j : ℝ) : ℂ)))) /
-            plasticityDenom α κ Ω (vBar i j) (d i j) z := fun i j ↦ by
-    rw [eq_div_iff (hden_ne i j), plasticityDenom_def]; push_cast
-    exact ⟨fun h ↦ by linear_combination -h, fun h ↦ by linear_combination -h⟩
+        r i j = -((α * d i j * κ : ℝ) : ℂ) * u j *
+            (1 - Complex.exp (-z * ((d i j / vBar i j : ℝ) : ℂ))) /
+            plasticityClearedDenom α κ Ω (vBar i j) (d i j) z := fun i j ↦ by
+    rw [eq_div_iff (hdenom i j), plasticityClearedDenom_def]
+    have hzα : (α : ℂ) * (z / (α : ℂ) + 1) = z + (α : ℂ) := by
+      rw [mul_add, mul_one, mul_div_cancel₀ _ hαc]
+    simp only [Complex.ofReal_mul]
+    constructor <;> intro h
+    · have hmul := congrArg (fun x : ℂ ↦ (α : ℂ) * x) h
+      rw [show (α : ℂ) * (-((vBar i j ^ 2 : ℝ) : ℂ) * (z / (α : ℂ) + 1) * r i j) =
+        -((vBar i j ^ 2 : ℝ) : ℂ) * r i j * ((α : ℂ) * (z / (α : ℂ) + 1)) by ring, hzα] at hmul
+      linear_combination -hmul
+    · have h1 : (α : ℂ) * (-((vBar i j ^ 2 : ℝ) : ℂ) * (z / (α : ℂ) + 1) * r i j -
+          (d i j : ℂ) * (κ : ℂ) * ((Ω : ℂ) * r i j +
+            u j * (1 - Complex.exp (-z * ((d i j / vBar i j : ℝ) : ℂ))))) = 0 := by
+        rw [show (α : ℂ) * (-((vBar i j ^ 2 : ℝ) : ℂ) * (z / (α : ℂ) + 1) * r i j -
+          (d i j : ℂ) * (κ : ℂ) * ((Ω : ℂ) * r i j +
+            u j * (1 - Complex.exp (-z * ((d i j / vBar i j : ℝ) : ℂ))))) =
+          -((vBar i j ^ 2 : ℝ) : ℂ) * r i j * ((α : ℂ) * (z / (α : ℂ) + 1)) -
+          (α : ℂ) * ((d i j : ℂ) * (κ : ℂ) * ((Ω : ℂ) * r i j +
+            u j * (1 - Complex.exp (-z * ((d i j / vBar i j : ℝ) : ℂ))))) by ring, hzα]
+        linear_combination -h
+      exact sub_eq_zero.mp ((mul_eq_zero.mp h1).resolve_left hαc)
   have hrow : ∀ i : ι,
-      (∀ j : ι, r i j = -((κ : ℂ) * u j *
-          (1 - Complex.exp (-z * ((d i j / vBar i j : ℝ) : ℂ)))) /
-          plasticityDenom α κ Ω (vBar i j) (d i j) z) →
+      (∀ j : ι, r i j = -((α * d i j * κ : ℝ) : ℂ) * u j *
+          (1 - Complex.exp (-z * ((d i j / vBar i j : ℝ) : ℂ))) /
+          plasticityClearedDenom α κ Ω (vBar i j) (d i j) z) →
       (z * u i = ∑ j : ι,
           (delayJacobian σ W (fun i' j' ↦ d i' j' / vBar i' j') H Ω ϕ z i j * u j -
             delayJacobian σ W (fun i' j' ↦ d i' j' / vBar i' j') H Ω ϕ 0 i j *
               (u i + (Ω : ℂ) * r i j)) ↔
-        (plasticityMatrix σ α κ Ω W vBar d H ϕ z).mulVec u i = (z • u) i) := by
-    intro i hri
+        (plasticityMatrix σ α κ Ω W vBar d H ϕ z).mulVec u i = (z • u) i) := fun i hri ↦ by
     have hmul : (plasticityMatrix σ α κ Ω W vBar d H ϕ z).mulVec u i = ∑ j : ι,
         (delayJacobian σ W (fun i' j' ↦ d i' j' / vBar i' j') H Ω ϕ z i j * u j -
           delayJacobian σ W (fun i' j' ↦ d i' j' / vBar i' j') H Ω ϕ 0 i j *
             (u i + (Ω : ℂ) * r i j)) := by
       rw [Matrix.mulVec, dotProduct]
-      have hB :
-          (∑ j : ι, plasticityMatrix σ α κ Ω W vBar d H ϕ z i j * u j) =
-            (∑ j : ι, delayJacobian σ W (fun i' j' ↦ d i' j' / vBar i' j') H Ω ϕ z i j * u j) -
-              (rowSumZero σ W (fun i' j' ↦ d i' j' / vBar i' j') H Ω ϕ i : ℂ) * u i +
-              ∑ j : ι, ((Ω * κ : ℝ) : ℂ) *
-                delayJacobian σ W (fun i' j' ↦ d i' j' / vBar i' j') H Ω ϕ 0 i j *
-                (1 - Complex.exp (-z * ((d i j / vBar i j : ℝ) : ℂ))) /
-                plasticityDenom α κ Ω (vBar i j) (d i j) z * u j := by
-        simp only [plasticityMatrix_apply, sub_mul, add_mul, Finset.sum_add_distrib,
-          Finset.sum_sub_distrib, ite_mul, zero_mul, Finset.sum_ite_eq, Finset.mem_univ, ↓reduceIte]
-      have hJ0 :
-          (rowSumZero σ W (fun i' j' ↦ d i' j' / vBar i' j') H Ω ϕ i : ℂ) * u i =
-            ∑ j : ι, delayJacobian σ W (fun i' j' ↦ d i' j' / vBar i' j') H Ω ϕ 0 i j * u i := by
+      have hB : (∑ j : ι, plasticityMatrix σ α κ Ω W vBar d H ϕ z i j * u j) =
+          (∑ j : ι, delayJacobian σ W (fun i' j' ↦ d i' j' / vBar i' j') H Ω ϕ z i j * u j) -
+            (rowSumZero σ W (fun i' j' ↦ d i' j' / vBar i' j') H Ω ϕ i : ℂ) * u i +
+            ∑ j : ι, ((α * d i j * Ω * κ : ℝ) : ℂ) *
+              delayJacobian σ W (fun i' j' ↦ d i' j' / vBar i' j') H Ω ϕ 0 i j *
+              (1 - Complex.exp (-z * ((d i j / vBar i j : ℝ) : ℂ))) /
+              plasticityClearedDenom α κ Ω (vBar i j) (d i j) z * u j := by
+        simp only [plasticityMatrix_apply, sub_mul, add_mul,
+          Finset.sum_add_distrib, Finset.sum_sub_distrib, ite_mul, zero_mul, Finset.sum_ite_eq,
+          Finset.mem_univ, ↓reduceIte]
+      have hJ0 : (rowSumZero σ W (fun i' j' ↦ d i' j' / vBar i' j') H Ω ϕ i : ℂ) * u i =
+          ∑ j : ι, delayJacobian σ W (fun i' j' ↦ d i' j' / vBar i' j') H Ω ϕ 0 i j * u i := by
         rw [coe_rowSumZero_eq_sum_delayJacobian_zero, Finset.sum_mul]
       rw [hB, hJ0, sub_add_eq_add_sub, ← Finset.sum_add_distrib, ← Finset.sum_sub_distrib]
-      refine Finset.sum_congr rfl fun j _ ↦ ?_
-      rw [hri j]; push_cast; ring
+      exact Finset.sum_congr rfl fun j _ ↦ by rw [hri j]; push_cast; ring
     rw [hmul, Pi.smul_apply, smul_eq_mul, eq_comm]
   constructor
   · rintro ⟨hr, hu⟩
@@ -1144,41 +1150,37 @@ theorem coupledMode_iff_mulVec_plasticityMatrix (σ : ℝ) {α : ℝ} (hα : α 
   · rintro ⟨hr', hu⟩
     exact ⟨fun i j ↦ (hr_iff i j).mpr (hr' i j), fun i ↦ (hrow i (hr' i)).mpr (congrFun hu i)⟩
 
-/-- Under the elimination formula for $r$, $(u, r) \neq 0$ if and only if $u \neq 0$. -/
+/-- Under the cleared elimination formula for $r$, $(u, r) \neq 0$ if and only if $u \neq 0$. -/
 theorem coupledMode_ne_zero_iff {α κ Ω : ℝ} {ι : Type*}
     {vBar d : ι → ι → ℝ} {u : ι → ℂ} {r : ι → ι → ℂ} {z : ℂ}
-    (hr : ∀ i j : ι, r i j = -((κ : ℂ) * u j *
-        (1 - Complex.exp (-z * ((d i j / vBar i j : ℝ) : ℂ)))) /
-        plasticityDenom α κ Ω (vBar i j) (d i j) z) :
+    (hr : ∀ i j : ι, r i j = -((α * d i j * κ : ℝ) : ℂ) * u j *
+        (1 - Complex.exp (-z * ((d i j / vBar i j : ℝ) : ℂ))) /
+        plasticityClearedDenom α κ Ω (vBar i j) (d i j) z) :
     (u, r) ≠ 0 ↔ u ≠ 0 := by
   refine ⟨fun hur hu0 ↦ hur ?_, fun hu0 hur ↦ hu0 (congrArg Prod.fst hur)⟩
   ext i
   · simp only [hu0, Pi.zero_apply, Prod.fst_zero]
   · rename_i j
-    simp only [hr i j, hu0, Pi.zero_apply, mul_zero, zero_mul, neg_zero, zero_div, Prod.snd_zero]
+    simp only [hr i j, hu0, Pi.zero_apply, mul_zero, zero_mul, zero_div, Prod.snd_zero]
 
-/-- Determinant characterization of nontrivial coupled spectral modes: whenever $\alpha \neq 0$,
-$\overline{v}_{ij} \neq 0$, $d_{ij} \neq 0$, and the cleared denominator
-$\overline{v}_{ij}^2 (z + \alpha) + \alpha d_{ij} \Omega \kappa \neq 0$ for every $(i, j)$, there
-exists a nontrivial solution $(u, r) \neq 0$ to at stationary delays
-$\overline{\tau}_{ij}$ ($\overline{v}_{ij} \overline{\tau}_{ij} = d_{ij}$) iff
-`Papers.arxiv_2609_08619.plasticityCharDet σ α κ Ω W vBar d H ϕ z = 0`. -/
+/-- Determinant characterization of nontrivial coupled spectral modes (allowing $d_{ij} = 0$):
+whenever $\alpha \neq 0$, $\overline{v}_{ij} \neq 0$, and `plasticityClearedDenom` is nonzero
+for every $(i, j)$, there exists a nontrivial solution $(u, r) \neq 0$ to the cleared Eq. (32)
+and Eq. (33) at stationary delays $\overline{\tau}_{ij}$ ($\overline{v}_{ij} \overline{\tau}_{ij}
+= d_{ij}$) iff `Papers.arxiv_2609_08619.plasticityCharDet σ α κ Ω W vBar d H ϕ z = 0`. -/
 theorem exists_ne_zero_coupledMode_iff_plasticityCharDet_eq_zero
     (σ : ℝ) {α : ℝ} (hα : α ≠ 0) (κ Ω : ℝ) {ι : Type*} [Fintype ι] [DecidableEq ι]
-    (W : ι → ι → ℝ) {vBar d τBar : ι → ι → ℝ}
-    (hvBar : ∀ i j : ι, vBar i j ≠ 0) (hd : ∀ i j : ι, d i j ≠ 0)
+    (W : ι → ι → ℝ) {vBar d τBar : ι → ι → ℝ} (hvBar : ∀ i j : ι, vBar i j ≠ 0)
     (hτ : ∀ i j : ι, vBar i j * τBar i j = d i j)
     (H : ℝ → ℝ) (ϕ : ι → ℝ) (z : ℂ)
-    (hdenom : ∀ i j : ι,
-      ((vBar i j ^ 2 : ℝ) : ℂ) * (z + (α : ℂ)) + ((α * d i j * Ω * κ : ℝ) : ℂ) ≠ 0) :
+    (hdenom : ∀ i j : ι, plasticityClearedDenom α κ Ω (vBar i j) (d i j) z ≠ 0) :
     (∃ (u : ι → ℂ) (r : ι → ι → ℂ), (u, r) ≠ 0 ∧
-        (∀ i j : ι, -(((vBar i j ^ 2 / d i j : ℝ) : ℂ) * (z / (α : ℂ) + 1)) * r i j =
-            (κ : ℂ) * ((Ω : ℂ) * r i j +
+        (∀ i j : ι, -((vBar i j ^ 2 : ℝ) : ℂ) * (z / (α : ℂ) + 1) * r i j =
+            (d i j : ℂ) * (κ : ℂ) * ((Ω : ℂ) * r i j +
               u j * (1 - Complex.exp (-z * (τBar i j : ℂ))))) ∧
         (∀ i : ι, z * u i = ∑ j : ι,
           (delayJacobian σ W τBar H Ω ϕ z i j * u j -
-            delayJacobian σ W τBar H Ω ϕ 0 i j *
-              (u i + (Ω : ℂ) * r i j)))) ↔
+            delayJacobian σ W τBar H Ω ϕ 0 i j * (u i + (Ω : ℂ) * r i j)))) ↔
       plasticityCharDet σ α κ Ω W vBar d H ϕ z = 0 := by
   have hτ_eq : τBar = fun i j ↦ d i j / vBar i j := by
     funext i j; exact (eq_div_iff (hvBar i j)).mpr (by rw [mul_comm, hτ i j])
@@ -1192,18 +1194,50 @@ theorem exists_ne_zero_coupledMode_iff_plasticityCharDet_eq_zero
   rw [← hdet]
   constructor
   · rintro ⟨u, r, hur, hmode⟩
-    obtain ⟨hr, hu⟩ :=
-      (coupledMode_iff_mulVec_plasticityMatrix σ hα κ Ω W hvBar hd
-        (fun i j ↦ mul_div_cancel₀ (d i j) (hvBar i j)) H ϕ u r z hdenom).mp hmode
+    obtain ⟨hr, hu⟩ := (coupledMode_iff_mulVec_plasticityMatrix σ hα κ Ω W hvBar
+      (fun i j ↦ mul_div_cancel₀ (d i j) (hvBar i j)) H ϕ u r z hdenom).mp hmode
     exact ⟨u, (coupledMode_ne_zero_iff hr).mp hur, hu⟩
   · rintro ⟨u, hu0, hu⟩
-    let r : ι → ι → ℂ := fun i j ↦ -((κ : ℂ) * u j *
-      (1 - Complex.exp (-z * ((d i j / vBar i j : ℝ) : ℂ)))) /
-      plasticityDenom α κ Ω (vBar i j) (d i j) z
+    let r : ι → ι → ℂ := fun i j ↦ -((α * d i j * κ : ℝ) : ℂ) * u j *
+      (1 - Complex.exp (-z * ((d i j / vBar i j : ℝ) : ℂ))) /
+      plasticityClearedDenom α κ Ω (vBar i j) (d i j) z
     exact ⟨u, r, (coupledMode_ne_zero_iff fun _ _ ↦ rfl).mpr hu0,
-      (coupledMode_iff_mulVec_plasticityMatrix σ hα κ Ω W hvBar hd
+      (coupledMode_iff_mulVec_plasticityMatrix σ hα κ Ω W hvBar
         (fun i j ↦ mul_div_cancel₀ (d i j) (hvBar i j)) H ϕ u r z hdenom).mpr
         ⟨fun _ _ ↦ rfl, hu⟩⟩
+
+/-- Strict positivity of $\mathrm{Re}(\mathrm{plasticityClearedDenom})$ on
+$\{\mathrm{Re}(z) > -\alpha\}$ under $\alpha > 0$, $d \ge 0$, $0 < v_0 \le \overline{v}$, and
+$\overline{v} = v_0 + \kappa \Omega d / \overline{v}$ (including $d = 0$). -/
+theorem re_plasticityClearedDenom_pos_of_re_gt_neg_alpha {α κ Ω v₀ vBar d : ℝ} {z : ℂ}
+    (hα : 0 < α) (_hd : 0 ≤ d) (hv₀ : 0 < v₀) (hvle : v₀ ≤ vBar)
+    (hstat : vBar = v₀ + κ * Ω * d / vBar) (hz : -α < z.re) :
+    0 < (plasticityClearedDenom α κ Ω vBar d z).re := by
+  have hvBar : 0 < vBar := lt_of_lt_of_le hv₀ hvle
+  have hm := congrArg (fun x ↦ x * vBar) hstat
+  rw [add_mul, div_mul_cancel₀ _ hvBar.ne'] at hm
+  have hκΩd : 0 ≤ α * (κ * Ω * d) := mul_nonneg hα.le (by nlinarith [sub_nonneg.mpr hvle, hvBar.le])
+  rw [plasticityClearedDenom_def, Complex.add_re, Complex.ofReal_re, Complex.re_ofReal_mul,
+    Complex.add_re, Complex.ofReal_re]
+  have h1 : 0 < vBar ^ 2 * (z.re + α) := mul_pos (sq_pos_of_pos hvBar) (by linarith)
+  linarith [show α * d * Ω * κ = α * (κ * Ω * d) by ring]
+
+/-- Non-vanishing of `Papers.arxiv_2609_08619.plasticityClearedDenom` for every $z \in \mathbb{C}$
+with $\mathrm{Re}(z) > -\alpha$ under physical stationary-speed hypotheses (allowing $d = 0$). -/
+theorem plasticityClearedDenom_ne_zero_of_re_gt_neg_alpha {α κ Ω v₀ vBar d : ℝ} {z : ℂ}
+    (hα : 0 < α) (hd : 0 ≤ d) (hv₀ : 0 < v₀) (hvle : v₀ ≤ vBar)
+    (hstat : vBar = v₀ + κ * Ω * d / vBar) (hz : -α < z.re) :
+    plasticityClearedDenom α κ Ω vBar d z ≠ 0 := fun h0 ↦ by
+  have hpos := re_plasticityClearedDenom_pos_of_re_gt_neg_alpha hα hd hv₀ hvle hstat hz
+  rw [h0, Complex.zero_re] at hpos; exact lt_irrefl 0 hpos
+
+/-- Non-vanishing of `Papers.arxiv_2609_08619.plasticityClearedDenom` on $\{\mathrm{Re}(z) \ge 0\}$
+under physical stationary-speed hypotheses (allowing $d = 0$). -/
+theorem plasticityClearedDenom_ne_zero_of_re_nonneg {α κ Ω v₀ vBar d : ℝ} {z : ℂ}
+    (hα : 0 < α) (hd : 0 ≤ d) (hv₀ : 0 < v₀) (hvle : v₀ ≤ vBar)
+    (hstat : vBar = v₀ + κ * Ω * d / vBar) (hz : 0 ≤ z.re) :
+    plasticityClearedDenom α κ Ω vBar d z ≠ 0 :=
+  plasticityClearedDenom_ne_zero_of_re_gt_neg_alpha hα hd hv₀ hvle hstat (by linarith)
 
 /-- Strict positivity of $\mathrm{Re}(\mathrm{plasticityDenom})$ on $\{\mathrm{Re}(z) > -\alpha\}$
 under $\alpha > 0$, $d > 0$, $0 < v_0 \le \overline{v}$, and
@@ -1212,71 +1246,51 @@ theorem re_plasticityDenom_pos_of_re_gt_neg_alpha {α κ Ω v₀ vBar d : ℝ} {
     (hα : 0 < α) (hd : 0 < d) (hv₀ : 0 < v₀) (hvle : v₀ ≤ vBar)
     (hstat : vBar = v₀ + κ * Ω * d / vBar) (hz : -α < z.re) :
     0 < (plasticityDenom α κ Ω vBar d z).re := by
-  have hvBar : 0 < vBar := lt_of_lt_of_le hv₀ hvle
-  have hκΩ : 0 ≤ Ω * κ := by
-    have hmul : 0 ≤ (κ * Ω * d / vBar) * (vBar / d) :=
-      mul_nonneg (by linarith) (div_nonneg hvBar.le hd.le)
-    rwa [show (κ * Ω * d / vBar) * (vBar / d) = Ω * κ by field_simp [hvBar.ne', hd.ne']] at hmul
-  rw [plasticityDenom_def, Complex.add_re, Complex.ofReal_re, Complex.re_ofReal_mul,
-    Complex.add_re, Complex.one_re, Complex.div_ofReal_re]
-  have hfac : 0 < z.re / α + 1 := by
-    have hdiv : 0 < (z.re + α) / α := div_pos (by linarith) hα
-    rwa [add_div, div_self hα.ne'] at hdiv
-  linarith [mul_pos (div_pos (sq_pos_of_pos hvBar) hd) hfac]
+  have hpos := re_plasticityClearedDenom_pos_of_re_gt_neg_alpha hα hd.le hv₀ hvle hstat hz
+  rw [plasticityClearedDenom_eq_mul_plasticityDenom hα.ne' κ Ω vBar hd.ne' z, ← Complex.ofReal_mul,
+    Complex.re_ofReal_mul] at hpos
+  exact pos_of_mul_pos_right hpos (mul_pos hα hd).le
 
 /-- Non-vanishing of `Papers.arxiv_2609_08619.plasticityDenom` for every $z \in \mathbb{C}$ with
 $\mathrm{Re}(z) > -\alpha$ under physical stationary-speed hypotheses. -/
 theorem plasticityDenom_ne_zero_of_re_gt_neg_alpha {α κ Ω v₀ vBar d : ℝ} {z : ℂ}
     (hα : 0 < α) (hd : 0 < d) (hv₀ : 0 < v₀) (hvle : v₀ ≤ vBar)
     (hstat : vBar = v₀ + κ * Ω * d / vBar) (hz : -α < z.re) :
-    plasticityDenom α κ Ω vBar d z ≠ 0 := by
-  intro h0
+    plasticityDenom α κ Ω vBar d z ≠ 0 := fun h0 ↦ by
   have hpos := re_plasticityDenom_pos_of_re_gt_neg_alpha hα hd hv₀ hvle hstat hz
-  rw [h0, Complex.zero_re] at hpos
-  exact lt_irrefl 0 hpos
+  rw [h0, Complex.zero_re] at hpos; exact lt_irrefl 0 hpos
 
 /-- Non-vanishing of `Papers.arxiv_2609_08619.plasticityDenom` on $\{\mathrm{Re}(z) \ge 0\}$
-under
-physical stationary-speed hypotheses. -/
+under physical stationary-speed hypotheses. -/
 theorem plasticityDenom_ne_zero_of_re_nonneg {α κ Ω v₀ vBar d : ℝ} {z : ℂ}
     (hα : 0 < α) (hd : 0 < d) (hv₀ : 0 < v₀) (hvle : v₀ ≤ vBar)
     (hstat : vBar = v₀ + κ * Ω * d / vBar) (hz : 0 ≤ z.re) :
     plasticityDenom α κ Ω vBar d z ≠ 0 :=
   plasticityDenom_ne_zero_of_re_gt_neg_alpha hα hd hv₀ hvle hstat (by linarith)
 
-/-- Along any plastic phase-locked state with $\alpha > 0$, $d_{ij} > 0$, and $0 < v_{ij}^0 \le
-\overline{v}_{ij}$, every coupled spectral mode with $\mathrm{Re}(z) > -\alpha$ is captured by
-`Papers.arxiv_2609_08619.plasticityCharDet`. -/
+/-- Along any plastic phase-locked state with $\alpha > 0$, $d_{ij} \ge 0$ (allowing $d_{ii} = 0$
+on metric distance matrices), and $0 < v_{ij}^0 \le \overline{v}_{ij}$, every coupled spectral mode
+with $\mathrm{Re}(z) > -\alpha$ is captured by `Papers.arxiv_2609_08619.plasticityCharDet`. -/
 theorem exists_ne_zero_coupledMode_iff_plasticityCharDet_eq_zero_of_isPlasticPhaseLockedState
     {ω σ α κ Ω : ℝ} {ι : Type*} [Fintype ι] [DecidableEq ι]
     {W v₀ d : ι → ι → ℝ} {H : ℝ → ℝ} {ϕ : ι → ℝ} {vBar : ι → ι → ℝ} {z : ℂ}
     (hlock : IsPlasticPhaseLockedState ω σ κ W v₀ d H Ω ϕ vBar)
-    (hα : 0 < α) (hd : ∀ i j : ι, 0 < d i j) (hv₀ : ∀ i j : ι, 0 < v₀ i j)
+    (hα : 0 < α) (hd : ∀ i j : ι, 0 ≤ d i j) (hv₀ : ∀ i j : ι, 0 < v₀ i j)
     (hvle : ∀ i j : ι, v₀ i j ≤ vBar i j) (hz : -α < z.re) :
     (∃ (u : ι → ℂ) (r : ι → ι → ℂ), (u, r) ≠ 0 ∧
-        (∀ i j : ι, -(((vBar i j ^ 2 / d i j : ℝ) : ℂ) * (z / (α : ℂ) + 1)) * r i j =
-            (κ : ℂ) * ((Ω : ℂ) * r i j +
+        (∀ i j : ι, -((vBar i j ^ 2 : ℝ) : ℂ) * (z / (α : ℂ) + 1) * r i j =
+            (d i j : ℂ) * (κ : ℂ) * ((Ω : ℂ) * r i j +
               u j * (1 - Complex.exp (-z * ((d i j / vBar i j : ℝ) : ℂ))))) ∧
         (∀ i : ι, z * u i = ∑ j : ι,
           (delayJacobian σ W (fun i' j' ↦ d i' j' / vBar i' j') H Ω ϕ z i j * u j -
             delayJacobian σ W (fun i' j' ↦ d i' j' / vBar i' j') H Ω ϕ 0 i j *
               (u i + (Ω : ℂ) * r i j)))) ↔
-      plasticityCharDet σ α κ Ω W vBar d H ϕ z = 0 := by
-  have hαc : (α : ℂ) ≠ 0 := Complex.ofReal_ne_zero.mpr hα.ne'
-  refine exists_ne_zero_coupledMode_iff_plasticityCharDet_eq_zero σ hα.ne' κ Ω W
-    (fun i j ↦ (hlock.1 i j).ne') (fun i j ↦ (hd i j).ne')
-    (fun i j ↦ mul_div_cancel₀ (d i j) (hlock.1 i j).ne') H ϕ z fun i j ↦ ?_
-  have hden := plasticityDenom_ne_zero_of_re_gt_neg_alpha
-    hα (hd i j) (hv₀ i j) (hvle i j) (hlock.2.1 i j) hz
-  have hdc : (d i j : ℂ) ≠ 0 := Complex.ofReal_ne_zero.mpr (hd i j).ne'
-  intro h0
-  apply hden
-  rw [plasticityDenom_def]
-  have hrew : ((vBar i j ^ 2 / d i j : ℝ) : ℂ) * (z / (α : ℂ) + 1) + ((Ω * κ : ℝ) : ℂ) =
-      (((vBar i j ^ 2 : ℝ) : ℂ) * (z + (α : ℂ)) + ((α * d i j * Ω * κ : ℝ) : ℂ)) /
-        ((α : ℂ) * (d i j : ℂ)) := by
-    push_cast; field_simp [hαc, hdc]
-  rw [hrew, h0, zero_div]
+      plasticityCharDet σ α κ Ω W vBar d H ϕ z = 0 :=
+  exists_ne_zero_coupledMode_iff_plasticityCharDet_eq_zero σ hα.ne' κ Ω W
+    (fun i j ↦ (hlock.1 i j).ne')
+    (fun i j ↦ mul_div_cancel₀ (d i j) (hlock.1 i j).ne') H ϕ z fun i j ↦
+      plasticityClearedDenom_ne_zero_of_re_gt_neg_alpha
+        hα (hd i j) (hv₀ i j) (hvle i j) (hlock.2.1 i j) hz
 
 end DelayLinearization
 
@@ -1290,7 +1304,7 @@ noncomputable def functionalConnectivity {ι : Type*} (θ : ι → ℝ) (i j : �
   (1 + Real.cos (θ j - θ i)) / 2
 
 theorem functionalConnectivity_def {ι : Type*} (θ : ι → ℝ) (i j : ι) :
-    functionalConnectivity θ i j = (1 + Real.cos (θ j - θ i)) / 2 := rfl
+    functionalConnectivity θ i j = (1 + Real.cos (θ j - θ i)) / 2 := by rfl
 
 /-- Pairwise functional connectivity is symmetric: $F_{ij} = F_{ji}$. -/
 theorem functionalConnectivity_comm {ι : Type*} (θ : ι → ℝ) (i j : ι) :
@@ -1356,7 +1370,7 @@ noncomputable def shiftedBiharmonic (K₁ a₀ a₁ a₂ r θ : ℝ) : ℝ :=
 
 theorem shiftedBiharmonic_def (K₁ a₀ a₁ a₂ r θ : ℝ) :
     shiftedBiharmonic K₁ a₀ a₁ a₂ r θ =
-      K₁ * (a₀ - Real.sin (θ - a₁) + r * Real.sin (2 * (θ - a₂))) := rfl
+      K₁ * (a₀ - Real.sin (θ - a₁) + r * Real.sin (2 * (θ - a₂))) := by rfl
 
 /-- Specialization recovering `Papers.arxiv_2609_08619.biharmonic`:
 `shiftedBiharmonic 1 0 a 0 r θ = biharmonic a r θ`. -/
@@ -1379,7 +1393,7 @@ theorem periodic_shiftedBiharmonic (K₁ a₀ a₁ a₂ r : ℝ) :
 theorem contDiff_shiftedBiharmonic (K₁ a₀ a₁ a₂ r : ℝ) {n : WithTop ℕ∞} :
     ContDiff ℝ n (shiftedBiharmonic K₁ a₀ a₁ a₂ r) := by
   have hfun : shiftedBiharmonic K₁ a₀ a₁ a₂ r =
-      fun θ ↦ K₁ * (a₀ - Real.sin (θ - a₁) + r * Real.sin (2 * (θ - a₂))) := rfl
+      fun θ ↦ K₁ * (a₀ - Real.sin (θ - a₁) + r * Real.sin (2 * (θ - a₂))) := by rfl
   rw [hfun]
   exact contDiff_const.mul
     ((contDiff_const.sub (Real.contDiff_sin.comp (contDiff_id.sub contDiff_const))).add
@@ -1447,43 +1461,31 @@ theorem exists_plasticPhaseLockedState_witness :
     fun _ _ ↦ Real.pi_pos, fun _ _ ↦ one_le_two, ?_, ?_, ?_⟩
   · intro i j; simp only [W, eq_comm]
   · intro i j hij; simp only [W, hij, ↓reduceIte]; norm_num
-  · refine ⟨fun _ _ ↦ zero_lt_two, fun i j ↦ ?_, fun i ↦ ?_⟩
-    · simp only [v₀, d, vBar]
-      field_simp [Real.pi_ne_zero]
-      norm_num
+  · refine ⟨fun _ _ ↦ zero_lt_two, fun _ _ ↦ ?_, fun i ↦ ?_⟩
+    · simp only [v₀, d, vBar]; field_simp [Real.pi_ne_zero]; norm_num
     · have hH : biharmonic 0 0 (0 - 0 - 1 * Real.pi / 2) = 1 := by
         rw [biharmonic_def, show (0 : ℝ) - 0 - 1 * Real.pi / 2 = -(Real.pi / 2) by ring,
           show 2 * -(Real.pi / 2) = -Real.pi by ring, sub_zero, Real.sin_neg,
-          Real.sin_pi_div_two, Real.sin_neg, Real.sin_pi]
-        ring
+          Real.sin_pi_div_two, Real.sin_neg, Real.sin_pi]; ring
       have hsum : (∑ j : Fin 68, W i j) = 1 := by
-        have hconst : (∑ j : Fin 68, W i j) = ∑ j ∈ Finset.univ.erase i, (1 / 67 : ℝ) := by
-          rw [← Finset.add_sum_erase Finset.univ (fun j ↦ W i j) (Finset.mem_univ i)]
-          have hii : W i i = 0 := by simp only [W, ↓reduceIte]
-          rw [hii, zero_add]
-          refine Finset.sum_congr rfl fun j hj ↦ ?_
-          have hne : i ≠ j := (Finset.ne_of_mem_erase hj).symm
-          simp only [W, hne, ↓reduceIte]
+        rw [← Finset.add_sum_erase Finset.univ (fun j ↦ W i j) (Finset.mem_univ i),
+          show W i i = 0 by simp only [W, ↓reduceIte], zero_add]
+        have hconst : ∑ j ∈ Finset.univ.erase i, W i j =
+            ∑ _ ∈ Finset.univ.erase i, (1 / 67 : ℝ) := Finset.sum_congr rfl fun j hj ↦ by
+          simp only [W, (Finset.ne_of_mem_erase hj).symm, ↓reduceIte]
         rw [hconst, Finset.sum_const, Finset.card_erase_of_mem (Finset.mem_univ i),
-          Finset.card_fin, nsmul_eq_mul]
-        norm_num
-      have hfactor : (∑ j : Fin 68, W i j * biharmonic 0 0 (ϕ j - ϕ i - 1 * d i j / vBar i j)) =
-          ∑ j : Fin 68, W i j := by
-        refine Finset.sum_congr rfl fun j _ ↦ ?_
-        simp only [ϕ, d, vBar]
-        rw [hH, mul_one]
-      rw [hfactor, hsum]
-      norm_num
+          Finset.card_fin, nsmul_eq_mul]; norm_num
+      have hfac : (∑ j : Fin 68, W i j * biharmonic 0 0 (ϕ j - ϕ i - 1 * d i j / vBar i j)) =
+          ∑ j : Fin 68, W i j := Finset.sum_congr rfl fun j _ ↦ by
+        simp only [ϕ, d, vBar, hH, mul_one]
+      rw [hfac, hsum]; norm_num
   · intro t i j
     rw [functionalConnectivity_phaseLockedTrajectory]
-    simp only [ϕ, functionalConnectivity_def, sub_self, Real.cos_zero]
-    norm_num
+    simp only [ϕ, functionalConnectivity_def, sub_self, Real.cos_zero]; norm_num
   · intro z hz i j
-    refine plasticityDenom_ne_zero_of_re_nonneg (by norm_num) Real.pi_pos zero_lt_one
-      one_le_two ?_ hz
-    simp only [d, vBar]
-    field_simp [Real.pi_ne_zero]
-    norm_num
+    refine plasticityDenom_ne_zero_of_re_nonneg (by norm_num) Real.pi_pos zero_lt_one one_le_two
+      ?_ hz
+    simp only [d, vBar]; field_simp [Real.pi_ne_zero]; norm_num
 
 end FunctionalConnectivity
 

@@ -3,7 +3,7 @@ version: "v0.4"
 
 project:
   name: "Papers.arxiv_2605_23805"
-  description: "Lean 4 formalization of \"Recursion and proof theoretical characterizations of small circuit classes with modulo counting via discrete differential equations (long version)\" (arxiv:2605.23805v2)."
+  description: "Lean 4 formalization of \"Recursion and proof theoretical characterizations of small circuit classes with modulo counting via discrete differential equations (long version)\" (arxiv:2605.23805v1)."
   authors:
     - "Google DeepMind"
   license: "Apache-2.0"
@@ -14,16 +14,17 @@ sources:
       - "Melissa Antonelli"
       - "Arnaud Durand"
       - "Rui Li"
-    id: "arxiv:2605.23805v2"
+    id: "arxiv:2605.23805v1"
     type: "article"
     relationship: "formalizes"
     license: "CC-BY-4.0"
     license_url: "https://creativecommons.org/licenses/by/4.0/"
     author_endorsement: "not-contacted"
     year: 2026
-    url: "https://arxiv.org/abs/2605.23805v2"
+    url: "https://arxiv.org/abs/2605.23805v1"
     source_category: "arxiv"
-    arxiv: "2605.23805v2"
+    arxiv: "2605.23805"
+    arxiv_version: "v1"
     submitted_date: "2026-05-22"
     updated_date: "2026-05-25"
 

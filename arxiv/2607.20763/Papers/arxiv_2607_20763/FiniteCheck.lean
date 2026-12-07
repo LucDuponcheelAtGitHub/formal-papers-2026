@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Daeyeoul Kim, Zekiye Pinar Cihan, Zeynep
    Demirkol Ozkaya, Ilker Inam, "On a Diophantine Equation with Jacobsthal and Fibonacci
-   Numbers", arXiv:2607.20763, https://arxiv.org/abs/2607.20763, DOI:
+   Numbers", arXiv:2607.20763v1, https://arxiv.org/abs/2607.20763, DOI:
    https://doi.org/10.15672/hujms.1823402. Original paper copyright (c) 2026 the author(s),
    licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without
    warranties (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications:
@@ -17,7 +17,7 @@ public import Papers.arxiv_2607_20763.Preliminaries
 # Bounded Verification for $F_k F_l F_m = J_n$ ($m \le 236$) and Erratum
 
 Exhaustive kernel verification (`decide`) for $1 \le k \le l \le m \le 236$ in Section 4 of
-`arXiv:2607.20763`, plus a witness refuting the Fibonacci characteristic polynomial typo.
+`arXiv:2607.20763v1`, plus a witness refuting the Fibonacci characteristic polynomial typo.
 
 ## Main declarations
 
@@ -27,7 +27,7 @@ Exhaustive kernel verification (`decide`) for $1 \le k \le l \le m \le 236$ in S
 
 ## Source correspondence
 
-- `Hjms-arxiv.tex` (`\label{t:main}`, Section 4 end):
+- `Hjms-arxiv.tex` (Theorem 2.1, Section 4 end):
   `isFibProdJacobsthal_iff_of_ordered_le_236`, `unique_strict_of_le_236`.
 - `Hjms-arxiv.tex` (Section 4, line 105):
   `goldenRatio_not_root_charPoly_typo` (misprint $\Psi(X) = X^2 - X + 1$ for $X^2 - X - 1$).

@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Arjun Kumar Rathie, Feng Qi, Dongkyu Lim,
    "Extensions of several famous combinatorial identities via hypergeometric functions",
-   arXiv:2608.05192 (v1), https://arxiv.org/abs/2608.05192. Original paper copyright (c) 2026
+   arXiv:2608.05192 (v2), https://arxiv.org/abs/2608.05192. Original paper copyright (c) 2026
    the author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/),
    provided without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
    Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
@@ -29,7 +29,7 @@ import TauCeti.Analysis.SpecialFunctions.OrdinaryHypergeometric
 # Section 1 Background: Hypergeometric Summations, Gauss's Theorems, and Pochhammer Conversions
 
 This module formalizes the Section 1.1, 1.2, and 1.4 conversion background of Rathie, Qi, and Lim
-(`arXiv:2608.05192v1`) on canonical `Mathlib`, `TauCeti`, and `PaperLib` carriers:
+(`arXiv:2608.05192v2`) on canonical `Mathlib`, `TauCeti`, and `PaperLib` carriers:
 
 1. Pochhammer duplication, factorial conversions, and the binomial/Catalan formulas
    `(1.22)`–`(1.26)` (`ringChoose_add_sub_one_eq_ascPochhammer`, `catalan_eq_ascPochhammer`).

@@ -1,5 +1,7 @@
 # Formalization of arXiv:2607.25628v1
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 **Paper**: Ibrahim Mian, Shayaan Siddique, *"Kernel-Checked Exclusions for the Erdős-Selfridge Odd Covering Problem: Any Odd Covering of $\mathbb{Z}$ Has lcm Exceeding 10000"*, `arXiv:2607.25628v1` (July 2026).
 
 ## Formalization Notes

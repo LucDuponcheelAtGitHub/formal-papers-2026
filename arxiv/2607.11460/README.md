@@ -1,6 +1,8 @@
 # Formalization of `arXiv:2607.11460v2` — First-Order Methods for Wasserstein Distributionally Robust Constrained Optimization
 
-> **Notice on Refuted Main Convergence Theorem**: Theorem 1 (`thm: convergence of SFW`, `wdro.tex:697-730`, `arXiv:2607.11460v2`) is **irreparably false** as stated and is formally refuted under standard Lean axioms in [`Papers.arxiv_2607_11460.thm_convergence_of_SFW_refuted`](Papers/arxiv_2607_11460/ConvergenceCounterexample.lean), with an explicit non-degenerate counterexample witness in [`Papers.arxiv_2607_11460.exists_momentum_sfw_counterexample`](Papers/arxiv_2607_11460/ConvergenceCounterexample.lean) and joint non-vacuity proof in [`Papers.arxiv_2607_11460.momentum_sfw_hypotheses_nonvacuous`](Papers/arxiv_2607_11460/CounterexampleSetup.lean). See [Refuted Key Results](#refuted-key-results) and [Formalization Notes](#formalization-notes).
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
+> **Notice on Refuted Main Convergence Theorem**: Theorem 1 (`thm: convergence of SFW`, `wdro.tex:697-730`, `arXiv:2607.11460v2`) is **irreparably false** as stated and is formally refuted under standard Lean axioms in [`Papers.arxiv_2607_11460.thm_convergence_of_SFW_refuted`](Papers/arxiv_2607_11460/ConvergenceCounterexample.lean), with an explicit non-degenerate counterexample witness in [`Papers.arxiv_2607_11460.exists_momentum_sfw_counterexample`](Papers/arxiv_2607_11460/ConvergenceCounterexample.lean) and joint non-vacuity proof in [`Papers.arxiv_2607_11460.momentum_sfw_hypotheses_nonvacuous`](Papers/arxiv_2607_11460/CounterexampleSetup.lean). See [Formalization Notes](#formalization-notes).
 
 ## Source & Attribution
 
@@ -11,12 +13,6 @@
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` are an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
-
-## Refuted Key Results
-
-* **Theorem 1 (`thm: convergence of SFW`, `wdro.tex:697-730`, `arXiv:2607.11460v2`)** — refuted by `Papers.arxiv_2607_11460.thm_convergence_of_SFW_refuted` (`ConvergenceCounterexample.lean`), with explicit counterexample witnesses `Papers.arxiv_2607_11460.exists_momentum_sfw_counterexample` and `Papers.arxiv_2607_11460.forall_momentum_sfw_counterexample` (`ConvergenceCounterexample.lean`) instantiated on the non-degenerate 1-dimensional convex-domain problem (`d = 1`, `N = 2`, `b = 2`, `S = 1`, `X = [-1, 1]`, `Xi = closedBall 0 1`, `C_c = 4 > 0`) verified in `Papers.arxiv_2607_11460.momentum_sfw_hypotheses_nonvacuous` (`CounterexampleSetup.lean`) under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`). Claims that under Assumptions 1–3, convexity of `X`, and $\varrho > \mathbf{L}_c \sigma^2 d$, Algorithm 2 (`alg: Momentum stochastic FW`, `wdro.tex:603-619`) with fixed constant Monte Carlo sampling budget $S \in \mathbb{N}$, mini-batch size $b \in \llbracket N \rrbracket$, step sizes $\alpha_t = 2/(t+7)$, and momentum weights $\beta_t = 4/(t+8)^{2/3}$ achieves $\mathbb{E}[F(\mathbf{x}_t, \lambda_t)] - F(\mathbf{x}^\star, \lambda^\star) \le Q_{\mathrm{corr}} / (t+9)^{1/3}$ for all $t \ge 0$; because the self-normalized estimator $\mathcal{G}_{\lambda}^{\mathscr{J}}$ is biased for finite $S$ (at $S = 1$ the weights cancel identically), the dual iterates satisfy $\mathbb{E}[\lambda_t] \to 0$ whereas $\partial_\lambda F(0, 0) < 0$, keeping $\mathbb{E}[F(\mathbf{x}_t, \lambda_t)] - F(\mathbf{x}^\star, \lambda^\star)$ bounded away from $0$ (see [Formalization Notes](#formalization-notes)).
-
-Every other theorem, proposition, lemma, and corollary in `wdro.tex` is independent of Theorem 1 and is formalized in full below (zero downstream claims depend on Theorem 1).
 
 ## Formalization Notes
 

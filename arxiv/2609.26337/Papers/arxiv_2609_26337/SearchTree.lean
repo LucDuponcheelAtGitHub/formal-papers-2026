@@ -24,23 +24,23 @@ completeness (`AllowCut := fun _ ↦ True`), elementary-cut completeness
 
 ## Main declarations
 
-- `Papers.«arxiv-2609.26337».ScheduleElem`: Proof-search schedule elements parameterized by `Φ` and
+- `Papers.arxiv_2609_26337.ScheduleElem`: Proof-search schedule elements parameterized by `Φ` and
   `AllowCut`.
-- `Papers.«arxiv-2609.26337».IsFairSchedule`, `Papers.«arxiv-2609.26337».exists_fair_schedule`:
+- `Papers.arxiv_2609_26337.IsFairSchedule`, `Papers.arxiv_2609_26337.exists_fair_schedule`:
   Fair schedules in which every schedule element occurs infinitely often.
-- `Papers.«arxiv-2609.26337».InfDerivation.Extends`: Extension relation on infinitary derivations.
-- `Papers.«arxiv-2609.26337».searchApprox`, `Papers.«arxiv-2609.26337».searchTree`: Finite-stage
+- `Papers.arxiv_2609_26337.InfDerivation.Extends`: Extension relation on infinitary derivations.
+- `Papers.arxiv_2609_26337.searchApprox`, `Papers.arxiv_2609_26337.searchTree`: Finite-stage
   search-tree approximations $\mathcal{D}_i$ and their limit pre-proof $\mathcal{D}_\omega$.
-- `Papers.«arxiv-2609.26337».IsUntraceableBranch`, `Papers.«arxiv-2609.26337».branchLhs`,
-  `Papers.«arxiv-2609.26337».branchRhs`, `Papers.«arxiv-2609.26337».limitLhs`,
-  `Papers.«arxiv-2609.26337».limitRhs`: Branch contexts, limit sequents, and trace/saturation
+- `Papers.arxiv_2609_26337.IsUntraceableBranch`, `Papers.arxiv_2609_26337.branchLhs`,
+  `Papers.arxiv_2609_26337.branchRhs`, `Papers.arxiv_2609_26337.limitLhs`,
+  `Papers.arxiv_2609_26337.limitRhs`: Branch contexts, limit sequents, and trace/saturation
   properties along infinite branches of $\mathcal{D}_\omega$.
 
 ## Source correspondence
 
-- `completeness.tex`: `\label{sec:completeness}`.
-- `app-completeness.tex`: `\label{app:completeness}`, schedule
-  definition (lines 13–22), `\label{def:search-tree}` (lines 26–152), limit sequent (lines 154–165).
+- `completeness.tex`: Section 6.
+- `app-completeness.tex`: Appendix D, schedule definition (Definition D.1, lines 13–22),
+  search tree (Definition D.2, lines 26–152), limit sequent (lines 154–165).
 
 ## Formalization notes
 
@@ -158,7 +158,7 @@ def FOFormula.IsQuantifierFree : FOFormula → Prop
 @[simp] theorem FOFormula.isQuantifierFree_eq (t s : FOTerm) :
     (FOFormula.eq t s).IsQuantifierFree := trivial
 @[simp] theorem FOFormula.isQuantifierFree_atom (P : PredSym) (args : Fin P.arity → FOTerm) :
-    (FOFormula.atom P args).IsQuantifierFree := trivial
+    (FOFormula.atom P args).IsQuantifierFree := by cases P; trivial
 @[simp] theorem FOFormula.isQuantifierFree_neg (φ : FOFormula) :
     (FOFormula.neg φ).IsQuantifierFree ↔ φ.IsQuantifierFree := Iff.rfl
 @[simp] theorem FOFormula.isQuantifierFree_conj (φ ψ : FOFormula) :
@@ -471,7 +471,7 @@ private theorem buildEqLRuleApp_subset_and_passive {Φ : FOIDDef} {Γ' Δ' : Fin
     have hy'τ : y' ∉ τ.freeObjs :=
       (Finset.mem_union.mp hτ).elim (fun hΓ hm ↦ hy'Γ (mem_freeObjsFinset.mpr ⟨τ, hΓ, hm⟩))
         (fun hΔ hm ↦ hy'Δ (mem_freeObjsFinset.mpr ⟨τ, hΔ, hm⟩))
-    refine ⟨?_, ?_, τ, (substPair_of_not_mem_freeObjs hx'τ hy'τ t s).symm,
+    refine ⟨?_, ?_, τ, x', y', (substPair_of_not_mem_freeObjs hx'τ hy'τ t s).symm,
       (substPair_of_not_mem_freeObjs hx'τ hy'τ s t).symm⟩
     · have h1 : (buildEqLRuleApp Φ Γ' Δ' Γ₀ Δ₀ t s x y).conclusion.lhs = Γ' :=
         congrArg FOIDSequent.lhs hconc
@@ -706,7 +706,9 @@ theorem searchApprox_extends_succ (S : FOIDSequent) (AllowCut : FOFormula → Pr
     change (searchApproxStepIncl k a).1 = (searchApproxStepIncl k b).1
     rw [h])
   edgeTag_eq _ _ := rfl
-  root_eq := rfl
+  root_eq :=
+    (rfl : (searchApprox S AllowCut sched (k + 1)).root =
+      searchApproxStepIncl k (searchApprox S AllowCut sched k).root)
   label_eq _ := rfl
   ruleApp_eq n app h := by
     dsimp only [searchApprox, searchApproxStepIncl] at h ⊢
@@ -720,7 +722,8 @@ theorem searchTree_extends_approx (S : FOIDSequent) (AllowCut : FOFormula → Pr
     (searchTree S AllowCut sched).Extends (searchApprox S AllowCut sched k) Subtype.val where
   incl_injective := Subtype.val_injective
   edgeTag_eq _ _ := rfl
-  root_eq := rfl
+  root_eq :=
+    (rfl : (searchTree S AllowCut sched).root = (searchApprox S AllowCut sched k).root.1)
   label_eq _ := rfl
   ruleApp_eq n app h := by
     dsimp only [searchApprox] at h
@@ -731,15 +734,15 @@ theorem searchTree_extends_approx (S : FOIDSequent) (AllowCut : FOFormula → Pr
 @[simp]
 theorem searchTree_root_label (S : FOIDSequent) (AllowCut : FOFormula → Prop)
     (sched : ℕ → ScheduleElem S.defn AllowCut) :
-    (searchTree S AllowCut sched).label (searchTree S AllowCut sched).root = S :=
-  FOIDSequent.ext rfl rfl rfl
+    (searchTree S AllowCut sched).label (searchTree S AllowCut sched).root = S := by
+  cases S; rfl
 
 /-- `searchTree S AllowCut sched` has no buds, hence is always an
 $\mathrm{SC}_{\mathrm{FO(ID)}}^\infty$-pre-proof (`app-completeness.tex` line 156). -/
 theorem searchTree_isPreProof (S : FOIDSequent) (AllowCut : FOFormula → Prop)
     (sched : ℕ → ScheduleElem S.defn AllowCut) :
     (searchTree S AllowCut sched).IsPreProof := by
-  intro n
+  cases S; intro n
   simp [InfDerivation.rule, searchTree]
 
 private theorem searchStepRuleApp_cut_inv {Φ Φ' : FOIDDef} {AllowCut : FOFormula → Prop}
@@ -770,6 +773,7 @@ theorem searchTree_isCutFree (S : FOIDSequent) {AllowCut : FOFormula → Prop}
     (hno : ∀ φ : FOFormula, ¬ AllowCut φ) (sched : ℕ → ScheduleElem S.defn AllowCut) :
     (searchTree S AllowCut sched).IsCutFree := by
   intro n hcut
+  change (searchTree S AllowCut sched).rule n = some .cut at hcut
   dsimp only [InfDerivation.rule, searchTree, Option.map_some] at hcut
   injection hcut with hrule
   generalize happ : searchStepRuleApp (sched n.1.length) (searchNodeCtx n).1 (searchNodeCtx n).2 =
@@ -784,6 +788,7 @@ theorem searchTree_isECDerivation (S : FOIDSequent) {AllowCut : FOFormula → Pr
     (sched : ℕ → ScheduleElem S.defn AllowCut) :
     (searchTree S AllowCut sched).IsECDerivation S.defn := by
   intro n Φ' Γ Δ φ happ
+  change (searchTree S AllowCut sched).ruleApp n = some (.cut Φ' Γ Δ φ) at happ
   dsimp only [searchTree] at happ
   injection happ with hcut
   exact hec φ (searchStepRuleApp_cut_inv hcut)
@@ -803,7 +808,7 @@ theorem isUntraceableBranch_iff {Node : Type*} (D : InfDerivation Node) (π : �
     IsUntraceableBranch D π ↔
       D.IsInfBranch π ∧
         ¬ ∃ (k : ℕ) (τ : ℕ → FOFormula),
-            D.IsInfinitelyProgressingTrace (fun i ↦ π (k + i)) τ := Iff.rfl
+            D.IsInfinitelyProgressingTrace (fun i ↦ π (k + i)) τ := by rfl
 
 /-- Any derivation failing the trace condition possesses an untraceable infinite branch. -/
 theorem exists_untraceableBranch_of_not_hasTraceCondition {Node : Type*}
@@ -1249,7 +1254,7 @@ theorem branch_step_eqL_lhs (hbr : (searchTree S AllowCut sched).IsInfBranch π)
       (mem_substPairFinset.mpr ⟨ψ, Finset.mem_union_right _ hψ_filt, hψ_ts⟩)),
     Finset.mem_union_left _
       (mem_substPairFinset.mpr ⟨ψ, Finset.mem_union_right _ hψ_filt, hψ_st⟩),
-    ψ, hψ_ts.symm, hψ_st.symm⟩
+    ψ, x', y', hψ_ts.symm, hψ_st.symm⟩
 
 theorem branch_step_eqL_rhs (hbr : (searchTree S AllowCut sched).IsInfBranch π)
     {r : ℕ} {t s : FOTerm} {x y : ObjSym} {hne : x ≠ y} {Γ₀ Δ₀ : Finset FOFormula}
@@ -1286,7 +1291,7 @@ theorem branch_step_eqL_rhs (hbr : (searchTree S AllowCut sched).IsInfBranch π)
       (mem_substPairFinset.mpr ⟨ψ, Finset.mem_union_right _ hψ_filt, hψ_ts⟩),
     Finset.mem_union_right _
       (mem_substPairFinset.mpr ⟨ψ, Finset.mem_union_right _ hψ_filt, hψ_st⟩),
-    ψ, hψ_ts.symm, hψ_st.symm⟩
+    ψ, x', y', hψ_ts.symm, hψ_st.symm⟩
 
 theorem branch_step_caseL (hbr : (searchTree S AllowCut sched).IsInfBranch π)
     {r : ℕ} {P : PredSym} {hP : P ∈ S.defn.defPreds} {us : Fin P.arity → FOTerm}

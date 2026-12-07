@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Sherwin Kouchekian, Razvan Teodorescu, "The
    Lagrangian and symplectic structures of the Kuramoto oscillator model", arXiv:2601.00113
-   (v1), https://arxiv.org/abs/2601.00113. Original paper copyright (c) 2026 the author(s),
+   (v2), https://arxiv.org/abs/2601.00113. Original paper copyright (c) 2026 the author(s),
    licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without
    warranties (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications:
    mathematical statements and proofs translated and formalized in Lean 4; no endorsement by the
@@ -29,7 +29,7 @@ import Mathlib.Topology.Algebra.Module.FiniteDimension
 # Hamiltonian Structure of the Generalized Spin Kuramoto Model
 
 This module formalizes Section 3.2.2 (`Thm_Hamiltonian`) of Kouchekian and Teodorescu
-(`arXiv:2601.00113v1`), using the canonical Euclidean inner-product space
+(`arXiv:2601.00113v2`), using the canonical Euclidean inner-product space
 `SpinSpace N := PiLp 2 (fun _ : Fin N ↦ EuclideanSpace ℝ (Fin 3))` and the standard symplectic
 form `TauCeti.stdSymplecticForm` on `SpinPhase N := SpinSpace N × SpinSpace N`.
 

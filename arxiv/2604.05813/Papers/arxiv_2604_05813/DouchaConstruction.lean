@@ -47,7 +47,7 @@ structures on the Urysohn and Gurarii spaces*, Israel J. Math. **218** (2017), n
 Section 2.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2604_05813
 
@@ -634,7 +634,7 @@ end Papers.arxiv_2604_05813
 
 end
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2604_05813
 

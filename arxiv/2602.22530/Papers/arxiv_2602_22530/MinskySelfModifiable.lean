@@ -1,7 +1,7 @@
 module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Michael Stephen Fiske, "Dynamic Level
-   Sets", arXiv:2602.22530 (v1), https://arxiv.org/abs/2602.22530. Original paper copyright (c)
+   Sets", arXiv:2602.22530 (v2), https://arxiv.org/abs/2602.22530. Original paper copyright (c)
    2026 the author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/),
    provided without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
    Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
@@ -15,7 +15,7 @@ public import Papers.arxiv_2602_22530.MinskyCircuit
 
 This module instantiates Section 2's `SelfModifiableDiscreteSystem` on the 15-bit Minsky Active
 Element Machine (`minskyEta3SelfModifiableSystem`), formalizing Sections 6 and 8 item 4 of Michael
-Stephen Fiske, *Dynamic Level Sets* (`arXiv:2602.22530v1`):
+Stephen Fiske, *Dynamic Level Sets* (`arXiv:2602.22530v2`):
 
 - **Canonical rule selection and system definition**: `AEMRule`, `minRuleOp`, `activeAEMRule`, and
   `minskyEta3SelfModifiableSystem`.

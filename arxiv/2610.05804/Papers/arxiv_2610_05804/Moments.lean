@@ -55,7 +55,7 @@ branching diffusions with small mutation rates* (`arXiv:2610.05804`), under stan
 ## Source correspondence
 
 `Multitype_branching_paper_ArXiv.tex`:
-* Section 5 (`\label{sec:XMoments}`, lines 489–565):
+* Section 5 (lines 489–565):
   - Lines 505–522 (normalization): `integral_Ioi_ancestralZeroProfile`,
     `integral_Ioi_lineParProfile`, `sum_integral_Ioi_linePerpProfile`,
     `isBigO_sum_integral_surfaceProfile_zero`, `isBigO_oneAncestorUBoundaryIntegral_const_one`,
@@ -69,7 +69,7 @@ branching diffusions with small mutation rates* (`arXiv:2610.05804`), under stan
   - Lines 547–553 (hypergeometric forms): `momentUij_eq_eulerHypergeom`,
     `momentUiij_eq_eulerHypergeom`, `momentUij_eq_ordinaryHypergeometric`,
     `momentUiij_eq_ordinaryHypergeometric`.
-  - Lines 555–564 (critical $\alpha \to 0$ limits and `\label{momentsUtoX}`):
+  - Lines 555–564 (critical $\alpha \to 0$ limits and Eq. (20)):
     `tendsto_momentUii_zero`, `tendsto_momentUij_zero`, `tendsto_momentUiij_zero`,
     `isBigO_oneAncestorXMoment_self`, `isBigO_oneAncestorXMoment_other`,
     `isBigO_oneAncestorXMoment_cross`, `tendsto_momentXii_zero`, `tendsto_momentXij_zero`,
@@ -80,7 +80,7 @@ branching diffusions with small mutation rates* (`arXiv:2610.05804`), under stan
 None.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2610_05804
 
@@ -100,7 +100,7 @@ noncomputable def momentUii (α t θ Qii : ℝ) (m : ℕ) : ℝ :=
 theorem momentUii_def (α t θ Qii : ℝ) (m : ℕ) :
     momentUii α t θ Qii m =
       (m ! : ℝ) * (1 + (θ / (2 * α)) * Qii *
-        ((1 - (m : ℝ) * Real.exp (α * t)) / (1 - Real.exp (α * t)) * (α * t) - (m : ℝ) + 1)) :=
+        ((1 - (m : ℝ) * Real.exp (α * t)) / (1 - Real.exp (α * t)) * (α * t) - (m : ℝ) + 1)) := by
   rfl
 
 /-- First-order mutant-type moment $\mathbb{E}[U_j(t)^n \mid \mathcal{E}_i]$ for $j \ne i$. -/
@@ -114,7 +114,7 @@ theorem momentUij_def (α t θ Qij : ℝ) (n : ℕ) :
     momentUij α t θ Qij n =
       (θ / (2 * α)) * Qij * (Real.exp (α * t) - 1) * ((n - 1)! : ℝ) *
         (1 - (n : ℝ) / (1 - Real.exp (α * t)) ^ n *
-          (α * t + ∑ l ∈ Finset.Icc 1 n, (1 - Real.exp (α * t)) ^ l / (l : ℝ))) := rfl
+          (α * t + ∑ l ∈ Finset.Icc 1 n, (1 - Real.exp (α * t)) ^ l / (l : ℝ))) := by rfl
 
 /-- First-order two-allele cross moment $\mathbb{E}[U_i(t)^m U_j(t)^n \mid \mathcal{E}_i]$ for
 $j \ne i$. -/
@@ -132,7 +132,7 @@ theorem momentUiij_def (α t θ Qij : ℝ) (m n : ℕ) :
         (((m : ℝ) + 1) * Real.exp (α * t) - ((m : ℝ) + 2 * (n : ℝ) + 1) / ((n : ℝ) + 1) -
           (2 - ((m : ℝ) + 1) * Real.exp (α * t)) *
             ((n : ℝ) * Real.exp (α * t) / (1 - Real.exp (α * t)) ^ (n + 1)) *
-            (α * t + ∑ l ∈ Finset.Icc 1 n, (1 - Real.exp (α * t)) ^ l / (l : ℝ))) := rfl
+            (α * t + ∑ l ∈ Finset.Icc 1 n, (1 - Real.exp (α * t)) ^ l / (l : ℝ))) := by rfl
 
 end MomentDefs
 
@@ -1404,7 +1404,8 @@ theorem moments_finTwoAsymmGenerator_nonvacuity :
           (monomialProd (Pi.single 0 1 + Pi.single 1 1)) -
           momentUiij 1 1 θ (finTwoAsymmGenerator 0 1) 1 1)
       =O[𝓝[>] 0] (fun θ : ℝ ↦ θ ^ 2)) := by
-  have hQ : finTwoAsymmGenerator.IsMarkovGenerator := finTwoAsymmGenerator_witness.1.1
+  have hQ : finTwoAsymmGenerator.IsMarkovGenerator :=
+    (isNormalizedMutationGenerator_iff.mp finTwoAsymmGenerator_witness.1).1
   have hlam : IsUniformPosBounded (fun _ _ _ ↦ (1 : ℝ)) (0 : Fin 2) :=
     isUniformPosBounded_const (0 : Fin 2) zero_lt_one
   refine ⟨isBigO_oneAncestorUBoundaryIntegral_const_one one_ne_zero zero_lt_one hQ hlam,

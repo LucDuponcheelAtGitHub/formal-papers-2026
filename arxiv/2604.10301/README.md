@@ -1,5 +1,7 @@
 # The Second and Third Hankel Determinants for Certain Convex Subclass of Functions
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 (`v4.36.0`) formalization of Vasudevarao Allu and Shobhit Kumar, *"The second and third Hankel determinants for certain convex subclass of functions"* (compiled TeX title: *"The second and third Hankel determinants for certain classes of functions"*), `arXiv:2604.10301v1` (`math.CV`, submitted 2026-04-11).
 
 ## Formalization Notes

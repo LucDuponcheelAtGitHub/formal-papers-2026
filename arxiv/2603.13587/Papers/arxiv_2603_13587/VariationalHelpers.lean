@@ -1,7 +1,7 @@
 module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Ye Feng, Jianfeng Lu, "State-space models
-   through the lens of ensemble control", arXiv:2603.13587, https://arxiv.org/abs/2603.13587.
+   through the lens of ensemble control", arXiv:2603.13587v1, https://arxiv.org/abs/2603.13587.
    Original paper copyright (c) 2026 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -35,7 +35,7 @@ and joint $C^1([0, T] \times \tilde{\Omega})$ helpers used in the proof of Lemma
 ## Source correspondence
 
 Anchored to `main.tex` (`arXiv:2603.13587v1`):
-Appendix A (`\label{sec:app}`, Parts (2)–(3) supporting `\label{lmm:a_priori}`).
+Appendix A (Parts (2)–(3) supporting Lemma 4.1).
 
 ## Formalization Notes
 
@@ -51,11 +51,11 @@ open scoped Topology NNReal ENNReal InnerProductSpace Matrix Matrix.Norms.L2Oper
 
 section VarHelpers
 
-/-- Restrict a jointly continuous map on `[0, T] × S.Ω_tilde × S.U` to fixed `ω ∈ S.Ω_tilde`. -/
+/-- Restrict a jointly continuous map on `[0, T] × S.ΩTilde × S.U` to fixed `ω ∈ S.ΩTilde`. -/
 lemma continuousOn_slice_Icc_U {n m d d' : ℕ} {S : SSMProblem n m d d'} {E : Type*}
     [TopologicalSpace E]
     {F : ℝ × C(Icc (0 : ℝ) S.T, EuclideanSpace ℝ (Fin d)) × EuclideanSpace ℝ (Fin m) → E}
-    (hF : ContinuousOn F (Icc 0 S.T ×ˢ S.Ω_tilde ×ˢ S.U)) {ω} (hω : ω ∈ S.Ω_tilde) :
+    (hF : ContinuousOn F (Icc 0 S.T ×ˢ S.ΩTilde ×ˢ S.U)) {ω} (hω : ω ∈ S.ΩTilde) :
     ContinuousOn (fun q : ℝ × EuclideanSpace ℝ (Fin m) ↦ F (q.1, ω, q.2))
       (Icc 0 S.T ×ˢ S.U) :=
   hF.comp (continuous_fst.prodMk (continuous_const.prodMk continuous_snd)).continuousOn
@@ -120,25 +120,25 @@ lemma norm_matVecApplyCLM_comp_sub_le {E : Type*} [NormedAddCommGroup E]
     ((ContinuousLinearMap.opNorm_comp_le _ _).trans
       (mul_le_mul_of_nonneg_right (norm_matVecApplyCLM_le _) (norm_nonneg _))))
 
-/-- Joint continuity of `(t, ω) ↦ ssmTargetAt S ω t` on `[0, T] × S.Ω_tilde`. -/
+/-- Joint continuity of `(t, ω) ↦ ssmTargetAt S ω t` on `[0, T] × S.ΩTilde`. -/
 lemma continuousOn_ssmTargetAt_prod {n m d d' : ℕ} {S : SSMProblem n m d d'}
-    {M_out M_A M_B : ℝ} (h : SSMMainAssumption S M_out M_A M_B) :
+    {M_out M_A M_B : ℝ} (h : SSMRepairedAssumption S M_out M_A M_B) :
     ContinuousOn (fun p : ℝ × C(Icc (0 : ℝ) S.T, EuclideanSpace ℝ (Fin d)) ↦
-      ssmTargetAt S p.2 p.1) (Icc 0 S.T ×ˢ S.Ω_tilde) :=
+      ssmTargetAt S p.2 p.1) (Icc 0 S.T ×ˢ S.ΩTilde) :=
   (continuous_eval.comp_continuousOn ((h.contDiff_F.continuousOn.comp continuousOn_snd
     fun (p : ℝ × C(Icc (0 : ℝ) S.T, EuclideanSpace ℝ (Fin d)))
-      (hp : p ∈ Icc 0 S.T ×ˢ S.Ω_tilde) ↦ hp.2).prodMk
+      (hp : p ∈ Icc 0 S.T ×ˢ S.ΩTilde) ↦ hp.2).prodMk
     ((continuous_projIcc (h := S.hT.le)).comp continuous_fst).continuousOn)).congr
     fun p _ ↦ ssmTargetAt_def S p.2 p.1
 
-/-- Any jointly continuous map on `[0, T] × S.Ω_tilde × S.U` is uniformly bounded in norm on
-the compact subset `[0, T] × S.Ω_set × S.U`. -/
+/-- Any jointly continuous map on `[0, T] × S.ΩTilde × S.U` is uniformly bounded in norm on
+the compact subset `[0, T] × S.ΩSet × S.U`. -/
 theorem exists_omega_bound_on_Icc_U {n m d d' : ℕ} {S : SSMProblem n m d d'}
-    {M_out M_A M_B : ℝ} (h : SSMMainAssumption S M_out M_A M_B) {E : Type*}
+    {M_out M_A M_B : ℝ} (h : SSMRepairedAssumption S M_out M_A M_B) {E : Type*}
     [NormedAddCommGroup E]
     {F : ℝ × C(Icc (0 : ℝ) S.T, EuclideanSpace ℝ (Fin d)) × EuclideanSpace ℝ (Fin m) → E}
-    (hF : ContinuousOn F (Icc 0 S.T ×ˢ S.Ω_tilde ×ˢ S.U)) :
-    ∃ C ≥ 0, ∀ t ∈ Icc 0 S.T, ∀ ω ∈ S.Ω_set, ∀ v ∈ S.U, ‖F (t, ω, v)‖ ≤ C := by
+    (hF : ContinuousOn F (Icc 0 S.T ×ˢ S.ΩTilde ×ˢ S.U)) :
+    ∃ C ≥ 0, ∀ t ∈ Icc 0 S.T, ∀ ω ∈ S.ΩSet, ∀ v ∈ S.U, ‖F (t, ω, v)‖ ≤ C := by
   obtain ⟨M, hM⟩ :=
     (isCompact_Icc.prod (h.isCompact_omega.prod h.isCompact_U)).exists_bound_of_continuousOn
       (hF.mono (prod_mono_right (prod_mono_left S.hΩ_sub)))
@@ -147,14 +147,14 @@ theorem exists_omega_bound_on_Icc_U {n m d d' : ℕ} {S : SSMProblem n m d d'}
 
 /-- Integrability of `t ↦ (matVecApplyCLM (φ t)).comp (D (t, ω, u t))` on `[0, T]`. -/
 lemma integrableOn_matVecApplyCLM_comp {n m d d' p q : ℕ} {S : SSMProblem n m d d'}
-    {M_out M_A M_B : ℝ} (h : SSMMainAssumption S M_out M_A M_B) {E : Type*}
+    {M_out M_A M_B : ℝ} (h : SSMRepairedAssumption S M_out M_A M_B) {E : Type*}
     [NormedAddCommGroup E] [NormedSpace ℝ E]
     {φ : ℝ → EuclideanSpace ℝ (Fin q)} (hφ : ContinuousOn φ (Icc 0 S.T))
     {D : ℝ × C(Icc (0 : ℝ) S.T, EuclideanSpace ℝ (Fin d)) × EuclideanSpace ℝ (Fin m) →
       (E →L[ℝ] Matrix (Fin p) (Fin q) ℝ)}
-    (hD : ContinuousOn D (Icc 0 S.T ×ˢ S.Ω_tilde ×ˢ S.U))
+    (hD : ContinuousOn D (Icc 0 S.T ×ˢ S.ΩTilde ×ˢ S.U))
     {u : ℝ → EuclideanSpace ℝ (Fin m)} (hu_meas : Measurable (Set.domRestrict (Icc 0 S.T) u))
-    (hu_U : ∀ t ∈ Icc 0 S.T, u t ∈ S.U) {ω} (hω : ω ∈ S.Ω_tilde) :
+    (hu_U : ∀ t ∈ Icc 0 S.T, u t ∈ S.U) {ω} (hω : ω ∈ S.ΩTilde) :
     IntegrableOn (fun t ↦ (matVecApplyCLM (φ t)).comp (D (t, ω, u t))) (Icc 0 S.T) := by
   obtain ⟨M_φ, hM_φ⟩ := isCompact_Icc.exists_bound_of_continuousOn hφ
   obtain ⟨M_D, hM_D⟩ := (isCompact_Icc.prod h.isCompact_U).exists_bound_of_continuousOn
@@ -170,6 +170,30 @@ lemma integrableOn_matVecApplyCLM_comp {n m d d' p q : ℕ} {S : SSMProblem n m 
     ((hM_D (t, u t) ⟨ht, hu_U t ht⟩).trans (le_max_left _ _))
     (norm_nonneg _) (le_max_right _ _))
 
+/-- Integrability of `t ↦ matVec (D_dir (t, ω, u t)) (φ t)` on `[0, T]` from directional
+continuity of `D_dir`. -/
+lemma integrableOn_matVec_fderiv_apply {n m d d' p q : ℕ} {S : SSMProblem n m d d'}
+    {M_out M_A M_B : ℝ} (h : SSMRepairedAssumption S M_out M_A M_B)
+    {φ : ℝ → EuclideanSpace ℝ (Fin q)} (hφ : ContinuousOn φ (Icc 0 S.T))
+    {D_dir : ℝ × C(Icc (0 : ℝ) S.T, EuclideanSpace ℝ (Fin d)) × EuclideanSpace ℝ (Fin m) →
+      Matrix (Fin p) (Fin q) ℝ}
+    (hD : ContinuousOn D_dir (Icc 0 S.T ×ˢ S.ΩTilde ×ˢ S.U))
+    {u : ℝ → EuclideanSpace ℝ (Fin m)} (hu_meas : Measurable (Set.domRestrict (Icc 0 S.T) u))
+    (hu_U : ∀ t ∈ Icc 0 S.T, u t ∈ S.U) {ω} (hω : ω ∈ S.ΩTilde) :
+    IntegrableOn (fun t ↦ matVec (D_dir (t, ω, u t)) (φ t)) (Icc 0 S.T) := by
+  obtain ⟨M_φ, hM_φ⟩ := isCompact_Icc.exists_bound_of_continuousOn hφ
+  obtain ⟨M_D, hM_D⟩ := (isCompact_Icc.prod h.isCompact_U).exists_bound_of_continuousOn
+    (continuousOn_slice_Icc_U hD hω)
+  refine IntegrableOn.of_bound measure_Icc_lt_top
+    (continuous_matVec.comp_aestronglyMeasurable
+      ((aesm_domRestrict (continuousOn_slice_Icc_U hD hω) hu_meas hu_U).prodMk (aesm_Icc hφ)))
+    (max M_D 0 * max M_φ 0) ?_
+  filter_upwards [ae_restrict_mem measurableSet_Icc] with t ht
+  exact (norm_matVec_le _ _).trans (mul_le_mul
+    ((hM_D (t, u t) ⟨ht, hu_U t ht⟩).trans (le_max_left _ _))
+    ((hM_φ t ht).trans (le_max_left _ _))
+    (norm_nonneg _) (le_max_right _ _))
+
 /-- Pointwise bound on `[a, b]` by the supremum norm difference over `Icc a b`. -/
 lemma norm_sub_le_sSup_Icc {E : Type*} [NormedAddCommGroup E] {a b : ℝ} {g₁ g₂ : ℝ → E}
     (h₁ : ContinuousOn g₁ (Icc a b)) (h₂ : ContinuousOn g₂ (Icc a b))
@@ -177,19 +201,19 @@ lemma norm_sub_le_sSup_Icc {E : Type*} [NormedAddCommGroup E] {a b : ℝ} {g₁ 
     ‖g₁ t - g₂ t‖ ≤ sSup ((fun s ↦ ‖g₁ s - g₂ s‖) '' Icc a b) :=
   le_csSup (isCompact_Icc.image_of_continuousOn (h₁.sub h₂).norm).bddAbove ⟨t, ht, rfl⟩
 
-/-- Local uniform bound in a neighborhood of `ω ∈ S.Ω_tilde` uniformly over `[0, T] × S.U`. -/
+/-- Local uniform bound in a neighborhood of `ω ∈ S.ΩTilde` uniformly over `[0, T] × S.U`. -/
 lemma exists_ball_bound_on_Icc_U {n m d d' : ℕ} {S : SSMProblem n m d d'}
-    {M_out M_A M_B : ℝ} (h : SSMMainAssumption S M_out M_A M_B) {E : Type*}
+    {M_out M_A M_B : ℝ} (h : SSMRepairedAssumption S M_out M_A M_B) {E : Type*}
     [NormedAddCommGroup E]
     {F : ℝ × C(Icc (0 : ℝ) S.T, EuclideanSpace ℝ (Fin d)) × EuclideanSpace ℝ (Fin m) → E}
-    (hF : ContinuousOn F (Icc 0 S.T ×ˢ S.Ω_tilde ×ˢ S.U)) {ω} (hω : ω ∈ S.Ω_tilde) :
-    ∃ δ > 0, Metric.ball ω δ ⊆ S.Ω_tilde ∧
+    (hF : ContinuousOn F (Icc 0 S.T ×ˢ S.ΩTilde ×ˢ S.U)) {ω} (hω : ω ∈ S.ΩTilde) :
+    ∃ δ > 0, Metric.ball ω δ ⊆ S.ΩTilde ∧
       ∃ C ≥ 0, ∀ t ∈ Icc 0 S.T, ∀ ω' ∈ Metric.ball ω δ, ∀ v ∈ S.U, ‖F (t, ω', v)‖ ≤ C := by
   classical
   have hK : IsCompact (Icc 0 S.T ×ˢ S.U) := isCompact_Icc.prod h.isCompact_U
   obtain ⟨M, hM⟩ := hK.exists_bound_of_continuousOn (continuousOn_slice_Icc_U hF hω)
   have hpt : ∀ q : ℝ × EuclideanSpace ℝ (Fin m), ∃ δ > 0, q ∈ Icc 0 S.T ×ˢ S.U →
-      ∀ t ∈ Icc 0 S.T, ∀ ω' ∈ S.Ω_tilde, ∀ v ∈ S.U,
+      ∀ t ∈ Icc 0 S.T, ∀ ω' ∈ S.ΩTilde, ∀ v ∈ S.U,
         dist (t, v) q < δ → dist ω' ω < δ → ‖F (t, ω', v) - F (q.1, ω, q.2)‖ < 1 := fun q ↦ by
     by_cases hq : q ∈ Icc 0 S.T ×ˢ S.U
     · obtain ⟨δ, hδ, hb⟩ := Metric.continuousWithinAt_iff.mp
@@ -297,16 +321,16 @@ lemma contDiffOn_one_prod_Icc_of_partial {X F : Type*}
             htot.trans (by gcongr; exacts [le_max_left _ _, le_max_right _ _])
         _ < ε * ‖(s, y) - (t, x)‖ := by nlinarith
 
-/-- Joint continuity on `[0, T] × S.Ω_tilde` from `t`-continuity and uniform-in-`t` continuity in
+/-- Joint continuity on `[0, T] × S.ΩTilde` from `t`-continuity and uniform-in-`t` continuity in
 `ω`. -/
 lemma continuousOn_prod_of_uniform_omega {n m d d' : ℕ} {S : SSMProblem n m d d'}
     {E : Type*} [NormedAddCommGroup E]
     {g : C(Icc (0 : ℝ) S.T, EuclideanSpace ℝ (Fin d)) → ℝ → E}
-    (hg_t : ∀ ω ∈ S.Ω_tilde, ContinuousOn (g ω) (Icc 0 S.T))
-    (hg_ω : ∀ ω ∈ S.Ω_tilde, ∀ ε > 0, ∃ δ > 0, ∀ ω' ∈ S.Ω_tilde, ‖ω' - ω‖ < δ →
+    (hg_t : ∀ ω ∈ S.ΩTilde, ContinuousOn (g ω) (Icc 0 S.T))
+    (hg_ω : ∀ ω ∈ S.ΩTilde, ∀ ε > 0, ∃ δ > 0, ∀ ω' ∈ S.ΩTilde, ‖ω' - ω‖ < δ →
       ∀ t ∈ Icc 0 S.T, ‖g ω' t - g ω t‖ < ε) :
     ContinuousOn (fun p : ℝ × C(Icc (0 : ℝ) S.T, EuclideanSpace ℝ (Fin d)) ↦ g p.2 p.1)
-      (Icc 0 S.T ×ˢ S.Ω_tilde) := by
+      (Icc 0 S.T ×ˢ S.ΩTilde) := by
   rintro ⟨t₀, ω₀⟩ ⟨ht₀, hω₀⟩; rw [Metric.continuousWithinAt_iff]; intro ε hε
   obtain ⟨δ₁, hδ₁, ht_b⟩ :=
     Metric.continuousWithinAt_iff.mp (hg_t ω₀ hω₀ t₀ ht₀) (ε / 2) (half_pos hε)
@@ -328,18 +352,18 @@ lemma tendsto_uniform_and_sup_of_bound {n m d d' : ℕ} {S : SSMProblem n m d d'
     {g : C(Icc (0 : ℝ) S.T, EuclideanSpace ℝ (Fin d)) → ℝ → E}
     {ω : C(Icc (0 : ℝ) S.T, EuclideanSpace ℝ (Fin d))}
     {R : C(Icc (0 : ℝ) S.T, EuclideanSpace ℝ (Fin d)) → ℝ}
-    (hR : Tendsto R (𝓝[S.Ω_tilde] ω) (𝓝 0))
-    (hbd : ∀ᶠ ω' in 𝓝[S.Ω_tilde] ω, ∀ t ∈ Icc 0 S.T, ‖g ω' t - g ω t‖ ≤ R ω') :
-    (∀ ε > 0, ∃ δ > 0, ∀ ω' ∈ S.Ω_tilde, ‖ω' - ω‖ < δ →
+    (hR : Tendsto R (𝓝[S.ΩTilde] ω) (𝓝 0))
+    (hbd : ∀ᶠ ω' in 𝓝[S.ΩTilde] ω, ∀ t ∈ Icc 0 S.T, ‖g ω' t - g ω t‖ ≤ R ω') :
+    (∀ ε > 0, ∃ δ > 0, ∀ ω' ∈ S.ΩTilde, ‖ω' - ω‖ < δ →
         ∀ t ∈ Icc 0 S.T, ‖g ω' t - g ω t‖ < ε) ∧
       Tendsto (fun ω' ↦ sSup ((fun t ↦ ‖g ω' t - g ω t‖) '' Icc 0 S.T))
-        (𝓝[S.Ω_tilde] ω) (𝓝 0) := by
+        (𝓝[S.ΩTilde] ω) (𝓝 0) := by
   refine ⟨fun ε hε ↦ ?_, ?_⟩
   · obtain ⟨δ₁, hδ₁, hm₁⟩ := Metric.tendsto_nhdsWithin_nhds.mp hR ε hε
     obtain ⟨δ₂, hδ₂, hm₂⟩ := Metric.mem_nhdsWithin_iff.mp hbd
     refine ⟨min δ₁ δ₂, lt_min hδ₁ hδ₂, fun ω' hω' hdist t ht ↦ ?_⟩
     have hd₁ : dist ω' ω < δ₁ := dist_eq_norm ω' ω ▸ hdist.trans_le (min_le_left _ _)
-    have hd₂ : ω' ∈ Metric.ball ω δ₂ ∩ S.Ω_tilde :=
+    have hd₂ : ω' ∈ Metric.ball ω δ₂ ∩ S.ΩTilde :=
       ⟨by simpa [Metric.mem_ball, dist_eq_norm] using hdist.trans_le (min_le_right _ _), hω'⟩
     exact (hm₂ hd₂ t ht).trans_lt
       ((le_abs_self _).trans_lt (by simpa [Real.dist_eq] using hm₁ hω' hd₁))
@@ -408,12 +432,12 @@ lemma hasFDerivAt_uniform_of_bound {n m d d' : ℕ} {S : SSMProblem n m d d'}
 
 /-- Integrability of the norm increment `s ↦ ‖F (s, ω', u s) - F (s, ω, u s)‖` on `[0, T]`. -/
 lemma integrableOn_norm_diff_of_continuousOn {n m d d' : ℕ} {S : SSMProblem n m d d'}
-    {M_out M_A M_B : ℝ} (h : SSMMainAssumption S M_out M_A M_B) {E : Type*}
+    {M_out M_A M_B : ℝ} (h : SSMRepairedAssumption S M_out M_A M_B) {E : Type*}
     [NormedAddCommGroup E]
     {F : ℝ × C(Icc (0 : ℝ) S.T, EuclideanSpace ℝ (Fin d)) × EuclideanSpace ℝ (Fin m) → E}
-    (hF : ContinuousOn F (Icc 0 S.T ×ˢ S.Ω_tilde ×ˢ S.U))
+    (hF : ContinuousOn F (Icc 0 S.T ×ˢ S.ΩTilde ×ˢ S.U))
     {u : ℝ → EuclideanSpace ℝ (Fin m)} (hu_meas : Measurable (Set.domRestrict (Icc 0 S.T) u))
-    (hu_U : ∀ t ∈ Icc 0 S.T, u t ∈ S.U) {ω ω'} (hω : ω ∈ S.Ω_tilde) (hω' : ω' ∈ S.Ω_tilde) :
+    (hu_U : ∀ t ∈ Icc 0 S.T, u t ∈ S.U) {ω ω'} (hω : ω ∈ S.ΩTilde) (hω' : ω' ∈ S.ΩTilde) :
     IntegrableOn (fun s ↦ ‖F (s, ω', u s) - F (s, ω, u s)‖) (Icc 0 S.T) := by
   have hc : ContinuousOn (fun q : ℝ × EuclideanSpace ℝ (Fin m) ↦
       ‖F (q.1, ω', q.2) - F (q.1, ω, q.2)‖) (Icc 0 S.T ×ˢ S.U) :=
@@ -422,28 +446,29 @@ lemma integrableOn_norm_diff_of_continuousOn {n m d d' : ℕ} {S : SSMProblem n 
   exact integrableOn_domRestrict_of_bound hc hu_meas hu_U fun s hs ↦
     by simpa [Real.norm_of_nonneg (norm_nonneg _)] using hM (s, u s) ⟨hs, hu_U s hs⟩
 
-/-- Integrability of the normalized Fr\'echet remainder of `F` along `(s, ω, u s)` on `[0, T]`. -/
+/-- Integrability of the normalized Fr\'echet remainder of `F` along `(s, ω, u s)` on `[0, T]`,
+requiring only directional continuity of `∂_ω F(t, ω, u) h_dir`. -/
 lemma integrableOn_norm_fderiv_diff_div {n m d d' : ℕ} {S : SSMProblem n m d d'}
-    {M_out M_A M_B : ℝ} (h : SSMMainAssumption S M_out M_A M_B) {E : Type*}
+    {M_out M_A M_B : ℝ} (h : SSMRepairedAssumption S M_out M_A M_B) {E : Type*}
     [NormedAddCommGroup E] [NormedSpace ℝ E]
     {F : ℝ → C(Icc (0 : ℝ) S.T, EuclideanSpace ℝ (Fin d)) → EuclideanSpace ℝ (Fin m) → E}
     (hF_cont : ContinuousOn
       (fun p : ℝ × C(Icc (0 : ℝ) S.T, EuclideanSpace ℝ (Fin d)) × EuclideanSpace ℝ (Fin m) ↦
-        F p.1 p.2.1 p.2.2) (Icc 0 S.T ×ˢ S.Ω_tilde ×ˢ S.U))
-    (hcont : ContinuousOn
+        F p.1 p.2.1 p.2.2) (Icc 0 S.T ×ˢ S.ΩTilde ×ˢ S.U))
+    {ω h_dir}
+    (hcont_apply : ContinuousOn
       (fun p : ℝ × C(Icc (0 : ℝ) S.T, EuclideanSpace ℝ (Fin d)) × EuclideanSpace ℝ (Fin m) ↦
-        fderiv ℝ (fun η ↦ F p.1 η p.2.2) p.2.1) (Icc 0 S.T ×ˢ S.Ω_tilde ×ˢ S.U))
+        fderiv ℝ (fun η ↦ F p.1 η p.2.2) p.2.1 h_dir) (Icc 0 S.T ×ˢ S.ΩTilde ×ˢ S.U))
     {u : ℝ → EuclideanSpace ℝ (Fin m)} (hu_meas : Measurable (Set.domRestrict (Icc 0 S.T) u))
-    (hu_U : ∀ t ∈ Icc 0 S.T, u t ∈ S.U) {ω h_dir}
-    (hω : ω ∈ S.Ω_tilde) (hωh : ω + h_dir ∈ S.Ω_tilde) :
+    (hu_U : ∀ t ∈ Icc 0 S.T, u t ∈ S.U)
+    (hω : ω ∈ S.ΩTilde) (hωh : ω + h_dir ∈ S.ΩTilde) :
     IntegrableOn (fun s ↦ ‖F s (ω + h_dir) (u s) - F s ω (u s) -
       fderiv ℝ (fun η ↦ F s η (u s)) ω h_dir‖ / ‖h_dir‖) (Icc 0 S.T) := by
   have hc : ContinuousOn (fun q : ℝ × EuclideanSpace ℝ (Fin m) ↦
       ‖F q.1 (ω + h_dir) q.2 - F q.1 ω q.2 -
         fderiv ℝ (fun η ↦ F q.1 η q.2) ω h_dir‖ / ‖h_dir‖) (Icc 0 S.T ×ˢ S.U) :=
     (((continuousOn_slice_Icc_U hF_cont hωh).sub (continuousOn_slice_Icc_U hF_cont hω)).sub
-      ((ContinuousLinearMap.apply ℝ E h_dir).continuous.comp_continuousOn
-        (continuousOn_slice_Icc_U hcont hω))).norm.div_const _
+      (continuousOn_slice_Icc_U hcont_apply hω)).norm.div_const _
   obtain ⟨M, hM⟩ := (isCompact_Icc.prod h.isCompact_U).exists_bound_of_continuousOn hc
   exact integrableOn_domRestrict_of_bound hc hu_meas hu_U fun s hs ↦ by
     simpa [Real.norm_of_nonneg (div_nonneg (norm_nonneg _) (norm_nonneg _))] using
@@ -452,16 +477,16 @@ lemma integrableOn_norm_fderiv_diff_div {n m d d' : ℕ} {S : SSMProblem n m d d
 /-- Dominated convergence for `ω' ↦ ∫ s in 0..T, ‖F (s, ω', u s) - F (s, ω, u s)‖` as
 `ω' → ω`. -/
 lemma tendsto_integral_norm_diff_of_continuousOn {n m d d' : ℕ} {S : SSMProblem n m d d'}
-    {M_out M_A M_B : ℝ} (h : SSMMainAssumption S M_out M_A M_B) {E : Type*}
+    {M_out M_A M_B : ℝ} (h : SSMRepairedAssumption S M_out M_A M_B) {E : Type*}
     [NormedAddCommGroup E]
     {F : ℝ × C(Icc (0 : ℝ) S.T, EuclideanSpace ℝ (Fin d)) × EuclideanSpace ℝ (Fin m) → E}
-    (hF : ContinuousOn F (Icc 0 S.T ×ˢ S.Ω_tilde ×ˢ S.U))
+    (hF : ContinuousOn F (Icc 0 S.T ×ˢ S.ΩTilde ×ˢ S.U))
     {u : ℝ → EuclideanSpace ℝ (Fin m)} (hu_meas : Measurable (Set.domRestrict (Icc 0 S.T) u))
-    (hu_U : ∀ t ∈ Icc 0 S.T, u t ∈ S.U) {ω} (hω : ω ∈ S.Ω_tilde) :
+    (hu_U : ∀ t ∈ Icc 0 S.T, u t ∈ S.U) {ω} (hω : ω ∈ S.ΩTilde) :
     Tendsto (fun ω' ↦ ∫ s in (0 : ℝ)..S.T, ‖F (s, ω', u s) - F (s, ω, u s)‖)
-      (𝓝[S.Ω_tilde] ω) (𝓝 0) := by
+      (𝓝[S.ΩTilde] ω) (𝓝 0) := by
   obtain ⟨δ, hδ_pos, hδ_sub, C, _, hbound⟩ := exists_ball_bound_on_Icc_U h hF hω
-  have hmem : Metric.ball ω δ ∈ 𝓝[S.Ω_tilde] ω :=
+  have hmem : Metric.ball ω δ ∈ 𝓝[S.ΩTilde] ω :=
     mem_nhdsWithin_of_mem_nhds (Metric.ball_mem_nhds ω hδ_pos)
   conv_rhs => rw [show (0 : ℝ) = ∫ _ in (0 : ℝ)..S.T, (0 : ℝ) by simp]
   refine intervalIntegral.tendsto_integral_filter_of_dominated_convergence (fun _ ↦ 2 * C)
@@ -474,41 +499,46 @@ lemma tendsto_integral_norm_diff_of_continuousOn {n m d d' : ℕ} {S : SSMProble
         hbound s hs_I ω (Metric.mem_ball_self hδ_pos) (u s) (hu_U s hs_I)])
     intervalIntegrable_const (Eventually.of_forall fun s hs ↦ by
       have hs_I := Ioc_subset_Icc_self (uIoc_of_le S.hT.le ▸ hs)
-      have hct : ContinuousWithinAt (fun ω' ↦ F (s, ω', u s)) S.Ω_tilde ω :=
+      have hct : ContinuousWithinAt (fun ω' ↦ F (s, ω', u s)) S.ΩTilde ω :=
         (hF.comp (continuousOn_const.prodMk (continuousOn_id.prodMk continuousOn_const))
           fun ω' hω' ↦ ⟨hs_I, hω', hu_U s hs_I⟩) ω hω
       simpa only [sub_self, norm_zero] using
         (hct.tendsto.sub (tendsto_const_nhds (x := F (s, ω, u s)))).norm)
 
-/-- Dominated convergence for the integrated normalized Fr\'echet remainder of `F` in `ω`. -/
+/-- Dominated convergence for the integrated normalized Fr\'echet remainder of `F` in `ω`,
+requiring only directional continuity and a local uniform operator-norm bound near `ω`. -/
 lemma tendsto_norm_fderiv_diff_div {n m d d' : ℕ} {S : SSMProblem n m d d'}
-    {M_out M_A M_B : ℝ} (h : SSMMainAssumption S M_out M_A M_B) {E : Type*}
+    {M_out M_A M_B : ℝ} (h : SSMRepairedAssumption S M_out M_A M_B) {E : Type*}
     [NormedAddCommGroup E] [NormedSpace ℝ E]
     {F : ℝ → C(Icc (0 : ℝ) S.T, EuclideanSpace ℝ (Fin d)) → EuclideanSpace ℝ (Fin m) → E}
-    (hdiff : ∀ t ∈ Icc 0 S.T, ∀ ω' ∈ S.Ω_tilde, ∀ v ∈ S.U,
+    (hdiff : ∀ t ∈ Icc 0 S.T, ∀ ω' ∈ S.ΩTilde, ∀ v ∈ S.U,
       DifferentiableAt ℝ (fun η ↦ F t η v) ω')
-    (hcont : ContinuousOn
+    (hcont_apply : ∀ h_dir, ContinuousOn
       (fun p : ℝ × C(Icc (0 : ℝ) S.T, EuclideanSpace ℝ (Fin d)) × EuclideanSpace ℝ (Fin m) ↦
-        fderiv ℝ (fun η ↦ F p.1 η p.2.2) p.2.1) (Icc 0 S.T ×ˢ S.Ω_tilde ×ˢ S.U))
+        fderiv ℝ (fun η ↦ F p.1 η p.2.2) p.2.1 h_dir) (Icc 0 S.T ×ˢ S.ΩTilde ×ˢ S.U))
+    {ω} (hω : ω ∈ S.ΩTilde)
+    (hball : ∃ δ > 0, Metric.ball ω δ ⊆ S.ΩTilde ∧
+      ∃ C ≥ 0, ∀ t ∈ Icc 0 S.T, ∀ ω' ∈ Metric.ball ω δ, ∀ v ∈ S.U,
+        ‖fderiv ℝ (fun η ↦ F t η v) ω'‖ ≤ C)
     {u : ℝ → EuclideanSpace ℝ (Fin m)} (hu_meas : Measurable (Set.domRestrict (Icc 0 S.T) u))
-    (hu_U : ∀ t ∈ Icc 0 S.T, u t ∈ S.U) {ω} (hω : ω ∈ S.Ω_tilde)
+    (hu_U : ∀ t ∈ Icc 0 S.T, u t ∈ S.U)
     (hF_cont : ContinuousOn
       (fun p : ℝ × C(Icc (0 : ℝ) S.T, EuclideanSpace ℝ (Fin d)) × EuclideanSpace ℝ (Fin m) ↦
-        F p.1 p.2.1 p.2.2) (Icc 0 S.T ×ˢ S.Ω_tilde ×ˢ S.U)) :
+        F p.1 p.2.1 p.2.2) (Icc 0 S.T ×ˢ S.ΩTilde ×ˢ S.U)) :
     Tendsto (fun h_dir : C(Icc (0 : ℝ) S.T, EuclideanSpace ℝ (Fin d)) ↦
         ∫ s in (0 : ℝ)..S.T, ‖F s (ω + h_dir) (u s) - F s ω (u s) -
           fderiv ℝ (fun η ↦ F s η (u s)) ω h_dir‖ / ‖h_dir‖)
       (𝓝[≠] 0) (𝓝 0) := by
-  obtain ⟨δ, hδ_pos, hδ_sub, C, _, hbound⟩ := exists_ball_bound_on_Icc_U h hcont hω
+  obtain ⟨δ, hδ_pos, hδ_sub, C, _, hbound⟩ := hball
   have hmem : Metric.ball (0 : C(Icc (0 : ℝ) S.T, EuclideanSpace ℝ (Fin d))) δ ∩ {0}ᶜ ∈
       𝓝[≠] (0 : C(Icc (0 : ℝ) S.T, EuclideanSpace ℝ (Fin d))) := by
     rw [inter_comm]; exact inter_mem_nhdsWithin _ (Metric.ball_mem_nhds 0 hδ_pos)
   conv_rhs => rw [show (0 : ℝ) = ∫ _ in (0 : ℝ)..S.T, (0 : ℝ) by simp]
   refine intervalIntegral.tendsto_integral_filter_of_dominated_convergence (fun _ ↦ 2 * C)
     (Eventually.mono hmem fun h_dir hh ↦ by
-      have hωh : ω + h_dir ∈ S.Ω_tilde := hδ_sub
+      have hωh : ω + h_dir ∈ S.ΩTilde := hδ_sub
         (by simpa [Metric.mem_ball, dist_eq_norm, dist_zero_right] using hh.1)
-      exact (integrableOn_norm_fderiv_diff_div h hF_cont hcont hu_meas hu_U hω
+      exact (integrableOn_norm_fderiv_diff_div h hF_cont (hcont_apply h_dir) hu_meas hu_U hω
         hωh).aestronglyMeasurable.mono_set (uIoc_of_le S.hT.le ▸ Ioc_subset_Icc_self))
     (Eventually.mono hmem fun h_dir hh ↦ Eventually.of_forall fun s hs ↦ by
       have hs_I := Ioc_subset_Icc_self (uIoc_of_le S.hT.le ▸ hs)
@@ -523,7 +553,7 @@ lemma tendsto_norm_fderiv_diff_div {n m d d' : ℕ} {S : SSMProblem n m d d'}
         (fun η hη ↦ (norm_sub_le _ _).trans (by
           have hb₁ := hbound s hs_I η hη (u s) (hu_U s hs_I)
           have hb₂ := hbound s hs_I ω (Metric.mem_ball_self hδ_pos) (u s) (hu_U s hs_I)
-          dsimp only at hb₁ hb₂; linarith))
+          linarith))
         (convex_ball ω δ) (Metric.mem_ball_self hδ_pos) hh_b
       have hgsub : g (ω + h_dir) - g ω = F s (ω + h_dir) (u s) - F s ω (u s) -
           fderiv ℝ (fun η ↦ F s η (u s)) ω h_dir := by simp only [g, map_add]; abel
@@ -537,32 +567,32 @@ lemma tendsto_norm_fderiv_diff_div {n m d d' : ℕ} {S : SSMProblem n m d d'}
         (L := fderiv ℝ (fun η ↦ F s η (u s)) ω)
         (hdiff s hs_I ω hω (u s) (hu_U s hs_I)).hasFDerivAt)
 
-/-- Joint continuity of `(t, ω) ↦ (evalTargetAt S t).comp (fderiv ℝ S.F_target ω)` on
-`[0, T] × S.Ω_tilde`, obtained from compactness of the target image `S.Ω_out`. -/
+/-- Joint continuity of `(t, ω) ↦ (evalTargetAt S t).comp (fderiv ℝ S.FTarget ω)` on
+`[0, T] × S.ΩTilde`, obtained from compactness of the target image `S.ΩOut`. -/
 lemma continuousOn_evalTargetAt_comp_fderiv_F {n m d d' : ℕ} {S : SSMProblem n m d d'}
-    {M_out M_A M_B : ℝ} (h : SSMMainAssumption S M_out M_A M_B) :
+    {M_out M_A M_B : ℝ} (h : SSMRepairedAssumption S M_out M_A M_B) :
     ContinuousOn (fun p : ℝ × C(Icc (0 : ℝ) S.T, EuclideanSpace ℝ (Fin d)) ↦
-      (evalTargetAt S p.1).comp (fderiv ℝ S.F_target p.2)) (Icc 0 S.T ×ˢ S.Ω_tilde) := by
+      (evalTargetAt S p.1).comp (fderiv ℝ S.FTarget p.2)) (Icc 0 S.T ×ˢ S.ΩTilde) := by
   classical
   rintro ⟨t₀, ω₀⟩ ⟨ht₀, hω₀⟩; rw [Metric.continuousWithinAt_iff]; intro ε hε
   have hη : 0 < ε / 6 := by linarith
   obtain ⟨r₁, hr₁_pos, hr₁_sub⟩ := Metric.isOpen_iff.mp h.isOpen_tilde ω₀ hω₀
-  have hfd : HasFDerivAt S.F_target (fderiv ℝ S.F_target ω₀) ω₀ :=
+  have hfd : HasFDerivAt S.FTarget (fderiv ℝ S.FTarget ω₀) ω₀ :=
     ((h.contDiff_F.differentiableOn one_ne_zero ω₀ hω₀).differentiableAt
       (h.isOpen_tilde.mem_nhds hω₀)).hasFDerivAt
   obtain ⟨r₂, hr₂_pos, hr₂⟩ :=
     Metric.tendsto_nhds_nhds.mp (hasFDerivAt_iff_tendsto.mp hfd) (ε / 6) hη
   let r := min (r₁ / 2) (r₂ / 2)
   have hr_pos : 0 < r := lt_min (half_pos hr₁_pos) (half_pos hr₂_pos)
-  let L := fderiv ℝ S.F_target ω₀
+  let L := fderiv ℝ S.FTarget ω₀
   have hK_comp : IsCompact ((fun g : C(Icc (0 : ℝ) S.T, EuclideanSpace ℝ (Fin d')) ↦
-      r⁻¹ • (g - S.F_target ω₀)) '' S.Ω_out) :=
+      r⁻¹ • (g - S.FTarget ω₀)) '' S.ΩOut) :=
     h.isCompact_out.image ((continuous_id.sub continuous_const).const_smul r⁻¹)
   obtain ⟨F_set, hF_fin, hF_cov⟩ :=
     Metric.totallyBounded_iff.mp hK_comp.totallyBounded (ε / 6) hη
   have hF_ne : F_set.Nonempty := by
     by_contra hemp; rw [Set.not_nonempty_iff_eq_empty.mp hemp] at hF_cov
-    simpa using hF_cov ⟨S.F_target ω₀, S.hF_maps hω₀, rfl⟩
+    simpa using hF_cov ⟨S.FTarget ω₀, S.hF_maps hω₀, rfl⟩
   let F_fin := hF_fin.toFinset
   have huc : ∀ g : ↥F_fin, ∃ δ_g > 0, ∀ t s : ↥(Icc (0 : ℝ) S.T),
       dist t s < δ_g → ‖g.1 t - g.1 s‖ < ε / 6 := fun g ↦ by
@@ -577,7 +607,7 @@ lemma continuousOn_evalTargetAt_comp_fderiv_F {n m d d' : ℕ} {S : SSMProblem n
     (((h.contDiff_F.continuousOn_fderiv_of_isOpen h.isOpen_tilde le_rfl) ω₀ hω₀).continuousAt
       (h.isOpen_tilde.mem_nhds hω₀)) (ε / 6) hη
   refine ⟨min δ_t δ_ω, lt_min hδ_t_pos hδ_ω_pos, fun ⟨t, ω⟩ ⟨ht, hω⟩ hdist ↦ ?_⟩
-  have h1 : ‖(evalTargetAt S t).comp (fderiv ℝ S.F_target ω - L)‖ < ε / 6 :=
+  have h1 : ‖(evalTargetAt S t).comp (fderiv ℝ S.FTarget ω - L)‖ < ε / 6 :=
     ((ContinuousLinearMap.opNorm_comp_le _ _).trans
       (mul_le_of_le_one_left (norm_nonneg _) (norm_evalTargetAt_le S t))).trans_lt
       (by simpa [dist_eq_norm] using hδ_ω ((le_max_right (dist t t₀) (dist ω ω₀)).trans_lt
@@ -592,28 +622,28 @@ lemma continuousOn_evalTargetAt_comp_fderiv_F {n m d d' : ℕ} {S : SSMProblem n
     let h_vec := r • w
     have hh_norm : ‖h_vec‖ = r := by
       rw [norm_smul, hw_norm, mul_one, Real.norm_of_nonneg hr_pos.le]
-    have hω_in : ω₀ + h_vec ∈ S.Ω_tilde := hr₁_sub <| by
+    have hω_in : ω₀ + h_vec ∈ S.ΩTilde := hr₁_sub <| by
       rw [Metric.mem_ball, dist_eq_norm, add_sub_cancel_left, hh_norm]
       exact lt_of_le_of_lt (min_le_left _ _) (half_lt_self hr₁_pos)
-    have hfd_est : ‖L w - r⁻¹ • (S.F_target (ω₀ + h_vec) - S.F_target ω₀)‖ ≤ ε / 6 := by
+    have hfd_est : ‖L w - r⁻¹ • (S.FTarget (ω₀ + h_vec) - S.FTarget ω₀)‖ ≤ ε / 6 := by
       have hh := hr₂ (show dist (ω₀ + h_vec) ω₀ < r₂ by
         rw [dist_eq_norm, add_sub_cancel_left, hh_norm]
         exact lt_of_le_of_lt (min_le_right _ _) (half_lt_self hr₂_pos))
       rw [dist_zero_right, add_sub_cancel_left, hh_norm,
         Real.norm_of_nonneg (by positivity), inv_mul_lt_iff₀ hr_pos, mul_comm] at hh
-      have hscale : L w - r⁻¹ • (S.F_target (ω₀ + h_vec) - S.F_target ω₀) =
-          -(r⁻¹ • (S.F_target (ω₀ + h_vec) - S.F_target ω₀ - L h_vec)) := by
+      have hscale : L w - r⁻¹ • (S.FTarget (ω₀ + h_vec) - S.FTarget ω₀) =
+          -(r⁻¹ • (S.FTarget (ω₀ + h_vec) - S.FTarget ω₀ - L h_vec)) := by
         simp only [h_vec, map_smul, smul_sub, smul_smul, inv_mul_cancel₀ hr_pos.ne', one_smul]
         abel
       rw [hscale, norm_neg, norm_smul, Real.norm_of_nonneg (inv_nonneg.mpr hr_pos.le),
         inv_mul_le_iff₀ hr_pos]; linarith
     obtain ⟨g, hg_mem, hg_ball⟩ :=
-      mem_iUnion₂.mp (hF_cov ⟨S.F_target (ω₀ + h_vec), S.hF_maps hω_in, rfl⟩)
+      mem_iUnion₂.mp (hF_cov ⟨S.FTarget (ω₀ + h_vec), S.hF_maps hω_in, rfl⟩)
     have hg_fin : g ∈ F_fin := hF_fin.mem_toFinset.mpr hg_mem
-    have hg_dist : ‖r⁻¹ • (S.F_target (ω₀ + h_vec) - S.F_target ω₀) - g‖ < ε / 6 := by
+    have hg_dist : ‖r⁻¹ • (S.FTarget (ω₀ + h_vec) - S.FTarget ω₀) - g‖ < ε / 6 := by
       simpa [dist_eq_norm] using hg_ball
     have hLw_g : ‖L w - g‖ < 2 * (ε / 6) := (norm_sub_le_norm_sub_add_norm_sub _
-      (r⁻¹ • (S.F_target (ω₀ + h_vec) - S.F_target ω₀)) _).trans_lt (by linarith)
+      (r⁻¹ • (S.FTarget (ω₀ + h_vec) - S.FTarget ω₀)) _).trans_lt (by linarith)
     have hg_diff : ‖g ⟨t, ht⟩ - g ⟨t₀, ht₀⟩‖ < ε / 6 := hδ_g ⟨g, hg_fin⟩ ⟨t, ht⟩ ⟨t₀, ht₀⟩
       (((le_max_left (dist t t₀) (dist ω ω₀)).trans_lt
         (hdist.trans_le (min_le_left _ _))).trans_le
@@ -633,10 +663,10 @@ lemma continuousOn_evalTargetAt_comp_fderiv_F {n m d d' : ℕ} {S : SSMProblem n
       Real.norm_of_nonneg (norm_nonneg v), mul_comm]
     exact mul_le_mul_of_nonneg_right hLw_diff.le (norm_nonneg v)
   rw [dist_eq_norm]
-  calc ‖(evalTargetAt S t).comp (fderiv ℝ S.F_target ω) - (evalTargetAt S t₀).comp L‖
-    _ = ‖(evalTargetAt S t).comp (fderiv ℝ S.F_target ω - L) +
+  calc ‖(evalTargetAt S t).comp (fderiv ℝ S.FTarget ω) - (evalTargetAt S t₀).comp L‖
+    _ = ‖(evalTargetAt S t).comp (fderiv ℝ S.FTarget ω - L) +
           (evalTargetAt S t - evalTargetAt S t₀).comp L‖ := by congr 1; ext v; simp
-    _ ≤ ‖(evalTargetAt S t).comp (fderiv ℝ S.F_target ω - L)‖ +
+    _ ≤ ‖(evalTargetAt S t).comp (fderiv ℝ S.FTarget ω - L)‖ +
         ‖(evalTargetAt S t - evalTargetAt S t₀).comp L‖ := norm_add_le _ _
     _ < ε / 6 + 5 * (ε / 6) := add_lt_add_of_lt_of_le h1 h2
     _ = ε := by ring

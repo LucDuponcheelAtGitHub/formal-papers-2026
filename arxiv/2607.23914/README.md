@@ -1,8 +1,10 @@
 # Formalization of `arXiv:2607.23914`: *The Phase Transition in Online PCA Depends on $n/d\log(d)$, not $n/d$*
 
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 ## Formalization Notes
 
-Two minor repairable statement discrepancies in `arXiv:2607.23914v1` were identified during
+Two minor repairable statement discrepancies in `arXiv:2607.23914v2` were identified during
 formalization; for both, we prove genuine-carrier counterexamples to the literal printed sub-claims
 together with the adjusted formulations and all downstream theorems (Theorem 3.3 and Theorem 5.1):
 
@@ -25,13 +27,13 @@ together with the adjusted formulations and all downstream theorems (Theorem 3.3
 
 Full details are documented below.
 
-### Formalization notes for `arXiv:2607.23914v1`
+### Formalization notes for `arXiv:2607.23914v2`
 
 - **Paper**: Apratim Dey, *The Phase Transition in Online PCA Depends on $n/d\log(d)$, not $n/d$*,
-  `arXiv:2607.23914v1` (`math.ST`, 2026), licensed under CC BY 4.0
+  `arXiv:2607.23914v2` (`math.ST`, 2026), licensed under CC BY 4.0
   (https://creativecommons.org/licenses/by/4.0/).
 
-During the Lean 4 formalization of `arXiv:2607.23914v1` (proved under standard Lean axioms), two
+During the Lean 4 formalization of `arXiv:2607.23914v2` (proved under standard Lean axioms), two
 minor, locally repairable statement discrepancies were identified in Section 6 (`sections/proofs.tex`).
 Neither affects the validity of any main theorem in the paper (Theorem 3.3, Theorem 3.4,
 Theorem 3.5, Theorem 3.6, or Theorem 5.1). Both discrepancies, their counterexamples on
@@ -131,7 +133,7 @@ $\alpha \ne 0$.
 - **Title**: *The Phase Transition in Online PCA Depends on $n/d\log(d)$, not $n/d$*
 - **Author(s)**: Apratim Dey
 - **Copyright**: Copyright © 2026 Apratim Dey (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2607.23914 (`arXiv:2607.23914v1`); arXiv math.ST (2026)
+- **Source**: https://arxiv.org/abs/2607.23914 (`arXiv:2607.23914v2`); arXiv math.ST (2026)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion [Formalization Notes](#formalization-notes) are an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
@@ -140,7 +142,7 @@ $\alpha \ne 0$.
 
 ## Overview
 
-This directory contains a complete Lean 4 formalization of `arXiv:2607.23914v1` inside
+This directory contains a complete Lean 4 formalization of `arXiv:2607.23914v2` inside
 `namespace Papers.arxiv_2607_23914`, proved unconditionally under **standard Lean axioms**
 (`propext`, `Classical.choice`, `Quot.sound`) with zero custom axioms or `sorry` placeholders.
 
@@ -189,7 +191,7 @@ canonical infinite-product space `(StreamingSpace d, streamingMeasure θ (v₀ d
 | `Papers/arxiv_2607_23914/SphereInitLimit.lean` | Exact moments $\mathbb{E}[\rho_0^2] = 1/d$ and $\mathbb{E}[\rho_0^4] = 3/(d(d+2))$, $\sqrt{d}\,\rho_0 \stackrel{d}{\to} \mathcal{N}(0, 1)$, canonical space `(StreamingSpace d, streamingMeasure θ v₀)` |
 | `Papers/arxiv_2607_23914/MainRecursion.lean` | Stochastic recursion and unfolded identity for ordinary Oja (Lemma 3.2) |
 | `Papers/arxiv_2607_23914/SphericalRecursion.lean` | Stochastic recursion and repaired weighted unfolded identity for spherical Oja (Lemma 6.8) |
-| `Papers/arxiv_2607_23914/Counterexamples.lean` | Genuine-carrier counterexamples on `(StreamingSpace d, streamingMeasure θ v₀)` for the two minor statement discrepancies in `arXiv:2607.23914v1` |
+| `Papers/arxiv_2607_23914/Counterexamples.lean` | Genuine-carrier counterexamples on `(StreamingSpace d, streamingMeasure θ v₀)` for the two minor statement discrepancies in `arXiv:2607.23914v2` |
 | `Papers/arxiv_2607_23914/MomentBounds.lean` | Uniform second, third, and fourth overlap moment bounds for $\alpha > 0$ and repaired uniform $O(d^{-3/2})$ bounds for $\alpha < 0$ (Lemma 6.1) |
 | `Papers/arxiv_2607_23914/SubcriticalAndMartingale.lean` | Negative-drift failure (Theorem 3.3), subcritical phase (Theorem 3.4), martingale simplification (Lemma 6.2), subcritical-boundary error negligibility |
 | `Papers/arxiv_2607_23914/GaussianLeadingSum.lean` | Deterministic scaling asymptotics, Lyapunov CLT for the simplified martingale sum, and joint Gaussian limit $U_d + W_d \stackrel{d}{\to} \mathcal{N}(0, 1 + \gamma_* \delta^2(\theta^2 + 1))$ |
@@ -203,7 +205,7 @@ canonical infinite-product space `(StreamingSpace d, streamingMeasure θ (v₀ d
 
 All Lean declarations reside in `namespace Papers.arxiv_2607_23914`.
 
-| Source Item (`arXiv:2607.23914v1`) | Location | Lean 4 Declaration(s) |
+| Source Item (`arXiv:2607.23914v2`) | Location | Lean 4 Declaration(s) |
 |---|---|---|
 | Oja update & exact overlap recursion | `sections/intro.tex:12-16`, `sections/main_results.tex:11-29` | `ojaUnnormStep`, `ojaStep`, `ojaIterate`, `ojaUnnormIterate`, `ojaOverlap`, `ojaOverlap_succ`, `norm_sq_ojaUnnormStep`, `inner_sphere_decomp` |
 | Parameters $\alpha, \beta, \gamma_*, \rho_*, \gamma_{\mathrm{BBP}}$ | `sections/main_results.tex:58, 88-91, 189` | `spikedCov`, `alpha`, `beta`, `gammaStar`, `rhoStar`, `gammaBBP`, `gammaStar_eq_inv`, `rhoStar_eq_sqrt`, `variance_mul_rhoStar_sq` |

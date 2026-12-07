@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Vaibhav Upadhyay, Siddhartha Ganguly,
    Debasish Chatterjee, "Exact Solutions to a Class of Constrained Optimal Control Problems via
-   Lossless Convexification for Digital Control", arXiv:2607.12109,
+   Lossless Convexification for Digital Control", arXiv:2607.12109v1,
    https://arxiv.org/abs/2607.12109, DOI: https://doi.org/10.1016/j.automatica.2026.113169.
    Original paper copyright (c) 2026 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
@@ -27,7 +27,7 @@ import Mathlib.Analysis.SpecialFunctions.Trigonometric.Complex
 # Case IV: Disturbed Fuel-Optimal Planetary Landing Infeasibility
 
 Formalizes the sinusoidal-disturbance Case IV benchmark from `Numerics.tex` Section 4.4 of
-`arXiv:2607.12109`:
+`arXiv:2607.12109v1`:
 
 1. **Disturbed LTI dynamics**: sinusoidal disturbance `landingDisturbance`
    (`w(t) = (0, 0, 0, sin t, 0, cos t)`) and disturbed state trajectory `landingDisturbedState`
@@ -59,14 +59,14 @@ Formalizes the sinusoidal-disturbance Case IV benchmark from `Numerics.tex` Sect
 
 ## Source correspondence
 
-Anchored to `Numerics.tex` (`arXiv:2607.12109`):
-- `\label{subsec:infeas_fuel_opt}`, `\label{eq:powdes_sys_dist}`–`\label{eq:disturbed_ocp}`, and
+Anchored to `Numerics.tex` (`arXiv:2607.12109v1`):
+- Section 4.4, Eq. (56)–Eq. (58), and
   `\mathcal{T}'` (`Numerics.tex:145-155`): `landingDisturbance`, `landingDisturbedState`,
   `landingCaseIV_continuous_infeasible`, `landingCaseIV_constOn_infeasible`,
   `landingCaseIV_param_infeasible`, `landingCaseIVSample`, `landingCaseIV_sample_infeasible`.
 -/
 
-@[expose] public section
+public section
 
 open Filter MeasureTheory Set Topology
 open scoped Matrix
@@ -95,6 +95,7 @@ private lemma integral_sub_id_const (t a b c : ℝ) :
   simp only [smul_eq_mul]; ring
 
 /-- Known sinusoidal disturbance `w(t) = (0, 0, 0, sin t, 0, cos t) ∈ ℝ⁶` for Case IV. -/
+@[expose]
 noncomputable def landingDisturbance (t : ℝ) : EuclideanSpace ℝ (Fin 6) :=
   WithLp.toLp 2 ![0, 0, 0, Real.sin t, 0, Real.cos t]
 
@@ -106,6 +107,7 @@ theorem landingDisturbance_ofLp (t : ℝ) :
     (landingDisturbance t).ofLp = ![0, 0, 0, Real.sin t, 0, Real.cos t] := rfl
 
 /-- Disturbed Case IV state trajectory `x(t; x₀, u, w)` starting from `landingX0CaseI`. -/
+@[expose]
 noncomputable def landingDisturbedState (u : ℝ → EuclideanSpace ℝ (Fin 3)) (t : ℝ) :
     EuclideanSpace ℝ (Fin 6) :=
   WithLp.toLp 2 (Matrix.linearVariationOfConstants landingA
@@ -432,6 +434,7 @@ theorem landingCaseIV_continuous_cancel_witness :
 
 /-- The 100-point sample sequence `𝒯'` from `Numerics.tex:145`, consisting of the 99 interior
 uniform grid nodes `0.21, 0.42, ..., 20.79` together with `17.3422225093121`. -/
+@[expose]
 noncomputable def landingCaseIVSample : Fin 100 → ℝ := fun i ↦
   if i.1 < 82 then (0.21 : ℝ) * ((i.1 : ℝ) + 1)
   else if i.1 = 82 then 17.3422225093121

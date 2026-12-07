@@ -1,5 +1,7 @@
 # A Unifying View of Anchoring via Operator-Side Tikhonov Regularization (`arXiv:2605.30905v1`)
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of every definition, proposition, lemma, and theorem in `arXiv:2605.30905v1`
 (`arXiv:2605.30905v1`), proved under standard Lean axioms (`propext`, `Classical.choice`,
 `Quot.sound`) with zero external megatheorems or conditional conjecture assumptions.

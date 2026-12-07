@@ -28,23 +28,21 @@ Formalizes the infinite proof segments and cyclic counterparts from Sections 3�
 
 ## Main declarations
 
-- `Papers.«arxiv-2609.26337».cycProofNatEvenOdd`,
-  `Papers.«arxiv-2609.26337».cycProofNatEvenOdd_isCycProof`,
-  `Papers.«arxiv-2609.26337».infProofNatEvenOdd`,
-  `Papers.«arxiv-2609.26337».infProofNatEvenOdd_isInfProof`: Cyclic and infinitary proofs of
+- `Papers.arxiv_2609_26337.cycProofNatEvenOdd`,
+  `Papers.arxiv_2609_26337.cycProofNatEvenOdd_isCycProof`,
+  `Papers.arxiv_2609_26337.infProofNatEvenOdd`,
+  `Papers.arxiv_2609_26337.infProofNatEvenOdd_isInfProof`: Cyclic and infinitary proofs of
   $\Phi_N \cup \Phi_{E,O}, \mathit{Nat}(n) \vdash \mathit{Even}(n), \mathit{Odd}(n)$.
-- `Papers.«arxiv-2609.26337».cycProofEvenImpliesDouble`,
-  `Papers.«arxiv-2609.26337».cycProofEvenImpliesDouble_isCycProof`,
-  `Papers.«arxiv-2609.26337».infProofEvenImpliesDouble`,
-  `Papers.«arxiv-2609.26337».infProofEvenImpliesDouble_isInfProof`: Cyclic and infinitary proofs of
+- `Papers.arxiv_2609_26337.cycProofEvenImpliesDouble`,
+  `Papers.arxiv_2609_26337.cycProofEvenImpliesDouble_isCycProof`,
+  `Papers.arxiv_2609_26337.infProofEvenImpliesDouble`,
+  `Papers.arxiv_2609_26337.infProofEvenImpliesDouble_isInfProof`: Cyclic and infinitary proofs of
   $\Phi_N \cup \Phi_E \cup \Phi_D, \mathit{Even}(n) \vdash \mathit{Double}(n)$.
 
 ## Source correspondence
 
-- `infinite-proofs.tex`: lines 316–412
-  (`\label{ex:inf-proof-nat-even-odd}`, `\label{ex:inf-proof-even-implies-double}`).
-- `cyclic-proofs.tex`: lines 20–30 (cyclic counterparts via
-  `(subst)`).
+- `infinite-proofs.tex`: lines 316–412 (Examples 3.5 and 3.6).
+- `cyclic-proofs.tex`: lines 20–30 (Example 4.2: cyclic counterparts via `(subst)`).
 
 ## Formalization notes
 
@@ -311,7 +309,8 @@ private theorem natEvenOddDef_freeObjs : natEvenOddDef.freeObjs = {0} := by
 private theorem natEvenOdd_fresh3 :
     (3 : ObjSym) ∉ natEvenOddDef.freeObjs ∪ freeObjsFinset ∅ ∪
       freeObjsFinset {evenAtom (.var 1), oddAtom (.var 1)} ∪ (natAtom (.var 1)).freeObjs := by
-  rw [natEvenOddDef_freeObjs]; decide
+  rw [natEvenOddDef_freeObjs]
+  simp [freeObjsFinset, evenAtom_freeObjs]
 
 private theorem natZeroRule_instHead : natZeroRule.instHead [] = natAtom zeroTerm := rfl
 private theorem natZeroRule_instBody : natZeroRule.instBody [] = .top := rfl
@@ -633,7 +632,7 @@ private theorem ex8_bud_edgeTag_natSucc :
   rfl
 
 /-- `cycProofNatEvenOdd` is a valid $\mathrm{SC}_{\mathrm{FO(ID)}}^\circlearrowleft$-proof of
-`natEvenOddSequent` (Example 11a). -/
+`natEvenOddSequent` (Example 4.2). -/
 theorem cycProofNatEvenOdd_isCycProof :
     cycProofNatEvenOdd.IsCycProofOf natEvenOddSequent := by
   refine ⟨rfl, fun π ⟨h0, hpath⟩ ↦ ⟨1, fun i ↦ ex8CycleTrace ⟨i % 6, by omega⟩, ?_⟩⟩
@@ -647,7 +646,7 @@ theorem cycProofNatEvenOdd_isCycProof :
   refine isInfinitelyProgressingTrace_periodic (by omega) ex8CycleNodes ex8CycleTrace ⟨5, by omega⟩
     ?_ ?_ ?_
   · intro j; fin_cases j
-    · refine ⟨_, .unary, rfl, rfl, ?_, ?_, natAtom (.var 3),
+    · refine ⟨_, .unary, rfl, rfl, ?_, ?_, natAtom (.var 3), 1, 4,
         (ex8_nat3_substPair14 _ _).symm, (ex8_nat3_substPair14 _ _).symm⟩
       · exact Finset.mem_union_left _ (Finset.mem_insert_of_mem (Finset.mem_singleton_self _))
       · exact Finset.mem_union_left _ (Finset.mem_singleton_self _)
@@ -678,12 +677,12 @@ theorem cycProofNatEvenOdd_isCycProof :
       ex8_dead_step ex8_cycle_step hpath h1
 
 /-- The tree unraveling of `cycProofNatEvenOdd` is an explicit
-$\mathrm{SC}_{\mathrm{FO(ID)}}^\infty$-proof of `natEvenOddSequent` (Example 8). -/
+$\mathrm{SC}_{\mathrm{FO(ID)}}^\infty$-proof of `natEvenOddSequent` (Example 3.5). -/
 noncomputable def infProofNatEvenOdd : InfDerivation (GraphBranch cycProofNatEvenOdd) :=
   cycProofNatEvenOdd.treeUnraveling
 
 /-- `infProofNatEvenOdd` is a valid $\mathrm{SC}_{\mathrm{FO(ID)}}^\infty$-proof of
-`natEvenOddSequent` (Example 8). -/
+`natEvenOddSequent` (Example 3.5). -/
 theorem infProofNatEvenOdd_isInfProof :
     infProofNatEvenOdd.IsInfProofOf natEvenOddSequent :=
   prop_treeUnraveling_isInfProof cycProofNatEvenOdd_isCycProof
@@ -734,7 +733,8 @@ private theorem evenDouble_fresh4 :
     (4 : ObjSym) ∉ evenDoubleDef.freeObjs ∪ freeObjsFinset ∅ ∪
       freeObjsFinset {evenAtom (.var 3), doubleAtom (succTerm (.var 3))} ∪
       (natAtom (.var 3)).freeObjs := by
-  rw [evenDoubleDef_freeObjs]; decide
+  rw [evenDoubleDef_freeObjs]
+  simp [freeObjsFinset, evenAtom_freeObjs, succTerm_freeObjs]
 
 private theorem doubleZeroRule_instHead : doubleZeroRule.instHead [] = doubleAtom zeroTerm := rfl
 private theorem doubleZeroRule_instBody : doubleZeroRule.instBody [] = .top := rfl
@@ -1271,7 +1271,7 @@ private theorem ex9_bud_edgeTag_evenSucc :
   rfl
 
 /-- `cycProofEvenImpliesDouble` is a valid $\mathrm{SC}_{\mathrm{FO(ID)}}^\circlearrowleft$-proof of
-`evenDoubleSequent` (Example 11b). -/
+`evenDoubleSequent` (Example 4.2). -/
 theorem cycProofEvenImpliesDouble_isCycProof :
     cycProofEvenImpliesDouble.IsCycProofOf evenDoubleSequent := by
   refine ⟨rfl, fun π ⟨h0, hpath⟩ ↦ ⟨1, fun i ↦ ex9CycleTrace ⟨i % 12, by omega⟩, ?_⟩⟩
@@ -1285,7 +1285,7 @@ theorem cycProofEvenImpliesDouble_isCycProof :
   refine isInfinitelyProgressingTrace_periodic (by omega) ex9CycleNodes ex9CycleTrace
     ⟨11, by omega⟩ ?_ ?_ ?_
   · intro j; fin_cases j
-    · refine ⟨_, .unary, rfl, rfl, ?_, ?_, ex9CycleTrace 0,
+    · refine ⟨_, .unary, rfl, rfl, ?_, ?_, ex9CycleTrace 0, 1, 5,
         (ex9_conj_var3_substPair15 _ _).symm, (ex9_conj_var3_substPair15 _ _).symm⟩
       · exact Finset.mem_union_left _ (Finset.mem_insert_of_mem (Finset.mem_singleton_self _))
       · exact Finset.mem_union_left _ (Finset.mem_singleton_self _)
@@ -1300,7 +1300,7 @@ theorem cycProofEvenImpliesDouble_isCycProof :
       · exact Finset.mem_union_right _ (Finset.mem_insert_self _ _)
       · exact Finset.mem_union_right _ (Finset.mem_insert_self _ _)
       · exact Finset.mem_union_right _ (Finset.mem_insert_self _ _)
-    · refine ⟨_, .unary, rfl, rfl, ?_, ?_, evenAtom (.var 3), ?_, ?_⟩
+    · refine ⟨_, .unary, rfl, rfl, ?_, ?_, evenAtom (.var 3), 3, 5, ?_, ?_⟩
       · exact Finset.mem_union_right _
           (mem_substPairFinset.mpr ⟨_, Finset.mem_insert_self _ _, ex9_even3_substPair35 _ _⟩)
       · exact Finset.mem_union_right _
@@ -1342,13 +1342,13 @@ theorem cycProofEvenImpliesDouble_isCycProof :
       ex9_dead_step ex9_cycle_step hpath h1
 
 /-- The tree unraveling of `cycProofEvenImpliesDouble` is an explicit
-$\mathrm{SC}_{\mathrm{FO(ID)}}^\infty$-proof of `evenDoubleSequent` (Example 9). -/
+$\mathrm{SC}_{\mathrm{FO(ID)}}^\infty$-proof of `evenDoubleSequent` (Example 3.6). -/
 noncomputable def infProofEvenImpliesDouble :
     InfDerivation (GraphBranch cycProofEvenImpliesDouble) :=
   cycProofEvenImpliesDouble.treeUnraveling
 
 /-- `infProofEvenImpliesDouble` is a valid $\mathrm{SC}_{\mathrm{FO(ID)}}^\infty$-proof of
-`evenDoubleSequent` (Example 9). -/
+`evenDoubleSequent` (Example 3.6). -/
 theorem infProofEvenImpliesDouble_isInfProof :
     infProofEvenImpliesDouble.IsInfProofOf evenDoubleSequent :=
   prop_treeUnraveling_isInfProof cycProofEvenImpliesDouble_isCycProof

@@ -81,9 +81,8 @@ minimum-spectrum terms (`state_min`, `reg_min`) do not inherit the global submod
 
 ## Source correspondence
 
-* `main.tex`, Subsection "Submodular D-optimal boundary"
-  (`\label{sec:theory}`, lines 394–406) and Section 6, Table 1 (`\label{tab:igpe-weights}`,
-  lines 412–430).
+* `main.tex`, Subsection "Submodular D-optimal boundary" (lines 394–406) and Section 6, Table 1
+  (lines 412–430).
 
 ## Formalization Notes
 

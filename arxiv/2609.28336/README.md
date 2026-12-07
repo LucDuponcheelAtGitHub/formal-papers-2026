@@ -1,5 +1,7 @@
 # Adaptive confidence intervals with missing data (`arXiv:2609.28336v1`)
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 ## Formalization Notes
 
 This section documents mathematical discrepancies identified during the Lean 4 formalization of Tianyi Ma, Kabir A. Verchand, Chao Gao, and Richard J. Samworth, *"Adaptive confidence intervals with missing data"* (`arXiv:2609.28336v1`, `main.tex`). Every finding below targets a literal mathematical claim or displayed step in `arXiv:2609.28336v1` under the paper's standing assumptions, is accompanied by a verified counterexample on genuine probability-measure carriers in [`ErrataCounterexamples.lean`](Papers/arxiv_2609_28336/ErrataCounterexamples.lean) and [`ErrataAsymptoticCounterexamples.lean`](Papers/arxiv_2609_28336/ErrataAsymptoticCounterexamples.lean) (proved under standard Lean axioms: `propext`, `Classical.choice`, `Quot.sound`), and is paired with the corresponding amended statement.

@@ -54,7 +54,7 @@ Reconstruction of Convex Apartness Scenes* (`arXiv:2606.18486v1`):
 ## Source correspondence
 
 * `main.tex` (`arXiv:2606.18486v1`), Section 3,
-  Equation `\label{eq:downclosed}`, Proposition 1, and Table 1.
+  Eq. (2) (`main.tex:250`), Proposition 1 (`main.tex:266`), and Table 1 (`main.tex:560`).
 
 ## Formalization Notes
 

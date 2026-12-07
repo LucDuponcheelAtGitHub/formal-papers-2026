@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Rahul Chandelkar, Samrath Singh Chadha,
-   "Quadratic bounds for uncompletable words and matrix mortality", arXiv:2609.30817 (v1),
+   "Quadratic bounds for uncompletable words and matrix mortality", arXiv:2609.30817 (v2),
    https://arxiv.org/abs/2609.30817. Original paper copyright (c) 2026 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -15,7 +15,7 @@ public import Mathlib.Data.Fintype.Card
 import Mathlib.Tactic.Push
 
 /-!
-# Hub Paths, Trace Uniqueness, and Acyclic Rank Bounds (`arXiv:2609.30817v1`)
+# Hub Paths, Trace Uniqueness, and Acyclic Rank Bounds (`arXiv:2609.30817v2`)
 
 Explicit state-trace paths in nonnegative integer matrix systems, correspondence between valid
 traces and positive `PrefixExtraction.wordMatrix` entries, uniqueness of traces under binary word

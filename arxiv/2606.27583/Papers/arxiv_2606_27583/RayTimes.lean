@@ -638,4 +638,319 @@ theorem rayExitTime_gt_iff_exists_diff_closedBall {ι : Type*} [Finite ι] [None
 
 end BallIntersection
 
+section CounterexampleAndWitness
+
+/-- Counterexample showing that the literal hypothesis `C ∩ interior A ≠ ∅` in Lemma 3.4
+(`main.tex:208-210` of `arXiv:2606.27583v1`) is insufficient for continuity on `V`: even in the
+finite-dimensional normed space `ℝ × ℝ` (with the `ℓ∞` product norm), there exist a closed,
+convex, bounded set `A` with nonempty interior and a set `V ⊆ Metric.sphere (0 : ℝ × ℝ) 1` whose
+positive cone `{ x : ℝ × ℝ | ∃ v ∈ V, ∃ t : ℝ, 0 < t ∧ t • v = x }` is convex and meets
+`interior A`, yet neither `rayEntryTime A` nor `rayExitTime A` (nor the closed-set ray
+entry/exit times `sInf { t : ℝ | 0 < t ∧ t • v ∈ A }` and `sSup { t : ℝ | 0 < t ∧ t • v ∈ A }`)
+is continuous on `V`. -/
+theorem not_continuousOn_rayTimes_of_exists_mem_interior :
+    ∃ (A : Set (ℝ × ℝ)) (V : Set (ℝ × ℝ)),
+      IsClosed A ∧ Convex ℝ A ∧ Bornology.IsBounded A ∧ (interior A).Nonempty ∧
+      V ⊆ Metric.sphere (0 : ℝ × ℝ) 1 ∧
+      Convex ℝ { x : ℝ × ℝ | ∃ v ∈ V, ∃ t : ℝ, 0 < t ∧ t • v = x } ∧
+      (∃ v ∈ V, ∃ t : ℝ, 0 < t ∧ t • v ∈ interior A) ∧
+      ¬ ContinuousOn (rayEntryTime A) V ∧
+      ¬ ContinuousOn (rayExitTime A) V ∧
+      ¬ ContinuousOn (fun v : ℝ × ℝ ↦ sInf { t : ℝ | 0 < t ∧ t • v ∈ A }) V ∧
+      ¬ ContinuousOn (fun v : ℝ × ℝ ↦ sSup { t : ℝ | 0 < t ∧ t • v ∈ A }) V := by
+  let A : Set (ℝ × ℝ) := Metric.closedBall ((2, 0) : ℝ × ℝ) 1
+  let V : Set (ℝ × ℝ) := { v ∈ Metric.sphere (0 : ℝ × ℝ) 1 | 0 < v.1 }
+  refine ⟨A, V, Metric.isClosed_closedBall, convex_closedBall _ _, Metric.isBounded_closedBall,
+    ?_, fun _ hv ↦ hv.1, ?_, ?_, ?_, ?_, ?_, ?_⟩
+  · rw [interior_closedBall_eq_ball _ zero_lt_one]
+    exact ⟨(2, 0), Metric.mem_ball_self zero_lt_one⟩
+  · have hcone :
+        { x : ℝ × ℝ | ∃ v ∈ V, ∃ t : ℝ, 0 < t ∧ t • v = x } = { x : ℝ × ℝ | 0 < x.1 } := by
+      ext x
+      constructor
+      · rintro ⟨v, hv, t, ht, rfl⟩
+        exact mul_pos ht hv.2
+      · intro hx
+        have hx_ne : x ≠ 0 := by
+          intro h0
+          rw [h0] at hx
+          exact lt_irrefl (0 : ℝ) hx
+        have hnx_pos : 0 < ‖x‖ := norm_pos_iff.mpr hx_ne
+        refine ⟨‖x‖⁻¹ • x, ⟨?_, ?_⟩, ‖x‖, hnx_pos, ?_⟩
+        · rw [mem_sphere_zero_iff_norm, norm_smul, Real.norm_of_nonneg (inv_nonneg.mpr hnx_pos.le),
+            inv_mul_cancel₀ hnx_pos.ne']
+        · exact mul_pos (inv_pos.mpr hnx_pos) hx
+        · rw [smul_smul, mul_inv_cancel₀ hnx_pos.ne', one_smul]
+    rw [hcone]
+    intro x₁ hx₁ x₂ hx₂ a b ha hb hab
+    rcases eq_or_lt_of_le ha with rfl | ha_pos
+    · simp only [zero_add] at hab
+      subst hab
+      simpa using hx₂
+    · have hb_nonneg : 0 ≤ b * x₂.1 := mul_nonneg hb (le_of_lt hx₂)
+      have ha_pos' : 0 < a * x₁.1 := mul_pos ha_pos hx₁
+      change 0 < a * x₁.1 + b * x₂.1
+      linarith
+  · refine ⟨(1, 0), ⟨?_, zero_lt_one⟩, 2, two_pos, ?_⟩
+    · rw [mem_sphere_zero_iff_norm, Prod.norm_def]
+      norm_num
+    · rw [interior_closedBall_eq_ball _ zero_lt_one, Metric.mem_ball, Prod.dist_eq]
+      norm_num
+  · have hv₀ : ((1 : ℝ), (1 : ℝ)) ∈ V := by
+      refine ⟨?_, zero_lt_one⟩
+      rw [mem_sphere_zero_iff_norm, Prod.norm_def]
+      norm_num
+    have hint_v₀ : { t : ℝ | 0 < t ∧ t • ((1 : ℝ), (1 : ℝ)) ∈ interior A } = ∅ := by
+      ext t
+      simp only [Set.mem_ofPred_eq, Set.mem_empty_iff_false, iff_false, not_and]
+      intro _ ht
+      rw [interior_closedBall_eq_ball _ zero_lt_one, Metric.mem_ball, Prod.dist_eq,
+        Prod.smul_fst, Prod.smul_snd, smul_eq_mul, mul_one, max_lt_iff, Real.dist_eq,
+        Real.dist_eq, sub_zero, abs_lt, abs_lt] at ht
+      linarith
+    have h_entry_v₀ : rayEntryTime A ((1 : ℝ), (1 : ℝ)) = 0 := by
+      rw [rayEntryTime_def, hint_v₀, Real.sInf_empty]
+    intro hcont
+    obtain ⟨η, hη, hη_sub⟩ :=
+      Metric.continuousWithinAt_iff.mp (hcont ((1 : ℝ), (1 : ℝ)) hv₀) (1 / 2 : ℝ) (by norm_num)
+    set δ : ℝ := min (η / 2) (1 / 4)
+    have hδ_pos : 0 < δ := lt_min (by linarith) (by norm_num)
+    have hδ_lt : δ < 1 / 2 := lt_of_le_of_lt (min_le_right _ _) (by norm_num)
+    let v : ℝ × ℝ := (1, 1 - δ)
+    have hv : v ∈ V := by
+      refine ⟨?_, zero_lt_one⟩
+      rw [mem_sphere_zero_iff_norm, Prod.norm_def, Real.norm_of_nonneg zero_le_one,
+        Real.norm_of_nonneg (by linarith), max_eq_left (by linarith)]
+    have hv_dist : dist v ((1 : ℝ), (1 : ℝ)) < η := by
+      rw [Prod.dist_eq, Real.dist_eq, Real.dist_eq, sub_self, abs_zero]
+      have hmax : max (0 : ℝ) |(1 - δ) - 1| = δ := by
+        rw [show (1 - δ) - 1 = -δ by ring, abs_neg, abs_of_pos hδ_pos]
+        exact max_eq_right hδ_pos.le
+      rw [hmax]
+      exact lt_of_le_of_lt (min_le_left _ _) (by linarith)
+    have hdist_entry := hη_sub hv hv_dist
+    have hset_ne : { t : ℝ | 0 < t ∧ t • v ∈ interior A }.Nonempty := by
+      refine ⟨1 + δ / 2, by linarith, ?_⟩
+      rw [interior_closedBall_eq_ball _ zero_lt_one, Metric.mem_ball, Prod.dist_eq,
+        Prod.smul_fst, Prod.smul_snd, smul_eq_mul, smul_eq_mul, mul_one, Real.dist_eq,
+        Real.dist_eq, sub_zero, max_lt_iff, abs_lt, abs_lt]
+      have hprod_lt : (1 + δ / 2) * (1 - δ) < 1 := by
+        nlinarith [sq_nonneg δ]
+      have hprod_pos : 0 < (1 + δ / 2) * (1 - δ) := mul_pos (by linarith) (by linarith)
+      exact ⟨⟨by linarith, by linarith⟩, ⟨by linarith, hprod_lt⟩⟩
+    have h_entry_ge : 1 ≤ rayEntryTime A v := by
+      rw [rayEntryTime_def]
+      refine le_csInf hset_ne fun t ht ↦ ?_
+      have ht_mem := ht.2
+      rw [interior_closedBall_eq_ball _ zero_lt_one, Metric.mem_ball, Prod.dist_eq,
+        Prod.smul_fst, smul_eq_mul, mul_one, max_lt_iff, Real.dist_eq, abs_lt] at ht_mem
+      linarith
+    rw [h_entry_v₀, Real.dist_eq, sub_zero, abs_of_nonneg (by linarith)] at hdist_entry
+    linarith
+  · have hv₀ : ((1 : ℝ), (1 : ℝ)) ∈ V := by
+      refine ⟨?_, zero_lt_one⟩
+      rw [mem_sphere_zero_iff_norm, Prod.norm_def]
+      norm_num
+    have hint_v₀ : { t : ℝ | 0 < t ∧ t • ((1 : ℝ), (1 : ℝ)) ∈ interior A } = ∅ := by
+      ext t
+      simp only [Set.mem_ofPred_eq, Set.mem_empty_iff_false, iff_false, not_and]
+      intro _ ht
+      rw [interior_closedBall_eq_ball _ zero_lt_one, Metric.mem_ball, Prod.dist_eq,
+        Prod.smul_fst, Prod.smul_snd, smul_eq_mul, mul_one, max_lt_iff, Real.dist_eq,
+        Real.dist_eq, sub_zero, abs_lt, abs_lt] at ht
+      linarith
+    have h_exit_v₀ : rayExitTime A ((1 : ℝ), (1 : ℝ)) = 0 := by
+      rw [rayExitTime_def, hint_v₀, Real.sSup_empty]
+    intro hcont
+    obtain ⟨η, hη, hη_sub⟩ :=
+      Metric.continuousWithinAt_iff.mp (hcont ((1 : ℝ), (1 : ℝ)) hv₀) (1 / 2 : ℝ) (by norm_num)
+    set δ : ℝ := min (η / 2) (1 / 4)
+    have hδ_pos : 0 < δ := lt_min (by linarith) (by norm_num)
+    have hδ_lt : δ < 1 / 2 := lt_of_le_of_lt (min_le_right _ _) (by norm_num)
+    let v : ℝ × ℝ := (1, 1 - δ)
+    have hv : v ∈ V := by
+      refine ⟨?_, zero_lt_one⟩
+      rw [mem_sphere_zero_iff_norm, Prod.norm_def, Real.norm_of_nonneg zero_le_one,
+        Real.norm_of_nonneg (by linarith), max_eq_left (by linarith)]
+    have hv_dist : dist v ((1 : ℝ), (1 : ℝ)) < η := by
+      rw [Prod.dist_eq, Real.dist_eq, Real.dist_eq, sub_self, abs_zero]
+      have hmax : max (0 : ℝ) |(1 - δ) - 1| = δ := by
+        rw [show (1 - δ) - 1 = -δ by ring, abs_neg, abs_of_pos hδ_pos]
+        exact max_eq_right hδ_pos.le
+      rw [hmax]
+      exact lt_of_le_of_lt (min_le_left _ _) (by linarith)
+    have hdist_exit := hη_sub hv hv_dist
+    have ht_mem : 1 + δ / 2 ∈ { t : ℝ | 0 < t ∧ t • v ∈ interior A } := by
+      refine ⟨by linarith, ?_⟩
+      rw [interior_closedBall_eq_ball _ zero_lt_one, Metric.mem_ball, Prod.dist_eq,
+        Prod.smul_fst, Prod.smul_snd, smul_eq_mul, smul_eq_mul, mul_one, Real.dist_eq,
+        Real.dist_eq, sub_zero, max_lt_iff, abs_lt, abs_lt]
+      have hprod_lt : (1 + δ / 2) * (1 - δ) < 1 := by
+        nlinarith [sq_nonneg δ]
+      have hprod_pos : 0 < (1 + δ / 2) * (1 - δ) := mul_pos (by linarith) (by linarith)
+      exact ⟨⟨by linarith, by linarith⟩, ⟨by linarith, hprod_lt⟩⟩
+    have h_exit_ge : 1 + δ / 2 ≤ rayExitTime A v := by
+      rw [rayExitTime_def]
+      exact le_csSup (rayTimesSet_bddAbove Metric.isBounded_closedBall hv.1) ht_mem
+    rw [h_exit_v₀, Real.dist_eq, sub_zero, abs_of_nonneg (by linarith)] at hdist_exit
+    linarith
+  · have hv₀ : ((1 : ℝ), (1 : ℝ)) ∈ V := by
+      refine ⟨?_, zero_lt_one⟩
+      rw [mem_sphere_zero_iff_norm, Prod.norm_def]
+      norm_num
+    have hset_v₀ : { t : ℝ | 0 < t ∧ t • ((1 : ℝ), (1 : ℝ)) ∈ A } = {1} := by
+      ext t
+      simp only [Set.mem_ofPred_eq, Set.mem_singleton_iff, A, Metric.mem_closedBall, Prod.dist_eq,
+        Prod.smul_fst, Prod.smul_snd, smul_eq_mul, mul_one, max_le_iff, Real.dist_eq, sub_zero,
+        abs_le]
+      constructor
+      · rintro ⟨_, ⟨h1, _⟩, ⟨_, h2⟩⟩
+        linarith
+      · rintro rfl
+        norm_num
+    have h_in_v₀ : sInf { t : ℝ | 0 < t ∧ t • ((1 : ℝ), (1 : ℝ)) ∈ A } = 1 := by
+      rw [hset_v₀, csInf_singleton]
+    intro hcont
+    obtain ⟨η, hη, hη_sub⟩ :=
+      Metric.continuousWithinAt_iff.mp (hcont ((1 : ℝ), (1 : ℝ)) hv₀) (1 / 2 : ℝ) (by norm_num)
+    set δ : ℝ := min (η / 2) (1 / 4)
+    have hδ_pos : 0 < δ := lt_min (by linarith) (by norm_num)
+    let w : ℝ × ℝ := ((1 + δ)⁻¹, 1)
+    have hw : w ∈ V := by
+      refine ⟨?_, inv_pos.mpr (by linarith)⟩
+      rw [mem_sphere_zero_iff_norm, Prod.norm_def,
+        Real.norm_of_nonneg (inv_nonneg.mpr (by linarith)), Real.norm_of_nonneg zero_le_one]
+      have hle : (1 + δ)⁻¹ ≤ 1 := inv_le_one_of_one_le₀ (by linarith)
+      exact max_eq_right hle
+    have hw_dist : dist w ((1 : ℝ), (1 : ℝ)) < η := by
+      rw [Prod.dist_eq, Real.dist_eq, Real.dist_eq, sub_self, abs_zero]
+      have hsub : (1 + δ)⁻¹ - 1 = -(δ / (1 + δ)) := by
+        field_simp [show (1 + δ) ≠ 0 by linarith]
+        ring
+      rw [hsub, abs_neg, abs_of_pos (div_pos hδ_pos (by linarith)),
+        max_eq_left (div_pos hδ_pos (by linarith)).le]
+      have hdiv_le : δ / (1 + δ) ≤ δ := div_le_self hδ_pos.le (by linarith)
+      exact lt_of_le_of_lt hdiv_le (lt_of_le_of_lt (min_le_left _ _) (by linarith))
+    have hdist_in := hη_sub hw hw_dist
+    have hset_w : { t : ℝ | 0 < t ∧ t • w ∈ A } = ∅ := by
+      ext t
+      simp only [Set.mem_ofPred_eq, Set.mem_empty_iff_false, iff_false, not_and]
+      intro _ ht
+      rw [Metric.mem_closedBall, Prod.dist_eq, Prod.smul_fst, Prod.smul_snd, smul_eq_mul,
+        smul_eq_mul, mul_one, max_le_iff, Real.dist_eq, Real.dist_eq, sub_zero, abs_le, abs_le]
+        at ht
+      have h1 : 1 ≤ t * (1 + δ)⁻¹ := by linarith [ht.1.1]
+      have h2 : 1 + δ ≤ t := by
+        have hmul := mul_le_mul_of_nonneg_right h1 (by linarith : 0 ≤ 1 + δ)
+        rw [one_mul, mul_assoc, inv_mul_cancel₀ (by linarith), mul_one] at hmul
+        exact hmul
+      linarith [ht.2.2]
+    rw [hset_w, Real.sInf_empty, h_in_v₀, Real.dist_eq] at hdist_in
+    norm_num at hdist_in
+  · have hv₀ : ((1 : ℝ), (1 : ℝ)) ∈ V := by
+      refine ⟨?_, zero_lt_one⟩
+      rw [mem_sphere_zero_iff_norm, Prod.norm_def]
+      norm_num
+    have hset_v₀ : { t : ℝ | 0 < t ∧ t • ((1 : ℝ), (1 : ℝ)) ∈ A } = {1} := by
+      ext t
+      simp only [Set.mem_ofPred_eq, Set.mem_singleton_iff, A, Metric.mem_closedBall, Prod.dist_eq,
+        Prod.smul_fst, Prod.smul_snd, smul_eq_mul, mul_one, max_le_iff, Real.dist_eq, sub_zero,
+        abs_le]
+      constructor
+      · rintro ⟨_, ⟨h1, _⟩, ⟨_, h2⟩⟩
+        linarith
+      · rintro rfl
+        norm_num
+    have h_out_v₀ : sSup { t : ℝ | 0 < t ∧ t • ((1 : ℝ), (1 : ℝ)) ∈ A } = 1 := by
+      rw [hset_v₀, csSup_singleton]
+    intro hcont
+    obtain ⟨η, hη, hη_sub⟩ :=
+      Metric.continuousWithinAt_iff.mp (hcont ((1 : ℝ), (1 : ℝ)) hv₀) (1 / 2 : ℝ) (by norm_num)
+    set δ : ℝ := min (η / 2) (1 / 4)
+    have hδ_pos : 0 < δ := lt_min (by linarith) (by norm_num)
+    let w : ℝ × ℝ := ((1 + δ)⁻¹, 1)
+    have hw : w ∈ V := by
+      refine ⟨?_, inv_pos.mpr (by linarith)⟩
+      rw [mem_sphere_zero_iff_norm, Prod.norm_def,
+        Real.norm_of_nonneg (inv_nonneg.mpr (by linarith)), Real.norm_of_nonneg zero_le_one]
+      have hle : (1 + δ)⁻¹ ≤ 1 := inv_le_one_of_one_le₀ (by linarith)
+      exact max_eq_right hle
+    have hw_dist : dist w ((1 : ℝ), (1 : ℝ)) < η := by
+      rw [Prod.dist_eq, Real.dist_eq, Real.dist_eq, sub_self, abs_zero]
+      have hsub : (1 + δ)⁻¹ - 1 = -(δ / (1 + δ)) := by
+        field_simp [show (1 + δ) ≠ 0 by linarith]
+        ring
+      rw [hsub, abs_neg, abs_of_pos (div_pos hδ_pos (by linarith)),
+        max_eq_left (div_pos hδ_pos (by linarith)).le]
+      have hdiv_le : δ / (1 + δ) ≤ δ := div_le_self hδ_pos.le (by linarith)
+      exact lt_of_le_of_lt hdiv_le (lt_of_le_of_lt (min_le_left _ _) (by linarith))
+    have hdist_out := hη_sub hw hw_dist
+    have hset_w : { t : ℝ | 0 < t ∧ t • w ∈ A } = ∅ := by
+      ext t
+      simp only [Set.mem_ofPred_eq, Set.mem_empty_iff_false, iff_false, not_and]
+      intro _ ht
+      rw [Metric.mem_closedBall, Prod.dist_eq, Prod.smul_fst, Prod.smul_snd, smul_eq_mul,
+        smul_eq_mul, mul_one, max_le_iff, Real.dist_eq, Real.dist_eq, sub_zero, abs_le, abs_le]
+        at ht
+      have h1 : 1 ≤ t * (1 + δ)⁻¹ := by linarith [ht.1.1]
+      have h2 : 1 + δ ≤ t := by
+        have hmul := mul_le_mul_of_nonneg_right h1 (by linarith : 0 ≤ 1 + δ)
+        rw [one_mul, mul_assoc, inv_mul_cancel₀ (by linarith), mul_one] at hmul
+        exact hmul
+      linarith [ht.2.2]
+    rw [hset_w, Real.sSup_empty, h_out_v₀, Real.dist_eq] at hdist_out
+    norm_num at hdist_out
+
+/-- Non-vacuity witness for Lemma 3.4 (`continuousOn_rayEntryTime` and
+`continuousOn_rayExitTime`) on `ℝ × ℝ`. -/
+theorem continuousOn_rayTimes_nonempty_witness :
+    ∃ (A : Set (ℝ × ℝ)) (V : Set (ℝ × ℝ)),
+      V.Nonempty ∧ IsClosed A ∧ Convex ℝ A ∧ Bornology.IsBounded A ∧
+      V ⊆ Metric.sphere (0 : ℝ × ℝ) 1 ∧
+      (∀ v ∈ V, ∃ t : ℝ, 0 < t ∧ t • v ∈ interior A) ∧
+      ContinuousOn (rayEntryTime A) V ∧
+      ContinuousOn (rayExitTime A) V := by
+  let A : Set (ℝ × ℝ) := Metric.closedBall ((2, 0) : ℝ × ℝ) 1
+  let V : Set (ℝ × ℝ) := { v ∈ Metric.sphere (0 : ℝ × ℝ) 1 | |v.2| < v.1 / 2 }
+  have hV_sph : V ⊆ Metric.sphere (0 : ℝ × ℝ) 1 := fun _ hv ↦ hv.1
+  have hmeet : ∀ v ∈ V, ∃ t : ℝ, 0 < t ∧ t • v ∈ interior A := by
+    rintro v ⟨hv_sph, hv_ang⟩
+    have hv_norm : max |v.1| |v.2| = 1 := by
+      simpa [mem_sphere_zero_iff_norm, Prod.norm_def] using hv_sph
+    have hv1_pos : 0 < v.1 := by
+      have h0 : 0 ≤ |v.2| := abs_nonneg _
+      linarith
+    have hv1_eq : v.1 = 1 := by
+      have hle1 : v.1 ≤ 1 := by
+        have := le_max_left |v.1| |v.2|
+        rw [hv_norm, abs_of_pos hv1_pos] at this
+        exact this
+      have h2 : |v.2| < 1 := by linarith
+      have hmax : max |v.1| |v.2| = |v.1| := by
+        by_contra hne
+        have hlt : |v.1| < |v.2| := lt_of_not_ge fun hge ↦ hne (max_eq_left hge)
+        rw [max_eq_right hlt.le] at hv_norm
+        linarith
+      rw [hmax, abs_of_pos hv1_pos] at hv_norm
+      exact hv_norm
+    refine ⟨2, two_pos, ?_⟩
+    rw [interior_closedBall_eq_ball _ zero_lt_one, Metric.mem_ball, Prod.dist_eq,
+      Prod.smul_fst, Prod.smul_snd, smul_eq_mul, smul_eq_mul, hv1_eq]
+    rw [hv1_eq] at hv_ang
+    rw [Real.dist_eq, Real.dist_eq, max_lt_iff, sub_zero]
+    constructor
+    · norm_num
+    · rw [abs_mul, abs_of_pos two_pos]
+      linarith
+  refine ⟨A, V, ⟨(1, 0), ?_, by norm_num⟩, Metric.isClosed_closedBall, convex_closedBall _ _,
+    Metric.isBounded_closedBall, hV_sph, hmeet,
+    continuousOn_rayEntryTime Metric.isClosed_closedBall (convex_closedBall _ _)
+      Metric.isBounded_closedBall hV_sph hmeet,
+    continuousOn_rayExitTime Metric.isClosed_closedBall (convex_closedBall _ _)
+      Metric.isBounded_closedBall hV_sph hmeet⟩
+  rw [mem_sphere_zero_iff_norm, Prod.norm_def]
+  norm_num
+
+end CounterexampleAndWitness
+
 end Papers.arxiv_2606_27583

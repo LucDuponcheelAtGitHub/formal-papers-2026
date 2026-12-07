@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Ioannis Kakatelis, "An upper bound on the
-   proper hat guessing number of graphs", arXiv:2610.04124v1, https://arxiv.org/abs/2610.04124.
+   proper hat guessing number of graphs", arXiv:2610.04124v2, https://arxiv.org/abs/2610.04124.
    Original paper copyright (c) 2026 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -24,7 +24,7 @@ import Mathlib.Tactic.Ring
 Formalizes the remainder of Section 3, Theorem 1.1 (`main.tex:117–120`), Corollary 1.3
 (`main.tex:137–140`), and the $\gamma/\zeta$ bound (`main.tex:141, 384–386`) from
 Ioannis Kakatelis, *An upper bound on the proper hat guessing number of graphs*
-(`arXiv:2610.04124v1`, 2026-10-06), `main.tex`:
+(`arXiv:2610.04124v2`, 2026-10-06), `main.tex`:
 
 - Weighted degree lower bound `Papers.arxiv_2610_04124.sum_X_two_le_ge` and
   `Papers.arxiv_2610_04124.weightedXSum_ge_sumX_add`.

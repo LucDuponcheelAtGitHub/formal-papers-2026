@@ -1,5 +1,7 @@
 # Weak Permanent Anti-Concentration for Random Gaussian Matrices in Boson Sampling (`arXiv:2607.22088`)
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Complete, `sorry`-free Lean 4 (`v4.36.0`) formalization of Fei Meng, Bin Cheng, Jianan Li, and Man-Hong Yung, *Weak Permanent Anti-Concentration for Random Gaussian Matrices in Boson Sampling* (`arXiv:2607.22088`). Every compiled definition, conjecture formulation, equation, lemma, proposition, theorem, and corollary in the source paper (`main.tex`) is proved unconditionally under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`), with zero unproven or conjecture axioms.
 
 ## Source & Attribution

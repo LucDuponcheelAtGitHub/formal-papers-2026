@@ -19,7 +19,7 @@ import Mathlib.Analysis.Normed.Lp.lpSpace
 
 This module formalizes the Banach norm axioms for `centeredNorm` and `dyadicLengthNorm`,
 translation invariance and dyadic quasi-invariance (Lemma 3.7(i)), and the discrete convolution
-product on $\ell^1(\mathbb{Z})$ of `arXiv:2602.00322v1` under standard Lean axioms. The
+product on $\ell^1(\mathbb{Z})$ of `arXiv:2602.00322v2` under standard Lean axioms. The
 $\ell^1(\mathbb{Z})$-convolution action on `BourgainMorreySeq` is formalized in
 `Papers.arxiv_2602_00322.Conv`.
 

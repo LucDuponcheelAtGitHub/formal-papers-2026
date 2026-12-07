@@ -22,24 +22,24 @@ import TauCeti.Probability.Distributions.Gaussian.Density
 # Completeness, Sufficiency, and UMVUE Optimality
 
 Exponential-family completeness and spherical-disintegration sufficiency of `(θ̂, α̂²)`, and
-unique UMVU optimality of `θ̂`, `α̃²`, and `α̂ / b_N` via Lehmann–Scheffé (`Theorem \ref{th:umvu}`,
-`Remark \ref{re:half}`) for `arXiv:2609.16976`, formalized under standard Lean axioms.
+unique UMVU optimality of `θ̂`, `α̃²`, and `α̂ / b_N` via Lehmann–Scheffé (Theorem 3.9,
+Remark 2.2) for `arXiv:2609.16976`, formalized under standard Lean axioms.
 
 ## Main declarations
 
 * `Papers.arxiv_2609_16976.isCompleteFamily_thetaHat_alphaSqHat_modelLaw`,
   `sufficiency_thetaHat_alphaSqHat_modelLaw`: completeness and sufficiency of `(θ̂, α̂²)`
-  (`Theorem \ref{th:umvu}(i)`).
+  (Theorem 3.9(i)).
 * `Papers.arxiv_2609_16976.thetaHat_umvue_modelLaw`, `alphaSqTilde_umvue_modelLaw`,
   `alphaSqTilde_umvue_of_pos_modelLaw`, `alphaHat_div_biasFactor_umvue_modelLaw`: unique UMVUE
-  optimality on `modelLaw` (`Theorem \ref{th:umvu}(ii)–(iii)`).
+  optimality on `modelLaw` (Theorem 3.9(ii)–(iii)).
 * `Papers.arxiv_2609_16976.thetaHat_umvue`, `alphaSqTilde_umvue`,
   `alphaHat_div_biasFactor_umvue`: process-level UMVUE optimality on `(Ω, P)`.
 
 ## Source correspondence
 
-* `Theorem \ref{th:umvu}` (`manuscript.tex:635-673`): completeness, sufficiency, and UMVUE.
-* `Remark \ref{re:half}` (`manuscript.tex:261`): holds for all `H_r ∈ (0, 1)`.
+* Theorem 3.9 (`manuscript.tex:635-673`): completeness, sufficiency, and UMVUE.
+* Remark 2.2 (`manuscript.tex:261`): holds for all `H_r ∈ (0, 1)`.
 -/
 
 public section
@@ -235,7 +235,7 @@ private lemma isCompleteFamily_naturalStat {h : ℝ} (hh : 0 < h) {m : ℕ} (hm 
   exact hae_μ.filter_mono (Measure.ae_le_iff_absolutelyContinuous.mpr
     (withDensity_absolutelyContinuous μ _))
 
-/-- **Theorem `th:umvu` (part i, completeness)**: for `2 ≤ N`, the joint distribution family of
+/-- **Theorem 3.9 (part i, completeness)**: for `2 ≤ N`, the joint distribution family of
 `(θ̂, α̂²)` under `modelLaw h H N θ √s` is complete over `(θ, s) ∈ ℝ × (0, ∞)`. -/
 theorem isCompleteFamily_thetaHat_alphaSqHat_modelLaw {h : ℝ} (hh : 0 < h) {m : ℕ} (hm : 0 < m)
     {H : Fin m → ℝ} (hH : IsValidHurstVector H) {N : ℕ} (hN : 2 ≤ N) :
@@ -313,7 +313,7 @@ private lemma measurable_alphaSqHat_lp (h : ℝ) {m : ℕ} (H : Fin m → ℝ) (
     Measurable fun z : EuclideanSpace ℝ (Fin N) ↦ alphaSqHat h H N z.ofLp := by
   simp only [alphaSqHat_def, dotProduct, Matrix.mulVec]; fun_prop
 
-/-- **Theorem `th:umvu` (part i, sufficiency)**: for `2 ≤ N`, `(θ̂, α̂²)` is a sufficient
+/-- **Theorem 3.9 (part i, sufficiency)**: for `2 ≤ N`, `(θ̂, α̂²)` is a sufficient
 statistic for `modelLaw h H N θ √s`: every estimator `δ` integrable across `(θ, s)` admits a
 parameter-free measurable version `g ∘ (θ̂, α̂²)` of `E[δ | σ(θ̂, α̂²)]`. -/
 theorem sufficiency_thetaHat_alphaSqHat_modelLaw {h : ℝ} (hh : 0 < h) {m : ℕ} (hm : 0 < m)
@@ -563,7 +563,7 @@ private lemma umvue_of_modelLaw {h : ℝ} (hh : 0 < h) {m : ℕ} (hm : 0 < m)
   change Var[g₀ ∘ S_stat; P ψ] ≤ Var[δ; P ψ] ∧ (Var[g₀ ∘ S_stat; P ψ] = Var[δ; P ψ] ↔ _)
   rw [hvar0, hvarδ]; exact ⟨hle ψ, heq ψ⟩
 
-/-- **Theorem `th:umvu` (part ii)**: for `2 ≤ N`, `θ̂` is the unique UMVUE of `θ` on
+/-- **Theorem 3.9 (part ii)**: for `2 ≤ N`, `θ̂` is the unique UMVUE of `θ` on
 `modelLaw`. -/
 theorem thetaHat_umvue_modelLaw {h : ℝ} (hh : 0 < h) {m : ℕ} (hm : 0 < m)
     {H : Fin m → ℝ} (hH : IsValidHurstVector H) {N : ℕ} (hN : 2 ≤ N)
@@ -585,7 +585,7 @@ theorem thetaHat_umvue_modelLaw {h : ℝ} (hh : 0 < h) {m : ℕ} (hm : 0 < m)
     (fun η ↦ integral_thetaHat_modelLaw hh hm hH (by omega) η.1 (Real.sqrt_pos.mpr η.2.2))
     hmem hunb ψ
 
-/-- **Theorem `th:umvu` (part iii, `α̃²`)**: for `2 ≤ N`, `α̃² = (N / (N - 1)) α̂²` is the unique
+/-- **Theorem 3.9 (part iii, `α̃²`)**: for `2 ≤ N`, `α̃² = (N / (N - 1)) α̂²` is the unique
 UMVUE of `s = α²` over `(θ, s) ∈ ℝ × (0, ∞)` on `modelLaw`. -/
 theorem alphaSqTilde_umvue_modelLaw {h : ℝ} (hh : 0 < h) {m : ℕ} (hm : 0 < m)
     {H : Fin m → ℝ} (hH : IsValidHurstVector H) {N : ℕ} (hN : 2 ≤ N)
@@ -613,7 +613,7 @@ theorem alphaSqTilde_umvue_modelLaw {h : ℝ} (hh : 0 < h) {m : ℕ} (hm : 0 < m
       (Real.sqrt_pos.mpr η.2.2), Real.sq_sqrt η.2.2.le]) hmem hunb ψ
   simpa only [hcomp] using hres
 
-/-- **Theorem `th:umvu` (part iii, `(θ, α)` parameterization)**: for `2 ≤ N`, `α̃²` is the unique
+/-- **Theorem 3.9 (part iii, `(θ, α)` parameterization)**: for `2 ≤ N`, `α̃²` is the unique
 UMVUE of `α²` across `(θ, α) ∈ ℝ × (0, ∞)` on `modelLaw`. -/
 theorem alphaSqTilde_umvue_of_pos_modelLaw {h : ℝ} (hh : 0 < h) {m : ℕ} (hm : 0 < m)
     {H : Fin m → ℝ} (hH : IsValidHurstVector H) {N : ℕ} (hN : 2 ≤ N)
@@ -633,7 +633,7 @@ theorem alphaSqTilde_umvue_of_pos_modelLaw {h : ℝ} (hh : 0 < h) {m : ℕ} (hm 
     (θ, ⟨α ^ 2, sq_pos_of_pos hα⟩)
   simpa [Real.sqrt_sq hα.le] using hres
 
-/-- **Theorem `th:umvu` (part iii, `α̂ / b_N`)**: for `2 ≤ N`, `α̂ / b_N` is the unique UMVUE of
+/-- **Theorem 3.9 (part iii, `α̂ / b_N`)**: for `2 ≤ N`, `α̂ / b_N` is the unique UMVUE of
 `α = √s` on `modelLaw`. -/
 theorem alphaHat_div_biasFactor_umvue_modelLaw {h : ℝ} (hh : 0 < h) {m : ℕ} (hm : 0 < m)
     {H : Fin m → ℝ} (hH : IsValidHurstVector H) {N : ℕ} (hN : 2 ≤ N)
@@ -714,7 +714,7 @@ private lemma umvue_process_transfer {Ω : Type*} [MeasurableSpace Ω] {m : ℕ}
     rw [hZ.map_eq] at hmap; simpa [Filter.EventuallyEq, gridSampleLp_def] using hmap
   rw [hv_map est hest_lp, hv_map δ hδ_lp] at hle heq; rw [hae_iff] at heq; exact ⟨hle, heq⟩
 
-/-- **Theorem `th:umvu` (part ii, process form)**: `θ̂(Z)` is the unique UMVUE of `θ` on `(Ω, P)`
+/-- **Theorem 3.9 (part ii, process form)**: `θ̂(Z)` is the unique UMVUE of `θ` on `(Ω, P)`
 among measurable square-integrable unbiased estimators `δ(Z)`. -/
 theorem thetaHat_umvue {Ω : Type*} [MeasurableSpace Ω] {m : ℕ} (hm : 0 < m)
     {H : Fin m → ℝ} (hH : IsValidHurstVector H) {B : Fin m → ℝ≥0 → Ω → ℝ} {P : Measure Ω}
@@ -737,7 +737,7 @@ theorem thetaHat_umvue {Ω : Type*} [MeasurableSpace Ω] {m : ℕ} (hm : 0 < m)
     (fun η ↦ integral_thetaHat_modelLaw hh hm hH (by omega) η.1 (Real.sqrt_pos.mpr η.2.2))
     hmem (fun η ↦ hunb η.1 (Real.sqrt_pos.mpr η.2.2)) θ hα
 
-/-- **Theorem `th:umvu` (part iii, process form for `α̃²`)**: `α̃²(Z)` is the unique UMVUE of `α²`
+/-- **Theorem 3.9 (part iii, process form for `α̃²`)**: `α̃²(Z)` is the unique UMVUE of `α²`
 on `(Ω, P)` among measurable square-integrable unbiased estimators `δ(Z)`. -/
 theorem alphaSqTilde_umvue {Ω : Type*} [MeasurableSpace Ω] {m : ℕ} (hm : 0 < m)
     {H : Fin m → ℝ} (hH : IsValidHurstVector H) {B : Fin m → ℝ≥0 → Ω → ℝ} {P : Measure Ω}
@@ -763,7 +763,7 @@ theorem alphaSqTilde_umvue {Ω : Type*} [MeasurableSpace Ω] {m : ℕ} (hm : 0 <
       (Real.sqrt_pos.mpr η.2.2), Real.sq_sqrt η.2.2.le])
     hmem (fun η ↦ (hunb η.1 (Real.sqrt_pos.mpr η.2.2)).trans (Real.sq_sqrt η.2.2.le)) θ hα
 
-/-- **Theorem `th:umvu` (part iii, process form for `α̂ / b_N`)**: `α̂(Z) / b_N` is the unique
+/-- **Theorem 3.9 (part iii, process form for `α̂ / b_N`)**: `α̂(Z) / b_N` is the unique
 UMVUE of `α` on `(Ω, P)` among measurable square-integrable unbiased estimators `δ(Z)`. -/
 theorem alphaHat_div_biasFactor_umvue {Ω : Type*} [MeasurableSpace Ω] {m : ℕ} (hm : 0 < m)
     {H : Fin m → ℝ} (hH : IsValidHurstVector H) {B : Fin m → ℝ≥0 → Ω → ℝ} {P : Measure Ω}

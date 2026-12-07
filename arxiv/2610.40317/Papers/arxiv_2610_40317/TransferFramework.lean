@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Hamed Ghaemi-Dizicheh, Shahram Dehdashti,
-   Janis Nötzel, "Transport in spinful non-Hermitian gauge lattices", arXiv:2610.40317 (v1),
+   Janis Nötzel, "Transport in spinful non-Hermitian gauge lattices", arXiv:2610.40317 (v2),
    https://arxiv.org/abs/2610.40317. Original paper copyright (c) 2026 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -22,7 +22,7 @@ import Mathlib.Tactic.FinCases
 # General Active-Channel Transfer Framework and Transport Boundary Conditions
 
 This module formalizes Section II and Appendix A of Ghaemi-Dizicheh, Dehdashti, and Nötzel,
-*Transport in spinful non-Hermitian gauge lattices* (`arXiv:2610.40317v1`), using standard Lean
+*Transport in spinful non-Hermitian gauge lattices* (`arXiv:2610.40317v2`), using standard Lean
 axioms.
 
 ## Main definitions and results

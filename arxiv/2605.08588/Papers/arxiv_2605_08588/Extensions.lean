@@ -277,6 +277,16 @@ theorem tripartite_nwt_correct_and_cost {A B C W : Type*}
 /-- Embedding of the remainder block (size `k % 3`) into `Fin k`. -/
 @[expose] def patternIdxR {k : ℕ} (i : Fin (k % 3)) : Fin k := ⟨3 * (k / 3) + i.val, by omega⟩
 
+theorem patternIdxA_val {k : ℕ} (i : Fin (k / 3)) : (patternIdxA i).val = i.val := rfl
+
+theorem patternIdxB_val {k : ℕ} (i : Fin (k / 3)) : (patternIdxB i).val = k / 3 + i.val := rfl
+
+theorem patternIdxC_val {k : ℕ} (i : Fin (k / 3)) : (patternIdxC i).val = 2 * (k / 3) + i.val :=
+  rfl
+
+theorem patternIdxR_val {k : ℕ} (i : Fin (k % 3)) : (patternIdxR i).val = 3 * (k / 3) + i.val :=
+  rfl
+
 /-- Internal validity of a `q`-tuple `f : Fin (k / 3) → V` for part `idx` with respect to fixed
 remainder vertices `fixed : Fin (k % 3) → V`. -/
 @[expose] def PatternBlockValid {V : Type*} {k : ℕ} (G : SimpleGraph V) (H : SimpleGraph (Fin k))
@@ -298,18 +308,18 @@ remainder vertices `fixed : Fin (k % 3) → V`. -/
     (G : SimpleGraph V) (H : SimpleGraph (Fin k))
     (fixed : Fin (k % 3) → V) :
     TripartiteGraph (Fin (k / 3) → V) (Fin (k / 3) → V) (Fin (k / 3) → V) where
-  adjXY fA fB :=
-    PatternBlockValid G H patternIdxA fixed fA ∧
-    PatternBlockValid G H patternIdxB fixed fB ∧
-    PatternBlockCross G H patternIdxA patternIdxB fA fB
-  adjYZ fB fC :=
-    PatternBlockValid G H patternIdxB fixed fB ∧
-    PatternBlockValid G H patternIdxC fixed fC ∧
-    PatternBlockCross G H patternIdxB patternIdxC fB fC
-  adjXZ fA fC :=
-    PatternBlockValid G H patternIdxA fixed fA ∧
-    PatternBlockValid G H patternIdxC fixed fC ∧
-    PatternBlockCross G H patternIdxA patternIdxC fA fC
+  edgesXY := { p |
+    PatternBlockValid G H patternIdxA fixed p.1 ∧
+    PatternBlockValid G H patternIdxB fixed p.2 ∧
+    PatternBlockCross G H patternIdxA patternIdxB p.1 p.2 }
+  edgesYZ := { p |
+    PatternBlockValid G H patternIdxB fixed p.1 ∧
+    PatternBlockValid G H patternIdxC fixed p.2 ∧
+    PatternBlockCross G H patternIdxB patternIdxC p.1 p.2 }
+  edgesXZ := { p |
+    PatternBlockValid G H patternIdxA fixed p.1 ∧
+    PatternBlockValid G H patternIdxC fixed p.2 ∧
+    PatternBlockCross G H patternIdxA patternIdxC p.1 p.2 }
 
 /-- **Section 4 — Larger Subgraph Patterns (Reduction Equivalence, `main.tex:527-532`)**:
 A zero-weight copy of a `k`-vertex pattern `H` (`k ≥ 3`) exists in `(G, wt)` iff for some valid

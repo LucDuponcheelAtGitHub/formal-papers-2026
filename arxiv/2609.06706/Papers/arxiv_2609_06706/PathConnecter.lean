@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Chase Wilson, "Rainbow paths in directed
-   graphs", arXiv:2609.06706, https://arxiv.org/abs/2609.06706v1. Original paper copyright (c)
+   graphs", arXiv:2609.06706, https://arxiv.org/abs/2609.06706v2. Original paper copyright (c)
    2026 the author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/),
    provided without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
    Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
@@ -23,7 +23,7 @@ import Mathlib.Tactic.Ring
 # Random Reservoir Path Connector Lemma
 
 This module proves the probabilistic concentration bound for the random reservoir connector sample
-in Chase Wilson's "Rainbow paths in directed graphs" (`arXiv:2609.06706v1`), together with its
+in Chase Wilson's "Rainbow paths in directed graphs" (`arXiv:2609.06706v2`), together with its
 deterministic forbidden-set avoidance corollary under standard Lean axioms.
 
 ## Main declarations
@@ -37,9 +37,9 @@ deterministic forbidden-set avoidance corollary under standard Lean axioms.
 ## Source correspondence
 
 - `\label{path_connecter}` (`rainbow_path_final_paper.tex:166` and `:515-573`,
-  `arXiv:2609.06706v1`).
+  `arXiv:2609.06706v2`).
 - Forbidden-set avoidance application (`rainbow_path_final_paper.tex:630-635`,
-  `arXiv:2609.06706v1`).
+  `arXiv:2609.06706v2`).
 
 ## Formalization Notes
 

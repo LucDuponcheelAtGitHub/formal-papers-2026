@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: K. Castillo, "A proof of the Szegő
-   conjecture on Jacobi extrema", arXiv:2608.01404v2, https://arxiv.org/abs/2608.01404. Public
+   conjecture on Jacobi extrema", arXiv:2608.01404v1, https://arxiv.org/abs/2608.01404. Public
    domain dedication under CC0 1.0 (https://creativecommons.org/publicdomain/zero/1.0/),
    provided without warranties (see
    https://creativecommons.org/publicdomain/zero/1.0/legalcode). Modifications: formalized in

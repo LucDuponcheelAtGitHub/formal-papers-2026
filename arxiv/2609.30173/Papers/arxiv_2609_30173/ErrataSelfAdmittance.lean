@@ -40,7 +40,7 @@ curvature bound `M`, as in `maxFullAdmittanceSum`) is required in `Assumption 1`
 
 ## Source correspondence
 
-Anchored to `main.tex` (`arXiv:2609.30173v1`):
+Anchored to `main.tex` (`arXiv:2609.30173v2`):
 `\label{assumption:main}` / `\label{eq:Mdelta}` (`1447-1478`), `\label{thm:proj}` (`1520-1532`),
 `\label{lem:reach}` (`1543-1552`), and Appendix A.3 (`2072-2081`).
 

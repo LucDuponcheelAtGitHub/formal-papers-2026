@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Motahareh Sohrabi, Jianxin You, Simon
    Lacoste-Julien, Eduard Gorbunov, Gauthier Gidel, "Accelerated and Stable Convergence with
-   Anchored Generalized Optimistic Method", arXiv:2606.21528v1, https://arxiv.org/abs/2606.21528.
+   Anchored Generalized Optimistic Method", arXiv:2606.21528v2, https://arxiv.org/abs/2606.21528.
    Original paper copyright (c) 2026 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -24,7 +24,7 @@ Formalization of the simplified single-query GOMA variant (`\gamma_k = 0`) from 
 deterministic $\mathcal{O}(1/(k+1))$ last-iterate convergence rate (Appendix B.5,
 `thm:goma_gamma0_det`), and the deterministic reference trajectory bounds under $\kappa$-scaled
 stochastic step sizes (Lemma 3 / Appendix B.2) from Sohrabi, You, Lacoste-Julien, Gorbunov, and
-Gidel (`arXiv:2606.21528v1`).
+Gidel (`arXiv:2606.21528v2`).
 
 ## Main declarations
 
@@ -48,7 +48,7 @@ Gidel (`arXiv:2606.21528v1`).
 
 ## Source correspondence
 
-Anchored to the compiled LaTeX source of `arXiv:2606.21528v1`:
+Anchored to the compiled LaTeX source of `arXiv:2606.21528v2`:
 
 - Section 5.2.
 - Lemma 3 (`\label{lem:det-reference}`,

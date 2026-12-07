@@ -1,5 +1,7 @@
 # Formalization of `arXiv:2604.04553v1` — *Strict Schur Multiplicity on Integer Intervals with Negative Left Endpoint*
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 ## Source & Attribution
 
 - **Title**: *On the minimum number of monochromatic solutions to the strict Schur inequality in 2-colored integer intervals with negative left endpoint*

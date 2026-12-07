@@ -1,5 +1,7 @@
 # Secure RIS-Aided Multicasting: Globally Optimal Beam Management and Discrete-Phase RIS Configuration (`arXiv:2609.21723v1`)
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of the system model, mixed-integer nonlinear program (MINLP) $\mathcal{P}$, exact mixed-integer quadratically constrained program (MIQCP) reformulation $\mathcal{P}'$ (Propositions 1–4), and global optimality equivalence from Luis F. Abanto-Leon and Setareh Maghsudi, *"Secure RIS-Aided Multicasting: Globally Optimal Beam Management and Discrete-Phase RIS Configuration"* (`arXiv:2609.21723v1`).
 
 ## Formalization Notes

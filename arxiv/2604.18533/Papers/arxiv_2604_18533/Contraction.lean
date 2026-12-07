@@ -25,7 +25,7 @@ import TauCeti.Analysis.Normed.Algebra.Exponential
 Proves Duhamel's identity for finite-dimensional superoperators, establishes complete trace-norm
 contractivity `‖e^{t ℒ}‖_◇ ≤ 1` for arbitrary GKSL Lindbladians `ℒ` at `t ≥ 0` via an explicit
 second-order Euler–Kraus approximation and `Cslib.Quantum.traceNorm_kraus_le`, and deduces
-Lemma 1 (`\label{daml}`, `main.tex:253-270`) of `arXiv:2604.18533`.
+Lemma 1 (`daml`, `main.tex:253-270`) of `arXiv:2604.18533`.
 
 All results are proved unconditionally under standard Lean axioms.
 
@@ -678,7 +678,7 @@ theorem diamondNorm_exp_lindbladian_le_one {L : Superop ι} (hL : IsLindbladian 
       simp [Matrix.conjTranspose_apply, Matrix.kroneckerMap_apply, h, h']
   exact (traceNorm_exp_gkslLindbladian_le hHkron (fun j ↦ F j ⊗ₖ 1) ht X).trans hX
 
-/-- **Lemma 1** (`\label{daml}`, `main.tex:253-270`):
+/-- **Lemma 1** (`daml`, `main.tex:253-270`):
 Given two GKSL Lindbladians `ℒ₁` and `ℒ₂` and evolution time `t ≥ 0`,
 `‖e^{t ℒ₁} - e^{t ℒ₂}‖_◇ ≤ t ‖ℒ₁ - ℒ₂‖_◇`. -/
 theorem lemma_daml {L₁ L₂ : Superop ι} (hL₁ : IsLindbladian L₁) (hL₂ : IsLindbladian L₂)

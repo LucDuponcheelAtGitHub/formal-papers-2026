@@ -1,5 +1,7 @@
 # Ramsey Theory of Low-Degree Semialgebraic Relations (`arXiv:2602.18316v1`)
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Formalization in Lean 4 of Azem Adibelli and István Tomon, *Ramsey theory of low-degree
 semialgebraic relations* (`arXiv:2602.18316v1`, `semialgebraic.tex`).
 

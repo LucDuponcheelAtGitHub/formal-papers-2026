@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Jichao Jiang, Cristian McGee, El Houcine
    Bergou, HanQin Cai, Aritra Dutta, "TACO: Ternary Absolute-max Column-wise One-sparse
-   Optimizer for LLM Fine-Tuning", arXiv:2610.02199 (v1), https://arxiv.org/abs/2610.02199.
+   Optimizer for LLM Fine-Tuning", arXiv:2610.02199 (v2), https://arxiv.org/abs/2610.02199.
    Original paper copyright (c) 2026 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -20,7 +20,7 @@ import Mathlib.Analysis.Calculus.FDeriv.Linear
 # Sequential Layerwise Deep-Network Equivalence (`rmk:layerwise`)
 
 This module formalizes the sequential layerwise network remark (`rmk:layerwise`) of
-`arXiv:2610.02199v1`, extending the continuation equivalence between practical TACO and the
+`arXiv:2610.02199v2`, extending the continuation equivalence between practical TACO and the
 zero-epsilon Adam proxy inductively across sequential layerwise fine-tuning of a depth-$L$ neural
 network.
 

@@ -1,5 +1,7 @@
 # Supercritical Branching Random Walks on Nested Lattices (`arXiv:2610.27129`)
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 ## Formalization Notes
 
 All source citations below refer to the compiled LaTeX in `Nestedlattices.tex` (`arXiv:2610.27129v1`, submitted 2026-10-19). Each discrepancy below is accompanied by a compiling Lean counterexample on genuine lattice transition rate matrices satisfying the paper's standing assumptions, together with the corresponding sharp amended statement proved under standard Lean axioms.

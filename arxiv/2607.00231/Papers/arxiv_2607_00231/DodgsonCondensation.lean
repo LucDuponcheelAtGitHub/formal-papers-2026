@@ -31,11 +31,11 @@ bordered determinant $\overset{\circ}{D}_n^{(r)}$, following Gharakhloo and Witt
 ## Main declarations
 
 * `matrixMinor1`, `matrixMinor2`: matrix minors removing one or two ordered rows and columns.
-* `dodgson_condensation`: general Dodgson condensation identity `\eqref{DODGSON}`.
+* `dodgson_condensation`: general Dodgson condensation identity Eq. (20).
 * `detD_dodgson`, `detD_dodgson_corner`, `detD_dodgson_r_add_two`, `detD_dodgson_shift_one`,
   `detE_dodgson`: slanted moment determinant Dodgson identities.
 * `circDetD_dodgson_identity`, `circDetD_dodgson_identity_add_two`: Dodgson identity
-  `\eqref{P2m-2Coeff}` for the bordered determinant $\overset{\circ}{D}_n^{(r)}$.
+  Eq. (284) for the bordered determinant $\overset{\circ}{D}_n^{(r)}$.
 * `detD_delta_add_eta_ratio`, `detD_mixed_shift_ratio`, `section8_fiveTerm_eq_circDetD_ratio`,
   `section8_fiveTerm_eq_zero`, `section8_sixTerm_eq_zero`: rational recurrence and Section 8
   Dodgson simplifications over a field.
@@ -220,7 +220,7 @@ private lemma sign_twoCornerPerm {m : ℕ} {j₁ j₂ : Fin (m + 2)} (hj : j₁ 
     show (Fin.last (m + 1) : ℕ) - j₂.val =
       (Fin.last m : ℕ) - (⟨j₂.val - 1, by omega⟩ : Fin (m + 1)).val by simp; omega]
 
-/-- **Dodgson condensation identity** (`\eqref{DODGSON}`): for any `(m + 2) × (m + 2)` matrix
+/-- **Dodgson condensation identity** (Eq. (20)): for any `(m + 2) × (m + 2)` matrix
 `M` over a commutative ring and ordered row/column pairs `j₁ < j₂`, `k₁ < k₂`,
 `M.det * det(M{j₁, j₂; k₁, k₂}) = det(M{j₁; k₁}) * det(M{j₂; k₂}) - det(M{j₁; k₂}) *
 det(M{j₂; k₁})`. -/
@@ -415,7 +415,7 @@ private lemma det_circBordMat (w : ℤ → R) (r : ℤ) (m : ℕ) :
   · simp only [ha, ↓reduceIte, succAbove_one_of_ne_zero ha, Nat.cast_add, Nat.cast_one]
     congr 1; ring
 
-/-- Bordered determinant Dodgson identity `\eqref{P2m-2Coeff}` at order `n + 2`:
+/-- Bordered determinant Dodgson identity Eq. (284) at order `n + 2`:
 `\overset{\circ}{D}_{n+2}^{(r)} D_{n+1}^{(r-2)} - \overset{\circ}{D}_{n+1}^{(r)}
 D_{n+2}^{(r-2)} - D_{n+2}^{(r-4)} D_{n+1}^{(r)} = 0`. -/
 theorem circDetD_dodgson_identity_add_two (w : ℤ → R) (r : ℤ) (n : ℕ) :
@@ -492,7 +492,7 @@ theorem circDetD_dodgson_identity_add_two (w : ℤ → R) (r : ℤ) (n : ℕ) :
     detD w r (n + 1) * detD w (r - 4) (n + 2) * h2 -
     detD w (r - 2) (n + 2) * circDetD w r (n + 1) * h3
 
-/-- Bordered determinant Dodgson identity `\eqref{P2m-2Coeff}` (`GW2.tex:4567, 4599`) for `2 ≤ n`:
+/-- Bordered determinant Dodgson identity Eq. (284) (`GW2.tex:4567, 4599`) for `2 ≤ n`:
 `\overset{\circ}{D}_n^{(r)} D_{n-1}^{(r-2)} - \overset{\circ}{D}_{n-1}^{(r)} D_n^{(r-2)} -
 D_n^{(r-4)} D_{n-1}^{(r)} = 0`. -/
 theorem circDetD_dodgson_identity (w : ℤ → R) (r : ℤ) {n : ℕ} (hn : 2 ≤ n) :
@@ -519,7 +519,7 @@ section FieldSimplifications
 
 variable {K : Type*} [Field K]
 
-/-- Section 2 `\eqref{delta r + eta r-2}`--`\eqref{de n r + eta n r-2}` determinant-ratio
+/-- Section 2 Eqs. (63)--(65) determinant-ratio
 simplification via `detD_dodgson_corner`. -/
 theorem detD_delta_add_eta_ratio (w : ℤ → K) (r : ℤ) (n : ℕ)
     (h1 : detD w (r - 1) n ≠ 0) (h2 : detD w r (n + 1) ≠ 0)
@@ -587,7 +587,7 @@ theorem section8_fiveTerm_eq_zero (w : ℤ → K) (r : ℤ) {n : ℕ} (hn : 2 �
     circDetD_dodgson_identity w r hn, zero_div]
 
 /-- Even-order (`n = 2 * m`, `1 ≤ m`) specialization of `section8_fiveTerm_eq_zero` for
-`\eqref{y23}` in Section 8 (`GW2.tex:4559--4568`). -/
+Eq. (281) in Section 8 (`GW2.tex:4559--4568`). -/
 theorem section8_fiveTerm_even_eq_zero (w : ℤ → K) (r : ℤ) {m : ℕ} (hm : 1 ≤ m)
     (hDr1 : detD w r (2 * m - 1) ≠ 0) (hDr21 : detD w (r - 2) (2 * m - 1) ≠ 0)
     (hDr : detD w r (2 * m) ≠ 0) (hDr1n : detD w (r - 1) (2 * m) ≠ 0) :

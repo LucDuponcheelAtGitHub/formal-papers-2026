@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Giuseppe Del Vecchio Del Vecchio, "On the
-   relaxation problem in statistical mechanics", arXiv:2608.30871 (v1),
+   relaxation problem in statistical mechanics", arXiv:2608.30871 (v2),
    https://arxiv.org/abs/2608.30871. Original paper copyright (c) 2026 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -19,7 +19,7 @@ import Mathlib.Analysis.SpecialFunctions.Log.Deriv
 # Regularized Ring Entropy, Finite-Resolution Limit, and Generalization Gap
 
 Formalizes the exact ring log-loss and entropy calculations from *On the relaxation problem in
-statistical mechanics* (`arXiv:2608.30871v1`, Main Text Eq. (10), End Matter §2, and
+statistical mechanics* (`arXiv:2608.30871v2`, Main Text Eq. (10), End Matter §2, and
 Supplementary Material §§3, 5):
 1. Closed-form regularized continuous angular entropy $S[\rho_T]$ on the ring and reflection
    invariance $S[\rho_{-T}] = S[\rho_T]$ under time reversal;

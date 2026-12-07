@@ -32,7 +32,7 @@ and Bianchini $S^F$-contractions, together with a counterexample and repair for 
 - `Ex5Carrier`, `ex5S`, `ex5T`, `not_isKannanSFContraction_ex5T`,
   `isBianchiniSFContractionWith_ex5T`: Example 5 (`sn-article.tex:1082-1153`).
 - `Ex6Carrier`, `ex6Dist`, `ex6T`, `ex6S`, `isUniformSuperMetric_ex6Dist`, `ex6_pair_4_3_bound`,
-  `not_isBianchiniSFContraction_ex6T`, `ex6T_repaired`,
+  `not_isBianchiniSFContraction_ex6T`, `ex6TRepaired`,
   `isBianchiniSFContractionWith_ex6T_repaired`, `isPicardOperator_ex6T`: Example 6
   (`sn-article.tex:1276-1376`).
 
@@ -51,7 +51,7 @@ and Bianchini $S^F$-contractions, together with a counterexample and repair for 
   (`isBianchiniSFContractionWith_ex6T_repaired`).
 -/
 
-@[expose] public section
+public section
 
 open Filter Function Set PaperLib
 open scoped Topology
@@ -63,6 +63,7 @@ namespace Papers.arxiv_2603_10556
 section Example4
 
 /-- Sequence $\xi_1 = 1$, $\xi_n = 3^n$ ($n \ge 2$) in Example 4 (`sn-article.tex:920`). -/
+@[expose]
 def ex4Seq (n : ℕ) : ℝ :=
   if n = 0 then 1 else (3 : ℝ) ^ (n + 1)
 
@@ -92,6 +93,7 @@ private lemma one_le_ex4Seq (n : ℕ) : 1 ≤ ex4Seq n := by
 abbrev Ex4Carrier := Set.range ex4Seq
 
 /-- The $n$-th sequence element as a point of `Ex4Carrier`. -/
+@[expose]
 def ex4Elem (n : ℕ) : Ex4Carrier := ⟨ex4Seq n, ⟨n, rfl⟩⟩
 
 private lemma ex4Elem_injective : Injective ex4Elem := fun _ _ h ↦
@@ -105,6 +107,7 @@ private lemma choose_ex4Elem (n : ℕ) : (ex4Elem n).2.choose = n :=
 
 /-- Maximum auxiliary function $S(\xi, \zeta) = \max\{\xi, \zeta\}$ in Example 4
 (`sn-article.tex:922`). -/
+@[expose]
 def ex4S (x y : Ex4Carrier) : Ex4Carrier :=
   ⟨max x.1 y.1, by
     rcases le_total x.1 y.1 with h | h
@@ -113,6 +116,7 @@ def ex4S (x y : Ex4Carrier) : Ex4Carrier :=
 
 /-- Backward shift $\Upsilon(\xi_1) = \xi_1$, $\Upsilon(\xi_{n+1}) = \xi_n$ in Example 4
 (`sn-article.tex:924-928`). -/
+@[expose]
 noncomputable def ex4T (x : Ex4Carrier) : Ex4Carrier :=
   ex4Elem (x.2.choose - 1)
 
@@ -254,11 +258,13 @@ abbrev Ex5Carrier := Set.Icc (0 : ℝ) 1
 
 /-- Minimum auxiliary function $S(\xi, \zeta) = \min\{\xi, \zeta\}$ in Example 5
 (`sn-article.tex:1083`). -/
+@[expose]
 def ex5S (x y : Ex5Carrier) : Ex5Carrier :=
   ⟨min x.1 y.1, le_min x.2.1 y.2.1, min_le_of_left_le x.2.2⟩
 
 /-- Piecewise constant self-map $\Upsilon(\xi) = 0.95$ on $[0, 1)$, $\Upsilon(1) = 0.7$ in
 Example 5 (`sn-article.tex:1085-1089`). -/
+@[expose]
 noncomputable def ex5T (x : Ex5Carrier) : Ex5Carrier :=
   if x.1 < 1 then ⟨0.95, by norm_num, by norm_num⟩ else ⟨0.7, by norm_num, by norm_num⟩
 
@@ -357,9 +363,11 @@ section Example6
 abbrev Ex6Carrier := Fin 4
 
 /-- Numeric labels `![1, 2, 3, 4]` for `Ex6Carrier`. -/
+@[expose]
 def ex6Val : Ex6Carrier → ℝ := ![1, 2, 3, 4]
 
 /-- Super-metric distance $\eth$ on $\{1, 2, 3, 4\}$ in Example 6 (`sn-article.tex:1279-1284`). -/
+@[expose]
 def ex6Dist (x y : Ex6Carrier) : ℝ :=
   if x = 0 then (1 - ex6Val y ^ 3) ^ 2
   else if y = 0 then (1 - ex6Val x ^ 3) ^ 2
@@ -367,10 +375,12 @@ def ex6Dist (x y : Ex6Carrier) : ℝ :=
 
 /-- Self-map $\Upsilon(1) = \Upsilon(4) = 2$, $\Upsilon(2) = \Upsilon(3) = 3$ in Example 6
 (`sn-article.tex:1289`). -/
+@[expose]
 def ex6T : Ex6Carrier → Ex6Carrier := ![1, 2, 2, 1]
 
 /-- Auxiliary function $S(\xi, \zeta) = 1$ for $\xi \ne \zeta$ and $S(\xi, \xi) = \xi$ in
 Example 6 (`sn-article.tex:1293-1297`). -/
+@[expose]
 def ex6S (x y : Ex6Carrier) : Ex6Carrier :=
   if x = y then x else 0
 
@@ -449,25 +459,26 @@ theorem not_isBianchiniSFContraction_ex6T :
   linarith
 
 /-- Repaired self-map on $\{1, 2, 3, 4\}$ sending $1, 2, 3 \mapsto 3$ and $4 \mapsto 2$. -/
-def ex6T_repaired : Ex6Carrier → Ex6Carrier := ![2, 2, 2, 1]
+@[expose]
+def ex6TRepaired : Ex6Carrier → Ex6Carrier := ![2, 2, 2, 1]
 
-/-- Repair for Example 6: `ex6T_repaired` is a Bianchini $(S^F, F(4018) - F(725))$-contraction
+/-- Repair for Example 6: `ex6TRepaired` is a Bianchini $(S^F, F(4018) - F(725))$-contraction
 for every $F \in \mathcal{F}$. -/
 theorem isBianchiniSFContractionWith_ex6T_repaired {F : ℝ → ℝ} (hF : IsWardowskiFunction F) :
-    IsBianchiniSFContractionWith ex6Dist ex6S F (F 4018 - F 725) ex6T_repaired := by
+    IsBianchiniSFContractionWith ex6Dist ex6S F (F 4018 - F 725) ex6TRepaired := by
   have hω : 0 < F 4018 - F 725 :=
     sub_pos.mpr (hF.strictMonoOn (by norm_num) (by norm_num) (by norm_num))
   refine ⟨hF, hω, ?_, ?_⟩
   · intro x y hne
     fin_cases x <;> fin_cases y <;>
-      simp [auxSum_apply, ex6Dist, ex6S, ex6T_repaired, ex6Val] at hne ⊢ <;>
+      simp [auxSum_apply, ex6Dist, ex6S, ex6TRepaired, ex6Val] at hne ⊢ <;>
       norm_num
   · intro x y hne
     have h2 : ((1 : ℝ) - 2 ^ 3) ^ 2 = 49 := by norm_num
     have h3 : ((1 : ℝ) - 3 ^ 3) ^ 2 = 676 := by norm_num
     have h4 : ((1 : ℝ) - 4 ^ 3) ^ 2 = 3969 := by norm_num
     fin_cases x <;> fin_cases y <;>
-      simp [auxSum_apply, ex6Dist, ex6S, ex6T_repaired, ex6Val, h2, h3, h4] at hne ⊢ <;>
+      simp [auxSum_apply, ex6Dist, ex6S, ex6TRepaired, ex6Val, h2, h3, h4] at hne ⊢ <;>
       norm_num
 
 /-- `ex6T` is a Picard operator with unique fixed point `2` (element $3 \in \{1, 2, 3, 4\}$)

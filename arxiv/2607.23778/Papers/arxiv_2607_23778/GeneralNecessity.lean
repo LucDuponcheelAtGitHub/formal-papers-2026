@@ -346,8 +346,9 @@ theorem isStabilizable_of_isOnlineStabilizable (M : MatchingModel V)
       congr 2
       ext j
       simp only [Set.mem_ofPred_eq, hiff]
-    change ∫⁻ ω, ENat.toENNReal
-      (clearingTime (fun t ω => aggregateAssignedBuffer (r.buffer t ω)) T ω) ∂r.P < ∞
+    change ∀ᵐ ω ∂r.P,
+      r.P⁻[fun ω' => ENat.toENNReal
+        (clearingTime (fun t ω => aggregateAssignedBuffer (r.buffer t ω)) T ω') | r.hist T] ω < ∞
     simp_rw [hcl_eq]
     exact (OnlineAssignmentRun.isStabilizing_iff r).1 (hΦ (liftB B₀)) T
 
@@ -565,34 +566,6 @@ theorem exists_dual_vector_of_not_inccond (M : MatchingModel V) (hnot : ¬IncCon
       · simp only [Pi.neg_apply, neg_mul, Finset.sum_neg_distrib]
         linarith
 
-/-- Helper: tail-indicator representation of `ENat.toENNReal (τ ω)`. -/
-private theorem toENNReal_eq_tsum_ind {Ω : Type*} (τ : Ω → WithTop ℕ) (ω : Ω) :
-    ENat.toENNReal (τ ω) =
-      ∑' n : ℕ, {ω' : Ω | (n : WithTop ℕ) < τ ω'}.indicator (fun _ => (1 : ℝ≥0∞)) ω := by
-  cases hτ : τ ω with
-  | top =>
-    have h1 : ∀ n : ℕ,
-        {ω' : Ω | (n : WithTop ℕ) < τ ω'}.indicator (fun _ => (1 : ℝ≥0∞)) ω = 1 := fun n =>
-      Set.indicator_of_mem (by simp [hτ]) _
-    simp_rw [h1]
-    rw [ENNReal.tsum_one, ENat.card_eq_top_of_infinite]
-    rfl
-  | coe m =>
-    have hfin :
-        ∑' n : ℕ, {ω' : Ω | (n : WithTop ℕ) < τ ω'}.indicator (fun _ => (1 : ℝ≥0∞)) ω =
-        ∑ n ∈ Finset.range m,
-          {ω' : Ω | (n : WithTop ℕ) < τ ω'}.indicator (fun _ => (1 : ℝ≥0∞)) ω := by
-      refine tsum_eq_sum fun n hn => ?_
-      rw [Set.indicator_of_notMem]
-      simp only [Finset.mem_range, not_lt] at hn
-      simp [hτ, hn]
-    rw [hfin]
-    have h1 : ∀ n ∈ Finset.range m,
-        {ω' : Ω | (n : WithTop ℕ) < τ ω'}.indicator (fun _ => (1 : ℝ≥0∞)) ω = 1 :=
-      fun n hn => Set.indicator_of_mem (by simp [hτ, Finset.mem_range.1 hn]) _
-    rw [Finset.sum_congr rfl h1, Finset.sum_const, Finset.card_range, nsmul_eq_mul, mul_one]
-    rfl
-
 /-- Direct necessity of `(eq:inccond)` for general matching policies: `IsStabilizable M →
 IncCond M`. Uses the dual vector `y` from `exists_dual_vector_of_not_inccond` to build a
 submartingale `F(t) = ∑_v y_v Z_v(t)` with `F(0) = y_u > 0`, bounded by `‖y‖₁ (1 + τ) ∈ L¹`,
@@ -625,10 +598,16 @@ theorem isStabilizable_implies_inccond (M : MatchingModel V) (hstab : IsStabiliz
   let B₀ : BufferState V := fun v => if v = u then {0} else 0
   let r := Φ.run B₀
   let _ : MeasurableSpace r.Ω := r.mΩ
-  have _ : IsProbabilityMeasure r.P := r.isProb
+  have hprob : IsProbabilityMeasure r.P := r.isProb
   let τ : r.Ω → WithTop ℕ := clearingTime r.buffer 0
-  have hτ_fin : ∫⁻ ω, ENat.toENNReal (τ ω) ∂r.P < ∞ :=
+  have hτ_cond : ∀ᵐ ω ∂r.P,
+      r.P⁻[fun ω' => ENat.toENNReal (τ ω') | r.hist 0] ω < ∞ :=
     (GeneralPolicyRun.isStabilizing_iff r).1 (hΦ B₀) 0
+  obtain ⟨S, hS_hist0, hS_real_pos, hτ_fin⟩ :=
+    exists_pos_prob_restrict_lintegral_lt_top r.P (r.hist 0) (r.hist.le 0)
+      (fun ω' => ENat.toENNReal (τ ω')) hτ_cond
+  have hS_meas : MeasurableSet S := r.hist.le 0 _ hS_hist0
+  let μS : Measure r.Ω := r.P.restrict S
   let Fproc : ℕ → r.Ω → ℝ := fun t ω => ∑ v : V, y v * (bufferSize (r.buffer t ω) v : ℝ)
   have hF0 : ∀ ω : r.Ω, Fproc 0 ω = y u := by
     intro ω
@@ -779,10 +758,16 @@ theorem isStabilizable_implies_inccond (M : MatchingModel V) (hstab : IsStabiliz
     refine Finset.measurableSet_biInter _ fun j hj => ?_
     exact r.hist.mono (Nat.lt_succ_iff.1 (Finset.mem_range.1 hj)) _ (r.buffer_adapted j 0).compl
   have hE_meas : ∀ n : ℕ, MeasurableSet (E n) := fun n => r.hist.le n _ (hE_meas_hist n)
-  -- Key submartingale step: `0 ≤ ∫ ω in E t, (Fproc (t+1) ω - Fproc t ω) ∂r.P`.
-  have hsub_step : ∀ t : ℕ, 0 ≤ ∫ ω in E t, (Fproc (t + 1) ω - Fproc t ω) ∂r.P := by
+  -- Key submartingale step: `0 ≤ ∫ ω in E t, (Fproc (t+1) ω - Fproc t ω) ∂μS`.
+  have hsub_step : ∀ t : ℕ, 0 ≤ ∫ ω in E t, (Fproc (t + 1) ω - Fproc t ω) ∂μS := by
     intro t
-    have hdiff_int : IntegrableOn (fun ω => Fproc (t + 1) ω - Fproc t ω) (E t) r.P := by
+    have hEtS_hist : MeasurableSet[r.hist t] (E t ∩ S) :=
+      (hE_meas_hist t).inter (r.hist.mono (Nat.zero_le t) _ hS_hist0)
+    have hEtS_meas : MeasurableSet (E t ∩ S) := (hE_meas t).inter hS_meas
+    change 0 ≤ ∫ ω, (Fproc (t + 1) ω - Fproc t ω) ∂(μS.restrict (E t))
+    rw [show μS.restrict (E t) = r.P.restrict (E t ∩ S) from
+      Measure.restrict_restrict (hE_meas t)]
+    have hdiff_int : IntegrableOn (fun ω => Fproc (t + 1) ω - Fproc t ω) (E t ∩ S) r.P := by
       refine Integrable.integrableOn (Integrable.of_bound
         ((hF_meas (t + 1)).sub (hF_meas t)).aestronglyMeasurable
         (Ky * (1 + ((t + 1 : ℕ) : ℝ)) + Ky * (1 + (t : ℝ))) ?_)
@@ -798,30 +783,30 @@ theorem isStabilizable_implies_inccond (M : MatchingModel V) (hstab : IsStabiliz
         rw [Set.indicator_of_notMem]
         exact fun h => hv h.symm
       · intro h; exact absurd (Finset.mem_univ _) h
-    have harr_int : IntegrableOn (fun ω => y (r.arrival (t + 1) ω)) (E t) r.P := by
+    have harr_int : IntegrableOn (fun ω => y (r.arrival (t + 1) ω)) (E t ∩ S) r.P := by
       rw [harr_eq]
       refine integrable_finsetSum _ fun v _ => ?_
       exact (integrable_const (y v)).indicator (r.hist.le (t + 1) _ (r.arrival_measurable t v))
-    have hle_int : ∫ ω in E t, y (r.arrival (t + 1) ω) ∂r.P ≤
-        ∫ ω in E t, (Fproc (t + 1) ω - Fproc t ω) ∂r.P :=
-      setIntegral_mono_on harr_int hdiff_int (hE_meas t) fun ω _ => hF_step_ge t ω
-    have hval_arr : ∫ ω in E t, y (r.arrival (t + 1) ω) ∂r.P =
-        r.P.real (E t) * ∑ v : V, y v * M.arrivalRate v := by
+    have hle_int : ∫ ω in E t ∩ S, y (r.arrival (t + 1) ω) ∂r.P ≤
+        ∫ ω in E t ∩ S, (Fproc (t + 1) ω - Fproc t ω) ∂r.P :=
+      setIntegral_mono_on harr_int hdiff_int hEtS_meas fun ω _ => hF_step_ge t ω
+    have hval_arr : ∫ ω in E t ∩ S, y (r.arrival (t + 1) ω) ∂r.P =
+        r.P.real (E t ∩ S) * ∑ v : V, y v * M.arrivalRate v := by
       rw [harr_eq, integral_finsetSum _ fun v _ =>
         (integrable_const (y v)).indicator (r.hist.le (t + 1) _ (r.arrival_measurable t v))]
       have hterm : ∀ v : V,
-          ∫ ω in E t, ({ω' | r.arrival (t + 1) ω' = v}).indicator (fun _ => y v) ω ∂r.P =
-            r.P.real (E t) * (y v * M.arrivalRate v) := by
+          ∫ ω in E t ∩ S, ({ω' | r.arrival (t + 1) ω' = v}).indicator (fun _ => y v) ω ∂r.P =
+            r.P.real (E t ∩ S) * (y v * M.arrivalRate v) := by
         intro v
         have hmv : MeasurableSet {ω' : r.Ω | r.arrival (t + 1) ω' = v} :=
           r.hist.le (t + 1) _ (r.arrival_measurable t v)
         rw [setIntegral_indicator hmv, setIntegral_const, smul_eq_mul, Measure.real,
-          r.arrival_indep_law t (E t) (hE_meas_hist t) v, ENNReal.toReal_mul,
+          r.arrival_indep_law t (E t ∩ S) hEtS_hist v, ENNReal.toReal_mul,
           ENNReal.toReal_ofReal (M.arrivalRate_pos v).le]
         dsimp [Measure.real]
         ring
       simp_rw [hterm, ← Finset.mul_sum]
-    have hnonneg : 0 ≤ r.P.real (E t) * ∑ v : V, y v * M.arrivalRate v :=
+    have hnonneg : 0 ≤ r.P.real (E t ∩ S) * ∑ v : V, y v * M.arrivalRate v :=
       mul_nonneg ENNReal.toReal_nonneg hμ_ge
     linarith
   -- Stopped process `Sseq n ω = Fproc 0 ω + ∑ k < n, 1_{E k} (Fproc (k+1) - Fproc k)`.
@@ -857,18 +842,19 @@ theorem isStabilizable_implies_inccond (M : MatchingModel V) (hstab : IsStabiliz
     simp_rw [hF0]
     exact measurable_const.add (Finset.measurable_sum _ fun k _ =>
       ((hF_meas (k + 1)).sub (hF_meas k)).indicator (hE_meas k))
-  have hS_int_ge : ∀ n : ℕ, y u ≤ ∫ ω, Sseq n ω ∂r.P := by
+  have hS_int_ge : ∀ n : ℕ, r.P.real S * y u ≤ ∫ ω, Sseq n ω ∂μS := by
     intro n
     induction n with
     | zero =>
       have h0 : Sseq 0 = fun _ => y u := funext fun ω => by simp [Sseq, hF0 ω]
-      rw [h0, integral_const, probReal_univ, one_smul]
+      rw [h0, integral_const, smul_eq_mul]
+      simp [μS, Measure.real]
     | succ n ih =>
       have hstep_S : ∀ ω, Sseq (n + 1) ω =
           Sseq n ω + (E n).indicator (fun ω => Fproc (n + 1) ω - Fproc n ω) ω := fun ω => by
         simp [Sseq, Finset.sum_range_succ, add_assoc]
       simp_rw [hstep_S]
-      have hSn_int : Integrable (Sseq n) r.P := by
+      have hSn_int : Integrable (Sseq n) μS := by
         refine Integrable.of_bound (hS_meas n).aestronglyMeasurable (Ky * (1 + (n : ℝ))) ?_
         filter_upwards with ω
         rw [Real.norm_eq_abs, hS_eq n ω]
@@ -878,7 +864,7 @@ theorem isStabilizable_implies_inccond (M : MatchingModel V) (hstab : IsStabiliz
           dsimp only
           have hmin : ((min n m : ℕ) : ℝ) ≤ (n : ℝ) := Nat.cast_le.2 (Nat.min_le_left n m)
           exact (hF_abs_le (min n m) ω).trans (mul_le_mul_of_nonneg_left (by linarith) hKy_nonneg)
-      have hdiff_int : Integrable ((E n).indicator (fun ω => Fproc (n + 1) ω - Fproc n ω)) r.P := by
+      have hdiff_int : Integrable ((E n).indicator (fun ω => Fproc (n + 1) ω - Fproc n ω)) μS := by
         refine Integrable.of_bound
           (((hF_meas (n + 1)).sub (hF_meas n)).indicator (hE_meas n)).aestronglyMeasurable
           (Ky * (1 + ((n + 1 : ℕ) : ℝ)) + Ky * (1 + (n : ℝ))) ?_
@@ -896,19 +882,19 @@ theorem isStabilizable_implies_inccond (M : MatchingModel V) (hstab : IsStabiliz
     have hfun : (fun ω => ENat.toENNReal (τ ω)) =
         fun ω => ⨆ N : ℕ, ∑ n ∈ Finset.range N, (E n).indicator (fun _ => (1 : ℝ≥0∞)) ω := by
       funext ω
-      rw [toENNReal_eq_tsum_ind τ ω, ENNReal.tsum_eq_iSup_nat]
+      rw [toENNReal_eq_tsum_indicator τ ω, ENNReal.tsum_eq_iSup_nat]
     rw [hfun]
     exact Measurable.iSup fun N => Finset.measurable_sum _ fun n _ =>
       measurable_const.indicator (hE_meas n)
-  have hτ_ae_ne_top : ∀ᵐ ω ∂r.P, τ ω ≠ ⊤ := by
+  have hτ_ae_ne_top : ∀ᵐ ω ∂μS, τ ω ≠ ⊤ := by
     filter_upwards [ae_lt_top' hτ_meas.aemeasurable hτ_fin.ne] with ω hω htop
     rw [htop] at hω
     exact lt_irrefl ⊤ hω
   let bound : r.Ω → ℝ := fun ω => Ky * (1 + (ENat.toENNReal (τ ω)).toReal)
-  have hbound_int : Integrable bound r.P :=
+  have hbound_int : Integrable bound μS :=
     ((integrable_const (1 : ℝ)).add
       (integrable_toReal_of_lintegral_ne_top hτ_meas.aemeasurable hτ_fin.ne)).const_mul Ky
-  have hS_bound : ∀ n : ℕ, ∀ᵐ ω ∂r.P, ‖Sseq n ω‖ ≤ bound ω := by
+  have hS_bound : ∀ n : ℕ, ∀ᵐ ω ∂μS, ‖Sseq n ω‖ ≤ bound ω := by
     intro n
     filter_upwards [hτ_ae_ne_top] with ω hω
     obtain ⟨m, hm⟩ := WithTop.ne_top_iff_exists.1 hω
@@ -921,7 +907,7 @@ theorem isStabilizable_implies_inccond (M : MatchingModel V) (hstab : IsStabiliz
     dsimp [bound]
     rw [hto]
     exact (hF_abs_le (min n m) ω).trans (mul_le_mul_of_nonneg_left (by linarith) hKy_nonneg)
-  have hS_lim : ∀ᵐ ω ∂r.P, Tendsto (fun n => Sseq n ω) atTop (𝓝 0) := by
+  have hS_lim : ∀ᵐ ω ∂μS, Tendsto (fun n => Sseq n ω) atTop (𝓝 0) := by
     filter_upwards [hτ_ae_ne_top] with ω hω
     obtain ⟨m, hm⟩ := WithTop.ne_top_iff_exists.1 hω
     have hex : ∃ j, 0 ≤ j ∧ r.buffer (j + 0) ω ∈ ({0} : Set (BufferState V)) := by
@@ -946,8 +932,8 @@ theorem isStabilizable_implies_inccond (M : MatchingModel V) (hstab : IsStabiliz
   have htend := tendsto_integral_of_dominated_convergence bound
     (fun n => (hS_meas n).aestronglyMeasurable) hbound_int hS_bound hS_lim
   rw [integral_zero] at htend
-  have hle0 : y u ≤ 0 := ge_of_tendsto htend (Eventually.of_forall hS_int_ge)
-  linarith
+  have hle0 : r.P.real S * y u ≤ 0 := ge_of_tendsto htend (Eventually.of_forall hS_int_ge)
+  nlinarith
 
 /-! ### Lemma 5.2 (`IncCond → OnlCond`), `OnlCond → GenCond`, and Lemma 4.1 -/
 

@@ -1,5 +1,7 @@
 # Quadratic Lower and Upper Bounds on the Border Determinantal Complexity of Power Sums (`arXiv:2606.11090v2`)
 
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 This package formalizes Karthik Sheshadri's paper *"A short proof of a quadratic lower bound on
 the border determinantal complexity of $x_1^n+\cdots+x_n^n$ over $\mathbb{C}$: A simple human
 exposition"* (`arXiv:2606.11090v2`) in Lean 4 (`v4.36.0`) inside `namespace Papers.arxiv_2606_11090`

@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Zhidan Li, Kuan Yang, "Rapid Mixing for
    Sampling Colorings of Random Graphs up to Tree Uniqueness Threshold", arXiv:2610.25391,
-   https://arxiv.org/abs/2610.25391v1. Original paper copyright (c) 2026 the author(s), licensed
+   https://arxiv.org/abs/2610.25391v2. Original paper copyright (c) 2026 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
    statements and proofs translated and formalized in Lean 4; no endorsement by the original
@@ -32,7 +32,7 @@ Defines the spectral independence constant `spectralIndep` (`SI(μ)`), establish
 properties (including `spectralIndep μ ≤ 2 * couplingIndep μ`), proves deterministic linear-in-`k`
 lower bounds on both `couplingIndep` and `spectralIndep` for any `q`-colorable graph containing
 an isolated decorated path `H_k`, and deduces the high-probability `Ω_{d,q}(ln n)` lower bounds
-for sparse Erdős–Rényi random graphs `G(n, d/n)` (`arXiv:2610.25391v1`,
+for sparse Erdős–Rényi random graphs `G(n, d/n)` (`arXiv:2610.25391v2`,
 `prop:independence-lower-bounds`).
 
 All declarations reside in `namespace Papers.arxiv_2610_25391`.
@@ -746,7 +746,7 @@ private lemma tendsto_probReal_inter_one {α : ℕ → Type*} [∀ n, Measurable
     probReal_compl_eq_one_sub (hAm n), probReal_compl_eq_one_sub (hBm n)] at hcompl
   linarith
 
-/-- **Logarithmic lower bounds on coupling and spectral independence** (`arXiv:2610.25391v1`,
+/-- **Logarithmic lower bounds on coupling and spectral independence** (`arXiv:2610.25391v2`,
 Proposition `prop:independence-lower-bounds`): for every `η ∈ (0, 1)`, sufficiently large `d > 1`,
 and every integer `q ≥ (1 + η) d`, there exists `c > 0` such that with probability tending to `1`
 under `G(n, d/n)`, `G` is `q`-colorable and both `CI(μ_{G,q}) ≥ c ln n` and

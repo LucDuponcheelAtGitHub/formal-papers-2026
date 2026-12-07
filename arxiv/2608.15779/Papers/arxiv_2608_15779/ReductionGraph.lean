@@ -44,7 +44,9 @@ Lean axioms:
   `Papers.arxiv_2608_15779.iSup_kirkmanMatching_eq_top`,
   `Papers.arxiv_2608_15779.pairLeafIndex`.
 - `Papers.arxiv_2608_15779.reductionGraph`,
-  `Papers.arxiv_2608_15779.degree_reductionGraph_le_three`.
+  `Papers.arxiv_2608_15779.degree_reductionGraph_le_three`,
+  `Papers.arxiv_2608_15779.degree_reductionGraph_le_two_of_card_eq_two`,
+  `Papers.arxiv_2608_15779.exists_degree_reductionGraph_eq_three`.
 - `Papers.arxiv_2608_15779.reductionStep`, `Papers.arxiv_2608_15779.dist_node_le_of_edge_bound`,
   `Papers.arxiv_2608_15779.dist_leaf_le_of_isLocalEmbedding`,
   `Papers.arxiv_2608_15779.isBiLipschitzDistortion_root_of_isLocalEmbedding`,
@@ -56,14 +58,15 @@ Lean axioms:
 
 Anchored to `main.tex` (`arXiv:2608.15779v1`):
 - Construction of $Z$, $E_1$, $E_2$, and $G = (Z, E_1 \cup E_2)$ in Theorem 3.2
-  (`\label{thm:gen-lb}`, lines 545–719), Figure 1 (`\label{fig:Baranyai}`, lines 556–625), and
-  Figure 2 (`\label{fig:binary_tree}`, lines 626–716).
-- Claim 3.3 (`\label[claim]{claim:point-cloud}`, lines 721–735) and distortion transfer
-  (lines 736–759).
+  (lines 545–719), Figure 1 (lines 556–625), and Figure 2 (lines 626–716).
+- Claim 3.3 (lines 721–735) and distortion transfer (lines 736–759).
 
 ## Formalization Notes
 
-None.
+See `README.md#formalization-notes`: `reductionGraph X` has maximum degree at most `3`
+(`degree_reductionGraph_le_three`); when `|X| = 2`, its maximum degree is `2`
+(`degree_reductionGraph_le_two_of_card_eq_two`), and for `|X| ≥ 3`, degree `3` is attained
+(`exists_degree_reductionGraph_eq_three`).
 -/
 
 public section
@@ -157,7 +160,7 @@ instance instNontrivialReductionVertex [Nontrivial X] : Nontrivial (ReductionVer
 /-- Directed parent-child relation in the binary tree on `Fin (2 * Fintype.card X - 1)`. -/
 def isTreeChild (parent child : Fin (2 * Fintype.card X - 1)) : Prop :=
   0 < child.val ∧ (child.val - 1) / 2 = parent.val
-@[simp, grind =] theorem isTreeChild_iff {parent child : Fin (2 * Fintype.card X - 1)} :
+@[grind =] theorem isTreeChild_iff {parent child : Fin (2 * Fintype.card X - 1)} :
     isTreeChild parent child ↔ 0 < child.val ∧ (child.val - 1) / 2 = parent.val := by rfl
 instance instDecidableRelIsTreeChild : DecidableRel (isTreeChild (X := X)) :=
   fun _ _ ↦ decidable_of_iff' _ isTreeChild_iff
@@ -170,7 +173,7 @@ theorem parent_lt_card_sub_one_of_isTreeChild {parent child : Fin (2 * Fintype.c
 /-- Undirected binary-tree adjacency relation on `ReductionVertex X`. -/
 def treeAdj (u v : ReductionVertex X) : Prop :=
   u.base = v.base ∧ (isTreeChild u.node v.node ∨ isTreeChild v.node u.node)
-@[simp, grind =] theorem treeAdj_iff {u v : ReductionVertex X} :
+@[grind =] theorem treeAdj_iff {u v : ReductionVertex X} :
     treeAdj u v ↔ u.base = v.base ∧ (isTreeChild u.node v.node ∨ isTreeChild v.node u.node) := by
   rfl
 instance instDecidableRelTreeAdj [DecidableEq X] : DecidableRel (treeAdj (X := X)) :=
@@ -371,7 +374,7 @@ def matchingAdj (u v : ReductionVertex X) : Prop :=
   u.base ≠ v.base ∧ u.node = leafNode (pairLeafIndex u.base v.base) ∧
     v.node = leafNode (pairLeafIndex u.base v.base)
 
-@[simp, grind =] theorem matchingAdj_iff {u v : ReductionVertex X} :
+@[grind =] theorem matchingAdj_iff {u v : ReductionVertex X} :
     matchingAdj u v ↔ u.base ≠ v.base ∧ u.node = leafNode (pairLeafIndex u.base v.base) ∧
       v.node = leafNode (pairLeafIndex u.base v.base) := by rfl
 
@@ -383,7 +386,7 @@ theorem matchingAdj_symm {u v : ReductionVertex X} (h : matchingAdj u v) : match
   rw [pairLeafIndex_comm] at hu hv; exact matchingAdj_iff.mpr ⟨hne.symm, hv, hu⟩
 
 theorem matchingAdj_irrefl (u : ReductionVertex X) : ¬ matchingAdj u u :=
-  fun h ↦ (matchingAdj_iff.mp h).1 rfl
+  fun h ↦ (matchingAdj_iff.mp h).1 (rfl : u.base = u.base)
 
 theorem matchingAdj_leafVertex {x y : X} (hxy : x ≠ y) :
     matchingAdj (leafVertex x (pairLeafIndex x y)) (leafVertex y (pairLeafIndex x y)) :=
@@ -556,9 +559,90 @@ theorem degree_reductionGraph_le_three (u : ReductionVertex X) :
       _ ≤ 1 + 1 := Nat.add_le_add hcard₁ hcard₂
       _ ≤ 3 := by omega
 
+/-- When `|X| = 2`, every vertex of `reductionGraph X` has degree at most `2`. -/
+theorem degree_reductionGraph_le_two_of_card_eq_two (hcard : Fintype.card X = 2)
+    (u : ReductionVertex X) : (reductionGraph X).degree u ≤ 2 := by
+  classical
+  rw [← SimpleGraph.card_neighborFinset_eq_degree]
+  by_cases hu : u.node.val < Fintype.card X - 1
+  · have hu0 : u.node.val = 0 := by omega
+    let c₁ : ReductionVertex X := ⟨u.base, ⟨1, by omega⟩⟩
+    let c₂ : ReductionVertex X := ⟨u.base, ⟨2, by omega⟩⟩
+    have hsub : (reductionGraph X).neighborFinset u ⊆ {c₁, c₂} := by
+      intro v hv
+      rw [SimpleGraph.mem_neighborFinset, reductionGraph_adj, treeAdj_iff, matchingAdj_iff] at hv
+      rcases hv with ⟨hbase, hc | hp⟩ | ⟨_, hu_leaf, _⟩
+      · obtain ⟨_, hdiv⟩ := isTreeChild_iff.mp hc
+        rcases (by omega : v.node.val = 1 ∨ v.node.val = 2) with h1 | h2
+        · have hv1 : v = c₁ := ReductionVertex.ext hbase.symm (Fin.ext h1); simp [hv1]
+        · have hv2 : v = c₂ := ReductionVertex.ext hbase.symm (Fin.ext h2); simp [hv2]
+      · obtain ⟨hpos, _⟩ := isTreeChild_iff.mp hp
+        omega
+      · exfalso
+        have := card_sub_one_le_leafNode (pairLeafIndex u.base v.base)
+        rw [← hu_leaf] at this; omega
+    calc ((reductionGraph X).neighborFinset u).card
+        ≤ ({c₁, c₂} : Finset (ReductionVertex X)).card := Finset.card_le_card hsub
+      _ ≤ ({c₂} : Finset (ReductionVertex X)).card + 1 := Finset.card_insert_le _ _
+      _ = 2 := by simp
+  · push Not at hu
+    let S₁ : Finset (ReductionVertex X) := Finset.univ.filter (treeAdj u)
+    let S₂ : Finset (ReductionVertex X) := Finset.univ.filter (matchingAdj u)
+    have hsub : (reductionGraph X).neighborFinset u ⊆ S₁ ∪ S₂ := fun v hv ↦ by
+      rw [SimpleGraph.mem_neighborFinset, reductionGraph_adj] at hv
+      rw [Finset.mem_union, Finset.mem_filter, Finset.mem_filter]
+      exact hv.elim (fun h1 ↦ Or.inl ⟨Finset.mem_univ v, h1⟩)
+        (fun h2 ↦ Or.inr ⟨Finset.mem_univ v, h2⟩)
+    have hcard₁ : S₁.card ≤ 1 := Finset.card_le_one.mpr fun v₁ hv₁ v₂ hv₂ ↦
+      treeAdj_subsingleton_of_leaf hu (Finset.mem_filter.mp hv₁).2 (Finset.mem_filter.mp hv₂).2
+    have hcard₂ : S₂.card ≤ 1 := Finset.card_le_one.mpr fun v₁ hv₁ v₂ hv₂ ↦
+      matchingAdj_subsingleton (Finset.mem_filter.mp hv₁).2 (Finset.mem_filter.mp hv₂).2
+    calc ((reductionGraph X).neighborFinset u).card
+        ≤ (S₁ ∪ S₂).card := Finset.card_le_card hsub
+      _ ≤ S₁.card + S₂.card := Finset.card_union_le S₁ S₂
+      _ ≤ 1 + 1 := Nat.add_le_add hcard₁ hcard₂
+
+/-- When `3 ≤ |X|`, `reductionGraph X` attains degree `3` at node `1` of any base point. -/
+theorem exists_degree_reductionGraph_eq_three (hcard : 3 ≤ Fintype.card X) :
+    ∃ u : ReductionVertex X, (reductionGraph X).degree u = 3 := by
+  classical
+  have hne : Nonempty X := Fintype.card_pos_iff.mp (by omega)
+  obtain ⟨x⟩ := hne
+  let u : ReductionVertex X := ⟨x, ⟨1, by omega⟩⟩
+  let p : ReductionVertex X := ⟨x, ⟨0, by omega⟩⟩
+  let c₁ : ReductionVertex X := ⟨x, ⟨3, by omega⟩⟩
+  let c₂ : ReductionVertex X := ⟨x, ⟨4, by omega⟩⟩
+  have hp : p ∈ (reductionGraph X).neighborFinset u := by
+    rw [SimpleGraph.mem_neighborFinset, reductionGraph_adj]
+    exact Or.inl (treeAdj_iff.mpr ⟨rfl, Or.inr (isTreeChild_iff.mpr
+      ⟨by dsimp [u]; omega, by dsimp [u, p]⟩)⟩)
+  have hc₁ : c₁ ∈ (reductionGraph X).neighborFinset u := by
+    rw [SimpleGraph.mem_neighborFinset, reductionGraph_adj]
+    exact Or.inl (treeAdj_iff.mpr ⟨rfl, Or.inl (isTreeChild_iff.mpr
+      ⟨by dsimp [c₁]; omega, by dsimp [u, c₁]⟩)⟩)
+  have hc₂ : c₂ ∈ (reductionGraph X).neighborFinset u := by
+    rw [SimpleGraph.mem_neighborFinset, reductionGraph_adj]
+    exact Or.inl (treeAdj_iff.mpr ⟨rfl, Or.inl (isTreeChild_iff.mpr
+      ⟨by dsimp [c₂]; omega, by dsimp [u, c₂]⟩)⟩)
+  have hsub : ({p, c₁, c₂} : Finset (ReductionVertex X)) ⊆ (reductionGraph X).neighborFinset u := by
+    intro v hv
+    simp only [Finset.mem_insert, Finset.mem_singleton] at hv
+    rcases hv with rfl | rfl | rfl <;> assumption
+  have h3 : 3 ≤ (reductionGraph X).degree u := by
+    rw [← SimpleGraph.card_neighborFinset_eq_degree]
+    have hcard3 : ({p, c₁, c₂} : Finset (ReductionVertex X)).card = 3 := by
+      have hpc₁ : p ≠ c₁ := fun h ↦ by have := congrArg (fun w ↦ w.node.val) h; simp [p, c₁] at this
+      have hpc₂ : p ≠ c₂ := fun h ↦ by have := congrArg (fun w ↦ w.node.val) h; simp [p, c₂] at this
+      have hc₁₂ : c₁ ≠ c₂ := fun h ↦ by
+        have := congrArg (fun w ↦ w.node.val) h; simp [c₁, c₂] at this
+      rw [Finset.card_insert_of_notMem (by simp [hpc₁, hpc₂]),
+        Finset.card_insert_of_notMem (by simp [hc₁₂]), Finset.card_singleton]
+    exact hcard3 ▸ Finset.card_le_card hsub
+  exact ⟨u, Nat.le_antisymm (degree_reductionGraph_le_three u) h3⟩
+
 end ReductionGraphProps
 
-/-! ### 4. Walk Bound (Claim 3.3, `\label[claim]{claim:point-cloud}`) and Distortion Transfer -/
+/-! ### 4. Walk Bound (Claim 3.3) and Distortion Transfer -/
 
 section ClaimAndTransfer
 
@@ -748,7 +832,7 @@ theorem ofReal_sub_le_localEDistortion_reductionGraph [Nontrivial X]
     (h : ReductionVertex X → Y) :
     ENNReal.ofReal (D - δ) ≤ @localEDistortion _ _ instZ _ (reductionGraph X) h := by
   let _ : PseudoMetricSpace (ReductionVertex X) := instZ
-  exact ofReal_le_localEDistortion_of_forall fun _ hloc ↦
+  exact ofReal_le_localEDistortion_of_forall (f := h) fun _ hloc ↦
     sub_le_of_isLocalEmbedding_reductionGraph hD hδ hδD htree_dist hleaf_dist hX_lb hloc
 
 end ClaimAndTransfer

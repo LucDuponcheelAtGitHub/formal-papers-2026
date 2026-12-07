@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Gurninder Singh Sandhu, Geetika Gudwani,
    Mohammadi El Hamdoui, "Commutativity criteria for prime rings with involution via pairs of
-   endomorphisms", arXiv:2601.06576v1 (arXiv:2601.06576), https://arxiv.org/abs/2601.06576.
+   endomorphisms", arXiv:2601.06576v2 (arXiv:2601.06576), https://arxiv.org/abs/2601.06576.
    Original paper copyright (c) 2026 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -47,7 +47,7 @@ second kind. All results hold under standard Lean axioms.
 
 ## Source correspondence
 
-* `arXiv:2601.06576v1` (`Sandhu,_Gudwani_and_Hamdoui.tex`):
+* `arXiv:2601.06576v2` (`Sandhu,_Gudwani_and_Hamdoui.tex`):
   `\label{LEM-1}` (`lem1_condA1`, `lem1_condA3`, `lem1`) and `\label{thm-3}` (`thm3_condA1`,
   `thm3_condA3`, `thm3`). Case (i) of `lem1_condA1` dispatches directly via
   `IsPrimeRing.mul_comm_of_forall_map_sub_mem_center` on the nontrivial endomorphism without

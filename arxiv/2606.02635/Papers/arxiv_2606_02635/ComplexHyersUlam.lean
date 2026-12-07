@@ -18,9 +18,9 @@ public import Papers.arxiv_2606_02635.NablaIntegral
 # Complex Nabla Hyers–Ulam Stability on `ℙ_{α, β}`
 
 This module formalizes the closed-form majorant integrals and Theorem 4.3 of Anderson
-(`arXiv:2606.02635`, Section 4), establishing Hyers–Ulam stability (and sharp Hyers–Ulam constants)
-for the complex nabla dynamic equation `x^∇(t) = λ x(t)` across `ρ = 1`, `ρ > 1`, and `0 < ρ < 1`,
-where `ρ = |1 - β λ|⁻¹ exp(α Re(λ))`.
+(`arXiv:2606.02635`, Section 4), establishing Hyers–Ulam stability (with explicit HUS constant
+upper bounds for `ρ > 1` and `0 < ρ < 1`, and instability at `ρ = 1`) for the complex nabla
+dynamic equation `x^∇(t) = λ x(t)`, where `ρ = |1 - β λ|⁻¹ exp(α Re(λ))`.
 
 ## Main declarations
 
@@ -28,7 +28,7 @@ where `ρ = |1 - β λ|⁻¹ exp(α Re(λ))`.
 - `Papers.arxiv_2606_02635.complexNablaHUSIntegrand`,
   `Papers.arxiv_2606_02635.complexNablaHUSConstGtOne`,
   `Papers.arxiv_2606_02635.complexNablaHUSConstLtOne`: complex Hyers–Ulam constants `K`
-  (`\label{KRbigger1}` and `\label{Krsmaller1}`) for `ρ > 1` and `0 < ρ < 1`.
+  (Eqs. (4.3) and (4.4)) for `ρ > 1` and `0 < ρ < 1`.
 - `Papers.arxiv_2606_02635.nablaIntegral_inv_norm_nablaExp_eq`: closed-form majorant integral
   `∫_0^t |ê_λ(ρ(s), 0)|⁻¹ ∇s`.
 - `Papers.arxiv_2606_02635.theorem_4_3_eq_one`, `Papers.arxiv_2606_02635.theorem_4_3_gt_one`,
@@ -37,14 +37,14 @@ where `ρ = |1 - β λ|⁻¹ exp(α Re(λ))`.
 
 ## Source correspondence
 
-Corresponds to `Equilibrium-DashGap.tex`, Section 4
-(`\label{Krealnab}`, and
-Theorem 4.3 `\label{complexTHMHUS}`).
+Corresponds to `Equilibrium-DashGap.tex`, Section 4 (Eq. (4.2) and Theorem 4.3).
 
 ## Formalization Notes
 
-See `README.md#formalization-notes` (Theorem 4.3(3) includes the `Re(λ) = 0` boundary formula
-`K = (α + ρ β) / (1 - ρ)` and splits `Re(λ) < 0` vs `Re(λ) ≥ 0` in the proof).
+See `README.md#formalization-notes` (Theorem 4.3 uses `ρ` in place of the source's `R` in
+Eqs. (4.3)–(4.4), adds the `Re(λ) = 0` boundary formula `K = (α + ρ β) / (1 - ρ)` when
+`0 < ρ < 1`, and proves the upper bound `HasNablaHUSConstant` across both `Re(λ) ≠ 0` and
+`Re(λ) = 0`).
 -/
 
 public section
@@ -279,7 +279,7 @@ private lemma integral_inv_norm_nablaExp_dash {α β b : ℝ} (hα : 0 < α) (h�
       (a := (m : ℝ) * (α + β)) (b := (m : ℝ) * (α + β) + b)
   rw [hshift, integral_exp_neg_mul]
 
-/-- Closed-form majorant integral (`\label{int0tot}` and `\label{int0totsmallR}`) for
+/-- Closed-form majorant integral (Eqs. (4.6) and (4.7)) for
 `‖nablaBase α β lam‖ = ρ ≠ 1` at `t = k (α + β) + j` (`j ∈ [0, α]`). -/
 theorem nablaIntegral_inv_norm_nablaExp_eq {α β j : ℝ} {lam : ℂ}
     (hα : 0 < α) (hβ : 0 < β) (hlam : lam ≠ 1 / (β : ℂ))
@@ -429,7 +429,8 @@ theorem theorem_4_3_eq_one {α β : ℝ} {lam : ℂ} (hα : 0 < α) (hβ : 0 < �
     have hb2 := hnorm_exp_le _ (backwardJump_mem_timeScale hα hβ ht)
     exact (mul_le_mul_of_nonneg_left (mul_le_mul hb1 hb2 (norm_nonneg _) (by positivity))
       hc_pos.le).trans_eq (div_mul_cancel₀ 1 hB_pos.ne')
-  obtain ⟨x, hx_sol, hx_est⟩ := hK 1 zero_lt_one φ hφ_diff hφ_deriv_cont hres_bound
+  obtain ⟨x, hx_sol, hx_est⟩ :=
+    hK 1 zero_lt_one φ hφ_diff (ContinuousOn.isLdContinuous hφ_deriv_cont) hres_bound
   have hx_eq := (isNablaSolution_iff_eq_mul_nablaExp hα hβ hlam x).mp hx_sol
   have hgrow : ∀ k : ℕ, c * (k : ℝ) ≤ ‖x 0‖ + K := by
     intro k; have htk := mul_period_mem_timeScale (β := β) hα.le k
@@ -515,7 +516,7 @@ theorem theorem_4_3_gt_one {α β : ℝ} {lam : ℂ} (hα : 0 < α) (hβ : 0 < �
   have hρ1 : ρ ≠ 1 := hρ.ne'
   have hsub_pos : 0 < ρ - 1 := sub_pos.mpr hρ
   rw [hasNablaHUSConstant_iff]
-  refine ⟨complexNablaHUSConstGtOne_pos hα hβ hρ lam, fun ε hε φ hφ_diff hφ_cont hbound ↦ ?_⟩
+  refine ⟨complexNablaHUSConstGtOne_pos hα hβ hρ lam, fun ε hε φ hφ_diff hφ_ld hbound ↦ ?_⟩
   let q : ℝ → ℂ := fun s ↦
     (nablaDeriv α β φ s - lam * φ s) / nablaExp α β lam (backwardJump α β s)
   let M : ℝ → ℝ := fun s ↦ ε * ‖nablaExp α β lam (backwardJump α β s)‖⁻¹
@@ -564,7 +565,7 @@ theorem theorem_4_3_gt_one {α β : ℝ} {lam : ℂ} (hα : 0 < α) (hβ : 0 < �
   have hb : t ≤ (k : ℝ) * (α + β) + α := (mem_dashIcc_stepIndex hα hβ ht).2
   have hdiff_eq : φ t - (φ 0 + S_inf) * nablaExp α β lam t =
       nablaExp α β lam t * (nablaIntegral α β q t - S_inf) := by
-    rw [variation_of_parameters_nabla hα hβ hlam hφ_diff hφ_cont ht]; ring
+    rw [variation_of_parameters_nabla hα hβ hlam hφ_diff hφ_ld ht]; ring
   rw [hdiff_eq, norm_mul]
   let I_inf : ℝ :=
     if lam.re = 0 then ρ * (α + β) / (ρ - 1)
@@ -583,15 +584,15 @@ theorem theorem_4_3_gt_one {α β : ℝ} {lam : ℂ} (hα : 0 < α) (hβ : 0 < �
     have hφ_cont_T : ContinuousOn φ (timeScale α β) := fun s hs ↦
       HasNablaDerivAt.continuousWithinAt (ht := hs)
         ((isNablaDifferentiableOn_iff α β φ).mp hφ_diff s hs)
-    let Gq : ℝ → ℂ := fun s ↦ (nablaDeriv α β φ s - lam * φ s) /
+    obtain ⟨Gk, hGk_cont, hGk_eq⟩ := (isLdContinuous_iff _ _ _).mp hφ_ld k
+    let Gq : ℝ → ℂ := fun s ↦ (Gk s - lam * φ s) /
         (nablaBase α β lam ^ k * Complex.exp (lam * ((s - (k : ℝ) * (α + β) : ℝ) : ℂ)))
     have hGq_cont : ContinuousOn Gq (dashIcc α β k) :=
-      ((hφ_cont.mono (dashIcc_subset_timeScale k)).sub
-          (continuousOn_const.mul (hφ_cont_T.mono (dashIcc_subset_timeScale k)))).div
+      ((hGk_cont.sub (continuousOn_const.mul (hφ_cont_T.mono (dashIcc_subset_timeScale k)))).div
         (continuousOn_const.mul (by fun_prop))
-        (fun _ _ ↦ mul_ne_zero (pow_ne_zero _ (nablaBase_ne_zero hβ hlam)) (Complex.exp_ne_zero _))
+        (fun _ _ ↦ mul_ne_zero (pow_ne_zero _ (nablaBase_ne_zero hβ hlam)) (Complex.exp_ne_zero _)))
     refine integral_add_adjacent_of_eqOn_Ioc ha hb q Gq hGq_cont fun s hs ↦ ?_
-    dsimp [q, Gq]; rw [nablaExp_backwardJump_of_mem_dashIoc hα hβ hs]
+    dsimp [q, Gq]; rw [nablaExp_backwardJump_of_mem_dashIoc hα hβ hs, hGk_eq hs]
   have hM_adj :
       (∫ s in ((k : ℝ) * (α + β))..t, M s) + (∫ s in t..((k : ℝ) * (α + β) + α), M s) =
         ∫ s in ((k : ℝ) * (α + β))..((k : ℝ) * (α + β) + α), M s :=
@@ -701,7 +702,7 @@ theorem theorem_4_3_lt_one {α β : ℝ} {lam : ℂ} (hα : 0 < α) (hβ : 0 < �
   have hρ_ne : ρ ≠ 1 := hρ1.ne
   have hsub_pos : 0 < 1 - ρ := sub_pos.mpr hρ1
   rw [hasNablaHUSConstant_iff]
-  refine ⟨complexNablaHUSConstLtOne_pos hα hβ hρ0 hρ1 lam, fun ε hε φ hφ_diff hφ_cont hbound ↦ ?_⟩
+  refine ⟨complexNablaHUSConstLtOne_pos hα hβ hρ0 hρ1 lam, fun ε hε φ hφ_diff hφ_ld hbound ↦ ?_⟩
   let q : ℝ → ℂ := fun s ↦
     (nablaDeriv α β φ s - lam * φ s) / nablaExp α β lam (backwardJump α β s)
   let M : ℝ → ℝ := fun s ↦ ε * ‖nablaExp α β lam (backwardJump α β s)‖⁻¹
@@ -723,7 +724,7 @@ theorem theorem_4_3_lt_one {α β : ℝ} {lam : ℂ} (hα : 0 < α) (hβ : 0 < �
   have ht_eq : t = (k : ℝ) * (α + β) + j := (stepIndex_mul_add_stepOffset α β t).symm
   have hdiff_eq : φ t - (φ 0 - ((ε * C₀ : ℝ) : ℂ)) * nablaExp α β lam t =
       nablaExp α β lam t * (nablaIntegral α β q t + ((ε * C₀ : ℝ) : ℂ)) := by
-    rw [variation_of_parameters_nabla hα hβ hlam hφ_diff hφ_cont ht]; ring
+    rw [variation_of_parameters_nabla hα hβ hlam hφ_diff hφ_ld ht]; ring
   rw [hdiff_eq, norm_mul]
   have hint_le : ‖nablaIntegral α β q t‖ ≤ ε * majorantPartialSum α β ρ lam.re j k :=
     (norm_nablaIntegral_le hα hβ ht

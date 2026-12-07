@@ -19,7 +19,7 @@ import Mathlib.Analysis.Complex.ExponentialBounds
 /-!
 # Imbalanced Submatrix Regimes and Suboptimality of the Classical Rate
 
-Formalizes Section 4.2 and the Corollary 3 proof in Appendix D.1 of `arXiv:2605.09569v1` under
+Formalizes Section 4.2 and the Corollary 3 proof in Appendix D.1 of `arXiv:2605.09569v2` under
 standard Lean axioms.
 
 ## Main declarations

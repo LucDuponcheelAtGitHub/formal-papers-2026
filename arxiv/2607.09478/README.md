@@ -1,5 +1,7 @@
 # A Divisibility Theorem for Odd $J$-Characteristics of Two-Level Designs
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of Pieter Thijs Eendebak, *"A divisibility theorem for odd
 $J$-characteristics of two-level designs"* (`arXiv:2607.09478v1` / `arXiv:2607.09478v1`).
 

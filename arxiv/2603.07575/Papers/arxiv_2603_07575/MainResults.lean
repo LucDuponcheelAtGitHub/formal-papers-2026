@@ -10,11 +10,11 @@ endorsement by the original authors is implied. See README.md. -/
 public import Papers.arxiv_2603_07575.MeasureAndDimension
 
 /-!
-# Main Results and Section-by-Section Summary of `arXiv:2603.07575v1`
+# Main Results and Section-by-Section Summary of `arXiv:2603.07575v2`
 
 This module collects the unified theorem-level recalls and concluding observations across
 Sections 1--4 of Dmytro Karvatskyi, *Topological, metric and fractal properties of one family of
-self-similar sets* (`arXiv:2603.07575v1`, `OPSSS.tex` through `\end{document}`), verified under
+self-similar sets* (`arXiv:2603.07575v2`, `OPSSS.tex` through `\end{document}`), verified under
 standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`).
 
 ## Main declarations
@@ -50,20 +50,20 @@ standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`).
 
 ## Source correspondence
 
-- `arXiv:2603.07575v1`, Section 1 (`\label{KHM}`,
+- `arXiv:2603.07575v2`, Section 1 (`\label{KHM}`,
   lines 85--113): `Papers.arxiv_2603_07575.theoremA_kakeyaHornichMenon`,
   `Papers.arxiv_2603_07575.theoremB_guthrieNymannSaenz`,
   `Papers.arxiv_2603_07575.corollary1_nonKakeya`.
-- `arXiv:2603.07575v1`, Section 2 (Hutchinson uniqueness and `\label{T:Schief}`, lines 125--160):
+- `arXiv:2603.07575v2`, Section 2 (Hutchinson uniqueness and `\label{T:Schief}`, lines 125--160):
   `Papers.arxiv_2603_07575.hutchinson_attractor_unique`,
   `Papers.arxiv_2603_07575.theoremC_schief`.
-- `arXiv:2603.07575v1`, Section 3 (`\label{LM1}`, Cantorval corollary, and
+- `arXiv:2603.07575v2`, Section 3 (`\label{LM1}`, Cantorval corollary, and
   Guthrie--Nymann corollary, lines 196--368):
   `Papers.arxiv_2603_07575.lemma2_coreInterval_subset`,
   `Papers.arxiv_2603_07575.corollary2_cantorval`,
   `Papers.arxiv_2603_07575.theorem1_measure_and_boundary_dimH`,
   `Papers.arxiv_2603_07575.corollary3_guthrieNymannCantorval`.
-- `arXiv:2603.07575v1`, Section 4 (OSC via Schief and interior open-witness observations,
+- `arXiv:2603.07575v2`, Section 4 (OSC via Schief and interior open-witness observations,
   lines 370--378): `Papers.arxiv_2603_07575.satisfiesSOSC_cantorvalIFS`,
   `Papers.arxiv_2603_07575.satisfiesOSC_cantorvalIFS`,
   `Papers.arxiv_2603_07575.cantorvalIFS_image_interior_subset`,
@@ -435,7 +435,7 @@ theorem cantorvalSet_summary {l : ℕ} (hl : 1 ≤ l) :
     similarityDim_cantorvalIFS l⟩
 
 /-- Concrete $l = 1$ non-vacuity witness jointly inhabiting every standing hypothesis and main
-conclusion of `arXiv:2603.07575v1`. -/
+conclusion of `arXiv:2603.07575v2`. -/
 theorem guthrieNymann_nonvacuity_witness :
     (1 : ℕ) ≤ 1 ∧
       Real.IsMCantorval (cantorvalSet 1) ∧

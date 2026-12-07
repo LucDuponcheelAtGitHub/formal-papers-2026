@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Marco Artiano, Hendrik Ranocha, "On
    Affordable High-Order Entropy-Conservative/Stable and Well-Balanced Methods for
-   Nonconservative Hyperbolic Systems", arXiv:2603.18978, https://arxiv.org/abs/2603.18978v1.
+   Nonconservative Hyperbolic Systems", arXiv:2603.18978, https://arxiv.org/abs/2603.18978v3.
    Original paper copyright (c) 2026 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -15,7 +15,7 @@ module
 Source paper attribution (adapted work):
 Adapted (AI-generated Lean 4 formalization) from: Marco Artiano, Hendrik Ranocha,
 "On Affordable High-Order Entropy-Conservative/Stable and Well-Balanced Methods for
-Nonconservative Hyperbolic Systems", arXiv:2603.18978 (v1), https://arxiv.org/abs/2603.18978v1.
+Nonconservative Hyperbolic Systems", arXiv:2603.18978 (v3), https://arxiv.org/abs/2603.18978v3.
 Original paper copyright (c) 2026 Marco Artiano, Hendrik Ranocha, licensed under CC BY 4.0
 (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see Section 5 of
 https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical statements
@@ -67,11 +67,11 @@ for the coupled Burgers system.
 ## Source correspondence
 
 * `5_sbp_cartesian.tex`:
-  - Section 5.3 (`\label{volume_terms}`, Remark L237–239):
+  - Section 5.3 (Eq. (208), Remark 5.6 L237–239):
     `sbpCartesianVolDir`, `sbpCartesianVol`, `sbpCartesianVol_deg0_eq_zero`, `sbpCartesianSurf`,
     `sbpCartesianRHS`, `sbpCartesianRHS_deg0_eq_fvNCConvexCellRHS`.
-  - Section 5.4 (`\label{Convex_d}`,
-    Theorem L254–326, Remark L328–334):
+  - Section 5.4 (Definition 5.7 / Eq. (212),
+    Theorem 5.8 L254–326, Remark 5.9 L328–334):
     `IsMultidimNCConvexEntropyStable`, `IsMultidimNCConvexEntropyConservative`,
     `sbpCartesianVolDir_entropy_eq`, `sbpCartesianVol_entropy_eq`, `sbpCartesianEntropyFlux`,
     `sbpCartesian_entropy_stable`, `sbpCartesian_entropy_conservative`, `sbpModifiedDiff`,
@@ -83,7 +83,7 @@ for the coupled Burgers system.
 None.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2603_18978
 
@@ -107,7 +107,7 @@ variable {N Nb n m : ℕ}
 /-- Nodal boundary restriction matrix `R` selecting volume node `bndNode b` at each boundary node
 `b : Fin Nb`, so `(R *ᵥ v) b = v (bndNode b)`. Handles shared corner/edge nodes when `bndNode` is
 not injective. -/
-def nodalBoundaryMatrix (bndNode : Fin Nb → Fin N) : Matrix (Fin Nb) (Fin N) ℝ :=
+@[expose] def nodalBoundaryMatrix (bndNode : Fin Nb → Fin N) : Matrix (Fin Nb) (Fin N) ℝ :=
   Matrix.of fun b i ↦ if i = bndNode b then 1 else 0
 
 theorem nodalBoundaryMatrix_def (bndNode : Fin Nb → Fin N) :
@@ -198,7 +198,7 @@ theorem boundaryRestriction_eq_nodalBoundaryMatrix {N : ℕ} (hN : 0 < N) :
 
 /-- Coordinate-oriented left interface state at a boundary node with normal component `s`:
 `uInt` when `0 ≤ s` (outward-facing right boundary) and `uExt` when `s < 0` (left boundary). -/
-noncomputable def orientedLeft (s : ℝ) (uInt uExt : Fin n → ℝ) : Fin n → ℝ :=
+@[expose] noncomputable def orientedLeft (s : ℝ) (uInt uExt : Fin n → ℝ) : Fin n → ℝ :=
   if 0 ≤ s then uInt else uExt
 
 theorem orientedLeft_def (s : ℝ) (uInt uExt : Fin n → ℝ) :
@@ -210,7 +210,7 @@ theorem orientedLeft_apply (s : ℝ) (uInt uExt : Fin n → ℝ) :
 
 /-- Coordinate-oriented right interface state at a boundary node with normal component `s`:
 `uExt` when `0 ≤ s` (outward-facing right boundary) and `uInt` when `s < 0` (left boundary). -/
-noncomputable def orientedRight (s : ℝ) (uInt uExt : Fin n → ℝ) : Fin n → ℝ :=
+@[expose] noncomputable def orientedRight (s : ℝ) (uInt uExt : Fin n → ℝ) : Fin n → ℝ :=
   if 0 ≤ s then uExt else uInt
 
 theorem orientedRight_def (s : ℝ) (uInt uExt : Fin n → ℝ) :
@@ -234,7 +234,7 @@ theorem orientedRight_mem {Y : Set (Fin n → ℝ)} {s : ℝ} {uInt uExt : Fin n
 interior trace `uInt`, and exterior trace `uExt`:
 `s • fNum(uL, uR) + (α / 2) |s| • (HNum(uL, uR) *ᵥ ⟦g⟧_{uL, uR})
   + ((1 - α) / 2) |s| • (H(uInt) *ᵥ ⟦g⟧_{uL, uR})`. -/
-noncomputable def sbpBoundaryFluxDir (α s : ℝ)
+@[expose] noncomputable def sbpBoundaryFluxDir (α s : ℝ)
     (fNum : (Fin n → ℝ) → (Fin n → ℝ) → (Fin n → ℝ))
     (H : (Fin n → ℝ) → Matrix (Fin n) (Fin m) ℝ)
     (HNum : (Fin n → ℝ) → (Fin n → ℝ) → Matrix (Fin n) (Fin m) ℝ)
@@ -334,7 +334,7 @@ variable {d N Nb n m : ℕ}
 /-- Directional Cartesian SBP volume term in coordinate direction `j`:
 `∑ k, (2 D_{i,k}) • fVol(u_i, u_k) + α ∑ k, D_{i,k} • (HVol(u_i, u_k) *ᵥ ⟦g⟧_{u_i, u_k})
   + (1 - α) ∑ k, D_{i,k} • (H(u_i) *ᵥ ⟦g⟧_{u_i, u_k})`. -/
-def sbpCartesianVolDir (α : ℝ) (D : Matrix (Fin N) (Fin N) ℝ)
+@[expose] def sbpCartesianVolDir (α : ℝ) (D : Matrix (Fin N) (Fin N) ℝ)
     (fVol : (Fin n → ℝ) → (Fin n → ℝ) → (Fin n → ℝ))
     (H : (Fin n → ℝ) → Matrix (Fin n) (Fin m) ℝ)
     (HVol : (Fin n → ℝ) → (Fin n → ℝ) → Matrix (Fin n) (Fin m) ℝ)
@@ -376,7 +376,7 @@ theorem sbpCartesianVolDir_eq_cons_add_forms (α : ℝ) (D : Matrix (Fin N) (Fin
         α • sbpNCVolForm3 D HVol g u i + (1 - α) • sbpNCVolForm1 D H g u i := rfl
 
 /-- Total `d`-dimensional Cartesian SBP volume term summed over coordinate directions `j`. -/
-def sbpCartesianVol (α : ℝ) (D : Fin d → Matrix (Fin N) (Fin N) ℝ)
+@[expose] def sbpCartesianVol (α : ℝ) (D : Fin d → Matrix (Fin N) (Fin N) ℝ)
     (fVol : Fin d → (Fin n → ℝ) → (Fin n → ℝ) → (Fin n → ℝ))
     (H : Fin d → (Fin n → ℝ) → Matrix (Fin n) (Fin m) ℝ)
     (HVol : Fin d → (Fin n → ℝ) → (Fin n → ℝ) → Matrix (Fin n) (Fin m) ℝ)
@@ -434,7 +434,7 @@ theorem sbpCartesianVol_deg0_eq_zero (α : ℝ) {D : Fin d → Matrix (Fin 1) (F
   exact sbpCartesianVol_const_eq_zero α hD fVol H HVol g (u 0)
 
 /-- Mass-weighted Cartesian SBP surface term `M * SURF` at volume node `i`. -/
-noncomputable def sbpCartesianMassSurf (α : ℝ) (bndNode : Fin Nb → Fin N)
+@[expose] noncomputable def sbpCartesianMassSurf (α : ℝ) (bndNode : Fin Nb → Fin N)
     (bW : Fin Nb → ℝ) (nBnd : Fin d → Fin Nb → ℝ)
     (f : Fin d → (Fin n → ℝ) → (Fin n → ℝ))
     (fNum : Fin d → (Fin n → ℝ) → (Fin n → ℝ) → (Fin n → ℝ))
@@ -486,7 +486,7 @@ theorem sbpCartesianMassSurf_apply (α : ℝ) (bndNode : Fin Nb → Fin N)
             nodalBoundaryMatrix bndNode) i i • f j (u i) := rfl
 
 /-- Cartesian SBP surface term `SURF = M⁻¹ (M * SURF)` for diagonal mass weights `mW`. -/
-noncomputable def sbpCartesianSurf (α : ℝ) (mW : Fin N → ℝ) (bndNode : Fin Nb → Fin N)
+@[expose] noncomputable def sbpCartesianSurf (α : ℝ) (mW : Fin N → ℝ) (bndNode : Fin Nb → Fin N)
     (bW : Fin Nb → ℝ) (nBnd : Fin d → Fin Nb → ℝ)
     (f : Fin d → (Fin n → ℝ) → (Fin n → ℝ))
     (fNum : Fin d → (Fin n → ℝ) → (Fin n → ℝ) → (Fin n → ℝ))
@@ -520,7 +520,7 @@ theorem sbpCartesianSurf_apply (α : ℝ) (mW : Fin N → ℝ) (bndNode : Fin Nb
       (mW i)⁻¹ • sbpCartesianMassSurf α bndNode bW nBnd f fNum H HNum g u uExt i := rfl
 
 /-- Full Cartesian SBP semi-discretization right-hand side `∂_t u_i = -VOL_i - SURF_i`. -/
-noncomputable def sbpCartesianRHS (α : ℝ) (D : Fin d → Matrix (Fin N) (Fin N) ℝ)
+@[expose] noncomputable def sbpCartesianRHS (α : ℝ) (D : Fin d → Matrix (Fin N) (Fin N) ℝ)
     (mW : Fin N → ℝ) (bndNode : Fin Nb → Fin N) (bW : Fin Nb → ℝ) (nBnd : Fin d → Fin Nb → ℝ)
     (f : Fin d → (Fin n → ℝ) → (Fin n → ℝ))
     (fVol fNum : Fin d → (Fin n → ℝ) → (Fin n → ℝ) → (Fin n → ℝ))
@@ -599,7 +599,7 @@ variable {d N Nb n m : ℕ}
 
 /-- Multidimensional two-point entropy-stability condition for nonconservative systems:
 `IsNCConvexEntropyStable` holds in every direction `j : Fin d`. -/
-def IsMultidimNCConvexEntropyStable (Y : Set (Fin n → ℝ)) (α : ℝ)
+@[expose] def IsMultidimNCConvexEntropyStable (Y : Set (Fin n → ℝ)) (α : ℝ)
     (ω : (Fin n → ℝ) → (Fin n → ℝ))
     (f : Fin d → (Fin n → ℝ) → (Fin n → ℝ)) (F : Fin d → (Fin n → ℝ) → ℝ)
     (H : Fin d → (Fin n → ℝ) → Matrix (Fin n) (Fin m) ℝ)
@@ -632,7 +632,7 @@ theorem isMultidimNCConvexEntropyStable_iff (Y : Set (Fin n → ℝ)) (α : ℝ)
 
 /-- Multidimensional two-point entropy-conservation condition for nonconservative systems:
 `IsNCConvexEntropyConservative` holds in every direction `j : Fin d`. -/
-def IsMultidimNCConvexEntropyConservative (Y : Set (Fin n → ℝ)) (α : ℝ)
+@[expose] def IsMultidimNCConvexEntropyConservative (Y : Set (Fin n → ℝ)) (α : ℝ)
     (ω : (Fin n → ℝ) → (Fin n → ℝ))
     (f : Fin d → (Fin n → ℝ) → (Fin n → ℝ)) (F : Fin d → (Fin n → ℝ) → ℝ)
     (H : Fin d → (Fin n → ℝ) → Matrix (Fin n) (Fin m) ℝ)
@@ -1001,7 +1001,7 @@ theorem sbpCartesianVol_entropy_eq {p : ℕ} {Y : Set (Fin n → ℝ)} (α : ℝ
 
 /-- Total outward boundary numerical entropy flux `1ᵀ Rᵀ B F^{num}` across the boundary nodes
 of a Cartesian SBP element. -/
-noncomputable def sbpCartesianEntropyFlux (α : ℝ) (bndNode : Fin Nb → Fin N)
+@[expose] noncomputable def sbpCartesianEntropyFlux (α : ℝ) (bndNode : Fin Nb → Fin N)
     (bW : Fin Nb → ℝ) (nBnd : Fin d → Fin Nb → ℝ)
     (ω : (Fin n → ℝ) → (Fin n → ℝ))
     (f : Fin d → (Fin n → ℝ) → (Fin n → ℝ)) (F : Fin d → (Fin n → ℝ) → ℝ)
@@ -1246,7 +1246,7 @@ variable {N n m : ℕ}
 
 /-- Modified SBP derivative operator `D̃ = 2 D - M⁻¹ E` absorbing the boundary flux term
 `-M⁻¹ Rᵀ B N^j R f^j` into the volume operator. -/
-noncomputable def sbpModifiedDiff (mW : Fin N → ℝ) (D E : Matrix (Fin N) (Fin N) ℝ) :
+@[expose] noncomputable def sbpModifiedDiff (mW : Fin N → ℝ) (D E : Matrix (Fin N) (Fin N) ℝ) :
     Matrix (Fin N) (Fin N) ℝ :=
   (2 : ℝ) • D - Matrix.diagonal (fun i ↦ (mW i)⁻¹) * E
 

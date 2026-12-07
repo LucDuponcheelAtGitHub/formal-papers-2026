@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Apratim Dey, "The Phase Transition in
-   Online PCA Depends on $n/d\log(d)$, not $n/d$", arXiv:2607.23914 (v1),
+   Online PCA Depends on $n/d\log(d)$, not $n/d$", arXiv:2607.23914 (v2),
    https://arxiv.org/abs/2607.23914. Original paper copyright (c) 2026 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -28,7 +28,7 @@ import Mathlib.Probability.Independence.CharacteristicFunction
 Deterministic scaling asymptotics, Lyapunov central limit theorem for the simplified martingale
 sum, and independent-sum Gaussian convergence for the leading terms of
 `lemma:exact_behavior_rho_subcritical` in Apratim Dey, *The Phase Transition in Online PCA Depends
-on $n/d\log(d)$, not $n/d$* (`arXiv:2607.23914v1`).
+on $n/d\log(d)$, not $n/d$* (`arXiv:2607.23914v2`).
 
 ## Main declarations
 

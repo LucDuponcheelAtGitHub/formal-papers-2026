@@ -1,7 +1,7 @@
 module
 /- Source paper attribution (adapted work):
    Adapted from: O. O. Pokutnyi, R. R. Salimov, M. V. Stefanchuk,
-   "Extremal problem of area approximation", arXiv:2607.24828 (v1),
+   "Extremal problem of area approximation", arXiv:2607.24828 (v2),
    https://arxiv.org/abs/2607.24828. Copyright (c) 2026 the authors, licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/,
    https://creativecommons.org/licenses/by/4.0/legalcode), provided without
@@ -18,7 +18,7 @@ import Mathlib.MeasureTheory.Integral.IntervalIntegral.FundThmCalculus
 # Power Function Approximation: Area Formula and Critical Point System
 
 This module formalizes Section 3 (*"The case $x^m$"*) of O. O. Pokutnyi, R. R. Salimov, and
-M. V. Stefanchuk, *"Extremal problem of area approximation"* (`arXiv:2607.24828v1`), analyzing
+M. V. Stefanchuk, *"Extremal problem of area approximation"* (`arXiv:2607.24828v2`), analyzing
 the planar area enclosed between a power function $f(x) = x^m$ on $[a, b] \subseteq [0, \infty)$
 and an inscribed polygonal interpolant with $n$ interior nodes:
 
@@ -59,15 +59,15 @@ and an inscribed polygonal interpolant with $n$ interior nodes:
 
 ## Source correspondence
 
-- **Lemma 3.1 (`\label{lemma6}`, `arxivPSS.tex:398–404`)** of `arXiv:2607.24828v1`:
+- **Lemma 3.1 (`\label{lemma6}`, `arxivPSS.tex:398–404`)** of `arXiv:2607.24828v2`:
   `PiecewiseLinear.secantLine_pow`.
-- **Lemma 3.2 (`\label{lemma7}`, `arxivPSS.tex:418–429`)** of `arXiv:2607.24828v1`:
+- **Lemma 3.2 (`\label{lemma7}`, `arxivPSS.tex:418–429`)** of `arXiv:2607.24828v2`:
   `PiecewiseLinear.secantArea_pow`, `PiecewiseLinear.secantArea_pow_zero_left`,
   `PiecewiseLinear.secantArea_pow_piecewise`, and `PiecewiseLinear.secantArea_pow_pos`.
-- **Lemma 3.3 (`\label{lemma8}`, `arxivPSS.tex:472–495`)** of `arXiv:2607.24828v1`:
+- **Lemma 3.3 (`\label{lemma8}`, `arxivPSS.tex:472–495`)** of `arXiv:2607.24828v2`:
   `PiecewiseLinear.powerAreaSum`, `PiecewiseLinear.polygonalArea_pow`, and
   `PiecewiseLinear.interiorPolygonalArea_pow`.
-- **Theorem 3.1 (`\label{theorem2}`, `arxivPSS.tex:534–546`)** of `arXiv:2607.24828v1`:
+- **Theorem 3.1 (`\label{theorem2}`, `arxivPSS.tex:534–546`)** of `arXiv:2607.24828v2`:
   `PiecewiseLinear.partialDeriv_powerAreaSum`,
   `PiecewiseLinear.partialDeriv_interiorPolygonalArea_pow`,
   `PiecewiseLinear.gradient_interiorPolygonalArea_pow_eq_zero_iff`, and

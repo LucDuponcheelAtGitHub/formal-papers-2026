@@ -26,7 +26,7 @@ import Mathlib.Tactic.Ring
 Standard $\mathbb{Q}$-derivations $\frac{d}{dX}$ on `RatFunc ℚ`, $\frac{\partial}{\partial v_0}$
 on `PowerSeries (RatFunc ℚ)`, Euler operator $\theta_t = t \frac{\partial}{\partial t}$,
 evaluation ring homomorphism `evalAt`, and polynomial-coefficient series `semiAPolySeries` and
-`semiGPolySeries` supporting the Section 5 semi-Baxter recurrence in `arXiv:2608.24476v1`.
+`semiGPolySeries` supporting the Section 5 semi-Baxter recurrence in `arXiv:2608.24476v2`.
 
 ## Main declarations
 

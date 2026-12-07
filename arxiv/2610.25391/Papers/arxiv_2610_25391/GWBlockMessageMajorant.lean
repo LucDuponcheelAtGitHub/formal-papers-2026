@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Zhidan Li, Kuan Yang, "Rapid Mixing for
    Sampling Colorings of Random Graphs up to Tree Uniqueness Threshold", arXiv:2610.25391,
-   https://arxiv.org/abs/2610.25391v1. Original paper copyright (c) 2026 the author(s), licensed
+   https://arxiv.org/abs/2610.25391v2. Original paper copyright (c) 2026 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
    statements and proofs translated and formalized in Lean 4; no endorsement by the original
@@ -26,7 +26,7 @@ import TauCeti.Probability.Independence.InfinitePi
 Formalizes the residual series operators (`resTerm1`, `resTermGen`), $2 \times 2$ matrix norm
 estimates (`blockBoundMatrix_entries_le`), non-negative majorant recursion (`uvSeq`,
 `uvSeq_props`), and the coefficient-wise majorant bound (`lintegral_psExpE_cut_le_majorant`) for
-`arXiv:2610.25391v1`.
+`arXiv:2610.25391v2`.
 
 All declarations reside in `namespace Papers.arxiv_2610_25391`.
 
@@ -39,7 +39,7 @@ All declarations reside in `namespace Papers.arxiv_2610_25391`.
 
 ## Source correspondence
 
-`appendix/Poisson-estimation.tex` (`arXiv:2610.25391v1`, lines
+`appendix/Poisson-estimation.tex` (`arXiv:2610.25391v2`, lines
 426–676).
 
 ## Formalization Notes

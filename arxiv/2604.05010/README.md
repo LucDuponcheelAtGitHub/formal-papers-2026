@@ -1,10 +1,12 @@
 # Formalization of *"The aspect ratio of the Twin Dragon is $1/\varphi$"* (`arXiv:2604.05010`)
 
+> This formalization is of v5 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 This directory contains a Lean 4 formalization of the preprint *"The aspect ratio of the Twin Dragon is $1/\varphi$"* by Dmitry Mekhontsev (`arXiv:2604.05010`), proved under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`).
 
 ## Formalization Notes
 
-**Source**: Dmitry Mekhontsev, *"The aspect ratio of the Twin Dragon is $1/\varphi$"*, `arXiv:2604.05010` (`twin-dragon-aspect-ratio.tex`, lines 1–1208).
+**Source**: Dmitry Mekhontsev, *"The aspect ratio of the Twin Dragon is $1/\varphi$"*, `arXiv:2604.05010v5` (`twin-dragon-aspect-ratio.tex`, lines 1–1208).
 
 All main theorems and calculations of `arXiv:2604.05010` hold as proved in the paper. During formalization, four minor boundary-case and sign/symmetry statement discrepancies were identified in Sections 3 and 4; each is documented below using the exact compiled environment numbers of `twin-dragon-aspect-ratio.tex` (where `theorem`, `corollary`, `proposition`, `lemma`, `example`, and `remark` share the `[theorem]` counter at lines 9–16) together with a compiling Lean counterexample on the paper's canonical carriers and the corresponding sharp characterization.
 

@@ -1,20 +1,22 @@
 # Tail Representations for Absolute, Signed-Power, Inverse, and Logarithmic Moments
 
-Lean 4 formalization of `arXiv:2606.14019v1` under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`), with zero `sorry`s and zero external megatheorems.
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
+Lean 4 formalization of `arXiv:2606.14019v2` under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`), with zero `sorry`s and zero external megatheorems.
 
 ## Source & Attribution
 
 - **Title**: *Tail representations for absolute, signed-power, inverse, and logarithmic moments*
 - **Author(s)**: Roberto Vila, Eduardo Nakano, Cecilia Castro
 - **Copyright**: Copyright © 2026 Roberto Vila, Eduardo Nakano, Cecilia Castro (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2606.14019 (`arXiv:2606.14019v1`); arXiv stat.ME (2026)
+- **Source**: https://arxiv.org/abs/2606.14019 (`arXiv:2606.14019v2`); arXiv stat.ME (2026)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` is an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
 
 ## Scope & Canonical Carriers
 
-All definitions, propositions, theorems, corollaries, remarks, analytical examples, Figure 1, and Table 2 of `arXiv:2606.14019v1` are formalized inside `namespace Papers.arxiv_2606_14019` on canonical `Mathlib`, `TauCeti`, and `PaperLib` carriers (for Table 1 in Example 3.6, the exact one-sided tail-sum formulas, rate-swap symmetry, difference identity, and means for $(\lambda_1, \lambda_2) = (3, 3)$ and $(1, 2)$ are proved, while the six-decimal rounded floating-point entries `0.956127`, `0.267591`, and `1.267591` are illustrative numerical evaluations):
+All definitions, propositions, theorems, corollaries, remarks, analytical examples, Figure 1, and Table 2 of `arXiv:2606.14019v2` are formalized inside `namespace Papers.arxiv_2606_14019` on canonical `Mathlib`, `TauCeti`, and `PaperLib` carriers (for Table 1 in Example 3.6, the exact one-sided tail-sum formulas, rate-swap symmetry, difference identity, and means for $(\lambda_1, \lambda_2) = (3, 3)$ and $(1, 2)$ are proved, while the six-decimal rounded floating-point entries `0.956127`, `0.267591`, and `1.267591` are illustrative numerical evaluations):
 
 - **Positive and negative parts, cumulative distribution functions, and left limits**: `PosPart.posPart` (`x⁺`) and `NegPart.negPart` (`x⁻`) (`Mathlib.Algebra.Order.Group.PosPart`), `ProbabilityTheory.cdf` (`Mathlib.Probability.CDF`), and `Function.leftLim` (`TauCeti.Probability.Cdf`).
 - **Probability laws**: `TauCeti.Probability.uniformMeasure`, `TauCeti.Probability.zipfMeasure`, `TauCeti.Probability.skellamMeasure`, `ProbabilityTheory.poissonMeasure`, `ProbabilityTheory.betaMeasure`, and `ProbabilityTheory.gammaMeasure`.

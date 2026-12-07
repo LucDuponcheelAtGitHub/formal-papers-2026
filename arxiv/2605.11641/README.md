@@ -1,5 +1,7 @@
 # The Newton's problem assuming non-constant density of the fluid
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of Rafael López, *"The Newton's problem assuming non-constant density of the fluid"* (`arXiv:2605.11641v1`, submitted 2026-05-12), covering the compiled TeX manuscript `newton-variant-revised-for-arxiv.tex` (lines 1–305 up to `\end{document}`) and Figure 1 (`fig11.pdf` and `fig12.pdf`).
 
 ## Source & Attribution

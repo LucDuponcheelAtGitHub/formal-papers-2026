@@ -1,4 +1,6 @@
-# Finite Inverse Nodal Problems for Singular Weighted Sturm--Liouville Equations (`arXiv:2609.16481v1`)
+# Finite Inverse Nodal Problems for Singular Weighted Sturm--Liouville Equations (`arXiv:2609.16481v2`)
+
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
 
 Lean 4 (`v4.36.0`, `module` system) formalization of Zhibo Cheng, Yuchao He, Sunan Wang, and Yonghui Xia, *Finite inverse nodal problems for singular weighted Sturm--Liouville equations: variational selection and spectral matching*, verified under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`) strictly inside `namespace Papers.arxiv_2609_16481`.
 
@@ -7,7 +9,7 @@ Lean 4 (`v4.36.0`, `module` system) formalization of Zhibo Cheng, Yuchao He, Sun
 - **Title**: *Finite inverse nodal problems for singular weighted Sturm--Liouville equations: variational selection and spectral matching*
 - **Author(s)**: Zhibo Cheng, Yuchao He, Sunan Wang, Yonghui Xia
 - **Copyright**: Copyright © 2026 Zhibo Cheng, Yuchao He, Sunan Wang, Yonghui Xia (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2609.16481 (`arXiv:2609.16481v1`); arXiv math.AP (2026)
+- **Source**: https://arxiv.org/abs/2609.16481 (`arXiv:2609.16481v2`); arXiv math.AP (2026)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` are an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
@@ -17,7 +19,7 @@ Lean 4 (`v4.36.0`, `module` system) formalization of Zhibo Cheng, Yuchao He, Sun
 - **Axiom profile**: Every theorem and lemma is proved under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`) with zero `sorry`s and zero external axioms.
 - **Canonical mathematical carriers**: Built directly on Mathlib's `Lp` spaces and Fréchet/manifold calculus (`ContDiff`, `IsManifold`, `Manifold.IsSmoothEmbedding`), TauCeti's Sobolev spaces (`W1p`, `W1p0`, `HasWeakLineDerivOn`), Rellich–Kondrachov compactness, weak sequential compactness, Lax–Milgram, compact resolvent, Fredholm alternative, and implicit function theorem, together with PaperLib's `CompactCoercive`, `Sturm`, `Caratheodory`, and `DirectMethod`.
 - **Hilbert-regime $C^2$ assumption (Assumption 6.5)**: Both the conditional theorems taking `BenchmarkC2Hypothesis` explicitly (`thm_near_global_unique`, `thm_near_matching_unique`) and the unconditional Hilbert-regime results proving $C^2$ nodal regularity directly on $L^2_w(0, R)$ for $p = 2$, $n \in \{2, 3\}$ (`contDiffAt_two_nodalRadius_two_L2`, `benchmarkC2Hypothesis_holds`, `thm_near_global_unique_unconditional`, `thm_near_matching_unique_unconditional`, as well as `prop_C2_sufficient` on $L^\infty$) are formalized under standard Lean axioms.
-- **Compiled source coverage**: Matches the compiled body of `radial_inverse_nodal260916.tex` (`arXiv:2609.16481v1`, Sections 1–7), covering all 35 theorem-like statements faithfully under standard Lean axioms.
+- **Compiled source coverage**: Matches the compiled body of `radial_inverse_nodal260916.tex` (`arXiv:2609.16481v2`, Sections 1–7), covering all 35 theorem-like statements faithfully under standard Lean axioms.
 
 ## Section-to-Module Map
 

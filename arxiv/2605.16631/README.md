@@ -1,5 +1,7 @@
 # Static Output Feedback Stabilization of Linear Systems with Multiple Delays
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 - **Authors**: Danilo Braghini, Eduardo S. Tognetti, Matthew M. Peet
 - **Paper**: *Static Output Feedback Stabilization of Linear Systems with Multiple Delays*, `arXiv:2605.16631v1`, DOI `10.1109/CDC57313.2025.11312976`
 - **Lean Namespace**: `Papers.arxiv_2605_16631`

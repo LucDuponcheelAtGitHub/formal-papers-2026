@@ -1,5 +1,7 @@
 # A One-Sided McDiarmid-Type Inequality for Heavy Tails via Reverse KL Tensorization (`arXiv:2610.21103`)
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of `arXiv:2610.21103v1` by Haruka Eshima, Amedeo Roberto Esposito, and Andrea Paudice.
 
 ## Formalization Notes

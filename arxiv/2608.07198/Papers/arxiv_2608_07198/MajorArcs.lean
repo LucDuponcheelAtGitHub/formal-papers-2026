@@ -11,29 +11,29 @@ module
 -/
 
 public import Papers.arxiv_2608_07198.AnalyticKernelTools
-public import Papers.arxiv_2608_07198.ArithAppTools
-public import Papers.arxiv_2608_07198.MajorArcBetaZero
 public import Papers.arxiv_2608_07198.SelbergDelangeInput
-public import Papers.arxiv_2608_07198.SiegelWalfiszTwist
 
 import Mathlib.Analysis.SpecialFunctions.Pow.Deriv
 import Mathlib.MeasureTheory.Integral.IntervalIntegral.IntegrationByParts
 import Mathlib.NumberTheory.AbelSummation
+import Papers.arxiv_2608_07198.ArithAppTools
+import Papers.arxiv_2608_07198.MajorArcBetaZero
+import Papers.arxiv_2608_07198.SiegelWalfiszTwist
 
 /-!
 # Major-Arc Asymptotic Expansion
 
-Formalizes Theorem  of Nicolas
-Robles, "Heath-Brown identities for fractional powers of $\zeta$" (`arXiv:2608.07198`), building
-on the $\beta = 0$ expansion `prop_beta0_asymptotic` in `MajorArcBetaZero.lean` and the
-coefficients `majorArcTheta`, `majorArcCoeff` in `SelbergDelangeInput.lean`.
+Formalizes Theorem 1.5 (`thm:major`) of Nicolas Robles, "Heath-Brown identities for fractional
+powers of $\zeta$" (`arXiv:2608.07198`), building on the $\beta = 0$ expansion
+`prop_beta0_asymptotic` in `MajorArcBetaZero.lean` and the coefficients `majorArcTheta`,
+`majorArcCoeff` in `SelbergDelangeInput.lean`.
 
 ## Main declarations
 
 - `thm_major_strong`: The sharp major-arc expansion with error term
   $O_{z, B, J}(x (\log x)^{z - 1 - J + B})$ proved at the end of Section 5.3.
-- `thm_major`: Theorem  with error term
-  $O_{z, B, J}(x (\log x)^{-(J + 1 - z - 2B)})$ matching .
+- `thm_major`: Theorem 1.5 (`thm:major`) with error term
+  $O_{z, B, J}(x (\log x)^{-(J + 1 - z - 2B)})$ matching Eq. (1.13) (`eq:major`).
 -/
 
 public section

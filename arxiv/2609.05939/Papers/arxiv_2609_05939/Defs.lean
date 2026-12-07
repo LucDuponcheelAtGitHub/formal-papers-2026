@@ -49,19 +49,19 @@ hyperbolic approximation of fourth-order PDEs"* (`arXiv:2609.05939`).
 ## Source correspondence
 
 * `main.tex` (`arXiv:2609.05939`):
-  * `\label{assumption.A}`: `AssumptionA`
-  * `\label{convex-energy}`: `continuousEnergy`
-  * `\label{eq:semi-imp}` (`\label{eq:h_updt_star}`–`\label{eq:p_updt_star}`): `PredictorStep`
-  * `\label{eq:expl}` (`\label{eq:h_updt}`–`\label{eq:p_updt}`): `CorrectorStep`
-  * `\label{def:well-prepared_init}`:
+  * Assumption 1 (`main.tex:584-591`): `AssumptionA`
+  * Eq. (1.6) (`main.tex:563-565`): `continuousEnergy`
+  * Eq. (3.1a)–(3.1e) (`main.tex:778-806`): `PredictorStep`
+  * Eq. (3.2a)–(3.2e) (`main.tex:812-821`): `CorrectorStep`
+  * Definition 3.1 (`main.tex:829-847`):
     `WellPreparedDiscreteFamily`, `WellPreparedFamily`
-  * `\label{eq:eng_id}`: `localEnergy`, `discreteEnergy`
-  * `\label{eq:cfl_stability}`: `CflCondition`
+  * Eq. (3.21) (`main.tex:1044-1049`): `localEnergy`, `discreteEnergy`
+  * Eq. (3.22) (`main.tex:1056-1067`): `CflCondition`
 
 ## Formalization Notes
 
 None in definitions; see `README.md#formalization-notes` for discrepancies in
-Theorem `\label{thm:eng-stable}` (`RepairedCflCondition`) and Lemma `\label{lemma: positivity}`.
+Theorem 3.4 (`RepairedCflCondition`) and Lemma 3.6.
 -/
 
 public section
@@ -291,19 +291,19 @@ lemma canonical_r3 {d N : ℕ} {G : PeriodicDiffGrid d N} {gamma dt eps : ℝ} (
 
 end SchemeParams
 
-/-- Implicit predictor stage (`\label{eq:semi-imp}`, L778–806) mapping `Un` to `Ustar`. -/
+/-- Implicit predictor stage (Eq. (3.1), `main.tex` L778–806) mapping `Un` to `Ustar`. -/
 structure PredictorStep {d N : ℕ} (P : ModelParams) (S : SchemeParams d N)
     (Un Ustar : GridState d N) : Prop where
   /-- Capillarity consistency $\gamma_{\mathrm{scheme}} = \gamma_{\mathrm{model}}$. -/
   gamma_eq : S.gamma = P.gamma
-  /-- `\label{eq:h_updt_star}`: `(u^* - u^n) / Δt = 0`. -/
+  /-- Eq. (3.1a): `(u^* - u^n) / Δt = 0`. -/
   h_eq : ∀ j : Fin d → ZMod N, (Ustar.u j - Un.u j) / S.dt = 0
-  /-- `\label{eq:psi_updt_star}`:
+  /-- Eq. (3.1b):
   `(ψ^* - ψ^n) / Δt = -(1/ε) (w^* + (1 - ε) ∇_h^- · q^*)`. -/
   ψ_eq : ∀ j : Fin d → ZMod N,
     (Ustar.ψ j - Un.ψ j) / S.dt =
       -(1 / S.eps) * (Ustar.w j + (1 - S.eps) * divBwd S.dx Ustar.q j)
-  /-- `\label{eq:q_updt_star}`:
+  /-- Eq. (3.1c):
   `(q^* - q^n) / Δt = -(1/ε) (q^*/M(u^n) + (1 - ε) ∇_h^+(Π(u^*) + ψ^*) - r Δ_h q^*)`. -/
   q_eq : ∀ j : Fin d → ZMod N,
     (1 / S.dt) • (Ustar.q j - Un.q j) =
@@ -311,14 +311,14 @@ structure PredictorStep {d N : ℕ} (P : ModelParams) (S : SchemeParams d N)
         ((1 / P.M (Un.u j)) • Ustar.q j +
           (1 - S.eps) • gradFwd S.dx (fun k ↦ P.pressure (Ustar.u k) + Ustar.ψ k) j -
           S.r • vecLaplacian S.dx Ustar.q j)
-  /-- `\label{eq:w_updt_star}`:
+  /-- Eq. (3.1d):
   `(w^* - w^n) / Δt = (1/ε) (ψ^* + γ (1 - ε) ∇_h^- · p^* + s Δ_h w^*)`. -/
   w_eq : ∀ j : Fin d → ZMod N,
     (Ustar.w j - Un.w j) / S.dt =
       (1 / S.eps) *
         (Ustar.ψ j + S.gamma * (1 - S.eps) * divBwd S.dx Ustar.p j +
           S.s * laplacian S.dx Ustar.w j)
-  /-- `\label{eq:p_updt_star}`: `(p^* - p^n) / Δt = 0`. -/
+  /-- Eq. (3.1e): `(p^* - p^n) / Δt = 0`. -/
   p_eq : ∀ j : Fin d → ZMod N, (1 / S.dt) • (Ustar.p j - Un.p j) = 0
 
 lemma PredictorStep.u_eq {d N : ℕ} {P : ModelParams} {S : SchemeParams d N}
@@ -338,27 +338,27 @@ lemma PredictorStep.p_eq_vec {d N : ℕ} {P : ModelParams} {S : SchemeParams d N
   · exact absurd hdt (one_div_ne_zero S.dt_pos.ne')
   · exact sub_eq_zero.mp hsub
 
-/-- Explicit corrector stage (`\label{eq:expl}`, L812–821) mapping `Ustar` to `Unext`. -/
+/-- Explicit corrector stage (Eq. (3.2), `main.tex` L812–821) mapping `Ustar` to `Unext`. -/
 structure CorrectorStep {d N : ℕ} (P : ModelParams) (S : SchemeParams d N)
     (Ustar Unext : GridState d N) : Prop where
   /-- Capillarity consistency $\gamma_{\mathrm{scheme}} = \gamma_{\mathrm{model}}$. -/
   gamma_eq : S.gamma = P.gamma
-  /-- `\label{eq:h_updt}`: `(u^{n+1} - u^*) / Δt + ∇_h^- · q^* = r1 Δ_h Π(u^*)`. -/
+  /-- Eq. (3.2a): `(u^{n+1} - u^*) / Δt + ∇_h^- · q^* = r1 Δ_h Π(u^*)`. -/
   h_eq : ∀ j : Fin d → ZMod N,
     (Unext.u j - Ustar.u j) / S.dt + divBwd S.dx Ustar.q j =
       S.r1 * laplacian S.dx (fun k ↦ P.pressure (Ustar.u k)) j
-  /-- `\label{eq:psi_updt}`: `(ψ^{n+1} - ψ^*) / Δt + ∇_h^- · q^* = r2 Δ_h ψ^*`. -/
+  /-- Eq. (3.2b): `(ψ^{n+1} - ψ^*) / Δt + ∇_h^- · q^* = r2 Δ_h ψ^*`. -/
   ψ_eq : ∀ j : Fin d → ZMod N,
     (Unext.ψ j - Ustar.ψ j) / S.dt + divBwd S.dx Ustar.q j =
       S.r2 * laplacian S.dx Ustar.ψ j
-  /-- `\label{eq:q_updt}`: `(q^{n+1} - q^*) / Δt + ∇_h^+ (Π(u^*) + ψ^*) = 0`. -/
+  /-- Eq. (3.2c): `(q^{n+1} - q^*) / Δt + ∇_h^+ (Π(u^*) + ψ^*) = 0`. -/
   q_eq : ∀ j : Fin d → ZMod N,
     (1 / S.dt) • (Unext.q j - Ustar.q j) +
       gradFwd S.dx (fun k ↦ P.pressure (Ustar.u k) + Ustar.ψ k) j = 0
-  /-- `\label{eq:w_updt}`: `(w^{n+1} - w^*) / Δt - γ ∇_h^- · p^* = 0`. -/
+  /-- Eq. (3.2d): `(w^{n+1} - w^*) / Δt - γ ∇_h^- · p^* = 0`. -/
   w_eq : ∀ j : Fin d → ZMod N,
     (Unext.w j - Ustar.w j) / S.dt - S.gamma * divBwd S.dx Ustar.p j = 0
-  /-- `\label{eq:p_updt}`: `(p^{n+1} - p^*) / Δt - ∇_h^+ w^* = r3 Δ_h p^*`. -/
+  /-- Eq. (3.2e): `(p^{n+1} - p^*) / Δt - ∇_h^+ w^* = r3 Δ_h p^*`. -/
   p_eq : ∀ j : Fin d → ZMod N,
     (1 / S.dt) • (Unext.p j - Ustar.p j) - gradFwd S.dx Ustar.w j =
       S.r3 • vecLaplacian S.dx Ustar.p j
@@ -423,9 +423,9 @@ lemma correctorStep_unique {d N : ℕ} {P : ModelParams} {S : SchemeParams d N}
 /-- Full one-step IMEX update from `Un` to `Unext` with intermediate state `Ustar`. -/
 structure ImexStep {d N : ℕ} (P : ModelParams) (S : SchemeParams d N)
     (Un Ustar Unext : GridState d N) : Prop where
-  /-- Implicit predictor equation `\label{eq:semi-imp}`. -/
+  /-- Implicit predictor equation (Eq. (3.1)). -/
   predictor : PredictorStep P S Un Ustar
-  /-- Explicit corrector equation `\label{eq:expl}`. -/
+  /-- Explicit corrector equation (Eq. (3.2)). -/
   corrector : CorrectorStep P S Ustar Unext
 
 lemma ImexStep.gamma_eq {d N : ℕ} {P : ModelParams} {S : SchemeParams d N}
@@ -466,7 +466,7 @@ lemma discreteEnergy_def {d N : ℕ} (P : ModelParams) (S : SchemeParams d N)
       let _ := S.neZeroN
       S.dx ^ d * ∑ j : Fin d → ZMod N, localEnergy P S U j := rfl
 
-/-- Stated CFL stability condition (`\label{eq:cfl_stability}`, `main.tex` L1057–1067) with
+/-- Stated CFL stability condition (Eq. (3.22), `main.tex` L1057–1067) with
 parameter `0 < θ < 1` and intermediate states `uMid j ∈ Set.uIcc (Un.u j) (Unext.u j)`. -/
 structure CflCondition {d N : ℕ} (P : ModelParams) (S : SchemeParams d N)
     (Un Unext : GridState d N) (theta : ℝ) (uMid : (Fin d → ZMod N) → ℝ) : Prop where
@@ -523,7 +523,7 @@ structure RepairedCflCondition {d N : ℕ} (P : ModelParams) (S : SchemeParams d
 
 /-! ### 4. Well-Prepared Initial Data -/
 
-/-- Discrete well-prepared family (`\label{def:well-prepared_init}`, L829–847) indexed by
+/-- Discrete well-prepared family (Definition 3.1, `main.tex` L829–847) indexed by
 `eps ∈ (0, eps0]` on a fixed grid `G : PeriodicDiffGrid d N`: relaxation residuals are
 $\mathcal{O}(\epsilon)$ and total discrete energy is uniformly bounded by `C`. -/
 structure WellPreparedDiscreteFamily {d N : ℕ} (P : ModelParams) (G : PeriodicDiffGrid d N)

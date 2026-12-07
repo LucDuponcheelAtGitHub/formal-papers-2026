@@ -22,7 +22,7 @@ import Mathlib.Topology.Instances.Matrix
 # Markov Conditional Expectations and Weighted Geometric Poisson MSE Bounds
 
 This module formalizes the Markovian martingale-difference identities and the weighted geometric
-Poisson-equation noise bounds (Lemma 2) from Appendix D of Djamel
+Poisson-equation noise bounds (Lemma 2) from Appendix E of Djamel
 Rassem Lamouri, Dorian Baudry, and Nicolas Gast, *"The Bias of Nonlinear Two-Time-scale Stochastic
 Approximation under Constant Step-Sizes"* (`arXiv:2609.20409v1`):
 
@@ -41,9 +41,9 @@ Approximation under Constant Step-Sizes"* (`arXiv:2609.20409v1`):
 
 ## Source correspondence
 
-- Appendix D, Lemma 2 (`\label{lemma : poisson mse}`, Equations `\eqref{eq: poisson fast 1}`--
-  `\eqref{eq: poisson fast 4}`): `poisson_mds_vec_integral_zero`,
-  `poisson_mds_inner_integral_zero`, `lemma_poisson_mse_fast`, `lemma_poisson_mse_slow`.
+- Appendix E, Lemma 2 (`Sections/Appendix_Sections/lemmas.tex:41, 74-78`):
+  `poisson_mds_vec_integral_zero`, `poisson_mds_inner_integral_zero`,
+  `lemma_poisson_mse_fast`, `lemma_poisson_mse_slow`.
 -/
 
 public section

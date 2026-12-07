@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Konrad Kułakowski, Kamil Pustelnik, Jacek
    Szybowski, "Geometric mean-based pairwise comparison method with the reference values --
-   statistical approach", arXiv:2607.10038 (v1), https://arxiv.org/abs/2607.10038v1. Original
+   statistical approach", arXiv:2607.10038 (v3), https://arxiv.org/abs/2607.10038v3. Original
    paper copyright (c) 2026 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -20,7 +20,7 @@ import Mathlib.Data.Fin.Tuple.Sort
 # Quality Indicators and Tie Clustering for Geometric HRE
 
 Formalizes Section 5 (`sec:Quality-of-the`) of Kułakowski, Pustelnik, and Szybowski
-(`arXiv:2607.10038v1`): the pairwise order probability matrix $\mathcal{P}$, ordered
+(`arXiv:2607.10038v3`): the pairwise order probability matrix $\mathcal{P}$, ordered
 pair-selection sets $\mathrm{PSP}_G(C)$, the quality indicators $\mathrm{lcPOI}$ (least certain
 pairwise order index) and $\mathrm{alPOI}$ (average likelihood pairwise order index) across
 non-reference ($I_U \times I_U$), mixed ($I_U \times I_K \cup I_K \times I_U$), and active

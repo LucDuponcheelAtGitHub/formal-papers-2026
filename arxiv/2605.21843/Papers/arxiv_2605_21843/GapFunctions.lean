@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Debojjal Bagchi, Stephen D. Boyles,
    "Spectral analysis of the logit mapping and implications for stochastic user equilibrium
-   algorithms", arXiv:2605.21843 (v1), https://arxiv.org/abs/2605.21843v1. Original paper
+   algorithms", arXiv:2605.21843 (v2), https://arxiv.org/abs/2605.21843v2. Original paper
    copyright (c) 2026 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -21,7 +21,7 @@ import Mathlib.MeasureTheory.Integral.IntervalIntegral.FundThmCalculus
 # Gap Functions and Boundary Behavior for Logit SUE
 
 Formalizes the fixed-point residual gap (`residualGap`), average excess cost (`aecGap`), and
-relative gap (`rgap`) metrics discussed in Section 5 of Bagchi and Boyles (`arXiv:2605.21843v1`),
+relative gap (`rgap`) metrics discussed in Section 5 of Bagchi and Boyles (`arXiv:2605.21843v2`),
 proving global `MSA-ACS` convergence under `residualGap`, positive-flow continuity and finite-reset
 convergence under `aecGap`, a concrete `Fin 2` zero-flow boundary divergence counterexample for
 `aecGap`, and a concrete `Fin 2` positive-flow discontinuity witness for `rgap` under standard
@@ -46,7 +46,7 @@ Lean axioms.
 
 ## Source correspondence
 
-- `assignment_paper.tex` (`arXiv:2605.21843v1`):
+- `assignment_paper.tex` (`arXiv:2605.21843v2`):
   - `\label{sec:bound}`, `\eqref{eq:rgaap}` (lines 555–564): `residualGap`,
     `acs_global_convergence_residualGap`, `fiskPartialDeriv`, `aecGap`,
     `aecGap_eq_zero_iff_of_mem_posFeasibleSet`, `continuousOn_aecGap_posFeasibleSet`,

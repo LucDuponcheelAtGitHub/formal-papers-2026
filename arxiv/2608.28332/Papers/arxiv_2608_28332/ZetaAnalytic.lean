@@ -1,7 +1,7 @@
 module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Yotam Svoray, "The Algebraicity Problem for
-   Hard-Core Entropy Constants on the Discrete Hypertori", arXiv:2608.28332v6,
+   Hard-Core Entropy Constants on the Discrete Hypertori", arXiv:2608.28332v2,
    https://arxiv.org/abs/2608.28332. Original paper copyright (c) 2026 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -22,7 +22,7 @@ import TauCeti.RingTheory.PowerSeries.Substitution
 Formalizes the general `G_k`-set and `ℤ^d`-subshift Dold congruences (`\label{rem:gener_action}`),
 the zero Archimedean radius of convergence and irrationality of `ζ_d(X)` for `d ≥ 2`
 (`\label{thm:zeta}`), and the `d = 1` closed-form identity `ζ_1(X) = exp(X) / (1 - X - X^2)` with
-strictly positive Archimedean radius (Remark 3.16, `arXiv:2608.28332v6`), verified under standard
+strictly positive Archimedean radius (Remark 3.16, `arXiv:2608.28332v2`), verified under standard
 Lean axioms.
 
 ## Main declarations

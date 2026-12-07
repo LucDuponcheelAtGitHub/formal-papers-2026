@@ -26,11 +26,12 @@ Formalization of Section 5 of `arXiv:2608.13105v1` (`Tomography.tex`) for a unif
 $\mathbf{F}(\mathbf{x}) = \mathbf{g}$ on $\mathbb{R}^2$.
 
 ## Source correspondence
-- `\label{subsec:constfgeom}`: linear potential $U(\mathbf{x}) = -\mathbf{g}\cdot\mathbf{x}$,
-  trajectory, quartic for $T^2$, discriminant factorization (`constForce_discriminant_factor`),
-  exact $T$ and $\mathbf{J}_v(L)$, limit $\mathbf{J}_\infty(L)$.
-- `\label{subsec:constfRadon}`: $v^{-2}$ expansion, $\mathbf{Q}$ and $\mathbf{P}$, discriminant
-  positivity, and unit-disk critical velocity.
+- Section 5.1 (`Tomography.tex:841–878`): linear potential
+  $U(\mathbf{x}) = -\mathbf{g}\cdot\mathbf{x}$, trajectory, quartic for $T^2$, discriminant
+  factorization (`constForce_discriminant_factor`), exact $T$ and $\mathbf{J}_v(L)$, limit
+  $\mathbf{J}_\infty(L)$.
+- Section 5.2 (`Tomography.tex:879–899`): $v^{-2}$ expansion, $\mathbf{Q}$ and $\mathbf{P}$,
+  discriminant positivity, and unit-disk critical velocity.
 
 ## Formalization Notes
 1. Eq. (5.8) prints prefactor $\sqrt{2} v^2 / g$ with an extra factor $v / g$

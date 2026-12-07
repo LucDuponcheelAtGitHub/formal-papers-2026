@@ -26,7 +26,7 @@ import TauCeti.Geometry.Manifold.VectorBundle.CovariantDerivative.Curvature.Vect
 # Sectional-Curvature Reduction and Concrete Euclidean PDE Witnesses
 
 Sectional-curvature-to-comparison reduction and concrete non-constant Euclidean graph solutions
-for `arXiv:2610.24745v1` (*Interior gradient estimates for mean curvature equations on Riemannian
+for `arXiv:2610.24745v2` (*Interior gradient estimates for mean curvature equations on Riemannian
 manifolds*, by Weiyang Li and Fanheng Xu), formalized under standard Lean axioms.
 
 ## Main declarations

@@ -1,5 +1,7 @@
 # Revisiting the Constant-Rank Constraint Qualification for Second-Order Cone Programs (`arXiv:2604.00365v1`)
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of Nguyen Huy Chieu, Nguyen Thi Quynh Trang, and Nguyen Thi Hai Yen,
 *"Revisiting the Constant-Rank Constraint Qualification for Second-Order Cone Programs"*
 (`arXiv:2604.00365v1`).

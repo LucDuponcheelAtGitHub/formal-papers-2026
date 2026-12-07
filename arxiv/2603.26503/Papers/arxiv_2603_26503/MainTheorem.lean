@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Jérôme Bolte, Edouard Pauwels, Cheik
    Traoré, "The adjoint state method for parametric definable optimization without smoothness or
-   uniqueness", arXiv:2603.26503v1, https://arxiv.org/abs/2603.26503v1. Original paper copyright (c)
+   uniqueness", arXiv:2603.26503, https://arxiv.org/abs/2603.26503. Original paper copyright (c)
    2026 the author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/),
    provided without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
    Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
@@ -41,31 +41,33 @@ Establishes the main theoretical results of `arXiv:2603.26503` (2026-04-22 snaps
 standard Lean axioms:
 
 1. `asmOutputSet_isPaperConservativeField` and
-   `clarkeGradSubdiff_valueFun_subset_convexHull_asmOutputSet` (`\label{theo:main}`): under
-   `StandingAssumptions`, `P.asmOutputSet D_F` is a conservative field for the optimal value
-   function `P.valueFun`, and `∂^c f(θ) ⊆ conv D_f(θ)` everywhere.
+   `clarkeGradSubdiff_valueFun_subset_convexHull_asmOutputSet` (Theorem 4.9,
+   `paper.tex:833–845`): under `StandingAssumptions`, `P.asmOutputSet D_F` is a conservative
+   field for the optimal value function `P.valueFun`, and `∂^c f(θ) ⊆ conv D_f(θ)` everywhere.
 2. `standingAssumptions_toConic_of_smoothStandingAssumptionsGen`,
    `asmOutputSet_smooth_isPaperConservativeField_gen`,
    `asmOutputSet_smooth_isPaperConservativeField`,
    `ae_hasDerivAt_valueFun_of_smoothStandingAssumptions`, and
-   `asmSelection_ae_hasDerivAt_of_smoothStandingAssumptions` (`\label{theo:mainsmooth}`, general
-   o-minimal remark): in the smooth definable and semialgebraic NLP settings under MFCQ,
-   `P.asmOutputSet` is a conservative field for `P.valueFun`, and any ASM selection satisfies the
-   chain rule almost everywhere along every locally Lipschitz curve.
-3. `dini_deriv_bounds_of_asmOutputSet` (`\label{rmk:consequenceasm}`(iv)): upper and lower Dini
+   `asmSelection_ae_hasDerivAt_of_smoothStandingAssumptions` (Theorem 2.4,
+   `paper.tex:471–480`, and Remark 2.6, `paper.tex:505–507`): in the smooth definable and
+   semialgebraic NLP settings under MFCQ, `P.asmOutputSet` is a conservative field for
+   `P.valueFun`, and any ASM selection satisfies the chain rule almost everywhere along every
+   locally Lipschitz curve.
+3. `dini_deriv_bounds_of_asmOutputSet` (Remark 2.5(iv), `paper.tex:496–500`): upper and lower Dini
    directional derivative sandwich bounds via `asmOutputSet`.
 4. `standingAssumptions_clarkeGradSubdiff`, `partialClarkeMultMap`, `partialClarkeAsmOutputSet`,
    `nonempty_partialClarkeAsmOutputSet`, `partialClarkeAsmOutputSet_subset_asmOutputSet`, and
-   `partialClarkeAsmOutputSet_selection_ae_hasDerivAt` (`\label{ex:clarkecase}` and
-   `\label{eq:clarkesubdiffvf}`): realizing `D_F = ∂^c F` and the optional partial-subdifferential
-   multiplier restriction.
+   `partialClarkeAsmOutputSet_selection_ae_hasDerivAt` (Example 4.10, `paper.tex:847–850`, and
+   Equation (4.7), `paper.tex:822–824`): realizing `D_F = ∂^c F` and the optional
+   partial-subdifferential multiplier restriction.
 
 ## Source correspondence
 
 - `paper.tex` (`arXiv:2603.26503`, 2026-04-22 snapshot):
-  - `\label{theo:mainsmooth}`, `\label{rmk:consequenceasm}`(iv), remark on general o-minimal
-    structures.
-  - `\label{eq:clarkesubdiffvf}`, `\label{theo:main}`, `\label{ex:clarkecase}`.
+  - Theorem 2.4 (`paper.tex:471–480`), Remark 2.5(iv) (`paper.tex:496–500`), Remark 2.6
+    (`paper.tex:505–507`).
+  - Equation (4.7) (`paper.tex:822–824`), Theorem 4.9 (`paper.tex:833–845`), Example 4.10
+    (`paper.tex:847–850`).
 -/
 
 public section
@@ -393,8 +395,9 @@ private lemma curve_selection_chainRule {n q m : ℕ} {P : ParamConicProgram n q
   exact (measure_eq_zero_iff_ae_notMem.mp hbad_null).mono fun t ht ↦ by
     by_contra hnot; exact ht hnot
 
-/-- **Main Theorem (`theo:main`, part 1)**: under `StandingAssumptions`, the adjoint state method
-output set `P.asmOutputSet D_F` is a conservative field for the value function `P.valueFun`. -/
+/-- **Main Theorem (Theorem 4.9, `paper.tex:833–845`, part 1)**: under `StandingAssumptions`, the
+adjoint state method output set `P.asmOutputSet D_F` is a conservative field for the value
+function `P.valueFun`. -/
 theorem asmOutputSet_isPaperConservativeField {n q m : ℕ} {P : ParamConicProgram n q m}
     {O : Real.OMinimalStructure} {D_F : JointSpace n q → Set (JointSpace n q)}
     (h : StandingAssumptions P O D_F) :
@@ -489,8 +492,9 @@ theorem asmOutputSet_isPaperConservativeField {n q m : ℕ} {P : ParamConicProgr
     exact hle
   rwa [hval_u]
 
-/-- **Main Theorem (`theo:main`, part 2)**: under `StandingAssumptions`, the Clarke generalized
-gradient of `P.valueFun` is everywhere contained in `conv (P.asmOutputSet D_F θ)`. -/
+/-- **Main Theorem (Theorem 4.9, `paper.tex:833–845`, part 2)**: under `StandingAssumptions`, the
+Clarke generalized gradient of `P.valueFun` is everywhere contained in
+`conv (P.asmOutputSet D_F θ)`. -/
 theorem clarkeGradSubdiff_valueFun_subset_convexHull_asmOutputSet {n q m : ℕ}
     {P : ParamConicProgram n q m} {O : Real.OMinimalStructure}
     {D_F : JointSpace n q → Set (JointSpace n q)}
@@ -564,7 +568,7 @@ theorem standingAssumptions_toConic_of_smoothStandingAssumptionsGen {n q m p : �
   exact standingAssumptions_iff.mpr ⟨hDF_cons, P.toConic_objF ▸ hF_def, hDF_def,
     contDiff_toConic_conC hG_cd hH_cd, hC_def, hK_def, hRCQ, hne', hbdd'⟩
 
-/-- **Smooth Definable Adjoint Theorem** (remark after `rmk:consequenceasm`): for `ParamNLP` under
+/-- **Smooth Definable Adjoint Theorem** (Remark 2.6, `paper.tex:505–507`): for `ParamNLP` under
 `SmoothStandingAssumptionsGen P O`, `P.asmOutputSet` is a conservative field for `P.valueFun`. -/
 theorem asmOutputSet_smooth_isPaperConservativeField_gen {n q m p : ℕ} {P : ParamNLP n q m p}
     {O : Real.OMinimalStructure} (h : SmoothStandingAssumptionsGen P O) :
@@ -577,16 +581,16 @@ theorem asmOutputSet_smooth_isPaperConservativeField_gen {n q m p : ℕ} {P : Pa
     funext fun θ ↦ (asmOutputSet_eq_toConic hs.1 hs.2.1 hs.2.2.1 θ).symm
   rwa [hval, hasm] at hcon
 
-/-- **Smooth Semialgebraic Adjoint Theorem (`theo:mainsmooth`, part 1)**: under
+/-- **Smooth Semialgebraic Adjoint Theorem (Theorem 2.4, `paper.tex:471–480`, part 1)**: under
 `SmoothStandingAssumptions P`, `P.asmOutputSet` is a conservative field for `P.valueFun`. -/
 theorem asmOutputSet_smooth_isPaperConservativeField {n q m p : ℕ} {P : ParamNLP n q m p}
     (h : SmoothStandingAssumptions P) :
     IsPaperConservativeField P.valueFun P.asmOutputSet :=
   asmOutputSet_smooth_isPaperConservativeField_gen (smoothStandingAssumptions_iff.mp h)
 
-/-- **Smooth Semialgebraic Chain Rule (`theo:mainsmooth`, part 2)**: along any locally Lipschitz
-curve `θ : ℝ → ℝ^q`, `f ∘ θ` satisfies the chain rule with every `u ∈ P.asmOutputSet (θ t)` for
-almost all `t ∈ ℝ`. -/
+/-- **Smooth Semialgebraic Chain Rule (Theorem 2.4, `paper.tex:471–480`, part 2)**: along any
+locally Lipschitz curve `θ : ℝ → ℝ^q`, `f ∘ θ` satisfies the chain rule with every
+`u ∈ P.asmOutputSet (θ t)` for almost all `t ∈ ℝ`. -/
 theorem ae_hasDerivAt_valueFun_of_smoothStandingAssumptions {n q m p : ℕ} {P : ParamNLP n q m p}
     {O : Real.OMinimalStructure} (h : SmoothStandingAssumptionsGen P O)
     {θ : ℝ → EuclideanSpace ℝ (Fin q)} (hθ : LocallyLipschitz θ) :
@@ -594,9 +598,9 @@ theorem ae_hasDerivAt_valueFun_of_smoothStandingAssumptions {n q m p : ℕ} {P :
       HasDerivAt (P.valueFun ∘ θ) ⟪deriv θ t, u⟫_ℝ t :=
   (asmOutputSet_smooth_isPaperConservativeField_gen h).ae_hasDerivAt_comp_locallyLipschitz hθ
 
-/-- **ASM Selection Chain Rule (`theo:mainsmooth`, selection form)**: for any selection
-`ASM : ℝ^q → ℝ^q` with `∀ θ, ASM θ ∈ P.asmOutputSet θ` and any locally Lipschitz curve `θ`,
-`d/dt f(θ(t)) = ⟨ASM(θ(t)), deriv θ t⟩` almost everywhere on `ℝ`. -/
+/-- **ASM Selection Chain Rule (Theorem 2.4, `paper.tex:471–480`, selection form)**: for any
+selection `ASM : ℝ^q → ℝ^q` with `∀ θ, ASM θ ∈ P.asmOutputSet θ` and any locally Lipschitz curve
+`θ`, `d/dt f(θ(t)) = ⟨ASM(θ(t)), deriv θ t⟩` almost everywhere on `ℝ`. -/
 theorem asmSelection_ae_hasDerivAt_of_smoothStandingAssumptions {n q m p : ℕ}
     {P : ParamNLP n q m p} {O : Real.OMinimalStructure} (h : SmoothStandingAssumptionsGen P O)
     {ASM : EuclideanSpace ℝ (Fin q) → EuclideanSpace ℝ (Fin q)}
@@ -608,7 +612,7 @@ theorem asmSelection_ae_hasDerivAt_of_smoothStandingAssumptions {n q m p : ℕ}
   rw [real_inner_comm]
   exact ht (ASM (θ t)) (hASM (θ t))
 
-/-- **Dini Directional Derivative Bounds (`rmk:consequenceasm`(iv))**: the extrema of
+/-- **Dini Directional Derivative Bounds (Remark 2.5(iv), `paper.tex:496–500`)**: the extrema of
 `u ↦ ⟪u, d⟫_ℝ` over `P.asmOutputSet D_F θ` sandwich the lower and upper right Dini directional
 derivatives of `P.valueFun` at `θ` in direction `d`. -/
 theorem dini_deriv_bounds_of_asmOutputSet {n q m : ℕ} {P : ParamConicProgram n q m}
@@ -631,8 +635,8 @@ end SmoothReductionAndCorollaries
 
 section ClarkeInstantiationAndPartialCase
 
-/-- Realizing `D_F = ∂^c F` in `StandingAssumptions` (`ex:clarkecase`): any locally Lipschitz,
-o-minimal definable objective `P.objF` yields a conservative, definable field
+/-- Realizing `D_F = ∂^c F` in `StandingAssumptions` (Example 4.10, `paper.tex:847–850`): any
+locally Lipschitz, o-minimal definable objective `P.objF` yields a conservative, definable field
 `VariationalAnalysis.clarkeGradSubdiff P.objF` satisfying `StandingAssumptions`. -/
 theorem standingAssumptions_clarkeGradSubdiff {n q m : ℕ} {P : ParamConicProgram n q m}
     {O : Real.OMinimalStructure} (hF_lip : LocallyLipschitz P.objF)
@@ -649,9 +653,9 @@ theorem standingAssumptions_clarkeGradSubdiff {n q m : ℕ} {P : ParamConicProgr
       hF_def, isDefinableSetValuedIn_clarkeGradSubdiff (jointToFin n q) hF_def,
       hC_cd, hC_def, hK_def, hRCQ, hne, hbdd⟩
 
-/-- Parametric subdifferentiation formula (`eq:clarkesubdiffvf` + `ex:clarkecase`): with
-`D_F = ∂^c F`, `conv (P.asmOutputSet (∂^c F))` is a conservative field for `P.valueFun`
-containing `∂^c (P.valueFun) θ`. -/
+/-- Parametric subdifferentiation formula (Equation (4.7), `paper.tex:822–824`, and Example 4.10,
+`paper.tex:847–850`): with `D_F = ∂^c F`, `conv (P.asmOutputSet (∂^c F))` is a conservative field
+for `P.valueFun` containing `∂^c (P.valueFun) θ`. -/
 theorem convexHull_asmOutputSet_clarke_isPaperConservativeField {n q m : ℕ}
     {P : ParamConicProgram n q m} {O : Real.OMinimalStructure}
     (hF_lip : LocallyLipschitz P.objF)
@@ -674,7 +678,7 @@ theorem convexHull_asmOutputSet_clarke_isPaperConservativeField {n q m : ℕ}
     clarkeGradSubdiff_valueFun_subset_convexHull_asmOutputSet hst⟩
 
 /-- Optional Lagrange multiplier set using the Clarke partial subdifferential `∂_x^c F(x, θ)`
-(`ex:clarkecase`). -/
+(Example 4.10, `paper.tex:847–850`). -/
 def partialClarkeMultMap {n q m : ℕ} (P : ParamConicProgram n q m)
     (x : EuclideanSpace ℝ (Fin n)) (θ : EuclideanSpace ℝ (Fin q)) :
     Set (EuclideanSpace ℝ (Fin m)) :=
@@ -683,7 +687,8 @@ def partialClarkeMultMap {n q m : ℕ} (P : ParamConicProgram n q m)
       partialClarkeSubdiff P.objF x θ +
         ({(partialFDerivX P.conC x θ).adjoint lam} : Set (EuclideanSpace ℝ (Fin n)))}
 
-/-- Optional ASM output set using multipliers in `partialClarkeMultMap` (`ex:clarkecase`). -/
+/-- Optional ASM output set using multipliers in `partialClarkeMultMap` (Example 4.10,
+`paper.tex:847–850`). -/
 def partialClarkeAsmOutputSet {n q m : ℕ} (P : ParamConicProgram n q m)
     (θ : EuclideanSpace ℝ (Fin q)) : Set (EuclideanSpace ℝ (Fin q)) :=
   {u | ∃ (x : EuclideanSpace ℝ (Fin n)) (lam : EuclideanSpace ℝ (Fin m)),
@@ -748,7 +753,7 @@ theorem partialClarkeAsmOutputSet_subset_asmOutputSet {n q m : ℕ} (P : ParamCo
     exact Set.mem_add.mpr ⟨g, subset_convexHull ℝ _ hg, w, hw, hsum⟩
 
 /-- Any selection from the partial Clarke adjoint state output set `partialClarkeAsmOutputSet`
-(`ex:clarkecase`) is a selection of the conservative field
+(Example 4.10, `paper.tex:847–850`) is a selection of the conservative field
 `P.asmOutputSet (VariationalAnalysis.clarkeGradSubdiff P.objF)` and satisfies the chain rule
 almost everywhere along every locally Lipschitz curve. -/
 theorem partialClarkeAsmOutputSet_selection_ae_hasDerivAt {n q m : ℕ}

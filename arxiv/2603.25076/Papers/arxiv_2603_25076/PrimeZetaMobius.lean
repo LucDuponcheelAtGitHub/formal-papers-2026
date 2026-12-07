@@ -2,8 +2,8 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Artur Kawalec, "Analytical continuation of
-   prime zeta function for $\Re(s)>\frac{1}{2}$ assuming (RH)", arXiv:2603.25076,
-   https://arxiv.org/abs/2603.25076. Original paper copyright (c) 2026 the author(s), licensed
+   prime zeta function for $\Re(s)>\frac{1}{2}$ assuming (RH)", arXiv:2603.25076v2,
+   https://arxiv.org/abs/2603.25076v2. Original paper copyright (c) 2026 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
    statements and proofs translated and formalized in Lean 4; no endorsement by the original
@@ -17,10 +17,10 @@ import Mathlib.NumberTheory.ArithmeticFunction.Moebius
 import Mathlib.NumberTheory.LSeries.HurwitzZetaValues
 
 /-!
-# Prime Zeta Series and Möbius Inversion (`arXiv:2603.25076`)
+# Prime Zeta Series and Möbius Inversion (`arXiv:2603.25076v2`)
 
 This module formalizes Eq (1)–(2) from Section 1 of Artur Kawalec, *Analytical continuation of
-prime zeta function for $\Re(s)>\frac{1}{2}$ assuming (RH)* (`arXiv:2603.25076`):
+prime zeta function for $\Re(s)>\frac{1}{2}$ assuming (RH)* (`arXiv:2603.25076v2`):
 
 - **Eq (1)**: absolute convergence of the prime zeta Dirichlet series `PaperLib.Complex.primeZeta s`
   if and only if $1 < \mathrm{Re}(s)$.

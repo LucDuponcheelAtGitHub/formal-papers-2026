@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: SeungJu Lee, "The Hardy-Littlewood
    asymptotic for prime pairs of fixed even difference from a uniform zeta-ratios conjecture",
-   arXiv:2610.32672, https://arxiv.org/abs/2610.32672. Original paper copyright (c) 2026 the
+   arXiv:2610.32672v2, https://arxiv.org/abs/2610.32672v2. Original paper copyright (c) 2026 the
    author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided
    without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
    Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
@@ -22,33 +22,34 @@ import Mathlib.MeasureTheory.Integral.IntegralEqImproper
 /-!
 # Localized Smoothed Prime-Pair Correlation Asymptotics (§6.2--§6.3)
 
-Formalization of `Proposition \ref{prop:localized}` (`(6.4)`) and
-`Proposition \ref{prop:localized-RH}` (`(6.7)`) in Section 6 (`\label{sec:mixed}`) of SeungJu Lee,
+Formalization of `Proposition 6.2` (`(6.4)`) and
+`Proposition 6.3` (`(6.7)`) in Section 6 of SeungJu Lee,
 *The Hardy--Littlewood asymptotic for prime pairs of fixed even difference from a uniform
-zeta-ratios conjecture* (`arXiv:2610.32672`):
+zeta-ratios conjecture* (`arXiv:2610.32672v2`):
 
-- `Papers.«arxiv-2610.32672».shiftedCorrelation_asymptotic`: `(6.6)` for `J_W(x)`.
-- `Papers.«arxiv-2610.32672».shiftedCorrelation_asymptotic_of_RH`: `(6.9)` for `J_W(x)` under RH.
-- `Papers.«arxiv-2610.32672».localized_vonMangoldt_correlation_asymptotic`:
-  `Proposition \ref{prop:localized}` (`(6.4)`).
-- `Papers.«arxiv-2610.32672».localized_vonMangoldt_correlation_asymptotic_of_RH`:
-  `Proposition \ref{prop:localized-RH}` (`(6.7)`).
+- `Papers.arxiv_2610_32672.shiftedCorrelation_asymptotic`: `(6.6)` for `J_W(x)`.
+- `Papers.arxiv_2610_32672.shiftedCorrelation_asymptotic_of_RH`: `J_W(x)` asymptotic under RH in
+  Section 6.3.
+- `Papers.arxiv_2610_32672.localized_vonMangoldt_correlation_asymptotic`:
+  `Proposition 6.2` (`(6.4)`).
+- `Papers.arxiv_2610_32672.localized_vonMangoldt_correlation_asymptotic_of_RH`:
+  `Proposition 6.3` (`(6.7)`).
 
-(`Lemma \ref{lem:mixed}`, equations `(6.1)`--`(6.2)`, is proved in
-`Papers.«arxiv-2610.32672».MixedError`.)
+(`Lemma 6.1`, equations `(6.1)`--`(6.2)`, is proved in
+`Papers.arxiv_2610_32672.MixedError`.)
 
 ## Source correspondence
 
 - `prime_pairs_fixed_even_difference.tex`, Section 6.2
-  (`Proposition \ref{prop:localized}`, `(6.4)`--`(6.6)`) and Section 6.3
-  (`Proposition \ref{prop:localized-RH}`, `(6.7)`--`(6.9)`).
+  (`Proposition 6.2`, `(6.4)`--`(6.6)`) and Section 6.3
+  (`Proposition 6.3`, `(6.7)`).
 
 ## Formalization notes
 
 None.
 -/
 
-@[expose] public section
+public section
 
 open Complex Real Filter Set Finset MeasureTheory Topology
 open scoped ArithmeticFunction.vonMangoldt BigOperators Interval
@@ -218,7 +219,7 @@ private lemma weightedMoment_lower_bound {W : ℝ → ℝ} {x T : ℝ} {g : ℝ 
   rw [hg_abs]
   nlinarith [hg_nn (t / T)]
 
-/-! ### Asymptotics for `J_W(x)` (`(6.6)` and `(6.9)`) -/
+/-! ### Asymptotics for `J_W(x)` (`(6.6)` and RH variant in Section 6.3) -/
 
 /-- **Equation `(6.6)`**: under `ZetaRatiosHypothesis ϑ ν`,
 `J_W(x) = 𝔖(h) K_{W, a} + O_{h, W, ε}(x^{-Δ(ϑ) + ε})` for `0 < ε < Δ(ϑ)`. -/
@@ -350,7 +351,8 @@ theorem shiftedCorrelation_asymptotic {ϑ ν : ℝ} (hϑ_lo : 1 / 2 ≤ ϑ) (hϑ
       _ = ((C_Q + 2 * C_R + 2 * C_Z) / (2 * Real.pi)) * x ^ (-delta ϑ + ε) := by rw [hpow_div]
   exact hT_err2.trans_eq hdiv_eq
 
-/-- **Equation `(6.9)`**: assuming `ZetaRatiosHypothesis ϑ ν` and `RiemannHypothesis`,
+/-- **Section 6.3 (RH `J_W(x)` asymptotic)**: assuming `ZetaRatiosHypothesis ϑ ν` and
+`RiemannHypothesis`,
 `J_W(x) = 𝔖(h) K_{W, a} + O_{h, W, ε}(x^{ϑ - 7/8 + ε})` for `0 < ε < 7/8 - ϑ`. -/
 theorem shiftedCorrelation_asymptotic_of_RH {ϑ ν : ℝ} (hϑ_lo : 1 / 2 ≤ ϑ)
     (hϑ_hi : ϑ < thetaStar) (hν_lo : 0 < ν) (hν_hi : ν ≤ 1 / 4)
@@ -846,9 +848,9 @@ private lemma exists_divided_weight {h : ℕ} (hh : 1 ≤ h)
     rw [div_pow, Real.sq_sqrt ha_pos.le, div_mul_cancel₀ _ ha_pos.ne']
   · simp [hV_zero_out u hu]
 
-/-! ### Main Propositions (`Proposition \ref{prop:localized}` and `\ref{prop:localized-RH}`) -/
+/-! ### Main Propositions (`Proposition 6.2` and `Proposition 6.3`) -/
 
-/-- **`Proposition \ref{prop:localized}`, `(6.4)`**: under `ZetaRatiosHypothesis ϑ ν`, for every
+/-- **`Proposition 6.2`, `(6.4)`**: under `ZetaRatiosHypothesis ϑ ν`, for every
 real `V ∈ C_c^∞((1, κ_h))` and `0 < ε < Δ(ϑ)`,
 `∑_{n ≥ 1} (Λ(n) Λ(n + h) / n) V(n / x)^2 =
   𝔖(h) ∫_0^∞ V(u)^2 du / u + O_{h, V, ε}(x^{-Δ(ϑ) + ε})`. -/
@@ -911,7 +913,7 @@ theorem localized_vonMangoldt_correlation_asymptotic {ϑ ν : ℝ} (hϑ_lo : 1 /
     _ ≤ C₂ * x ^ (-delta ϑ + ε) + C₁ * x ^ (-delta ϑ + ε) := by linarith
     _ = (C₁ + C₂) * x ^ (-delta ϑ + ε) := by ring
 
-/-- **`Proposition \ref{prop:localized-RH}`, `(6.7)`**: assuming `ZetaRatiosHypothesis ϑ ν` and
+/-- **`Proposition 6.3`, `(6.7)`**: assuming `ZetaRatiosHypothesis ϑ ν` and
 `RiemannHypothesis`, for every real `V ∈ C_c^∞((1, κ_h))` and `0 < ε < 7 / 8 - ϑ`,
 `∑_{n ≥ 1} (Λ(n) Λ(n + h) / n) V(n / x)^2 =
   𝔖(h) ∫_0^∞ V(u)^2 du / u + O_{h, V, ε}(x^{ϑ - 7/8 + ε})`. -/

@@ -27,7 +27,7 @@ import Mathlib.Tactic.Ring
 # Section 5: Derandomization via the Probabilistic Method (`arXiv:2602.05356`)
 
 This module formalizes the probabilistic-method derandomization of Section 5
-(`\label{sec:derandomization}`, `main.tex:458-498`):
+(`main.tex:458-498`):
 
 * `exists_good_step_sampling`: for every `ε > 0`, there exists a constant sample size `k ≥ 1`
   (depending only on `ε`) such that for every `n ≥ 1` and response-set size `1 ≤ m ≤ n`, there

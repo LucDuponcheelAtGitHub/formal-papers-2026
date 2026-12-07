@@ -2,8 +2,8 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Mingen Pan, "Strict Optimality of Frequency
-   and Distribution Estimation Under Local Differential Privacy", arXiv:2603.11523 (v1),
-   https://arxiv.org/abs/2603.11523v1. Original paper copyright (c) 2026 the author(s), licensed
+   and Distribution Estimation Under Local Differential Privacy", arXiv:2603.11523 (v2),
+   https://arxiv.org/abs/2603.11523v2. Original paper copyright (c) 2026 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
    statements and proofs translated and formalized in Lean 4; no endorsement by the original
@@ -27,11 +27,11 @@ import TauCeti.Probability.Distributions.Gaussian.Cdf
 import TauCeti.Probability.Distributions.Gaussian.Moments
 
 /-!
-# Conditional Berry-Esseen $L_1$ Risk Bounds (`arXiv:2603.11523v1`)
+# Conditional Berry-Esseen $L_1$ Risk Bounds (`arXiv:2603.11523v2`)
 
 This module establishes the Gaussian absolute-loss convolution and quantitative $L_1$
 Berry-Esseen lower bounds used in the unconditional asymptotic minimax analysis for
-`arXiv:2603.11523v1`:
+`arXiv:2603.11523v2`:
 
 - `gaussianAbsLoss`: the smoothed absolute loss
   $a \mapsto \mathbb{E}_{Y \sim \mathcal{N}(0, v)}[|a - Y|]$, together with its nonnegativity,

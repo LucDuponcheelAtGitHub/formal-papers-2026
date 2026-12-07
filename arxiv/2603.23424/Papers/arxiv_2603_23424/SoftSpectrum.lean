@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Oleg Alekseev, "Spectral Structure of the
-   Mixed Hessian of the Dispersionless Toda $τ$-Function", arXiv:2603.23424 (v1),
+   Mixed Hessian of the Dispersionless Toda $τ$-Function", arXiv:2603.23424 (v2),
    https://arxiv.org/abs/2603.23424. Original paper copyright (c) 2026 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -21,7 +21,7 @@ This module formalizes Proposition `\ref{prop:soft-spectrum-convergence}`
 (`sections/regime-i.tex`) and Theorem `\ref{thm:A}` (together with Remark
 `\ref{rem:grunsky-contrast}` context in `sections/intro.tex`) for Oleg Alekseev,
 *Spectral Structure of the Mixed Hessian of the Dispersionless Toda $\tau$-Function*
-(`arXiv:2603.23424v1`):
+(`arXiv:2603.23424v2`):
 
 * The closed orthogonal complement `SpikeOrth` (`(\widetilde{\bm d}^{(q)})^\perp`),
   infinite-dimensionality `not_finiteDimensional_spikeOrth`, and the compressed limiting

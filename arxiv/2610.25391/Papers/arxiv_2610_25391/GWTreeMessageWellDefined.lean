@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Zhidan Li, Kuan Yang, "Rapid Mixing for
    Sampling Colorings of Random Graphs up to Tree Uniqueness Threshold", arXiv:2610.25391,
-   https://arxiv.org/abs/2610.25391v1. Original paper copyright (c) 2026 the author(s), licensed
+   https://arxiv.org/abs/2610.25391v2. Original paper copyright (c) 2026 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
    statements and proofs translated and formalized in Lean 4; no endorsement by the original
@@ -20,7 +20,7 @@ import Papers.arxiv_2610_25391.GWTreeMessageCoupling
 # Well-Definedness and Exponential Moments of Galton–Watson Tree Messages
 
 Proves `prop:GWT-message-well-definedness-finiteness` (`gwTree_message_well_definedness_finiteness`
-and `gwTree_message_well_definedness_finiteness_of_fixed`) for `arXiv:2610.25391v1`, showing that
+and `gwTree_message_well_definedness_finiteness_of_fixed`) for `arXiv:2610.25391v2`, showing that
 for sufficiently large average degree `d`, the infinite-horizon Galton–Watson tree messages
 `gwTreeMsgX` and `gwTreeMsgY` are almost surely finite and admit positive exponential moments.
 
@@ -36,7 +36,7 @@ All declarations reside in `namespace Papers.arxiv_2610_25391`.
 
 `section/coupling-independence.tex` (lines 703–711) and
 `appendix/Poisson-estimation.tex` (lines 690–716),
-`arXiv:2610.25391v1`.
+`arXiv:2610.25391v2`.
 
 ## Formalization Notes
 
@@ -404,7 +404,7 @@ end WellDefinedHelpers
 section MainResults
 
 /-- Almost-sure finiteness and positive exponential moment integrability of the Galton–Watson
-tree messages `gwTreeMsgX` and `gwTreeMsgY` (`arXiv:2610.25391v1`,
+tree messages `gwTreeMsgX` and `gwTreeMsgY` (`arXiv:2610.25391v2`,
 `prop:GWT-message-well-definedness-finiteness`), uniformly over `(R, r)` satisfying
 `r ≤ C_r * (Real.log (d + 2)) ^ 2`. -/
 theorem gwTree_message_well_definedness_finiteness {η α : ℝ} (hη0 : 0 < η) (hη1 : η < 1)

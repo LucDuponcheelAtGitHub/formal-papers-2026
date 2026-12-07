@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Ádám Kurucz, Péter Bereczky, Dániel
-   Horpácsi, "Dependently Typed Model Composition for Matching Logic", arXiv:2609.34892,
+   Horpácsi, "Dependently Typed Model Composition for Matching Logic", arXiv:2609.34892v1,
    https://arxiv.org/abs/2609.34892, DOI: https://doi.org/10.4204/EPTCS.452.13 (EPTCS 452, 2026,
    pp. 191-216). Original paper copyright (c) 2026 Á. Kurucz, P. Bereczky & D. Horpácsi, licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
@@ -40,8 +40,8 @@ bound projections.
   `combineEVEquivOfSub₂`, `combineSVEquivOfSub₁`, `combineSVEquivOfSub₂`,
   `combine_params_of_sub₁`, `combine_params_of_sub₂`, `combine_ret_of_sub₁`,
   `combine_ret_of_sub₂`).
-* `Papers.arxiv_2609_34892.combineCommCombinable`, `combine_comm`, `combine_assoc`,
-  `combine_idem`: commutativity, associativity, and idempotence of signature combining up to
+* `Papers.arxiv_2609_34892.combineCommCombinable`, `combineComm`, `combineAssoc`,
+  `combineIdem`: commutativity, associativity, and idempotence of signature combining up to
   signature equivalence.
 * `Papers.arxiv_2609_34892.SigLe`, `SigLe.refl`, `SigLe.trans`, `emptySignatureSigLe`,
   `sigLeLeft`, `sigLeRight`, `combineGreaterPair`, `combine_greater`: signature partial order
@@ -50,24 +50,25 @@ bound projections.
 
 ## Source correspondence
 
-* `\label{operators}` — Partial isomorphisms (`PartialIso`, `PartialIso.antisymm`, `inlPartial`,
-  `inrPartial`) and signature equivalence (`SigEquiv`).
-* `\label{def:sigcombinecond}` — Conditions for signature combining (`Combinable`) and disjoint-sum
-  witness (`defaultSum`).
-* `\label{def:signaturecombining}` — Composite signature construction (`combine`) and semilattice
-  laws (`combine_comm`, `combine_assoc`, `combine_idem`).
-* `\label{def:sigorder}` — Signature order (`SigLe`, `SigLe.refl`, `SigLe.trans`,
+* Section 3 (`main.tex:650–686`) — Partial isomorphisms (`PartialIso`, `PartialIso.antisymm`,
+  `inlPartial`, `inrPartial`) and signature equivalence (`SigEquiv`).
+* Definition 8 (`main.tex:697–714`) — Conditions for signature combining (`Combinable`) and
+  disjoint-sum witness (`defaultSum`).
+* Definition 9 (`main.tex:752–784`) — Composite signature construction (`combine`) and semilattice
+  laws (`combineComm`, `combineAssoc`, `combineIdem`).
+* Definition 10 (`main.tex:815–820`) — Signature order (`SigLe`, `SigLe.refl`, `SigLe.trans`,
   `emptySignatureSigLe`).
-* `\label{prop:combgreater}` — Combined signature dominates its constituents (`sigLeLeft`,
+* Proposition 1 (`main.tex:824–825`) — Combined signature dominates its constituents (`sigLeLeft`,
   `sigLeRight`, `combineGreaterPair`, `combine_greater`).
-* `\label{app:unlift}` — Injectivity of partial-isomorphism forward maps (`PartialIso.to_inj`).
+* Lemma 3 (`main.tex:909–910`) — Injectivity of partial-isomorphism forward maps
+  (`PartialIso.to_inj`).
 
 ## Formalization Notes
 
 None.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2609_34892
 
@@ -114,18 +115,18 @@ theorem PartialIso.toFun_injective (sub : PartialIso A B) : Function.Injective s
   fun _ _ ↦ sub.to_inj
 
 /-- Identity partial isomorphism on `A`. -/
-def PartialIso.refl (A : Type u) : PartialIso A A where
+@[expose] def PartialIso.refl (A : Type u) : PartialIso A A where
   toFun := id
   invFun := some
   left_inv := by intro _; rfl
   right_inv := by intro _ _ h; exact (Option.some.inj h).symm
 
-@[simp] theorem PartialIso.refl_toFun (a : A) : (PartialIso.refl A).toFun a = a := rfl
-@[simp] theorem PartialIso.refl_invFun (a : A) : (PartialIso.refl A).invFun a = some a := rfl
+@[simp] theorem PartialIso.refl_toFun (a : A) : (PartialIso.refl A).toFun a = a := by rfl
+@[simp] theorem PartialIso.refl_invFun (a : A) : (PartialIso.refl A).invFun a = some a := by rfl
 
 /-- Turn a full equivalence `A ≃ B` into a partial isomorphism whose partial inverse always
 succeeds. -/
-def PartialIso.ofEquiv (e : A ≃ B) : PartialIso A B where
+@[expose] def PartialIso.ofEquiv (e : A ≃ B) : PartialIso A B where
   toFun := e
   invFun b := some (e.symm b)
   left_inv := by intro a; simp
@@ -135,14 +136,14 @@ def PartialIso.ofEquiv (e : A ≃ B) : PartialIso A B where
     simp [← ha]
 
 @[simp] theorem PartialIso.ofEquiv_toFun (e : A ≃ B) (a : A) :
-    (PartialIso.ofEquiv e).toFun a = e a := rfl
+    (PartialIso.ofEquiv e).toFun a = e a := by rfl
 
 @[simp] theorem PartialIso.ofEquiv_invFun (e : A ≃ B) (b : B) :
-    (PartialIso.ofEquiv e).invFun b = some (e.symm b) := rfl
+    (PartialIso.ofEquiv e).invFun b = some (e.symm b) := by rfl
 
 /-- Composition of partial isomorphisms, composing forward maps directly and chaining partial
 inverses via `Option.bind`. -/
-def PartialIso.trans (p : PartialIso A B) (q : PartialIso B C) : PartialIso A C where
+@[expose] def PartialIso.trans (p : PartialIso A B) (q : PartialIso B C) : PartialIso A C where
   toFun a := q.toFun (p.toFun a)
   invFun c := (q.invFun c).bind p.invFun
   left_inv := by intro a; simp
@@ -154,10 +155,10 @@ def PartialIso.trans (p : PartialIso A B) (q : PartialIso B C) : PartialIso A C 
       exact (congrArg q.toFun (p.right_inv b a h)).trans (q.right_inv c b hq)
 
 @[simp] theorem PartialIso.trans_toFun (p : PartialIso A B) (q : PartialIso B C) (a : A) :
-    (p.trans q).toFun a = q.toFun (p.toFun a) := rfl
+    (p.trans q).toFun a = q.toFun (p.toFun a) := by rfl
 
 @[simp] theorem PartialIso.trans_invFun (p : PartialIso A B) (q : PartialIso B C) (c : C) :
-    (p.trans q).invFun c = (q.invFun c).bind p.invFun := rfl
+    (p.trans q).invFun c = (q.invFun c).bind p.invFun := by rfl
 
 /-- Mutual partial isomorphisms between `A` and `B` induce a bijection `A ≃ B` by the
 Schröder–Bernstein theorem, witnessing antisymmetry up to type equivalence. -/
@@ -165,7 +166,7 @@ theorem PartialIso.antisymm (p : PartialIso A B) (q : PartialIso B A) : Nonempty
   Function.Embedding.antisymm ⟨p.toFun, p.toFun_injective⟩ ⟨q.toFun, q.toFun_injective⟩
 
 /-- Canonical partial isomorphism from `A` into the left summand of `A ⊕ B`. -/
-def inlPartial (A : Type u) (B : Type v) : PartialIso A (A ⊕ B) where
+@[expose] def inlPartial (A : Type u) (B : Type v) : PartialIso A (A ⊕ B) where
   toFun := Sum.inl
   invFun
     | .inl a => some a
@@ -177,12 +178,12 @@ def inlPartial (A : Type u) (B : Type v) : PartialIso A (A ⊕ B) where
     | inl a => cases h; rfl
     | inr b => cases h
 
-@[simp] theorem inlPartial_toFun (a : A) : (inlPartial A B).toFun a = Sum.inl a := rfl
-@[simp] theorem inlPartial_invFun_inl (a : A) : (inlPartial A B).invFun (.inl a) = some a := rfl
-@[simp] theorem inlPartial_invFun_inr (b : B) : (inlPartial A B).invFun (.inr b) = none := rfl
+@[simp] theorem inlPartial_toFun (a : A) : (inlPartial A B).toFun a = Sum.inl a := by rfl
+@[simp] theorem inlPartial_invFun_inl (a : A) : (inlPartial A B).invFun (.inl a) = some a := by rfl
+@[simp] theorem inlPartial_invFun_inr (b : B) : (inlPartial A B).invFun (.inr b) = none := by rfl
 
 /-- Canonical partial isomorphism from `B` into the right summand of `A ⊕ B`. -/
-def inrPartial (A : Type u) (B : Type v) : PartialIso B (A ⊕ B) where
+@[expose] def inrPartial (A : Type u) (B : Type v) : PartialIso B (A ⊕ B) where
   toFun := Sum.inr
   invFun
     | .inl _ => none
@@ -194,9 +195,9 @@ def inrPartial (A : Type u) (B : Type v) : PartialIso B (A ⊕ B) where
     | inl a => cases h
     | inr b => cases h; rfl
 
-@[simp] theorem inrPartial_toFun (b : B) : (inrPartial A B).toFun b = Sum.inr b := rfl
-@[simp] theorem inrPartial_invFun_inl (a : A) : (inrPartial A B).invFun (.inl a) = none := rfl
-@[simp] theorem inrPartial_invFun_inr (b : B) : (inrPartial A B).invFun (.inr b) = some b := rfl
+@[simp] theorem inrPartial_toFun (b : B) : (inrPartial A B).toFun b = Sum.inr b := by rfl
+@[simp] theorem inrPartial_invFun_inl (a : A) : (inrPartial A B).invFun (.inl a) = none := by rfl
+@[simp] theorem inrPartial_invFun_inr (b : B) : (inrPartial A B).invFun (.inr b) = some b := by rfl
 
 /-- Canonical partial isomorphism from a subtype `{ u : U // P u }` into the ambient type `U`,
 using classical decidability of `P` for the partial inverse. -/
@@ -219,7 +220,7 @@ noncomputable def subtypePartialIso {U : Type u} (P : U → Prop) :
     rfl
 
 @[simp] theorem subtypePartialIso_toFun {U : Type u} (P : U → Prop) (x : { u : U // P u }) :
-    (subtypePartialIso P).toFun x = x.1 := rfl
+    (subtypePartialIso P).toFun x = x.1 := by rfl
 
 /-- On elements satisfying `P`, `(subtypePartialIso P).invFun` returns `some ⟨u, hu⟩`. -/
 theorem subtypePartialIso_invFun_of_pos {U : Type u} {P : U → Prop} {u : U} (hu : P u) :
@@ -237,7 +238,7 @@ theorem subtypePartialIso_invFun_of_neg {U : Type u} {P : U → Prop} {u : U} (h
 
 /-- Restrict the codomain of a partial isomorphism `p : PartialIso A U` to a subtype
 `{ u : U // P u }` containing the image of `p.toFun`. -/
-def PartialIso.codRestrict {U : Type v} (p : PartialIso A U) (P : U → Prop)
+@[expose] def PartialIso.codRestrict {U : Type v} (p : PartialIso A U) (P : U → Prop)
     (hP : ∀ a, P (p.toFun a)) : PartialIso A { u : U // P u } where
   toFun a := ⟨p.toFun a, hP a⟩
   invFun u := p.invFun u.1
@@ -248,11 +249,11 @@ def PartialIso.codRestrict {U : Type v} (p : PartialIso A U) (P : U → Prop)
 
 @[simp] theorem PartialIso.codRestrict_toFun {U : Type v} (p : PartialIso A U) (P : U → Prop)
     (hP : ∀ a, P (p.toFun a)) (a : A) :
-    (p.codRestrict P hP).toFun a = ⟨p.toFun a, hP a⟩ := rfl
+    (p.codRestrict P hP).toFun a = ⟨p.toFun a, hP a⟩ := by rfl
 
 @[simp] theorem PartialIso.codRestrict_invFun {U : Type v} (p : PartialIso A U) (P : U → Prop)
     (hP : ∀ a, P (p.toFun a)) (u : { u : U // P u }) :
-    (p.codRestrict P hP).invFun u = p.invFun u.1 := rfl
+    (p.codRestrict P hP).invFun u = p.invFun u.1 := by rfl
 
 end PartialIsoAPI
 
@@ -276,7 +277,7 @@ structure SigEquiv (sig₁ sig₂ : Signature.{u}) : Type u where
   ret_eq : ∀ σ : sig₁.Symb, sortEquiv (sig₁.ret σ) = sig₂.ret (symbEquiv σ)
 
 /-- Reflexive signature equivalence on `sig`. -/
-def SigEquiv.refl (sig : Signature.{u}) : SigEquiv sig sig where
+@[expose] def SigEquiv.refl (sig : Signature.{u}) : SigEquiv sig sig where
   sortEquiv := Equiv.refl _
   symbEquiv := Equiv.refl _
   evEquiv _ := Equiv.refl _
@@ -285,12 +286,13 @@ def SigEquiv.refl (sig : Signature.{u}) : SigEquiv sig sig where
   ret_eq := by intro _; rfl
 
 @[simp] theorem SigEquiv.refl_sortEquiv (sig : Signature.{u}) :
-    (SigEquiv.refl sig).sortEquiv = Equiv.refl sig.Sorts := rfl
+    (SigEquiv.refl sig).sortEquiv = Equiv.refl sig.Sorts := by rfl
 
 @[simp] theorem SigEquiv.refl_symbEquiv (sig : Signature.{u}) :
-    (SigEquiv.refl sig).symbEquiv = Equiv.refl sig.Symb := rfl
+    (SigEquiv.refl sig).symbEquiv = Equiv.refl sig.Symb := by rfl
 
 /-- Symmetric inverse of a signature equivalence. -/
+@[expose]
 def SigEquiv.symm {sig₁ sig₂ : Signature.{u}} (e : SigEquiv sig₁ sig₂) : SigEquiv sig₂ sig₁ where
   sortEquiv := e.sortEquiv.symm
   symbEquiv := e.symbEquiv.symm
@@ -311,13 +313,13 @@ def SigEquiv.symm {sig₁ sig₂ : Signature.{u}} (e : SigEquiv sig₁ sig₂) :
     simp [e.ret_eq]
 
 @[simp] theorem SigEquiv.symm_sortEquiv {sig₁ sig₂ : Signature.{u}} (e : SigEquiv sig₁ sig₂) :
-    e.symm.sortEquiv = e.sortEquiv.symm := rfl
+    e.symm.sortEquiv = e.sortEquiv.symm := by rfl
 
 @[simp] theorem SigEquiv.symm_symbEquiv {sig₁ sig₂ : Signature.{u}} (e : SigEquiv sig₁ sig₂) :
-    e.symm.symbEquiv = e.symbEquiv.symm := rfl
+    e.symm.symbEquiv = e.symbEquiv.symm := by rfl
 
 /-- Transitive composition of signature equivalences. -/
-def SigEquiv.trans {sig₁ sig₂ sig₃ : Signature.{u}} (e₁₂ : SigEquiv sig₁ sig₂)
+@[expose] def SigEquiv.trans {sig₁ sig₂ sig₃ : Signature.{u}} (e₁₂ : SigEquiv sig₁ sig₂)
     (e₂₃ : SigEquiv sig₂ sig₃) : SigEquiv sig₁ sig₃ where
   sortEquiv := e₁₂.sortEquiv.trans e₂₃.sortEquiv
   symbEquiv := e₁₂.symbEquiv.trans e₂₃.symbEquiv
@@ -335,11 +337,11 @@ def SigEquiv.trans {sig₁ sig₂ sig₃ : Signature.{u}} (e₁₂ : SigEquiv si
 
 @[simp] theorem SigEquiv.trans_sortEquiv {sig₁ sig₂ sig₃ : Signature.{u}}
     (e₁₂ : SigEquiv sig₁ sig₂) (e₂₃ : SigEquiv sig₂ sig₃) :
-    (e₁₂.trans e₂₃).sortEquiv = e₁₂.sortEquiv.trans e₂₃.sortEquiv := rfl
+    (e₁₂.trans e₂₃).sortEquiv = e₁₂.sortEquiv.trans e₂₃.sortEquiv := by rfl
 
 @[simp] theorem SigEquiv.trans_symbEquiv {sig₁ sig₂ sig₃ : Signature.{u}}
     (e₁₂ : SigEquiv sig₁ sig₂) (e₂₃ : SigEquiv sig₂ sig₃) :
-    (e₁₂.trans e₂₃).symbEquiv = e₁₂.symbEquiv.trans e₂₃.symbEquiv := rfl
+    (e₁₂.trans e₂₃).symbEquiv = e₁₂.symbEquiv.trans e₂₃.symbEquiv := by rfl
 
 /-! ### Signature combinability and composite signature construction -/
 
@@ -388,7 +390,7 @@ structure Combinable (sig₁ sig₂ : Signature.{u}) : Type (u + 1) where
 
 /-- Canonical combinability witness for any pair of signatures via disjoint union (`⊕`) of sorts
 and symbols. -/
-def defaultSum (sig₁ sig₂ : Signature.{u}) : Combinable sig₁ sig₂ where
+@[expose] def defaultSum (sig₁ sig₂ : Signature.{u}) : Combinable sig₁ sig₂ where
   UnitedSorts := sig₁.Sorts ⊕ sig₂.Sorts
   subSorts₁ := inlPartial sig₁.Sorts sig₂.Sorts
   subSorts₂ := inrPartial sig₁.Sorts sig₂.Sorts
@@ -429,7 +431,7 @@ theorem Combinable.isSome_subSymb₂_of_none {sig₁ sig₂ : Signature.{u}}
 /-- Combine (glue) two signatures along a `Combinable` witness `G`, preferring `sig₁` whenever
 `G.subSorts₁.invFun` / `G.subSymb₁.invFun` returns `some` and falling back to `sig₂` via
 `Option.get` and the no-junk axioms otherwise. -/
-def combine {sig₁ sig₂ : Signature.{u}} (G : Combinable sig₁ sig₂) : Signature.{u} where
+@[expose] def combine {sig₁ sig₂ : Signature.{u}} (G : Combinable sig₁ sig₂) : Signature.{u} where
   Sorts := G.UnitedSorts
   EV s :=
     match h₁ : G.subSorts₁.invFun s with
@@ -455,8 +457,8 @@ def combine {sig₁ sig₂ : Signature.{u}} (G : Combinable sig₁ sig₂) : Sig
 section CombineAPI
 variable {sig₁ sig₂ : Signature.{u}} (G : Combinable sig₁ sig₂)
 
-@[simp] theorem combine_sorts : (combine G).Sorts = G.UnitedSorts := rfl
-@[simp] theorem combine_symb : (combine G).Symb = G.UnitedSymb := rfl
+@[simp] theorem combine_sorts : (combine G).Sorts = G.UnitedSorts := by rfl
+@[simp] theorem combine_symb : (combine G).Symb = G.UnitedSymb := by rfl
 
 /-- When `G.subSorts₁.invFun s = some s₁`, `(combine G).EV s` equals `sig₁.EV s₁`. -/
 theorem combine_ev_of_sub₁ {s : G.UnitedSorts} {s₁ : sig₁.Sorts}
@@ -483,22 +485,22 @@ theorem combine_sv_of_sub₁ {s : G.UnitedSorts} {s₁ : sig₁.Sorts}
   combine_sv_of_sub₁ G (G.subSorts₁.left_inv s₁)
 
 /-- Equivalence `sig₁.EV s₁ ≃ (combine G).EV s` whenever `G.subSorts₁.invFun s = some s₁`. -/
-def combineEVEquivOfSub₁ {s : G.UnitedSorts} {s₁ : sig₁.Sorts}
+@[expose] def combineEVEquivOfSub₁ {s : G.UnitedSorts} {s₁ : sig₁.Sorts}
     (h₁ : G.subSorts₁.invFun s = some s₁) : sig₁.EV s₁ ≃ (combine G).EV s :=
   Equiv.cast (combine_ev_of_sub₁ G h₁).symm
 
 /-- Equivalence `sig₁.SV s₁ ≃ (combine G).SV s` whenever `G.subSorts₁.invFun s = some s₁`. -/
-def combineSVEquivOfSub₁ {s : G.UnitedSorts} {s₁ : sig₁.Sorts}
+@[expose] def combineSVEquivOfSub₁ {s : G.UnitedSorts} {s₁ : sig₁.Sorts}
     (h₁ : G.subSorts₁.invFun s = some s₁) : sig₁.SV s₁ ≃ (combine G).SV s :=
   Equiv.cast (combine_sv_of_sub₁ G h₁).symm
 
 /-- Equivalence `sig₁.EV s₁ ≃ (combine G).EV (G.subSorts₁.toFun s₁)`. -/
-def combineEVEquivToFun₁ (s₁ : sig₁.Sorts) :
+@[expose] def combineEVEquivToFun₁ (s₁ : sig₁.Sorts) :
     sig₁.EV s₁ ≃ (combine G).EV (G.subSorts₁.toFun s₁) :=
   combineEVEquivOfSub₁ G (G.subSorts₁.left_inv s₁)
 
 /-- Equivalence `sig₁.SV s₁ ≃ (combine G).SV (G.subSorts₁.toFun s₁)`. -/
-def combineSVEquivToFun₁ (s₁ : sig₁.Sorts) :
+@[expose] def combineSVEquivToFun₁ (s₁ : sig₁.Sorts) :
     sig₁.SV s₁ ≃ (combine G).SV (G.subSorts₁.toFun s₁) :=
   combineSVEquivOfSub₁ G (G.subSorts₁.left_inv s₁)
 
@@ -523,26 +525,26 @@ theorem combine_sv_of_none_of_sub₂ {s : G.UnitedSorts} {s₂ : sig₂.Sorts}
 /-- Equivalence `sig₂.EV s₂ ≃ (combine G).EV s` whenever `G.subSorts₂.invFun s = some s₂`,
 dispatching either through `(G.evAgree s s₁ s₂ h₁ h₂).symm` on shared sorts or `Equiv.cast` on
 sorts exclusive to `sig₂`. -/
-def combineEVEquivOfSub₂ {s : G.UnitedSorts} {s₂ : sig₂.Sorts}
+@[expose] def combineEVEquivOfSub₂ {s : G.UnitedSorts} {s₂ : sig₂.Sorts}
     (h₂ : G.subSorts₂.invFun s = some s₂) : sig₂.EV s₂ ≃ (combine G).EV s :=
   match h₁ : G.subSorts₁.invFun s with
   | some s₁ => (G.evAgree s s₁ s₂ h₁ h₂).symm.trans (combineEVEquivOfSub₁ G h₁)
   | none => Equiv.cast (combine_ev_of_none_of_sub₂ G h₁ h₂).symm
 
 /-- Equivalence `sig₂.SV s₂ ≃ (combine G).SV s` whenever `G.subSorts₂.invFun s = some s₂`. -/
-def combineSVEquivOfSub₂ {s : G.UnitedSorts} {s₂ : sig₂.Sorts}
+@[expose] def combineSVEquivOfSub₂ {s : G.UnitedSorts} {s₂ : sig₂.Sorts}
     (h₂ : G.subSorts₂.invFun s = some s₂) : sig₂.SV s₂ ≃ (combine G).SV s :=
   match h₁ : G.subSorts₁.invFun s with
   | some s₁ => (G.svAgree s s₁ s₂ h₁ h₂).symm.trans (combineSVEquivOfSub₁ G h₁)
   | none => Equiv.cast (combine_sv_of_none_of_sub₂ G h₁ h₂).symm
 
 /-- Equivalence `sig₂.EV s₂ ≃ (combine G).EV (G.subSorts₂.toFun s₂)`. -/
-def combineEVEquivToFun₂ (s₂ : sig₂.Sorts) :
+@[expose] def combineEVEquivToFun₂ (s₂ : sig₂.Sorts) :
     sig₂.EV s₂ ≃ (combine G).EV (G.subSorts₂.toFun s₂) :=
   combineEVEquivOfSub₂ G (G.subSorts₂.left_inv s₂)
 
 /-- Equivalence `sig₂.SV s₂ ≃ (combine G).SV (G.subSorts₂.toFun s₂)`. -/
-def combineSVEquivToFun₂ (s₂ : sig₂.Sorts) :
+@[expose] def combineSVEquivToFun₂ (s₂ : sig₂.Sorts) :
     sig₂.SV s₂ ≃ (combine G).SV (G.subSorts₂.toFun s₂) :=
   combineSVEquivOfSub₂ G (G.subSorts₂.left_inv s₂)
 
@@ -604,7 +606,7 @@ end CombineAPI
 
 /-- Symmetric `Combinable` witness obtained by swapping the two constituent signatures and their
 partial-isomorphism embeddings. -/
-def combineCommCombinable {sig₁ sig₂ : Signature.{u}} (H₁ : Combinable sig₁ sig₂) :
+@[expose] def combineCommCombinable {sig₁ sig₂ : Signature.{u}} (H₁ : Combinable sig₁ sig₂) :
     Combinable sig₂ sig₁ where
   UnitedSorts := H₁.UnitedSorts
   subSorts₁ := H₁.subSorts₂
@@ -621,7 +623,7 @@ def combineCommCombinable {sig₁ sig₂ : Signature.{u}} (H₁ : Combinable sig
 
 /-- Signature combining is commutative: any `Combinable sig₁ sig₂` witness induces a symmetric
 `Combinable sig₂ sig₁` witness whose combined signature is equivalent to `combine H₁`. -/
-def combine_comm {sig₁ sig₂ : Signature.{u}} (H₁ : Combinable sig₁ sig₂) :
+@[expose] def combineComm {sig₁ sig₂ : Signature.{u}} (H₁ : Combinable sig₁ sig₂) :
     (H₂ : Combinable sig₂ sig₁) × SigEquiv (combine H₁) (combine H₂) :=
   let H₂ := combineCommCombinable H₁
   ⟨H₂, {
@@ -663,17 +665,17 @@ variable {sig₁ sig₂ sig₃ : Signature.{u}} (H₁ : Combinable sig₁ sig₂
   (H₂ : Combinable (combine H₁) sig₃)
 
 /-- Predicate cutting out the sorts in `H₂.UnitedSorts` originating from `sig₂` or `sig₃`. -/
-def AssocSortPred (u : H₂.UnitedSorts) : Prop :=
+@[expose] def AssocSortPred (u : H₂.UnitedSorts) : Prop :=
   (∃ s₂, (H₁.subSorts₂.trans H₂.subSorts₁).invFun u = some s₂) ∨
     (∃ s₃, H₂.subSorts₂.invFun u = some s₃)
 
 /-- Predicate cutting out the symbols in `H₂.UnitedSymb` originating from `sig₂` or `sig₃`. -/
-def AssocSymbPred (w : H₂.UnitedSymb) : Prop :=
+@[expose] def AssocSymbPred (w : H₂.UnitedSymb) : Prop :=
   (∃ σ₂, (H₁.subSymb₂.trans H₂.subSymb₁).invFun w = some σ₂) ∨
     (∃ σ₃, H₂.subSymb₂.invFun w = some σ₃)
 
-/-- Right-associated inner `Combinable sig₂ sig₃` witness constructed during `combine_assoc`. -/
-def combineAssocInner : Combinable sig₂ sig₃ :=
+/-- Right-associated inner `Combinable sig₂ sig₃` witness constructed during `combineAssoc`. -/
+@[expose] def combineAssocInner : Combinable sig₂ sig₃ :=
   let p₂ := H₁.subSorts₂.trans H₂.subSorts₁
   let p₃ := H₂.subSorts₂
   let q₂ := H₁.subSymb₂.trans H₂.subSymb₁
@@ -881,7 +883,7 @@ end AssocHelpers
 /-- Signature combining is associative: whenever `sig₁` and `sig₂` are combinable via `H₁` and
 `combine H₁` is combinable with `sig₃` via `H₂`, `sig₂` and `sig₃` are combinable via `H₃` and
 `sig₁` is combinable with `combine H₃` via `H₄` with `SigEquiv (combine H₂) (combine H₄)`. -/
-noncomputable def combine_assoc {sig₁ sig₂ sig₃ : Signature.{u}} (H₁ : Combinable sig₁ sig₂)
+noncomputable def combineAssoc {sig₁ sig₂ sig₃ : Signature.{u}} (H₁ : Combinable sig₁ sig₂)
     (H₂ : Combinable (combine H₁) sig₃) :
     (H₃ : Combinable sig₂ sig₃) × (H₄ : Combinable sig₁ (combine H₃)) ×
       SigEquiv (combine H₂) (combine H₄) :=
@@ -980,7 +982,7 @@ noncomputable def combine_assoc {sig₁ sig₂ sig₃ : Signature.{u}} (H₁ : C
   }⟩
 
 /-- Diagonal `Combinable` witness identifying every sort and symbol of `sig` with itself. -/
-def combineIdemCombinable (sig : Signature.{u}) : Combinable sig sig where
+@[expose] def combineIdemCombinable (sig : Signature.{u}) : Combinable sig sig where
   UnitedSorts := sig.Sorts
   subSorts₁ := PartialIso.refl sig.Sorts
   subSorts₂ := PartialIso.refl sig.Sorts
@@ -1006,7 +1008,8 @@ def combineIdemCombinable (sig : Signature.{u}) : Combinable sig sig where
 
 /-- Signature combining is idempotent: every signature is combinable with itself and the resulting
 composite signature is equivalent to `sig`. -/
-def combine_idem (sig : Signature.{u}) : (H : Combinable sig sig) × SigEquiv (combine H) sig :=
+@[expose]
+def combineIdem (sig : Signature.{u}) : (H : Combinable sig sig) × SigEquiv (combine H) sig :=
   ⟨combineIdemCombinable sig, {
     sortEquiv := Equiv.refl sig.Sorts
     symbEquiv := Equiv.refl sig.Symb
@@ -1023,7 +1026,7 @@ def combine_idem (sig : Signature.{u}) : (H : Combinable sig sig) × SigEquiv (c
 
 /-- Signature partial order `sig₁ ≼ sig₂`, witnessed by a combinability record
 `H : Combinable sig₁ sig₂` together with a signature equivalence `SigEquiv (combine H) sig₂`. -/
-def SigLe (sig₁ sig₂ : Signature.{u}) : Type (u + 1) :=
+@[expose] def SigLe (sig₁ sig₂ : Signature.{u}) : Type (u + 1) :=
   (H : Combinable sig₁ sig₂) × SigEquiv (combine H) sig₂
 
 section SigLeAPI
@@ -1031,29 +1034,29 @@ variable {sig₁ sig₂ sig₃ sig : Signature.{u}}
 
 /-- Induced partial isomorphism on sorts from `sig₁.Sorts` to `sig.Sorts` along
 `H : SigLe sig₁ sig`. -/
-def SigLe.sortPartial (H : SigLe sig₁ sig) : PartialIso sig₁.Sorts sig.Sorts :=
+@[expose] def SigLe.sortPartial (H : SigLe sig₁ sig) : PartialIso sig₁.Sorts sig.Sorts :=
   H.1.subSorts₁.trans (PartialIso.ofEquiv H.2.sortEquiv)
 
 /-- Induced partial isomorphism on symbols from `sig₁.Symb` to `sig.Symb` along
 `H : SigLe sig₁ sig`. -/
-def SigLe.symbPartial (H : SigLe sig₁ sig) : PartialIso sig₁.Symb sig.Symb :=
+@[expose] def SigLe.symbPartial (H : SigLe sig₁ sig) : PartialIso sig₁.Symb sig.Symb :=
   H.1.subSymb₁.trans (PartialIso.ofEquiv H.2.symbEquiv)
 
 /-- Unfolding equation for `(SigLe.sortPartial H).toFun`. -/
 theorem SigLe.sortPartial_toFun (H : SigLe sig₁ sig) (s : sig₁.Sorts) :
-    H.sortPartial.toFun s = H.2.sortEquiv (H.1.subSorts₁.toFun s) := rfl
+    H.sortPartial.toFun s = H.2.sortEquiv (H.1.subSorts₁.toFun s) := by rfl
 
 /-- Unfolding equation for `(SigLe.symbPartial H).toFun`. -/
 theorem SigLe.symbPartial_toFun (H : SigLe sig₁ sig) (σ : sig₁.Symb) :
-    H.symbPartial.toFun σ = H.2.symbEquiv (H.1.subSymb₁.toFun σ) := rfl
+    H.symbPartial.toFun σ = H.2.symbEquiv (H.1.subSymb₁.toFun σ) := by rfl
 
 /-- Induced equivalence of element variables `sig₁.EV s ≃ sig.EV (H.sortPartial.toFun s)`. -/
-def SigLe.evEquiv (H : SigLe sig₁ sig) (s : sig₁.Sorts) :
+@[expose] def SigLe.evEquiv (H : SigLe sig₁ sig) (s : sig₁.Sorts) :
     sig₁.EV s ≃ sig.EV (H.sortPartial.toFun s) :=
   (combineEVEquivToFun₁ H.1 s).trans (H.2.evEquiv (H.1.subSorts₁.toFun s))
 
 /-- Induced equivalence of set variables `sig₁.SV s ≃ sig.SV (H.sortPartial.toFun s)`. -/
-def SigLe.svEquiv (H : SigLe sig₁ sig) (s : sig₁.Sorts) :
+@[expose] def SigLe.svEquiv (H : SigLe sig₁ sig) (s : sig₁.Sorts) :
     sig₁.SV s ≃ sig.SV (H.sortPartial.toFun s) :=
   (combineSVEquivToFun₁ H.1 s).trans (H.2.svEquiv (H.1.subSorts₁.toFun s))
 
@@ -1090,7 +1093,7 @@ theorem SigLe.ret_eq_of_invFun_eq_some (H : SigLe sig₁ sig) {σ : sig.Symb} {�
 with compatible variable equivalences and symbol arities, using `sig₂.Sorts` and `sig₂.Symb`
 directly as the unified carriers so that the induced `sortPartial` and `symbPartial` have
 definitionally equal `toFun` maps. -/
-def SigLe.ofEmbedding (sortP : PartialIso sig₁.Sorts sig₂.Sorts)
+@[expose] def SigLe.ofEmbedding (sortP : PartialIso sig₁.Sorts sig₂.Sorts)
     (symbP : PartialIso sig₁.Symb sig₂.Symb)
     (evE : ∀ s₁ : sig₁.Sorts, sig₁.EV s₁ ≃ sig₂.EV (sortP.toFun s₁))
     (svE : ∀ s₁ : sig₁.Sorts, sig₁.SV s₁ ≃ sig₂.SV (sortP.toFun s₁))
@@ -1145,7 +1148,7 @@ def SigLe.ofEmbedding (sortP : PartialIso sig₁.Sorts sig₂.Sorts)
     (hParams : ∀ σ₁ : sig₁.Symb, (sig₁.params σ₁).map sortP.toFun = sig₂.params (symbP.toFun σ₁))
     (hRet : ∀ σ₁ : sig₁.Symb, sortP.toFun (sig₁.ret σ₁) = sig₂.ret (symbP.toFun σ₁)) :
     (SigLe.ofEmbedding sortP symbP evE svE hParams hRet).sortPartial = sortP := by
-  ext <;> rfl
+  cases sortP; cases symbP; ext <;> rfl
 
 @[simp] theorem SigLe.ofEmbedding_symbPartial (sortP : PartialIso sig₁.Sorts sig₂.Sorts)
     (symbP : PartialIso sig₁.Symb sig₂.Symb)
@@ -1154,7 +1157,7 @@ def SigLe.ofEmbedding (sortP : PartialIso sig₁.Sorts sig₂.Sorts)
     (hParams : ∀ σ₁ : sig₁.Symb, (sig₁.params σ₁).map sortP.toFun = sig₂.params (symbP.toFun σ₁))
     (hRet : ∀ σ₁ : sig₁.Symb, sortP.toFun (sig₁.ret σ₁) = sig₂.ret (symbP.toFun σ₁)) :
     (SigLe.ofEmbedding sortP symbP evE svE hParams hRet).symbPartial = symbP := by
-  ext <;> rfl
+  cases sortP; cases symbP; ext <;> rfl
 
 @[simp] theorem SigLe.ofEmbedding_evEquiv (sortP : PartialIso sig₁.Sorts sig₂.Sorts)
     (symbP : PartialIso sig₁.Symb sig₂.Symb)
@@ -1203,19 +1206,19 @@ def SigLe.ofEmbedding (sortP : PartialIso sig₁.Sorts sig₂.Sorts)
     cases h₁'
 
 /-- Reflexivity of the signature order `SigLe`. -/
-def SigLe.refl (sig : Signature.{u}) : SigLe sig sig :=
-  combine_idem sig
+@[expose] def SigLe.refl (sig : Signature.{u}) : SigLe sig sig :=
+  combineIdem sig
 
 @[simp] theorem SigLe.refl_sortPartial (sig : Signature.{u}) :
     (SigLe.refl sig).sortPartial = PartialIso.refl sig.Sorts := by
-  ext <;> rfl
+  cases sig; ext <;> rfl
 
 @[simp] theorem SigLe.refl_symbPartial (sig : Signature.{u}) :
     (SigLe.refl sig).symbPartial = PartialIso.refl sig.Symb := by
-  ext <;> rfl
+  cases sig; ext <;> rfl
 
 /-- Transitivity of the signature order `SigLe`. -/
-def SigLe.trans (H₁₂ : SigLe sig₁ sig₂) (H₂₃ : SigLe sig₂ sig₃) : SigLe sig₁ sig₃ :=
+@[expose] def SigLe.trans (H₁₂ : SigLe sig₁ sig₂) (H₂₃ : SigLe sig₂ sig₃) : SigLe sig₁ sig₃ :=
   SigLe.ofEmbedding
     (H₁₂.sortPartial.trans H₂₃.sortPartial)
     (H₁₂.symbPartial.trans H₂₃.symbPartial)
@@ -1241,7 +1244,7 @@ def SigLe.trans (H₁₂ : SigLe sig₁ sig₂) (H₂₃ : SigLe sig₂ sig₃) 
   SigLe.ofEmbedding_symbPartial _ _ _ _ _ _
 
 /-- Canonical partial isomorphism from `PEmpty` into any type `A`. -/
-def emptyPartialIso (A : Type u) : PartialIso PEmpty.{v + 1} A where
+@[expose] def emptyPartialIso (A : Type u) : PartialIso PEmpty.{v + 1} A where
   toFun := PEmpty.elim
   invFun _ := none
   left_inv := by intro x; exact x.elim
@@ -1261,7 +1264,7 @@ def emptySignatureSigLe (sig : Signature.{u}) : SigLe emptySignature sig :=
 /-- Left constituent upper-bound witness `SigLe sig₁ (combine G)`, constructed so that
 `(sigLeLeft G).sortPartial.toFun = G.subSorts₁.toFun` and
 `(sigLeLeft G).symbPartial.toFun = G.subSymb₁.toFun` hold definitionally (`rfl`). -/
-def sigLeLeft (G : Combinable sig₁ sig₂) : SigLe sig₁ (combine G) :=
+@[expose] def sigLeLeft (G : Combinable sig₁ sig₂) : SigLe sig₁ (combine G) :=
   SigLe.ofEmbedding
     G.subSorts₁
     G.subSymb₁
@@ -1272,24 +1275,26 @@ def sigLeLeft (G : Combinable sig₁ sig₂) : SigLe sig₁ (combine G) :=
 
 @[simp] theorem sigLeLeft_sortPartial (G : Combinable sig₁ sig₂) :
     (sigLeLeft G).sortPartial = G.subSorts₁ := by
-  ext <;> rfl
+  cases G; ext <;> rfl
 
 @[simp] theorem sigLeLeft_symbPartial (G : Combinable sig₁ sig₂) :
     (sigLeLeft G).symbPartial = G.subSymb₁ := by
-  ext <;> rfl
+  cases G; ext <;> rfl
 
 @[simp] theorem sigLeLeft_evEquiv (G : Combinable sig₁ sig₂) (s₁ : sig₁.Sorts) :
     (sigLeLeft G).evEquiv s₁ = combineEVEquivToFun₁ G s₁ :=
-  SigLe.ofEmbedding_evEquiv _ _ _ _ _ _ s₁
+  SigLe.ofEmbedding_evEquiv (sig₂ := combine G) G.subSorts₁ G.subSymb₁
+    (combineEVEquivToFun₁ G) (combineSVEquivToFun₁ G) _ _ s₁
 
 @[simp] theorem sigLeLeft_svEquiv (G : Combinable sig₁ sig₂) (s₁ : sig₁.Sorts) :
     (sigLeLeft G).svEquiv s₁ = combineSVEquivToFun₁ G s₁ :=
-  SigLe.ofEmbedding_svEquiv _ _ _ _ _ _ s₁
+  SigLe.ofEmbedding_svEquiv (sig₂ := combine G) G.subSorts₁ G.subSymb₁
+    (combineEVEquivToFun₁ G) (combineSVEquivToFun₁ G) _ _ s₁
 
 /-- Right constituent upper-bound witness `SigLe sig₂ (combine G)`, constructed so that
 `(sigLeRight G).sortPartial.toFun = G.subSorts₂.toFun` and
 `(sigLeRight G).symbPartial.toFun = G.subSymb₂.toFun` hold definitionally (`rfl`). -/
-def sigLeRight (G : Combinable sig₁ sig₂) : SigLe sig₂ (combine G) :=
+@[expose] def sigLeRight (G : Combinable sig₁ sig₂) : SigLe sig₂ (combine G) :=
   SigLe.ofEmbedding
     G.subSorts₂
     G.subSymb₂
@@ -1300,19 +1305,21 @@ def sigLeRight (G : Combinable sig₁ sig₂) : SigLe sig₂ (combine G) :=
 
 @[simp] theorem sigLeRight_sortPartial (G : Combinable sig₁ sig₂) :
     (sigLeRight G).sortPartial = G.subSorts₂ := by
-  ext <;> rfl
+  cases G; ext <;> rfl
 
 @[simp] theorem sigLeRight_symbPartial (G : Combinable sig₁ sig₂) :
     (sigLeRight G).symbPartial = G.subSymb₂ := by
-  ext <;> rfl
+  cases G; ext <;> rfl
 
 @[simp] theorem sigLeRight_evEquiv (G : Combinable sig₁ sig₂) (s₂ : sig₂.Sorts) :
     (sigLeRight G).evEquiv s₂ = combineEVEquivToFun₂ G s₂ :=
-  SigLe.ofEmbedding_evEquiv _ _ _ _ _ _ s₂
+  SigLe.ofEmbedding_evEquiv (sig₂ := combine G) G.subSorts₂ G.subSymb₂
+    (combineEVEquivToFun₂ G) (combineSVEquivToFun₂ G) _ _ s₂
 
 @[simp] theorem sigLeRight_svEquiv (G : Combinable sig₁ sig₂) (s₂ : sig₂.Sorts) :
     (sigLeRight G).svEquiv s₂ = combineSVEquivToFun₂ G s₂ :=
-  SigLe.ofEmbedding_svEquiv _ _ _ _ _ _ s₂
+  SigLe.ofEmbedding_svEquiv (sig₂ := combine G) G.subSorts₂ G.subSymb₂
+    (combineEVEquivToFun₂ G) (combineSVEquivToFun₂ G) _ _ s₂
 
 /-- Pair of signature-order witnesses showing `sig₁ ≼ combine G` and `sig₂ ≼ combine G`. -/
 def combineGreaterPair (G : Combinable sig₁ sig₂) :

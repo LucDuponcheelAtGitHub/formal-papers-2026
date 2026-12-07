@@ -37,7 +37,7 @@ import Mathlib.Topology.Instances.Matrix
 Lean 4 formalization (under standard Lean axioms, without `sorry`) of the Kass--Tierney--Kadane
 Laplace regularity conditions (i)--(iii) for observational and mixed log-likelihoods, exact
 second Fréchet derivative (Hessian) identities for observational and interventional log-likelihoods,
-the sign-change counterexample for `lemma:laplace_regular` (iii), and the almost-sure convergence
+the sign-change counterexample for Lemma A.3 (iii), and the almost-sure convergence
 of mixed normalized negative Hessians and their determinants to the mixed Fisher information
 matrices under `S3` in `arXiv:2603.26460`.
 
@@ -49,27 +49,28 @@ matrices under `S3` in `arXiv:2603.26460`.
 - **Regularity (ii)**: `ae_eventually_bound_iteratedFDeriv_obsLogLik_S1`,
   `ae_eventually_bound_iteratedFDeriv_obsLogLik_S2`,
   `ae_eventually_bound_iteratedFDeriv_obsLogLik_S3`.
-- **Regularity (iii) & erratum witness**: `obsHessian1`, `obsHessian2`, `obsHessian3`,
+- **Regularity (iii) & boundary witness**: `obsHessian1`, `obsHessian2`, `obsHessian3`,
   `det_obsHessian1_at_MLE_coords`, `det_obsHessian1_at_MLE`, `exists_det_obsHessian1_pos`,
   `iteratedFDeriv_two_obsLogLik_S1_eq`, `iteratedFDeriv_two_obsLogLik_S2_eq`,
   `iteratedFDeriv_two_obsLogLik_S3_eq`, `ae_eventually_exists_ball_negDef_obsHessian_S1`,
   `ae_eventually_exists_ball_negDef_obsHessian_S2`,
   `ae_eventually_exists_ball_negDef_obsHessian_S3`.
-- **Interventional & mixed Hessians (`\eqref{eq:det_calc1}`--`\eqref{eq:det_calc3}`)**:
+- **Interventional & mixed Hessians (Appendix F, Eqs. (55)–(57))**:
   `intHessian1`, `intHessian2`, `intHessian3`, `iteratedFDeriv_two_intLogLik_S1_eq`,
   `iteratedFDeriv_two_intLogLik_S2_eq`, `iteratedFDeriv_two_intLogLik_S3_eq`,
   `ae_tendsto_neg_mixHessian_S1`, `ae_tendsto_neg_mixHessian_S2`, `ae_tendsto_neg_mixHessian_S3`,
   `ae_tendsto_det_neg_mixHessian_S1`, `ae_tendsto_det_neg_mixHessian_S2`,
   `ae_tendsto_det_neg_mixHessian_S3`.
 
-## Source correspondence & errata
+## Source correspondence & Formalization Notes
 
-Corresponds to `arXiv:2603.26460` Appendix A (`lemma:laplace_regular` (i)--(iii), lines 536--594)
-and Appendix F (lines 1058--1089, `\eqref{eq:det_calc1}`--`\eqref{eq:det_calc3}`).
-In `lemma:laplace_regular` (iii), the determinant of `obsHessian1` changes sign for
+Corresponds to `arXiv:2603.26460` Appendix A (Lemma A.3 (i)–(iii),
+`uai2026-template.tex:536–594`) and Appendix F (Eqs. (55)–(57),
+`uai2026-template.tex:1058–1089`).
+In Lemma A.3 (iii), the determinant of `obsHessian1` changes sign for
 $\tau_1^2 > 2\hat{\tau}_1^2$ (`exists_det_obsHessian1_pos`), so negative-definiteness holds on some
 sufficiently small ball $B_\epsilon(\theta_0)$ (`∃ ε > 0`); in 2D (`S3`), a negative-definite
-Hessian has positive determinant. In `\eqref{eq:det_calc3}` (line 1088), the exact determinant
+Hessian has positive determinant. In Eq. (57) (`uai2026-template.tex:1088`), the exact determinant
 limit has numerator $\eta$ rather than $1 - \eta$ (`ae_tendsto_det_neg_mixHessian_S3`).
 -/
 
@@ -543,9 +544,9 @@ theorem det_obsHessian1_at_MLE {x : ℕ → EuclideanSpace ℝ (Fin 2)} {n : ℕ
   simp only [obsMLE1Vec_def, toVec3_apply_one, toVec3_apply_two]
   field_simp [h1.ne', h2.ne']; ring
 
-/-- **Source erratum witness** for `lemma:laplace_regular` (iii): at `θ = (ŵ, 3τ̂₁², τ̂₂²)` the
-normalized Hessian determinant of `obsLogLik .S1` is strictly positive, showing that
-negative-definiteness holds only for sufficiently small neighborhood radii `ε > 0`. -/
+/-- **Formalization-note witness** for Lemma A.3 (iii) (`uai2026-template.tex:547`): at
+`θ = (ŵ, 3τ̂₁², τ̂₂²)` the normalized Hessian determinant of `obsLogLik .S1` is strictly positive,
+showing that negative-definiteness holds only for sufficiently small neighborhood radii `ε > 0`. -/
 theorem exists_det_obsHessian1_pos {x : ℕ → EuclideanSpace ℝ (Fin 2)} {n : ℕ} (hn : 0 < n)
     (hdet : 0 < suffS1X x n * suffS2X x n - (suffS12X x n) ^ 2) :
     0 < (obsHessian1 (suffS1X x n / n) (suffS2X x n / n) (suffS12X x n / n)
@@ -1404,7 +1405,7 @@ theorem ae_tendsto_neg_mixHessian_S3 {τ₁Sq τ₂Sq : ℝ} (hτ₁ : 0 < τ₁
   rw [fisherMix3_def]; exact tendsto_neg_comb_matrix hη h1mη hObs hInt
 
 /-- Almost-sure determinant limit for the negative normalized mixed Hessian under `S1`
-(`\eqref{eq:det_calc1}`): converges to
+(Appendix F, Eq. (55), `uai2026-template.tex:1076`): converges to
 $\eta (\eta \tau_2^{*2} + (1 - \eta) y^2) / (4 \tau_1^{*6} \tau_2^{*4})$. -/
 theorem ae_tendsto_det_neg_mixHessian_S1 {τ₁Sq τ₂Sq : ℝ} (hτ₁ : 0 < τ₁Sq) (hτ₂ : 0 < τ₂Sq) (y : ℝ)
     {n m : ℕ → ℕ} {η : ℝ} (hη₀ : 0 < η) (hη₁ : η ≤ 1) (hn : Tendsto n atTop atTop)
@@ -1421,7 +1422,8 @@ theorem ae_tendsto_det_neg_mixHessian_S1 {τ₁Sq τ₂Sq : ℝ} (hτ₁ : 0 < �
     (continuous_id.matrix_det.tendsto _).comp hω
 
 /-- Almost-sure determinant limit for the negative normalized mixed Hessian under `S2`
-(`\eqref{eq:det_calc2}`): converges to $\eta^2 / (4 \tau_1^{*2} \tau_2^{*6})$. -/
+(Appendix F, Eq. (56), `uai2026-template.tex:1082`): converges to
+$\eta^2 / (4 \tau_1^{*2} \tau_2^{*6})$. -/
 theorem ae_tendsto_det_neg_mixHessian_S2 {τ₁Sq τ₂Sq : ℝ} (hτ₁ : 0 < τ₁Sq) (hτ₂ : 0 < τ₂Sq) (y : ℝ)
     {n m : ℕ → ℕ} {η : ℝ} (hn : Tendsto n atTop atTop) (hm : Tendsto m atTop atTop)
     (hη : Tendsto (fun k ↦ (n k : ℝ) / ((n k : ℝ) + m k)) atTop (𝓝 η)) :
@@ -1436,7 +1438,7 @@ theorem ae_tendsto_det_neg_mixHessian_S2 {τ₁Sq τ₂Sq : ℝ} (hτ₁ : 0 < �
     (continuous_id.matrix_det.tendsto _).comp hω
 
 /-- Almost-sure determinant limit for the negative normalized mixed Hessian under `S3`
-(repaired `\eqref{eq:det_calc3}`, with numerator $\eta$): converges to
+(repaired Appendix F Eq. (57), `uai2026-template.tex:1088`, with numerator $\eta$): converges to
 $\eta / (4 \tau_1^{*4} \tau_2^{*4})$. -/
 theorem ae_tendsto_det_neg_mixHessian_S3 {τ₁Sq τ₂Sq : ℝ} (hτ₁ : 0 < τ₁Sq) (hτ₂ : 0 < τ₂Sq) (y : ℝ)
     {n m : ℕ → ℕ} {η : ℝ} (hn : Tendsto n atTop atTop) (hm : Tendsto m atTop atTop)

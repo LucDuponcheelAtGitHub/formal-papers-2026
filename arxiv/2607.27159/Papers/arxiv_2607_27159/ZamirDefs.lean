@@ -132,8 +132,8 @@ def adjBit (G : AdjGraph) (u v : ℕ) : Bool :=
 
 /-- Exact unfolding of `adjBit`. -/
 theorem adjBit_eq (G : AdjGraph) (u v : ℕ) :
-    adjBit G u v = (decide (u < G.n) && decide (v < G.n) && G.adj.getD (u * G.n + v) false) := by
-  rfl
+    adjBit G u v =
+      (decide (u < G.n) && decide (v < G.n) && G.adj.getD (u * G.n + v) false) := by rfl
 
 /-- `adjBit` is unconditionally irreflexive. -/
 theorem adjBit_irrefl (G : AdjGraph) (u : ℕ) : adjBit G u u = false := by

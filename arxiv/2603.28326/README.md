@@ -1,5 +1,7 @@
 # Towards verifying unsafe Rust programs against Rust's pointer-aliasing restrictions (`arXiv:2603.28326`)
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of the `λ_PA` mini-language, fractional-heap separation logic, view-shift
 and Hoare proof rules, operational borrow-flow soundness model, verified proof outlines, and
 aliasing-impossibility theorems from Wannes Tas and Bart Jacobs (`arXiv:2603.28326`), verified

@@ -1,5 +1,7 @@
 # Probabilistic Heterogeneous Stirling Numbers and Bell Polynomials
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`) of
 all 20 main results (Theorems 2.1–2.18, Lemma 2.19, Theorem 2.20) and foundational generating-function,
 moment, and limiting identities in Sections 1–2 of Taekyun Kim and Dae San Kim, *Probabilistic

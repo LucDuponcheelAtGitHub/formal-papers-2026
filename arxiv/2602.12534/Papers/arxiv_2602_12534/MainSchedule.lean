@@ -20,7 +20,7 @@ import Mathlib.Analysis.Complex.ExponentialBounds
 Formalization of the end-to-end sample complexity bound
 `N ≤ poly(d, R, k, 1/ζ, log(1/δ))^poly(σ, β, 1/ρ, 1/α)` and the realized arithmetic/DGT19
 work bound `algMainWork ≤ 10^15 * N^7` (`thm:main`, `main.tex` L366--385) for
-*Linear Regression with Unknown Truncation Beyond Gaussian Features* (`arXiv:2602.12534v1`), proved
+*Linear Regression with Unknown Truncation Beyond Gaussian Features* (`arXiv:2602.12534v2`), proved
 under standard Lean axioms:
 
 1. `mainSampleSize_le_poly_pow`: explicit $\mathrm{poly}^ {\mathrm{poly}}$ sample-complexity

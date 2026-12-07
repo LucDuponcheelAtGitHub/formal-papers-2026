@@ -45,9 +45,9 @@ All results are proved under standard Lean axioms.
 
 ## Source correspondence
 
-* `Number_field_extension_of_Ramanujan_id._Bansal.tex`:
-  - Eq. `\eqref{Bessel fn formula}`: `steenFunction_pair_eq_besselK`
-  - Eq. `\eqref{Defn of Z}` and its contour abscissa invariance / decay estimates:
+* `Number_field_extension_of_Ramanujan_id._Bansal.tex` (`arXiv:2610.21800v2`):
+  - Eq. (1.18) (`...:245–247`): `steenFunction_pair_eq_besselK`
+  - Eq. (1.19) (`...:252`) and its contour abscissa invariance / decay estimates:
     `integrable_koshliakovZ_vertical`, `exists_norm_koshliakovZ_le`, `koshliakovZ_indep_abscissa`
   - Specializations to $K = \mathbb{Q}$ for $k = 1, 2$: `koshliakovZ_one_zero_eq_exp`,
     `koshliakovZ_two_zero_eq_besselK`

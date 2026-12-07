@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Mustafa Bakr, Robin Wopalenski, "Exact
    Multimode Quantization of Superconducting Circuits via Boundary Admittance and Continued
-   Fractions", arXiv:2601.04407 (v1), https://arxiv.org/abs/2601.04407. Original paper copyright
+   Fractions", arXiv:2601.04407 (v3), https://arxiv.org/abs/2601.04407. Original paper copyright
    (c) 2026 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -66,7 +66,7 @@ virtual ground-state photon population of the quantum Rabi model.
 
 ## Source correspondence
 
-Corresponds to `arXiv:2601.04407v1`:
+Corresponds to `arXiv:2601.04407v3`:
 - Sec. 5.4, Sec. 5.5, Sec. 8.1:
   `isPositiveReal_sub_minConductance`, `isPositiveReal_inv_sub_minConductance`,
   `brune_shuntConductance_extraction`, `hasDerivAt_losslessBoundaryCondition_imagAxis`,
@@ -86,7 +86,7 @@ Corresponds to `arXiv:2601.04407v1`:
 
 ## Formalization Notes
 
-In `arXiv:2601.04407v1`:
+In `arXiv:2601.04407v3`:
 1. In Sec. 5.5 (`\label{eq:delta_s}`–`\label{eq:kappa_final}`), the complex Laplace variable
    $s_n = -\kappa_n / 2 + i\omega_n$ acquires the real shift
    $\delta s = -G_n / (2 C_n^{\mathrm{eff}})$, so

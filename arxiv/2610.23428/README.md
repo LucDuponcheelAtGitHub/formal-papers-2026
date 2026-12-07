@@ -1,5 +1,7 @@
 # Accelerated Born Series for High-Frequency Strong Scattering by Weakly Non-Radial Media
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of Mirza Karamehmedović and Faouzi Triki, *Accelerated Born series for high-frequency strong scattering by weakly non-radial media* (`arXiv:2610.23428`).
 
 ## Scope
@@ -8,9 +10,8 @@ All definitions, intermediate lemmas, spectral evolution equations, WKB action c
 
 ## Module Map
 
-- [`Papers/arxiv_2610_23428.lean`](Papers/arxiv_2610_23428/) — Root umbrella module re-exporting all twelve components.
 - [`Papers/arxiv_2610_23428/VolumePotential.lean`](Papers/arxiv_2610_23428/VolumePotential.lean) — Domains $(0, L)$ and $B_R(0) \subset \mathbb{R}^d$ ($d \in \{2, 3\}$), admissible 1D and weakly non-radial $d$-dimensional media, wave-equation contrast reduction, Helmholtz fundamental solutions, and compact Hilbert–Schmidt volume potentials $V_a(k)$ on $L^2$.
-- [`Papers/arxiv_2610_23428/Radiation.lean`](Papers/arxiv_2610_23428/Radiation.lean) — Exterior Sommerfeld outgoing radiation condition for the 3D volume potential outside $\overline{B_R(0)}$.
+- [`Papers/arxiv_2610_23428/Radiation.lean`](Papers/arxiv_2610_23428/Radiation.lean) — Exterior Sommerfeld outgoing radiation condition for the 2D and 3D volume potentials outside $\overline{B_R(0)}$.
 - [`Papers/arxiv_2610_23428/PreconditionerMinimax.lean`](Papers/arxiv_2610_23428/PreconditionerMinimax.lean) — Modified Born series operator $M_\gamma(k) = (1 - \gamma)I + \gamma k^2 V_q(k)$, convergence criteria, existence of first-quadrant overrelaxation parameters $\gamma$ under upper-half-plane strong scattering, relative residual identities and stopping indices, minimax contraction metric $\varrho(\gamma)$ existence on compact admissible boxes, and 5-variable real SOCP equivalence and convexity.
 - [`Papers/arxiv_2610_23428/WkbAction.lean`](Papers/arxiv_2610_23428/WkbAction.lean) — Lower-half-plane square-root branch $\sqrt{\cdot}$, affine homotopy profile $q_t(x) = (1 - t)q_0 + t q_{\mathrm{rad}}(x)$ with boundary positivity preservation, uniform $O(r)$ singularity cancellation for all real centrifugal constants $c_{\mathrm{ang}} \in \mathbb{R}$, and radial WKB action invariance.
 - [`Papers/arxiv_2610_23428/OneDimGreen.lean`](Papers/arxiv_2610_23428/OneDimGreen.lean) — One-dimensional Lippmann–Schwinger equation, outgoing Green transform $G_k$, Green's representation identity, and equivalence between the classical outgoing 1D Helmholtz boundary-value problem and the Lippmann–Schwinger equation.
@@ -22,12 +23,17 @@ All definitions, intermediate lemmas, spectral evolution equations, WKB action c
 - [`Papers/arxiv_2610_23428/NonRadialCorrection.lean`](Papers/arxiv_2610_23428/NonRadialCorrection.lean) — Almost-everywhere zero-mean angular perturbation property of $Q = (q - q_{\mathrm{rad}})/\eta$ and vanishing of the first-order spectral correction $\mu = 0$ on purely radial eigenmodes in $d = 2, 3$.
 - [`Papers/arxiv_2610_23428/ScatteringBenchmarks.lean`](Papers/arxiv_2610_23428/ScatteringBenchmarks.lean) — Analytical verification of the Section 4 smooth bump profile $\beta$, compactly supported 1D and 2D sources, unconditional MBS convergence for all three 1D media ($5 + 5\sin(2\pi x)$, $1 + x^2$, and piecewise constant steps $\mathbf{1}_{[0, 1/3]} + 2\,\mathbf{1}_{[2/3, 1]}$), 2D weakly non-radial medium ($\eta = 0.12$, $\|Q\|_\infty = 1$), nonzero $m = 1$ spectral correction $\mu \ne 0$, and strict minimax contractivity at tail radius $\delta = 0.25$.
 
+## Formalization Notes
+
+- `SolvesScatteringPDE1D` and `SolvesScatteringPDEEuclidean` in `VolumePotential.lean` formalize the classical $C^2$ formulation of the scattering boundary-value problems, and `solvesScatteringPDE1D_iff_lippmannSchwinger1D` in `OneDimGreen.lean` proves equivalence with `LippmannSchwinger1D` for continuous $q, f$ and $C^2([0, L])$ solutions $u$, whereas the 1D spectral localization (`spectrum_volumePotential1D_im_pos`) and unconditional MBS convergence (`exists_mbs_convergence_1D`) in `OneDimScattering.lean` hold in full $L^2(0, L)$ generality for all bounded admissible $L^\infty$ media (including discontinuous step profiles such as `stepsMedium1D`) and all $L^2(0, L)$ sources.
+- In `WkbModes.lean`, the leading-order WKB reductions, outgoing Robin boundary conditions, and exact action conservation laws ($H'(t) = 0$) are formalized directly for the scalar WKB spectral propagation differential equations (`SolvesWkbOde1D`, `SolvesWkbOde2D`, `SolvesWkbOde3D`), matching the paper's formal $o(1)$ high-frequency asymptotic step.
+
 ## Source & Attribution
 
 - **Title**: *Accelerated Born series for high-frequency strong scattering by weakly non-radial media*
 - **Creators / Authors**: Mirza Karamehmedović, Faouzi Triki
 - **Copyright**: Copyright © 2026 Mirza Karamehmedović, Faouzi Triki
-- **Preprint**: `arXiv:2610.23428` (<https://arxiv.org/abs/2610.23428>)
+- **Preprint**: `arXiv:2610.23428v1` (<https://arxiv.org/abs/2610.23428>)
 - **License**: Creative Commons Attribution 4.0 International (`CC BY 4.0`, <https://creativecommons.org/licenses/by/4.0/>; legal code: <https://creativecommons.org/licenses/by/4.0/legalcode>)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind pursuant to CC BY 4.0 Section 5 (<https://creativecommons.org/licenses/by/4.0/legalcode>).
 - **Adaptation / Modification Notice**: This directory is an AI-generated Lean 4 formalization and documentation adapted from the original preprint by translating mathematical definitions, theorem statements, and proofs into formal Lean 4 code.

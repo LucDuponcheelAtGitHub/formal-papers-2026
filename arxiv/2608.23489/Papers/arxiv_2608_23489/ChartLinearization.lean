@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
 Adapted (AI-generated Lean 4 formalization) from: Zak Sattar, "Geometric desingularisation of
-the sharp-to-smooth travelling wave transition", arXiv:2608.23489 (v1),
+the sharp-to-smooth travelling wave transition", arXiv:2608.23489 (v2),
 https://arxiv.org/abs/2608.23489. Original paper copyright (c) 2026 Zak Sattar, licensed under
 CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
 Section 5 of https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -22,7 +22,7 @@ import Mathlib.Analysis.Calculus.Deriv.Prod
 Jacobian linearizations, eigenvalues, and eigenvectors at the blow-up equilibria
 $Q_1^-, P_1 \in K_1$ (Lemma 7), $Q_2^0 \in K_2$ (Lemma 8), and $Q_3^+, P_3 \in K_3$ (Lemma 9)
 from Zak Sattar, *Geometric desingularisation of the sharp-to-smooth travelling wave transition*
-(`arXiv:2608.23489v1`, Sections 2.2–2.4).
+(`arXiv:2608.23489v2`, Sections 2.2–2.4).
 
 ## Main declarations
 

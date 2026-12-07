@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Michael Bücker, "The price of a weak shadow
    variable: inference under nonignorable missingness as relevance vanishes", arXiv:2610.14695
-   (v1), https://arxiv.org/abs/2610.14695. Original paper copyright (c) 2026 the author(s),
+   (v3), https://arxiv.org/abs/2610.14695. Original paper copyright (c) 2026 the author(s),
    licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without
    warranties (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications:
    mathematical statements and proofs translated and formalized in Lean 4; no endorsement by the
@@ -24,25 +24,25 @@ import Mathlib.Probability.Independence.Integration
 /-!
 # Representer Population Setup, Regularity Conditions, and Identification
 
-This module formalizes Sections 5.1 and Appendix `\label{sec-conditions}` of Michael Bücker's
+This module formalizes Sections 5.1 and Appendix B of Michael Bücker's
 "The price of a weak shadow variable: inference under nonignorable missingness as relevance
-vanishes" (`arXiv:2610.14695v1`):
+vanishes" (`arXiv:2610.14695v3`):
 
 - **Population quantities**: `designMatrix`, `rhsMatrix`, `missingSieveMean`, `representerCoeff`,
   `ridgeRepresenterCoeff`, `representerFn`, `representerWeight`, `ridgeRepresenterWeight`, and
   `popEstimatingFn`, together with the exact ridge bias identities.
-- **Regularity conditions** (`\label{def-M}`, `\label{def-rep}`, `\label{def-rep2}`,
-  `\label{def-mom}`, `\label{def-diff}`, `\label{def-cons}`): `NonSingularDesign`,
+- **Regularity conditions** (Appendix Condition B.1, Appendix Condition B.2, Appendix Condition B.3,
+  Appendix Condition B.4, Appendix Condition B.5, Appendix Condition B.6): `NonSingularDesign`,
   `RepresenterInSieve`, `DerivativeRepresenterInSieve`, `FourthMomentsFinite`,
   `EstimatingFnDifferentiable`, and `EstimatorConsistent`.
-- **Population representer identity** (`\label{eq-rep}`): under `ShadowExclusion` and positivity,
+- **Population representer identity** (eq. (15)): under `ShadowExclusion` and positivity,
   the conditional expectation reduces to the complete-data moment and `representerCoeff` is
   uniquely determined.
 
 All theorems are proved under standard Lean axioms.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2610_14695
 
@@ -70,7 +70,7 @@ variable {Ω ι κ B : Type*} [MeasurableSpace Ω] (P : Measure Ω)
   (R : Ω → ℝ) (a b : Ω → ι → ℝ) (ψ : Ω → B → κ → ℝ)
 
 /-- Population design matrix $M = E[R a b^{\mathrm{T}}]$. -/
-noncomputable def designMatrix : Matrix ι ι ℝ :=
+@[expose] noncomputable def designMatrix : Matrix ι ι ℝ :=
   Matrix.of fun i j ↦ ∫ ω, R ω * a ω i * b ω j ∂P
 
 theorem designMatrix_def :
@@ -81,7 +81,7 @@ theorem designMatrix_apply (i j : ι) :
     designMatrix P R a b i j = ∫ ω, R ω * a ω i * b ω j ∂P := rfl
 
 /-- Population right-hand side matrix $r(\beta) = E[R a \psi(\beta)^{\mathrm{T}}]$. -/
-noncomputable def rhsMatrix (β : B) : Matrix ι κ ℝ :=
+@[expose] noncomputable def rhsMatrix (β : B) : Matrix ι κ ℝ :=
   Matrix.of fun i j ↦ ∫ ω, R ω * a ω i * ψ ω β j ∂P
 
 theorem rhsMatrix_def (β : B) :
@@ -92,7 +92,7 @@ theorem rhsMatrix_apply (β : B) (i : ι) (j : κ) :
     rhsMatrix P R a ψ β i j = ∫ ω, R ω * a ω i * ψ ω β j ∂P := rfl
 
 /-- Missingness-weighted sieve mean $v = E[(1 - R) b]$. -/
-noncomputable def missingSieveMean : ι → ℝ :=
+@[expose] noncomputable def missingSieveMean : ι → ℝ :=
   fun j ↦ ∫ ω, (1 - R ω) * b ω j ∂P
 
 theorem missingSieveMean_def :
@@ -105,7 +105,7 @@ theorem missingSieveMean_apply (j : ι) :
 variable [Fintype ι] [DecidableEq ι]
 
 /-- Population sieve representer coefficient matrix $\Theta(\beta) = M^{-1} r(\beta)$. -/
-noncomputable def representerCoeff (β : B) : Matrix ι κ ℝ :=
+@[expose] noncomputable def representerCoeff (β : B) : Matrix ι κ ℝ :=
   (designMatrix P R a b)⁻¹ * rhsMatrix P R a ψ β
 
 theorem representerCoeff_def (β : B) :
@@ -118,7 +118,7 @@ theorem representerCoeff_apply (β : B) (i : ι) (j : κ) :
 
 /-- Regularized representer coefficient matrix $\Theta_\lambda(\beta) = (M + \lambda I)^{-1}
 r(\beta)$. -/
-noncomputable def ridgeRepresenterCoeff (lam : ℝ) (β : B) : Matrix ι κ ℝ :=
+@[expose] noncomputable def ridgeRepresenterCoeff (lam : ℝ) (β : B) : Matrix ι κ ℝ :=
   (designMatrix P R a b + lam • (1 : Matrix ι ι ℝ))⁻¹ * rhsMatrix P R a ψ β
 
 theorem ridgeRepresenterCoeff_def (lam : ℝ) (β : B) :
@@ -131,7 +131,7 @@ theorem ridgeRepresenterCoeff_apply (lam : ℝ) (β : B) (i : ι) (j : κ) :
       ((designMatrix P R a b + lam • (1 : Matrix ι ι ℝ))⁻¹ * rhsMatrix P R a ψ β) i j := rfl
 
 /-- Sieve representer function $\delta_0(\omega; \beta) = \Theta(\beta)^{\mathrm{T}} b(\omega)$. -/
-noncomputable def representerFn (β : B) (ω : Ω) : κ → ℝ :=
+@[expose] noncomputable def representerFn (β : B) (ω : Ω) : κ → ℝ :=
   (representerCoeff P R a b ψ β)ᵀ *ᵥ b ω
 
 theorem representerFn_def (β : B) :
@@ -142,7 +142,7 @@ theorem representerFn_apply (β : B) (ω : Ω) (j : κ) :
     representerFn P R a b ψ β ω j = ((representerCoeff P R a b ψ β)ᵀ *ᵥ b ω) j := rfl
 
 /-- Population representer weight $q = M^{-\mathrm{T}} v$. -/
-noncomputable def representerWeight : ι → ℝ :=
+@[expose] noncomputable def representerWeight : ι → ℝ :=
   (designMatrix P R a b)⁻¹ᵀ *ᵥ missingSieveMean P R b
 
 theorem representerWeight_def :
@@ -153,7 +153,7 @@ theorem representerWeight_apply (i : ι) :
     representerWeight P R a b i = ((designMatrix P R a b)⁻¹ᵀ *ᵥ missingSieveMean P R b) i := rfl
 
 /-- Regularized representer weight $q_\lambda = (M + \lambda I)^{-\mathrm{T}} v$. -/
-noncomputable def ridgeRepresenterWeight (lam : ℝ) : ι → ℝ :=
+@[expose] noncomputable def ridgeRepresenterWeight (lam : ℝ) : ι → ℝ :=
   (designMatrix P R a b + lam • (1 : Matrix ι ι ℝ))⁻¹ᵀ *ᵥ missingSieveMean P R b
 
 theorem ridgeRepresenterWeight_def (lam : ℝ) :
@@ -179,7 +179,7 @@ variable [Fintype κ] [DecidableEq κ]
 
 /-- Population estimating function $G_\lambda(\beta) = E[R \psi(\beta)] +
 \Theta_\lambda(\beta)^{\mathrm{T}} v$. -/
-noncomputable def popEstimatingFn (lam : ℝ) (β : B) : κ → ℝ :=
+@[expose] noncomputable def popEstimatingFn (lam : ℝ) (β : B) : κ → ℝ :=
   fun j ↦ ∫ ω, R ω * ψ ω β j ∂P +
     dotProduct ((ridgeRepresenterCoeff P R a b ψ lam β)ᵀ *ᵥ missingSieveMean P R b)
       (Pi.single j 1)
@@ -277,8 +277,9 @@ end MatrixDefs
 
 section RegularityConditions
 
-/-- Regularity condition (`\label{def-M}`): the design matrix `M` is nonsingular. -/
-def NonSingularDesign {ι : Type*} [Fintype ι] [DecidableEq ι] (M : Matrix ι ι ℝ) : Prop :=
+/-- Regularity condition (Appendix Condition B.1): the design matrix `M` is nonsingular. -/
+@[expose] def NonSingularDesign {ι : Type*} [Fintype ι] [DecidableEq ι] (M : Matrix ι ι ℝ) :
+    Prop :=
   IsUnit M
 
 theorem nonSingularDesign_def {ι : Type*} [Fintype ι] [DecidableEq ι] (M : Matrix ι ι ℝ) :
@@ -288,9 +289,9 @@ theorem nonSingularDesign_iff_det_ne_zero {ι : Type*} [Fintype ι] [DecidableEq
     (M : Matrix ι ι ℝ) : NonSingularDesign M ↔ M.det ≠ 0 := by
   simp [NonSingularDesign, Matrix.isUnit_iff_isUnit_det]
 
-/-- Regularity condition (`\label{def-rep}`): the representer equation admits a solution in
+/-- Regularity condition (Appendix Condition B.2): the representer equation admits a solution in
 the linear span of the sieve `b`. -/
-def RepresenterInSieve {Ω 𝓨 𝓧 ι κ : Type*} [MeasurableSpace Ω] [MeasurableSpace 𝓨]
+@[expose] def RepresenterInSieve {Ω 𝓨 𝓧 ι κ : Type*} [MeasurableSpace Ω] [MeasurableSpace 𝓨]
     [MeasurableSpace 𝓧] [Fintype ι] (P : Measure Ω) (R : Ω → ℝ) (Y : Ω → 𝓨) (X : Ω → 𝓧)
     (b : Ω → ι → ℝ) (ψ₀ : Ω → κ → ℝ) : Prop :=
   ∃ C : Matrix ι κ ℝ,
@@ -310,9 +311,10 @@ theorem representerInSieve_def {Ω 𝓨 𝓧 ι κ : Type*} [MeasurableSpace Ω]
             MeasurableSpace.comap (fun ω' ↦ (R ω', Y ω', X ω')) inferInstance] ω = ψ₀ ω j :=
   Iff.rfl
 
-/-- Regularity condition (`\label{def-rep2}`): each column of the derivative $\partial\psi/\partial
-\beta^{\mathrm{T}}$ admits a representer in the span of `b` on a neighborhood of `β₀`. -/
-def DerivativeRepresenterInSieve {Ω 𝓨 𝓧 ι : Type*} {p : ℕ} [MeasurableSpace Ω]
+/-- Regularity condition (Appendix Condition B.3): each column of the derivative
+$\partial\psi/\partial\beta^{\mathrm{T}}$ admits a representer in the span of `b` on a
+neighborhood of `β₀`. -/
+@[expose] def DerivativeRepresenterInSieve {Ω 𝓨 𝓧 ι : Type*} {p : ℕ} [MeasurableSpace Ω]
     [MeasurableSpace 𝓨] [MeasurableSpace 𝓧] [Fintype ι] (P : Measure Ω) (R : Ω → ℝ)
     (Y : Ω → 𝓨) (X : Ω → 𝓧) (b : Ω → ι → ℝ) (ψ : Ω → (Fin p → ℝ) → (Fin p → ℝ))
     (β₀ : Fin p → ℝ) : Prop :=
@@ -330,9 +332,9 @@ theorem derivativeRepresenterInSieve_def {Ω 𝓨 𝓧 ι : Type*} {p : ℕ} [Me
           (fun ω j ↦ fderiv ℝ (fun β' ↦ ψ ω β' j) β (Pi.single k 1)) :=
   Iff.rfl
 
-/-- Regularity condition (`\label{def-mom}`): finite fourth moments of `a`, `b`, `ψ(β₀)`, and
+/-- Regularity condition (Appendix Condition B.4): finite fourth moments of `a`, `b`, `ψ(β₀)`, and
 `δ₀`. -/
-def FourthMomentsFinite {Ω ι κ : Type*} [MeasurableSpace Ω] [Fintype ι] [Fintype κ]
+@[expose] def FourthMomentsFinite {Ω ι κ : Type*} [MeasurableSpace Ω] [Fintype ι] [Fintype κ]
     (P : Measure Ω) (a b : Ω → ι → ℝ) (ψ₀ δ₀ : Ω → κ → ℝ) : Prop :=
   MemLp a 4 P ∧ MemLp b 4 P ∧ MemLp ψ₀ 4 P ∧ MemLp δ₀ 4 P
 
@@ -341,9 +343,9 @@ theorem fourthMomentsFinite_def {Ω ι κ : Type*} [MeasurableSpace Ω] [Fintype
     FourthMomentsFinite P a b ψ₀ δ₀ ↔
       MemLp a 4 P ∧ MemLp b 4 P ∧ MemLp ψ₀ 4 P ∧ MemLp δ₀ 4 P := Iff.rfl
 
-/-- Regularity condition (`\label{def-diff}`): `ψ` is $C^1$ near `β₀` with $L^4$-envelope `D` and
-nonsingular complete-data Jacobian `H`. -/
-def EstimatingFnDifferentiable {Ω : Type*} {p : ℕ} [MeasurableSpace Ω] (P : Measure Ω)
+/-- Regularity condition (Appendix Condition B.5): `ψ` is $C^1$ near `β₀` with $L^4$-envelope `D`
+and nonsingular complete-data Jacobian `H`. -/
+@[expose] def EstimatingFnDifferentiable {Ω : Type*} {p : ℕ} [MeasurableSpace Ω] (P : Measure Ω)
     (ψ : Ω → (Fin p → ℝ) → (Fin p → ℝ)) (β₀ : Fin p → ℝ) : Prop :=
   ∃ (N : Set (Fin p → ℝ)) (D : Ω → ℝ),
     N ∈ 𝓝 β₀ ∧
@@ -363,9 +365,9 @@ theorem estimatingFnDifferentiable_def {Ω : Type*} {p : ℕ} [MeasurableSpace �
         IsUnit (Matrix.of fun j k ↦ ∫ ω, fderiv ℝ (fun β' ↦ ψ ω β' j) β₀ (Pi.single k 1) ∂P) :=
   Iff.rfl
 
-/-- Regularity condition (`\label{def-cons}`): consistency $\hat{\beta}_\lambda \to \beta_0$ in
+/-- Regularity condition (Appendix Condition B.6): consistency $\hat{\beta}_\lambda \to \beta_0$ in
 probability. -/
-def EstimatorConsistent {Ω E : Type*} [MeasurableSpace Ω] [EDist E]
+@[expose] def EstimatorConsistent {Ω E : Type*} [MeasurableSpace Ω] [EDist E]
     (P : Measure Ω) (βHat : ℕ → Ω → E) (β₀ : E) : Prop :=
   TendstoInMeasure P βHat atTop (fun _ ↦ β₀)
 
@@ -518,7 +520,7 @@ theorem condExp_response_eq_of_shadowExclusion {Ω 𝓨 𝓧 𝓩 : Type*} [Meas
       integral_iUnion hf' hdisj hR_int.integrableOn]
     exact tsum_congr fun n ↦ ih n (measure_lt_top P (f n))
 
-/-- **Population representer identity** (`\label{eq-rep}`): if `δ₀` is `(Y, X, Z)`-measurable,
+/-- **Population representer identity** (eq. (15)): if `δ₀` is `(Y, X, Z)`-measurable,
 `ψ₀` is `(Y, X)`-measurable, `P[R | (Y, X, Z)] = P[R | (Y, X)] > 0` a.s., and `E[δ₀ | R=1, X, Y]
 = ψ₀` a.s., then `P[δ₀ | Y, X] = ψ₀` a.s. and `E[R ψ₀ + (1 - R) δ₀] = E[ψ₀]`. -/
 theorem integral_representer_eq_of_condExp {Ω 𝓨 𝓧 𝓩 : Type*} [MeasurableSpace Ω]
@@ -650,7 +652,7 @@ theorem integral_representer_eq_of_condExp {Ω 𝓨 𝓧 𝓩 : Type*} [Measurab
   rw [integral_sub hδ_int hRδ_int, hRδ_eq, hδ_eq]
   ring
 
-/-- **Population representer identity under `ShadowExclusion`** (`\label{eq-rep}`). -/
+/-- **Population representer identity under `ShadowExclusion`** (eq. (15)). -/
 theorem integral_representer_eq_of_shadowExclusion {Ω 𝓨 𝓧 𝓩 : Type*} [MeasurableSpace Ω]
     [StandardBorelSpace Ω] [MeasurableSpace 𝓨] [MeasurableSpace 𝓧] [MeasurableSpace 𝓩]
     {P : Measure Ω} [IsFiniteMeasure P] {Y : Ω → 𝓨} {X : Ω → 𝓧} {Z : Ω → 𝓩} {R : Ω → ℝ}

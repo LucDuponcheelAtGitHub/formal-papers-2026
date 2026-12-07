@@ -1,5 +1,7 @@
 # Interval-Valued Optimization Problems for Strongly LU-E-Invex and Strongly LU-E-Preinvex Functions
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of Tauheed, Akhlad Iqbal, and Amir Suhail, *Interval-Valued Optimization Problems for Strongly LU-$\mathcal{E}$-Invex and Strongly LU-$\mathcal{E}$-Preinvex Functions* ([arXiv:2602.23704v1](https://arxiv.org/abs/2602.23704v1), submitted 2026-02-27; source at `main.tex`).
 
 ## Source & Attribution

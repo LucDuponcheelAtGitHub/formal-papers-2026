@@ -1,5 +1,7 @@
 # CORAL: Constrained Oblique Rotation with Anchored Loadings for Fidelity-Constrained Decorrelation
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of the mathematical theory of **CORAL: Constrained Oblique Rotation with Anchored Loadings for Fidelity-Constrained Decorrelation** (`arXiv:2608.15319v1`) by Lawrence V. Fulton, Christopher P. Fulton, Arvind Sharma, and Aleksandar Tomić. All declarations live strictly inside `namespace Papers.arxiv_2608_15319` and are verified unconditionally under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`); see `## Formalization Notes` for a prose precision clarification on the bottleneck vs. sum-optimal PCA comparison at `sn-article.tex:935, 1105`.
 
 ## Formalization Notes

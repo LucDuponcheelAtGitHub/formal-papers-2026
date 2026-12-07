@@ -1,5 +1,7 @@
 # Formalization of `arXiv:2609.30529v1`
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of Jorge Pedraza Arpasi, *The importance of the change-of-variables
 integration technique in deriving the PDFs of important probability distributions*
 (`arXiv:2609.30529v1`), constructed under standard Lean axioms (`propext`, `Classical.choice`,

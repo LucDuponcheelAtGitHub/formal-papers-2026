@@ -1,5 +1,7 @@
 # Multilinear Algebraic Branching Programs and the Min-Partition Rank Method
 
+> This formalization is of the published version of the paper (DOI `10.4230/LIPIcs.CCC.2026.22`) — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then, e.g. in a subsequent revision or extended publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 (`v4.36.0`) formalization of *Multilinear Algebraic Branching Programs and the Min-Partition Rank Method* by Théo Borém Fabris, Nutan Limaye, Srikanth Srinivasan, and Amir Yehudayoff (LIPIcs CCC 2026, `doi:10.4230/LIPIcs.CCC.2026.22`).
 
 Every theorem, lemma, observation, and corollary of the paper—including Raz's $n^{\Omega(\ln n)}$ multilinear formula lower bound (Theorem 1), the Alon–Kumar–Volk unbalancing lower bound (Observation 13), the Csáki–Erdős–Révész bridge-excursion bound (repaired Lemma 17), the gluing upper bound (Theorem 18), the random-walk discrete Fréchet distance bound (Lemma 22 and Theorem 23 / Theorem 8), the two-way equivalence between full-rank multilinear ABPs and balanced-chain set systems (Theorems 3, 24–26, 28), the superpolynomial mlABP vs. multilinear formula separation (Corollary 27), the $2^{\Omega(n^{1/5})}$ lower bound for sums of interval mlABPs (Theorem 29 / Corollary 9), and the Section 5.5 set-multilinear characterizations and lower bounds—is proved without `sorry` strictly under standard Lean axioms.

@@ -62,7 +62,7 @@ Rate--Distortion Reconstruction of Convex Apartness Scenes* (`arXiv:2606.18486v1
 ## Source correspondence
 
 * `main.tex` (`arXiv:2606.18486v1`), Sections 6 and 7,
-  Equations `\label{eq:rate}`, and `\label{eq:objective}`.
+  Eq. (9) (`main.tex:405`) and Eq. (15) (`main.tex:488`).
 
 ## Formalization Notes
 
@@ -284,9 +284,11 @@ theorem separationLoss_nonneg {E J : Type*} {d L : ℕ} [Fintype E] [DecidableEq
     (tbl : ApartnessTable E) (V : PolytopeScene E J d)
     (u : Fin L → EuclideanSpace ℝ (Fin d)) (τ γ : ℝ) :
     0 ≤ separationLoss tbl V u τ γ := by
+  dsimp only [separationLoss]
   refine Finset.sum_nonneg fun p _ ↦ ?_
-  dsimp only
-  split_ifs <;> exact sq_nonneg _
+  by_cases hbit : tbl.bit p.1.1 p.1.2 = true
+  · simp only [hbit, ↓reduceIte]; exact sq_nonneg _
+  · simp only [hbit, Bool.false_eq_true, ↓reduceIte]; exact sq_nonneg _
 
 /-- Zero-loss characterization of `separationLoss`: `separationLoss tbl V u τ γ = 0` if and only
 if every separated pair `(A, B)` has smooth margin `Δ_{A,B} ≥ γ` and every crossing pair `(A, B)`
@@ -352,7 +354,12 @@ theorem certificateLoss_nonneg {E J : Type*} {d L : ℕ} [Fintype E] [DecidableE
     (u : Fin L → EuclideanSpace ℝ (Fin d)) (τ γ : ℝ) :
     0 ≤ certificateLoss tbl V u τ γ := by
   dsimp only [certificateLoss]
-  refine add_nonneg (Finset.sum_nonneg fun p _ ↦ ?_) (Finset.sum_nonneg fun p _ ↦ ?_)
+  refine add_nonneg
+    (Finset.sum_nonneg
+      (s := (disjointPairs E).attach.filter fun p ↦ p.1 ∈ maximalSeparations tbl) fun p _ ↦ ?_)
+    (Finset.sum_nonneg
+      (s := (disjointPairs E).attach.filter fun p ↦ p.1 ∈ minimalRadonPartitions tbl)
+      fun p _ ↦ ?_)
   · exact mul_nonneg (Nat.cast_nonneg _) (sq_nonneg _)
   · exact mul_nonneg (Nat.cast_nonneg _) (sq_nonneg _)
 
@@ -388,6 +395,7 @@ theorem viewpointRobustness_nonneg {E J : Type*} {d L : ℕ} [Fintype E] [Decida
     0 ≤ viewpointRobustness tbl V u τ_C := by
   have hL_pos : (0 : ℝ) < L := Nat.cast_pos.mpr (NeZero.pos L)
   dsimp only [viewpointRobustness]
+  change 0 ≤ ∑ p ∈ (disjointPairs E).attach.filter fun p ↦ tbl.bit p.1.1 p.1.2 = true, _
   refine Finset.sum_nonneg fun p _ ↦ ?_
   have hsum :
       ∑ l : Fin L, logisticSigmoid

@@ -25,19 +25,19 @@ import Mathlib.Tactic.Ring
 
 Formalizes the minimax interchange, inner LP strong duality, and equivalence
 between the three-level RR-RS problem and the mixed-integer program
-(`\label{mipf0}`--`\label{mipf1}`) from Section 2 of `arXiv:2608.15836`, together with the
-corresponding unbounded reformulation (`\label{mipfu0}`--`\label{mipfu1}` and
-`\label{mipau0}`--`\label{mipau1}`) from Section 5.
+(Eqs. (8)–(14)) from Section 2 of `arXiv:2608.15836`, together with the
+corresponding unbounded reformulation (Eqs. (43)–(49) and
+Eqs. (50)–(55)) from Section 5.
 
 ## Main results
 
 * `inner_max_eq_dual_min`: strong LP duality for the inner uncertainty-set maximization problem.
 * `adversarial_eq_minimax_and_lp`: simultaneous equality of the adversarial value, minimax
-  interchange, and adversarial LP (`\label{mipa0}`--`\label{mipa10}`), with
+  interchange, and adversarial LP (Eqs. (15)–(20)), with
   attainment at an extreme point of `advPolyhedron`.
 * `mip_clamp_beta_le`: clamping `β` to `[0, 1]` preserves feasibility and weakly lowers cost.
 * `rrrs_eq_mip_min`: exact equivalence of RR-RS and MIP
-  (`\label{mipf0}`--`\label{mipf1}`).
+  (Eqs. (8)–(14)).
 * `unboundedAdversarial_eq_lp`, `unboundedRRRS_eq_mip_min`: Section 5 unbounded counterparts.
 -/
 
@@ -322,7 +322,7 @@ private theorem exists_optimal_extremePoint_advPolyhedron {inst : RRRSInstance K
 
 /-- For a fixed `x ∈ X`, the adversarial value `\max_{c ∈ U(Γ)} \min_{y ∈ X(x, r)} cᵀy`, the
 minimax-interchanged value, and the adversarial LP
-(`\label{mipa0}`--`\label{mipa10}`) all exist, coincide, and are attained at a vertex (extreme
+(Eqs. (15)–(20)) all exist, coincide, and are attained at a vertex (extreme
 point) of `advPolyhedron inst x` (Section 2 of `arXiv:2608.15836`). -/
 theorem adversarial_eq_minimax_and_lp {inst : RRRSInstance K} {x : ItemIdx inst → K}
     (hx : x ∈ firstStageSet inst) :
@@ -704,7 +704,7 @@ theorem mip_clamp_beta_le {inst : RRRSInstance K} {x y α : ItemIdx inst → K} 
     linarith
 
 /-- Equivalence between the three-level RR-RS problem and the mixed-integer
-program (`\label{mipf0}`--`\label{mipf1}`) (Section 2 of `arXiv:2608.15836`). -/
+program (Eqs. (8)–(14)) (Section 2 of `arXiv:2608.15836`). -/
 theorem rrrs_eq_mip_min (inst : RRRSInstance K) :
     ∃ v : K,
       IsRRRSVal inst v ∧
@@ -878,7 +878,7 @@ private theorem exists_optimal_extremePoint_unboundedAdvPolyhedron {inst : RRRSI
   exact ⟨z_ext, hz_ext_mem, by rw [← hcObj_eq, hcz_ext, hcObj_eq, hz₀_val]⟩
 
 /-- For a fixed `x ∈ X`, the unbounded adversarial value (`Δ = ∞`, Section 5) coincides with the
-optimal value of the unbounded adversarial LP (`\label{mipau0}`--`\label{mipau1}`), and is
+optimal value of the unbounded adversarial LP (Eqs. (50)–(55)), and is
 attained at an extreme point (vertex) of `unboundedAdvPolyhedron inst x`. -/
 theorem unboundedAdversarial_eq_lp {inst : RRRSInstance K} {x : ItemIdx inst → K}
     (hx : x ∈ firstStageSet inst) :
@@ -1155,7 +1155,7 @@ theorem unboundedAdversarial_eq_lp {inst : RRRSInstance K} {x : ItemIdx inst →
   exact ⟨v, hAdv, hLP_min, exists_optimal_extremePoint_unboundedAdvPolyhedron hLP_min⟩
 
 /-- Equivalence between the unbounded RR-RS problem and the unbounded MIP
-(`\label{mipfu0}`--`\label{mipfu1}`, Section 5 of `arXiv:2608.15836`). -/
+(Eqs. (43)–(49), Section 5 of `arXiv:2608.15836`). -/
 theorem unboundedRRRS_eq_mip_min (inst : RRRSInstance K) :
     ∃ v : K,
       IsUnboundedRRRSVal inst v ∧

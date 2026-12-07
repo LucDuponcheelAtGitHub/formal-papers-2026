@@ -35,7 +35,7 @@ Corresponds to `appendix.tex` (`Lemma B.6`).
   see `README.md#formalization-notes`.
 -/
 
-@[expose] public section
+public section
 
 open Filter MeasureTheory ProbabilityTheory
 open scoped Matrix NNReal RealInnerProductSpace Topology

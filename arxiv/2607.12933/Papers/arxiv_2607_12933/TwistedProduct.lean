@@ -15,7 +15,7 @@ public import PaperLib.Combinatorics.LatinSquare.Quantum.Sudoku
 /-!
 # Small-Order Classicality and Twisted Kronecker Products of MOQLS
 
-This module formalizes two foundational pillars for `arXiv:2607.12933v1`:
+This module formalizes two foundational pillars for `arXiv:2607.12933v2`:
 
 1. **Classicality of small-order quantum Latin squares (`n ≤ 3`)**: every quantum Latin square on
    a finite carrier of cardinality at most `3` is classical (`isClassical_of_card_le_three`),

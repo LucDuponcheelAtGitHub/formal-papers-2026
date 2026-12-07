@@ -1,5 +1,7 @@
 # Neural Stringology Based Cryptanalysis of EChaCha20 (`arXiv:2604.13289`)
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of the mathematical definitions, equations, and Lemma 1 of Victor Kebande,
 *"Neural Stringology Based Cryptanalysis of EChaCha20"* (`arXiv:2604.13289`), proved under
 standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`).

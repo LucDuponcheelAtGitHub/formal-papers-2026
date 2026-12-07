@@ -32,7 +32,7 @@ import Mathlib.Topology.Constructions
 # Routh–Hurwitz Coefficient Bounds, Slice Positivity, and Open Parameter Region
 
 This module formalizes Steps 1–3 of Section 2 and Lemma 3 of Castañeda and Rebollo-Perdomo
-(`arXiv:2610.09176v2`):
+(`arXiv:2610.09176v1`):
 
 1. **Step 1 (`charCoeff2_pos`)**: global positivity of the quadratic characteristic coefficient
    `c₂(μ, x, z) > 0` for `0 < μ < 1323 / 18650`.
@@ -65,7 +65,7 @@ This module formalizes Steps 1–3 of Section 2 and Lemma 3 of Castañeda and Re
 
 ## Source correspondence
 
-- Source file: `version-final-v2.tex` (`arXiv:2610.09176v2`).
+- Source file: `version-final-v2.tex` (`arXiv:2610.09176v1`).
 - Step 1 (, line 432): `charCoeff2_pos`.
 - Step 2 (, lines 435–496): `auxPolyF3_ge`, `auxPolyF3_pos_of_not_mem`,
   `auxPolyF4_ge`, `auxPolyF4_pos_of_not_mem`, `auxPolyF3_mul_auxPolyF4_ge`,

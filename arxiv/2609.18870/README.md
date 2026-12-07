@@ -1,5 +1,7 @@
 # A non-trivial bound for 3AP-intersecting families
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of Peter Keevash, *"A non-trivial bound for 3AP-intersecting families"* (`arXiv:2609.18870v1`).
 
 ## Source & Attribution

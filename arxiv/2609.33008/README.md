@@ -1,5 +1,7 @@
 # A Statistical Theory for Blind Denoising: Minimax Estimation of the Noise Level from a Single Sample (`arXiv:2609.33008v1`)
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Complete Lean 4 formalization of Zhuoer Shen, *"A statistical theory for blind denoising: minimax estimation of the noise level from a single sample"* (`arXiv:2609.33008v1`, submitted 2026-09-26).
 
 All formalized definitions, intermediate lemmas, propositions, and main minimax theorems are proved under **standard Lean axioms** (`propext`, `Classical.choice`, `Quot.sound`) with zero megatheorem axioms and zero `sorry`s.

@@ -15,6 +15,7 @@ public import Mathlib.Analysis.Calculus.FDeriv.Basic
 public import Papers.arxiv_2609_22066.JetSpaces
 public import Papers.arxiv_2609_22066.NonlocalCalculus
 
+import Mathlib.Analysis.Calculus.FDeriv.Equiv
 import Mathlib.Analysis.Calculus.FDeriv.Prod
 import Mathlib.Analysis.Calculus.IteratedDeriv.Lemmas
 import Mathlib.MeasureTheory.Integral.Bochner.Basic
@@ -42,7 +43,7 @@ Ghazanfari, and Gahramanov (`arXiv:2609.22066v1`).
 
 ## Source correspondence
 
-Section 2 (`\label{NL formalism}`, Part II, lines 167–176) and Section 3 (line 373) of
+Section 2 (Part II, lines 167–176) and Section 3 (line 373) of
 `article_arxiv.tex` (`arXiv:2609.22066v1`).
 
 ## Formalization Notes
@@ -102,23 +103,23 @@ theorem spatialPartialRefl_eq_of_hasFDerivAt {N n : ℕ}
 
 private lemma fderiv_snd_eq_zero_of_local {E₁ E₂ : Type*} [NormedAddCommGroup E₁]
     [NormedSpace ℝ E₁] [NormedAddCommGroup E₂] [NormedSpace ℝ E₂] {F : E₁ × E₂ → ℝ}
-    (hloc : ∀ p₁ p₂, F (p₁, p₂) = F (p₁, 0)) (p : E₁ × E₂) (w : E₂) :
+    (hloc : ∀ p₁ p₂, F (p₁, p₂) = F (p₁, 0)) {p : E₁ × E₂} (hd : DifferentiableAt ℝ F p)
+    (w : E₂) :
     fderiv ℝ F p (0, w) = 0 := by
-  by_cases hd : DifferentiableAt ℝ F p
-  · have hg : HasFDerivAt (fun q : E₂ ↦ (p.1, q)) (ContinuousLinearMap.inr ℝ E₁ E₂) p.2 :=
-      (hasFDerivAt_const p.1 p.2).prodMk (hasFDerivAt_id p.2)
-    have hcomp := hd.hasFDerivAt.comp p.2 hg
-    have hconst : (F ∘ fun q : E₂ ↦ (p.1, q)) = fun _ ↦ F (p.1, 0) := funext fun q ↦ hloc p.1 q
-    rw [hconst] at hcomp
-    exact DFunLike.congr_fun (hcomp.unique (hasFDerivAt_const (F (p.1, 0)) p.2)) w
-  · simp [fderiv_zero_of_not_differentiableAt hd]
+  have hg : HasFDerivAt (fun q : E₂ ↦ (p.1, q)) (ContinuousLinearMap.inr ℝ E₁ E₂) p.2 :=
+    (hasFDerivAt_const p.1 p.2).prodMk (hasFDerivAt_id p.2)
+  have hcomp := hd.hasFDerivAt.comp p.2 hg
+  have hconst : (F ∘ fun q : E₂ ↦ (p.1, q)) = fun _ ↦ F (p.1, 0) := funext fun q ↦ hloc p.1 q
+  rw [hconst] at hcomp
+  exact DFunLike.congr_fun (hcomp.unique (hasFDerivAt_const (F (p.1, 0)) p.2)) w
 
 theorem spatialPartialRefl_eq_zero_of_local {N n : ℕ}
     {F : SpatialJet N n × SpatialJet N n → ℝ}
     (hloc : ∀ p₁ p₂ : SpatialJet N n, F (p₁, p₂) = F (p₁, 0))
-    (p : SpatialJet N n × SpatialJet N n) (α : Fin N) (k : Fin (n + 1)) :
+    {p : SpatialJet N n × SpatialJet N n} (hd : DifferentiableAt ℝ F p)
+    (α : Fin N) (k : Fin (n + 1)) :
     spatialPartialRefl F p α k = 0 :=
-  fderiv_snd_eq_zero_of_local hloc p (Pi.single α (Pi.single k 1))
+  fderiv_snd_eq_zero_of_local hloc hd (Pi.single α (Pi.single k 1))
 
 private lemma spatialJet_basis_decomp {N n : ℕ} (w : SpatialJet N n) :
     w = ∑ α : Fin N, ∑ k : Fin (n + 1), w α k • Pi.single α (Pi.single k (1 : ℝ)) := by
@@ -227,7 +228,7 @@ theorem genFuncDeriv_const {N n : ℕ} (c : ℝ) (φ : ℝ → Fin N → ℝ) (x
 coincides with `genFuncDeriv`. -/
 theorem generalizedEulerLagrange_timeIndep_eq_genFuncDeriv {N n : ℕ}
     {L : FieldJet N n × FieldJet N n → ℝ} {F : SpatialJet N n × SpatialJet N n → ℝ}
-    (hL : ∀ p₁ p₂ : FieldJet N n, L (p₁, p₂) = F (p₁.2, p₂.2))
+    (hL : ∀ p₁ p₂ : FieldJet N n, L (p₁, p₂) = F (p₁.2, p₂.2)) (hF : Differentiable ℝ F)
     (u : ℝ → ℝ → Fin N → ℝ) (x t : ℝ) (α : Fin N) :
     generalizedEulerLagrange L u x t α = genFuncDeriv F (fun y ↦ u y t) x α := by
   let P : (FieldJet N n × FieldJet N n) →L[ℝ] (SpatialJet N n × SpatialJet N n) :=
@@ -239,26 +240,13 @@ theorem generalizedEulerLagrange_timeIndep_eq_genFuncDeriv {N n : ℕ}
       (∀ β k, partialJetLoc L p β k = spatialPartialLoc F (p.1.2, p.2.2) β k) ∧
       (∀ β k, partialJetRefl L p β k = spatialPartialRefl F (p.1.2, p.2.2) β k) := by
     intro p
-    by_cases hd : DifferentiableAt ℝ F (p.1.2, p.2.2)
-    · have hfd : HasFDerivAt L ((fderiv ℝ F (p.1.2, p.2.2)).comp P) p := by
-        rw [hLP]; exact hd.hasFDerivAt.comp p P.hasFDerivAt
-      refine ⟨fun β ↦ ?_, fun β ↦ ?_, fun β k ↦ ?_, fun β k ↦ ?_⟩
-      · rw [partialVelLoc_eq_of_hasFDerivAt hfd β]; exact (fderiv ℝ F (p.1.2, p.2.2)).map_zero
-      · rw [partialVelRefl_eq_of_hasFDerivAt hfd β]; exact (fderiv ℝ F (p.1.2, p.2.2)).map_zero
-      · rw [partialJetLoc_eq_of_hasFDerivAt hfd β k, spatialPartialLoc_def]; rfl
-      · rw [partialJetRefl_eq_of_hasFDerivAt hfd β k, spatialPartialRefl_def]; rfl
-    · have hndL : ¬ DifferentiableAt ℝ L p := fun hdL ↦ by
-        let s : (SpatialJet N n × SpatialJet N n) → (FieldJet N n × FieldJet N n) :=
-          fun q ↦ ((p.1.1, q.1), (p.2.1, q.2))
-        have hs : DifferentiableAt ℝ s (p.1.2, p.2.2) :=
-          ((differentiableAt_const _).prodMk differentiableAt_fst).prodMk
-            ((differentiableAt_const _).prodMk differentiableAt_snd)
-        have hFs : F = L ∘ s := funext fun q ↦ (hL (p.1.1, q.1) (p.2.1, q.2)).symm
-        have hp_eq : s (p.1.2, p.2.2) = p := by ext <;> rfl
-        exact hd (hFs ▸ hp_eq ▸ hdL.comp (p.1.2, p.2.2) hs)
-      simp [partialVelLoc_def, partialVelRefl_def, partialJetLoc_def, partialJetRefl_def,
-        spatialPartialLoc_def, spatialPartialRefl_def, fderiv_zero_of_not_differentiableAt hndL,
-        fderiv_zero_of_not_differentiableAt hd]
+    have hfd : HasFDerivAt L ((fderiv ℝ F (p.1.2, p.2.2)).comp P) p := by
+      rw [hLP]; exact (hF (p.1.2, p.2.2)).hasFDerivAt.comp p P.hasFDerivAt
+    refine ⟨fun β ↦ ?_, fun β ↦ ?_, fun β k ↦ ?_, fun β k ↦ ?_⟩
+    · rw [partialVelLoc_eq_of_hasFDerivAt hfd β]; exact (fderiv ℝ F (p.1.2, p.2.2)).map_zero
+    · rw [partialVelRefl_eq_of_hasFDerivAt hfd β]; exact (fderiv ℝ F (p.1.2, p.2.2)).map_zero
+    · rw [partialJetLoc_eq_of_hasFDerivAt hfd β k, spatialPartialLoc_def]; rfl
+    · rw [partialJetRefl_eq_of_hasFDerivAt hfd β k, spatialPartialRefl_def]; rfl
   have hjet : ∀ y : ℝ, ((spaceTimeJetPair N n u y t).1.2, (spaceTimeJetPair N n u y t).2.2) =
       spatialJetPair N n (fun z ↦ u z t) y := fun y ↦ by
     rw [spaceTimeJetPair_fst, spaceTimeJetPair_snd, spaceTimeJet_snd_eq_spatialJet,
@@ -268,15 +256,14 @@ theorem generalizedEulerLagrange_timeIndep_eq_genFuncDeriv {N n : ℕ}
   simp_rw [(hpart _).1, (hpart _).2.1, (hpart _).2.2.1, (hpart _).2.2.2, hjet,
     deriv_const, sub_zero]
 
-/-- Space-time generalized functional derivative (Eq. `\label{eq:GFD}`) agrees with
-`generalizedEulerLagrange`. -/
+/-- Reduction of `genFuncDeriv` to `genFuncDerivLocal` when `F` depends only on local jets. -/
 theorem genFuncDeriv_of_local {N n : ℕ}
     {F : SpatialJet N n × SpatialJet N n → ℝ}
-    (hloc : ∀ p₁ p₂ : SpatialJet N n, F (p₁, p₂) = F (p₁, 0))
+    (hloc : ∀ p₁ p₂ : SpatialJet N n, F (p₁, p₂) = F (p₁, 0)) (hF : Differentiable ℝ F)
     (φ : ℝ → Fin N → ℝ) (x : ℝ) (α : Fin N) :
     genFuncDeriv F φ x α = genFuncDerivLocal F φ x α := by
   have hrefl : genFuncDerivReflected F φ (-x) α = 0 := by
-    simp [genFuncDerivReflected_def, spatialPartialRefl_eq_zero_of_local hloc]
+    simp [genFuncDerivReflected_def, spatialPartialRefl_eq_zero_of_local hloc (hF _)]
   rw [genFuncDeriv_def, hrefl, add_zero]
 
 private lemma fderiv_uncurry_snd {E₁ E₂ : Type*} [NormedAddCommGroup E₁] [NormedSpace ℝ E₁]
@@ -374,17 +361,9 @@ theorem genFuncDerivNonAut_const_smul {N n : ℕ} (c : ℝ)
     intro v k z
     have hfun : (fun y ↦ fderiv ℝ ((c • F) y) (spatialJetPair N n φ y) v) =
         fun y ↦ c * fderiv ℝ (F y) (spatialJetPair N n φ y) v := funext fun y ↦ by
-      rcases eq_or_ne c 0 with rfl | hc
-      · change fderiv ℝ (fun q ↦ (0 : ℝ) * F y q) (spatialJetPair N n φ y) v =
-          (0 : ℝ) * fderiv ℝ (F y) (spatialJetPair N n φ y) v
-        simp
-      · change fderiv ℝ (c • F y) _ v = _
-        by_cases hd : DifferentiableAt ℝ (F y) (spatialJetPair N n φ y)
-        · rw [fderiv_const_smul hd, smul_apply, smul_eq_mul]
-        · have hnd : ¬ DifferentiableAt ℝ (c • F y) (spatialJetPair N n φ y) := fun hcd ↦
-            hd ((show F y = c⁻¹ • (c • F y) by ext q; simp [inv_mul_cancel_left₀ hc]) ▸
-              hcd.const_smul c⁻¹)
-          simp [fderiv_zero_of_not_differentiableAt hd, fderiv_zero_of_not_differentiableAt hnd]
+      change fderiv ℝ (c • F y) (spatialJetPair N n φ y) v = _
+      rw [fderiv_const_smul_field]
+      simp [smul_eq_mul]
     rw [hfun]
     have hmul := iteratedDeriv_fun_const_smul_field c
       (fun y ↦ fderiv ℝ (F y) (spatialJetPair N n φ y) v) (x := z) (n := k)
@@ -773,35 +752,17 @@ theorem genFuncDeriv_eq_zero_of_parity_antisymm {N n : ℕ}
     (hanti : ∀ p₁ p₂ : SpatialJet N n, F (p₂, p₁) = -F (p₁, p₂))
     (φ : ℝ → Fin N → ℝ) (x : ℝ) (α : Fin N) :
     genFuncDeriv F φ x α = 0 := by
-  let swap : (SpatialJet N n × SpatialJet N n) → (SpatialJet N n × SpatialJet N n) :=
-    fun p ↦ (p.2, p.1)
-  let swapL : (SpatialJet N n × SpatialJet N n) →L[ℝ] (SpatialJet N n × SpatialJet N n) :=
-    (ContinuousLinearMap.snd ℝ (SpatialJet N n) (SpatialJet N n)).prod
-      (ContinuousLinearMap.fst ℝ (SpatialJet N n) (SpatialJet N n))
-  have hswap_d : ∀ p, DifferentiableAt ℝ swap p :=
-    fun _ ↦ differentiableAt_snd.prodMk differentiableAt_fst
-  have hswap_fd : ∀ p, HasFDerivAt swap swapL p :=
-    fun p ↦ (hasFDerivAt_snd (p := p)).prodMk (hasFDerivAt_fst (p := p))
-  have hFe : F ∘ swap = -F := funext fun p ↦ hanti p.1 p.2
+  let swapE := ContinuousLinearEquiv.prodComm ℝ (SpatialJet N n) (SpatialJet N n)
+  have hFe : F ∘ swapE = -F := funext fun p ↦ hanti p.1 p.2
   have hpart : ∀ (p₁ p₂ : SpatialJet N n) (k : Fin (n + 1)),
       spatialPartialRefl F (p₂, p₁) α k = -spatialPartialLoc F (p₁, p₂) α k := by
     intro p₁ p₂ k
     rw [spatialPartialRefl_def, spatialPartialLoc_def]
-    by_cases hd : DifferentiableAt ℝ F (p₁, p₂)
-    · have hde : DifferentiableAt ℝ F (p₂, p₁) := by
-        have h1 : DifferentiableAt ℝ (F ∘ swap) (p₁, p₂) := by rw [hFe]; exact hd.neg
-        exact DifferentiableAt.comp (g := F ∘ swap) (f := swap) (p₂, p₁) h1 (hswap_d (p₂, p₁))
-      have hc1 : HasFDerivAt (F ∘ swap) ((fderiv ℝ F (p₂, p₁)).comp swapL) (p₁, p₂) :=
-        hde.hasFDerivAt.comp (p₁, p₂) (hswap_fd (p₁, p₂))
-      have hc2 : HasFDerivAt (-F) (-(fderiv ℝ F (p₁, p₂))) (p₁, p₂) := hd.hasFDerivAt.neg
-      rw [hFe] at hc1
-      simpa [swapL] using DFunLike.congr_fun (hc1.unique hc2) (Pi.single α (Pi.single k 1), 0)
-    · have hnde : ¬ DifferentiableAt ℝ F (p₂, p₁) := fun hde ↦ by
-        have h1 : DifferentiableAt ℝ (F ∘ swap) (p₁, p₂) :=
-          DifferentiableAt.comp (g := F) (f := swap) (p₁, p₂) hde (hswap_d (p₁, p₂))
-        rw [hFe] at h1
-        exact hd (by simpa using h1.neg)
-      simp [fderiv_zero_of_not_differentiableAt hd, fderiv_zero_of_not_differentiableAt hnde]
+    have hcomp := DFunLike.congr_fun
+      (swapE.comp_right_fderiv (f := F) (x := (p₁, p₂)))
+      (Pi.single α (Pi.single k 1), 0)
+    rw [hFe, fderiv_neg] at hcomp
+    simpa [swapE] using hcomp.symm
   simp only [genFuncDeriv_def, genFuncDerivLocal_def, genFuncDerivReflected_def,
     ← Finset.sum_add_distrib]
   refine Finset.sum_eq_zero fun k _ ↦ ?_

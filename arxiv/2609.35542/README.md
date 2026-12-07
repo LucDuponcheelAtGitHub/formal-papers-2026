@@ -1,12 +1,14 @@
-# Classification of Finite Left-Simple Skew Braces (`arXiv:2609.35542`)
+# Classification of Finite Left-Simple Skew Braces (`arXiv:2609.35542v1`)
+
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
 
 Lean 4 formalization of Marco Damele, *Classification of finite left-simple skew braces*
-(`mainA.tex`, `arXiv:2609.35542`).
+(`mainA.tex`, `arXiv:2609.35542v1`).
 
 ## Formalization Notes
 
 Reference source: Marco Damele, *Classification of finite left-simple skew braces*,
-`mainA.tex` (`arXiv:2609.35542`).
+`mainA.tex` (`arXiv:2609.35542v1`).
 
 ### 1. Proof Inequality in Lemma 2.2 (`lem:out-bounds`, `mainA.tex:209`)
 
@@ -41,7 +43,7 @@ Reference source: Marco Damele, *Classification of finite left-simple skew brace
 - **Title**: *Classification of finite left-simple skew braces*
 - **Author(s)**: Marco Damele
 - **Copyright**: Dedicated to the public domain under CC0 1.0 Universal (CC0 1.0) Public Domain Dedication.
-- **Source**: https://arxiv.org/abs/2609.35542 (`arXiv:2609.35542`); arXiv math.GR (2026)
+- **Source**: https://arxiv.org/abs/2609.35542v1 (`arXiv:2609.35542v1`); arXiv math.GR (2026)
 - **Source Paper License**: CC0 1.0 Universal (CC0 1.0) Public Domain Dedication (https://creativecommons.org/publicdomain/zero/1.0/, legal code: https://creativecommons.org/publicdomain/zero/1.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 4(b) of CC0 1.0; see https://creativecommons.org/publicdomain/zero/1.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` are an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.

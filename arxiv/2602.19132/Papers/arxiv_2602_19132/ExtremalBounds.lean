@@ -26,7 +26,7 @@ This module formalizes Section 4 ("Extremal properties of polynomials with zeros
 circle", `main.tex` lines 417–466) and the reflected positive-coefficient extremal polynomial
 remark (`main.tex` line 582) of Dmitrishin, Gray, and Stokolos, *Reciprocal Polynomials with Zeros
 on the Unit Circle and Derivatives of Chebyshev Polynomials of the Second Kind*
-(`arXiv:2602.19132v1`), proved in Lean with standard axioms:
+(`arXiv:2602.19132v2`), proved in Lean with standard axioms:
 
 1. **Sufficient $\ell^1$ unit-circle criterion**:
    `sum_abs_coeff_derivative_antisymmetricReciprocalPoly`,
@@ -89,7 +89,7 @@ on the Unit Circle and Derivatives of Chebyshev Polynomials of the Second Kind*
 
 ## Source correspondence
 
-* `main.tex` (`arXiv:2602.19132v1`), Section 4 (lines 417–466) and
+* `main.tex` (`arXiv:2602.19132v2`), Section 4 (lines 417–466) and
   Section 5 concluding remark (line 582):
   * `\label{lem3}` (lines 426–436): `sum_abs_coeff_derivative_antisymmetricReciprocalPoly`,
     `allRootsOnUnitCircle_of_sum_abs_le_one`,
@@ -121,11 +121,11 @@ on the Unit Circle and Derivatives of Chebyshev Polynomials of the Second Kind*
 
 ## Formalization Notes
 
-* **Abstract coefficient bound (`main.tex` line 38, `arXiv:2602.19132v1`)**: writes
+* **Abstract coefficient bound (`main.tex` line 38, `arXiv:2602.19132v2`)**: writes
   $|\gamma_j| \le \binom{s}{j}\binom{N+s+1}{j}^{-1}$ instead of the body's
   $\binom{s}{j}\binom{N+s+1}{j}\binom{N}{j}^{-1}$ (`thm4`). Refuted directly at $N = 1, s = 1$
   (`|\gamma_1| = 3 > 1/3`) in `abstract_coeff_bound_refutation`.
-* **Section 4, sparse $s = 2$ upper bound for odd $N$ (`main.tex` line 465, `arXiv:2602.19132v1`)**:
+* **Section 4, sparse $s = 2$ upper bound for odd $N$ (`main.tex` line 465, `arXiv:2602.19132v2`)**:
   for $P(z) = (1 - z^{N+3}) + \gamma_2 (z^2 - z^{N+1})$, line 465 states that $\gamma_2 \le 1$ for
   odd $N$ and $\gamma_2 \ge -1$ for even $N$. When $N = 2m + 3$ is odd, substituting $w = z^2$
   identifies $P(z) = q_{m+3}(z^2)$ (`sparseGamma2Poly_two_mul_add_three_eq_comp_X_sq`), whose degree

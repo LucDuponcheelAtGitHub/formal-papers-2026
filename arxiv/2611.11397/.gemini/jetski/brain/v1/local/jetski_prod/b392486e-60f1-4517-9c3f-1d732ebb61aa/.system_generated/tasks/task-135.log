@@ -1,8 +1,0 @@
-✔ [12496/12500] Built Papers.arxiv_2611_11397.HermiteChart (6.6s)
-✔ [12498/12500] Built Papers.arxiv_2611_11397.HermiteRealization (12s)
-Build completed successfully (12500 jobs).
-duplicate-declarations: checked 16 local modules and 8649 dependency modules; no duplicate declarations.
-axioms: audited 1019 declaration(s) in [Papers]; all within foundational axioms [propext, Classical.choice, Quot.sound] + 1 valid PaperLib megatheorem(s).
-axioms-used: ["propext","Classical.choice","Quot.sound","RingHom.exists_differencePicardVessiotRingFor_of_no_proper_gauge"]
-[«arxiv-2611-11397»/Papers_arxiv_2611_11397:default] Axiom audit: 3528 declarations checked; axioms used: [Quot.sound, _private.PaperLib.RingTheory.DifferenceRing.PicardVessiot.0.RingHom.exists_differencePicardVessiotRingFor_of_no_proper_gauge.megatheoremAx, Classical.choice, propext]
--- Linting passed for «arxiv-2611-11397»/Papers_arxiv_2611_11397:default.

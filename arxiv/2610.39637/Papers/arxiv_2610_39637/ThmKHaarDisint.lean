@@ -12,10 +12,12 @@ module
 
 public import PaperLib.Dynamics.Ergodic.AbelianKroneckerFactor
 public import Mathlib.Data.Finsupp.Basic
+public import Mathlib.MeasureTheory.Function.ConditionalExpectation.Basic
 public import Mathlib.Probability.Kernel.Disintegration.StandardBorel
 public import Mathlib.Topology.ContinuousMap.StoneWeierstrass
 public import Papers.arxiv_2610_39637.ThmKBasic
 
+import Mathlib.MeasureTheory.Function.ConditionalExpectation.Real
 import Mathlib.MeasureTheory.Function.ContinuousMapDense
 import Mathlib.Probability.Kernel.Composition.IntegralCompProd
 import Mathlib.Probability.Kernel.MeasurableIntegral
@@ -35,9 +37,12 @@ unconditionally under standard Lean axioms on canonical `Mathlib` and `PaperLib`
    `lem_kron_b_unique`).
 3. Disintegrations `dis μ κ` and fiberwise conditional expectations `tilde μ κ F` over rotation
    factors `IsRotationFactor`, establishing product reconstruction, fiber concentration, the
-   defining projection identity, and almost-everywhere equivariance.
-4. Weak-mixing projection characterization (`lem_kron_c`, `isWeaklyMixingFunction_sub_tilde`,
-   `IsWeaklyMixingFunction.tilde_ae_eq_zero`) and pullback under factor maps.
+   conditional-expectation identification `IsRotationFactor.ae_eq_condExp_tilde`, the defining
+   projection identity, and almost-everywhere equivariance.
+4. Full $L^2$ Kronecker conditional expectation and spectral/weak-mixing characterization
+   (`lem_kron_c`, `lem_kron_c_tilde`, `lem_kron_c_weaklyMixing`,
+   `isWeaklyMixingFunction_sub_tilde`, `IsWeaklyMixingFunction.tilde_ae_eq_zero`) and pullback
+   under factor maps.
 
 ## Main declarations
 
@@ -49,19 +54,22 @@ unconditionally under standard Lean axioms on canonical `Mathlib` and `PaperLib`
 * `Papers.arxiv_2610_39637.lem_kron_a`, `Papers.arxiv_2610_39637.lem_kron_b_unique`,
   `Papers.arxiv_2610_39637.lem_kron_b`.
 * `Papers.arxiv_2610_39637.IsRotationFactor`, `Papers.arxiv_2610_39637.dis`,
-  `Papers.arxiv_2610_39637.tilde`, `Papers.arxiv_2610_39637.lem_kron_c`.
+  `Papers.arxiv_2610_39637.tilde`, `Papers.arxiv_2610_39637.IsRotationFactor.ae_eq_condExp_tilde`,
+  `Papers.arxiv_2610_39637.lem_kron_c`, `Papers.arxiv_2610_39637.lem_kron_c_tilde`,
+  `Papers.arxiv_2610_39637.lem_kron_c_weaklyMixing`.
 
 ## Source correspondence
 
 * `sections/thmK.tex`:
-  * Definition `\label{K:def:kron}` (lines 350–360): `MeasureTheory.IsAbelianKroneckerMap`,
+  * Definition 2.7 (lines 350–360): `MeasureTheory.IsAbelianKroneckerMap`,
     `IsRotationFactor`.
-  * Lemma `\label{K:lem:kron}` (a)–(c) (lines 362–412): `lem_kron_a`, `lem_kron_b_unique`,
-    `lem_kron_b`, `lem_kron_c`, `isWeaklyMixingFunction_sub_tilde`,
-    `IsWeaklyMixingFunction.tilde_ae_eq_zero`.
+  * Lemma 2.8 (a)–(c) (lines 362–412): `lem_kron_a`, `lem_kron_b_unique`,
+    `lem_kron_b`, `lem_kron_c`, `lem_kron_c_tilde`, `lem_kron_c_weaklyMixing`,
+    `isWeaklyMixingFunction_sub_tilde`, `IsWeaklyMixingFunction.tilde_ae_eq_zero`.
   * Disintegrations (lines 414–434): `dis`, `tilde`,
     `IsRotationFactor.map_prodMk_eq_compProd`, `IsRotationFactor.ae_dis_preimage_singleton`,
-    `IsRotationFactor.integral_comp_mul_tilde`, `IsRotationFactor.ae_tilde_vadd`.
+    `IsRotationFactor.ae_eq_condExp_tilde`, `IsRotationFactor.integral_comp_mul_tilde`,
+    `IsRotationFactor.ae_tilde_vadd`.
 
 ## Formalization Notes
 
@@ -589,7 +597,7 @@ theorem tendsto_rotation_folnerSumAvg_l2 {G : AbelianKroneckerGroup α → ℂ}
         (memLp_two_iff_integrable_sq_norm (hHk γ).meas.aestronglyMeasurable).mp ((hHk γ).memLp 2)]
       simp only [integral_add_right_abelianKroneckerHaar α (fun z ↦ ‖H z‖ ^ 2)]
       rw [Finset.sum_const, nsmul_eq_mul, ← mul_assoc,
-        inv_mul_cancel₀ (isFolnerSeq_card_pos hΦ N).ne', one_mul]
+        inv_mul_cancel₀ (Nat.cast_pos.mpr (hΦ.nonempty N).card_pos).ne', one_mul]
     have hint3 : Integrable (fun z ↦ folnerSumAvg (Φ N)
         fun γ ↦ ‖H (z + abelianKroneckerHom α γ)‖ ^ 2) (abelianKroneckerHaar α) := by
       refine (hb1.integrable (μ := abelianKroneckerHaar α)).re.congr (.of_forall fun z ↦ ?_)
@@ -1083,6 +1091,163 @@ theorem IsRotationFactor.tilde_sub_tilde [StandardBorelSpace Y] {μ : Measure Y}
   change tilde μ κ (fun y ↦ F y - tilde μ κ F (κ y)) z = 0
   rw [tilde_sub hF hG, hz, sub_self]
 
+private lemma IsRotationFactor.tilde_congr_ae_general [StandardBorelSpace Y] {μ : Measure Y}
+    [IsProbabilityMeasure μ] {κ : Y → AbelianKroneckerGroup α} (h : IsRotationFactor μ α κ)
+    {F G : Y → ℂ} (hFG : F =ᵐ[μ] G) :
+    tilde μ κ F =ᵐ[abelianKroneckerHaar α] tilde μ κ G := by
+  obtain ⟨N, hsub, hNm, hN0⟩ := exists_measurable_superset_of_null hFG
+  have hmeas : MeasurableSet {p : AbelianKroneckerGroup α × Y | p.2 ∉ N} :=
+    (hNm.preimage measurable_snd).compl
+  have h1 : ∀ᵐ p ∂(μ.map fun y ↦ (κ y, y)), p.2 ∉ N := by
+    rw [ae_map_iff (h.measurable.prodMk measurable_id').aemeasurable hmeas]
+    exact measure_eq_zero_iff_ae_notMem.mp hN0
+  rw [h.map_prodMk_eq_compProd] at h1
+  filter_upwards [Measure.ae_ae_of_ae_compProd h1] with z hz
+  refine integral_congr_ae (hz.mono fun y hy ↦ ?_)
+  by_contra hne
+  exact hy (hsub hne)
+
+/-- Conditional expectation identification for arbitrary `F ∈ L¹(μ)`:
+`μ[F | comap κ _] =ᵐ[μ] tilde μ κ F ∘ κ`. -/
+theorem IsRotationFactor.ae_eq_condExp_tilde [StandardBorelSpace Y] {μ : Measure Y}
+    [IsProbabilityMeasure μ] {κ : Y → AbelianKroneckerGroup α} (h : IsRotationFactor μ α κ)
+    {F : Y → ℂ} (hF : Integrable F μ) :
+    μ[F | MeasurableSpace.comap κ inferInstance] =ᵐ[μ] fun y ↦ tilde μ κ F (κ y) := by
+  have hm : MeasurableSpace.comap κ inferInstance ≤ ‹MeasurableSpace Y› := h.measurable.comap_le
+  have : IsFiniteMeasure (μ.trim hm) := isFiniteMeasure_trim hm
+  set F₀ : Y → ℂ := hF.aestronglyMeasurable.mk F
+  have hF₀_sm : StronglyMeasurable F₀ := hF.aestronglyMeasurable.stronglyMeasurable_mk
+  have hFF₀ : F =ᵐ[μ] F₀ := hF.aestronglyMeasurable.ae_eq_mk
+  have hF₀_int : Integrable F₀ μ := hF.congr hFF₀
+  have ht0_sm : StronglyMeasurable (tilde μ κ F₀) := hF₀_sm.integral_kernel (κ := dis μ κ)
+  have ht0_comp_sm :
+      StronglyMeasurable[MeasurableSpace.comap κ inferInstance] (fun y ↦ tilde μ κ F₀ (κ y)) :=
+    ht0_sm.comp_measurable (comap_measurable κ)
+  have hsnd_eq : (abelianKroneckerHaar α ⊗ₘ dis μ κ).map Prod.snd = μ := by
+    rw [← h.map_prodMk_eq_compProd,
+      Measure.map_map measurable_snd (h.measurable.prodMk measurable_id')]
+    exact Measure.map_id
+  have hF₀_snd : Integrable (fun p : AbelianKroneckerGroup α × Y ↦ F₀ p.2)
+      (abelianKroneckerHaar α ⊗ₘ dis μ κ) := by
+    rw [← hsnd_eq] at hF₀_int
+    exact (integrable_map_measure hF₀_sm.aestronglyMeasurable measurable_snd.aemeasurable).mp
+      hF₀_int
+  have ht0_int : Integrable (tilde μ κ F₀) (abelianKroneckerHaar α) := by
+    have hnorm : Integrable (fun z ↦ ∫ y, ‖F₀ y‖ ∂dis μ κ z) (abelianKroneckerHaar α) :=
+      ((Measure.integrable_compProd_iff hF₀_snd.aestronglyMeasurable).mp hF₀_snd).2
+    refine hnorm.mono' ht0_sm.aestronglyMeasurable (.of_forall fun z ↦ ?_)
+    exact norm_integral_le_integral_norm _
+  have ht0_comp_int : Integrable (fun y ↦ tilde μ κ F₀ (κ y)) μ := by
+    rw [← h.map_eq] at ht0_int
+    exact (integrable_map_measure ht0_sm.aestronglyMeasurable h.measurable.aemeasurable).mp ht0_int
+  have hce0 : (fun y ↦ tilde μ κ F₀ (κ y)) =ᵐ[μ] μ[F | MeasurableSpace.comap κ inferInstance] := by
+    refine ae_eq_condExp_of_forall_setIntegral_eq hm hF
+      (fun s _ _ ↦ ht0_comp_int.integrableOn) (fun s hs _ ↦ ?_) ht0_comp_sm.aestronglyMeasurable
+    rcases hs with ⟨t, ht, rfl⟩
+    have e1 : ∫ y in κ ⁻¹' t, tilde μ κ F₀ (κ y) ∂μ =
+        ∫ z in t, tilde μ κ F₀ z ∂abelianKroneckerHaar α := by
+      rw [← h.map_eq]
+      exact (setIntegral_map ht ht0_sm.aestronglyMeasurable h.measurable.aemeasurable).symm
+    have e2 : ∫ z in t, tilde μ κ F₀ z ∂abelianKroneckerHaar α =
+        ∫ p in t ×ˢ (Set.univ : Set Y), F₀ p.2 ∂(abelianKroneckerHaar α ⊗ₘ dis μ κ) := by
+      rw [Measure.setIntegral_compProd ht MeasurableSet.univ hF₀_snd.integrableOn]
+      simp
+    have e3 : ∫ p in t ×ˢ (Set.univ : Set Y), F₀ p.2 ∂(abelianKroneckerHaar α ⊗ₘ dis μ κ) =
+        ∫ y in κ ⁻¹' t, F₀ y ∂μ := by
+      rw [← h.map_prodMk_eq_compProd]
+      have hsm_snd : AEStronglyMeasurable (fun p : AbelianKroneckerGroup α × Y ↦ F₀ p.2)
+          (μ.map fun y ↦ (κ y, y)) :=
+        (hF₀_sm.comp_measurable measurable_snd).aestronglyMeasurable
+      rw [setIntegral_map (ht.prod MeasurableSet.univ) hsm_snd
+        (h.measurable.prodMk measurable_id').aemeasurable]
+      have hpre : (fun y ↦ (κ y, y)) ⁻¹' (t ×ˢ (Set.univ : Set Y)) = κ ⁻¹' t := by
+        ext y; simp
+      rw [hpre]
+    have e4 : ∫ y in κ ⁻¹' t, F₀ y ∂μ = ∫ y in κ ⁻¹' t, F y ∂μ :=
+      setIntegral_congr_ae (h.measurable ht) (hFF₀.symm.mono fun _ hy _ ↦ hy)
+    exact e1.trans (e2.trans (e3.trans e4))
+  have ht_eq : tilde μ κ F₀ =ᵐ[abelianKroneckerHaar α] tilde μ κ F :=
+    h.tilde_congr_ae_general hFF₀.symm
+  have ht_pull : (fun y ↦ tilde μ κ F₀ (κ y)) =ᵐ[μ] fun y ↦ tilde μ κ F (κ y) := by
+    rw [← h.map_eq] at ht_eq
+    exact ae_of_ae_map h.measurable.aemeasurable ht_eq
+  exact hce0.symm.trans ht_pull
+
+/-- For any `F ∈ L²(μ)`, its disintegration expectation `tilde μ κ F` lies in
+`L²(abelianKroneckerHaar α)`. -/
+theorem IsRotationFactor.memLp_tilde [StandardBorelSpace Y] {μ : Measure Y}
+    [IsProbabilityMeasure μ] {κ : Y → AbelianKroneckerGroup α} (h : IsRotationFactor μ α κ)
+    {F : Y → ℂ} (hF : MemLp F 2 μ) :
+    MemLp (tilde μ κ F) 2 (abelianKroneckerHaar α) := by
+  have hce : MemLp (μ[F | MeasurableSpace.comap κ inferInstance]) 2 μ := hF.condExp one_le_two
+  have hcomp : MemLp (fun y ↦ tilde μ κ F (κ y)) 2 μ :=
+    hce.ae_eq (h.ae_eq_condExp_tilde (hF.integrable one_le_two))
+  have hsm : AEStronglyMeasurable (tilde μ κ F) (abelianKroneckerHaar α) := by
+    have hF₀_sm : StronglyMeasurable (hF.aestronglyMeasurable.mk F) :=
+      hF.aestronglyMeasurable.stronglyMeasurable_mk
+    exact (hF₀_sm.integral_kernel (κ := dis μ κ)).aestronglyMeasurable.congr
+      (h.tilde_congr_ae_general hF.aestronglyMeasurable.ae_eq_mk.symm)
+  rw [← h.map_eq] at hsm ⊢
+  exact (memLp_map_measure_iff hsm h.measurable.aemeasurable).mpr hcomp
+
+/-- Disintegration projection identity for arbitrary `L²` functions `G ∈ L²(m_K)` and
+`F ∈ L²(μ)`: `∫ y, G (κ y) * F y ∂μ = ∫ z, G z * tilde μ κ F z ∂m_K`. -/
+theorem IsRotationFactor.integral_comp_mul_tilde_memLp [StandardBorelSpace Y] {μ : Measure Y}
+    [IsProbabilityMeasure μ] {κ : Y → AbelianKroneckerGroup α} (h : IsRotationFactor μ α κ)
+    {G : AbelianKroneckerGroup α → ℂ} (hG : MemLp G 2 (abelianKroneckerHaar α))
+    {F : Y → ℂ} (hF : MemLp F 2 μ) :
+    ∫ y, G (κ y) * F y ∂μ = ∫ z, G z * tilde μ κ F z ∂abelianKroneckerHaar α := by
+  set G₀ : AbelianKroneckerGroup α → ℂ := hG.aestronglyMeasurable.mk G
+  have hG₀_sm : StronglyMeasurable G₀ := hG.aestronglyMeasurable.stronglyMeasurable_mk
+  have hGG₀ : G =ᵐ[abelianKroneckerHaar α] G₀ := hG.aestronglyMeasurable.ae_eq_mk
+  have hG₀_l2 : MemLp G₀ 2 (abelianKroneckerHaar α) := hG.ae_eq hGG₀
+  set F₀ : Y → ℂ := hF.aestronglyMeasurable.mk F
+  have hF₀_sm : StronglyMeasurable F₀ := hF.aestronglyMeasurable.stronglyMeasurable_mk
+  have hFF₀ : F =ᵐ[μ] F₀ := hF.aestronglyMeasurable.ae_eq_mk
+  have hF₀_l2 : MemLp F₀ 2 μ := hF.ae_eq hFF₀
+  have hG_pull : (fun y ↦ G (κ y)) =ᵐ[μ] fun y ↦ G₀ (κ y) := by
+    rw [← h.map_eq] at hGG₀
+    exact ae_of_ae_map h.measurable.aemeasurable hGG₀
+  have hlhs : ∫ y, G (κ y) * F y ∂μ = ∫ y, G₀ (κ y) * F₀ y ∂μ := by
+    refine integral_congr_ae ?_
+    filter_upwards [hG_pull, hFF₀] with y hy1 hy2
+    rw [hy1, hy2]
+  have hrhs : ∫ z, G z * tilde μ κ F z ∂abelianKroneckerHaar α =
+      ∫ z, G₀ z * tilde μ κ F₀ z ∂abelianKroneckerHaar α := by
+    refine integral_congr_ae ?_
+    filter_upwards [hGG₀, h.tilde_congr_ae_general hFF₀] with z hz1 hz2
+    rw [hz1, hz2]
+  rw [hlhs, hrhs]
+  have hm : Measurable fun p : AbelianKroneckerGroup α × Y ↦ G₀ p.1 * F₀ p.2 :=
+    (hG₀_sm.measurable.comp measurable_fst).mul (hF₀_sm.measurable.comp measurable_snd)
+  have e1 : ∫ y, G₀ (κ y) * F₀ y ∂μ = ∫ p, G₀ p.1 * F₀ p.2 ∂(μ.map fun y ↦ (κ y, y)) :=
+    (integral_map (h.measurable.prodMk measurable_id').aemeasurable
+      hm.aestronglyMeasurable).symm
+  have hfst_l2 : MemLp (fun p : AbelianKroneckerGroup α × Y ↦ G₀ p.1) 2
+      (abelianKroneckerHaar α ⊗ₘ dis μ κ) := by
+    have hfst : (abelianKroneckerHaar α ⊗ₘ dis μ κ).map Prod.fst = abelianKroneckerHaar α :=
+      Measure.fst_compProd _ _
+    rw [← hfst] at hG₀_l2
+    exact (memLp_map_measure_iff hG₀_sm.aestronglyMeasurable measurable_fst.aemeasurable).mp hG₀_l2
+  have hsnd_l2 : MemLp (fun p : AbelianKroneckerGroup α × Y ↦ conj (F₀ p.2)) 2
+      (abelianKroneckerHaar α ⊗ₘ dis μ κ) := by
+    have hsnd : (abelianKroneckerHaar α ⊗ₘ dis μ κ).map Prod.snd = μ := by
+      rw [← h.map_prodMk_eq_compProd,
+        Measure.map_map measurable_snd (h.measurable.prodMk measurable_id')]
+      exact Measure.map_id
+    have hF₀_conj : MemLp (fun y ↦ conj (F₀ y)) 2 μ :=
+      hF₀_l2.mono (Complex.continuous_conj.comp_aestronglyMeasurable hF₀_sm.aestronglyMeasurable)
+        (.of_forall fun _ ↦ by simp)
+    rw [← hsnd] at hF₀_conj
+    exact (memLp_map_measure_iff
+      (Complex.continuous_conj.comp_aestronglyMeasurable hF₀_sm.aestronglyMeasurable)
+      measurable_snd.aemeasurable).mp hF₀_conj
+  have hint : Integrable (fun p : AbelianKroneckerGroup α × Y ↦ G₀ p.1 * F₀ p.2)
+      (abelianKroneckerHaar α ⊗ₘ dis μ κ) := by
+    simpa [starRingEnd_self_apply] using integrable_mul_conj hfst_l2 hsnd_l2
+  rw [e1, h.map_prodMk_eq_compProd, Measure.integral_compProd hint]
+  simp only [integral_const_mul, tilde_def]
+
 end Disintegrations
 
 /-! ### 5. Kronecker conditional expectation and weak mixing (`lem_kron_c`) -/
@@ -1144,31 +1309,93 @@ theorem IsWeaklyMixingFunction.tilde_ae_eq_zero [Countable Γ] [MeasurableSpace 
       funext fun _ ↦ mul_comm _ _, ← h2, ← h1]
   congr 1; funext y; exact mul_comm _ _
 
-/-- Biconditional characterization (`lem_kron_c`): for a Kronecker map `κ` and bounded measurable
-`F : Y → ℂ`, `tilde μ κ F =ᵐ 0` if and only if `F` is weakly mixing under `Γ`. -/
+/-- Fiberwise form of Lemma 2.8(c) for arbitrary `F ∈ L²(μ)`: `tilde μ κ F =ᵐ 0` if and only if
+the Bochner–Herglotz spectral measure `spectralMeasure μ F` has no atoms. -/
+theorem lem_kron_c_tilde [Countable Γ] [MeasurableSpace Y] [StandardBorelSpace Y] [AddAction Γ Y]
+    [MeasurableConstVAdd Γ Y] {α : Γ →+ CountableTorus} {μ : Measure Y} [IsProbabilityMeasure μ]
+    [VAddInvariantMeasure Γ Y μ] {κ : Y → AbelianKroneckerGroup α}
+    (hκ : IsAbelianKroneckerMap μ α κ) {F : Y → ℂ} (hF : MemLp F 2 μ) :
+    tilde μ κ F =ᵐ[abelianKroneckerHaar α] 0 ↔
+      ∀ ψ : DualGroup Γ, spectralMeasure (Γ := Γ) μ F {ψ} = 0 := by
+  rw [lem_wiener_c_spectral_no_atoms_iff (Γ := Γ) μ hF]
+  have hrot := isRotationFactor_of_isAbelianKroneckerMap hκ
+  constructor
+  · intro h0 g hg he
+    obtain ⟨G, hGm, hgG⟩ := hκ.eigen g hg he
+    have hGl2 : MemLp G 2 (abelianKroneckerHaar α) := by
+      rw [← hκ.map_eq]
+      exact (memLp_map_measure_iff hGm.aestronglyMeasurable hκ.measurable.aemeasurable).mpr
+        (hg.ae_eq hgG)
+    have hGconj : MemLp (fun z ↦ conj (G z)) 2 (abelianKroneckerHaar α) :=
+      hGl2.mono (Complex.continuous_conj.comp_aestronglyMeasurable hGm.aestronglyMeasurable)
+        (.of_forall fun _ ↦ by simp)
+    rw [integral_congr_ae (hgG.mono fun _ hy ↦ by dsimp only [Function.comp_apply] at hy; rw [hy])]
+    rw [show (fun y ↦ F y * conj (G (κ y))) = fun y ↦ conj (G (κ y)) * F y from
+      funext fun _ ↦ mul_comm _ _, hrot.integral_comp_mul_tilde_memLp hGconj hF]
+    refine integral_eq_zero_of_ae ?_
+    filter_upwards [h0] with z hz
+    dsimp only [Pi.zero_apply] at hz ⊢
+    rw [hz, mul_zero]
+  · intro horth
+    refine memLp_ae_zero_of_ortho_kroneckerCharSet (hrot.memLp_tilde hF) fun χ hχ ↦ ?_
+    have hχb : IsBoundedMeasurable fun z : AbelianKroneckerGroup α ↦ χ z :=
+      IsBoundedMeasurable.of_continuous χ
+    have h1 := horth (fun y ↦ χ (κ y)) ((hχb.comp hκ.measurable).memLp 2)
+      (hrot.isGroupEigenfunction_kroneckerChar hχ)
+    have h2 := hrot.integral_comp_mul_tilde_memLp (hχb.conj.memLp 2) hF
+    rw [show (fun z ↦ tilde μ κ F z * conj (χ z)) = fun z ↦ conj (χ z) * tilde μ κ F z from
+      funext fun _ ↦ mul_comm _ _, ← h2, ← h1]
+    congr 1; funext y; exact mul_comm _ _
+
+/-- Lemma 2.8(c) (`lem_kron_c`): for any Kronecker map `κ` and any `F ∈ L²(μ)`, the conditional
+expectation `μ[F | comap κ _]` vanishes almost everywhere if and only if the Bochner–Herglotz
+spectral measure `spectralMeasure μ F` has no atoms. -/
 theorem lem_kron_c [Countable Γ] [MeasurableSpace Y] [StandardBorelSpace Y] [AddAction Γ Y]
     [MeasurableConstVAdd Γ Y] {α : Γ →+ CountableTorus} {μ : Measure Y} [IsProbabilityMeasure μ]
     [VAddInvariantMeasure Γ Y μ] {κ : Y → AbelianKroneckerGroup α}
-    (hκ : IsAbelianKroneckerMap μ α κ) {F : Y → ℂ} (hF : IsBoundedMeasurable F) :
-    tilde μ κ F =ᵐ[abelianKroneckerHaar α] 0 ↔ IsWeaklyMixingFunction Γ μ F := by
-  refine ⟨fun h0 ↦ ?_,
-    fun hwm ↦ hwm.tilde_ae_eq_zero hF (isRotationFactor_of_isAbelianKroneckerMap hκ)⟩
-  have hmeas : MeasurableSet {z : AbelianKroneckerGroup α | tilde μ κ F z = 0} :=
-    measurableSet_eq_fun hF.tilde.meas measurable_const
-  have h0' : ∀ᵐ z ∂abelianKroneckerHaar α, tilde μ κ F z = 0 := h0
-  have h0_pull : ∀ᵐ y ∂μ, tilde μ κ F (κ y) = 0 := by
-    rw [← hκ.map_eq, ae_map_iff hκ.measurable.aemeasurable hmeas] at h0'
-    exact h0'
-  have hsub_ae : (fun y ↦ F y - tilde μ κ F (κ y)) =ᵐ[μ] F :=
-    h0_pull.mono fun y hy ↦ by dsimp only; rw [hy, sub_zero]
-  have hwm_sub := isWeaklyMixingFunction_sub_tilde hκ hF
-  intro Θ hΘ
-  refine (hwm_sub Θ hΘ).congr fun M ↦ folnerSumAvg_congr fun β _ ↦ congrArg Norm.norm ?_
-  have hshift : (fun y ↦ F (β +ᵥ y) - tilde μ κ F (κ (β +ᵥ y))) =ᵐ[μ] fun y ↦ F (β +ᵥ y) :=
-    (measurePreserving_vadd β μ).quasiMeasurePreserving.ae hsub_ae
-  refine integral_congr_ae ?_
-  filter_upwards [hshift, hsub_ae] with y hy1 hy2
-  exact congrArg₂ (fun a b ↦ a * conj b) hy1 hy2
+    (hκ : IsAbelianKroneckerMap μ α κ) {F : Y → ℂ} (hF : MemLp F 2 μ) :
+    μ[F | MeasurableSpace.comap κ inferInstance] =ᵐ[μ] 0 ↔
+      ∀ ψ : DualGroup Γ, spectralMeasure (Γ := Γ) μ F {ψ} = 0 := by
+  have hrot := isRotationFactor_of_isAbelianKroneckerMap hκ
+  rw [← lem_kron_c_tilde hκ hF]
+  have hce := hrot.ae_eq_condExp_tilde (hF.integrable one_le_two)
+  have hce_iff : μ[F | MeasurableSpace.comap κ inferInstance] =ᵐ[μ] 0 ↔
+      (fun y ↦ tilde μ κ F (κ y)) =ᵐ[μ] 0 :=
+    ⟨fun h0 ↦ hce.symm.trans h0, fun h0 ↦ hce.trans h0⟩
+  rw [hce_iff]
+  set F₀ : Y → ℂ := hF.aestronglyMeasurable.mk F
+  have ht0_m : Measurable (tilde μ κ F₀) :=
+    (hF.aestronglyMeasurable.stronglyMeasurable_mk.integral_kernel (κ := dis μ κ)).measurable
+  have ht_eq : tilde μ κ F =ᵐ[abelianKroneckerHaar α] tilde μ κ F₀ :=
+    hrot.tilde_congr_ae_general hF.aestronglyMeasurable.ae_eq_mk
+  have ht_pull : (fun y ↦ tilde μ κ F (κ y)) =ᵐ[μ] fun y ↦ tilde μ κ F₀ (κ y) := by
+    rw [← hκ.map_eq] at ht_eq
+    exact ae_of_ae_map hκ.measurable.aemeasurable ht_eq
+  have hmeas0 : MeasurableSet {z : AbelianKroneckerGroup α | tilde μ κ F₀ z = 0} :=
+    measurableSet_eq_fun ht0_m measurable_const
+  constructor
+  · intro h0
+    have h0' : ∀ᵐ y ∂μ, tilde μ κ F₀ (κ y) = 0 := ht_pull.symm.trans h0
+    have h0z : tilde μ κ F₀ =ᵐ[abelianKroneckerHaar α] 0 := by
+      change ∀ᵐ z ∂abelianKroneckerHaar α, tilde μ κ F₀ z = 0
+      rw [← hκ.map_eq, ae_map_iff hκ.measurable.aemeasurable hmeas0]
+      exact h0'
+    exact ht_eq.trans h0z
+  · intro h0
+    have h0' : ∀ᵐ z ∂abelianKroneckerHaar α, tilde μ κ F z = 0 := h0
+    rw [← hκ.map_eq] at h0'
+    exact ae_of_ae_map hκ.measurable.aemeasurable h0'
+
+/-- Weak-mixing form of Lemma 2.8(c) for arbitrary `F ∈ L²(μ)`:
+`μ[F | comap κ _] =ᵐ[μ] 0 ↔ IsWeaklyMixingFunction Γ μ F`. -/
+theorem lem_kron_c_weaklyMixing [Countable Γ] [MeasurableSpace Y] [StandardBorelSpace Y]
+    [AddAction Γ Y] [MeasurableConstVAdd Γ Y] {α : Γ →+ CountableTorus} {μ : Measure Y}
+    [IsProbabilityMeasure μ] [VAddInvariantMeasure Γ Y μ] {κ : Y → AbelianKroneckerGroup α}
+    (hκ : IsAbelianKroneckerMap μ α κ) {F : Y → ℂ} (hF : MemLp F 2 μ) :
+    μ[F | MeasurableSpace.comap κ inferInstance] =ᵐ[μ] 0 ↔ IsWeaklyMixingFunction Γ μ F := by
+  rw [lem_kron_c hκ hF, lem_wiener_c_spectral_no_atoms_iff (Γ := Γ) μ hF]
+  exact ⟨fun horth ↦ isWeaklyMixingFunction_of_ortho_eigenfunction μ hF horth,
+    fun hwm g hg he ↦ hwm.ortho_eigenfunction hF hg he⟩
 
 /-- Pullback of `IsWeaklyMixingFunction` along an almost-everywhere equivariant measurable map. -/
 theorem IsWeaklyMixingFunction.comp_ae {Z : Type*} [MeasurableSpace Y] [MeasurableSpace Z]

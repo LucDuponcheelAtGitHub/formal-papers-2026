@@ -1,5 +1,7 @@
 # A Label Noise Robust Algorithm for Graph Data using Neighborhood Label Distribution
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of all mathematical definitions, theorems, corollaries, counterexamples, and screening constructions from Pintu Kumar and Nandyala Hemachandra, *A Label Noise Robust Algorithm for Graph Data using Neighborhood Label Distribution* (`arXiv:2610.22998v1`), verified entirely under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`).
 
 ## Source & Attribution

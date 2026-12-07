@@ -2,8 +2,8 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Regina S. Burachik, Bethany I. Caldwell, C.
    Yalçın Kaya, Walaa M. Moursi, "Best Approximation Optimal Control for Infeasible Double
-   Integrator and Douglas--Rachford Algorithm", arXiv:2602.07851,
-   https://arxiv.org/abs/2602.07851. Original paper copyright (c) 2026 the author(s), licensed
+   Integrator and Douglas--Rachford Algorithm", arXiv:2602.07851v2,
+   https://arxiv.org/abs/2602.07851v2. Original paper copyright (c) 2026 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
    statements and proofs translated and formalized in Lean 4; no endorsement by the original
@@ -21,11 +21,10 @@ import Mathlib.Topology.Order.IntermediateValue
 /-!
 # Single-Switch Bang--Bang Structure and Critical Feasibility Bound $a_c$ for `(PDI)`
 
-Formalization of Remarks 1–2 (`\label{rem:uB_DI}`, `\label{rem:uB_DI_ts=1}`, `\eqref{uB_DI}`–
-`\eqref{uB_DI_a}`) and Fact 1 (`\label{fact_ac}`, Theorem 5 of Burachik--Kaya--Moursi 2024) from
-Section 3 (`\label{sec:DI}`, lines 368–425) of Burachik--Caldwell--Kaya--Moursi
+Formalization of Remarks 1–2 (eqs. (16)–(17)) and Fact 1 (Theorem 5 of
+Burachik--Kaya--Moursi 2024) from Section 3 (lines 368–425) of Burachik--Caldwell--Kaya--Moursi
 (*Best Approximation Optimal Control for Infeasible Double Integrator and Douglas--Rachford
-Algorithm*, `arXiv:2602.07851`):
+Algorithm*, `arXiv:2602.07851v2`):
 
 1. `diBangBangGap` and `diSingleSwitch`: classification of affine-gap bang--bang controls into
    constant and at-most-one-switching controls across all sign cases of `(c₁, c₂)` (Remarks 1–2).
@@ -35,37 +34,36 @@ Algorithm*, `arXiv:2602.07851`):
 
 ## Main declarations
 
-* `Papers.«arxiv-2602.07851».diBangBangGap`, `Papers.«arxiv-2602.07851».diSingleSwitch`,
-  `Papers.«arxiv-2602.07851».diBangBangGap_eq_sign_of_c1_zero`,
-  `Papers.«arxiv-2602.07851».diBangBangGap_eq_sign_of_c2_zero_mem_Ioc`,
-  `Papers.«arxiv-2602.07851».diBangBangGap_ae_eq_sign_of_c2_zero`,
-  `Papers.«arxiv-2602.07851».diBangBangGap_eq_sign_of_mul_pos`,
-  `Papers.«arxiv-2602.07851».diBangBangGap_eq_sign_of_same_endpoint_sign`,
-  `Papers.«arxiv-2602.07851».diBangBangGap_switch_mem_Ioc`,
-  `Papers.«arxiv-2602.07851».diBangBangGap_eq_diSingleSwitch_ne`,
-  `Papers.«arxiv-2602.07851».diBangBangGap_ae_eq_diSingleSwitch`,
-  `Papers.«arxiv-2602.07851».diBangBangGap_eqOn_Ico_one`,
-  `Papers.«arxiv-2602.07851».diBangBangGap_ae_eq_diSingleSwitch_one`
-* `Papers.«arxiv-2602.07851».diCritQuad`,
-  `Papers.«arxiv-2602.07851».two_mul_sub_one_ne_zero_of_diCritQuad`,
-  `Papers.«arxiv-2602.07851».existsUnique_diCritTime_mem_Icc`,
-  `Papers.«arxiv-2602.07851».existsUnique_diCritTime_mem_Ioo`,
-  `Papers.«arxiv-2602.07851».diCritBound`,
-  `Papers.«arxiv-2602.07851».diCritBound_eq_of_critTime`,
-  `Papers.«arxiv-2602.07851».diCritBound_eq_of_v_eq`,
-  `Papers.«arxiv-2602.07851».diCritBound_eq_of_half_sum`,
-  `Papers.«arxiv-2602.07851».diDynamicsSet_inter_diBoxSet_nonempty_iff`,
-  `Papers.«arxiv-2602.07851».diDynamicsSet_inter_diBoxSet_eq_empty_iff`
+* `Papers.arxiv_2602_07851.diBangBangGap`, `Papers.arxiv_2602_07851.diSingleSwitch`,
+  `Papers.arxiv_2602_07851.diBangBangGap_eq_sign_of_c1_zero`,
+  `Papers.arxiv_2602_07851.diBangBangGap_eq_sign_of_c2_zero_mem_Ioc`,
+  `Papers.arxiv_2602_07851.diBangBangGap_ae_eq_sign_of_c2_zero`,
+  `Papers.arxiv_2602_07851.diBangBangGap_eq_sign_of_mul_pos`,
+  `Papers.arxiv_2602_07851.diBangBangGap_eq_sign_of_same_endpoint_sign`,
+  `Papers.arxiv_2602_07851.diBangBangGap_switch_mem_Ioc`,
+  `Papers.arxiv_2602_07851.diBangBangGap_eq_diSingleSwitch_ne`,
+  `Papers.arxiv_2602_07851.diBangBangGap_ae_eq_diSingleSwitch`,
+  `Papers.arxiv_2602_07851.diBangBangGap_eqOn_Ico_one`,
+  `Papers.arxiv_2602_07851.diBangBangGap_ae_eq_diSingleSwitch_one`
+* `Papers.arxiv_2602_07851.diCritQuad`,
+  `Papers.arxiv_2602_07851.two_mul_sub_one_ne_zero_of_diCritQuad`,
+  `Papers.arxiv_2602_07851.existsUnique_diCritTime_mem_Icc`,
+  `Papers.arxiv_2602_07851.existsUnique_diCritTime_mem_Ioo`,
+  `Papers.arxiv_2602_07851.diCritBound`,
+  `Papers.arxiv_2602_07851.diCritBound_eq_of_critTime`,
+  `Papers.arxiv_2602_07851.diCritBound_eq_of_v_eq`,
+  `Papers.arxiv_2602_07851.diCritBound_eq_of_half_sum`,
+  `Papers.arxiv_2602_07851.diDynamicsSet_inter_diBoxSet_nonempty_iff`,
+  `Papers.arxiv_2602_07851.diDynamicsSet_inter_diBoxSet_eq_empty_iff`
 
 ## Source correspondence
 
 * `infeasible_DI.tex`:
-  * Section 3, eqs. (16)–(17) (`\label{uB_DI}`, `\label{uB_DI_a}`), Remark 1 (`\label{rem:uB_DI}`),
-    Remark 2 (`\label{rem:uB_DI_ts=1}`).
-  * Section 3, Fact 1 (`\label{fact_ac}`, lines 413–424).
+  * Section 3, eqs. (16)–(17), Remark 1, Remark 2.
+  * Section 3, Fact 1 (lines 413–424).
 -/
 
-@[expose] public section
+public section
 
 open Filter MeasureTheory Set
 open scoped InnerProductSpace Topology
@@ -83,12 +81,14 @@ noncomputable def diBangBangGap (a c₁ c₂ t : ℝ) : ℝ :=
 
 /-- Definitional unfolding of `diBangBangGap`. -/
 lemma diBangBangGap_def (a c₁ c₂ : ℝ) :
-    diBangBangGap a c₁ c₂ = fun t ↦ if 0 ≤ c₁ * t + c₂ then a else -a := rfl
+    diBangBangGap a c₁ c₂ = fun t ↦ if 0 ≤ c₁ * t + c₂ then a else -a := by
+  unfold diBangBangGap; rfl
 
 /-- Evaluation formula for `diBangBangGap`. -/
 @[simp, grind =]
 lemma diBangBangGap_apply (a c₁ c₂ t : ℝ) :
-    diBangBangGap a c₁ c₂ t = if 0 ≤ c₁ * t + c₂ then a else -a := rfl
+    diBangBangGap a c₁ c₂ t = if 0 ≤ c₁ * t + c₂ then a else -a := by
+  unfold diBangBangGap; rfl
 
 /-- Single-switch bang--bang control `diSingleSwitch r ts t` equal to `r` for `t < ts` and `-r`
 for `ts ≤ t`. -/
@@ -97,12 +97,14 @@ noncomputable def diSingleSwitch (r ts t : ℝ) : ℝ :=
 
 /-- Definitional unfolding of `diSingleSwitch`. -/
 lemma diSingleSwitch_def (r ts : ℝ) :
-    diSingleSwitch r ts = fun t ↦ if t < ts then r else -r := rfl
+    diSingleSwitch r ts = fun t ↦ if t < ts then r else -r := by
+  unfold diSingleSwitch; rfl
 
 /-- Evaluation formula for `diSingleSwitch`. -/
 @[simp, grind =]
 lemma diSingleSwitch_apply (r ts t : ℝ) :
-    diSingleSwitch r ts t = if t < ts then r else -r := rfl
+    diSingleSwitch r ts t = if t < ts then r else -r := by
+  unfold diSingleSwitch; rfl
 
 private lemma diBangBangGap_eq_sign_of_pos_mul {a c₁ c₂ s t : ℝ}
     (hpos : 0 < s * (c₁ * t + c₂)) :
@@ -299,13 +301,15 @@ noncomputable def diCritQuad (s₀ sf v₀ vf t : ℝ) : ℝ :=
 /-- Definitional unfolding of `diCritQuad`. -/
 lemma diCritQuad_def (s₀ sf v₀ vf : ℝ) :
     diCritQuad s₀ sf v₀ vf = fun t ↦
-      (vf - v₀) * t ^ 2 + 2 * (sf - s₀ - vf) * t + (1 / 2 : ℝ) * (v₀ + vf) - (sf - s₀) := rfl
+      (vf - v₀) * t ^ 2 + 2 * (sf - s₀ - vf) * t + (1 / 2 : ℝ) * (v₀ + vf) - (sf - s₀) := by
+  unfold diCritQuad; rfl
 
 /-- Evaluation formula for `diCritQuad`. -/
 @[simp, grind =]
 lemma diCritQuad_apply (s₀ sf v₀ vf t : ℝ) :
     diCritQuad s₀ sf v₀ vf t =
-      (vf - v₀) * t ^ 2 + 2 * (sf - s₀ - vf) * t + (1 / 2 : ℝ) * (v₀ + vf) - (sf - s₀) := rfl
+      (vf - v₀) * t ^ 2 + 2 * (sf - s₀ - vf) * t + (1 / 2 : ℝ) * (v₀ + vf) - (sf - s₀) := by
+  unfold diCritQuad; rfl
 
 private lemma diCritQuad_factor (s₀ sf v₀ vf t : ℝ) :
     diCritQuad s₀ sf v₀ vf t =
@@ -381,13 +385,15 @@ noncomputable def diCritBound (s₀ sf v₀ vf : ℝ) : ℝ :=
 lemma diCritBound_def (s₀ sf v₀ vf : ℝ) :
     diCritBound s₀ sf v₀ vf =
       |2 * (sf - s₀) - (v₀ + vf)| +
-        Real.sqrt ((2 * (sf - s₀) - (v₀ + vf)) ^ 2 + (vf - v₀) ^ 2) := rfl
+        Real.sqrt ((2 * (sf - s₀) - (v₀ + vf)) ^ 2 + (vf - v₀) ^ 2) := by
+  unfold diCritBound; rfl
 
 /-- Closed-form identity for `diCritBound`. -/
 theorem diCritBound_eq (s₀ sf v₀ vf : ℝ) :
     diCritBound s₀ sf v₀ vf =
       |2 * (sf - s₀) - (v₀ + vf)| +
-        Real.sqrt ((2 * (sf - s₀) - (v₀ + vf)) ^ 2 + (vf - v₀) ^ 2) := rfl
+        Real.sqrt ((2 * (sf - s₀) - (v₀ + vf)) ^ 2 + (vf - v₀) ^ 2) := by
+  unfold diCritBound; rfl
 
 /-- Nonnegativity of `diCritBound`. -/
 theorem diCritBound_nonneg (s₀ sf v₀ vf : ℝ) : 0 ≤ diCritBound s₀ sf v₀ vf := by

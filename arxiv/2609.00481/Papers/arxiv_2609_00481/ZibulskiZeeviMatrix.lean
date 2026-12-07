@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Alexander Stangl, Christina Frederick, "The
    frameset of the second-order B-Spline along $ab=1/q$", arXiv:2609.00481,
-   https://arxiv.org/abs/2609.00481v1. Original paper copyright (c) 2026 the author(s), licensed
+   https://arxiv.org/abs/2609.00481v2. Original paper copyright (c) 2026 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
    statements and proofs translated and formalized in Lean 4; no endorsement by the original
@@ -53,7 +53,7 @@ Lean axioms.
 
 ## Source correspondence
 
-From `arXiv:2609.00481v1`:
+From `arXiv:2609.00481v2`:
 - `main.tex:139-149` (Definition 1, unitary $L^2$ Zak transform $Z_\lambda$ and
   quasi-periodicity): `zakParamLp`, `zakParamLpFun`, `zakParamLpFun_add_one_left`,
   `zakParamLpFun_add_one_right`, `norm_zakParamLpFun_add_int`,

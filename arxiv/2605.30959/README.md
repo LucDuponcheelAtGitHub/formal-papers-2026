@@ -1,5 +1,7 @@
 # An Improved Lower Bound for the de Bruijn–Erdős Consecutive Gap Problem
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of Samuel Korsky, *An Improved Lower Bound for the de Bruijn–Erdős Consecutive Gap Problem* (`arXiv:2605.30959v1`, `Stick_Breaking.tex`).
 
 ## Source & Attribution

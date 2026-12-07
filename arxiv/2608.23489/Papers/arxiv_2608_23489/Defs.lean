@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
 Adapted (AI-generated Lean 4 formalization) from: Zak Sattar, "Geometric desingularisation of
-the sharp-to-smooth travelling wave transition", arXiv:2608.23489 (v1),
+the sharp-to-smooth travelling wave transition", arXiv:2608.23489 (v2),
 https://arxiv.org/abs/2608.23489. Original paper copyright (c) 2026 Zak Sattar, licensed under
 CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
 Section 5 of https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -24,7 +24,7 @@ import Mathlib.Analysis.SpecialFunctions.Pow.Deriv
 Core definitions, wave speeds, travelling-wave ODE and PDE reductions, singular and
 desingularised phase-space vector fields, equilibria, and reparametrization bridges for
 $u_t = (u^n u_x)_x + u(1 - u^n)$ from Zak Sattar, *Geometric desingularisation of the
-sharp-to-smooth travelling wave transition* (`arXiv:2608.23489v1`, Sections 1–2).
+sharp-to-smooth travelling wave transition* (`arXiv:2608.23489v2`, Sections 1–2).
 
 ## Main declarations
 

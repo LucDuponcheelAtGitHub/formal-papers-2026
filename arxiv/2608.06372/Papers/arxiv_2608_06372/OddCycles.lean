@@ -81,8 +81,8 @@ Invariant of Alternating Knots and Links* (`arXiv:2608.06372`,
 ## Source correspondence
 
 Corresponds to `p19_grmat_17d.tex` (`arXiv:2608.06372`),
-Section 7 (`\label{sec:odd-cycles}`, lines 1661–1794):
-* Proposition 7.1 (`\label{prop:cwr-bipartite}`, lines 1675–1722):
+Section 7 (lines 1661–1794):
+* Proposition 7.1 (lines 1675–1722):
   `finrank_eigenspace_adjMatrix_eq_rootMultiplicity`,
   `isBipartite_iff_finrank_eigenspace_adjMatrix_neg`,
   `coeff_charpoly_adjMatrix_int_odd_eq_zero_iff_comp_neg_X`,
@@ -90,7 +90,7 @@ Section 7 (`\label{sec:odd-cycles}`, lines 1661–1794):
   `rootMultiplicity_charpoly_neg_iff_adjEigenvalues_rev`,
   `blackTaitGraph_cwr_bipartite_tfae`, `whiteTaitGraph_cwr_bipartite_tfae`,
   `cbLink_bipartite_tfae_of_presents`, `cwLink_bipartite_tfae_of_presents`.
-* Corollary 7.2 (`\label{cor:first-odd-cwr}`, lines 1725–1784):
+* Corollary 7.2 (lines 1725–1784):
   `two_mul_eval_one_cbPoly_first_odd_eq_neg_coeff`,
   `eval_one_cbPoly_first_odd_eq_neg_half_coeff`,
   `two_mul_eval_one_cbLink_first_odd_eq_neg_coeff`,
@@ -101,7 +101,7 @@ Section 7 (`\label{sec:odd-cycles}`, lines 1661–1794):
   `two_mul_eval_one_cwLink_first_odd_eq_neg_coeff`,
   `eval_one_cwLink_first_odd_eq_neg_half_coeff`,
   `cycleCount_whiteTaitGraph_oddGirth_eq_neg_half_coeff`.
-* Remark 7.3 (`\label{rem:q1}`, lines 1786–1793) and concrete witness evaluations:
+* Remark 7.3 (lines 1786–1793) and concrete witness evaluations:
   `coeff_charpoly_blackTaitGraph_sub_three`, `coeff_charpoly_whiteTaitGraph_sub_three`,
   `eval_one_cbPoly_three_eq_neg_half_coeff_and_sixth_trace`,
   `eval_one_cwPoly_three_eq_neg_half_coeff_and_sixth_trace`,

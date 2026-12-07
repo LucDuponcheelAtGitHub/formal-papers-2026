@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Liam P. McGuinness, "Genuine certifiable
-   randomness from a black-box", arXiv:2603.00401 (v1), https://arxiv.org/abs/2603.00401.
+   randomness from a black-box", arXiv:2603.00401 (v3), https://arxiv.org/abs/2603.00401.
    Original paper copyright (c) 2026 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -22,7 +22,7 @@ general Kraus/POVM single-outcome squared antipodal phase loss integrands, Cauch
 second-harmonic lower bounds and optimal readout phase achievability, continuous uniform and
 antipodal prior interval integrals, discrete harmonic sums and antipodal `Finset` first-harmonic
 vanishing, the regular $N$-point and 6-point experimental phase grids $\Theta_6$, and radix-2
-uniqueness characterizations from `arXiv:2603.00401v1` under standard Lean axioms.
+uniqueness characterizations from `arXiv:2603.00401v3` under standard Lean axioms.
 
 ## Main declarations
 
@@ -54,11 +54,11 @@ uniqueness characterizations from `arXiv:2603.00401v1` under standard Lean axiom
 ## Source correspondence
 
 - `\label{eq:pdf}`, and POVM/Kraus analysis (Appendix,
-  lines 529–537, 588–614 of `arXiv:2603.00401v1`): `phaseLossIntegrand`, `krausLossIntegrand`,
+  lines 529–537, 588–614 of `arXiv:2603.00401v3`): `phaseLossIntegrand`, `krausLossIntegrand`,
   `phaseLossIntegrand_eq_trig`, `phaseLossIntegrand_half_eq`, `phaseLossIntegrand_half_opt_eq`,
   `krausLossIntegrand_eq_trig`, `krausLoss_bound_of_secondHarmonic`.
 - `\label{th:CRLB}`--(1)--(3), experimental phase set $\Theta_6$, and Appendix proofs (lines 398,
-  406, 415–421, 590–645 of `arXiv:2603.00401v1`): `uniform_phaseLoss_integral`,
+  406, 415–421, 590–645 of `arXiv:2603.00401v3`): `uniform_phaseLoss_integral`,
   `uniform_krausLoss_integral`, `antipodal_integral_cos_pi_sub_eq_zero`,
   `IsFirstHarmonicBalanced`, `IsSecondHarmonicBalanced`, `discrete_phaseLoss_average`,
   `discrete_phaseLoss_average_opt_of_secondHarmonic`, `antipodal_sum_exp_firstHarmonic_eq_zero`,

@@ -108,6 +108,10 @@ theorem binEntropyBits_strictMonoOn : StrictMonoOn binEntropyBits (Set.Icc 0 (1 
 theorem binEntropyBits_one_sub (x : ℝ) : binEntropyBits (1 - x) = binEntropyBits x := by
   simp [binEntropyBits]
 
+/-- `binEntropyBits` is continuous everywhere on `ℝ`. -/
+theorem continuous_binEntropyBits : Continuous binEntropyBits :=
+  Real.binEntropy_continuous.div_const (Real.log 2)
+
 /-- `2 ^ (binEntropyBits x * n) = exp (Real.binEntropy x * n)`. -/
 theorem two_rpow_binEntropyBits_mul (x n : ℝ) :
     (2 : ℝ) ^ (binEntropyBits x * n) = Real.exp (Real.binEntropy x * n) := by
@@ -673,7 +677,8 @@ theorem isEtaGood_iff {k n : ℕ} {p : Profile k n} {η : ℝ} {R : Finset (Fin 
 
 theorem paletteMass_eq_div {k n : ℕ} (p : Profile k n) (R : Finset (Fin k)) :
     p.paletteMass R = (p.paletteCount R : ℝ) / (n : ℝ) := by
-  simp only [paletteMass, mass, paletteCount, Nat.cast_sum, Finset.sum_div]
+  rw [paletteMass_eq p R, paletteCount_eq p R]
+  simp only [mass, Nat.cast_sum, Finset.sum_div]
 
 theorem paletteMass_univ {k n : ℕ} (hn : 0 < n) (p : Profile k n) :
     p.paletteMass Finset.univ = 1 := by

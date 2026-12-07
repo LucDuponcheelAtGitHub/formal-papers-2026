@@ -1,7 +1,9 @@
 # Submultiplicative Polynomials in Combinatorics (`arXiv:2607.11568`)
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 - **Authors**: Krystian Gajdzica, Bernhard Heim, Markus Neuhauser, Błażej Żmija
-- **Source**: *Submultiplicative Polynomials in Combinatorics*, `arXiv:2607.11568` (compiled manuscript `GHNZ_09072026.tex`; published in *The Ramanujan Journal*, 2026, DOI `10.1007/s11139-026-01475-6`)
+- **Source**: *Submultiplicative Polynomials in Combinatorics*, `arXiv:2607.11568v1` (compiled manuscript `GHNZ_09072026.tex`; published in *The Ramanujan Journal*, 2026, DOI `10.1007/s11139-026-01475-6`)
 
 ## Formalization Notes
 

@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Athanasios Hadjidimoulas, Tirthak Patel,
    Anastasios Kyrillidis, "Identity-Paired Progressive Depth Training: When Trainability
-   Persists Beyond Expressibility", arXiv:2607.16800 (v1), https://arxiv.org/abs/2607.16800.
+   Persists Beyond Expressibility", arXiv:2607.16800 (v2), https://arxiv.org/abs/2607.16800.
    Original paper copyright (c) 2026 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -25,7 +25,7 @@ This module formalizes Clifford axis conjugations, commutator generation of sing
 and surjectivity of both forward ($YZX$) and inverse ($XZY$) single-qubit Euler parameterizations
 onto $\mathrm{SU}(2)$ from Appendix A.1 of Hadjidimoulas, Patel, and Kyrillidis,
 *Identity-Paired Progressive Depth Training: When Trainability Persists Beyond Expressibility*
-(`arXiv:2607.16800v1`).
+(`arXiv:2607.16800v2`).
 
 ## Main declarations
 
@@ -41,7 +41,7 @@ onto $\mathrm{SU}(2)$ from Appendix A.1 of Hadjidimoulas, Patel, and Kyrillidis,
 
 ## Source correspondence
 
-Read against `IP-PDT_new.tex` (`arXiv:2607.16800v1`):
+Read against `IP-PDT_new.tex` (`arXiv:2607.16800v2`):
 
 * Appendix A.1 Lemma A.1:
   `rotX_neg_pi_div_two_mul_pauliZ_mul_conjTranspose`,

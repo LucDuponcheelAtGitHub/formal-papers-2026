@@ -36,13 +36,13 @@ Formal counterexamples on genuine carriers disproving the formula discrepancies 
 - `Papers.arxiv_2606_28619.erratum_example_integrand_sign_counterexample`: disproves the
   worked-example integrand sign on line 324 at $t = 0$.
 - `Papers.arxiv_2606_28619.erratum_example_wronskian_intermediate_sign_counterexample`: disproves
-  the outer minus sign in `\label{wronskian1}` (lines 330–333) at $x = 1/2$.
+  the outer minus sign in Equation (21) (lines 330–333) at $x = 1/2$.
 - `Papers.arxiv_2606_28619.erratum_alt_rep_non_integer_order_counterexample`: disproves the
-  alternative representation `\label{jachyp2}` (line 358) at non-integer order $\mu = 1/2$
-  ($a = 0, b = 1/2, x = 0$).
+  alternative representation Equation (23) (line 358) at non-integer order $\mu = 1/2$
+  ($a = 1, b = -3/2, x = 0$).
 - `Papers.arxiv_2606_28619.erratum_chebyshevT_denom_counterexample` and
   `Papers.arxiv_2606_28619.erratum_chebyshevU_denom_counterexample`: disprove the Chebyshev
-  order-derivative formulas on lines 392 and 405 at $n = 1, x = 0$.
+  order-derivative formulas on lines 392 and 405 at the non-singular point $n = 1, x = 1/2$.
 
 ## Source correspondence
 
@@ -76,16 +76,74 @@ theorem erratum_special_case_one_one_log_counterexample :
 
 /-- Counterexample to line 280 of `jac_par.tex`: writing $V_{\mathrm{paper}}(x,\mu)$ with
 `- 2*μ*(1+a+b) - 2*μ^2` in the numerator over `4*(x-1)` violates both $u_{xx} + V u = 0$ and
-$\partial_\mu V = (1+a+b+2\mu)/(1-x^2)$ at $a = b = 0, \mu = 1, x = 1/2$. -/
+$\partial_\mu V = (1+a+b+2\mu)/(1-x^2)$ at $a = b = 0, \mu = 1, x = 1/2$ (where
+$u(1/2, 1) \ne 0$). -/
 theorem erratum_schrodinger_potential_sign_counterexample :
     let Vpaper : ℝ → ℝ → ℝ := fun μ x ↦
       (1 - (0 : ℝ) ^ 2) / (4 * (x - 1) ^ 2) + (1 - (0 : ℝ) ^ 2) / (4 * (1 + x) ^ 2) -
         ((1 + 0) * (1 + 0) - 2 * μ * (1 + 0 + 0) - 2 * μ ^ 2) / (4 * (x - 1)) +
         ((0 + 1) * (0 + 1) + 2 * μ * (1 + 0 + 0) + 2 * μ ^ 2) / (4 * (x + 1))
-    Vpaper 1 (1 / 2) ≠ jacobiSchrodingerPotential 0 0 1 (1 / 2) := by
-  dsimp only
-  rw [jacobiSchrodingerPotential_def]
-  norm_num
+    jacobiSchrodingerSol 0 0 1 (1 / 2) ≠ 0 ∧
+      deriv (fun t ↦ deriv (fun s ↦ jacobiSchrodingerSol 0 0 1 s) t) (1 / 2) +
+          Vpaper 1 (1 / 2) * jacobiSchrodingerSol 0 0 1 (1 / 2) ≠ 0 ∧
+      deriv (fun μ ↦ Vpaper μ (1 / 2)) 1 ≠ (1 + 0 + 0 + 2 * 1) / (1 - (1 / 2) ^ 2) := by
+  intro Vpaper
+  have hP1 : jacobiOrderExt 0 0 1 (1 / 2) = 1 / 2 := by
+    have h := jacobiOrderExt_natCast_eq_jacobiPoly (a := 0) (b := 0) (n := 1)
+      (fun m hm ↦ by linarith [Nat.cast_nonneg (α := ℝ) m]) (1 / 2)
+    rw [Polynomial.jacobiPoly_one] at h
+    simp only [Nat.cast_one, Polynomial.eval_add, Polynomial.eval_mul, Polynomial.eval_C,
+      Polynomial.eval_X] at h
+    linarith
+  have hu_pos : 0 < jacobiSchrodingerSol 0 0 1 (1 / 2) := by
+    rw [jacobiSchrodingerSol_def, hP1]
+    positivity
+  have hu_ne : jacobiSchrodingerSol 0 0 1 (1 / 2) ≠ 0 := hu_pos.ne'
+  refine ⟨hu_ne, ?_, ?_⟩
+  · have hode := jacobiSchrodingerSol_ode 0 0 1
+      (fun m hm ↦ by linarith [Nat.cast_nonneg (α := ℝ) m])
+      (by norm_num : (1 / 2 : ℝ) ∈ Set.Ioo (-1) 1)
+    have hVne : Vpaper 1 (1 / 2) ≠ jacobiSchrodingerPotential 0 0 1 (1 / 2) := by
+      dsimp only [Vpaper]
+      rw [jacobiSchrodingerPotential_def]
+      norm_num
+    intro heq
+    have hmul :
+        (Vpaper 1 (1 / 2) - jacobiSchrodingerPotential 0 0 1 (1 / 2)) *
+          jacobiSchrodingerSol 0 0 1 (1 / 2) = 0 := by
+      linarith
+    rcases mul_eq_zero.mp hmul with hdiff | hzero
+    · exact hVne (sub_eq_zero.mp hdiff)
+    · exact hu_ne hzero
+  · have hlin1 : HasDerivAt (fun μ : ℝ ↦ (1 - 2 * μ - 2 * μ ^ 2) / (-2 : ℝ))
+        ((-2 - 4 * (1 : ℝ)) / (-2 : ℝ)) 1 := by
+      have hnum : HasDerivAt (fun μ : ℝ ↦ 1 - 2 * μ - 2 * μ ^ 2) (-2 - 4 * (1 : ℝ)) 1 := by
+        refine (((hasDerivAt_const 1 (1 : ℝ)).fun_sub
+          ((hasDerivAt_id 1).const_mul 2)).fun_sub
+          ((hasDerivAt_pow 2 (1 : ℝ)).const_mul 2)).congr_deriv ?_
+        norm_num
+      simpa using hnum.div_const (-2 : ℝ)
+    have hlin2 : HasDerivAt (fun μ : ℝ ↦ (1 + 2 * μ + 2 * μ ^ 2) / (6 : ℝ))
+        ((2 + 4 * (1 : ℝ)) / (6 : ℝ)) 1 := by
+      have hnum : HasDerivAt (fun μ : ℝ ↦ 1 + 2 * μ + 2 * μ ^ 2) (2 + 4 * (1 : ℝ)) 1 := by
+        refine (((hasDerivAt_const 1 (1 : ℝ)).fun_add
+          ((hasDerivAt_id 1).const_mul 2)).fun_add
+          ((hasDerivAt_pow 2 (1 : ℝ)).const_mul 2)).congr_deriv ?_
+        norm_num
+      simpa using hnum.div_const (6 : ℝ)
+    have hderiv :
+        HasDerivAt (fun μ ↦ Vpaper μ (1 / 2))
+          (0 - (-2 - 4 * (1 : ℝ)) / (-2 : ℝ) + (2 + 4 * (1 : ℝ)) / (6 : ℝ)) 1 := by
+      have hc : HasDerivAt (fun _ : ℝ ↦
+          (1 - (0 : ℝ) ^ 2) / (4 * ((1 / 2 : ℝ) - 1) ^ 2) +
+            (1 - (0 : ℝ) ^ 2) / (4 * (1 + (1 / 2 : ℝ)) ^ 2)) 0 1 :=
+        hasDerivAt_const _ _
+      have htot := (hc.fun_sub hlin1).fun_add hlin2
+      refine htot.congr_of_eventuallyEq (Filter.Eventually.of_forall fun μ ↦ ?_)
+      dsimp only [Vpaper]
+      norm_num
+    rw [hderiv.deriv]
+    norm_num
 
 /-- Counterexample to line 310 (`dux`) of `jac_par.tex`: replacing `(1 - x^2)` by `(x^2 - 1)` in
 the first bracket gives $-1$ instead of $+1$ for $\partial_x u(0, 1)$ at $a = b = 0$. -/
@@ -110,7 +168,7 @@ theorem erratum_example_integrand_sign_counterexample :
   linarith [show 7 * (1 - (0 : ℝ) ^ 2) * ((Polynomial.jacobiPoly ℝ 1 1 2).eval 0) ^ 2 = 63 / 16 by
     linarith]
 
-/-- Counterexample to `\label{wronskian1}` (lines 330–333 of `jac_par.tex`): applying the outer
+/-- Counterexample to Equation (21) (lines 330–333 of `jac_par.tex`): applying the outer
 minus sign to the second bracket `P_1^{(2,2)}(x) [-P_2^{(1,1)}(x) + 5 \partial_\mu P^{(1,1)}(x)]`
 disagrees with `W_{\partial_\mu u, u}(x, 2)` at $x = 1/2$. -/
 theorem erratum_example_wronskian_intermediate_sign_counterexample :
@@ -139,155 +197,137 @@ theorem erratum_example_wronskian_intermediate_sign_counterexample :
   intro h
   nlinarith
 
-/-- Counterexample to `\label{jachyp2}` (line 358 of `jac_par.tex`): at non-integer order
-$\mu = 1/2$ with $a = 0, b = 1/2 \notin \mathbb{Z}, x = 0$, the alternative representation
-`jacobiOrderExtAlt` evaluates to $0$ (due to the pole of $\Gamma(-\mu - b)$ at $-1$), whereas
-`jacobiOrderExt 0 (1/2) (1/2) 0 > 0`. -/
+/-- Counterexample to Equation (23) (line 358 of `jac_par.tex`): at the non-singular
+non-integer order $\mu = 1/2$ with $a = 1, b = -3/2 \notin \mathbb{Z}, x = 0$ (where all five
+Gamma arguments $5/2, 3/2, 2, 3/2, 1$ are strictly positive and $b + 1 = -1/2 \notin -\mathbb{N}$),
+`jacobiOrderExtAlt 1 (-3/2) (1/2) 0 = 2`, whereas `jacobiOrderExt 1 (-3/2) (1/2) 0 ≤ 3/2 < 2`. -/
 theorem erratum_alt_rep_non_integer_order_counterexample :
-    jacobiOrderExtAlt 0 (1 / 2) (1 / 2) 0 ≠ jacobiOrderExt 0 (1 / 2) (1 / 2) 0 := by
-  rw [jacobiOrderExtAlt_def, jacobiOrderExt_def]
-  have hGm1 : Real.Gamma (-(1 / 2 : ℝ) - 1 / 2) = 0 := by
-    have h := Real.Gamma_add_one (by norm_num : (-1 : ℝ) ≠ 0)
-    norm_num at h ⊢
-    linarith
-  rw [hGm1, mul_zero, div_zero, zero_mul]
-  have hgam_pos : 0 < Real.Gamma ((0 : ℝ) + 1 / 2 + 1) /
-      (Real.Gamma ((1 / 2 : ℝ) + 1) * Real.Gamma ((0 : ℝ) + 1)) := by
-    rw [show (0 : ℝ) + 1 / 2 + 1 = (1 / 2 : ℝ) + 1 by ring,
-      show (0 : ℝ) + 1 = 1 by norm_num, Real.Gamma_one, mul_one,
-      div_self (Real.Gamma_pos_of_pos (by norm_num)).ne']
-    exact zero_lt_one
-  have hz : ‖(1 - (0 : ℝ)) / 2‖ < 1 := by norm_num
-  have hsum_raw := (hasSum_ordinaryHypergeometric (-(1 / 2 : ℝ)) ((0 : ℝ) + 1 / 2 + 1 / 2 + 1)
-    ((0 : ℝ) + 1) hz).summable
-  have hsum : Summable (fun k : ℕ ↦
-      ((k ! : ℝ)⁻¹ * (ascPochhammer ℝ k).eval (-(1 / 2 : ℝ)) *
-        (ascPochhammer ℝ k).eval ((0 : ℝ) + 1 / 2 + 1 / 2 + 1) *
-        ((ascPochhammer ℝ k).eval ((0 : ℝ) + 1))⁻¹) • ((1 - (0 : ℝ)) / 2) ^ k) := by
-    simpa only [ordinaryHypergeometricCoefficient, smul_eq_mul] using hsum_raw
-  have hhead : ∑ k ∈ range 3,
-      ((k ! : ℝ)⁻¹ * (ascPochhammer ℝ k).eval (-(1 / 2 : ℝ)) *
-        (ascPochhammer ℝ k).eval ((0 : ℝ) + 1 / 2 + 1 / 2 + 1) *
-        ((ascPochhammer ℝ k).eval ((0 : ℝ) + 1))⁻¹) • ((1 - (0 : ℝ)) / 2) ^ k = 13 / 32 := by
-    simp [Finset.sum_range_succ, ascPochhammer_succ_eval, ascPochhammer_one]
-    norm_num
-  have htail_ge : -(1 / 8 : ℝ) ≤ ∑' m : ℕ,
-      (((m + 3)! : ℝ)⁻¹ * (ascPochhammer ℝ (m + 3)).eval (-(1 / 2 : ℝ)) *
-        (ascPochhammer ℝ (m + 3)).eval ((0 : ℝ) + 1 / 2 + 1 / 2 + 1) *
-        ((ascPochhammer ℝ (m + 3)).eval ((0 : ℝ) + 1))⁻¹) • ((1 - (0 : ℝ)) / 2) ^ (m + 3) := by
-    have hgeom : HasSum (fun m : ℕ ↦ -(1 / 2 : ℝ) * (1 / 2 : ℝ) ^ (m + 3)) (-(1 / 8 : ℝ)) := by
-      have hg := (hasSum_geometric_of_abs_lt_one (by norm_num : |(1 / 2 : ℝ)| < 1)).mul_left
-        (-(1 / 2 : ℝ) * (1 / 2 : ℝ) ^ 3)
-      have hg' : HasSum (fun m : ℕ ↦ -(1 / 2 : ℝ) * (1 / 2 : ℝ) ^ (m + 3))
-          (-(1 / 2 : ℝ) * (1 / 2 : ℝ) ^ 3 * (1 - 1 / 2)⁻¹) :=
-        hg.congr_fun fun m ↦ by rw [pow_add]; ring
-      convert hg' using 1
-      norm_num
-    rw [← hgeom.tsum_eq]
-    refine hgeom.summable.tsum_le_tsum (fun m ↦ ?_)
-      ((hasSum_nat_add_iff' 3).mpr hsum.hasSum).summable
-    rw [smul_eq_mul,
-      show (0 : ℝ) + 1 / 2 + 1 / 2 + 1 = 2 by norm_num,
-      show (0 : ℝ) + 1 = 1 by norm_num,
-      show (1 - (0 : ℝ)) / 2 = 1 / 2 by norm_num, ascPochhammer_eval_one]
-    have hsplit_all : ∀ k : ℕ, (ascPochhammer ℝ (k + 1)).eval (-(1 / 2 : ℝ)) =
-        (-(1 / 2 : ℝ)) * (ascPochhammer ℝ k).eval (1 / 2 : ℝ) := by
+    (∀ k : ℤ, -(3 / 2 : ℝ) ≠ k) ∧
+      (∀ m : ℕ, -(3 / 2 : ℝ) + 1 ≠ -(m : ℝ)) ∧
+      (∀ m : ℕ, (1 : ℝ) + 1 ≠ -(m : ℝ)) ∧
+      Real.Gamma ((1 / 2 : ℝ) + 1) * Real.Gamma (-(1 / 2 : ℝ) - -(3 / 2 : ℝ)) ≠ 0 ∧
+      Real.Gamma ((1 / 2 : ℝ) + 1) * Real.Gamma ((1 : ℝ) + 1) ≠ 0 ∧
+      jacobiOrderExtAlt 1 (-(3 / 2)) (1 / 2) 0 ≠ jacobiOrderExt 1 (-(3 / 2)) (1 / 2) 0 := by
+  refine ⟨?_, ?_, ?_, ?_, ?_, ?_⟩
+  · intro k hk
+    have h1 : (2 : ℝ) * (k : ℝ) = -3 := by linarith
+    have h2 : (2 : ℤ) * k = -3 := by exact_mod_cast h1
+    omega
+  · intro m hm
+    have h1 : (2 : ℝ) * (m : ℝ) = 1 := by linarith
+    have h2 : 2 * m = 1 := by exact_mod_cast h1
+    omega
+  · intro m
+    linarith [Nat.cast_nonneg (α := ℝ) m]
+  · refine mul_ne_zero (Real.Gamma_pos_of_pos (by norm_num)).ne'
+      (Real.Gamma_pos_of_pos (by norm_num)).ne'
+  · refine mul_ne_zero (Real.Gamma_pos_of_pos (by norm_num)).ne'
+      (Real.Gamma_pos_of_pos (by norm_num)).ne'
+  · rw [jacobiOrderExtAlt_def, jacobiOrderExt_def]
+    have halt_pref :
+        Real.Gamma (-(-(3 / 2 : ℝ))) /
+          (Real.Gamma ((1 / 2 : ℝ) + 1) * Real.Gamma (-(1 / 2 : ℝ) - -(3 / 2 : ℝ))) = 1 := by
+      rw [show -(-(3 / 2 : ℝ)) = 3 / 2 by norm_num,
+        show (1 / 2 : ℝ) + 1 = 3 / 2 by norm_num,
+        show -(1 / 2 : ℝ) - -(3 / 2 : ℝ) = 1 by norm_num,
+        Real.Gamma_one, mul_one,
+        div_self (Real.Gamma_pos_of_pos (by norm_num)).ne']
+    have hpoch_ne : ∀ k : ℕ, (ascPochhammer ℝ k).eval (-(1 / 2 : ℝ)) ≠ 0 := by
       intro k
       induction k with
       | zero => simp
-      | succ n ih =>
+      | succ m ih =>
+        rw [ascPochhammer_succ_eval]
+        refine mul_ne_zero ih ?_
+        intro h0
+        have h1 : (2 : ℝ) * (m : ℝ) = 1 := by linarith
+        have h2 : 2 * m = 1 := by exact_mod_cast h1
+        omega
+    have halt_hyp :
+        ordinaryHypergeometric (-(1 / 2 : ℝ)) ((1 : ℝ) + -(3 / 2) + 1 / 2 + 1)
+          (-(3 / 2 : ℝ) + 1) ((1 + (0 : ℝ)) / 2) = 2 := by
+      rw [show (1 : ℝ) + -(3 / 2) + 1 / 2 + 1 = 1 by norm_num,
+        show -(3 / 2 : ℝ) + 1 = -(1 / 2 : ℝ) by norm_num,
+        show (1 + (0 : ℝ)) / 2 = 1 / 2 by norm_num,
+        ordinaryHypergeometric_eq_tsum]
+      have hgeom : HasSum (fun k : ℕ ↦ (1 / 2 : ℝ) ^ k) 2 := by
+        convert hasSum_geometric_of_lt_one (by norm_num : (0 : ℝ) ≤ 1 / 2)
+          (by norm_num : (1 / 2 : ℝ) < 1) using 1
+        norm_num
+      refine Eq.trans (tsum_congr fun k ↦ ?_) hgeom.tsum_eq
+      simp only [smul_eq_mul, ascPochhammer_eval_one]
+      have hfac_ne : (k ! : ℝ) ≠ 0 := Nat.cast_ne_zero.mpr k.factorial_ne_zero
+      field_simp [hfac_ne, hpoch_ne k]
+      exact div_self (hpoch_ne k)
+    have hmain_pref :
+        Real.Gamma ((1 : ℝ) + 1 / 2 + 1) /
+          (Real.Gamma ((1 / 2 : ℝ) + 1) * Real.Gamma ((1 : ℝ) + 1)) = 3 / 2 := by
+      rw [show (1 : ℝ) + 1 / 2 + 1 = (3 / 2 : ℝ) + 1 by norm_num,
+        Real.Gamma_add_one (by norm_num : (3 / 2 : ℝ) ≠ 0),
+        show (1 / 2 : ℝ) + 1 = 3 / 2 by norm_num,
+        show (1 : ℝ) + 1 = ((1 : ℕ) : ℝ) + 1 by norm_num,
+        Real.Gamma_nat_eq_factorial, Nat.factorial_one, Nat.cast_one, mul_one]
+      have hne : Real.Gamma (3 / 2 : ℝ) ≠ 0 := (Real.Gamma_pos_of_pos (by norm_num)).ne'
+      field_simp [hne]
+    have hsplit : ∀ m : ℕ, (ascPochhammer ℝ (m + 1)).eval (-(1 / 2 : ℝ)) =
+        (-(1 / 2 : ℝ)) * (ascPochhammer ℝ m).eval (1 / 2 : ℝ) := by
+      intro m
+      induction m with
+      | zero => simp
+      | succ k ih =>
         rw [ascPochhammer_succ_eval, ih, ascPochhammer_succ_eval]
         push_cast; ring
-    have hsplit : (ascPochhammer ℝ (m + 3)).eval (-(1 / 2 : ℝ)) =
-        (-(1 / 2 : ℝ)) * (ascPochhammer ℝ (m + 2)).eval (1 / 2 : ℝ) :=
-      hsplit_all (m + 2)
-    have h2 : (ascPochhammer ℝ (m + 3)).eval (2 : ℝ) = ((m + 4)! : ℝ) := by
-      have hmul : ∀ n : ℕ, (ascPochhammer ℝ n).eval (2 : ℝ) = ((n + 1)! : ℝ) := by
-        intro n
-        induction n with
-        | zero => simp
-        | succ k ih =>
-          rw [ascPochhammer_succ_eval, ih, Nat.factorial_succ (k + 1)]
-          push_cast; ring
-      exact hmul (m + 3)
-    have hle_fac : (ascPochhammer ℝ (m + 2)).eval (1 / 2 : ℝ) * ((m + 4)! : ℝ) ≤
-        (((m + 3)! : ℝ)) * (((m + 3)! : ℝ)) := by
-      have h1 : (ascPochhammer ℝ (m + 2)).eval (1 / 2 : ℝ) ≤ (1 / 2 : ℝ) * ((m + 2)! : ℝ) := by
-        have hhalf : ∀ n : ℕ, (ascPochhammer ℝ (n + 1)).eval (1 / 2 : ℝ) ≤
-            (1 / 2 : ℝ) * (((n + 1)! : ℝ)) := by
-          intro n
-          induction n with
-          | zero => simp
-          | succ k ih =>
-            rw [ascPochhammer_succ_eval, Nat.factorial_succ]
-            push_cast
-            have hpos := (ascPochhammer_pos (S := ℝ) (k + 1) (1 / 2) (by norm_num)).le
-            nlinarith [Nat.cast_nonneg (α := ℝ) k]
-        exact hhalf (m + 1)
-      have hm4 : ((m + 4)! : ℝ) = ((m + 3)! : ℝ) * ((m : ℝ) + 4) := by
-        rw [show m + 4 = (m + 3) + 1 by omega, Nat.factorial_succ]; push_cast; ring
-      have hm3 : ((m + 3)! : ℝ) = ((m + 2)! : ℝ) * ((m : ℝ) + 3) := by
-        rw [show m + 3 = (m + 2) + 1 by omega, Nat.factorial_succ]; push_cast; ring
-      rw [hm4, hm3]
-      have hfac2_pos : (0 : ℝ) < ((m + 2)! : ℝ) := Nat.cast_pos.mpr (m + 2).factorial_pos
-      have hm_nn : (0 : ℝ) ≤ (m : ℝ) := Nat.cast_nonneg m
-      have hprod_nn : 0 ≤ ((m + 2)! : ℝ) * ((m : ℝ) + 3) * ((m : ℝ) + 4) := by positivity
-      have hle1 : (ascPochhammer ℝ (m + 2)).eval (1 / 2 : ℝ) *
-            (((m + 2)! : ℝ) * ((m : ℝ) + 3) * ((m : ℝ) + 4)) ≤
-          ((1 / 2 : ℝ) * ((m + 2)! : ℝ)) * (((m + 2)! : ℝ) * ((m : ℝ) + 3) * ((m : ℝ) + 4)) :=
-        mul_le_mul_of_nonneg_right h1 hprod_nn
-      have hstep : (1 / 2 : ℝ) * ((m : ℝ) + 4) ≤ (m : ℝ) + 3 := by linarith
-      have hle2 : ((1 / 2 : ℝ) * ((m + 2)! : ℝ)) *
-            (((m + 2)! : ℝ) * ((m : ℝ) + 3) * ((m : ℝ) + 4)) ≤
-          (((m + 2)! : ℝ) * ((m : ℝ) + 3)) * (((m + 2)! : ℝ) * ((m : ℝ) + 3)) := by
-        calc ((1 / 2 : ℝ) * ((m + 2)! : ℝ)) *
-              (((m + 2)! : ℝ) * ((m : ℝ) + 3) * ((m : ℝ) + 4))
-            = (((m + 2)! : ℝ) * ((m + 2)! : ℝ) * ((m : ℝ) + 3)) *
-                ((1 / 2 : ℝ) * ((m : ℝ) + 4)) := by ring
-          _ ≤ (((m + 2)! : ℝ) * ((m + 2)! : ℝ) * ((m : ℝ) + 3)) * ((m : ℝ) + 3) :=
-              mul_le_mul_of_nonneg_left hstep (by positivity)
-          _ = (((m + 2)! : ℝ) * ((m : ℝ) + 3)) * (((m + 2)! : ℝ) * ((m : ℝ) + 3)) := by ring
-      exact hle1.trans hle2
-    have hfac3_pos : (0 : ℝ) < (((m + 3)! : ℝ)) := Nat.cast_pos.mpr (m + 3).factorial_pos
-    rw [hsplit, h2]
-    have hratio : (ascPochhammer ℝ (m + 2)).eval (1 / 2 : ℝ) * ((m + 4)! : ℝ) /
-        ((((m + 3)! : ℝ)) * (((m + 3)! : ℝ))) ≤ 1 :=
-      (div_le_one (mul_pos hfac3_pos hfac3_pos)).mpr hle_fac
-    have hpow_pos : (0 : ℝ) < (1 / 2 : ℝ) ^ (m + 3) := by positivity
-    have hrew : (((m + 3)! : ℝ))⁻¹ *
-        (-(1 / 2 : ℝ) * (ascPochhammer ℝ (m + 2)).eval (1 / 2 : ℝ)) * ((m + 4)! : ℝ) *
-        (((m + 3)! : ℝ))⁻¹ * (1 / 2 : ℝ) ^ (m + 3) =
-      -(1 / 2 : ℝ) * ((ascPochhammer ℝ (m + 2)).eval (1 / 2 : ℝ) * ((m + 4)! : ℝ) /
-        ((((m + 3)! : ℝ)) * (((m + 3)! : ℝ)))) * (1 / 2 : ℝ) ^ (m + 3) := by
-      field_simp [hfac3_pos.ne']
-    rw [hrew]
-    nlinarith
-  rw [ordinaryHypergeometric_eq_tsum]
-  dsimp only
-  rw [← hsum.sum_add_tsum_nat_add 3, hhead]
-  have hrhs_pos : 0 < Real.Gamma ((0 : ℝ) + 1 / 2 + 1) /
-      (Real.Gamma ((1 / 2 : ℝ) + 1) * Real.Gamma ((0 : ℝ) + 1)) *
-      (13 / 32 + ∑' k : ℕ,
-        (((k + 3)! : ℝ)⁻¹ * (ascPochhammer ℝ (k + 3)).eval (-(1 / 2 : ℝ)) *
-          (ascPochhammer ℝ (k + 3)).eval ((0 : ℝ) + 1 / 2 + 1 / 2 + 1) *
-          ((ascPochhammer ℝ (k + 3)).eval ((0 : ℝ) + 1))⁻¹) •
-        ((1 - (0 : ℝ)) / 2) ^ (k + 3)) :=
-    mul_pos hgam_pos (by linarith)
-  exact hrhs_pos.ne
+    have hsum_main := (hasSum_ordinaryHypergeometric (-(1 / 2 : ℝ)) 1 2
+      (by norm_num : ‖(1 / 2 : ℝ)‖ < 1)).summable
+    have hsum_ite : HasSum (fun k : ℕ ↦ if k = 0 then (1 : ℝ) else 0) 1 := hasSum_ite_eq 0 1
+    have hmain_hyp :
+        ordinaryHypergeometric (-(1 / 2 : ℝ)) ((1 : ℝ) + -(3 / 2) + 1 / 2 + 1)
+          ((1 : ℝ) + 1) ((1 - (0 : ℝ)) / 2) ≤ 1 := by
+      rw [show (1 : ℝ) + -(3 / 2) + 1 / 2 + 1 = 1 by norm_num,
+        show (1 : ℝ) + 1 = 2 by norm_num,
+        show (1 - (0 : ℝ)) / 2 = 1 / 2 by norm_num,
+        ordinaryHypergeometric_eq_tsum]
+      refine le_trans (hsum_main.tsum_le_tsum (fun k ↦ ?_) hsum_ite.summable) hsum_ite.tsum_eq.le
+      cases k with
+      | zero => simp
+      | succ m =>
+        simp only [Nat.succ_ne_zero, ↓reduceIte, smul_eq_mul, hsplit m]
+        have hm_pos : 0 ≤ (ascPochhammer ℝ m).eval (1 / 2 : ℝ) :=
+          (ascPochhammer_pos m _ (by norm_num)).le
+        have h1_nn : 0 ≤ (ascPochhammer ℝ (m + 1)).eval (1 : ℝ) :=
+          (ascPochhammer_pos (m + 1) _ (by norm_num)).le
+        have h2_nn : 0 ≤ (ascPochhammer ℝ (m + 1)).eval (2 : ℝ) :=
+          (ascPochhammer_pos (m + 1) _ (by norm_num)).le
+        have hfac_nn : 0 ≤ (((m + 1)! : ℝ))⁻¹ := by positivity
+        have hpow_nn : 0 ≤ (1 / 2 : ℝ) ^ (m + 1) := by positivity
+        have hcoeff_np :
+            (((m + 1)! : ℝ)⁻¹ * (-(1 / 2 : ℝ) * (ascPochhammer ℝ m).eval (1 / 2 : ℝ)) *
+              (ascPochhammer ℝ (m + 1)).eval (1 : ℝ) *
+              ((ascPochhammer ℝ (m + 1)).eval (2 : ℝ))⁻¹) ≤ 0 := by
+          have hnonneg :
+              0 ≤ (((m + 1)! : ℝ)⁻¹ * ((1 / 2 : ℝ) * (ascPochhammer ℝ m).eval (1 / 2 : ℝ)) *
+                (ascPochhammer ℝ (m + 1)).eval (1 : ℝ) *
+                ((ascPochhammer ℝ (m + 1)).eval (2 : ℝ))⁻¹) := by
+            positivity
+          linarith
+        exact mul_nonpos_of_nonpos_of_nonneg hcoeff_np hpow_nn
+    rw [halt_pref, halt_hyp, one_mul, hmain_pref]
+    linarith
 
-private lemma generalized_3F2_le_geom {a : Fin 3 → ℝ} {b : Fin 2 → ℝ} {C r : ℝ}
+private lemma generalized_3F2_le_geom {a : Fin 3 → ℝ} {b : Fin 2 → ℝ} {z C r : ℝ}
     (hr0 : 0 ≤ r) (hr1 : r < 1)
-    (hcoeff : ∀ m : ℕ, 0 ≤ generalizedCoeff a b (1 / 2) m ∧
-      generalizedCoeff a b (1 / 2) m ≤ C * r ^ m) :
-    generalized a b (1 / 2) ≤ C / (1 - r) := by
+    (hcoeff : ∀ m : ℕ, 0 ≤ generalizedCoeff a b z m ∧
+      generalizedCoeff a b z m ≤ C * r ^ m) :
+    generalized a b z ≤ C / (1 - r) := by
   rw [generalized_def]
   have hgeom := (hasSum_geometric_of_abs_lt_one
     (by rw [abs_of_nonneg hr0]; exact hr1 : |r| < 1)).mul_left C
-  have hsum : Summable (generalizedCoeff a b (1 / 2)) :=
+  have hsum : Summable (generalizedCoeff a b z) :=
     Summable.of_nonneg_of_le (fun m ↦ (hcoeff m).1) (fun m ↦ (hcoeff m).2) hgeom.summable
-  have hle : ∑' m : ℕ, generalizedCoeff a b (1 / 2) m ≤ ∑' m : ℕ, C * r ^ m :=
+  have hle : ∑' m : ℕ, generalizedCoeff a b z m ≤ ∑' m : ℕ, C * r ^ m :=
     hsum.tsum_le_tsum (fun m ↦ (hcoeff m).2) hgeom.summable
-  rw [hgeom.tsum_eq, div_eq_mul_inv] at hle
+  rw [hgeom.tsum_eq] at hle
+  rw [div_eq_mul_inv]
   exact hle
 
 private lemma factorial_le_ascPochhammer {x : ℝ} (hx : 1 ≤ x) (m : ℕ) :
@@ -315,12 +355,19 @@ private lemma digamma_one_half_eq' :
   push_cast
   rfl
 
-/-- Counterexample to line 392 of `jac_par.tex`: at $n = 1, x = 0$, $P_1^{(-1/2, -1/2)}(0) = 0$
-while $P_1^{(-1/2, -1/2)}(1) = 1/2$, so putting $P_n^{(-1/2,-1/2)}(x)$ in the denominator of the
-first term yields $0$ instead of the strictly negative derivative $[\partial_\mu T_\mu(0)]_{\mu=1}$.
--/
+/-- Counterexample to line 392 of `jac_par.tex`: at the non-singular point $n = 1, x = 1/2$,
+$P_1^{(-1/2, -1/2)}(1/2) = 1/4 \ne 0$ and $P_1^{(-1/2, -1/2)}(1) = 1/2 \ne 0$, so putting
+$P_1^{(-1/2,-1/2)}(x)$ instead of $P_1^{(-1/2,-1/2)}(1)$ in the denominator of the first term
+disagrees with $[\partial_\mu T_\mu(1/2)]_{\mu=1}$. -/
 theorem erratum_chebyshevT_denom_counterexample :
-    (0 : ℝ) ≠ deriv (fun μ ↦ chebyshevTOrderExt μ 0) 1 := by
+    jacobiOrderExt (-(1 / 2)) (-(1 / 2)) 1 (1 / 2) ≠ 0 ∧
+      jacobiOrderExt (-(1 / 2)) (-(1 / 2)) 1 1 ≠ 0 ∧
+      (1 : ℝ) / jacobiOrderExt (-(1 / 2)) (-(1 / 2)) 1 (1 / 2) *
+          jacobiOrderDeriv (-(1 / 2)) (-(1 / 2)) 1 (1 / 2) -
+        jacobiOrderExt (-(1 / 2)) (-(1 / 2)) 1 (1 / 2) /
+          (jacobiOrderExt (-(1 / 2)) (-(1 / 2)) 1 1) ^ 2 *
+          jacobiOrderDeriv (-(1 / 2)) (-(1 / 2)) 1 1 ≠
+        deriv (fun μ ↦ chebyshevTOrderExt μ (1 / 2)) 1 := by
   have h1 : jacobiOrderExt (-(1 / 2)) (-(1 / 2)) 1 1 = 1 / 2 := by
     have h := jacobiOrderExt_natCast_eq_jacobiPoly (a := -(1 / 2)) (b := -(1 / 2)) (n := 1)
       (fun m hm ↦ by linarith [Nat.cast_nonneg (α := ℝ) m]) 1
@@ -328,21 +375,21 @@ theorem erratum_chebyshevT_denom_counterexample :
     simp only [Nat.cast_one, Polynomial.eval_add, Polynomial.eval_mul, Polynomial.eval_C,
       Polynomial.eval_X] at h
     linarith
-  have h0 : jacobiOrderExt (-(1 / 2)) (-(1 / 2)) 1 0 = 0 := by
+  have hhalf : jacobiOrderExt (-(1 / 2)) (-(1 / 2)) 1 (1 / 2) = 1 / 4 := by
     have h := jacobiOrderExt_natCast_eq_jacobiPoly (a := -(1 / 2)) (b := -(1 / 2)) (n := 1)
-      (fun m hm ↦ by linarith [Nat.cast_nonneg (α := ℝ) m]) 0
+      (fun m hm ↦ by linarith [Nat.cast_nonneg (α := ℝ) m]) (1 / 2)
     rw [Polynomial.jacobiPoly_one] at h
     simp only [Nat.cast_one, Polynomial.eval_add, Polynomial.eval_mul, Polynomial.eval_C,
       Polynomial.eval_X] at h
     linarith
-  have hder := (hasDerivAt_chebyshevTOrderExt_natCast 1 0 (by norm_num)).deriv
+  refine ⟨by rw [hhalf]; norm_num, by rw [h1]; norm_num, ?_⟩
+  have hder := (hasDerivAt_chebyshevTOrderExt_natCast 1 (1 / 2) (by norm_num)).deriv
   simp only [Nat.cast_one] at hder
-  rw [hder, h0, h1]
-  simp only [zero_div, zero_mul, sub_zero]
+  rw [hder, hhalf, h1]
   intro h
-  have hzero : jacobiOrderDeriv (-(1 / 2)) (-(1 / 2)) 1 0 = 0 := by linarith
+  have hzero : jacobiOrderDeriv (-(1 / 2)) (-(1 / 2)) 1 (1 / 2) = 0 := by linarith
   have h2F1 : ordinaryHypergeometric (-((1 : ℕ) : ℝ))
-      (-(1 / 2) + -(1 / 2) + (1 : ℕ) + 1) (-(1 / 2) + 1) ((1 - (0 : ℝ)) / 2) = 0 := by
+      (-(1 / 2) + -(1 / 2) + (1 : ℕ) + 1) (-(1 / 2) + 1) ((1 - (1 / 2 : ℝ)) / 2) = 1 / 2 := by
     rw [ordinaryHypergeometric_eq_tsum]
     dsimp only
     rw [tsum_eq_sum (s := range 2)]
@@ -379,11 +426,11 @@ theorem erratum_chebyshevT_denom_counterexample :
       mul_comm (Real.Gamma (1 + (1 : ℕ)))]
     exact hgam
   have hF32 : generalized ![1, 1, 2 + -(1 / 2) + -(1 / 2) + 2 * 1]
-      ![1 + 2, 1 + -(1 / 2) + 2] ((1 - (0 : ℝ)) / 2) ≤ 2 := by
+      ![1 + 2, 1 + -(1 / 2) + 2] ((1 - (1 / 2 : ℝ)) / 2) ≤ 4 / 3 := by
     have hbound_raw := generalized_3F2_le_geom (a := ![1, 1, 2 + -(1 / 2) + -(1 / 2) + 2 * 1])
-      (b := ![1 + 2, 1 + -(1 / 2) + 2]) (C := 1) (r := 1 / 2)
+      (b := ![1 + 2, 1 + -(1 / 2) + 2]) (z := 1 / 4) (C := 1) (r := 1 / 4)
       (by norm_num) (by norm_num) fun m ↦ ?_
-    · rw [show (1 - (0 : ℝ)) / 2 = 1 / 2 by norm_num]; linarith
+    · rw [show (1 - (1 / 2 : ℝ)) / 2 = 1 / 4 by norm_num]; linarith
     rw [generalizedCoeff_def, Fin.prod_univ_three, Fin.prod_univ_two]
     simp only [Matrix.cons_val_zero, Matrix.cons_val_one, Matrix.cons_val_two,
       Matrix.head_cons, Matrix.tail_cons, ascPochhammer_eval_one]
@@ -398,28 +445,42 @@ theorem erratum_chebyshevT_denom_counterexample :
     have hfac_pos : (0 : ℝ) < (m ! : ℝ) := Nat.cast_pos.mpr m.factorial_pos
     have hfac_le : (m ! : ℝ) ≤ (ascPochhammer ℝ m).eval (5 / 2 : ℝ) :=
       factorial_le_ascPochhammer (by norm_num) m
-    have hsimp : (m ! : ℝ) * (m ! : ℝ) * (ascPochhammer ℝ m).eval (1 + 2) * (1 / 2 : ℝ) ^ m /
+    have hsimp : (m ! : ℝ) * (m ! : ℝ) * (ascPochhammer ℝ m).eval (1 + 2) * (1 / 4 : ℝ) ^ m /
         ((m ! : ℝ) * ((ascPochhammer ℝ m).eval (1 + 2) * (ascPochhammer ℝ m).eval (5 / 2 : ℝ))) =
-      (m ! : ℝ) / (ascPochhammer ℝ m).eval (5 / 2 : ℝ) * (1 / 2 : ℝ) ^ m := by
+      (m ! : ℝ) / (ascPochhammer ℝ m).eval (5 / 2 : ℝ) * (1 / 4 : ℝ) ^ m := by
       field_simp [hfac_pos.ne', hnum_pos.ne', hden_pos.ne']
     rw [hsimp]
     refine ⟨by positivity, ?_⟩
     have hratio : (m ! : ℝ) / (ascPochhammer ℝ m).eval (5 / 2 : ℝ) ≤ 1 :=
       (div_le_one hden_pos).mpr hfac_le
-    nlinarith [show (0 : ℝ) ≤ (1 / 2 : ℝ) ^ m by positivity]
+    nlinarith [show (0 : ℝ) ≤ (1 / 4 : ℝ) ^ m by positivity]
   rw [jacobiOrderDeriv_def] at hzero; dsimp only at hzero
   rw [hdig, hgam, hgam2, h2F1,
     show (Icc 1 1 : Finset ℕ) = {1} from rfl, sum_singleton,
     show (range 1 : Finset ℕ) = {0} from rfl, sum_singleton] at hzero
   simp only [Nat.cast_one, Nat.cast_zero, ascPochhammer_one, ascPochhammer_succ_eval,
     Polynomial.eval_X, Nat.factorial_one, show (1 + 1)! = 2 from rfl, pow_one] at hzero
-  nlinarith
+  rw [show (1 - (1 / 2 : ℝ)) / 2 = 1 / 4 by norm_num] at hF32 hzero
+  have hlog : 0 < Real.log 2 := Real.log_pos one_lt_two
+  norm_num at hF32 hzero
+  generalize hg : generalized (![1, 1, 3] : Fin 3 → ℝ) (![3, 5 / 2] : Fin 2 → ℝ) (1 / 4) = g
+    at hF32 hzero
+  linarith
 
-/-- Counterexample to line 405 of `jac_par.tex`: at $n = 1, x = 0$, $P_1^{(1/2, 1/2)}(0) = 0$
-while $P_1^{(1/2, 1/2)}(1) = 3/2$, so putting $P_n^{(1/2,1/2)}(x)$ in the denominator of the
-second term yields $1$ instead of $[\partial_\mu U_\mu(0)]_{\mu=1}$. -/
+/-- Counterexample to line 405 of `jac_par.tex`: at the non-singular point $n = 1, x = 1/2$,
+$P_1^{(1/2, 1/2)}(1/2) = 3/4 \ne 0$ and $P_1^{(1/2, 1/2)}(1) = 3/2 \ne 0$, so putting
+$P_1^{(1/2,1/2)}(x)$ instead of $P_1^{(1/2,1/2)}(1)$ in the denominator of the second term
+disagrees with $[\partial_\mu U_\mu(1/2)]_{\mu=1}$. -/
 theorem erratum_chebyshevU_denom_counterexample :
-    (1 : ℝ) ≠ deriv (fun μ ↦ chebyshevUOrderExt μ 0) 1 := by
+    jacobiOrderExt (1 / 2) (1 / 2) 1 (1 / 2) ≠ 0 ∧
+      jacobiOrderExt (1 / 2) (1 / 2) 1 1 ≠ 0 ∧
+      (jacobiOrderExt (1 / 2) (1 / 2) 1 (1 / 2) / jacobiOrderExt (1 / 2) (1 / 2) 1 1 +
+          ((1 : ℝ) + 1) / jacobiOrderExt (1 / 2) (1 / 2) 1 (1 / 2) *
+            jacobiOrderDeriv (1 / 2) (1 / 2) 1 (1 / 2) -
+          ((1 : ℝ) + 1) * jacobiOrderExt (1 / 2) (1 / 2) 1 (1 / 2) /
+            (jacobiOrderExt (1 / 2) (1 / 2) 1 1) ^ 2 *
+            jacobiOrderDeriv (1 / 2) (1 / 2) 1 1 ≠
+        deriv (fun μ ↦ chebyshevUOrderExt μ (1 / 2)) 1) := by
   have h1 : jacobiOrderExt (1 / 2) (1 / 2) 1 1 = 3 / 2 := by
     have h := jacobiOrderExt_natCast_eq_jacobiPoly (a := 1 / 2) (b := 1 / 2) (n := 1)
       (fun m hm ↦ by linarith [Nat.cast_nonneg (α := ℝ) m]) 1
@@ -427,21 +488,21 @@ theorem erratum_chebyshevU_denom_counterexample :
     simp only [Nat.cast_one, Polynomial.eval_add, Polynomial.eval_mul, Polynomial.eval_C,
       Polynomial.eval_X] at h
     linarith
-  have h0 : jacobiOrderExt (1 / 2) (1 / 2) 1 0 = 0 := by
+  have hhalf : jacobiOrderExt (1 / 2) (1 / 2) 1 (1 / 2) = 3 / 4 := by
     have h := jacobiOrderExt_natCast_eq_jacobiPoly (a := 1 / 2) (b := 1 / 2) (n := 1)
-      (fun m hm ↦ by linarith [Nat.cast_nonneg (α := ℝ) m]) 0
+      (fun m hm ↦ by linarith [Nat.cast_nonneg (α := ℝ) m]) (1 / 2)
     rw [Polynomial.jacobiPoly_one] at h
     simp only [Nat.cast_one, Polynomial.eval_add, Polynomial.eval_mul, Polynomial.eval_C,
       Polynomial.eval_X] at h
     linarith
-  have hder := (hasDerivAt_chebyshevUOrderExt_natCast 1 0 (by norm_num)).deriv
+  refine ⟨by rw [hhalf]; norm_num, by rw [h1]; norm_num, ?_⟩
+  have hder := (hasDerivAt_chebyshevUOrderExt_natCast 1 (1 / 2) (by norm_num)).deriv
   simp only [Nat.cast_one] at hder
-  rw [hder, h0, h1]
-  simp only [zero_div, mul_zero]
+  rw [hder, hhalf, h1]
   intro h
-  have hzero : jacobiOrderDeriv (1 / 2) (1 / 2) 1 0 = 3 / 4 := by linarith
+  have hzero : jacobiOrderDeriv (1 / 2) (1 / 2) 1 (1 / 2) = 0 := by linarith
   have h2F1 : ordinaryHypergeometric (-((1 : ℕ) : ℝ))
-      (1 / 2 + 1 / 2 + (1 : ℕ) + 1) (1 / 2 + 1) ((1 - (0 : ℝ)) / 2) = 0 := by
+      (1 / 2 + 1 / 2 + (1 : ℕ) + 1) (1 / 2 + 1) ((1 - (1 / 2 : ℝ)) / 2) = 1 / 2 := by
     rw [ordinaryHypergeometric_eq_tsum]
     dsimp only
     rw [tsum_eq_sum (s := range 2)]
@@ -479,11 +540,11 @@ theorem erratum_chebyshevU_denom_counterexample :
       mul_comm (Real.Gamma (1 + (1 : ℕ)))]
     exact hgam
   have hF32 : generalized ![1, 1, 2 + 1 / 2 + 1 / 2 + 2 * 1]
-      ![1 + 2, 1 + 1 / 2 + 2] ((1 - (0 : ℝ)) / 2) ≤ 40 / 9 := by
+      ![1 + 2, 1 + 1 / 2 + 2] ((1 - (1 / 2 : ℝ)) / 2) ≤ 16 / 9 := by
     have hbound_raw := generalized_3F2_le_geom (a := ![1, 1, 2 + 1 / 2 + 1 / 2 + 2 * 1])
-      (b := ![1 + 2, 1 + 1 / 2 + 2]) (C := 10 / 9) (r := 3 / 4)
+      (b := ![1 + 2, 1 + 1 / 2 + 2]) (z := 1 / 4) (C := 10 / 9) (r := 3 / 8)
       (by norm_num) (by norm_num) fun m ↦ ?_
-    · rw [show (1 - (0 : ℝ)) / 2 = 1 / 2 by norm_num]; linarith
+    · rw [show (1 - (1 / 2 : ℝ)) / 2 = 1 / 4 by norm_num]; linarith
     rw [generalizedCoeff_def, Fin.prod_univ_three, Fin.prod_univ_two]
     simp only [Matrix.cons_val_zero, Matrix.cons_val_one, Matrix.cons_val_two,
       Matrix.head_cons, Matrix.tail_cons, ascPochhammer_eval_one]
@@ -519,12 +580,12 @@ theorem erratum_chebyshevU_denom_counterexample :
                 mul_le_mul ih hstep (by linarith) (by positivity)
             _ = (10 / 9 : ℝ) * ((3 / 2 : ℝ) ^ k * (3 / 2 : ℝ)) *
                   ((ascPochhammer ℝ k).eval (1 + 2) * (1 + 2 + (k : ℝ))) := by ring
-    have hsimp : (m ! : ℝ) * (m ! : ℝ) * (ascPochhammer ℝ m).eval (5 : ℝ) * (1 / 2 : ℝ) ^ m /
+    have hsimp : (m ! : ℝ) * (m ! : ℝ) * (ascPochhammer ℝ m).eval (5 : ℝ) * (1 / 4 : ℝ) ^ m /
         ((m ! : ℝ) *
           ((ascPochhammer ℝ m).eval (1 + 2 : ℝ) * (ascPochhammer ℝ m).eval (7 / 2 : ℝ))) =
       ((m ! : ℝ) / (ascPochhammer ℝ m).eval (7 / 2 : ℝ)) *
         ((ascPochhammer ℝ m).eval (5 : ℝ) / (ascPochhammer ℝ m).eval (1 + 2 : ℝ)) *
-        (1 / 2 : ℝ) ^ m := by
+        (1 / 4 : ℝ) ^ m := by
       field_simp [hfac_pos.ne', h3_pos.ne', hden_pos.ne']
     rw [hsimp]
     refine ⟨by positivity, ?_⟩
@@ -534,15 +595,15 @@ theorem erratum_chebyshevU_denom_counterexample :
         (10 / 9 : ℝ) * (3 / 2 : ℝ) ^ m :=
       (div_le_iff₀ h3_pos).mpr h5_le
     have hr1_nn : 0 ≤ (m ! : ℝ) / (ascPochhammer ℝ m).eval (7 / 2 : ℝ) := by positivity
-    have hpow_nn : 0 ≤ (1 / 2 : ℝ) ^ m := by positivity
+    have hpow_nn : 0 ≤ (1 / 4 : ℝ) ^ m := by positivity
     calc ((m ! : ℝ) / (ascPochhammer ℝ m).eval (7 / 2 : ℝ)) *
           ((ascPochhammer ℝ m).eval (5 : ℝ) / (ascPochhammer ℝ m).eval (1 + 2 : ℝ)) *
-          (1 / 2 : ℝ) ^ m
-        ≤ 1 * ((10 / 9 : ℝ) * (3 / 2 : ℝ) ^ m) * (1 / 2 : ℝ) ^ m :=
+          (1 / 4 : ℝ) ^ m
+        ≤ 1 * ((10 / 9 : ℝ) * (3 / 2 : ℝ) ^ m) * (1 / 4 : ℝ) ^ m :=
           mul_le_mul_of_nonneg_right
             (mul_le_mul hratio1 hratio2 (by positivity) zero_le_one) hpow_nn
-      _ = (10 / 9 : ℝ) * ((3 / 2 : ℝ) * (1 / 2 : ℝ)) ^ m := by rw [mul_pow]; ring
-      _ = (10 / 9 : ℝ) * (3 / 4 : ℝ) ^ m := by norm_num
+      _ = (10 / 9 : ℝ) * ((3 / 2 : ℝ) * (1 / 4 : ℝ)) ^ m := by rw [mul_pow]; ring
+      _ = (10 / 9 : ℝ) * (3 / 8 : ℝ) ^ m := by norm_num
   rw [jacobiOrderDeriv_def] at hzero; dsimp only at hzero
   rw [hdig, hgam, hgam2, h2F1,
     show (Icc 1 1 : Finset ℕ) = {1} from rfl, sum_singleton,
@@ -550,8 +611,10 @@ theorem erratum_chebyshevU_denom_counterexample :
   simp only [Nat.cast_one, Nat.cast_zero, ascPochhammer_one, ascPochhammer_succ_eval,
     Polynomial.eval_X, Nat.factorial_one, show (1 + 1)! = 2 from rfl, Nat.cast_ofNat,
     pow_one] at hzero
+  rw [show (1 - (1 / 2 : ℝ)) / 2 = 1 / 4 by norm_num] at hF32 hzero
+  have hlog : 1 / 2 < Real.log 2 := by linarith [Real.log_two_gt_d9]
   norm_num at hF32 hzero
-  generalize hg : generalized (![1, 1, 5] : Fin 3 → ℝ) (![3, 7 / 2] : Fin 2 → ℝ) (1 / 2) = g
+  generalize hg : generalized (![1, 1, 5] : Fin 3 → ℝ) (![3, 7 / 2] : Fin 2 → ℝ) (1 / 4) = g
     at hF32 hzero
   linarith
 

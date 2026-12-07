@@ -2,7 +2,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Tuvi Etzion, Denis Krotov, Minjia Shi,
    Wenhao Song, "Closed Expressions for the Weight Distributions of Codes Associated with
-   Perfect Codes", arXiv:2605.12148, https://arxiv.org/abs/2605.12148. Original paper copyright
+   Perfect Codes", arXiv:2605.12148v1, https://arxiv.org/abs/2605.12148v1. Original paper copyright
    (c) 2026 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -23,7 +23,7 @@ import Mathlib.Tactic.NormNum
 
 This module proves that no Type C `NP1CC` exists at `r = 2` (`n = 4`, `M = 4`), constructs
 explicit standard-axiom counterexamples witnessing four literal misstatements in
-`arXiv:2605.12148`, and establishes joint non-vacuity of the NP1CC, ENP1CC, and diamond code
+`arXiv:2605.12148v1`, and establishes joint non-vacuity of the NP1CC, ENP1CC, and diamond code
 families on canonical `Mathlib`, `TauCeti`, and `PaperLib` carriers under standard Lean axioms.
 
 ## Main declarations
@@ -31,33 +31,32 @@ families on canonical `Mathlib`, `TauCeti`, and `PaperLib` carriers under standa
 * `Papers.arxiv_2605_12148.not_isTypeCNP1CC_two`: every `(4, 4)` `NP1CC` is of Type A or Type B.
 * `Papers.arxiv_2605_12148.diamondCode3`: the `(3, 4)` diamond code `{x | x 2 = 0}` at `r = 1`.
 * `Papers.arxiv_2605_12148.erratum_lem_paramSCR_fin_three`: refutes `r ≥ 2` without `4 ≤ m` in
-  `\label{lem:paramSCR}` via `diamondCode3`.
+  Lemma 5 (`WD_PC_AR.tex:335–350`) via `diamondCode3`.
 * `Papers.arxiv_2605_12148.erratum_thm_WD_ENP1CC_part1`,
   `Papers.arxiv_2605_12148.erratum_thm_WD_ENP1CC_part1_r2`: refutes `A_n(C*) = 1` for zeroed
   ENP1CCs (`A_n(C*) = 2` for all `2 ≤ r`).
 * `Papers.arxiv_2605_12148.erratum_thm_WD_ENP1CC_part3_r2`: refutes the minus sign in the odd
-  `i > 1` formula of `\label{thm:WD_ENP1CC}` part 3 at `r = 2`, `i = 3, 5`.
+  `i > 1` formula of Theorem 8, part 3 (`WD_PC_AR.tex:747`) at `r = 2`, `i = 3, 5`.
 * `Papers.arxiv_2605_12148.erratum_thm_diamond_part1_r2`: refutes the minus sign in the odd
-  `i > 1` formula for zeroed diamond codes at `r = 2`, `i = 3, 5`.
+  `i > 1` formula for zeroed diamond codes (`WD_PC_AR.tex:778`) at `r = 2`, `i = 3, 5`.
 * `Papers.arxiv_2605_12148.nonvacuity_r2_models`: joint non-vacuity witness at `r = 2` and
   `3 ≤ r`.
 
 ## Source correspondence
 
-* `WD_PC_AR.tex` (`arXiv:2605.12148`):
-  * `\label{lem:paramSCR}` (lines 336–350): parameter solution at `m = 3, M' = 4` (`r = 1`).
-  * `\label{thm:WD_ENP1CC}` parts 1 and 3 (lines 726–748) and the diamond weight-distribution
-    theorem part 1 (lines 763–779).
+* `WD_PC_AR.tex` (`arXiv:2605.12148v1`):
+  * Lemma 5 (`WD_PC_AR.tex:336–350`): parameter solution at `m = 3, M' = 4` (`r = 1`).
+  * Theorem 8, parts 1 and 3 (`WD_PC_AR.tex:726–748`) and Theorem 9, part 1
+    (`WD_PC_AR.tex:763–779`).
 
 ## Formalization Notes
 
-1. `\label{lem:paramSCR}` (`WD_PC_AR.tex:348–349`) omits the hypothesis `4 ≤ m` (`2 ≤ r`): at
+1. Lemma 5 (`WD_PC_AR.tex:348–349`) omits the hypothesis `4 ≤ m` (`2 ≤ r`): at
    `m = 3`, `diamondCode3 = {x : Fin 3 → ZMod 2 | x 2 = 0}` is a `(3, 4)` diamond code (`r = 1`).
-2. `\label{thm:WD_ENP1CC}` part 1 (`WD_PC_AR.tex:730`) asserts `A_n(C*) = 1` for every zeroed
+2. Theorem 8, part 1 (`WD_PC_AR.tex:730`) asserts `A_n(C*) = 1` for every zeroed
    ENP1CC, whereas `A_n(C*) = 2` for every `2 ≤ r`.
-3. `\label{thm:WD_ENP1CC}` part 3 (`WD_PC_AR.tex:747`) and the zeroed diamond theorem part 1
-   (`WD_PC_AR.tex:778`) write `-(n - 1)(Δ_{i-1} + Δ_{i-2})` instead of
-   `+(n - 1)(Δ_{i-1} + Δ_{i-2})` for odd `i > 1`.
+3. Theorem 8, part 3 (`WD_PC_AR.tex:747`) and Theorem 9, part 1 (`WD_PC_AR.tex:778`)
+   write `-(n - 1)(Δ_{i-1} + Δ_{i-2})` instead of `+(n - 1)(Δ_{i-1} + Δ_{i-2})` for odd `i > 1`.
 -/
 
 public section
@@ -317,7 +316,7 @@ theorem not_isTypeCNP1CC_two (C : Set (Fin 4 → ZMod 2)) (hC : IsNP1CC 2 C) :
     · exact Or.inr (fun _ _ hp ↦ (hpartner_dist hp).trans h2)
   rwa [← isTypeCNP1CC_codeTranslate (x := c₀) (C := C)]
 
-/-! ### 2. Computable Neighbor-Count Helper and `\label{lem:paramSCR}` at `m = 3` -/
+/-! ### 2. Computable Neighbor-Count Helper and Lemma 5 at `m = 3` -/
 
 private theorem codeNeighborCount_eq_card_filter {m : ℕ} (P : (Fin m → ZMod 2) → Prop)
     [DecidablePred P] (x : Fin m → ZMod 2) :
@@ -359,7 +358,7 @@ theorem diamondCode3_def : diamondCode3 = {x : Fin 3 → ZMod 2 | x 2 = 0} := by
 @[simp]
 theorem mem_diamondCode3 {x : Fin 3 → ZMod 2} : x ∈ diamondCode3 ↔ x 2 = 0 := by rfl
 
-/-- Counterexample to `\label{lem:paramSCR}` (`WD_PC_AR.tex:348–349`) without `4 ≤ m`:
+/-- Counterexample to Lemma 5 (`WD_PC_AR.tex:348–349`) without `4 ≤ m`:
 `diamondCode3` is a `(3, 4)` diamond code (`r = 1`), violating `2 ≤ r ∧ m = 2 ^ r + 1`. -/
 theorem erratum_lem_paramSCR_fin_three :
     IsDiamondCode diamondCode3 ∧ Nat.card diamondCode3 = 4 ∧
@@ -391,7 +390,7 @@ theorem erratum_lem_paramSCR_fin_three :
   have h4 : 4 ≤ 2 ^ r := Nat.pow_le_pow_right (by decide : 0 < 2) hr2
   omega
 
-/-! ### 3. Counterexamples to `\label{thm:WD_ENP1CC}` and the Diamond Weight Theorem -/
+/-! ### 3. Counterexamples to Theorem 8 and the Diamond Weight Theorem -/
 
 private theorem weightDistribution_perfect_top {r : ℕ} (hr : 2 ≤ r)
     {P : Set (Fin (2 ^ r - 1) → ZMod 2)} (hP : TauCeti.IsPerfectCode P 1)
@@ -424,7 +423,7 @@ private theorem weightDistribution_perfect_top {r : ℕ} (hr : 2 ≤ r)
     omega
   exact ⟨htop, hpred, hpred2⟩
 
-/-- Counterexample for all `2 ≤ r` to `\label{thm:WD_ENP1CC}` part 1 (`WD_PC_AR.tex:730`),
+/-- Counterexample for all `2 ≤ r` to Theorem 8 part 1 (`WD_PC_AR.tex:730`),
 which claims `A_n(C*) = 1`, whereas `A_n(C*) = 2` for
 `C* = evenExtendCode (modelTypeAZeroed r)`. -/
 theorem erratum_thm_WD_ENP1CC_part1 {r : ℕ} (hr : 2 ≤ r) :
@@ -510,7 +509,7 @@ private theorem modelTypeAZeroed_two_wd :
   · rw [p5, p4]
 
 /-- Counterexample at `r = 2` (`n = 4`) to the literal odd-index formula in
-`\label{thm:WD_ENP1CC}` part 3 (`WD_PC_AR.tex:747`), where `A_i(C*) = 1` at `i = 3, 5` while
+Theorem 8 part 3 (`WD_PC_AR.tex:747`), where `A_i(C*) = 1` at `i = 3, 5` while
 the literal formula gives `4` and `-1 / 2`. -/
 theorem erratum_thm_WD_ENP1CC_part3_r2 :
     let C_star : Set (Fin 5 → ZMod 2) := oddExtendCode (modelTypeAZeroed 2)

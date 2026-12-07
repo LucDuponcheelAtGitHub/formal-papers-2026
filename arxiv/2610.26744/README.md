@@ -1,5 +1,7 @@
 # Formalization of arXiv:2610.26744 — *Finite convexification by Minkowski summation*
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 - **Paper**: Mark Meyer, *Finite convexification by Minkowski summation* ([arXiv:2610.26744v1](https://arxiv.org/abs/2610.26744))
 - **Compiled source**: `generalized_schneider_index/2_MEYER_generalized_index.tex`
 - **Root module**: [`Papers/arxiv_2610_26744.lean`](Papers/arxiv_2610_26744/) (`Papers.arxiv_2610_26744`)

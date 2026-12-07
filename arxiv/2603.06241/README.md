@@ -1,10 +1,12 @@
 # Inequalities for Pairs of Measure Spaces and Applications (`arXiv:2603.06241`)
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 (`v4.36.0`) formalization of:
 
 - **Title**: *Inequalities for Pairs of Measure Spaces and Applications*
 - **Authors**: P. D. Johnson, R. N. Mohapatra, and Shankhadeep Mondal
-- **Source**: `new_main.tex` (`arXiv:2603.06241`, submitted 2026-03-06, updated 2026-03-09; published in *Mathematische Nachrichten*, DOI `10.1002/mana.70250`)
+- **Source**: `new_main.tex` (`arXiv:2603.06241v1`, submitted 2026-03-06, updated 2026-03-09; published in *Mathematische Nachrichten*, DOI `10.1002/mana.70250`)
 - **Umbrella target**: `Papers.arxiv_2603_06241`
 
 ## Source & Attribution

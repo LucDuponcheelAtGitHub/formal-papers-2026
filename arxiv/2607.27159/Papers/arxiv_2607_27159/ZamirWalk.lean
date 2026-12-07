@@ -1326,7 +1326,8 @@ theorem zamirMaxDepth_mul_ge {M_β D : ℕ} (hM : 1 ≤ M_β) (hD : 1 ≤ D) (n 
 theorem isWalkType1_eq_true_iff (M_β Δ : ℕ) (G : AdjGraph) (I_mask active : List Bool) :
     isWalkType1 M_β Δ G I_mask active = true ↔
       G.n ≤ M_β * bitWeight (lowInIMask G I_mask active Δ) := by
-  simp [isWalkType1]
+  change decide (G.n ≤ M_β * bitWeight (lowInIMask G I_mask active Δ)) = true ↔ _
+  simp only [decide_eq_true_eq]
 
 /-- Length of `lowInIMask` equals `G.n`. -/
 @[simp] theorem lowInIMask_length (G : AdjGraph) (I_mask active : List Bool) (Δ : ℕ) :

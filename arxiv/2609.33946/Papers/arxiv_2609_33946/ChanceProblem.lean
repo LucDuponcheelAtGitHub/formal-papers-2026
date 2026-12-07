@@ -24,17 +24,17 @@ covering:
 
 - **Section 2**: $S$-free closed convex sets,
   boundary exit distances (`stepLength`, `invStepLength`), Balas's intersection cut theorem
-  (, `\eqref{eq:ic_general}`), and specialization to mixed-integer points
+  (Theorem 2.1, Eq. (2)), and specialization to mixed-integer points
   $S = \mathbb{Z}^p \times \mathbb{R}^{n-p}$.
 - **Section 3**: Finite-support chance-constrained program
-  `\eqref{eq:ccp}`, mandatory enforcement when $p_\omega > \epsilon$, non-recourse polyhedra
-  `\eqref{eq:Pk_nonrecourse}`, two-stage recourse feasible sets `\eqref{eq:Pk_recourse}`, structural
+  Eq. (3), mandatory enforcement when $p_\omega > \epsilon$, non-recourse polyhedra
+  Eq. (4), two-stage recourse feasible sets Eq. (5), structural
   assumptions **A1** and **A2**, deterministic-matrix recession and dual-cone characterizations via
-  Farkas duality, and deterministic logical MIP equivalence `\eqref{eq:det_equiv}`.
+  Farkas duality, and deterministic logical MIP equivalence Eq. (6).
 - **Section 4.1**: Non-recourse $w = Ax$ reformulation
-  `\eqref{form:chance_MIP}`, row-wise decomposition $G = \bigcap_i \{(w,\beta) : (w_i,\beta) \in
+  Eq. (7), row-wise decomposition $G = \bigcap_i \{(w,\beta) : (w_i,\beta) \in
   F_i\}$, convex-hull inclusion and valid-inequality transfer, and the generic mixing set with a
-  knapsack constraint $F$ (`\eqref{eq:genprob_chance}`).
+  knapsack constraint $F$ (Eq. (8)).
 
 ## Main declarations (in `namespace Papers.arxiv_2609_33946`)
 
@@ -54,7 +54,7 @@ covering:
   `chanceRowSet_eq_mixingKnapsackSet`.
 -/
 
-@[expose] public section
+public section
 
 open scoped BigOperators Matrix
 
@@ -73,12 +73,14 @@ def IsClosedConvexSFree [AddCommMonoid E] [Module ℝ E] (S B : Set E) : Prop :=
 
 lemma isClosedConvexSFree_def [AddCommMonoid E] [Module ℝ E] (S B : Set E) :
     IsClosedConvexSFree S B =
-      (IsClosed B ∧ Convex ℝ B ∧ Optimization.LatticeFree.IsLatticeFreeOn S B) := rfl
+      (IsClosed B ∧ Convex ℝ B ∧ Optimization.LatticeFree.IsLatticeFreeOn S B) := by
+  rw [IsClosedConvexSFree]
 
 @[simp, grind =]
 lemma isClosedConvexSFree_iff [AddCommMonoid E] [Module ℝ E] {S B : Set E} :
     IsClosedConvexSFree S B ↔
-      IsClosed B ∧ Convex ℝ B ∧ Optimization.LatticeFree.IsLatticeFreeOn S B := Iff.rfl
+      IsClosed B ∧ Convex ℝ B ∧ Optimization.LatticeFree.IsLatticeFreeOn S B := by
+  rw [IsClosedConvexSFree]
 
 end PrelimIC
 
@@ -128,12 +130,14 @@ def ccpFeasibleSet (X : Set (n → ℝ)) (P : Ω → Set (n → ℝ)) (p : Ω �
   {x | ChanceConstrained.IsWeightedJCCFeasible X P p ε x}
 
 lemma ccpFeasibleSet_def (X : Set (n → ℝ)) (P : Ω → Set (n → ℝ)) (p : Ω → ℝ) (ε : ℝ) :
-    ccpFeasibleSet X P p ε = {x | ChanceConstrained.IsWeightedJCCFeasible X P p ε x} := rfl
+    ccpFeasibleSet X P p ε = {x | ChanceConstrained.IsWeightedJCCFeasible X P p ε x} := by
+  rw [ccpFeasibleSet]
 
 @[simp, grind =]
 lemma mem_ccpFeasibleSet_iff {X : Set (n → ℝ)} {P : Ω → Set (n → ℝ)} {p : Ω → ℝ} {ε : ℝ}
     {x : n → ℝ} :
-    x ∈ ccpFeasibleSet X P p ε ↔ ChanceConstrained.IsWeightedJCCFeasible X P p ε x := Iff.rfl
+    x ∈ ccpFeasibleSet X P p ε ↔ ChanceConstrained.IsWeightedJCCFeasible X P p ε x := by
+  rw [ccpFeasibleSet_def]; rfl
 
 /-- Optimality predicate minimizing `c ⬝ᵥ x` over `ccpFeasibleSet X P p ε`. -/
 def IsCCPOptimal [Fintype n] (c : n → ℝ) (X : Set (n → ℝ)) (P : Ω → Set (n → ℝ)) (p : Ω → ℝ)
@@ -143,13 +147,15 @@ def IsCCPOptimal [Fintype n] (c : n → ℝ) (X : Set (n → ℝ)) (P : Ω → S
 lemma isCCPOptimal_def [Fintype n] (c : n → ℝ) (X : Set (n → ℝ)) (P : Ω → Set (n → ℝ))
     (p : Ω → ℝ) (ε : ℝ) (x : n → ℝ) :
     IsCCPOptimal c X P p ε x =
-      (x ∈ ccpFeasibleSet X P p ε ∧ ∀ x' ∈ ccpFeasibleSet X P p ε, c ⬝ᵥ x ≤ c ⬝ᵥ x') := rfl
+      (x ∈ ccpFeasibleSet X P p ε ∧ ∀ x' ∈ ccpFeasibleSet X P p ε, c ⬝ᵥ x ≤ c ⬝ᵥ x') := by
+  rw [IsCCPOptimal]
 
 @[simp, grind =]
 lemma isCCPOptimal_iff [Fintype n] {c : n → ℝ} {X : Set (n → ℝ)} {P : Ω → Set (n → ℝ)}
     {p : Ω → ℝ} {ε : ℝ} {x : n → ℝ} :
     IsCCPOptimal c X P p ε x ↔
-      x ∈ ccpFeasibleSet X P p ε ∧ ∀ x' ∈ ccpFeasibleSet X P p ε, c ⬝ᵥ x ≤ c ⬝ᵥ x' := Iff.rfl
+      x ∈ ccpFeasibleSet X P p ε ∧ ∀ x' ∈ ccpFeasibleSet X P p ε, c ⬝ᵥ x ≤ c ⬝ᵥ x' := by
+  rw [IsCCPOptimal]
 
 /-- Whenever `p ≥ 0`, `∑ ω, p ω = 1`, and a scenario `ω` has weight `ε < p ω`, any feasible point
 `x ∈ ccpFeasibleSet X P p ε` must satisfy `x ∈ P ω`. -/
@@ -177,11 +183,13 @@ def nonRecourseScenarioSet [Fintype n] (A : Matrix m n ℝ) (b : m → ℝ) : Se
   {x | b ≤ A *ᵥ x}
 
 lemma nonRecourseScenarioSet_def [Fintype n] (A : Matrix m n ℝ) (b : m → ℝ) :
-    nonRecourseScenarioSet A b = {x | b ≤ A *ᵥ x} := rfl
+    nonRecourseScenarioSet A b = {x | b ≤ A *ᵥ x} := by
+  rw [nonRecourseScenarioSet]
 
 @[simp, grind =]
 lemma mem_nonRecourseScenarioSet_iff [Fintype n] {A : Matrix m n ℝ} {b : m → ℝ} {x : n → ℝ} :
-    x ∈ nonRecourseScenarioSet A b ↔ ∀ i, b i ≤ (A *ᵥ x) i := Iff.rfl
+    x ∈ nonRecourseScenarioSet A b ↔ ∀ i, b i ≤ (A *ᵥ x) i := by
+  rw [nonRecourseScenarioSet_def]; rfl
 
 /-- Every finite non-recourse scenario set `nonRecourseScenarioSet A b` is a convex polyhedron. -/
 theorem isConvexPolyhedron_nonRecourseScenarioSet [Finite m] [Fintype n] (A : Matrix m n ℝ)
@@ -202,12 +210,14 @@ def recourseScenarioSet [Fintype n] [Fintype d] (T : Matrix m n ℝ) (W : Matrix
 
 lemma recourseScenarioSet_def [Fintype n] [Fintype d] (T : Matrix m n ℝ) (W : Matrix m d ℝ)
     (rhs : m → ℝ) :
-    recourseScenarioSet T W rhs = {x | ∃ y : d → ℝ, 0 ≤ y ∧ rhs ≤ T *ᵥ x + W *ᵥ y} := rfl
+    recourseScenarioSet T W rhs = {x | ∃ y : d → ℝ, 0 ≤ y ∧ rhs ≤ T *ᵥ x + W *ᵥ y} := by
+  rw [recourseScenarioSet]
 
 @[simp, grind =]
 lemma mem_recourseScenarioSet_iff [Fintype n] [Fintype d] {T : Matrix m n ℝ} {W : Matrix m d ℝ}
     {rhs : m → ℝ} {x : n → ℝ} :
-    x ∈ recourseScenarioSet T W rhs ↔ ∃ y : d → ℝ, 0 ≤ y ∧ rhs ≤ T *ᵥ x + W *ᵥ y := Iff.rfl
+    x ∈ recourseScenarioSet T W rhs ↔ ∃ y : d → ℝ, 0 ≤ y ∧ rhs ≤ T *ᵥ x + W *ᵥ y := by
+  rw [recourseScenarioSet_def]; rfl
 
 /-- Every two-stage recourse scenario set `recourseScenarioSet T W rhs` is convex. -/
 theorem convex_recourseScenarioSet [Fintype n] [Fintype d] (T : Matrix m n ℝ) (W : Matrix m d ℝ)
@@ -234,11 +244,13 @@ def HasNonemptyScenarios (P : Ω → Set (n → ℝ)) : Prop :=
   ∀ ω, (P ω).Nonempty
 
 lemma hasNonemptyScenarios_def (P : Ω → Set (n → ℝ)) :
-    HasNonemptyScenarios P = ∀ ω, (P ω).Nonempty := rfl
+    HasNonemptyScenarios P = ∀ ω, (P ω).Nonempty := by
+  rw [HasNonemptyScenarios]
 
 @[simp, grind =]
 lemma hasNonemptyScenarios_iff {P : Ω → Set (n → ℝ)} :
-    HasNonemptyScenarios P ↔ ∀ ω, (P ω).Nonempty := Iff.rfl
+    HasNonemptyScenarios P ↔ ∀ ω, (P ω).Nonempty := by
+  rw [HasNonemptyScenarios]
 
 /-- Common-recession-cone assumption (**A2**): every scenario set `P ω` has recession cone
 `C`. -/
@@ -246,11 +258,13 @@ def HasCommonRecessionCone (P : Ω → Set (n → ℝ)) (C : PointedCone ℝ (n 
   ∀ ω, Set.recessionCone ℝ (P ω) = C
 
 lemma hasCommonRecessionCone_def (P : Ω → Set (n → ℝ)) (C : PointedCone ℝ (n → ℝ)) :
-    HasCommonRecessionCone P C = ∀ ω, Set.recessionCone ℝ (P ω) = C := rfl
+    HasCommonRecessionCone P C = ∀ ω, Set.recessionCone ℝ (P ω) = C := by
+  rw [HasCommonRecessionCone]
 
 @[simp, grind =]
 lemma hasCommonRecessionCone_iff {P : Ω → Set (n → ℝ)} {C : PointedCone ℝ (n → ℝ)} :
-    HasCommonRecessionCone P C ↔ ∀ ω, Set.recessionCone ℝ (P ω) = C := Iff.rfl
+    HasCommonRecessionCone P C ↔ ∀ ω, Set.recessionCone ℝ (P ω) = C := by
+  rw [HasCommonRecessionCone]
 
 /-- Exact Farkas characterization of the recession cone of a nonempty recourse scenario set with
 deterministic `(T, W)`: `r ∈ rec(P_ω)` iff `0 ≤ (σ ᵥ* T) ⬝ᵥ r` for all `σ ≥ 0` with
@@ -472,14 +486,16 @@ lemma isDetEquivFeasible_def (X : Set (n → ℝ)) (P : Ω → Set (n → ℝ)) 
     (x : n → ℝ) (β : Ω → ℝ) :
     IsDetEquivFeasible X P p ε x β =
       (x ∈ X ∧ (∀ ω, Optimization.IsBinary (β ω)) ∧ (∀ ω, β ω = 0 → x ∈ P ω) ∧
-        ∑ ω, p ω * β ω ≤ ε) := rfl
+        ∑ ω, p ω * β ω ≤ ε) := by
+  rw [IsDetEquivFeasible]
 
 @[simp, grind =]
 lemma isDetEquivFeasible_iff {X : Set (n → ℝ)} {P : Ω → Set (n → ℝ)} {p : Ω → ℝ} {ε : ℝ}
     {x : n → ℝ} {β : Ω → ℝ} :
     IsDetEquivFeasible X P p ε x β ↔
       x ∈ X ∧ (∀ ω, Optimization.IsBinary (β ω)) ∧ (∀ ω, β ω = 0 → x ∈ P ω) ∧
-        ∑ ω, p ω * β ω ≤ ε := Iff.rfl
+        ∑ ω, p ω * β ω ≤ ε := by
+  rw [IsDetEquivFeasible]
 
 /-- Equivalence between `ccpFeasibleSet` and the projection of `IsDetEquivFeasible` when
 `p ≥ 0` and `∑ ω, p ω = 1`. -/
@@ -523,8 +539,8 @@ theorem mem_ccpFeasibleSet_iff_exists_isDetEquivFeasible {X : Set (n → ℝ)} {
         Finset.sum_le_sum_of_subset_of_nonneg (Finset.subset_univ _) fun ω _ _ ↦
           mul_nonneg (hp ω) (hbin ω).nonneg
 
-/-- Objective-and-feasibility equivalence between the chance-constrained program `\eqref{eq:ccp}`
-and its deterministic logical MIP reformulation `\eqref{eq:det_equiv}` when `0 ≤ p` and
+/-- Objective-and-feasibility equivalence between the chance-constrained program (Eq. (3))
+and its deterministic logical MIP reformulation (Eq. (6)) when `0 ≤ p` and
 `∑ ω, p ω = 1`. -/
 theorem isCCPOptimal_iff_exists_detEquivOptimal [Fintype n] {c : n → ℝ} {X : Set (n → ℝ)}
     {P : Ω → Set (n → ℝ)} {p : Ω → ℝ} (hp : ∀ ω, 0 ≤ p ω) (hsum : ∑ ω, p ω = 1) {ε : ℝ}
@@ -563,14 +579,16 @@ lemma isNonRecourseMIPFeasible_def [Fintype n] (X : Set (n → ℝ)) (A : Matrix
     (b : Ω → m → ℝ) (p : Ω → ℝ) (ε : ℝ) (x : n → ℝ) (w : m → ℝ) (β : Ω → ℝ) :
     IsNonRecourseMIPFeasible X A b p ε x w β =
       (x ∈ X ∧ w = A *ᵥ x ∧ (∀ i, 0 ≤ w i) ∧ (∀ ω, Optimization.IsBinary (β ω)) ∧
-        (∀ ω, β ω = 0 → b ω ≤ w) ∧ ∑ ω, p ω * β ω ≤ ε) := rfl
+        (∀ ω, β ω = 0 → b ω ≤ w) ∧ ∑ ω, p ω * β ω ≤ ε) := by
+  rw [IsNonRecourseMIPFeasible]
 
 @[simp, grind =]
 lemma isNonRecourseMIPFeasible_iff [Fintype n] {X : Set (n → ℝ)} {A : Matrix m n ℝ}
     {b : Ω → m → ℝ} {p : Ω → ℝ} {ε : ℝ} {x : n → ℝ} {w : m → ℝ} {β : Ω → ℝ} :
     IsNonRecourseMIPFeasible X A b p ε x w β ↔
       x ∈ X ∧ w = A *ᵥ x ∧ (∀ i, 0 ≤ w i) ∧ (∀ ω, Optimization.IsBinary (β ω)) ∧
-        (∀ ω, β ω = 0 → b ω ≤ w) ∧ ∑ ω, p ω * β ω ≤ ε := Iff.rfl
+        (∀ ω, β ω = 0 → b ω ≤ w) ∧ ∑ ω, p ω * β ω ≤ ε := by
+  rw [IsNonRecourseMIPFeasible]
 
 /-- Exact equivalence between `IsDetEquivFeasible` on non-recourse scenario sets and
 `IsNonRecourseMIPFeasible` when `0 ≤ b ω i`, `∑ ω, p ω = 1`, and `ε < 1`. -/
@@ -602,14 +620,16 @@ def chanceMultiRowSet (b : Ω → m → ℝ) (p : Ω → ℝ) (ε : ℝ) : Set (
 lemma chanceMultiRowSet_def (b : Ω → m → ℝ) (p : Ω → ℝ) (ε : ℝ) :
     chanceMultiRowSet b p ε =
       {q | (∀ i, 0 ≤ q.1 i) ∧ (∀ ω, Optimization.IsBinary (q.2 ω)) ∧
-        (∀ ω, q.2 ω = 0 → b ω ≤ q.1) ∧ ∑ ω, p ω * q.2 ω ≤ ε} := rfl
+        (∀ ω, q.2 ω = 0 → b ω ≤ q.1) ∧ ∑ ω, p ω * q.2 ω ≤ ε} := by
+  rw [chanceMultiRowSet]
 
 @[simp, grind =]
 lemma mem_chanceMultiRowSet_iff {b : Ω → m → ℝ} {p : Ω → ℝ} {ε : ℝ}
     {w : m → ℝ} {β : Ω → ℝ} :
     (w, β) ∈ chanceMultiRowSet b p ε ↔
       (∀ i, 0 ≤ w i) ∧ (∀ ω, Optimization.IsBinary (β ω)) ∧
-        (∀ ω, β ω = 0 → b ω ≤ w) ∧ ∑ ω, p ω * β ω ≤ ε := Iff.rfl
+        (∀ ω, β ω = 0 → b ω ≤ w) ∧ ∑ ω, p ω * β ω ≤ ε := by
+  rw [chanceMultiRowSet_def]; rfl
 
 /-- Single-row `(w i, β)` mixing set `F_i` for row `i : m`. -/
 def chanceRowSet (b : Ω → m → ℝ) (p : Ω → ℝ) (ε : ℝ) (i : m) : Set (ℝ × (Ω → ℝ)) :=
@@ -619,14 +639,16 @@ def chanceRowSet (b : Ω → m → ℝ) (p : Ω → ℝ) (ε : ℝ) (i : m) : Se
 lemma chanceRowSet_def (b : Ω → m → ℝ) (p : Ω → ℝ) (ε : ℝ) (i : m) :
     chanceRowSet b p ε i =
       {q | 0 ≤ q.1 ∧ (∀ ω, Optimization.IsBinary (q.2 ω)) ∧
-        (∀ ω, q.2 ω = 0 → b ω i ≤ q.1) ∧ ∑ ω, p ω * q.2 ω ≤ ε} := rfl
+        (∀ ω, q.2 ω = 0 → b ω i ≤ q.1) ∧ ∑ ω, p ω * q.2 ω ≤ ε} := by
+  rw [chanceRowSet]
 
 @[simp, grind =]
 lemma mem_chanceRowSet_iff {b : Ω → m → ℝ} {p : Ω → ℝ} {ε : ℝ} {i : m}
     {yi : ℝ} {β : Ω → ℝ} :
     (yi, β) ∈ chanceRowSet b p ε i ↔
       0 ≤ yi ∧ (∀ ω, Optimization.IsBinary (β ω)) ∧
-        (∀ ω, β ω = 0 → b ω i ≤ yi) ∧ ∑ ω, p ω * β ω ≤ ε := Iff.rfl
+        (∀ ω, β ω = 0 → b ω i ≤ yi) ∧ ∑ ω, p ω * β ω ≤ ε := by
+  rw [chanceRowSet_def]; rfl
 
 /-- Row-wise intersection characterization of `chanceMultiRowSet` when `m` is nonempty:
 `(w, β) ∈ chanceMultiRowSet b p ε` if and only if `(w i, β) ∈ chanceRowSet b p ε i` for all
@@ -696,18 +718,21 @@ def mixingKnapsackSet (h p : Ω → ℝ) (ε : ℝ) : Set (ℝ × (Ω → ℝ)) 
 lemma mixingKnapsackSet_def (h p : Ω → ℝ) (ε : ℝ) :
     mixingKnapsackSet h p ε =
       {q | 0 ≤ q.1 ∧ (∀ ω, Optimization.IsBinary (q.2 ω)) ∧
-        (∀ ω, q.2 ω = 0 → h ω ≤ q.1) ∧ ∑ ω, p ω * q.2 ω ≤ ε} := rfl
+        (∀ ω, q.2 ω = 0 → h ω ≤ q.1) ∧ ∑ ω, p ω * q.2 ω ≤ ε} := by
+  rw [mixingKnapsackSet]
 
 @[simp, grind =]
 lemma mem_mixingKnapsackSet_iff {h p : Ω → ℝ} {ε : ℝ} {y : ℝ} {β : Ω → ℝ} :
     (y, β) ∈ mixingKnapsackSet h p ε ↔
       0 ≤ y ∧ (∀ ω, Optimization.IsBinary (β ω)) ∧
-        (∀ ω, β ω = 0 → h ω ≤ y) ∧ ∑ ω, p ω * β ω ≤ ε := Iff.rfl
+        (∀ ω, β ω = 0 → h ω ≤ y) ∧ ∑ ω, p ω * β ω ≤ ε := by
+  rw [mixingKnapsackSet_def]; rfl
 
 /-- Each row-wise set `chanceRowSet b p ε i` coincides with `mixingKnapsackSet (fun ω ↦ b ω i) p ε`.
 -/
 theorem chanceRowSet_eq_mixingKnapsackSet (b : Ω → m → ℝ) (p : Ω → ℝ) (ε : ℝ) (i : m) :
-    chanceRowSet b p ε i = mixingKnapsackSet (fun ω ↦ b ω i) p ε := rfl
+    chanceRowSet b p ε i = mixingKnapsackSet (fun ω ↦ b ω i) p ε := by
+  rw [chanceRowSet_def, mixingKnapsackSet_def]
 
 end NonRecourseMIP
 

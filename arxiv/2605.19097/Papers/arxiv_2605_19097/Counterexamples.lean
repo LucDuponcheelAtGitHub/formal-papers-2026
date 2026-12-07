@@ -11,21 +11,22 @@ module
 -/
 
 public import Mathlib.Topology.Instances.CantorSet
-public import Papers.arxiv_2605_19097.Separation
+public import Papers.arxiv_2605_19097.Basic
 
 import Mathlib.Analysis.Convex.PathConnected
 import Mathlib.Analysis.Convex.Topology
 import Mathlib.Data.Set.Countable
+import Papers.arxiv_2605_19097.Separation
 import TauCeti.Analysis.Normed.Module.FilledHull
 
-/-! # Concrete Counterexamples for Errata 1–3 (`arXiv:2605.19097v1`)
+/-! # Concrete Counterexamples for Statement Discrepancies (`arXiv:2605.19097v2`)
 
-Concrete counterexamples on `EuclideanSpace ℝ (Fin 2)` and `EuclideanSpace ℝ (Fin 1)` for Lemma 1.2
+Concrete counterexamples on `EuclideanSpace ℝ (Fin 2)` and `EuclideanSpace ℝ (Fin 1)` for Lemma 1.3
 (`lemma_1_2_counterexample`), Theorem 2.1(i)–(ii) (`theorem_2_1_i_counterexample`,
 `theorem_2_1_ii_counterexample`), and Theorem 2.4 (`theorem_2_4_counterexample`) of Subhash Chandra
-(`arXiv:2605.19097v1`). -/
+(`arXiv:2605.19097v2`). -/
 
-@[expose] public section
+public section
 
 open Dynamics Function Metric Set TopologicalSpace
 open scoped ENNReal NNReal Topology
@@ -85,13 +86,14 @@ noncomputable def planarRect (a₁ a₂ b₁ b₂ : ℝ) : Set (EuclideanSpace �
 /-- Open axis-aligned rectangle `(a₁, a₂) × (b₁, b₂)` in `EuclideanSpace ℝ (Fin 2)`. -/
 noncomputable def planarOpenRect (a₁ a₂ b₁ b₂ : ℝ) : Set (EuclideanSpace ℝ (Fin 2)) :=
   planarProdEquiv ⁻¹' (Ioo a₁ a₂ ×ˢ Ioo b₁ b₂)
-@[simp] theorem mem_planarRect_iff {a₁ a₂ b₁ b₂ : ℝ} {p : EuclideanSpace ℝ (Fin 2)} :
+theorem mem_planarRect_iff {a₁ a₂ b₁ b₂ : ℝ} {p : EuclideanSpace ℝ (Fin 2)} :
     p ∈ planarRect a₁ a₂ b₁ b₂ ↔
       (a₁ ≤ p.ofLp 0 ∧ p.ofLp 0 ≤ a₂) ∧ (b₁ ≤ p.ofLp 1 ∧ p.ofLp 1 ≤ b₂) := by
   simp [planarRect]; tauto
-@[simp] theorem mem_planarOpenRect_iff {a₁ a₂ b₁ b₂ : ℝ} {p : EuclideanSpace ℝ (Fin 2)} :
+theorem mem_planarOpenRect_iff {a₁ a₂ b₁ b₂ : ℝ} {p : EuclideanSpace ℝ (Fin 2)} :
     p ∈ planarOpenRect a₁ a₂ b₁ b₂ ↔
       (a₁ < p.ofLp 0 ∧ p.ofLp 0 < a₂) ∧ (b₁ < p.ofLp 1 ∧ p.ofLp 1 < b₂) := by simp [planarOpenRect]
+attribute [local simp] mem_planarRect_iff mem_planarOpenRect_iff
 /-- The closed unit square `[0, 1] × [0, 1]` in `EuclideanSpace ℝ (Fin 2)`. -/
 noncomputable def gdSquare : Set (EuclideanSpace ℝ (Fin 2)) := planarRect 0 1 0 1
 /-- The square frame `([0, 1] × [0, 1]) \ ((1/3, 2/3) × (1/3, 2/3))` in `ℝ²`. -/
@@ -217,7 +219,7 @@ private theorem gdSquare_eq_iUnion_quarters :
       <;> exact ⟨⟨by linarith, by linarith⟩, ⟨by linarith, by linarith⟩⟩
   · rcases mem_iUnion.mp hp with ⟨q, hq⟩; exact gridCellMap_gdSquare_subset 1 q hq
 
-/-! ### Erratum 1: Lemma 1.2 Without the Bi-Lipschitz Hypothesis -/
+/-! ### Discrepancy 1: Lemma 1.3 Without the Bi-Lipschitz Hypothesis -/
 
 /-- Projection contraction `(x, y) ↦ (x / 2, 0)` on `EuclideanSpace ℝ (Fin 2)`. -/
 noncomputable def projHalfX (p : EuclideanSpace ℝ (Fin 2)) : EuclideanSpace ℝ (Fin 2) :=
@@ -317,7 +319,7 @@ theorem lemma_1_2_counterexample :
       norm_num)
     rw [← hdim, hd0] at hd1; norm_num at hd1
 
-/-! ### Erratum 2: Theorem 2.1(ii) Raw Statement -/
+/-! ### Discrepancy 2(ii): Theorem 2.1(ii) Raw Statement -/
 
 /-- Index type of the 8 outer sub-squares `{0, 1, 2}² \ {(1, 1)}` of `puncturedSquare`. -/
 abbrev CarpetIdx : Type := {q : Fin 3 × Fin 3 // q ≠ (1, 1)}
@@ -572,10 +574,10 @@ theorem theorem_2_1_ii_counterexample :
       (isClosed_planarRect 0 1 0 1).closure_eq, interior_planarRect]
     exact isConnected_gdSquare_sdiff_openSquare le_rfl zero_le_one le_rfl
 
-/-! ### Erratum 3: Theorem 2.4 Without Injectivity of `f_e` -/
+/-! ### Discrepancy 3: Theorem 2.4 Without Injectivity of `f_e` -/
 
 /-- Embedding of `ℝ` onto `EuclideanSpace ℝ (Fin 1)`. -/
-def realLinePt (t : ℝ) : EuclideanSpace ℝ (Fin 1) := WithLp.toLp 2 (fun _ ↦ t)
+@[expose] def realLinePt (t : ℝ) : EuclideanSpace ℝ (Fin 1) := WithLp.toLp 2 (fun _ ↦ t)
 @[simp] theorem realLinePt_ofLp (t : ℝ) (i : Fin 1) : (realLinePt t).ofLp i = t := rfl
 private theorem isometry_realLinePt : Isometry realLinePt := Isometry.of_dist_eq fun s t ↦ by
   simp [dist_eq_norm, EuclideanSpace.norm_eq, Real.norm_eq_abs, sq_abs, Real.sqrt_sq_eq_abs]
@@ -671,7 +673,7 @@ theorem theorem_2_4_counterexample : theorem24SourceGDIFS.I = theorem24TargetGDI
     exact ⟨heq.ge, heq.le⟩
   · fin_cases e <;> simp only [theorem24TargetGDIFS, sub_self, norm_zero] <;> positivity
 
-/-! ### Erratum 2(i): Literal Theorem 2.1(i) Under `HasHole` (`main.tex` line 292) -/
+/-! ### Discrepancy 2(i): Literal Theorem 2.1(i) Under `HasHole` (`main.tex` line 292) -/
 
 private theorem convex_planarOpenRect (a₁ a₂ b₁ b₂ : ℝ) :
     Convex ℝ (planarOpenRect a₁ a₂ b₁ b₂) :=

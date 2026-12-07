@@ -52,7 +52,7 @@ and Random Walks on $[0, 1]$"* (`arXiv:2608.02103v2`), under standard Lean axiom
   `padicPullback_theorem3_2`).
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2608_02103
 
@@ -145,7 +145,7 @@ theorem pullbackJumpFiltration_def (x : ℤ_[p]) (t : ℝ≥0) :
         (fun u ↦
           have : SecondCountableTopology ℤ_[p] := secondCountable_of_proper
           ((measurable_monnaIntInv p).comp
-            (measurable_jumpProcess_eval (monnaInt p x) u)).stronglyMeasurable) t := rfl
+            (measurable_jumpProcess_eval (monnaInt p x) u)).stronglyMeasurable) t := by rfl
 
 /-- Because `monnaInt` is everywhere left-inverse to `monnaIntInv` on `[0, 1]`, the continuous-time
 natural filtration of `pullbackJumpProcess p x` equals `jumpFiltration (monnaInt p x)`. -/
@@ -157,7 +157,9 @@ theorem pullbackJumpFiltration_eq_jumpFiltration (x : ℤ_[p]) :
         inferInstance := Filtration.natural_eq_comap _ _ s
   have h2 : jumpFiltration (monnaInt p x) s =
       MeasurableSpace.comap (fun ω (j : Set.Iic s) ↦ jumpProcess (monnaInt p x) ω (j.1 : ℝ))
-        inferInstance := Filtration.natural_eq_comap _ _ s
+        inferInstance := by
+    rw [jumpFiltration_def]
+    exact Filtration.natural_eq_comap _ _ s
   rw [h1, h2]
   refine le_antisymm ?_ ?_
   · have hm : Measurable fun (g : Set.Iic s → I) (j : Set.Iic s) ↦ monnaIntInv p (g j) :=
@@ -202,7 +204,8 @@ noncomputable def pullbackTransitionProb (t : ℝ) (x : ℤ_[p]) : Measure ℤ_[
 /-- Definitional unfolding of `pullbackTransitionProb`. -/
 theorem pullbackTransitionProb_def (t : ℝ) (x : ℤ_[p]) :
     pullbackTransitionProb p hw_nonneg hM hw_bdd hw_meas t x =
-      (transitionProbMeas hw_nonneg hM hw_bdd hw_meas t (monnaInt p x)).map (monnaIntInv p) := rfl
+      (transitionProbMeas hw_nonneg hM hw_bdd hw_meas t (monnaInt p x)).map
+        (monnaIntInv p) := by rfl
 
 /-- `pullbackTransitionProb` is a Borel probability measure on `ℤ_[p]`. -/
 instance isProbabilityMeasure_pullbackTransitionProb (t : ℝ) (x : ℤ_[p]) :
@@ -266,7 +269,7 @@ theorem pullbackJumpPathKernel_def :
     pullbackJumpPathKernel p hw_nonneg hM hw_bdd hw_meas =
       ((jumpPathKernel hw_nonneg hM hw_bdd hw_meas).map
           (fun (η : ℝ≥0 → I) (u : ℝ≥0) ↦ monnaIntInv p (η u))).comap
-        (monnaInt p) (measurable_monnaInt p) := rfl
+        (monnaInt p) (measurable_monnaInt p) := by rfl
 
 /-- `pullbackJumpPathKernel` is a Markov kernel. -/
 instance isMarkovKernel_pullbackJumpPathKernel :
@@ -297,7 +300,7 @@ theorem map_pullbackJumpProcess_eq (x : ℤ_[p]) {t : ℝ} (ht : 0 ≤ t) :
         (fun ω ↦ pullbackJumpProcess p x ω t) =
       pullbackTransitionProb p hw_nonneg hM hw_bdd hw_meas t x := by
   have hfn : (fun ω ↦ pullbackJumpProcess p x ω t) =
-      monnaIntInv p ∘ fun ω ↦ jumpProcess (monnaInt p x) ω t := rfl
+      monnaIntInv p ∘ fun ω ↦ jumpProcess (monnaInt p x) ω t := by rfl
   rw [hfn,
     ← Measure.map_map (measurable_monnaIntInv p) (measurable_jumpProcess_eval (monnaInt p x) t),
     pullbackJumpLaw,
@@ -475,32 +478,37 @@ section PadicPullbackProcess
 
 variable (p : ℕ) [Fact p.Prime]
 
-/-- Non-negativity of `padicMonnaKernel p f` inherited from non-negativity of `f`. -/
-lemma padicMonnaKernel_nonneg (f : ℝ → ℝ) (hf : ∀ r, 0 ≤ f r) (x y : I) :
-    0 ≤ padicMonnaKernel p f (x, y) := hf _
+/-- Non-negativity of `padicMonnaKernel p f` inherited from non-negativity of `f` on `[0, 1]`. -/
+lemma padicMonnaKernel_nonneg (f : ℝ → ℝ) (hf : ∀ r ∈ Set.Icc (0 : ℝ) 1, 0 ≤ f r) (x y : I) :
+    0 ≤ padicMonnaKernel p f (x, y) := by
+  rw [padicMonnaKernel_apply]; exact hf _ ⟨norm_nonneg _, PadicInt.norm_le_one _⟩
 
-/-- Global bound on `padicMonnaKernel p f` inherited from a global bound on `f`. -/
-lemma padicMonnaKernel_bdd (f : ℝ → ℝ) {M : ℝ} (hf : ∀ r, |f r| ≤ M) (x y : I) :
-    |padicMonnaKernel p f (x, y)| ≤ M := hf _
+/-- Global bound on `padicMonnaKernel p f` inherited from a bound on `f` on `[0, 1]`. -/
+lemma padicMonnaKernel_bdd (f : ℝ → ℝ) {M : ℝ} (hf : ∀ r ∈ Set.Icc (0 : ℝ) 1, |f r| ≤ M)
+    (x y : I) : |padicMonnaKernel p f (x, y)| ≤ M := by
+  rw [padicMonnaKernel_apply]; exact hf _ ⟨norm_nonneg _, PadicInt.norm_le_one _⟩
 
-/-- Any globally bounded function `f : ℝ → ℝ` satisfies the weighted radial summability
+/-- Any function `f : ℝ → ℝ` bounded on `[0, 1]` satisfies the weighted radial summability
 condition for `padicKernelOpLp` and `monnaKernelOpLp`. -/
-lemma summable_of_bdd_padic (f : ℝ → ℝ) {M : ℝ} (hf_bdd : ∀ r, |f r| ≤ M) :
+lemma summable_of_bdd_padic (f : ℝ → ℝ) {M : ℝ} (hf_bdd : ∀ r ∈ Set.Icc (0 : ℝ) 1, |f r| ≤ M) :
     Summable fun k : ℕ ↦ (p : ℝ) ^ (-(k : ℤ)) * |f ((p : ℝ) ^ (-(k : ℤ)))| := by
-  have hM0 : 0 ≤ M := (abs_nonneg (f 0)).trans (hf_bdd 0)
+  have hp_mem (k : ℕ) : ((p : ℝ) ^ k)⁻¹ ∈ Set.Icc (0 : ℝ) 1 :=
+    ⟨by positivity, inv_le_one_of_one_le₀ (one_le_pow₀ (hp1_pull p).le)⟩
+  have hM0 : 0 ≤ M := (abs_nonneg (f 0)).trans (hf_bdd 0 ⟨le_rfl, zero_le_one⟩)
   have hgeom : Summable fun k : ℕ ↦ M * ((p : ℝ)⁻¹) ^ k :=
     (summable_geometric_of_lt_one (inv_nonneg.mpr (hp0_pull p).le)
       (inv_lt_one_of_one_lt₀ (hp1_pull p))).mul_left M
   refine hgeom.of_nonneg_of_le (fun _ ↦ by positivity) fun k ↦ ?_
   rw [zpow_neg, zpow_natCast, mul_comm]
-  exact (mul_le_mul_of_nonneg_right (hf_bdd _)
-    (inv_nonneg.mpr (pow_nonneg (hp0_pull p).le k))).trans_eq (by rw [inv_pow])
+  exact (mul_le_mul_of_nonneg_right (hf_bdd _ (hp_mem k))
+    (inv_nonneg.mpr (pow_nonneg (hp0_pull p).le k))).trans_eq (by rw [← inv_pow])
 
-/-- Semigroup compatibility for `D_f`: for any bounded nonnegative radial kernel `f` and
-bounded measurable real observable `g`, `exp (t • monnaKernelOpLp p f _) u` equals
+/-- Semigroup compatibility for `D_f`: for any radial kernel `f` nonnegative and bounded on
+`[0, 1]` and bounded measurable real observable `g`, `exp (t • monnaKernelOpLp p f _) u` equals
 `x ↦ ∫ y, g y ∂(transitionProbMeas (padicMonnaKernel p f) t x)` almost everywhere on `[0, 1]`. -/
 theorem exp_monnaKernelOpLp_ae_eq_transitionProbMeas (f : ℝ → ℝ) {M C : ℝ}
-    (hf_nonneg : ∀ r, 0 ≤ f r) (hM : 0 < M) (hf_bdd : ∀ r, |f r| ≤ M)
+    (hf_nonneg : ∀ r ∈ Set.Icc (0 : ℝ) 1, 0 ≤ f r) (hM : 0 < M)
+    (hf_bdd : ∀ r ∈ Set.Icc (0 : ℝ) 1, |f r| ≤ M)
     (g : I → ℝ) (hg_meas : Measurable g) (hg_bdd : ∀ y, |g y| ≤ C)
     (u : Lp ℂ 2 (volume : Measure I)) (hu : (u : I → ℂ) =ᵐ[volume] fun y : I ↦ (g y : ℂ))
     {t : ℝ} (ht : 0 ≤ t) :
@@ -514,12 +522,13 @@ theorem exp_monnaKernelOpLp_ae_eq_transitionProbMeas (f : ℝ → ℝ) {M C : �
     (padicMonnaKernel_bdd p f hf_bdd) (measurable_padicMonnaKernel p f)
     g hg_meas hg_bdd u hu ht
 
-/-- **Theorem 3.2 (Semigroup–process compatibility on $\mathbb{Z}_p$)**: for any bounded
-nonnegative radial kernel `f` and bounded measurable `G : ℤ_[p] → ℝ`, the $p$-adic semigroup
+/-- **Theorem 3.2 (Semigroup–process compatibility on $\mathbb{Z}_p$)**: for any radial kernel `f`
+nonnegative and bounded on `[0, 1]` and bounded measurable `G : ℤ_[p] → ℝ`, the $p$-adic semigroup
 `exp (t • padicKernelOpLp p f _) v` agrees almost everywhere with integration against
 `pullbackTransitionProb` for `padicMonnaKernel p f`. -/
 theorem exp_padicKernelOpLp_ae_eq_pullbackTransitionProb (f : ℝ → ℝ) {M C : ℝ}
-    (hf_nonneg : ∀ r, 0 ≤ f r) (hM : 0 < M) (hf_bdd : ∀ r, |f r| ≤ M)
+    (hf_nonneg : ∀ r ∈ Set.Icc (0 : ℝ) 1, 0 ≤ f r) (hM : 0 < M)
+    (hf_bdd : ∀ r ∈ Set.Icc (0 : ℝ) 1, |f r| ≤ M)
     (G : ℤ_[p] → ℝ) (hG_meas : Measurable G) (hG_bdd : ∀ z, |G z| ≤ C)
     (v : Lp ℂ 2 (padicIntHaar p)) (hv : (v : ℤ_[p] → ℂ) =ᵐ[padicIntHaar p] fun z ↦ (G z : ℂ))
     {t : ℝ} (ht : 0 ≤ t) :
@@ -531,9 +540,7 @@ theorem exp_padicKernelOpLp_ae_eq_pullbackTransitionProb (f : ℝ → ℝ) {M C 
   let hf := summable_of_bdd_padic p f hf_bdd
   let u : Lp ℂ 2 (volume : Measure I) := (monnaPullbackLIE p).symm v
   have hsymm : (u : I → ℂ) =ᵐ[volume] (v : ℤ_[p] → ℂ) ∘ monnaIntInv p :=
-    MeasureTheory.Lp.coeFn_compMeasurePreservingₗᵢEquiv_symm ℂ
-      (monnaMod0MeasureIso p).measurePreserving (monnaMod0MeasureIso p).measurePreserving_invFun
-      (monnaMod0MeasureIso p).right_inv_ae v
+    monnaPullbackLIE_symm_coeFn p v
   have hu : (u : I → ℂ) =ᵐ[volume] fun y : I ↦ ((G (monnaIntInv p y) : ℝ) : ℂ) :=
     hsymm.trans ((measurePreserving_monnaIntInv p).quasiMeasurePreserving.ae_eq_comp hv)
   have hexp_u := exp_monnaKernelOpLp_ae_eq_transitionProbMeas p f hf_nonneg hM hf_bdd
@@ -545,11 +552,8 @@ theorem exp_padicKernelOpLp_ae_eq_pullbackTransitionProb (f : ℝ → ℝ) {M C 
     simpa [u] using h.symm
   have hm : ((monnaPullbackLIE p (NormedSpace.exp (t • monnaKernelOpLp p f hf) u) :
         ℤ_[p] → ℂ)) =ᵐ[padicIntHaar p]
-      (NormedSpace.exp (t • monnaKernelOpLp p f hf) u : I → ℂ) ∘ monnaInt p := by
-    rw [monnaPullbackLIE_def]
-    exact MeasureTheory.Lp.coeFn_compMeasurePreservingₗᵢEquiv ℂ
-      (monnaMod0MeasureIso p).measurePreserving (monnaMod0MeasureIso p).measurePreserving_invFun
-      (monnaMod0MeasureIso p).right_inv_ae (NormedSpace.exp (t • monnaKernelOpLp p f hf) u)
+      (NormedSpace.exp (t • monnaKernelOpLp p f hf) u : I → ℂ) ∘ monnaInt p :=
+    monnaPullbackLIE_coeFn p (NormedSpace.exp (t • monnaKernelOpLp p f hf) u)
   have hexp_z := (measurePreserving_monnaInt p).quasiMeasurePreserving.ae_eq_comp hexp_u
   filter_upwards [hm, hexp_z] with z hmz hcz
   rw [hconj, hmz, hcz, Function.comp_apply,
@@ -560,9 +564,10 @@ theorem exp_padicKernelOpLp_ae_eq_pullbackTransitionProb (f : ℝ → ℝ) {M C 
 
 /-- **Theorem 3.2 (Part 2, instantiated for `D_f = padicMonnaKernel p f`)**: continuous-time
 strong Markov property and collision-free Borel transport of `pullbackJumpProcess` associated
-to any bounded nonnegative radial kernel `f : ℝ → ℝ`. -/
+to any radial kernel `f : ℝ → ℝ` nonnegative and bounded on `[0, 1]`. -/
 theorem padicPullback_theorem3_2 (f : ℝ → ℝ) {M : ℝ}
-    (hf_nonneg : ∀ r, 0 ≤ f r) (hM : 0 < M) (hf_bdd : ∀ r, |f r| ≤ M) (x : ℤ_[p]) :
+    (hf_nonneg : ∀ r ∈ Set.Icc (0 : ℝ) 1, 0 ≤ f r) (hM : 0 < M)
+    (hf_bdd : ∀ r ∈ Set.Icc (0 : ℝ) 1, |f r| ≤ M) (x : ℤ_[p]) :
     (∀ ω : (ℕ → I) × (ℕ → ℝ), IsCadlag (pullbackJumpProcess p x ω)) ∧
       (∀ (t : ℝ), 0 ≤ t → ∀ {B : Set ℤ_[p]}, MeasurableSet B →
         Disjoint B (monnaIntCollisionSet p) →

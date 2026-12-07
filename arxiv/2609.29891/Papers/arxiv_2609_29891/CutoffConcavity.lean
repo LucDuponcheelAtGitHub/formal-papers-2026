@@ -2,7 +2,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Jens Scholten,
    "Long Time Behaviour of the Two-Component Becker--Döring System",
-   arXiv:2609.29891 (v1), https://arxiv.org/abs/2609.29891v1.
+   arXiv:2609.29891 (v2), https://arxiv.org/abs/2609.29891v2.
    Original paper copyright (c) 2026 Jens Scholten, licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see Section 5 of https://creativecommons.org/licenses/by/4.0/legalcode).
@@ -24,7 +24,7 @@ This module proves level log-concavity, threshold monotonicity, domination by $\
 right-maximum preservation, lower exponential bounds, and the left-maximum recursion for the
 supercritical cut-off profile $\hat{c}_{r,s}$ from Section 2.4.1--2.4.2 (`Supercriticality.tex`)
 of Jens Scholten, *Long Time Behaviour of the Two-Component Becker--Döring System*,
-`arXiv:2609.29891v1`.
+`arXiv:2609.29891v2`.
 
 ## Main declarations
 
@@ -49,7 +49,7 @@ of Jens Scholten, *Long Time Behaviour of the Two-Component Becker--Döring Syst
 None.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2609_29891
 

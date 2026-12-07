@@ -22,9 +22,9 @@ import Mathlib.Topology.Instances.Matrix
 
 This module formalizes the uniform problem constants, shifted-resolvent Lipschitz regularity,
 state-dependent Poisson potentials, martingale-difference decompositions, and weighted geometric
-noise bounds from Appendix D (`\label{lemma: bounds}` and `\label{lemma : poisson mse}`) of
-Djamel Rassem Lamouri, Dorian Baudry, and Nicolas Gast, *"The Bias of Nonlinear Two-Time-scale
-Stochastic Approximation under Constant Step-Sizes"* (`arXiv:2609.20409v1`):
+noise bounds from Appendix E (Lemma 1 and Lemma 2, `lemmas.tex:4, 41`) of Djamel Rassem Lamouri,
+Dorian Baudry, and Nicolas Gast, *"The Bias of Nonlinear Two-Time-scale Stochastic Approximation
+under Constant Step-Sizes"* (`arXiv:2609.20409v1`):
 
 - **Explicit problem constants**: `Papers.arxiv_2609_20409.compactNormBound`,
   `Papers.arxiv_2609_20409.boundJointRadius` (`M_𝒮`), `Papers.arxiv_2609_20409.boundF`
@@ -37,8 +37,7 @@ Stochastic Approximation under Constant Step-Sizes"* (`arXiv:2609.20409v1`):
   `Papers.arxiv_2609_20409.lipH` (`L_h`), and `Papers.arxiv_2609_20409.equilibrium_lipschitz`.
 - **Poisson potential and uniform bounds (Lemma 1)**:
   `Papers.arxiv_2609_20409.poissonPotential`, `Papers.arxiv_2609_20409.poissonPotential_eq`
-  (`\eqref{eq: poisson solution fast}`, `\eqref{eq: poisson solution slow}`),
-  `Papers.arxiv_2609_20409.lipPoissonFast` (`L_{v_f}`),
+  (`lemmas.tex:56, 196`), `Papers.arxiv_2609_20409.lipPoissonFast` (`L_{v_f}`),
   `Papers.arxiv_2609_20409.lipPoissonSlow` (`L_{v_g}`), `Papers.arxiv_2609_20409.boundXi`
   (`M_ξ`), `Papers.arxiv_2609_20409.norm_f_sub_avgFastField_le_boundXi`, and
   `Papers.arxiv_2609_20409.lemma_bounds`.
@@ -49,9 +48,9 @@ Stochastic Approximation under Constant Step-Sizes"* (`arXiv:2609.20409v1`):
 ## Source correspondence
 
 - Section 3 (`L_h` equilibrium Lipschitzness): `lipH`, `equilibrium_lipschitz`.
-- Appendix D, Lemma 1: `boundJointRadius`, `boundF`, `boundG`,
+- Appendix E, Lemma 1 (`lemmas.tex:4`): `boundJointRadius`, `boundF`, `boundG`,
   `boundH`, `lipPoissonFast`, `lipPoissonSlow`, `boundXi`, `lemma_bounds`.
-- Appendix D, Equations `\eqref{eq: poisson solution fast}` & `\eqref{eq: poisson solution slow}`:
+- Appendix E, Poisson solutions (`lemmas.tex:56, 196`):
   `shiftedInv`, `poissonPotential`, `poissonPotential_eq`.
 - Erratum 2 (`Sections/settings_assumptions.tex:125-131` and
   `Sections/Appendix_Sections/proof_thm_mse.tex:415-421, 658-659`):
@@ -59,7 +58,7 @@ Stochastic Approximation under Constant Step-Sizes"* (`arXiv:2609.20409v1`):
   `erratum2_avgSlowField_lipschitz_counterexample`.
 -/
 
-@[expose] public section
+public section
 
 noncomputable section
 
@@ -80,7 +79,7 @@ variable {E : Type*} [SeminormedAddCommGroup E]
 def compactNormBound (S : Set E) : ℝ := max 0 (sSup (norm '' S))
 
 /-- Definitional expansion of `Papers.arxiv_2609_20409.compactNormBound`. -/
-theorem compactNormBound_def (S : Set E) : compactNormBound S = max 0 (sSup (norm '' S)) := rfl
+theorem compactNormBound_def (S : Set E) : compactNormBound S = max 0 (sSup (norm '' S)) := by rfl
 
 /-- `compactNormBound S` is always nonnegative. -/
 theorem compactNormBound_nonneg (S : Set E) : 0 ≤ compactNormBound S := le_max_left 0 _
@@ -102,7 +101,7 @@ def boundJointRadius (𝒳 : Set (EuclideanSpace ℝ ι_x)) (𝒴 : Set (Euclide
 
 /-- Definitional expansion of `Papers.arxiv_2609_20409.boundJointRadius`. -/
 theorem boundJointRadius_def (𝒳 : Set (EuclideanSpace ℝ ι_x)) (𝒴 : Set (EuclideanSpace ℝ ι_y)) :
-    boundJointRadius 𝒳 𝒴 = 2 * max (compactNormBound 𝒳) (compactNormBound 𝒴) := rfl
+    boundJointRadius 𝒳 𝒴 = 2 * max (compactNormBound 𝒳) (compactNormBound 𝒴) := by rfl
 
 /-- `boundJointRadius 𝒳 𝒴` is always nonnegative. -/
 theorem boundJointRadius_nonneg (𝒳 : Set (EuclideanSpace ℝ ι_x)) (𝒴 : Set (EuclideanSpace ℝ ι_y)) :
@@ -170,7 +169,7 @@ def boundF [Fintype ι_x]
 theorem boundF_def [Fintype ι_x]
     (f : EuclideanSpace ℝ ι_x → EuclideanSpace ℝ ι_y → Ξ → EuclideanSpace ℝ ι_x)
     (𝒳 : Set (EuclideanSpace ℝ ι_x)) (𝒴 : Set (EuclideanSpace ℝ ι_y)) (L_f : ℝ) :
-    boundF f 𝒳 𝒴 L_f = 2 * L_f * boundJointRadius 𝒳 𝒴 + ∑ ξ : Ξ, ‖f 0 0 ξ‖ := rfl
+    boundF f 𝒳 𝒴 L_f = 2 * L_f * boundJointRadius 𝒳 𝒴 + ∑ ξ : Ξ, ‖f 0 0 ξ‖ := by rfl
 
 /-- `boundF f 𝒳 𝒴 L_f` is nonnegative whenever `0 ≤ L_f`. -/
 theorem boundF_nonneg [Fintype ι_x]
@@ -209,8 +208,10 @@ theorem norm_avgFastField_le_boundF [Fintype ι_x] [DecidableEq Ξ]
     (h𝒳 : IsCompact 𝒳) (h𝒴 : IsCompact 𝒴) (hLf : 0 ≤ L_f)
     (hf : ∀ x₁ x₂ y₁ y₂ ξ, ‖f x₁ y₁ ξ - f x₂ y₂ ξ‖ ≤ L_f * (‖x₁ - x₂‖ + ‖y₁ - y₂‖))
     {x : EuclideanSpace ℝ ι_x} (hx : x ∈ 𝒳) {y : EuclideanSpace ℝ ι_y} (hy : y ∈ 𝒴) :
-    ‖avgFastField f K hK x y‖ ≤ boundF f 𝒳 𝒴 L_f :=
-  norm_sum_probDist_smul_le (hK x y).isProbDist_stationary (norm_f_le_boundF h𝒳 h𝒴 hLf hf hx hy)
+    ‖avgFastField f K hK x y‖ ≤ boundF f 𝒳 𝒴 L_f := by
+  rw [avgFastField_def]
+  exact norm_sum_probDist_smul_le (hK x y).isProbDist_stationary
+    (norm_f_le_boundF h𝒳 h𝒴 hLf hf hx hy)
 
 /-- Uniform compact-image norm bound `M_g` for the slow field `g` over `𝒳 ×ˢ 𝒴`. -/
 def boundG (g : EuclideanSpace ℝ ι_x → EuclideanSpace ℝ ι_y → Ξ → EuclideanSpace ℝ ι_y)
@@ -222,7 +223,7 @@ def boundG (g : EuclideanSpace ℝ ι_x → EuclideanSpace ℝ ι_y → Ξ → E
 theorem boundG_def (g : EuclideanSpace ℝ ι_x → EuclideanSpace ℝ ι_y → Ξ → EuclideanSpace ℝ ι_y)
     (𝒳 : Set (EuclideanSpace ℝ ι_x)) (𝒴 : Set (EuclideanSpace ℝ ι_y)) :
     boundG g 𝒳 𝒴 = ∑ ξ : Ξ, compactNormBound
-      ((fun p : EuclideanSpace ℝ ι_x × EuclideanSpace ℝ ι_y ↦ g p.1 p.2 ξ) '' (𝒳 ×ˢ 𝒴)) := rfl
+      ((fun p : EuclideanSpace ℝ ι_x × EuclideanSpace ℝ ι_y ↦ g p.1 p.2 ξ) '' (𝒳 ×ˢ 𝒴)) := by rfl
 
 /-- `boundG g 𝒳 𝒴` is always nonnegative. -/
 theorem boundG_nonneg (g : EuclideanSpace ℝ ι_x → EuclideanSpace ℝ ι_y → Ξ → EuclideanSpace ℝ ι_y)
@@ -253,8 +254,10 @@ theorem norm_avgSlowField_le_boundG [DecidableEq Ξ]
     (h𝒳 : IsCompact 𝒳) (h𝒴 : IsCompact 𝒴)
     (hg_cont : ∀ ξ, Continuous (fun p : EuclideanSpace ℝ ι_x × EuclideanSpace ℝ ι_y ↦ g p.1 p.2 ξ))
     {x : EuclideanSpace ℝ ι_x} (hx : x ∈ 𝒳) {y : EuclideanSpace ℝ ι_y} (hy : y ∈ 𝒴) :
-    ‖avgSlowField g K hK x y‖ ≤ boundG g 𝒳 𝒴 :=
-  norm_sum_probDist_smul_le (hK x y).isProbDist_stationary (norm_g_le_boundG h𝒳 h𝒴 hg_cont hx hy)
+    ‖avgSlowField g K hK x y‖ ≤ boundG g 𝒳 𝒴 := by
+  rw [avgSlowField_def]
+  exact norm_sum_probDist_smul_le (hK x y).isProbDist_stationary
+    (norm_g_le_boundG h𝒳 h𝒴 hg_cont hx hy)
 
 end FieldBounds
 
@@ -268,7 +271,7 @@ def boundH (𝒳 : Set (EuclideanSpace ℝ ι_x)) (L_h M_g : ℝ) : ℝ :=
 
 /-- Definitional expansion of `Papers.arxiv_2609_20409.boundH`. -/
 theorem boundH_def (𝒳 : Set (EuclideanSpace ℝ ι_x)) (L_h M_g : ℝ) :
-    boundH 𝒳 L_h M_g = max (L_h * M_g) (compactNormBound 𝒳) := rfl
+    boundH 𝒳 L_h M_g = max (L_h * M_g) (compactNormBound 𝒳) := by rfl
 
 /-- `boundH 𝒳 L_h M_g` is always nonnegative. -/
 theorem boundH_nonneg (𝒳 : Set (EuclideanSpace ℝ ι_x)) (L_h M_g : ℝ) :
@@ -347,7 +350,7 @@ def shiftedInv {ι_x ι_y Ξ : Type*} [Fintype Ξ] [DecidableEq Ξ]
 theorem shiftedInv_def {ι_x ι_y Ξ : Type*} [Fintype Ξ] [DecidableEq Ξ]
     (K : EuclideanSpace ℝ ι_x → EuclideanSpace ℝ ι_y → Matrix Ξ Ξ ℝ)
     (x : EuclideanSpace ℝ ι_x) (y : EuclideanSpace ℝ ι_y) :
-    shiftedInv K x y = (1 - K x y + Matrix.of fun _ _ : Ξ ↦ (1 : ℝ))⁻¹ := rfl
+    shiftedInv K x y = (1 - K x y + Matrix.of fun _ _ : Ξ ↦ (1 : ℝ))⁻¹ := by rfl
 
 /-- Joint continuity of `(x, y) ↦ shiftedInv K x y` when `K` is continuous and unichain. -/
 theorem continuous_shiftedInv {ι_x ι_y Ξ : Type*} [Fintype Ξ] [DecidableEq Ξ]
@@ -380,7 +383,7 @@ theorem shiftedInvEntryBound_def (K : EuclideanSpace ℝ ι_x → EuclideanSpace
     (𝒳 : Set (EuclideanSpace ℝ ι_x)) (𝒴 : Set (EuclideanSpace ℝ ι_y)) :
     shiftedInvEntryBound K 𝒳 𝒴 = ∑ ξ₁ : Ξ, ∑ ξ₂ : Ξ, compactNormBound
       ((fun p : EuclideanSpace ℝ ι_x × EuclideanSpace ℝ ι_y ↦ shiftedInv K p.1 p.2 ξ₁ ξ₂) ''
-        (𝒳 ×ˢ 𝒴)) := rfl
+        (𝒳 ×ˢ 𝒴)) := by rfl
 
 /-- `shiftedInvEntryBound K 𝒳 𝒴` is always nonnegative. -/
 theorem shiftedInvEntryBound_nonneg (K : EuclideanSpace ℝ ι_x → EuclideanSpace ℝ ι_y → Matrix Ξ Ξ ℝ)
@@ -397,7 +400,7 @@ def lipShiftedInv (K : EuclideanSpace ℝ ι_x → EuclideanSpace ℝ ι_y → M
 /-- Definitional expansion of `Papers.arxiv_2609_20409.lipShiftedInv`. -/
 theorem lipShiftedInv_def (K : EuclideanSpace ℝ ι_x → EuclideanSpace ℝ ι_y → Matrix Ξ Ξ ℝ)
     (𝒳 : Set (EuclideanSpace ℝ ι_x)) (𝒴 : Set (EuclideanSpace ℝ ι_y)) (L_K : ℝ) :
-    lipShiftedInv K 𝒳 𝒴 L_K = (shiftedInvEntryBound K 𝒳 𝒴) ^ 2 * L_K := rfl
+    lipShiftedInv K 𝒳 𝒴 L_K = (shiftedInvEntryBound K 𝒳 𝒴) ^ 2 * L_K := by rfl
 
 /-- `lipShiftedInv K 𝒳 𝒴 L_K` is nonnegative whenever `0 ≤ L_K`. -/
 theorem lipShiftedInv_nonneg (K : EuclideanSpace ℝ ι_x → EuclideanSpace ℝ ι_y → Matrix Ξ Ξ ℝ)
@@ -413,7 +416,7 @@ def lipStationary (K : EuclideanSpace ℝ ι_x → EuclideanSpace ℝ ι_y → M
 /-- Definitional expansion of `Papers.arxiv_2609_20409.lipStationary`. -/
 theorem lipStationary_def (K : EuclideanSpace ℝ ι_x → EuclideanSpace ℝ ι_y → Matrix Ξ Ξ ℝ)
     (𝒳 : Set (EuclideanSpace ℝ ι_x)) (𝒴 : Set (EuclideanSpace ℝ ι_y)) (L_K : ℝ) :
-    lipStationary K 𝒳 𝒴 L_K = shiftedInvEntryBound K 𝒳 𝒴 * L_K := rfl
+    lipStationary K 𝒳 𝒴 L_K = shiftedInvEntryBound K 𝒳 𝒴 * L_K := by rfl
 
 /-- `lipStationary K 𝒳 𝒴 L_K` is nonnegative whenever `0 ≤ L_K`. -/
 theorem lipStationary_nonneg (K : EuclideanSpace ℝ ι_x → EuclideanSpace ℝ ι_y → Matrix Ξ Ξ ℝ)
@@ -677,7 +680,7 @@ def lipAvgFast (L_K L_f : ℝ) : ℝ :=
 /-- Definitional expansion of `Papers.arxiv_2609_20409.lipAvgFast`. -/
 theorem lipAvgFast_def (L_K L_f : ℝ) :
     lipAvgFast K 𝒳 𝒴 f L_K L_f =
-      L_f + (Fintype.card Ξ : ℝ) * lipStationary K 𝒳 𝒴 L_K * boundF f 𝒳 𝒴 L_f := rfl
+      L_f + (Fintype.card Ξ : ℝ) * lipStationary K 𝒳 𝒴 L_K * boundF f 𝒳 𝒴 L_f := by rfl
 
 /-- `lipAvgFast` is nonnegative whenever `0 ≤ L_K` and `0 ≤ L_f`. -/
 theorem lipAvgFast_nonneg {L_K L_f : ℝ} (hLK : 0 ≤ L_K) (hLf : 0 ≤ L_f) :
@@ -690,7 +693,7 @@ def lipH (L_K L_f μ_f : ℝ) : ℝ := lipAvgFast K 𝒳 𝒴 f L_K L_f / μ_f
 
 /-- Definitional expansion of `Papers.arxiv_2609_20409.lipH`. -/
 theorem lipH_def (L_K L_f μ_f : ℝ) :
-    lipH K 𝒳 𝒴 f L_K L_f μ_f = lipAvgFast K 𝒳 𝒴 f L_K L_f / μ_f := rfl
+    lipH K 𝒳 𝒴 f L_K L_f μ_f = lipAvgFast K 𝒳 𝒴 f L_K L_f / μ_f := by rfl
 
 /-- `lipH` is nonnegative whenever `0 ≤ L_K`, `0 ≤ L_f`, and `0 < μ_f`. -/
 theorem lipH_nonneg {L_K L_f μ_f : ℝ} (hLK : 0 ≤ L_K) (hLf : 0 ≤ L_f) (hμf : 0 < μ_f) :
@@ -704,7 +707,7 @@ def lipPoissonFast (L_K L_f : ℝ) : ℝ :=
 /-- Definitional expansion of `Papers.arxiv_2609_20409.lipPoissonFast`. -/
 theorem lipPoissonFast_def (L_K L_f : ℝ) :
     lipPoissonFast K 𝒳 𝒴 f L_K L_f = shiftedInvEntryBound K 𝒳 𝒴 * L_f +
-      (Fintype.card Ξ : ℝ) * lipShiftedInv K 𝒳 𝒴 L_K * boundF f 𝒳 𝒴 L_f := rfl
+      (Fintype.card Ξ : ℝ) * lipShiftedInv K 𝒳 𝒴 L_K * boundF f 𝒳 𝒴 L_f := by rfl
 
 /-- `lipPoissonFast` is nonnegative whenever `0 ≤ L_K` and `0 ≤ L_f`. -/
 theorem lipPoissonFast_nonneg {L_K L_f : ℝ} (hLK : 0 ≤ L_K) (hLf : 0 ≤ L_f) :
@@ -726,7 +729,7 @@ def lipAvgSlow (L_K L_g : ℝ) : ℝ :=
 /-- Definitional expansion of `Papers.arxiv_2609_20409.lipAvgSlow`. -/
 theorem lipAvgSlow_def (L_K L_g : ℝ) :
     lipAvgSlow K 𝒳 𝒴 g L_K L_g =
-      L_g + (Fintype.card Ξ : ℝ) * lipStationary K 𝒳 𝒴 L_K * boundG g 𝒳 𝒴 := rfl
+      L_g + (Fintype.card Ξ : ℝ) * lipStationary K 𝒳 𝒴 L_K * boundG g 𝒳 𝒴 := by rfl
 
 /-- `lipAvgSlow` is nonnegative whenever `0 ≤ L_K` and `0 ≤ L_g`. -/
 theorem lipAvgSlow_nonneg {L_K L_g : ℝ} (hLK : 0 ≤ L_K) (hLg : 0 ≤ L_g) :
@@ -742,7 +745,7 @@ def lipPoissonSlow (L_K L_g : ℝ) : ℝ :=
 /-- Definitional expansion of `Papers.arxiv_2609_20409.lipPoissonSlow`. -/
 theorem lipPoissonSlow_def (L_K L_g : ℝ) :
     lipPoissonSlow K 𝒳 𝒴 g L_K L_g = shiftedInvEntryBound K 𝒳 𝒴 * L_g +
-      (Fintype.card Ξ : ℝ) * lipShiftedInv K 𝒳 𝒴 L_K * boundG g 𝒳 𝒴 := rfl
+      (Fintype.card Ξ : ℝ) * lipShiftedInv K 𝒳 𝒴 L_K * boundG g 𝒳 𝒴 := by rfl
 
 /-- `lipPoissonSlow` is nonnegative whenever `0 ≤ L_K` and `0 ≤ L_g`. -/
 theorem lipPoissonSlow_nonneg {L_K L_g : ℝ} (hLK : 0 ≤ L_K) (hLg : 0 ≤ L_g) :
@@ -760,7 +763,7 @@ section PoissonCore
 variable {ι_x ι_y ι_d Ξ : Type*} [Fintype Ξ] [DecidableEq Ξ]
 
 /-- Canonical Poisson potential `v_φ(x, y, ξ) = ∑_{ξ'} (1 - K(x, y) + eeᵀ)⁻¹_{ξ, ξ'} φ(x, y, ξ')`
-(`\eqref{eq: poisson solution fast}`, `\eqref{eq: poisson solution slow}`). -/
+(`lemmas.tex:56, 196`). -/
 def poissonPotential (K : EuclideanSpace ℝ ι_x → EuclideanSpace ℝ ι_y → Matrix Ξ Ξ ℝ)
     (φ : EuclideanSpace ℝ ι_x → EuclideanSpace ℝ ι_y → Ξ → EuclideanSpace ℝ ι_d)
     (x : EuclideanSpace ℝ ι_x) (y : EuclideanSpace ℝ ι_y) (ξ : Ξ) : EuclideanSpace ℝ ι_d :=
@@ -770,7 +773,7 @@ def poissonPotential (K : EuclideanSpace ℝ ι_x → EuclideanSpace ℝ ι_y �
 theorem poissonPotential_def (K : EuclideanSpace ℝ ι_x → EuclideanSpace ℝ ι_y → Matrix Ξ Ξ ℝ)
     (φ : EuclideanSpace ℝ ι_x → EuclideanSpace ℝ ι_y → Ξ → EuclideanSpace ℝ ι_d)
     (x : EuclideanSpace ℝ ι_x) (y : EuclideanSpace ℝ ι_y) (ξ : Ξ) :
-    poissonPotential K φ x y ξ = ∑ ξ' : Ξ, shiftedInv K x y ξ ξ' • φ x y ξ' := rfl
+    poissonPotential K φ x y ξ = ∑ ξ' : Ξ, shiftedInv K x y ξ ξ' • φ x y ξ' := by rfl
 
 /-- Poisson equation identity for `poissonPotential K φ` at any unichain kernel `K x y`. -/
 theorem poissonPotential_eq {K : EuclideanSpace ℝ ι_x → EuclideanSpace ℝ ι_y → Matrix Ξ Ξ ℝ}
@@ -1009,7 +1012,7 @@ def boundXi : ℝ :=
 /-- Definitional expansion of `Papers.arxiv_2609_20409.boundXi`. -/
 theorem boundXi_def : boundXi f g K 𝒳 𝒴 L_f = max (2 * max (boundF f 𝒳 𝒴 L_f) (boundG g 𝒳 𝒴))
     (max 1 (boundJointRadius 𝒳 𝒴) *
-      (shiftedInvEntryBound K 𝒳 𝒴 * max (boundF f 𝒳 𝒴 L_f) (boundG g 𝒳 𝒴))) := rfl
+      (shiftedInvEntryBound K 𝒳 𝒴 * max (boundF f 𝒳 𝒴 L_f) (boundG g 𝒳 𝒴))) := by rfl
 
 /-- `boundXi f g K 𝒳 𝒴 L_f` is always nonnegative. -/
 theorem boundXi_nonneg : 0 ≤ boundXi f g K 𝒳 𝒴 L_f := by

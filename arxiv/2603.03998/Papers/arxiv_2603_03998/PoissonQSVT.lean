@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Krishnan Suresh, "Spectrally Corrected
-   Polynomial Approximation for Quantum Singular Value Transformation", arXiv:2603.03998 (v1),
+   Polynomial Approximation for Quantum Singular Value Transformation", arXiv:2603.03998 (v2),
    https://arxiv.org/abs/2603.03998. Original paper copyright (c) 2026 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -26,7 +26,7 @@ import Mathlib.Topology.Instances.Matrix
 Complete proofs under standard Lean axioms for the 1D and 2D finite-difference Poisson spectral
 formulas, quantum-to-classical QSVT fidelity and compliance recovery identities, general
 eigenvalue-residual accuracy bounds, eigenvalue-perturbation stability, and higher-degree
-Chebyshev spectral extension in `arXiv:2603.03998v1` (`namespace Papers.arxiv_2603_03998`).
+Chebyshev spectral extension in `arXiv:2603.03998v2` (`namespace Papers.arxiv_2603_03998`).
 
 ## Main declarations
 
@@ -63,7 +63,7 @@ Chebyshev spectral extension in `arXiv:2603.03998v1` (`namespace Papers.arxiv_26
 
 ## Source correspondence
 
-- `main.tex` (`arXiv:2603.03998v1`):
+- `main.tex` (`arXiv:2603.03998v2`):
   - `sec:experiments`, §5.1 (`eq:eig_fd_1d`, `eq:eig_fd_2d`): 1D and 2D Dirichlet Laplacian
     eigenvalues on `h = 1 / (N + 1)`, condition numbers, normalized spectra, symmetry degeneracy,
     and `N = 4` / `N₁ = 16` instances.

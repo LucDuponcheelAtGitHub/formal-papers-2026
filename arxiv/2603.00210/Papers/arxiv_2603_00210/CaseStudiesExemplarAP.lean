@@ -1,7 +1,7 @@
 module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Angshul Majumdar, "Universal NP-Hardness of
-   Clustering under General Utilities", arXiv:2603.00210, https://arxiv.org/abs/2603.00210.
+   Clustering under General Utilities", arXiv:2603.00210 (v1), https://arxiv.org/abs/2603.00210.
    Original paper copyright (c) 2026 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -34,13 +34,15 @@ This module formalizes Sections 4.9 and 4.10 of Angshul Majumdar, *"Universal NP
 Clustering under General Utilities"* (`arXiv:2603.00210`), under standard Lean axioms:
 
 - **Section 4.9 — Mean Shift (`k`-Mode / Exemplar Selection)** (`gaussianKDE`, `meanShiftStep`,
-  `uMSNeg`, `polyTimeVerifiable_uMSNeg`, Case-1 counterexample
+  `uMSNeg`, `polyTimeVerifiable_uMSNeg`, counterexample
   `meanShift_exemplar_gt_ucp_counterexample` + sharp self-maximality repair
   `meanShift_ucp_equivalence` for `prop:ms:ucp` at `main.tex:1438`, `self_max_neg_of_metric`,
   `self_max_neg_sq_of_metric`, and `ucpDecision_uMSNeg_npComplete` for `thm:ms:nphard` at
   `main.tex:1455`).
 - **Section 4.10 — Affinity Propagation (`IsAPFeasible`, `apPartition`)**
-  (`ap_binary_facility_equivalence` for `eq:ap:facility` at `main.tex:1519`,
+  (`ap_binary_facility_doubleCount_counterexample`,
+  `ap_binary_facility_missingSelfAssign_counterexample`, and repaired
+  `ap_binary_facility_equivalence` for `eq:ap:facility` at `main.tex:1519`,
   `ap_ucp_specialization` for `prop:ap:ucp` at `main.tex:1545`, `UFLProblem` for `def:ufl` at
   `main.tex:1562`, `APDecision`, `polyTimeReducible_UFL_APDecision`, `apDecision_npComplete`, and
   `ucpDecision_uAPNeg_npComplete` for `thm:ap:nphard` at `main.tex:1572`).
@@ -109,7 +111,7 @@ theorem uMSNeg_eq_uMed {n : ℕ} (P : Finpartition (univ : Finset (Fin n)))
   rw [uMed_eq_neg_kMedianCost]
   exact exemplarUtility_neg_eq_neg_kMedianCost d P
 
-/-- `uMSNeg` satisfies Assumption 2.1 (`PolyTimeVerifiable`, `main.tex:1436`). -/
+/-- `uMSNeg` satisfies Assumption 3.2 (`PolyTimeVerifiable`, `main.tex:1436`). -/
 theorem polyTimeVerifiable_uMSNeg : PolyTimeVerifiable uMSNeg := by
   obtain ⟨evalCode, hpoly, hspec⟩ := polyTimeVerifiable_uMed
   exact ⟨evalCode, hpoly, fun x assign h ↦
@@ -130,7 +132,7 @@ theorem self_max_neg_sq_of_metric {V : Type*} {d : V → V → ℚ} (hd : IsMetr
   have hnn : (0 : ℚ) ≤ (d j e) ^ 2 := sq_nonneg _
   linarith
 
-/-- **Counterexample to Unconstrained Similarity Equality in Proposition 4.23 (`prop:ms:ucp`,
+/-- **Counterexample to Unconstrained Similarity Equality in Proposition 4.24 (`prop:ms:ucp`,
 `main.tex:1438`)**: on the `2`-point metric space `V = Fin 2` with `d = graphDist ⊤` (`d(0, 1) = 1`,
 `d(0, 0) = d(1, 1) = 0`), the metric-computable similarity `s(i, j) := d(i, j)` violates
 `s(j, e) ≤ s(j, j)`: for `k = 2`, the swap exemplar assignment `E = {0, 1}`, `a(0) = 1, a(1) = 0`
@@ -191,7 +193,7 @@ theorem meanShift_exemplar_gt_ucp_counterexample :
   rw [hopt0, hsim]
   norm_num
 
-/-- **Proposition 4.23 (`prop:ms:ucp`, `main.tex:1438` — Repaired UCP Equivalence for Mean-Shift
+/-- **Proposition 4.24 (`prop:ms:ucp`, `main.tex:1438` — Repaired UCP Equivalence for Mean-Shift
 `k`-Mode / Exemplar Selection)**: under self-similarity maximality `∀ j e, s j e ≤ s j j` (satisfied
 by `- d i j` and `- d(i, j)²` on every metric space), maximizing `exemplarUtility s` over
 `kPartitions V k` (`optUCP`) has the exact same global optimum as `k`-exemplar selection
@@ -210,7 +212,7 @@ theorem meanShift_ucp_equivalence {V : Type*} [Fintype V] [DecidableEq V]
     obtain ⟨P, hPk, hle⟩ := exists_kPartition_le_exemplarUtility_of_self_max hself hEcard a
     exact ⟨P, hPk, hTa.trans hle⟩
 
-/-- **Theorem 4.24 (`thm:ms:nphard`, `main.tex:1455`) — NP-Hardness and NP-Completeness of Optimal
+/-- **Theorem 4.25 (`thm:ms:nphard`, `main.tex:1455`) — NP-Hardness and NP-Completeness of Optimal
 Mean-Shift Exemplar Selection**: `UCPDecision uMSNeg` is `NP`-hard and `NP`-complete. -/
 theorem ucpDecision_uMSNeg_npHard : NPHard encUCPInput (UCPDecision uMSNeg) := by
   have hEq : UCPDecision uMSNeg = UCPDecision uMed := by
@@ -224,11 +226,110 @@ theorem ucpDecision_uMSNeg_npComplete : NPComplete encUCPInput (UCPDecision uMSN
 
 /-! ### 2. Section 4.10: Affinity Propagation (`main.tex:1469–1613`) -/
 
-/-- Exact binary facility-location equivalence (`eq:ap:facility`, `main.tex:1519–1527`):
+/-- **Counterexample to Literal Objective Double-Counting in Equation (33)**
+(`eq:ap:facility`, `main.tex:1518–1527`): on `V = Fin 2` with `s(i, j) = if i = j then 1 else 0`,
+every AP-feasible assignment `a : Fin 2 → Fin 2` attains `∑ i, s i (a i) ≤ 2`, whereas setting
+`x_{ij} = δ_{ij}` and `y_j = 1` satisfies all binary facility-location constraints (including
+`x_{jj} = y_j`), yet the literal un-erased objective `∑_{i, j} s(i, j) x_{ij} + ∑_j s(j, j) y_j`
+double-counts `s(j, j)` and evaluates to `4 > 2`. -/
+theorem ap_binary_facility_doubleCount_counterexample :
+    let s : Fin 2 → Fin 2 → ℚ := fun i j ↦ if i = j then 1 else 0
+    let x : Fin 2 → Fin 2 → ℕ := fun i j ↦ if i = j then 1 else 0
+    let y : Fin 2 → ℕ := fun _ ↦ 1
+    (∀ a : Fin 2 → Fin 2, IsAPFeasible a → ∑ i : Fin 2, s i (a i) ≤ 2) ∧
+    (∀ i j : Fin 2, x i j = 0 ∨ x i j = 1) ∧
+    (∀ j : Fin 2, y j = 0 ∨ y j = 1) ∧
+    (∀ i : Fin 2, ∑ j : Fin 2, x i j = 1) ∧
+    (∀ i j : Fin 2, x i j ≤ y j) ∧
+    (∀ j : Fin 2, x j j = y j) ∧
+    (∑ i : Fin 2, ∑ j : Fin 2, s i j * (x i j : ℚ)) + ∑ j : Fin 2, s j j * (y j : ℚ) = 4 ∧
+    (∀ a : Fin 2 → Fin 2, IsAPFeasible a →
+      ∑ i : Fin 2, s i (a i) <
+        (∑ i : Fin 2, ∑ j : Fin 2, s i j * (x i j : ℚ)) + ∑ j : Fin 2, s j j * (y j : ℚ)) := by
+  intro s x y
+  have hbound : ∀ a : Fin 2 → Fin 2, IsAPFeasible a → ∑ i : Fin 2, s i (a i) ≤ 2 := by
+    intro a _
+    rw [Fin.sum_univ_two]
+    have h0 : s 0 (a 0) ≤ 1 := by dsimp [s]; split_ifs <;> norm_num
+    have h1 : s 1 (a 1) ≤ 1 := by dsimp [s]; split_ifs <;> norm_num
+    linarith
+  have heval :
+      (∑ i : Fin 2, ∑ j : Fin 2, s i j * (x i j : ℚ)) + ∑ j : Fin 2, s j j * (y j : ℚ) = 4 := by
+    simp only [Fin.sum_univ_two, s, x, y]
+    norm_num
+  refine ⟨hbound, fun i j ↦ ?_, fun j ↦ Or.inr rfl, fun i ↦ ?_, fun i j ↦ ?_, fun j ↦ ?_,
+      heval, fun a ha ↦ ?_⟩
+  · dsimp [x]; split_ifs <;> simp
+  · fin_cases i <;> simp [x]
+  · dsimp [x, y]; split_ifs <;> omega
+  · simp [x, y]
+  · linarith [hbound a ha]
+
+/-- **Counterexample to Missing `x_{jj} = y_j` Self-Assignment Constraint in Equation (33)**
+(`eq:ap:facility`, `main.tex:1518–1527`): even after restricting the assignment sum to `i ≠ j`,
+omitting `x_{jj} = y_j` fails on `V = Fin 2` with `s(i, j) = if i = j then 0 else 1`: every
+AP-feasible assignment achieves `∑ i, s i (a i) ≤ 1`, whereas `y_0 = y_1 = 1` and
+`x_{01} = x_{10} = 1, x_{00} = x_{11} = 0` satisfy `∑_j x_{ij} = 1`, `x_{ij} ≤ y_j`, and
+`x_{ij}, y_j ∈ {0, 1}` with objective `2 > 1`. -/
+theorem ap_binary_facility_missingSelfAssign_counterexample :
+    let s : Fin 2 → Fin 2 → ℚ := fun i j ↦ if i = j then 0 else 1
+    let x : Fin 2 → Fin 2 → ℕ := fun i j ↦ if i = j then 0 else 1
+    let y : Fin 2 → ℕ := fun _ ↦ 1
+    (∀ a : Fin 2 → Fin 2, IsAPFeasible a → ∑ i : Fin 2, s i (a i) ≤ 1) ∧
+    (∀ i j : Fin 2, x i j = 0 ∨ x i j = 1) ∧
+    (∀ j : Fin 2, y j = 0 ∨ y j = 1) ∧
+    (∀ i : Fin 2, ∑ j : Fin 2, x i j = 1) ∧
+    (∀ i j : Fin 2, x i j ≤ y j) ∧
+    (∑ i : Fin 2, ∑ j ∈ univ.erase i, s i j * (x i j : ℚ)) + ∑ j : Fin 2, s j j * (y j : ℚ) = 2 ∧
+    (∑ i : Fin 2, ∑ j : Fin 2, s i j * (x i j : ℚ)) + ∑ j : Fin 2, s j j * (y j : ℚ) = 2 ∧
+    (∀ a : Fin 2 → Fin 2, IsAPFeasible a →
+      ∑ i : Fin 2, s i (a i) <
+        (∑ i : Fin 2, ∑ j ∈ univ.erase i, s i j * (x i j : ℚ)) +
+          ∑ j : Fin 2, s j j * (y j : ℚ)) := by
+  intro s x y
+  have hbound : ∀ a : Fin 2 → Fin 2, IsAPFeasible a → ∑ i : Fin 2, s i (a i) ≤ 1 := by
+    intro a ha
+    have h0 := ha 0
+    rw [Fin.sum_univ_two]
+    have h₀ : a 0 = 0 ∨ a 0 = 1 := by
+      by_cases hz : (a 0).1 = 0
+      · exact Or.inl (Fin.ext hz)
+      · exact Or.inr (Fin.ext (by have := (a 0).2; omega))
+    have h₁ : a 1 = 0 ∨ a 1 = 1 := by
+      by_cases hz : (a 1).1 = 0
+      · exact Or.inl (Fin.ext hz)
+      · exact Or.inr (Fin.ext (by have := (a 1).2; omega))
+    rcases h₀ with h₀ | h₀ <;> rcases h₁ with h₁ | h₁
+    · simp [s, h₀, h₁]
+    · simp [s, h₀, h₁]
+    · rw [h₀, h₁] at h0
+      exact absurd h0 (by decide)
+    · simp [s, h₀, h₁]
+  have heval_erased :
+      (∑ i : Fin 2, ∑ j ∈ univ.erase i, s i j * (x i j : ℚ)) +
+        ∑ j : Fin 2, s j j * (y j : ℚ) = 2 := by
+    have her0 : (univ.erase (0 : Fin 2)) = {1} := by decide
+    have her1 : (univ.erase (1 : Fin 2)) = {0} := by decide
+    simp only [Fin.sum_univ_two, her0, her1, sum_singleton, s, x, y]
+    norm_num
+  have heval_lit :
+      (∑ i : Fin 2, ∑ j : Fin 2, s i j * (x i j : ℚ)) + ∑ j : Fin 2, s j j * (y j : ℚ) = 2 := by
+    simp only [Fin.sum_univ_two, s, x, y]
+    norm_num
+  refine ⟨hbound, fun i j ↦ ?_, fun j ↦ Or.inr rfl, fun i ↦ ?_, fun i j ↦ ?_,
+      heval_erased, heval_lit, fun a ha ↦ ?_⟩
+  · dsimp [x]; split_ifs <;> simp
+  · fin_cases i <;> simp [x]
+  · dsimp [x, y]; split_ifs <;> omega
+  · linarith [hbound a ha]
+
+/-- **Repaired binary facility-location equivalence (Equation (33), `eq:ap:facility`,
+`main.tex:1518–1527`)**:
 AP-feasible assignments `a : V → V` correspond 1-to-1 with `{0, 1}` variables
 `(x : V → V → ℕ, y : V → ℕ)` satisfying `∑_j x_{ij} = 1`, `x_{ij} ≤ y_j`, `x_{jj} = y_j`, and
 `x_{ij}, y_j ∈ {0, 1}`, with objective
-`∑_{i} s(i, a(i)) = ∑_{i ≠ j} s(i, j) x_{ij} + ∑_j s(j, j) y_j`. -/
+`∑_{i} s(i, a(i)) = ∑_{i ≠ j} s(i, j) x_{ij} + ∑_j s(j, j) y_j` (restricting the first sum to
+`i ≠ j` to avoid double-counting `s(j, j)` and adding `x_{jj} = y_j`). -/
 theorem ap_binary_facility_equivalence {V : Type*} [Fintype V] [DecidableEq V]
     (s : V → V → ℚ) (T : ℚ) :
     (∃ a : V → V, IsAPFeasible a ∧ T ≤ ∑ i : V, s i (a i)) ↔
@@ -330,8 +431,8 @@ theorem ap_binary_facility_equivalence {V : Type*} [Fintype V] [DecidableEq V]
 @[expose]
 def uAPNeg : PartitionUtilityFamily := uMSNeg
 
-/-- **Proposition 4.25 (`prop:ap:ucp`, `main.tex:1545`) — UCP Specialization for Affinity
-Propagation**: `uAPNeg` satisfies Assumption 2.1 (`UCPDecision uAPNeg ∈ NP`), every AP-feasible
+/-- **Proposition 4.26 (`prop:ap:ucp`, `main.tex:1545`) — UCP Specialization for Affinity
+Propagation**: `uAPNeg` satisfies Assumption 3.2 (`UCPDecision uAPNeg ∈ NP`), every AP-feasible
 assignment `a` satisfies `∑_i s(i, a(i)) ≤ exemplarUtility s (apPartition a ha)`, and conversely
 every partition `P` is realized by an AP-feasible assignment attaining `exemplarUtility s P`. -/
 theorem ap_ucp_specialization {V : Type*} [Fintype V] [DecidableEq V]
@@ -347,7 +448,7 @@ theorem ap_ucp_specialization {V : Type*} [Fintype V] [DecidableEq V]
    fun _ ha ↦ apObjective_le_exemplarUtility s ha,
    exists_isAPFeasible_eq_exemplarUtility s⟩
 
-/-- **Definition 4.26 (`def:ufl`, `main.tex:1562`) — Uncapacitated Facility Location (UFL)**:
+/-- **Definition 4.27 (`def:ufl`, `main.tex:1562`) — Uncapacitated Facility Location (UFL)**:
 recalled directly from `PaperLib.Computability.Complexity.UncapacitatedFacilityLocation`. -/
 abbrev UFLProblem : Set UFLInstance :=
   PaperLib.Computability.Complexity.UncapacitatedFacilityLocation
@@ -787,7 +888,7 @@ theorem polyTimeReducible_UFL_APDecision :
       linarith
     exact (hvalid ⟨hF1, hB0, fun j hj ↦ hnn1 ⟨j, hj⟩, fun i hi j hj ↦ hnn2 ⟨i, hi⟩ ⟨j, hj⟩⟩).elim
 
-/-- **Theorem 4.27 (`thm:ap:nphard`, `main.tex:1572`) — NP-Hardness and NP-Completeness of Optimal
+/-- **Theorem 4.28 (`thm:ap:nphard`, `main.tex:1572`) — NP-Hardness and NP-Completeness of Optimal
 Affinity Propagation**: both explicit-similarity `APDecision` and metric UCP-Decision
 `UCPDecision uAPNeg` are `NP`-hard and `NP`-complete. -/
 theorem apDecision_npHard : NPHard encAPDecision APDecision :=

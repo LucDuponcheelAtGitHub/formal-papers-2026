@@ -1,7 +1,7 @@
 module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Jung-hun Kim, Vianney Perchet, "Effective
-   Horizons for Prophet Inequalities with Discounted I.I.D. Rewards", arXiv:2606.30118 (v1),
+   Horizons for Prophet Inequalities with Discounted I.I.D. Rewards", arXiv:2606.30118 (v2),
    https://arxiv.org/abs/2606.30118. Original paper copyright (c) 2026 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -15,7 +15,7 @@ public import Papers.arxiv_2606_30118.TwoPointScale
 /-!
 # Dynamic Programming Worst-Case Asymptotics and the $1/2$ Barrier
 
-Formalizes Theorem 5 of `arXiv:2606.30118v1` (`DP.tex`, `proof_DP.tex`
+Formalizes Theorem 5 of `arXiv:2606.30118v2` (`DP.tex`, `proof_DP.tex`
 Appendix A.6) on `twoPointUniformMeasure (1 / (n : ℝ) ^ 2)` under standard Lean axioms: analytic
 cutoff/minimax optimization, probability-space Bellman reduction via `dpTailPhaseCutoffReward`,
 exact convergence of $\mathrm{CR}_{S m}(\tau_{\mathrm{DP}})$, the universal `Filter.limsup` upper

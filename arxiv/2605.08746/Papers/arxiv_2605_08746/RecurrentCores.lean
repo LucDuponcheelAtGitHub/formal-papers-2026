@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: James Hazelden, Laura Driscoll, Eli
    Shlizerman, Eric Shea-Brown, "The Global Empirical NTK: Self-Referential Bias and
-   Dimensionality of Gradient Descent Learning", arXiv:2605.08746 (v1),
+   Dimensionality of Gradient Descent Learning", arXiv:2605.08746 (v2),
    https://arxiv.org/abs/2605.08746. Original paper copyright (c) 2026 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -38,7 +38,7 @@ import Mathlib.Topology.Algebra.Module.FiniteDimension
 
 This module formalizes the neural-architecture weight-site derivations, joint hidden-input
 covariance, parameter-freezing decomposition, two-channel Loewner domination, Vanilla RNN exact
-Kronecker core, and GRU lifted dynamics of `arXiv:2605.08746v1` under standard Lean axioms:
+Kronecker core, and GRU lifted dynamics of `arXiv:2605.08746v2` under standard Lean axioms:
 
 1. **Nested 2-Layer MLP**: `nestedMLP`, `nestedMLPBlockWeight`, `nestedMLPWeightSite`,
    `nestedMLPG_h`, `nestedMLPG_V`, `augmentedConstraint` equivalence, and $2 \times 2$ Gram formula.
@@ -74,7 +74,7 @@ Kronecker core, and GRU lifted dynamics of `arXiv:2605.08746v1` under standard L
 
 ## Source correspondence
 
-Corresponds to `main_arxiv.tex` (`arXiv:2605.08746v1`),
+Corresponds to `main_arxiv.tex` (`arXiv:2605.08746v2`),
 Section 4.1, Appendix A.3.1, and Appendix A.5.1--A.5.2:
 - Nested 2-layer MLP (`main_arxiv.tex:966-981`): `nestedMLP`, `nestedMLPBlockWeight`,
   `nestedMLPWeightSite`, `augmentedConstraint_nestedMLP_eq_zero_iff`,

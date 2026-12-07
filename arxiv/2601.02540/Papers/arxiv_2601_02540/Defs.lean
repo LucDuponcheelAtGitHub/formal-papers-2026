@@ -10,7 +10,8 @@ module
    authors is implied. See README.md.
 -/
 
-public import Papers.arxiv_2601_02540.SBPOperators
+public import Mathlib.Basic.Real.Basic
+public import Mathlib.LinearAlgebra.Matrix.NonsingularInverse
 
 import Mathlib.Tactic.Ring
 
@@ -21,7 +22,7 @@ Core discrete energy functionals and split-form semidiscretization operators for
 and 4 of `arXiv:2601.02540v2`:
 
 1. **Thermodynamic/hydrodynamic potentials and energies**
-   (`Hyp_SGN_2D__arXiv.tex:545-559, 631-645`):
+   (`Hyp_SGN_2D__arXiv.tex:567-584, 658-671`, Section 3.2 and Theorem 4.1):
    non-hydrostatic pressure $p(h, \eta)$, specific internal energy $e$, flux pressure $P$,
    nodal energy density $\boldsymbol{E}$ and its state partial derivatives
    $\partial_{\boldsymbol{h}} \boldsymbol{E}, \partial_{\boldsymbol{u}} \boldsymbol{E},
@@ -29,48 +30,47 @@ and 4 of `arXiv:2601.02540v2`:
    \partial_{\boldsymbol{\eta}} \boldsymbol{E}$, and discrete total water mass
    $\mathbf{1}^T M \boldsymbol{h}$ and total energy $\mathbf{1}^T M \boldsymbol{E}$.
 2. **Periodic, shallow-water ($\lambda = 0$), and reflecting (SAT) split forms**
-   (`Hyp_SGN_2D__arXiv.tex:580-597, 708-755`, `\label{eq:sd_periodic_2D_SGN}`,
-   `\label{eq: splitform_2D_shallow_water}`, `\label{eq:semi_2D}`):
+   (`Hyp_SGN_2D__arXiv.tex:606-623, 734-775`, Eq. (4.1), Remark 4.2, Eq. (4.4), Eq. (4.5)):
    directional shallow-water and non-hydrostatic momentum split operators, vertical velocity and
    $\eta$-transport operators, simultaneous approximation terms (SATs) for reflecting walls, and
    the semidiscrete residual relations.
 
 ## Main declarations
 
-- `Papers.«arxiv-2601.02540».sgnPressure`, `Papers.«arxiv-2601.02540».sgnInternalEnergy`,
-  `Papers.«arxiv-2601.02540».sgnFluxPressure`, `Papers.«arxiv-2601.02540».sgnPointEnergy`,
-  `Papers.«arxiv-2601.02540».nodalEnergy`, `Papers.«arxiv-2601.02540».discreteMass`,
-  `Papers.«arxiv-2601.02540».discreteEnergy`
-- `Papers.«arxiv-2601.02540».dEdh`, `Papers.«arxiv-2601.02540».dEdu`,
-  `Papers.«arxiv-2601.02540».dEdv`, `Papers.«arxiv-2601.02540».dEdw`,
-  `Papers.«arxiv-2601.02540».dEdeta`
-- `Papers.«arxiv-2601.02540».periodicContSplit`,
-  `Papers.«arxiv-2601.02540».shallowWaterMomSplit`,
-  `Papers.«arxiv-2601.02540».nonHydrostaticMomSplit`,
-  `Papers.«arxiv-2601.02540».momentumSplitX`, `Papers.«arxiv-2601.02540».momentumSplitY`,
-  `Papers.«arxiv-2601.02540».verticalMomSplit`, `Papers.«arxiv-2601.02540».etaTransportSplit`
-- `Papers.«arxiv-2601.02540».SatisfiesPeriodicSGNAt`,
-  `Papers.«arxiv-2601.02540».nodalShallowWaterEnergy`,
-  `Papers.«arxiv-2601.02540».discreteShallowWaterEnergy`,
-  `Papers.«arxiv-2601.02540».SatisfiesPeriodicShallowWaterAt`
-- `Papers.«arxiv-2601.02540».reflectingSAT`, `Papers.«arxiv-2601.02540».reflectingContSplit`,
-  `Papers.«arxiv-2601.02540».SatisfiesReflectingSGNAt`
+- `Papers.arxiv_2601_02540.sgnPressure`, `Papers.arxiv_2601_02540.sgnInternalEnergy`,
+  `Papers.arxiv_2601_02540.sgnFluxPressure`, `Papers.arxiv_2601_02540.sgnPointEnergy`,
+  `Papers.arxiv_2601_02540.nodalEnergy`, `Papers.arxiv_2601_02540.discreteMass`,
+  `Papers.arxiv_2601_02540.discreteEnergy`
+- `Papers.arxiv_2601_02540.dEdh`, `Papers.arxiv_2601_02540.dEdu`,
+  `Papers.arxiv_2601_02540.dEdv`, `Papers.arxiv_2601_02540.dEdw`,
+  `Papers.arxiv_2601_02540.dEdeta`
+- `Papers.arxiv_2601_02540.periodicContSplit`,
+  `Papers.arxiv_2601_02540.shallowWaterMomSplit`,
+  `Papers.arxiv_2601_02540.nonHydrostaticMomSplit`,
+  `Papers.arxiv_2601_02540.momentumSplitX`, `Papers.arxiv_2601_02540.momentumSplitY`,
+  `Papers.arxiv_2601_02540.verticalMomSplit`, `Papers.arxiv_2601_02540.etaTransportSplit`
+- `Papers.arxiv_2601_02540.SatisfiesPeriodicSGNAt`,
+  `Papers.arxiv_2601_02540.nodalShallowWaterEnergy`,
+  `Papers.arxiv_2601_02540.discreteShallowWaterEnergy`,
+  `Papers.arxiv_2601_02540.SatisfiesPeriodicShallowWaterAt`
+- `Papers.arxiv_2601_02540.reflectingSAT`, `Papers.arxiv_2601_02540.reflectingContSplit`,
+  `Papers.arxiv_2601_02540.SatisfiesReflectingSGNAt`
 
 ## Source correspondence
 
-- `Hyp_SGN_2D__arXiv.tex:545-559, 631-645`: `sgnPressure`, `sgnInternalEnergy`, `sgnFluxPressure`,
+- `Hyp_SGN_2D__arXiv.tex:567-584, 658-671`: `sgnPressure`, `sgnInternalEnergy`, `sgnFluxPressure`,
   `sgnPointEnergy`, `nodalEnergy`, `dEdh`, `dEdu`, `dEdv`, `dEdw`, `dEdeta`, `discreteMass`,
   `discreteEnergy`.
-- `Hyp_SGN_2D__arXiv.tex:580-597` (`\label{eq:sd_periodic_2D_SGN}`): `periodicContSplit`,
+- `Hyp_SGN_2D__arXiv.tex:606-623` (Eq. (4.1)): `periodicContSplit`,
   `shallowWaterMomSplit`, `nonHydrostaticMomSplit`, `momentumSplitX`, `momentumSplitY`,
   `verticalMomSplit`, `etaTransportSplit`, `SatisfiesPeriodicSGNAt`.
-- `Hyp_SGN_2D__arXiv.tex:708-724` (`\label{eq: splitform_2D_shallow_water}`):
+- `Hyp_SGN_2D__arXiv.tex:734-747` (Remark 4.2, Eq. (4.4)):
   `nodalShallowWaterEnergy`, `discreteShallowWaterEnergy`, `SatisfiesPeriodicShallowWaterAt`.
-- `Hyp_SGN_2D__arXiv.tex:732-749` (`\label{eq:semi_2D}`): `reflectingSAT`, `reflectingContSplit`,
+- `Hyp_SGN_2D__arXiv.tex:758-775` (Eq. (4.5)): `reflectingSAT`, `reflectingContSplit`,
   `SatisfiesReflectingSGNAt`.
 
 See `README.md#formalization-notes` regarding diagonal lifted boundary operators for
-multidimensional reflecting SATs in `theorem:conservation_reflecting`.
+multidimensional reflecting SATs in Theorem 4.3 (`Hyp_SGN_2D__arXiv.tex:782-879`).
 -/
 
 public section

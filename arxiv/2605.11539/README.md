@@ -1,5 +1,7 @@
 # A Noisy Min-Max Game on Trees (`arXiv:2605.11539v1`)
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Complete Lean 4 formalization of Omer Angel, Gourab Ray, and Yinon Spinka,
 *A noisy min-max game on trees* (`arXiv:2605.11539v1`), verified entirely under standard Lean axioms
 (`propext`, `Classical.choice`, `Quot.sound`).
@@ -22,7 +24,7 @@ Complete Lean 4 formalization of Omer Angel, Gourab Ray, and Yinon Spinka,
   (`propext`, `Classical.choice`, `Quot.sound`), with zero `sorry`s and zero external axioms.
 - The computer-assisted Python interval-arithmetic verification for $3 \le d \le 15$
   (`contraction_verify.py`, Section 5.2 and Appendix A–B) is formalized completely inside Lean via
-  verified integer-scaled dyadic interval arithmetic (`LowDegreeInterval.lean`), without relying
+  verified integer-scaled interval arithmetic (`LowDegreeInterval.lean`), without relying
   on external floating-point or Python scripts.
 - The eight open problems in Section 6 and the illustrative numerical table (Table 1) are outside
   the proved theorem scope.
@@ -91,19 +93,18 @@ sharp repairs that preserve all main theorems of the paper:
 
 | Module | Contents & Source Correspondence |
 | :--- | :--- |
-| `Papers/arxiv-2605.11539.lean` | Umbrella export of all 15 modules |
-| `Papers/arxiv-2605.11539/TreeGame.lean` | Infinite $d$-ary tree $\mathbb{T}_d$, parity isoperimetry (`lem:parity-iso`, `lem:parity-iso*`, `lem:parity-iso**`), rooted connected animal bound $\le (ed)^k$ |
-| `Papers/arxiv-2605.11539/TreeGameValues.lean` | I.i.d. uniform $\{-1, 1\}$ edge cookie measure, recursive values $V_n(v)$ and boundary variants $V_n^\tau(v)$, two-player minimax saddle-point theorem |
-| `Papers/arxiv-2605.11539/CdfFixedPoints.lean` | Integer/even CDFs (`IsIntCdf`, `IsEvenIntCdf`), `ProbabilityMeasure ℝ` weak-convergence bridges, operators $\Phi, \Phi', \Psi, S, R$, Section 2 fixed-point theorems (`thm:fixed-points`(i)–(ii), Remark 2.1) |
-| `Papers/arxiv-2605.11539/Tightness.lean` | Distributional recursion $F_{2n} = \Psi^n F_0$, Section 3 double-exponential tails (`prop:double-exp-tails`), skew-symmetry (`lem:symmetry-relation`, `cor:skew-symmetry`, `lem:skew-symmetry`), and $d = 2$ tightness (`prop:tightness`) |
-| `Papers/arxiv-2605.11539/DefectSets.lean` | Defect sets $S_n^\pm$, boundary values (`cl:boundary-values`), and stabilization criterion (`lem:stabilization`) |
-| `Papers/arxiv-2605.11539/LargeDegree.lean` | Root defect cluster probability bounds (`lem:K-prob-bound`) and almost-sure convergence of $V_n$ for $d \ge 15$ (`thm:almost-sure-convergence`) |
-| `Papers/arxiv-2605.11539/LargeDegreeSymmetry.lean` | Reflection symmetry (`thm:R-symmetry`), $R$-symmetric fixed point (`thm:fixed-points`(iii)), invariant min-max RTP, and endogeny Corollary (`minmax_tree.tex`, lines 223–225) |
-| `Papers/arxiv-2605.11539/Stability.lean` | Perturbed Bernoulli boundary stability for $d \ge 15$ (`thm:stability2`) |
-| `Papers/arxiv-2605.11539/StabilityBootstrap.lean` | Basin of attraction (`thm:stability`), bootstrapped atom thresholds (`thm:bootstrap`), sup-norm stability (`rem:stability`, `thm:fixed-points`(iii)), and $\{0, 2\}$-boundary phase transition (`rem:random-boundary`) |
-| `Papers/arxiv-2605.11539/AsymptoticsDefect.lean` | Limiting defect sets $S_\infty^\pm$, root component $K_\infty$, boundary rules for $V_\infty$, and $|K_\infty| \ge 3$ bounds |
-| `Papers/arxiv-2605.11539/Asymptotics.lean` | Exact $\Pr(|K_\infty| \in \{1, 2\})$, super-exponential $\Pr(|V_\infty| \ge 4)$ tails, integrability of $V_\infty$, and large-$d$ asymptotics (`thm:asymptotics`) |
-| `Papers/arxiv-2605.11539/DerivativeBounds.lean` | Fréchet derivative $D\Psi|_x$ on $\ell_\infty(2\mathbb{Z})$, interval derivative enclosures (`lem:upper_bound_derivative`), and outer row-sum bounds (`lem:row_sum_outside`) |
-| `Papers/arxiv-2605.11539/ConjugationContraction.lean` | Counterexample to unpatched `lem:conjugation_condition`, repaired sharp block-conjugation norm bound, and contraction-to-weak-convergence theorem |
-| `Papers/arxiv-2605.11539/LowDegreeInterval.lean` | Verified dyadic interval arithmetic for $3 \le d \le 15$ (`fact:conjugation_existence`, `cl:conjugation_existence`, `prop:derivative`, low-degree weak convergence) |
-| `Papers/arxiv-2605.11539/ConvergenceMain.lean` | Unified headline theorems (`thm:tightness`, `thm:distributional-convergence`, `thm:almost-sure-convergence`, `thm:fixed-points`, `prop:double-exp-tails`), universal source-claim counterexamples, Figure 1 (`fig:tree_eg`), and non-degenerate witness theorems |
+| `Papers/arxiv_2605_11539/TreeGame.lean` | Infinite $d$-ary tree $\mathbb{T}_d$, parity isoperimetry (`lem:parity-iso`, `lem:parity-iso*`, `lem:parity-iso**`), rooted connected animal bound $\le (ed)^k$ |
+| `Papers/arxiv_2605_11539/TreeGameValues.lean` | I.i.d. uniform $\{-1, 1\}$ edge cookie measure, recursive values $V_n(v)$ and boundary variants $V_n^\tau(v)$, two-player minimax saddle-point theorem |
+| `Papers/arxiv_2605_11539/CdfFixedPoints.lean` | Integer/even CDFs (`IsIntCdf`, `IsEvenIntCdf`), `ProbabilityMeasure ℝ` weak-convergence bridges, operators $\Phi, \Phi', \Psi, S, R$, Section 2 fixed-point theorems (`thm:fixed-points`(i)–(ii), Remark 2.1) |
+| `Papers/arxiv_2605_11539/Tightness.lean` | Distributional recursion $F_{2n} = \Psi^n F_0$, Section 3 double-exponential tails (`prop:double-exp-tails`), skew-symmetry (`lem:symmetry-relation`, `cor:skew-symmetry`, `lem:skew-symmetry`), and $d = 2$ tightness (`prop:tightness`) |
+| `Papers/arxiv_2605_11539/DefectSets.lean` | Defect sets $S_n^\pm$, boundary values (`cl:boundary-values`), and stabilization criterion (`lem:stabilization`) |
+| `Papers/arxiv_2605_11539/LargeDegree.lean` | Root defect cluster probability bounds (`lem:K-prob-bound`) and almost-sure convergence of $V_n$ for $d \ge 15$ (`thm:almost-sure-convergence`) |
+| `Papers/arxiv_2605_11539/LargeDegreeSymmetry.lean` | Reflection symmetry (`thm:R-symmetry`), $R$-symmetric fixed point (`thm:fixed-points`(iii)), invariant min-max RTP, and endogeny Corollary (`minmax_tree.tex`, lines 223–225) |
+| `Papers/arxiv_2605_11539/Stability.lean` | Perturbed Bernoulli boundary stability for $d \ge 15$ (`thm:stability2`) |
+| `Papers/arxiv_2605_11539/StabilityBootstrap.lean` | Basin of attraction (`thm:stability`), bootstrapped atom thresholds (`thm:bootstrap`), sup-norm stability (`rem:stability`, `thm:fixed-points`(iii)), and $\{0, 2\}$-boundary phase transition (`rem:random-boundary`) |
+| `Papers/arxiv_2605_11539/AsymptoticsDefect.lean` | Limiting defect sets $S_\infty^\pm$, root component $K_\infty$, boundary rules for $V_\infty$, and $|K_\infty| \ge 3$ bounds |
+| `Papers/arxiv_2605_11539/Asymptotics.lean` | Exact $\Pr(|K_\infty| \in \{1, 2\})$, super-exponential $\Pr(|V_\infty| \ge 4)$ tails, integrability of $V_\infty$, and large-$d$ asymptotics (`thm:asymptotics`) |
+| `Papers/arxiv_2605_11539/DerivativeBounds.lean` | Fréchet derivative $D\Psi|_x$ on $\ell_\infty(2\mathbb{Z})$, interval derivative enclosures (`lem:upper_bound_derivative`), and outer row-sum bounds (`lem:row_sum_outside`) |
+| `Papers/arxiv_2605_11539/ConjugationContraction.lean` | Counterexample to unpatched `lem:conjugation_condition`, repaired sharp block-conjugation norm bound, and contraction-to-weak-convergence theorem |
+| `Papers/arxiv_2605_11539/LowDegreeInterval.lean` | Verified integer-scaled interval arithmetic for $3 \le d \le 15$ (`fact:conjugation_existence`, `cl:conjugation_existence`, `prop:derivative`, low-degree weak convergence) |
+| `Papers/arxiv_2605_11539/ConvergenceMain.lean` | Unified headline theorems (`thm:tightness`, `thm:distributional-convergence`, `thm:almost-sure-convergence`, `thm:fixed-points`, `prop:double-exp-tails`), universal source-claim counterexamples, Figure 1 (`fig:tree_eg`), and non-degenerate witness theorems |

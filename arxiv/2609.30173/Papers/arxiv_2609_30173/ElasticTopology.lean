@@ -17,7 +17,7 @@ public import Papers.arxiv_2609_30173.Formulation
 # Topological Obstruction on Disconnected Feasible Sets and Elastic Contractibility
 
 Topological properties of the exact AC-OPF feasible set and its elastic relaxation for
-`arXiv:2609.30173v1`, proved under standard Lean axioms:
+`arXiv:2609.30173v2`, proved under standard Lean axioms:
 
 1. **Continuity and closedness of AC-OPF constraints**: continuity of bus-angle extraction,
    pairwise and branch active/reactive power flows, nodal active/reactive injections, lifted and
@@ -61,7 +61,7 @@ Topological properties of the exact AC-OPF feasible set and its elastic relaxati
 
 ## Source correspondence
 
-Anchored to `main.tex` (`arXiv:2609.30173v1`):
+Anchored to `main.tex` (`arXiv:2609.30173v2`):
 
 - `\label{sec:formulation}`,
   `\label{sec:theoretical}`: continuity and closedness of AC-OPF and elastic feasible sets, and

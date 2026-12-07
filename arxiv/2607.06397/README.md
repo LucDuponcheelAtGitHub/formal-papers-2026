@@ -1,10 +1,12 @@
 # Fast Rational Univariate Representation via Gaussian Elimination
 
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of the preprint:
 
 * **Authors**: Alexander Demin and Fabrice Rouillier
 * **Title**: *Fast Rational Univariate Representation via Gaussian Elimination*
-* **arXiv**: [`arXiv:2607.06397v1`](https://arxiv.org/abs/2607.06397) (submitted 11 July 2026; updated 14 July 2026)
+* **arXiv**: [`arXiv:2607.06397v2`](https://arxiv.org/abs/2607.06397) (submitted 11 July 2026; updated 14 July 2026)
 
 ---
 
@@ -13,10 +15,10 @@ Lean 4 formalization of the preprint:
 * **Title**: *Fast Rational Univariate Representation via Gaussian Elimination*
 * **Authors**: Alexander Demin and Fabrice Rouillier
 * **Copyright**: Copyright © 2026 Alexander Demin and Fabrice Rouillier (retained under CC BY 4.0).
-* **Source**: [`https://arxiv.org/abs/2607.06397`](https://arxiv.org/abs/2607.06397) (`arXiv:2607.06397v1`); arXiv cs.SC (2026)
+* **Source**: [`https://arxiv.org/abs/2607.06397`](https://arxiv.org/abs/2607.06397) (`arXiv:2607.06397v2`); arXiv cs.SC (2026)
 * **Source Paper License**: Creative Commons Attribution 4.0 International ([CC BY 4.0](https://creativecommons.org/licenses/by/4.0/); full legal code at [`https://creativecommons.org/licenses/by/4.0/legalcode`](https://creativecommons.org/licenses/by/4.0/legalcode)).
 * **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see [`https://creativecommons.org/licenses/by/4.0/legalcode`](https://creativecommons.org/licenses/by/4.0/legalcode)).
-* **Modifications / Adaptation Notice**: The Lean 4 modules under `Papers/arxiv_2607_06397/`, the umbrella module `Papers/arxiv_2607_06397.lean`, and the companion documentation file `Papers/arxiv_2607_06397/README.md` constitute an AI-generated mathematical formalization adapted from `arXiv:2607.06397v1`, translating the definitions, algorithms, lemmas, and theorems of the preprint into machine-checked Lean 4 code.
+* **Modifications / Adaptation Notice**: The Lean 4 modules under `Papers/arxiv_2607_06397/`, the umbrella module `Papers/arxiv_2607_06397.lean`, and the companion documentation file `Papers/arxiv_2607_06397/README.md` constitute an AI-generated mathematical formalization adapted from `arXiv:2607.06397v2`, translating the definitions, algorithms, lemmas, and theorems of the preprint into machine-checked Lean 4 code.
 * **Non-Endorsement Notice**: No endorsement by or affiliation with the original authors (Alexander Demin and Fabrice Rouillier) or any copyright holders is implied.
 
 ---
@@ -26,7 +28,7 @@ Lean 4 formalization of the preprint:
 Given a zero-dimensional polynomial ideal $I \subseteq k[x_1, \dots, x_n]$ over a field $k$, a **Rational Univariate Representation (RUR)** (Rouillier, 1999) expresses the roots of $I$ in an extension field $K / k$ in bijection with the roots of a univariate polynomial $f(T) \in k[T]$ via a separating linear form $t = a_1 x_1 + \dots + a_n x_n \in k[x_1, \dots, x_n]$ and rational coordinate maps
 $$x_1 = \frac{f_1(\beta)}{f'(\beta)}, \quad \dots, \quad x_n = \frac{f_n(\beta)}{f'(\beta)} \qquad (\beta \in V(f)).$$
 
-Demin and Rouillier (`arXiv:2607.06397v1`) analyze a linear-algebraic pipeline (Algorithm 1) for computing the RUR from a reduced degrevlex Gröbner basis $G$ of $I$:
+Demin and Rouillier (`arXiv:2607.06397v2`) analyze a linear-algebraic pipeline (Algorithm 1) for computing the RUR from a reduced degrevlex Gröbner basis $G$ of $I$:
 1. Compute the standard monomial basis $\mathcal{B}$ of $k[x_1, \dots, x_n]/I$ of size $D = \dim_k(k[x_1, \dots, x_n]/I)$ and build the variable multiplication matrices $M_{x_1}, \dots, M_{x_n} \in k^{D \times D}$ recursively along increasing monomial order (Section 4.1, Equation (1), with Case 3 acyclic descent).
 2. Choose a linear form $t = \sum_{i=1}^n a_i x_i$ and compute the Krylov coordinate vectors $v(1), v(t), v(t^2), \dots$ via iterative matrix-vector products $v(t^{r+1}) = M_T v(t^r)$ where $M_T = \sum_{i=1}^n a_i M_{x_i}$ (Section 3, Step 4(a)), noting that $k[T, x_1, \dots, x_n]/I_T$ shares the basis $\mathcal{B}$ and multiplication matrices $M_{x_i}$ with $k[x_1, \dots, x_n]/I$ (Section 3, line 208; Section 4.1, lines 224–227).
 3. Maintain an incremental row-echelon decomposition $L^{(i)} V^{(i)} = U^{(i)}$ (Section 4.2, Equation (2) and Algorithm 2) to detect the first linear dependency among $v(1), v(t), \dots, v(t^d)$ and extract the minimal polynomial $f_{\min}(T) \in k[T]$ of $[t]$ in $k[x_1, \dots, x_n]/I$.
@@ -79,35 +81,35 @@ All mathematical definitions, lemmas, propositions, theorems, and linear-algebra
 
 ## Formalization Notes
 
-All five items below are minor repairable statement discrepancies encountered in Alexander Demin and Fabrice Rouillier, *"Fast Rational Univariate Representation via Gaussian Elimination"*, `arXiv:2607.06397v1` (`main.tex`); all compiled mathematical claims of Sections 1–5 are formalized with explicit counterexamples to the literal wording and repaired statements.
+All five items below are minor repairable statement discrepancies encountered in Alexander Demin and Fabrice Rouillier, *"Fast Rational Univariate Representation via Gaussian Elimination"*, `arXiv:2607.06397v2` (`main.tex`); all compiled mathematical claims of Sections 1–5 are formalized with explicit counterexamples to the literal wording and repaired statements.
 
 ### 1. Redundant $x_n - g_n(x_n)$ Generator in Definition 1 (Section 2.1, `main.tex:105–108`)
 
-* **Compiled text**: Definition 1 (`main.tex:105–108` of `arXiv:2607.06397v1`) writes the reduced lexicographic Gröbner basis of an ideal $I$ in shape position with respect to $x_n$ as $G = \{\, g(x_n),\; x_1 - g_1(x_n),\; \dots,\; x_n - g_n(x_n) \,\}$ with $\deg(g) = D$ and $\deg(g_i) < D$ for $i = 1, \dots, n$.
+* **Compiled text**: Definition 1 (`main.tex:105–108` of `arXiv:2607.06397v2`) writes the reduced lexicographic Gröbner basis of an ideal $I$ in shape position with respect to $x_n$ as $G = \{\, g(x_n),\; x_1 - g_1(x_n),\; \dots,\; x_n - g_n(x_n) \,\}$ with $\deg(g) = D$ and $\deg(g_i) < D$ for $i = 1, \dots, n$.
 * **Mathematical note**: For $i = n$, whenever $D = \deg(g) \ge 2$, the only polynomial $g_n \in k[T]$ with $\deg(g_n) < D$ and $x_n - g_n(x_n) \in I$ is $g_n(T) = T$ (`Papers.arxiv_2607_06397.eq_X_of_degree_lt_of_X_sub_univarToMv_mem`), so the generator $x_n - g_n(x_n) = 0$ vanishes identically and does not belong to a reduced Gröbner basis. (Similarly, when $D = 1$, $g(T) = T - c$ already supplies the unique monic linear generator $x_n - c$.)
 * **Formalization**: In `Papers/arxiv_2607_06397/ShapePosition.lean`, `Papers.arxiv_2607_06397.shapeBasis` omits the trivial $i = x_n$ entry from the generating set while recording `coord_last : g_coord x_n = Polynomial.X` inside `Papers.arxiv_2607_06397.IsInShapePosition`.
 
 ### 2. Coordinate Numerator Sign in RUR Construction from Shape Position (Section 2.1, `main.tex:111`)
 
-* **Compiled text**: Immediately below Definition 1 (generators $x_i - g_i(x_n) \in I$), `main.tex:111` (`arXiv:2607.06397v1`) states that setting $f := g$ and $f_i := -g_i f' \bmod f$ ($i = 1, \dots, n$) with $t := x_n$ yields a rational univariate representation of $V(I)$.
+* **Compiled text**: Immediately below Definition 1 (generators $x_i - g_i(x_n) \in I$), `main.tex:111` (`arXiv:2607.06397v2`) states that setting $f := g$ and $f_i := -g_i f' \bmod f$ ($i = 1, \dots, n$) with $t := x_n$ yields a rational univariate representation of $V(I)$.
 * **Mathematical note**: Because the shape-basis generators are written $x_i - g_i(x_n) \in I$, every point $(x_1, \dots, x_n) \in V(I)$ satisfies $x_i = g_i(\beta)$ at $\beta = x_n \in V(f)$. For the RUR coordinate formula $x_i = f_i(\beta)/f'(\beta)$ from Section 1 (`main.tex:84`) to recover $x_i = g_i(\beta)$, the numerator polynomial must carry a positive sign: $f_i := (g_i \cdot f') \bmod f$. Using $-g_i f' \bmod f$ gives $f_i(\beta)/f'(\beta) = -g_i(\beta) = -x_i$, negating every coordinate where $g_i(\beta) \neq 0$.
 * **Formal counterexamples and repair**: In `Papers/arxiv_2607_06397/ShapePosition.lean`, `Papers.arxiv_2607_06397.isInShapePosition_shapeExampleIdeal` establishes that the radical zero-dimensional ideal $I = \langle x_0 - 1,\; x_1^2 - 1 \rangle \subseteq \mathbb{Q}[x_0, x_1]$ is in shape position with respect to $x_1$ with $g(T) = T^2 - 1$, $g_0(T) = 1$, and $g_1(T) = T$, and $V(I) = \{(1, 1), (1, -1)\}$ over any field extension `K / ℚ` (in particular `AlgebraicClosure ℚ`, `ℂ`, and `ℚ`). `Papers.arxiv_2607_06397.not_isRationalUnivariateRepr_neg_of_shapeExampleIdeal` refutes negating $g_0$ ($f_0 = (-g_0 f') \bmod f = -2T$, mapping $\beta = 1$ to $(-1, 1) \notin V(I)$) over every `K / ℚ`, and `Papers.arxiv_2607_06397.not_isRationalUnivariateRepr_all_neg_of_shapeExampleIdeal` refutes the literal formula $f_i := -g_i f' \bmod f$ for all $i = 0, 1$ (mapping $\beta = 1$ to $(-1, -1) \notin V(I)$) over every `K / ℚ`. In repaired form, `Papers.arxiv_2607_06397.shapeRurCoord` defines $f_i := (g_i \cdot f') \bmod f$, and `Papers.arxiv_2607_06397.IsInShapePosition.isRationalUnivariateRepr` (specialized in `Papers.arxiv_2607_06397.isRationalUnivariateRepr_shapeExampleIdeal` over any `K / ℚ`) proves that $(x_n, f, f_1, \dots, f_n)$ is a valid RUR.
 
 ### 3. Literal $f := g$ Without Squarefree Part on Non-Radical Ideals (Section 2.1, `main.tex:111`)
 
-* **Compiled text**: `main.tex:111` (`arXiv:2607.06397v1`) writes *"the linear form $t := x_n$ and the polynomials $f := g$ and $f_i := -g_i f' \operatorname{mod} f$ for $i = 1, \dots, n$ yield a rational univariate representation of $V(I)$"*, without taking the square-free part of $g$ (or assuming $I$ is radical).
+* **Compiled text**: `main.tex:111` (`arXiv:2607.06397v2`) writes *"the linear form $t := x_n$ and the polynomials $f := g$ and $f_i := -g_i f' \operatorname{mod} f$ for $i = 1, \dots, n$ yield a rational univariate representation of $V(I)$"*, without taking the square-free part of $g$ (or assuming $I$ is radical).
 * **Mathematical note**: When a non-radical ideal $I$ is in shape position with respect to $x_n$ and $g$ has a repeated root $\beta \in \bar{k}$, setting $f := g$ gives $f'(\beta) = 0$, violating the RUR denominator condition $f'(\beta) \neq 0$ required for $x_i = f_i(\beta)/f'(\beta)$. Either $f$ must be replaced by the monic square-free part of $g$ (in characteristic zero), or $I$ must be assumed radical (over a perfect field).
 * **Formal counterexample and repair**: In `Papers/arxiv_2607_06397/ShapePosition.lean`, `Papers.arxiv_2607_06397.nonRadicalShapeIdeal` defines $I = \langle x_0 - 1, x_1^2 \rangle \subseteq \mathbb{Q}[x_0, x_1]$, which satisfies `IsInShapePosition` with $g(T) = T^2$ (`Papers.arxiv_2607_06397.isInShapePosition_nonRadicalShapeIdeal`), and `Papers.arxiv_2607_06397.not_isRationalUnivariateRepr_self_of_nonRadical` proves that for *every* field extension `K / ℚ` and *every* choice of `f_coord : Fin 2 → Polynomial ℚ`, $(e_1, T^2, f_{\mathrm{coord}})$ is not an RUR of `nonRadicalShapeIdeal` over `K` (since $(T^2)'(0) = 0$). Repaired statements are proved in `Papers.arxiv_2607_06397.IsInShapePosition.isRationalUnivariateRepr_monicSquarefreePart` (using `Polynomial.monicSquarefreePart g` in characteristic zero without radicality) and `Papers.arxiv_2607_06397.IsInShapePosition.isRationalUnivariateRepr_of_isRadical` (using $f := g$ directly when `I.IsRadical` holds over a perfect field).
 
 ### 4. Missing Radicality Hypothesis in the Shape-Position Equivalence (Section 2.1, `main.tex:112`)
 
-* **Compiled text**: `main.tex:112` (`arXiv:2607.06397v1`) writes: *"Note that $I$ is in shape position with respect to $x_n$ if and only if the linear form $t := x_n$ is injective on $V(I)$; in particular, every root is uniquely determined by its $x_n$-coordinate."*
+* **Compiled text**: `main.tex:112` (`arXiv:2607.06397v2`) writes: *"Note that $I$ is in shape position with respect to $x_n$ if and only if the linear form $t := x_n$ is injective on $V(I)$; in particular, every root is uniquely determined by its $x_n$-coordinate."*
 * **Mathematical note**: Being in shape position with respect to $x_n$ always implies injectivity of $x \mapsto x_n$ on $V(I)$ (`Papers.arxiv_2607_06397.IsInShapePosition.injOn_eval_last`), because $x_i = g_i(x_n)$ on $V(I)$. However, the converse fails for non-radical ideals: $x_n$ may separate the points of $V(I)$ while a non-last variable has multiplicity exceeding $1$ in $k[x]/I$.
 * **Formal counterexample and repair**: In `Papers/arxiv_2607_06397/ShapePosition.lean`, `Papers.arxiv_2607_06397.nonRadicalNotShapeIdeal` defines $I = \langle x_0^2, x_1 \rangle \subseteq \mathbb{Q}[x_0, x_1]$, proved proper and zero-dimensional of quotient dimension $2$ (`Papers.arxiv_2607_06397.nonRadicalNotShapeIdeal_ne_top`, `Papers.arxiv_2607_06397.finiteDimensional_quotient_nonRadicalNotShapeIdeal`), with $x_1$ injective on $V(I) = \{(0, 0)\}$ over every extension `K / ℚ` (`Papers.arxiv_2607_06397.injOn_last_zeroLocus_nonRadicalNotShapeIdeal`), while `Papers.arxiv_2607_06397.not_exists_isInShapePosition_of_injOn_last_nonRadical` proves that no $(g, g_{\mathrm{coord}})$ witnesses `IsInShapePosition (1 : Fin 2) nonRadicalNotShapeIdeal g g_coord` (since $\deg g = 2$ cannot divide $T \in I \cap \mathbb{Q}[x_1]$). The repaired equivalence under `I.IsRadical` over a perfect field `k` and algebraically closed extension `K / k` is proved in `Papers.arxiv_2607_06397.injOn_last_iff_exists_isInShapePosition_of_isRadical`.
 
 ### 5. *"Not All Zero"* Remark in Algorithm 2 Output (Section 4.2, `main.tex:274`)
 
-* **Compiled text**: Algorithm 2 (`main.tex:274` of `arXiv:2607.06397v1`) states: *"**Output:** either $c_0, \ldots, c_{i-1} \in k$, not all zero, such that $c_0 v(T^0) + \cdots + c_{i-1} v(T^{i-1}) + v(T^i) = 0$, if such exist; otherwise, the updated matrices $V^{(i+1)}, L^{(i+1)}$, and $U^{(i+1)}$."*
+* **Compiled text**: Algorithm 2 (`main.tex:274` of `arXiv:2607.06397v2`) states: *"**Output:** either $c_0, \ldots, c_{i-1} \in k$, not all zero, such that $c_0 v(T^0) + \cdots + c_{i-1} v(T^{i-1}) + v(T^i) = 0$, if such exist; otherwise, the updated matrices $V^{(i+1)}, L^{(i+1)}$, and $U^{(i+1)}$."*
 * **Mathematical note**: When $v(T^i) = 0$ — which occurs whenever $T$ is nilpotent of index $i$ in $k[x]/I$ — the unique linear combination satisfying $c_0 v(T^0) + \dots + c_{i-1} v(T^{i-1}) + v(T^i) = 0$ (given that $v(1), \dots, v(T^{i-1})$ are linearly independent) is $c_0 = \dots = c_{i-1} = 0$, giving the minimal polynomial $T^i$. Only the full $(i+1)$-tuple $\gamma = (c_0, \dots, c_{i-1}, 1)$ returned in Step 3 (`main.tex:291`) is guaranteed to be nonzero.
 * **Formal counterexamples**:
   * In `Papers/arxiv_2607_06397/IncrementalEchelon.lean`, `Papers.arxiv_2607_06397.alg2RelationCoeffs_eq_zero_of_nilpotent` shows that on `nilpotentEchelonSeq` ($v(1) = (1, 0)$, $v(T) = (0, 1)$, $v(T^2) = (0, 0)$) at step $i = 2$, $(L^{(2)}, U^{(2)}, \mathrm{pivot}) = (I_2, I_2, \mathrm{id})$ satisfies `IsIncrementalEchelonDecomp`, Algorithm 2 reduces $v(T^2)$ to `0`, `alg2RelationCoeffs` returns `0` ($c_0 = c_1 = 0$), and the full vector `Fin.snoc (alg2RelationCoeffs ...) 1 = ![0, 0, 1]` is nonzero.

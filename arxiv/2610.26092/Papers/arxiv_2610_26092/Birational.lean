@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Ben Gripaios, "Millicharged particles and
-   the degree-3 Prouhet-Tarry-Escott problem", arXiv:2610.26092 (v1),
+   the degree-3 Prouhet-Tarry-Escott problem", arXiv:2610.26092 (v2),
    https://arxiv.org/abs/2610.26092. Original paper copyright (c) 2026 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -33,7 +33,7 @@ import TauCeti.AlgebraicGeometry.ProjectiveSpectrum.BaseChange
 # Headline Theorem: Rationality, Dimension, Birationality, and Corollaries for $X_m$
 
 This module completes the formalization of Ben Gripaios, *Millicharged particles and the
-degree-3 Prouhet-Tarry-Escott problem* (`arXiv:2610.26092v1`), under standard Lean axioms:
+degree-3 Prouhet-Tarry-Escott problem* (`arXiv:2610.26092v2`), under standard Lean axioms:
 
 1. **Chart open immersions (`m ≥ 4`)**: `chartParamOpenScheme K hm4` embeds as a dense open
    subscheme over `Spec (.of K)` simultaneously into `affineOrbitSchemeOver K hm1`,
@@ -61,7 +61,7 @@ degree-3 Prouhet-Tarry-Escott problem* (`arXiv:2610.26092v1`), under standard Le
 
 ## Source correspondence
 
-* `millicharge.tex` (`arXiv:2610.26092v1`), lines 246, 265–277,
+* `millicharge.tex` (`arXiv:2610.26092v2`), lines 246, 265–277,
   315–323.
 -/
 

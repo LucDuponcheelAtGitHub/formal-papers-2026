@@ -10,6 +10,7 @@ and proofs translated and formalized in Lean 4; no endorsement by the original a
 implied. See README.md. -/
 
 public import PaperLib.Optimization.SumOfSquares.CopSOSConvex
+public import PaperLib.Optimization.Conic.SparseMoments.Cliques
 
 /-!
 # Sparse Copositive Polynomial Optimization: Problem Setup, Sparse Qmod, and Moment–SOS Hierarchy
@@ -22,62 +23,61 @@ localizing matrices, and sparse Moment–SOS relaxations with weak duality.
 
 ## Main declarations
 
-- `Papers.«arxiv-2604.00180».IsCliqueCover`, `Papers.«arxiv-2604.00180».nonempty_of_isCliqueCover`,
-  `Papers.«arxiv-2604.00180».SparseCopositiveProblem`, `Papers.«arxiv-2604.00180».liftPoly`,
-  `Papers.«arxiv-2604.00180».restrictVec`,
-  `Papers.«arxiv-2604.00180».SparseCopositiveProblem.objective`,
-  `Papers.«arxiv-2604.00180».SparseCopositiveProblem.initOrder`,
-  `Papers.«arxiv-2604.00180».SparseCopositiveProblem.IsFeasible`,
-  `Papers.«arxiv-2604.00180».SparseCopositiveProblem.feasibleSet`,
-  `Papers.«arxiv-2604.00180».SparseCopositiveProblem.IsStrictlyFeasible`,
-  `Papers.«arxiv-2604.00180».SparseCopositiveProblem.optVal`,
-  `Papers.«arxiv-2604.00180».SparseCopositiveProblem.optRealVal`,
-  `Papers.«arxiv-2604.00180».SparseCopositiveProblem.IsMinimizer`,
-  `Papers.«arxiv-2604.00180».conicPolySet`,
-  `Papers.«arxiv-2604.00180».SparseCopositiveProblem.conic_reformulation`.
-- `Papers.«arxiv-2604.00180».IsSparseQMod`,
-  `Papers.«arxiv-2604.00180».isSparseQMod_of_totalDegree_le`.
-- `Papers.«arxiv-2604.00180».sparseIndexSet`, `Papers.«arxiv-2604.00180».SparseTms`,
-  `Papers.«arxiv-2604.00180».zeroSparseIndex`, `Papers.«arxiv-2604.00180».embedIndex`,
-  `Papers.«arxiv-2604.00180».subTms`, `Papers.«arxiv-2604.00180».subRiesz`,
-  `Papers.«arxiv-2604.00180».truncTms`, `Papers.«arxiv-2604.00180».projVec`,
-  `Papers.«arxiv-2604.00180».momentMat`, `Papers.«arxiv-2604.00180».localizingCoordMat`,
-  `Papers.«arxiv-2604.00180».globalRiesz`,
-  `Papers.«arxiv-2604.00180».SparseCopositiveProblem.evalTms`,
-  `Papers.«arxiv-2604.00180».evalTms_truncTms_eq`,
-  `Papers.«arxiv-2604.00180».pointEvalSparseTms`.
-- `Papers.«arxiv-2604.00180».SparseCopositiveProblem.IsMomentFeasible`,
-  `Papers.«arxiv-2604.00180».SparseCopositiveProblem.IsMomentFeasible.truncTms`,
-  `Papers.«arxiv-2604.00180».SparseCopositiveProblem.momentOptVal`,
-  `Papers.«arxiv-2604.00180».SparseCopositiveProblem.IsMomentMinimizer`,
-  `Papers.«arxiv-2604.00180».SparseCopositiveProblem.lagrangePoly`,
-  `Papers.«arxiv-2604.00180».SparseCopositiveProblem.IsSOSFeasible`,
-  `Papers.«arxiv-2604.00180».SparseCopositiveProblem.sosOptVal`,
-  `Papers.«arxiv-2604.00180».SparseCopositiveProblem.IsSOSMaximizer`,
-  `Papers.«arxiv-2604.00180».SparseCopositiveProblem.IsSOSTight`,
-  `Papers.«arxiv-2604.00180».SparseCopositiveProblem.IsMomentTight`,
-  `Papers.«arxiv-2604.00180».SparseCopositiveProblem.IsHierarchyTight`,
-  `Papers.«arxiv-2604.00180».sosFeasible_le_evalTms`,
-  `Papers.«arxiv-2604.00180».sosOptVal_le_momentOptVal`,
-  `Papers.«arxiv-2604.00180».pointEvalSparseTms_isMomentFeasible`,
-  `Papers.«arxiv-2604.00180».momentOptVal_le_optVal`.
+- `Papers.arxiv_2604_00180.IsCliqueCover`, `Papers.arxiv_2604_00180.nonempty_of_isCliqueCover`,
+  `Papers.arxiv_2604_00180.SparseCopositiveProblem`, `Papers.arxiv_2604_00180.liftPoly`,
+  `Papers.arxiv_2604_00180.restrictVec`,
+  `Papers.arxiv_2604_00180.SparseCopositiveProblem.objective`,
+  `Papers.arxiv_2604_00180.SparseCopositiveProblem.initOrder`,
+  `Papers.arxiv_2604_00180.SparseCopositiveProblem.IsFeasible`,
+  `Papers.arxiv_2604_00180.SparseCopositiveProblem.feasibleSet`,
+  `Papers.arxiv_2604_00180.SparseCopositiveProblem.IsStrictlyFeasible`,
+  `Papers.arxiv_2604_00180.SparseCopositiveProblem.optVal`,
+  `Papers.arxiv_2604_00180.SparseCopositiveProblem.optRealVal`,
+  `Papers.arxiv_2604_00180.SparseCopositiveProblem.IsMinimizer`,
+  `Papers.arxiv_2604_00180.conicPolySet`,
+  `Papers.arxiv_2604_00180.SparseCopositiveProblem.conic_reformulation`.
+- `Papers.arxiv_2604_00180.IsSparseQMod`,
+  `Papers.arxiv_2604_00180.isSparseQMod_of_totalDegree_le`.
+- `Papers.arxiv_2604_00180.sparseIndexSet`, `Papers.arxiv_2604_00180.SparseTms`,
+  `Papers.arxiv_2604_00180.zeroSparseIndex`, `Papers.arxiv_2604_00180.embedIndex`,
+  `Papers.arxiv_2604_00180.subTms`, `Papers.arxiv_2604_00180.subRiesz`,
+  `Papers.arxiv_2604_00180.truncTms`, `Papers.arxiv_2604_00180.projVec`,
+  `Papers.arxiv_2604_00180.momentMat`, `Papers.arxiv_2604_00180.localizingCoordMat`,
+  `Papers.arxiv_2604_00180.globalRiesz`,
+  `Papers.arxiv_2604_00180.SparseCopositiveProblem.evalTms`,
+  `Papers.arxiv_2604_00180.evalTms_truncTms_eq`,
+  `Papers.arxiv_2604_00180.pointEvalSparseTms`.
+- `Papers.arxiv_2604_00180.SparseCopositiveProblem.IsMomentFeasible`,
+  `Papers.arxiv_2604_00180.SparseCopositiveProblem.IsMomentFeasible.truncTms`,
+  `Papers.arxiv_2604_00180.SparseCopositiveProblem.momentOptVal`,
+  `Papers.arxiv_2604_00180.SparseCopositiveProblem.IsMomentMinimizer`,
+  `Papers.arxiv_2604_00180.SparseCopositiveProblem.lagrangePoly`,
+  `Papers.arxiv_2604_00180.SparseCopositiveProblem.IsSOSFeasible`,
+  `Papers.arxiv_2604_00180.SparseCopositiveProblem.sosOptVal`,
+  `Papers.arxiv_2604_00180.SparseCopositiveProblem.IsSOSMaximizer`,
+  `Papers.arxiv_2604_00180.SparseCopositiveProblem.IsSOSTight`,
+  `Papers.arxiv_2604_00180.SparseCopositiveProblem.IsMomentTight`,
+  `Papers.arxiv_2604_00180.SparseCopositiveProblem.IsHierarchyTight`,
+  `Papers.arxiv_2604_00180.sosFeasible_le_evalTms`,
+  `Papers.arxiv_2604_00180.sosOptVal_le_momentOptVal`,
+  `Papers.arxiv_2604_00180.pointEvalSparseTms_isMomentFeasible`,
+  `Papers.arxiv_2604_00180.momentOptVal_le_optVal`.
 
 ## Source correspondence
 
-- Sec. 1 (`\eqref{eq:spa_pop}`, `\eqref{eq:setK}`, `\eqref{sparcop:conic}`, `\eqref{cone:Cnd}`):
+- Sec. 1 (Eqs. (1.1)–(1.4)):
   `IsCliqueCover`, `SparseCopositiveProblem`, `objective`, `IsFeasible`, `feasibleSet`, `optVal`,
   `conicPolySet`, `conic_reformulation`.
-- Sec. 2.2 (`\mathrm{Qmod}[x]_{spa, 2k}`, `\eqref{trun:2k0}`, `\eqref{eq:bilinear}`,
-  `\eqref{dual:QM:Dti}`): `IsSparseQMod`, `isSparseQMod_of_totalDegree_le`, `subRiesz`, `truncTms`,
-  `momentMat`, `localizingCoordMat`, `globalRiesz_nonneg_of_isSparseQMod`.
-- Sec. 3 (`\eqref{map:pi}`, `\eqref{eq:g}`, `\eqref{eq:spcopmom}`, `\eqref{eq:spcopsos}`,
-  `\eqref{bd:mom-sos}`): `initOrder`, `sparseIndexSet`, `SparseTms`, `projVec`, `lagrangePoly`,
+- Sec. 2.2 (`Qmod[x]_{spa, 2k}`, Eqs. (2.3)–(2.5)): `IsSparseQMod`,
+  `isSparseQMod_of_totalDegree_le`, `subRiesz`, `truncTms`, `momentMat`, `localizingCoordMat`,
+  `globalRiesz_nonneg_of_isSparseQMod`.
+- Sec. 3 (Eqs. (3.1)–(3.5)): `initOrder`, `sparseIndexSet`, `SparseTms`, `projVec`, `lagrangePoly`,
   `IsMomentFeasible`, `momentOptVal`, `IsSOSFeasible`, `sosOptVal`, `IsSOSTight`,
   `IsMomentTight`, `IsHierarchyTight`, `sosFeasible_le_evalTms`, `sosOptVal_le_momentOptVal`,
   `pointEvalSparseTms_isMomentFeasible`, `momentOptVal_le_optVal`.
 -/
 
-@[expose] public section
+public section
 
 open MvPolynomial Optimization.SumOfSquares
 open scoped Matrix
@@ -88,20 +88,24 @@ namespace Papers.arxiv_2604_00180
 
 section ProblemSetup
 
-/-- `Δ : Fin m → Finset (Fin n)` is a *clique cover* if every `j : Fin n` lies in some `Δ i`. -/
-def IsCliqueCover {n m : ℕ} (Δ : Fin m → Finset (Fin n)) : Prop :=
-  ∀ j : Fin n, ∃ i : Fin m, j ∈ Δ i
+/-- `Δ : Fin m → Finset (Fin n)` is a *clique cover* if `Finset.univ.biUnion Δ = Finset.univ`
+(equivalently, every `j : Fin n` lies in some `Δ i`). -/
+abbrev IsCliqueCover {n m : ℕ} (Δ : Fin m → Finset (Fin n)) : Prop :=
+  PaperLib.Optimization.SparseMoments.IsCliqueCover Δ
 
-/-- Definitional formula for `Papers.«arxiv-2604.00180».IsCliqueCover`. -/
+/-- Definitional formula for `Papers.arxiv_2604_00180.IsCliqueCover`. -/
 theorem isCliqueCover_def {n m : ℕ} (Δ : Fin m → Finset (Fin n)) :
-    IsCliqueCover Δ = (∀ j : Fin n, ∃ i : Fin m, j ∈ Δ i) := rfl
+    IsCliqueCover Δ = (Finset.univ.biUnion Δ = Finset.univ) :=
+  PaperLib.Optimization.SparseMoments.isCliqueCover_def Δ
 
-@[simp, grind =] theorem isCliqueCover_iff {n m : ℕ} {Δ : Fin m → Finset (Fin n)} :
-    IsCliqueCover Δ ↔ ∀ j : Fin n, ∃ i : Fin m, j ∈ Δ i := Iff.rfl
+@[grind =] theorem isCliqueCover_iff {n m : ℕ} {Δ : Fin m → Finset (Fin n)} :
+    IsCliqueCover Δ ↔ ∀ j : Fin n, ∃ i : Fin m, j ∈ Δ i := by
+  rw [IsCliqueCover, PaperLib.Optimization.SparseMoments.isCliqueCover_iff, Finset.ext_iff]
+  simp [Finset.mem_biUnion]
 
 /-- If `n ≠ 0` and `Δ` is a clique cover, then `Fin m` is nonempty. -/
 theorem nonempty_of_isCliqueCover {n m : ℕ} [NeZero n] {Δ : Fin m → Finset (Fin n)}
-    (hΔ : IsCliqueCover Δ) : Nonempty (Fin m) := let ⟨i, _⟩ := hΔ 0; ⟨i⟩
+    (hΔ : IsCliqueCover Δ) : Nonempty (Fin m) := let ⟨i, _⟩ := hΔ.exists_mem 0; ⟨i⟩
 
 /-- Data of a sparse copositive polynomial optimization problem:
 minimize `∑ i, f_i(x_{Δ_i})` subject to `A x = b`, `C x ≥ d`, and `x ≥ 0`. -/
@@ -121,57 +125,61 @@ structure SparseCopositiveProblem (n m m₁ m₂ : ℕ) where
   d : Fin m₂ → ℝ
 
 /-- Algebra embedding lifting `MvPolynomial Δ ℝ` into `MvPolynomial (Fin n) ℝ`. -/
-noncomputable def liftPoly {n : ℕ} (Δ : Finset (Fin n)) :
-    MvPolynomial Δ ℝ →ₐ[ℝ] MvPolynomial (Fin n) ℝ := MvPolynomial.rename Subtype.val
+noncomputable abbrev liftPoly {n : ℕ} (Δ : Finset (Fin n)) :
+    MvPolynomial Δ ℝ →ₐ[ℝ] MvPolynomial (Fin n) ℝ :=
+  PaperLib.Optimization.SparseMoments.globalLiftPoly Δ
 
-/-- Definitional formula for `Papers.«arxiv-2604.00180».liftPoly`. -/
+/-- Definitional formula for `Papers.arxiv_2604_00180.liftPoly`. -/
 theorem liftPoly_def {n : ℕ} (Δ : Finset (Fin n)) :
-    liftPoly Δ = MvPolynomial.rename Subtype.val := rfl
+    liftPoly Δ = MvPolynomial.rename Subtype.val :=
+  PaperLib.Optimization.SparseMoments.globalLiftPoly_def Δ
 
-@[simp] theorem liftPoly_X {n : ℕ} (Δ : Finset (Fin n)) (j : Δ) :
-    liftPoly Δ (X j) = X j.1 := MvPolynomial.rename_X Subtype.val j
+/-- Image of variable `X j` under `liftPoly Δ`. -/
+theorem liftPoly_X {n : ℕ} (Δ : Finset (Fin n)) (j : Δ) :
+    liftPoly Δ (X j) = X j.1 :=
+  PaperLib.Optimization.SparseMoments.globalLiftPoly_X Δ j
 
 /-- `liftPoly Δ` fixes real constant polynomials `C r`. -/
 theorem liftPoly_C {n : ℕ} (Δ : Finset (Fin n)) (r : ℝ) :
-    liftPoly Δ (C r) = C r := MvPolynomial.rename_C Subtype.val r
+    liftPoly Δ (C r) = C r :=
+  PaperLib.Optimization.SparseMoments.globalLiftPoly_C Δ r
 
 /-- Image of a monomial under `liftPoly Δ`. -/
 theorem liftPoly_monomial {n : ℕ} (Δ : Finset (Fin n)) (α : Δ →₀ ℕ) (r : ℝ) :
-    liftPoly Δ (monomial α r) = monomial (α.mapDomain Subtype.val) r :=
-  MvPolynomial.rename_monomial Subtype.val α r
+    liftPoly Δ (monomial α r) = monomial (α.mapDomain Subtype.val) r := by
+  rw [liftPoly, PaperLib.Optimization.SparseMoments.globalLiftPoly_monomial,
+    PaperLib.Optimization.SparseMoments.liftFinsupp_def]
 
 /-- Restriction of `x : Fin n → ℝ` to the coordinates in `Δ : Finset (Fin n)`. -/
-def restrictVec {n : ℕ} (Δ : Finset (Fin n)) (x : Fin n → ℝ) : Δ → ℝ := fun j ↦ x j.1
+abbrev restrictVec {n : ℕ} (Δ : Finset (Fin n)) (x : Fin n → ℝ) : Δ → ℝ :=
+  PaperLib.Optimization.SparseMoments.globalProj Δ x
 
-/-- Definitional formula for `Papers.«arxiv-2604.00180».restrictVec`. -/
+/-- Definitional formula for `Papers.arxiv_2604_00180.restrictVec`. -/
 theorem restrictVec_def {n : ℕ} (Δ : Finset (Fin n)) (x : Fin n → ℝ) :
-    restrictVec Δ x = fun j ↦ x j.1 := rfl
+    restrictVec Δ x = fun j ↦ x j.1 :=
+  PaperLib.Optimization.SparseMoments.globalProj_def Δ x
 
-@[simp, grind =] theorem restrictVec_apply {n : ℕ} (Δ : Finset (Fin n)) (x : Fin n → ℝ) (j : Δ) :
-    restrictVec Δ x j = x j.1 := rfl
+@[grind =] theorem restrictVec_apply {n : ℕ} (Δ : Finset (Fin n)) (x : Fin n → ℝ) (j : Δ) :
+    restrictVec Δ x j = x j.1 :=
+  PaperLib.Optimization.SparseMoments.globalProj_apply Δ x j
 
 @[simp] theorem eval_liftPoly {n : ℕ} (Δ : Finset (Fin n)) (x : Fin n → ℝ)
     (p : MvPolynomial Δ ℝ) : eval x (liftPoly Δ p) = eval (restrictVec Δ x) p :=
-  MvPolynomial.eval_rename Subtype.val x p
+  PaperLib.Optimization.SparseMoments.eval_globalLiftPoly Δ x p
 
 /-- The clique lifting homomorphism `liftPoly Δ` is injective. -/
 theorem liftPoly_injective {n : ℕ} (Δ : Finset (Fin n)) : Function.Injective (liftPoly Δ) :=
-  MvPolynomial.rename_injective Subtype.val Subtype.val_injective
+  PaperLib.Optimization.SparseMoments.globalLiftPoly_injective Δ
 
 private lemma degree_mapDomain {σ τ : Type*} (f : σ → τ) (α : σ →₀ ℕ) :
     (α.mapDomain f).degree = α.degree := by
   change (α.mapDomain f).sum (fun _ e ↦ e) = α.sum (fun _ e ↦ e)
   exact Finsupp.sum_mapDomain_index (fun _ ↦ rfl) (fun _ _ _ ↦ rfl)
 
-@[simp] theorem liftPoly_totalDegree {n : ℕ} (Δ : Finset (Fin n)) (p : MvPolynomial Δ ℝ) :
-    (liftPoly Δ p).totalDegree = p.totalDegree := by
-  refine le_antisymm (MvPolynomial.totalDegree_rename_le Subtype.val p)
-    (Finset.sup_le fun α hα ↦ ?_)
-  have hcoeff : (liftPoly Δ p).coeff (α.mapDomain Subtype.val) ≠ 0 := by
-    rw [liftPoly_def, MvPolynomial.coeff_rename_mapDomain Subtype.val Subtype.val_injective]
-    exact mem_support_iff.mp hα
-  have hle := le_totalDegree (mem_support_iff.mpr hcoeff)
-  change (α.mapDomain Subtype.val).degree ≤ _ at hle; rwa [degree_mapDomain] at hle
+/-- `liftPoly Δ` preserves `totalDegree`. -/
+theorem liftPoly_totalDegree {n : ℕ} (Δ : Finset (Fin n)) (p : MvPolynomial Δ ℝ) :
+    (liftPoly Δ p).totalDegree = p.totalDegree :=
+  PaperLib.Optimization.SparseMoments.totalDegree_globalLiftPoly Δ p
 
 end ProblemSetup
 
@@ -187,7 +195,7 @@ noncomputable def objective (P : SparseCopositiveProblem n m m₁ m₂) : MvPoly
 
 /-- Definitional formula for `SparseCopositiveProblem.objective`. -/
 theorem objective_def (P : SparseCopositiveProblem n m m₁ m₂) :
-    P.objective = ∑ i, liftPoly (P.Δ i) (P.f i) := rfl
+    P.objective = ∑ i, liftPoly (P.Δ i) (P.f i) := by rfl
 
 @[simp] theorem eval_objective (P : SparseCopositiveProblem n m m₁ m₂) (x : Fin n → ℝ) :
     eval x P.objective = ∑ i, eval (restrictVec (P.Δ i) x) (P.f i) := by simp [objective_def]
@@ -198,7 +206,7 @@ noncomputable def initOrder (P : SparseCopositiveProblem n m m₁ m₂) : ℕ :=
 
 /-- Definitional formula for `SparseCopositiveProblem.initOrder`. -/
 theorem initOrder_def (P : SparseCopositiveProblem n m m₁ m₂) :
-    P.initOrder = polyHalfDegree P.objective := rfl
+    P.initOrder = polyHalfDegree P.objective := by rfl
 
 /-- `P.objective.totalDegree ≤ 2 * P.initOrder`. -/
 theorem objective_totalDegree_le_two_mul_initOrder (P : SparseCopositiveProblem n m m₁ m₂) :
@@ -214,9 +222,9 @@ def IsFeasible (P : SparseCopositiveProblem n m m₁ m₂) (x : Fin n → ℝ) :
 
 /-- Definitional formula for `SparseCopositiveProblem.IsFeasible`. -/
 theorem isFeasible_def (P : SparseCopositiveProblem n m m₁ m₂) (x : Fin n → ℝ) :
-    P.IsFeasible x = (P.A *ᵥ x = P.b ∧ (∀ r, P.d r ≤ (P.C *ᵥ x) r) ∧ ∀ j, 0 ≤ x j) := rfl
+    P.IsFeasible x = (P.A *ᵥ x = P.b ∧ (∀ r, P.d r ≤ (P.C *ᵥ x) r) ∧ ∀ j, 0 ≤ x j) := by rfl
 
-@[simp, grind =] theorem isFeasible_iff {P : SparseCopositiveProblem n m m₁ m₂} {x : Fin n → ℝ} :
+@[grind =] theorem isFeasible_iff {P : SparseCopositiveProblem n m m₁ m₂} {x : Fin n → ℝ} :
     P.IsFeasible x ↔ P.A *ᵥ x = P.b ∧ (∀ r, P.d r ≤ (P.C *ᵥ x) r) ∧ ∀ j, 0 ≤ x j := Iff.rfl
 
 /-- The feasible set `K = {x ∈ ℝⁿ | A x = b, C x ≥ d, x ≥ 0}` of `P`. -/
@@ -224,7 +232,7 @@ def feasibleSet (P : SparseCopositiveProblem n m m₁ m₂) : Set (Fin n → ℝ
 
 /-- Definitional formula for `SparseCopositiveProblem.feasibleSet`. -/
 theorem feasibleSet_def (P : SparseCopositiveProblem n m m₁ m₂) :
-    P.feasibleSet = {x | P.IsFeasible x} := rfl
+    P.feasibleSet = {x | P.IsFeasible x} := by rfl
 
 @[simp, grind =] theorem mem_feasibleSet_iff {P : SparseCopositiveProblem n m m₁ m₂}
     {x : Fin n → ℝ} : x ∈ P.feasibleSet ↔ P.IsFeasible x := Iff.rfl
@@ -248,9 +256,9 @@ def IsStrictlyFeasible (P : SparseCopositiveProblem n m m₁ m₂) (x : Fin n �
 
 /-- Definitional formula for `SparseCopositiveProblem.IsStrictlyFeasible`. -/
 theorem isStrictlyFeasible_def (P : SparseCopositiveProblem n m m₁ m₂) (x : Fin n → ℝ) :
-    P.IsStrictlyFeasible x = (P.A *ᵥ x = P.b ∧ (∀ r, P.d r < (P.C *ᵥ x) r) ∧ ∀ j, 0 < x j) := rfl
+    P.IsStrictlyFeasible x = (P.A *ᵥ x = P.b ∧ (∀ r, P.d r < (P.C *ᵥ x) r) ∧ ∀ j, 0 < x j) := by rfl
 
-@[simp, grind =] theorem isStrictlyFeasible_iff {P : SparseCopositiveProblem n m m₁ m₂}
+@[grind =] theorem isStrictlyFeasible_iff {P : SparseCopositiveProblem n m m₁ m₂}
     {x : Fin n → ℝ} :
     P.IsStrictlyFeasible x ↔ P.A *ᵥ x = P.b ∧ (∀ r, P.d r < (P.C *ᵥ x) r) ∧ ∀ j, 0 < x j := Iff.rfl
 
@@ -265,7 +273,7 @@ noncomputable def optVal (P : SparseCopositiveProblem n m m₁ m₂) : EReal :=
 
 /-- Definitional formula for `SparseCopositiveProblem.optVal`. -/
 theorem optVal_def (P : SparseCopositiveProblem n m m₁ m₂) :
-    P.optVal = sInf ((fun x ↦ ((eval x P.objective : ℝ) : EReal)) '' P.feasibleSet) := rfl
+    P.optVal = sInf ((fun x ↦ ((eval x P.objective : ℝ) : EReal)) '' P.feasibleSet) := by rfl
 
 /-- The real-valued infimum `sInf ((fun x ↦ eval x P.objective) '' P.feasibleSet)` of `P`. -/
 noncomputable def optRealVal (P : SparseCopositiveProblem n m m₁ m₂) : ℝ :=
@@ -273,7 +281,7 @@ noncomputable def optRealVal (P : SparseCopositiveProblem n m m₁ m₂) : ℝ :
 
 /-- Definitional formula for `SparseCopositiveProblem.optRealVal`. -/
 theorem optRealVal_def (P : SparseCopositiveProblem n m m₁ m₂) :
-    P.optRealVal = sInf ((fun x ↦ eval x P.objective) '' P.feasibleSet) := rfl
+    P.optRealVal = sInf ((fun x ↦ eval x P.objective) '' P.feasibleSet) := by rfl
 
 /-- Global minimizer predicate for `P`. -/
 def IsMinimizer (P : SparseCopositiveProblem n m m₁ m₂) (x : Fin n → ℝ) : Prop :=
@@ -282,9 +290,9 @@ def IsMinimizer (P : SparseCopositiveProblem n m m₁ m₂) (x : Fin n → ℝ) 
 /-- Definitional formula for `SparseCopositiveProblem.IsMinimizer`. -/
 theorem isMinimizer_def (P : SparseCopositiveProblem n m m₁ m₂) (x : Fin n → ℝ) :
     P.IsMinimizer x =
-      (x ∈ P.feasibleSet ∧ ∀ z ∈ P.feasibleSet, eval x P.objective ≤ eval z P.objective) := rfl
+      (x ∈ P.feasibleSet ∧ ∀ z ∈ P.feasibleSet, eval x P.objective ≤ eval z P.objective) := by rfl
 
-@[simp, grind =] theorem isMinimizer_iff {P : SparseCopositiveProblem n m m₁ m₂} {x : Fin n → ℝ} :
+@[grind =] theorem isMinimizer_iff {P : SparseCopositiveProblem n m m₁ m₂} {x : Fin n → ℝ} :
     P.IsMinimizer x ↔
       x ∈ P.feasibleSet ∧ ∀ z ∈ P.feasibleSet, eval x P.objective ≤ eval z P.objective := Iff.rfl
 
@@ -350,11 +358,11 @@ theorem coe_le_optVal_iff {P : SparseCopositiveProblem n m m₁ m₂} {γ : ℝ}
 def conicPolySet {n : ℕ} (K : Set (Fin n → ℝ)) (d : ℕ) : Set (MvPolynomial (Fin n) ℝ) :=
   {q | q.totalDegree ≤ d ∧ ∀ x ∈ K, 0 ≤ eval x q}
 
-/-- Definitional formula for `Papers.«arxiv-2604.00180».conicPolySet`. -/
+/-- Definitional formula for `Papers.arxiv_2604_00180.conicPolySet`. -/
 theorem conicPolySet_def {n : ℕ} (K : Set (Fin n → ℝ)) (d : ℕ) :
-    conicPolySet K d = {q | q.totalDegree ≤ d ∧ ∀ x ∈ K, 0 ≤ eval x q} := rfl
+    conicPolySet K d = {q | q.totalDegree ≤ d ∧ ∀ x ∈ K, 0 ≤ eval x q} := by rfl
 
-@[simp, grind =] theorem mem_conicPolySet_iff {n : ℕ} {K : Set (Fin n → ℝ)} {d : ℕ}
+@[grind =] theorem mem_conicPolySet_iff {n : ℕ} {K : Set (Fin n → ℝ)} {d : ℕ}
     {q : MvPolynomial (Fin n) ℝ} :
     q ∈ conicPolySet K d ↔ q.totalDegree ≤ d ∧ ∀ x ∈ K, 0 ≤ eval x q := Iff.rfl
 
@@ -429,12 +437,12 @@ def IsSparseQMod (Δ : Fin m → Finset (Fin n)) (k : ℕ) (p : MvPolynomial (Fi
   ∃ q : (i : Fin m) → MvPolynomial (Δ i) ℝ,
     (∀ i, IsNonnegOrthantQMod k (q i)) ∧ p = ∑ i, liftPoly (Δ i) (q i)
 
-/-- Definitional formula for `Papers.«arxiv-2604.00180».IsSparseQMod`. -/
+/-- Definitional formula for `Papers.arxiv_2604_00180.IsSparseQMod`. -/
 theorem isSparseQMod_def (Δ : Fin m → Finset (Fin n)) (k : ℕ) (p : MvPolynomial (Fin n) ℝ) :
     IsSparseQMod Δ k p = (∃ q : (i : Fin m) → MvPolynomial (Δ i) ℝ,
-      (∀ i, IsNonnegOrthantQMod k (q i)) ∧ p = ∑ i, liftPoly (Δ i) (q i)) := rfl
+      (∀ i, IsNonnegOrthantQMod k (q i)) ∧ p = ∑ i, liftPoly (Δ i) (q i)) := by rfl
 
-@[simp, grind =] theorem isSparseQMod_iff {Δ : Fin m → Finset (Fin n)} {k : ℕ}
+@[grind =] theorem isSparseQMod_iff {Δ : Fin m → Finset (Fin n)} {k : ℕ}
     {p : MvPolynomial (Fin n) ℝ} : IsSparseQMod Δ k p ↔ ∃ q : (i : Fin m) → MvPolynomial (Δ i) ℝ,
       (∀ i, IsNonnegOrthantQMod k (q i)) ∧ p = ∑ i, liftPoly (Δ i) (q i) := Iff.rfl
 
@@ -502,7 +510,8 @@ theorem IsSparseQMod.eval_nonneg {Δ : Fin m → Finset (Fin n)} {k : ℕ}
     {p : MvPolynomial (Fin n) ℝ} (hp : IsSparseQMod Δ k p) {x : Fin n → ℝ}
     (hx : ∀ j, 0 ≤ x j) : 0 ≤ eval x p := by
   obtain ⟨q, hq, rfl⟩ := hp; rw [map_sum]
-  exact Finset.sum_nonneg fun i _ ↦ by rw [eval_liftPoly]; exact (hq i).eval_nonneg fun j ↦ hx j.1
+  exact Finset.sum_nonneg fun i _ ↦ by
+    rw [eval_liftPoly]; exact (hq i).eval_nonneg fun j ↦ by rw [restrictVec_apply]; exact hx j.1
 
 private lemma isSumSq_liftPoly {Δ : Finset (Fin n)} {p : MvPolynomial Δ ℝ} (hp : IsSumSq p) :
     IsSumSq (liftPoly Δ p) := by
@@ -547,14 +556,14 @@ section SparseTms
 variable {n m : ℕ}
 
 /-- The sparse exponent index set `\mathbb{U}_k = ⋃ i, \mathbb{N}_{2k}^{\Delta_i}` (plus `0`). -/
-def sparseIndexSet (Δ : Fin m → Finset (Fin n)) (k : ℕ) : Set (Fin n →₀ ℕ) :=
+@[expose] def sparseIndexSet (Δ : Fin m → Finset (Fin n)) (k : ℕ) : Set (Fin n →₀ ℕ) :=
   {α | α.degree ≤ 2 * k ∧ (α = 0 ∨ ∃ i : Fin m, α.support ⊆ Δ i)}
 
-/-- Definitional formula for `Papers.«arxiv-2604.00180».sparseIndexSet`. -/
+/-- Definitional formula for `Papers.arxiv_2604_00180.sparseIndexSet`. -/
 theorem sparseIndexSet_def (Δ : Fin m → Finset (Fin n)) (k : ℕ) :
-    sparseIndexSet Δ k = {α | α.degree ≤ 2 * k ∧ (α = 0 ∨ ∃ i : Fin m, α.support ⊆ Δ i)} := rfl
+    sparseIndexSet Δ k = {α | α.degree ≤ 2 * k ∧ (α = 0 ∨ ∃ i : Fin m, α.support ⊆ Δ i)} := by rfl
 
-@[simp, grind =] theorem mem_sparseIndexSet_iff {Δ : Fin m → Finset (Fin n)} {k : ℕ}
+@[grind =] theorem mem_sparseIndexSet_iff {Δ : Fin m → Finset (Fin n)} {k : ℕ}
     {α : Fin n →₀ ℕ} :
     α ∈ sparseIndexSet Δ k ↔ α.degree ≤ 2 * k ∧ (α = 0 ∨ ∃ i : Fin m, α.support ⊆ Δ i) := Iff.rfl
 
@@ -572,7 +581,7 @@ def zeroSparseIndex (Δ : Fin m → Finset (Fin n)) (k : ℕ) : sparseIndexSet �
   ⟨0, by simp [mem_sparseIndexSet_iff]⟩
 
 @[simp] theorem zeroSparseIndex_coe (Δ : Fin m → Finset (Fin n)) (k : ℕ) :
-    (zeroSparseIndex Δ k).1 = 0 := rfl
+    (zeroSparseIndex Δ k).1 = 0 := by rfl
 
 private lemma mapDomain_subtype_support_subset {Δ : Finset (Fin n)} (α : Δ →₀ ℕ) :
     (α.mapDomain Subtype.val).support ⊆ Δ := fun _ hj ↦
@@ -586,7 +595,8 @@ noncomputable def embedIndex {Δ : Fin m → Finset (Fin n)} {k : ℕ} (i : Fin 
       Or.inr ⟨i, mapDomain_subtype_support_subset α.1⟩⟩⟩
 
 @[simp] theorem embedIndex_coe {Δ : Fin m → Finset (Fin n)} {k : ℕ} (i : Fin m)
-    (α : BoundedDegreeIndex (Δ i) (2 * k)) : (embedIndex i α).1 = α.1.mapDomain Subtype.val := rfl
+    (α : BoundedDegreeIndex (Δ i) (2 * k)) :
+    (embedIndex i α).1 = α.1.mapDomain Subtype.val := by rfl
 
 @[simp] theorem embedIndex_zero {Δ : Fin m → Finset (Fin n)} {k : ℕ} (i : Fin m) :
     embedIndex i (⟨0, by simp⟩ : BoundedDegreeIndex (Δ i) (2 * k)) = zeroSparseIndex Δ k := by
@@ -601,24 +611,24 @@ theorem embedIndex_injective {Δ : Fin m → Finset (Fin n)} {k : ℕ} (i : Fin 
 noncomputable def subTms {Δ : Fin m → Finset (Fin n)} {k : ℕ} (y : SparseTms Δ k) (i : Fin m) :
     BoundedDegreeIndex (Δ i) (2 * k) → ℝ := fun α ↦ y (embedIndex i α)
 
-/-- Definitional formula for `Papers.«arxiv-2604.00180».subTms`. -/
+/-- Definitional formula for `Papers.arxiv_2604_00180.subTms`. -/
 theorem subTms_def {Δ : Fin m → Finset (Fin n)} {k : ℕ} (y : SparseTms Δ k) (i : Fin m) :
-    subTms y i = fun α ↦ y (embedIndex i α) := rfl
+    subTms y i = fun α ↦ y (embedIndex i α) := by rfl
 
 @[simp, grind =] theorem subTms_apply {Δ : Fin m → Finset (Fin n)} {k : ℕ}
     (y : SparseTms Δ k) (i : Fin m) (α : BoundedDegreeIndex (Δ i) (2 * k)) :
-    subTms y i α = y (embedIndex i α) := rfl
+    subTms y i α = y (embedIndex i α) := by rfl
 
 /-- Clique Riesz linear functional `\mathscr{R}_{y_{Δ_i}}` on `MvPolynomial (Δ i) ℝ`. -/
 noncomputable def subRiesz {Δ : Fin m → Finset (Fin n)} {k : ℕ}
     (y : SparseTms Δ k) (i : Fin m) : MvPolynomial (Δ i) ℝ →ₗ[ℝ] ℝ :=
   truncatedRieszMap k (subTms y i)
 
-/-- Definitional formula for `Papers.«arxiv-2604.00180».subRiesz`. -/
+/-- Definitional formula for `Papers.arxiv_2604_00180.subRiesz`. -/
 theorem subRiesz_def {Δ : Fin m → Finset (Fin n)} {k : ℕ} (y : SparseTms Δ k) (i : Fin m) :
-    subRiesz y i = truncatedRieszMap k (subTms y i) := rfl
+    subRiesz y i = truncatedRieszMap k (subTms y i) := by rfl
 
-/-- Evaluation formula for `Papers.«arxiv-2604.00180».subRiesz`. -/
+/-- Evaluation formula for `Papers.arxiv_2604_00180.subRiesz`. -/
 theorem subRiesz_apply {Δ : Fin m → Finset (Fin n)} {k : ℕ} (y : SparseTms Δ k) (i : Fin m)
     (p : MvPolynomial (Δ i) ℝ) :
     subRiesz y i p = ∑ α : BoundedDegreeIndex (Δ i) (2 * k), p.coeff α.1 * subTms y i α := by
@@ -647,22 +657,22 @@ def truncTms {Δ : Fin m → Finset (Fin n)} (t : ℕ) {k : ℕ} (htk : t ≤ k)
     ⟨(mem_sparseIndexSet_iff.mp α.2).1.trans (Nat.mul_le_mul_left 2 htk),
       (mem_sparseIndexSet_iff.mp α.2).2⟩⟩
 
-/-- Definitional formula for `Papers.«arxiv-2604.00180».truncTms`. -/
+/-- Definitional formula for `Papers.arxiv_2604_00180.truncTms`. -/
 theorem truncTms_def {Δ : Fin m → Finset (Fin n)} (t : ℕ) {k : ℕ} (htk : t ≤ k)
     (y : SparseTms Δ k) : truncTms t htk y = fun α ↦ y ⟨α.1, mem_sparseIndexSet_iff.mpr
       ⟨(mem_sparseIndexSet_iff.mp α.2).1.trans (Nat.mul_le_mul_left 2 htk),
-        (mem_sparseIndexSet_iff.mp α.2).2⟩⟩ := rfl
+        (mem_sparseIndexSet_iff.mp α.2).2⟩⟩ := by rfl
 
 @[simp, grind =] theorem truncTms_apply {Δ : Fin m → Finset (Fin n)} (t : ℕ) {k : ℕ}
     (htk : t ≤ k) (y : SparseTms Δ k) (α : sparseIndexSet Δ t) :
     truncTms t htk y α = y ⟨α.1, mem_sparseIndexSet_iff.mpr
       ⟨(mem_sparseIndexSet_iff.mp α.2).1.trans (Nat.mul_le_mul_left 2 htk),
-        (mem_sparseIndexSet_iff.mp α.2).2⟩⟩ := rfl
+        (mem_sparseIndexSet_iff.mp α.2).2⟩⟩ := by rfl
 
 /-- Truncation preserves the zeroth moment `y (zeroSparseIndex Δ k)`. -/
 theorem truncTms_zeroSparseIndex {Δ : Fin m → Finset (Fin n)} (t : ℕ) {k : ℕ}
     (htk : t ≤ k) (y : SparseTms Δ k) :
-    truncTms t htk y (zeroSparseIndex Δ t) = y (zeroSparseIndex Δ k) := rfl
+    truncTms t htk y (zeroSparseIndex Δ t) = y (zeroSparseIndex Δ k) := by rfl
 
 private lemma poly_eq_sum_boundedDegreeIndex {σ : Type*} [Fintype σ] {d : ℕ}
     {p : MvPolynomial σ ℝ} (hp : p.totalDegree ≤ d) :
@@ -698,12 +708,12 @@ noncomputable def projVec (Δ : Fin m → Finset (Fin n)) {k : ℕ} (y : SparseT
   classical
   exact if h : Finsupp.single j 1 ∈ sparseIndexSet Δ k then y ⟨Finsupp.single j 1, h⟩ else 0
 
-/-- Definitional formula for `Papers.«arxiv-2604.00180».projVec`. -/
+/-- Definitional formula for `Papers.arxiv_2604_00180.projVec`. -/
 theorem projVec_def (Δ : Fin m → Finset (Fin n)) {k : ℕ} (y : SparseTms Δ k) (j : Fin n) :
     projVec Δ y j = by
       classical
       exact if h : Finsupp.single j 1 ∈ sparseIndexSet Δ k
-        then y ⟨Finsupp.single j 1, h⟩ else 0 := rfl
+        then y ⟨Finsupp.single j 1, h⟩ else 0 := by rfl
 
 private lemma single_mem_sparseIndexSet_of_mem {Δ : Fin m → Finset (Fin n)} {k : ℕ}
     (hk : 1 ≤ k) {i : Fin m} {j : Fin n} (hj : j ∈ Δ i) :
@@ -743,9 +753,9 @@ noncomputable def momentMat {Δ : Fin m → Finset (Fin n)} {k : ℕ} (y : Spars
     Matrix (BoundedDegreeIndex (Δ i) k) (BoundedDegreeIndex (Δ i) k) ℝ :=
   momentMatrix k (subRiesz y i)
 
-/-- Definitional formula for `Papers.«arxiv-2604.00180».momentMat`. -/
+/-- Definitional formula for `Papers.arxiv_2604_00180.momentMat`. -/
 theorem momentMat_def {Δ : Fin m → Finset (Fin n)} {k : ℕ} (y : SparseTms Δ k) (i : Fin m) :
-    momentMat y i = momentMatrix k (subRiesz y i) := rfl
+    momentMat y i = momentMatrix k (subRiesz y i) := by rfl
 
 @[simp, grind =] theorem momentMat_apply {Δ : Fin m → Finset (Fin n)} {k : ℕ}
     (y : SparseTms Δ k) (i : Fin m) (α β : BoundedDegreeIndex (Δ i) k) :
@@ -758,10 +768,10 @@ noncomputable def localizingCoordMat {Δ : Fin m → Finset (Fin n)} {k : ℕ}
     Matrix (BoundedDegreeIndex (Δ i) (k - 1)) (BoundedDegreeIndex (Δ i) (k - 1)) ℝ :=
   localizingMatrix (k - 1) (X j) (subRiesz y i)
 
-/-- Definitional formula for `Papers.«arxiv-2604.00180».localizingCoordMat`. -/
+/-- Definitional formula for `Papers.arxiv_2604_00180.localizingCoordMat`. -/
 theorem localizingCoordMat_def {Δ : Fin m → Finset (Fin n)} {k : ℕ} (y : SparseTms Δ k)
     (i : Fin m) (j : Δ i) :
-    localizingCoordMat y i j = localizingMatrix (k - 1) (X j) (subRiesz y i) := rfl
+    localizingCoordMat y i j = localizingMatrix (k - 1) (X j) (subRiesz y i) := by rfl
 
 @[simp, grind =] theorem localizingCoordMat_apply {Δ : Fin m → Finset (Fin n)} {k : ℕ}
     (y : SparseTms Δ k) (i : Fin m) (j : Δ i) (α β : BoundedDegreeIndex (Δ i) (k - 1)) :
@@ -773,7 +783,7 @@ theorem projVec_nonneg_of_posSemidef {Δ : Fin m → Finset (Fin n)} {k : ℕ} (
     (hΔ : IsCliqueCover Δ) {y : SparseTms Δ k}
     (hloc : ∀ (i : Fin m) (j : Δ i), (localizingCoordMat y i j).PosSemidef) :
     ∀ j : Fin n, 0 ≤ projVec Δ y j := fun j ↦ by
-  obtain ⟨i, hj⟩ := hΔ j; rw [projVec_eq_subRiesz_X hk y hj]
+  obtain ⟨i, hj⟩ := hΔ.exists_mem j; rw [projVec_eq_subRiesz_X hk y hj]
   simpa only [mul_one] using
     posSemidef_localizingMatrix_iff.mp (hloc i ⟨j, hj⟩) 1 (isBoundedDegreeSOS_one (k - 1))
 
@@ -805,15 +815,15 @@ noncomputable def globalRiesz {Δ : Fin m → Finset (Fin n)} {k : ℕ}
   map_add' _ _ := by simp [add_mul, Finset.sum_add_distrib]
   map_smul' _ _ := by simp [Finset.mul_sum, mul_assoc]
 
-/-- Definitional formula for `Papers.«arxiv-2604.00180».globalRiesz`. -/
+/-- Definitional formula for `Papers.arxiv_2604_00180.globalRiesz`. -/
 theorem globalRiesz_def {Δ : Fin m → Finset (Fin n)} {k : ℕ} (y : SparseTms Δ k)
     (p : MvPolynomial (Fin n) ℝ) :
-    globalRiesz y p = ∑ α : sparseIndexSet Δ k, p.coeff α.1 * y α := rfl
+    globalRiesz y p = ∑ α : sparseIndexSet Δ k, p.coeff α.1 * y α := by rfl
 
-/-- Evaluation formula for `Papers.«arxiv-2604.00180».globalRiesz`. -/
+/-- Evaluation formula for `Papers.arxiv_2604_00180.globalRiesz`. -/
 theorem globalRiesz_apply {Δ : Fin m → Finset (Fin n)} {k : ℕ} (y : SparseTms Δ k)
     (p : MvPolynomial (Fin n) ℝ) :
-    globalRiesz y p = ∑ α : sparseIndexSet Δ k, p.coeff α.1 * y α := rfl
+    globalRiesz y p = ∑ α : sparseIndexSet Δ k, p.coeff α.1 * y α := by rfl
 
 @[simp] theorem globalRiesz_monomial {Δ : Fin m → Finset (Fin n)} {k : ℕ} (y : SparseTms Δ k)
     (α : sparseIndexSet Δ k) : globalRiesz y (monomial α.1 1) = y α := by
@@ -879,7 +889,7 @@ theorem subRiesz_eq_globalRiesz_liftPoly {Δ : Fin m → Finset (Fin n)} {k : �
 theorem globalRiesz_X {Δ : Fin m → Finset (Fin n)} {k : ℕ} (hk : 1 ≤ k)
     (hΔ : IsCliqueCover Δ) (y : SparseTms Δ k) (j : Fin n) :
     globalRiesz y (X j) = projVec Δ y j := by
-  obtain ⟨i, hj⟩ := hΔ j
+  obtain ⟨i, hj⟩ := hΔ.exists_mem j
   rw [projVec_eq_subRiesz_X hk y hj, subRiesz_eq_globalRiesz_liftPoly y i (X ⟨j, hj⟩), liftPoly_X]
 
 /-- **Sparse Riesz–Lasserre Positivity**: if `p ∈ IsSparseQMod Δ k` and all clique moment and
@@ -904,7 +914,7 @@ noncomputable def evalTms {n m m₁ m₂ k : ℕ} (P : SparseCopositiveProblem n
 
 /-- Definitional formula for `SparseCopositiveProblem.evalTms`. -/
 theorem evalTms_def {n m m₁ m₂ k : ℕ} (P : SparseCopositiveProblem n m m₁ m₂)
-    (y : SparseTms P.Δ k) : P.evalTms y = ∑ i, subRiesz y i (P.f i) := rfl
+    (y : SparseTms P.Δ k) : P.evalTms y = ∑ i, subRiesz y i (P.f i) := by rfl
 
 /-- `SparseCopositiveProblem.evalTms` is additive in the sparse moment sequence `y`. -/
 theorem evalTms_add {n m m₁ m₂ k : ℕ} (P : SparseCopositiveProblem n m m₁ m₂)
@@ -968,13 +978,13 @@ theorem evalTms_truncTms_eq {P : SparseCopositiveProblem n m m₁ m₂} {t k : �
 noncomputable def pointEvalSparseTms (Δ : Fin m → Finset (Fin n)) (k : ℕ) (x : Fin n → ℝ) :
     SparseTms Δ k := fun α ↦ ∏ j : Fin n, x j ^ α.1 j
 
-/-- Definitional formula for `Papers.«arxiv-2604.00180».pointEvalSparseTms`. -/
+/-- Definitional formula for `Papers.arxiv_2604_00180.pointEvalSparseTms`. -/
 theorem pointEvalSparseTms_def (Δ : Fin m → Finset (Fin n)) (k : ℕ) (x : Fin n → ℝ) :
-    pointEvalSparseTms Δ k x = fun α ↦ ∏ j : Fin n, x j ^ α.1 j := rfl
+    pointEvalSparseTms Δ k x = fun α ↦ ∏ j : Fin n, x j ^ α.1 j := by rfl
 
 @[simp, grind =] theorem pointEvalSparseTms_apply (Δ : Fin m → Finset (Fin n)) (k : ℕ)
     (x : Fin n → ℝ) (α : sparseIndexSet Δ k) :
-    pointEvalSparseTms Δ k x α = ∏ j : Fin n, x j ^ α.1 j := rfl
+    pointEvalSparseTms Δ k x α = ∏ j : Fin n, x j ^ α.1 j := by rfl
 
 /-- Truncating `pointEvalSparseTms Δ k x` to order `t ≤ k` yields `pointEvalSparseTms Δ t x`. -/
 @[simp] theorem truncTms_pointEvalSparseTms {Δ : Fin m → Finset (Fin n)} {t k : ℕ} (htk : t ≤ k)
@@ -990,7 +1000,7 @@ theorem pointEvalSparseTms_zeroSparseIndex (Δ : Fin m → Finset (Fin n)) (k : 
 /-- For `1 ≤ k` and a clique cover `Δ`, `projVec Δ (pointEvalSparseTms Δ k x) = x`. -/
 theorem projVec_pointEvalSparseTms {Δ : Fin m → Finset (Fin n)} {k : ℕ} (hk : 1 ≤ k)
     (hΔ : IsCliqueCover Δ) (x : Fin n → ℝ) : projVec Δ (pointEvalSparseTms Δ k x) = x := by
-  ext j; obtain ⟨i, hj⟩ := hΔ j
+  ext j; obtain ⟨i, hj⟩ := hΔ.exists_mem j
   rw [projVec_eq_of_mem _ (single_mem_sparseIndexSet_of_mem hk hj), pointEvalSparseTms_apply,
     Finset.prod_eq_single j]
   · simp
@@ -1107,9 +1117,9 @@ theorem isMomentFeasible_def (P : SparseCopositiveProblem n m m₁ m₂) (k : �
     (y : SparseTms P.Δ k) : P.IsMomentFeasible k y = (P.A *ᵥ projVec P.Δ y = P.b ∧
       (∀ r, P.d r ≤ (P.C *ᵥ projVec P.Δ y) r) ∧ (∀ i, (momentMat y i).PosSemidef) ∧
       (∀ (i : Fin m) (j : P.Δ i), (localizingCoordMat y i j).PosSemidef) ∧
-      y (zeroSparseIndex P.Δ k) = 1) := rfl
+      y (zeroSparseIndex P.Δ k) = 1) := by rfl
 
-@[simp, grind =] theorem isMomentFeasible_iff {P : SparseCopositiveProblem n m m₁ m₂} {k : ℕ}
+@[grind =] theorem isMomentFeasible_iff {P : SparseCopositiveProblem n m m₁ m₂} {k : ℕ}
     {y : SparseTms P.Δ k} : P.IsMomentFeasible k y ↔ P.A *ᵥ projVec P.Δ y = P.b ∧
       (∀ r, P.d r ≤ (P.C *ᵥ projVec P.Δ y) r) ∧ (∀ i, (momentMat y i).PosSemidef) ∧
       (∀ (i : Fin m) (j : P.Δ i), (localizingCoordMat y i j).PosSemidef) ∧
@@ -1143,7 +1153,7 @@ noncomputable def momentOptVal (P : SparseCopositiveProblem n m m₁ m₂) (k : 
 /-- Definitional formula for `SparseCopositiveProblem.momentOptVal`. -/
 theorem momentOptVal_def (P : SparseCopositiveProblem n m m₁ m₂) (k : ℕ) :
     P.momentOptVal k =
-      sInf ((fun y ↦ ((P.evalTms y : ℝ) : EReal)) '' {y | P.IsMomentFeasible k y}) := rfl
+      sInf ((fun y ↦ ((P.evalTms y : ℝ) : EReal)) '' {y | P.IsMomentFeasible k y}) := by rfl
 
 /-- Upper bound on `P.momentOptVal k` from any moment-feasible sequence. -/
 theorem momentOptVal_le_of_isMomentFeasible {P : SparseCopositiveProblem n m m₁ m₂} {k : ℕ}
@@ -1164,9 +1174,9 @@ def IsMomentMinimizer (P : SparseCopositiveProblem n m m₁ m₂) (k : ℕ)
 /-- Definitional formula for `SparseCopositiveProblem.IsMomentMinimizer`. -/
 theorem isMomentMinimizer_def (P : SparseCopositiveProblem n m m₁ m₂) (k : ℕ)
     (y : SparseTms P.Δ k) : P.IsMomentMinimizer k y =
-      (P.IsMomentFeasible k y ∧ ∀ z, P.IsMomentFeasible k z → P.evalTms y ≤ P.evalTms z) := rfl
+      (P.IsMomentFeasible k y ∧ ∀ z, P.IsMomentFeasible k z → P.evalTms y ≤ P.evalTms z) := by rfl
 
-@[simp, grind =] theorem isMomentMinimizer_iff {P : SparseCopositiveProblem n m m₁ m₂} {k : ℕ}
+@[grind =] theorem isMomentMinimizer_iff {P : SparseCopositiveProblem n m m₁ m₂} {k : ℕ}
     {y : SparseTms P.Δ k} : P.IsMomentMinimizer k y ↔
       P.IsMomentFeasible k y ∧ ∀ z, P.IsMomentFeasible k z → P.evalTms y ≤ P.evalTms z := Iff.rfl
 
@@ -1187,7 +1197,8 @@ noncomputable def lagrangePoly (P : SparseCopositiveProblem n m m₁ m₂)
 theorem lagrangePoly_def (P : SparseCopositiveProblem n m m₁ m₂)
     (lam : Fin m₁ → ℝ) (mu : Fin m₂ → ℝ) : P.lagrangePoly lam mu =
       ∑ r, MvPolynomial.C (lam r) * (∑ j, MvPolynomial.C (P.A r j) * X j - MvPolynomial.C (P.b r)) +
-      ∑ r, MvPolynomial.C (mu r) * (∑ j, MvPolynomial.C (P.C r j) * X j - MvPolynomial.C (P.d r)) :=
+      ∑ r, MvPolynomial.C (mu r) *
+        (∑ j, MvPolynomial.C (P.C r j) * X j - MvPolynomial.C (P.d r)) := by
   rfl
 
 /-- Feasibility predicate `(γ, λ, μ)` for the `k`th-order sparse SOS relaxation of `P`. -/
@@ -1198,9 +1209,9 @@ def IsSOSFeasible (P : SparseCopositiveProblem n m m₁ m₂) (k : ℕ)
 /-- Definitional formula for `SparseCopositiveProblem.IsSOSFeasible`. -/
 theorem isSOSFeasible_def (P : SparseCopositiveProblem n m m₁ m₂) (k : ℕ)
     (γ : ℝ) (lam : Fin m₁ → ℝ) (mu : Fin m₂ → ℝ) : P.IsSOSFeasible k γ lam mu = ((∀ r, 0 ≤ mu r) ∧
-      IsSparseQMod P.Δ k (P.objective - P.lagrangePoly lam mu - MvPolynomial.C γ)) := rfl
+      IsSparseQMod P.Δ k (P.objective - P.lagrangePoly lam mu - MvPolynomial.C γ)) := by rfl
 
-@[simp, grind =] theorem isSOSFeasible_iff {P : SparseCopositiveProblem n m m₁ m₂} {k : ℕ}
+@[grind =] theorem isSOSFeasible_iff {P : SparseCopositiveProblem n m m₁ m₂} {k : ℕ}
     {γ : ℝ} {lam : Fin m₁ → ℝ} {mu : Fin m₂ → ℝ} : P.IsSOSFeasible k γ lam mu ↔ (∀ r, 0 ≤ mu r) ∧
       IsSparseQMod P.Δ k (P.objective - P.lagrangePoly lam mu - MvPolynomial.C γ) := Iff.rfl
 
@@ -1211,7 +1222,7 @@ noncomputable def sosOptVal (P : SparseCopositiveProblem n m m₁ m₂) (k : ℕ
 /-- Definitional formula for `SparseCopositiveProblem.sosOptVal`. -/
 theorem sosOptVal_def (P : SparseCopositiveProblem n m m₁ m₂) (k : ℕ) :
     P.sosOptVal k =
-      sSup ((fun γ : ℝ ↦ (γ : EReal)) '' {γ : ℝ | ∃ lam mu, P.IsSOSFeasible k γ lam mu}) := rfl
+      sSup ((fun γ : ℝ ↦ (γ : EReal)) '' {γ : ℝ | ∃ lam mu, P.IsSOSFeasible k γ lam mu}) := by rfl
 
 /-- Lower bound on `P.sosOptVal k` from any SOS-feasible triple `(γ, λ, μ)`. -/
 theorem le_sosOptVal_of_isSOSFeasible {P : SparseCopositiveProblem n m m₁ m₂} {k : ℕ}
@@ -1232,9 +1243,9 @@ def IsSOSMaximizer (P : SparseCopositiveProblem n m m₁ m₂) (k : ℕ)
 /-- Definitional formula for `SparseCopositiveProblem.IsSOSMaximizer`. -/
 theorem isSOSMaximizer_def (P : SparseCopositiveProblem n m m₁ m₂) (k : ℕ)
     (γ : ℝ) (lam : Fin m₁ → ℝ) (mu : Fin m₂ → ℝ) : P.IsSOSMaximizer k γ lam mu =
-      (P.IsSOSFeasible k γ lam mu ∧ ∀ γ' lam' mu', P.IsSOSFeasible k γ' lam' mu' → γ' ≤ γ) := rfl
+      (P.IsSOSFeasible k γ lam mu ∧ ∀ γ' lam' mu', P.IsSOSFeasible k γ' lam' mu' → γ' ≤ γ) := by rfl
 
-@[simp, grind =] theorem isSOSMaximizer_iff {P : SparseCopositiveProblem n m m₁ m₂} {k : ℕ}
+@[grind =] theorem isSOSMaximizer_iff {P : SparseCopositiveProblem n m m₁ m₂} {k : ℕ}
     {γ : ℝ} {lam : Fin m₁ → ℝ} {mu : Fin m₂ → ℝ} : P.IsSOSMaximizer k γ lam mu ↔
       P.IsSOSFeasible k γ lam mu ∧ ∀ γ' lam' mu', P.IsSOSFeasible k γ' lam' mu' → γ' ≤ γ := Iff.rfl
 
@@ -1251,7 +1262,7 @@ def IsSOSTight (P : SparseCopositiveProblem n m m₁ m₂) (k : ℕ) : Prop :=
 
 /-- Definitional formula for `SparseCopositiveProblem.IsSOSTight`. -/
 theorem isSOSTight_def (P : SparseCopositiveProblem n m m₁ m₂) (k : ℕ) :
-    P.IsSOSTight k = (P.sosOptVal k = P.optVal) := rfl
+    P.IsSOSTight k = (P.sosOptVal k = P.optVal) := by rfl
 
 @[simp, grind =] theorem isSOSTight_iff {P : SparseCopositiveProblem n m m₁ m₂} {k : ℕ} :
     P.IsSOSTight k ↔ P.sosOptVal k = P.optVal := Iff.rfl
@@ -1262,7 +1273,7 @@ def IsMomentTight (P : SparseCopositiveProblem n m m₁ m₂) (k : ℕ) : Prop :
 
 /-- Definitional formula for `SparseCopositiveProblem.IsMomentTight`. -/
 theorem isMomentTight_def (P : SparseCopositiveProblem n m m₁ m₂) (k : ℕ) :
-    P.IsMomentTight k = (P.momentOptVal k = P.optVal) := rfl
+    P.IsMomentTight k = (P.momentOptVal k = P.optVal) := by rfl
 
 @[simp, grind =] theorem isMomentTight_iff {P : SparseCopositiveProblem n m m₁ m₂} {k : ℕ} :
     P.IsMomentTight k ↔ P.momentOptVal k = P.optVal := Iff.rfl
@@ -1275,9 +1286,9 @@ def IsHierarchyTight (P : SparseCopositiveProblem n m m₁ m₂) : Prop :=
 /-- Definitional formula for `SparseCopositiveProblem.IsHierarchyTight`. -/
 theorem isHierarchyTight_def (P : SparseCopositiveProblem n m m₁ m₂) :
     P.IsHierarchyTight =
-      (∃ k : ℕ, 1 ≤ k ∧ P.initOrder ≤ k ∧ P.IsSOSTight k ∧ P.IsMomentTight k) := rfl
+      (∃ k : ℕ, 1 ≤ k ∧ P.initOrder ≤ k ∧ P.IsSOSTight k ∧ P.IsMomentTight k) := by rfl
 
-@[simp, grind =] theorem isHierarchyTight_iff {P : SparseCopositiveProblem n m m₁ m₂} :
+@[grind =] theorem isHierarchyTight_iff {P : SparseCopositiveProblem n m m₁ m₂} :
     P.IsHierarchyTight ↔
       ∃ k : ℕ, 1 ≤ k ∧ P.initOrder ≤ k ∧ P.IsSOSTight k ∧ P.IsMomentTight k := Iff.rfl
 
@@ -1393,7 +1404,8 @@ theorem fin2_sparseCopositive_witness :
     IsCliqueCover P.Δ ∧ P.IsStrictlyFeasible ![1, 1] ∧ P.IsSOSFeasible 1 0 0 0 ∧
       P.IsMomentFeasible 1 (pointEvalSparseTms P.Δ 1 ![1, 1]) ∧
       P.sosOptVal 1 ≤ P.momentOptVal 1 ∧ P.momentOptVal 1 ≤ P.optVal := by
-  intro Δ P; have hΔ : IsCliqueCover P.Δ := fun j ↦ ⟨j, Finset.mem_singleton_self j⟩
+  intro Δ P
+  have hΔ : IsCliqueCover P.Δ := isCliqueCover_iff.mpr fun j ↦ ⟨j, Finset.mem_singleton_self j⟩
   have hstrict : P.IsStrictlyFeasible ![1, 1] := by
     refine ⟨?_, fun r ↦ ?_, fun j ↦ ?_⟩
     · ext r; fin_cases r; simp [P, Matrix.mulVec, dotProduct]; norm_num
@@ -1414,7 +1426,7 @@ theorem fin2_sparseCopositive_witness :
 /-- Negative check: `{0} ⊆ Fin 2` alone is not a clique cover of `Fin 2`. -/
 theorem not_isCliqueCover_singleton_fin2 :
     ¬ IsCliqueCover (fun _ : Fin 1 ↦ ({0} : Finset (Fin 2))) := fun h ↦ by
-  obtain ⟨_, hi⟩ := h 1; simp at hi
+  obtain ⟨_, hi⟩ := (isCliqueCover_iff.mp h) 1; simp at hi
 
 end Witnesses
 

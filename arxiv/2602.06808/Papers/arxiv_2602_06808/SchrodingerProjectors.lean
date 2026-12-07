@@ -2,7 +2,7 @@ module
 /- Source paper attribution (adapted work):
 Adapted (AI-generated Lean 4 formalization) from: Liu Liu, Limin Xu, and Zhenyi Zhu,
 "Dynamical low-rank approximation for the semiclassical Schrödinger equation with uncertainties",
-arXiv:2602.06808 (v1), https://arxiv.org/abs/2602.06808.
+arXiv:2602.06808 (v2), https://arxiv.org/abs/2602.06808.
 Original paper copyright (c) 2026 Liu Liu, Limin Xu, and Zhenyi Zhu, licensed under
 CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
 (see Section 5 of https://creativecommons.org/licenses/by/4.0/legalcode).
@@ -17,7 +17,7 @@ public import Papers.arxiv_2602_06808.TangentGalerkin
 
 This module formalizes the tangent-space orthogonal projection operator and projection form of the
 DLR evolution equations (`DLR.tex`, lines 225–238, `\label{eq: projected_F}`,
-`\label{eq: projector_expression}`, `\label{eq: projector_operator_form}`) of `arXiv:2602.06808v1`.
+`\label{eq: projector_expression}`, `\label{eq: projector_operator_form}`) of `arXiv:2602.06808v2`.
 All statements are proved in Lean under standard Lean axioms.
 
 ## Main declarations

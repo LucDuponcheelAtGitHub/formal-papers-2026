@@ -1,5 +1,7 @@
 # An Extension of Ramanujan–Guinand Identity for the Dedekind Zeta Function (`arXiv:2608.07094v1`)
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of Diksha Rani Bansal and Bibekananda Maji's paper on a number-field analogue of the Ramanujan–Guinand identity for the Dedekind zeta function $\zeta_{\mathbb{F}}(s)$, its converse functional equation, specializations at $z = 0$ and $z = 1$, and new series formulas for $\zeta_{\mathbb{F}}(2)$ and $\zeta_{\mathbb{F}}(2m + 1)$.
 
 ## Source & Attribution

@@ -21,7 +21,7 @@ import Mathlib.RingTheory.Nilpotent.Basic
 /-!
 # Counterexample to Associated-Prime Existence Without ACC
 
-Counterexample to Section 4, Theorem 9 part `(2)` of `arXiv:2606.15498v1`
+Counterexample to Section 4, Theorem 4.3 part `(2)` of `arXiv:2606.15498v1`
 (*Inclusion graph of annihilators in a commutative ring* by Hana Safari, Farzad Shaveisi, and
 Reza Nikandish) under standard Lean axioms.
 
@@ -47,7 +47,7 @@ repairs in `Papers.arxiv_2606_15498.CompleteGraphs`).
 ## Source correspondence
 
 * `InclusionGraph-Annihilators.tex` (`arXiv:2606.15498v1`):
-  counterexample to Theorem 9 (Section 4) part `(2)` (lines 444–455).
+  counterexample to Theorem 4.3 (Section 4) part `(2)` (lines 444–455).
 -/
 
 public section
@@ -87,13 +87,13 @@ exponents $q \ge 1$. -/
         exfalso; apply hlt; rw [← hab]; change 1 ≤ a.1 + b.1; linarith
     · rfl
 
-/-- Counterexample to Section 4, Theorem 9 part `(2)` without ACC/Noetherianity:
+/-- Counterexample to Section 4, Theorem 4.3 part `(2)` without ACC/Noetherianity:
 $R = \mathbb{Z}_2[t^{\mathbb{Q}_{\ge 0}}] / (t^{\ge 1})$ is a non-reduced commutative ring whose
 inclusion graph of annihilators $\Gamma'(R)$ is complete ($\top$), yet $\mathrm{Ass}(R) = \emptyset$
 (`pointAssociatedPrimes R = ∅`).
 
 Source correspondence: `InclusionGraph-Annihilators.tex`
-(`arXiv:2606.15498v1`), Theorem 9 part `(2)` (lines 449–455). -/
+(`arXiv:2606.15498v1`), Theorem 4.3 part `(2)` (lines 449–455). -/
 abbrev NonReducedChainCounterexample : Type := NonRedAlg ⧸ tailIdeal
 
 private lemma exists_min_coeff_of_notMem_tailIdeal {f : NonRedAlg} (hf : f ∉ tailIdeal) :
@@ -293,7 +293,7 @@ private lemma nonReducedChain_nzzd_iff (u : NonRedAlg ⧸ tailIdeal) :
 
 Source correspondence: counterexample to
 `InclusionGraph-Annihilators.tex` (`arXiv:2606.15498v1`),
-Theorem 9 (Section 4) part `(2)` (lines 449–455). -/
+Theorem 4.3 (Section 4) part `(2)` (lines 449–455). -/
 theorem not_isReduced_nonReducedChainCounterexample :
     ¬ IsReduced NonReducedChainCounterexample := by
   intro hred
@@ -315,7 +315,7 @@ theorem not_isReduced_nonReducedChainCounterexample :
 
 Source correspondence: counterexample to
 `InclusionGraph-Annihilators.tex` (`arXiv:2606.15498v1`),
-Theorem 9 (Section 4) part `(2)` (lines 449–455). -/
+Theorem 4.3 (Section 4) part `(2)` (lines 449–455). -/
 theorem inclusionAnnGraph_nonReducedChainCounterexample_eq_top :
     inclusionAnnGraph NonReducedChainCounterexample = ⊤ := by
   ext u v
@@ -342,11 +342,11 @@ theorem inclusionAnnGraph_nonReducedChainCounterexample_eq_top :
   · exact Or.inr (hmk₁ ▸ hmk₂ ▸ hle_of hq₂_lt hq₁_lt hq₂_ne hq₁_ne hf₂_min hf₁_min h21)
 
 /-- `NonReducedChainCounterexample` has `pointAssociatedPrimes NonReducedChainCounterexample = ∅`,
-refuting Section 4, Theorem 9 part `(2)` without an ascending chain / Noetherian
+refuting Section 4, Theorem 4.3 part `(2)` without an ascending chain / Noetherian
 assumption.
 
 Source correspondence: `InclusionGraph-Annihilators.tex`
-(`arXiv:2606.15498v1`), Theorem 9 (Section 4) part `(2)` (lines 449–455). -/
+(`arXiv:2606.15498v1`), Theorem 4.3 (Section 4) part `(2)` (lines 449–455). -/
 theorem pointAssociatedPrimes_nonReducedChainCounterexample_eq_empty :
     pointAssociatedPrimes NonReducedChainCounterexample = ∅ := by
   rw [Set.eq_empty_iff_forall_notMem]
@@ -400,7 +400,7 @@ theorem pointAssociatedPrimes_nonReducedChainCounterexample_eq_empty :
 `pointAssociatedPrimes R = ∅`.
 
 Source correspondence: `InclusionGraph-Annihilators.tex`
-(`arXiv:2606.15498v1`), Theorem 9 (Section 4) part `(2)` (lines 444–455). -/
+(`arXiv:2606.15498v1`), Theorem 4.3 (Section 4) part `(2)` (lines 444–455). -/
 theorem associatedPrimes_nonReducedChainCounterexample_nonempty :
     (associatedPrimes NonReducedChainCounterexample NonReducedChainCounterexample).Nonempty := by
   let half : NonRedMonoid := ⟨1 / 2, by norm_num⟩

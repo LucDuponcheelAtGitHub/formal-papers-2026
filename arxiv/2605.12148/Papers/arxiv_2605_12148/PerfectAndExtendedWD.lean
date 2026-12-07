@@ -2,7 +2,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Tuvi Etzion, Denis Krotov, Minjia Shi,
    Wenhao Song, "Closed Expressions for the Weight Distributions of Codes Associated with
-   Perfect Codes", arXiv:2605.12148, https://arxiv.org/abs/2605.12148. Original paper copyright
+   Perfect Codes", arXiv:2605.12148v1, https://arxiv.org/abs/2605.12148v1. Original paper copyright
    (c) 2026 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -26,8 +26,8 @@ Lean axioms, establishes the translate and minimum-distance characterizations of
 
 ## Source correspondence
 
-* `WD_PC_AR.tex` (`arXiv:2605.12148`): `\label{sec:Intro}`
-  (lines 193–195) and `\label{sec:weight_distribute}` (lines 579–650: `\label{eq:WD_perfect}`).
+* `WD_PC_AR.tex` (`arXiv:2605.12148v1`): Section 1 (`WD_PC_AR.tex:193–195`) and Section 3
+  (`WD_PC_AR.tex:579–650`: Eqs. (6)–(8) and Theorem 5).
 -/
 
 public section

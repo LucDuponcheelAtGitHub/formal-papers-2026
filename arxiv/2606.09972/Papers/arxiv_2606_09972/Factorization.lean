@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Evgeny Sobko, "Maximal Transcendentality of
-   the Double-Scaled PCM", arXiv:2606.09972 (v1), https://arxiv.org/abs/2606.09972v1. Original
+   the Double-Scaled PCM", arXiv:2606.09972 (v2), https://arxiv.org/abs/2606.09972v2. Original
    paper copyright (c) 2026 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -39,10 +39,10 @@ $\mathbb{R}_{>0}$ with the Section 1 kernel erratum and corrected factor, the fo
 Bell power series for $R_+$, $U$, $V$, and $R_+^{-1}$ with uniform transcendentality, parity and
 purity properties, and the analytic convergence bridge on $\|p\| < 1$, from Evgeny Sobko,
 *Maximal Transcendentality of the Double-Scaled PCM*
-(`arXiv:2606.09972v1`, `MTDSPCM.tex:161-165, 176-218`).
+(`arXiv:2606.09972v2`, `MTDSPCM.tex:161-165, 176-218`).
 
 ## Formalization Notes
-- `MTDSPCM.tex:161-165` (`arXiv:2606.09972v1`): $G_+(p)$ as written satisfies
+- `MTDSPCM.tex:161-165` (`arXiv:2606.09972v2`): $G_+(p)$ as written satisfies
   $(G_+(p)\overline{G_+(p)})^{-1} = \frac{\pi p^2}{2}\coth(\frac{\pi p}{2})$ for $p > 0$ (verified
   at $p = 1$: $(G_+(1)\overline{G_+(1)})^{-1} \ne \coth(\frac{\pi}{2})$). The true symmetric factor
   of $\coth(\frac{\pi|p|}{2})$ is `whKernelFactorPlus`.

@@ -23,24 +23,24 @@ paired with the repaired identities proved in `Preliminaries.lean`, `Regularised
 
 ## Main declarations
 
-- `Papers.«arxiv-2605.11870».counterexample_it4b_it4_gradient_sign`: counterexample on
-  `EuclideanSpace ℝ (Fin 1)` with `K = 2` clusters showing that `\label{it4b}` and `\label{it4}`
+- `Papers.arxiv_2605_11870.counterexample_it4b_it4_gradient_sign`: counterexample on
+  `EuclideanSpace ℝ (Fin 1)` with `K = 2` clusters showing that Eqs. (4) and (5)
   (`sec/S3Preliminaries.tex:43-51`) have the opposite sign and omit the factor `2` from
   $\nabla_{w_y}\lVert z - w_y \rVert^2 = -2(z - w_y)$.
-- `Papers.«arxiv-2605.11870».counterexample_it6_regularisedKL_deriv`: counterexample on
-  `N = 2` samples and `K = 2` clusters showing that `\label{it6}` (`sec/regularisedEM.tex:56-58`)
+- `Papers.arxiv_2605_11870.counterexample_it6_regularisedKL_deriv`: counterexample on
+  `N = 2` samples and `K = 2` clusters showing that Eq. (12) (`sec/regularisedEM.tex:56-58`)
   omits $\log N$ and uses the dataset-averaged simplex sum in place of the sample simplex sum.
-- `Papers.«arxiv-2605.11870».counterexample_it16_exponent_factor`: counterexample on
-  `EuclideanSpace ℝ (Fin 1)` with `K = 2` clusters showing that `\label{it16}`
+- `Papers.arxiv_2605_11870.counterexample_it16_exponent_factor`: counterexample on
+  `EuclideanSpace ℝ (Fin 1)` with `K = 2` clusters showing that Eq. (18)
   (`sec/relationship.tex:41`) misplaces the factor `K` inside the exponent instead of multiplying
   `exp`.
 
 ## Source correspondence
 
-- `sec/S3Preliminaries.tex:43-51` (`\label{it4b}`, `\label{it4}`):
+- `sec/S3Preliminaries.tex:43-51` (Eqs. (4)–(5)):
   `counterexample_it4b_it4_gradient_sign`
-- `sec/regularisedEM.tex:56-58` (`\label{it6}`): `counterexample_it6_regularisedKL_deriv`
-- `sec/relationship.tex:41` (`\label{it16}`): `counterexample_it16_exponent_factor`
+- `sec/regularisedEM.tex:56-58` (Eq. (12)): `counterexample_it6_regularisedKL_deriv`
+- `sec/relationship.tex:41` (Eq. (18)): `counterexample_it16_exponent_factor`
 -/
 
 namespace Papers.arxiv_2605_11870
@@ -50,11 +50,11 @@ open scoped RealInnerProductSpace
 
 public section
 
-/-- Concrete counterexample to the literal signs and constants in `\label{it4b}` and `\label{it4}`
+/-- Concrete counterexample to the literal signs and constants in Eqs. (4) and (5)
 (`sec/S3Preliminaries.tex:43-51`): on `EuclideanSpace ℝ (Fin 1)` with `K = 2`, `τ = 1`, uniform
 priors `1 / 2`, `w _ = 0`, `z = !₂[1]`, and `Q = ![1, 0]`, the true gradient of `P(0 | z)` has
-inner product `+1 / 2 > 0` with `z` (whereas `\label{it4b}` predicts `-1 / 4 < 0`), and the true
-gradient of `-Q(0 | z) * log P(0 | z)` has inner product `-1 < 0` with `z` (whereas `\label{it4}`
+inner product `+1 / 2 > 0` with `z` (whereas Eq. (4) predicts `-1 / 4 < 0`), and the true
+gradient of `-Q(0 | z) * log P(0 | z)` has inner product `-1 < 0` with `z` (whereas Eq. (5)
 predicts `+1 / 2 > 0`). -/
 theorem counterexample_it4b_it4_gradient_sign :
     ∃ (w : Fin 2 → EuclideanSpace ℝ (Fin 1)) (z : EuclideanSpace ℝ (Fin 1))
@@ -108,10 +108,10 @@ theorem counterexample_it4b_it4_gradient_sign :
       real_inner_self_eq_norm_sq, hznorm]
     norm_num
 
-/-- Concrete counterexample to the literal derivative expression in `\label{it6}`
+/-- Concrete counterexample to the literal derivative expression in Eq. (12)
 (`sec/regularisedEM.tex:56-58`): for `N = 2`, `K = 2`, and `Q j y = P j y = 1 / 2`, the true
-derivative of `regularisedKL` (`\label{rem11}`) at `Q 0 0 = 1 / 2` is `2`, whereas the literal
-expression in `\label{it6}` evaluates to `Real.log (1 / 2) + 2 ≠ 2`. -/
+derivative of `regularisedKL` (Eq. (10)) at `Q 0 0 = 1 / 2` is `2`, whereas the literal
+expression in Eq. (12) evaluates to `Real.log (1 / 2) + 2 ≠ 2`. -/
 theorem counterexample_it6_regularisedKL_deriv :
     ∃ (Q P : Fin 2 → Fin 2 → ℝ) (d_true : ℝ),
       (∀ j y, 0 < Q j y) ∧
@@ -143,7 +143,7 @@ theorem counterexample_it6_regularisedKL_deriv :
   linarith
 
 /-- Concrete counterexample to the literal RHS `exp (K * ⟪x, meanClusterWeight w⟫ / τ)` written in
-`\label{it16}` (`sec/relationship.tex:41`): for `K = 2`, `τ = 1`, `w _ = !₂[1]`, and `x = !₂[1]`,
+Eq. (18) (`sec/relationship.tex:41`): for `K = 2`, `τ = 1`, `w _ = !₂[1]`, and `x = !₂[1]`,
 the partition sum equals `2 * exp 1`, whereas `exp (2 * ⟪x, meanClusterWeight w⟫ / 1) = exp 2` is
 strictly larger (`2 * exp 1 < exp 2`). -/
 theorem counterexample_it16_exponent_factor :

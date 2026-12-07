@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Maciej Tadej, Ricardo Martinez-Garcia,
    Michael Hecht, "Extinction and persistence criteria in non-local Klausmeier model of
-   vegetation dynamics on flat landscapes", arXiv:2601.06681 (v1),
+   vegetation dynamics on flat landscapes", arXiv:2601.06681 (v2),
    https://arxiv.org/abs/2601.06681. Original paper copyright (c) 2026 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -33,12 +33,12 @@ import TauCeti.Analysis.Sobolev.W1p.Truncation
 import TauCeti.MeasureTheory.Function.L2Space
 
 /-!
-# Water Profile Regularity and Singular Limit $d_w \to 0^+$ (`arXiv:2601.06681v1`)
+# Water Profile Regularity and Singular Limit $d_w \to 0^+$ (`arXiv:2601.06681v2`)
 
 This module formalizes higher Fr\'echet differentiability of the elliptic water resolvent
 `waterResolvent`, the water profile `waterProfile`, and the reduced Klausmeier reaction map
 `reducedReaction`, as well as the singular-limit $d_w \to 0^+$ analysis from Section 3.1–3.2 of
-Tadej, Martinez-Garcia, and Hecht (`arXiv:2601.06681v1`), proved under standard Lean axioms:
+Tadej, Martinez-Garcia, and Hecht (`arXiv:2601.06681v2`), proved under standard Lean axioms:
 
 - **Higher Fr\'echet regularity ($C^2$ and $C^\infty$)**: `waterResolvent`, `waterProfile`, and
   `reducedReaction` ($f(v) = v^2 W(v) - B v$) are `ContDiff ℝ (⊤ : ℕ∞)` (and `ContDiff ℝ 2`),

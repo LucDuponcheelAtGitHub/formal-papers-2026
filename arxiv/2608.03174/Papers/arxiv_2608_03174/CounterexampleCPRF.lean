@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Miryam Mi-Ying Huang, Chung-Wei Lee, Max
    Raffel, Er-Cheng Tang, "Attribute-based Undetectable Watermarking for Generative AI Models",
-   arXiv:2608.03174, https://arxiv.org/abs/2608.03174. Original paper copyright (c) 2026 the
+   arXiv:2608.03174v1, https://arxiv.org/abs/2608.03174. Original paper copyright (c) 2026 the
    author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided
    without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
    Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
@@ -30,8 +30,8 @@ import CslibFrontier.Tactic.PolyTime
 # Separation Between Literal Pre-Challenge and Adaptive CPRF Security
 
 Documents the formalization note for `CPRFdef` (`main.tex:759–768`) versus the adaptive CPRF
-security used in Lemmas 15–16 (`main.tex:476, 821, 886`) of Huang–Lee–Raffel–Tang
-(`arXiv:2608.03174`).
+security used in Lemmas 16–17 (`main.tex:476, 821, 886`) of Huang–Lee–Raffel–Tang
+(`arXiv:2608.03174v1`).
 
 Given any correct, pre-challenge-secure `ConstrainedPRF` `F₀` with input length `≥ κ + 2`, output
 length `≥ 1`, and a polynomial-time valid all-false policy family `f₀`, `cprfCounterexample F₀`

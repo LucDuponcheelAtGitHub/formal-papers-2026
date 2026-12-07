@@ -28,19 +28,19 @@ Formalization of Sections 3.1–3.3 of Estrada, Glendinning, and Nugent (`arXiv:
    fixed points, and complete-graph jump rates `Papers.arxiv_2601_07619.voterCompleteJumpRate`
    with absorbing consensus endpoints `n ∈ {0, N}`.
 2. **Synchronous majority dynamics**: update rule `Papers.arxiv_2601_07619.majorityUpdate`
-   (`\eqref{eq: synchronous majority update}`), longest incoming path depth `maxInPathLen` and
+   (Eq. (28)), longest incoming path depth `maxInPathLen` and
    `longestPathLen`, the DAG convergence theorem `majorityUpdate_iterate_eq_of_isAcyclic`
-   (\cite{chistikov_convergence_2020}), and the SCC condensation stabilization bridge.
+   (Chistikov–Lisowski–Paterson–Turrini 2020), and the SCC condensation stabilization bridge.
 3. **Influence maximization & dominating sets**: drift ODE `influenceMaxDrift`, shifted
    out-Laplacian steady-state equivalence, strict row diagonal dominance (`IsUnit`) and `[0, 1]`
-   box bounds, concavity of `influenceMaxUtility` (`\eqref{Eqn: Influence max utility function}`)
+   box bounds, concavity of `influenceMaxUtility` (Eq. (30))
    for general directed nonnegative weight matrices (`influenceMaxUtility_concaveOn`) with
    sharpness witnesses, structure-driven dominating sets (`IsStructureDrivenDominatingSet`, `P_3`
    vs `C_3` separation), population-sum preservation and simplex boundary nonnegativity for
-   `stubbornAgentDrift` (`\eqref{Eq: dynamics controlled influence maximisation}`), and
+   `stubbornAgentDrift` (Eq. (32)), and
    `stubbornAgentCost`.
 4. **Dynamic network cooperation**: rewiring rates `coopMakeRate`, `coopBreakRate`
-   (`\eqref{eq: make or break ties}`), constant total rate `τ_g⁻¹`, nonnegativity, monotonicity,
+   (Eq. (33)), constant total rate `τ_g⁻¹`, nonnegativity, monotonicity,
    and stationary link probability `(s_i + s_j) / 2`.
 
 ## Main declarations
@@ -88,7 +88,7 @@ Formalization of Sections 3.1–3.3 of Estrada, Glendinning, and Nugent (`arXiv:
 
 ## Formalization Notes
 
-In `Manuscript.tex` lines 490 and 522–529 (`\eqref{Eqn: Influence max utility function}`), the
+In `Manuscript.tex` lines 490 and 522–529 (Eq. (30)), the
 passive controller weights `w₁` are written `w_{1i} ∈ ℝ^+` without specifying `∀ i, 0 < w₁ i` or
 nonnegativity of `W` and `w₀`. Without `0 < w₁ i`, `W.outLaplacian` is singular at `w₀ = 0`
 (`not_isUnit_outLaplacian_add_zero`), and negative `w₁` breaks concavity
@@ -99,7 +99,7 @@ nonnegativity of `W` and `w₀`. Without `0 < w₁ i`, `W.outLaplacian` is singu
 (`influenceMaxUtility_concaveOn`).
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2601_07619
 
@@ -116,7 +116,7 @@ noncomputable def voterTransitionMatrix (W : Matrix V V ℝ) : Matrix V V ℝ :=
   Matrix.of fun i j ↦ W i j / W.outWeight i
 
 lemma voterTransitionMatrix_def (W : Matrix V V ℝ) :
-    voterTransitionMatrix W = Matrix.of fun i j ↦ W i j / W.outWeight i := rfl
+    voterTransitionMatrix W = Matrix.of fun i j ↦ W i j / W.outWeight i := by rfl
 
 @[simp, grind =]
 theorem voterTransitionMatrix_apply (W : Matrix V V ℝ) (i j : V) :
@@ -156,7 +156,7 @@ theorem voterTransitionMatrix_complete {N : ℕ} (i j : Fin N) :
 def voterCompleteJumpRate (N : ℕ) (n : ℝ) : ℝ := ((N : ℝ) - n) * n
 
 lemma voterCompleteJumpRate_def (N : ℕ) (n : ℝ) :
-    voterCompleteJumpRate N n = ((N : ℝ) - n) * n := rfl
+    voterCompleteJumpRate N n = ((N : ℝ) - n) * n := by rfl
 
 /-- Upward jump rate identity `∑_{i, j} ((N - n)/N)(n/N) = (N - n)n` for `0 < N`. -/
 theorem voterCompleteJumpRate_eq_sum_up {N : ℕ} (hN : 0 < N) (n : ℝ) :
@@ -207,7 +207,7 @@ lemma majorityUpdate_def {V : Type*} (G : Digraph V) [Fintype V] [DecidableRel G
     (ℓ : V → Bool) (i : V) :
     majorityUpdate G ℓ i =
       if #{j : V | G.Adj j i ∧ ℓ j = ℓ i} < #{j : V | G.Adj j i ∧ ℓ j ≠ ℓ i}
-      then !(ℓ i) else ℓ i := rfl
+      then !(ℓ i) else ℓ i := by rfl
 
 /-- Any source vertex has no incoming influencers and thus preserves its opinion. -/
 theorem majorityUpdate_of_isSource {V : Type*} [Fintype V] {G : Digraph V} [DecidableRel G.Adj]
@@ -303,7 +303,7 @@ noncomputable def longestPathLen {V : Type*} [Fintype V] (G : Digraph V)
     (hacyc : G.IsAcyclic) : ℕ := Finset.univ.sup (maxInPathLen G hacyc)
 
 lemma longestPathLen_def {V : Type*} [Fintype V] (G : Digraph V) (hacyc : G.IsAcyclic) :
-    longestPathLen G hacyc = Finset.univ.sup (maxInPathLen G hacyc) := rfl
+    longestPathLen G hacyc = Finset.univ.sup (maxInPathLen G hacyc) := by rfl
 
 theorem maxInPathLen_le_longestPathLen {V : Type*} [Fintype V] {G : Digraph V}
     (hacyc : G.IsAcyclic) (v : V) : maxInPathLen G hacyc v ≤ longestPathLen G hacyc :=
@@ -429,7 +429,7 @@ noncomputable def influenceMaxDrift (W : Matrix V V ℝ) (w₀ w₁ p : V → �
 lemma influenceMaxDrift_def (W : Matrix V V ℝ) (w₀ w₁ p : V → ℝ) (i : V) :
     influenceMaxDrift W w₀ w₁ p i =
       (1 - p i) * ((∑ j, W i j * p j + w₀ i) / (W.outWeight i + w₀ i + w₁ i)) -
-        p i * ((∑ j, W i j * (1 - p j) + w₁ i) / (W.outWeight i + w₀ i + w₁ i)) := rfl
+        p i * ((∑ j, W i j * (1 - p j) + w₁ i) / (W.outWeight i + w₀ i + w₁ i)) := by rfl
 
 /-- Clearing the denominator turns `influenceMaxDrift` into the shifted out-Laplacian residual
 `w₀ i - ((W.outLaplacian + diagonal w₀ + diagonal w₁) *ᵥ p) i`. -/
@@ -559,7 +559,7 @@ noncomputable def influenceMaxUtility (N : ℕ) (W : Matrix (Fin N) (Fin N) ℝ)
 lemma influenceMaxUtility_def (N : ℕ) (W : Matrix (Fin N) (Fin N) ℝ) (w₁ w₀ : Fin N → ℝ) :
     influenceMaxUtility N W w₁ w₀ =
       (N : ℝ)⁻¹ * dotProduct (fun _ ↦ 1)
-        ((W.outLaplacian + Matrix.diagonal w₀ + Matrix.diagonal w₁)⁻¹ *ᵥ w₀) := rfl
+        ((W.outLaplacian + Matrix.diagonal w₀ + Matrix.diagonal w₁)⁻¹ *ᵥ w₀) := by rfl
 
 /-- Complement identity `1 - influenceMaxUtility N W w₁ w₀ = N⁻¹ * 1 ⬝ᵥ M⁻¹ *ᵥ w₁`. -/
 theorem one_sub_influenceMaxUtility {N : ℕ} [NeZero N] {W : Matrix (Fin N) (Fin N) ℝ}
@@ -1030,7 +1030,7 @@ def IsStructureDrivenDominatingSet {V : Type*} (G : SimpleGraph V) (S : Set V) :
 
 lemma isStructureDrivenDominatingSet_def {V : Type*} (G : SimpleGraph V) (S : Set V) :
     IsStructureDrivenDominatingSet G S =
-      ∀ u, u ∉ S → ∃ v ∈ S, G.Adj u v ∧ (G.deleteEdges {s(u, v)}).Reachable u v := rfl
+      ∀ u, u ∉ S → ∃ v ∈ S, G.Adj u v ∧ (G.deleteEdges {s(u, v)}).Reachable u v := by rfl
 
 @[simp, grind =]
 theorem isStructureDrivenDominatingSet_iff {V : Type*} (G : SimpleGraph V) (S : Set V) :
@@ -1140,7 +1140,7 @@ def stubbornAgentDrift {L : Type*} [Fintype L] (p pI : L → L → L → ℝ) (y
 lemma stubbornAgentDrift_def {L : Type*} [Fintype L] (p pI : L → L → L → ℝ) (y u : L → ℝ)
     (i : L) :
     stubbornAgentDrift p pI y u i =
-      (∑ r : L, ∑ s : L, y r * (y s * p r s i + u s * pI r s i)) - y i := rfl
+      (∑ r : L, ∑ s : L, y r * (y s * p r s i + u s * pI r s i)) - y i := by rfl
 
 /-- Total population sum preservation: when `p r s` and `pI r s` sum to `1` and
 `∑ s, (y s + u s) = 1`, `∑ i, stubbornAgentDrift p pI y u i = 0`. -/
@@ -1171,7 +1171,7 @@ noncomputable def stubbornAgentCost {L : Type*} [Fintype L] (K T : ℝ) (s : L �
 
 lemma stubbornAgentCost_def {L : Type*} [Fintype L] (K T : ℝ) (s : L → ℝ) (y : ℝ → L → ℝ) :
     stubbornAgentCost K T s y =
-      K * (∫ t in (0 : ℝ)..T, ∑ i : L, s i * y t i) + ∑ i : L, s i * y T i := rfl
+      K * (∫ t in (0 : ℝ)..T, ∑ i : L, s i * y t i) + ∑ i : L, s i * y T i := by rfl
 
 /-- Nonnegativity of `stubbornAgentCost` when `K ≥ 0`, `T ≥ 0`, `s ≥ 0`, and `y(t) ≥ 0` on
 `[0, T]`. -/
@@ -1211,10 +1211,10 @@ noncomputable def coopMakeRate (τ_g s_i s_j : ℝ) : ℝ := τ_g⁻¹ * ((s_i +
 noncomputable def coopBreakRate (τ_g s_i s_j : ℝ) : ℝ := τ_g⁻¹ * (1 - (s_i + s_j) / 2)
 
 lemma coopMakeRate_def (τ_g s_i s_j : ℝ) :
-    coopMakeRate τ_g s_i s_j = τ_g⁻¹ * ((s_i + s_j) / 2) := rfl
+    coopMakeRate τ_g s_i s_j = τ_g⁻¹ * ((s_i + s_j) / 2) := by rfl
 
 lemma coopBreakRate_def (τ_g s_i s_j : ℝ) :
-    coopBreakRate τ_g s_i s_j = τ_g⁻¹ * (1 - (s_i + s_j) / 2) := rfl
+    coopBreakRate τ_g s_i s_j = τ_g⁻¹ * (1 - (s_i + s_j) / 2) := by rfl
 
 /-- Total link-rewiring rate identity `coopMakeRate + coopBreakRate = τ_g⁻¹`. -/
 theorem coopMakeRate_add_coopBreakRate (τ_g s_i s_j : ℝ) :

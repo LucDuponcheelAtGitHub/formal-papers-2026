@@ -12,11 +12,11 @@ module
 
 public import PaperLib.InformationTheory.VectorQuantization.Defs
 public import Mathlib.Analysis.InnerProductSpace.PiL2
+public import Mathlib.Analysis.InnerProductSpace.Positive
 public import Mathlib.Analysis.Normed.Lp.MeasurableSpace
 public import Mathlib.MeasureTheory.Integral.IntervalIntegral.Basic
 public import Mathlib.Topology.MetricSpace.Lipschitz
 public import TauCeti.Analysis.Calculus.Gradient
-public import TauCeti.Analysis.Convex.Hessian
 public import TauCeti.Analysis.Convex.Strong
 
 import Mathlib.Analysis.Calculus.MeanValue
@@ -24,6 +24,7 @@ import Mathlib.Analysis.Convex.Mul
 import Mathlib.Analysis.SpecialFunctions.Integrals.Basic
 import Mathlib.MeasureTheory.Integral.IntervalIntegral.FundThmCalculus
 import Mathlib.Topology.ExtendFrom
+import TauCeti.Analysis.Convex.Hessian
 
 /-!
 # Bregman Divergences, Bregman Quantization Error, and Euclidean Comparison
@@ -94,7 +95,7 @@ typographical `x` in place of `y`; the intended inequality `φ_F(ξ, y) ≤ φ_F
 formalized and disproved here.
 -/
 
-@[expose] public section
+public section
 
 open Filter InformationTheory MeasureTheory Metric Set
 open scoped ENNReal InnerProductSpace NNReal Topology
@@ -111,6 +112,7 @@ variable {d : ℕ}
 
 /-- The Bregman divergence `F ξ - F x - ⟪∇ F x, ξ - x⟫` induced by a function
 `F : EuclideanSpace ℝ (Fin d) → ℝ`. -/
+@[expose]
 def bregmanDiv (F : EuclideanSpace ℝ (Fin d) → ℝ)
     (ξ x : EuclideanSpace ℝ (Fin d)) : ℝ :=
   F ξ - F x - ⟪gradient F x, ξ - x⟫_ℝ
@@ -243,6 +245,7 @@ theorem bregmanDiv_eq_zero_iff {U : Set (EuclideanSpace ℝ (Fin d))}
 
 /-- The Fréchet Hessian operator `fderiv ℝ (gradient F) x` of `F : EuclideanSpace ℝ (Fin d) → ℝ`
 at `x`. -/
+@[expose]
 def hessianOp (F : EuclideanSpace ℝ (Fin d) → ℝ)
     (x : EuclideanSpace ℝ (Fin d)) :
     EuclideanSpace ℝ (Fin d) →L[ℝ] EuclideanSpace ℝ (Fin d) :=
@@ -252,32 +255,35 @@ def hessianOp (F : EuclideanSpace ℝ (Fin d) → ℝ)
 theorem hessianOp_def (F : EuclideanSpace ℝ (Fin d) → ℝ) (x : EuclideanSpace ℝ (Fin d)) :
     hessianOp F x = fderiv ℝ (gradient F) x := rfl
 
+/-- For a `C²` function on an open set `U`, `gradient F` is differentiable at every `x ∈ U`. -/
+theorem differentiableAt_gradient_of_contDiffOn {U : Set (EuclideanSpace ℝ (Fin d))}
+    {F : EuclideanSpace ℝ (Fin d) → ℝ} (hU : IsOpen U) (hF : ContDiffOn ℝ 2 F U)
+    {x : EuclideanSpace ℝ (Fin d)} (hx : x ∈ U) :
+    DifferentiableAt ℝ (gradient F) x :=
+  ((hF.contDiffAt (hU.mem_nhds hx)).gradient_right (m := 1) le_rfl).differentiableAt one_ne_zero
+
 /-- The Fréchet Hessian operator `hessianOp F x` is symmetric at any point `x` of an open set `U`
-where `F` is differentiable. -/
+where `F` is differentiable and `gradient F` is differentiable at `x`. -/
 theorem isSymmetric_hessianOp {U : Set (EuclideanSpace ℝ (Fin d))}
     {F : EuclideanSpace ℝ (Fin d) → ℝ} (hU : IsOpen U) (hFd : DifferentiableOn ℝ F U)
-    {x : EuclideanSpace ℝ (Fin d)} (hx : x ∈ U) :
+    {x : EuclideanSpace ℝ (Fin d)} (hx : x ∈ U)
+    (hg : DifferentiableAt ℝ (gradient F) x) :
     (hessianOp F x : EuclideanSpace ℝ (Fin d) →ₗ[ℝ] EuclideanSpace ℝ (Fin d)).IsSymmetric := by
-  by_cases hg : DifferentiableAt ℝ (gradient F) x
-  · have hdiff : ∀ᶠ y in 𝓝 x, DifferentiableAt ℝ F y :=
-      (hU.eventually_mem hx).mono fun y hy ↦ hFd.differentiableAt (hU.mem_nhds hy)
-    exact TauCeti.isSymmetric_of_hasFDerivAt_gradient hdiff hg.hasFDerivAt
-  · rw [hessianOp, fderiv_zero_of_not_differentiableAt hg]
-    intro v w
-    simp
+  have hdiff : ∀ᶠ y in 𝓝 x, DifferentiableAt ℝ F y :=
+    (hU.eventually_mem hx).mono fun y hy ↦ hFd.differentiableAt (hU.mem_nhds hy)
+  exact TauCeti.isSymmetric_of_hasFDerivAt_gradient hdiff hg.hasFDerivAt
 
 /-- The Fréchet Hessian operator `hessianOp F x` of a convex function differentiable on an open set
-`U` is positive semidefinite (`LinearMap.IsPositive`) at every `x ∈ U`. -/
+`U` is positive semidefinite (`LinearMap.IsPositive`) at every `x ∈ U` where `gradient F` is
+differentiable. -/
 theorem isPositive_hessianOp_of_convexOn {U : Set (EuclideanSpace ℝ (Fin d))}
     {F : EuclideanSpace ℝ (Fin d) → ℝ} (hFconv : ConvexOn ℝ U F) (hU : IsOpen U)
-    (hFd : DifferentiableOn ℝ F U) {x : EuclideanSpace ℝ (Fin d)} (hx : x ∈ U) :
+    (hFd : DifferentiableOn ℝ F U) {x : EuclideanSpace ℝ (Fin d)} (hx : x ∈ U)
+    (hg : DifferentiableAt ℝ (gradient F) x) :
     (hessianOp F x : EuclideanSpace ℝ (Fin d) →ₗ[ℝ] EuclideanSpace ℝ (Fin d)).IsPositive := by
-  by_cases hg : DifferentiableAt ℝ (gradient F) x
-  · have hdiff : ∀ᶠ y in 𝓝 x, DifferentiableAt ℝ F y :=
-      (hU.eventually_mem hx).mono fun y hy ↦ hFd.differentiableAt (hU.mem_nhds hy)
-    exact hFconv.isPositive_of_hasFDerivAt_gradient (hU.mem_nhds hx) hdiff hg.hasFDerivAt
-  · rw [hessianOp, fderiv_zero_of_not_differentiableAt hg]
-    refine ⟨fun _ _ ↦ by simp, fun _ ↦ by simp⟩
+  have hdiff : ∀ᶠ y in 𝓝 x, DifferentiableAt ℝ F y :=
+    (hU.eventually_mem hx).mono fun y hy ↦ hFd.differentiableAt (hU.mem_nhds hy)
+  exact hFconv.isPositive_of_hasFDerivAt_gradient (hU.mem_nhds hx) hdiff hg.hasFDerivAt
 
 /-- The Hessian operator of `y ↦ ‖y‖ ^ 2` at any point is `2 • id`. -/
 theorem hessianOp_norm_sq (x : EuclideanSpace ℝ (Fin d)) :
@@ -494,6 +500,7 @@ variable {d : ℕ}
 
 /-- Extended `ℝ≥0∞`-valued square-root Bregman dissimilarity `ENNReal.ofReal √(bregmanDiv F ξ a)`
 matching `L^r` quantization error scaling. -/
+@[expose]
 def bregmanSqrtDist (F : EuclideanSpace ℝ (Fin d) → ℝ)
     (ξ a : EuclideanSpace ℝ (Fin d)) : ℝ≥0∞ :=
   ENNReal.ofReal (Real.sqrt (bregmanDiv F ξ a))
@@ -510,6 +517,7 @@ theorem bregmanSqrtDist_self (F : EuclideanSpace ℝ (Fin d) → ℝ)
   simp [bregmanSqrtDist]
 
 /-- Extended `r`-th power Bregman quantization distortion. -/
+@[expose]
 def bregmanQuantDistortion (F : EuclideanSpace ℝ (Fin d) → ℝ)
     (P : Measure (EuclideanSpace ℝ (Fin d))) (r : ℝ)
     (Γ : Finset (EuclideanSpace ℝ (Fin d))) : ℝ≥0∞ :=
@@ -534,6 +542,7 @@ theorem bregmanQuantDistortion_singleton (F : EuclideanSpace ℝ (Fin d) → ℝ
   quantizationDistortion_singleton (bregmanSqrtDist F) P r a
 
 /-- Extended `(r, φ_F)`-mean Bregman quantization error. -/
+@[expose]
 def bregmanQuantError (F : EuclideanSpace ℝ (Fin d) → ℝ)
     (P : Measure (EuclideanSpace ℝ (Fin d))) (r : ℝ)
     (Γ : Finset (EuclideanSpace ℝ (Fin d))) : ℝ≥0∞ :=
@@ -552,6 +561,7 @@ theorem bregmanQuantError_rpow (F : EuclideanSpace ℝ (Fin d) → ℝ)
   quantizationError_rpow (bregmanSqrtDist F) P hr Γ
 
 /-- Extended optimal `n`-point `(r, φ_F)` quantization distortion over codebooks `Γ ⊆ U`. -/
+@[expose]
 def bregmanOptQuantDistortion (F : EuclideanSpace ℝ (Fin d) → ℝ)
     (P : Measure (EuclideanSpace ℝ (Fin d))) (U : Set (EuclideanSpace ℝ (Fin d)))
     (r : ℝ) (n : ℕ) : ℝ≥0∞ :=
@@ -584,6 +594,7 @@ theorem bregmanOptQuantDistortion_antitone_card (F : EuclideanSpace ℝ (Fin d) 
   optQuantizationDistortion_antitone_card (bregmanSqrtDist F) P U r hnm
 
 /-- Extended optimal `n`-point `(r, φ_F)`-mean Bregman quantization error over codebooks `Γ ⊆ U`. -/
+@[expose]
 def bregmanOptQuantError (F : EuclideanSpace ℝ (Fin d) → ℝ)
     (P : Measure (EuclideanSpace ℝ (Fin d))) (U : Set (EuclideanSpace ℝ (Fin d)))
     (r : ℝ) (n : ℕ) : ℝ≥0∞ :=

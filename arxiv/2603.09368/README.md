@@ -1,5 +1,7 @@
 # Verified Delegated Quantum Computation Requires Techniques Beyond Cut-and-Choose
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 (`v4.36.0`) formalization of Fabian Wiesner and Anna Pappa, *"Verified delegated quantum computation requires techniques beyond cut-and-choose"* (`arXiv:2603.09368`, 2026).
 
 All definitions, intermediate lemmas, and main impossibility theorems (Protocol 1, Section 2 preparation, Definition 1, Theorems 1–2, Protocol 2, Lemma 1, and Theorems 3–4) are proved unconditionally under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`), together with non-degenerate joint-hypothesis witnesses and four compiling small-`N` counterexamples documenting the exact lower-bound thresholds required on the expected number of test rounds `N` (see [Formalization Notes](#formalization-notes)).
@@ -9,7 +11,7 @@ All definitions, intermediate lemmas, and main impossibility theorems (Protocol 
 - **Title**: *Verified delegated quantum computation requires techniques beyond cut-and-choose*
 - **Author(s)**: Fabian Wiesner, Anna Pappa
 - **Copyright**: Copyright © 2026 Fabian Wiesner, Anna Pappa (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2603.09368 (`arXiv:2603.09368`)
+- **Source**: https://arxiv.org/abs/2603.09368 (`arXiv:2603.09368v1`)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` are an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.

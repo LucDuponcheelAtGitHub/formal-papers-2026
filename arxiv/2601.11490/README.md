@@ -1,5 +1,7 @@
 # Sumset Size Races for Measurable Sets (`arXiv:2601.11490v1`)
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 - **Title**: Sumset size races for measurable sets
 - **Author**: Melvyn B. Nathanson
 - **Source**: `arXiv:2601.11490v1` (staged TeX source dated January 16, 2026:

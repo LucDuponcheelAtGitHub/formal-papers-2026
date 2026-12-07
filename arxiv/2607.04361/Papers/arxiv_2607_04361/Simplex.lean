@@ -31,7 +31,7 @@ Cauchy-Schwarz inequalities, the multilinear telescoping identity, and the binom
 bound used in the Volterra truncation analysis.
 -/
 
-@[expose] public section
+public section
 
 open MeasureTheory Set Finset
 open scoped ENNReal NNReal
@@ -73,14 +73,14 @@ private theorem sq_toReal_eLpNorm_two_eq_integral_abs_sq {α : Type*} [Measurabl
 /-! ## Spatial Measures and $L^\infty, L^2, L^1$ Norms on $[0, 1]$ -/
 
 /-- Lebesgue measure restricted to the spatial interval $[0, x]$. -/
-noncomputable def intervalMeasure (x : ℝ) : Measure ℝ :=
+@[expose] noncomputable def intervalMeasure (x : ℝ) : Measure ℝ :=
   volume.restrict (Set.Icc 0 x)
 
 theorem intervalMeasure_def (x : ℝ) :
     intervalMeasure x = volume.restrict (Set.Icc 0 x) := rfl
 
 /-- Lebesgue measure restricted to the unit interval $[0, 1]$. -/
-noncomputable def unitIntervalMeasure : Measure ℝ :=
+@[expose] noncomputable def unitIntervalMeasure : Measure ℝ :=
   volume.restrict (Set.Icc 0 1)
 
 theorem unitIntervalMeasure_def :
@@ -108,42 +108,42 @@ instance : IsProbabilityMeasure unitIntervalMeasure :=
   ⟨unitIntervalMeasure_univ⟩
 
 /-- Membership of a spatial profile $u : \mathbb{R} \to \mathbb{R}$ in $L^\infty(0,1)$. -/
-def MemLinf01 (u : ℝ → ℝ) : Prop :=
+@[expose] def MemLinf01 (u : ℝ → ℝ) : Prop :=
   MemLp u ⊤ unitIntervalMeasure
 
 theorem memLinf01_def (u : ℝ → ℝ) :
     MemLinf01 u ↔ MemLp u ⊤ unitIntervalMeasure := Iff.rfl
 
 /-- Membership of a spatial profile $u : \mathbb{R} \to \mathbb{R}$ in $L^2(0,1)$. -/
-def MemL201 (u : ℝ → ℝ) : Prop :=
+@[expose] def MemL201 (u : ℝ → ℝ) : Prop :=
   MemLp u 2 unitIntervalMeasure
 
 theorem memL201_def (u : ℝ → ℝ) :
     MemL201 u ↔ MemLp u 2 unitIntervalMeasure := Iff.rfl
 
 /-- Membership of a spatial profile $u : \mathbb{R} \to \mathbb{R}$ in $L^1(0,1)$. -/
-def MemL101 (u : ℝ → ℝ) : Prop :=
+@[expose] def MemL101 (u : ℝ → ℝ) : Prop :=
   MemLp u 1 unitIntervalMeasure
 
 theorem memL101_def (u : ℝ → ℝ) :
     MemL101 u ↔ MemLp u 1 unitIntervalMeasure := Iff.rfl
 
 /-- The essential supremum norm $\|u\|_{L^\infty(0,1)}$ on $[0, 1]$. -/
-noncomputable def linfNorm (u : ℝ → ℝ) : ℝ :=
+@[expose] noncomputable def linfNorm (u : ℝ → ℝ) : ℝ :=
   (eLpNorm u ⊤ unitIntervalMeasure).toReal
 
 theorem linfNorm_def (u : ℝ → ℝ) :
     linfNorm u = (eLpNorm u ⊤ unitIntervalMeasure).toReal := rfl
 
 /-- The $L^2(0,1)$ norm $\|u\|_{L^2(0,1)}$ on $[0, 1]$. -/
-noncomputable def l2Norm (u : ℝ → ℝ) : ℝ :=
+@[expose] noncomputable def l2Norm (u : ℝ → ℝ) : ℝ :=
   (eLpNorm u 2 unitIntervalMeasure).toReal
 
 theorem l2Norm_def (u : ℝ → ℝ) :
     l2Norm u = (eLpNorm u 2 unitIntervalMeasure).toReal := rfl
 
 /-- The $L^1(0,1)$ norm $\|u\|_{L^1(0,1)}$ on $[0, 1]$. -/
-noncomputable def l1Norm (u : ℝ → ℝ) : ℝ :=
+@[expose] noncomputable def l1Norm (u : ℝ → ℝ) : ℝ :=
   (eLpNorm u 1 unitIntervalMeasure).toReal
 
 theorem l1Norm_def (u : ℝ → ℝ) :
@@ -406,7 +406,7 @@ theorem setIntegral_abs_le_l2Norm {u : ℝ → ℝ} (hu : MemL201 u)
 /-- The ordered $n$-simplex
 $T_n(x) = \{\xi \in \mathbb{R}^n : 0 \le \xi_n \le \cdots \le \xi_1 \le x\}$.
 In 0-indexed `Fin n`, `Antitone ξ` means `∀ ⦃i j⦄, i ≤ j → ξ j ≤ ξ i`. -/
-def simplex (n : ℕ) (x : ℝ) : Set (Fin n → ℝ) :=
+@[expose] def simplex (n : ℕ) (x : ℝ) : Set (Fin n → ℝ) :=
   {ξ : Fin n → ℝ | (∀ i, ξ i ∈ Set.Icc 0 x) ∧ Antitone ξ}
 
 theorem simplex_def (n : ℕ) (x : ℝ) :
@@ -445,7 +445,7 @@ theorem measurableSet_simplex (n : ℕ) (x : ℝ) : MeasurableSet (simplex n x) 
   (isClosed_simplex n x).measurableSet
 
 /-- Lebesgue measure restricted to the ordered $n$-simplex $T_n(x)$. -/
-noncomputable def simplexMeasure (n : ℕ) (x : ℝ) : Measure (Fin n → ℝ) :=
+@[expose] noncomputable def simplexMeasure (n : ℕ) (x : ℝ) : Measure (Fin n → ℝ) :=
   volume.restrict (simplex n x)
 
 theorem simplexMeasure_def (n : ℕ) (x : ℝ) :
@@ -457,21 +457,21 @@ instance (n : ℕ) (x : ℝ) : IsFiniteMeasure (simplexMeasure n x) := by
   infer_instance
 
 /-- The $L^1(T_n(x))$ norm on the ordered $n$-simplex. -/
-noncomputable def simplexL1Norm (n : ℕ) (x : ℝ) (k : (Fin n → ℝ) → ℝ) : ℝ :=
+@[expose] noncomputable def simplexL1Norm (n : ℕ) (x : ℝ) (k : (Fin n → ℝ) → ℝ) : ℝ :=
   (eLpNorm k 1 (simplexMeasure n x)).toReal
 
 theorem simplexL1Norm_def (n : ℕ) (x : ℝ) (k : (Fin n → ℝ) → ℝ) :
     simplexL1Norm n x k = (eLpNorm k 1 (simplexMeasure n x)).toReal := rfl
 
 /-- The $L^2(T_n(x))$ norm on the ordered $n$-simplex. -/
-noncomputable def simplexL2Norm (n : ℕ) (x : ℝ) (k : (Fin n → ℝ) → ℝ) : ℝ :=
+@[expose] noncomputable def simplexL2Norm (n : ℕ) (x : ℝ) (k : (Fin n → ℝ) → ℝ) : ℝ :=
   (eLpNorm k 2 (simplexMeasure n x)).toReal
 
 theorem simplexL2Norm_def (n : ℕ) (x : ℝ) (k : (Fin n → ℝ) → ℝ) :
     simplexL2Norm n x k = (eLpNorm k 2 (simplexMeasure n x)).toReal := rfl
 
 /-- The $L^\infty(T_n(x))$ norm on the ordered $n$-simplex. -/
-noncomputable def simplexLinfNorm (n : ℕ) (x : ℝ) (k : (Fin n → ℝ) → ℝ) : ℝ :=
+@[expose] noncomputable def simplexLinfNorm (n : ℕ) (x : ℝ) (k : (Fin n → ℝ) → ℝ) : ℝ :=
   (eLpNorm k ⊤ (simplexMeasure n x)).toReal
 
 theorem simplexLinfNorm_def (n : ℕ) (x : ℝ) (k : (Fin n → ℝ) → ℝ) :
@@ -500,7 +500,7 @@ theorem simplexL2Norm_sq_eq_integral {n : ℕ} {x : ℝ} {k : (Fin n → ℝ) �
   sq_toReal_eLpNorm_two_eq_integral_abs_sq hk
 
 /-- The $n$-fold tensor product $u^{\otimes n}(\xi) = \prod_{i=1}^n u(\xi_i)$. -/
-def tensorProd (n : ℕ) (u : ℝ → ℝ) (ξ : Fin n → ℝ) : ℝ :=
+@[expose] def tensorProd (n : ℕ) (u : ℝ → ℝ) (ξ : Fin n → ℝ) : ℝ :=
   ∏ i : Fin n, u (ξ i)
 
 theorem tensorProd_def (n : ℕ) (u : ℝ → ℝ) (ξ : Fin n → ℝ) :
@@ -533,7 +533,7 @@ theorem tensorProd_comp_perm (n : ℕ) (u : ℝ → ℝ) (σ : Equiv.Perm (Fin n
 /-! ## Cube Product Integration -/
 
 /-- The $n$-dimensional cube $[0, x]^n \subseteq \mathbb{R}^n$. -/
-def cube (n : ℕ) (x : ℝ) : Set (Fin n → ℝ) :=
+@[expose] def cube (n : ℕ) (x : ℝ) : Set (Fin n → ℝ) :=
   Set.univ.pi (fun _ : Fin n ↦ Set.Icc 0 x)
 
 /-- Unfolding definition of `cube`. -/

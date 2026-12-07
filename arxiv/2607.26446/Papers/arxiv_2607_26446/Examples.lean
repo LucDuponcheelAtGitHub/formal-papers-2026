@@ -31,10 +31,10 @@ import TauCeti.RepresentationTheory.Compact.UnitaryModel
 /-!
 # Metabelian Semidirect Product Examples $G_1$ and $G_2$
 
-This module formalizes the two contrasting rational semidirect product examples of Su Gao, Hanfeng
-Li, and Ruiwen Li, *On the denseness of distal points* (`arXiv:2607.26446v1`), together with
-genuine-carrier counterexamples and sharp 2-step solvable (metabelian) repairs for the
-nilpotency assertions on $G_1$ and $G_2$:
+This module formalizes the two contrasting rational semidirect product examples (Examples 4.6 and
+5.13) of Su Gao, Hanfeng Li, and Ruiwen Li, *On the denseness of distal points*
+(`arXiv:2607.26446v1`), together with genuine-carrier counterexamples and sharp 2-step solvable
+(metabelian) repairs for the nilpotency assertions on $G_1$ and $G_2$:
 
 - **Semidirect product groups** (`PrimeFreeRat p`, `ExampleG1 p`, `ExampleG2`,
   `embedExampleG1IntoG2`): $G_1 = \mathbb{Q} \rtimes \mathbb{Z}_{(p)}^\times$ for a prime $p$ and

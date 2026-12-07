@@ -11,19 +11,19 @@ module
 -/
 
 public import Mathlib.Data.Rat.Defs
+public import Papers.arxiv_2602_08423.BaselineEncodings
 public import Papers.arxiv_2602_08423.OrderEncodings
 import Mathlib.Algebra.BigOperators.Group.Finset.Basic
 import Mathlib.Algebra.BigOperators.Ring.Finset
-import Mathlib.Data.Fintype.BigOperators
 import Mathlib.Data.Fintype.Card
 import Mathlib.Data.Fintype.Sum
 import Mathlib.Tactic.FieldSimp
 import Mathlib.Tactic.Ring
 
 /-!
-# Encoding Size Comparison (Proposition 3.1, Table 2)
+# Encoding Size Comparison (Proposition 4.1, Table 3)
 
-This module formalizes Proposition 3.1 (`prop:encoding-size`, Table 2 `table:encoding-size`,
+This module formalizes Proposition 4.1 (`prop:encoding-size`, Table 3 `table:encoding-size`,
 `main.tex:414-439`) of Nguyen, Kieu, and To, *SAT Encodings for Bandwidth Coloring: A Systematic
 Design Study* (`arXiv:2602.08423`).
 
@@ -35,10 +35,11 @@ Design Study* (`arXiv:2602.08423`).
 ## Main results
 
 * `card_var1G`, `card_var1L`, `card_var2G`, `card_var2L`, `card_varPOP`, `card_varPOPH`,
-  `card_varASS`: exact variable counts matching every row of Table 2.
-* `length_encodeASS_SB_le_avgWeight`: `O(k * m * (2 * d̄ - 1))` clause bound for `ASS-S-B`.
-* `proposition_encoding_size_comparison`: combined summary of Proposition 3.1 across all seven
-  encodings in Table 2.
+  `card_varASS`: exact variable counts matching every row of Table 3.
+* `length_encodeASS_SB_le_avgWeight`: average-weight clause-count bound for `ASS-S-B`
+  (companion to `length_encode*` in `OrderEncodings.lean` and `BaselineEncodings.lean`).
+* `proposition_encoding_size_comparison`: combined summary of Proposition 4.1 across all seven
+  encodings in Table 3.
 -/
 
 public section
@@ -47,7 +48,7 @@ namespace Papers.arxiv_2602_08423
 
 open Cslib.Logic.PL
 
-/-! ### Exact Variable Counts (Table 2, `main.tex:420-433`) -/
+/-! ### Exact Variable Counts (Table 3, `main.tex:420-433`) -/
 
 /-- Exact variable count of `1G`: `(k - 1) * n`. -/
 theorem card_var1G (V : Type*) [Fintype V] (k : ℕ) :
@@ -86,7 +87,7 @@ theorem card_varASS (V : Type*) [Fintype V] (k : ℕ) :
     Fintype.card (VarASS V k) = k * Fintype.card V := by
   simp only [Fintype.card_prod, Fintype.card_fin, Nat.mul_comm]
 
-/-! ### Average Edge Weight and Proposition 3.1 (`prop:encoding-size`) -/
+/-! ### Average Edge Weight and Proposition 4.1 (`prop:encoding-size`) -/
 
 /-- Average edge weight `d̄ = (∑_{e ∈ E} d(e)) / |E|` (Table 1, `main.tex:134`). -/
 def avgEdgeWeight {V : Type*} [Fintype V] (G : SimpleGraph V) [DecidableRel G.Adj]
@@ -99,12 +100,12 @@ theorem length_encodeASS_SB_le_avgWeight {V : Type*} [Fintype V] (G : SimpleGrap
     [DecidableRel G.Adj] (d : Sym2 V → ℕ)
     (hd : ∀ ⦃u v : V⦄, G.Adj u v → 1 ≤ d s(u, v))
     (hE : G.edgeFinset.Nonempty) (k : ℕ) :
-    ((encodeASS_SB G d k).length : ℚ) ≤
+    ((encodeASSSB G d k).length : ℚ) ≤
       Fintype.card V + 2 * k * G.edgeFinset.card * (2 * avgEdgeWeight G d - 1) := by
   have hnat := length_encodeASS_SB_le G d hd k
-  have hq : ((encodeASS_SB G d k).length : ℚ) ≤
+  have hq : ((encodeASSSB G d k).length : ℚ) ≤
       (Fintype.card V : ℚ) + 2 * (k : ℚ) * ∑ e ∈ G.edgeFinset, ((2 * d e - 1 : ℕ) : ℚ) := by
-    have hq' : ((encodeASS_SB G d k).length : ℚ) ≤
+    have hq' : ((encodeASSSB G d k).length : ℚ) ≤
         ((Fintype.card V + 2 * k * ∑ e ∈ G.edgeFinset, (2 * d e - 1) : ℕ) : ℚ) :=
       Nat.cast_le.2 hnat
     push_cast at hq'
@@ -125,13 +126,13 @@ theorem length_encodeASS_SB_le_avgWeight {V : Type*} [Fintype V] (G : SimpleGrap
       Finset.sum_const, nsmul_eq_mul, mul_one, avgEdgeWeight]
     field_simp [hcard]
   rw [hsum] at hq
-  calc ((encodeASS_SB G d k).length : ℚ)
+  calc ((encodeASSSB G d k).length : ℚ)
       ≤ Fintype.card V + 2 * k * (G.edgeFinset.card * (2 * avgEdgeWeight G d - 1)) := hq
     _ = Fintype.card V + 2 * k * G.edgeFinset.card * (2 * avgEdgeWeight G d - 1) := by ring
 
-/-- **Proposition 3.1 (`prop:encoding-size`, Table 2, `main.tex:414-439`)**: combined variable-count
+/-- **Proposition 4.1 (`prop:encoding-size`, Table 3, `main.tex:414-439`)**: combined variable-count
 equalities and weight-independent / weight-dependent clause-count bounds across all seven encodings
-in Table 2 (`POP-S-B`, `POPH-S-B`, `ASS-S-B`, `1G`, `1L`, `2G`, `2L`). -/
+in Table 3 (`POP-S-B`, `POPH-S-B`, `ASS-S-B`, `1G`, `1L`, `2G`, `2L`). -/
 theorem proposition_encoding_size_comparison {V : Type*} [Fintype V] (G : SimpleGraph V)
     [DecidableRel G.Adj] (d : Sym2 V → ℕ)
     (hd : ∀ ⦃u v : V⦄, G.Adj u v → 1 ≤ d s(u, v))
@@ -147,9 +148,9 @@ theorem proposition_encoding_size_comparison {V : Type*} [Fintype V] (G : Simple
     (encode1L G d k).length ≤ 2 * k * (Fintype.card V + G.edgeFinset.card) ∧
     (encode2G G d k).length ≤ 4 * k * (Fintype.card V + G.edgeFinset.card) ∧
     (encode2L G d k).length ≤ 4 * k * (Fintype.card V + G.edgeFinset.card) ∧
-    (encodePOP_SB G d k).length ≤ 2 * k * (Fintype.card V + G.edgeFinset.card) ∧
-    (encodePOPH_SB G d k).length ≤ 4 * k * (Fintype.card V + G.edgeFinset.card) ∧
-    ((encodeASS_SB G d k).length : ℚ) ≤
+    (encodePOPSB G d k).length ≤ 2 * k * (Fintype.card V + G.edgeFinset.card) ∧
+    (encodePOPHSB G d k).length ≤ 4 * k * (Fintype.card V + G.edgeFinset.card) ∧
+    ((encodeASSSB G d k).length : ℚ) ≤
       Fintype.card V + 2 * k * G.edgeFinset.card * (2 * avgEdgeWeight G d - 1) :=
   ⟨card_var1G V k, card_var1L V k, card_var2G V k, card_var2L V k,
    card_varPOP V k, card_varPOPH V k, card_varASS V k,

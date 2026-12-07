@@ -21,9 +21,9 @@ import PaperLib.Topology.JordanCurve.PlanarGraph.Kuratowski
 import TauCeti.Combinatorics.SimpleGraph.PathGraph
 
 /-!
-# Induced Planar Turán Number of $P_4$ (`Theorem \ref{P_4}`)
+# Induced Planar Turán Number of $P_4$ (Theorem 1.3)
 
-Completes Section 3 (`Theorem \ref{P_4}`, `main.tex:303-310, 602-767`) of `arXiv:2604.25829`
+Completes Section 3 (Theorem 1.3, `main.tex:303-310, 602-767`) of `arXiv:2604.25829`
 under standard Lean axioms (`[propext, Classical.choice, Quot.sound]`):
 * `pathFour_twin_neighborhood_of_maxDegree` (`main.tex:722-725`): in a planar
   $P_4^{\mathrm{ind}}$-free graph with minimum degree at least `3` and a maximum-degree vertex `u`
@@ -39,14 +39,14 @@ under standard Lean axioms (`[propext, Classical.choice, Quot.sound]`):
 ## Source correspondence
 
 Corresponds to `main.tex` (arXiv:2604.25829):
-* Lines 303–310 (`Theorem \ref{P_4}`), 709–767 (`n ≥ 8` upper-bound proof):
+* Lines 303–310 (Theorem 1.3), 709–767 (`n ≥ 8` upper-bound proof):
   `pathFour_twin_neighborhood_of_maxDegree`, `outerplanar_pathFour_free_ncard_edgeSet_le`,
   `ncard_edgeSet_pathFour_free_le`, `inducedPlanarExtremalNumber_pathFour_of_seven_le`,
   `inducedPlanarExtremalNumber_pathFour`.
 
 ## Formalization notes
 
-None in the compiled statement of `Theorem \ref{P_4}`. (In Case 2 at `main.tex:758`, `G \ u` need
+None in the compiled statement of Theorem 1.3. (In Case 2 at `main.tex:758`, `G \ u` need
 not be connected when `d(u) = n - 1`, which is handled cleanly via disconnected outerplanar
 splitting in `outerplanar_pathFour_free_ncard_edgeSet_le`.)
 -/
@@ -949,7 +949,7 @@ private lemma spine_two_join_cograph_le {V : Type*} [Finite V] {G : SimpleGraph 
   rw [hA2] at hsp hun
   omega
 
-/-- **Upper bound on graphs (`Theorem \ref{P_4}`, `main.tex:308, 610-767`)**: every finite
+/-- **Upper bound on graphs (Theorem 1.3, `main.tex:308, 610-767`)**: every finite
 topologically planar $P_4^{\mathrm{ind}}$-free graph on `7 ≤ Nat.card V` vertices has at most
 `8 * (Nat.card V - 2) / 3 + 1` edges. -/
 theorem ncard_edgeSet_pathFour_free_le {V : Type v} [Finite V] {G : SimpleGraph V}
@@ -1025,7 +1025,7 @@ theorem ncard_edgeSet_pathFour_free_le {V : Type v} [Finite V] {G : SimpleGraph 
         have hAc_b := hsub_bound Aᶜ hAc1 (by omega)
         split_ifs at hA_b hAc_b <;> omega
 
-/-- Exact value for `7 ≤ n` (`Theorem \ref{P_4}`, `main.tex:308`):
+/-- Exact value for `7 ≤ n` (Theorem 1.3, `main.tex:308`):
 $\mathrm{ex}_{\mathcal{P}}(n, P_4^{\mathrm{ind}}) = \lfloor \frac{8}{3}(n - 2) \rfloor + 1$. -/
 theorem inducedPlanarExtremalNumber_pathFour_of_seven_le {n : ℕ} (hn : 7 ≤ n) :
     inducedPlanarExtremalNumber n (pathGraph 4) = 8 * (n - 2) / 3 + 1 := by
@@ -1035,7 +1035,7 @@ theorem inducedPlanarExtremalNumber_pathFour_of_seven_le {n : ℕ} (hn : 7 ≤ n
   simpa only [Nat.card_fin] using
     ncard_edgeSet_pathFour_free_le (by simpa only [Nat.card_fin] using hn) hpl hfree
 
-/-- **Theorem 1.3 (`\label{P_4}`)** (`main.tex:303-310`): for every `3 ≤ n`,
+/-- **Theorem 1.3** (`main.tex:303-310`): for every `3 ≤ n`,
 $\mathrm{ex}_{\mathcal{P}}(n, P_4^{\mathrm{ind}}) = 3n - 6$ for `n ≤ 6` and
 $\lfloor \frac{8}{3}(n - 2) \rfloor + 1$ for `n ≥ 7`. -/
 theorem inducedPlanarExtremalNumber_pathFour {n : ℕ} (hn : 3 ≤ n) :

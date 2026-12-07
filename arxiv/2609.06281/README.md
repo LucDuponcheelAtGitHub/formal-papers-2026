@@ -1,17 +1,19 @@
-# About the Cramér Large Deviation Property for Bell Polynomials (`arXiv:2609.06281v1`)
+# About the Cramér Large Deviation Property for Bell Polynomials (`arXiv:2609.06281v2`)
 
-Lean 4 formalization of Sophia Li and Shannon Starr, *About the Cramér Large Deviation Property for Bell Polynomials*, `arXiv:2609.06281v1` (`BellPolynomialDraft06.tex`), verified under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`).
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
+Lean 4 formalization of Sophia Li and Shannon Starr, *About the Cramér Large Deviation Property for Bell Polynomials*, `arXiv:2609.06281v2` (`BellPolynomialDraft06.tex`), verified under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`).
 
 ## Formalization Notes
 
-- **Paper**: Sophia Li, Shannon Starr, *About the Cramér Large Deviation Property for Bell Polynomials*, `arXiv:2609.06281v1` (`BellPolynomialDraft06.tex`).
+- **Paper**: Sophia Li, Shannon Starr, *About the Cramér Large Deviation Property for Bell Polynomials*, `arXiv:2609.06281v2` (`BellPolynomialDraft06.tex`).
 - **Verification**: All counterexamples and amended statements below are formalized and verified under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`).
 
 ---
 
 ### 1. Section 10, Example (4): Exponent in the Idempotent Numbers Formula (`BellPolynomialDraft06.tex:748`)
 
-- **Location**: Section 10, Example (4), `BellPolynomialDraft06.tex:748` (`arXiv:2609.06281v1`).
+- **Location**: Section 10, Example (4), `BellPolynomialDraft06.tex:748` (`arXiv:2609.06281v2`).
 - **Printed statement**: For $w_n = n$, $B_{n, k}(w)$ is written as $\binom{n}{k} k^{k - 1}$.
 - **Counterexample**: At $(n, k) = (4, 2)$, the partial Bell polynomial evaluates to $B_{4, 2}(w) = 24$, whereas $\binom{4}{2} 2^{2 - 1} = 12 \ne 24$. This is formalized in `Papers.arxiv_2609_06281.partialBellNat_idempotentWeight_four_two_ne_printed`.
 - **Formalized statement**: The idempotent numbers (Comtet, *Advanced Combinatorics*, p. 135; OEIS A059297, cited at line 752) satisfy
@@ -22,7 +24,7 @@ Lean 4 formalization of Sophia Li and Shannon Starr, *About the Cramér Large De
 
 ### 2. Section 10.2, Item (A): Reversed Sign in the Cramér Rate Function for $S(n, k)$ (`BellPolynomialDraft06.tex:885`)
 
-- **Location**: Section 10.2, Item (A), `BellPolynomialDraft06.tex:885` (`arXiv:2609.06281v1`).
+- **Location**: Section 10.2, Item (A), `BellPolynomialDraft06.tex:885` (`arXiv:2609.06281v2`).
 - **Printed statement**: For $w_n = 1$ ($B_{n, k} = S(n, k)$), $t \in (0, \infty)$, and $\kappa = \frac{1 - e^{-t}}{t}$, the asymptotic rate is printed as $\ln(t) - \kappa \ln(e^t - 1)$.
 - **Counterexample**: Since $\mathcal{L}(r, \kappa) = \kappa \ln(F(r)) - \ln(r)$ (`BellPolynomialDraft06.tex:172`) with $F(r) = e^r - 1$ and minimizing radius $\rho(\kappa) = t$, evaluating at $t = \ln 2 > 0$ ($\kappa = \frac{1}{2 \ln 2} \in (0, 1)$) gives $\mathcal{G}(\kappa) = -\ln(\ln 2) > 0$, whereas the printed expression evaluates to $\ln(\ln 2) < 0$. This is formalized in `Papers.arxiv_2609_06281.rateG_stirlingSecondWeight_ne_printed_sign`.
 - **Formalized statement**: The Cramér rate function evaluates to
@@ -33,7 +35,7 @@ Lean 4 formalization of Sophia Li and Shannon Starr, *About the Cramér Large De
 
 ### 3. Appendix A: Exponent $r^k$ vs. $r^n$ in the Definition of $\mu_n^{(k)}(r)$ (`BellPolynomialDraft06.tex:1011`)
 
-- **Location**: Appendix A, `BellPolynomialDraft06.tex:1011` (`arXiv:2609.06281v1`).
+- **Location**: Appendix A, `BellPolynomialDraft06.tex:1011` (`arXiv:2609.06281v2`).
 - **Printed statement**: The $k$-fold tilted probability mass function is printed as $\mu_n^{(k)}(r) = \frac{Q_{k, n} r^k}{F(r)^k}$, followed at line 1013 by the consistency relation $\mu_n^{(1)}(r) = \mu_n(r) = \frac{Q_{1, n} r^n}{F(r)}$.
 - **Counterexample**: For any combinatorial sequence $w$, any $r \in (0, R)$ with $r \ne 1$, and $(k, n) = (1, 2)$, $\frac{Q_{1, 2} r^1}{F(r)^1} \ne \frac{Q_{1, 2} r^2}{F(r)} = \mu_2(r)$. This is formalized in `Papers.arxiv_2609_06281.printed_pow_k_ne_pmfMu_two`.
 - **Formalized statement**: In accordance with the Cauchy power expansion $F(r)^k = \sum_{n = k}^\infty Q_{k, n} r^n$ (`BellPolynomialDraft06.tex:148, 862`) and $\mu_n^{(1)}(r) = \mu_n(r)$ (`BellPolynomialDraft06.tex:1013`), the numerator power is $r^n$:
@@ -44,7 +46,7 @@ Lean 4 formalization of Sophia Li and Shannon Starr, *About the Cramér Large De
 
 ### 4. Appendix A: Indicator Argument $\mathbf{1}_{(-\infty, x]}(k)$ vs. $\mathbf{1}_{(-\infty, x]}(n)$ in $\mathcal{D}^{(k)}(x, r)$ (`BellPolynomialDraft06.tex:1016`)
 
-- **Location**: Appendix A, `BellPolynomialDraft06.tex:1016` (`arXiv:2609.06281v1`).
+- **Location**: Appendix A, `BellPolynomialDraft06.tex:1016` (`arXiv:2609.06281v2`).
 - **Printed statement**: The cumulative distribution function is printed as $\mathcal{D}^{(k)}(x, r) = \sum_{n = k}^\infty \mathbf{1}_{(-\infty, x]}(k) \mu_n^{(k)}(r)$.
 - **Counterexample**: When $k \le x$, the $n$-independent indicator $\mathbf{1}_{(-\infty, x]}(k) = 1$ yields total mass $1$ rather than the cumulative distribution sum $\mathcal{D}^{(k)}(x, r) < 1$ over $n \le x$. This is formalized in `Papers.arxiv_2609_06281.tsum_printed_indicator_k_pmfMuK_eq_one` and `Papers.arxiv_2609_06281.one_sub_cdfDK_pos`.
 - **Formalized statement**: The indicator evaluates at the summation variable $n$:
@@ -55,7 +57,7 @@ Lean 4 formalization of Sophia Li and Shannon Starr, *About the Cramér Large De
 
 ### 5. Appendix A, Lemma A.1 (Bullet 3): Unbound Variable $s$ in $\ln(s / r)$ (`BellPolynomialDraft06.tex:1043`)
 
-- **Location**: Appendix A, Lemma A.1, third bullet, `BellPolynomialDraft06.tex:1041-1044` (`arXiv:2609.06281v1`).
+- **Location**: Appendix A, Lemma A.1, third bullet, `BellPolynomialDraft06.tex:1041-1044` (`arXiv:2609.06281v2`).
 - **Printed statement**: For $\mathcal{M}(R) < \infty$ and $x > k \mathcal{M}(R)$, the upper bound is printed as $\frac{1}{k} \ln(1 - \mathcal{D}^{(k)}(x, r)) \le \ln(F(R) / F(r)) - \frac{x}{k} \ln(s / r)$, where $s$ is not bound by the third bullet.
 - **Counterexample**: For any $r > 0$, $k \ge 1$, and $x > 0$, choosing $s > R$ sufficiently large makes $\ln(F(R) / F(r)) - \frac{x}{k} \ln(s / r)$ arbitrarily negative and strictly smaller than $\frac{1}{k} \ln(1 - \mathcal{D}^{(k)}(x, r))$. This is formalized in `Papers.arxiv_2609_06281.exists_div_log_one_sub_cdfDK_gt_unbound_s`.
 - **Formalized statement**: Taking the boundary limit $s \to R^-$ in the Chebyshev upper bound (`BellPolynomialDraft06.tex:1018-1021, 1100`), $s$ is replaced by $R$:
@@ -66,7 +68,7 @@ Lean 4 formalization of Sophia Li and Shannon Starr, *About the Cramér Large De
 
 ### 6. Appendix A, Theorem A.2: Omitted $\lim_{k \to \infty}$ in Display Equations (`BellPolynomialDraft06.tex:1108, 1113`)
 
-- **Location**: Appendix A, Theorem A.2, `BellPolynomialDraft06.tex:1102-1116` (`arXiv:2609.06281v1`).
+- **Location**: Appendix A, Theorem A.2, `BellPolynomialDraft06.tex:1102-1116` (`arXiv:2609.06281v2`).
 - **Printed statement**: The display equations at lines 1108 and 1113 write $\frac{1}{k} \ln(\mathcal{D}^{(k)}(k \mathcal{M}(s), r)) = \ln(F(s) / F(r)) - \mathcal{M}(s) \ln(s / r)$ (and analogously for $1 - \mathcal{D}^{(k)}(k \mathcal{M}(s), r)$) without the $\lim_{k \to \infty}$ operator shown in the theorem's proof at lines 1094–1095.
 - **Counterexample**: For any combinatorial sequence $w$ with $R > 0$, any $r \in (0, R)$, and any fixed $k \ge 1$, as $s \to r^-$ the left-hand side is bounded above by $\frac{1}{k} \ln(\mathcal{D}^{(k)}(k \mathcal{M}(r), r)) < 0$ whereas the right-hand side tends to $0$, so there exists $s \in (0, r)$ where the fixed-$k$ equality fails. This is formalized in `Papers.arxiv_2609_06281.exists_div_log_cdfDK_ne_of_fixed_k`.
 - **Formalized statement**: With the asymptotic limit $\lim_{k \to \infty}$ restored (matching lines 1094–1095 of the proof), both regimes $s \in (0, r)$ and $s \in (r, R)$ hold and are formalized in `Papers.arxiv_2609_06281.tendsto_div_log_cdfDK_atTop` and `Papers.arxiv_2609_06281.tendsto_div_log_one_sub_cdfDK_atTop`.
@@ -76,7 +78,7 @@ Lean 4 formalization of Sophia Li and Shannon Starr, *About the Cramér Large De
 - **Title**: *About the Cramér Large Deviation Property for Bell Polynomials*
 - **Author(s)**: Sophia Li, Shannon Starr
 - **Copyright**: Copyright © 2026 Sophia Li, Shannon Starr (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2609.06281 (`arXiv:2609.06281v1`); arXiv math.CO (2026)
+- **Source**: https://arxiv.org/abs/2609.06281 (`arXiv:2609.06281v2`); arXiv math.CO (2026)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion [Formalization Notes](#formalization-notes) files are an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.

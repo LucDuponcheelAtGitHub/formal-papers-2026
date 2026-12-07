@@ -29,7 +29,7 @@ import Mathlib.Tactic.Linarith
 Canonical ordered `k`-ary slot trees (`GenHyperbolic.BilabelledSlotTree`) and increasing
 bilabelled `k`-ary trees on `n` vertices (`GenHyperbolic.BilabelledTree`, $\mathcal{I}_n^{(k)}$),
 whose vertex label sets are disjoint pairs partitioning $\{1, \ldots, 2n\}$ and strictly increase
-along parent-to-child edges, following Bishal Deb (`arXiv:2610.37931v2`, Section 2.1).
+along parent-to-child edges, following Bishal Deb (`arXiv:2610.37931v1`, Section 2.1).
 
 ## Main declarations
 

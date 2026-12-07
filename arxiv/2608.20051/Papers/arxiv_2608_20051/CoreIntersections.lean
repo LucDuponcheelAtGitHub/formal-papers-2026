@@ -35,23 +35,22 @@ Lean with standard axioms.
   geometric auxiliary BTF partitions.
 - `Papers.arxiv_2608_20051.liminalPoset_counterexample`,
   `Papers.arxiv_2608_20051.dRowECol_counterexample`: `Fin 6` counterexamples to the unqualified
-  liminal bijection/lattice claims and Remark (b).
+  liminal bijection/lattice claims and Remark 8.12(b).
 
 ## Source correspondence
 
 Corresponds to `GridModelFinal_rev.tex`, Section 8
-( and Remarks (a)--(b) and geometric interpretation,
-lines 1712--1798).
+(Theorem 8.11, Remarks 8.12(a)--(b), and Remark 8.13, lines 1712--1798).
 
 ## Formalization Notes
 
-- Section 8 (--, `arXiv:2608.20051` lines
+- Section 8 (Propositions 8.7--8.8, Corollary 8.9, Remark 8.10, `arXiv:2608.20051` lines
   1640--1710): on `liminalPosetBrick` (`Fin 6`, balanced liminal), `LowerSet` has `5` ideals vs.
   `3` MHs/MPISs, `⊥` and `⊤` are inadmissible, and `{0, 1, 5}` and `{0, 2, 4}` have no join
   (`liminalPoset_counterexample`).
-- Section 8 ( Remark (b), `arXiv:2608.20051` lines 1787--1792):
-  `E.row × D.col` is always a hole (`brick_eRow_dCol_isHole`), yet edges may join `E.col` to
-  `D.row` (`dRowECol_counterexample` on `Fin 6`).
+- Section 8 (Remark 8.12(b), `arXiv:2608.20051` lines 1787--1792): `E.row × D.col` is always a
+  hole (`brick_eRow_dCol_isHole`), yet edges may join `E.col` to `D.row`
+  (`dRowECol_counterexample` on `Fin 6`).
 -/
 
 public section
@@ -123,8 +122,7 @@ private lemma iInter_brick_prod_eq {α : Type*} (f g : α → Finset V) (A B : F
   · exact ⟨fun h ↦ ⟨h₁ ▸ (h u₁).1, h₂ ▸ (h u₂).2⟩,
       fun ⟨hy, hx⟩ u ↦ ⟨(hmem u).1 hy, (hmem u).2 hx⟩⟩
 
-/-- Theorem  (1): intersection of all maximum holes equals
-`E.row × D.col`. -/
+/-- Theorem 8.11 (1): intersection of all maximum holes equals `E.row × D.col`. -/
 theorem ExcessiveDecomp.iInter_maxHole_eq {G : SimpleGraph V} {T₀ D E : Brick V}
     (dec : ExcessiveDecomp G T₀) (hle : T₀.col.card ≤ T₀.row.card)
     (hD : dec.dBlock = some D) (hE : dec.eBlock = some E)
@@ -138,8 +136,7 @@ theorem ExcessiveDecomp.iInter_maxHole_eq {G : SimpleGraph V} {T₀ D E : Brick 
   iInter_brick_prod_eq (fun V₀ ↦ V₀.1.row) (fun V₀ ↦ V₀.1.col) E.row D.col Vt Vb ht hb
     fun V₀ ↦ dec.mem_maxHole_of_dBlock_of_eBlock hle hD hE hno_blocks V₀.2
 
-/-- Theorem  (2): intersection of all minimum covering bricks
-equals `D.row × E.col`. -/
+/-- Theorem 8.11 (2): intersection of all minimum covering bricks equals `D.row × E.col`. -/
 theorem ExcessiveDecomp.iInter_minCoveringBrick_eq {G : SimpleGraph V} {T₀ D E : Brick V}
     (dec : ExcessiveDecomp G T₀) (hle : T₀.col.card ≤ T₀.row.card)
     (hD : dec.dBlock = some D) (hE : dec.eBlock = some E)
@@ -193,8 +190,7 @@ private lemma isMinProperVertexCover_of_minCoveringBrick {G : SimpleGraph V} {T�
   dsimp only at hv; rw [hLv, Brick.card_verts_eq_vcount, ← hv, Brick.card_verts_eq_vcount]
   exact U.2.2 _ (pcsEquivCoveringBrick G T₀ ⟨L', hL'⟩).2
 
-/-- Remark (a) of Theorem : common vertices of all MPISs and MPCSs.
--/
+/-- Remark 8.12(a) of Theorem 8.11: common vertices of all MPISs and MPCSs. -/
 theorem ExcessiveDecomp.iInter_mpis_and_mpcs_eq {G : SimpleGraph V} {T₀ D E : Brick V}
     (dec : ExcessiveDecomp G T₀) (hle : T₀.col.card ≤ T₀.row.card)
     (hD : dec.dBlock = some D) (hE : dec.eBlock = some E)
@@ -235,7 +231,7 @@ theorem ExcessiveDecomp.iInter_mpis_and_mpcs_eq {G : SimpleGraph V} {T₀ D E : 
       exact hv.elim (fun hR ↦ Or.inr (Set.mem_iInter.mp (hmc.1.symm ▸ Finset.mem_coe.mpr hR) U))
         fun hC ↦ Or.inl (Set.mem_iInter.mp (hmc.2.1.symm ▸ Finset.mem_coe.mpr hC) U)
 
-/-- Remark (b) of Theorem : `E.row × D.col` is always a hole in `T₀`
+/-- Remark 8.12(b) of Theorem 8.11: `E.row × D.col` is always a hole in `T₀`
 (so no edges join `D.col` to `E.row`; edges may still join `E.col` to `D.row`, see
 `dRowECol_counterexample`). -/
 theorem ExcessiveDecomp.brick_eRow_dCol_isHole {G : SimpleGraph V} {T₀ D E : Brick V}
@@ -607,7 +603,7 @@ def dRowEColDecomp : ExcessiveDecomp dRowEColGraph dRowEColBrick where
       rcases hB with rfl | rfl <;> rw [isSubBrick_iff] <;> decide,
     by decide, fun y ↦ by fin_cases y <;> decide, fun x ↦ by fin_cases x <;> decide⟩, by decide⟩
 
-/-- Remark (b) counterexample (`Fin 6`): `E.row × D.col` is a hole while `2 ∈ E.verts` and
+/-- Remark 8.12(b) counterexample (`Fin 6`): `E.row × D.col` is a hole while `2 ∈ E.verts` and
 `3 ∈ D.verts` are adjacent in `dRowEColGraph`. -/
 theorem dRowECol_counterexample :
     IsAmbientGraph dRowEColGraph dRowEColBrick ∧

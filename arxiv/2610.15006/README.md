@@ -1,14 +1,16 @@
-# DisCo Algebra: Why Disintegration and Combination Are Not Inverses (`arXiv:2610.15006v1`)
+# DisCo Algebra: Why Disintegration and Combination Are Not Inverses (`arXiv:2610.15006v3`)
+
+> This formalization is of v3 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
 
 Lean 4 formalization of Xuexing Lu, *DisCo Algebra: Why Disintegration and Combination Are Not
-Inverses* (`arXiv:2610.15006v1`, compiled source `Disco___1.tex`).
+Inverses* (`arXiv:2610.15006v3`, compiled source `Disco___1.tex`).
 
 ## Source & Attribution
 
 - **Title**: *DisCo Algebra: Why Disintegration and Combination Are Not Inverses*
 - **Author(s)**: Xuexing Lu
 - **Copyright**: Copyright © 2026 Xuexing Lu (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2610.15006v1 (`arXiv:2610.15006v1`)
+- **Source**: https://arxiv.org/abs/2610.15006v3 (`arXiv:2610.15006v3`)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion [Formalization Notes](#formalization-notes) are an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
@@ -135,7 +137,7 @@ lake exe axioms \
 
 All section, theorem, and line-span references cite the staged compiled LaTeX source
 `Disco___1.tex` (692 lines) of Xuexing Lu, *DisCo Algebra: Why Disintegration and Combination Are
-Not Inverses* (`arXiv:2610.15006v1`). Relative to an earlier 452-line draft (`Disco1.tex`),
+Not Inverses* (`arXiv:2610.15006v3`). Relative to an earlier 452-line draft (`Disco1.tex`),
 `Disco___1.tex` introduces several mathematical corrections that are faithfully reflected and
 formally verified in Lean 4 inside `namespace Papers.arxiv_2610_15006` under standard Lean axioms
 (`propext`, `Classical.choice`, `Quot.sound`):

@@ -22,18 +22,18 @@ import Mathlib.MeasureTheory.Integral.Prod
 /-!
 # Low-Momentum Bounds and Lemma 1 for Two-Dimensional Mixed Bessel Cutoff Regularization
 
-Formalizes Steps 4–5 and Lemma 1 (`\label{35-l-1}`) from Section 4.3 (`\label{sec:35:3}`,
-`35-eng.tex` lines 810–870, equations `\label{35-r-1}`, `\label{35-f-7}`, `\label{35-f-6}`,
-`\label{35-f-8}`) of A. V. Ivanov and I. V. Korenev,
+Formalizes Steps 4–5 and Lemma 1 from Section 4.3 (
+`35-eng.tex` lines 810–870, Eqs. (55), (54), Eq. (56),
+Eq. (57)) of A. V. Ivanov and I. V. Korenev,
 *Quasi-local probability averaging in the context of cutoff regularization*
 (`arXiv:2603.28235v1`), under standard Lean axioms.
 
 ## Main declarations
 
 * `lemma_1_step4`: uniform low-momentum bound `|υ̂(+∞, t) - κ_α υ̂(α, t)| ≤ V₂` on `[0, 1 / 2]`
-  via Bessel's integral representation and the oscillatory Fresnel estimate (`\label{35-r-1}`).
+  via Bessel's integral representation and the oscillatory Fresnel estimate (Eq. (55)).
 * `lemma_1_step5`: low-momentum decay `|θ_{j,3}^α| ≤ Θ₃ ln(α) / √α` via integration by parts.
-* `lemma_1_theta_bounds` (`\label{35-l-1}`) and `tendsto_theta2D_atTop`: asymptotic bounds for
+* `lemma_1_theta_bounds` (Lemma 1) and `tendsto_theta2D_atTop`: asymptotic bounds for
   `θ_{j,1}^α`, `θ_{j,2}^α`, `θ_{j,3}^α`, and `θ_j^α`, and vanishing of `θ_j^α` as `α → +∞`.
 -/
 
@@ -46,7 +46,7 @@ namespace Papers.arxiv_2603_28235
 open Filter MeasureTheory Set Topology
 open scoped Real
 
-/-! ### 1. Step 4: low-momentum uniform bound via Fresnel integrals (`35-r-1`) -/
+/-! ### 1. Step 4: low-momentum uniform bound via Fresnel integrals (Eq. (55)) -/
 
 private lemma continuous_besselJ_zero_local : Continuous (Real.besselJ 0) := by
   simpa using Real.continuous_besselJ_natCast 0
@@ -188,7 +188,7 @@ private lemma abs_integral_besselJ_zero_mul_cos_sub_le {t α R : ℝ}
       ≤ Real.pi⁻¹ * (12 * √Real.pi) * Real.pi := hθ_int
     _ = 12 * √Real.pi := by field_simp [Real.pi_ne_zero]
 
-/-- **Step 4 of Lemma 1** (`35-r-1` uniform bound): there exist `N > 1` and `V₂ > 0` such that
+/-- **Step 4 of Lemma 1** (Eq. (55) uniform bound): there exist `N > 1` and `V₂ > 0` such that
 `|υ̂(+∞, t) - κ_α υ̂(α, t)| ≤ V₂` for all `α > N` and all `t ∈ [0, 1 / 2]`. -/
 theorem lemma_1_step4 :
     ∃ N > (1 : ℝ), ∃ V₂ > (0 : ℝ), ∀ α > N, ∀ t ∈ Icc (0 : ℝ) (1 / 2),
@@ -283,7 +283,7 @@ theorem lemma_1_step4 :
     (tendsto_integral_besselJ_zero_mul_one_tail ht.1 hα0)
     ((eventually_ge_atTop (α / 2)).mono fun R hR ↦ abs_le.mp (hfinite R hR)))
 
-/-! ### 2. Step 5: low-momentum region `t ∈ (0, 1/2]` and Lemma 1 (`\label{35-l-1}`) -/
+/-! ### 2. Step 5: low-momentum region `t ∈ (0, 1/2]` and Lemma 1 -/
 
 private lemma ibp_besselJ_zero_mul_one_tail {t α : ℝ} (ht : 0 < t) (ht1 : t < 1) (hα : 0 < α) :
     ∃ I_tail : ℝ,
@@ -858,7 +858,7 @@ theorem lemma_1_step5 {j : ℕ} (hj : 1 ≤ j) :
       ≤ 2 * Real.pi * (K₃ * ((2 * √2 + C_tail) * Real.log α / √α)) := by gcongr
     _ = Θ₃ * Real.log α / √α := by dsimp [Θ₃]; ring
 
-/-- **Lemma 1** (`\label{35-l-1}`): for each fixed `j ≥ 1`, there exist `N > 1` and constants
+/-- **Lemma 1**: for each fixed `j ≥ 1`, there exist `N > 1` and constants
 `Θ_{j,1}, Θ_{j,2}, Θ_{j,3} > 0` such that for all `α > N`,
 `|θ_{j,1}^α| ≤ Θ_{j,1} ln(α) / α`, `|θ_{j,2}^α| ≤ Θ_{j,2} / √α`,
 `|θ_{j,3}^α| ≤ Θ_{j,3} ln(α) / √α`, and `|θ_j^α| ≤ (Θ_{j,1} + Θ_{j,2} + Θ_{j,3}) ln(α) / √α`. -/

@@ -4,7 +4,7 @@ module
    Adapted (AI-generated Lean 4 formalization) from: Sebastiano Cominelli, Régis Cottereau,
    Sergey Gavrilyuk, Bruno Lombard, Fabien Petitpas, "Strongly non-linear continuous model for
    wave propagation in 2D granular media: derivation and hyperbolicity analysis",
-   arXiv:2610.31738 (v1), https://arxiv.org/abs/2610.31738. Original paper copyright (c) 2026
+   arXiv:2610.31738 (v2), https://arxiv.org/abs/2610.31738. Original paper copyright (c) 2026
    the author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/),
    provided without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
    Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
@@ -40,7 +40,7 @@ import TauCeti.Analysis.InnerProductSpace.NormPow
 Formalization of the leading-order Eulerian equations of motion, Cauchy stress derivation,
 quasi-conservative PDE equivalence, mass-deformation determinant compatibility and 2D rescaling
 repair, and exact `x`- and `y`-direction flux Jacobians (including repaired `jacA37`) for
-`arXiv:2610.31738v1`.
+`arXiv:2610.31738v2`.
 
 ## Main declarations
 - `Papers.«arxiv-2610.31738».hasDerivAt_leadingEnergy_entry`,
@@ -64,7 +64,7 @@ repair, and exact `x`- and `y`-direction flux Jacobians (including repaired `jac
   exact `x`- and `y`-direction flux Jacobians.
 
 ## Source correspondence
-- `main_text.tex` (`arXiv:2610.31738v1`), Sections 3, 4.1, and
+- `main_text.tex` (`arXiv:2610.31738v2`), Sections 3, 4.1, and
   Appendices A, B, D (lines 510–575, 870–889, 1085–1135, 1200–1206, 1323–1324).
 
 ## Formalization notes

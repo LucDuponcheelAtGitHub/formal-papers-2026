@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Edgar A. Valenzuela Nuncio, "Compactness via
-   Consistency Properties", arXiv:2609.26509v1, https://arxiv.org/abs/2609.26509. Original paper
+   Consistency Properties", arXiv:2609.26509v2, https://arxiv.org/abs/2609.26509. Original paper
    copyright (c) 2026 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -19,7 +19,7 @@ import Mathlib.SetTheory.Cardinal.HasCardinalLT
 # Counterexamples and Sharpness Disproofs for Formalization Notes
 
 Formalizes counterexamples and hypothesis-sharpness disproofs on canonical carriers for all four
-formalization notes `(E1)`–`(E4)` in `main_1_.tex` (`arXiv:2609.26509v1`):
+formalization notes `(E1)`–`(E4)` in `main_1_.tex` (`arXiv:2609.26509v2`):
 
 - **(E1) Model Existence (Theorem 1)**:
   - `theorem_1_countably_infinite_limit_counterexample`: at `μ = ℵ₀`, `TermModel` and

@@ -12,12 +12,12 @@ module
 -/
 
 public import Mathlib.Analysis.Calculus.ImplicitFunction.ProdDomain
-public import Mathlib.Analysis.Normed.Ring.Units
 public import Mathlib.Analysis.SpecialFunctions.Exp
 public import Papers.arxiv_2604_21101.BlockJacobian
 public import Papers.arxiv_2604_21101.EnergyStability
 
 import Mathlib.Algebra.Field.GeomSum
+import Mathlib.Analysis.Normed.Ring.Units
 import Mathlib.Analysis.SpecialFunctions.Trigonometric.Deriv
 import Mathlib.Tactic.FieldSimp
 import Mathlib.Tactic.Linarith
@@ -29,21 +29,23 @@ import Mathlib.Tactic.Ring
 # Implicit Rollout Differentiation and Uniform Gradient Stability
 
 Formalization of the nonlinear mixed Galerkin rollout residual $H(X; Z, \theta) = 0$
-(`\eqref{eqn:learningProblem-index}`, `\eqref{eqn:H-Y-eqn}`), implicit differentiation of the
+(Eqs. (7)–(8)), implicit differentiation of the
 interface map $\Phi(y_{i-1}, \theta) = \mathbf{P}^\top F(\mathbf{P} y_{i-1}, \theta)$, recursive
-sensitivity unrolling (`\eqref{eqn:dydtheta-reccursive}`), Neumann-series invertibility and
-interface bounds for $\mathbf{J}_i = \mathbf{J} + h \mathbf{N}_i$ (Lemma `lem:bounded_J_i`),
-uniform gradient boundedness (Theorem `thm:bounded_jacobian` and fixed-step remark), and a
+sensitivity unrolling (Eq. (9)), Neumann-series invertibility and
+interface bounds for $\mathbf{J}_i = \mathbf{J} + h \mathbf{N}_i$ (Lemma 8),
+uniform gradient boundedness (Theorem 4 and Remark 1), and a
 concrete non-degenerate rollout witness.
 
 ## Main declarations
 
 * `RolloutState`, `InterfaceState`, `rolloutResidual`, `perturbMat`:
   rollout state/interface spaces, residual $H(X; Z, \theta)$, and Jacobian perturbation block.
-* `rolloutResidual_eq_affine_add_nonlinear`, `hasStrictFDerivAt_rolloutResidual`,
-  `implicit_rollout_step_fderiv`: Fréchet derivative of $H$ and implicit step differentiation.
+* `rolloutResidual_eq_affine_add_nonlinear`, `rolloutResidual_eq_zero_iff_isMixedGalerkinStep`,
+  `hasStrictFDerivAt_rolloutResidual`, `implicit_rollout_step_fderiv`:
+  Fréchet derivative of $H$, equivalence with `IsMixedGalerkinStep` under `nHat ↦ -nHat`, and
+  implicit step differentiation.
 * `rolloutSensitivity`, `suffixProd`, `rollout_sensitivity_unroll`, `norm_rolloutSensitivity_le`:
-  recursive parameter sensitivity `\eqref{eqn:dydtheta-reccursive}` and operator norm bound.
+  recursive parameter sensitivity (Eq. (9)) and operator norm bound.
 * `perturbed_jacobian_isUnit`, `perturbed_interface_bounds`:
   invertibility and interface norm bounds for $\mathbf{J}_i = \mathbf{J} + h \mathbf{N}_i$.
 * `rollout_hasFDerivAt_sensitivity`, `uniform_bounded_jacobian`,
@@ -53,7 +55,7 @@ concrete non-degenerate rollout witness.
   and fixed-step), end-to-end rollout theorems, and concrete non-degenerate witness.
 -/
 
-@[expose] public section
+public section
 
 noncomputable section
 
@@ -160,9 +162,16 @@ def nlEmbed (M : ℕ) : EuclideanSpace ℝ (Fin M) →L[ℝ] RolloutState M :=
       map_add' := fun x y ↦ by ext i; rcases i with (r | a) | (⟨⟩ | ⟨⟩) <;> simp
       map_smul' := fun c x ↦ by ext i; rcases i with (r | a) | (⟨⟩ | ⟨⟩) <;> simp }
 
+theorem nlEmbed_apply (M : ℕ) (v : EuclideanSpace ℝ (Fin M)) :
+    nlEmbed M v = WithLp.toLp 2 (Sum.elim (Sum.elim (fun _ ↦ 0) v.ofLp) (fun _ ↦ 0)) := by
+  unfold nlEmbed; rfl
+
 /-- Mass-weighted nonlinear embedding `v ↦ (0, M_Q v, 0, 0) = h • nlEmbed M v`. -/
 def nlLift (M : ℕ) (h : ℝ) : EuclideanSpace ℝ (Fin M) →L[ℝ] RolloutState M :=
   h • nlEmbed M
+
+theorem nlLift_def (M : ℕ) (h : ℝ) : nlLift M h = h • nlEmbed M := by
+  unfold nlLift; rfl
 
 private lemma projJ_apply (M : ℕ) (X : RolloutState M) (r : Fin (M + 1)) :
     (projJ M X).ofLp r = X.ofLp (Sum.inl (Sum.inl r)) := rfl
@@ -206,6 +215,11 @@ def perturbMat {M : ℕ} (dNdJ : Matrix (Fin M) (Fin (M + 1)) ℝ)
     (dNdu : Matrix (Fin M) (Fin M) ℝ) : Matrix (BlockIdx M) (BlockIdx M) ℝ :=
   Matrix.fromBlocks (Matrix.fromBlocks 0 0 dNdJ dNdu) 0 0 0
 
+theorem perturbMat_def {M : ℕ} (dNdJ : Matrix (Fin M) (Fin (M + 1)) ℝ)
+    (dNdu : Matrix (Fin M) (Fin M) ℝ) :
+    perturbMat dNdJ dNdu = Matrix.fromBlocks (Matrix.fromBlocks 0 0 dNdJ dNdu) 0 0 0 := by
+  unfold perturbMat; rfl
+
 private lemma matCLM_perturbMat {M : ℕ} (dNdJ : Matrix (Fin M) (Fin (M + 1)) ℝ)
     (dNdu : Matrix (Fin M) (Fin M) ℝ) :
     matCLM (perturbMat dNdJ dNdu) =
@@ -237,7 +251,8 @@ theorem norm_matCLM_perturbMat_le {M : ℕ} (dNdJ : Matrix (Fin M) (Fin (M + 1))
     _ = ‖matCLM dNdJ‖ + ‖matCLM dNdu‖ := by ring
 
 /-- Nonlinear single-step rollout residual `H(X; Z, θ) ∈ ℝ^{2M+3}` encoding the four block
-equations of `\eqref{eqn:learningProblem-index}` and `\eqref{eqn:H-Y-eqn}`. -/
+equations of Eqs. (7)–(8) (Appendix B writes
+`δ J_i + M_Q N_hat = 0`, matching `nHat ↦ -nHat` relative to `IsMixedGalerkinStep`). -/
 def rolloutResidual (M : ℕ) (h : ℝ) {P : Type*}
     (nHat : EuclideanSpace ℝ (Fin M) → EuclideanSpace ℝ (Fin (M + 1)) → P →
       EuclideanSpace ℝ (Fin M))
@@ -309,6 +324,57 @@ theorem rolloutResidual_eq_of_interface (M : ℕ) (h : ℝ) {P : Type*}
   rw [rolloutResidual_eq_affine_add_nonlinear,
     couplingMat_eq_neg_mortarLift_mul_interfaceProj_transpose, matCLM_neg, matCLM_mul]
   simp [sub_eq_add_neg]
+
+/-- Exact equivalence between the Appendix B rollout residual `rolloutResidual M h nHat X Z θ = 0`
+and the Section 4 mixed Galerkin system `IsMixedGalerkinStep` with negated forcing `-nHat`
+together with nodal flux and mortar interface continuity. -/
+theorem rolloutResidual_eq_zero_iff_isMixedGalerkinStep (M : ℕ) (h : ℝ) {P : Type*}
+    (nHat : EuclideanSpace ℝ (Fin M) → EuclideanSpace ℝ (Fin (M + 1)) → P →
+      EuclideanSpace ℝ (Fin M))
+    (X Z : RolloutState M) (θ : P) :
+    rolloutResidual M h nHat X Z θ = 0 ↔
+      IsMixedGalerkinStep M h (projJ M X).ofLp (projU M X).ofLp
+        (X.ofLp (Sum.inr (Sum.inr ()))) (X.ofLp (Sum.inr (Sum.inl ())))
+        (-(nHat (projU M X) (projJ M X) θ).ofLp) ∧
+      (projJ M X).ofLp ⟨0, Nat.succ_pos M⟩ = (projJ M Z).ofLp ⟨M, Nat.lt_succ_self M⟩ ∧
+      X.ofLp (Sum.inr (Sum.inr ())) = Z.ofLp (Sum.inr (Sum.inl ())) := by
+  constructor
+  · intro hzero
+    refine ⟨⟨?_, ?_⟩, ?_, ?_⟩
+    · ext r
+      have hr := congrArg (fun v : RolloutState M ↦ v.ofLp (Sum.inl (Sum.inl r))) hzero
+      simpa [rolloutResidual, eLast_apply, eFirst_apply] using hr
+    · ext a
+      have ha := congrArg (fun v : RolloutState M ↦ v.ofLp (Sum.inl (Sum.inr a))) hzero
+      simp only [rolloutResidual, WithLp.ofLp_toLp, Sum.elim_inl, Sum.elim_inr,
+        WithLp.ofLp_zero, Pi.zero_apply] at ha
+      rw [Matrix.mulVec_neg]
+      simp only [Pi.neg_apply]
+      linarith
+    · have hj := congrArg (fun v : RolloutState M ↦ v.ofLp (Sum.inr (Sum.inl ()))) hzero
+      simp only [rolloutResidual, WithLp.ofLp_toLp, Sum.elim_inr, Sum.elim_inl,
+        WithLp.ofLp_zero, Pi.zero_apply] at hj
+      exact sub_eq_zero.mp hj
+    · have hl := congrArg (fun v : RolloutState M ↦ v.ofLp (Sum.inr (Sum.inr ()))) hzero
+      simp only [rolloutResidual, WithLp.ofLp_toLp, Sum.elim_inr,
+        WithLp.ofLp_zero, Pi.zero_apply] at hl
+      exact sub_eq_zero.mp hl
+  · rintro ⟨⟨hflux, hmom⟩, hj, hl⟩
+    ext i
+    rcases i with (r | a) | (⟨⟩ | ⟨⟩)
+    · have hr := congrArg (fun v ↦ v r) hflux
+      simpa [rolloutResidual, eLast_apply, eFirst_apply] using hr
+    · have ha := congrArg (fun v ↦ v a) hmom
+      simp only [Matrix.mulVec_neg, Pi.neg_apply] at ha
+      simp only [rolloutResidual, WithLp.ofLp_toLp, Sum.elim_inl, Sum.elim_inr,
+        WithLp.ofLp_zero, Pi.zero_apply]
+      linarith
+    · simp only [rolloutResidual, WithLp.ofLp_toLp, Sum.elim_inr, Sum.elim_inl,
+        WithLp.ofLp_zero, Pi.zero_apply]
+      exact sub_eq_zero.mpr hj
+    · simp only [rolloutResidual, WithLp.ofLp_toLp, Sum.elim_inr,
+        WithLp.ofLp_zero, Pi.zero_apply]
+      exact sub_eq_zero.mpr hl
 
 /-- Exact strict Fréchet derivative of `((Z, θ), X) ↦ H(X; Z, θ)` with
 `∂_X H = J + h N_i`, `∂_Z H = K`, and `∂_θ H = R_i`. -/
@@ -435,7 +501,7 @@ theorem implicit_rollout_step_fderiv {M : ℕ} (h : ℝ)
     rw [hD_eq]
     exact hcomp
 
-/-! ### Recursive Parameter Sensitivity Unrolling (`\eqref{eqn:dydtheta-reccursive}`) -/
+/-! ### Recursive Parameter Sensitivity Unrolling (Eq. (9)) -/
 
 /-- Recursive parameter sensitivity `∂y_N / ∂θ`:
 `S 0 = 0` and `S (i + 1) = A (i + 1) ∘L S i - B (i + 1)`. -/
@@ -445,6 +511,18 @@ def rolloutSensitivity {P : Type*} [NormedAddCommGroup P] [NormedSpace ℝ P] :
   | 0, _, _ => 0
   | i + 1, A, B => (A (i + 1)).comp (rolloutSensitivity i A B) - B (i + 1)
 
+theorem rolloutSensitivity_eq_zero {P : Type*} [NormedAddCommGroup P] [NormedSpace ℝ P]
+    (A : ℕ → (InterfaceState →L[ℝ] InterfaceState)) (B : ℕ → (P →L[ℝ] InterfaceState)) :
+    rolloutSensitivity 0 A B = 0 := by
+  unfold rolloutSensitivity; rfl
+
+theorem rolloutSensitivity_eq_succ {P : Type*} [NormedAddCommGroup P] [NormedSpace ℝ P]
+    (i : ℕ) (A : ℕ → (InterfaceState →L[ℝ] InterfaceState))
+    (B : ℕ → (P →L[ℝ] InterfaceState)) :
+    rolloutSensitivity (i + 1) A B =
+      (A (i + 1)).comp (rolloutSensitivity i A B) - B (i + 1) := by
+  simp only [rolloutSensitivity]
+
 /-- Ordered propagator product `A N ∘L ... ∘L A (k + 1)` (identity for `N ≤ k`). -/
 def suffixProd (A : ℕ → (InterfaceState →L[ℝ] InterfaceState)) (k : ℕ) :
     ℕ → (InterfaceState →L[ℝ] InterfaceState)
@@ -452,7 +530,17 @@ def suffixProd (A : ℕ → (InterfaceState →L[ℝ] InterfaceState)) (k : ℕ)
   | n + 1 =>
     if k ≤ n then (A (n + 1)).comp (suffixProd A k n) else ContinuousLinearMap.id ℝ InterfaceState
 
-/-- Exact unrolling of the recursive parameter sensitivity (`\eqref{eqn:dydtheta-reccursive}`). -/
+theorem suffixProd_eq_zero (A : ℕ → (InterfaceState →L[ℝ] InterfaceState)) (k : ℕ) :
+    suffixProd A k 0 = ContinuousLinearMap.id ℝ InterfaceState := by
+  unfold suffixProd; rfl
+
+theorem suffixProd_eq_succ (A : ℕ → (InterfaceState →L[ℝ] InterfaceState)) (k n : ℕ) :
+    suffixProd A k (n + 1) =
+      if k ≤ n then (A (n + 1)).comp (suffixProd A k n)
+      else ContinuousLinearMap.id ℝ InterfaceState := by
+  simp only [suffixProd]
+
+/-- Exact unrolling of the recursive parameter sensitivity (Eq. (9)). -/
 theorem rollout_sensitivity_unroll {P : Type*} [NormedAddCommGroup P] [NormedSpace ℝ P]
     (N : ℕ) (A : ℕ → (InterfaceState →L[ℝ] InterfaceState))
     (B : ℕ → (P →L[ℝ] InterfaceState)) :
@@ -497,10 +585,14 @@ theorem norm_rolloutSensitivity_le {P : Type*} [NormedAddCommGroup P] [NormedSpa
       _ = β * ((∑ k ∈ Finset.range N, α ^ (k + 1)) + α ^ 0) := by
           simp only [pow_succ', ← Finset.mul_sum, pow_zero]; ring
 
-/-! ### Perturbed Jacobian Invertibility and Interface Norm Bounds (`lem:bounded_J_i`) -/
+/-! ### Perturbed Jacobian Invertibility and Interface Norm Bounds (Lemma 8) -/
 
 /-- Explicit upper bound constant `K_J(M) = (2M + 3)(M + 1)` on `‖J⁻¹‖` for `0 ≤ h ≤ 1`. -/
 def jacobianBaseInvBound (M : ℕ) : ℝ := (2 * (M : ℝ) + 3) * ((M : ℝ) + 1)
+
+theorem jacobianBaseInvBound_def (M : ℕ) :
+    jacobianBaseInvBound M = (2 * (M : ℝ) + 3) * ((M : ℝ) + 1) := by
+  unfold jacobianBaseInvBound; rfl
 
 private lemma jacobianBaseInvBound_pos (M : ℕ) : 0 < jacobianBaseInvBound M := by
   unfold jacobianBaseInvBound; positivity
@@ -508,6 +600,10 @@ private lemma jacobianBaseInvBound_pos (M : ℕ) : 0 < jacobianBaseInvBound M :=
 /-- Perturbation-size threshold `h_0(M, B_N) = min 1 (1 / (2 K_J(M) B_N + 1)) > 0`. -/
 def perturbStepThreshold (M : ℕ) (B_N : ℝ) : ℝ :=
   min 1 (1 / (2 * jacobianBaseInvBound M * B_N + 1))
+
+theorem perturbStepThreshold_def (M : ℕ) (B_N : ℝ) :
+    perturbStepThreshold M B_N = min 1 (1 / (2 * jacobianBaseInvBound M * B_N + 1)) := by
+  unfold perturbStepThreshold; rfl
 
 theorem perturbStepThreshold_pos (M : ℕ) {B_N : ℝ} (hBN : 0 ≤ B_N) :
     0 < perturbStepThreshold M B_N := by
@@ -589,7 +685,7 @@ theorem perturbed_jacobian_isUnit (M : ℕ) {B_N h : ℝ} (hBN : 0 ≤ B_N) (hh0
     IsUnit (jacobianBase M h + h • N_i) :=
   (perturbed_jacobian_factorization M hBN hh0 hh hN).1
 
-/-- Perturbed interface operator norm bounds (Lemma `lem:bounded_J_i`, `main_ncs.tex:576-581`):
+/-- Perturbed interface operator norm bounds (Lemma 8, `main_ncs.tex:576-581`):
 `‖Pᵀ J_i⁻¹‖ ≤ C_1 h^{-1/2}` and `‖Pᵀ J_i⁻¹ Q‖ ≤ 1 + c h` with `C_1, c > 0` independent of `h, N`. -/
 theorem perturbed_interface_bounds {M : ℕ} (hM : 0 < M) {B_N : ℝ} (hBN : 0 ≤ B_N) :
     let h_0 := perturbStepThreshold M B_N
@@ -650,7 +746,7 @@ theorem perturbed_interface_bounds {M : ℕ} (hM : 0 < M) {B_N : ℝ} (hBN : 0 �
           gcongr; exact norm_mortarLift_le M
       _ = 1 + c * h := by dsimp [c]; ring
 
-/-! ### Uniform Boundedness of Transformer Gradients (`thm:bounded_jacobian`) -/
+/-! ### Uniform Boundedness of Transformer Gradients (Theorem 4) -/
 
 private lemma geom_sum_one_add_mul_le_exp {c h : ℝ} (hc : 0 < c) (hh : 0 < h) (N : ℕ) :
     ∑ k ∈ Finset.range N, (1 + c * h) ^ k ≤
@@ -680,8 +776,8 @@ private lemma sensitivity_exp_bound {C_1 c h R_max T : ℝ} {M N : ℕ}
         rw [hNh, mul_inv, div_eq_mul_inv]; ring
     _ = (C_1 / c) * h ^ (-(3 / 2 : ℝ)) * R_max * (Real.exp (c * T / (M : ℝ)) - 1) := by rw [hrpow]
 
-/-- Uniform boundedness of transformer gradients under long rollouts (Theorem
-`thm:bounded_jacobian`, `main_ncs.tex:264-276`):
+/-- Uniform boundedness of transformer gradients under long rollouts (Theorem 4,
+`main_ncs.tex:264-276`):
 for the inf-sup stable `(dgP_0, P_1)` pair (`discrete_inf_sup_1d`) and uniformly bounded state
 partials `(∂_J N_hat, ∂_u N_hat)`, there exist `C, c > 0` independent of `h`, `N`, `R_max` with
 `‖∂y_N / ∂θ‖ ≤ C h^{-3/2} R_max (exp(c T / M) - 1)` for `T = N * (M * h)`. -/
@@ -722,7 +818,7 @@ theorem uniform_bounded_jacobian {M : ℕ} (hM : 0 < M)
       (mul_le_mul (hstep i hi).2.1 (hRi i hi) (norm_nonneg _) (by positivity)))
   exact hsens.trans (sensitivity_exp_bound hC1_pos.le hc_pos hh0 hR hM rfl)
 
-/-- Fixed-step gradient bound (`main_ncs.tex:278-280`, Remark after `thm:bounded_jacobian`):
+/-- Fixed-step gradient bound (`main_ncs.tex:278-280`, Remark 1 after Theorem 4):
 for any fixed finite `h > 0`, explicit invertibility of each `J_i`, and uniform inverse bounds
 `B_1, B_2`, there exist `C, c > 0` independent of `N` and `R_max` satisfying the same exponential
 bound (with verified non-singular matrix inverses `J_i * J_i⁻¹ = 1`). -/
@@ -891,7 +987,7 @@ theorem uniform_bounded_jacobian_end_to_end {M : ℕ} (hM : 0 < M)
   exact ⟨hN_deriv.differentiableAt, by rw [hN_deriv.fderiv]; exact hbound⟩
 
 /-- End-to-end fixed-step uniform gradient bound (`main_ncs.tex:278-280`, Remark after
-`thm:bounded_jacobian`): for any fixed finite `h > 0`, explicit invertibility of each `J_i`, and
+Theorem 4): for any fixed finite `h > 0`, explicit invertibility of each `J_i`, and
 uniform inverse bounds `B_1, B_2`, there exist `C, c > 0` independent of `N` and `R_max` such that
 `y_N(θ) = Pᵀ Y_N(θ)` satisfies the same `N`-independent exponential gradient bound. -/
 theorem uniform_bounded_jacobian_fixed_step_end_to_end {M : ℕ} (hM : 0 < M)

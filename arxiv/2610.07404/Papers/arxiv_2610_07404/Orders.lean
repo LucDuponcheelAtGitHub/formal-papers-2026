@@ -21,8 +21,8 @@ import TauCeti.Analysis.Convex.SubgradientImage
 # Convex Order, Increasing Convex Order, and Martingale Couplings
 
 This module formalizes the foundational stochastic order definitions and characterizations from
-Sections 1.1–1.2 and Section 3 (`\label{lem:lipschitz-tests}`) of Olivier Guéant, *Convex Order
-Beyond Dimension One: Projection Tests, Counterexamples and Gaussian Mixtures* (`arXiv:2610.07404`):
+Sections 1.1–1.2 and Section 3 (Lemma 8) of Olivier Guéant, *Convex Order Beyond Dimension One:
+Projection Tests, Counterexamples and Gaussian Mixtures* (`arXiv:2610.07404`):
 
 1. **Extended expectations of convex functions**: `extendedExpectation` in `EReal`, finiteness of
    the negative part for convex functions of `L¹` random vectors via supporting hyperplanes, and
@@ -58,9 +58,8 @@ Beyond Dimension One: Projection Tests, Counterexamples and Gaussian Mixtures* (
 * Section 1.1, Footnote 1: `extendedExpectation`,
   `lintegral_negPart_comp_lt_top_of_convexOn`, `extendedExpectation_comp_eq_coe_integral`,
   `extendedExpectation_comp_eq_top_of_not_integrable`, `extendedExpectation_convexOn_comp_eq_map`.
-* Section 1.1, Footnote 2, `\eqref{eq:stop-loss}`, quantile and equal-mean characterizations, and
-  `\label{rem:scalar-tests}`: `IncreasingConvexOrderRV`,
-  `increasingConvexOrderRV_iff_isIncreasingConvexOrder_map`,
+* Section 1.1, Footnote 2, Eq. (1), quantile and equal-mean characterizations, and Remark 1:
+  `IncreasingConvexOrderRV`, `increasingConvexOrderRV_iff_isIncreasingConvexOrder_map`,
   `increasingConvexOrderRV_iff_forall_strictMono`, `increasingConvexOrderRV_iff_stopLoss`,
   `increasingConvexOrderRV_iff_stopLoss_nonneg`, `increasingConvexOrderRV_iff_quantile`,
   `convexOrderRV_iff_increasingConvexOrderRV_and_integral_eq`, `tfae_convexOrderRV_real`,
@@ -68,7 +67,7 @@ Beyond Dimension One: Projection Tests, Counterexamples and Gaussian Mixtures* (
 * Section 1.1–1.2, Strassen's theorem, and finite-support LP criterion: `ConvexOrderRV`,
   `convexOrderRV_iff_convexOrder_map`, `convexOrderRV_iff_exists_martingaleCoupling`,
   `convexOrder_dirac_sum_iff_exists_coupling_matrix`.
-* Section 3, `\label{lem:lipschitz-tests}`: `convexOrderRV_iff_forall_lipschitz`.
+* Section 3, Lemma 8: `convexOrderRV_iff_forall_lipschitz`.
 -/
 
 public section

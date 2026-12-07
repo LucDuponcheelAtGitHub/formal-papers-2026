@@ -11,21 +11,21 @@ module
 -/
 
 public import Papers.arxiv_2607_02534.DeterminingSystemReduction
-public import Papers.arxiv_2607_02534.SymmetryCases
 
 import Mathlib.Analysis.Calculus.Deriv.Add
 import Mathlib.Analysis.Calculus.Deriv.Mul
 import Mathlib.Tactic.FieldSimp
 import Mathlib.Tactic.Linarith
 import Mathlib.Tactic.Ring
+import Papers.arxiv_2607_02534.SymmetryCases
 
 /-!
 # Exponential-Class Bidirectional Lie Group Classification
 
 Proves the exponential constitutive class (`C = C₀ e^{pu}`, `K = K₀ e^{qu}`, `E = E₀ e^{ru}`)
-exponent necessity (`r = (2q - 4p) / 3`, `\eqref{thermo:exp_constants}`) and bidirectional (`↔`)
+exponent necessity (`r = (2q - 4p) / 3`, Eq. (43)) and bidirectional (`↔`)
 group classification theorems on `{x | x 0 ≠ 0}` and `{x | 0 < x 0}` for both `ν ≠ 0`
-(`\eqref{thermo:exp_algebra_nu_nonzero}`) and `ν = 0` (`\eqref{thermo:exp_algebra_nu_zero}`) from
+(Eq. (45)) and `ν = 0` (Eq. (46)) from
 Case 1 in Section 2 of Manjit Singh and Radhika (`arXiv:2607.02534v1`).
 
 ## Main declarations
@@ -36,14 +36,14 @@ Case 1 in Section 2 of Manjit Singh and Radhika (`arXiv:2607.02534v1`).
 * `Papers.arxiv_2607_02534.exp_solvesDetSystemOn_nu_zero_iff`
 -/
 
-@[expose] public section
+public section
 
 noncomputable section
 
 namespace Papers.arxiv_2607_02534
 
 /-! ### 1. Case 1: Exponential Class
-(`\eqref{thermo:exp_class}`–`\eqref{thermo:exp_algebra_nu_zero}`) -/
+(Eq. (37)–(46)) -/
 section ExponentialClassification
 
 private lemma eval_expCombo (c_η τ₀ ξ₀ b₀ p q : ℝ) (x : Fin 4 → ℝ) :
@@ -176,7 +176,7 @@ private lemma exp_reduced_on_open {Ωz : Set ℝ} (hΩz : IsOpen Ωz) (hΩzc : I
       hB_aff (x 0) hx (x 1), hde12_rel.2, zero_mul, zero_add]
     change (1 / 2 * T + a₀) * x 3 + b₀ = c_η * (p * x 3) + b₀; rw [ha_eq]; ring
 
-/-- Exponent necessity for Case 1 (`\eqref{thermo:exp_constants}`): if `r ≠ 0`,
+/-- Exponent necessity for Case 1 (Eq. (43)): if `r ≠ 0`,
 `C₀, K₀, E₀, β, γ ≠ 0`, and `V : SmoothVecField4` satisfies `SolvesDetSystemOn` for
 `(expConstitutive C₀ p, expConstitutive K₀ q, expConstitutive E₀ r)` on `{x | 0 < x 0}` with
 `V x 2 ≠ 0` at some `x` with `0 < x 0`, then necessarily `r = (2 * q - 4 * p) / 3`. -/
@@ -239,7 +239,7 @@ private lemma exp_solvesDetSystemOn_ne_zero_extend {C₀ K₀ E₀ ν γ ρ β p
     rw [hxm]; exact hcl (le_refl (0 : ℝ))
   · exact hV_pos x hx
 
-/-- Bidirectional Case 1 classification (`ν ≠ 0`, `\eqref{thermo:exp_algebra_nu_nonzero}`):
+/-- Bidirectional Case 1 classification (`ν ≠ 0`, Eq. (45)):
 on `{x | x 0 ≠ 0}`, `V : SmoothVecField4` solves `SolvesDetSystemOn` for
 `C = C₀ e^{p u}`, `K = K₀ e^{q u}`, `E = E₀ e^{(2q - 4p)/3 u}` (`2q - 4p ≠ 0`,
 `C₀, K₀, E₀, β, γ, ν ≠ 0`) iff `V ∈ algG1_1 p q`. -/
@@ -290,7 +290,7 @@ theorem exp_solvesDetSystemOn_nu_nonzero_pos_iff {C₀ K₀ E₀ ν γ ρ β p q
               | exact vecT_solvesDeterminingEqs _ _ _ ν γ ρ β z t u w
               | exact vecW_solvesDeterminingEqs _ _ _ ν γ ρ β z t u w) hW
 
-/-- Bidirectional planar Case 1 classification (`ν = 0`, `\eqref{thermo:exp_algebra_nu_zero}`):
+/-- Bidirectional planar Case 1 classification (`ν = 0`, Eq. (46)):
 on `{x | x 0 ≠ 0}`, `V : SmoothVecField4` solves `SolvesDetSystemOn` for `ν = 0` and
 `C = C₀ e^{p u}`, `K = K₀ e^{q u}`, `E = E₀ e^{(2q - 4p)/3 u}` (`2q - 4p ≠ 0`,
 `C₀, K₀, E₀, β, γ ≠ 0`) iff `V ∈ algG2_1 p q`. -/

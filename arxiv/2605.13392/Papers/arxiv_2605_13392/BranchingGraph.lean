@@ -298,6 +298,7 @@ theorem branchingFactor_sink {G : SimpleGraph V} [DecidableRel G.Adj]
     branchingFactor seq nodes hacyc ⟨{seq.lastIdx}, hsink⟩ = 1 := by
   unfold branchingFactor
   rw [WellFounded.fix_eq]
+  change (if ({seq.lastIdx} : Finset (Fin seq.len)) = {seq.lastIdx} then 1 else _) = 1
   simp
 
 /-- Recursive identity `B(A) = ∑_{C : (A, C) ∈ ℰ'} B(C)` for non-sink nodes `A ≠ {s}`
@@ -333,7 +334,7 @@ theorem maxBranchingFactor_le {G : SimpleGraph V} [DecidableRel G.Adj]
     {nodes : Finset (Finset (Fin seq.len))} (hcg : ContractionGraph seq nodes)
     {m : ℕ} (hm : ∀ A : nodes, branchingFactor seq nodes hcg.acyclic A ≤ m) :
     maxBranchingFactor seq hcg ≤ m :=
-  Finset.sup'_le _ _ fun A _ ↦ hm A
+  Finset.sup'_le _ (branchingFactor seq nodes hcg.acyclic) fun A _ ↦ hm A
 
 /-- Every node's branching factor is at most `maxBranchingFactor`. -/
 theorem le_maxBranchingFactor {G : SimpleGraph V} [DecidableRel G.Adj]

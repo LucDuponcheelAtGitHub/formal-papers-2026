@@ -1,7 +1,7 @@
 module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Omer Angel, Gourab Ray, Yinon Spinka, "A
-   noisy min-max game on trees", arXiv:2605.11539, https://arxiv.org/abs/2605.11539. Original
+   noisy min-max game on trees", arXiv:2605.11539v1, https://arxiv.org/abs/2605.11539. Original
    paper copyright (c) 2026 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -21,7 +21,7 @@ import Mathlib.Tactic
 Formalizes the basin of attraction (`thm:stability`), bootstrapped atom thresholds
 (`thm:bootstrap`), sup-norm stability of $F_\infty$ (`rem:stability`, Theorem 1.4(iii)), and the
 $\{0, 2\}$-Bernoulli boundary phase transition (`rem:random-boundary`) of Angel, Ray, and Spinka
-(`arXiv:2605.11539`) under standard Lean axioms.
+(`arXiv:2605.11539v1`) under standard Lean axioms.
 
 ## Main declarations
 
@@ -665,6 +665,7 @@ theorem limitGameCdf_atom_zero_ge {d : ℕ} (hd : 15 ≤ d) :
     filter_upwards [ae_forall_isCookieVal_edgeCookie d] with ω hω hne
     have hmem : treeRoot d ∈ defectRootComp ω := by
       by_contra hnot
+      rw [defectRootComp_def, rootConnectedComp_def] at hnot
       have hnotS : treeRoot d ∉ totalDefectSet ω := fun hS ↦ hnot fun u hu ↦
         (by simpa [treeRoot_def] using List.prefix_nil.mp (by simpa [treeRoot_def] using hu) :
           u = treeRoot d) ▸ hS
@@ -773,7 +774,7 @@ theorem bernoulliZeroTwoCdf_apply (p : ℝ) (i : ℤ) :
 /-- For $p \in [0, 1]$, `bernoulliZeroTwoCdf p` is an even integer CDF. -/
 theorem isEvenIntCdf_bernoulliZeroTwoCdf {p : ℝ} (hp : p ∈ Icc (0 : ℝ) 1) :
     IsEvenIntCdf (bernoulliZeroTwoCdf p) := by
-  refine ⟨⟨fun i j hij ↦ by
+  refine (isEvenIntCdf_def _).mpr ⟨(isIntCdf_def _).mpr ⟨fun i j hij ↦ by
       simp only [bernoulliZeroTwoCdf_apply]; split_ifs <;> linarith [hp.1, hp.2],
     tendsto_const_nhds.congr' (eventually_atBot.mpr ⟨-1, fun i hi ↦ by
       simp only [bernoulliZeroTwoCdf_apply, show ¬(2 : ℤ) ≤ i by omega,
@@ -791,7 +792,7 @@ private lemma psiOp_iterate_invShiftOp_two (d : ℕ) (G : ℤ → ℝ) (n : ℕ)
 
 private lemma isEvenIntCdf_shiftOp_two {F : ℤ → ℝ} (hF : IsEvenIntCdf F) :
     IsEvenIntCdf (shiftOp (shiftOp F)) :=
-  ⟨isIntCdf_shiftOp (isIntCdf_shiftOp hF.isIntCdf), fun i ↦ by
+  (isEvenIntCdf_def _).mpr ⟨isIntCdf_shiftOp (isIntCdf_shiftOp hF.isIntCdf), fun i ↦ by
     simpa [shiftOp_def, show 2 * (i + 1) = 2 * i + 1 + 1 by omega,
       show 2 * (i + 1) + 1 = 2 * i + 1 + 1 + 1 by omega] using
       (hF.apply_two_mul_add_one (i + 1)).symm⟩

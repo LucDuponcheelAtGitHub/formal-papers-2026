@@ -1,5 +1,7 @@
 # An Exponentially Small Gap of the Perron Vector on Independent Sets (`arXiv:2604.24077`)
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of the preprint *"An exponentially small gap of the Perron vector on independent sets"* by Hongzhang Chen, Jianxi Li, Yongtao Li, Lele Liu, and Bo Ning (`arXiv:2604.24077`, `main-4-27.tex`).
 
 ## Source & Attribution
@@ -7,7 +9,7 @@ Lean 4 formalization of the preprint *"An exponentially small gap of the Perron 
 - **Title**: *An exponentially small gap of the Perron vector on independent sets*
 - **Author(s)**: Hongzhang Chen, Jianxi Li, Yongtao Li, Lele Liu, Bo Ning
 - **Copyright**: Copyright © 2026 Hongzhang Chen, Jianxi Li, Yongtao Li, Lele Liu, Bo Ning (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2604.24077 (`arXiv:2604.24077`, `main-4-27.tex`); arXiv math.CO (2026)
+- **Source**: https://arxiv.org/abs/2604.24077 (`arXiv:2604.24077v1`, `main-4-27.tex`); arXiv math.CO (2026)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` are an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.

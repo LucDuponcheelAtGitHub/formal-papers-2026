@@ -2,8 +2,8 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Nikita Lvov, "A dynamic point of view on
-   universality for random matrices over finite local rings", arXiv:2609.10894,
-   https://arxiv.org/abs/2609.10894. Original paper copyright (c) 2026 the author(s), licensed
+   universality for random matrices over finite local rings", arXiv:2609.10894v1,
+   https://arxiv.org/abs/2609.10894v1. Original paper copyright (c) 2026 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
    statements and proofs translated and formalized in Lean 4; no endorsement by the original
@@ -29,7 +29,7 @@ import Mathlib.Probability.Kernel.Disintegration.Basic
 
 Foundational measure-theoretic, Fourier-analytic, and combinatorial inequalities for finite
 probability spaces and finite abelian groups, supporting the universality and Markov-chain
-total-variation bounds in `arXiv:2609.10894`.
+total-variation bounds in `arXiv:2609.10894v1`.
 
 ## Main declarations
 
@@ -56,14 +56,14 @@ total-variation bounds in `arXiv:2609.10894`.
 ## Source correspondence
 
 * Supports the total-variation, finite abelian Fourier, and conditioning steps underlying
-  `arXiv:2609.10894` (Section 2).
+  `arXiv:2609.10894v1` (Section 2).
 
 ## Formalization Notes
 
 None.
 -/
 
-@[expose] public section
+public section
 
 open MeasureTheory ProbabilityTheory Complex Finset
 open scoped BigOperators ENNReal NNReal ProbabilityTheory
@@ -76,6 +76,7 @@ section UniformFinMeasure
 
 /-- The uniform probability measure on a finite measurable space, defined as
 `(Fintype.card α : ℝ≥0∞)⁻¹ • Measure.count`. -/
+@[expose]
 noncomputable def uniformFinMeasure (α : Type*) [Fintype α] [MeasurableSpace α] : Measure α :=
   (Fintype.card α : ℝ≥0∞)⁻¹ • Measure.count
 
@@ -430,6 +431,7 @@ theorem probTvDist_bind_le {α β : Type*} [Fintype α] [MeasurableSpace α]
 
 /-- Conditional slice probability measure on `β` given first coordinate `a : α`, defaulting to
 `ρ.snd` when `ρ.fst {a} = 0`. -/
+@[expose]
 noncomputable def condSlice {α β : Type*} [MeasurableSpace α]
     [MeasurableSpace β] (ρ : Measure (α × β)) (a : α) : Measure β :=
   @ite _ (ρ.fst {a} = 0) (Classical.propDecidable _) ρ.snd
@@ -468,6 +470,7 @@ theorem condSlice_real_singleton {α β : Type*} [MeasurableSpace α] [Measurabl
   rfl
 
 /-- Conditional slice kernel packaged as a `Kernel α β` when `α` is finite. -/
+@[expose]
 noncomputable def condSliceKernel {α β : Type*} [Fintype α] [MeasurableSpace α]
     [MeasurableSingletonClass α] [MeasurableSpace β] (ρ : Measure (α × β)) : Kernel α β :=
   ⟨condSlice ρ, fun s _ ↦ (Set.toFinite (condSlice ρ ⁻¹' s)).measurableSet⟩

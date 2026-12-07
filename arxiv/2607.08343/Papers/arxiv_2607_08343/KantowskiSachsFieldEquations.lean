@@ -4,7 +4,7 @@ Source paper attribution (adapted work):
 Adapted (AI-generated Lean 4 formalization) from:
   Alexandre Landry,
   "Chaplygin and Polytropic Kantowski--Sachs Solutions in Teleparallel F(T) Gravity",
-  arXiv:2607.08343 (v1), https://arxiv.org/abs/2607.08343v1.
+  arXiv:2607.08343 (v2), https://arxiv.org/abs/2607.08343v2.
 Original paper copyright (c) 2026 the author(s), licensed under
 Creative Commons Attribution 4.0 International (CC BY 4.0)
 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
@@ -28,9 +28,9 @@ import Mathlib.Analysis.SpecialFunctions.Trigonometric.Deriv
 /-!
 # Kantowski--Sachs Teleparallel `F(T)` Field Equations and Sign Analysis
 
-This module formalizes Subsection 2.3 (`\label{rhoeq}`–`\label{generalreduced}`, Eqs. (15)–(20))
-and bridges Subsection 2.1 (`\label{AFE}`, Eqs. (7)–(9)) to the Kantowski--Sachs
-coframe and compatible flat spin connection of `arXiv:2607.08343v1`.
+This module formalizes Subsection 2.3 (Eqs. (15)–(20))
+and bridges Subsection 2.1 (Eqs. (6)–(8)) to the Kantowski--Sachs
+coframe and compatible flat spin connection of `arXiv:2607.08343v2`.
 
 ## Main declarations
 
@@ -50,7 +50,7 @@ coframe and compatible flat spin connection of `arXiv:2607.08343v1`.
   `Papers.arxiv_2607_08343.antisymFieldLHS_ksWeitzenbock_ne_zero`,
   `Papers.arxiv_2607_08343.symFieldRHS_ksCoframe`,
   `Papers.arxiv_2607_08343.covariantFieldRHS_ksCoframe`: Proof that `ksSpinConn` identically
-  solves the antisymmetric field equation `\label{AFE}` (unlike pure Weitzenböck `ω = 0`), and
+  solves the antisymmetric field equation Eq. (8) (unlike pure Weitzenböck `ω = 0`), and
   evaluations of both `symFieldRHS` and `covariantFieldRHS` on `ksCoframe`.
 * `Papers.arxiv_2607_08343.ksFieldRHS_bianchi_identity`,
   `Papers.arxiv_2607_08343.isKSFluidConservedOn_of_ksFieldEquations`: Exact contracted Bianchi
@@ -63,30 +63,38 @@ coframe and compatible flat spin connection of `arXiv:2607.08343v1`.
 
 ## Source correspondence
 
-* `\label{sect2}` (Section 2, Subsection 2.1 Eqs. (7)--(9) & Subsection 2.3 Eqs. (15)--(20)):
-  - `\label{AFE}` (Eq. (8)): `loweredSuperpotential_ksCoframe`, `antisymFieldLHS_ksCoframe`,
-    `antisymFieldLHS_ksWeitzenbock_02`, `antisymFieldLHS_ksWeitzenbock_ne_zero`.
-  - `\label{SFE}` (Eq. (7)) & `\label{generalFE}` (Eq. (6)): `ksEinsteinTensor`, `ksDivHS`,
+* Section 2 (Subsection 2.1 Eqs. (6)--(9) & Subsection 2.3 Eqs. (15)--(20)):
+  - Eq. (8) (`chaplygin_polytropic_KS_FTvarxiv.tex:332-334`): `loweredSuperpotential_ksCoframe`,
+    `antisymFieldLHS_ksCoframe`, `antisymFieldLHS_ksWeitzenbock_02`,
+    `antisymFieldLHS_ksWeitzenbock_ne_zero`.
+  - Eq. (7) (`chaplygin_polytropic_KS_FTvarxiv.tex:328-331`) & Eq. (6)
+    (`chaplygin_polytropic_KS_FTvarxiv.tex:318-326`): `ksEinsteinTensor`, `ksDivHS`,
     `ksDivHS_eq_coord_div`, `symFieldRHS_ksCoframe`, `covariantFieldRHS_ksCoframe`.
   - Eq. (15): `ksFluidStressTensor`, `ksLoweredStressTensor`, `trace_ksFluidStressTensor`,
     `trace_ksFluidStressTensor_isotropic`.
-  - `\label{rhoeq}` (Eq. (16)): `ksDensityFieldRHS`, `ksDensityFieldRHS_simplified`.
-  - `\label{preq}` (Eq. (17)): `ksRadialPressureFieldRHS`.
-  - `\label{pteq}` (Eq. (18)): `ksAngularPressureFieldRHS`, `ksFieldRHS_bianchi_identity`,
-    `isKSFluidConservedOn_of_ksFieldEquations`.
-  - `\label{generalreduced}` (Eq. (20)): `ksGeomDiff`,
+  - Eq. (16) (`chaplygin_polytropic_KS_FTvarxiv.tex:412-414`): `ksDensityFieldRHS`,
+    `ksDensityFieldRHS_simplified`.
+  - Eq. (17) (`chaplygin_polytropic_KS_FTvarxiv.tex:415-418`): `ksRadialPressureFieldRHS`.
+  - Eq. (18) (`chaplygin_polytropic_KS_FTvarxiv.tex:419-423`): `ksAngularPressureFieldRHS`,
+    `ksFieldRHS_bianchi_identity`, `isKSFluidConservedOn_of_ksFieldEquations`.
+  - Eq. (20) (`chaplygin_polytropic_KS_FTvarxiv.tex:438-441`): `ksGeomDiff`,
     `ksDensityFieldRHS_add_ksRadialPressureFieldRHS`, `ks_reduced_reconstruction_relation`,
     `ks_reduced_reconstruction_repaired`, `ks_reduced_reconstruction_repaired_maxwell`,
     `erratum_preq_reduced_sign_counterexample`, `erratum_preq_pteq_conservation_counterexample`.
 
 ## Formalization Notes
 
-* In `\label{preq}` and `\label{pteq}` (Eqs. (17)–(18)), the left-hand sides are printed as
-  `-\kappa p_r` and `-\kappa p_t`. Both `symFieldRHS_ksCoframe` and `covariantFieldRHS_ksCoframe`
-  (as well as `ksFieldRHS_bianchi_identity` and `IsKSFluidConservedOn`) require `+\kappa p_r` and
-  `+\kappa p_t`, and the reduced relation `\label{generalreduced}` (Eq. (20)) carries
-  `-\kappa (\rho + p_r) / F_T` rather than `+\kappa (\rho + p_r)` without `F_T` in the
-  denominator. See `README.md#formalization-notes`.
+* **Covariant and symmetric field equation sign bridge (Eqs. (6)--(7))**: `covariantFieldRHS`
+  and `symFieldRHS` in `TeleparallelGravity.lean` follow the Krššák--Saridakis conventions and
+  positive-`T` sign bridge (`F_cov(x) = -F(-x)`, `T_cov = -T`) so that
+  `covariantFieldRHS_ksCoframe` and `symFieldRHS_ksCoframe` match Eqs. (16)--(18).
+* In Eqs. (17)–(18) (`chaplygin_polytropic_KS_FTvarxiv.tex:415-423`), the left-hand sides are
+  printed as `-\kappa p_r` and `-\kappa p_t`. Both `symFieldRHS_ksCoframe` and
+  `covariantFieldRHS_ksCoframe` (as well as `ksFieldRHS_bianchi_identity` and
+  `IsKSFluidConservedOn`) require `+\kappa p_r` and `+\kappa p_t`, and the reduced relation
+  Eq. (20) (`chaplygin_polytropic_KS_FTvarxiv.tex:438-441`) carries `-\kappa (\rho + p_r) / F_T`
+  rather than `+\kappa (\rho + p_r)` without `F_T` in the denominator. See
+  `README.md#formalization-notes`.
 -/
 
 public section
@@ -447,7 +455,7 @@ theorem loweredSuperpotential_ksCoframe {A₂ A₃ : ℝ → ℝ} {t θ δ : ℝ
       neg_one_mul, neg_zero, hubbleRate_def]
   all_goals first | (ring; done) | field_simp [hA₂, hA₃]
 
-/-- Vanishing of the antisymmetric `F(T)` field equation `\label{AFE}` (Eq. (8)) on the
+/-- Vanishing of the antisymmetric `F(T)` field equation Eq. (8) on the
 Kantowski--Sachs coframe equipped with the compatible flat inertial spin connection `ksSpinConn`:
 `F_{TT} S^μ_{[ab]} ∂_μ T = 0` for all `F, δ, a, b`. -/
 theorem antisymFieldLHS_ksCoframe {A₂ A₃ : ℝ → ℝ} {t θ δ dT₀ : ℝ}
@@ -623,7 +631,7 @@ theorem antisymFieldLHS_ksWeitzenbock_02 {A₂ A₃ : ℝ → ℝ} {t θ dT₀ :
   field_simp
   ring
 
-/-- Failure of the antisymmetric field equation `\label{AFE}` in the naive Weitzenböck gauge
+/-- Failure of the antisymmetric field equation Eq. (8) in the naive Weitzenböck gauge
 `ω = 0` for nonlinear `F(T)` (`F_{TT} ≠ 0`, `T' ≠ 0`, `θ = π/4`): `antisymFieldLHS` is nonzero at
 `(0, 2)` on the diagonal KS coframe `A₂(t) = t`, `A₃(t) = t` at `t = 1`. -/
 theorem antisymFieldLHS_ksWeitzenbock_ne_zero :
@@ -675,7 +683,7 @@ theorem antisymFieldLHS_ksWeitzenbock_ne_zero :
     norm_num
 
 /-- Evaluation of the symmetric covariant `F(T)` field equation right-hand side
-`symFieldRHS` (`\label{SFE}`, Eq. (7)) on `ksEinsteinTensor`, `ksCoframe`, and
+`symFieldRHS` (Eq. (7)) on `ksEinsteinTensor`, `ksCoframe`, and
 `ksSuperpotential`: it equals `diag(RHS₁₆, RHS₁₇, RHS₁₈, RHS₁₈)`. -/
 theorem symFieldRHS_ksCoframe {F A₂ A₃ : ℝ → ℝ} {t θ δ : ℝ}
     (hA₂ : A₂ t ≠ 0) (hA₃ : A₃ t ≠ 0) (hsin : Real.sin θ ≠ 0) (a b : Fin 4) :
@@ -763,7 +771,7 @@ private theorem ksCovariantSpinContract {A₂ A₃ : ℝ → ℝ} {t θ δ : ℝ
     | (field_simp; rw [hδ]; ring)
 
 /-- First-principles evaluation of the full tensorial covariant `F(T)` field equation right-hand
-side `covariantFieldRHS` (`\label{generalFE}`, Eq. (6)) on `ksCoframe`, `ksInvCoframe`,
+side `covariantFieldRHS` (Eq. (6)) on `ksCoframe`, `ksInvCoframe`,
 `ksDivHS`, `ksSuperpotential`, `ksTorsion`, and `ksSpinConn`: using the sign correspondence
 `F_cov(T_cov) = -F(-T_cov)` (`T_cov = -T`), `h^μ_μ covariantFieldRHS = diag(RHS₁₆, -RHS₁₇,
 -RHS₁₈, -RHS₁₈)`. -/

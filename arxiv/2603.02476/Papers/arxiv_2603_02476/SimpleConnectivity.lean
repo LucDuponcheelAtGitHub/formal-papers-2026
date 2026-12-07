@@ -389,7 +389,7 @@ theorem potential_unique_up_to_const {R : Region} (hR : R.IsSimplyConnected)
   have hp := hwalk p
   omega
 
-/-! ### Thurston's Theorem (`\label{thurstontheorem}`, `main.tex:561-565`) -/
+/-! ### Thurston's Theorem (`thurstontheorem`, `main.tex:561-565`) -/
 
 /-- The closed 1-cochain associated with a lozenge tiling `T`: `-2` on overlapped edges and `+1`
 on non-overlapped edges. -/
@@ -423,7 +423,7 @@ the square faces separating a cube `c` with `c.height ≤ h c.proj` from an uppe
   {f | f.projEdge ∈ R.edges ∧ f.base.height ≤ h f.base.proj ∧
     h (f.base.step f.dir).proj < (f.base.step f.dir).height}
 
-/-- **Thurston's Theorem (`\label{thurstontheorem}`, `main.tex:561-565`)**:
+/-- **Thurston's Theorem (`thurstontheorem`, `main.tex:561-565`)**:
 Any lozenge tiling `T` of a simply connected region `R` lifts to a monotone stepped surface
 (roof) `S ⊆ □²` whose projected square faces are precisely the lozenges of `T`, with every
 face corner lying on the single-valued height graph `v ↦ v.liftAtHeight (h v + 3)` over `R⁰`.
@@ -1404,6 +1404,6 @@ theorem tilingCochain_eq_ite {R : Region} (T : Tiling R) (e : PosEdge) :
 theorem mem_roofOfHeight_iff (R : Region) (h : TriVertex → ℤ) (f : SquareFace) :
     f ∈ roofOfHeight R h ↔
       f.projEdge ∈ R.edges ∧ f.base.height ≤ h f.base.proj ∧
-      h (f.base.step f.dir).proj < (f.base.step f.dir).height := Iff.rfl
+      h (f.base.step f.dir).proj < (f.base.step f.dir).height := by rfl
 
 end Papers.arxiv_2603_02476

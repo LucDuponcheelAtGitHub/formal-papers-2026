@@ -1,7 +1,7 @@
 module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Angshul Majumdar, "Universal NP-Hardness of
-   Clustering under General Utilities", arXiv:2603.00210, https://arxiv.org/abs/2603.00210.
+   Clustering under General Utilities", arXiv:2603.00210 (v1), https://arxiv.org/abs/2603.00210.
    Original paper copyright (c) 2026 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -30,7 +30,7 @@ import Mathlib.Data.Nat.Size
 import Mathlib.Tactic.Linarith
 
 /-!
-# Universal Clustering Problem: Core Carriers, Assumption 2.1, and `NP` Membership
+# Universal Clustering Problem: Core Carriers, Assumption 3.2, and `NP` Membership
 
 This module formalizes Sections 3.1 and 3.2 of Angshul Majumdar, *"Universal NP-Hardness of
 Clustering under General Utilities"* (`arXiv:2603.00210`), under standard Lean axioms:
@@ -38,7 +38,7 @@ Clustering under General Utilities"* (`arXiv:2603.00210`), under standard Lean a
 - **Metric instances** (`IsMetricInstanceOn`, `isMetricMatrix_iff_isMetricInstanceOn`, `UCPInput`,
   `encUCPInput`): finite rational metric spaces `(V, d)` in both abstract and explicit
   binary-encoded matrix form (`main.tex:385–391`).
-- **Explicit cluster-membership certificates and Assumption 2.1** (`IsValidKAssign`,
+- **Explicit cluster-membership certificates and Assumption 3.2** (`IsValidKAssign`,
   `partitionOfAssign`, `PartitionUtilityFamily`, `PolyTimeVerifiable`): array certificates
   `c ∈ [k]^n` (`main.tex:429`), exact bijection onto `kPartitions (Fin n) k`, and polynomial-time
   verifiability of partition utilities on multi-tape Turing machines (`assump:poly_verify`,
@@ -310,14 +310,14 @@ theorem exists_assign_of_mem_kPartitions {n k : ℕ} (hk1 : 1 ≤ k)
     · intro hiC
       rw [hpartOf_eq Cp hiC]
 
-/-! ### 3. Partition Utilities, Assumption 2.1, UCP, and `NP` Membership (`main.tex:392–430`) -/
+/-! ### 3. Partition Utilities, Assumption 3.2, UCP, and `NP` Membership (`main.tex:392–430`) -/
 
 /-- A **partition utility** family `U(Π; d) ∈ ℚ` (`main.tex:404`), mapping any finite partition `Π`
 of `Fin n` and distance function `d : Fin n → Fin n → ℚ` to a rational utility value. -/
 abbrev PartitionUtilityFamily : Type :=
   ∀ {n : ℕ}, Finpartition (univ : Finset (Fin n)) → (Fin n → Fin n → ℚ) → ℚ
 
-/-- **Assumption 2.1 (`assump:poly_verify`, `main.tex:392`)**: polynomial-time verifiability of a
+/-- **Assumption 3.2 (`assump:poly_verify`, `main.tex:392`)**: polynomial-time verifiability of a
 partition utility `U`. There exists a multi-tape Turing-machine polynomial-time evaluator on
 `(UCPInput, assign)` whose output coincides with `U(Π; d)` on every valid `k`-cluster membership
 array `assign`. -/
@@ -328,7 +328,7 @@ def PolyTimeVerifiable (U : PartitionUtilityFamily) : Prop :=
     ∀ (x : UCPInput) (assign : List ℕ) (h : IsValidKAssign x.n x.k assign),
       evalCode (x, assign) = U (partitionOfAssign h) (ucpDist x)
 
-/-- **Definition 3.2 (`def:ucp`, `main.tex:408`) — Universal Clustering Problem (UCP)**:
+/-- **Definition 3.4 (`def:ucp`, `main.tex:408`) — Universal Clustering Problem (UCP)**:
 given a finite ground type `V`, a distance/metric `d : V → V → R`, an integer
 `k ∈ {1, ..., |V|}`, and a partition utility `U`, the global optimum is
 `OPT_UCP(V, d, k; U) := max_{Π : |Π| = k} U(Π; d)`. -/
@@ -373,7 +373,7 @@ theorem exists_mem_kPartitions_eq_optUCP {V R : Type*} [Fintype V] [DecidableEq 
     exists_mem_eq_sup' (nonempty_kPartitions_iff.mpr (Or.inr ⟨hk1, hkle⟩)) fun Q ↦ U Q d
   exact ⟨P, hP, heq.symm⟩
 
-/-- **Definition 3.4 (`def:ucp_decision`, `main.tex:418`) — UCP-Decision**:
+/-- **Definition 3.5 (`def:ucp_decision`, `main.tex:418`) — UCP-Decision**:
 given an explicit metric instance `(V, d)` (`IsMetricMatrix x.n x.dist`), `k ∈ {1, ..., n}`, and
 threshold `T = x.threshold`, decide whether there exists a `k`-partition `Π` such that
 `U(Π; d) ≥ T`. -/
@@ -399,8 +399,8 @@ theorem mem_ucpDecision_iff_le_optUCP {U : PartitionUtilityFamily} {x : UCPInput
 private noncomputable def ucpWitnessPoly : Polynomial ℕ :=
   Polynomial.X * (2 * Polynomial.X + 1) + 5
 
-/-- **Proposition 3.5 (`prop:ucp_in_np`, `main.tex:423`) — Membership in `NP`**:
-under Assumption 2.1 (`PolyTimeVerifiable U`), `UCPDecision U` belongs to `NP`. -/
+/-- **Proposition 3.6 (`prop:ucp_in_np`, `main.tex:423`) — Membership in `NP`**:
+under Assumption 3.2 (`PolyTimeVerifiable U`), `UCPDecision U` belongs to `NP`. -/
 theorem ucpDecision_mem_NP {U : PartitionUtilityFamily} (hU : PolyTimeVerifiable U) :
     UCPDecision U ∈ NP encUCPInput := by
   obtain ⟨evalCode, heval_poly, heval_spec⟩ := hU

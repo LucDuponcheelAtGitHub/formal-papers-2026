@@ -1,5 +1,7 @@
 # Commuting Analytic and Co-Analytic Toeplitz Operators on the Harmonic Bergman Space
 
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 ## Source & Attribution
 
 - **Title**: *Commuting analytic and co-analytic Toeplitz operators on the harmonic Bergman space*
@@ -10,7 +12,7 @@
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` are an AI-generated mathematical formalization adapted from the source work. No endorsement by or affiliation with the original authors or copyright holders is implied.
 
 - **Authors**: Xianchi Tian, Jiawei Wang, Xianfeng Zhao
-- **Source**: `arXiv:2609.14635` (`Commuting-analytic-and-coanalytic-Toeplitz-operators-on-the-harmonic-Bergman-space-v11.tex`)
+- **Source**: `arXiv:2609.14635v2` (`Commuting-analytic-and-coanalytic-Toeplitz-operators-on-the-harmonic-Bergman-space-v11.tex`)
 - **Axioms**: standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`) — no custom axioms or external theorem stubs.
 
 ## Overview and Scope

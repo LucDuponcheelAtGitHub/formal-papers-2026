@@ -1,5 +1,7 @@
 # Tree decompositions whose trees are subgraphs: An application of Simon's factorization (`arXiv:2602.24270v1`)
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 ## Formalization Notes
 
 The notes below record two intermediate proof discrepancies encountered when formalizing Lemma 8 (lines 547–965 of `main.tex`, `arXiv:2602.24270v1`) on canonical `SimpleGraph`, `SubInterfaceGraph`, and `InterfaceGraph` carriers. Both items affect only intermediate steps in the proof of Lemma 8; the statement of Lemma 8 itself (`complexity_induce_compl_le_of_represents`) and Theorem 1 (`exists_bound_forall_connected_pathwidth_lt`) hold as stated and are proved in full under standard Lean axioms.

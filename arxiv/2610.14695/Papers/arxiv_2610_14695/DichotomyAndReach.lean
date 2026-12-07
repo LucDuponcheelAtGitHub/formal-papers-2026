@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Michael Bücker, "The price of a weak shadow
    variable: inference under nonignorable missingness as relevance vanishes", arXiv:2610.14695
-   (v1), https://arxiv.org/abs/2610.14695. Original paper copyright (c) 2026 the author(s),
+   (v3), https://arxiv.org/abs/2610.14695. Original paper copyright (c) 2026 the author(s),
    licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without
    warranties (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications:
    mathematical statements and proofs translated and formalized in Lean 4; no endorsement by the
@@ -21,11 +21,11 @@ import Mathlib.Probability.Moments.Covariance
 /-!
 # Dichotomy, Relevance Invariance, Quadratic Growth, and Scan Reach
 
-Formalizes Section 3.4 part 2 (`\label{prp-dichotomy}`, `\label{eq-binary-limit}`) and Section 4
-(`\label{sec-reach}`, `\label{prp-rho-free}`, `\label{prp-quadratic}`, `\label{thm-reach}`,
-`\label{eq-reach}`, and `\label{sec-reach-numerical}`) of Michael Bücker's "The price of a weak
+Formalizes Section 3.4 part 2 (Proposition 3.1, eq. (11)) and Section 4
+(Proposition 4.1, Proposition 4.2, Theorem 4.1,
+eq. (13), and Section 4.5) of Michael Bücker's "The price of a weak
 shadow variable: inference under nonignorable missingness as relevance vanishes"
-(`arXiv:2610.14695v1`) under standard Lean axioms.
+(`arXiv:2610.14695v3`) under standard Lean axioms.
 -/
 
 public section
@@ -40,7 +40,7 @@ section BinaryDichotomy
 variable {Ω E : Type*} [MeasurableSpace Ω] [NormedAddCommGroup E] [InnerProductSpace ℝ E]
 
 /-- Tail coefficient $E\{\pi_0 e^{-k \langle \gamma_X, X \rangle} \mathbf{1}(Y = y_0)\}$
-(`\label{prp-dichotomy}`). -/
+(Proposition 3.1). -/
 @[expose] noncomputable def binaryTailCoeff (P : Measure Ω) (π₀ : Ω → ℝ) (X : Ω → E)
     (Y : Ω → ℝ) (y₀ : ℝ) (γX : E) (k : ℕ) : ℝ :=
   ∫ ω, Set.indicator {ω' | Y ω' = y₀}
@@ -129,7 +129,7 @@ private lemma binaryTailCoeff_uniform_bounds {P : Measure Ω}
     hmono hf hk (hπ_ov.mono fun ω hπ ↦ mul_le_mul_of_nonneg_left
       (Real.exp_le_exp.mpr (abs_le.mp (abs_mul_inner_le hγX (x := X ω) k)).2) hπ.1.le)⟩
 
-/-- Binary-outcome decomposition of `∫ ω, π₀ ω * exp (-k * w ω) ∂P` (`\label{prp-dichotomy}`). -/
+/-- Binary-outcome decomposition of `∫ ω, π₀ ω * exp (-k * w ω) ∂P` (Proposition 3.1). -/
 theorem integral_mul_exp_binary_eq {P : Measure Ω} {π₀ : Ω → ℝ} {X : Ω → E} {Y : Ω → ℝ}
     (hπ_m : AEStronglyMeasurable π₀ P) (hX_m : AEStronglyMeasurable X P)
     (hY_m : AEStronglyMeasurable Y P) (hπ_ov : propensityOverlap P π₀)
@@ -158,7 +158,7 @@ theorem integral_mul_exp_binary_eq {P : Measure Ω} {π₀ : Ω → ℝ} {X : Ω
   rw [integral_congr_ae hae, integral_add (hi1.const_mul _) hi0, integral_const_mul,
     binaryTailCoeff_apply, binaryTailCoeff_apply]
 
-/-- Closed-form binary formula for `tiltFunctional` (`\label{eq-binary-limit}`). -/
+/-- Closed-form binary formula for `tiltFunctional` (eq. (11)). -/
 theorem tiltFunctional_binary_eq {P : Measure Ω} {π₀ : Ω → ℝ} {X : Ω → E} {Y : Ω → ℝ}
     (hπ_m : AEStronglyMeasurable π₀ P) (hX_m : AEStronglyMeasurable X P)
     (hY_m : AEStronglyMeasurable Y P) (hπ_ov : propensityOverlap P π₀)
@@ -174,7 +174,7 @@ theorem tiltFunctional_binary_eq {P : Measure Ω} {π₀ : Ω → ℝ} {X : Ω �
   simp only [Nat.cast_one, neg_one_mul, Nat.cast_ofNat] at h1 h2
   exact ⟨⟨h1.1, h2.1⟩, by rw [tiltFunctional_apply, h2.2, h1.2]⟩
 
-/-- **Proposition `prp-dichotomy` (i) — uniform boundedness** on `‖γX‖ ≤ R_X`. -/
+/-- **Proposition 3.1 (i) — uniform boundedness** on `‖γX‖ ≤ R_X`. -/
 theorem dichotomy_binary_uniform_bounds {P : Measure Ω} {π₀ : Ω → ℝ}
     {X : Ω → E} {Y : Ω → ℝ} (hπ_m : AEStronglyMeasurable π₀ P) (hX_m : AEStronglyMeasurable X P)
     (hY_m : AEStronglyMeasurable Y P) (hπ_ov : propensityOverlap P π₀)
@@ -232,7 +232,7 @@ theorem dichotomy_binary_uniform_bounds {P : Measure Ω} {π₀ : Ω → ℝ}
         mul_le_mul_of_nonneg_left hden (hΛ_pos.le.trans hΛ_le)]
   · exact ⟨1, 1, zero_lt_one, le_rfl, fun γX _ hγX ↦ absurd ((norm_nonneg γX).trans hγX) hR⟩
 
-/-- Curve version of `dichotomy_binary_uniform_bounds` (`\label{prp-dichotomy}`). -/
+/-- Curve version of `dichotomy_binary_uniform_bounds` (Proposition 3.1). -/
 theorem dichotomy_binary_bounded {ι : Type*} {P : Measure Ω} {π₀ : Ω → ℝ}
     {X : Ω → E} {Y : Ω → ℝ} (hπ_m : AEStronglyMeasurable π₀ P) (hX_m : AEStronglyMeasurable X P)
     (hY_m : AEStronglyMeasurable Y P) (hπ_ov : propensityOverlap P π₀)
@@ -297,7 +297,7 @@ private lemma tendsto_binaryTailCoeff_of_tendsto {ι : Type*} {P : Measure Ω} {
     (tendsto_nhdsWithin_of_tendsto_nhds_of_eventually_within _ hγX_tend
       (hγX_bound.mono fun _ hs ↦ by simpa only [Metric.mem_closedBall, dist_zero_right]))
 
-/-- **Proposition `prp-dichotomy` (i), $\gamma_Y \to -\infty$**. -/
+/-- **Proposition 3.1 (i), $\gamma_Y \to -\infty$**. -/
 theorem dichotomy_binary_limit_neg {ι : Type*} {P : Measure Ω}
     {π₀ : Ω → ℝ} {X : Ω → E} {Y : Ω → ℝ} (hπ_m : AEStronglyMeasurable π₀ P)
     (hX_m : AEStronglyMeasurable X P) (hY_m : AEStronglyMeasurable Y P)
@@ -331,7 +331,7 @@ theorem dichotomy_binary_limit_neg {ι : Type*} {P : Measure Ω}
     show 2 * γY s = γY s + γY s by ring, Real.exp_add, ← sq]
   field_simp [(Real.exp_pos (γY s)).ne']
 
-/-- **Proposition `prp-dichotomy` (i), $\gamma_Y \to +\infty$**. -/
+/-- **Proposition 3.1 (i), $\gamma_Y \to +\infty$**. -/
 theorem dichotomy_binary_limit_pos {ι : Type*} {P : Measure Ω}
     {π₀ : Ω → ℝ} {X : Ω → E} {Y : Ω → ℝ} (hπ_m : AEStronglyMeasurable π₀ P)
     (hX_m : AEStronglyMeasurable X P) (hY_m : AEStronglyMeasurable Y P)
@@ -400,7 +400,7 @@ private lemma tendsto_tiltFunctional_of_log {Ω ι : Type*} [MeasurableSpace Ω]
       (pos_of_pos_log_of_nonneg (tiltFunctional_nonneg_of_overlap hπ_ov)
         (lt_of_lt_of_le (Real.log_pos (by linarith [le_max_left (2 : ℝ) b])) hT))).mp hT)
 
-/-- **Proposition `prp-dichotomy` (ii), variance sandwich for $\log \Lambda(T w)$**. -/
+/-- **Proposition 3.1 (ii), variance sandwich for $\log \Lambda(T w)$**. -/
 theorem log_tiltFunctional_sandwich {Ω : Type*} [MeasurableSpace Ω] {P : Measure Ω}
     [IsProbabilityMeasure P] {π₀ w : Ω → ℝ} (hπ_m : AEStronglyMeasurable π₀ P)
     (hπ_ov : propensityOverlap P π₀) {T v_lo v_hi : ℝ} (hT : 0 ≤ T)
@@ -421,7 +421,7 @@ theorem log_tiltFunctional_sandwich {Ω : Type*} [MeasurableSpace Ω] {P : Measu
       (integral_pos_of_propensityOverlap hπ_m hπ_ov).ne']
   have hs := log_tiltRatio_sandwich hT hK hbdd; exact ⟨by linarith [hs.1], by linarith [hs.2]⟩
 
-/-- **Proposition `prp-dichotomy` (ii), quadratic tail explosion** for `0 < 2 * v_lo - v_hi`. -/
+/-- **Proposition 3.1 (ii), quadratic tail explosion** for `0 < 2 * v_lo - v_hi`. -/
 theorem dichotomy_tail_quadratic_growth {Ω : Type*} [MeasurableSpace Ω] {P : Measure Ω}
     [IsProbabilityMeasure P] {π₀ w : Ω → ℝ} (hπ_m : AEStronglyMeasurable π₀ P)
     (hπ_ov : propensityOverlap P π₀) {v_lo v_hi : ℝ} (hv : 0 < 2 * v_lo - v_hi)
@@ -463,7 +463,7 @@ theorem unitCurveTilt_eq {Ω E : Type*} [NormedAddCommGroup E] [InnerProductSpac
   refine ⟨?_, by simp only [unitCurveTilt_apply, mul_div_cancel₀ _ habs]⟩
   simp only [unitCurveTilt_apply, linearPred_apply, real_inner_smul_left]; field_simp [habs]; ring
 
-/-- **Proposition `prp-dichotomy` (ii), moving-curve sandwich** along `|γY s| → ∞`. -/
+/-- **Proposition 3.1 (ii), moving-curve sandwich** along `|γY s| → ∞`. -/
 theorem dichotomy_tail_curve_growth {Ω E ι : Type*} [MeasurableSpace Ω] [NormedAddCommGroup E]
     [InnerProductSpace ℝ E] {P : Measure Ω} [IsProbabilityMeasure P] {π₀ : Ω → ℝ} {X : Ω → E}
     {Y : Ω → ℝ} (hπ_m : AEStronglyMeasurable π₀ P) (hπ_ov : propensityOverlap P π₀)
@@ -522,7 +522,7 @@ theorem dichotomy_tail_curve_growth {Ω E ι : Type*} [MeasurableSpace Ω] [Norm
 
 end QuadraticDichotomy
 
-/-! ### Proposition `prp-rho-free`: Invariance under shadow relevance `ρ` -/
+/-! ### Proposition 4.1: Invariance under shadow relevance `ρ` -/
 
 section RelevanceInvariance
 
@@ -536,7 +536,7 @@ private lemma continuous_linearPred_tuple (γX : E) (γY : ℝ) :
 
 variable [MeasurableSpace E] [OpensMeasurableSpace E]
 
-/-- **Proposition `prp-rho-free`**: `tiltFunctional` depends only on `P.map (π₀, X, Y)`. -/
+/-- **Proposition 4.1**: `tiltFunctional` depends only on `P.map (π₀, X, Y)`. -/
 theorem tiltFunctional_eq_map_piXY {P : Measure Ω} {π₀ : Ω → ℝ} {X : Ω → E} {Y : Ω → ℝ}
     (h_meas : AEMeasurable (fun ω ↦ (π₀ ω, X ω, Y ω)) P) (γX : E) (γY : ℝ) :
     tiltFunctional P π₀ (fun ω ↦ linearPred γX γY (Y ω) (X ω)) =
@@ -600,7 +600,7 @@ private lemma piZeroWeightedLaw_map_linearPred_eq {P : Measure Ω} {π₀ : Ω �
   exact (setLIntegral_map (hL hA) (ENNReal.measurable_ofReal.comp (measurable_fst.div_const _))
     hφ₀).symm
 
-/-- Law invariance of `tiltedVariance` and `integrableExpSet` (`\label{prp-rho-free}`). -/
+/-- Law invariance of `tiltedVariance` and `integrableExpSet` (Proposition 4.1). -/
 theorem tiltedVariance_eq_of_map_eq {Ω' : Type*} [MeasurableSpace Ω'] {P : Measure Ω}
     {P' : Measure Ω'} {π₀ : Ω → ℝ} {X : Ω → E} {Y : Ω → ℝ} {π₀' : Ω' → ℝ} {X' : Ω' → E}
     {Y' : Ω' → ℝ} (h_meas : AEMeasurable (fun ω ↦ (π₀ ω, X ω, Y ω)) P)
@@ -659,7 +659,7 @@ theorem tiltedVariance_eq_of_map_eq {Ω' : Type*} [MeasurableSpace Ω'] {P : Mea
       ← variance_id_map (hW'.mono_ac (tilted_absolutelyContinuous Q' _)), hmap_tilted]
 
 /-- When $\pi_0 = \pi_0(X, Y)$ is measurable, `tiltFunctional` and `popESS` depend only on
-`P.map (fun ω ↦ (X ω, Y ω))` (`\label{prp-rho-free}`). -/
+`P.map (fun ω ↦ (X ω, Y ω))` (Proposition 4.1). -/
 theorem tiltFunctional_eq_of_map_XY_eq {Ω' : Type*} [MeasurableSpace Ω'] {P : Measure Ω}
     {P' : Measure Ω'} {X : Ω → E} {Y : Ω → ℝ} {X' : Ω' → E} {Y' : Ω' → ℝ} {π₀Fn : E × ℝ → ℝ}
     (hπFn : Measurable π₀Fn) (hXY : AEMeasurable (fun ω ↦ (X ω, Y ω)) P)
@@ -684,7 +684,7 @@ theorem tiltFunctional_eq_of_map_XY_eq {Ω' : Type*} [MeasurableSpace Ω'] {P : 
     popESS_eq_of_map_eq (hlift.comp_aemeasurable hXY)
       (hlift.comp_aemeasurable hXY') hmap_full n γX γY⟩
 
-/-- **Proposition `prp-rho-free`**: `tiltFunctional` and `popESS` are invariant in $\rho$ when the
+/-- **Proposition 4.1**: `tiltFunctional` and `popESS` are invariant in $\rho$ when the
 `(X, Y)` marginal law is independent of $\rho$. -/
 theorem tiltFunctional_free_of_relevance (P_rel : ℝ → Measure Ω) {X : Ω → E} {Y : Ω → ℝ}
     {π₀Fn : E × ℝ → ℝ} (hπFn : Measurable π₀Fn)
@@ -702,11 +702,11 @@ theorem tiltFunctional_free_of_relevance (P_rel : ℝ → Measure Ω) {X : Ω �
 
 end RelevanceInvariance
 
-/-! ### Proposition `prp-quadratic` and Gaussian exact identity (`sec-reach-numerical`) -/
+/-! ### Proposition 4.2 and Gaussian exact identity (Section 4.5) -/
 
 section QuadraticGrowth
 
-/-- **Proposition `prp-quadratic`**: if $[0, \infty) \subseteq \mathrm{int}(\mathcal{K}_W)$
+/-- **Proposition 4.2**: if $[0, \infty) \subseteq \mathrm{int}(\mathcal{K}_W)$
 and $\mathrm{var}_s(W) \to v_\infty$, then $\log \Lambda(T) / T^2 \to v_\infty$. -/
 theorem tendsto_log_tiltRatio_div_sq_of_tendsto_tiltedVariance {Ω : Type*} [MeasurableSpace Ω]
     {Q : Measure Ω} [IsProbabilityMeasure Q] {W : Ω → ℝ} {v_inf : ℝ}
@@ -771,7 +771,7 @@ theorem tendsto_log_tiltRatio_div_sq_of_tendsto_tiltedVariance {Ω : Type*} [Mea
     _ = ∫ s in (0 : ℝ)..T, (T - s) * g s := by
         rw [hsub, ← mul_assoc, mul_inv_cancel₀ hT.ne', one_mul]
 
-/-- Corollary of `prp-quadratic` for `tiltFunctional` under `piZeroWeightedLaw P π₀`. -/
+/-- Corollary of Proposition 4.2 for `tiltFunctional` under `piZeroWeightedLaw P π₀`. -/
 theorem tendsto_log_tiltFunctional_div_sq {Ω : Type*} [MeasurableSpace Ω] {P : Measure Ω}
     [IsProbabilityMeasure P] {π₀ w₀ : Ω → ℝ} (hπ_m : AEStronglyMeasurable π₀ P)
     (hπ_ov : propensityOverlap P π₀) {v_inf : ℝ}
@@ -792,7 +792,7 @@ theorem tendsto_log_tiltFunctional_div_sq {Ω : Type*} [MeasurableSpace Ω] {P :
     tiltRatio_smul_one_eq, Real.log_div (tiltRatio_pos hT_m h2T_m).ne'
       (integral_pos_of_propensityOverlap hπ_m hπ_ov).ne', sub_div]
 
-/-- Exact Gaussian identity (`\label{sec-reach-numerical}`):
+/-- Exact Gaussian identity (Section 4.5):
 $\Lambda(w) = \pi_c^{-1} e^{\mathrm{Var}[w; P]}$. -/
 theorem tiltFunctional_const_gaussianReal {Ω : Type*} [MeasurableSpace Ω] {P : Measure Ω}
     {π_c : ℝ} (hπ_pos : 0 < π_c) {w : Ω → ℝ} {μ : ℝ} {v : ℝ≥0}
@@ -814,7 +814,7 @@ theorem tiltFunctional_const_gaussianReal {Ω : Type*} [MeasurableSpace Ω] {P :
     field_simp [hπ_pos.ne', pow_ne_zero 2 (Real.exp_pos _).ne']
   exact ⟨htf, by rw [htf, ← mul_assoc, mul_inv_cancel₀ hπ_pos.ne', one_mul, Real.log_exp]⟩
 
-/-- Exact $O(|\gamma_Y|^{-1})$ decomposition (`\label{sec-reach-numerical}`) for constant $\pi_c$
+/-- Exact $O(|\gamma_Y|^{-1})$ decomposition (Section 4.5) for constant $\pi_c$
 and Gaussian $w$. -/
 theorem log_mul_tiltFunctional_const_gaussianReal_div_sq {Ω E : Type*} [MeasurableSpace Ω]
     [NormedAddCommGroup E] [InnerProductSpace ℝ E] {P : Measure Ω} {π_c : ℝ} (hπ_pos : 0 < π_c)
@@ -834,7 +834,7 @@ theorem log_mul_tiltFunctional_const_gaussianReal_div_sq {Ω E : Type*} [Measura
       variance_const_mul]; ring
   rw [(tiltFunctional_const_gaussianReal hπ_pos hw).2, hvar]; field_simp [hγY]; ring
 
-/-- Scalar-covariate negative-$\gamma_Y$ form of `\label{sec-reach-numerical}`. -/
+/-- Scalar-covariate negative-$\gamma_Y$ form of Section 4.5. -/
 theorem log_mul_tiltFunctional_const_gaussianReal_div_sq_real {Ω : Type*} [MeasurableSpace Ω]
     {P : Measure Ω} {π_c : ℝ} (hπ_pos : 0 < π_c) {X Y : Ω → ℝ} (γX : ℝ) {γY : ℝ}
     (hγY : γY < 0) {μ : ℝ} {v : ℝ≥0}
@@ -853,11 +853,11 @@ theorem log_mul_tiltFunctional_const_gaussianReal_div_sq_real {Ω : Type*} [Meas
 
 end QuadraticGrowth
 
-/-! ### Theorem `thm-reach`: Effective-sample-size threshold, scan reach, and overflow ceiling -/
+/-! ### Theorem 4.1: Effective-sample-size threshold, scan reach, and overflow ceiling -/
 
 section ScanReach
 
-/-- **Theorem `thm-reach`, ESS algebraic characterization**: `m ≤ popESS n P π₀ w` iff
+/-- **Theorem 4.1, ESS algebraic characterization**: `m ≤ popESS n P π₀ w` iff
 `tiltFunctional P π₀ w ≤ (n / m - (1 + (1 - E[π₀]))) / (1 - E[π₀])^2`. -/
 theorem popESS_ge_iff_tiltFunctional_le {n : ℕ} {m : ℝ} (hm : 0 < m) {Ω : Type*}
     [MeasurableSpace Ω] {P : Measure Ω} [IsProbabilityMeasure P] {π₀ w : Ω → ℝ}
@@ -874,7 +874,7 @@ theorem popESS_ge_iff_tiltFunctional_le {n : ℕ} {m : ℝ} (hm : 0 < m) {Ω : T
   rw [popESS_apply, le_div_iff₀ hD, mul_comm m _, ← le_div_iff₀ hm, le_div_iff₀' (sq_pos_of_pos hq)]
   constructor <;> intro h <;> linarith
 
-/-- **Theorem `thm-reach`, logarithmic ESS characterization** under $m \le n E[\pi_0]$. -/
+/-- **Theorem 4.1, logarithmic ESS characterization** under $m \le n E[\pi_0]$. -/
 theorem popESS_ge_iff_log_tiltFunctional_le {n : ℕ} {m : ℝ} (hm : 0 < m) {Ω : Type*}
     [MeasurableSpace Ω] {P : Measure Ω} [IsProbabilityMeasure P] {π₀ w : Ω → ℝ}
     (hπ_m : AEStronglyMeasurable π₀ P) (hπ_ov : propensityOverlap P π₀)
@@ -907,7 +907,7 @@ private lemma log_tiltFunctional_lt_of_popESS_ge_of_pos {n : ℕ} {m : ℝ} (hm 
   have hlog := Real.log_lt_log (mul_pos hq2 hΛ) hlt
   rw [Real.log_mul hq2.ne' hΛ.ne', Real.log_pow, Nat.cast_ofNat] at hlog; exact ⟨hlt, by linarith⟩
 
-/-- **Theorem `thm-reach`, necessary logarithmic bound** from `m ≤ popESS n P π₀ w`. -/
+/-- **Theorem 4.1, necessary logarithmic bound** from `m ≤ popESS n P π₀ w`. -/
 theorem log_tiltFunctional_lt_of_popESS_ge {n : ℕ} {m : ℝ} (hm : 0 < m) {Ω : Type*}
     [MeasurableSpace Ω] {P : Measure Ω} [IsProbabilityMeasure P] {π₀ w : Ω → ℝ}
     (hπ_m : AEStronglyMeasurable π₀ P) (hπ_ov : propensityOverlap P π₀)
@@ -917,7 +917,7 @@ theorem log_tiltFunctional_lt_of_popESS_ge {n : ℕ} {m : ℝ} (hm : 0 < m) {Ω 
         Real.log ((n : ℝ) / m) - 2 * Real.log (1 - ∫ ω, π₀ ω ∂P) :=
   log_tiltFunctional_lt_of_popESS_ge_of_pos hm hπ_m hπ_ov (tiltFunctional_pos hπ_ov hmom) hESS
 
-/-- Maximum tilt scale `T ≥ 0` keeping `popESS n P π₀ (T • w₀) ≥ m` (`\label{thm-reach}`). -/
+/-- Maximum tilt scale `T ≥ 0` keeping `popESS n P π₀ (T • w₀) ≥ m` (Theorem 4.1). -/
 @[expose] noncomputable def maxTiltReach (m : ℝ) {Ω : Type*} [MeasurableSpace Ω] (P : Measure Ω)
     (π₀ w₀ : Ω → ℝ) (n : ℕ) : ℝ :=
   sSup {T : ℝ | 0 ≤ T ∧ m ≤ popESS n P π₀ (fun ω ↦ T * w₀ ω)}
@@ -933,7 +933,7 @@ theorem maxTiltReach_apply (m : ℝ) {Ω : Type*} [MeasurableSpace Ω] (P : Meas
     (π₀ w₀ : Ω → ℝ) (n : ℕ) : maxTiltReach m P π₀ w₀ n =
       sSup {T : ℝ | 0 ≤ T ∧ m ≤ popESS n P π₀ (fun ω ↦ T * w₀ ω)} := rfl
 
-/-- **Theorem `thm-reach` (`\label{eq-reach}`)**: asymptotic scan reach ratio $\to 1$. -/
+/-- **Theorem 4.1 (eq. (13))**: asymptotic scan reach ratio $\to 1$. -/
 theorem tendsto_maxTiltReach_div_sqrt {m v_inf : ℝ} (hm : 0 < m) (hv : 0 < v_inf)
     {Ω : Type*} [MeasurableSpace Ω] {P : Measure Ω} [IsProbabilityMeasure P]
     {π₀ w₀ : Ω → ℝ} (hπ_m : AEStronglyMeasurable π₀ P) (hπ_ov : propensityOverlap P π₀)
@@ -1044,7 +1044,7 @@ theorem tendsto_maxTiltReach_div_sqrt {m v_inf : ℝ} (hm : 0 < m) (hv : 0 < v_i
   have : ε < ε₀ := lt_of_le_of_lt (min_le_right _ _) (half_lt_self hε₀)
   rw [Real.dist_eq, abs_lt]; exact ⟨by linarith, by linarith⟩
 
-/-- Growth rate of `maxTiltReach` at scale $(\log n / v_\infty)^{1/2}$ (`\label{thm-reach}`). -/
+/-- Growth rate of `maxTiltReach` at scale $(\log n / v_\infty)^{1/2}$ (Theorem 4.1). -/
 theorem tendsto_maxTiltReach_div_sqrt_log {m v_inf : ℝ} (hm : 0 < m) (hv : 0 < v_inf)
     {Ω : Type*} [MeasurableSpace Ω] {P : Measure Ω} [IsProbabilityMeasure P]
     {π₀ w₀ : Ω → ℝ} (hπ_m : AEStronglyMeasurable π₀ P) (hπ_ov : propensityOverlap P π₀)
@@ -1084,7 +1084,7 @@ theorem tendsto_maxTiltReach_div_sqrt_log {m v_inf : ℝ} (hm : 0 < m) (hv : 0 <
     (Real.sqrt_pos.mpr (div_pos (Real.log_pos hn.1) hv)).ne'
   field_simp [h1, h2]
 
-/-- End-to-end form of `thm-reach` (`\label{eq-reach}`) via `prp-quadratic`. -/
+/-- End-to-end form of Theorem 4.1 (eq. (13)) via Proposition 4.2. -/
 theorem tendsto_maxTiltReach_div_sqrt_of_tiltedVariance {m v_inf : ℝ} (hm : 0 < m)
     (hv : 0 < v_inf) {Ω : Type*} [MeasurableSpace Ω] {P : Measure Ω} [IsProbabilityMeasure P]
     {π₀ w₀ : Ω → ℝ} (hπ_m : AEStronglyMeasurable π₀ P) (hπ_ov : propensityOverlap P π₀)
@@ -1096,7 +1096,7 @@ theorem tendsto_maxTiltReach_div_sqrt_of_tiltedVariance {m v_inf : ℝ} (hm : 0 
   tendsto_maxTiltReach_div_sqrt hm hv hπ_m hπ_ov
     (tendsto_log_tiltFunctional_div_sq hπ_m hπ_ov hK hvar)
 
-/-- Relevance invariance (`\label{prp-rho-free}`) of `maxTiltReach`. -/
+/-- Relevance invariance (Proposition 4.1) of `maxTiltReach`. -/
 theorem maxTiltReach_eq_of_map_eq {Ω Ω' E : Type*} [MeasurableSpace Ω] [MeasurableSpace Ω']
     [NormedAddCommGroup E] [InnerProductSpace ℝ E] [MeasurableSpace E] [OpensMeasurableSpace E]
     {P : Measure Ω} {P' : Measure Ω'} {π₀ : Ω → ℝ} {X : Ω → E} {Y : Ω → ℝ}
@@ -1116,7 +1116,7 @@ theorem maxTiltReach_eq_of_map_eq {Ω Ω' E : Type*} [MeasurableSpace Ω] [Measu
     ext ω'; simp [linearPred_apply, real_inner_smul_left]; ring
   rw [h1, h2, popESS_eq_of_map_eq h_meas h_meas' hmap n (T • γX) (T * γY)]
 
-/-- **Theorem `thm-reach`, exact overflow ceiling**: `c_lo * T^2 ≤ log Λ ≤ B_max` gives
+/-- **Theorem 4.1, exact overflow ceiling**: `c_lo * T^2 ≤ log Λ ≤ B_max` gives
 `T ≤ √(B_max / c_lo)`. -/
 theorem overflowCeiling_of_lowerBound {c_lo B_max T : ℝ} (hc : 0 < c_lo) (hT : 0 ≤ T)
     {Ω : Type*} [MeasurableSpace Ω] (P : Measure Ω) (π₀ w₀ : Ω → ℝ)
@@ -1125,7 +1125,7 @@ theorem overflowCeiling_of_lowerBound {c_lo B_max T : ℝ} (hc : 0 < c_lo) (hT :
     T ≤ Real.sqrt (B_max / c_lo) := by
   simpa only [Real.sqrt_sq hT] using Real.sqrt_le_sqrt ((le_div_iff₀' hc).mpr (hlow.trans hcap))
 
-/-- **Theorem `thm-reach`, variance-sandwich overflow ceiling** (`2 v_- - v_+ > 0`). -/
+/-- **Theorem 4.1, variance-sandwich overflow ceiling** (`2 v_- - v_+ > 0`). -/
 theorem overflowCeiling_of_sandwich {v_lo v_hi B_max T : ℝ} (hv : 0 < 2 * v_lo - v_hi)
     (hT : 0 ≤ T) {Ω : Type*} [MeasurableSpace Ω] {P : Measure Ω} [IsProbabilityMeasure P]
     {π₀ w₀ : Ω → ℝ} (hπ_m : AEStronglyMeasurable π₀ P) (hπ_ov : propensityOverlap P π₀)
@@ -1145,7 +1145,7 @@ theorem overflowCeiling_of_sandwich {v_lo v_hi B_max T : ℝ} (hv : 0 < 2 * v_lo
   exact ⟨by simpa only [Real.sqrt_sq hT] using Real.sqrt_le_sqrt hsq,
     overflowCeiling_of_lowerBound hv hT P π₀ w₀ (by linarith) hcap⟩
 
-/-- **Theorem `thm-reach`, constant-variance overflow ceiling**. -/
+/-- **Theorem 4.1, constant-variance overflow ceiling**. -/
 theorem overflowCeiling_of_tiltedVariance_const {v_inf B_max T : ℝ} (hv : 0 < v_inf)
     (hT : 0 ≤ T) {Ω : Type*} [MeasurableSpace Ω] {P : Measure Ω} [IsProbabilityMeasure P]
     {π₀ w₀ : Ω → ℝ} (hπ_m : AEStronglyMeasurable π₀ P) (hπ_ov : propensityOverlap P π₀)
@@ -1159,7 +1159,7 @@ theorem overflowCeiling_of_tiltedVariance_const {v_inf B_max T : ℝ} (hv : 0 < 
     (overflowCeiling_of_sandwich (v_lo := v_inf) (v_hi := v_inf) (by linarith) hT hπ_m hπ_ov hK
       (fun s hs ↦ ⟨(hvar_const s hs).ge, (hvar_const s hs).le⟩) hcap).2
 
-/-- **Theorem `thm-reach`, asymptotic overflow ceiling** `T ≤ (1 + ε) √(B_max / v_inf)`. -/
+/-- **Theorem 4.1, asymptotic overflow ceiling** `T ≤ (1 + ε) √(B_max / v_inf)`. -/
 theorem overflowCeiling_eventually {v_inf : ℝ} (hv : 0 < v_inf) {Ω : Type*} [MeasurableSpace Ω]
     (P : Measure Ω) (π₀ w₀ : Ω → ℝ)
     (hquad : Tendsto (fun T ↦ Real.log (tiltFunctional P π₀ (fun ω ↦ T * w₀ ω)) / T ^ 2)
@@ -1187,7 +1187,7 @@ theorem overflowCeiling_eventually {v_inf : ℝ} (hv : 0 < v_inf) {Ω : Type*} [
       dsimp only [c]; rw [zpow_neg, zpow_two]; field_simp [hv.ne', (by linarith : 1 + ε ≠ 0)]
     rwa [hid, Real.sqrt_mul (sq_nonneg _), Real.sqrt_sq (by linarith)] at hceil
 
-/-- **Theorem `thm-reach`, uniform fixed-`B_max` overflow threshold**: beyond `T_max`
+/-- **Theorem 4.1, uniform fixed-`B_max` overflow threshold**: beyond `T_max`
 (independent of `n`), `Λ(T w_0) > exp(B_max)`. -/
 theorem tiltFunctional_gt_exp_of_gt {v_inf : ℝ} (hv : 0 < v_inf) (B_max : ℝ) {Ω : Type*}
     [MeasurableSpace Ω] {P : Measure Ω} {π₀ : Ω → ℝ} (hπ_ov : propensityOverlap P π₀)

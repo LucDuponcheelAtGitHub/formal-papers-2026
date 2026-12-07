@@ -12,20 +12,20 @@ module
 
 public import Mathlib.Analysis.Calculus.ContDiff.Defs
 public import Mathlib.Analysis.Calculus.Deriv.Basic
-public import Mathlib.Analysis.InnerProductSpace.PiL2
-public import Mathlib.Analysis.Normed.Lp.PiLp
 public import Mathlib.Analysis.SpecialFunctions.Log.Basic
 public import Mathlib.Analysis.SpecialFunctions.Trigonometric.Basic
-public import Mathlib.Analysis.SpecialFunctions.Trigonometric.DerivHyp
-public import Mathlib.Topology.ContinuousMap.Compact
-public import Mathlib.Topology.UnitInterval
 
 import Mathlib.Analysis.Calculus.ContDiff.Operations
 import Mathlib.Analysis.Calculus.Deriv.Add
 import Mathlib.Analysis.Calculus.Deriv.Mul
 import Mathlib.Analysis.Calculus.MeanValue
+import Mathlib.Analysis.InnerProductSpace.PiL2
+import Mathlib.Analysis.Normed.Lp.PiLp
 import Mathlib.Analysis.SpecialFunctions.Pow.Deriv
 import Mathlib.Analysis.SpecialFunctions.Sqrt
+import Mathlib.Analysis.SpecialFunctions.Trigonometric.DerivHyp
+import Mathlib.Topology.ContinuousMap.Compact
+import Mathlib.Topology.UnitInterval
 
 /-!
 # Coupled Hydraulic-Structural Offshore Drilling Model and Distributed Bristle Friction
@@ -68,19 +68,23 @@ systems: modelling, analysis, and simulations"*, `arXiv:2610.22189v3`.
 
 ## Source correspondence
 
-* `manuscript.tex` (`arXiv:2610.22189v3`), Section 2
-  (, lines 286–469) and Section 4 (, lines 800–1031).
+* `manuscript.tex` (`arXiv:2610.22189v3`), Section 2 (lines 286–469) and Section 4
+  (lines 800–1031).
 
 ## Formalization Notes
 
 In `manuscript.tex:370`, the prose writes `θ_p(z)` as a minor slip for `θ_b(z)` in
- (`manuscript.tex:367`).
+Eq. (12) (`manuscript.tex:367`).
 
 In `manuscript.tex:394`, the right-hand side writes `v_a(p_a, z)` as a typographical slip for
 `v_a(q_a, z)` matching the left-hand side `v_{rel,a}(q_a, v, z)`.
+
+In `manuscript.tex:812–814` (Eq. (60)), the nominal inclination profile `θ_p(z)` is continuous
+and piecewise linear (`piecewiseInclinationPipe`), so `WellboreGeometry` only requires
+`ContinuousOn θp (Icc 0 1)` (`hθp_cont`), matching `hθb_cont`.
 -/
 
-@[expose] public section
+public section
 
 noncomputable section
 
@@ -175,8 +179,8 @@ structure WellboreGeometry where
   hAa_c1 : ContDiffOn ℝ 1 Aa (Icc 0 1)
   /-- `C^1` regularity of `A_b` on `[0, 1]`. -/
   hAb_c1 : ContDiffOn ℝ 1 Ab (Icc 0 1)
-  /-- `C^1` regularity of `θ_p` on `[0, 1]`. -/
-  hθp_c1 : ContDiffOn ℝ 1 θp (Icc 0 1)
+  /-- Continuity of `θ_p` on `[0, 1]`. -/
+  hθp_cont : ContinuousOn θp (Icc 0 1)
   /-- Continuity of `θ_b` on `[0, 1]`. -/
   hθb_cont : ContinuousOn θb (Icc 0 1)
 
@@ -185,22 +189,22 @@ namespace WellboreGeometry
 variable (G : WellboreGeometry)
 
 /-- Inner drillstring flow cross-sectional area `A_p(z) = (π / 4) d_p(z)^2`. -/
-def Ap (z : ℝ) : ℝ := (Real.pi / 4) * G.dp z ^ 2
+@[expose] def Ap (z : ℝ) : ℝ := (Real.pi / 4) * G.dp z ^ 2
 
 /-- External drillstring pipe area `A_i(z) = (π / 4) d_{a,i}(z)^2`. -/
-def Ai (z : ℝ) : ℝ := (Real.pi / 4) * G.dai z ^ 2
+@[expose] def Ai (z : ℝ) : ℝ := (Real.pi / 4) * G.dai z ^ 2
 
 /-- Drillstring steel cross-sectional area `A_s(z) = A_i(z) - A_p(z)`. -/
-def As (z : ℝ) : ℝ := G.Ai z - G.Ap z
+@[expose] def As (z : ℝ) : ℝ := G.Ai z - G.Ap z
 
 /-- Hydraulic diameter `d_{hyd,p}(z) = d_p(z)` of the drillstring pipe. -/
-def dHydP (z : ℝ) : ℝ := G.dp z
+@[expose] def dHydP (z : ℝ) : ℝ := G.dp z
 
 /-- Hydraulic diameter `d_{hyd,a}(z) = d_{a,o}(z) - d_{a,i}(z)` of the annulus. -/
-def dHydA (z : ℝ) : ℝ := G.dao z - G.dai z
+@[expose] def dHydA (z : ℝ) : ℝ := G.dao z - G.dai z
 
 /-- Hydraulic diameter `d_{hyd,b}(z) = d_b(z)` of the bottom-hole section. -/
-def dHydB (z : ℝ) : ℝ := G.db z
+@[expose] def dHydB (z : ℝ) : ℝ := G.db z
 
 /-- Strict positivity of outer drillstring diameter `d_{a,i}(z)` on `[0, 1]`. -/
 theorem hdai_pos {z : ℝ} (hz : z ∈ Icc (0 : ℝ) 1) : 0 < G.dai z :=
@@ -247,28 +251,28 @@ theorem hAs_c1 : ContDiffOn ℝ 1 G.As (Icc 0 1) :=
 /-! ### 3. Fluid velocities, mud-clinging relative velocities, and viscous drag -/
 
 /-- Drillstring fluid velocity `v_p(q_p, z) = q_p / A_p(z)`. -/
-def velPipe (qp z : ℝ) : ℝ := qp / G.Ap z
+@[expose] def velPipe (qp z : ℝ) : ℝ := qp / G.Ap z
 
 /-- Annulus fluid velocity `v_a(q_a, z) = q_a / A_a(z)`. -/
-def velAnnulus (qa z : ℝ) : ℝ := qa / G.Aa z
+@[expose] def velAnnulus (qa z : ℝ) : ℝ := qa / G.Aa z
 
 /-- Bottom-hole fluid velocity `v_b(q_b, z) = q_b / A_b(z)`. -/
-def velBottom (qb z : ℝ) : ℝ := qb / G.Ab z
+@[expose] def velBottom (qb z : ℝ) : ℝ := qb / G.Ab z
 
 /-- Relative velocity `v_{rel,p}(q_p, v, z) = v_p(q_p, z) - v` inside the drillstring. -/
-def relVelPipe (qp v z : ℝ) : ℝ := G.velPipe qp z - v
+@[expose] def relVelPipe (qp v z : ℝ) : ℝ := G.velPipe qp z - v
 
 /-- Mud-clinging geometric factor
 `1 / (2 ln(d_{a,o}(z) / d_{a,i}(z))) - d_{a,i}(z)^2 / (d_{a,o}(z)^2 - d_{a,i}(z)^2)`
 multiplying the drillstring velocity in the annulus relative velocity. -/
-def annulusClingingFactor (z : ℝ) : ℝ :=
+@[expose] def annulusClingingFactor (z : ℝ) : ℝ :=
   1 / (2 * Real.log (G.dao z / G.dai z)) - G.dai z ^ 2 / (G.dao z ^ 2 - G.dai z ^ 2)
 
 /-- Relative velocity `v_{rel,a}(q_a, v, z)` in the annulus accounting for mud clinging. -/
-def relVelAnnulus (qa v z : ℝ) : ℝ := G.velAnnulus qa z - G.annulusClingingFactor z * v
+@[expose] def relVelAnnulus (qa v z : ℝ) : ℝ := G.velAnnulus qa z - G.annulusClingingFactor z * v
 
 /-- Relative velocity `v_{rel,b}(q_b, z) = v_b(q_b, z)` in the bottom-hole section. -/
-def relVelBottom (qb z : ℝ) : ℝ := G.velBottom qb z
+@[expose] def relVelBottom (qb z : ℝ) : ℝ := G.velBottom qb z
 
 /-- Denominators in `annulusClingingFactor` are strictly positive for all `z ∈ [0, 1]`. -/
 theorem annulusClinging_denoms_pos {z : ℝ} (hz : z ∈ Icc (0 : ℝ) 1) :
@@ -285,7 +289,7 @@ def fanningViscousDrag (dHyd : ℝ → ℝ) (fanning : ℝ → ℝ → ℝ) (vRe
 
 /-- Inner-wall share `D_{a,i}(v_{rel,a}, z) = d_{a,i}(z) / (d_{a,o}(z) + d_{a,i}(z)) D_a` of
 annulus viscous drag. -/
-def annulusInnerDrag (Da : ℝ → ℝ → ℝ) (vRelA z : ℝ) : ℝ :=
+@[expose] def annulusInnerDrag (Da : ℝ → ℝ → ℝ) (vRelA z : ℝ) : ℝ :=
   G.dai z / (G.dao z + G.dai z) * Da vRelA z
 
 theorem annulusInnerDrag_def (Da : ℝ → ℝ → ℝ) (vRelA z : ℝ) :
@@ -293,7 +297,7 @@ theorem annulusInnerDrag_def (Da : ℝ → ℝ → ℝ) (vRelA z : ℝ) :
 
 /-- Outer-wall share `D_{a,o}(v_{rel,a}, z) = d_{a,o}(z) / (d_{a,o}(z) + d_{a,i}(z)) D_a` of
 annulus viscous drag. -/
-def annulusOuterDrag (Da : ℝ → ℝ → ℝ) (vRelA z : ℝ) : ℝ :=
+@[expose] def annulusOuterDrag (Da : ℝ → ℝ → ℝ) (vRelA z : ℝ) : ℝ :=
   G.dao z / (G.dao z + G.dai z) * Da vRelA z
 
 theorem annulusOuterDrag_def (Da : ℝ → ℝ → ℝ) (vRelA z : ℝ) :
@@ -320,7 +324,7 @@ def laminarFanningFactor (Ak dHyd : ℝ → ℝ) (kFric vRel z : ℝ) : ℝ :=
 
 /-- Laminar viscous drag `D_k^{lam}(v_{rel,k}, z) = A_k(z) k_{fric} v_{rel,k} / d_{hyd,k}(z)^2`,
 agreeing with `fanningViscousDrag` for all `v_{rel,k} ≠ 0` and extending smoothly across `0`. -/
-def laminarViscousDrag (Ak dHyd : ℝ → ℝ) (kFric vRel z : ℝ) : ℝ :=
+@[expose] def laminarViscousDrag (Ak dHyd : ℝ → ℝ) (kFric vRel z : ℝ) : ℝ :=
   Ak z * kFric * vRel / dHyd z ^ 2
 
 /-- For nonzero relative velocity, `fanningViscousDrag` with `laminarFanningFactor` equals
@@ -337,12 +341,12 @@ theorem fanningViscousDrag_laminar_eq (Ak dHyd : ℝ → ℝ) (kFric : ℝ) {vRe
 
 /-- Effective axial tension `A_s(z) σ_e(u, z) = A_s(z) σ + A_i(z) p_a - A_p(z) p_p`, where `u =
 [p_p, q_p, p_a, q_a, p_b, q_b, σ, v]^T`. -/
-def effectiveTension (u : Fin 8 → ℝ) (z : ℝ) : ℝ :=
+@[expose] def effectiveTension (u : Fin 8 → ℝ) (z : ℝ) : ℝ :=
   G.As z * u 6 + G.Ai z * u 2 - G.Ap z * u 0
 
 /-- Normal contact load per unit length
 `F_n(u, z) = (ρ_s - ρ) g A_s(z) sin θ_p(z) + (A_s(z) σ_e(u, z) / L_s) θ_p'(z)`. -/
-def normalContactLoad (u : Fin 8 → ℝ) (z : ℝ) : ℝ :=
+@[expose] def normalContactLoad (u : Fin 8 → ℝ) (z : ℝ) : ℝ :=
   (G.ρs - G.ρ) * G.grav * G.As z * Real.sin (G.θp z) +
     G.effectiveTension u z / G.Ls * derivWithin G.θp (Icc 0 1) z
 
@@ -351,14 +355,15 @@ theorem normalContactLoad_def (u : Fin 8 → ℝ) (z : ℝ) : G.normalContactLoa
       G.effectiveTension u z / G.Ls * derivWithin G.θp (Icc 0 1) z := rfl
 
 /-- Tangential drillstring-wellbore contact friction `F_s(X, u, z) = F_n(u, z) f`. -/
-def contactFrictionForce {n₁ n₂ : ℕ} (X : FrBDIdx n₁ n₂ → ℝ) (u : Fin 8 → ℝ) (z : ℝ) : ℝ :=
+@[expose] def contactFrictionForce {n₁ n₂ : ℕ} (X : FrBDIdx n₁ n₂ → ℝ) (u : Fin 8 → ℝ) (z : ℝ) :
+    ℝ :=
   G.normalContactLoad u z * X (.inl ())
 
 theorem contactFrictionForce_def {n₁ n₂ : ℕ} (X : FrBDIdx n₁ n₂ → ℝ) (u : Fin 8 → ℝ) (z : ℝ) :
     G.contactFrictionForce X u z = G.normalContactLoad u z * X (.inl ()) := rfl
 
 /-- Hydraulic source `f_p(X, u, z)` in the drillstring momentum equation. -/
-def sourcePipe (Dp : ℝ → ℝ → ℝ) (u : Fin 8 → ℝ) (z : ℝ) : ℝ :=
+@[expose] def sourcePipe (Dp : ℝ → ℝ → ℝ) (u : Fin 8 → ℝ) (z : ℝ) : ℝ :=
   G.Ap z * G.grav * Real.cos (G.θp z) - G.Ap z / G.ρ * Dp (G.relVelPipe (u 1) (u 7) z) z
 
 theorem sourcePipe_def (Dp : ℝ → ℝ → ℝ) (u : Fin 8 → ℝ) (z : ℝ) : G.sourcePipe Dp u z =
@@ -366,7 +371,7 @@ theorem sourcePipe_def (Dp : ℝ → ℝ → ℝ) (u : Fin 8 → ℝ) (z : ℝ) 
   rfl
 
 /-- Hydraulic source `f_a(X, u, z)` in the annulus momentum equation. -/
-def sourceAnnulus (Da : ℝ → ℝ → ℝ) (u : Fin 8 → ℝ) (z : ℝ) : ℝ :=
+@[expose] def sourceAnnulus (Da : ℝ → ℝ → ℝ) (u : Fin 8 → ℝ) (z : ℝ) : ℝ :=
   G.Aa z * G.grav * Real.cos (G.θp z) -
     G.Aa z / G.ρ *
       (G.annulusInnerDrag Da (G.relVelAnnulus (u 3) (u 7) z) z +
@@ -379,7 +384,7 @@ theorem sourceAnnulus_def (Da : ℝ → ℝ → ℝ) (u : Fin 8 → ℝ) (z : �
           G.annulusOuterDrag Da (G.relVelAnnulus (u 3) (u 7) z) z) := rfl
 
 /-- Structural source `f_s(X, u, z)` in the axial drillstring momentum equation. -/
-def sourceString {n₁ n₂ : ℕ} (Dp Da : ℝ → ℝ → ℝ) (X : FrBDIdx n₁ n₂ → ℝ) (u : Fin 8 → ℝ)
+@[expose] def sourceString {n₁ n₂ : ℕ} (Dp Da : ℝ → ℝ → ℝ) (X : FrBDIdx n₁ n₂ → ℝ) (u : Fin 8 → ℝ)
     (z : ℝ) : ℝ :=
   u 6 / (G.ρs * G.As z * G.Ls) * derivWithin G.As (Icc 0 1) z +
     G.contactFrictionForce X u z / (G.ρs * G.As z) +
@@ -402,7 +407,7 @@ theorem sourceString_def {n₁ n₂ : ℕ} (Dp Da : ℝ → ℝ → ℝ) (X : Fr
         (G.As z * G.ρs) := rfl
 
 /-- Hydraulic source `f_b(X, u, z)` in the bottom-hole momentum equation. -/
-def sourceBottom (Db : ℝ → ℝ → ℝ) (u : Fin 8 → ℝ) (z : ℝ) : ℝ :=
+@[expose] def sourceBottom (Db : ℝ → ℝ → ℝ) (u : Fin 8 → ℝ) (z : ℝ) : ℝ :=
   G.Ab z * G.grav * Real.cos (G.θb z) - G.Ab z / G.ρ * Db (G.relVelBottom (u 5) z) z
 
 theorem sourceBottom_def (Db : ℝ → ℝ → ℝ) (u : Fin 8 → ℝ) (z : ℝ) : G.sourceBottom Db u z =
@@ -410,9 +415,11 @@ theorem sourceBottom_def (Db : ℝ → ℝ → ℝ) (u : Fin 8 → ℝ) (z : ℝ
   rfl
 
 /-- Classical pointwise satisfaction of the eight coupled physical PDEs on `(0, 1) × (0, T)`. -/
-def IsPhysicalPDESolution {n₁ n₂ : ℕ} (Dp Da Db : ℝ → ℝ → ℝ)
+@[expose] def IsPhysicalPDESolution {n₁ n₂ : ℕ} (Dp Da Db : ℝ → ℝ → ℝ)
     (X : ℝ → ℝ → FrBDIdx n₁ n₂ → ℝ) (u : ℝ → ℝ → Fin 8 → ℝ) (T : ℝ) : Prop :=
   ∀ z ∈ Ioo (0 : ℝ) 1, ∀ t ∈ Ioo (0 : ℝ) T,
+    (∀ m : Fin 8, DifferentiableAt ℝ (fun ζ ↦ u ζ t m) z) ∧
+    (X z t (.inl ()) ≠ 0 → DifferentiableAt ℝ G.θp z) ∧
     HasDerivAt (fun s ↦ u z s 0)
       (-(G.β / (G.Ap z * G.Ls)) * deriv (fun ζ ↦ u ζ t 1) z) t ∧
     HasDerivAt (fun s ↦ u z s 1)
@@ -434,11 +441,11 @@ def IsPhysicalPDESolution {n₁ n₂ : ℕ} (Dp Da Db : ℝ → ℝ → ℝ)
 -/
 
 /-- Pressure drop `Δp(p_p, p_a) = p_p - p_a` across the drill bit. -/
-def bitPressureDrop (pp pa : ℝ) : ℝ := pp - pa
+@[expose] def bitPressureDrop (pp pa : ℝ) : ℝ := pp - pa
 
 /-- The seven configuration-independent physical boundary conditions at time `t`
 for exogenous input `U = [p_{ext}, v_{rig}, F_{bit}]^T` and bit-indicator `kBit ∈ {0, 1}`. -/
-def SatisfiesCommonBC (u : ℝ → Fin 8 → ℝ) (U : Fin 3 → ℝ) (kBit : ℝ) : Prop :=
+@[expose] def SatisfiesCommonBC (u : ℝ → Fin 8 → ℝ) (U : Fin 3 → ℝ) (kBit : ℝ) : Prop :=
   u 0 2 = U 0 ∧
   u 0 0 = U 0 ∧
   u 0 7 = U 1 ∧
@@ -449,13 +456,13 @@ def SatisfiesCommonBC (u : ℝ → Fin 8 → ℝ) (U : Fin 3 → ℝ) (kBit : �
 
 /-- Full open-pipe physical boundary conditions ( together with `p_a(1) = p_p(1)`,
 , where `k_{bit} = 0`). -/
-def SatisfiesOpenPipeBC (u : ℝ → Fin 8 → ℝ) (U : Fin 3 → ℝ) : Prop :=
+@[expose] def SatisfiesOpenPipeBC (u : ℝ → Fin 8 → ℝ) (U : Fin 3 → ℝ) : Prop :=
   G.SatisfiesCommonBC u U 0 ∧ u 1 2 = u 1 0
 
 /-- Full closed-pipe / bit physical boundary conditions ( together with
 ). For the closed pipe configuration, `kBit = 0` reduces the eighth boundary
 condition to `q_p(1) = A_p(1) v(1)`. -/
-def SatisfiesClosedBitBC (u : ℝ → Fin 8 → ℝ) (U : Fin 3 → ℝ) (kBit Cd Abit : ℝ) : Prop :=
+@[expose] def SatisfiesClosedBitBC (u : ℝ → Fin 8 → ℝ) (U : Fin 3 → ℝ) (kBit Cd Abit : ℝ) : Prop :=
   G.SatisfiesCommonBC u U kBit ∧
     u 1 1 = G.Ap 1 * u 1 7 +
       kBit * Cd * Abit * Real.sqrt (2 * max (bitPressureDrop (u 1 0) (u 1 2)) 0 / G.ρ)
@@ -465,7 +472,7 @@ end WellboreGeometry
 /-! ### 6. Distributed Generalized Kelvin-Voigt FrBD rheology -/
 
 /-- Regularised absolute value `|v|_ε = √(v^2 + ε)`. -/
-def regAbs (ε v : ℝ) : ℝ := Real.sqrt (v ^ 2 + ε)
+@[expose] def regAbs (ε v : ℝ) : ℝ := Real.sqrt (v ^ 2 + ε)
 
 /-- At `ε = 0`, `regAbs` coincides with `abs`. -/
 @[simp]
@@ -516,7 +523,7 @@ theorem lipschitzWith_one_regAbs {ε : ℝ} (hε : 0 ≤ ε) : LipschitzWith 1 (
     nlinarith
   simpa only [Real.sqrt_sq_eq_abs] using Real.sqrt_le_sqrt hsq
 
-/-- For `ε > 0`, `regAbs ε` is `C^1` on `ℝ` (, line 424). -/
+/-- For `ε > 0`, `regAbs ε` is `C^1` on `ℝ` (`manuscript.tex:424`). -/
 theorem contDiff_one_regAbs {ε : ℝ} (hε : 0 < ε) : ContDiff ℝ 1 (regAbs ε) := by
   unfold regAbs
   exact ((contDiff_id.pow 2).add contDiff_const).sqrt fun x ↦ ne_of_gt (by positivity)
@@ -576,7 +583,7 @@ namespace KelvinVoigtRheology
 variable {n₁ n₂ : ℕ} (R : KelvinVoigtRheology n₁ n₂)
 
 /-- Frictional rate function `g(v, z) = |v|_ε / μ(v, z)`. -/
-def gRate (v z : ℝ) : ℝ := regAbs R.ε v / R.μ v z
+@[expose] def gRate (v z : ℝ) : ℝ := regAbs R.ε v / R.μ v z
 
 theorem gRate_def (v z : ℝ) : R.gRate v z = regAbs R.ε v / R.μ v z := rfl
 
@@ -590,7 +597,7 @@ theorem gRate_nonneg (v : ℝ) {z : ℝ} (hz : z ∈ Icc (0 : ℝ) 1) : 0 ≤ R.
 
 /-- Right-hand side of the distributed FrBD ODE system driven by velocity `v`
 at spatial location `z`. -/
-def odeRHS (X : FrBDIdx n₁ n₂ → ℝ) (v z : ℝ) : FrBDIdx n₁ n₂ → ℝ
+@[expose] def odeRHS (X : FrBDIdx n₁ n₂ → ℝ) (v z : ℝ) : FrBDIdx n₁ n₂ → ℝ
   | .inl () =>
       -R.k₀ z * R.gRate v z * X (.inl ()) - R.k₀ z * v -
         R.k₀ z * ∑ i : Fin n₁, (-X (.inr (.inl i)) / R.τ₁ i z + X (.inl ()) / R.c₁ i z) +
@@ -609,7 +616,7 @@ theorem odeRHS_def (X : FrBDIdx n₁ n₂ → ℝ) (v z : ℝ) : R.odeRHS X v z 
 
 /-- Classical time-differentiable satisfaction of the distributed FrBD ODE system on `[0, 1] ×
 [0, T]`. -/
-def IsFrBDODESolution (X : ℝ → ℝ → FrBDIdx n₁ n₂ → ℝ) (v : ℝ → ℝ → ℝ) (T : ℝ) : Prop :=
+@[expose] def IsFrBDODESolution (X : ℝ → ℝ → FrBDIdx n₁ n₂ → ℝ) (v : ℝ → ℝ → ℝ) (T : ℝ) : Prop :=
   ∀ z ∈ Icc (0 : ℝ) 1, ∀ t ∈ Icc (0 : ℝ) T, ∀ k : FrBDIdx n₁ n₂,
     HasDerivWithinAt (fun s ↦ X z s k) (R.odeRHS (X z t) (v z t) z k) (Icc 0 T) t
 
@@ -618,16 +625,41 @@ end KelvinVoigtRheology
 
 /-! ### 7. Section 4 simulation profiles and Table 1 physical instantiation -/
 
-/-- Inclination profile `θ_p(z)` of Eq. (60) (manuscript.tex:812) (smooth/piecewise-linear
+/-- Inclination profile `θ_p(z)` of Eq. (60) (`manuscript.tex:812–814`, piecewise-linear
 build-up from vertical to horizontal). -/
-def piecewiseInclinationPipe (Ls z : ℝ) : ℝ :=
+@[expose] def piecewiseInclinationPipe (Ls z : ℝ) : ℝ :=
   if Ls * z < 1500 then 0
   else if Ls * z < 1500 + Real.pi / 2 * 500 then (Ls * z - 1500) / 500
   else Real.pi / 2
 
+/-- Closed-form clamping identity
+`piecewiseInclinationPipe Ls z = min (π / 2) (max 0 ((Ls * z - 1500) / 500))`. -/
+theorem piecewiseInclinationPipe_eq_min_max (Ls z : ℝ) :
+    piecewiseInclinationPipe Ls z = min (Real.pi / 2) (max 0 ((Ls * z - 1500) / 500)) := by
+  unfold piecewiseInclinationPipe
+  have hpi : (0 : ℝ) ≤ Real.pi / 2 := by positivity
+  split_ifs with h1 h2
+  · have hlt : (Ls * z - 1500) / 500 < 0 := by linarith
+    rw [max_eq_left hlt.le, min_eq_right hpi]
+  · have hge : 0 ≤ (Ls * z - 1500) / 500 := by linarith
+    have hlt : (Ls * z - 1500) / 500 < Real.pi / 2 := by linarith
+    rw [max_eq_right hge, min_eq_right hlt.le]
+  · have hge : Real.pi / 2 ≤ (Ls * z - 1500) / 500 := by linarith
+    rw [max_eq_right (hpi.trans hge), min_eq_left hge]
+
+/-- `piecewiseInclinationPipe Ls` is globally continuous on `ℝ`. -/
+theorem continuous_piecewiseInclinationPipe (Ls : ℝ) :
+    Continuous (piecewiseInclinationPipe Ls) := by
+  have heq : piecewiseInclinationPipe Ls =
+      fun z ↦ min (Real.pi / 2) (max 0 ((Ls * z - 1500) / 500)) :=
+    funext (piecewiseInclinationPipe_eq_min_max Ls)
+  rw [heq]
+  exact continuous_const.min (continuous_const.max
+    (((continuous_const.mul continuous_id).sub continuous_const).div_const 500))
+
 /-- Spatial tanh friction-coefficient profile
 `μ(z) = μ_{min} + ((μ_{max} - μ_{min}) / 2) (1 - tanh((z - z_0) / δ))`. -/
-def spatialFrictionCoeff (μMin μMax z₀ δ z : ℝ) : ℝ :=
+@[expose] def spatialFrictionCoeff (μMin μMax z₀ δ z : ℝ) : ℝ :=
   μMin + (μMax - μMin) / 2 * (1 - Real.tanh ((z - z₀) / δ))
 
 /-- `spatialFrictionCoeff` always lies strictly within `[μMin, μMax]` when `μMin ≤ μMax`. -/
@@ -638,9 +670,10 @@ theorem spatialFrictionCoeff_mem_Icc {μMin μMax z₀ δ : ℝ} (hμ : μMin �
   rw [abs_lt] at hlt
   constructor <;> nlinarith
 
-/-- Nominal wellbore geometry with all physical constants from Table 1 and
-horizontal bottom-hole inclination (`θ_b(z) = π / 2`). -/
-def table1WellboreGeometry : WellboreGeometry where
+/-- Nominal wellbore geometry with all physical constants from Table 1, piecewise-linear drillstring
+inclination `θ_p(z) = piecewiseInclinationPipe 2500 z` (Eq. (60), `manuscript.tex:813`), and
+horizontal bottom-hole inclination `θ_b(z) = π / 2` (Eq. (61), `manuscript.tex:817`). -/
+@[expose] def table1WellboreGeometry : WellboreGeometry where
   Ls := 2500
   Lb := 1500
   β := 2e9
@@ -654,7 +687,7 @@ def table1WellboreGeometry : WellboreGeometry where
   db := fun _ ↦ 216 / 1000
   Aa := fun _ ↦ Real.pi / 4 * ((216 / 1000 : ℝ) ^ 2 - (128 / 1000 : ℝ) ^ 2)
   Ab := fun _ ↦ Real.pi / 4 * (216 / 1000 : ℝ) ^ 2
-  θp := fun _ ↦ Real.pi / 2
+  θp := piecewiseInclinationPipe 2500
   θb := fun _ ↦ Real.pi / 2
   hLs := by norm_num
   hLb := by norm_num
@@ -668,18 +701,18 @@ def table1WellboreGeometry : WellboreGeometry where
   hdb_pos := fun _ _ ↦ by norm_num
   hAa_pos := fun _ _ ↦ by positivity [Real.pi_pos]
   hAb_pos := fun _ _ ↦ by positivity [Real.pi_pos]
-  hdp_c1 := contDiffOn_const
-  hdai_c1 := contDiffOn_const
-  hdao_c1 := contDiffOn_const
-  hdb_c1 := contDiffOn_const
-  hAa_c1 := contDiffOn_const
-  hAb_c1 := contDiffOn_const
-  hθp_c1 := contDiffOn_const
+  hdp_c1 := by exact contDiffOn_const
+  hdai_c1 := by exact contDiffOn_const
+  hdao_c1 := by exact contDiffOn_const
+  hdb_c1 := by exact contDiffOn_const
+  hAa_c1 := by exact contDiffOn_const
+  hAb_c1 := by exact contDiffOn_const
+  hθp_cont := (continuous_piecewiseInclinationPipe 2500).continuousOn
   hθb_cont := continuousOn_const
 
 /-- Nominal distributed Generalized Kelvin-Voigt rheology with parameters from Table 1 and
-spatial transition profile . -/
-def table1KelvinVoigtRheology : KelvinVoigtRheology 1 1 where
+spatial transition profile `spatialFrictionCoeff` (`manuscript.tex:820–823`). -/
+@[expose] def table1KelvinVoigtRheology : KelvinVoigtRheology 1 1 where
   k₀ := fun _ ↦ 1e6
   τ₁ := fun _ _ ↦ 1 / 10
   c₁ := fun _ _ ↦ 100
@@ -739,7 +772,7 @@ theorem raoWeightedSpectrum_nonneg {Sx : ℝ → ℝ} (rao : ℝ → ℝ) {freq 
   mul_nonneg hS (sq_nonneg _)
 
 /-- Squared spectral coherence `γ^2(f) = |S_{yu}(f)|^2 / (S_{yy}(f) S_{uu}(f))`
-(, Eq. (65) (manuscript.tex:1018)). -/
+(Eq. (65), `manuscript.tex:1018`). -/
 def spectralCoherenceSq (Syu : ℝ → ℂ) (Syy Suu : ℝ → ℝ) (freq : ℝ) : ℝ :=
   ‖Syu freq‖ ^ 2 / (Syy freq * Suu freq)
 

@@ -1,5 +1,7 @@
 # Scattered Data Interpolation on the Torus by Compactly Supported Multinode Shepard Operators
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of the mathematical definitions, algebraic theory, geometric estimates, error analysis, analytical benchmark properties, CFD tangent lifting, and algorithms from F. Dell'Accio, F. Di Tommaso, R. Lammirato, and F. Larosa (`arXiv:2609.02259v1`).
 
 ## Source & Attribution

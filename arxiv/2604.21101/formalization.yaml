@@ -53,9 +53,9 @@ automation:
 status:
   scope: "Complete formalization of all theoretical results in arXiv:2604.21101v1 under standard Lean axioms, together with concrete counterexamples and sharp repairs for minor source formula discrepancies."
   axioms:
-    - "propext"
-    - "Classical.choice"
-    - "Quot.sound"
+    - propext
+    - Classical.choice
+    - Quot.sound
   sorry_count: 0
   sorry_in_definitions: 0
 

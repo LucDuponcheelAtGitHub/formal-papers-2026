@@ -1,5 +1,7 @@
 # Spectral Conjugate Gradient Projection Methods for Large-Scale Monotone Equations Without Lipschitz Continuity
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of Kabenge Hamiss, Mohammed Alshahrani, and Mujahid N. Syed,
 *Spectral conjugate gradient projection methods for large-scale monotone equations without
 Lipschitz continuity* (`arXiv:2605.15570v1`).

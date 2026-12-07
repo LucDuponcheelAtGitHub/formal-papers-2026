@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Hideaki Iiduka, "Muon Converges under
    Heavy-Tailed Noise: Nonconvex Hölder-Smooth Empirical Risk Minimization", arXiv:2603.15059
-   (v1), https://arxiv.org/abs/2603.15059. Original paper copyright (c) 2026 the author(s),
+   (v2), https://arxiv.org/abs/2603.15059. Original paper copyright (c) 2026 the author(s),
    licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without
    warranties (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications:
    mathematical statements and proofs translated and formalized in Lean 4; no endorsement by the
@@ -23,7 +23,7 @@ import TauCeti.Probability.Independence.DisjointBlocks
 
 Formalizes genuine-carrier counterexamples for every mathematical discrepancy identified in
 Hideaki Iiduka's *"Muon Converges under Heavy-Tailed Noise: Nonconvex Hölder-Smooth Empirical Risk
-Minimization"* (`arXiv:2603.15059v1`), together with an end-to-end non-degenerate rectangular
+Minimization"* (`arXiv:2603.15059v2`), together with an end-to-end non-degenerate rectangular
 matrix witness (`Matrix (Fin 3) (Fin 2) ℝ`) jointly inhabiting the heavy-tailed non-Lipschitz
 Hölder-smooth ERM hypotheses and schedule conditions:
 
@@ -71,7 +71,7 @@ Hölder-smooth ERM hypotheses and schedule conditions:
 - Section 1.3.3 (`L159`), `\label{assum:2}` (`L579–588`), `\label{thm:sgd_convergence_rate_lower}`
   (`L699–714`), `\label{lem:muon_descent}` (`L1057–1085`),
   `\label{thm:muon_convergence_rate_upper}` (`L1200–1255`), and `\label{app:conditions}`
-  (`L1346–1415`) in `iiduka2026_v1.tex` (`arXiv:2603.15059v1`).
+  (`L1346–1415`) in `iiduka2026_v1.tex` (`arXiv:2603.15059v2`).
 
 ## Formalization Notes
 

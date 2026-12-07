@@ -18,7 +18,7 @@ public import Papers.arxiv_2607_13855.GameSoundness
 Formalization of completeness of the game interpretation with respect to atomic derivability in
 the translated base (Theorem 15) and the resulting adequacy characterization (Corollary 16),
 following Section 5 of Waddington, Gheorghiu, and Pym (*Inferentialist Game Semantics*,
-`arXiv:2607.13855v1`).
+`arXiv:2607.13855v2`).
 
 All results are proved under standard Lean axioms over an arbitrary universe-polymorphic atom
 carrier `At : Type u`.
@@ -34,7 +34,7 @@ carrier `At : Type u`.
 
 ## Source correspondence
 
-- `arxiv__2_.tex` (`arXiv:2607.13855v1`):
+- `arxiv__2_.tex` (`arXiv:2607.13855v2`):
   - Theorem 15 (`\label{thm:strategy-derivability}`, lines 893–991):
     `baseDerivable_toBase_of_hasWinningStrategy`.
   - Corollary 16 (`\label{cor:adequacy}`, lines 995–1008):

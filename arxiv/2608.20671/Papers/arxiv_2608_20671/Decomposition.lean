@@ -2,8 +2,8 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Takuma Imamura, "Bootstrapping Mutual
-   Attestation with Kleene's Second Recursion Theorem", arXiv:2608.20671 (v1),
-   https://arxiv.org/abs/2608.20671v1. Original paper copyright (c) 2026 the author(s), licensed
+   Attestation with Kleene's Second Recursion Theorem", arXiv:2608.20671 (v3),
+   https://arxiv.org/abs/2608.20671v3. Original paper copyright (c) 2026 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
    statements and proofs translated and formalized in Lean 4; no endorsement by the original
@@ -18,7 +18,7 @@ public import PaperLib.Computability.TuringDegree.Enumeration.AcceptableNumberin
 
 This module formalizes Section 5.2 and Figure 1 of Takuma Imamura, *Bootstrapping Mutual
 Attestation with
-Kleene's Second Recursion Theorem* (`arXiv:2608.20671v1`):
+Kleene's Second Recursion Theorem* (`arXiv:2608.20671v3`):
 
 1. **Block-triangular simultaneous fixed-point decomposition**: `block_triangular_fixed_point`
    proves the repaired decomposition theorem of Section 5.2: if the first $s$ equations do not
@@ -62,7 +62,7 @@ Kleene's Second Recursion Theorem* (`arXiv:2608.20671v1`):
 
 ## Source correspondence
 
-- `main.tex` (`arXiv:2608.20671v1`):
+- `main.tex` (`arXiv:2608.20671v3`):
   - Section 5.2 (Theorem at lines 848–864):
     `block_triangular_fixed_point`, `exists_block_triangular_fixed_point`,
     `exists_counterexample_literal_block_triangular`,

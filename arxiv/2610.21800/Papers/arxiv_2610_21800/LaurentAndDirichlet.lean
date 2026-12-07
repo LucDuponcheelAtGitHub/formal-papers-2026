@@ -47,9 +47,10 @@ used in Bansal (`arXiv:2610.21800`), all under standard Lean axioms.
   `Papers.arxiv_2610_21800.hasDerivAt_Gamma_half_pow_one`,
   `Papers.arxiv_2610_21800.hasDerivAt_cpow_at_one`
 * `Papers.arxiv_2610_21800.omegaMulSubOne`,
-  `Papers.arxiv_2610_21800.analyticAt_omegaMulSubOne_one`,
+* `Papers.arxiv_2610_21800.analyticAt_omegaMulSubOne_one`,
   `Papers.arxiv_2610_21800.omegaMulSubOne_eventuallyEq_mul`,
   `Papers.arxiv_2610_21800.omegaMulSubOne_one`,
+  `Papers.arxiv_2610_21800.deriv_dedekindZetaMulSubOne_one_div_residue_eq`,
   `Papers.arxiv_2610_21800.hasDerivAt_omegaMulSubOne_one`
 * `Papers.arxiv_2610_21800.eulerKroneckerConst_rat`,
   `Papers.arxiv_2610_21800.residueTermH_one`, `Papers.arxiv_2610_21800.residueTermH_two`,
@@ -57,16 +58,15 @@ used in Bansal (`arXiv:2610.21800`), all under standard Lean axioms.
 
 ## Source correspondence
 
-* `Number_field_extension_of_Ramanujan_id._Bansal.tex`:
-  - Eqs. `\eqref{Dedekind zeta}`, `\eqref{Coeff a_k}`: `lSeriesSummable_idealNormCount`,
+* `Number_field_extension_of_Ramanujan_id._Bansal.tex` (`arXiv:2610.21800v2`):
+  - Eqs. (1.5), (1.11) (`...:169–172, 203–205`): `lSeriesSummable_idealNormCount`,
     `dedekindZetaCont_eq_tsum_idealNormCount`, `dedekindZetaCont_pow_eq_tsum_idealDivisorCount`,
     `summable_idealDivisorCount_mul_rpow`
-  - Eq. `\eqref{Special int}`: `titchmarsh_xi_integral`
-  - Eqs. `\eqref{Series Gamma(s)}`, `\eqref{Series Gamma(s/2)}`, `\eqref{exp series}`,
-    `\eqref{Laurent series for Omega at s=1}`: `hasDerivAt_Gamma_pow_one`,
+  - Eq. (3.7) (`...:484`): `titchmarsh_xi_integral`
+  - Eqs. (3.9)–(3.12) (`...:494–509`): `hasDerivAt_Gamma_pow_one`,
     `hasDerivAt_Gamma_half_pow_one`, `hasDerivAt_cpow_at_one`, `omegaMulSubOne`,
-    `hasDerivAt_omegaMulSubOne_one`
-  - Eq. `\eqref{Res for Q}` and proofs of Corollaries 2.4 and 2.6: `residueTermG_rat`,
+    `deriv_dedekindZetaMulSubOne_one_div_residue_eq`, `hasDerivAt_omegaMulSubOne_one`
+  - Eq. (4.8) (`...:610`) and proofs of Corollaries 2.4 and 2.6: `residueTermG_rat`,
     `residueTermH_one`, `residueTermH_two`, `eulerKroneckerConst_rat`
 -/
 
@@ -84,16 +84,8 @@ namespace Papers.arxiv_2610_21800
 
 private theorem idealNormCount_eq_dedekindZetaCoeff (K : Type*) [Field K] [NumberField K]
     {n : ℕ} (hn : n ≠ 0) :
-    idealNormCount K n = TauCeti.dedekindZetaCoeff K n := by
-  rw [idealNormCount_of_ne_zero K hn, ← TauCeti.card_normFiber_eq_dedekindZetaCoeff K hn,
-    ← Nat.card_eq_finsetCard]
-  exact Nat.card_congr
-    { toFun := fun I ↦
-        ⟨⟨I.1, Ideal.absNorm_ne_zero_iff_mem_nonZeroDivisors.mp (by rw [I.2]; exact hn)⟩,
-          (TauCeti.mem_normFiber (K := K)).mpr I.2⟩
-      invFun := fun I ↦ ⟨I.1.1, (TauCeti.mem_normFiber (K := K)).mp I.2⟩
-      left_inv := fun _ ↦ rfl
-      right_inv := fun _ ↦ rfl }
+    idealNormCount K n = TauCeti.dedekindZetaCoeff K n :=
+  TauCeti.card_normFiber_eq_dedekindZetaCoeff K hn
 
 /-- The Dirichlet series with ideal-norm-count coefficients converges absolutely for
 $\mathrm{Re}(s) > 1$. -/
@@ -529,24 +521,33 @@ theorem omegaMulSubOne_one (K : Type*) [Field K] [NumberField K] :
   have hpre := congrArg ((↑) : ℝ → ℂ) (omega_prefactor_real K)
   push_cast at hpre ⊢; rw [hpre]; ring
 
+/-- Bridge equating the residue-normalized Laurent coefficient of `dedekindZetaMulSubOne K` at
+$s = 1$ with the canonical Euler–Kronecker constant `NumberField.eulerKroneckerConstant K`
+(`PaperLib.NumberTheory.BhargavaFactorial.EulerKronecker`). -/
+theorem deriv_dedekindZetaMulSubOne_one_div_residue_eq
+    (K : Type*) [Field K] [NumberField K] :
+    deriv (NumberField.Hecke.dedekindZetaMulSubOne K) 1 / (dedekindZetaResidueH K : ℂ) =
+      (NumberField.eulerKroneckerConstant K : ℂ) :=
+  (eulerKroneckerConst_def K).symm
+
 /-- Derivative of `omegaMulSubOne K` at `s = 1`, giving the constant term in the Laurent
 expansion of $\Omega_K(s)$ around $s = 1$. -/
 theorem hasDerivAt_omegaMulSubOne_one (K : Type*) [Field K] [NumberField K] :
     HasDerivAt (omegaMulSubOne K)
       (((Real.sqrt (absDiscr K) * dedekindZetaResidueH K /
           (2 * Real.pi) ^ nrComplexPlaces K : ℝ) : ℂ) *
-        (eulerKroneckerConst K +
+        ((NumberField.eulerKroneckerConstant K : ℂ) +
           Complex.log ((absDiscr K / Real.pi ^ Module.finrank ℚ K : ℝ) : ℂ) / 2 -
           (Module.finrank ℚ K : ℂ) * (Real.eulerMascheroniConstant : ℂ) / 2 -
           ((nrRealPlaces K + nrComplexPlaces K : ℕ) : ℂ) * Complex.log 2)) 1 := by
   set A : ℝ := absDiscr K / ((4 : ℝ) ^ nrComplexPlaces K * Real.pi ^ Module.finrank ℚ K)
   have hA : 0 < A := omegaBase_pos K
   have h4 : HasDerivAt (NumberField.Hecke.dedekindZetaMulSubOne K)
-      ((dedekindZetaResidueH K : ℂ) * eulerKroneckerConst K) 1 := by
+      ((dedekindZetaResidueH K : ℂ) * (NumberField.eulerKroneckerConstant K : ℂ)) 1 := by
     have hH : (dedekindZetaResidueH K : ℂ) ≠ 0 := by
       rw [dedekindZetaResidueH_def]
       exact Complex.ofReal_ne_zero.mpr (NumberField.dedekindZeta_residue_ne_zero K)
-    rw [eulerKroneckerConst_def, mul_div_cancel₀ _ hH]
+    rw [← deriv_dedekindZetaMulSubOne_one_div_residue_eq K, mul_div_cancel₀ _ hH]
     exact (NumberField.Hecke.analyticOnNhd_dedekindZetaMulSubOne (K := K) 1
       (by simp)).differentiableAt.hasDerivAt
   have hprod : HasDerivAt (omegaMulSubOne K) _ 1 :=
@@ -587,13 +588,13 @@ theorem hasDerivAt_omegaMulSubOne_one (K : Type*) [Field K] [NumberField K] :
   calc
     ((Real.sqrt (absDiscr K) * dedekindZetaResidueH K /
           (2 * Real.pi) ^ nrComplexPlaces K : ℝ) : ℂ) *
-        (eulerKroneckerConst K +
+        ((NumberField.eulerKroneckerConstant K : ℂ) +
           Complex.log ((absDiscr K / Real.pi ^ Module.finrank ℚ K : ℝ) : ℂ) / 2 -
           (Module.finrank ℚ K : ℂ) * (Real.eulerMascheroniConstant : ℂ) / 2 -
           ((nrRealPlaces K + nrComplexPlaces K : ℕ) : ℂ) * Complex.log 2)
         = (Real.sqrt A : ℂ) * (Real.sqrt Real.pi : ℂ) ^ nrRealPlaces K *
             (dedekindZetaResidueH K : ℂ) *
-            (eulerKroneckerConst K + Complex.log (A : ℂ) / 2 -
+            ((NumberField.eulerKroneckerConstant K : ℂ) + Complex.log (A : ℂ) / 2 -
               (nrRealPlaces K : ℂ) * ((Real.eulerMascheroniConstant : ℂ) / 2 + Complex.log 2) -
               (nrComplexPlaces K : ℂ) * (Real.eulerMascheroniConstant : ℂ)) := by
       rw [hpre, hlogA, hrank]; push_cast; ring
@@ -604,18 +605,8 @@ theorem hasDerivAt_omegaMulSubOne_one (K : Type*) [Field K] [NumberField K] :
 /-- The Euler–Kronecker constant of $\mathbb{Q}$ equals the Euler–Mascheroni constant $\gamma$.
 -/
 theorem eulerKroneckerConst_rat :
-    eulerKroneckerConst ℚ = (Real.eulerMascheroniConstant : ℂ) := by
-  have heq : NumberField.Hecke.dedekindZetaMulSubOne ℚ =ᶠ[𝓝 1] riemannZeta₁ := by
-    filter_upwards [isOpen_ne.mem_nhds (one_ne_zero : (1 : ℂ) ≠ 0)] with s hs0
-    by_cases hs1 : s = 1
-    · subst hs1
-      rw [NumberField.Hecke.dedekindZetaMulSubOne_one, EulerProduct.dedekindZeta_residue_rat,
-        riemannZeta₁_one]; norm_num
-    · rw [NumberField.Hecke.dedekindZetaMulSubOne_eq_mul hs0 hs1,
-        NumberField.IdelicZeta.dedekindZetaCont_rat_eq_riemannZeta_of_ne_zero_ne_one hs0 hs1,
-        riemannZeta_eq_inv_sub_mul hs1, mul_inv_cancel_left₀ (sub_ne_zero.mpr hs1)]
-  rw [eulerKroneckerConst_def, heq.deriv_eq, deriv_riemannZeta₁_one, dedekindZetaResidueH_rat]
-  norm_num
+    eulerKroneckerConst ℚ = (Real.eulerMascheroniConstant : ℂ) :=
+  congrArg ((↑) : ℝ → ℂ) NumberField.eulerKroneckerConstant_rat
 
 /-- Exact evaluation of the simple-pole residue $R_1^{(1)}(x)$ for positive real $x$. -/
 theorem residueTermH_one (K : Type*) [Field K] [NumberField K] {x : ℝ} (hx : 0 < x) :
@@ -640,7 +631,7 @@ theorem residueTermH_two (K : Type*) [Field K] [NumberField K] {x : ℝ} (hx : 0
     residueTermH K 2 (x : ℂ) =
       ((absDiscr K * dedekindZetaResidueH K ^ 2 * x /
           (2 * Real.pi) ^ (2 * nrComplexPlaces K) : ℝ) : ℂ) *
-        (2 * eulerKroneckerConst K +
+        (2 * (NumberField.eulerKroneckerConstant K : ℂ) +
           Complex.log ((absDiscr K * x / Real.pi ^ Module.finrank ℚ K : ℝ) : ℂ) -
           (Module.finrank ℚ K : ℂ) * (Real.eulerMascheroniConstant : ℂ) -
           2 * ((nrRealPlaces K + nrComplexPlaces K : ℕ) : ℂ) * Complex.log 2) := by
@@ -656,7 +647,7 @@ theorem residueTermH_two (K : Type*) [Field K] [NumberField K] {x : ℝ} (hx : 0
     Nat.factorial_one, Nat.cast_one, div_one]
   set C : ℂ := ((Real.sqrt (absDiscr K) * dedekindZetaResidueH K /
     (2 * Real.pi) ^ nrComplexPlaces K : ℝ) : ℂ)
-  set tL : ℂ := eulerKroneckerConst K +
+  set tL : ℂ := (NumberField.eulerKroneckerConstant K : ℂ) +
     Complex.log ((absDiscr K / Real.pi ^ Module.finrank ℚ K : ℝ) : ℂ) / 2 -
     (Module.finrank ℚ K : ℂ) * (Real.eulerMascheroniConstant : ℂ) / 2 -
     ((nrRealPlaces K + nrComplexPlaces K : ℕ) : ℂ) * Complex.log 2

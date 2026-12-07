@@ -1,5 +1,7 @@
 # Formalization of `arXiv:2609.33406v1`
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of **Dakang Cen, Caixia Ou, Seakweng Vong, and Zhibo Wang**, *Some new
 numerical schemes for delay sub-diffusion equations via the idea of symmetry* (`arXiv:2609.33406v1`,
 compiled TeX `2026_SFRD_Eqs.tex`).
@@ -27,7 +29,7 @@ One literal branch in Section 4 (Theorem 4 Case 4, $\gamma > (2 - \beta)/\beta$,
 $l < \ell$; it is refuted under standard Lean axioms at both the error-system level and the full 1D
 PDE regularity level, and replaced by the sharp repaired multi-block envelope
 `localErrorMRepaired` (while Corollary 4.1 at `2026_SFRD_Eqs.tex:1431–1446` holds
-verbatim away from block corners; see `## Refuted Key Results` and `## Formalization Notes` below).
+verbatim away from block corners; see `## Formalization Notes` below).
 
 **Excluded non-compiled and empirical material in `2026_SFRD_Eqs.tex`:**
 - Disabled `\iffalse ... \fi` blocks in `2026_SFRD_Eqs.tex` (notably lines 202–563 on spectral
@@ -40,18 +42,14 @@ verbatim away from block corners; see `## Refuted Key Results` and `## Formaliza
   lines 1702–1706) are not mathematical theorem statements; the exact PDE/data formulations for
   Example 1 and Example 2 and concrete converging solution witnesses are formalized.
 
-## Refuted Key Results
-
-- **Theorem 4** (2026_SFRD_Eqs.tex:1313, arXiv:2609.33406v1) — literal Case 4 ($\gamma > (2 - \beta)/\beta$, `localErrorMLiteral`, dropping history blocks $l < \ell$): disproved under standard Lean axioms at both the discrete error-system level by `Papers.arxiv_2609_33406.not_thm_error_literal_case_four`, paired with standing-hypothesis non-vacuity witness `Papers.arxiv_2609_33406.thm_error_case_four_counterexample_witness` (`LocalErrorCounterexample.lean`), and the genuine 1D delayed sub-diffusion PDE level by `Papers.arxiv_2609_33406.not_thm_error_pde_literal_case_four`, paired with standing-hypothesis non-vacuity witness `Papers.arxiv_2609_33406.thm_error_pde_case_four_witness` (`LocalErrorPDECounterexample.lean`).
-  - Downstream results omitted (depend on refuted Theorem 4 literal Case 4): None. (All downstream claims are proved: restoring all history blocks $l \le \ell$ in `localErrorMRepaired` yields `Papers.arxiv_2609_33406.symL1_1D_local_error` and `Papers.arxiv_2609_33406.symL1_1D_local_error_of_regularity`, while Corollary 4.1 at `2026_SFRD_Eqs.tex:1431–1446` holds verbatim away from block corners ($t_* > (\ell - 1)\tau$) via `Papers.arxiv_2609_33406.symL1_1D_local_error_away_from_singularity*`.)
-
 ## Formalization Notes
 
 ### Refutation and Repair Details
 
 1. **Theorem 4 Case 4 $\gamma > (2 - \beta)/\beta$ (`2026_SFRD_Eqs.tex:1313`, `arXiv:2609.33406v1`)**:
-   - **Compiled statement**: In Theorem 4 (`2026_SFRD_Eqs.tex:1302–1317`), Case 4
-     ($\gamma > (2 - \beta)/\beta$, `2026_SFRD_Eqs.tex:1313`) defines
+   - **Compiled statement**: In Theorem 4 (`2026_SFRD_Eqs.tex:1302–1317`), literal Case 4
+     ($\gamma > (2 - \beta)/\beta$, `2026_SFRD_Eqs.tex:1313`, formalized as `localErrorMLiteral`)
+     defines
      $$\mathbb{M}^n := N^{\beta - 2}(t_n - (\ell - 1)\tau)^{\beta - (2 - \beta)/\gamma},$$
      retaining only the single active-block term $l = \ell$ and dropping all earlier history blocks
      $l < \ell$.
@@ -60,22 +58,25 @@ verbatim away from block corners; see `## Refuted Key Results` and `## Formaliza
      $\ell = 2$, $t_{4N+1} - \tau = \rho \asymp N^{-\gamma}$, so the literal formula gives
      $N^{\beta - 2} \rho^{\beta - (2-\beta)/\gamma} \asymp N^{-\gamma\beta} \ll N^{-(2 - \beta)}$,
      whereas first-block truncation error ($l = 1$, where $t_{4N+1} - 0 > \tau$) leaves a genuine
-     $O(N^{-(2 - \beta)})$ error in $v_h$:
+     $O(N^{-(2 - \beta)})$ error in $v_h$. The literal statement is disproved under standard Lean
+     axioms at both levels:
      - At the discrete error-system level ($L_1 = 1$, $\tau = 1$, $\alpha = 2/3$, $\beta = 1/3$,
        $\gamma = 6 > 5 = (2 - \beta)/\beta$, $K = 2$, $\ell = 2$, $n = 4N + 1$, $m = 4N - 1$,
        $h_1 = 1/(4N)$), `eV (4N + 1)` decays only as $\gtrsim N^{-5/3}$ while the literal formula
        yields $O(N^{-2})$ (`Papers.arxiv_2609_33406.not_thm_error_literal_case_four` and
-       standing-hypothesis witness `Papers.arxiv_2609_33406.thm_error_case_four_counterexample_witness`
-       in `LocalErrorCounterexample.lean`).
+       standing-hypothesis non-vacuity witness
+       `Papers.arxiv_2609_33406.thm_error_case_four_counterexample_witness` in
+       `LocalErrorCounterexample.lean`).
      - At the full 1D delayed sub-diffusion PDE regularity level ($\tau = 1$, $\alpha = 2/3$,
        $\beta = 1/3$, $\gamma = 9 > 5 = (2 - \beta)/\beta$, $K = 2$, $\ell = 2$, $n = 4N + 1$, with
        exact smooth-in-space solution $u(x, t) = \sin(\pi x / L_1) \max(0, t)^2$),
        $\|v_h(t_{4N+1}) - V^{4N+1}\|$ decays only as $\gtrsim N^{-5/3}$ while
        $t_{4N+1}^\beta h_1^2 + \mathbb{M}^{4N+1} = O(N^{-3})$
        (`Papers.arxiv_2609_33406.not_thm_error_pde_literal_case_four` and standing-hypothesis
-       witness `Papers.arxiv_2609_33406.thm_error_pde_case_four_witness` in
+       non-vacuity witness `Papers.arxiv_2609_33406.thm_error_pde_case_four_witness` in
        `LocalErrorPDECounterexample.lean`).
-   - **Repaired bound and downstream coverage**: Keeping the full block sum
+   - **Repaired bound and downstream coverage**: No downstream results are omitted. Restoring the
+     full block sum
      $\sum_{l=1}^\ell N^{\beta - 2}(t_n - (l - 1)\tau)^{\beta - (2 - \beta)/\gamma}$ in
      `localErrorMRepaired` (`LocalError.lean`) makes Theorem 4 hold for all $\gamma \ge 1$
      (`Papers.arxiv_2609_33406.symL1_1D_local_error` in `LocalErrorTheorem.lean` and
@@ -84,7 +85,9 @@ verbatim away from block corners; see `## Refuted Key Results` and `## Formaliza
      $(t_n - (l - 1)\tau)^{\beta - (2-\beta)/\gamma}$ is bounded on $[t_*, \ell\tau]$, so
      Corollary 4.1 (`2026_SFRD_Eqs.tex:1431–1446`) holds verbatim as stated
      (`Papers.arxiv_2609_33406.symL1_1D_local_error_away_from_singularity`,
-     `symL1_1D_local_error_away_from_singularity_max`, and the `*_of_regularity` PDE versions).
+     `symL1_1D_local_error_away_from_singularity_max`,
+     `Papers.arxiv_2609_33406.symL1_1D_local_error_away_from_singularity*`, and the
+     `*_of_regularity` PDE versions).
 
 ### Repaired Statement Discrepancies and Notation Notes
 

@@ -1,5 +1,7 @@
 # Formalization of `arXiv:2603.18646`: *Constructing orientable and negative orientable sequences with asymptotically optimal period*
 
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 ## Formalization Notes
 
 Source checked: Chris J. Mitchell and Peter R. Wild, *"Constructing orientable and negative orientable sequences with asymptotically optimal period"* (`arXiv:2603.18646`, `arXiv:2603.18646v2`; `Adding_tuples_260814_w_bbl.tex`, dated 14 August 2026). All section and theorem numbers below follow the compiled LaTeX numbering of `Adding_tuples_260814_w_bbl.tex`.

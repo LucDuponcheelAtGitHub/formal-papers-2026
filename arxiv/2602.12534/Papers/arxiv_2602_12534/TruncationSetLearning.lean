@@ -22,7 +22,7 @@ import Mathlib.Analysis.Complex.ExponentialBounds
 
 Formalization of the Phase I truncation-set estimation pipeline from Section 3.2
 (`subsec:learningTruncationSet`) and Appendix E.1 (`subsec:setEstimation`) of *Linear Regression
-with Unknown Truncation Beyond Gaussian Features* (`arXiv:2602.12534v1`), building on the
+with Unknown Truncation Beyond Gaussian Features* (`arXiv:2602.12534v2`), building on the
 two-measure set-learning transfer in `PositiveOnlyTwoMeasure` and proved under standard Lean
 axioms:
 
@@ -53,12 +53,12 @@ axioms:
 ## Formalization notes
 
 - In `cor:setEstimation` (`main.tex` L1879) and `thm:setLearningGuarantee` (`main.tex` L1520) of
-  `arXiv:2602.12534v1`, the stated interval-count bound $(k - 1) / \varepsilon + 1$ repeats the
+  `arXiv:2602.12534v2`, the stated interval-count bound $(k - 1) / \varepsilon + 1$ repeats the
   un-smoothed gap count from `thm:unionsOfIntervalsPAC`; under $(s, q)$-smoothness, the repaired
   number of removed gaps is `setLearningNumRemoved k s q ε` (at accuracy $\varepsilon / 2$ before
   clipping), matching the $(1 / \varepsilon)^{O(q)}$ sample-size exponent stated at `main.tex`
   L1503--1513 and L1858--1872.
-- At `main.tex` L2001--2002 (`arXiv:2602.12534v1`), applying Lemma D.6 (`lem:xMeanDistanceBound`)
+- At `main.tex` L2001--2002 (`arXiv:2602.12534v2`), applying Lemma D.6 (`lem:xMeanDistanceBound`)
   to $w^\star$ yields $|\langle w^\star, \hat{\mu} - \mu \rangle| \le \|w^\star\|_2 (\Lambda /
   \alpha)$ rather than unscaled $\Lambda / \alpha$; `setLearningClipRadius` includes the factor
   $\|w^\star\|_2$, matching the $(1 + \|w^\star\|_2)$ scaling in `thm:setLearningGuarantee`

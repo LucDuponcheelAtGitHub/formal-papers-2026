@@ -15,8 +15,8 @@ public import PaperLib.Probability.MonteCarlo.MetropolisHastings
 public import Mathlib.LinearAlgebra.Matrix.Determinant.Basic
 public import Mathlib.Probability.Distributions.Uniform
 public import Mathlib.Probability.Kernel.Irreducible
-public import Papers.arxiv_2604_22055.Defs
 public import TauCeti.Probability.Kernel.Matrix.Basic
+import Papers.arxiv_2604_22055.Defs
 import Mathlib.MeasureTheory.Measure.Dirac.Basic
 import TauCeti.Probability.Kernel.Invariance
 import TauCeti.Probability.Kernel.Reachability

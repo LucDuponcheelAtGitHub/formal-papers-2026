@@ -133,7 +133,7 @@ private noncomputable def runtimeUpper (α : ℝ) (s : ℕ → ℕ) (params : Sr
         exact Nat.succ_pos m
     let n := m + 1
     params.c₁ * n ^ 2 * n ^ s n +
-      n ^ s n * (params.c₂ * n ^ 2 +
+      n ^ s n * (params.c₂ * n ^ 3 +
         2 ^ n * (params.c₃ * n ^ 2 + 2 * runtimeUpper α s params hα1 ⌊α * (n : ℝ)⌋₊))
 termination_by m => m
 decreasing_by exact hlt
@@ -171,7 +171,7 @@ private lemma runtimeUpper_mono {α : ℝ} {s : ℕ → ℕ} (params : SrGedCost
                 (2 * runtimeUpper α s params hα1 ⌊α * ((b + 1 : ℕ) : ℝ)⌋₊)) := by gcongr
           _ ≤ _ := by
             have h1' : 2 ^ (b + 1) * (2 * runtimeUpper α s params hα1 ⌊α * ((b + 1 : ℕ) : ℝ)⌋₊) ≤
-                params.c₂ * (b + 1) ^ 2 +
+                params.c₂ * (b + 1) ^ 3 +
                   2 ^ (b + 1) * (params.c₃ * (b + 1) ^ 2 +
                     2 * runtimeUpper α s params hα1 ⌊α * ((b + 1 : ℕ) : ℝ)⌋₊) := by
               have := Nat.mul_le_mul_left (2 ^ (b + 1))
@@ -191,6 +191,7 @@ private lemma runtimeUpper_mono {α : ℝ} {s : ℕ → ℕ} (params : SrGedCost
         have hpow_s : (a + 1) ^ s (a + 1) ≤ (b + 1) ^ s (b + 1) :=
           (Nat.pow_le_pow_left hab _).trans (Nat.pow_le_pow_right (Nat.succ_pos b) hs_le)
         have hsq : (a + 1) ^ 2 ≤ (b + 1) ^ 2 := Nat.pow_le_pow_left hab 2
+        have hcb : (a + 1) ^ 3 ≤ (b + 1) ^ 3 := Nat.pow_le_pow_left hab 3
         have h2pow : 2 ^ (a + 1) ≤ 2 ^ (b + 1) := Nat.pow_le_pow_right (by omega) hab
         gcongr
 
@@ -236,13 +237,13 @@ private lemma srGedTime_le_runtimeUpper {α : ℝ} {s : ℕ → ℕ} {threshold 
       exact runtimeUpper_mono params hα0 hα1 hs (Nat.zero_le n)
 
 /-- Unrolling the linear recurrence `runtimeUpper`: for every `n ≥ 1`, `runtimeUpper` is bounded
-by `(c₀ + (d + 1) * C * n^2) * 2^(d + 1) * 2^(∑_{i=0}^d n_i) * ∏_{i=0}^d n_i^{s(n_i)}`. -/
+by `(c₀ + (d + 1) * C * n^3) * 2^(d + 1) * 2^(∑_{i=0}^d n_i) * ∏_{i=0}^d n_i^{s(n_i)}`. -/
 private lemma runtimeUpper_unroll {α : ℝ} {s : ℕ → ℕ} (params : SrGedCostParams)
     (hα0 : 0 < α) (hα1 : α < 1) (hs : Monotone s) (n : ℕ) (hn : 1 ≤ n) :
     let d := recursionDepth α n
     let C := params.c₁ + params.c₂ + params.c₃
     (runtimeUpper α s params hα1 n : ℝ) ≤
-      ((params.c₀ : ℝ) + ((d + 1 : ℕ) : ℝ) * (C : ℝ) * (n : ℝ) ^ 2) *
+      ((params.c₀ : ℝ) + ((d + 1 : ℕ) : ℝ) * (C : ℝ) * (n : ℝ) ^ 3) *
         (2 : ℝ) ^ (d + 1) *
         (2 : ℝ) ^ (∑ i ∈ Finset.range (d + 1), levelSize α n i) *
         separatorProd α s n := by
@@ -251,45 +252,55 @@ private lemma runtimeUpper_unroll {α : ℝ} {s : ℕ → ℕ} (params : SrGedCo
   let b : ℕ → ℕ := fun m ↦ 2 * 2 ^ m * m ^ s m
   have hstep : ∀ (m : ℕ), 1 ≤ m →
       runtimeUpper α s params hα1 m ≤
-        C * m ^ 2 * (m ^ s m * 2 ^ m) + b m * runtimeUpper α s params hα1 ⌊α * (m : ℝ)⌋₊ := by
+        C * m ^ 3 * (m ^ s m * 2 ^ m) + b m * runtimeUpper α s params hα1 ⌊α * (m : ℝ)⌋₊ := by
     intro m hm
     cases m with
     | zero => omega
     | succ k =>
       rw [runtimeUpper]
       have hpow2 : 1 ≤ 2 ^ (k + 1) := Nat.one_le_two_pow
+      have hsq_le_cb : (k + 1) ^ 2 ≤ (k + 1) ^ 3 :=
+        Nat.pow_le_pow_right (Nat.succ_pos k) (by omega)
       have h1 : params.c₁ * (k + 1) ^ 2 * (k + 1) ^ s (k + 1) ≤
-          params.c₁ * (k + 1) ^ 2 * ((k + 1) ^ s (k + 1) * 2 ^ (k + 1)) := by
+          params.c₁ * (k + 1) ^ 3 * ((k + 1) ^ s (k + 1) * 2 ^ (k + 1)) := by
+        have hmul1 : params.c₁ * (k + 1) ^ 2 ≤ params.c₁ * (k + 1) ^ 3 :=
+          Nat.mul_le_mul_left _ hsq_le_cb
+        have hmul2 := Nat.le_mul_of_pos_right ((k + 1) ^ s (k + 1)) (by omega : 0 < 2 ^ (k + 1))
+        exact Nat.mul_le_mul hmul1 hmul2
+      have h2 : (k + 1) ^ s (k + 1) * (params.c₂ * (k + 1) ^ 3) ≤
+          params.c₂ * (k + 1) ^ 3 * ((k + 1) ^ s (k + 1) * 2 ^ (k + 1)) := by
         have := Nat.le_mul_of_pos_right ((k + 1) ^ s (k + 1)) (by omega : 0 < 2 ^ (k + 1))
-        exact Nat.mul_le_mul_left _ this
-      have h2 : (k + 1) ^ s (k + 1) * (params.c₂ * (k + 1) ^ 2) ≤
-          params.c₂ * (k + 1) ^ 2 * ((k + 1) ^ s (k + 1) * 2 ^ (k + 1)) := by
-        have := Nat.le_mul_of_pos_right ((k + 1) ^ s (k + 1)) (by omega : 0 < 2 ^ (k + 1))
-        calc (k + 1) ^ s (k + 1) * (params.c₂ * (k + 1) ^ 2)
-          = params.c₂ * (k + 1) ^ 2 * (k + 1) ^ s (k + 1) := by ring
-          _ ≤ params.c₂ * (k + 1) ^ 2 * ((k + 1) ^ s (k + 1) * 2 ^ (k + 1)) :=
+        calc (k + 1) ^ s (k + 1) * (params.c₂ * (k + 1) ^ 3)
+          = params.c₂ * (k + 1) ^ 3 * (k + 1) ^ s (k + 1) := by ring
+          _ ≤ params.c₂ * (k + 1) ^ 3 * ((k + 1) ^ s (k + 1) * 2 ^ (k + 1)) :=
             Nat.mul_le_mul_left _ this
-      have h3 : (k + 1) ^ s (k + 1) * (2 ^ (k + 1) * (params.c₃ * (k + 1) ^ 2)) =
-          params.c₃ * (k + 1) ^ 2 * ((k + 1) ^ s (k + 1) * 2 ^ (k + 1)) := by ring
+      have h3 : (k + 1) ^ s (k + 1) * (2 ^ (k + 1) * (params.c₃ * (k + 1) ^ 2)) ≤
+          params.c₃ * (k + 1) ^ 3 * ((k + 1) ^ s (k + 1) * 2 ^ (k + 1)) := by
+        have hmul1 : params.c₃ * (k + 1) ^ 2 ≤ params.c₃ * (k + 1) ^ 3 :=
+          Nat.mul_le_mul_left _ hsq_le_cb
+        calc (k + 1) ^ s (k + 1) * (2 ^ (k + 1) * (params.c₃ * (k + 1) ^ 2))
+          = (params.c₃ * (k + 1) ^ 2) * ((k + 1) ^ s (k + 1) * 2 ^ (k + 1)) := by ring
+          _ ≤ (params.c₃ * (k + 1) ^ 3) * ((k + 1) ^ s (k + 1) * 2 ^ (k + 1)) :=
+            Nat.mul_le_mul_right _ hmul1
       have h4 : (k + 1) ^ s (k + 1) * (2 ^ (k + 1) *
           (2 * runtimeUpper α s params hα1 ⌊α * ((k + 1 : ℕ) : ℝ)⌋₊)) =
           b (k + 1) * runtimeUpper α s params hα1 ⌊α * ((k + 1 : ℕ) : ℝ)⌋₊ := by
         dsimp only [b]; ring
       calc
         params.c₁ * (k + 1) ^ 2 * (k + 1) ^ s (k + 1) +
-            (k + 1) ^ s (k + 1) * (params.c₂ * (k + 1) ^ 2 +
+            (k + 1) ^ s (k + 1) * (params.c₂ * (k + 1) ^ 3 +
               2 ^ (k + 1) * (params.c₃ * (k + 1) ^ 2 +
                 2 * runtimeUpper α s params hα1 ⌊α * ((k + 1 : ℕ) : ℝ)⌋₊))
           = params.c₁ * (k + 1) ^ 2 * (k + 1) ^ s (k + 1) +
-              (k + 1) ^ s (k + 1) * (params.c₂ * (k + 1) ^ 2) +
+              (k + 1) ^ s (k + 1) * (params.c₂ * (k + 1) ^ 3) +
               (k + 1) ^ s (k + 1) * (2 ^ (k + 1) * (params.c₃ * (k + 1) ^ 2)) +
               (k + 1) ^ s (k + 1) * (2 ^ (k + 1) *
                 (2 * runtimeUpper α s params hα1 ⌊α * ((k + 1 : ℕ) : ℝ)⌋₊)) := by ring
-        _ ≤ params.c₁ * (k + 1) ^ 2 * ((k + 1) ^ s (k + 1) * 2 ^ (k + 1)) +
-              params.c₂ * (k + 1) ^ 2 * ((k + 1) ^ s (k + 1) * 2 ^ (k + 1)) +
-              params.c₃ * (k + 1) ^ 2 * ((k + 1) ^ s (k + 1) * 2 ^ (k + 1)) +
+        _ ≤ params.c₁ * (k + 1) ^ 3 * ((k + 1) ^ s (k + 1) * 2 ^ (k + 1)) +
+              params.c₂ * (k + 1) ^ 3 * ((k + 1) ^ s (k + 1) * 2 ^ (k + 1)) +
+              params.c₃ * (k + 1) ^ 3 * ((k + 1) ^ s (k + 1) * 2 ^ (k + 1)) +
               b (k + 1) * runtimeUpper α s params hα1 ⌊α * ((k + 1 : ℕ) : ℝ)⌋₊ := by omega
-        _ = C * (k + 1) ^ 2 * ((k + 1) ^ s (k + 1) * 2 ^ (k + 1)) +
+        _ = C * (k + 1) ^ 3 * ((k + 1) ^ s (k + 1) * 2 ^ (k + 1)) +
               b (k + 1) * runtimeUpper α s params hα1 ⌊α * ((k + 1 : ℕ) : ℝ)⌋₊ := by
             dsimp only [C]; ring
   have hlevel_ge_one : ∀ i ∈ Finset.range (d + 1), 1 ≤ levelSize α n i := by
@@ -356,7 +367,7 @@ private lemma runtimeUpper_unroll {α : ℝ} {s : ℕ → ℕ} (params : SrGedCo
         Nat.mul_le_mul (Nat.mul_le_mul (by omega) h2) h3
   have htail : ∀ (k : ℕ), k ≤ d + 1 →
       runtimeUpper α s params hα1 (levelSize α n (d + 1 - k)) ≤
-        (params.c₀ + k * (C * n ^ 2)) *
+        (params.c₀ + k * (C * n ^ 3)) *
           ∏ j ∈ Finset.Ico (d + 1 - k) (d + 1), b (levelSize α n j) := by
     intro k
     induction k with
@@ -374,16 +385,16 @@ private lemma runtimeUpper_unroll {α : ℝ} {s : ℕ → ℕ} (params : SrGedCo
         hlevel_ge_one idx (Finset.mem_range.mpr hidx_lt)
       have hni_le_n : levelSize α n idx ≤ n := hlevel_le_n idx
       have hrec : runtimeUpper α s params hα1 ⌊α * (levelSize α n idx : ℝ)⌋₊ ≤
-          (params.c₀ + k * (C * n ^ 2)) *
+          (params.c₀ + k * (C * n ^ 3)) *
             ∏ j ∈ Finset.Ico (idx + 1) (d + 1), b (levelSize α n j) := by
         calc
           runtimeUpper α s params hα1 ⌊α * (levelSize α n idx : ℝ)⌋₊
             ≤ runtimeUpper α s params hα1 (levelSize α n (idx + 1)) :=
               runtimeUpper_mono params hα0 hα1 hs (hlevel_step idx)
           _ = runtimeUpper α s params hα1 (levelSize α n (d + 1 - k)) := by rw [hidx_succ]
-          _ ≤ (params.c₀ + k * (C * n ^ 2)) *
+          _ ≤ (params.c₀ + k * (C * n ^ 3)) *
                 ∏ j ∈ Finset.Ico (d + 1 - k) (d + 1), b (levelSize α n j) := ih (by omega)
-          _ = (params.c₀ + k * (C * n ^ 2)) *
+          _ = (params.c₀ + k * (C * n ^ 3)) *
                 ∏ j ∈ Finset.Ico (idx + 1) (d + 1), b (levelSize α n j) := by rw [hidx_succ]
       have hprod_split :
           ∏ j ∈ Finset.Ico idx (d + 1), b (levelSize α n j) =
@@ -398,11 +409,11 @@ private lemma runtimeUpper_unroll {α : ℝ} {s : ℕ → ℕ} (params : SrGedCo
         intro j hj
         exact hb_ge_one j (Finset.mem_range.mpr (Finset.mem_Ico.mp hj).2)
       have ha_le :
-          C * levelSize α n idx ^ 2 * (levelSize α n idx ^ s (levelSize α n idx) *
+          C * levelSize α n idx ^ 3 * (levelSize α n idx ^ s (levelSize α n idx) *
               2 ^ levelSize α n idx) ≤
-            (C * n ^ 2) * ∏ j ∈ Finset.Ico idx (d + 1), b (levelSize α n j) := by
+            (C * n ^ 3) * ∏ j ∈ Finset.Ico idx (d + 1), b (levelSize α n j) := by
         rw [hprod_split]
-        have hsq : levelSize α n idx ^ 2 ≤ n ^ 2 := Nat.pow_le_pow_left hni_le_n 2
+        have hcb : levelSize α n idx ^ 3 ≤ n ^ 3 := Nat.pow_le_pow_left hni_le_n 3
         have h1 : levelSize α n idx ^ s (levelSize α n idx) * 2 ^ levelSize α n idx ≤
             b (levelSize α n idx) := by
           dsimp only [b]
@@ -415,19 +426,19 @@ private lemma runtimeUpper_unroll {α : ℝ} {s : ℕ → ℕ} (params : SrGedCo
         have h2 : b (levelSize α n idx) ≤
             b (levelSize α n idx) * ∏ j ∈ Finset.Ico (idx + 1) (d + 1), b (levelSize α n j) :=
           Nat.le_mul_of_pos_right _ (by omega)
-        exact Nat.mul_le_mul (Nat.mul_le_mul_left C hsq) (h1.trans h2)
+        exact Nat.mul_le_mul (Nat.mul_le_mul_left C hcb) (h1.trans h2)
       have hstep_idx := hstep (levelSize α n idx) hni_ge1
       calc
         runtimeUpper α s params hα1 (levelSize α n idx)
-          ≤ C * levelSize α n idx ^ 2 * (levelSize α n idx ^ s (levelSize α n idx) *
+          ≤ C * levelSize α n idx ^ 3 * (levelSize α n idx ^ s (levelSize α n idx) *
                 2 ^ levelSize α n idx) +
               b (levelSize α n idx) * runtimeUpper α s params hα1 ⌊α * (levelSize α n idx : ℝ)⌋₊ :=
             hstep_idx
-        _ ≤ (C * n ^ 2) * ∏ j ∈ Finset.Ico idx (d + 1), b (levelSize α n j) +
-              b (levelSize α n idx) * ((params.c₀ + k * (C * n ^ 2)) *
+        _ ≤ (C * n ^ 3) * ∏ j ∈ Finset.Ico idx (d + 1), b (levelSize α n j) +
+              b (levelSize α n idx) * ((params.c₀ + k * (C * n ^ 3)) *
                 ∏ j ∈ Finset.Ico (idx + 1) (d + 1), b (levelSize α n j)) :=
             Nat.add_le_add ha_le (Nat.mul_le_mul_left _ hrec)
-        _ = (params.c₀ + (k + 1) * (C * n ^ 2)) *
+        _ = (params.c₀ + (k + 1) * (C * n ^ 3)) *
               ∏ j ∈ Finset.Ico idx (d + 1), b (levelSize α n j) := by
             rw [hprod_split]; ring
   have hmain := htail (d + 1) le_rfl
@@ -441,7 +452,7 @@ private lemma runtimeUpper_unroll {α : ℝ} {s : ℕ → ℕ} (params : SrGedCo
     rw [Finset.prod_mul_distrib, Finset.prod_mul_distrib, Finset.prod_const, Finset.card_range,
       Finset.prod_pow_eq_pow_sum]
   have hmain_r : (runtimeUpper α s params hα1 n : ℝ) ≤
-      (((params.c₀ + (d + 1) * (C * n ^ 2)) *
+      (((params.c₀ + (d + 1) * (C * n ^ 3)) *
         ∏ j ∈ Finset.range (d + 1), b (levelSize α n j) : ℕ) : ℝ) := by
     exact_mod_cast hmain
   rw [Nat.cast_mul, hprod_eq] at hmain_r
@@ -474,7 +485,7 @@ theorem srGedTime_runtime_uniform {α : ℝ} {s : ℕ → ℕ} {threshold : ℕ}
   have hc0_pos : (0 : ℝ) < (params.c₀ : ℝ) := Nat.cast_pos.mpr (by have := params.hc₀; omega)
   let M : ℝ := 2 * ((params.c₀ : ℝ) + (invLog + 1) * (C : ℝ))
   have hM_pos : 0 < M := by positivity
-  refine ⟨M, p + 3, hM_pos, fun n hn G H hG ↦ ?_⟩
+  refine ⟨M, p + 4, hM_pos, fun n hn G H hG ↦ ?_⟩
   have h1 : (srGedTime (balancedSeparatorStrategy α s threshold) params s n G H : ℝ) ≤
       (runtimeUpper α s params hα1 n : ℝ) := by
     exact_mod_cast srGedTime_le_runtimeUpper params hα0 hα1 hs n G H hG
@@ -543,47 +554,47 @@ theorem srGedTime_runtime_uniform {α : ℝ} {s : ℕ → ℕ} {threshold : ℕ}
     push_cast
     nlinarith
   have hpoly :
-      ((params.c₀ : ℝ) + ((recursionDepth α n + 1 : ℕ) : ℝ) * (C : ℝ) * (n : ℝ) ^ 2) *
+      ((params.c₀ : ℝ) + ((recursionDepth α n + 1 : ℕ) : ℝ) * (C : ℝ) * (n : ℝ) ^ 3) *
           (2 : ℝ) ^ (recursionDepth α n + 1) ≤
-        M * (n : ℝ) ^ (p + 3) := by
+        M * (n : ℝ) ^ (p + 4) := by
     have hn1 : (1 : ℝ) ≤ (n : ℝ) := by exact_mod_cast hn
-    have hn3 : (1 : ℝ) ≤ (n : ℝ) ^ 3 := one_le_pow₀ hn1
+    have hn4 : (1 : ℝ) ≤ (n : ℝ) ^ 4 := one_le_pow₀ hn1
     have hpref :
-        (params.c₀ : ℝ) + ((recursionDepth α n + 1 : ℕ) : ℝ) * (C : ℝ) * (n : ℝ) ^ 2 ≤
-          ((params.c₀ : ℝ) + (invLog + 1) * (C : ℝ)) * (n : ℝ) ^ 3 := by
-      have hterm1 : (params.c₀ : ℝ) ≤ (params.c₀ : ℝ) * (n : ℝ) ^ 3 :=
-        le_mul_of_one_le_right (Nat.cast_nonneg _) hn3
-      have hterm2 : ((recursionDepth α n + 1 : ℕ) : ℝ) * (C : ℝ) * (n : ℝ) ^ 2 ≤
-          (invLog + 1) * (C : ℝ) * (n : ℝ) ^ 3 := by
+        (params.c₀ : ℝ) + ((recursionDepth α n + 1 : ℕ) : ℝ) * (C : ℝ) * (n : ℝ) ^ 3 ≤
+          ((params.c₀ : ℝ) + (invLog + 1) * (C : ℝ)) * (n : ℝ) ^ 4 := by
+      have hterm1 : (params.c₀ : ℝ) ≤ (params.c₀ : ℝ) * (n : ℝ) ^ 4 :=
+        le_mul_of_one_le_right (Nat.cast_nonneg _) hn4
+      have hterm2 : ((recursionDepth α n + 1 : ℕ) : ℝ) * (C : ℝ) * (n : ℝ) ^ 3 ≤
+          (invLog + 1) * (C : ℝ) * (n : ℝ) ^ 4 := by
         calc
-          ((recursionDepth α n + 1 : ℕ) : ℝ) * (C : ℝ) * (n : ℝ) ^ 2
-            ≤ ((invLog + 1) * (n : ℝ)) * (C : ℝ) * (n : ℝ) ^ 2 := by gcongr
-          _ = (invLog + 1) * (C : ℝ) * (n : ℝ) ^ 3 := by ring
+          ((recursionDepth α n + 1 : ℕ) : ℝ) * (C : ℝ) * (n : ℝ) ^ 3
+            ≤ ((invLog + 1) * (n : ℝ)) * (C : ℝ) * (n : ℝ) ^ 3 := by gcongr
+          _ = (invLog + 1) * (C : ℝ) * (n : ℝ) ^ 4 := by ring
       linarith
     calc
-      ((params.c₀ : ℝ) + ((recursionDepth α n + 1 : ℕ) : ℝ) * (C : ℝ) * (n : ℝ) ^ 2) *
+      ((params.c₀ : ℝ) + ((recursionDepth α n + 1 : ℕ) : ℝ) * (C : ℝ) * (n : ℝ) ^ 3) *
           (2 : ℝ) ^ (recursionDepth α n + 1)
-        ≤ (((params.c₀ : ℝ) + (invLog + 1) * (C : ℝ)) * (n : ℝ) ^ 3) * (2 * (n : ℝ) ^ p) :=
+        ≤ (((params.c₀ : ℝ) + (invLog + 1) * (C : ℝ)) * (n : ℝ) ^ 4) * (2 * (n : ℝ) ^ p) :=
           mul_le_mul hpref h2pow_d (by positivity) (by positivity)
-      _ = M * (n : ℝ) ^ (p + 3) := by dsimp only [M]; rw [pow_add]; ring
+      _ = M * (n : ℝ) ^ (p + 4) := by dsimp only [M]; rw [pow_add]; ring
   have hsep_nn : 0 ≤ separatorProd α s n := by
     unfold separatorProd
     exact Finset.prod_nonneg (fun _ _ ↦ pow_nonneg (Nat.cast_nonneg _) _)
   calc
     (srGedTime (balancedSeparatorStrategy α s threshold) params s n G H : ℝ)
-      ≤ ((params.c₀ : ℝ) + ((recursionDepth α n + 1 : ℕ) : ℝ) * (C : ℝ) * (n : ℝ) ^ 2) *
+      ≤ ((params.c₀ : ℝ) + ((recursionDepth α n + 1 : ℕ) : ℝ) * (C : ℝ) * (n : ℝ) ^ 3) *
           (2 : ℝ) ^ (recursionDepth α n + 1) *
           (2 : ℝ) ^ (∑ i ∈ Finset.range (recursionDepth α n + 1), levelSize α n i) *
           separatorProd α s n := h1.trans h2
-    _ ≤ (M * (n : ℝ) ^ (p + 3)) * (2 : ℝ) ^ ((1 / (1 - α)) * (n : ℝ)) * separatorProd α s n := by
+    _ ≤ (M * (n : ℝ) ^ (p + 4)) * (2 : ℝ) ^ ((1 / (1 - α)) * (n : ℝ)) * separatorProd α s n := by
         have hmul1 :
-            ((params.c₀ : ℝ) + ((recursionDepth α n + 1 : ℕ) : ℝ) * (C : ℝ) * (n : ℝ) ^ 2) *
+            ((params.c₀ : ℝ) + ((recursionDepth α n + 1 : ℕ) : ℝ) * (C : ℝ) * (n : ℝ) ^ 3) *
               (2 : ℝ) ^ (recursionDepth α n + 1) *
               (2 : ℝ) ^ (∑ i ∈ Finset.range (recursionDepth α n + 1), levelSize α n i) ≤
-            (M * (n : ℝ) ^ (p + 3)) * (2 : ℝ) ^ ((1 / (1 - α)) * (n : ℝ)) :=
+            (M * (n : ℝ) ^ (p + 4)) * (2 : ℝ) ^ ((1 / (1 - α)) * (n : ℝ)) :=
           mul_le_mul hpoly h2pow_sum (by positivity) (by positivity)
         exact mul_le_mul_of_nonneg_right hmul1 hsep_nn
-    _ = M * (n : ℝ) ^ (p + 3) * ((2 : ℝ) ^ ((1 / (1 - α)) * (n : ℝ)) * separatorProd α s n) := by
+    _ = M * (n : ℝ) ^ (p + 4) * ((2 : ℝ) ^ ((1 / (1 - α)) * (n : ℝ)) * separatorProd α s n) := by
         ring
 
 /-- **Theorem `thm:runtime` (`O*` form)** (`main.tex:525-535`): for any sequence of pairs

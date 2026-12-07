@@ -32,7 +32,7 @@ System T term `t : ℕ → ℕ` satisfying `ValidBetaIotaConv (.app t (.numeral 
 
 ## Source correspondence
 
-- `ATrans.tex` (`arXiv:2605.20452v1`, Section 3.1, Proposition 3.3,
+- `ATrans.tex` (`arXiv:2605.20452v3`, Section 3.1, Proposition 3.3,
   lines 697--704; Section 3.2, Proposition 3.7, lines 891--900).
 
 ## Formalization Notes

@@ -17,7 +17,7 @@ import Mathlib.MeasureTheory.Integral.Prod
 /-!
 # Van der Corput and Weighted Kronecker Averages for Generic Pairs
 
-This module establishes the first half of the proof of Lemma `\label{K:lem:pairs}`
+This module establishes the first half of the proof of Lemma 2.15
 (`sections/thmK.tex`, lines 683–755) of Shisheng Li and Yong Su,
 *Solutions to several problems on infinite sumset configurations* (`arXiv:2610.39637v1`), proved
 unconditionally under standard Lean axioms:
@@ -46,9 +46,9 @@ unconditionally under standard Lean axioms:
 ## Source correspondence
 
 * `sections/thmK.tex`:
-  * Proof of Lemma `\label{K:lem:pairs}`, trigonometric part `f'` (lines 709–721):
+  * Proof of Lemma 2.15, trigonometric part `f'` (lines 709–721):
     `tendsto_trig_weighted`.
-  * Proof of Lemma `\label{K:lem:pairs}`, van der Corput & weakly mixing part `f''`
+  * Proof of Lemma 2.15, van der Corput & weakly mixing part `f''`
     (lines 723–754): `vdc_estimate`, `norm_koopmanCorr_sub_le`, `eventually_twisted_avg_le`,
     `integral_weighted_avg_le`, `tendsto_weighted_l2`.
 
@@ -87,8 +87,11 @@ theorem vdc_estimate {Γ : Type*} [AddCommGroup Γ] [DecidableEq Γ] (F H : Fins
   set A : ℂ := folnerSumAvg F fun γ ↦ folnerSumAvg H fun h ↦ v (γ + h) with hA
   have hshift : ‖folnerSumAvg F v - A‖ ≤ e := by
     have e1 : A = folnerSumAvg H fun h ↦ folnerSumAvg F fun γ ↦ v (h + γ) := by
-      rw [hA, folnerSumAvg_comm]
-      exact folnerSumAvg_congr fun h _ ↦ folnerSumAvg_congr fun γ _ ↦ by rw [add_comm]
+      rw [hA]
+      simp only [folnerSumAvg_def, ← Finset.smul_sum]
+      rw [Finset.sum_comm, smul_comm]
+      exact congrArg _ (congrArg _ (Finset.sum_congr rfl fun h _ ↦
+        Finset.sum_congr rfl fun γ _ ↦ by rw [add_comm]))
     have e2 : folnerSumAvg F v = folnerSumAvg H fun _ ↦ folnerSumAvg F v :=
       (folnerSumAvg_const hH _).symm
     rw [e1, e2, ← folnerSumAvg_sub]

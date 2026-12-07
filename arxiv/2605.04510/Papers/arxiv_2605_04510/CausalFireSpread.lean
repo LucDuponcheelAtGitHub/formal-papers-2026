@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Leonard Boussioux, Alexandre Jacquillat,
    Ryne Reger, Jacob Wachspress, "Predictive and Prescriptive AI toward Optimizing Wildfire
-   Suppression", arXiv:2605.04510 (v1), https://arxiv.org/abs/2605.04510v1. Original paper copyright
+   Suppression", arXiv:2605.04510 (v2), https://arxiv.org/abs/2605.04510v2. Original paper copyright
    (c) 2026 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -27,7 +27,7 @@ import Mathlib.Probability.Independence.Integration
 
 Formalization under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`) of the
 causal wildfire-growth estimation and fire-spread components of Boussioux, Jacquillat, Reger, and
-Wachspress (`arXiv:2605.04510v1`) on canonical `Mathlib` carriers (`MeasureTheory.condExp`,
+Wachspress (`arXiv:2605.04510v2`) on canonical `Mathlib` carriers (`MeasureTheory.condExp`,
 `ProbabilityTheory.CondIndepFun`, `Finset`, and `ℝ`):
 
 1. **IHC-Equivalent Personnel Scaling** (`Appendix C.2`):
@@ -74,7 +74,7 @@ Wachspress (`arXiv:2605.04510v1`) on canonical `Mathlib` carriers (`MeasureTheor
 ## Source correspondence
 
 Corresponds to Section 6.2 and Appendix C.2–C.5 (personnel scaling, Table EC.3, Problem `(EC.6)`)
-of `main.tex` (`arXiv:2605.04510v1`).
+of `main.tex` (`arXiv:2605.04510v2`).
 
 ## Formalization notes
 

@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Huy Pham, Hoang Ta, "A Fast Hierarchical
-   Splitting Approach for Non-Adaptive Learning of Random Hypergraphs", arXiv:2605.09970 (v1),
+   Splitting Approach for Non-Adaptive Learning of Random Hypergraphs", arXiv:2605.09970 (v2),
    https://arxiv.org/abs/2605.09970. Original paper copyright (c) 2026 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -20,7 +20,7 @@ public import Papers.arxiv_2605_09970.LevelHypergraph
 # Hierarchical Splitting Testing and Decoding Procedures
 
 This module formalizes Section 3 (`\label{sec:binary_spliting}`) of Pham and Ta
-(arXiv:2605.09970v1), covering the hyperedge-detecting query model, the randomized hierarchical
+(arXiv:2605.09970v2), covering the hyperedge-detecting query model, the randomized hierarchical
 splitting test design (`Algorithm 1`), the deterministic coarse-to-fine decoder (`Algorithm 2`),
 and Lemma 2 (`\label{lem:false_negative}`, deterministic absence of false negatives):
 

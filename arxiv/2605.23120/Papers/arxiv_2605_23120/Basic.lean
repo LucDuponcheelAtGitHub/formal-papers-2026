@@ -22,7 +22,7 @@ import Mathlib.LinearAlgebra.Matrix.SchurComplement
 # Preliminaries and Generalized Massey Theorem
 
 This module formalizes the foundational definitions and results of Sections 2.1, 2.3, 3, and 4
-(including Example `\label{ex:lcd}`, the structure matrix `aI + bJ`, its nondegeneracy determinant
+(including Example 2.5, the structure matrix `aI + bJ`, its nondegeneracy determinant
 formula, permutation closure of `M`-LCD codes, and the definition of GI-reducibility) of Keita
 Ishizuka, *"The Closure of LCD-to-GI Reductions via Generalized Inner Products"*
 (`arXiv:2605.23120v2`), under standard Lean axioms.
@@ -56,7 +56,7 @@ Ishizuka, *"The Closure of LCD-to-GI Reductions via Generalized Inner Products"*
 
 ## Source correspondence
 
-* Section 2.1 (`\label{sec:preliminaries}`, Codes, graphs, and the LCD-to-GI reduction):
+* Section 2.1 (Codes, graphs, and the LCD-to-GI reduction):
   `IsGraphIso`, `permMatrix_mul_transpose_permMatrix`, `transpose_permMatrix_mul_permMatrix`,
   `isGraphIso_refl`, `isGraphIso_symm`, `isGraphIso_trans`, `isGraphIso_transpose`, `permCode`,
   `isPermutationEquivalent_iff_exists_permCode`, `massey_isLCD_iff_isUnit`,
@@ -706,7 +706,7 @@ section LCDExample
 local instance instFactPrimeThreeBasic : Fact (Nat.Prime 3) := ⟨Nat.prime_three⟩
 
 /-- Generator matrix `G = [[1, 1, 0, 0], [0, 0, 1, 1]]` of the ternary `[4, 2]₃` LCD code in
-Example `\ref{ex:lcd}`. -/
+Example 2.5. -/
 def exLcdGenG : Matrix (Fin 2) (Fin 4) (ZMod 3) :=
   !![1, 1, 0, 0; 0, 0, 1, 1]
 
@@ -723,7 +723,7 @@ def exLcdPerm : Equiv.Perm (Fin 4) := Equiv.swap 1 2
 theorem exLcdPerm_def : exLcdPerm = Equiv.swap (1 : Fin 4) 2 := by
   rfl
 
-/-- The `[4, 2]₃` linear code `C = ⟨(1, 1, 0, 0), (0, 0, 1, 1)⟩` of Example `\ref{ex:lcd}`. -/
+/-- The `[4, 2]₃` linear code `C = ⟨(1, 1, 0, 0), (0, 0, 1, 1)⟩` of Example 2.5. -/
 def exLcdCodeC : LinearCode (ZMod 3) (Fin 4) := exLcdGenG.generatedBy
 
 /-- Definitional unfolding of `exLcdCodeC`. -/
@@ -745,7 +745,7 @@ theorem exLcdCodeC_eq_span :
     ext j
     fin_cases j <;> simp [exLcdGenG, Matrix.vecMul, dotProduct, Fin.sum_univ_two]
 
-/-- Permuted ternary `[4, 2]₃` code `C' = permCode C σ` of Example `\ref{ex:lcd}`. -/
+/-- Permuted ternary `[4, 2]₃` code `C' = permCode C σ` of Example 2.5. -/
 def exLcdCodeC' : LinearCode (ZMod 3) (Fin 4) := permCode exLcdCodeC exLcdPerm
 
 /-- Definitional unfolding of `exLcdCodeC'`. -/
@@ -826,7 +826,7 @@ theorem exLcd_isPermutationEquivalent :
     IsPermutationEquivalent exLcdCodeC exLcdCodeC' :=
   isPermutationEquivalent_iff_exists_permCode.mpr ⟨exLcdPerm, rfl⟩
 
-/-- Bundled verification of Example `\ref{ex:lcd}` (`main.tex`):
+/-- Bundled verification of Example 2.5 (`main.tex`):
 over `ZMod 3`, `G = !![1,1,0,0; 0,0,1,1]` satisfies `G * Gᵀ = diagonal ![2, 2]`, `C` and
 `C' = permCode C (Equiv.swap 1 2)` are LCD, their projectors match the explicit `4 × 4`
 matrices related by permutation conjugation, `IsGraphIso (codeProj C 1) (codeProj C' 1)`,

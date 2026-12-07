@@ -2,7 +2,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Jens Scholten,
    "Long Time Behaviour of the Two-Component Becker--Döring System",
-   arXiv:2609.29891 (v1), https://arxiv.org/abs/2609.29891v1.
+   arXiv:2609.29891 (v2), https://arxiv.org/abs/2609.29891v2.
    Original paper copyright (c) 2026 Jens Scholten, licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see Section 5 of https://creativecommons.org/licenses/by/4.0/legalcode).
@@ -22,7 +22,7 @@ import Mathlib.Data.Fintype.Prod
 This module formalizes the finite directed cluster graph $G_N$ on $\Omega_{\le N}$, fused-root
 spanning arborescences $\mathcal{T}_N$, the edge-product probability distribution, path and subtree
 sums, and conditional expectation factorization (§2.2.1) from Jens Scholten, *Long Time Behaviour
-of the Two-Component Becker--Döring System*, `arXiv:2609.29891v1`.
+of the Two-Component Becker--Döring System*, `arXiv:2609.29891v2`.
 
 ## Main declarations
 
@@ -41,7 +41,7 @@ of the Two-Component Becker--Döring System*, `arXiv:2609.29891v1`.
   §2.2.1, `notations/treeStructure.tex`.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2609_29891
 
@@ -85,6 +85,7 @@ noncomputable instance instFintypeTreeEdge (N : ℕ) : Fintype (TreeEdge N) :=
 
 /-- Horizontal incoming edge $((r - 1, s), (r, s))$ into $p = (r, s)$ when $1 \le r$ and
 $2 \le r + s \le N$. -/
+@[expose]
 def inHorizEdge {N : ℕ} (p : ℕ × ℕ) (hp : p ∈ omegaLe N) (h2 : 2 ≤ p.1 + p.2) (hr : 1 ≤ p.1) :
     TreeEdge N :=
   ⟨(p.1 - 1, p.2), p,
@@ -94,6 +95,7 @@ def inHorizEdge {N : ℕ} (p : ℕ × ℕ) (hp : p ∈ omegaLe N) (h2 : 2 ≤ p.
 
 /-- Vertical incoming edge $((r, s - 1), (r, s))$ into $p = (r, s)$ when $1 \le s$ and
 $2 \le r + s \le N$. -/
+@[expose]
 def inVertEdge {N : ℕ} (p : ℕ × ℕ) (hp : p ∈ omegaLe N) (h2 : 2 ≤ p.1 + p.2) (hs : 1 ≤ p.2) :
     TreeEdge N :=
   ⟨(p.1, p.2 - 1), p,
@@ -205,6 +207,7 @@ theorem SpanningTree.card_edges {N : ℕ} (T : SpanningTree N) :
 
 /-- Unique incoming edge $\delta^-(v) \in E(T)$ ending at $v \in \Omega_{\le N}$ for
 $2 \le v_1 + v_2$. -/
+@[expose]
 noncomputable def SpanningTree.inEdge {N : ℕ} (T : SpanningTree N) {v : ℕ × ℕ}
     (hv : v ∈ omegaLe N) (h2 : 2 ≤ v.1 + v.2) : TreeEdge N :=
   (T.unique_incoming v hv h2).choose
@@ -224,6 +227,7 @@ lemma SpanningTree.eq_inEdge {N : ℕ} (T : SpanningTree N) {f : TreeEdge N} (hf
 
 /-- Horizontal edge weight $e_{r,s} = e((r - 1, s), (r, s))$, zero when $((r - 1, s), (r, s)) \notin
 E(G_N)$. -/
+@[expose]
 def er {N : ℕ} (e : TreeEdge N → ℝ) (p : ℕ × ℕ) : ℝ :=
   if hp : p ∈ omegaLe N then
     if h2 : 2 ≤ p.1 + p.2 then
@@ -240,6 +244,7 @@ lemma er_def {N : ℕ} (e : TreeEdge N → ℝ) (p : ℕ × ℕ) :
 
 /-- Vertical edge weight $\dot{e}_{r,s} = e((r, s - 1), (r, s))$, zero when
 $((r, s - 1), (r, s)) \notin E(G_N)$. -/
+@[expose]
 def es {N : ℕ} (e : TreeEdge N → ℝ) (p : ℕ × ℕ) : ℝ :=
   if hp : p ∈ omegaLe N then
     if h2 : 2 ≤ p.1 + p.2 then
@@ -295,6 +300,7 @@ lemma er_add_es_pos {N : ℕ} {e : TreeEdge N → ℝ} (he : ∀ f, 0 < e f) {p 
 
 /-- Normalized horizontal incoming probability $e_{r,s} / (e_{r,s} + \dot{e}_{r,s})$, zero when
 $e_{r,s} + \dot{e}_{r,s} = 0$. -/
+@[expose]
 noncomputable def eer {N : ℕ} (e : TreeEdge N → ℝ) (p : ℕ × ℕ) : ℝ :=
   if er e p + es e p = 0 then 0 else er e p / (er e p + es e p)
 
@@ -303,6 +309,7 @@ lemma eer_def {N : ℕ} (e : TreeEdge N → ℝ) (p : ℕ × ℕ) :
 
 /-- Normalized vertical incoming probability $\dot{e}_{r,s} / (e_{r,s} + \dot{e}_{r,s})$, zero when
 $e_{r,s} + \dot{e}_{r,s} = 0$. -/
+@[expose]
 noncomputable def ees {N : ℕ} (e : TreeEdge N → ℝ) (p : ℕ × ℕ) : ℝ :=
   if er e p + es e p = 0 then 0 else es e p / (er e p + es e p)
 
@@ -343,6 +350,7 @@ lemma ees_of_inVertEdge {N : ℕ} {e : TreeEdge N → ℝ} (he : ∀ g, 0 < e g)
   rw [ees_def, ite_eq_right_iff.mpr fun h ↦ absurd h hne, es_of_inVertEdge e f hf]
 
 /-- Unnormalized edge-product weight $\nu(T) = \prod_{f \in E(T)} e(f)$ of a spanning tree $T$. -/
+@[expose]
 def treeWeight {N : ℕ} (e : TreeEdge N → ℝ) (T : SpanningTree N) : ℝ :=
   ∏ f ∈ T.edges, e f
 
@@ -351,13 +359,14 @@ lemma treeWeight_def {N : ℕ} (e : TreeEdge N → ℝ) (T : SpanningTree N) :
 
 lemma treeWeight_pos {N : ℕ} {e : TreeEdge N → ℝ} (he : ∀ f, 0 < e f) (T : SpanningTree N) :
     0 < treeWeight e T :=
-  Finset.prod_pos fun f _ ↦ he f
+  Finset.prod_pos (s := T.edges) fun f _ ↦ he f
 
 lemma sum_treeWeight_pos {N : ℕ} {e : TreeEdge N → ℝ} (he : ∀ f, 0 < e f) :
     0 < ∑ T : SpanningTree N, treeWeight e T :=
   Finset.sum_pos (fun T _ ↦ treeWeight_pos he T) Finset.univ_nonempty
 
 /-- Normalized spanning-tree probability $\nu(T) / \sum_{T'} \nu(T')$. -/
+@[expose]
 noncomputable def treeProb {N : ℕ} (e : TreeEdge N → ℝ) (T : SpanningTree N) : ℝ :=
   treeWeight e T / ∑ T' : SpanningTree N, treeWeight e T'
 
@@ -375,6 +384,7 @@ lemma sum_treeProb {N : ℕ} {e : TreeEdge N → ℝ} (he : ∀ f, 0 < e f) :
 
 /-- Expectation $\mathbb{E}[X] = \sum_{T \in \mathcal{T}_N} \mathbb{P}(T) X(T)$ over spanning
 trees. -/
+@[expose]
 noncomputable def treeExpect {N : ℕ} (e : TreeEdge N → ℝ) (X : SpanningTree N → ℝ) : ℝ :=
   ∑ T : SpanningTree N, treeProb e T * X T
 
@@ -387,15 +397,15 @@ lemma treeExpect_const {N : ℕ} {e : TreeEdge N → ℝ} (he : ∀ f, 0 < e f) 
 
 lemma treeExpect_add {N : ℕ} (e : TreeEdge N → ℝ) (X Y : SpanningTree N → ℝ) :
     treeExpect e (fun T ↦ X T + Y T) = treeExpect e X + treeExpect e Y := by
-  simp only [treeExpect_def, mul_add, Finset.sum_add_distrib]
+  simp only [treeExpect_def e, mul_add, Finset.sum_add_distrib]
 
 lemma treeExpect_sub {N : ℕ} (e : TreeEdge N → ℝ) (X Y : SpanningTree N → ℝ) :
     treeExpect e (fun T ↦ X T - Y T) = treeExpect e X - treeExpect e Y := by
-  simp only [treeExpect_def, mul_sub, Finset.sum_sub_distrib]
+  simp only [treeExpect_def e, mul_sub, Finset.sum_sub_distrib]
 
 lemma treeExpect_const_mul {N : ℕ} (e : TreeEdge N → ℝ) (c : ℝ) (X : SpanningTree N → ℝ) :
     treeExpect e (fun T ↦ c * X T) = c * treeExpect e X := by
-  rw [treeExpect_def, treeExpect_def, Finset.mul_sum]
+  rw [treeExpect_def e (fun T ↦ c * X T), treeExpect_def e X, Finset.mul_sum]
   exact Finset.sum_congr rfl fun _ _ ↦ by ring
 
 lemma treeExpect_mono {N : ℕ} {e : TreeEdge N → ℝ} (he : ∀ f, 0 < e f)
@@ -405,6 +415,7 @@ lemma treeExpect_mono {N : ℕ} {e : TreeEdge N → ℝ} (he : ∀ f, 0 < e f)
 
 /-- Unique directed path $P^{r,s}(T) \subseteq E(T)$ from the fused monomer root
 $\{(1, 0), (0, 1)\}$ to $p = (r, s)$, empty when $p \notin \Omega_{\le N}$ or $r + s < 2$. -/
+@[expose]
 noncomputable def treePath {N : ℕ} (T : SpanningTree N) (p : ℕ × ℕ) : Finset (TreeEdge N) :=
   if hp : p ∈ omegaLe N ∧ 2 ≤ p.1 + p.2 then
     have hlt : (T.inEdge hp.1 hp.2).1.1 + (T.inEdge hp.1 hp.2).1.2 < p.1 + p.2 := by
@@ -416,7 +427,12 @@ termination_by p.1 + p.2
 
 lemma treePath_of_not_two_le {N : ℕ} (T : SpanningTree N) {p : ℕ × ℕ}
     (hp : ¬ (p ∈ omegaLe N ∧ 2 ≤ p.1 + p.2)) : treePath T p = ∅ := by
-  rw [treePath]; exact dite_eq_right_iff.mpr fun h ↦ absurd h hp
+  calc
+    treePath T p =
+        if hp' : p ∈ omegaLe N ∧ 2 ≤ p.1 + p.2 then
+          insert (T.inEdge hp'.1 hp'.2) (treePath T (T.inEdge hp'.1 hp'.2).1)
+        else ∅ := by rw [treePath]
+    _ = ∅ := dite_eq_right_iff.mpr fun h ↦ absurd h hp
 
 @[simp, grind =] lemma treePath_one_zero {N : ℕ} (T : SpanningTree N) : treePath T (1, 0) = ∅ :=
   treePath_of_not_two_le T (by simp)
@@ -427,8 +443,13 @@ lemma treePath_of_not_two_le {N : ℕ} (T : SpanningTree N) {p : ℕ × ℕ}
 lemma treePath_of_two_le {N : ℕ} (T : SpanningTree N) {p : ℕ × ℕ}
     (hp : p ∈ omegaLe N) (h2 : 2 ≤ p.1 + p.2) :
     treePath T p = insert (T.inEdge hp h2) (treePath T (T.inEdge hp h2).1) := by
-  conv_lhs => rw [treePath]
-  simp only [hp, h2, and_self, ↓reduceDIte]
+  calc
+    treePath T p =
+        if hp' : p ∈ omegaLe N ∧ 2 ≤ p.1 + p.2 then
+          insert (T.inEdge hp'.1 hp'.2) (treePath T (T.inEdge hp'.1 hp'.2).1)
+        else ∅ := by rw [treePath]
+    _ = insert (T.inEdge hp h2) (treePath T (T.inEdge hp h2).1) := by
+      simp only [hp, h2, and_self, ↓reduceDIte]
 
 lemma treePath_subset_edges {N : ℕ} (T : SpanningTree N) (p : ℕ × ℕ) :
     treePath T p ⊆ T.edges := by
@@ -481,6 +502,7 @@ termination_by p.1 + p.2
 
 /-- Maximal connected subtree $T_{r,s}(T) \subseteq \Omega_{\le N}$ of $T$ rooted at $p = (r, s)$,
 empty when $p \notin \Omega_{\le N}$. -/
+@[expose]
 noncomputable def treeSubtree {N : ℕ} (T : SpanningTree N) (p : ℕ × ℕ) : Finset (ℕ × ℕ) :=
   if p ∈ omegaLe N then
     (omegaLe N).filter (fun q ↦ q = p ∨ ∃ f ∈ treePath T q, f.1 = p)
@@ -563,6 +585,7 @@ theorem mem_treePath_iff_mem_treeSubtree {N : ℕ} (T : SpanningTree N) {f : Tre
         · exact absurd hg (by simp [treePath_of_not_two_le T (fun h ↦ hu2 h.2)])
 
 /-- Path edge sum $P^{r,s} h (T) = \sum_{f \in P^{r,s}(T)} h(f)$. -/
+@[expose]
 noncomputable def pathEdgeSum {N : ℕ} (h : TreeEdge N → ℝ) (p : ℕ × ℕ) (T : SpanningTree N) : ℝ :=
   ∑ f ∈ treePath T p, h f
 
@@ -576,6 +599,7 @@ lemma pathEdgeSum_def {N : ℕ} (h : TreeEdge N → ℝ) (p : ℕ × ℕ) (T : S
     pathEdgeSum h (0, 1) T = 0 := by simp [pathEdgeSum]
 
 /-- Path target-vertex sum $P^{r,s} g_{k,l} (T) = \sum_{f = (v, w) \in P^{r,s}(T)} g_w$. -/
+@[expose]
 noncomputable def pathVertexSum {N : ℕ} (g : ℕ × ℕ → ℝ) (p : ℕ × ℕ) (T : SpanningTree N) : ℝ :=
   ∑ f ∈ treePath T p, g f.2
 
@@ -592,6 +616,7 @@ lemma pathVertexSum_eq_pathEdgeSum {N : ℕ} (g : ℕ × ℕ → ℝ) (p : ℕ �
     pathVertexSum g (0, 1) T = 0 := by simp [pathVertexSum]
 
 /-- Subtree vertex sum $T_{r,s} g (T) = \sum_{(k, l) \in T_{r,s}(T)} g_{k,l}$. -/
+@[expose]
 noncomputable def subtreeVertexSum {N : ℕ} (g : ℕ × ℕ → ℝ) (p : ℕ × ℕ) (T : SpanningTree N) : ℝ :=
   ∑ q ∈ treeSubtree T p, g q
 
@@ -600,6 +625,7 @@ lemma subtreeVertexSum_def {N : ℕ} (g : ℕ × ℕ → ℝ) (p : ℕ × ℕ) (
 
 /-- Value $h_{\delta^-(r,s)}(T) = h(\delta^-(r, s))$ on the unique incoming edge at $p = (r, s)$ in
 $T$, zero when $p \notin \Omega_{\le N}$ or $r + s < 2$. -/
+@[expose]
 noncomputable def incomingEdgeVal {N : ℕ} (h : TreeEdge N → ℝ) (p : ℕ × ℕ)
     (T : SpanningTree N) : ℝ :=
   if hp : p ∈ omegaLe N ∧ 2 ≤ p.1 + p.2 then h (T.inEdge hp.1 hp.2) else 0
@@ -609,6 +635,7 @@ lemma incomingEdgeVal_def {N : ℕ} (h : TreeEdge N → ℝ) (p : ℕ × ℕ) (T
       if hp : p ∈ omegaLe N ∧ 2 ≤ p.1 + p.2 then h (T.inEdge hp.1 hp.2) else 0 := rfl
 
 /-- Discrete difference $\Delta g (f) = g_w - g_v$ along a directed edge $f = (v, w) \in E(G_N)$. -/
+@[expose]
 def edgeDiff {N : ℕ} (g : ℕ × ℕ → ℝ) (f : TreeEdge N) : ℝ := g f.2 - g f.1
 
 lemma edgeDiff_def {N : ℕ} (g : ℕ × ℕ → ℝ) (f : TreeEdge N) : edgeDiff g f = g f.2 - g f.1 := rfl
@@ -616,11 +643,13 @@ lemma edgeDiff_def {N : ℕ} (g : ℕ × ℕ → ℝ) (f : TreeEdge N) : edgeDif
     edgeDiff g f = g f.2 - g f.1 := rfl
 
 /-- Horizontal edge evaluation $h_{r,s} = h((r - 1, s), (r, s))$, zero outside $E(G_N)$. -/
+@[expose]
 def edgeValR {N : ℕ} (h : TreeEdge N → ℝ) (p : ℕ × ℕ) : ℝ := er h p
 
 lemma edgeValR_def {N : ℕ} (h : TreeEdge N → ℝ) (p : ℕ × ℕ) : edgeValR h p = er h p := rfl
 
 /-- Vertical edge evaluation $\dot{h}_{r,s} = h((r, s - 1), (r, s))$, zero outside $E(G_N)$. -/
+@[expose]
 def edgeValS {N : ℕ} (h : TreeEdge N → ℝ) (p : ℕ × ℕ) : ℝ := es h p
 
 lemma edgeValS_def {N : ℕ} (h : TreeEdge N → ℝ) (p : ℕ × ℕ) : edgeValS h p = es h p := rfl

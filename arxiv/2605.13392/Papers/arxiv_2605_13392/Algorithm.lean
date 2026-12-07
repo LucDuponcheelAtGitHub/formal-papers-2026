@@ -910,21 +910,47 @@ public abbrev SACChoice (G : SimpleGraph V) [DecidableRel G.Adj]
     (θ : CostVec X) (ε : ℝ) (I : CSPInstance X) :=
   ∀ (r : V) (s : X r), s ∈ sacActiveLabels G I r → ACDeletionSeq G θ ε r s
 
-/-- Set of 3-element triplets `𝒜_r = ⋃_{s ∈ ℒ_r} 𝒜_{rs}` collected for node `r` (`main.tex:459`). -/
+/-- Set of 3-element triplets `𝒜_r = ⋃_{s ∈ ℒ_r} 𝒜_{rs}` collected for node `r` (`main.tex:459`).
+All elements have cardinality 3 (ignoring `{r, v}` pairs per Footnote 1, `main.tex:450-452`). -/
 @[expose] public noncomputable def sacNodeTriplets {G : SimpleGraph V} [DecidableRel G.Adj]
     {θ : CostVec X} {ε : ℝ} {I : CSPInstance X}
     (ch : SACChoice G θ ε I) (r : V) : Finset (Finset V) := by
   classical
   exact (sacActiveLabels G I r).attach.biUnion (fun s ↦ sacTriplets (ch r s.1 s.2))
 
-/-- Set of touched pairs `{r, v}` for Footnote 1 of Algorithm 1 (`main.tex:450-452`). -/
+theorem card_eq_three_of_mem_sacNodeTriplets {G : SimpleGraph V} [DecidableRel G.Adj]
+    {θ : CostVec X} {ε : ℝ} {I : CSPInstance X}
+    {ch : SACChoice G θ ε I} {r : V} {t : Finset V} (ht : t ∈ sacNodeTriplets ch r) :
+    t.card = 3 := by
+  classical
+  rcases Finset.mem_biUnion.mp ht with ⟨_, _, h⟩
+  exact card_eq_three_of_mem_sacTriplets h
+
+/-- Set of touched edges `{r, v}` of `G` (`G.Adj r v`, hence `v ≠ r` and `card = 2`) for
+Footnote 1 of Algorithm 1 (`main.tex:450-452`): edges `{r, v}` traversed by AC steps incident to
+`r` (`seq.cause i = r` with `seq.vert i = v`, or `seq.cause seq.lastIdx = v` with `G.Adj r v`). -/
 @[expose] public noncomputable def sacNodeTouchedPairs {G : SimpleGraph V} [DecidableRel G.Adj]
     {θ : CostVec X} {ε : ℝ} {I : CSPInstance X}
     (ch : SACChoice G θ ε I) (r : V) : Finset (Finset V) := by
   classical
   exact (sacActiveLabels G I r).attach.biUnion fun s ↦
     let seq := ch r s.1 s.2
-    Finset.univ.image fun i : Fin seq.len ↦ {r, seq.vert i}
+    (Finset.univ.filter fun v : V ↦
+      G.Adj r v ∧
+        ((∃ i : Fin seq.len, seq.cause i = r ∧ seq.vert i = v) ∨
+          seq.cause seq.lastIdx = v)).image
+      fun v ↦ ({r, v} : Finset V)
+
+theorem mem_graphFactors_of_mem_sacNodeTouchedPairs {G : SimpleGraph V} [DecidableRel G.Adj]
+    {θ : CostVec X} {ε : ℝ} {I : CSPInstance X}
+    {ch : SACChoice G θ ε I} {r : V} {p : Finset V}
+    (hp : p ∈ sacNodeTouchedPairs ch r) :
+    p ∈ graphFactors G ∧ p.card = 2 := by
+  classical
+  rcases Finset.mem_biUnion.mp hp with ⟨_, _, hp'⟩
+  rcases Finset.mem_image.mp hp' with ⟨v, hv, rfl⟩
+  have hadj : G.Adj r v := (Finset.mem_filter.mp hv).2.1
+  exact ⟨pair_mem_graphFactors G hadj, Finset.card_pair hadj.ne⟩
 
 /-- Validity of a node ordering `ord` with respect to the priority relation `⪯` of Algorithm 1
 (`main.tex:445-448`): (1) nodes with `ℒ_r = 𝒴_r` come strictly before nodes with `ℒ_{r'} ≠ 𝒴_{r'}`;
@@ -1021,6 +1047,30 @@ private theorem subset_findTripletsAux {G : SimpleGraph V} [DecidableRel G.Adj]
       split_ifs
       · exact Finset.subset_union_left.trans (subset_findTripletsAux ch rest _ _)
       · exact subset_findTripletsAux ch rest acc touched
+
+private theorem card_eq_three_of_mem_findTripletsAux {G : SimpleGraph V} [DecidableRel G.Adj]
+    {θ : CostVec X} {ε : ℝ} {I : CSPInstance X} (ch : SACChoice G θ ε I) :
+    ∀ (l : List V) (acc touched : Finset (Finset V)),
+      (∀ t ∈ acc, t.card = 3) →
+      ∀ t ∈ findTripletsAux ch l acc touched, t.card = 3
+  | [], _, _, hacc, _, ht => hacc _ ht
+  | r :: rest, acc, touched, hacc, t, ht => by
+      classical
+      dsimp only [findTripletsAux] at ht
+      split_ifs at ht
+      · refine card_eq_three_of_mem_findTripletsAux ch rest _ _ ?_ t ht
+        intro x hx
+        rcases Finset.mem_union.mp hx with hx1 | hx2
+        · exact hacc x hx1
+        · exact card_eq_three_of_mem_sacNodeTriplets hx2
+      · exact card_eq_three_of_mem_findTripletsAux ch rest acc touched hacc t ht
+
+/-- Every cluster returned by `findTriplets` is a genuine 3-element triplet. -/
+theorem card_eq_three_of_mem_findTriplets {G : SimpleGraph V} [DecidableRel G.Adj]
+    {θ : CostVec X} {ε : ℝ} {I : CSPInstance X}
+    {ch : SACChoice G θ ε I} {ord : List V} {t : Finset V}
+    (ht : t ∈ findTriplets ch ord) : t.card = 3 :=
+  card_eq_three_of_mem_findTripletsAux ch ord ∅ ∅ (fun _ h ↦ (Finset.notMem_empty _ h).elim) t ht
 
 /-- The first node in the priority ordering always has its entire triplet set `𝒜_r` included in
 the output of `findTriplets`. -/

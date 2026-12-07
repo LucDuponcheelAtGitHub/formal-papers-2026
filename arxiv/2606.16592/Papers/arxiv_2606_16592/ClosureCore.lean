@@ -2,8 +2,8 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Jianfeng Xu, "Closure-Preserving
-   Rate-Distortion for Reversible Logging", arXiv:2606.16592 (v1),
-   https://arxiv.org/abs/2606.16592v1. Original paper copyright (c) 2026 the author(s), licensed
+   Rate-Distortion for Reversible Logging", arXiv:2606.16592 (v2),
+   https://arxiv.org/abs/2606.16592v2. Original paper copyright (c) 2026 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
    statements and proofs translated and formalized in Lean 4; no endorsement by the original
@@ -24,7 +24,7 @@ import Mathlib.Tactic.Positivity
 
 This module formalizes the closure-theoretic core of Section 3 of Jianfeng Xu's preprint
 *"Closure-Preserving Rate--Distortion for Reversible
-Logging"* (`arXiv:2606.16592v1`) in Lean with standard Lean axioms:
+Logging"* (`arXiv:2606.16592v2`) in Lean with standard Lean axioms:
 
 1. **Admissibility, Jaccard closure fidelity, and single-symbol edit distortion**: admissible
 reconstruction alphabets `IsAdmissible`, guarded Jaccard
@@ -55,7 +55,7 @@ reconstruction alphabets `IsAdmissible`, guarded Jaccard
 ## Source correspondence
 
 Corresponds to `main.tex`, Sections `\label{sec:distortion}` and
-`\label{sec:core}` (`arXiv:2606.16592v1`):
+`\label{sec:core}` (`arXiv:2606.16592v2`):
 
 - `\label{assm:admissible}`: `IsAdmissible`
 - `\label{def:fidelity}`: `semanticFidelity`

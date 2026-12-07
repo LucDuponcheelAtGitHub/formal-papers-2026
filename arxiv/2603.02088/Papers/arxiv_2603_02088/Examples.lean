@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Clayton Shonkwiler, "Looping Animations
-   Using the Modular Flow and Elliptic Functions", arXiv:2603.02088 (v1),
+   Using the Modular Flow and Elliptic Functions", arXiv:2603.02088 (v2),
    https://arxiv.org/abs/2603.02088. Original paper copyright (c) 2026 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -22,7 +22,7 @@ import Mathlib.LinearAlgebra.Matrix.Charpoly.Coeff
 
 This module formalizes the explicit periodic lattice examples in Section "The Modular Flow" of
 Clayton Shonkwiler's paper *"Looping Animations Using the Modular Flow and Elliptic Functions"*
-(`arXiv:2603.02088v1`).
+(`arXiv:2603.02088v2`).
 
 ## Main declarations
 

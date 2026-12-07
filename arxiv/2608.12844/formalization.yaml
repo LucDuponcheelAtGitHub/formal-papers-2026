@@ -12,16 +12,17 @@ sources:
   - title: "The Hayman--Wu constant is $π^2$"
     authors:
       - "Paata Ivanisvili"
-    id: "arxiv:2608.12844v3"
+    id: "arxiv:2608.12844v2"
     type: "article"
     relationship: "formalizes"
     license: "CC-BY-4.0"
     license_url: "https://creativecommons.org/licenses/by/4.0/"
     author_endorsement: "not-contacted"
     year: 2026
-    url: "https://arxiv.org/abs/2608.12844v3"
+    url: "https://arxiv.org/abs/2608.12844v2"
     source_category: "arxiv"
-    arxiv: "2608.12844v3"
+    arxiv: "2608.12844"
+    arxiv_version: "v2"
     submitted_date: "2026-08-14"
 
 classification:

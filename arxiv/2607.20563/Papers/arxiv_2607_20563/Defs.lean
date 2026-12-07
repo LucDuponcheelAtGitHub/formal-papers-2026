@@ -72,7 +72,7 @@ Corresponds to `FUZZY_VECTOR.tex`:
 - Section 4 (`Proposition 4.1` setup, `Definition 4.1`, lines 719--735, 1004--1024).
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2607_20563
 
@@ -81,7 +81,7 @@ open unitInterval
 section LevelParameters
 
 /-- The distinguished right endpoint `1` in the half-open parameter interval `(0, 1]`. -/
-def posUnitOne : Set.Ioc (0 : ℝ) 1 := ⟨1, zero_lt_one, le_rfl⟩
+@[expose] def posUnitOne : Set.Ioc (0 : ℝ) 1 := ⟨1, zero_lt_one, le_rfl⟩
 
 /-- The real value of `posUnitOne` is `1`. -/
 @[simp, grind =] lemma val_posUnitOne : (posUnitOne : ℝ) = 1 := rfl
@@ -96,7 +96,8 @@ lemma pos_val_posUnit (α : Set.Ioc (0 : ℝ) 1) : (0 : ℝ) < α := α.2.1
 lemma val_posUnit_le_one (α : Set.Ioc (0 : ℝ) 1) : (α : ℝ) ≤ 1 := α.2.2
 
 /-- Canonical order embedding of `(0, 1]` (`Set.Ioc (0 : ℝ) 1`) into `unitInterval = [0, 1]`. -/
-def posUnitToUnit (α : Set.Ioc (0 : ℝ) 1) : unitInterval := ⟨α.1, le_of_lt α.2.1, α.2.2⟩
+@[expose] def posUnitToUnit (α : Set.Ioc (0 : ℝ) 1) : unitInterval :=
+  ⟨α.1, le_of_lt α.2.1, α.2.2⟩
 
 /-- Real coercion of `posUnitToUnit α`. -/
 @[simp, grind =] lemma val_posUnitToUnit (α : Set.Ioc (0 : ℝ) 1) :
@@ -127,7 +128,7 @@ lemma bddAbove_val_image_posUnit (S : Set (Set.Ioc (0 : ℝ) 1)) :
 
 /-- Supremum of a subset `S ⊆ (0, 1]` as an element of `unitInterval = [0, 1]`, defaulting to `0`
 when `S` is empty. -/
-noncomputable def sSupPosUnit (S : Set (Set.Ioc (0 : ℝ) 1)) : unitInterval :=
+@[expose] noncomputable def sSupPosUnit (S : Set (Set.Ioc (0 : ℝ) 1)) : unitInterval :=
   ⟨sSup ((Subtype.val : Set.Ioc (0 : ℝ) 1 → ℝ) '' S),
     by
       rcases S.eq_empty_or_nonempty with rfl | ⟨α, hα⟩
@@ -175,7 +176,7 @@ section Preliminaries
 
 /-- The Zadeh $\alpha$-cut `[u]_α = {x : X | α ≤ u x}` of a `[0, 1]`-valued fuzzy set
 `u : FuzzySet.LFuzzySet unitInterval X` at level `α ∈ (0, 1]`. -/
-def zadehAlphaCut {X : Type*} (u : FuzzySet.LFuzzySet unitInterval X)
+@[expose] def zadehAlphaCut {X : Type*} (u : FuzzySet.LFuzzySet unitInterval X)
     (α : Set.Ioc (0 : ℝ) 1) : Set X :=
   u.weakCut (posUnitToUnit α)
 
@@ -201,7 +202,7 @@ theorem zadehAlphaCut_antitone {X : Type*} (u : FuzzySet.LFuzzySet unitInterval 
 
 /-- A `[0, 1]`-valued fuzzy set `u : FuzzySet.LFuzzySet unitInterval ℝ` is a *fuzzy number* if it
 is normalized, fuzzy convex, upper semicontinuous, and has compact support closure. -/
-def IsFuzzyNumber (u : FuzzySet.LFuzzySet unitInterval ℝ) : Prop :=
+@[expose] def IsFuzzyNumber (u : FuzzySet.LFuzzySet unitInterval ℝ) : Prop :=
   FuzzySet.IsNormalizedMembership (fun x ↦ (u x : ℝ)) Set.univ ∧
     FuzzySet.IsConvexFuzzySet (fun x ↦ (u x : ℝ)) Set.univ ∧
     UpperSemicontinuous (fun x ↦ (u x : ℝ)) ∧
@@ -216,7 +217,7 @@ lemma isFuzzyNumber_def (u : FuzzySet.LFuzzySet unitInterval ℝ) :
         IsCompact (closure (FuzzySet.fuzzySupport (fun x ↦ (u x : ℝ)) Set.univ)) := Iff.rfl
 
 /-- Lower $\alpha$-cut endpoint `u̲(α) = inf [u]_α` of a fuzzy set `u` on `ℝ`. -/
-noncomputable def fuzzyNumberLower (u : FuzzySet.LFuzzySet unitInterval ℝ)
+@[expose] noncomputable def fuzzyNumberLower (u : FuzzySet.LFuzzySet unitInterval ℝ)
     (α : Set.Ioc (0 : ℝ) 1) : ℝ :=
   FuzzySet.lowerBound id (zadehAlphaCut u α)
 
@@ -226,7 +227,7 @@ noncomputable def fuzzyNumberLower (u : FuzzySet.LFuzzySet unitInterval ℝ)
     fuzzyNumberLower u α = sInf (id '' zadehAlphaCut u α) := rfl
 
 /-- Upper $\alpha$-cut endpoint `ū(α) = sup [u]_α` of a fuzzy set `u` on `ℝ`. -/
-noncomputable def fuzzyNumberUpper (u : FuzzySet.LFuzzySet unitInterval ℝ)
+@[expose] noncomputable def fuzzyNumberUpper (u : FuzzySet.LFuzzySet unitInterval ℝ)
     (α : Set.Ioc (0 : ℝ) 1) : ℝ :=
   FuzzySet.upperBound id (zadehAlphaCut u α)
 
@@ -238,8 +239,8 @@ noncomputable def fuzzyNumberUpper (u : FuzzySet.LFuzzySet unitInterval ℝ)
 /-- A `[0, 1]`-valued fuzzy subset `ν : FuzzySet.LFuzzySet unitInterval V` on a vector space `V`
 over a field `𝕜` is a *Lubczonok fuzzy subspace* if `min (ν x) (ν y) ≤ ν (a • x + b • y)` for all
 `a, b : 𝕜` and `x, y : V`. -/
-def IsLubczonokFuzzySubspace (𝕜 : Type*) [Field 𝕜] {V : Type*} [AddCommGroup V] [Module 𝕜 V]
-    (ν : FuzzySet.LFuzzySet unitInterval V) : Prop :=
+@[expose] def IsLubczonokFuzzySubspace (𝕜 : Type*) [Field 𝕜] {V : Type*} [AddCommGroup V]
+    [Module 𝕜 V] (ν : FuzzySet.LFuzzySet unitInterval V) : Prop :=
   ∀ (a b : 𝕜) (x y : V), min (ν x) (ν y) ≤ ν (a • x + b • y)
 
 /-- Definitional unfolding of `IsLubczonokFuzzySubspace`. -/
@@ -284,8 +285,8 @@ lemma min_le_linearComb (E : LubczonokFuzzyVectorSpace 𝕜 V) (a b : 𝕜) (x y
 
 /-- The `α`-level subspace `{v : V | α ≤ E v}` of a Lubczonok fuzzy vector space `E` for any
 threshold `α ≤ E 0`. -/
-def levelSubspace (E : LubczonokFuzzyVectorSpace 𝕜 V) (α : unitInterval) (hα : α ≤ E 0) :
-    Submodule 𝕜 V where
+@[expose] def levelSubspace (E : LubczonokFuzzyVectorSpace 𝕜 V) (α : unitInterval)
+    (hα : α ≤ E 0) : Submodule 𝕜 V where
   carrier := {v : V | α ≤ E v}
   zero_mem' := hα
   add_mem' {x y} hx hy := by
@@ -302,7 +303,7 @@ def levelSubspace (E : LubczonokFuzzyVectorSpace 𝕜 V) (α : unitInterval) (h�
 
 /-- The `(0, 1]`-indexed level subspace `V_α = {v : V | α ≤ E v}` for `α : Set.Ioc (0 : ℝ) 1`
 with `posUnitToUnit α ≤ E 0`. -/
-def posLevelSubspace (E : LubczonokFuzzyVectorSpace 𝕜 V) (α : Set.Ioc (0 : ℝ) 1)
+@[expose] def posLevelSubspace (E : LubczonokFuzzyVectorSpace 𝕜 V) (α : Set.Ioc (0 : ℝ) 1)
     (hα : posUnitToUnit α ≤ E 0) : Submodule 𝕜 V :=
   E.levelSubspace (posUnitToUnit α) hα
 
@@ -315,7 +316,7 @@ end LubczonokFuzzyVectorSpace
 
 /-- A family of submodules `{V_α}_{α ∈ (0, 1]}` is a *filtration* of `V` if `α₁ < α₂` implies
 `V_{α₂} ≤ V_{α₁}` (equivalently `Antitone F`). -/
-def IsSubspaceFiltration {𝕜 V : Type*} [Ring 𝕜] [AddCommGroup V] [Module 𝕜 V]
+@[expose] def IsSubspaceFiltration {𝕜 V : Type*} [Ring 𝕜] [AddCommGroup V] [Module 𝕜 V]
     (F : Set.Ioc (0 : ℝ) 1 → Submodule 𝕜 V) : Prop :=
   Antitone F
 
@@ -326,8 +327,8 @@ def IsSubspaceFiltration {𝕜 V : Type*} [Ring 𝕜] [AddCommGroup V] [Module �
 
 /-- A subspace filtration `{V_α}_{α ∈ (0, 1]}` is *exhaustive* if its union spans `V`
 (`⨆ α, F α = ⊤`). -/
-def IsExhaustiveSubspaceFiltration {𝕜 V : Type*} [Ring 𝕜] [AddCommGroup V] [Module 𝕜 V]
-    (F : Set.Ioc (0 : ℝ) 1 → Submodule 𝕜 V) : Prop :=
+@[expose] def IsExhaustiveSubspaceFiltration {𝕜 V : Type*} [Ring 𝕜] [AddCommGroup V]
+    [Module 𝕜 V] (F : Set.Ioc (0 : ℝ) 1 → Submodule 𝕜 V) : Prop :=
   IsSubspaceFiltration F ∧ (⨆ α : Set.Ioc (0 : ℝ) 1, F α) = ⊤
 
 /-- Definitional unfolding of `IsExhaustiveSubspaceFiltration`. -/
@@ -369,12 +370,12 @@ instance instCoeFun : CoeFun (FuzzyVector V) (fun _ ↦ Set.Ioc (0 : ℝ) 1 → 
   fv.rep_one
 
 /-- The `α`-level tail fuzzy vector `{x_β}_{β ∈ [α, 1]}` associated with `fv`. -/
-def tailFamily (fv : FuzzyVector V) (α : Set.Ioc (0 : ℝ) 1) :
+@[expose] def tailFamily (fv : FuzzyVector V) (α : Set.Ioc (0 : ℝ) 1) :
     Set.Icc (α : ℝ) 1 → V :=
   fun β ↦ fv ⟨β.1, lt_of_lt_of_le α.2.1 β.2.1, β.2.2⟩
 
 /-- The set of `α`-tail representatives `{x_β : β ∈ [α, 1]}` of a fuzzy vector `fv`. -/
-def tailSet (fv : FuzzyVector V) (α : Set.Ioc (0 : ℝ) 1) : Set V :=
+@[expose] def tailSet (fv : FuzzyVector V) (α : Set.Ioc (0 : ℝ) 1) : Set V :=
   {v : V | ∃ β : Set.Ioc (0 : ℝ) 1, α ≤ β ∧ fv β = v}
 
 /-- Membership characterization for `FuzzyVector.tailSet`. -/
@@ -382,7 +383,7 @@ def tailSet (fv : FuzzyVector V) (α : Set.Ioc (0 : ℝ) 1) : Set V :=
     v ∈ fv.tailSet α ↔ ∃ β : Set.Ioc (0 : ℝ) 1, α ≤ β ∧ fv β = v := Iff.rfl
 
 /-- The range `{x_β : β ∈ (0, 1]}` of a fuzzy vector `fv`. -/
-def supportSet (fv : FuzzyVector V) : Set V :=
+@[expose] def supportSet (fv : FuzzyVector V) : Set V :=
   Set.range fv.rep
 
 /-- Membership characterization for `FuzzyVector.supportSet`. -/
@@ -399,13 +400,13 @@ lemma tailSet_eq_range_tailFamily (fv : FuzzyVector V) (α : Set.Ioc (0 : ℝ) 1
   exact ⟨⟨b, lt_of_lt_of_le α.2.1 hαb, hb1⟩, hαb, hbv⟩
 
 /-- The subspace spanned by the `α`-tail representatives `{x_β : β ∈ [α, 1]}` of `fv`. -/
-def vectorTailSubspace (𝕜 : Type*) [Field 𝕜] [AddCommGroup V] [Module 𝕜 V]
+@[expose] def vectorTailSubspace (𝕜 : Type*) [Field 𝕜] [AddCommGroup V] [Module 𝕜 V]
     (fv : FuzzyVector V) (α : Set.Ioc (0 : ℝ) 1) : Submodule 𝕜 V :=
   Submodule.span 𝕜 (fv.tailSet α)
 
 /-- The Zadeh membership function `μ_{fv} : V → [0, 1]` induced by a fuzzy vector `fv`, defined
 by `μ_{fv}(y) = sup {β ∈ (0, 1] : x_β = y}` (with `sup ∅ = 0`). -/
-noncomputable def inducedMembership (fv : FuzzyVector V) :
+@[expose] noncomputable def inducedMembership (fv : FuzzyVector V) :
     FuzzySet.LFuzzySet unitInterval V where
   memGrade y := sSupPosUnit {β : Set.Ioc (0 : ℝ) 1 | fv β = y}
 
@@ -443,7 +444,7 @@ instance instCoeFun : CoeFun (FuzzyLabeling X) (fun _ ↦ Set.Ioc (0 : ℝ) 1 �
     μ posUnitOne x = x := μ.label_one x
 
 /-- The fuzzy vector `x̃ = {x_α}_{α ∈ (0, 1]}` associated with a crisp vector `x : X` under `μ`. -/
-def fuzzyVectorOf (μ : FuzzyLabeling X) (x : X) : FuzzyVector V where
+@[expose] def fuzzyVectorOf (μ : FuzzyLabeling X) (x : X) : FuzzyVector V where
   rep α := μ α x
   crisp := x
   rep_one := μ.label_one x
@@ -455,7 +456,7 @@ def fuzzyVectorOf (μ : FuzzyLabeling X) (x : X) : FuzzyVector V where
 
 /-- The `α`-level subspace `X_α = span {x_α : x ∈ X}` generated by all `α`-level
 representatives. -/
-def levelSubspace (μ : FuzzyLabeling X) (α : Set.Ioc (0 : ℝ) 1) : Submodule 𝕜 V :=
+@[expose] def levelSubspace (μ : FuzzyLabeling X) (α : Set.Ioc (0 : ℝ) 1) : Submodule 𝕜 V :=
   Submodule.span 𝕜 (Set.range (μ α))
 
 /-- Definitional unfolding of `FuzzyLabeling.levelSubspace`. -/
@@ -464,7 +465,7 @@ lemma levelSubspace_def (μ : FuzzyLabeling X) (α : Set.Ioc (0 : ℝ) 1) :
 
 /-- The `α`-tail subspace `X̃_α = span {x_β : x ∈ X, β ∈ [α, 1]}` generated by all tail
 representatives at levels `β ≥ α`. -/
-def tailSubspace (μ : FuzzyLabeling X) (α : Set.Ioc (0 : ℝ) 1) : Submodule 𝕜 V :=
+@[expose] def tailSubspace (μ : FuzzyLabeling X) (α : Set.Ioc (0 : ℝ) 1) : Submodule 𝕜 V :=
   Submodule.span 𝕜 {v : V | ∃ (β : Set.Ioc (0 : ℝ) 1) (x : X), α ≤ β ∧ μ β x = v}
 
 /-- Definitional unfolding of `FuzzyLabeling.tailSubspace`. -/
@@ -474,7 +475,7 @@ lemma tailSubspace_def (μ : FuzzyLabeling X) (α : Set.Ioc (0 : ℝ) 1) :
 
 /-- Reparameterization of a fuzzy labeling `μ` along a bijection `g : (0, 1] → (0, 1]` fixing `1`
 (`g posUnitOne = posUnitOne`). -/
-def reparam (μ : FuzzyLabeling X) (g : Set.Ioc (0 : ℝ) 1 → Set.Ioc (0 : ℝ) 1)
+@[expose] def reparam (μ : FuzzyLabeling X) (g : Set.Ioc (0 : ℝ) 1 → Set.Ioc (0 : ℝ) 1)
     (hg : g posUnitOne = posUnitOne) : FuzzyLabeling X where
   label t x := μ (g t) x
   label_one x := by rw [hg, μ.label_one]
@@ -486,7 +487,7 @@ def reparam (μ : FuzzyLabeling X) (g : Set.Ioc (0 : ℝ) 1 → Set.Ioc (0 : ℝ
     μ.reparam g hg t x = μ (g t) x := rfl
 
 /-- The dimension profile `δ(α) = dim(X̃_α)` of a fuzzy labeling `μ`. -/
-noncomputable def dimensionProfile (μ : FuzzyLabeling X)
+@[expose] noncomputable def dimensionProfile (μ : FuzzyLabeling X)
     (α : Set.Ioc (0 : ℝ) 1) : ℕ :=
   Module.finrank 𝕜 (μ.tailSubspace α)
 
@@ -497,7 +498,7 @@ lemma dimensionProfile_def (μ : FuzzyLabeling X)
 
 /-- The induced Lubczonok membership function `ν(v) = sup {α ∈ (0, 1] : v ∈ X̃_α}` associated with
 the tail-space filtration of `μ`. -/
-noncomputable def inducedLubczonok (μ : FuzzyLabeling X) :
+@[expose] noncomputable def inducedLubczonok (μ : FuzzyLabeling X) :
     FuzzySet.LFuzzySet unitInterval V where
   memGrade v := sSupPosUnit {α : Set.Ioc (0 : ℝ) 1 | v ∈ μ.tailSubspace α}
 

@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Sacchit Kale, Piyushi Manupriya, Pierre
    Marion, Francis Bach, Anant Raj, "Exponential Convergence of (Stochastic) Gradient Descent
-   for Separable Logistic Regression", arXiv:2602.18946 (v1), https://arxiv.org/abs/2602.18946v1.
+   for Separable Logistic Regression", arXiv:2602.18946 (v2), https://arxiv.org/abs/2602.18946v2.
    Original paper copyright (c) 2026 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -24,7 +24,7 @@ import Mathlib.Tactic.Positivity
 /-!
 # Adaptive Stochastic Gradient Descent for Separable Logistic Regression
 
-Formalization of Section 3.3 and Appendix A.2 of `arXiv:2602.18946v1`
+Formalization of Section 3.3 and Appendix A.2 of `arXiv:2602.18946v2`
 under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`): the Adaptive SGD
 iteration, local curvature-adaptive step-size,
 hitting time `\tau`, one-step and stopped-process drift bounds, and expected and
@@ -48,7 +48,7 @@ high-probability stopping-time bounds.
 
 ## Source correspondence
 
-From `main.tex` (`arXiv:2602.18946v1`):
+From `main.tex` (`arXiv:2602.18946v2`):
 * Eq. (11) (`main.tex:449-453`), Eq. (69) (`main.tex:1402-1406`): `sgdIterate`.
 * Eq. (12) (`main.tex:460-463`): `sgdEta`.
 * Eq. (13) (`main.tex:470-472`): `sgdTau`, `isStoppingTime_sgdTau`.

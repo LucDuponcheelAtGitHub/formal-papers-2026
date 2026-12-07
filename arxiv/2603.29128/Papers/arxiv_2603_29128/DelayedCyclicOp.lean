@@ -40,15 +40,15 @@ Section 3.2).
 
 Read against `main.tex` (`arXiv:2603.29128v1`):
 
-- `\label{eq:theta-def}` (`main.tex:749-751`): `aducaTheta`, `inv_aducaTheta_eq_prod`.
-- `\label{alg:ADUCA}`, `\label{eq:uk}` (`main.tex:772-806`):
+- `Eq. (2.3)` (`main.tex:749-751`): `aducaTheta`, `inv_aducaTheta_eq_prod`.
+- Algorithm 1, `Eq. (3.1)`–`(3.3)` (`main.tex:772-806`):
   `delayedCyclicOp`, `aducaU`, `aducaV`, `aducaFtilde`, `aducaFbar`.
-- `\label{eq:hyperparameters}` (`main.tex:814-817, 866, 1155-1158, 1215`): `ValidHyperparams`,
+- `Eq. (3.4)` (`main.tex:814-817, 866, 1155-1158, 1215`): `ValidHyperparams`,
   `aducaEta`, `aducaRhoZero`, `aducaTau`, `aducaConstC`, `aducaConstChat`,
   `aducaConstC_le_one_div_sqrt_two`, `validHyperparams_default`.
-- `\label{eq:local-Lip-constants}` (`main.tex:820-832`): `localLipL`, `localLipHatL`,
+- `Eq. (3.5)` (`main.tex:820-832`): `localLipL`, `localLipHatL`,
   `weightedNorm_delayedCyclicOp_sq_le_sum_truncateFirstBlocks`.
-- `\label{eq:omega-def}` (`main.tex:836-838, 1007`): `aducaOmega`, `aducaPhi`, `aducaCoeffC`.
+- `Eq. (3.6)` (`main.tex:836-838, 1007`): `aducaOmega`, `aducaPhi`, `aducaCoeffC`.
 
 ## Formalization Notes
 
@@ -66,7 +66,7 @@ open scoped Matrix InnerProductSpace RealInnerProductSpace
 
 /-! ### Hyperparameters and Derived Step-Size Constants -/
 
-/-- Admissible hyperparameter regime (`\label{eq:hyperparameters}`, `main.tex:815`):
+/-- Admissible hyperparameter regime (`Eq. (3.4)`, `main.tex:815`):
 $\beta \in (\frac{\sqrt{5} - 1}{2}, 1)$, $\gamma \in (0, 1 - \frac{1}{\beta(1 + \beta)})$, and
 $\rho \in (1, \frac{1}{\beta})$. -/
 def ValidHyperparams (β γ ρ : ℝ) : Prop :=
@@ -98,7 +98,7 @@ theorem aducaRhoZero_def (β γ ρ : ℝ) :
 
 /-- Balancing parameter
 $\tau := \frac{3\rho_0^2(1 + \rho\beta)}{2(\rho\beta)^2 + 3\rho_0^2(1 + \rho\beta)}$
-(`\label{lemma:simplified-steps}`, `main.tex:858`). -/
+(Lemma 3.1, `main.tex:858`). -/
 def aducaTau (β γ ρ : ℝ) : ℝ :=
   3 * aducaRhoZero β γ ρ ^ 2 * (1 + ρ * β) /
     (2 * (ρ * β) ^ 2 + 3 * aducaRhoZero β γ ρ ^ 2 * (1 + ρ * β))
@@ -109,7 +109,7 @@ theorem aducaTau_def (β γ ρ : ℝ) :
         (2 * (ρ * β) ^ 2 + 3 * aducaRhoZero β γ ρ ^ 2 * (1 + ρ * β)) := by rfl
 
 /-- Global step-size constant $C := \frac{\eta \rho}{2}\sqrt{\frac{\tau \beta}{3(1 + \rho\beta)}}$
-(`\label{eq:step-size-constants}`, `main.tex:1157`). -/
+(`Eq. (5.2)`, `main.tex:1157`). -/
 def aducaConstC (β γ ρ : ℝ) : ℝ :=
   (aducaEta β γ * ρ / 2) * Real.sqrt (aducaTau β γ ρ * β / (3 * (1 + ρ * β)))
 
@@ -118,7 +118,7 @@ theorem aducaConstC_def (β γ ρ : ℝ) :
       (aducaEta β γ * ρ / 2) * Real.sqrt (aducaTau β γ ρ * β / (3 * (1 + ρ * β))) := by rfl
 
 /-- Global cyclic step-size constant $\widehat{C} := \frac{\eta}{2}\sqrt{\frac{(1 - \tau)\rho}{2}}$
-(`\label{eq:step-size-constants}`, `main.tex:1157`). -/
+(`Eq. (5.2)`, `main.tex:1157`). -/
 def aducaConstChat (β γ ρ : ℝ) : ℝ :=
   (aducaEta β γ / 2) * Real.sqrt ((1 - aducaTau β γ ρ) * ρ / 2)
 
@@ -224,11 +224,11 @@ theorem aducaEta_lt_one (hp : ValidHyperparams β γ ρ) : aducaEta β γ < 1 :=
     field_simp [hβ.ne']; ring
   linarith [div_pos (add_pos (by nlinarith : 0 < 1 - β ^ 2) (by positivity : 0 < β ^ 3)) hβ]
 
-/-- Positivity $0 < \tau$ (`\label{lemma:simplified-steps}`, `main.tex:858`). -/
+/-- Positivity $0 < \tau$ (Lemma 3.1, `main.tex:858`). -/
 theorem aducaTau_pos (hp : ValidHyperparams β γ ρ) : 0 < aducaTau β γ ρ := by
   rw [aducaTau_def]; have := aducaRhoZero_pos hp; have := hp.rho_mul_beta_pos; positivity
 
-/-- Upper bound $\tau < 1$ (`\label{lemma:simplified-steps}`, `main.tex:858`). -/
+/-- Upper bound $\tau < 1$ (Lemma 3.1, `main.tex:858`). -/
 theorem aducaTau_lt_one (hp : ValidHyperparams β γ ρ) : aducaTau β γ ρ < 1 := by
   rw [aducaTau_def]
   have hρ0 := aducaRhoZero_pos hp; have hρβ := hp.rho_mul_beta_pos
@@ -295,7 +295,7 @@ theorem stepAt_pos {aPrev : ℝ} {a : ℕ → ℝ} (haPrev : 0 < aPrev) (ha : �
     0 < stepAt aPrev a i := by cases i with | ofNat k => exact ha k | negSucc _ => exact haPrev
 
 /-- Strong-convexity attenuation factor $\omega_k := \frac{1 + \rho\beta\mu a_k}{1 + \mu a_k}$
-(`\label{eq:omega-def}`, `main.tex:837`). -/
+(`Eq. (3.6)`, `main.tex:837`). -/
 def aducaOmega (ρ β μ aVal : ℝ) : ℝ := (1 + ρ * β * μ * aVal) / (1 + μ * aVal)
 
 theorem aducaOmega_def (ρ β μ aVal : ℝ) :
@@ -332,7 +332,7 @@ theorem aducaOmega_le_one {β γ ρ μ aVal : ℝ} (hp : ValidHyperparams β γ 
   linarith [show 0 ≤ (1 - ρ * β) * μ * aVal / (1 + μ * aVal) by positivity]
 
 /-- Accumulated weight sequence $\theta_0 = 1$, $\theta_{k+1} = \theta_k / \omega_k$
-(`\label{eq:theta-def}`, `main.tex:749-750`). -/
+(`Eq. (2.3)`, `main.tex:749-750`). -/
 def aducaTheta (ρ β μ : ℝ) (a : ℕ → ℝ) : ℕ → ℝ
   | 0 => 1
   | k + 1 => aducaTheta ρ β μ a k / aducaOmega ρ β μ (a k)
@@ -364,7 +364,7 @@ theorem aducaTheta_succ_mul_omega {β γ ρ μ : ℝ} {a : ℕ → ℝ} (hp : Va
     aducaTheta ρ β μ a (k + 1) * aducaOmega ρ β μ (a k) = aducaTheta ρ β μ a k :=
   div_mul_cancel₀ _ (aducaOmega_pos hp hμ (ha k)).ne'
 
-/-- Product formula $\theta_K^{-1} = \prod_{k=0}^{K-1} \omega_k$ (`\label{eq:theta-def}`,
+/-- Product formula $\theta_K^{-1} = \prod_{k=0}^{K-1} \omega_k$ (`Eq. (2.3)`,
 `main.tex:749`). -/
 theorem inv_aducaTheta_eq_prod (ρ β μ : ℝ) (a : ℕ → ℝ) (K : ℕ) :
     (aducaTheta ρ β μ a K)⁻¹ = ∏ k ∈ Finset.range K, aducaOmega ρ β μ (a k) := by
@@ -374,7 +374,7 @@ theorem inv_aducaTheta_eq_prod (ρ β μ : ℝ) (a : ℕ → ℝ) (K : ℕ) :
     rw [aducaTheta_succ, inv_div, Finset.prod_range_succ, ← ih, div_eq_mul_inv, mul_comm]
 
 /-- Step-size ratio factor $\phi_k := \sqrt{\frac{a_k(\beta\mu a_{k-1} + 1)}{\beta a_{k-1}}}$
-(`\label{eq:omega-def}`, `main.tex:837`). -/
+(`Eq. (3.6)`, `main.tex:837`). -/
 def aducaPhi (β μ aPrev : ℝ) (a : ℕ → ℝ) (k : ℕ) : ℝ :=
   Real.sqrt (a k * (β * μ * stepAt aPrev a ((k : ℤ) - 1) + 1) / (β * stepAt aPrev a ((k : ℤ) - 1)))
 
@@ -462,7 +462,7 @@ theorem blockExtract_delayedCyclicOp (F : TotalVec d → TotalVec d) (uCurr uPre
 theorem delayedCyclicOp_self (F : TotalVec d → TotalVec d) (u : TotalVec d) :
     delayedCyclicOp F u u = F u := by simp [delayedCyclicOp_def]
 
-/-- Local full-operator Lipschitz ratio $L_k$ (`\label{eq:local-Lip-constants}`,
+/-- Local full-operator Lipschitz ratio $L_k$ (`Eq. (3.5)`,
 `main.tex:822`). -/
 def localLipL (lam : ∀ i : Fin m, Fin (d i) → ℝ) (F : TotalVec d → TotalVec d)
     (uCurr uPrev : TotalVec d) : ℝ :=
@@ -475,7 +475,7 @@ theorem localLipL_def (lam : ∀ i : Fin m, Fin (d i) → ℝ) (F : TotalVec d �
       Matrix.weightedNorm (concatDiagInv lam) (F uCurr - F uPrev) /
         Matrix.weightedNorm (concatDiag lam) (uCurr - uPrev) := by rfl
 
-/-- Local delayed-cyclic Lipschitz ratio $\widehat{L}_k$ (`\label{eq:local-Lip-constants}`,
+/-- Local delayed-cyclic Lipschitz ratio $\widehat{L}_k$ (`Eq. (3.5)`,
 `main.tex:821`). -/
 def localLipHatL (lam : ∀ i : Fin m, Fin (d i) → ℝ) (F : TotalVec d → TotalVec d)
     (uCurr uPrev : TotalVec d) : ℝ :=
@@ -570,16 +570,16 @@ private lemma aducaCore_prev (n : ℕ) :
     (aducaCore lam F gBlock β ρ μ u₀ a (n + 1)).2.2.2.2 =
       (aducaCore lam F gBlock β ρ μ u₀ a n).2.2.1 := by cases n <;> exact ⟨rfl, rfl⟩
 
-/-- Primary iterate sequence $\mathbf{u}_k$ of `ADUCA` (`\label{alg:ADUCA}`, `main.tex:772-806`). -/
+/-- Primary iterate sequence $\mathbf{u}_k$ of `ADUCA` (Algorithm 1, `main.tex:772-806`). -/
 def aducaU (k : ℕ) : TotalVec d := (aducaCore lam F gBlock β ρ μ u₀ a k).1
 
-/-- Extrapolated prox-center sequence $\mathbf{v}_k$ (`\label{eq:vk}`, `main.tex:804`). -/
+/-- Extrapolated prox-center sequence $\mathbf{v}_k$ (`Eq. (3.2)`, `main.tex:804`). -/
 def aducaV (k : ℕ) : TotalVec d := (aducaCore lam F gBlock β ρ μ u₀ a k).2.1
 
 /-- Delayed cyclic operator sequence $\widetilde{\mathbf{F}}_k$ (`main.tex:779, 801`). -/
 def aducaFtilde (k : ℕ) : TotalVec d := (aducaCore lam F gBlock β ρ μ u₀ a k).2.2.1
 
-/-- Momentum-extrapolated delayed operator sequence $\overline{\mathbf{F}}_k$ (`\label{eq:barF}`,
+/-- Momentum-extrapolated delayed operator sequence $\overline{\mathbf{F}}_k$ (`Eq. (3.1)`,
 `main.tex:803`). -/
 def aducaFbar : ℕ → TotalVec d
   | 0 => F u₀
@@ -606,7 +606,7 @@ theorem aducaU_add_two (n : ℕ) :
   obtain ⟨h1, h2⟩ := aducaCore_prev lam F gBlock β ρ μ u₀ a n
   simp only [aducaU, aducaV, aducaFbar, aducaFtilde, aducaCore, h1, h2]
 
-/-- Block-wise proximal update equation for $\mathbf{u}_{k+1}$ for all $k \ge 1$ (`\label{eq:uk}`,
+/-- Block-wise proximal update equation for $\mathbf{u}_{k+1}$ for all $k \ge 1$ (`Eq. (3.3)`,
 `main.tex:805`). -/
 theorem aducaU_succ_of_pos {k : ℕ} (hk : 0 < k) :
     aducaU lam F gBlock β ρ μ u₀ a (k + 1) =
@@ -654,7 +654,7 @@ theorem aducaFbar_succ (k : ℕ) :
         ((a k * aducaOmega ρ β μ (a k)) / a (k + 1)) •
           (F (aducaU lam F gBlock β ρ μ u₀ a k) - aducaFtilde lam F gBlock β ρ μ u₀ a k) := by rfl
 
-/-- Extrapolated operator formula $\overline{\mathbf{F}}_k$ for $k \ge 1$ (`\label{eq:barF}`,
+/-- Extrapolated operator formula $\overline{\mathbf{F}}_k$ for $k \ge 1$ (`Eq. (3.1)`,
 `main.tex:803`). -/
 theorem aducaFbar_of_pos {k : ℕ} (hk : 0 < k) :
     aducaFbar lam F gBlock β ρ μ u₀ a k =

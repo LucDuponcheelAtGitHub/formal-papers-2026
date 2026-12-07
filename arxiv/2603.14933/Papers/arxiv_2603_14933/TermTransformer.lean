@@ -22,9 +22,8 @@ Sebastian Enqvist-Pyk, *From Herbrand schemes to functional interpretation*
 - `termTransformer` (`F^p_i`, `main.tex:972-1254`): recursive extraction of term transformers for
   every rule of `OneSidedProof` (using the `cut` indices `i - k` and `m + 1` matching Section 5.2,
   `main.tex:1349-1368`).
-- `termTransformer_cast`, `termTransformer_freeIndVars_subset`, `termTransformer_conv`, and
-  `proofTermTransformer` (showing closed proofs yield Definition 1 `TermTransformer`s), together
-  with constructor equation lemmas for every `OneSidedProof` rule.
+- `termTransformer_cast`, `termTransformer_freeIndVars_subset`, and `termTransformer_conv`,
+  together with constructor equation lemmas for every `OneSidedProof` rule.
 -/
 
 public section
@@ -821,17 +820,6 @@ theorem termTransformer_conv (c : L.Constants) {Γ : List (Formula L [])}
   | exch σ hσ p0 ih =>
     simp only [termTransformer]
     exact Conv.castTy _ (ih (fun j ↦ Conv.castTy _ (huv (σ j))) _)
-
-/-- Every closed proof (`p.freeVars = ∅`) yields a Definition 1 `TermTransformer` for each formula
-occurrence `i` in its end sequent (`main.tex:972`). -/
-@[expose]
-def proofTermTransformer (c : L.Constants) {Γ : List (Formula L [])}
-    (p : OneSidedProof L Γ) (hfv : p.freeVars = ∅) (i : Fin Γ.length) :
-    TermTransformer L (fun j : Fin Γ.length ↦ counterEvidenceTy Γ[j]) (evidenceTy Γ[i]) where
-  toFun := fun u ↦ termTransformer c p u i
-  freeIndVars_subset := fun u ↦ by
-    simpa [hfv] using termTransformer_freeIndVars_subset c p u i
-  conv_congr := fun huv ↦ termTransformer_conv c p huv i
 
 /-! ### Constructor Equations for `termTransformer` -/
 

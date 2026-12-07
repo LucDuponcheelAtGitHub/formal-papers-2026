@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Pratik Shastri,
-   "A Quadratic Lower Bound for Noncommutative Circuits", arXiv:2604.20575v1,
+   "A Quadratic Lower Bound for Noncommutative Circuits", arXiv:2604.20575v2,
    https://arxiv.org/abs/2604.20575. Original paper copyright (c) 2026 Pratik Shastri,
    licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without
    warranties (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications:
@@ -25,7 +25,7 @@ import Mathlib.Tactic.Linarith
 /-!
 # Spanning Sets, Valid Parameterizations, and Surviving Generator Count
 
-This module formalizes Sections 3 and 4 of `arXiv:2604.20575v1`:
+This module formalizes Sections 3 and 4 of `arXiv:2604.20575v2`:
 * the syntactic-degree classes $G_k, P_k$, multiplier sets $\mathcal{M}_k$, and inductive
   spanning sets $\mathcal{B}_k \subseteq F\langle X\rangle$;
 * Claim 3.1 (`claim_spanning`): every gate's four $X,Y$-separated parts have coefficient sets
@@ -508,7 +508,7 @@ section ParameterizationAndCounting
 
 variable {F : Type*} [Field F] {n : ℕ}
 
-/-- **Definition 4.1** (Valid parameterization, `arXiv:2604.20575v1`, `main.tex:591-611`): a valid
+/-- **Definition 4.1** (Valid parameterization, `arXiv:2604.20575v2`, `main.tex:591-611`): a valid
 parameterization $v = p_1 p_2 \cdots p_r q$ of an element of $F\langle X\rangle$. -/
 structure ValidParam (Ψ : NoncommCircuit F (Fin n ⊕ Fin n)) where
   /-- Length $r \ge 0$ of the multiplier prefix. -/

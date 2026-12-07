@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
 Adapted (AI-generated Lean 4 formalization) from: Valentin Féray, Lucas Teyssier,
-"The Aldous chain on cladograms mixes in order n^2 steps", arXiv:2609.16955 (v1),
+"The Aldous chain on cladograms mixes in order n^2 steps", arXiv:2609.16955 (v2),
 https://arxiv.org/abs/2609.16955. Original paper copyright (c) 2026 Valentin Féray,
 Lucas Teyssier, licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/),
 provided without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
@@ -40,7 +40,7 @@ $$
 
 ## Source correspondence
 
-Corresponds to `main.tex` (`arXiv:2609.16955v1`),
+Corresponds to `main.tex` (`arXiv:2609.16955v2`),
 Section 2.3 (`\label{s: definition of the two-step coupling}`, Lemma `\label{lem:dtv-tailT}`,
 lines 2210–2228).
 

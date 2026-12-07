@@ -51,13 +51,13 @@ Corollary 16), continuous Bianchini $S^F$-contractions (Corollary 17), Bianchini
 
 ## Source correspondence
 
-- `sn-article.tex`: Section 1 (`L276–285`) and Section 3 (`L1158–1427`).
+- `sn-article.tex`: Section 1 (`L279–302`) and Section 3 (`L1158–1427`).
 
 ## Implementation notes
 
 - As in Section 2, Lemma 13 (`L1158–1187`) uses `SuperMetric.IsUniformSuperMetric` to bound
   moving consecutive orbit endpoints, and Theorem 14 (`L1236–1274`) and Corollary 17
-  (`L1402–1411`) are stated in both orbit-convergence and triangle-inequality formulations.
+  (`L1405–1414`) are stated in both orbit-convergence and triangle-inequality formulations.
 -/
 
 public section
@@ -67,7 +67,7 @@ open scoped Topology
 
 namespace Papers.arxiv_2603_10556
 
-/-! ### Contraction Hierarchy (Figure `\ref{fig:contraction-hierarchy}`) -/
+/-! ### Contraction Hierarchy (Figure 1) -/
 
 section ContractionHierarchy
 
@@ -107,18 +107,24 @@ theorem IsKannanContraction.isKannanFContraction_log [MetricSpace W] {a : ℝ} {
       rw [Real.log_mul h2a_pos.ne' havg_pos.ne'] at hlog
       linarith
 
-/-- Every Kannan contraction with strictly positive constant $a \in (0, 1/2)$ is an
-$S^K$-contraction with $S(\xi, \zeta) = \xi$ and $\beta = 2a$. -/
+/-- Every Kannan contraction with constant $a \in [0, 1/2)$ is an $S^K$-contraction with
+$S(\xi, \zeta) = \xi$. -/
 theorem IsKannanContraction.isSKContraction [PseudoMetricSpace W] {a : ℝ} {T : W → W}
-    (hT : IsKannanContraction a T) (ha : 0 < a) :
+    (hT : IsKannanContraction a T) :
     IsSKContraction (dist : W → W → ℝ) (fun x _ ↦ x) T := by
   rw [isKannanContraction_iff] at hT
-  obtain ⟨_, ha1, hle⟩ := hT
+  obtain ⟨ha0, ha1, hle⟩ := hT
   rw [isSKContraction_iff]
-  refine ⟨2 * a, isSKContractionWith_iff.mpr ⟨by positivity, by linarith, fun x y ↦ ?_⟩⟩
-  simp only [auxSum_left (dist : W → W → ℝ) _ _ (dist_self _)]
-  rw [dist_comm (T y) (T x), dist_comm (T x) x, dist_comm (T y) y]
-  linarith [hle x y]
+  rcases eq_or_lt_of_le ha0 with rfl | ha_pos
+  · refine ⟨1 / 2, isSKContractionWith_iff.mpr ⟨by norm_num, by norm_num, fun x y ↦ ?_⟩⟩
+    simp only [auxSum_left (dist : W → W → ℝ) _ _ (dist_self _)]
+    have h0 : dist (T y) (T x) ≤ 0 := by simpa [dist_comm] using hle x y
+    have hrhs : 0 ≤ (1 / 2 / 2 : ℝ) * (dist (T x) x + dist (T y) y) := by positivity
+    linarith
+  · refine ⟨2 * a, isSKContractionWith_iff.mpr ⟨by positivity, by linarith, fun x y ↦ ?_⟩⟩
+    simp only [auxSum_left (dist : W → W → ℝ) _ _ (dist_self _)]
+    rw [dist_comm (T y) (T x), dist_comm (T x) x, dist_comm (T y) y]
+    linarith [hle x y]
 
 /-- Every Kannan $F$-contraction on a metric space is a Kannan $S^F$-contraction with
 $S(\xi, \zeta) = \xi$. -/
@@ -321,13 +327,13 @@ private lemma bianchini_auxSum_step_le {S : W → W → W} {d : W → W → ℝ}
 
 end InternalHelpers
 
-/-! ### Asymptotic Regularity (Lemma `\ref{asym lemma2}`) -/
+/-! ### Asymptotic Regularity (Lemma 13) -/
 
 section AsymptoticRegularity
 
 variable {W : Type*}
 
-/-- Lemma `\ref{asym lemma2}` (under `SuperMetric.IsUniformSuperMetric`): every Bianchini
+/-- Lemma 13 (under `SuperMetric.IsUniformSuperMetric`): every Bianchini
 $S^F$-contraction on a uniform super-metric space is asymptotically regular. -/
 theorem isAsymptoticallyRegular_of_isBianchiniSFContraction {s : ℝ} {d : W → W → ℝ}
     (hd : SuperMetric.IsUniformSuperMetric s d) {S : W → W → W} {F : ℝ → ℝ} {T : W → W}
@@ -369,7 +375,7 @@ theorem isAsymptoticallyRegular_of_isBianchiniSFContraction {s : ℝ} {d : W →
 
 end AsymptoticRegularity
 
-/-! ### Fixed-Point Theorem for Bianchini $S^F$-Contractions (Theorem `\ref{bsf theorem}`) -/
+/-! ### Fixed-Point Theorem for Bianchini $S^F$-Contractions (Theorem 14) -/
 
 section FixedPointTheorem
 
@@ -394,7 +400,7 @@ theorem eq_of_isFixedPt_isBianchiniSFContraction {s : ℝ} {d : W → W → ℝ}
   · rw [hv.eq] at h2
     exact h2 (auxSum_self_of_idemp hd hS v)
 
-/-- Theorem `\ref{bsf theorem}` (orbit-convergence formulation): every Bianchini
+/-- Theorem 14 (orbit-convergence formulation): every Bianchini
 $S^F$-contraction with $S(\xi, \xi) = \xi$ and orbital sequential continuity on a super-metric
 space in which all Picard orbits converge is a Picard operator. -/
 theorem isPicardOperator_of_isBianchiniSFContraction_of_converges {s : ℝ} {d : W → W → ℝ}
@@ -412,7 +418,7 @@ theorem isPicardOperator_of_isBianchiniSFContraction_of_converges {s : ℝ} {d :
   have hl_fix : IsFixedPt T l := isFixedPt_of_hasOrbitalSequentialContinuity hd hcont hl_conv
   rwa [eq_of_isFixedPt_isBianchiniSFContraction hd hS hT hl_fix hu_fix] at hl_conv
 
-/-- Theorem `\ref{bsf theorem}` under a triangle inequality `d a b ≤ d a c + d c b`: Wardowski
+/-- Theorem 14 under a triangle inequality `d a b ≤ d a c + d c b`: Wardowski
 summability implies summability of consecutive orbit steps and Picard convergence. -/
 theorem isPicardOperator_of_isBianchiniSFContraction_of_triangle {s : ℝ} {d : W → W → ℝ}
     (hd : SuperMetric.IsSuperMetric s d) (hcomp : SuperMetric.IsComplete d)
@@ -443,13 +449,13 @@ theorem isPicardOperator_of_isBianchiniSFContraction_of_triangle {s : ℝ} {d : 
 
 end FixedPointTheorem
 
-/-! ### Corollaries (Corollaries `\ref{bsfcol11}`, `\ref{bsfcol1}`, `\ref{bsfcol2}`, etc.) -/
+/-! ### Corollaries (Corollaries 15, 16, 17, etc.) -/
 
 section Corollaries
 
 variable {W : Type*}
 
-/-- Corollary `\ref{bsfcol11}` (triangle-inequality formulation): every Kannan
+/-- Corollary 15 (triangle-inequality formulation): every Kannan
 $S^F$-contraction with $S(\xi, \xi) = \xi$ and orbital sequential continuity is a Picard
 operator. -/
 theorem isPicardOperator_of_isKannanSFContraction_of_triangle {s : ℝ} {d : W → W → ℝ}
@@ -461,7 +467,7 @@ theorem isPicardOperator_of_isKannanSFContraction_of_triangle {s : ℝ} {d : W �
   isPicardOperator_of_isBianchiniSFContraction_of_triangle hd hcomp htri hS
     (hT.isBianchiniSFContraction hd) hcont
 
-/-- Corollary `\ref{bsfcol11}` (for metric spaces): every Kannan $S^F$-contraction with
+/-- Corollary 15 (for metric spaces): every Kannan $S^F$-contraction with
 $S(\xi, \xi) = \xi$ and orbital sequential continuity on a nonempty complete metric space is a
 Picard operator. -/
 theorem isPicardOperator_of_isKannanSFContraction_metric [MetricSpace W] [CompleteSpace W]
@@ -473,8 +479,8 @@ theorem isPicardOperator_of_isKannanSFContraction_metric [MetricSpace W] [Comple
     (SuperMetric.isComplete_dist_iff.mpr inferInstance) (fun a b c ↦ dist_triangle a c b)
     hS hT hcont
 
-/-- Corollary `\ref{bsfcol1}` (`\cite{bessem}`): Bessem Samet's $S^K$-contraction fixed-point
-theorem on a nonempty complete metric space, deduced from Corollary `\ref{bsfcol11}` with
+/-- Corollary 16 (`\cite{bessem}`): Bessem Samet's $S^K$-contraction fixed-point
+theorem on a nonempty complete metric space, deduced from Corollary 15 with
 $F(t) = \ln t$. -/
 theorem isPicardOperator_of_isSKContraction_metric [MetricSpace W] [CompleteSpace W]
     [Nonempty W] {S : W → W → W} (hS : ∀ x, S x x = x) {T : W → W}
@@ -513,7 +519,7 @@ theorem isPicardOperator_of_continuous_isBianchiniSFContraction_of_triangle {s :
   isPicardOperator_of_isBianchiniSFContraction_of_triangle hd hcomp htri hS hT
     (hasOrbitalSequentialContinuity_iff.mpr fun u v huv ↦ hcont (fun n ↦ T^[n] u) v huv)
 
-/-- Corollary `\ref{bsfcol2}` (for metric spaces): every continuous Bianchini $S^F$-contraction
+/-- Corollary 17 (for metric spaces): every continuous Bianchini $S^F$-contraction
 with $S(\xi, \xi) = \xi$ on a nonempty complete metric space is a Picard operator. -/
 theorem isPicardOperator_of_continuous_isBianchiniSFContraction [MetricSpace W] [CompleteSpace W]
     [Nonempty W] {S : W → W → W} (hS : ∀ x, S x x = x) {F : ℝ → ℝ} {T : W → W}
@@ -571,7 +577,7 @@ private lemma hasOrbitalSequentialContinuity_of_isBianchiniContraction [MetricSp
   simpa only [iterate_succ_apply'] using hb
 
 /-- Section 3 Corollary (`\cite{bianchini}`): Bianchini's fixed-point theorem deduced from
-Theorem `\ref{bsf theorem}` by setting $S(\xi, \zeta) = \xi$ and $F(t) = \ln t$. -/
+Theorem 14 by setting $S(\xi, \zeta) = \xi$ and $F(t) = \ln t$. -/
 theorem existsUnique_fixedPt_of_isBianchiniContraction_via_bsf [MetricSpace W] [CompleteSpace W]
     [Nonempty W] {T : W → W} (hT : IsBianchiniContraction T) :
     ∃! u : W, IsFixedPt T u := by
@@ -642,7 +648,7 @@ private lemma hasOrbitalSequentialContinuity_of_isKannanFContraction [MetricSpac
   simpa only [← iterate_succ_apply' T] using huv1
 
 /-- Section 3 Corollary (`\cite{batra}`): Batra–Gupta–Sahni's Kannan $F$-contraction fixed-point
-theorem deduced from Corollary `\ref{bsfcol11}` by setting $S(\xi, \zeta) = \xi$. -/
+theorem deduced from Corollary 15 by setting $S(\xi, \zeta) = \xi$. -/
 theorem existsUnique_fixedPt_of_isKannanFContraction_via_bsf [MetricSpace W] [CompleteSpace W]
     [Nonempty W] {F : ℝ → ℝ} {T : W → W} (hT : IsKannanFContraction F T) :
     ∃! u : W, IsFixedPt T u := by

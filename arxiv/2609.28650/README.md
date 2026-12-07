@@ -1,5 +1,7 @@
 # Formalization of `arXiv:2609.28650` — *A parking function analog of the Schröder numbers*
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 - **Paper:** Lucy Martinez and Doron Zeilberger, *A parking function analog of the Schröder numbers*
 - **Source:** [arXiv:2609.28650](https://arxiv.org/abs/2609.28650) (dated `2026-09-23` in `SOURCE_LICENSE.txt`; compiled TeX: `main.tex`)
 - **Umbrella module:** `Papers.arxiv_2609_28650` (`Papers/arxiv_2609_28650.lean`)
@@ -96,7 +98,7 @@ Every remaining theorem, proposition, lemma, claim, and worked table in `main.te
 
 - **Title**: *A parking function analog of the Schröder numbers*
 - **Author(s)**: Lucy Martinez, Doron Zeilberger
-- **Source**: [https://arxiv.org/abs/2609.28650](https://arxiv.org/abs/2609.28650) (`arXiv:2609.28650`, dated `2026-09-23` in `SOURCE_LICENSE.txt`; no DOI supplied)
+- **Source**: [https://arxiv.org/abs/2609.28650](https://arxiv.org/abs/2609.28650) (`arXiv:2609.28650v1`, dated `2026-09-23` in `SOURCE_LICENSE.txt`; no DOI supplied)
 - **Copyright**: Copyright © 2026 Lucy Martinez and Doron Zeilberger (retained by the original authors under CC BY 4.0).
 - **Source Paper License**: [Creative Commons Attribution 4.0 International (CC BY 4.0)](https://creativecommons.org/licenses/by/4.0/) ([legal code](https://creativecommons.org/licenses/by/4.0/legalcode))
 - **Disclaimer of Warranties**: The original preprint is provided under CC BY 4.0 subject to its disclaimer of warranties and limitation of liability (Section 5 of [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/legalcode)).

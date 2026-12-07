@@ -50,7 +50,7 @@ properties of definite, goal, relevant, and irrelevant formulas (Proposition 3.7
 
 ## Source correspondence
 
-- `ATrans.tex` (`arXiv:2605.20452v1`, Section 3.1, Proposition 3.3,
+- `ATrans.tex` (`arXiv:2605.20452v3`, Section 3.1, Proposition 3.3,
   lines 691--704; Section 3.2, Proposition 3.7, lines 885--900).
 
 ## Formalization Notes

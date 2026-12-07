@@ -35,18 +35,18 @@ Continuous PDE formulations, split-form equivalences, exact energy conservation 
 relaxation equilibrium relations for Sections 2.1, 3.1, and 3.2 of `arXiv:2601.02540v2` under
 standard Lean axioms:
 
-1. **1D shallow-water split form and energy conservation** (`Hyp_SGN_2D__arXiv.tex:319-351`,
-   `\label{eq:shallow_water}`, `\label{eq:energy_conservation_shallow_water}`): equivalence of
-   conservative and split forms, local conservation $E_t + F_x = 0$, and integrated conservation
+1. **1D shallow-water split form and energy conservation** (`Hyp_SGN_2D__arXiv.tex:324-357`,
+   Eq. (2.1)--Eq. (2.4)): equivalence of conservative and split forms, local conservation
+   $E_t + F_x = 0$, and integrated conservation
    $\frac{\mathrm{d}}{\mathrm{d}t} \int_a^b E(t, x)\,\mathrm{d}x = 0$ for periodic or reflecting
    boundaries.
-2. **Classical 2D SGN system** (`Hyp_SGN_2D__arXiv.tex:479-511`, `\label{eq:2D_classic_SGN}`):
+2. **Classical 2D SGN system** (`Hyp_SGN_2D__arXiv.tex:485-522`, Eq. (3.1)):
    material derivatives, classical energy and pressure, and continuous energy conservation over
    variable bathymetry.
-3. **Hyperbolic 2D SGN approximation and relaxation limit** (`Hyp_SGN_2D__arXiv.tex:531-569`,
-   `\label{eq:2D_hyperbolic_SGN}`, `\label{eq:energy_conservation_2D_hyperbolic_SGN}`): continuous
-   energy conservation, $O(|\lambda|^{-1})$ relaxation bound and $\lambda \to \infty$ convergence
-   $\eta_\lambda \to h$, and formal equilibrium relation for $w$ when $\eta = h$.
+3. **Hyperbolic 2D SGN approximation and relaxation limit** (`Hyp_SGN_2D__arXiv.tex:554-588`,
+   Eq. (3.5), Eq. (3.7)): continuous energy conservation, $O(|\lambda|^{-1})$ relaxation bound and
+   $\lambda \to \infty$ convergence $\eta_\lambda \to h$, and formal equilibrium relation for $w$
+   when $\eta = h$.
 -/
 
 public section

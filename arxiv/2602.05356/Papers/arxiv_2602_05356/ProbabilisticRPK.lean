@@ -17,11 +17,11 @@ import Mathlib.Tactic.NormNum
 import Mathlib.Tactic.Positivity
 
 /-!
-# Section 4: Probabilistic `ε`-RPK and Lemma 4 (`arXiv:2602.05356`)
+# Section 4: Probabilistic `ε`-RPK and Lemma 6 (`arXiv:2602.05356`)
 
-This module formalizes the 6-step Probabilistic `ε`-RPK protocol (Figure 2 / `\label{fig1}`,
-`main.tex:389-421`) and the repaired Lemma 4 (`\label{lem:good-implies-correct}`,
-`main.tex:443-456`). Tightening the Step-1 threshold from `k (2/3 - ε/2)` to `k (2/3 - ε/4)` and
+This module formalizes the 6-step Probabilistic `ε`-RPK protocol (Figure 2,
+`main.tex:389-421`) and the repaired Lemma 6 (`main.tex:443-456`). Tightening the Step-1 threshold
+from `k (2/3 - ε/2)` to `k (2/3 - ε/4)` and
 the sampling-error tolerance from `ε/2` to `ε/4` (including the Byzantine fraction `β_s`), every
 execution whose sampling choice is not bad satisfies `ε`-Agreement and `ε`-Validity.
 
@@ -943,9 +943,9 @@ private theorem round_agreement_honest_committee {n m k f : ℕ} {ε : ℝ}
     · simp only [decide_eq_true_eq]
       exact hstrict
 
-/-! ### Repaired Lemma 4 (`\label{lem:good-implies-correct}`, `main.tex:443-456`) -/
+/-! ### Repaired Lemma 6 (`main.tex:443-456`) -/
 
-/-- **Lemma 4 (repaired, `main.tex:443-456`)**: for `n > 2`,
+/-- **Lemma 6 (repaired, `main.tex:443-456`)**: for `n > 2`,
 `k > 0`, `ε ∈ (0, 1/3)`, and `f < n (1/3 - ε)`, if the sampling choice is not bad (fewer than
 `n ε / 4` correct processors have deviation `≥ ε / 4` on any `α_{s, b}` or `β_s`), and each
 sufficiently honest committee solves `ε`-BA, then repaired Probabilistic `ε`-RPK (with Step-1

@@ -1,5 +1,7 @@
 # Formalization of `arXiv:2605.28841`
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of Dipika Sarkar and S. N. Fathima, *On Ramanujan's $q$-Continued Fractions of Order Thirty-Four and Sixty-Eight*, `arXiv:2605.28841` (2026).
 
 ## Scope
@@ -7,10 +9,6 @@ Lean 4 formalization of Dipika Sarkar and S. N. Fathima, *On Ramanujan's $q$-Con
 All results in this formalization are proved **solely under standard Lean axioms** (`propext`, `Classical.choice`, `Quot.sound`) with zero `sorry`s and zero external `megatheorem` axioms.
 
 Every sound definition, continued-fraction identity, theta-function identity, vanishing-coefficient theorem, colored partition identity, and numerical example in Sections 1--4 is proved faithfully on canonical `Mathlib`, `TauCeti`, and `PaperLib` carriers. One key result (**Theorem 2.3**) is irreparably false as stated in `arXiv:2605.28841` and is formally disproved under standard Lean axioms (with a public non-vacuity witness and the exact corrected product formula); three repairable discrepancies (Theorem 2.4 sign factor, Theorem 3.2 / Remarks 3.1--3.2 reciprocal display typos, and Theorems 4.1--4.2 color multiplicities at residue $34 \pmod{68}$) are accompanied by both sharp repairs and formal counterexamples to the literal text. See [Formalization Notes](#formalization-notes) for full details.
-
-## Refuted Key Results
-
-- **Theorem 2.3** (`main.Dipika.tex:763-781`, `arXiv:2605.28841`): Formally disproved under standard Lean axioms by `Papers.arxiv_2605_28841.theorem_2_3_disproof` and pointwise on $(0, 1)$ by `Papers.arxiv_2605_28841.theorem_2_3_disproof_real`, with joint non-vacuity of the standing hypotheses certified by `Papers.arxiv_2605_28841.theorem_2_3_standing_hypotheses_nonempty` (exact product formulas proved in `Papers.arxiv_2605_28841.theorem_2_3_actual_product_even_idx` and `Papers.arxiv_2605_28841.theorem_2_3_actual_product_odd_idx`; see [Formalization Notes](#formalization-notes) Section 1). Downstream results not formalized (depend on refuted Theorem 2.3): None (no subsequent theorem, remark, or example in Sections 3--4 depends on Theorem 2.3).
 
 ## Module Map
 
@@ -31,7 +29,7 @@ Every sound definition, continued-fraction identity, theta-function identity, va
 - **Title**: *On Ramanujan's $q$-Continued Fractions of Order Thirty-Four and Sixty-Eight*
 - **Author(s)**: Dipika Sarkar, S. N. Fathima
 - **Copyright**: Copyright © 2026 Dipika Sarkar, S. N. Fathima (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2605.28841 (`arXiv:2605.28841`); arXiv math.NT (2026)
+- **Source**: https://arxiv.org/abs/2605.28841 (`arXiv:2605.28841v1`); arXiv math.NT (2026)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` are an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.

@@ -2,7 +2,7 @@ module
 /-
 Source paper attribution (adapted work):
 Adapted (AI-generated Lean 4 formalization) from: K. Mahesh Krishna,
-"Non-Archimedean Tarski-Maligranda Inequalities", arXiv:2603.01446v1 (2026-05-11 e-print),
+"Non-Archimedean Tarski-Maligranda Inequalities", arXiv:2603.01446v2 (2026-05-11 e-print),
 https://arxiv.org/abs/2603.01446v1. Original paper copyright (c) 2026 K. Mahesh Krishna,
 licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without
 warranties (see Section 5 of https://creativecommons.org/licenses/by/4.0/legalcode).
@@ -16,7 +16,7 @@ public import Mathlib.Analysis.InnerProductSpace.PiL2
 # Archimedean Tarski-Maligranda Inequalities
 
 Formalization of the Abstract and Section 1 (Introduction) of K. Mahesh Krishna,
-*Non-Archimedean Tarski-Maligranda Inequalities* (`arXiv:2603.01446v1`, 2026-05-11 e-print),
+*Non-Archimedean Tarski-Maligranda Inequalities* (`arXiv:2603.01446v2`, 2026-05-11 e-print),
 covering the classical reverse-triangle bound on `ℝ`, Tarski's 1930 identity on `ℝ`, its
 failure on `ℂ`, Maligranda's 2008 Tarski-Maligranda inequalities in real and complex normed spaces,
 and higher-dimensional strictness and equality-attainment examples.
@@ -49,7 +49,7 @@ and higher-dimensional strictness and equality-attainment examples.
 
 ## Source correspondence
 
-- `arXiv:2603.01446v1` (2026-05-11 e-print), Abstract and Section 1:
+- `arXiv:2603.01446v2` (2026-05-11 e-print), Abstract and Section 1:
   - Eq. (1): `Papers.arxiv_2603_01446.real_abs_abs_sub_abs_le_min`.
   - Abstract and Eq. (2): `Papers.arxiv_2603_01446.real_abs_abs_sub_abs_eq`.
   - Section 1 complex counterexample:

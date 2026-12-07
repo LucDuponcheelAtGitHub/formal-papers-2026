@@ -1,6 +1,8 @@
 # Formalization of *On a conjecture of Goldmakher* (`arXiv:2605.29111`)
 
-Lean 4 formalization of Alexander P. Mangerel, *"On a conjecture of Goldmakher"*, `arXiv:2605.29111v3`, formalized under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`).
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
+Lean 4 formalization of Alexander P. Mangerel, *"On a conjecture of Goldmakher"*, `arXiv:2605.29111v1`, formalized under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`).
 
 ## Formalization Notes
 
@@ -8,7 +10,7 @@ Lean 4 formalization of Alexander P. Mangerel, *"On a conjecture of Goldmakher"*
 - **Proposition 3.1**: The manuscript states $\xi \in [-1, 1]$ and $1 \le y \le x$, whereas $1/|\xi|$ is undefined at $\xi = 0$ and $\log \log y \to -\infty$ as $y \to 1^+$ while $\mathcal{R}_f(y) = 0$ on $[1, 2)$. The formalization (`exists_primeReSum_counterFunc_small_range`, `exists_primeReSum_counterFunc_large_range`, and `exists_primeReSum_counterFunc_estimate` in `Papers/arxiv_2605_29111/PrimeSumEstimate.lean`) clarifies the domain of definition to $\xi \ne 0$ and $2 \le y$ (and drops the redundant upper cap $y \le x$ in `exists_primeReSum_counterFunc_estimate`).
 - **Theorem 1.3 and Remark 4.3**: Because $f \in \mathcal{F}$ is complex-valued (while Conjecture 1.1 holds for real-valued $f \in \mathcal{F}_{[-1, 1]}$), the magnitude of $L_f(x)$ is formalized via the complex norm `‖logPartialSum f x‖` (matching $|L_f(y)|$ in Section 4). In Section 4, negating the bound uniformly over $y \ge 1$ directly yields a counterexample scale $x^\ast \in (\exp((\log x)^{(1+2\beta)/3}), x^{4 \log \log x}]$ as observed in Remark 4.3 (`exists_window_counterexample_counterFunc`). In addition, `PointwiseCounterexample.lean` proves `exists_counterexample_at_every_scale` at every prescribed scale $x \ge x_0(C)$ by combining an $L^1$ Mellin integral lower bound at an auxiliary scale $Z = \exp(\log x / (16 \log \log x))$ with large-prime phase alignment over $(\sqrt{x}, x]$.
 
-Source: Alexander P. Mangerel, *"On a conjecture of Goldmakher"*, `arXiv:2605.29111v3` (`GoldConjV3.tex`, submitted 2026-05-27, updated 2026-05-29).
+Source: Alexander P. Mangerel, *"On a conjecture of Goldmakher"*, `arXiv:2605.29111v1` (`GoldConjV3.tex`, submitted 2026-05-27, updated 2026-05-29).
 
 ### 1. Constant-Component Remainder in Lemma 3.2 (`GoldConjV3.tex`, lines 365–372)
 
@@ -24,14 +26,14 @@ Source: Alexander P. Mangerel, *"On a conjecture of Goldmakher"*, `arXiv:2605.29
 - **Title**: *On a conjecture of Goldmakher*
 - **Author(s)**: Alexander P. Mangerel
 - **Copyright**: Copyright © 2026 Alexander P. Mangerel (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2605.29111 (`arXiv:2605.29111v3`); arXiv math.NT (submitted 2026-05-27, updated 2026-05-29)
+- **Source**: https://arxiv.org/abs/2605.29111 (`arXiv:2605.29111v1`); arXiv math.NT (submitted 2026-05-27, updated 2026-05-29)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` are an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
 
 ## Mathematical Scope
 
-All definitions, lemmas, propositions, corollaries, remarks, and main theorems of `arXiv:2605.29111v3` are formalized and proved under standard Lean axioms on canonical `ArithmeticFunction ℂ`, `LSeries`, `riemannZeta`, and `Pretentious` carriers, with no additional axioms or unproved hypotheses:
+All definitions, lemmas, propositions, corollaries, remarks, and main theorems of `arXiv:2605.29111v1` are formalized and proved under standard Lean axioms on canonical `ArithmeticFunction ℂ`, `LSeries`, `riemannZeta`, and `Pretentious` carriers, with no additional axioms or unproved hypotheses:
 
 - **Goldmakher's conjecture and its convolution consequence** (Section 1, Conjecture 1.1, Conjecture 1.4, equation (4)): formal definitions `GoldmakherConjecture` and `AltGoldmakherConjecture` on $1$-bounded completely multiplicative functions $f : \mathrm{ArithmeticFunction}\,\mathbb{C}$, the hyperbola bound $\|L_f(x) - \tilde{M}_{1 \ast f}(x)\| \le 1$, and the implication `GoldmakherConjecture → AltGoldmakherConjecture`.
 - **Unimodular counterexample construction** (Section 2, equation (10), Proposition 2.1): explicit unimodular completely multiplicative functions $f_{\xi, \delta}$ with $\|f_{\xi, \delta}(p)\| = 1$ at all primes $p$ and $\mathrm{Re}((1 - p^{-i\xi})(1 + f_{\xi, \delta}(p))) \le 0$, together with the exact equality characterization $\cos(\xi \log p) \in \{0, 1\} \cup [-1, -1/(1 + \delta)]$.

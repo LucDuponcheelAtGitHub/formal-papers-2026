@@ -1,15 +1,17 @@
 # Update-Magnitude State Redistribution (UM-SRD): A Shut-off Extension of Weighted SRD for Cut-Cell Methods
 
-Lean 4 formalization of `arXiv:2605.04863v1` by Justo E. Karell.
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
+Lean 4 formalization of `arXiv:2605.04863v2` by Justo E. Karell.
 
 ## Formalization Notes
 
-The notes below record mathematical statement discrepancies encountered while formalizing `arXiv:2605.04863v1` (`umsrd_draft_v1.tex`).
+The notes below record mathematical statement discrepancies encountered while formalizing `arXiv:2605.04863v2` (`umsrd_draft_v1.tex`).
 
 ### 1. Normalization Weights in Steady-State Error Accumulation (Section 4.3, Corollary 1)
 
-- **Source location**: `arXiv:2605.04863v1`, `umsrd_draft_v1.tex`, Section 4.3, proof of Proposition 3 (`\label{prop:srd-steady}`, lines 492–495) and statement and proof of Corollary 1 (`\label{cor:steady-accumulation}`, lines 504–522).
-- **Statement in `arXiv:2605.04863v1`**:
+- **Source location**: `arXiv:2605.04863v2`, `umsrd_draft_v1.tex`, Section 4.3, proof of Proposition 3 (`\label{prop:srd-steady}`, lines 492–495) and statement and proof of Corollary 1 (`\label{cor:steady-accumulation}`, lines 504–522).
+- **Statement in `arXiv:2605.04863v2`**:
   In the proof of Proposition 3, the neighborhood average over the merged two-cell stencil $\{j-1, j\}$ with cell widths $V_{j-1} = h$ and $V_j = \alpha h$ ($0 < \alpha < 1/2$) is written as
   \[
     \hat{Q}^* = \frac{h U_{j-1}^n + \alpha h U_j^n}{h + \alpha h} = (1 - \alpha) U_{j-1}^n + \alpha U_j^n.
@@ -46,14 +48,14 @@ The notes below record mathematical statement discrepancies encountered while fo
 - **Title**: Update-Magnitude State Redistribution (UM-SRD): A Shut-off Extension of Weighted SRD for Cut-Cell Methods
 - **Author**: Justo E. Karell (Department of Computer Science, Stevens Institute of Technology, Hoboken, NJ, USA)
 - **Copyright**: Copyright © 2026 Justo E. Karell, retained under CC BY 4.0
-- **Source**: https://arxiv.org/abs/2605.04863 (`arXiv:2605.04863v1`, `math.NA`, May 24, 2026)
+- **Source**: https://arxiv.org/abs/2605.04863 (`arXiv:2605.04863v2`, `math.NA`, May 24, 2026)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (`CC BY 4.0`, https://creativecommons.org/licenses/by/4.0/; full legal code at https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: The original work is provided "as-is" without warranties or conditions of any kind, as set forth in Section 5 (Disclaimer of Warranties and Limitation of Liability) of the CC BY 4.0 license (https://creativecommons.org/licenses/by/4.0/legalcode).
-- **Modifications / Adaptation Notice**: The Lean 4 modules in `Papers/arxiv_2605_04863.lean` and `Papers/arxiv_2605_04863/`, together with `README.md`, are an AI-generated mathematical formalization adapted from `arXiv:2605.04863v1` by translating and formalizing the paper's definitions, statements, and proofs in Lean 4. No endorsement by or affiliation with the original author or copyright holder is implied.
+- **Modifications / Adaptation Notice**: The Lean 4 modules in `Papers/arxiv_2605_04863.lean` and `Papers/arxiv_2605_04863/`, together with `README.md`, are an AI-generated mathematical formalization adapted from `arXiv:2605.04863v2` by translating and formalizing the paper's definitions, statements, and proofs in Lean 4. No endorsement by or affiliation with the original author or copyright holder is implied.
 
 ## Mathematical Scope
 
-This directory formalizes the mathematical definitions, equations, propositions, lemmas, theorems, corollaries, remarks, algorithmic update (Algorithm 1), and exact rational steady-state contrast (Experiment 6) of `arXiv:2605.04863v1` **under standard Lean axioms** (`propext`, `Classical.choice`, `Quot.sound`), with zero custom axioms, zero imported megatheorems, and zero open-conjecture hypotheses:
+This directory formalizes the mathematical definitions, equations, propositions, lemmas, theorems, corollaries, remarks, algorithmic update (Algorithm 1), and exact rational steady-state contrast (Experiment 6) of `arXiv:2605.04863v2` **under standard Lean axioms** (`propext`, `Classical.choice`, `Quot.sound`), with zero custom axioms, zero imported megatheorems, and zero open-conjecture hypotheses:
 
 1. **Dimension-independent UM-SRD formulation and conservation (Sections 3 and 6)**:
    - Explicit finite-volume face-flux updates (`baseFVUpdate`), Berger–Giuliani weighted neighborhood volumes and averages (`weightedNeighborhoodVol`, `neighborhoodAvg`, `stateRedistribute`), and localized SRD operators (`localSRDOp`) over general real vector spaces and normed spaces.

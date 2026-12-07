@@ -1,5 +1,7 @@
 # Invariant Measures for Piecewise Fractional Linear Maps (`arXiv:2602.19744v1`)
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Formalization in Lean 4 under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`) of Fritz Schweiger, *Invariant measures for piecewise fractional linear maps* (`arXiv:2602.19744v1`, 2026). See `## Formalization Notes` below for explicit counterexamples and sharp repairs to Theorems 2(2), 2(3), and 4 and the Remark after Example 5 of `InvariantMeasures.tex` (`arXiv:2602.19744v1`).
 
 ## Source & Attribution

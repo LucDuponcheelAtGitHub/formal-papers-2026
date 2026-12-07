@@ -36,7 +36,7 @@ expectation, and the polynomial link-probability threshold bound guaranteeing
 Corresponds to `appendix.tex` (`Lemmas B.3(ii), B.4(ii)`).
 -/
 
-@[expose] public section
+public section
 
 open Filter MeasureTheory ProbabilityTheory
 open scoped Matrix NNReal RealInnerProductSpace Topology

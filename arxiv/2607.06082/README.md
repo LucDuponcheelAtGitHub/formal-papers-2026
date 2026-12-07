@@ -1,9 +1,11 @@
 # Star Coloring of Hypergraphs (`arXiv:2607.06082v1`)
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of Lale Özkahya and Polat Sarıyerli, *"Star Coloring of Hypergraphs"*
 (`arXiv:2607.06082v1`), proved under standard Lean axioms (`propext`, `Classical.choice`,
 `Quot.sound`) with zero custom axioms or external megatheorems. All declarations reside inside
-`namespace Papers.arxiv_2607_06082` and are exported through `Papers/arxiv_2607_06082.lean`.
+`namespace Papers.arxiv_2607_06082` across the modules under `Papers/arxiv_2607_06082/`.
 
 ## Formalization Notes
 
@@ -13,16 +15,16 @@ encountered while formalizing Lale Özkahya and Polat Sarıyerli, *"Star Colorin
 `namespace Papers.arxiv_2607_06082`. Every added side condition ($d \ge 1$, explicit
 $r$-uniformity of $\mathcal{F}$, $r \ge 3$, and `IsAtMostBicolored`) is accompanied by a verified
 counterexample on the same `Hypergraph` carrier; Section 5 also records the exact Theorem 1
-specialization on Section 2 line 127 ($3(3r - 3) - 2 = 9r - 11$ vs $3r - 8$).
+specialization at `submission_arxiv2026.tex:127` ($3(3r - 3) - 2 = 9r - 11$ vs $3r - 8$).
 
 ---
 
 ### 1. Positive Maximum Degree ($d \ge 1$) in Multiplicative Upper Bounds
 
-- **Source location**: Theorem 1 (`\label{thm:general_uppbnd}`, Section 1, lines 103–108), Section 2
-  linear hypergraph bound (line 127), Corollary 3 (`\label{thm:upperbnd_star}`, Section 2,
-  lines 139–141), and Corollary 4 (`\label{thm:upperbnd_acyclic}`, Section 2, lines 146–148) of
-  `arXiv:2607.06082v1`.
+- **Source location**: Theorem 1 (`submission_arxiv2026.tex:103-108`, Section 1), Section 2
+  linear hypergraph bound (`submission_arxiv2026.tex:127`), Corollary 3
+  (`submission_arxiv2026.tex:139-141`, Section 2), and Corollary 4
+  (`submission_arxiv2026.tex:146-148`, Section 2) of `arXiv:2607.06082v1`.
 - **Observation**: The displayed upper bounds contain a multiplicative factor $(r d)^m$ (with
   $m \ge 2$). At $d = 0$, $(r \cdot 0)^m = 0$, so the right-hand side evaluates to $0$. However, the
   $1$-vertex edgeless subhypergraph $H_0 \subseteq K_1^r$ (`trivialOn Set.univ` on `Fin 1`, which is
@@ -32,10 +34,11 @@ specialization on Section 2 line 127 ($3(3r - 3) - 2 = 9r - 11$ vs $3r - 8$).
   $\chi_a^r(0) \ge 1$.
 - **Formalization & verified counterexamples**:
   - Upper bounds are stated under `(hd : 1 ≤ d)` (`maxFamilyChromaticNumber_le_generalUpperBound`,
-    `maxFamilyChromaticNumber_le_of_isGreatest_isLeast`, `starChromaticNumber_le_of_isLinear`,
-    `starChromaticNumber_le_ceil_of_isLinear`, `maxStarChromaticNumber_le`,
-    `maxAcyclicChromaticNumber_le`), supplemented by the $d = 0$ bound
-    `starChromaticNumber_le_one_of_maxDegree_zero` (`Applications.lean`).
+    `maxFamilyChromaticNumber_le_of_isGreatest_isLeast`, `maxStarChromaticNumber_two_le`,
+    `starChromaticNumber_le_of_isLinear`, `starChromaticNumber_le_ceil_of_isLinear`,
+    `maxStarChromaticNumber_le_generalUpperBound`, `maxStarChromaticNumber_le`,
+    `maxAcyclicChromaticNumber_le_generalUpperBound`, `maxAcyclicChromaticNumber_le`), supplemented
+    by the $d = 0$ bound `starChromaticNumber_le_one_of_maxDegree_zero` (`Applications.lean`).
   - Counterexamples at $d = 0$ in `HypothesisCounterexamples.lean`:
     `generalUpperBound_zero_eq_zero`, `one_le_maxFamilyChromaticNumber_zero`,
     `zero_lt_starChromaticNumber_linear_zero`, `zero_lt_maxStarChromaticNumber_zero`, and
@@ -45,13 +48,14 @@ specialization on Section 2 line 127 ($3(3r - 3) - 2 = 9r - 11$ vs $3r - 8$).
 
 ### 2. Explicit $r$-Uniformity of $\mathcal{F}$ in Theorem 1
 
-- **Source location**: Theorem 1 (`\label{thm:general_uppbnd}`, Section 1, lines 105–108) of
+- **Source location**: Theorem 1 (`submission_arxiv2026.tex:105-108`, Section 1) of
   `arXiv:2607.06082v1`.
 - **Observation**: Theorem 1 introduces $\mathcal{F}$ as "a family of connected hypergraphs" without
-  repeating that every $F \in \mathcal{F}$ is $r$-uniform (unlike Theorem 2 on line 113, which
-  explicitly writes "a family of connected $r$-uniform hypergraphs", and Section 3.1 line 271, which
-  uses the $r$-uniform connected order bound $a \le r + (m - 1)(r - 1)$). If $\mathcal{F}$ consists
-  of connected hypergraphs of a different uniformity $r' \ne r$, no $r$-uniform subhypergraph
+  repeating that every $F \in \mathcal{F}$ is $r$-uniform (unlike Theorem 2 at
+  `submission_arxiv2026.tex:113`, which explicitly writes "a family of connected $r$-uniform
+  hypergraphs", and Section 3.1 at `submission_arxiv2026.tex:271`, which uses the $r$-uniform
+  connected order bound $a \le r + (m - 1)(r - 1)$). If $\mathcal{F}$ consists of connected
+  hypergraphs of a different uniformity $r' \ne r$, no $r$-uniform subhypergraph
   $H \subseteq K_n^r$ contains a copy of any $F \in \mathcal{F}$, so $\mathcal{F}$-coloring reduces
   to ordinary proper coloring: at $r = 2$, $\mathcal{F} = \{\mathrm{twoEdgeStar}\;3\}$ has $m = 2$
   and $a = 5 \ge r + 1$, giving $\chi_{\mathcal{F}}^2(d) = d + 1$, which exceeds
@@ -67,15 +71,16 @@ specialization on Section 2 line 127 ($3(3r - 3) - 2 = 9r - 11$ vs $3r - 8$).
 
 ### 3. Uniformity Boundary $r \ge 3$ in Theorem 2 and Lemma 8
 
-- **Source location**: Theorem 2 (`\label{thm:lwrbnd}`, Section 1, lines 112–115) and Lemma 8
-  (`\label{lem_linearpath}`, Section 3.2, lines 298–303) of `arXiv:2607.06082v1`.
+- **Source location**: Theorem 2 (`submission_arxiv2026.tex:112-115`, Section 1) and Lemma 8
+  (`submission_arxiv2026.tex:298-303`, Section 3.2) of `arXiv:2607.06082v1`.
 - **Observation**: Theorem 2 states $r \ge 2$ (and Lemma 8 leaves $r$ unconstrained, quoting
-  $(r - 1) / (3r + 1) \ge 1/7$ for $r \ge 2$ on line 359), whereas Corollaries 3–5 in Section 2
-  explicitly restrict to $r \ge 3$. At $r = 2$, a balanced triangle has pairwise intersections of
-  size $\lfloor 2/2 \rfloor = \lceil 2/2 \rceil = 1$ and empty triple intersection on $3$ vertices,
-  i.e. the complete graph $K_3$ (`balancedTriangle 2`). Unlike balanced triangles for $r \ge 3$
-  (`exists_isProperColoring_bool_balancedTriangle`), $K_3$ admits no proper $2$-coloring
-  (`not_exists_isProperColoring_bool_balancedTriangle_two` in `Defs.lean`). Consequently:
+  $(r - 1) / (3r + 1) \ge 1/7$ for $r \ge 2$ at `submission_arxiv2026.tex:359`), whereas Corollaries
+  3–5 in Section 2 explicitly restrict to $r \ge 3$. At $r = 2$, a balanced triangle has pairwise
+  intersections of size $\lfloor 2/2 \rfloor = \lceil 2/2 \rceil = 1$ and empty triple intersection
+  on $3$ vertices, i.e. the complete graph $K_3$ (`balancedTriangle 2`). Unlike balanced triangles
+  for $r \ge 3$ (`exists_isProperColoring_bool_balancedTriangle`), $K_3$ admits no proper
+  $2$-coloring (`not_exists_isProperColoring_bool_balancedTriangle_two` in `Defs.lean`).
+  Consequently:
   1. Every proper coloring of a $2$-uniform hypergraph avoids bicolored copies of $K_3$, so
      $\chi_{\{K_3\}}^2(d) = d + 1$, which grows linearly in $d$ rather than
      $\Omega((d^3 / \ln d)^{1 / (3 \cdot 2 - 4)}) = \Omega(d^{3/2} / (\ln d)^{1/2})$.
@@ -97,14 +102,14 @@ specialization on Section 2 line 127 ($3(3r - 3) - 2 = 9r - 11$ vs $3r - 8$).
 
 ### 4. At-Most-Bicolored ("Bichromatic") Convention in Lemma 8
 
-- **Source location**: Lemma 8 (`\label{lem_linearpath}`, Section 3.2, lines 298–303 and 318–319) of
+- **Source location**: Lemma 8 (`submission_arxiv2026.tex:298-303, 318-319`, Section 3.2) of
   `arXiv:2607.06082v1`.
 - **Observation**: Lemma 8 quantifies over *any* vertex coloring of $G^r(n, p)$ with $x \le n / r$
   colors (without assuming properness) and concludes that it contains a "bichromatic balanced
-  triangle". As clarified in its proof (lines 318–319), "bichromatic" means *bicolored or
-  monochromatic* (`IsAtMostBicolored`), since a constant $1$-coloring (`fun _ ↦ 0`) never produces a
-  strictly $2$-colored subhypergraph (`IsBicolored`), whereas any proper coloring that makes a
-  balanced triangle at-most-bicolored automatically makes it strictly $2$-colored.
+  triangle". As clarified in its proof (`submission_arxiv2026.tex:318-319`), "bichromatic" means
+  *bicolored or monochromatic* (`IsAtMostBicolored`), since a constant $1$-coloring (`fun _ ↦ 0`)
+  never produces a strictly $2$-colored subhypergraph (`IsBicolored`), whereas any proper coloring
+  that makes a balanced triangle at-most-bicolored automatically makes it strictly $2$-colored.
 - **Formalization & verified witnesses**:
   - Formalized on arbitrary $x$-colorings with `IsAtMostBicolored`
     (`tendsto_binomialRandomUniform_forall_coloring_exists_balancedTriangle`), together with the
@@ -118,18 +123,19 @@ specialization on Section 2 line 127 ($3(3r - 3) - 2 = 9r - 11$ vs $3r - 8$).
 
 ### 5. Section 2 Phrasing and Algebraic Simplifications
 
-- **Acyclic coloring parenthetical phrasing (Section 2, line 122)**:
+- **Acyclic coloring parenthetical phrasing (Section 2, `submission_arxiv2026.tex:122`)**:
   Line 122 writes *"where only bicolored subhypergraphs are allowed to be stars (cycles of length at
   least three, resp.)"*, compressing the definition of star coloring (every connected bicolored
-  subhypergraph of size $\ge 2$ is a star) together with acyclic coloring (introduced on line 94 as
-  a proper coloring *without* bicolored cycles). Requiring every connected bicolored subhypergraph
-  of size $\ge 2$ to be a cycle of length $\ge 3$ would force $\ge 3$ colors on the $2$-edge
-  $r$-uniform star (`twoEdgeStar`), contradicting $\chi_a(H) \le \chi_s(H) = 2$ (line 123).
-  `IsAcyclicColoring` is defined as a proper coloring avoiding bicolored cycles of length $m \ge 3$
-  (`Colorings.lean`), with the `twoEdgeStar` witness recorded in `SharpnessWitnesses.lean`
+  subhypergraph of size $\ge 2$ is a star) together with acyclic coloring (introduced at
+  `submission_arxiv2026.tex:94` as a proper coloring *without* bicolored cycles). Requiring every
+  connected bicolored subhypergraph of size $\ge 2$ to be a cycle of length $\ge 3$ would force
+  $\ge 3$ colors on the $2$-edge $r$-uniform star (`twoEdgeStar`), contradicting
+  $\chi_a(H) \le \chi_s(H) = 2$ (`submission_arxiv2026.tex:123`). `IsAcyclicColoring` is defined as
+  a proper coloring avoiding bicolored cycles of length $m \ge 3$ (`Colorings.lean`), with the
+  `twoEdgeStar` witness recorded in `SharpnessWitnesses.lean`
   (`twoEdgeStar_starChromaticNumber_eq_two`,
   `three_le_of_properColoring_bicolored_isCycleOfLength`).
-- **Linear hypergraph exponent substitution (Section 2, line 127)**:
+- **Linear hypergraph exponent substitution (Section 2, `submission_arxiv2026.tex:127`)**:
   Line 127 states that applying Theorem 1 to a linear $r$-uniform hypergraph with $m = 3$ and
   $a = 3r - 3$ yields $\lceil (2^{3r - 8} 3^3 (r d)^3)^{1 / (3r - 5)} \rceil$. Substituting
   $a = 3r - 3$ into $3a - 2$ in Theorem 1 actually gives $3(3r - 3) - 2 = 9r - 11$ (with
@@ -142,7 +148,7 @@ specialization on Section 2 line 127 ($3(3r - 3) - 2 = 9r - 11$ vs $3r - 8$).
   strictly exceeds the printed $2^{3r - 8}$ ceiling for all $r \ge 3$ and $d \ge 1$ (no $d \ge 1$
   counterexample to $\chi_s(H) \le \lceil (2^{3r - 8} 3^3 (r d)^3)^{1 / (3r - 5)} \rceil$ itself is
   claimed).
-- **Corollary 4 simplification (`\label{thm:upperbnd_acyclic}`, Section 2, lines 146–148)**:
+- **Corollary 4 simplification (`submission_arxiv2026.tex:146-148`, Section 2)**:
   Applying Theorem 1 to `cycleTripleFamily r` ($m = 3$, $a = \lceil 3r / 2 \rceil = (3r + 1) / 2$)
   gives the sharper ceiling bound `maxAcyclicChromaticNumber_le_generalUpperBound`. In the displayed
   bound $2^{9r/2 - 2} 3^3 (r d)^{6 / (3r - 4)}$ of Corollary 4, the $(a - 2)$-th root on the
@@ -158,14 +164,15 @@ specialization on Section 2 line 127 ($3(3r - 3) - 2 = 9r - 11$ vs $3r - 8$).
 
 These internal proof adjustments preserve the exact main theorem statements:
 
-- **Section 3.1 connected subhypergraph count (lines 216–222)**: The expression
-  $i \Delta (r \Delta)^{i - 1}$ counts linear hyperedge walks rather than arbitrary branched
-  connected $i$-edge subhypergraphs when $i \ge 4$. `ConnectedSubgraphs.lean` proves the Catalan
-  spanning-walk bound $2 d (4 r d)^{m - 1}$ (`ncard_connected_subhypergraphs_mem_le`), and
+- **Section 3.1 connected subhypergraph count (`submission_arxiv2026.tex:216-222`)**: The
+  expression $i \Delta (r \Delta)^{i - 1}$ counts linear hyperedge walks rather than arbitrary
+  branched connected $i$-edge subhypergraphs when $i \ge 4$. `ConnectedSubgraphs.lean` proves the
+  Catalan spanning-walk bound $2 d (4 r d)^{m - 1}$ (`ncard_connected_subhypergraphs_mem_le`), and
   `UpperBound.lean` combines the Lovász Local Lemma for $m < 2(a - 2)$ with a distance-$2$ proper
   coloring bound for $m \ge 2(a - 2)$ to establish the exact formula of Theorem 1 without changing
   any constant.
-- **Section 3.2 block-size case split and $r = 3$ edge-disjointness (lines 331, 347, 361–380)**:
+- **Section 3.2 block-size case split and $r = 3$ edge-disjointness
+  (`submission_arxiv2026.tex:331, 347, 361-380`)**:
   For $(a, b) = (\lfloor (3r + 1) / 4 \rfloor, \lceil (3r + 1) / 4 \rceil)$ when $r$ is odd and
   $(\lfloor 3r / 4 \rfloor, \lceil 3r / 4 \rceil)$ when $r$ is even, $a = b$ holds when
   $r \bmod 4 \in \{0, 1\}$ and $b = a + 1$ holds when $r \bmod 4 \in \{2, 3\}$; furthermore, at
@@ -183,7 +190,7 @@ These internal proof adjustments preserve the exact main theorem statements:
 - **Source**: https://arxiv.org/abs/2607.06082 (`arXiv:2607.06082v1`); arXiv math.CO (2026)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
-- **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` is an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
+- **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` are an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
 
 ## Mathematical Overview & Scope
 
@@ -198,16 +205,17 @@ Local Lemma and random $r$-uniform hypergraphs $G^r(n, p)$, and derives conseque
 chromatic number $\chi_s^r(d)$ and acyclic chromatic number $\chi_a^r(d)$.
 
 Every theorem, lemma, corollary, and inline bound in Sections 1–3 of `arXiv:2607.06082v1` is
-formalized under standard Lean axioms on shared upstream carriers (`Hypergraph`, `Set.IsSunflower`,
-`ProbabilityTheory.asymmetric_lovasz_local_lemma_le`, `MeasureTheory`, `Asymptotics.IsBigO`).
+formalized under standard Lean axioms on shared upstream carriers (`Hypergraph`,
+`PaperLib.Sunflower.IsSunflowerWithCore`, `ProbabilityTheory.asymmetric_lovasz_local_lemma_le`,
+`MeasureTheory`, `Asymptotics.IsBigO`).
 Statement side conditions ($d \ge 1$ in multiplicative degree upper bounds, explicit $r$-uniformity
 of $\mathcal{F}$ in Theorem 1, and $r \ge 3$ and `IsAtMostBicolored` in Theorem 2 and Lemma 8) are
 accompanied by verified counterexamples in `## Formalization Notes`; for linear $r$-uniform
-hypergraphs in Section 2 (line 127), `starChromaticNumber_le_of_isLinear` ($r \ge 2$) and
-`starChromaticNumber_le_ceil_of_isLinear` ($r \ge 3$) prove the exact Theorem 1 specialization at
-$m = 3, a = 3r - 3$ (giving exponent $3a - 2 = 9r - 11$ rather than $3r - 8$, as witnessed by
-`linearPrintedBound_lt_generalUpperBound` without claiming a $d \ge 1$ counterexample to the
-$2^{3r - 8}$ expression).
+hypergraphs in Section 2 (`submission_arxiv2026.tex:127`), `starChromaticNumber_le_of_isLinear`
+($r \ge 2$) and `starChromaticNumber_le_ceil_of_isLinear` ($r \ge 3$) prove the exact Theorem 1
+specialization at $m = 3, a = 3r - 3$ (giving exponent $3a - 2 = 9r - 11$ rather than $3r - 8$, as
+witnessed by `linearPrintedBound_lt_generalUpperBound` without claiming a $d \ge 1$ counterexample
+to the $2^{3r - 8}$ expression).
 
 ## Module Architecture
 
@@ -232,15 +240,15 @@ $2^{3r - 8}$ expression).
 
 | Source item (`submission_arxiv2026.tex`) | Principal Lean declaration(s) |
 |:--- |:--- |
-| Theorem 1 (`\label{thm:general_uppbnd}`, lines 103–108) | `maxFamilyChromaticNumber_le_generalUpperBound`, `maxFamilyChromaticNumber_le_of_isGreatest_isLeast` |
-| Theorem 2 (`\label{thm:lwrbnd}`, lines 112–115) | `exists_maxFamilyChromaticNumber_ge_lowerBound`, `maxFamilyChromaticNumber_isBigO_lowerBound` |
-| Section 2 monotonicity $\chi_a^r(d) \le \chi_s^r(d)$ (line 123) | `maxAcyclicChromaticNumber_le_maxStarChromaticNumber` |
-| Section 2 graph star coloring $\chi_s^2(d) = O(d^{3/2})$ (line 125) | `isStarColoring_iff_isFamilyColoring_singleton_pathGraphFour`, `maxStarChromaticNumber_two_isBigO` |
-| Section 2 linear hypergraph star coloring (lines 126–129) | `isStarColoring_iff_isFamilyColoring_linearNonStarFamily`, `starChromaticNumber_le_of_isLinear`, `starChromaticNumber_le_ceil_of_isLinear` |
-| Corollary 3 (`\label{thm:upperbnd_star}`, lines 139–141) | `maxStarChromaticNumber_le_generalUpperBound`, `maxStarChromaticNumber_le` |
-| Corollary 4 (`\label{thm:upperbnd_acyclic}`, lines 146–148) | `maxAcyclicChromaticNumber_le_generalUpperBound`, `maxAcyclicChromaticNumber_le` |
-| Section 2 $K_n^r$ averaging bound (lines 152–156) | `two_mul_div_lt_starChromaticNumber_completeUniform`, `exp_bound_lt_maxStarChromaticNumber_choose` |
-| Corollary 5 (`\label{cor:lowerbnd}`, lines 160–165) | `maxStarChromaticNumber_isBigO_lowerBound`, `maxAcyclicChromaticNumber_isBigO_lowerBound`, `maxStarAndAcyclicChromaticNumber_isBigO_lowerBound` |
-| Theorem 6 (`\label{GeneralLovaszLocal}`, lines 175–182) | `general_lovasz_local_lemma_le`, `exists_forall_notMem_of_general_lovasz_local_lemma` (from `ProbabilityTheory.asymmetric_lovasz_local_lemma_le`) |
-| Lemma 7 (`\label{lem:chernoff}`, lines 187–195) | `binomial_real_ge_add_le_exp`, `measureReal_ge_add_le_exp_of_hasLaw_binomial`, `binomialRandomUniform_real_maxDegree_gt_le` |
-| Lemma 8 (`\label{lem_linearpath}`, lines 298–303) | `tendsto_binomialRandomUniform_forall_coloring_exists_balancedTriangle`, `tendsto_binomialRandomUniform_forall_proper_exists_bicolored` |
+| Theorem 1 (`submission_arxiv2026.tex:103-108`) | `maxFamilyChromaticNumber_le_generalUpperBound`, `maxFamilyChromaticNumber_le_of_isGreatest_isLeast` |
+| Theorem 2 (`submission_arxiv2026.tex:112-115`) | `exists_maxFamilyChromaticNumber_ge_lowerBound`, `maxFamilyChromaticNumber_isBigO_lowerBound` |
+| Section 2 monotonicity $\chi_a^r(d) \le \chi_s^r(d)$ (`submission_arxiv2026.tex:123`) | `maxAcyclicChromaticNumber_le_maxStarChromaticNumber` |
+| Section 2 graph star coloring $\chi_s^2(d) = O(d^{3/2})$ (`submission_arxiv2026.tex:125`) | `isStarColoring_iff_isFamilyColoring_singleton_pathGraphFour`, `maxStarChromaticNumber_two_isBigO` |
+| Section 2 linear hypergraph star coloring (`submission_arxiv2026.tex:126-129`) | `isStarColoring_iff_isFamilyColoring_linearNonStarFamily`, `starChromaticNumber_le_of_isLinear`, `starChromaticNumber_le_ceil_of_isLinear` |
+| Corollary 3 (`submission_arxiv2026.tex:139-141`) | `maxStarChromaticNumber_le_generalUpperBound`, `maxStarChromaticNumber_le` |
+| Corollary 4 (`submission_arxiv2026.tex:146-148`) | `maxAcyclicChromaticNumber_le_generalUpperBound`, `maxAcyclicChromaticNumber_le` |
+| Section 2 $K_n^r$ averaging bound (`submission_arxiv2026.tex:152-156`) | `two_mul_div_lt_starChromaticNumber_completeUniform`, `exp_bound_lt_maxStarChromaticNumber_choose` |
+| Corollary 5 (`submission_arxiv2026.tex:160-165`) | `maxStarChromaticNumber_isBigO_lowerBound`, `maxAcyclicChromaticNumber_isBigO_lowerBound`, `maxStarAndAcyclicChromaticNumber_isBigO_lowerBound` |
+| Theorem 6 (`submission_arxiv2026.tex:175-182`) | `general_lovasz_local_lemma_le`, `exists_forall_notMem_of_general_lovasz_local_lemma` (from `ProbabilityTheory.asymmetric_lovasz_local_lemma_le`) |
+| Lemma 7 (`submission_arxiv2026.tex:187-195`) | `binomial_real_ge_add_le_exp`, `measureReal_ge_add_le_exp_of_hasLaw_binomial`, `binomialRandomUniform_real_maxDegree_gt_le` |
+| Lemma 8 (`submission_arxiv2026.tex:298-303`) | `tendsto_binomialRandomUniform_forall_coloring_exists_balancedTriangle`, `tendsto_binomialRandomUniform_forall_proper_exists_bicolored` |

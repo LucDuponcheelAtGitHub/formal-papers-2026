@@ -1,8 +1,10 @@
 # An explicit power-saving bound for Sárközy's Theorem on shifted primes, assuming GRH (`arxiv-2609.14471`)
 
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 (`v4.36.0`) formalization of Qijun (Davey) Gu and Minh Quang Nguyên,
 *"An explicit power-saving bound for Sárközy's Theorem on shifted primes, assuming GRH"*
-(`arXiv:2609.14471v4`, `conditional_paper_v4.tex`). All conditional
+(`arXiv:2609.14471v2`, `conditional_paper_v4.tex`). All conditional
 statements (`*_of_grh`) and unconditional results compile under **standard Lean axioms**
 (`propext`, `Classical.choice`, `Quot.sound`) with explicit
 `(hGRH : GeneralizedRiemannHypothesis)` hypotheses, and each GRH-dependent headline theorem is
@@ -17,7 +19,7 @@ also unconditionalized via the registered Dirichlet GRH megatheorem
 - **Author(s)**: Qijun Gu, Minh Quang Nguyên (authored in `conditional_paper_v4.tex` as
   Qijun (Davey) Gu, Minh Quang Nguyên)
 - **Copyright**: Copyright © 2026 Qijun Gu, Minh Quang Nguyên (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2609.14471 (`arXiv:2609.14471v4`,
+- **Source**: https://arxiv.org/abs/2609.14471 (`arXiv:2609.14471v2`,
   `conditional_paper_v4.tex`); arXiv math.NT (2026)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0)
   (https://creativecommons.org/licenses/by/4.0/, legal code:
@@ -50,7 +52,7 @@ axioms, and a headline theorem unconditionalized via
 ## Mathematical Scope
 
 This formalization covers all definitions, analytic estimates, multiplicative divisor-sum
-decompositions, and proofs of `arXiv:2609.14471v4`:
+decompositions, and proofs of `arXiv:2609.14471v2`:
 
 - **Main theorem (`MainTheorem.lean`)**:
   - `shifted_primes_sarkozy_bound` (and standard-axiom companion `shifted_primes_sarkozy_bound_of_grh`):
@@ -144,7 +146,7 @@ lake exe axioms --root Papers
 
 Formalization notes for Qijun (Davey) Gu and Minh Quang Nguyên,
 *"An explicit power-saving bound for Sárközy's Theorem on shifted primes, assuming GRH"*
-(`arXiv:2609.14471v4`, `conditional_paper_v4.tex`).
+(`arXiv:2609.14471v2`, `conditional_paper_v4.tex`).
 
 Five localized discrepancies in `conditional_paper_v4.tex` are resolved below with explicit Lean 4
 counterexamples satisfying all standing assumptions and sharp repaired statements. None affects the
@@ -212,7 +214,7 @@ are carried through Sections 4–6.
 
 ### 4. Missing constant factor in $\Theta_\ell(p) \le \ell^2$ (proof of Proposition 5.1)
 
-- **Compiled location**: `conditional_paper_v4.tex`, Section 6C, proof of Proposition 5.1 (line 1430).
+- **Compiled location**: `conditional_paper_v4.tex`, Section 6, proof of Proposition 5.1 (line 1430).
 - **Source assertion**: Line 1430 bounds the local Euler factor $\Theta_\ell(p) = \binom{\ell+2}{2} + \frac{\ell+2}{p-1} + \frac{1}{(p-1)^2}$ by $\Theta_\ell(p) \le \ell^2$.
 - **Mathematical note**: At $\ell = 1$ and $p = 2$, $\Theta_1(2) = \binom{3}{2} + \frac{3}{1} + \frac{1}{1} = 7 > 1^2$.
 - **Formalized evaluation**: `Papers.arxiv_2609_14471.localFactorTheta_one_two_eq_seven` in
@@ -227,7 +229,7 @@ are carried through Sections 4–6.
 
 ### 5. Missing prime factors of $q_1 q_2$ in the $q_3^\varepsilon$ factor of Proposition 6.4
 
-- **Compiled location**: `conditional_paper_v4.tex`, Section 6C, Proposition 6.4 (lines 1243–1251).
+- **Compiled location**: `conditional_paper_v4.tex`, Section 6, Proposition 6.4 (lines 1243–1251).
 - **Source statement**: For $Q \ll R$, $\varepsilon > 0$, $0 < \theta < 1$, and $q = q_1 q_2 q_3$ with
   $q_1, q_2$ squarefree (and $q$ odd for $i = 2$), the proposition claims
   $$|E_2^{(i)}(q_1, q_2, q_3)| \ll_{\theta, \varepsilon} \frac{q_3^\varepsilon}{q}\left(\left(\frac{q_1}{R}\right)^\theta + \left(\frac{q_2}{Q}\right)^\theta\right) \ll \frac{q^\varepsilon}{q}\left(\frac{q}{Q}\right)^\theta.$$

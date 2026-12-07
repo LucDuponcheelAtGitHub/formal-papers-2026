@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Michael Bücker, "The price of a weak shadow
    variable: inference under nonignorable missingness as relevance vanishes", arXiv:2610.14695
-   (v1), https://arxiv.org/abs/2610.14695. Original paper copyright (c) 2026 the author(s),
+   (v3), https://arxiv.org/abs/2610.14695. Original paper copyright (c) 2026 the author(s),
    licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without
    warranties (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications:
    mathematical statements and proofs translated and formalized in Lean 4; no endorsement by the
@@ -24,9 +24,9 @@ import Mathlib.MeasureTheory.PiSystem
 /-!
 # Relevance and Exclusion Under an Optimizing Selector
 
-This module formalizes Section 9 (`\label{sec-selection}`) of Michael Bücker's
+This module formalizes Section 9 of Michael Bücker's
 "The price of a weak shadow variable: inference under nonignorable missingness as relevance
-vanishes" (`arXiv:2610.14695v1`), covering `\label{prp-selection}` and `\label{prp-converse}`:
+vanishes" (`arXiv:2610.14695v3`), covering Proposition 9.1 and Proposition 9.2:
 
 - **Covariate exclusion & optimizing selector setup**: covariates split as `(Vj, Vrest)` into
   arbitrary measurable spaces `𝓥₁ × 𝓥₂`, almost-sure closure `FunctionClassClosedAE`, the
@@ -37,27 +37,27 @@ vanishes" (`arXiv:2610.14695v1`), covering `\label{prp-selection}` and `\label{p
 - **Conditional expectation bridge**: product Fubini conditional expectation
   `condExp_comp_prod_of_indepFun` and conditional-independence collapse
   `condExp_prodMk_eq_of_condIndepFun`.
-- **Selection by an optimizing scorer** (`\label{prp-selection}`):
+- **Selection by an optimizing scorer** (Proposition 9.1):
   `optimizingSelector_exclusion_implies_invariant`.
-- **Exclusion and invisibility equivalence** (`\label{prp-converse}`):
+- **Exclusion and invisibility equivalence** (Proposition 9.2):
   `shadowExclusion_of_ae_eq_dropped`, `exclusion_iff_invisibility`.
 
 Coordinate-drop specializations to `Fin p → ℝ`, sufficient criteria for
 `NonDeterministicOutcome` and threshold monotonicity, and the Gaussian binary-threshold witness
-live in `Papers.«arxiv-2610.14695».OptimizingSelectorCoord`.
+live in `Papers.arxiv_2610_14695.OptimizingSelectorCoord`.
 
 All results are proved under standard Lean axioms.
 
 ## Source correspondence
 
-- `\label{prp-selection}`: `optimizingSelector_exclusion_implies_invariant`.
-- `\label{prp-converse}`: `exclusion_iff_invisibility`.
+- Proposition 9.1: `optimizingSelector_exclusion_implies_invariant`.
+- Proposition 9.2: `exclusion_iff_invisibility`.
 - Compiled-source repairs for binary threshold selectors (`StrictMono g` on `g(t) = E_U[η(t, U)]`)
   and conditional non-determinism (`NonDeterministicOutcome`) are recorded in
-  `Papers/arxiv-2610.14695/README.md` (`## Formalization Notes`).
+  `README.md` (`## Formalization Notes`).
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2610_14695
 
@@ -70,7 +70,7 @@ section Carriers
 
 /-- Almost-sure closure of `ℱ` under dropping `Vj`: if `f ∈ ℱ` agrees `P`-a.s. with a
 measurable function `g (Vrest ω)`, then `fun p ↦ g p.2` lies in `ℱ`. -/
-def FunctionClassClosedAE {Ω 𝓥₁ 𝓥₂ : Type*} [MeasurableSpace Ω] [MeasurableSpace 𝓥₂]
+@[expose] def FunctionClassClosedAE {Ω 𝓥₁ 𝓥₂ : Type*} [MeasurableSpace Ω] [MeasurableSpace 𝓥₂]
     (P : Measure Ω) (Vj : Ω → 𝓥₁) (Vrest : Ω → 𝓥₂) (ℱ : Set ((𝓥₁ × 𝓥₂) → ℝ)) : Prop :=
   ∀ f ∈ ℱ, ∀ g : 𝓥₂ → ℝ, Measurable g →
     (∀ᵐ ω ∂P, f (Vj ω, Vrest ω) = g (Vrest ω)) → (fun p : 𝓥₁ × 𝓥₂ ↦ g p.2) ∈ ℱ
@@ -85,7 +85,7 @@ theorem functionClassClosedAE_def {Ω 𝓥₁ 𝓥₂ : Type*} [MeasurableSpace 
 
 /-- Subfamily $\mathcal{F}_{-j} \subset \mathcal{F}$ of functions depending measurably only on
 the remaining coordinates `Vrest`. -/
-def droppedCoordSubfamily {𝓥₁ 𝓥₂ : Type*} [MeasurableSpace 𝓥₂]
+@[expose] def droppedCoordSubfamily {𝓥₁ 𝓥₂ : Type*} [MeasurableSpace 𝓥₂]
     (ℱ : Set ((𝓥₁ × 𝓥₂) → ℝ)) : Set ((𝓥₁ × 𝓥₂) → ℝ) :=
   {f ∈ ℱ | ∃ g : 𝓥₂ → ℝ, Measurable g ∧ f = fun p ↦ g p.2}
 
@@ -103,7 +103,7 @@ theorem droppedCoordSubfamily_subset {𝓥₁ 𝓥₂ : Type*} [MeasurableSpace 
   fun _ hf ↦ hf.1
 
 /-- Expected risk $E[L(Y, f(V))]$ under measure `P`. -/
-noncomputable def expectedRisk {Ω 𝓨 𝓥 : Type*} [MeasurableSpace Ω]
+@[expose] noncomputable def expectedRisk {Ω 𝓨 𝓥 : Type*} [MeasurableSpace Ω]
     (P : Measure Ω) (Y : Ω → 𝓨) (V : Ω → 𝓥) (L : 𝓨 → ℝ → ℝ) (f : 𝓥 → ℝ) : ℝ :=
   ∫ ω, L (Y ω) (f (V ω)) ∂P
 
@@ -121,7 +121,7 @@ theorem expectedRisk_apply {Ω 𝓨 𝓥 : Type*} [MeasurableSpace Ω]
   rfl
 
 /-- `fStar` minimizes expected risk $E[L(Y, f(V))]$ over `ℱ`. -/
-def IsRiskMinimizer {Ω 𝓨 𝓥 : Type*} [MeasurableSpace Ω]
+@[expose] def IsRiskMinimizer {Ω 𝓨 𝓥 : Type*} [MeasurableSpace Ω]
     (P : Measure Ω) (Y : Ω → 𝓨) (V : Ω → 𝓥) (L : 𝓨 → ℝ → ℝ)
     (ℱ : Set (𝓥 → ℝ)) (fStar : 𝓥 → ℝ) : Prop :=
   fStar ∈ ℱ ∧ ∀ f ∈ ℱ, expectedRisk P Y V L fStar ≤ expectedRisk P Y V L f
@@ -211,8 +211,8 @@ theorem strictConvexOn_sq_loss (y : ℝ) : StrictConvexOn ℝ Set.univ (fun t : 
 
 /-- Expected response function
 $g(t) = E_U[\eta(t, U)] = \int \eta(t, u)\,d(P \circ U^{-1})(u)$. -/
-noncomputable def selectorResponseProb {Ω 𝓤 : Type*} [MeasurableSpace Ω] [MeasurableSpace 𝓤]
-    (P : Measure Ω) (η : ℝ → 𝓤 → ℝ) (U : Ω → 𝓤) (t : ℝ) : ℝ :=
+@[expose] noncomputable def selectorResponseProb {Ω 𝓤 : Type*} [MeasurableSpace Ω]
+    [MeasurableSpace 𝓤] (P : Measure Ω) (η : ℝ → 𝓤 → ℝ) (U : Ω → 𝓤) (t : ℝ) : ℝ :=
   ∫ u, η t u ∂(P.map U)
 
 /-- Definitional expansion of `selectorResponseProb`. -/
@@ -228,10 +228,32 @@ theorem selectorResponseProb_apply {Ω 𝓤 : Type*} [MeasurableSpace Ω] [Measu
     selectorResponseProb P η U t = ∫ u, η t u ∂(P.map U) :=
   rfl
 
+/-- If `η t u` is strictly monotone in `t` for every `u` and integrable under `P.map U`, then
+the expected response probability `selectorResponseProb P η U` is strictly monotone. -/
+theorem strictMono_selectorResponseProb_of_pointwise {Ω 𝓤 : Type*} [MeasurableSpace Ω]
+    [MeasurableSpace 𝓤] {P : Measure Ω} [IsProbabilityMeasure P]
+    {η : ℝ → 𝓤 → ℝ} {U : Ω → 𝓤} (hU : Measurable U)
+    (hη_mono : ∀ u, StrictMono (fun t ↦ η t u))
+    (hη_int : ∀ t, Integrable (fun u ↦ η t u) (P.map U)) :
+    StrictMono (selectorResponseProb P η U) := by
+  have : IsProbabilityMeasure (P.map U) :=
+    (Measure.isProbabilityMeasure_map_iff hU.aemeasurable).mpr inferInstance
+  intro a b hab
+  simp only [selectorResponseProb_apply]
+  have hdiff_pos : 0 < ∫ u, (η b u - η a u) ∂(P.map U) := by
+    rw [integral_pos_iff_support_of_nonneg (fun u ↦ sub_nonneg.mpr (hη_mono u hab).le)
+      ((hη_int b).sub (hη_int a))]
+    have hsupp : Function.support (fun u ↦ η b u - η a u) = Set.univ :=
+      Set.eq_univ_of_forall fun u ↦ sub_ne_zero.mpr (hη_mono u hab).ne'
+    rw [hsupp, measure_univ]
+    exact zero_lt_one
+  rw [integral_sub (hη_int b) (hη_int a)] at hdiff_pos
+  linarith
+
 /-- Conditional measurability bridge (`NonDeterministicOutcome`): any `(Vj, Vrest)`-measurable
 function agreeing `P`-a.s. with a `(Y, Vrest)`-measurable function agrees `P`-a.s. with a
 `Vrest`-measurable function. -/
-def NonDeterministicOutcome {Ω 𝓨 𝓥₁ 𝓥₂ : Type*} [MeasurableSpace Ω]
+@[expose] def NonDeterministicOutcome {Ω 𝓨 𝓥₁ 𝓥₂ : Type*} [MeasurableSpace Ω]
     [MeasurableSpace 𝓨] [MeasurableSpace 𝓥₁] [MeasurableSpace 𝓥₂]
     (P : Measure Ω) (Y : Ω → 𝓨) (Vj : Ω → 𝓥₁) (Vrest : Ω → 𝓥₂) : Prop :=
   ∀ (φ : 𝓥₁ × 𝓥₂ → ℝ) (ψ : 𝓨 × 𝓥₂ → ℝ),
@@ -459,11 +481,11 @@ theorem condExp_prodMk_eq_of_condIndepFun {Ω 𝓧 𝓩 : Type*} [mΩ : Measurab
 
 end ConditionalExpectationBridge
 
-/-! ### Main propositions (`\label{prp-selection}` and `\label{prp-converse}`) -/
+/-! ### Main propositions (Proposition 9.1 and Proposition 9.2) -/
 
 section MainPropositions
 
-/-- **Selection by an optimizing scorer** (`\label{prp-selection}`): if
+/-- **Selection by an optimizing scorer** (Proposition 9.1): if
 `R = fun ω ↦ η (fStar (Vj ω, Vrest ω)) (U ω)` is driven by a risk minimizer `fStar` in `ℱ` with
 `U ⟂ (Vj, Vrest, Y)` and strictly monotone expected response `g(t) = E_U[η(t, U)]`, then under
 exclusion `ShadowExclusion P Y Vrest Vj R hYV`, `NonDeterministicOutcome`, and
@@ -701,7 +723,7 @@ theorem shadowExclusion_of_ae_eq_dropped
     rw [h_rhs, h_lhs2]
   rwa [← hAB_eq] at h_prod_cond
 
-/-- **Exclusion and invisibility are the same thing** (`\label{prp-converse}`):
+/-- **Exclusion and invisibility are the same thing** (Proposition 9.2):
 under the conditions of `optimizingSelector_exclusion_implies_invariant`, `ShadowExclusion`
 holds if and only if `fStar (Vj, Vrest)` agrees `P`-a.s. with a measurable function of `Vrest`. -/
 theorem exclusion_iff_invisibility

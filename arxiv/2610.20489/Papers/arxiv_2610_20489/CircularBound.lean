@@ -20,7 +20,7 @@ import Mathlib.Analysis.SpecialFunctions.Trigonometric.Basic
 # Circular Contour $O(\log n)$ Estimate (Section 6)
 
 This module formalizes the first contour estimate in Section 6 (lines 810–858) of Hernández,
-Mateu, and Prat (`arXiv:2610.20489v1`): applying Corollary 9
+Mateu, and Prat (`arXiv:2610.20489v3`): applying Corollary 9
 (`opNorm_calderonOp_le_contourIntegral`) to the circle $\Gamma_{1 + 1/n} = \{|\lambda| = 1 + 1/n\}$
 yields
 $$
@@ -28,7 +28,7 @@ $$
 $$
 -/
 
-@[expose] public section
+public section
 
 open Filter MeasureTheory Metric Set Topology
 open scoped ENNReal NNReal RealInnerProductSpace

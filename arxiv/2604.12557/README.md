@@ -1,5 +1,7 @@
 # On the Number of Missing Integers in Partitions (`arXiv:2604.12557v1`)
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of Subhash Chand Bhoria, Pramod Eyyunni, and Subhrangsu Santra, *"On the number of missing integers in partitions"* (`arXiv:2604.12557v1`, `Missing_integers_BES.tex`).
 
 ## Formalization Notes

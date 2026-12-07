@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Ahmad Mousavi, Morteza Kimiaei, Saman
    Babaie-Kafaki, Vyacheslav Kungurtsev, "An efficient penalty decomposition algorithm for
-   minimization over sparse symmetric sets", arXiv:2601.12383, https://arxiv.org/abs/2601.12383.
+   minimization over sparse symmetric sets", arXiv:2601.12383v1, https://arxiv.org/abs/2601.12383v1.
    Original paper copyright (c) 2026 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -20,7 +20,7 @@ import Mathlib.Data.Fin.Tuple.Sort
 # Preliminary Theory: Sparsity Geometry, Stationarity, Normal Cones, and PD-QN Subproblems
 
 Foundational lemmas and characterizations for Section 2 (`PDQN.tex` lines 454-784) and
-Section 3.1 (`PDQN.tex` lines 840-877, 990-993) of `arXiv:2601.12383` using standard Lean axioms
+Section 3.1 (`PDQN.tex` lines 840-877, 990-993) of `arXiv:2601.12383v1` using standard Lean axioms
 (`propext`, `Classical.choice`, `Quot.sound`).
 
 ## Main declarations
@@ -472,7 +472,8 @@ theorem isLuZhangStationary_of_isBasicFeasible_univ {s : ℕ} (hs : s ≤ n)
       rw [mem_supportSet_iff] at hj
       by_contra hjL
       have hji : j ≠ i := fun h ↦ hjL (h ▸ hiL)
-      have hxj := (supportSet_subset_iff_mem_supportSubspace.1 hLdef.1) j hjL
+      have hxj :=
+        mem_supportSubspace_iff.1 (supportSet_subset_iff_mem_supportSubspace.1 hLdef.1) j hjL
       exact hj (by simp [y, hxj, hji])
     have hineq := hcond L hL y (Set.mem_univ y) hyL
     rw [inner_restrictGrad_eq hLdef.1 hyL, show y - x = -EuclideanSpace.single i (g x i) by
@@ -480,7 +481,7 @@ theorem isLuZhangStationary_of_isBasicFeasible_univ {s : ℕ} (hs : s ≤ n)
     dsimp only at hineq
     rw [conj_trivial, neg_nonneg] at hineq
     nlinarith
-  · exact (supportSet_subset_iff_mem_supportSubspace.1 hLdef.1) i hiL
+  · exact mem_supportSubspace_iff.1 (supportSet_subset_iff_mem_supportSubspace.1 hLdef.1) i hiL
 
 /-- At full support `‖x‖_0 = s`, `BF` over `ℝ^n` and Lu-Zhang stationarity coincide. -/
 theorem isBasicFeasible_univ_iff_isLuZhangStationary_of_l0Norm_eq {s : ℕ}
@@ -493,7 +494,7 @@ theorem isBasicFeasible_univ_iff_isLuZhangStationary_of_l0Norm_eq {s : ℕ}
   rcases hlz with ⟨L₀, hL₀card, hL₀g, hL₀x⟩
   have hL₀eq : supportSet x = L₀ :=
     Finset.eq_of_subset_of_card_le
-      (supportSet_subset_iff_mem_supportSubspace.2 hL₀x)
+      (supportSet_subset_iff_mem_supportSubspace.2 (mem_supportSubspace_iff.2 hL₀x))
       (by rw [card_supportSet_eq_l0Norm, hfull, hL₀card])
   rw [isBasicFeasible_def]
   refine ⟨⟨Set.mem_univ x, by rw [mem_cardinalitySet_iff, hfull]⟩, fun L hL y _ hyL ↦ ?_⟩
@@ -505,8 +506,8 @@ theorem isBasicFeasible_univ_iff_isLuZhangStationary_of_l0Norm_eq {s : ℕ}
   refine Finset.sum_nonneg fun i _ ↦ ?_
   by_cases hi : i ∈ L
   · rw [← hLeq] at hi; simp [hL₀g i hi]
-  · simp [(supportSet_subset_iff_mem_supportSubspace.1 hyL) i hi,
-      (supportSet_subset_iff_mem_supportSubspace.1 hL.1) i hi]
+  · simp [mem_supportSubspace_iff.1 (supportSet_subset_iff_mem_supportSubspace.1 hyL) i hi,
+      mem_supportSubspace_iff.1 (supportSet_subset_iff_mem_supportSubspace.1 hL.1) i hi]
 
 /-- At `s = n`, `BF` over `ℝ^n` and Lu-Zhang stationarity coincide. -/
 theorem isBasicFeasible_univ_iff_isLuZhangStationary_of_eq_dim
@@ -549,6 +550,7 @@ theorem exists_isLuZhangStationary_not_isBasicFeasible_univ :
       · simp [y] at hi
       · exact Finset.mem_singleton.2 rfl
     have hineq := hbf L hL y (Set.mem_univ y) hyL
+    rw [isSuperSupport_def] at hL
     rw [inner_restrictGrad_eq hL.1 hyL, sub_zero, EuclideanSpace.inner_single_right] at hineq
     simp [g] at hineq
     linarith

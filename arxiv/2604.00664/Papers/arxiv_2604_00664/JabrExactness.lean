@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Gabor Riccardi, Ambrogio Maria Bernardelli,
    Stefano Gualandi, "Theoretical Perspectives on Jabr-Type Convex Relaxations for AC Optimal
-   Power Flow", arXiv:2604.00664 (v1), https://arxiv.org/abs/2604.00664. Original paper copyright
+   Power Flow", arXiv:2604.00664 (v2), https://arxiv.org/abs/2604.00664. Original paper copyright
    (c) 2026 the author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/),
    provided without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
    Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
@@ -21,7 +21,7 @@ public import Papers.arxiv_2604_00664.JabrRelaxation
 Formalization of Proposition 1 (multisource radial exactness of the Jabr equality relaxation,
 Section 2.1) and the meshed cycle-consistency and cycle-basis sufficiency results (Section 3.1) of
 Gabor Riccardi, Ambrogio Maria Bernardelli, and Stefano Gualandi, *Theoretical Perspectives on
-Jabr-Type Convex Relaxations for AC Optimal Power Flow*, `arXiv:2604.00664v1`, proved under
+Jabr-Type Convex Relaxations for AC Optimal Power Flow*, `arXiv:2604.00664v2`, proved under
 standard Lean axioms:
 
 1. **Graph walk angle sums and cycle-basis characterization**: `walkAngleSum`, path independence

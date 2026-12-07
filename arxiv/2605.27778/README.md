@@ -1,5 +1,7 @@
 # Dimensions of Mycielskians of Cycles (`arXiv:2605.27778`)
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of Brian Chung and Mike Krebs, *Dimensions of Mycielskians of cycles*.
 
 ## Source & Attribution
@@ -7,7 +9,7 @@ Lean 4 formalization of Brian Chung and Mike Krebs, *Dimensions of Mycielskians 
 - **Title**: *Dimensions of Mycielskians of cycles*
 - **Author(s)**: Brian Chung, Mike Krebs
 - **Copyright**: Copyright © 2026 Brian Chung and Mike Krebs (retained under the Creative Commons Attribution 4.0 International license; no separate copyright line appears in the compiled preprint source).
-- **Source**: [https://arxiv.org/abs/2605.27778v2](https://arxiv.org/abs/2605.27778v2) (`arXiv:2605.27778v2`, submitted `2026-05-26`, updated `2026-05-28`; LaTeX source in `main.tex`).
+- **Source**: [https://arxiv.org/abs/2605.27778v1](https://arxiv.org/abs/2605.27778v1) (`arXiv:2605.27778v1`, submitted `2026-05-26`, updated `2026-05-28`; LaTeX source in `main.tex`).
 - **Source Paper License**: Creative Commons Attribution 4.0 International (`CC BY 4.0`, [https://creativecommons.org/licenses/by/4.0/](https://creativecommons.org/licenses/by/4.0/)); full legal code at [https://creativecommons.org/licenses/by/4.0/legalcode](https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Disclaimer of Warranties**: The source work and this adaptation are provided without warranties of any kind (see Section 5 of the CC BY 4.0 license at [https://creativecommons.org/licenses/by/4.0/legalcode](https://creativecommons.org/licenses/by/4.0/legalcode)).
 - **Modifications / Adaptation Notice**: The Lean 4 modules (`Papers/arxiv-2605.27778.lean`, `Papers/arxiv-2605.27778/*.lean`) and accompanying documentation (`Papers/arxiv-2605.27778/README.md`) are an AI-generated formalization adapted from the source preprint, translating its definitions, examples, lemmas, theorems, and proofs into Lean 4.

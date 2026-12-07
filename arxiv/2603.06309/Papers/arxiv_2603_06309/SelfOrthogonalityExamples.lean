@@ -18,7 +18,7 @@ public import Papers.arxiv_2603_06309.SelfOrthogonality
 
 Formalization of Examples 7.1–7.4 from Section 7 (`\label{selfdualcodes}`) of Abdukhalikov and
 Verma, *Quasi-twisted codes and their connection with additive constacyclic codes over finite
-fields* (`arXiv:2603.06309v1`), in Lean under standard Lean axioms.
+fields* (`arXiv:2603.06309v2`), in Lean under standard Lean axioms.
 
 ## Main declarations
 

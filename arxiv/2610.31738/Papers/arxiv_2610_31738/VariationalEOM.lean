@@ -4,7 +4,7 @@ module
    Adapted (AI-generated Lean 4 formalization) from: Sebastiano Cominelli, Régis Cottereau,
    Sergey Gavrilyuk, Bruno Lombard, Fabien Petitpas, "Strongly non-linear continuous model for
    wave propagation in 2D granular media: derivation and hyperbolicity analysis",
-   arXiv:2610.31738 (v1), https://arxiv.org/abs/2610.31738. Original paper copyright (c) 2026
+   arXiv:2610.31738 (v2), https://arxiv.org/abs/2610.31738. Original paper copyright (c) 2026
    the author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/),
    provided without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
    Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
@@ -60,7 +60,7 @@ smooth spatio-temporal configuration.
   `integral2_thirdGradEnergy_eq_secondGradEnergy` and `boussinesq_action_identity`.
 
 ## Source correspondence
-- `main_text.tex` (`arXiv:2610.31738v1`), Sections 2.2–2.3
+- `main_text.tex` (`arXiv:2610.31738v2`), Sections 2.2–2.3
   (lines 388–482).
 -/
 

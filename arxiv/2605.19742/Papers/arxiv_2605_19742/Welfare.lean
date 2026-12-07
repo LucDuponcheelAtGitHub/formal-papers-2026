@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Yuki Nakamura, "The Privacy Subsidy in
    Glosten-Milgrom: Bid-Ask Spread and Welfare under Flip-Noise Direction Observation",
-   arXiv:2605.19742 (v1), https://arxiv.org/abs/2605.19742. Original paper copyright (c) 2026
+   arXiv:2605.19742 (v4), https://arxiv.org/abs/2605.19742. Original paper copyright (c) 2026
    the author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/),
    provided without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
    Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
@@ -59,7 +59,7 @@ and gross-versus-net-of-fees welfare neutrality.
 
 ## Source correspondence
 
-From `main.tex` (`arXiv:2605.19742v1`):
+From `main.tex` (`arXiv:2605.19742v4`):
 - , , , ,
   : `traderPnL`, `mmPnL`, `informedPnL`, `noisePnL`, `mmPnLMean`,
   `informedPnL_given_high`, `informedPnL_given_low`, `noisePnL_given_state`,

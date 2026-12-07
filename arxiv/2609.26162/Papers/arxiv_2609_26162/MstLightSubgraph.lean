@@ -30,18 +30,15 @@ subgraph `lightSubgraph` and its vertex-deletion connectivity and minimum-degree
   `setIntegral_le_sqrt_of_sq_int`, `sum_pEdge_le`
 - `lemma_mst_low`: lower deviation bound for `mstCost` via Efron–Stein variance of bad edges
 - `lightSubgraph`, `lightSubgraph_adj`, `lightSubgraph_adj_of_symm`,
-  `instDecidableRelLightSubgraphAdj`, `lightSubgraph_le_randomGraph`,
-  `edgeCostFn_le_of_mem_lightSubgraph`, `measurable_lightSubgraph`
+  `lightSubgraph_le_randomGraph`, `edgeCostFn_le_of_mem_lightSubgraph`, `measurable_lightSubgraph`
 - `lightSubgraph_connected_and_deg`: connectivity and logarithmic minimum degree of
   `lightSubgraph` after deleting at most four vertices
 
 ## Source correspondence
 
 - `mst_cmb_pap16.tex` (`arXiv:2609.26162v1`):
-  - Section 8 (`\label{sec_pf_min_weak}`, `\label{lemma_mst_low}`, `\label{mst_low_ax}`,
-    lines 1404–1500): `lemma_mst_low`.
-  - Section 8 (`\label{light_def}`, `\label{lils_tits_2}`, `\label{g_light_con}`,
-    lines 1506–1575): `lightSubgraph`, `edgeCostFn_le_of_mem_lightSubgraph`,
+  - Section 8 (Lemma 5, lines 1404–1500): `lemma_mst_low`.
+  - Section 8 (lines 1506–1575): `lightSubgraph`, `edgeCostFn_le_of_mem_lightSubgraph`,
     `lightSubgraph_connected_and_deg`.
 
 ## Formalization notes
@@ -589,9 +586,10 @@ theorem lemma_mst_low {a₀ b₀ γ₀ : ℝ}
     change θ₂ * (n : ℝ) * invCdf μ_cost z ≤ mstCost r ω
     have hiso : randomGraph ω ≃g graphRemove (randomGraph ω) ∅ :=
       ⟨⟨fun v ↦ ⟨v, Finset.notMem_empty v⟩, Subtype.val, fun _ ↦ rfl, fun _ ↦ rfl⟩,
-        fun {_ _} ↦ Iff.rfl⟩
+        fun {_ _} ↦ by rw [graphRemove_def]; exact Iff.rfl⟩
     obtain ⟨T, hTG, hT, hT_min⟩ := exists_isTree_edgeCost_eq_minSpanningTreeCost
-      (hiso.connected_iff.mpr hconn_ω) (edgeCostFn r ω)
+      (hiso.connected_iff.mpr (by rw [eventConn_def] at hconn_ω; exact hconn_ω))
+      (edgeCostFn r ω)
     let _ : DecidableRel T.Adj := Classical.decRel T.Adj
     let _ : DecidableEq (Sym2 (Fin n)) := Classical.decEq _
     rw [mstCost_def, ← hT_min, edgeCost_def]
@@ -700,10 +698,6 @@ theorem lightSubgraph_adj_of_symm {n : ℕ} {S : Type} {r : S → S → ℝ}
       r (vertexMark ω u) (vertexMark ω v) ≤ K ∧ edgeWeight ω (mkEdge u v h) ≤ W_max := by
   simp only [lightSubgraph_adj, hr_symm (vertexMark ω v) (vertexMark ω u), and_self_left]
 
-/-- Classical decidability of adjacency in `lightSubgraph`. -/
-instance instDecidableRelLightSubgraphAdj {n : ℕ} {S : Type} (r : S → S → ℝ) (K W_max : ℝ)
-    (ω : GraphConfig n S) : DecidableRel (lightSubgraph r K W_max ω).Adj := Classical.decRel _
-
 /-- `lightSubgraph` is always a subgraph of `randomGraph`. -/
 theorem lightSubgraph_le_randomGraph {n : ℕ} {S : Type} (r : S → S → ℝ) (K W_max : ℝ)
     (ω : GraphConfig n S) : lightSubgraph r K W_max ω ≤ randomGraph ω :=
@@ -713,7 +707,8 @@ theorem lightSubgraph_le_randomGraph {n : ℕ} {S : Type} (r : S → S → ℝ) 
 theorem edgeCostFn_le_of_mem_lightSubgraph {n : ℕ} {S : Type} {r : S → S → ℝ}
     (hr_pos : ∀ x y, 0 < r x y) (hr_symm : ∀ x y, r x y = r y x)
     {K W_max : ℝ} (hK : 0 ≤ K) (hW_max : 0 ≤ W_max)
-    {ω : GraphConfig n S} {e : Sym2 (Fin n)} (he : e ∈ (lightSubgraph r K W_max ω).edgeFinset) :
+    {ω : GraphConfig n S} [DecidableRel (lightSubgraph r K W_max ω).Adj]
+    {e : Sym2 (Fin n)} (he : e ∈ (lightSubgraph r K W_max ω).edgeFinset) :
     edgeCostFn r ω e ≤ K * W_max := by
   induction e using Sym2.ind with | _ u v =>
     rw [mem_edgeFinset, mem_edgeSet, lightSubgraph_adj] at he
@@ -1002,7 +997,8 @@ theorem lightSubgraph_connected_and_deg {a₀ b₀ γ₀ : ℝ}
           ∀ B_del : Finset (Fin n), B_del.card ≤ 4 →
             (graphMeasure μX μW pEdge).real
               {ω | (graphRemove (H ω) B_del).Connected ∧
-                ∀ v : Fin n, lam₀ * a₀ / 8 * Real.log n ≤ (degRemove (H ω) B_del v : ℝ)} ≥
+                ∀ v : Fin n, lam₀ * a₀ / 8 * Real.log n ≤
+                  (((H ω).neighborSet v \ (B_del : Set (Fin n))).ncard : ℝ)} ≥
               1 - 2 / (n : ℝ) ^ β := by
   have h12γ : 0 < 1 - 2 * γ₀ := by linarith
   obtain ⟨N₁, hN₁⟩ := exists_nat_gt (4 / (1 - 2 * γ₀) + 2)
@@ -1201,7 +1197,7 @@ theorem lightSubgraph_connected_and_deg {a₀ b₀ γ₀ : ℝ}
             graphRemove (lightSubgraph r K W_max (Sum.rec m z)) B_del :=
           ⟨⟨fun v ↦ ⟨v.1, (Finset.mem_sdiff.mp v.2).2⟩,
             fun v ↦ ⟨v.1, Finset.mem_sdiff.mpr ⟨Finset.mem_univ _, v.2⟩⟩,
-            fun _ ↦ rfl, fun _ ↦ rfl⟩, Iff.rfl⟩
+            fun _ ↦ rfl, fun _ ↦ rfl⟩, by rw [graphRemove_def]; exact Iff.rfl⟩
         obtain ⟨S_cut, hSV, hS1, hS2, hno⟩ :=
           exists_cut_of_not_connected_induce (Finset.card_pos.mp (by omega))
             (fun hc ↦ hz (hiso.connected_iff.mp hc))
@@ -1319,10 +1315,18 @@ theorem lightSubgraph_connected_and_deg {a₀ b₀ γ₀ : ℝ}
             nlinarith only [hn3_ge4, hrpow_pos])
     have h12_eq : (1 / 2) / (n : ℝ) ^ β + (1 / 2) / (n : ℝ) ^ β = 1 / (n : ℝ) ^ β := by ring
     linarith only [hm1, h1, h2, h12_eq]
+  have htarget_eq :
+      {ω : GraphConfig n S | (graphRemove (lightSubgraph r K W_max ω) B_del).Connected ∧
+        ∀ v : Fin n, lam₀ * a₀ / 8 * Real.log n ≤
+          (((lightSubgraph r K W_max ω).neighborSet v \ (B_del : Set (Fin n))).ncard : ℝ)} =
+      target := by
+    ext ω; simp only [target, Set.mem_ofPred_eq]
+    exact and_congr_right' (forall_congr' fun v ↦ by
+      rw [degRemove_def, ← Set.ncard_coe_finset, Finset.coe_sdiff, coe_neighborFinset])
   have hs := measureReal_add_measureReal_compl htarget_meas (μ := P)
   rw [probReal_univ (μ := P)] at hs
   have h2_eq : 1 / (n : ℝ) ^ β + 1 / (n : ℝ) ^ β = 2 / (n : ℝ) ^ β := by ring
-  linarith only [hs, hcompl_le, hE_eff_compl, h2_eq]
+  rw [htarget_eq]; linarith only [hs, hcompl_le, hE_eff_compl, h2_eq]
 
 end LightSubgraph
 

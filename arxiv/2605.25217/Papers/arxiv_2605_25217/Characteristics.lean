@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Mohamed Camil Belhadjoudja, "Backstepping
    Control of First-Order Hyperbolic Equations in Arbitrary Dimensions with Non-Trapping
-   Characteristics", arXiv:2605.25217 (v1), https://arxiv.org/abs/2605.25217. Original paper
+   Characteristics", arXiv:2605.25217 (v3), https://arxiv.org/abs/2605.25217. Original paper
    copyright (c) 2026 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -23,7 +23,7 @@ import Mathlib.Analysis.Calculus.Deriv.Abs
 This module formalizes the geometric domain assumptions, boundary decomposition, characteristic
 flow, entry/exit/transit times, non-trapping foliation structure, characteristic coordinate
 equivalence, and coefficient continuity along characteristics from Sections 2.1, 2.2, and 3.1
-of Belhadjoudja (`arXiv:2605.25217v1`).
+of Belhadjoudja (`arXiv:2605.25217v3`).
 
 ## Main declarations
 
@@ -48,7 +48,7 @@ of Belhadjoudja (`arXiv:2605.25217v1`).
 
 ## Source correspondence
 
-* `Paper_1.tex` (`arXiv:2605.25217v1`):
+* `Paper_1.tex` (`arXiv:2605.25217v3`):
   - Section 2.1, Assumptions 1, 2, and 3, and Equations
     Eqs. (3), (4), and (5): `inflowBoundary`, `outflowBoundary`,
     `tangentialBoundary`, `charFlow`, `entryTime`, `exitTime`, `transitTime`, `NonTrappingDomain`,

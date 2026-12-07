@@ -1,5 +1,7 @@
 # `arxiv-2604.22090` — Diameter-Ramsey Triangles Below the $135^\circ$ Threshold
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 (`v4.36.0`) formalization of Yaping Mao, *Diameter-Ramsey triangles below the $135^\circ$ threshold* (`arXiv:2604.22090`), proved under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`) with no external or custom axioms.
 
 ## Formalization Notes
@@ -13,7 +15,7 @@ None.
 - **Title**: *Diameter-Ramsey triangles below the $135^\circ$ threshold*
 - **Author(s)**: Yaping Mao
 - **Copyright**: Copyright © 2026 Yaping Mao (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2604.22090 (`arXiv:2604.22090v2`, updated 2026-04-27); arXiv math.CO (2026)
+- **Source**: https://arxiv.org/abs/2604.22090 (`arXiv:2604.22090v1`, updated 2026-04-27); arXiv math.CO (2026)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` are an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.

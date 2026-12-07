@@ -340,7 +340,7 @@ private lemma liftSubgroupPoint_of_injective_mapValue {C : Type u} [Field C] {n 
   rw [← hgS, AlgHom.mapValue_apply, WithConv.ofConv_toConv, AlgHom.comp_apply] at hmem
   exact hmem
 
-/-- **Lemma 2.2(1)** (`\label{result_original_2_2}`): Every finite singularity of $\rho(A)$ is a
+/-- **Lemma 2.2(1)**: Every finite singularity of $\rho(A)$ is a
 finite singularity of $A$, i.e. $\mathcal{P}(\rho(A)) \subseteq \mathcal{P}(A)$. -/
 theorem poleSet_repMatrix_subset {C : Type u} [Field C] {n m : ℕ}
     (I : TauCeti.HopfIdeal C (TauCeti.GeneralLinear.coordinateHopfAlgebra C n))
@@ -460,7 +460,7 @@ private lemma isUnit_of_inftyValuation_eq_one {C : Type*} [Field C] {z : RatFunc
     rw [mem_inftySubring, map_inv₀, hz, inv_one]
   refine isUnit_iff_exists_inv.mpr ⟨⟨z⁻¹, hinv⟩, Subtype.ext (mul_inv_cancel₀ hz0)⟩
 
-/-- **Lemma 2.2(2)** (`\label{result_original_2_2}`): Vanishing of the first-order term at infinity
+/-- **Lemma 2.2(2)**: Vanishing of the first-order term at infinity
 is preserved by every finite-dimensional algebraic representation: if $A(x) = h + O(x^{-2})$,
 then $\rho(A(x)) = \rho(h) + O(x^{-2})$. -/
 theorem hasZeroFirstJetAtInfty_repMatrix {C : Type u} [Field C] {n m : ℕ}
@@ -658,7 +658,7 @@ lemma toLin'_repMatrix {C : Type u} [Field C] {n m : ℕ}
     Finset.sum_ite_eq', Finset.mem_univ, ↓reduceIte, Matrix.toLin'_apply, Matrix.mulVec,
     dotProduct, Finset.sum_ite_eq, coe_repMatrix_apply]
 
-/-- **Lemma 2.2(3)** (`\label{result_original_2_2}`): If $h \in G(C)$ is semisimple, then
+/-- **Lemma 2.2(3)**: If $h \in G(C)$ is semisimple, then
 $\rho(h)$ is semisimple in every finite-dimensional algebraic representation. -/
 theorem isSemisimple_repMatrix {C : Type u} [Field C] {n m : ℕ}
     (I : TauCeti.HopfIdeal C (TauCeti.GeneralLinear.coordinateHopfAlgebra C n))
@@ -712,7 +712,7 @@ theorem le_vecAddVal_iff {F Γ₀ : Type*} [Ring F] [LinearOrderedAddCommMonoidW
     γ ≤ vecAddVal ν w ↔ ∀ i, γ ≤ ν (w i) := by
   simp [vecAddVal, Finset.le_inf_iff]
 
-/-- **Lemma 2.3(i)** (`\label{result_original_2_3}`): For an arbitrary additive valuation $\nu$ on
+/-- **Lemma 2.3(i)**: For an arbitrary additive valuation $\nu$ on
 a field $F$, $a \in F$, and $w \in F^m$, $\nu(a w) = \nu(a) + \nu(w)$. -/
 theorem vecAddVal_smul {F Γ₀ : Type*} [Field F] [LinearOrderedAddCommMonoidWithTop Γ₀]
     (ν : AddValuation F Γ₀) {m : ℕ} (a : F) (w : Fin m → F) :
@@ -754,7 +754,7 @@ private lemma vecAddVal_mulVec_ge {𝒪 F Γ₀ : Type*} [CommRing 𝒪] [Field 
     _ ≤ ν (algebraMap 𝒪 F (B i j)) + ν (w j) :=
       add_le_add (addVal_nonneg_of_integers ν hν (B i j)) le_rfl
 
-/-- **Lemma 2.3(i)** (`\label{result_original_2_3}`): For an additive valuation $\nu$ on $F$
+/-- **Lemma 2.3(i)**: For an additive valuation $\nu$ on $F$
 with ring of integers $\mathcal{O}$ and $B \in \mathrm{GL}_m(\mathcal{O})$,
 $\nu(B w) = \nu(w)$. -/
 theorem vecAddVal_mulVec_of_gl {𝒪 F Γ₀ : Type*} [CommRing 𝒪] [Field F] [Algebra 𝒪 F]
@@ -787,7 +787,7 @@ theorem dvrAddValInt_integers (𝒪 F : Type*) [CommRing 𝒪] [IsDomain 𝒪] [
       IsDiscreteValuationRing.dvrAddValInt_nonneg_iff_mem_range 𝒪 F r] at hr
     exact hr
 
-/-- **Lemma 2.3(i)** (`\label{result_original_2_3}`): For an arbitrary discrete valuation ring
+/-- **Lemma 2.3(i)**: For an arbitrary discrete valuation ring
 $\mathcal{O}$ with fraction field $F$ and canonical additive valuation $\nu$,
 $\nu(a w) = \nu(a) + \nu(w)$. -/
 theorem dvr_vecAddVal_smul {𝒪 F : Type*} [CommRing 𝒪] [IsDomain 𝒪] [IsDiscreteValuationRing 𝒪]
@@ -797,7 +797,7 @@ theorem dvr_vecAddVal_smul {𝒪 F : Type*} [CommRing 𝒪] [IsDomain 𝒪] [IsD
         vecAddVal (IsDiscreteValuationRing.dvrAddValInt 𝒪 F) w :=
   vecAddVal_smul (IsDiscreteValuationRing.dvrAddValInt 𝒪 F) a w
 
-/-- **Lemma 2.3(i)** (`\label{result_original_2_3}`): For an arbitrary discrete valuation ring
+/-- **Lemma 2.3(i)**: For an arbitrary discrete valuation ring
 $\mathcal{O}$ with fraction field $F$, canonical additive valuation $\nu$, and
 $B \in \mathrm{GL}_m(\mathcal{O})$, $\nu(B w) = \nu(w)$. -/
 theorem dvr_vecAddVal_mulVec_of_gl {𝒪 F : Type*} [CommRing 𝒪] [IsDomain 𝒪]
@@ -1078,7 +1078,7 @@ theorem orderAtAddVal_eq_dvrAddValInt (C : Type*) [Field C] (s : C) :
     hzpow (IsDiscreteValuationRing.dvrAddValInt (localRingAt C s) (RatFunc C)) _
       (IsDiscreteValuationRing.dvrAddValInt_uniformizer (localRingAt C s) (RatFunc C) hϖ) n]
 
-/-- Specialization of **Lemma 2.3(i)** (`\label{result_original_2_3}`) to
+/-- Specialization of **Lemma 2.3(i)** to
 $\mathcal{O}_s = C[x]_{(x-s)}$, $F = C(x)$, and $\nu_s = \mathrm{ord}_{x=s}$
 (via `dvr_vecAddVal_smul`): $\nu_s(a w) = \nu_s(a) + \nu_s(w)$. -/
 theorem orderAtVec_smul {C : Type*} [Field C] {m : ℕ} (s : C) (a : RatFunc C)
@@ -1089,7 +1089,7 @@ theorem orderAtVec_smul {C : Type*} [Field C] {m : ℕ} (s : C) (a : RatFunc C)
   have h := dvr_vecAddVal_smul (𝒪 := localRingAt C s) (F := RatFunc C) a w
   rwa [← orderAtAddVal_eq_dvrAddValInt C s] at h
 
-/-- Specialization of **Lemma 2.3(i)** (`\label{result_original_2_3}`) to
+/-- Specialization of **Lemma 2.3(i)** to
 $\mathcal{O}_s = C[x]_{(x-s)}$, $F = C(x)$, and $\nu_s = \mathrm{ord}_{x=s}$
 (via `dvr_vecAddVal_mulVec_of_gl`): for $B \in \mathrm{GL}_m(\mathcal{O}_s)$,
 $\nu_s(B w) = \nu_s(w)$. -/
@@ -1153,7 +1153,7 @@ lemma shiftHom_algebraMap {C : Type*} [Field C] (p : Polynomial C) :
     simp [φ₁, φ₂, Polynomial.aeval_X]
   simpa [φ₁, φ₂, Polynomial.shiftEquiv_def, shiftHom_apply] using AlgHom.congr_fun hcomp p
 
-/-- **Lemma 2.3(ii)** (`\label{result_original_2_3}`, existence and local primitivity):
+/-- **Lemma 2.3(ii)** (existence and local primitivity):
 Every 1-dimensional $K$-subspace $L \subseteq K^m$ admits a primitive polynomial generator
 $v \in C[x]^m$, and $\nu_s(v) = \nu_s(\sigma v) = 0$ for every $s \in C$. -/
 theorem exists_primitive_generator {C : Type*} [Field C] {m : ℕ}
@@ -1248,7 +1248,7 @@ theorem exists_primitive_generator {C : Type*} [Field C] {m : ℕ}
     (fun i ↦ Polynomial.shiftEquiv C (a i)) hshift_sum
   simpa only [shiftHom_algebraMap] using horder
 
-/-- **Lemma 2.3(ii)** (`\label{result_original_2_3}`, uniqueness): Any two primitive polynomial
+/-- **Lemma 2.3(ii)** (uniqueness): Any two primitive polynomial
 generators of the same $K$-line differ by a scalar in $C^\times$. -/
 theorem primitive_generator_unique {C : Type*} [Field C] {m : ℕ}
     {L : Submodule (RatFunc C) (Fin m → RatFunc C)} {v w : Fin m → Polynomial C}

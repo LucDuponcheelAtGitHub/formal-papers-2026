@@ -71,7 +71,7 @@ Specifically, we formalize:
 
 ## Source correspondence
 
-* `paper_NCA.tex` (`\label{Appendix2}`, `arXiv:2607.06348v1`):
+* `paper_NCA.tex` (`Appendix D`, `arXiv:2607.06348v1`):
   * Lines 876, 890–914: `continuumL2Norm`, `timeWeight`, `boundaryWeight`, `latent_sub_l2_le`.
   * Lines 1172–1210: `quotientFactor`, `boundaryDist`, `boundaryDist_le_half_length`,
     `boundaryWeight_ge_boundaryDist_div`, `inv_boundaryWeight_le`.

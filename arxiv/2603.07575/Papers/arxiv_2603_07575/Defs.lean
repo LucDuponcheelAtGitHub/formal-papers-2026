@@ -17,7 +17,7 @@ This module formalizes the foundational definitions and attractor equivalence fo
 one-parameter family of homogeneous self-similar sets $K_l \subseteq \mathbb{R}$ ($l \in
 \mathbb{N}$)
 studied in Section 3 of Dmytro Karvatskyi, *Topological, metric and fractal properties of one family
-of self-similar sets* (`arXiv:2603.07575v1`).
+of self-similar sets* (`arXiv:2603.07575v2`).
 
 ## Main declarations
 
@@ -44,7 +44,7 @@ of self-similar sets* (`arXiv:2603.07575v1`).
 
 ## Source correspondence
 
-- `arXiv:2603.07575v1`, Section 3 definitions ($T_l$, $\Psi_l$, $K_l$, $\sum z_n$, $H_l$, $I_l$):
+- `arXiv:2603.07575v2`, Section 3 definitions ($T_l$, $\Psi_l$, $K_l$, $\sum z_n$, $H_l$, $I_l$):
   `Papers.arxiv_2603_07575.cantorvalDigit`, `Papers.arxiv_2603_07575.cantorvalDigitFinset`,
   `Papers.arxiv_2603_07575.cantorvalIFS`, `Papers.arxiv_2603_07575.cantorvalSet`,
   `Papers.arxiv_2603_07575.cantorvalSeries`, `Papers.arxiv_2603_07575.cantorvalHull`,

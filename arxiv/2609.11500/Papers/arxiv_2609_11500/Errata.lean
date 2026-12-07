@@ -2,8 +2,8 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Tom Adamczewski, William F. Klostermeyer,
-   "A Counterexample to an Eternal Domination Conjecture", arXiv:2609.11500,
-   https://arxiv.org/abs/2609.11500. Original paper copyright (c) 2026 the author(s), licensed
+   "A Counterexample to an Eternal Domination Conjecture", arXiv:2609.11500v1,
+   https://arxiv.org/abs/2609.11500v1. Original paper copyright (c) 2026 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
    statements and proofs translated and formalized in Lean 4; no endorsement by the original
@@ -13,11 +13,11 @@ module
 public import Papers.arxiv_2609_11500.SpectrumAndClique
 
 /-!
-# Statement Discrepancies and Repaired Bounds for `arXiv:2609.11500`
+# Statement Discrepancies and Repaired Bounds for `arXiv:2609.11500v1`
 
 Formalizes counterexamples on genuine `SimpleGraph` carriers and sharp repaired theorems for the
 four statement discrepancies in Section 3 (`lines 169–199`) of Tom Adamczewski and William F.
-Klostermeyer, *"A Counterexample to an Eternal Domination Conjecture"* (`arXiv:2609.11500`),
+Klostermeyer, *"A Counterexample to an Eternal Domination Conjecture"* (`arXiv:2609.11500v1`),
 proved under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`):
 
 1. **Domination number of $H$ vs. $G = \overline{H}$ (`line 170`)**:
@@ -90,7 +90,7 @@ proved under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`):
 
 ## Source correspondence
 
-Corresponds to `counterexample.tex` (`arXiv:2609.11500`, Section 3,
+Corresponds to `counterexample.tex` (`arXiv:2609.11500v1`, Section 3,
 `lines 169–199`):
 - `line 170` ($\gamma(H) = 3$ vs. $\gamma(G) = 3$):
   `errata_bvsGraph_dominationNumber_ne_three`, `errata_bvsGraph_dominationNumber_bounds`,
@@ -114,7 +114,7 @@ Corresponds to `counterexample.tex` (`arXiv:2609.11500`, Section 3,
 
 ## Formalization Notes
 
-Documents and repairs the four Section 3 statement discrepancies of `arXiv:2609.11500` listed
+Documents and repairs the four Section 3 statement discrepancies of `arXiv:2609.11500v1` listed
 above; none affect the paper's main counterexample theorem $\gamma(G) = \gamma^\infty(G) = 3 < 6
 \le \theta(G)$ on $G = \mathrm{bvsComplGraph}\ i$.
 -/

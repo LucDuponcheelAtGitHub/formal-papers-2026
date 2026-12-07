@@ -32,23 +32,20 @@ order framework of `Orders` and `ProjectedOrders`:
    - `tfae_gaussianMixture2_le_gaussian`: equivalence of `ConvexOrderRV`, `ProjectedConvexOrderRV`,
      and simultaneous Loewner dominance `Sigma₁ ≤ Sigma ∧ Sigma₂ ≤ Sigma` when the mixture is on
      the left.
-   - `projectedConvexOrderRV_gaussian_le_gaussianMixture2_iff` (`\eqref{eq:necessary}`): exact
+   - `projectedConvexOrderRV_gaussian_le_gaussianMixture2_iff` (Eq. (4)): exact
      directional square-root characterization of `ProjectedConvexOrderRV` when the Gaussian is on
      the left.
-   - `convexOrderRV_gaussian_le_gaussianMixture2_of_block_posSemidef` (`\eqref{eq:sufficient}`):
+   - `convexOrderRV_gaussian_le_gaussianMixture2_of_block_posSemidef` (Eq. (5)):
      sufficiency of the Jourdain–Pagès $2d \times 2d$ block positive semidefinite coupling for
      `ConvexOrderRV`.
 3. **Equivalence in dimension two and arbitrary dimension (Section 3)**:
-   - `square_root_regularisation` (`\label{lem:square-root-regularisation}`, Lemma 7) and
-     `lipschitz_tests_iff_convexOrderRV` (`\label{lem:lipschitz-tests}`, Lemma 8).
-   - `dimension_two_normalised` (`\label{prop:dimension-two-normalised}`, Proposition 9) and
-     `dimension_two_gaussian_mixture` (`\label{thm:dimension-two}`, Theorem 3).
+   - `square_root_regularisation` (Lemma 7) and `lipschitz_tests_iff_convexOrderRV` (Lemma 8).
+   - `dimension_two_normalised` (Proposition 9) and `dimension_two_gaussian_mixture` (Theorem 3).
    - `tfae_two_components_arbitrary_dimension` and `two_components_arbitrary_dimension`
-     (`\label{thm:two-components-arbitrary-dimension}`, Theorem 4, and
-     `\label{rem:two-component-matrix-condition}`, Remark 8): full five-way equivalence between
-     `ConvexOrderRV`, `ProjectedConvexOrderRV`, the directional square-root inequality, the
-     orthogonal square-root coupling, and the Jourdain–Pagès block PSD coupling.
-   - `tfae_two_components_common_radial` (Remark 9): extension to two-component mixtures driven
+     (Theorem 4 and Remark 11): full five-way equivalence between `ConvexOrderRV`,
+     `ProjectedConvexOrderRV`, the directional square-root inequality, the orthogonal square-root
+     coupling, and the Jourdain–Pagès block PSD coupling.
+   - `tfae_two_components_common_radial` (Remark 12): extension to two-component mixtures driven
      by an arbitrary non-zero radial `L¹` random vector.
    - A concrete non-degenerate anisotropic $2 \times 2$ witness with incomparable component
      covariances `¬ (Sigma₁ ≤ Sigma₂)` and `¬ (Sigma₂ ≤ Sigma₁)`.
@@ -60,9 +57,9 @@ order framework of `Orders` and `ProjectedOrders`:
 * `Papers.«arxiv-2610.07404».tfae_gaussianMixture2_le_gaussian`: three-way equivalence when a
   two-component Gaussian mixture is dominated by a single Gaussian.
 * `Papers.«arxiv-2610.07404».projectedConvexOrderRV_gaussian_le_gaussianMixture2_iff`: directional
-  square-root characterization (`\eqref{eq:necessary}`).
+  square-root characterization (Eq. (4)).
 * `Papers.«arxiv-2610.07404».convexOrderRV_gaussian_le_gaussianMixture2_of_block_posSemidef`:
-  sufficiency of the block PSD coupling (`\eqref{eq:sufficient}`).
+  sufficiency of the block PSD coupling (Eq. (5)).
 * `Papers.«arxiv-2610.07404».dimension_two_normalised`,
   `Papers.«arxiv-2610.07404».dimension_two_gaussian_mixture`: equivalence in dimension $d = 2$.
 * `Papers.«arxiv-2610.07404».two_components_arbitrary_dimension`,
@@ -80,9 +77,9 @@ order framework of `Orders` and `ProjectedOrders`:
   `lipschitz_tests_iff_convexOrderRV`.
 * Section 3, Proposition 9 & Theorem 3 (lines 1829–1903, 2029–2112): `dimension_two_normalised`,
   `dimension_two_gaussian_mixture`.
-* Section 3, Theorem 4 & Remark 8 (lines 2218–2294): `two_components_arbitrary_dimension`,
+* Section 3, Theorem 4 & Remark 11 (lines 2218–2294): `two_components_arbitrary_dimension`,
   `tfae_two_components_arbitrary_dimension`.
-* Section 3, Remark 9 (lines 2296–2312): `radialMixture2`, `tfae_two_components_common_radial`.
+* Section 3, Remark 12 (lines 2296–2312): `radialMixture2`, `tfae_two_components_common_radial`.
 -/
 
 public section
@@ -474,7 +471,7 @@ private lemma map_gaussianReal_one_smul (s : ℝ) :
   ext
   simp [Real.coe_toNNReal _ (sq_nonneg s)]
 
-/-- **Directional square-root necessity for projected convex order (`\eqref{eq:necessary}`)**:
+/-- **Directional square-root necessity for projected convex order (Eq. (4))**:
 for $p \in (0, 1)$, positive semidefinite matrices $\Sigma, \Sigma_1, \Sigma_2 \in \mathcal{S}_d^+$,
 $X \sim \mathcal{N}(0, \Sigma)$, and
 $Y \sim p \mathcal{N}(0, \Sigma_1) + (1 - p) \mathcal{N}(0, \Sigma_2)$,
@@ -662,7 +659,7 @@ theorem projectedConvexOrderRV_gaussian_le_gaussianMixture2_iff {Ω₁ Ω₂ ι 
     exact integral_mono (hint_scale s)
       (((hint_scale s₁).const_mul p).add ((hint_scale s₂).const_mul (1 - p))) hpt
 
-/-- **Sufficient Jourdain–Pagès block coupling condition (`\eqref{eq:sufficient}`)**:
+/-- **Sufficient Jourdain–Pagès block coupling condition (Eq. (5))**:
 if $p \in [0, 1]$, $\Sigma \in \mathcal{S}_d^+$, and there exists $C \in \mathcal{M}_d(\mathbb{R})$
 such that
 $$\Gamma = \begin{pmatrix} \Sigma_1 & C \\ C^\top & \Sigma_2 \end{pmatrix} \in \mathcal{S}_{2d}^+
@@ -753,7 +750,7 @@ end SectionOneFour
 
 section SectionThree
 
-/-- **Preservation under regularisation** (`\label{lem:square-root-regularisation}`, Lemma 7):
+/-- **Preservation under regularisation** (Lemma 7):
 if $a, b, c \ge 0$ and $p \in [0, 1]$ satisfy $\sqrt{a} \le p \sqrt{b} + (1 - p) \sqrt{c}$, then
 $\sqrt{a + \eta} \le p \sqrt{b + \eta} + (1 - p) \sqrt{c + \eta}$ for every $\eta \ge 0$. -/
 theorem square_root_regularisation {a b c p η : ℝ}
@@ -762,7 +759,7 @@ theorem square_root_regularisation {a b c p η : ℝ}
     Real.sqrt (a + η) ≤ p * Real.sqrt (b + η) + (1 - p) * Real.sqrt (c + η) :=
   sqrt_add_le_convex_combination ha hb hc hp0 hp1 h hη
 
-/-- **Lipschitz convex test functions** (`\label{lem:lipschitz-tests}`, Lemma 8): for `L¹` random
+/-- **Lipschitz convex test functions** (Lemma 8): for `L¹` random
 vectors `X` and `Y` in a finite-dimensional real inner product Borel space `E`, `X ≲_cx Y` holds if
 and only if `𝔼[φ(X)] ≤ 𝔼[φ(Y)]` for every Lipschitz convex function `φ : E → ℝ`. -/
 theorem lipschitz_tests_iff_convexOrderRV {Ω₁ Ω₂ E : Type*}
@@ -777,8 +774,7 @@ theorem lipschitz_tests_iff_convexOrderRV {Ω₁ Ω₂ E : Type*}
   convexOrderRV_iff_forall_lipschitz hX hY
 
 /-- **Five-way characterization for two-component Gaussian mixtures in arbitrary dimension**
-(`\label{thm:two-components-arbitrary-dimension}`, Theorem 4, and
-`\label{rem:two-component-matrix-condition}`, Remark 8): for any $d \in \mathbb{N}$,
+(Theorem 4 and Remark 11): for any $d \in \mathbb{N}$,
 $p \in (0, 1)$, and positive semidefinite matrices
 $\Sigma, \Sigma_1, \Sigma_2 \in \mathcal{S}_d^+$, the following are equivalent for
 $X \sim \mathcal{N}(0, \Sigma)$ and
@@ -866,7 +862,7 @@ theorem tfae_two_components_arbitrary_dimension {Ω₁ Ω₂ : Type*}
   tfae_finish
 
 /-- **Two-component Gaussian mixtures in arbitrary dimension**
-(`\label{thm:two-components-arbitrary-dimension}`, Theorem 4): for any $d \in \mathbb{N}$,
+(Theorem 4): for any $d \in \mathbb{N}$,
 $p \in (0, 1)$, and positive semidefinite matrices
 $\Sigma, \Sigma_1, \Sigma_2 \in \mathcal{S}_d^+$,
 $X \sim \mathcal{N}(0, \Sigma)$ and
@@ -885,7 +881,7 @@ theorem two_components_arbitrary_dimension {Ω₁ Ω₂ : Type*}
   (tfae_two_components_arbitrary_dimension hp hSigma hSigma₁ hSigma₂ hX hY).out 1 2
 
 /-- **The normalised positive definite case in dimension two**
-(`\label{prop:dimension-two-normalised}`, Proposition 9): for
+(Proposition 9): for
 $\Sigma_1, \Sigma_2 \in \mathcal{S}_2^{++}$ and $p \in (0, 1)$,
 $X \sim \mathcal{N}(0, I_2)$ and
 $Y \sim p \mathcal{N}(0, \Sigma_1) + (1 - p) \mathcal{N}(0, \Sigma_2)$ satisfy
@@ -904,7 +900,7 @@ theorem dimension_two_normalised {Ω₁ Ω₂ : Type*}
     hSigma₂.posSemidef hX hY).symm
 
 /-- **Comparison with a two-component Gaussian mixture in dimension two**
-(`\label{thm:dimension-two}`, Theorem 3): for $\Sigma, \Sigma_1, \Sigma_2 \in \mathcal{S}_2^+$
+(Theorem 3): for $\Sigma, \Sigma_1, \Sigma_2 \in \mathcal{S}_2^+$
 and $p \in (0, 1)$, $X \sim \mathcal{N}(0, \Sigma)$ and
 $Y \sim p \mathcal{N}(0, \Sigma_1) + (1 - p) \mathcal{N}(0, \Sigma_2)$ satisfy
 $X \lesssim_{\mathrm{proj\text{-}cx}} Y \iff X \lesssim_{\mathrm{cx}} Y$. -/
@@ -990,7 +986,7 @@ private noncomputable def orthogonalGroupToLinearIsometryEquiv {d : ℕ}
       rwa [h3] at h2
     nlinarith [norm_nonneg (O.toEuclideanLin x), norm_nonneg x]
 
-/-- **Common radial generator equivalence (Remark 9)**: for any non-zero radial `L¹` random vector
+/-- **Common radial generator equivalence (Remark 12)**: for any non-zero radial `L¹` random vector
 $Z$ in $\mathbb{R}^d$, $p \in (0, 1)$, and positive semidefinite scatter matrices
 $\Sigma, \Sigma_1, \Sigma_2 \in \mathcal{S}_d^+$, comparing
 $X \stackrel{\mathcal{D}}{=} \Sigma^{1/2} Z$ with

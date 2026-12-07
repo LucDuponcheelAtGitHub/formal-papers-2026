@@ -2,7 +2,7 @@ module
 /- Source paper attribution (adapted work):
 Adapted (AI-generated Lean 4 formalization) from: Adarsh Ganeshram, Valentin Duruisseaux, and
 Anima Anandkumar, "Self-Similar Singularity of the Euler Equations on R^3",
-arXiv:2609.10867 (v1), https://arxiv.org/abs/2609.10867v1. Original paper copyright (c) 2026 the
+arXiv:2609.10867 (v2), https://arxiv.org/abs/2609.10867v2. Original paper copyright (c) 2026 the
 authors, licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided
 without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications:
 mathematical statements and proofs translated and formalized in Lean 4; no endorsement by the
@@ -24,7 +24,7 @@ PDE residuals, exact linear-nonlinear-residual perturbation evolution for swirl 
 spatial differentiation to the scale-consistent perturbation system
 $(\delta\omega, \partial_r\delta u, \partial_z\delta u)$, origin modulation equations for
 $\delta C$ and $\delta c_u$, and the closed linearized operator $\mathcal{L}_\nabla$ from
-`arXiv:2609.10867v1`.
+`arXiv:2609.10867v2`.
 
 ## Main declarations
 
@@ -45,7 +45,7 @@ $\delta C$ and $\delta c_u$, and the closed linearized operator $\mathcal{L}_\na
 
 ## Source correspondence
 
-* Source preprint: `arXiv:2609.10867v1` (`main_short_version.tex` Section 3.2;
+* Source preprint: `arXiv:2609.10867v2` (`main_short_version.tex` Section 3.2;
   `main_supplemental.tex` Sections 3.1, 3.2, 3.6, 5.3, and Section 11).
 * `\eqref{eq:numerical-transport-intro-add}`–`\eqref{eq:recentered-stagnation-intro-add}`,
   `\eqref{eq:shift-root-appx-add}`–`\eqref{eq:recentered-stagnation-appx-add}`,

@@ -13,18 +13,6 @@ module
 
 public import Papers.arxiv_2609_00499.PSGSProto
 
-import all Papers.arxiv_2609_00499.PSGSProto
-import all Papers.arxiv_2609_00499.PSGSInsert
-import all Papers.arxiv_2609_00499.PSGSSift
-import all Papers.arxiv_2609_00499.PSGS
-import all Papers.arxiv_2609_00499.FPCArithmetic
-import all Papers.arxiv_2609_00499.FPCSifp
-import all Papers.arxiv_2609_00499.FPCSubst
-import all Papers.arxiv_2609_00499.FPC
-import all Papers.arxiv_2609_00499.TupleEncoding
-import all Papers.arxiv_2609_00499.Logics
-import all Papers.arxiv_2609_00499.SchreierSims
-
 /-!
 # Ordered Schreier–Sims Construction and Abelian `FPC` Corollary (`sec:subgroup_comp`, §4.3–4.4)
 
@@ -574,7 +562,7 @@ private lemma accessibility_zero_eq {ℒ : TypedLogic.{v, u, v}}
   have hC1 : C ⟨(Fintype.card A) ^ 0, Nat.lt_succ_self _⟩ = C ⟨1, by simp⟩ := rfl
   rw [← hCend, hC1, heq, hC0]
 
-private lemma subgroup_perm_eq_of_isEmpty {A : Type u} [Fintype A] (hA : IsEmpty A)
+lemma subgroup_perm_eq_of_isEmpty {A : Type u} [Fintype A] (hA : IsEmpty A)
     {wt : List VarSort} (H₁ H₂ : Subgroup (Equiv.Perm (Tuple A wt))) : H₁ = H₂ := by
   have hsubT : Subsingleton (Tuple A wt) :=
     ⟨fun x y ↦ funext fun i ↦ @Subsingleton.elim _ (sortVal_subsingleton_of_isEmpty hA _) _ _⟩

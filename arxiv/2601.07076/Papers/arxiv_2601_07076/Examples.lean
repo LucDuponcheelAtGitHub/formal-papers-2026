@@ -19,7 +19,7 @@ public import Papers.arxiv_2601_07076.ErgodicRate
 Formalization of the exact analytical statements in Section 5 (`\label{sec: lsc-pd numerical}`,
 lines 1146–1316) and Appendix B (`\label{apendix: numerical 1}`, lines 1475–1585) of Bednarczuk
 and Tran, *Primal-Dual algorithms for Abstract convex functions with respect to quadratic
-functions* (`arXiv:2601.07076v2`).
+functions* (`arXiv:2601.07076v1`).
 
 ## Main declarations
 

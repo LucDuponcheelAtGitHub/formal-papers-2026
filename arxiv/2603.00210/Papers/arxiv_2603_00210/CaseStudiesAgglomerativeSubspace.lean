@@ -1,7 +1,7 @@
 module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Angshul Majumdar, "Universal NP-Hardness of
-   Clustering under General Utilities", arXiv:2603.00210, https://arxiv.org/abs/2603.00210.
+   Clustering under General Utilities", arXiv:2603.00210 (v1), https://arxiv.org/abs/2603.00210.
    Original paper copyright (c) 2026 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -42,9 +42,10 @@ Clustering under General Utilities"* (`arXiv:2603.00210`), under standard Lean a
   `main.tex:1215`).
 - **Section 4.8 — Subspace Clustering (Ideal SSC)** (`IsBlockSupportedOn`, `IsFeasibleBlockSSC`,
   `uSSC`, `PartitionedSSCDecision`, `partitionedSSCDecision_mem_NP` for `lem:ssc:polyverify` at
-  `main.tex:1300`, `ssc_ucp_specialization` for `prop:ssc:ucp` at `main.tex:1309`,
-  `l0_minimization_npComplete` for `lem:l0_nphard` at `main.tex:1320`, and
-  `ideal_ssc_npComplete` for `thm:ssc:nphard` at `main.tex:1325`).
+  `main.tex:1300`, `partitionedSSCDecision_npComplete`, `SSCUCPDecision`,
+  `mem_sscUCPDecision_iff_le_optUCP`, `sscUCPDecision_npComplete`, `ssc_ucp_specialization` for
+  `prop:ssc:ucp` at `main.tex:1309`, `l0_minimization_npComplete` for `lem:l0_nphard` at
+  `main.tex:1320`, and `ideal_ssc_npComplete` for `thm:ssc:nphard` at `main.tex:1325`).
 -/
 
 public section
@@ -85,7 +86,7 @@ private def uAggEvalCode (Δ : ℚ) (p : UCPInput × List ℕ) : ℚ :=
     then (0 : ℚ)
     else - ((n : ℚ) * (n : ℚ))
 
-/-- `uAgg Δ` satisfies Assumption 2.1 (`PolyTimeVerifiable`, `main.tex:1195`). -/
+/-- `uAgg Δ` satisfies Assumption 3.2 (`PolyTimeVerifiable`, `main.tex:1195`). -/
 theorem polyTimeVerifiable_uAgg (Δ : ℚ) : PolyTimeVerifiable (uAgg Δ) := by
   let E := encPair encUCPInput (encList encNat)
   have hx : ComputableInPolyTime (fun p : UCPInput × List ℕ ↦ p.1) E encUCPInput := fst _ _
@@ -167,14 +168,14 @@ theorem polyTimeVerifiable_uAgg (Δ : ℚ) : PolyTimeVerifiable (uAgg Δ) := by
     rw [h1f, eval_ite_neg Bool.false_ne_true, eval_ite_neg h2]
     ring
 
-/-- **Proposition 4.16 (`prop:agg:ucp`, `main.tex:1197`) — UCP Specialization for Complete-Linkage
-Feasibility**: `uAgg Δ` satisfies Assumption 2.1 and `UCPDecision (uAgg Δ) ∈ NP`. -/
+/-- **Proposition 4.17 (`prop:agg:ucp`, `main.tex:1197`) — UCP Specialization for Complete-Linkage
+Feasibility**: `uAgg Δ` satisfies Assumption 3.2 and `UCPDecision (uAgg Δ) ∈ NP`. -/
 theorem agg_ucp_specialization (Δ : ℚ) :
     PolyTimeVerifiable (uAgg Δ) ∧
     UCPDecision (uAgg Δ) ∈ NP encUCPInput :=
   ⟨polyTimeVerifiable_uAgg Δ, ucpDecision_mem_NP (polyTimeVerifiable_uAgg Δ)⟩
 
-/-- **Definition 4.17 (`def:clique_cover`, `main.tex:1210`) — Clique Cover**:
+/-- **Definition 4.18 (`def:clique_cover`, `main.tex:1210`) — Clique Cover**:
 recalled directly from `Cslib.Complexity.CliqueCover`. -/
 abbrev CliqueCoverProblem : Set CliqueCoverInstance :=
   Cslib.Complexity.CliqueCover
@@ -352,7 +353,7 @@ theorem polyTimeReducible_CliqueCover_ucpDecision_uAgg :
           Fin.mk.inj hEq
         exact (graphVertexEquiv G).symm.injective (Fin.ext hval)
 
-/-- **Theorem 4.18 (`thm:agg:nphard`, `main.tex:1215`) — NP-Hardness and NP-Completeness of
+/-- **Theorem 4.19 (`thm:agg:nphard`, `main.tex:1215`) — NP-Hardness and NP-Completeness of
 Optimal Complete-Linkage `k`-Clustering**: `UCPDecision (uAgg 1)` is `NP`-hard and `NP`-complete. -/
 theorem ucpDecision_uAgg_npHard : NPHard encUCPInput (UCPDecision (uAgg 1)) :=
   CliqueCover_npHard.trans polyTimeReducible_CliqueCover_ucpDecision_uAgg
@@ -425,7 +426,7 @@ theorem neg_nat_le_uSSC_iff {d n : ℕ} (data : List (List ℚ))
       exact (hex ⟨nnzMat Z, Z, hZ, rfl⟩).elim
 
 /-- Encoded instance `(ssc, k, assign)` of the partition-constrained SSC decision problem in
-Lemma 4.19 (`lem:ssc:polyverify`, `main.tex:1300`). -/
+Lemma 4.20 (`lem:ssc:polyverify`, `main.tex:1300`). -/
 @[ext]
 structure PartitionedSSCInstance where
   /-- Underlying `(d, N, data, budget)` SSC instance. -/
@@ -599,14 +600,10 @@ private theorem computableInPolyTime_partSSCMaskGuard :
   unfold partSSCMaskGuard
   exact bool_and' (bool_and' (bool_and' hval hbud) hdiag) hblk
 
-/-- **Lemma 4.19 (`lem:ssc:polyverify`, `main.tex:1300`) — Polynomial-Time Verifiability (`NP`
-Membership) for SSC-Decision**: both `SSCDecision` and `PartitionedSSCDecision` belong to `NP`. -/
-theorem partitionedSSCDecision_mem_NP :
-    SSCDecision ∈ NP encSSCDecision ∧
-    PartitionedSSCDecision ∈ NP encPartitionedSSC := by
-  refine ⟨SSCDecision.mem_NP, ?_⟩
-  let S : Set (PartitionedSSCInstance × List Bool) :=
-    {p | partSSCMaskGuard p = true ∧ ratEqSystemToLP (partSSCMaskEqs p.1.ssc p.2) ∈ LPFeasibility}
+private def partSSCSat : Set (PartitionedSSCInstance × List Bool) :=
+  {p | partSSCMaskGuard p = true ∧ ratEqSystemToLP (partSSCMaskEqs p.1.ssc p.2) ∈ LPFeasibility}
+
+private theorem partSSCSat_mem_NP : partSSCSat ∈ NP (encPair encPartitionedSSC encBits) := by
   have hLP_pull :
       {p : PartitionedSSCInstance × List Bool |
         ratEqSystemToLP (partSSCMaskEqs p.1.ssc p.2) ∈ LPFeasibility} ∈
@@ -616,18 +613,14 @@ theorem partitionedSSCDecision_mem_NP :
         computableInPolyTime_ratEqSystemToLP.comp computableInPolyTime_partSSCMaskEqs,
         fun _ ↦ Iff.rfl⟩
       LPFeasibility.mem_NP
-  have hS_NP : S ∈ NP (encPair encPartitionedSSC encBits) :=
-    mem_NP_of_guard computableInPolyTime_partSSCMaskGuard hLP_pull fun _ ↦ Iff.rfl
-  have hM_poly : ComputableInPolyTime
-      (fun x : PartitionedSSCInstance ↦ x.ssc.N * x.ssc.N) encPartitionedSSC encUnary := by
-    have hN := encSSCDecision_N_polyTime (encPartitionedSSC_ssc_polyTime id')
-    exact unary_mul' hN hN
-  have hExt : PartitionedSSCDecision =
-      {x | ∃ m : List Bool, m.length = x.ssc.N * x.ssc.N ∧ (x, m) ∈ S} := by
-    ext y
-    set x := y.ssc
-    let M := x.N * x.N
-    let pairEquiv : Fin x.N × Fin x.N ≃ Fin M :=
+  exact mem_NP_of_guard computableInPolyTime_partSSCMaskGuard hLP_pull fun _ ↦ Iff.rfl
+
+private lemma partitionedSSCDecision_iff_exists_partSSCSat (y : PartitionedSSCInstance) :
+    y ∈ PartitionedSSCDecision ↔
+      ∃ m : List Bool, m.length = y.ssc.N * y.ssc.N ∧ (y, m) ∈ partSSCSat := by
+  set x := y.ssc
+  let M := x.N * x.N
+  let pairEquiv : Fin x.N × Fin x.N ≃ Fin M :=
       { toFun := fun p ↦ ⟨p.1.1 * x.N + p.2.1, by dsimp [M]; nlinarith [p.1.2, p.2.2]⟩
         invFun := fun idx ↦
           have hNpos : 0 < x.N := by
@@ -649,9 +642,11 @@ theorem partitionedSSCDecision_mem_NP :
           dsimp only
           rw [Nat.mul_comm (idx.1 / x.N) x.N]
           exact Nat.div_add_mod idx.1 x.N }
-    simp only [PartitionedSSCDecision, S, partSSCMaskGuard, Set.mem_ofPred_eq, Bool.and_eq_true,
-      Bool.or_eq_true, isValidKAssignBool_eq_true_iff, decide_eq_true_eq, List.all_eq_true,
-      List.mem_range, Bool.not_eq_true', ratEqSystemToLP_mem_LPFeasibility_iff]
+  have h_iff : y ∈ PartitionedSSCDecision ↔
+      ∃ m : List Bool, m.length = y.ssc.N * y.ssc.N ∧ (y, m) ∈ partSSCSat := by
+    simp only [PartitionedSSCDecision, partSSCSat, partSSCMaskGuard, Set.mem_ofPred_eq,
+      Bool.and_eq_true, Bool.or_eq_true, isValidKAssignBool_eq_true_iff, decide_eq_true_eq,
+      List.all_eq_true, List.mem_range, Bool.not_eq_true', ratEqSystemToLP_mem_LPFeasibility_iff]
     constructor
     · rintro ⟨hval, Z, ⟨hXZ, hdiag, hblk⟩, hcard⟩
       let m : List Bool := List.ofFn fun idx : Fin M ↦
@@ -913,13 +908,29 @@ theorem partitionedSSCDecision_mem_NP :
           by_contra hnot
           exact hzp (hzero_of_false (pairEquiv p) (Bool.eq_false_iff.mpr hnot))
         exact hle_mask.trans hbudget
-  rw [hExt]
-  exact mem_NP_of_boundedBits_NP hM_poly hS_NP
+  exact h_iff
 
-/-- **Proposition 4.20 (`prop:ssc:ucp`, `main.tex:1309`) — UCP Specialization for Ideal SSC**:
+/-- **Lemma 4.20 (`lem:ssc:polyverify`, `main.tex:1300`) — Polynomial-Time Verifiability (`NP`
+Membership) for SSC-Decision**: both `SSCDecision` and `PartitionedSSCDecision` belong to `NP`. -/
+theorem partitionedSSCDecision_mem_NP :
+    SSCDecision ∈ NP encSSCDecision ∧
+    PartitionedSSCDecision ∈ NP encPartitionedSSC := by
+  refine ⟨SSCDecision.mem_NP, ?_⟩
+  have hM_poly : ComputableInPolyTime
+      (fun x : PartitionedSSCInstance ↦ x.ssc.N * x.ssc.N) encPartitionedSSC encUnary := by
+    have hN := encSSCDecision_N_polyTime (encPartitionedSSC_ssc_polyTime id')
+    exact unary_mul' hN hN
+  have hExt : PartitionedSSCDecision =
+      {x | ∃ m : List Bool, m.length = x.ssc.N * x.ssc.N ∧ (x, m) ∈ partSSCSat} :=
+    Set.ext partitionedSSCDecision_iff_exists_partSSCSat
+  rw [hExt]
+  exact mem_NP_of_boundedBits_NP hM_poly partSSCSat_mem_NP
+
+/-- **Proposition 4.21 (`prop:ssc:ucp`, `main.tex:1309`) — UCP Specialization for Ideal SSC**:
 maximizing `uSSC d n data` over `k`-partitions (`optUCP`) decides existence of a `k`-partition
 `P ∈ kPartitions (Fin n) k` admitting a block-supported zero-diagonal self-representation `Z` with
-`nnzMat Z ≤ t` (for `t < n ^ 3`). -/
+`nnzMat Z ≤ t` (for `t < n ^ 3`). Per `main.tex:1267`, `uSSC` depends directly on the explicitly
+encoded coordinate matrix `data`. -/
 theorem ssc_ucp_specialization {d n k : ℕ} (data : List (List ℚ)) (dist : Fin n → Fin n → ℚ)
     (hk1 : 1 ≤ k) (hkle : k ≤ Fintype.card (Fin n)) {t : ℕ} (ht : t < n ^ 3) :
     - (t : ℚ) ≤ optUCP dist k (uSSC d n data) hk1 hkle ↔
@@ -928,7 +939,7 @@ theorem ssc_ucp_specialization {d n k : ℕ} (data : List (List ℚ)) (dist : Fi
   rw [le_optUCP_iff]
   exact exists_congr fun P ↦ and_congr_right fun _ ↦ neg_nat_le_uSSC_iff data P dist ht
 
-/-- **Lemma 4.21 (`lem:l0_nphard`, `main.tex:1320`) — `ℓ₀` Minimization is `NP`-Complete**:
+/-- **Lemma 4.22 (`lem:l0_nphard`, `main.tex:1320`) — `ℓ₀` Minimization is `NP`-Complete**:
 recalled directly from `PaperLib.Computability.Complexity.SparseLinearSystem_npComplete`. -/
 theorem l0_minimization_npComplete :
     NPComplete encSparseLinearSystem SparseLinearSystem :=
@@ -954,7 +965,7 @@ theorem uSSC_indiscrete_iff_mem_SSCDecision (x : SSCDecisionInstance) (hN : 1 �
     exact (hjnot (hCuniv ▸ mem_univ j)).elim
   exact ⟨fun ⟨⟨h1, h2, _⟩, h3⟩ ↦ ⟨h1, h2, h3⟩, fun ⟨h1, h2, h3⟩ ↦ ⟨⟨h1, h2, hblk_true⟩, h3⟩⟩
 
-/-- **Theorem 4.22 (`thm:ssc:nphard`, `main.tex:1325`) — NP-Hardness and NP-Completeness of Ideal
+/-- **Theorem 4.23 (`thm:ssc:nphard`, `main.tex:1325`) — NP-Hardness and NP-Completeness of Ideal
 SSC (`k = 1`)**: `SparseLinearSystem ≤_p SSCDecision`, and `SSCDecision` is `NP`-hard and
 `NP`-complete. -/
 theorem ideal_ssc_npComplete :
@@ -962,5 +973,281 @@ theorem ideal_ssc_npComplete :
     NPHard encSSCDecision SSCDecision ∧
     NPComplete encSSCDecision SSCDecision :=
   ⟨polyTimeReducible_SparseLinearSystem_SSCDecision, SSCDecision_npHard, SSCDecision_npComplete⟩
+
+private def yesPartSSC : PartitionedSSCInstance :=
+  ⟨⟨0, 1, [[]], 0⟩, 1, [0]⟩
+
+private lemma yesPartSSC_mem : yesPartSSC ∈ PartitionedSSCDecision := by
+  have hval : IsValidKAssign 1 1 [0] :=
+    ⟨le_rfl, le_rfl, rfl, fun i hi ↦ by interval_cases i; simp,
+      fun a ha ↦ ⟨0, by omega, by interval_cases a; rfl⟩⟩
+  refine ⟨hval, fun _ _ ↦ 0, ⟨fun r ↦ Fin.elim0 r, fun _ ↦ rfl, ?_⟩, by simp [nnzMat]⟩
+  intro _ _ _ _ _ _
+  rfl
+
+/-- Polynomial-time reduction from `SSCDecision` to `PartitionedSSCDecision` via `k = 1`
+(`main.tex:1316–1328`). -/
+def fromSSCToPartitioned (x : SSCDecisionInstance) : PartitionedSSCInstance :=
+  if decide (x.N = 0) then yesPartSSC else ⟨x, 1, List.replicate x.N 0⟩
+
+theorem computableInPolyTime_fromSSCToPartitioned :
+    ComputableInPolyTime fromSSCToPartitioned encSSCDecision encPartitionedSSC := by
+  have hN : ComputableInPolyTime SSCDecisionInstance.N encSSCDecision encUnary := by fun_prop
+  have hrep : ComputableInPolyTime (fun x : SSCDecisionInstance ↦ List.replicate x.N 0)
+      encSSCDecision (encList encNat) :=
+    ComputableInPolyTime.replicate hN (const 0)
+  unfold fromSSCToPartitioned
+  exact ite' (decide_eq' (unary_to_binary.comp hN) (const 0))
+    (const yesPartSSC) (encPartitionedSSC_mk_polyTime id' (const 1) hrep)
+
+theorem polyTimeReducible_SSCDecision_PartitionedSSCDecision :
+    PolyTimeReducible encSSCDecision encPartitionedSSC SSCDecision PartitionedSSCDecision := by
+  refine ⟨fromSSCToPartitioned, computableInPolyTime_fromSSCToPartitioned, fun x ↦ ?_⟩
+  unfold fromSSCToPartitioned
+  by_cases hx0 : x.N = 0
+  · simp only [decide_eq_true hx0, ↓reduceIte]
+    refine ⟨fun _ ↦ yesPartSSC_mem, fun _ ↦ ?_⟩
+    refine ⟨fun _ _ ↦ 0, fun _ j ↦ Fin.elim0 (hx0 ▸ j), fun j ↦ Fin.elim0 (hx0 ▸ j), ?_⟩
+    simp
+  · simp only [decide_eq_false hx0, Bool.false_eq_true, ↓reduceIte]
+    have hN1 : 1 ≤ x.N := Nat.pos_of_ne_zero hx0
+    have hval : IsValidKAssign x.N 1 (List.replicate x.N 0) :=
+      ⟨le_rfl, hN1, List.length_replicate,
+        fun i hi ↦ by simp [List.getD_eq_getElem?_getD, hi],
+        fun a ha ↦ ⟨0, hN1, by
+          interval_cases a
+          simp [List.getD_eq_getElem?_getD]⟩⟩
+    have hP_ind : (partitionOfAssign hval).parts = {univ} := by
+      ext C
+      simp only [partitionOfAssign_parts, mem_image, mem_range, mem_singleton]
+      constructor
+      · rintro ⟨a, ha, rfl⟩
+        interval_cases a
+        ext i
+        simp [List.getD_eq_getElem?_getD]
+      · intro hC
+        refine ⟨0, Nat.zero_lt_one, ?_⟩
+        rw [hC]
+        ext i
+        simp [List.getD_eq_getElem?_getD]
+    constructor
+    · rintro ⟨Z, hXZ, hdiag, hcard⟩
+      refine ⟨hval, Z, ⟨hXZ, hdiag, ?_⟩, hcard⟩
+      intro C hC _ _ j hjnot
+      rw [hP_ind, mem_singleton] at hC
+      exact (hjnot (hC ▸ mem_univ j)).elim
+    · rintro ⟨_, Z, ⟨hXZ, hdiag, _⟩, hcard⟩
+      exact ⟨Z, hXZ, hdiag, hcard⟩
+
+/-- `PartitionedSSCDecision` is `NP`-complete. -/
+theorem partitionedSSCDecision_npComplete :
+    NPComplete encPartitionedSSC PartitionedSSCDecision :=
+  ⟨partitionedSSCDecision_mem_NP.2,
+    SSCDecision_npHard.trans polyTimeReducible_SSCDecision_PartitionedSSCDecision⟩
+
+/-- Encoded instance `(ssc, k)` of the general `k`-partition ideal-SSC UCP decision problem
+(`main.tex:1309–1328`). -/
+@[ext]
+structure SSCUCPInput where
+  /-- Underlying `(d, N, data, budget)` SSC instance. -/
+  ssc : SSCDecisionInstance
+  /-- Target number of clusters `k`. -/
+  k : ℕ
+  deriving DecidableEq, Repr
+
+/-- Multi-tape Turing-machine encoding of `SSCUCPInput`. -/
+enc_structure encSSCUCP : SSCUCPInput where
+  ssc : encSSCDecision,
+  k : encNat
+
+attribute [local fun_prop] encSSCUCP_ssc_polyTime encSSCUCP_k_polyTime encSSCUCP_mk_polyTime
+
+/-- **General-`k` Ideal-SSC UCP Decision (`SSCUCPDecision`, `main.tex:1309–1328`)**: given
+`(d, N, data, budget, k)`, decide whether `1 ≤ k ≤ N` and there exists a `k`-partition
+`P ∈ kPartitions (Fin N) k` admitting a block-supported zero-diagonal self-representation `Z` with
+`‖Z‖₀ ≤ budget`. -/
+@[expose]
+def SSCUCPDecision : Set SSCUCPInput :=
+  {x | 1 ≤ x.k ∧ x.k ≤ x.ssc.N ∧
+    ∃ P ∈ kPartitions (Fin x.ssc.N) x.k,
+      ∃ Z : Fin x.ssc.N → Fin x.ssc.N → ℚ,
+        IsFeasibleBlockSSC (d := x.ssc.d) x.ssc.data P Z ∧ nnzMat Z ≤ x.ssc.budget}
+
+/-- Exact `optUCP` equivalence for `SSCUCPDecision` (`uSSC`, `main.tex:1309–1328`). -/
+theorem mem_sscUCPDecision_iff_le_optUCP (x : SSCUCPInput) (hk1 : 1 ≤ x.k)
+    (hkle : x.k ≤ x.ssc.N) (hbud : x.ssc.budget < x.ssc.N ^ 3)
+    (dist : Fin x.ssc.N → Fin x.ssc.N → ℚ) :
+    x ∈ SSCUCPDecision ↔
+      - (x.ssc.budget : ℚ) ≤ optUCP dist x.k (uSSC x.ssc.d x.ssc.N x.ssc.data) hk1
+        (by simpa [Fintype.card_fin] using hkle) := by
+  rw [ssc_ucp_specialization x.ssc.data dist hk1 (by simpa [Fintype.card_fin] using hkle) hbud]
+  exact ⟨fun ⟨_, _, h⟩ ↦ h, fun h ↦ ⟨hk1, hkle, h⟩⟩
+
+private def partBitsToAssign (N : ℕ) (w : List Bool) : List ℕ :=
+  (List.range N).map fun i ↦
+    ((List.range N).filter fun a ↦ w.getD (i * N + a) false).getD 0 0
+
+private theorem computableInPolyTime_partBitsToAssign :
+    ComputableInPolyTime (fun p : ℕ × List Bool ↦ partBitsToAssign p.1 p.2)
+      (encPair encUnary encBits) (encList encNat) := by
+  let E := encPair encUnary encBits
+  have hN : ComputableInPolyTime (fun p : ℕ × List Bool ↦ p.1) E encUnary := fst _ _
+  have hw : ComputableInPolyTime (fun p : ℕ × List Bool ↦ p.2) E encBits := snd _ _
+  have hrow : ComputableInPolyTime
+      (fun q : (ℕ × List Bool) × ℕ ↦
+        ((List.range q.1.1).filter fun a ↦ q.1.2.getD (q.2 * q.1.1 + a) false).getD 0 0)
+      (encPair E encUnary) encNat := by
+    have hfilt : ComputableInPolyTime
+        (fun q : (ℕ × List Bool) × ℕ ↦
+          (List.range q.1.1).filter fun a ↦ q.1.2.getD (q.2 * q.1.1 + a) false)
+        (encPair E encUnary) (encList encUnary) := by
+      refine filterWithInput (ComputableInPolyTime.range.comp (hN.comp (fst _ _))) ?_
+      have hidx : ComputableInPolyTime
+          (fun r : ((ℕ × List Bool) × ℕ) × ℕ ↦ r.1.2 * r.1.1.1 + r.2)
+          (encPair (encPair E encUnary) encUnary) encUnary :=
+        unary_add' (unary_mul' ((snd _ _).comp (fst _ _))
+          (hN.comp ((fst _ _).comp (fst _ _)))) (snd _ _)
+      exact bitsGetDWithInput (hw.comp ((fst _ _).comp (fst _ _))) hidx false
+    exact unary_to_binary.comp (listGetDWithInput hfilt (const 0) 0)
+  unfold partBitsToAssign
+  exact mapWithInput (ComputableInPolyTime.range.comp hN) hrow
+
+private lemma filter_range_eq_singleton {n v : ℕ} (hv : v < n) :
+    (List.range n).filter (fun a ↦ decide (a = v)) = [v] := by
+  induction n with
+  | zero => omega
+  | succ m ih =>
+    rw [List.range_succ, List.filter_append]
+    by_cases hlt : v < m
+    · rw [ih hlt]
+      simp [(Nat.ne_of_lt hlt).symm]
+    · have heq : v = m := by omega
+      subst heq
+      have hnone : ((List.range v).filter fun a ↦ decide (a = v)) = [] := by
+        rw [List.filter_eq_nil_iff]
+        intro a ha
+        rw [List.mem_range] at ha
+        simp [Nat.ne_of_lt ha]
+      simp [hnone]
+
+/-- `SSCUCPDecision` belongs to `NP`. -/
+theorem sscUCPDecision_mem_NP : SSCUCPDecision ∈ NP encSSCUCP := by
+  let S_ucp : Set (SSCUCPInput × List Bool) :=
+    {p | (⟨p.1.ssc, p.1.k, partBitsToAssign p.1.ssc.N p.2⟩,
+      p.2.drop (p.1.ssc.N * p.1.ssc.N)) ∈ partSSCSat}
+  have hS_NP : S_ucp ∈ NP (encPair encSSCUCP encBits) := by
+    refine PolyTimeReducible.mem_NP ⟨fun p ↦
+      (⟨p.1.ssc, p.1.k, partBitsToAssign p.1.ssc.N p.2⟩,
+        p.2.drop (p.1.ssc.N * p.1.ssc.N)), ?_, fun _ ↦ Iff.rfl⟩ partSSCSat_mem_NP
+    have h1 := encSSCUCP_ssc_polyTime
+      (fst _ _ : ComputableInPolyTime _ (encPair encSSCUCP encBits) _)
+    have h2 := encSSCUCP_k_polyTime (fst _ _ : ComputableInPolyTime _ (encPair encSSCUCP encBits) _)
+    have hN := encSSCDecision_N_polyTime h1
+    have hw : ComputableInPolyTime (fun p : SSCUCPInput × List Bool ↦ p.2)
+        (encPair encSSCUCP encBits) encBits := snd _ _
+    have hasg := computableInPolyTime_partBitsToAssign.comp (hN.prod hw)
+    have hdrop : ComputableInPolyTime
+        (fun p : SSCUCPInput × List Bool ↦ p.2.drop (p.1.ssc.N * p.1.ssc.N))
+        (encPair encSSCUCP encBits) encBits :=
+      (dropUnary (encA := encBool)).comp (hw.prod (unary_mul' hN hN))
+    exact (encPartitionedSSC_mk_polyTime h1 h2 hasg).prod hdrop
+  have hLen_poly : ComputableInPolyTime
+      (fun x : SSCUCPInput ↦ x.ssc.N * x.ssc.N + x.ssc.N * x.ssc.N) encSSCUCP encUnary := by
+    have hN := encSSCDecision_N_polyTime (encSSCUCP_ssc_polyTime id')
+    exact unary_add' (unary_mul' hN hN) (unary_mul' hN hN)
+  have hExt : SSCUCPDecision =
+      {x | ∃ w : List Bool, w.length = x.ssc.N * x.ssc.N + x.ssc.N * x.ssc.N ∧ (x, w) ∈ S_ucp} := by
+    ext x
+    set N := x.ssc.N
+    constructor
+    · rintro ⟨hk1, hkN, P, hPk, Z, hZ, hcard⟩
+      obtain ⟨assign, hval, rfl⟩ := exists_assign_of_mem_kPartitions hk1 hPk
+      obtain ⟨m, hmlen, hmSat⟩ :=
+        (partitionedSSCDecision_iff_exists_partSSCSat ⟨x.ssc, x.k, assign⟩).mp
+          ⟨hval, Z, hZ, hcard⟩
+      let w_part : List Bool := List.ofFn fun idx : Fin (N * N) ↦
+        decide (assign.getD (idx.1 / N) 0 = idx.1 % N)
+      have hwpart_len : w_part.length = N * N := List.length_ofFn
+      refine ⟨w_part ++ m, by rw [List.length_append, hwpart_len, hmlen], ?_⟩
+      have hdrop_eq : (w_part ++ m).drop (N * N) = m := by
+        simp [hwpart_len]
+      have hassign_eq : partBitsToAssign N (w_part ++ m) = assign := by
+        apply List.ext_getElem
+        · simp [partBitsToAssign, hval.2.2.1, N]
+        · intro i hi1 hi2
+          dsimp only [partBitsToAssign] at hi1 ⊢
+          have hiN : i < N := by simpa using hi1
+          have hNpos : 0 < N := lt_of_le_of_lt (Nat.zero_le i) hiN
+          have hrow_eq : ((List.range N).filter fun a ↦
+              (w_part ++ m).getD (i * N + a) false) = [assign.getD i 0] := by
+            have hpred : ∀ a ∈ List.range N,
+                (w_part ++ m).getD (i * N + a) false = decide (a = assign.getD i 0) := by
+              intro a ha
+              rw [List.mem_range] at ha
+              have hlt : i * N + a < N * N := by nlinarith
+              have hdiv : (i * N + a) / N = i := by
+                rw [Nat.mul_comm i N, Nat.mul_add_div hNpos, Nat.div_eq_of_lt ha, Nat.add_zero]
+              have hmod : (i * N + a) % N = a := by
+                rw [Nat.mul_add_mod', Nat.mod_eq_of_lt ha]
+              rw [List.getD_eq_getElem?_getD, List.getElem?_append_left (hwpart_len ▸ hlt)]
+              simp only [w_part, List.getElem?_ofFn, hlt, ↓reduceDIte, Option.getD_some, hdiv, hmod]
+              exact decide_eq_decide.mpr eq_comm
+            rw [List.filter_congr fun a ha ↦ hpred a ha]
+            exact filter_range_eq_singleton ((hval.2.2.2.1 i hiN).trans_le hkN)
+          rw [List.getElem_map, List.getElem_range, hrow_eq, List.getD_eq_getElem _ 0 (by simp),
+            List.getElem_singleton]
+          exact List.getD_eq_getElem assign 0 hi2
+      simpa [S_ucp, N, hdrop_eq, hassign_eq] using hmSat
+    · rintro ⟨w, hwlen, hSat⟩
+      have hmLen : (w.drop (N * N)).length = N * N := by
+        rw [List.length_drop, hwlen, Nat.add_sub_cancel_left]
+      obtain ⟨hval, Z, hZ, hcard⟩ :=
+        (partitionedSSCDecision_iff_exists_partSSCSat
+          ⟨x.ssc, x.k, partBitsToAssign N w⟩).mpr ⟨w.drop (N * N), hmLen, hSat⟩
+      exact ⟨hval.1, hval.2.1, partitionOfAssign hval, partitionOfAssign_mem_kPartitions hval,
+        Z, hZ, hcard⟩
+  rw [hExt]
+  exact mem_NP_of_boundedBits_NP hLen_poly hS_NP
+
+/-- `SSCUCPDecision` is `NP`-hard and `NP`-complete (`main.tex:1325–1328`). -/
+theorem polyTimeReducible_SSCDecision_SSCUCPDecision :
+    PolyTimeReducible encSSCDecision encSSCUCP SSCDecision SSCUCPDecision := by
+  refine ⟨fun x ↦ if decide (x.N = 0) then ⟨⟨0, 1, [[]], 0⟩, 1⟩ else ⟨x, 1⟩, ?_, fun x ↦ ?_⟩
+  · have hN : ComputableInPolyTime SSCDecisionInstance.N encSSCDecision encUnary := by fun_prop
+    exact ite' (decide_eq' (unary_to_binary.comp hN) (const 0))
+      (const (⟨⟨0, 1, [[]], 0⟩, 1⟩ : SSCUCPInput)) (encSSCUCP_mk_polyTime id' (const 1))
+  · by_cases hx0 : x.N = 0
+    · simp only [decide_eq_true hx0, ↓reduceIte]
+      constructor
+      · intro _
+        have hne : (univ : Finset (Fin 1)) ≠ ⊥ := by
+          rw [bot_eq_empty, ← nonempty_iff_ne_empty]
+          exact ⟨0, mem_univ _⟩
+        refine ⟨le_rfl, le_rfl, Finpartition.indiscrete hne, ?_, fun _ _ ↦ 0,
+          ⟨fun r ↦ Fin.elim0 r, fun _ ↦ rfl, fun C hC _ _ j hj ↦
+            (hj ((by simpa using hC : C = univ) ▸ mem_univ j)).elim⟩, by simp [nnzMat]⟩
+        simp [kPartitions]
+      · intro _
+        refine ⟨fun _ _ ↦ 0, fun _ j ↦ Fin.elim0 (hx0 ▸ j), fun j ↦ Fin.elim0 (hx0 ▸ j), ?_⟩
+        simp
+    · simp only [decide_eq_false hx0, Bool.false_eq_true, ↓reduceIte]
+      have hN1 : 1 ≤ x.N := Nat.pos_of_ne_zero hx0
+      have hne : (univ : Finset (Fin x.N)) ≠ ⊥ := by
+        rw [bot_eq_empty, ← nonempty_iff_ne_empty]
+        exact ⟨⟨0, hN1⟩, mem_univ _⟩
+      constructor
+      · rintro ⟨Z, hXZ, hdiag, hcard⟩
+        refine ⟨le_rfl, hN1, Finpartition.indiscrete hne, ?_, Z, ⟨hXZ, hdiag, ?_⟩, hcard⟩
+        · simp [kPartitions]
+        · intro C hC _ _ j hj
+          exact (hj ((by simpa using hC : C = univ) ▸ mem_univ j)).elim
+      · rintro ⟨_, _, _, _, Z, ⟨hXZ, hdiag, _⟩, hcard⟩
+        exact ⟨Z, hXZ, hdiag, hcard⟩
+
+theorem sscUCPDecision_npHard : NPHard encSSCUCP SSCUCPDecision :=
+  SSCDecision_npHard.trans polyTimeReducible_SSCDecision_SSCUCPDecision
+
+theorem sscUCPDecision_npComplete : NPComplete encSSCUCP SSCUCPDecision :=
+  ⟨sscUCPDecision_mem_NP, sscUCPDecision_npHard⟩
 
 end Papers.arxiv_2603_00210

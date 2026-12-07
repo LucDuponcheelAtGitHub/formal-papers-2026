@@ -2,7 +2,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Aksel Eruysal, S. Kaan Gürbüzer,
    "Asymptotic Bounds for Irredundant Covers of Square Grids by 2 x 2 Cards", arXiv:2609.10063
-   (v1), https://arxiv.org/abs/2609.10063v1. Original paper copyright (c) 2026 the author(s),
+   (v2), https://arxiv.org/abs/2609.10063v2. Original paper copyright (c) 2026 the author(s),
    licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without
    warranties (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications:
    mathematical statements and proofs translated and formalized in Lean 4; no endorsement by the
@@ -28,7 +28,7 @@ import Mathlib.Tactic.Ring
 # Parity and Protected Period-Four Lower Bounds
 
 This module formalizes Section 4 of Aksel Eruysal and S. Kaan Gürbüzer, *"Asymptotic Bounds for
-Irredundant Covers of Square Grids by `2 × 2` Cards"* (`arXiv:2609.10063v1`), under standard Lean
+Irredundant Covers of Square Grids by `2 × 2` Cards"* (`arXiv:2609.10063v2`), under standard Lean
 axioms: the product parity cover giving `F(m) ≥ ⌈m / 2⌉^2`, the infinite period-four staircase
 pattern on `ℤ × ℤ`, and the protected period-four staircase cover with boundary repairs proving
 `F(m) ≥ m^2 / 2 - 2 m + 3` for `m ≥ 6` and `liminf_{m → ∞} F(m) / m^2 ≥ 1 / 2`.
@@ -48,7 +48,7 @@ pattern on `ℤ × ℤ`, and the protected period-four staircase cover with boun
 
 ## Source correspondence
 
-- `arXiv:2609.10063v1`, Section 4: Theorem 4.1 (lines 982–1014), Lemma 4.2
+- `arXiv:2609.10063v2`, Section 4: Theorem 4.1 (lines 982–1014), Lemma 4.2
   `\label{lem:infinite-staircase}` (lines 1016–1054), Theorem 4.3
   `\label{thm:staircase-lower-bound}` (lines 1056–1202).
 

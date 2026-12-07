@@ -10,7 +10,11 @@ module
    endorsement by the original authors is implied. See README.md.
 -/
 
-public import PaperLib.Optimization.LinearProgramming.UnrestrictedDual
+public import Mathlib.Algebra.BigOperators.Group.Finset.Basic
+public import Mathlib.Basic.Real.Basic
+public import Mathlib.Data.Fintype.Defs
+
+import PaperLib.Optimization.LinearProgramming.UnrestrictedDual
 
 /-!
 # Grid Network, DC-OPF Duality, and LMP Welfare Theorems
@@ -58,25 +62,27 @@ Dispatch Mechanism and Its Fundamental Theorems*):
 ## Source correspondence
 
 - `managment_science_paper.tex` (`arXiv:2603.19530v1`):
-  `\label{p:dcOPF}`, `\label{eq:dcopf:angle}`–`\label{eq:dcopf:gmin}`, `\label{eq:gencost-dec}`.
+  Section 1.2 (Theorem 1), Section 2.1 (Eq. (DCOPF Model), Eqs. (1)–(6)), and Section 3.1
+  (Eq. (35)).
 
 ## Formalization Notes
 
-- `\label{thm:lmp:fft}`: pure generator LMP-profit maximization together with primal feasibility
-  does not prevent suboptimal congestion rents when multiple feasible line-flow patterns share the
-  same LMPs; `lmp_first_fundamental_theorem` therefore includes line-congestion complementary
-  slackness with respect to a supporting optimal dual `(dHat.rhoPos, dHat.rhoNeg)`.
+- Theorem 1 (sufficiency item): pure generator LMP-profit maximization together with primal
+  feasibility does not prevent suboptimal congestion rents when multiple feasible line-flow
+  patterns share the same LMPs; `lmp_first_fundamental_theorem` therefore includes
+  line-congestion complementary slackness with respect to a supporting optimal dual
+  `(dHat.rhoPos, dHat.rhoNeg)`.
 - Dual feasibility (`DCOPFDualFeasible`) matches the dual sign convention `\rho^+, \gamma^+ \le 0`,
   `\rho^-, \gamma^- \ge 0` used in the Combined Model constraints.
 -/
 
-@[expose] public section
+public section
 
 open scoped Matrix BigOperators
 
 namespace Papers.arxiv_2603_19530
 
-/-! ### Grid Network and DC-OPF Formulation (`p:dcOPF`) -/
+/-! ### Grid Network and DC-OPF Formulation (Eq. (DCOPF Model)) -/
 
 /-- Power grid network topology, physical line parameters, and generator cost/emission data. -/
 @[ext]
@@ -130,25 +136,28 @@ structure DCOPFDual (N G L : Type*) where
 section DCOPFTheory
 
 /-- Total generation cost `∑ g, c_g * P^G_g`. -/
+@[expose]
 def dcopfCost {N G L : Type*} [Fintype G] (net : GridNetwork N G L) (x : DCOPFPrimal N G L) : ℝ :=
   ∑ g : G, net.cost g * x.gen g
 
-@[simp, grind =]
+@[grind =]
 lemma dcopfCost_def {N G L : Type*} [Fintype G] (net : GridNetwork N G L)
     (x : DCOPFPrimal N G L) :
-    dcopfCost net x = ∑ g : G, net.cost g * x.gen g := rfl
+    dcopfCost net x = ∑ g : G, net.cost g * x.gen g := by rfl
 
 /-- Total carbon emissions `∑ g, σ_g * P^G_g`. -/
+@[expose]
 def dcopfEmissions {N G L : Type*} [Fintype G] (net : GridNetwork N G L)
     (x : DCOPFPrimal N G L) : ℝ :=
   ∑ g : G, net.sigma g * x.gen g
 
-@[simp, grind =]
+@[grind =]
 lemma dcopfEmissions_def {N G L : Type*} [Fintype G] (net : GridNetwork N G L)
     (x : DCOPFPrimal N G L) :
-    dcopfEmissions net x = ∑ g : G, net.sigma g * x.gen g := rfl
+    dcopfEmissions net x = ∑ g : G, net.sigma g * x.gen g := by rfl
 
-/-- DC power flow primal feasibility (`eq:dcopf:angle`–`eq:dcopf:gmin`) at nodal demand `load`. -/
+/-- DC power flow primal feasibility (Eqs. (1)–(6)) at nodal demand `load`. -/
+@[expose]
 def DCOPFFeasible {N G L : Type*} [Fintype G] [Fintype L] [DecidableEq N]
     (net : GridNetwork N G L) (load : N → ℝ) (x : DCOPFPrimal N G L) : Prop :=
   (∀ l : L, net.admittance l * (x.angle (net.lineFrom l) - x.angle (net.lineTo l)) -
@@ -172,9 +181,9 @@ lemma dcopfFeasible_def {N G L : Type*} [Fintype G] [Fintype L] [DecidableEq N]
         (∀ l : L, x.flow l ≤ net.fMax l) ∧
         (∀ l : L, -net.fMax l ≤ x.flow l) ∧
         (∀ g : G, x.gen g ≤ net.pMax g) ∧
-        (∀ g : G, net.pMin g ≤ x.gen g)) := rfl
+        (∀ g : G, net.pMin g ≤ x.gen g)) := by rfl
 
-@[simp, grind =]
+@[grind =]
 lemma dcopfFeasible_iff {N G L : Type*} [Fintype G] [Fintype L] [DecidableEq N]
     (net : GridNetwork N G L) (load : N → ℝ) (x : DCOPFPrimal N G L) :
     DCOPFFeasible net load x ↔
@@ -186,7 +195,7 @@ lemma dcopfFeasible_iff {N G L : Type*} [Fintype G] [Fintype L] [DecidableEq N]
         (∀ l : L, x.flow l ≤ net.fMax l) ∧
         (∀ l : L, -net.fMax l ≤ x.flow l) ∧
         (∀ g : G, x.gen g ≤ net.pMax g) ∧
-        (∀ g : G, net.pMin g ≤ x.gen g)) := Iff.rfl
+        (∀ g : G, net.pMin g ≤ x.gen g)) := by rfl
 
 /-- Any feasible DC-OPF dispatch witnesses nonnegativity of thermal line limits `f^{max}_l`. -/
 lemma DCOPFFeasible.fMax_nonneg {N G L : Type*} [Fintype G] [Fintype L] [DecidableEq N]
@@ -201,6 +210,7 @@ lemma DCOPFFeasible.pMin_le_pMax {N G L : Type*} [Fintype G] [Fintype L] [Decida
   fun g ↦ (hx.2.2.2.2.2 g).trans (hx.2.2.2.2.1 g)
 
 /-- DC-OPF primal optimality: feasible and minimizes generation cost `dcopfCost net x`. -/
+@[expose]
 def DCOPFOptimal {N G L : Type*} [Fintype G] [Fintype L] [DecidableEq N]
     (net : GridNetwork N G L) (load : N → ℝ) (x : DCOPFPrimal N G L) : Prop :=
   DCOPFFeasible net load x ∧
@@ -211,21 +221,22 @@ lemma dcopfOptimal_def {N G L : Type*} [Fintype G] [Fintype L] [DecidableEq N]
     DCOPFOptimal net load x =
       (DCOPFFeasible net load x ∧
         ∀ x' : DCOPFPrimal N G L, DCOPFFeasible net load x' →
-          dcopfCost net x ≤ dcopfCost net x') := rfl
+          dcopfCost net x ≤ dcopfCost net x') := by rfl
 
-@[simp, grind =]
+@[grind =]
 lemma dcopfOptimal_iff {N G L : Type*} [Fintype G] [Fintype L] [DecidableEq N]
     (net : GridNetwork N G L) (load : N → ℝ) (x : DCOPFPrimal N G L) :
     DCOPFOptimal net load x ↔
       (DCOPFFeasible net load x ∧
         ∀ x' : DCOPFPrimal N G L, DCOPFFeasible net load x' →
-          dcopfCost net x ≤ dcopfCost net x') := Iff.rfl
+          dcopfCost net x ≤ dcopfCost net x') := by rfl
 
 /-- DC-OPF dual feasibility matching the dual sign convention:
 `γ^+_g + γ^-_g + π_{bus(g)} = c_g`,
 `-z_l + ρ^+_l + ρ^-_l - π_{from(l)} + π_{to(l)} = 0`,
 `∑_{from=i} B_l z_l - ∑_{to=i} B_l z_l = 0`,
 `ρ^+, γ^+ ≤ 0`, `ρ^-, γ^- ≥ 0`. -/
+@[expose]
 def DCOPFDualFeasible {N G L : Type*} [Fintype L] [DecidableEq N]
     (net : GridNetwork N G L) (d : DCOPFDual N G L) : Prop :=
   (∀ g : G, d.gammaPos g + d.gammaNeg g + d.pi (net.genBus g) = net.cost g) ∧
@@ -249,9 +260,9 @@ lemma dcopfDualFeasible_def {N G L : Type*} [Fintype L] [DecidableEq N]
         (∀ l : L, d.rhoPos l ≤ 0) ∧
         (∀ l : L, 0 ≤ d.rhoNeg l) ∧
         (∀ g : G, d.gammaPos g ≤ 0) ∧
-        (∀ g : G, 0 ≤ d.gammaNeg g)) := rfl
+        (∀ g : G, 0 ≤ d.gammaNeg g)) := by rfl
 
-@[simp, grind =]
+@[grind =]
 lemma dcopfDualFeasible_iff {N G L : Type*} [Fintype L] [DecidableEq N]
     (net : GridNetwork N G L) (d : DCOPFDual N G L) :
     DCOPFDualFeasible net d ↔
@@ -263,10 +274,11 @@ lemma dcopfDualFeasible_iff {N G L : Type*} [Fintype L] [DecidableEq N]
         (∀ l : L, d.rhoPos l ≤ 0) ∧
         (∀ l : L, 0 ≤ d.rhoNeg l) ∧
         (∀ g : G, d.gammaPos g ≤ 0) ∧
-        (∀ g : G, 0 ≤ d.gammaNeg g)) := Iff.rfl
+        (∀ g : G, 0 ≤ d.gammaNeg g)) := by rfl
 
 /-- DC-OPF dual objective:
 `πᵀ P^D + (ρ⁺ - ρ⁻)ᵀ f^{max} + (γ⁺)ᵀ P^{max} + (γ⁻)ᵀ P^{min}`. -/
+@[expose]
 def dcopfDualObj {N G L : Type*} [Fintype N] [Fintype G] [Fintype L]
     (net : GridNetwork N G L) (load : N → ℝ) (d : DCOPFDual N G L) : ℝ :=
   (∑ i : N, d.pi i * load i) +
@@ -274,16 +286,17 @@ def dcopfDualObj {N G L : Type*} [Fintype N] [Fintype G] [Fintype L]
     (∑ g : G, d.gammaPos g * net.pMax g) +
     (∑ g : G, d.gammaNeg g * net.pMin g)
 
-@[simp, grind =]
+@[grind =]
 lemma dcopfDualObj_def {N G L : Type*} [Fintype N] [Fintype G] [Fintype L]
     (net : GridNetwork N G L) (load : N → ℝ) (d : DCOPFDual N G L) :
     dcopfDualObj net load d =
       (∑ i : N, d.pi i * load i) +
         (∑ l : L, (d.rhoPos l - d.rhoNeg l) * net.fMax l) +
         (∑ g : G, d.gammaPos g * net.pMax g) +
-        (∑ g : G, d.gammaNeg g * net.pMin g) := rfl
+        (∑ g : G, d.gammaNeg g * net.pMin g) := by rfl
 
 /-- DC-OPF dual optimality: feasible and maximizes `dcopfDualObj net load d`. -/
+@[expose]
 def DCOPFDualOptimal {N G L : Type*} [Fintype N] [Fintype G] [Fintype L] [DecidableEq N]
     (net : GridNetwork N G L) (load : N → ℝ) (d : DCOPFDual N G L) : Prop :=
   DCOPFDualFeasible net d ∧
@@ -295,15 +308,15 @@ lemma dcopfDualOptimal_def {N G L : Type*} [Fintype N] [Fintype G] [Fintype L] [
     DCOPFDualOptimal net load d =
       (DCOPFDualFeasible net d ∧
         ∀ d' : DCOPFDual N G L, DCOPFDualFeasible net d' →
-          dcopfDualObj net load d' ≤ dcopfDualObj net load d) := rfl
+          dcopfDualObj net load d' ≤ dcopfDualObj net load d) := by rfl
 
-@[simp, grind =]
+@[grind =]
 lemma dcopfDualOptimal_iff {N G L : Type*} [Fintype N] [Fintype G] [Fintype L] [DecidableEq N]
     (net : GridNetwork N G L) (load : N → ℝ) (d : DCOPFDual N G L) :
     DCOPFDualOptimal net load d ↔
       (DCOPFDualFeasible net d ∧
         ∀ d' : DCOPFDual N G L, DCOPFDualFeasible net d' →
-          dcopfDualObj net load d' ≤ dcopfDualObj net load d) := Iff.rfl
+          dcopfDualObj net load d' ≤ dcopfDualObj net load d) := by rfl
 
 /-- Reindex a nodal sum weighted over generators at each bus into a sum over generators. -/
 theorem sum_bus_gen_eq {N G : Type*} [Fintype N] [Fintype G] [DecidableEq N]
@@ -845,10 +858,11 @@ theorem dcopf_cost_eq_dualObj_of_optimal {N G L : Type*} [Fintype N] [Fintype G]
   have hge : dcopfCost net x ≤ dcopfDualObj net load d := hEq ▸ hd.2 dStar hdStar.1
   exact le_antisymm hge hle
 
-/-! ### LMP Welfare Theorems (`thm:lmp:sw`, `thm:lmp:fft`, `thm:lmp:sft`) -/
+/-! ### LMP Welfare Theorems (`Theorem 1`, `Eq. (35)`) -/
 
 /-- Decentralized profit-maximizing / cost-minimizing generator set `P^{G*}_g(LMP)`
-(`eq:gencost-dec`): `P^G_g ∈ [P^{min}_g, P^{max}_g]` minimizes `(c_g - LMP_{bus(g)}) * P^G_g`. -/
+(`Eq. (35)`): `P^G_g ∈ [P^{min}_g, P^{max}_g]` minimizes `(c_g - LMP_{bus(g)}) * P^G_g`. -/
+@[expose]
 def GenLMPBestResp {N G L : Type*} (net : GridNetwork N G L) (lmp : N → ℝ) (g : G)
     (pg : ℝ) : Prop :=
   net.pMin g ≤ pg ∧ pg ≤ net.pMax g ∧
@@ -860,16 +874,17 @@ lemma genLMPBestResp_def {N G L : Type*} (net : GridNetwork N G L) (lmp : N → 
     GenLMPBestResp net lmp g pg =
       (net.pMin g ≤ pg ∧ pg ≤ net.pMax g ∧
         ∀ pg', net.pMin g ≤ pg' → pg' ≤ net.pMax g →
-          (net.cost g - lmp (net.genBus g)) * pg ≤ (net.cost g - lmp (net.genBus g)) * pg') := rfl
+          (net.cost g - lmp (net.genBus g)) * pg ≤ (net.cost g - lmp (net.genBus g)) * pg') :=
+  by rfl
 
-@[simp, grind =]
+@[grind =]
 lemma genLMPBestResp_iff {N G L : Type*} (net : GridNetwork N G L) (lmp : N → ℝ) (g : G)
     (pg : ℝ) :
     GenLMPBestResp net lmp g pg ↔
       (net.pMin g ≤ pg ∧ pg ≤ net.pMax g ∧
         ∀ pg', net.pMin g ≤ pg' → pg' ≤ net.pMax g →
           (net.cost g - lmp (net.genBus g)) * pg ≤
-            (net.cost g - lmp (net.genBus g)) * pg') := Iff.rfl
+            (net.cost g - lmp (net.genBus g)) * pg') := by rfl
 
 /-- Complementary slackness at any optimal DC-OPF primal–dual pair yields generator LMP best
 response `GenLMPBestResp net d.pi g (x.gen g)` for every generator `g`. -/
@@ -893,9 +908,10 @@ lemma lmp_compSlack_of_dcopfOptimal {N G L : Type*} [Fintype N] [Fintype G] [Fin
   have h4 : d.gammaNeg g * (x.gen g - net.pMin g) = 0 := hcs.2.2.2 g
   nlinarith
 
-/-- **Second Fundamental Theorem of LMP Welfare (`thm:lmp:sft`)**: for any optimal DC-OPF dispatch
-`x`, there exists an LMP vector `π` (from an optimal DC-OPF dual) such that every generator's
-dispatch `x.gen g` solves its decentralized profit maximization problem `GenLMPBestResp net π g`. -/
+/-- **Second Fundamental Theorem of LMP Welfare (`Theorem 1`, necessity item)**: for any optimal
+DC-OPF dispatch `x`, there exists an LMP vector `π` (from an optimal DC-OPF dual) such that every
+generator's dispatch `x.gen g` solves its decentralized profit maximization problem
+`GenLMPBestResp net π g`. -/
 theorem lmp_second_fundamental_theorem {N G L : Type*} [Fintype N] [Fintype G] [Fintype L]
     [DecidableEq N] {net : GridNetwork N G L} {load : N → ℝ}
     {x : DCOPFPrimal N G L} (hx : DCOPFOptimal net load x) :
@@ -904,11 +920,11 @@ theorem lmp_second_fundamental_theorem {N G L : Type*} [Fintype N] [Fintype G] [
   obtain ⟨d, hd, _⟩ := dcopf_strong_duality_of_primalOptimal hx
   exact ⟨d.pi, ⟨d, hd, rfl⟩, lmp_compSlack_of_dcopfOptimal hx hd⟩
 
-/-- **First Fundamental Theorem of LMP Welfare (`thm:lmp:fft`)** (repaired statement including
-congestion-rent / market-clearing complementarity on lines): given any optimal DC-OPF primal–dual
-pair `(x̂, d̂)` with `LMP = d̂.pi`, any feasible dispatch `x` where every generator maximizes LMP
-profit (`GenLMPBestResp net d̂.pi g (x.gen g)`) and line flows satisfy complementary slackness with
-`(d̂.rhoPos, d̂.rhoNeg)` is globally optimal for `DCOPF(P^D)`.
+/-- **First Fundamental Theorem of LMP Welfare (`Theorem 1`, sufficiency item)** (repaired statement
+including congestion-rent / market-clearing complementarity on lines): given any optimal DC-OPF
+primal–dual pair `(x̂, d̂)` with `LMP = d̂.pi`, any feasible dispatch `x` where every generator
+maximizes LMP profit (`GenLMPBestResp net d̂.pi g (x.gen g)`) and line flows satisfy complementary
+slackness with `(d̂.rhoPos, d̂.rhoNeg)` is globally optimal for `DCOPF(P^D)`.
 (Without line-flow complementarity or global optimality, pure generator LMP-profit maximization
 plus feasibility does not prevent suboptimal congestion rents.) -/
 theorem lmp_first_fundamental_theorem {N G L : Type*} [Fintype N] [Fintype G] [Fintype L]

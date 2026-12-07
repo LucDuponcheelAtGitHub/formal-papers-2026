@@ -66,24 +66,22 @@ by D. Russell Luke, Titus Pinta, and Qinyu Yan), formalized under standard Lean 
 ## Source correspondence
 
 In `LukPinYan_arxiv.tex` (`arXiv:2607.20677v1`):
-- `\label{de: geod slp/dir devt/norm dir devt}` (lines 270–297): Section 1 declarations.
-- `\label{pr: dir dervt of cvx fct}` (Proposition 2.2, lines 303–329): Section 2 declarations.
-- `\label{pr: sum rules}`, `\eqref{eq: sum rules 1}`, `\eqref{eq: multi rules 1}`,
-  `\eqref{eq: sum rules 2}` (Proposition 2.3, lines 331–382) & Section 5 finite sum rule Eq. (50)
-  (lines 1129–1132): Section 3 declarations.
-- `\label{rm: truncation of geod}` (Remark 2.4, lines 383–397): Section 4 declarations.
-- `\label{th: FNC-P/FSC}`, `\eqref{eq: Fermat with dervt}`, `\eqref{eq: p-th growth}`,
-  `\eqref{eq: Fermat with slp}` (Theorem 2.5, lines 400–443): Section 5 declarations.
+- Definition 2.1 (lines 270–297): Section 1 declarations.
+- Proposition 2.2 (lines 303–329): Section 2 declarations.
+- Proposition 2.3, Eq. (12), Eq. (13), Eq. (14) (lines 331–382) &
+  Section 5 finite sum rule Eq. (50) (lines 1129–1132): Section 3 declarations.
+- Remark 2.4 (lines 383–397): Section 4 declarations.
+- Theorem 2.5, Eq. (16), Eq. (18), Eq. (19) (lines 400–443): Section 5 declarations.
 
 ## Formalization notes
 
-In Proposition 2.3 (`\label{pr: sum rules}`, `arXiv:2607.20677v1` lines 332–342), display
-`\eqref{eq: multi rules 1}` omits `λ ≥ 0` in the statement while line 361 of the proof uses
+In Proposition 2.3 (`arXiv:2607.20677v1` lines 332–342), display
+Eq. (13) omits `λ ≥ 0` in the statement while line 361 of the proof uses
 `λ ≥ 0`; for `λ < 0` on `G = ℝ` (`IsPUniformlyConvexMetricSpace ℝ 2 2`),
 `neg_scalar_dirSubderiv_counterexample` disproves `d⁻(λ f) = λ d⁻ f`, and
 `dirSubderiv_ofRealFn_const_mul_of_nonpos` / `dirSuperderiv_ofRealFn_const_mul_of_nonpos` give the
-dual identities for `λ ≤ 0` (`0 < λ` for scaling on `WithTop ℝ`). Also `\eqref{eq: sum rules 1}`
-for `d⁺` requires excluding `⊥ + ⊤` in `EReal`, while `\eqref{eq: sum rules 2}` holds for all
+dual identities for `λ ≤ 0` (`0 < λ` for scaling on `WithTop ℝ`). Also Eq. (12)
+for `d⁺` requires excluding `⊥ + ⊤` in `EReal`, while Eq. (14) holds for all
 `λ ∈ ℝ`. See `## Formalization Notes` in `Papers/arxiv_2607_20677/README.md`.
 -/
 
@@ -363,7 +361,7 @@ theorem diffQuotient_add {f g : G → WithTop ℝ} {x : G} (hxf : x ∈ effDom f
     EReal.left_distrib_of_nonneg_of_ne_top (EReal.coe_nonneg.2 (inv_nonneg.2 ht.le))
       (EReal.coe_ne_top t⁻¹)]
 
-/-- Superadditivity of `geodesicSubslope` (`\eqref{eq: sum rules 1}`, slope level). -/
+/-- Superadditivity of `geodesicSubslope` (Eq. (12), slope level). -/
 theorem le_geodesicSubslope_add {f g : G → WithTop ℝ} {x : G} (hxf : x ∈ effDom f)
     (hxg : x ∈ effDom g) (γ : CenteredGeodesic G x) :
     geodesicSubslope f x γ + geodesicSubslope g x γ ≤ geodesicSubslope (f + g) x γ := by
@@ -371,7 +369,7 @@ theorem le_geodesicSubslope_add {f g : G → WithTop ℝ} {x : G} (hxf : x ∈ e
     liminf_congr (eventually_nhdsWithin_of_forall fun _ ht ↦ diffQuotient_add hxf hxg γ ht)]
   exact EReal.le_liminf_add
 
-/-- Subadditivity of `geodesicSuperslope` (`\eqref{eq: sum rules 1}`, slope level), guarded
+/-- Subadditivity of `geodesicSuperslope` (Eq. (12), slope level), guarded
 against `⊥ + ⊤`. -/
 theorem geodesicSuperslope_add_le {f g : G → WithTop ℝ} {x : G} (hxf : x ∈ effDom f)
     (hxg : x ∈ effDom g) (γ : CenteredGeodesic G x)
@@ -382,7 +380,7 @@ theorem geodesicSuperslope_add_le {f g : G → WithTop ℝ} {x : G} (hxf : x ∈
   rw [limsup_congr (eventually_nhdsWithin_of_forall fun _ ht ↦ diffQuotient_add hxf hxg γ ht)]
   exact EReal.limsup_add_le h₁ h₂
 
-/-- Proposition 2.3, first inequality of `\eqref{eq: sum rules 1}`: superadditivity of
+/-- Proposition 2.3, first inequality of Eq. (12): superadditivity of
 `dirSubderiv` for `x ∈ effDom f ∩ effDom g`. -/
 theorem le_dirSubderiv_add {f g : G → WithTop ℝ} {x : G} (hxf : x ∈ effDom f)
     (hxg : x ∈ effDom g) (γ : CenteredGeodesic G x) :
@@ -391,7 +389,7 @@ theorem le_dirSubderiv_add {f g : G → WithTop ℝ} {x : G} (hxf : x ∈ effDom
   exact EReal.le_liminf_add.trans
     (liminf_le_liminf (Eventually.of_forall (le_geodesicSubslope_add hxf hxg)))
 
-/-- Proposition 2.3, second inequality of `\eqref{eq: sum rules 1}`: subadditivity of
+/-- Proposition 2.3, second inequality of Eq. (12): subadditivity of
 `dirSuperderiv` for `x ∈ effDom f ∩ effDom g`, guarded against `⊥ + ⊤`. -/
 theorem dirSuperderiv_add_le {f g : G → WithTop ℝ} {x : G} (hxf : x ∈ effDom f)
     (hxg : x ∈ effDom g) (γ : CenteredGeodesic G x)
@@ -418,8 +416,7 @@ private lemma diffQuotient_ofRealFn_const_mul (f : G → ℝ) (lam : ℝ) (x : G
       fun t ↦ (lam : EReal) * diffQuotient (ofRealFn f) x γ t := by
   ext t; rw [diffQuotient_ofRealFn, diffQuotient_ofRealFn, ← EReal.coe_mul]; congr 1; ring
 
-/-- Nonnegative scalar multiplication rule for `geodesicSubslope`
-(`\eqref{eq: multi rules 1}`). -/
+/-- Nonnegative scalar multiplication rule for `geodesicSubslope` (Eq. (13)). -/
 theorem geodesicSubslope_ofRealFn_const_mul_of_nonneg (f : G → ℝ) {lam : ℝ} (hlam : 0 ≤ lam)
     (x : G) (γ : CenteredGeodesic G x) :
     geodesicSubslope (ofRealFn (fun z ↦ lam * f z)) x γ =
@@ -429,8 +426,7 @@ theorem geodesicSubslope_ofRealFn_const_mul_of_nonneg (f : G → ℝ) {lam : ℝ
   exact EReal.liminf_const_mul_of_nonneg_of_ne_top
     (EReal.coe_nonneg.2 hlam) (EReal.coe_ne_top lam)
 
-/-- Nonnegative scalar multiplication rule for `geodesicSuperslope`
-(`\eqref{eq: multi rules 1}`). -/
+/-- Nonnegative scalar multiplication rule for `geodesicSuperslope` (Eq. (13)). -/
 theorem geodesicSuperslope_ofRealFn_const_mul_of_nonneg (f : G → ℝ) {lam : ℝ} (hlam : 0 ≤ lam)
     (x : G) (γ : CenteredGeodesic G x) :
     geodesicSuperslope (ofRealFn (fun z ↦ lam * f z)) x γ =
@@ -440,7 +436,7 @@ theorem geodesicSuperslope_ofRealFn_const_mul_of_nonneg (f : G → ℝ) {lam : �
   exact EReal.limsup_const_mul_of_nonneg_of_ne_top
     (EReal.coe_nonneg.2 hlam) (EReal.coe_ne_top lam)
 
-/-- Proposition 2.3 (`\eqref{eq: multi rules 1}`) for `dirSubderiv`, `f : G → ℝ`, `0 ≤ lam`. -/
+/-- Proposition 2.3 (Eq. (13)) for `dirSubderiv`, `f : G → ℝ`, `0 ≤ lam`. -/
 theorem dirSubderiv_ofRealFn_const_mul_of_nonneg (f : G → ℝ) {lam : ℝ} (hlam : 0 ≤ lam)
     (x : G) (γ : CenteredGeodesic G x) :
     dirSubderiv (ofRealFn (fun z ↦ lam * f z)) x γ =
@@ -450,8 +446,7 @@ theorem dirSubderiv_ofRealFn_const_mul_of_nonneg (f : G → ℝ) {lam : ℝ} (hl
   exact EReal.liminf_const_mul_of_nonneg_of_ne_top
     (EReal.coe_nonneg.2 hlam) (EReal.coe_ne_top lam)
 
-/-- Proposition 2.3 (`\eqref{eq: multi rules 1}`) for `dirSuperderiv`, `f : G → ℝ`, and
-`0 ≤ lam`. -/
+/-- Proposition 2.3 (Eq. (13)) for `dirSuperderiv`, `f : G → ℝ`, and `0 ≤ lam`. -/
 theorem dirSuperderiv_ofRealFn_const_mul_of_nonneg (f : G → ℝ) {lam : ℝ} (hlam : 0 ≤ lam)
     (x : G) (γ : CenteredGeodesic G x) :
     dirSuperderiv (ofRealFn (fun z ↦ lam * f z)) x γ =
@@ -558,7 +553,7 @@ theorem dirSuperderiv_map_const_mul_of_pos {f : G → WithTop ℝ} {lam : ℝ} (
   exact EReal.limsup_const_mul_of_nonneg_of_ne_top
     (EReal.coe_nonneg.2 hlam.le) (EReal.coe_ne_top lam)
 
-/-- Genuine-carrier counterexample to `\eqref{eq: multi rules 1}` without `0 ≤ lam` on `G = ℝ`
+/-- Genuine-carrier counterexample to Eq. (13) without `0 ≤ lam` on `G = ℝ`
 (`IsPUniformlyConvexMetricSpace ℝ 2 2`): at `x = 0`, `γ = γ_{[0, 1]}`, and `lam = -1 < 0`, both
 `d⁻(λ f)(x)[γ] ≠ λ d⁻ f(x)[γ]` and `S⁻(λ f)(x)[γ] ≠ λ S⁻ f(x)[γ]`. -/
 theorem neg_scalar_dirSubderiv_counterexample :
@@ -702,7 +697,7 @@ theorem normDirDeriv_ofRealFn_linear_comb_of_radial {f g : G → ℝ} {x : G}
     dirDeriv_ofRealFn_linear_comb_of_radial lam hf hg]
   ring
 
-/-- Proposition 2.3 (`\eqref{eq: sum rules 2}`): if `ofRealFn f` and `ofRealFn g` are
+/-- Proposition 2.3 (Eq. (14)): if `ofRealFn f` and `ofRealFn g` are
 directionally differentiable at `x` in direction `γ`, then for **every** `lam : ℝ`,
 `ofRealFn (fun z ↦ lam * f z + g z)` is directionally differentiable at `x` in direction `γ`. -/
 theorem IsDirDiffAt.linear_comb {f g : G → ℝ} {x : G} {γ : CenteredGeodesic G x} (lam : ℝ)
@@ -754,7 +749,7 @@ theorem IsDirDiffAt.add {f g : G → ℝ} {x : G} {γ : CenteredGeodesic G x}
     IsDirDiffAt (ofRealFn (fun z ↦ f z + g z)) x γ := by
   simpa only [one_mul] using hf.linear_comb 1 hg
 
-/-- Proposition 2.3 (`\eqref{eq: sum rules 2}`): `dirDeriv` of `lam * f + g` for all `lam : ℝ`. -/
+/-- Proposition 2.3 (Eq. (14)): `dirDeriv` of `lam * f + g` for all `lam : ℝ`. -/
 theorem dirDeriv_ofRealFn_linear_comb {f g : G → ℝ} {x : G} {γ : CenteredGeodesic G x} (lam : ℝ)
     (hf : IsDirDiffAt (ofRealFn f) x γ) (hg : IsDirDiffAt (ofRealFn g) x γ) :
     dirDeriv (ofRealFn (fun z ↦ lam * f z + g z)) x γ =
@@ -896,7 +891,7 @@ private lemma diffQuotient_ofEndpoint_trunc_eventuallyEq (f : G → WithTop ℝ)
     uniqueGeodesic_trunc x y ⟨hlam.1.le, hlam.2⟩ ⟨ht.1.le, ht.2⟩,
     ereal_coe_mul_div_coe_mul _ hlam.1.ne' t]
 
-/-- Remark 2.4 (`\label{rm: truncation of geod}`, line 390): for `lam ∈ Ioc 0 1` and
+/-- Remark 2.4 (line 390): for `lam ∈ Ioc 0 1` and
 `z = uniqueGeodesic x y lam`, `S⁻ f(x)[γ_{[x,z]}] = λ S⁻ f(x)[γ_{[x,y]}]`. -/
 theorem geodesicSubslope_ofEndpoint_trunc (f : G → WithTop ℝ) (x y : G) {lam : ℝ}
     (hlam : lam ∈ Ioc (0 : ℝ) 1) :
@@ -937,7 +932,7 @@ theorem HasRadialDirDerivAt.ofEndpoint_trunc {f : G → WithTop ℝ} {x y : G} {
     h.geodesicSuperslope_eq, ← EReal.coe_mul]
   exact ⟨(hasRadialDirDerivAt_iff.1 h).1, rfl, EReal.coe_ne_bot _, EReal.coe_ne_top _⟩
 
-/-- Remark 2.4 (`\label{rm: truncation of geod}`, line 396):
+/-- Remark 2.4 (line 396):
 `df(x)[γ_{[x,z]}] = λ df(x)[γ_{[x,y]}]` for `z = uniqueGeodesic x y lam` and `lam ∈ Ioc 0 1`. -/
 theorem dirDeriv_ofEndpoint_trunc (f : G → WithTop ℝ) (x y : G) {lam : ℝ}
     (hlam : lam ∈ Ioc (0 : ℝ) 1) :
@@ -946,7 +941,7 @@ theorem dirDeriv_ofEndpoint_trunc (f : G → WithTop ℝ) (x y : G) {lam : ℝ}
   rw [dirDeriv_def, dirDeriv_def, geodesicSubslope_ofEndpoint_trunc f x y hlam,
     toReal_coe_mul_of_nonneg hlam.1.le]
 
-/-- Remark 2.4 (`\label{rm: truncation of geod}`, line 396): scale invariance of `normDirDeriv`
+/-- Remark 2.4 (line 396): scale invariance of `normDirDeriv`
 under geodesic prefix truncation `z = uniqueGeodesic x y lam` for `lam ∈ Ioc 0 1`. -/
 theorem normDirDeriv_ofEndpoint_trunc (f : G → WithTop ℝ) (x y : G) {lam : ℝ}
     (hlam : lam ∈ Ioc (0 : ℝ) 1) :
@@ -977,7 +972,7 @@ private lemma tendsto_truncMap {x y : G} {lam : ℝ} (hlam : lam ∈ Ioc (0 : �
     CenteredGeodesic.endpoint_ofEndpoint, CenteredGeodesic.endpointIsometryEquiv_symm_apply] using
     (hΦ_cont.continuousAt (x := CenteredGeodesic.ofEndpoint x y)).tendsto
 
-/-- Remark 2.4 (`\label{rm: truncation of geod}`, line 394): in a `p`-uniformly convex metric
+/-- Remark 2.4 (line 394): in a `p`-uniformly convex metric
 space, `d⁻ f(x)[γ_{[x,z]}] ≤ λ d⁻ f(x)[γ_{[x,y]}]` for `lam ∈ Ioc 0 1` and
 `z = uniqueGeodesic x y lam`. -/
 theorem dirSubderiv_ofEndpoint_trunc_le (f : G → WithTop ℝ) (x y : G) {lam : ℝ}
@@ -1065,14 +1060,14 @@ theorem IsLocalMinimizer.geodesicSubslope_nonneg_all {f : G → WithTop ℝ} {xB
   rw [geodesicSubslope_def]
   exact (liminf_const (0 : EReal)).symm.trans_le (liminf_le_liminf hev)
 
-/-- First-order necessary slope condition (`\eqref{eq: Fermat with slp}`): at a local minimizer
+/-- First-order necessary slope condition (Eq. (19)): at a local minimizer
 `xBar`, `0 ≤ S⁻ f(xBar)[γ_{[xBar, y]}]` for all `y : G`. -/
 theorem IsLocalMinimizer.geodesicSubslope_nonneg {f : G → WithTop ℝ} {xBar : G}
     (hmin : IsLocalMinimizer f xBar) (y : G) :
     0 ≤ geodesicSubslope f xBar (CenteredGeodesic.ofEndpoint xBar y) :=
   hmin.geodesicSubslope_nonneg_all (CenteredGeodesic.ofEndpoint xBar y)
 
-/-- Theorem 2.5, necessary condition (`\label{th: FNC-P/FSC}`, `\eqref{eq: Fermat with dervt}`):
+/-- Theorem 2.5, necessary condition (Eq. (16)):
 if `xBar` is a local minimizer of `f`, then `0 ≤ d⁻ f(xBar)[γ_{[xBar, y]}]` for all `y : G`. -/
 theorem IsLocalMinimizer.dirSubderiv_nonneg {f : G → WithTop ℝ} {xBar : G}
     (hmin : IsLocalMinimizer f xBar) (y : G) :
@@ -1101,7 +1096,7 @@ theorem geodesicSubslope_nonneg_of_mem_argminOn {U : Set G} {f : G → WithTop �
   rw [geodesicSubslope_def]
   exact (liminf_const (0 : EReal)).symm.trans_le (liminf_le_liminf hev)
 
-/-- Relaxed constrained sufficient condition (`\eqref{eq: Fermat with slp}` on `U`). -/
+/-- Relaxed constrained sufficient condition (Eq. (19) on `U`). -/
 theorem mem_argminOn_of_geodesicSubslope_nonneg {U : Set G} {f : G → WithTop ℝ} {xBar : G}
     (hf : IsGeodesicallyConvexOn U f) (hxU : xBar ∈ U) (hxDom : xBar ∈ effDom f)
     (hslope : ∀ y ∈ U, 0 ≤ geodesicSubslope f xBar (CenteredGeodesic.ofEndpoint xBar y)) :
@@ -1113,7 +1108,7 @@ theorem mem_argminOn_of_geodesicSubslope_nonneg {U : Set G} {f : G → WithTop �
   rw [← WithTop.toEReal_le_toEReal_iff, hfx, WithTop.toEReal_coe]
   exact (EReal.sub_nonneg (.inr (EReal.coe_ne_top fx)) (.inr (EReal.coe_ne_bot fx))).1 hle
 
-/-- Constrained sufficient condition (`\eqref{eq: Fermat with dervt}` on `U`). -/
+/-- Constrained sufficient condition (Eq. (16) on `U`). -/
 theorem mem_argminOn_of_dirSubderiv_nonneg {U : Set G} {f : G → WithTop ℝ} {xBar : G}
     (hf : IsGeodesicallyConvexOn U f) (hxU : xBar ∈ U) (hxDom : xBar ∈ effDom f)
     (hsub : ∀ y ∈ U, 0 ≤ dirSubderiv f xBar (CenteredGeodesic.ofEndpoint xBar y)) :
@@ -1122,7 +1117,7 @@ theorem mem_argminOn_of_dirSubderiv_nonneg {U : Set G} {f : G → WithTop ℝ} {
     (hsub y hyU).trans
       (dirSubderiv_le_geodesicSubslope f xBar (CenteredGeodesic.ofEndpoint xBar y))
 
-/-- Relaxed global sufficient condition (`\eqref{eq: Fermat with slp}`). -/
+/-- Relaxed global sufficient condition (Eq. (19)). -/
 theorem mem_argmin_of_geodesicSubslope_nonneg {f : G → WithTop ℝ} {xBar : G}
     (hf : IsGeodesicallyConvexOn univ f) (hxDom : xBar ∈ effDom f)
     (hslope : ∀ y : G, 0 ≤ geodesicSubslope f xBar (CenteredGeodesic.ofEndpoint xBar y)) :
@@ -1130,8 +1125,7 @@ theorem mem_argmin_of_geodesicSubslope_nonneg {f : G → WithTop ℝ} {xBar : G}
   argmin_def f ▸ mem_argminOn_of_geodesicSubslope_nonneg hf (mem_univ xBar) hxDom
     fun y _ ↦ hslope y
 
-/-- Theorem 2.5, convex sufficient condition (`\label{th: FNC-P/FSC}`,
-`\eqref{eq: Fermat with dervt}`). -/
+/-- Theorem 2.5, convex sufficient condition (Eq. (16)). -/
 theorem mem_argmin_of_dirSubderiv_nonneg {f : G → WithTop ℝ} {xBar : G}
     (hf : IsGeodesicallyConvexOn univ f) (hxDom : xBar ∈ effDom f)
     (hsub : ∀ y : G, 0 ≤ dirSubderiv f xBar (CenteredGeodesic.ofEndpoint xBar y)) :
@@ -1146,7 +1140,7 @@ theorem mem_argmin_iff_dirSubderiv_nonneg {f : G → WithTop ℝ} {xBar : G}
   ⟨fun hx ↦ (mem_argmin_imp_isLocalMinimizer hx).dirSubderiv_nonneg,
     mem_argmin_of_dirSubderiv_nonneg hf hxDom⟩
 
-/-- Constrained pointwise `p`-th order growth (`\eqref{eq: p-th growth}` on `U`) from nonnegative
+/-- Constrained pointwise `p`-th order growth (Eq. (18) on `U`) from nonnegative
 geodesic subslopes. -/
 theorem pth_order_growth_on_of_geodesicSubslope_nonneg {U : Set G} {p μ : ℝ}
     {f : G → WithTop ℝ} {xBar : G} (hf : IsStronglyGeodesicallyConvexOn U p μ f) (hxU : xBar ∈ U)
@@ -1157,7 +1151,7 @@ theorem pth_order_growth_on_of_geodesicSubslope_nonneg {U : Set G} {p μ : ℝ}
   simpa only [zero_add] using (add_le_add (hslope y hyU) le_rfl).trans
     (geodesicSubslope_add_le_of_stronglyConvexOn hf hxU hyU hxDom)
 
-/-- Constrained pointwise `p`-th order growth (`\eqref{eq: p-th growth}` on `U`) from nonnegative
+/-- Constrained pointwise `p`-th order growth (Eq. (18) on `U`) from nonnegative
 directional subderivatives. -/
 theorem pth_order_growth_on_of_dirSubderiv_nonneg {U : Set G} {p μ : ℝ} {f : G → WithTop ℝ}
     {xBar : G} (hf : IsStronglyGeodesicallyConvexOn U p μ f) (hxU : xBar ∈ U)
@@ -1169,7 +1163,7 @@ theorem pth_order_growth_on_of_dirSubderiv_nonneg {U : Set G} {p μ : ℝ} {f : 
     (fun z hzU ↦ (hsub z hzU).trans (dirSubderiv_le_geodesicSubslope f xBar
       (CenteredGeodesic.ofEndpoint xBar z))) hyU
 
-/-- Global pointwise `p`-th order growth (`\eqref{eq: p-th growth}`, line 436). -/
+/-- Global pointwise `p`-th order growth (Eq. (18), line 436). -/
 theorem pth_order_growth_of_dirSubderiv_nonneg {p μ : ℝ} {f : G → WithTop ℝ} {xBar : G}
     (hf : IsStronglyGeodesicallyConvexOn univ p μ f) (hxDom : xBar ∈ effDom f)
     (hsub : ∀ y : G, 0 ≤ dirSubderiv f xBar (CenteredGeodesic.ofEndpoint xBar y)) (y : G) :
@@ -1226,7 +1220,7 @@ theorem argmin_eq_singleton_of_geodesicSubslope_nonneg {p μ : ℝ} {f : G → W
   argmin_def f ▸ argminOn_eq_singleton_of_geodesicSubslope_nonneg hf hμ (mem_univ xBar) hxDom
     fun y _ ↦ hslope y
 
-/-- Theorem 2.5, strongly convex uniqueness (`\label{th: FNC-P/FSC}`, line 405):
+/-- Theorem 2.5, strongly convex uniqueness (line 405):
 `argmin f = {xBar}` under `0 < μ`, `xBar ∈ effDom f`, and `0 ≤ d⁻ f(xBar)[γ_{[xBar, y]}]`. -/
 theorem argmin_eq_singleton_of_dirSubderiv_nonneg {p μ : ℝ} {f : G → WithTop ℝ} {xBar : G}
     (hf : IsStronglyGeodesicallyConvexOn univ p μ f) (hμ : 0 < μ) (hxDom : xBar ∈ effDom f)

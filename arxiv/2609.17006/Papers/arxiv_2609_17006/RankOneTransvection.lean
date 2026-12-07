@@ -18,11 +18,11 @@ import TauCeti.LinearAlgebra.Matrix.GeneralLinearGroup.Unipotent
 import TauCeti.LinearAlgebra.Unimodular
 
 /-!
-# Rank-One Operators, Transvections, and Unipotence (`arXiv:2609.17006v1`)
+# Rank-One Operators, Transvections, and Unipotence (`arXiv:2609.17006v2`)
 
 This module formalizes the rank-one operator calculus, rank-one transvections, unimodular direction
 vectors, standard-basis nonvanishing, and matrix unipotence from the opening sections of Ihechukwu
-Chinyere, *Unipotence of a double commutator with transvections* (`arXiv:2609.17006v1`).
+Chinyere, *Unipotence of a double commutator with transvections* (`arXiv:2609.17006v2`).
 
 Rank-one operators $x \mapsto f(x) \cdot u$ are represented directly by Mathlib's
 `LinearMap.smulRight f u` in `Module.End R V` and by `LinearMap.toMatrix' (f.smulRight u)` in

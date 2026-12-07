@@ -12,7 +12,7 @@ module
 
 public import «Papers».arxiv_2603_18903.AuxiliaryMDP
 public import PaperLib.Optimization.Control.DiscountedMDP
-public import Mathlib.Data.Real.Basic
+public import Mathlib.Basic.Real.Basic
 public import Mathlib.Data.Finset.Basic
 
 import Mathlib.Algebra.BigOperators.Group.Finset.Basic
@@ -22,24 +22,24 @@ import Mathlib.Tactic.Linarith
 import Mathlib.Tactic.NormNum
 
 /-!
-# Off-Diagonal Counterexamples for Energy-Cost Reward `r̂₂` (Theorem 2.5)
+# Off-Diagonal Counterexamples for Energy-Cost Reward `r̂₂` (Theorem 2.3)
 
 Formalizes exact rational Bellman fixed-point counterexamples to the literal off-diagonal tie and
-`i = L - 2` column formulas in Theorem 2.5 (`\label{thm2}`, lines 726–737) and Section 3.2
-(`lines 888–1029`) of Baldassarri and de Jongh (`arXiv:2603.18903`):
+`i = L - 2` column formulas in Theorem 2.3 (`Final_2.0__October_2025_.tex:726-737`) and Section 3.2
+(`lines 888–1029`) of Baldassarri and de Jongh (`arXiv:2603.18903v1`):
 
-1. `Papers.«arxiv-2603.18903».not_thm2_off_diagonal_tie_example`: For `L = 6`, `U = 1`, `λ = 1 / 2`
-   at `s = (3, 2)` (`2 ≤ j < i < L - 2`), the `1 / 6` corner-sliding penalty in `(2.24b)` causes
+1. `Papers.arxiv_2603_18903.not_thm2_off_diagonal_tie_example`: For `L = 6`, `U = 1`, `λ = 1 / 2`
+   at `s = (3, 2)` (`2 ≤ j < i < L - 2`), the `1 / 6` corner-sliding penalty in `(2.21)` causes
    `Q^*(s, b₁') < Q^*(s, b₂')`, refuting `A^*(i, j) = {b₁', b₂'}` for off-diagonal interior
    states.
-2. `Papers.«arxiv-2603.18903».not_thm2_L_minus_2_col_example`: For `L = 5`, `U = 1`, `λ = 9 / 10`
+2. `Papers.arxiv_2603_18903.not_thm2_L_minus_2_col_example`: For `L = 5`, `U = 1`, `λ = 9 / 10`
    at `s = (3, 2)` where `i = L - 2 = 3`, `Q^*(s, b₁') < Q^*(s, b₂')`, refuting
    `A^*(L - 2, j) = {b₁'}`.
 
 ## Source correspondence
 
-Anchored to `Final_2.0__October_2025_.tex` (`arXiv:2603.18903`):
-- Theorem 2.5 (`\label{thm2}`, lines 726–737) and Section 3.2 (`\eqref{rec_6}`, line 899).
+Anchored to `Final_2.0__October_2025_.tex` (`arXiv:2603.18903v1`):
+- Theorem 2.3 (lines 726–737) and Section 3.2 (equation `(3.27)`, line 899).
 -/
 
 public section
@@ -47,6 +47,7 @@ public section
 namespace Papers.arxiv_2603_18903
 
 open Optimization
+open scoped Papers.arxiv_2603_18903 Papers.arxiv_2603_18903.AuxAction
 
 section QValueHelpers
 private theorem sum_two_weighted {L : ℕ} (s t : AuxState L) (hts : t ≠ s) (c₁ c₂ : ℝ)
@@ -364,10 +365,11 @@ private theorem bellmanOptOp_ceVal6 :
         (by omega)]; split_ifs <;> simp [ceVal6, hiL, hsj] at *; norm_num at *)
   · simp [ceVal6, hiL, hjL]
 
-/-- Counterexample to the literal off-diagonal tie claim of Theorem 2.5 (`\label{thm2}`,
-line 734): for `L = 6`, `U = 1`, `λ = 1 / 2` at the interior off-diagonal state `s = (3, 2)`
-(`2 ≤ j < i ≤ L - 3`), `Q^*(s, b₁') = -25231 / 6318 < -4205 / 1053 = Q^*(s, b₂')`, so any
-decision rule choosing `d(3, 2) = b₁'` violates `IsOptimal d`. -/
+/-- Counterexample to the literal off-diagonal tie claim of Theorem 2.3
+(`Final_2.0__October_2025_.tex:734`): for `L = 6`, `U = 1`, `λ = 1 / 2` at the interior
+off-diagonal state `s = (3, 2)` (`2 ≤ j < i ≤ L - 3`),
+`Q^*(s, b₁') = -25231 / 6318 < -4205 / 1053 = Q^*(s, b₂')`, so any decision rule choosing
+`d(3, 2) = b₁'` violates `IsOptimal d`. -/
 theorem not_thm2_off_diagonal_tie_example :
     let M := auxMDP2 6 1 (1 / 2) (by decide) (by norm_num) (by norm_num)
     let vStar := ContractingWith.fixedPoint M.bellmanOptOp M.contractingWith_bellmanOptOp
@@ -458,10 +460,10 @@ private theorem bellmanOptOp_ceVal5 :
         (by omega)]; split_ifs <;> simp [ceVal5, hiL, hsj] at *; norm_num at *)
   · simp [ceVal5, hiL, hjL]
 
-/-- Counterexample to the literal `i = L - 2` column formula of Theorem 2.5 (`\label{thm2}`,
-line 732): for `L = 5`, `U = 1`, `λ = 9 / 10` at `s = (3, 2)` (`i = L - 2 = 3`, `j = 2`),
-`Q^*(s, b₁') = -50324 / 5551 < -49250 / 5551 = Q^*(s, b₂')`, so choosing `d(L - 2, 2) = b₁'`
-is strictly suboptimal. -/
+/-- Counterexample to the literal `i = L - 2` column formula of Theorem 2.3
+(`Final_2.0__October_2025_.tex:732`): for `L = 5`, `U = 1`, `λ = 9 / 10` at `s = (3, 2)`
+(`i = L - 2 = 3`, `j = 2`), `Q^*(s, b₁') = -50324 / 5551 < -49250 / 5551 = Q^*(s, b₂')`, so
+choosing `d(L - 2, 2) = b₁'` is strictly suboptimal. -/
 theorem not_thm2_L_minus_2_col_example :
     let M := auxMDP2 5 1 (9 / 10) (by decide) (by norm_num) (by norm_num)
     let vStar := ContractingWith.fixedPoint M.bellmanOptOp M.contractingWith_bellmanOptOp
@@ -494,7 +496,7 @@ theorem not_thm2_L_minus_2_col_example :
   rw [hds] at hmem
   linarith [hmem.2, hle]
 
-/-- Literal action set `A^*(i, j)` written in Theorem 2.5 (`\label{thm2}`, lines 729–735),
+/-- Literal action set `A^*(i, j)` written in Theorem 2.3 (`Final_2.0__October_2025_.tex:729-735`),
 omitting `(L, L)` (yielding `∅` at `(L, L)`). -/
 def literalOptActions2 (L : ℕ) (s : AuxState L) : Finset AuxAction :=
   if s.i = L ∧ s.j = L then ∅
@@ -504,8 +506,17 @@ def literalOptActions2 (L : ℕ) (s : AuxState L) : Finset AuxAction :=
   else if s.j = L - 2 then {AuxAction.b2'}
   else {AuxAction.b1', AuxAction.b2'}
 
-/-- Literal action set `A^*(i, j)` of Theorem 2.5 (`\label{thm2}`, lines 729–735) augmented with
-the absorbing terminal branch `(L, L) ↦ {0}`. -/
+theorem literalOptActions2_def (L : ℕ) (s : AuxState L) :
+    literalOptActions2 L s =
+      if s.i = L ∧ s.j = L then ∅
+      else if s.i = L then {AuxAction.b1}
+      else if s.j = L then {AuxAction.b2}
+      else if s.i = L - 2 then {AuxAction.b1'}
+      else if s.j = L - 2 then {AuxAction.b2'}
+      else {AuxAction.b1', AuxAction.b2'} := by rfl
+
+/-- Literal action set `A^*(i, j)` of Theorem 2.3 (`Final_2.0__October_2025_.tex:729-735`)
+augmented with the absorbing terminal branch `(L, L) ↦ {0}`. -/
 def literalOptActions2WithTerminal (L : ℕ) (s : AuxState L) : Finset AuxAction :=
   if s.i = L ∧ s.j = L then {AuxAction.zero}
   else if s.i = L then {AuxAction.b1}
@@ -514,7 +525,16 @@ def literalOptActions2WithTerminal (L : ℕ) (s : AuxState L) : Finset AuxAction
   else if s.j = L - 2 then {AuxAction.b2'}
   else {AuxAction.b1', AuxAction.b2'}
 
-/-- Formal refutation of Theorem 2.5 (`\label{thm2}`, lines 726–737) even when `(L, L)` is
+theorem literalOptActions2WithTerminal_def (L : ℕ) (s : AuxState L) :
+    literalOptActions2WithTerminal L s =
+      if s.i = L ∧ s.j = L then {AuxAction.zero}
+      else if s.i = L then {AuxAction.b1}
+      else if s.j = L then {AuxAction.b2}
+      else if s.i = L - 2 then {AuxAction.b1'}
+      else if s.j = L - 2 then {AuxAction.b2'}
+      else {AuxAction.b1', AuxAction.b2'} := by rfl
+
+/-- Formal refutation of Theorem 2.3 (`Final_2.0__October_2025_.tex:726-737`) even when `(L, L)` is
 assigned `{0}`: at `L = 6, U = 1, lam = 1 / 2`, choosing `b₁'` at `(3, 2)` lies in
 `literalOptActions2WithTerminal 6 (3, 2)` yet violates `IsOptimal`. -/
 theorem not_thm2_literal_interior :
@@ -540,9 +560,9 @@ theorem not_thm2_literal_interior :
     simp [hsi, hsj]
   exact hnot d hds hd_opt
 
-/-- Formal refutation of the literal display of Theorem 2.5 (`\label{thm2}`, lines 726–737):
-at `L = 6, U = 1, lam = 1 / 2`, an optimal policy exists via `bellmanOptOp_ceVal6`, whereas
-`literalOptActions2 6 (6, 6)` is empty. -/
+/-- Formal refutation of the literal display of Theorem 2.3
+(`Final_2.0__October_2025_.tex:726-737`): at `L = 6, U = 1, lam = 1 / 2`, an optimal policy exists
+via `bellmanOptOp_ceVal6`, whereas `literalOptActions2 6 (6, 6)` is empty. -/
 theorem not_thm2_literal :
     let M := auxMDP2 6 1 (1 / 2) (by decide) (by norm_num) (by norm_num)
     ¬ (∀ dStar : AuxState 6 → AuxAction,

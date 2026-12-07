@@ -63,12 +63,11 @@ second-derivative operators, proved under standard Lean axioms.
 
 ## Source correspondence
 
-- `main.tex`, Section 3.1.1 (`\label{sec3-1:SPH_approximations}`,
-  lines 439–460):
-  - Effective-radius particle neighbor set (`\label{eq:SPH_neighbor_set}`, lines 439–443).
+- `main.tex`, Section 3.1.1 (lines 439–460):
+  - Effective-radius particle neighbor set (Eq. (16), lines 439–443).
   - Baseline 0th-order SPH interpolation, gradient, divergence, and Laplacian approximations
     (lines 445–451).
-  - Español–Revenga 0th-order second-derivative model in 2D and 3D (`\label{eq:sec_0th}`,
+  - Español–Revenga 0th-order second-derivative model in 2D and 3D (Eq. (21),
     lines 452–460).
 
 ## Formalization Notes

@@ -20,7 +20,7 @@ import Mathlib.NumberTheory.DiophantineApproximation.Basic
 # Irrational Rotation Plus Logarithmic Drift Construction and Uniform Banach Density
 
 This module formalizes the density foundations, uniform rotation discrepancy lemma, and
-uniform-density construction (`\label{KR:thm:main}`(a)) from Section 7 (`sections/kr.tex`) of
+uniform-density construction (Theorem 7.1(a)) from Section 7 (`sections/kr.tex`) of
 Shisheng Li and Yong Su, *Solutions to several problems on infinite sumset configurations*
 (`arXiv:2610.39637v1`):
 
@@ -36,7 +36,7 @@ Shisheng Li and Yong Su, *Solutions to several problems on infinite sumset confi
 * **Phase sets `E` and `A'` (`krPhase`, `krSetE`, `krSetA`, `thm_kr_main_a`)**: for irrational `α`,
   `κ > 0`, and `0 < δ < 1 / 4`, uniform interval density `1 / 2 - 2 * δ` of `krSetE α κ δ` and
   uniform interval density `3 / 4 - δ` of `krSetA α κ δ = (2ℕ - 1) ∪ 2E`, yielding
-  `lowerBanachDensityNat = Dynamics.upperBanachDensityNat` on both sets (`\label{KR:thm:main}`(a)).
+  `lowerBanachDensityNat = Dynamics.upperBanachDensityNat` on both sets (Theorem 7.1(a)).
 
 ## Main declarations
 
@@ -55,11 +55,11 @@ Shisheng Li and Yong Su, *Solutions to several problems on infinite sumset confi
 
 ## Source correspondence
 
-* `sections/kr.tex` (`\label{KR:sec:main}`, lines 13–126):
+* `sections/kr.tex` (Section 7, lines 13–126):
   * Lines 13–18: `tendsto_minPosNatIntervalCount_div`, `krBanachFilter`, `krBanachRatio`,
     `liminf_krBanachRatio_eq_lowerBanachDensityNat`.
-  * `\label{KR:lem:rot}` (lines 85–101): `rotDiscrepancy`, `rot_uniform`, `lem_rot`.
-  * `\label{KR:thm:main}` (`\label{KR:it:dens}`, lines 36–46, 103–126): `krPhase`, `krSetE`,
+  * Lemma 7.4 (lines 85–101): `rotDiscrepancy`, `rot_uniform`, `lem_rot`.
+  * Theorem 7.1 ((a), lines 36–46, 103–126): `krPhase`, `krSetE`,
     `krSetA`, `krSetE_uniform_density`, `krSetA_uniform_density`, `thm_kr_main_a`.
 
 ## Formalization Notes
@@ -67,7 +67,7 @@ Shisheng Li and Yong Su, *Solutions to several problems on infinite sumset confi
 None.
 -/
 
-@[expose] public section
+public section
 
 open Filter Finset
 open scoped Topology
@@ -196,6 +196,7 @@ theorem lowerBanachDensityNat_le_upperBanachDensityNat (A : Set ℕ) :
         Dynamics.natIntervalCount_le_posMaxNatIntervalCount le_rfl H
 
 /-- Filter on `(M, N) : ℕ × ℕ` with `1 ≤ M` along which `N - M → ∞` (Kousek–Radić normalization). -/
+@[expose]
 def krBanachFilter : Filter (ℕ × ℕ) :=
   Filter.comap (fun p : ℕ × ℕ ↦ p.2 - p.1) Filter.atTop ⊓ Filter.principal {p : ℕ × ℕ | 1 ≤ p.1}
 
@@ -205,6 +206,7 @@ lemma krBanachFilter_def :
   rfl
 
 /-- Closed-window ratio `|A ∩ [M, N]| / (N - M)` from Kousek and Radić (2025). -/
+@[expose]
 noncomputable def krBanachRatio (A : Set ℕ) (p : ℕ × ℕ) : ℝ :=
   ((A ∩ Set.Icc p.1 p.2).ncard : ℝ) / ((p.2 : ℝ) - (p.1 : ℝ))
 
@@ -741,6 +743,7 @@ theorem rot_uniform {α : ℝ} (hα : Irrational α) {ε : ℝ} (hε : 0 < ε) :
 /-- Uniform rotation discrepancy
 `D_L = \sup_{γ ∈ ℝ} \sup_{0 ≤ a ≤ b ≤ 1} (1 / L) |#{0 ≤ j < L | {j α + γ} ∈ [a, b)} - (b - a) L|`
 at window length `L`. -/
+@[expose]
 noncomputable def rotDiscrepancy (α : ℝ) (L : ℕ) : ℝ :=
   sSup {d : ℝ | ∃ γ a b : ℝ, 0 ≤ a ∧ a ≤ b ∧ b ≤ 1 ∧
     d = |(((Set.Iio L ∩ {j : ℕ | Int.fract ((j : ℝ) * α + γ) ∈ Set.Ico a b}).ncard : ℕ) : ℝ) -
@@ -805,6 +808,7 @@ end IrrationalRotationDiscrepancy
 section PhaseSetConstruction
 
 /-- Logarithmic-drift rotation phase `φ(n) = n α - κ log n`. -/
+@[expose]
 noncomputable def krPhase (α κ : ℝ) (n : ℕ) : ℝ :=
   (n : ℝ) * α - κ * Real.log (n : ℝ)
 
@@ -813,6 +817,7 @@ lemma krPhase_def (α κ : ℝ) (n : ℕ) :
   rfl
 
 /-- Positive-integer subset `E = {n ∈ ℕ_{≥ 1} | {φ(n)} ∈ [0, 1 / 2 - 2 δ)}`. -/
+@[expose]
 def krSetE (α κ δ : ℝ) : Set ℕ :=
   {n : ℕ | 1 ≤ n ∧ Int.fract (krPhase α κ n) ∈ Set.Ico 0 (1 / 2 - 2 * δ)}
 
@@ -826,6 +831,7 @@ lemma mem_krSetE_iff {α κ δ : ℝ} {n : ℕ} :
   Iff.rfl
 
 /-- Positive-integer subset `A' = (2ℕ - 1) ∪ 2E`. -/
+@[expose]
 def krSetA (α κ δ : ℝ) : Set ℕ :=
   {n : ℕ | Odd n} ∪ {n : ℕ | ∃ m ∈ krSetE α κ δ, n = 2 * m}
 

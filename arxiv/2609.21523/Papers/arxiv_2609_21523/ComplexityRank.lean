@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Ronald Katende, "What Must Survive? Exact
-   Task-Information--State Frontiers Under Partial Task Revelation", arXiv:2609.21523 (v1),
+   Task-Information--State Frontiers Under Partial Task Revelation", arXiv:2609.21523 (v2),
    https://arxiv.org/abs/2609.21523. Original paper copyright (c) 2026 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -22,7 +22,7 @@ import TauCeti.LinearAlgebra.Matrix.Rank
 # Integer Matrix Rank Certificates and Cell-Masked Stacked Rank
 
 Develops the linear-algebraic machinery underlying the $\mathrm{NP}$ certificate for Corollary 2.5
-(`cor:nphard`) of Katende (arXiv:2609.21523v1):
+(`cor:nphard`) of Katende (arXiv:2609.21523v2):
 
 - `taskOfRow`: computable index mapping a global row $r < \sum_u r_u$ to its owning task
   $u \in [m]$.
@@ -38,7 +38,7 @@ Develops the linear-algebraic machinery underlying the $\mathrm{NP}$ certificate
 
 ## Source correspondence
 
-- `main.tex` (arXiv:2609.21523v1): Corollary 2.5 (`cor:nphard`,
+- `main.tex` (arXiv:2609.21523v2): Corollary 2.5 (`cor:nphard`,
   L225–235, $\mathrm{NP}$ membership argument).
 
 ## Formalization Notes

@@ -33,7 +33,7 @@ time, uniqueness, and hard-sphere example), Section 8 (Boltzmann–Curtiss Maxwe
 angular momentum balance, nematic uniaxial inertia, Noll–Coleman variational closure, and the
 factor-of-2 Leslie–Ericksen elastic stress erratum), and Appendix B (power-law Boltzmann scattering
 kernels, transport-coefficient scaling, and the $\lambda = 0$ endpoint erratum) of
-`arXiv:2602.21384v1`.
+`arXiv:2602.21384v2`.
 
 ## Main declarations
 
@@ -87,7 +87,7 @@ kernels, transport-coefficient scaling, and the $\lambda = 0$ endpoint erratum) 
 
 ## Source correspondence
 
-- `paper.tex` (`arXiv:2602.21384v1`), Section 7
+- `paper.tex` (`arXiv:2602.21384v2`), Section 7
   (`\label{principle:RS}`, `paper.tex:936–1095`), Section 8 (`\label{sec:LE}`,
   `paper.tex:1096–1217`), and Appendix B
   (`\label{sec:full_collision}`, `paper.tex:1323–1369`).

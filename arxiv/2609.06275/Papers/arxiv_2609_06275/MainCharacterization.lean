@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Jeffrey Humpherys, "Riccati Stability
-   Without Auxiliary Matrices", arXiv:2609.06275, https://arxiv.org/abs/2609.06275v1. Public
+   Without Auxiliary Matrices", arXiv:2609.06275, https://arxiv.org/abs/2609.06275v2. Public
    domain dedication under CC0 1.0 (https://creativecommons.org/publicdomain/zero/1.0/),
    provided without warranties (see
    https://creativecommons.org/publicdomain/zero/1.0/legalcode). Modifications: formalized in
@@ -19,7 +19,7 @@ import Mathlib.Topology.Compactification.OnePoint.Basic
 # Main Characterization of Riccati Stability and Frequency-Domain Bounds
 
 Formalizes Section 3 (`Riccati_final.tex`, lines 214–315) of Jeffrey Humpherys,
-*Riccati Stability Without Auxiliary Matrices* (`arXiv:2609.06275v1`):
+*Riccati Stability Without Auxiliary Matrices* (`arXiv:2609.06275v2`):
 1. Resolvent compact set `resolventCompactSet` & `riccatiCovRadius` (`\eqref{eq:rhoR}`).
 2. Real symmetrization & Theorem 3.1.
 3. Finite obstruction certificate (Corollary 3.2).

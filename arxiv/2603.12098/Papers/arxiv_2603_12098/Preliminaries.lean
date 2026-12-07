@@ -32,26 +32,25 @@ broadcasting (Lemma 1), and `(r, s)` many-to-many MERW results from Sections II,
 of `arXiv:2603.12098v2` under standard Lean axioms.
 
 ## Main declarations
-* `Papers.«arxiv-2603.12098».modeContract_add_right`, `Papers.«arxiv-2603.12098».homogPoly_smul`,
-  `Papers.«arxiv-2603.12098».modeContract_one_eq_mulVec`,
-  `Papers.«arxiv-2603.12098».modeContract_zero_eq_transpose_mulVec`.
-* `Papers.«arxiv-2603.12098».broadcastRowSum_broadcastAdjTensor`,
-  `Papers.«arxiv-2603.12098».mergeOutSum_mergeAdjTensor`,
-  `Papers.«arxiv-2603.12098».isErgodicMarkovMatrix_iff_isPrimitive`,
-  `Papers.«arxiv-2603.12098».tensorKL_eq_sum_klDivEntry`.
-* `Papers.«arxiv-2603.12098».projectedBroadcastKernel_rowStochastic_and_stationary`,
-  `Papers.«arxiv-2603.12098».tendsto_nonuniformBroadcastStep_of_isPrimitive`.
-* `Papers.«arxiv-2603.12098».manyToManyStep_mem_probSimplex`,
-  `Papers.«arxiv-2603.12098».manyToManyStep_one_left`,
-  `Papers.«arxiv-2603.12098».manyToManyStep_one_right`,
-  `Papers.«arxiv-2603.12098».completeOneTailHypergraph3_4_sanity`.
+* `Papers.arxiv_2603_12098.modeContract_add_right`, `Papers.arxiv_2603_12098.homogPoly_smul`,
+  `Papers.arxiv_2603_12098.modeContract_one_eq_mulVec`,
+  `Papers.arxiv_2603_12098.modeContract_zero_eq_transpose_mulVec`.
+* `Papers.arxiv_2603_12098.broadcastRowSum_broadcastAdjTensor`,
+  `Papers.arxiv_2603_12098.mergeOutSum_mergeAdjTensor`,
+  `Papers.arxiv_2603_12098.isErgodicMarkovMatrix_iff_isPrimitive`,
+  `Papers.arxiv_2603_12098.tensorKL_eq_sum_klDivEntry`.
+* `Papers.arxiv_2603_12098.projectedBroadcastKernel_rowStochastic_and_stationary`,
+  `Papers.arxiv_2603_12098.tendsto_nonuniformBroadcastStep_of_isPrimitive`.
+* `Papers.arxiv_2603_12098.manyToManyStep_mem_probSimplex`,
+  `Papers.arxiv_2603_12098.manyToManyStep_one_left`,
+  `Papers.arxiv_2603_12098.manyToManyStep_one_right`,
+  `Papers.arxiv_2603_12098.completeOneTailHypergraph3_4_sanity`.
 
 ## Source correspondence
 * `main.tex:120-192`, `main.tex:373-393`, `main.tex:1442-1466`.
 
 ## Formalization notes
-None in the results proved in this module; see `Papers/arxiv-2603.12098/README.md`
-(`## Formalization Notes`).
+None in the results proved in this module; see `README.md` (`## Formalization Notes`).
 -/
 
 public section
@@ -701,17 +700,17 @@ theorem manyToManyStep_one_right {r n : ℕ} (E : CubicalTensor (r + 1) n) (p : 
       snocTuple_apply_last (k := r + 1) a w _ (by dsimp only [Fin.val_natAdd]; omega)]
 
 /-- Complete `3`-uniform one-tail directed hypergraph on `4` vertices (`12` hyperedges). -/
-def completeOneTailHypergraph3_4 : DirectedHypergraph (Fin 4) where
+def completeOneTailHypergraph3x4 : DirectedHypergraph (Fin 4) where
   edges := {e | #e.tail = 1 ∧ #e.head = 2}
 
-/-- Sanity check on `completeOneTailHypergraph3_4`: uniformity, positive out-degrees, and
+/-- Sanity check on `completeOneTailHypergraph3x4`: uniformity, positive out-degrees, and
 admissibility of `broadcastAdjTensor` for the uniform distribution. -/
 theorem completeOneTailHypergraph3_4_sanity :
-    IsOneTailUniform 3 completeOneTailHypergraph3_4 ∧
-      (∀ v : Fin 4, 0 < directedOutDegree completeOneTailHypergraph3_4 v) ∧
-      broadcastAdjTensor 3 4 completeOneTailHypergraph3_4 ∈
+    IsOneTailUniform 3 completeOneTailHypergraph3x4 ∧
+      (∀ v : Fin 4, 0 < directedOutDegree completeOneTailHypergraph3x4 v) ∧
+      broadcastAdjTensor 3 4 completeOneTailHypergraph3x4 ∈
         BroadcastAdmissible 3 4 (fun _ ↦ (1 : ℝ) / 4) := by
-  let H₀ := completeOneTailHypergraph3_4
+  let H₀ := completeOneTailHypergraph3x4
   have hUnif : IsOneTailUniform 3 H₀ :=
     isOneTailUniform_iff.mpr ⟨by omega, fun _ he ↦ he⟩
   have hmem_iff (v : Fin 4) (S : Finset (Fin 4)) :

@@ -18,11 +18,11 @@ import TauCeti.Analysis.Convex.StrictConvexSpace
 import TauCeti.Analysis.Normed.Lp.Basic
 
 /-!
-# Parallel Pair Preservers on $\ell_\infty^n$, $\ell_\infty$, and $c_0$ (`arXiv:2606.03281v4`)
+# Parallel Pair Preservers on $\ell_\infty^n$, $\ell_\infty$, and $c_0$ (`arXiv:2606.03281v1`)
 
 Formalization of the general coordinate-space parallel-pair preserver results from Section 1
 (Introduction & Table 1) and Section 2 of Arpita Mal, *Linear maps in
-$\mathcal{L}(\ell_p, \mathcal{Y})$ preserving parallel and TEA pairs* (`arXiv:2606.03281v4`).
+$\mathcal{L}(\ell_p, \mathcal{Y})$ preserving parallel and TEA pairs* (`arXiv:2606.03281v1`).
 
 ## Main declarations
 

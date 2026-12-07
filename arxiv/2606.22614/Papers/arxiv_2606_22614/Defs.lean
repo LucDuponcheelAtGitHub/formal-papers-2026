@@ -22,7 +22,7 @@ import Mathlib.Tactic.Ring
 
 Foundational paper-level definitions and non-unfolding APIs for the formalization of Chakshu Gupta,
 *Height functions on the $m \times n$ Miura-ori flip graph: degree sequence and diameter*
-(`arXiv:2606.22614v1`).
+(`arXiv:2606.22614v2`).
 
 ## Main declarations
 
@@ -49,12 +49,12 @@ Foundational paper-level definitions and non-unfolding APIs for the formalizatio
 
 ## Source correspondence
 
-- `main.tex` (`arXiv:2606.22614v1`):
-  - Section `\label{sec:method}`: strict local extrema, cones `h_q`, anti-cones `-h_p`.
-  - Section `\label{sec:degrees}` (`\label{thm:deg2}`, `\label{lem:parity}`,
-    `\label{lem:ridge}`): corner gradients `h_\varepsilon`, cone-pair envelopes, row/column
+- `main.tex` (`arXiv:2606.22614v2`):
+  - Section 2: strict local extrema, cones `h_q`, anti-cones `-h_p`.
+  - Section 3 (Theorem 3.2, Lemma 3.6,
+    Lemma 3.10): corner gradients `h_\varepsilon`, cone-pair envelopes, row/column
     admissibility, and ridge set.
-  - Section `\label{sec:diameter}` (`\label{thm:diam}`, `\label{prop:reduction}`):
+  - Section 4 (Theorem 4.1, Proposition 4.2):
     integer $1$-Lipschitz functions and diameter dispersion `D(m,n)`.
 -/
 

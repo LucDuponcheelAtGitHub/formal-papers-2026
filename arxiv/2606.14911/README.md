@@ -1,5 +1,7 @@
 # Moving Target SAR Imaging Using Planar Arrays and MD-CRT — Part II: Two Subarray Designs
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of the mathematical definitions, propositions, theorems, and analytical subarray design comparisons in Guangpu Guo and Xiang-Gen Xia, *Moving Target SAR Imaging Using Planar Arrays And Multidimensional Chinese Remainder Theorem (MD-CRT)--Part II: Two Subarray Designs* (`arXiv:2606.14911v1`).
 
 ## Formalization Notes

@@ -4,7 +4,7 @@ module
    Adapted (AI-generated Lean 4 formalization) from: Prateek Prateek, Giuseppe Capobianco, Kai
    Partmann, Kerstin Weinberg, Michael Ortiz, Sigrid Leyendecker, "A variational framework for
    bond-based peridynamics with spatially varying horizons and its asynchronous time
-   integration", arXiv:2608.23121 (v1), https://arxiv.org/abs/2608.23121. Original paper
+   integration", arXiv:2608.23121 (v2), https://arxiv.org/abs/2608.23121. Original paper
    copyright (c) 2026 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -38,7 +38,7 @@ First variations of kinetic and internal potential energy, the Lagrange–d'Alem
 equivalence with the dual-horizon bond-based peridynamics (DHBB-PD) equations of motion, the
 uniform-horizon reduction, continuous-time linear and angular momentum conservation, and the
 single-horizon momentum-balance counterexample on the non-uniform 8-point bar from Section 2 of
-Prateek et al. (`arXiv:2608.23121v1`).
+Prateek et al. (`arXiv:2608.23121v2`).
 
 ## Main declarations
 - Kinetic energy variation: `hasFDerivAt_kineticEnergy`, `hasDerivAt_kineticEnergy`.
@@ -310,7 +310,7 @@ theorem fderiv_internalPotentialEnergy_apply
   rw [(hasFDerivAt_internalPotentialEnergy X V δ π f x hf).fderiv]; simp [coe_innerSL_apply]
 
 /-- Expanded horizon/dual-horizon form of the internal potential energy variation matching
-Equation (14) of `arXiv:2608.23121v1`. -/
+Equation (14) of `arXiv:2608.23121v2`. -/
 theorem fderiv_internalPotentialEnergy_apply_eq
     (X : ι → EuclideanSpace ℝ (Fin d)) (V δ : ι → ℝ)
     (π : ι → ι → EuclideanSpace ℝ (Fin d) → EuclideanSpace ℝ (Fin d) → ℝ)

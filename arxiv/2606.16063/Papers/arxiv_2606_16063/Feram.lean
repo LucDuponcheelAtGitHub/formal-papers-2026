@@ -15,6 +15,7 @@ public import Cslib.Probability.PMF
 public import CslibFrontier.Probability.Conditioning
 public import CslibFrontier.Probability.MinEntropy
 public import Mathlib.Data.Finset.Card
+public import PaperLib.InformationTheory.Entropy.AverageMinEntropy
 import CslibFrontier.Probability.PMF.Bind
 import CslibFrontier.Probability.PMF.Event
 import CslibFrontier.Probability.PMF.Expect
@@ -38,20 +39,22 @@ Selectors: Local Ambiguity, Normal Forms, and Backtracking Cost in Random Constr
   workspace (Definition 9.1, `main.tex:417-419`).
 * `Papers.arxiv_2606_16063.OrderedFERAM`: two-block ordered FERAM reading block `X` into an
   `S`-bit transcript before reading block `Y` (`main.tex:418-419,428-431`).
-* `Papers.arxiv_2606_16063.condMinEntropy`, `avgCondMinEntropy`: worst-case and average
-  conditional min-entropy `H_∞(B | Y)` built on `Cslib.Probability.PMF.minEntropy` and
-  `Cslib.Probability.PMF.conditionalSnd`.
+* `Papers.arxiv_2606_16063.condMinEntropy`: worst-case conditional min-entropy `H_∞(B | Y)` built on
+  `Cslib.Probability.PMF.minEntropy` and `Cslib.Probability.PMF.conditionalSnd` (paired with
+  upstream average conditional min-entropy `PaperLib.InformationTheory.avgMinEntropy`).
 
 ## Main results
 
 * `Papers.arxiv_2606_16063.FreeOrderERAM.runFrom_congr_on_rem`: erasure property—items outside
   the unread set cannot affect subsequent computation.
 * `Papers.arxiv_2606_16063.FreeOrderERAM.run_eq_toOrderedFERAM`: every two-block ordered
-  `FreeOrderERAM` factors identically through an `OrderedFERAM`.
+  `FreeOrderERAM` factors identically through an `OrderedFERAM` (witnessed non-vacuously by
+  `freeOrderERAM_isOrderedFor_witness`).
 * `Papers.arxiv_2606_16063.orderedFERAM_success_le`: Theorem 9.2 (`main.tex:423-433`),
   deterministic ordered FERAM success probability bound `2 ^ (S + η - k)`.
 * `Papers.arxiv_2606_16063.orderedFERAM_success_le_of_avgCondMinEntropy`: generalization of
-  Theorem 9.2 to Dodis–Ostrovsky–Reyzin–Smith average conditional min-entropy.
+  Theorem 9.2 to Dodis–Ostrovsky–Reyzin–Smith average conditional min-entropy
+  (`PaperLib.InformationTheory.avgMinEntropy`).
 * `Papers.arxiv_2606_16063.randomizedOrderedFERAM_success_le`: Theorem 9.2 for randomized
   ordered FERAMs (`main.tex:432,450`).
 * `Papers.arxiv_2606_16063.orderedFERAM_success_lt_half` and
@@ -66,6 +69,8 @@ public section
 namespace Papers.arxiv_2606_16063
 
 open Cslib.Probability.PMF
+open PaperLib.InformationTheory
+  (avgMinEntropy avgMinEntropy_eq_sum avgMinEntropy_inner_pos)
 open scoped ENNReal
 
 section EraserModel
@@ -239,6 +244,50 @@ theorem FreeOrderERAM.run_eq_toOrderedFERAM {Atom Out : Type*} [Nonempty Atom] {
   refine M.runFrom_congr_on_rem _ blockXᶜ fun i hi ↦ ?_
   simp [hi]
 
+/-- Non-vacuity witness for `FreeOrderERAM.IsOrderedFor` and `FreeOrderERAM.toOrderedFERAM`: a
+1-bit `FreeOrderERAM` over 2 Boolean atoms reading `0` before `1` is ordered for `{0}` and
+evaluates identically through `toOrderedFERAM`. -/
+theorem freeOrderERAM_isOrderedFor_witness :
+    let M : FreeOrderERAM Bool 2 1 Bool :=
+      { initState := fun _ ↦ false
+        nextIndex := fun _ rem hrem ↦
+          if h0 : (0 : Fin 2) ∈ rem then ⟨0, h0⟩
+          else ⟨1, by
+            obtain ⟨i, hi⟩ := hrem
+            have hne : i ≠ 0 := fun h ↦ h0 (h ▸ hi)
+            have hi1 : i = 1 := Fin.ext (by have := i.isLt; have := Fin.val_ne_of_ne hne; omega)
+            exact hi1 ▸ hi⟩
+        step := fun st _ b _ ↦ xor (st 0) b
+        finish := fun st ↦ st 0 }
+    ∃ hord : M.IsOrderedFor ({0} : Finset (Fin 2)),
+      M.run ![true, false] = true ∧
+      (M.toOrderedFERAM ({0} : Finset (Fin 2)) hord).run
+        (fun i ↦ ![true, false] i.1) (fun j ↦ ![true, false] j.1) = true := by
+  intro M
+  have hord : M.IsOrderedFor ({0} : Finset (Fin 2)) := by
+    intro st rem _ hX
+    obtain ⟨i, hi⟩ := hX
+    rcases Finset.mem_inter.mp hi with ⟨hi_rem, hi_blk⟩
+    rw [Finset.mem_singleton] at hi_blk
+    subst hi_blk
+    simp [M, hi_rem]
+  have hrun : M.run ![true, false] = true := by
+    rw [FreeOrderERAM.run, FreeOrderERAM.runFrom, dite_eq_left Finset.univ_nonempty]
+    dsimp only [M]
+    rw [dite_eq_left (Finset.mem_univ (0 : Fin 2))]
+    have hrem1 : ((Finset.univ : Finset (Fin 2)).erase 0).Nonempty :=
+      ⟨1, Finset.mem_erase.mpr ⟨by decide, Finset.mem_univ _⟩⟩
+    rw [FreeOrderERAM.runFrom, dite_eq_left hrem1]
+    dsimp only [M]
+    have h0n : (0 : Fin 2) ∉ (Finset.univ : Finset (Fin 2)).erase 0 := Finset.notMem_erase _ _
+    rw [dite_eq_right h0n]
+    have hrem0 : (((Finset.univ : Finset (Fin 2)).erase 0).erase 1) = ∅ := by decide
+    rw [FreeOrderERAM.runFrom, hrem0, dite_eq_right (by simp)]
+    rfl
+  refine ⟨hord, hrun, ?_⟩
+  rw [← M.run_eq_toOrderedFERAM ({0} : Finset (Fin 2)) hord ![true, false]]
+  exact hrun
+
 end EraserModel
 
 section ConditionalMinEntropy
@@ -281,33 +330,20 @@ theorem joint_apply_le_of_le_condMinEntropy {μ : PMF (Y × B)} {r : ℝ}
     have hjb : μ (y, b) = 0 := le_antisymm ((apply_le_map_fst μ y b).trans hy0.le) bot_le
     simp [hjb, hy0]
 
-/-- Dodis–Ostrovsky–Reyzin–Smith average conditional min-entropy
-`H̃_∞(B | Y) = -log₂ (∑_y P(Y = y) · 2^(-H_∞(B | Y = y)))` in bits. -/
-noncomputable def avgCondMinEntropy [Fintype Y] (μ : PMF (Y × B)) : ℝ :=
-  -Real.logb 2
-    (∑ y : Y, ((μ.map Prod.fst) y).toReal * (2 : ℝ) ^ (-minEntropy (conditionalSnd μ y)))
-
-private theorem sum_guessProb_pos [Fintype Y] (μ : PMF (Y × B)) :
-    0 < ∑ y : Y, ((μ.map Prod.fst) y).toReal * (2 : ℝ) ^ (-minEntropy (conditionalSnd μ y)) := by
-  obtain ⟨y₀, hy₀⟩ := (μ.map Prod.fst).support_nonempty
-  have hterm : 0 < ((μ.map Prod.fst) y₀).toReal *
-      (2 : ℝ) ^ (-minEntropy (conditionalSnd μ y₀)) :=
-    mul_pos (ENNReal.toReal_pos hy₀ (PMF.apply_ne_top _ _)) (by positivity)
-  exact lt_of_lt_of_le hterm (Finset.single_le_sum (f := fun y ↦
-    ((μ.map Prod.fst) y).toReal * (2 : ℝ) ^ (-minEntropy (conditionalSnd μ y)))
-    (fun y _ ↦ mul_nonneg ENNReal.toReal_nonneg (by positivity)) (Finset.mem_univ y₀))
-
-/-- Characterization of lower bounds on average conditional min-entropy. -/
+/-- Characterization of lower bounds on average conditional min-entropy
+(`PaperLib.InformationTheory.avgMinEntropy`). -/
 theorem le_avgCondMinEntropy_iff [Fintype Y] (μ : PMF (Y × B)) {r : ℝ} :
-    r ≤ avgCondMinEntropy μ ↔
+    r ≤ avgMinEntropy μ ↔
       (∑ y : Y, ((μ.map Prod.fst) y).toReal * (2 : ℝ) ^ (-minEntropy (conditionalSnd μ y))) ≤
         (2 : ℝ) ^ (-r) := by
-  rw [avgCondMinEntropy, le_neg,
-    Real.logb_le_iff_le_rpow (by norm_num : (1 : ℝ) < 2) (sum_guessProb_pos μ)]
+  rw [avgMinEntropy_eq_sum, le_neg,
+    Real.logb_le_iff_le_rpow (by norm_num : (1 : ℝ) < 2) (avgMinEntropy_inner_pos μ)]
 
-/-- Worst-case conditional min-entropy never exceeds average conditional min-entropy. -/
-theorem condMinEntropy_le_avgCondMinEntropy [Fintype Y] (μ : PMF (Y × B)) :
-    condMinEntropy μ ≤ avgCondMinEntropy μ := by
+/-- Worst-case conditional min-entropy never exceeds average conditional min-entropy
+(`PaperLib.InformationTheory.avgMinEntropy`). -/
+theorem condMinEntropy_le_avgCondMinEntropy [Finite Y] (μ : PMF (Y × B)) :
+    condMinEntropy μ ≤ avgMinEntropy μ := by
+  have := Fintype.ofFinite Y
   rw [le_avgCondMinEntropy_iff]
   have hle : ∀ y : Y, ((μ.map Prod.fst) y).toReal *
       (2 : ℝ) ^ (-minEntropy (conditionalSnd μ y)) ≤
@@ -495,13 +531,14 @@ theorem orderedFERAM_success_le {k S : ℕ} {η : ℝ}
 /-- **Generalized Theorem 9.2 (average conditional min-entropy)**: the same upper bound
 `2 ^ (S + η - k)` holds under the weaker average conditional min-entropy hypothesis
 `H̃_∞(B | Y) ≥ k - η`. -/
-theorem orderedFERAM_success_le_of_avgCondMinEntropy [Fintype Y] {k S : ℕ} {η : ℝ}
+theorem orderedFERAM_success_le_of_avgCondMinEntropy [Finite Y] {k S : ℕ} {η : ℝ}
     (μ : PMF (X × Y × (Fin k → Bool)))
     (M : OrderedFERAM X Y S (Fin k → Bool))
-    (hmin : (k : ℝ) - η ≤ avgCondMinEntropy (μ.map fun t ↦ (t.2.1, t.2.2))) :
+    (hmin : (k : ℝ) - η ≤ avgMinEntropy (μ.map fun t ↦ (t.2.1, t.2.2))) :
     (μ.toOuterMeasure {t | M.run t.1 t.2.1 = t.2.2}).toReal ≤
       (2 : ℝ) ^ ((S : ℝ) + η - (k : ℝ)) := by
   classical
+  have := Fintype.ofFinite Y
   let μYB : PMF (Y × (Fin k → Bool)) := μ.map fun t ↦ (t.2.1, t.2.2)
   have hsub : {t : X × Y × (Fin k → Bool) | M.run t.1 t.2.1 = t.2.2} ⊆
       {t : X × Y × (Fin k → Bool) | t.2.2 ∈ M.possibleOutputs t.2.1} := by
@@ -641,13 +678,13 @@ theorem randomizedOrderedFERAM_success_lt_half {k S : ℕ} {η : ℝ}
     _ = 1 / 2 := by norm_num
 
 /-- **Joint non-vacuity and tightness witness for Theorem 9.2 and Corollary 9.3**:
-For any `S ≤ k`, when `B` is uniform on `{0, 1}^k`, `X = B`, and `Y = ()`, we have
-`H_∞(B | Y) = k` (`η = 0`), and the ordered FERAM storing the first `S` bits of `X` achieves
-success probability **equal** to `2 ^ (S - k)`. -/
+For any `S ≤ k`, when `B` is uniform on `{0, 1}^k`, `X = B`, and `Y` is an independent uniform bit
+in `Bool`, we have `H_∞(B | Y) = k` (`η = 0`), and the ordered FERAM storing the first `S` bits of
+`X` achieves success probability **equal** to `2 ^ (S - k)`. -/
 theorem orderedFERAM_tightness_witness (k S : ℕ) (hSk : S ≤ k) :
-    let μ : PMF ((Fin k → Bool) × Unit × (Fin k → Bool)) :=
-      (uniformOfFintype (Fin k → Bool)).map fun b ↦ (b, (), b)
-    let M : OrderedFERAM (Fin k → Bool) Unit S (Fin k → Bool) :=
+    let μ : PMF ((Fin k → Bool) × Bool × (Fin k → Bool)) :=
+      (uniformOfFintype ((Fin k → Bool) × Bool)).map fun p ↦ (p.1, p.2, p.1)
+    let M : OrderedFERAM (Fin k → Bool) Bool S (Fin k → Bool) :=
       { transcript := fun x i ↦ x ⟨i.1, lt_of_lt_of_le i.2 hSk⟩
         decode := fun t _ j ↦ if hj : j.1 < S then t ⟨j.1, hj⟩ else false }
     (k : ℝ) - 0 ≤ condMinEntropy (μ.map fun t ↦ (t.2.1, t.2.2)) ∧
@@ -655,41 +692,57 @@ theorem orderedFERAM_tightness_witness (k S : ℕ) (hSk : S ≤ k) :
       (2 : ℝ) ^ ((S : ℝ) + 0 - (k : ℝ)) := by
   intro μ M
   have hYB : (μ.map fun t ↦ (t.2.1, t.2.2)) =
-      (uniformOfFintype (Fin k → Bool)).map fun b ↦ ((), b) := by
+      (uniformOfFintype ((Fin k → Bool) × Bool)).map fun p ↦ (p.2, p.1) := by
     dsimp only [μ]
     rw [PMF.map_comp]
     rfl
   constructor
   · rw [sub_zero, hYB, le_condMinEntropy_iff]
     intro y hy b
-    cases y
-    have hfst : (((uniformOfFintype (Fin k → Bool)).map fun b ↦ ((), b)).map Prod.fst) () =
-        1 := by
+    have hfst : (((uniformOfFintype ((Fin k → Bool) × Bool)).map fun p ↦ (p.2, p.1)).map
+        Prod.fst) y = (2 : ℝ≥0∞)⁻¹ := by
       rw [PMF.map_comp]
-      change ((uniformOfFintype (Fin k → Bool)).map fun _ ↦ ()) () = 1
-      rw [PMF.map_const, PMF.pure_apply_self]
-    rw [conditionalSnd_apply _ () hy b, hfst, div_one]
-    have hmap : ((uniformOfFintype (Fin k → Bool)).map fun b ↦ ((), b)) ((), b) =
-        uniformOfFintype (Fin k → Bool) b := by
-      rw [PMF.map_apply]
-      rw [tsum_eq_single b]
-      · simp
-      · intro b' hb'
-        simp [Ne.symm hb']
-    rw [hmap, uniformOfFintype_apply]
-    simp only [Fintype.card_fun, Fintype.card_bool, Fintype.card_fin, ENNReal.toReal_inv,
-      Nat.cast_pow, Nat.cast_ofNat]
-    rw [ENNReal.toReal_pow, ENNReal.toReal_ofNat, Real.rpow_neg (by norm_num : (0 : ℝ) ≤ 2),
-      Real.rpow_natCast]
+      change ((uniformOfFintype ((Fin k → Bool) × Bool)).map Prod.snd) y = (2 : ℝ≥0∞)⁻¹
+      rw [PMF.map_apply, tsum_fintype, Fintype.sum_prod_type]
+      have hc : (Fintype.card ((Fin k → Bool) × Bool) : ℝ≥0∞) = (2 : ℝ≥0∞) ^ k * 2 := by
+        simp
+      simp_rw [uniformOfFintype_apply, hc]
+      have hsum : ∀ x : Fin k → Bool,
+          (∑ y' : Bool, if y = y' then ((2 : ℝ≥0∞) ^ k * 2)⁻¹ else 0) =
+            ((2 : ℝ≥0∞) ^ k * 2)⁻¹ := by
+        intro x
+        rw [Finset.sum_eq_single y]
+        · simp
+        · intro y' _ hne; simp [Ne.symm hne]
+        · intro hy'; exact absurd (Finset.mem_univ y) hy'
+      rw [Finset.sum_congr rfl fun x _ ↦ hsum x]
+      rw [Finset.sum_const, Finset.card_univ, Fintype.card_fun, Fintype.card_bool,
+        Fintype.card_fin, nsmul_eq_mul, Nat.cast_pow, Nat.cast_ofNat,
+        ENNReal.mul_inv (Or.inl (by positivity)) (Or.inl (by norm_num)),
+        ← mul_assoc, ENNReal.mul_inv_cancel (by positivity) (ENNReal.pow_ne_top (by simp)),
+        one_mul]
+    have hmap : ((uniformOfFintype ((Fin k → Bool) × Bool)).map fun p ↦ (p.2, p.1)) (y, b) =
+        ((2 : ℝ≥0∞) ^ k * 2)⁻¹ := by
+      rw [PMF.map_apply, tsum_eq_single (b, y)]
+      · simp [uniformOfFintype_apply]
+      · intro p hp
+        have hne : (y, b) ≠ (p.2, p.1) := fun heq ↦ hp (by
+          simp only [Prod.mk.injEq] at heq
+          exact Prod.ext heq.2.symm heq.1.symm)
+        simp [hne]
+    rw [conditionalSnd_apply _ y hy b, hfst, hmap, ENNReal.toReal_div]
+    simp only [ENNReal.toReal_inv, ENNReal.toReal_mul, ENNReal.toReal_pow, ENNReal.toReal_ofNat]
+    rw [mul_inv, div_inv_eq_mul, mul_assoc, inv_mul_cancel₀ (by norm_num), mul_one,
+      Real.rpow_neg (by norm_num : (0 : ℝ) ≤ 2), Real.rpow_natCast]
   · have hprob : μ.toOuterMeasure {t | M.run t.1 t.2.1 = t.2.2} =
-        (uniformOfFintype (Fin k → Bool)).toOuterMeasure
-          {b | ∀ j : Fin k, S ≤ j.1 → b j = false} := by
+        (uniformOfFintype ((Fin k → Bool) × Bool)).toOuterMeasure
+          {p | ∀ j : Fin k, S ≤ j.1 → p.1 j = false} := by
       rw [toOuterMeasure_eq_tsum_mul_indicator, toOuterMeasure_eq_tsum_mul_indicator]
       dsimp only [μ]
       rw [tsum_map_mul]
-      refine tsum_congr fun b ↦ ?_
+      refine tsum_congr fun p ↦ ?_
       congr 1
-      have hiff : M.run b () = b ↔ ∀ j : Fin k, S ≤ j.1 → b j = false := by
+      have hiff : M.run p.1 p.2 = p.1 ↔ ∀ j : Fin k, S ≤ j.1 → p.1 j = false := by
         simp only [OrderedFERAM.run, M, funext_iff]
         constructor
         · intro h j hj
@@ -703,38 +756,41 @@ theorem orderedFERAM_tightness_witness (k S : ℕ) (hSk : S ≤ k) :
           · simp [hj, (h j (not_lt.mp hj)).symm]
       simp only [Set.indicator, Set.mem_ofPred_eq, Pi.one_apply, hiff]
     rw [hprob, toOuterMeasure_apply_toReal]
-    have hcard_eq : (Finset.univ.filter fun b : Fin k → Bool ↦
-        ∀ j : Fin k, S ≤ j.1 → b j = false).card = 2 ^ S := by
-      let f : (Fin S → Bool) → (Fin k → Bool) :=
-        fun t j ↦ if hj : j.1 < S then t ⟨j.1, hj⟩ else false
+    have hcard_eq : (Finset.univ.filter fun p : (Fin k → Bool) × Bool ↦
+        ∀ j : Fin k, S ≤ j.1 → p.1 j = false).card = 2 ^ S * 2 := by
+      let f : (Fin S → Bool) × Bool → (Fin k → Bool) × Bool :=
+        fun q ↦ (fun j ↦ if hj : j.1 < S then q.1 ⟨j.1, hj⟩ else false, q.2)
       have hinj : Function.Injective f := by
-        intro t₁ t₂ h
-        funext i
-        have hi := congr_fun h ⟨i.1, lt_of_lt_of_le i.2 hSk⟩
+        intro q₁ q₂ h
+        refine Prod.ext (funext fun i ↦ ?_) (by simpa [f] using congrArg Prod.snd h)
+        have hi := congr_fun (congrArg Prod.fst h) ⟨i.1, lt_of_lt_of_le i.2 hSk⟩
         simpa [f, i.2] using hi
-      have hset : (Finset.univ.filter fun b : Fin k → Bool ↦
-          ∀ j : Fin k, S ≤ j.1 → b j = false) = Finset.univ.image f := by
-        ext b
+      have hset : (Finset.univ.filter fun p : (Fin k → Bool) × Bool ↦
+          ∀ j : Fin k, S ≤ j.1 → p.1 j = false) = Finset.univ.image f := by
+        ext p
         simp only [Finset.mem_filter, Finset.mem_univ, true_and, Finset.mem_image]
         constructor
-        · intro hb
-          refine ⟨fun i ↦ b ⟨i.1, lt_of_lt_of_le i.2 hSk⟩, ?_⟩
-          funext j
+        · intro hp
+          refine ⟨(fun i ↦ p.1 ⟨i.1, lt_of_lt_of_le i.2 hSk⟩, p.2), ?_⟩
+          refine Prod.ext (funext fun j ↦ ?_) rfl
           by_cases hj : j.1 < S
           · simp [f, hj]
-          · simp [f, hj, (hb j (not_lt.mp hj)).symm]
-        · rintro ⟨t, rfl⟩ j hj
+          · simp [f, hj, (hp j (not_lt.mp hj)).symm]
+        · rintro ⟨q, rfl⟩ j hj
           have hnot : ¬ j.1 < S := not_lt.mpr hj
           simp [f, hnot]
       rw [hset, Finset.card_image_of_injective _ hinj]
       simp
-    simp only [uniformOfFintype_apply, Fintype.card_fun, Fintype.card_bool, Fintype.card_fin,
-      ENNReal.toReal_inv, Nat.cast_pow, Nat.cast_ofNat, Set.mem_ofPred_eq]
-    rw [ENNReal.toReal_pow, ENNReal.toReal_ofNat, ← Finset.sum_filter, Finset.sum_const,
-      nsmul_eq_mul, hcard_eq]
+    simp only [uniformOfFintype_apply, Fintype.card_prod, Fintype.card_fun, Fintype.card_bool,
+      Fintype.card_fin, ENNReal.toReal_inv, Nat.cast_mul, Nat.cast_pow, Nat.cast_ofNat,
+      Set.mem_ofPred_eq]
+    rw [ENNReal.toReal_mul, ENNReal.toReal_pow, ENNReal.toReal_ofNat,
+      ← Finset.sum_filter, Finset.sum_const, nsmul_eq_mul, hcard_eq]
     rw [add_zero, Real.rpow_sub (by norm_num : (0 : ℝ) < 2),
       Real.rpow_natCast, Real.rpow_natCast, div_eq_mul_inv]
-    norm_cast
+    push_cast
+    have h2 : (2 : ℝ) ≠ 0 := by norm_num
+    field_simp [h2]
 
 end OrderedFERAMLowerBound
 

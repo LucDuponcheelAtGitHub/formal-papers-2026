@@ -2,7 +2,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Pravesh K. Kothari, Andrew D. Lin, "An
    Approximate Cauchy-Schwarz Inequality and Improved Bounds for Sherali-Adams Refutation of
-   Semirandom CSPs", arXiv:2608.18048, https://arxiv.org/abs/2608.18048. Original paper
+   Semirandom CSPs", arXiv:2608.18048v1, https://arxiv.org/abs/2608.18048. Original paper
    copyright (c) 2026 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -11,12 +11,12 @@ module
 -/
 
 public import Papers.arxiv_2608_18048.KikuchiMatrices
-public import Papers.arxiv_2608_18048.ReadKChernoff
+import Papers.arxiv_2608_18048.ReadKChernoff
 
 /-!
-# Semirandom Kikuchi Matrix Pruning (Lemma 4.11)
+# Semirandom Kikuchi Matrix Pruning (Lemma 4.13)
 
-This module formalizes Lemma 4.11 of `arXiv:2608.18048` under standard
+This module formalizes Lemma 4.13 of `arXiv:2608.18048v1` under standard
 Lean axioms: given an odd-$k$ ($k \ge 3$) semirandom $k$-XOR instance with
 $|\mathcal{H}| \ge n^{k/2 + \delta}$, a regular partition $P$, and the two degree-regularity
 bounds, deterministically peeling the all-ones partitioned Kikuchi matrix $A'_P(\psi^{\mathbf{1}})$
@@ -36,8 +36,8 @@ $A(\psi^{\mathbf{1}})$,
 
 ## Source correspondence
 
-- `main.tex` (`arXiv:2608.18048`):
-  - Section 4.3 & Appendix A, Lemma 4.11 (`\label{lem:canprune}`, lines 634–648, 755–763):
+- `main.tex` (`arXiv:2608.18048v1`):
+  - Section 4.3 & Appendix A, Lemma 4.13 (lines 634–648, 755–763):
     `partKikuchiSupportDeg`, `exists_semirandom_pruned_submatrix`.
 -/
 
@@ -50,7 +50,7 @@ open Finset MeasureTheory ProbabilityTheory TauCeti.Probability
 open scoped BigOperators ENNReal NNReal
 
 /-- Number of nonzero entries in row `u` of the zero-padded submatrix of `A'_P(ψ¹)` on `keep`
-(the diagonal entry `M(ψ)_{u, u}` in the proof of Lemma 4.7). -/
+(the diagonal entry `M(ψ)_{u, u}` in the proof of Lemma 4.8). -/
 def partKikuchiSupportDeg {n k : ℕ} [NeZero k] (H : Finset (Fin k → Fin n))
     (P : RegularPartition H) (keep : Finset (PairIdx n k)) (u : PairIdx n k) : ℕ :=
   (keep.filter fun v ↦
@@ -1218,10 +1218,10 @@ private lemma semirandom_pruned_per_row {Ω : Type*} [MeasurableSpace Ω] {P_mea
     exact (hsum_W_le ω).trans hω
   exact (measureReal_mono hset_sub).trans (htail.trans hmono_exp)
 
-/-- **Lemma 4.11**: deterministic peeling of the all-ones partitioned
+/-- **Lemma 4.13**: deterministic peeling of the all-ones partitioned
 Kikuchi matrix $A'_P(\psi^{\mathbf{1}})$ at threshold $6 n^{3\delta/2}$ yields a subset `keep`
 whose zero-padded submatrix $A(\psi) := \mathrm{zeroPadSubmatrix}(\mathrm{keep}, A'_P(\psi))$
-satisfies all four conclusions of Lemma 4.11 with failure probability at most
+satisfies all four conclusions of Lemma 4.13 with failure probability at most
 $1 / n^2 + n^{k-1} \exp(-n^{\delta/2} / 24)$. -/
 theorem exists_semirandom_pruned_submatrix {Ω : Type*} [MeasurableSpace Ω] {P_meas : Measure Ω}
     {n k : ℕ} [NeZero k] (hk : Odd k) (hk3 : 3 ≤ k) (hn2 : 2 ≤ n)

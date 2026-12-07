@@ -26,7 +26,7 @@ import Papers.arxiv_2605_09569.UpperBoundTests
 /-!
 # Genuine-Carrier Counterexample to Literal Proposition 2
 
-Proves that Proposition 2 (`\label{prop_ada_ub}`, lines 450–455 of `arXiv:2605.09569v1`) does
+Proves that Proposition 2 (`\label{prop_ada_ub}`, lines 450–455 of `arXiv:2605.09569v2`) does
 not hold under its literal additive shape hypothesis $s_i^* + \log \log d_j \ge C' \log \log d_i$
 ($i \neq j$), using the paper's canonical matrix-normal model (`obsLaw`, `submatrixClass`,
 `testRisk`, `deltaStarAda`).
@@ -58,7 +58,7 @@ so $\mathcal{R}(\Delta^{*,\mathrm{ada}}, \mu) \ge \frac{2}{5} > \frac{1}{10}$.
 
 ## Source correspondence
 
-* Section 3.1, Proposition 2 (`\label{prop_ada_ub}`, lines 450–455 of `arXiv:2605.09569v1`).
+* Section 3.1, Proposition 2 (`\label{prop_ada_ub}`, lines 450–455 of `arXiv:2605.09569v2`).
 
 ## Formalization Notes
 
@@ -781,7 +781,7 @@ theorem not_prop_ada_ub_literal_at {C' : ℝ} (hC' : 0 < C') :
   linarith only [hrisk, hle]
 
 /-- Direct refutation of the literal quantified statement of Proposition 2 (`\label{prop_ada_ub}`,
-lines 450–455 of `arXiv:2605.09569v1`) at $\eta = 1 / 10$ matching the quantifier order of
+lines 450–455 of `arXiv:2605.09569v2`) at $\eta = 1 / 10$ matching the quantifier order of
 `prop_ada_ub`. -/
 theorem not_prop_ada_ub_literal :
     ¬ (∀ {C' : ℝ}, 0 < C' →

@@ -36,8 +36,8 @@ thresholds together with their repaired counterparts (`κ₄'`, `κ₅'`, `κ₇
 
 ## Source correspondence
 
-Corresponds to `appendix.tex` (`\label{app:supp:table}`,
-`Table 2`) and `example_paper.tex` (`Proposition 4.9`).
+Corresponds to `appendix.tex` (`Appendix A.2`, `Table 2`) and `example_paper.tex`
+(`Proposition 4.9`).
 
 ## Formalization Notes
 
@@ -45,7 +45,7 @@ Includes both the literal `Table 2` scalars (used in `ErrataCounterexamples`) an
 `Sharp` scalars (used in `GainScalars`, `TrackingBounds`, `MainLemmas`, and `Convergence`).
 -/
 
-@[expose] public section
+public section
 
 open Filter MeasureTheory
 open scoped Matrix Topology
@@ -60,27 +60,33 @@ variable {m n : ℕ} {P : DecentralizedLoss m n} (G : GradDiversity P) {M : Mixi
   {Ω : Type*} [MeasurableSpace Ω] {μ : Measure Ω} (S : SpodGTProcess P M μ)
 
 /-- Mean mini-batch additive variance `(1/m) ∑_i σ_{0,i}^2 p_i B_i^{-1} (1 - B_i / D_i)`. -/
+@[expose]
 def avgSigma0Sq : ℝ :=
   avgFin fun i ↦ S.σ₀ i ^ 2 * S.p i * (S.B i : ℝ)⁻¹ * (1 - (S.B i : ℝ) / S.D i)
 
 /-- Mean mini-batch multiplicative variance `(1/m) ∑_i σ_{1,i}^2 p_i B_i^{-1} (1 - B_i / D_i)`. -/
+@[expose]
 def avgSigma1Sq : ℝ :=
   avgFin fun i ↦ S.σ₁ i ^ 2 * S.p i * (S.B i : ℝ)⁻¹ * (1 - (S.B i : ℝ) / S.D i)
 
 /-- Mean gradient diversity constant `(1/m) ∑_i (1 - p_i) δ_{0,i}^2`. -/
+@[expose]
 def avgDelta0Sq : ℝ := avgFin fun i ↦ (1 - S.p i) * G.δ₀ i ^ 2
 
 /-- Mean gradient diversity slope `(1/m) ∑_i (1 - p_i) δ_{1,i}^2`. -/
+@[expose]
 def avgDelta1Sq : ℝ := avgFin fun i ↦ (1 - S.p i) * G.δ₁ i ^ 2
 
 /-- Mixed additive error term
 `(1/m) ∑_i p_i (σ_{0,i}^2 B_i^{-1}(1 - B_i/D_i) + 5(1-p_i)δ_{0,i}^2)`. -/
+@[expose]
 def avgMixed0 : ℝ :=
   avgFin fun i ↦ S.p i *
     (S.σ₀ i ^ 2 * (S.B i : ℝ)⁻¹ * (1 - (S.B i : ℝ) / S.D i) + 5 * (1 - S.p i) * G.δ₀ i ^ 2)
 
 /-- Mixed multiplicative error term
 `(1/m) ∑_i p_i (2 σ_{1,i}^2 B_i^{-1}(1 - B_i/D_i) + 5(1-p_i)δ_{1,i}^2)`. -/
+@[expose]
 def avgMixed1 : ℝ :=
   avgFin fun i ↦ S.p i *
     (2 * S.σ₁ i ^ 2 * (S.B i : ℝ)⁻¹ * (1 - (S.B i : ℝ) / S.D i) + 5 * (1 - S.p i) * G.δ₁ i ^ 2)
@@ -145,6 +151,7 @@ variable {m n : ℕ} {P : DecentralizedLoss m n} (G : GradDiversity P) {M : Mixi
   {Ω : Type*} [MeasurableSpace Ω] {μ : Measure Ω} (S : SpodGTProcess P M μ)
 
 /-- `κ₁ = max_i ((p_i / φ̂_i)(2 ((1 - B_i/D_i) σ_{1,i}^2 / B_i) L̄^2 + 3 L_i^2))` (`Table 2`). -/
+@[expose]
 def kappa1 : ℝ :=
   have : NeZero m := ⟨by have hm := M.hm; omega⟩
   Finset.univ.sup' Finset.univ_nonempty fun i ↦
@@ -153,15 +160,18 @@ def kappa1 : ℝ :=
         3 * P.L i ^ 2)
 
 /-- `κ₂ = 2 avg(σ₁^2 p B^{-1}(1 - B/D)) + 3 avg((1 - p) δ₁^2) + 3` (`Table 2`). -/
+@[expose]
 def kappa2 : ℝ := 2 * avgSigma1Sq S + 3 * avgDelta1Sq G S + 3
 
 /-- Average link Bernoulli variance in column `j` of `B`:
 `mean_i (b_{ij}^2 p̂_{ij} (1 - p̂_{ij}))`. -/
+@[expose]
 def colLinkVar (j : Fin m) : ℝ :=
   avgFin fun i ↦ M.B i j ^ 2 * S.pHat i j * (1 - S.pHat i j)
 
 /-- `κ₃ = max(φ̂) (max(π̂)^2 / min(π̂) + 2 m max_j (π̂_j mean_i (b_{ij}^2 p̂_{ij} (1 - p̂_{ij}))))`
 (`Table 2`). -/
+@[expose]
 def kappa3 : ℝ :=
   have : NeZero m := ⟨by have hm := M.hm; omega⟩
   Matrix.maxVecEntry (phiHat S) *
@@ -169,6 +179,7 @@ def kappa3 : ℝ :=
       2 * (m : ℝ) * Matrix.maxVecEntry fun j ↦ piHat S j * colLinkVar S j)
 
 /-- `κ₄ = max_i ((p_i / φ̂_i)(2 ((1 - B_i/D_i) σ_{1,i}^2 / B_i) L̄^2 + 5 L_i^2))` (`Table 2`). -/
+@[expose]
 def kappa4 : ℝ :=
   have : NeZero m := ⟨by have hm := M.hm; omega⟩
   Finset.univ.sup' Finset.univ_nonempty fun i ↦
@@ -177,18 +188,22 @@ def kappa4 : ℝ :=
         5 * P.L i ^ 2)
 
 /-- Sharp repaired `κ₄' = 2 κ₄` accounting for the `X^(k)`/`G^(k)` coupling in `Lemma B.5(iii)`. -/
+@[expose]
 def kappa4Sharp : ℝ := 2 * kappa4 S
 
 /-- `κ₅ = 2 avg(p(2 σ₁^2 B^{-1}(1-B/D) + 5(1-p)δ₁^2)) L̄^2 + 5 avg(p^2 L^2)` (`Table 2`). -/
+@[expose]
 def kappa5 : ℝ :=
   2 * avgMixed1 G S * globalLip P ^ 2 + 5 * avgFin fun i ↦ S.p i ^ 2 * P.L i ^ 2
 
 /-- Sharp repaired `κ₅'` accounting for `v_i^(k)` dependence on `x̄^(k+1)` in `Lemma B.5(iii)`. -/
+@[expose]
 def kappa5Sharp : ℝ :=
   4 * avgFin (fun i ↦ S.p i * S.σ₁ i ^ 2 * (S.B i : ℝ)⁻¹ * (1 - (S.B i : ℝ) / S.D i)) *
     globalLip P ^ 2 + 10 * avgFin fun i ↦ S.p i * P.L i ^ 2
 
 /-- `κ₈ = max_i (p_i (2 ((1 - B_i/D_i) σ_{1,i}^2 / B_i) L̄^2 + 3 L_i^2))` (`Table 2`). -/
+@[expose]
 def kappa8 : ℝ :=
   have : NeZero m := ⟨by have hm := M.hm; omega⟩
   Finset.univ.sup' Finset.univ_nonempty fun i ↦
@@ -374,6 +389,7 @@ variable {m n : ℕ} {P : DecentralizedLoss m n} {M : MixingGraph m}
   {Ω : Type*} [MeasurableSpace Ω] {μ : Measure Ω} (S : SpodGTProcess P M μ)
 
 /-- Row sporadic variance scalar `ρ̂_{0,A}` (`Table 2`). -/
+@[expose]
 def rho0A : ℝ :=
   have : NeZero m := ⟨by have hm := M.hm; omega⟩
   4 * ((m : ℝ) - 1) * (Matrix.maxVecEntry (phiHat S) / Matrix.minVecEntry (phiHat S)) *
@@ -381,6 +397,7 @@ def rho0A : ℝ :=
       M.A e.1 e.2 ^ 2 * S.pHat e.1 e.2 * (1 - S.pHat e.1 e.2)
 
 /-- Column sporadic variance scalar `ρ̂_{0,B}` (`Table 2`). -/
+@[expose]
 def rho0B : ℝ :=
   have : NeZero m := ⟨by have hm := M.hm; omega⟩
   2 * ((m : ℝ) - 1) * (Matrix.maxVecEntry (piHat S) / Matrix.minVecEntry (piHat S)) *
@@ -388,38 +405,46 @@ def rho0B : ℝ :=
       M.B e.1 e.2 ^ 2 * S.pHat e.1 e.2 * (1 - S.pHat e.1 e.2)
 
 /-- Expected row contraction rate `ρ̂_A` (`Lemma B.3(i)`). -/
+@[expose]
 def rhoHatA (R_A : Matrix.DirectedRouting M.A) : ℝ :=
   have : NeZero m := ⟨by have hm := M.hm; omega⟩
   Matrix.directedContractionCoeffRow (expectedRowMatrix M S.pHat) (phiHat S)
     R_A.maxLength (Matrix.maxEdgeUtility R_A)
 
 /-- Expected column contraction rate `ρ̂_B` (`Lemma B.3(ii)`). -/
+@[expose]
 def rhoHatB (R_B : Matrix.DirectedRouting M.B) : ℝ :=
   have : NeZero m := ⟨by have hm := M.hm; omega⟩
   Matrix.directedContractionCoeffCol (expectedColMatrix M S.pHat) (piHat S)
     R_B.maxLength (Matrix.maxEdgeUtility R_B)
 
 /-- `ρ̃_A = ρ̂_A + 2 ρ̂_{0,A}` (`Table 2`). -/
+@[expose]
 def rhoTildeA (R_A : Matrix.DirectedRouting M.A) : ℝ := rhoHatA S R_A + 2 * rho0A S
 
 /-- `ρ̃_B = ρ̂_B + ρ̂_{0,B}` (`Table 2`). -/
+@[expose]
 def rhoTildeB (R_B : Matrix.DirectedRouting M.B) : ℝ := rhoHatB S R_B + rho0B S
 
 /-- `κ₆ = (1 + ρ̂_A) / (1 - ρ̃_A)` (`Table 2`). -/
+@[expose]
 def kappa6 (R_A : Matrix.DirectedRouting M.A) : ℝ := (1 + rhoHatA S R_A) / (1 - rhoTildeA S R_A)
 
 /-- `κ₇ = 2(m + 1)(1 + ρ̃_B) / (1 - ρ̃_B)` (`Table 2`). -/
+@[expose]
 def kappa7 (R_B : Matrix.DirectedRouting M.B) : ℝ :=
   2 * ((m : ℝ) + 1) * (1 + rhoTildeB S R_B) / (1 - rhoTildeB S R_B)
 
 /-- Repaired `κ₇' = 2 (min(π̂)⁻¹ + m) (1 + ρ̃_B) / (1 - ρ̃_B)` restoring `min(π̂_i)⁻¹`
 (`Lemma C.2`). -/
+@[expose]
 def kappa7Sharp (R_B : Matrix.DirectedRouting M.B) : ℝ :=
   have : NeZero m := ⟨by have hm := M.hm; omega⟩
   2 * ((Matrix.minVecEntry (piHat S))⁻¹ + m) * (1 + rhoTildeB S R_B) / (1 - rhoTildeB S R_B)
 
 /-- Auxiliary `Lemma B.4(ii)` error propagation scalar
 `c_{B0} = ((1 + ρ̃_B) / (2 ρ̃_B)) ρ̂_{0,B}` (vanishing when `ρ̃_B = 0`). -/
+@[expose]
 def cB0 (R_B : Matrix.DirectedRouting M.B) : ℝ :=
   if rhoTildeB S R_B = 0 then 0 else (1 + rhoTildeB S R_B) / (2 * rhoTildeB S R_B) * rho0B S
 
@@ -456,6 +481,7 @@ lemma rho0B_nonneg : 0 ≤ rho0B S := by
   exact mul_nonneg (mul_nonneg (mul_nonneg zero_le_two hm1) hpi) hsup
 
 /-- Polynomial `f(τ, x) = x^d + τ x - τ` defining `r̂_A` and `r̂_B` in `Lemma B.4`. -/
+@[expose]
 def thresholdPoly (d : ℕ) (τ x : ℝ) : ℝ := x ^ d + τ * x - τ
 
 lemma thresholdPoly_strictMono {d : ℕ} {τ : ℝ} (hτ : 0 < τ) :
@@ -479,6 +505,7 @@ lemma exists_unique_thresholdRoot {d : ℕ} (hd : 1 ≤ d) {τ : ℝ} (hτ : 0 <
     lt_of_le_of_ne hr_icc.2 fun h ↦ h1.ne' (h ▸ hr_eq)⟩, hr_eq⟩
 
 /-- Unique root `r ∈ (0, 1)` of `x^d + τ x - τ = 0` for `d ≥ 1` and `τ > 0`. -/
+@[expose]
 def thresholdRoot {d : ℕ} (hd : 1 ≤ d) {τ : ℝ} (hτ : 0 < τ) : ℝ :=
   Classical.choose (exists_unique_thresholdRoot hd hτ)
 
@@ -499,6 +526,7 @@ lemma thresholdPoly_nonneg_of_le {d : ℕ} (hd : 1 ≤ d) {τ : ℝ} (hτ : 0 < 
   exact (thresholdPoly_strictMono hτ).monotoneOn hr_mem hx_mem hrx
 
 /-- `τ̂_A` (`Table 2` and `Lemma B.4(i)`). -/
+@[expose]
 def tauHatA (M : MixingGraph m) (R_A : Matrix.DirectedRouting M.A) : ℝ :=
   have : NeZero m := ⟨by have hm := M.hm; omega⟩
   let maxA := Finset.univ.sup' Finset.univ_nonempty fun e : Fin m × Fin m ↦ M.A e.1 e.2
@@ -506,6 +534,7 @@ def tauHatA (M : MixingGraph m) (R_A : Matrix.DirectedRouting M.A) : ℝ :=
     maxA ^ 2 / Matrix.leastPosEntry M.A ^ (2 * (m + 1))
 
 /-- `τ̂_B` (`Table 2` and `Lemma B.4(ii)`). -/
+@[expose]
 def tauHatB (M : MixingGraph m) (R_B : Matrix.DirectedRouting M.B) : ℝ :=
   have : NeZero m := ⟨by have hm := M.hm; omega⟩
   let maxB := Finset.univ.sup' Finset.univ_nonempty fun e : Fin m × Fin m ↦ M.B e.1 e.2
@@ -551,10 +580,12 @@ lemma tauHatB_pos (M : MixingGraph m) (R_B : Matrix.DirectedRouting M.B) :
   positivity
 
 /-- Probability threshold `r̂_A ∈ (0, 1)` (`Lemma B.4(i)`). -/
+@[expose]
 def rHatA (M : MixingGraph m) (R_A : Matrix.DirectedRouting M.A) : ℝ :=
   thresholdRoot (by omega : 1 ≤ 2 * (m + 1)) (tauHatA_pos M R_A)
 
 /-- Probability threshold `r̂_B ∈ (0, 1)` (`Lemma B.4(ii)`). -/
+@[expose]
 def rHatB (M : MixingGraph m) (R_B : Matrix.DirectedRouting M.B) : ℝ :=
   thresholdRoot (by have hm := M.hm; omega : 1 ≤ 3 * m + 2) (tauHatB_pos M R_B)
 
@@ -566,6 +597,7 @@ variable {m n : ℕ} {P : DecentralizedLoss m n} (G : GradDiversity P) {M : Mixi
   {Ω : Type*} [MeasurableSpace Ω] {μ : Measure Ω} (S : SpodGTProcess P M μ)
 
 /-- `τ̂'_B` (`Table 2` and `Proposition 4.9`). -/
+@[expose]
 def tauHatPrimeB (Γ₁ : ℝ) : ℝ :=
   have : NeZero m := ⟨by have hm := M.hm; omega⟩
   let maxB := Finset.univ.sup' Finset.univ_nonempty fun e : Fin m × Fin m ↦ M.B e.1 e.2
@@ -573,15 +605,18 @@ def tauHatPrimeB (Γ₁ : ℝ) : ℝ :=
     (Matrix.minVecEntry (piHat S) ^ 2 / Matrix.maxVecEntry (piHat S))
 
 /-- `r̂'_B = (1 + √max(0, 1 - τ̂'_B)) / 2` (`Table 2` and `Proposition 4.9`). -/
+@[expose]
 def rHatPrimeB (Γ₁ : ℝ) : ℝ :=
   (1 + Real.sqrt (max 0 (1 - tauHatPrimeB G S Γ₁))) / 2
 
 /-- Verbatim `κ₉` (`Proposition 4.9` and `Table 2`). -/
+@[expose]
 def kappa9 (R_A : Matrix.DirectedRouting M.A) (R_B : Matrix.DirectedRouting M.B) : ℝ :=
   ((m : ℝ) * (1 + 3 * rho0B S) / (3 * kappa7 S R_B * rhoTildeB S R_B) + 1) *
     kappa4 S * kappa6 S R_A + kappa5 G S / m
 
 /-- Verbatim `κ₁₀` (`Proposition 4.9` and `Table 2`). -/
+@[expose]
 def kappa10 : ℝ :=
   have : NeZero m := ⟨by have hm := M.hm; omega⟩
   8 / (3 * kappa2 G S * kappa3 S) *
@@ -668,11 +703,11 @@ lemma kappa10_def (G : GradDiversity P) : kappa10 G S =
 
 lemma rHatA_mem_Ioo (M : MixingGraph m) (R_A : Matrix.DirectedRouting M.A) :
     rHatA M R_A ∈ Set.Ioo (0 : ℝ) 1 :=
-  thresholdRoot_mem_Ioo _ _
+  thresholdRoot_mem_Ioo (by have hm := M.hm; omega) (tauHatA_pos M R_A)
 
 lemma rHatB_mem_Ioo (M : MixingGraph m) (R_B : Matrix.DirectedRouting M.B) :
     rHatB M R_B ∈ Set.Ioo (0 : ℝ) 1 :=
-  thresholdRoot_mem_Ioo _ _
+  thresholdRoot_mem_Ioo (by have hm := M.hm; omega) (tauHatB_pos M R_B)
 
 end MixingLemmas
 

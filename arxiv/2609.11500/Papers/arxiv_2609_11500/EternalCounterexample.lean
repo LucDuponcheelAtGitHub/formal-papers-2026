@@ -2,8 +2,8 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Tom Adamczewski, William F. Klostermeyer,
-   "A Counterexample to an Eternal Domination Conjecture", arXiv:2609.11500,
-   https://arxiv.org/abs/2609.11500. Original paper copyright (c) 2026 the author(s), licensed
+   "A Counterexample to an Eternal Domination Conjecture", arXiv:2609.11500v1,
+   https://arxiv.org/abs/2609.11500v1. Original paper copyright (c) 2026 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
    statements and proofs translated and formalized in Lean 4; no endorsement by the original
@@ -19,7 +19,7 @@ public import Papers.arxiv_2609_11500.SpectrumAndClique
 Formalizes the dominating-triple enumeration, the algebraic proof of eternal domination, and the
 disproof of the $\gamma$–$\theta$ Conjecture from the Abstract and Section 3 (`lines 63–65,
 160–163, 209–217`) of Tom Adamczewski and William F. Klostermeyer, *"A Counterexample to an Eternal
-Domination Conjecture"* (`arXiv:2609.11500`), uniformly across all twelve coordinate punctures
+Domination Conjecture"* (`arXiv:2609.11500v1`), uniformly across all twelve coordinate punctures
 `i : Fin 12` of the extended ternary Golay code under standard Lean axioms (`propext`,
 `Classical.choice`, `Quot.sound`):
 
@@ -78,7 +78,7 @@ Domination Conjecture"* (`arXiv:2609.11500`), uniformly across all twelve coordi
 
 ## Source correspondence
 
-Corresponds to `counterexample.tex` (`arXiv:2609.11500`):
+Corresponds to `counterexample.tex` (`arXiv:2609.11500v1`):
 - Abstract (`lines 63–65`): `Papers.arxiv_2609_11500.bvsComplGraph_counterexample_invariants`,
   `Papers.arxiv_2609_11500.exists_graph_card_243_counterexample`,
   `Papers.arxiv_2609_11500.not_gammaThetaConjecture`.
@@ -87,7 +87,7 @@ Corresponds to `counterexample.tex` (`arXiv:2609.11500`):
   `Papers.arxiv_2609_11500.bvsComplGraph_not_isDominatingSet_triple_iff`,
   `Papers.arxiv_2609_11500.bvsGraph_neighborFinset_powersetCard_three_pairwiseDisjoint`,
   `Papers.arxiv_2609_11500.dominationCount_three_bvsComplGraph`.
-- Section 3 (`lines 209–217`, eternal domination proof and disproof of `\label{theta_conj}`):
+- Section 3 (`lines 209–217`, eternal domination proof and disproof of Conjecture 3.1):
   `Papers.arxiv_2609_11500.bvsGraph_eq_add_sub_add_sub_of_adj`,
   `Papers.arxiv_2609_11500.bvsComplGraph_all_dom3_defend`,
   `Papers.arxiv_2609_11500.isEternalDominatingFamily_dom3_bvsComplGraph`,

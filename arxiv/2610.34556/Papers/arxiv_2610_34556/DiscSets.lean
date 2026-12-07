@@ -2,8 +2,8 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Daniel Shiu, "Admissible sets of integers
-   in imaginary quadratic fields of class number 1", arXiv:2610.34556,
-   https://arxiv.org/abs/2610.34556. Original paper copyright (c) 2026 the author(s), licensed
+   in imaginary quadratic fields of class number 1", arXiv:2610.34556v2,
+   https://arxiv.org/abs/2610.34556v2. Original paper copyright (c) 2026 Daniel Shiu, licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
    statements and proofs translated and formalized in Lean 4; no endorsement by the original
@@ -25,7 +25,7 @@ import Mathlib.Tactic.Ring
 
 This module formalizes the two-dimensional admissible sets inside bounded-norm regions and the
 resulting prime-gap bounds for Daniel Shiu's *Admissible sets of integers in imaginary quadratic
-fields of class number 1* (`arXiv:2610.34556`):
+fields of class number 1* (`arXiv:2610.34556v2`):
 * **Norm-disc diameter bound (`normDiam_lt_four_mul_of_forall_natAbs_norm_lt`,
   `infinite_prime_pairs_norm_sub_lt_four_mul_of_isIdealAdmissible`)**: in any imaginary quadratic
   field `K` (`Module.finrank ℚ K = 2`, `NumberField.discr K < 0`), the parallelogram identity
@@ -92,10 +92,10 @@ fields of class number 1* (`arXiv:2610.34556`):
 
 ## Source correspondence
 
-* Section 1 (`admissible_gauss.tex`, lines 92--100, Theorem 2 `\label{th:disc}`):
+* Section 1 (`admissible_gauss.tex`, lines 92--100, Theorem 2):
   `theorem_two_gaussian`, `theorem_two_gaussianInt`, `theorem_two_strict`,
   `theorem_two_eisenstein_le`.
-* Section 3 (`admissible_gauss.tex`, lines 172--287, Figure 4 `\label{tab:disc}`):
+* Section 3 (`admissible_gauss.tex`, lines 172--287, Figure 4):
   `normDiam_lt_four_mul_of_forall_natAbs_norm_lt`,
   `infinite_prime_pairs_norm_sub_lt_four_mul_of_isIdealAdmissible`, `appendixDiscSet`,
   `strictDiscSet`.
@@ -107,7 +107,7 @@ fields of class number 1* (`arXiv:2610.34556`):
 * **Non-strict versus strict diameter inequalities in Theorem 2 (`admissible_gauss.tex`, lines
   96--99 and 284)**: Theorem 2 writes $\mathcal{N}(\pi_1 - \pi_2) \le 218$ for $\Delta = 4$, and
   strict inequalities $\mathcal{N}(\pi_1 - \pi_2) < 147, 452, 454, 441, 397, 341, 400, 503$ for
-  $\Delta = 3, 7, 8, 11, 19, 43, 67, 163$, citing the bolded Table 2 / Appendix A sets in line 284.
+  $\Delta = 3, 7, 8, 11, 19, 43, 67, 163$, citing the bolded Figure 4 / Appendix A sets in line 284.
   Because a $50$-element admissible set $H$ guarantees infinitely many prime pairs with
   $|\mathcal{N}(\pi_1 - \pi_2)| \le \mathrm{diam}(H)$, sets whose diameter equals $B$ establish
   $\le B$ rather than $< B$. All eight Appendix A sets for
@@ -118,8 +118,8 @@ fields of class number 1* (`arXiv:2610.34556`):
   $448, 450, 432, 387, 337, 389, 499 < B$, proving the stated strict inequalities $< B$ in
   `theorem_two_strict` (for $\Delta = 67$, Appendix A lists $51$ elements and deleting $10$ drops
   the diameter from $400$ to $389$ via `strictDiscSet_sixty_seven_eq_erase`; for $\Delta = 8$,
-  Table 2 line 231 already records an origin-centred set of diameter $450 < 454$). For $\Delta = 3$,
-  `appendixDiscSet 3` attains diameter $147$ at $(6 + 5\omega, -7 - 6\omega)$
+  Figure 4 line 231 already records an origin-centred set of diameter $450 < 454$). For
+  $\Delta = 3$, `appendixDiscSet 3` attains diameter $147$ at $(6 + 5\omega, -7 - 6\omega)$
   (`normDiam_appendixDiscSet_three`), so `theorem_two_eisenstein_le` records the sharp bound
   $|\mathcal{N}(\pi_1 - \pi_2)| \le 147$ proved by the paper's construction.
 -/

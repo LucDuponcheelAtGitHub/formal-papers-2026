@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Yuhui Shen, Zhiyang Tan, "Coxeter Graphs
    for Super Weyl Groups of Exceptional Classical Lie Superalgebras", arXiv:2603.28312,
-   https://arxiv.org/abs/2603.28312v1. Public domain dedication under CC0 1.0
+   https://arxiv.org/abs/2603.28312v2. Public domain dedication under CC0 1.0
    (https://creativecommons.org/publicdomain/zero/1.0/), provided without warranties (see
    https://creativecommons.org/publicdomain/zero/1.0/legalcode). Modifications: formalized in
    Lean 4; no endorsement by the original authors is implied. See
@@ -19,7 +19,7 @@ import Mathlib.Tactic.NormNum
 # Root System, Fundamental Systems, and Coxeter Graph of $G(3)$
 
 Formalization of Section 4 of Yuhui Shen and Zhiyang Tan, *Coxeter Graphs for Super Weyl Groups
-of Exceptional Classical Lie Superalgebras* (`arXiv:2603.28312v1`, Section 4, lines 723--973).
+of Exceptional Classical Lie Superalgebras* (`arXiv:2603.28312v2`, Section 4, lines 723--973).
 
 ## Main declarations
 
@@ -38,25 +38,25 @@ of Exceptional Classical Lie Superalgebras* (`arXiv:2603.28312v1`, Section 4, li
 - `Papers.arxiv_2603_28312.genG3`, `superWeylGroupG3`: the 4 involutive generators on
   fundamental systems and the super Weyl group of $G(3)$.
 - `Papers.arxiv_2603_28312.orderOf_genG3_one_mul_two`, `orderOf_genG3_three_mul_two`,
-  `coxeterMatrixG3`, `thm_excep_g`, `coxeterQuotientG3_surjective`: orbit-order proofs and the
-  main Coxeter matrix / Coxeter graph theorem for $G(3)$.
+  `coxeterMatrixG3`, `expectedCoxeterMatrixG3`, `thm_excep_g`, `coxeterQuotientG3_surjective`:
+  orbit-order proofs and the main labeled Coxeter matrix / Coxeter graph theorem for $G(3)$.
 
 ## Source correspondence
 
-- `Exceptional.tex` (`arXiv:2603.28312v1`, Section 4,
-  lines 723--973): Section 4.1 (`lines 724--756`) and Section 4.2 (`\label{thm: excep g}`,
+- `Exceptional.tex` (`arXiv:2603.28312v2`, Section 4,
+  lines 723--973): Section 4.1 (`lines 724--756`) and Section 4.2 (Theorem 4.1,
   `lines 759--973`).
 
 ## Formalization Notes
 
-None (minor typographical omissions in `arXiv:2603.28312v1` Section 4 —
+None (minor typographical omissions in `arXiv:2603.28312v2` Section 4 —
 `\varepsilon+\varepsilon_2+\varepsilon_3=0` for `\varepsilon_1+\varepsilon_2+\varepsilon_3=0`
 at line 728, writing `\widehat r_{\varepsilon_1+\varepsilon_3}` for `\widehat r_{-\varepsilon_2}`
 at line 886, and writing `\widehat r_\delta` for `\widehat r_{2\delta}` at lines 943--970, which
 denote the identical reflections — are silent notational equivalences).
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2603_28312
 
@@ -70,7 +70,7 @@ $\varepsilon_1 + \varepsilon_2 + \varepsilon_3 = 0$. -/
 abbrev VG3 (K : Type*) [AddCommGroup K] := {v : Fin 4 → K // v 1 + v 2 + v 3 = 0}
 
 /-- `K`-submodule of `Fin 4 → K` cutting out `VG3 K`. -/
-def submoduleG3 (K : Type*) [Ring K] : Submodule K (Fin 4 → K) where
+@[expose] def submoduleG3 (K : Type*) [Ring K] : Submodule K (Fin 4 → K) where
   carrier := {v | v 1 + v 2 + v 3 = 0}
   zero_mem' := by simp
   add_mem' {u v} hu hv := by
@@ -82,10 +82,13 @@ def submoduleG3 (K : Type*) [Ring K] : Submodule K (Fin 4 → K) where
     change c * u 1 + c * u 2 + c * u 3 = 0
     rw [← mul_add, ← mul_add, hu, mul_zero]
 
-instance instAddCommGroupVG3 (K : Type*) [Ring K] : AddCommGroup (VG3 K) :=
+/-- Additive commutative group structure on `VG3 K` inherited from `submoduleG3 K`. -/
+scoped instance instAddCommGroupVG3 (K : Type*) [Ring K] : AddCommGroup (VG3 K) :=
   (submoduleG3 K).toAddSubgroup.toAddCommGroup
 
-instance instModuleVG3 (K : Type*) [Ring K] : Module K (VG3 K) := (submoduleG3 K).module
+/-- `K`-module structure on `VG3 K` inherited from `submoduleG3 K`. -/
+scoped instance instModuleVG3 (K : Type*) [Ring K] : Module K (VG3 K) :=
+  (submoduleG3 K).module
 
 @[ext]
 theorem VG3.ext {K : Type*} [AddCommGroup K] {u v : VG3 K} (h : ∀ i, u.1 i = v.1 i) :
@@ -123,20 +126,21 @@ theorem ε₁G3_add_ε₂G3_add_ε₃G3 (K : Type*) [Field K] : ε₁G3 K + ε�
   ext i; fin_cases i <;> (dsimp [vg3_coe_add, vg3_coe_zero, ε₁G3, ε₂G3, ε₃G3]; ring)
 
 /-- Diagonal ambient Gram matrix $\mathrm{diag}(2, -3, -3, -3)$ on `Fin 4 → K`. -/
-def M_G3 (K : Type*) [Field K] : Matrix (Fin 4) (Fin 4) K := Matrix.diagonal ![2, -3, -3, -3]
+def gramMatrixG3 (K : Type*) [Field K] : Matrix (Fin 4) (Fin 4) K :=
+  Matrix.diagonal ![2, -3, -3, -3]
 
-/-- Symmetric bilinear form on `VG3 K` restricted from `Matrix.toBilin' (M_G3 K)`. -/
-def bilinFormG3 (K : Type*) [Field K] : LinearMap.BilinForm K (VG3 K) :=
-  (Matrix.toBilin' (M_G3 K)).restrict (submoduleG3 K)
+/-- Symmetric bilinear form on `VG3 K` restricted from `Matrix.toBilin' (gramMatrixG3 K)`. -/
+@[expose] def bilinFormG3 (K : Type*) [Field K] : LinearMap.BilinForm K (VG3 K) :=
+  (Matrix.toBilin' (gramMatrixG3 K)).restrict (submoduleG3 K)
 
 /-- Coordinate formula for `bilinFormG3 K u v`. -/
 theorem bilinFormG3_apply (K : Type*) [Field K] (u v : VG3 K) :
     bilinFormG3 K u v =
       u.1 0 * 2 * v.1 0 + u.1 1 * (-3) * v.1 1 +
         u.1 2 * (-3) * v.1 2 + u.1 3 * (-3) * v.1 3 := by
-  change Matrix.toBilin' (M_G3 K) u.1 v.1 = _
+  change Matrix.toBilin' (gramMatrixG3 K) u.1 v.1 = _
   rw [Matrix.toBilin'_apply]
-  simp [Fin.sum_univ_four, M_G3, Matrix.diagonal_apply]
+  simp [Fin.sum_univ_four, gramMatrixG3, Matrix.diagonal_apply]
 
 /-- Symmetry of `bilinFormG3 K`. -/
 theorem bilinFormG3_isSymm (K : Type*) [Field K] : (bilinFormG3 K).IsSymm :=
@@ -1387,13 +1391,22 @@ theorem coxeterMatrixG3_zero_three (K : Type*) [Field K] [DecidableEq K] [CharZe
 theorem coxeterMatrixG3_one_three (K : Type*) [Field K] [DecidableEq K] [CharZero K] :
     coxeterMatrixG3 K 1 3 = 2 := orderOf_genG3_one_mul_three K
 
-/-- Theorem `thm: excep g`: the Coxeter graph of $\wsc(G(3))$ is the path graph `0 - 1 - 2 - 3`
-with edge labels `M 0 1 = 6`, `M 1 2 = 12`, `M 2 3 = 4`. -/
-theorem thm_excep_g (K : Type*) [Field K] [DecidableEq K] [CharZero K] :
-    (coxeterMatrixG3 K).graph =
-      SimpleGraph.fromRel fun i j : Fin 4 ↦
-        (i = 0 ∧ j = 1) ∨ (i = 1 ∧ j = 2) ∨ (i = 2 ∧ j = 3) := by
-  ext i j; rw [CoxeterMatrix.graph_adj, SimpleGraph.fromRel_adj]
+/-- The explicit $4 \times 4$ Coxeter matrix of $\wsc(G(3))$ corresponding to the labeled path
+graph `0 - 1 - 2 - 3` with edge weights `6, 12, 4` and commuting non-edges `2`. -/
+@[expose] def expectedCoxeterMatrixG3 : CoxeterMatrix (Fin 4) where
+  M := ![
+    ![1, 6, 2, 2],
+    ![6, 1, 12, 2],
+    ![2, 12, 1, 4],
+    ![2, 2, 4, 1]]
+  isSymm := by ext i j; fin_cases i <;> fin_cases j <;> rfl
+  diagonal i := by fin_cases i <;> rfl
+  off_diagonal i j hij := by fin_cases i <;> fin_cases j <;> simp at hij ⊢
+
+theorem coxeterMatrixG3_eq (K : Type*) [Field K] [DecidableEq K] [CharZero K] :
+    coxeterMatrixG3 K = expectedCoxeterMatrixG3 := by
+  ext i j
+  have hdiag (k : Fin 4) : coxeterMatrixG3 K k k = 1 := (coxeterMatrixG3 K).diagonal k
   have M01 := coxeterMatrixG3_zero_one K; have M12 := coxeterMatrixG3_one_two K
   have M23 := coxeterMatrixG3_two_three K; have M02 := coxeterMatrixG3_zero_two K
   have M03 := coxeterMatrixG3_zero_three K; have M13 := coxeterMatrixG3_one_three K
@@ -1403,8 +1416,23 @@ theorem thm_excep_g (K : Type*) [Field K] [DecidableEq K] [CharZero K] :
   have M20 : coxeterMatrixG3 K 2 0 = 2 := (coxeterMatrixG3 K).symmetric 2 0 ▸ M02
   have M30 : coxeterMatrixG3 K 3 0 = 2 := (coxeterMatrixG3 K).symmetric 3 0 ▸ M03
   have M31 : coxeterMatrixG3 K 3 1 = 2 := (coxeterMatrixG3 K).symmetric 3 1 ▸ M13
-  fin_cases i <;> fin_cases j <;>
-    simp [M01, M12, M23, M02, M03, M13, M10, M21, M32, M20, M30, M31]
+  fin_cases i <;> fin_cases j
+  · exact hdiag 0
+  · exact M01
+  · exact M02
+  · exact M03
+  · exact M10
+  · exact hdiag 1
+  · exact M12
+  · exact M13
+  · exact M20
+  · exact M21
+  · exact hdiag 2
+  · exact M23
+  · exact M30
+  · exact M31
+  · exact M32
+  · exact hdiag 3
 
 /-- Canonical group homomorphism from the Coxeter group of `coxeterMatrixG3 K` onto
 `superWeylGroupG3 K`. -/
@@ -1417,6 +1445,29 @@ noncomputable def coxeterQuotientG3 (K : Type*) [Field K] [DecidableEq K] [CharZ
 theorem coxeterQuotientG3_surjective (K : Type*) [Field K] [DecidableEq K] [CharZero K] :
     Function.Surjective (coxeterQuotientG3 K) :=
   LieSuperalgebra.coxeterGroupQuotient_surjective (genG3 K) (genG3_mul_self K) (genG3_injective K)
+
+/-- **Theorem 4.1** (`arXiv:2603.28312v2`, Section 4.2):
+The Coxeter matrix `coxeterMatrixG3 K` of $\wsc(G(3))$ equals `expectedCoxeterMatrixG3`, its
+Coxeter graph is the path graph `0 - 1 - 2 - 3` with edge labels `M 0 1 = 6`, `M 1 2 = 12`,
+`M 2 3 = 4` (and commuting non-edges `M 0 2 = M 0 3 = M 1 3 = 2`), and `coxeterQuotientG3 K` is
+surjective. -/
+theorem thm_excep_g (K : Type*) [Field K] [DecidableEq K] [CharZero K] :
+    coxeterMatrixG3 K = expectedCoxeterMatrixG3 ∧
+    (coxeterMatrixG3 K).graph =
+      SimpleGraph.fromRel (fun i j : Fin 4 ↦
+        (i = 0 ∧ j = 1) ∨ (i = 1 ∧ j = 2) ∨ (i = 2 ∧ j = 3)) ∧
+    coxeterMatrixG3 K 0 1 = 6 ∧
+    coxeterMatrixG3 K 1 2 = 12 ∧
+    coxeterMatrixG3 K 2 3 = 4 ∧
+    coxeterMatrixG3 K 0 2 = 2 ∧
+    coxeterMatrixG3 K 0 3 = 2 ∧
+    coxeterMatrixG3 K 1 3 = 2 ∧
+    Function.Surjective (coxeterQuotientG3 K) := by
+  refine ⟨coxeterMatrixG3_eq K, ?_, coxeterMatrixG3_zero_one K, coxeterMatrixG3_one_two K,
+    coxeterMatrixG3_two_three K, coxeterMatrixG3_zero_two K, coxeterMatrixG3_zero_three K,
+    coxeterMatrixG3_one_three K, coxeterQuotientG3_surjective K⟩
+  ext i j; rw [CoxeterMatrix.graph_adj, SimpleGraph.fromRel_adj, coxeterMatrixG3_eq K]
+  fin_cases i <;> fin_cases j <;> simp [expectedCoxeterMatrixG3]
 
 end CoxeterGraph
 

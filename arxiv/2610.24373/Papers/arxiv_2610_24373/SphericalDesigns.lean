@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Amir Ali Farzin, Yuen-Man Pun, Philipp
    Braun, Iman Shames, "Spherical-Design Oracles for Zeroth-Order Optimisation: Deterministic,
-   Variance-Free Gradient Estimation", arXiv:2610.24373v2, https://arxiv.org/abs/2610.24373v2.
+   Variance-Free Gradient Estimation", arXiv:2610.24373v1, https://arxiv.org/abs/2610.24373v1.
    Original paper copyright (c) 2026 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -25,7 +25,7 @@ import TauCeti.RingTheory.MvPolynomial.LinearSubst
 
 Formalization of the definitions, invariance property, `2`-design characterization, and explicit
 simplex and cross-polytope spherical designs from Section 3.1 of
-`arXiv:2610.24373v2` (*"Spherical-Design Oracles for Zeroth-Order Optimisation: Deterministic,
+`arXiv:2610.24373v1` (*"Spherical-Design Oracles for Zeroth-Order Optimisation: Deterministic,
 Variance-Free Gradient Estimation"*):
 
 1. **Rotation invariance and `2`-design equivalence (`def:design`, `ex:simplex`)**:

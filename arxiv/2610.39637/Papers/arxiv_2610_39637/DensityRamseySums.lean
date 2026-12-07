@@ -11,7 +11,7 @@ module
 -/
 
 public import PaperLib.Dynamics.Ergodic.ProgressiveCubeMeasure
-public import Papers.arxiv_2610_39637.Defs
+import Papers.arxiv_2610_39637.Defs
 
 import Mathlib.Data.Fin.Tuple.Sort
 import Mathlib.Data.Fin.VecNotation
@@ -64,24 +64,24 @@ Robertson (2024) affirmatively with strictly ordered blocks and simultaneous sum
 
 ## Source correspondence
 
-* `sections/integers_B.tex` (`\label{IB:sec:q331}`, lines 1–306):
+* `sections/integers_B.tex` (Section 10, lines 1–306):
   * Lines 18–27: `windowMaxIocCount`, `windowUpperBanachDensity`, `ubd_eq_upperBanachDensityNat`,
     `shiftSet`, `IsDensityRamsey`.
-  * `\label{IB:q:331}` (lines 38–44): `question_3_31`.
-  * `\label{IB:q:36a}` (lines 49–55): `question_3_6a`.
-  * `\label{IB:thm:dR}` (lines 61–70, 239–300): `thm_dR`.
-  * `\label{IB:cor:331}` (lines 72–82): `cor_331`, `question_3_31`, `question_3_6a`.
-  * `\label{IB:lem:folner}` (lines 107–125): `lem_folner`,
+  * Question 3.31 (lines 38–44): `question_3_31`.
+  * Question §3.6(a) (lines 49–55): `question_3_6a`.
+  * Theorem 10.2 (lines 61–70, 239–300): `thm_dR`.
+  * Corollary 10.3 (lines 72–82): `cor_331`, `question_3_31`, `question_3_6a`.
+  * Lemma 10.5 (lines 107–125): `lem_folner`,
     `upperFolnerDensity_le_upperBanachDensityNat`.
-  * `\label{IB:lem:intersect}` (lines 133–155): `lem_intersect`.
-  * `\label{IB:prop:dyn}` (lines 163–237): `prop_dyn`.
+  * Lemma 10.6 (lines 133–155): `lem_intersect`.
+  * Proposition 10.7 (lines 163–237): `prop_dyn`.
 
 ## Formalization Notes
 
 None.
 -/
 
-@[expose] public section
+public section
 
 open Filter Finset MeasureTheory
 open scoped ENNReal Pointwise Topology
@@ -94,6 +94,7 @@ section FolnerAndBanachDensity
 
 /-- Maximal cardinality `\sup_{M \ge 0} |A \cap (M, M + N]|` over intervals
 `{M + 1, ..., M + N}` of length `N`. -/
+@[expose]
 noncomputable def windowMaxIocCount (A : Set ℕ) (N : ℕ) : ℕ :=
   sSup (Set.range fun M : ℕ ↦ (A ∩ Set.Ioc M (M + N)).ncard)
 
@@ -103,6 +104,7 @@ lemma windowMaxIocCount_def (A : Set ℕ) (N : ℕ) :
 
 /-- Window-`limsup` formulation `\limsup_{N \to \infty} \sup_{M \ge 0} |A \cap (M, M + N]| / N`
 of upper Banach density on `ℕ_{≥ 1}`. -/
+@[expose]
 noncomputable def windowUpperBanachDensity (A : Set ℕ) : ℝ :=
   Filter.limsup (fun N : ℕ ↦ (windowMaxIocCount A N : ℝ) / (N : ℝ)) Filter.atTop
 
@@ -145,6 +147,7 @@ theorem ubd_eq_upperBanachDensityNat (A : Set ℕ) :
 
 /-- Relative density `|K ∩ F| / |F|` of a subset `K : Set ℕ` inside a finite window
 `F : Finset ℕ`. -/
+@[expose]
 noncomputable def folnerRelDensity (F : Finset ℕ) (K : Set ℕ) : ℝ :=
   ((K ∩ (F : Set ℕ)).ncard : ℝ) / (F.card : ℝ)
 
@@ -154,6 +157,7 @@ lemma folnerRelDensity_def (F : Finset ℕ) (K : Set ℕ) :
 
 /-- Upper density `\overline{d}_Φ(K) = \limsup_{N \to \infty} |K \cap Φ_N| / |Φ_N|` of `K : Set ℕ`
 along a sequence `Φ : ℕ → Finset ℕ`. -/
+@[expose]
 noncomputable def upperFolnerDensity (Φ : ℕ → Finset ℕ) (K : Set ℕ) : ℝ :=
   Filter.limsup (fun N : ℕ ↦ folnerRelDensity (Φ N) K) Filter.atTop
 
@@ -517,6 +521,7 @@ end FolnerIntersectivity
 section DynamicalInput
 
 /-- Downward shift `A - t = {n ∈ ℕ_{≥ 1} | n + t ∈ A}` inside the positive integers. -/
+@[expose]
 def shiftSet (A : Set ℕ) (t : ℕ) : Set ℕ :=
   {n : ℕ | 1 ≤ n ∧ n + t ∈ A}
 
@@ -531,6 +536,7 @@ lemma mem_shiftSet_iff {A : Set ℕ} {t n : ℕ} :
 
 /-- A family `𝒟` of nonempty finite subsets of `ℕ_{≥ 1}` has the *density Ramsey property* if
 every subset `A ⊆ ℕ_{≥ 1}` with `0 < Dynamics.upperBanachDensityNat A` contains some `X ∈ 𝒟`. -/
+@[expose]
 def IsDensityRamsey (𝒟 : Set (Finset ℕ)) : Prop :=
   (∀ F ∈ 𝒟, F.Nonempty ∧ ∀ n ∈ F, 1 ≤ n) ∧
     ∀ A : Set ℕ, (∀ n ∈ A, 1 ≤ n) → 0 < Dynamics.upperBanachDensityNat A →

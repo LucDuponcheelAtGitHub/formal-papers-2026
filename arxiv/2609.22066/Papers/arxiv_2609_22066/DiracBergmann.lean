@@ -27,7 +27,7 @@ import Mathlib.MeasureTheory.Integral.Bochner.Basic
 Formalizes smeared Dirac–Bergmann primary constraints, constraint consistency brackets, weak
 equality on constraint surfaces, and the complex conjugate-Wirtinger generalized functional
 derivative (via `TauCeti.conjWirtingerDeriv`) linking real 2-component Hamiltonian equations to
-the complex form `i q_t = δ H / δ q^*(-x)` (Eq. `\label{Complex Hamilton eom}`) in Sections 2–5
+the complex form `i q_t = δ H / δ q^*(-x)` (Eq. (50)) in Sections 2–5
 of Pazarci, Ghazanfari, and Gahramanov (`arXiv:2609.22066v1`).
 
 ## Main declarations
@@ -49,7 +49,7 @@ of Pazarci, Ghazanfari, and Gahramanov (`arXiv:2609.22066v1`).
 
 ## Source correspondence
 
-Section 2 (Eqs. `\label{eq:GFD}`), Section 3 (Eqs. 292), Section 4 (Eq. 448), and Section 5 (Eq.
+Section 2 (Eq. (15)), Section 3 (line 292), Section 4 (line 448), and Section 5 (line
 524) of
 `article_arxiv.tex` (`arXiv:2609.22066v1`).
 

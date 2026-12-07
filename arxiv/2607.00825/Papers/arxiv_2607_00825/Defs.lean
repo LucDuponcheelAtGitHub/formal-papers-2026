@@ -1,7 +1,7 @@
 module
 /- Source paper attribution (adapted work):
 Adapted (AI-generated Lean 4 formalization) from: Akihiro Munemasa and Guillermo Núñez Ponasso,
-"The Minimal Absolute Value of Sums of Fifth Roots of Unity", arXiv:2607.00825 (v1),
+"The Minimal Absolute Value of Sums of Fifth Roots of Unity", arXiv:2607.00825 (v2),
 https://arxiv.org/abs/2607.00825. Original paper copyright (c) 2026 the authors, licensed under
 CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see Section
 5 of https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical statements
@@ -16,7 +16,7 @@ public import Mathlib.NumberTheory.Real.GoldenRatio
 # Cyclotomic Weight Sums, Lucas Sequences, and Congruence Exponents
 
 Foundational definitions and preliminary results for determining the minimal absolute value of
-non-vanishing weight-`n` sums of `ℓ`-th roots of unity (`arXiv:2607.00825v1`):
+non-vanishing weight-`n` sums of `ℓ`-th roots of unity (`arXiv:2607.00825v2`):
 1. **Integer-indexed Lucas numbers and Fibonacci–Lucas identities**: extends `Nat.lucas` to `ℤ` via
    `intLucas k = Int.fib (k + 1) + Int.fib (k - 1)`, proving recurrences, reflection, period-`4`
    residues modulo `5`, non-divisibility by `5`, and `Nat.greatestFib` order properties.
@@ -56,14 +56,14 @@ non-vanishing weight-`n` sums of `ℓ`-th roots of unity (`arXiv:2607.00825v1`):
 
 ## Source correspondence
 
-* `arXiv:2607.00825v1`, Section 1: `Σ_ℓ(n)`, `σ_ℓ(n)`, quadratic cases
+* `arXiv:2607.00825v2`, Section 1: `Σ_ℓ(n)`, `σ_ℓ(n)`, quadratic cases
   `ℓ ∈ {2, 3, 4, 6}`, Fibonacci–Lucas identities, `κ_i(n)`, `κ(n)`, `ν(k)`.
-* `arXiv:2607.00825v1`, Section 3: modulo-`5` Lucas residues and interval
+* `arXiv:2607.00825v2`, Section 3: modulo-`5` Lucas residues and interval
   characterization of `κ(n)`.
 
 ## Formalization Notes
 
-* Formalization note (`arXiv:2607.00825v1`, Section 1, illustrative example for `κ_2(7)`): the
+* Formalization note (`arXiv:2607.00825v2`, Section 1, illustrative example for `κ_2(7)`): the
   prose example states `κ_2(7) = 2` since `2 L_2 = 6 ≤ 7`, whereas `2 L_2 = 6 ≡ 1 (mod 5)` is not
   congruent to `7 ≡ 2 (mod 5)`. The largest `k` with `2 L_k ≤ 7` and `2 L_k ≡ 7 (mod 5)` is
   `k = 1`, so `κ_2(7) = 1` (`Papers.arxiv_2607_00825.lucasMaxIdx_two_seven`,
@@ -764,7 +764,7 @@ theorem lucasMaxIdx_two_seven : lucasMaxIdx 2 7 = (1 : ℤ) := by
       rw [show (4 : ℤ) = ((4 : ℕ) : ℤ) by rfl, intLucas_natCast, nat_lucas_four]; rfl
     have hmono := intLucas_strictMono_Ici_one.monotoneOn (by simp) (by simp; omega) hk4; omega
 
-/-- Discrepancy witness for `arXiv:2607.00825v1` line 178: `κ_2(7) ≠ 2`. -/
+/-- Discrepancy witness for `arXiv:2607.00825v2` line 178: `κ_2(7) ≠ 2`. -/
 theorem lucasMaxIdx_two_seven_ne_two : lucasMaxIdx 2 7 ≠ (2 : ℤ) := by
   rw [lucasMaxIdx_two_seven]; decide
 

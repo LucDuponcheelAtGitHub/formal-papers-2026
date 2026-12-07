@@ -17,7 +17,7 @@ public import Papers.arxiv_2608_14839.SteepestDescent
 # Computing Ollivier–Ricci Curvature via Tree Steepest Descent
 
 This module formalizes Section 6 of Chung and Robertson
-(`arXiv:2608.14839v5`):
+(`arXiv:2608.14839v1`):
 
 1. **Random-walk neighbor distributions and Ollivier–Ricci curvature**:
    `neighborWeight` defines the one-step uniform neighbor distribution $m_x$ on $V$, and
@@ -61,7 +61,7 @@ This module formalizes Section 6 of Chung and Robertson
 
 ## Source correspondence
 
-- `version_05.tex` (`arXiv:2608.14839v5`, Section 6):
+- `version_05.tex` (`arXiv:2608.14839v1`, Section 6):
   - Neighbor distributions and Ollivier–Ricci curvature: `neighborWeight`,
     `graphTransportDist_neighborWeight_eq_wassersteinEDist_toReal`,
     `ollivierRicci_eq_one_sub_graphTransportDist_neighborWeight`.

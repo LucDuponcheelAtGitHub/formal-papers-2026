@@ -20,12 +20,13 @@ import Mathlib.MeasureTheory.Integral.IntervalIntegral.FundThmCalculus
 /-!
 # Constructive Upper Bounds (Theorem 1, Variants, and Implications)
 
-Formalizes Theorem 1 (`\label{the1}`, `main.tex:86-91`), its general single-jump (`gen1`),
+Formalizes Theorem 1 (`the1`, `main.tex:86-91`), its general single-jump (`gen1`, both exact
+`F = I - δ A` from Appendix A and general `F = I - δ A + O(δ²)` from `main.tex:94-97`),
 unitary-jump (`F = e^{-i δ H}`), multi-jump local decomposition (`main.tex:100-103`,
 `main.tex:290-302`), and general-Lindbladian (`main.tex:136-140`, `main.tex:304-317`) variants
-from Appendix A of `arXiv:2604.18533`, together with the Zeno-adjacent freezing mechanism
-(Implication 2, `main.tex:191-195`) and Lindblad gauge invariance (Implication 4,
-`main.tex:201-206`).
+from `arXiv:2604.18533`, together with the Zeno-adjacent freezing mechanism (Implication 2,
+`main.tex:191-195`) and Lindblad gauge invariance (Implication 4, `main.tex:201-206`, plus the
+counterexample for literal `main.tex:204` missing the leading `H` term).
 
 All results are proved unconditionally under standard Lean axioms.
 
@@ -34,6 +35,8 @@ All results are proved unconditionally under standard Lean axioms.
 - `Papers.arxiv_2604_18533.theorem_1_general_jump`: uniform-in-time approximation of `ℒ_H`
   (where `H = (A - Aᴴ)/(2i)`) by `𝒟_{I - δ A}` in total time `T ≤ 2 ‖A‖² t² / ε` (App. A,
   Eq. `gen1`).
+- `Papers.arxiv_2604_18533.theorem_1_general_jump_order_two`: main-text `F = I - δ A + O(δ²)`
+  generalization (`main.tex:94-97`, Eq. `gen1`).
 - `Papers.arxiv_2604_18533.theorem_1`: **Theorem 1**, single-jump purely
   dissipative approximation of `e^{s ℒ_H}` using `F = I - i δ H` in total time
   `T ≤ 2 ‖H‖² t² / ε` (matching Appendix A's choice `δ ≤ ε / (t ‖𝒟_H‖_◇)`).
@@ -46,7 +49,8 @@ All results are proved unconditionally under standard Lean axioms.
 - `Papers.arxiv_2604_18533.implication_zeno_freezing`: state-independent Zeno-adjacent freezing
   (`main.tex:191-195`).
 - `Papers.arxiv_2604_18533.implication_gauge_invariance`: GKSL gauge invariance under unitary
-  jump mixing and scalar shifts (`main.tex:201-206`).
+  jump mixing and scalar shifts (`main.tex:201-206`), together with
+  `implication_gauge_invariance_literal_counterexample`.
 -/
 
 public section
@@ -139,7 +143,7 @@ theorem theorem_1_general_jump (A : Matrix ι ι ℂ) {t ε : ℝ} (ht : 0 < t) 
           simp only [δ]
           field_simp [hAnorm.ne', ht.ne']
 
-/-- **Theorem 1** (`\label{the1}`, `main.tex:86-91`, Appendix A `main.tex:277-288`, pointwise form):
+/-- **Theorem 1** (`the1`, `main.tex:86-91`, Appendix A `main.tex:277-288`, pointwise form):
 for any Hermitian `H`, `t > 0`, `ε > 0`, there exist `δ > 0` and `0 ≤ T ≤ 2 ‖H‖² t² / ε` such that
 the single-jump purely dissipative Lindbladian `𝒟_{I - i δ H}` approximates `e^{s ℒ_H}` within
 diamond distance `ε` uniformly for all `s ∈ [0, t]`. -/
@@ -165,7 +169,7 @@ theorem theorem_1_pointwise {H : Matrix ι ι ℂ} (hH : H.IsHermitian) {t ε : 
   rw [hjump]
   simpa only [hanti] using hbound s hs
 
-/-- **Theorem 1** (`\label{the1}`, `main.tex:86-91`, supremum form):
+/-- **Theorem 1** (`the1`, `main.tex:86-91`, supremum form):
 uniform-in-time supremum diamond-norm error `sup_{0 ≤ s ≤ t} ‖e^{(T/t) s 𝒟_F} - e^{s ℒ_H}‖_◇ ≤ ε`
 with `F = I - i δ H` and `T ≤ 2 ‖H‖² t² / ε`. -/
 theorem theorem_1 {H : Matrix ι ι ℂ} (hH : H.IsHermitian) {t ε : ℝ}
@@ -201,6 +205,309 @@ theorem diamondNorm_hamiltonianSuperop_le (H : Matrix ι ι ℂ) :
           (traceNorm_mul_le_traceNorm_mul_l2OpNorm _ _)
     _ ≤ ‖H‖ * 1 + 1 * ‖H‖ := by gcongr
     _ = 2 * ‖H‖ := by ring
+
+private lemma diamondNorm_dissipator_sub_le_ub (A B : Matrix ι ι ℂ) :
+    diamondNorm (dissipator A - dissipator B) ≤ 2 * (‖A‖ + ‖B‖) * ‖A - B‖ := by
+  refine diamondNorm_le_iff.mpr fun X hX ↦ ?_
+  have hX0 : 0 ≤ X.traceNorm := Matrix.traceNorm_nonneg X
+  rw [stabilize_sub, stabilize_dissipator, stabilize_dissipator]
+  change (dissipator (A ⊗ₖ (1 : Matrix ι ι ℂ)) X -
+      dissipator (B ⊗ₖ (1 : Matrix ι ι ℂ)) X).traceNorm ≤ 2 * (‖A‖ + ‖B‖) * ‖A - B‖
+  set P : Matrix (ι × ι) (ι × ι) ℂ := A ⊗ₖ (1 : Matrix ι ι ℂ)
+  set Q : Matrix (ι × ι) (ι × ι) ℂ := B ⊗ₖ (1 : Matrix ι ι ℂ)
+  have hP : ‖P‖ ≤ ‖A‖ := l2OpNorm_kronecker_one_le A
+  have hQ : ‖Q‖ ≤ ‖B‖ := l2OpNorm_kronecker_one_le B
+  have hPQ : ‖P - Q‖ ≤ ‖A - B‖ := by
+    have hsub : P - Q = (A - B) ⊗ₖ (1 : Matrix ι ι ℂ) := by
+      ext p q; simp [P, Q, Matrix.kroneckerMap_apply, sub_mul]
+    rw [hsub]
+    exact l2OpNorm_kronecker_one_le (A - B)
+  have hsplit1 : P * X * Pᴴ - Q * X * Qᴴ = (P - Q) * X * Pᴴ + Q * X * (P - Q)ᴴ := by
+    simp only [sub_mul, mul_sub, Matrix.conjTranspose_sub]; abel
+  have hsplit2 : Pᴴ * P - Qᴴ * Q = (P - Q)ᴴ * P + Qᴴ * (P - Q) := by
+    simp only [sub_mul, mul_sub, Matrix.conjTranspose_sub]; abel
+  have hPQ_tr : (P * X * Pᴴ - Q * X * Qᴴ).traceNorm ≤ (‖A‖ + ‖B‖) * ‖A - B‖ := by
+    rw [hsplit1]
+    have ht1 : ((P - Q) * X * Pᴴ).traceNorm ≤ ‖A - B‖ * ‖A‖ := by
+      calc ((P - Q) * X * Pᴴ).traceNorm
+          ≤ ((P - Q) * X).traceNorm * ‖Pᴴ‖ := traceNorm_mul_le_traceNorm_mul_l2OpNorm _ _
+        _ ≤ (‖P - Q‖ * X.traceNorm) * ‖Pᴴ‖ :=
+            mul_le_mul_of_nonneg_right (traceNorm_mul_le_l2OpNorm_mul_traceNorm _ _) (norm_nonneg _)
+        _ ≤ (‖A - B‖ * 1) * ‖A‖ := by
+            rw [Matrix.l2_opNorm_conjTranspose]; gcongr
+        _ = ‖A - B‖ * ‖A‖ := by ring
+    have ht2 : (Q * X * (P - Q)ᴴ).traceNorm ≤ ‖B‖ * ‖A - B‖ := by
+      calc (Q * X * (P - Q)ᴴ).traceNorm
+          ≤ (Q * X).traceNorm * ‖(P - Q)ᴴ‖ := traceNorm_mul_le_traceNorm_mul_l2OpNorm _ _
+        _ ≤ (‖Q‖ * X.traceNorm) * ‖(P - Q)ᴴ‖ :=
+            mul_le_mul_of_nonneg_right (traceNorm_mul_le_l2OpNorm_mul_traceNorm _ _) (norm_nonneg _)
+        _ ≤ (‖B‖ * 1) * ‖A - B‖ := by
+            rw [Matrix.l2_opNorm_conjTranspose]; gcongr
+        _ = ‖B‖ * ‖A - B‖ := by ring
+    calc ((P - Q) * X * Pᴴ + Q * X * (P - Q)ᴴ).traceNorm
+        ≤ ((P - Q) * X * Pᴴ).traceNorm + (Q * X * (P - Q)ᴴ).traceNorm := Matrix.traceNorm_add_le _ _
+      _ ≤ ‖A - B‖ * ‖A‖ + ‖B‖ * ‖A - B‖ := add_le_add ht1 ht2
+      _ = (‖A‖ + ‖B‖) * ‖A - B‖ := by ring
+  have hnorm_sq : ‖Pᴴ * P - Qᴴ * Q‖ ≤ (‖A‖ + ‖B‖) * ‖A - B‖ := by
+    rw [hsplit2]
+    calc ‖(P - Q)ᴴ * P + Qᴴ * (P - Q)‖
+        ≤ ‖(P - Q)ᴴ * P‖ + ‖Qᴴ * (P - Q)‖ := norm_add_le _ _
+      _ ≤ ‖(P - Q)ᴴ‖ * ‖P‖ + ‖Qᴴ‖ * ‖P - Q‖ :=
+          add_le_add (Matrix.l2_opNorm_mul _ _) (Matrix.l2_opNorm_mul _ _)
+      _ = ‖P - Q‖ * ‖P‖ + ‖Q‖ * ‖P - Q‖ := by
+          rw [Matrix.l2_opNorm_conjTranspose, Matrix.l2_opNorm_conjTranspose]
+      _ ≤ ‖A - B‖ * ‖A‖ + ‖B‖ * ‖A - B‖ := by gcongr
+      _ = (‖A‖ + ‖B‖) * ‖A - B‖ := by ring
+  have hdiff_eq : dissipator P X - dissipator Q X =
+      (P * X * Pᴴ - Q * X * Qᴴ) +
+        -((2⁻¹ : ℂ) • ((Pᴴ * P - Qᴴ * Q) * X + X * (Pᴴ * P - Qᴴ * Q))) := by
+    simp only [dissipator_apply, sub_mul, mul_sub, smul_add, smul_sub]
+    abel
+  rw [hdiff_eq]
+  have hhalf : ‖(2⁻¹ : ℂ)‖ = (2⁻¹ : ℝ) := by simp
+  calc ((P * X * Pᴴ - Q * X * Qᴴ) +
+          -((2⁻¹ : ℂ) • ((Pᴴ * P - Qᴴ * Q) * X + X * (Pᴴ * P - Qᴴ * Q)))).traceNorm
+      ≤ (P * X * Pᴴ - Q * X * Qᴴ).traceNorm +
+          (-((2⁻¹ : ℂ) • ((Pᴴ * P - Qᴴ * Q) * X + X * (Pᴴ * P - Qᴴ * Q)))).traceNorm :=
+        Matrix.traceNorm_add_le _ _
+    _ = (P * X * Pᴴ - Q * X * Qᴴ).traceNorm +
+          2⁻¹ * ((Pᴴ * P - Qᴴ * Q) * X + X * (Pᴴ * P - Qᴴ * Q)).traceNorm := by
+        rw [Matrix.traceNorm_neg, Matrix.traceNorm_smul, hhalf]
+    _ ≤ (‖A‖ + ‖B‖) * ‖A - B‖ +
+          2⁻¹ * (((Pᴴ * P - Qᴴ * Q) * X).traceNorm + (X * (Pᴴ * P - Qᴴ * Q)).traceNorm) := by
+        gcongr
+        exact Matrix.traceNorm_add_le _ _
+    _ ≤ (‖A‖ + ‖B‖) * ‖A - B‖ +
+          2⁻¹ * (‖Pᴴ * P - Qᴴ * Q‖ * X.traceNorm + X.traceNorm * ‖Pᴴ * P - Qᴴ * Q‖) := by
+        gcongr
+        · exact traceNorm_mul_le_l2OpNorm_mul_traceNorm _ _
+        · exact traceNorm_mul_le_traceNorm_mul_l2OpNorm _ _
+    _ ≤ (‖A‖ + ‖B‖) * ‖A - B‖ +
+          2⁻¹ * (((‖A‖ + ‖B‖) * ‖A - B‖) * 1 + 1 * ((‖A‖ + ‖B‖) * ‖A - B‖)) := by
+        gcongr
+    _ = 2 * (‖A‖ + ‖B‖) * ‖A - B‖ := by ring
+
+private lemma dissipator_one_sub_add_rem (A R : Matrix ι ι ℂ) (δ : ℝ) :
+    dissipator ((1 : Matrix ι ι ℂ) - (δ : ℂ) • A + R) -
+      δ • hamiltonianSuperop (((2 * I : ℂ)⁻¹) • (A - Aᴴ)) =
+      (δ ^ 2) • dissipator A +
+      hamiltonianSuperop (((2 * I : ℂ)⁻¹) • (Rᴴ - R)) +
+      (dissipator (-(δ : ℂ) • A + R) - dissipator (-(δ : ℂ) • A)) := by
+  have hD_neg : dissipator (-(δ : ℂ) • A) = (δ ^ 2) • dissipator A := by
+    rw [dissipator_smul, norm_neg, Complex.norm_real, Real.norm_eq_abs, sq_abs]
+  have hdecomp : dissipator ((1 : Matrix ι ι ℂ) - (δ : ℂ) • A + R) =
+      hamiltonianSuperop (((2 * I : ℂ)⁻¹) • ((-(δ : ℂ) • A + R)ᴴ - (-(δ : ℂ) • A + R))) +
+        dissipator (-(δ : ℂ) • A + R) := by
+    have hsplit : (1 : Matrix ι ι ℂ) - (δ : ℂ) • A + R =
+        (1 : Matrix ι ι ℂ) + (-(δ : ℂ) • A + R) := by
+      rw [sub_eq_add_neg, add_assoc, neg_smul]
+    rw [hsplit]
+    ext ρ a b
+    change dissipator ((1 : Matrix ι ι ℂ) + (-(δ : ℂ) • A + R)) ρ a b =
+      (hamiltonianSuperop (((2 * I : ℂ)⁻¹) • ((-(δ : ℂ) • A + R)ᴴ - (-(δ : ℂ) • A + R))) ρ +
+        dissipator (-(δ : ℂ) • A + R) ρ) a b
+    simp only [dissipator_apply, hamiltonianSuperop_apply, Matrix.conjTranspose_add,
+      Matrix.conjTranspose_one, add_mul, mul_add, sub_mul, mul_sub, Matrix.one_mul, Matrix.mul_one,
+      Matrix.smul_mul, Matrix.mul_smul, Matrix.add_apply, Matrix.sub_apply, Matrix.smul_apply,
+      smul_eq_mul]
+    have hI : ∀ z : ℂ, (-I : ℂ) * ((2 * I : ℂ)⁻¹ * z) = -(2⁻¹ : ℂ) * z := fun z ↦ by
+      rw [← mul_assoc]
+      have hne : (I : ℂ) ≠ 0 := Complex.I_ne_zero
+      have hc : (-I : ℂ) * (2 * I)⁻¹ = -(2⁻¹ : ℂ) := by field_simp
+      rw [hc]
+    simp only [hI]
+    ring
+  have hlin :
+      hamiltonianSuperop (((2 * I : ℂ)⁻¹) • ((-(δ : ℂ) • A + R)ᴴ - (-(δ : ℂ) • A + R))) =
+      δ • hamiltonianSuperop (((2 * I : ℂ)⁻¹) • (A - Aᴴ)) +
+      hamiltonianSuperop (((2 * I : ℂ)⁻¹) • (Rᴴ - R)) := by
+    have hmat :
+        ((2 * I : ℂ)⁻¹) • ((-(δ : ℂ) • A + R)ᴴ - (-(δ : ℂ) • A + R)) =
+        (δ : ℂ) • (((2 * I : ℂ)⁻¹) • (A - Aᴴ)) + ((2 * I : ℂ)⁻¹) • (Rᴴ - R) := by
+      ext a b
+      simp only [Matrix.conjTranspose_add, Matrix.conjTranspose_smul, Complex.star_def, map_neg,
+        Complex.conj_ofReal, Matrix.add_apply, Matrix.sub_apply, Matrix.smul_apply, smul_eq_mul]
+      ring
+    rw [hmat, hamiltonianSuperop_add, hamiltonianSuperop_real_smul]
+  rw [hdecomp, hlin, hD_neg]
+  abel
+
+/-- General single-jump approximation with `O(δ²)` remainder (`gen1`, `main.tex:94-97`):
+for any family `F : ℝ → Matrix ι ι ℂ` satisfying `‖F δ - (I - δ A)‖ ≤ C δ²` on `[0, δ₀)`,
+setting `H = (A - Aᴴ) / (2i)` yields `0 < δ < δ₀` and
+`0 ≤ T ≤ max (2 t / δ₀) (max (t * (‖A‖ + C + 1)) ((2 ‖A‖² + 8 C) t² / ε))`
+such that `F δ` simulates `e^{s ℒ_H}` uniformly on `[0, t]` within diamond distance `ε`.
+(For fixed `F`, `A`, `t`, the bound scales as `O_{A,C}(t² / ε)` as `ε → 0⁺`; when `C ≤ K ‖A‖²`,
+this recovers the `O(‖A‖² t² / ε)` scaling of Eq. `gen1`.) -/
+theorem theorem_1_general_jump_order_two (F : ℝ → Matrix ι ι ℂ) (A : Matrix ι ι ℂ)
+    {δ₀ C : ℝ} (hδ₀ : 0 < δ₀) (hC : 0 ≤ C)
+    (hF : ∀ δ ∈ Set.Ico (0 : ℝ) δ₀, ‖F δ - ((1 : Matrix ι ι ℂ) - (δ : ℂ) • A)‖ ≤ C * δ ^ 2)
+    {t ε : ℝ} (ht : 0 < t) (hε : 0 < ε) :
+    ∃ δ : ℝ, δ ∈ Set.Ioo 0 δ₀ ∧ ∃ T : ℝ, 0 ≤ T ∧
+      T ≤ max (2 * t / δ₀) (max (t * (‖A‖ + C + 1)) ((2 * ‖A‖ ^ 2 + 8 * C) * t ^ 2 / ε)) ∧
+      ∀ s ∈ Set.Icc (0 : ℝ) t,
+        diamondNorm
+          (NormedSpace.exp (((T / t) * s) • dissipator (F δ)) -
+            unitaryChannel (((2 * I : ℂ)⁻¹) • (A - Aᴴ)) s) ≤ ε := by
+  let H : Matrix ι ι ℂ := ((2 * I : ℂ)⁻¹) • (A - Aᴴ)
+  let M : ℝ := 2 * ‖A‖ ^ 2 + 8 * C
+  by_cases hM : M = 0
+  · have hA0 : A = 0 := by
+      have hAnorm_sq : ‖A‖ ^ 2 = 0 := by
+        have h1 : 0 ≤ 2 * ‖A‖ ^ 2 := by positivity
+        have h2 : 0 ≤ 8 * C := by positivity
+        nlinarith
+      exact norm_eq_zero.mp (sq_eq_zero_iff.mp hAnorm_sq)
+    have hC0 : C = 0 := by
+      have h1 : 0 ≤ 2 * ‖A‖ ^ 2 := by positivity
+      linarith
+    have hδ_mem : δ₀ / 2 ∈ Set.Ioo (0 : ℝ) δ₀ := ⟨half_pos hδ₀, half_lt_self hδ₀⟩
+    refine ⟨δ₀ / 2, hδ_mem, 0, le_rfl, ?_, fun s _ ↦ ?_⟩
+    · exact le_max_of_le_left (by positivity)
+    · have hH0 : H = 0 := by simp [H, hA0]
+      change diamondNorm (NormedSpace.exp (((0 / t) * s) • dissipator (F (δ₀ / 2))) -
+        unitaryChannel H s) ≤ ε
+      rw [hH0, ← exp_hamiltonianSuperop_eq_unitaryChannel, hamiltonianSuperop_zero]
+      simp [diamondNorm_zero, hε.le]
+  · have hM_pos : 0 < M := lt_of_le_of_ne (by positivity) (Ne.symm hM)
+    let b₁ : ℝ := δ₀ / 2
+    let b₂ : ℝ := (‖A‖ + C + 1)⁻¹
+    let b₃ : ℝ := ε / (M * t)
+    let δ : ℝ := min b₁ (min b₂ b₃)
+    have hb₁ : 0 < b₁ := half_pos hδ₀
+    have hb₂ : 0 < b₂ := by positivity
+    have hb₃ : 0 < b₃ := by positivity
+    have hδ_pos : 0 < δ := lt_min hb₁ (lt_min hb₂ hb₃)
+    have hδ_lt : δ < δ₀ := (min_le_left _ _).trans_lt (half_lt_self hδ₀)
+    have hδ_le_b₂ : δ ≤ b₂ := (min_le_right _ _).trans (min_le_left _ _)
+    have hδ_le_b₃ : δ ≤ b₃ := (min_le_right _ _).trans (min_le_right _ _)
+    have hδ_le_one : δ ≤ 1 := by
+      refine hδ_le_b₂.trans ?_
+      rw [inv_le_one_iff₀]
+      right
+      linarith [norm_nonneg A]
+    have hδA : δ * ‖A‖ ≤ 1 := by
+      calc δ * ‖A‖ ≤ b₂ * ‖A‖ := mul_le_mul_of_nonneg_right hδ_le_b₂ (norm_nonneg A)
+        _ = ‖A‖ / (‖A‖ + C + 1) := by simp only [b₂]; ring
+        _ ≤ 1 := by
+            rw [div_le_one (by positivity)]
+            linarith
+    have hδC : δ * C ≤ 1 := by
+      calc δ * C ≤ b₂ * C := mul_le_mul_of_nonneg_right hδ_le_b₂ hC
+        _ = C / (‖A‖ + C + 1) := by simp only [b₂]; ring
+        _ ≤ 1 := by
+            rw [div_le_one (by positivity)]
+            linarith [norm_nonneg A]
+    let T : ℝ := t / δ
+    have hT_nn : 0 ≤ T := by positivity
+    have hT_le :
+        T ≤ max (2 * t / δ₀) (max (t * (‖A‖ + C + 1)) (M * t ^ 2 / ε)) := by
+      rcases le_total b₁ (min b₂ b₃) with h1 | h1
+      · have hδ_eq : δ = b₁ := min_eq_left h1
+        refine le_max_of_le_left ?_
+        simp only [T, hδ_eq, b₁]
+        rw [div_div_eq_mul_div, mul_comm t 2]
+      · have hδ_eq : δ = min b₂ b₃ := min_eq_right h1
+        rcases le_total b₂ b₃ with h2 | h2
+        · have hδ_eq2 : δ = b₂ := hδ_eq.trans (min_eq_left h2)
+          refine le_max_of_le_right (le_max_of_le_left ?_)
+          simp only [T, hδ_eq2, b₂, div_inv_eq_mul, le_rfl]
+        · have hδ_eq2 : δ = b₃ := hδ_eq.trans (min_eq_right h2)
+          refine le_max_of_le_right (le_max_of_le_right ?_)
+          simp only [T, hδ_eq2, b₃, div_div_eq_mul_div]
+          have hmul : t * (M * t) = M * t ^ 2 := by ring
+          rw [hmul]
+    refine ⟨δ, ⟨hδ_pos, hδ_lt⟩, T, hT_nn, hT_le, fun s hs ↦ ?_⟩
+    let R : Matrix ι ι ℂ := F δ - ((1 : Matrix ι ι ℂ) - (δ : ℂ) • A)
+    have hR_norm : ‖R‖ ≤ C * δ ^ 2 := hF δ ⟨hδ_pos.le, hδ_lt⟩
+    have hF_eq : F δ = (1 : Matrix ι ι ℂ) - (δ : ℂ) • A + R := by
+      simp only [R]; abel
+    have hgen_diff : diamondNorm (dissipator (F δ) - δ • hamiltonianSuperop H) ≤ M * δ ^ 2 := by
+      rw [hF_eq, dissipator_one_sub_add_rem A R δ]
+      have ht1 : diamondNorm ((δ ^ 2) • dissipator A) ≤ (2 * ‖A‖ ^ 2) * δ ^ 2 := by
+        rw [diamondNorm_real_smul, abs_of_nonneg (sq_nonneg δ)]
+        calc δ ^ 2 * diamondNorm (dissipator A)
+            ≤ δ ^ 2 * (2 * ‖A‖ ^ 2) :=
+              mul_le_mul_of_nonneg_left (diamondNorm_dissipator_le A) (sq_nonneg δ)
+          _ = (2 * ‖A‖ ^ 2) * δ ^ 2 := mul_comm _ _
+      have ht2 : diamondNorm (hamiltonianSuperop (((2 * I : ℂ)⁻¹) • (Rᴴ - R))) ≤
+          2 * C * δ ^ 2 := by
+        have hhalf : ‖((2 * I : ℂ)⁻¹)‖ = 2⁻¹ := by simp
+        have hmat : ‖((2 * I : ℂ)⁻¹) • (Rᴴ - R)‖ ≤ C * δ ^ 2 := by
+          rw [norm_smul, hhalf]
+          have hsub : ‖Rᴴ - R‖ ≤ 2 * (C * δ ^ 2) := by
+            calc ‖Rᴴ - R‖ ≤ ‖Rᴴ‖ + ‖R‖ := norm_sub_le _ _
+              _ = ‖R‖ + ‖R‖ := by rw [Matrix.l2_opNorm_conjTranspose]
+              _ ≤ C * δ ^ 2 + C * δ ^ 2 := add_le_add hR_norm hR_norm
+              _ = 2 * (C * δ ^ 2) := by ring
+          linarith
+        calc diamondNorm (hamiltonianSuperop (((2 * I : ℂ)⁻¹) • (Rᴴ - R)))
+            ≤ 2 * ‖((2 * I : ℂ)⁻¹) • (Rᴴ - R)‖ := diamondNorm_hamiltonianSuperop_le _
+          _ ≤ 2 * (C * δ ^ 2) := mul_le_mul_of_nonneg_left hmat (by norm_num)
+          _ = 2 * C * δ ^ 2 := by ring
+      have ht3 : diamondNorm (dissipator (-(δ : ℂ) • A + R) - dissipator (-(δ : ℂ) • A)) ≤
+          6 * C * δ ^ 2 := by
+        have hnorm_dA : ‖-(δ : ℂ) • A‖ ≤ 1 := by
+          rw [neg_smul, norm_neg, norm_smul, Complex.norm_real, Real.norm_of_nonneg hδ_pos.le]
+          exact hδA
+        have hnorm_R1 : ‖R‖ ≤ 1 := by
+          calc ‖R‖ ≤ C * δ ^ 2 := hR_norm
+            _ = (δ * C) * δ := by ring
+            _ ≤ 1 * 1 := mul_le_mul hδC hδ_le_one hδ_pos.le (by norm_num)
+            _ = 1 := by norm_num
+        have hsum_bd : ‖-(δ : ℂ) • A + R‖ + ‖-(δ : ℂ) • A‖ ≤ 3 := by
+          linarith [norm_add_le (-(δ : ℂ) • A) R]
+        have hdiff_R : (-(δ : ℂ) • A + R) - (-(δ : ℂ) • A) = R := add_sub_cancel_left _ _
+        calc diamondNorm (dissipator (-(δ : ℂ) • A + R) - dissipator (-(δ : ℂ) • A))
+            ≤ 2 * (‖-(δ : ℂ) • A + R‖ + ‖-(δ : ℂ) • A‖) *
+                ‖(-(δ : ℂ) • A + R) - (-(δ : ℂ) • A)‖ :=
+              diamondNorm_dissipator_sub_le_ub _ _
+          _ = 2 * (‖-(δ : ℂ) • A + R‖ + ‖-(δ : ℂ) • A‖) * ‖R‖ := by rw [hdiff_R]
+          _ ≤ 2 * 3 * (C * δ ^ 2) := by gcongr
+          _ = 6 * C * δ ^ 2 := by ring
+      calc diamondNorm
+            ((δ ^ 2) • dissipator A + hamiltonianSuperop (((2 * I : ℂ)⁻¹) • (Rᴴ - R)) +
+              (dissipator (-(δ : ℂ) • A + R) - dissipator (-(δ : ℂ) • A)))
+          ≤ diamondNorm ((δ ^ 2) • dissipator A +
+                hamiltonianSuperop (((2 * I : ℂ)⁻¹) • (Rᴴ - R))) +
+              diamondNorm (dissipator (-(δ : ℂ) • A + R) - dissipator (-(δ : ℂ) • A)) :=
+            diamondNorm_add_le _ _
+        _ ≤ (diamondNorm ((δ ^ 2) • dissipator A) +
+                diamondNorm (hamiltonianSuperop (((2 * I : ℂ)⁻¹) • (Rᴴ - R)))) +
+              diamondNorm (dissipator (-(δ : ℂ) • A + R) - dissipator (-(δ : ℂ) • A)) := by
+            gcongr; exact diamondNorm_add_le _ _
+        _ ≤ ((2 * ‖A‖ ^ 2) * δ ^ 2 + 2 * C * δ ^ 2) + 6 * C * δ ^ 2 := by gcongr
+        _ = M * δ ^ 2 := by simp only [M]; ring
+    rw [← exp_hamiltonianSuperop_eq_unitaryChannel]
+    let L₁ : Superop ι := δ⁻¹ • dissipator (F δ)
+    have hL₁_lind : IsLindbladian L₁ :=
+      isLindbladian_smul (isPurelyDissipative_dissipator _).isLindbladian (inv_nonneg.mpr hδ_pos.le)
+    have hL₂_lind : IsLindbladian (hamiltonianSuperop H) :=
+      isLindbladian_hamiltonianSuperop (isHermitian_antiHermitianPart A)
+    have htime : ((T / t) * s) • dissipator (F δ) = s • L₁ := by
+      simp only [L₁, T, smul_smul]
+      congr 1
+      field_simp [ht.ne', hδ_pos.ne']
+    have hdiff_eq : L₁ - hamiltonianSuperop H =
+        δ⁻¹ • (dissipator (F δ) - δ • hamiltonianSuperop H) := by
+      simp only [L₁, smul_sub, smul_smul, inv_mul_cancel₀ hδ_pos.ne', one_smul]
+    rw [htime]
+    calc diamondNorm (NormedSpace.exp (s • L₁) - NormedSpace.exp (s • hamiltonianSuperop H))
+        ≤ s * diamondNorm (L₁ - hamiltonianSuperop H) := lemma_daml hL₁_lind hL₂_lind hs.1
+      _ = s * (δ⁻¹ * diamondNorm (dissipator (F δ) - δ • hamiltonianSuperop H)) := by
+          rw [hdiff_eq, diamondNorm_real_smul, abs_of_pos (inv_pos.mpr hδ_pos)]
+      _ ≤ t * (δ⁻¹ * (M * δ ^ 2)) := by
+          have h1 : δ⁻¹ * diamondNorm (dissipator (F δ) - δ • hamiltonianSuperop H) ≤
+              δ⁻¹ * (M * δ ^ 2) :=
+            mul_le_mul_of_nonneg_left hgen_diff (inv_nonneg.mpr hδ_pos.le)
+          exact mul_le_mul hs.2 h1 (mul_nonneg (inv_nonneg.mpr hδ_pos.le) (diamondNorm_nonneg _))
+            ht.le
+      _ = M * t * δ := by
+          field_simp [hδ_pos.ne']
+      _ ≤ M * t * b₃ := mul_le_mul_of_nonneg_left hδ_le_b₃ (by positivity)
+      _ = ε := by
+          simp only [b₃]
+          field_simp [hM_pos.ne', ht.ne']
 
 /-- Unitary-jump variant (`main.tex:98`): setting `F = e^{-i δ H}` (`H` Hermitian) yields a
 single-jump purely dissipative Lindbladian with `𝒟_F = e^{δ ℒ_H} - 1` that simulates `e^{s ℒ_H}`
@@ -434,14 +741,16 @@ theorem theorem_1_multi_jump {α : Type*} (s : Finset α) (Hj : α → Matrix ι
 any general GKSL Lindbladian `ℒ = ℒ_H + ∑ j, 𝒟_{F j}` can be simulated uniformly on `[0, t]`
 within diamond distance `ε` by a purely dissipative Lindbladian with jumps
 `F'₀ = I - i δ H` and `F'_j = √δ F_j` (`0 < δ ≤ 1`, so `‖F'_j‖ ≤ ‖F_j‖`), in total evolution time
-`T ≤ max t (2 ‖H‖² t² / ε)` (and `T = 2 ‖H‖² t² / ε` whenever `H ≠ 0`). -/
+`T ≤ max t (2 ‖H‖² t² / ε)` (with `T = 2 ‖H‖² t² / ε` whenever `H ≠ 0` and
+`ε ≤ 2 ‖H‖² t`). -/
 theorem corollary_general_lindbladian {H : Matrix ι ι ℂ} (hH : H.IsHermitian)
     {m : ℕ} (F : Fin m → Matrix ι ι ℂ) {t ε : ℝ} (ht : 0 < t) (hε : 0 < ε) :
-    ∃ δ : ℝ, 0 < δ ∧ ∃ T : ℝ, 0 ≤ T ∧ T ≤ max t (2 * ‖H‖ ^ 2 * t ^ 2 / ε) ∧
+    ∃ δ : ℝ, 0 < δ ∧ δ ≤ 1 ∧ ∃ T : ℝ, 0 ≤ T ∧ T ≤ max t (2 * ‖H‖ ^ 2 * t ^ 2 / ε) ∧
       let F' : Option (Fin m) → Matrix ι ι ℂ := fun a ↦
         match a with
         | none => (1 : Matrix ι ι ℂ) - ((δ : ℂ) * I) • H
         | some j => (Real.sqrt δ : ℂ) • F j
+      (∀ j : Fin m, ‖F' (some j)‖ ≤ ‖F j‖) ∧
       ∀ s ∈ Set.Icc (0 : ℝ) t,
         diamondNorm
           (NormedSpace.exp (((T / t) * s) • pureDissipativeLindbladian Finset.univ F') -
@@ -449,7 +758,7 @@ theorem corollary_general_lindbladian {H : Matrix ι ι ℂ} (hH : H.IsHermitian
   let L : Superop ι := gkslLindbladian H Finset.univ F
   have hL_lind : IsLindbladian L := isLindbladian_gksl hH Finset.univ F
   by_cases hH0 : H = 0
-  · refine ⟨1, zero_lt_one, t, ht.le, le_max_left _ _, fun s _ ↦ ?_⟩
+  · refine ⟨1, zero_lt_one, le_rfl, t, ht.le, le_max_left _ _, fun j ↦ by simp, fun s _ ↦ ?_⟩
     subst hH0
     have htime : (t / t) * s = s := by field_simp [ht.ne']
     rw [htime]
@@ -467,13 +776,27 @@ theorem corollary_general_lindbladian {H : Matrix ι ι ℂ} (hH : H.IsHermitian
     rw [hEq, sub_self, diamondNorm_zero]
     exact hε.le
   · have hHnorm : 0 < ‖H‖ := norm_pos_iff.mpr hH0
-    let δ : ℝ := ε / (2 * ‖H‖ ^ 2 * t)
+    let δ₀ : ℝ := ε / (2 * ‖H‖ ^ 2 * t)
+    let δ : ℝ := min 1 δ₀
     let T : ℝ := t / δ
-    have hδ : 0 < δ := by positivity
-    have hT_eq : T = 2 * ‖H‖ ^ 2 * t ^ 2 / ε := by
-      simp only [T, δ]
-      field_simp
-    refine ⟨δ, hδ, T, by rw [hT_eq]; positivity, hT_eq ▸ le_max_right _ _, fun s hs ↦ ?_⟩
+    have hδ₀ : 0 < δ₀ := by positivity
+    have hδ : 0 < δ := lt_min zero_lt_one hδ₀
+    have hδ_le_one : δ ≤ 1 := min_le_left _ _
+    have hδ_le : δ ≤ δ₀ := min_le_right _ _
+    have hT_le : T ≤ max t (2 * ‖H‖ ^ 2 * t ^ 2 / ε) := by
+      rcases le_total (1 : ℝ) δ₀ with h1 | h1
+      · have hδ_eq : δ = 1 := min_eq_left h1
+        exact le_max_of_le_left (by simp [T, hδ_eq])
+      · have hδ_eq : δ = δ₀ := min_eq_right h1
+        refine le_max_of_le_right ?_
+        have hT_eq : T = 2 * ‖H‖ ^ 2 * t ^ 2 / ε := by
+          simp only [T, hδ_eq, δ₀]
+          field_simp
+        exact hT_eq.le
+    refine ⟨δ, hδ, hδ_le_one, T, by positivity, hT_le, fun j ↦ ?_, fun s hs ↦ ?_⟩
+    · dsimp only
+      rw [norm_smul, Complex.norm_real, Real.norm_of_nonneg (Real.sqrt_nonneg _)]
+      exact mul_le_of_le_one_left (norm_nonneg _) (Real.sqrt_le_one.mpr hδ_le_one)
     let F' : Option (Fin m) → Matrix ι ι ℂ := fun a ↦
       match a with
       | none => (1 : Matrix ι ι ℂ) - ((δ : ℂ) * I) • H
@@ -513,8 +836,12 @@ theorem corollary_general_lindbladian {H : Matrix ι ι ℂ} (hH : H.IsHermitian
           have h1 : δ * diamondNorm (dissipator H) ≤ δ * (2 * ‖H‖ ^ 2) :=
             mul_le_mul_of_nonneg_left (diamondNorm_dissipator_le H) hδ.le
           exact mul_le_mul hs.2 h1 (mul_nonneg hδ.le (diamondNorm_nonneg _)) ht.le
+      _ ≤ t * (δ₀ * (2 * ‖H‖ ^ 2)) := by
+          have h1 : δ * (2 * ‖H‖ ^ 2) ≤ δ₀ * (2 * ‖H‖ ^ 2) :=
+            mul_le_mul_of_nonneg_right hδ_le (by positivity)
+          exact mul_le_mul_of_nonneg_left h1 ht.le
       _ = ε := by
-          simp only [δ]
+          simp only [δ₀]
           field_simp [hHnorm.ne', ht.ne']
 
 /-- Implication 2: State-independent Zeno-adjacent freezing (`main.tex:191-195`).
@@ -670,5 +997,82 @@ theorem implication_gauge_invariance {m : ℕ} (H : Matrix ι ι ℂ) (F : Fin m
     rw [gkslLindbladian_apply, gkslLindbladian_apply, hH'_apply, hsum_F']
     abel
   exact congrFun (congrFun htotal a) b
+
+/-- **Counterexample for literal `main.tex:204` (Implication 4)**:
+`main.tex:204` writes `H' = -(i/2) ∑_i (c_i^* F'_i - c_i (F'_i)ᴴ)`, omitting the leading `H` term
+(which vanishes only when `H = 0`, as in `main.tex:206`). For `H = diag(1, -1)` (`σ_z`), `F = 0`,
+`U = I`, and `c = 0`, literal `main.tex:204` gives `H'_lit = 0` and `F' = 0`, failing to preserve
+`gkslLindbladian`. `implication_gauge_invariance` restores the leading `H`. -/
+theorem implication_gauge_invariance_literal_counterexample :
+    let H : Matrix (Fin 2) (Fin 2) ℂ := Matrix.diagonal ![(1 : ℂ), -1]
+    let F : Fin 1 → Matrix (Fin 2) (Fin 2) ℂ := 0
+    let U : Matrix (Fin 1) (Fin 1) ℂ := 1
+    let c : Fin 1 → ℂ := 0
+    let F' : Fin 1 → Matrix (Fin 2) (Fin 2) ℂ := fun i ↦ (∑ j : Fin 1, U i j • F j) + c i • 1
+    let H'_lit : Matrix (Fin 2) (Fin 2) ℂ :=
+      -(I * (2⁻¹ : ℂ)) • ∑ i : Fin 1, (star (c i) • F' i - c i • (F' i)ᴴ)
+    H.IsHermitian ∧ U ∈ Matrix.unitaryGroup (Fin 1) ℂ ∧
+      gkslLindbladian H'_lit Finset.univ F' ≠ gkslLindbladian H Finset.univ F := by
+  let H : Matrix (Fin 2) (Fin 2) ℂ := Matrix.diagonal ![(1 : ℂ), -1]
+  let F : Fin 1 → Matrix (Fin 2) (Fin 2) ℂ := 0
+  let U : Matrix (Fin 1) (Fin 1) ℂ := 1
+  let c : Fin 1 → ℂ := 0
+  let F' : Fin 1 → Matrix (Fin 2) (Fin 2) ℂ := fun i ↦ (∑ j : Fin 1, U i j • F j) + c i • 1
+  let H'_lit : Matrix (Fin 2) (Fin 2) ℂ :=
+    -(I * (2⁻¹ : ℂ)) • ∑ i : Fin 1, (star (c i) • F' i - c i • (F' i)ᴴ)
+  have hH : H.IsHermitian := by
+    ext i j; fin_cases i <;> fin_cases j <;> simp [H]
+  have hU : U ∈ Matrix.unitaryGroup (Fin 1) ℂ := Submonoid.one_mem _
+  refine ⟨hH, hU, fun heq ↦ ?_⟩
+  have hF' : F' = 0 := by ext i a b; simp [F', F, c]
+  have hH' : H'_lit = 0 := by simp [H'_lit, c]
+  let ρ : Matrix (Fin 2) (Fin 2) ℂ := !![0, 1; 0, 0]
+  have h01 := congrFun (congrFun (congrArg (fun L : Superop (Fin 2) ↦ L ρ) heq) 0) 1
+  have hlhs : gkslLindbladian H'_lit Finset.univ F' ρ 0 1 = 0 := by
+    simp [gkslLindbladian_apply, hH', hF', hamiltonianSuperop_apply, dissipator_apply]
+  have hrhs : gkslLindbladian H Finset.univ F ρ 0 1 = -2 * I := by
+    rw [gkslLindbladian_apply, hamiltonianSuperop_apply]
+    have hD0 : ∑ j : Fin 1, dissipator (F j) ρ = 0 := by simp [F, dissipator_apply]
+    rw [hD0, add_zero]
+    simp only [H, ρ, Matrix.smul_apply, Matrix.sub_apply, Matrix.mul_apply, Fin.sum_univ_two,
+      Matrix.diagonal_apply, Matrix.of_apply, Matrix.cons_val_zero, Matrix.cons_val_one,
+      Fin.isValue, smul_eq_mul]
+    norm_num
+    ring
+  rw [hlhs, hrhs] at h01
+  have hI : (-2 * I : ℂ) ≠ 0 := mul_ne_zero (by norm_num) Complex.I_ne_zero
+  exact hI h01.symm
+
+/-- Specialization of `implication_gauge_invariance` (`main.tex:206`): starting from `H = 0` and
+`F₀ = I - i δ H₀` (`H₀` Hermitian) with `U = I` and `c = -1`, the gauge transform produces
+`F'₀ = -i δ H₀` and `H' = δ H₀`, recovering `𝒟_{I - i δ H₀} = δ ℒ_{H₀} + δ² 𝒟_{H₀}`. -/
+theorem implication_gauge_invariance_pure_dissipation {H₀ : Matrix ι ι ℂ} (hH₀ : H₀.IsHermitian)
+    (δ : ℝ) :
+    let F : Fin 1 → Matrix ι ι ℂ := fun _ ↦ (1 : Matrix ι ι ℂ) - ((δ : ℂ) * I) • H₀
+    let U : Matrix (Fin 1) (Fin 1) ℂ := 1
+    let c : Fin 1 → ℂ := fun _ ↦ -1
+    let F' : Fin 1 → Matrix ι ι ℂ := fun i ↦ (∑ j : Fin 1, U i j • F j) + c i • 1
+    let H' : Matrix ι ι ℂ :=
+      (0 : Matrix ι ι ℂ) - (I * (2⁻¹ : ℂ)) • ∑ i : Fin 1, (star (c i) • F' i - c i • (F' i)ᴴ)
+    F' = (fun _ ↦ -(((δ : ℂ) * I) • H₀)) ∧
+    H' = (δ : ℂ) • H₀ ∧
+    gkslLindbladian H' Finset.univ F' = gkslLindbladian 0 Finset.univ F := by
+  intro F U c F' H'
+  have hF' : F' = (fun _ ↦ -(((δ : ℂ) * I) • H₀)) := by
+    ext i a b
+    fin_cases i
+    simp [F', U, F, c]
+    ring
+  have hH' : H' = (δ : ℂ) • H₀ := by
+    have hconj : (-(((δ : ℂ) * I) • H₀))ᴴ = ((δ : ℂ) * I) • H₀ := by
+      rw [Matrix.conjTranspose_neg, Matrix.conjTranspose_smul, Complex.star_def, map_mul,
+        Complex.conj_ofReal, Complex.conj_I, hH₀.eq, mul_neg, neg_smul, neg_neg]
+    simp only [H', hF', Fin.sum_univ_one, c, star_neg, star_one, neg_smul, one_smul, sub_neg_eq_add,
+      hconj, zero_sub]
+    ext a b
+    simp only [Matrix.neg_apply, Matrix.add_apply, Matrix.smul_apply, smul_eq_mul]
+    have hI2 : I * I = -1 := Complex.I_mul_I
+    linear_combination -((δ : ℂ) * H₀ a b) * hI2
+  exact ⟨hF', hH', implication_gauge_invariance 0 F (Submonoid.one_mem _) c⟩
 
 end Papers.arxiv_2604_18533

@@ -16,7 +16,7 @@ public import Papers.arxiv_2609_06281.RateRegimes
 # Appendix A: The Cramér Argument for the Distribution Function
 
 This module formalizes Appendix A of Sophia Li and Shannon Starr, *About the Cramér Large Deviation
-Property for Bell Polynomials* (`arXiv:2609.06281v1`, `BellPolynomialDraft06.tex:1002-1116`):
+Property for Bell Polynomials* (`arXiv:2609.06281v2`, `BellPolynomialDraft06.tex:1002-1116`):
 
 * The $k$-fold tilted probability mass function $\mu_n^{(k)}(r) = \frac{Q_{k, n} r^n}{F(r)^k}$
   (`pmfMuK`), its agreement $\mu_n^{(1)}(r) = \mu_n(r)$ (`pmfMuK_one`), its normalization

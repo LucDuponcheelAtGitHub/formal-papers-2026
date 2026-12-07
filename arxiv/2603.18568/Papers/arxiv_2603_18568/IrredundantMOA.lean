@@ -40,20 +40,27 @@ formalized in `IrredundantMOAExample`.
 
 ## Source correspondence
 
-* Definition of irredundant MOA (`\cite{GBZ2016}`): `IsIrredundantMOA`, `IsLinearIrMOA`.
-* Lemma `\ref{m88}` (`\cite[Lemma 3]{SSCZ2022}`):
+* Definition 6.1 (`\cite{GBZ2016}`): `IsIrredundantMOA`, `IsLinearIrMOA`.
+* Lemma 6.2 (`\cite[Lemma 3]{SSCZ2022}`):
   `isIrredundantMOA_iff_succ_le_minHammingDist`, `isLinearIrMOA_iff_succ_le_minHammingDist`.
-* Theorem `\ref{m66}`: `irMOA_head_prod_le_tail_prod`.
-* Corollary `\ref{m87}`: `two_mul_le_of_isIrredundantMOA`.
-* Theorem `\ref{cor:extreme_cases}` and Corollary (Section 6.1):
+* Theorem 6.4: `irMOA_head_prod_le_tail_prod`.
+* Corollary 6.5: `two_mul_le_of_isIrredundantMOA`.
+* Theorem 6.6 and Corollary 6.7 (Section 6.1):
   `isIrMOAMDS_iff_minIndex_eq_one_of_half_strength`, `isErrorBlockMDS_rho_map_iff_minIndex_eq_one`.
-* Theorem `\ref{latest}` (Section 6.2): `two_mul_min_strength_le_blockLength`,
+* Theorem 6.9 (Section 6.2): `two_mul_min_strength_le_blockLength`,
   `isLinearIrMOA_rho_symm_map_iff`, `isLinearIrMOA_rho_symm_map_euclideanDual_iff`,
   `both_isLinearIrMOA_iff`.
 
-## Formalization notes
+## Formalization Notes
 
-* In Theorem `\ref{latest}` (items 2(a) and 2(b)), applying Theorem `\ref{th:so}` directly to the
+* Lemma 6.2 (`isIrredundantMOA_iff_succ_le_minHammingDist`) includes the non-degeneracy
+  guard `2 ≤ Fintype.card ι` (automatically satisfied for `t ≥ 1` over nontrivial alphabets or
+  for `C ≠ ⊥`) because `Set.hammingMinDist` totalizes the minimum Hamming distance of a `1`-row
+  array to `0`.
+* Theorem 6.6 (`isIrMOAMDS_iff_minIndex_eq_one_of_half_strength` and
+  `isErrorBlockMDS_rho_map_iff_minIndex_eq_one`) conditions the exponent-sum hypothesis on
+  `s = 2 * t + 1` to avoid the out-of-bounds index `n_{2t+1}` when `s = 2 * t`.
+* In Theorem 6.9 (items 2(a) and 2(b)), applying Theorem 5.5 directly to the
   Euclidean dual `C^\perp` establishes both equivalences unconditionally for all finite fields and
   block sizes without requiring the trace-duality parity condition on `q` and `n`.
 -/
@@ -66,11 +73,11 @@ open Finset Submodule TauCeti
 
 /-! ### Definition of Irredundant Mixed Orthogonal Arrays -/
 
-/-- A mixed orthogonal array `A` of strength `t` with at least two rows is *irredundant* (`IrMOA`)
-if every `(s - t)`-column subarray has pairwise distinct rows. -/
+/-- A mixed orthogonal array `A` of strength `t` is *irredundant* (`IrMOA`) if every
+`(s - t)`-column subarray has pairwise distinct rows. -/
 @[expose] def IsIrredundantMOA {ι : Type*} [Fintype ι] {s : ℕ} {α : Fin s → Type*}
     [∀ j, Fintype (α j)] (A : ι → ∀ j : Fin s, α j) (t : ℕ) : Prop :=
-  IsMixedOrthogonalArray A t ∧ 2 ≤ Fintype.card ι ∧
+  IsMixedOrthogonalArray A t ∧
     ∀ (cols : Fin (s - t) ↪ Fin s),
       Function.Injective (fun r : ι ↦ fun k : Fin (s - t) ↦ A r (cols k))
 
@@ -78,7 +85,7 @@ if every `(s - t)`-column subarray has pairwise distinct rows. -/
 theorem isIrredundantMOA_iff {ι : Type*} [Fintype ι] {s : ℕ} {α : Fin s → Type*}
     [∀ j, Fintype (α j)] (A : ι → ∀ j : Fin s, α j) (t : ℕ) :
     IsIrredundantMOA A t ↔
-      IsMixedOrthogonalArray A t ∧ 2 ≤ Fintype.card ι ∧
+      IsMixedOrthogonalArray A t ∧
         ∀ (cols : Fin (s - t) ↪ Fin s),
           Function.Injective (fun r : ι ↦ fun k : Fin (s - t) ↦ A r (cols k)) :=
   Iff.rfl
@@ -89,23 +96,33 @@ theorem IsIrredundantMOA.isMixedOrthogonalArray {ι : Type*} [Fintype ι] {s : �
     (hA : IsIrredundantMOA A t) : IsMixedOrthogonalArray A t :=
   hA.1
 
-/-- An irredundant MOA has at least `2` rows. -/
+/-- An irredundant MOA of positive strength `1 ≤ t ≤ s` over alphabets of cardinality at least `2`
+has at least `2` rows. -/
 theorem IsIrredundantMOA.two_le_card {ι : Type*} [Fintype ι] {s : ℕ}
     {α : Fin s → Type*} [∀ j, Fintype (α j)] {A : ι → ∀ j : Fin s, α j} {t : ℕ}
-    (hA : IsIrredundantMOA A t) : 2 ≤ Fintype.card ι :=
-  hA.2.1
+    (hA : IsIrredundantMOA A t) (ht : 1 ≤ t) (hts : t ≤ s)
+    (hα : ∀ j : Fin s, 2 ≤ Fintype.card (α j)) : 2 ≤ Fintype.card ι := by
+  have : Nonempty ι := Fintype.card_pos_iff.mp hA.1.1
+  let cols : Fin t ↪ Fin s := Fin.castLEEmb hts
+  have hprod := hA.1.prod_card_le_card cols
+  let k₀ : Fin t := ⟨0, ht⟩
+  have h2 : 2 ≤ ∏ k : Fin t, Fintype.card (α (cols k)) :=
+    (hα (cols k₀)).trans
+      (Finset.single_le_prod (fun k _ ↦ Nat.one_le_of_lt (hA.1.2.1 (cols k)))
+        (Finset.mem_univ k₀))
+  exact h2.trans hprod
 
 /-- An irredundant MOA has a nonempty row index set. -/
 theorem IsIrredundantMOA.nonempty {ι : Type*} [Fintype ι] {s : ℕ}
     {α : Fin s → Type*} [∀ j, Fintype (α j)] {A : ι → ∀ j : Fin s, α j} {t : ℕ}
     (hA : IsIrredundantMOA A t) : Nonempty ι :=
-  Fintype.card_pos_iff.mp (by have := hA.2.1; omega)
+  Fintype.card_pos_iff.mp hA.1.1
 
 /-- An irredundant MOA has pairwise distinct rows (`Function.Injective A`). -/
 theorem IsIrredundantMOA.injective {ι : Type*} [Fintype ι] {s : ℕ}
     {α : Fin s → Type*} [∀ j, Fintype (α j)] {A : ι → ∀ j : Fin s, α j} {t : ℕ}
     (hA : IsIrredundantMOA A t) : Function.Injective A :=
-  fun _ _ h ↦ hA.2.2 (Fin.castLEEmb (Nat.sub_le s t)) (funext fun _ ↦ congrFun h _)
+  fun _ _ h ↦ hA.2 (Fin.castLEEmb (Nat.sub_le s t)) (funext fun _ ↦ congrFun h _)
 
 /-- An `F`-subspace `C` of `∀ j : Fin s, E j` is an `F`-linear irredundant mixed orthogonal array
 of strength `t` if its row inclusion `C → ∀ j : Fin s, E j` is an irredundant MOA of strength `t`.
@@ -173,9 +190,9 @@ theorem isIrredundantMOA_iff_succ_le_minHammingDist {ι : Type*} [Fintype ι]
       have hk_notDiff : cols k ∉ diff := fun hmem ↦ hk_notD (hdiffD hmem)
       simp only [diff, Finset.mem_filter, Finset.mem_univ, true_and, not_not] at hk_notDiff
       exact hk_notDiff
-    exact hab (hIrr.2.2 cols hproj_eq)
+    exact hab (hIrr.2 cols hproj_eq)
   · intro hd
-    refine ⟨hA, hcard, fun cols a b hab ↦ ?_⟩
+    refine ⟨hA, fun cols a b hab ↦ ?_⟩
     by_contra hne
     have hAne : A a ≠ A b := fun h ↦ hne (hA_inj h)
     have hd_le : t + 1 ≤ hammingDist (A a) (A b) :=
@@ -238,23 +255,25 @@ theorem irMOA_head_prod_le_tail_prod {ι : Type*} [Fintype ι] {s : ℕ}
   classical
   have : Nonempty ι := hA.nonempty
   obtain ⟨h1, h2, _⟩ := moa_singleton_bound hA.injective hA.1 ht q n hn_anti hn_pos hcard
-  have hd : t + 1 ≤ arrayMinHammingDist A :=
-    (isIrredundantMOA_iff_succ_le_minHammingDist hA.injective hA.2.1 hA.1 ht).mp hA
-  have hsub :
-      Finset.univ.filter (fun i : Fin s ↦ arrayMinHammingDist A ≤ i.1 + 1) ⊆
-        Finset.univ.filter (fun i : Fin s ↦ t ≤ i.1) := by
-    intro i hi
-    simp only [Finset.mem_filter, Finset.mem_univ, true_and] at hi ⊢
-    omega
-  have hone_le : ∀ i ∈ Finset.univ.filter (fun i : Fin s ↦ t ≤ i.1),
-      i ∉ Finset.univ.filter (fun i : Fin s ↦ arrayMinHammingDist A ≤ i.1 + 1) → 1 ≤ q ^ n i := by
-    intro i _ _
-    have hpos : 0 < Fintype.card (α i) := by
-      have : Nonempty (α i) := ⟨A (Classical.arbitrary ι) i⟩
-      exact Fintype.card_pos
+  have hone_le_all : ∀ i : Fin s, 1 ≤ q ^ n i := fun i ↦ by
+    have hpos : 0 < Fintype.card (α i) := hA.1.2.1 i
     rw [hcard i] at hpos
-    omega
-  exact h1.trans (h2.trans (Finset.prod_le_prod_of_subset_of_one_le hsub hone_le))
+    exact hpos
+  by_cases hcard2 : 2 ≤ Fintype.card ι
+  · have hd : t + 1 ≤ arrayMinHammingDist A :=
+      (isIrredundantMOA_iff_succ_le_minHammingDist hA.injective hcard2 hA.1 ht).mp hA
+    have hsub :
+        Finset.univ.filter (fun i : Fin s ↦ arrayMinHammingDist A ≤ i.1 + 1) ⊆
+          Finset.univ.filter (fun i : Fin s ↦ t ≤ i.1) := by
+      intro i hi
+      simp only [Finset.mem_filter, Finset.mem_univ, true_and] at hi ⊢
+      omega
+    exact h1.trans (h2.trans (Finset.prod_le_prod_of_subset_of_one_le hsub
+      fun i _ _ ↦ hone_le_all i))
+  · have hcard1 : Fintype.card ι ≤ 1 := by omega
+    have hprod1 : 1 ≤ ∏ i ∈ Finset.univ.filter (fun i : Fin s ↦ t ≤ i.1), q ^ n i :=
+      Finset.one_le_prod fun i _ ↦ hone_le_all i
+    exact h1.trans (hcard1.trans hprod1)
 
 /-- **Corollary `m87` (Section 6)**: the strength `t` of any irredundant MOA over an alphabet base
 `q ≥ 2` satisfies `2 * t ≤ s`. -/
@@ -402,8 +421,6 @@ theorem isIrMOAMDS_iff_minIndex_eq_one_of_half_strength {ι : Type*} [Fintype ι
     IsMOAMDS A ↔ minIndex A t = 1 := by
   have : Nonempty ι := hA.nonempty
   have ht_le : t ≤ s := by omega
-  have hd_ge : t + 1 ≤ arrayMinHammingDist A :=
-    (isIrredundantMOA_iff_succ_le_minHammingDist hA.injective hA.2.1 hA.1 ht_le).mp hA
   have hd_le_s : arrayMinHammingDist A ≤ s := by
     calc
       arrayMinHammingDist A = Set.hammingMinDist (Set.range A) := rfl
@@ -411,19 +428,45 @@ theorem isIrMOAMDS_iff_minIndex_eq_one_of_half_strength {ι : Type*} [Fintype ι
       _ = s := Fintype.card_fin s
   obtain ⟨h1, h2, h3⟩ := moa_singleton_bound hA.injective hA.1 ht_le q n hn_anti hn_pos hcard
   have hs_cases : s = 2 * t ∨ s = 2 * t + 1 := by omega
-  rcases hs_cases with hs_even | hs_odd_eq
-  · have ht_pos : 1 ≤ t := by
-      by_contra ht0
-      have hs0 : s = 0 := by omega
+  by_cases ht0 : t = 0
+  · subst ht0
+    rcases hs_cases with hs_even | hs_odd_eq
+    · have hs0 : s = 0 := by omega
       subst hs0
-      have hle1 : Fintype.card ι ≤ 1 := by
-        have hsub_empty : Finset.univ.filter (fun i : Fin 0 ↦ arrayMinHammingDist A ≤ i.1 + 1) =
-            ∅ := Finset.eq_empty_of_forall_notMem fun i _ ↦ Fin.elim0 i
-        rw [hsub_empty, Finset.prod_empty] at h2
-        exact h2
-      have := hA.2.1
+      rw [isMOAMDS_iff, minIndex_eq_one_iff hA.1 (fun a _ _ ↦ Fin.elim0 a) le_rfl]
+      have he1 : Finset.univ.filter (fun i : Fin 0 ↦ arrayMinHammingDist A ≤ i.1 + 1) = ∅ :=
+        Finset.eq_empty_of_forall_notMem fun i _ ↦ Fin.elim0 i
+      have he2 : Finset.univ.filter (fun i : Fin 0 ↦ i.1 < 0) = ∅ :=
+        Finset.eq_empty_of_forall_notMem fun i _ ↦ Fin.elim0 i
+      rw [he1, he2, Finset.prod_empty]
+    · exfalso
+      have hs1 : s = 1 := by omega
+      have hsum0 := hs_odd hs_odd_eq
+      have hi0 : Finset.univ.filter (fun i : Fin s ↦ i.1 < 0) = ∅ :=
+        Finset.eq_empty_of_forall_notMem fun i hi ↦ by
+          simp only [Finset.mem_filter, Finset.mem_univ, true_and] at hi; omega
+      have hj0 : Finset.univ.filter (fun j : Fin s ↦ 0 ≤ j.1) = Finset.univ := by
+        ext j; simp
+      rw [hi0, hj0, Finset.sum_empty] at hsum0
+      have hmem : (⟨0, by omega⟩ : Fin s) ∈ Finset.univ := Finset.mem_univ _
+      have hle := Finset.single_le_sum (fun j _ ↦ Nat.zero_le (n j)) hmem
+      have hpos0 := hn_pos ⟨0, by omega⟩
       omega
-    have hd_eq : arrayMinHammingDist A = s - t + 1 := by
+  have ht_pos : 1 ≤ t := Nat.pos_of_ne_zero ht0
+  have hcard2 : 2 ≤ Fintype.card ι := by
+    let i₀ : Fin s := ⟨0, by omega⟩
+    have hi₀ : i₀ ∈ Finset.univ.filter (fun i : Fin s ↦ i.1 < t) := by
+      simp only [Finset.mem_filter, Finset.mem_univ, true_and]
+      exact ht_pos
+    have hq_le : 2 ≤ q ^ n i₀ :=
+      (Nat.pow_le_pow_left hq 1).trans (Nat.pow_le_pow_right (by omega : 0 < q) (hn_pos i₀))
+    have hprod_ge : 2 ≤ ∏ i ∈ Finset.univ.filter (fun i : Fin s ↦ i.1 < t), q ^ n i :=
+      hq_le.trans (Finset.single_le_prod (fun i _ ↦ Nat.one_le_pow (n i) q (by omega)) hi₀)
+    exact hprod_ge.trans h1
+  have hd_ge : t + 1 ≤ arrayMinHammingDist A :=
+    (isIrredundantMOA_iff_succ_le_minHammingDist hA.injective hcard2 hA.1 ht_le).mp hA
+  rcases hs_cases with hs_even | hs_odd_eq
+  · have hd_eq : arrayMinHammingDist A = s - t + 1 := by
       by_contra hd_ne
       have hd_ge2 : t + 2 ≤ arrayMinHammingDist A := by omega
       have hsub :
@@ -445,32 +488,20 @@ theorem isIrMOAMDS_iff_minIndex_eq_one_of_half_strength {ι : Type*} [Fintype ι
   · have hd_le2 : arrayMinHammingDist A ≤ t + 2 := by
       by_contra hgt
       have hd_ge3 : t + 3 ≤ arrayMinHammingDist A := by omega
-      by_cases ht0 : t = 0
-      · have hsub_empty :
-            Finset.univ.filter (fun i : Fin s ↦ i.1 + 1 ≤ s - arrayMinHammingDist A + 1) = ∅ := by
-          ext i
-          simp only [Finset.mem_filter, Finset.mem_univ, true_and, Finset.notMem_empty, iff_false,
-            not_le]
-          omega
-        rw [hsub_empty, Finset.prod_empty] at h3
-        have hle1 : Fintype.card ι ≤ 1 := h2.trans h3
-        have hcard2 := hA.2.1
+      have hsub :
+          Finset.univ.filter (fun i : Fin s ↦ i.1 + 1 ≤ s - arrayMinHammingDist A + 1) ⊆
+            Finset.univ.filter (fun i : Fin s ↦ i.1 < t - 1) := by
+        intro i hi
+        simp only [Finset.mem_filter, Finset.mem_univ, true_and] at hi ⊢
         omega
-      · have hsub :
-            Finset.univ.filter (fun i : Fin s ↦ i.1 + 1 ≤ s - arrayMinHammingDist A + 1) ⊆
-              Finset.univ.filter (fun i : Fin s ↦ i.1 < t - 1) := by
-          intro i hi
-          simp only [Finset.mem_filter, Finset.mem_univ, true_and] at hi ⊢
-          omega
-        have hle_tail :
-            ∏ i ∈ Finset.univ.filter (fun i : Fin s ↦ i.1 + 1 ≤ s - arrayMinHammingDist A + 1),
-                q ^ n i ≤
-              ∏ i ∈ Finset.univ.filter (fun i : Fin s ↦ i.1 < t - 1), q ^ n i :=
-          Finset.prod_le_prod_of_subset_of_one_le hsub
-            fun i _ _ ↦ Nat.one_le_pow (n i) q (by omega)
-        have hcontra := h1.trans (h2.trans (h3.trans hle_tail))
-        exact not_lt_of_ge hcontra
-          (prod_init_pred_lt_prod_init hq (by omega : 1 ≤ t) ht_le hn_pos)
+      have hle_tail :
+          ∏ i ∈ Finset.univ.filter (fun i : Fin s ↦ i.1 + 1 ≤ s - arrayMinHammingDist A + 1),
+              q ^ n i ≤
+            ∏ i ∈ Finset.univ.filter (fun i : Fin s ↦ i.1 < t - 1), q ^ n i :=
+        Finset.prod_le_prod_of_subset_of_one_le hsub
+          fun i _ _ ↦ Nat.one_le_pow (n i) q (by omega)
+      have hcontra := h1.trans (h2.trans (h3.trans hle_tail))
+      exact not_lt_of_ge hcontra (prod_init_pred_lt_prod_init hq ht_pos ht_le hn_pos)
     have hd_cases : arrayMinHammingDist A = t + 1 ∨ arrayMinHammingDist A = t + 2 := by omega
     rcases hd_cases with hd1 | hd2
     · have hfilt :
@@ -518,7 +549,7 @@ theorem isErrorBlockMDS_rho_map_iff_minIndex_eq_one {F : Type*} [Field F] [Finit
         @IsMOAMDS C instFinC s E _ _ (fun c : C ↦ (c : ∀ i, E i)) := by
     rw [isErrorBlockMDS_iff_finrank_eq, isMOAMDS_iff]
     have hfin_eq : Module.finrank F (C.map (rho b).toLinearMap) = Module.finrank F C :=
-      (isLinearMOA_equiv_code b C).finrank_eq.symm
+      (isLinearMOAEquivCode b C).finrank_eq.symm
     have hdist_eq :
         piMinDist n (C.map (rho b).toLinearMap) =
           arrayMinHammingDist (fun c : C ↦ (c : ∀ i, E i)) :=

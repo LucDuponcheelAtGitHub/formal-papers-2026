@@ -21,20 +21,20 @@ import Mathlib.Topology.UniformSpace.Compact
 /-!
 # Re-basing, Graph-Measure Support, Phase Returns, and Pointwise Support
 
-This module formalizes Subsection 2.6 (`\label{K:ssec:support}`,
-`sections/thmK.tex`, lines 765–923) of Shisheng Li and Yong Su,
-*Solutions to several problems on infinite sumset configurations* (`arXiv:2610.39637v1`), proved
-unconditionally under standard Lean axioms:
+This module formalizes Subsection 2.6 (`sections/thmK.tex`, lines 765–923) of Shisheng Li and
+Yong Su, *Solutions to several problems on infinite sumset configurations* (`arXiv:2610.39637v1`),
+proved unconditionally under standard Lean axioms:
 
 1. **Re-basing**: both for an arbitrary compact metrizable abelian
    topological group `K` (`lem_rebase_general`) and for `AbelianKroneckerGroup α`
-   (`lem_rebase_of_support_subset`, `lem_rebase`), using `lem_generic_subseq_ae` (`(G4)`).
+   (`lem_rebase_of_support_subset`, `lem_rebase`), using
+   `MeasureTheory.exists_subseq_ae_isFolnerGeneric` (`(G4)`).
 2. **Support of the graph measure**: `lem_stab`
    (`mem_support_graphMeasure_of_isFolnerGeneric`), showing `(p, θ) ∈ (graphMeasure ν ι).support`
    whenever `(p, θ)` is generic for `graphMeasure ν ι` and `p ∈ ν.support`.
-3. **Phase returns** (`\label{K:lem:phase}` (a)–(b)): `lem_phase_a` (`phase_const`) and
+3. **Phase returns** (Lemma 2.18 (a)–(b)): `lem_phase_a` (`phase_const`) and
    `lem_phase_b` (`phase_returns`), including positivity of upper Banach density.
-4. **Pointwise support** (`\label{K:lem:PS}` and `\label{K:rem:PS}`):
+4. **Pointwise support** (Lemma 2.19 and Remark 2.20):
    `IsRotationFactor.ae_mem_support_relativeProduct`, `lem_PS` (with explicit Borel `ρ`-null
    superset), and `rem_PS`.
 
@@ -53,16 +53,16 @@ unconditionally under standard Lean axioms:
 ## Source correspondence
 
 * `sections/thmK.tex`:
-  * Lemma `\label{K:lem:rebase}` (lines 776–807): `lem_rebase_general`,
+  * Lemma 2.16 (lines 776–807): `lem_rebase_general`,
     `lem_rebase_of_support_subset`, `lem_rebase`.
-  * Lemma `\label{K:lem:stab}` (lines 809–830):
+  * Lemma 2.17 (lines 809–830):
     `mem_support_graphMeasure_of_isFolnerGeneric`, `lem_stab`.
-  * Lemma `\label{K:lem:phase}` (a)–(b) (lines 832–868): `phase_const`, `lem_phase_a`,
+  * Lemma 2.18 (a)–(b) (lines 832–868): `phase_const`, `lem_phase_a`,
     `phase_returns`, `lem_phase_b`.
-  * Lemma `\label{K:lem:PS}` (lines 870–917):
+  * Lemma 2.19 (lines 870–917):
     `IsRotationFactor.graphMeasure_null_of_mem_support`,
     `IsRotationFactor.ae_mem_support_relativeProduct`, `lem_PS`.
-  * Remark `\label{K:rem:PS}` (lines 919–923): `rem_PS`.
+  * Remark 2.20 (lines 919–923): `rem_PS`.
 
 ## Formalization Notes
 
@@ -76,11 +76,15 @@ open scoped ComplexConjugate ENNReal Topology Uniformity
 
 namespace Papers.arxiv_2610_39637
 
+private lemma vadd_abelianKroneckerGroup {Γ : Type*} [AddCommGroup Γ] {α : Γ →+ CountableTorus}
+    (γ : Γ) (k : AbelianKroneckerGroup α) :
+    γ +ᵥ k = abelianKroneckerHom α γ + k := rfl
+
 /-! ### 1. Unconditional Re-basing Lemma -/
 
 section Rebase
 
-/-- General form of Lemma `\label{K:lem:rebase}` for any compact metrizable abelian topological
+/-- General form of Lemma 2.16 for any compact metrizable abelian topological
 group `K`: if `μ` is an ergodic probability measure on a compact metric `Γ`-system `W` whose
 support is contained in the orbit closure of `w ∈ W`, and `κ : W → K` is Borel measurable with
 `κ (γ +ᵥ x) = κ x + α₀ γ` for `μ`-almost every `x`, then there exist `d ∈ K` and a Følner sequence
@@ -113,7 +117,7 @@ theorem lem_rebase_general {Γ W K : Type*} [AddCommGroup Γ] [Countable Γ]
     ergodicVAdd_map_ae (measurable_id'.prodMk hκ) fun γ ↦
       (hκe γ).mono fun x hx ↦ by simp [Prod.vadd_def, hx, hvaddK, add_comm]
   obtain ⟨Φ, hΦ⟩ := AddCommGroup.exists_isFolnerSeq (G := Γ)
-  obtain ⟨φ, hφ, hgen⟩ := lem_generic_subseq_ae μhat hΦ
+  obtain ⟨φ, hφ, hgen⟩ := MeasureTheory.exists_subseq_ae_isFolnerGeneric μhat hΦ
   set C := closure (Set.range fun γ : Γ ↦ γ +ᵥ w)
   have hC : ∀ᵐ p ∂μhat, p.1 ∈ C := by
     rw [ae_map_iff (measurable_id'.prodMk hκ).aemeasurable
@@ -180,7 +184,7 @@ theorem lem_rebase_general {Γ W K : Type*} [AddCommGroup Γ] [Countable Γ]
     exact hFpair.le
   simpa using hb.add hdiff
 
-/-- Orbit-closure form of Lemma `\label{K:lem:rebase}` on `AbelianKroneckerGroup α`: if
+/-- Orbit-closure form of Lemma 2.16 on `AbelianKroneckerGroup α`: if
 `μ.support ⊆ closure (orbit w)`, then `(w, d)` is generic for `graphMeasure μ κ` along some Følner
 sequence `Ψ`. -/
 theorem lem_rebase_of_support_subset {Γ W : Type*} [AddCommGroup Γ] [Countable Γ]
@@ -195,7 +199,7 @@ theorem lem_rebase_of_support_subset {Γ W : Type*} [AddCommGroup Γ] [Countable
   simpa only [graphMeasure_def] using
     lem_rebase_general hw (abelianKroneckerHom α) vadd_abelianKroneckerGroup hκ hκe
 
-/-- Lemma `\label{K:lem:rebase}` (Re-basing) when `w ∈ W` has dense orbit in `W`: there exist
+/-- Lemma 2.16 (Re-basing) when `w ∈ W` has dense orbit in `W`: there exist
 `d ∈ AbelianKroneckerGroup α` and a Følner sequence `Ψ` such that `(w, d)` is generic for
 `graphMeasure μ κ` along `Ψ`. -/
 theorem lem_rebase {Γ W : Type*} [AddCommGroup Γ] [Countable Γ]
@@ -214,7 +218,7 @@ end Rebase
 
 section Stab
 
-/-- Lemma `\label{K:lem:stab}` (Support of the graph measure) for any measurable a.e.-equivariant
+/-- Lemma 2.17 (Support of the graph measure) for any measurable a.e.-equivariant
 map `ι : Z → AbelianKroneckerGroup α`: if `(p, θ)` is generic for `graphMeasure ν ι` along some
 sequence `Ψ` and `p ∈ ν.support`, then `(p, θ) ∈ (graphMeasure ν ι).support`. -/
 theorem mem_support_graphMeasure_of_isFolnerGeneric {Γ Z : Type*} [AddCommGroup Γ]
@@ -307,7 +311,7 @@ theorem mem_support_graphMeasure_of_isFolnerGeneric {Γ Z : Type*} [AddCommGroup
   have hmem0 := hSgc.mem_of_tendsto hlimS (.of_forall fun l ↦ hiter _ _ hθ0)
   simpa [hS, hζ] using hmem0
 
-/-- Named statement `lem_stab` of Lemma `\label{K:lem:stab}` for a Kronecker map `ι`. -/
+/-- Named statement `lem_stab` of Lemma 2.17 for a Kronecker map `ι`. -/
 theorem lem_stab {Γ Z : Type*} [AddCommGroup Γ] {α : Γ →+ CountableTorus}
     [TopologicalSpace Z] [CompactSpace Z] [TopologicalSpace.MetrizableSpace Z]
     [MeasurableSpace Z] [BorelSpace Z] [AddAction Γ Z] [ContinuousConstVAdd Γ Z]
@@ -322,11 +326,11 @@ theorem lem_stab {Γ Z : Type*} [AddCommGroup Γ] {α : Γ →+ CountableTorus}
 
 end Stab
 
-/-! ### 3. Phase Returns (`\label{K:lem:phase}` (a)–(b)) -/
+/-! ### 3. Phase Returns (Lemma 2.18 (a)–(b)) -/
 
 section Phase
 
-/-- Lemma `\label{K:lem:phase}` (a) (`phase_const`): for two factor maps `L, U : W → Z` from an
+/-- Lemma 2.18 (a) (`phase_const`): for two factor maps `L, U : W → Z` from an
 ergodic system `(W, μ)` to `(Z, ν)` and a rotation factor `ι : Z → AbelianKroneckerGroup α`,
 there is `r : AbelianKroneckerGroup α` with `ι ∘ U =ᵐ[μ] ι ∘ L + r`. -/
 theorem phase_const {Γ W Z : Type*} [AddCommGroup Γ] [MeasurableSpace W] [MeasurableSpace Z]
@@ -344,7 +348,7 @@ theorem phase_const {Γ W Z : Type*} [AddCommGroup Γ] [MeasurableSpace W] [Meas
     have hy' : ι (U y) - ι (L y) = r := hy
     rw [← hy']; abel⟩
 
-/-- Named statement `lem_phase_a` of Lemma `\label{K:lem:phase}` (a) for a Kronecker map `ι`. -/
+/-- Named statement `lem_phase_a` of Lemma 2.18 (a) for a Kronecker map `ι`. -/
 theorem lem_phase_a {Γ W Z : Type*} [AddCommGroup Γ] [MeasurableSpace W] [MeasurableSpace Z]
     [AddAction Γ W] [AddAction Γ Z] {α : Γ →+ CountableTorus}
     {μ : Measure W} [ErgodicVAdd Γ W μ] {ν : Measure Z} {L U : W → Z}
@@ -353,7 +357,7 @@ theorem lem_phase_a {Γ W Z : Type*} [AddCommGroup Γ] [MeasurableSpace W] [Meas
     ∃ r : AbelianKroneckerGroup α, ∀ᵐ x ∂μ, ι (U x) = ι (L x) + r :=
   phase_const hL hU (isRotationFactor_of_isAbelianKroneckerMap hι)
 
-/-- Lemma `\label{K:lem:phase}` (b) (`phase_returns`): if `U w ∈ ν.support`, then for every open
+/-- Lemma 2.18 (b) (`phase_returns`): if `U w ∈ ν.support`, then for every open
 `V ∋ U w` and every open `O ∋ 0` in `AbelianKroneckerGroup α`, there exist a Følner sequence `Ω`
 and `c > 0` such that `{γ : γ +ᵥ L w ∈ V ∧ abelianKroneckerHom α γ - r ∈ O}` has relative density
 `> c` eventually along `Ω`. -/
@@ -425,7 +429,7 @@ theorem phase_returns {Γ W Z : Type*} [AddCommGroup Γ] [Countable Γ] [MetricS
   simp only [S, Set.mem_ofPred_eq, Prod.vadd_def, vadd_abelianKroneckerGroup]
   constructor <;> rintro ⟨h1, h2⟩ <;> refine ⟨h1, ?_⟩ <;> convert h2 using 1 <;> abel
 
-/-- Full statement of Lemma `\label{K:lem:phase}` (b) (`lem_phase_b`), including positive lower
+/-- Full statement of Lemma 2.18 (b) (`lem_phase_b`), including positive lower
 density along `Ω` and positive upper Banach density of
 `{γ : γ +ᵥ L w ∈ V ∧ abelianKroneckerHom α γ ∈ (r + ·) '' O}`. -/
 theorem lem_phase_b {Γ W Z : Type*} [AddCommGroup Γ] [Countable Γ] [MetricSpace W]
@@ -467,11 +471,11 @@ theorem lem_phase_b {Γ W Z : Type*} [AddCommGroup Γ] [Countable Γ] [MetricSpa
 
 end Phase
 
-/-! ### 4. Pointwise Support (`\label{K:lem:PS}` and `\label{K:rem:PS}`) -/
+/-! ### 4. Pointwise Support (Lemma 2.19 and Remark 2.20) -/
 
 section PointwiseSupport
 
-/-- Key null-set estimate in the proof of Lemma `\label{K:lem:PS}`: if `(p, θ) ∈ supp ρ_ν` and
+/-- Key null-set estimate in the proof of Lemma 2.19: if `(p, θ) ∈ supp ρ_ν` and
 `O₁ ∋ p`, `O₂` are open in `Z`, then `graphMeasure ν ι (O₂ ×ˢ {φ | J_{φ - θ}(O₁ × O₂) = 0}) = 0`. -/
 theorem IsRotationFactor.graphMeasure_null_of_mem_support {Γ Z : Type*} [AddCommGroup Γ]
     {α : Γ →+ CountableTorus} [TopologicalSpace Z] [MeasurableSpace Z] [BorelSpace Z]
@@ -626,7 +630,7 @@ theorem IsRotationFactor.graphMeasure_null_of_mem_support {Γ Z : Type*} [AddCom
     mul_pos (half_pos hRθ) hpos
   linarith [hlow, hfub, hzero, hmul_pos]
 
-/-- Explicit Borel `ρ_ν`-null superset form of Lemma `\label{K:lem:PS}` (`lem_PS`): if
+/-- Explicit Borel `ρ_ν`-null superset form of Lemma 2.19 (`lem_PS`): if
 `(p, θ) ∈ (graphMeasure ν ι).support`, there is a Borel set `N ⊆ Z × AbelianKroneckerGroup α`
 with `graphMeasure ν ι N = 0` containing
 `{(q, φ) | (p, q) ∉ (relativeProduct ν ι (φ - θ)).support}`; in particular
@@ -696,7 +700,7 @@ theorem lem_PS {Γ Z : Type*} [AddCommGroup Γ] {α : Γ →+ CountableTorus}
   by_contra hns
   exact hxN (hsub hns)
 
-/-- Almost-everywhere projection of Lemma `\label{K:lem:PS}` on `IsRotationFactor`. -/
+/-- Almost-everywhere projection of Lemma 2.19 on `IsRotationFactor`. -/
 theorem IsRotationFactor.ae_mem_support_relativeProduct {Γ Z : Type*} [AddCommGroup Γ]
     {α : Γ →+ CountableTorus} [TopologicalSpace Z] [SecondCountableTopology Z]
     [MeasurableSpace Z] [BorelSpace Z] [StandardBorelSpace Z] [AddAction Γ Z]
@@ -706,7 +710,7 @@ theorem IsRotationFactor.ae_mem_support_relativeProduct {Γ Z : Type*} [AddCommG
     ∀ᵐ x ∂graphMeasure ν ι, (p, x.1) ∈ (relativeProduct ν ι (x.2 - θ)).support :=
   (lem_PS hι hpθ).2
 
-/-- Remark `\label{K:rem:PS}`: `(p, θ) ∈ (graphMeasure ν ι).support` is equivalent to
+/-- Remark 2.20: `(p, θ) ∈ (graphMeasure ν ι).support` is equivalent to
 `θ ∈ ((abelianKroneckerHaar α).withDensity (fun ξ ↦ dis ν ι ξ O₁)).support` for every open
 neighborhood `O₁` of `p`. -/
 theorem rem_PS {Γ Z : Type*} [AddCommGroup Γ] {α : Γ →+ CountableTorus}

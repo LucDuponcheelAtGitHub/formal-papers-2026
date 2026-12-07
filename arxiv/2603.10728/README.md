@@ -1,5 +1,7 @@
 # Formalization of `arXiv:2603.10728`
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 ## Formalization Notes
 
 This file documents statement discrepancies identified while formalizing the compiled source of Mario DeFranco, *On the leading and penultimate leading coefficients for NRS(2) applied to a cubic polynomial* (`arXiv:2603.10728`, staged preprint dated 2026-03-11, `NRS_2_d3_pen.tex` prior to `\end{document}` at line 655). Text in `%`-comments, `\begin{comment}...\end{comment}` blocks (lines 263–298), and after `\end{document}` (lines 656–685) is uncompiled and excluded from consideration.
@@ -56,7 +58,7 @@ The following routine typographical slips appear in compiled prose/proofs or ali
 - **Title**: On the leading and penultimate leading coefficients for NRS(2) applied to a cubic polynomial
 - **Author**: Mario DeFranco
 - **Copyright**: Copyright © 2026 Mario DeFranco (retained under CC BY 4.0)
-- **Source**: [https://arxiv.org/abs/2603.10728](https://arxiv.org/abs/2603.10728) (`arXiv:2603.10728`, staged preprint dated 2026-03-11; compiled source `NRS_2_d3_pen.tex`)
+- **Source**: [https://arxiv.org/abs/2603.10728](https://arxiv.org/abs/2603.10728) (`arXiv:2603.10728v1`, staged preprint dated 2026-03-11; compiled source `NRS_2_d3_pen.tex`)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) — [https://creativecommons.org/licenses/by/4.0/](https://creativecommons.org/licenses/by/4.0/) (legal code: [https://creativecommons.org/licenses/by/4.0/legalcode](https://creativecommons.org/licenses/by/4.0/legalcode))
 - **Disclaimer of Warranties**: The original work is offered as-is and without warranties of any kind (see Section 5 of CC BY 4.0 at [https://creativecommons.org/licenses/by/4.0/legalcode](https://creativecommons.org/licenses/by/4.0/legalcode)).
 - **Modifications / Adaptation Notice**: This Lean 4 formalization (`Papers/arxiv_2603_10728.lean`, `Papers/arxiv_2603_10728/*.lean`, and `README.md`) is an AI-generated adaptation translating the mathematical definitions, statements, and proofs of `arXiv:2603.10728` into Lean 4, including explicit statement repairs recorded in [Formalization Notes](#formalization-notes). No endorsement by or affiliation with the original author is implied.

@@ -17,10 +17,10 @@ import TauCeti.Algebra.Group.Conj
 /-!
 # Preliminaries for Centerless $n$-BFC Groups
 
-This module formalizes the background results cited in the Introduction and all preliminary lemmas
-in the Preliminaries section (`\label{sec:prelim}`) of Ilya Gorshkov, *"On the order of a finite
-group with trivial centre and bounded conjugacy classes"* (`arXiv:2609.31387v1`,
-`centerless-bfc-en_1.tex`), inside `namespace Papers.arxiv_2609_31387`.
+This module formalizes the background results cited in Section 1 (Introduction) and all preliminary
+lemmas in Section 2 (Preliminaries) of Ilya Gorshkov, *"On the order of a finite group with trivial
+centre and bounded conjugacy classes"* (`arXiv:2609.31387v1`, `centerless-bfc-en_1.tex`), inside
+`namespace Papers.arxiv_2609_31387`.
 
 Note on axiom dependencies: `Papers.arxiv_2609_31387.guralnick_maroti_commutator_bound` and
 `Papers.arxiv_2609_31387.neumann_vaughanLee_commutator_bound` rely on the imported external
@@ -30,14 +30,14 @@ is proved under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound
 
 ## Main declarations
 
-- **Introduction background results**:
+- **Section 1 background results**:
   `Papers.arxiv_2609_31387.isBFC_iff_finite_commutator`,
   `Papers.arxiv_2609_31387.centralizerIndex_top_eq_ncard`.
-- **Poincaré's theorem and relative centralizer index**:
+- **Poincaré's theorem and relative centralizer index (Lemmas 8–9)**:
   `Papers.arxiv_2609_31387.poincare_index_inf_le`,
   `Papers.arxiv_2609_31387.centralizerIndex_finiteIndex_and_le`,
   `Papers.arxiv_2609_31387.centralizerIndex_le`.
-- **Logarithmic generator-rank, automorphism, and relative generation bounds**:
+- **Logarithmic generator-rank, automorphism, and relative generation bounds (Lemmas 10–11)**:
   `Papers.arxiv_2609_31387.two_pow_rank_le_natCard`,
   `Papers.arxiv_2609_31387.rank_le_logb_natCard`,
   `Papers.arxiv_2609_31387.finite_mulAut`,
@@ -45,55 +45,55 @@ is proved under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound
   `Papers.arxiv_2609_31387.natCard_mulAut_lt_rpow_logb`,
   `Papers.arxiv_2609_31387.rank_le_logb_and_natCard_mulAut_le`,
   `Papers.arxiv_2609_31387.exists_fin_sup_closure_eq_top_and_le_logb_index`.
-- **Center index in finite $n$-BFC groups**:
+- **Center index in finite $n$-BFC groups (Lemma 12)**:
   `Papers.arxiv_2609_31387.index_center_le_pow_rank`,
   `Papers.arxiv_2609_31387.natCard_le_pow_rank_of_center_eq_bot`,
   `Papers.arxiv_2609_31387.index_center_le_pow_rank_and_natCard`.
-- **Perfection and Grün's lemma**:
+- **Perfection and Grün's lemma (Lemma 13)**:
   `Papers.arxiv_2609_31387.isPerfect_iff_commutator_eq_top`,
   `Papers.arxiv_2609_31387.grun_center_quotient_center_eq_bot`.
-- **Derived-subgroup cardinality bounds**:
+- **Derived-subgroup cardinality bounds (Lemmas 14–15)**:
   `Papers.arxiv_2609_31387.neumann_vaughanLee_commutator_bound`,
   `Papers.arxiv_2609_31387.guralnick_maroti_commutator_bound`.
 
 ## Source correspondence
 
 - `centerless-bfc-en_1.tex` (`arXiv:2609.31387v1`):
-  - Introduction (`\cite{Neumann54}`):
+  - Section 1 (B. H. Neumann 1954):
     `Papers.arxiv_2609_31387.isBFC_iff_finite_commutator`.
-  - Introduction ($\mathrm{Ind}(G, g) = |g^G|$):
+  - Section 1 ($\mathrm{Ind}(G, g) = |g^G|$):
     `Papers.arxiv_2609_31387.centralizerIndex_top_eq_ncard`.
-  - `\label{lem:poincare}`:
+  - Lemma 8 (Poincaré's theorem):
     `Papers.arxiv_2609_31387.poincare_index_inf_le`.
-  - `\label{lem:index}`:
+  - Lemma 9 (relative centralizer index):
     `Papers.arxiv_2609_31387.centralizerIndex_finiteIndex_and_le`,
     `Papers.arxiv_2609_31387.centralizerIndex_le`.
-  - `\label{lem:aut}`:
+  - Lemma 10 (generator-rank and automorphism bounds):
     `Papers.arxiv_2609_31387.two_pow_rank_le_natCard`,
     `Papers.arxiv_2609_31387.rank_le_logb_natCard`,
     `Papers.arxiv_2609_31387.finite_mulAut`,
     `Papers.arxiv_2609_31387.natCard_mulAut_le_rpow_logb`,
     `Papers.arxiv_2609_31387.natCard_mulAut_lt_rpow_logb`,
     `Papers.arxiv_2609_31387.rank_le_logb_and_natCard_mulAut_le`.
-  - `\label{lem:relgen}`:
+  - Lemma 11 (relative coset generation):
     `Papers.arxiv_2609_31387.exists_fin_sup_closure_eq_top_and_le_logb_index`.
-  - `\label{prop:gen}`:
+  - Lemma 12 (center index vs. generator rank):
     `Papers.arxiv_2609_31387.index_center_le_pow_rank`,
     `Papers.arxiv_2609_31387.natCard_le_pow_rank_of_center_eq_bot`,
     `Papers.arxiv_2609_31387.index_center_le_pow_rank_and_natCard`.
-  - `\label{lem:grun}`:
+  - Lemma 13 (Grün's lemma):
     `Papers.arxiv_2609_31387.isPerfect_iff_commutator_eq_top`,
     `Papers.arxiv_2609_31387.grun_center_quotient_center_eq_bot`.
-  - `\label{ENVL}` (`\cite[Theorem 1]{NVL77}`):
+  - Lemma 14 (Neumann–Vaughan-Lee 1977, Theorem 1):
     `Papers.arxiv_2609_31387.neumann_vaughanLee_commutator_bound`.
-  - `\label{NM}` (`\cite[Theorem 1.8]{GM11}`):
+  - Lemma 15 (Guralnick–Maróti 2011, Theorem 1.8):
     `Papers.arxiv_2609_31387.guralnick_maroti_commutator_bound`.
 
 ## Formalization notes
 
-- `neumann_vaughanLee_commutator_bound` (`\label{ENVL}`) wraps `PaperLib`'s
+- `neumann_vaughanLee_commutator_bound` (Lemma 14) wraps `PaperLib`'s
   `Group.neumann_vaughanLee_commutator_bound`, which deduces the Neumann–Vaughan-Lee bound from the
-  stronger `@[megatheorem]` `Group.guralnick_maroti_commutator_bound` (`\label{NM}`).
+  stronger `@[megatheorem]` `Group.guralnick_maroti_commutator_bound` (Lemma 15).
 -/
 
 public section

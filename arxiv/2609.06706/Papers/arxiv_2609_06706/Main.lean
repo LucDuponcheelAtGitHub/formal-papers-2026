@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Chase Wilson, "Rainbow paths in directed
-   graphs", arXiv:2609.06706, https://arxiv.org/abs/2609.06706v1. Original paper copyright (c)
+   graphs", arXiv:2609.06706, https://arxiv.org/abs/2609.06706v2. Original paper copyright (c)
    2026 the author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/),
    provided without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
    Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
@@ -27,7 +27,7 @@ import Mathlib.Tactic.Ring
 # Asymptotic Rainbow Paths in Regular Digraphs and Rearrangeable Group Subsets
 
 This module proves the two headline theorems of Chase Wilson's "Rainbow paths in directed graphs"
-(`arXiv:2609.06706v1`) under standard Lean axioms:
+(`arXiv:2609.06706v2`) under standard Lean axioms:
 
 1. Every finite nonempty loopless `d`-regular properly arc-colored directed graph contains a
    rainbow directed path of length `d - o(d)` (uniformly over all vertex and color types, both in
@@ -52,8 +52,8 @@ This module proves the two headline theorems of Chase Wilson's "Rainbow paths in
 
 ## Source correspondence
 
-- `\label{main_group}` (`rainbow_path_final_paper.tex:88`, `arXiv:2609.06706v1`).
-- `\label{main}` (`rainbow_path_final_paper.tex:107` and `:620-656`, `arXiv:2609.06706v1`).
+- `\label{main_group}` (`rainbow_path_final_paper.tex:88`, `arXiv:2609.06706v2`).
+- `\label{main}` (`rainbow_path_final_paper.tex:107` and `:620-656`, `arXiv:2609.06706v2`).
 
 ## Formalization Notes
 

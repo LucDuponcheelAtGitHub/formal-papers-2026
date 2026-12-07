@@ -51,7 +51,7 @@ $\beta$-smoothness $\beta = \frac{2}{m}\lambda_{\max}(\mathbf{B}^\top\mathbf{B})
 ## Source correspondence
 
 Anchored to `main.tex` (`arXiv:2606.23841v1`, Section 3.3):
-- `\label{sec:PGD}`, `\label{eq:convexQP}` (lines 363–374): `empiricalCdfVec`,
+- Section 3.3 (`main.tex:363-374`, Eq. (11)): `empiricalCdfVec`,
   `bernsteinDesignMatrix`, `bernsteinDesignOp`, `bezierFixedXMseObj`,
   `bezierFixedXMseObj_eq_bezierMseObj`, `convexOn_bezierMonotoneZ_bezierFixedXMseObj`,
   `exists_isMinOn_bezierFixedXMseObj`, `le_bezierFixedXMseObj_of_le_restricted`,
@@ -63,7 +63,7 @@ Anchored to `main.tex` (`arXiv:2606.23841v1`, Section 3.3):
 None.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2606_23841
 
@@ -75,6 +75,7 @@ open scoped InnerProductSpace NNReal Topology
 section LeastSquaresFormulation
 
 /-- Sample empirical CDF vector $\mathbf{c} \in \mathbb{R}^m$ with entries $c_j = F_m(X_j)$. -/
+@[expose]
 noncomputable def empiricalCdfVec {m : ℕ} [NeZero m] (X : Fin m → ℝ) :
     EuclideanSpace ℝ (Fin m) :=
   WithLp.toLp 2 (fun j : Fin m ↦ empiricalCdfOfFintype X (X j))
@@ -93,6 +94,7 @@ theorem empiricalCdfVec_mem_Icc {m : ℕ} [NeZero m] (X : Fin m → ℝ) (j : Fi
     empiricalCdfVec X j ∈ Set.Icc (0 : ℝ) 1 := empiricalCdfOfFintype_mem_Icc X (X j)
 
 /-- Bernstein basis vector $\mathbf{b}(s) \in \mathbb{R}^{n+1}$ at $s \in \mathbb{R}$. -/
+@[expose]
 noncomputable def bernsteinRowVec (n : ℕ) (s : ℝ) : EuclideanSpace ℝ (Fin (n + 1)) :=
   WithLp.toLp 2 (fun i : Fin (n + 1) ↦ (bernsteinPolynomial ℝ n i).eval s)
 
@@ -108,6 +110,7 @@ theorem bernsteinRowVec_apply (n : ℕ) (s : ℝ) (i : Fin (n + 1)) :
 
 /-- Bernstein design matrix $\mathbf{B} \in \mathbb{R}^{m \times (n + 1)}$ with $(j, i)$ entry
 $B_{n, i}(t_j)$. -/
+@[expose]
 noncomputable def bernsteinDesignMatrix (n : ℕ) {m : ℕ} (t : Fin m → ℝ) :
     Matrix (Fin m) (Fin (n + 1)) ℝ :=
   Matrix.of fun (j : Fin m) (i : Fin (n + 1)) ↦ (bernsteinPolynomial ℝ n i).eval (t j)
@@ -125,6 +128,7 @@ theorem bernsteinDesignMatrix_apply (n : ℕ) {m : ℕ} (t : Fin m → ℝ) (j :
 
 /-- Continuous linear Bernstein design operator
 $\mathbf{B} : \mathbb{R}^{n+1} \to_L \mathbb{R}^m$ associated with `bernsteinDesignMatrix n t`. -/
+@[expose]
 noncomputable def bernsteinDesignOp (n : ℕ) {m : ℕ} (t : Fin m → ℝ) :
     EuclideanSpace ℝ (Fin (n + 1)) →L[ℝ] EuclideanSpace ℝ (Fin m) :=
   (Matrix.toEuclideanLin (bernsteinDesignMatrix n t)).toContinuousLinearMap
@@ -169,6 +173,7 @@ theorem bernsteinDesignOp_adjoint_apply (n : ℕ) {m : ℕ} (t : Fin m → ℝ)
 
 /-- Fixed-$x$ mean squared error objective
 $f(\mathbf{z}) = \frac{1}{m} \Vert \mathbf{c} - \mathbf{B}\mathbf{z} \Vert_2^2$. -/
+@[expose]
 noncomputable def bezierFixedXMseObj {m : ℕ} [NeZero m] (X : Fin m → ℝ) (n : ℕ)
     (t : Fin m → ℝ) (z : EuclideanSpace ℝ (Fin (n + 1))) : ℝ :=
   (1 / (m : ℝ)) * ‖empiricalCdfVec X - bernsteinDesignOp n t z‖ ^ 2
@@ -249,6 +254,7 @@ theorem le_bezierFixedXMseObj_of_le_restricted {m n : ℕ} [NeZero m] {a b L : �
 
 /-- Empirical `(i / n)`-quantile control-point vector $x_i = X_{\lfloor i (m - 1) / n \rfloor}$
 from Section 3.3 for a sorted sample $X : \mathrm{Fin}\, m \to \mathbb{R}$ ($m \ge 1$). -/
+@[expose]
 noncomputable def empiricalQuantileCoords {m : ℕ} [NeZero m] (X : Fin m → ℝ) (n : ℕ) :
     EuclideanSpace ℝ (Fin (n + 1)) :=
   WithLp.toLp 2 fun i : Fin (n + 1) ↦
@@ -299,6 +305,7 @@ section GradientHessianSmoothness
 
 /-- Gradient $\nabla f(\mathbf{z}) = \frac{2}{m} \mathbf{B}^\top(\mathbf{B}\mathbf{z} -
 \mathbf{c})$ of `bezierFixedXMseObj X n t`. -/
+@[expose]
 noncomputable def bezierFixedXMseGrad {m : ℕ} [NeZero m] (X : Fin m → ℝ) (n : ℕ)
     (t : Fin m → ℝ) (z : EuclideanSpace ℝ (Fin (n + 1))) : EuclideanSpace ℝ (Fin (n + 1)) :=
   (2 / (m : ℝ)) • (bernsteinDesignOp n t).adjoint (bernsteinDesignOp n t z - empiricalCdfVec X)
@@ -320,6 +327,7 @@ theorem bezierFixedXMseGrad_apply {m : ℕ} [NeZero m] (X : Fin m → ℝ) (n : 
   rw [PiLp.sub_apply, bernsteinDesignOp_apply, empiricalCdfVec_apply]
 
 /-- Constant Hessian operator $\nabla^2 f(\mathbf{z}) = \frac{2}{m}\mathbf{B}^\top\mathbf{B}$. -/
+@[expose]
 noncomputable def bezierFixedXMseHessian (n : ℕ) {m : ℕ} (t : Fin m → ℝ) :
     EuclideanSpace ℝ (Fin (n + 1)) →L[ℝ] EuclideanSpace ℝ (Fin (n + 1)) :=
   (2 / (m : ℝ)) • ((bernsteinDesignOp n t).adjoint.comp (bernsteinDesignOp n t))
@@ -511,6 +519,7 @@ theorem posSemidef_bernsteinDesignMatrix_transpose_mul (n : ℕ) {m : ℕ} (t : 
 
 /-- Smoothness constant $\beta = \Vert \nabla^2 f \Vert_{\mathrm{op}} =
 \frac{2}{m}\lambda_{\max}(\mathbf{B}^\top \mathbf{B})$ of `bezierFixedXMseObj`. -/
+@[expose]
 noncomputable def bezierFixedXMseSmoothConst (n : ℕ) {m : ℕ} (t : Fin m → ℝ) : ℝ :=
   ‖bezierFixedXMseHessian n t‖
 

@@ -1,13 +1,15 @@
 # Beating Product Constructions for Linear Equations Over Finite Fields
 
-Lean 4 formalization of `arXiv:2606.12194v1` by Paul Hametner and Fred Tyrrell. All proved theorems, lemmas, corollaries, and quantitative remarks of the paper are formalized and verified under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`); Conjecture 4.4 on systems of genus-one equations is formalized as the open `Prop` predicate `Additive.HametnerTyrrellConjecture` (together with its single-field specialization `Additive.HametnerTyrrellConjectureAt`), and its single-equation ($t = 1$) slice is proved unconditionally. No custom axioms or megatheorems are used.
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
+Lean 4 formalization of `arXiv:2606.12194v2` by Paul Hametner and Fred Tyrrell. All proved theorems, lemmas, corollaries, and quantitative remarks of the paper are formalized and verified under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`); Conjecture 4.4 on systems of genus-one equations is formalized as the open `Prop` predicate `Additive.HametnerTyrrellConjecture` (together with its single-field specialization `Additive.HametnerTyrrellConjectureAt`), and its single-equation ($t = 1$) slice is proved unconditionally. No custom axioms or megatheorems are used.
 
 ## Source & Attribution
 
 - **Title**: Beating product constructions for linear equations over finite fields
 - **Authors**: Paul Hametner, Fred Tyrrell
 - **Copyright**: Copyright © 2026 Paul Hametner, Fred Tyrrell (retained under the Creative Commons Attribution 4.0 International license)
-- **Source**: https://arxiv.org/abs/2606.12194v1 (`arXiv:2606.12194v1`, 2026-06-18)
+- **Source**: https://arxiv.org/abs/2606.12194v2 (`arXiv:2606.12194v2`, 2026-06-18)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (`CC BY 4.0`), https://creativecommons.org/licenses/by/4.0/ (full legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Pursuant to Section 5 of `CC BY 4.0` (https://creativecommons.org/licenses/by/4.0/legalcode), the original work is provided "as-is" and "as-available", without representations or warranties of any kind.
 - **Modifications / Adaptation Notice**: The Lean 4 modules (`Papers/arxiv-2606.12194.lean`, `Papers/arxiv-2606.12194/CapSets.lean`, `Papers/arxiv-2606.12194/GenusOne.lean`, and reusable additive-combinatorics infrastructure in `PaperLib/Combinatorics/Additive/LinearEquation.lean`) together with `README.md` constitute an AI-generated formalization adapted from `arXiv:2606.12194v1`, translating the paper's definitions, theorems, proofs, remarks, and open conjecture into machine-checked Lean 4 code. No endorsement by, or affiliation with, the original authors or copyright holders is implied.
@@ -26,7 +28,7 @@ Note on ambient dimension: the paper writes $n \in \mathbb{N}$ following the pos
 
 ## Module Mapping
 
-| Source section (`arXiv:2606.12194v1`) | Lean module | Principal declarations |
+| Source section (`arXiv:2606.12194v2`) | Lean module | Principal declarations |
 |:--- |:--- |:--- |
 | Section 1.2 (definitions & Remark 1.5), Section 4 (Remark 4.3 & Conjecture 4.4) | `PaperLib/Combinatorics/Additive/LinearEquation.lean` | `Additive.IsTranslationInvariantForm`, `Additive.IsGenusOneForm`, `Additive.IsFormFree`, `Additive.zeroBlockSlice`, `Additive.zeroBlockUnion`, `Additive.not_isGenusOneForm_sidon_int`, `Additive.not_isAddSidon_prod_zero_one_zmod_three`, `Additive.IsGenusOneFamily`, `Additive.IsNondegenerateFamily`, `Additive.IsFamilyFree`, `Additive.isFamilyFree_univ_iff_not_isNondegenerateFamily`, `Additive.HametnerTyrrellConjectureAt`, `Additive.HametnerTyrrellConjecture` |
 | Abstract, Section 1.1 (`\thlabel{capmain}`, `\thlabel{capcor}`), Section 2 (`\thlabel{squaredisjoint}`), Section 4 (Remark 4.1) | `Papers/arxiv_2606_12194/CapSets.lean` | `Papers.arxiv_2606_12194.capSetShear`, `Papers.arxiv_2606_12194.exists_capSet_pair_two_mul`, `Papers.arxiv_2606_12194.exists_capSet_two_mul_mul`, `Papers.arxiv_2606_12194.mul_pow_le_addRothNumber_univ`, `Papers.arxiv_2606_12194.mul_addRothNumber_pow_le_addRothNumber_univ`, `Papers.arxiv_2606_12194.exists_capSet_card_gt_pow`, `Papers.arxiv_2606_12194.exists_capSet_rpow_gt`, `Papers.arxiv_2606_12194.capSet_improvement_factor_le_exp`, `Papers.arxiv_2606_12194.exists_capSet_finTwo_sixtyEight` |

@@ -79,18 +79,18 @@ axioms:
 
 ## Source correspondence
 
-* `sections/sumsproducts.tex` (`\label{SP:sec:q54}`, lines 25–29,
+* `sections/sumsproducts.tex` (Subsection 14.2, lines 25–29,
   203–384):
-  * `\eqref{SP:eq:aperiodic}` (lines 25–29): `IsAperiodicSet`.
-  * `\label{SP:q:54}` (lines 213–216): `Question54`, `not_question_54`.
+  * (27) (lines 25–29): `IsAperiodicSet`.
+  * Question 5.4 (lines 213–216): `Question54`, `not_question_54`.
   * Exact arithmetic test (lines 230–236): `logScaleInterval`, `logScaleSet`,
     `mem_logScaleSet_iff_pow_twenty`.
-  * `\label{SP:prop:Aprops}` (lines 238–273): `tendsto_harmonicPrefixSum_logScaleSet`,
+  * Proposition 14.7 (lines 238–273): `tendsto_harmonicPrefixSum_logScaleSet`,
     `isAperiodicSet_logScaleSet`, `upperNaturalDensity_logScaleSet`,
     `lowerNaturalDensity_logScaleSet`, `not_exists_naturalDensity_logScaleSet`, `prop_Aprops`.
-  * `\label{SP:lem:shiftphase}` (lines 279–289): `lem_shiftphase_general`, `lem_shiftphase`.
-  * `\label{SP:thm:q54}` (lines 291–335): `thm_q54_a`, `thm_q54_b`, `thm_q54`, `not_question_54`.
-  * `\label{SP:q:52}` and `\label{SP:rem:q52}` (lines 368–383): `rem_q52`.
+  * Lemma 14.8 (lines 279–289): `lem_shiftphase_general`, `lem_shiftphase`.
+  * Theorem 14.9 (lines 291–335): `thm_q54_a`, `thm_q54_b`, `thm_q54`, `not_question_54`.
+  * Question 5.2 and Remark 14.11 (lines 368–383): `rem_q52`.
 
 ## Formalization Notes
 

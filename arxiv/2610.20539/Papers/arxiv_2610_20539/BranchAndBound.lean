@@ -28,10 +28,9 @@ prefix-freeness, and lower-bound invariants for `arXiv:2610.20539` under standar
 
 ## Source correspondence (`main.tex`, `arXiv:2610.20539`)
 
-* Section 4.3 (`L1336-1339`): `continuousOn_partiallySeparableEval`, `exists_global_minimizer`,
+* Section 4.2: `continuousOn_partiallySeparableEval`, `exists_global_minimizer`,
   `globalMinVal_le_eval`, `exists_globalMinVal_minimizer`.
-* Algorithm 2, Eq. `(13)`,
-  Eq. `(14)`: `OuterNode`, `AlgoState`, `stepState`,
+* Algorithm 2, Eq. `(30)–(31)`: `OuterNode`, `AlgoState`, `stepState`,
   `AlgoStepData`, `ValidAlgoTrace`.
 * Core invariants: `active_bounds_subset`, `active_prefix_free`, `selected_path_injective`,
   `ubStar_antitone`, `incumbent_feasible`, `global_minimizer_dichotomy`,
@@ -180,7 +179,7 @@ lower bound (`⊥` at root, `↑LB^{(parent)}` at children). -/
 def OuterNode.level {ds : ℕ} (q : OuterNode ds) : ℕ := q.path.length + 1
 theorem OuterNode.level_def {ds : ℕ} (q : OuterNode ds) : q.level = q.path.length + 1 := by rfl
 theorem OuterNode.level_pos {ds : ℕ} (q : OuterNode ds) : 1 ≤ q.level := by
-  rw [OuterNode.level_def]; omega
+  rw [OuterNode.level_def]; exact Nat.succ_pos q.path.length
 
 /-- Coupling-variable box domain `boxSet q.bounds.l q.bounds.u` of outer node `q`. -/
 def OuterNode.domain {ds : ℕ} (q : OuterNode ds) : Set (EuclideanSpace ℝ (Fin ds)) :=
@@ -416,7 +415,7 @@ structure ValidAlgoTrace {ds K : ℕ} (P : PartiallySeparableObj ds K)
   /-- Initial state at `t = 0`. -/
   init_eq : tr 0 = AlgoState.init P S₀
   /-- Valid step data whenever not yet terminated. -/
-  step_data : (t : ℕ) → ¬ terminated ε (tr t) →
+  stepData : (t : ℕ) → ¬ terminated ε (tr t) →
     AlgoStepData P lx ux M₀ γ L_M (tr t) (tr (t + 1))
   /-- Stationarity after termination. -/
   terminated_fixed : ∀ t : ℕ, terminated ε (tr t) → tr (t + 1) = tr t
@@ -473,9 +472,9 @@ theorem active_bounds_subset :
   | succ t ih =>
     intro q hq; by_cases ht : terminated ε (T.tr t)
     · rw [T.terminated_fixed t ht] at hq; exact ih q hq
-    · rcases (T.step_data t ht).active_cases hq with ⟨hq', -⟩ | ⟨b, rfl⟩
+    · rcases (T.stepData t ht).active_cases hq with ⟨hq', -⟩ | ⟨b, rfl⟩
       · exact ih q hq'
-      · exact (boxSet_subset_bisect _ _ b).trans (ih _ (T.step_data t ht).selected_mem)
+      · exact (boxSet_subset_bisect _ _ b).trans (ih _ (T.stepData t ht).selected_mem)
 
 /-- Prefix-freeness of binary paths within `(T.tr t).active`. -/
 theorem active_prefix_free : ∀ t : ℕ, ∀ p₁ ∈ (T.tr t).active, ∀ p₂ ∈ (T.tr t).active,
@@ -487,7 +486,7 @@ theorem active_prefix_free : ∀ t : ℕ, ∀ p₁ ∈ (T.tr t).active, ∀ p₂
   | succ t ih =>
     intro p₁ hp₁ p₂ hp₂ hpref; by_cases ht : terminated ε (T.tr t)
     · rw [T.terminated_fixed t ht] at hp₁ hp₂; exact ih p₁ hp₁ p₂ hp₂ hpref
-    · let d := T.step_data t ht
+    · let d := T.stepData t ht
       rcases d.active_cases hp₁ with ⟨hq₁, hne₁⟩ | ⟨b₁, rfl⟩ <;>
         rcases d.active_cases hp₂ with ⟨hq₂, hne₂⟩ | ⟨b₂, rfl⟩
       · exact ih p₁ hq₁ p₂ hq₂ hpref
@@ -515,7 +514,7 @@ private theorem active_descendant_of_le {t₁ t₂ : ℕ} (ht : t₁ ≤ t₂) :
     intro p hp; rw [← Nat.add_assoc] at hp
     by_cases hterm : terminated ε (T.tr (t₁ + k))
     · rw [T.terminated_fixed (t₁ + k) hterm] at hp; exact ih p hp
-    · let d := T.step_data (t₁ + k) hterm
+    · let d := T.stepData (t₁ + k) hterm
       rcases d.active_cases hp with ⟨hq', -⟩ | ⟨b, rfl⟩
       · exact ih p hq'
       · obtain ⟨q₀, hq₀, hpref⟩ := ih d.selected d.selected_mem
@@ -524,8 +523,8 @@ private theorem active_descendant_of_le {t₁ t₂ : ℕ} (ht : t₁ ≤ t₂) :
 /-- Any node selected at a non-terminated step `t₀` never reappears at any later time `t > t₀`. -/
 theorem removed_never_reappears {t₀ : ℕ} (h₀ : ¬ terminated ε (T.tr t₀))
     {t : ℕ} (ht : t₀ < t) {p : OuterNode ds} (hp : p ∈ (T.tr t).active) :
-    p.path ≠ (T.step_data t₀ h₀).selected.path := by
-  let d := T.step_data t₀ h₀
+    p.path ≠ (T.stepData t₀ h₀).selected.path := by
+  let d := T.stepData t₀ h₀
   obtain ⟨q₁, hq₁, hpref⟩ := active_descendant_of_le T ht p hp; intro heq
   rcases d.active_cases hq₁ with ⟨hq', hne'⟩ | ⟨b, rfl⟩
   · exact hne' (active_prefix_free T t₀ q₁ hq' d.selected d.selected_mem (heq ▸ hpref))
@@ -534,26 +533,26 @@ theorem removed_never_reappears {t₀ : ℕ} (h₀ : ¬ terminated ε (T.tr t₀
     dsimp only [d] at hlen; omega
 
 theorem selected_not_mem_active_of_lt {t₀ : ℕ} (h₀ : ¬ terminated ε (T.tr t₀))
-    {t : ℕ} (ht : t₀ < t) : (T.step_data t₀ h₀).selected ∉ (T.tr t).active :=
+    {t : ℕ} (ht : t₀ < t) : (T.stepData t₀ h₀).selected ∉ (T.tr t).active :=
   fun hmem ↦ removed_never_reappears T h₀ ht hmem rfl
 
 theorem selected_path_injective (hnonterm : ∀ t : ℕ, ¬ terminated ε (T.tr t)) :
-    Function.Injective (fun t ↦ (T.step_data t (hnonterm t)).selected.path) := by
+    Function.Injective (fun t ↦ (T.stepData t (hnonterm t)).selected.path) := by
   intro t₁ t₂ heq; rcases lt_trichotomy t₁ t₂ with hlt | rfl | hgt
   · exact absurd heq.symm
-      (removed_never_reappears T (hnonterm t₁) hlt (T.step_data t₂ (hnonterm t₂)).selected_mem)
+      (removed_never_reappears T (hnonterm t₁) hlt (T.stepData t₂ (hnonterm t₂)).selected_mem)
   · rfl
   · exact absurd heq
-      (removed_never_reappears T (hnonterm t₂) hgt (T.step_data t₁ (hnonterm t₁)).selected_mem)
+      (removed_never_reappears T (hnonterm t₂) hgt (T.stepData t₁ (hnonterm t₁)).selected_mem)
 
 /-- Every active node at `1 ≤ t` was created and inserted into `(T.tr (t' + 1)).active` at some
 earlier step `t' < t`. -/
 theorem exists_created_step_of_active : ∀ t : ℕ, 1 ≤ t → ∀ q ∈ (T.tr t).active,
     ∃ (t' : ℕ) (ht' : ¬ terminated ε (T.tr t')) (b : Bool), t' < t ∧
       q ∈ (T.tr (t' + 1)).active ∧
-      q = (T.step_data t' ht').selected.child (T.step_data t' ht').splitCoord b
-        (stepNodeLB P lx ux (partitionResolution M₀ γ L_M (T.step_data t' ht').selected.level)
-          (T.step_data t' ht').selected (T.step_data t' ht').flb) := by
+      q = (T.stepData t' ht').selected.child (T.stepData t' ht').splitCoord b
+        (stepNodeLB P lx ux (partitionResolution M₀ γ L_M (T.stepData t' ht').selected.level)
+          (T.stepData t' ht').selected (T.stepData t' ht').flb) := by
   intro t ht; induction t with
   | zero => omega
   | succ t ih =>
@@ -565,7 +564,7 @@ theorem exists_created_step_of_active : ∀ t : ℕ, 1 ≤ t → ∀ q ∈ (T.tr
         · omega
       obtain ⟨t', ht', b, hlt, hmem, hq_eq⟩ := ih ht0 q hq
       exact ⟨t', ht', b, Nat.lt_succ_of_lt hlt, hmem, hq_eq⟩
-    · let d := T.step_data t hterm
+    · let d := T.stepData t hterm
       rcases d.active_cases hq with ⟨hq', hne'⟩ | ⟨b, rfl⟩
       · have ht0 : 1 ≤ t := by
           cases t
@@ -594,7 +593,7 @@ theorem lbStar_eq_inf' : ∀ t : ℕ, ∀ hne : (T.tr t).active.Nonempty,
     · have heq := T.terminated_fixed t hterm
       exact (congrArg AlgoState.lbStar heq).trans
         ((ih (heq ▸ hne)).trans (inf'_eq_of_state_eq heq.symm (heq ▸ hne)))
-    · exact (T.step_data t hterm).lbStar_of_nonempty hne
+    · exact (T.stepData t hterm).lbStar_of_nonempty hne
 
 theorem lbStar_finite_of_pos_nonempty {t : ℕ} (ht : 1 ≤ t) (hne : (T.tr t).active.Nonempty) :
     (T.tr t).lbStar = ((T.tr t).lbReal : WithBot ℝ) := by
@@ -607,7 +606,7 @@ theorem lbStar_finite_of_pos_nonempty {t : ℕ} (ht : 1 ≤ t) (hne : (T.tr t).a
 theorem ubStar_antitone : Antitone (fun t ↦ (T.tr t).ubStar) := by
   refine antitone_nat_of_succ_le fun t ↦ ?_; by_cases hterm : terminated ε (T.tr t)
   · rw [T.terminated_fixed t hterm]
-  · exact (T.step_data t hterm).ubStar_eq ▸ min_le_right _ _
+  · exact (T.stepData t hterm).ubStar_eq ▸ min_le_right _ _
 
 /-- At every step `1 ≤ t`, an incumbent has been found. -/
 theorem incumbent_isSome_of_pos :
@@ -616,7 +615,7 @@ theorem incumbent_isSome_of_pos :
   | zero => omega
   | succ t ih =>
     rcases t with _ | t
-    · let d := T.step_data 0 (T.init_eq ▸ not_terminated_init P S₀ ε)
+    · let d := T.stepData 0 (T.init_eq ▸ not_terminated_init P S₀ ε)
       have hub0 : (T.tr 0).ubStar = ⊤ := (congrArg AlgoState.ubStar T.init_eq).trans rfl
       refine ⟨d.sCand, d.xCand, ?_⟩; rw [d.incumbent_eq]; dsimp only
       split_ifs with hlt
@@ -624,7 +623,7 @@ theorem incumbent_isSome_of_pos :
       · exact absurd (hub0 ▸ WithTop.coe_lt_top _) hlt
     · by_cases hterm : terminated ε (T.tr (t + 1))
       · rw [T.terminated_fixed (t + 1) hterm]; exact ih (by omega)
-      · let d := T.step_data (t + 1) hterm; obtain ⟨s, x, hinc⟩ := ih (by omega)
+      · let d := T.stepData (t + 1) hterm; obtain ⟨s, x, hinc⟩ := ih (by omega)
         by_cases hlt : (P.eval d.sCand d.xCand : WithTop ℝ) < (T.tr (t + 1)).ubStar
         · exact ⟨d.sCand, d.xCand, by rw [d.incumbent_eq]; dsimp only; split_ifs; rfl⟩
         · exact ⟨s, x, by rw [d.incumbent_eq]; dsimp only; split_ifs; exact hinc⟩
@@ -642,7 +641,7 @@ theorem incumbent_feasible (hlx : ∀ k : Fin K, ∀ j : Fin (P.dk k), lx k j �
   | succ t ih =>
     intro s x hinc; by_cases hterm : terminated ε (T.tr t)
     · rw [T.terminated_fixed t hterm] at hinc ⊢; exact ih s x hinc
-    · let d := T.step_data t hterm; rw [d.incumbent_eq] at hinc; dsimp only at hinc
+    · let d := T.stepData t hterm; rw [d.incumbent_eq] at hinc; dsimp only at hinc
       split_ifs at hinc with hlt
       · obtain ⟨hs_eq, hx_eq⟩ := Prod.mk.inj (Option.some.inj hinc)
         have hs := active_bounds_subset T t d.selected d.selected_mem (hs_eq ▸ d.sCand_mem)
@@ -692,7 +691,7 @@ theorem global_minimizer_dichotomy (hM₀ : 1 ≤ M₀) (hγ : 1 < γ)
     rcases ih with ⟨q, hq, hs_q, hlb_q⟩ | hub_eq
     · by_cases hterm : terminated ε (T.tr t)
       · left; rw [T.terminated_fixed t hterm]; exact ⟨q, hq, hs_q, hlb_q⟩
-      · let d := T.step_data t hterm; by_cases hsel : d.selected = q
+      · let d := T.stepData t hterm; by_cases hsel : d.selected = q
         · have hnodeLB : d.nodeLB ≤ globalMinVal P S₀ lx ux := by
             rw [← hfOpt]; exact stepNodeLB_le_eval hM₀ hγ hlx d (hsel ▸ hs_q) hxOpt
           have hge_f : (globalMinVal P S₀ lx ux : WithTop ℝ) ≤ (T.tr (t + 1)).ubStar := by
@@ -729,6 +728,5 @@ theorem lbStar_le_globalMinVal_of_not_terminated (hM₀ : 1 ≤ M₀) (hγ : 1 <
 end
 
 end TraceInvariants
-
 
 end Papers.arxiv_2610_20539

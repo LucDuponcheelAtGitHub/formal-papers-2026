@@ -54,14 +54,14 @@ $\mathcal{D} = (0, x_{\max})$, verified under standard Lean axioms.
 
 ## Source correspondence
 - `arXiv:2604.10613v1` (`NCFE.tex`):
-  - `\label{sec:sec1}`, `\label{eq:mass}`:
+  - Section 1.2 (lines 87–148), Eqs. (1)–(4):
     continuous $\mathrm{NCBE}$ operators, kernel invariants, and exact zeroth/first-product moment
     dynamics on $\mathbb{R}_+^d$.
-  - `\label{sec:2}`,
-    `\label{eq:weak}`: truncated hyperrectangle $\mathcal{D}$, trilinear operators $\mathcal{A}$
-    and $\mathcal{B}$, Cauchy–Schwarz $L^2(\mathcal{D})$ bounds, stability constant $K$, and
-    continuous/semidiscrete Galerkin variational formulations.
-  - `\label{sec:4}`, `\label{eq1}`: uniform time grid, backward Euler and
+  - Section 2 (lines 206–254), Eqs. (5)–(6), and Section 3.1 (lines 328–332), Eq. (9): truncated
+    hyperrectangle $\mathcal{D}$, trilinear operators $\mathcal{A}$ and $\mathcal{B}$,
+    Cauchy–Schwarz $L^2(\mathcal{D})$ bounds, stability constant $K$, and continuous/semidiscrete
+    Galerkin variational formulations.
+  - Section 4 (lines 807–1026), Eqs. (11)–(12): uniform time grid, backward Euler and
     $\mathrm{BDF}2$ difference quotients, discrete triple norm, telescoping inner-product
     identities, and the fully discrete $\mathrm{BDF}2$ Galerkin scheme.
 
@@ -275,16 +275,31 @@ theorem contLoss_def : contLoss Γ u = fun x ↦ ∫ y in posOrthant d, Γ x y *
     contLoss Γ u x = ∫ y in posOrthant d, Γ x y * u x * u y := by rfl
 end ContOperatorAPI
 
-/-- Pointwise solution predicate on $[0, T] \times \mathbb{R}_+^d$ for the continuous model. -/
+/-- Pointwise solution predicate on $[0, T] \times \mathbb{R}_+^d$ for the continuous model,
+including local integrability of the collision-loss and breakage-gain integrals. -/
 def IsContNCBESolution (β : Euc[d] → Euc[d] → Euc[d] → ℝ) (Γ : Euc[d] → Euc[d] → ℝ)
     (u₀ : Euc[d] → ℝ) (u : ℝ → Euc[d] → ℝ) (T : ℝ) : Prop :=
   (∀ x ∈ posOrthant d, u 0 x = u₀ x) ∧ (∀ t ∈ Icc 0 T, ∀ x ∈ posOrthant d, 0 ≤ u t x) ∧
+    (∀ t ∈ Icc 0 T, ∀ x ∈ posOrthant d, ∀ z ∈ posOrthant d,
+      IntegrableOn (fun y ↦ β x y z * Γ y z * u t y * u t z) (upperRay x)) ∧
+    (∀ t ∈ Icc 0 T, ∀ x ∈ posOrthant d,
+      IntegrableOn (fun z ↦ ∫ y in upperRay x, β x y z * Γ y z * u t y * u t z)
+        (posOrthant d)) ∧
+    (∀ t ∈ Icc 0 T, ∀ x ∈ posOrthant d,
+      IntegrableOn (fun y ↦ Γ x y * u t x * u t y) (posOrthant d)) ∧
     ∀ t ∈ Icc 0 T, ∀ x ∈ posOrthant d,
       HasDerivAt (fun s ↦ u s x) (contGain β Γ (u t) x - contLoss Γ (u t) x) t
-@[simp, grind =] theorem isContNCBESolution_iff {β : Euc[d] → Euc[d] → Euc[d] → ℝ}
+@[grind =] theorem isContNCBESolution_iff {β : Euc[d] → Euc[d] → Euc[d] → ℝ}
     {Γ : Euc[d] → Euc[d] → ℝ} {u₀ : Euc[d] → ℝ} {u : ℝ → Euc[d] → ℝ} {T : ℝ} :
     IsContNCBESolution β Γ u₀ u T ↔
       (∀ x ∈ posOrthant d, u 0 x = u₀ x) ∧ (∀ t ∈ Icc 0 T, ∀ x ∈ posOrthant d, 0 ≤ u t x) ∧
+        (∀ t ∈ Icc 0 T, ∀ x ∈ posOrthant d, ∀ z ∈ posOrthant d,
+          IntegrableOn (fun y ↦ β x y z * Γ y z * u t y * u t z) (upperRay x)) ∧
+        (∀ t ∈ Icc 0 T, ∀ x ∈ posOrthant d,
+          IntegrableOn (fun z ↦ ∫ y in upperRay x, β x y z * Γ y z * u t y * u t z)
+            (posOrthant d)) ∧
+        (∀ t ∈ Icc 0 T, ∀ x ∈ posOrthant d,
+          IntegrableOn (fun y ↦ Γ x y * u t x * u t y) (posOrthant d)) ∧
         ∀ t ∈ Icc 0 T, ∀ x ∈ posOrthant d,
           HasDerivAt (fun s ↦ u s x) (contGain β Γ (u t) x - contLoss Γ (u t) x) t := by rfl
 
@@ -292,14 +307,14 @@ def IsContNCBESolution (β : Euc[d] → Euc[d] → Euc[d] → ℝ) (Γ : Euc[d] 
 $S \subseteq \mathbb{R}^d$. -/
 def IsSymmetricCollisionKernel (S : Set Euc[d]) (Γ : Euc[d] → Euc[d] → ℝ) : Prop :=
   ∀ y ∈ S, ∀ z ∈ S, Γ y z = Γ z y ∧ 0 ≤ Γ y z
-@[simp, grind =] theorem isSymmetricCollisionKernel_iff {S : Set Euc[d]}
+@[grind =] theorem isSymmetricCollisionKernel_iff {S : Set Euc[d]}
     {Γ : Euc[d] → Euc[d] → ℝ} :
     IsSymmetricCollisionKernel S Γ ↔ ∀ y ∈ S, ∀ z ∈ S, Γ y z = Γ z y ∧ 0 ≤ Γ y z := by rfl
 
 /-- Absence of oversize fragments on $S$: $\beta(x, y, z) = 0$ when $\exists i,\, x_i > y_i$. -/
 def HasNoOversizeFragments (S : Set Euc[d]) (β : Euc[d] → Euc[d] → Euc[d] → ℝ) : Prop :=
   ∀ x ∈ S, ∀ y ∈ S, ∀ z ∈ S, (∃ i, y i < x i) → β x y z = 0
-@[simp, grind =] theorem hasNoOversizeFragments_iff {S : Set Euc[d]}
+@[grind =] theorem hasNoOversizeFragments_iff {S : Set Euc[d]}
     {β : Euc[d] → Euc[d] → Euc[d] → ℝ} :
     HasNoOversizeFragments S β ↔ ∀ x ∈ S, ∀ y ∈ S, ∀ z ∈ S, (∃ i, y i < x i) → β x y z = 0 := by
   rfl
@@ -309,7 +324,7 @@ def HasFragmentMultiplicity (S : Set Euc[d]) (β : Euc[d] → Euc[d] → Euc[d] 
     (ν : Euc[d] → Euc[d] → ℝ) : Prop :=
   ∀ y ∈ S, ∀ z ∈ S, IntegrableOn (fun x ↦ β x y z) (lowerBox y) ∧
     (∫ x in lowerBox y, β x y z) = ν y z ∧ 2 ≤ ν y z
-@[simp, grind =] theorem hasFragmentMultiplicity_iff {S : Set Euc[d]}
+@[grind =] theorem hasFragmentMultiplicity_iff {S : Set Euc[d]}
     {β : Euc[d] → Euc[d] → Euc[d] → ℝ} {ν : Euc[d] → Euc[d] → ℝ} :
     HasFragmentMultiplicity S β ν ↔ ∀ y ∈ S, ∀ z ∈ S,
       IntegrableOn (fun x ↦ β x y z) (lowerBox y) ∧
@@ -319,7 +334,7 @@ def HasFragmentMultiplicity (S : Set Euc[d]) (β : Euc[d] → Euc[d] → Euc[d] 
 def ConservesFragmentHypervolume (S : Set Euc[d]) (β : Euc[d] → Euc[d] → Euc[d] → ℝ) : Prop :=
   ∀ y ∈ S, ∀ z ∈ S, IntegrableOn (fun x ↦ hypervolWeight x * β x y z) (lowerBox y) ∧
     (∫ x in lowerBox y, hypervolWeight x * β x y z) = hypervolWeight y
-@[simp, grind =] theorem conservesFragmentHypervolume_iff {S : Set Euc[d]}
+@[grind =] theorem conservesFragmentHypervolume_iff {S : Set Euc[d]}
     {β : Euc[d] → Euc[d] → Euc[d] → ℝ} : ConservesFragmentHypervolume S β ↔ ∀ y ∈ S, ∀ z ∈ S,
       IntegrableOn (fun x ↦ hypervolWeight x * β x y z) (lowerBox y) ∧
         (∫ x in lowerBox y, hypervolWeight x * β x y z) = hypervolWeight y := by rfl
@@ -537,7 +552,7 @@ theorem IsContNCBESolution.hasDerivAt_totalNumber {u₀ : Euc[d] → ℝ} {u : �
     ((ae_restrict_mem (measurableSet_posOrthant d)).mono fun x hx s hs ↦ by
       simpa only [Real.norm_eq_abs] using hDom s hs x hx)
     hBoundInt ((ae_restrict_mem (measurableSet_posOrthant d)).mono fun x hx s hs ↦
-      hSol.2.2 s hs x hx)).2
+      hSol.2.2.2.2.2 s hs x hx)).2
   rw [contGain_sub_contLoss_totalNumber_eq hMult hGain hLoss] at hLeib
   simpa only [totalNumber_apply] using hLeib
 
@@ -577,7 +592,7 @@ theorem IsContNCBESolution.hasDerivAt_totalHypervol {u₀ : Euc[d] → ℝ} {u :
     ((ae_restrict_mem (measurableSet_posOrthant d)).mono fun x hx s hs ↦ by
       simpa only [Real.norm_eq_abs] using hDom s hs x hx)
     hBoundInt ((ae_restrict_mem (measurableSet_posOrthant d)).mono fun x hx s hs ↦
-      (hSol.2.2 s hs x hx).const_mul (hypervolWeight x))).2
+      (hSol.2.2.2.2.2 s hs x hx).const_mul (hypervolWeight x))).2
   rw [contGain_sub_contLoss_totalHypervol_eq_zero hCons hGain hLoss] at hLeib
   simpa only [totalHypervol_apply] using hLeib
 
@@ -593,7 +608,7 @@ def IsBoundedCollisionKernel (xMax : Fin d → ℝ) (Γ : Euc[d] → Euc[d] → 
   0 ≤ C₀ ∧ ContinuousOn (Function.uncurry Γ)
       ((truncDomain xMax : Set Euc[d]) ×ˢ (truncDomain xMax : Set Euc[d])) ∧
     ∀ x ∈ truncDomain xMax, ∀ y ∈ truncDomain xMax, 0 ≤ Γ x y ∧ Γ x y ≤ C₀
-@[simp, grind =] theorem isBoundedCollisionKernel_iff {xMax : Fin d → ℝ}
+@[grind =] theorem isBoundedCollisionKernel_iff {xMax : Fin d → ℝ}
     {Γ : Euc[d] → Euc[d] → ℝ} {C₀ : ℝ} : IsBoundedCollisionKernel xMax Γ C₀ ↔
       0 ≤ C₀ ∧ ContinuousOn (Function.uncurry Γ)
           ((truncDomain xMax : Set Euc[d]) ×ˢ (truncDomain xMax : Set Euc[d])) ∧
@@ -607,7 +622,7 @@ def IsBoundedBreakageKernel (xMax : Fin d → ℝ) (β : Euc[d] → Euc[d] → E
         (truncDomain xMax : Set Euc[d])) ∧
     ∀ x ∈ truncDomain xMax, ∀ y ∈ truncDomain xMax, ∀ z ∈ truncDomain xMax,
       0 ≤ β x y z ∧ β x y z ≤ b₀
-@[simp, grind =] theorem isBoundedBreakageKernel_iff {xMax : Fin d → ℝ}
+@[grind =] theorem isBoundedBreakageKernel_iff {xMax : Fin d → ℝ}
     {β : Euc[d] → Euc[d] → Euc[d] → ℝ} {b₀ : ℝ} : IsBoundedBreakageKernel xMax β b₀ ↔
       0 ≤ b₀ ∧ ContinuousOn (fun p : Euc[d] × Euc[d] × Euc[d] ↦ β p.1 p.2.1 p.2.2)
           ((truncDomain xMax : Set Euc[d]) ×ˢ (truncDomain xMax : Set Euc[d]) ×ˢ
@@ -1086,7 +1101,7 @@ def IsSemidiscreteSolution (xMax : Fin d → ℝ) (β : Euc[d] → Euc[d] → Eu
 section WeakPredAPI
 variable {xMax : Fin d → ℝ} {β : Euc[d] → Euc[d] → Euc[d] → ℝ} {Γ : Euc[d] → Euc[d] → ℝ}
 
-@[simp, grind =] theorem isWeakSolutionOn_iff {W : Submodule ℝ (TruncL2 xMax)}
+@[grind =] theorem isWeakSolutionOn_iff {W : Submodule ℝ (TruncL2 xMax)}
     {u u_t : ℝ → TruncL2 xMax} {u₀ : TruncL2 xMax} {T : ℝ} :
     IsWeakSolutionOn xMax β Γ W u u_t u₀ T ↔ u 0 = u₀ ∧ ∀ t ∈ Icc 0 T, ∀ φ ∈ W,
       inner ℝ (u_t t) φ + aggForm xMax Γ (u t) (u t) φ =
@@ -1099,7 +1114,7 @@ theorem IsWeakSolutionOn.mono_submodule {W₁ W₂ : Submodule ℝ (TruncL2 xMax
     IsWeakSolutionOn xMax β Γ W₁ u u_t u₀ T :=
   ⟨hSol.1, fun t ht φ hφ ↦ hSol.2 t ht φ (hW hφ)⟩
 
-@[simp, grind =] theorem isSemidiscreteSolution_iff {V_h : Submodule ℝ (TruncL2 xMax)}
+@[grind =] theorem isSemidiscreteSolution_iff {V_h : Submodule ℝ (TruncL2 xMax)}
     [CompleteSpace V_h] {u_h u_h_deriv : ℝ → TruncL2 xMax} {u₀ : TruncL2 xMax} {T : ℝ} :
     IsSemidiscreteSolution xMax β Γ V_h u_h u_h_deriv u₀ T ↔
       (∀ t ∈ Icc 0 T, u_h t ∈ V_h) ∧
@@ -1267,7 +1282,7 @@ def IsBDF2Solution {d : ℕ} (xMax : Fin d → ℝ) (β : Euc[d] → Euc[d] → 
       inner ℝ (bdf2Diff τ U_h n) φ_h + aggForm xMax Γ (U_h n) (U_h n) φ_h =
         breakForm xMax β Γ (U_h n) (U_h n) φ_h
 
-@[simp, grind =] theorem isBDF2Solution_iff {d : ℕ} {xMax : Fin d → ℝ}
+@[grind =] theorem isBDF2Solution_iff {d : ℕ} {xMax : Fin d → ℝ}
     {β : Euc[d] → Euc[d] → Euc[d] → ℝ} {Γ : Euc[d] → Euc[d] → ℝ}
     {V_h : Submodule ℝ (TruncL2 xMax)} [CompleteSpace V_h]
     {τ : ℝ} {N : ℕ} {u_in : TruncL2 xMax} {U_h : ℕ → TruncL2 xMax} :

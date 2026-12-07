@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Jitendra Prajapati, "A counterexample to
-   the Etzion-Silberstein conjecture", arXiv:2608.08478 (v1), https://arxiv.org/abs/2608.08478v1.
+   the Etzion-Silberstein conjecture", arXiv:2608.08478 (v2), https://arxiv.org/abs/2608.08478v2.
    Original paper copyright (c) 2026 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -23,7 +23,7 @@ import Mathlib.Logic.Relation
 # Main Theorems: Counterexample to the Etzion--Silberstein Conjecture
 
 This module assembles the full proof of the main results of Jitendra Prajapati's paper
-*A counterexample to the Etzion--Silberstein conjecture* (`arXiv:2608.08478v1`) under standard
+*A counterexample to the Etzion--Silberstein conjecture* (`arXiv:2608.08478v2`) under standard
 Lean axioms (`propext`, `Classical.choice`, `Quot.sound`), with zero megatheorems and zero
 external SAT-oracle trust assumptions.
 
@@ -51,7 +51,7 @@ external SAT-oracle trust assumptions.
 
 ## Source correspondence
 
-* `main.tex` (`arXiv:2608.08478v1`):
+* `main.tex` (`arXiv:2608.08478v2`):
   - Theorem 1 (`thm:main`, lines 76--84; upper bound lines 349--357; lower bound lines 359--386)
   - Corollary 6 (lines 388--392)
   - Remark 7 (`rem:transpose`, lines 398--405)

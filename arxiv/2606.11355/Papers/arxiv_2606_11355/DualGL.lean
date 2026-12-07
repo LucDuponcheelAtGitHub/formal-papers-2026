@@ -59,7 +59,7 @@ polynomials":
 
 ## Source correspondence
 
-* Compiled source `GL-dual-basis.tex` (`arXiv:2606.11355v1`):
+* Compiled source `GL-dual-basis.tex` (`arXiv:2606.11355v2`):
   - `\label{E:Def-h_k}`,
     `\label{E:Convention}`: `jacobiNormSq_eq_paper`, `coeff_jacobiPoly_eq_pochhammer`,
     `eval_one_jacobiPoly_eq_pochhammer`, `eval_neg_one_jacobiPoly_eq_pochhammer`,

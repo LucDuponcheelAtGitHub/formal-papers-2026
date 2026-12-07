@@ -33,13 +33,13 @@ in Theorem 1 / Appendix A of Gootzen and Chong (2026) (`arXiv:2604.23217v1`).
 
 ## Source correspondence
 
-- `main-v1.tex`, Theorem 1 (`\label{thm:coupled-system}`) and Appendix A
-  (`\label{eq:Vdot-bounds}`, `\label{eq:seperate-conditions}`).
+- `main-v1.tex`, Theorem 1 (`main-v1.tex:337-359`) and Appendix A
+  (`main-v1.tex:868-872`, Eq. `(38)`).
 - Combined LMIs `lmiCombined1` and `lmiCombined2` repair the infeasible separated conditions
-  `\eqref{eq:seperate-conditions}`.
+  Eq. `(38)`.
 -/
 
-@[expose] public section
+public section
 
 open Matrix WithLp Set
 open scoped ComplexOrder

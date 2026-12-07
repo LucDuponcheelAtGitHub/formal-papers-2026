@@ -59,7 +59,7 @@ sumset configurations* (`arXiv:2610.39637v1`), under standard Lean axioms.
 
 ## Source correspondence
 
-* `sections/integers_B.tex` (`\label{IB:q:413}`, lines 316–418, 511–517).
+* `sections/integers_B.tex` (Question 4.13, lines 316–418, 511–517).
 
 ## Formalization Notes
 
@@ -452,7 +452,7 @@ lemma fracPowerCoeff_def (γ : ℝ) (j : ℕ) (s : ℝ) :
     fracPowerCoeff γ j s = genBinom γ j * s ^ (γ - (j : ℝ)) := by
   rfl
 
-/-- Taylor's formula with Lagrange remainder for `t ↦ t^γ` (`\eqref{IB:eq:taylor}`): for `s > 0`
+/-- Taylor's formula with Lagrange remainder for `t ↦ t^γ` (equation (24)): for `s > 0`
 and `h ≥ 0`, there exists `ξ ∈ [s, s + h]` with
 `(s + h)^γ = ∑_{j ≤ k} c_j(s) h^j + binom(γ, k + 1) ξ^{γ - (k + 1)} h^{k + 1}`. -/
 lemma taylor_rpow (γ : ℝ) (k : ℕ) {s h : ℝ} (hs : 0 < s) (hh : 0 ≤ h) :

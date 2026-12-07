@@ -49,8 +49,9 @@ convergence analysis of average block nonlinear Kaczmarz methods with adaptive m
 
 ## Source correspondence
 
-Formalizes the recurrence lemmas `\label{eq: key_le}` and `\label{eq: key_le2}` and the
-asymptotic rate bounds in part (iii) of `\label{thm:them2}` from `arXiv:2603.26381v1`.
+Formalizes `Lemma 3.7` (`ex_article.tex:523–528`), `Lemma 3.10` (`ex_article.tex:748–762`),
+and the asymptotic rate bounds in part (iii) of `Theorem 3.12` (`ex_article.tex:879–888`)
+from `arXiv:2603.26381v1`.
 -/
 
 public section

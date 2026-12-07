@@ -19,7 +19,7 @@ import Mathlib.MeasureTheory.Measure.Haar.InnerProductSpace
 # First-Order Chapman–Enskog Expansion and Gaussian Fourth/Sixth Moments
 
 Formalizes Appendix A and Section 6.1 of
-`arXiv:2602.21384v1`: streaming derivation of `firstOrderCorrection` along compressible Euler
+`arXiv:2602.21384v2`: streaming derivation of `firstOrderCorrection` along compressible Euler
 flow, integrability and `HasZeroHydroMoments` solvability, fourth-order Isserlis contraction and
 sixth-order thermal radial moments, quadratic entropy production, and Navier–Stokes closures.
 
@@ -53,7 +53,7 @@ sixth-order thermal radial moments, quadratic entropy production, and Navier–S
 
 ## Source correspondence
 
-- `paper.tex` (`arXiv:2602.21384v1`), Section 6.1
+- `paper.tex` (`arXiv:2602.21384v2`), Section 6.1
   (`\label{sec:FirstOrder}`, `paper.tex:840–900`) and Appendix A (`\label{appendix_CE}`,
   `paper.tex:1229–1322`).
 

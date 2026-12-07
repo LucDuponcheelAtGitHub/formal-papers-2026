@@ -11,7 +11,10 @@ module
 -/
 
 public import Papers.arxiv_2609_16081.Perturbation
+public import Mathlib.LinearAlgebra.AffineSpace.Independent
+import Mathlib.Analysis.InnerProductSpace.Projection.Submodule
 import Mathlib.Analysis.Real.Pi.Irrational
+import Mathlib.LinearAlgebra.AffineSpace.FiniteDimensional
 
 /-!
 # Main Theorems: Infinitude of $d$-MAC Numbers, Decoration Lower Bounds, and Volume Bounds
@@ -19,49 +22,55 @@ import Mathlib.Analysis.Real.Pi.Irrational
 Formalizes the main structural theorems of the preprint:
 
 - Constancy of $R_n^{(d)}$ across runs of non-$d$-MAC numbers following a $d$-MAC integer $k$
-  (Lemma `\label{lem:main-d}`(b) and Lemma `\label{lem:main}`(b)) and the planar lattice-radius
-  criterion $\rho_n < R_k \iff n \text{ is non-MAC}$ (Lemma `\label{lem:main}`(c)).
-- Infinitude of $d$-MAC numbers for every $d \ge 2$ (Theorem `\label{thm:infinity-d-MAC}`),
-  including the planar case of infinitely many MAC numbers (Theorems `\label{thm:1stA}` and
-  `\label{thm:infinityMAC}`).
+  (Lemma 21(b) and Lemma 6(b)), the planar lattice-radius criterion
+  $\rho_n < R_k \iff n \text{ is non-MAC}$ (Lemma 6(c)), and the higher-dimensional
+  Lemma 21(c) both under `IsGreatest (latticeEnclosingRadii d n) r` and unconditionally for
+  non-degenerate lattice spheres (`maxAffIndepLatticeRadius_lt_iff_not_isDMAC`).
+- Infinitude of $d$-MAC numbers for every $d \ge 2$ (Theorem 22),
+  including the planar case of infinitely many MAC numbers (Theorems 2 and 7).
 - Lower bound $D_n^{(d)} \ge 2 I_n^{(d)} + d + 1$ on the number of decorations of any strong
-  $d$-MAC sphere (Theorem `\label{thm:DecorStrong-d-MAC}` and planar Theorem
-  `\label{thm:DecorStrongMAC}`).
+  $d$-MAC sphere (Theorem 23 and planar Theorem 13).
 - Equivalence between the infinitude of non-$d$-MAC numbers and the infinitude of strong
-  $d$-MAC numbers (Section 5.3 and Conjecture `\label{conj:DecorStrong-d-MAC}`(b)).
-- Strict planar bounds $\sqrt{n/\pi} < R_n < \sqrt{2} + \sqrt{n/\pi}$ (Lemma `\label{lem:Rbound}`)
-  and higher-dimensional bounds for $R_n^{(d)}$ (Theorem at line 657).
+  $d$-MAC numbers (Section 5.3 and Conjecture 25(b)).
+- Strict planar bounds $\sqrt{n/\pi} < R_n < \sqrt{2} + \sqrt{n/\pi}$ (Lemma 8)
+  and higher-dimensional bounds for $R_n^{(d)}$ (Theorem 26).
 
 ## Main declarations
 
 - `isDMAC_zero`: $0$ is $d$-MAC with $R_0^{(d)} = \sqrt{d}/2$ for every $d \ge 2$.
 - `lubor_eq_of_non_dmac_interval`, `lubor_eq_of_consecutive_dmac`: constancy of $R_n^{(d)}$ on
   non-$d$-MAC intervals.
-- `maxLatticeRadius_two_lt_iff_not_isMAC`: planar criterion
-  $\rho_n < R_k \iff \neg \text{IsMAC } n$.
+- `radius_lt_lubor_iff_not_isDMAC_of_isGreatest`, `maxLatticeRadius_two_lt_iff_not_isMAC`,
+  `IsAffIndepLatticeSphere`, `maxAffIndepLatticeRadius_lt_iff_not_isDMAC`:
+  Lemma 21(c) and Lemma 6(c).
 - `setOf_isDMAC_infinite`, `setOf_isMAC_infinite`: infinitely many $d$-MAC and MAC numbers.
 - `two_mul_impactingIndexNat_add_dim_add_one_le_card_decorations`,
   `two_mul_impactingIndexNat_add_three_le_card_decorations_two`: decoration lower bounds for
   strong $d$-MAC spheres.
 - `infinitelyManyNonDMAC_iff_strongDMAC`, `nonMACInfinitelyMany_iff_strongMACInfinitelyMany`.
-- `lubor_two_bounds`, `lubor_dim_bounds`, `lubor_dim_bounds_of_conjecture`.
+- `lubor_two_bounds`, `lubor_dim_bounds`.
 
 ## Source correspondence
 
 - `arxiv2.tex` (`arXiv:2609.16081v1`):
-  - Section 1, Theorem `\label{thm:1stA}`.
-  - Section 3, Lemmas `\label{lem:main}`(b)-(c), and Theorem
-    `\label{thm:infinityMAC}`.
-  - Section 5, Theorem `\label{thm:DecorStrongMAC}` and Conjecture `\label{conj:StrongMAC}`.
-  - Section 7, Lemma `\label{lem:main-d}`(b)-(c), Theorems `\label{thm:infinity-d-MAC}`, and the
-    volume-radius theorem at line 657.
+  - Section 1, Theorem 2.
+  - Section 3, Lemmas 6(b)-(c), and Theorem 7.
+  - Section 5, Theorem 13 and Conjecture 16.
+  - Section 7, Lemma 21(b)-(c), Theorems 22 and 23, and Theorem 26 (line 657).
 
 ## Formalization Notes
 
-None.
+- Under the paper's literal definition of a lattice sphere (`IsLatticeSphere`: at least $d + 1$
+  decorations, without requiring affine independence), in dimensions $d \ge 3$ coplanar
+  decorations can yield infinite open intervals in `latticeEnclosingRadii d n`, so
+  `radius_lt_lubor_iff_not_isDMAC_of_isGreatest` explicitly assumes
+  `IsGreatest (latticeEnclosingRadii d n) r`. When `IsLatticeSphere` is strengthened to require
+  $d + 1$ affinely independent decorations (`IsAffIndepLatticeSphere`, equivalent to
+  `IsLatticeSphere` in $d = 2$ and satisfied by every $d$-MAC sphere), the radii set is finite
+  for all $d \ge 2$ and `maxAffIndepLatticeRadius_lt_iff_not_isDMAC` holds unconditionally.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2609_16081
 
@@ -129,7 +138,7 @@ theorem isDMAC_zero {d : ℕ} (hd : 2 ≤ d) : IsDMAC d 0 ∧ lubor d 0 = √(d 
     le_antisymm hle_r₀ (le_csSup (enclosingRadii_bddAbove hd) ⟨c₀, h0_encl⟩)
   exact ⟨⟨c₀, hlub ▸ h0_encl⟩, hlub⟩
 
-/-- Lemma (`\label{lem:main-d}`(b) and `\label{lem:main}`(b)): if `k` is `d`-MAC (`d ≥ 2`) and
+/-- Lemma 21(b) and Lemma 6(b): if `k` is `d`-MAC (`d ≥ 2`) and
 every integer `j` with `k < j ≤ n` is non-`d`-MAC, then `R_n^{(d)} = R_k^{(d)}`. -/
 theorem lubor_eq_of_non_dmac_interval {d k n : ℕ} (hd : 2 ≤ d)
     (hk : IsDMAC d k) (hkn : k < n)
@@ -165,7 +174,7 @@ theorem lubor_eq_of_non_dmac_interval {d k n : ℕ} (hd : 2 ≤ d)
       linarith [(abs_lt.mp hr'_diff).1]
     linarith
 
-/-- Corollary (`\label{lem:main-d}`(b)): if `k < l` are consecutive `d`-MAC integers and `n`
+/-- Corollary (Lemma 21(b)): if `k < l` are consecutive `d`-MAC integers and `n`
 satisfies `k < n < l`, then `R_n^{(d)} = R_k^{(d)}`. -/
 theorem lubor_eq_of_consecutive_dmac {d k l n : ℕ} (hd : 2 ≤ d)
     (hk : IsDMAC d k) (hnon : ∀ j : ℕ, k < j → j < l → ¬ IsDMAC d j)
@@ -180,7 +189,7 @@ theorem lt_lubor_of_not_isDMAC {d n : ℕ} (hd : 2 ≤ d) (hnot : ¬ IsDMAC d n)
   have hle : r ≤ lubor d n := le_csSup (enclosingRadii_bddAbove hd) ⟨c, hc⟩
   exact lt_of_le_of_ne hle (fun heq ↦ hnot ⟨c, heq ▸ hc⟩)
 
-/-- Higher-dimensional Lemma (`\label{lem:main-d}`(c)): if `k < n`, `k` is `d`-MAC, all integers
+/-- Higher-dimensional Lemma 21(c): if `k < n`, `k` is `d`-MAC, all integers
 strictly between `k` and `n` are non-`d`-MAC, and `r` is the radius of a largest lattice
 `n`-enclosing sphere (`IsGreatest (latticeEnclosingRadii d n) r`), then
 `r < R_k^{(d)} ↔ ¬ IsDMAC d n`. -/
@@ -206,7 +215,7 @@ theorem radius_lt_lubor_iff_not_isDMAC_of_isGreatest {d k n : ℕ} (hd : 2 ≤ d
     rw [← hlub_eq]
     exact lt_lubor_of_not_isDMAC hd hnot hc
 
-/-- Planar Lemma (`\label{lem:main}`(c)): if `k < n`, `k` is MAC, and all integers strictly
+/-- Planar Lemma 6(c): if `k < n`, `k` is MAC, and all integers strictly
 between `k` and `n` are non-MAC, then `ρ_n < R_k ↔ ¬ IsMAC n`. -/
 theorem maxLatticeRadius_two_lt_iff_not_isMAC {k n : ℕ}
     (hk : IsMAC k) (hkn : k < n)
@@ -225,6 +234,454 @@ theorem maxLatticeRadius_two_lt_iff_not_isMAC {k n : ℕ}
         · exact hnon j hkj hlt)
     rw [← hlub_eq]
     exact maxLatticeRadius_two_lt_lubor_of_not_isMAC hnot
+
+/-- A `(d - 1)`-sphere `(c, r)` in `ℝ^d` is a non-degenerate lattice sphere if `0 < r` and
+its boundary contains `d + 1` affinely independent integer lattice points. (In `d = 2`, this
+coincides with `IsLatticeSphere 2 c r`.) -/
+@[expose]
+def IsAffIndepLatticeSphere (d : ℕ) (c : EuclideanSpace ℝ (Fin d)) (r : ℝ) : Prop :=
+  0 < r ∧ ∃ f : Fin (d + 1) → (Fin d → ℤ),
+    (∀ i, f i ∈ decorations d c r) ∧ AffineIndependent ℝ (fun i ↦ latticePoint d (f i))
+
+/-- The set of radii `r > 0` realized by non-degenerate lattice `n`-enclosing `(d - 1)`-spheres
+in `ℝ^d`. -/
+@[expose]
+def affIndepLatticeEnclosingRadii (d n : ℕ) : Set ℝ :=
+  {r : ℝ | ∃ c : EuclideanSpace ℝ (Fin d),
+    IsNEnclosing d n c r ∧ IsAffIndepLatticeSphere d c r}
+
+/-- Maximal radius of a non-degenerate lattice `n`-enclosing `(d - 1)`-sphere in `ℝ^d`,
+set to `0` if none exists. -/
+@[expose]
+noncomputable def maxAffIndepLatticeRadius (d n : ℕ) : ℝ :=
+  sSup (insert (0 : ℝ) (affIndepLatticeEnclosingRadii d n))
+
+/-- Any `d + 1` affinely independent points in `ℝ^d` uniquely determine a sphere `(c, r)`. -/
+lemma eq_center_radius_of_affineIndependent_mem_sphere {d : ℕ}
+    {c₁ c₂ : EuclideanSpace ℝ (Fin d)} {r₁ r₂ : ℝ}
+    {p : Fin (d + 1) → EuclideanSpace ℝ (Fin d)}
+    (hind : AffineIndependent ℝ p)
+    (hp₁ : ∀ i, p i ∈ sphere c₁ r₁) (hp₂ : ∀ i, p i ∈ sphere c₂ r₂) :
+    c₁ = c₂ ∧ r₁ = r₂ := by
+  have h0₁ : ‖p 0 - c₁‖ = r₁ := by simpa [mem_sphere, dist_eq_norm] using hp₁ 0
+  have h0₂ : ‖p 0 - c₂‖ = r₂ := by simpa [mem_sphere, dist_eq_norm] using hp₂ 0
+  have horth : ∀ i : Fin (d + 1), inner ℝ (p i - p 0) (c₂ - c₁) = 0 := by
+    intro i
+    have hi₁ : ‖p i - c₁‖ = r₁ := by simpa [mem_sphere, dist_eq_norm] using hp₁ i
+    have hi₂ : ‖p i - c₂‖ = r₂ := by simpa [mem_sphere, dist_eq_norm] using hp₂ i
+    have hsq₁ : ‖p i - p 0‖ ^ 2 + 2 * inner ℝ (p i - p 0) (p 0 - c₁) = 0 := by
+      have hsub : p i - c₁ = (p i - p 0) + (p 0 - c₁) := by abel
+      have hnorm : ‖p i - c₁‖ ^ 2 = ‖p 0 - c₁‖ ^ 2 := by rw [hi₁, h0₁]
+      rw [hsub, norm_add_sq_real] at hnorm
+      linarith
+    have hsq₂ : ‖p i - p 0‖ ^ 2 + 2 * inner ℝ (p i - p 0) (p 0 - c₂) = 0 := by
+      have hsub : p i - c₂ = (p i - p 0) + (p 0 - c₂) := by abel
+      have hnorm : ‖p i - c₂‖ ^ 2 = ‖p 0 - c₂‖ ^ 2 := by rw [hi₂, h0₂]
+      rw [hsub, norm_add_sq_real] at hnorm
+      linarith
+    have hdiff : 2 * inner ℝ (p i - p 0) (c₂ - c₁) = 0 := by
+      have hsub : c₂ - c₁ = (p 0 - c₁) - (p 0 - c₂) := by abel
+      rw [hsub, inner_sub_right]
+      linarith
+    linarith
+  let V : Submodule ℝ (EuclideanSpace ℝ (Fin d)) :=
+    Submodule.span ℝ (Set.range (fun i : {i : Fin (d + 1) // i ≠ 0} ↦ p i.1 -ᵥ p 0))
+  have hlin : LinearIndependent ℝ (fun i : {i : Fin (d + 1) // i ≠ 0} ↦ p i.1 -ᵥ p 0) :=
+    (affineIndependent_iff_linearIndependent_vsub ℝ p 0).mp hind
+  have hV_top : V = ⊤ := by
+    refine Submodule.eq_top_of_finrank_eq ?_
+    rw [finrank_span_eq_card hlin, finrank_euclideanSpace_fin, Fintype.card_subtype_compl,
+      Fintype.card_fin, Fintype.card_subtype_eq]
+    omega
+  have hc_orth : c₂ - c₁ ∈ Vᗮ := by
+    rw [Submodule.mem_orthogonal]
+    intro v hv
+    refine Submodule.span_induction ?_ (by simp) (fun _ _ _ _ hx hy ↦ by
+      rw [inner_add_left, hx, hy, add_zero]) (fun a _ _ hx ↦ by
+      rw [inner_smul_left, hx, mul_zero]) hv
+    rintro _ ⟨i, rfl⟩
+    simpa [vsub_eq_sub] using horth i.1
+  have hc_mem : c₂ - c₁ ∈ V := hV_top ▸ Submodule.mem_top
+  have hself : inner ℝ (c₂ - c₁) (c₂ - c₁) = 0 :=
+    Submodule.inner_right_of_mem_orthogonal hc_mem hc_orth
+  have hc_eq : c₁ = c₂ := (sub_eq_zero.mp (inner_self_eq_zero.mp hself)).symm
+  refine ⟨hc_eq, ?_⟩
+  rw [← h0₁, ← h0₂, hc_eq]
+
+/-- In every dimension `d ≥ 2`, the set of radii of non-degenerate lattice `n`-enclosing
+`(d - 1)`-spheres is finite. -/
+theorem finite_affIndepLatticeEnclosingRadii (d n : ℕ) (hd : 2 ≤ d) :
+    (affIndepLatticeEnclosingRadii d n).Finite := by
+  classical
+  let R := lubor d n
+  let BoxR : Finset (Fin d → ℤ) :=
+    Fintype.piFinset (fun _ : Fin d ↦ Finset.Icc ⌊-R - 3⌋ ⌈R + 3⌉)
+  let validTuples : Finset (Fin (d + 1) → BoxR) :=
+    Finset.univ.filter (fun f ↦
+      AffineIndependent ℝ (fun i ↦ latticePoint d (f i).1) ∧
+      ∃ (c : EuclideanSpace ℝ (Fin d)) (r : ℝ),
+        0 < r ∧ ∀ i, latticePoint d (f i).1 ∈ sphere c r)
+  have hex_cr : ∀ f ∈ validTuples, ∃ (c : EuclideanSpace ℝ (Fin d)) (r : ℝ),
+      0 < r ∧ ∀ i, latticePoint d (f i).1 ∈ sphere c r :=
+    fun f hf ↦ (Finset.mem_filter.mp hf).2.2
+  choose cOf rOf _ hrOf_mem using hex_cr
+  have hsub_img : affIndepLatticeEnclosingRadii d n ⊆
+      (validTuples.attach.image (fun f ↦ rOf f.1 f.2) : Set ℝ) := by
+    rintro r ⟨c₀, hc₀_encl, _, f, hf_dec, hf_ind⟩
+    let w : Fin d → ℤ := fun i ↦ ⌊c₀ i⌋
+    let c : EuclideanSpace ℝ (Fin d) := c₀ - latticePoint d w
+    let f' : Fin (d + 1) → (Fin d → ℤ) := fun i j ↦ f i j - w j
+    have hcbox : ∀ i : Fin d, 0 ≤ c i ∧ c i ≤ 1 := fun i ↦ by
+      have h1 : (w i : ℝ) ≤ c₀ i := Int.floor_le (c₀ i)
+      have h2 : c₀ i < (w i : ℝ) + 1 := Int.lt_floor_add_one (c₀ i)
+      simp only [c, PiLp.sub_apply, latticePoint_apply]
+      exact ⟨sub_nonneg.mpr h1, by linarith⟩
+    have hf'_dec : ∀ i, f' i ∈ decorations d c r := by
+      intro i
+      have hz := hf_dec i
+      rw [mem_decorations, mem_sphere, dist_eq_norm] at hz ⊢
+      have heq : latticePoint d (f' i) - c = latticePoint d (f i) - c₀ := by
+        ext j; simp [f', c, latticePoint_apply]
+      rw [heq]; exact hz
+    have hf'_ind : AffineIndependent ℝ (fun i ↦ latticePoint d (f' i)) := by
+      rw [affineIndependent_iff_linearIndependent_vsub ℝ (fun i ↦ latticePoint d (f' i)) 0]
+      have heq_vsub : (fun i : {i : Fin (d + 1) // i ≠ 0} ↦
+            latticePoint d (f' i.1) -ᵥ latticePoint d (f' 0)) =
+          (fun i : {i : Fin (d + 1) // i ≠ 0} ↦
+            latticePoint d (f i.1) -ᵥ latticePoint d (f 0)) := by
+        ext i j; simp [f', latticePoint_apply, vsub_eq_sub]
+      rw [heq_vsub]
+      exact (affineIndependent_iff_linearIndependent_vsub ℝ (fun i ↦ latticePoint d (f i)) 0).mp
+        hf_ind
+    have hr_le : r ≤ R := le_csSup (enclosingRadii_bddAbove hd) ⟨c₀, hc₀_encl⟩
+    have hf'_box : ∀ i, f' i ∈ BoxR := by
+      intro i
+      have hz := hf'_dec i
+      rw [mem_decorations, mem_sphere, dist_eq_norm] at hz
+      simp only [BoxR, Fintype.mem_piFinset, Finset.mem_Icc]
+      intro j
+      have hcoord : |((f' i j : ℝ) - c j)| ≤ ‖latticePoint d (f' i) - c‖ := by
+        simpa [latticePoint_apply, Real.norm_eq_abs] using
+          PiLp.norm_apply_le (p := 2) (latticePoint d (f' i) - c) j
+      have hc0 := (hcbox j).1
+      have hc1 := (hcbox j).2
+      have habs : |(f' i j : ℝ)| ≤ R + 2 := by
+        rw [abs_le] at hcoord ⊢; constructor <;> linarith
+      rw [abs_le] at habs
+      exact ⟨Int.floor_le_iff.mpr (by linarith), Int.le_ceil_iff.mpr (by linarith)⟩
+    let g : Fin (d + 1) → BoxR := fun i ↦ ⟨f' i, hf'_box i⟩
+    have hg_valid : g ∈ validTuples := Finset.mem_filter.mpr
+      ⟨Finset.mem_univ g, hf'_ind, c, r, hc₀_encl.1,
+        fun i ↦ mem_decorations.mp (hf'_dec i)⟩
+    rw [Finset.mem_coe, Finset.mem_image]
+    refine ⟨⟨g, hg_valid⟩, Finset.mem_attach _ _, ?_⟩
+    exact (eq_center_radius_of_affineIndependent_mem_sphere hf'_ind
+      (fun i ↦ hrOf_mem g hg_valid i)
+      (fun i ↦ mem_decorations.mp (hf'_dec i))).2
+  exact (Finset.finite_toSet _).subset hsub_img
+
+private lemma exists_larger_radius_of_decorations_orthogonal {d : ℕ}
+    {c : EuclideanSpace ℝ (Fin d)} {r : ℝ} (hr : 0 < r)
+    {u : EuclideanSpace ℝ (Fin d)} (hu_norm : ‖u‖ = 1)
+    (hu_c : ∀ z ∈ decorations d c r, inner ℝ (latticePoint d z - c) u = 0) :
+    ∃ (c' : EuclideanSpace ℝ (Fin d)) (r' : ℝ),
+      r < r' ∧ interiorLatticePoints d c' r' = interiorLatticePoints d c r := by
+  let S_in := interiorLatticePoints d c r
+  let outer := (latticeBox d c (r + 2)).filter (fun z ↦ r < dist (latticePoint d z) c)
+  let δ₁ : ℝ := if hne : S_in.Nonempty then
+    min (1 / 2) ((S_in.inf' hne (fun z ↦ r - dist (latticePoint d z) c)) / 2)
+  else 1 / 2
+  let δ₂ : ℝ := if hne : outer.Nonempty then
+    min (1 / 2) ((outer.inf' hne (fun z ↦ dist (latticePoint d z) c - r)) / 3)
+  else 1 / 2
+  have hδ₁_pos : 0 < δ₁ := by
+    dsimp [δ₁]; split_ifs with hne
+    · refine lt_min (by norm_num) (half_pos ?_)
+      rw [Finset.lt_inf'_iff]; intro z hz
+      exact sub_pos.mpr (mem_ball.mp (mem_interiorLatticePoints.mp hz))
+    · norm_num
+  have hδ₂_pos : 0 < δ₂ := by
+    dsimp [δ₂]; split_ifs with hne
+    · refine lt_min (by norm_num) (div_pos ?_ (by norm_num))
+      rw [Finset.lt_inf'_iff]; intro z hz
+      exact sub_pos.mpr (Finset.mem_filter.mp hz).2
+    · norm_num
+  let t : ℝ := min δ₁ δ₂
+  have ht_pos : 0 < t := lt_min hδ₁_pos hδ₂_pos
+  let c' := c + t • u
+  let r' := √(r ^ 2 + t ^ 2)
+  have hr'_sq_gt : r ^ 2 < r ^ 2 + t ^ 2 := by nlinarith
+  have hr'_pos : 0 < r' := Real.sqrt_pos.mpr (lt_trans (sq_pos_of_pos hr) hr'_sq_gt)
+  have hr_lt_r' : r < r' := by
+    rw [← Real.sqrt_sq hr.le]
+    exact Real.sqrt_lt_sqrt (sq_nonneg r) hr'_sq_gt
+  have hr'_le_add : r' ≤ r + t := by
+    refine Real.sqrt_le_iff.mpr ⟨by linarith [hr, ht_pos], ?_⟩
+    nlinarith [hr]
+  refine ⟨c', r', hr_lt_r', ?_⟩
+  ext z
+  simp only [mem_interiorLatticePoints, mem_ball]
+  constructor
+  · intro hlt
+    by_contra hge
+    push Not at hge
+    by_cases hmemD : z ∈ decorations d c r
+    · have hdist_z : dist (latticePoint d z) c = r := mem_sphere.mp (mem_decorations.mp hmemD)
+      have hnorm_sq : dist (latticePoint d z) c' ^ 2 = r' ^ 2 := by
+        rw [dist_eq_norm, Real.sq_sqrt (lt_trans (sq_pos_of_pos hr) hr'_sq_gt).le]
+        have hsub : latticePoint d z - c' = (latticePoint d z - c) - t • u := by
+          dsimp [c']; abel
+        have hinner_z : inner ℝ (latticePoint d z - c) u = 0 := hu_c z hmemD
+        rw [hsub, norm_sub_sq_real, norm_smul, hu_norm, mul_one,
+          Real.norm_of_nonneg ht_pos.le, ← dist_eq_norm, hdist_z,
+          inner_smul_right, hinner_z]
+        ring
+      have hlt_sq : dist (latticePoint d z) c' ^ 2 < r' ^ 2 :=
+        sq_lt_sq.mpr (by rw [abs_of_nonneg dist_nonneg, abs_of_pos hr'_pos]; exact hlt)
+      linarith
+    · have hne_r : dist (latticePoint d z) c ≠ r := fun heq ↦
+        hmemD (mem_decorations.mpr (mem_sphere.mpr heq))
+      have hgt_r : r < dist (latticePoint d z) c := lt_of_le_of_ne hge hne_r.symm
+      have htri : dist (latticePoint d z) c ≤ dist (latticePoint d z) c' + dist c' c :=
+        dist_triangle _ _ _
+      have hcc' : dist c' c = t := by
+        dsimp [c']
+        rw [dist_eq_norm, add_sub_cancel_left, norm_smul, hu_norm, mul_one,
+          Real.norm_of_nonneg ht_pos.le]
+      by_cases hz_box : z ∈ latticeBox d c (r + 2)
+      · have hz_out : z ∈ outer := Finset.mem_filter.mpr ⟨hz_box, hgt_r⟩
+        have hne : outer.Nonempty := ⟨z, hz_out⟩
+        have hδ₂_le : δ₂ ≤ (outer.inf' hne (fun w ↦ dist (latticePoint d w) c - r)) / 3 := by
+          dsimp [δ₂]; simp only [hne, ↓reduceDIte]; exact min_le_right _ _
+        have hinf_le : outer.inf' hne (fun w ↦ dist (latticePoint d w) c - r) ≤
+            dist (latticePoint d z) c - r := Finset.inf'_le _ hz_out
+        have ht_le_δ₂ : t ≤ δ₂ := min_le_right _ _
+        linarith
+      · have hgt_r2 : r + 2 ≤ dist (latticePoint d z) c := by
+          by_contra hlt2
+          push Not at hlt2
+          exact hz_box (mem_latticeBox_iff.mpr (fun i ↦
+            latticePoint_mem_ball_coord_bounds (mem_ball.mpr hlt2) i))
+        have ht_le_half : t ≤ 1 / 2 := le_trans (min_le_left _ _) (by
+          dsimp [δ₁]; split_ifs <;> [exact min_le_left _ _; exact le_rfl])
+        linarith
+  · intro hlt
+    have hne : S_in.Nonempty := ⟨z, mem_interiorLatticePoints.mpr (mem_ball.mpr hlt)⟩
+    have hδ₁_le : δ₁ ≤ (S_in.inf' hne (fun w ↦ r - dist (latticePoint d w) c)) / 2 := by
+      dsimp [δ₁]; simp only [hne, ↓reduceDIte]; exact min_le_right _ _
+    have hinf_le : S_in.inf' hne (fun w ↦ r - dist (latticePoint d w) c) ≤
+        r - dist (latticePoint d z) c :=
+      Finset.inf'_le _ (mem_interiorLatticePoints.mpr (mem_ball.mpr hlt))
+    have ht_le_δ₁ : t ≤ δ₁ := min_le_left _ _
+    have htri : dist (latticePoint d z) c' ≤ dist (latticePoint d z) c + dist c c' :=
+      dist_triangle _ _ _
+    have hcc' : dist c c' = t := by
+      dsimp [c']
+      rw [dist_eq_norm, sub_add_cancel_left, norm_neg, norm_smul, hu_norm, mul_one,
+        Real.norm_of_nonneg ht_pos.le]
+    linarith
+
+private lemma exists_affineIndependent_decorations_of_span_top {d : ℕ}
+    {c : EuclideanSpace ℝ (Fin d)} {r : ℝ} (hr : 0 < r)
+    {z₀ : Fin d → ℤ} (hz₀ : z₀ ∈ decorations d c r)
+    (hV_top : Submodule.span ℝ
+      (((decorations d c r).image (fun z ↦ latticePoint d z - latticePoint d z₀) :
+        Finset (EuclideanSpace ℝ (Fin d))) : Set (EuclideanSpace ℝ (Fin d))) = ⊤) :
+    IsAffIndepLatticeSphere d c r := by
+  let p₀ : EuclideanSpace ℝ (Fin d) := latticePoint d z₀
+  let S : Set (EuclideanSpace ℝ (Fin d)) :=
+    latticePoint d '' (decorations d c r : Set (Fin d → ℤ))
+  have hp₀_mem : p₀ ∈ S := ⟨z₀, hz₀, rfl⟩
+  have hspan_top : affineSpan ℝ S = ⊤ := by
+    have hvec_top : vectorSpan ℝ S = ⊤ := by
+      rw [eq_top_iff, ← hV_top, Submodule.span_le]
+      intro v hv
+      rw [Finset.mem_coe, Finset.mem_image] at hv
+      rcases hv with ⟨z, hz, rfl⟩
+      exact vsub_mem_vectorSpan ℝ ⟨z, hz, rfl⟩ hp₀_mem
+    exact (AffineSubspace.affineSpan_eq_top_iff_vectorSpan_eq_top_of_nonempty ℝ
+      (EuclideanSpace ℝ (Fin d)) (EuclideanSpace ℝ (Fin d)) ⟨p₀, hp₀_mem⟩).mpr hvec_top
+  obtain ⟨t, ht_sub, _, ht_ind, ht_card⟩ :=
+    exists_affineIndependent_of_finiteDimensional ℝ (EuclideanSpace ℝ (Fin d)) S
+  have hfin_S : S.Finite := (decorations d c r).finite_toSet.image (latticePoint d)
+  have hfin_t : t.Finite := hfin_S.subset ht_sub
+  have ht_findim : (affineSpan ℝ S).finDim = (d : ℕ) := by
+    rw [hspan_top, AffineSubspace.finDim_eq_finrank top_ne_bot, AffineSubspace.direction_top,
+      finrank_top, finrank_euclideanSpace_fin]
+  have ht_toFinset_card : hfin_t.toFinset.card = d + 1 := by
+    rw [← Set.ncard_coe_finset, Set.Finite.coe_toFinset]
+    rw [ht_findim, WithBot.succ_natCast] at ht_card
+    exact Nat.cast_injective ht_card
+  have ht_fintype_card : Fintype.card hfin_t.toFinset = d + 1 := by
+    rw [Fintype.card_coe]; exact ht_toFinset_card
+  obtain ⟨e⟩ : Nonempty (Fin (d + 1) ≃ hfin_t.toFinset) :=
+    ⟨(Fintype.equivFinOfCardEq ht_fintype_card).symm⟩
+  have hmem_dec : ∀ i : Fin (d + 1), ∃ z : Fin d → ℤ,
+      z ∈ decorations d c r ∧ latticePoint d z = (e i).1 := by
+    intro i
+    exact ht_sub (hfin_t.mem_toFinset.mp (e i).2)
+  obtain ⟨f, hf⟩ := Classical.axiom_of_choice hmem_dec
+  refine ⟨hr, f, fun i ↦ (hf i).1, ?_⟩
+  let emb : Fin (d + 1) ↪ t :=
+    ⟨fun i ↦ ⟨(e i).1, hfin_t.mem_toFinset.mp (e i).2⟩,
+      fun i j hij ↦ e.injective (Subtype.ext (congrArg (Subtype.val : t → _) hij))⟩
+  have h_emb : AffineIndependent ℝ (Subtype.val ∘ emb) := ht_ind.comp_embedding emb
+  have hfun : (fun i ↦ latticePoint d (f i)) = (Subtype.val ∘ emb) := by
+    funext i; exact (hf i).2
+  rw [hfun]
+  exact h_emb
+
+/-- Every `d`-MAC sphere (`d ≥ 2`) has `d + 1` affinely independent decorations. -/
+theorem isAffIndepLatticeSphere_of_isDMAC {d n : ℕ} (hd : 2 ≤ d)
+    {c : EuclideanSpace ℝ (Fin d)} (hc : IsNEnclosing d n c (lubor d n)) :
+    IsAffIndepLatticeSphere d c (lubor d n) := by
+  let r := lubor d n
+  have hlat : IsLatticeSphere d c r := isLatticeSphere_of_isDMAC hd hc
+  have hdec_ne : (decorations d c r).Nonempty := by
+    rw [← Finset.card_pos]; have := hlat.2; omega
+  obtain ⟨z₀, hz₀⟩ := hdec_ne
+  let p₀ : EuclideanSpace ℝ (Fin d) := latticePoint d z₀
+  let V : Submodule ℝ (EuclideanSpace ℝ (Fin d)) :=
+    Submodule.span ℝ ((decorations d c r).image (fun z ↦ latticePoint d z - p₀))
+  have hV_top : V = ⊤ := by
+    by_contra hV_ne
+    have hex_orth : ∃ u : EuclideanSpace ℝ (Fin d), ‖u‖ = 1 ∧ u ∈ Vᗮ := by
+      have hex_not : ∃ x : EuclideanSpace ℝ (Fin d), x ∉ V := by
+        by_contra hforall
+        push Not at hforall
+        exact hV_ne (eq_top_iff.mpr fun x _ ↦ hforall x)
+      obtain ⟨x, hx⟩ := hex_not
+      let v_norm := x - V.starProjection x
+      have hv_ne : v_norm ≠ 0 := by
+        intro hv0
+        have : x = V.starProjection x := sub_eq_zero.mp hv0
+        exact hx (this ▸ V.starProjection_apply_mem x)
+      have hv_pos : 0 < ‖v_norm‖ := norm_pos_iff.mpr hv_ne
+      refine ⟨‖v_norm‖⁻¹ • v_norm, ?_, Vᗮ.smul_mem _ (V.sub_starProjection_mem_orthogonal x)⟩
+      rw [norm_smul, Real.norm_eq_abs, abs_of_pos (inv_pos.mpr hv_pos),
+        inv_mul_cancel₀ hv_pos.ne']
+    obtain ⟨u, hu_norm, hu_orth⟩ := hex_orth
+    have hu_D : ∀ z ∈ decorations d c r, inner ℝ (latticePoint d z - p₀) u = 0 := by
+      intro z hz
+      have hzV : latticePoint d z - p₀ ∈ V :=
+        Submodule.subset_span
+          (Finset.mem_coe.mpr (Finset.mem_image_of_mem (fun w ↦ latticePoint d w - p₀) hz))
+      exact Submodule.inner_right_of_mem_orthogonal hzV hu_orth
+    let τ : ℝ := inner ℝ (p₀ - c) u
+    have hu_c : ∀ z ∈ decorations d c r, inner ℝ (latticePoint d z - c) u = τ := by
+      intro z hz
+      have hdec : latticePoint d z - c = (latticePoint d z - p₀) + (p₀ - c) := by abel
+      rw [hdec, inner_add_left, hu_D z hz, zero_add]
+    by_cases hτ : τ = 0
+    · obtain ⟨c', r', hr_lt_r', hsame⟩ :=
+        exists_larger_radius_of_decorations_orthogonal hc.1 hu_norm
+          (fun z hz ↦ (hu_c z hz).trans hτ)
+      have hr'_pos : 0 < r' := lt_trans hc.1 hr_lt_r'
+      have hr'_mem : r' ∈ enclosingRadii d n := ⟨c', hr'_pos, by rw [hsame]; exact hc.2⟩
+      have hr'_le : r' ≤ r := le_csSup (enclosingRadii_bddAbove hd) hr'_mem
+      linarith
+    · let u' := if 0 < τ then -u else u
+      have hu'_norm : ‖u'‖ = 1 := by
+        dsimp [u']; split_ifs <;> [rw [norm_neg, hu_norm]; exact hu_norm]
+      have hu'_neg : ∀ z ∈ decorations d c r, inner ℝ (latticePoint d z - c) u' = -|τ| := by
+        intro z hz
+        dsimp [u']
+        split_ifs with hpos
+        · rw [inner_neg_right, hu_c z hz, abs_of_pos hpos]
+        · rw [hu_c z hz, abs_of_nonpos (le_of_not_gt hpos), neg_neg]
+      have hτ_neg : -|τ| / 2 < 0 := by
+        have hpos : 0 < |τ| := abs_pos.mpr hτ
+        linarith
+      have hτ_ne : ∀ z ∈ decorations d c r, inner ℝ (latticePoint d z - c) u' ≠ -|τ| / 2 := by
+        intro z hz heq
+        rw [hu'_neg z hz] at heq
+        have hpos : 0 < |τ| := abs_pos.mpr hτ
+        linarith
+      obtain ⟨c', r', _, _, hr_lt_r', _, hsame⟩ :=
+        exists_perturbed_sphere_with_threshold c hc.1 u' hu'_norm hτ_ne (ε := 1) zero_lt_one
+      have hfilt :
+          (decorations d c r).filter (fun z ↦ -|τ| / 2 < inner ℝ (latticePoint d z - c) u') =
+            ∅ := by
+        rw [Finset.filter_eq_empty_iff]
+        intro z hz
+        rw [hu'_neg z hz]
+        have hpos : 0 < |τ| := abs_pos.mpr hτ
+        linarith
+      rw [hfilt, Finset.union_empty] at hsame
+      have hr'_gt : r < r' := hr_lt_r' hτ_neg
+      have hr'_mem : r' ∈ enclosingRadii d n :=
+        ⟨c', lt_trans hc.1 hr'_gt, by rw [hsame]; exact hc.2⟩
+      have hr'_le : r' ≤ r := le_csSup (enclosingRadii_bddAbove hd) hr'_mem
+      linarith
+  exact exists_affineIndependent_decorations_of_span_top hc.1 hz₀ hV_top
+
+/-- In every dimension `d ≥ 2`, `n` is `d`-MAC iff `maxAffIndepLatticeRadius d n = lubor d n`. -/
+theorem isDMAC_iff_maxAffIndepLatticeRadius_eq_lubor (d n : ℕ) (hd : 2 ≤ d) :
+    IsDMAC d n ↔ maxAffIndepLatticeRadius d n = lubor d n := by
+  constructor
+  · rintro ⟨c, hc⟩
+    have hlat : IsAffIndepLatticeSphere d c (lubor d n) :=
+      isAffIndepLatticeSphere_of_isDMAC hd hc
+    have hmem : lubor d n ∈ insert (0 : ℝ) (affIndepLatticeEnclosingRadii d n) :=
+      Set.mem_insert_of_mem _ ⟨c, hc, hlat⟩
+    have hbdd : BddAbove (insert (0 : ℝ) (affIndepLatticeEnclosingRadii d n)) :=
+      ((enclosingRadii_bddAbove hd).mono
+        (fun _ (hr : _ ∈ affIndepLatticeEnclosingRadii d n) ↦ by
+          rcases hr with ⟨c', hc', _⟩; exact ⟨c', hc'⟩)).insert 0
+    refine le_antisymm ?_ (le_csSup hbdd hmem)
+    refine csSup_le (Set.insert_nonempty _ _) ?_
+    rintro r (rfl | ⟨c', hc', _⟩)
+    · exact (lubor_pos hd).le
+    · exact le_csSup (enclosingRadii_bddAbove hd) ⟨c', hc'⟩
+  · intro heq
+    have hfin : (insert (0 : ℝ) (affIndepLatticeEnclosingRadii d n)).Finite :=
+      (finite_affIndepLatticeEnclosingRadii d n hd).insert 0
+    let F : Finset ℝ := hfin.toFinset
+    have hF_ne : F.Nonempty := ⟨0, hfin.mem_toFinset.mpr (Set.mem_insert _ _)⟩
+    have hbdd : BddAbove (insert (0 : ℝ) (affIndepLatticeEnclosingRadii d n)) := hfin.bddAbove
+    have hsSup_eq : sSup (insert (0 : ℝ) (affIndepLatticeEnclosingRadii d n)) =
+        F.max' hF_ne := by
+      refine le_antisymm ?_ ?_
+      · refine csSup_le (Set.insert_nonempty _ _) ?_
+        intro x hx
+        exact Finset.le_max' F x (hfin.mem_toFinset.mpr hx)
+      · exact le_csSup hbdd (hfin.mem_toFinset.mp (Finset.max'_mem F hF_ne))
+    have hmem : maxAffIndepLatticeRadius d n ∈
+        insert (0 : ℝ) (affIndepLatticeEnclosingRadii d n) := by
+      change sSup (insert (0 : ℝ) (affIndepLatticeEnclosingRadii d n)) ∈ _
+      rw [hsSup_eq]
+      exact hfin.mem_toFinset.mp (Finset.max'_mem F hF_ne)
+    rw [heq] at hmem
+    rcases hmem with h0 | ⟨c, hc, _⟩
+    · linarith [lubor_pos (n := n) hd]
+    · exact ⟨c, hc⟩
+
+/-- Unconditional higher-dimensional Lemma 21(c) for non-degenerate lattice spheres (`d ≥ 2`):
+if `k < n`, `k` is `d`-MAC, and all integers strictly between `k` and `n` are non-`d`-MAC,
+then `maxAffIndepLatticeRadius d n < R_k^{(d)} ↔ ¬ IsDMAC d n`. -/
+theorem maxAffIndepLatticeRadius_lt_iff_not_isDMAC {d k n : ℕ} (hd : 2 ≤ d)
+    (hk : IsDMAC d k) (hkn : k < n) (hnon : ∀ j : ℕ, k < j → j < n → ¬ IsDMAC d j) :
+    maxAffIndepLatticeRadius d n < lubor d k ↔ ¬ IsDMAC d n := by
+  constructor
+  · intro hlt hdmac
+    have heq := (isDMAC_iff_maxAffIndepLatticeRadius_eq_lubor d n hd).mp hdmac
+    have hmono := lubor_monotone hd hkn.le
+    linarith
+  · intro hnot
+    have hlub_eq : lubor d n = lubor d k :=
+      lubor_eq_of_non_dmac_interval hd hk hkn (fun j hkj hjn ↦ by
+        rcases eq_or_lt_of_le hjn with rfl | hlt
+        · exact hnot
+        · exact hnon j hkj hlt)
+    have hle : maxAffIndepLatticeRadius d n ≤ lubor d n := by
+      refine csSup_le (Set.insert_nonempty _ _) ?_
+      rintro r (rfl | ⟨c', hc', _⟩)
+      · exact (lubor_pos hd).le
+      · exact le_csSup (enclosingRadii_bddAbove hd) ⟨c', hc'⟩
+    have hlt : maxAffIndepLatticeRadius d n < lubor d n :=
+      lt_of_le_of_ne hle (fun heq ↦
+        hnot ((isDMAC_iff_maxAffIndepLatticeRadius_eq_lubor d n hd).mpr heq))
+    rwa [← hlub_eq]
 
 /-- Theorem: for every dimension `d ≥ 2`, there are infinitely many
 `d`-MAC numbers. -/
@@ -271,7 +728,7 @@ theorem setOf_isDMAC_infinite {d : ℕ} (hd : 2 ≤ d) :
     (lt_div_iff₀ hpi_pos).mpr hrpow_lt
   linarith
 
-/-- Theorems (`\label{thm:1stA}` and `\label{thm:infinityMAC}`): there are infinitely many MAC
+/-- Theorems 2 and 7: there are infinitely many MAC
 numbers. -/
 theorem setOf_isMAC_infinite : Set.Infinite {n : ℕ | IsMAC n} :=
   setOf_isDMAC_infinite le_rfl
@@ -468,7 +925,7 @@ theorem two_mul_impactingIndexNat_add_dim_add_one_le_card_decorations
         · have hgt_r2 : r + 2 ≤ dist (latticePoint d z) c := by
             by_contra hlt2
             push Not at hlt2
-            exact hz_box (Fintype.mem_piFinset.mpr (fun i ↦
+            exact hz_box (mem_latticeBox_iff.mpr (fun i ↦
               latticePoint_mem_ball_coord_bounds (mem_ball.mpr hlt2) i))
           linarith
       · intro hlt
@@ -537,7 +994,7 @@ theorem two_mul_impactingIndexNat_add_dim_add_one_le_card_decorations
             linarith
           · have hgt_r2 : r + 2 ≤ dist (latticePoint d z) c := by
               by_contra hlt2; push Not at hlt2
-              exact hz_box (Fintype.mem_piFinset.mpr (fun i ↦
+              exact hz_box (mem_latticeBox_iff.mpr (fun i ↦
                 latticePoint_mem_ball_coord_bounds (mem_ball.mpr hlt2) i))
             linarith
     have := hc'_lat.2
@@ -596,8 +1053,8 @@ theorem infinitelyManyNonDMAC_iff_strongDMAC {d : ℕ} (hd : 2 ≤ d) :
     · rintro _ ⟨n, hn, rfl⟩
       exact hn.2
 
-/-- Planar equivalence (Section 5.3): Conjecture is equivalent to
-Conjecture. -/
+/-- Planar equivalence (Section 5.3): Conjecture 3 is equivalent to
+Conjecture 16. -/
 theorem nonMACInfinitelyMany_iff_strongMACInfinitelyMany :
     NonMACInfinitelyManyConjecture ↔ StrongMACInfinitelyManyConjecture :=
   infinitelyManyNonDMAC_iff_strongDMAC le_rfl
@@ -724,7 +1181,7 @@ lemma rational_sq_radius_of_three_lattice_points
   rw [hcx', hcy'] at hsq1
   linarith
 
-/-- Planar Lemma (`\label{lem:Rbound}`, `[Zhao2025Aug, Theorem 9]`): for every non-negative
+/-- Planar Lemma 8 (`[Zhao2025Aug, Theorem 9]`): for every non-negative
 integer `n`, `√(n / π) < R_n < √2 + √(n / π)`. -/
 theorem lubor_two_bounds (n : ℕ) :
     √((n : ℝ) / Real.pi) < lubor 2 n ∧ lubor 2 n < √2 + √((n : ℝ) / Real.pi) := by
@@ -792,8 +1249,8 @@ theorem lubor_two_bounds (n : ℕ) :
 
 /-- Higher-dimensional volume-radius bounds (Section 7, line 657): for every `d ≥ 2` and `n ≥ 0`,
 `(n Γ(d/2 + 1))^{1/d} / √π ≤ R_n^{(d)} < (n Γ(d/2 + 1))^{1/d} / √π + √d` unconditionally. See
-`HigherDimBounds.lubor_dim_bounds_of_conjecture` and `lubor_dim_bounds_of_transcendental_pi` for
-the strict lower bound `< R_n^{(d)}` under `ExistsVolNEnclosingSphereConjecture d`. -/
+`HigherDimBounds.lubor_dim_bounds_of_conjecture` for the strict lower bound `< R_n^{(d)}` for
+all `d ≥ 2` under `ExistsVolNEnclosingSphereConjecture d`. -/
 theorem lubor_dim_bounds {d n : ℕ} (hd : 2 ≤ d) :
     ((n : ℝ) * Real.Gamma ((d : ℝ) / 2 + 1)) ^ ((1 : ℝ) / d) / √Real.pi ≤ lubor d n ∧
     lubor d n < ((n : ℝ) * Real.Gamma ((d : ℝ) / 2 + 1)) ^ ((1 : ℝ) / d) / √Real.pi + √(d : ℝ) :=

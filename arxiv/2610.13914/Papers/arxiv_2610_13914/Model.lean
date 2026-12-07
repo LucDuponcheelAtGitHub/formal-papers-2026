@@ -55,6 +55,9 @@ compiling one-shot counterexample illustrating unconstrained shared randomness.
 - `Papers.arxiv_2610_13914.exists_oneShot_violating_dp1`: compiling one-shot scheme
   at $F_0 = F_1 = 1$, $M_0 = 0$, $M_1 = 2$ achieving rate $R = 1 < 2 = F_0 + F_1 - 2M_0$ via a
   1-bit secret key $S_0 \in \{0, 1\}$.
+- `Papers.arxiv_2610_13914.exists_oneUser_violating_remark1`: compiling 1-user ($K = 1$)
+  demand-private scheme violating Remark 1 ($I(\overline{D}; X_{\overline{D}}) \ne 0$), showing
+  $2 \le K$ is sharp.
 
 ## Source correspondence
 
@@ -63,7 +66,7 @@ In `model.tex`:
   `indepFun_files_rand_demand`, `indepFun_demandAt_otherDemands`.
 - Equations `(6)`–`(22)`: `DemandPrivateScheme`, `DemandPrivateScheme.maxRate`,
   `DemandPrivateScheme.avgRate`, `DemandPrivateScheme.condEntropyBitsRV_reqFile_eq_zero`.
-- Remark 1 (`\label{rem:avg_max_rate}`, eqs. `(23)`–`(24)`):
+- Remark 1 (`model.tex`, eqs. `(23)`–`(24)`):
   `DemandPrivateScheme.mutualInfoBitsRV_demand_tx_eq_zero`,
   `DemandPrivateScheme.indepFun_demand_tx`, `DemandPrivateScheme.cond_tx_entropy_eq`.
 - Normalized rate-memory region (`model.tex` line 171 & `results.tex` Section III-B):
@@ -76,10 +79,15 @@ $\mathcal{S}_k$, whereas `converse.tex` eq. (59) bounds
 $H(Z_0 \mid \dots) \le M_0$; `exists_oneShot_violating_dp1` witnesses that in the literal one-shot
 model an uncharged 1-bit secret key $S_0$ achieves $R = 1 < 2 = F_0 + F_1 - 2M_0$. Under
 `IsAchievablePrivateTuple` (requiring $\frac{1}{n} \log_2 |\mathcal{S}_k^{(n)}| \to 0$), all
-bounds `(DP1)`–`(DP8)` hold.
+bounds `(DP1)`–`(DP8)` hold. In `model.tex` Remark 1 (lines 141–167),
+$2 \le K$ (required by eq. (23) for a second user $i \ne k$ and witnessed sharp by
+`exists_oneUser_violating_remark1`) and positive demand probabilities
+$p_{\overline{D}}(\overline{d}_1), p_{\overline{D}}(\overline{d}_2) \ne 0$ (satisfied everywhere
+under the uniform demand assumption `uniformDemandPMF` of `model.tex` line 166) are stated
+explicitly.
 -/
 
-@[expose] public section
+public section
 
 noncomputable section
 
@@ -100,7 +108,7 @@ private lemma log_two_pos : 0 < Real.log 2 :=
   Real.log_pos one_lt_two
 
 /-- Base-2 Shannon entropy $H(U)$ in bits of a finite-alphabet random variable $U$. -/
-def shannonEntropyBitsRV (U : Ω → X) (P : Measure Ω) : ℝ :=
+@[expose] def shannonEntropyBitsRV (U : Ω → X) (P : Measure Ω) : ℝ :=
   shannonEntropyRVReal U P / Real.log 2
 
 omit [MeasurableSingletonClass X] in
@@ -109,7 +117,7 @@ lemma shannonEntropyBitsRV_def (U : Ω → X) (P : Measure Ω) :
     shannonEntropyBitsRV U P = shannonEntropyRVReal U P / Real.log 2 := rfl
 
 /-- Base-2 conditional Shannon entropy $H(U \mid V)$ in bits. -/
-def condEntropyBitsRV (U : Ω → X) (V : Ω → Y) (P : Measure Ω) : ℝ :=
+@[expose] def condEntropyBitsRV (U : Ω → X) (V : Ω → Y) (P : Measure Ω) : ℝ :=
   condEntropyRVReal U V P / Real.log 2
 
 omit [MeasurableSingletonClass X] [MeasurableSingletonClass Y] in
@@ -118,7 +126,7 @@ lemma condEntropyBitsRV_def (U : Ω → X) (V : Ω → Y) (P : Measure Ω) :
     condEntropyBitsRV U V P = condEntropyRVReal U V P / Real.log 2 := rfl
 
 /-- Base-2 mutual information $I(U; V)$ in bits. -/
-def mutualInfoBitsRV (U : Ω → X) (V : Ω → Y) (P : Measure Ω) : ℝ :=
+@[expose] def mutualInfoBitsRV (U : Ω → X) (V : Ω → Y) (P : Measure Ω) : ℝ :=
   (mutualInfoRV U V P).toReal / Real.log 2
 
 omit [Fintype X] [MeasurableSingletonClass X] [Fintype Y] [MeasurableSingletonClass Y] in
@@ -127,7 +135,7 @@ lemma mutualInfoBitsRV_def (U : Ω → X) (V : Ω → Y) (P : Measure Ω) :
     mutualInfoBitsRV U V P = (mutualInfoRV U V P).toReal / Real.log 2 := rfl
 
 /-- Base-2 conditional mutual information $I(U; V \mid W)$ in bits. -/
-def condMutualInfoBitsRV (U : Ω → X) (V : Ω → Y) (W : Ω → Z) (P : Measure Ω) : ℝ :=
+@[expose] def condMutualInfoBitsRV (U : Ω → X) (V : Ω → Y) (W : Ω → Z) (P : Measure Ω) : ℝ :=
   condMutualInfoRVReal U V W P / Real.log 2
 
 omit [MeasurableSingletonClass X] [MeasurableSingletonClass Y] [MeasurableSingletonClass Z] in
@@ -502,7 +510,8 @@ abbrev SampleSpace {N K : ℕ} (F : Fin N → ℕ) (S : Fin K → ℕ) : Type :=
   FileLibrary F × RandSpace S × DemandSpace N K
 
 /-- Leave-one-out subvector $\overline{v}_{-k} = (v_0, \dots, v_{k-1}, v_{k+1}, \dots, v_{K-1})$. -/
-def deleteIdx {K : ℕ} {α : Type*} (k : Fin K) (v : Fin K → α) : {j : Fin K // j ≠ k} → α :=
+@[expose] def deleteIdx {K : ℕ} {α : Type*} (k : Fin K) (v : Fin K → α) :
+    {j : Fin K // j ≠ k} → α :=
   fun j => v j.1
 
 /-- Definitional unfolding of `deleteIdx`. -/
@@ -516,7 +525,7 @@ lemma deleteIdx_def {K : ℕ} {α : Type*} (k : Fin K) (v : Fin K → α) :
 
 /-- Dependent leave-one-out subvector $\overline{v}_{-k}$ for dependent families
 `v : ∀ j : Fin K, α j`. -/
-def deleteDepIdx {K : ℕ} {α : Fin K → Type*} (k : Fin K) (v : ∀ j : Fin K, α j) :
+@[expose] def deleteDepIdx {K : ℕ} {α : Fin K → Type*} (k : Fin K) (v : ∀ j : Fin K, α j) :
     ∀ j : {j : Fin K // j ≠ k}, α j.1 :=
   fun j => v j.1
 
@@ -530,7 +539,7 @@ lemma deleteDepIdx_def {K : ℕ} {α : Fin K → Type*} (k : Fin K) (v : ∀ j :
     deleteDepIdx k v j = v j.1 := rfl
 
 /-- User involution on `Fin 2` exchanging User 0 and User 1. -/
-def otherUser : Fin 2 ≃ Fin 2 where
+@[expose] def otherUser : Fin 2 ≃ Fin 2 where
   toFun | 0 => 1 | 1 => 0
   invFun | 0 => 1 | 1 => 0
   left_inv i := by fin_cases i <;> rfl
@@ -553,21 +562,22 @@ lemma deleteIdx_fin_two_eq_iff {α : Type*} (k : Fin 2) (u v : Fin 2 → α) :
   fin_cases k <;> fin_cases j <;> simp_all [otherUser]
 
 /-- Uniform product probability measure on the $N$ independent files $W_0, \dots, W_{N-1}$. -/
-def fileMeasure {N : ℕ} (F : Fin N → ℕ) : Measure (FileLibrary F) :=
+@[expose] def fileMeasure {N : ℕ} (F : Fin N → ℕ) : Measure (FileLibrary F) :=
   Measure.pi (fun i => (PMF.uniformFintype (Fin (2 ^ F i))).toMeasure)
 
 /-- Product probability measure on the $K$ independent shared-randomness variables
 $S_0, \dots, S_{K-1}$. -/
-def randMeasure {K : ℕ} {S : Fin K → ℕ} (pS : ∀ k, PMF (Fin (S k))) : Measure (RandSpace S) :=
+@[expose] def randMeasure {K : ℕ} {S : Fin K → ℕ} (pS : ∀ k, PMF (Fin (S k))) :
+    Measure (RandSpace S) :=
   Measure.pi (fun k => (pS k).toMeasure)
 
 /-- Product probability measure on the $K$ independent user demands $D_0, \dots, D_{K-1}$. -/
-def demandMeasure (N K : ℕ) (pD : Fin K → PMF (Fin N)) : Measure (DemandSpace N K) :=
+@[expose] def demandMeasure (N K : ℕ) (pD : Fin K → PMF (Fin N)) : Measure (DemandSpace N K) :=
   Measure.pi (fun k => (pD k).toMeasure)
 
 /-- Joint product probability measure on $(\overline{W}, \overline{S}, \overline{D})$ where
 $\{W_i\}$, $\{S_k\}$, and $\{D_k\}$ are mutually independent. -/
-def jointMeasure {N K : ℕ} (F : Fin N → ℕ) {S : Fin K → ℕ}
+@[expose] def jointMeasure {N K : ℕ} (F : Fin N → ℕ) {S : Fin K → ℕ}
     (pS : ∀ k, PMF (Fin (S k))) (pD : Fin K → PMF (Fin N)) : Measure (SampleSpace F S) :=
   (fileMeasure F).prod ((randMeasure pS).prod (demandMeasure N K pD))
 
@@ -590,7 +600,7 @@ lemma jointMeasure_def {N K : ℕ} (F : Fin N → ℕ) {S : Fin K → ℕ}
   rfl
 
 /-- Uniform i.i.d. demand distribution over $[N]^K$. -/
-def uniformDemandPMF (N K : ℕ) [NeZero N] : Fin K → PMF (Fin N) :=
+@[expose] def uniformDemandPMF (N K : ℕ) [NeZero N] : Fin K → PMF (Fin N) :=
   fun _ => PMF.uniformFintype (Fin N)
 
 instance {N : ℕ} (F : Fin N → ℕ) : IsProbabilityMeasure (fileMeasure F) := by
@@ -600,7 +610,8 @@ instance {K : ℕ} {S : Fin K → ℕ} (pS : ∀ k, PMF (Fin (S k))) :
     IsProbabilityMeasure (randMeasure pS) := by
   dsimp [randMeasure]; infer_instance
 
-instance (N K : ℕ) (pD : Fin K → PMF (Fin N)) : IsProbabilityMeasure (demandMeasure N K pD) := by
+instance {N K : ℕ} (pD : Fin K → PMF (Fin N)) :
+    IsProbabilityMeasure (demandMeasure N K pD) := by
   dsimp [demandMeasure]; infer_instance
 
 instance {N K : ℕ} (F : Fin N → ℕ) {S : Fin K → ℕ}
@@ -609,7 +620,8 @@ instance {N K : ℕ} (F : Fin N → ℕ) {S : Fin K → ℕ}
   dsimp [jointMeasure]; infer_instance
 
 /-- Random variable $\overline{W}$ of all $N$ files on `SampleSpace F S`. -/
-def filesRV {N K : ℕ} {F : Fin N → ℕ} {S : Fin K → ℕ} (ω : SampleSpace F S) : FileLibrary F :=
+@[expose] def filesRV {N K : ℕ} {F : Fin N → ℕ} {S : Fin K → ℕ} (ω : SampleSpace F S) :
+    FileLibrary F :=
   ω.1
 
 /-- Evaluation of `filesRV` at `ω`. -/
@@ -617,7 +629,7 @@ def filesRV {N K : ℕ} {F : Fin N → ℕ} {S : Fin K → ℕ} (ω : SampleSpac
     filesRV ω = ω.1 := rfl
 
 /-- Random variable $W_i$ of the $i$-th file on `SampleSpace F S`. -/
-def fileAtRV {N K : ℕ} {F : Fin N → ℕ} {S : Fin K → ℕ} (i : Fin N) (ω : SampleSpace F S) :
+@[expose] def fileAtRV {N K : ℕ} {F : Fin N → ℕ} {S : Fin K → ℕ} (i : Fin N) (ω : SampleSpace F S) :
     Fin (2 ^ F i) :=
   ω.1 i
 
@@ -627,7 +639,8 @@ def fileAtRV {N K : ℕ} {F : Fin N → ℕ} {S : Fin K → ℕ} (i : Fin N) (ω
     fileAtRV i ω = ω.1 i := rfl
 
 /-- Random variable $\overline{S}$ of all shared randomness on `SampleSpace F S`. -/
-def randRV {N K : ℕ} {F : Fin N → ℕ} {S : Fin K → ℕ} (ω : SampleSpace F S) : RandSpace S :=
+@[expose] def randRV {N K : ℕ} {F : Fin N → ℕ} {S : Fin K → ℕ} (ω : SampleSpace F S) :
+    RandSpace S :=
   ω.2.1
 
 /-- Evaluation of `randRV` at `ω`. -/
@@ -635,7 +648,7 @@ def randRV {N K : ℕ} {F : Fin N → ℕ} {S : Fin K → ℕ} (ω : SampleSpace
     randRV ω = ω.2.1 := rfl
 
 /-- Random variable $S_k$ of user $k$'s shared randomness on `SampleSpace F S`. -/
-def randAtRV {N K : ℕ} {F : Fin N → ℕ} {S : Fin K → ℕ} (k : Fin K) (ω : SampleSpace F S) :
+@[expose] def randAtRV {N K : ℕ} {F : Fin N → ℕ} {S : Fin K → ℕ} (k : Fin K) (ω : SampleSpace F S) :
     Fin (S k) :=
   ω.2.1 k
 
@@ -645,7 +658,8 @@ def randAtRV {N K : ℕ} {F : Fin N → ℕ} {S : Fin K → ℕ} (k : Fin K) (ω
     randAtRV k ω = ω.2.1 k := rfl
 
 /-- Random variable $\overline{D}$ of all user demands on `SampleSpace F S`. -/
-def demandRV {N K : ℕ} {F : Fin N → ℕ} {S : Fin K → ℕ} (ω : SampleSpace F S) : DemandSpace N K :=
+@[expose] def demandRV {N K : ℕ} {F : Fin N → ℕ} {S : Fin K → ℕ} (ω : SampleSpace F S) :
+    DemandSpace N K :=
   ω.2.2
 
 /-- Evaluation of `demandRV` at `ω`. -/
@@ -653,8 +667,8 @@ def demandRV {N K : ℕ} {F : Fin N → ℕ} {S : Fin K → ℕ} (ω : SampleSpa
     demandRV ω = ω.2.2 := rfl
 
 /-- Random variable $D_k$ of user $k$'s demand on `SampleSpace F S`. -/
-def demandAtRV {N K : ℕ} {F : Fin N → ℕ} {S : Fin K → ℕ} (k : Fin K) (ω : SampleSpace F S) :
-    Fin N :=
+@[expose] def demandAtRV {N K : ℕ} {F : Fin N → ℕ} {S : Fin K → ℕ} (k : Fin K)
+    (ω : SampleSpace F S) : Fin N :=
   ω.2.2 k
 
 /-- Evaluation of `demandAtRV k` at `ω`. -/
@@ -663,8 +677,8 @@ def demandAtRV {N K : ℕ} {F : Fin N → ℕ} {S : Fin K → ℕ} (k : Fin K) (
     demandAtRV k ω = ω.2.2 k := rfl
 
 /-- Random variable $\overline{D}_{-k}$ of the demands of all users other than $k$. -/
-def otherDemandsRV {N K : ℕ} {F : Fin N → ℕ} {S : Fin K → ℕ} (k : Fin K) (ω : SampleSpace F S) :
-    {j : Fin K // j ≠ k} → Fin N :=
+@[expose] def otherDemandsRV {N K : ℕ} {F : Fin N → ℕ} {S : Fin K → ℕ}
+    (k : Fin K) (ω : SampleSpace F S) : {j : Fin K // j ≠ k} → Fin N :=
   deleteIdx k ω.2.2
 
 /-- Evaluation of `otherDemandsRV k` at `ω`. -/
@@ -673,12 +687,12 @@ def otherDemandsRV {N K : ℕ} {F : Fin N → ℕ} {S : Fin K → ℕ} (k : Fin 
     otherDemandsRV k ω = deleteIdx k ω.2.2 := rfl
 
 /-- Maximum file size $\max_{i \in [N]} F_i$ in bits. -/
-def maxFileSize {N : ℕ} (F : Fin N → ℕ) : ℕ :=
+@[expose] def maxFileSize {N : ℕ} (F : Fin N → ℕ) : ℕ :=
   Finset.univ.sup F
 
 /-- Requested file $W_{D_k}$ embedded into the common alphabet `Fin (2 ^ maxFileSize F)`. -/
-def reqFileRV {N K : ℕ} {F : Fin N → ℕ} {S : Fin K → ℕ} (k : Fin K) (ω : SampleSpace F S) :
-    Fin (2 ^ maxFileSize F) :=
+@[expose] def reqFileRV {N K : ℕ} {F : Fin N → ℕ} {S : Fin K → ℕ} (k : Fin K)
+    (ω : SampleSpace F S) : Fin (2 ^ maxFileSize F) :=
   Fin.castLE
     (Nat.pow_le_pow_right (by decide) (Finset.le_sup (f := F) (Finset.mem_univ (ω.2.2 k))))
     (ω.1 (ω.2.2 k))
@@ -985,7 +999,7 @@ namespace DemandPrivateScheme
 variable {N K : ℕ} {M : Fin K → ℕ} {F : Fin N → ℕ} {pD : Fin K → PMF (Fin N)}
 
 /-- Worst-case transmission rate $R_{\max} = \max_{\overline{d} \in [N]^K} R_{\overline{d}}$. -/
-def maxRate (sch : DemandPrivateScheme N K M F pD) : ℕ :=
+@[expose] def maxRate (sch : DemandPrivateScheme N K M F pD) : ℕ :=
   Finset.univ.sup sch.rate
 
 /-- Definitional unfolding of `DemandPrivateScheme.maxRate`. -/
@@ -994,12 +1008,13 @@ lemma maxRate_def (sch : DemandPrivateScheme N K M F pD) :
 
 /-- Every demand-specific rate $R_{\overline{d}}$ is at most `sch.maxRate`. -/
 lemma rate_le_maxRate (sch : DemandPrivateScheme N K M F pD) (d : DemandSpace N K) :
-    sch.rate d ≤ sch.maxRate :=
-  Finset.le_sup (Finset.mem_univ d)
+    sch.rate d ≤ sch.maxRate := by
+  rw [maxRate_def]
+  exact Finset.le_sup (f := sch.rate) (Finset.mem_univ d)
 
 /-- Average transmission rate $R_{\mathrm{avg}} = \sum_{\overline{d}} p_{\overline{D}}(\overline{d})
 R_{\overline{d}}$. -/
-def avgRate (sch : DemandPrivateScheme N K M F pD) : ℝ :=
+@[expose] def avgRate (sch : DemandPrivateScheme N K M F pD) : ℝ :=
   ∑ d : DemandSpace N K, (demandMeasure N K pD {d}).toReal * (sch.rate d : ℝ)
 
 /-- Definitional unfolding of `DemandPrivateScheme.avgRate`. -/
@@ -1026,7 +1041,7 @@ theorem avgRate_le_maxRate (sch : DemandPrivateScheme N K M F pD) :
     _ = (sch.maxRate : ℝ) := one_mul _
 
 /-- Cache content random variable $Z_k = (C_k(S_k, \overline{W}), S_k)$. -/
-def cacheContentRV (sch : DemandPrivateScheme N K M F pD) (k : Fin K)
+@[expose] def cacheContentRV (sch : DemandPrivateScheme N K M F pD) (k : Fin K)
     (ω : SampleSpace F sch.randCard) : Fin (2 ^ M k) × Fin (sch.randCard k) :=
   (sch.cacheEnc k (ω.2.1 k) ω.1, ω.2.1 k)
 
@@ -1037,7 +1052,7 @@ lemma cacheContentRV_def (sch : DemandPrivateScheme N K M F pD) (k : Fin K)
 
 /-- Broadcast transmission random variable $X_{\overline{D}} = E_{\overline{D}}(\overline{W},
 \overline{S})$ embedded into `Fin (2 ^ sch.maxRate)`. -/
-def txRV (sch : DemandPrivateScheme N K M F pD) (ω : SampleSpace F sch.randCard) :
+@[expose] def txRV (sch : DemandPrivateScheme N K M F pD) (ω : SampleSpace F sch.randCard) :
     Fin (2 ^ sch.maxRate) :=
   Fin.castLE (Nat.pow_le_pow_right (by decide) (sch.rate_le_maxRate ω.2.2))
     (sch.deliveryEnc ω.2.2 ω.1 ω.2.1)
@@ -1178,8 +1193,8 @@ $\mathbf{F}^{(m)} / n_m \to \mathbf{F}$, normalized cache sizes
 $\limsup_{m \to \infty} M_k^{(m)} / n_m \le M_k$, normalized worst-case rate
 $\limsup_{m \to \infty} R_{\max}^{(m)} / n_m \le R$, and vanishing shared-randomness rate
 $\frac{1}{n_m} \log_2 |\mathcal{S}_k^{(m)}| \to 0$. -/
-def IsAchievablePrivateTuple (N K : ℕ) [NeZero N] (M : Fin K → ℝ) (F : Fin N → ℝ) (R : ℝ) :
-    Prop :=
+@[expose] def IsAchievablePrivateTuple (N K : ℕ) [NeZero N] (M : Fin K → ℝ) (F : Fin N → ℝ)
+    (R : ℝ) : Prop :=
   ∃ (n : ℕ → ℕ) (F_seq : ℕ → Fin N → ℕ) (M_seq : ℕ → Fin K → ℕ)
     (sch : ∀ m : ℕ, DemandPrivateScheme N K (M_seq m) (F_seq m) (uniformDemandPMF N K)),
     (∀ m : ℕ, 0 < n m) ∧
@@ -1237,78 +1252,55 @@ theorem exists_oneShot_violating_dp1 (pD : Fin 2 → PMF (Fin 2)) :
     ∃ sch : DemandPrivateScheme 2 2 ![0, 2] ![1, 1] pD,
       sch.maxRate = 1 ∧ (sch.maxRate : ℝ) < (1 : ℝ) + 1 - 2 * 0 := by
   let randCard : Fin 2 → ℕ := ![2, 1]
-  let randPMF : ∀ k : Fin 2, PMF (Fin (randCard k)) := fun k =>
-    match k with
+  let randPMF : ∀ k : Fin 2, PMF (Fin (randCard k)) := fun
     | 0 => PMF.uniformFintype (Fin 2)
     | 1 => PMF.uniformFintype (Fin 1)
   let cacheEnc : (k : Fin 2) → Fin (randCard k) → FileLibrary (![1, 1] : Fin 2 → ℕ) →
-      Fin (2 ^ (![0, 2] : Fin 2 → ℕ) k) := fun k _ w =>
-    match k with
-    | 0 => 0
-    | 1 => ⟨2 * (w 0).1 + (w 1).1, by
+      Fin (2 ^ (![0, 2] : Fin 2 → ℕ) k) := fun
+    | 0, _, _ => 0
+    | 1, _, w => ⟨2 * (w 0).1 + (w 1).1, by
         have h0 := (w 0).2; have h1 := (w 1).2; simp at h0 h1 ⊢; omega⟩
   let deliveryEnc : DemandSpace 2 2 → FileLibrary (![1, 1] : Fin 2 → ℕ) →
       RandSpace randCard → Fin (2 ^ (1 : ℕ)) := fun d w s =>
     ⟨((w (d 0)).1 + (s 0).1) % 2, Nat.mod_lt _ (by decide)⟩
   let dec : (k : Fin 2) → (d_k : Fin 2) → Fin (randCard k) →
       Fin (2 ^ (Finset.univ.sup (fun _ : DemandSpace 2 2 => (1 : ℕ)))) →
-      Fin (2 ^ (![0, 2] : Fin 2 → ℕ) k) → Fin (2 ^ (![1, 1] : Fin 2 → ℕ) d_k) :=
-    fun k d_k s_k x c_k =>
-      match k with
-      | 0 => ⟨(x.1 + s_k.1) % 2, by fin_cases d_k <;> exact Nat.mod_lt _ (by decide)⟩
-      | 1 => match d_k with
-        | 0 => ⟨c_k.1 / 2, by have hc := c_k.2; simp at hc ⊢; omega⟩
-        | 1 => ⟨c_k.1 % 2, by
-            have hpow : (![1, 1] : Fin 2 → ℕ) 1 = 1 := rfl
-            rw [hpow, pow_one]
-            exact Nat.mod_lt _ (by decide)⟩
-  have hsup : Finset.univ.sup (fun _ : DemandSpace 2 2 => (1 : ℕ)) = 1 := by
-    refine le_antisymm (Finset.sup_le fun _ _ => le_rfl) ?_
-    exact Finset.le_sup (f := fun _ : DemandSpace 2 2 => (1 : ℕ)) (Finset.mem_univ (fun _ => 0))
+      Fin (2 ^ (![0, 2] : Fin 2 → ℕ) k) → Fin (2 ^ (![1, 1] : Fin 2 → ℕ) d_k) := fun
+    | 0, d_k, s_k, x, _ =>
+        ⟨(x.1 + s_k.1) % 2, by fin_cases d_k <;> exact Nat.mod_lt _ (by decide)⟩
+    | 1, 0, _, _, c_k => ⟨c_k.1 / 2, by have hc := c_k.2; simp at hc ⊢; omega⟩
+    | 1, 1, _, _, c_k => ⟨c_k.1 % 2, by
+        have hpow : (![1, 1] : Fin 2 → ℕ) 1 = 1 := rfl; rw [hpow, pow_one]
+        exact Nat.mod_lt _ (by decide)⟩
+  have hsup : Finset.univ.sup (fun _ : DemandSpace 2 2 => (1 : ℕ)) = 1 := le_antisymm
+    (Finset.sup_le fun _ _ => le_rfl)
+    (Finset.le_sup (f := fun _ : DemandSpace 2 2 => (1 : ℕ)) (Finset.mem_univ (fun _ => 0)))
   refine ⟨
-    { randCard := randCard
-      randCard_pos := fun k => by fin_cases k <;> decide
-      randPMF := randPMF
-      rate := fun _ => 1
-      cacheEnc := cacheEnc
-      deliveryEnc := deliveryEnc
-      dec := dec
+    { randCard := randCard, randCard_pos := fun k => by fin_cases k <;> decide
+      randPMF := randPMF, rate := fun _ => 1, cacheEnc := cacheEnc
+      deliveryEnc := deliveryEnc, dec := dec
       dec_eq := fun k w s d => by
         rcases k with ⟨_ | _ | k, hk⟩
-        · rw [show (⟨0, hk⟩ : Fin 2) = 0 from rfl]
-          ext
-          have hw := (w (d 0)).2
-          have hs := (s 0).2
+        · rw [show (⟨0, hk⟩ : Fin 2) = 0 from rfl]; ext
+          have hw := (w (d 0)).2; have hs := (s 0).2
           have hpow : (![1, 1] : Fin 2 → ℕ) (d 0) = 1 := by
-            rcases hd0 : d 0 with ⟨_ | _ | m, hm⟩
-            · rw [show (⟨0, hm⟩ : Fin 2) = 0 from rfl]; rfl
-            · rw [show (⟨1, hm⟩ : Fin 2) = 1 from rfl]; rfl
-            · omega
-          simp only [dec, deliveryEnc, Fin.val_castLE, hpow, pow_one] at hw hs ⊢
-          omega
-        · rw [show (⟨1, hk⟩ : Fin 2) = 1 from rfl]
+            rcases hd0 : d 0 with ⟨_ | _ | m, hm⟩ <;> [simp; simp; omega]
+          simp only [dec, deliveryEnc, Fin.val_castLE, hpow, pow_one] at hw hs ⊢; omega
+        · rw [show (⟨0 + 1, hk⟩ : Fin 2) = 1 from rfl]
+          have h0 : (w 0).1 < 2 := (w 0).2; have h1 : (w 1).1 < 2 := (w 1).2
           rcases hd1 : d 1 with ⟨_ | _ | m, hm⟩
-          · rw [show (⟨0, hm⟩ : Fin 2) = 0 from rfl]
-            ext
-            have h0 : (w 0).1 < 2 := (w 0).2
-            have h1 : (w 1).1 < 2 := (w 1).2
-            simp only [dec, cacheEnc] at h0 h1 ⊢
-            omega
-          · rw [show (⟨0 + 1, hm⟩ : Fin 2) = 1 from rfl]
-            ext
-            have h0 : (w 0).1 < 2 := (w 0).2
-            have h1 : (w 1).1 < 2 := (w 1).2
-            simp only [dec, cacheEnc] at h0 h1 ⊢
-            omega
+          · rw [show (⟨0, hm⟩ : Fin 2) = 0 from rfl]; ext
+            simp only [dec, cacheEnc] at h0 h1 ⊢; omega
+          · rw [show (⟨0 + 1, hm⟩ : Fin 2) = 1 from rfl]; ext
+            simp only [dec, cacheEnc] at h0 h1 ⊢; omega
           · omega
         · omega
       private_cond := fun k => by
-        rw [(mutualInfoRV_eq_zero_iff_indepFun Measurable.of_discrete.aemeasurable
-          Measurable.of_discrete.aemeasurable)]
+        rw [mutualInfoRV_eq_zero_iff_indepFun Measurable.of_discrete.aemeasurable
+          Measurable.of_discrete.aemeasurable]
         let P := jointMeasure (![1, 1] : Fin 2 → ℕ) randPMF pD
         rcases k with ⟨_ | _ | k, hk⟩
         · rw [show (⟨0, hk⟩ : Fin 2) = 0 from rfl]
-          have hrest := indepFun_otherDemands_rest (![1, 1] : Fin 2 → ℕ) randPMF pD 0
           let ψ : FileLibrary (![1, 1] : Fin 2 → ℕ) × RandSpace randCard × Fin 2 →
               (Fin (2 ^ (![0, 2] : Fin 2 → ℕ) 0) × Fin (randCard 0)) × Fin 2 ×
                 Fin (2 ^ (Finset.univ.sup (fun _ : DemandSpace 2 2 => (1 : ℕ)))) :=
@@ -1317,37 +1309,31 @@ theorem exists_oneShot_violating_dp1 (pD : Fin 2 → PMF (Fin 2)) :
                 (Finset.le_sup (f := fun _ : DemandSpace 2 2 => (1 : ℕ))
                   (Finset.mem_univ (fun _ => 0))))
                 ⟨((t.1 t.2.2).1 + (t.2.1 0).1) % 2, Nat.mod_lt _ (by decide)⟩)
-          have heq : (fun ω : SampleSpace (![1, 1] : Fin 2 → ℕ) randCard =>
+          rw [show (fun ω : SampleSpace (![1, 1] : Fin 2 → ℕ) randCard =>
               ((cacheEnc 0 (ω.2.1 0) ω.1, ω.2.1 0), ω.2.2 0,
                 Fin.castLE (Nat.pow_le_pow_right (by decide)
                   (Finset.le_sup (Finset.mem_univ ω.2.2)))
-                  (deliveryEnc ω.2.2 ω.1 ω.2.1))) =
-              ψ ∘ fun ω => (ω.1, ω.2.1, ω.2.2 0) := by
-            funext ω; ext <;> rfl
-          rw [heq]
-          exact hrest.comp (φ := id) (ψ := ψ) measurable_id Measurable.of_discrete
-        · rw [show (⟨1, hk⟩ : Fin 2) = 1 from rfl]
+                  (deliveryEnc ω.2.2 ω.1 ω.2.1))) = ψ ∘ fun ω => (ω.1, ω.2.1, ω.2.2 0) from
+              funext fun ω => by ext <;> rfl]
+          exact (indepFun_otherDemands_rest (![1, 1] : Fin 2 → ℕ) randPMF pD 0).comp
+            measurable_id Measurable.of_discrete
+        · rw [show (⟨0 + 1, hk⟩ : Fin 2) = 1 from rfl]
           have hs0 : randAtRV (F := (![1, 1] : Fin 2 → ℕ)) (S := randCard) 0 ⟂ᵢ[P]
               (fun ω => (ω.1, deleteDepIdx 0 ω.2.1, ω.2.2)) :=
             indepFun_randAt_rest (![1, 1] : Fin 2 → ℕ) randPMF pD 0
           have hd0 : otherDemandsRV (F := (![1, 1] : Fin 2 → ℕ)) (S := randCard) 1 ⟂ᵢ[P]
-              (fun ω => (ω.1, deleteDepIdx 0 ω.2.1, ω.2.2 1)) := by
-            have hrest := indepFun_otherDemands_rest (![1, 1] : Fin 2 → ℕ) randPMF pD 1
-            let g : FileLibrary (![1, 1] : Fin 2 → ℕ) × RandSpace randCard × Fin 2 →
-                FileLibrary (![1, 1] : Fin 2 → ℕ) ×
-                  (∀ j : {j : Fin 2 // j ≠ 0}, Fin (randCard j.1)) × Fin 2 :=
-              fun t => (t.1, deleteDepIdx 0 t.2.1, t.2.2)
-            exact hrest.comp (φ := id) (ψ := g) measurable_id Measurable.of_discrete
+              (fun ω => (ω.1, deleteDepIdx 0 ω.2.1, ω.2.2 1)) :=
+            (indepFun_otherDemands_rest (![1, 1] : Fin 2 → ℕ) randPMF pD 1).comp
+              (φ := id)
+              (ψ := fun t : FileLibrary (![1, 1] : Fin 2 → ℕ) × RandSpace randCard × Fin 2 =>
+                (t.1, deleteDepIdx 0 t.2.1, t.2.2))
+              measurable_id Measurable.of_discrete
           have hpair_s0 : (fun ω : SampleSpace (![1, 1] : Fin 2 → ℕ) randCard =>
               (otherDemandsRV 1 ω, (ω.1, deleteDepIdx 0 ω.2.1, ω.2.2 1))) ⟂ᵢ[P]
-              (fun ω => show Fin 2 from ω.2.1 0) := by
-            let g : FileLibrary (![1, 1] : Fin 2 → ℕ) ×
-                (∀ j : {j : Fin 2 // j ≠ 0}, Fin (randCard j.1)) × DemandSpace 2 2 →
-                ({j : Fin 2 // j ≠ 1} → Fin 2) ×
-                  (FileLibrary (![1, 1] : Fin 2 → ℕ) ×
-                    (∀ j : {j : Fin 2 // j ≠ 0}, Fin (randCard j.1)) × Fin 2) :=
-              fun t => (deleteIdx 1 t.2.2, (t.1, t.2.1, t.2.2 1))
-            exact hs0.symm.comp (φ := g) (ψ := id) Measurable.of_discrete measurable_id
+              (fun ω => show Fin 2 from ω.2.1 0) :=
+            hs0.symm.comp
+              (φ := fun t => (deleteIdx 1 t.2.2, (t.1, t.2.1, t.2.2 1)))
+              Measurable.of_discrete measurable_id
           have hsunif : P.map (fun ω : SampleSpace (![1, 1] : Fin 2 → ℕ) randCard =>
               show Fin 2 from ω.2.1 0) = (PMF.uniformFintype (Fin 2)).toMeasure :=
             jointMeasure_map_randAtRV (![1, 1] : Fin 2 → ℕ) randPMF pD 0
@@ -1360,34 +1346,135 @@ theorem exists_oneShot_violating_dp1 (pD : Fin 2 → PMF (Fin 2)) :
               · rw [h0, show (⟨0, hm⟩ : Fin 2) = 0 from rfl] at h; exact h
               · rw [h0, show (⟨1, hm⟩ : Fin 2) = 1 from rfl] at h; exact h
               · omega⟩
-          have hotp := indepFun_fst_prod_add_of_uniform (G := Fin 2)
-            Measurable.of_discrete Measurable.of_discrete Measurable.of_discrete
-            hd0 hpair_s0 hsunif f
           let ψ : (FileLibrary (![1, 1] : Fin 2 → ℕ) ×
               (∀ j : {j : Fin 2 // j ≠ 0}, Fin (randCard j.1)) × Fin 2) × Fin 2 →
               (Fin (2 ^ (![0, 2] : Fin 2 → ℕ) 1) × Fin (randCard 1)) × Fin 2 ×
                 Fin (2 ^ (Finset.univ.sup (fun _ : DemandSpace 2 2 => (1 : ℕ)))) :=
             fun t => ((cacheEnc 1 (t.1.2.1 ⟨1, by decide⟩) t.1.1, t.1.2.1 ⟨1, by decide⟩),
-              t.1.2.2,
-              Fin.castLE (Nat.pow_le_pow_right (by decide)
+              t.1.2.2, Fin.castLE (Nat.pow_le_pow_right (by decide)
                 (Finset.le_sup (f := fun _ : DemandSpace 2 2 => (1 : ℕ))
-                  (Finset.mem_univ (fun _ => 0))))
-                t.2)
-          have heq : (fun ω : SampleSpace (![1, 1] : Fin 2 → ℕ) randCard =>
+                  (Finset.mem_univ (fun _ => 0)))) t.2)
+          rw [show (fun ω : SampleSpace (![1, 1] : Fin 2 → ℕ) randCard =>
               ((cacheEnc 1 (ω.2.1 1) ω.1, ω.2.1 1), ω.2.2 1,
                 Fin.castLE (Nat.pow_le_pow_right (by decide)
                   (Finset.le_sup (Finset.mem_univ ω.2.2)))
                   (deliveryEnc ω.2.2 ω.1 ω.2.1))) =
               ψ ∘ fun ω => ((ω.1, deleteDepIdx 0 ω.2.1, ω.2.2 1),
                 f (otherDemandsRV 1 ω, (ω.1, deleteDepIdx 0 ω.2.1, ω.2.2 1)) +
-                  (show Fin 2 from ω.2.1 0)) := by
-            funext ω
-            dsimp [ψ, f, deliveryEnc, otherDemandsRV, deleteDepIdx, deleteIdx, Fin.add_def]
-            ext <;> rfl
-          rw [heq]
-          exact hotp.comp (φ := id) (ψ := ψ) measurable_id Measurable.of_discrete
+                  (show Fin 2 from ω.2.1 0)) from funext fun ω => by
+              dsimp [ψ, f, deliveryEnc, otherDemandsRV, deleteDepIdx, deleteIdx, Fin.add_def]
+              ext <;> rfl]
+          exact (indepFun_fst_prod_add_of_uniform (G := Fin 2)
+            Measurable.of_discrete Measurable.of_discrete Measurable.of_discrete
+            hd0 hpair_s0 hsunif f).comp measurable_id Measurable.of_discrete
         · omega },
     hsup, by norm_num [DemandPrivateScheme.maxRate, hsup]⟩
+
+/-- Sharpness of $2 \le K$ in `model.tex` Remark 1: for $K = 1$ user, `private_cond` holds
+vacuously, and a valid 1-user scheme under uniform demands satisfies
+$H(X_{\overline{D}} \mid \overline{D} = (0)) \ne H(X_{\overline{D}} \mid \overline{D} = (1))$
+and $I(\overline{D}; X_{\overline{D}}) \ne 0$. -/
+theorem exists_oneUser_violating_remark1 :
+    ∃ sch : DemandPrivateScheme 2 1 ![0] ![1, 0] (uniformDemandPMF 2 1),
+      let P := jointMeasure ![1, 0] sch.randPMF (uniformDemandPMF 2 1)
+      let d₀ : DemandSpace 2 1 := fun _ => 0
+      let d₁ : DemandSpace 2 1 := fun _ => 1
+      shannonEntropyBitsRV sch.txRV (P[|demandRV ← d₀]) ≠
+        shannonEntropyBitsRV sch.txRV (P[|demandRV ← d₁]) ∧
+      mutualInfoBitsRV demandRV sch.txRV P ≠ 0 := by
+  let rate : DemandSpace 2 1 → ℕ := fun d => if d 0 = 0 then 1 else 0
+  have hsup : Finset.univ.sup rate = 1 := le_antisymm
+    (Finset.sup_le fun d _ => by dsimp [rate]; split_ifs <;> decide)
+    (Finset.le_sup (f := rate) (Finset.mem_univ (fun _ => 0)))
+  let sch : DemandPrivateScheme 2 1 ![0] ![1, 0] (uniformDemandPMF 2 1) :=
+    { randCard := fun _ => 1, randCard_pos := fun _ => Nat.one_pos
+      randPMF := fun _ => PMF.uniformFintype (Fin 1), rate := rate
+      cacheEnc := fun _ _ _ => 0
+      deliveryEnc := fun d w _ => if h : d 0 = 0 then (w 0).cast (by simp [rate, h]) else 0
+      dec := fun _ d_k _ x _ =>
+        if h : d_k = 0 then (x.cast (congrArg (2 ^ ·) hsup)).cast (by simp [h]) else 0
+      dec_eq := fun k w s d => by
+        rcases k with ⟨_ | k, hk⟩
+        · ext; change (if h : d 0 = 0 then _ else (0 : Fin _)).1 = (w (d 0)).1
+          by_cases h0 : d 0 = 0
+          · simp only [h0, ↓reduceDIte, Fin.val_cast, Fin.val_castLE]
+            exact (by rintro a _ rfl; rfl : ∀ a b : Fin 2, a = b → (w a).1 = (w b).1)
+              0 (d 0) h0.symm
+          · have h1 : (![1, 0] : Fin 2 → ℕ) (d 0) = 0 := by
+              rcases hd : d 0 with ⟨_ | _ | m, hm⟩
+              · exact absurd (Fin.ext (by simp [hd])) h0
+              · rfl
+              · omega
+            have hw := Nat.lt_of_lt_of_eq (w (d 0)).2 (by rw [h1, pow_zero])
+            simp only [h0, ↓reduceDIte, Fin.val_zero]; omega
+        · omega
+      private_cond := fun k => by
+        rw [mutualInfoRV_eq_zero_iff_indepFun Measurable.of_discrete.aemeasurable
+          Measurable.of_discrete.aemeasurable]
+        have hc : otherDemandsRV (F := ![1, 0]) (S := fun _ => 1) k = fun _ =>
+            fun j : {j : Fin 1 // j ≠ k} => absurd (Subsingleton.elim j.1 k) j.2 :=
+          funext fun _ => funext fun j => absurd (Subsingleton.elim j.1 k) j.2
+        rw [hc]; exact indepFun_const_left _ _ }
+  let P := jointMeasure ![1, 0] sch.randPMF (uniformDemandPMF 2 1)
+  let d₀ : DemandSpace 2 1 := fun _ => 0; let d₁ : DemandSpace 2 1 := fun _ => 1
+  let μ₀ := P[|demandRV ← d₀]; let μ₁ := P[|demandRV ← d₁]
+  have hp₀ : P (demandRV ⁻¹' {d₀}) ≠ 0 := jointMeasure_preimage_demandRV_ne_zero _ _ d₀
+  have hp₁ : P (demandRV ⁻¹' {d₁}) ≠ 0 := jointMeasure_preimage_demandRV_ne_zero _ _ d₁
+  have : IsProbabilityMeasure μ₀ := cond_isProbabilityMeasure hp₀
+  have : IsProbabilityMeasure μ₁ := cond_isProbabilityMeasure hp₁
+  have hnull : ∀ d, (P[|demandRV ← d]) {ω | demandRV ω ≠ d} = 0 := fun d => by
+    rw [cond_apply (Measurable.of_discrete (measurableSet_singleton d)),
+      show demandRV ⁻¹' {d} ∩ {ω | demandRV ω ≠ d} = ∅ by ext; simp, measure_empty, mul_zero]
+  have h1m : (![1, 0] : Fin 2 → ℕ) 0 = sch.maxRate := hsup.symm
+  let e : Fin (2 ^ (![1, 0] : Fin 2 → ℕ) 0) ≃ᵐ Fin (2 ^ sch.maxRate) :=
+    { toFun := Fin.cast (congrArg (2 ^ ·) h1m), invFun := Fin.cast (congrArg (2 ^ ·) h1m.symm)
+      left_inv := fun _ => Fin.ext rfl, right_inv := fun _ => Fin.ext rfl
+      measurable_toFun := Measurable.of_discrete, measurable_invFun := Measurable.of_discrete }
+  have hae₀ : sch.txRV =ᵐ[μ₀] e ∘ fileAtRV 0 := by
+    filter_upwards [ae_iff.mpr (by simpa using hnull d₀)] with ω hω
+    have h0 : ω.2.2 0 = 0 := by rw [show ω.2.2 = d₀ from hω]
+    ext; simp only [DemandPrivateScheme.txRV_def, Fin.val_castLE]; dsimp only [sch, e]
+    simp only [h0, ↓reduceDIte, Fin.val_cast]; rfl
+  have hH₀ : shannonEntropyBitsRV sch.txRV μ₀ = 1 := by
+    have hind : demandRV ⟂ᵢ[P] fileAtRV (F := ![1, 0]) (S := sch.randCard) 0 :=
+      (indepFun_files_rand_demand ![1, 0] sch.randPMF (uniformDemandPMF 2 1)).symm.comp
+        (φ := id) (ψ := fun t : FileLibrary ![1, 0] × RandSpace sch.randCard => t.1 0)
+        measurable_id Measurable.of_discrete
+    have hmap : μ₀.map (fileAtRV 0) =
+        (PMF.uniformFintype (Fin (2 ^ (![1, 0] : Fin 2 → ℕ) 0))).toMeasure := by
+      rw [cond_map_eq_of_indepFun Measurable.of_discrete Measurable.of_discrete hind hp₀]
+      exact jointMeasure_map_fileAtRV ![1, 0] sch.randPMF (uniformDemandPMF 2 1) 0
+    rw [shannonEntropyBitsRV_def, shannonEntropyRVReal_def, Measure.map_congr hae₀,
+      ← shannonEntropyRVReal_def, ← shannonEntropyBitsRV_def,
+      shannonEntropyBitsRV_comp_equiv e Measurable.of_discrete.aemeasurable]
+    exact (shannonEntropyBitsRV_uniform_fin_two_pow hmap).trans (by norm_num)
+  have hae₁ : sch.txRV =ᵐ[μ₁] fun _ => (0 : Fin (2 ^ sch.maxRate)) := by
+    filter_upwards [ae_iff.mpr (by simpa using hnull d₁)] with ω hω
+    have h1 : ω.2.2 0 ≠ 0 := by rw [show ω.2.2 = d₁ from hω]; decide
+    ext
+    change (Fin.castLE _ (if h : ω.2.2 0 = 0 then (ω.1 0).cast _ else 0)).1 = (0 : Fin _).1
+    simp only [Fin.val_castLE, h1, ↓reduceDIte, Fin.val_zero]
+  have hH₁ : shannonEntropyBitsRV sch.txRV μ₁ = 0 := by
+    have hcongr : μ₁.map sch.txRV = μ₁.map
+        ((fun _ : Fin 1 => (0 : Fin (2 ^ sch.maxRate))) ∘ fun _ => (0 : Fin 1)) :=
+      Measure.map_congr hae₁
+    have hle := (div_le_div_of_nonneg_right (shannonEntropyRVReal_comp_le (P := μ₁)
+      (U := fun _ => (0 : Fin 1)) (f := fun _ : Fin 1 => (0 : Fin (2 ^ sch.maxRate)))
+      Measurable.of_discrete.aemeasurable Measurable.of_discrete)
+      (Real.log_pos one_lt_two).le).trans (shannonEntropyBitsRV_le_log_card
+      (fun _ : SampleSpace ![1, 0] sch.randCard => (0 : Fin 1)) μ₁)
+    rw [shannonEntropyBitsRV_def, shannonEntropyRVReal_def, hcongr]
+    simp only [Fintype.card_fin, Nat.cast_one, Real.log_one, zero_div] at hle
+    exact le_antisymm hle (shannonEntropyBitsRV_nonneg _ μ₁)
+  refine ⟨sch, by rw [hH₀, hH₁]; norm_num, fun hmi => ?_⟩
+  have hind := (mutualInfoBitsRV_eq_zero_iff_indepFun Measurable.of_discrete.aemeasurable
+    Measurable.of_discrete.aemeasurable).1 hmi
+  have hm₀ := cond_map_eq_of_indepFun Measurable.of_discrete Measurable.of_discrete hind hp₀
+  have hm₁ := cond_map_eq_of_indepFun Measurable.of_discrete Measurable.of_discrete hind hp₁
+  have heq : μ₀.map sch.txRV = μ₁.map sch.txRV := hm₀.trans hm₁.symm
+  have : shannonEntropyBitsRV sch.txRV μ₀ = shannonEntropyBitsRV sch.txRV μ₁ := by
+    rw [shannonEntropyBitsRV_def, shannonEntropyRVReal_def, heq]; rfl
+  linarith
 
 end NormalizedAchievabilityAndCounterexample
 

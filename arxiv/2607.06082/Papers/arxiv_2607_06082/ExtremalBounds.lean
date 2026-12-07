@@ -41,7 +41,7 @@ Section 2 of Özkahya and Sarıyerli, *"Star Coloring of Hypergraphs"* (`arXiv:2
 
 ## Source correspondence
 
-- `\label{sec:appstar}` (`submission_arxiv2026.tex`, Sec. 2):
+- Section 2 (`submission_arxiv2026.tex:118-166`):
   `maxAcyclicChromaticNumber_le_maxStarChromaticNumber`.
 
 ## Formalization Notes

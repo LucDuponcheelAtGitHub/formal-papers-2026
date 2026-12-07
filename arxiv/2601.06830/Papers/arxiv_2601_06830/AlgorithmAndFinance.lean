@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Yinan Hu, Esteban G. Tabak, "Constrained
-   Density Estimation via Optimal Transport", arXiv:2601.06830 (v1),
+   Density Estimation via Optimal Transport", arXiv:2601.06830 (v2),
    https://arxiv.org/abs/2601.06830. Original paper copyright (c) 2026 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -24,7 +24,7 @@ public import Mathlib.Analysis.SpecialFunctions.Trigonometric.DerivHyp
 # Finite-Sample Algorithm, Smoothing Barriers, Armijo Line Search, and Option Pricing
 
 Formalization of Section 5 and Section 6 of *Constrained Density Estimation via Optimal Transport*
-(`arXiv:2601.06830v1`) on canonical `TauCeti`, `PaperLib`, and `Mathlib` carriers under standard
+(`arXiv:2601.06830v2`) on canonical `TauCeti`, `PaperLib`, and `Mathlib` carriers under standard
 Lean axioms.
 
 ## Main declarations
@@ -75,7 +75,7 @@ Lean axioms.
 
 ## Source correspondence
 
-* `Paper_Yinan.tex` (`arXiv:2601.06830v1`):
+* `Paper_Yinan.tex` (`arXiv:2601.06830v2`):
   * Section 5, Eq. (30) (lines 487–512): `integrable_empiricalFiniteMeasure`,
     `map_empiricalFiniteMeasure_eq`, `expectationConstrained_empiricalFiniteMeasure_iff`,
     `penaltyObjective`, `penaltyObjective_eq_transportMapCost`.

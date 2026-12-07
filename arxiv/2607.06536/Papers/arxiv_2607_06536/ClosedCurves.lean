@@ -41,6 +41,9 @@ Andronov–Hopf and Hamiltonian cubic oscillator test systems.
 * `quasiPeriodicCircleMap`, `quasiPeriodicCircleDiffeomorph`,
   `hasMFDerivAt_quasiPeriodicCircleMap_time`, `IsCharacteristicSystem`,
   `hasDerivAt_along_characteristic`, `characteristic_relation_unique_on_Ioo`,
+  `characteristic_relation_unique_on_Ioo_of_contDiff`,
+  `characteristic_relation_unique_on_Ioo_of_lipschitzWith`,
+  `characteristicSystem_joint_nonvacuity`,
   `isReducedFreezingSolution_of_characteristics`.
 * `centralDiff1`, `centralDiff2`, `centralDiff3`, `forwardTimeDiff`, `taylorOrder2Step`,
   `laxWendroffStepLiteral`, `laxWendroffStep`, `laxWendroffStepLiteral_ne_taylorOrder2Step`,
@@ -57,18 +60,21 @@ Andronov–Hopf and Hamiltonian cubic oscillator test systems.
   `orthoPhase_unique_and_stationary_freezing_of_collinear`.
 
 ## Source correspondence
-* Section 4 (`\eqref{edynsyst}`–`\eqref{advecRLxW}`, lines 981–1161) & Section 5.2 (lines
-  1334–1342): circle lifts, characteristics, Lax–Wendroff/IMEX, and cyclic tridiagonal matrix.
-* Section 5.1 & 5.3 (`\eqref{normHopf}`, `\eqref{cubic}`, `\eqref{CubicEnergy}`, lines 1199–1228,
-  1493–1540): Andronov–Hopf normal form and cubic oscillator examples.
+* Section 4 (Eqs. (4.1)–(4.4) and unnumbered reconstruction scheme,
+  `diffeoequivariance_new.tex:981-1161`) & Section 5.2 (`diffeoequivariance_new.tex:1332-1344`):
+  circle lifts, characteristics, Lax–Wendroff/IMEX, and cyclic tridiagonal matrix.
+* Section 5.1 & 5.3 (Eqs. (5.5)–(5.6) and unnumbered energy display,
+  `diffeoequivariance_new.tex:1199-1228,1493-1540`): Andronov–Hopf normal form and cubic
+  oscillator examples.
 
 ## Formalization Notes
-1. Section 4.2, `\eqref{LxW}` omits $\mu_i^n$ on $\partial_{\Delta x} v_i^n$ in the $\Delta t$
-   bracket (`laxWendroffStepLiteral_ne_taylorOrder2Step`); `laxWendroffStep` restores it
+1. Section 4.2, Eq. (4.4) (`diffeoequivariance_new.tex:1070-1079`) omits $\mu_i^n$ on
+   $\partial_{\Delta x} v_i^n$ in the $\Delta t$ bracket
+   (`laxWendroffStepLiteral_ne_taylorOrder2Step`); `laxWendroffStep` restores it
    (`laxWendroffStep_zero_mu`, `second_time_deriv_freezing_1d`).
-2. Section 5.3, `\eqref{CubicEnergy}` swaps $u_1, u_2$ in $\frac{1}{2} u_1^2 + V(u_2)$
-   (`exists_cubicOscillator_not_conserving_printed_energy`); `cubicEnergy` restores conservation
-   (`hasDerivAt_cubicEnergy_eq_zero`, `cubicEnergy_eq_initial`).
+2. Section 5.3 (`diffeoequivariance_new.tex:1503-1505`) swaps $u_1, u_2$ in
+   $\frac{1}{2} u_1^2 + V(u_2)$ (`exists_cubicOscillator_not_conserving_printed_energy`);
+   `cubicEnergy` restores conservation (`hasDerivAt_cubicEnergy_eq_zero`, `cubicEnergy_eq_initial`).
 -/
 
 public section
@@ -177,7 +183,7 @@ theorem isCharacteristicSystem_def : IsCharacteristicSystem I f μ x₀ u₀ ξ 
       HasMFDerivAt 𝓘(ℝ, ℝ) I ξ t ((1 : ℝ →L[ℝ] ℝ).smulRight (-μ t (ξ t))) ∧
         HasDerivAt h (f (h t)) t) := by rfl
 end CharDef
-@[simp, grind =] theorem isCharacteristicSystem_iff {f : V → V}
+@[grind =] theorem isCharacteristicSystem_iff {f : V → V}
     {μ : ℝ → (x : M) → TangentSpace I x} {x₀ : M} {u₀ : M → V} {ξ : ℝ → M} {h : ℝ → V}
     {S : Set ℝ} : IsCharacteristicSystem I f μ x₀ u₀ ξ h S ↔ ξ 0 = x₀ ∧ h 0 = u₀ x₀ ∧
       ∀ t ∈ S, HasMFDerivAt 𝓘(ℝ, ℝ) I ξ t ((1 : ℝ →L[ℝ] ℝ).smulRight (-μ t (ξ t))) ∧
@@ -215,12 +221,14 @@ theorem hasDerivAt_along_characteristic {S : Set ℝ} (hS : IsOpen S)
     (hξ : ∀ t ∈ S, HasMFDerivAt 𝓘(ℝ, ℝ) I ξ t ((1 : ℝ →L[ℝ] ℝ).smulRight (-μ t (ξ t)))) :
     v 0 (ξ 0) = u₀ x₀ ∧ ∀ t ∈ S, HasDerivAt (fun s ↦ v s (ξ s)) (f (v t (ξ t))) t := by
   rw [isReducedFreezingSolution_iff] at hv_sol; refine ⟨by rw [hv_sol.1, hξ0], fun t ht ↦ ?_⟩
-  have h := hasDerivAt_comp_spacetime hS hv_smooth ht (hξ t ht) (hv_sol.2 t ht (ξ t))
+  have h := hasDerivAt_comp_spacetime hS hv_smooth ht (hξ t ht) (hv_sol.2 t ht (ξ t)).1
   rwa [nemytskiiOperator_apply, map_neg, add_neg_cancel_right] at h
 
-/-- **Characteristic identity**: for Lipschitz $f$, any jointly $C^1$ reduced Freezing solution
-satisfies $v(t, \xi(t)) = h(t)$ along every characteristic solution on $(a, b) \ni 0$. -/
-theorem characteristic_relation_unique_on_Ioo {K : NNReal} (hf : LipschitzWith K f) {a b : ℝ}
+/-- **Characteristic identity (locally Lipschitz)**: for locally Lipschitz $f$, any jointly $C^1$
+reduced Freezing solution satisfies $v(t, \xi(t)) = h(t)$ along every characteristic solution on
+$(a, b) \ni 0$. -/
+theorem characteristic_relation_unique_on_Ioo
+    (hf : ∀ x : V, ∃ K : NNReal, ∃ U ∈ 𝓝 x, LipschitzOnWith K f U) {a b : ℝ}
     (h0 : (0 : ℝ) ∈ Ioo a b)
     (hv_sol : IsReducedFreezingSolution I (nemytskiiOperator f) v μ u₀ (Ioo a b))
     (hv_smooth : ContMDiffOn (𝓘(ℝ, ℝ).prod I) 𝓘(ℝ, V) 1
@@ -230,9 +238,122 @@ theorem characteristic_relation_unique_on_Ioo {K : NNReal} (hf : LipschitzWith K
   rw [isCharacteristicSystem_iff] at hchar; obtain ⟨hξ0, hh0, hchar_t⟩ := hchar
   obtain ⟨hv0, hv_t⟩ := hasDerivAt_along_characteristic I isOpen_Ioo hv_sol hv_smooth hξ0
     (fun t ht ↦ (hchar_t t ht).1)
-  exact fun t ht ↦ ODE_solution_unique_of_mem_Ioo (v := fun _ ↦ f) (s := fun _ ↦ Set.univ)
-    (fun _ _ ↦ hf.lipschitzOnWith) h0 (fun s hs ↦ ⟨hv_t s hs, mem_univ _⟩)
-    (fun s hs ↦ ⟨(hchar_t s hs).2, mem_univ _⟩) (hv0.trans hh0.symm) ht
+  let u₁ : ℝ → V := fun s ↦ v s (ξ s)
+  have hu₁_cont : ContinuousOn u₁ (Ioo a b) :=
+    fun s hs ↦ (hv_t s hs).continuousAt.continuousWithinAt
+  have hh_cont : ContinuousOn h (Ioo a b) :=
+    fun s hs ↦ (hchar_t s hs).2.continuousAt.continuousWithinAt
+  let S : Set (Ioo a b) := {s | u₁ s.1 = h s.1}
+  have hS_closed : IsClosed S := isClosed_eq
+    (continuousOn_iff_continuous_domRestrict.mp hu₁_cont)
+    (continuousOn_iff_continuous_domRestrict.mp hh_cont)
+  have hS_open : IsOpen S := by
+    rw [isOpen_iff_mem_nhds]; rintro ⟨t₀, ht₀⟩ (ht₀_eq : u₁ t₀ = h t₀)
+    obtain ⟨K, U, hU, hLip⟩ := hf (u₁ t₀)
+    have hu₁_U : ∀ᶠ s in 𝓝 t₀, u₁ s ∈ U :=
+      (hv_t t₀ ht₀).continuousAt.preimage_mem_nhds hU
+    have hh_U : ∀ᶠ s in 𝓝 t₀, h s ∈ U :=
+      (hchar_t t₀ ht₀).2.continuousAt.preimage_mem_nhds (ht₀_eq ▸ hU)
+    have hIoo_mem : ∀ᶠ s in 𝓝 t₀, s ∈ Ioo a b := isOpen_Ioo.mem_nhds ht₀
+    have hev : u₁ =ᶠ[𝓝 t₀] h := ODE_solution_unique_of_eventually (v := fun _ ↦ f)
+      (s := fun _ ↦ U) (Filter.Eventually.of_forall fun _ ↦ hLip)
+      ((hIoo_mem.and hu₁_U).mono fun s ⟨hs, hsU⟩ ↦ ⟨hv_t s hs, hsU⟩)
+      ((hIoo_mem.and hh_U).mono fun s ⟨hs, hsU⟩ ↦ ⟨(hchar_t s hs).2, hsU⟩) ht₀_eq
+    obtain ⟨W, hW_mem, hW_eq⟩ := Filter.eventuallyEq_iff_exists_mem.mp hev
+    exact Filter.mem_of_superset
+      ((continuous_subtype_val.continuousAt (x := (⟨t₀, ht₀⟩ : Ioo a b))).preimage_mem_nhds hW_mem)
+      fun s hs ↦ hW_eq hs
+  have : PreconnectedSpace (Ioo a b) := Subtype.preconnectedSpace isPreconnected_Ioo
+  have hS_univ : S = Set.univ :=
+    IsClopen.eq_univ ⟨hS_closed, hS_open⟩ ⟨⟨0, h0⟩, hv0.trans hh0.symm⟩
+  intro t ht; exact (Set.eq_univ_iff_forall.mp hS_univ) ⟨t, ht⟩
+
+/-- **Characteristic identity ($C^1$ / $C^\infty$)**: for $C^1$ vector fields $f$, any jointly
+$C^1$ reduced Freezing solution satisfies $v(t, \xi(t)) = h(t)$ along every characteristic solution
+on $(a, b) \ni 0$. -/
+theorem characteristic_relation_unique_on_Ioo_of_contDiff (hf : ContDiff ℝ 1 f) {a b : ℝ}
+    (h0 : (0 : ℝ) ∈ Ioo a b)
+    (hv_sol : IsReducedFreezingSolution I (nemytskiiOperator f) v μ u₀ (Ioo a b))
+    (hv_smooth : ContMDiffOn (𝓘(ℝ, ℝ).prod I) 𝓘(ℝ, V) 1
+      (fun p : ℝ × M ↦ v p.1 p.2) (Ioo a b ×ˢ Set.univ)) {x₀ : M} {ξ : ℝ → M} {h : ℝ → V}
+    (hchar : IsCharacteristicSystem I f μ x₀ u₀ ξ h (Ioo a b)) :
+    ∀ t ∈ Ioo a b, v t (ξ t) = h t :=
+  characteristic_relation_unique_on_Ioo I (fun x ↦ by
+    have hder : ∀ᶠ y in 𝓝[Set.univ] x, HasFDerivWithinAt f (fderiv ℝ f y) Set.univ y :=
+      Filter.Eventually.of_forall fun y ↦
+        (hf.differentiable one_ne_zero y).hasFDerivAt.hasFDerivWithinAt
+    have hcont : ContinuousWithinAt (fderiv ℝ f) Set.univ x :=
+      (hf.continuous_fderiv one_ne_zero).continuousAt.continuousWithinAt
+    obtain ⟨K, U, hU, hLip⟩ :=
+      convex_univ.exists_nhdsWithin_lipschitzOnWith_of_hasFDerivWithinAt hder hcont
+    exact ⟨K, U, by simpa only [nhdsWithin_univ] using hU, hLip⟩) h0 hv_sol hv_smooth hchar
+
+/-- **Characteristic identity (globally Lipschitz)**: for globally Lipschitz $f$, any jointly
+$C^1$ reduced Freezing solution satisfies $v(t, \xi(t)) = h(t)$ along every characteristic solution
+on $(a, b) \ni 0$. -/
+theorem characteristic_relation_unique_on_Ioo_of_lipschitzWith {K : NNReal} (hf : LipschitzWith K f)
+    {a b : ℝ} (h0 : (0 : ℝ) ∈ Ioo a b)
+    (hv_sol : IsReducedFreezingSolution I (nemytskiiOperator f) v μ u₀ (Ioo a b))
+    (hv_smooth : ContMDiffOn (𝓘(ℝ, ℝ).prod I) 𝓘(ℝ, V) 1
+      (fun p : ℝ × M ↦ v p.1 p.2) (Ioo a b ×ˢ Set.univ)) {x₀ : M} {ξ : ℝ → M} {h : ℝ → V}
+    (hchar : IsCharacteristicSystem I f μ x₀ u₀ ξ h (Ioo a b)) :
+    ∀ t ∈ Ioo a b, v t (ξ t) = h t :=
+  characteristic_relation_unique_on_Ioo I
+    (fun _ ↦ ⟨K, Set.univ, Filter.univ_mem, hf.lipschitzOnWith⟩) h0 hv_sol hv_smooth hchar
+
+/-- Unconditional non-degenerate joint-hypothesis witness for `IsCharacteristicSystem`,
+`IsReducedFreezingSolution`, and `characteristic_relation_unique_on_Ioo_of_contDiff` on
+`(-1, 1)` with $f = \mathrm{id}$, $\mu \equiv 1$, and $u_0 = \mathrm{id}$. -/
+theorem characteristicSystem_joint_nonvacuity (x₀ : ℝ) :
+    let f : ℝ → ℝ := id
+    let μ : ℝ → (x : ℝ) → TangentSpace 𝓘(ℝ, ℝ) x := fun _ _ ↦ 1
+    let u₀ : ℝ → ℝ := id
+    let v : ℝ → ℝ → ℝ := fun t x ↦ Real.exp t * (x + t)
+    let ξ : ℝ → ℝ := fun t ↦ x₀ - t
+    let h : ℝ → ℝ := fun t ↦ Real.exp t * x₀
+    ContDiff ℝ 1 f ∧
+      IsReducedFreezingSolution 𝓘(ℝ, ℝ) (nemytskiiOperator f) v μ u₀ (Ioo (-1) 1) ∧
+      ContMDiffOn (𝓘(ℝ, ℝ).prod 𝓘(ℝ, ℝ)) 𝓘(ℝ, ℝ) 1
+        (fun p : ℝ × ℝ ↦ v p.1 p.2) (Ioo (-1) 1 ×ˢ Set.univ) ∧
+      IsCharacteristicSystem 𝓘(ℝ, ℝ) f μ x₀ u₀ ξ h (Ioo (-1) 1) ∧
+      (∀ t ∈ Ioo (-1) 1, v t (ξ t) = h t) := by
+  intro f μ u₀ v ξ h
+  have hred : IsReducedFreezingSolution 𝓘(ℝ, ℝ) (nemytskiiOperator f) v μ u₀ (Ioo (-1) 1) := by
+    rw [isReducedFreezingSolution_iff]
+    refine ⟨by ext x; simp [v, u₀], fun t _ x ↦ ⟨?_, ?_⟩⟩
+    · have hd : HasDerivAt (fun s : ℝ ↦ Real.exp s * (x + s))
+          (Real.exp t * (x + t) + Real.exp t * 1) t :=
+        (Real.hasDerivAt_exp t).mul ((hasDerivAt_id t).const_add x)
+      have hmv : mvfderiv 𝓘(ℝ, ℝ) (v t) x (μ t x) = Real.exp t := by
+        have hvx : HasDerivAt (v t) (Real.exp t * 1) x :=
+          ((hasDerivAt_id x).add_const t).const_mul (Real.exp t)
+        rw [mvfderiv_eq_fderiv, hvx.hasFDerivAt.fderiv]
+        change (ContinuousLinearMap.smulRight (1 : ℝ →L[ℝ] ℝ) (Real.exp t * 1)) (1 : ℝ) =
+          Real.exp t
+        simp
+      rw [nemytskiiOperator_apply, hmv]
+      simpa [f, v] using hd
+    · have hdiff : DifferentiableAt ℝ (fun y : ℝ ↦ Real.exp t * (y + t)) x :=
+        (differentiableAt_id.add (differentiableAt_const t)).const_mul (Real.exp t)
+      exact hdiff.mdifferentiableAt
+  have hvs : ContMDiffOn (𝓘(ℝ, ℝ).prod 𝓘(ℝ, ℝ)) 𝓘(ℝ, ℝ) 1
+      (fun p : ℝ × ℝ ↦ v p.1 p.2) (Ioo (-1) 1 ×ˢ Set.univ) :=
+    ((Real.contDiff_exp.contMDiff.comp contMDiff_fst).mul
+      (contMDiff_snd.add contMDiff_fst)).contMDiffOn
+  have hchar : IsCharacteristicSystem 𝓘(ℝ, ℝ) f μ x₀ u₀ ξ h (Ioo (-1) 1) := by
+    rw [isCharacteristicSystem_iff]
+    refine ⟨by simp [ξ], by simp [h, u₀], fun t _ ↦ ⟨?_, ?_⟩⟩
+    · have hξf : HasFDerivAt ξ ((1 : ℝ →L[ℝ] ℝ).smulRight (-μ t (ξ t))) t :=
+        ((hasFDerivAt_const x₀ t).sub (hasFDerivAt_id t)).congr_fderiv (by
+          ext
+          rw [sub_apply, zero_apply, zero_sub, ContinuousLinearMap.id_apply]
+          change -1 = ((1 : ℝ →L[ℝ] ℝ) (1 : ℝ)) • (-1 : ℝ)
+          simp)
+      exact hξf.hasMFDerivAt
+    · simpa [f, h] using (Real.hasDerivAt_exp t).mul_const x₀
+  exact ⟨contDiff_id, hred, hvs, hchar,
+    characteristic_relation_unique_on_Ioo_of_contDiff 𝓘(ℝ, ℝ) contDiff_id (by norm_num)
+      hred hvs hchar⟩
 end CharTheorems
 
 /-- **Converse characteristic reconstruction**: composing a jointly $C^1$ family $h(t, x_0)$ of
@@ -249,15 +370,21 @@ theorem isReducedFreezingSolution_of_characteristics {n : ℕ∞ω} (hn : n ≠ 
       IsReducedFreezingSolution I (nemytskiiOperator f) (fun t x ↦ h t (g t x)) μ u₀ S := by
   refine ⟨fun t x₀ ↦ by simp only [(g t).apply_symm_apply], ?_⟩
   rw [isReducedFreezingSolution_iff]
-  refine ⟨funext fun x ↦ by simp only [hg0, Diffeomorph.one_apply, hh0], fun t ht x ↦ ?_⟩
-  have hraw := hasDerivAt_comp_spacetime hS hh_smooth ht (hg_ode t ht x) (hh_ode t ht (g t x))
-  have hdx : mvfderiv I (h t) (g t x) (mfderiv I I (g t) x (μ t x)) =
-      mvfderiv I (fun y ↦ h t (g t y)) x (μ t x) := by
-    rw [mvfderiv_apply_eq_mfderiv_apply, mvfderiv_apply_eq_mfderiv_apply]
-    change mfderiv I 𝓘(ℝ, V) (h t) (g t x) (mfderiv I I (g t) x (μ t x)) =
-      mfderiv I 𝓘(ℝ, V) ((h t) ∘ (g t)) x (μ t x)
-    rw [(g t).mfderiv_comp_diffeomorph hn (h t) x, ContinuousLinearMap.comp_apply]
-  rw [nemytskiiOperator_apply]; rwa [hdx] at hraw
+  refine ⟨funext fun x ↦ by simp only [hg0, Diffeomorph.one_apply, hh0], fun t ht x ↦ ⟨?_, ?_⟩⟩
+  · have hraw := hasDerivAt_comp_spacetime hS hh_smooth ht (hg_ode t ht x) (hh_ode t ht (g t x))
+    have hdx : mvfderiv I (h t) (g t x) (mfderiv I I (g t) x (μ t x)) =
+        mvfderiv I (fun y ↦ h t (g t y)) x (μ t x) := by
+      rw [mvfderiv_apply_eq_mfderiv_apply, mvfderiv_apply_eq_mfderiv_apply]
+      change mfderiv I 𝓘(ℝ, V) (h t) (g t x) (mfderiv I I (g t) x (μ t x)) =
+        mfderiv I 𝓘(ℝ, V) ((h t) ∘ (g t)) x (μ t x)
+      rw [(g t).mfderiv_comp_diffeomorph hn (h t) x, ContinuousLinearMap.comp_apply]
+    rw [nemytskiiOperator_apply]; rwa [hdx] at hraw
+  · have hS_open : IsOpen (S ×ˢ (Set.univ : Set M)) := hS.prod isOpen_univ
+    have hh_prod : MDifferentiableAt (𝓘(ℝ, ℝ).prod I) 𝓘(ℝ, V)
+        (fun p : ℝ × M ↦ h p.1 p.2) (t, g t x) :=
+      (hh_smooth.contMDiffAt (hS_open.mem_nhds ⟨ht, mem_univ _⟩)).mdifferentiableAt one_ne_zero
+    exact (hh_prod.comp (g t x) (mdifferentiableAt_const.prodMk mdifferentiableAt_id)).comp x
+      ((g t).mdifferentiable hn x)
 end MethodOfCharacteristics
 /-! ### Lax–Wendroff discretization, IMEX coupling, and cyclic tridiagonal system -/
 section LaxWendroffDiscretization
@@ -788,9 +915,13 @@ theorem orthoPhase_unique_and_stationary_freezing_of_collinear {d : ℕ}
   · rw [orthoPhaseFunc_apply, nemytskiiOperator_apply, hcol x, hν x,
       h1d x ((tangentSpaceCastModel 𝓘(ℝ) x).symm (c x)),
       ContinuousLinearEquiv.apply_symm_apply, neg_smul, neg_add_cancel, inner_zero_left]
-  · rw [isReducedFreezingSolution_iff]; refine ⟨rfl, fun t _ x ↦ ?_⟩
-    rw [nemytskiiOperator_apply, hcol x, h1d x ((tangentSpaceCastModel 𝓘(ℝ) x).symm (c x)),
-      ContinuousLinearEquiv.apply_symm_apply, neg_smul, neg_add_cancel]
-    exact hasDerivAt_const t (u₀ x)
+  · rw [isReducedFreezingSolution_iff]; refine ⟨rfl, fun t _ x ↦ ⟨?_, ?_⟩⟩
+    · rw [nemytskiiOperator_apply, hcol x, h1d x ((tangentSpaceCastModel 𝓘(ℝ) x).symm (c x)),
+        ContinuousLinearEquiv.apply_symm_apply, neg_smul, neg_add_cancel]
+      exact hasDerivAt_const t (u₀ x)
+    · by_contra hnd
+      have h0 : mvfderiv 𝓘(ℝ) u₀ x ((tangentSpaceCastModel 𝓘(ℝ) x).symm 1) = 0 := by
+        rw [mvfderiv_apply_eq_mfderiv_apply, mfderiv_zero_of_not_mdifferentiableAt hnd]; rfl
+      exact hreg x h0
 end OscillatorExamples
 end Papers.arxiv_2607_06536

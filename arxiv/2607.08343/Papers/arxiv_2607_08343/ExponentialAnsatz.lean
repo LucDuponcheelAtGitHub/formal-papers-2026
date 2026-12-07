@@ -4,7 +4,7 @@ Source paper attribution (adapted work):
 Adapted (AI-generated Lean 4 formalization) from:
   Alexandre Landry,
   "Chaplygin and Polytropic Kantowski--Sachs Solutions in Teleparallel F(T) Gravity",
-  arXiv:2607.08343 (v1), https://arxiv.org/abs/2607.08343v1.
+  arXiv:2607.08343 (v2), https://arxiv.org/abs/2607.08343v2.
 Original paper copyright (c) 2026 the author(s), licensed under
 Creative Commons Attribution 4.0 International (CC BY 4.0)
 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
@@ -24,9 +24,9 @@ import Mathlib.Analysis.SpecialFunctions.Pow.Deriv
 /-!
 # Exponential Kantowski--Sachs Ansatz and Fluid Densities in `X`
 
-This module formalizes Subsection 5.1 (`\label{EXPansatz}`–`\label{VofX}`, Eqs. (61)–(66)) and
+This module formalizes Subsection 5.1 (Eqs. (61)–(66)) and
 the shifted-invariant matter density profiles (Eqs. (67), (73), (74), (76), (78) and Table 3) of
-`arXiv:2607.08343v1`.
+`arXiv:2607.08343v2`.
 
 ## Main declarations
 
@@ -53,18 +53,18 @@ the shifted-invariant matter density profiles (Eqs. (67), (73), (74), (76), (78)
 
 ## Source correspondence
 
-* `\label{sect5}` (Section 5, Subsection 5.1 & fluid density profiles in `X`):
-  - `\label{EXPansatz}` (Eq. (61)): `expScale`, `hasDerivAt_expScale`, `deriv_expScale`,
-    `hubbleRate_expScale`.
+* Section 5 (Subsection 5.1 & fluid density profiles in `X`):
+  - Eq. (61) (`chaplygin_polytropic_KS_FTvarxiv.tex:813-818`): `expScale`,
+    `hasDerivAt_expScale`, `deriv_expScale`, `hubbleRate_expScale`.
   - Eqs. (62)--(64): `expDeSitterT0`, `expShiftedX`, `expShiftedXOfTime`,
     `ksTorsionScalar_expScale`, `expShiftedX_ksTorsionScalar_expScale`, `expShiftedXOfTime_pos`.
-  - Eq. (65) & `\label{VofX}` (Eq. (66)): `expTimeOfX`, `expVX`, `expVolumeOfX`,
+  - Eqs. (65)--(66): `expTimeOfX`, `expVX`, `expVolumeOfX`,
     `expTimeOfX_expShiftedXOfTime`, `expShiftedXOfTime_expTimeOfX`, `ksVolume_expScale`,
     `ksVolume_expScale_comp_expTimeOfX`.
-  - `\label{rhoChapX}` (Eq. (67)): `expChaplyginBX`, `expChaplyginDensityX`,
+  - Eq. (67): `expChaplyginBX`, `expChaplyginDensityX`,
     `chaplyginDensityV_expVolumeOfX`, `expChaplyginEarlyDensityX`, `expChaplyginDensityX_zero_A`,
     `tendsto_expChaplyginDensityX_early_ratio`, `expChaplyginLateDensityX`.
-  - `\label{rhopolyX}` (Eq. (73)), Eq. (74), Eq. (76), `\label{eqn78}` (Eq. (78)), and Table 3:
+  - Eqs. (73)--(74), (76), (78), and Table 3 (`chaplygin_polytropic_KS_FTvarxiv.tex:922-938`):
     `expModChaplyginBX`, `expModChaplyginDensityX`, `expModChaplyginEarlyDensityX`,
     `modChaplyginDensityV_expVolumeOfX`, `expModChaplyginDensityX_zero_A`,
     `tendsto_expModChaplyginDensityX_early_ratio`, `expPolytropicCX`,

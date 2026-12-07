@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Hong Liu, "Ramp, Plateau, and Wormholes
-   without Averaging, and Hyper-non-perturbative Structures in Gravity", arXiv:2608.02743 (v1),
+   without Averaging, and Hyper-non-perturbative Structures in Gravity", arXiv:2608.02743 (v2),
    https://arxiv.org/abs/2608.02743. Original paper copyright (c) 2026 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -24,7 +24,7 @@ import Mathlib.NumberTheory.Harmonic.GammaDeriv
 /-!
 # JT Gravity Double-Trumpet Amplitude and Regularized Baby-Universe Propagator
 
-Formalization of Sections 4.3.2 and 4.4.1 (propagator part) of `arXiv:2608.02743v1`
+Formalization of Sections 4.3.2 and 4.4.1 (propagator part) of `arXiv:2608.02743v2`
 (`erratic_draft_revised.tex`):
 
 * JT double-trumpet wormhole amplitude `Z_DT(β₁, β₂)` (`eq 4.49`).
@@ -37,7 +37,7 @@ Formalization of Sections 4.3.2 and 4.4.1 (propagator part) of `arXiv:2608.02743
 
 * `erratic_draft_revised.tex`: `\label{dtr}`, `\label{jtgx}` (Sec. 4.3.2 &
   4.4.1, fn 15).
-* Reference version: `arXiv:2608.02743v1`.
+* Reference version: `arXiv:2608.02743v2`.
 
 ## Formalization Notes
 

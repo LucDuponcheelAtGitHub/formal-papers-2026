@@ -52,8 +52,8 @@ This module formalizes Lemmas `lem:sep` (`lem:derivative_separation_2`) and `lem
 Corresponds to `main_34_.tex` (Subsection "Dynamics outside
 $W_\delta$"):
 
-- `\label{lem:sep}`, `\label{lem:derivative_separation_2}`: `uniform_derivative_separation`.
-- `\label{lem:exit}`, `\label{lem:exit_time_2}`: `uniform_exit_time`, `uniform_exit_time_from`.
+- Lemma 9: `uniform_derivative_separation`.
+- Lemma 10: `uniform_exit_time`, `uniform_exit_time_from`.
 
 ## Formalization Notes
 

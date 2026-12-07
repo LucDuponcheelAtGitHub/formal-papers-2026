@@ -135,32 +135,21 @@ instance : Module ℝ (DirichletH10 Omega) :=
     { toFun := toW1p0, map_zero' := toW1p0_zero, map_add' := toW1p0_add }
     toW1p0_smul
 
-/-- The Dirichlet gradient inner product on `H^1_0(\Omega)`. -/
-instance : Inner ℝ (DirichletH10 Omega) where
-  inner u v :=
-    ⟪TauCeti.W1p.gradient (u.toW1p0 : TauCeti.W1p volume Omega 2),
-      TauCeti.W1p.gradient (v.toW1p0 : TauCeti.W1p volume Omega 2)⟫_ℝ
+private def innerRaw (u v : DirichletH10 Omega) : ℝ :=
+  ⟪TauCeti.W1p.gradient (u.toW1p0 : TauCeti.W1p volume Omega 2),
+    TauCeti.W1p.gradient (v.toW1p0 : TauCeti.W1p volume Omega 2)⟫_ℝ
 
-/-- Unfolding formula for the Dirichlet gradient inner product. -/
-theorem inner_def (u v : DirichletH10 Omega) :
-    ⟪u, v⟫_ℝ =
-      ⟪TauCeti.W1p.gradient (u.toW1p0 : TauCeti.W1p volume Omega 2),
-        TauCeti.W1p.gradient (v.toW1p0 : TauCeti.W1p volume Omega 2)⟫_ℝ :=
-  rfl
-
-/-- Additivity of the Dirichlet inner product in the first argument. -/
-theorem inner_add_left (u v w : DirichletH10 Omega) :
-    ⟪u + v, w⟫_ℝ = ⟪u, w⟫_ℝ + ⟪v, w⟫_ℝ := by
-  simp only [inner_def, toW1p0_add, Submodule.coe_add, TauCeti.W1p.gradient_add,
+private lemma innerRaw_add_left (u v w : DirichletH10 Omega) :
+    innerRaw (u + v) w = innerRaw u w + innerRaw v w := by
+  simp only [innerRaw, toW1p0_add, Submodule.coe_add, TauCeti.W1p.gradient_add,
     _root_.inner_add_left]
 
-/-- Scalar homogeneity of the Dirichlet inner product in the first argument. -/
-theorem inner_smul_left (r : ℝ) (u v : DirichletH10 Omega) :
-    ⟪r • u, v⟫_ℝ = r * ⟪u, v⟫_ℝ := by
+private lemma innerRaw_smul_left (r : ℝ) (u v : DirichletH10 Omega) :
+    innerRaw (r • u) v = r * innerRaw u v := by
   have hgrad : TauCeti.W1p.gradient ((r • u).toW1p0 : TauCeti.W1p volume Omega 2) =
       r • TauCeti.W1p.gradient (u.toW1p0 : TauCeti.W1p volume Omega 2) := by
     simp only [toW1p0_smul, Submodule.coe_smul, ← TauCeti.W1p.gradientL_apply, map_smul]
-  simp only [inner_def, hgrad, _root_.inner_smul_left, RCLike.conj_to_real]
+  simp only [innerRaw, hgrad, _root_.inner_smul_left, RCLike.conj_to_real]
 
 end Algebraic
 
@@ -200,9 +189,10 @@ private lemma norm_value_le_poincareConstRaw
         ‖TauCeti.W1p.gradient (u : TauCeti.W1p volume Omega 2)‖ :=
   (exists_poincare_raw (Omega := Omega)).choose_spec.2 u
 
-private lemma inner_self_eq_zero_iff (u : DirichletH10 Omega) : ⟪u, u⟫_ℝ = 0 ↔ u = 0 := by
+private lemma innerRaw_self_eq_zero_iff (u : DirichletH10 Omega) :
+    innerRaw u u = 0 ↔ u = 0 := by
   refine ⟨fun hu ↦ ?_, fun hu ↦ ?_⟩
-  · simp only [inner_def, inner_self_eq_zero] at hu
+  · simp only [innerRaw, inner_self_eq_zero] at hu
     have hval : TauCeti.W1p.value (u.toW1p0 : TauCeti.W1p volume Omega 2) = 0 := by
       rw [← norm_le_zero_iff]
       calc
@@ -221,23 +211,23 @@ private lemma inner_self_eq_zero_iff (u : DirichletH10 Omega) : ⟪u, u⟫_ℝ =
     apply DirichletH10.ext
     exact Subtype.ext (TauCeti.W1p.ext hval0 hgrad0)
   · subst hu
-    simp only [inner_def, toW1p0_zero, Submodule.coe_zero, ← TauCeti.W1p.gradientL_apply,
+    simp only [innerRaw, toW1p0_zero, Submodule.coe_zero, ← TauCeti.W1p.gradientL_apply,
       map_zero, inner_zero_left]
 
 /-- Inner product space core on `DirichletH10 Omega` induced by the Dirichlet gradient form. -/
 @[instance_reducible]
 def innerCore : InnerProductSpace.Core ℝ (DirichletH10 Omega) where
-  inner u v := ⟪u, v⟫_ℝ
+  inner := innerRaw
   conj_inner_symm u v := by
-    simp only [inner_def, starRingEnd_apply, star_trivial]
+    simp only [innerRaw, starRingEnd_apply, star_trivial]
     exact real_inner_comm _ _
   re_inner_nonneg u := by
-    simp only [inner_def, RCLike.re_to_real]
+    simp only [innerRaw, RCLike.re_to_real]
     exact real_inner_self_nonneg
-  definite u hu := (inner_self_eq_zero_iff u).mp hu
-  add_left := inner_add_left
+  definite u hu := (innerRaw_self_eq_zero_iff u).mp hu
+  add_left := innerRaw_add_left
   smul_left u v r := by
-    simp only [inner_smul_left, starRingEnd_apply, star_trivial]
+    simp only [innerRaw_smul_left, starRingEnd_apply, star_trivial]
 
 /-- Normed additive commutative group structure on `H^1_0(\Omega)` induced by the Dirichlet
 gradient norm. -/
@@ -247,6 +237,24 @@ instance instNormedAddCommGroup : NormedAddCommGroup (DirichletH10 Omega) :=
 /-- Real Hilbert space inner product structure on `H^1_0(\Omega)`. -/
 instance instInnerProductSpace : InnerProductSpace ℝ (DirichletH10 Omega) :=
   InnerProductSpace.ofCore (innerCore (Omega := Omega)).toCore
+
+/-- Unfolding formula for the Dirichlet gradient inner product. -/
+theorem inner_def (u v : DirichletH10 Omega) :
+    ⟪u, v⟫_ℝ =
+      ⟪TauCeti.W1p.gradient (u.toW1p0 : TauCeti.W1p volume Omega 2),
+        TauCeti.W1p.gradient (v.toW1p0 : TauCeti.W1p volume Omega 2)⟫_ℝ := by
+  change innerRaw u v = _
+  rfl
+
+/-- Additivity of the Dirichlet inner product in the first argument. -/
+theorem inner_add_left (u v w : DirichletH10 Omega) :
+    ⟪u + v, w⟫_ℝ = ⟪u, w⟫_ℝ + ⟪v, w⟫_ℝ :=
+  innerRaw_add_left u v w
+
+/-- Scalar homogeneity of the Dirichlet inner product in the first argument. -/
+theorem inner_smul_left (r : ℝ) (u v : DirichletH10 Omega) :
+    ⟪r • u, v⟫_ℝ = r * ⟪u, v⟫_ℝ :=
+  innerRaw_smul_left r u v
 
 /-- The Dirichlet norm on `H^1_0(\Omega)` equals the `L^2(\Omega)` norm of the weak gradient. -/
 theorem norm_def (u : DirichletH10 Omega) :

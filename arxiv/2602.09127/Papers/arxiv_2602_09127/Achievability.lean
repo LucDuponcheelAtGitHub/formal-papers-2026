@@ -1,8 +1,8 @@
 module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Lei You, "Epistemic Throughput: Fundamental
-   Limits of Attention-Constrained Inference", arXiv:2602.09127 (v1),
-   https://arxiv.org/abs/2602.09127v1. Original paper copyright (c) 2026 the author(s), licensed
+   Limits of Attention-Constrained Inference", arXiv:2602.09127 (v2),
+   https://arxiv.org/abs/2602.09127v2. Original paper copyright (c) 2026 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
    statements and proofs translated and formalized in Lean 4; no endorsement by the original
@@ -29,7 +29,7 @@ import Papers.arxiv_2602_09127.TopScoreAsymptotics
 Joint $(\varepsilon \to 0^+, K \to \infty)$ achievability family `WeakScreeningFamily`, mutual
 independence and monotone score-ranking invariance of top-$B$ verification under decoupled
 weak-screening channels, Theorem 8 (`thm:score-achievability`, `eq:score-achievability`), and
-Corollary 9 (`cor:tight-sqrt`, `eq:inner-sqrt` and `eq:outer-sqrt`) for `arXiv:2602.09127v1`.
+Corollary 9 (`cor:tight-sqrt`, `eq:inner-sqrt` and `eq:outer-sqrt`) for `arXiv:2602.09127v2`.
 
 ## Main declarations
 

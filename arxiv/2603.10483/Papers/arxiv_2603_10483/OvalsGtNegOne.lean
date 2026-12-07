@@ -69,37 +69,37 @@ Index Material*, `arXiv:2603.10483v1`, under standard Lean axioms.
   `Papers.«arxiv-2603.10483».semiHyperboloidProfile_cartesian`,
   `Papers.«arxiv-2603.10483».exists_lipschitzOnWith_of_admissibleEqNegOne`,
   `Papers.«arxiv-2603.10483».counterexample_lem6_7`: critical $\kappa = -1$ semi-hyperboloid
-  equation, repaired uniform Lipschitz theorem, and counterexample to `\label{lem6.7}`.
+  equation, repaired uniform Lipschitz theorem, and counterexample to `Lemma 6.7`.
 
 ## Source correspondence
 
-* `\label{Section 3.2}`, `\label{def3.3}`, `\label{lem3.3}`:
+* `Section 3.2`, `Definition 3.3`, `Lemma 3.3`:
   `ovalProfileGtNegOne_cartesian`, `ovalProfileGtNegOne_ge_min`, `ovalProfileGtNegOne_eq_min`,
   `ovalProfileGtNegOne_le_max`, `ovalProfileGtNegOne_eq_max`,
   `norm_sub_ovalProfileGtNegOne_ge_min`, `norm_sub_ovalProfileGtNegOne_eq_min`,
   `norm_sub_ovalProfileGtNegOne_le_max`, `norm_sub_ovalProfileGtNegOne_eq_max`,
   `counterexample_lem3_3_d`, `lt_inner_of_isSupportingOvalGtNegOne`.
-* `\label{lem3.4}`: `exists_lipschitzOnWith_of_admissibleGtNegOne`,
+* `Lemma 3.4`: `exists_lipschitzOnWith_of_admissibleGtNegOne`,
   `measure_refractorSingularSet_eq_zero_of_gt_neg_one`.
-* `\label{def3.4}`, `\label{rem3.2}`: `iUnion_refractorMapGtNegOne_subset`,
+* `Definition 3.4`, `Remark 3.2`: `iUnion_refractorMapGtNegOne_subset`,
   `iUnion_refractorMapGtNegOne_eq_closure`, `traceMapGtNegOne_closure_eq`.
-* `\label{rem3.3}`, `\label{rem4.3}`, `\label{prop4.2}`:
+* `Remark 3.3`, `Remark 4.3`, `Proposition 4.2`:
   `ovalProfileGtNegOne_snell_and_tangent_orthogonality`,
   `regularPoint_snell_and_normal_of_gt_neg_one`,
   `subsingleton_refractorMapGtNegOne_of_notMem_singularSet`.
-* `\label{Section 6.3}`, `\label{def6.1}`, `\label{lem6.7}`:
+* `Section 6.3`, `Definition 6.1`, `Lemma 6.7`:
   `semiHyperboloidProfile_pos`, `semiHyperboloidProfile_cartesian`,
   `exists_lipschitzOnWith_of_admissibleEqNegOne`, `counterexample_lem6_7`.
 
 ## Formalization notes
 
-* In `\label{lem3.3}` (d) (`arXiv:2603.10483v1`), the upper bound
+* In `Lemma 3.3(d)` (`arXiv:2603.10483v1`), the upper bound
   $\|P - h_\kappa(x, P, b) x\| \le \sqrt{\|P\|^2 - b^2} / \sqrt{1 - \kappa^2}$ is stated over all
   $x \in S^{n-1}$ rather than on the refracting oval cap $\{x \in S^{n-1} : \langle x, P \rangle
   \ge b\}$ (`counterexample_lem3_3_d`); restricting to $b \le \langle x, P \rangle$ yields the sharp
   maximum and boundary attainment (`norm_sub_ovalProfileGtNegOne_le_max`,
   `norm_sub_ovalProfileGtNegOne_eq_max`).
-* In `\label{lem6.7}` (`arXiv:2603.10483v1`), $|b - \langle x, P \rangle|^{-1}$ is bounded above
+* In `Lemma 6.7` (`arXiv:2603.10483v1`), $|b - \langle x, P \rangle|^{-1}$ is bounded above
   by $|b - \|P\||^{-1}$, reversing the inequality since $0 < \langle x, P \rangle - b \le
   \|P\| - b$. Theorem `counterexample_lem6_7` gives a concrete admissible semi-hyperboloid
   refractor in $\mathbb{R}^2$ refuting $\frac{1}{2} |(b + \|P\|)\|P\| / (b - \|P\|)|$, and
@@ -529,7 +529,7 @@ theorem norm_sub_ovalProfileGtNegOne_le_max {n : ℕ} {κ : ℝ}
   exact le_of_mul_le_mul_left (a := -κ) (by linarith) (by linarith)
 
 /-- Attainment of the minimum of $\|P - h_\kappa(x, P, b) x\|$ on $S^{n-1}$ at $\|P\|^{-1} P$
-(`\label{lem3.3}` (c)). -/
+(`Lemma 3.3(c)`). -/
 theorem norm_sub_ovalProfileGtNegOne_eq_min {n : ℕ} {κ : ℝ} {P : EuclideanSpace ℝ (Fin n)} {b : ℝ}
     (hκ₁ : -1 < κ) (hκ₀ : κ < 0) (hb₁ : κ * ‖P‖ < b) (hb₂ : b < ‖P‖) :
     ‖P - ovalProfileGtNegOne κ (‖P‖⁻¹ • P) P b • (‖P‖⁻¹ • P)‖ =
@@ -555,7 +555,7 @@ theorem norm_sub_ovalProfileGtNegOne_eq_min {n : ℕ} {κ : ℝ} {P : EuclideanS
   exact mul_left_cancel₀ h1 hmul
 
 /-- Attainment of the maximum of $\|P - h_\kappa(x, P, b) x\|$ on the cap boundary
-$\langle x, P \rangle = b$ for $x \in S^{n-1}$ (`\label{lem3.3}` (d)). -/
+$\langle x, P \rangle = b$ for $x \in S^{n-1}$ (`Lemma 3.3(d)`). -/
 theorem norm_sub_ovalProfileGtNegOne_eq_max {n : ℕ} {κ : ℝ}
     {x P : EuclideanSpace ℝ (Fin n)} {b : ℝ}
     (hκ₁ : -1 < κ) (hκ₀ : κ < 0) (hb₁ : κ * ‖P‖ < b) (hb₂ : b < ‖P‖)
@@ -592,7 +592,7 @@ theorem norm_sub_ovalProfileGtNegOne_eq_max {n : ℕ} {κ : ℝ}
 
 /-- Concrete counterexample in $\mathbb{R}^2$ showing that over the full sphere $S^{n-1}$
 (without the oval cap restriction $b \le \langle x, P \rangle$), $\|P - h_\kappa(x, P, b) x\|$
-can exceed $\sqrt{\|P\|^2 - b^2} / \sqrt{1 - \kappa^2}$ (`\label{lem3.3}` (d)). -/
+can exceed $\sqrt{\|P\|^2 - b^2} / \sqrt{1 - \kappa^2}$ (`Lemma 3.3(d)`). -/
 theorem counterexample_lem3_3_d :
     ∃ (κ : ℝ) (P x : EuclideanSpace ℝ (Fin 2)) (b : ℝ),
       -1 < κ ∧ κ < 0 ∧ κ * ‖P‖ < b ∧ b < ‖P‖ ∧

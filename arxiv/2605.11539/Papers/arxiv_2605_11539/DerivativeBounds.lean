@@ -1,7 +1,7 @@
 module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Omer Angel, Gourab Ray, Yinon Spinka, "A
-   noisy min-max game on trees", arXiv:2605.11539, https://arxiv.org/abs/2605.11539. Original
+   noisy min-max game on trees", arXiv:2605.11539v1, https://arxiv.org/abs/2605.11539. Original
    paper copyright (c) 2026 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -22,36 +22,36 @@ import Mathlib.Tactic
 
 This module formalizes the Banach-space formulation, exact Fréchet derivative, partial-derivative
 box enclosures, and outer row-sum bounds from Section 5.1 of Angel, Ray, and Spinka
-(`arXiv:2605.11539`) on $\ell_\infty(2\mathbb{Z})$, modeled canonically as
+(`arXiv:2605.11539v1`) on $\ell_\infty(2\mathbb{Z})$, modeled canonically as
 `BoundedContinuousFunction ℤ ℝ` (`ℤ →ᵇ ℝ`, indexing even integers $2k$ by $k : \mathbb{Z}$), in
 Lean with standard Lean axioms.
 
 ## Main declarations
 
-* `Papers.«arxiv-2605.11539».evenSeqOfCdf`, `Papers.«arxiv-2605.11539».psiEven`,
-  `Papers.«arxiv-2605.11539».psiEven_evenSeqOfCdf`: embedding integer CDFs into `ℤ →ᵇ ℝ` and the
+* `Papers.arxiv_2605_11539.evenSeqOfCdf`, `Papers.arxiv_2605_11539.psiEven`,
+  `Papers.arxiv_2605_11539.psiEven_evenSeqOfCdf`: embedding integer CDFs into `ℤ →ᵇ ℝ` and the
   full-round operator $\Psi$ on even-indexed sequences.
-* `Papers.«arxiv-2605.11539».innerH`, `Papers.«arxiv-2605.11539».factorJ`,
-  `Papers.«arxiv-2605.11539».dRoundStepG_x`, `Papers.«arxiv-2605.11539».dRoundStepG_y`,
-  `Papers.«arxiv-2605.11539».dRoundStepG_z`, `Papers.«arxiv-2605.11539».dPsiOp`,
-  `Papers.«arxiv-2605.11539».hasFDerivAt_psiEven`: exact partial derivatives of $g(x,y,z)$ and
+* `Papers.arxiv_2605_11539.innerH`, `Papers.arxiv_2605_11539.factorJ`,
+  `Papers.arxiv_2605_11539.dRoundStepGX`, `Papers.arxiv_2605_11539.dRoundStepGY`,
+  `Papers.arxiv_2605_11539.dRoundStepGZ`, `Papers.arxiv_2605_11539.dPsiOp`,
+  `Papers.arxiv_2605_11539.hasFDerivAt_psiEven`: exact partial derivatives of $g(x,y,z)$ and
   global Fréchet differentiability of `psiEven d` on `ℤ →ᵇ ℝ`.
-* `Papers.«arxiv-2605.11539».dRoundStepG_x_mem_Icc`,
-  `Papers.«arxiv-2605.11539».dRoundStepG_y_mem_Icc`,
-  `Papers.«arxiv-2605.11539».dRoundStepG_z_mem_Icc`,
-  `Papers.«arxiv-2605.11539».lem_upper_bound_derivative`,
-  `Papers.«arxiv-2605.11539».dPsiOp_rowSum`,
-  `Papers.«arxiv-2605.11539».dPsiOp_rowSum_le_of_gt`,
-  `Papers.«arxiv-2605.11539».dPsiOp_rowSum_le_of_lt`: box bounds on the partial derivatives and
+* `Papers.arxiv_2605_11539.dRoundStepG_x_mem_Icc`,
+  `Papers.arxiv_2605_11539.dRoundStepG_y_mem_Icc`,
+  `Papers.arxiv_2605_11539.dRoundStepG_z_mem_Icc`,
+  `Papers.arxiv_2605_11539.lem_upper_bound_derivative`,
+  `Papers.arxiv_2605_11539.dPsiOpRowSum`,
+  `Papers.arxiv_2605_11539.dPsiOp_rowSum_le_of_gt`,
+  `Papers.arxiv_2605_11539.dPsiOp_rowSum_le_of_lt`: box bounds on the partial derivatives and
   outer row-sum bounds for monotone CDF sequences.
 
 ## Source correspondence
 
 * Section 5.1, Equations (9)–(10) (`minmax_tree.tex`, lines 930–963): `innerH`, `factorJ`,
-  `dRoundStepG_x`, `dRoundStepG_y`, `dRoundStepG_z`, `dPsiOp`, `hasFDerivAt_psiEven`.
+  `dRoundStepGX`, `dRoundStepGY`, `dRoundStepGZ`, `dPsiOp`, `hasFDerivAt_psiEven`.
 * Section 5.1, Lemma 5.2 (`minmax_tree.tex`, lines 965–975): `dRoundStepG_x_mem_Icc`,
   `dRoundStepG_y_mem_Icc`, `dRoundStepG_z_mem_Icc`, `lem_upper_bound_derivative`.
-* Section 5.1, Lemma 5.3 (`minmax_tree.tex`, lines 977–997): `dPsiOp_rowSum`,
+* Section 5.1, Lemma 5.3 (`minmax_tree.tex`, lines 977–997): `dPsiOpRowSum`,
   `dPsiOp_rowSum_le_of_gt`, `dPsiOp_rowSum_le_of_lt`.
 -/
 
@@ -185,36 +185,36 @@ theorem factorJ_def (d : ℕ) (x y : ℝ) :
     factorJ d x y = (1 - (x + y) / 2) ^ (d - 1) := by rfl
 
 /-- Partial derivative $\partial_x g(x, y, z) = \frac{d^2}{4} H(x,y,z)^{d-1} j(x,y)$. -/
-noncomputable def dRoundStepG_x (d : ℕ) (x y z : ℝ) : ℝ :=
+noncomputable def dRoundStepGX (d : ℕ) (x y z : ℝ) : ℝ :=
   ((d : ℝ) ^ 2 / 4) * innerH d x y z ^ (d - 1) * factorJ d x y
 
 /-- Partial derivative $\partial_y g(x, y, z) = \frac{d^2}{4} H(x,y,z)^{d-1} (j(x,y)+j(y,z))$. -/
-noncomputable def dRoundStepG_y (d : ℕ) (x y z : ℝ) : ℝ :=
+noncomputable def dRoundStepGY (d : ℕ) (x y z : ℝ) : ℝ :=
   ((d : ℝ) ^ 2 / 4) * innerH d x y z ^ (d - 1) * (factorJ d x y + factorJ d y z)
 
 /-- Partial derivative $\partial_z g(x, y, z) = \frac{d^2}{4} H(x,y,z)^{d-1} j(y,z)$. -/
-noncomputable def dRoundStepG_z (d : ℕ) (x y z : ℝ) : ℝ :=
+noncomputable def dRoundStepGZ (d : ℕ) (x y z : ℝ) : ℝ :=
   ((d : ℝ) ^ 2 / 4) * innerH d x y z ^ (d - 1) * factorJ d y z
 
 theorem dRoundStepG_x_def (d : ℕ) (x y z : ℝ) :
-    dRoundStepG_x d x y z = ((d : ℝ) ^ 2 / 4) * innerH d x y z ^ (d - 1) * factorJ d x y := by rfl
+    dRoundStepGX d x y z = ((d : ℝ) ^ 2 / 4) * innerH d x y z ^ (d - 1) * factorJ d x y := by rfl
 
 theorem dRoundStepG_y_def (d : ℕ) (x y z : ℝ) :
-    dRoundStepG_y d x y z =
+    dRoundStepGY d x y z =
       ((d : ℝ) ^ 2 / 4) * innerH d x y z ^ (d - 1) * (factorJ d x y + factorJ d y z) := by rfl
 
 theorem dRoundStepG_z_def (d : ℕ) (x y z : ℝ) :
-    dRoundStepG_z d x y z = ((d : ℝ) ^ 2 / 4) * innerH d x y z ^ (d - 1) * factorJ d y z := by rfl
+    dRoundStepGZ d x y z = ((d : ℝ) ^ 2 / 4) * innerH d x y z ^ (d - 1) * factorJ d y z := by rfl
 
 /-- The middle partial derivative is the sum of the two outer partial derivatives. -/
 theorem dRoundStepG_y_eq_add (d : ℕ) (x y z : ℝ) :
-    dRoundStepG_y d x y z = dRoundStepG_x d x y z + dRoundStepG_z d x y z := by
+    dRoundStepGY d x y z = dRoundStepGX d x y z + dRoundStepGZ d x y z := by
   rw [dRoundStepG_x_def, dRoundStepG_y_def, dRoundStepG_z_def]
   ring
 
 private lemma abs_dRoundStepG_sum_le (d : ℕ) {x y z M : ℝ} (hM : 0 ≤ M)
     (hx : |x| ≤ M) (hy : |y| ≤ M) (hz : |z| ≤ M) :
-    |dRoundStepG_x d x y z| + |dRoundStepG_y d x y z| + |dRoundStepG_z d x y z| ≤
+    |dRoundStepGX d x y z| + |dRoundStepGY d x y z| + |dRoundStepGZ d x y z| ≤
       (d : ℝ) ^ 2 * (1 + (1 + M) ^ d) ^ (d - 1) * (1 + M) ^ (d - 1) := by
   have hH : |innerH d x y z ^ (d - 1)| ≤ (1 + (1 + M) ^ d) ^ (d - 1) := by
     rw [abs_pow]
@@ -228,17 +228,17 @@ private lemma abs_dRoundStepG_sum_le (d : ℕ) {x y z M : ℝ} (hM : 0 ≤ M)
   have hcoeff : 0 ≤ (d : ℝ) ^ 2 / 4 := by positivity
   have hA : 0 ≤ (1 + (1 + M) ^ d) ^ (d - 1) := by positivity
   have hB : 0 ≤ (1 + M) ^ (d - 1) := by positivity
-  have hdx : |dRoundStepG_x d x y z| ≤
+  have hdx : |dRoundStepGX d x y z| ≤
       ((d : ℝ) ^ 2 / 4) * (1 + (1 + M) ^ d) ^ (d - 1) * (1 + M) ^ (d - 1) := by
     rw [dRoundStepG_x_def, abs_mul, abs_mul, abs_of_nonneg hcoeff]
     exact mul_le_mul (mul_le_mul_of_nonneg_left hH hcoeff) hJ1 (abs_nonneg _)
       (mul_nonneg hcoeff hA)
-  have hdz : |dRoundStepG_z d x y z| ≤
+  have hdz : |dRoundStepGZ d x y z| ≤
       ((d : ℝ) ^ 2 / 4) * (1 + (1 + M) ^ d) ^ (d - 1) * (1 + M) ^ (d - 1) := by
     rw [dRoundStepG_z_def, abs_mul, abs_mul, abs_of_nonneg hcoeff]
     exact mul_le_mul (mul_le_mul_of_nonneg_left hH hcoeff) hJ2 (abs_nonneg _)
       (mul_nonneg hcoeff hA)
-  have hdy : |dRoundStepG_y d x y z| ≤ |dRoundStepG_x d x y z| + |dRoundStepG_z d x y z| := by
+  have hdy : |dRoundStepGY d x y z| ≤ |dRoundStepGX d x y z| + |dRoundStepGZ d x y z| := by
     rw [dRoundStepG_y_eq_add]
     exact abs_add_le _ _
   linarith [hB]
@@ -247,9 +247,9 @@ private noncomputable def dPsiConst (d : ℕ) (x : ℤ →ᵇ ℝ) : ℝ :=
   (d : ℝ) ^ 2 * (1 + (1 + ‖x‖) ^ d) ^ (d - 1) * (1 + ‖x‖) ^ (d - 1)
 
 private lemma dPsiFun_abs_le (d : ℕ) (x v : ℤ →ᵇ ℝ) (k : ℤ) :
-    |dRoundStepG_x d (x (k - 1)) (x k) (x (k + 1)) * v (k - 1) +
-      dRoundStepG_y d (x (k - 1)) (x k) (x (k + 1)) * v k +
-      dRoundStepG_z d (x (k - 1)) (x k) (x (k + 1)) * v (k + 1)| ≤
+    |dRoundStepGX d (x (k - 1)) (x k) (x (k + 1)) * v (k - 1) +
+      dRoundStepGY d (x (k - 1)) (x k) (x (k + 1)) * v k +
+      dRoundStepGZ d (x (k - 1)) (x k) (x (k + 1)) * v (k + 1)| ≤
       dPsiConst d x * ‖v‖ := by
   have hx1 : |x (k - 1)| ≤ ‖x‖ := by simpa [Real.norm_eq_abs] using x.norm_coe_le_norm (k - 1)
   have hx2 : |x k| ≤ ‖x‖ := by simpa [Real.norm_eq_abs] using x.norm_coe_le_norm k
@@ -258,32 +258,32 @@ private lemma dPsiFun_abs_le (d : ℕ) (x v : ℤ →ᵇ ℝ) (k : ℤ) :
   have hv2 : |v k| ≤ ‖v‖ := by simpa [Real.norm_eq_abs] using v.norm_coe_le_norm k
   have hv3 : |v (k + 1)| ≤ ‖v‖ := by simpa [Real.norm_eq_abs] using v.norm_coe_le_norm (k + 1)
   have hsum := abs_dRoundStepG_sum_le d (norm_nonneg x) hx1 hx2 hx3
-  have h1 : |dRoundStepG_x d (x (k - 1)) (x k) (x (k + 1)) * v (k - 1)| ≤
-      |dRoundStepG_x d (x (k - 1)) (x k) (x (k + 1))| * ‖v‖ := by
+  have h1 : |dRoundStepGX d (x (k - 1)) (x k) (x (k + 1)) * v (k - 1)| ≤
+      |dRoundStepGX d (x (k - 1)) (x k) (x (k + 1))| * ‖v‖ := by
     rw [abs_mul]
     exact mul_le_mul_of_nonneg_left hv1 (abs_nonneg _)
-  have h2 : |dRoundStepG_y d (x (k - 1)) (x k) (x (k + 1)) * v k| ≤
-      |dRoundStepG_y d (x (k - 1)) (x k) (x (k + 1))| * ‖v‖ := by
+  have h2 : |dRoundStepGY d (x (k - 1)) (x k) (x (k + 1)) * v k| ≤
+      |dRoundStepGY d (x (k - 1)) (x k) (x (k + 1))| * ‖v‖ := by
     rw [abs_mul]
     exact mul_le_mul_of_nonneg_left hv2 (abs_nonneg _)
-  have h3 : |dRoundStepG_z d (x (k - 1)) (x k) (x (k + 1)) * v (k + 1)| ≤
-      |dRoundStepG_z d (x (k - 1)) (x k) (x (k + 1))| * ‖v‖ := by
+  have h3 : |dRoundStepGZ d (x (k - 1)) (x k) (x (k + 1)) * v (k + 1)| ≤
+      |dRoundStepGZ d (x (k - 1)) (x k) (x (k + 1))| * ‖v‖ := by
     rw [abs_mul]
     exact mul_le_mul_of_nonneg_left hv3 (abs_nonneg _)
   have htri :
-      |dRoundStepG_x d (x (k - 1)) (x k) (x (k + 1)) * v (k - 1) +
-        dRoundStepG_y d (x (k - 1)) (x k) (x (k + 1)) * v k +
-        dRoundStepG_z d (x (k - 1)) (x k) (x (k + 1)) * v (k + 1)| ≤
-        (|dRoundStepG_x d (x (k - 1)) (x k) (x (k + 1))| +
-          |dRoundStepG_y d (x (k - 1)) (x k) (x (k + 1))| +
-          |dRoundStepG_z d (x (k - 1)) (x k) (x (k + 1))|) * ‖v‖ := by
+      |dRoundStepGX d (x (k - 1)) (x k) (x (k + 1)) * v (k - 1) +
+        dRoundStepGY d (x (k - 1)) (x k) (x (k + 1)) * v k +
+        dRoundStepGZ d (x (k - 1)) (x k) (x (k + 1)) * v (k + 1)| ≤
+        (|dRoundStepGX d (x (k - 1)) (x k) (x (k + 1))| +
+          |dRoundStepGY d (x (k - 1)) (x k) (x (k + 1))| +
+          |dRoundStepGZ d (x (k - 1)) (x k) (x (k + 1))|) * ‖v‖ := by
     calc
-      _ ≤ |dRoundStepG_x d (x (k - 1)) (x k) (x (k + 1)) * v (k - 1) +
-            dRoundStepG_y d (x (k - 1)) (x k) (x (k + 1)) * v k| +
-            |dRoundStepG_z d (x (k - 1)) (x k) (x (k + 1)) * v (k + 1)| := abs_add_le _ _
-      _ ≤ |dRoundStepG_x d (x (k - 1)) (x k) (x (k + 1)) * v (k - 1)| +
-            |dRoundStepG_y d (x (k - 1)) (x k) (x (k + 1)) * v k| +
-            |dRoundStepG_z d (x (k - 1)) (x k) (x (k + 1)) * v (k + 1)| :=
+      _ ≤ |dRoundStepGX d (x (k - 1)) (x k) (x (k + 1)) * v (k - 1) +
+            dRoundStepGY d (x (k - 1)) (x k) (x (k + 1)) * v k| +
+            |dRoundStepGZ d (x (k - 1)) (x k) (x (k + 1)) * v (k + 1)| := abs_add_le _ _
+      _ ≤ |dRoundStepGX d (x (k - 1)) (x k) (x (k + 1)) * v (k - 1)| +
+            |dRoundStepGY d (x (k - 1)) (x k) (x (k + 1)) * v k| +
+            |dRoundStepGZ d (x (k - 1)) (x k) (x (k + 1)) * v (k + 1)| :=
           add_le_add (abs_add_le _ _) le_rfl
       _ ≤ _ := by linarith
   exact htri.trans (mul_le_mul_of_nonneg_right hsum (norm_nonneg v))
@@ -295,9 +295,9 @@ noncomputable def dPsiOp (d : ℕ) (x : ℤ →ᵇ ℝ) : (ℤ →ᵇ ℝ) →L[
   LinearMap.mkContinuous
     { toFun := fun v ↦
         bcfOfBound
-          (fun k ↦ dRoundStepG_x d (x (k - 1)) (x k) (x (k + 1)) * v (k - 1) +
-            dRoundStepG_y d (x (k - 1)) (x k) (x (k + 1)) * v k +
-            dRoundStepG_z d (x (k - 1)) (x k) (x (k + 1)) * v (k + 1))
+          (fun k ↦ dRoundStepGX d (x (k - 1)) (x k) (x (k + 1)) * v (k - 1) +
+            dRoundStepGY d (x (k - 1)) (x k) (x (k + 1)) * v k +
+            dRoundStepGZ d (x (k - 1)) (x k) (x (k + 1)) * v (k + 1))
           (dPsiConst d x * ‖v‖) (dPsiFun_abs_le d x v)
       map_add' := fun v w ↦ by
         ext k
@@ -315,9 +315,9 @@ noncomputable def dPsiOp (d : ℕ) (x : ℤ →ᵇ ℝ) : (ℤ →ᵇ ℝ) →L[
 @[simp]
 theorem dPsiOp_apply (d : ℕ) (x v : ℤ →ᵇ ℝ) (k : ℤ) :
     dPsiOp d x v k =
-      dRoundStepG_x d (x (k - 1)) (x k) (x (k + 1)) * v (k - 1) +
-        dRoundStepG_y d (x (k - 1)) (x k) (x (k + 1)) * v k +
-        dRoundStepG_z d (x (k - 1)) (x k) (x (k + 1)) * v (k + 1) := by rfl
+      dRoundStepGX d (x (k - 1)) (x k) (x (k + 1)) * v (k - 1) +
+        dRoundStepGY d (x (k - 1)) (x k) (x (k + 1)) * v k +
+        dRoundStepGZ d (x (k - 1)) (x k) (x (k + 1)) * v (k + 1) := by rfl
 
 private lemma pow_taylor_rem_succ_le (m : ℕ) {u δ B : ℝ} (hB1 : 1 ≤ B) (hB : |u| + |δ| ≤ B) :
     |(u + δ) ^ (m + 1) - u ^ (m + 1) - ((m + 1 : ℕ) : ℝ) * u ^ m * δ| ≤
@@ -380,7 +380,7 @@ private lemma roundStepG_taylor_rem_le {d : ℕ} (hd : 1 ≤ d) {M : ℝ} (hM : 
     {a b c h₁ h₂ h₃ r : ℝ} (ha : |a| ≤ M) (hb : |b| ≤ M) (hc : |c| ≤ M)
     (hr0 : 0 ≤ r) (hr1 : r ≤ 1) (hh₁ : |h₁| ≤ r) (hh₂ : |h₂| ≤ r) (hh₃ : |h₃| ≤ r) :
     |roundStepG d (a + h₁) (b + h₂) (c + h₃) - roundStepG d a b c -
-        (dRoundStepG_x d a b c * h₁ + dRoundStepG_y d a b c * h₂ + dRoundStepG_z d a b c * h₃)| ≤
+        (dRoundStepGX d a b c * h₁ + dRoundStepGY d a b c * h₂ + dRoundStepGZ d a b c * h₃)| ≤
       ((d : ℝ) ^ 3 * (1 + (1 + (d : ℝ) + (d : ℝ) ^ 2) * (2 + M) ^ d) ^ d * (2 + M) ^ d +
         (d : ℝ) ^ 2 * (1 + (1 + (d : ℝ) + (d : ℝ) ^ 2) * (2 + M) ^ d) ^ d *
           (((d : ℝ) + (d : ℝ) ^ 2) * (2 + M) ^ d) ^ 2) * r ^ 2 := by
@@ -490,7 +490,7 @@ private lemma roundStepG_taylor_rem_le {d : ℕ} (hd : 1 ≤ d) {M : ℝ} (hM : 
       (pow_le_pow_right₀ hB₂_ge1 (Nat.sub_le d 1))
   have hmain :
       roundStepG d (a + h₁) (b + h₂) (c + h₃) - roundStepG d a b c -
-        (dRoundStepG_x d a b c * h₁ + dRoundStepG_y d a b c * h₂ + dRoundStepG_z d a b c * h₃) =
+        (dRoundStepGX d a b c * h₁ + dRoundStepGY d a b c * h₂ + dRoundStepGZ d a b c * h₃) =
       (d : ℝ) * H ^ (d - 1) * EH + RH := by
     rw [roundStepG_eq_innerH_pow, roundStepG_eq_innerH_pow, hH_step,
       dRoundStepG_x_def, dRoundStepG_y_def, dRoundStepG_z_def]
@@ -610,7 +610,7 @@ theorem factorJ_diag (d : ℕ) (x : ℝ) : factorJ d x x = (1 - x) ^ (d - 1) := 
 /-- Nonnegativity of $\partial_x g$ on `[0, 1]^3`. -/
 theorem dRoundStepG_x_nonneg (d : ℕ) {x y z : ℝ}
     (hx : x ∈ Icc (0 : ℝ) 1) (hy : y ∈ Icc (0 : ℝ) 1) (hz : z ∈ Icc (0 : ℝ) 1) :
-    0 ≤ dRoundStepG_x d x y z := by
+    0 ≤ dRoundStepGX d x y z := by
   rw [dRoundStepG_x_def]
   exact mul_nonneg (mul_nonneg (by positivity) (pow_nonneg (innerH_mem_Icc d hx hy hz).1 _))
     (factorJ_mem_Icc d hx hy).1
@@ -618,7 +618,7 @@ theorem dRoundStepG_x_nonneg (d : ℕ) {x y z : ℝ}
 /-- Nonnegativity of $\partial_z g$ on `[0, 1]^3`. -/
 theorem dRoundStepG_z_nonneg (d : ℕ) {x y z : ℝ}
     (hx : x ∈ Icc (0 : ℝ) 1) (hy : y ∈ Icc (0 : ℝ) 1) (hz : z ∈ Icc (0 : ℝ) 1) :
-    0 ≤ dRoundStepG_z d x y z := by
+    0 ≤ dRoundStepGZ d x y z := by
   rw [dRoundStepG_z_def]
   exact mul_nonneg (mul_nonneg (by positivity) (pow_nonneg (innerH_mem_Icc d hx hy hz).1 _))
     (factorJ_mem_Icc d hy hz).1
@@ -626,7 +626,7 @@ theorem dRoundStepG_z_nonneg (d : ℕ) {x y z : ℝ}
 /-- Nonnegativity of $\partial_y g$ on `[0, 1]^3`. -/
 theorem dRoundStepG_y_nonneg (d : ℕ) {x y z : ℝ}
     (hx : x ∈ Icc (0 : ℝ) 1) (hy : y ∈ Icc (0 : ℝ) 1) (hz : z ∈ Icc (0 : ℝ) 1) :
-    0 ≤ dRoundStepG_y d x y z := by
+    0 ≤ dRoundStepGY d x y z := by
   rw [dRoundStepG_y_eq_add]
   exact add_nonneg (dRoundStepG_x_nonneg d hx hy hz) (dRoundStepG_z_nonneg d hx hy hz)
 
@@ -636,7 +636,7 @@ theorem dRoundStepG_x_mem_Icc (d : ℕ) {a₁ b₁ a₂ b₂ a₃ b₃ x₁ x₂
     (ha₁ : 0 ≤ a₁) (hb₁ : b₁ ≤ 1) (ha₂ : 0 ≤ a₂) (hb₂ : b₂ ≤ 1)
     (ha₃ : 0 ≤ a₃) (hb₃ : b₃ ≤ 1)
     (hx₁ : x₁ ∈ Icc a₁ b₁) (hx₂ : x₂ ∈ Icc a₂ b₂) (hx₃ : x₃ ∈ Icc a₃ b₃) :
-    dRoundStepG_x d x₁ x₂ x₃ ∈
+    dRoundStepGX d x₁ x₂ x₃ ∈
       Icc (((d : ℝ) ^ 2 / 4) * innerH d a₁ a₂ a₃ ^ (d - 1) * factorJ d b₁ b₂)
           (((d : ℝ) ^ 2 / 4) * innerH d b₁ b₂ b₃ ^ (d - 1) * factorJ d a₁ a₂) := by
   have ha₁I : a₁ ∈ Icc (0 : ℝ) 1 := ⟨ha₁, hx₁.1.trans (hx₁.2.trans hb₁)⟩
@@ -673,7 +673,7 @@ theorem dRoundStepG_z_mem_Icc (d : ℕ) {a₁ b₁ a₂ b₂ a₃ b₃ x₁ x₂
     (ha₁ : 0 ≤ a₁) (hb₁ : b₁ ≤ 1) (ha₂ : 0 ≤ a₂) (hb₂ : b₂ ≤ 1)
     (ha₃ : 0 ≤ a₃) (hb₃ : b₃ ≤ 1)
     (hx₁ : x₁ ∈ Icc a₁ b₁) (hx₂ : x₂ ∈ Icc a₂ b₂) (hx₃ : x₃ ∈ Icc a₃ b₃) :
-    dRoundStepG_z d x₁ x₂ x₃ ∈
+    dRoundStepGZ d x₁ x₂ x₃ ∈
       Icc (((d : ℝ) ^ 2 / 4) * innerH d a₁ a₂ a₃ ^ (d - 1) * factorJ d b₂ b₃)
           (((d : ℝ) ^ 2 / 4) * innerH d b₁ b₂ b₃ ^ (d - 1) * factorJ d a₂ a₃) := by
   have ha₁I : a₁ ∈ Icc (0 : ℝ) 1 := ⟨ha₁, hx₁.1.trans (hx₁.2.trans hb₁)⟩
@@ -710,7 +710,7 @@ theorem dRoundStepG_y_mem_Icc (d : ℕ) {a₁ b₁ a₂ b₂ a₃ b₃ x₁ x₂
     (ha₁ : 0 ≤ a₁) (hb₁ : b₁ ≤ 1) (ha₂ : 0 ≤ a₂) (hb₂ : b₂ ≤ 1)
     (ha₃ : 0 ≤ a₃) (hb₃ : b₃ ≤ 1)
     (hx₁ : x₁ ∈ Icc a₁ b₁) (hx₂ : x₂ ∈ Icc a₂ b₂) (hx₃ : x₃ ∈ Icc a₃ b₃) :
-    dRoundStepG_y d x₁ x₂ x₃ ∈
+    dRoundStepGY d x₁ x₂ x₃ ∈
       Icc (((d : ℝ) ^ 2 / 4) * innerH d a₁ a₂ a₃ ^ (d - 1) *
               (factorJ d b₁ b₂ + factorJ d b₂ b₃))
           (((d : ℝ) ^ 2 / 4) * innerH d b₁ b₂ b₃ ^ (d - 1) *
@@ -726,15 +726,15 @@ theorem lem_upper_bound_derivative (d : ℕ) {a₁ b₁ a₂ b₂ a₃ b₃ x₁
     (h₁ : Icc a₁ b₁ ⊆ Icc (0 : ℝ) 1) (h₂ : Icc a₂ b₂ ⊆ Icc (0 : ℝ) 1)
     (h₃ : Icc a₃ b₃ ⊆ Icc (0 : ℝ) 1)
     (hx₁ : x₁ ∈ Icc a₁ b₁) (hx₂ : x₂ ∈ Icc a₂ b₂) (hx₃ : x₃ ∈ Icc a₃ b₃) :
-    dRoundStepG_x d x₁ x₂ x₃ ∈
+    dRoundStepGX d x₁ x₂ x₃ ∈
       Icc (((d : ℝ) ^ 2 / 4) * innerH d a₁ a₂ a₃ ^ (d - 1) * factorJ d b₁ b₂)
           (((d : ℝ) ^ 2 / 4) * innerH d b₁ b₂ b₃ ^ (d - 1) * factorJ d a₁ a₂) ∧
-    dRoundStepG_y d x₁ x₂ x₃ ∈
+    dRoundStepGY d x₁ x₂ x₃ ∈
       Icc (((d : ℝ) ^ 2 / 4) * innerH d a₁ a₂ a₃ ^ (d - 1) *
               (factorJ d b₁ b₂ + factorJ d b₂ b₃))
           (((d : ℝ) ^ 2 / 4) * innerH d b₁ b₂ b₃ ^ (d - 1) *
               (factorJ d a₁ a₂ + factorJ d a₂ a₃)) ∧
-    dRoundStepG_z d x₁ x₂ x₃ ∈
+    dRoundStepGZ d x₁ x₂ x₃ ∈
       Icc (((d : ℝ) ^ 2 / 4) * innerH d a₁ a₂ a₃ ^ (d - 1) * factorJ d b₂ b₃)
           (((d : ℝ) ^ 2 / 4) * innerH d b₁ b₂ b₃ ^ (d - 1) * factorJ d a₂ a₃) := by
   have h1a : 0 ≤ a₁ := (h₁ ⟨le_rfl, hx₁.1.trans hx₁.2⟩).1
@@ -751,7 +751,7 @@ theorem lem_upper_bound_derivative (d : ℕ) {a₁ b₁ a₂ b₂ a₃ b₃ x₁
 theorem dRoundStepG_x_mem_realInterval (d : ℕ) {I₁ I₂ I₃ : NumericalAnalysis.RealInterval}
     (h₁ : 0 ≤ I₁.lo ∧ I₁.hi ≤ 1) (h₂ : 0 ≤ I₂.lo ∧ I₂.hi ≤ 1) (h₃ : 0 ≤ I₃.lo ∧ I₃.hi ≤ 1)
     {x₁ x₂ x₃ : ℝ} (hx₁ : I₁.mem x₁) (hx₂ : I₂.mem x₂) (hx₃ : I₃.mem x₃) :
-    dRoundStepG_x d x₁ x₂ x₃ ∈
+    dRoundStepGX d x₁ x₂ x₃ ∈
       Icc (((d : ℝ) ^ 2 / 4) * innerH d I₁.lo I₂.lo I₃.lo ^ (d - 1) * factorJ d I₁.hi I₂.hi)
           (((d : ℝ) ^ 2 / 4) * innerH d I₁.hi I₂.hi I₃.hi ^ (d - 1) * factorJ d I₁.lo I₂.lo) :=
   dRoundStepG_x_mem_Icc d h₁.1 h₁.2 h₂.1 h₂.2 h₃.1 h₃.2
@@ -763,7 +763,7 @@ theorem dRoundStepG_x_mem_realInterval (d : ℕ) {I₁ I₂ I₃ : NumericalAnal
 theorem dRoundStepG_y_mem_realInterval (d : ℕ) {I₁ I₂ I₃ : NumericalAnalysis.RealInterval}
     (h₁ : 0 ≤ I₁.lo ∧ I₁.hi ≤ 1) (h₂ : 0 ≤ I₂.lo ∧ I₂.hi ≤ 1) (h₃ : 0 ≤ I₃.lo ∧ I₃.hi ≤ 1)
     {x₁ x₂ x₃ : ℝ} (hx₁ : I₁.mem x₁) (hx₂ : I₂.mem x₂) (hx₃ : I₃.mem x₃) :
-    dRoundStepG_y d x₁ x₂ x₃ ∈
+    dRoundStepGY d x₁ x₂ x₃ ∈
       Icc (((d : ℝ) ^ 2 / 4) * innerH d I₁.lo I₂.lo I₃.lo ^ (d - 1) *
               (factorJ d I₁.hi I₂.hi + factorJ d I₂.hi I₃.hi))
           (((d : ℝ) ^ 2 / 4) * innerH d I₁.hi I₂.hi I₃.hi ^ (d - 1) *
@@ -777,7 +777,7 @@ theorem dRoundStepG_y_mem_realInterval (d : ℕ) {I₁ I₂ I₃ : NumericalAnal
 theorem dRoundStepG_z_mem_realInterval (d : ℕ) {I₁ I₂ I₃ : NumericalAnalysis.RealInterval}
     (h₁ : 0 ≤ I₁.lo ∧ I₁.hi ≤ 1) (h₂ : 0 ≤ I₂.lo ∧ I₂.hi ≤ 1) (h₃ : 0 ≤ I₃.lo ∧ I₃.hi ≤ 1)
     {x₁ x₂ x₃ : ℝ} (hx₁ : I₁.mem x₁) (hx₂ : I₂.mem x₂) (hx₃ : I₃.mem x₃) :
-    dRoundStepG_z d x₁ x₂ x₃ ∈
+    dRoundStepGZ d x₁ x₂ x₃ ∈
       Icc (((d : ℝ) ^ 2 / 4) * innerH d I₁.lo I₂.lo I₃.lo ^ (d - 1) * factorJ d I₂.hi I₃.hi)
           (((d : ℝ) ^ 2 / 4) * innerH d I₁.hi I₂.hi I₃.hi ^ (d - 1) * factorJ d I₂.lo I₃.lo) :=
   dRoundStepG_z_mem_Icc d h₁.1 h₁.2 h₂.1 h₂.2 h₃.1 h₃.2
@@ -786,19 +786,19 @@ theorem dRoundStepG_z_mem_realInterval (d : ℕ) {I₁ I₂ I₃ : NumericalAnal
     ((NumericalAnalysis.RealInterval.mem_Icc_iff _ _).mp hx₃)
 
 /-- The $k$-th row sum of the tridiagonal derivative operator `dPsiOp d x`. -/
-noncomputable def dPsiOp_rowSum (d : ℕ) (x : ℤ →ᵇ ℝ) (k : ℤ) : ℝ :=
-  dRoundStepG_x d (x (k - 1)) (x k) (x (k + 1)) +
-    dRoundStepG_y d (x (k - 1)) (x k) (x (k + 1)) +
-    dRoundStepG_z d (x (k - 1)) (x k) (x (k + 1))
+noncomputable def dPsiOpRowSum (d : ℕ) (x : ℤ →ᵇ ℝ) (k : ℤ) : ℝ :=
+  dRoundStepGX d (x (k - 1)) (x k) (x (k + 1)) +
+    dRoundStepGY d (x (k - 1)) (x k) (x (k + 1)) +
+    dRoundStepGZ d (x (k - 1)) (x k) (x (k + 1))
 
 theorem dPsiOp_rowSum_def (d : ℕ) (x : ℤ →ᵇ ℝ) (k : ℤ) :
-    dPsiOp_rowSum d x k =
-      dRoundStepG_x d (x (k - 1)) (x k) (x (k + 1)) +
-        dRoundStepG_y d (x (k - 1)) (x k) (x (k + 1)) +
-        dRoundStepG_z d (x (k - 1)) (x k) (x (k + 1)) := by rfl
+    dPsiOpRowSum d x k =
+      dRoundStepGX d (x (k - 1)) (x k) (x (k + 1)) +
+        dRoundStepGY d (x (k - 1)) (x k) (x (k + 1)) +
+        dRoundStepGZ d (x (k - 1)) (x k) (x (k + 1)) := by rfl
 
 theorem dPsiOp_rowSum_nonneg (d : ℕ) {x : ℤ →ᵇ ℝ} (hx : ∀ k, x k ∈ Icc (0 : ℝ) 1) (k : ℤ) :
-    0 ≤ dPsiOp_rowSum d x k := by
+    0 ≤ dPsiOpRowSum d x k := by
   rw [dPsiOp_rowSum_def]
   exact add_nonneg
     (add_nonneg (dRoundStepG_x_nonneg d (hx (k - 1)) (hx k) (hx (k + 1)))
@@ -809,7 +809,7 @@ theorem dPsiOp_rowSum_nonneg (d : ℕ) {x : ℤ →ᵇ ℝ} (hx : ∀ k, x k ∈
 and $k > k_0$, then the $k$-th row sum of $D\Psi|_x$ is at most $d^2 (1 - a)^{d - 1}$. -/
 theorem dPsiOp_rowSum_le_of_gt (d : ℕ) {x : ℤ →ᵇ ℝ} (hx_mono : Monotone x)
     (hx_Icc : ∀ k, x k ∈ Icc (0 : ℝ) 1) {a : ℝ} {k₀ k : ℤ} (ha : a ≤ x k₀) (hk : k₀ < k) :
-    dPsiOp_rowSum d x k ≤ (d : ℝ) ^ 2 * (1 - a) ^ (d - 1) := by
+    dPsiOpRowSum d x k ≤ (d : ℝ) ^ 2 * (1 - a) ^ (d - 1) := by
   have hxm : a ≤ x (k - 1) := ha.trans (hx_mono (by lia))
   have hx0 : a ≤ x k := ha.trans (hx_mono (by lia))
   have hxp : a ≤ x (k + 1) := ha.trans (hx_mono (by lia))
@@ -825,7 +825,7 @@ theorem dPsiOp_rowSum_le_of_gt (d : ℕ) {x : ℤ →ᵇ ℝ} (hx_mono : Monoton
   have hJsum_nn : 0 ≤ factorJ d (x (k - 1)) (x k) + factorJ d (x k) (x (k + 1)) :=
     add_nonneg (factorJ_mem_Icc d (hx_Icc (k - 1)) (hx_Icc k)).1
       (factorJ_mem_Icc d (hx_Icc k) (hx_Icc (k + 1))).1
-  have hrow : dPsiOp_rowSum d x k =
+  have hrow : dPsiOpRowSum d x k =
       ((d : ℝ) ^ 2 / 2) * innerH d (x (k - 1)) (x k) (x (k + 1)) ^ (d - 1) *
         (factorJ d (x (k - 1)) (x k) + factorJ d (x k) (x (k + 1))) := by
     rw [dPsiOp_rowSum_def, dRoundStepG_x_def, dRoundStepG_y_def, dRoundStepG_z_def]
@@ -845,7 +845,7 @@ $d^2 (1 - (1 - b)^d)^{d - 1}$. -/
 theorem dPsiOp_rowSum_le_of_lt (d : ℕ) {x : ℤ →ᵇ ℝ} (hx_mono : Monotone x)
     (hx_Icc : ∀ k, x k ∈ Icc (0 : ℝ) 1) {b : ℝ} {k₁ k : ℤ} (hb : b ≤ 1)
     (hb_le : x k₁ ≤ b) (hk : k < k₁) :
-    dPsiOp_rowSum d x k ≤ (d : ℝ) ^ 2 * (1 - (1 - b) ^ d) ^ (d - 1) := by
+    dPsiOpRowSum d x k ≤ (d : ℝ) ^ 2 * (1 - (1 - b) ^ d) ^ (d - 1) := by
   have hxm : x (k - 1) ≤ b := (hx_mono (by lia)).trans hb_le
   have hx0 : x k ≤ b := (hx_mono (by lia)).trans hb_le
   have hxp : x (k + 1) ≤ b := (hx_mono (by lia)).trans hb_le
@@ -859,7 +859,7 @@ theorem dPsiOp_rowSum_le_of_lt (d : ℕ) {x : ℤ →ᵇ ℝ} (hx_mono : Monoton
   have hb0 : 0 ≤ b := (hx_Icc k₁).1.trans hb_le
   have hHb_nn : 0 ≤ (1 - (1 - b) ^ d) ^ (d - 1) :=
     pow_nonneg (sub_nonneg.mpr (pow_le_one₀ (by linarith) (by linarith))) _
-  have hrow : dPsiOp_rowSum d x k =
+  have hrow : dPsiOpRowSum d x k =
       ((d : ℝ) ^ 2 / 2) * innerH d (x (k - 1)) (x k) (x (k + 1)) ^ (d - 1) *
         (factorJ d (x (k - 1)) (x k) + factorJ d (x k) (x (k + 1))) := by
     rw [dPsiOp_rowSum_def, dRoundStepG_x_def, dRoundStepG_y_def, dRoundStepG_z_def]

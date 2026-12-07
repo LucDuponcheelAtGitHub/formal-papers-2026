@@ -27,32 +27,32 @@ import TauCeti.MeasureTheory.Function.Lp.Translation
 /-!
 # Quasi-Locally Averaged Fundamental Solution: Derivatives, Laplacian, and Corollary 1
 
-Formalizes Points 3 and 4 of Theorem 2 (`\label{35-t-2}`, equations `\label{35-e-7}`,
-`\label{35-e-9}`, `\label{35-e-8}`, `\label{35-e-11}`, and the repaired `\label{35-e-10}`) and
-Corollary 1 (`\label{35-cor-1}`, `\label{35-h-1}`) from
+Formalizes Points 3 and 4 of Theorem 2 (Eqs. (35),
+Eq. (19), Eq. (36), Eq. (37), and the repaired Eq. (20)) and
+Corollary 1 (Eq. (21)) from
 `35-eng.tex` (`arXiv:2603.28235v1`).
 
 All proofs in this module use only standard Lean axioms.
 
 ## Main declarations
 
-* Theorem 2, Point 3 (`\label{35-e-7}`, `\label{35-e-9}`): `differentiableAt_deformedGreenRadial`,
+* Theorem 2, Point 3 (Eq. (35), Eq. (19)): `differentiableAt_deformedGreenRadial`,
   `continuousOn_deriv_deformedGreenRadial`, `abs_deriv_deformedGreenRadial_le`,
   `deriv_deformedGreenRadial_zero`, `deriv_deformedGreenRadial_of_one_le`.
-* Theorem 2, Point 4 (`\label{35-e-8}`, `\label{35-e-11}`, repaired `\label{35-e-10}`):
+* Theorem 2, Point 4 (Eq. (36), Eq. (37), repaired Eq. (20)):
   `kernelAutoConv`, `kernelAutoConv_def`, `memLp_kernelOfWeight_norm`,
   `integral_sq_kernelOfWeight_norm`, `continuous_kernelAutoConv`, `kernelAutoConv_eq_of_norm_eq`,
   `kernelAutoConv_eq_zero_of_one_le`, `kernelAutoConv_zero`, `contDiff_deformedGreenRadial_two`,
   `negLaplacian_deformedGreen_eq_autoConv`, `continuous_negLaplacian_deformedGreen`,
   `negLaplacian_deformedGreen_zero`, `negLaplacian_deformedGreen_of_one_le`.
-* Corollary 1 (`\label{35-cor-1}`, `\label{35-h-1}`):
+* Corollary 1 (Eq. (21)):
   `isNormalizedRadialWeight_shift_of_vanish_near_zero`, `cor_1_theorem_2_points_1_to_3`,
   `cor_1_origin_bounds`.
 
 ## Formalization notes
 
-In `35-eng.tex` (`arXiv:2603.28235v1`), equation `\label{35-e-10}` (line 244) omits the spherical
-area prefactor `S_{n-1}` present in `\label{35-e-11}` (line 244 vs. line 445). The exact value
+In `35-eng.tex` (`arXiv:2603.28235v1`), Eq. (20) (line 244) omits the spherical
+area prefactor `S_{n-1}` present in Eq. (37) (line 244 vs. line 445). The exact value
 `A_n(x) G_{n, ω}(0) = S_{n-1} ∫_0^{1/2} (s^{ν - (1 - δ_{1n})/2} w(s))^2 ds` is proved here.
 -/
 
@@ -66,7 +66,7 @@ open Filter InnerProductSpace Laplacian MeasureTheory Metric Set Topology
 open TauCeti TauCeti.Probability
 open scoped ENNReal Real
 
-/-! ### Part 1: Theorem 2, Point 3 (`\label{35-e-7}`, `\label{35-e-9}`) -/
+/-! ### Part 1: Theorem 2, Point 3 (Eq. (35), Eq. (19)) -/
 
 private lemma hnu_of_deriv_cond {n : ℕ} {ν : ℝ}
     (hν : (2 ≤ n ∧ 1 / 2 ≤ ν) ∨ (n = 1 ∧ 0 ≤ ν)) : 0 < ν ∨ (n ≠ 2 ∧ ν = 0) := by
@@ -427,7 +427,7 @@ theorem differentiableAt_deformedGreenRadial {n : ℕ} (hn : 1 ≤ n) {ν : ℝ}
   obtain ⟨hw_int, hw_nn, _⟩ := isNormalizedRadialWeight_iff.mp hw
   exact (hasDerivAt_deformedGreenRadial_aux hn hν hw_int hw_nn hr).differentiableAt
 
-/-- **Theorem 2, Point 3 (uniform derivative bound `\label{35-e-7}`)**: for `n ≥ 2`, `ν ≥ 1/2`,
+/-- **Theorem 2, Point 3 (uniform derivative bound Eq. (35))**: for `n ≥ 2`, `ν ≥ 1/2`,
 a normalized radial weight `w`, and `r ≥ 0`,
 `|∂_r G_{n, ω}(r)| ≤ 2^((1 - n) / 2) C_n S_{n - 1} (∫_0^{1/2} w(t) dt)^2`. -/
 theorem abs_deriv_deformedGreenRadial_le {n : ℕ} (hn : 2 ≤ n) {ν : ℝ} (hν : 1 / 2 ≤ ν)
@@ -553,7 +553,7 @@ theorem continuousOn_deriv_deformedGreenRadial {n : ℕ} (hn : 1 ≤ n) {ν : �
     filter_upwards [self_mem_nhdsWithin] with r hr
     exact ((hasDerivAt_deformedGreenRadial_aux hn hν hw_int hw_nn hr).deriv).symm)
 
-/-- **Theorem 2, Point 3 (`\label{35-e-9}` at `r = 0`)**: `∂_r G_{n, ω}(0) = 0`. -/
+/-- **Theorem 2, Point 3 (Eq. (19) at `r = 0`)**: `∂_r G_{n, ω}(0) = 0`. -/
 theorem deriv_deformedGreenRadial_zero {n : ℕ} (hn : 1 ≤ n) {ν : ℝ}
     (hν : (2 ≤ n ∧ 1 / 2 ≤ ν) ∨ (n = 1 ∧ 0 ≤ ν)) {w : ℝ → ℝ}
     (hw : IsNormalizedRadialWeight n ν w) :
@@ -562,7 +562,7 @@ theorem deriv_deformedGreenRadial_zero {n : ℕ} (hn : 1 ≤ n) {ν : ℝ}
   rw [(hasDerivAt_deformedGreenRadial_aux hn hν hw_int hw_nn le_rfl).deriv]
   simp [sphereKernelDerivAny]
 
-/-- **Theorem 2, Point 3 (`\label{35-e-9}` for `r ≥ 1`)**: for `r ≥ 1`,
+/-- **Theorem 2, Point 3 (Eq. (19) for `r ≥ 1`)**: for `r ≥ 1`,
 `∂_r G_{n, ω}(r) = -(r^(1 - n) / S_{n - 1})`. -/
 theorem deriv_deformedGreenRadial_of_one_le {n : ℕ} (hn : 1 ≤ n) {ν : ℝ}
     (hν : (2 ≤ n ∧ 1 / 2 ≤ ν) ∨ (n = 1 ∧ 0 ≤ ν)) {w : ℝ → ℝ}
@@ -594,7 +594,7 @@ theorem deriv_deformedGreenRadial_of_one_le {n : ℕ} (hn : 1 ≤ n) {ν : ℝ}
     rw [hD]; ring
   rw [integral_congr_ae hcongr, sphereArea_sq_mul_prod_weight hnorm]
 
-/-! ### Part 2: Theorem 2, Point 4 (`\label{35-e-8}`, `\label{35-e-11}`, repaired `\label{35-e-10}`)
+/-! ### Part 2: Theorem 2, Point 4 (Eq. (36), Eq. (37), repaired Eq. (20))
 -/
 
 /-- Autoconvolution of the radial kernel `ω`: `(ω * ω)(x) = ∫_{ℝⁿ} ω(‖x - y‖) ω(‖y‖) dy`. -/
@@ -666,7 +666,7 @@ theorem memLp_kernelOfWeight_norm {n : ℕ} (hn : 1 ≤ n) {ν : ℝ}
     (integrable_kernelOfWeight_norm hn (hnu_nonneg (hnu_of_deriv_cond hν)) hw_int hw_nn
       ).aestronglyMeasurable).mpr (integrable_sq_kernelOfWeight_norm hn hν hw2)
 
-/-- **Theorem 2, Point 4 (`\label{35-e-11}`)**: `L²` norm identity
+/-- **Theorem 2, Point 4 (Eq. (37))**: `L²` norm identity
 `∫_{ℝⁿ} ω(‖y‖)^2 dy = S_{n - 1} ∫_0^{1/2} (s^{ν - (1 - δ_{1n}) / 2} w(s))^2 ds`. -/
 theorem integral_sq_kernelOfWeight_norm {n : ℕ} (hn : 1 ≤ n) {ν : ℝ}
     (hν : (2 ≤ n ∧ 1 / 2 ≤ ν) ∨ (n = 1 ∧ 0 ≤ ν)) {w : ℝ → ℝ}
@@ -1148,7 +1148,7 @@ theorem contDiff_deformedGreenRadial_two {n : ℕ} (hn : 1 ≤ n) {ν : ℝ}
   rw [show deriv (deriv G) = ψ from funext fun r ↦ (hG''_all r).deriv]
   exact (continuous_const.mul hI_cont).sub hFrad_cont
 
-/-- **Theorem 2, Point 4 (`\label{35-e-8}`)**: for `w ∈ L²(0, 1/2)` and `ν ≥ 1/2` (for `n ≥ 2`)
+/-- **Theorem 2, Point 4 (Eq. (36))**: for `w ∈ L²(0, 1/2)` and `ν ≥ 1/2` (for `n ≥ 2`)
 or `ν ≥ 0` (for `n = 1`), `A_n(x) G_{n, ω}(x) = ∫_{ℝⁿ} ω(‖x - y‖) ω(‖y‖) dy` for every `x ∈ ℝⁿ`.
 -/
 theorem negLaplacian_deformedGreen_eq_autoConv {n : ℕ} (hn : 1 ≤ n) {ν : ℝ}
@@ -1236,7 +1236,7 @@ theorem continuous_negLaplacian_deformedGreen {n : ℕ} (hn : 1 ≤ n) {ν : ℝ
     funext (negLaplacian_deformedGreen_eq_autoConv hn hν hw hw2)]
   exact continuous_kernelAutoConv hn hν hw hw2
 
-/-- **Theorem 2, Point 4 (repaired `\label{35-e-10}` at `x = 0`)**:
+/-- **Theorem 2, Point 4 (repaired Eq. (20) at `x = 0`)**:
 `A_n G_{n, ω}(0) = S_{n - 1} ∫_0^{1/2} (s^{ν - (1 - δ_{1n}) / 2} w(s))^2 ds`. -/
 theorem negLaplacian_deformedGreen_zero {n : ℕ} (hn : 1 ≤ n) {ν : ℝ}
     (hν : (2 ≤ n ∧ 1 / 2 ≤ ν) ∨ (n = 1 ∧ 0 ≤ ν)) {w : ℝ → ℝ}
@@ -1247,7 +1247,7 @@ theorem negLaplacian_deformedGreen_zero {n : ℕ} (hn : 1 ≤ n) {ν : ℝ}
   rw [negLaplacian_deformedGreen_eq_autoConv hn hν hw hw2 0]
   exact kernelAutoConv_zero hn hν hw2
 
-/-- **Theorem 2, Point 4 (`\label{35-e-10}` for `‖x‖ ≥ 1`)**: for `‖x‖ ≥ 1`,
+/-- **Theorem 2, Point 4 (Eq. (20) for `‖x‖ ≥ 1`)**: for `‖x‖ ≥ 1`,
 `A_n G_{n, ω}(x) = 0`. -/
 theorem negLaplacian_deformedGreen_of_one_le {n : ℕ} (hn : 1 ≤ n) {ν : ℝ}
     (hν : (2 ≤ n ∧ 1 / 2 ≤ ν) ∨ (n = 1 ∧ 0 ≤ ν)) {w : ℝ → ℝ}
@@ -1257,7 +1257,7 @@ theorem negLaplacian_deformedGreen_of_one_le {n : ℕ} (hn : 1 ≤ n) {ν : ℝ}
   rw [negLaplacian_deformedGreen_eq_autoConv hn hν hw hw2 x]
   exact kernelAutoConv_eq_zero_of_one_le hx
 
-/-! ### Part 3: Corollary 1 (`\label{35-cor-1}`, `\label{35-h-1}`) -/
+/-! ### Part 3: Corollary 1 (Eq. (21)) -/
 
 private lemma ae_comp_norm_of_ae_eq {n : ℕ} (hn : 1 ≤ n) {f g : ℝ → ℝ} (h : f =ᵐ[volume] g) :
     (fun y : EuclideanSpace ℝ (Fin n) ↦ f ‖y‖) =ᵐ[volume]
@@ -1286,7 +1286,7 @@ private lemma ae_comp_norm_of_ae_eq {n : ℕ} (hn : 1 ≤ n) {f g : ℝ → ℝ}
   rw [Filter.EventuallyEq, ae_iff]
   exact measure_mono_null (fun y hy ↦ hsub hy) hpre_null
 
-/-- Exponent-shift reduction for Corollary 1 (`\label{35-cor-1}`): if `w ∈ L_{1,+}(0, 1/2)` vanishes
+/-- Exponent-shift reduction for Corollary 1: if `w ∈ L_{1,+}(0, 1/2)` vanishes
 a.e. on `(0, ε)`, then shifting `ν` to `ν' = max ν 1` with `w'(t) = 1_{t ≥ ε} t^{ν - ν'} w(t)`
 produces a normalized radial weight with a.e.-equal kernel `ω` and identical `G_{n, ω}` and
 `G_{n, ω}(r)`. -/
@@ -1356,7 +1356,7 @@ theorem isNormalizedRadialWeight_shift_of_vanish_near_zero {n : ℕ} (hn : 1 ≤
   refine ⟨isNormalizedRadialWeight_iff.mpr ⟨hw'_int, hw'_nn, hnorm'⟩, hker_ae, hG_eq, fun r ↦ ?_⟩
   rw [deformedGreenRadial_def hn, deformedGreenRadial_def hn, hG_eq]
 
-/-- **Corollary 1 (`\label{35-cor-1}`, Theorem 2 Points 1–3 for arbitrary `ν ∈ ℝ`)**:
+/-- **Corollary 1 (Theorem 2 Points 1–3 for arbitrary `ν ∈ ℝ`)**:
 if `w ∈ L_{1,+}(0, 1/2)` vanishes a.e. on `(0, ε)` for some `ε > 0`, then Points 1–3 of
 Theorem 2 hold for every `ν ∈ ℝ`. -/
 theorem cor_1_theorem_2_points_1_to_3 {n : ℕ} (hn : 1 ≤ n) (ν : ℝ) {w : ℝ → ℝ}
@@ -1403,7 +1403,7 @@ theorem cor_1_theorem_2_points_1_to_3 {n : ℕ} (hn : 1 ≤ n) (ν : ℝ) {w : �
     fun r hr ↦ deriv_deformedGreenRadial_of_one_le hn hν'_cond hw' hr,
     fun hn3 r hr ↦ deformedGreenRadial_pos hn3 hν'_pos.le hw' hr⟩
 
-/-- **Corollary 1 (origin estimate `\label{35-h-1}`)**: if `w ∈ L_{1,+}(0, 1/2)` vanishes a.e.
+/-- **Corollary 1 (origin estimate Eq. (21))**: if `w ∈ L_{1,+}(0, 1/2)` vanishes a.e.
 on `(0, ε)` for some `0 < ε < 1/2`, then `G_n(1/2) ≤ G_{n, ω}(0) ≤ G_n(ε)` for all `ν ∈ ℝ`. -/
 theorem cor_1_origin_bounds {n : ℕ} (hn : 1 ≤ n) (ν : ℝ) {w : ℝ → ℝ}
     (hw : IsNormalizedRadialWeight n ν w) {ε : ℝ} (hε0 : 0 < ε) (hε1 : ε < 1 / 2)

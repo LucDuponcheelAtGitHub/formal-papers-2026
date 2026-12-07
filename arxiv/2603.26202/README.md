@@ -1,5 +1,7 @@
 # Non-Bulging Fatou Components for Transcendental Skew-Products (`arXiv:2603.26202v1`)
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 ## Formalization Notes
 
 The following notes record two minor statement/proof-step discrepancies identified while formalizing Tom Potthink and Jasmin Raissy, *Non-bulging Fatou components for transcendental skew-products* (`arXiv:2603.26202v1`, `main_wd-final.tex`), together with compiling counterexamples and the exact resolutions used in the Lean 4 formalization.

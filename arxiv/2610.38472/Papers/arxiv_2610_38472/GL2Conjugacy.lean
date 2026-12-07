@@ -2,7 +2,7 @@ module
 /- Source paper attribution (adapted work):
 Adapted (AI-generated Lean 4 formalization) from: Jiaqi Liao, "EKR Results for Cuspidal
 Representations of GL_2(q)" ("EKR Results for Some Cuspidal Representations"),
-arXiv:2610.38472 (v1), https://arxiv.org/abs/2610.38472. Original paper copyright (c) 2026
+arXiv:2610.38472 (v3), https://arxiv.org/abs/2610.38472. Original paper copyright (c) 2026
 Jiaqi Liao, licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided
 without warranties (see Section 5 of https://creativecommons.org/licenses/by/4.0/legalcode).
 Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
@@ -27,7 +27,7 @@ import TauCeti.RingTheory.Norm.Quadratic
 
 This module formalizes the concrete `2 × 2` conjugacy-class representatives `c₁, c₂, c₃, c₄`,
 conjugacy-class sizes, exhaustion, and double-counted class-function summation identity from
-Sections 2.1 and 4.4 of `arXiv:2610.38472v1`:
+Sections 2.1 and 4.4 of `arXiv:2610.38472v3`:
 
 1. **Concrete representatives `c₁(x)`, `c₂(x)`, `c₃(x, y)`, `c₄(x + y√ε)`**:
    `gl2C1`, `gl2C2`, `gl2C3`, and `gl2C4` realize the four matrix representatives `diag(x, x)`,
@@ -53,7 +53,7 @@ Sections 2.1 and 4.4 of `arXiv:2610.38472v1`:
 
 ## Source correspondence
 
-Corresponds to `EKR06.tex` (`arXiv:2610.38472v1`):
+Corresponds to `EKR06.tex` (`arXiv:2610.38472v3`):
 * Section 2.1: `gl2C1`, `gl2C2`, `gl2C3`, `gl2C4`, class sizes, and exhaustion.
 * Section 4.4 (lines 467–512): `two_mul_sum_gl2_of_isConj_invariant`.
 

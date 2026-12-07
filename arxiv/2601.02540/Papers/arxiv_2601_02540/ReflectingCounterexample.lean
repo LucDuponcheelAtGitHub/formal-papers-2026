@@ -26,7 +26,7 @@ import Mathlib.Tactic.Ring
 # Interior-Interpolating Multidimensional SBP Counterexample for Reflecting SATs
 
 Genuine-carrier witness accompanying Section 4.2 of `arXiv:2601.02540v2`
-(`Hyp_SGN_2D__arXiv.tex:756-853`, `\label{theorem:conservation_reflecting}`) under standard Lean
+(`Hyp_SGN_2D__arXiv.tex:782-879`, Theorem 4.3) under standard Lean
 axioms:
 
 1. **First-order 2D interior-interpolating multidimensional SBP operator on $[-1, 1]^2$**:
@@ -43,26 +43,26 @@ axioms:
 
 ## Main declarations
 
-- `Papers.«arxiv-2601.02540».xInt1D`, `Papers.«arxiv-2601.02540».wInt1D`,
-  `Papers.«arxiv-2601.02540».mInt1D`, `Papers.«arxiv-2601.02540».dInt1D`,
-  `Papers.«arxiv-2601.02540».rInt1D`
-- `Papers.«arxiv-2601.02540».sqDomain`, `Papers.«arxiv-2601.02540».sqBoundaryMeasure`,
-  `Papers.«arxiv-2601.02540».sqOuterNormal`, `Papers.«arxiv-2601.02540».xInt2D`,
-  `Papers.«arxiv-2601.02540».xbInt2D`, `Papers.«arxiv-2601.02540».nbInt2D`,
-  `Papers.«arxiv-2601.02540».rInt2D`
-- `Papers.«arxiv-2601.02540».isMultidimSBPOperator_interior2D`,
-  `Papers.«arxiv-2601.02540».not_conservation_reflecting_of_interiorInterp`
+- `Papers.arxiv_2601_02540.xInt1D`, `Papers.arxiv_2601_02540.wInt1D`,
+  `Papers.arxiv_2601_02540.mInt1D`, `Papers.arxiv_2601_02540.dInt1D`,
+  `Papers.arxiv_2601_02540.rInt1D`
+- `Papers.arxiv_2601_02540.sqDomain`, `Papers.arxiv_2601_02540.sqBoundaryMeasure`,
+  `Papers.arxiv_2601_02540.sqOuterNormal`, `Papers.arxiv_2601_02540.xInt2D`,
+  `Papers.arxiv_2601_02540.xbInt2D`, `Papers.arxiv_2601_02540.nbInt2D`,
+  `Papers.arxiv_2601_02540.rInt2D`
+- `Papers.arxiv_2601_02540.isMultidimSBPOperator_interior2D`,
+  `Papers.arxiv_2601_02540.not_conservation_reflecting_of_interiorInterp`
 
 ## Source correspondence
 
-- `Hyp_SGN_2D__arXiv.tex:422-465` (`\label{def:multidim_sbp}`):
+- `Hyp_SGN_2D__arXiv.tex:428-471` (Definition 2.3):
   `isMultidimSBPOperator_interior2D`.
-- `Hyp_SGN_2D__arXiv.tex:756-853` (`\label{theorem:conservation_reflecting}`):
+- `Hyp_SGN_2D__arXiv.tex:782-879` (Theorem 4.3):
   `not_conservation_reflecting_of_interiorInterp`.
 
 This module documents that the identity $\mathbf{1}^T R^T B N_j R (\boldsymbol{h}\boldsymbol{u}_j) =
 \boldsymbol{h}^T (R^T B N_j R) \boldsymbol{u}_j$ invoked in
-`theorem:conservation_reflecting` requires diagonal lifted boundary matrices
+Theorem 4.3 requires diagonal lifted boundary matrices
 $R^T B N_x R, R^T B N_y R$ (which hold unconditionally for all 2D Kronecker SBP operators in
 `conservation_reflecting_tensor`), rather than diagonal $M$ and $B$ alone. See
 `README.md#formalization-notes`.

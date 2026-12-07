@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Michael Bücker, "The price of a weak shadow
    variable: inference under nonignorable missingness as relevance vanishes", arXiv:2610.14695
-   (v1), https://arxiv.org/abs/2610.14695. Original paper copyright (c) 2026 the author(s),
+   (v3), https://arxiv.org/abs/2610.14695. Original paper copyright (c) 2026 the author(s),
    licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without
    warranties (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications:
    mathematical statements and proofs translated and formalized in Lean 4; no endorsement by the
@@ -16,19 +16,19 @@ public import Mathlib.Data.Matrix.Block
 public import Papers.arxiv_2610_14695.RepresenterFactorization
 
 /-!
-# Ridge Resolvent Expansion (`\label{lem-resolvent}`, `\label{eq-resolvent}`)
+# Ridge Resolvent Expansion (Lemma 5.2, eq. (22))
 
-This module formalizes Lemma `\label{lem-resolvent}` (`\label{eq-resolvent}`) and Appendix
-`\label{sec-resolvent}` of Michael Bücker's "The price of a weak shadow variable: inference under
-nonignorable missingness as relevance vanishes" (`arXiv:2610.14695v1`):
+This module formalizes Lemma 5.2 (eq. (22)) and Appendix C.4 of Michael Bücker's "The price of
+a weak shadow variable: inference under nonignorable missingness as relevance vanishes"
+(`arXiv:2610.14695v3`):
 
 - **SVD alignment and rank-one direction**: `svdCosTheta`, `svdRankOne`, `|svdCosTheta| ≤ 1`,
   `‖svdRankOne‖ ≤ 1`, and sign-flip independence for a simple positive smallest singular value.
-- **Block-orthogonal Schur-complement reduction (`\label{sec-resolvent}`)**: block partitioning
+- **Block-orthogonal Schur-complement reduction (Appendix C.4)**: block partitioning
   into `{k₁} ⊕ {j ≠ k₁}`, invertibility and `O((s₂ - λ)⁻¹)` norm bound on the complementary block
   `svdComplBlock`, and exact `2 × 2` block formula for `(M + λ I)⁻¹ - (s + λ cosθ)⁻¹ v₁ u₁ᵀ`.
 - **Quantitative & fixed-matrix resolvent bounds
-  (`\label{lem-resolvent}`, `\label{eq-resolvent}`)**: exact `cosθ = -1` case, uniform small-`s`
+  (Lemma 5.2, eq. (22))**: exact `cosθ = -1` case, uniform small-`s`
   quantitative Schur bound under `2 λ² ≤ s (s₂ - λ)` (in particular `s ≤ s₂ / 3`), and fixed-matrix
   `O((s₂ - λ)⁻¹)` bound for all `0 ≤ λ < s`.
 
@@ -42,7 +42,7 @@ namespace Papers.arxiv_2610_14695
 open Filter MeasureTheory ProbabilityTheory Real Set Matrix
 open scoped Topology ProbabilityTheory ENNReal
 
-/-! ### 1. SVD Resolvent Expansion (`\label{lem-resolvent}`, `\label{sec-resolvent}`) -/
+/-! ### 1. SVD Resolvent Expansion (Lemma 5.2, Appendix C.4) -/
 
 section Resolvent
 
@@ -495,7 +495,7 @@ theorem svdResolventBlocks_def {d : ℕ} (D : Matrix.CompactSVD d d d) (k : Fin 
         (D₂₂⁻¹ + (schurVal⁻¹ * lam ^ 2) • ((D₂₂⁻¹ * col21) * (row12 * D₂₂⁻¹))) := by
   rfl
 
-/-- **Block-orthogonal Schur-complement reduction** (`\label{sec-resolvent}`): conjugating
+/-- **Block-orthogonal Schur-complement reduction** (Appendix C.4): conjugating
 `M + λ I` by the SVD orthogonal factors `(D.U, D.V)` and partitioning `{k₁} ⊕ {j ≠ k₁}`
 gives a `2 × 2` block matrix whose `(2,2)` block `D₂₂` is invertible for `0 ≤ λ < s₂` with
 `‖D₂₂⁻¹‖ ≤ (s₂ - λ)⁻¹`, and expresses the resolvent error blockwise via the Schur complement. -/
@@ -844,7 +844,7 @@ theorem resolvent_cosTheta_eq_neg_one {d : ℕ} (hd : 2 ≤ d) {D : Matrix.Compa
     rw [hsub_blk]; refine (spectralNorm_fromBlocks_le _ _ _ _).trans ?_
     simpa [Matrix.spectralNorm_zero, max_eq_right (Matrix.spectralNorm_nonneg _)] using hdiff_norm
 
-/-- **Uniform small-`s` Schur bound** (`\label{lem-resolvent}`, `\label{sec-resolvent}`):
+/-- **Uniform small-`s` Schur bound** (Lemma 5.2, Appendix C.4):
 when `0 ≤ cosθ`, `0 ≤ λ < s`, and `2 λ² ≤ s (s₂ - λ)` (in particular whenever `s ≤ s₂ / 3`),
 `‖E_λ‖ ≤ 8 / (s₂ - λ)` (hence `≤ 10 / (s₂ - λ)`) and `‖E_λ - E_0‖ ≤ 9 λ / (s (s₂ - λ))`. -/
 theorem resolvent_schur_bound_uniform {d : ℕ} (hd : 2 ≤ d) {D : Matrix.CompactSVD d d d}
@@ -1164,7 +1164,7 @@ private lemma isUnit_add_smin_of_cosTheta_gt_neg_one {d : ℕ} (hd : 2 ≤ d)
     linarith
   linarith
 
-/-- **Resolvent lemma for a fixed matrix** (`\label{lem-resolvent}`, `\label{eq-resolvent}`):
+/-- **Resolvent lemma for a fixed matrix** (Lemma 5.2, eq. (22)):
 for any `M : Matrix (Fin d) (Fin d) ℝ` with `2 ≤ d` and `0 < s < s₂` (for any `-1 ≤ cosθ ≤ 1`),
 there exists `C_M > 0` such that for all `0 ≤ λ < s`, `M + λ I` is invertible, `s + λ cosθ ≠ 0`,
 `‖E_λ‖ ≤ C_M / (s₂ - λ)`, and `‖E_λ - E_0‖ ≤ C_M * (λ / s₂)`. -/

@@ -1,5 +1,7 @@
 # Maximum Symmetric Division Deg Index of $k$-Cyclic Graphs (Corrigendum)
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of the corrigendum by Abeer M. Albalahi and Akbar Ali (`arXiv:2609.10561v1`), proving that every $k$-cyclic graph of order $n$ ($0 \le k \le n - 2$) maximizing the symmetric division deg ($\mathrm{SDD}$) index has maximum degree $n - 1$.
 
 ## Formalization Notes

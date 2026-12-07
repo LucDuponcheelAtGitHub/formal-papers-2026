@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Yuval Domb,
-   "Why Self-Supervised Encoders Want to Be Normal", arXiv:2604.27743 (v1),
+   "Why Self-Supervised Encoders Want to Be Normal", arXiv:2604.27743 (v2),
    https://arxiv.org/abs/2604.27743. Original paper copyright (c) 2026 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -15,7 +15,7 @@ public import Papers.arxiv_2604_27743.RateDistortion
 # Concrete Simplex and Information-Plane Examples (`arXiv:2604.27743`)
 
 Formalization of the three concrete worked examples of Yuval Domb, *Why Self-Supervised Encoders
-Want to Be Normal* (`arXiv:2604.27743v1`), under standard Lean axioms:
+Want to Be Normal* (`arXiv:2604.27743v2`), under standard Lean axioms:
 
 1. **Example 1**:
    Uniform $X \in \mathrm{Fin}\,6$ and $Y \in \mathrm{Fin}\,3$ with three predictive clusters

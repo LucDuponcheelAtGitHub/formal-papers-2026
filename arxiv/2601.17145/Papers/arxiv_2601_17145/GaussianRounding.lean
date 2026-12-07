@@ -51,7 +51,7 @@ Loewner approximation bound (Appendix K), and the Isserlis quadratic penalizatio
   for the `Rademacher(2p)` draw (`2p ∈ [0, 1]`).
 -/
 
-@[expose] public section
+public section
 
 noncomputable section
 
@@ -66,7 +66,7 @@ section GaussianRoundingDef
 
 /-- Bernoulli(`2p`) probability measure on `Bool` for `0 ≤ p ≤ 1 / 2`, assigning mass `2p` to
 `true` and `1 - 2p` to `false`. -/
-def bernoulliCoinMeasure (p : ℝ) (hp : 0 ≤ p ∧ p ≤ 1 / 2) : Measure Bool :=
+@[expose] def bernoulliCoinMeasure (p : ℝ) (hp : 0 ≤ p ∧ p ≤ 1 / 2) : Measure Bool :=
   bernoulliMeasure true false ⟨2 * p, ⟨by linarith, by linarith⟩⟩
 
 /-- `bernoulliCoinMeasure p hp` is a probability measure. -/
@@ -81,7 +81,7 @@ private lemma integral_bernoulliCoinMeasure (p : ℝ) (hp : 0 ≤ p ∧ p ≤ 1 
 /-- Joint probability measure on `EuclideanSpace ℝ ι × (ι → Bool)` for Algorithm
 Algorithm 1: independent standard Gaussian vector `g ~ N(0, I)` and i.i.d.
 Bernoulli(`2p`) coins `b`. -/
-def gaussianRoundingMeasure (ι : Type*) [Fintype ι] (p : ℝ) (hp : 0 ≤ p ∧ p ≤ 1 / 2) :
+@[expose] def gaussianRoundingMeasure (ι : Type*) [Fintype ι] (p : ℝ) (hp : 0 ≤ p ∧ p ≤ 1 / 2) :
     Measure (EuclideanSpace ℝ ι × (ι → Bool)) :=
   (stdGaussian (EuclideanSpace ℝ ι)).prod (Measure.pi fun _ : ι ↦ bernoulliCoinMeasure p hp)
 
@@ -119,7 +119,7 @@ private lemma integral_posHalfspaceInd_stdGaussian {ι : Type*} [Fintype ι]
 variable {ι : Type*} [Fintype ι] [DecidableEq ι]
 
 /-- The `i`-th SDP Gram vector `v_i`, defined as the `i`-th column of `X^{1/2}` (`CFC.sqrt X`). -/
-def sdpGramVec (X : Matrix ι ι ℝ) (i : ι) : EuclideanSpace ℝ ι :=
+@[expose] def sdpGramVec (X : Matrix ι ι ℝ) (i : ι) : EuclideanSpace ℝ ι :=
   WithLp.toLp 2 (fun k ↦ CFC.sqrt X k i)
 
 /-- For PSD `X`, the inner product of the SDP Gram vectors recovers `X i j`. -/
@@ -148,6 +148,7 @@ theorem sdpGramVec_ne_zero {X : Matrix ι ι ℝ} (hX : X.PosSemidef) {i : ι} (
 
 /-- Rounded Rademacher assignment vector `ζ ∈ {-1, 1}ⁿ` returned by Algorithm
 Algorithm 1: `ζ_i = 1` if `0 < ⟪v_i, g⟫` and coin `b_i = true`, and `-1` otherwise. -/
+@[expose]
 def gaussianRoundedVec (X : Matrix ι ι ℝ) (ω : EuclideanSpace ℝ ι × (ι → Bool)) (i : ι) : ℝ :=
   @ite ℝ (0 < ⟪sdpGramVec X i, ω.1⟫ ∧ ω.2 i = true) (Classical.propDecidable _) 1 (-1)
 
@@ -461,7 +462,7 @@ section ApproximationBounds
 
 /-- Approximation constant `c_κ = 8p²/π + 8p²(n α³)/(π δ) + (4p(1-p) - 8p²/π)/δ` from the
 Loewner approximation bound (Appendix K). -/
-def roundingApproxConst (n : ℕ) (p δ α : ℝ) : ℝ :=
+@[expose] def roundingApproxConst (n : ℕ) (p δ α : ℝ) : ℝ :=
   (8 * p ^ 2 / Real.pi) + (8 * p ^ 2 * ((n : ℝ) * α ^ 3)) / (Real.pi * δ) +
     (4 * p * (1 - p) - 8 * p ^ 2 / Real.pi) / δ
 

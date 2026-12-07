@@ -11,7 +11,7 @@ module
 -/
 
 public import PaperLib.Optimization.Control.DiscountedMDP
-public import Mathlib.Data.Real.Basic
+public import Mathlib.Basic.Real.Basic
 public import Mathlib.Data.Finset.Basic
 public import Mathlib.Data.Finset.Interval
 
@@ -23,8 +23,8 @@ import Mathlib.Tactic.Ring
 /-!
 # Auxiliary Markov Decision Process for Rectangular Cluster Growth
 
-Formalizes Section 2.3 (`\label{The auxiliary MDP}`) of Baldassarri and de Jongh
-(`arXiv:2603.18903`):
+Formalizes Section 2.3 (`Final_2.0__October_2025_.tex:564-708`) of Baldassarri and de Jongh
+(`arXiv:2603.18903v1`):
 
 1. **Auxiliary state space** `AuxState L`: equivalence classes `(i, j)` of robust rectangular
    clusters with side lengths `i, j ∈ {2, ..., L - 2, L}`.
@@ -40,39 +40,40 @@ Formalizes Section 2.3 (`\label{The auxiliary MDP}`) of Baldassarri and de Jongh
 
 ## Main declarations
 
-- `Papers.«arxiv-2603.18903».auxIndexSet`, `Papers.«arxiv-2603.18903».AuxState`,
-  `Papers.«arxiv-2603.18903».AuxState.i`, `Papers.«arxiv-2603.18903».AuxState.j`,
-  `Papers.«arxiv-2603.18903».AuxState.mk'`,
-  `Papers.«arxiv-2603.18903».AuxState.swap`.
-- `Papers.«arxiv-2603.18903».AuxAction`, `Papers.«arxiv-2603.18903».AuxAction.swap`.
-- `Papers.«arxiv-2603.18903».auxAvail`, `Papers.«arxiv-2603.18903».auxAvail_nonempty`,
-  `Papers.«arxiv-2603.18903».mem_auxAvail_zero_iff`,
-  `Papers.«arxiv-2603.18903».mem_auxAvail_b1_iff`,
-  `Papers.«arxiv-2603.18903».mem_auxAvail_b2_iff`,
-  `Papers.«arxiv-2603.18903».mem_auxAvail_b1'_iff`,
-  `Papers.«arxiv-2603.18903».mem_auxAvail_b2'_iff`.
-- `Papers.«arxiv-2603.18903».auxTrans`, `Papers.«arxiv-2603.18903».auxTrans_nonneg`,
-  `Papers.«arxiv-2603.18903».sum_auxTrans_eq_one`.
-- `Papers.«arxiv-2603.18903».auxReward1`, `Papers.«arxiv-2603.18903».auxReward2`,
-  `Papers.«arxiv-2603.18903».auxMDP1`, `Papers.«arxiv-2603.18903».auxMDP2`,
-  `Papers.«arxiv-2603.18903».bellmanOptOp_auxMDP1_swap`,
-  `Papers.«arxiv-2603.18903».bellmanOptOp_auxMDP2_swap`.
+- `Papers.arxiv_2603_18903.auxIndexSet`, `Papers.arxiv_2603_18903.AuxState`,
+  `Papers.arxiv_2603_18903.AuxState.i`, `Papers.arxiv_2603_18903.AuxState.j`,
+  `Papers.arxiv_2603_18903.AuxState.mk'`,
+  `Papers.arxiv_2603_18903.AuxState.swap`.
+- `Papers.arxiv_2603_18903.AuxAction`, `Papers.arxiv_2603_18903.AuxAction.swap`.
+- `Papers.arxiv_2603_18903.auxAvail`, `Papers.arxiv_2603_18903.auxAvail_nonempty`,
+  `Papers.arxiv_2603_18903.mem_auxAvail_zero_iff`,
+  `Papers.arxiv_2603_18903.mem_auxAvail_b1_iff`,
+  `Papers.arxiv_2603_18903.mem_auxAvail_b2_iff`,
+  `Papers.arxiv_2603_18903.mem_auxAvail_b1'_iff`,
+  `Papers.arxiv_2603_18903.mem_auxAvail_b2'_iff`.
+- `Papers.arxiv_2603_18903.auxTrans`, `Papers.arxiv_2603_18903.auxTrans_nonneg`,
+  `Papers.arxiv_2603_18903.sum_auxTrans_eq_one`.
+- `Papers.arxiv_2603_18903.auxReward1`, `Papers.arxiv_2603_18903.auxReward2`,
+  `Papers.arxiv_2603_18903.auxMDP1`, `Papers.arxiv_2603_18903.auxMDP2`,
+  `Papers.arxiv_2603_18903.bellmanOptOp_auxMDP1_swap`,
+  `Papers.arxiv_2603_18903.bellmanOptOp_auxMDP2_swap`.
 
 ## Source correspondence
 
-Anchored to `Final_2.0__October_2025_.tex` (`arXiv:2603.18903`):
-- Section 2.3 (`\label{The auxiliary MDP}`, lines 569–587): `auxIndexSet`, `AuxState`,
+Anchored to `Final_2.0__October_2025_.tex` (`arXiv:2603.18903v1`):
+- Section 2.1 (`Theorem 2.1`, lines 275–277): `optimality_thm`, `optimality_thm_of_bellmanOptOp_eq`.
+- Section 2.3 (lines 569–587, unnumbered display for `Â(i, j)`): `auxIndexSet`, `AuxState`,
   `AuxAction`, `auxAvail`.
-- Equations `\eqref{trans_probs_b1}`–`\eqref{trans_probs_b2_prime_Lmin2}` (lines 591–678):
+- Equations `(2.18)–(2.27)` (lines 591–678):
   `auxTrans`, `auxTrans_nonneg`, `sum_auxTrans_eq_one`.
-- Equations `\eqref{eq:rew1_aux}`–`\eqref{eq:rew2_aux}` (lines 701–708): `auxReward1`,
+- Equations `(2.28)–(2.29)` (lines 701–708): `auxReward1`,
   `auxReward2`, `auxMDP1`, `auxMDP2`.
 
 ## Formalization Notes
 
 For Section 2.3 there are no discrepancies in the auxiliary MDP definition; policy
-characterization notes for Section 2.4 (`\label{thm1}`, `\label{thm2}`) are documented in
-`Papers/arxiv-2603.18903/README.md`.
+characterization notes for Section 2.4 (`Theorem 2.2` and `Theorem 2.3`) are documented in
+`README.md`.
 -/
 
 public section
@@ -81,9 +82,9 @@ namespace Papers.arxiv_2603_18903
 
 open Optimization
 
-/-- **Theorem 2.1 (`\label{optimality_thm}`, Puterman)** — A stationary deterministic policy
-`d*` of a finite discounted MDP with `λ ∈ (0, 1)` (in fact `[0, 1)`) is optimal if and only if
-its discounted value function `M.valueFunction d*` solves the Bellman optimality equation
+/-- **Theorem 2.1 (`Final_2.0__October_2025_.tex:275-277`, Puterman)** — A stationary deterministic
+policy `d*` of a finite discounted MDP with `λ ∈ (0, 1)` (in fact `[0, 1)`) is optimal if and only
+if its discounted value function `M.valueFunction d*` solves the Bellman optimality equation
 `M.bellmanOptOp v = v`. -/
 theorem optimality_thm {S : Type*} {A : Type*} [Fintype S] [DecidableEq S]
     [Fintype A] [DecidableEq A] (M : DiscountedMDP S A) {dStar : S → A}
@@ -91,9 +92,9 @@ theorem optimality_thm {S : Type*} {A : Type*} [Fintype S] [DecidableEq S]
     M.IsOptimal dStar ↔ M.bellmanOptOp (M.valueFunction dStar) = M.valueFunction dStar :=
   M.isOptimal_iff_bellmanOptOp hdStar
 
-/-- Greedy-action characterization form of Theorem 2.1 (`\label{optimality_thm}`): if `v` solves
-the Bellman optimality equation `M.bellmanOptOp v = v`, then an admissible policy `d` is optimal
-if and only if `d s ∈ M.optimalActions v s` for every state `s`. -/
+/-- Greedy-action characterization form of Theorem 2.1 (`Final_2.0__October_2025_.tex:275-277`): if
+`v` solves the Bellman optimality equation `M.bellmanOptOp v = v`, then an admissible policy `d` is
+optimal if and only if `d s ∈ M.optimalActions v s` for every state `s`. -/
 theorem optimality_thm_of_bellmanOptOp_eq {S : Type*} {A : Type*} [Fintype S] [DecidableEq S]
     [Fintype A] [DecidableEq A] (M : DiscountedMDP S A) {v : S → ℝ}
     (hv : M.bellmanOptOp v = v) {d : S → A} (hd : M.IsPolicy d) :
@@ -146,7 +147,8 @@ theorem sub_one_mem_auxIndexSet {L n : ℕ} (hn3 : 3 ≤ n) (hn : n ≤ L - 2) :
 abbrev AuxState (L : ℕ) : Type :=
   { p : ℕ × ℕ // p.1 ∈ auxIndexSet L ∧ p.2 ∈ auxIndexSet L }
 
-instance instFintypeAuxState (L : ℕ) : Fintype (AuxState L) :=
+/-- Finite type instance for the auxiliary MDP state space `AuxState L`. -/
+scoped instance instFintypeAuxState (L : ℕ) : Fintype (AuxState L) :=
   Fintype.subtype (auxIndexSet L ×ˢ auxIndexSet L) fun p ↦ by simp [Finset.mem_product]
 
 namespace AuxState
@@ -244,7 +246,8 @@ namespace AuxAction
 def all : Finset AuxAction :=
   {zero, b1, b2, b1', b2'}
 
-instance instFintypeAuxAction : Fintype AuxAction where
+/-- Finite type instance for `AuxAction`. -/
+scoped instance instFintypeAuxAction : Fintype AuxAction where
   elems := all
   complete a := by
     cases a <;> simp [all]
@@ -272,7 +275,10 @@ theorem swap_injective : Function.Injective swap :=
 
 end AuxAction
 
-/-- State-dependent available action set `Â(i, j)` in equation (2.21a). -/
+open scoped AuxAction
+
+/-- State-dependent available action set `Â(i, j)` in Section 2.3
+(`Final_2.0__October_2025_.tex:575-585`). -/
 def auxAvail (L : ℕ) (s : AuxState L) : Finset AuxAction :=
   if s.i = L ∧ s.j = L then {AuxAction.zero}
   else if s.i = L then {AuxAction.b1}
@@ -341,7 +347,7 @@ theorem swap_mem_auxAvail_swap_iff {L : ℕ} (hL : 5 ≤ L) (s : AuxState L) (a 
     simp [mem_auxAvail_zero_iff, mem_auxAvail_b1_iff hL, mem_auxAvail_b2_iff hL,
       mem_auxAvail_b1'_iff hL, mem_auxAvail_b2'_iff hL, and_comm]
 
-/-- Transition probability kernel `P̂(s' | s, a)` of the auxiliary MDP (equations (2.22)–(2.29)).
+/-- Transition probability kernel `P̂(s' | s, a)` of the auxiliary MDP (equations `(2.18)–(2.27)`).
 -/
 noncomputable def auxTrans (L : ℕ) (s : AuxState L) (a : AuxAction) (s' : AuxState L) : ℝ :=
   match a with
@@ -702,7 +708,7 @@ theorem auxTrans_swap (L : ℕ) (s : AuxState L) (a : AuxAction) (s' : AuxState 
   unfold auxTrans
   cases a <;> simp [heq, and_comm]
 
-/-- First reward function `r̂₁((i, j), a) = 1_{(i, j) = (L, L)}` (equation (2.30)). -/
+/-- First reward function `r̂₁((i, j), a) = 1_{(i, j) = (L, L)}` (equation `(2.28)`). -/
 def auxReward1 (L : ℕ) (s : AuxState L) (_a : AuxAction) : ℝ :=
   if s.i = L ∧ s.j = L then 1 else 0
 
@@ -721,7 +727,7 @@ theorem auxReward1_swap (L : ℕ) (s : AuxState L) (a : AuxAction) :
     auxReward1 L s.swap a.swap = auxReward1 L s a := by
   simp [and_comm]
 
-/-- Second (energy-cost) reward function `r̂₂((i, j), a) = -[H(η^{a'}) - H(η)]` (equation (2.31)):
+/-- Second (energy-cost) reward function `r̂₂((i, j), a) = -[H(η^{a'}) - H(η)]` (equation `(2.29)`):
 detaching a non-corner edge particle (`b₁, b₂`) costs `3U`, detaching a corner particle
 (`b₁', b₂'`) costs `2U`, and idling (`0`) costs `0`. -/
 def auxReward2 (U : ℝ) : AuxAction → ℝ

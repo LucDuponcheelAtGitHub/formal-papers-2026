@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work): Adapted (AI-generated Lean 4 formalization) from:
 Konrad Aguilar, Karina Behera, Katrine von Bornemann Hjelmborg, Tron Omland, Gregory Wickham,
 Nicole Wu, Adam M. Yassine, "The Bures metric and the quantum metric on the density space of a
-C*-algebra: the non-unital case", arXiv:2604.02117 (v1), https://arxiv.org/abs/2604.02117.
+C*-algebra: the non-unital case", arXiv:2604.02117 (v2), https://arxiv.org/abs/2604.02117.
 Original paper copyright (c) 2026 the author(s), licensed under CC BY 4.0
 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
 (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -34,7 +34,7 @@ unital spaces $C(X, A)$, the integral trace construction of Proposition `\label{
 the Hellinger-distance characterization on $C_0(X, \mathbb{C})$ (Remark `\label{r:hellinger}`), the
 commutative-to-noncommutative scalar lifting mechanism of Examples `\label{e:noncomm-nonunital}`
 and `\label{e:quantized-N}`, and the general non-total-boundedness / non-compactness criterion for
-pairwise Bures-distance-1 sequences from Sections 3 and 3.1 of `arXiv:2604.02117v1`.
+pairwise Bures-distance-1 sequences from Sections 3 and 3.1 of `arXiv:2604.02117v2`.
 
 ## Main declarations
 
@@ -66,7 +66,7 @@ pairwise Bures-distance-1 sequences from Sections 3 and 3.1 of `arXiv:2604.02117
 
 ## Source correspondence
 
-Cites `main2.tex` (`arXiv:2604.02117v1`):
+Cites `main2.tex` (`arXiv:2604.02117v2`):
 * Remark `\label{r:hellinger}`: `zeroAtInfty_sqrt_apply`, `zeroAtInfty_abs_apply`,
   `fidelity_measureTrace_eq_integral`, `buresDist_measureTrace_eq_hellinger`.
 * Proposition `\label{p:faithful-extend}`: `integralTrace`, `isTrace_integralTrace`,

@@ -2,8 +2,8 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Chance Sanford, "On a Notion of Density
-   Related to Restricted Diophantine Approximation", arXiv:2610.27497,
-   https://arxiv.org/abs/2610.27497. Original paper copyright (c) 2026 the author(s), licensed
+   Related to Restricted Diophantine Approximation", arXiv:2610.27497v1,
+   https://arxiv.org/abs/2610.27497v1. Original paper copyright (c) 2026 Chance Sanford, licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
    statements and proofs translated and formalized in Lean 4; no endorsement by the original
@@ -21,7 +21,7 @@ import TauCeti.NumberTheory.DiophantineApproximation.ContinuedFractions.Basic
 # Diophantine Density, Dirichlet's Approximation Theorem, and Basic Properties
 
 Formalizes Sections 1–2 of *On a Notion of Density Related to Restricted Diophantine
-Approximation* (`arXiv:2610.27497`, `main_generalized.tex`):
+Approximation* (`arXiv:2610.27497v1`, `main_generalized.tex`):
 
 - **Dirichlet's approximation theorem (Theorem 1)**: quantitative nearest-integer bounds
   `dirichlet_distInt_bound` ($\min_{1 \le n \le N} \|n\xi\| \le (\lfloor N \rfloor + 1)^{-1}
@@ -82,7 +82,7 @@ Approximation* (`arXiv:2610.27497`, `main_generalized.tex`):
     `IsStrongApproxSet`, `IsStrongApproxSet.diophantineDensity_eq_one`.
 -/
 
-@[expose] public section
+public section
 
 open Filter PNat Set
 open scoped Topology
@@ -126,6 +126,7 @@ section DiophantineDensityDefs
 if there exist $C \in \mathbb{R}$ and $q_0 \in \mathbb{N}^+$ such that for every coprime pair
 $(p, q) \in \mathbb{Z} \times \mathbb{N}^+$ with $q \ge q_0$, there is $v \in \mathcal{A}$ with
 $v < q$ and $\|vp/q\|_{\mathbb{Z}} \le C q^{-\delta}$. -/
+@[expose]
 def IsDiophantineExp (A : Set ℕ+) (δ : ℝ) : Prop :=
   ∃ C : ℝ, ∃ q₀ : ℕ+, ∀ (p : ℤ) (q : ℕ+), IsCoprime p (q : ℤ) → q₀ ≤ q →
     ∃ v ∈ A, (v : ℕ) < (q : ℕ) ∧
@@ -262,6 +263,7 @@ theorem IsDiophantineExp.le_one {A : Set ℕ+} {δ : ℝ} (h : IsDiophantineExp 
 /-- The *Diophantine density* $\delta(\mathcal{A})$ of $\mathcal{A} \subseteq \mathbb{N}^+$:
 defined as $\sup\{\delta \in \mathbb{R} : \mathrm{IsDiophantineExp}(\mathcal{A}, \delta)\}$ when
 $\mathcal{A}$ is nonempty, and $0$ when $\mathcal{A} = \varnothing$. -/
+@[expose]
 noncomputable def diophantineDensity (A : Set ℕ+) : ℝ :=
   @ite _ A.Nonempty (Classical.propDecidable A.Nonempty) (sSup {δ : ℝ | IsDiophantineExp A δ}) 0
 
@@ -693,6 +695,7 @@ theorem not_isTranslationInvariant_diophantineDensity :
 /-- A subset $\mathcal{A} \subseteq \mathbb{N}^+$ is a *Heilbronn set* if for every
 $\xi \in \mathbb{R}$ and $\varepsilon > 0$, there exists $v \in \mathcal{A}$ with
 $\|v\xi\|_{\mathbb{Z}} < \varepsilon$. -/
+@[expose]
 def IsHeilbronnSet (A : Set ℕ+) : Prop :=
   ∀ (ξ : ℝ) (ε : ℝ), 0 < ε → ∃ v ∈ A, Real.distInt ((v : ℝ) * ξ) < ε
 
@@ -705,6 +708,7 @@ theorem isHeilbronnSet_def (A : Set ℕ+) :
 /-- A subset $\mathcal{A} \subseteq \mathbb{N}^+$ is an *$\mathcal{H}$-set* (Iyer 2025) if there
 exists an antitone sequence $f(N) \to 0$ such that $\min_{v \in \mathcal{A}, v \le N}
 \|v\xi\|_{\mathbb{Z}} \le f(N)$ for all $\xi \in \mathbb{R}$ and $N \in \mathbb{N}^+$. -/
+@[expose]
 def IsHSet (A : Set ℕ+) : Prop :=
   ∃ f : ℕ → ℝ, Antitone f ∧ Tendsto f atTop (𝓝 0) ∧
     ∀ (ξ : ℝ) (N : ℕ+), ∃ v ∈ A, v ≤ N ∧ Real.distInt ((v : ℝ) * ξ) ≤ f (N : ℕ)
@@ -720,6 +724,7 @@ theorem isHSet_def (A : Set ℕ+) :
 every $\theta < 1$, there exists $C_\theta \in \mathbb{R}$ such that for all $\xi \in \mathbb{R}$
 and $N \in \mathbb{N}^+$, some $v \in \mathcal{A}$ with $v \le N$ satisfies
 $\|v\xi\|_{\mathbb{Z}} \le C_\theta N^{-\theta}$. -/
+@[expose]
 def IsStrongApproxSet (A : Set ℕ+) : Prop :=
   ∀ θ : ℝ, θ < 1 → ∃ C : ℝ, ∀ (ξ : ℝ) (N : ℕ+),
     ∃ v ∈ A, v ≤ N ∧ Real.distInt ((v : ℝ) * ξ) ≤ C * ((N : ℕ) : ℝ) ^ (-θ)

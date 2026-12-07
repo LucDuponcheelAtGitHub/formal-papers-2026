@@ -42,10 +42,10 @@ conduction (`arXiv:2606.12786`, Section 2):
 ## Source correspondence
 
 * `Suspension-Bridge-Cattaneo-Heat3.tex` (`arXiv:2606.12786v2`):
-  - `\label{definition:A-1}` (L194–212): `memorylessDomain`, `memorylessOp`, component accessors.
-  - `\label{dissipative-1}` (L251–267): `re_inner_memorylessOp`, `re_inner_memorylessOp_nonpos`,
+  - `eq. (14)` (L194–212): `memorylessDomain`, `memorylessOp`, component accessors.
+  - `Lemma 2.5` (L251–267): `re_inner_memorylessOp`, `re_inner_memorylessOp_nonpos`,
     `isDissipative_memorylessOp`.
-  - `\label{Resolvent equations}` (L478–490): `resolvent_imag_eq_iff`.
+  - `eq. (47)` (L478–490): `resolvent_imag_eq_iff`.
 -/
 
 public section
@@ -120,7 +120,7 @@ private def memorylessDomainPred (p : BridgeParameters) (U : MemorylessPhaseSpac
   (∃ qW : H1Interval p.L, W12Complex.value qW = U.q)
 
 /-- Domain $\mathcal{D}(\mathcal{A}_1) \subset \mathcal{H}_1$ of the memoryless suspension bridge
-operator (`\eqref{definition:A-1}`). -/
+operator (`eq. (14)`). -/
 def memorylessDomain (p : BridgeParameters) : Submodule ℂ (MemorylessPhaseSpace p) where
   carrier := {U | memorylessDomainPred p U}
   zero_mem' :=
@@ -170,8 +170,7 @@ theorem mem_memorylessDomain_iff (p : BridgeParameters) (U : MemorylessPhaseSpac
       (∃ θW ∈ w12ZeroSubmodule volume (intervalOpen 0 p.L), W12Complex.value θW = U.θ) ∧
       (∃ ΨW ∈ w12ZeroSubmodule volume (intervalOpen 0 p.L), W12Complex.value ΨW = U.Ψ) ∧
       (∃ ψxW : H1Interval p.L, W12Complex.value ψxW = U.ψ.deriv) ∧
-      (∃ qW : H1Interval p.L, W12Complex.value qW = U.q) := by
-  rfl
+      (∃ qW : H1Interval p.L, W12Complex.value qW = U.q) := by rfl
 
 private def liftH1ZeroMeanGrad {M : Type*} [AddCommGroup M] [Module ℂ M] {L : ℝ}
     (f : M →ₗ[ℂ] L2Interval L) (hmem : ∀ x, f x ∈ zeroMeanL2Submodule 0 L)
@@ -281,7 +280,7 @@ private lemma memorylessOp_Φ_mem {p : BridgeParameters} (U : memorylessDomain p
 
 /-- The unbounded complex-linear operator $\mathcal{A}_1 : \mathcal{D}(\mathcal{A}_1) \subset
 \mathcal{H}_1 \to \mathcal{H}_1$ for the memoryless thermoelastic suspension bridge system
-(`\eqref{definition:A-1}`). -/
+(`eq. (14)`). -/
 def memorylessOp (p : BridgeParameters) :
     MemorylessPhaseSpace p →ₗ.[ℂ] MemorylessPhaseSpace p where
   domain := memorylessDomain p
@@ -376,8 +375,7 @@ theorem mem_memorylessOp_domain_iff (p : BridgeParameters) (U : MemorylessPhaseS
       (∃ θW ∈ w12ZeroSubmodule volume (intervalOpen 0 p.L), W12Complex.value θW = U.θ) ∧
       (∃ ΨW ∈ w12ZeroSubmodule volume (intervalOpen 0 p.L), W12Complex.value ΨW = U.Ψ) ∧
       (∃ ψxW : H1Interval p.L, W12Complex.value ψxW = U.ψ.deriv) ∧
-      (∃ qW : H1Interval p.L, W12Complex.value qW = U.q) := by
-  rfl
+      (∃ qW : H1Interval p.L, W12Complex.value qW = U.q) := by rfl
 
 /-! ### Canonical Domain Sobolev Extractors -/
 
@@ -537,7 +535,7 @@ private lemma inv_smul_sub_eq_iff {E : Type*} [AddCommGroup E] [Module ℂ E]
 
 /-- Exact equivalence between the imaginary-axis resolvent equation
 $(i\lambda I - \mathcal{A}_1) U = F$ and the eight coupled component equations
-(`\eqref{Resolvent equations}`). -/
+(`eq. (47)`). -/
 theorem resolvent_imag_eq_iff (p : BridgeParameters) (lam : ℝ)
     (U : (memorylessOp p).domain) (F : MemorylessPhaseSpace p) :
     ((lam : ℂ) * Complex.I) • (U : MemorylessPhaseSpace p) - memorylessOp p U = F ↔

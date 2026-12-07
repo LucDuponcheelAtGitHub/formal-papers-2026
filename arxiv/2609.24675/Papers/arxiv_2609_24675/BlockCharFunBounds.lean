@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Qiaosheng Zhang, Lin Zhou, Xuelong Li,
    "Exact Second-Order Asymptotics for Covert Communication over DMCs with Variational Distance
-   Constraints", arXiv:2609.24675 (v1), https://arxiv.org/abs/2609.24675v1. Public domain
+   Constraints", arXiv:2609.24675 (v2), https://arxiv.org/abs/2609.24675v2. Public domain
    dedication under CC0 1.0 (https://creativecommons.org/publicdomain/zero/1.0/), provided
    without warranties (see https://creativecommons.org/publicdomain/zero/1.0/legalcode).
    Modifications: formalized in Lean 4; no endorsement by the original authors is implied. See
@@ -23,7 +23,7 @@ import TauCeti.Probability.ProbabilityMassFunction.Finite
 
 This module formalizes the single-block characteristic-function estimates under the geometric
 midpoint distribution `H_m` (`midpointBlockPMF`) from Appendices C.1 and D.1 of Zhang, Zhou, and
-Li (`arXiv:2609.24675v1`), proved under standard Lean axioms:
+Li (`arXiv:2609.24675v2`), proved under standard Lean axioms:
 
 * **Appendix C.1**: Via symmetrization of independent copies `(X_m, X_m')` of
   `X_m = √m * llrBlock C m hm` and the variance and centered third-moment bounds from Appendix G
@@ -56,7 +56,7 @@ Li (`arXiv:2609.24675v1`), proved under standard Lean axioms:
 
 ## Source correspondence
 
-`latex_0920.tex` (`arXiv:2609.24675v1`):
+`latex_0920.tex` (`arXiv:2609.24675v2`):
 * Appendix C.1: `norm_charFun_llrBlock_le_quadratic` and
   `norm_charFun_llrBlock_le_of_abs_le`.
 * Appendix D.1: Steps 1–3 and

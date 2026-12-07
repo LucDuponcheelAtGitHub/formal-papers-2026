@@ -1,5 +1,7 @@
 # MISO Downlink with Fluid Antenna Multiple Access (`arXiv:2605.23260v1`)
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of the analytical model, per-port signal-to-interference ratio (SIR)
 distributions, cross-port correlation analysis, multiport outage bounds, and asymptotic scaling
 laws of *MISO Downlink with Fluid Antenna Multiple Access* (`arXiv:2605.23260v1`), proved under

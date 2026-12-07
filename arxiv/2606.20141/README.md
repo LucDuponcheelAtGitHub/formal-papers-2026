@@ -1,5 +1,7 @@
 # DASH: A Dimensionality Reduction Method for Large-scale Convex MIQP with Applications in Subset Portfolio Selection (`arXiv:2606.20141`)
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of the mathematical definitions, assumptions, propositions, lemmas, and
 theorems in *DASH: A Dimensionality Reduction Method for Large-scale Convex MIQP with
 Applications in Subset Portfolio Selection* by Pinzhang (Jack) Cheng (`arXiv:2606.20141`), proved

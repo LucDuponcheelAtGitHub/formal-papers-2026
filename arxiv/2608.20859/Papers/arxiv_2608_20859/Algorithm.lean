@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Min Tao, "Counterexamples to Whole-Sequence
-   Convergence of Variable-Smoothing Full-Splitting Methods", arXiv:2608.20859v1,
+   Convergence of Variable-Smoothing Full-Splitting Methods", arXiv:2608.20859v3,
    https://arxiv.org/abs/2608.20859. Original paper copyright (c) 2026 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -22,7 +22,7 @@ This module formalizes the smoothing-based full-splitting proximal subgradient a
 the remark after the standing assumption on globally Lipschitz convex functions, and the reduced
 variable-smoothing full-splitting scheme for nonconvex composite optimization from Sections 2 and 5
 of Min Tao, *Counterexamples to Whole-Sequence Convergence of Variable-Smoothing Full-Splitting
-Methods*, `arXiv:2608.20859v1`, under standard Lean axioms.
+Methods*, `arXiv:2608.20859v3`, under standard Lean axioms.
 
 ## Main declarations
 

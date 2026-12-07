@@ -1,5 +1,7 @@
 # The Turán Number of the Cartesian Product of a Star and an Edge (`arXiv:2604.11366v1`)
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 ## Formalization Notes
 
 The notes below record intermediate claims that do not hold as stated encountered in the compiled LaTeX source (`main.tex`, `arXiv:2604.11366v1`), together with verified Lean 4 counterexamples and the adjusted formulations used in the formalization. All numbered theorems and lemmas in the paper (Theorems 1.1–1.5, 4.1–4.2, and Lemmas 2.1–2.3, 3.1, 4.1–4.2, 5.1) remain valid as stated.

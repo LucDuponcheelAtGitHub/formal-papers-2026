@@ -1,7 +1,7 @@
 module
 /- Source paper attribution (adapted work):
-   Adapted (AI-generated Lean 4 formalization) from: Timothy S. Trudgian, Sebastian Zuniga
-   Alterman, "Low Lying Zeros of Dedekind Zeta Functions", arXiv:2610.16010,
+   Adapted (AI-generated Lean 4 formalization) from: Timothy S. Trudgian, Sebastian
+   Zuniga-Alterman, "Low Lying Zeros of Dedekind Zeta Functions", arXiv:2610.16010,
    https://arxiv.org/abs/2610.16010. Original paper copyright (c) 2026 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -10,8 +10,8 @@ module
 -/
 
 public import PaperLib.Data.Rat.Interval
-public import Papers.arxiv_2610_16010.WeightExpansions
-public import Papers.arxiv_2610_16010.PrimeKernelCalculus
+import Papers.arxiv_2610_16010.WeightExpansions
+import Papers.arxiv_2610_16010.PrimeKernelCalculus
 
 import Mathlib.Analysis.Calculus.MeanValue
 import Mathlib.Analysis.SpecialFunctions.Log.Deriv
@@ -40,31 +40,31 @@ Section 6 of Trudgian and Zuniga-Alterman (`arXiv:2610.16010v2`):
 
 ## Main declarations
 
-* `Papers.«arxiv-2610.16010».siOfFrac`, `Papers.«arxiv-2610.16010».expNegSI`,
-  `Papers.«arxiv-2610.16010».expNegPointSI`, `Papers.«arxiv-2610.16010».expNegIntervalSI`,
-  `Papers.«arxiv-2610.16010».mem_expNegSI`, `Papers.«arxiv-2610.16010».mem_expNegIntervalSI`.
-* `Papers.«arxiv-2610.16010».log1pAtanhSI`, `Papers.«arxiv-2610.16010».log1pSubSI`,
-  `Papers.«arxiv-2610.16010».mem_log1pAtanhSI`, `Papers.«arxiv-2610.16010».mem_log1pSubSI`,
-  `Papers.«arxiv-2610.16010».log_two_mem_SI`.
-* `Papers.«arxiv-2610.16010».deltaCFiniteSumSI`, `Papers.«arxiv-2610.16010».checkDeltaCPos`,
-  `Papers.«arxiv-2610.16010».checkDeltaRPos`, `Papers.«arxiv-2610.16010».deltaC_pos_of_cert`,
-  `Papers.«arxiv-2610.16010».deltaR_pos_of_cert`.
-* `Papers.«arxiv-2610.16010».wThetaPointSI`, `Papers.«arxiv-2610.16010».checkWThetaPos`,
-  `Papers.«arxiv-2610.16010».wTheta_pos_of_cert`,
-  `Papers.«arxiv-2610.16010».partialPrimeSumPointSI`,
-  `Papers.«arxiv-2610.16010».partialPrimeSumDeriv2SI`,
-  `Papers.«arxiv-2610.16010».checkPartialPrimeSumAdaptive`,
-  `Papers.«arxiv-2610.16010».partialPrimeSum_nonneg_of_adaptive_cert`.
-* `Papers.«arxiv-2610.16010».phiWeight0Sq`, `Papers.«arxiv-2610.16010».phiWeightSq`,
-  `Papers.«arxiv-2610.16010».omegaWeightSq`, `Papers.«arxiv-2610.16010».omegaWeightSqPointSI`,
-  `Papers.«arxiv-2610.16010».checkOmegaAdaptive`,
-  `Papers.«arxiv-2610.16010».omegaWeightSq_nonpos_of_adaptive_cert`,
-  `Papers.«arxiv-2610.16010».omegaWeight_nonpos_of_adaptive_cert`.
+* `Papers.arxiv_2610_16010.siOfFrac`, `Papers.arxiv_2610_16010.expNegSI`,
+  `Papers.arxiv_2610_16010.expNegPointSI`, `Papers.arxiv_2610_16010.expNegIntervalSI`,
+  `Papers.arxiv_2610_16010.mem_expNegSI`, `Papers.arxiv_2610_16010.mem_expNegIntervalSI`.
+* `Papers.arxiv_2610_16010.log1pAtanhSI`, `Papers.arxiv_2610_16010.log1pSubSI`,
+  `Papers.arxiv_2610_16010.mem_log1pAtanhSI`, `Papers.arxiv_2610_16010.mem_log1pSubSI`,
+  `Papers.arxiv_2610_16010.log_two_mem_SI`.
+* `Papers.arxiv_2610_16010.deltaCFiniteSumSI`, `Papers.arxiv_2610_16010.checkDeltaCPos`,
+  `Papers.arxiv_2610_16010.checkDeltaRPos`, `Papers.arxiv_2610_16010.deltaC_pos_of_cert`,
+  `Papers.arxiv_2610_16010.deltaR_pos_of_cert`.
+* `Papers.arxiv_2610_16010.wThetaPointSI`, `Papers.arxiv_2610_16010.checkWThetaPos`,
+  `Papers.arxiv_2610_16010.wTheta_pos_of_cert`,
+  `Papers.arxiv_2610_16010.partialPrimeSumPointSI`,
+  `Papers.arxiv_2610_16010.partialPrimeSumDeriv2SI`,
+  `Papers.arxiv_2610_16010.checkPartialPrimeSumAdaptive`,
+  `Papers.arxiv_2610_16010.partialPrimeSum_nonneg_of_adaptive_cert`.
+* `Papers.arxiv_2610_16010.phiWeight0Sq`, `Papers.arxiv_2610_16010.phiWeightSq`,
+  `Papers.arxiv_2610_16010.omegaWeightSq`, `Papers.arxiv_2610_16010.omegaWeightSqPointSI`,
+  `Papers.arxiv_2610_16010.checkOmegaAdaptive`,
+  `Papers.arxiv_2610_16010.omegaWeightSq_nonpos_of_adaptive_cert`,
+  `Papers.arxiv_2610_16010.omegaWeight_nonpos_of_adaptive_cert`.
 
 ## Source correspondence
 
-Source: `arXiv:2610.16010v2` (`Trudgian_Zuniga-Alterman_v2.tex`), Section 6 (`\label{outputs}`)
-and Section 7 (`\label{numerics}`): rigorous interval-arithmetic verification engines for
+Source: `arXiv:2610.16010v2` (`Trudgian_Zuniga-Alterman_v5.tex`), Section 6
+and Section 7: rigorous interval-arithmetic verification engines for
 $\Delta_{\mathbb{C}}$, $\Delta_{\mathbb{R}}$, $W_\theta$, $S_{Kv}$, and
 $\Omega_{\boldsymbol{\sigma}}$.
 
@@ -73,45 +73,45 @@ $\Omega_{\boldsymbol{\sigma}}$.
 None.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2610_16010
 
 /-! ### Computable `ScaledInterval` primitives (pure `ℤ`/`ℕ` kernel arithmetic) -/
 
 /-- Outward-rounded scaled interval enclosing an integer fraction `p / q` (`q > 0`). -/
-def siOfFrac (S : ℕ) (p : ℤ) (q : ℕ) : ScaledInterval :=
+@[expose] def siOfFrac (S : ℕ) (p : ℤ) (q : ℕ) : ScaledInterval :=
   ⟨ScaledInterval.floorDiv (p * S) q, ScaledInterval.ceilDiv (p * S) q⟩
 
 /-- Exact scaled singleton interval enclosing `k / S`. -/
-def siPoint (k : ℤ) : ScaledInterval := ⟨k, k⟩
+@[expose] def siPoint (k : ℤ) : ScaledInterval := ⟨k, k⟩
 
 /-- Outward-rounded division of a scaled interval by a positive natural number. -/
-def siDivNat (I : ScaledInterval) (n : ℕ) : ScaledInterval :=
+@[expose] def siDivNat (I : ScaledInterval) (n : ℕ) : ScaledInterval :=
   ⟨ScaledInterval.floorDiv I.lo n, ScaledInterval.ceilDiv I.hi n⟩
 
 /-- Exact multiplication of a scaled interval by an integer constant. -/
-def siScaleInt (k : ℤ) (I : ScaledInterval) : ScaledInterval :=
+@[expose] def siScaleInt (k : ℤ) (I : ScaledInterval) : ScaledInterval :=
   if 0 ≤ k then ⟨k * I.lo, k * I.hi⟩ else ⟨k * I.hi, k * I.lo⟩
 
 /-- Repeated squaring `I ^ (2 ^ p)` of a scaled interval. -/
-def siPow2Pow (S : ℕ) (I : ScaledInterval) : ℕ → ScaledInterval
+@[expose] def siPow2Pow (S : ℕ) (I : ScaledInterval) : ℕ → ScaledInterval
   | 0 => I
   | p + 1 => siPow2Pow S (I.sq S) p
 
 /-- Horner evaluation of a polynomial with scaled-interval coefficients (constant term first). -/
-def siPolyHorner (S : ℕ) (X : ScaledInterval) : List ScaledInterval → ScaledInterval
+@[expose] def siPolyHorner (S : ℕ) (X : ScaledInterval) : List ScaledInterval → ScaledInterval
   | [] => ScaledInterval.ofInt S 0
   | [c] => c
   | c :: rest => c.add (X.mul S (siPolyHorner S X rest))
 
 /-- Auxiliary coefficient shift for formal differentiation of a scaled-interval polynomial. -/
-def siPolyDerivAux (k : ℕ) : List ScaledInterval → List ScaledInterval
+@[expose] def siPolyDerivAux (k : ℕ) : List ScaledInterval → List ScaledInterval
   | [] => []
   | c :: rest => siScaleInt (k : ℤ) c :: siPolyDerivAux (k + 1) rest
 
 /-- Formal derivative of a scaled-interval polynomial (constant term first). -/
-def siPolyDeriv : List ScaledInterval → List ScaledInterval
+@[expose] def siPolyDeriv : List ScaledInterval → List ScaledInterval
   | [] => []
   | _ :: rest => siPolyDerivAux 1 rest
 
@@ -119,7 +119,7 @@ def siPolyDeriv : List ScaledInterval → List ScaledInterval
 
 /-- Horner evaluator for the alternating Taylor sum
 $\sum_{k=0}^{d} \frac{(j-1)!}{(j-1+k)!}(-r)^k$ of $\exp(-r)$. -/
-def expNegHorner (S : ℕ) (R : ScaledInterval) : ℕ → ℕ → ScaledInterval
+@[expose] def expNegHorner (S : ℕ) (R : ScaledInterval) : ℕ → ℕ → ScaledInterval
   | 0, _ => ScaledInterval.ofInt S 1
   | d + 1, j =>
     (ScaledInterval.ofInt S 1).sub (siDivNat (R.mul S (expNegHorner S R d (j + 1))) j)
@@ -127,7 +127,7 @@ def expNegHorner (S : ℕ) (R : ScaledInterval) : ℕ → ℕ → ScaledInterval
 /-- Certified scaled-interval enclosure of $\exp(-x)$ for a scaled interval $X$ enclosing a
 nonnegative real $x \ge 0$, using range reduction $x / 64$ (6 squarings) and degree-12/13
 alternating Taylor bounds. -/
-def expNegSI (S : ℕ) (X : ScaledInterval) : ScaledInterval :=
+@[expose] def expNegSI (S : ℕ) (X : ScaledInterval) : ScaledInterval :=
   let R := siDivNat X 64
   let loIv := expNegHorner S R 13 1
   let hiIv := expNegHorner S R 12 1
@@ -135,19 +135,19 @@ def expNegSI (S : ℕ) (X : ScaledInterval) : ScaledInterval :=
   siPow2Pow S base 6
 
 /-- Certified scaled-interval enclosure of $\exp(-p / q)$ for $p \ge 0, q > 0$. -/
-def expNegPointSI (S : ℕ) (p : ℤ) (q : ℕ) : ScaledInterval :=
+@[expose] def expNegPointSI (S : ℕ) (p : ℤ) (q : ℕ) : ScaledInterval :=
   expNegSI S (siOfFrac S p q)
 
 /-- Certified scaled-interval enclosure of $\exp(-x)$ for $x$ in the scaled interval
 $[X.\mathrm{lo}/S, X.\mathrm{hi}/S]$ with $X.\mathrm{lo} \ge 0$, exploiting antitonicity of
 $x \mapsto \exp(-x)$. -/
-def expNegIntervalSI (S : ℕ) (X : ScaledInterval) : ScaledInterval :=
+@[expose] def expNegIntervalSI (S : ℕ) (X : ScaledInterval) : ScaledInterval :=
   ⟨(expNegSI S (siPoint X.hi)).lo, (expNegSI S (siPoint X.lo)).hi⟩
 
 /-! ### Computable certified `log(1 + u)` and `log(1 + u) - u` -/
 
 /-- Horner evaluator for $\sum_{k=0}^{m-1} (v^2)^k / (2(k + \mathrm{shift}) + 1)$. -/
-def atanhSeriesSI (S : ℕ) (V2 : ScaledInterval) : ℕ → ℕ → ScaledInterval
+@[expose] def atanhSeriesSI (S : ℕ) (V2 : ScaledInterval) : ℕ → ℕ → ScaledInterval
   | 0, _ => ScaledInterval.ofInt S 0
   | m + 1, shift =>
     let term := siDivNat (ScaledInterval.ofInt S 1) (2 * shift + 1)
@@ -155,7 +155,7 @@ def atanhSeriesSI (S : ℕ) (V2 : ScaledInterval) : ℕ → ℕ → ScaledInterv
 
 /-- Certified scaled-interval enclosure of $\log(1 + u)$ for a scaled interval $U$ enclosing
 $u > -1$, using $m$ terms of the $\mathrm{atanh}$ series at $v = u / (2 + u)$. -/
-def log1pAtanhSI (S m : ℕ) (U : ScaledInterval) : Option ScaledInterval := do
+@[expose] def log1pAtanhSI (S m : ℕ) (U : ScaledInterval) : Option ScaledInterval := do
   let V ← U.div? S ((ScaledInterval.ofInt S 2).add U)
   let V2 := V.sq S
   let denom := (ScaledInterval.ofInt S 1).sub V2
@@ -169,7 +169,7 @@ def log1pAtanhSI (S m : ℕ) (U : ScaledInterval) : Option ScaledInterval := do
 
 /-- Certified scaled-interval enclosure of $\log(1 + u) - u$ for a scaled interval $U$ enclosing
 $u > -1$, eliminating $O(u)$ cancellation via $v = u / (2 + u)$ and $2v - u = -uv$. -/
-def log1pSubSI (S m : ℕ) (U : ScaledInterval) : Option ScaledInterval := do
+@[expose] def log1pSubSI (S m : ℕ) (U : ScaledInterval) : Option ScaledInterval := do
   let V ← U.div? S ((ScaledInterval.ofInt S 2).add U)
   let V2 := V.sq S
   let denom := (ScaledInterval.ofInt S 1).sub V2
@@ -186,7 +186,7 @@ def log1pSubSI (S m : ℕ) (U : ScaledInterval) : Option ScaledInterval := do
 
 /-- Certified scaled-interval enclosure of the $n$-th unshifted summand
 `deltaCUnshiftedTerm a₀ a₁ a₂ n` given scaled enclosures `a₀I, a₁I, a₂I`. -/
-def deltaCUnshiftedTermSI (S m : ℕ) (a₀I dI d2I a₂I : ScaledInterval) (n : ℕ) :
+@[expose] def deltaCUnshiftedTermSI (S m : ℕ) (a₀I dI d2I a₂I : ScaledInterval) (n : ℕ) :
     Option ScaledInterval := do
   let nI := ScaledInterval.ofInt S (n : ℤ)
   let uI ← dI.div? S (a₀I.add nI)
@@ -196,6 +196,7 @@ def deltaCUnshiftedTermSI (S m : ℕ) (a₀I dI d2I a₂I : ScaledInterval) (n :
   some (logSub.neg.sub quad)
 
 /-- Recursive accumulation of the first `N` shifted summands of $\Delta_{\mathbb{C}}$. -/
+@[expose]
 def deltaCSumAux (S m : ℕ) (σ₀I dI d2I σ₂I σ₀hI σ₂hI ηI : ScaledInterval) (etaZero : Bool) :
     ℕ → ScaledInterval → Option ScaledInterval
   | 0, acc => some acc
@@ -210,7 +211,7 @@ def deltaCSumAux (S m : ℕ) (σ₀I dI d2I σ₂I σ₀hI σ₂hI ηI : ScaledI
 
 /-- Certified scaled-interval enclosure of the truncated `deltaC` lower bound from
 `deltaC_tail_lower_bound` with `N` terms and `atanh` degree `m`. -/
-def deltaCFiniteSumSI (S m : ℕ) (σ₀I σ₁I σ₂I hI ηI : ScaledInterval) (N : ℕ) :
+@[expose] def deltaCFiniteSumSI (S m : ℕ) (σ₀I σ₁I σ₂I hI ηI : ScaledInterval) (N : ℕ) :
     Option ScaledInterval := do
   let dI := σ₁I.sub σ₀I
   let d2I := dI.sq S
@@ -228,7 +229,7 @@ def deltaCFiniteSumSI (S m : ℕ) (σ₀I σ₁I σ₂I hI ηI : ScaledInterval)
   some ((sumIv.sub tail1).sub tail2)
 
 /-- Decidable certificate checking $\Delta_{\mathbb{C}}(\boldsymbol{\sigma}; h, \eta) > 0$. -/
-def checkDeltaCPos (S m : ℕ) (σ₀I σ₁I σ₂I hI ηI : ScaledInterval) (N : ℕ) : Bool :=
+@[expose] def checkDeltaCPos (S m : ℕ) (σ₀I σ₁I σ₂I hI ηI : ScaledInterval) (N : ℕ) : Bool :=
   match deltaCFiniteSumSI S m σ₀I σ₁I σ₂I hI ηI N with
   | some I => I.isPos
   | none => false
@@ -236,13 +237,13 @@ def checkDeltaCPos (S m : ℕ) (σ₀I σ₁I σ₂I hI ηI : ScaledInterval) (N
 /-- Decidable certificate checking $\Delta_{\mathbb{R}}(\boldsymbol{\sigma}; h, \eta) > 0$ via
 $\Delta_{\mathbb{R}}(\boldsymbol{\sigma}; h, \eta) =
 \Delta_{\mathbb{C}}(\boldsymbol{\sigma}/2; h/2, \eta)$. -/
-def checkDeltaRPos (S m : ℕ) (σ₀I σ₁I σ₂I hI ηI : ScaledInterval) (N : ℕ) : Bool :=
+@[expose] def checkDeltaRPos (S m : ℕ) (σ₀I σ₁I σ₂I hI ηI : ScaledInterval) (N : ℕ) : Bool :=
   checkDeltaCPos S m (siDivNat σ₀I 2) (siDivNat σ₁I 2) (siDivNat σ₂I 2) (siDivNat hI 2) ηI N
 
 /-! ### Computable certified `wTheta` and `partialPrimeSum` -/
 
 /-- Certified scaled-interval enclosure of $W_\theta(x)$ given scaled enclosures `θI, xI`. -/
-def wThetaPointSI (S : ℕ) (θI xI : ScaledInterval) : ScaledInterval :=
+@[expose] def wThetaPointSI (S : ℕ) (θI xI : ScaledInterval) : ScaledInterval :=
   let one := ScaledInterval.ofInt S 1
   let e1 := expNegSI S xI
   let e2 := expNegSI S (θI.mul S xI)
@@ -250,12 +251,12 @@ def wThetaPointSI (S : ℕ) (θI xI : ScaledInterval) : ScaledInterval :=
   ((xI.sub one).add e1).sub (halfX2.mul S e2)
 
 /-- Decidable certificate checking $W_\theta(x) > 0$. -/
-def checkWThetaPos (S : ℕ) (θI xI : ScaledInterval) : Bool :=
+@[expose] def checkWThetaPos (S : ℕ) (θI xI : ScaledInterval) : Bool :=
   (wThetaPointSI S θI xI).isPos
 
 /-- Inner accumulator for `partialPrimeSumPointSI` using multiplicative exponential powers
 $(e^{-at})^{m+1}$ so only four exponential evaluations are performed per point $t$. -/
-def partialPrimeSumPointAux (S : ℕ) (dI tI ηI ea0B ehB edB ethdB : ScaledInterval)
+@[expose] def partialPrimeSumPointAux (S : ℕ) (dI tI ηI ea0B ehB edB ethdB : ScaledInterval)
     (hZero : Bool) : ℕ → ℕ → ScaledInterval → ScaledInterval → ScaledInterval → ScaledInterval →
       ScaledInterval → ScaledInterval
   | 0, _, _, _, _, _, acc => acc
@@ -274,7 +275,7 @@ def partialPrimeSumPointAux (S : ℕ) (dI tI ηI ea0B ehB edB ethdB : ScaledInte
 
 /-- Certified scaled-interval enclosure of `partialPrimeSum σ h η N t` at a scaled interval
 `tI` enclosing $t \ge 0$. -/
-def partialPrimeSumPointSI (S : ℕ) (σ₀I σ₁I σ₂I hI ηI : ScaledInterval) (N : ℕ)
+@[expose] def partialPrimeSumPointSI (S : ℕ) (σ₀I σ₁I σ₂I hI ηI : ScaledInterval) (N : ℕ)
     (tI : ScaledInterval) : ScaledInterval :=
   let one := ScaledInterval.ofInt S 1
   let dI := σ₁I.sub σ₀I
@@ -288,7 +289,7 @@ def partialPrimeSumPointSI (S : ℕ) (σ₀I σ₁I σ₂I hI ηI : ScaledInterv
     one one one one (ScaledInterval.ofInt S 0)
 
 /-- Inner accumulator for the second derivative enclosure of `partialPrimeSum` on `tI`. -/
-def partialPrimeSumDeriv2Aux (S : ℕ) (dI tI thetaI s0I s02I ηI etahI twoS0hI
+@[expose] def partialPrimeSumDeriv2Aux (S : ℕ) (dI tI thetaI s0I s02I ηI etahI twoS0hI
     ea0B ehB edB ethdB : ScaledInterval) (hZero : Bool) :
     ℕ → ℕ → ScaledInterval → ScaledInterval → ScaledInterval → ScaledInterval →
       ScaledInterval → ScaledInterval
@@ -320,7 +321,7 @@ def partialPrimeSumDeriv2Aux (S : ℕ) (dI tI thetaI s0I s02I ηI etahI twoS0hI
 
 /-- Certified scaled-interval enclosure of the second derivative of `partialPrimeSum σ h η N`
 over $t$ in `tI` (`tI.lo ≥ 0`). -/
-def partialPrimeSumDeriv2SI (S : ℕ) (σ₀I σ₁I σ₂I hI ηI thetaI : ScaledInterval) (N : ℕ)
+@[expose] def partialPrimeSumDeriv2SI (S : ℕ) (σ₀I σ₁I σ₂I hI ηI thetaI : ScaledInterval) (N : ℕ)
     (tI : ScaledInterval) : ScaledInterval :=
   let one := ScaledInterval.ofInt S 1
   let dI := σ₁I.sub σ₀I
@@ -337,7 +338,7 @@ def partialPrimeSumDeriv2SI (S : ℕ) (σ₀I σ₁I σ₂I hI ηI thetaI : Scal
     ea0B ehB edB ethdB hZero N 1 one one one one (ScaledInterval.ofInt S 0)
 
 /-- Single-subinterval second-order secant check for `partialPrimeSum ≥ 0` on `[a / S, b / S]`. -/
-def checkPartialPrimeSumSub (S : ℕ) (σ₀I σ₁I σ₂I hI ηI thetaI : ScaledInterval) (N : ℕ)
+@[expose] def checkPartialPrimeSumSub (S : ℕ) (σ₀I σ₁I σ₂I hI ηI thetaI : ScaledInterval) (N : ℕ)
     (a b : ℤ) (va vb : ScaledInterval) : Bool :=
   let d2 := partialPrimeSumDeriv2SI S σ₀I σ₁I σ₂I hI ηI thetaI N ⟨a, b⟩
   let mPos := d2.posPart
@@ -346,6 +347,7 @@ def checkPartialPrimeSumSub (S : ℕ) (σ₀I σ₁I σ₂I hI ηI thetaI : Scal
   ((va.min vb).sub err).isNonneg
 
 /-- Recursive adaptive bisection helper for `partialPrimeSum ≥ 0` on `[a / S, b / S]`. -/
+@[expose]
 def checkPartialPrimeSumAdaptiveAux (S : ℕ) (σ₀I σ₁I σ₂I hI ηI thetaI : ScaledInterval) (N : ℕ) :
     ℕ → ℤ → ℤ → ScaledInterval → ScaledInterval → Bool
   | 0, a, b, va, vb => checkPartialPrimeSumSub S σ₀I σ₁I σ₂I hI ηI thetaI N a b va vb
@@ -359,7 +361,7 @@ def checkPartialPrimeSumAdaptiveAux (S : ℕ) (σ₀I σ₁I σ₂I hI ηI theta
 
 /-- Decidable adaptive checker verifying `partialPrimeSum σ h η N t ≥ 0` for all
 $t \in [a / S, b / S]$. -/
-def checkPartialPrimeSumAdaptive (S : ℕ) (σ₀I σ₁I σ₂I hI ηI : ScaledInterval) (N fuel : ℕ)
+@[expose] def checkPartialPrimeSumAdaptive (S : ℕ) (σ₀I σ₁I σ₂I hI ηI : ScaledInterval) (N fuel : ℕ)
     (a b : ℤ) : Bool :=
   match (σ₂I.sub σ₀I).div? S (σ₁I.sub σ₀I) with
   | none => false
@@ -371,6 +373,7 @@ def checkPartialPrimeSumAdaptive (S : ℕ) (σ₀I σ₁I σ₂I hI ηI : Scaled
 /-- Inner accumulator for the cancellation-free Taylor enclosure of the second derivative of
 `partialPrimeSum` on `tI`, eliminating small-$x$ cancellation in $W_\theta, W_\theta', W_\theta''$
 via alternating Taylor bounds for $\exp(-x)$ and $\exp(-\theta x)$. -/
+@[expose]
 def partialPrimeSumDeriv2TaylorAux (S : ℕ) (dI tI thetaI th3m1 c1 c2 c3 s0I s02I ηI etahI twoS0hI
     ea0B ehB : ScaledInterval) (hZero : Bool) :
     ℕ → ℕ → ScaledInterval → ScaledInterval → ScaledInterval → ScaledInterval
@@ -413,7 +416,7 @@ def partialPrimeSumDeriv2TaylorAux (S : ℕ) (dI tI thetaI th3m1 c1 c2 c3 s0I s0
 
 /-- Certified cancellation-free Taylor scaled-interval enclosure of the second derivative of
 `partialPrimeSum σ h η N` over $t$ in `tI` (`tI.lo ≥ 0`). -/
-def partialPrimeSumDeriv2TaylorSI (S : ℕ) (σ₀I σ₁I hI ηI thetaI : ScaledInterval) (N : ℕ)
+@[expose] def partialPrimeSumDeriv2TaylorSI (S : ℕ) (σ₀I σ₁I hI ηI thetaI : ScaledInterval) (N : ℕ)
     (tI : ScaledInterval) : ScaledInterval :=
   let one := ScaledInterval.ofInt S 1
   let dI := σ₁I.sub σ₀I
@@ -434,7 +437,7 @@ def partialPrimeSumDeriv2TaylorSI (S : ℕ) (σ₀I σ₁I hI ηI thetaI : Scale
 
 /-- Single-subinterval second-order secant check for `partialPrimeSum ≥ 0` on `[a / S, b / S]`
 using the cancellation-free Taylor second-derivative enclosure. -/
-def checkPartialPrimeSumTaylorSub (S : ℕ) (σ₀I σ₁I hI ηI thetaI : ScaledInterval) (N : ℕ)
+@[expose] def checkPartialPrimeSumTaylorSub (S : ℕ) (σ₀I σ₁I hI ηI thetaI : ScaledInterval) (N : ℕ)
     (a b : ℤ) (va vb : ScaledInterval) : Bool :=
   let d2 := partialPrimeSumDeriv2TaylorSI S σ₀I σ₁I hI ηI thetaI N ⟨a, b⟩
   let mPos := d2.posPart
@@ -444,6 +447,7 @@ def checkPartialPrimeSumTaylorSub (S : ℕ) (σ₀I σ₁I hI ηI thetaI : Scale
 
 /-- Recursive adaptive bisection helper for `partialPrimeSum ≥ 0` on `[a / S, b / S]` using the
 cancellation-free Taylor second-derivative enclosure. -/
+@[expose]
 def checkPartialPrimeSumAdaptiveTaylorAux (S : ℕ) (σ₀I σ₁I σ₂I hI ηI thetaI : ScaledInterval)
     (N : ℕ) : ℕ → ℤ → ℤ → ScaledInterval → ScaledInterval → Bool
   | 0, a, b, va, vb => checkPartialPrimeSumTaylorSub S σ₀I σ₁I hI ηI thetaI N a b va vb
@@ -457,6 +461,7 @@ def checkPartialPrimeSumAdaptiveTaylorAux (S : ℕ) (σ₀I σ₁I σ₂I hI ηI
 
 /-- Decidable adaptive checker verifying `partialPrimeSum σ h η N t ≥ 0` for all
 $t \in [a / S, b / S]$ using the cancellation-free Taylor second-derivative enclosure. -/
+@[expose]
 def checkPartialPrimeSumAdaptiveTaylor (S : ℕ) (σ₀I σ₁I σ₂I hI ηI : ScaledInterval) (N fuel : ℕ)
     (a b : ℤ) : Bool :=
   match (σ₂I.sub σ₀I).div? S (σ₁I.sub σ₀I) with
@@ -470,16 +475,17 @@ def checkPartialPrimeSumAdaptiveTaylor (S : ℕ) (σ₀I σ₁I σ₂I hI ηI : 
 
 /-- Monotone scaled-interval enclosure of $1 / (a^2 + y)$ on $A \times Y$ ($A.\mathrm{lo} \ge 0$,
 $Y.\mathrm{lo} > 0$). -/
-def siMonR? (S : ℕ) (A Y : ScaledInterval) : Option ScaledInterval :=
+@[expose] def siMonR? (S : ℕ) (A Y : ScaledInterval) : Option ScaledInterval :=
   (ScaledInterval.ofInt S 1).div? S ((A.sq S).add Y)
 
 /-- Monotone scaled-interval enclosure of $y / (a^2 + y) = 1 / (1 + a^2 / y)$ on $A \times Y$
 ($A.\mathrm{lo} \ge 0$, $Y.\mathrm{lo} > 0$). -/
-def siMonQ? (S : ℕ) (A Y : ScaledInterval) : Option ScaledInterval := do
+@[expose] def siMonQ? (S : ℕ) (A Y : ScaledInterval) : Option ScaledInterval := do
   let a2DivY ← (A.sq S).div? S Y
   (ScaledInterval.ofInt S 1).div? S ((ScaledInterval.ofInt S 1).add a2DivY)
 
 /-- Cancellation-free point enclosure of $\Phi_0(\beta, y)$ at scaled intervals `bI, yI`. -/
+@[expose]
 def phiWeight0SqPointSI (S m : ℕ) (σ₀I σ₁I σ₂I bI yI : ScaledInterval) : Option ScaledInterval := do
   let aI := σ₀I.sub bI
   let cI := σ₂I.sub bI
@@ -497,7 +503,7 @@ def phiWeight0SqPointSI (S m : ℕ) (σ₀I σ₁I σ₂I bI yI : ScaledInterval
 
 /-- Cancellation-free point enclosure of $\Phi_0(\beta, y) - \Phi_0(\beta - h, y)$ with $h$
 factored out explicitly. -/
-def phiWeight0DiffPointSI (S m : ℕ) (σ₀I σ₁I σ₂I hI bI yI : ScaledInterval) :
+@[expose] def phiWeight0DiffPointSI (S m : ℕ) (σ₀I σ₁I σ₂I hI bI yI : ScaledInterval) :
     Option ScaledInterval :=
   if hI.lo = 0 ∧ hI.hi = 0 then some (ScaledInterval.ofInt S 0)
   else do
@@ -526,7 +532,7 @@ def phiWeight0DiffPointSI (S m : ℕ) (σ₀I σ₁I σ₂I hI bI yI : ScaledInt
     some ((t1.add t2).add t3)
 
 /-- Cancellation-free point enclosure of `phiWeightSq σ b y h η`. -/
-def phiWeightSqPointSI (S m : ℕ) (σ₀I σ₁I σ₂I hI ηI bI yI : ScaledInterval) :
+@[expose] def phiWeightSqPointSI (S m : ℕ) (σ₀I σ₁I σ₂I hI ηI bI yI : ScaledInterval) :
     Option ScaledInterval := do
   let p0 ← phiWeight0SqPointSI S m σ₀I σ₁I σ₂I bI yI
   if ηI.lo = 0 ∧ ηI.hi = 0 then some p0
@@ -536,7 +542,7 @@ def phiWeightSqPointSI (S m : ℕ) (σ₀I σ₁I σ₂I hI ηI bI yI : ScaledIn
     some ((omEta.mul S p0).add (ηI.mul S pd))
 
 /-- Cancellation-free point enclosure of `omegaWeightSq σ b y h η`. -/
-def omegaWeightSqPointSI (S m : ℕ) (σ₀I σ₁I σ₂I hI ηI bI yI : ScaledInterval) :
+@[expose] def omegaWeightSqPointSI (S m : ℕ) (σ₀I σ₁I σ₂I hI ηI bI yI : ScaledInterval) :
     Option ScaledInterval := do
   let p1 ← phiWeightSqPointSI S m σ₀I σ₁I σ₂I hI ηI bI yI
   let p2 ← phiWeightSqPointSI S m σ₀I σ₁I σ₂I hI ηI ((ScaledInterval.ofInt S 1).sub bI) yI
@@ -544,7 +550,7 @@ def omegaWeightSqPointSI (S m : ℕ) (σ₀I σ₁I σ₂I hI ηI bI yI : Scaled
 
 /-- Precomputed scaled-interval polynomial rows `[Pb₄, Pb₃, Pb₂, Pb₁, Pb₀]` for the combined
 numerator $P_b(a, y)$ of $\partial_\beta \Phi_0 / (2 \Delta^2) = P_b / Q$. -/
-def omegaPbRowsSI (S : ℕ) (d DI : ScaledInterval) : List (List ScaledInterval) :=
+@[expose] def omegaPbRowsSI (S : ℕ) (d DI : ScaledInterval) : List (List ScaledInterval) :=
   let sc := siScaleInt; let mul := ScaledInterval.mul S
   let add := ScaledInterval.add; let sub := ScaledInterval.sub; let z := ScaledInterval.ofInt S 0
   let d2 := d.sq S; let d3 := mul d2 d; let d4 := d2.sq S; let d5 := mul d4 d; let d6 := mul d4 d2
@@ -571,7 +577,7 @@ def omegaPbRowsSI (S : ℕ) (d DI : ScaledInterval) : List (List ScaledInterval)
 
 /-- Precomputed scaled-interval polynomial rows `[Py₃, Py₂, Py₁, Py₀]` for the combined numerator
 $P_y(a, y)$ of $\partial_y \Phi_0 / \Delta^2 = P_y / Q$. -/
-def omegaPyRowsSI (S : ℕ) (d DI : ScaledInterval) : List (List ScaledInterval) :=
+@[expose] def omegaPyRowsSI (S : ℕ) (d DI : ScaledInterval) : List (List ScaledInterval) :=
   let sc := siScaleInt; let mul := ScaledInterval.mul S
   let add := ScaledInterval.add; let sub := ScaledInterval.sub; let z := ScaledInterval.ofInt S 0
   let d2 := d.sq S; let d3 := mul d2 d; let d4 := d2.sq S; let d5 := mul d4 d; let d6 := mul d4 d2
@@ -593,12 +599,14 @@ def omegaPyRowsSI (S : ℕ) (d DI : ScaledInterval) : List (List ScaledInterval)
   [r3, r2, r1, r0]
 
 /-- Horner evaluation in $r_y = 1 / y$ of a list of row polynomials (highest $y$-power first). -/
+@[expose]
 def siHornerRows (S : ℕ) (A ry : ScaledInterval) : List (List ScaledInterval) → ScaledInterval
   | [] => ScaledInterval.ofInt S 0
   | [row] => siPolyHorner S A row
   | row :: rest => (siPolyHorner S A row).add (ry.mul S (siHornerRows S A ry rest))
 
 /-- Scaled-interval enclosure of $P_b(a, y) / Q(a, y)$ on $A \times Y$. -/
+@[expose]
 def evalPbDivQSI? (S : ℕ) (pbSI : List (List ScaledInterval)) (dI DI A Y : ScaledInterval) :
     Option ScaledInterval := do
   let ry ← (ScaledInterval.ofInt S 1).div? S Y
@@ -613,6 +621,7 @@ def evalPbDivQSI? (S : ℕ) (pbSI : List (List ScaledInterval)) (dI DI A Y : Sca
   some (num.mul S fac)
 
 /-- Scaled-interval enclosure of $P_y(a, y) / Q(a, y)$ on $A \times Y$. -/
+@[expose]
 def evalPyDivQSI? (S : ℕ) (pySI : List (List ScaledInterval)) (dI DI A Y : ScaledInterval) :
     Option ScaledInterval := do
   let ry ← (ScaledInterval.ofInt S 1).div? S Y
@@ -626,7 +635,7 @@ def evalPyDivQSI? (S : ℕ) (pySI : List (List ScaledInterval)) (dI DI A Y : Sca
   some (num.mul S fac)
 
 /-- Scaled-interval enclosure of $Q'(a, y) / Q(a, y)$ on $A \times Y$. -/
-def evalQLogDerivSI? (S : ℕ) (dI DI A Y : ScaledInterval) : Option ScaledInterval := do
+@[expose] def evalQLogDerivSI? (S : ℕ) (dI DI A Y : ScaledInterval) : Option ScaledInterval := do
   let C := A.add dI
   let AD := A.add DI
   let rA ← siMonR? S A Y
@@ -638,7 +647,7 @@ def evalQLogDerivSI? (S : ℕ) (dI DI A Y : ScaledInterval) : Option ScaledInter
   some ((t1.add t2).add t3)
 
 /-- Scaled-interval enclosure of $-\partial_a (P_b / Q) = (P_b/Q)(Q'/Q) - P_b'/Q$. -/
-def evalNegDPbDivQSI? (S : ℕ) (pbSI pbpSI : List (List ScaledInterval))
+@[expose] def evalNegDPbDivQSI? (S : ℕ) (pbSI pbpSI : List (List ScaledInterval))
     (dI DI A Y : ScaledInterval) : Option ScaledInterval := do
   let pq ← evalPbDivQSI? S pbSI dI DI A Y
   let qlog ← evalQLogDerivSI? S dI DI A Y
@@ -646,7 +655,7 @@ def evalNegDPbDivQSI? (S : ℕ) (pbSI pbpSI : List (List ScaledInterval))
   some ((pq.mul S qlog).sub pq')
 
 /-- Scaled-interval enclosure of $-\partial_a (P_y / Q) = (P_y/Q)(Q'/Q) - P_y'/Q$. -/
-def evalNegDPyDivQSI? (S : ℕ) (pySI pypSI : List (List ScaledInterval))
+@[expose] def evalNegDPyDivQSI? (S : ℕ) (pySI pypSI : List (List ScaledInterval))
     (dI DI A Y : ScaledInterval) : Option ScaledInterval := do
   let pq ← evalPyDivQSI? S pySI dI DI A Y
   let qlog ← evalQLogDerivSI? S dI DI A Y
@@ -655,7 +664,7 @@ def evalNegDPyDivQSI? (S : ℕ) (pySI pypSI : List (List ScaledInterval))
 
 /-- Scaled-interval enclosures `(dOb, dOy)` of $\partial_\beta \Omega_{\mathrm{sq}}$ and
 $\partial_y \Omega_{\mathrm{sq}}$ over $[b_0/S, b_1/S] \times [y_0/S, y_1/S]$. -/
-def dOmegaSqBoxSI? (S : ℕ) (pbSI pbpSI pySI pypSI : List (List ScaledInterval))
+@[expose] def dOmegaSqBoxSI? (S : ℕ) (pbSI pbpSI pySI pypSI : List (List ScaledInterval))
     (σ₀I dI DI hI ηI : ScaledInterval) (b₀ b₁ y₀ y₁ : ℤ) :
     Option (ScaledInterval × ScaledInterval) := do
   let B : ScaledInterval := ⟨b₀, b₁⟩
@@ -695,7 +704,7 @@ def dOmegaSqBoxSI? (S : ℕ) (pbSI pbpSI pySI pypSI : List (List ScaledInterval)
 
 /-- Recursive adaptive 2D bisection helper verifying $\Omega_{\mathrm{sq}} \le 0$ on
 $[b_0/S, b_1/S] \times [y_0/S, y_1/S]$ using signed monotonicity and 2D MVT bounds. -/
-def checkOmegaAdaptiveAux (S m : ℕ) (pbSI pbpSI pySI pypSI : List (List ScaledInterval))
+@[expose] def checkOmegaAdaptiveAux (S m : ℕ) (pbSI pbpSI pySI pypSI : List (List ScaledInterval))
     (σ₀I σ₁I σ₂I dI DI hI ηI : ScaledInterval) : ℕ → ℤ → ℤ → ℤ → ℤ → Bool
   | fuel, b₀, b₁, y₀, y₁ =>
     match dOmegaSqBoxSI? S pbSI pbpSI pySI pypSI σ₀I dI DI hI ηI b₀ b₁ y₀ y₁ with
@@ -735,7 +744,7 @@ def checkOmegaAdaptiveAux (S m : ℕ) (pbSI pbpSI pySI pypSI : List (List Scaled
 $\Omega_{\boldsymbol{\sigma}}(\beta, \sqrt{y}; h, \eta) \le 0$ on
 $[b_0/S, b_1/S] \times [y_0/S, y_1/S]$. Precomputes the scaled-interval polynomial tables once
 before bisecting. -/
-def checkOmegaAdaptive (S m : ℕ) (σ₀I σ₁I σ₂I hI ηI : ScaledInterval) (fuel : ℕ)
+@[expose] def checkOmegaAdaptive (S m : ℕ) (σ₀I σ₁I σ₂I hI ηI : ScaledInterval) (fuel : ℕ)
     (b₀ b₁ y₀ y₁ : ℤ) : Bool :=
   let dI := σ₂I.sub σ₀I
   let DI := σ₁I.sub σ₀I

@@ -11,9 +11,12 @@ module
    implied. See README.md.
 -/
 
-public import Papers.arxiv_2601_21594.MainTwoFunctionTheorem
+public import Papers.arxiv_2601_21594.Defs
 
 import Papers.arxiv_2601_21594.ElementaryInequalities
+import Papers.arxiv_2601_21594.MainTwoFunctionTheorem
+import Papers.arxiv_2601_21594.ReverseLp
+import Papers.arxiv_2601_21594.TwoFunctionBounds
 
 /-!
 # Remarks 2.3 and 2.4: Interpolation, Unit-Sphere Bounds, Ratio Ordering, and Error Estimate
@@ -22,47 +25,47 @@ This module formalizes Remark 2.3 and the quantitative inequalities of Remark 2.
 Kinnunen (`arXiv:2601.21594`, Section 2):
 
 1. **Remark 2.3**:
-   * Upper ratio bound `upperJRatio p μ f g ≤ ‖f‖_p / ‖g‖_p` (`\eqref{x}`) for `1 < p`.
+   * Upper ratio bound `upperJRatio p μ f g ≤ ‖f‖_p / ‖g‖_p` (Eq. (2.2)) for `1 < p`.
    * Convex interpolation bound `‖f + g‖_p^p ≤ l (‖f‖_p + ‖g‖_p)^p + (1 - l) (‖f‖_p^p + ‖g‖_p^p)`
-     (`(2.2)`) and the chain `(1 - l) + 2^{p - 1} l ≤ 2^{p - 1}` for `2 ≤ p`.
-   * Simplified Mooney-type lower bound (`\eqref{simple}`) for `2 ≤ p` and reverse bound for
-     `1 < p ≤ 2`, together with unit-sphere (`‖f‖_p = 1`, `‖g‖_p = 1`) corollaries for
+     (Eq. (2.3)) and the chain `(1 - l) + 2^{p - 1} l ≤ 2^{p - 1}` for `2 ≤ p`.
+   * Simplified Mooney-type lower bound (Eq. (2.5)) for `2 ≤ p` and reverse bound for
+     `1 ≤ p ≤ 2`, together with unit-sphere (`‖f‖_p = 1`, `‖g‖_p = 1`) corollaries for
      `‖(f + g) / 2‖_p^p` and `‖f - g‖_p^p`.
 2. **Remark 2.4**:
-   * Hölder comparison `\eqref{holder}` and ratio ordering `lowerJRatio ≤ upperJRatio` (`2 ≤ p`)
-     and `upperJRatio ≤ lowerJRatio` (`1 < p ≤ 2`).
+   * Hölder comparison Eq. (2.7) and ratio ordering `lowerJRatio ≤ upperJRatio` (`2 ≤ p`)
+     and `upperJRatio ≤ lowerJRatio` (`1 < p ≤ 2`, Eq. (2.8)).
    * Lipschitz error estimate `|upperJ p μ f g - lowerJ p μ f g| ≤ p 2^{p - 1} |R_u - R_l|`
-     (`\eqref{error}`) for all `1 < p` when `‖f‖_p ≤ ‖g‖_p`.
+     (Eq. (2.6)) for all `1 < p` when `‖f‖_p ≤ ‖g‖_p`.
 
 ## Main declarations
 
-* `Papers.arxiv_2601_21594.upperJRatio_le_lpNorm_div`: equation `\eqref{x}`.
-* `Papers.arxiv_2601_21594.lpNorm_add_rpow_le_convex_comb_of_two_le`: equation `(2.2)`.
+* `Papers.arxiv_2601_21594.upperJRatio_le_lpNorm_div`: Eq. (2.2).
+* `Papers.arxiv_2601_21594.lpNorm_add_rpow_le_convex_comb_of_two_le`: Eq. (2.3).
 * `Papers.arxiv_2601_21594.mooneyLower_le_lowerJ_of_two_le`,
-  `Papers.arxiv_2601_21594.lowerJ_le_mooneyLower_of_le_two`: equation `\eqref{simple}` and its
-  `1 < p ≤ 2` counterpart.
+  `Papers.arxiv_2601_21594.lowerJ_le_mooneyLower_of_le_two`: Eq. (2.5) and its
+  `1 ≤ p ≤ 2` counterpart.
 * `Papers.arxiv_2601_21594.lpNorm_sub_rpow_le_of_two_le`,
   `Papers.arxiv_2601_21594.lpNorm_sub_rpow_ge_of_le_two`: unit-sphere Hanner difference bounds.
 * `Papers.arxiv_2601_21594.integral_mul_rpow_sub_one_le_holder`,
   `Papers.arxiv_2601_21594.lowerJRatio_le_upperJRatio_of_two_le`,
-  `Papers.arxiv_2601_21594.upperJRatio_le_lowerJRatio_of_le_two`: equations `\eqref{holder}`
-  and `\eqref{x>y}`.
-* `Papers.arxiv_2601_21594.abs_upperJ_sub_lowerJ_le_error`: error bound `\eqref{error}`.
+  `Papers.arxiv_2601_21594.upperJRatio_le_lowerJRatio_of_le_two`: Eqs. (2.7)
+  and (2.8).
+* `Papers.arxiv_2601_21594.abs_upperJ_sub_lowerJ_le_error`: error bound Eq. (2.6).
 
 ## Source correspondence
 
 * `pams.tex` (`arXiv:2601.21594`):
-  * Remark 2.3 (`\label{x}`, lines 427--508).
-  * Remark 2.4 (`\label{error}`, lines 509--551).
+  * Remark 2.3 (Eqs. (2.2)--(2.5), lines 427--508).
+  * Remark 2.4 (Eqs. (2.6)--(2.8), lines 509--551).
 
 ## Formalization Notes
 
 * In `pams.tex` line 550 (Remark 2.4), the text states "The case $p \in (0, 1)$ follows
-  similarly" when proving `\eqref{error}` for $p \in (1, \infty)$; this is a typographical
+  similarly" when proving Eq. (2.6) for $p \in (1, \infty)$; this is a typographical
   misprint for $p \in (1, 2)$.
 -/
 
-@[expose] public section
+public section
 
 open Filter MeasureTheory Real Set
 open scoped ENNReal Topology
@@ -75,7 +78,7 @@ section Remark23
 
 variable {α : Type*} [MeasurableSpace α] {μ : Measure α}
 
-/-- **Equation `\eqref{x}` (Remark 2.3).** For `1 < p` and nonnegative `f, g ∈ Lᵖ(μ)` with
+/-- **Eq. (2.2) (Remark 2.3).** For `1 < p` and nonnegative `f, g ∈ Lᵖ(μ)` with
 `lpNorm g (ENNReal.ofReal p) μ ≠ 0`, `upperJRatio p μ f g ≤ ‖f‖_p / ‖g‖_p`. -/
 theorem upperJRatio_le_lpNorm_div {p : ℝ} (hp : 1 < p) {f g : α → ℝ}
     (hf : MemLp f (ENNReal.ofReal p) μ) (hg : MemLp g (ENNReal.ofReal p) μ)
@@ -124,7 +127,7 @@ theorem upperJRatio_le_lpNorm_div {p : ℝ} (hp : 1 < p) {f g : α → ℝ}
           rw [hsplit]
           exact mul_div_mul_left _ _ (Real.rpow_pos_of_pos hg_pos _).ne'
 
-/-- **Convex interpolation inequality `(2.2)` (Remark 2.3).** For `2 ≤ p` and nonnegative
+/-- **Convex interpolation inequality Eq. (2.3) (Remark 2.3).** For `2 ≤ p` and nonnegative
 `f, g ∈ Lᵖ(μ)` with `lpNorm g (ENNReal.ofReal p) μ ≠ 0`, setting
 `l = if lpNorm f _ μ = 0 then 0 else upperJRatio p μ f g / (lpNorm f _ μ / lpNorm g _ μ)`,
 we have `0 ≤ l ≤ 1`,
@@ -240,7 +243,7 @@ theorem lpNorm_add_rpow_le_convex_comb_of_two_le {p : ℝ} (hp : 2 ≤ p) {f g :
     nlinarith
   exact ⟨hl_nn, hl_le, h_cleared, h_chain1, h_chain2⟩
 
-/-- **Equation `\eqref{simple}` (Remark 2.3) for `2 ≤ p`.**
+/-- **Eq. (2.5) (Remark 2.3) for `2 ≤ p`.**
 `1 + (2^p - 2) (‖f g^{p-1}‖_1 / ‖g‖_p^p)^{p/2} / (1 + (‖f‖_p / ‖g‖_p)^p) ≤ lowerJ p μ f g`
 and hence `≤ ‖f + g‖_p^p / (‖f‖_p^p + ‖g‖_p^p)`. -/
 theorem mooneyLower_le_lowerJ_of_two_le {p : ℝ} (hp : 2 ≤ p) {f g : α → ℝ}
@@ -266,8 +269,8 @@ theorem mooneyLower_le_lowerJ_of_two_le {p : ℝ} (hp : 2 ≤ p) {f g : α → �
     exact add_le_add_right (div_le_div_of_nonneg_right (by linarith) hden_pos.le) 1
   exact ⟨h1, lowerJ_le_lpNorm_add_rpow_div_of_two_le hp hf hg hf_nn hg_nn hg_ne⟩
 
-/-- **Reverse `\eqref{simple}` (Remark 2.3) for `1 < p ≤ 2`.** -/
-theorem lowerJ_le_mooneyLower_of_le_two {p : ℝ} (hp1 : 1 < p) (hp2 : p ≤ 2) {f g : α → ℝ}
+/-- **Reverse Eq. (2.5) (Remark 2.3) for `1 ≤ p ≤ 2`.** -/
+theorem lowerJ_le_mooneyLower_of_le_two {p : ℝ} (hp1 : 1 ≤ p) (hp2 : p ≤ 2) {f g : α → ℝ}
     (hf : MemLp f (ENNReal.ofReal p) μ) (hg : MemLp g (ENNReal.ofReal p) μ)
     (hf_pos : ∀ᵐ x ∂μ, 0 < f x) (hg_pos : ∀ᵐ x ∂μ, 0 < g x)
     (hg_ne : lpNorm g (ENNReal.ofReal p) μ ≠ 0) :
@@ -277,18 +280,60 @@ theorem lowerJ_le_mooneyLower_of_le_two {p : ℝ} (hp1 : 1 < p) (hp2 : p ≤ 2) 
     lowerJ p μ f g ≤
       1 + ((2 ^ p - 2) * lowerJRatio p μ f g ^ (p / 2)) /
         (1 + (lpNorm f (ENNReal.ofReal p) μ / lpNorm g (ENNReal.ofReal p) μ) ^ p) := by
-  have hm := rpow_add_le_mooney (by linarith) hp2 zero_le_one (lowerJRatio_nonneg p μ f g)
-  simp only [one_rpow, one_mul] at hm
-  have hT_nn : 0 ≤ lpNorm f (ENNReal.ofReal p) μ / lpNorm g (ENNReal.ofReal p) μ :=
-    div_nonneg lpNorm_nonneg lpNorm_nonneg
-  have hden_pos : 0 < 1 + (lpNorm f (ENNReal.ofReal p) μ / lpNorm g (ENNReal.ofReal p) μ) ^ p := by
-    positivity
-  have h2 : lowerJ p μ f g ≤
-      1 + ((2 ^ p - 2) * lowerJRatio p μ f g ^ (p / 2)) /
-        (1 + (lpNorm f (ENNReal.ofReal p) μ / lpNorm g (ENNReal.ofReal p) μ) ^ p) := by
-    rw [lowerJ_def]
-    exact add_le_add_right (div_le_div_of_nonneg_right (by linarith) hden_pos.le) 1
-  exact ⟨lpNorm_add_rpow_div_le_lowerJ_of_le_two hp1 hp2 hf hg hf_pos hg_pos hg_ne, h2⟩
+  rcases eq_or_lt_of_le hp1 with rfl | hp1_lt
+  · have h_one : ENNReal.ofReal (1 : ℝ) = 1 := ENNReal.ofReal_one
+    have hf1 : MemLp f 1 μ := by rwa [← h_one]
+    have hg1 : MemLp g 1 μ := by rwa [← h_one]
+    have hfg1 : MemLp (f + g) 1 μ := hf1.add hg1
+    have hf_int : Integrable f μ := memLp_one_iff_integrable.1 hf1
+    have hg_int : Integrable g μ := memLp_one_iff_integrable.1 hg1
+    have hf_nn : ∀ᵐ x ∂μ, 0 ≤ f x := hf_pos.mono fun _ h ↦ h.le
+    have hg_nn : ∀ᵐ x ∂μ, 0 ≤ g x := hg_pos.mono fun _ h ↦ h.le
+    have hfg_nn : ∀ᵐ x ∂μ, 0 ≤ (f + g) x := by
+      filter_upwards [hf_nn, hg_nn] with x hfx hgx
+      exact add_nonneg hfx hgx
+    have hf_lp : lpNorm f 1 μ = ∫ x, f x ∂μ := by
+      rw [← Real.rpow_one (lpNorm f 1 μ), h_one.symm,
+        lpNorm_rpow_eq_integral_of_nonneg zero_lt_one hf_nn hf]
+      simp
+    have hg_lp : lpNorm g 1 μ = ∫ x, g x ∂μ := by
+      rw [← Real.rpow_one (lpNorm g 1 μ), h_one.symm,
+        lpNorm_rpow_eq_integral_of_nonneg zero_lt_one hg_nn hg]
+      simp
+    have hfg_lp : lpNorm (f + g) 1 μ = ∫ x, (f + g) x ∂μ := by
+      rw [← Real.rpow_one (lpNorm (f + g) 1 μ), h_one.symm,
+        lpNorm_rpow_eq_integral_of_nonneg zero_lt_one hfg_nn (hf.add hg)]
+      simp
+    have h_add_lp : lpNorm (f + g) (ENNReal.ofReal 1) μ =
+        lpNorm f (ENNReal.ofReal 1) μ + lpNorm g (ENNReal.ofReal 1) μ := by
+      rw [h_one, hfg_lp, hf_lp, hg_lp]
+      exact integral_add hf_int hg_int
+    have hg_pos_norm : 0 < lpNorm g (ENNReal.ofReal 1) μ :=
+      lt_of_le_of_ne lpNorm_nonneg hg_ne.symm
+    have hsum_ne : lpNorm f (ENNReal.ofReal 1) μ + lpNorm g (ENNReal.ofReal 1) μ ≠ 0 := by
+      linarith [lpNorm_nonneg (f := f) (p := ENNReal.ofReal 1) (μ := μ)]
+    have hJ1 : lowerJ 1 μ f g = 1 := by
+      rw [lowerJ_def]
+      norm_num [Real.rpow_one]
+    have h_lhs : lpNorm (f + g) (ENNReal.ofReal 1) μ ^ (1 : ℝ) /
+        (lpNorm f (ENNReal.ofReal 1) μ ^ (1 : ℝ) +
+          lpNorm g (ENNReal.ofReal 1) μ ^ (1 : ℝ)) = 1 := by
+      simp only [Real.rpow_one, h_add_lp, div_self hsum_ne]
+    rw [hJ1, h_lhs]
+    norm_num
+  · have hm := rpow_add_le_mooney hp1 hp2 zero_le_one (lowerJRatio_nonneg p μ f g)
+    simp only [one_rpow, one_mul] at hm
+    have hT_nn : 0 ≤ lpNorm f (ENNReal.ofReal p) μ / lpNorm g (ENNReal.ofReal p) μ :=
+      div_nonneg lpNorm_nonneg lpNorm_nonneg
+    have hden_pos : 0 <
+        1 + (lpNorm f (ENNReal.ofReal p) μ / lpNorm g (ENNReal.ofReal p) μ) ^ p := by
+      positivity
+    have h2 : lowerJ p μ f g ≤
+        1 + ((2 ^ p - 2) * lowerJRatio p μ f g ^ (p / 2)) /
+          (1 + (lpNorm f (ENNReal.ofReal p) μ / lpNorm g (ENNReal.ofReal p) μ) ^ p) := by
+      rw [lowerJ_def]
+      exact add_le_add_right (div_le_div_of_nonneg_right (by linarith) hden_pos.le) 1
+    exact ⟨lpNorm_add_rpow_div_le_lowerJ_of_le_two hp1_lt hp2 hf hg hf_pos hg_pos hg_ne, h2⟩
 
 private lemma lpNorm_half_add_rpow_eq_div_two_rpow {p : ℝ} (f g : α → ℝ) :
     lpNorm ((f + g) / 2) (ENNReal.ofReal p) μ ^ p =
@@ -359,12 +404,12 @@ theorem lpNorm_sub_rpow_le_of_two_le {p : ℝ} (hp : 2 ≤ p) {f g : α → ℝ}
     linarith
   exact ⟨hsum, hhalf_add, hsub⟩
 
-/-- **Unit-sphere consequences in Remark 2.3 for `1 < p ≤ 2`.** For `f, g ∈ Lᵖ(μ)` with
+/-- **Unit-sphere consequences in Remark 2.3 for `1 ≤ p ≤ 2`.** For `f, g ∈ Lᵖ(μ)` with
 `0 < f` a.e., `0 < g` a.e., `‖f‖_p = 1`, and `‖g‖_p = 1`, the reverse inequalities hold:
 1. `‖f + g‖_p^p ≤ 2 + (2^p - 2) ‖f g^{p-1}‖_1^{p/2}`,
 2. `(1 - 2^{1 - p}) (1 - ‖f g^{p-1}‖_1^{p/2}) ≤ 1 - ‖(f + g) / 2‖_p^p`,
 3. `(2^p - 2) (1 - ‖f g^{p-1}‖_1^{p/2}) ≤ ‖f - g‖_p^p`. -/
-theorem lpNorm_sub_rpow_ge_of_le_two {p : ℝ} (hp1 : 1 < p) (hp2 : p ≤ 2) {f g : α → ℝ}
+theorem lpNorm_sub_rpow_ge_of_le_two {p : ℝ} (hp1 : 1 ≤ p) (hp2 : p ≤ 2) {f g : α → ℝ}
     (hf : MemLp f (ENNReal.ofReal p) μ) (hg : MemLp g (ENNReal.ofReal p) μ)
     (hf_pos : ∀ᵐ x ∂μ, 0 < f x) (hg_pos : ∀ᵐ x ∂μ, 0 < g x)
     (hf_norm : lpNorm f (ENNReal.ofReal p) μ = 1)
@@ -395,7 +440,7 @@ theorem lpNorm_sub_rpow_ge_of_le_two {p : ℝ} (hp1 : 1 < p) (hp2 : p ≤ 2) {f 
         1 - (1 - 2 / 2 ^ p) * (1 - lpNorm (fun x ↦ f x * g x ^ (p - 1)) 1 μ ^ (p / 2)) := by
       field_simp [h2p_pos.ne']; ring
     linarith
-  have hhan := one_le_lpNorm_half_add_rpow_add_lpNorm_half_sub_rpow hp1.le hp2 hf hg hf_norm hg_norm
+  have hhan := one_le_lpNorm_half_add_rpow_add_lpNorm_half_sub_rpow hp1 hp2 hf hg hf_norm hg_norm
   have hsub : (2 ^ p - 2) * (1 - lpNorm (fun x ↦ f x * g x ^ (p - 1)) 1 μ ^ (p / 2)) ≤
       lpNorm (f - g) (ENNReal.ofReal p) μ ^ p := by
     have hhalf_sub : 1 - lpNorm ((f + g) / 2) (ENNReal.ofReal p) μ ^ p ≤
@@ -421,7 +466,7 @@ section Remark24Quant
 
 variable {α : Type*} [MeasurableSpace α] {μ : Measure α}
 
-/-- **Equation `\eqref{holder}` (Remark 2.4).** For `2 ≤ p` and nonnegative `f, g ∈ Lᵖ(μ)`,
+/-- **Eq. (2.7) (Remark 2.4).** For `2 ≤ p` and nonnegative `f, g ∈ Lᵖ(μ)`,
 `∫ x, f x * g x ^ (p - 1) ∂μ ≤`
 `(∫ x, f x ^ (p - 1) * g x ∂μ) ^ (1 / (p - 1)) * (∫ x, g x ^ p ∂μ) ^ (1 - 1 / (p - 1))`. -/
 theorem integral_mul_rpow_sub_one_le_holder {p : ℝ} (hp : 2 ≤ p) {f g : α → ℝ}
@@ -501,7 +546,7 @@ private lemma lpNorm_one_mul_rpow_sub_one_eq_integral {p : ℝ} (hp1 : 1 < p) {f
   have h := lpNorm_rpow_eq_integral_of_nonneg zero_lt_one hfg1_nn hfg1_mem
   simpa only [Real.rpow_one, ← h1] using h
 
-/-- **Equation `\eqref{x>y}` (Remark 2.4) for `2 ≤ p`.**
+/-- **Eq. (2.8) (Remark 2.4) for `2 ≤ p`.**
 `lowerJRatio p μ f g ≤ upperJRatio p μ f g` and `lowerJ p μ f g ≤ upperJ p μ f g`. -/
 theorem lowerJRatio_le_upperJRatio_of_two_le {p : ℝ} (hp : 2 ≤ p) {f g : α → ℝ}
     (hf : MemLp f (ENNReal.ofReal p) μ) (hg : MemLp g (ENNReal.ofReal p) μ)
@@ -669,7 +714,7 @@ theorem upperJRatio_le_lowerJRatio_of_le_two {p : ℝ} (hp1 : 1 < p) (hp2 : p �
     exact add_le_add_right (div_le_div_of_nonneg_right (by linarith) hden_pos.le) 1
   exact ⟨hratio, hJ⟩
 
-/-- **Equation `\eqref{error}` (Remark 2.4).** For `1 < p` and nonnegative `f, g ∈ Lᵖ(μ)` with
+/-- **Eq. (2.6) (Remark 2.4).** For `1 < p` and nonnegative `f, g ∈ Lᵖ(μ)` with
 `0 < ‖g‖_p` and `‖f‖_p ≤ ‖g‖_p`,
 `|upperJ p μ f g - lowerJ p μ f g| ≤ p 2^{p - 1} |upperJRatio p μ f g - lowerJRatio p μ f g|`. -/
 theorem abs_upperJ_sub_lowerJ_le_error {p : ℝ} (hp : 1 < p) {f g : α → ℝ}

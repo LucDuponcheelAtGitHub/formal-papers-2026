@@ -2,7 +2,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Pravesh K. Kothari, Andrew D. Lin, "An
    Approximate Cauchy-Schwarz Inequality and Improved Bounds for Sherali-Adams Refutation of
-   Semirandom CSPs", arXiv:2608.18048, https://arxiv.org/abs/2608.18048. Original paper
+   Semirandom CSPs", arXiv:2608.18048v1, https://arxiv.org/abs/2608.18048. Original paper
    copyright (c) 2026 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -10,13 +10,14 @@ module
    authors is implied. See README.md.
 -/
 
-public import Papers.arxiv_2608_18048.FunctionalEntropy
+import Papers.arxiv_2608_18048.FunctionalEntropy
 public import Mathlib.Data.Finset.Update
 public import Mathlib.Logic.Function.DependsOn
 public import Mathlib.MeasureTheory.Constructions.Pi
 public import Mathlib.Probability.HasLaw
 public import Mathlib.Probability.Independence.Basic
 public import Mathlib.Probability.Moments.SubGaussian
+public import TauCeti.MeasureTheory.Integral.Entropy
 public import TauCeti.Probability.Distributions.Rademacher.Basic
 
 import Mathlib.Algebra.Order.Chebyshev
@@ -51,9 +52,8 @@ disjoint-block independence (`iIndepFun_block_comp`), Rademacher anti-concentrat
 
 ## Source correspondence
 
-* `main.tex`, Fact A.4 (`\label{fact:dependentchernoff}`, lines
-  747–754), Remark 4.5 (`\label{remark:allonescomparison}`, lines 524–526), Proposition A.2
-  (`\label{prop:degsgood}`, lines 703–717), and Lemma 4.11 (`\label{lem:canprune}`, lines 755–763).
+* `main.tex` (`arXiv:2608.18048v1`), Fact A.4 (lines 747–754), Remark 4.6 (lines 524–526),
+  Proposition A.2 (lines 703–717), and Lemma 4.13 (lines 755–763).
 -/
 
 public section

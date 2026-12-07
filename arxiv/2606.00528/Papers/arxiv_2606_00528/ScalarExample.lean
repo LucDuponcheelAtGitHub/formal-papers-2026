@@ -21,7 +21,7 @@ import Mathlib.Analysis.PSeries
 This module formalizes Section 5.1 (`A nonzero vanishing-error family on the real line`) of
 Markjoe O. Uba's *Perturbation-resilient inertial
 Krasnosel'skii-type hybrid retractions for generalized nonexpansive mappings*
-(`arXiv:2606.00528v2`) under standard Lean axioms.
+(`arXiv:2606.00528v3`) under standard Lean axioms.
 
 ## Main declarations
 
@@ -41,7 +41,7 @@ Krasnosel'skii-type hybrid retractions for generalized nonexpansive mappings*
 
 ## Source correspondence
 
-- `Inertial_Bregman-Fejer__Arxiv_v2.tex` (`arXiv:2606.00528v2`),
+- `Inertial_Bregman-Fejer__Arxiv_v2.tex` (`arXiv:2606.00528v3`),
   Section 5.1.
 
 ## Formalization Notes

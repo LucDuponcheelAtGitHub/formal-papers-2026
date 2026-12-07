@@ -1,5 +1,7 @@
 # Noise-Directed Adaptive Remapping for Integer Optimization: from qubits to (encoded) qudits
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of the mathematical framework, noise-channel analysis, gauge-transformation
 theory, and encoding comparison in `arXiv:2606.28234`. All declarations live under
 `namespace Papers.arxiv_2606_28234` and are verified unconditionally under standard Lean axioms

@@ -8,8 +8,8 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Jan Moser, "Jacob's ladders and wander from
    Hardy-Littlewood integral (1918) to the $\zeta$-Platonic cube form of equivalent of the
-   Fermat-Wiles theorem", arXiv:2610.37723, https://arxiv.org/abs/2610.37723. Original paper
-   copyright (c) 2026 the author(s), licensed under CC BY 4.0
+   Fermat-Wiles theorem", arXiv:2610.37723v1, https://arxiv.org/abs/2610.37723v1. Original paper
+   copyright (c) 2026 Jan Moser, licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
    statements and proofs translated and formalized in Lean 4; no endorsement by the original
@@ -20,12 +20,13 @@ public import Papers.arxiv_2610_37723.SignalRectangles
 
 import Mathlib.Analysis.Asymptotics.SpecificAsymptotics
 import Mathlib.Analysis.SpecialFunctions.Log.Basic
+import Papers.arxiv_2610_37723.JacobsLadder
 
 /-!
 # Square Subdivisions of Rectangular Signals, Lemma 1, and Theorem 1
 
 This module formalizes Sections 4.2 and 4.3 (eqs. (4.12)–(4.32)) of Jan Moser's preprint
-`arXiv:2610.37723` (`JL83.tex`), subdividing the rectangular signals $\mathcal{A}_2(n)$ into
+`arXiv:2610.37723v1` (`JL83.tex`), subdividing the rectangular signals $\mathcal{A}_2(n)$ into
 elementary squares $\mathcal{A}_3^{r,p}(n)$ and their union $\mathcal{A}_3(n)$ in $\mathbb{R}^2$,
 and proving the bad-index estimate, good-index preservation, Lemma 1 (`mydef51`, eq. (4.31)), and
 Theorem 1 (`mydef11`, eq. (4.32)) without extra paper-level assumptions for every admissible

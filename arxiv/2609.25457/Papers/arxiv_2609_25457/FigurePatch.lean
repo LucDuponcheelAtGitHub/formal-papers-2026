@@ -2,8 +2,8 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Francesco Cellarosi, "Density of large
-   holes among power-free lattice points", arXiv:2609.25457 (v1),
-   https://arxiv.org/abs/2609.25457v1. Original paper copyright (c) 2026 the author(s), licensed
+   holes among power-free lattice points", arXiv:2609.25457 (v2),
+   https://arxiv.org/abs/2609.25457v2. Original paper copyright (c) 2026 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
    statements and proofs translated and formalized in Lean 4; no endorsement by the original
@@ -22,7 +22,7 @@ Formalizes and kernel-verifies the explicit 300-point arithmetic patch for $d = 
 $R = \sqrt{2}$ from Figure 1 (`\label{fig:markings}`, lines 473–640) and Appendix C
 (`\label{app:checks}`, lines 5187–5284, together with `anc/verify_markings.py` and
 `anc/verification_output.txt`) of Francesco Cellarosi, *Density of large holes among power-free
-lattice points* (`arXiv:2609.25457v1`,
+lattice points* (`arXiv:2609.25457v2`,
 `power_free_lattice_holes_v56.tex`), under standard Lean axioms.
 
 ## Main declarations

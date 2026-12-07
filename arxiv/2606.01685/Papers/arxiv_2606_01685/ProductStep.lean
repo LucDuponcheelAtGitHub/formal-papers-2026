@@ -1,7 +1,7 @@
 module
 /- Source paper attribution (adapted work): Adapted (AI-generated Lean 4 formalization) from:
-Lior Pachter, "Optimal pebbling of the hypercube", arXiv:2606.01685 (v1),
-https://arxiv.org/abs/2606.01685v1. Original paper copyright (c) 2026 Lior Pachter, licensed under
+Lior Pachter, "Optimal pebbling of the hypercube", arXiv:2606.01685 (v2),
+https://arxiv.org/abs/2606.01685v2. Original paper copyright (c) 2026 Lior Pachter, licensed under
 CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
 https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical statements and
 proofs translated and formalized in Lean 4; no endorsement by the original author is implied. See
@@ -47,7 +47,7 @@ Deterministic Cartesian product composition step on binary hypercubes `SimpleGra
   `SimpleGraph.optimalPebblingNumber_hypercubeGraph_two_le`.
 
 ## Source correspondence
-* `main.tex` (`arXiv:2606.01685v1`):
+* `main.tex` (`arXiv:2606.01685v2`):
   * `\label{def:product}`: `SimpleGraph.hypercubeProductDist`,
     `SimpleGraph.hypercubeProductDist_def`, `SimpleGraph.hypercubeProductDist_apply`,
     `SimpleGraph.pebblingSize_hypercubeProductDist`, `SimpleGraph.le_hypercubeProductDist_of_pos`,

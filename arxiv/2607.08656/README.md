@@ -1,5 +1,7 @@
 # Cantor measures with odd base do not admit Fourier frames (`arXiv:2607.08656`)
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Formalization in Lean 4 (`v4.36.0`) of *Cantor measures with odd base do not admit Fourier frames* (`arXiv:2607.08656`).
 
 ## Source & Attribution
@@ -7,7 +9,7 @@ Formalization in Lean 4 (`v4.36.0`) of *Cantor measures with odd base do not adm
 - **Title**: *Cantor measures with odd base do not admit Fourier frames*
 - **Author(s)**: Jaume de Dios Pont, Lukas Liehr, Mitchell A. Taylor
 - **Copyright**: Copyright © 2026 Jaume de Dios Pont, Lukas Liehr, and Mitchell A. Taylor (retained under the source license; no separate copyright notice appears in `paper.tex`)
-- **Source**: https://arxiv.org/abs/2607.08656 (`arXiv:2607.08656`, `paper.tex`)
+- **Source**: https://arxiv.org/abs/2607.08656 (`arXiv:2607.08656v1`, `paper.tex`)
 - **Source Paper License**: CC BY 4.0 — https://creativecommons.org/licenses/by/4.0/ (legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: The source work is provided under CC BY 4.0 without warranties of any kind (see Section 5 of the CC BY 4.0 Legal Code at https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: The Lean 4 modules in `Papers/arxiv_2607_08656/` (re-exported via `Papers/arxiv_2607_08656.lean`) together with `README.md` are an AI-generated formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.

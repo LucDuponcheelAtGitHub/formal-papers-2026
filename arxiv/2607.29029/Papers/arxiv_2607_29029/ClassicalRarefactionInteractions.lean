@@ -3,8 +3,8 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Richard De la cruz, Rakib Mondal, Wladimir
    Neves, "Wave interactions and stability of Riemann solutions for a nonautonomous
-   Chromatography-type system of Langmuir isotherm", arXiv:2607.29029,
-   https://arxiv.org/abs/2607.29029. Original paper copyright (c) 2026 the author(s), licensed
+   Chromatography-type system of Langmuir isotherm", arXiv:2607.29029v1,
+   https://arxiv.org/abs/2607.29029v1. Original paper copyright (c) 2026 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
    statements and proofs translated and formalized in Lean 4; no endorsement by the original
@@ -38,9 +38,9 @@ solution verification (`Papers.arxiv_2607_29029.ClassicalRarefactionWeakSol`).
 
 ## Source correspondence
 
-* `\label{sol_case3.1}`, `\label{sol_case4}` — post-interaction formulas
+* Eq. (24), Eq. (26) — post-interaction formulas
   (re-exported from `ClassicalRarefactionSolution`).
-* `\label{main_thm}`, `\label{wkfm_2}` — global weak
+* Theorem 3.1, Eq. (30b) — global weak
   solution verification (re-exported from `ClassicalRarefactionWeakSol`) and `ε → 0⁺` stability in
   Cases 3 and 4.
 

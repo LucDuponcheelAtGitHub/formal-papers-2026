@@ -10,11 +10,11 @@ module
    mathematical statements and proofs translated and formalized in Lean 4; no endorsement by the
    original authors or copyright holders is implied. See README.md. -/
 
-public import PaperLib.Analysis.Matrix.HermitianInverse
 public import Mathlib.Analysis.Matrix.PosDef
 public import Mathlib.Analysis.Normed.Lp.Matrix
 public import Mathlib.LinearAlgebra.Matrix.SchurComplement
 
+import PaperLib.Analysis.Matrix.HermitianInverse
 import Mathlib.Analysis.InnerProductSpace.PiL2
 
 /-!
@@ -56,11 +56,10 @@ on `Matrix.IsHermitian.minEigenvalue`, `Matrix.IsHermitian.maxEigenvalue`
 
 ## Source correspondence
 
-- `main-v1.tex`, Theorem 1 (`\label{thm:coupled-system}`) and Appendix A
-  (`\label{eq:seperate-conditions}`).
+- `main-v1.tex`, Theorem 1 (`main-v1.tex:337-359`) and Appendix A (Eq. `(38)`, `main-v1.tex:872`).
 -/
 
-@[expose] public section
+public section
 
 open Matrix WithLp Set
 open scoped ComplexOrder
@@ -150,7 +149,7 @@ end BlockSchur
 section BlockMatrices
 
 /-- Assemble a `k × k` grid of `ι × ι` matrices into a single matrix on `Fin k × ι`. -/
-def blockMat {k : ℕ} {ι : Type*} (B : Fin k → Fin k → Matrix ι ι ℝ) :
+@[expose] def blockMat {k : ℕ} {ι : Type*} (B : Fin k → Fin k → Matrix ι ι ℝ) :
     Matrix (Fin k × ι) (Fin k × ι) ℝ :=
   Matrix.of fun (a, i) (b, j) ↦ B a b i j
 
@@ -220,7 +219,7 @@ lemma singleBlockQuad {k : ℕ} {ι : Type*} [Fintype ι] (M : Fin k → Fin k �
 
 /-- Embedding of block-vector indices `Fin k × ι₀` onto the `o`-th observer block
 `Fin k × (Ω × ι₀)`. -/
-def blockSubIdx {Ω ι₀ : Type*} (k : ℕ) (o : Ω) (p : Fin k × ι₀) :
+@[expose] def blockSubIdx {Ω ι₀ : Type*} (k : ℕ) (o : Ω) (p : Fin k × ι₀) :
     Fin k × (Ω × ι₀) :=
   (p.1, (o, p.2))
 

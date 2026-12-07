@@ -48,7 +48,7 @@ universe u u' v
 
 /-- Decode a natural number `m` into its big-endian base-`(n + 1)` numerical `k`-tuple
 (modulo `(n + 1)^k`). -/
-def natToTupleFin (n k m : ℕ) : Fin k → Fin (n + 1) :=
+@[expose] def natToTupleFin (n k m : ℕ) : Fin k → Fin (n + 1) :=
   fun i ↦ ⟨(m / (n + 1) ^ (k - 1 - i.val)) % (n + 1), Nat.mod_lt _ (Nat.succ_pos n)⟩
 
 @[simp] lemma tupleVal_zero (n : ℕ) (μ : Fin 0 → Fin (n + 1)) : tupleVal n μ = 0 := by
@@ -76,7 +76,7 @@ lemma tupleVal_lt (n : ℕ) : ∀ {k : ℕ} (μ : Fin k → Fin (n + 1)), tupleV
       _ = (n + 1) ^ (k + 1) := (pow_succ _ _).symm
 
 /-- Strict lexicographic order on `Fin k → Fin (n + 1)`. -/
-def TupleLexLt {n k : ℕ} (μ ν : Fin k → Fin (n + 1)) : Prop :=
+@[expose] def TupleLexLt {n k : ℕ} (μ ν : Fin k → Fin (n + 1)) : Prop :=
   ∃ i : Fin k, (∀ j : Fin k, j < i → μ j = ν j) ∧ (μ i).val < (ν i).val
 
 lemma tupleLexLt_trichotomy (n : ℕ) :
@@ -197,13 +197,13 @@ lemma tupleVal_eq_zero_iff (n k : ℕ) (μ : Fin k → Fin (n + 1)) :
 
 /-- Canonical base-`(|A| + 1)` value of a typed pure-numerical tuple
 `μ : Tuple A (List.replicate k .numb)`. -/
-def numbTupleVal {A : Type u} [Fintype A] {k : ℕ}
+@[expose] def numbTupleVal {A : Type u} [Fintype A] {k : ℕ}
     (μ : Tuple A (List.replicate k .numb)) : ℕ :=
   tupleVal (Fintype.card A) (tupleReplicateNumbEquiv A k μ)
 
 /-- Canonical `Tuple A (List.replicate k .numb)` decoding a natural number `m` in base
 `(|A| + 1)`. -/
-def natToNumbTuple (A : Type u) [Fintype A] (k m : ℕ) :
+@[expose] def natToNumbTuple (A : Type u) [Fintype A] (k m : ℕ) :
     Tuple A (List.replicate k .numb) :=
   (tupleReplicateNumbEquiv A k).symm (natToTupleFin (Fintype.card A) k m)
 
@@ -273,7 +273,7 @@ lemma natToNumbTuple_mapTuple {A : Type u} {B : Type u'} [Fintype A] [Fintype B]
   Rel w := Sum (sig.Rel w) (ULift.{v} (PLift (w = w₀)))
 
 /-- Interpret `(sigExtendRel sig w₀)` on `A` by interpreting the fresh relation symbol as `X`. -/
-@[instance_reducible]
+@[expose, instance_reducible]
 def structExtendRel {sig : TypedRelSig.{v}} {A : Type u} [Fintype A] [TypedStructure sig A]
     {w₀ : List VarSort} (X : Tuple A w₀ → Prop) :
     TypedStructure (sigExtendRel sig w₀) A where
@@ -321,7 +321,7 @@ lemma permGraphTuple_mapTuple {A : Type u} {B : Type u'} [Fintype A] [Fintype B]
 
 /-- Lift a `sig`-isomorphism `e : TypedEquiv sig A B` to an isomorphism of the extensions by
 `graph(σ)` and `graph(e^* σ (e^*)⁻¹)`. -/
-def typedEquivExtendPerm {sig : TypedRelSig.{v}} {A : Type u} {B : Type u'}
+@[expose] def typedEquivExtendPerm {sig : TypedRelSig.{v}} {A : Type u} {B : Type u'}
     [Fintype A] [Fintype B] [TypedStructure sig A] [TypedStructure sig B]
     (e : TypedEquiv sig A B) {wt : List VarSort} (σ : Equiv.Perm (Tuple A wt)) :
     @TypedEquiv (sigExtendRel sig (wt ++ wt)) A B _ _

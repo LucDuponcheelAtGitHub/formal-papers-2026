@@ -8,11 +8,15 @@ provided without warranties (see https://creativecommons.org/licenses/by/4.0/leg
 Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
 endorsement by the original author is implied. See README.md. -/
 
-public import Papers.arxiv_2609_26162.MstWeakMajorant
+public import Papers.arxiv_2609_26162.Distributions
+public import Papers.arxiv_2609_26162.GraphConnectivity
+public import Papers.arxiv_2609_26162.RandomMarkedGraph
 
 import Mathlib.Analysis.Complex.ExponentialBounds
 import Mathlib.Analysis.SpecialFunctions.Pow.Asymptotics
 import Mathlib.Probability.Independence.Integration
+import Papers.arxiv_2609_26162.MstLightSubgraph
+import Papers.arxiv_2609_26162.MstWeakMajorant
 import TauCeti.Probability.Distributions.Exponential.Basic
 
 /-!
@@ -21,7 +25,8 @@ import TauCeti.Probability.Distributions.Exponential.Basic
 Condition-`(I)` upper deviation, expectation, and Efron–Stein variance bounds for minimum spanning
 tree cost (`mst_upper_and_var_of_cond_I`), together with the weak two-sided minimum spanning tree
 theorem combining edge-cost CDF domination and `lemma_mst_low` (`thm_min_cst_weak`) and the
-boundary counterexample at `p = λ log n / n` (`thm_min_cst_weak_boundary_counterexample`).
+boundary domain-ill-definedness lemma at `p = λ log n / n`
+(`thm_min_cst_weak_boundary_counterexample`).
 
 ## Main declarations
 
@@ -30,30 +35,29 @@ boundary counterexample at `p = λ log n / n` (`thm_min_cst_weak_boundary_counte
   edge weights
 - `thm_min_cst_weak`: combined high-probability two-sided deviation, expectation, and variance
   estimates for `mstCost` under `UniformEdgeProb`, Condition `(I)`, and CDF domination `(II)`
-- `thm_min_cst_weak_boundary_counterexample`: boundary failure of Theorem 4
-  (`\label{thm_min_cst_weak}`, `\label{mn_comp_bounds}`, `\label{mst_var_bonda_ax}`) at
-  `p = λ log n / n`, where the inverse-CDF argument `λ log n / (np)` equals `1`
+- `thm_min_cst_weak_boundary_counterexample`: domain-ill-definedness lemma showing that `H(1)`
+  does not exist in `ℝ` (`¬ BddAbove {x > 0 : cdf ν x ≤ 1}` for every probability measure `ν`)
+  and that at `p = λ log n / n`, `λ log n / (np) = 1` hits this undefined endpoint
 
 ## Source correspondence
 
 - `mst_cmb_pap16.tex` (`arXiv:2609.26162v1`):
-  - Section 2 (`\label{thm_min_cst_weak}`, `\label{sandwich_cond}`, `\label{mn_comp_bounds}`,
-    `\label{mst_var_bonda_ax}`, `\label{var_phi_ax}`, lines 386–405): `thm_min_cst_weak`,
+  - Section 2 (Theorem 2.4, eqs. `(2.22)`–`(2.25)`, lines 386–405): `thm_min_cst_weak`,
     `thm_min_cst_weak_boundary_counterexample`.
-  - Section 8 (`\label{sec_pf_min_weak}`, `\label{tau_Two}`, `\label{skedoosh}`,
-    `\label{e_comb_est_ax}`, `\label{i_loc_wt_est}`, `\label{i_loc_est_axxx}`, `\label{hilla}`,
-    lines 1502–1717): `mst_upper_and_var_of_cond_I`, `thm_min_cst_weak`.
+  - Section 8 (lines 1502–1717): `mst_upper_and_var_of_cond_I`, `thm_min_cst_weak`.
 
 ## Formalization notes
 
-- In `arXiv:2609.26162v1`, Theorem 4 (`\label{thm_min_cst_weak}`, lines 392–404) states the weak
-  MST bounds under the boundary-inclusive threshold `p ≥ λ log n / n`. When `p = λ log n / n`,
-  the argument `λ log n / (np)` of `φ_n = H(λ log n / (np))` equals `1`, where
-  `{x > 0 : F(x) ≤ 1}` is unbounded above for unbounded-support weight distributions (such as unit
-  exponential weights, giving `invCdf μW 1 = 0`). `thm_min_cst_weak_boundary_counterexample` proves
-  that both `\label{mn_comp_bounds}` and the expectation upper bound in `\label{mst_var_bonda_ax}`
-  fail for all `λ, γ > 0` at `p = λ log n / n`; `thm_min_cst_weak` requires `2 * λ log n / n ≤ p`
-  so that `λ log n / (np) ≤ 1 / 2 < 1`.
+- In `arXiv:2609.26162v1`, Theorem 2.4 (lines 392–404) states the weak MST bounds under the
+  boundary-inclusive threshold `p ≥ λ log n / n`. When `p = λ log n / n`, the argument
+  `λ log n / (np)` of `φ_n = H(λ log n / (np))` equals `1`. Because `cdf ν x ≤ 1` for every
+  `x ∈ ℝ` and every probability measure `ν`, `{x > 0 : cdf ν x ≤ 1} = Set.Ioi 0` is never
+  bounded above in `ℝ`, so `max {x > 0 : F(x) ≤ 1}` fails to exist in `ℝ` (its extended-real
+  supremum is `+∞`, under which the upper bounds `(2.23)` and `(2.24)` hold trivially).
+  `thm_min_cst_weak_boundary_counterexample` records this domain ill-definedness and shows that
+  for `expMeasure 1` (satisfying `(I)` and `(II)`), `invCdf μW z → +∞` as `z → 1⁻` while
+  `pSeq n = λ log n / n` hits `λ log n / (np) = 1`; `thm_min_cst_weak` requires
+  `2 * λ log n / n ≤ p` as a domain guard so that `λ log n / (np) ≤ 1 / 2 < 1`.
 -/
 
 public section
@@ -387,15 +391,18 @@ private lemma one_le_degree_of_connected {n : ℕ} (hn2 : 2 ≤ n) {T : SimpleGr
   exact Finset.card_pos.mpr ⟨u, (T.mem_neighborFinset v u).mpr hu⟩
 
 private lemma connected_deleteEdge_of_remove_pair {n : ℕ} (hn6 : 6 ≤ n) {H : SimpleGraph (Fin n)}
-    [DecidableRel H.Adj] (e : Edge n) (hconn_e : (graphRemove H e.1.toFinset).Connected)
-    (hdeg_e : ∀ x : Fin n, 1 ≤ (degRemove H e.1.toFinset x : ℝ)) :
+    (e : Edge n) (hconn_e : (graphRemove H e.1.toFinset).Connected) (hdeg_e : ∀ x : Fin n,
+      1 ≤ ((H.neighborSet x \ (e.1.toFinset : Set (Fin n))).ncard : ℝ)) :
     (H.deleteEdges {e.1}).Connected := by
   classical
   have hB : (∅ : Finset (Fin n)) ∪ ({e.1} : Finset _).biUnion Sym2.toFinset = e.1.toFinset :=
     by simp
   have hc := connected_induce_deleteEdges (G := H) ∅ {e.1}
-    (by rw [hB]; exact (card_toFinset_sym2_le e.1).trans_lt (by omega))
-    (by rwa [hB]) (fun x ↦ by rw [hB]; exact_mod_cast hdeg_e x)
+    (by rw [hB]; exact (card_toFinset_sym2_le e.1).trans_lt (by omega)) (by rwa [hB]) fun x ↦ by
+      have h1 : 1 ≤ (H.neighborSet x \ (e.1.toFinset : Set (Fin n))).ncard := by
+        exact_mod_cast hdeg_e x
+      rw [degRemove_def]
+      rwa [← coe_neighborFinset, ← Finset.coe_sdiff, Set.ncard_coe_finset, ← hB] at h1
   exact (Iso.connected_iff ⟨⟨Subtype.val, fun u ↦ ⟨u, Finset.notMem_empty u⟩,
     fun _ ↦ rfl, fun _ ↦ rfl⟩, Iff.rfl⟩).mp (by simpa using hc)
 
@@ -407,7 +414,8 @@ private lemma mstDiffSum_le_on_good_and_light {n : ℕ} (hn6 : 6 ≤ n) {S : Typ
     (hGvc : ∀ v : Fin n, ((randomGraph ω).induce {u : Fin n | u ≠ v}).Connected)
     (hlight : ∀ B : Finset (Fin n), B.card ≤ 2 →
       (graphRemove (lightSubgraph r K (2 * φ₀) ω) B).Connected ∧
-        ∀ w : Fin n, 1 ≤ (degRemove (lightSubgraph r K (2 * φ₀) ω) B w : ℝ)) :
+        ∀ w : Fin n, 1 ≤
+          (((lightSubgraph r K (2 * φ₀) ω).neighborSet w \ (B : Set (Fin n))).ncard : ℝ)) :
     mstDiffSum r ω ≤ (32 * K ^ 2 * b₀ + 4 * K ^ 2) * (n : ℝ) ^ 2 * p * φ₀ ^ 2 := by
   classical
   have ⟨hn2, hn_pos⟩ : 2 ≤ n ∧ (0 : ℝ) < n := ⟨by omega, by exact_mod_cast (by omega : 0 < n)⟩
@@ -427,8 +435,15 @@ private lemma mstDiffSum_le_on_good_and_light {n : ℕ} (hn6 : 6 ≤ n) {S : Typ
         16 * K ^ 2 * b₀ * (n : ℝ) * p * φ₀ ^ 2 * (T.degree v : ℝ) := fun v ↦ by
       have h1_deg : (1 : ℝ) ≤ T.degree v := by
         exact_mod_cast one_le_degree_of_connected hn2 hT.connected v
-      have h0_nb : 1 ≤ degRemove H ∅ v := by exact_mod_cast (hlight ∅ (by simp)).2 v
-      rw [degRemove_def, Finset.sdiff_empty] at h0_nb; obtain ⟨u, hu⟩ := Finset.card_pos.mp h0_nb
+      have h0_nb : 1 ≤ H.degree v := by
+        have h1 : (1 : ℝ) ≤
+            (((H.neighborSet v \ ((∅ : Finset (Fin n)) : Set (Fin n)))).ncard : ℝ) :=
+          (hlight ∅ (by simp)).2 v
+        rw [Finset.coe_empty, Set.sdiff_empty, ← coe_neighborFinset, Set.ncard_coe_finset,
+          card_neighborFinset_eq_degree] at h1
+        exact_mod_cast h1
+      rw [← card_neighborFinset_eq_degree] at h0_nb
+      obtain ⟨u, hu⟩ := Finset.card_pos.mp h0_nb
       have hadjH : H.Adj v u := (H.mem_neighborFinset v u).mp hu
       have h_ub1 : mstCost r ω ≤ mstDeleteVertex r v ω + 2 * K * φ₀ := by
         rw [mstCost_def]; exact minSpanningTreeCost_le_induce_ne_add
@@ -436,7 +451,7 @@ private lemma mstDiffSum_le_on_good_and_light {n : ℕ} (hn6 : 6 ≤ n) {S : Typ
       have hHv_conn : (H.induce {u : Fin n | u ≠ v}).Connected :=
         (Iso.connected_iff ⟨⟨fun x ↦ ⟨x.1, Finset.notMem_singleton.mp x.2⟩,
           fun x ↦ ⟨x.1, Finset.notMem_singleton.mpr x.2⟩, fun _ ↦ rfl, fun _ ↦ rfl⟩,
-          Iff.rfl⟩).mp (hlight {v} (by simp)).1
+          by rw [graphRemove_def]; exact Iff.rfl⟩).mp (hlight {v} (by simp)).1
       have h_ub2 : mstDeleteVertex r v ω ≤ mstCost r ω + (T.degree v : ℝ) * (2 * K * φ₀) := by
         rw [mstCost_def]; exact minSpanningTreeCost_induce_ne_le_add hTG hT hT_min hHG hHv_conn
           hc_nn hM0 hHM
@@ -657,13 +672,15 @@ theorem mst_upper_and_var_of_cond_I {a₀ b₀ γ₀ B s γ : ℝ}
         ∀ {r : S → S → ℝ}, Measurable (Function.uncurry r) →
           (∀ x y, 0 < r x y) → (∀ x y, r x y = r y x) →
           (∀ x : S, Integrable (fun y ↦ (r x y) ^ 2) μX ∧ ∫ y, (r x y) ^ 2 ∂μX ≤ B) →
-          let φ_n := invCdf μW (lam * Real.log n / ((n : ℝ) * p))
-          let P := graphMeasure μX μW pEdge
-          P.real (eventConn ∅ ∩ {ω | mstCost r ω ≤ lam * (n : ℝ) * φ_n}) ≥
+          (graphMeasure μX μW pEdge).real (eventConn ∅ ∩ {ω | mstCost r ω ≤
+              lam * (n : ℝ) * invCdf μW (lam * Real.log n / ((n : ℝ) * p))}) ≥
               1 - 1 / (n : ℝ) ^ (1 + γ) ∧
-            ∫ ω, mstCost r ω ∂P ≤ lam * (n : ℝ) * φ_n + 1 / (n : ℝ) ^ (1 + γ) ∧
-            ProbabilityTheory.variance (mstCost r) P ≤
-              lam * (n : ℝ) ^ 2 * p * φ_n ^ 2 + 1 / (n : ℝ) ^ (1 + γ) := by
+            ∫ ω, mstCost r ω ∂graphMeasure μX μW pEdge ≤
+              lam * (n : ℝ) * invCdf μW (lam * Real.log n / ((n : ℝ) * p)) +
+                1 / (n : ℝ) ^ (1 + γ) ∧
+            ProbabilityTheory.variance (mstCost r) (graphMeasure μX μW pEdge) ≤
+              lam * (n : ℝ) ^ 2 * p *
+                (invCdf μW (lam * Real.log n / ((n : ℝ) * p))) ^ 2 + 1 / (n : ℝ) ^ (1 + γ) := by
   let β : ℝ := 28 + 2 * γ; have hβ : 0 < β := by dsimp [β]; positivity
   obtain ⟨lam₀, hlam₀_ge, K, hK1, M_light, hM_light, N_light, hlight_prob⟩ :=
     lightSubgraph_connected_and_deg ha₀ hb₀ hγ₀0 hγ₀1 hB β hβ
@@ -686,7 +703,7 @@ theorem mst_upper_and_var_of_cond_I {a₀ b₀ γ₀ B s γ : ℝ}
   refine ⟨lam, hlam, M, hM_gt, N₀, fun {n} hn {p pEdge} hconn hp_lb
     {S} _ μX _ μW _ hW_pos hW_int hW_mom {r} hr_meas hr_pos hr_symm hr_int2 ↦ ?_⟩
   classical
-  dsimp only; rcases uniformEdgeProb_iff.mp hconn with ⟨_, _, _, _, hp0, hp1, hpIoo, _⟩
+  rcases uniformEdgeProb_iff.mp hconn with ⟨_, _, _, _, hp0, hp1, hpIoo, _⟩
   have hpIcc : ∀ e, pEdge e ∈ Set.Icc (0 : ℝ) 1 := fun e ↦ Set.Ioo_subset_Icc_self (hpIoo e)
   let P := graphMeasure μX μW pEdge
   have : IsProbabilityMeasure P := isProbabilityMeasure_graphMeasure μX μW hpIcc
@@ -724,14 +741,13 @@ theorem mst_upper_and_var_of_cond_I {a₀ b₀ γ₀ B s γ : ℝ}
   let H := lightSubgraph (n := n) r K (2 * φ₀)
   let E_light : Finset (Fin n) → Set (GraphConfig n S) := fun B_del ↦
     {ω | (graphRemove (H ω) B_del).Connected ∧
-      ∀ v : Fin n, lam₀ * a₀ / 8 * Real.log n ≤ (degRemove (H ω) B_del v : ℝ)}
-  have hEl_meas : ∀ B_del, MeasurableSet (E_light B_del) := fun B_del ↦ by
-    have heq : E_light B_del = H ⁻¹' {G | (graphRemove G B_del).Connected ∧ ∀ v : Fin n,
-        lam₀ * a₀ / 8 * Real.log n ≤ ((G.neighborSet v \ (B_del : Set (Fin n))).ncard : ℝ)} := by
-      ext ω; simp only [E_light, Set.mem_preimage, Set.mem_ofPred_eq]
-      exact and_congr_right' (forall_congr' fun v ↦ by
-        rw [degRemove_def, ← Set.ncard_coe_finset, Finset.coe_sdiff, coe_neighborFinset])
-    rw [heq]; exact MeasurableSet.of_discrete.preimage (measurable_lightSubgraph hr_meas K (2 * φ₀))
+      ∀ v : Fin n, lam₀ * a₀ / 8 * Real.log n ≤
+        (((H ω).neighborSet v \ (B_del : Set (Fin n))).ncard : ℝ)}
+  have hEl_meas : ∀ B_del, MeasurableSet (E_light B_del) := fun B_del ↦
+    (MeasurableSet.of_discrete (s := {G | (graphRemove G B_del).Connected ∧
+      ∀ v : Fin n, lam₀ * a₀ / 8 * Real.log n ≤
+        ((G.neighborSet v \ (B_del : Set (Fin n))).ncard : ℝ)})).preimage
+      (measurable_lightSubgraph hr_meas K (2 * φ₀))
   have hM_light_le : M_light ≤ M := by dsimp [M]; linarith only [hlam, hM_deg, hM_exp, h8a_pos]
   have hEl_compl : ∀ B_del : Finset (Fin n), B_del.card ≤ 4 →
       P.real (E_light B_del)ᶜ ≤ 2 / (n : ℝ) ^ β := fun B_del hBd ↦ by
@@ -744,11 +760,13 @@ theorem mst_upper_and_var_of_cond_I {a₀ b₀ γ₀ B s γ : ℝ}
   have hEl0_sub : E_light ∅ ⊆ eventConn ∅ ∩ {ω | mstCost r ω ≤ lam * (n : ℝ) * φ_n} := by
     rintro ω ⟨hH0_conn, _⟩
     have hHG : H ω ≤ randomGraph ω := lightSubgraph_le_randomGraph r K (2 * φ₀) ω
-    refine ⟨hH0_conn.mono fun _ _ h ↦ hHG h, ?_⟩
+    refine ⟨?_, ?_⟩
+    · rw [eventConn_def, Set.mem_ofPred_eq, graphRemove_def]; rw [graphRemove_def] at hH0_conn
+      exact hH0_conn.mono fun _ _ h ↦ hHG h
     change mstCost r ω ≤ lam * (n : ℝ) * φ_n
     have hHc : (H ω).Connected := (Iso.connected_iff
       ⟨⟨fun v ↦ ⟨v, Finset.notMem_empty v⟩, Subtype.val, fun _ ↦ rfl, fun _ ↦ rfl⟩,
-        Iff.rfl⟩).mpr hH0_conn
+        by rw [graphRemove_def]; exact Iff.rfl⟩).mpr hH0_conn
     obtain ⟨T_H, hTH, hTH_tree⟩ := hHc.exists_isTree_le
     let _ : DecidableRel T_H.Adj := Classical.decRel T_H.Adj
     have hTH_card : (T_H.edgeFinset.card : ℝ) ≤ n := by
@@ -880,9 +898,10 @@ theorem mst_upper_and_var_of_cond_I {a₀ b₀ γ₀ B s γ : ℝ}
     rw [degRemove_def, Finset.sdiff_empty, card_neighborFinset_eq_degree] at hdw'
     exact_mod_cast (by linarith only [hdw', hanp8] : (5 : ℝ) ≤ (randomGraph ω).degree w)
   have hEg_conn4 : ∀ ω ∈ E_graph, ∀ B : Finset (Fin n), B.card ≤ 4 →
-      (graphRemove (randomGraph ω) B).Connected := fun ω hω B hB4 ↦
-    Set.mem_iInter.mp (Set.mem_iInter.mp hω.2 B) (Finset.mem_filter.mpr ⟨Finset.mem_powerset.mpr
-      (Finset.subset_univ B), hB4⟩)
+      (graphRemove (randomGraph ω) B).Connected := fun ω hω B hB4 ↦ by
+    have h := Set.mem_iInter.mp (Set.mem_iInter.mp hω.2 B)
+      (Finset.mem_filter.mpr ⟨Finset.mem_powerset.mpr (Finset.subset_univ B), hB4⟩)
+    rwa [eventConn_def] at h
   obtain ⟨hR2_int, hR4_int, hR4_le⟩ :=
     fourth_moment_bridgelessMaj_le μX μW hpIcc hr_meas hr_symm hB hW2_int hW2 hr_int2
   have hI_bad2 : ∫ ω in E_graph ∩ E_light_allᶜ, mstDiffSum r ω ∂P ≤
@@ -938,9 +957,7 @@ theorem mst_upper_and_var_of_cond_I {a₀ b₀ γ₀ B s γ : ℝ}
         C_var * (n : ℝ) ^ 2 * p * φ₀ ^ 2 :=
       ((integral_mono_ae hdiff_int.restrict
         (integrableOn_const (hs := measure_ne_top P _)) hpt).trans_eq (setIntegral_const _)).trans
-        (by
-          rw [smul_eq_mul]
-          exact mul_le_of_le_one_left (by positivity) measureReal_le_one)
+        (by rw [smul_eq_mul]; exact mul_le_of_le_one_left (by positivity) measureReal_le_one)
     have hC_lam : C_var ≤ lam := by dsimp [lam]; linarith only [hlam₀, hK_pos]
     exact h1.trans (mul_le_mul
       (mul_le_mul_of_nonneg_right (mul_le_mul_of_nonneg_right hC_lam (sq_nonneg (n : ℝ))) hp0.le)
@@ -1126,7 +1143,7 @@ theorem thm_min_cst_weak {a₀ b₀ γ₀ B s c₁ c₂ γ : ℝ}
 
 end MainTheorems
 
-/-! ### 3. Boundary Counterexample for Theorem 4 at `λ log n / (np) = 1` -/
+/-! ### 3. Boundary Domain-Ill-Definedness Lemma for Theorem 2.4 at `λ log n / (np) = 1` -/
 
 section BoundaryCounterexample
 
@@ -1140,260 +1157,18 @@ private lemma edgeCostMeasure_dirac_one (μW : Measure ℝ) [IsProbabilityMeasur
       ext ⟨_, w⟩; simp only [Set.mem_preimage, one_mul, Set.mem_prod, Set.mem_univ, true_and],
     Measure.prod_prod, measure_univ, one_mul]
 
-private lemma mstCost_ge_of_exists_edge_weight_ge {n : ℕ} (hn2 : 2 ≤ n)
-    {ω : GraphConfig n Unit} (hex : ∃ e : Edge n, edgeState ω e = true)
-    {t : ℝ} (ht : 0 ≤ t) (hW : ∀ e : Edge n, edgeState ω e = true → t ≤ edgeWeight ω e) :
-    t ≤ mstCost (fun _ _ : Unit ↦ (1 : ℝ)) ω := by
-  classical
-  have : Nonempty (Fin n) := ⟨⟨0, by omega⟩⟩
-  let r : Unit → Unit → ℝ := fun _ _ ↦ 1
-  obtain ⟨⟨ze, hze⟩, hstate⟩ := hex
-  have hmax2 : 2 ≤ maxComponentCard (randomGraph ω) := by
-    induction ze using Sym2.ind with | _ a b =>
-      have hab : a ≠ b := Sym2.mk_isDiag_iff.not.mp hze
-      let C₀ := (randomGraph ω).connectedComponentMk a
-      have h1lt : 1 < Fintype.card C₀.supp := Fintype.one_lt_card_iff.mpr
-        ⟨⟨a, (ConnectedComponent.mem_supp_iff C₀ a).mpr rfl⟩,
-         ⟨b, (ConnectedComponent.mem_supp_iff C₀ b).mpr
-           (ConnectedComponent.sound ((randomGraph_adj_of_ne ω hab).mpr hstate).reachable).symm⟩,
-         fun h ↦ hab (congrArg Subtype.val h)⟩
-      exact (by rw [componentCard_eq_fintype_card]; omega :
-        2 ≤ componentCard (randomGraph ω) C₀).trans (componentCard_le_maxComponentCard _ C₀)
-  rw [mstCost_def, minSpanningTreeCost_def]
-  refine le_csInf (largestCompTreeCosts_nonempty _ _) fun x hx ↦ ?_
-  obtain ⟨C, T, _, hTG, hT, hsum⟩ := mem_largestCompTreeCosts_iff.mp hx
-  let _ : Fintype C.supp := Fintype.ofFinite C.supp
-  let _ : DecidableRel T.Adj := Classical.decRel T.Adj
-  have hcard_pos : 0 < T.edgeFinset.card := by
-    have h1 := hT.card_edgeFinset; have h2 := componentCard_eq_fintype_card C; omega
-  have hedge : ∀ e' ∈ T.edgeFinset, t ≤ edgeCostFn r ω (Sym2.map Subtype.val e') := fun e' he' ↦
-    Sym2.ind (fun u v he' ↦ by
-      have hadjG : (randomGraph ω).Adj u.1 v.1 := hTG (mem_edgeFinset.mp he')
-      rw [Sym2.map_mk, edgeCostFn_mk (fun _ _ ↦ rfl) ω hadjG.ne]; dsimp [r]; rw [one_mul]
-      exact hW _ ((randomGraph_adj_of_ne ω hadjG.ne).mp hadjG)) e' he'
-  obtain ⟨e', he'⟩ := Finset.card_pos.mp hcard_pos
-  rw [hsum]
-  exact (hedge e' he').trans (Finset.single_le_sum (fun e'' he'' ↦ ht.trans (hedge e'' he'')) he')
-
-private lemma mstCost_pos_of_eventConn {n : ℕ} (hn2 : 2 ≤ n) {ω : GraphConfig n Unit}
-    (hconn : ω ∈ eventConn ∅) (hW : ∀ e : Edge n, 0 < edgeWeight ω e) :
-    0 < mstCost (fun _ _ : Unit ↦ (1 : ℝ)) ω := by
-  classical
-  let r : Unit → Unit → ℝ := fun _ _ ↦ 1
-  rw [eventConn_def, Set.mem_ofPred_eq] at hconn
-  have hGc : (randomGraph ω).Connected := (Iso.connected_iff
-    ⟨⟨fun v ↦ ⟨v, Finset.notMem_empty v⟩, Subtype.val, fun _ ↦ rfl, fun _ ↦ rfl⟩,
-      Iff.rfl⟩).mpr hconn
-  obtain ⟨T, _, hT, hT_min⟩ := exists_isTree_edgeCost_eq_minSpanningTreeCost hGc (edgeCostFn r ω)
-  let _ : DecidableRel T.Adj := Classical.decRel T.Adj
-  have hcard_pos : 0 < T.edgeFinset.card := by
-    have hc := hT.card_edgeFinset; rw [Fintype.card_fin] at hc; omega
-  rw [mstCost_def, ← hT_min, edgeCost_def]
-  refine Finset.sum_pos (fun e he ↦ ?_) (Finset.card_pos.mp hcard_pos)
-  induction e using Sym2.ind with | _ u v =>
-    have huv := Sym2.mk_isDiag_iff.not.mp (T.not_isDiag_of_mem_edgeSet (mem_edgeFinset.mp he))
-    rw [edgeCostFn_mk (fun _ _ ↦ rfl) ω huv]; dsimp [r]; rw [one_mul]; exact hW _
-
-private lemma integral_mstCost_boundary_ge {lam : ℝ} (hlam : 0 < lam) {n : ℕ} (hn4 : 4 ≤ n)
-    {p : ℝ} (hp_eq : p = lam * Real.log n / n) (hp_Ioo : p ∈ Set.Ioo (0 : ℝ) 1)
-    (hexp_le : Real.exp (-lam * Real.log n) ≤ 1 / 4) :
-    let μW : Measure ℝ := ProbabilityTheory.expMeasure 1
-    let P := graphMeasure (Measure.dirac ()) μW (fun _ : Edge n ↦ p)
-    1 / (16 * lam * (n : ℝ) * Real.log n) ≤ ∫ ω, mstCost (fun _ _ : Unit ↦ (1 : ℝ)) ω ∂P := by
-  classical
-  intro μW P
-  let μX : Measure Unit := Measure.dirac ()
-  let r : Unit → Unit → ℝ := fun _ _ ↦ 1
-  have : IsProbabilityMeasure μW := ProbabilityTheory.isProbabilityMeasure_expMeasure zero_lt_one
-  have hpIcc : ∀ _ : Edge n, p ∈ Set.Icc (0 : ℝ) 1 := fun _ ↦ Set.Ioo_subset_Icc_self hp_Ioo
-  have := isProbabilityMeasure_graphCoordMeasure μX μW hpIcc
-  have := isProbabilityMeasure_bernoulliBoolMeasure (Set.Ioo_subset_Icc_self hp_Ioo)
-  have : IsProbabilityMeasure P := isProbabilityMeasure_graphMeasure μX μW hpIcc
-  have hW_pos : μW (Set.Iic 0) = 0 := by
-    rw [show (Set.Iic (0 : ℝ)) = {w | ¬ 0 < w} from Set.ext fun _ ↦ not_lt.symm, ← ae_iff]
-    exact TauCeti.Probability.ae_pos_expMeasure 1
-  have hsq1 : ∀ x : Unit, (fun y : Unit ↦ (r x y) ^ 2) = fun _ ↦ (1 : ℝ) := fun _ ↦ by
-    ext; dsimp [r]; norm_num
-  obtain ⟨hStop_lp, _⟩ := second_moment_sum_edgeCostFn_le μX μW hpIcc (r := r)
-    measurable_const (fun _ _ ↦ rfl) zero_lt_two
-    (TauCeti.Probability.integrable_pow_expMeasure zero_lt_one 2)
-    (by rw [TauCeti.Probability.integral_sq_expMeasure zero_lt_one]; norm_num)
-    fun x ↦ ⟨hsq1 x ▸ integrable_const (1 : ℝ), by
-      rw [hsq1 x, integral_const, probReal_univ, smul_eq_mul, one_mul]; norm_num⟩
-  have hmst_int : Integrable (mstCost r) P := (hStop_lp.integrable one_le_two).mono'
-    (measurable_mstCost measurable_const).aestronglyMeasurable
-    ((ae_edgeWeight_nonneg μX μW hW_pos hpIcc).mono fun ω hW ↦ by
-      rw [Real.norm_of_nonneg (mstCost_nonneg (fun _ _ ↦ zero_le_one) hW)]
-      exact mstCost_le_sum_edgeCostFn (fun _ _ ↦ zero_le_one) hW)
-  have ⟨hn2, hn_pos⟩ : 2 ≤ n ∧ (0 : ℝ) < n := ⟨by omega, by exact_mod_cast (by omega : 0 < n)⟩
-  have hlog_pos : 0 < Real.log n := Real.log_pos (by exact_mod_cast (by omega : 1 < n))
-  let πB : Measure (Edge n → Bool) := Measure.pi fun _ : Edge n ↦ bernoulliBoolMeasure p
-  let πW : Measure (Edge n → ℝ) := Measure.pi fun _ : Edge n ↦ μW
-  have : IsProbabilityMeasure πB := Measure.pi.instIsProbabilityMeasure _
-  have : IsProbabilityMeasure πW := Measure.pi.instIsProbabilityMeasure _
-  have hmp_bw : MeasurePreserving (fun ω : GraphConfig n Unit ↦ (edgeState ω, edgeWeight ω))
-      P (πB.prod πW) :=
-    ((MeasurePreserving.id πB).prod measurePreserving_snd).comp
-      (measurePreserving_splitConfig μX μW hpIcc)
-  have hmpB : MeasurePreserving (fun ω : GraphConfig n Unit ↦ edgeState ω) P πB :=
-    measurePreserving_fst.comp hmp_bw
-  let M_ub : ℝ := 2 * lam * (n : ℝ) * Real.log n
-  have hM_pos : 0 < M_ub := by dsimp [M_ub]; positivity
-  let B_good : Set (Edge n → Bool) :=
-    {b | 1 ≤ (Finset.univ.filter fun e ↦ b e = true).card ∧
-      ((Finset.univ.filter fun e ↦ b e = true).card : ℝ) ≤ M_ub}
-  have hB_good_ge : 1 / 2 ≤ πB.real B_good := by
-    rw [show πB.real B_good = P.real {ω | edgeState ω ∈ B_good} from by
-      rw [measureReal_def, measureReal_def, ← hmpB.map_eq,
-        Measure.map_apply hmpB.measurable MeasurableSet.of_discrete]; rfl]
-    let m_e : GraphConfig n Unit → ℕ :=
-      fun ω ↦ (Finset.univ.filter fun e : Edge n ↦ edgeState ω e = true).card
-    let f_e : Edge n → GraphConfig n Unit → ℝ := fun e ↦
-      ({ω : GraphConfig n Unit | edgeState ω e = true}).indicator 1
-    let m_r : GraphConfig n Unit → ℝ := fun ω ↦ ∑ e : Edge n, f_e e ω
-    have hm_eq : ∀ ω, m_r ω = (m_e ω : ℝ) := fun ω ↦ by
-      simp only [m_r, m_e, Finset.card_filter, Nat.cast_sum, f_e, Set.indicator_apply,
-        Set.mem_ofPred_eq, Pi.one_apply, Nat.cast_ite, Nat.cast_one, Nat.cast_zero]
-    have hf_m : ∀ e : Edge n, MeasurableSet {ω : GraphConfig n Unit | edgeState ω e = true} :=
-      fun e ↦ (measurableSet_singleton true).preimage (measurable_edgeState e)
-    have hm_int : Integrable m_r P :=
-      integrable_finsetSum Finset.univ fun e _ ↦ (integrable_const (1 : ℝ)).indicator (hf_m e)
-    have hm_expect_le : ∫ ω, m_r ω ∂P ≤ M_ub / 4 := by
-      have hm_exp : ∫ ω, m_r ω ∂P = (n.choose 2 : ℝ) * p := by
-        have ht : ∀ e : Edge n, ∫ ω, f_e e ω ∂P = p := fun e ↦ by
-          dsimp only [f_e]; rw [integral_indicator_one (hf_m e), measureReal_def,
-            show {ω : GraphConfig n Unit | edgeState ω e = true} =
-              (fun ω ↦ edgeState ω e) ⁻¹' {true} from rfl,
-            ← Measure.map_apply (measurable_edgeState e) (measurableSet_singleton true),
-            (hasLaw_edgeState μX μW hpIcc e).map_eq, ← measureReal_def,
-            bernoulliBoolMeasure_real_singleton_true (hpIcc e)]
-        dsimp only [m_r]; rw [integral_finsetSum Finset.univ (f := f_e) fun e _ ↦
-          (integrable_const (1 : ℝ)).indicator (hf_m e),
-          Finset.sum_congr rfl fun e _ ↦ ht e, Finset.sum_const, Finset.card_univ, card_edge,
-          nsmul_eq_mul]
-      have hch_le : (n.choose 2 : ℝ) ≤ (n : ℝ) ^ 2 / 2 := by
-        have hr : (2 : ℝ) * (n.choose 2 : ℝ) ≤ (n : ℝ) ^ 2 := by
-          exact_mod_cast (by rw [Nat.choose_two_right]; exact
-            (Nat.mul_div_le _ 2).trans ((Nat.mul_le_mul_left n (Nat.sub_le n 1)).trans_eq
-              (sq n).symm) : 2 * n.choose 2 ≤ n ^ 2)
-        linarith only [hr]
-      rw [hm_exp, hp_eq]; exact (mul_le_mul_of_nonneg_right hch_le (by positivity)).trans_eq
-        (by dsimp [M_ub]; field_simp [hn_pos.ne']; ring)
-    let A_hi : Set (GraphConfig n Unit) := {ω | M_ub < m_r ω}
-    have hA_hi_le : P.real A_hi ≤ 1 / 4 := by
-      have hm_m : Measurable m_r :=
-        Finset.measurable_sum Finset.univ fun e _ ↦ measurable_const.indicator (hf_m e)
-      have h1 : M_ub * P.real A_hi ≤ ∫ ω, m_r ω ∂P := by
-        rw [mul_comm, ← smul_eq_mul, ← setIntegral_const]
-        exact (setIntegral_mono_on (integrableOn_const (hs := measure_ne_top P _))
-          hm_int.integrableOn (measurableSet_lt measurable_const hm_m)
-          fun _ hω ↦ hω.le).trans (setIntegral_le_integral hm_int
-          (ae_of_all _ fun ω ↦ by rw [hm_eq]; exact Nat.cast_nonneg _))
-      exact le_of_mul_le_mul_left (by linarith only [h1, hm_expect_le]) hM_pos
-    let A_lo : Set (GraphConfig n Unit) := {ω | m_e ω = 0}
-    have hA_lo_le : P.real A_lo ≤ 1 / 4 := by
-      have hA_lo_eq : A_lo =
-          (fun ω ↦ edgeState ω) ⁻¹' (Set.univ.pi fun _ : Edge n ↦ {false}) := by
-        ext ω; simp only [A_lo, m_e, Set.mem_ofPred_eq, Finset.card_eq_zero,
-          Finset.filter_eq_empty_iff, Finset.mem_univ, true_implies, Bool.not_eq_true,
-          Set.mem_preimage, Set.mem_pi, Set.mem_singleton_iff]
-        exact ⟨fun h e _ ↦ @h e, fun h e ↦ h e (Set.mem_univ e)⟩
-      have hreal : P.real A_lo = (1 - p) ^ (n.choose 2) := by
-        rw [measureReal_def, hA_lo_eq, ← Measure.map_apply hmpB.measurable
-          (MeasurableSet.univ_pi fun _ ↦ measurableSet_singleton false), hmpB.map_eq,
-          Measure.pi_pi, Finset.prod_const, Finset.card_univ, card_edge]
-        simp only [bernoulliBoolMeasure_singleton_false,
-          ← ENNReal.ofReal_pow (sub_nonneg.mpr hp_Ioo.2.le),
-          ENNReal.toReal_ofReal (pow_nonneg (sub_nonneg.mpr hp_Ioo.2.le) _)]
-      have hn_ch : (n : ℝ) ≤ (n.choose 2 : ℝ) := by
-        exact_mod_cast (by rw [Nat.choose_two_right]; exact
-          (Nat.le_div_iff_mul_le zero_lt_two).mpr (Nat.mul_le_mul_left n (by omega)) :
-          n ≤ n.choose 2)
-      have hnp : (n : ℝ) * p = lam * Real.log n := by rw [hp_eq]; field_simp [hn_pos.ne']
-      exact hreal.trans_le ((((pow_le_pow_left₀ (sub_nonneg.mpr hp_Ioo.2.le)
-        (by linarith [Real.add_one_le_exp (-p)] : 1 - p ≤ Real.exp (-p)) _).trans_eq
-        (by rw [← Real.exp_nat_mul, mul_neg])).trans (Real.exp_le_exp.mpr
-        (by linarith only [mul_le_mul_of_nonneg_right hn_ch hp_Ioo.1.le, hnp]))).trans hexp_le)
-    have hcov : ({ω : GraphConfig n Unit | edgeState ω ∈ B_good})ᶜ ⊆ A_lo ∪ A_hi := fun ω hω ↦ by
-      simp only [Set.mem_compl_iff, Set.mem_ofPred_eq, B_good, not_and, not_le] at hω
-      by_cases h0 : m_e ω = 0
-      · exact Or.inl h0
-      · exact Or.inr (show M_ub < m_r ω from (hm_eq ω).symm ▸ hω (Nat.pos_of_ne_zero h0))
-    have hsum := measureReal_add_measureReal_compl (s := {ω | edgeState ω ∈ B_good})
-      (MeasurableSet.of_discrete.preimage hmpB.measurable) (μ := P)
-    rw [probReal_univ (μ := P)] at hsum
-    linarith only [hsum, hA_lo_le, hA_hi_le,
-      (measureReal_mono hcov (measure_ne_top P _)).trans (measureReal_union_le A_lo A_hi)]
-  let t : ℝ := 1 / (4 * lam * (n : ℝ) * Real.log n)
-  have ht_pos : 0 < t := by dsimp [t]; positivity
-  let A_bw : Set ((Edge n → Bool) × (Edge n → ℝ)) :=
-    {bw | bw.1 ∈ B_good ∧ ∀ e : Edge n, bw.1 e = true → t < bw.2 e}
-  have hA_bw_m : MeasurableSet A_bw := by
-    rw [show A_bw = (Prod.fst ⁻¹' B_good) ∩ ⋂ e : Edge n,
-        ((Prod.fst ⁻¹' {b : Edge n → Bool | b e = false}) ∪
-          (((fun f : Edge n → ℝ ↦ f e) ∘ Prod.snd) ⁻¹' Set.Ioi t)) by
-      ext ⟨b, w⟩; simp only [A_bw, Set.mem_inter_iff, Set.mem_preimage, Set.mem_iInter,
-        Set.mem_union, Set.mem_ofPred_eq, Set.mem_Ioi, Bool.eq_false_iff, ne_eq, imp_iff_not_or,
-        Function.comp_apply]]
-    exact (MeasurableSet.of_discrete.preimage measurable_fst).inter (MeasurableSet.iInter fun e ↦
-      (MeasurableSet.of_discrete.preimage measurable_fst).union
-        (measurableSet_Ioi.preimage ((measurable_pi_apply e).comp measurable_snd)))
-  have hslice_lb : ∀ b ∈ B_good,
-      ENNReal.ofReal (Real.exp (-1 / 2)) ≤ πW (Prod.mk b ⁻¹' A_bw) := fun b hb ↦ by
-    have hpre : Prod.mk b ⁻¹' A_bw =
-        Set.univ.pi fun e : Edge n ↦ if b e = true then Set.Ioi t else Set.univ := by
-      ext w; simp only [Set.mem_preimage, A_bw, Set.mem_ofPred_eq, hb, true_and, Set.mem_pi,
-        Set.mem_univ, true_implies]
-      exact forall_congr' fun e ↦ by by_cases he : b e = true <;> simp only [he, ↓reduceIte,
-        true_implies, Bool.false_eq_true, false_implies, Set.mem_univ, Set.mem_Ioi]
-    have hfac : ∀ e : Edge n, μW (if b e = true then Set.Ioi t else Set.univ) =
-        if b e = true then ENNReal.ofReal (Real.exp (-t)) else 1 := fun e ↦ by
-      by_cases he : b e = true
-      · simp only [he, ↓reduceIte]; dsimp [μW]
-        rw [TauCeti.Probability.measure_Ioi_expMeasure zero_lt_one t, ite_eq_left ht_pos.le,
-          one_mul]
-      · simp only [he, Bool.false_eq_true, ↓reduceIte, measure_univ]
-    rw [hpre, Measure.pi_pi]
-    simp only [hfac, Finset.prod_ite, Finset.prod_const_one, mul_one, Finset.prod_const,
-      ← ENNReal.ofReal_pow (Real.exp_pos (-t)).le, ← Real.exp_nat_mul]
-    refine ENNReal.ofReal_le_ofReal (Real.exp_le_exp.mpr ?_)
-    have hq : M_ub * t = 1 / 2 := by
-      dsimp [M_ub, t]; field_simp [hlam.ne', hn_pos.ne', hlog_pos.ne']; ring
-    linarith only [mul_le_mul_of_nonneg_right hb.2 ht_pos.le, hq]
-  let E_good : Set (GraphConfig n Unit) := (fun ω ↦ (edgeState ω, edgeWeight ω)) ⁻¹' A_bw
-  have hPE_real : 1 / 4 ≤ P.real E_good := by
-    have hprod_lb : ENNReal.ofReal (Real.exp (-1 / 2)) * πB B_good ≤ (πB.prod πW) A_bw := by
-      rw [Measure.prod_apply hA_bw_m]
-      exact ((setLIntegral_const _ _).symm.le.trans (setLIntegral_mono' MeasurableSet.of_discrete
-        hslice_lb)).trans (setLIntegral_le_lintegral _ _)
-    have hreal_prod : Real.exp (-1 / 2) * πB.real B_good ≤ P.real E_good := by
-      rw [measureReal_def, measureReal_def, show P E_good = (πB.prod πW) A_bw from by
-          rw [← hmp_bw.map_eq, Measure.map_apply hmp_bw.measurable hA_bw_m],
-        ← ENNReal.toReal_ofReal (Real.exp_pos (-1 / 2)).le, ← ENNReal.toReal_mul]
-      exact ENNReal.toReal_mono (measure_ne_top (πB.prod πW) _) hprod_lb
-    exact (by norm_num : (1 / 4 : ℝ) = (1 / 2) * (1 / 2)).trans_le ((mul_le_mul
-      (by linarith only [Real.add_one_le_exp (-1 / 2 : ℝ)]) hB_good_ge
-      (by positivity) (by positivity)).trans hreal_prod)
-  have hE_mst : ∀ ω ∈ E_good, t ≤ mstCost r ω := fun ω ⟨⟨hb1, _⟩, hw⟩ ↦ by
-    obtain ⟨e₀, he₀⟩ := Finset.card_pos.mp hb1
-    exact mstCost_ge_of_exists_edge_weight_ge hn2 ⟨e₀, (Finset.mem_filter.mp he₀).2⟩ ht_pos.le
-      fun e he ↦ (hw e he).le
-  refine ((by dsimp [t]; ring : 1 / (16 * lam * (n : ℝ) * Real.log n) = (1 / 4) * t).le.trans
-    (mul_le_mul_of_nonneg_right hPE_real ht_pos.le)).trans ?_
-  rw [← smul_eq_mul, ← setIntegral_const]
-  exact (setIntegral_mono_on (integrableOn_const (hs := measure_ne_top P _)) hmst_int.integrableOn
-    (hA_bw_m.preimage hmp_bw.measurable) hE_mst).trans (setIntegral_le_integral hmst_int
-    ((ae_edgeWeight_nonneg μX μW hW_pos hpIcc).mono fun _ hW ↦
-      mstCost_nonneg (fun _ _ ↦ zero_le_one) hW))
-
-/-- **Boundary counterexample for `invCdf μW 1` degeneracy at `p = λ * log n / n`**:
-with `μX := Measure.dirac ()`, `μW := ProbabilityTheory.expMeasure 1`, `r := fun _ _ ↦ 1`,
-`B := 2`, `s := 2`, and `c₁ = c₂ = 1`, Conditions `(I)` and `(II)` hold, while
-`{x > 0 : cdf μW x ≤ 1}` is unbounded above (`invCdf μW 1 = 0`). For every `lam, γ > 0`, the
-boundary sequence `pSeq n := lam * Real.log n / n` (`UniformEdgeProb`, `lam * log n / n ≤ pSeq`,
-`pSeq → 0`) gives `φ_n = invCdf μW (lam * log n / (n * pSeq n)) = 0` and violates both the
-high-probability upper bound and the expectation upper bound for all sufficiently large `n`. -/
+/-- **Boundary domain-ill-definedness lemma for `H(1)` at `p = λ * log n / n`**:
+for **every** probability measure `ν : Measure ℝ`, `{x : ℝ | 0 < x ∧ cdf ν x ≤ 1} = Set.Ioi 0`
+is not bounded above, so `max {x > 0 : F(x) ≤ 1}` fails to exist in `ℝ` (with extended-real
+supremum `+∞`). With `μX := Measure.dirac ()`, `μW := ProbabilityTheory.expMeasure 1`,
+`r := fun _ _ ↦ 1`, `B := 2`, `s := 2`, and `c₁ = c₂ = 1`, Conditions `(I)` and `(II)` hold and
+`invCdf μW z` grows without bound as `z → 1⁻`, while for every `lam > 0`, the boundary sequence
+`pSeq n := lam * Real.log n / n` (`UniformEdgeProb`, `lam * log n / n ≤ pSeq`, `pSeq → 0`) hits
+the undefined endpoint `lam * log n / (n * pSeq n) = 1`. -/
 theorem thm_min_cst_weak_boundary_counterexample :
+    (∀ (ν : Measure ℝ) [IsProbabilityMeasure ν],
+      {x : ℝ | 0 < x ∧ ProbabilityTheory.cdf ν x ≤ 1} = Set.Ioi (0 : ℝ) ∧
+      ¬ BddAbove {x : ℝ | 0 < x ∧ ProbabilityTheory.cdf ν x ≤ 1}) ∧
     let μX : Measure Unit := Measure.dirac ()
     let μW : Measure ℝ := ProbabilityTheory.expMeasure 1
     let r : Unit → Unit → ℝ := fun _ _ ↦ (1 : ℝ)
@@ -1404,31 +1179,42 @@ theorem thm_min_cst_weak_boundary_counterexample :
     (∀ x : Unit, Integrable (fun y ↦ (r x y) ^ 2) μX ∧ ∫ y, (r x y) ^ 2 ∂μX ≤ 2) ∧
     (∀ x > 0, (1 : ℝ) * ProbabilityTheory.cdf (edgeCostMeasure μX μW r) (1 * x) ≤
       ProbabilityTheory.cdf μW x) ∧
-    ¬ BddAbove {x : ℝ | 0 < x ∧ ProbabilityTheory.cdf μW x ≤ 1} ∧
-    invCdf μW 1 = 0 ∧
-    ∀ {lam γ : ℝ}, 0 < lam → 0 < γ →
+    (∀ M : ℝ, ∃ z ∈ Set.Ioo (0 : ℝ) 1, M < invCdf μW z) ∧
+    ∀ {lam : ℝ}, 0 < lam →
       let pSeq : ℕ → ℝ := fun n ↦ lam * Real.log n / n
-      let φ : ℕ → ℝ := fun n ↦ invCdf μW (lam * Real.log n / ((n : ℝ) * pSeq n))
-      let P : ∀ n, Measure (GraphConfig n Unit) := fun n ↦
-        graphMeasure μX μW (fun _ : Edge n ↦ pSeq n)
       Filter.Tendsto pSeq Filter.atTop (nhds 0) ∧
       ∀ᶠ n : ℕ in Filter.atTop,
         pSeq n ∈ Set.Ioo (0 : ℝ) 1 ∧
         UniformEdgeProb (fun _ : Edge n ↦ pSeq n) (1 / 6) 1 (1 / 3) (pSeq n) ∧
         lam * Real.log n / n ≤ pSeq n ∧
-        φ n = 0 ∧
-        (P n).real (eventConn ∅ ∩ {ω | mstCost r ω ≤ lam * (n : ℝ) * φ n}) < 1 - lam * pSeq n ∧
-        lam * (n : ℝ) * φ n + 1 / (n : ℝ) ^ (1 + γ) < ∫ ω, mstCost r ω ∂(P n) := by
+        lam * Real.log n / ((n : ℝ) * pSeq n) = 1 := by
+  have hall : ∀ (ν : Measure ℝ) [IsProbabilityMeasure ν],
+      {x : ℝ | 0 < x ∧ ProbabilityTheory.cdf ν x ≤ 1} = Set.Ioi (0 : ℝ) ∧
+      ¬ BddAbove {x : ℝ | 0 < x ∧ ProbabilityTheory.cdf ν x ≤ 1} := by
+    intro ν _
+    have hset : {x : ℝ | 0 < x ∧ ProbabilityTheory.cdf ν x ≤ 1} = Set.Ioi (0 : ℝ) := by
+      ext x; simp only [Set.mem_ofPred_eq, Set.mem_Ioi, and_iff_left_iff_imp]
+      intro _; exact cdf_le_one ν x
+    exact ⟨hset, hset ▸ not_bddAbove_Ioi 0⟩
+  refine ⟨hall, ?_⟩
   intro μX μW r
   have : IsProbabilityMeasure μW := ProbabilityTheory.isProbabilityMeasure_expMeasure zero_lt_one
   have heq_sq : (fun w : ℝ ↦ |w| ^ (2 : ℝ)) = fun w : ℝ ↦ w ^ 2 := by
     ext w; rw [show (2 : ℝ) = ((2 : ℕ) : ℝ) by norm_num, Real.rpow_natCast, sq_abs]
   have hr_sq : (fun y : Unit ↦ ((1 : ℝ) ^ 2)) = fun _ ↦ (1 : ℝ) := by ext; norm_num
-  have hset_one : {x : ℝ | 0 < x ∧ ProbabilityTheory.cdf μW x ≤ 1} = Set.Ioi 0 := by
-    ext x; simp only [Set.mem_ofPred_eq, Set.mem_Ioi, and_iff_left_iff_imp]
-    intro _; exact (TauCeti.Probability.cdf_expMeasure_lt_one zero_lt_one x).le
-  have hinv_one : invCdf μW 1 = 0 := by
-    rw [invCdf_def, hset_one]; exact Real.sSup_of_not_bddAbove (not_bddAbove_Ioi 0)
+  have hinv_unb : ∀ M : ℝ, ∃ z ∈ Set.Ioo (0 : ℝ) 1, M < invCdf μW z := fun M ↦ by
+    let x : ℝ := max 1 (M + 1)
+    have hx_pos : 0 < x := lt_of_lt_of_le zero_lt_one (le_max_left _ _)
+    have hexp_pos : 0 < Real.exp (-x) := Real.exp_pos (-x)
+    have hexp_lt1 : Real.exp (-x) < 1 := Real.exp_lt_one_iff.mpr (neg_lt_zero.mpr hx_pos)
+    refine ⟨1 - Real.exp (-x), ⟨sub_pos.mpr hexp_lt1, sub_lt_self 1 hexp_pos⟩, ?_⟩
+    have hcdf_eq : ProbabilityTheory.cdf μW x = 1 - Real.exp (-x) := by
+      dsimp [μW]
+      rw [ProbabilityTheory.cdf_expMeasure_eq zero_lt_one x, ite_eq_left hx_pos.le, one_mul]
+    have hx_le : x ≤ invCdf μW (1 - Real.exp (-x)) := by
+      rw [invCdf_def]
+      exact le_csSup (bddAbove_setOf_invCdf μW (sub_lt_self 1 hexp_pos)) ⟨hx_pos, hcdf_eq.le⟩
+    exact lt_of_lt_of_le (lt_of_lt_of_le (lt_add_one M) (le_max_right 1 (M + 1))) hx_le
   refine ⟨inferInstance,
     by rw [show (Set.Iic (0 : ℝ)) = {w | ¬ 0 < w} from Set.ext fun _ ↦ not_lt.symm, ← ae_iff]
        exact TauCeti.Probability.ae_pos_expMeasure 1,
@@ -1437,52 +1223,22 @@ theorem thm_min_cst_weak_boundary_counterexample :
     fun _ ↦ ⟨hr_sq ▸ integrable_const (1 : ℝ), by
       rw [hr_sq, integral_const, probReal_univ, smul_eq_mul, one_mul]; norm_num⟩,
     fun x _ ↦ by rw [edgeCostMeasure_dirac_one μW, one_mul, one_mul],
-    by rw [hset_one]; exact not_bddAbove_Ioi 0, hinv_one, ?_⟩
-  intro lam γ hlam hγ pSeq φ P
+    hinv_unb, ?_⟩
+  intro lam hlam pSeq
   have hp_tend : Filter.Tendsto pSeq Filter.atTop (nhds 0) := by
     simpa [pSeq, mul_div_assoc] using (Real.isLittleO_log_id_atTop.tendsto_div_nhds_zero.comp
       tendsto_natCast_atTop_atTop).const_mul lam
   refine ⟨hp_tend, ?_⟩
-  have hgap_ev : ∀ᶠ n : ℕ in Filter.atTop, 16 * lam * Real.log n < (n : ℝ) ^ γ := by
-    filter_upwards [((isLittleO_log_rpow_atTop hγ).tendsto_div_nhds_zero.comp
-        tendsto_natCast_atTop_atTop).eventually (gt_mem_nhds (by positivity : 0 < 1 / (16 * lam))),
-      Filter.eventually_ge_atTop 2] with n hn hn2
-    have hn_pos : (0 : ℝ) < n := by exact_mod_cast (by omega : 0 < n)
-    have h2 := mul_lt_mul_of_pos_left
-      ((div_lt_iff₀ (Real.rpow_pos_of_pos hn_pos γ)).mp hn) (by positivity : 0 < 16 * lam)
-    rwa [← mul_assoc, mul_one_div_cancel (by positivity), one_mul] at h2
-  filter_upwards [Filter.eventually_ge_atTop 4, hp_tend.eventually (gt_mem_nhds zero_lt_one),
-    hp_tend.eventually (gt_mem_nhds (by positivity : 0 < 1 / lam)),
-    (Real.tendsto_exp_atBot.comp ((Real.tendsto_log_atTop.comp
-      tendsto_natCast_atTop_atTop).const_mul_atTop_of_neg (neg_neg_iff_pos.mpr hlam))).eventually
-      (gt_mem_nhds (by norm_num : (0 : ℝ) < 1 / 4)),
-    hgap_ev] with n hn4 hp_lt1 hlamp_lt1 hexp_lt hgap
+  filter_upwards [Filter.eventually_ge_atTop 4,
+    hp_tend.eventually (gt_mem_nhds zero_lt_one)] with n hn4 hp_lt1
   have hn_pos : (0 : ℝ) < n := by exact_mod_cast (by omega : 0 < n)
   have hlog_pos : 0 < Real.log n := Real.log_pos (by exact_mod_cast (by omega : 1 < n))
   have hp_Ioo : pSeq n ∈ Set.Ioo (0 : ℝ) 1 := ⟨by dsimp [pSeq]; positivity, hp_lt1⟩
-  have hpIcc : ∀ _ : Edge n, pSeq n ∈ Set.Icc (0 : ℝ) 1 := fun _ ↦ Set.Ioo_subset_Icc_self hp_Ioo
-  have : IsProbabilityMeasure (P n) := isProbabilityMeasure_graphMeasure μX μW hpIcc
-  have hφ0 : φ n = 0 := by
-    dsimp [φ, pSeq]; rw [mul_div_cancel₀ _ hn_pos.ne', div_self (mul_pos hlam hlog_pos).ne']
-    exact hinv_one
-  refine ⟨hp_Ioo, uniformEdgeProb_const hn4 hp_Ioo, le_rfl, hφ0, ?_, ?_⟩
-  · have hμ0 : (P n) (eventConn ∅ ∩ {ω | mstCost r ω ≤ lam * (n : ℝ) * φ n}) = 0 := by
-      rw [hφ0, mul_zero]; exact measure_eq_zero_iff_ae_notMem.mpr
-        ((ae_all_iff.mpr fun e ↦ TauCeti.Probability.ae_pos_of_hasLaw_expMeasure
-          (hasLaw_edgeWeight μX μW hpIcc e)).mono fun _ hW ⟨hc, hle⟩ ↦
-            (mstCost_pos_of_eventConn (by omega) hc hW).not_ge hle)
-    rw [measureReal_def, hμ0, ENNReal.toReal_zero]
-    exact sub_pos.mpr ((lt_div_iff₀' hlam).mp hlamp_lt1)
-  · rw [hφ0, mul_zero, zero_add]
-    have hmul_lt : 16 * lam * (n : ℝ) * Real.log n < (n : ℝ) ^ (1 + γ) := by
-      rw [Real.rpow_add hn_pos, Real.rpow_one]
-      exact (by ring : 16 * lam * (n : ℝ) * Real.log n =
-        n * (16 * lam * Real.log n)).trans_lt (mul_lt_mul_of_pos_left hgap hn_pos)
-    exact (one_div_lt_one_div_of_lt (by positivity) hmul_lt).trans_le
-      (integral_mstCost_boundary_ge hlam hn4 rfl hp_Ioo hexp_lt.le)
+  have harg1 : lam * Real.log n / ((n : ℝ) * pSeq n) = 1 := by
+    dsimp [pSeq]; rw [mul_div_cancel₀ _ hn_pos.ne', div_self (mul_pos hlam hlog_pos).ne']
+  exact ⟨hp_Ioo, uniformEdgeProb_const hn4 hp_Ioo, le_rfl, harg1⟩
 
 end BoundaryCounterexample
-
 end Papers.arxiv_2609_26162
 end
 end

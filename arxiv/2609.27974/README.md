@@ -1,5 +1,7 @@
 # Splitting Algorithms Using Pairs Monotonicity to Solve the Sum of Two Non-monotone Operators Problem
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of **Ba Khiet Le, Zakaria Mazgouri, and Michel Théra**,
 *Splitting Algorithms Using Pairs Monotonicity to Solve the Sum of Two Non-monotone Operators
 Problem* (`arXiv:2609.27974`, compiled source `Sum_LMT_2026.tex`,
@@ -116,7 +118,7 @@ Formalized in `MonotoneOperator.algOne_v_convergesQLinearly_of_isPairCocoercive_
 - **Title**: *Splitting Algorithms Using Pairs Monotonicity to Solve the Sum of Two Non-monotone Operators Problem*
 - **Author(s)**: Ba Khiet Le, Zakaria Mazgouri, Michel Théra
 - **Copyright**: Copyright © 2026 Ba Khiet Le, Zakaria Mazgouri, Michel Théra (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2609.27974 (`arXiv:2609.27974`)
+- **Source**: https://arxiv.org/abs/2609.27974 (`arXiv:2609.27974v1`)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` is an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.

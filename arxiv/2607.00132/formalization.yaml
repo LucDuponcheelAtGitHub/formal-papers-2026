@@ -21,7 +21,8 @@ sources:
     year: 2026
     url: "https://arxiv.org/abs/2607.00132v1"
     source_category: "arxiv"
-    arxiv: "2607.00132v1"
+    arxiv: "2607.00132"
+    arxiv_version: "v1"
     doi: "10.1214/26-ecp829"
 
 related_formalizations:

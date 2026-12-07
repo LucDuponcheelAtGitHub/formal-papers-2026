@@ -31,7 +31,7 @@ import TauCeti.Probability.Moments.Variance
 # Sufficiency via Fisher Information and Efron's Statistical Curvature
 
 This module formalizes in Lean with standard axioms Section 5.3 of
-Paul W. Vos, *A New Look at the Classical Estimation Problem* (`arXiv:2607.24890v1`):
+Paul W. Vos, *A New Look at the Classical Estimation Problem* (`arXiv:2607.24890v2`):
 
 - **Sufficiency vs. marginal Fisher information**: $I_T(\theta) = I_P(\theta)$ for every
   $\theta \in \Theta$ if and only if $T$ is a sufficient statistic, and equivalently if and only

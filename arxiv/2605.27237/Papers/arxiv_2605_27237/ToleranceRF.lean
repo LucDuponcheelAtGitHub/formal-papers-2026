@@ -73,7 +73,7 @@ Anchored to `BRFRecycleFeasibility_arXiv2.tex` (`arXiv:2605.27237v2`):
   `rfStageFeasible`, `rfStageInfeasible`, `not_rfStageFeasible_and_infeasible`.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2605_27237
 
@@ -96,13 +96,13 @@ noncomputable def rfToleranceAdjusted (h θ : ℝ) : ℝ :=
 
 theorem rfToleranceConservative_def (h θ : ℝ) :
     rfToleranceConservative h θ =
-      min (acceptableUpperBound h θ - h) (h - acceptableLowerBound h θ) := rfl
+      min (acceptableUpperBound h θ - h) (h - acceptableLowerBound h θ) := by rfl
 
 theorem rfAdjustedThreshold_def (h θ : ℝ) :
-    rfAdjustedThreshold h θ = (acceptableLowerBound h θ + acceptableUpperBound h θ) / 2 := rfl
+    rfAdjustedThreshold h θ = (acceptableLowerBound h θ + acceptableUpperBound h θ) / 2 := by rfl
 
 theorem rfToleranceAdjusted_def (h θ : ℝ) :
-    rfToleranceAdjusted h θ = (acceptableUpperBound h θ - acceptableLowerBound h θ) / 2 := rfl
+    rfToleranceAdjusted h θ = (acceptableUpperBound h θ - acceptableLowerBound h θ) / 2 := by rfl
 
 private lemma denomL_pos {h θ : ℝ} (hh0 : 0 ≤ h) (hh1 : h ≤ 1) (hθ : 0 < θ) :
     0 < h + θ * (1 - h) := by
@@ -217,12 +217,12 @@ noncomputable def rfConstraintToleranceAdjusted {d : ℕ} (hd : 0 < d) (h : Fin 
 theorem rfConstraintTolerance_def {d : ℕ} (hd : 0 < d) (h : Fin d → ℝ) (θ : ℝ) :
     rfConstraintTolerance hd h θ =
       Finset.univ.inf' (Finset.univ_nonempty_iff.mpr ⟨⟨0, hd⟩⟩)
-        (fun m ↦ rfToleranceConservative (h m) θ) := rfl
+        (fun m ↦ rfToleranceConservative (h m) θ) := by rfl
 
 theorem rfConstraintToleranceAdjusted_def {d : ℕ} (hd : 0 < d) (h : Fin d → ℝ) (θ : ℝ) :
     rfConstraintToleranceAdjusted hd h θ =
       Finset.univ.inf' (Finset.univ_nonempty_iff.mpr ⟨⟨0, hd⟩⟩)
-        (fun m ↦ rfToleranceAdjusted (h m) θ) := rfl
+        (fun m ↦ rfToleranceAdjusted (h m) θ) := by rfl
 
 /-- `rfConstraintTolerance` bounds each threshold's conservative tolerance from below. -/
 theorem rfConstraintTolerance_le {d : ℕ} (hd : 0 < d) (h : Fin d → ℝ) (θ : ℝ) (m : Fin d) :
@@ -635,15 +635,15 @@ noncomputable def rfSampleVariance {Ω : Type*} (b n₀ : ℕ) (Y : ℕ → Ω �
   (∑ n ∈ Finset.range n₀, (rfBatchMean b Y n ω - rfCumBatchMean b Y n₀ ω) ^ 2) / ((n₀ : ℝ) - 1)
 
 theorem rfBatchMean_def {Ω : Type*} (b : ℕ) (Y : ℕ → Ω → ℤ) (n : ℕ) (ω : Ω) :
-    rfBatchMean b Y n ω = (∑ j ∈ Finset.range b, (Y (b * n + j) ω : ℝ)) / (b : ℝ) := rfl
+    rfBatchMean b Y n ω = (∑ j ∈ Finset.range b, (Y (b * n + j) ω : ℝ)) / (b : ℝ) := by rfl
 
 theorem rfCumBatchMean_def {Ω : Type*} (b : ℕ) (Y : ℕ → Ω → ℤ) (r : ℕ) (ω : Ω) :
-    rfCumBatchMean b Y r ω = (∑ n ∈ Finset.range r, rfBatchMean b Y n ω) / (r : ℝ) := rfl
+    rfCumBatchMean b Y r ω = (∑ n ∈ Finset.range r, rfBatchMean b Y n ω) / (r : ℝ) := by rfl
 
 theorem rfSampleVariance_def {Ω : Type*} (b n₀ : ℕ) (Y : ℕ → Ω → ℤ) (ω : Ω) :
     rfSampleVariance b n₀ Y ω =
       (∑ n ∈ Finset.range n₀, (rfBatchMean b Y n ω - rfCumBatchMean b Y n₀ ω) ^ 2) /
-        ((n₀ : ℝ) - 1) := rfl
+        ((n₀ : ℝ) - 1) := by rfl
 
 private lemma sum_range_mul_add {α : Type*} [AddCommMonoid α] (f : ℕ → α) (b r : ℕ) :
     ∑ n ∈ Finset.range r, ∑ j ∈ Finset.range b, f (b * n + j) =
@@ -682,10 +682,10 @@ noncomputable def rfContinuationRadiusInf (n₀ : ℕ) (v w z : ℝ) : ℝ :=
 
 theorem rfContinuationRadius_def (n₀ r c : ℕ) (v w z : ℝ) :
     rfContinuationRadius n₀ r c v w z =
-      max 0 (((n₀ : ℝ) - 1) * w * z / v - (v / (2 * (c : ℝ))) * (r : ℝ)) := rfl
+      max 0 (((n₀ : ℝ) - 1) * w * z / v - (v / (2 * (c : ℝ))) * (r : ℝ)) := by rfl
 
 theorem rfContinuationRadiusInf_def (n₀ : ℕ) (v w z : ℝ) :
-    rfContinuationRadiusInf n₀ v w z = max 0 (((n₀ : ℝ) - 1) * w * z / v) := rfl
+    rfContinuationRadiusInf n₀ v w z = max 0 (((n₀ : ℝ) - 1) * w * z / v) := by rfl
 
 /-- `rfContinuationRadius` is always nonnegative. -/
 theorem rfContinuationRadius_nonneg (n₀ r c : ℕ) (v w z : ℝ) :
@@ -753,14 +753,14 @@ theorem rfCalibrationFinite_def (n₀ c : ℕ) (η : ℝ) :
       ∑ j ∈ Finset.Icc 1 c,
         (-1 : ℝ) ^ (j + 1) * (1 - (if j = c then (1 / 2 : ℝ) else 0)) *
           (1 + (2 * η * ((2 * c - j : ℕ) : ℝ) * (j : ℝ)) / (c : ℝ)) ^
-            (-(((n₀ : ℝ) - 1) / 2)) := rfl
+            (-(((n₀ : ℝ) - 1) / 2)) := by rfl
 
 theorem rfCalibrationInf_def (n₀ : ℕ) (η : ℝ) :
     rfCalibrationInf n₀ η =
       ∫ x in Set.Ioi (0 : ℝ),
         (1 / (1 + Real.exp (2 * η * x))) *
           (1 / ((2 : ℝ) ^ (((n₀ : ℝ) - 1) / 2) * Real.Gamma (((n₀ : ℝ) - 1) / 2))) *
-          x ^ (((n₀ : ℝ) - 1) / 2 - 1) * Real.exp (-x / 2) := rfl
+          x ^ (((n₀ : ℝ) - 1) / 2 - 1) * Real.exp (-x / 2) := by rfl
 
 private lemma alternating_half_tail_sum (m : ℕ) :
     ∑ j ∈ Finset.Icc 1 (m + 1),
@@ -826,7 +826,7 @@ noncomputable def rfCalibrationParamOne (n₀ : ℕ) (β : ℝ) : ℝ :=
   ((2 * β) ^ (-2 / ((n₀ : ℝ) - 1)) - 1) / 2
 
 theorem rfCalibrationParamOne_def (n₀ : ℕ) (β : ℝ) :
-    rfCalibrationParamOne n₀ β = ((2 * β) ^ (-2 / ((n₀ : ℝ) - 1)) - 1) / 2 := rfl
+    rfCalibrationParamOne n₀ β = ((2 * β) ^ (-2 / ((n₀ : ℝ) - 1)) - 1) / 2 := by rfl
 
 /-- For `2 ≤ n₀` and `0 < β < 1 / 2`, `0 < rfCalibrationParamOne n₀ β`. -/
 theorem rfCalibrationParamOne_pos {n₀ : ℕ} (hn₀ : 2 ≤ n₀) {β : ℝ}
@@ -894,13 +894,13 @@ theorem rfStageFeasible_def {Ω : Type*} (b n₀ c r : ℕ) (ε η h : ℝ) (Y :
     rfStageFeasible b n₀ c r ε η h Y ω =
       (n₀ ≤ r ∧
         rfCumBatchMean b Y r ω +
-          rfContinuationRadius n₀ r c ε η (rfSampleVariance b n₀ Y ω) / (r : ℝ) ≤ h) := rfl
+          rfContinuationRadius n₀ r c ε η (rfSampleVariance b n₀ Y ω) / (r : ℝ) ≤ h) := by rfl
 
 theorem rfStageInfeasible_def {Ω : Type*} (b n₀ c r : ℕ) (ε η h : ℝ) (Y : ℕ → Ω → ℤ) (ω : Ω) :
     rfStageInfeasible b n₀ c r ε η h Y ω =
       (n₀ ≤ r ∧
         h ≤ rfCumBatchMean b Y r ω -
-          rfContinuationRadius n₀ r c ε η (rfSampleVariance b n₀ Y ω) / (r : ℝ)) := rfl
+          rfContinuationRadius n₀ r c ε η (rfSampleVariance b n₀ Y ω) / (r : ℝ)) := by rfl
 
 @[simp, grind =] theorem rfStageFeasible_iff {Ω : Type*} {b n₀ c r : ℕ} {ε η h : ℝ}
     {Y : ℕ → Ω → ℤ} {ω : Ω} :

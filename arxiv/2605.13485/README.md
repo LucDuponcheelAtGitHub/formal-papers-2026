@@ -1,5 +1,7 @@
 # Formalization of `arXiv:2605.13485v1`
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Formal Lean 4 (`v4.36.0`, module system) development of **Effective Context in Transformers: An Analysis of Fragmentation and Tokenization** (`arXiv:2605.13485v1`), constructed strictly under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`).
 
 ## Source & Attribution

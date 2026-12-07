@@ -1,5 +1,7 @@
 # Affine Subspace Statistics in $\mathbb{F}_2^n$ (`arXiv:2607.25920`)
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 (`v4.36.0`) formalization of all definitions, intermediate lemmas, propositions, claims,
 and theorems in Ting-Wei Chao, Zixuan Xu, and Dmitrii Zakharov, *Asymptotically sharp bounds for
 affine subspace statistics in $\mathbb{F}_2^n$*, `arXiv:2607.25920`
@@ -21,7 +23,7 @@ None.
 - **Title**: *Asymptotically sharp bounds for affine subspace statistics in $\mathbb F_2^n$*
 - **Author(s)**: Ting-Wei Chao, Zixuan Xu, Dmitrii Zakharov
 - **Copyright**: Copyright © 2026 Ting-Wei Chao, Zixuan Xu, Dmitrii Zakharov (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2607.25920 (`arXiv:2607.25920`); arXiv math.CO (2026)
+- **Source**: https://arxiv.org/abs/2607.25920 (`arXiv:2607.25920v1`); arXiv math.CO (2026)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` is an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.

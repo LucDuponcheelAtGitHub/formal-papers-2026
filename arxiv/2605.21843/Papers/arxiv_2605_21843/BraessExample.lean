@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Debojjal Bagchi, Stephen D. Boyles,
    "Spectral analysis of the logit mapping and implications for stochastic user equilibrium
-   algorithms", arXiv:2605.21843 (v1), https://arxiv.org/abs/2605.21843v1. Original paper
+   algorithms", arXiv:2605.21843 (v2), https://arxiv.org/abs/2605.21843v2. Original paper
    copyright (c) 2026 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -22,7 +22,7 @@ import Mathlib.Tactic.FinCases
 /-!
 # Worked Example on the Braess Network and Joint Algorithm Synthesis
 
-Formalizes Appendix A of Bagchi and Boyles (`arXiv:2605.21843v1`) on the 5-link, single-OD,
+Formalizes Appendix A of Bagchi and Boyles (`arXiv:2605.21843v2`) on the 5-link, single-OD,
 3-path Braess network with total demand `6` and logit dispersion `theta = 1`, verifying the
 closed-form path costs, Jacobian blocks (`C'`, `P'`, `H'_h`, `H'_p`, `S`, `K`), exact spectrum of
 the reduced Jacobian `K(h^k)` at the sample iterate `h^k = (2, 2, 2)^T`, null space and
@@ -56,7 +56,7 @@ and `BB-Newton` convergence theorems under standard Lean axioms.
 
 ## Source correspondence
 
-- `assignment_paper.tex` (`arXiv:2605.21843v1`):
+- `assignment_paper.tex` (`arXiv:2605.21843v2`):
   - `\label{app:braess}`, `\label{fig:braess_network}`: `braessNetwork`,
     `braessNetwork_pathCost_apply`, `exists_braessNetwork_sue_and_regularity`,
     `exists_braessNetwork_algorithms_convergence`.

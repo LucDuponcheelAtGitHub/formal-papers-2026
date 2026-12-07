@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Sho Kawano, Paul A. Parker, and
    Zehang Richard Li, "On Data Thinning for Model Validation in Small Area Estimation",
-   arXiv:2604.04141 (v1), https://arxiv.org/abs/2604.04141. Original paper copyright (c) 2026 the
+   arXiv:2604.04141 (v3), https://arxiv.org/abs/2604.04141. Original paper copyright (c) 2026 the
    authors, licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided
    without warranties (see Section 5 of https://creativecommons.org/licenses/by/4.0/legalcode).
    Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
@@ -25,7 +25,7 @@ and Best Linear Unbiased Predictor (BLUP) estimators, Prasad--Rao MSE terms `g_{
 `g_{2i}(ε)` (including the intercept-only simplification and nested-model dimension monotonicity
 from Appendix E), Loewner-order matrix comparison lemmas, and the Moran spatial autocorrelation
 operator from Sections 2.1, 3.3, and 6.1 of Sho Kawano, Paul A. Parker, and Zehang Richard Li,
-*On Data Thinning for Model Validation in Small Area Estimation* (`arXiv:2604.04141v1`).
+*On Data Thinning for Model Validation in Small Area Estimation* (`arXiv:2604.04141v3`).
 
 ## Main declarations
 

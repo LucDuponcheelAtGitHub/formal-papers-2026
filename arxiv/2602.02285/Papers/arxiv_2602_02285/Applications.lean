@@ -21,7 +21,7 @@ import Mathlib.Analysis.SpecialFunctions.Integrals.Basic
 # Applications to Linear and High-Dimensional $\ell_1$-Constrained Regression
 
 This module formalizes the nonparametric least-squares regression applications from Sections 4.1
-and 4.2 of `arXiv:2602.02285v1` under standard Lean axioms:
+and 4.2 of `arXiv:2602.02285v2` under standard Lean axioms:
 
 1. **Linear predictor class, design matrix operator, and rank**: `linearPredictorClass`,
    `designMatrixMap`, `designMatrixRank`, translation invariance under `shiftedClass`, and

@@ -4,7 +4,7 @@ Source paper attribution (adapted work):
 Adapted (AI-generated Lean 4 formalization) from:
   Alexandre Landry,
   "Chaplygin and Polytropic Kantowski--Sachs Solutions in Teleparallel F(T) Gravity",
-  arXiv:2607.08343 (v1), https://arxiv.org/abs/2607.08343v1.
+  arXiv:2607.08343 (v2), https://arxiv.org/abs/2607.08343v2.
 Original paper copyright (c) 2026 the author(s), licensed under
 Creative Commons Attribution 4.0 International (CC BY 4.0)
 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
@@ -20,8 +20,8 @@ import Mathlib.Analysis.SpecialFunctions.Pow.Deriv
 /-!
 # Polytropic and Linear Barotropic Fluid Conservation Laws
 
-Formalizes the polytropic fluid and linear barotropic limit from Section 3 (`\label{sect3}`,
-Subsection 3.2, and Table 1) of `arXiv:2607.08343v1`.
+Formalizes the polytropic fluid and linear barotropic limit from Section 3 (Subsection 3.2,
+Eqs. (34)–(39), and Table 1) of `arXiv:2607.08343v2`.
 
 ## Main declarations
 
@@ -49,24 +49,24 @@ Subsection 3.2, and Table 1) of `arXiv:2607.08343v1`.
 ## Source correspondence
 
 * Section 3, Subsection 3.2, Table 1:
-  - Eq. `\label{polyEOS}`: `polytropicPressure`, `polytropicSoundSpeedSq`,
-    `hasDerivAt_polytropicPressure`, `deriv_polytropicPressure`,
+  - Eq. (34) (`chaplygin_polytropic_KS_FTvarxiv.tex:539-542`): `polytropicPressure`,
+    `polytropicSoundSpeedSq`, `hasDerivAt_polytropicPressure`, `deriv_polytropicPressure`,
     `polytropicSoundSpeedSq_nonneg_iff`.
-  - Eqs. `\label{rhopolyV}`, `\label{rhopolyn}`: `polytropicDensityV`, `polytropicDensityIndexV`,
-    `polytropicDensityV_eq_polytropicDensityIndexV`, `polytropicDensityV_pos`,
-    `hasDerivAt_polytropicDensityV`, `mul_deriv_polytropicDensityV`,
+  - Eqs. (35)--(36) (`chaplygin_polytropic_KS_FTvarxiv.tex:544-552`): `polytropicDensityV`,
+    `polytropicDensityIndexV`, `polytropicDensityV_eq_polytropicDensityIndexV`,
+    `polytropicDensityV_pos`, `hasDerivAt_polytropicDensityV`, `mul_deriv_polytropicDensityV`,
     `isVolumeConservedOn_polytropicDensityV`, `hasDerivAt_polytropicDensityV_two_sub`,
     `mul_deriv_polytropicDensityV_two_sub`, `isVolumeConservedOn_polytropicDensityV_two_sub`,
     `mul_deriv_polytropicDensityV_ne_neg_add_polytropicPressure`.
-  - Eq. `\label{barotropic}`: `barotropicPressure`, `barotropicDensityV`,
-    `barotropicSoundSpeedSq`, `polytropicPressure_one`, `polytropicSoundSpeedSq_one`,
-    `hasDerivAt_barotropicDensityV`, `mul_deriv_barotropicDensityV`,
+  - Eq. (37) (`chaplygin_polytropic_KS_FTvarxiv.tex:554-559`): `barotropicPressure`,
+    `barotropicDensityV`, `barotropicSoundSpeedSq`, `polytropicPressure_one`,
+    `polytropicSoundSpeedSq_one`, `hasDerivAt_barotropicDensityV`, `mul_deriv_barotropicDensityV`,
     `isVolumeConservedOn_barotropicDensityV`, `hasDerivAt_barotropicPressure`,
     `deriv_barotropicPressure`.
 
 ## Formalization Notes
 
-* **Polytropic density exponent sign in `\label{rhopolyV}` and `\label{rhopolyn}`**:
+* **Polytropic density exponent sign in Eqs. (35)--(36)**:
   The printed profile $\rho_{\mathrm{poly}}(V) = [C V^{1-\Gamma} - K]^{1/(\Gamma-1)} =
   [C V^{-1/n} - K]^n$ satisfies $V \rho'(V) = -(\rho + K \rho^{2-\Gamma})$ rather than
   $V \rho'(V) = -(\rho + K \rho^\Gamma)$ when $K \neq 0$ and $\Gamma \neq 1$

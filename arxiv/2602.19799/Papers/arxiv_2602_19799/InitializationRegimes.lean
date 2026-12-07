@@ -33,7 +33,7 @@ import Mathlib.Topology.Algebra.Order.Field
 Formalizes closed-form and asymptotic expected path magnitudes in non-constant-width and
 constant-width layered ReLU networks, DAG rescaling witnesses, and genuine-carrier source-errata
 counterexamples for Arthur Lebeurrier, Titouan Vayer, and Rémi Gribonval, *Path-conditioned
-training: a principled way to rescale ReLU neural networks* (`arXiv:2602.19799v1`), proved under
+training: a principled way to rescale ReLU neural networks* (`arXiv:2602.19799v2`), proved under
 standard Lean axioms.
 
 ## Main declarations

@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Trung Hoa Dinh, "Demailly's Conjecture in
-   Quantum Language and Its Solution", arXiv:2609.05866 (v1), https://arxiv.org/abs/2609.05866.
+   Quantum Language and Its Solution", arXiv:2609.05866 (v2), https://arxiv.org/abs/2609.05866.
    Original paper copyright (c) 2026 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -29,7 +29,7 @@ import TauCeti.RingTheory.MvPolynomial.Finrank
 # Section 1 (Part 1): Bosonic Fock Space, Fischer–Bargmann Unitary, and Ladder Operators
 
 This module formalizes the foundational bosonic Fock-space structures and operators from Section 1
-of Trung Hoa Dinh, *Fock-Space Geometry and Demailly's Conjecture* (`arXiv:2609.05866v1`), under
+of Trung Hoa Dinh, *Fock-Space Geometry and Demailly's Conjecture* (`arXiv:2609.05866v2`), under
 standard Lean axioms:
 
 1. **One-particle Hilbert space, bosonic sectors, and Fock space**: the mode space

@@ -9,7 +9,6 @@ warranties (see Section 5 of https://creativecommons.org/licenses/by/4.0/legalco
 Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
 endorsement by the original author is implied. See README.md. -/
 
-public import PaperLib.Analysis.ODE.Compartmental
 public import PaperLib.Probability.Diffusion.Generator
 public import PaperLib.Probability.MarkovProcess.MatrixUniformization
 
@@ -54,7 +53,7 @@ small mutation rates* (`arXiv:2610.05804`), under standard Lean axioms.
 None.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2610_05804
 
@@ -79,7 +78,7 @@ theorem isNormalizedMutationGenerator_def (Q : Matrix S S ℝ) :
     IsNormalizedMutationGenerator Q ↔ Q.IsMarkovGenerator ∧ ∀ i, -1 ≤ Q i i := Iff.rfl
 
 /-- Logical characterization of `IsNormalizedMutationGenerator`. -/
-@[simp, grind =] theorem isNormalizedMutationGenerator_iff {Q : Matrix S S ℝ} :
+@[grind =] theorem isNormalizedMutationGenerator_iff {Q : Matrix S S ℝ} :
     IsNormalizedMutationGenerator Q ↔ Q.IsMarkovGenerator ∧ ∀ i, -1 ≤ Q i i := Iff.rfl
 
 /-- Diagonal entries of a normalized mutation generator are nonpositive. -/
@@ -117,7 +116,7 @@ theorem isLeftStationaryDist_def (Q : Matrix S S ℝ) (π : S → ℝ) :
     IsLeftStationaryDist Q π ↔ (∀ i, 0 ≤ π i) ∧ (∑ i, π i = 1) ∧ π ᵥ* Q = 0 := Iff.rfl
 
 /-- Logical characterization of `IsLeftStationaryDist`. -/
-@[simp, grind =] theorem isLeftStationaryDist_iff {Q : Matrix S S ℝ} {π : S → ℝ} :
+@[grind =] theorem isLeftStationaryDist_iff {Q : Matrix S S ℝ} {π : S → ℝ} :
     IsLeftStationaryDist Q π ↔ (∀ i, 0 ≤ π i) ∧ (∑ i, π i = 1) ∧ π ᵥ* Q = 0 := Iff.rfl
 
 /-- Off-diagonal stationary balance identity: for any stationary left distribution `π` of `Q` and
@@ -142,7 +141,7 @@ noncomputable def finTwoAsymmGenerator : Matrix (Fin 2) (Fin 2) ℝ :=
 @[simp, grind =] theorem finTwoAsymmGenerator_apply (i j : Fin 2) :
     finTwoAsymmGenerator i j =
       if i = 0 then (if j = 0 then (-1 / 3 : ℝ) else 1 / 3)
-      else (if j = 0 then 2 / 3 else -2 / 3) := rfl
+      else (if j = 0 then 2 / 3 else -2 / 3) := by rfl
 
 /-- Non-degenerate `Fin 2` witness: `finTwoAsymmGenerator` is a normalized mutation
 generator and `![2 / 3, 1 / 3]` is its stationary left distribution. -/
@@ -172,11 +171,11 @@ noncomputable def mutationRateMatrix (θ : ℝ) (Q : Matrix S S ℝ) : Matrix S 
 
 /-- Definitional expansion of `mutationRateMatrix`. -/
 theorem mutationRateMatrix_def (θ : ℝ) (Q : Matrix S S ℝ) :
-    mutationRateMatrix θ Q = (θ / 2) • Q := rfl
+    mutationRateMatrix θ Q = (θ / 2) • Q := by rfl
 
 /-- Entrywise evaluation of `mutationRateMatrix`. -/
 @[simp, grind =] theorem mutationRateMatrix_apply (θ : ℝ) (Q : Matrix S S ℝ) (i j : S) :
-    mutationRateMatrix θ Q i j = (θ / 2) * Q i j := rfl
+    mutationRateMatrix θ Q i j = (θ / 2) * Q i j := by rfl
 
 /-- For `0 ≤ θ` and a Markov generator `Q`, `mutationRateMatrix θ Q` is a Markov generator. -/
 theorem isMarkovGenerator_mutationRateMatrix [Fintype S] {θ : ℝ} (hθ : 0 ≤ θ)
@@ -220,7 +219,7 @@ theorem multitypeBranchingGen_def {d : ℕ} (α : ℝ) (γ : Matrix (Fin d) (Fin
     multitypeBranchingGen α γ g = fun x ↦
       (1 / 2 : ℝ) * ∑ i, x i * coordPartial i (coordPartial i g) x +
         α * ∑ i, x i * coordPartial i g x +
-        ∑ i, ∑ j, γ j i * x j * coordPartial i g x := rfl
+        ∑ i, ∑ j, γ j i * x j * coordPartial i g x := by rfl
 
 /-- Pointwise evaluation of `multitypeBranchingGen`. -/
 @[simp, grind =] theorem multitypeBranchingGen_apply {d : ℕ} (α : ℝ) (γ : Matrix (Fin d) (Fin d) ℝ)
@@ -228,7 +227,7 @@ theorem multitypeBranchingGen_def {d : ℕ} (α : ℝ) (γ : Matrix (Fin d) (Fin
     multitypeBranchingGen α γ g x =
       (1 / 2 : ℝ) * ∑ i, x i * coordPartial i (coordPartial i g) x +
         α * ∑ i, x i * coordPartial i g x +
-        ∑ i, ∑ j, γ j i * x j * coordPartial i g x := rfl
+        ∑ i, ∑ j, γ j i * x j * coordPartial i g x := by rfl
 
 /-- Bridge to `ProbabilityTheory.multivariateDiffusionGenerator`: `multitypeBranchingGen α γ`
 coincides with the multivariate diffusion generator having drift
@@ -345,14 +344,14 @@ theorem scaledBranchingGen_def {d : ℕ} (α t : ℝ) (γ : Matrix (Fin d) (Fin 
     (g : (Fin d → ℝ) → ℝ) :
     scaledBranchingGen α t γ g = fun z ↦
       (1 / 2 : ℝ) * Real.exp (-α * t) * ∑ i, z i * coordPartial i (coordPartial i g) z +
-        ∑ i, ∑ j, γ j i * z j * coordPartial i g z := rfl
+        ∑ i, ∑ j, γ j i * z j * coordPartial i g z := by rfl
 
 /-- Pointwise evaluation of `scaledBranchingGen`. -/
 @[simp, grind =] theorem scaledBranchingGen_apply {d : ℕ} (α t : ℝ) (γ : Matrix (Fin d) (Fin d) ℝ)
     (g : (Fin d → ℝ) → ℝ) (z : Fin d → ℝ) :
     scaledBranchingGen α t γ g z =
       (1 / 2 : ℝ) * Real.exp (-α * t) * ∑ i, z i * coordPartial i (coordPartial i g) z +
-        ∑ i, ∑ j, γ j i * z j * coordPartial i g z := rfl
+        ∑ i, ∑ j, γ j i * z j * coordPartial i g z := by rfl
 
 private lemma coordPartial_const_mul_fn {ι : Type*} [DecidableEq ι] (i : ι) (c : ℝ)
     (f : (ι → ℝ) → ℝ) (x : ι → ℝ) :
@@ -413,14 +412,14 @@ theorem laplaceDualOp_def {d : ℕ} (α t : ℝ) (γ : Matrix (Fin d) (Fin d) �
     (ζ : (Fin d → ℝ) → ℝ) :
     laplaceDualOp α t γ ζ = fun phi ↦
       -(1 / 2 : ℝ) * Real.exp (-α * t) * ∑ i, (phi i) ^ 2 * coordPartial i ζ phi +
-        ∑ i, ∑ j, γ j i * phi i * coordPartial j ζ phi := rfl
+        ∑ i, ∑ j, γ j i * phi i * coordPartial j ζ phi := by rfl
 
 /-- Pointwise evaluation of `laplaceDualOp`. -/
 @[simp, grind =] theorem laplaceDualOp_apply {d : ℕ} (α t : ℝ) (γ : Matrix (Fin d) (Fin d) ℝ)
     (ζ : (Fin d → ℝ) → ℝ) (phi : Fin d → ℝ) :
     laplaceDualOp α t γ ζ phi =
       -(1 / 2 : ℝ) * Real.exp (-α * t) * ∑ i, (phi i) ^ 2 * coordPartial i ζ phi +
-        ∑ i, ∑ j, γ j i * phi i * coordPartial j ζ phi := rfl
+        ∑ i, ∑ j, γ j i * phi i * coordPartial j ζ phi := by rfl
 
 private lemma coordPartial_exp_neg_dotProduct_right {d : ℕ} (i : Fin d) (phi z : Fin d → ℝ) :
     coordPartial i (fun w ↦ Real.exp (-dotProduct phi w)) z =
@@ -457,7 +456,7 @@ private lemma coordPartial_exp_neg_dotProduct_left {d : ℕ} (i : Fin d) (phi z 
   rw [hcomm, coordPartial_exp_neg_dotProduct_right, dotProduct_comm]
 
 /-- Exact exponential duality identity (Burden Section 2.1, unnumbered display before
-`\label{zetapde}`): applying `scaledBranchingGen α t γ` in `z` to `z ↦ exp (-phi ⬝ᵥ z)` equals
+Eq. (7)): applying `scaledBranchingGen α t γ` in `z` to `z ↦ exp (-phi ⬝ᵥ z)` equals
 applying `laplaceDualOp α t γ` in `phi` to `psi ↦ exp (-psi ⬝ᵥ z)`. -/
 theorem scaledBranchingGen_exp_eq_laplaceDualOp {d : ℕ} (α t : ℝ)
     (γ : Matrix (Fin d) (Fin d) ℝ) (phi z : Fin d → ℝ) :
@@ -546,7 +545,7 @@ noncomputable def fellerMu (α t : ℝ) : ℝ :=
 /-- Definitional expansion of `fellerMu`. -/
 theorem fellerMu_def (α t : ℝ) :
     fellerMu α t =
-      if α = 0 then 2 / t else 2 * α * Real.exp (α * t) / (Real.exp (α * t) - 1) := rfl
+      if α = 0 then 2 / t else 2 * α * Real.exp (α * t) / (Real.exp (α * t) - 1) := by rfl
 
 /-- Evaluation of `fellerMu` at `α = 0`. -/
 @[simp, grind =] theorem fellerMu_zero (t : ℝ) : fellerMu 0 t = 2 / t := by
@@ -564,7 +563,7 @@ noncomputable def fellerBeta (α t : ℝ) : ℝ :=
 
 /-- Definitional expansion of `fellerBeta`. -/
 theorem fellerBeta_def (α t : ℝ) :
-    fellerBeta α t = if α = 0 then t / 2 else (Real.exp (α * t) - 1) / (2 * α) := rfl
+    fellerBeta α t = if α = 0 then t / 2 else (Real.exp (α * t) - 1) / (2 * α) := by rfl
 
 /-- Evaluation of `fellerBeta` at `α = 0`. -/
 @[simp, grind =] theorem fellerBeta_zero (t : ℝ) : fellerBeta 0 t = t / 2 := by

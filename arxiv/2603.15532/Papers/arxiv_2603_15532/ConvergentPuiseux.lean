@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Phi Dung Hoang, Hong Duc Nguyen, "On the
-   separation Łojasiewicz exponents of real analytic sets in the real plane", arXiv:2603.15532 (v1),
+   separation Łojasiewicz exponents of real analytic sets in the real plane", arXiv:2603.15532 (v2),
    https://arxiv.org/abs/2603.15532. Original paper copyright (c) 2026 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -28,7 +28,7 @@ import TauCeti.Analysis.Analytic.OfScalars
 Connects convergent real Puiseux functions (`Real.IsPuiseuxAtZero`) at `0⁺` to formal real and
 complex Puiseux series (`TauCeti.puiseuxField ℝ` and `PuiseuxSeries`) for Phi-Dung Hoang and
 Hong-Duc Nguyen, *On the separation Łojasiewicz exponents of real analytic sets in the real plane*
-(`arXiv:2603.15532v1`), proves that the subfield of convergent real Puiseux series is real closed
+(`arXiv:2603.15532v2`), proves that the subfield of convergent real Puiseux series is real closed
 (`IsRealClosed`), and deduces that formal real Newton–Puiseux roots of a monic real-analytic
 polynomial coincide near `0⁺` with convergent Lipschitz real root branches satisfying
 `HasPuiseuxOrderAsymptotic` under standard Lean axioms.

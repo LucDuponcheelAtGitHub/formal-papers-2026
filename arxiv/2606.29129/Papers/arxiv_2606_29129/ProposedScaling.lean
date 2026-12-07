@@ -64,7 +64,7 @@ non-vacuity on `gemmul8Moduli20` with FP32 `single (Real.logb 2 ·)`.
     `algProp_effectivePrecision_scale_invariant`, `propMode_effectivePrecision_zpow_smul`.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2606_29129
 
@@ -76,45 +76,45 @@ section ProposedDefinitions
 
 variable {m k n : Type*}
 
-/-- Precomputed constant `P'_{prop} := single_▽(log₂(P - 1) / 2 - 0.5)` (`main.tex` line 455). -/
+/-- Precomputed constant `P'_{prop} := single_▽(log₂(P - 1) / 2 - 0.5)` (`main.tex:455`). -/
 noncomputable def pPrimeProp (P : ℕ) : ℝ :=
   singleDown (Real.logb 2 ((P : ℝ) - 1) / 2 - 0.5)
 
 theorem pPrimeProp_def (P : ℕ) :
-    pPrimeProp P = singleDown (Real.logb 2 ((P : ℝ) - 1) / 2 - 0.5) := rfl
+    pPrimeProp P = singleDown (Real.logb 2 ((P : ℝ) - 1) / 2 - 0.5) := by rfl
 
-/-- Exponent of `μ_i` in the proposed method (`\label{eq:proposed-mu}`):
+/-- Exponent of `μ_i` in the proposed method (Equation (17), `main.tex:445`):
 `⌊P'_{prop} - 0.5 * (flog2(aNorm) + 4 u₃₂)⌋`. -/
 noncomputable def propModeExp (log2f : ℝ → ℝ) (P : ℕ) (aNorm : ℝ) : ℤ :=
   ⌊pPrimeProp P - 0.5 * (flog2 log2f aNorm + 4 * u32)⌋
 
 theorem propModeExp_def (log2f : ℝ → ℝ) (P : ℕ) (aNorm : ℝ) :
     propModeExp log2f P aNorm =
-      ⌊pPrimeProp P - 0.5 * (flog2 log2f aNorm + 4 * u32)⌋ := rfl
+      ⌊pPrimeProp P - 0.5 * (flog2 log2f aNorm + 4 * u32)⌋ := by rfl
 
-/-- Proposed row scaling factor `μ_i` (`\label{eq:proposed-mu}`). -/
+/-- Proposed row scaling factor `μ_i` (Equation (17), `main.tex:445`). -/
 noncomputable def propModeMu [Fintype k] (log2f : ℝ → ℝ) (P : ℕ) (A : Matrix m k ℝ) (i : m) : ℝ :=
   (2 : ℝ) ^ propModeExp log2f P (rowSqNorm A i)
 
 theorem propModeMu_def [Fintype k] (log2f : ℝ → ℝ) (P : ℕ) (A : Matrix m k ℝ) (i : m) :
-    propModeMu log2f P A i = (2 : ℝ) ^ propModeExp log2f P (rowSqNorm A i) := rfl
+    propModeMu log2f P A i = (2 : ℝ) ^ propModeExp log2f P (rowSqNorm A i) := by rfl
 
 theorem propModeMu_pos [Fintype k] (log2f : ℝ → ℝ) (P : ℕ) (A : Matrix m k ℝ) (i : m) :
     0 < propModeMu log2f P A i := by
   rw [propModeMu_def]; positivity
 
-/-- Proposed column scaling factor `ν_j` (`\label{eq:proposed-nu}`). -/
+/-- Proposed column scaling factor `ν_j` (Equation (18), `main.tex:450`). -/
 noncomputable def propModeNu [Fintype k] (log2f : ℝ → ℝ) (P : ℕ) (B : Matrix k n ℝ) (j : n) : ℝ :=
   (2 : ℝ) ^ propModeExp log2f P (colSqNorm B j)
 
 theorem propModeNu_def [Fintype k] (log2f : ℝ → ℝ) (P : ℕ) (B : Matrix k n ℝ) (j : n) :
-    propModeNu log2f P B j = (2 : ℝ) ^ propModeExp log2f P (colSqNorm B j) := rfl
+    propModeNu log2f P B j = (2 : ℝ) ^ propModeExp log2f P (colSqNorm B j) := by rfl
 
 theorem propModeNu_pos [Fintype k] (log2f : ℝ → ℝ) (P : ℕ) (B : Matrix k n ℝ) (j : n) :
     0 < propModeNu log2f P B j := by
   rw [propModeNu_def]; positivity
 
-/-- **Algorithm 2** (`\label{alg:prop-mu}`, `main.tex` lines 469–481): step-by-step computation of
+/-- **Algorithm 2** (`main.tex:469-481`): step-by-step computation of
 `log₂(μ_i) ∈ ℤ` from `a_norm` (rounded-up row squared norm) and `P'_{prop}`. -/
 noncomputable def algPropExp (log2f : ℝ → ℝ) (P : ℕ) (aNorm : ℝ) : ℤ :=
   let s : ℤ := binadeExponent aNorm
@@ -127,14 +127,14 @@ theorem algPropExp_def (log2f : ℝ → ℝ) (P : ℕ) (aNorm : ℝ) :
       let s : ℤ := binadeExponent aNorm
       let t : ℝ := singleUp (0.5 * log2f (aNorm / (2 : ℝ) ^ s) + 2 * u32)
       let w : ℝ := singleDown (pPrimeProp P - 0.5 * (s : ℝ))
-      ⌊w - t⌋ := rfl
+      ⌊w - t⌋ := by rfl
 
 /-- Algorithm 2 row scaling factor `μ_i := 2 ^ (algPropExp log2f P (rowSqNorm A i))`. -/
 noncomputable def algPropMu [Fintype k] (log2f : ℝ → ℝ) (P : ℕ) (A : Matrix m k ℝ) (i : m) : ℝ :=
   (2 : ℝ) ^ algPropExp log2f P (rowSqNorm A i)
 
 theorem algPropMu_def [Fintype k] (log2f : ℝ → ℝ) (P : ℕ) (A : Matrix m k ℝ) (i : m) :
-    algPropMu log2f P A i = (2 : ℝ) ^ algPropExp log2f P (rowSqNorm A i) := rfl
+    algPropMu log2f P A i = (2 : ℝ) ^ algPropExp log2f P (rowSqNorm A i) := by rfl
 
 theorem algPropMu_pos [Fintype k] (log2f : ℝ → ℝ) (P : ℕ) (A : Matrix m k ℝ) (i : m) :
     0 < algPropMu log2f P A i := by
@@ -145,7 +145,7 @@ noncomputable def algPropNu [Fintype k] (log2f : ℝ → ℝ) (P : ℕ) (B : Mat
   (2 : ℝ) ^ algPropExp log2f P (colSqNorm B j)
 
 theorem algPropNu_def [Fintype k] (log2f : ℝ → ℝ) (P : ℕ) (B : Matrix k n ℝ) (j : n) :
-    algPropNu log2f P B j = (2 : ℝ) ^ algPropExp log2f P (colSqNorm B j) := rfl
+    algPropNu log2f P B j = (2 : ℝ) ^ algPropExp log2f P (colSqNorm B j) := by rfl
 
 theorem algPropNu_pos [Fintype k] (log2f : ℝ → ℝ) (P : ℕ) (B : Matrix k n ℝ) (j : n) :
     0 < algPropNu log2f P B j := by
@@ -186,7 +186,7 @@ private lemma zpow_le_sqrt_div_of_exp_le {P : ℕ} (hP : 2 ≤ P) {aNorm : ℝ} 
         (Real.sqrt_sq (Real.rpow_nonneg (by norm_num) _)).symm
     _ = Real.sqrt (((P : ℝ) - 1) / (2 * aNorm)) := by rw [hsq_eq]
 
-/-- Sharp upper bound for `propModeExp` (`\label{eq:proposed-mu}`, corrected with `‖a‖₂²`):
+/-- Sharp upper bound for `propModeExp` (Equation (17), `main.tex:446`, corrected with `‖a‖₂²`):
 `2 ^ propModeExp ≤ √((P - 1) / (2 * aNorm))` for all `aNorm > 0`. -/
 theorem propModeExp_zpow_le_sqrt_bound {log2f : ℝ → ℝ} (hlog : Log2fApprox log2f)
     {P : ℕ} (hP : 2 ≤ P) {aNorm : ℝ} (ha : 0 < aNorm) :
@@ -201,7 +201,7 @@ theorem propModeExp_zpow_le_sqrt_bound {log2f : ℝ → ℝ} (hlog : Log2fApprox
       _ ≤ Real.logb 2 ((P : ℝ) - 1) / 2 - 0.5 - 0.5 * Real.logb 2 aNorm := by linarith
   exact zpow_le_sqrt_div_of_exp_le hP ha he
 
-/-- Sharp upper bound for **Algorithm 2** (`\label{alg:prop-mu}`):
+/-- Sharp upper bound for **Algorithm 2** (`main.tex:469-481`):
 `2 ^ algPropExp ≤ √((P - 1) / (2 * aNorm))` for all `aNorm > 0`, accounting for both directed
 FP32 roundings `w = single_▽(…)` and `t = single_△(…)`. -/
 theorem algPropExp_zpow_le_sqrt_bound {log2f : ℝ → ℝ} (hlog : Log2fApprox log2f)
@@ -215,7 +215,8 @@ theorem algPropExp_zpow_le_sqrt_bound {log2f : ℝ → ℝ} (hlog : Log2fApprox 
   have hlog_split : Real.logb 2 aNorm = Real.logb 2 m + (s : ℝ) := by
     rw [ha_eq, Real.logb_mul hm_pos.ne' (by positivity), ← Real.rpow_intCast,
       Real.logb_rpow (by norm_num) (by norm_num)]
-  have herr : |log2f m - Real.logb 2 m| ≤ 4 * u32 := hlog m hm_mem
+  have herr : |log2f m - Real.logb 2 m| ≤ 4 * u32 :=
+    (log2fApprox_def log2f).mp hlog m hm_mem
   have hm_le : Real.logb 2 m ≤ log2f m + 4 * u32 := by linarith [(abs_le.mp herr).1]
   have hp_le : pPrimeProp P ≤ Real.logb 2 ((P : ℝ) - 1) / 2 - 0.5 := singleDown_le _
   have hw_le : singleDown (pPrimeProp P - 0.5 * (s : ℝ)) ≤ pPrimeProp P - 0.5 * (s : ℝ) :=
@@ -231,7 +232,7 @@ theorem algPropExp_zpow_le_sqrt_bound {log2f : ℝ → ℝ} (hlog : Log2fApprox 
   exact zpow_le_sqrt_div_of_exp_le hP ha he
 
 /-- Proposed row scaling factor satisfies `μ_i ≤ √((P - 1) / (2 ‖a_{i,:}‖₂²))`
-(`\label{eq:proposed-mu}`). -/
+(Equation (17), `main.tex:446`). -/
 theorem propModeMu_le_sqrt_bound {m k : Type*} [Fintype k]
     {log2f : ℝ → ℝ} (hlog : Log2fApprox log2f) {P : ℕ} (hP : 2 ≤ P)
     (A : Matrix m k ℝ) (i : m) (hrow : ∃ h, A i h ≠ 0) :
@@ -239,7 +240,7 @@ theorem propModeMu_le_sqrt_bound {m k : Type*} [Fintype k]
   propModeExp_zpow_le_sqrt_bound hlog hP (rowSqNorm_pos_of_ne_zero A i hrow)
 
 /-- Proposed column scaling factor satisfies `ν_j ≤ √((P - 1) / (2 ‖b_{:,j}‖₂²))`
-(`\label{eq:proposed-nu}`). -/
+(Equation (18), `main.tex:451`). -/
 theorem propModeNu_le_sqrt_bound {k n : Type*} [Fintype k]
     {log2f : ℝ → ℝ} (hlog : Log2fApprox log2f) {P : ℕ} (hP : 2 ≤ P)
     (B : Matrix k n ℝ) (j : n) (hcol : ∃ h, B h j ≠ 0) :
@@ -313,9 +314,9 @@ theorem propMode_os2Condition {m k n : Type*} [Fintype k]
       linarith
   exact_mod_cast hreal_lt
 
-/-- **Unconditional CRT Uniqueness Condition for Algorithm 2** (`\label{alg:prop-mu}`), even when
+/-- **Unconditional CRT Uniqueness Condition for Algorithm 2** (`main.tex:469-481`), even when
 row/column squared norms are computed with floating-point rounding-up (`a_norm ≥ ∑_h a_{ih}²`,
-`b_norm ≥ ∑_h b_{hj}²`, `main.tex` line 473). -/
+`b_norm ≥ ∑_h b_{hj}²`, `main.tex:473`). -/
 theorem algProp_os2Condition {m k n : Type*} [Fintype k]
     {log2f : ℝ → ℝ} (hlog : Log2fApprox log2f) {P : ℕ} (hP : 2 ≤ P)
     (A : Matrix m k ℝ) (B : Matrix k n ℝ)
@@ -402,7 +403,7 @@ end ProposedBounds
 
 section ProposedScaleInvariance
 
-/-- In Algorithm 2 (`\label{alg:prop-mu}`), `t := single_△(0.5 * log2f(a_norm / 2^s) + 2 u₃₂)` is
+/-- In Algorithm 2 (`main.tex:477`), `t := single_△(0.5 * log2f(a_norm / 2^s) + 2 u₃₂)` is
 strictly invariant under dyadic scaling `a_norm ↦ 2^(2r) * a_norm` (`r ∈ ℤ`) for all `a_norm > 0`.
 -/
 theorem algProp_t_zpow_two_mul (log2f : ℝ → ℝ) {aNorm : ℝ} (ha : 0 < aNorm) (r : ℤ) :
@@ -548,7 +549,7 @@ theorem errata_unSquared_norm_counterexample :
       rw [isBinaryFloat_iff]
       right
       refine ⟨4, -(5 * 2 ^ 21), by decide, by decide, by norm_num⟩
-    rw [hneg20]
+    rw [hneg20, singleUp_def]
     exact ruBinade_eq_self_of_isBinaryFloat (by norm_num) hbin
   have hexp_ge : (9 : ℤ) ≤ propModeExp (Real.logb 2) P (rowSqNorm A 0) := by
     rw [propModeExp_def, hflog, Int.le_floor]

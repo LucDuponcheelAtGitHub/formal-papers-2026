@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Inês Aniceto, Job Feldbrugge, Christopher
    J. Howls, "Which Saddles Contribute? The South-East Rule for Multidimensional Integrals",
-   arXiv:2606.28271 (v1), https://arxiv.org/abs/2606.28271. Original paper copyright (c) 2026
+   arXiv:2606.28271 (v2), https://arxiv.org/abs/2606.28271. Original paper copyright (c) 2026
    the author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/),
    provided without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
    Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
@@ -12,8 +12,8 @@ module
 
 public import Papers.arxiv_2606_28271.Defs
 public import Papers.arxiv_2606_28271.UmbilicCatastrophes
-public import Papers.arxiv_2606_28271.RootLocalization
 
+import Papers.arxiv_2606_28271.RootLocalization
 import Mathlib.Analysis.Calculus.Deriv.Add
 import Mathlib.Analysis.Calculus.Deriv.Inv
 import Mathlib.Analysis.Calculus.Deriv.Pow
@@ -33,7 +33,7 @@ import Mathlib.MeasureTheory.Measure.Haar.NormedSpace
 This module formalizes the quartic critical-point elimination, Ferrari critical-point and Borel
 reduction at $z = 1$, and Berry--Howls' exact 2D-to-1D Gaussian reduction and 2-to-1 critical-point
 symmetry for the hyperbolic umbilic ($D_4^+$) diffraction integral in Section 6.3 of
-`arXiv:2606.28271v1` under standard Lean axioms.
+`arXiv:2606.28271v2` under standard Lean axioms.
 
 ## Main declarations
 
@@ -66,9 +66,8 @@ symmetry for the hyperbolic umbilic ($D_4^+$) diffraction integral in Section 6.
 
 ## Source correspondence
 
-- Section 6.3 (`\label{eq:hyperbolic-integral2d}`, `\label{eq:hyperbolic-potential}`, `main.tex`
-  lines 1277--1310): hyperbolic umbilic critical elimination and Berry--Howls 1D integral
-  representation and 2-to-1 critical symmetry.
+- Section 6.3, Eqs. (60) and (61) (`main.tex` lines 1277--1310): hyperbolic umbilic critical
+  elimination and Berry--Howls 1D integral representation and 2-to-1 critical symmetry.
 -/
 
 public section

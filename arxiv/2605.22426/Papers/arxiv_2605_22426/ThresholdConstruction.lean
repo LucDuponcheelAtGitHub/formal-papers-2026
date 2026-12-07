@@ -52,7 +52,7 @@ standard Lean axioms. Section 6.2 bounds (Theorem 7 and Corollary 8) are formali
   `scaled_lppFragCount_feasible_and_overhead`.
 * Section 6.1.1, Example 2: `example2Sol`, `isLppOptimal_example2Sol`, `lppDim_example2Sol`,
   `lppTotalFrags_example2Sol`, `exists_example2_optimal_code`.
-* Section 6.1.2 (`\label{Building the code}`, Algorithm 1 `\label{alg:encode-bb}`):
+* Section 6.1.2 (lines 1067–1105, Algorithm 1):
   `finBlockColAssign`, `finBlockColAssign_eq_iff`, `blockColAssign`, `mdsMatrixBlockCode`,
   `mdsBlockCode`, `galoisMdsBlockCode`, `lppOptimalCode`,
   `exists_optimal_linearMonotoneErasureCode`.
@@ -610,7 +610,8 @@ theorem sum_sub_one_le_overhead_of_isLppOptimal {F' P : Type*} [Field F'] [Finty
     {𝒜 : Set (Set P)} {y : P → ℚ} (hy : IsLppOptimal 𝒜 y)
     (C' : LinearMonotoneErasureCode F' P k' m') (hk' : 0 < k') (hcomp : C'.IsComplete 𝒜) :
     (∑ p : P, (y p : ℝ)) - 1 ≤ C'.overhead :=
-  sum_sub_one_le_overhead_of_isLppOptimal_real (isLppOptimal_real_iff_rat.mpr hy) C' hk' hcomp
+  (sum_sub_one_le_overhead_of_isLppOptimal_real (isLppOptimal_real_iff_rat.mpr hy) C' hk' hcomp :
+    _ ≤ C'.overhead)
 
 /-- General integer-parameter optimality transfer: for any `0 < k` and `h : P → ℕ` whose normalized
 vector `p ↦ (h p : ℚ) / k` satisfies `IsLppOptimal 𝒜` (`𝒜.Nonempty`), `k ≤ ∑ p, h p` and any
@@ -683,7 +684,7 @@ theorem lppOptimalCode_overhead_le_of_isComplete {F' P : Type*} [Field F'] [Fint
     (C' : LinearMonotoneErasureCode F' P k' m') (hk' : 0 < k') (hcomp : C'.IsComplete 𝒜) :
     (lppOptimalCode hy.isLppFeasible hne).overhead ≤ C'.overhead := by
   rw [lppOptimalCode_overhead]
-  exact sum_sub_one_le_overhead_of_isLppOptimal hy C' hk' hcomp
+  exact (sum_sub_one_le_overhead_of_isLppOptimal hy C' hk' hcomp : _ ≤ C'.overhead)
 
 /-- Global storage-overhead optimality for nontrivial access structures: for any nontrivial access
 structure `𝒜` on finite `P`, there exists a rational vector `y` satisfying `IsLppOptimal 𝒜 y` such

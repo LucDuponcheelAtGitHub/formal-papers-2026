@@ -2,8 +2,8 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Ulrich Groh, "Spectral Properties of $
-   C_{0}$-Semigroups of Positive Operators on C$^*$-Algebras", arXiv:2601.05025v1,
-   https://arxiv.org/abs/2601.05025v1. Original paper copyright (c) 2026 the author(s), licensed
+   C_{0}$-Semigroups of Positive Operators on C$^*$-Algebras", arXiv:2601.05025v2,
+   https://arxiv.org/abs/2601.05025v2. Original paper copyright (c) 2026 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
    statements and proofs translated and formalized in Lean 4; no endorsement by the original
@@ -18,8 +18,8 @@ import Mathlib.MeasureTheory.Integral.IntervalIntegral.FundThmCalculus
 /-!
 # Section 3 (Part 5): Non-Unital Sharpness Remarks 3.7(ii)–(iii)
 
-This module formalizes Remarks 3.7(ii) and 3.7(iii) (`\label{ex:remarks}`, `ams-sec3.tex:392-399`)
-of `arXiv:2601.05025` by Ulrich Groh, examining positive $C_0$-semigroups on non-unital commutative
+This module formalizes Remarks 3.7(ii) and 3.7(iii) (`ams-sec3.tex:392-399`) of
+`arXiv:2601.05025` by Ulrich Groh, examining positive $C_0$-semigroups on non-unital commutative
 $C^*$-algebras:
 
 * **Remark 3.7(ii)** (`nilpotentShiftSemigroup`, `remark_3_7_ii_nilpotent_positive_semigroup`,
@@ -39,7 +39,7 @@ $C^*$-algebras:
   $\mathfrak{A}^*$, establishing that unitality is strictly necessary in Theorem 3.3(iii).
 -/
 
-@[expose] public section
+public section
 
 noncomputable section
 
@@ -306,7 +306,7 @@ def nilpotentShiftSemigroup : StronglyContinuousSemigroup C₀(Set.Ico (0 : ℝ)
 
 @[simp]
 theorem nilpotentShiftSemigroup_apply (t : ℝ≥0) (f : C₀(Set.Ico (0 : ℝ) 1, ℂ)) :
-    nilpotentShiftSemigroup t f = nilpotentShiftOp t f :=
+    nilpotentShiftSemigroup t f = nilpotentShiftOp t f := by
   rfl
 
 theorem isComplexLinear_nilpotentShiftSemigroup : nilpotentShiftSemigroup.IsComplexLinear := by
@@ -411,7 +411,7 @@ def c0DiagOp (t : ℝ≥0) : C₀(ℕ, ℂ) →L[ℂ] C₀(ℕ, ℂ) :=
 
 @[simp]
 theorem c0DiagOp_apply (t : ℝ≥0) (f : C₀(ℕ, ℂ)) (n : ℕ) :
-    c0DiagOp t f n = (Real.exp (-(t : ℝ) / ((n : ℝ) + 1)) : ℂ) * f n :=
+    c0DiagOp t f n = (Real.exp (-(t : ℝ) / ((n : ℝ) + 1)) : ℂ) * f n := by
   rfl
 
 private lemma norm_c0DiagOp_le (t : ℝ≥0) : ‖c0DiagOp t‖ ≤ 1 := by
@@ -475,7 +475,7 @@ def c0DiagSemigroup : StronglyContinuousSemigroup C₀(ℕ, ℂ) where
 
 @[simp]
 theorem c0DiagSemigroup_apply (t : ℝ≥0) (f : C₀(ℕ, ℂ)) :
-    c0DiagSemigroup t f = c0DiagOp t f :=
+    c0DiagSemigroup t f = c0DiagOp t f := by
   rfl
 
 theorem isComplexLinear_c0DiagSemigroup : c0DiagSemigroup.IsComplexLinear := by

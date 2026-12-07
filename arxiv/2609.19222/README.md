@@ -1,14 +1,16 @@
 # Formalization of `arXiv:2609.19222`: TV between Bernoulli products, up to constants
 
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of Gleb Smirnov, *"TV between Bernoulli products, up to constants"*
-(`arXiv:2609.19222v1`), proving matching two-sided total variation bounds between product
+(`arXiv:2609.19222v2`), proving matching two-sided total variation bounds between product
 Bernoulli measures up to an absolute constant factor, together with the equivalent
 one-dimensional Lévy subordinator integral representation.
 
 ## Formalization Notes
 
 All main results of Gleb Smirnov, *"TV between Bernoulli products, up to constants"*
-(`arXiv:2609.19222v1`, submitted `2026-09-22`, `main.tex`) are formalized faithfully under
+(`arXiv:2609.19222v2`, submitted `2026-09-22`, `main.tex`) are formalized faithfully under
 standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`). Two minor formalization
 conventions are noted:
 
@@ -28,14 +30,14 @@ conventions are noted:
 - **Title**: *TV between Bernoulli products, up to constants*
 - **Author(s)**: Gleb Smirnov
 - **Copyright**: Copyright © 2026 Gleb Smirnov (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2609.19222 (`arXiv:2609.19222v1`); arXiv math.PR (2026)
+- **Source**: https://arxiv.org/abs/2609.19222 (`arXiv:2609.19222v2`); arXiv math.PR (2026)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` are an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
 
 ## Mathematical Scope
 
-- **Formalized version**: `arXiv:2609.19222v1` (submitted `2026-09-22`, updated `2026-09-23`,
+- **Formalized version**: `arXiv:2609.19222v2` (submitted `2026-09-22`, updated `2026-09-23`,
   compiled source `main.tex`).
 - **Main results formalized**:
   1. **Theorem 1 (`tv_bernoulliProd_bounds` / `tv_bernoulliProd_bounds_real`)**: For every

@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: William Verreault, "Almost sure upper bound
-   for sums of random multiplicative functions and critical chaos", arXiv:2608.21354 (v1),
+   for sums of random multiplicative functions and critical chaos", arXiv:2608.21354 (v2),
    https://arxiv.org/abs/2608.21354. Original paper copyright (c) 2026 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -24,7 +24,7 @@ import Mathlib.Analysis.Complex.ExponentialBounds
 # Probabilistic and Arithmetic Preliminaries (Sections 2.1–2.3)
 
 This module formalizes Sections 2.1–2.3 of William Verreault, *"Almost sure upper bound for sums
-of random multiplicative functions and critical chaos"* (`arXiv:2608.21354v1`), under standard Lean
+of random multiplicative functions and critical chaos"* (`arXiv:2608.21354v2`), under standard Lean
 axioms:
 
 * Iterated natural logarithms `log2`, `log3`, and `iterLog` with basic monotonicity, positivity,

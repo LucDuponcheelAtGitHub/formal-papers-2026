@@ -1,8 +1,8 @@
 module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Sawyer Jack Robertson, "Mixing Times of
-   Switch Chains via High-Dimensional Expansion", arXiv:2610.09506 (v4),
-   https://arxiv.org/abs/2610.09506v4. Original paper copyright (c) 2026 the author(s), licensed
+   Switch Chains via High-Dimensional Expansion", arXiv:2610.09506 (v1),
+   https://arxiv.org/abs/2610.09506v1. Original paper copyright (c) 2026 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
    statements and proofs translated and formalized in Lean 4; no endorsement by the original
@@ -15,7 +15,7 @@ public import Papers.arxiv_2610_09506.LiftedPairingWalk
 # Relative Entropy Bounds and Mixing Times of Simplicial Switch Chains
 
 This module proves the relative-entropy decay and total variation mixing time bounds for the
-two-edge simplicial switch chain $\mathbf{P}_2$ from `v4.tex` (`arXiv:2610.09506v4`).
+two-edge simplicial switch chain $\mathbf{P}_2$ from `v4.tex` (`arXiv:2610.09506v1`).
 
 ## Main declarations
 
@@ -27,7 +27,7 @@ two-edge simplicial switch chain $\mathbf{P}_2$ from `v4.tex` (`arXiv:2610.09506
 
 ## Source correspondence
 
-- `v4.tex` (`arXiv:2610.09506v4`):
+- `v4.tex` (`arXiv:2610.09506v1`):
   - `\label{prop:two-edge-entropy-bound}`,
     `\label{eq:pairing-path-kl}`:
     `relEntropy_extLiftedWalk_le`, `relEntropy_extLiftedWalk_pow_le`, `two_edge_entropy_bound`.

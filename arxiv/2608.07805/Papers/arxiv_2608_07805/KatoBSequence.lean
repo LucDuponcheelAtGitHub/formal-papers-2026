@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Rupert L. Frank, Paata Ivanisvili, "A
-   counterexample to the Kato conjecture for positive commutators", arXiv:2608.07805 (v4),
+   counterexample to the Kato conjecture for positive commutators", arXiv:2608.07805 (v1),
    https://arxiv.org/abs/2608.07805. Original paper copyright (c) 2026 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -24,7 +24,7 @@ first differences $\Delta_n = b_n - b_{n+1}$, proving monotonicity and convexity
 $x \mapsto \ln x / (x^2 - 1)$ on $[3, \infty)$, the telescoping tail bound
 $\sum_{n=1}^\infty \Delta_n^2 \le \Delta_1^2 + \Delta_2^2 + \Delta_3 b_3$, and explicit rational
 upper bounds from Section 4 of Rupert L. Frank and Paata Ivanisvili, *A counterexample to the
-Kato conjecture for positive commutators* (`arXiv:2608.07805v4`).
+Kato conjecture for positive commutators* (`arXiv:2608.07805v1`).
 
 ## Main declarations
 
@@ -42,7 +42,7 @@ Kato conjecture for positive commutators* (`arXiv:2608.07805v4`).
 
 ## Source correspondence
 
-Corresponds to `main_v4.tex` (`arXiv:2608.07805v4`), Section 4
+Corresponds to `main_v4.tex` (`arXiv:2608.07805v1`), Section 4
 (lines 841--848, 907--956).
 
 -/

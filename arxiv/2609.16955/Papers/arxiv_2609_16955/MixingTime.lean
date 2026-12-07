@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
 Adapted (AI-generated Lean 4 formalization) from: Valentin Féray, Lucas Teyssier,
-"The Aldous chain on cladograms mixes in order n^2 steps", arXiv:2609.16955 (v1),
+"The Aldous chain on cladograms mixes in order n^2 steps", arXiv:2609.16955 (v2),
 https://arxiv.org/abs/2609.16955. Original paper copyright (c) 2026 Valentin Féray,
 Lucas Teyssier, licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/),
 provided without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
@@ -41,7 +41,7 @@ together with concrete domain non-vacuity witnesses at $n = 3$ and $n = 4$.
 
 ## Source correspondence
 
-Corresponds to `main.tex` (`arXiv:2609.16955v1`),
+Corresponds to `main.tex` (`arXiv:2609.16955v2`),
 Section 1.3 (`\label{thm: main mixing time cladograms}`, lines 714–723) and
 Section 3.4 (`Proof of Theorem 1.1`, lines 2357–2364).
 

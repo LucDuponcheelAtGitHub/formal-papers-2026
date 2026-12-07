@@ -1,5 +1,7 @@
 # Sublinear Time Algorithms for Abelian Group Property Testing (`arXiv:2606.23162`)
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 (`v4.36.0`) formalization of Nader H. Bshouty, *Sublinear Time Algorithms for Abelian
 Group Property Testing* (`arXiv:2606.23162`), under `namespace Papers.arxiv_2606_23162`
 (exported by `Papers/arxiv_2606_23162.lean`).
@@ -27,8 +29,7 @@ and zero megatheorem axioms:
   lower bound (Lemma 7.2) and property-testing lower bound (Theorem 1.4 and Theorem 7.5), and the
   closing FS-model $\Omega(1/\epsilon)$ lower bound (`fs_tester_omega_inv_eps`).
 - **Refuted literal unpromised PS-model statements (disproved under standard Lean axioms):** As
-  documented in [Refuted Key Results](#refuted-key-results) and
-  [Formalization Notes](#formalization-notes), the literal PS-model wording of one-sided subclass
+  documented in [Formalization Notes](#formalization-notes), the literal PS-model wording of one-sided subclass
   testing (Theorem 4.2, `main.tex:233-237`) and the unpromised PS-model sublinear testing
   claims (Introduction Theorems 1.1–1.2 at `main.tex:74-85`, Theorem 5.1 at
   `main.tex:329-331`, and Section 6 Theorems 6.1–6.2 at `main.tex:488-494`) do not hold for
@@ -41,7 +42,7 @@ and zero megatheorem axioms:
 - **Title**: *Sublinear Time Algorithms for Abelian Group Property Testing*
 - **Author(s)**: Nader H. Bshouty
 - **Copyright**: Copyright © 2026 Nader H. Bshouty (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2606.23162 (`arXiv:2606.23162`, v1)
+- **Source**: https://arxiv.org/abs/2606.23162 (`arXiv:2606.23162v1`, v1)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0)
   (https://creativecommons.org/licenses/by/4.0/, legal code:
   https://creativecommons.org/licenses/by/4.0/legalcode)
@@ -51,55 +52,64 @@ and zero megatheorem axioms:
   AI-generated mathematical formalization adapted from the source preprint. No endorsement by or
   affiliation with the original authors or copyright holders is implied.
 
-## Refuted Key Results
+## Formalization Notes
 
-All disproofs below are proved under standard Lean axioms (`propext`, `Classical.choice`,
+All PS-model disproofs below are proved under standard Lean axioms (`propext`, `Classical.choice`,
 `Quot.sound`) on the exact PS-model definitions in `OracleModel.lean` (both bounded `PSTester` and
 unbounded adaptive `PSAlgo Bool`), accompanied by the standing-hypothesis non-vacuity witness
 `Papers.arxiv_2606_23162.witness_psModel_refutations_nonvacuous`:
-
-- **Literal PS-model Theorem 4.2 (`main.tex:233-237`, `arXiv:2606.23162`)** —
-  Refuted by `Papers.arxiv_2606_23162.psModel_oneSidedTester_subclass_false` (`PSTester`) and
-  `Papers.arxiv_2606_23162.psAlgo_oneSidedTester_subclass_false` (`PSAlgo Bool`): even for the
-  isomorphism-closed class `evenRankClass` (with explicit $O(1)$-time deterministic pure-RAM
-  invariant-factor decider `evenRank_ramDecider`), embedding $\mathbb{Z}_2 \hookrightarrow
-  \mathbb{Z}_2^2$ forces any PS-model tester rejecting $\mathbb{Z}_2$ with probability $\ge 2/3$
-  to reject $\mathbb{Z}_2^2$ with positive probability, contradicting probability-$1$ acceptance.
-  Downstream results not formalized (depend on refuted literal PS-model Theorem 4.2):
-  the literal PS-model one-sided subclass tester and its four literal PS-model one-sided
-  concrete-subclass specializations at `main.tex:234-236`. (The repaired FS-model one-sided
-  testers matching `main.tex:224-227` are proved in full in `TestersOneSided.lean`.)
-- **Literal unpromised PS-model testing (Intro Thms 1.1–1.2 `main.tex:74-85`, Theorem 5.1 `main.tex:329-331`, Sec. 6 Thms 6.1–6.2 `main.tex:488-494`, `arXiv:2606.23162`)** — Refuted by `Papers.arxiv_2606_23162.psModel_sublinear_tester_false`, `Papers.arxiv_2606_23162.psModel_tester_omega_n` (`PSTester`), `Papers.arxiv_2606_23162.psAlgo_tester_omega_n` (`PSAlgo Bool`), `Papers.arxiv_2606_23162.psModel_tester_allAbelian_omega_n`, `Papers.arxiv_2606_23162.psAlgo_tester_allAbelian_omega_n`, `Papers.arxiv_2606_23162.psModel_tester_cyclic_omega_n`, `Papers.arxiv_2606_23162.psModel_tester_rankAtMost_omega_n`, `Papers.arxiv_2606_23162.psModel_tester_pGroup_omega_n`, and `Papers.arxiv_2606_23162.psModel_tester_vectorSpace_omega_n`: adjoining an absorbing element $\star$ to any group $(G, *)$ of size $M \ge 16$ produces a magma $G \sqcup \{\star\}$ that is $1/7$-far from every group operation (`Papers.arxiv_2606_23162.absorbingOp_far_from_class`) while containing $(G, *)$ as an $M$-element submagma, forcing $M + 1 \le 2 q(M)$ ($\Omega(\lvert G\rvert)$ queries) for every PS-model tester at proximity $0 < \epsilon \le 1/7$. Downstream results not formalized (depend on refuted unpromised PS-model sublinear testing): literal unpromised PS-model sublinear testers for all abelian groups (`main.tex:74-76, 329-331`), general subclasses (`main.tex:81-83, 488-490`), and the four concrete subclasses (`main.tex:84, 492-494`). (The repaired FS-model sublinear testers `abelianTester_spec`, `subclassTester_spec`, `tester_rankAtMost`, `tester_cyclic`, `tester_pGroup`, `tester_vectorSpace` and promised-abelian PS-model subclass testers `psPromisedSubclassTester_spec`, `psPromisedTester_rankAtMost`, `psPromisedTester_cyclic`, `psPromisedTester_pGroup`, `psPromisedTester_vectorSpace` are proved in full in `TestersTwoSided.lean`.)
-
-## Formalization Notes
 
 1. **One-sided subclass testing model (Theorem 4.2, `main.tex:233-237`,
    `arXiv:2606.23162`):** Section 4 opens by explicitly stating that its two theorems are proved in
    the FS-model (`main.tex:224`) and explaining why no one-sided tester exists in the PS-model
    (`main.tex:226-227`), yet Theorem 4.2 at `main.tex:234` literally says "in the
-   PS-model". We formally disprove the literal PS-model statement (`psModel_oneSidedTester_subclass_false`,
-   `psAlgo_oneSidedTester_subclass_false`) and prove the FS-model theorem and its four concrete
-   subclass corollaries (`oneSidedSubclassTester_spec`, `oneSidedTester_rankAtMost`,
-   `oneSidedTester_cyclic`, `oneSidedTester_pGroup`, `oneSidedTester_vectorSpace`) in
-   `TestersOneSided.lean`.
-2. **Unpromised PS-model sublinear testing (`main.tex:74-85, 329-331, 488-494`,
-   `arXiv:2606.23162`):** In Algorithm 2 (`main.tex:335-357`), Step 2 checks whether
-   `Random-Generators` exceeds $\tilde O(\sqrt{\lvert G\rvert})$ steps and Step 4 checks
-   $\prod_{i=1}^t k_i = \lvert G\rvert$, both of which require knowing $\lvert G\rvert$ (available
-   in the FS-model, not in the PS-model). Indeed, as shown in `LowerBoundsPSRefute.lean`, without
-   knowing $\lvert G\rvert$ or promising that the input magma is a group, no PS-model tester can
-   distinguish a group $G$ of size $M \ge 16$ from the $1/7$-far absorbing magma $G \sqcup \{\star\}$
-   in fewer than $(M + 1)/2$ queries, because any execution that never draws $\star$ observes an
-   identical submagma distribution. We therefore formalize:
-   - the exact $\Omega(\lvert G\rvert)$ disproofs (`psModel_sublinear_tester_false`,
-     `psModel_tester_omega_n`, `psAlgo_tester_omega_n`, and class-specific specializations) for
-     unpromised PS-model testing across all stated classes (`LowerBoundsPSRefute.lean`);
+   PS-model". The literal PS-model statement is disproved in
+   `Papers.arxiv_2606_23162.psModel_oneSidedTester_subclass_false` (`PSTester`) and
+   `Papers.arxiv_2606_23162.psAlgo_oneSidedTester_subclass_false` (`PSAlgo Bool`): even for the
+   isomorphism-closed class `evenRankClass` (with explicit $O(1)$-time deterministic pure-RAM
+   invariant-factor decider `evenRank_ramDecider`), embedding $\mathbb{Z}_2 \hookrightarrow
+   \mathbb{Z}_2^2$ forces any PS-model tester rejecting $\mathbb{Z}_2$ with probability $\ge 2/3$
+   to reject $\mathbb{Z}_2^2$ with positive probability, contradicting probability-$1$ acceptance.
+   Downstream results not formalized (depend on the literal PS-model reading of Theorem 4.2): the
+   literal PS-model one-sided subclass tester and its four literal PS-model one-sided
+   concrete-subclass specializations at `main.tex:234-236`. We prove the FS-model theorem and its
+   four concrete subclass corollaries (`oneSidedSubclassTester_spec`, `oneSidedTester_rankAtMost`,
+   `oneSidedTester_cyclic`, `oneSidedTester_pGroup`, `oneSidedTester_vectorSpace`) matching
+   `main.tex:224-227` in `TestersOneSided.lean`.
+2. **Unpromised PS-model sublinear testing (Intro Thms 1.1–1.2 `main.tex:74-85`, Theorem 5.1
+   `main.tex:329-331`, Sec. 6 Thms 6.1–6.2 `main.tex:488-494`, `arXiv:2606.23162`):** In
+   Algorithm 2 (`main.tex:335-357`), Step 2 checks whether `Random-Generators` exceeds
+   $\tilde O(\sqrt{\lvert G\rvert})$ steps and Step 4 checks $\prod_{i=1}^t k_i = \lvert G\rvert$,
+   both of which require knowing $\lvert G\rvert$ (available in the FS-model, not in the
+   PS-model). Indeed, as shown in `LowerBoundsPSRefute.lean`, without knowing $\lvert G\rvert$ or
+   promising that the input magma is a group, adjoining an absorbing element $\star$ to any group
+   $(G, *)$ of size $M \ge 16$ produces a magma $G \sqcup \{\star\}$ that is $1/7$-far from every
+   group operation (`Papers.arxiv_2606_23162.absorbingOp_far_from_class`) while containing
+   $(G, *)$ as an $M$-element submagma, forcing $M + 1 \le 2 q(M)$ ($\Omega(\lvert G\rvert)$
+   queries) for every PS-model tester at proximity $0 < \epsilon \le 1/7$ (because any execution
+   that never draws $\star$ observes an identical submagma distribution). We therefore formalize:
+   - the exact $\Omega(\lvert G\rvert)$ disproofs
+     `Papers.arxiv_2606_23162.psModel_sublinear_tester_false`,
+     `Papers.arxiv_2606_23162.psModel_tester_omega_n` (`PSTester`),
+     `Papers.arxiv_2606_23162.psAlgo_tester_omega_n` (`PSAlgo Bool`),
+     `Papers.arxiv_2606_23162.psModel_tester_allAbelian_omega_n`,
+     `Papers.arxiv_2606_23162.psAlgo_tester_allAbelian_omega_n`,
+     `Papers.arxiv_2606_23162.psModel_tester_cyclic_omega_n`,
+     `Papers.arxiv_2606_23162.psModel_tester_rankAtMost_omega_n`,
+     `Papers.arxiv_2606_23162.psModel_tester_pGroup_omega_n`, and
+     `Papers.arxiv_2606_23162.psModel_tester_vectorSpace_omega_n` for unpromised PS-model testing
+     across all stated classes (`LowerBoundsPSRefute.lean`). Downstream results not formalized
+     (depend on unpromised PS-model sublinear testing): literal unpromised PS-model sublinear
+     testers for all abelian groups (`main.tex:74-76, 329-331`), general subclasses
+     (`main.tex:81-83, 488-490`), and the four concrete subclasses (`main.tex:84, 492-494`);
    - the full $\tilde O(\sqrt{\lvert G\rvert} + 1/\epsilon)$ FS-model testers (`abelianTester_spec`,
-     `subclassTester_spec`, and the four concrete subclass corollaries in `TestersTwoSided.lean`);
-   - the promised-abelian PS-model subclass testers (`psPromisedSubclassTester_spec` and its four
-     concrete subclass corollaries in `TestersTwoSided.lean`), which run the size-oblivious doubling
-     `randomGeneratorsPS` algorithm (`GeneratorsPS.lean`) in $\tilde O(\sqrt{\lvert G\rvert}) +
-     T(\lvert G\rvert)$ time without knowing $\lvert G\rvert$.
+     `subclassTester_spec`, `tester_rankAtMost`, `tester_cyclic`, `tester_pGroup`,
+     `tester_vectorSpace` in `TestersTwoSided.lean`);
+   - the promised-abelian PS-model subclass testers (`psPromisedSubclassTester_spec`,
+     `psPromisedTester_rankAtMost`, `psPromisedTester_cyclic`, `psPromisedTester_pGroup`,
+     `psPromisedTester_vectorSpace` in `TestersTwoSided.lean`), which run the size-oblivious
+     doubling `randomGeneratorsPS` algorithm (`GeneratorsPS.lean`) in
+     $\tilde O(\sqrt{\lvert G\rvert}) + T(\lvert G\rvert)$ time without knowing $\lvert G\rvert$.
 3. **Relation-exponent upper bound (`main.tex:210, 246, 274, 343, 362`, `arXiv:2606.23162`):**
    Section 3.2 (`main.tex:170, 186`) states $0 \le \ell_{i,j} \le \kappa_j - 1$, whereas
    Lemma 3.4 and Algorithms 1–2 write $0 \le \lambda_{i,j} \le k_i - 1$ instead of

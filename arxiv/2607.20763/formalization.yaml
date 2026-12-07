@@ -3,7 +3,7 @@ version: "v0.4"
 
 project:
   name: "arxiv-2607.20763"
-  description: "Lean 4 formalization of \"On a Diophantine Equation with Jacobsthal and Fibonacci Numbers\" (arXiv:2607.20763)."
+  description: "Lean 4 formalization of \"On a Diophantine Equation with Jacobsthal and Fibonacci Numbers\" (arXiv:2607.20763v1)."
   authors:
     - "Google DeepMind"
   license: "Apache-2.0"
@@ -25,6 +25,7 @@ sources:
     url: "https://arxiv.org/abs/2607.20763"
     source_category: "arxiv"
     arxiv: "2607.20763"
+    arxiv_version: "v1"
     submitted_date: "2026-07-22"
     updated_date: "2026-07-24"
     doi: "10.15672/hujms.1823402"

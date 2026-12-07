@@ -1,5 +1,7 @@
 # Nilpotency and Frattini Theory for Transposed Poisson Algebras (`arXiv:2604.25586`)
 
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Complete Lean 4 formalization of Jiarou Jin and Yanyong Hong, *"Nilpotency and Frattini theory for
 transposed Poisson algebras"* (`arXiv:2604.25586v2`, DOI `10.1142/s0219498828500144`), proved from
 scratch under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`) with zero unproved

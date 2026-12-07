@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Daniel Schadt, Christoph Coijanovic,
-   Thorsten Strufe, "FoSAM: Forward Secret Messaging in Ad-Hoc Networks", arXiv:2603.12871,
+   Thorsten Strufe, "FoSAM: Forward Secret Messaging in Ad-Hoc Networks", arXiv:2603.12871v1,
    https://arxiv.org/abs/2603.12871. Original paper copyright (c) 2026 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -11,15 +11,16 @@ module
 -/
 
 public import Papers.arxiv_2603_12871.Defs
-public import Papers.arxiv_2603_12871.EpochTree
-public import Papers.arxiv_2603_12871.FSAnon
 public import Papers.arxiv_2603_12871.HIBEReduction
-public import Papers.arxiv_2603_12871.RMLPrivacy
+public import Papers.arxiv_2603_12871.RMLHybrid
 public import Papers.arxiv_2603_12871.Ratchet
-public import Papers.arxiv_2603_12871.SemanticSecurity
 public import Papers.arxiv_2603_12871.TimeSync
 public import CslibFrontier.Crypto.Computational.Encryption.Hybrid
 public import Mathlib.Data.ZMod.Basic
+import Papers.arxiv_2603_12871.EpochTree
+import Papers.arxiv_2603_12871.FSAnon
+import Papers.arxiv_2603_12871.RMLPrivacy
+import Papers.arxiv_2603_12871.SemanticSecurity
 import CslibFrontier.Computability.Machines.Turing.MultiTape.Complexity.PolyTime.Nat
 import CslibFrontier.Computability.Machines.Turing.MultiTape.Encodings.Option
 import CslibFrontier.Computability.Probabilistic.PPT.Composition
@@ -50,7 +51,8 @@ hypotheses of `Papers.arxiv_2603_12871` under standard Lean axioms (`propext`,
 * `Papers.arxiv_2603_12871.prHIDWitnessHIBE`: non-degenerate `(n + 1)`-bit HIBE unconditionally
   and jointly satisfying `HIBE.IsPPT`, `HIBE.DelegationInvariant`, `HasProductSampleKC`,
   `HIBE.IsPRHIDCPA`, and `HIBE.IsINDHIDCPA`, jointly inhabiting `theorem_1_fosam_isFSAnon`,
-  `theorem_fosam_isFSAnonAt`, `fosamKePKE_isFSCPA`, and `advantage_fosamFloodProto_le_sum_prHIDCPA`.
+  `theorem_fosam_isFSAnonAt`, `fosamKePKE_isFSCPA`, `advantage_fosamFloodProto_le_sum_prHIDCPA`,
+  and `fosamFloodProto_satisfies_rml`.
 * `Papers.arxiv_2603_12871.threeMajorityVote_witness_three_neighbors`: concrete 3-neighbor
   two-opinion MANET clock vote confirming `p = 2/3` amplifies strictly to `20/27`.
 -/
@@ -121,6 +123,12 @@ private theorem computableInPolyTime_succUnary :
     ComputableInPolyTime (fun n : ℕ => n + 1) encUnary encUnary :=
   ComputableInPolyTime.unary_add' ComputableInPolyTime.id' (ComputableInPolyTime.const 1)
 
+private theorem computableInPolyTime_succXorDecrypt :
+    ComputableInPolyTime
+      (fun p : ℕ × List Bool × List Bool => otpKeyWordDecrypt (fun r => r + 1) p.1 p.2.1 p.2.2)
+      (encPair encUnary (encPair encBits encBits)) encBits :=
+  computableInPolyTime_otpKeyWordDecrypt computableInPolyTime_succUnary
+
 /-- `otpSymCipher` is uniform strict PPT. -/
 theorem otpSymCipher_isPPT : otpSymCipher.IsPPT where
   kdf := by
@@ -128,13 +136,9 @@ theorem otpSymCipher_isPPT : otpSymCipher.IsPPT where
     polytime
   encrypt := isPPTOn_otpKeyWordEncrypt computableInPolyTime_succUnary
   decrypt := by
-    have hdec : ComputableInPolyTime
-        (fun p : ℕ × List Bool × List Bool => otpKeyWordDecrypt (fun r => r + 1) p.1 p.2.1 p.2.2)
-        (encPair encUnary (encPair encBits encBits)) encBits :=
-      computableInPolyTime_otpKeyWordDecrypt computableInPolyTime_succUnary
     have hsome : ComputableInPolyTime (Option.some : List Bool → Option (List Bool))
         encBits (encOption encBits) := by polytime
-    exact hsome.comp hdec
+    exact hsome.comp computableInPolyTime_succXorDecrypt
 
 /-- `otpSymCipher` satisfies exact decryption correctness on all `(n + 1)`-bit messages. -/
 theorem otpSymCipher_correct :
@@ -259,10 +263,6 @@ private theorem isPPT_correctHIBE_enc :
     have hk : ComputableInPolyTime
         (fun q : (ℕ × List Bool × List Bool) × List Bool => q.2) eMid encBits := by polytime
     have harg := hn.prod (hmask.prod hk)
-    have hdec : ComputableInPolyTime
-        (fun p : ℕ × List Bool × List Bool => otpKeyWordDecrypt (fun r => r + 1) p.1 p.2.1 p.2.2)
-        (encPair encUnary (encPair encBits encBits)) encBits :=
-      computableInPolyTime_otpKeyWordDecrypt computableInPolyTime_succUnary
     have hct : ComputableInPolyTime
         (fun q : (ℕ × List Bool × List Bool) × List Bool =>
           otpKeyWordDecrypt (fun r => r + 1) q.1.1
@@ -271,7 +271,7 @@ private theorem isPPT_correctHIBE_enc :
       ComputableInPolyTime.comp'
         (g := fun q : (ℕ × List Bool × List Bool) × List Bool =>
           (q.1.1, encPair encBits encBits (q.1.2.1, q.1.2.2), q.2))
-        hdec harg
+        computableInPolyTime_succXorDecrypt harg
     exact hk.prod hct
   exact (hs.keep_input.map hpost).congr fun ⟨n, pk, id⟩ => by
     simp only [correctHIBEWitness, ProbComp.eval_map, ProbComp.eval_bind, ProbComp.eval_pure,
@@ -293,10 +293,6 @@ private theorem isPPT_correctHIBE_dec :
   have hct : ComputableInPolyTime
       (fun p : ℕ × List Bool × List Bool × List Bool => p.2.2.2) eIn encBits := by polytime
   have harg := hn.prod (hmask.prod hct)
-  have hdec : ComputableInPolyTime
-      (fun p : ℕ × List Bool × List Bool => otpKeyWordDecrypt (fun r => r + 1) p.1 p.2.1 p.2.2)
-      (encPair encUnary (encPair encBits encBits)) encBits :=
-    computableInPolyTime_otpKeyWordDecrypt computableInPolyTime_succUnary
   have hrec : ComputableInPolyTime
       (fun p : ℕ × List Bool × List Bool × List Bool =>
         otpKeyWordDecrypt (fun r => r + 1) p.1
@@ -304,7 +300,7 @@ private theorem isPPT_correctHIBE_dec :
     ComputableInPolyTime.comp'
       (g := fun p : ℕ × List Bool × List Bool × List Bool =>
         (p.1, encPair encBits encBits (p.2.1, p.2.2.1), p.2.2.2))
-      hdec harg
+      computableInPolyTime_succXorDecrypt harg
   have hsome : ComputableInPolyTime (Option.some : List Bool → Option (List Bool))
       encBits (encOption encBits) := by polytime
   have hfn : (fun p : ℕ × List Bool × List Bool × List Bool =>
@@ -487,15 +483,26 @@ theorem fosam_security_joint_witness :
   have hAnon := theorem_1_fosam_isFSAnon (depth := fun _ => 2)
     prHIDWitnessHIBE_isPRHIDCPA (prHIDWitnessHIBE_delegationInvariant (fun _ => 2))
     prHIDWitnessHIBE_isPPT otpSymCipher_isPPT (fun _ => by omega)
-  have hAnonAt := theorem_fosam_isFSAnonAt (D := 2) (tChal := 1) (tBreak := 4)
-    prHIDWitnessHIBE_isPRHIDCPA (prHIDWitnessHIBE_delegationInvariant (fun _ => 2))
-    prHIDWitnessHIBE_isPPT otpSymCipher_isPPT (by omega) (by decide)
-  have hFSCPA := fosamKePKE_isFSCPA (D := 2) computableInPolyTime_eqLength
-    prHIDWitnessHIBE_isPPT prHIDWitnessHIBE_hasProductSampleKC
+  have hAnonAt := theorem_fosam_isFSAnonAt (depth := fun _ => 2) (tChal := 1) (tBreak := 4)
+    (ComputableInPolyTime.const 2) prHIDWitnessHIBE_isPRHIDCPA
+    (prHIDWitnessHIBE_delegationInvariant (fun _ => 2))
+    prHIDWitnessHIBE_isPPT otpSymCipher_isPPT (by omega) (fun _ => by decide)
+  have hFSCPA := fosamKePKE_isFSCPA (fun _ => 2) (ComputableInPolyTime.const 2)
+    computableInPolyTime_eqLength prHIDWitnessHIBE_isPPT prHIDWitnessHIBE_hasProductSampleKC
     (prHIDWitnessHIBE_delegationInvariant (fun _ => 2))
     prHIDWitnessHIBE_isPRHIDCPA otpSymCipher_isPPT
     (otpSymCipher_isOneTimeINDCPA (fun _ m₀ m₁ => m₀.length == m₁.length))
   exact ⟨hIND, hAnon, hAnonAt, hFSCPA⟩
+
+/-- **Joint `RM\bar{L}` Privacy Witness**: unconditionally instantiates every hypothesis of
+`fosamFloodProto_satisfies_rml` on `(prHIDWitnessHIBE, otpSymCipher)` at depth `D = 2`, challenge
+epoch `1`, break-in epoch `2`, `U = 2` users, and scenario bound `q = 2`. -/
+theorem fosam_rml_satisfies_witness :
+    SatisfiesPrivacyNotion encScenario encFloodObservation
+      (fun _ => rmlValidAt 2 1 2) (fosamFloodProto prHIDWitnessHIBE otpSymCipher 2 1 2 2) :=
+  fosamFloodProto_satisfies_rml prHIDWitnessHIBE_isPRHIDCPA
+    (prHIDWitnessHIBE_delegationInvariant (fun _ => 2))
+    prHIDWitnessHIBE_isPPT otpSymCipher_isPPT (by omega) (by decide)
 
 /-- Concrete non-degenerate `rmlValidAt`-valid scenario pair (`r₀ ≠ r₁`) swapping recipients `0`
 and `1` across two messages at epoch `1` (with break-in at epoch `2 < 7 = totalEpochs 2`),
@@ -540,12 +547,16 @@ theorem fosam_rml_scenario_witness :
 outlier `2` at clock `20`, tolerance `ε = 1`): confirms exact adoption probability `20 / 27` and
 strict amplification `2 / 3 < 20 / 27`. -/
 theorem threeMajorityVote_witness_three_neighbors :
-    let N_u : Finset (Fin 3) := Finset.univ
-    let hN : N_u.Nonempty := ⟨0, Finset.mem_univ 0⟩
-    let t : Fin 3 → ℝ := fun i => if i.val < 2 then 10 else 20
-    (threeMajorityVote N_u hN t 1 (10, ∅)).toReal = 20 / 27 ∧
-      (2 : ℝ) / 3 < (threeMajorityVote N_u hN t 1 (10, ∅)).toReal := by
-  intro N_u hN t
+    (threeMajorityVote (Finset.univ : Finset (Fin 3)) ⟨0, Finset.mem_univ 0⟩
+      (fun i : Fin 3 => if i.val < 2 then (10 : ℝ) else 20) 1 (10, ∅)).toReal = 20 / 27 ∧
+      (2 : ℝ) / 3 <
+        (threeMajorityVote (Finset.univ : Finset (Fin 3)) ⟨0, Finset.mem_univ 0⟩
+          (fun i : Fin 3 => if i.val < 2 then (10 : ℝ) else 20) 1 (10, ∅)).toReal := by
+  let N_u : Finset (Fin 3) := Finset.univ
+  let hN : N_u.Nonempty := ⟨0, Finset.mem_univ 0⟩
+  let t : Fin 3 → ℝ := fun i => if i.val < 2 then 10 else 20
+  change (threeMajorityVote N_u hN t 1 (10, ∅)).toReal = 20 / 27 ∧
+    (2 : ℝ) / 3 < (threeMajorityVote N_u hN t 1 (10, ∅)).toReal
   let S : Finset (Fin 3) := {0, 1}
   have hprob := threeMajorityVote_twoOpinion_prob N_u S hN (Finset.subset_univ S) t 1 10 20
     (by norm_num) (by norm_num)

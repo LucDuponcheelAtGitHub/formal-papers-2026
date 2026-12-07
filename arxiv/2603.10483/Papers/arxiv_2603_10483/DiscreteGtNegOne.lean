@@ -21,20 +21,20 @@ import Mathlib.Topology.UniformSpace.HeineCantor
 /-!
 # Discrete Refractors, Uniform Convergence, and Measure Continuity for $-1 < \kappa < 0$
 
-This module formalizes Section 6.2 (`\label{rem6.2}`, `\label{lem6.4}`, `\label{lem6.5}`,
-`\label{lem6.6}`) of Feida Jiang and Haokun Sui, *Near Field Refraction Problem With Loss of Energy
+This module formalizes Section 6.2 (`Remark 6.2`, `Lemma 6.4`, `Lemma 6.5`,
+`Lemma 6.6`) of Feida Jiang and Haokun Sui, *Near Field Refraction Problem With Loss of Energy
 in Negative Refractive Index Material*, `arXiv:2603.10483v1`, together with an erratum and
-two-dimensional counterexample for the omitted $\kappa$ factor in `\label{lem6.6}`, under standard
+two-dimensional counterexample for the omitted $\kappa$ factor in `Lemma 6.6`, under standard
 Lean axioms.
 
 ## Source correspondence
 
-* `\label{6.9}`, `\label{rem6.2}`: `discreteRefractorProfileGtNegOne_isNearFieldRefractor`,
+* `(6.9)`, `Remark 6.2`: `discreteRefractorProfileGtNegOne_isNearFieldRefractor`,
   `discreteRefractorGtNegOne_trace_single_point`.
-* `\label{lem6.4}`: `ovalMinThresholdGtNegOne`, `ovalGtNegOne_threshold_bounds`,
+* `Lemma 6.4`: `ovalMinThresholdGtNegOne`, `ovalGtNegOne_threshold_bounds`,
   `lem6_4_gt_neg_one`.
-* `\label{lem6.5}`: `lem6_5_uniform_convergence_gt_neg_one`.
-* `\label{lem6.6}`: `lem6_6_continuousOn_refractorMeasureVal_singleton_gt_neg_one`,
+* `Lemma 6.5`: `lem6_5_uniform_convergence_gt_neg_one`.
+* `Lemma 6.6`: `lem6_6_continuousOn_refractorMeasureVal_singleton_gt_neg_one`,
   `erratum_lem6_6_missing_kappa`, `counterexample_lem6_6` (restoring the omitted $\kappa < 0$
   factor before $\|P_j\|$ in the threshold $\delta$).
 -/
@@ -51,7 +51,7 @@ open scoped ENNReal InnerProductSpace NNReal RealInnerProductSpace Topology
 /-! ### Section 1: Threshold definitions and parameter interval bounds -/
 
 /-- Lower threshold $\delta_j = \kappa \|P\| + \frac{1 + \kappa}{1 - \kappa}(b_1 - \kappa
-\|P_1\|)$ from `\label{lem6.4}` (b) for $-1 < \kappa < 0$. -/
+\|P_1\|)$ from `Lemma 6.4(b)` for $-1 < \kappa < 0$. -/
 def ovalMinThresholdGtNegOne (κ : ℝ) {n : ℕ}
     (P₁ P : EuclideanSpace ℝ (Fin n)) (b₁ : ℝ) : ℝ :=
   κ * ‖P‖ + (1 + κ) / (1 - κ) * (b₁ - κ * ‖P₁‖)
@@ -134,7 +134,7 @@ private lemma exists_supporting_index_discreteGtNegOne {n m : ℕ} [NeZero m] (�
     rw [discreteRefractorProfileGtNegOne_def]; exact Finset.inf'_le _ (Finset.mem_univ j),
     by rw [discreteRefractorProfileGtNegOne_def, hj]⟩
 
-/-- Near-field refractor realization (`\label{6.9}`) for discrete profiles
+/-- Near-field refractor realization (`(6.9)`) for discrete profiles
 $\rho_{\mathbf{b}} = \min_j h_\kappa(\cdot, P_j, b_j)$ with uniform positive lower bound $C_2$. -/
 theorem discreteRefractorProfileGtNegOne_isNearFieldRefractor {n m : ℕ} [NeZero m]
     {κ τ r₀ : ℝ}
@@ -183,9 +183,9 @@ theorem strictMono_ovalProfileGtNegOne_b {n : ℕ} {κ : ℝ}
       ovalProfileGtNegOne_cartesian hκ₁ hκ₀ (hb₁.trans hb₁₂) hb₂ hx]
     exact hb₁₂
 
-/-! ### Section 3: Trace and measure identities (`\label{rem6.2}`) -/
+/-! ### Section 3: Trace and measure identities (`Remark 6.2`) -/
 
-/-- Trace and measure identities (`\label{rem6.2}`) for discrete refractors with injective target
+/-- Trace and measure identities (`Remark 6.2`) for discrete refractors with injective target
 points $P_0, \ldots, P_{m-1} \in \overline{D}$: open-complement trace agreement modulo $E$,
 singleton additivity, and vanishing off $\{P_0, \ldots, P_{m-1}\}$. -/
 theorem discreteRefractorGtNegOne_trace_single_point {n m : ℕ} [NeZero m]
@@ -262,7 +262,7 @@ theorem discreteRefractorGtNegOne_trace_single_point {n m : ℕ} [NeZero m]
     rw [refractorMeasureValGtNegOne_def]
     exact setIntegral_measure_zero _ (measure_mono_null hsub hE_null)
 
-/-! ### Section 4: Lemma 6.4 (`\label{lem6.4}`) — Nonemptiness and lower bounds on $W$ -/
+/-! ### Section 4: Lemma 6.4 — Nonemptiness and lower bounds on $W$ -/
 
 private lemma integrableOn_mul_refractorTransmission_gt_neg_one {n : ℕ}
     {κ τ r₀ z₁ z₂ A_par A_perp : ℝ}
@@ -302,10 +302,10 @@ private lemma integrableOn_mul_refractorTransmission_gt_neg_one {n : ℕ}
   filter_upwards [ae_restrict_mem isClosed_closure.measurableSet, hae] with x hx₁ ⟨_, h1⟩
   exact mul_le_of_le_one_right (hf_nn x hx₁) h1
 
-/-- Lemma 6.4 (`\label{lem6.4}`): nonemptiness of the admissible parameter set $W$ and uniform
-lower bounds $\delta_j \le b_j$ for every $\mathbf{b} \in W$. -/
-theorem lem6_4_gt_neg_one {n m : ℕ} [NeZero m]
-    {κ τ r₀ c₀ z₁ z₂ A_par A_perp ε b₁ : ℝ}
+/-- Core `Lemma 6.4` assuming an integral transmission lower bound on
+discrete near-field refractors directly. -/
+theorem lem6_4_gt_neg_one_of_integral_ge {n m : ℕ} [NeZero m]
+    {κ τ r₀ c₀ z₁ z₂ A_par A_perp b₁ : ℝ}
     {Ω : Set (Metric.sphere (0 : EuclideanSpace ℝ (Fin n)) 1)}
     {D : Set (EuclideanSpace ℝ (Fin n))} {P : Fin m → EuclideanSpace ℝ (Fin n)}
     {f : Metric.sphere (0 : EuclideanSpace ℝ (Fin n)) 1 → ℝ} {g : Fin m → ℝ}
@@ -313,16 +313,13 @@ theorem lem6_4_gt_neg_one {n m : ℕ} [NeZero m]
     (hc₀ : 0 < c₀) (hf_lb : ∀ x ∈ closure Ω, c₀ ≤ f x)
     (hf_int : IntegrableOn f (closure Ω)
       (MeasureTheory.volume : Measure (EuclideanSpace ℝ (Fin n))).toSphere)
-    (hz₁ : 0 < z₁) (hz₂ : 0 < z₂) (hA : 0 < A_par ^ 2 + A_perp ^ 2) (hε : 0 < ε)
-    (hmargin : ∀ x ∈ closure Ω, ∀ Q ∈ closure D, ∀ r : ℝ, 0 < r → r ≤ r₀ →
-      κ + ε ≤ ⟪(x : EuclideanSpace ℝ (Fin n)),
-        ‖Q - r • (x : EuclideanSpace ℝ (Fin n))‖⁻¹ •
-          (Q - r • (x : EuclideanSpace ℝ (Fin n)))⟫_ℝ)
+    (hz₁ : 0 < z₁) (hz₂ : 0 < z₂) (hA : 0 < A_par ^ 2 + A_perp ^ 2)
     (_hm : 2 ≤ m) (hP_mem : ∀ j, P j ∈ closure D) (hP_inj : Function.Injective P)
     (hg_pos : ∀ j, 0 < g j)
-    (hB5 : ∑ j : Fin m, g j ≤
-      (1 - fresnelUpperBound κ z₁ z₂ A_par A_perp (κ + ε)) *
-        ∫ x in closure Ω, f x
+    (h_int_ge : ∀ ρ : Metric.sphere (0 : EuclideanSpace ℝ (Fin n)) 1 → ℝ,
+      IsNearFieldRefractorGtNegOne κ r₀ Ω D ρ →
+      ∑ j : Fin m, g j ≤
+        ∫ x in closure Ω, f x * refractorTransmission κ z₁ z₂ A_par A_perp ρ x
           ∂(MeasureTheory.volume : Measure (EuclideanSpace ℝ (Fin n))).toSphere)
     (hb₁_lb : κ * ‖P 0‖ < b₁) (hb₁_ub : b₁ ≤ κ * ‖P 0‖ + r₀ * (1 + κ)) :
     (let b₀ : Fin m → ℝ := fun j ↦ if j = 0 then b₁ else (τ - κ) * ‖P j‖;
@@ -399,22 +396,10 @@ theorem lem6_4_gt_neg_one {n m : ℕ} [NeZero m]
       (hb0 ▸ hb₁_ub)).2.2
     obtain ⟨_, hsum_eq, _⟩ := discreteRefractorGtNegOne_trace_single_point hadm hP_mem hP_inj
       hb_lb hb_ub (hb0 ▸ hb₁_ub) hz₁ hz₂ hA hf_int hf_nn
-    obtain ⟨_, _, htrans⟩ := refractor_fresnel_bounds_gt_neg_one hadm hρ hz₁ hz₂ hA hε hmargin
     have hnull := measure_refractorSingularSet_eq_zero_of_gt_neg_one hadm hρ
-    have hft_int := (integrableOn_mul_refractorTransmission_gt_neg_one hadm hρ hz₁ hz₂ hA
-      hf_int hf_nn).1
-    have hint_le :
-        (1 - fresnelUpperBound κ z₁ z₂ A_par A_perp (κ + ε)) * ∫ x in closure Ω, f x ∂μ_sph ≤
-          ∫ x in closure Ω, f x * refractorTransmission κ z₁ z₂ A_par A_perp ρ x ∂μ_sph := by
-      rw [← integral_const_mul]
-      refine integral_mono_ae (hf_int.const_mul _) hft_int ?_
-      filter_upwards [ae_restrict_mem isClosed_closure.measurableSet,
-        ae_mono Measure.restrict_le_self (compl_mem_ae_iff.mpr hnull)] with x hx₁ hx₂
-      rw [mul_comm]
-      exact mul_le_mul_of_nonneg_left (htrans x ⟨hx₁, hx₂⟩).2.2.1 (hf_nn x hx₁)
     have hsum_le : ∑ j : Fin m, g j ≤
         ∑ j : Fin m, refractorMeasureValGtNegOne κ z₁ z₂ A_par A_perp Ω D f ρ {P j} :=
-      hB5.trans (hint_le.trans hsum_eq.symm.le)
+      (h_int_ge ρ hρ).trans hsum_eq.symm.le
     have hsplit_g := (Finset.add_sum_erase Finset.univ g (Finset.mem_univ 0)).symm
     have hsplit_G := (Finset.add_sum_erase Finset.univ
       (fun j ↦ refractorMeasureValGtNegOne κ z₁ z₂ A_par A_perp Ω D f ρ {P j})
@@ -460,7 +445,58 @@ theorem lem6_4_gt_neg_one {n m : ℕ} [NeZero m]
       rw [div_mul_eq_mul_div, div_le_iff₀ h1mk]; linarith
     linarith
 
-/-! ### Section 5: Uniform convergence (`\label{lem6.5}`) and continuity (`\label{lem6.6}`) -/
+/-- Lemma 6.4: nonemptiness of the admissible parameter set $W$ and uniform
+lower bounds $\delta_j \le b_j$ for every $\mathbf{b} \in W$. -/
+theorem lem6_4_gt_neg_one {n m : ℕ} [NeZero m]
+    {κ τ r₀ c₀ z₁ z₂ A_par A_perp ε b₁ : ℝ}
+    {Ω : Set (Metric.sphere (0 : EuclideanSpace ℝ (Fin n)) 1)}
+    {D : Set (EuclideanSpace ℝ (Fin n))} {P : Fin m → EuclideanSpace ℝ (Fin n)}
+    {f : Metric.sphere (0 : EuclideanSpace ℝ (Fin n)) 1 → ℝ} {g : Fin m → ℝ}
+    (hadm : AdmissibleDomainsGtNegOne κ τ r₀ Ω D)
+    (hc₀ : 0 < c₀) (hf_lb : ∀ x ∈ closure Ω, c₀ ≤ f x)
+    (hf_int : IntegrableOn f (closure Ω)
+      (MeasureTheory.volume : Measure (EuclideanSpace ℝ (Fin n))).toSphere)
+    (hz₁ : 0 < z₁) (hz₂ : 0 < z₂) (hA : 0 < A_par ^ 2 + A_perp ^ 2) (hε : 0 < ε)
+    (hmargin : ∀ x ∈ closure Ω, ∀ Q ∈ closure D, ∀ r : ℝ, 0 < r → r ≤ r₀ →
+      κ + ε ≤ ⟪(x : EuclideanSpace ℝ (Fin n)),
+        ‖Q - r • (x : EuclideanSpace ℝ (Fin n))‖⁻¹ •
+          (Q - r • (x : EuclideanSpace ℝ (Fin n)))⟫_ℝ)
+    (hm : 2 ≤ m) (hP_mem : ∀ j, P j ∈ closure D) (hP_inj : Function.Injective P)
+    (hg_pos : ∀ j, 0 < g j)
+    (hB5 : ∑ j : Fin m, g j ≤
+      (1 - fresnelUpperBound κ z₁ z₂ A_par A_perp (κ + ε)) *
+        ∫ x in closure Ω, f x
+          ∂(MeasureTheory.volume : Measure (EuclideanSpace ℝ (Fin n))).toSphere)
+    (hb₁_lb : κ * ‖P 0‖ < b₁) (hb₁_ub : b₁ ≤ κ * ‖P 0‖ + r₀ * (1 + κ)) :
+    (let b₀ : Fin m → ℝ := fun j ↦ if j = 0 then b₁ else (τ - κ) * ‖P j‖;
+      (∀ j, κ * ‖P j‖ < b₀ j ∧ b₀ j ≤ (τ - κ) * ‖P j‖) ∧
+        ∀ j ≠ 0,
+          refractorMeasureValGtNegOne κ z₁ z₂ A_par A_perp Ω D f
+            (discreteRefractorProfileGtNegOne κ P b₀) {P j} = 0 ∧ 0 ≤ g j) ∧
+      ∀ b : Fin m → ℝ, b 0 = b₁ → (∀ j, κ * ‖P j‖ < b j) → (∀ j, b j < ‖P j‖) →
+        (∀ j ≠ 0,
+          refractorMeasureValGtNegOne κ z₁ z₂ A_par A_perp Ω D f
+            (discreteRefractorProfileGtNegOne κ P b) {P j} ≤ g j) →
+        g 0 ≤ refractorMeasureValGtNegOne κ z₁ z₂ A_par A_perp Ω D f
+          (discreteRefractorProfileGtNegOne κ P b) {P 0} ∧
+          ∀ j, ovalMinThresholdGtNegOne κ (P 0) (P j) b₁ ≤ b j := by
+  refine lem6_4_gt_neg_one_of_integral_ge hadm hc₀ hf_lb hf_int hz₁ hz₂ hA hm hP_mem hP_inj
+    hg_pos (fun ρ hρ ↦ ?_) hb₁_lb hb₁_ub
+  set μ_sph := (MeasureTheory.volume : Measure (EuclideanSpace ℝ (Fin n))).toSphere
+  have hf_nn : ∀ x ∈ closure Ω, 0 ≤ f x := fun x hx ↦ hc₀.le.trans (hf_lb x hx)
+  obtain ⟨_, _, htrans⟩ := refractor_fresnel_bounds_gt_neg_one hadm hρ hz₁ hz₂ hA hε hmargin
+  have hnull := measure_refractorSingularSet_eq_zero_of_gt_neg_one hadm hρ
+  have hft_int := (integrableOn_mul_refractorTransmission_gt_neg_one hadm hρ hz₁ hz₂ hA
+    hf_int hf_nn).1
+  refine hB5.trans ?_
+  rw [← integral_const_mul]
+  refine integral_mono_ae (hf_int.const_mul _) hft_int ?_
+  filter_upwards [ae_restrict_mem isClosed_closure.measurableSet,
+    ae_mono Measure.restrict_le_self (compl_mem_ae_iff.mpr hnull)] with x hx₁ hx₂
+  rw [mul_comm]
+  exact mul_le_mul_of_nonneg_left (htrans x ⟨hx₁, hx₂⟩).2.2.1 (hf_nn x hx₁)
+
+/-! ### Section 5: Uniform convergence (`Lemma 6.5`) and continuity (`Lemma 6.6`) -/
 
 private lemma inf'_abs_sub_lt {m : ℕ} [NeZero m] {u v : Fin m → ℝ} {ε : ℝ}
     (huv : ∀ j : Fin m, |u j - v j| < ε) :
@@ -473,7 +509,7 @@ private lemma inf'_abs_sub_lt {m : ℕ} [NeZero m] {u v : Fin m → ℝ} {ε : �
     by linarith [Finset.inf'_le v (Finset.mem_univ j₁), (abs_lt.mp (huv j₁)).1, hj₁]
   exact abs_lt.mpr ⟨by linarith, h1⟩
 
-/-- Lemma 6.5 (`\label{lem6.5}`): if $\mathbf{b}_k \to \mathbf{b}_0$ in a compact box inside
+/-- Lemma 6.5: if $\mathbf{b}_k \to \mathbf{b}_0$ in a compact box inside
 $\prod_j (\kappa \|P_j\|, \|P_j\|)$, then $\rho_{\mathbf{b}_k} \to \rho_{\mathbf{b}_0}$
 uniformly on $\overline{\Omega}$. -/
 theorem lem6_5_uniform_convergence_gt_neg_one {n m : ℕ} [NeZero m]
@@ -529,7 +565,7 @@ theorem lem6_5_uniform_convergence_gt_neg_one {n m : ℕ} [NeZero m]
   rw [Real.dist_eq, discreteRefractorProfileGtNegOne_def, discreteRefractorProfileGtNegOne_def]
   exact inf'_abs_sub_lt fun j ↦ hk j x hx
 
-/-- Lemma 6.6 (`\label{lem6.6}`, repaired domain): continuity of
+/-- Lemma 6.6 (repaired domain): continuity of
 $\mathbf{b} \mapsto G_{\mathcal{R}(\mathbf{b})}(\{P_j\})$ on the compact box
 $\{\mathbf{b} : b_0 = b_1 \wedge \forall i,\, \delta_{\mathrm{lo}, i} \le b_i \le
 (\tau - \kappa)\|P_i\|\}$. -/
@@ -618,9 +654,9 @@ theorem lem6_6_continuousOn_refractorMeasureVal_singleton_gt_neg_one {n m : ℕ}
   exact tendsto_of_le_liminf_of_limsup_le hli' hls
     (isBoundedUnder_of ⟨∫ x in closure Ω, f x ∂μ_sph, hu_ub⟩) (isBoundedUnder_of ⟨0, hu_nn⟩)
 
-/-! ### Section 6: Erratum and concrete $\mathbb{R}^2$ counterexample (`\label{lem6.6}`) -/
+/-! ### Section 6: Erratum and concrete $\mathbb{R}^2$ counterexample (`Lemma 6.6`) -/
 
-/-- Erratum to `\label{lem6.6}`: omitting $\kappa < 0$ before $\|P_j\|$ yields $\delta > \|P_j\|$,
+/-- Erratum to `Lemma 6.6`: omitting $\kappa < 0$ before $\|P_j\|$ yields $\delta > \|P_j\|$,
 so no $b \ge \delta$ satisfies the refracting oval parameter bound $b < \|P_j\|$. -/
 theorem erratum_lem6_6_missing_kappa {n : ℕ} {κ b₁ : ℝ}
     (hκ₁ : -1 < κ) (hκ₀ : κ < 0) (P₁ P_j : EuclideanSpace ℝ (Fin n)) (hb₁ : κ * ‖P₁‖ < b₁) :

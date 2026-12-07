@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Michael Bücker, "The price of a weak shadow
    variable: inference under nonignorable missingness as relevance vanishes", arXiv:2610.14695
-   (v1), https://arxiv.org/abs/2610.14695. Original paper copyright (c) 2026 the author(s),
+   (v3), https://arxiv.org/abs/2610.14695. Original paper copyright (c) 2026 the author(s),
    licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without
    warranties (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications:
    mathematical statements and proofs translated and formalized in Lean 4; no endorsement by the
@@ -18,14 +18,14 @@ import Mathlib.MeasureTheory.Integral.Bochner.Basic
 import Mathlib.MeasureTheory.SpecificCodomains.WithLp
 
 /-!
-# Ridge Influence Decomposition and Fixed-Matrix SD Scaling (`\label{prp-sdlambda}`)
+# Ridge Influence Decomposition and Fixed-Matrix SD Scaling (Proposition 5.2)
 
 This module formalizes the exact leading-direction decomposition and fixed-matrix standard
-deviation scaling for `\label{prp-sdlambda}` (`\label{eq-sdlambda}`, Appendix
-`\label{sec-sdlambda}`) of Michael Bücker's "The price of a weak shadow variable: inference under
-nonignorable missingness as relevance vanishes" (`arXiv:2610.14695v1`):
+deviation scaling for Proposition 5.2 (eq. (23), Appendix C.5) of Michael Bücker's "The price of
+a weak shadow variable: inference under nonignorable missingness as relevance vanishes"
+(`arXiv:2610.14695v3`):
 
-- **Exact leading-direction decomposition (`\label{sec-sdlambda}`)**: `ridgeLeadCoeff`,
+- **Exact leading-direction decomposition (Appendix C.5)**: `ridgeLeadCoeff`,
   `ridgeLeadIF`, `ridgeRemIF`, and `ridgeRepresenterIF_eq_lead_add_rem`, isolating the exact
   `(s + λ cosθ)⁻¹` leading component independent of `λ` from the three-part residual.
 - **Fixed-matrix `L²`, covariance, and SD scaling (`ridgeRepresenterIF_scaling_fixed`)**:
@@ -34,8 +34,8 @@ nonignorable missingness as relevance vanishes" (`arXiv:2610.14695v1`):
 
 Uniform small-`s` scaling (`ridgeRepresenterIF_scaling_uniform`) and optimal ridge tuning
 (`optimalRidgeApprox`) are built on top of this module in `RidgeVarianceScaling.lean`. See
-`Papers/arxiv-2610.14695/README.md` (`## Formalization Notes`) for the exact hypotheses and
-remainder terms in `\label{prp-sdlambda}`. All theorems are proved under standard Lean axioms.
+`README.md` (`## Formalization Notes`) for the exact hypotheses and remainder terms in
+Proposition 5.2. All theorems are proved under standard Lean axioms.
 -/
 
 public section
@@ -45,7 +45,7 @@ namespace Papers.arxiv_2610_14695
 open Filter Matrix MeasureTheory ProbabilityTheory Real Set
 open scoped Topology ProbabilityTheory ENNReal
 
-/-! ### 1. Exact Ridge Influence Function Decomposition (`\label{sec-sdlambda}`) -/
+/-! ### 1. Exact Ridge Influence Function Decomposition (Appendix C.5) -/
 
 section InfluenceDecomposition
 
@@ -176,7 +176,7 @@ theorem ridgeRemIF_apply {Ω κ B : Type*} {d : ℕ} [MeasurableSpace Ω]
         R ω * (a ω ⬝ᵥ (qlam - q₀)) * (c * ((ridgeLeadCoeff D k₁ r)ᵀ *ᵥ b ω) j) +
         R ω * ψ ω β₀ j * (1 + a ω ⬝ᵥ qlam) := by rfl
 
-/-- **Exact algebraic decomposition** (`\label{sec-sdlambda}`): unconditionally for every `lam`,
+/-- **Exact algebraic decomposition** (Appendix C.5): unconditionally for every `lam`,
 `ridgeRepresenterIF ... lam β₀ ω j = (s + lam * cosθ)⁻¹ * ridgeLeadIF ... ω j + ridgeRemIF ...`. -/
 theorem ridgeRepresenterIF_eq_lead_add_rem {Ω κ B : Type*} {d : ℕ} [MeasurableSpace Ω]
     (P : Measure Ω) (R : Ω → ℝ) (a b : Ω → Fin d → ℝ) (D : Matrix.CompactSVD d d d)
@@ -415,7 +415,7 @@ theorem memLp_two_ridgeRemIF {Ω κ B : Type*} {d : ℕ} [MeasurableSpace Ω] [F
 
 end InfluenceDecomposition
 
-/-! ### 2. Covariance Decomposition and Fixed-Matrix SD Scaling (`\label{prp-sdlambda}`) -/
+/-! ### 2. Covariance Decomposition and Fixed-Matrix SD Scaling (Proposition 5.2) -/
 
 section FixedMatrixScaling
 
@@ -845,7 +845,7 @@ theorem sd_rel_diff_le {Ω κ : Type*} [MeasurableSpace Ω] [Fintype κ] [Decida
         hτ_lb hτ_le
 
 /-- Covariance decomposition for `H⁻¹ *ᵥ IF_λ` along singular direction `k₁`
-(`\label{sec-sdlambda}`). -/
+(Appendix C.5). -/
 theorem covMatrix_ridgeRepresenterIF_decomp {Ω κ B : Type*} {d : ℕ} [MeasurableSpace Ω]
     [Fintype κ] [DecidableEq κ] {P : Measure Ω} [IsProbabilityMeasure P] {R : Ω → ℝ}
     {a b : Ω → Fin d → ℝ} (D : Matrix.CompactSVD d d d) (k₁ : Fin d) (ψ : Ω → B → κ → ℝ)
@@ -941,8 +941,8 @@ private lemma fixed_scale_zero_factor {s s₂ lam den C₁ C₂ C₃ C₄ C₀ :
     positivity [hC₂, hC₃, hC₄, hC₀, hs.le]
   nlinarith [div_nonneg h0 hs₂.le, div_nonneg h0 hs.le]
 
-/-- **Fixed-matrix `L²`, covariance, and SD scaling** (`\label{prp-sdlambda}`,
-`\label{eq-sdlambda}`, `\label{sec-sdlambda}`): for any fixed design matrix `M` with `2 ≤ d`,
+/-- **Fixed-matrix `L²`, covariance, and SD scaling** (Proposition 5.2,
+eq. (23), Appendix C.5): for any fixed design matrix `M` with `2 ≤ d`,
 `0 < s < s₂`, `-1 < cosθ`, and finite fourth moments:
 1. Exact covariance decomposition of `H⁻¹ *ᵥ IF_λ` for all `0 ≤ λ < s`;
 2. Quantitative `L²` remainder bound `O((s₂ - λ)⁻¹ + 1 + (λ/s)*(s + λ cosθ)⁻¹)`;

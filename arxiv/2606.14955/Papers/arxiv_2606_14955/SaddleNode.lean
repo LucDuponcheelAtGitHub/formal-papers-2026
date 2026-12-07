@@ -26,7 +26,7 @@ import Mathlib.Topology.Order.IntermediateValue
 /-!
 # Saddle-Node Bifurcation of Interior Equilibria
 
-This module formalizes Subsection 5.2 (`\label{subsec:bif-interior}`, **Theorem 5.5**) of
+This module formalizes Subsection 5.2 (**Theorem 5.5**) of
 Blackwood, Nik, and Nik (`arXiv:2606.14955`):
 
 - Fourth derivative `reducedLFourthDeriv` of `L(y)` and the concavity jet dichotomy at an interior
@@ -43,8 +43,8 @@ Blackwood, Nik, and Nik (`arXiv:2606.14955`):
   stable node `E₁⋆(g)` and an unstable saddle `E₂⋆(g)`—which coalesce at `E₃⋆` as `g → (g⋆)⁻`.
 - **Quadratic Sotomayor & scalar normal-form specialization (`isSotomayorSaddleNode_eqE3`,
   `thm_saddlenode_quadratic`)**: When `L''_{g⋆}(y₃⋆) < 0` (including unconditionally for
-  `0 < δ ≤ 1` or `δ ≥ 2` with `\eqref{concbound}`), both Sotomayor's planar saddle-node criterion
-  `\eqref{sotoSN}` and `Bifurcation.exists_saddleNode_subcritical` hold with nonvanishing quadratic
+  `0 < δ ≤ 1` or `δ ≥ 2` with Eq. (4.4)), both Sotomayor's planar saddle-node criterion
+  Eq. (5.3) and `Bifurcation.exists_saddleNode_subcritical` hold with nonvanishing quadratic
   fold curvature.
 -/
 
@@ -71,7 +71,6 @@ theorem reducedLFourthDeriv_def (p : ModelParams) (y : ℝ) :
         24 * p.g / (1 - y) ^ 5 :=
   rfl
 
-@[simp]
 theorem reducedLFourthDeriv_apply (p : ModelParams) (y : ℝ) :
     reducedLFourthDeriv p y =
       p.γ * p.δ * (p.δ - 1) * (p.δ - 2) * (p.δ - 3) * p.d * y ^ (p.δ - 4) / (p.a + p.b) -
@@ -600,8 +599,8 @@ theorem second_fderiv_planarField_eqE3 {p : ModelParams} (h : GeneralAssumptions
   field_simp [hab_ne, hy₃_ne, h1y]
   ring
 
-/-- **Sotomayor planar saddle-node verification (`\eqref{sotoSN}`)**: When `L''_{g⋆}(y₃⋆) < 0`
-(for example `0 < δ ≤ 1` or `δ ≥ 2` with `\eqref{concbound}`), `planarField` satisfies
+/-- **Sotomayor planar saddle-node verification (Eq. (5.3))**: When `L''_{g⋆}(y₃⋆) < 0`
+(for example `0 < δ ≤ 1` or `δ ≥ 2` with Eq. (4.4)), `planarField` satisfies
 `IsSotomayorSaddleNode` at `(E₃⋆, g⋆)`. -/
 theorem isSotomayorSaddleNode_eqE3 {p : ModelParams} (h : GeneralAssumptions p)
     (hgStar : g1 p < gStar p) {y₃ : ℝ} (hy₃ : y₃ ∈ Ioo (0 : ℝ) (yC p))
@@ -617,7 +616,8 @@ theorem isSotomayorSaddleNode_eqE3 {p : ModelParams} (h : GeneralAssumptions p)
     ⟨hy₃_star, rfl, hL⟩
   have hx₃_pos : 0 < coralNullcline p y₃ := (coralNullcline_mem_Ioo h hy₃).1
   rw [isSotomayorSaddleNode_iff]
-  refine ⟨hint.2, isSimpleZeroEigenpair_eqE3 h hgStar hy₃ hL hL', ?_, ?_⟩
+  refine ⟨contDiffAt_uncurry_planarField_of_pos p hy₃.1.ne' (lt_trans hy₃.2 (yC_lt_one h)).ne,
+    hint.2, isSimpleZeroEigenpair_eqE3 h hgStar hy₃ hL hL', ?_, ?_⟩
   · obtain ⟨hval, hne⟩ := param_deriv_planarField_eqE3 h hy₃
     rwa [hval]
   · rw [second_fderiv_planarField_eqE3 h hy₃ hL']
@@ -795,8 +795,8 @@ private lemma exists_local_fold_tildeG {p : ModelParams} (h : GeneralAssumptions
       exact hd₁_antiR ⟨le_rfl, by linarith⟩ ⟨hy.1.le, hy.2.le⟩ hy.1
 
 /-- **Theorem 5.5**: Suppose `(GA)` holds, `L_{g⋆}` is strictly concave
-on `(0, y_C]` (for example `0 < δ ≤ 1`, or `δ ≥ 2` with `\eqref{concbound}`), and `g⋆ > g₁`. Then
-for every `δ > 0`, system `\eqref{dxdy}` undergoes a saddle-node fold bifurcation at the unique
+on `(0, y_C]` (for example `0 < δ ≤ 1`, or `δ ≥ 2` with Eq. (4.4)), and `g⋆ > g₁`. Then
+for every `δ > 0`, system Eq. (2.5) undergoes a saddle-node fold bifurcation at the unique
 interior equilibrium `E₃⋆ = (K(y₃⋆), y₃⋆)` as `g` crosses `g⋆`:
 1. At `g = g⋆`, `E₃⋆` is the unique interior equilibrium in `Ω`, is nonhyperbolic with a simple zero
    eigenvalue (`tr J(E₃⋆) < 0`, `det J(E₃⋆) = 0`), and satisfies the transversal parameter condition
@@ -804,9 +804,9 @@ interior equilibrium `E₃⋆ = (K(y₃⋆), y₃⋆)` as `g` crosses `g⋆`:
 2. On `(0, y_C)`, `y ↦ ((K(y), y), g̃(y))` is a `C^∞` fold curve parametrizing all interior
    equilibria across `g' ∈ (0, γ - n)`, attaining its unique strict global maximum `g⋆` at `y₃⋆`
    with `g̃'(y₃⋆) = 0`.
-3. For every `g' ∈ (g⋆, γ - n)`, system `\eqref{dxdy}` has no interior equilibria in `Ω`.
+3. For every `g' ∈ (g⋆, γ - n)`, system Eq. (2.5) has no interior equilibria in `Ω`.
 4. For every neighborhood radius `ε > 0`, there exists `η > 0` (`g₁ ≤ g⋆ - η`) such that for every
-   `g' ∈ (g⋆ - η, g⋆)`, system `\eqref{dxdy}` has **exact two** interior equilibria in `Ω`, namely
+   `g' ∈ (g⋆ - η, g⋆)`, system Eq. (2.5) has **exact two** interior equilibria in `Ω`, namely
    `E₁⋆(g') = (K(y₁), y₁)` (`y₁ ∈ (y₃⋆ - ε, y₃⋆)`, stable node and locally asymptotically stable)
    and `E₂⋆(g') = (K(y₂), y₂)` (`y₂ ∈ (y₃⋆, y₃⋆ + ε)`, hyperbolic saddle and Lyapunov unstable),
    which coalesce at `E₃⋆` as `g' → (g⋆)⁻`. -/
@@ -1092,7 +1092,7 @@ theorem thm_saddlenode {p : ModelParams} (h : GeneralAssumptions p)
 
 /-- **Quadratic fold specialization of Theorem 5.5 (`Bifurcation.exists_saddleNode_subcritical`)**:
 When `L''_{g⋆}(y₃⋆) < 0` at `y₃⋆` (for example unconditionally when `0 < δ ≤ 1`, or when `δ ≥ 2`
-with `\eqref{concbound}`), the scalar normal-form theorem
+with Eq. (4.4)), the scalar normal-form theorem
 `Bifurcation.exists_saddleNode_subcritical` and Sotomayor's planar criterion `IsSotomayorSaddleNode`
 both hold with strictly negative fold curvature `g̃''(y₃⋆) = (1 - y₃⋆) L''_{g⋆}(y₃⋆) < 0`. -/
 theorem thm_saddlenode_quadratic {p : ModelParams} (h : GeneralAssumptions p)
@@ -1179,6 +1179,281 @@ theorem thm_saddlenode_quadratic {p : ModelParams} (h : GeneralAssumptions p)
     rw [heq]
     exact mul_neg_of_pos_of_neg h1y_pos hL''
   exact Bifurcation.exists_saddleNode_subcritical hΩ hmem le_rfl hf_c2 hf0 hx0 hμ_ne hturn
+
+/-! ### 5. Quartic-Tangency Counterexample to Quadratic Sotomayor Nondegeneracy (`L''(y₃⋆) = 0`) -/
+
+/-- Exact rational parameter witness at `δ = 3` realizing a quartic tangency `L''_{g⋆}(1/4) = 0`
+while satisfying `(GA)`, `g₁ < g⋆`, and `StrictConcaveOn ℝ (Ioc 0 y_C) L_{g⋆}`. -/
+@[expose]
+def quarticTangencyParams : ModelParams :=
+  { a := 1 / 2
+    b := 31 / 100
+    γ := 4 / 5
+    g := 1 / 192
+    n := 11899 / 24300
+    m₀ := 1 / 1000
+    d := 1 / 60
+    δ := 3 }
+
+theorem quarticTangencyParams_def :
+    quarticTangencyParams =
+      { a := 1 / 2
+        b := 31 / 100
+        γ := 4 / 5
+        g := 1 / 192
+        n := 11899 / 24300
+        m₀ := 1 / 1000
+        d := 1 / 60
+        δ := 3 } :=
+  rfl
+
+/-- **Counterexample to `L''(y₃⋆) < 0` and Eq. (5.3) from `StrictConcaveOn` alone
+(`june.tex`, lines 880, 896, 1321)**: At `quarticTangencyParams` (`δ = 3`), `(GA)` holds,
+`g₁ < g⋆` (`g⋆ = 1/192`), `L_{g⋆}` is strictly concave on `(0, y_C]`, and `y₃⋆ = 1/4` is the
+unique critical interior equilibrium at `g = g⋆`, yet `L''_{g⋆}(1/4) = 0` (with
+`L⁽⁴⁾_{g⋆}(1/4) < 0`), so Sotomayor's quadratic fold condition Eq. (5.3) fails. -/
+theorem saddlenode_quartic_tangency_counterexample :
+    let p := quarticTangencyParams
+    GeneralAssumptions p ∧
+      g1 p < gStar p ∧
+      gStar p = p.g ∧
+      StrictConcaveOn ℝ (Ioc (0 : ℝ) (yC p)) (reducedL (p.withGrazing (gStar p))) ∧
+      (1 / 4 : ℝ) ∈ Ioo (0 : ℝ) (yC p) ∧
+      reducedL (p.withGrazing (gStar p)) (1 / 4) = 0 ∧
+      reducedLDeriv (p.withGrazing (gStar p)) (1 / 4) = 0 ∧
+      reducedLSecondDeriv (p.withGrazing (gStar p)) (1 / 4) = 0 ∧
+      reducedLFourthDeriv (p.withGrazing (gStar p)) (1 / 4) < 0 ∧
+      ¬ IsSotomayorSaddleNode (fun g' X ↦ planarField (p.withGrazing g') X)
+        (gStar p) (coralNullcline p (1 / 4), 1 / 4)
+        (saddleNodeVecU p (1 / 4)) (saddleNodeVecW p (1 / 4)) := by
+  intro p
+  have hGA : GeneralAssumptions p := by
+    refine ⟨by norm_num [p, quarticTangencyParams], by norm_num [p, quarticTangencyParams],
+      by norm_num [p, quarticTangencyParams], by norm_num [p, quarticTangencyParams],
+      by norm_num [p, quarticTangencyParams], by norm_num [p, quarticTangencyParams],
+      by norm_num [p, quarticTangencyParams], by norm_num [p, quarticTangencyParams],
+      by norm_num [p, quarticTangencyParams], by norm_num [p, quarticTangencyParams],
+      by norm_num [p, quarticTangencyParams], ?_⟩
+    rw [lt_min_iff]
+    refine ⟨by norm_num [p, quarticTangencyParams], ?_⟩
+    have hden_pos : 0 < Real.sqrt (2 * (p.γ - p.a)) :=
+      Real.sqrt_pos.mpr (by norm_num [p, quarticTangencyParams])
+    rw [div_mul_eq_mul_div, lt_div_iff₀ hden_pos]
+    have h1 : (p.m₀ + p.d) * Real.sqrt (2 * (p.γ - p.a)) =
+        Real.sqrt ((p.m₀ + p.d) ^ 2 * (2 * (p.γ - p.a))) := by
+      conv_lhs =>
+        rw [← Real.sqrt_sq (by norm_num [p, quarticTangencyParams] : (0 : ℝ) ≤ p.m₀ + p.d)]
+      exact (Real.sqrt_mul (by positivity) _).symm
+    have h2 : p.b * Real.sqrt (p.γ * (p.a + p.m₀) / (p.a + p.b) - p.n) =
+        Real.sqrt (p.b ^ 2 * (p.γ * (p.a + p.m₀) / (p.a + p.b) - p.n)) := by
+      conv_lhs =>
+        arg 1
+        rw [← Real.sqrt_sq (by norm_num [p, quarticTangencyParams] : (0 : ℝ) ≤ p.b)]
+      exact (Real.sqrt_mul (by norm_num [p, quarticTangencyParams]) _).symm
+    rw [h1, h2]
+    exact Real.sqrt_lt_sqrt (by norm_num [p, quarticTangencyParams])
+      (by norm_num [p, quarticTangencyParams])
+  have hyC_gt : (1 / 4 : ℝ) < yC p := by
+    have hH_lt : coralSlopeAux p (1 / 4) < coralSlopeAux p (yC p) := by
+      rw [yC_spec hGA]
+      simp only [coralSlopeAux_apply, p, quarticTangencyParams]
+      rw [show (3 : ℝ) = ((3 : ℕ) : ℝ) by norm_num, Real.rpow_natCast]
+      norm_num
+    by_contra hle
+    push Not at hle
+    have hge := (strictMonoOn_coralSlopeAux hGA.b_pos hGA.d_pos hGA.δ_pos).monotoneOn
+      (yC_pos hGA).le (by norm_num) hle
+    linarith
+  have hy₃_mem : (1 / 4 : ℝ) ∈ Ioo (0 : ℝ) (yC p) := ⟨by norm_num, hyC_gt⟩
+  have hyC_lt1 : yC p < 1 := yC_lt_one hGA
+  have hL0 : reducedL p (1 / 4) = 0 := by
+    simp only [reducedL_apply, p, quarticTangencyParams]
+    rw [show (3 : ℝ) = ((3 : ℕ) : ℝ) by norm_num, Real.rpow_natCast]
+    norm_num
+  have hL'0 : reducedLDeriv p (1 / 4) = 0 := by
+    simp only [reducedLDeriv_apply, p, quarticTangencyParams]
+    rw [show (3 - 1 : ℝ) = ((2 : ℕ) : ℝ) by norm_num, Real.rpow_natCast]
+    norm_num
+  have hL''0 : reducedLSecondDeriv p (1 / 4) = 0 := by
+    simp only [reducedLSecondDeriv_apply, p, quarticTangencyParams]
+    rw [show (3 - 2 : ℝ) = ((1 : ℕ) : ℝ) by norm_num, Real.rpow_natCast]
+    norm_num
+  have hL''_neg_ne : ∀ y ∈ Ioo (0 : ℝ) (yC p), y ≠ (1 / 4 : ℝ) →
+      reducedLSecondDeriv p y < 0 := by
+    intro y hy hne
+    have h1y_pos : 0 < 1 - y := sub_pos.mpr (lt_trans hy.2 hyC_lt1)
+    have h1y_ne : 1 - y ≠ 0 := h1y_pos.ne'
+    have hformula : reducedLSecondDeriv p y =
+        -((4 * y - 1) ^ 2 * ((4 * y - 5) ^ 2 + 2)) / (2592 * (1 - y) ^ 3) := by
+      simp only [reducedLSecondDeriv_apply, p, quarticTangencyParams]
+      rw [show (3 - 2 : ℝ) = ((1 : ℕ) : ℝ) by norm_num, Real.rpow_natCast]
+      field_simp [h1y_ne]
+      ring
+    rw [hformula]
+    have hsq_pos : 0 < (4 * y - 1) ^ 2 := sq_pos_of_ne_zero (by intro heq; apply hne; linarith)
+    have hnum_pos : 0 < (4 * y - 1) ^ 2 * ((4 * y - 5) ^ 2 + 2) :=
+      mul_pos hsq_pos (by positivity)
+    exact div_neg_of_neg_of_pos (neg_lt_zero.mpr hnum_pos)
+      (mul_pos (by norm_num) (pow_pos h1y_pos 3))
+  have hderiv_antiL : StrictAntiOn (deriv (reducedL p)) (Ioo 0 (1 / 4 : ℝ)) := by
+    refine strictAntiOn_of_deriv_neg (convex_Ioo 0 (1 / 4)) ?_ ?_
+    · intro y hy
+      have hy1 : y ≠ 1 := (lt_trans (lt_trans hy.2 hy₃_mem.2) hyC_lt1).ne
+      have hd_eq : deriv (reducedL p) =ᶠ[𝓝 y] reducedLDeriv p := by
+        filter_upwards [Ioo_mem_nhds hy.1 (lt_trans hy.2 (lt_trans hy₃_mem.2 hyC_lt1))] with t ht
+        exact (hasDerivAt_reducedL ht.1 ht.2.ne).deriv
+      exact ((hasDerivAt_reducedLDeriv hy.1 hy1).congr_of_eventuallyEq
+        hd_eq).continuousAt.continuousWithinAt
+    · intro y hy
+      rw [interior_Ioo] at hy
+      have hy1 : y ≠ 1 := (lt_trans (lt_trans hy.2 hy₃_mem.2) hyC_lt1).ne
+      have hd_eq : deriv (reducedL p) =ᶠ[𝓝 y] reducedLDeriv p := by
+        filter_upwards [Ioo_mem_nhds hy.1 (lt_trans hy.2 (lt_trans hy₃_mem.2 hyC_lt1))] with t ht
+        exact (hasDerivAt_reducedL ht.1 ht.2.ne).deriv
+      rw [((hasDerivAt_reducedLDeriv hy.1 hy1).congr_of_eventuallyEq hd_eq).deriv]
+      exact hL''_neg_ne y ⟨hy.1, lt_trans hy.2 hy₃_mem.2⟩ hy.2.ne
+  have hderiv_antiR : StrictAntiOn (deriv (reducedL p)) (Ioo (1 / 4 : ℝ) (yC p)) := by
+    refine strictAntiOn_of_deriv_neg (convex_Ioo (1 / 4) (yC p)) ?_ ?_
+    · intro y hy
+      have hy1 : y ≠ 1 := (lt_trans hy.2 hyC_lt1).ne
+      have hd_eq : deriv (reducedL p) =ᶠ[𝓝 y] reducedLDeriv p := by
+        filter_upwards [Ioo_mem_nhds (lt_trans hy₃_mem.1 hy.1) (lt_trans hy.2 hyC_lt1)] with t ht
+        exact (hasDerivAt_reducedL ht.1 ht.2.ne).deriv
+      exact ((hasDerivAt_reducedLDeriv (lt_trans hy₃_mem.1 hy.1) hy1).congr_of_eventuallyEq
+        hd_eq).continuousAt.continuousWithinAt
+    · intro y hy
+      rw [interior_Ioo] at hy
+      have hy1 : y ≠ 1 := (lt_trans hy.2 hyC_lt1).ne
+      have hd_eq : deriv (reducedL p) =ᶠ[𝓝 y] reducedLDeriv p := by
+        filter_upwards [Ioo_mem_nhds (lt_trans hy₃_mem.1 hy.1) (lt_trans hy.2 hyC_lt1)] with t ht
+        exact (hasDerivAt_reducedL ht.1 ht.2.ne).deriv
+      rw [((hasDerivAt_reducedLDeriv (lt_trans hy₃_mem.1 hy.1) hy1).congr_of_eventuallyEq
+        hd_eq).deriv]
+      exact hL''_neg_ne y ⟨lt_trans hy₃_mem.1 hy.1, hy.2⟩ hy.1.ne'
+  have hderiv_contAt : ContinuousAt (deriv (reducedL p)) (1 / 4 : ℝ) := by
+    have hy1 : (1 / 4 : ℝ) ≠ 1 := by norm_num
+    have hd_eq : deriv (reducedL p) =ᶠ[𝓝 (1 / 4 : ℝ)] reducedLDeriv p := by
+      filter_upwards [Ioo_mem_nhds (by norm_num : (0 : ℝ) < 1 / 4) (by norm_num : (1 / 4 : ℝ) < 1)]
+        with t ht
+      exact (hasDerivAt_reducedL ht.1 ht.2.ne).deriv
+    exact ((hasDerivAt_reducedLDeriv (by norm_num) hy1).congr_of_eventuallyEq hd_eq).continuousAt
+  have hderiv_anti : StrictAntiOn (deriv (reducedL p)) (Ioo 0 (yC p)) := by
+    have hpos_L : ∀ a ∈ Ioo (0 : ℝ) (1 / 4),
+        deriv (reducedL p) (1 / 4) < deriv (reducedL p) a := by
+      intro a ha
+      let m := (a + 1 / 4) / 2
+      have hm : m ∈ Ioo (0 : ℝ) (1 / 4) := by
+        dsimp [m]; constructor <;> linarith [ha.1, ha.2]
+      have h1 : deriv (reducedL p) m < deriv (reducedL p) a :=
+        hderiv_antiL ha hm (by dsimp [m]; linarith [ha.2])
+      have h2 : deriv (reducedL p) (1 / 4) ≤ deriv (reducedL p) m := by
+        have hev :
+            ∀ᶠ z in 𝓝[<] (1 / 4 : ℝ), deriv (reducedL p) z ≤ deriv (reducedL p) m := by
+          filter_upwards
+            [Ioo_mem_nhdsLT (show (m : ℝ) < 1 / 4 by exact hm.2)] with z hz
+          exact (hderiv_antiL hm ⟨lt_trans hm.1 hz.1, hz.2⟩ hz.1).le
+        exact le_of_tendsto (hderiv_contAt.tendsto.mono_left nhdsWithin_le_nhds) hev
+      exact lt_of_le_of_lt h2 h1
+    have hneg_R : ∀ b ∈ Ioo (1 / 4 : ℝ) (yC p),
+        deriv (reducedL p) b < deriv (reducedL p) (1 / 4) := by
+      intro b hb
+      let m := (1 / 4 + b) / 2
+      have hm : m ∈ Ioo (1 / 4 : ℝ) (yC p) := by
+        dsimp [m]; constructor <;> linarith [hb.1, hb.2]
+      have h1 : deriv (reducedL p) b < deriv (reducedL p) m :=
+        hderiv_antiR hm hb (by dsimp [m]; linarith [hb.1])
+      have h2 : deriv (reducedL p) m ≤ deriv (reducedL p) (1 / 4) := by
+        have hev :
+            ∀ᶠ z in 𝓝[>] (1 / 4 : ℝ), deriv (reducedL p) m ≤ deriv (reducedL p) z := by
+          filter_upwards
+            [Ioo_mem_nhdsGT (show (1 / 4 : ℝ) < m by exact hm.1)] with z hz
+          exact (hderiv_antiR ⟨hz.1, lt_trans hz.2 hm.2⟩ hm hz.2).le
+        exact ge_of_tendsto (hderiv_contAt.tendsto.mono_left nhdsWithin_le_nhds) hev
+      exact lt_of_lt_of_le h1 h2
+    intro a ha b hb hab
+    rcases le_or_gt b (1 / 4 : ℝ) with hb_le | hb_gt
+    · rcases eq_or_lt_of_le hb_le with rfl | hb_lt
+      · exact hpos_L a ⟨ha.1, hab⟩
+      · exact hderiv_antiL ⟨ha.1, lt_trans hab hb_lt⟩ ⟨hb.1, hb_lt⟩ hab
+    · rcases le_or_gt (1 / 4 : ℝ) a with ha_ge | ha_lt
+      · rcases eq_or_lt_of_le ha_ge with rfl | ha_gt
+        · exact hneg_R b ⟨hb_gt, hb.2⟩
+        · exact hderiv_antiR ⟨ha_gt, ha.2⟩ ⟨lt_trans ha_gt hab, hb.2⟩ hab
+      · exact lt_trans (hneg_R b ⟨hb_gt, hb.2⟩) (hpos_L a ⟨ha.1, ha_lt⟩)
+  have hconc_icc : StrictConcaveOn ℝ (Icc (0 : ℝ) (yC p)) (reducedL p) :=
+    StrictAntiOn.strictConcaveOn_of_deriv (convex_Icc 0 (yC p))
+      (continuousOn_reducedL_Icc hGA) (by rwa [interior_Icc])
+  have hconc_ioc : StrictConcaveOn ℝ (Ioc (0 : ℝ) (yC p)) (reducedL p) :=
+    (strictConcaveOn_reducedL_Icc_iff_Ioc hGA).mp hconc_icc
+  have hL_le_zero : ∀ y ∈ Icc (0 : ℝ) (yC p), reducedL p y ≤ 0 := by
+    have hL_monoL : StrictMonoOn (reducedL p) (Icc (0 : ℝ) (1 / 4)) := by
+      refine strictMonoOn_of_deriv_pos (convex_Icc _ _)
+        ((continuousOn_reducedL_Icc hGA).mono (Icc_subset_Icc_right hy₃_mem.2.le)) fun y hy ↦ ?_
+      rw [interior_Icc] at hy
+      have hder : deriv (reducedL p) (1 / 4) = 0 := by
+        rw [(hasDerivAt_reducedL (p := p) hy₃_mem.1
+          (lt_trans hy₃_mem.2 hyC_lt1).ne).deriv, hL'0]
+      rw [← hder]
+      exact hderiv_anti ⟨hy.1, lt_trans hy.2 hy₃_mem.2⟩ hy₃_mem hy.2
+    have hL_antiR : StrictAntiOn (reducedL p) (Icc (1 / 4 : ℝ) (yC p)) := by
+      refine strictAntiOn_of_deriv_neg (convex_Icc _ _)
+        ((continuousOn_reducedL_Icc hGA).mono (Icc_subset_Icc_left hy₃_mem.1.le)) fun y hy ↦ ?_
+      rw [interior_Icc] at hy
+      have hder : deriv (reducedL p) (1 / 4) = 0 := by
+        rw [(hasDerivAt_reducedL (p := p) hy₃_mem.1
+          (lt_trans hy₃_mem.2 hyC_lt1).ne).deriv, hL'0]
+      rw [← hder]
+      exact hderiv_anti hy₃_mem ⟨lt_trans hy₃_mem.1 hy.1, hy.2⟩ hy.1
+    intro y hy
+    rcases le_or_gt y (1 / 4 : ℝ) with hy_le | hy_gt
+    · rcases eq_or_lt_of_le hy_le with rfl | hy_lt
+      · exact hL0.le
+      · rw [← hL0]
+        exact (hL_monoL ⟨hy.1, hy_le⟩ ⟨hy₃_mem.1.le, le_rfl⟩ hy_lt).le
+    · rw [← hL0]
+      exact (hL_antiR ⟨le_rfl, hy₃_mem.2.le⟩ ⟨hy_gt.le, hy.2⟩ hy_gt).le
+  have htG_at : tildeG p (1 / 4) = p.g := by
+    have hdiv := hL0
+    rw [reducedL_eq_tildeG_div p (by norm_num), div_eq_zero_iff] at hdiv
+    exact sub_eq_zero.mp (hdiv.resolve_right (by norm_num))
+  have hgStar_eq : gStar p = p.g := by
+    rw [gStar_def]
+    refine IsGreatest.csSup_eq ⟨⟨1 / 4, ⟨hy₃_mem.1.le, hy₃_mem.2.le⟩, htG_at⟩, ?_⟩
+    rintro _ ⟨y, hy, rfl⟩
+    have hy1 : y < 1 := lt_of_le_of_lt hy.2 hyC_lt1
+    have hLy := hL_le_zero y hy
+    rw [reducedL_eq_tildeG_div p hy1.ne] at hLy
+    have h1y_pos : 0 < 1 - y := sub_pos.mpr hy1
+    have hnum : tildeG p y - p.g ≤ 0 := by
+      by_contra hpos
+      push Not at hpos
+      linarith [div_pos hpos h1y_pos]
+    linarith
+  have hg1_lt : g1 p < gStar p := by
+    rw [hgStar_eq]
+    simp only [g1_apply, p, quarticTangencyParams]
+    norm_num
+  have hp_eq : p.withGrazing (gStar p) = p := by
+    ext <;> simp [hgStar_eq]
+  have hL4_neg : reducedLFourthDeriv (p.withGrazing (gStar p)) (1 / 4) < 0 := by
+    rw [hp_eq]
+    rcases reducedLSecondDeriv_neg_or_fourthDeriv_eq hGA hconc_ioc hy₃_mem with hneg | h4
+    · linarith [hL''0]
+    · exact h4.2.2.2
+  have hnot_soto :
+      ¬ IsSotomayorSaddleNode (fun g' X ↦ planarField (p.withGrazing g') X)
+          (gStar p) (coralNullcline p (1 / 4), 1 / 4)
+          (saddleNodeVecU p (1 / 4)) (saddleNodeVecW p (1 / 4)) := by
+    intro hsoto
+    rw [isSotomayorSaddleNode_iff] at hsoto
+    have h2 := second_fderiv_planarField_eqE3 hGA hy₃_mem (by rw [hp_eq]; exact hL'0)
+    rw [h2, hp_eq, hL''0, mul_zero] at hsoto
+    exact hsoto.2.2.2.2 rfl
+  refine ⟨hGA, hg1_lt, hgStar_eq, ?_, hy₃_mem, ?_, ?_, ?_, hL4_neg, hnot_soto⟩
+  · rwa [hp_eq]
+  · rw [hp_eq]; exact hL0
+  · rw [hp_eq]; exact hL'0
+  · rw [hp_eq]; exact hL''0
 
 end
 

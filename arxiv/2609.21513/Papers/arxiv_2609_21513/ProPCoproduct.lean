@@ -29,12 +29,12 @@ This module develops the pro-`p` category foundations for `arXiv:2609.21513v2`:
   realized via `TauCeti.freeProCPointed (TauCeti.finiteGroupClassP p) (∞ : OnePoint S)` with
   discrete `S`, together with its universal property for continuous pointed maps
   `(OnePoint S, ∞) → (P, 1)` and for convergent families `S → P`.
-* Projective lifting (`\ref{prop:projective}`) for `freeProPObj p S` of arbitrary rank against
+* Projective lifting (Proposition 2.3) for `freeProPObj p S` of arbitrary rank against
   continuous surjective homomorphisms of profinite pro-`p` groups.
 * Binary and finite indexed coproducts (free pro-`p` products) `proPCoprod` and `finProPCoprod`
   constructed as inverse limits of admissible finite `p`-group quotients of the abstract free
   product (`Monoid.Coprod` and `Monoid.CoprodI`), together with the finite-partition decomposition
-  `\eqref{eq:partition}` (`freeProPObj.sumIso` and `freeProPObj.sigmaIso`).
+  Equation (1) (`freeProPObj.sumIso` and `freeProPObj.sigmaIso`).
 * The Section 5 projectives-cover theorem (`exists_surjective_freeProPObj`): every profinite
   pro-`p` group `G` admits a continuous surjective homomorphism `freeProPObj p G ⟶ G`.
 
@@ -50,7 +50,7 @@ This module develops the pro-`p` category foundations for `arXiv:2609.21513v2`:
   finite indexed coproducts in the category of profinite pro-`p` groups.
 * `Papers.arxiv_2609_21513.freeProPObj.sumIso` and
   `Papers.arxiv_2609_21513.freeProPObj.sigmaIso`: canonical isomorphisms
-  `F_p(S₁ ⊕ S₂) ≅ F_p(S₁) ⨿ F_p(S₂)` and `F_p(Σ j, S j) ≅ ⨿ j, F_p(S j)` (`\eqref{eq:partition}`).
+  `F_p(S₁ ⊕ S₂) ≅ F_p(S₁) ⨿ F_p(S₂)` and `F_p(Σ j, S j) ≅ ⨿ j, F_p(S j)` (Equation (1)).
 
 ## Main results
 
@@ -61,17 +61,17 @@ This module develops the pro-`p` category foundations for `arXiv:2609.21513v2`:
   `freeProPObj.of s` converge to `1` along `Filter.cofinite`.
 * `Papers.arxiv_2609_21513.freeProPObj.existsUnique_lift`: universal property of `freeProPObj`.
 * `Papers.arxiv_2609_21513.freeProPObj.exists_lift_of_surjective`: projective lifting for
-  `freeProPObj p S` (`\ref{prop:projective}`).
+  `freeProPObj p S` (Proposition 2.3).
 * `Papers.arxiv_2609_21513.exists_surjective_freeProPObj`: every profinite pro-`p` group `G`
   is a continuous surjective image of `freeProPObj p G`.
 
 ## Source correspondence
 
 * `Continuous_Comparison_revised4.tex` (`arXiv:2609.21513v2`):
-  - Section 1 (`\mathcal{C}`, `F_p(S)`, `\eqref{eq:partition}`): `ProPGrpCat`, `freeProPObj`,
+  - Section 1 (`\mathcal{C}`, `F_p(S)`, Equation (1)): `ProPGrpCat`, `freeProPObj`,
     `freeProPObj.existsUnique_lift`, `proPCoprod`, `finProPCoprod`, `freeProPObj.sumIso`,
     `freeProPObj.sigmaIso`.
-  - Section 2 (`\ref{prop:projective}`): `freeProPObj.exists_lift_of_surjective`.
+  - Section 2 (Proposition 2.3): `freeProPObj.exists_lift_of_surjective`.
   - Section 5 (sufficiently many projectives): `exists_surjective_freeProPObj`.
 -/
 
@@ -362,7 +362,7 @@ theorem mapOfInjective_of (p : ℕ) {S T : Type u} (g : S → T) (hg : Function.
     mapOfInjective p g hg (of s) = of (g s) := by
   rw [mapOfInjective, liftConvergent_of]
 
-/-- **Proposition `\ref{prop:projective}` (pro-`p` case).** Every continuous homomorphism
+/-- **Proposition 2.3 (pro-`p` case).** Every continuous homomorphism
 `f : freeProPObj p S ⟶ V` lifts along any continuous surjective homomorphism `q : U ⟶ V`
 between profinite pro-`p` groups, with no cardinality restriction on `S`. -/
 theorem exists_lift_of_surjective {p : ℕ} {S : Type u} {U V : ProfiniteGrp.{u}}
@@ -829,7 +829,7 @@ end finProPCoprod
 
 end Coproducts
 
-/-! ### Finite partition decomposition `\eqref{eq:partition}` (pro-`p` case) -/
+/-! ### Finite partition decomposition Equation (1) (pro-`p` case) -/
 
 section Partition
 
@@ -868,7 +868,7 @@ private theorem tendsto_sigma_cofinite {ι : Type*} [Finite ι] {S : ι → Type
 
 namespace freeProPObj
 
-/-- **Equation `\eqref{eq:partition}` (binary pro-`p` case):** `freeProPObj p (S₁ ⊕ S₂)` is
+/-- **Equation (1) (binary pro-`p` case):** `freeProPObj p (S₁ ⊕ S₂)` is
 canonically isomorphic in `ProfiniteGrp` to `proPCoprod p (freeProPObj p S₁) (freeProPObj p S₂)`. -/
 noncomputable def sumIso (p : ℕ) (S₁ S₂ : Type u) :
     freeProPObj p (S₁ ⊕ S₂) ≅ proPCoprod p (freeProPObj p S₁) (freeProPObj p S₂) where
@@ -934,7 +934,7 @@ theorem inr_comp_sumIso_inv (p : ℕ) (S₁ S₂ : Type u) :
     proPCoprod.inr p _ _ ≫ (sumIso p S₁ S₂).inv = mapOfInjective p Sum.inr Sum.inr_injective := by
   simp [sumIso]
 
-/-- **Equation `\eqref{eq:partition}` (finite indexed pro-`p` case):** for `[Finite ι]`,
+/-- **Equation (1) (finite indexed pro-`p` case):** for `[Finite ι]`,
 `freeProPObj p (Σ j : ι, S j)` is canonically isomorphic in `ProfiniteGrp` to
 `finProPCoprod p (fun j ↦ freeProPObj p (S j))`. -/
 noncomputable def sigmaIso (p : ℕ) {ι : Type u} [Finite ι] (S : ι → Type u) :

@@ -1,5 +1,7 @@
 # Optimizer Memory Makes Shuffle Order a First-Order Source of Fine-Tuning Noise (`arXiv:2606.29554v1`)
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of the mathematical definitions, theorems, propositions, assumptions, expansions, and finite-horizon accounting from John Sweeney's *Optimizer Memory Makes Shuffle Order a First-Order Source of Fine-Tuning Noise* (`arXiv:2606.29554v1`).
 
 ## Source & Attribution

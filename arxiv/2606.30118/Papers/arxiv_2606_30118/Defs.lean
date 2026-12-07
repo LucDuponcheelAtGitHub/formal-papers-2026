@@ -1,7 +1,7 @@
 module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Jung-hun Kim, Vianney Perchet, "Effective
-   Horizons for Prophet Inequalities with Discounted I.I.D. Rewards", arXiv:2606.30118 (v1),
+   Horizons for Prophet Inequalities with Discounted I.I.D. Rewards", arXiv:2606.30118 (v2),
    https://arxiv.org/abs/2606.30118. Original paper copyright (c) 2026 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -20,7 +20,7 @@ public import Mathlib.Probability.Process.Stopping
 /-!
 # Problem Statement, Phase Profiles, Effective Horizons, and Stopping Rules
 
-This module formalizes the foundational objects of `arXiv:2606.30118v1` (Sections 2–7 and
+This module formalizes the foundational objects of `arXiv:2606.30118v2` (Sections 2–7 and
 Appendix A):
 
 1. **Cumulative decay coefficients and phase partitions**:

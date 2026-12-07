@@ -3,8 +3,8 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Richard De la cruz, Rakib Mondal, Wladimir
    Neves, "Wave interactions and stability of Riemann solutions for a nonautonomous
-   Chromatography-type system of Langmuir isotherm", arXiv:2607.29029,
-   https://arxiv.org/abs/2607.29029. Original paper copyright (c) 2026 the author(s), licensed
+   Chromatography-type system of Langmuir isotherm", arXiv:2607.29029v1,
+   https://arxiv.org/abs/2607.29029v1. Original paper copyright (c) 2026 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
    statements and proofs translated and formalized in Lean 4; no endorsement by the original
@@ -45,16 +45,16 @@ Regime D1 (`vMinus = 0`, `0 < vMid`, `vMid ≤ vPlus`), covering both strict Cas
   `Papers.arxiv_2607_29029.case6SolVMeasure`, `Papers.arxiv_2607_29029.case6SolWMeasure`,
   `Papers.arxiv_2607_29029.case6Sol_postInteraction`: unified solution fields, locally finite
   signed Radon measures on `ClosedUpperHalfPlane`, and post-interaction wave structure
-  `\label{sol_case6}`.
+  Eq. (40).
 
 ## Source correspondence
 
 * Case 6 kinematics, split-delta Rankine–Hugoniot equations, and post-interaction solution
-  `\label{sol_case6}`: Section 3, `\label{case6}`–`\label{sol_case6}` (`main.tex`, lines 892–978).
+  Eq. (40): Section 3, Case 6 (Eq. (33)–Eq. (40), `main.tex`, lines 892–978).
 
 ## Formalization Notes
 
-* Section 4, Case 6 numerical example (`main.tex`, line 1484 on `\label{tb8}` data): prints leading
+* Section 4, Case 6 numerical example (`main.tex`, line 1484 on Table 8 data): prints leading
   weight `(4 / 3) h(t)` instead of `(8 / 3) h(t)` given by `case6DeltaWeight`; refuted in
   `NumericalScheme.lean` and documented in `README.md#formalization-notes`.
 -/

@@ -11,10 +11,10 @@ module
    authors is implied. See README.md.
 -/
 
-public import PaperLib.Optimization.Control.DiscreteLyapunov.Stein
 public import Papers.arxiv_2603_05239.BehavioralHankel
 public import Papers.arxiv_2603_05239.StateSpaceSRG
 
+import PaperLib.Optimization.Control.DiscreteLyapunov.Stein
 import TauCeti.LinearAlgebra.Matrix.Rank
 
 /-!
@@ -199,7 +199,7 @@ theorem isMinimal_unstableMIMOSystem : unstableMIMOSystem.IsMinimal :=
 theorem systemLag_unstableMIMOSystem :
     systemLag unstableMIMOSystem.A unstableMIMOSystem.C = 2 := by
   have hObs : Matrix.IsObservable unstableMIMOSystem.A unstableMIMOSystem.C :=
-    isMinimal_unstableMIMOSystem.2
+    ((StateSpaceSystem.isMinimal_iff unstableMIMOSystem).mp isMinimal_unstableMIMOSystem).2
   have hle : systemLag unstableMIMOSystem.A unstableMIMOSystem.C ≤ 2 :=
     systemLag_le_of_isLagUpperBound isLagUpperBound_unstableMIMOSystem_two
   have hge : 1 ≤ systemLag unstableMIMOSystem.A unstableMIMOSystem.C :=
@@ -282,7 +282,11 @@ theorem iSup_maxGain_truncL2Op_shiftOutput_unstableMIMOSystem_eq_top (α : ℝ) 
           -(2 / 5 : ℝ) * (1 / 4 : ℝ) ^ m - (3 / 10 : ℝ) * (441 / 400 : ℝ) ^ m +
             (2 / 5 : ℝ) * (9 / 100 : ℝ) ^ m := by
       have hst : stateSeq (unstableMIMOSystem.shiftOutput α) 0 u (2 * m + 1) =
-          stateSeq unstableMIMOSystem 0 u (2 * m + 1) := rfl
+          stateSeq unstableMIMOSystem 0 u (2 * m + 1) := by
+        generalize 2 * m + 1 = k
+        induction k with
+        | zero => simp [stateSeq_zero]
+        | succ k ih => simp [stateSeq_succ, ih]
       have hu_zero : u (2 * m + 1) = 0 := by ext i; simp [u]
       rw [outputSeq_apply, hst, hu_zero, Matrix.mulVec_zero, add_zero,
         StateSpaceSystem.shiftOutput_C, stateSeq_unstableMIMOSystem_impulse (2 * m)]
@@ -314,7 +318,7 @@ theorem iSup_maxGain_truncL2Op_unstableMIMOSystem_eq_top :
 infinity. -/
 theorem infty_mem_setLimit_linearSRG_unstableMIMOSystem :
     OnePoint.infty ∈ setLimit (fun τ ↦ linearSRG (truncL2Op unstableMIMOSystem (τ + 1))) := by
-  rw [setLimit_linearSRG_truncL2Op unstableMIMOSystem (by decide), mem_iInter]
+  rw [setLimit_linearSRG_truncL2Op unstableMIMOSystem, mem_iInter]
   intro α
   rw [infty_mem_srgAnnulus_iff]
   simp_rw [← truncL2Op_shiftOutput unstableMIMOSystem _ α]
@@ -385,7 +389,7 @@ theorem maxGain_l2Op_unstableMIMOSystem_lt_top :
 /-- The point at infinity does not belong to `closure (linearSRG (l2Op unstableMIMOSystem))`. -/
 theorem infty_notMem_closure_linearSRG_l2Op_unstableMIMOSystem :
     OnePoint.infty ∉ closure (linearSRG (l2Op unstableMIMOSystem)) := by
-  rw [closure_linearSRG_l2Op unstableMIMOSystem (by decide), mem_iInter]
+  rw [closure_linearSRG_l2Op unstableMIMOSystem, mem_iInter]
   intro hall
   have h0 := hall 0
   rw [infty_mem_srgAnnulus_iff, ← l2Op_shiftOutput unstableMIMOSystem 0] at h0
@@ -522,7 +526,8 @@ theorem isMinimal_lowPassFilterSystem : lowPassFilterSystem.IsMinimal :=
 /-- The exact observability lag of `lowPassFilterSystem` is `2`. -/
 theorem systemLag_lowPassFilterSystem :
     systemLag lowPassFilterSystem.A lowPassFilterSystem.C = 2 := by
-  have hObs := isMinimal_lowPassFilterSystem.2
+  have hObs :=
+    ((StateSpaceSystem.isMinimal_iff lowPassFilterSystem).mp isMinimal_lowPassFilterSystem).2
   have hle : systemLag lowPassFilterSystem.A lowPassFilterSystem.C ≤ 2 :=
     systemLag_le_of_isLagUpperBound isLagUpperBound_lowPassFilterSystem
   have hge : 1 ≤ systemLag lowPassFilterSystem.A lowPassFilterSystem.C :=
@@ -572,7 +577,8 @@ theorem isMinimal_highPassFilterSystem : highPassFilterSystem.IsMinimal :=
 /-- The exact observability lag of `highPassFilterSystem` is `2`. -/
 theorem systemLag_highPassFilterSystem :
     systemLag highPassFilterSystem.A highPassFilterSystem.C = 2 := by
-  have hObs := isMinimal_highPassFilterSystem.2
+  have hObs :=
+    ((StateSpaceSystem.isMinimal_iff highPassFilterSystem).mp isMinimal_highPassFilterSystem).2
   have hle : systemLag highPassFilterSystem.A highPassFilterSystem.C ≤ 2 :=
     systemLag_le_of_isLagUpperBound isLagUpperBound_highPassFilterSystem
   have hge : 1 ≤ systemLag highPassFilterSystem.A highPassFilterSystem.C :=
@@ -738,7 +744,7 @@ theorem maxGain_l2Op_lowPassFilterSystem_lt_top :
 /-- The truncated SRG limit of `lowPassFilterSystem` is bounded (excludes `OnePoint.infty`). -/
 theorem infty_notMem_setLimit_linearSRG_lowPassFilterSystem :
     OnePoint.infty ∉ setLimit (fun τ ↦ linearSRG (truncL2Op lowPassFilterSystem (τ + 1))) := by
-  rw [setLimit_linearSRG_truncL2Op lowPassFilterSystem (by decide), mem_iInter]
+  rw [setLimit_linearSRG_truncL2Op lowPassFilterSystem, mem_iInter]
   intro hall
   have h0 := hall 0
   rw [infty_mem_srgAnnulus_iff] at h0
@@ -751,7 +757,7 @@ theorem infty_notMem_setLimit_linearSRG_lowPassFilterSystem :
 /-- The $\ell_2$ SRG closure of `lowPassFilterSystem` is bounded (excludes `OnePoint.infty`). -/
 theorem infty_notMem_closure_linearSRG_l2Op_lowPassFilterSystem :
     OnePoint.infty ∉ closure (linearSRG (l2Op lowPassFilterSystem)) := by
-  rw [closure_linearSRG_l2Op lowPassFilterSystem (by decide), mem_iInter]
+  rw [closure_linearSRG_l2Op lowPassFilterSystem, mem_iInter]
   intro hall
   have h0 := hall 0
   rw [infty_mem_srgAnnulus_iff, ← l2Op_shiftOutput lowPassFilterSystem 0] at h0
@@ -789,7 +795,7 @@ theorem maxGain_l2Op_highPassFilterSystem_lt_top :
 /-- The truncated SRG limit of `highPassFilterSystem` is bounded (excludes `OnePoint.infty`). -/
 theorem infty_notMem_setLimit_linearSRG_highPassFilterSystem :
     OnePoint.infty ∉ setLimit (fun τ ↦ linearSRG (truncL2Op highPassFilterSystem (τ + 1))) := by
-  rw [setLimit_linearSRG_truncL2Op highPassFilterSystem (by decide), mem_iInter]
+  rw [setLimit_linearSRG_truncL2Op highPassFilterSystem, mem_iInter]
   intro hall
   have h0 := hall 0
   rw [infty_mem_srgAnnulus_iff] at h0
@@ -802,7 +808,7 @@ theorem infty_notMem_setLimit_linearSRG_highPassFilterSystem :
 /-- The $\ell_2$ SRG closure of `highPassFilterSystem` is bounded (excludes `OnePoint.infty`). -/
 theorem infty_notMem_closure_linearSRG_l2Op_highPassFilterSystem :
     OnePoint.infty ∉ closure (linearSRG (l2Op highPassFilterSystem)) := by
-  rw [closure_linearSRG_l2Op highPassFilterSystem (by decide), mem_iInter]
+  rw [closure_linearSRG_l2Op highPassFilterSystem, mem_iInter]
   intro hall
   have h0 := hall 0
   rw [infty_mem_srgAnnulus_iff, ← l2Op_shiftOutput highPassFilterSystem 0] at h0

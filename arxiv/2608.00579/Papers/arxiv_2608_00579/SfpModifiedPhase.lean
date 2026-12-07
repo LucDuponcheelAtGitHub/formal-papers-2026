@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Artem Alexandrov, "Duck hunting with
-   quantum mechanics", arXiv:2608.00579 (v1), https://arxiv.org/abs/2608.00579v1. Original paper
+   quantum mechanics", arXiv:2608.00579 (v3), https://arxiv.org/abs/2608.00579v3. Original paper
    copyright (c) 2026 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -31,7 +31,7 @@ import Mathlib.Tactic
 
 This module formalizes the exact complex-contour identity in the `A > 0, B > 0` single-fold
 regime (`0 < A`, `0 < B`, `IsSingleFoldRegime A B`) from Appendix E of
-`main.tex` (`arXiv:2608.00579v1`, line 1050):
+`main.tex` (`arXiv:2608.00579v3`, line 1050):
 `2 * π * B = rsjAlphaIntegral A B - 2 * rsjSfpBetaImagPart A B`.
 
 ## Proof outline

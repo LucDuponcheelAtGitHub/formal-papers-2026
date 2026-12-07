@@ -3,7 +3,7 @@ module
 Adapted (AI-generated Lean 4 formalization) from: Ivan Kaygorodov, Abror Khudoyberdiyev, Zarina
 Shermatova,
 "Quasi-derivations of Block Lie algebras $\mathcal{B}(q)$",
-arXiv:2610.12481 (v1), https://arxiv.org/abs/2610.12481.
+arXiv:2610.12481 (v2), https://arxiv.org/abs/2610.12481.
 Original paper copyright (c) 2026 the author(s), licensed under CC0 1.0
 (https://creativecommons.org/publicdomain/zero/1.0/), provided without warranties
 (see https://creativecommons.org/publicdomain/zero/1.0/legalcode).
@@ -24,7 +24,7 @@ import Mathlib.Tactic.Ring
 This module formalizes Proposition 5 (`QdBq.tex:161-187`), Corollaries 11 and 12
 (`QdBq.tex:599-606`), and the Abstract's strict inclusion
 $\mathfrak{Der}_{[\delta]}(\mathcal{B}(q)) \subsetneq \mathfrak{QDer}(\mathcal{B}(q))$
-(`QdBq.tex:88`) of `arXiv:2610.12481v1`, deriving all cases of $\mathfrak{Der}(\mathcal{B}(q))$,
+(`QdBq.tex:88`) of `arXiv:2610.12481v2`, deriving all cases of $\mathfrak{Der}(\mathcal{B}(q))$,
 $\mathfrak{Der}_{1/2}(\mathcal{B}(q))$, and $\mathfrak{Der}_{\delta}(\mathcal{B}(q))$
 ($\delta \neq 0$)
 directly from the Main Theorem (`qder_blockLie_eq_directSum`) under standard Lean axioms.
@@ -53,7 +53,7 @@ directly from the Main Theorem (`qder_blockLie_eq_directSum`) under standard Lea
 
 ## Source correspondence
 
-* `QdBq.tex` (`arXiv:2610.12481v1`):
+* `QdBq.tex` (`arXiv:2610.12481v2`):
   - Abstract (`QdBq.tex:88`): `deltaDerivationSpan_lt_qder_blockLie`.
   - Proposition (`QdBq.tex:161-187`): `der_blockLie_zero_eq_directSum`,
     `der_blockLie_int_ne_zero_eq_directSum`, `der_blockLie_not_int_eq_directSum`,

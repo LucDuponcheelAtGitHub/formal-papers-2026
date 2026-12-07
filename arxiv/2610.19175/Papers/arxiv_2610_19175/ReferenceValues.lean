@@ -30,17 +30,15 @@ import Mathlib.Analysis.SpecialFunctions.Log.Deriv
 This module formalizes Section 6 and the quick-reference instances in Sections 3 and 5 of Artur
 Kawalec, *Even and Odd Integer Values of the Secondary Zeta Function* (`arXiv:2610.19175v1`):
 
-* Explicit differential operator expansions `\label{eq:D1expanded}`,
-  and `\label{eq:D3expanded}` for $\mathscr{D}_1, \mathscr{D}_2, \mathscr{D}_3$ acting on smooth
-  functions and on $L(x) = \log(\xi(x + \tfrac{1}{2})/\xi(\tfrac{1}{2}))$.
-* Derivative formulas `\label{eq:LprimeXi}`–`\label{eq:LfourthXi}` expressing
-  $L'(x), L''(x), L'''(x), L^{(4)}(x)$ in terms of $\xi(x + \tfrac{1}{2})$ and its derivatives,
-  together with the central evaluations $L''(0), L^{(4)}(0), L^{(6)}(0)$.
-* Local centered formulas `\label{eq:Z2localreference}`, and
-  `\label{eq:Z6localreference}` for $Z(2), Z(4), Z(6)$.
+* Explicit differential operator expansions Eq. (6.1)–(6.3) for $\mathscr{D}_1, \mathscr{D}_2,
+  \mathscr{D}_3$ acting on smooth functions and on
+  $L(x) = \log(\xi(x + \tfrac{1}{2})/\xi(\tfrac{1}{2}))$.
+* Derivative formulas Eq. (6.4)–(6.7) expressing $L'(x), L''(x), L'''(x), L^{(4)}(x)$ in terms of
+  $\xi(x + \tfrac{1}{2})$ and its derivatives, together with the central evaluations
+  $L''(0), L^{(4)}(0), L^{(6)}(0)$.
+* Local centered formulas Eq. (6.8), Eq. (6.15), and Eq. (6.22) for $Z(2), Z(4), Z(6)$.
 * Exact integrand identities for all reference formulas of $Z(2)$ through $Z(7)$:
-  `\label{eq:Z2evenintegral}`, and
-  `\label{eq:Z7ordinaryxi}`.
+  Eq. (3.4)–(3.6), Eq. (5.5)–(5.7), and Eq. (6.9)–(6.28).
 
 All unconditional operator/integrand identities and `*_of_rh` conditional companions are proved
 under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`), while the
@@ -65,7 +63,7 @@ private lemma hasDerivAt_iteratedDeriv_of_contDiff {n : ℕ} {f : ℝ → ℝ}
   rw [iteratedDeriv_succ]
   exact hdiff.differentiableAt.hasDerivAt
 
-/-- Explicit differential expansion `\label{eq:D1expanded}` of $\mathscr{D}_1$:
+/-- Explicit differential expansion Eq. (6.1) of $\mathscr{D}_1$:
 $(\mathscr{D}_1 f)(x) = x^2 f''(x) - x f'(x)$. -/
 theorem annihilatingOp_one_eq {f : ℝ → ℝ} (hf : ContDiff ℝ (2 : WithTop ℕ∞) f) (x : ℝ) :
     annihilatingOp 1 f x = x ^ 2 * iteratedDeriv 2 f x - x * iteratedDeriv 1 f x := by
@@ -80,7 +78,7 @@ theorem annihilatingOp_one_eq {f : ℝ → ℝ} (hf : ContDiff ℝ (2 : WithTop 
   norm_num
   ring
 
-/-- Explicit differential expansion `\label{eq:D2expanded}` of $\mathscr{D}_2$:
+/-- Explicit differential expansion Eq. (6.2) of $\mathscr{D}_2$:
 $(\mathscr{D}_2 f)(x) = x^3 f'''(x) - 3 x^2 f''(x) + 3 x f'(x)$. -/
 theorem annihilatingOp_two_eq {f : ℝ → ℝ} (hf : ContDiff ℝ (3 : WithTop ℕ∞) f) (x : ℝ) :
     annihilatingOp 2 f x =
@@ -106,7 +104,7 @@ theorem annihilatingOp_two_eq {f : ℝ → ℝ} (hf : ContDiff ℝ (3 : WithTop 
   norm_num
   ring
 
-/-- Explicit differential expansion `\label{eq:D3expanded}` of $\mathscr{D}_3$:
+/-- Explicit differential expansion Eq. (6.3) of $\mathscr{D}_3$:
 $(\mathscr{D}_3 f)(x) = x^4 f^{(4)}(x) - 6 x^3 f'''(x) + 15 x^2 f''(x) - 15 x f'(x)$. -/
 theorem annihilatingOp_three_eq {f : ℝ → ℝ} (hf : ContDiff ℝ (4 : WithTop ℕ∞) f) (x : ℝ) :
     annihilatingOp 3 f x =
@@ -139,14 +137,14 @@ theorem annihilatingOp_three_eq {f : ℝ → ℝ} (hf : ContDiff ℝ (4 : WithTo
   norm_num
   ring
 
-/-- Expansion `\label{eq:D1expanded}` applied to $L(x)$:
+/-- Expansion Eq. (6.1) applied to $L(x)$:
 $(\mathscr{D}_1 L)(x) = x^2 L''(x) - x L'(x)$. -/
 theorem annihilatingOp_one_centeredLogXi (x : ℝ) :
     annihilatingOp 1 centeredLogXi x =
       x ^ 2 * iteratedDeriv 2 centeredLogXi x - x * iteratedDeriv 1 centeredLogXi x :=
   annihilatingOp_one_eq (contDiff_centeredLogXi.of_le le_top) x
 
-/-- Expansion `\label{eq:D2expanded}` applied to $L(x)$:
+/-- Expansion Eq. (6.2) applied to $L(x)$:
 $(\mathscr{D}_2 L)(x) = x^3 L'''(x) - 3 x^2 L''(x) + 3 x L'(x)$. -/
 theorem annihilatingOp_two_centeredLogXi (x : ℝ) :
     annihilatingOp 2 centeredLogXi x =
@@ -154,7 +152,7 @@ theorem annihilatingOp_two_centeredLogXi (x : ℝ) :
         3 * x * iteratedDeriv 1 centeredLogXi x :=
   annihilatingOp_two_eq (contDiff_centeredLogXi.of_le le_top) x
 
-/-- Expansion `\label{eq:D3expanded}` applied to $L(x)$:
+/-- Expansion Eq. (6.3) applied to $L(x)$:
 $(\mathscr{D}_3 L)(x) = x^4 L^{(4)}(x) - 6 x^3 L'''(x) + 15 x^2 L''(x) - 15 x L'(x)$. -/
 theorem annihilatingOp_three_centeredLogXi (x : ℝ) :
     annihilatingOp 3 centeredLogXi x =
@@ -392,7 +390,7 @@ private lemma hasDerivAt_iteratedDeriv_four_centeredLogXi (x : ℝ) :
   field_simp [hf0]
   ring
 
-/-- Formula `\label{eq:LprimeXi}` for $L'(x)$ in terms of $\xi(x + \tfrac{1}{2})$. -/
+/-- Formula Eq. (6.4) for $L'(x)$ in terms of $\xi(x + \tfrac{1}{2})$. -/
 theorem iteratedDeriv_one_centeredLogXi (x : ℝ) :
     iteratedDeriv 1 centeredLogXi x =
       (iteratedDeriv 1 riemannXi ((x : ℂ) + 1 / 2)).re /
@@ -409,7 +407,7 @@ theorem iteratedDeriv_one_centeredLogXi (x : ℝ) :
     rw [hreal, div_eq_mul_inv, ← Complex.ofReal_inv, Complex.mul_re, Complex.ofReal_re,
       Complex.ofReal_im, mul_zero, sub_zero, ← div_eq_mul_inv]
 
-/-- Formula `\label{eq:LsecondXi}` for $L''(x)$ in terms of $\xi(x + \tfrac{1}{2})$. -/
+/-- Formula Eq. (6.5) for $L''(x)$ in terms of $\xi(x + \tfrac{1}{2})$. -/
 theorem iteratedDeriv_two_centeredLogXi (x : ℝ) :
     iteratedDeriv 2 centeredLogXi x =
       (iteratedDeriv 2 riemannXi ((x : ℂ) + 1 / 2)).re /
@@ -420,7 +418,7 @@ theorem iteratedDeriv_two_centeredLogXi (x : ℝ) :
     iteratedDeriv_xiRealShift 1 x, iteratedDeriv_xiRealShift 2 x]
   rfl
 
-/-- Formula `\label{eq:LthirdXi}` for $L'''(x)$ in terms of $\xi(x + \tfrac{1}{2})$. -/
+/-- Formula Eq. (6.6) for $L'''(x)$ in terms of $\xi(x + \tfrac{1}{2})$. -/
 theorem iteratedDeriv_three_centeredLogXi (x : ℝ) :
     iteratedDeriv 3 centeredLogXi x =
       (iteratedDeriv 3 riemannXi ((x : ℂ) + 1 / 2)).re /
@@ -434,7 +432,7 @@ theorem iteratedDeriv_three_centeredLogXi (x : ℝ) :
     iteratedDeriv_xiRealShift 1 x, iteratedDeriv_xiRealShift 2 x, iteratedDeriv_xiRealShift 3 x]
   rfl
 
-/-- Formula `\label{eq:LfourthXi}` for $L^{(4)}(x)$ in terms of $\xi(x + \tfrac{1}{2})$. -/
+/-- Formula Eq. (6.7) for $L^{(4)}(x)$ in terms of $\xi(x + \tfrac{1}{2})$. -/
 theorem iteratedDeriv_four_centeredLogXi (x : ℝ) :
     iteratedDeriv 4 centeredLogXi x =
       (iteratedDeriv 4 riemannXi ((x : ℂ) + 1 / 2)).re /
@@ -580,7 +578,7 @@ theorem iteratedDeriv_six_centeredLogXi_zero :
 
 /-! ### 3. Local centered formulas for $Z(2), Z(4), Z(6)$ -/
 
-/-- Local central derivative formula `\label{eq:Z2localreference}` in terms of $L''(0)$
+/-- Local central derivative formula Eq. (6.8) in terms of $L''(0)$
 (explicit RH hypothesis form): $Z(2) = \frac{1}{2} L''(0)$. -/
 theorem secondaryZetaReal_two_local_of_rh (hRH : RiemannHypothesis) :
     secondaryZetaReal 2 = 1 / 2 * iteratedDeriv 2 centeredLogXi 0 := by
@@ -588,21 +586,21 @@ theorem secondaryZetaReal_two_local_of_rh (hRH : RiemannHypothesis) :
   norm_num at h ⊢
   exact h
 
-/-- Local central derivative formula `\label{eq:Z2localreference}` in terms of $L''(0)$:
+/-- Local central derivative formula Eq. (6.8) in terms of $L''(0)$:
 $Z(2) = \frac{1}{2} L''(0)$ (discharging `RiemannHypothesis` via
 `PaperLib.RiemannZeta.re_eq_half_of_eq_zero`). -/
 theorem secondaryZetaReal_two_local :
     secondaryZetaReal 2 = 1 / 2 * iteratedDeriv 2 centeredLogXi 0 :=
   secondaryZetaReal_two_local_of_rh PaperLib.RiemannZeta.re_eq_half_of_eq_zero
 
-/-- Local central derivative formula `\label{eq:Z2localreference}` in terms of $\xi$ (explicit RH
+/-- Local central derivative formula Eq. (6.8) in terms of $\xi$ (explicit RH
 hypothesis form): $Z(2) = \frac{1}{2} \frac{\xi''(\tfrac{1}{2})}{\xi(\tfrac{1}{2})}$. -/
 theorem secondaryZetaReal_two_local_xi_of_rh (hRH : RiemannHypothesis) :
     secondaryZetaReal 2 =
       1 / 2 * ((iteratedDeriv 2 riemannXi (1 / 2)).re / (riemannXi (1 / 2)).re) := by
   rw [secondaryZetaReal_two_local_of_rh hRH, iteratedDeriv_two_centeredLogXi_zero]
 
-/-- Local central derivative formula `\label{eq:Z2localreference}` in terms of $\xi$:
+/-- Local central derivative formula Eq. (6.8) in terms of $\xi$:
 $Z(2) = \frac{1}{2} \frac{\xi''(\tfrac{1}{2})}{\xi(\tfrac{1}{2})}$ (discharging
 `RiemannHypothesis` via `PaperLib.RiemannZeta.re_eq_half_of_eq_zero`). -/
 theorem secondaryZetaReal_two_local_xi :
@@ -610,7 +608,7 @@ theorem secondaryZetaReal_two_local_xi :
       1 / 2 * ((iteratedDeriv 2 riemannXi (1 / 2)).re / (riemannXi (1 / 2)).re) :=
   secondaryZetaReal_two_local_xi_of_rh PaperLib.RiemannZeta.re_eq_half_of_eq_zero
 
-/-- Local central derivative formula `\label{eq:Z4localreference}` in terms of $L^{(4)}(0)$
+/-- Local central derivative formula Eq. (6.15) in terms of $L^{(4)}(0)$
 (explicit RH hypothesis form): $Z(4) = -\frac{1}{12} L^{(4)}(0)$. -/
 theorem secondaryZetaReal_four_local_of_rh (hRH : RiemannHypothesis) :
     secondaryZetaReal 4 = -(1 / 12) * iteratedDeriv 4 centeredLogXi 0 := by
@@ -618,14 +616,14 @@ theorem secondaryZetaReal_four_local_of_rh (hRH : RiemannHypothesis) :
   norm_num at h ⊢
   exact h
 
-/-- Local central derivative formula `\label{eq:Z4localreference}` in terms of $L^{(4)}(0)$:
+/-- Local central derivative formula Eq. (6.15) in terms of $L^{(4)}(0)$:
 $Z(4) = -\frac{1}{12} L^{(4)}(0)$ (discharging `RiemannHypothesis` via
 `PaperLib.RiemannZeta.re_eq_half_of_eq_zero`). -/
 theorem secondaryZetaReal_four_local :
     secondaryZetaReal 4 = -(1 / 12) * iteratedDeriv 4 centeredLogXi 0 :=
   secondaryZetaReal_four_local_of_rh PaperLib.RiemannZeta.re_eq_half_of_eq_zero
 
-/-- Local central derivative formula `\label{eq:Z4localreference}` in terms of $\xi$ (explicit RH
+/-- Local central derivative formula Eq. (6.15) in terms of $\xi$ (explicit RH
 hypothesis form):
 $Z(4) = -\frac{1}{12}\left[\frac{\xi^{(4)}(\tfrac{1}{2})}{\xi(\tfrac{1}{2})}
 - 3\left(\frac{\xi''(\tfrac{1}{2})}{\xi(\tfrac{1}{2})}\right)^2\right]$. -/
@@ -635,7 +633,7 @@ theorem secondaryZetaReal_four_local_xi_of_rh (hRH : RiemannHypothesis) :
         3 * ((iteratedDeriv 2 riemannXi (1 / 2)).re / (riemannXi (1 / 2)).re) ^ 2) := by
   rw [secondaryZetaReal_four_local_of_rh hRH, iteratedDeriv_four_centeredLogXi_zero]
 
-/-- Local central derivative formula `\label{eq:Z4localreference}` in terms of $\xi$:
+/-- Local central derivative formula Eq. (6.15) in terms of $\xi$:
 $Z(4) = -\frac{1}{12}\left[\frac{\xi^{(4)}(\tfrac{1}{2})}{\xi(\tfrac{1}{2})}
 - 3\left(\frac{\xi''(\tfrac{1}{2})}{\xi(\tfrac{1}{2})}\right)^2\right]$ (discharging
 `RiemannHypothesis` via `PaperLib.RiemannZeta.re_eq_half_of_eq_zero`). -/
@@ -645,7 +643,7 @@ theorem secondaryZetaReal_four_local_xi :
         3 * ((iteratedDeriv 2 riemannXi (1 / 2)).re / (riemannXi (1 / 2)).re) ^ 2) :=
   secondaryZetaReal_four_local_xi_of_rh PaperLib.RiemannZeta.re_eq_half_of_eq_zero
 
-/-- Local central derivative formula `\label{eq:Z6localreference}` in terms of $L^{(6)}(0)$
+/-- Local central derivative formula Eq. (6.22) in terms of $L^{(6)}(0)$
 (explicit RH hypothesis form): $Z(6) = \frac{1}{240} L^{(6)}(0)$. -/
 theorem secondaryZetaReal_six_local_of_rh (hRH : RiemannHypothesis) :
     secondaryZetaReal 6 = 1 / 240 * iteratedDeriv 6 centeredLogXi 0 := by
@@ -653,14 +651,14 @@ theorem secondaryZetaReal_six_local_of_rh (hRH : RiemannHypothesis) :
   norm_num at h ⊢
   exact h
 
-/-- Local central derivative formula `\label{eq:Z6localreference}` in terms of $L^{(6)}(0)$:
+/-- Local central derivative formula Eq. (6.22) in terms of $L^{(6)}(0)$:
 $Z(6) = \frac{1}{240} L^{(6)}(0)$ (discharging `RiemannHypothesis` via
 `PaperLib.RiemannZeta.re_eq_half_of_eq_zero`). -/
 theorem secondaryZetaReal_six_local :
     secondaryZetaReal 6 = 1 / 240 * iteratedDeriv 6 centeredLogXi 0 :=
   secondaryZetaReal_six_local_of_rh PaperLib.RiemannZeta.re_eq_half_of_eq_zero
 
-/-- Local central derivative formula `\label{eq:Z6localreference}` in terms of $\xi$ (explicit RH
+/-- Local central derivative formula Eq. (6.22) in terms of $\xi$ (explicit RH
 hypothesis form):
 $Z(6) = \frac{1}{240}\left[\frac{\xi^{(6)}(\tfrac{1}{2})}{\xi(\tfrac{1}{2})}
 - \frac{15\xi''(\tfrac{1}{2})\xi^{(4)}(\tfrac{1}{2})}{[\xi(\tfrac{1}{2})]^2}
@@ -674,7 +672,7 @@ theorem secondaryZetaReal_six_local_xi_of_rh (hRH : RiemannHypothesis) :
           ((riemannXi (1 / 2)).re) ^ 3) := by
   rw [secondaryZetaReal_six_local_of_rh hRH, iteratedDeriv_six_centeredLogXi_zero]
 
-/-- Local central derivative formula `\label{eq:Z6localreference}` in terms of $\xi$:
+/-- Local central derivative formula Eq. (6.22) in terms of $\xi$:
 $Z(6) = \frac{1}{240}\left[\frac{\xi^{(6)}(\tfrac{1}{2})}{\xi(\tfrac{1}{2})}
 - \frac{15\xi''(\tfrac{1}{2})\xi^{(4)}(\tfrac{1}{2})}{[\xi(\tfrac{1}{2})]^2}
 + \frac{30[\xi''(\tfrac{1}{2})]^3}{[\xi(\tfrac{1}{2})]^3}\right]$ (discharging
@@ -690,7 +688,7 @@ theorem secondaryZetaReal_six_local_xi :
 
 /-! ### 4. Integrand identities for $Z(2), Z(4), Z(6)$ -/
 
-/-- Integrand identity `\label{eq:Z2evenintegral}` / `\label{eq:Z2referenceintegral}`:
+/-- Integrand identity Eq. (3.4) / Eq. (6.9):
 $-\frac{1}{2} \frac{(\mathscr{D}_1 L)(x)}{x^3}
 = \frac{1}{2}\left(\frac{L'(x)}{x^2} - \frac{L''(x)}{x}\right)$ for $x \ne 0$. -/
 theorem Z2_integrand_eq {x : ℝ} (hx : x ≠ 0) :
@@ -703,7 +701,7 @@ theorem Z2_integrand_eq {x : ℝ} (hx : x ≠ 0) :
   field_simp [hx]
   ring
 
-/-- Ordinary-$\xi$ integrand identity `\label{eq:Z2ordinaryxi}` for $Z(2)$ ($x \ne 0$). -/
+/-- Ordinary-$\xi$ integrand identity Eq. (6.10) for $Z(2)$ ($x \ne 0$). -/
 theorem Z2_ordinaryxi_integrand_eq {x : ℝ} (hx : x ≠ 0) :
     1 / 2 * (iteratedDeriv 1 centeredLogXi x / x ^ 2 -
         iteratedDeriv 2 centeredLogXi x / x) =
@@ -718,7 +716,7 @@ theorem Z2_ordinaryxi_integrand_eq {x : ℝ} (hx : x ≠ 0) :
   field_simp [hx, hξ]
   ring
 
-/-- Integrand identity `\label{eq:Z4evenintegral}` / `\label{eq:Z4referenceintegral}`:
+/-- Integrand identity Eq. (3.5) / Eq. (6.16):
 $\frac{1}{4} \frac{(\mathscr{D}_2 L)(x)}{x^5}
 = \frac{1}{4}\left(\frac{L'''(x)}{x^2} - \frac{3 L''(x)}{x^3} + \frac{3 L'(x)}{x^4}\right)$
 for $x \ne 0$. -/
@@ -732,7 +730,7 @@ theorem Z4_integrand_eq {x : ℝ} (hx : x ≠ 0) :
   norm_num
   field_simp [hx]
 
-/-- Ordinary-$\xi$ integrand identity `\label{eq:Z4ordinaryxi}` for $Z(4)$ ($x \ne 0$). -/
+/-- Ordinary-$\xi$ integrand identity Eq. (6.17) for $Z(4)$ ($x \ne 0$). -/
 theorem Z4_ordinaryxi_integrand_eq {x : ℝ} (hx : x ≠ 0) :
     1 / 4 * (iteratedDeriv 3 centeredLogXi x / x ^ 2 -
         3 * iteratedDeriv 2 centeredLogXi x / x ^ 3 +
@@ -756,7 +754,7 @@ theorem Z4_ordinaryxi_integrand_eq {x : ℝ} (hx : x ≠ 0) :
   field_simp [hx, hξ]
   ring
 
-/-- Integrand identity `\label{eq:Z6evenintegral}` / `\label{eq:Z6referenceintegral}`:
+/-- Integrand identity Eq. (3.6) / Eq. (6.23):
 $-\frac{1}{16} \frac{(\mathscr{D}_3 L)(x)}{x^7} = -\frac{1}{16}\left(\frac{L^{(4)}(x)}{x^3}
 - \frac{6 L'''(x)}{x^4} + \frac{15 L''(x)}{x^5} - \frac{15 L'(x)}{x^6}\right)$ for $x \ne 0$. -/
 theorem Z6_integrand_eq {x : ℝ} (hx : x ≠ 0) :
@@ -770,7 +768,7 @@ theorem Z6_integrand_eq {x : ℝ} (hx : x ≠ 0) :
   norm_num
   field_simp [hx]
 
-/-- Ordinary-$\xi$ integrand identity `\label{eq:Z6ordinaryxi}` for $Z(6)$ ($x \ne 0$). -/
+/-- Ordinary-$\xi$ integrand identity Eq. (6.24) for $Z(6)$ ($x \ne 0$). -/
 theorem Z6_ordinaryxi_integrand_eq {x : ℝ} (hx : x ≠ 0) :
     -(1 / 16) * (iteratedDeriv 4 centeredLogXi x / x ^ 3 -
         6 * iteratedDeriv 3 centeredLogXi x / x ^ 4 +
@@ -836,7 +834,7 @@ theorem evenTaylorPoly_three_eq (x : ℝ) :
   norm_num
   ring
 
-/-- Remainder integrand identity `\label{eq:Z3remainder}` for $Z(3)$. -/
+/-- Remainder integrand identity Eq. (6.11) for $Z(3)$. -/
 theorem Z3_remainder_integrand_eq (x : ℝ) :
     (-1 : ℝ) ^ 1 * (2 * 1 + 1 : ℝ) / Real.pi *
         ((centeredLogXi x - evenTaylorPoly 1 x) / x ^ 4) =
@@ -844,14 +842,14 @@ theorem Z3_remainder_integrand_eq (x : ℝ) :
   rw [evenTaylorPoly_one_eq]
   ring
 
-/-- Direct $\xi$-function integrand identity `\label{eq:Z3xi}` for $Z(3)$. -/
+/-- Direct $\xi$-function integrand identity Eq. (6.12) for $Z(3)$. -/
 theorem Z3_xi_integrand_eq (x : ℝ) :
     3 / Real.pi * ((secondaryZetaReal 2 * x ^ 2 - centeredLogXi x) / x ^ 4) =
       3 / Real.pi * ((secondaryZetaReal 2 * x ^ 2 -
         Real.log ((riemannXi ((x : ℂ) + 1 / 2)).re / (riemannXi (1 / 2)).re)) / x ^ 4) := by
   rw [centeredLogXi_def, xiRatio_def]
 
-/-- Derivative integrand identity `\label{eq:Z3quick}` / `\label{eq:Z3derivative}` for $Z(3)$
+/-- Derivative integrand identity Eq. (5.5) / Eq. (6.13) for $Z(3)$
 ($x \ne 0$). -/
 theorem Z3_derivative_integrand_eq {x : ℝ} (hx : x ≠ 0) :
     (-1 : ℝ) ^ 1 / (Real.pi * ((2 * 1 - 1)‼ : ℝ)) *
@@ -863,7 +861,7 @@ theorem Z3_derivative_integrand_eq {x : ℝ} (hx : x ≠ 0) :
   field_simp [hx, Real.pi_ne_zero]
   ring
 
-/-- Ordinary-$\xi$ integrand identity `\label{eq:Z3ordinaryxi}` for $Z(3)$ ($x \ne 0$). -/
+/-- Ordinary-$\xi$ integrand identity Eq. (6.14) for $Z(3)$ ($x \ne 0$). -/
 theorem Z3_ordinaryxi_integrand_eq {x : ℝ} (hx : x ≠ 0) :
     1 / Real.pi * (iteratedDeriv 1 centeredLogXi x / x ^ 3 -
         iteratedDeriv 2 centeredLogXi x / x ^ 2) =
@@ -878,7 +876,7 @@ theorem Z3_ordinaryxi_integrand_eq {x : ℝ} (hx : x ≠ 0) :
   field_simp [hx, hξ, Real.pi_ne_zero]
   ring
 
-/-- Remainder integrand identity `\label{eq:Z5remainder}` for $Z(5)$. -/
+/-- Remainder integrand identity Eq. (6.18) for $Z(5)$. -/
 theorem Z5_remainder_integrand_eq (x : ℝ) :
     (-1 : ℝ) ^ 2 * (2 * 2 + 1 : ℝ) / Real.pi *
         ((centeredLogXi x - evenTaylorPoly 2 x) / x ^ 6) =
@@ -888,7 +886,7 @@ theorem Z5_remainder_integrand_eq (x : ℝ) :
   rw [evenTaylorPoly_two_eq]
   ring
 
-/-- Direct $\xi$-function integrand identity `\label{eq:Z5xi}` for $Z(5)$. -/
+/-- Direct $\xi$-function integrand identity Eq. (6.19) for $Z(5)$. -/
 theorem Z5_xi_integrand_eq (x : ℝ) :
     5 / Real.pi *
         ((centeredLogXi x - secondaryZetaReal 2 * x ^ 2 + 1 / 2 * secondaryZetaReal 4 * x ^ 4) /
@@ -898,7 +896,7 @@ theorem Z5_xi_integrand_eq (x : ℝ) :
             secondaryZetaReal 2 * x ^ 2 + 1 / 2 * secondaryZetaReal 4 * x ^ 4) / x ^ 6) := by
   rw [centeredLogXi_def, xiRatio_def]
 
-/-- Derivative integrand identity `\label{eq:Z5quick}` / `\label{eq:Z5derivative}` for $Z(5)$
+/-- Derivative integrand identity Eq. (5.6) / Eq. (6.20) for $Z(5)$
 ($x \ne 0$). -/
 theorem Z5_derivative_integrand_eq {x : ℝ} (hx : x ≠ 0) :
     (-1 : ℝ) ^ 2 / (Real.pi * ((2 * 2 - 1)‼ : ℝ)) *
@@ -912,7 +910,7 @@ theorem Z5_derivative_integrand_eq {x : ℝ} (hx : x ≠ 0) :
   norm_num
   field_simp [hx, Real.pi_ne_zero]
 
-/-- Ordinary-$\xi$ integrand identity `\label{eq:Z5ordinaryxi}` for $Z(5)$ ($x \ne 0$). -/
+/-- Ordinary-$\xi$ integrand identity Eq. (6.21) for $Z(5)$ ($x \ne 0$). -/
 theorem Z5_ordinaryxi_integrand_eq {x : ℝ} (hx : x ≠ 0) :
     1 / (3 * Real.pi) * (iteratedDeriv 3 centeredLogXi x / x ^ 3 -
         3 * iteratedDeriv 2 centeredLogXi x / x ^ 4 +
@@ -936,7 +934,7 @@ theorem Z5_ordinaryxi_integrand_eq {x : ℝ} (hx : x ≠ 0) :
   field_simp [hx, hξ, Real.pi_ne_zero]
   ring
 
-/-- Remainder integrand identity `\label{eq:Z7remainder}` for $Z(7)$. -/
+/-- Remainder integrand identity Eq. (6.25) for $Z(7)$. -/
 theorem Z7_remainder_integrand_eq (x : ℝ) :
     (-1 : ℝ) ^ 3 * (2 * 3 + 1 : ℝ) / Real.pi *
         ((centeredLogXi x - evenTaylorPoly 3 x) / x ^ 8) =
@@ -946,7 +944,7 @@ theorem Z7_remainder_integrand_eq (x : ℝ) :
   rw [evenTaylorPoly_three_eq]
   ring
 
-/-- Direct $\xi$-function integrand identity `\label{eq:Z7xi}` for $Z(7)$. -/
+/-- Direct $\xi$-function integrand identity Eq. (6.26) for $Z(7)$. -/
 theorem Z7_xi_integrand_eq (x : ℝ) :
     7 / Real.pi *
         ((secondaryZetaReal 2 * x ^ 2 - 1 / 2 * secondaryZetaReal 4 * x ^ 4 +
@@ -957,7 +955,7 @@ theorem Z7_xi_integrand_eq (x : ℝ) :
             Real.log ((riemannXi ((x : ℂ) + 1 / 2)).re / (riemannXi (1 / 2)).re)) / x ^ 8) := by
   rw [centeredLogXi_def, xiRatio_def]
 
-/-- Derivative integrand identity `\label{eq:Z7quick}` / `\label{eq:Z7derivative}` for $Z(7)$
+/-- Derivative integrand identity Eq. (5.7) / Eq. (6.27) for $Z(7)$
 ($x \ne 0$). -/
 theorem Z7_derivative_integrand_eq {x : ℝ} (hx : x ≠ 0) :
     (-1 : ℝ) ^ 3 / (Real.pi * ((2 * 3 - 1)‼ : ℝ)) *
@@ -972,7 +970,7 @@ theorem Z7_derivative_integrand_eq {x : ℝ} (hx : x ≠ 0) :
   norm_num
   field_simp [hx, Real.pi_ne_zero]
 
-/-- Ordinary-$\xi$ integrand identity `\label{eq:Z7ordinaryxi}` for $Z(7)$ ($x \ne 0$). -/
+/-- Ordinary-$\xi$ integrand identity Eq. (6.28) for $Z(7)$ ($x \ne 0$). -/
 theorem Z7_ordinaryxi_integrand_eq {x : ℝ} (hx : x ≠ 0) :
     -(1 / (15 * Real.pi)) * (iteratedDeriv 4 centeredLogXi x / x ^ 4 -
         6 * iteratedDeriv 3 centeredLogXi x / x ^ 5 +

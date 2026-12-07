@@ -64,9 +64,9 @@ $T_i = 0$, and the symmetric optimal tagging procedure and expected reward.
 
 ## Source correspondence
 
-Formalizes Section 5 (`\label{sec: STF}`, lines 350–452) of `arXiv:2608.29390v1`: unconditional
-site occupancy (`\eqref{eq: uncond prob Ti}`), Proposition 3 (`\label{Lem1b}`, `\eqref{psx}`),
-Proposition 4 (`\label{Lem2}`, sufficiency identity `\eqref{alx}`), Theorem 2, Algorithm 3, and the
+Formalizes Section 5 (lines 350–452) of `arXiv:2608.29390v1`: unconditional
+site occupancy (Eq. (17)), Proposition 3 (Eq. (18)),
+Proposition 4 (sufficiency identity at line 415), Theorem 2, Algorithm 3, and the
 optimal symmetric expected reward formula (line 450).
 
 ## Formalization Notes
@@ -115,7 +115,7 @@ theorem tfSymmMeasure_def (n k : ℕ) (hk : k ≤ n) (a b : ℝ) (ha : a ∈ Set
     tfSymmMeasure n k hk a b ha hb = tfIdentMeasure a b ha hb (tfUniformPrior n k hk) := by rfl
 
 /-- `tfSymmMeasure` is a probability measure on `TFAllocation n k × TFSignal n`. -/
-instance instIsProbabilityMeasureTfSymmMeasure (n k : ℕ) (hk : k ≤ n) (a b : ℝ)
+scoped instance instIsProbabilityMeasureTfSymmMeasure (n k : ℕ) (hk : k ≤ n) (a b : ℝ)
     (ha : a ∈ Set.Icc 0 1) (hb : b ∈ Set.Icc 0 1) :
     IsProbabilityMeasure (tfSymmMeasure n k hk a b ha hb) :=
   instIsProbabilityMeasureTfIdentMeasure a b ha hb (tfUniformPrior n k hk)

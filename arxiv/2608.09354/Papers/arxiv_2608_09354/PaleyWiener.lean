@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Anton Tselishchev, "A new example of
    crystalline-type measure with unit masses and an application to tiling of the real line by
-   translates of a function", arXiv:2608.09354v5, https://arxiv.org/abs/2608.09354. Original paper
+   translates of a function", arXiv:2608.09354v1, https://arxiv.org/abs/2608.09354. Original paper
    copyright (c) 2026 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -33,7 +33,7 @@ import Mathlib.Tactic.Ring
 Entire Fourier--Laplace extension `F(z) = ∫_ℝ exp(2 π i x z) f(x) dx` of a compactly supported
 Schwartz function `f ∈ 𝓢(ℝ, ℂ)`, polynomial strip decay `|F(z)| ≤ C / (1 + ‖z‖²)`, Cauchy
 horizontal contour shift, and upper/lower trigonometric denominator bounds for
-`Φ(z) = sin(π ω₁ z) sin(π ω₂ z) sin(π ω₃ z)` in Anton Tselishchev's proof (`arXiv:2608.09354v5`).
+`Φ(z) = sin(π ω₁ z) sin(π ω₂ z) sin(π ω₃ z)` in Anton Tselishchev's proof (`arXiv:2608.09354v1`).
 
 ## Main declarations
 
@@ -54,7 +54,7 @@ horizontal contour shift, and upper/lower trigonometric denominator bounds for
 
 ## Source correspondence
 
-From `cryst_and_tiling_v5.tex` (`arXiv:2608.09354v5`):
+From `cryst_and_tiling_v5.tex` (`arXiv:2608.09354v1`):
 * Section 2.2 (lines 325–361): `paleyWienerExt` (`\label{eq:fourier_transform}`),
   `neg_four_pi_sq_mul_sq_mul_paleyWienerExt`, `exists_bound_paleyWienerExt_strip`
   (`\label{eq:F_decay}`, `\label{eq:F_decay_strip}`), `phiTrig`, `inv_phiTrig_eq_upper`

@@ -12,6 +12,8 @@ module
 
 public import Papers.arxiv_2610_22189.Stability
 
+import Mathlib.Analysis.Calculus.ContDiff.Basic
+
 /-!
 # Physical Stability Remarks, Geometric Design, and Non-Vacuity Witness
 
@@ -27,7 +29,7 @@ axioms.
   counterexample refuting the literal Eq. (58) friction margin (`manuscript.tex:785`), exposing
   both the uncancelled `1 / √2` factor and the omitted `K_{43} = λ_4⁻¹ = L_s` factor.
 * `Papers.arxiv_2610_22189.remark_geometric_design_const_areas`: constant-area geometric design
-  summary (`manuscript.tex:790–792`, , ).
+  summary (`manuscript.tex:790–792`).
 * `Papers.arxiv_2610_22189.stability_nonvacuous_physical_witness`: concrete physical instantiation
   on `table1KelvinVoigtRheology` (`ε = 10⁻⁶ > 0`) and vertical `table1WellboreGeometry`.
 
@@ -61,7 +63,7 @@ margin `M₀ < 1` together with the repaired Eq. (58) friction margin guarantees
 `spectralRadius ℂ (Θ.map Complex.ofRealHom) < 1` and `Θ.IsSchurStable`. -/
 theorem remark_friction_stability_margin {n₁ n₂ : ℕ} (G : WellboreGeometry)
     (R : KelvinVoigtRheology n₁ n₂) (Dp Da Db : ℝ → ℝ → ℝ)
-    (hθp_flat : ∀ z ∈ Icc (0 : ℝ) 1, derivWithin G.θp (Icc 0 1) z = 0)
+    (hθp_flat : ∀ z ∈ Icc (0 : ℝ) 1, HasDerivWithinAt G.θp 0 (Icc 0 1) z)
     {μ₂ : ℝ → ℝ} (hμ₂_cont : ContinuousOn μ₂ (Icc 0 1))
     {wBar φ0 : Fin 4 → ℝ} {ψ φ : Fin 4 → Fin 4 → ℝ} {η : Fin 4 → Fin 3 → ℝ}
     (hψ_nn : ∀ i j, 0 ≤ ψ i j) (hφ_nn : ∀ i j, 0 ≤ φ i j) (hη : IsEtaPartition η)
@@ -97,7 +99,7 @@ theorem remark_friction_stability_margin {n₁ n₂ : ℕ} (G : WellboreGeometry
         spectralRadius ℂ (Θ.map Complex.ofRealHom) < 1 ∧ Θ.IsSchurStable) := by
   intro φf Θ₀ Θ
   have hsin_cont : ContinuousOn (fun ζ ↦ |Real.sin (G.θp ζ)|) (Icc 0 1) :=
-    (Real.continuous_sin.comp_continuousOn G.hθp_c1.continuousOn).abs
+    (Real.continuous_sin.comp_continuousOn G.hθp_cont).abs
   have hsin_bdd : BddAbove ((fun ζ ↦ |Real.sin (G.θp ζ)|) '' Icc 0 1) :=
     (isCompact_Icc.image_of_continuousOn hsin_cont).bddAbove
   have hsin_nn : 0 ≤ sSup ((fun ζ ↦ |Real.sin (G.θp ζ)|) '' Icc 0 1) :=
@@ -158,7 +160,7 @@ theorem remark_friction_stability_margin {n₁ n₂ : ℕ} (G : WellboreGeometry
                   G.Aa z * G.annulusInnerDrag Da (G.relVelAnnulus (u 3) (u 7) z) z) /
                 (G.As z * G.ρs) :=
           fun _ ↦ rfl
-        rw [hp3 (Xp z), hp3 0, hθp_flat z hz]
+        rw [hp3 (Xp z), hp3 0, (hθp_flat z hz).derivWithin (uniqueDiffOn_Icc zero_lt_one z hz)]
         simp only [Pi.zero_apply, mul_zero, zero_div, add_zero]
         have hAs_ne : G.As z ≠ 0 := (G.hAs_pos hz).ne'
         have hρs_ne : G.ρs ≠ 0 := G.hρs.ne'
@@ -299,9 +301,13 @@ def horizontalConstGeometry (Ls : ℝ) (hLs : 0 < Ls) : WellboreGeometry where
   hdb_pos := fun _ _ ↦ by norm_num
   hAa_pos := fun _ _ ↦ by positivity
   hAb_pos := fun _ _ ↦ by positivity
-  hdp_c1 := contDiffOn_const; hdai_c1 := contDiffOn_const; hdao_c1 := contDiffOn_const
-  hdb_c1 := contDiffOn_const; hAa_c1 := contDiffOn_const; hAb_c1 := contDiffOn_const
-  hθp_c1 := contDiffOn_const; hθb_cont := continuousOn_const
+  hdp_c1 := by exact contDiffOn_const
+  hdai_c1 := by exact contDiffOn_const
+  hdao_c1 := by exact contDiffOn_const
+  hdb_c1 := by exact contDiffOn_const
+  hAa_c1 := by exact contDiffOn_const
+  hAb_c1 := by exact contDiffOn_const
+  hθp_cont := continuousOn_const; hθb_cont := continuousOn_const
 
 /-- Single-branch Generalized Kelvin-Voigt rheology (`n₁ = 1, n₂ = 0`, `k̄_0 = 1`, `τ_{1,1} = 1`,
 `c̄_{1,1} = 2`, `ε = 1 > 0`, `μ(v, z) = 1 + |v|_1`) with spectral dissipation rate `q_f ≡ 1` and
@@ -444,7 +450,7 @@ theorem counterexample_paper_friction_margin_eq34 {Ls : ℝ} (hLs : 1 ≤ Ls) :
     0 < R.ε ∧ 0 < G.grav ∧ G.ρ < G.ρs ∧
     (∀ v, ∀ z ∈ Icc (0 : ℝ) 1, R.μ v z ≤ 1 + μ₂ z * regAbs R.ε v) ∧
     IsEtaPartition η ∧
-    (∀ z ∈ Icc (0 : ℝ) 1, derivWithin G.θp (Icc 0 1) z = 0) ∧
+    (∀ z ∈ Icc (0 : ℝ) 1, HasDerivWithinAt G.θp 0 (Icc 0 1) z) ∧
     (∀ (X : FrBDIdx 1 0 → ℝ) (w : Fin 8 → ℝ), ∀ z ∈ Icc (0 : ℝ) 1, ∀ i : Fin 4,
       ‖riemannPair (G.pdeRiemannSource 0 0 0 X w z) i‖ = φf i * |X (.inl ())|) ∧
     Θ₀ = 0 ∧
@@ -472,8 +478,10 @@ theorem counterexample_paper_friction_margin_eq34 {Ls : ℝ} (hLs : 1 ≤ Ls) :
   have hd_c : ∀ {f : ℝ → ℝ} (c : ℝ), (∀ ζ, f ζ = c) →
       ∀ z : ℝ, derivWithin f (Icc (0 : ℝ) 1) z = 0 := fun {f} c hf z ↦ by
     rw [show f = fun _ ↦ c from funext hf]; exact congr_fun (derivWithin_const (Icc 0 1) c) z
-  have hθp_flat : ∀ z ∈ Icc (0 : ℝ) 1, derivWithin G.θp (Icc 0 1) z = 0 :=
-    fun z _ ↦ hd_c (Real.pi / 2) (fun _ ↦ rfl) z
+  have hθp_flat : ∀ z ∈ Icc (0 : ℝ) 1, HasDerivWithinAt G.θp 0 (Icc 0 1) z :=
+    fun z _ ↦ hasDerivWithinAt_const z (Icc (0 : ℝ) 1) (Real.pi / 2)
+  have hθp_deriv : ∀ z ∈ Icc (0 : ℝ) 1, derivWithin G.θp (Icc 0 1) z = 0 :=
+    fun z hz ↦ (hθp_flat z hz).derivWithin (uniqueDiffOn_Icc zero_lt_one z hz)
   have hAp_f : ∀ z, derivWithin G.Ap (Icc 0 1) z = 0 := hd_c (Real.pi / 4 * 1 ^ 2) fun _ ↦ rfl
   have hAi_f : ∀ z, derivWithin G.Ai (Icc 0 1) z = 0 := hd_c (Real.pi / 4 * 2 ^ 2) fun _ ↦ rfl
   have hAs_f : ∀ z, derivWithin G.As (Icc 0 1) z = 0 :=
@@ -524,7 +532,7 @@ theorem counterexample_paper_friction_margin_eq34 {Ls : ℝ} (hLs : 1 ≤ Ls) :
             (u 2 * derivWithin G.Ai (Icc 0 1) z - u 0 * derivWithin G.Ap (Icc 0 1) z) +
           (G.Ap z * 0 + G.Aa z * G.annulusInnerDrag 0 (G.relVelAnnulus (u 3) (u 7) z) z) /
             (G.As z * G.ρs) = (1 / 5 : ℝ) * X (.inl ())
-        rw [hAs_f, hθp_flat z hz, hsp, hcp, hAi_f, hAp_f, hDi]
+        rw [hAs_f, hθp_deriv z hz, hsp, hcp, hAi_f, hAp_f, hDi]
         have hAs_ne : G.As z ≠ 0 := (G.hAs_pos hz).ne'
         have hρ : G.ρ = 4 := rfl; have hρs : G.ρs = 5 := rfl; have hg : G.grav = 1 := rfl
         simp only [hρ, hρs, hg, mul_zero, add_zero, zero_add, sub_zero, zero_div, mul_one]
@@ -610,8 +618,8 @@ theorem counterexample_paper_friction_margin_eq34 {Ls : ℝ} (hLs : 1 ≤ Ls) :
 
 /-! ### 2. Constant-area geometric design summary (`manuscript.tex:790–792`) -/
 
-/-- **Geometric design summary** (`manuscript.tex:790–792`, ,
-): every area-transition gain profile satisfies `1 ≤ areaGainProfile a`,
+/-- **Geometric design summary** (`manuscript.tex:790–792`): every area-transition gain
+profile satisfies `1 ≤ areaGainProfile a`,
 and when `A_p, A_a, A_b` are spatially constant on `[0, 1]`, `G.paperK` attains its minimal unit
 bounds `(1, 1, λ_i⁻¹)`, `G.pdeRiemannSource` reduces pair-wise to `G.pdeBaseSource`, and
 `repairedK` relates to `G.paperK` by `(√2, √2, 1)`. -/
@@ -658,7 +666,7 @@ theorem stability_nonvacuous_physical_witness :
     let G : WellboreGeometry :=
       { table1WellboreGeometry with
         θp := fun _ ↦ 0
-        hθp_c1 := contDiffOn_const }
+        hθp_cont := continuousOn_const }
     let Gsrc := G.pdeRiemannSource
       (WellboreGeometry.laminarViscousDrag G.Ap G.dHydP 0)
       (WellboreGeometry.laminarViscousDrag G.Aa G.dHydA 0)
@@ -704,8 +712,10 @@ theorem stability_nonvacuous_physical_witness :
       change (0 : ℝ) < 981 / 100
       norm_num
     exact (mul_pos hAp0 hg0).ne'
-  have hθp_flat : ∀ z ∈ Icc (0 : ℝ) 1, derivWithin G.θp (Icc 0 1) z = 0 := fun z _ ↦
-    congr_fun (derivWithin_const (Icc (0 : ℝ) 1) (0 : ℝ)) z
+  have hθp_flat : ∀ z ∈ Icc (0 : ℝ) 1, HasDerivWithinAt G.θp 0 (Icc 0 1) z := fun z _ ↦
+    hasDerivWithinAt_const z (Icc (0 : ℝ) 1) (0 : ℝ)
+  have hθp_deriv : ∀ z ∈ Icc (0 : ℝ) 1, derivWithin G.θp (Icc 0 1) z = 0 := fun z hz ↦
+    (hθp_flat z hz).derivWithin (uniqueDiffOn_Icc zero_lt_one z hz)
   obtain ⟨hG_cont, ⟨L_G, hLG_nn, hGL⟩, _⟩ :=
     G.pdeRiemannSource_linearGrowth_of_straight_laminar 1 1 0 0 0 hθp_flat
   have hG_lip : ∀ M ≥ 0, ∃ L ≥ 0, ∀ z ∈ Icc (0 : ℝ) 1, ∀ X₁ w₁ X₂ w₂,
@@ -745,7 +755,7 @@ theorem stability_nonvacuous_physical_witness :
       change (G.ρs - G.ρ) * G.grav * G.As z * Real.sin (G.θp z) +
         G.effectiveTension u z / G.Ls * derivWithin G.θp (Icc 0 1) z = 0
       have hθz : G.θp z = 0 := rfl
-      simp only [hθz, Real.sin_zero, mul_zero, hθp_flat z hz, add_zero]
+      simp only [hθz, Real.sin_zero, mul_zero, hθp_deriv z hz, add_zero]
     have hfs : ∀ (X1 : FrBDIdx 1 1 → ℝ) (u : Fin 8 → ℝ), G.contactFrictionForce X1 u z = 0 :=
       fun X1 u ↦ by
         change G.normalContactLoad u z * X1 (.inl ()) = 0
@@ -878,23 +888,27 @@ theorem stability_nonvacuous_physical_witness :
     · have hi : ¬(i.1 + 4 < 4) := by omega
       change (if i.1 + 4 < 4 then (1 : ℝ) else 1 - 1) = 0
       simp [hi]
-  obtain ⟨wBar, X, w, hwBar_pos, hsol, hbox, Θ_X, _, Θ_w, _, γ, _, δ, _, hiss⟩ :=
-    global_iss_of_unrestricted_smallGain R G.waveSpeed_pos hμ₁_cont hμ₂_cont hμ₁_nn hgrowth
-      hμ_lip (fun _ ↦ le_rfl) (fun _ _ ↦ le_rfl) (fun _ ↦ zero_le_one) (fun _ _ ↦ le_rfl)
-      (fun _ ↦ le_rfl) hη hρ hG_cont hG_lip hG_symm hG_global continuous_const
-      ⟨0, le_rfl, fun _ _ _ _ _ ↦ by simp [H, l1NormW_eq_sum]⟩
-      continuousOn_const ⟨0, fun _ ⟨_, _, he⟩ ↦ he ▸ by simp [H]⟩
-      (fun wp _ _ i ↦ by
-        have hz : ‖riemannPair (0 : Fin 8 → ℝ) i‖ = 0 := by
-          have hp : riemannPair (0 : Fin 8 → ℝ) i = 0 := by ext r; fin_cases r <;> rfl
-          rw [hp, norm_zero]
-        change ‖riemannPair (0 : Fin 8 → ℝ) i‖ ≤ _
-        rw [hz]
-        exact add_nonneg (mul_nonneg le_rfl (norm_nonneg _))
-          (Finset.sum_nonneg fun _ _ ↦ mul_nonneg le_rfl (riemannSubsysNorm_nonneg wp _)))
+  have hH_global : ∀ (wp : ℝ → Fin 8 → ℝ) (u : Fin 3 → ℝ),
+      ContinuousOn wp (Icc 0 1) → ∀ i : Fin 4,
+        ‖riemannPair (H (wPos (wp 1)) (wNeg (wp 0)) u) i‖ ≤
+          ψ0 i * ‖WithLp.toLp 2 (H 0 0 u)‖ + ∑ j : Fin 4, ψ i j * riemannSubsysNorm wp j := by
+    intro wp u _ i
+    have hz : riemannPair (H (wPos (wp 1)) (wNeg (wp 0)) u) i = 0 := by
+      ext r; fin_cases r <;> rfl
+    rw [hz, norm_zero]
+    exact add_nonneg (mul_nonneg le_rfl (norm_nonneg _))
+      (Finset.sum_nonneg fun _ _ ↦ mul_nonneg le_rfl (riemannSubsysNorm_nonneg wp _))
+  obtain ⟨Θ_X, hΘX, Θ_w, hΘw, γ, hγ, δ, hδ, hglob⟩ :=
+    global_iss_of_unrestricted_smallGain (H := H) R hε_pos G.waveSpeed_pos hμ₁_cont hμ₂_cont hμ₁_nn
+      hgrowth hμ_lip (fun _ ↦ le_rfl) (fun _ _ ↦ le_rfl) (fun _ ↦ zero_le_one)
+      (fun _ _ ↦ le_rfl) (fun _ ↦ le_rfl) hη hρ hG_cont hG_lip hG_symm hG_global
+      continuous_const
+      ⟨0, le_rfl, fun _ _ _ _ _ ↦ by dsimp only [H]; simp [l1NormW_eq_sum]⟩ hH_global
+  obtain ⟨wBar, X, w, hwBar_pos, hsol, hbox, hiss⟩ :=
+    hglob continuousOn_const ⟨0, fun _ ⟨_, _, he⟩ ↦ he ▸ by simp [H]⟩
       hX₀_cont hw₀_cont hcompat
   exact ⟨hε_pos, hX0_ne, hw0_ne, hG0_ne, wBar, X, w, hwBar_pos, hsol,
     fun t ht ↦ ⟨hbox t ht, riemannStrictBox_subset_riemannBox wBar (hbox t ht)⟩,
-    Θ_X, ‹_›, Θ_w, ‹_›, γ, ‹_›, δ, ‹_›, fun t ht ↦ hiss t ht⟩
+    Θ_X, hΘX, Θ_w, hΘw, γ, hγ, δ, hδ, fun t ht ↦ hiss t ht⟩
 
 end Papers.arxiv_2610_22189

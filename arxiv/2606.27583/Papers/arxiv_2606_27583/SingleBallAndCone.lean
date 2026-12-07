@@ -10,9 +10,13 @@ module
    authors is implied. See README.md.
 -/
 
+public import Mathlib.Analysis.Complex.Basic
+public import Mathlib.Analysis.Convex.Basic
 public import Mathlib.LinearAlgebra.FiniteDimensional.Defs
-public import Papers.arxiv_2606_27583.HomotopyUnion
-public import Papers.arxiv_2606_27583.RayTimes
+public import Mathlib.Topology.Homotopy.Contractible
+import Papers.arxiv_2606_27583.HomotopyUnion
+import Papers.arxiv_2606_27583.RayTimes
+import Mathlib.Analysis.Complex.OperatorNorm
 import Mathlib.Analysis.LocallyConvex.Separation
 import Mathlib.Analysis.Normed.Module.FiniteDimension
 import Mathlib.Analysis.SpecialFunctions.Trigonometric.Inverse
@@ -540,6 +544,18 @@ theorem contractibleSpace_ball_diff_closedBall {X : Type*} [NormedAddCommGroup X
         norm_num [clamp]
       rw [hclamp1, HV.apply_one]
       rfl
+
+/-- Lemma 3.1 of Ilyukhin (`arXiv:2606.27583`) for finite-dimensional complex normed spaces
+(Definition 2.1, `main.tex:86`): if `B = Metric.closedBall xB rB` and `A = Metric.ball xA rA`
+with `rA < rB` and `A \ B` is nonempty, then `A \ B` is contractible. -/
+theorem contractibleSpace_ball_diff_closedBall_complex {X : Type*} [NormedAddCommGroup X]
+    [NormedSpace ℂ X] [FiniteDimensional ℂ X] {xB xA : X} {rB rA : ℝ}
+    (hr : rA < rB) (hne : (Metric.ball xA rA \ Metric.closedBall xB rB).Nonempty) :
+    ContractibleSpace (↥(Metric.ball xA rA \ Metric.closedBall xB rB)) := by
+  have : FiniteDimensional ℝ ℂ :=
+    (Complex.equivRealProdCLM.symm : (ℝ × ℝ) ≃L[ℝ] ℂ).toLinearEquiv.finiteDimensional
+  have : FiniteDimensional ℝ X := Module.Finite.trans ℂ X
+  exact contractibleSpace_ball_diff_closedBall hr hne
 
 end Lemma31
 
@@ -1083,6 +1099,26 @@ theorem convexConeProperty_of_finrank_eq_two {X : Type*} [NormedAddCommGroup X]
   rw [hcone_iff] at hy₁ hy₂ ⊢
   rw [map_add, map_smul, map_smul]
   exact hconeW_conv hy₁ hy₂ ha hb hab
+
+/-- Lemma 3.3 of Ilyukhin (`arXiv:2606.27583`) for one-dimensional complex normed spaces: viewing
+`X` as a two-dimensional real normed space (`Module.finrank ℝ X = 2`), `X` satisfies the convex
+cone property. -/
+theorem convexConeProperty_of_finrank_complex_eq_one {X : Type*} [NormedAddCommGroup X]
+    [NormedSpace ℂ X] [FiniteDimensional ℂ X] (hdim : Module.finrank ℂ X = 1) :
+    ConvexConeProperty X := by
+  have : FiniteDimensional ℝ ℂ :=
+    (Complex.equivRealProdCLM.symm : (ℝ × ℝ) ≃L[ℝ] ℂ).toLinearEquiv.finiteDimensional
+  have : FiniteDimensional ℝ X := Module.Finite.trans ℂ X
+  have hfin2 : Module.finrank ℝ ℂ = 2 := by
+    rw [Complex.equivRealProdCLM.toLinearEquiv.finrank_eq, Module.finrank_prod, Module.finrank_self]
+  have hdimR : Module.finrank ℝ X = 2 := by
+    rw [← Module.finrank_mul_finrank ℝ ℂ X, hfin2, hdim, mul_one]
+  exact convexConeProperty_of_finrank_eq_two hdimR
+
+/-- Lemma 3.3 of Ilyukhin (`arXiv:2606.27583`) for `ℂ`: the complex plane satisfies the convex
+cone property. -/
+theorem convexConeProperty_complex : ConvexConeProperty ℂ :=
+  convexConeProperty_of_finrank_complex_eq_one (Module.finrank_self ℂ)
 
 end Lemma33
 

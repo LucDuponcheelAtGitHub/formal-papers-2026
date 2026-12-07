@@ -23,7 +23,7 @@ import Mathlib.Analysis.InnerProductSpace.Calculus
 Formalization of the distributed online constrained convex optimization setup with nonseparable
 cost and constraint functions, the regularity and network consensus assumptions, and the
 Distributed Online Primal-Dual with Belief Consensus (DOPBC) algorithm from Pan, Lei, Zuo, Bian,
-and Li (`arXiv:2602.10452v1`).
+and Li (`arXiv:2602.10452v2`).
 
 ## Main declarations
 
@@ -50,7 +50,7 @@ and Li (`arXiv:2602.10452v1`).
 
 ## Source correspondence
 
-Corresponds to `main.tex` (`arXiv:2602.10452v1`):
+Corresponds to `main.tex` (`arXiv:2602.10452v2`):
 
 - Section 2: `AgentSpace`, `JointSpace`, `jointActionSet`,
   `feasibleComparatorSet`, `exists_isMinOn_cumCost`.
@@ -66,7 +66,7 @@ Corresponds to `main.tex` (`arXiv:2602.10452v1`):
 
 ## Formalization Notes
 
-In `main.tex` (`arXiv:2602.10452v1`), Algorithm 1 writes the local dual update as projection
+In `main.tex` (`arXiv:2602.10452v2`), Algorithm 1 writes the local dual update as projection
 onto the nonnegative
 orthant `ℝ^m_{≥ 0}`, whereas Assumption 1(3) and the convergence analysis
 project onto the compact box `Λ = [0, Λ_max]^m`. Here `dualBeliefUpdate` projects onto

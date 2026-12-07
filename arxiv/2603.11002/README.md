@@ -1,5 +1,7 @@
 # Global Dynamics and Bifurcation Analysis of a Chemostat Model with Obligate Mutualism and Mortality
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 ## Formalization Notes
 
 The notes below record mathematical inaccuracies identified in the compiled preprint `arXiv:2603.11002v1` (`MFS-HAL-ArXiv-2026-03-11.tex`), along with the compiling genuine-carrier counterexamples in [`Counterexamples.lean`](Papers/arxiv_2603_11002/Counterexamples.lean) and exact repairs formalized in this repository.

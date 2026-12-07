@@ -1,5 +1,7 @@
 # Formalization of `arXiv:2605.27214`
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Complete, `sorry`-free Lean 4 formalization of Sebastian Caballero and Diego Villamizar,
 *"On the cycle structure of the symmetric tensor power of permutations"* (`arXiv:2605.27214v1`),
 with all declarations placed inside `namespace Papers.arxiv_2605_27214` and proved strictly

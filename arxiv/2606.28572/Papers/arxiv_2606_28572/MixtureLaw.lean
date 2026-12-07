@@ -15,8 +15,8 @@ public import PaperLib.Probability.Kernel.Mixture
 /-!
 # Depth Mixture Law and Implied Mixing-Weight Calibration
 
-Formalizes Equation `\ref{eq:mixture}`, Proposition `\ref{prop:mixture}`, and the implied
-mixture-weight estimators and cross-metric affine predictions of Appendix `\ref{sec:lambda-fit}`
+Formalizes Equation (1) (`eq:mixture`), Proposition 2.1 (`prop:mixture`), and the implied
+mixture-weight estimators and cross-metric affine predictions of Appendix F (`sec:lambda-fit`)
 from Rodrigo Mendoza-Smith, *Geometric Measurements of the Axiom of Choice in Neural Proof
 Embeddings* (`arXiv:2606.28572v1`).
 
@@ -71,24 +71,23 @@ Specifically:
 
 ## Source correspondence
 
-- Section 1: `depthMixture`, `isProbabilityMeasure_depthMixture`,
-  `depthMixture_zero`, `depthMixture_one`, `depthMixture_eq_sub_add`.
-- Section 3: `integral_depthMixture`, `integral_depthMixture_affine`,
+- Introduction (Eq. 1): `depthMixture`, `isProbabilityMeasure_depthMixture`,
+  `depthMixture_zero`, `depthMixture_one`, `depthMixture_real`.
+- Section 2 (`prop:mixture`): `integral_depthMixture`, `integral_depthMixture_affine`,
   `integral_reconLoss_depthMixture`, `superlevelContainment_depthMixture`,
   `outsideRate_depthMixture`, `distributionalAuc_depthMixture`,
-  `mixture_law_depth_stratified_measurements`, `depthMixture_antitone_expectation`.
-- Appendix E: `affineRescale`, `impliedLambdaAuc`,
+  `mixture_law_depth_stratified_measurements`, `integral_depthMixture_mono`.
+- Appendix F: `affineRescale`, `impliedLambdaAuc`,
   `impliedLambdaLoss`, `impliedLambdaContainment`, `impliedLambdaAuc_eq_div`,
   `impliedLambdaLoss_eq_div`, `impliedLambdaContainment_eq_div`, `predictLossFromAuc`,
-  `predictContainmentFromAuc`, `predictLossFromAuc_eq`, `predictContainmentFromAuc_eq`,
-  `sq_error_rmse_zero_of_mixture`.
+  `predictContainmentFromAuc`, `predictLossFromAuc_eq`, `predictContainmentFromAuc_eq`.
 
 ## Formalization Notes
 
 None.
 -/
 
-@[expose] public section
+public section
 
 open MeasureTheory ProbabilityTheory
 open scoped ENNReal
@@ -109,7 +108,7 @@ noncomputable def depthMixture (lambda : ℝ) (P R : Measure X) : Measure X :=
 
 /-- Unfolding lemma for `depthMixture`. -/
 lemma depthMixture_def (lambda : ℝ) (P R : Measure X) :
-    depthMixture lambda P R = binaryMixtureMeasure (1 - lambda) P R := rfl
+    depthMixture lambda P R = binaryMixtureMeasure (1 - lambda) P R := by rfl
 
 /-- Evaluation of `depthMixture` on a measurable or arbitrary set `s : Set X` when
 `lambda ∈ [0, 1]`. -/
@@ -336,7 +335,7 @@ noncomputable def affineRescale (m₀ m₁ m : ℝ) : ℝ :=
   (m - m₀) / (m₁ - m₀)
 
 /-- Unfolding lemma for `affineRescale`. -/
-lemma affineRescale_def (m₀ m₁ m : ℝ) : affineRescale m₀ m₁ m = (m - m₀) / (m₁ - m₀) := rfl
+lemma affineRescale_def (m₀ m₁ m : ℝ) : affineRescale m₀ m₁ m = (m - m₀) / (m₁ - m₀) := by rfl
 
 @[simp]
 lemma affineRescale_left (m₀ m₁ : ℝ) : affineRescale m₀ m₁ m₀ = 0 := by
@@ -353,7 +352,7 @@ noncomputable def impliedLambdaAuc (auc₂ aucD : ℝ) : ℝ :=
 
 /-- Unfolding lemma for `impliedLambdaAuc`. -/
 lemma impliedLambdaAuc_def (auc₂ aucD : ℝ) :
-    impliedLambdaAuc auc₂ aucD = (aucD - 1 / 2) / (auc₂ - 1 / 2) := rfl
+    impliedLambdaAuc auc₂ aucD = (aucD - 1 / 2) / (auc₂ - 1 / 2) := by rfl
 
 /-- Implied mixture weight estimated from depth-`d` reconstruction loss
 (`\hat{\lambda}^{\mathrm{loss}}_d = (\ell_d - \ell_{\mathrm{con}}) / (\ell_{\le 2} -
@@ -363,7 +362,7 @@ noncomputable def impliedLambdaLoss (ellCon ell₂ ellD : ℝ) : ℝ :=
 
 /-- Unfolding lemma for `impliedLambdaLoss`. -/
 lemma impliedLambdaLoss_def (ellCon ell₂ ellD : ℝ) :
-    impliedLambdaLoss ellCon ell₂ ellD = (ellD - ellCon) / (ell₂ - ellCon) := rfl
+    impliedLambdaLoss ellCon ell₂ ellD = (ellD - ellCon) / (ell₂ - ellCon) := by rfl
 
 /-- Implied mixture weight estimated from depth-`d` `S_{90}` containment (`\hat{\lambda}^{S_{90}}_d
 = (0.90 - c_d) / (0.90 - c_2)`). -/
@@ -372,7 +371,7 @@ noncomputable def impliedLambdaContainment (cCon c₂ cD : ℝ) : ℝ :=
 
 /-- Unfolding lemma for `impliedLambdaContainment`. -/
 lemma impliedLambdaContainment_def (cCon c₂ cD : ℝ) :
-    impliedLambdaContainment cCon c₂ cD = (cD - cCon) / (c₂ - cCon) := rfl
+    impliedLambdaContainment cCon c₂ cD = (cD - cCon) / (c₂ - cCon) := by rfl
 
 /-- Algebraic invariance for `0.90 - c_d` form: `impliedLambdaContainment q c₂ c_d` equals
 `(q - c_d) / (q - c₂)`. -/
@@ -446,7 +445,7 @@ def predictLossFromAuc (lamAuc ellCon ell₂ : ℝ) : ℝ :=
 
 /-- Unfolding lemma for `predictLossFromAuc`. -/
 lemma predictLossFromAuc_def (lamAuc ellCon ell₂ : ℝ) :
-    predictLossFromAuc lamAuc ellCon ell₂ = (1 - lamAuc) * ellCon + lamAuc * ell₂ := rfl
+    predictLossFromAuc lamAuc ellCon ell₂ = (1 - lamAuc) * ellCon + lamAuc * ell₂ := by rfl
 
 /-- Cross-metric prediction of `S_{90}` containment at depth `d` from the AUC-implied weight
 `\hat{\lambda}^{\mathrm{AUC}}_d`:
@@ -457,7 +456,7 @@ def predictContainmentFromAuc (lamAuc cCon c₂ : ℝ) : ℝ :=
 
 /-- Unfolding lemma for `predictContainmentFromAuc`. -/
 lemma predictContainmentFromAuc_def (lamAuc cCon c₂ : ℝ) :
-    predictContainmentFromAuc lamAuc cCon c₂ = (1 - lamAuc) * cCon + lamAuc * c₂ := rfl
+    predictContainmentFromAuc lamAuc cCon c₂ = (1 - lamAuc) * cCon + lamAuc * c₂ := by rfl
 
 /-- **Exact cross-metric prediction consistency**: when `depthMixture \lambda_d P R` governs all
 three measurements and the anchor endpoint has weight `\lambda_2 = 1`, predicting reconstruction

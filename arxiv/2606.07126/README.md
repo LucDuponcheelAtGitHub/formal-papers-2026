@@ -1,5 +1,7 @@
 # Extremal Number of Berge-$C_4$ in 3-Uniform Hypergraphs (`arXiv:2606.07126v1`)
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Complete Lean 4 formalization of Theorem 1 and all Section 2 definitions, lemmas, and inequalities from Nika Salia and Casey Tompkins, *"A note on the extremal number of Berge-$C_4$"* (`arXiv:2606.07126v1`).
 
 ## Formalization Notes

@@ -351,6 +351,18 @@ def meritDelete [DecidableEq V]
     let idx3 := idx2.bumpVersion vd
     idx3.clearOutEdges vd
 
+/-- Unfolding lemma for `meritDelete` when `vd` is currently valid. -/
+theorem meritDelete_of_invalid_false [DecidableEq V]
+    (repair : DynamicGraphIndex V bVer → V → Finset V → DynamicGraphIndex V bVer)
+    (idx : DynamicGraphIndex V bVer) {vd : V} (hvalid : idx.invalid vd = false) :
+    meritDelete repair idx vd =
+      (((repair (idx.markInvalid vd) vd
+        ((idx.markInvalid vd).snapshotOutNeighbors vd)).bumpVersion vd).clearOutEdges vd) := by
+  change (if idx.invalid vd then idx else
+    (((repair (idx.markInvalid vd) vd
+      ((idx.markInvalid vd).snapshotOutNeighbors vd)).bumpVersion vd).clearOutEdges vd)) = _
+  simp [hvalid]
+
 /-- A local repair procedure preserves the logical invalidation bitmap and global version table
 (it modifies only adjacency lists of live vertices, `main.tex:519, 537, 627-652`). -/
 def PreservesMeta (repair : DynamicGraphIndex V bVer → V → Finset V → DynamicGraphIndex V bVer) :
@@ -358,6 +370,14 @@ def PreservesMeta (repair : DynamicGraphIndex V bVer → V → Finset V → Dyna
   ∀ (idx : DynamicGraphIndex V bVer) (vd : V) (snap : Finset V) (u : V),
     (repair idx vd snap).invalid u = idx.invalid u ∧
       (repair idx vd snap).version u = idx.version u
+
+/-- Characterization of `PreservesMeta`. -/
+theorem preservesMeta_iff
+    (repair : DynamicGraphIndex V bVer → V → Finset V → DynamicGraphIndex V bVer) :
+    PreservesMeta repair ↔
+      ∀ (idx : DynamicGraphIndex V bVer) (vd : V) (snap : Finset V) (u : V),
+        (repair idx vd snap).invalid u = idx.invalid u ∧
+          (repair idx vd snap).version u = idx.version u := by rfl
 
 /-- After `meritDelete` on a currently valid vertex `vd` (with any metadata-preserving local
 repair), `vd` is logically invalid, its version has incremented by `1`, its outgoing adjacency

@@ -1,5 +1,7 @@
 # The Online Monotone Array Completion Problem (`arXiv:2606.32015v1`)
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of *The online monotone array completion problem* by Vishesh Jain, Dylan King,
 and Clayton Mizgerd (`arXiv:2606.32015v1`). Every compiled definition, algorithm, lemma,
 proposition, remark, and theorem of `arXiv:2606.32015v1` is proved under standard Lean axioms

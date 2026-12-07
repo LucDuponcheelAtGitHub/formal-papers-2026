@@ -1,7 +1,7 @@
 module
 /- Source paper attribution (adapted work):
    Adapted from: O. O. Pokutnyi, R. R. Salimov, M. V. Stefanchuk,
-   "Extremal problem of area approximation", arXiv:2607.24828 (v1),
+   "Extremal problem of area approximation", arXiv:2607.24828 (v2),
    https://arxiv.org/abs/2607.24828. Copyright (c) 2026 the authors, licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/,
    https://creativecommons.org/licenses/by/4.0/legalcode), provided without
@@ -19,7 +19,7 @@ import Mathlib.MeasureTheory.Integral.IntervalIntegral.FundThmCalculus
 
 This module formalizes Section 5 (*"Optimal approximation of a power function with one interior
 node"*) of O. O. Pokutnyi, R. R. Salimov, and M. V. Stefanchuk, *"Extremal problem of area
-approximation"* (`arXiv:2607.24828v1`), solving the planar enclosed-area minimization problem for
+approximation"* (`arXiv:2607.24828v2`), solving the planar enclosed-area minimization problem for
 $f(x) = x^m$ ($m \in \mathbb{N}$, $m \ge 2$) on $[a, b] \subseteq [0, \infty)$ over two-segment
 inscribed polygonal interpolants ($a = x_0 < x_1 < x_2 = b$):
 
@@ -69,7 +69,7 @@ inscribed polygonal interpolants ($a = x_0 < x_1 < x_2 = b$):
 
 ## Source correspondence
 
-- **Theorem 5.1 (`\label{theorem4}`, `arxivPSS.tex:679–717`)** of `arXiv:2607.24828v1`:
+- **Theorem 5.1 (`\label{theorem4}`, `arxivPSS.tex:679–717`)** of `arXiv:2607.24828v2`:
   `PiecewiseLinear.powerOneNodeOpt`, `PiecewiseLinear.powerOneNodeMinArea`,
   `PiecewiseLinear.powerOneNodeOpt_mem_Ioo`,
   `PiecewiseLinear.gradient_interiorPolygonalArea_pow_one_eq_zero_iff`,
@@ -82,11 +82,11 @@ inscribed polygonal interpolants ($a = x_0 < x_1 < x_2 = b$):
   `PiecewiseLinear.polygonalArea_pow_eq_powerOneNodeMinArea_iff`,
   `PiecewiseLinear.isLeast_polygonalArea_pow_one`, and
   `PiecewiseLinear.sInf_polygonalArea_pow_one`.
-- **Corollary 5.1 (`arxivPSS.tex:719–725`)** of `arXiv:2607.24828v1`:
+- **Corollary 5.1 (`arxivPSS.tex:719–725`)** of `arXiv:2607.24828v2`:
   `PiecewiseLinear.powerOneNodeOpt_three_zero`, `PiecewiseLinear.powerOneNodeMinArea_three_zero`,
   `PiecewiseLinear.cubicOneNodeMinArea_le_polygonalArea`, and
   `PiecewiseLinear.polygonalArea_cubic_one_eq_iff`.
-- **Remark 5.1 (`arxivPSS.tex:729–759`, `\eqref{pr1rem2}`)** of `arXiv:2607.24828v1`:
+- **Remark 5.1 (`arxivPSS.tex:729–759`, `\eqref{pr1rem2}`)** of `arXiv:2607.24828v2`:
   `PiecewiseLinear.powerOneNodeOpt_two`, `PiecewiseLinear.midpoint_pow_lt_mean_pow`, and
   `PiecewiseLinear.midpoint_lt_powerOneNodeOpt`.
 -/

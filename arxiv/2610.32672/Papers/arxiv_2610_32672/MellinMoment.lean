@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: SeungJu Lee, "The Hardy-Littlewood
    asymptotic for prime pairs of fixed even difference from a uniform zeta-ratios conjecture",
-   arXiv:2610.32672, https://arxiv.org/abs/2610.32672. Original paper copyright (c) 2026 the
+   arXiv:2610.32672v2, https://arxiv.org/abs/2610.32672v2. Original paper copyright (c) 2026 the
    author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided
    without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
    Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
@@ -18,14 +18,14 @@ import Mathlib.MeasureTheory.Integral.IntegralEqImproper
 import Mathlib.MeasureTheory.Integral.Prod
 
 /-!
-# Evaluation of the Mean Square of `Q_x(t)` (`Proposition \ref{prop:moment-formula}`, `(4.10)`)
+# Evaluation of the Mean Square of `Q_x(t)` (`Proposition 4.2`, `(4.9)`)
 
-Formalization of Section 4.3 (`\label{subsec:main-terms}`) and
-`Proposition \ref{prop:moment-formula}` (`(4.10)`) of SeungJu Lee, *The Hardy--Littlewood
+Formalization of Section 4.3 and
+`Proposition 4.2` (`(4.9)`) of SeungJu Lee, *The Hardy--Littlewood
 asymptotic for prime pairs of fixed even difference from a uniform zeta-ratios conjecture*
-(`arXiv:2610.32672`):
+(`arXiv:2610.32672v2`):
 
-- `Papers.«arxiv-2610.32672».contourRemainder_weighted_mean_sq_asymptotic`:
+- `Papers.arxiv_2610_32672.contourRemainder_weighted_mean_sq_asymptotic`:
   `∫_0^∞ g(t / T) |Q_x(t)|^2 dt = (T / 2) φ(0) ∑_n (Λ(n)^2 / n) W(n / x)^2 +`
   `(T / (2 π i)) ∫_{(2 η)} \widetilde{W^2}(z) C(z) G(1 - z) dz + O_{W, g, ε}(x^{ϑ + 1/8 + ε})`.
 
@@ -34,7 +34,7 @@ asymptotic for prime pairs of fixed even difference from a uniform zeta-ratios c
 None.
 -/
 
-@[expose] public section
+public section
 
 open Complex Real Filter Set Finset MeasureTheory Topology
 open scoped ArithmeticFunction.vonMangoldt BigOperators Interval ComplexConjugate
@@ -918,7 +918,7 @@ private lemma moment_fubini_split_eq {ϑ ν : ℝ} (hrat : ZetaRatiosHypothesis 
     exact h
   rw [hQT_eq_dbl, hfub_1, hF_sum_eq, ← hm1_eq, ← hm2_eq]; ring
 
-/-- **`Proposition \ref{prop:moment-formula}`, `(4.10)`**: under `ZetaRatiosHypothesis ϑ ν`,
+/-- **Proposition 4.2, `(4.9)`**: under `ZetaRatiosHypothesis ϑ ν`,
 `∫_0^∞ g(t / T) |Q_x(t)|^2 dt` equals `(T / 2) φ(0) ∑_n (Λ(n)^2 / n) W(n / x)^2` plus
 `(T / (2 π i)) ∫_{(2 η)} \widetilde{W^2}(z) C(z) G(1 - z) dz` up to
 `O_{W, g, ε}(x^{ϑ + 1/8 + ε})`. -/

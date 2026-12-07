@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Oleg Alekseev, "Spectral Structure of the
-   Mixed Hessian of the Dispersionless Toda $τ$-Function", arXiv:2603.23424 (v1),
+   Mixed Hessian of the Dispersionless Toda $τ$-Function", arXiv:2603.23424 (v2),
    https://arxiv.org/abs/2603.23424. Original paper copyright (c) 2026 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -30,7 +30,7 @@ import TauCeti.RingTheory.PowerSeries.OpenDisc.Eval
 
 This module formalizes Lemma `\ref{lem:U-critical}` from Section `\ref{sec:inversion}` of
 Oleg Alekseev, *Spectral Structure of the Mixed Hessian of the Dispersionless Toda $\tau$-Function*
-(`arXiv:2603.23424v1`):
+(`arXiv:2603.23424v2`):
 
 * Critical summability $\sum_{n=0}^{\infty} R_{s,1}(n)\zeta_c^n = M = \frac{s}{s-1}$ and strict
   subcritical bound $U(r) < M$ on $[0, \zeta_c)$.

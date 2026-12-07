@@ -21,7 +21,7 @@ import Mathlib.Analysis.Matrix.Spectrum
 /-!
 # The Knill–Laflamme Theorem for Error Detection and CPTP Recovery
 
-Self-contained formalization of Theorem 2.2 (`\label{thm:KL}`) of `arXiv:2603.22336v1`
+Self-contained formalization of Theorem 2.4 of `arXiv:2603.22336v1`
 (Knill–Laflamme, *Phys. Rev. A* 55 (1997), 900–911):
 1. **Detection (`knill_laflamme_detection`)**: `Detects C E` holds if and only if for every error
    index `a`, there exists a scalar `λ_a : ℂ` such that
@@ -36,8 +36,8 @@ Self-contained formalization of Theorem 2.2 (`\label{thm:KL}`) of `arXiv:2603.22
    `c = 1`.
 
 ## Main declarations
-* `knill_laflamme_detection`: Theorem 2.2(1) (`\label{thm:KL}`)
-* `knill_laflamme_correction`: Theorem 2.2(2) (`\label{thm:KL}`)
+* `knill_laflamme_detection`: Theorem 2.4(1)
+* `knill_laflamme_correction`: Theorem 2.4(2)
 * `corrects_iff_detects_products`: equivalence between correction of `E` and detection of
   `{(E a)† (E b)}`
 * `recoversChannel_const_eq_one_of_isCPTP`: trace-preserving specialization (`c = 1`)
@@ -49,7 +49,7 @@ namespace Papers.arxiv_2603_22336
 
 open scoped BigOperators ComplexConjugate InnerProductSpace Matrix
 
-/-! ### 1. Orthogonal projection helpers and Theorem 2.2(1) (Detection) -/
+/-! ### 1. Orthogonal projection helpers and Theorem 2.4(1) (Detection) -/
 
 section Detection
 
@@ -117,7 +117,7 @@ private lemma inner_eq_mul_of_detects_single {C : Submodule ℂ H} {T : H →L[�
       simp only [α]
       field_simp [huin]
 
-/-- **Theorem 2.2(1) (Knill–Laflamme Detection, `\label{thm:KL}`)**:
+/-- **Theorem 2.4(1) (Knill–Laflamme Detection)**:
 A quantum code `C ⊆ H` detects a family of error operators `E` if and only if for every index `a`,
 `P (E a) P = λ_a • P` for some scalar `λ_a ∈ ℂ`, where `P = C.starProjection`. -/
 theorem knill_laflamme_detection (C : Submodule ℂ H) (E : ι → H →L[ℂ] H) :
@@ -179,7 +179,7 @@ theorem knill_laflamme_detection (C : Submodule ℂ H) (E : ι → H →L[ℂ] H
 
 end Detection
 
-/-! ### 2. Theorem 2.2(2) (Exact Correction via CPTP Kraus Operators) -/
+/-! ### 2. Theorem 2.4(2) (Exact Correction via CPTP Kraus Operators) -/
 
 section Correction
 
@@ -214,7 +214,7 @@ private lemma starProjection_eq_id_on_mem {C : Submodule ℂ H} {u : H} (hu : u 
     C.starProjection u = u :=
   Submodule.eq_starProjection_of_mem_of_inner_eq_zero hu (by simp)
 
-/-- Forward direction of Theorem 2.2(2): if a CPTP channel `R` recovers `E` on `C`, then the
+/-- Forward direction of Theorem 2.4(2): if a CPTP channel `R` recovers `E` on `C`, then the
 algebraic Knill–Laflamme matrix condition `P (E a)† (E b) P = c_{ab} • P` holds. -/
 private lemma kl_matrix_of_corrects {C : Submodule ℂ H} {E : ι → H →L[ℂ] H}
     (hcorr : Corrects C E) :
@@ -383,7 +383,7 @@ private lemma kl_matrix_of_corrects {C : Submodule ℂ H} {E : ι → H →L[ℂ
   rw [Finset.sum_mul]
   refine Finset.sum_congr rfl fun k _ => by ring
 
-/-- Reverse direction of Theorem 2.2(2): if `P (E a)† (E b) P = c_{ab} • P` for all `a, b`,
+/-- Reverse direction of Theorem 2.4(2): if `P (E a)† (E b) P = c_{ab} • P` for all `a, b`,
 construct an explicit finite CPTP Kraus recovery channel `R` via unitary diagonalization of the
 Hermitian PSD matrix `(c_{ab})` and orthogonal syndrome projections. -/
 private lemma corrects_of_kl_matrix {C : Submodule ℂ H} {E : ι → H →L[ℂ] H}
@@ -777,7 +777,7 @@ private lemma corrects_of_kl_matrix {C : Submodule ℂ H} {E : ι → H →L[ℂ
     rw [hflt, ← Finset.sum_smul]
     simp [c_tot]
 
-/-- **Theorem 2.2(2) (Knill–Laflamme Exact Correction, `\label{thm:KL}`)**:
+/-- **Theorem 2.4(2) (Knill–Laflamme Exact Correction)**:
 A quantum code `C ⊆ H` is recoverable from a finite error family `E` via a CPTP Kraus recovery
 channel (`Corrects C E`) if and only if for all `a, b`, `P (E a)† (E b) P = c_{ab} • P` for some
 scalar `c_{ab} ∈ ℂ`, where `P = C.starProjection`. -/
@@ -788,7 +788,7 @@ theorem knill_laflamme_correction (C : Submodule ℂ H) (E : ι → H →L[ℂ] 
           cab • C.starProjection :=
   ⟨kl_matrix_of_corrects, corrects_of_kl_matrix⟩
 
-/-- Equivalence stated in Theorem 2.2(2) (`\label{thm:KL}`): exact correction of `E` is equivalent
+/-- Equivalence stated in Theorem 2.4(2): exact correction of `E` is equivalent
 to detection of the product error family `{(E a)† (E b)}_{a, b}`. -/
 theorem corrects_iff_detects_products (C : Submodule ℂ H) (E : ι → H →L[ℂ] H) :
     Corrects C E ↔ Detects C (fun p : ι × ι => (E p.1).adjoint.comp (E p.2)) := by

@@ -3,8 +3,8 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Jason P. Smith, Celia Hacker, Jānis
    Lazovskis, Florian Unger, Keith M. Smith, Daniela Egas Santander, "Higher-order rich clubs
-   and configuration models on general directed hypergraphs", arXiv:2609.01624 (v1),
-   https://arxiv.org/abs/2609.01624v1. Original paper copyright (c) 2026 the author(s), licensed
+   and configuration models on general directed hypergraphs", arXiv:2609.01624 (v2),
+   https://arxiv.org/abs/2609.01624v2. Original paper copyright (c) 2026 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
    statements and proofs translated and formalized in Lean 4; no endorsement by the original
@@ -77,7 +77,7 @@ while altering `posDegree 2 1 0`.
 
 ## Source correspondence
 
-- `arXiv:2609.01624v1`, Section 5.1–5.2 (`generalized_richclub.tex:80-86, 138-150`) and the
+- `arXiv:2609.01624v2`, Section 5.1–5.2 (`generalized_richclub.tex:80-86, 138-150`) and the
   general hypergraph carry-over of Section 4.6 (`to_richclub.tex:476-487`, Definition 4.10).
 -/
 

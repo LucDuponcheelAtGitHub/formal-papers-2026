@@ -24,20 +24,20 @@ coefficients, and Sinkhorn-Schrodinger scaling maps from Sections III, IV, and V
 
 ## Main declarations
 
-* `Papers.«arxiv-2603.12098».broadcastStep`, `Papers.«arxiv-2603.12098».BroadcastAdmissible`,
-  `Papers.«arxiv-2603.12098».NonuniformBroadcastAdmissible`,
-  `Papers.«arxiv-2603.12098».projectedBroadcastKernel`,
-  `Papers.«arxiv-2603.12098».sinkhornBroadcastStep`,
-  `Papers.«arxiv-2603.12098».dampedSinkhornBroadcastStep`: uniform and non-uniform broadcasting
+* `Papers.arxiv_2603_12098.broadcastStep`, `Papers.arxiv_2603_12098.BroadcastAdmissible`,
+  `Papers.arxiv_2603_12098.NonuniformBroadcastAdmissible`,
+  `Papers.arxiv_2603_12098.projectedBroadcastKernel`,
+  `Papers.arxiv_2603_12098.sinkhornBroadcastStep`,
+  `Papers.arxiv_2603_12098.dampedSinkhornBroadcastStep`: uniform and non-uniform broadcasting
   dynamics, constraint polytopes, projected node kernels, and Sinkhorn-Schrodinger iterations.
-* `Papers.«arxiv-2603.12098».mergeStep`, `Papers.«arxiv-2603.12098».MergeAdmissible`,
-  `Papers.«arxiv-2603.12098».NonuniformMergeAdmissible`,
-  `Papers.«arxiv-2603.12098».IsStronglyErgodicMerge`, `Papers.«arxiv-2603.12098».mergeRowVar`,
-  `Papers.«arxiv-2603.12098».mergePhi`, `Papers.«arxiv-2603.12098».mergePhiInv`,
-  `Papers.«arxiv-2603.12098».sinkhornMergeStep`: uniform and non-uniform merging dynamics,
+* `Papers.arxiv_2603_12098.mergeStep`, `Papers.arxiv_2603_12098.MergeAdmissible`,
+  `Papers.arxiv_2603_12098.NonuniformMergeAdmissible`,
+  `Papers.arxiv_2603_12098.IsStronglyErgodicMerge`, `Papers.arxiv_2603_12098.mergeRowVar`,
+  `Papers.arxiv_2603_12098.mergePhi`, `Papers.arxiv_2603_12098.mergePhiInv`,
+  `Papers.arxiv_2603_12098.sinkhornMergeStep`: uniform and non-uniform merging dynamics,
   constraint polytopes, Dobrushin row-variation coefficients, receiver scaling equation `Φ_j`, and
   power-weighted Sinkhorn-Schrodinger iterations.
-* `Papers.«arxiv-2603.12098».manyToManyStep`, `Papers.«arxiv-2603.12098».ManyToManyAdmissible`:
+* `Papers.arxiv_2603_12098.manyToManyStep`, `Papers.arxiv_2603_12098.ManyToManyAdmissible`:
   many-to-many hypergraph MERW dynamics and constraints.
 
 ## Source correspondence
@@ -51,7 +51,7 @@ coefficients, and Sinkhorn-Schrodinger scaling maps from Sections III, IV, and V
 
 ## Formalization notes
 
-See `Papers/arxiv-2603.12098/README.md` (`## Formalization Notes`) for statement discrepancies and
+See `README.md` (`## Formalization Notes`) for statement discrepancies and
 repaired formulations on `arXiv:2603.12098v2`. Both the literal source definitions and their
 repaired counterparts are provided in Section III so that counterexamples and repaired theorems
 share identical canonical carriers.

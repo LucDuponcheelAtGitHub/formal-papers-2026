@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: K. Mahesh Krishna, "Quaternionic Kittaneh
-   Numerical Radius Inequalities", arXiv:2608.00020, https://arxiv.org/abs/2608.00020v1. Original
+   Numerical Radius Inequalities", arXiv:2608.00020, https://arxiv.org/abs/2608.00020v4. Original
    paper copyright (c) 2026 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -16,7 +16,7 @@ public import PaperLib.Analysis.Quaternion.NumericalRadius
 # Quaternionic Kittaneh Numerical Radius Inequalities
 
 This module formalizes Section 2 of K. Mahesh Krishna, *Quaternionic Kittaneh Numerical Radius
-Inequalities* (`arXiv:2608.00020v1`, 2026):
+Inequalities* (`arXiv:2608.00020v4`, 2026):
 
 * Hamilton's quaternion units `i, j, k ∈ ℍ`, the self-adjoint quaternionic numerical radius
   identity `‖T‖ = w_ℍ(T)` and polarization bound, and failure of Toeplitz--Hausdorff convexity
@@ -60,34 +60,46 @@ Inequalities* (`arXiv:2608.00020v1`, 2026):
 
 ## Source correspondence
 
-* Source file: `KITTANEH.tex` (`arXiv:2608.00020v1`).
+* Source file: `KITTANEH.tex` (`arXiv:2608.00020v4`).
 * Hamilton units `i, j, k` (`KITTANEH.tex:125-135`):
   `Papers.arxiv_2608_00020.quatUnitI`, `Papers.arxiv_2608_00020.quatUnitJ`,
   `Papers.arxiv_2608_00020.quatUnitK`.
 * Non-convexity of `W_ℍ(T)` (`KITTANEH.tex:162`):
   `Papers.arxiv_2608_00020.not_convex_quatNumericalRange_fin_two`.
-* Equation `\label{ST}` and Inequality `\label{AE}` (`KITTANEH.tex:163-193`):
+* Eq. (3) and Eq. (4) (`KITTANEH.tex:163-193`):
   `Papers.arxiv_2608_00020.hermitian_polarization_bound`,
   `Papers.arxiv_2608_00020.selfAdjoint_quatOpNorm_eq_quatNumericalRadius`.
-* Theorem `\label{QKT}` and Inequality `\label{MI}` (`KITTANEH.tex:196-263`):
+* Theorem 2.1 and Eq. (5) (`KITTANEH.tex:196-263`):
   `Papers.arxiv_2608_00020.quaternionic_kittaneh_anticomm_identity`,
   `Papers.arxiv_2608_00020.quaternionic_kittaneh_matrix`.
-* First matrix corollary (`KITTANEH.tex:264-279`):
+* Corollary 2.2 (`KITTANEH.tex:264-279`):
   `Papers.arxiv_2608_00020.quaternionic_kittaneh_matrix_pairwise_anticomm`.
-* Real symmetric matrix corollary (`KITTANEH.tex:281-295`):
+* Corollary 2.3 (`KITTANEH.tex:281-295`):
   `Papers.arxiv_2608_00020.realMatrixToQuat`,
   `Papers.arxiv_2608_00020.quaternionic_kittaneh_real_matrices`.
-* Quaternionic Hilbert space theorem (`KITTANEH.tex:297-312`):
+* Theorem 2.4 (`KITTANEH.tex:297-312`):
   `Papers.arxiv_2608_00020.quaternionic_kittaneh_hilbert_space`.
-* Real Hilbert space extension corollary (`KITTANEH.tex:313-328`):
+* Corollary 2.5 (`KITTANEH.tex:313-328`):
   `Papers.arxiv_2608_00020.quaternionic_kittaneh_real_hilbert_space`.
 
 ## Formalization Notes
 
-None.
+* In `quaternionic_kittaneh_hilbert_space` (Theorem 2.4, `KITTANEH.tex:297-312`), the compatible
+  left `ℍ`-module structure (`[Module ℍ Q] [IsScalarTower ℝ ℍ Q] [NormSMulClass ℍ Q]`) is made
+  explicit so left multiplication by `i, j, k` (`Quaternion.leftMulCLM`) is defined; right
+  `ℍ`-linearity is assumed only for `T` (`T.IsQuatRightLinear`), omitting redundant
+  right-linearity hypotheses on `A, B, C, D`.
+* In `quaternionic_kittaneh_real_hilbert_space` (Corollary 2.5, `KITTANEH.tex:313-328`), the
+  quaternification of `H` is made explicit as `Quaternion.Extension H`, and the commutation
+  condition `i B = B i`, `j C = C j`, `D k = k D` is omitted because it holds automatically for
+  `ContinuousLinearMap.quatExtend` (`ContinuousLinearMap.quatExtend_comp_leftMulCLM`).
+* All inequality conclusions in `Theorem 2.1`, `Corollary 2.2`, `Corollary 2.3`, `Theorem 2.4`,
+  and `Corollary 2.5` are proved via the unconditional Cartesian-decomposition quaternionic
+  Kittaneh theorem (bypassing the intermediate proof-presentation slips in
+  `KITTANEH.tex:225-232, 285`; see `README.md`).
 -/
 
-@[expose] public section
+public section
 
 open ContinuousLinearMap Matrix MulOpposite Quaternion Set
 open scoped InnerProduct InnerProductSpace Matrix Quaternion RightActions
@@ -97,13 +109,13 @@ namespace Papers.arxiv_2608_00020
 section QuaternionUnits
 
 /-- Standard imaginary quaternion unit `i ∈ ℍ`. -/
-def quatUnitI : ℍ := ⟨0, 1, 0, 0⟩
+@[expose] def quatUnitI : ℍ := ⟨0, 1, 0, 0⟩
 
 /-- Standard imaginary quaternion unit `j ∈ ℍ`. -/
-def quatUnitJ : ℍ := ⟨0, 0, 1, 0⟩
+@[expose] def quatUnitJ : ℍ := ⟨0, 0, 1, 0⟩
 
 /-- Standard imaginary quaternion unit `k ∈ ℍ`. -/
-def quatUnitK : ℍ := ⟨0, 0, 0, 1⟩
+@[expose] def quatUnitK : ℍ := ⟨0, 0, 0, 1⟩
 
 @[simp] theorem quatUnitI_re : quatUnitI.re = 0 := rfl
 @[simp] theorem quatUnitI_imI : quatUnitI.imI = 1 := rfl
@@ -332,7 +344,7 @@ theorem quaternionic_kittaneh_matrix_pairwise_anticomm {n : ℕ}
   rw [hPair.1, hPair.2.1, hPair.2.2, add_zero, add_zero]
 
 /-- Canonical entrywise embedding `M_n(ℝ) → M_n(ℍ)` via `r ↦ (r : ℍ)`. -/
-def realMatrixToQuat {n : Type*} (M : Matrix n n ℝ) : Matrix n n ℍ :=
+@[expose] def realMatrixToQuat {n : Type*} (M : Matrix n n ℝ) : Matrix n n ℍ :=
   M.map Quaternion.coe
 
 /-- Definitional unfolding of `realMatrixToQuat`. -/
@@ -454,5 +466,168 @@ theorem quaternionic_kittaneh_real_hilbert_space {H : Type*} [NormedAddCommGroup
     hAnti
 
 end HilbertSpaceQuaternionicKittaneh
+
+section NonVacuityWitnesses
+
+private lemma realMatrixToQuat_isHermitian {n : ℕ} {M : Matrix (Fin n) (Fin n) ℝ}
+    (hM : Mᵀ = M) : (realMatrixToQuat M).IsHermitian := by
+  refine Matrix.ext fun i j ↦ ?_
+  have hij : M j i = M i j := by
+    simpa [Matrix.transpose_apply] using congrFun (congrFun hM i) j
+  simp [Matrix.conjTranspose_apply, realMatrixToQuat_apply, Quaternion.star_coe, hij]
+
+private lemma commute_scalar_realMatrixToQuat {n : ℕ} (q : ℍ) (M : Matrix (Fin n) (Fin n) ℝ) :
+    Commute (Matrix.scalar (Fin n) q) (realMatrixToQuat M) := by
+  refine Matrix.ext fun i j ↦ ?_
+  simp [Matrix.mul_apply, Matrix.scalar_apply, realMatrixToQuat_apply, Matrix.diagonal_apply,
+    Quaternion.coe_mul_eq_smul, Quaternion.mul_coe_eq_smul, eq_comm]
+
+private lemma realMatrixToQuat_mul {n : ℕ} (M N : Matrix (Fin n) (Fin n) ℝ) :
+    realMatrixToQuat (M * N) = realMatrixToQuat M * realMatrixToQuat N := by
+  refine Matrix.ext fun i j ↦ ?_
+  simp only [realMatrixToQuat_apply, Matrix.mul_apply, ← Quaternion.algebraMap_def,
+    map_sum, map_mul]
+
+private theorem realMatrixToQuat_diagonal_witness :
+    let A : Matrix (Fin 3) (Fin 3) ℍ := realMatrixToQuat (Matrix.diagonal ![1, 2, 3])
+    let B : Matrix (Fin 3) (Fin 3) ℍ := realMatrixToQuat (Matrix.diagonal ![1, 0, 0])
+    let C : Matrix (Fin 3) (Fin 3) ℍ := realMatrixToQuat (Matrix.diagonal ![0, 1, 0])
+    let D : Matrix (Fin 3) (Fin 3) ℍ := realMatrixToQuat (Matrix.diagonal ![0, 0, 1])
+    let T := A + Matrix.scalar (Fin 3) quatUnitI * B + Matrix.scalar (Fin 3) quatUnitJ * C +
+      Matrix.scalar (Fin 3) quatUnitK * D
+    (A ≠ 0 ∧ B ≠ 0 ∧ C ≠ 0 ∧ D ≠ 0) ∧
+      (A.IsHermitian ∧ B.IsHermitian ∧ C.IsHermitian ∧ D.IsHermitian) ∧
+      (Commute (Matrix.scalar (Fin 3) quatUnitI) B ∧
+        Commute (Matrix.scalar (Fin 3) quatUnitJ) C ∧
+        Commute D (Matrix.scalar (Fin 3) quatUnitK)) ∧
+      (Matrix.quatAnticommutator (Matrix.scalar (Fin 3) quatUnitI * B)
+          (Matrix.scalar (Fin 3) quatUnitJ * C) = 0 ∧
+        Matrix.quatAnticommutator (Matrix.scalar (Fin 3) quatUnitI * B)
+          (Matrix.scalar (Fin 3) quatUnitK * D) = 0 ∧
+        Matrix.quatAnticommutator (Matrix.scalar (Fin 3) quatUnitJ * C)
+          (Matrix.scalar (Fin 3) quatUnitK * D) = 0) ∧
+      ((1 / (2 * Real.sqrt 2)) * Real.sqrt ((Tᴴ * T + T * Tᴴ).quatOpNorm) ≤
+          T.quatNumericalRadius ∧
+        T.quatNumericalRadius ≤
+          (1 / Real.sqrt 2) * Real.sqrt ((Tᴴ * T + T * Tᴴ).quatOpNorm)) := by
+  let A₀ : Matrix (Fin 3) (Fin 3) ℝ := Matrix.diagonal ![1, 2, 3]
+  let B₀ : Matrix (Fin 3) (Fin 3) ℝ := Matrix.diagonal ![1, 0, 0]
+  let C₀ : Matrix (Fin 3) (Fin 3) ℝ := Matrix.diagonal ![0, 1, 0]
+  let D₀ : Matrix (Fin 3) (Fin 3) ℝ := Matrix.diagonal ![0, 0, 1]
+  intro A B C D T
+  have hne : A ≠ 0 ∧ B ≠ 0 ∧ C ≠ 0 ∧ D ≠ 0 := by
+    refine ⟨?_, ?_, ?_, ?_⟩
+    · intro h; have := congrArg (fun M : Matrix (Fin 3) (Fin 3) ℍ ↦ (M 0 0).re) h; simp [A] at this
+    · intro h; have := congrArg (fun M : Matrix (Fin 3) (Fin 3) ℍ ↦ (M 0 0).re) h; simp [B] at this
+    · intro h; have := congrArg (fun M : Matrix (Fin 3) (Fin 3) ℍ ↦ (M 1 1).re) h; simp [C] at this
+    · intro h; have := congrArg (fun M : Matrix (Fin 3) (Fin 3) ℍ ↦ (M 2 2).re) h; simp [D] at this
+  have hHerm : A.IsHermitian ∧ B.IsHermitian ∧ C.IsHermitian ∧ D.IsHermitian :=
+    ⟨realMatrixToQuat_isHermitian (Matrix.diagonal_transpose _),
+      realMatrixToQuat_isHermitian (Matrix.diagonal_transpose _),
+      realMatrixToQuat_isHermitian (Matrix.diagonal_transpose _),
+      realMatrixToQuat_isHermitian (Matrix.diagonal_transpose _)⟩
+  have hComm : Commute (Matrix.scalar (Fin 3) quatUnitI) B ∧
+      Commute (Matrix.scalar (Fin 3) quatUnitJ) C ∧
+      Commute D (Matrix.scalar (Fin 3) quatUnitK) :=
+    ⟨commute_scalar_realMatrixToQuat quatUnitI B₀,
+      commute_scalar_realMatrixToQuat quatUnitJ C₀,
+      (commute_scalar_realMatrixToQuat quatUnitK D₀).symm⟩
+  have hmul_zero : ∀ {M N : Matrix (Fin 3) (Fin 3) ℝ} (q p : ℍ),
+      M * N = 0 →
+      (Matrix.scalar (Fin 3) q * realMatrixToQuat M) *
+        (Matrix.scalar (Fin 3) p * realMatrixToQuat N) = 0 := by
+    intro M N q p hMN
+    have h0 : realMatrixToQuat (0 : Matrix (Fin 3) (Fin 3) ℝ) = 0 :=
+      Matrix.ext fun i j ↦ by simp [realMatrixToQuat_apply]
+    calc (Matrix.scalar (Fin 3) q * realMatrixToQuat M) *
+          (Matrix.scalar (Fin 3) p * realMatrixToQuat N)
+        = Matrix.scalar (Fin 3) q *
+            (realMatrixToQuat M * Matrix.scalar (Fin 3) p) * realMatrixToQuat N := by
+          simp only [Matrix.mul_assoc]
+      _ = Matrix.scalar (Fin 3) q *
+            (Matrix.scalar (Fin 3) p * realMatrixToQuat M) * realMatrixToQuat N := by
+          rw [(commute_scalar_realMatrixToQuat p M).eq]
+      _ = (Matrix.scalar (Fin 3) q * Matrix.scalar (Fin 3) p) *
+            (realMatrixToQuat M * realMatrixToQuat N) := by
+          simp only [Matrix.mul_assoc]
+      _ = (Matrix.scalar (Fin 3) q * Matrix.scalar (Fin 3) p) *
+            realMatrixToQuat (M * N) := by
+          rw [realMatrixToQuat_mul]
+      _ = 0 := by
+          rw [hMN, h0, Matrix.mul_zero]
+  have hBC : B₀ * C₀ = 0 := by ext i j; fin_cases i <;> fin_cases j <;> simp [B₀, C₀]
+  have hCB : C₀ * B₀ = 0 := by ext i j; fin_cases i <;> fin_cases j <;> simp [B₀, C₀]
+  have hBD : B₀ * D₀ = 0 := by ext i j; fin_cases i <;> fin_cases j <;> simp [B₀, D₀]
+  have hDB : D₀ * B₀ = 0 := by ext i j; fin_cases i <;> fin_cases j <;> simp [B₀, D₀]
+  have hCD : C₀ * D₀ = 0 := by ext i j; fin_cases i <;> fin_cases j <;> simp [C₀, D₀]
+  have hDC : D₀ * C₀ = 0 := by ext i j; fin_cases i <;> fin_cases j <;> simp [C₀, D₀]
+  have hPair :
+      Matrix.quatAnticommutator (Matrix.scalar (Fin 3) quatUnitI * B)
+          (Matrix.scalar (Fin 3) quatUnitJ * C) = 0 ∧
+        Matrix.quatAnticommutator (Matrix.scalar (Fin 3) quatUnitI * B)
+          (Matrix.scalar (Fin 3) quatUnitK * D) = 0 ∧
+        Matrix.quatAnticommutator (Matrix.scalar (Fin 3) quatUnitJ * C)
+          (Matrix.scalar (Fin 3) quatUnitK * D) = 0 := by
+    refine ⟨?_, ?_, ?_⟩
+    · simp only [Matrix.quatAnticommutator_def, B, C]
+      rw [hmul_zero quatUnitI quatUnitJ hBC, hmul_zero quatUnitJ quatUnitI hCB, add_zero]
+    · simp only [Matrix.quatAnticommutator_def, B, D]
+      rw [hmul_zero quatUnitI quatUnitK hBD, hmul_zero quatUnitK quatUnitI hDB, add_zero]
+    · simp only [Matrix.quatAnticommutator_def, C, D]
+      rw [hmul_zero quatUnitJ quatUnitK hCD, hmul_zero quatUnitK quatUnitJ hDC, add_zero]
+  exact ⟨hne, hHerm, hComm, hPair,
+    quaternionic_kittaneh_matrix_pairwise_anticomm rfl hHerm hComm hPair⟩
+
+private theorem real_matrices_nonvacuity_witness :
+    let A : Matrix (Fin 3) (Fin 3) ℝ := Matrix.diagonal ![1, 2, 3]
+    let B : Matrix (Fin 3) (Fin 3) ℝ := Matrix.diagonal ![1, 0, 0]
+    let C : Matrix (Fin 3) (Fin 3) ℝ := Matrix.diagonal ![0, 1, 0]
+    let D : Matrix (Fin 3) (Fin 3) ℝ := Matrix.diagonal ![0, 0, 1]
+    (A ≠ 0 ∧ B ≠ 0 ∧ C ≠ 0 ∧ D ≠ 0) ∧
+      (Aᵀ = A ∧ Bᵀ = B ∧ Cᵀ = C ∧ Dᵀ = D) ∧
+      (B * C + C * B) + (B * D + D * B) + (C * D + D * C) = 0 := by
+  intro A B C D
+  refine ⟨⟨?_, ?_, ?_, ?_⟩, ⟨?_, ?_, ?_, ?_⟩, ?_⟩
+  · intro h; have := congrArg (fun M : Matrix (Fin 3) (Fin 3) ℝ ↦ M 0 0) h; simp [A] at this
+  · intro h; have := congrArg (fun M : Matrix (Fin 3) (Fin 3) ℝ ↦ M 0 0) h; simp [B] at this
+  · intro h; have := congrArg (fun M : Matrix (Fin 3) (Fin 3) ℝ ↦ M 1 1) h; simp [C] at this
+  · intro h; have := congrArg (fun M : Matrix (Fin 3) (Fin 3) ℝ ↦ M 2 2) h; simp [D] at this
+  · exact Matrix.diagonal_transpose _
+  · exact Matrix.diagonal_transpose _
+  · exact Matrix.diagonal_transpose _
+  · exact Matrix.diagonal_transpose _
+  · ext i j
+    fin_cases i <;> fin_cases j <;> simp [B, C, D]
+
+private theorem real_hilbert_space_nonvacuity_witness :
+    let A : EuclideanSpace ℝ (Fin 2) →L[ℝ] EuclideanSpace ℝ (Fin 2) := 1
+    let T : Quaternion.Extension (EuclideanSpace ℝ (Fin 2)) →L[ℝ]
+        Quaternion.Extension (EuclideanSpace ℝ (Fin 2)) :=
+      A.quatExtend +
+        Quaternion.leftMulCLM quatUnitI ∘L A.quatExtend +
+        Quaternion.leftMulCLM quatUnitJ ∘L A.quatExtend +
+        Quaternion.leftMulCLM quatUnitK ∘L A.quatExtend
+    (1 / (2 * Real.sqrt 2)) * Real.sqrt ‖T† ∘L T + T ∘L T†‖ ≤ T.quatNumericalRadius ∧
+      T.quatNumericalRadius ≤ (1 / Real.sqrt 2) * Real.sqrt ‖T† ∘L T + T ∘L T†‖ := by
+  intro A T
+  have hHerm : IsSelfAdjoint A ∧ IsSelfAdjoint A ∧ IsSelfAdjoint A ∧ IsSelfAdjoint A :=
+    ⟨IsSelfAdjoint.one _, IsSelfAdjoint.one _, IsSelfAdjoint.one _, IsSelfAdjoint.one _⟩
+  have hAnti :
+      ((Quaternion.leftMulCLM quatUnitI ∘L A.quatExtend) ∘L
+          (Quaternion.leftMulCLM quatUnitJ ∘L A.quatExtend) +
+        (Quaternion.leftMulCLM quatUnitJ ∘L A.quatExtend) ∘L
+          (Quaternion.leftMulCLM quatUnitI ∘L A.quatExtend)) +
+      ((Quaternion.leftMulCLM quatUnitI ∘L A.quatExtend) ∘L
+          (Quaternion.leftMulCLM quatUnitK ∘L A.quatExtend) +
+        (Quaternion.leftMulCLM quatUnitK ∘L A.quatExtend) ∘L
+          (Quaternion.leftMulCLM quatUnitI ∘L A.quatExtend)) +
+      ((Quaternion.leftMulCLM quatUnitJ ∘L A.quatExtend) ∘L
+          (Quaternion.leftMulCLM quatUnitK ∘L A.quatExtend) +
+        (Quaternion.leftMulCLM quatUnitK ∘L A.quatExtend) ∘L
+          (Quaternion.leftMulCLM quatUnitJ ∘L A.quatExtend)) = 0 := by
+    ext u <;> simp [A, quatUnitI, quatUnitJ, quatUnitK]
+  exact quaternionic_kittaneh_real_hilbert_space hHerm hAnti
+
+end NonVacuityWitnesses
 
 end Papers.arxiv_2608_00020

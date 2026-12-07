@@ -19,8 +19,8 @@ Formalizes the tactic-head proof representation, bracketed sequences, random tok
 single-mask and multi-mask cross-entropy reconstruction loss, mean pooling over non-padding
 positions, $L^2$-normalization onto the unit sphere $\mathbb{S}^{d-1} \subset \mathbb{R}^d$,
 constructive coordinatewise standardization, classical tactic marker ablation, and ordinary
-least-squares (OLS) length residualization of Section 2.1, Section 3.1, Appendix C.1, and
-Appendix F of Rodrigo Mendoza-Smith, *Geometric Measurements of the Axiom of Choice in Neural
+least-squares (OLS) length residualization of Section 1.1, Section 2.1, Appendix C, and
+Appendix G of Rodrigo Mendoza-Smith, *Geometric Measurements of the Axiom of Choice in Neural
 Proof Embeddings* (`arXiv:2606.28572v1`).
 
 ## Main declarations
@@ -46,13 +46,13 @@ Proof Embeddings* (`arXiv:2606.28572v1`).
 
 ## Source correspondence
 
-- Section 2.1: `TacticToken`, `bracketSequence`,
+- Section 1.1: `TacticToken`, `bracketSequence`,
   `corruptTokens`, `maskedCrossEntropy`, `nonPadPositions`, `meanPoolEmbedding`, `l2Normalize`,
   `l2Normalize_mem_sphere`.
-- Section 3.1: `multiMaskReconLoss`, `denoisingReconLoss`,
+- Section 2.1: `multiMaskReconLoss`, `denoisingReconLoss`,
   `excessLoss`.
-- Appendix C.1: `stripMarkers`, `stripMarkers_eq_self_iff`.
-- Appendix F: `standardizeEmbedding`, `lengthResidualize`,
+- Appendix C: `stripMarkers`, `stripMarkers_eq_self_iff`.
+- Appendix G: `standardizeEmbedding`, `lengthResidualize`,
   `sampleMean_standardizeEmbedding_train`, `sampleVariance_standardizeEmbedding_train`,
   `sum_mul_lengthResidualize_train`, `sum_sq_lengthResidualize_le`.
 
@@ -61,7 +61,7 @@ Proof Embeddings* (`arXiv:2606.28572v1`).
 None.
 -/
 
-@[expose] public section
+public section
 
 open Finset ProbabilityTheory
 
@@ -94,16 +94,20 @@ def isPad {V : Type*} : TacticToken V → Bool
   | _ => false
 
 @[simp]
-lemma isSpecial_head {V : Type*} (t : V) : (TacticToken.head t).isSpecial = false := rfl
+lemma isSpecial_head {V : Type*} (t : V) : (TacticToken.head t).isSpecial = false := by rfl
+
+/-- Unfolding lemma for `TacticToken.isSpecial`. -/
+lemma isSpecial_def {V : Type*} (tok : TacticToken V) :
+    tok.isSpecial = match tok with | .head _ => false | _ => true := by rfl
 
 @[simp]
-lemma isPad_head {V : Type*} (t : V) : (TacticToken.head t).isPad = false := rfl
+lemma isPad_head {V : Type*} (t : V) : (TacticToken.head t).isPad = false := by rfl
 
 @[simp]
-lemma isPad_cls {V : Type*} : (TacticToken.cls : TacticToken V).isPad = false := rfl
+lemma isPad_cls {V : Type*} : (TacticToken.cls : TacticToken V).isPad = false := by rfl
 
 @[simp]
-lemma isPad_sep {V : Type*} : (TacticToken.sep : TacticToken V).isPad = false := rfl
+lemma isPad_sep {V : Type*} : (TacticToken.sep : TacticToken V).isPad = false := by rfl
 
 end TacticToken
 
@@ -114,7 +118,7 @@ def bracketSequence {V : Type*} (xs : List V) : List (TacticToken V) :=
 
 /-- Unfolding lemma for `bracketSequence`. -/
 lemma bracketSequence_def {V : Type*} (xs : List V) :
-    bracketSequence xs = [TacticToken.cls] ++ xs.map TacticToken.head ++ [TacticToken.sep] := rfl
+    bracketSequence xs = [TacticToken.cls] ++ xs.map TacticToken.head ++ [TacticToken.sep] := by rfl
 
 /-- The bracketed sequence `bracketSequence xs` has length `xs.length + 2`. -/
 @[simp]
@@ -153,7 +157,7 @@ def corruptTokens {n : ℕ} (x : Fin n → TacticToken V) (M : Finset (Fin n)) :
 
 /-- Unfolding lemma for `corruptTokens`. -/
 lemma corruptTokens_def {n : ℕ} (x : Fin n → TacticToken V) (M : Finset (Fin n)) :
-    corruptTokens x M = fun i ↦ if i ∈ M then TacticToken.mask else x i := rfl
+    corruptTokens x M = fun i ↦ if i ∈ M then TacticToken.mask else x i := by rfl
 
 /-- At a masked index `i ∈ M`, `corruptTokens x M i = TacticToken.mask`. -/
 @[simp]
@@ -177,7 +181,7 @@ noncomputable def maskedCrossEntropy {n : ℕ} (predProb : Fin n → TacticToken
 lemma maskedCrossEntropy_def {n : ℕ} (predProb : Fin n → TacticToken V → ℝ)
     (x : Fin n → TacticToken V) (M : Finset (Fin n)) :
     maskedCrossEntropy predProb x M =
-      -(∑ i ∈ M, Real.log (predProb i (x i))) / (M.card : ℝ) := rfl
+      -(∑ i ∈ M, Real.log (predProb i (x i))) / (M.card : ℝ) := by rfl
 
 /-- Nonnegativity of `maskedCrossEntropy` whenever all predicted probabilities on masked positions
 lie in `(0, 1]`. -/
@@ -224,7 +228,7 @@ noncomputable def multiMaskReconLoss {n R : ℕ} (predProb : Fin R → Fin n →
 lemma multiMaskReconLoss_def {n R : ℕ} (predProb : Fin R → Fin n → TacticToken V → ℝ)
     (x : Fin n → TacticToken V) (M : Fin R → Finset (Fin n)) :
     multiMaskReconLoss predProb x M =
-      (∑ r : Fin R, maskedCrossEntropy (predProb r) x (M r)) / (R : ℝ) := rfl
+      (∑ r : Fin R, maskedCrossEntropy (predProb r) x (M r)) / (R : ℝ) := by rfl
 
 /-- Nonnegativity of `multiMaskReconLoss` whenever every mask has predicted probabilities in
 `(0, 1]`. -/
@@ -248,7 +252,7 @@ lemma denoisingReconLoss_def {n R : ℕ}
     (decoderProb : (Fin n → TacticToken V) → Fin n → TacticToken V → ℝ)
     (x : Fin n → TacticToken V) (M : Fin R → Finset (Fin n)) :
     denoisingReconLoss decoderProb x M =
-      multiMaskReconLoss (fun r ↦ decoderProb (corruptTokens x (M r))) x M := rfl
+      multiMaskReconLoss (fun r ↦ decoderProb (corruptTokens x (M r))) x M := by rfl
 
 /-- Nonnegativity of `denoisingReconLoss` whenever decoded probabilities lie in `(0, 1]`. -/
 theorem denoisingReconLoss_nonneg {n R : ℕ}
@@ -267,7 +271,7 @@ def excessLoss (loss baselineMean : ℝ) : ℝ :=
 
 /-- Unfolding lemma for `excessLoss`. -/
 lemma excessLoss_def (loss baselineMean : ℝ) :
-    excessLoss loss baselineMean = loss - baselineMean := rfl
+    excessLoss loss baselineMean = loss - baselineMean := by rfl
 
 end DenoisingLoss
 
@@ -285,7 +289,7 @@ def nonPadPositions {V : Type*} {n : ℕ} (x : Fin n → TacticToken V) : Finset
 
 /-- Unfolding lemma for `nonPadPositions`. -/
 lemma nonPadPositions_def {V : Type*} {n : ℕ} (x : Fin n → TacticToken V) :
-    nonPadPositions x = Finset.univ.filter fun i ↦ !(x i).isPad := rfl
+    nonPadPositions x = Finset.univ.filter fun i ↦ !(x i).isPad := by rfl
 
 /-- Membership characterization for `nonPadPositions`. -/
 @[simp, grind =]
@@ -303,7 +307,7 @@ noncomputable def meanPoolEmbedding {V : Type*} {n d : ℕ} (x : Fin n → Tacti
 lemma meanPoolEmbedding_def {V : Type*} {n d : ℕ} (x : Fin n → TacticToken V)
     (h : Fin n → EuclideanSpace ℝ (Fin d)) :
     meanPoolEmbedding x h =
-      ((nonPadPositions x).card : ℝ)⁻¹ • ∑ i ∈ nonPadPositions x, h i := rfl
+      ((nonPadPositions x).card : ℝ)⁻¹ • ∑ i ∈ nonPadPositions x, h i := by rfl
 
 /-- If encoder hidden states take a constant value `v` across all non-padding positions (with
 `(nonPadPositions x).Nonempty`), then `meanPoolEmbedding x h = v`. -/
@@ -340,7 +344,7 @@ noncomputable def l2Normalize {d : ℕ} (v : EuclideanSpace ℝ (Fin d)) :
 
 /-- Unfolding lemma for `l2Normalize`. -/
 lemma l2Normalize_def {d : ℕ} (v : EuclideanSpace ℝ (Fin d)) :
-    l2Normalize v = (‖v‖)⁻¹ • v := rfl
+    l2Normalize v = (‖v‖)⁻¹ • v := by rfl
 
 /-- Any nonzero embedding `v ≠ 0` has unit Euclidean norm after `l2Normalize`. -/
 @[simp]
@@ -381,14 +385,14 @@ lemma standardizeEmbedding_def {N d : ℕ} (train : Fin N → EuclideanSpace ℝ
     (v : EuclideanSpace ℝ (Fin d)) :
     standardizeEmbedding train v =
       WithLp.toLp 2 fun j ↦
-        (v j - sampleMean (fun i ↦ train i j)) / sampleStdDev (fun i ↦ train i j) := rfl
+        (v j - sampleMean (fun i ↦ train i j)) / sampleStdDev (fun i ↦ train i j) := by rfl
 
 /-- Coordinate evaluation of `standardizeEmbedding`. -/
 @[simp, grind =]
 theorem standardizeEmbedding_apply {N d : ℕ} (train : Fin N → EuclideanSpace ℝ (Fin d))
     (v : EuclideanSpace ℝ (Fin d)) (j : Fin d) :
     standardizeEmbedding train v j =
-      (v j - sampleMean (fun i ↦ train i j)) / sampleStdDev (fun i ↦ train i j) := rfl
+      (v j - sampleMean (fun i ↦ train i j)) / sampleStdDev (fun i ↦ train i j) := by rfl
 
 /-- Every coordinate `j` of the standardized training embeddings has zero sample mean. -/
 theorem sampleMean_standardizeEmbedding_train {N d : ℕ}
@@ -425,7 +429,7 @@ def stripMarkers {V : Type*} (isMarker : V → Bool) (xs : List V) : List V :=
 
 /-- Unfolding lemma for `stripMarkers`. -/
 lemma stripMarkers_def {V : Type*} (isMarker : V → Bool) (xs : List V) :
-    stripMarkers isMarker xs = xs.filter fun t ↦ !isMarker t := rfl
+    stripMarkers isMarker xs = xs.filter fun t ↦ !isMarker t := by rfl
 
 /-- Stripping classical markers cannot increase sequence length. -/
 theorem stripMarkers_length_le {V : Type*} (isMarker : V → Bool) (xs : List V) :
@@ -478,7 +482,7 @@ lemma lengthResidualize_def {N d : ℕ} (trainEmb : Fin N → EuclideanSpace ℝ
     lengthResidualize trainEmb trainLen v len =
       WithLp.toLp 2 fun j ↦
         v j - olsIntercept trainLen (fun i ↦ trainEmb i j) -
-          olsSlope trainLen (fun i ↦ trainEmb i j) * len := rfl
+          olsSlope trainLen (fun i ↦ trainEmb i j) * len := by rfl
 
 /-- Coordinate evaluation of `lengthResidualize`. -/
 @[simp, grind =]
@@ -486,7 +490,7 @@ theorem lengthResidualize_apply {N d : ℕ} (trainEmb : Fin N → EuclideanSpace
     (trainLen : Fin N → ℝ) (v : EuclideanSpace ℝ (Fin d)) (len : ℝ) (j : Fin d) :
     lengthResidualize trainEmb trainLen v len j =
       v j - olsIntercept trainLen (fun i ↦ trainEmb i j) -
-        olsSlope trainLen (fun i ↦ trainEmb i j) * len := rfl
+        olsSlope trainLen (fun i ↦ trainEmb i j) * len := by rfl
 
 /-- On training proof `i`, coordinate `j` of `lengthResidualize` equals `olsResidual`. -/
 theorem lengthResidualize_train_eq_olsResidual {N d : ℕ}

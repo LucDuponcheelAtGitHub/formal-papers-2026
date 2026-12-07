@@ -1,8 +1,8 @@
 module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Sawyer Jack Robertson, "Mixing Times of
-   Switch Chains via High-Dimensional Expansion", arXiv:2610.09506 (v4),
-   https://arxiv.org/abs/2610.09506v4. Original paper copyright (c) 2026 the author(s), licensed
+   Switch Chains via High-Dimensional Expansion", arXiv:2610.09506 (v1),
+   https://arxiv.org/abs/2610.09506v1. Original paper copyright (c) 2026 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
    statements and proofs translated and formalized in Lean 4; no endorsement by the original
@@ -16,7 +16,7 @@ public import Papers.arxiv_2610_09506.ActiveRestriction
 
 This module establishes the linear block-to-two-edge Dirichlet energy comparison and the sharp
 two-sided eigenvalue bounds for the simplicial switch chain $\mathbf{P}_2$ from `v4.tex`
-(`arXiv:2610.09506v4`).
+(`arXiv:2610.09506v1`).
 
 ## Main declarations
 
@@ -27,7 +27,7 @@ two-sided eigenvalue bounds for the simplicial switch chain $\mathbf{P}_2$ from 
 
 ## Source correspondence
 
-- `v4.tex` (`arXiv:2610.09506v4`):
+- `v4.tex` (`arXiv:2610.09506v1`):
   - `\label{prop:linear-comparison}`,
     `\label{thm:intro-linear-comparison}`:
     `linear_comparison`, `intro_linear_comparison`.

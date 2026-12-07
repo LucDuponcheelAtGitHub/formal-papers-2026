@@ -26,7 +26,7 @@ Formalization under standard Lean axioms of the main finite-horizon performance 
 global-belief consensus decoupling guarantees for the Distributed Online Primal-Dual with Belief
 Consensus (DOPBC) algorithm from Zhaoye Pan, Haozhe Lei, Fan Zuo, Zilin Bian, and Tao Li,
 *Distributed Online Convex Optimization with Nonseparable Costs and Constraints*
-(`arXiv:2602.10452v1`):
+(`arXiv:2602.10452v2`):
 
 1. **Cumulative constraint violation bounds (Theorem 1)**: finite-horizon signed constraint sum
    bounds `thm_violation_agentAvg` (at the network primal average), `thm_violation_action` (at
@@ -74,7 +74,7 @@ Consensus (DOPBC) algorithm from Zhaoye Pan, Haozhe Lei, Fan Zuo, Zilin Bian, an
 
 ## Source correspondence
 
-Corresponds to `main.tex` (`arXiv:2602.10452v1`), Section 3.2,
+Corresponds to `main.tex` (`arXiv:2602.10452v2`), Section 3.2,
 Theorem 1, Theorem 2, Proposition 1, and Appendix C.
 
 ## Formalization Notes

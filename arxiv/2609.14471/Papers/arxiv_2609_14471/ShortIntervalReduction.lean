@@ -24,7 +24,7 @@ import Papers.arxiv_2609_14471.MinorArcs
 
 This module formalizes the short-interval Fourier reduction and $L^1$ estimates in
 Section 5 of Qijun Gu and Minh Quang Nguyễn's conditional power-saving bound for Sárközy's
-theorem on shifted primes (`arXiv:2609.14471v4`, `conditional_paper_v4.tex`, lines 669–723 and
+theorem on shifted primes (`arXiv:2609.14471v2`, `conditional_paper_v4.tex`, lines 669–723 and
 792–803) under standard Lean axioms.
 
 ## Main declarations
@@ -33,7 +33,7 @@ theorem on shifted primes (`arXiv:2609.14471v4`, `conditional_paper_v4.tex`, lin
   `Papers.arxiv_2609_14471.shortIntervalH`,
   `Papers.arxiv_2609_14471.shortIntervalMainH`:
   Short-interval half-length $L = \lfloor N / Q^2 \rfloor_+$, short-interval exponential average
-  $H_{q,a}(t)$, and $t$-independent main term $H(q,a)$ (`\eqref{eq:def of H(q,a)}`).
+  $H_{q,a}(t)$, and $t$-independent main term $H(q,a)$ (equation (5.1)).
 - `Papers.arxiv_2609_14471.abs_heathBrownLambda_le_rpow`,
   `Papers.arxiv_2609_14471.tauFourT_le_rpow`,
   `Papers.arxiv_2609_14471.abs_proofG_le_of_two_le`,
@@ -50,13 +50,12 @@ theorem on shifted primes (`arXiv:2609.14471v4`, `conditional_paper_v4.tex`, lin
 
 ## Source correspondence
 
-- `conditional_paper_v4.tex`, Section 5 (`\label{sec5}`,
-  lines 669–723 and 792–803): `\label{gw hat as short interval sum plus error}`,
-  `\eqref{eq:def of H(q,a)}`, and `\label{L1 norm of g}`.
+- `conditional_paper_v4.tex`, Section 5 (lines 669–723 and 792–803): Lemma 5.1,
+  equation (5.1), and Lemma 5.3.
 
 ## Formalization Notes
 
-- In the proof of `\label{gw hat as short interval sum plus error}` (line 718), the lower cutoff
+- In the proof of Lemma 5.1 (line 718), the lower cutoff
   $w(t) = 0$ for $t \le 0$ affects $1 \le n \le \min(N, L)$, introducing an additional
   $2 \sum_{1 \le n \le \min(N, L)} |g(n)|$ boundary contribution controlled via
   `sum_Icc_shortIntervalL_abs_proofG_le`.
@@ -70,7 +69,7 @@ open scoped BigOperators
 
 /-! ### Short-interval length scale and exponential averages -/
 
-/-- Short-interval half-length $L = \lfloor N / Q^2 \rfloor_+$ (`\label{sec5}`, line 676). -/
+/-- Short-interval half-length $L = \lfloor N / Q^2 \rfloor_+$ (Section 5, line 676). -/
 @[expose] noncomputable def shortIntervalL (N : ℕ) (Q : ℝ) : ℕ :=
   ⌊(N : ℝ) / Q ^ 2⌋₊
 
@@ -79,7 +78,7 @@ theorem shortIntervalL_def (N : ℕ) (Q : ℝ) : shortIntervalL N Q = ⌊(N : �
 
 /-- Short-interval exponential average
 $H_{q,a}(t) = \frac{1}{2L + 1} \sum_{|n - t| \le L} g(n)\,e_q(an)$ around $t \in \mathbb{Z}$
-(`\label{sec5}`, line 678). -/
+(Section 5, line 678). -/
 @[expose] noncomputable def shortIntervalH (N : ℕ) (R Q T : ℝ) (q : ℕ) (a t : ℤ) : ℂ :=
   let L := shortIntervalL N Q
   (1 / (2 * (L : ℝ) + 1) : ℂ) *
@@ -96,7 +95,7 @@ theorem shortIntervalH_def (N : ℕ) (R Q T : ℝ) (q : ℕ) (a t : ℤ) :
 /-- The $t$-independent main term
 $H(q,a) = \sum_{(d_1, d_2, d_3) \in \mathcal{G},\, q \mid [d_1, d_2, d_3]}
 \frac{\lambda_R(d_1)\lambda_Q(d_2)\rho_T(d_3)}{[d_1, d_2, d_3]} e_q(a\,n_0(d_1, d_2, d_3))$
-from `\eqref{eq:def of H(q,a)}` (`\label{sec5}`, line 733). -/
+from equation (5.1) (Section 5, line 733). -/
 @[expose] noncomputable def shortIntervalMainH (R Q T : ℝ) (q : ℕ) (a : ℤ) : ℂ :=
   ∑ d ∈ (crtTripleSet R Q T).filter (fun d ↦ q ∣ Nat.lcm d.1 (Nat.lcm d.2.1 d.2.2)),
     ((sieveLambda R d.1 * sieveLambda Q d.2.1 * (tripleDivisorRho T d.2.2 : ℝ) /
@@ -762,7 +761,7 @@ theorem norm_fourierHat_fejerWeight_sub_shortInterval_general_le
   rw [Finset.sum_add_distrib, ← Finset.mul_sum, hfilt]
 
 /-- Short-interval Fourier reduction for $\widehat{gw}$
-(`\label{gw hat as short interval sum plus error}` combined with `\label{L1 norm of g}`):
+(Lemma 5.1 combined with Lemma 5.3):
 for every $\varepsilon > 0$ there exists $C > 0$ such that under $1 \le Q \le N$, $1 \le R \le N$,
 $(1 < T \lor R Q^2 \le N)$, $q \ge 1$, and $|\beta| \le Q / N$,
 $\bigl\|\widehat{gw}(a/q + \beta) - \sum_{1 \le t \le N} H_{q,a}(t)\,w(t)\,e(\beta t)\bigr\|

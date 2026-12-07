@@ -4,7 +4,7 @@ module
    Adapted (AI-generated Lean 4 formalization) from: Liangzu Peng, Uday Kiran Reddy Tadipatri,
    Ziqing Xu, Eric Eaton, René Vidal, "Recovery Guarantees for Continual Learning of Dependent
    Tasks: Memory, Data-Dependent Regularization, and Data-Dependent Weights", arXiv:2604.17578
-   (v1), https://arxiv.org/abs/2604.17578. Original paper copyright (c) 2026 the author(s),
+   (v2), https://arxiv.org/abs/2604.17578. Original paper copyright (c) 2026 the author(s),
    licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without
    warranties (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications:
    mathematical statements and proofs translated and formalized in Lean 4; no endorsement by the
@@ -41,7 +41,7 @@ data-dependent weights), and Assumptions 1–4, together with complete `@[simp]`
 ## Source correspondence
 
 Formalizes problem setup and notations from `CL_AISTATS_2026.tex`
-(arXiv:2604.17578v1): `eq:regress`, `eq:dependency`, `eq:iid-task1x`, `eq:dependency-sample-level`,
+(arXiv:2604.17578v2): `eq:regress`, `eq:dependency`, `eq:iid-task1x`, `eq:dependency-sample-level`,
 `fig:data-assumption-full`, `assumption:data`, `assumption:Theta`, `eq:def-G_ft`,
 `assumption:finite-moment`, `assumption:G-Lipschitz`, `eq:general-cl`, `eq:def:kappa`,
 `eq:obj-distill1`, `eq:obj-distill2`, `eq:general-cl-dependent-weight`, `eq:def-M2`, `eq:def_Bsq`,

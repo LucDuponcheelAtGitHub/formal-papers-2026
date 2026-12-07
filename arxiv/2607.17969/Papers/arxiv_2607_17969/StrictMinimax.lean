@@ -940,20 +940,18 @@ private lemma exists_subquadratic_bound {n : ℕ}
     {Omega : Opens (EuclideanSpace ℝ (Fin n))}
     [Fact (Bornology.IsBounded (Omega : Set (EuclideanSpace ℝ (Fin n))))]
     {f : EuclideanSpace ℝ (Fin n) → ℝ → ℝ} (hf : InClassA n Omega f)
-    (hbdd_prim : ∀ t : ℝ, BddAbove
-      {r : ℝ | ∃ x ∈ (Omega : Set (EuclideanSpace ℝ (Fin n))), r = |primitive f x t|})
     (hsubquad : Tendsto
-      (fun t : ℝ ↦ (sSup {r : ℝ | ∃ x ∈ (Omega : Set (EuclideanSpace ℝ (Fin n))),
-        r = |primitive f x t|}) / t ^ 2)
+      (fun t : ℝ ↦ (⨆ x ∈ (Omega : Set (EuclideanSpace ℝ (Fin n))),
+        ENNReal.ofReal |primitive f x t|) / ENNReal.ofReal (t ^ 2))
       (cocompact ℝ) (𝓝 0))
     {ε : ℝ} (hε : 0 < ε) :
     ∃ g : EuclideanSpace ℝ (Fin n) → ℝ, IntegrableOn g Omega volume ∧
       ∀ᵐ x ∂(volume : Measure (EuclideanSpace ℝ (Fin n))).restrict Omega,
         ∀ t : ℝ, |primitive f x t| ≤ ε * t ^ 2 + g x := by
   have hev : ∀ᶠ t : ℝ in cocompact ℝ,
-      (sSup {r : ℝ | ∃ x ∈ (Omega : Set (EuclideanSpace ℝ (Fin n))),
-        r = |primitive f x t|}) / t ^ 2 ∈ Metric.ball 0 ε :=
-    hsubquad.eventually (Metric.ball_mem_nhds 0 hε)
+      (⨆ x ∈ (Omega : Set (EuclideanSpace ℝ (Fin n))),
+        ENNReal.ofReal |primitive f x t|) / ENNReal.ofReal (t ^ 2) < ENNReal.ofReal ε :=
+    hsubquad.eventually (Iio_mem_nhds (ENNReal.ofReal_pos.mpr hε))
   obtain ⟨K, hK_comp, hK_out⟩ := Filter.hasBasis_cocompact.eventually_iff.mp hev
   obtain ⟨R₀, hR₀⟩ := hK_comp.isBounded.subset_closedBall 0
   let R : ℝ := max R₀ 1
@@ -971,18 +969,25 @@ private lemma exists_subquadratic_bound {n : ℕ}
       have hdist := Metric.mem_closedBall.mp (hR₀ hmem)
       rw [Real.dist_eq, sub_zero] at hdist
       linarith [le_max_left R₀ 1]
-    have hball := hK_out hnotK
-    rw [Metric.mem_ball, dist_zero_right, Real.norm_eq_abs] at hball
+    have hlt_div :
+        (⨆ y ∈ (Omega : Set (EuclideanSpace ℝ (Fin n))),
+          ENNReal.ofReal |primitive f y t|) / ENNReal.ofReal (t ^ 2) < ENNReal.ofReal ε :=
+      hK_out hnotK
     have hsq_pos : 0 < t ^ 2 := sq_pos_of_ne_zero (abs_pos.mp (hR_pos.trans hgt))
+    have hsq_ne_zero : ENNReal.ofReal (t ^ 2) ≠ 0 := (ENNReal.ofReal_pos.mpr hsq_pos).ne'
     have hsup_lt :
-        sSup {r : ℝ | ∃ y ∈ (Omega : Set (EuclideanSpace ℝ (Fin n))),
-          r = |primitive f y t|} < ε * t ^ 2 :=
-      (div_lt_iff₀ hsq_pos).mp ((le_abs_self _).trans_lt hball)
-    have hle_sup :
-        |primitive f x t| ≤
-          sSup {r : ℝ | ∃ y ∈ (Omega : Set (EuclideanSpace ℝ (Fin n))),
-            r = |primitive f y t|} :=
-      le_csSup (hbdd_prim t) ⟨x, hxOm, rfl⟩
+        (⨆ y ∈ (Omega : Set (EuclideanSpace ℝ (Fin n))),
+          ENNReal.ofReal |primitive f y t|) < ENNReal.ofReal (ε * t ^ 2) := by
+      have hmul :=
+        (ENNReal.div_lt_iff (Or.inl hsq_ne_zero) (Or.inl ENNReal.ofReal_ne_top)).mp hlt_div
+      rwa [← ENNReal.ofReal_mul hε.le] at hmul
+    have hx_le_sup :
+        ENNReal.ofReal |primitive f x t| ≤
+          ⨆ y ∈ (Omega : Set (EuclideanSpace ℝ (Fin n))), ENNReal.ofReal |primitive f y t| :=
+      le_iSup_of_le x (le_iSup (fun _ : x ∈ (Omega : Set (EuclideanSpace ℝ (Fin n))) ↦
+        ENNReal.ofReal |primitive f x t|) hxOm)
+    have hx_lt : |primitive f x t| < ε * t ^ 2 :=
+      (ENNReal.ofReal_lt_ofReal_iff (mul_pos hε hsq_pos)).mp (hx_le_sup.trans_lt hsup_lt)
     linarith [hhdom_nonneg x]
 
 private lemma exists_quad_lower_bound_auxP {n : ℕ} [NeZero n]
@@ -992,11 +997,9 @@ private lemma exists_quad_lower_bound_auxP {n : ℕ} [NeZero n]
     {α : ℝ → ℝ} (hconv : ConvexOn ℝ univ α) (hdiff : Differentiable ℝ α)
     (hα0_pos : 0 < α 0) (hderiv0 : deriv α 0 = 0)
     {f : EuclideanSpace ℝ (Fin n) → ℝ → ℝ} (hf : InClassA n Omega f)
-    (hbdd_prim : ∀ t : ℝ, BddAbove
-      {r : ℝ | ∃ x ∈ (Omega : Set (EuclideanSpace ℝ (Fin n))), r = |primitive f x t|})
     (hsubquad : Tendsto
-      (fun t : ℝ ↦ (sSup {r : ℝ | ∃ x ∈ (Omega : Set (EuclideanSpace ℝ (Fin n))),
-        r = |primitive f x t|}) / t ^ 2)
+      (fun t : ℝ ↦ (⨆ x ∈ (Omega : Set (EuclideanSpace ℝ (Fin n))),
+        ENNReal.ofReal |primitive f x t|) / ENNReal.ofReal (t ^ 2))
       (cocompact ℝ) (𝓝 0))
     {γ : ℝ → ℝ} (hγ_cont : Continuous γ) (hγ_odd : ∀ s : ℝ, γ (-s) = -γ s)
     (hγ_limsup : Filter.limsup (fun t : ℝ ↦ ((gammaPrim γ t / t : ℝ) : EReal)) Filter.atTop < ⊤)
@@ -1016,7 +1019,7 @@ private lemma exists_quad_lower_bound_auxP {n : ℕ} [NeZero n]
   let ε : ℝ := lam₁ / (4 * (K_lam + 1))
   have hε_pos : 0 < ε := by positivity
   obtain ⟨g_ε, hg_int, hg_bound⟩ :=
-    exists_subquadratic_bound hf hbdd_prim hsubquad hε_pos
+    exists_subquadratic_bound hf hsubquad hε_pos
   let C_ε : ℝ := ∫ x in Omega, g_ε x
   refine ⟨K_lam * C_ε + μ * α lam * (c₂ + a), fun u ↦ ?_⟩
   have hval_sq_int : IntegrableOn (fun x ↦ (DirichletH10.valLp u x) ^ 2) Omega volume :=
@@ -1102,11 +1105,9 @@ theorem isNormCoercive_auxP {n : ℕ} [NeZero n]
     {α : ℝ → ℝ} (hconv : ConvexOn ℝ univ α) (hdiff : Differentiable ℝ α)
     (hα0_pos : 0 < α 0) (hderiv0 : deriv α 0 = 0)
     {f : EuclideanSpace ℝ (Fin n) → ℝ → ℝ} (hf : InClassA n Omega f)
-    (hbdd_prim : ∀ t : ℝ, BddAbove
-      {r : ℝ | ∃ x ∈ (Omega : Set (EuclideanSpace ℝ (Fin n))), r = |primitive f x t|})
     (hsubquad : Tendsto
-      (fun t : ℝ ↦ (sSup {r : ℝ | ∃ x ∈ (Omega : Set (EuclideanSpace ℝ (Fin n))),
-        r = |primitive f x t|}) / t ^ 2)
+      (fun t : ℝ ↦ (⨆ x ∈ (Omega : Set (EuclideanSpace ℝ (Fin n))),
+        ENNReal.ofReal |primitive f x t|) / ENNReal.ofReal (t ^ 2))
       (cocompact ℝ) (𝓝 0))
     {γ : ℝ → ℝ} (hγ_cont : Continuous γ) (hγ_odd : ∀ s : ℝ, γ (-s) = -γ s)
     (hγ_limsup : Filter.limsup (fun t : ℝ ↦ ((gammaPrim γ t / t : ℝ) : EReal)) Filter.atTop < ⊤)
@@ -1114,7 +1115,7 @@ theorem isNormCoercive_auxP {n : ℕ} [NeZero n]
     TauCeti.IsNormCoercive
       (fun u : DirichletH10 Omega ↦ (auxP Omega α f γ μ a u lam : EReal)) := by
   obtain ⟨β, hβ⟩ := exists_quad_lower_bound_auxP Omega hOmega hconv hdiff hα0_pos hderiv0
-    hf hbdd_prim hsubquad hγ_cont hγ_odd hγ_limsup hμ a lam
+    hf hsubquad hγ_cont hγ_odd hγ_limsup hμ a lam
   refine TauCeti.isNormCoercive_of_rpow_norm_le (β := β) (by norm_num : (0 : ℝ) < 1 / 4)
     (by norm_num : (1 : ℝ) ≤ 2) fun u ↦ ?_
   rw [Real.rpow_two, EReal.coe_le_coe_iff]
@@ -1128,18 +1129,16 @@ theorem bddBelow_range_auxP_u {n : ℕ} [NeZero n]
     {α : ℝ → ℝ} (hconv : ConvexOn ℝ univ α) (hdiff : Differentiable ℝ α)
     (hα0_pos : 0 < α 0) (hderiv0 : deriv α 0 = 0)
     {f : EuclideanSpace ℝ (Fin n) → ℝ → ℝ} (hf : InClassA n Omega f)
-    (hbdd_prim : ∀ t : ℝ, BddAbove
-      {r : ℝ | ∃ x ∈ (Omega : Set (EuclideanSpace ℝ (Fin n))), r = |primitive f x t|})
     (hsubquad : Tendsto
-      (fun t : ℝ ↦ (sSup {r : ℝ | ∃ x ∈ (Omega : Set (EuclideanSpace ℝ (Fin n))),
-        r = |primitive f x t|}) / t ^ 2)
+      (fun t : ℝ ↦ (⨆ x ∈ (Omega : Set (EuclideanSpace ℝ (Fin n))),
+        ENNReal.ofReal |primitive f x t|) / ENNReal.ofReal (t ^ 2))
       (cocompact ℝ) (𝓝 0))
     {γ : ℝ → ℝ} (hγ_cont : Continuous γ) (hγ_odd : ∀ s : ℝ, γ (-s) = -γ s)
     (hγ_limsup : Filter.limsup (fun t : ℝ ↦ ((gammaPrim γ t / t : ℝ) : EReal)) Filter.atTop < ⊤)
     {μ : ℝ} (hμ : 0 < μ) (a lam : ℝ) :
     BddBelow (range fun u : DirichletH10 Omega ↦ auxP Omega α f γ μ a u lam) := by
   obtain ⟨β, hβ⟩ := exists_quad_lower_bound_auxP Omega hOmega hconv hdiff hα0_pos hderiv0
-    hf hbdd_prim hsubquad hγ_cont hγ_odd hγ_limsup hμ a lam
+    hf hsubquad hγ_cont hγ_odd hγ_limsup hμ a lam
   refine ⟨-β, ?_⟩
   rintro _ ⟨u, rfl⟩
   have hnonneg : 0 ≤ (1 / 4 : ℝ) * ‖u‖ ^ 2 := by positivity
@@ -1154,11 +1153,9 @@ theorem bddAbove_range_iInf_auxP {n : ℕ} [NeZero n]
     {α : ℝ → ℝ} (hstrict : StrictConvexOn ℝ univ α) (hdiff : Differentiable ℝ α)
     (hsurj : Function.Surjective (deriv α)) (hα0_pos : 0 < α 0) (hderiv0 : deriv α 0 = 0)
     {f : EuclideanSpace ℝ (Fin n) → ℝ → ℝ} (hf : InClassA n Omega f)
-    (hbdd_prim : ∀ t : ℝ, BddAbove
-      {r : ℝ | ∃ x ∈ (Omega : Set (EuclideanSpace ℝ (Fin n))), r = |primitive f x t|})
     (hsubquad : Tendsto
-      (fun t : ℝ ↦ (sSup {r : ℝ | ∃ x ∈ (Omega : Set (EuclideanSpace ℝ (Fin n))),
-        r = |primitive f x t|}) / t ^ 2)
+      (fun t : ℝ ↦ (⨆ x ∈ (Omega : Set (EuclideanSpace ℝ (Fin n))),
+        ENNReal.ofReal |primitive f x t|) / ENNReal.ofReal (t ^ 2))
       (cocompact ℝ) (𝓝 0))
     {γ : ℝ → ℝ} (hγ_cont : Continuous γ) (hγ_odd : ∀ s : ℝ, γ (-s) = -γ s)
     (hγ_zero : ∀ s : ℝ, γ s = 0 ↔ s = 0) (hγ_pos1 : 0 < γ 1)
@@ -1170,7 +1167,7 @@ theorem bddAbove_range_iInf_auxP {n : ℕ} [NeZero n]
   refine ⟨M, ?_⟩
   rintro _ ⟨lam, rfl⟩
   have hbdd_u := bddBelow_range_auxP_u Omega hOmega hstrict.convexOn hdiff hα0_pos hderiv0
-    hf hbdd_prim hsubquad hγ_cont hγ_odd hγ_limsup hμ a lam
+    hf hsubquad hγ_cont hγ_odd hγ_limsup hμ a lam
   exact (ciInf_le hbdd_u 0).trans (hM (mem_range_self lam))
 
 /-- Lower boundedness of `u \mapsto \sup_{\lambda \in \mathbb{R}} P(u, \lambda)` on
@@ -1182,11 +1179,9 @@ theorem bddBelow_range_iSup_auxP {n : ℕ} [NeZero n]
     {α : ℝ → ℝ} (hstrict : StrictConvexOn ℝ univ α) (hdiff : Differentiable ℝ α)
     (hsurj : Function.Surjective (deriv α)) (hα0_pos : 0 < α 0) (hderiv0 : deriv α 0 = 0)
     {f : EuclideanSpace ℝ (Fin n) → ℝ → ℝ} (hf : InClassA n Omega f)
-    (hbdd_prim : ∀ t : ℝ, BddAbove
-      {r : ℝ | ∃ x ∈ (Omega : Set (EuclideanSpace ℝ (Fin n))), r = |primitive f x t|})
     (hsubquad : Tendsto
-      (fun t : ℝ ↦ (sSup {r : ℝ | ∃ x ∈ (Omega : Set (EuclideanSpace ℝ (Fin n))),
-        r = |primitive f x t|}) / t ^ 2)
+      (fun t : ℝ ↦ (⨆ x ∈ (Omega : Set (EuclideanSpace ℝ (Fin n))),
+        ENNReal.ofReal |primitive f x t|) / ENNReal.ofReal (t ^ 2))
       (cocompact ℝ) (𝓝 0))
     {γ : ℝ → ℝ} (hγ_cont : Continuous γ) (hγ_odd : ∀ s : ℝ, γ (-s) = -γ s)
     (hγ_zero : ∀ s : ℝ, γ s = 0 ↔ s = 0) (hγ_pos1 : 0 < γ 1)
@@ -1194,7 +1189,7 @@ theorem bddBelow_range_iSup_auxP {n : ℕ} [NeZero n]
     {μ a : ℝ} (hμ : 0 < μ) (ha : 0 < a) :
     BddBelow (range fun u : DirichletH10 Omega ↦ ⨆ lam : ℝ, auxP Omega α f γ μ a u lam) := by
   obtain ⟨m, hm⟩ := bddBelow_range_auxP_u Omega hOmega hstrict.convexOn hdiff hα0_pos hderiv0
-    hf hbdd_prim hsubquad hγ_cont hγ_odd hγ_limsup hμ a 0
+    hf hsubquad hγ_cont hγ_odd hγ_limsup hμ a 0
   refine ⟨m, ?_⟩
   rintro _ ⟨u, rfl⟩
   have hbdd_lam := bddAbove_range_auxP_lam Omega hstrict hdiff hsurj f hγ_cont hγ_odd hγ_zero
@@ -1217,11 +1212,9 @@ theorem strict_minimax_auxP {n : ℕ} [NeZero n]
       ∀ t : ℝ, f x (-t) = f x t)
     (hpos_meas : 0 < (volume : Measure (EuclideanSpace ℝ (Fin n))).restrict Omega
       {x : EuclideanSpace ℝ (Fin n) | ∃ t : ℝ, f x t ≠ 0})
-    (hbdd_prim : ∀ t : ℝ, BddAbove
-      {r : ℝ | ∃ x ∈ (Omega : Set (EuclideanSpace ℝ (Fin n))), r = |primitive f x t|})
     (hsubquad : Tendsto
-      (fun t : ℝ ↦ (sSup {r : ℝ | ∃ x ∈ (Omega : Set (EuclideanSpace ℝ (Fin n))),
-        r = |primitive f x t|}) / t ^ 2)
+      (fun t : ℝ ↦ (⨆ x ∈ (Omega : Set (EuclideanSpace ℝ (Fin n))),
+        ENNReal.ofReal |primitive f x t|) / ENNReal.ofReal (t ^ 2))
       (cocompact ℝ) (𝓝 0))
     {γ : ℝ → ℝ} (hγ_cont : Continuous γ) (hγ_odd : ∀ s : ℝ, γ (-s) = -γ s)
     (hγ_zero : ∀ s : ℝ, γ s = 0 ↔ s = 0) (hγ_pos1 : 0 < γ 1)
@@ -1237,7 +1230,7 @@ theorem strict_minimax_auxP {n : ℕ} [NeZero n]
   have hbdd_u : ∀ lam : ℝ,
       BddBelow (range fun u : DirichletH10 Omega ↦ auxP Omega α f γ μ a u lam) :=
     bddBelow_range_auxP_u Omega hOmega hstrict.convexOn hdiff hα0_pos hderiv0
-      hf hbdd_prim hsubquad hγ_cont hγ_odd hγ_limsup hμ_pos a
+      hf hsubquad hγ_cont hγ_odd hγ_limsup hμ_pos a
   have hbdd_lam : ∀ u : DirichletH10 Omega,
       BddAbove (range fun lam : ℝ ↦ auxP Omega α f γ μ a u lam) :=
     bddAbove_range_auxP_lam Omega hstrict hdiff hsurj f hγ_cont hγ_odd hγ_zero hγ_pos1 hμ_pos ha
@@ -1271,13 +1264,13 @@ theorem strict_minimax_auxP {n : ℕ} [NeZero n]
       ⨅ u : DirichletH10 Omega, auxP Omega α f γ μ a u lam_star :=
     le_antisymm (ciSup_le hlam_star)
       (le_ciSup (bddAbove_range_iInf_auxP Omega hOmega hstrict hdiff hsurj hα0_pos hderiv0
-        hf hbdd_prim hsubquad hγ_cont hγ_odd hγ_zero hγ_pos1 hγ_limsup hμ_pos ha) lam_star)
+        hf hsubquad hγ_cont hγ_odd hγ_zero hγ_pos1 hγ_limsup hμ_pos ha) lam_star)
   -- Step 2: attain `inf_u sup_lam P(u, lam)` at some `u_star` (`even.tex` lines 123–142)
   let psiSup : DirichletH10 Omega → ℝ := fun u ↦ ⨆ lam : ℝ, auxP Omega α f γ μ a u lam
   have hpsiSup_coerc :
       TauCeti.IsNormCoercive (fun u : DirichletH10 Omega ↦ (psiSup u : EReal)) := by
     refine (isNormCoercive_auxP Omega hOmega hstrict.convexOn hdiff hα0_pos hderiv0
-      hf hbdd_prim hsubquad hγ_cont hγ_odd hγ_limsup hμ_pos a 0).mono fun u ↦ ?_
+      hf hsubquad hγ_cont hγ_odd hγ_limsup hμ_pos a 0).mono fun u ↦ ?_
     rw [EReal.coe_le_coe_iff]
     exact le_ciSup (hbdd_lam u) 0
   have hpsiSup_wlsc :
@@ -1308,7 +1301,7 @@ theorem strict_minimax_auxP {n : ℕ} [NeZero n]
       ⨆ lam : ℝ, auxP Omega α f γ μ a u_star lam :=
     le_antisymm
       (ciInf_le (bddBelow_range_iSup_auxP Omega hOmega hstrict hdiff hsurj hα0_pos hderiv0
-        hf hbdd_prim hsubquad hγ_cont hγ_odd hγ_zero hγ_pos1 hγ_limsup hμ_pos ha) u_star)
+        hf hsubquad hγ_cont hγ_odd hγ_zero hγ_pos1 hγ_limsup hμ_pos ha) u_star)
       (le_ciInf fun u ↦ EReal.coe_le_coe_iff.mp (hu_star.1 (mem_univ u)))
   -- Step 3: saddle point identity `(6)` (`even.tex` lines 143–144)
   have hchain1 : (⨅ u : DirichletH10 Omega, auxP Omega α f γ μ a u lam_star) ≤

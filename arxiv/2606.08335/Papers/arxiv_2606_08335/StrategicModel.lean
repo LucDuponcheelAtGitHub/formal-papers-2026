@@ -50,7 +50,7 @@ shutdown-state binary invariant, and non-vacuity under standard Lean axioms (`pr
 
 namespace Papers.arxiv_2606_08335
 
-@[expose] public section
+public section
 
 /-! ### Infrastructure, electricity flow, and mass flow sets -/
 
@@ -104,7 +104,7 @@ structure StrategicParams (H D Y : ℕ) where
   vDotWind : Fin (H * D * Y) → ℝ
   /-- Battery round-trip efficiency `\eta_{\mathrm{RTE}}`. -/
   etaRTE : ℝ
-  /-- Haber-Bosch heat-recovery efficiency `\eta_{\mathrm{heat}}`. -/
+  /-- Battery heat-loss efficiency `\eta_{\mathrm{heat}}`. -/
   etaHeat : ℝ
   /-- Initial battery fractional state of charge `S^{\mathrm{init}}_b`. -/
   sBInit : ℝ
@@ -118,7 +118,7 @@ structure StrategicParams (H D Y : ℕ) where
   lambdaB : ℝ
   /-- Hydrogen storage injection/withdrawal rate `\Lambda_{\mathrm{H}_2}`. -/
   lambdaH2 : ℝ
-  /-- Hourly battery retention factor `\delta_b`. -/
+  /-- Yearly battery degradation factor `\delta_b`. -/
   deltaB : ℝ
   /-- Annual electrolyzer efficiency retention factor `\delta_e`. -/
   deltaE : ℝ
@@ -162,15 +162,15 @@ structure StrategicVars (H D Y : ℕ) where
 /-- Binary/continuous HB operating-mode variables `(o, p, q, r, s)` indexed by `(t, y)`. -/
 @[ext]
 structure HBModeVars (H D Y : ℕ) where
-  /-- Haber-Bosch operating state indicator `o_{t,y} \in \{0, 1\}`. -/
+  /-- Haber-Bosch hot-idle state indicator `o_{t,y} \in \{0, 1\}`. -/
   o : Fin (H * D) → Fin Y → ℝ
-  /-- Haber-Bosch startup trigger indicator `p_{t,y} \in \{0, 1\}`. -/
+  /-- Haber-Bosch shutdown state indicator `p_{t,y} \in \{0, 1\}`. -/
   p : Fin (H * D) → Fin Y → ℝ
-  /-- Haber-Bosch shutdown trigger indicator `q_{t,y} \in \{0, 1\}`. -/
+  /-- Haber-Bosch hot-idle or shutdown indicator `q_{t,y} \in \{0, 1\}`. -/
   q : Fin (H * D) → Fin Y → ℝ
-  /-- Haber-Bosch idle-mode indicator `r_{t,y} \in \{0, 1\}`. -/
+  /-- Haber-Bosch restart-initiation indicator `r_{t,y} \in \{0, 1\}`. -/
   r : Fin (H * D) → Fin Y → ℝ
-  /-- Haber-Bosch shutdown state indicator `s_{t,y} \in \{0, 1\}`. -/
+  /-- Haber-Bosch shutdown-initiation indicator `s_{t,y} \in \{0, 1\}`. -/
   s : Fin (H * D) → Fin Y → ℝ
 
 end
@@ -320,7 +320,7 @@ lemma StrategicParams.wellPosed_def {H D Y : ℕ} (P : StrategicParams H D Y) :
       0 < P.phiEH2Comp ∧ 0 < P.phiEH2 ∧ 0 < P.phiEN2 ∧ 0 < P.phiEH2O ∧ 0 < P.phiENH3 ∧
       0 < P.phiMH2H2O ∧ 0 < P.phiMNH3N2 ∧ 0 < P.phiMNH3H2 ∧
       0 ≤ P.lambdaHBMin ∧ P.lambdaHBMin ≤ 1 ∧ 0 ≤ P.lambdaHBE ∧
-      0 ≤ P.lambdaHBIdle ∧ P.lambdaHBIdle ≤ 1 ∧ 1 ≤ P.lDelay := (Iff.rfl)
+      0 ≤ P.lambdaHBIdle ∧ P.lambdaHBIdle ≤ 1 ∧ 1 ≤ P.lDelay := (Iff.rfl : P.WellPosed ↔ _)
 
 /-- Appendix A Table 2 base parameters (`L = 24`, `N_shutdowns = 10`; unit conversions
 `C_d = 4/365`, `C_trans = 253e6`, `C_port = 200e6`, `λ^e_{HB} = 60e-6`, `Λ_{H2} = 17.46/24`). -/
@@ -345,6 +345,28 @@ noncomputable def table2BaseParams
   phiMH2H2O := 0.04; phiMNH3N2 := 0.833; phiMNH3H2 := 0.179
   lambdaHBMin := 0.10; lambdaHBE := 60 / 1000000; lambdaHBIdle := 0.75
   lDelay := 24; nShutdowns := 10
+
+lemma table2BaseParams_def
+    (vDotSolar vDotWind : Fin (paperHours * paperDays * paperYears) → ℝ) :
+    table2BaseParams vDotSolar vDotWind =
+      { C := fun
+          | .solar => 605000 | .wind => 1100000 | .battery => 275000
+          | .desalination => 4 / 365 | .electrolyzer => 1650000 | .h2 => 660000 | .hb => 816
+        c := fun
+          | .solar => 0.015 * 605000 | .wind => 0.025 * 1100000 | .battery => 0.042 * 275000
+          | .desalination => 0 | .electrolyzer => 0.035 * 1650000 | .h2 => 0.02 * 660000
+          | .hb => 0.02 * 816
+        cTrans := 253000000, cPort := 200000000, cDev := 0, cCont := 0
+        opTrans := 0, opPort := 0, opDev := 0, opCont := 0
+        discountRate := 0.06, kappa := fun _ ↦ 1000000
+        vDotSolar := vDotSolar, vDotWind := vDotWind
+        etaRTE := 0.85, etaHeat := 0.99, sBInit := 0.50, sH2Init := 0.50
+        sBMax := 0.90, sH2Max := 0.90, lambdaB := 0.20, lambdaH2 := 17.46 / 24
+        deltaB := 0.98, deltaE := 0.987
+        phiEH2Comp := 0.741, phiEH2 := 0.0192, phiEN2 := 2.78, phiEH2O := 285.7
+        phiENH3 := 2.27, phiMH2H2O := 0.04, phiMNH3N2 := 0.833, phiMNH3H2 := 0.179
+        lambdaHBMin := 0.10, lambdaHBE := 60 / 1000000, lambdaHBIdle := 0.75
+        lDelay := 24, nShutdowns := 10 } := (rfl)
 
 theorem table2BaseParams_wellPosed
     {vDotSolar vDotWind : Fin (paperHours * paperDays * paperYears) → ℝ}
@@ -381,13 +403,16 @@ noncomputable def lcoa {H D Y : ℕ} (P : StrategicParams H D Y) (V : StrategicV
 
 lemma capex_def {H D Y : ℕ} (P : StrategicParams H D Y) (V : StrategicVars H D Y) :
     capex P V = ((∑ k : Component, P.C k * V.K k) + P.cTrans + P.cPort) *
-      (1 + P.cDev) * (1 + P.cCont) := (rfl)
+      (1 + P.cDev) * (1 + P.cCont) := by
+  exact (by rw [capex] : capex P V = _)
 lemma opex_def {H D Y : ℕ} (P : StrategicParams H D Y) (V : StrategicVars H D Y) :
     opex P V = ((∑ k : Component, P.c k * V.K k) + P.opTrans + P.opPort) *
-      (1 + P.opDev) * (1 + P.opCont) := (rfl)
+      (1 + P.opDev) * (1 + P.opCont) := by
+  exact (by rw [opex] : opex P V = _)
 lemma lcoa_def {H D Y : ℕ} (P : StrategicParams H D Y) (V : StrategicVars H D Y) :
     lcoa P V = (capex P V + ∑ y : Fin Y, opex P V / (1 + P.discountRate) ^ (y.val + 1)) /
-      (∑ y : Fin Y, P.kappa y / (1 + P.discountRate) ^ (y.val + 1)) := (rfl)
+      (∑ y : Fin Y, P.kappa y / (1 + P.discountRate) ^ (y.val + 1)) := by
+  exact (by rw [lcoa] : lcoa P V = _)
 
 /-- Discounted LCOA marginal cost coefficient of component `k`. -/
 noncomputable def lcoaCoeff {H D Y : ℕ} (P : StrategicParams H D Y) (k : Component) : ℝ :=
@@ -402,6 +427,20 @@ noncomputable def lcoaConst {H D Y : ℕ} (P : StrategicParams H D Y) : ℝ :=
     (P.opTrans + P.opPort) * ((1 + P.opDev) * (1 + P.opCont)) *
       (∑ y : Fin Y, 1 / (1 + P.discountRate) ^ (y.val + 1))) /
     (∑ y : Fin Y, P.kappa y / (1 + P.discountRate) ^ (y.val + 1))
+
+lemma lcoaCoeff_def {H D Y : ℕ} (P : StrategicParams H D Y) (k : Component) :
+    lcoaCoeff P k = (P.C k * ((1 + P.cDev) * (1 + P.cCont)) +
+      P.c k * ((1 + P.opDev) * (1 + P.opCont)) *
+        (∑ y : Fin Y, 1 / (1 + P.discountRate) ^ (y.val + 1))) /
+      (∑ y : Fin Y, P.kappa y / (1 + P.discountRate) ^ (y.val + 1)) := by
+  exact (by rw [lcoaCoeff] : lcoaCoeff P k = _)
+
+lemma lcoaConst_def {H D Y : ℕ} (P : StrategicParams H D Y) :
+    lcoaConst P = ((P.cTrans + P.cPort) * ((1 + P.cDev) * (1 + P.cCont)) +
+      (P.opTrans + P.opPort) * ((1 + P.opDev) * (1 + P.opCont)) *
+        (∑ y : Fin Y, 1 / (1 + P.discountRate) ^ (y.val + 1))) /
+      (∑ y : Fin Y, P.kappa y / (1 + P.discountRate) ^ (y.val + 1)) := by
+  exact (by rw [lcoaConst] : lcoaConst P = _)
 
 /-- Linear part of `\mathrm{LCOA}` as a function of the capacity vector `K`. -/
 noncomputable def lcoaLinearPart {H D Y : ℕ} (P : StrategicParams H D Y) :
@@ -419,9 +458,11 @@ noncomputable def lcoaAffineMap {H D Y : ℕ} (P : StrategicParams H D Y) :
     simp [map_zero])
 
 @[simp] lemma lcoaLinearPart_apply {H D Y : ℕ} (P : StrategicParams H D Y) (K : Component → ℝ) :
-    lcoaLinearPart P K = ∑ k : Component, lcoaCoeff P k * K k := (rfl)
+    lcoaLinearPart P K = ∑ k : Component, lcoaCoeff P k * K k := by
+  change (lcoaLinearPart P).toFun K = _; rw [lcoaLinearPart]
 @[simp] lemma lcoaAffineMap_apply {H D Y : ℕ} (P : StrategicParams H D Y) (K : Component → ℝ) :
-    lcoaAffineMap P K = lcoaLinearPart P K + lcoaConst P := (rfl)
+    lcoaAffineMap P K = lcoaLinearPart P K + lcoaConst P := by
+  change (lcoaAffineMap P).toFun K = _; rw [lcoaAffineMap]; rfl
 
 /-- `LCOA` equals `lcoaAffineMap P V.K`, is independent of `(V.x, V.w)`, and reduces to
 `lcoaLinearPart P V.K` when fixed transport and port costs vanish. -/
@@ -510,6 +551,44 @@ def StrategicCoreFeasible {H D Y : ℕ}
   (∀ y : Fin Y, P.kappa y ≤ ∑ t : Fin (H * D), V.w .nh3 (globalTime t y)) ∧
   ((∀ k, 0 ≤ V.K k) ∧ (∀ i τ, 0 ≤ V.x i τ) ∧ (∀ j τ, 0 ≤ V.w j τ))
 
+lemma StrategicCoreFeasible_def {H D Y : ℕ}
+    (P : StrategicParams H D Y) (V : StrategicVars H D Y) :
+    StrategicCoreFeasible P V ↔
+      (∀ τ : Fin (H * D * Y),
+        ∑ i ∈ outflowSet, V.x i τ ≤ P.vDotSolar τ * V.K .solar + P.vDotWind τ * V.K .wind) ∧
+      (∀ τ : Fin (H * D * Y), τ.val = 0 → V.x .bStore τ = P.sBInit * V.K .battery) ∧
+      (∀ τ : Fin (H * D * Y), τ.val = 0 → V.w .h2Store τ = P.sH2Init * V.K .h2) ∧
+      (∀ (τ : Fin (H * D * Y)) (hτ : 0 < τ.val),
+        V.x .bStore τ ≤ V.x .bStore (τPred τ hτ) + Real.sqrt P.etaRTE * V.x .bIn τ -
+          (1 / Real.sqrt P.etaRTE) * V.x .bOut τ) ∧
+      (∀ τ : Fin (H * D * Y),
+        V.x .bOutE τ + V.x .bOutHB τ + V.x .bOutD τ + V.x .bOutA τ + V.x .bOutH2Comp τ ≤
+          P.etaHeat * V.x .bOut τ) ∧
+      (∀ (τ : Fin (H * D * Y)) (hτ : 0 < τ.val),
+        V.w .h2Store τ ≤ V.w .h2Store (τPred τ hτ) + V.w .h2In τ - V.w .h2Out τ) ∧
+      (∀ τ : Fin (H * D * Y),
+        V.x .bStore τ ≤ P.deltaB ^ (yearOf τ).val * P.sBMax * V.K .battery) ∧
+      (∀ τ : Fin (H * D * Y), V.w .h2Store τ ≤ P.sH2Max * V.K .h2) ∧
+      (∀ τ : Fin (H * D * Y),
+        V.x .bOut τ ≤ P.deltaB ^ (yearOf τ).val * P.lambdaB * V.K .battery) ∧
+      (∀ τ : Fin (H * D * Y), V.w .h2In τ ≤ P.lambdaH2 ∧ V.w .h2Out τ ≤ P.lambdaH2) ∧
+      (∀ τ : Fin (H * D * Y), V.w .hbH2 τ ≤ V.w .h2 τ + V.w .h2Out τ - V.w .h2In τ) ∧
+      (∀ τ : Fin (H * D * Y),
+        V.w .h2Out τ ≤ P.phiEH2Comp * (V.x .h2Comp τ + V.x .bOutH2Comp τ)) ∧
+      (∀ τ : Fin (H * D * Y), V.w .h2 τ ≤ P.phiEH2 * (V.x .e τ + V.x .bOutE τ)) ∧
+      (∀ τ : Fin (H * D * Y), V.w .h2 τ ≤ P.phiMH2H2O * V.w .h2o τ) ∧
+      (∀ τ : Fin (H * D * Y), V.w .n2 τ ≤ P.phiEN2 * (V.x .a τ + V.x .bOutA τ)) ∧
+      (∀ τ : Fin (H * D * Y), V.w .h2o τ ≤ P.phiEH2O * (V.x .d τ + V.x .bOutD τ)) ∧
+      (∀ τ : Fin (H * D * Y), V.w .nh3 τ ≤ P.phiENH3 * (V.x .hb τ + V.x .bOutHB τ)) ∧
+      (∀ τ : Fin (H * D * Y), V.w .nh3 τ ≤ P.phiMNH3N2 * V.w .n2 τ) ∧
+      (∀ τ : Fin (H * D * Y), V.w .nh3 τ ≤ P.phiMNH3H2 * V.w .hbH2 τ) ∧
+      (∀ τ : Fin (H * D * Y),
+        V.x .e τ + V.x .bOutE τ ≤ P.deltaE ^ (yearOf τ).val * V.K .electrolyzer) ∧
+      (∀ τ : Fin (H * D * Y), V.w .h2o τ ≤ V.K .desalination / hoursPerYear H D) ∧
+      (∀ y : Fin Y, P.kappa y ≤ ∑ t : Fin (H * D), V.w .nh3 (globalTime t y)) ∧
+      ((∀ k, 0 ≤ V.K k) ∧ (∀ i τ, 0 ≤ V.x i τ) ∧ (∀ j τ, 0 ≤ V.w j τ)) :=
+  (Iff.rfl : StrategicCoreFeasible P V ↔ _)
+
 /-- Perfect-foresight LO feasibility encoding `(2a)–(2z)`. -/
 def StrategicLOFeasible {H D Y : ℕ}
     (P : StrategicParams H D Y) (V : StrategicVars H D Y) : Prop :=
@@ -527,7 +606,7 @@ lemma StrategicLOFeasible_def {H D Y : ℕ}
       (∀ τ : Fin (H * D * Y), P.lambdaHBMin * V.K .hb / hoursPerYear H D ≤ V.w .nh3 τ) ∧
       (∀ τ : Fin (H * D * Y),
         P.lambdaHBMin * V.K .hb / (hoursPerYear H D * P.phiENH3) + P.lambdaHBE * V.K .hb ≤
-          V.x .hb τ + V.x .bOutHB τ) := (Iff.rfl)
+          V.x .hb τ + V.x .bOutHB τ) := (Iff.rfl : StrategicLOFeasible P V ↔ _)
 
 lemma StrategicCoreFeasible.nonneg_K {H D Y : ℕ} {P : StrategicParams H D Y}
     {V : StrategicVars H D Y} (h : StrategicCoreFeasible P V) (k : Component) : 0 ≤ V.K k :=
@@ -571,10 +650,34 @@ def HBModeContinuousFeasible {H D Y : ℕ}
   (∀ t y, H * D - P.lDelay < t.val + 1 → M.s t y = 0 ∧ M.r t y = 0) ∧
   (∀ y : Fin Y, ∑ t : Fin (H * D), M.s t y ≤ (P.nShutdowns : ℝ))
 
+lemma HBModeContinuousFeasible_def {H D Y : ℕ}
+    (P : StrategicParams H D Y) (M : HBModeVars H D Y) :
+    HBModeContinuousFeasible P M ↔
+      (∀ t y, M.o t y + M.p t y ≤ 1) ∧ (∀ t y, M.o t y ≤ M.q t y) ∧
+      (∀ t y, M.p t y ≤ M.q t y) ∧ (∀ t y, M.q t y ≤ M.o t y + M.p t y) ∧
+      (∀ t y, M.s t y + M.r t y ≤ 1) ∧ (∀ t y, M.s t y ≤ 1 - M.p t y) ∧
+      (∀ t y, M.r t y ≤ M.p t y) ∧
+      (∀ (t : Fin (H * D)) (y : Fin Y),
+        ∑ l ∈ Finset.range P.lDelay,
+          (extMode M.s ((t.val : ℤ) - l) y + extMode M.r ((t.val : ℤ) - l) y) ≤ 1) ∧
+      (∀ (t : Fin (H * D)) (y : Fin Y),
+        M.p t y = extMode M.p ((t.val : ℤ) - 1) y +
+          extMode M.s ((t.val : ℤ) - P.lDelay) y - extMode M.r ((t.val : ℤ) - P.lDelay) y) ∧
+      (∀ t y, H * D - P.lDelay < t.val + 1 → M.s t y = 0 ∧ M.r t y = 0) ∧
+      (∀ y : Fin Y, ∑ t : Fin (H * D), M.s t y ≤ (P.nShutdowns : ℝ)) :=
+  (Iff.rfl : HBModeContinuousFeasible P M ↔ _)
+
 /-- Binary integrality `(3q)` and indicator constraints `(3e)–(3i)`. -/
 def HBModeBinary {H D Y : ℕ} (M : HBModeVars H D Y) : Prop :=
   ∀ t y, (M.o t y = 0 ∨ M.o t y = 1) ∧ (M.p t y = 0 ∨ M.p t y = 1) ∧
     (M.q t y = 0 ∨ M.q t y = 1) ∧ (M.r t y = 0 ∨ M.r t y = 1) ∧ (M.s t y = 0 ∨ M.s t y = 1)
+
+lemma HBModeBinary_def {H D Y : ℕ} (M : HBModeVars H D Y) :
+    HBModeBinary M ↔
+      ∀ t y, (M.o t y = 0 ∨ M.o t y = 1) ∧ (M.p t y = 0 ∨ M.p t y = 1) ∧
+        (M.q t y = 0 ∨ M.q t y = 1) ∧ (M.r t y = 0 ∨ M.r t y = 1) ∧
+        (M.s t y = 0 ∨ M.s t y = 1) :=
+  (Iff.rfl : HBModeBinary M ↔ _)
 
 /-- Indicator constraints `(3e)–(3i)` governing normal, hot-idle, and shutdown HB modes. -/
 def HBModeIndicatorFeasible {H D Y : ℕ}
@@ -591,6 +694,24 @@ def HBModeIndicatorFeasible {H D Y : ℕ}
   (∀ t y, M.p t y = 1 →
     V.w .nh3 (globalTime t y) = 0 ∧ V.x .hb (globalTime t y) = 0 ∧ V.x .bOutHB (globalTime t y) = 0)
 
+lemma HBModeIndicatorFeasible_def {H D Y : ℕ}
+    (P : StrategicParams H D Y) (V : StrategicVars H D Y) (M : HBModeVars H D Y) :
+    HBModeIndicatorFeasible P V M ↔
+      (∀ t y, M.q t y = 0 →
+        P.lambdaHBMin * V.K .hb / hoursPerYear H D ≤ V.w .nh3 (globalTime t y) ∧
+        V.w .nh3 (globalTime t y) ≤ V.K .hb / hoursPerYear H D) ∧
+      (∀ t y, M.q t y = 0 →
+        P.lambdaHBMin * V.K .hb / (hoursPerYear H D * P.phiENH3) + P.lambdaHBE * V.K .hb ≤
+          V.x .hb (globalTime t y) + V.x .bOutHB (globalTime t y)) ∧
+      (∀ t y, M.o t y = 1 → V.w .nh3 (globalTime t y) = 0) ∧
+      (∀ t y, M.o t y = 1 →
+        P.lambdaHBIdle * V.K .hb / (hoursPerYear H D * P.phiENH3) + P.lambdaHBE * V.K .hb ≤
+          V.x .hb (globalTime t y) + V.x .bOutHB (globalTime t y)) ∧
+      (∀ t y, M.p t y = 1 →
+        V.w .nh3 (globalTime t y) = 0 ∧ V.x .hb (globalTime t y) = 0 ∧
+        V.x .bOutHB (globalTime t y) = 0) :=
+  (Iff.rfl : HBModeIndicatorFeasible P V M ↔ _)
+
 /-- MILO feasibility encoding `(3a)–(3q)` plus `(2a)–(2u)`, `(2y)`, `(2z)`. -/
 def StrategicMILOFeasible {H D Y : ℕ}
     (P : StrategicParams H D Y) (V : StrategicVars H D Y) (M : HBModeVars H D Y) : Prop :=
@@ -600,7 +721,8 @@ def StrategicMILOFeasible {H D Y : ℕ}
 lemma StrategicMILOFeasible_def {H D Y : ℕ}
     (P : StrategicParams H D Y) (V : StrategicVars H D Y) (M : HBModeVars H D Y) :
     StrategicMILOFeasible P V M ↔ StrategicCoreFeasible P V ∧ HBModeContinuousFeasible P M ∧
-      HBModeBinary M ∧ HBModeIndicatorFeasible P V M := (Iff.rfl)
+      HBModeBinary M ∧ HBModeIndicatorFeasible P V M :=
+  (Iff.rfl : StrategicMILOFeasible P V M ↔ _)
 
 lemma StrategicMILOFeasible.core {H D Y : ℕ} {P : StrategicParams H D Y}
     {V : StrategicVars H D Y} {M : HBModeVars H D Y}
@@ -703,7 +825,8 @@ lemma BilinearCutsFeasible_def {H D Y : ℕ}
         (P.lambdaHBMin * (1 - M.p t y) + (P.lambdaHBIdle - P.lambdaHBMin) * M.o t y) *
             V.K .hb / (hoursPerYear H D * P.phiENH3) +
           (1 - M.p t y) * (P.lambdaHBE * V.K .hb) ≤
-        V.x .hb (globalTime t y) + V.x .bOutHB (globalTime t y)) := (Iff.rfl)
+        V.x .hb (globalTime t y) + V.x .bOutHB (globalTime t y)) :=
+  (Iff.rfl : BilinearCutsFeasible P V M ↔ _)
 
 /-- Every `StrategicMILOFeasible` solution satisfies the bilinear cuts `(2v')–(2x')`. -/
 theorem bilinearCuts_of_milo {H D Y : ℕ}
@@ -829,7 +952,8 @@ lemma StrategicLPRelaxedFeasible_def {H D Y : ℕ}
       (∀ τ : Fin (H * D * Y), V.w .nh3 τ ≤ V.K .hb / hoursPerYear H D) ∧
       HBModeContinuousFeasible P M ∧
       (∀ t y, M.o t y ∈ Set.Icc 0 1 ∧ M.p t y ∈ Set.Icc 0 1 ∧ M.q t y ∈ Set.Icc 0 1 ∧
-        M.r t y ∈ Set.Icc 0 1 ∧ M.s t y ∈ Set.Icc 0 1) := (Iff.rfl)
+        M.r t y ∈ Set.Icc 0 1 ∧ M.s t y ∈ Set.Icc 0 1) :=
+  (Iff.rfl : StrategicLPRelaxedFeasible P V M ↔ _)
 
 private lemma mem_Icc_of_zero_or_one {x : ℝ} (h : x = 0 ∨ x = 1) : x ∈ Set.Icc 0 1 := by
   rcases h with rfl | rfl <;> norm_num

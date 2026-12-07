@@ -1,5 +1,7 @@
 # Formalization of `arXiv:2606.07372v1`
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of *Nullclines, Subnullclines and the Asymptotic and Transient Attractors in Eco-Evolutionary Dynamics* (`arXiv:2606.07372v1`), proved under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`) with zero `sorry`s.
 
 All analytical definitions, ODE derivations, geometric stability equivalences, relative isocline (subnullcline) classifications, Hawk–Dove nullclines/rest-point analyses, and seasonal-forcing bounds from Sections 1.1–3.2, Appendices 1–4, and the analytical expressions of Section 4 / Appendix 5 are formalized. Numerical trajectory plots and empirical inverse-power-law transient-duration fits in Section 4 and Appendix 5 are simulation illustrations rather than mathematical theorems; three compiled statement discrepancies in the preprint are documented with concrete counterexamples and repaired general theorems in `## Formalization Notes`.

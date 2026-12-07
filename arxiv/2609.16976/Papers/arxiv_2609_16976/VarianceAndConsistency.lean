@@ -46,32 +46,32 @@ second-chaos functionals, and almost-sure strong consistency of both `θ̂^{(N)}
 * `Papers.arxiv_2609_16976.kantorovich_quadForm_pos`,
   `Papers.arxiv_2609_16976.kantorovich_sq_dotProduct_le`,
   `Papers.arxiv_2609_16976.kantorovich_inv_quadForm_le`: Kantorovich inverse quadratic form
-  bound (`Lemma \ref{le:kanto}`).
+  bound (Lemma 4.1).
 * `Papers.arxiv_2609_16976.thetaVariance_le_sharp`, `Papers.arxiv_2609_16976.thetaVariance_le`,
   `Papers.arxiv_2609_16976.thetaVariance_le_obsTime`,
   `Papers.arxiv_2609_16976.thetaVariance_le_maxHurst`,
   `Papers.arxiv_2609_16976.tendsto_thetaVariance_zero`,
   `Papers.arxiv_2609_16976.tendsto_l2_thetaHat`: non-asymptotic variance bounds and `L²`
-  consistency (`Proposition \ref{pr:varbound}`, `Remark \ref{re:window}`).
+  consistency (Proposition 4.3, Remark 4.5).
 * `Papers.arxiv_2609_16976.exists_lower_bound_thetaVariance`,
   `Papers.arxiv_2609_16976.exists_two_sided_order_thetaVariance`: non-asymptotic matching lower
-  bound and two-sided order `(N h)^{2 H_max - 2}` for all `H_r ∈ (0, 1)` (`Remark \ref{re:sharp}`).
+  bound and two-sided order `(N h)^{2 H_max - 2}` for all `H_r ∈ (0, 1)` (Remark 4.4).
 * `Papers.arxiv_2609_16976.hypercontractivity_gaussian_firstChaos`,
   `Papers.arxiv_2609_16976.hypercontractivity_diag_quad_stdGaussian`: Nelson hypercontractivity
-  bounds for Wiener chaos of orders `1` and `2` (`eq:hyper`).
+  bounds for Wiener chaos of orders `1` and `2` (Eq. (4.5)).
 * `Papers.arxiv_2609_16976.ae_tendsto_thetaHat`,
   `Papers.arxiv_2609_16976.ae_tendsto_alphaSqHat`: almost-sure strong consistency of `θ̂^{(N)}`
-  and `α̂_N²` (`Theorem \ref{th:sctheta}`, `Theorem \ref{th:scalpha}`).
+  and `α̂_N²` (Theorem 4.6, Theorem 4.7).
 
 ## Source correspondence
 
-* `Lemma \ref{le:kanto}` & `Remark \ref{re:kantorole}` (`manuscript.tex:807-831`):
+* Lemma 4.1 & Remark 4.2 (`manuscript.tex:807-831`):
   `kantorovich_inv_quadForm_le`.
-* `Proposition \ref{pr:varbound}` & `Remark \ref{re:window}` (`manuscript.tex:833-893, 923-932`):
+* Proposition 4.3 & Remark 4.5 (`manuscript.tex:833-893, 923-932`):
   `thetaVariance_le_sharp`, `thetaVariance_le`, `thetaVariance_le_maxHurst`, `tendsto_l2_thetaHat`.
-* `Remark \ref{re:sharp}` (`manuscript.tex:895-921`): `exists_lower_bound_thetaVariance`,
+* Remark 4.4 (`manuscript.tex:895-921`): `exists_lower_bound_thetaVariance`,
   `exists_two_sided_order_thetaVariance`.
-* `Theorem \ref{th:sctheta}` & `Theorem \ref{th:scalpha}` (`manuscript.tex:934-1009`):
+* Theorem 4.6 & Theorem 4.7 (`manuscript.tex:934-1009`):
   `ae_tendsto_thetaHat`, `ae_tendsto_alphaSqHat`.
 -/
 
@@ -92,7 +92,7 @@ theorem kantorovich_quadForm_pos {n : Type*} [Fintype n]
   simpa using hA.dotProduct_mulVec_pos hx
 
 /-- Cleared-denominator Kantorovich inequality `(xᵀ x)² ≤ (xᵀ A x)(xᵀ A⁻¹ x)` for positive
-definite `A` (`Lemma \ref{le:kanto}`). -/
+definite `A` (Lemma 4.1). -/
 theorem kantorovich_sq_dotProduct_le {n : Type*} [Fintype n] [DecidableEq n]
     {A : Matrix n n ℝ} (hA : A.PosDef) (x : n → ℝ) :
     (x ⬝ᵥ x) ^ 2 ≤ (x ⬝ᵥ (A *ᵥ x)) * (x ⬝ᵥ (A⁻¹ *ᵥ x)) := by
@@ -128,7 +128,7 @@ theorem kantorovich_sq_dotProduct_le {n : Type*} [Fintype n] [DecidableEq n]
   have hcs : x ⬝ᵥ x ≤ ‖y₁‖ * ‖y₂‖ := by rw [← hinner]; exact real_inner_le_norm y₁ y₂
   simpa [mul_pow, hy₁_sq, hy₂_sq] using pow_le_pow_left₀ hxx_nn hcs 2
 
-/-- **Lemma `le:kanto` (`eq:kanto`)**: for symmetric positive definite `A` and `x ≠ 0`,
+/-- **Lemma 4.1 (Eq. (4.1))**: for symmetric positive definite `A` and `x ≠ 0`,
 `‖x‖⁴ / (xᵀ A x) ≤ xᵀ A⁻¹ x`. -/
 theorem kantorovich_inv_quadForm_le {n : Type*} [Fintype n] [DecidableEq n]
     {A : Matrix n n ℝ} (hA : A.PosDef) {x : n → ℝ} (hx : x ≠ 0) :
@@ -155,7 +155,7 @@ private lemma sum_fin_nat_add_one_sq (N : ℕ) :
     simp only [Fin.val_castSucc, Fin.val_last]
     rw [ih]; push_cast; ring
 
-/-- **Proposition `pr:varbound` (`eq:varbound-sharp`)**: sharp non-asymptotic upper bound on
+/-- **Proposition 4.3 (Eq. (4.2))**: sharp non-asymptotic upper bound on
 `Var(θ̂^{(N)})` for arbitrary `H_r ∈ (0, 1)`. -/
 theorem thetaVariance_le_sharp {h : ℝ} (hh : 0 < h) {m : ℕ} (hm : 0 < m)
     {H : Fin m → ℝ} (hH : IsValidHurstVector H) {N : ℕ} (hN : 1 ≤ N) (α : ℝ) :
@@ -231,7 +231,7 @@ theorem thetaVariance_le_sharp {h : ℝ} (hh : 0 < h) {m : ℕ} (hm : 0 < m)
       α ^ 2 / (obsTimeVec h N ⬝ᵥ obsTimeVec h N) ^ 2 * (∑ j : Fin N, obsTime h (j.1 + 1)) *
         ∑ r : Fin m, ∑ i : Fin N, obsTime h (i.1 + 1) ^ (2 * H r + 1) by ring]
 
-/-- **Proposition `pr:varbound` (`eq:varbound`)**: window-length non-asymptotic upper bound
+/-- **Proposition 4.3 (Eq. (4.3))**: window-length non-asymptotic upper bound
 `Var(θ̂^{(N)}) ≤ (9/2) α² ∑_r (N h)^{2 H_r - 2}` for all `H_r ∈ (0, 1)`. -/
 theorem thetaVariance_le {h : ℝ} (hh : 0 < h) {m : ℕ} (hm : 0 < m)
     {H : Fin m → ℝ} (hH : IsValidHurstVector H) {N : ℕ} (hN : 1 ≤ N) (α : ℝ) :
@@ -301,7 +301,7 @@ theorem thetaVariance_le {h : ℝ} (hh : 0 < h) {m : ℕ} (hm : 0 < m)
           mul_le_mul_of_nonneg_left hmul (sq_nonneg α)
       _ = (9 / 2 : ℝ) * α ^ 2 * ∑ r : Fin m, ((N : ℝ) * h) ^ (2 * H r - 2) := by ring))
 
-/-- **Remark `re:window`**: `thetaVariance_le` written directly in terms of the observation window
+/-- **Remark 4.5**: `thetaVariance_le` written directly in terms of the observation window
 length `t_N = obsTime h N = N * h`. -/
 theorem thetaVariance_le_obsTime {h : ℝ} (hh : 0 < h) {m : ℕ} (hm : 0 < m)
     {H : Fin m → ℝ} (hH : IsValidHurstVector H) {N : ℕ} (hN : 1 ≤ N) (α : ℝ) :
@@ -309,7 +309,7 @@ theorem thetaVariance_le_obsTime {h : ℝ} (hh : 0 < h) {m : ℕ} (hm : 0 < m)
   simpa only [obsTime_apply] using thetaVariance_le hh hm hH hN α
 
 /-- Simplified non-asymptotic variance bound when `1 ≤ N * h`:
-`Var(θ̂^{(N)}) ≤ (9/2) m α² (N h)^{2 H_max - 2}` (`Proposition \ref{pr:varbound}`). -/
+`Var(θ̂^{(N)}) ≤ (9/2) m α² (N h)^{2 H_max - 2}` (Proposition 4.3). -/
 theorem thetaVariance_le_maxHurst {h : ℝ} (hh : 0 < h) {m : ℕ} (hm : 0 < m)
     {H : Fin m → ℝ} (hH : IsValidHurstVector H) {N : ℕ} (hN : 1 ≤ N)
     (hNh : 1 ≤ (N : ℝ) * h) (α : ℝ) :
@@ -329,7 +329,7 @@ theorem thetaVariance_le_maxHurst {h : ℝ} (hh : 0 < h) {m : ℕ} (hm : 0 < m)
         mul_le_mul_of_nonneg_left hsum (by positivity)
     _ = (9 / 2 : ℝ) * m * α ^ 2 * ((N : ℝ) * h) ^ (2 * maxHurst H - 2) := by ring
 
-/-- Asymptotic variance vanishing `v_N → 0` as `N → ∞` (`Proposition \ref{pr:varbound}`). -/
+/-- Asymptotic variance vanishing `v_N → 0` as `N → ∞` (Proposition 4.3). -/
 theorem tendsto_thetaVariance_zero {h : ℝ} (hh : 0 < h) {m : ℕ} (hm : 0 < m)
     {H : Fin m → ℝ} (hH : IsValidHurstVector H) (α : ℝ) :
     Tendsto (fun N : ℕ ↦ thetaVariance h H N α) atTop (𝓝 0) := by
@@ -406,7 +406,7 @@ private lemma hasLaw_thetaHat_sub_centered {Ω : Type*} [MeasurableSpace Ω] {m 
   rw [Real.coe_toNNReal _ (thetaVariance_nonneg hh hm hH hN α)]
   simp [thetaVariance_def, div_pow, Real.sq_sqrt (infoScalar_pos hh hm hH hN).le]
 
-/-- **Proposition `pr:varbound` (`L²` convergence)**: `θ̂^{(N)} → θ` in `L²(P)` for all
+/-- **Proposition 4.3 (`L²` convergence)**: `θ̂^{(N)} → θ` in `L²(P)` for all
 `α : ℝ` and all `H_r ∈ (0, 1)`. -/
 theorem tendsto_l2_thetaHat {Ω : Type*} [MeasurableSpace Ω] {m : ℕ} (hm : 0 < m)
     {H : Fin m → ℝ} (hH : IsValidHurstVector H) {B : Fin m → ℝ≥0 → Ω → ℝ} {P : Measure Ω}
@@ -678,7 +678,7 @@ private lemma integrableOn_sq_mul_rpow {H₀ : ℝ} (hH0 : 0 < H₀) (hH1 : H₀
       rw [← sq_abs]; exact pow_le_pow_left₀ (abs_nonneg _) (h1 z hz) 2
     exact mul_le_mul_of_nonneg_right hsq (Real.rpow_nonneg hz0.le _)
 
-/-- **Remark `re:sharp` (lower bound)**: for ALL `H_r ∈ (0, 1)`, ALL `h > 0`, ALL `N ≥ 1`,
+/-- **Remark 4.4 (lower bound)**: for ALL `H_r ∈ (0, 1)`, ALL `h > 0`, ALL `N ≥ 1`,
 and ALL `α : ℝ`, `Var(θ̂^{(N)}) ≥ c α² (N h)^{2 H_max - 2}`. -/
 theorem exists_lower_bound_thetaVariance {m : ℕ} (hm : 0 < m)
     {H : Fin m → ℝ} (hH : IsValidHurstVector H) :
@@ -896,7 +896,7 @@ theorem exists_lower_bound_thetaVariance {m : ℕ} (hm : 0 < m)
       = α ^ 2 * ((2 * fbmHarmonicWeight Hmax * C₀)⁻¹ * tN ^ (2 * Hmax - 2)) := by ring
     _ ≤ α ^ 2 * (infoScalar h H N)⁻¹ := mul_le_mul_of_nonneg_left hinv_ge (sq_nonneg α)
 
-/-- **Remark `re:sharp` (two-sided sharp order)**: for all `H_r ∈ (0, 1)`, `h > 0`, `N ≥ 1` with
+/-- **Remark 4.4 (two-sided sharp order)**: for all `H_r ∈ (0, 1)`, `h > 0`, `N ≥ 1` with
 `N h ≥ 1`, and `α : ℝ`, `Var(θ̂^{(N)}) ≍ α² (N h)^{2 H_max - 2}`. -/
 theorem exists_two_sided_order_thetaVariance {m : ℕ} (hm : 0 < m)
     {H : Fin m → ℝ} (hH : IsValidHurstVector H) :
@@ -929,7 +929,7 @@ private lemma integrable_abs_rpow_gaussianReal {v : ℝ≥0} {q : ℝ} (hq : 0 �
       rw [Real.rpow_natCast, pow_mul, sq_abs, ← pow_mul]
     linarith [Real.rpow_le_rpow_of_exponent_le hx hq2k]
 
-/-- **First-chaos Nelson hypercontractivity (`eq:hyper`, `p = 1`)**: for `2 ≤ q` and centered
+/-- **First-chaos Nelson hypercontractivity (Eq. (4.5), `p = 1`)**: for `2 ≤ q` and centered
 Gaussian `X ~ N(0, v)`, `E[|X|^q] ≤ (q - 1)^{q/2} (Var[X])^{q/2}`. -/
 theorem hypercontractivity_gaussian_firstChaos {Ω : Type*} [MeasurableSpace Ω] {P : Measure Ω}
     {X : Ω → ℝ} {v : ℝ≥0} (hX : HasLaw X (gaussianReal 0 v) P)
@@ -1076,7 +1076,7 @@ private lemma stdGaussianMehler_diagQuad {N : ℕ} (w : Fin N → ℝ) {t : ℝ}
     hfn, integral_finsetSum _ fun i _ ↦ hint i]
   simp_rw [hterm, ← Finset.mul_sum]
 
-/-- **Second-chaos Nelson hypercontractivity (`eq:hyper`, `p = 2`)** for diagonal centered
+/-- **Second-chaos Nelson hypercontractivity (Eq. (4.5), `p = 2`)** for diagonal centered
 quadratic functionals `Q(x) = ∑ i, w i (x_i² - 1)` under `stdGaussian`. -/
 theorem hypercontractivity_diag_quad_stdGaussian {N : ℕ} (w : Fin N → ℝ) {q : ℝ} (hq : 2 ≤ q) :
     let Q := fun x : EuclideanSpace ℝ (Fin N) ↦ ∑ i : Fin N, w i * (x i ^ 2 - 1)
@@ -1132,7 +1132,7 @@ private lemma measurable_gridSample {Ω : Type*} [MeasurableSpace Ω] {m : ℕ}
   simp only [gridSample_apply, driftedMmfbmProcess_apply, mmfbmProcess_apply]
   exact measurable_const.add (measurable_const.mul (Finset.measurable_sum _ fun r _ ↦ hB_m r _))
 
-/-- **Theorem `th:sctheta`**: strong consistency `θ̂^{(N)} → θ` almost surely as `N → ∞` for all
+/-- **Theorem 4.6**: strong consistency `θ̂^{(N)} → θ` almost surely as `N → ∞` for all
 `H_r ∈ (0, 1)` and arbitrary `α : ℝ`. -/
 theorem ae_tendsto_thetaHat {Ω : Type*} [MeasurableSpace Ω] {m : ℕ} (hm : 0 < m)
     {H : Fin m → ℝ} (hH : IsValidHurstVector H) {B : Fin m → ℝ≥0 → Ω → ℝ} {P : Measure Ω}
@@ -1236,7 +1236,7 @@ theorem ae_tendsto_thetaHat {Ω : Type*} [MeasurableSpace Ω] {m : ℕ} (hm : 0 
       tendsto_of_tendsto_of_tendsto_of_le_of_le' tendsto_const_nhds htend0
         (.of_forall fun _ ↦ abs_nonneg _) (hω.mono fun N hN_not ↦ not_lt.mp hN_not)
 
-/-- **Theorem `th:scalpha`**: strong consistency `α̂_N² → α²` almost surely as `N → ∞` for all
+/-- **Theorem 4.7**: strong consistency `α̂_N² → α²` almost surely as `N → ∞` for all
 `H_r ∈ (0, 1)` and arbitrary `α : ℝ`. -/
 theorem ae_tendsto_alphaSqHat {Ω : Type*} [MeasurableSpace Ω] {m : ℕ} (hm : 0 < m)
     {H : Fin m → ℝ} (hH : IsValidHurstVector H) {B : Fin m → ℝ≥0 → Ω → ℝ} {P : Measure Ω}

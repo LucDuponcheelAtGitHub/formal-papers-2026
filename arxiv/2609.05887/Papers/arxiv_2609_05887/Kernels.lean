@@ -48,10 +48,9 @@ relations, integrability, exact total integrals, and non-evenness witnesses.
 
 ## Source correspondence
 
-Formalizes Section II.B–II.C and Table I (`PRC_Fable_8.tex`, `arXiv:2609.05887v1`):
-`\label{eq:LITkernel}`,
-and kernel shape/integral properties described in `\label{sec:kernels}`,
-and `\label{sec:fourier}`.
+Formalizes Sections II.B–II.D and Table I (`PRC_Fable_8.tex`, `arXiv:2609.05887v1`), including
+Eq. (5), the kernel shape and integral properties in Section II.C, and the kernel integrability
+properties used in Section II.D.
 
 ## Formalization Notes
 

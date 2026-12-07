@@ -2,8 +2,8 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Takuma Imamura, "Bootstrapping Mutual
-   Attestation with Kleene's Second Recursion Theorem", arXiv:2608.20671 (v1),
-   https://arxiv.org/abs/2608.20671v1. Original paper copyright (c) 2026 the author(s), licensed
+   Attestation with Kleene's Second Recursion Theorem", arXiv:2608.20671 (v3),
+   https://arxiv.org/abs/2608.20671v3. Original paper copyright (c) 2026 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
    statements and proofs translated and formalized in Lean 4; no endorsement by the original
@@ -17,7 +17,7 @@ public import Papers.arxiv_2608_20671.Transpiler
 # Reference-Value Bootstrapping, Intrinsic Verifiability, and Deployment Variants
 
 This module formalizes Section 3, Section 5.1, and Section 6 of Takuma Imamura,
-*Bootstrapping Mutual Attestation with Kleene's Second Recursion Theorem* (`arXiv:2608.20671v1`):
+*Bootstrapping Mutual Attestation with Kleene's Second Recursion Theorem* (`arXiv:2608.20671v3`):
 
 1. **Source-to-measurement correspondence**: `sourceToMeasurement`,
    `sourceToMeasurement_id`, and `sourceToMeasurement_reproducible` capture $\mu \circ \beta$
@@ -57,7 +57,7 @@ This module formalizes Section 3, Section 5.1, and Section 6 of Takuma Imamura,
 
 ## Source correspondence
 
-- `main.tex` (`arXiv:2608.20671v1`):
+- `main.tex` (`arXiv:2608.20671v3`):
   - Section 3.2 (lines 341–385), Section 3.3 (lines 458–508), and
     Section 3.4 (lines 509–562): `sourceToMeasurement`, `sourceToMeasurement_id`,
     `sourceToMeasurement_reproducible`.

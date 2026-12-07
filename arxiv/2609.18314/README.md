@@ -1,7 +1,9 @@
-# Beyond Quadratic Loss: The Stability Phase Diagram of Adam (`arXiv:2609.18314v1`)
+# Beyond Quadratic Loss: The Stability Phase Diagram of Adam (`arXiv:2609.18314v2`)
+
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
 
 Lean 4 formalization of the mathematical theory of *Beyond Quadratic Loss: The Stability Phase
-Diagram of Adam* (`arXiv:2609.18314v1`), proved under standard Lean axioms (`propext`,
+Diagram of Adam* (`arXiv:2609.18314v2`), proved under standard Lean axioms (`propext`,
 `Classical.choice`, `Quot.sound`) inside `namespace Papers.arxiv_2609_18314`.
 
 ## Source & Attribution
@@ -9,14 +11,14 @@ Diagram of Adam* (`arXiv:2609.18314v1`), proved under standard Lean axioms (`pro
 - **Title**: *Beyond Quadratic Loss: The Stability Phase Diagram of Adam*
 - **Author(s)**: Gaoxiang Tang, Huanran Chen, Ziming Liu
 - **Copyright**: Copyright © 2026 Gaoxiang Tang, Huanran Chen, Ziming Liu (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2609.18314 (`arXiv:2609.18314v1`); arXiv cs.LG (2026)
+- **Source**: https://arxiv.org/abs/2609.18314 (`arXiv:2609.18314v2`); arXiv cs.LG (2026)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` is an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
 
 ## Scope
 
-- **Formalized version**: `arXiv:2609.18314v1`.
+- **Formalized version**: `arXiv:2609.18314v2`.
 - **Mathematical scope**: Covers all formalizable definitions, lemmas, corollaries, theorems, and appendix proofs in the compiled preprint:
   1. **Frozen local Adam stability and 1D specialization** (`lem:adam-local-stability`, `proof:adam-local-stability`, `cor:adam-stability-1d`): gradient-descent and heavy-ball momentum elimination on `Optimization.heavyBallCompanion`, Jury stability criterion, similarity of $D_t H_t$ to the symmetric matrix $D_t^{1/2} H_t D_t^{1/2}$ with real spectrum, spectral and trajectory instability/stability of frozen linearized Adam, and the 1D threshold comparison between $\eta_{\mathrm{eff}, t}$ and $\eta_{\mathrm{crit}, t}$.
   2. **Superquadratic power-law right phase boundary** (`thm:right-boundary`, `lem:second-moment-self-decay`, `proof:right-boundary`, Eq. (184)): everywhere calculus of $L(x) = k |x|^n$ for real $n > 2$, exact rescaled second-moment self-decay $V_t = \beta_2^{-t} v_t \to V_\infty > 0$ with $O(q^{2t})$ geometric remainder bounds, momentum-eliminated rescaled recurrence, nonzero fixed points $y_*$ with universal stability ratio $S_* < (\ln 2) / 6 < 1$, Jury stability iff $b = \beta_1 \beta_2^{-n/[2(n-2)]} < 1$ with unit-circle bifurcation at $b = 1$, Stein quadratic Lyapunov contraction transfer (`Matrix.steinSeries`), self-consistent late-training basin attraction, universal trajectory existence, and small-$\delta$ expansion $\gamma_R(\delta, n) = \frac{2(n-2)}{n}\delta + O(\delta^2)$.

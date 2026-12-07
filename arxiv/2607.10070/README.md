@@ -1,5 +1,7 @@
 # Characterization of Bichromatic Maximum-Sum Matchings of Points and Matching Equilibrium
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 This directory contains a Lean 4 formalization of the preprint:
 
 > Oscar Chacón-Rivera, *Characterization of bichromatic maximum-sum matchings of points and matching equilibrium*, `arXiv:2607.10070` (2026-07-11).
@@ -11,7 +13,7 @@ All definitions, lemmas, theorems, corollaries, and geometric remarks from the c
 - **Title**: *Characterization of bichromatic maximum-sum matchings of points and matching equilibrium* (indexed in source license metadata as *Characterization and equilibrium of bichromatic max-sum matchings*)
 - **Author(s)**: Oscar Chacón-Rivera (Pontificia Universidad Católica de Chile, Facultad de Matemáticas)
 - **Copyright**: Copyright © 2026 Oscar Chacón-Rivera (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2607.10070 (`arXiv:2607.10070`, `arXiv math.CO`, 2026-07-11)
+- **Source**: https://arxiv.org/abs/2607.10070 (`arXiv:2607.10070v1`, `arXiv math.CO`, 2026-07-11)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) — https://creativecommons.org/licenses/by/4.0/ (legal code: https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Disclaimer of Warranties**: Pursuant to Section 5 of CC BY 4.0, the licensed material is provided as-is without warranties of any kind (see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules (`Papers/arxiv_2607_10070.lean` and `Papers/arxiv_2607_10070/*.lean`) and companion `README.md` is an AI-generated mathematical formalization adapted from the source preprint.

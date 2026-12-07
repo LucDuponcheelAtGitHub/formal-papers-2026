@@ -1,7 +1,7 @@
 module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Wenqian Zhang, "Some lemmas on spectral
-   radius of graphs: including an application", arXiv:2601.00621 (v1),
+   radius of graphs: including an application", arXiv:2601.00621 (v3),
    https://arxiv.org/abs/2601.00621. Original paper copyright (c) 2026 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -23,7 +23,7 @@ This module establishes the common-neighborhood structural bounds ($K_{3,3}$-fre
 and $K_5$-minor acyclicity on $R = N_G(u') \cap N_G(u'')$), together with preservation of
 `IsCycleFreePlanar` under component-bridge addition and pendant-leaf re-attachment ($G_1$) for
 Section 4 of Wenqian Zhang's *Some lemmas on spectral radius of graphs: including an application*
-(`arXiv:2601.00621v1`).
+(`arXiv:2601.00621v3`).
 
 ## Main declarations
 
@@ -43,7 +43,7 @@ Section 4 of Wenqian Zhang's *Some lemmas on spectral radius of graphs: includin
 ## Source correspondence
 
 Corresponds to Section 4 of `Lemmas_on_spectral_radius.tex`
-(`arXiv:2601.00621v1`):
+(`arXiv:2601.00621v3`):
 - Lines 470–472, 520–526, 550–552, 600–602 (`\label{spanning}`): connected-component bridging,
   Claim 4 leaf re-attachment $G_1$, $K_{3,3}$-free common-neighborhood degree bounds, and
   acyclicity of $G[R]$ / $G[R \setminus \{u_3\}]$.

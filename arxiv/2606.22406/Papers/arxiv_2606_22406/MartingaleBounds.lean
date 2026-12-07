@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Lan V. Truong, "Asymptotic Signal Subspace
-   Recovery in Softmax Attention Models", arXiv:2606.22406 (v1),
+   Recovery in Softmax Attention Models", arXiv:2606.22406 (v2),
    https://arxiv.org/abs/2606.22406. Original paper copyright (c) 2026 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -24,8 +24,8 @@ import Mathlib.Probability.Independence.Basic
 # Martingale Array Convergence and Remainder Summability Bounds
 
 Formalizes the stochastic approximation martingale and remainder estimates in Section 4.3
-( and ) of Lan V. Truong, *Asymptotic Signal Subspace
-Recovery in Softmax Attention Models* (`arXiv:2606.22406v1`), building on the moment bounds,
+(Lemmas 8–9, `AttentionLearningv6.tex:273-284`) of Lan V. Truong, *Asymptotic Signal Subspace
+Recovery in Softmax Attention Models* (`arXiv:2606.22406v2`), building on the moment bounds,
 Taylor expansion, and drift regularity proved in `Papers/arxiv_2606_22406/StochasticBounds.lean`:
 
 1. **Lemma 8**: Martingale-difference structure of projected gradient
@@ -40,12 +40,12 @@ Taylor expansion, and drift regularity proved in `Papers/arxiv_2606_22406/Stocha
 ## Source correspondence
 
 * `AttentionLearningv6.tex`:
-  - : `sgaMartingaleDiff`, `stronglyMeasurable_sgaIterate`,
-    `isMartingaleDifference_sgaMartingaleDiff`, `memLp_and_integral_norm_sq_sgaMartingaleDiff_le`,
-    `isRobbinsMonroStepSize_div_dim_sq`, `ae_tendsto_sgaMartingaleSum`,
-    `ae_isKushnerClarkNoise_sgaMartingaleDiff`.
-  - : `ae_summable_norm_sgaRemainder`,
-    `ae_isKushnerClarkNoise_inv_smul_sgaRemainder`.
+  - Section 4.3 & Section 7.8 (Lemma 8, lines 273–275, 1231–1268): `sgaMartingaleDiff`,
+    `stronglyMeasurable_sgaIterate`, `isMartingaleDifference_sgaMartingaleDiff`,
+    `memLp_and_integral_norm_sq_sgaMartingaleDiff_le`, `isRobbinsMonroStepSize_div_dim_sq`,
+    `ae_tendsto_sgaMartingaleSum`, `ae_isKushnerClarkNoise_sgaMartingaleDiff`.
+  - Section 4.3 & Section 7.9 (Lemma 9, lines 279–284, 1269–1294):
+    `ae_summable_norm_sgaRemainder`, `ae_isKushnerClarkNoise_inv_smul_sgaRemainder`.
 
 ## Formalization Notes
 
@@ -274,7 +274,7 @@ private lemma condExp_tangentProj_sgaIterate {d L : ℕ} [NeZero L] {Ω : Type*}
   dsimp only [Φ] at hω
   rw [hω, hdrift_eq k _]
 
-/-- **Lemma 8 (, martingale-difference property)**: if `Xseq (k + 1)` is
+/-- **Lemma 8 (martingale-difference property)**: if `Xseq (k + 1)` is
 `ℱ (k + 1)`-measurable, independent of `ℱ k`, and has gradient equal to the expectation of the
 empirical gradient, then `sgaMartingaleDiff P β η Xseq q₀` is a martingale-difference sequence
 with respect to `(ℱ, P)`. -/
@@ -359,7 +359,7 @@ private lemma integrable_cube_of_integrable_pow_six {d L : ℕ} [NeZero L] {Ω :
     show ((maxTokenNorm (tokenMatrix v θ ξ (z ω))) ^ 3) ^ 2 =
       (maxTokenNorm (tokenMatrix v θ ξ (z ω))) ^ 6 by ring]
 
-/-- **Lemma 8 (, `O(d⁴)` second-moment bound for `M_{k+1}`)**: under the token
+/-- **Lemma 8 (`O(d⁴)` second-moment bound for `M_{k+1}`)**: under the token
 noise model `X_{k+1} = tokenMatrix v θ ξ (z_{k+1})` with `‖q_0‖ = 1`, each martingale difference
 `M_{k+1}` belongs to `L²(P)` with `𝔼[‖M_{k+1}‖²] ≤ 2048 B² (Θ⁶ + 15 L) d⁴`. -/
 theorem memLp_and_integral_norm_sq_sgaMartingaleDiff_le {d L : ℕ} [NeZero L] (hd : 1 ≤ d)
@@ -481,7 +481,7 @@ lemma isRobbinsMonroStepSize_div_dim_sq {d : ℕ} (hd : 1 ≤ d) {γ : ℕ → �
     funext fun _ ↦ div_eq_inv_mul _ _]
   exact hγ.const_mul (inv_pos.mpr hd_pos)
 
-/-- **Lemma 8 (, almost sure convergence of martingale sum)**: for
+/-- **Lemma 8 (almost sure convergence of martingale sum)**: for
 `η_k = γ_k / d²` (`d ≥ 1`, `IsRobbinsMonroStepSize γ`), the weighted martingale series
 `∑_{k < n} η_k • M_{k+1}` converges `P`-almost surely. -/
 theorem ae_tendsto_sgaMartingaleSum {d L : ℕ} [NeZero L] (hd : 1 ≤ d) {Ω : Type*}
@@ -558,7 +558,7 @@ theorem ae_tendsto_sgaMartingaleSum {d L : ℕ} [NeZero L] (hd : 1 ≤ d) {Ω : 
   filter_upwards [hae] with ω hω
   simpa only [MeasureTheory.weightedNoiseSum_def] using hω
 
-/-- **Lemma 8 (, Kushner–Clark martingale noise condition)**: under the
+/-- **Lemma 8 (Kushner–Clark martingale noise condition)**: under the
 hypotheses of `ae_tendsto_sgaMartingaleSum`, `P`-almost every trajectory of `M_{k+1}` satisfies
 `ProbabilityTheory.IsKushnerClarkNoise η`. -/
 theorem ae_isKushnerClarkNoise_sgaMartingaleDiff {d L : ℕ} [NeZero L] (hd : 1 ≤ d) {Ω : Type*}
@@ -590,7 +590,7 @@ end Lemma8
 
 section Lemma9
 
-/-- **Lemma 9 (, almost sure absolute summability of Taylor remainders)**:
+/-- **Lemma 9 (almost sure absolute summability of Taylor remainders)**:
 for `η_k = γ_k / d²` (`d ≥ 1`, `IsRobbinsMonroStepSize γ`), the cumulative projection remainder
 norms satisfy `∑_{k=0}^∞ ‖r_k‖ < ∞` `P`-almost surely. -/
 theorem ae_summable_norm_sgaRemainder {d L : ℕ} [NeZero L] (hd : 1 ≤ d) {Ω : Type*}
@@ -655,7 +655,7 @@ theorem ae_summable_norm_sgaRemainder {d L : ℕ} [NeZero L] (hd : 1 ≤ d) {Ω 
       _ = 10 * C * (γ k) ^ 2 := by dsimp only [η]; field_simp [hd_ne]
   exact MeasureTheory.ae_summable_of_nonneg_of_summable_integral hr_int hr_nn hsum_int
 
-/-- **Lemma 9 (, Kushner–Clark negligibility of normalized remainders)**:
+/-- **Lemma 9 (Kushner–Clark negligibility of normalized remainders)**:
 when `γ k ≠ 0` for all `k`, `P`-almost every trajectory satisfies
 `ProbabilityTheory.IsKushnerClarkNoise η (fun k ↦ (η k)⁻¹ • r_k)`. -/
 theorem ae_isKushnerClarkNoise_inv_smul_sgaRemainder {d L : ℕ} [NeZero L] (hd : 1 ≤ d) {Ω : Type*}

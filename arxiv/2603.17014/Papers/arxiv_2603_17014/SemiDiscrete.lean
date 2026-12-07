@@ -30,7 +30,7 @@ Formalization of Section 3 (DP-SBP assumptions (A.1)–(A.4) and Remark 1, built
 `NumericalAnalysis.SummationByParts.IsDPSBPOperator` carrier) and Section 3.1 (semi-discrete
 forward and adjoint wave equations, energy estimates, and Lagrangian first variation) of
 Wiratama–Duru–Kim, *A space-time dual-pairing summation-by-parts framework for forward and
-adjoint wave equations* (`arXiv:2603.17014v1`). All theorems are proved under standard Lean axioms.
+adjoint wave equations* (`arXiv:2603.17014v2`). All theorems are proved under standard Lean axioms.
 
 ## Main declarations
 

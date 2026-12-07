@@ -41,10 +41,9 @@ in Lean with standard axioms.
 ## Source correspondence
 
 Corresponds to `GridModelFinal_rev.tex`:
-- Section 5.5 (, ,
-  , , , lines 1130--1219):
-  component brick partitions, characteristic minimum, imbalance additivity, and near-balanced
-  connectivity.
+- Section 5.5 (Lemma 5.44, Proposition 5.45, Corollary 5.46, Equations (5.1)--(5.2),
+  lines 1119--1219): component brick partitions, characteristic minimum, imbalance additivity,
+  and near-balanced connectivity.
 
 ## Formalization Notes
 

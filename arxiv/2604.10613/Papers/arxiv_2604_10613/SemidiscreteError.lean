@@ -27,7 +27,7 @@ import Mathlib.MeasureTheory.Integral.IntervalIntegral.FundThmCalculus
 # Semidiscrete Galerkin A Priori Error Analysis for Nonlinear Collisional Breakage Equations
 
 Establishes the test-space equivalence between $H^1_0(\mathcal{D})$ and $L^2(\mathcal{D})$
-for the continuous weak formulation `\eqref{eq:exactweak}`, together with optimal high-order
+for the continuous weak formulation Eq. (6), together with optimal high-order
 $O(h^{s+1})$ a priori $L^2(\mathcal{D})$ error estimates for the semidiscrete conforming finite
 element Galerkin method on bounded hyperrectangles $\mathcal{D} = (0, x_{\max})$, verified under
 standard Lean axioms.
@@ -43,24 +43,25 @@ standard Lean axioms.
 
 ## Source correspondence
 - `arXiv:2604.10613v1` (`NCFE.tex`):
-  - `\label{sec:2}`, `\label{eq:exactweak}` (line 233): test-space equivalence between
+  - Section 2.1, Eq. (6) (lines 233–238): test-space equivalence between
     $H^1_0(\mathcal{D})$ and $L^2(\mathcal{D})$ via $L^2(\mathcal{D})$ continuity of
     $\mathcal{A}$ and $\mathcal{B}$ and density of $H^1_0(\mathcal{D})$.
-  - `\label{sec:3}`, Theorem 3.3 (lines 638–805): optimal $O(h^{s+1})$ semidiscrete convergence
+  - Section 3, Theorem 3.3 (lines 638–805): optimal $O(h^{s+1})$ semidiscrete convergence
     using $L^2$-projection error decomposition $u - u_h = \eta + \theta$, orthogonality
     $\langle u_t - \Pi_h u_t, \theta \rangle = 0$, local Lipschitz bounds on $\mathcal{A}$ and
     $\mathcal{B}$, integrating-factor FTC, and
     `FiniteElement.SimplicialTriangulation.exists_lagrangeL2Proj_norm_error_le`.
 
 ## Formalization Notes
-- `arXiv:2604.10613v1`, Section 3.4, Theorem 3.3 (lines 638–643 and 798–805): Theorem 3.3
+- `arXiv:2604.10613v1`, Section 3 (*A Priori Error Estimate for the Semidiscrete Scheme*),
+  Theorem 3.3 (lines 638–643 and 798–805): Theorem 3.3
   states the time-integral term without squares whereas its derivation (lines 766–803) gives
   $\big(\int_0^t (\|u\|_{H^{s+1}}^2 + \|u_t\|_{H^{s+1}}^2)\, ds\big)^{1/2}$, and the local
   Lipschitz constants $C_{\mathcal{A}}, C_{\mathcal{B}}$ depend on uniform $L^2(\mathcal{D})$
   bounds on $u$ and $u_h$ (either assumed explicitly in `semidiscrete_error_le_of_bound` or
   supplied unconditionally on the Lemma 3.1 stability horizon $K T \|u_0\| < 1$ in
   `semidiscrete_error_le`); the degree range is extended from $r > 1$ to all $r \ge 1$.
-- `arXiv:2604.10613v1`, Section 2.1 (`\label{eq:exactweak}`, line 233): testing against
+- `arXiv:2604.10613v1`, Section 2.1 (Eq. (6), line 233): testing against
   $H^1_0(\mathcal{D})$ is equivalent to testing against all of $L^2(\mathcal{D})$
   (`isWeakSolutionOn_truncH10Submodule_iff_top`), including conforming spaces $V_h$ without
   boundary conditions. See `README.md#formalization-notes`.
@@ -190,7 +191,7 @@ theorem truncH10Submodule_def (xMax : Fin d → ℝ) :
         (TauCeti.W1p0.valueL (mu := volume) (Omega := truncDomain xMax) (p := 2)).toLinearMap).map
         (truncL2Equiv xMax).toLinearMap := by rfl
 
-@[simp, grind =]
+@[grind =]
 theorem mem_truncH10Submodule_iff {xMax : Fin d → ℝ} {φ : TruncL2 xMax} :
     φ ∈ truncH10Submodule xMax ↔
       ∃ w : TauCeti.W1p0 volume (truncDomain xMax) 2,

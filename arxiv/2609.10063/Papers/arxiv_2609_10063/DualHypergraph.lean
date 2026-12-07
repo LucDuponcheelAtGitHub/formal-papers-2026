@@ -2,7 +2,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Aksel Eruysal, S. Kaan Gürbüzer,
    "Asymptotic Bounds for Irredundant Covers of Square Grids by 2 x 2 Cards", arXiv:2609.10063
-   (v1), https://arxiv.org/abs/2609.10063v1. Original paper copyright (c) 2026 the author(s),
+   (v2), https://arxiv.org/abs/2609.10063v2. Original paper copyright (c) 2026 the author(s),
    licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without
    warranties (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications:
    mathematical statements and proofs translated and formalized in Lean 4; no endorsement by the
@@ -17,7 +17,7 @@ public import PaperLib.Combinatorics.Hypergraph.MinimalTransversal
 
 This module formalizes the dual board hypergraph reformulation introduced in Section 1 of Aksel
 Eruysal and S. Kaan Gürbüzer, *"Asymptotic Bounds for Irredundant Covers of Square Grids by
-`2 × 2` Cards"* (`arXiv:2609.10063v1`), under standard Lean axioms. Taking the card positions
+`2 × 2` Cards"* (`arXiv:2609.10063v2`), under standard Lean axioms. Taking the card positions
 `𝒞_m` as vertices and the sets `E_x = {C ∈ 𝒞_m : x ∈ C}` (`x ∈ G_m`) as hyperedges defines the
 dual board hypergraph `ℋ_m : Hypergraph (allCards m)`, under which covers correspond to
 transversals (`Hypergraph.IsVertexCover`), irredundant covers correspond to minimal transversals
@@ -37,7 +37,7 @@ transversals (`Hypergraph.IsVertexCover`), irredundant covers correspond to mini
 
 ## Source correspondence
 
-- `\label{sec:Intro}` (`arXiv:2609.10063v1`, lines 103–125): `dualBoardEdge`,
+- `\label{sec:Intro}` (`arXiv:2609.10063v2`, lines 103–125): `dualBoardEdge`,
   `dualBoardHypergraph`, `covers_iff_isVertexCover`,
   `isIrredundantCover_iff_isMinimalVertexCover`,
   `maxIrredundantCard_eq_sup_minimalVertexCoversFinset`.

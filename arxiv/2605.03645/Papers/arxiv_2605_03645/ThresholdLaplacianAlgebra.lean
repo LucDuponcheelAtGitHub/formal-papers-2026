@@ -24,7 +24,7 @@ import Mathlib.Tactic.Ring
 Formalization of the nonzero Laplacian eigenvalue multiplicities of compact creative sequences and
 the $(n - 1)$-dimensional commutative non-unital subalgebra (and generated unital subalgebra) of
 aligned creation-sequence threshold graph Laplacians from Borg, Sciriha, and Sherman
-(`arXiv:2605.03645v1`).
+(`arXiv:2605.03645v2`).
 
 ## Main declarations
 

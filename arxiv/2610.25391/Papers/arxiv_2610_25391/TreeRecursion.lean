@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Zhidan Li, Kuan Yang, "Rapid Mixing for
    Sampling Colorings of Random Graphs up to Tree Uniqueness Threshold", arXiv:2610.25391,
-   https://arxiv.org/abs/2610.25391v1. Original paper copyright (c) 2026 the author(s), licensed
+   https://arxiv.org/abs/2610.25391v2. Original paper copyright (c) 2026 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
    statements and proofs translated and formalized in Lean 4; no endorsement by the original
@@ -27,14 +27,14 @@ feasibility extension under degree slack, root-branch coloring decomposition
 (`card_tree_properListColorings_filter_root`), exact marginal recursion (`tree_marginal_recursion`),
 non-root and root marginal bounds (`tree_nonroot_marginal_le`, `tree_root_marginal_bounds`), and
 root-subtree joint marginal and covariance identities (`unpinnedJointMarginal_root_subtree`,
-`tree_cov_root_subtree_eq_sum`) for `arXiv:2610.25391v1`.
+`tree_cov_root_subtree_eq_sum`) for `arXiv:2610.25391v2`.
 
 All declarations reside in `namespace Papers.arxiv_2610_25391`.
 
 ## Source correspondence
 
 `section/coupling-independence.tex` and
-`appendix/CLMM-clarification.tex` (`arXiv:2610.25391v1`).
+`appendix/CLMM-clarification.tex` (`arXiv:2610.25391v2`).
 
 ## Formalization Notes
 

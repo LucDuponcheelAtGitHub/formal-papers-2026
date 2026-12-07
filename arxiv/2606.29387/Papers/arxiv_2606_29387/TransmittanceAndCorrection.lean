@@ -22,9 +22,9 @@ import Mathlib.MeasureTheory.Integral.IntegralEqImproper
 /-!
 # Slab Diffuse Transmittance, Thickness-Corrected Dipole, and Hybrid Routing
 
-Formalizes Proposition 2 (`\label{prop:trans}`, `\eqref{eq:trans}`), the thickness-corrected
-dipole scaling factor $\kappa(\tau) = R(\tau\ell_d)/R_\infty$ (Section 4 `\label{sec:cert}`),
-and the illumination-angle hybrid estimator selector (Section 5.3 `\label{sec:groundtruth}`)
+Formalizes Proposition 2 (Eq. (8)), the thickness-corrected
+dipole scaling factor $\kappa(\tau) = R(\tau\ell_d)/R_\infty$ (Section 4),
+and the illumination-angle hybrid estimator selector (Section 5.3)
 of Alpay and Basaran (`arXiv:2606.29387v1`).
 
 ## Main declarations
@@ -32,7 +32,7 @@ of Alpay and Basaran (`arXiv:2606.29387v1`).
 - `ScatteringMedium.farFaceBoundaryFactor`: boundary attenuation factor $p = e^{-4\kappa z_b}$.
 - `ScatteringMedium.slabTransmittance` and
   `ScatteringMedium.integral_multipoleTransmittance_eq_slabTransmittance`: closed-form finite-slab
-  diffuse transmittance $\mathrm{Tr}(T)$ (`\eqref{eq:trans}`) and its derivation from the far-face
+  diffuse transmittance $\mathrm{Tr}(T)$ (Eq. (8)) and its derivation from the far-face
   multipole image series via Lemma 1 (`flux_identity`).
 - `ScatteringMedium.slabTransmittance_isBigO` and
   `ScatteringMedium.slabAlbedoDeficit_isBigO_sq_slabTransmittance`: single-pass $e^{-\tau}$
@@ -47,16 +47,22 @@ of Alpay and Basaran (`arXiv:2606.29387v1`).
 
 ## Source correspondence
 
-- `main.tex`, Proposition 2 (`\label{prop:trans}`, lines 521–555,
-  `\eqref{eq:trans}`), Section 4 (`\label{sec:cert}`, lines 677–688), and Section 5.3
-  (`\label{sec:groundtruth}`, lines 887–893).
+- `main.tex`, Proposition 2 (lines 521–555, Eq. (8)), Section 4 (lines 677–688), and
+  Section 5.3 (lines 887–893).
 
 ## Formalization Notes
 
-None.
+- In Proposition 2 (`integral_multipoleTransmittance_eq_slabTransmittance`),
+  `main.tex` implicitly assumes the physical slab-thickness condition $T > z_r$ (the primary
+  first-scattering source lies inside the slab $(0, T)$, giving $T - z_{r,0} = T - z_r > 0$).
+  For $0 < T < z_r$ the $i = 0$ real-source depth flips sign ($T - z_r < 0$), and for $T = z_r$
+  the source lies on the far face ($T - z_r = 0$); in both regimes the multipole far-face flux
+  integral is strictly smaller than `slabTransmittance T`, as proved in
+  `integral_multipoleTransmittance_eq_of_lt_realSourceDepth` and
+  `integral_multipoleTransmittance_eq_of_eq_realSourceDepth`.
 -/
 
-@[expose] public section
+public section
 
 noncomputable section
 
@@ -69,8 +75,8 @@ namespace ScatteringMedium
 variable (m : ScatteringMedium)
 
 /-- Far-face extrapolated boundary attenuation factor $p = e^{-4\kappa z_b}$
-(`\eqref{eq:trans}`). -/
-def farFaceBoundaryFactor : ℝ :=
+(Eq. (8)). -/
+@[expose] def farFaceBoundaryFactor : ℝ :=
   Real.exp (-4 * m.transportCoeff * m.extrapolationDist)
 
 theorem farFaceBoundaryFactor_def :
@@ -92,8 +98,8 @@ theorem slabImageRatio_eq_exp_mul_farFaceBoundaryFactor (T : ℝ) :
 /-- Closed-form diffuse transmittance
 $$\mathrm{Tr}(T) = \frac{\alpha'}{2}\,e^{-\kappa T}\,
 \frac{(1/a - b) + p(1/b - a)}{1 - q}$$
-of a homogeneous slab of thickness $T$ (`\eqref{eq:trans}`). -/
-def slabTransmittance (T : ℝ) : ℝ :=
+of a homogeneous slab of thickness $T$ (Eq. (8)). -/
+@[expose] def slabTransmittance (T : ℝ) : ℝ :=
   let a := m.realImageFactor
   let b := m.virtualImageFactor
   let p := m.farFaceBoundaryFactor
@@ -127,20 +133,20 @@ theorem slabTransmittance_pos {T : ℝ} (hT : 0 < T) : 0 < m.slabTransmittance T
 
 /-- Signed depth $T - z_{r,i}$ of the $i$-th real image source measured from the far face
 $z = T$. -/
-def multipoleFarRealDepth (T : ℝ) (i : ℤ) : ℝ := T - m.multipoleRealDepth T i
+@[expose] def multipoleFarRealDepth (T : ℝ) (i : ℤ) : ℝ := T - m.multipoleRealDepth T i
 
 theorem multipoleFarRealDepth_def (T : ℝ) (i : ℤ) :
     m.multipoleFarRealDepth T i = T - m.multipoleRealDepth T i := rfl
 
 /-- Signed depth $T - z_{v,i}$ of the $i$-th virtual image source measured from the far face
 $z = T$. -/
-def multipoleFarVirtualDepth (T : ℝ) (i : ℤ) : ℝ := T - m.multipoleVirtualDepth T i
+@[expose] def multipoleFarVirtualDepth (T : ℝ) (i : ℤ) : ℝ := T - m.multipoleVirtualDepth T i
 
 theorem multipoleFarVirtualDepth_def (T : ℝ) (i : ℤ) :
     m.multipoleFarVirtualDepth T i = T - m.multipoleVirtualDepth T i := rfl
 
 /-- $i$-th image-dipole radial flux summand across the far face $z = T$. -/
-def multipoleTransmittanceSummand (T r : ℝ) (i : ℤ) : ℝ :=
+@[expose] def multipoleTransmittanceSummand (T r : ℝ) (i : ℤ) : ℝ :=
   dipoleTerm m.transportCoeff (m.multipoleFarRealDepth T i) r -
     dipoleTerm m.transportCoeff (m.multipoleFarVirtualDepth T i) r
 
@@ -150,8 +156,8 @@ theorem multipoleTransmittanceSummand_def (T r : ℝ) (i : ℤ) :
         dipoleTerm m.transportCoeff (m.multipoleFarVirtualDepth T i) r := rfl
 
 /-- Finite-slab multipole radial diffuse-transmittance profile $T_d(r; T)$ across the far face
-$z = T$ (proof of Proposition 2, `\eqref{eq:trans}`). -/
-def multipoleTransmittance (T r : ℝ) : ℝ :=
+$z = T$ (proof of Proposition 2, Eq. (8)). -/
+@[expose] def multipoleTransmittance (T r : ℝ) : ℝ :=
   (m.alphaPrime / (4 * Real.pi)) * ∑' i : ℤ, m.multipoleTransmittanceSummand T r i
 
 theorem multipoleTransmittance_def (T r : ℝ) :
@@ -168,15 +174,21 @@ private lemma realSourceDepth_lt_two_mul_extrapolationDist :
     linarith [show 0 < 1 / (3 * m.sigmaTPrime) by positivity]
   nlinarith [show 0 < 1 / (3 * m.sigmaTPrime) by positivity]
 
-private lemma multipoleFarRealDepth_pos_of_nonpos {T : ℝ} (hT : m.realSourceDepth < T) (n : ℕ) :
-    0 < m.multipoleFarRealDepth T (-(n : ℤ)) := by
+private lemma multipoleFarRealDepth_pos_of_neg_succ {T : ℝ} (hT : 0 < T) (n : ℕ) :
+    0 < m.multipoleFarRealDepth T (-((n + 1 : ℕ) : ℤ)) := by
   rw [multipoleFarRealDepth_def, multipoleRealDepth_def, Int.cast_neg, Int.cast_natCast]
+  have h_zr : m.realSourceDepth < 2 * m.extrapolationDist :=
+    m.realSourceDepth_lt_two_mul_extrapolationDist
   have h_nonneg : 0 ≤ 2 * (n : ℝ) * (T + 2 * m.extrapolationDist) :=
     mul_nonneg (mul_nonneg zero_le_two (Nat.cast_nonneg n))
-      (by linarith [m.realSourceDepth_pos, m.extrapolationDist_pos])
-  linarith [m.realSourceDepth_pos, m.extrapolationDist_pos, h_nonneg]
+      (by linarith [m.extrapolationDist_pos])
+  push_cast
+  have h_lhs : T - (2 * -((n : ℝ) + 1) * (T + 2 * m.extrapolationDist) + m.realSourceDepth) =
+      3 * T + (4 * m.extrapolationDist - m.realSourceDepth) +
+        2 * (n : ℝ) * (T + 2 * m.extrapolationDist) := by ring
+  linarith [m.extrapolationDist_pos, h_zr, h_nonneg, h_lhs]
 
-private lemma multipoleFarRealDepth_neg_of_succ {T : ℝ} (hT : m.realSourceDepth < T) (n : ℕ) :
+private lemma multipoleFarRealDepth_neg_of_succ {T : ℝ} (hT : 0 < T) (n : ℕ) :
     m.multipoleFarRealDepth T ((n : ℤ) + 1) < 0 := by
   rw [multipoleFarRealDepth_def, multipoleRealDepth_def]
   push_cast
@@ -188,7 +200,7 @@ private lemma multipoleFarRealDepth_neg_of_succ {T : ℝ} (hT : m.realSourceDept
         m.realSourceDepth) := by ring
   linarith [m.realSourceDepth_pos, m.extrapolationDist_pos, h_nonneg, h_lhs]
 
-private lemma multipoleFarVirtualDepth_pos_of_nonpos {T : ℝ} (hT : m.realSourceDepth < T) (n : ℕ) :
+private lemma multipoleFarVirtualDepth_pos_of_nonpos {T : ℝ} (hT : 0 < T) (n : ℕ) :
     0 < m.multipoleFarVirtualDepth T (-(n : ℤ)) := by
   rw [multipoleFarVirtualDepth_def, multipoleVirtualDepth_def, Int.cast_neg, Int.cast_natCast]
   have h_nonneg : 0 ≤ 2 * (n : ℝ) * (T + 2 * m.extrapolationDist) :=
@@ -196,7 +208,7 @@ private lemma multipoleFarVirtualDepth_pos_of_nonpos {T : ℝ} (hT : m.realSourc
       (by linarith [m.realSourceDepth_pos, m.extrapolationDist_pos])
   linarith [m.realSourceDepth_pos, m.extrapolationDist_pos, h_nonneg]
 
-private lemma multipoleFarVirtualDepth_neg_of_succ {T : ℝ} (hT : m.realSourceDepth < T) (n : ℕ) :
+private lemma multipoleFarVirtualDepth_neg_of_succ {T : ℝ} (hT : 0 < T) (n : ℕ) :
     m.multipoleFarVirtualDepth T ((n : ℤ) + 1) < 0 := by
   rw [multipoleFarVirtualDepth_def, multipoleVirtualDepth_def]
   push_cast
@@ -242,9 +254,8 @@ private def farIntNatEquiv : ℕ ⊕ ℕ ≃ ℤ where
   left_inv := by rintro (n | n) <;> rfl
   right_inv := by rintro (n | n) <;> rfl
 
-private lemma summable_exp_neg_multipoleFarRealDepth {T : ℝ} (hT : m.realSourceDepth < T) :
+private lemma summable_exp_neg_multipoleFarRealDepth {T : ℝ} (hT_pos : 0 < T) :
     Summable (fun i : ℤ ↦ Real.exp (-m.transportCoeff * |m.multipoleFarRealDepth T i|)) := by
-  have hT_pos : 0 < T := lt_trans m.realSourceDepth_pos hT
   rw [← Equiv.summable_iff farIntNatEquiv]
   refine Summable.sum (f := fun s : ℕ ⊕ ℕ ↦
     Real.exp (-m.transportCoeff * |m.multipoleFarRealDepth T (farIntNatEquiv s)|)) ?_ ?_
@@ -256,7 +267,7 @@ private lemma summable_exp_neg_multipoleFarRealDepth {T : ℝ} (hT : m.realSourc
             (m.slabImageRatio T) ^ n := by
       intro n
       have h_eval : farIntNatEquiv (Sum.inl (n + 1)) = (n : ℤ) + 1 := by simp [farIntNatEquiv]
-      rw [h_eval, abs_of_neg (m.multipoleFarRealDepth_neg_of_succ hT n),
+      rw [h_eval, abs_of_neg (m.multipoleFarRealDepth_neg_of_succ hT_pos n),
         multipoleFarRealDepth_def, multipoleRealDepth_def]
       push_cast
       rw [farFaceBoundaryFactor_def, realImageFactor_def, slabImageRatio_def,
@@ -271,7 +282,7 @@ private lemma summable_exp_neg_multipoleFarRealDepth {T : ℝ} (hT : m.realSourc
       intro n
       have h_eval : farIntNatEquiv (Sum.inr n) = -((n + 1 : ℕ) : ℤ) := by
         simp [farIntNatEquiv, Int.negSucc_eq]
-      rw [h_eval, abs_of_pos (m.multipoleFarRealDepth_pos_of_nonpos hT (n + 1)),
+      rw [h_eval, abs_of_pos (m.multipoleFarRealDepth_pos_of_neg_succ hT_pos n),
         multipoleFarRealDepth_def, multipoleRealDepth_def]
       push_cast
       rw [realImageFactor_def, slabImageRatio_def, div_eq_mul_inv, ← Real.exp_neg,
@@ -280,9 +291,8 @@ private lemma summable_exp_neg_multipoleFarRealDepth {T : ℝ} (hT : m.realSourc
     exact ((hasSum_geometric_of_lt_one (m.slabImageRatio_pos T).le
       (m.slabImageRatio_lt_one hT_pos)).summable.mul_left _).congr fun n ↦ (h_eq n).symm
 
-private lemma summable_exp_neg_multipoleFarVirtualDepth {T : ℝ} (hT : m.realSourceDepth < T) :
+private lemma summable_exp_neg_multipoleFarVirtualDepth {T : ℝ} (hT_pos : 0 < T) :
     Summable (fun i : ℤ ↦ Real.exp (-m.transportCoeff * |m.multipoleFarVirtualDepth T i|)) := by
-  have hT_pos : 0 < T := lt_trans m.realSourceDepth_pos hT
   rw [← Equiv.summable_iff farIntNatEquiv]
   refine Summable.sum (f := fun s : ℕ ⊕ ℕ ↦
     Real.exp (-m.transportCoeff * |m.multipoleFarVirtualDepth T (farIntNatEquiv s)|)) ?_ ?_
@@ -294,7 +304,7 @@ private lemma summable_exp_neg_multipoleFarVirtualDepth {T : ℝ} (hT : m.realSo
             (m.slabImageRatio T) ^ n := by
       intro n
       have h_eval : farIntNatEquiv (Sum.inl (n + 1)) = (n : ℤ) + 1 := by simp [farIntNatEquiv]
-      rw [h_eval, abs_of_neg (m.multipoleFarVirtualDepth_neg_of_succ hT n),
+      rw [h_eval, abs_of_neg (m.multipoleFarVirtualDepth_neg_of_succ hT_pos n),
         multipoleFarVirtualDepth_def, multipoleVirtualDepth_def]
       push_cast
       rw [farFaceBoundaryFactor_def, virtualImageFactor_def, virtualSourceDepth_def,
@@ -310,7 +320,7 @@ private lemma summable_exp_neg_multipoleFarVirtualDepth {T : ℝ} (hT : m.realSo
       intro n
       have h_eval : farIntNatEquiv (Sum.inr n) = -((n + 1 : ℕ) : ℤ) := by
         simp [farIntNatEquiv, Int.negSucc_eq]
-      rw [h_eval, abs_of_pos (m.multipoleFarVirtualDepth_pos_of_nonpos hT (n + 1)),
+      rw [h_eval, abs_of_pos (m.multipoleFarVirtualDepth_pos_of_nonpos hT_pos (n + 1)),
         multipoleFarVirtualDepth_def, multipoleVirtualDepth_def]
       push_cast
       rw [virtualImageFactor_def, virtualSourceDepth_def, slabImageRatio_def,
@@ -319,43 +329,69 @@ private lemma summable_exp_neg_multipoleFarVirtualDepth {T : ℝ} (hT : m.realSo
     exact ((hasSum_geometric_of_lt_one (m.slabImageRatio_pos T).le
       (m.slabImageRatio_lt_one hT_pos)).summable.mul_left _).congr fun n ↦ (h_eq n).symm
 
-/-- **Proposition 2** (`\label{prop:trans}`, `\eqref{eq:trans}`): integrating the far-face
-multipole radial flux profile $T_d(r; T)$ over the exit surface $z = T$ yields the closed-form
-diffuse transmittance
-$$\mathrm{Tr}(T) = \frac{\alpha'}{2}\,e^{-\kappa T}\,
-\frac{(1/a - b) + p(1/b - a)}{1 - q}$$
-for every slab thickness $T > z_r$. -/
-theorem integral_multipoleTransmittance_eq_slabTransmittance {T : ℝ} (hT : m.realSourceDepth < T) :
+private lemma integral_multipoleTransmittance_eq_general {T : ℝ} (hT_pos : 0 < T) :
     ∫ r in Ioi (0 : ℝ), m.multipoleTransmittance T r * (2 * Real.pi * r) =
-      m.slabTransmittance T := by
-  have hT_pos : 0 < T := lt_trans m.realSourceDepth_pos hT
+      m.slabTransmittance T +
+        (m.alphaPrime / 2) *
+          ((if T = m.realSourceDepth then 0
+            else Real.sign (T - m.realSourceDepth) *
+              Real.exp (-m.transportCoeff * |T - m.realSourceDepth|)) -
+            Real.exp (-m.transportCoeff * T) / m.realImageFactor) := by
   have h_rewr : (fun r : ℝ ↦ m.multipoleTransmittance T r * (2 * Real.pi * r)) =
       fun r : ℝ ↦ (m.alphaPrime / (4 * Real.pi)) *
         ∑' i : ℤ, (m.multipoleTransmittanceSummand T r i * (2 * Real.pi * r)) := by
     ext r
     rw [multipoleTransmittance_def, mul_assoc, ← tsum_mul_right]
   rw [h_rewr, integral_const_mul]
-  have hz_r_ne : ∀ i : ℤ, m.multipoleFarRealDepth T i ≠ 0 := by
-    intro i
+  have hz_r_ne : ∀ i : ℤ, i ≠ 0 → m.multipoleFarRealDepth T i ≠ 0 := by
+    intro i hi
     rcases i with (_ | n) | n
-    · exact (m.multipoleFarRealDepth_pos_of_nonpos hT 0).ne'
-    · exact (m.multipoleFarRealDepth_neg_of_succ hT n).ne
+    · exact absurd rfl hi
+    · exact (m.multipoleFarRealDepth_neg_of_succ hT_pos n).ne
     · have : Int.negSucc n = -((n + 1 : ℕ) : ℤ) := by rw [Int.negSucc_eq]; push_cast; ring
       rw [this]
-      exact (m.multipoleFarRealDepth_pos_of_nonpos hT (n + 1)).ne'
+      exact (m.multipoleFarRealDepth_pos_of_neg_succ hT_pos n).ne'
   have hz_v_ne : ∀ i : ℤ, m.multipoleFarVirtualDepth T i ≠ 0 := by
     intro i
     rcases i with (_ | n) | n
-    · exact (m.multipoleFarVirtualDepth_pos_of_nonpos hT 0).ne'
-    · exact (m.multipoleFarVirtualDepth_neg_of_succ hT n).ne
+    · exact (m.multipoleFarVirtualDepth_pos_of_nonpos hT_pos 0).ne'
+    · exact (m.multipoleFarVirtualDepth_neg_of_succ hT_pos n).ne
     · have : Int.negSucc n = -((n + 1 : ℕ) : ℤ) := by rw [Int.negSucc_eq]; push_cast; ring
       rw [this]
-      exact (m.multipoleFarVirtualDepth_pos_of_nonpos hT (n + 1)).ne'
+      exact (m.multipoleFarVirtualDepth_pos_of_nonpos hT_pos (n + 1)).ne'
+  have h_dipole_zero : ∀ r : ℝ,
+      dipoleTerm m.transportCoeff (m.multipoleFarRealDepth T 0) r * (2 * Real.pi * r) =
+        if T = m.realSourceDepth then 0
+        else dipoleTerm m.transportCoeff (T - m.realSourceDepth) r * (2 * Real.pi * r) := by
+    intro r
+    by_cases hEq : T = m.realSourceDepth
+    · simp [hEq, multipoleFarRealDepth_def, multipoleRealDepth_def, dipoleTerm_def]
+    · simp [hEq, multipoleFarRealDepth_def, multipoleRealDepth_def]
+  have h_int_real_term : ∀ i : ℤ,
+      IntegrableOn (fun r : ℝ ↦
+        dipoleTerm m.transportCoeff (m.multipoleFarRealDepth T i) r * (2 * Real.pi * r))
+        (Ioi (0 : ℝ)) := by
+    intro i
+    by_cases hi : i = 0
+    · subst hi
+      by_cases hEq : T = m.realSourceDepth
+      · have hfn : (fun r : ℝ ↦
+            dipoleTerm m.transportCoeff (m.multipoleFarRealDepth T 0) r * (2 * Real.pi * r)) =
+            0 := by
+          ext r
+          simp [hEq, multipoleFarRealDepth_def, multipoleRealDepth_def, dipoleTerm_def]
+        rw [hfn]
+        exact integrableOn_zero
+      · have hz0 : m.multipoleFarRealDepth T 0 ≠ 0 := by
+          rw [multipoleFarRealDepth_def, multipoleRealDepth_def]
+          simpa using sub_ne_zero.mpr hEq
+        exact integrableOn_dipoleTerm_mul_two_pi m.transportCoeff_pos hz0
+    · exact integrableOn_dipoleTerm_mul_two_pi m.transportCoeff_pos (hz_r_ne i hi)
   have h_meas : ∀ i : ℤ,
       AEStronglyMeasurable (fun r : ℝ ↦ m.multipoleTransmittanceSummand T r i * (2 * Real.pi * r))
         (volume.restrict (Ioi (0 : ℝ))) := by
     intro i
-    have h_int := (integrableOn_dipoleTerm_mul_two_pi m.transportCoeff_pos (hz_r_ne i)).sub
+    have h_int := (h_int_real_term i).sub
       (integrableOn_dipoleTerm_mul_two_pi m.transportCoeff_pos (hz_v_ne i))
     have h_eq_fn : (fun r : ℝ ↦ m.multipoleTransmittanceSummand T r i * (2 * Real.pi * r)) =
         fun r : ℝ ↦
@@ -367,8 +403,29 @@ theorem integral_multipoleTransmittance_eq_slabTransmittance {T : ℝ} (hT : m.r
   have h_dom_real : Summable (fun i : ℤ ↦
       2 * Real.pi * Real.exp (-m.transportCoeff * |m.multipoleFarRealDepth T i|) +
         2 * Real.pi * Real.exp (-m.transportCoeff * |m.multipoleFarVirtualDepth T i|)) :=
-    ((m.summable_exp_neg_multipoleFarRealDepth hT).mul_left _).add
-      ((m.summable_exp_neg_multipoleFarVirtualDepth hT).mul_left _)
+    ((m.summable_exp_neg_multipoleFarRealDepth hT_pos).mul_left _).add
+      ((m.summable_exp_neg_multipoleFarVirtualDepth hT_pos).mul_left _)
+  have h_lint_real : ∀ i : ℤ,
+      ∫⁻ r in Ioi (0 : ℝ),
+        ‖dipoleTerm m.transportCoeff (m.multipoleFarRealDepth T i) r * (2 * Real.pi * r)‖ₑ ≤
+          ENNReal.ofReal
+            (2 * Real.pi * Real.exp (-m.transportCoeff * |m.multipoleFarRealDepth T i|)) := by
+    intro i
+    by_cases hi : i = 0
+    · subst hi
+      by_cases hEq : T = m.realSourceDepth
+      · have hfn : (fun r : ℝ ↦
+            ‖dipoleTerm m.transportCoeff (m.multipoleFarRealDepth T 0) r * (2 * Real.pi * r)‖ₑ) =
+            fun _ ↦ 0 := by
+          ext r
+          simp [hEq, multipoleFarRealDepth_def, multipoleRealDepth_def, dipoleTerm_def]
+        rw [hfn, lintegral_zero]
+        exact zero_le
+      · have hz0 : m.multipoleFarRealDepth T 0 ≠ 0 := by
+          rw [multipoleFarRealDepth_def, multipoleRealDepth_def]
+          simpa using sub_ne_zero.mpr hEq
+        exact (lintegral_norm_dipoleTerm_mul_two_pi' m.transportCoeff_pos hz0).le
+    · exact (lintegral_norm_dipoleTerm_mul_two_pi' m.transportCoeff_pos (hz_r_ne i hi)).le
   have h_lint : ∑' i : ℤ,
       ∫⁻ r in Ioi (0 : ℝ), ‖m.multipoleTransmittanceSummand T r i * (2 * Real.pi * r)‖ₑ ≠ ⊤ := by
     refine ne_top_of_le_ne_top (ENNReal.ofReal_ne_top (r := ∑' i : ℤ,
@@ -395,11 +452,10 @@ theorem integral_multipoleTransmittance_eq_slabTransmittance {T : ℝ} (hT : m.r
           refine ENNReal.ofReal_le_ofReal ?_
           rw [multipoleTransmittanceSummand_def, sub_mul]
           exact abs_sub _ _
-      _ = ∑' i : ℤ, ENNReal.ofReal
+      _ ≤ ∑' i : ℤ, ENNReal.ofReal
             (2 * Real.pi * Real.exp (-m.transportCoeff * |m.multipoleFarRealDepth T i|) +
               2 * Real.pi * Real.exp (-m.transportCoeff * |m.multipoleFarVirtualDepth T i|)) := by
-          congr 1; ext i
-          have h1 := lintegral_norm_dipoleTerm_mul_two_pi' m.transportCoeff_pos (hz_r_ne i)
+          refine tsum_le_tsum fun i ↦ ?_
           have h2 := lintegral_norm_dipoleTerm_mul_two_pi' m.transportCoeff_pos (hz_v_ne i)
           have hp1 :
               0 ≤ 2 * Real.pi * Real.exp (-m.transportCoeff * |m.multipoleFarRealDepth T i|) :=
@@ -407,17 +463,25 @@ theorem integral_multipoleTransmittance_eq_slabTransmittance {T : ℝ} (hT : m.r
           have hp2 :
               0 ≤ 2 * Real.pi * Real.exp (-m.transportCoeff * |m.multipoleFarVirtualDepth T i|) :=
             mul_nonneg (by positivity) (Real.exp_pos _).le
-          rw [h1, h2, ← ENNReal.ofReal_add hp1 hp2]
+          have hsum := add_le_add (h_lint_real i) h2.le
+          rwa [← ENNReal.ofReal_add hp1 hp2] at hsum
       _ = ENNReal.ofReal (∑' i : ℤ,
             (2 * Real.pi * Real.exp (-m.transportCoeff * |m.multipoleFarRealDepth T i|) +
               2 * Real.pi * Real.exp (-m.transportCoeff * |m.multipoleFarVirtualDepth T i|))) :=
           (ENNReal.ofReal_tsum_of_nonneg (fun _ ↦ by positivity) h_dom_real).symm
   rw [integral_tsum h_meas h_lint]
+  let realZero : ℝ :=
+    if T = m.realSourceDepth then 0
+    else Real.sign (T - m.realSourceDepth) *
+      Real.exp (-m.transportCoeff * |T - m.realSourceDepth|)
+  let realTerm : ℤ → ℝ := fun i ↦
+    if i = 0 then realZero
+    else Real.sign (m.multipoleFarRealDepth T i) *
+      Real.exp (-m.transportCoeff * |m.multipoleFarRealDepth T i|)
   have h_term_int : ∀ i : ℤ,
       (∫ r in Ioi (0 : ℝ), m.multipoleTransmittanceSummand T r i * (2 * Real.pi * r)) =
         (2 * Real.pi) *
-          (Real.sign (m.multipoleFarRealDepth T i) *
-              Real.exp (-m.transportCoeff * |m.multipoleFarRealDepth T i|) -
+          (realTerm i -
             Real.sign (m.multipoleFarVirtualDepth T i) *
               Real.exp (-m.transportCoeff * |m.multipoleFarVirtualDepth T i|)) := by
     intro i
@@ -426,12 +490,33 @@ theorem integral_multipoleTransmittance_eq_slabTransmittance {T : ℝ} (hT : m.r
           dipoleTerm m.transportCoeff (m.multipoleFarRealDepth T i) r * (2 * Real.pi * r) -
             dipoleTerm m.transportCoeff (m.multipoleFarVirtualDepth T i) r * (2 * Real.pi * r) := by
       ext r; rw [multipoleTransmittanceSummand_def]; ring
-    rw [hsub, integral_sub
-      (integrableOn_dipoleTerm_mul_two_pi m.transportCoeff_pos (hz_r_ne i))
+    rw [hsub, integral_sub (h_int_real_term i)
       (integrableOn_dipoleTerm_mul_two_pi m.transportCoeff_pos (hz_v_ne i)),
-      flux_identity m.transportCoeff_pos (hz_r_ne i),
       flux_identity m.transportCoeff_pos (hz_v_ne i)]
-    ring
+    by_cases hi : i = 0
+    · subst hi
+      dsimp only [realTerm, realZero]
+      rw [ite_eq_left rfl]
+      by_cases hEq : T = m.realSourceDepth
+      · rw [ite_eq_left hEq]
+        have hfn : (fun r : ℝ ↦
+            dipoleTerm m.transportCoeff (m.multipoleFarRealDepth T 0) r * (2 * Real.pi * r)) =
+            fun _ ↦ 0 := by
+          ext r; simp [hEq, multipoleFarRealDepth_def, multipoleRealDepth_def, dipoleTerm_def]
+        rw [hfn, integral_zero]
+        ring
+      · rw [ite_eq_right hEq]
+        have hz0 : m.multipoleFarRealDepth T 0 ≠ 0 := by
+          rw [multipoleFarRealDepth_def, multipoleRealDepth_def]
+          simpa using sub_ne_zero.mpr hEq
+        rw [flux_identity m.transportCoeff_pos hz0]
+        have hdep : m.multipoleFarRealDepth T 0 = T - m.realSourceDepth := by
+          simp [multipoleFarRealDepth_def, multipoleRealDepth_def]
+        rw [hdep]
+        ring
+    · dsimp only [realTerm]
+      rw [ite_eq_right hi, flux_identity m.transportCoeff_pos (hz_r_ne i hi)]
+      ring
   simp_rw [h_term_int]
   rw [tsum_mul_left]
   have h_sign_le : ∀ x : ℝ, |Real.sign x| ≤ 1 := by
@@ -440,65 +525,57 @@ theorem integral_multipoleTransmittance_eq_slabTransmittance {T : ℝ} (hT : m.r
     · simp [Real.sign_of_neg h]
     · simp
     · simp [Real.sign_of_pos h]
-  have h_sum_real : Summable (fun i : ℤ ↦
-      Real.sign (m.multipoleFarRealDepth T i) *
-        Real.exp (-m.transportCoeff * |m.multipoleFarRealDepth T i|)) := by
-    refine Summable.of_norm_bounded (m.summable_exp_neg_multipoleFarRealDepth hT) fun i ↦ ?_
-    rw [Real.norm_eq_abs, abs_mul, abs_of_pos (Real.exp_pos _)]
-    exact mul_le_of_le_one_left (Real.exp_pos _).le (h_sign_le _)
+  have h_sum_real : Summable realTerm := by
+    refine Summable.of_norm_bounded (m.summable_exp_neg_multipoleFarRealDepth hT_pos) fun i ↦ ?_
+    rw [Real.norm_eq_abs]
+    by_cases hi : i = 0
+    · subst hi
+      dsimp only [realTerm, realZero]
+      rw [ite_eq_left rfl]
+      by_cases hEq : T = m.realSourceDepth
+      · simp [hEq, (Real.exp_pos _).le]
+      · rw [ite_eq_right hEq, abs_mul, abs_of_pos (Real.exp_pos _)]
+        have hdep : m.multipoleFarRealDepth T 0 = T - m.realSourceDepth := by
+          simp [multipoleFarRealDepth_def, multipoleRealDepth_def]
+        rw [hdep]
+        exact mul_le_of_le_one_left (Real.exp_pos _).le (h_sign_le _)
+    · dsimp only [realTerm]
+      rw [ite_eq_right hi, abs_mul, abs_of_pos (Real.exp_pos _)]
+      exact mul_le_of_le_one_left (Real.exp_pos _).le (h_sign_le _)
   have h_sum_virt : Summable (fun i : ℤ ↦
       Real.sign (m.multipoleFarVirtualDepth T i) *
         Real.exp (-m.transportCoeff * |m.multipoleFarVirtualDepth T i|)) := by
-    refine Summable.of_norm_bounded (m.summable_exp_neg_multipoleFarVirtualDepth hT) fun i ↦ ?_
+    refine Summable.of_norm_bounded (m.summable_exp_neg_multipoleFarVirtualDepth hT_pos) fun i ↦ ?_
     rw [Real.norm_eq_abs, abs_mul, abs_of_pos (Real.exp_pos _)]
     exact mul_le_of_le_one_left (Real.exp_pos _).le (h_sign_le _)
   rw [Summable.tsum_sub h_sum_real h_sum_virt]
-  have h_real_val : (∑' i : ℤ,
-      Real.sign (m.multipoleFarRealDepth T i) *
-        Real.exp (-m.transportCoeff * |m.multipoleFarRealDepth T i|)) =
-      Real.exp (-m.transportCoeff * T) *
-        (1 / m.realImageFactor - m.farFaceBoundaryFactor * m.realImageFactor) /
-          (1 - m.slabImageRatio T) := by
+  have h_real_val : (∑' i : ℤ, realTerm i) =
+      (realZero - Real.exp (-m.transportCoeff * T) / m.realImageFactor) +
+        Real.exp (-m.transportCoeff * T) *
+          (1 / m.realImageFactor - m.farFaceBoundaryFactor * m.realImageFactor) /
+            (1 - m.slabImageRatio T) := by
     rw [← Equiv.tsum_eq farIntNatEquiv]
-    have h_sum_pair : Summable (fun s : ℕ ⊕ ℕ ↦
-        Real.sign (m.multipoleFarRealDepth T (farIntNatEquiv s)) *
-          Real.exp (-m.transportCoeff * |m.multipoleFarRealDepth T (farIntNatEquiv s)|)) :=
+    have h_sum_pair : Summable (fun s : ℕ ⊕ ℕ ↦ realTerm (farIntNatEquiv s)) :=
       (Equiv.summable_iff farIntNatEquiv).mpr h_sum_real
-    have h_inl_sum : Summable (fun n : ℕ ↦
-        Real.sign (m.multipoleFarRealDepth T (farIntNatEquiv (Sum.inl n))) *
-          Real.exp
-            (-m.transportCoeff * |m.multipoleFarRealDepth T (farIntNatEquiv (Sum.inl n))|)) :=
+    have h_inl_sum : Summable (fun n : ℕ ↦ realTerm (farIntNatEquiv (Sum.inl n))) :=
       h_sum_pair.comp_injective Sum.inl_injective
     rw [Summable.tsum_sum h_inl_sum (h_sum_pair.comp_injective Sum.inr_injective),
       h_inl_sum.tsum_eq_zero_add]
-    have h_zero_term :
-        Real.sign (m.multipoleFarRealDepth T (farIntNatEquiv (Sum.inl 0))) *
-          Real.exp (-m.transportCoeff * |m.multipoleFarRealDepth T (farIntNatEquiv (Sum.inl 0))|) =
-        Real.exp (-m.transportCoeff * T) / m.realImageFactor := by
-      have h_eval0 : farIntNatEquiv (Sum.inl 0) = -(0 : ℕ) := rfl
-      rw [h_eval0, Real.sign_of_pos (m.multipoleFarRealDepth_pos_of_nonpos hT 0), one_mul,
-        abs_of_pos (m.multipoleFarRealDepth_pos_of_nonpos hT 0), multipoleFarRealDepth_def,
-        multipoleRealDepth_def, realImageFactor_def, div_eq_mul_inv, ← Real.exp_neg,
-        ← Real.exp_add]
-      simp only [Nat.cast_zero, neg_zero, Int.cast_zero, mul_zero, zero_mul, zero_add]
-      congr 1; ring
-    have h_pos_branch : (∑' n : ℕ,
-        Real.sign (m.multipoleFarRealDepth T (farIntNatEquiv (Sum.inl (n + 1)))) *
-          Real.exp (-m.transportCoeff *
-            |m.multipoleFarRealDepth T (farIntNatEquiv (Sum.inl (n + 1)))|)) =
+    have h_zero_term : realTerm (farIntNatEquiv (Sum.inl 0)) = realZero := rfl
+    have h_pos_branch : (∑' n : ℕ, realTerm (farIntNatEquiv (Sum.inl (n + 1)))) =
         -(Real.exp (-m.transportCoeff * T) * m.farFaceBoundaryFactor * m.realImageFactor) /
           (1 - m.slabImageRatio T) := by
-      have h_eq : (fun n : ℕ ↦
-          Real.sign (m.multipoleFarRealDepth T (farIntNatEquiv (Sum.inl (n + 1)))) *
-            Real.exp (-m.transportCoeff *
-              |m.multipoleFarRealDepth T (farIntNatEquiv (Sum.inl (n + 1)))|)) =
+      have h_eq : (fun n : ℕ ↦ realTerm (farIntNatEquiv (Sum.inl (n + 1)))) =
           fun n : ℕ ↦
             -(Real.exp (-m.transportCoeff * T) * m.farFaceBoundaryFactor * m.realImageFactor) *
               (m.slabImageRatio T) ^ n := by
         ext n
         have h_eval : farIntNatEquiv (Sum.inl (n + 1)) = (n : ℤ) + 1 := by simp [farIntNatEquiv]
-        rw [h_eval, Real.sign_of_neg (m.multipoleFarRealDepth_neg_of_succ hT n),
-          abs_of_neg (m.multipoleFarRealDepth_neg_of_succ hT n), multipoleFarRealDepth_def,
+        have h_ne0 : (n : ℤ) + 1 ≠ 0 := by omega
+        dsimp only [realTerm]
+        rw [h_eval, ite_eq_right h_ne0,
+          Real.sign_of_neg (m.multipoleFarRealDepth_neg_of_succ hT_pos n),
+          abs_of_neg (m.multipoleFarRealDepth_neg_of_succ hT_pos n), multipoleFarRealDepth_def,
           multipoleRealDepth_def]
         push_cast
         rw [farFaceBoundaryFactor_def, realImageFactor_def, slabImageRatio_def,
@@ -517,25 +594,22 @@ theorem integral_multipoleTransmittance_eq_slabTransmittance {T : ℝ} (hT : m.r
       rw [h_eq, div_eq_mul_inv]
       exact ((hasSum_geometric_of_lt_one (m.slabImageRatio_pos T).le
         (m.slabImageRatio_lt_one hT_pos)).mul_left _).tsum_eq
-    have h_neg_branch : (∑' n : ℕ,
-        Real.sign (m.multipoleFarRealDepth T (farIntNatEquiv (Sum.inr n))) *
-          Real.exp
-            (-m.transportCoeff * |m.multipoleFarRealDepth T (farIntNatEquiv (Sum.inr n))|)) =
+    have h_neg_branch : (∑' n : ℕ, realTerm (farIntNatEquiv (Sum.inr n))) =
         (Real.exp (-m.transportCoeff * T) / m.realImageFactor * m.slabImageRatio T) /
           (1 - m.slabImageRatio T) := by
-      have h_eq : (fun n : ℕ ↦
-          Real.sign (m.multipoleFarRealDepth T (farIntNatEquiv (Sum.inr n))) *
-            Real.exp
-              (-m.transportCoeff * |m.multipoleFarRealDepth T (farIntNatEquiv (Sum.inr n))|)) =
+      have h_eq : (fun n : ℕ ↦ realTerm (farIntNatEquiv (Sum.inr n))) =
           fun n : ℕ ↦
             (Real.exp (-m.transportCoeff * T) / m.realImageFactor * m.slabImageRatio T) *
               (m.slabImageRatio T) ^ n := by
         ext n
         have h_eval : farIntNatEquiv (Sum.inr n) = -((n + 1 : ℕ) : ℤ) := by
           simp [farIntNatEquiv, Int.negSucc_eq]
-        rw [h_eval, Real.sign_of_pos (m.multipoleFarRealDepth_pos_of_nonpos hT (n + 1)), one_mul,
-          abs_of_pos (m.multipoleFarRealDepth_pos_of_nonpos hT (n + 1)), multipoleFarRealDepth_def,
-          multipoleRealDepth_def]
+        have h_ne0 : -((n + 1 : ℕ) : ℤ) ≠ 0 := by omega
+        dsimp only [realTerm]
+        rw [h_eval, ite_eq_right h_ne0,
+          Real.sign_of_pos (m.multipoleFarRealDepth_pos_of_neg_succ hT_pos n), one_mul,
+          abs_of_pos (m.multipoleFarRealDepth_pos_of_neg_succ hT_pos n),
+          multipoleFarRealDepth_def, multipoleRealDepth_def]
         push_cast
         rw [realImageFactor_def, slabImageRatio_def, div_eq_mul_inv, ← Real.exp_neg,
           ← Real.exp_nat_mul, ← Real.exp_add, ← Real.exp_add, ← Real.exp_add]
@@ -545,6 +619,7 @@ theorem integral_multipoleTransmittance_eq_slabTransmittance {T : ℝ} (hT : m.r
         (m.slabImageRatio_lt_one hT_pos)).mul_left _).tsum_eq
     rw [h_zero_term, h_pos_branch, h_neg_branch]
     have hq_ne : 1 - m.slabImageRatio T ≠ 0 := sub_ne_zero.mpr (m.slabImageRatio_lt_one hT_pos).ne'
+    have ha_ne : m.realImageFactor ≠ 0 := m.realImageFactor_pos.ne'
     field_simp
     ring
   have h_virt_val : (∑' i : ℤ,
@@ -571,9 +646,10 @@ theorem integral_multipoleTransmittance_eq_slabTransmittance {T : ℝ} (hT : m.r
             (-m.transportCoeff * |m.multipoleFarVirtualDepth T (farIntNatEquiv (Sum.inl 0))|) =
         Real.exp (-m.transportCoeff * T) * m.virtualImageFactor := by
       have h_eval0 : farIntNatEquiv (Sum.inl 0) = -(0 : ℕ) := rfl
-      rw [h_eval0, Real.sign_of_pos (m.multipoleFarVirtualDepth_pos_of_nonpos hT 0), one_mul,
-        abs_of_pos (m.multipoleFarVirtualDepth_pos_of_nonpos hT 0), multipoleFarVirtualDepth_def,
-        multipoleVirtualDepth_def, virtualImageFactor_def, virtualSourceDepth_def, ← Real.exp_add]
+      rw [h_eval0, Real.sign_of_pos (m.multipoleFarVirtualDepth_pos_of_nonpos hT_pos 0), one_mul,
+        abs_of_pos (m.multipoleFarVirtualDepth_pos_of_nonpos hT_pos 0),
+        multipoleFarVirtualDepth_def, multipoleVirtualDepth_def, virtualImageFactor_def,
+        virtualSourceDepth_def, ← Real.exp_add]
       simp only [Nat.cast_zero, neg_zero, Int.cast_zero, mul_zero, zero_mul]
       congr 1; ring
     have h_pos_branch : (∑' n : ℕ,
@@ -591,9 +667,9 @@ theorem integral_multipoleTransmittance_eq_slabTransmittance {T : ℝ} (hT : m.r
               (m.slabImageRatio T) ^ n := by
         ext n
         have h_eval : farIntNatEquiv (Sum.inl (n + 1)) = (n : ℤ) + 1 := by simp [farIntNatEquiv]
-        rw [h_eval, Real.sign_of_neg (m.multipoleFarVirtualDepth_neg_of_succ hT n),
-          abs_of_neg (m.multipoleFarVirtualDepth_neg_of_succ hT n), multipoleFarVirtualDepth_def,
-          multipoleVirtualDepth_def]
+        rw [h_eval, Real.sign_of_neg (m.multipoleFarVirtualDepth_neg_of_succ hT_pos n),
+          abs_of_neg (m.multipoleFarVirtualDepth_neg_of_succ hT_pos n),
+          multipoleFarVirtualDepth_def, multipoleVirtualDepth_def]
         push_cast
         rw [farFaceBoundaryFactor_def, virtualImageFactor_def, virtualSourceDepth_def,
           slabImageRatio_def, div_eq_mul_inv,
@@ -628,8 +704,8 @@ theorem integral_multipoleTransmittance_eq_slabTransmittance {T : ℝ} (hT : m.r
         ext n
         have h_eval : farIntNatEquiv (Sum.inr n) = -((n + 1 : ℕ) : ℤ) := by
           simp [farIntNatEquiv, Int.negSucc_eq]
-        rw [h_eval, Real.sign_of_pos (m.multipoleFarVirtualDepth_pos_of_nonpos hT (n + 1)), one_mul,
-          abs_of_pos (m.multipoleFarVirtualDepth_pos_of_nonpos hT (n + 1)),
+        rw [h_eval, Real.sign_of_pos (m.multipoleFarVirtualDepth_pos_of_nonpos hT_pos (n + 1)),
+          one_mul, abs_of_pos (m.multipoleFarVirtualDepth_pos_of_nonpos hT_pos (n + 1)),
           multipoleFarVirtualDepth_def, multipoleVirtualDepth_def]
         push_cast
         rw [virtualImageFactor_def, virtualSourceDepth_def, slabImageRatio_def,
@@ -643,6 +719,7 @@ theorem integral_multipoleTransmittance_eq_slabTransmittance {T : ℝ} (hT : m.r
     field_simp
     ring
   rw [h_real_val, h_virt_val, slabTransmittance_def]
+  dsimp only [realZero]
   have hpi : Real.pi ≠ 0 := Real.pi_pos.ne'
   have hq_ne : 1 - m.slabImageRatio T ≠ 0 := sub_ne_zero.mpr (m.slabImageRatio_lt_one hT_pos).ne'
   have ha_ne : m.realImageFactor ≠ 0 := m.realImageFactor_pos.ne'
@@ -650,11 +727,80 @@ theorem integral_multipoleTransmittance_eq_slabTransmittance {T : ℝ} (hT : m.r
   field_simp
   ring
 
+/-- **Proposition 2** (Eq. (8)): integrating the far-face
+multipole radial flux profile $T_d(r; T)$ over the exit surface $z = T$ yields the closed-form
+diffuse transmittance
+$$\mathrm{Tr}(T) = \frac{\alpha'}{2}\,e^{-\kappa T}\,
+\frac{(1/a - b) + p(1/b - a)}{1 - q}$$
+for every slab thickness $T > z_r$. -/
+theorem integral_multipoleTransmittance_eq_slabTransmittance {T : ℝ} (hT : m.realSourceDepth < T) :
+    ∫ r in Ioi (0 : ℝ), m.multipoleTransmittance T r * (2 * Real.pi * r) =
+      m.slabTransmittance T := by
+  have hT_pos : 0 < T := lt_trans m.realSourceDepth_pos hT
+  have hgen := m.integral_multipoleTransmittance_eq_general hT_pos
+  have hne : T ≠ m.realSourceDepth := hT.ne'
+  have hsub_pos : 0 < T - m.realSourceDepth := sub_pos.mpr hT
+  have hexp_eq : Real.exp (-m.transportCoeff * |T - m.realSourceDepth|) =
+      Real.exp (-m.transportCoeff * T) / m.realImageFactor := by
+    rw [abs_of_pos hsub_pos, realImageFactor_def, div_eq_mul_inv, ← Real.exp_neg, ← Real.exp_add]
+    congr 1; ring
+  rw [hgen, ite_eq_right hne, Real.sign_of_pos hsub_pos, one_mul, hexp_eq,
+    sub_self, mul_zero, add_zero]
+
+/-- Sharpness of the condition $T > z_r$ in Proposition 2: for $0 < T < z_r$, the $i = 0$ real
+image depth $T - z_r$ is negative, so the far-face multipole flux integral differs from
+`slabTransmittance T` by $-\alpha' \cosh(\kappa (z_r - T)) < 0$. -/
+theorem integral_multipoleTransmittance_eq_of_lt_realSourceDepth {T : ℝ} (hT_pos : 0 < T)
+    (hT_lt : T < m.realSourceDepth) :
+    ∫ r in Ioi (0 : ℝ), m.multipoleTransmittance T r * (2 * Real.pi * r) =
+      m.slabTransmittance T -
+        (m.alphaPrime / 2) *
+          (Real.exp (-m.transportCoeff * (m.realSourceDepth - T)) +
+            Real.exp (-m.transportCoeff * (T - m.realSourceDepth))) := by
+  have hgen := m.integral_multipoleTransmittance_eq_general hT_pos
+  have hne : T ≠ m.realSourceDepth := hT_lt.ne
+  have hsub_neg : T - m.realSourceDepth < 0 := sub_neg.mpr hT_lt
+  have hexp1 : Real.exp (-m.transportCoeff * |T - m.realSourceDepth|) =
+      Real.exp (-m.transportCoeff * (m.realSourceDepth - T)) := by
+    rw [abs_of_neg hsub_neg, neg_sub]
+  have hexp2 : Real.exp (-m.transportCoeff * T) / m.realImageFactor =
+      Real.exp (-m.transportCoeff * (T - m.realSourceDepth)) := by
+    rw [realImageFactor_def, div_eq_mul_inv, ← Real.exp_neg, ← Real.exp_add]
+    congr 1; ring
+  rw [hgen, ite_eq_right hne, Real.sign_of_neg hsub_neg, neg_one_mul, hexp1, hexp2]
+  ring
+
+/-- Counterexample showing $T > z_r$ is necessary in Proposition 2: for $0 < T < z_r$,
+the far-face multipole flux integral is strictly less than `m.slabTransmittance T`. -/
+theorem integral_multipoleTransmittance_lt_slabTransmittance_of_lt {T : ℝ} (hT_pos : 0 < T)
+    (hT_lt : T < m.realSourceDepth) :
+    ∫ r in Ioi (0 : ℝ), m.multipoleTransmittance T r * (2 * Real.pi * r) <
+      m.slabTransmittance T := by
+  rw [m.integral_multipoleTransmittance_eq_of_lt_realSourceDepth hT_pos hT_lt]
+  have hpos : 0 < (m.alphaPrime / 2) *
+      (Real.exp (-m.transportCoeff * (m.realSourceDepth - T)) +
+        Real.exp (-m.transportCoeff * (T - m.realSourceDepth))) :=
+    mul_pos (div_pos m.alphaPrime_pos (by norm_num))
+      (add_pos (Real.exp_pos _) (Real.exp_pos _))
+  linarith
+
+/-- At the threshold thickness $T = z_r$, the $i = 0$ real source lies on the far face $z = T$,
+so its flux integral vanishes and the total far-face flux integral equals
+`m.slabTransmittance z_r - m.alphaPrime / 2 < m.slabTransmittance z_r`. -/
+theorem integral_multipoleTransmittance_eq_of_eq_realSourceDepth :
+    ∫ r in Ioi (0 : ℝ), m.multipoleTransmittance m.realSourceDepth r * (2 * Real.pi * r) =
+      m.slabTransmittance m.realSourceDepth - m.alphaPrime / 2 := by
+  have hgen := m.integral_multipoleTransmittance_eq_general m.realSourceDepth_pos
+  have hexp : Real.exp (-m.transportCoeff * m.realSourceDepth) / m.realImageFactor = 1 := by
+    rw [realImageFactor_def, div_self (Real.exp_pos _).ne']
+  rw [hgen, ite_eq_left rfl, hexp]
+  ring
+
 /-- Material-dependent leading prefactor
 $$C_{\mathrm{tr}} = \frac{\alpha'}{2}\,\big((1/a - b) + p(1/b - a)\big)$$
 of the single-pass diffuse transmittance $\mathrm{Tr}(T) = C_{\mathrm{tr}} e^{-\tau} +
-\mathcal{O}(e^{-3\tau})$ (`\eqref{eq:trans}`). -/
-def slabTransmittancePrefactor : ℝ :=
+\mathcal{O}(e^{-3\tau})$ (Eq. (8)). -/
+@[expose] def slabTransmittancePrefactor : ℝ :=
   (m.alphaPrime / 2) *
     ((1 / m.realImageFactor - m.virtualImageFactor) +
       m.farFaceBoundaryFactor * (1 / m.virtualImageFactor - m.realImageFactor))
@@ -681,7 +827,7 @@ theorem slabTransmittancePrefactor_pos : 0 < m.slabTransmittancePrefactor := by
   exact mul_pos (div_pos m.alphaPrime_pos (by norm_num))
     (add_pos h1 (mul_pos m.farFaceBoundaryFactor_pos h2))
 
-/-- **Proposition 2 asymptotic law** (`\label{prop:trans}`, `\eqref{eq:trans}`): the diffuse
+/-- **Proposition 2 asymptotic law** (Eq. (8)): the diffuse
 transmittance decays at the single-pass rate $e^{-\tau}$ with $\tau = \kappa T$, satisfying
 $$\mathrm{Tr}(T) = C_{\mathrm{tr}}\,e^{-\tau} + \mathcal{O}(e^{-3\tau}) \qquad (T \to \infty).$$ -/
 theorem slabTransmittance_isBigO :
@@ -830,7 +976,8 @@ theorem slabAlbedoDeficit_isBigO_sq_slabTransmittance :
   exact h_def.trans h_exp_le_tr
 
 /-- Thickness-corrected dipole albedo multiplier $\kappa(\tau) = R(\tau \ell_d) / R_\infty$
-(Section 3 line 480 and Section 4 `\label{sec:cert}` line 679). -/
+(Section 3 line 480 and Section 4 line 679). -/
+@[expose]
 def thicknessCorrectionRatio (tau : ℝ) : ℝ :=
   m.slabAlbedo (tau * m.diffusionLength) / m.dipoleAlbedo
 
@@ -911,7 +1058,7 @@ theorem tendsto_thicknessCorrectionRatio_atTop :
 end ScatteringMedium
 
 /-- Estimator branch selected by the per-pixel regime-aware hybrid rule
-(Section 5.3 `\label{sec:groundtruth}`, lines 887–893). -/
+(Section 5.3, lines 887–893). -/
 inductive SubsurfaceEstimatorBranch where
   /-- Geometry-exact grid-free screened-Poisson Walk on Spheres solver. -/
   | gridFreeWalkOnSpheres
@@ -919,11 +1066,12 @@ inductive SubsurfaceEstimatorBranch where
   | thicknessCorrectedDipole
   deriving DecidableEq, Repr
 
-/-- **Per-pixel illumination regime selector** (Section 5.3 `\label{sec:groundtruth}`,
+/-- **Per-pixel illumination regime selector** (Section 5.3,
 lines 889–891): given the surface-normal to light cosine $\mathbf{n} \cdot \mathbf{l}$, routes
 back-lit pixels ($\mathbf{n} \cdot \mathbf{l} < 0$, where transmission through local thickness
 dominates) to the grid-free Walk-on-Spheres solver and front/side-lit pixels
 ($\mathbf{n} \cdot \mathbf{l} \ge 0$) to the thickness-corrected dipole. -/
+@[expose]
 def selectHybridEstimator (nDotL : ℝ) : SubsurfaceEstimatorBranch :=
   if nDotL < 0 then .gridFreeWalkOnSpheres else .thicknessCorrectedDipole
 

@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Lan V. Truong, "Asymptotic Signal Subspace
-   Recovery in Softmax Attention Models", arXiv:2606.22406 (v1),
+   Recovery in Softmax Attention Models", arXiv:2606.22406 (v2),
    https://arxiv.org/abs/2606.22406. Original paper copyright (c) 2026 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -28,7 +28,7 @@ import TauCeti.Analysis.Calculus.ParametricIntegral.Basic
 
 Formalizes Lemma 2 and the spherical drift-derivative identity of
 Lan V. Truong, *Asymptotic Signal Subspace Recovery in Softmax Attention Models*
-(`arXiv:2606.22406v1`).
+(`arXiv:2606.22406v2`).
 
 ## Main declarations
 
@@ -48,7 +48,7 @@ Lan V. Truong, *Asymptotic Signal Subspace Recovery in Softmax Attention Models*
   - Section 4.1 & Section 7.2: `IsStdGaussianVec.map_linearIsometryEquiv`,
     `IsTokenNoise.map_linearIsometryEquiv`, `populationObjective_map_isometry_of_fixed`,
     `exists_linearIsometryEquiv_fixing_and_map`, `exists_smooth_reducedObjective`.
-  - Section 5 (, `(I_d - q qᵀ) ∇ J_d(q) = Ψ_d'(ρ)(I_d - q qᵀ) ξ_d`):
+  - Section 5 (`(I_d - q qᵀ) ∇ J_d(q) = Ψ_d'(ρ)(I_d - q qᵀ) ξ_d`):
     `tangentProj_gradient_eq_deriv_smul_tangentProj`,
     `driftField_eq_deriv_reducedObjective_smul_tangentProj`.
 
@@ -626,9 +626,9 @@ section ReducedObjective
 
 variable {d L : ℕ} {Ω : Type*} [MeasurableSpace Ω] {P : Measure Ω}
 
-/-- Lemma 2 (, Rotational Invariance and Dimension Reduction): for any unit
-signal vector `ξ_d ∈ S^{d-1}`, there exists a smooth function `Ψ_d ∈ C^∞([-1, 1])` such that
-`J_d(q) = Ψ_d(⟨q, ξ_d⟩)` for all `q ∈ S^{d-1}`. -/
+/-- Lemma 2 (`AttentionLearningv6.tex:223-225`, Rotational Invariance and Dimension Reduction):
+for any unit signal vector `ξ_d ∈ S^{d-1}`, there exists a smooth function `Ψ_d ∈ C^∞([-1, 1])`
+such that `J_d(q) = Ψ_d(⟨q, ξ_d⟩)` for all `q ∈ S^{d-1}`. -/
 theorem exists_smooth_reducedObjective [IsProbabilityMeasure P] [NeZero L]
     (β : ℝ) (v : Fin L → ℝ) (θ : ℝ) {ξ : EuclideanSpace ℝ (Fin d)} (hξ : ‖ξ‖ = 1)
     {z : Ω → Fin L → EuclideanSpace ℝ (Fin d)} (hz : IsTokenNoise P z) :

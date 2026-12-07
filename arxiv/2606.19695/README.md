@@ -1,5 +1,7 @@
 # A Unified Framework for Joint Sensor Placement and Scheduling for Intrusion Detection (`arXiv:2606.19695v1`)
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 * **Authors**: Jayanth Bhargav, Mahsa Ghasemi, and Shreyas Sundaram
 * **Title**: *A Unified Framework for Joint Sensor Placement and Scheduling for Intrusion Detection*
 * **Source**: [`arXiv:2606.19695v1`](https://arxiv.org/abs/2606.19695) (submitted 18 June 2026, v1 updated 19 June 2026)

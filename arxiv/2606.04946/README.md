@@ -1,5 +1,7 @@
 # Formalization of *A General Framework for Dynamic Consistent Submodular Maximization*
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 This package formalizes Paul Dütting, Federico Fusco, Silvio Lattanzi, Ashkan Norouzi-Fard, Ola Svensson, and Morteza Zadimoghaddam, *"A General Framework for Dynamic Consistent Submodular Maximization"* (`arXiv:2606.04946`), in Lean 4 (`v4.36.0`) inside `namespace Papers.arxiv_2606_04946`.
 
 All proofs are verified `sorry`-free under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`) with zero megatheorems. Every compiled result of Sections 3–5 and Appendix A is formalized, including a formal counterexample and sharp repair for the Section 5 / Lemma A.3 consistency exponent under the single-level `d = ε² k` parameterization (see [Formalization Notes](#formalization-notes)).
@@ -9,7 +11,7 @@ All proofs are verified `sorry`-free under standard Lean axioms (`propext`, `Cla
 - **Title**: *A General Framework for Dynamic Consistent Submodular Maximization*
 - **Author(s)**: Paul Dütting, Federico Fusco, Silvio Lattanzi, Ashkan Norouzi-Fard, Ola Svensson, Morteza Zadimoghaddam
 - **Copyright**: Copyright © 2026 Paul Dütting, Federico Fusco, Silvio Lattanzi, Ashkan Norouzi-Fard, Ola Svensson, Morteza Zadimoghaddam (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2606.04946 (`arXiv:2606.04946`)
+- **Source**: https://arxiv.org/abs/2606.04946 (`arXiv:2606.04946v1`)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` are an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.

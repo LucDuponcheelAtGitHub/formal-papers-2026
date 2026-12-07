@@ -1,5 +1,7 @@
 # Toward a Theory of Hierarchical Memory for Language Agents (`arXiv:2603.21564v1`)
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of the mathematical definitions, information-theoretic bounds, traversal algorithms, partition coherence properties, and task-agent routing monotonicity results from Yashar Talebirad, Ali Parsaee, Csongor Y. Szepesvari, Amirhossein Nadiri, and Osmar Zaiane, *Toward a Theory of Hierarchical Memory for Language Agents* (`arXiv:2603.21564v1`), verified under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`).
 
 ## Formalization Notes

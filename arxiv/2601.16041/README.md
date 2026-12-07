@@ -1,5 +1,7 @@
 # Risk Reversal for Least Squares Estimators under Nested Convex Constraints (`arXiv:2601.16041v2`)
 
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of Omar Al-Ghattas, *Risk reversal for least squares estimators under nested
 convex constraints* (`arXiv:2601.16041v2`), proved under standard Lean axioms (`propext`,
 `Classical.choice`, `Quot.sound`).

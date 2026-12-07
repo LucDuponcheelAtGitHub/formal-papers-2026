@@ -21,7 +21,7 @@ import Mathlib.Tactic.Ring
 Canonical `PolyT` expressions for the kernel $Q(t, v, w)$, elimination polynomial $P(v, w)$,
 their partial derivatives, the eight invariant differential coefficients in $(t, v)$ and $(t, w)$,
 and verified `isDivByQ_T` reflection certificates for the `Num₁` and `Num₂` elimination identities
-in Section 5 of `arXiv:2608.24476v1`.
+in Section 5 of `arXiv:2608.24476v2`.
 
 ## Main declarations
 

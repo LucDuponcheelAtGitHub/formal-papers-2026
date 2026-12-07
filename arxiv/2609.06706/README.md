@@ -1,14 +1,16 @@
-# Rainbow Paths in Directed Graphs (`arXiv:2609.06706v1`)
+# Rainbow Paths in Directed Graphs (`arXiv:2609.06706v2`)
 
-Lean 4 formalization of **Chase Wilson**, *"Rainbow paths in directed graphs"* (`arXiv:2609.06706v1`), proved under standard Lean axioms.
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
+Lean 4 formalization of **Chase Wilson**, *"Rainbow paths in directed graphs"* (`arXiv:2609.06706v2`), proved under standard Lean axioms.
 
 ## Formalization Notes
 
-This note records two repairable statement discrepancies encountered when formalizing **Chase Wilson**, *"Rainbow paths in directed graphs"* (`arXiv:2609.06706v1`). Both items concern intermediate steps whose intended hypotheses are stated elsewhere in the same paper; both amended statements and both downstream main theorems (`\label{main}` and `\label{main_group}`) are proved under standard Lean axioms.
+This note records two repairable statement discrepancies encountered when formalizing **Chase Wilson**, *"Rainbow paths in directed graphs"* (`arXiv:2609.06706v2`). Both items concern intermediate steps whose intended hypotheses are stated elsewhere in the same paper; both amended statements and both downstream main theorems (`\label{main}` and `\label{main_group}`) are proved under standard Lean axioms.
 
 ### 1. Standing Large-Degree Hypothesis in `\label{sec_1_main}` (`rainbow_path_final_paper.tex:139`)
 
-- **Source location**: Theorem 3 (`\label{sec_1_main}`, `rainbow_path_final_paper.tex:139–145`, `arXiv:2609.06706v1`), compared with the Section 4 preamble (`rainbow_path_final_paper.tex:183`).
+- **Source location**: Theorem 3 (`\label{sec_1_main}`, `rainbow_path_final_paper.tex:139–145`, `arXiv:2609.06706v2`), compared with the Section 4 preamble (`rainbow_path_final_paper.tex:183`).
 - **Observation**: In Section 3 (`rainbow_path_final_paper.tex:139`), `\label{sec_1_main}` is stated for an arbitrary `n`-vertex properly colored `d`-regular directed graph with no rainbow path of length `(1 - ε) d`, without mentioning that `d` is sufficiently large relative to `ε` and `γ`. Section 4 (`rainbow_path_final_paper.tex:183`), which proves `\label{sec_1_main}`, explicitly introduces `"with d sufficiently large"` as a standing assumption (used for instance on lines 281 and 386 so that constant additive degree losses are absorbed into `ε d` and `γ d'`).
 - **Counterexample at small `d`**: On the `4`-vertex, `3`-regular Maamoun–Meyniel loopless Cayley digraph `Cay((ZMod 8)ˣ, (ZMod 8)ˣ \ {1})` with canonical proper arc coloring `cayleyColor`, the product of the three non-identity elements is `1`, so every rainbow directed path has length at most `2 < (1 - 1/10) · 3 = 2.7`. However, for any rainbow path `P` and any nonempty vertex subset `U ⊆ V \ V(P)`, we have `|U| ≤ 4 - (|E(P)| + 1) = 3 - |E(P)| = d'`. By looplessness, the minimum out-degree of any induced subdigraph on `U` is at most `|U| - 1 ≤ d' - 1 < (1 - 1/10) d'` (since `1 ≤ d' ≤ 3`), regardless of the choice of `K > 0`.
 - **Lean declarations** (`Papers/arxiv_2609_06706/Counterexamples.lean` and `DenseSubgraph.lean`):
@@ -18,7 +20,7 @@ This note records two repairable statement discrepancies encountered when formal
 
 ### 2. Linear In-Degree Scaling in the Section 5.2 Routing Claim (`rainbow_path_final_paper.tex:545`)
 
-- **Source location**: Unnumbered Claim in Section 5.2 (`rainbow_path_final_paper.tex:545`, `arXiv:2609.06706v1`), compared with lines 174, 519, 547, and 555.
+- **Source location**: Unnumbered Claim in Section 5.2 (`rainbow_path_final_paper.tex:545`, `arXiv:2609.06706v2`), compared with lines 174, 519, 547, and 555.
 - **Observation**: Line 545 writes the hypothesis on `v ∈ V(G)` as `\deg^-(v) ≥ 3(τ + ν)`, omitting the factor `n = |V(G)|`. Two lines later (`rainbow_path_final_paper.tex:547`) the proof writes `"Since \deg^-(v) ≥ (τ + ν) n"`, and both the proof conclusion on line 555 and item **B3** of `\label{path_connecter}` (`rainbow_path_final_paper.tex:174, 519`) state `\deg^-(v) ≥ (τ + ν) n`.
 - **Counterexample without factor `n`**: For every `M : ℕ` and every `n ≥ unscaledCounterexampleN0 M`, the loopless digraph `unscaledInDigraph n` on `Fin n` containing all arcs `(x, y)` (`x ≠ y`) except into vertex `0`, where only `(1, 0)` is present, with distinct arc colors `c(x, y) = (x, y)`, is a properly arc-colored robust `(1/16, 1/8)`-out-expander with minimum out-degree at least `n / 2`, empty heavy color-conflict sets, and full candidate counts for `V₀ = univ`, `C₀ = univ`. Vertex `0` satisfies `\deg^-(0) = 1 ≥ 9/16 = 3(1/8 + 1/16)`, yet every directed path from `u = 2` to `v = 0` must traverse vertex `1` as its penultimate (internal) vertex and therefore cannot avoid `V₁ = {1}`.
 - **Lean declarations** (`Papers/arxiv_2609_06706/Counterexamples.lean` and `ConnectorRouting.lean`):
@@ -31,14 +33,14 @@ This note records two repairable statement discrepancies encountered when formal
 - **Title**: *Rainbow paths in directed graphs*
 - **Author(s)**: Chase Wilson
 - **Copyright**: Copyright © 2026 Chase Wilson (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2609.06706 (`arXiv:2609.06706v1`); arXiv math.CO (2026)
+- **Source**: https://arxiv.org/abs/2609.06706 (`arXiv:2609.06706v2`); arXiv math.CO (2026)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` are an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
 
 ## Mathematical Scope
 
-This formalization covers the definitions, intermediate reductions, probabilistic and extremal lemmas, and main graph-theoretic and group-theoretic theorems of `arXiv:2609.06706v1`:
+This formalization covers the definitions, intermediate reductions, probabilistic and extremal lemmas, and main graph-theoretic and group-theoretic theorems of `arXiv:2609.06706v2`:
 
 1. **Asymptotic rearrangeable subsets in finite groups** (`\label{main_group}`, `rainbow_path_final_paper.tex:88`): For any finite group `Γ` and any subset `S : Finset Γ`, there exists a rearrangeable subset `S' ⊆ S` satisfying `|S'| = |S| - o(|S|)` (`Papers.arxiv_2609_06706.theorem_main_group` with universal sublinear envelope `groupError`, and quantitative threshold form `Papers.arxiv_2609_06706.theorem_main_group_eps`).
 2. **Asymptotic rainbow paths in regular properly colored digraphs** (`\label{main}`, `rainbow_path_final_paper.tex:107`): Every finite nonempty loopless `d`-regular properly arc-colored directed graph contains a rainbow directed path of length `d - o(d)` (`Papers.arxiv_2609_06706.theorem_main` with universal sublinear envelope `mainError`, and quantitative threshold form `Papers.arxiv_2609_06706.theorem_main_eps`).

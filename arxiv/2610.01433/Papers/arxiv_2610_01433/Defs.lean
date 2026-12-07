@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Yuki Nishimura, "Closure Semantics for Weak
    Modal Logics: Completeness and Representations", arXiv:2610.01433,
-   https://arxiv.org/abs/2610.01433v1. Original paper copyright (c) 2026 the author(s), licensed
+   https://arxiv.org/abs/2610.01433v2. Original paper copyright (c) 2026 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
    statements and proofs translated and formalized in Lean 4; no endorsement by the original
@@ -17,7 +17,7 @@ public import PaperLib.Logic.Modal.Defs
 
 This module formalizes the modal formula syntax and core possible-world semantics of Section 2
 (`main.tex:118-166`) of Yuki Nishimura, *Closure Semantics for Weak Modal Logics: Completeness and
-Representations* (`arXiv:2610.01433v1`), under standard Lean axioms.
+Representations* (`arXiv:2610.01433v2`), under standard Lean axioms.
 
 Because closure semantics interprets $\Box \varphi$ syntactically via membership
 $\varphi \in \mathrm{cl}(G(w))$ without assuming replacement of equivalents, the exact primitive

@@ -2,7 +2,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Adeel Mahmood, "Joint Source-Channel Coding
    of Gaussian Sources over Block Erasure Channels: Nonasymptotic Bounds and Channel-Uniform
-   Normal Approximations", arXiv:2609.38725 (v1), https://arxiv.org/abs/2609.38725v1. Original
+   Normal Approximations", arXiv:2609.38725 (v2), https://arxiv.org/abs/2609.38725v2. Original
    paper copyright (c) 2026 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -24,7 +24,7 @@ import TauCeti.Probability.Distributions.NoncentralChiSquared.Cdf
 Permutation-symmetrized concatenation of deterministic `(M, k)` spherical source codes and
 `(n, M)` BLEC channel codes, exact ensemble-average excess-distortion identities, comparison with
 the product bound, finite-interface-size optimization, and operational code existence for
-`arXiv:2609.38725v1` under standard Lean axioms:
+`arXiv:2609.38725v2` under standard Lean axioms:
 
 1. **Symmetrized separate source–channel coding (Proposition 7)**: permutation-averaged channel
    transition formulas (`symmetrizedChannel_diag_prob`, `symmetrizedChannel_offDiag_prob`,
@@ -57,7 +57,7 @@ the product bound, finite-interface-size optimization, and operational code exis
 
 ## Source correspondence
 
-Corresponds to `main.tex` (`arXiv:2609.38725v1`):
+Corresponds to `main.tex` (`arXiv:2609.38725v2`):
 - Section V-C, Proposition 7,
   Section VI, and
 - Appendix G, symmetrized SSCC proof.

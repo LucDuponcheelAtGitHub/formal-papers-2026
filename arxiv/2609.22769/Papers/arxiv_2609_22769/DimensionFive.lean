@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: R. Nikandish,
-   "Annihilating-Ideal Graphs and Orthogonality Graphs over F_2", arXiv:2609.22769 (v1),
+   "Annihilating-Ideal Graphs and Orthogonality Graphs over F_2", arXiv:2609.22769 (v2),
    https://arxiv.org/abs/2609.22769. Original paper copyright (c) 2026 R. Nikandish,
    licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without
    warranties (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications:
@@ -22,7 +22,7 @@ import Papers.arxiv_2609_22769.CounterexampleFour
 
 This module formalizes the five-dimensional counterexample from Section 4 (`lines 820`, `841`,
 `850–861`, `967`) of R. Nikandish, *Annihilating-Ideal Graphs and Orthogonality Graphs over
-$\mathbb{F}_2$* (`arXiv:2609.22769v1`, proved in `namespace Papers.arxiv_2609_22769` under
+$\mathbb{F}_2$* (`arXiv:2609.22769v2`, proved in `namespace Papers.arxiv_2609_22769` under
 standard Lean axioms):
 
 - $\omega(\mathcal{O}_5^*) = 5$ (`cliqueNum_nonzeroSubspaceOrthogGraph_five`),
@@ -47,7 +47,7 @@ standard Lean axioms):
 
 ## Source correspondence
 
-- `counter_example.tex` (`arXiv:2609.22769v1`, Section 4):
+- `counter_example.tex` (`arXiv:2609.22769v2`, Section 4):
   - Tables  (`line 820`) and  (`line 841`), explicit
     five-dimensional counterexample (`lines 850–861`), and $\Gamma_5$ obstruction (`line 967`):
     `cliqueNum_nonzeroSubspaceOrthogGraph_five`, `chromaticNumber_vectorOrthogGraph_five`,

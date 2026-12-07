@@ -26,7 +26,7 @@ verification, and the Appendix B tail decomposition (`pAcc_le_pNgt_add_pSucc`):
 - `selective_converse_general`, `selective_converse`, `Proto.pHaltLe`, `Proto.pNgt`.
 -/
 
-@[expose] public section
+public section
 
 noncomputable section
 
@@ -51,7 +51,7 @@ lemma predPMF_def {Θ Z : Type*} [Fintype Θ] [Fintype Z] [Nonempty Z]
     (w : Θ → ℝ) (K : DiscreteChannel Θ Z) : predPMF w K =
       PMF.ofFintype (fun z ↦ ENNReal.ofReal (pred (fun θ ↦ max (w θ) 0) K z)) (by
         rw [← ENNReal.ofReal_sum_of_nonneg fun z _ ↦
-          pred_nonneg (fun _ ↦ le_max_right _ _) K z, pred_sum, ENNReal.ofReal_one]) := rfl
+          pred_nonneg (fun _ ↦ le_max_right _ _) K z, pred_sum, ENNReal.ofReal_one]) := by rfl
 
 @[simp] lemma predPMF_toReal {Θ Z : Type*} [Fintype Θ] [Fintype Z] [Nonempty Z]
     {w : Θ → ℝ} (hw : ∀ θ, 0 ≤ w θ) (K : DiscreteChannel Θ Z) (z : Z) :
@@ -70,7 +70,7 @@ variable {Θ Y Z : Type*} [Fintype Θ] [Fintype Z] [Nonempty Z]
 /-- Selective-channel reference protocol $\widetilde{P}$ replacing every auxiliary call
 `.call K next` with `.rand (predPMF w K)` from the `P`-posterior predictive while updating
 unnormalized posterior weights `w` along every branch. -/
-def refProto : Proto Θ Y Z → (Θ → ℝ) → Proto Θ Y Z
+@[expose] def refProto : Proto Θ Y Z → (Θ → ℝ) → Proto Θ Y Z
   | .stop out, _ => .stop out
   | .verify y next, w =>
       .verify y fun b ↦ refProto (next b) fun θ ↦ w θ * (G (f θ y) b).toReal
@@ -105,7 +105,7 @@ lemma refProto_isTargetOnly :
 end
 
 /-- Root-to-leaf execution path through a finite-horizon protocol tree `t : Proto Θ Y Z`. -/
-def Path {Θ Y : Type*} {Z : Type u} : Proto Θ Y Z → Type u
+@[expose] def Path {Θ Y : Type*} {Z : Type u} : Proto Θ Y Z → Type u
   | .stop _ => PUnit.{u + 1}
   | .verify _ next => Σ b : Bool, Path (next b)
   | .call _ next => Σ z : Z, Path (next z)
@@ -444,7 +444,7 @@ lemma klPath_def (q r : PMF Θ) :
     klPath f G t q r = ∑ x : Θ × t.Path, ((q x.1).toReal * pathProb f G t x.1 x.2) *
       Real.logb 2 (((q x.1).toReal * pathProb f G t x.1 x.2) / ((r x.1).toReal *
         pathProb f G (t.refProto f G fun θ ↦ (q θ).toReal) x.1
-          (pathRefEquiv f G t (fun θ ↦ (q θ).toReal) x.2))) := rfl
+          (pathRefEquiv f G t (fun θ ↦ (q θ).toReal) x.2))) := by rfl
 
 /-- **Path-KL identity (eq. (6))**: for any binary verification channel `G` and priors `q, r`
 with `q.support ⊆ r.support`, $D_{\mathrm{KL}}(P \| \widetilde{P}) = D_{\mathrm{KL}}(q \| r) +
@@ -596,13 +596,14 @@ variable {Θ Y Z : Type*} [Fintype Θ] [Fintype Z] (f : Θ → Y → Bool)
 /-- Prior-averaged halting probability $\mathbb{P}(N \le n)$ within at most `n` verifications. -/
 def pHaltLe : ℝ := ∑ θ : Θ, (q θ).toReal * haltLe f G t θ n
 
-lemma pHaltLe_def : t.pHaltLe f G q n = ∑ θ : Θ, (q θ).toReal * haltLe f G t θ n := rfl
+lemma pHaltLe_def :
+    t.pHaltLe f G q n = ∑ θ : Θ, (q θ).toReal * haltLe f G t θ n := by rfl
 
 /-- Prior-averaged tail probability $\mathbb{P}(N > n) = 1 - \mathbb{P}(N \le n)$ of exceeding
 `n` verifications. -/
 def pNgt : ℝ := 1 - t.pHaltLe f G q n
 
-lemma pNgt_def : t.pNgt f G q n = 1 - t.pHaltLe f G q n := rfl
+lemma pNgt_def : t.pNgt f G q n = 1 - t.pHaltLe f G q n := by rfl
 
 end
 

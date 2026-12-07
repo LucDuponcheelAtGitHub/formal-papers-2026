@@ -15,10 +15,10 @@ public import PaperLib.Combinatorics.Domination.SuperDominationGallai
 public import Papers.arxiv_2603_07439.Defs
 
 /-!
-# Counterexample Witnesses for Statement Discrepancies (`arXiv:2603.07439v1`)
+# Counterexample Witnesses for Statement Discrepancies (`arXiv:2603.07439v3`)
 
 This module constructs compiling counterexamples on canonical `Mathlib` and `PaperLib`
-`SimpleGraph` carriers witnessing the five statement discrepancies in `arXiv:2603.07439v1`
+`SimpleGraph` carriers witnessing the five statement discrepancies in `arXiv:2603.07439v3`
 (*2-switch: transition and stability on forests and pseudoforests* by Victor N. Schvöllner,
 Adrián Pastine, and Daniel A. Jaume) documented in `README.md#formalization-notes`.
 
@@ -50,7 +50,7 @@ Adrián Pastine, and Daniel A. Jaume) documented in `README.md#formalization-not
 
 ## Source correspondence
 
-Corresponds to statement discrepancies in the compiled TeX source of `arXiv:2603.07439v1`:
+Corresponds to statement discrepancies in the compiled TeX source of `arXiv:2603.07439v3`:
 - Section 3 (`\label{transbosques}`, L503–530).
 - Section 5 (`\label{pswitchcaract}`, L680–684).
 - Section 6 (`\label{pseudo>>>forest}`, L763–767).
@@ -226,7 +226,7 @@ private lemma not_isAcyclic_of_six_cycle_127463 {G : SimpleGraph (Fin 8)}
       decide
   exact hacyc c hc
 
-/-- Refutation of the key claim at Section 3, L503 of `arXiv:2603.07439v1`: for **every** f-switch
+/-- Refutation of the key claim at Section 3, L503 of `arXiv:2603.07439v3`: for **every** f-switch
 `τ` on `errataTree1`, `τ.apply errataTree1` shares at most `4` edges with `errataTree2` (the same
 `4` edges `errataTree1` itself already shares with `errataTree2`), because every valid 2-switch on
 `errataTree1` that increases `|E(τ(T₁)) ∩ E(T₂)|` to `5` creates either a triangle (`{1,2,3}` or
@@ -459,7 +459,7 @@ theorem errataTree_dist_eq_three :
   omega
 
 /-- Complete nontrivial counterexample to `\label{transbosques}` (Section 3, L525–530 of
-`arXiv:2603.07439v1`) on 8-vertex trees: `errataTree1 ≠ errataTree2` are trees with the same
+`arXiv:2603.07439v3`) on 8-vertex trees: `errataTree1 ≠ errataTree2` are trees with the same
 degree sequence `errataTreeDegSeq` and `|E(T₂) \ E(T₁)| = 3`, yet their exact distance in
 `forestRealizationGraph errataTreeDegSeq` is `3 > 3 - 1 = 2`. -/
 theorem errata_transbosques_nontrivial_trees :
@@ -787,7 +787,7 @@ private lemma errataPSwitchGraph_comp0_ne_comp4 :
     rw [ConnectedComponent.mem_supp_iff, heq]
   exact absurd ((errataPSwitchGraph_mem_comp0_iff 4).mp hmem) (by decide)
 
-/-- Counterexample to `\label{pswitchcaract}` (2) (Section 5, L680–683 of `arXiv:2603.07439v1`):
+/-- Counterexample to `\label{pswitchcaract}` (2) (Section 5, L680–683 of `arXiv:2603.07439v3`):
 on `Fin 8`, `errataPSwitchGraph` has two distinct unicyclic components $U$ (`{0, 1, 2, 3}`) and
 $U'$ (`{4, 5, 6, 7}`), `errataPSwitch = ⟨3, 2, 6, 7⟩` removes the forest edges `s(3, 2)` and
 `s(6, 7)` and satisfies `IsPSwitch errataPSwitch errataPSwitchGraph`, yet in
@@ -843,7 +843,7 @@ private instance instDecidableRelErrataK3PlusIsolate : DecidableRel errataK3Plus
 /-- The degree sequence `![2, 2, 2, 0]` of `errataK3PlusIsolate`. -/
 def errataK3PlusIsolateDegSeq : Fin 4 → ℕ := ![2, 2, 2, 0]
 
-/-- Counterexample to `\label{pseudo>>>forest}` (Section 6, L763–767 of `arXiv:2603.07439v1`) when
+/-- Counterexample to `\label{pseudo>>>forest}` (Section 6, L763–767 of `arXiv:2603.07439v3`) when
 isolated vertices are permitted (`¬ G.IsIsolateFree`): on `Fin 4`, `G = errataK3PlusIsolate` is a
 pseudoforest realizing `d = ![2, 2, 2, 0]` with `cycleCount G = 1 < 2 = componentCount G`, yet no
 acyclic graph on `Fin 4` realizes `d` (so no 2-switch sequence transforms `G` into a forest). -/
@@ -1004,7 +1004,7 @@ def errataSingleEdgeFin4 : SimpleGraph (Fin 4) :=
   SimpleGraph.edge 0 1
 
 /-- Counterexample to `\label{edgecover_stable}` and the unguarded Gallai edge-cover identity
-$\epsilon(G) = |G| - \mu(G)$ (Section 8.1, L1288–1299 of `arXiv:2603.07439v1`) when isolated
+$\epsilon(G) = |G| - \mu(G)$ (Section 8.1, L1288–1299 of `arXiv:2603.07439v3`) when isolated
 vertices are present: `G = errataSingleEdgeFin4` on `Fin 4` has `G.edgeCoverFinsets = ∅`,
 `edgeCoverNumber G = 0`, and `G.maxMatchingSize = 1`, so
 `edgeCoverNumber G + G.maxMatchingSize ≠ Fintype.card (Fin 4)`. -/
@@ -1248,7 +1248,7 @@ private lemma errataSameForGraph_5_not_mem_cycleVerts :
     · exact hnot (by simpa [Sym2.eq_swap] using errataSameForGraph_isBridge_25)
     · exact hnot errataSameForGraph_isBridge_56
 
-/-- Counterexample to `\label{pswitchcaract}` (3) (Section 5, L684 of `arXiv:2603.07439v1`) on
+/-- Counterexample to `\label{pswitchcaract}` (3) (Section 5, L684 of `arXiv:2603.07439v3`) on
 `Fin 7`: `errataSameForGraph` is a connected unicyclic pseudoforest, and
 `errataSameForSwitch = ⟨3, 4, 5, 6⟩` is a valid 2-switch removing two edges in the same component
 of `forestSubgraph errataSameForGraph` (`3 - 2 - 5`), yet `errataSameForSwitch.apply

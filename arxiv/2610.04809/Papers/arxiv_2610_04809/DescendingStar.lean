@@ -20,7 +20,7 @@ import Mathlib.Tactic.FinCases
 /-!
 # Descending Star Networks, Block Decompositions, and Unit Interval Orders
 
-Formalizes Section 2 (part 2) of Pan, Skandera, and Wang (`arXiv:2610.04809v1`): descending
+Formalizes Section 2 (part 2) of Pan, Skandera, and Wang (`arXiv:2610.04809v2`): descending
 star networks $\mathcal{D}_n$, their $0$-$1$ path matrix characterization,
 composition-indexed block lower-triangular and block-diagonal matrices, parabolic permutation
 monomial invariance, the finest block composition

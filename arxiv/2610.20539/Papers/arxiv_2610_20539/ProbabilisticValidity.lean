@@ -58,7 +58,10 @@ uniform coupling samples, and the finite-sample probabilistic validity bound for
 
 ## Formalization Notes
 
-None.
+* `probabilistic_formulation_two_validity` (Theorem 1): `main.tex` treats
+  $H = L + \|\nabla^2 m\|_2$, $h_\omega$, and $\delta(\omega, N_s)$ as deterministic constants even
+  though the fitted model `m` depends on the random samples `ξ`. We make this implicit
+  deterministic-`H` assumption explicit via `hm_bound : ∀ ξ : Ω, L + (m ξ).hessianOpNorm ≤ H`.
 -/
 
 public section
@@ -586,7 +589,6 @@ section ProbabilisticValidity
 /-- Finite-sample probabilistic validity bound for Formulation 2 under the geometric acceptance
 condition and i.i.d. uniform coupling-space sampling. -/
 theorem probabilistic_formulation_two_validity {ds Ns : ℕ} {κ : Type*} [Fintype κ]
-    (hds : 1 ≤ ds)
     {L H : ℝ} {f : EuclideanSpace ℝ (Fin ds ⊕ κ) → ℝ}
     {g : EuclideanSpace ℝ (Fin ds ⊕ κ) → EuclideanSpace ℝ (Fin ds ⊕ κ)}
     {X : Set (EuclideanSpace ℝ κ)} {Xfit : Finset (EuclideanSpace ℝ κ)}
@@ -630,7 +632,6 @@ theorem probabilistic_formulation_two_validity {ds Ns : ℕ} {κ : Type*} [Finty
   let J : ℕ := jOmega ds hω hX
   have hhX_nn : 0 ≤ hX := Metric.fillDistance_nonneg _ _
   have hω_pos : 0 < hω := hhX_nn.trans_lt hhX
-  have hJ_ge : 1 ≤ J := one_le_jOmega hds hhX_nn hhX
   have hP_univ : P.real Set.univ = 1 := by simp [measureReal_def]
   have hprob_le_one : P.real {ξ |
       GeomAccepted Γ₀ (Metric.fillDistance (Zfit ξ : Set _) Z) (Zfit ξ) (neighbors ξ) ∧
@@ -642,22 +643,24 @@ theorem probabilistic_formulation_two_validity {ds Ns : ℕ} {κ : Type*} [Finty
   refine le_min hprob_le_one ?_
   cases Ns with
   | zero =>
-    have hpow_ge : 1 ≤ (J : ℝ) ^ ds := one_le_pow₀ (by exact_mod_cast hJ_ge)
+    have hpow_ge : 1 ≤ (J : ℝ) ^ ds := by
+      rcases eq_or_ne ds 0 with rfl | hds0
+      · simp
+      · exact one_le_pow₀
+          (by exact_mod_cast one_le_jOmega (Nat.pos_of_ne_zero hds0) hhX_nn hhX)
     simp only [pow_zero, mul_one]
     exact hprob_le_one.trans hpow_ge
   | succ n =>
     have hZ_conv : Convex ℝ Z := convex_boxProd convex_unitBox hX_conv
     have hZ_bdd : Bornology.IsBounded Z := isBounded_boxProd isBounded_unitBox hX_bdd
-    have hsub : {ξ |
-        GeomAccepted Γ₀ (Metric.fillDistance (Zfit ξ : Set _) Z) (Zfit ξ) (neighbors ξ) ∧
-        ∃ z ∈ Z, formulationTwoLB (m ξ)
+    have hvalid_of_fill_lt : ∀ ξ : Ω,
+        GeomAccepted Γ₀ (Metric.fillDistance (Zfit ξ : Set _) Z) (Zfit ξ) (neighbors ξ) →
+        (∃ z ∈ Z, formulationTwoLB (m ξ)
           (safetyFactor ρ (rawResidualSlope (residual f (m ξ).eval) (Zfit ξ) (neighbors ξ)) ω)
-          (Zfit ξ) Z z > f z} ⊆
-        {ξ | ∃ cell : Fin ds → Fin J, ∀ r : Fin (n + 1), S_iid r ξ ∉ subCube ds J cell} := by
-      intro ξ ⟨hG, z, hzZ, hzgt⟩
-      have hSfit_ne : (Sfit ξ).Nonempty := by
-        refine ⟨S_iid 0 ξ, ?_⟩
-        exact h_iid_mem ξ ⟨0, rfl⟩
+          (Zfit ξ) Z z > f z) →
+        (Sfit ξ).Nonempty →
+        hω < Metric.fillDistance (Zfit ξ : Set _) Z := by
+      intro ξ hG ⟨z, hzZ, hzgt⟩ hSfit_ne
       have hZfit_ne : (Zfit ξ).Nonempty := by
         obtain ⟨s₀, hs₀⟩ := hSfit_ne
         obtain ⟨x₀, hx₀⟩ := hXfit_ne
@@ -681,39 +684,78 @@ theorem probabilistic_formulation_two_validity {ds Ns : ℕ} {κ : Type*} [Finty
         simp only [hω, hOmega_def]
         exact div_le_div_of_nonneg_left h2ω_nn (mul_pos hm_pos hden_pos)
           (mul_le_mul_of_nonneg_right (hm_bound ξ) hden_pos.le)
-      have hfill_gt : hω < Metric.fillDistance (Zfit ξ : Set _) Z := by
-        by_contra hle
-        have hle' := (not_lt.mp hle).trans hω_le_m
-        have hvalid := sufficient_fill_distance_valid hL_pos hZ_conv hZ_bdd hf hZfit_ne
-          hZfit_sub (hm_under ξ) (hN_mem ξ) hG hρ hle' z hzZ
-        linarith
-      have hfill_sq_gt : hω ^ 2 < Metric.fillDistance (Zfit ξ : Set _) Z ^ 2 :=
-        sq_lt_sq' (by linarith) hfill_gt
-      have hprod_sq : Metric.fillDistance (Zfit ξ : Set _) Z ^ 2 =
-          Metric.fillDistance (Sfit ξ : Set _) (unitBox (Fin ds)) ^ 2 + hX ^ 2 := by
-        rw [hZfit ξ]
-        exact fillDistance_boxProd_sq hSfit_ne hXfit_ne (unitBox_nonempty (Fin ds))
-          isBounded_unitBox hX_ne hX_bdd
-      have hS_sq_gt : hω ^ 2 - hX ^ 2 <
-          Metric.fillDistance (Sfit ξ : Set _) (unitBox (Fin ds)) ^ 2 := by linarith
-      have hS_gt_sqrt : Real.sqrt (hω ^ 2 - hX ^ 2) <
-          Metric.fillDistance (Sfit ξ : Set _) (unitBox (Fin ds)) := by
-        refine lt_of_pow_lt_pow_left₀ 2 (Metric.fillDistance_nonneg _ _) ?_
-        rw [Real.sq_sqrt (by nlinarith)]
-        exact hS_sq_gt
-      have hS_gt_grid : Real.sqrt ds / (J : ℝ) <
-          Metric.fillDistance (Sfit ξ : Set _) (unitBox (Fin ds)) :=
-        (sqrt_div_jOmega_le hds hhX_nn hhX).trans_lt hS_gt_sqrt
-      by_contra h_all_hit
-      simp only [Set.mem_ofPred_eq, not_exists, not_forall, not_not] at h_all_hit
-      have h_hit_set : ∀ cell : Fin ds → Fin J,
-          ((Sfit ξ : Set (EuclideanSpace ℝ (Fin ds))) ∩ subCube ds J cell).Nonempty := by
-        intro cell
-        obtain ⟨r, hr⟩ := h_all_hit cell
-        exact ⟨S_iid r ξ, h_iid_mem ξ ⟨r, rfl⟩, hr⟩
-      have hfill_le := fillDistance_unitBox_le_of_all_subCubes_hit hJ_ge h_hit_set
+      by_contra hle
+      have hle' := (not_lt.mp hle).trans hω_le_m
+      have hvalid := sufficient_fill_distance_valid hL_pos hZ_conv hZ_bdd hf hZfit_ne
+        hZfit_sub (hm_under ξ) (hN_mem ξ) hG hρ hle' z hzZ
       linarith
-    exact (measureReal_mono hsub).trans (coverage_failure_prob_le ds J (n + 1) hind hlaw)
+    rcases eq_or_ne ds 0 with rfl | hds0
+    · have hempty : {ξ |
+          GeomAccepted Γ₀ (Metric.fillDistance (Zfit ξ : Set _) Z) (Zfit ξ) (neighbors ξ) ∧
+          ∃ z ∈ Z, formulationTwoLB (m ξ)
+            (safetyFactor ρ (rawResidualSlope (residual f (m ξ).eval) (Zfit ξ) (neighbors ξ)) ω)
+            (Zfit ξ) Z z > f z} = ∅ := by
+        ext ξ
+        simp only [Set.mem_ofPred_eq, Set.mem_empty_iff_false, iff_false, not_and]
+        intro hG hex
+        have hSfit_ne : (Sfit ξ).Nonempty := ⟨S_iid 0 ξ, h_iid_mem ξ ⟨0, rfl⟩⟩
+        have hfill_gt := hvalid_of_fill_lt ξ hG hex hSfit_ne
+        have hfillS_zero : Metric.fillDistance (Sfit ξ : Set _) (unitBox (Fin 0)) = 0 := by
+          refine le_antisymm ?_ (Metric.fillDistance_nonneg _ _)
+          refine (Metric.fillDistance_le_iff (unitBox_nonempty (Fin 0)) isBounded_unitBox).mpr ?_
+          intro s _
+          have hs_eq : s = S_iid 0 ξ := Subsingleton.elim s (S_iid 0 ξ)
+          rw [hs_eq]
+          exact (Metric.infDist_zero_of_mem (h_iid_mem ξ ⟨0, rfl⟩)).le
+        have hprod_sq : Metric.fillDistance (Zfit ξ : Set _) Z ^ 2 =
+            Metric.fillDistance (Sfit ξ : Set _) (unitBox (Fin 0)) ^ 2 + hX ^ 2 := by
+          rw [hZfit ξ]
+          exact fillDistance_boxProd_sq hSfit_ne hXfit_ne (unitBox_nonempty (Fin 0))
+            isBounded_unitBox hX_ne hX_bdd
+        rw [hfillS_zero, zero_pow two_ne_zero, zero_add] at hprod_sq
+        have hfill_eq : Metric.fillDistance (Zfit ξ : Set _) Z = hX := by
+          nlinarith [Metric.fillDistance_nonneg (Zfit ξ : Set _) Z]
+        linarith
+      rw [hempty, measureReal_empty]
+      simp
+    · have hds : 1 ≤ ds := Nat.pos_of_ne_zero hds0
+      have hJ_ge : 1 ≤ J := one_le_jOmega hds hhX_nn hhX
+      have hsub : {ξ |
+          GeomAccepted Γ₀ (Metric.fillDistance (Zfit ξ : Set _) Z) (Zfit ξ) (neighbors ξ) ∧
+          ∃ z ∈ Z, formulationTwoLB (m ξ)
+            (safetyFactor ρ (rawResidualSlope (residual f (m ξ).eval) (Zfit ξ) (neighbors ξ)) ω)
+            (Zfit ξ) Z z > f z} ⊆
+          {ξ | ∃ cell : Fin ds → Fin J, ∀ r : Fin (n + 1), S_iid r ξ ∉ subCube ds J cell} := by
+        intro ξ ⟨hG, z, hzZ, hzgt⟩
+        have hSfit_ne : (Sfit ξ).Nonempty := ⟨S_iid 0 ξ, h_iid_mem ξ ⟨0, rfl⟩⟩
+        have hfill_gt := hvalid_of_fill_lt ξ hG ⟨z, hzZ, hzgt⟩ hSfit_ne
+        have hfill_sq_gt : hω ^ 2 < Metric.fillDistance (Zfit ξ : Set _) Z ^ 2 :=
+          sq_lt_sq' (by linarith) hfill_gt
+        have hprod_sq : Metric.fillDistance (Zfit ξ : Set _) Z ^ 2 =
+            Metric.fillDistance (Sfit ξ : Set _) (unitBox (Fin ds)) ^ 2 + hX ^ 2 := by
+          rw [hZfit ξ]
+          exact fillDistance_boxProd_sq hSfit_ne hXfit_ne (unitBox_nonempty (Fin ds))
+            isBounded_unitBox hX_ne hX_bdd
+        have hS_sq_gt : hω ^ 2 - hX ^ 2 <
+            Metric.fillDistance (Sfit ξ : Set _) (unitBox (Fin ds)) ^ 2 := by linarith
+        have hS_gt_sqrt : Real.sqrt (hω ^ 2 - hX ^ 2) <
+            Metric.fillDistance (Sfit ξ : Set _) (unitBox (Fin ds)) := by
+          refine lt_of_pow_lt_pow_left₀ 2 (Metric.fillDistance_nonneg _ _) ?_
+          rw [Real.sq_sqrt (by nlinarith)]
+          exact hS_sq_gt
+        have hS_gt_grid : Real.sqrt ds / (J : ℝ) <
+            Metric.fillDistance (Sfit ξ : Set _) (unitBox (Fin ds)) :=
+          (sqrt_div_jOmega_le hds hhX_nn hhX).trans_lt hS_gt_sqrt
+        by_contra h_all_hit
+        simp only [Set.mem_ofPred_eq, not_exists, not_forall, not_not] at h_all_hit
+        have h_hit_set : ∀ cell : Fin ds → Fin J,
+            ((Sfit ξ : Set (EuclideanSpace ℝ (Fin ds))) ∩ subCube ds J cell).Nonempty := by
+          intro cell
+          obtain ⟨r, hr⟩ := h_all_hit cell
+          exact ⟨S_iid r ξ, h_iid_mem ξ ⟨r, rfl⟩, hr⟩
+        have hfill_le := fillDistance_unitBox_le_of_all_subCubes_hit hJ_ge h_hit_set
+        linarith
+      exact (measureReal_mono hsub).trans (coverage_failure_prob_le ds J (n + 1) hind hlaw)
 
 end ProbabilisticValidity
 

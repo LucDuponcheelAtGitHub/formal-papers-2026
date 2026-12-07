@@ -9,7 +9,9 @@ https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathemati
 proofs translated and formalized in Lean 4; no endorsement by the original authors is implied.
 See README.md. -/
 
-public import Papers.arxiv_2607_06082.ExtremalBounds
+public import Papers.arxiv_2607_06082.Colorings
+
+import Papers.arxiv_2607_06082.ExtremalBounds
 
 /-!
 # Statement-Sharpness Witnesses: Monochromatic Colorings and the Two-Edge Star
@@ -40,15 +42,16 @@ This module provides explicit sharpness witnesses clarifying two phrasing points
 
 ## Source correspondence
 
-- `\label{lem_linearpath}` (`submission_arxiv2026.tex`, Sec. 3.2):
+- Lemma 8 (`submission_arxiv2026.tex:298-303`, Sec. 3.2):
   `not_isBicolored_const_coloring`, `exists_coloring_forall_not_isBicolored_balancedTriangle`.
-- `\label{sec:appstar}` (`submission_arxiv2026.tex`, Sec. 2):
+- Section 2 (`submission_arxiv2026.tex:118-166`):
   `twoEdgeStar` and its coloring properties.
 
 ## Formalization Notes
 
-Documents the distinction between `IsBicolored` and `IsAtMostBicolored` in `\label{lem_linearpath}`
-and the parenthetical phrasing of acyclic coloring in `\label{sec:appstar}`.
+Documents the distinction between `IsBicolored` and `IsAtMostBicolored` in Lemma 8
+(`submission_arxiv2026.tex:298-303`) and the parenthetical phrasing of acyclic coloring in
+Section 2 (`submission_arxiv2026.tex:118-166`).
 -/
 
 public section

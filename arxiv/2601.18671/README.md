@@ -1,5 +1,7 @@
 # Adaptive Dynamics of Alternating Prisoner's Dilemma with Memory $N$ (`arXiv:2601.18671v1`)
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Formalization in Lean 4 of Nataliya A. Balabanova, Hong Duong, and Christian Hilbe, *"Adaptive dynamics of alternating Prisoner's Dilemma with memory $N$"* (`arXiv:2601.18671v1`).
 
 ## Overview & Scope

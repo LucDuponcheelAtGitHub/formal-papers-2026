@@ -24,11 +24,13 @@ counterexample at degree $3$ from Sections 2 and 3.1 of Leiva, Medaglia, and Zul
 
 - `bezierValidSet`, `bezierMonotoneZ`, `bezierMonotoneSet`, `one_le_of_mem_bezierValidSet`,
   `lt_of_mem_bezierValidSet`, `strictMonoOn_bezierCoord_fst`, `monotoneOn_bezierCoord_snd`,
-  `bezierCoord_fst_mem_Icc`, `bezierCoord_snd_mem_Icc`, `image_bezierCoord_fst_Icc`,
-  `existsUnique_param_of_mem_bezierValidSet`.
+  `strictMonoOn_bezierCoord_snd`, `bezierCoord_fst_mem_Icc`, `bezierCoord_snd_mem_Icc`,
+  `image_bezierCoord_fst_Icc`, `existsUnique_param_of_mem_bezierValidSet`.
 - `bezierParamInv`, `bezierParamInv_mem_Icc`, `bezierCoord_bezierParamInv`,
   `bezierParamInv_bezierCoord`, `bezierParamInv_left`, `bezierParamInv_right`,
-  `strictMonoOn_bezierParamInv`, `continuousOn_bezierParamInv`.
+  `strictMonoOn_bezierParamInv`, `continuousOn_bezierParamInv`, `bezierParamInv_snd_mem_Icc`,
+  `bezierCoord_snd_bezierParamInv`, `bezierParamInv_snd_bezierCoord`,
+  `strictMonoOn_bezierParamInv_snd`, `continuousOn_bezierParamInv_snd`.
 - `bezierMonotoneSet_subset_bezierValidSet`, `counterexampleX`, `counterexampleZ`,
   `deriv_bezierCoord_counterexampleZ`, `deriv_bezierCoord_counterexampleX`,
   `counterexample_mem_bezierValidSet_diff_bezierMonotoneSet`,
@@ -37,7 +39,7 @@ counterexample at degree $3$ from Sections 2 and 3.1 of Leiva, Medaglia, and Zul
 ## Source correspondence
 
 Anchored to `main.tex` (`arXiv:2606.23841v1`, Sections 2–3.1):
-- `\label{sec:subset}`, `\label{counterexample}`:
+- Section 3.1 (`main.tex:234-264`, Lemma 1, Example 1):
   `bezierValidSet`, `bezierMonotoneZ`, `bezierMonotoneSet`, `bezierParamInv`,
   `bezierMonotoneSet_subset_bezierValidSet`, `counterexampleX`, `counterexampleZ`,
   `counterexample_mem_bezierValidSet_diff_bezierMonotoneSet`,
@@ -48,7 +50,7 @@ Anchored to `main.tex` (`arXiv:2606.23841v1`, Sections 2–3.1):
 None.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2606_23841
 
@@ -61,6 +63,7 @@ section FeasibleAndMonotoneSets
 /-- The set $\mathcal{S}_n$ of control-point pairs
 $(\mathbf{x}, \mathbf{z}) \in \mathbb{R}^{n+1} \times \mathbb{R}^{n+1}$ whose degree-$n$ Bézier
 curve defines a valid cumulative distribution function on $[a, b]$. -/
+@[expose]
 def bezierValidSet (n : ℕ) (a b : ℝ) :
     Set (EuclideanSpace ℝ (Fin (n + 1)) × EuclideanSpace ℝ (Fin (n + 1))) :=
   {p | p.1 0 = a ∧ p.1 (Fin.last n) = b ∧ p.2 0 = 0 ∧ p.2 (Fin.last n) = 1 ∧
@@ -84,6 +87,7 @@ theorem mem_bezierValidSet_iff {n : ℕ} {a b : ℝ}
 
 /-- Ordered $z$-control-point set $\mathcal{C}_{n, z}$ on $[0, 1]$, defined as
 `monotoneEndpointSet n 0 1`. -/
+@[expose]
 def bezierMonotoneZ (n : ℕ) : Set (EuclideanSpace ℝ (Fin (n + 1))) :=
   monotoneEndpointSet n 0 1
 
@@ -99,6 +103,7 @@ theorem mem_bezierMonotoneZ_iff {n : ℕ} {z : EuclideanSpace ℝ (Fin (n + 1))}
 
 /-- Monotone control-point restriction
 $\mathcal{C}_n = \mathcal{C}_{n, x} \times \mathcal{C}_{n, z}$ on support $[a, b]$. -/
+@[expose]
 def bezierMonotoneSet (n : ℕ) (a b : ℝ) :
     Set (EuclideanSpace ℝ (Fin (n + 1)) × EuclideanSpace ℝ (Fin (n + 1))) :=
   monotoneEndpointSet n a b ×ˢ bezierMonotoneZ n
@@ -153,6 +158,43 @@ theorem monotoneOn_bezierCoord_snd {n : ℕ} {a b : ℝ}
     differentiable_bezierCoord.differentiableOn fun t ht ↦ ?_
   exact hp.2.2.2.2.2 t (interior_subset ht)
 
+/-- For any $(\mathbf{x}, \mathbf{z}) \in \mathcal{S}_n$, the second coordinate curve $P_z$ is
+strictly increasing on $[0, 1]$, because it is a monotone polynomial satisfying $P_z(0) = 0$ and
+$P_z(1) = 1$, so it cannot be constant on any nondegenerate subinterval. -/
+theorem strictMonoOn_bezierCoord_snd {n : ℕ} {a b : ℝ}
+    {p : EuclideanSpace ℝ (Fin (n + 1)) × EuclideanSpace ℝ (Fin (n + 1))}
+    (hp : p ∈ bezierValidSet n a b) :
+    StrictMonoOn (bezierCoord n p.2) (Set.Icc 0 1) := by
+  intro t₁ ht₁ t₂ ht₂ hlt
+  have hle := monotoneOn_bezierCoord_snd hp ht₁ ht₂ hlt.le
+  refine lt_of_le_of_ne hle fun heq ↦ ?_
+  have hconst : Set.Icc t₁ t₂ ⊆
+      {t : ℝ | (bezierPoly n p.2 - Polynomial.C (bezierCoord n p.2 t₁)).IsRoot t} := by
+    intro t ht
+    have ht_Icc : t ∈ Set.Icc (0 : ℝ) 1 := ⟨ht₁.1.trans ht.1, ht.2.trans ht₂.2⟩
+    have h1 : bezierCoord n p.2 t₁ ≤ bezierCoord n p.2 t :=
+      monotoneOn_bezierCoord_snd hp ht₁ ht_Icc ht.1
+    have h2 : bezierCoord n p.2 t ≤ bezierCoord n p.2 t₂ :=
+      monotoneOn_bezierCoord_snd hp ht_Icc ht₂ ht.2
+    simp only [Set.mem_ofPred_eq, Polynomial.IsRoot, Polynomial.eval_sub, Polynomial.eval_C,
+      sub_eq_zero]
+    rw [← bezierCoord_def]
+    linarith
+  have hinf :
+      {t : ℝ | (bezierPoly n p.2 - Polynomial.C (bezierCoord n p.2 t₁)).IsRoot t}.Infinite :=
+    (Set.Icc_infinite hlt).mono hconst
+  have hpoly : bezierPoly n p.2 - Polynomial.C (bezierCoord n p.2 t₁) = 0 :=
+    Polynomial.eq_zero_of_infinite_isRoot _ hinf
+  have h0 : bezierCoord n p.2 0 = bezierCoord n p.2 t₁ := by
+    have := congrArg (Polynomial.eval 0) (sub_eq_zero.mp hpoly)
+    simpa [bezierCoord_def] using this
+  have h1 : bezierCoord n p.2 1 = bezierCoord n p.2 t₁ := by
+    have := congrArg (Polynomial.eval 1) (sub_eq_zero.mp hpoly)
+    simpa [bezierCoord_def] using this
+  rw [bezierCoord_zero, hp.2.2.1] at h0
+  rw [bezierCoord_one, hp.2.2.2.1] at h1
+  linarith
+
 /-- For $(\mathbf{x}, \mathbf{z}) \in \mathcal{S}_n$ and $t \in [0, 1]$, $P_x(t) \in [a, b]$. -/
 theorem bezierCoord_fst_mem_Icc {n : ℕ} {a b : ℝ}
     {p : EuclideanSpace ℝ (Fin (n + 1)) × EuclideanSpace ℝ (Fin (n + 1))}
@@ -177,15 +219,21 @@ theorem bezierCoord_snd_mem_Icc {n : ℕ} {a b : ℝ}
   · have h1 := hmono ht ⟨zero_le_one, le_rfl⟩ ht.2
     rwa [bezierCoord_one, hp.2.2.2.1] at h1
 
+private lemma image_bezierCoord_Icc_of_strictMonoOn {n : ℕ} {c : Fin (n + 1) → ℝ} {L U : ℝ}
+    (hc0 : c 0 = L) (hc1 : c (Fin.last n) = U)
+    (hmono : StrictMonoOn (bezierCoord n c) (Set.Icc 0 1)) :
+    bezierCoord n c '' Set.Icc 0 1 = Set.Icc L U := by
+  have himg := continuous_bezierCoord.continuousOn.image_Icc_of_monotoneOn zero_le_one
+    hmono.monotoneOn
+  rwa [bezierCoord_zero, bezierCoord_one, hc0, hc1] at himg
+
 /-- For $(\mathbf{x}, \mathbf{z}) \in \mathcal{S}_n$, the image of $[0, 1]$ under $P_x$ is
 $[a, b]$. -/
 theorem image_bezierCoord_fst_Icc {n : ℕ} {a b : ℝ}
     {p : EuclideanSpace ℝ (Fin (n + 1)) × EuclideanSpace ℝ (Fin (n + 1))}
     (hp : p ∈ bezierValidSet n a b) :
-    bezierCoord n p.1 '' Set.Icc 0 1 = Set.Icc a b := by
-  have himg := continuous_bezierCoord.continuousOn.image_Icc_of_monotoneOn zero_le_one
-    (strictMonoOn_bezierCoord_fst hp).monotoneOn
-  rwa [bezierCoord_zero, bezierCoord_one, hp.1, hp.2.1] at himg
+    bezierCoord n p.1 '' Set.Icc 0 1 = Set.Icc a b :=
+  image_bezierCoord_Icc_of_strictMonoOn hp.1 hp.2.1 (strictMonoOn_bezierCoord_fst hp)
 
 /-- For $(\mathbf{x}, \mathbf{z}) \in \mathcal{S}_n$ and every $u \in [a, b]$, there exists a
 unique parameter $t \in [0, 1]$ with $P_x(t; n, \mathbf{x}) = u$. -/
@@ -201,6 +249,7 @@ theorem existsUnique_param_of_mem_bezierValidSet {n : ℕ} {a b : ℝ}
 
 /-- Inverse parameter map $P_x^{-1}(u)$ defined as
 $\inf \{t \in [0, 1] \mid u \le P_x(t; n, \mathbf{x})\}$. -/
+@[expose]
 noncomputable def bezierParamInv (n : ℕ) (x : Fin (n + 1) → ℝ) (u : ℝ) : ℝ :=
   sInf {t ∈ Set.Icc (0 : ℝ) 1 | u ≤ bezierCoord n x t}
 
@@ -208,15 +257,12 @@ noncomputable def bezierParamInv (n : ℕ) (x : Fin (n + 1) → ℝ) (u : ℝ) :
 lemma bezierParamInv_def (n : ℕ) (x : Fin (n + 1) → ℝ) (u : ℝ) :
     bezierParamInv n x u = sInf {t ∈ Set.Icc (0 : ℝ) 1 | u ≤ bezierCoord n x t} := rfl
 
-/-- Left inverse identity $P_x^{-1}(P_x(t)) = t$ for $(\mathbf{x}, \mathbf{z}) \in \mathcal{S}_n$
-and $t \in [0, 1]$. -/
-theorem bezierParamInv_bezierCoord {n : ℕ} {a b : ℝ}
-    {p : EuclideanSpace ℝ (Fin (n + 1)) × EuclideanSpace ℝ (Fin (n + 1))}
-    (hp : p ∈ bezierValidSet n a b) {t : ℝ} (ht : t ∈ Set.Icc (0 : ℝ) 1) :
-    bezierParamInv n p.1 (bezierCoord n p.1 t) = t := by
+private lemma bezierParamInv_bezierCoord_of_strictMonoOn {n : ℕ} {c : Fin (n + 1) → ℝ}
+    (hmono : StrictMonoOn (bezierCoord n c) (Set.Icc 0 1))
+    {t : ℝ} (ht : t ∈ Set.Icc (0 : ℝ) 1) :
+    bezierParamInv n c (bezierCoord n c t) = t := by
   rw [bezierParamInv_def]
-  have hmono := strictMonoOn_bezierCoord_fst hp
-  have hset : {s ∈ Set.Icc (0 : ℝ) 1 | bezierCoord n p.1 t ≤ bezierCoord n p.1 s} =
+  have hset : {s ∈ Set.Icc (0 : ℝ) 1 | bezierCoord n c t ≤ bezierCoord n c s} =
       Set.Icc t 1 := by
     ext s
     simp only [Set.mem_Icc]
@@ -226,26 +272,79 @@ theorem bezierParamInv_bezierCoord {n : ℕ} {a b : ℝ}
     · exact hmono.monotoneOn ht ⟨ht.1.trans hs.1, hs.2⟩ hs.1
   rw [hset, csInf_Icc ht.2]
 
+private lemma bezierParamInv_mem_Icc_of_strictMonoOn {n : ℕ} {c : Fin (n + 1) → ℝ} {L U : ℝ}
+    (hc0 : c 0 = L) (hc1 : c (Fin.last n) = U)
+    (hmono : StrictMonoOn (bezierCoord n c) (Set.Icc 0 1))
+    {u : ℝ} (hu : u ∈ Set.Icc L U) :
+    bezierParamInv n c u ∈ Set.Icc (0 : ℝ) 1 := by
+  rw [← image_bezierCoord_Icc_of_strictMonoOn hc0 hc1 hmono] at hu
+  rcases hu with ⟨t, ht, rfl⟩
+  rwa [bezierParamInv_bezierCoord_of_strictMonoOn hmono ht]
+
+private lemma bezierCoord_bezierParamInv_of_strictMonoOn {n : ℕ} {c : Fin (n + 1) → ℝ} {L U : ℝ}
+    (hc0 : c 0 = L) (hc1 : c (Fin.last n) = U)
+    (hmono : StrictMonoOn (bezierCoord n c) (Set.Icc 0 1))
+    {u : ℝ} (hu : u ∈ Set.Icc L U) :
+    bezierCoord n c (bezierParamInv n c u) = u := by
+  rw [← image_bezierCoord_Icc_of_strictMonoOn hc0 hc1 hmono] at hu
+  rcases hu with ⟨t, ht, rfl⟩
+  rw [bezierParamInv_bezierCoord_of_strictMonoOn hmono ht]
+
+private lemma strictMonoOn_bezierParamInv_of_strictMonoOn {n : ℕ} {c : Fin (n + 1) → ℝ} {L U : ℝ}
+    (hc0 : c 0 = L) (hc1 : c (Fin.last n) = U)
+    (hmono : StrictMonoOn (bezierCoord n c) (Set.Icc 0 1)) :
+    StrictMonoOn (bezierParamInv n c) (Set.Icc L U) := by
+  intro u hu v hv huv
+  by_contra hge
+  have hle : bezierParamInv n c v ≤ bezierParamInv n c u := le_of_not_gt hge
+  have hle' := hmono.monotoneOn
+    (bezierParamInv_mem_Icc_of_strictMonoOn hc0 hc1 hmono hv)
+    (bezierParamInv_mem_Icc_of_strictMonoOn hc0 hc1 hmono hu) hle
+  rw [bezierCoord_bezierParamInv_of_strictMonoOn hc0 hc1 hmono hv,
+    bezierCoord_bezierParamInv_of_strictMonoOn hc0 hc1 hmono hu] at hle'
+  exact not_lt_of_ge hle' huv
+
+private lemma continuousOn_bezierParamInv_of_strictMonoOn {n : ℕ} {c : Fin (n + 1) → ℝ} {L U : ℝ}
+    (hc0 : c 0 = L) (hc1 : c (Fin.last n) = U)
+    (hmono : StrictMonoOn (bezierCoord n c) (Set.Icc 0 1)) :
+    ContinuousOn (bezierParamInv n c) (Set.Icc L U) := by
+  rw [continuousOn_iff_isClosed]
+  intro s hs
+  refine ⟨bezierCoord n c '' (s ∩ Set.Icc (0 : ℝ) 1), ?_, ?_⟩
+  · exact ((isCompact_Icc.of_isClosed_subset (hs.inter isClosed_Icc)
+      Set.inter_subset_right).image continuous_bezierCoord).isClosed
+  · ext u
+    simp only [Set.mem_inter_iff, Set.mem_preimage, Set.mem_image]
+    refine ⟨fun ⟨hu_s, hu_LU⟩ ↦
+      ⟨⟨bezierParamInv n c u, ⟨hu_s, bezierParamInv_mem_Icc_of_strictMonoOn hc0 hc1 hmono hu_LU⟩,
+        bezierCoord_bezierParamInv_of_strictMonoOn hc0 hc1 hmono hu_LU⟩, hu_LU⟩, ?_⟩
+    rintro ⟨⟨t, ⟨ht_s, ht_Icc⟩, rfl⟩, hu_LU⟩
+    rw [bezierParamInv_bezierCoord_of_strictMonoOn hmono ht_Icc]
+    exact ⟨ht_s, hu_LU⟩
+
+/-- Left inverse identity $P_x^{-1}(P_x(t)) = t$ for $(\mathbf{x}, \mathbf{z}) \in \mathcal{S}_n$
+and $t \in [0, 1]$. -/
+theorem bezierParamInv_bezierCoord {n : ℕ} {a b : ℝ}
+    {p : EuclideanSpace ℝ (Fin (n + 1)) × EuclideanSpace ℝ (Fin (n + 1))}
+    (hp : p ∈ bezierValidSet n a b) {t : ℝ} (ht : t ∈ Set.Icc (0 : ℝ) 1) :
+    bezierParamInv n p.1 (bezierCoord n p.1 t) = t :=
+  bezierParamInv_bezierCoord_of_strictMonoOn (strictMonoOn_bezierCoord_fst hp) ht
+
 /-- For $(\mathbf{x}, \mathbf{z}) \in \mathcal{S}_n$ and $u \in [a, b]$,
 `bezierParamInv n p.1 u ∈ [0, 1]`. -/
 theorem bezierParamInv_mem_Icc {n : ℕ} {a b : ℝ}
     {p : EuclideanSpace ℝ (Fin (n + 1)) × EuclideanSpace ℝ (Fin (n + 1))}
     (hp : p ∈ bezierValidSet n a b) {u : ℝ} (hu : u ∈ Set.Icc a b) :
-    bezierParamInv n p.1 u ∈ Set.Icc (0 : ℝ) 1 := by
-  rw [← image_bezierCoord_fst_Icc hp] at hu
-  rcases hu with ⟨t, ht, rfl⟩
-  rwa [bezierParamInv_bezierCoord hp ht]
+    bezierParamInv n p.1 u ∈ Set.Icc (0 : ℝ) 1 :=
+  bezierParamInv_mem_Icc_of_strictMonoOn hp.1 hp.2.1 (strictMonoOn_bezierCoord_fst hp) hu
 
 /-- Right inverse identity $P_x(P_x^{-1}(u)) = u$ for $(\mathbf{x}, \mathbf{z}) \in \mathcal{S}_n$
 and $u \in [a, b]$. -/
 theorem bezierCoord_bezierParamInv {n : ℕ} {a b : ℝ}
     {p : EuclideanSpace ℝ (Fin (n + 1)) × EuclideanSpace ℝ (Fin (n + 1))}
     (hp : p ∈ bezierValidSet n a b) {u : ℝ} (hu : u ∈ Set.Icc a b) :
-    bezierCoord n p.1 (bezierParamInv n p.1 u) = u := by
-  have hu' := hu
-  rw [← image_bezierCoord_fst_Icc hp] at hu'
-  rcases hu' with ⟨t, ht, rfl⟩
-  rw [bezierParamInv_bezierCoord hp ht]
+    bezierCoord n p.1 (bezierParamInv n p.1 u) = u :=
+  bezierCoord_bezierParamInv_of_strictMonoOn hp.1 hp.2.1 (strictMonoOn_bezierCoord_fst hp) hu
 
 /-- Left-endpoint evaluation $P_x^{-1}(x_0) = 0$ when $(\mathbf{x}, \mathbf{z}) \in \mathcal{S}_n$.
 -/
@@ -272,34 +371,57 @@ $(\mathbf{x}, \mathbf{z}) \in \mathcal{S}_n$. -/
 theorem strictMonoOn_bezierParamInv {n : ℕ} {a b : ℝ}
     {p : EuclideanSpace ℝ (Fin (n + 1)) × EuclideanSpace ℝ (Fin (n + 1))}
     (hp : p ∈ bezierValidSet n a b) :
-    StrictMonoOn (bezierParamInv n p.1) (Set.Icc a b) := by
-  intro u hu v hv huv
-  by_contra hge
-  have hle : bezierParamInv n p.1 v ≤ bezierParamInv n p.1 u := le_of_not_gt hge
-  have hmono := (strictMonoOn_bezierCoord_fst hp).monotoneOn
-    (bezierParamInv_mem_Icc hp hv) (bezierParamInv_mem_Icc hp hu) hle
-  rw [bezierCoord_bezierParamInv hp hv, bezierCoord_bezierParamInv hp hu] at hmono
-  exact not_lt_of_ge hmono huv
+    StrictMonoOn (bezierParamInv n p.1) (Set.Icc a b) :=
+  strictMonoOn_bezierParamInv_of_strictMonoOn hp.1 hp.2.1 (strictMonoOn_bezierCoord_fst hp)
 
 /-- Continuity of the inverse parameter map `bezierParamInv n p.1` on $[a, b]$ for
 $(\mathbf{x}, \mathbf{z}) \in \mathcal{S}_n$. -/
 theorem continuousOn_bezierParamInv {n : ℕ} {a b : ℝ}
     {p : EuclideanSpace ℝ (Fin (n + 1)) × EuclideanSpace ℝ (Fin (n + 1))}
     (hp : p ∈ bezierValidSet n a b) :
-    ContinuousOn (bezierParamInv n p.1) (Set.Icc a b) := by
-  rw [continuousOn_iff_isClosed]
-  intro s hs
-  refine ⟨bezierCoord n p.1 '' (s ∩ Set.Icc (0 : ℝ) 1), ?_, ?_⟩
-  · exact ((isCompact_Icc.of_isClosed_subset (hs.inter isClosed_Icc)
-      Set.inter_subset_right).image continuous_bezierCoord).isClosed
-  · ext u
-    simp only [Set.mem_inter_iff, Set.mem_preimage, Set.mem_image]
-    refine ⟨fun ⟨hu_s, hu_ab⟩ ↦
-      ⟨⟨bezierParamInv n p.1 u, ⟨hu_s, bezierParamInv_mem_Icc hp hu_ab⟩,
-        bezierCoord_bezierParamInv hp hu_ab⟩, hu_ab⟩, ?_⟩
-    rintro ⟨⟨t, ⟨ht_s, ht_Icc⟩, rfl⟩, hu_ab⟩
-    rw [bezierParamInv_bezierCoord hp ht_Icc]
-    exact ⟨ht_s, hu_ab⟩
+    ContinuousOn (bezierParamInv n p.1) (Set.Icc a b) :=
+  continuousOn_bezierParamInv_of_strictMonoOn hp.1 hp.2.1 (strictMonoOn_bezierCoord_fst hp)
+
+/-- Left inverse identity $P_z^{-1}(P_z(t)) = t$ for $(\mathbf{x}, \mathbf{z}) \in \mathcal{S}_n$
+and $t \in [0, 1]$. -/
+theorem bezierParamInv_snd_bezierCoord {n : ℕ} {a b : ℝ}
+    {p : EuclideanSpace ℝ (Fin (n + 1)) × EuclideanSpace ℝ (Fin (n + 1))}
+    (hp : p ∈ bezierValidSet n a b) {t : ℝ} (ht : t ∈ Set.Icc (0 : ℝ) 1) :
+    bezierParamInv n p.2 (bezierCoord n p.2 t) = t :=
+  bezierParamInv_bezierCoord_of_strictMonoOn (strictMonoOn_bezierCoord_snd hp) ht
+
+/-- For $(\mathbf{x}, \mathbf{z}) \in \mathcal{S}_n$ and $q \in [0, 1]$,
+`bezierParamInv n p.2 q ∈ [0, 1]`. -/
+theorem bezierParamInv_snd_mem_Icc {n : ℕ} {a b : ℝ}
+    {p : EuclideanSpace ℝ (Fin (n + 1)) × EuclideanSpace ℝ (Fin (n + 1))}
+    (hp : p ∈ bezierValidSet n a b) {q : ℝ} (hq : q ∈ Set.Icc (0 : ℝ) 1) :
+    bezierParamInv n p.2 q ∈ Set.Icc (0 : ℝ) 1 :=
+  bezierParamInv_mem_Icc_of_strictMonoOn hp.2.2.1 hp.2.2.2.1 (strictMonoOn_bezierCoord_snd hp) hq
+
+/-- Right inverse identity $P_z(P_z^{-1}(q)) = q$ for $(\mathbf{x}, \mathbf{z}) \in \mathcal{S}_n$
+and $q \in [0, 1]$. -/
+theorem bezierCoord_snd_bezierParamInv {n : ℕ} {a b : ℝ}
+    {p : EuclideanSpace ℝ (Fin (n + 1)) × EuclideanSpace ℝ (Fin (n + 1))}
+    (hp : p ∈ bezierValidSet n a b) {q : ℝ} (hq : q ∈ Set.Icc (0 : ℝ) 1) :
+    bezierCoord n p.2 (bezierParamInv n p.2 q) = q :=
+  bezierCoord_bezierParamInv_of_strictMonoOn hp.2.2.1 hp.2.2.2.1
+    (strictMonoOn_bezierCoord_snd hp) hq
+
+/-- Strict monotonicity of `bezierParamInv n p.2` on $[0, 1]$ for
+$(\mathbf{x}, \mathbf{z}) \in \mathcal{S}_n$. -/
+theorem strictMonoOn_bezierParamInv_snd {n : ℕ} {a b : ℝ}
+    {p : EuclideanSpace ℝ (Fin (n + 1)) × EuclideanSpace ℝ (Fin (n + 1))}
+    (hp : p ∈ bezierValidSet n a b) :
+    StrictMonoOn (bezierParamInv n p.2) (Set.Icc 0 1) :=
+  strictMonoOn_bezierParamInv_of_strictMonoOn hp.2.2.1 hp.2.2.2.1 (strictMonoOn_bezierCoord_snd hp)
+
+/-- Continuity of the inverse parameter map `bezierParamInv n p.2` on $[0, 1]$ for
+$(\mathbf{x}, \mathbf{z}) \in \mathcal{S}_n$. -/
+theorem continuousOn_bezierParamInv_snd {n : ℕ} {a b : ℝ}
+    {p : EuclideanSpace ℝ (Fin (n + 1)) × EuclideanSpace ℝ (Fin (n + 1))}
+    (hp : p ∈ bezierValidSet n a b) :
+    ContinuousOn (bezierParamInv n p.2) (Set.Icc 0 1) :=
+  continuousOn_bezierParamInv_of_strictMonoOn hp.2.2.1 hp.2.2.2.1 (strictMonoOn_bezierCoord_snd hp)
 
 /-- Every ordered control-point pair in $\mathcal{C}_n$ defines a valid Bézier CDF in
 $\mathcal{S}_n$ whenever $a < b$. -/
@@ -344,11 +466,13 @@ theorem bezierMonotoneSet_subset_bezierValidSet {n : ℕ} {a b : ℝ} (hab : a <
 
 /-- Degree-$3$ $x$-control coordinates $(0, 3/5, 2/5, 1)$ witnessing $\mathcal{C}_3 \subsetneq
 \mathcal{S}_3$. -/
+@[expose]
 noncomputable def counterexampleX : EuclideanSpace ℝ (Fin 4) :=
   WithLp.toLp 2 ![0, (3 / 5 : ℝ), (2 / 5 : ℝ), 1]
 
 /-- Degree-$3$ $z$-control coordinates $(0, 1, 0, 1)$ witnessing $\mathcal{C}_3 \subsetneq
 \mathcal{S}_3$. -/
+@[expose]
 noncomputable def counterexampleZ : EuclideanSpace ℝ (Fin 4) :=
   WithLp.toLp 2 ![0, 1, 0, 1]
 

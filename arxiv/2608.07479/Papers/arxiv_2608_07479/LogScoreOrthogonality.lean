@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Peter Cotton, "Marginally Useful: An
-   Information-Gap Identity in Conformal Prediction", arXiv:2608.07479 (v1),
+   Information-Gap Identity in Conformal Prediction", arXiv:2608.07479 (v2),
    https://arxiv.org/abs/2608.07479. Original paper copyright (c) 2026 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -19,10 +19,10 @@ import TauCeti.Probability.Distributions.Gaussian.Moments
 /-!
 # Orthogonality of Residual-Score Conformal Coverage and the Log-Score
 
-Formalizes Remark 1 (, "Residual-score coverage does not constrain the
-log-score") and the horizontal-invariance discussion in Section 4 of Peter Cotton,
+Formalizes Remark 1 ("Residual-score coverage does not constrain the log-score") and the
+horizontal-invariance discussion in Section 4 of Peter Cotton,
 *Marginally Useful: An Information-Gap Identity in Split Conformal Prediction*
-(`arXiv:2608.07479v1`):
+(`arXiv:2608.07479v2`):
 
 1. Two forecasters sharing the same location predictor $\hat{\mu}(x)$ produce identical
    split-conformal prediction sets $C_\alpha(x)$ (under the canonical residual score
@@ -53,19 +53,19 @@ log-score") and the horizontal-invariance discussion in Section 4 of Peter Cotto
   `Papers.arxiv_2608_07479.tendsto_expectedLogScore_gaussianReal_nhdsGT_zero`: divergence to
   $-\infty$ at both ends of $\sigma \in (0, \infty)$.
 * `Papers.arxiv_2608_07479.exists_same_location_arbitrarily_large_logScore_gap`: existence of
-  same-location forecasters with identical conformal sets and coverage whose expected log-scores
-  differ by more than any prescribed $M \in \mathbb{R}$.
+  same-location genuine probability densities with identical conformal sets and coverage whose
+  expected log-scores differ by more than any prescribed $M \in \mathbb{R}$.
 
 ## Source correspondence
 
-*  in `marginally-useful.tex`:
+* Remark 1 in `marginally-useful.tex`:
   `Papers.arxiv_2608_07479.conformalSet_invariant_of_same_location`,
   `Papers.arxiv_2608_07479.conformalCoverage_invariant_of_same_location`,
   `Papers.arxiv_2608_07479.expectedLogScore_gaussianReal_stdNormal`,
   `Papers.arxiv_2608_07479.tendsto_expectedLogScore_gaussianReal_atTop`,
   `Papers.arxiv_2608_07479.tendsto_expectedLogScore_gaussianReal_nhdsGT_zero`,
   `Papers.arxiv_2608_07479.exists_same_location_arbitrarily_large_logScore_gap`.
-* Section 4 (`\section{Discussion}`) in `marginally-useful.tex`:
+* Section 4 (Discussion) in `marginally-useful.tex`:
   `Papers.arxiv_2608_07479.conformalSet_invariant_of_same_location`.
 
 ## Formalization Notes
@@ -264,30 +264,52 @@ theorem tendsto_expectedLogScore_gaussianReal_nhdsGT_zero :
 
 /-- **Arbitrary expected log-score gap at fixed residual conformal sets**: for degenerate
 $X \equiv x_0$, $Y \sim N(0, 1)$, and location predictor $\hat{\mu} \equiv 0$, for every
-$M \in \mathbb{R}$ there exist two Gaussian predictive densities $f_1, f_2$ sharing location
+$M \in \mathbb{R}$ there exist two genuine probability densities $f_1, f_2$ (measurable,
+everywhere strictly positive, integrable, and integrating to $1$ on $\mathbb{R}$ for every $x$,
+with integrable log-scores under $\delta_{x_0} \otimes N(0, 1)$) sharing location
 $\hat{\mu} \equiv 0$ (hence yielding identical conformal intervals $[-\hat{q}, \hat{q}]$ and
 identical marginal coverage at every level $\alpha$) whose expected log-scores differ by more
 than $M$. -/
 theorem exists_same_location_arbitrarily_large_logScore_gap {α : Type*} [MeasurableSpace α]
     (x₀ : α) (M : ℝ) :
     ∃ (f₁ f₂ : α → ℝ → ℝ),
+      (∀ x, Measurable (f₁ x) ∧ (∀ y, 0 < f₁ x y) ∧
+        Integrable (f₁ x) volume ∧ ∫ y, f₁ x y = 1) ∧
+      (∀ x, Measurable (f₂ x) ∧ (∀ y, 0 < f₂ x y) ∧
+        Integrable (f₂ x) volume ∧ ∫ y, f₂ x y = 1) ∧
+      Integrable (fun p : α × ℝ ↦ Real.log (f₁ p.1 p.2))
+        ((Measure.dirac x₀).prod (gaussianReal 0 1)) ∧
+      Integrable (fun p : α × ℝ ↦ Real.log (f₂ p.1 p.2))
+        ((Measure.dirac x₀).prod (gaussianReal 0 1)) ∧
       (∀ (n : ℕ) (cal : Fin n → α × ℝ) (αLevel : ℝ) (x : α),
         forecasterConformalSet (fun _ : α ↦ (0 : ℝ)) f₁ cal αLevel x =
           forecasterConformalSet (fun _ : α ↦ (0 : ℝ)) f₂ cal αLevel x) ∧
       M < expectedLogScore ((Measure.dirac x₀).prod (gaussianReal 0 1)) Prod.fst Prod.snd f₁ -
         expectedLogScore ((Measure.dirac x₀).prod (gaussianReal 0 1)) Prod.fst Prod.snd f₂ := by
-  let g₁ : ℝ → ℝ := gaussianPDFReal 0 (Real.toNNReal (1 ^ 2))
+  let v₁ : ℝ≥0 := Real.toNNReal (1 ^ 2)
+  have hv₁ : v₁ ≠ 0 := by norm_num [v₁]
+  let g₁ : ℝ → ℝ := gaussianPDFReal 0 v₁
   have h1 : expectedLogScoreUncond (gaussianReal 0 1) g₁ =
       -(1 / 2 : ℝ) * Real.log (2 * Real.pi) - 1 / 2 := by
     have h := expectedLogScore_gaussianReal_stdNormal (σ := 1) zero_lt_one
-    simpa [g₁] using h
+    simpa [g₁, v₁] using h
   have hbot := tendsto_expectedLogScore_gaussianReal_atTop
   rw [tendsto_atTop_atBot] at hbot
   obtain ⟨B, hB⟩ := hbot (-(1 / 2 : ℝ) * Real.log (2 * Real.pi) - 1 / 2 - (M + 1))
   let σ₂ := max B 1
   have hσ₂ : 0 < σ₂ := lt_of_lt_of_le zero_lt_one (le_max_right B 1)
-  let g₂ : ℝ → ℝ := gaussianPDFReal 0 (Real.toNNReal (σ₂ ^ 2))
+  let v₂ : ℝ≥0 := Real.toNNReal (σ₂ ^ 2)
+  have hv₂ : v₂ ≠ 0 := by
+    rw [ne_eq, Real.toNNReal_eq_zero]
+    exact not_le_of_gt (sq_pos_of_pos hσ₂)
+  let g₂ : ℝ → ℝ := gaussianPDFReal 0 v₂
   refine ⟨fun _ y ↦ g₁ y, fun _ y ↦ g₂ y,
+    fun _ ↦ ⟨measurable_gaussianPDFReal 0 v₁, fun y ↦ gaussianPDFReal_pos 0 v₁ y hv₁,
+      integrable_gaussianPDFReal 0 v₁, integral_gaussianPDFReal_eq_one 0 hv₁⟩,
+    fun _ ↦ ⟨measurable_gaussianPDFReal 0 v₂, fun y ↦ gaussianPDFReal_pos 0 v₂ y hv₂,
+      integrable_gaussianPDFReal 0 v₂, integral_gaussianPDFReal_eq_one 0 hv₂⟩,
+    (integrable_log_gaussianPDFReal_stdNormal zero_lt_one).comp_snd (Measure.dirac x₀),
+    (integrable_log_gaussianPDFReal_stdNormal hσ₂).comp_snd (Measure.dirac x₀),
     fun _ cal αLevel x ↦ conformalSet_invariant_of_same_location _ _ _ cal αLevel x, ?_⟩
   have hscore : ∀ {σ : ℝ} (hσ : 0 < σ),
       expectedLogScore ((Measure.dirac x₀).prod (gaussianReal 0 1)) Prod.fst Prod.snd
@@ -298,13 +320,13 @@ theorem exists_same_location_arbitrarily_large_logScore_gap {α : Type*} [Measur
     rw [expectedLogScore_def, expectedLogScoreUncond_def,
       integral_prod _ ((integrable_log_gaussianPDFReal_stdNormal hσ).comp_snd (Measure.dirac x₀))]
     simp
-  dsimp only [g₁, g₂]
+  dsimp only [g₁, g₂, v₁, v₂]
   rw [hscore zero_lt_one, hscore hσ₂]
   change M < expectedLogScoreUncond (gaussianReal 0 1) g₁ -
     expectedLogScoreUncond (gaussianReal 0 1) g₂
   rw [h1]
   have h2 := hB σ₂ (le_max_left B 1)
-  dsimp only [g₂]
+  dsimp only [g₂, v₂]
   linarith
 
 end InvarianceAndGaussianWitness

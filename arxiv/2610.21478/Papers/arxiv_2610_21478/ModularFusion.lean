@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Yoshiki Fukusumi, Shuma Nakashiba,
    "Difference between pair creation and anomaly matching: Nontrivial aspects of invertible
-   symmetries and defects in $SU(N)$ models", arXiv:2610.21478 (v1),
+   symmetries and defects in $SU(N)$ models", arXiv:2610.21478 (v2),
    https://arxiv.org/abs/2610.21478. Original paper copyright (c) 2026 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -25,7 +25,7 @@ import Mathlib.Tactic.Ring
 # Modular Fusion Ring Operators, AGQDs, and $SU(2)_K$ / $SU(3)_1$ Bridges
 
 Formalizes the modular-category operator framework and noninvertible algebraic generalized quantum
-dimension (AGQD) identities from Sections 2 and 5 of Fukusumi--Nakashiba (`arXiv:2610.21478v1`) on
+dimension (AGQD) identities from Sections 2 and 5 of Fukusumi--Nakashiba (`arXiv:2610.21478v2`) on
 `CategoryTheory.ModularFusionRing`, including the normalization note on Eqs. (13) and (17)
 (`anomaly_pairing_v5.tex:223, 233`) and exact bridges to the affine $\mathfrak{sl}_2$ modular
 fusion ring `sl2ModularFusionRing` ($SU(2)_K$) and the chiral $\mathbb{Z}_3$ modular fusion ring
@@ -53,7 +53,7 @@ fusion ring `sl2ModularFusionRing` ($SU(2)_K$) and the chiral $\mathbb{Z}_3$ mod
 
 ## Source correspondence
 
-- `anomaly_pairing_v5.tex` (`arXiv:2610.21478v1`):
+- `anomaly_pairing_v5.tex` (`arXiv:2610.21478v2`):
   - Sec. 2, Eqs. (13)--(15) (L223--225), Eq. (16) (L229), Eq. (17) (L233), Eq. (19) (L244), and
     footnote at L246: `BipartitePrimarySpace`, `chiralIdemp`, `chiralSymOpLiteral`,
     `antiChiralSymOpLiteral`, `verlindeOp`, `verlindeChiralSymOp`,

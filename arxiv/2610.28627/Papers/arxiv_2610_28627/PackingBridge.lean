@@ -1,7 +1,7 @@
 module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Rafael Pass, "Matrix Multiplication from
-   Polynomial Packings: A Constructive and Elementary Proof of $ω\le9/4$", arXiv:2610.28627 (v1),
+   Polynomial Packings: A Constructive and Elementary Proof of $ω\le9/4$", arXiv:2610.28627 (v2),
    https://arxiv.org/abs/2610.28627. Original paper copyright (c) 2026 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -21,7 +21,7 @@ Establishes exact equivalences between Definition 2.2 polynomial packings (`Exac
 `K[ε, ε⁻¹]` (`LaurentPolynomial K`) and the canonical tensor restriction, rank, and degeneration
 predicates `Cslib.Tensor.IsRestriction`, `Cslib.Tensor.Rank`, `Cslib.Tensor.IsDegen`, and
 `Cslib.Tensor.IsSLDegen` from `CslibFrontier`, together with Lemma A.1 (`lem:input-linearity`,
-`MM-rewritten-updated.tex:1733`) of Rafael Pass (`arXiv:2610.28627v1`). All results are proved
+`MM-rewritten-updated.tex:1733`) of Rafael Pass (`arXiv:2610.28627v2`). All results are proved
 under standard Lean axioms.
 
 ## Main results

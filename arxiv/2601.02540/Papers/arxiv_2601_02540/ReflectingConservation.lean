@@ -13,6 +13,7 @@ module
 public import Mathlib.Analysis.Calculus.Deriv.Basic
 public import Mathlib.Data.Matrix.Block
 public import Papers.arxiv_2601_02540.Defs
+public import Papers.arxiv_2601_02540.SBPOperators
 
 import Mathlib.Analysis.Calculus.Deriv.Add
 import Mathlib.Analysis.Calculus.Deriv.Inv
@@ -28,17 +29,17 @@ import Mathlib.Tactic.Ring
 /-!
 # Conservation Analysis for Weakly Enforced Reflecting Boundary Conditions
 
-Formalization of Section 4.2 of `arXiv:2601.02540v2` (`Hyp_SGN_2D__arXiv.tex:726-854`) under
+Formalization of Section 4.2 of `arXiv:2601.02540v2` (`Hyp_SGN_2D__arXiv.tex:752-879`) under
 standard Lean axioms:
 
 1. **SAT matrix cancellation and diagonal lifted boundary operator identities**:
    invertibility of positive-definite mass matrices (`posDef_mul_inv`), cancellation
    $M (M^{-1} R^T B N_j R \boldsymbol{f}) = R^T B N_j R \boldsymbol{f}$ (`mulVec_reflectingSAT`),
    discrete product-rule integration by parts (`sbp_one_dotProduct_mulVec_deriv_mul`), and
-   symmetry/associativity of diagonal lifted boundary matrices
-   (`isDiag_one_dotProduct_mulVec_mul_comm`).
+   symmetry/associativity and necessity/sufficiency of diagonal lifted boundary matrices
+   (`isDiag_one_dotProduct_mulVec_mul_comm`, `one_dotProduct_mulVec_mul_comm_iff_isDiag`).
 2. **Conservation of mass and energy with reflecting SATs**
-   (`Hyp_SGN_2D__arXiv.tex:756-853`, `\label{theorem: conservation_reflecting}`):
+   (`Hyp_SGN_2D__arXiv.tex:782-879`, Theorem 4.3):
    shallow-water plus SAT (`reflectingSWPart`) and non-hydrostatic plus SAT (`reflectingNHSPart`)
    decompositions (`reflecting_energy_rate_decomp`), multidimensional conservation
    (`conservation_reflecting_hasDerivAt`, `conservation_reflecting`), and unconditional 2D
@@ -51,39 +52,41 @@ standard Lean axioms:
 
 ## Main declarations
 
-- `Papers.«arxiv-2601.02540».posDef_mul_inv`, `Papers.«arxiv-2601.02540».mulVec_reflectingSAT`,
-  `Papers.«arxiv-2601.02540».isDiag_one_dotProduct_mulVec_mul_comm`,
-  `Papers.«arxiv-2601.02540».sbp_one_dotProduct_mulVec_deriv_mul`
-- `Papers.«arxiv-2601.02540».reflectingSWPart`, `Papers.«arxiv-2601.02540».reflectingNHSPart`,
-  `Papers.«arxiv-2601.02540».reflectingSWPart_eq_zero`,
-  `Papers.«arxiv-2601.02540».reflectingNHSPart_eq_zero`,
-  `Papers.«arxiv-2601.02540».reflecting_energy_rate_decomp`
-- `Papers.«arxiv-2601.02540».conservation_reflecting_hasDerivAt`,
-  `Papers.«arxiv-2601.02540».conservation_reflecting`,
-  `Papers.«arxiv-2601.02540».tensor_lifted_boundary_general`,
-  `Papers.«arxiv-2601.02540».conservation_reflecting_tensor_hasDerivAt`,
-  `Papers.«arxiv-2601.02540».conservation_reflecting_tensor`
-- `Papers.«arxiv-2601.02540».exists_reflecting_sgn_trajectory`,
-  `Papers.«arxiv-2601.02540».exists_conserving_reflecting_sgn_trajectory`,
-  `Papers.«arxiv-2601.02540».exists_conserving_reflecting_sgn_trajectory_tensor`
+- `Papers.arxiv_2601_02540.posDef_mul_inv`, `Papers.arxiv_2601_02540.mulVec_reflectingSAT`,
+  `Papers.arxiv_2601_02540.isDiag_one_dotProduct_mulVec_mul_comm`,
+  `Papers.arxiv_2601_02540.one_dotProduct_mulVec_mul_comm_iff_isDiag`,
+  `Papers.arxiv_2601_02540.sbp_one_dotProduct_mulVec_deriv_mul`
+- `Papers.arxiv_2601_02540.reflectingSWPart`, `Papers.arxiv_2601_02540.reflectingNHSPart`,
+  `Papers.arxiv_2601_02540.reflectingSWPart_eq_zero`,
+  `Papers.arxiv_2601_02540.reflectingNHSPart_eq_zero`,
+  `Papers.arxiv_2601_02540.reflecting_energy_rate_decomp`
+- `Papers.arxiv_2601_02540.conservation_reflecting_hasDerivAt`,
+  `Papers.arxiv_2601_02540.conservation_reflecting`,
+  `Papers.arxiv_2601_02540.tensor_lifted_boundary_general`,
+  `Papers.arxiv_2601_02540.conservation_reflecting_tensor_hasDerivAt`,
+  `Papers.arxiv_2601_02540.conservation_reflecting_tensor`
+- `Papers.arxiv_2601_02540.exists_reflecting_sgn_trajectory`,
+  `Papers.arxiv_2601_02540.exists_conserving_reflecting_sgn_trajectory`,
+  `Papers.arxiv_2601_02540.exists_conserving_reflecting_sgn_trajectory_tensor`
 
 ## Source correspondence
 
-- `Hyp_SGN_2D__arXiv.tex:732-755` (`\label{eq:semi_2D}`): `mulVec_reflectingSAT`,
+- `Hyp_SGN_2D__arXiv.tex:758-775` (Eq. (4.5)): `mulVec_reflectingSAT`,
   `exists_reflecting_sgn_trajectory`, `exists_conserving_reflecting_sgn_trajectory`,
   `exists_conserving_reflecting_sgn_trajectory_tensor`.
-- `Hyp_SGN_2D__arXiv.tex:756-853` (`\label{theorem: conservation_reflecting}`):
+- `Hyp_SGN_2D__arXiv.tex:782-879` (Theorem 4.3):
   `reflectingSWPart`, `reflectingNHSPart`, `reflectingSWPart_eq_zero`,
   `reflectingNHSPart_eq_zero`, `reflecting_energy_rate_decomp`,
   `conservation_reflecting_hasDerivAt`, `conservation_reflecting`,
   `conservation_reflecting_tensor_hasDerivAt`, `conservation_reflecting_tensor`.
 
-Note: In `arXiv:2601.02540v2`, `theorem:conservation_reflecting` invokes general
-multidimensional SBP operators (`def:multidim_sbp`) with diagonal $M$ and rewrites
+Note: In `arXiv:2601.02540v2`, Theorem 4.3 invokes general multidimensional SBP operators
+(Definition 2.3) with diagonal $M$ and rewrites
 $\mathbf{1}^T R^T B N_j R (\boldsymbol{h}\boldsymbol{u}_j)$ as
-$\boldsymbol{h}^T (R^T B N_j R) \boldsymbol{u}_j$; this holds when $R^T B N_x R, R^T B N_y R$ are
-diagonal (in particular, unconditionally for all 2D Kronecker SBP operators built from
-`def:singledim_sbp`), whereas `Papers.«arxiv-2601.02540».ReflectingCounterexample`
+$\boldsymbol{h}^T (R^T B N_j R) \boldsymbol{u}_j$; this pairing identity holds for all
+$\boldsymbol{h}, \boldsymbol{u}_j$ if and only if $R^T B N_x R, R^T B N_y R$ are diagonal
+(`one_dotProduct_mulVec_mul_comm_iff_isDiag`; in particular, unconditionally for all 2D Kronecker
+SBP operators built from Definition 2.2), whereas `Papers.arxiv_2601_02540.ReflectingCounterexample`
 exhibits a 2D interior-interpolating SBP operator with nonzero mass and energy rates. See
 `README.md#formalization-notes`.
 -/
@@ -146,6 +149,29 @@ theorem isDiag_one_dotProduct_mulVec_mul_comm {ι : Type*} [Fintype ι]
     (1 : ι → ℝ) ⬝ᵥ (E *ᵥ (h * u)) = u ⬝ᵥ (E *ᵥ h) := by
   simp only [dotProduct, isDiag_mulVec_apply hE, Pi.one_apply, Pi.mul_apply]
   exact Finset.sum_congr rfl fun _ _ ↦ by ring
+
+/-- Necessity and sufficiency of diagonality of $E$ for the universal boundary-flux pairing
+$\mathbf{1}^T E (\boldsymbol{h}\boldsymbol{u}) = \boldsymbol{u}^T E \boldsymbol{h}$. -/
+theorem one_dotProduct_mulVec_mul_comm_iff_isDiag {ι : Type*} [Fintype ι]
+    (E : Matrix ι ι ℝ) :
+    (∀ h u : ι → ℝ, (1 : ι → ℝ) ⬝ᵥ (E *ᵥ (h * u)) = u ⬝ᵥ (E *ᵥ h)) ↔ E.IsDiag := by
+  refine ⟨fun hcomm i j hij ↦ ?_, fun hE h u ↦ isDiag_one_dotProduct_mulVec_mul_comm hE h u⟩
+  classical
+  let hj : ι → ℝ := fun k ↦ if k = j then 1 else 0
+  let hi : ι → ℝ := fun k ↦ if k = i then 1 else 0
+  have heq := hcomm hj hi
+  have hmul : hj * hi = 0 := by
+    ext k
+    simp only [hj, hi, Pi.mul_apply, Pi.zero_apply]
+    split_ifs with hkj hki
+    · exact False.elim (hij (hki.symm.trans hkj))
+    · ring
+    · ring
+    · ring
+  rw [hmul, Matrix.mulVec_zero, dotProduct_zero] at heq
+  have hrhs : hi ⬝ᵥ (E *ᵥ hj) = E i j := by
+    simp [hi, hj, dotProduct, Matrix.mulVec]
+  linarith
 
 private lemma sbp_dotProduct_add {ι : Type*} [Fintype ι]
     {M D E : Matrix ι ι ℝ} (hM : M.IsDiag) (hSBP : M * D + Dᵀ * M = E) (a c : ι → ℝ) :

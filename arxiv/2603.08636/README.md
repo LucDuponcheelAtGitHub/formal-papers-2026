@@ -1,9 +1,11 @@
-# Convolved Numbers of $k$-Sections of the Fibonacci Sequence (`arXiv:2603.08636v1`)
+# Convolved Numbers of $k$-Sections of the Fibonacci Sequence (`arXiv:2603.08636v2`)
+
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
 
 ## Formalization Notes
 
 The notes below record mathematical inaccuracies identified in the compiled LaTeX source
-`Sequences__1_.tex` (`arXiv:2603.08636v1`) during Lean 4
+`Sequences__1_.tex` (`arXiv:2603.08636v2`) during Lean 4
 formalization. Each discrepancy is accompanied by a compiling counterexample on canonical carriers
 in `Papers/arxiv_2603_08636/FurtherIdentities.lean` and the corrected mathematical statement.
 
@@ -87,7 +89,7 @@ in `Papers/arxiv_2603_08636/FurtherIdentities.lean` and the corrected mathematic
 - **Title**: *Convolved Numbers of $k$-sections of the Fibonacci Sequence: Properties, Consequences*
 - **Author(s)**: Vitaly M. Khamitov, Dmitriy Dmytryshyn, Alexander Stokolos, Daniel Gray
 - **Copyright**: Copyright © 2026 Vitaly M. Khamitov, Dmitriy Dmytryshyn, Alexander Stokolos, Daniel Gray (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2603.08636 (`arXiv:2603.08636v1`); arXiv math.CA (2026)
+- **Source**: https://arxiv.org/abs/2603.08636 (`arXiv:2603.08636v2`); arXiv math.CA (2026)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` are an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
@@ -96,7 +98,7 @@ in `Papers/arxiv_2603_08636/FurtherIdentities.lean` and the corrected mathematic
 
 This directory contains a formalization in Lean 4 of Vitaly M. Khamitov, Dmitriy Dmytryshyn,
 Alexander Stokolos, and Daniel Gray, *"Convolved Numbers of $k$-sections of the Fibonacci
-Sequence: Properties, Consequences"*, `arXiv:2603.08636v1`
+Sequence: Properties, Consequences"*, `arXiv:2603.08636v2`
 (`Sequences__1_.tex`).
 
 All definitions, recurrences, generating-function identities, Chebyshev derivative expansions,
@@ -136,4 +138,4 @@ and table entries are formalized in full.
   identities (23)–(26), all small-$s$ corollaries of Section 6, and formal
   counterexamples for formalization notes.
 - `## Formalization Notes`: Documentation of mathematical typos and inaccuracies in
-  `arXiv:2603.08636v1` together with their formal counterexamples and corrected statements.
+  `arXiv:2603.08636v2` together with their formal counterexamples and corrected statements.

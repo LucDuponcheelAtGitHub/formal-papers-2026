@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Alois Schiessl, "A fixed point iteration
    method for the arctangent with any odd order of convergence based on sine and cosine",
-   arXiv:2605.06698 (v1), https://arxiv.org/abs/2605.06698v1. Original paper copyright (c) 2026
+   arXiv:2605.06698 (v2), https://arxiv.org/abs/2605.06698v2. Original paper copyright (c) 2026
    the author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/),
    provided without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
    Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
@@ -22,7 +22,7 @@ import Mathlib.Analysis.Calculus.Taylor
 
 Formalization of Section 1 Theorem (c), Section 2.3, and Section 2.4 of Alois Schiessl,
 *"A fixed point iteration method for the arctangent with any odd order of convergence based on
-sine and cosine"* (`arXiv:2605.06698v1`).
+sine and cosine"* (`arXiv:2605.06698v2`).
 
 For $t > 0$ and $P \ge 1$, the fixed-point operator $T_{t,P}$ satisfies $T_{t,P}(\arctan t) =
 \arctan t$ (`fixedPointMap_arctan`), $T_{t,P}'(\arctan t) = 0$ (`deriv_fixedPointMap_arctan`),

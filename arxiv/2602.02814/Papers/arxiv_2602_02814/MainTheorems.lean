@@ -128,7 +128,7 @@ theorem abstractedStateKernel_apply {S : Type u₁} {Y : Type u₂} {A : Type u�
     [MeasurableSpace S] [MeasurableSpace Y] [MeasurableSpace A] [MeasurableSpace S']
     (P : POMDPModel S Y A) (φ : StateAbstraction S S') (t : ℕ) (s : S) (a : A) :
     abstractedStateKernel P φ t (s, a) = (stateKernel P t (s, a)).map φ.phi := by
-  rw [abstractedStateKernel, Kernel.map_apply _ φ.phiMeasurable]
+  rw [abstractedStateKernel, Kernel.map_apply (stateKernel P t) φ.phiMeasurable]
 
 instance instIsMarkovAbstractedStateKernel {S : Type u₁} {Y : Type u₂} {A : Type u₃}
     {S' : Type u₄} [MeasurableSpace S] [MeasurableSpace Y] [MeasurableSpace A]
@@ -290,7 +290,8 @@ theorem condExpState_dist_le_abstractEstError {S : Type u₁} {Y : Type u₂} {A
     {E : (t : ℕ) → History Y A t → S'} (hFin : FiniteAbstractEstimationError P φ E)
     {t : ℕ} (ht : t < P.horizon) (h : History Y A t) :
     condExpState P t (fun s ↦ dist (φ.phi s) (E t h)) h ≤ abstractEstError P φ E t :=
-  le_ciSup (hFin.bddAbove t ht) h
+  le_ciSup (f := fun h' ↦ condExpState P t (fun s ↦ dist (φ.phi s) (E t h')) h')
+    (hFin.bddAbove t ht) h
 
 theorem abstractEstError_nonneg {S : Type u₁} {Y : Type u₂} {A : Type u₃} {S' : Type u₄}
     [MeasurableSpace S] [StandardBorelSpace S] [Nonempty S]
@@ -630,7 +631,7 @@ theorem measurable_abstractCEPolicy {S : Type u₁} {Y : Type u₂} {A : Type u�
 /-- **Theorem 2 (`thm:main_theorem2`, Main sub-optimality bound with state abstraction)**:
 Under Assumptions 4 (`hSel`), 5 (`hSmooth`), and 6 (`hFin`), setting `ε_t = F^c_t(η_t)` and
 `δ_t = F^P_t(η_t) + η_{t+1}`, the certainty equivalent policy `μ^ℰ` satisfies
-`W^{P, μ^ℰ}_t(h_t) - W^P_t(h_t) ≤ 2 α_t`. -/
+`W^{P, μ^ℰ}_t(h_t) - W^P_t(h_t) ≤ 2 α_t` in `ℝ≥0∞` (with no finite-Lipschitz guard). -/
 theorem theorem_2_main_abstract {S : Type u₁} {Y : Type u₂} {A : Type u₃} {S' : Type u₄}
     [MeasurableSpace S] [StandardBorelSpace S] [Nonempty S]
     [MeasurableSpace Y] [StandardBorelSpace Y] [Nonempty Y]
@@ -641,14 +642,13 @@ theorem theorem_2_main_abstract {S : Type u₁} {Y : Type u₂} {A : Type u₃} 
     (hSel : SatisfiesMeasurableSelection (abstractMDP P φ))
     (hSmooth : AbstractSmoothnessAssumption P φ FP Fc)
     (hFin : FiniteAbstractEstimationError P φ E)
-    (hLip : ∀ τ, τ + 1 < P.horizon →
-      FP τ (abstractEstError P φ E τ) + abstractEstError P φ E (τ + 1) = 0 ∨
-        MeasureTheory.lipENorm (mdpOptimalValue (abstractMDP P φ) hSel (τ + 1)) ≠ ⊤)
     {t : ℕ} (ht : t < P.horizon) (h : History Y A t) :
-    let ε : ℕ → ℝ := fun τ ↦ Fc τ (abstractEstError P φ E τ)
-    let δ : ℕ → ℝ := fun τ ↦ FP τ (abstractEstError P φ E τ) + abstractEstError P φ E (τ + 1)
-    pomdpPolicyValue P (abstractCEPolicy P φ E hSel) t h - pomdpOptimalValue P t h ≤
-      2 * aisBound P.horizon ε δ (mdpOptimalValue (abstractMDP P φ) hSel) t := by
+    ENNReal.ofReal
+        (pomdpPolicyValue P (abstractCEPolicy P φ E hSel) t h - pomdpOptimalValue P t h) ≤
+      2 * aisEBound P.horizon
+        (fun τ ↦ Fc τ (abstractEstError P φ E τ))
+        (fun τ ↦ FP τ (abstractEstError P φ E τ) + abstractEstError P φ E (τ + 1))
+        (mdpOptimalValue (abstractMDP P φ) hSel) t := by
   let G : AISGenerator Y A S' :=
     { horizon := P.horizon
       compress := E
@@ -673,10 +673,61 @@ theorem theorem_2_main_abstract {S : Type u₁} {Y : Type u₂} {A : Type u₃} 
       ap1 := fun τ hτ h' a ↦ lemma_1_ap1 P φ hSmooth hFin hτ h' a
       ap2 := fun τ hτ h' a ↦ lemma_3_ap2 P φ hSmooth hEMeas hFin hτ h' a
       measurableSelection := hSel }
-  have hLip' : ∀ τ, τ + 1 < P.horizon →
-      δ τ = 0 ∨ MeasureTheory.lipENorm (aisOptimalValue P G hAIS (τ + 1)) ≠ ⊤ := fun τ hτ ↦
-    hLip τ hτ
-  exact theorem_3_ais P G hAIS hLip' ht h
+  exact theorem_3_ais P G hAIS ht h
+
+/-- Real-valued specialization of `theorem_2_main_abstract` when `δ_τ = 0` or
+`Lip(V^{M̃}_{τ+1}) < ∞` for `τ ≥ t`. -/
+theorem theorem_2_main_abstract_real {S : Type u₁} {Y : Type u₂} {A : Type u₃} {S' : Type u₄}
+    [MeasurableSpace S] [StandardBorelSpace S] [Nonempty S]
+    [MeasurableSpace Y] [StandardBorelSpace Y] [Nonempty Y]
+    [MeasurableSpace A] [Nonempty A]
+    [PseudoMetricSpace S'] [PolishSpace S'] [MeasurableSpace S'] [BorelSpace S']
+    (P : POMDPModel S Y A) (φ : StateAbstraction S S') {FP Fc : ℕ → ℝ → ℝ}
+    {E : (t : ℕ) → History Y A t → S'} (hEMeas : ∀ t : ℕ, Measurable (E t))
+    (hSel : SatisfiesMeasurableSelection (abstractMDP P φ))
+    (hSmooth : AbstractSmoothnessAssumption P φ FP Fc)
+    (hFin : FiniteAbstractEstimationError P φ E)
+    {t : ℕ} (ht : t < P.horizon)
+    (hLip : ∀ τ, t ≤ τ → τ + 1 < P.horizon →
+      FP τ (abstractEstError P φ E τ) + abstractEstError P φ E (τ + 1) = 0 ∨
+        MeasureTheory.lipENorm (mdpOptimalValue (abstractMDP P φ) hSel (τ + 1)) ≠ ⊤)
+    (h : History Y A t) :
+    pomdpPolicyValue P (abstractCEPolicy P φ E hSel) t h - pomdpOptimalValue P t h ≤
+      2 * aisBound P.horizon
+        (fun τ ↦ Fc τ (abstractEstError P φ E τ))
+        (fun τ ↦ FP τ (abstractEstError P φ E τ) + abstractEstError P φ E (τ + 1))
+        (mdpOptimalValue (abstractMDP P φ) hSel) t := by
+  have he := theorem_2_main_abstract P φ hEMeas hSel hSmooth hFin ht h
+  have heq := aisEBound_eq_ofReal (T := P.horizon)
+    (ε := fun τ ↦ Fc τ (abstractEstError P φ E τ))
+    (δ := fun τ ↦ FP τ (abstractEstError P φ E τ) + abstractEstError P φ E (τ + 1))
+    (V := mdpOptimalValue (abstractMDP P φ) hSel) ht
+    (fun τ _ hτ ↦ hSmooth.nonneg_Fc τ hτ _ (abstractEstError_nonneg P φ hFin hτ))
+    (fun τ _ hτ ↦ add_nonneg
+      (hSmooth.nonneg_FP τ hτ _ (abstractEstError_nonneg P φ hFin (by omega)))
+      (abstractEstError_nonneg P φ hFin hτ))
+    hLip
+  have hnonneg : 0 ≤ 2 * aisBound P.horizon
+      (fun τ ↦ Fc τ (abstractEstError P φ E τ))
+      (fun τ ↦ FP τ (abstractEstError P φ E τ) + abstractEstError P φ E (τ + 1))
+      (mdpOptimalValue (abstractMDP P φ) hSel) t := by
+    refine mul_nonneg (by norm_num) (aisBound_nonneg ht ?_ ?_)
+    · exact fun τ _ hτ ↦ hSmooth.nonneg_Fc τ hτ _ (abstractEstError_nonneg P φ hFin hτ)
+    · exact fun τ _ hτ ↦ add_nonneg
+        (hSmooth.nonneg_FP τ hτ _ (abstractEstError_nonneg P φ hFin (by omega)))
+        (abstractEstError_nonneg P φ hFin hτ)
+  have hmul_eq :
+      ENNReal.ofReal (2 * aisBound P.horizon
+          (fun τ ↦ Fc τ (abstractEstError P φ E τ))
+          (fun τ ↦ FP τ (abstractEstError P φ E τ) + abstractEstError P φ E (τ + 1))
+          (mdpOptimalValue (abstractMDP P φ) hSel) t) =
+        2 * ENNReal.ofReal (aisBound P.horizon
+          (fun τ ↦ Fc τ (abstractEstError P φ E τ))
+          (fun τ ↦ FP τ (abstractEstError P φ E τ) + abstractEstError P φ E (τ + 1))
+          (mdpOptimalValue (abstractMDP P φ) hSel) t) := by
+    rw [ENNReal.ofReal_mul (by norm_num)]; norm_num
+  rw [heq, ← hmul_eq] at he
+  exact (ENNReal.ofReal_le_ofReal_iff hnonneg).1 he
 
 /-- **Assumption 2 (`ass:lipschitz`)**: concave non-decreasing smoothness moduli `F^P_t, F^c_t` on
 the original state space `(S, d_S)`. -/
@@ -729,7 +780,7 @@ theorem estError_eq_iSup {S : Type u₁} {Y : Type u₂} {A : Type u₃}
     [MeasurableSpace Y] [StandardBorelSpace Y] [MeasurableSpace A]
     (P : POMDPModel S Y A) (E : (t : ℕ) → History Y A t → S) (t : ℕ) :
     estError P E t = ⨆ h : History Y A t, condExpState P t (fun s ↦ dist s (E t h)) h := by
-  rfl
+  exact (by rfl : estError P E t = _)
 
 theorem estError_le {S : Type u₁} {Y : Type u₂} {A : Type u₃}
     [PseudoMetricSpace S] [MeasurableSpace S] [StandardBorelSpace S] [Nonempty S]
@@ -756,9 +807,8 @@ theorem finiteEstimationError_mk {S : Type u₁} {Y : Type u₂} {A : Type u₃}
     (hBdd : ∀ t < P.horizon,
       BddAbove (Set.range fun h : History Y A t ↦
         condExpState P t (fun s ↦ dist s (E t h)) h)) :
-    FiniteEstimationError P E where
-  integrable_dist := hInt
-  bddAbove := hBdd
+    FiniteEstimationError P E :=
+  (⟨hInt, hBdd⟩ : FiniteEstimationError P E)
 
 /-- Certainty equivalent policy `μ^ℰ_t(h_t) = π^M_t(ℰ_t(h_t))` on the original MDP `M`
 (eq. `eq:cert_equiv`). -/
@@ -770,7 +820,7 @@ def cePolicy {S : Type u₁} {Y : Type u₂} {A : Type u₃}
   mdpOptimalPolicy P.toMDP hSel t (E t h)
 
 /-- **Theorem 1 (`thm:main_theorem`, Main sub-optimality bound without state abstraction)**:
-Direct specialization of Theorem 2 to `S̃ = S` and `φ(s) = s`. -/
+Direct specialization of Theorem 2 to `S̃ = S` and `φ(s) = s` in `ℝ≥0∞`. -/
 theorem theorem_1_main {S : Type u₁} {Y : Type u₂} {A : Type u₃}
     [PseudoMetricSpace S] [PolishSpace S] [MeasurableSpace S] [BorelSpace S]
     [StandardBorelSpace S] [Nonempty S]
@@ -781,14 +831,50 @@ theorem theorem_1_main {S : Type u₁} {Y : Type u₂} {A : Type u₃}
     (hSel : SatisfiesMeasurableSelection P.toMDP)
     (hSmooth : SmoothnessAssumption P FP Fc)
     (hFin : FiniteEstimationError P E)
-    (hLip : ∀ τ, τ + 1 < P.horizon →
+    {t : ℕ} (ht : t < P.horizon) (h : History Y A t) :
+    ENNReal.ofReal (pomdpPolicyValue P (cePolicy P E hSel) t h - pomdpOptimalValue P t h) ≤
+      2 * aisEBound P.horizon
+        (fun τ ↦ Fc τ (estError P E τ))
+        (fun τ ↦ FP τ (estError P E τ) + estError P E (τ + 1))
+        (mdpOptimalValue P.toMDP hSel) t := by
+  dsimp only [estError, SmoothnessAssumption, FiniteEstimationError] at hSmooth hFin ⊢
+  have hid : abstractMDP P (StateAbstraction.id S) = P.toMDP := abstractMDP_id P
+  have hSel' : SatisfiesMeasurableSelection (abstractMDP P (StateAbstraction.id S)) := by
+    rwa [hid]
+  have hval_eq :
+      mdpOptimalValue (abstractMDP P (StateAbstraction.id S)) hSel' =
+        mdpOptimalValue P.toMDP hSel := by
+    congr 1
+  have hthm := theorem_2_main_abstract P (StateAbstraction.id S) hEMeas hSel' hSmooth hFin ht h
+  have hpol : abstractCEPolicy P (StateAbstraction.id S) E hSel' = cePolicy P E hSel := by
+    funext τ h'
+    dsimp only [abstractCEPolicy, cePolicy]
+    congr 1
+  rw [hpol, hval_eq] at hthm
+  exact hthm
+
+/-- Real-valued specialization of `theorem_1_main` when `δ_τ = 0` or `Lip(V^M_{τ+1}) < ∞` for
+`τ ≥ t`. -/
+theorem theorem_1_main_real {S : Type u₁} {Y : Type u₂} {A : Type u₃}
+    [PseudoMetricSpace S] [PolishSpace S] [MeasurableSpace S] [BorelSpace S]
+    [StandardBorelSpace S] [Nonempty S]
+    [MeasurableSpace Y] [StandardBorelSpace Y] [Nonempty Y]
+    [MeasurableSpace A] [Nonempty A]
+    (P : POMDPModel S Y A) {FP Fc : ℕ → ℝ → ℝ}
+    {E : (t : ℕ) → History Y A t → S} (hEMeas : ∀ t : ℕ, Measurable (E t))
+    (hSel : SatisfiesMeasurableSelection P.toMDP)
+    (hSmooth : SmoothnessAssumption P FP Fc)
+    (hFin : FiniteEstimationError P E)
+    {t : ℕ} (ht : t < P.horizon)
+    (hLip : ∀ τ, t ≤ τ → τ + 1 < P.horizon →
       FP τ (estError P E τ) + estError P E (τ + 1) = 0 ∨
         MeasureTheory.lipENorm (mdpOptimalValue P.toMDP hSel (τ + 1)) ≠ ⊤)
-    {t : ℕ} (ht : t < P.horizon) (h : History Y A t) :
-    let ε : ℕ → ℝ := fun τ ↦ Fc τ (estError P E τ)
-    let δ : ℕ → ℝ := fun τ ↦ FP τ (estError P E τ) + estError P E (τ + 1)
+    (h : History Y A t) :
     pomdpPolicyValue P (cePolicy P E hSel) t h - pomdpOptimalValue P t h ≤
-      2 * aisBound P.horizon ε δ (mdpOptimalValue P.toMDP hSel) t := by
+      2 * aisBound P.horizon
+        (fun τ ↦ Fc τ (estError P E τ))
+        (fun τ ↦ FP τ (estError P E τ) + estError P E (τ + 1))
+        (mdpOptimalValue P.toMDP hSel) t := by
   dsimp only [estError, SmoothnessAssumption, FiniteEstimationError] at hSmooth hFin hLip ⊢
   have hid : abstractMDP P (StateAbstraction.id S) = P.toMDP := abstractMDP_id P
   have hSel' : SatisfiesMeasurableSelection (abstractMDP P (StateAbstraction.id S)) := by
@@ -797,16 +883,16 @@ theorem theorem_1_main {S : Type u₁} {Y : Type u₂} {A : Type u₃}
       mdpOptimalValue (abstractMDP P (StateAbstraction.id S)) hSel' =
         mdpOptimalValue P.toMDP hSel := by
     congr 1
-  have hLip' : ∀ τ, τ + 1 < P.horizon →
+  have hLip' : ∀ τ, t ≤ τ → τ + 1 < P.horizon →
       FP τ (abstractEstError P (StateAbstraction.id S) E τ) +
           abstractEstError P (StateAbstraction.id S) E (τ + 1) = 0 ∨
         MeasureTheory.lipENorm
           (mdpOptimalValue (abstractMDP P (StateAbstraction.id S)) hSel' (τ + 1)) ≠ ⊤ := by
-    intro τ hτ
+    intro τ hτt hτ
     rw [hval_eq]
-    exact hLip τ hτ
-  have hthm := theorem_2_main_abstract P (StateAbstraction.id S) hEMeas hSel' hSmooth hFin
-    hLip' ht h
+    exact hLip τ hτt hτ
+  have hthm := theorem_2_main_abstract_real P (StateAbstraction.id S) hEMeas hSel' hSmooth hFin
+    ht hLip' h
   have hpol : abstractCEPolicy P (StateAbstraction.id S) E hSel' = cePolicy P E hSel := by
     funext τ h'
     dsimp only [abstractCEPolicy, cePolicy]
@@ -855,22 +941,21 @@ private lemma mdpAbstractMDP_zero_bounds {S : Type u₁} {A : Type u₂} {S' : T
     (hLipP : ∀ t, t + 1 < M.horizon → ∀ s s' a,
       TauCeti.wassersteinEDist 1 ((M.kernel t (s, a)).map φ.phi) ((M.kernel t (s', a)).map φ.phi) ≤
         ENNReal.ofReal (FP t (dist (φ.phi s) (φ.phi s'))))
-    (hDeltaNonneg : ∀ t, t + 1 < M.horizon → 0 ≤ FP t 0)
-    (hSelM : SatisfiesMeasurableSelection M)
-    (hSelAbs : SatisfiesMeasurableSelection (mdpAbstractMDP M φ))
-    (hLip : ∀ τ, τ + 1 < M.horizon →
-      FP τ 0 = 0 ∨
-        MeasureTheory.lipENorm (mdpOptimalValue (mdpAbstractMDP M φ) hSelAbs (τ + 1)) ≠ ⊤) :
-    ∀ (k t : ℕ), t < M.horizon → M.horizon - t = k + 1 → ∀ (s : S),
-      (mdpPolicyValue M
-          (fun τ s' ↦ mdpOptimalPolicy (mdpAbstractMDP M φ) hSelAbs τ (φ.phi s')) t s -
-        mdpOptimalValue (mdpAbstractMDP M φ) hSelAbs t (φ.phi s) ≤
-          aisBound M.horizon (fun τ ↦ Fc τ 0) (fun τ ↦ FP τ 0)
-            (mdpOptimalValue (mdpAbstractMDP M φ) hSelAbs) t) ∧
-      (mdpOptimalValue (mdpAbstractMDP M φ) hSelAbs t (φ.phi s) -
-        mdpOptimalValue M hSelM t s ≤
-          aisBound M.horizon (fun τ ↦ Fc τ 0) (fun τ ↦ FP τ 0)
-            (mdpOptimalValue (mdpAbstractMDP M φ) hSelAbs) t) := by
+    (hSelAbs : SatisfiesMeasurableSelection (mdpAbstractMDP M φ)) :
+    ∀ (k t : ℕ), t < M.horizon → M.horizon - t = k + 1 →
+      (∀ τ, t ≤ τ → τ + 1 < M.horizon →
+        max 0 (FP τ 0) = 0 ∨
+          MeasureTheory.lipENorm (mdpOptimalValue (mdpAbstractMDP M φ) hSelAbs (τ + 1)) ≠ ⊤) →
+      ∀ (s : S),
+        (mdpPolicyValue M
+            (fun τ s' ↦ mdpOptimalPolicy (mdpAbstractMDP M φ) hSelAbs τ (φ.phi s')) t s -
+          mdpOptimalValue (mdpAbstractMDP M φ) hSelAbs t (φ.phi s) ≤
+            aisBound M.horizon (fun τ ↦ Fc τ 0) (fun τ ↦ max 0 (FP τ 0))
+              (mdpOptimalValue (mdpAbstractMDP M φ) hSelAbs) t) ∧
+        (∀ (π : MarkovPolicy S A), MeasurableMarkovPolicy π →
+          mdpOptimalValue (mdpAbstractMDP M φ) hSelAbs t (φ.phi s) - mdpPolicyValue M π t s ≤
+            aisBound M.horizon (fun τ ↦ Fc τ 0) (fun τ ↦ max 0 (FP τ 0))
+              (mdpOptimalValue (mdpAbstractMDP M φ) hSelAbs) t) := by
   let M' := mdpAbstractMDP M φ
   let πbar : MarkovPolicy S A := fun τ s' ↦ mdpOptimalPolicy M' hSelAbs τ (φ.phi s')
   have hπbar_meas : MeasurableMarkovPolicy πbar := fun τ ↦
@@ -901,7 +986,7 @@ private lemma mdpAbstractMDP_zero_bounds {S : Type u₁} {A : Type u₂} {S' : T
       _ = Fc t 0 := by simp
   have hap2_det : ∀ t, t + 1 < M.horizon → ∀ s a,
       TauCeti.wassersteinEDist 1 ((M.kernel t (s, a)).map φ.phi) (M'.kernel t (φ.phi s, a)) ≤
-        ENNReal.ofReal (FP t 0) := by
+        ENNReal.ofReal (max 0 (FP t 0)) := by
     intro t ht s a
     let κa : Kernel S S' :=
       Kernel.comap ((M.kernel t).map φ.phi) (fun s' : S ↦ (s', a))
@@ -929,21 +1014,22 @@ private lemma mdpAbstractMDP_zero_bounds {S : Type u₁} {A : Type u₂} {S' : T
         ≤ ∫⁻ s', TauCeti.wassersteinEDist 1 ((M.kernel t (s, a)).map φ.phi)
             (κa s') ∂φ.liftKernelP t (φ.phi s) :=
           MeasureTheory.wassersteinEDist_one_comp_right_le_lintegral _ _ _
-      _ ≤ ∫⁻ _ : S, ENNReal.ofReal (FP t 0) ∂φ.liftKernelP t (φ.phi s) := by
+      _ ≤ ∫⁻ _ : S, ENNReal.ofReal (max 0 (FP t 0)) ∂φ.liftKernelP t (φ.phi s) := by
           refine lintegral_mono_ae ?_
           filter_upwards [hae] with s' hs'
           dsimp only [κa]
           rw [Kernel.comap_apply]
           have hlip := hLipP t ht s s' a
           rw [hs', dist_self] at hlip
+          refine le_trans ?_ (ENNReal.ofReal_le_ofReal (le_max_right 0 _))
           simpa only [Kernel.map_apply _ φ.phiMeasurable] using hlip
-      _ = ENNReal.ofReal (FP t 0) := by simp
+      _ = ENNReal.ofReal (max 0 (FP t 0)) := by simp
   intro k
   induction k with
   | zero =>
-    intro t ht hkt s
+    intro t ht hkt _ s
     have hlast : t + 1 = M.horizon := by omega
-    rw [aisBound_last (fun τ ↦ Fc τ 0) (fun τ ↦ FP τ 0) _ hlast]
+    rw [aisBound_last (fun τ ↦ Fc τ 0) (fun τ ↦ max 0 (FP τ 0)) _ hlast]
     refine ⟨?_, ?_⟩
     · rw [mdpPolicyValue_eq M πbar ht s, hlast]
       simp only [mdpPolicyValue_horizon, integral_zero, add_zero]
@@ -953,26 +1039,22 @@ private lemma mdpAbstractMDP_zero_bounds {S : Type u₁} {A : Type u₂} {S' : T
       rw [hbell, hv_hor]
       simp only [integral_zero, add_zero]
       exact (abs_le.1 (hap1_det t ht s (πbar t s))).2
-    · set aStar := mdpOptimalPolicy M hSelM t s
-      have hbell_m := mdpOptimalValue_eq_bellman M hSelM ht s
-      have hv_m_hor : mdpOptimalValue M hSelM (t + 1) = fun _ ↦ 0 := by
-        funext s'; rw [hlast]; exact mdpOptimalValue_horizon M hSelM s'
-      rw [hv_m_hor] at hbell_m
-      simp only [integral_zero, add_zero] at hbell_m
-      have hbell_a := mdpOptimalValue_le_bellman M' hSelAbs ht (φ.phi s) aStar
+    · intro π _
+      rw [mdpPolicyValue_eq M π ht s, hlast]
+      simp only [mdpPolicyValue_horizon, integral_zero, add_zero]
+      have hbell_a := mdpOptimalValue_le_bellman M' hSelAbs ht (φ.phi s) (π t s)
       have hv_a_hor : mdpOptimalValue M' hSelAbs (t + 1) = fun _ ↦ 0 := by
         funext z'; rw [hlast]; exact mdpOptimalValue_horizon M' hSelAbs z'
       rw [hv_a_hor] at hbell_a
       simp only [integral_zero, add_zero] at hbell_a
-      have hc_le := (abs_le.1 (hap1_det t ht s aStar)).1
-      change mdpOptimalValue M' hSelAbs t (φ.phi s) - mdpOptimalValue M hSelM t s ≤ Fc t 0
-      dsimp only [aStar] at hbell_m hbell_a hc_le
+      have hc_le := (abs_le.1 (hap1_det t ht s (π t s))).1
+      change mdpOptimalValue M' hSelAbs t (φ.phi s) - M.cost t s (π t s) ≤ Fc t 0
       linarith
   | succ k ih =>
-    intro t ht hkt s
+    intro t ht hkt hLip s
     have ht1 : t + 1 < M.horizon := by omega
     have hkt1 : M.horizon - (t + 1) = k + 1 := by omega
-    rw [aisBound_step (fun τ ↦ Fc τ 0) (fun τ ↦ FP τ 0) _ ht1]
+    rw [aisBound_step (fun τ ↦ Fc τ 0) (fun τ ↦ max 0 (FP τ 0)) _ ht1]
     have hV_meas : Measurable (mdpOptimalValue M' hSelAbs (t + 1)) :=
       measurable_mdpOptimalValue M' hSelAbs (t + 1)
     have hV_bdd : ∀ z', |mdpOptimalValue M' hSelAbs (t + 1) z'| ≤
@@ -981,7 +1063,7 @@ private lemma mdpAbstractMDP_zero_bounds {S : Type u₁} {A : Type u₂} {S' : T
     have hkr : ∀ a : A,
         |∫ s', mdpOptimalValue M' hSelAbs (t + 1) (φ.phi s') ∂M.kernel t (s, a) -
           ∫ z', mdpOptimalValue M' hSelAbs (t + 1) z' ∂M'.kernel t (φ.phi s, a)| ≤
-        FP t 0 * lipConst (mdpOptimalValue M' hSelAbs (t + 1)) := by
+        max 0 (FP t 0) * lipConst (mdpOptimalValue M' hSelAbs (t + 1)) := by
       intro a
       rw [← integral_map φ.phiMeasurable.aemeasurable hV_meas.aestronglyMeasurable]
       have hint1 :
@@ -994,7 +1076,7 @@ private lemma mdpAbstractMDP_zero_bounds {S : Type u₁} {A : Type u₂} {S' : T
           (((M'.horizon - (t + 1) : ℕ) : ℝ) * M'.costBound)
           (.of_forall fun z' ↦ by rw [Real.norm_eq_abs]; exact hV_bdd z')
       exact abs_integral_sub_integral_le_lipConst_of_wassersteinEDist_one_le
-        hint1 hint2 (hDeltaNonneg t ht1) (hap2_det t ht1 s a) (hLip t ht1)
+        hint1 hint2 (le_max_left 0 _) (hap2_det t ht1 s a) (hLip t le_rfl ht1)
     refine ⟨?_, ?_⟩
     · rw [mdpPolicyValue_eq M πbar ht s, mdpOptimalValue_eq_bellman M' hSelAbs ht (φ.phi s)]
       have hc_le := (abs_le.1 (hap1_det t ht s (πbar t s))).2
@@ -1011,58 +1093,92 @@ private lemma mdpAbstractMDP_zero_bounds {S : Type u₁} {A : Type u₂} {S' : T
           (.of_forall fun s' ↦ by rw [Real.norm_eq_abs]; exact hV_bdd _)
       have hfut : ∫ s', mdpPolicyValue M πbar (t + 1) s' ∂M.kernel t (s, πbar t s) -
             ∫ s', mdpOptimalValue M' hSelAbs (t + 1) (φ.phi s') ∂M.kernel t (s, πbar t s) ≤
-          aisBound M.horizon (fun τ ↦ Fc τ 0) (fun τ ↦ FP τ 0)
+          aisBound M.horizon (fun τ ↦ Fc τ 0) (fun τ ↦ max 0 (FP τ 0))
             (mdpOptimalValue M' hSelAbs) (t + 1) := by
         rw [← integral_sub hint_w hint_v]
         calc ∫ s', (mdpPolicyValue M πbar (t + 1) s' -
               mdpOptimalValue M' hSelAbs (t + 1) (φ.phi s')) ∂M.kernel t (s, πbar t s)
-            ≤ ∫ _ : S, aisBound M.horizon (fun τ ↦ Fc τ 0) (fun τ ↦ FP τ 0)
+            ≤ ∫ _ : S, aisBound M.horizon (fun τ ↦ Fc τ 0) (fun τ ↦ max 0 (FP τ 0))
                 (mdpOptimalValue M' hSelAbs) (t + 1) ∂M.kernel t (s, πbar t s) :=
               integral_mono (hint_w.sub hint_v) (integrable_const _) fun s' ↦
-                (ih (t + 1) ht1 hkt1 s').1
-          _ = aisBound M.horizon (fun τ ↦ Fc τ 0) (fun τ ↦ FP τ 0)
+                (ih (t + 1) ht1 hkt1 (fun τ hτ ↦ hLip τ (by omega)) s').1
+          _ = aisBound M.horizon (fun τ ↦ Fc τ 0) (fun τ ↦ max 0 (FP τ 0))
                 (mdpOptimalValue M' hSelAbs) (t + 1) := by simp
       dsimp only [πbar] at hc_le hkr_le hfut ⊢
       linarith
-    · set aStar := mdpOptimalPolicy M hSelM t s
-      have hbell_m := mdpOptimalValue_eq_bellman M hSelM ht s
-      have hbell_a := mdpOptimalValue_le_bellman M' hSelAbs ht (φ.phi s) aStar
-      have hc_le := (abs_le.1 (hap1_det t ht s aStar)).1
-      have hkr_le := (abs_le.1 (hkr aStar)).1
+    · intro π hπ
+      rw [mdpPolicyValue_eq M π ht s]
+      have hbell_a := mdpOptimalValue_le_bellman M' hSelAbs ht (φ.phi s) (π t s)
+      have hc_le := (abs_le.1 (hap1_det t ht s (π t s))).1
+      have hkr_le := (abs_le.1 (hkr (π t s))).1
       have hint_v : Integrable (fun s' ↦ mdpOptimalValue M' hSelAbs (t + 1) (φ.phi s'))
-          (M.kernel t (s, aStar)) :=
+          (M.kernel t (s, π t s)) :=
         Integrable.of_bound (hV_meas.comp φ.phiMeasurable).aestronglyMeasurable
           (((M'.horizon - (t + 1) : ℕ) : ℝ) * M'.costBound)
           (.of_forall fun s' ↦ by rw [Real.norm_eq_abs]; exact hV_bdd _)
-      have hint_m : Integrable (mdpOptimalValue M hSelM (t + 1)) (M.kernel t (s, aStar)) :=
-        Integrable.of_bound (measurable_mdpOptimalValue M hSelM (t + 1)).aestronglyMeasurable
+      have hint_pi : Integrable (mdpPolicyValue M π (t + 1)) (M.kernel t (s, π t s)) :=
+        Integrable.of_bound (measurable_mdpPolicyValue M hπ (t + 1)).aestronglyMeasurable
           (((M.horizon - (t + 1) : ℕ) : ℝ) * M.costBound)
           (.of_forall fun s' ↦ by
-            rw [Real.norm_eq_abs]; exact abs_mdpOptimalValue_le M hSelM (t + 1) s')
-      have hfut : ∫ s', mdpOptimalValue M' hSelAbs (t + 1) (φ.phi s') ∂M.kernel t (s, aStar) -
-            ∫ s', mdpOptimalValue M hSelM (t + 1) s' ∂M.kernel t (s, aStar) ≤
-          aisBound M.horizon (fun τ ↦ Fc τ 0) (fun τ ↦ FP τ 0)
+            rw [Real.norm_eq_abs]; exact abs_mdpPolicyValue_le M hπ (t + 1) s')
+      have hfut : ∫ s', mdpOptimalValue M' hSelAbs (t + 1) (φ.phi s') ∂M.kernel t (s, π t s) -
+            ∫ s', mdpPolicyValue M π (t + 1) s' ∂M.kernel t (s, π t s) ≤
+          aisBound M.horizon (fun τ ↦ Fc τ 0) (fun τ ↦ max 0 (FP τ 0))
             (mdpOptimalValue M' hSelAbs) (t + 1) := by
-        rw [← integral_sub hint_v hint_m]
+        rw [← integral_sub hint_v hint_pi]
         calc ∫ s', (mdpOptimalValue M' hSelAbs (t + 1) (φ.phi s') -
-              mdpOptimalValue M hSelM (t + 1) s') ∂M.kernel t (s, aStar)
-            ≤ ∫ _ : S, aisBound M.horizon (fun τ ↦ Fc τ 0) (fun τ ↦ FP τ 0)
-                (mdpOptimalValue M' hSelAbs) (t + 1) ∂M.kernel t (s, aStar) :=
-              integral_mono (hint_v.sub hint_m) (integrable_const _) fun s' ↦
-                (ih (t + 1) ht1 hkt1 s').2
-          _ = aisBound M.horizon (fun τ ↦ Fc τ 0) (fun τ ↦ FP τ 0)
+              mdpPolicyValue M π (t + 1) s') ∂M.kernel t (s, π t s)
+            ≤ ∫ _ : S, aisBound M.horizon (fun τ ↦ Fc τ 0) (fun τ ↦ max 0 (FP τ 0))
+                (mdpOptimalValue M' hSelAbs) (t + 1) ∂M.kernel t (s, π t s) :=
+              integral_mono (hint_v.sub hint_pi) (integrable_const _) fun s' ↦
+                (ih (t + 1) ht1 hkt1 (fun τ hτ ↦ hLip τ (by omega)) s').2 π hπ
+          _ = aisBound M.horizon (fun τ ↦ Fc τ 0) (fun τ ↦ max 0 (FP τ 0))
                 (mdpOptimalValue M' hSelAbs) (t + 1) := by simp
-      change mdpOptimalValue M' hSelAbs t (φ.phi s) - mdpOptimalValue M hSelM t s ≤
-          Fc t 0 + FP t 0 * lipConst (mdpOptimalValue M' hSelAbs (t + 1)) +
-            aisBound M.horizon (fun τ ↦ Fc τ 0) (fun τ ↦ FP τ 0)
+      change mdpOptimalValue M' hSelAbs t (φ.phi s) -
+          (M.cost t s (π t s) + ∫ s', mdpPolicyValue M π (t + 1) s' ∂M.kernel t (s, π t s)) ≤
+          Fc t 0 + max 0 (FP t 0) * lipConst (mdpOptimalValue M' hSelAbs (t + 1)) +
+            aisBound M.horizon (fun τ ↦ Fc τ 0) (fun τ ↦ max 0 (FP τ 0))
               (mdpOptimalValue M' hSelAbs) (t + 1)
-      dsimp only [aStar] at hbell_m hbell_a hc_le hkr_le hfut ⊢
       linarith
 
+/-- Real-valued specialization of `corollary_1_eta_zero` when `max 0 (F^P_τ(0)) = 0` or
+`Lip(V^{M̃}_{τ+1}) < ∞` for `τ ≥ t` (requiring only `hSelAbs`, with no measurable-selection
+assumption on `M`). -/
+theorem corollary_1_eta_zero_real {S : Type u₁} {A : Type u₂} {S' : Type u₃}
+    [MeasurableSpace S] [MeasurableSpace A] [Nonempty A]
+    [PseudoMetricSpace S'] [PolishSpace S'] [MeasurableSpace S'] [BorelSpace S']
+    (M : MDPModel S A) (φ : StateAbstraction S S') {FP Fc : ℕ → ℝ → ℝ}
+    (hLipC : ∀ t < M.horizon, ∀ s s' a,
+      |M.cost t s a - M.cost t s' a| ≤ Fc t (dist (φ.phi s) (φ.phi s')))
+    (hLipP : ∀ t, t + 1 < M.horizon → ∀ s s' a,
+      TauCeti.wassersteinEDist 1 ((M.kernel t (s, a)).map φ.phi) ((M.kernel t (s', a)).map φ.phi) ≤
+        ENNReal.ofReal (FP t (dist (φ.phi s) (φ.phi s'))))
+    (hSelAbs : SatisfiesMeasurableSelection (mdpAbstractMDP M φ))
+    {t : ℕ} (ht : t < M.horizon)
+    (hLip : ∀ τ, t ≤ τ → τ + 1 < M.horizon →
+      max 0 (FP τ 0) = 0 ∨
+        MeasureTheory.lipENorm (mdpOptimalValue (mdpAbstractMDP M φ) hSelAbs (τ + 1)) ≠ ⊤)
+    (s : S) :
+    mdpPolicyValue M
+        (fun τ s' ↦ mdpOptimalPolicy (mdpAbstractMDP M φ) hSelAbs τ (φ.phi s')) t s -
+        mdpInfOptimalValue M t s ≤
+      2 * aisBound M.horizon (fun τ ↦ Fc τ 0) (fun τ ↦ max 0 (FP τ 0))
+        (mdpOptimalValue (mdpAbstractMDP M φ) hSelAbs) t := by
+  have hk : M.horizon - t = (M.horizon - (t + 1)) + 1 := by omega
+  have h := mdpAbstractMDP_zero_bounds M φ hLipC hLipP hSelAbs (M.horizon - (t + 1)) t ht hk hLip s
+  have hlow : mdpOptimalValue (mdpAbstractMDP M φ) hSelAbs t (φ.phi s) -
+      aisBound M.horizon (fun τ ↦ Fc τ 0) (fun τ ↦ max 0 (FP τ 0))
+        (mdpOptimalValue (mdpAbstractMDP M φ) hSelAbs) t ≤
+      mdpInfOptimalValue M t s := by
+    refine le_mdpInfOptimalValue M t s fun π hπ ↦ ?_
+    linarith [h.2 π hπ]
+  linarith [h.1]
+
 /-- **Corollary 1 (`cor:eta_zero`, Finite-horizon abstract-MDP policy transfer bound)**:
-When `Y_t = S_t` and `ℰ_t(h_t) = φ(s_t)` (`η_t = 0`), the lifted abstract optimal policy
-`π̄_t(s) = π^{M̃}_t(φ(s))` satisfies `V^{M, π̄}_t(s) - V^M_t(s) ≤ 2 α_t` with `ε_t = F^c_t(0)`
-and `δ_t = F^P_t(0)`. -/
+Under Assumptions 4 (`hSelAbs`) and 5 (`hLipC`, `hLipP`) alone (with no measurable-selection
+assumption on `M` and no finite-Lipschitz guard), the lifted abstract optimal policy
+`π̄_t(s) = π^{M̃}_t(φ(s))` satisfies `V^{M, π̄}_t(s) - V^M_t(s) ≤ 2 α_t` in `ℝ≥0∞` with
+`ε_t = F^c_t(0)` and `δ_t = F^P_t(0)`. -/
 theorem corollary_1_eta_zero {S : Type u₁} {A : Type u₂} {S' : Type u₃}
     [MeasurableSpace S] [MeasurableSpace A] [Nonempty A]
     [PseudoMetricSpace S'] [PolishSpace S'] [MeasurableSpace S'] [BorelSpace S']
@@ -1072,23 +1188,57 @@ theorem corollary_1_eta_zero {S : Type u₁} {A : Type u₂} {S' : Type u₃}
     (hLipP : ∀ t, t + 1 < M.horizon → ∀ s s' a,
       TauCeti.wassersteinEDist 1 ((M.kernel t (s, a)).map φ.phi) ((M.kernel t (s', a)).map φ.phi) ≤
         ENNReal.ofReal (FP t (dist (φ.phi s) (φ.phi s'))))
-    (hDeltaNonneg : ∀ t, t + 1 < M.horizon → 0 ≤ FP t 0)
-    (hSelM : SatisfiesMeasurableSelection M)
     (hSelAbs : SatisfiesMeasurableSelection (mdpAbstractMDP M φ))
-    (hLip : ∀ τ, τ + 1 < M.horizon →
-      FP τ 0 = 0 ∨
-        MeasureTheory.lipENorm (mdpOptimalValue (mdpAbstractMDP M φ) hSelAbs (τ + 1)) ≠ ⊤)
     {t : ℕ} (ht : t < M.horizon) (s : S) :
-    let πbar : MarkovPolicy S A :=
-      fun τ s' ↦ mdpOptimalPolicy (mdpAbstractMDP M φ) hSelAbs τ (φ.phi s')
-    let ε : ℕ → ℝ := fun τ ↦ Fc τ 0
-    let δ : ℕ → ℝ := fun τ ↦ FP τ 0
-    mdpPolicyValue M πbar t s - mdpOptimalValue M hSelM t s ≤
-      2 * aisBound M.horizon ε δ (mdpOptimalValue (mdpAbstractMDP M φ) hSelAbs) t := by
-  have hk : M.horizon - t = (M.horizon - (t + 1)) + 1 := by omega
-  have h := mdpAbstractMDP_zero_bounds M φ hLipC hLipP hDeltaNonneg
-    hSelM hSelAbs hLip (M.horizon - (t + 1)) t ht hk s
-  linarith [h.1, h.2]
+    ENNReal.ofReal
+        (mdpPolicyValue M
+            (fun τ s' ↦ mdpOptimalPolicy (mdpAbstractMDP M φ) hSelAbs τ (φ.phi s')) t s -
+          mdpInfOptimalValue M t s) ≤
+      2 * aisEBound M.horizon (fun τ ↦ Fc τ 0) (fun τ ↦ FP τ 0)
+        (mdpOptimalValue (mdpAbstractMDP M φ) hSelAbs) t := by
+  have heq_ebound :
+      aisEBound M.horizon (fun τ ↦ Fc τ 0) (fun τ ↦ FP τ 0)
+        (mdpOptimalValue (mdpAbstractMDP M φ) hSelAbs) t =
+      aisEBound M.horizon (fun τ ↦ Fc τ 0) (fun τ ↦ max 0 (FP τ 0))
+        (mdpOptimalValue (mdpAbstractMDP M φ) hSelAbs) t := by
+    rw [aisEBound_of_lt _ _ _ ht, aisEBound_of_lt _ _ _ ht]
+    congr 1
+    refine Finset.sum_congr rfl fun τ _ ↦ ?_
+    have hof : ENNReal.ofReal (FP τ 0) = ENNReal.ofReal (max 0 (FP τ 0)) := by
+      by_cases h : 0 ≤ FP τ 0
+      · rw [max_eq_right h]
+      · have hle : FP τ 0 ≤ 0 := le_of_not_ge h
+        rw [max_eq_left hle, ENNReal.ofReal_of_nonpos hle, ENNReal.ofReal_zero]
+    rw [hof]
+  rw [heq_ebound]
+  by_cases htop :
+      aisEBound M.horizon (fun τ ↦ Fc τ 0) (fun τ ↦ max 0 (FP τ 0))
+        (mdpOptimalValue (mdpAbstractMDP M φ) hSelAbs) t = ⊤
+  · rw [htop, ENNReal.mul_top (by norm_num)]
+    exact le_top
+  · have hLip : ∀ τ, t ≤ τ → τ + 1 < M.horizon →
+        max 0 (FP τ 0) = 0 ∨
+          MeasureTheory.lipENorm (mdpOptimalValue (mdpAbstractMDP M φ) hSelAbs (τ + 1)) ≠ ⊤ :=
+      aisEBound_ne_top_imp htop ht fun _ _ _ ↦ le_max_left 0 _
+    have hreal := corollary_1_eta_zero_real M φ hLipC hLipP hSelAbs ht hLip s
+    have hFc_nonneg : ∀ τ, t ≤ τ → τ < M.horizon → 0 ≤ Fc τ 0 := by
+      intro τ _ hτ
+      have hc := hLipC τ hτ s s (Classical.arbitrary A)
+      simpa using hc
+    have heq := aisEBound_eq_ofReal (T := M.horizon) (ε := fun τ ↦ Fc τ 0)
+      (δ := fun τ ↦ max 0 (FP τ 0)) (V := mdpOptimalValue (mdpAbstractMDP M φ) hSelAbs)
+      ht hFc_nonneg (fun _ _ _ ↦ le_max_left 0 _) hLip
+    calc ENNReal.ofReal (mdpPolicyValue M
+          (fun τ s' ↦ mdpOptimalPolicy (mdpAbstractMDP M φ) hSelAbs τ (φ.phi s')) t s -
+          mdpInfOptimalValue M t s)
+        ≤ ENNReal.ofReal (2 * aisBound M.horizon (fun τ ↦ Fc τ 0) (fun τ ↦ max 0 (FP τ 0))
+            (mdpOptimalValue (mdpAbstractMDP M φ) hSelAbs) t) :=
+          ENNReal.ofReal_le_ofReal hreal
+      _ = 2 * ENNReal.ofReal (aisBound M.horizon (fun τ ↦ Fc τ 0) (fun τ ↦ max 0 (FP τ 0))
+            (mdpOptimalValue (mdpAbstractMDP M φ) hSelAbs) t) := by
+          rw [ENNReal.ofReal_mul (by norm_num)]; norm_num
+      _ = 2 * aisEBound M.horizon (fun τ ↦ Fc τ 0) (fun τ ↦ max 0 (FP τ 0))
+            (mdpOptimalValue (mdpAbstractMDP M φ) hSelAbs) t := by rw [heq]
 
 /-! ### 6. Remark 1 (`rem:lip_linear`): Bellman Lipschitz bound & index-typo witness -/
 
@@ -1218,13 +1368,16 @@ theorem remark_1_bellman_lipschitz {S : Type u₁} {A : Type u₂}
     (mdpOptimalValue_lipschitzWith_step M hSel LP Lc hLipP hLipC ht hfin1)
 
 /-- **Counterexample to the printed `L^P_{t+1}` subscript in Remark 1 (eq. 249)**:
-For a 2-stage deterministic MDP on `S = ℝ`, `A = Unit` with `c_0(s, a) = 0` (`L^c_0 = 0`),
-`c_1(s, a) = max 0 (min 1 s)` (`L^c_1 = 1`), `s_1 = 2 s_0` (`L^P_0 = 2`), and `s_2 = 0`
-(`L^P_1 = 0`), we have `V^M_0(s) = max 0 (min 1 (2 s))` with
-`Lip(V^M_0) = 2 > 0 = L^c_0 + L^P_1 Lip(V^M_1)`. -/
+For a 3-stage deterministic MDP on `S = ℝ`, `A = Unit` with strictly positive Lipschitz constants
+`L^c_0 = 1/4`, `L^c_1 = 1`, `L^c_2 = 1/4` (`c_t(s, a) = L^c_t * max 0 (min 1 s)`), `s_1 = 4 s_0`
+(`L^P_0 = 4 > 0`), and `s_2 = s_1 / 2` (`L^P_1 = 1/2 > 0`), both `t = 0` and `t = 1` are
+constrained by `t + 1 < horizon = 3`, `Lip(V^M_1) ≤ 9/8`, and `Lip(V^M_0) ≥ 4`, while
+`L^c_0 + L^P_1 Lip(V^M_1) ≤ 13/16 < 4 ≤ Lip(V^M_0)`. -/
 theorem remark_1_typo_counterexample :
     ∃ (M : MDPModel ℝ Unit) (hSel : SatisfiesMeasurableSelection M) (LP Lc : ℕ → ℝ≥0),
-      M.horizon = 2 ∧
+      M.horizon = 3 ∧
+      (∀ t, t + 1 < M.horizon → 0 < (LP t : ℝ)) ∧
+      (∀ t < M.horizon, 0 < (Lc t : ℝ)) ∧
       (∀ t, t + 1 < M.horizon → ∀ (s s' : ℝ) (a : Unit),
         TauCeti.wassersteinEDist 1 (M.kernel t (s, a)) (M.kernel t (s', a)) ≤
           ENNReal.ofReal ((LP t : ℝ) * dist s s')) ∧
@@ -1232,130 +1385,108 @@ theorem remark_1_typo_counterexample :
         |M.cost t s a - M.cost t s' a| ≤ (Lc t : ℝ) * dist s s') ∧
       (Lc 0 : ℝ) + (LP 1 : ℝ) * lipConst (mdpOptimalValue M hSel 1) <
         lipConst (mdpOptimalValue M hSel 0) := by
-  let c1 : ℝ → ℝ := fun s ↦ max 0 (min 1 s)
-  have hc1_meas : Measurable c1 := measurable_const.max (measurable_const.min measurable_id)
-  have hc1_bdd : ∀ s : ℝ, |c1 s| ≤ 1 := by
-    intro s
-    rw [abs_le]
-    refine ⟨?_, ?_⟩
-    · have : 0 ≤ c1 s := le_max_left 0 _
-      linarith
-    · dsimp only [c1]
-      exact max_le (by norm_num) (min_le_left 1 s)
-  have hc1_lip : LipschitzWith 1 c1 := by
-    convert (LipschitzWith.const (0 : ℝ)).max
-      ((LipschitzWith.const (1 : ℝ)).min LipschitzWith.id) using 1
+  let clamp : ℝ → ℝ := fun s ↦ max 0 (min 1 s)
+  have hclamp_meas : Measurable clamp := measurable_const.max (measurable_const.min measurable_id)
+  have hclamp_bdd : ∀ s : ℝ, |clamp s| ≤ 1 := fun s ↦ abs_le.2
+    ⟨by have : 0 ≤ clamp s := le_max_left 0 _; linarith, max_le (by norm_num) (min_le_left 1 s)⟩
+  have hclamp_lip : LipschitzWith 1 clamp := by
+    convert (LipschitzWith.const (0 : ℝ)).max ((LipschitzWith.const (1 : ℝ)).min LipschitzWith.id)
+      using 1
     · norm_num
-    · ext x; simp [c1]
+    · ext x; simp [clamp]
+  let LP : ℕ → ℝ≥0 := fun t ↦ if t = 0 then 4 else 1 / 2
+  let Lc : ℕ → ℝ≥0 := fun t ↦ if t = 1 then 1 else 1 / 4
   let M : MDPModel ℝ Unit :=
-    { horizon := 2
-      kernel := fun t ↦
-        Kernel.comap (Kernel.deterministic _root_.id measurable_id)
-          (fun p : ℝ × Unit ↦ if t = 0 then 2 * p.1 else 0)
-          (by
-            by_cases ht : t = 0
-            · simp only [ht, ↓reduceIte]; exact measurable_const.mul measurable_fst
-            · simp only [ht, ↓reduceIte]; exact measurable_const)
+    { horizon := 3
+      kernel := fun t ↦ Kernel.comap (Kernel.deterministic _root_.id measurable_id)
+        (fun p : ℝ × Unit ↦ if t = 0 then 4 * p.1 else if t = 1 then p.1 / 2 else 0)
+        (by split_ifs <;> [exact measurable_const.mul measurable_fst;
+          exact measurable_fst.div_const 2; exact measurable_const])
       isMarkovKernel := fun _ ↦ inferInstance
-      cost := fun t s _ ↦ if t = 1 then c1 s else 0
-      costMeasurable := fun t ↦ by
-        by_cases ht : t = 1
-        · simp only [ht, ↓reduceIte]
-          exact hc1_meas.comp measurable_fst
-        · simp only [ht, ↓reduceIte]
-          exact measurable_const
+      cost := fun t s _ ↦ (Lc t : ℝ) * clamp s
+      costMeasurable := fun t ↦ measurable_const.mul (hclamp_meas.comp measurable_fst)
       costBound := 1
       costBound_nonneg := zero_le_one
       cost_abs_le := fun t _ s _ ↦ by
-        by_cases ht : t = 1
-        · simp only [ht, ↓reduceIte]; exact hc1_bdd s
-        · simp only [ht, ↓reduceIte, abs_zero]; exact zero_le_one }
+        rw [abs_mul, abs_of_nonneg (Lc t).coe_nonneg]
+        have hLc_le : (Lc t : ℝ) ≤ 1 := by dsimp only [Lc]; split_ifs <;> norm_num
+        calc (Lc t : ℝ) * |clamp s|
+            ≤ 1 * 1 := mul_le_mul hLc_le (hclamp_bdd s) (abs_nonneg _) zero_le_one
+          _ = 1 := one_mul 1 }
   have hSel : SatisfiesMeasurableSelection M := by
     intro t _ V hV _
     refine ⟨fun _ ↦ (), measurable_const, ?_, fun s ↦ ?_⟩
     · dsimp only [M]
       simp only [Kernel.comap_apply, Kernel.deterministic_apply, integral_dirac, id_eq]
-      by_cases ht1 : t = 1 <;> by_cases ht0 : t = 0
-      · omega
-      · simp only [ht1, ↓reduceIte, one_ne_zero]
-        exact hc1_meas.add measurable_const
-      · simp only [ht0, ↓reduceIte, zero_ne_one, zero_add]
-        exact hV.comp (measurable_const.mul measurable_id)
-      · simp only [ht1, ht0, ↓reduceIte]
-        exact measurable_const
-    · have hrange : (Set.range fun a : Unit ↦
-          M.cost t s a + ∫ s', V s' ∂M.kernel t (s, a)) =
-          {M.cost t s () + ∫ s', V s' ∂M.kernel t (s, ())} := by
-        ext x
-        simp only [Set.mem_range, Set.mem_singleton_iff]
-        constructor
-        · rintro ⟨⟨⟩, rfl⟩; rfl
-        · rintro rfl; exact ⟨(), rfl⟩
-      rw [hrange]
+      refine (measurable_const.mul hclamp_meas).add ?_
+      split_ifs
+      · exact hV.comp (measurable_const.mul measurable_id)
+      · exact hV.comp (measurable_id.div_const 2)
+      · exact measurable_const
+    · rw [show (Set.range fun a : Unit ↦ M.cost t s a + ∫ s', V s' ∂M.kernel t (s, a)) =
+          {M.cost t s () + ∫ s', V s' ∂M.kernel t (s, ())} by
+        ext x; simp only [Set.mem_range, Set.mem_singleton_iff]
+        exact ⟨by rintro ⟨⟨⟩, rfl⟩; rfl, by rintro rfl; exact ⟨(), rfl⟩⟩]
       exact isGLB_singleton
-  let LP : ℕ → ℝ≥0 := fun t ↦ if t = 0 then 2 else 0
-  let Lc : ℕ → ℝ≥0 := fun t ↦ if t = 1 then 1 else 0
-  refine ⟨M, hSel, LP, Lc, rfl, ?_, ?_, ?_⟩
-  · intro t ht s s' a
-    dsimp only [M] at ht
-    have ht0 : t = 0 := by omega
-    subst ht0
-    simp only [M, LP, ↓reduceIte, NNReal.coe_ofNat, Kernel.comap_apply,
-      Kernel.deterministic_apply, id_eq]
-    rw [TauCeti.wassersteinEDist_dirac_dirac one_ne_zero, edist_dist, Real.dist_eq]
-    have habs : |2 * s - 2 * s'| = 2 * dist s s' := by
-      rw [Real.dist_eq, ← mul_sub, abs_mul, abs_of_pos (by norm_num : (0 : ℝ) < 2)]
-    rw [habs]
-  · intro t ht s s' a
-    by_cases ht1 : t = 1
-    · subst ht1
-      simp only [M, Lc, ↓reduceIte, NNReal.coe_one, one_mul]
-      have h := hc1_lip.dist_le_mul s s'
-      simpa only [NNReal.coe_one, one_mul, Real.dist_eq] using h
-    · simp only [M, Lc, ht1, ↓reduceIte, sub_self, abs_zero, NNReal.coe_zero, zero_mul, le_rfl]
-  · have hV1 : ∀ s : ℝ, mdpOptimalValue M hSel 1 s = c1 s := by
-      intro s
-      have h1lt : 1 < M.horizon := by dsimp [M]; omega
-      rw [mdpOptimalValue_eq_bellman M hSel h1lt s]
-      have hv2 : mdpOptimalValue M hSel 2 = fun _ ↦ 0 := by
-        funext x; exact mdpOptimalValue_horizon M hSel x
-      rw [hv2]
-      simp [M]
-    have hV0 : ∀ s : ℝ, mdpOptimalValue M hSel 0 s = c1 (2 * s) := by
-      intro s
-      have h0lt : 0 < M.horizon := by dsimp [M]; omega
-      rw [mdpOptimalValue_eq_bellman M hSel h0lt s]
-      simp only [M, ↓reduceIte, zero_ne_one, zero_add, Kernel.comap_apply,
-        Kernel.deterministic_apply, integral_dirac, id_eq]
-      exact hV1 (2 * s)
-    simp only [Lc, LP, zero_ne_one, one_ne_zero, ↓reduceIte, NNReal.coe_zero, zero_mul, add_zero]
-    have hnot : ¬ LipschitzWith 1 (mdpOptimalValue M hSel 0) := by
-      intro hLip0
-      have hd := hLip0.dist_le_mul (1 / 2 : ℝ) (0 : ℝ)
-      rw [hV0, hV0] at hd
-      dsimp only [c1] at hd
-      norm_num [Real.dist_eq] at hd
-    have hge : (1 : ℝ≥0∞) ≤ MeasureTheory.lipENorm (mdpOptimalValue M hSel 0) := by
-      refine le_iInf₂ fun K hK ↦ ?_
-      by_contra hlt
-      push Not at hlt
-      have hle1 : K ≤ 1 := le_of_lt (ENNReal.coe_lt_coe.1 hlt)
-      exact hnot (hK.weaken hle1)
-    have hne_top : MeasureTheory.lipENorm (mdpOptimalValue M hSel 0) ≠ ⊤ := by
-      have hLip2 : LipschitzWith 2 (mdpOptimalValue M hSel 0) := by
-        rw [lipschitzWith_iff_dist_le_mul]
-        intro s s'
-        rw [hV0, hV0]
-        calc dist (c1 (2 * s)) (c1 (2 * s'))
-            ≤ (1 : ℝ≥0) * dist (2 * s) (2 * s') := hc1_lip.dist_le_mul _ _
-          _ = 2 * dist s s' := by
-              rw [NNReal.coe_one, one_mul, Real.dist_eq, Real.dist_eq, ← mul_sub, abs_mul,
-                abs_of_pos (by norm_num : (0 : ℝ) < 2)]
-      exact ne_top_of_le_ne_top ENNReal.coe_ne_top (MeasureTheory.lipENorm_le_coe.2 hLip2)
-    have h1_lt : (1 : ℝ) ≤ lipConst (mdpOptimalValue M hSel 0) := by
-      have hto := ENNReal.toReal_mono hne_top hge
-      rw [lipConst_apply]
-      simpa only [ENNReal.toReal_one] using hto
-    linarith
+  have hLP : ∀ t, t + 1 < M.horizon → ∀ (s s' : ℝ) (a : Unit),
+      TauCeti.wassersteinEDist 1 (M.kernel t (s, a)) (M.kernel t (s', a)) ≤
+        ENNReal.ofReal ((LP t : ℝ) * dist s s') := by
+    intro t ht s s' _
+    have hcase : t = 0 ∨ t = 1 := by dsimp only [M] at ht; omega
+    rcases hcase with rfl | rfl
+    · simp only [M, LP, ↓reduceIte, NNReal.coe_ofNat, Kernel.comap_apply,
+        Kernel.deterministic_apply, id_eq]
+      rw [TauCeti.wassersteinEDist_dirac_dirac one_ne_zero, edist_dist, Real.dist_eq,
+        show |4 * s - 4 * s'| = 4 * dist s s' by
+          rw [Real.dist_eq, ← mul_sub, abs_mul, abs_of_pos (by norm_num : (0 : ℝ) < 4)]]
+    · simp only [M, LP, one_ne_zero, ↓reduceIte, NNReal.coe_div, NNReal.coe_one, NNReal.coe_ofNat,
+        Kernel.comap_apply, Kernel.deterministic_apply, id_eq]
+      rw [TauCeti.wassersteinEDist_dirac_dirac one_ne_zero, edist_dist, Real.dist_eq,
+        show |s / 2 - s' / 2| = (1 / 2 : ℝ) * dist s s' by
+          rw [Real.dist_eq, show s / 2 - s' / 2 = (1 / 2 : ℝ) * (s - s') by ring, abs_mul,
+            abs_of_pos (by norm_num : (0 : ℝ) < 1 / 2)]]
+  have hLc : ∀ t < M.horizon, ∀ (s s' : ℝ) (a : Unit),
+      |M.cost t s a - M.cost t s' a| ≤ (Lc t : ℝ) * dist s s' := by
+    intro t _ s s' _; dsimp only [M]
+    rw [← mul_sub, abs_mul, abs_of_nonneg (Lc t).coe_nonneg]
+    simpa only [NNReal.coe_one, one_mul, Real.dist_eq] using
+      mul_le_mul_of_nonneg_left (hclamp_lip.dist_le_mul s s') (Lc t).coe_nonneg
+  refine ⟨M, hSel, LP, Lc, rfl, fun t _ ↦ by dsimp [LP]; split_ifs <;> norm_num,
+    fun t _ ↦ by dsimp [Lc]; split_ifs <;> norm_num, hLP, hLc, ?_⟩
+  have hV3 : mdpOptimalValue M hSel 3 = fun _ ↦ 0 := funext (mdpOptimalValue_horizon M hSel)
+  have hV2_le : lipConst (mdpOptimalValue M hSel 2) ≤ 1 / 4 := by
+    have h := remark_1_bellman_lipschitz M hSel LP Lc hLP hLc (t := 2) (by dsimp [M]; omega)
+    rw [hV3, lipConst_apply (f := fun _ : ℝ ↦ (0 : ℝ)), MeasureTheory.lipENorm_const] at h
+    simpa [Lc] using h
+  have hV1_le : lipConst (mdpOptimalValue M hSel 1) ≤ 9 / 8 := by
+    have h := remark_1_bellman_lipschitz M hSel LP Lc hLP hLc (t := 1) (by dsimp [M]; omega)
+    rw [show (LP 1 : ℝ) = 1 / 2 by simp [LP], show (Lc 1 : ℝ) = 1 by simp [Lc]] at h; linarith
+  have hV2 : ∀ s : ℝ, mdpOptimalValue M hSel 2 s = (1 / 4 : ℝ) * clamp s := fun s ↦ by
+    rw [mdpOptimalValue_eq_bellman M hSel (by dsimp [M]; omega) s, hV3]
+    simp [M, Lc, Kernel.comap_apply, Kernel.deterministic_apply]
+  have hV1 : ∀ s : ℝ, mdpOptimalValue M hSel 1 s =
+      clamp s + (1 / 4 : ℝ) * clamp (s / 2) := fun s ↦ by
+    rw [mdpOptimalValue_eq_bellman M hSel (by dsimp [M]; omega) s]
+    simp only [M, Kernel.comap_apply, Kernel.deterministic_apply, integral_dirac, id_eq]
+    rw [hV2]; simp [Lc]
+  have hV0 : ∀ s : ℝ, mdpOptimalValue M hSel 0 s =
+      (1 / 4 : ℝ) * clamp s + (clamp (4 * s) + (1 / 4 : ℝ) * clamp (4 * s / 2)) := fun s ↦ by
+    rw [mdpOptimalValue_eq_bellman M hSel (by dsimp [M]; omega) s]
+    simp only [M, Kernel.comap_apply, Kernel.deterministic_apply, integral_dirac, id_eq]
+    rw [hV1]; simp [Lc]
+  have hnot : ¬ LipschitzWith 4 (mdpOptimalValue M hSel 0) := fun hLip0 ↦ by
+    have hd := hLip0.dist_le_mul (1 / 4 : ℝ) (0 : ℝ)
+    rw [hV0, hV0] at hd; dsimp only [clamp] at hd; norm_num [Real.dist_eq] at hd
+  have hge : (4 : ℝ≥0∞) ≤ MeasureTheory.lipENorm (mdpOptimalValue M hSel 0) :=
+    le_iInf₂ fun K hK ↦ by
+      by_contra hlt; push Not at hlt
+      exact hnot (hK.weaken (le_of_lt (ENNReal.coe_lt_coe.1 hlt)))
+  have hne_top : MeasureTheory.lipENorm (mdpOptimalValue M hSel 0) ≠ ⊤ :=
+    lipENorm_mdpOptimalValue_ne_top M hSel LP Lc hLP hLc (t := 0) (by dsimp [M]; omega)
+  have h4_le : (4 : ℝ) ≤ lipConst (mdpOptimalValue M hSel 0) := by
+    rw [lipConst_apply]
+    simpa only [show ((4 : ℝ≥0∞)).toReal = (4 : ℝ) by norm_num] using
+      ENNReal.toReal_mono hne_top hge
+  rw [show (Lc 0 : ℝ) = 1 / 4 by simp [Lc], show (LP 1 : ℝ) = 1 / 2 by simp [LP]]; linarith
 
 end Papers.arxiv_2602_02814

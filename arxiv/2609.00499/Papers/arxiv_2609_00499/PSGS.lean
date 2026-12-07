@@ -13,14 +13,6 @@ module
 public import Papers.arxiv_2609_00499.FPCArithmetic
 public import Papers.arxiv_2609_00499.SchreierSims
 
-import all Papers.arxiv_2609_00499.FPCArithmetic
-import all Papers.arxiv_2609_00499.FPCSifp
-import all Papers.arxiv_2609_00499.FPCSubst
-import all Papers.arxiv_2609_00499.FPC
-import all Papers.arxiv_2609_00499.TupleEncoding
-import all Papers.arxiv_2609_00499.Logics
-import all Papers.arxiv_2609_00499.SchreierSims
-
 /-!
 # Partially Strong Generating Sets and Logical Sifting (`sec:subgroup_comp`, §§4.1–4.2)
 
@@ -37,7 +29,7 @@ formulas from Sections 4.1–4.2 and Appendix A (`appendix.tex:39-77, 239-260`) 
   `SubgroupComputation.tex:135-144`).
 - `psgsProdSet`: ordered product `T_j · ... · T_{d - 1} · S_sub` of partial transversals with a
   residual subgroup.
-- `psgsTableWord`, `psgsListWord`, `RepresentsPSGSPrototype`, `RepresentsIrredundantPSGSPrototype`,
+- `psgsTableWord`, `psgsListWord`, `RepresentsPSGSPrototype`, `RepresentsOrdPSGSPrototype`,
   `RepresentsPSGS`: relational representation `(R, S)` over `A` (`SubgroupComputation.tex:67-77`).
 - `partialSiftAt`, `partialSiftLevel`, `partialSiftRes`: pure group-theoretic trace of the first
   `d` steps of `alg:sift`.
@@ -68,6 +60,7 @@ universe u v
 /-- A Partially Strong Generating Set (PSGS) for a descending chain `G_0 ≥ ... ≥ G_d` with
 row-length bound `boundR` and residual-list bound `boundS` (`def:psgs`,
 `SubgroupComputation.tex:50-58`). -/
+@[expose]
 def IsPSGSWithBound (boundR boundS : ℕ) {X : Type u} {d : ℕ}
     (G : Fin (d + 1) → Subgroup (Equiv.Perm X))
     (R : Fin d → List (Equiv.Perm X)) (S : List (Equiv.Perm X)) : Prop :=
@@ -79,12 +72,13 @@ def IsPSGSWithBound (boundR boundS : ℕ) {X : Type u} {d : ℕ}
 
 /-- Literal `k`-bounded PSGS (`def:psgs`, `SubgroupComputation.tex:50-58`) where both each
 transversal row `R i` and the residual list `S` have length at most `|X|^k`. -/
+@[expose]
 def IsPSGS (k : ℕ) {X : Type u} [Fintype X] {d : ℕ}
     (G : Fin (d + 1) → Subgroup (Equiv.Perm X))
     (R : Fin d → List (Equiv.Perm X)) (S : List (Equiv.Perm X)) : Prop :=
   IsPSGSWithBound ((Fintype.card X) ^ k) ((Fintype.card X) ^ k) G R S
 
-/-- **Case-1 Boundary Counterexample for Literal `|S| ≤ |X|^k` in `def:psgs`
+/-- **Boundary Counterexample for Literal `|S| ≤ |X|^k` in `def:psgs`
 (`SubgroupComputation.tex:55`)**: for `X = Fin 4`, `k = 0`, and `d = 0`, the `1`-term chain
 `G_0 = ⊤` is `0`-adequate (`0 < |Fin 4|^0 = 1`), yet no `IsPSGS 0 G R S` exists because
 `|Fin 4|^0 = 1` and `Sym(Fin 4)` is non-abelian and therefore not cyclic. The relational
@@ -121,8 +115,18 @@ theorem def_psgs_literal_bound_k_zero_false :
   revert hval
   decide
 
+/-- At `k = 0`, a `0`-tuple of numerical values only encodes `0 < (|A| + 1)^0 = 1`, whereas the
+normalized chain length `d = |A|^0 = 1` lies outside `{0}` (`prelim.tex:29`), motivating `1 ≤ k`
+in the intermediate PSGS sifting, insertion, and saturation lemmas. -/
+lemma psgs_siftLevel_k_zero_insufficient (A : Type u) [Fintype A]
+    (μ : Tuple A (List.replicate 0 .numb)) :
+    numbTupleVal μ < (Fintype.card A) ^ 0 ∧ ¬ ∃ ν : Tuple A (List.replicate 0 .numb),
+      numbTupleVal ν = (Fintype.card A) ^ 0 := by
+  simp [numbTupleVal_zero]
+
 /-- A PSGS prototype for `G_0 ≥ ... ≥ G_d` with row-length bound `boundR` (`def:psgs_prototype`,
 `SubgroupComputation.tex:135-144`). -/
+@[expose]
 def IsPSGSPrototypeWithBound (boundR : ℕ) {X : Type u} {d : ℕ}
     (G : Fin (d + 1) → Subgroup (Equiv.Perm X))
     (R : Fin d → List (Equiv.Perm X)) (S : List (Equiv.Perm X)) : Prop :=
@@ -134,6 +138,7 @@ def IsPSGSPrototypeWithBound (boundR : ℕ) {X : Type u} {d : ℕ}
     {σ | σ ∈ S} ⊆ G ⟨d, Nat.lt_succ_self d⟩
 
 /-- `k`-bounded PSGS prototype (`def:psgs_prototype`, `SubgroupComputation.tex:135-144`). -/
+@[expose]
 def IsPSGSPrototype (k : ℕ) {X : Type u} [Fintype X] {d : ℕ}
     (G : Fin (d + 1) → Subgroup (Equiv.Perm X))
     (R : Fin d → List (Equiv.Perm X)) (S : List (Equiv.Perm X)) : Prop :=
@@ -141,6 +146,7 @@ def IsPSGSPrototype (k : ℕ) {X : Type u} [Fintype X] {d : ℕ}
 
 /-- Ordered product `T_j · ... · T_{d - 1} · S_sub` of partial transversals `T` from level `j`
 with a residual subgroup `S_sub` (`appendix.tex:240`). -/
+@[expose]
 def psgsProdSet {G : Type u} [Group G] {d : ℕ}
     (T : Fin d → Finset G) (S_sub : Subgroup G) (j : ℕ) : Set G :=
   {g | ∃ u ∈ SuffixProdSet T j, ∃ s ∈ S_sub, g = u * s}
@@ -592,6 +598,7 @@ lemma psgsListWord_getElem_wt_right (r : ℕ) (wt : List VarSort) (i : Fin wt.le
   congr 1; simp; omega
 
 /-- Slice `R(μ, ν, ·, ·)` of a transversal-table relation `R` at row `μ` and column `ν`. -/
+@[expose]
 def psgsTableSlice {A : Type u} [Fintype A] {k : ℕ} {wt : List VarSort}
     (R_rel : Tuple A (psgsTableWord k wt) → Prop)
     (μ ν : Tuple A (List.replicate k .numb)) : Tuple A (wt ++ wt) → Prop :=
@@ -603,6 +610,7 @@ lemma psgsTableSlice_apply {A : Type u} [Fintype A] {k : ℕ} {wt : List VarSort
     psgsTableSlice R_rel μ ν st ↔ R_rel (appendTuple μ (appendTuple ν st)) := Iff.rfl
 
 /-- Slice `S(λ, ·, ·)` of a residual-list relation `S` at index `λ`. -/
+@[expose]
 def psgsListSlice {A : Type u} [Fintype A] {r : ℕ} {wt : List VarSort}
     (S_rel : Tuple A (psgsListWord r wt) → Prop)
     (lam : Tuple A (List.replicate r .numb)) : Tuple A (wt ++ wt) → Prop :=
@@ -614,12 +622,14 @@ lemma psgsListSlice_apply {A : Type u} [Fintype A] {r : ℕ} {wt : List VarSort}
     psgsListSlice S_rel lam st ↔ S_rel (appendTuple lam st) := Iff.rfl
 
 /-- Set of permutations occurring in row `μ` of a transversal-table relation `R`. -/
+@[expose]
 def psgsRowSetAt {A : Type u} [Fintype A] {k : ℕ} {wt : List VarSort}
     (R_rel : Tuple A (psgsTableWord k wt) → Prop)
     (μ : Tuple A (List.replicate k .numb)) : Set (Equiv.Perm (Tuple A wt)) :=
   {σ | ∃ ν : Tuple A (List.replicate k .numb), IsPermGraph (psgsTableSlice R_rel μ ν) σ}
 
 /-- Set of permutations occurring in row `i < |A|^k` of `R_rel`. -/
+@[expose]
 def psgsRowPermSet {A : Type u} [Fintype A] {k : ℕ} {wt : List VarSort}
     (R_rel : Tuple A (psgsTableWord k wt) → Prop)
     (i : Fin ((Fintype.card A) ^ k)) : Set (Equiv.Perm (Tuple A wt)) :=
@@ -669,6 +679,7 @@ structure RepresentsPSGSPrototypeCount (k r m : ℕ) {A : Type u} [Fintype A] {w
     ((⋃ i : Fin ((Fintype.card A) ^ k), psgsRowPermSet R_rel i) ∪ definedPermSet S_rel) = K 0
 
 /-- Relational representation of a PSGS prototype (`SubgroupComputation.tex:67-77, 135-144`). -/
+@[expose]
 def RepresentsPSGSPrototype (k r : ℕ) {A : Type u} [Fintype A] {wt : List VarSort}
     (K : Fin ((Fintype.card A) ^ k + 1) → Subgroup (Equiv.Perm (Tuple A wt)))
     (R_rel : Tuple A (psgsTableWord k wt) → Prop)
@@ -677,6 +688,7 @@ def RepresentsPSGSPrototype (k r : ℕ) {A : Type u} [Fintype A] {wt : List VarS
 
 /-- Irredundant PSGS prototype for `r = 2 * |T|` (`FP + ord`), carrying the subgroup-order
 doubling invariant `2 ^ (m - 1) ≤ |⟨S⟩|` (`SubgroupComputation.tex:240`, `appendix.tex:119`). -/
+@[expose]
 def RepresentsOrdPSGSPrototype (k : ℕ) {A : Type u} [Fintype A] {wt : List VarSort}
     (K : Fin ((Fintype.card A) ^ k + 1) → Subgroup (Equiv.Perm (Tuple A wt)))
     (R_rel : Tuple A (psgsTableWord k wt) → Prop)
@@ -812,6 +824,7 @@ lemma partialSiftStep_eq_none_iff {G : Type u} [Group G]
 /-- Partial sifting trace `partialSiftAt d rowSet inNext σ m` giving `some g_m` if `m ≤ d` is
 reached during the first `d` steps of `alg:sift` on `σ`, and `none` otherwise
 (`appendix.tex:40-66`). -/
+@[expose]
 noncomputable def partialSiftAt {G : Type u} [Group G] (d : ℕ)
     (rowSet : Fin d → Set G) (inNext : Fin d → G → Prop) (σ : G) : ℕ → Option G
   | 0 => some σ

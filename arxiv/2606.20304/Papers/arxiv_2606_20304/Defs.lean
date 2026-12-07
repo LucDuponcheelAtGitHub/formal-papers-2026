@@ -11,7 +11,8 @@ module
    authors is implied. See README.md.
 -/
 
-public import PaperLib.LinearAlgebra.Matrix.MatrixSpectral
+public import Mathlib.Analysis.InnerProductSpace.PiL2
+public import Mathlib.Analysis.Matrix.Normed
 
 /-!
 # Diagonal Hessian Conjugacy Definitions and MAES State
@@ -50,25 +51,24 @@ configuration and iteration state for derivative-free diagonal Hessian approxima
 
 ## Source correspondence
 
-* `DMADFO.tex`, Sections 2–3 (`\label{diagonal}`, `\label{MAES}`):
-  - `\eqref{Pkdiag}` -> diagonal Hessian surrogate `\mathrm{diag}(p_1, \dots, p_n)`
-  - `\eqref{conjugacy}`, `\eqref{tauk}`, `\eqref{conjugacy+}` -> `hadamardProd`,
+* `DMADFO.tex`, Sections 2–3 (lines 470–1065):
+  - Eq. (2.1) -> diagonal Hessian surrogate `\mathrm{diag}(p_1, \dots, p_n)`
+  - Eq. (2.2), Eq. (2.3), Eq. (2.4) -> `hadamardProd`,
     `Papers.arxiv_2606_20304.matConjugacy`, `Papers.arxiv_2606_20304.conjugacyVal`
-  - `\eqref{phi}`, `\eqref{psi}` -> `phiFrob`, `psiFrob`,
+  - Eq. (2.5), Eq. (2.6) -> `phiFrob`, `psiFrob`,
     `Papers.arxiv_2606_20304.invVec`
-  - `\eqref{modelgeneral}` -> `PenaltyParams`, `PenaltyParams.order`,
+  - Eq. (2.7) -> `PenaltyParams`, `PenaltyParams.order`,
     `Papers.arxiv_2606_20304.PenaltyParams.IsAdmissible`, `Papers.arxiv_2606_20304.penaltyObj`,
     `Papers.arxiv_2606_20304.matrixPenaltyObj`
-  - `\eqref{pkandtaudef}`, `\eqref{defvecb}`, `\eqref{defmatBK}`, `\eqref{defTk}` ->
+  - Eq. (2.8), Eq. (2.9), Eq. (2.10), Eq. (2.11) ->
     `hadamardProd`, `bVec`, `bDiag`, `tDiag`
-  - `\eqref{safeguardMAES}`, `\eqref{sigmasafeguard}`, `\eqref{rawpchoice}`, Algorithm 1
-    (`\label{a.DMADFO}`) -> `ConjugacyRule`, `safeguardEntry`,
+  - Eq. (3.7), Eq. (3.11), Eq. (3.12), Algorithm 1 -> `ConjugacyRule`, `safeguardEntry`,
     `Papers.arxiv_2606_20304.componentwiseSafeguard`, `Papers.arxiv_2606_20304.MaesParams`,
     `Papers.arxiv_2606_20304.MaesParams.IsAdmissible`, `Papers.arxiv_2606_20304.MaesState`,
     `Papers.arxiv_2606_20304.MaesState.IsInvariant`
 -/
 
-@[expose] public section
+public section
 
 open scoped InnerProductSpace Matrix
 
@@ -90,7 +90,7 @@ structure PenaltyParams where
   z : ℕ
 
 /-- Total penalty exponent `2 * prm.p + prm.z`. -/
-def PenaltyParams.order (prm : PenaltyParams) : ℕ :=
+@[expose] def PenaltyParams.order (prm : PenaltyParams) : ℕ :=
   2 * prm.p + prm.z
 
 /-- Definitional unfolding of `PenaltyParams.order`. -/
@@ -100,14 +100,15 @@ theorem PenaltyParams.order_def (prm : PenaltyParams) :
 
 /-- Admissibility predicate for penalty parameters:
 `0 ≤ rho`, `0 < mu`, `1 ≤ p`, and `z = 0 ∨ z = 1`. -/
-def PenaltyParams.IsAdmissible (prm : PenaltyParams) : Prop :=
+@[expose] def PenaltyParams.IsAdmissible (prm : PenaltyParams) : Prop :=
   0 ≤ prm.rho ∧ 0 < prm.mu ∧ 1 ≤ prm.p ∧ (prm.z = 0 ∨ prm.z = 1)
 
 /-- Characterization of `PenaltyParams.IsAdmissible`. -/
 @[simp, grind =]
 theorem PenaltyParams.isAdmissible_iff (prm : PenaltyParams) :
-    prm.IsAdmissible ↔ 0 ≤ prm.rho ∧ 0 < prm.mu ∧ 1 ≤ prm.p ∧ (prm.z = 0 ∨ prm.z = 1) :=
-  Iff.rfl
+    prm.IsAdmissible ↔ 0 ≤ prm.rho ∧ 0 < prm.mu ∧ 1 ≤ prm.p ∧ (prm.z = 0 ∨ prm.z = 1) := by
+  cases prm
+  exact Iff.rfl
 
 namespace PenaltyParams
 
@@ -181,7 +182,7 @@ inductive ConjugacyRule where
   deriving DecidableEq
 
 /-- Converts a `ConjugacyRule` together with penalty weights `(rho, mu)` into `PenaltyParams`. -/
-def ConjugacyRule.toPenaltyParams (rho mu : ℝ) : ConjugacyRule → PenaltyParams
+@[expose] def ConjugacyRule.toPenaltyParams (rho mu : ℝ) : ConjugacyRule → PenaltyParams
   | .quad => ⟨rho, mu, 1, 0⟩
   | .cubic => ⟨rho, mu, 1, 1⟩
   | .general p z => ⟨rho, mu, p, z⟩
@@ -270,7 +271,7 @@ section VectorOps
 variable {ι : Type*}
 
 /-- Coordinatewise Hadamard product `u ⊙ v` on `EuclideanSpace ℝ ι`. -/
-noncomputable def hadamardProd (u v : EuclideanSpace ℝ ι) : EuclideanSpace ℝ ι :=
+@[expose] noncomputable def hadamardProd (u v : EuclideanSpace ℝ ι) : EuclideanSpace ℝ ι :=
   WithLp.toLp 2 fun i ↦ u i * v i
 
 /-- Definitional unfolding of `hadamardProd`. -/
@@ -338,7 +339,7 @@ theorem hadamardProd_zero_right (u : EuclideanSpace ℝ ι) :
 /-- Entrywise reciprocal vector `(p i)⁻¹` on `EuclideanSpace ℝ ι`. Guarded at `p i ≠ 0` when
 bridged to matrix inversion, since Lean assigns `0⁻¹ = 0` entrywise while singular diagonal
 matrices have zero matrix inverse. -/
-noncomputable def invVec (p : EuclideanSpace ℝ ι) : EuclideanSpace ℝ ι :=
+@[expose] noncomputable def invVec (p : EuclideanSpace ℝ ι) : EuclideanSpace ℝ ι :=
   WithLp.toLp 2 fun i ↦ (p i)⁻¹
 
 /-- Definitional unfolding of `invVec`. -/
@@ -382,7 +383,7 @@ variable {ι : Type*} [Fintype ι]
 
 /-- Bilinear matrix conjugacy pairing `d₁ᵀ P d₂` between directions `d₁, d₂ : EuclideanSpace ℝ ι`
 and a matrix `P : Matrix ι ι ℝ`. -/
-noncomputable def matConjugacy (d₁ d₂ : EuclideanSpace ℝ ι) (P : Matrix ι ι ℝ) : ℝ :=
+@[expose] noncomputable def matConjugacy (d₁ d₂ : EuclideanSpace ℝ ι) (P : Matrix ι ι ℝ) : ℝ :=
   d₁.ofLp ⬝ᵥ (P *ᵥ d₂.ofLp)
 
 /-- Definitional unfolding of `matConjugacy`. -/
@@ -433,7 +434,7 @@ theorem matConjugacy_smul_matrix (d₁ d₂ : EuclideanSpace ℝ ι) (c : ℝ) (
     smul_eq_mul]
 
 /-- Coordinatewise conjugacy pairing `⟪d₁ ⊙ d₂, pNext⟫_ℝ`. -/
-noncomputable def conjugacyVal (d₁ d₂ pNext : EuclideanSpace ℝ ι) : ℝ :=
+@[expose] noncomputable def conjugacyVal (d₁ d₂ pNext : EuclideanSpace ℝ ι) : ℝ :=
   ⟪hadamardProd d₁ d₂, pNext⟫_ℝ
 
 /-- Definitional unfolding of `conjugacyVal`. -/
@@ -474,7 +475,7 @@ variable {ι : Type*} [Fintype ι] [DecidableEq ι]
 open scoped Matrix.Norms.Frobenius in
 /-- Least-change Frobenius squared distance
 `ϕ_k(P_{k+1}) = ‖diag(pNext) - diag(pCurr)‖_F ^ 2`. -/
-noncomputable def phiFrob (pCurr pNext : EuclideanSpace ℝ ι) : ℝ :=
+@[expose] noncomputable def phiFrob (pCurr pNext : EuclideanSpace ℝ ι) : ℝ :=
   ‖Matrix.diagonal (fun i ↦ pNext i) - Matrix.diagonal (fun i ↦ pCurr i)‖ ^ 2
 
 open scoped Matrix.Norms.Frobenius in
@@ -487,7 +488,7 @@ theorem phiFrob_def (pCurr pNext : EuclideanSpace ℝ ι) :
 open scoped Matrix.Norms.Frobenius in
 /-- Conditioning Frobenius squared distance
 `ψ_k(P_{k+1}) = ‖diag(pNext) - diag(pCurr)⁻¹‖_F ^ 2`. -/
-noncomputable def psiFrob (pCurr pNext : EuclideanSpace ℝ ι) : ℝ :=
+@[expose] noncomputable def psiFrob (pCurr pNext : EuclideanSpace ℝ ι) : ℝ :=
   ‖Matrix.diagonal (fun i ↦ pNext i) - (Matrix.diagonal (fun i ↦ pCurr i))⁻¹‖ ^ 2
 
 open scoped Matrix.Norms.Frobenius in
@@ -509,7 +510,8 @@ open scoped Matrix.Norms.Frobenius in
 private lemma frobenius_norm_sq_eq_sum_sq (A : Matrix ι ι ℝ) :
     ‖A‖ ^ 2 = ∑ i, ∑ j, (A i j) ^ 2 := by
   rw [Matrix.frobenius_norm_def]
-  have hnn : 0 ≤ ∑ i : ι, ∑ j : ι, ‖A i j‖ ^ (2 : ℝ) := by positivity
+  have hnn : 0 ≤ ∑ i : ι, ∑ j : ι, ‖A i j‖ ^ (2 : ℝ) :=
+    Finset.sum_nonneg fun _ _ ↦ Finset.sum_nonneg fun _ _ ↦ Real.rpow_nonneg (norm_nonneg _) _
   rw [← Real.rpow_natCast _ 2, ← Real.rpow_mul hnn,
     show (1 / 2 : ℝ) * ((2 : ℕ) : ℝ) = 1 by norm_num, Real.rpow_one]
   refine Finset.sum_congr rfl fun i _ ↦ Finset.sum_congr rfl fun j _ ↦ ?_
@@ -575,7 +577,7 @@ section AuxMatrices
 variable {ι : Type*}
 
 /-- Auxiliary target vector `b_k` with entries `(pCurr i + rho / pCurr i) / (1 + rho)`. -/
-noncomputable def bVec (rho : ℝ) (pCurr : EuclideanSpace ℝ ι) : EuclideanSpace ℝ ι :=
+@[expose] noncomputable def bVec (rho : ℝ) (pCurr : EuclideanSpace ℝ ι) : EuclideanSpace ℝ ι :=
   WithLp.toLp 2 fun i ↦ (pCurr i + rho / pCurr i) / (1 + rho)
 
 /-- Definitional unfolding of `bVec`. -/
@@ -617,7 +619,7 @@ theorem one_add_rho_mul_bVec_apply {rho : ℝ} (hrho : 1 + rho ≠ 0) (pCurr : E
 variable [DecidableEq ι]
 
 /-- Diagonal matrix `B_k = diag(bVec rho pCurr)`. -/
-noncomputable def bDiag (rho : ℝ) (pCurr : EuclideanSpace ℝ ι) : Matrix ι ι ℝ :=
+@[expose] noncomputable def bDiag (rho : ℝ) (pCurr : EuclideanSpace ℝ ι) : Matrix ι ι ℝ :=
   Matrix.diagonal (fun i ↦ bVec rho pCurr i)
 
 /-- Definitional unfolding of `bDiag`. -/
@@ -648,7 +650,7 @@ theorem bDiag_rho_zero (pCurr : EuclideanSpace ℝ ι) :
   rw [bDiag_def, bVec_rho_zero]
 
 /-- Diagonal direction-product matrix `T_k = diag(tau)`. -/
-noncomputable def tDiag (tau : EuclideanSpace ℝ ι) : Matrix ι ι ℝ :=
+@[expose] noncomputable def tDiag (tau : EuclideanSpace ℝ ι) : Matrix ι ι ℝ :=
   Matrix.diagonal (fun i ↦ tau i)
 
 /-- Definitional unfolding of `tDiag`. -/
@@ -701,6 +703,7 @@ variable {ι : Type*} [Fintype ι]
 /-- Vectorized penalized conjugacy objective
 `(1 / 2) * ‖pNext - pCurr‖^2 + (rho / 2) * ‖pNext - invVec pCurr‖^2 +`
 `(mu / order) * |⟪tau, pNext⟫_ℝ| ^ order`. -/
+@[expose]
 noncomputable def penaltyObj (prm : PenaltyParams) (pCurr tau pNext : EuclideanSpace ℝ ι) : ℝ :=
   (1 / 2 : ℝ) * ‖pNext - pCurr‖ ^ 2 + (prm.rho / 2) * ‖pNext - invVec pCurr‖ ^ 2 +
     (prm.mu / (prm.order : ℝ)) * |⟪tau, pNext⟫_ℝ| ^ prm.order
@@ -725,7 +728,7 @@ open scoped Matrix.Norms.Frobenius in
 /-- Matrix penalized conjugacy objective
 `(1 / 2) * ‖P - diag(pCurr)‖_F^2 + (rho / 2) * ‖P - diag(pCurr)⁻¹‖_F^2 +`
 `(mu / order) * |matConjugacy dPrev dCurr P| ^ order`. -/
-noncomputable def matrixPenaltyObj [DecidableEq ι] (prm : PenaltyParams)
+@[expose] noncomputable def matrixPenaltyObj [DecidableEq ι] (prm : PenaltyParams)
     (pCurr dPrev dCurr : EuclideanSpace ℝ ι) (P : Matrix ι ι ℝ) : ℝ :=
   (1 / 2 : ℝ) * ‖P - Matrix.diagonal (fun i ↦ pCurr i)‖ ^ 2 +
     (prm.rho / 2) * ‖P - (Matrix.diagonal (fun i ↦ pCurr i))⁻¹‖ ^ 2 +
@@ -776,7 +779,7 @@ end PenaltyObjectives
 section SafeguardAndMaes
 
 /-- Scalar safeguard clipping `val` to `[pMin, pMax]` via `min pMax (max pMin val)`. -/
-noncomputable def safeguardEntry (pMin pMax val : ℝ) : ℝ :=
+@[expose] noncomputable def safeguardEntry (pMin pMax val : ℝ) : ℝ :=
   min pMax (max pMin val)
 
 /-- Definitional unfolding of `safeguardEntry`. -/
@@ -812,7 +815,7 @@ theorem safeguardEntry_pos {pMin pMax : ℝ} (hpMin : 0 < pMin) (h : pMin ≤ pM
   hpMin.trans_le (le_safeguardEntry h val)
 
 /-- Componentwise safeguard on `EuclideanSpace ℝ ι` clamping each entry into `[pMin, pMax]`. -/
-noncomputable def componentwiseSafeguard {ι : Type*} (pMin pMax : ℝ)
+@[expose] noncomputable def componentwiseSafeguard {ι : Type*} (pMin pMax : ℝ)
     (pHat : EuclideanSpace ℝ ι) : EuclideanSpace ℝ ι :=
   WithLp.toLp 2 fun i ↦ safeguardEntry pMin pMax (pHat i)
 
@@ -879,7 +882,7 @@ structure MaesParams (mSel lam : ℕ) where
   weights : Fin mSel → ℝ
 
 /-- Penalty parameters induced by a `MaesParams` configuration. -/
-def MaesParams.penaltyParams {mSel lam : ℕ} (cfg : MaesParams mSel lam) : PenaltyParams :=
+@[expose] def MaesParams.penaltyParams {mSel lam : ℕ} (cfg : MaesParams mSel lam) : PenaltyParams :=
   cfg.rule.toPenaltyParams cfg.rho cfg.mu
 
 /-- Definitional unfolding of `MaesParams.penaltyParams`. -/
@@ -890,7 +893,7 @@ theorem MaesParams.penaltyParams_def {mSel lam : ℕ} (cfg : MaesParams mSel lam
 /-- Admissibility predicate for diagonal conjugacy-based `MAES` hyperparameters:
 `1 ≤ mSel ≤ lam`, admissible penalty parameters, `0 < pMin < pMax`, `cSigma ∈ (0, 1]`,
 `0 < dSigma`, `0 < eSigma`, `0 < sigmaMin < sigmaMax`, and positive weights summing to `1`. -/
-def MaesParams.IsAdmissible {mSel lam : ℕ} (cfg : MaesParams mSel lam) : Prop :=
+@[expose] def MaesParams.IsAdmissible {mSel lam : ℕ} (cfg : MaesParams mSel lam) : Prop :=
   1 ≤ mSel ∧ mSel ≤ lam ∧ cfg.penaltyParams.IsAdmissible ∧
     0 < cfg.pMin ∧ cfg.pMin < cfg.pMax ∧
     0 < cfg.cSigma ∧ cfg.cSigma ≤ 1 ∧ 0 < cfg.dSigma ∧ 0 < cfg.eSigma ∧
@@ -905,8 +908,9 @@ theorem MaesParams.isAdmissible_iff {mSel lam : ℕ} (cfg : MaesParams mSel lam)
         0 < cfg.pMin ∧ cfg.pMin < cfg.pMax ∧
         0 < cfg.cSigma ∧ cfg.cSigma ≤ 1 ∧ 0 < cfg.dSigma ∧ 0 < cfg.eSigma ∧
         0 < cfg.sigmaMin ∧ cfg.sigmaMin < cfg.sigmaMax ∧
-        (∀ r : Fin mSel, 0 < cfg.weights r) ∧ (∑ r : Fin mSel, cfg.weights r = 1) :=
-  Iff.rfl
+        (∀ r : Fin mSel, 0 < cfg.weights r) ∧ (∑ r : Fin mSel, cfg.weights r = 1) := by
+  cases cfg
+  exact Iff.rfl
 
 namespace MaesParams
 
@@ -984,7 +988,7 @@ structure MaesState (ι : Type*) [Fintype ι] [DecidableEq ι] where
 
 /-- State invariant predicate asserting that `st.sigma` lies in `[cfg.sigmaMin, cfg.sigmaMax]` and
 every entry of `st.pVec` lies in `[cfg.pMin, cfg.pMax]`. -/
-def MaesState.IsInvariant {ι : Type*} [Fintype ι] [DecidableEq ι] {mSel lam : ℕ}
+@[expose] def MaesState.IsInvariant {ι : Type*} [Fintype ι] [DecidableEq ι] {mSel lam : ℕ}
     (st : MaesState ι) (cfg : MaesParams mSel lam) : Prop :=
   (cfg.sigmaMin ≤ st.sigma ∧ st.sigma ≤ cfg.sigmaMax) ∧
     (∀ i : ι, cfg.pMin ≤ st.pVec i ∧ st.pVec i ≤ cfg.pMax)
@@ -994,8 +998,10 @@ theorem MaesState.isInvariant_def {ι : Type*} [Fintype ι] [DecidableEq ι] {mS
     (st : MaesState ι) (cfg : MaesParams mSel lam) :
     st.IsInvariant cfg ↔
       (cfg.sigmaMin ≤ st.sigma ∧ st.sigma ≤ cfg.sigmaMax) ∧
-        (∀ i : ι, cfg.pMin ≤ st.pVec i ∧ st.pVec i ≤ cfg.pMax) :=
-  Iff.rfl
+        (∀ i : ι, cfg.pMin ≤ st.pVec i ∧ st.pVec i ≤ cfg.pMax) := by
+  cases st
+  cases cfg
+  exact Iff.rfl
 
 /-- Characterization of `MaesState.IsInvariant`. -/
 @[simp, grind =]
@@ -1003,8 +1009,10 @@ theorem MaesState.isInvariant_iff {ι : Type*} [Fintype ι] [DecidableEq ι] {mS
     (st : MaesState ι) (cfg : MaesParams mSel lam) :
     st.IsInvariant cfg ↔
       (cfg.sigmaMin ≤ st.sigma ∧ st.sigma ≤ cfg.sigmaMax) ∧
-        (∀ i : ι, cfg.pMin ≤ st.pVec i ∧ st.pVec i ≤ cfg.pMax) :=
-  Iff.rfl
+        (∀ i : ι, cfg.pMin ≤ st.pVec i ∧ st.pVec i ≤ cfg.pMax) := by
+  cases st
+  cases cfg
+  exact Iff.rfl
 
 namespace MaesState
 
@@ -1067,7 +1075,7 @@ section Witnesses
 
 /-- Concrete non-degenerate `MAES` configuration on `mSel = 2`, `lam = 4` using the cubic rule
 `(p, z) = (1, 1)` with `rho = 1 / 2`, `mu = 2`, and non-uniform weights `(2 / 3, 1 / 3)`. -/
-noncomputable def finTwoMaesParamsWitness : MaesParams 2 4 where
+@[expose] noncomputable def finTwoMaesParamsWitness : MaesParams 2 4 where
   rule := .cubic
   rho := 1 / 2
   mu := 2
@@ -1082,7 +1090,7 @@ noncomputable def finTwoMaesParamsWitness : MaesParams 2 4 where
 
 /-- Concrete non-degenerate `MAES` state on `Fin 2` with non-identity diagonal vector
 `pVec = ![2, 4]` and step size `sigma = 3 / 2`. -/
-noncomputable def finTwoMaesStateWitness : MaesState (Fin 2) where
+@[expose] noncomputable def finTwoMaesStateWitness : MaesState (Fin 2) where
   xRec := WithLp.toLp 2 ![1, -2]
   sigma := 3 / 2
   pVec := WithLp.toLp 2 ![2, 4]

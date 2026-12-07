@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted from: Yihan Zhang, "Sharp One-Dimensional Sub-Gaussian Comparison in Convex Order",
-   arXiv:2604.26819 (v1), https://arxiv.org/abs/2604.26819. Copyright (c) 2026 Yihan Zhang,
+   arXiv:2604.26819 (v2), https://arxiv.org/abs/2604.26819. Copyright (c) 2026 Yihan Zhang,
    licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/,
    https://creativecommons.org/licenses/by/4.0/legalcode), provided without warranties (CC BY 4.0
    Section 5). Modifications: AI-generated Lean 4 formalization adapted from the source preprint;
@@ -20,7 +20,7 @@ import TauCeti.Probability.Distributions.Gaussian.Moments
 # Sharp One-Dimensional Sub-Gaussian Comparison in Convex Order
 
 This module establishes the sharp one-dimensional sub-Gaussian convex-order comparison theorem from
-Yihan Zhang, *Sharp One-Dimensional Sub-Gaussian Comparison in Convex Order* (`arXiv:2604.26819v1`):
+Yihan Zhang, *Sharp One-Dimensional Sub-Gaussian Comparison in Convex Order* (`arXiv:2604.26819v2`):
 every real random variable $X$ whose moment-generating function is pointwise bounded by
 $\exp(\lambda^2 / 2)$ is dominated in convex order by $\sqrt{\pi / 2}\, G = G / \mathbb{E}[|G|]$
 for $G \sim \mathcal{N}(0, 1)$, and the constant $c_{\mathrm{mgf}} = \sqrt{\pi / 2}$ is optimal,
@@ -90,7 +90,7 @@ The proof combines three ingredients across three sections:
 
 ## Source correspondence
 
-- `cx_mgf.tex` (`arXiv:2604.26819v1`):
+- `cx_mgf.tex` (`arXiv:2604.26819v2`):
   - Abstract (lines 52–54):
     `Papers.arxiv_2604_26819.isRVConvexOrderLe_div_integral_abs_of_hasSubgaussianMGF_one`,
     `Papers.arxiv_2604_26819.isRVConvexOrderLe_div_integral_abs_map_of_hasSubgaussianMGF_one`,

@@ -48,13 +48,13 @@ the ordered-eigenvalue specialization and ball rescaling corollary.
 * `localLipschitzEstConst`, `solution_local_equiLipschitz_ball`: rescaled interior
   equi-Lipschitz estimate on $B_{r/2}(x_0)$ for solutions of `eigOp i p γ f` on $B_{2r}(x_0)$.
 
-## Source correspondence & errata
+## Source correspondence & formalization notes
 
 Corresponds to `BirGalIsh2026v14.tex` (`arXiv:2608.02198`),
-Section 2.3 (`\label{phi0}`–`\label{phi4}`, and `\label{F0}`–
-`\label{F2}`). In the concluding formula for $L_0$ in the proof of `\label{prop1regularity}`,
-the exponents $1/p$ and $1/(p-1)$ on the middle two terms are transposed relative to `\label{L1}`
-and `\label{L2}` earlier in the same proof; `lipschitzEstConst` uses the proved exponents.
+Section 2.3 (Eqs. (2.17)–(2.21), and Section 1 Eqs. (1.7)–(1.9)).
+In the concluding formula for $L_0$ in the proof of Proposition 2.7,
+the exponents $1/p$ and $1/(p-1)$ on the middle two terms are transposed relative to Eqs. (2.32)
+and (2.34) earlier in the same proof; `lipschitzEstConst` uses the proved exponents.
 -/
 
 public section

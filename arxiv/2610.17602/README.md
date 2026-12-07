@@ -1,11 +1,13 @@
-# Clean Handshake Sequences (`arXiv:2610.17602v1`)
+# Clean Handshake Sequences (`arXiv:2610.17602v2`)
+
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
 
 ## Source & Attribution
 
 - **Title**: *Clean handshake sequences*
 - **Author(s)**: John Byrne, Colby Sherwood, Brian Wilmarth
 - **Copyright**: Copyright © 2026 John Byrne, Colby Sherwood, Brian Wilmarth (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2610.17602 (`arXiv:2610.17602v1`); arXiv math.CO (2026)
+- **Source**: https://arxiv.org/abs/2610.17602 (`arXiv:2610.17602v2`); arXiv math.CO (2026)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` are an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
@@ -14,42 +16,24 @@
 
 This directory formalizes the mathematical definitions, lemmas, propositions, theorems, examples,
 and open conjectures of John Byrne, Colby Sherwood, and Brian Wilmarth, *Clean handshake sequences*
-(`arXiv:2610.17602v1`, compiled source `revised.tex`), inside
+(`arXiv:2610.17602v2`, compiled source `revised.tex`), inside
 `namespace Papers.arxiv_2610_17602`.
 
 **Refutation notice:** All sound definitions, lemmas, propositions, and main asymptotic/extremal
 theorems of the paper are formalized and proved, while the necessity (`→`) directions of Theorem 5
-(glove-optimal graphs, `revised.tex:275-281`, `arXiv:2610.17602v1`) do not hold for
+(glove-optimal graphs, `revised.tex:275-281`, `arXiv:2610.17602v2`) do not hold for
 $n = 4$ and $n = 5$ and are formally refuted under all standing hypotheses (see
-**Refuted Key Results** and **Formalization Notes** below).
-
-## Refuted Key Results
-
-- **Theorem 5(a) (glove-optimal graphs, even $n$, `revised.tex:278`, `arXiv:2610.17602v1`)**:
-  necessity (`→`) for even $n$ is refuted on $n = 4$ by `Papers.arxiv_2610_17602.pawGraph` in
-  `Papers.arxiv_2610_17602.not_gloveOptimalGraphs_even` and
-  `Papers.arxiv_2610_17602.pawGraph_counterexample_even_optimal` (with non-vacuity
-  `Papers.arxiv_2610_17602.gloveOptimalGraphs_hypotheses_nonvacuous`, under standard Lean
-  axioms only); the valid sufficiency (`←`) direction is proved in
-  `Papers.arxiv_2610_17602.gloveNumber_eq_half_of_hasBalancedMatchingBipartition`.
-- **Theorem 5(b) (glove-optimal graphs, odd $n$, `revised.tex:279`, `arXiv:2610.17602v1`)**:
-  necessity (`→`) for odd $n$ is refuted on $n = 5$ by `Papers.arxiv_2610_17602.k5MinusTwo` in
-  `Papers.arxiv_2610_17602.not_gloveOptimalGraphs_odd` and
-  `Papers.arxiv_2610_17602.k5MinusTwo_counterexample_odd_optimal` (with non-vacuity
-  `Papers.arxiv_2610_17602.gloveOptimalGraphs_hypotheses_nonvacuous`, under standard Lean
-  axioms only); the valid sufficiency (`←`) direction is proved in
-  `Papers.arxiv_2610_17602.gloveNumber_eq_succ_half_of_hasApexBalancedMatchingBipartition`.
-
-All subsequent results in `revised.tex` are independent of the refuted necessity directions and are
-formalized in full.
+**Formalization Notes** below).
 
 ## Formalization Notes
 
-1. **Theorem 5 (glove-optimal graphs, `revised.tex:275-281`, proof `revised.tex:514-523`, `arXiv:2610.17602v1`) (Case 2):**
+1. **Theorem 5 (glove-optimal graphs, `revised.tex:275-281`, proof `revised.tex:514-523`, `arXiv:2610.17602v2`) (Case 2):**
    The necessity (`→`) directions of both (a) and (b) do not hold under the stated hypotheses
-   (no isolated vertices, $n$ even or $n$ odd):
-   - In Part (a) ($n = 4$ even), `Papers.arxiv_2610_17602.pawGraph` (triangle on $\{0, 1, 2\}$
-     plus pendant edge $\{0, 3\}$) has no isolated vertices and satisfies
+   (no isolated vertices, $n$ even or $n$ odd), while the valid sufficiency (`←`) directions are
+   proved in `Papers.arxiv_2610_17602.gloveNumber_eq_half_of_hasBalancedMatchingBipartition` and
+   `Papers.arxiv_2610_17602.gloveNumber_eq_succ_half_of_hasApexBalancedMatchingBipartition`:
+   - In Part (a) ($n = 4$ even, `revised.tex:278`), `Papers.arxiv_2610_17602.pawGraph` (triangle on
+     $\{0, 1, 2\}$ plus pendant edge $\{0, 3\}$) has no isolated vertices and satisfies
      $\mathrm{gl}(\mathrm{pawGraph}) = 2 = n/2$ via the 4-handshake clean sequence
      `Papers.arxiv_2610_17602.pawWitness` using 2 gloves. Because vertex `0` has degree $3$, no
      balanced bipartition $(X, Y)$ with $|X| = |Y| = 2$ yields a cross-matching plus isolated
@@ -57,8 +41,8 @@ formalized in full.
      `revised.tex:520`, the proof of Case 1 assumes that covering $\{x, z\}$ before $\{x, y\}$
      forces $z$ to be the first endpoint of its matching edge $M_z$, overlooking that $z$ may
      contact the opposite side of $M_z$'s glove after its partner first touched the other side.
-   - In Part (b) ($n = 5$ odd), `Papers.arxiv_2610_17602.k5MinusTwo` ($K_5$ minus edges
-     $\{0, 3\}$ and $\{0, 4\}$) has no isolated vertices and satisfies
+   - In Part (b) ($n = 5$ odd, `revised.tex:279`), `Papers.arxiv_2610_17602.k5MinusTwo` ($K_5$ minus
+     edges $\{0, 3\}$ and $\{0, 4\}$) has no isolated vertices and satisfies
      $\mathrm{gl}(\mathrm{k5MinusTwo}) = 3 = (n+1)/2$ via the 8-handshake clean sequence
      `Papers.arxiv_2610_17602.k5MinusTwoWitness` using 3 gloves, while every vertex deletion
      leaves a 4-vertex graph with a degree-3 dominating vertex
@@ -68,9 +52,10 @@ formalized in full.
      `Papers.arxiv_2610_17602.not_gloveOptimalGraphs_odd`,
      `Papers.arxiv_2610_17602.k5MinusTwo_counterexample_odd_optimal`) and non-vacuity
      (`Papers.arxiv_2610_17602.gloveOptimalGraphs_hypotheses_nonvacuous`) are proved under
-     standard Lean axioms in `Papers/arxiv_2610_17602/GloveOptimal.lean`.
+     standard Lean axioms in `Papers/arxiv_2610_17602/GloveOptimal.lean`. All subsequent results
+     in `revised.tex` are independent of these necessity directions and are formalized in full.
 
-2. **Lemma 6 ($\mathrm{moc}(K_n) = n$, `revised.tex:447-452`, `arXiv:2610.17602v1`) (Case 1):**
+2. **Lemma 6 ($\mathrm{moc}(K_n) = n$, `revised.tex:447-452`, `arXiv:2610.17602v2`) (Case 1):**
    The statement $\mathrm{moc}(K_n) = n$ fails at the boundary $n = 1$ because $K_1$ has only an
    isolated vertex and no edges, giving $\mathrm{moc}(K_1) = 0 \ne 1$
    (`Papers.arxiv_2610_17602.moc_completeGraph_one`,
@@ -80,7 +65,7 @@ formalized in full.
    are proved in `DeterministicBounds.lean` together with all downstream claims
    (`isMocStable_completeGraph`, `complete_graph`).
 
-3. **Definition 1 (handshake sequence and glove number, `revised.tex:165` and `revised.tex:180-185`, `arXiv:2610.17602v1`) (Case 1):**
+3. **Definition 1 (handshake sequence and glove number, `revised.tex:165` and `revised.tex:180-185`, `arXiv:2610.17602v2`) (Case 1):**
    Double-gloved handshakes write $a \ne b$ in $\overrightarrow{\mathcal G}^2$ rather than distinct
    physical gloves $\gamma(a) \ne \gamma(b)$. Allowing $b = \overline{a}$ makes the recursive
    updates at `revised.tex:182-184` mutually inconsistent

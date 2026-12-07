@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Michael J. W. Hall, "Matrices with integer
    eigenvalues for all permutations of coefficients (thanks to Pythagoras!)", arXiv:2601.01083
-   (v1), https://arxiv.org/abs/2601.01083. Original paper copyright (c) 2026 the author(s),
+   (v2), https://arxiv.org/abs/2601.01083. Original paper copyright (c) 2026 the author(s),
    licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without
    warranties (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications:
    mathematical statements and proofs translated and formalized in Lean 4; no endorsement by the
@@ -28,7 +28,7 @@ import Mathlib.Tactic.Ring
 
 This module formalizes Section "Further properties and examples" and Section "Conclusion" of
 Michael J. W. Hall, *Matrices with integer eigenvalues for all permutations of coefficients
-(thanks to Pythagoras!)* (`arXiv:2601.01083v1`, Parabola 61(3), 2025), under standard Lean axioms.
+(thanks to Pythagoras!)* (`arXiv:2601.01083v2`, Parabola 61(3), 2025), under standard Lean axioms.
 
 ## Main declarations
 

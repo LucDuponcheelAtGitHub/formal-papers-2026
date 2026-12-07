@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Giuseppe Del Vecchio Del Vecchio, "On the
-   relaxation problem in statistical mechanics", arXiv:2608.30871 (v1),
+   relaxation problem in statistical mechanics", arXiv:2608.30871 (v2),
    https://arxiv.org/abs/2608.30871. Original paper copyright (c) 2026 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -20,7 +20,7 @@ import Mathlib.Analysis.SpecialFunctions.Log.NegMulLog
 # Finite-Resolution Information, Log-Loss Optimality, and Relaxation Consequences
 
 Formalizes the information-theoretic results of *On the relaxation problem in statistical
-mechanics* (`arXiv:2608.30871v1`, Main Text Eqs. (8)–(9), End Matter §3, and Supplementary
+mechanics* (`arXiv:2608.30871v2`, Main Text Eqs. (8)–(9), End Matter §3, and Supplementary
 Material §§3–5): finite measurable partitions and binned probabilities, log-loss decomposition
 into Shannon entropy plus KL divergence and Gibbs optimality, identification of optimal log-loss
 with the mutual information $I(\Phi_{s_0}(Z_0); s_0)$, time-reversal invariance of discrete

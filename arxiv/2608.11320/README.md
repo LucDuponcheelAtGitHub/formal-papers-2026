@@ -1,5 +1,7 @@
 # Lean 4 Formalization of *An FKN Theorem for the Binary Grassmann Scheme* (`arXiv:2608.11320v1`)
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 This directory contains an unconditional Lean 4 formalization of Yuval Filmus, Anqi Li, and Dor Minzer, *An FKN Theorem for the Binary Grassmann Scheme* (`arXiv:2608.11320v1`). Every definition, intermediate lemma, Appendix A bilinear-scheme reduction, the main Grassmann FKN theorem (`Papers.arxiv_2608_11320.main_theorem`, with explicit constant $C = 12288$), and the Section 4 degree-$2$ Boolean construction are proved in full under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`), with zero `sorry`s. Three zero-function boundary statements in Section 3.3 (`claim:get_zoom_in_to_1`, `claim:get_zoom_ot_to_1`, and `lem:most_are_close_to_1`) are addressed with formal counterexamples and sharp repairs under `## Formalization Notes` below.
 
 ## Source & Attribution

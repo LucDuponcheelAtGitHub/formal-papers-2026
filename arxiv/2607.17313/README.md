@@ -1,8 +1,10 @@
 # Iterated Graph Laplacian for Image Restoration Problems
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of the mathematical theory in Stefano Aleotti, Davide Bianchi, Florian
 Boßmann, Marco Donatelli, and Pietro Maurino, *"Iterated graph Laplacian for image restoration
-problems"* (`arXiv:2607.17313v3`), proved under standard Lean axioms (`propext`,
+problems"* (`arXiv:2607.17313v1`), proved under standard Lean axioms (`propext`,
 `Classical.choice`, `Quot.sound`).
 
 ## Source & Attribution
@@ -11,7 +13,7 @@ problems"* (`arXiv:2607.17313v3`), proved under standard Lean axioms (`propext`,
 - **Authors**: Stefano Aleotti, Davide Bianchi, Florian Boßmann, Marco Donatelli, Pietro Maurino
 - **Copyright**: Copyright © 2026 Stefano Aleotti, Davide Bianchi, Florian Boßmann, Marco
   Donatelli, Pietro Maurino (retained under the source license)
-- **Source**: <https://arxiv.org/abs/2607.17313> (`arXiv:2607.17313v3`, submitted 2026-07-19,
+- **Source**: <https://arxiv.org/abs/2607.17313> (`arXiv:2607.17313v1`, submitted 2026-07-19,
   updated 2026-07-21, `math.NA`, `cs.NA`)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (`CC BY 4.0`),
   <https://creativecommons.org/licenses/by/4.0/> (legal code:
@@ -28,7 +30,7 @@ problems"* (`arXiv:2607.17313v3`), proved under standard Lean axioms (`propext`,
 ## Scope & Overview
 
 This formalization covers all analytical and algebraic results in Sections 2–6 and Appendix A of
-`arXiv:2607.17313v3` under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`):
+`arXiv:2607.17313v1` under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`):
 
 - **Graph Laplacian & Dimension-Free Bounds (Section 2)**: Normalized discrete $\ell^q$ and
   $\ell^\infty$ norms, normalized inner product, Manhattan and toroidal spatial pixel graphs with

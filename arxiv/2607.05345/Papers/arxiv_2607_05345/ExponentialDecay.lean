@@ -11,8 +11,9 @@ module
 -/
 
 public import Papers.arxiv_2607_05345.Defs
-public import Papers.arxiv_2607_05345.DivergenceAndInterpolation
+public import PaperLib.InformationTheory.KullbackLeibler.DivergenceBounds
 
+import Papers.arxiv_2607_05345.DivergenceAndInterpolation
 import Mathlib.Algebra.Polynomial.AlgebraMap
 import Mathlib.MeasureTheory.Integral.IntervalIntegral.FundThmCalculus
 import Mathlib.MeasureTheory.Integral.IntervalIntegral.LebesgueDifferentiationThm
@@ -22,9 +23,9 @@ import TauCeti.Analysis.ODE.Gronwall
 /-!
 # Integral Identity, Grönwall Variance Decay, and Exponential $\chi^2$ Decay
 
-This module formalizes Section 3 (`\label{lm:chi}` and `\label{eq:integral-identity-gamma}`--
-`\label{eq:3}`) of Francesco Pedrotti and Justin Salez, *The local product condition implies
-cutoff* (`arXiv:2607.05345v1`), under standard Lean axioms.
+This module formalizes Section 3 (Lemma 1 and Eqs. (19)–(22)) of Francesco Pedrotti and Justin
+Salez, *The local product condition implies cutoff* (`arXiv:2607.05345v2`), under standard Lean
+axioms.
 
 ## Main declarations
 
@@ -54,19 +55,19 @@ cutoff* (`arXiv:2607.05345v1`), under standard Lean axioms.
 
 ## Source correspondence
 
-In `main.tex` (`arXiv:2607.05345v1`):
-* Section 3, Proof of Lemma 1 (`\label{eq:integral-identity-gamma}`, lines 361--374):
+In `main.tex` (`arXiv:2607.05345v2`):
+* Section 3, Proof of Lemma 1 (Eq. (19), lines 361–374):
   `IsGeneratorAlgebra.intervalIntegrable_integral_carreDuChamp`,
   `IsGeneratorAlgebra.integral_markovStepOp_sq_sub_sq_eq`,
   `IsGeneratorAlgebra.variance_comp_sub_variance_markovStepOp_eq`.
-* Section 3, Proof of Lemma 1 (`\label{eq:1}`, lines 375--380):
+* Section 3, Proof of Lemma 1 (Eq. (20), lines 375–380):
   `IsGeneratorAlgebra.evariance_markovStepOp_le_of_mem`,
   `IsGeneratorAlgebra.variance_markovStepOp_le_of_mem`.
-* Section 3, Proof of Lemma 1 (lines 381--382):
+* Section 3, Proof of Lemma 1 (lines 381–382):
   `IsGeneratorAlgebra.dense_memLp_two_of_ac`,
   `IsGeneratorAlgebra.evariance_markovStepOp_le`,
   `IsGeneratorAlgebra.variance_markovStepOp_le`.
-* Section 3, Lemma 1 (`\label{lm:chi}`, lines 350--354, 383--394):
+* Section 3, Lemma 1 (lines 350–354, 383–394):
   `IsGeneratorAlgebra.chiSqDiv_comp_le_mul_exp_lintegral_poincareConst`,
   `IsGeneratorAlgebra.toReal_chiSqDiv_comp_le_mul_exp`,
   `IsGeneratorAlgebra.chiSqDiv_comp_le_mul_exp_localPoincareConst`.
@@ -1169,7 +1170,7 @@ private lemma aeval_subalgebra_eval (A : Subalgebra ℝ (X → ℝ)) {f₀ : X �
       Pi.smul_apply, Pi.one_apply, smul_eq_mul, mul_one, Polynomial.eval_monomial]
 
 /-- **Density of the generator subalgebra $\mathcal{A}$ in $L^2(\nu)$ for $\nu \ll \pi$**
-(`arXiv:2607.05345v1`, Section 3, lines 381--382): for any probability measure $\nu \ll \pi$, any
+(`arXiv:2607.05345v2`, Section 3, lines 381--382): for any probability measure $\nu \ll \pi$, any
 measurable $g \in L^2(\nu)$, and any $\varepsilon > 0$, there exists $f \in \mathcal{A}$ with
 `eLpNorm (g - f) 2 ν < ENNReal.ofReal ε`. -/
 theorem IsGeneratorAlgebra.dense_memLp_two_of_ac
@@ -1314,7 +1315,7 @@ theorem IsGeneratorAlgebra.dense_memLp_two_of_ac
     ENNReal.ofReal_lt_ofReal_iff (half_pos hε), ← Real.sqrt_sq (half_pos hε).le]
   exact Real.sqrt_lt_sqrt (integral_nonneg fun _ ↦ sq_nonneg _) h_uf_sq_ν
 
-/-- **Grönwall variance decay on $L^2(\mu P_T)$** (`arXiv:2607.05345v1`, Section 3,
+/-- **Grönwall variance decay on $L^2(\mu P_T)$** (`arXiv:2607.05345v2`, Section 3,
 lines 381--382): for `h : IsGeneratorAlgebra P L π A`, `[IsProbabilityMeasure μ]`,
 `hμπ : μ ≪ π`, `hT : 0 ≤ T`, and any measurable `g : X → ℝ` with `MemLp g 2 ((P T) ∘ₘ μ)`,
 `evariance (markovStepOp (P T) g) μ ≤
@@ -1437,7 +1438,8 @@ theorem IsGeneratorAlgebra.chiSqDiv_comp_le_mul_exp_localPoincareConst
     (hνμ : ν ≪ μ) (hμπ : μ ≪ π) {t : ℝ} (ht : 0 ≤ t) :
     InformationTheory.chiSqDiv ((P t) ∘ₘ ν) ((P t) ∘ₘ μ) ≤
       InformationTheory.chiSqDiv ν μ *
-        ENNReal.ofReal (Real.exp (-2 * (localPoincareConst P L A μ).toReal * t)) := by
+        (if localPoincareConst P L A μ = ⊤ ∧ 0 < t then 0
+         else ENNReal.ofReal (Real.exp (-2 * (localPoincareConst P L A μ).toReal * t))) := by
   set γ_star : ℝ≥0∞ := localPoincareConst P L A μ
   have h_lower : γ_star * ENNReal.ofReal t ≤
       ∫⁻ s in Set.Ioc (0 : ℝ) t, poincareConst L A ((P s) ∘ₘ μ) := by
@@ -1447,8 +1449,14 @@ theorem IsGeneratorAlgebra.chiSqDiv_comp_le_mul_exp_localPoincareConst
       localPoincareConst_le_poincareConst P L A μ hs.1
   have hle := h.chiSqDiv_comp_le_mul_exp_lintegral_poincareConst hνμ hμπ ht; dsimp only at hle
   refine hle.trans (mul_le_mul_of_nonneg_left ?_ zero_le)
-  split_ifs with hI
+  split_ifs with hI htop htop
   · exact zero_le
+  · exact zero_le
+  · exfalso
+    have hI_top : (∫⁻ s in Set.Ioc (0 : ℝ) t, poincareConst L A ((P s) ∘ₘ μ)) = ⊤ :=
+      top_unique ((by rw [htop.1, ENNReal.top_mul (ENNReal.ofReal_pos.mpr htop.2).ne'] :
+        (⊤ : ℝ≥0∞) ≤ γ_star * ENNReal.ofReal t).trans h_lower)
+    exact hI hI_top
   · refine ENNReal.ofReal_le_ofReal (Real.exp_le_exp.mpr ?_)
     have htr := ENNReal.toReal_mono hI h_lower
     rw [ENNReal.toReal_mul, ENNReal.toReal_ofReal ht] at htr; linarith

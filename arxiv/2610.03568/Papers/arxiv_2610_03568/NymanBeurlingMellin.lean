@@ -245,8 +245,7 @@ theorem mellin_indicator_Ioc_neg_one {s : ℂ} (hs : 0 < s.re) :
   rw [show s - 1 + 1 = s by ring, Complex.ofReal_zero, Complex.zero_cpow hs_ne,
     Complex.ofReal_one, Complex.one_cpow, sub_zero, one_div]
 
-/-- `mellinMeasure (1 / 2)` is Lebesgue measure restricted to `(0, ∞)`. -/
-theorem mellinMeasure_half : mellinMeasure (1 / 2) = volume.restrict (Set.Ioi 0) := by
+private lemma mellinMeasure_half : mellinMeasure (1 / 2) = volume.restrict (Set.Ioi 0) := by
   rw [mellinMeasure_def]; norm_num [withDensity_one]
 
 /-- Every element of `UnitL2` embeds by zero extension into `L²(mellinMeasure (1 / 2))`. -/

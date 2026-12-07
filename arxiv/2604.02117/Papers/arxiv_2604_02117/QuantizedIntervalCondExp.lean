@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work): Adapted (AI-generated Lean 4 formalization) from:
 Konrad Aguilar, Karina Behera, Katrine von Bornemann Hjelmborg, Tron Omland, Gregory Wickham,
 Nicole Wu, Adam M. Yassine, "The Bures metric and the quantum metric on the density space of a
-C*-algebra: the non-unital case", arXiv:2604.02117 (v1), https://arxiv.org/abs/2604.02117.
+C*-algebra: the non-unital case", arXiv:2604.02117 (v2), https://arxiv.org/abs/2604.02117.
 Original paper copyright (c) 2026 the author(s), licensed under CC BY 4.0
 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
 (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -18,7 +18,7 @@ import Mathlib.Analysis.SpecificLimits.Basic
 # Quantized Interval: Ideal at Infinity, AF Filtration, and Conditional Expectations
 
 Formalizes the AF-algebraic structure and conditional expectations on the quantized interval from
-Section 4.1 of `arXiv:2604.02117v1` (`main2.tex`, lines 1145–1200):
+Section 4.1 of `arXiv:2604.02117v2` (`main2.tex`, lines 1145–1200):
 
 1. The ideal at infinity `quantizedIdealInfty` inside $C(\overline{\mathbb{N}}, M_N(\mathbb{C}))$
    and the range characterization of `unitizationToOnePoint ℕ (M_N(\mathbb{C}))`.
@@ -36,7 +36,7 @@ In Lean, `ℕ = {0, 1, 2, ...}`, so paper stage `n ≥ 1` corresponds to `(n - 1
 
 ## Formalization Notes
 
-In `arXiv:2604.02117v1` (`main2.tex` lines 1149–1152), $C(\overline{\mathbb{N}}, M_N(\mathbb{C}))$
+In `arXiv:2604.02117v2` (`main2.tex` lines 1149–1152), $C(\overline{\mathbb{N}}, M_N(\mathbb{C}))$
 is identified with $I_\infty \oplus \mathbb{C} 1$; for $N \ge 2$, the minimal unitization embeds
 as $\{f \mid f(\infty) \in \mathbb{C} 1\}$ (`mem_range_unitizationToOnePoint_nat_iff`).
 -/

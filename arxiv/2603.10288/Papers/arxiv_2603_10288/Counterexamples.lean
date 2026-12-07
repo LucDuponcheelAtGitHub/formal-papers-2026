@@ -44,7 +44,7 @@ and 2 from *Version-Robust Methods for Identifying Minimal Sufficient Statistics
 
 ## Source correspondence
 
-Source file: `Cavalcante-Patriota.tex` (`arXiv:2603.10288v1`).
+Source file: `Cavalcante-Patriota.tex` (`arXiv:2603.10288v2`).
 
 - Criterion 1 (`\label{crit:2.1}`) & Counterexample (`\label{ex:3.1}`): `gaussianProdDensity`,
   `gaussianProdDensityPerturbed`, `isDensity_gaussianProdDensityPerturbed`,

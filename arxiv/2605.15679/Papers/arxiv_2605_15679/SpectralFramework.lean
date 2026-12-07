@@ -20,8 +20,8 @@ import Mathlib.LinearAlgebra.Matrix.NonsingularInverse
 /-!
 # Spectral Coordinates and Spectral Block Framework
 
-This module formalizes the orthogonal spectral coordinate transformation `x = Qᵀ q` (Definition 1)
-and the eigenspace block decomposition `SpectralFramework` (Definition 2) from Sections 2 and 3 of
+This module formalizes the orthogonal spectral coordinate transformation `x = Qᵀ q` (Definition 2.5)
+and the eigenspace block decomposition `SpectralFramework` (Definition 3.1) from Sections 2 and 3 of
 Mattia Scomparin, *Spectral separation of variables from equivalent Lagrangian systems*
 (`arXiv:2605.15679v1`).
 
@@ -354,6 +354,12 @@ noncomputable def ofIsSymm {A : Matrix (Fin n) (Fin n) ℝ} (hA : A.IsSymm) :
       Finset.mem_image_of_mem _ (Finset.mem_univ i)⟩) = hH.eigenvalues from hfun]
   simpa [U, Unitary.conjStarAlgAut_apply, Matrix.star_eq_conjTranspose,
     Matrix.conjTranspose_eq_transpose_of_trivial, Matrix.mul_assoc] using hspec
+
+/-- For `n = 0`, `SpectralFramework.ofIsSymm` has `0` eigenspace blocks. -/
+theorem ofIsSymm_numBlocks_zero {A : Matrix (Fin 0) (Fin 0) ℝ} (hA : A.IsSymm) :
+    (ofIsSymm hA).numBlocks = 0 := by
+  dsimp [ofIsSymm]
+  exact Finset.card_eq_zero.mpr (Finset.image_eq_empty.mpr Finset.univ_eq_empty)
 
 end SpectralFramework
 

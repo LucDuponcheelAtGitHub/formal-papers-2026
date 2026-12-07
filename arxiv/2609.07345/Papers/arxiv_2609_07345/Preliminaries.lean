@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Christoph Benzmueller, Daniel Kirchner,
    "Monadic Second-Order Logic in HOL: Deep and Shallow with Automated Faithfulness (Extended
-   Preprint)", arXiv:2609.07345 (v1), https://arxiv.org/abs/2609.07345. Original paper copyright
+   Preprint)", arXiv:2609.07345 (v3), https://arxiv.org/abs/2609.07345. Original paper copyright
    (c) 2026 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -19,7 +19,7 @@ public import Mathlib.Logic.Function.Basic
 
 This module formalizes the shared semantic and syntactic preliminaries for the deep,
 maximal-shallow, and minimal-shallow embeddings of monadic second-order logic (MSO) in
-classical higher-order logic, following `arXiv:2609.07345v1` (`MSOinHOL_preliminaries.thy`).
+classical higher-order logic, following `arXiv:2609.07345v3` (`MSOinHOL_preliminaries.thy`).
 
 ## Main declarations
 

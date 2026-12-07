@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Evgeny Sobko, "Maximal Transcendentality of
-   the Double-Scaled PCM", arXiv:2606.09972 (v1), https://arxiv.org/abs/2606.09972v1. Original
+   the Double-Scaled PCM", arXiv:2606.09972 (v2), https://arxiv.org/abs/2606.09972v2. Original
    paper copyright (c) 2026 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -30,7 +30,7 @@ Formalization of half-integer Gamma ratios, the `(b, w)`-series encoding of `\eq
 `\eqref{WHeqn}`, exact equivalence with `\eqref{WH_iteration}`, the recursive solution `whBetaWith`
 and its specializations to $R_+$, $e^{ip\log 2} V$, and $V$, Proposition 1 (uniform weight `l + j`
 in $\mathbb{Q}[\log 2, \pi^2, \zeta(3), \zeta(5), \ldots]$), and the large-`b` energy mode selection
-from Evgeny Sobko, *Maximal Transcendentality of the Double-Scaled PCM* (`arXiv:2606.09972v1`,
+from Evgeny Sobko, *Maximal Transcendentality of the Double-Scaled PCM* (`arXiv:2606.09972v2`,
 `MTDSPCM.tex:131-133, 145-170, 220-255`).
 
 ## Formalization Notes

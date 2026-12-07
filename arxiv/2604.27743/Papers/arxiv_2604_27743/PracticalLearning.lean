@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Yuval Domb,
-   "Why Self-Supervised Encoders Want to Be Normal", arXiv:2604.27743 (v1),
+   "Why Self-Supervised Encoders Want to Be Normal", arXiv:2604.27743 (v2),
    https://arxiv.org/abs/2604.27743. Original paper copyright (c) 2026 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -18,7 +18,7 @@ public import Papers.arxiv_2604_27743.SimplexGaussian
 # Practical Learning Objectives, Variational Bounds, and Multi-View SSL (`arXiv:2604.27743`)
 
 Formalization of Section 6 (Sections 6.1--6.3) and Appendix E of
-Yuval Domb, *Why Self-Supervised Encoders Want to Be Normal* (`arXiv:2604.27743v1`), under standard
+Yuval Domb, *Why Self-Supervised Encoders Want to Be Normal* (`arXiv:2604.27743v2`), under standard
 Lean axioms on canonical `Mathlib`, `TauCeti`, and `PaperLib` carriers.
 
 ## Main declarations

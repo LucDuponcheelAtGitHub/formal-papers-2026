@@ -19,11 +19,11 @@ import Mathlib.Analysis.SpecialFunctions.Log.Basic
 import Mathlib.MeasureTheory.Integral.IntervalIntegral.Basic
 
 /-!
-# Step Complexity for Uniformization (`cor:StepComplexity`)
+# Step Complexity for Uniformization (`Corollary 3.4`)
 
-Formalization of Corollary `cor:StepComplexity` for
+Formalization of `Corollary 3.4` (`main.tex:476-495`) for
 `arXiv:2605.17232v5` under standard Lean axioms. Combines the early-stopping IPM convergence
-bounds (`cor:ES`) with the uniformization expected step-count bounds for both masked and
+bounds (`Corollary 3.3`) with the uniformization expected step-count bounds for both masked and
 uniform rate matrices, together with geometric time-grid construction and concrete multi-token
 joint non-vacuity witnesses.
 
@@ -43,8 +43,8 @@ joint non-vacuity witnesses.
 ## References
 
 * `main.tex` (`arXiv:2605.17232v5`):
-  `\label{cor:StepComplexity}`,
-  `\label{eq:uniform_epsilon_bound}`.
+  `Corollary 3.4` (`main.tex:476-495`),
+  `Eq. (113)` (`main.tex:2279-2283`).
 -/
 
 public section
@@ -167,7 +167,7 @@ private lemma two_mul_C_Psi_three_terms_lt {d : ℕ} {β : ℝ → ℝ}
 
 end GeometricGridAndError
 
-/-! ### 2. Case 1 — Masked rate (`cor:StepComplexity`) -/
+/-! ### 2. Case 1 — Masked rate (Corollary 3.4) -/
 
 section MaskedStepComplexity
 
@@ -248,8 +248,90 @@ theorem ipmDist_early_stopped_masked_of_osc_lt_of_params (m : S) (d : ℕ) {β :
     hsTil_meas hsTil_nn hint_rev_Icc hsTil_bdd hC.le hPsi).trans_lt
     (two_mul_C_Psi_three_terms_lt hδ hδT hε hC hd hβmin hβ_bdd hint_β hδ_hi hT_lo hloss_lt)
 
-/-- Corollary `cor:StepComplexity`, Case 1 (masked rate): joint `< ε` IPM approximation guarantee
-and explicit expected uniformization step-complexity bound. -/
+private lemma integrableOn_approxRevGen_masked_of_upper (m : S) (d : ℕ) {β : ℝ → ℝ}
+    {δ T β_min β_max c_s : ℝ} (hδ : 0 < δ) (hδT : δ ≤ T)
+    (hβmin : 0 < β_min) (hβ_bdd : ∀ u ∈ Icc 0 T, β_min ≤ β u ∧ β u ≤ β_max)
+    (hint_β : IntervalIntegrable β volume 0 T) {p₀ : (Fin d → S) → ℝ}
+    (hp₀ : ProbabilityTheory.IsProbDist p₀) {sTil : ℝ → (Fin d → S) → (Fin d → S) → ℝ}
+    (hsTil_meas : ∀ x y, AEStronglyMeasurable (fun t ↦ sTil t x y) (volume.restrict (Icc δ T)))
+    (hsTil_nn : ∀ t ∈ Icc δ T, ∀ x y, x ≠ y → 0 ≤ sTil t x y) (hcs : 0 ≤ c_s)
+    (hsTil_upper : ∀ u ∈ Ioc δ T, ∀ x y : Fin d → S, x ≠ y →
+      0 < maskedRateMatrix m d β u y x →
+      sTil u x y ≤ c_s * discreteScore (forwardMarginal (maskedTokGenerator S m) d β T p₀ u) x y) :
+    ∀ x y, x ≠ y →
+      IntegrableOn (fun t ↦ approxRevGen (maskedRateMatrix m d β) sTil t x y) (Icc δ T) := by
+  have hT : 0 ≤ T := hδ.le.trans hδT
+  have hnn : ∀ u ∈ Icc 0 T, 0 ≤ β u := fun u hu ↦ hβmin.le.trans (hβ_bdd u hu).1
+  have hβmax_nn : 0 ≤ β_max := hβmin.le.trans
+    ((hβ_bdd 0 ⟨le_rfl, hT⟩).1.trans (hβ_bdd 0 ⟨le_rfl, hT⟩).2)
+  have hint_β_Icc : IntegrableOn β (Icc δ T) :=
+    ((intervalIntegrable_iff_integrableOn_Icc_of_le hT).mp hint_β).mono_set
+      (Icc_subset_Icc_left hδ.le)
+  let M : ℝ := c_s * ((d : ℝ) * β_max / (δ * β_min))
+  have hM_nn : 0 ≤ M := by positivity
+  have hprod := isMarkovGenerator_productTokGenerator (isMarkovGenerator_maskedTokGenerator m) d
+  intro x y hxy
+  rw [integrableOn_Icc_iff_integrableOn_Ioc]
+  have hmeas : AEStronglyMeasurable
+      (fun t ↦ approxRevGen (maskedRateMatrix m d β) sTil t x y) (volume.restrict (Ioc δ T)) :=
+    (((hsTil_meas x y).mono_measure (Measure.restrict_mono Ioc_subset_Icc_self le_rfl)).mul
+      ((hint_β_Icc.mono_set Ioc_subset_Icc_self).aestronglyMeasurable.mul_const
+        (productTokGenerator (maskedTokGenerator S m) d y x))).congr
+      (Filter.Eventually.of_forall fun t ↦ by
+        dsimp only [Pi.mul_apply]; rw [approxRevGen_of_ne _ _ t hxy, maskedRateMatrix_apply])
+  refine ((integrableOn_const (C := M) (hs := measure_Ioc_lt_top.ne)).norm).mono' hmeas ?_
+  filter_upwards [ae_restrict_mem measurableSet_Ioc] with u hu
+  have hu_Icc : u ∈ Icc δ T := Ioc_subset_Icc_self hu
+  have hu0 : 0 ≤ u := hδ.le.trans hu.1.le
+  have hu_0T : u ∈ Icc 0 T := ⟨hu0, hu.2⟩
+  have hQ_nn : 0 ≤ maskedRateMatrix m d β u y x := by
+    rw [maskedRateMatrix_apply]; exact mul_nonneg (hnn u hu_0T) (hprod.offDiag hxy.symm)
+  rw [approxRevGen_of_ne _ _ u hxy, Real.norm_of_nonneg
+    (mul_nonneg (hsTil_nn u hu_Icc x y hxy) hQ_nn)]
+  rw [Real.norm_of_nonneg hM_nn]
+  by_cases hQ : 0 < maskedRateMatrix m d β u y x
+  · have hint_u : IntervalIntegrable β volume 0 u := hint_β.mono_set (by
+      rw [uIcc_of_le hu0, uIcc_of_le hT]; exact Icc_subset_Icc_right hu.2)
+    have hint_ge : δ * β_min ≤ ∫ τ in (0 : ℝ)..u, β τ := by
+      have hmi := intervalIntegral.integral_mono_on hu0 intervalIntegrable_const hint_u
+        fun τ hτ ↦ (hβ_bdd τ ⟨hτ.1, hτ.2.trans hu.2⟩).1
+      rw [intervalIntegral.integral_const, sub_zero, smul_eq_mul] at hmi
+      exact (mul_le_mul_of_nonneg_right hu.1.le hβmin.le).trans hmi
+    have hpos_int : 0 < ∫ τ in (0 : ℝ)..u, β τ := lt_of_lt_of_le (mul_pos hδ hβmin) hint_ge
+    have hp_prob := isProbDist_forwardMarginal (isMarkovGenerator_maskedTokGenerator m) d hT
+      hint_β hp₀ hu0
+    have hterm_nn (z : Fin d → S) (hz : z ∈ Finset.univ.erase x) :
+        0 ≤ discreteScore (forwardMarginal (maskedTokGenerator S m) d β T p₀ u) x z *
+          maskedRateMatrix m d β u z x := by
+      refine mul_nonneg ?_ ?_
+      · rw [discreteScore_apply]; exact div_nonneg (hp_prob.nonneg z) (hp_prob.nonneg x)
+      · rw [maskedRateMatrix_apply]
+        exact mul_nonneg (hnn u hu_0T) (hprod.offDiag (Finset.ne_of_mem_erase hz))
+    have hle_sum : discreteScore (forwardMarginal (maskedTokGenerator S m) d β T p₀ u) x y *
+        maskedRateMatrix m d β u y x ≤
+        ∑ z ∈ Finset.univ.erase x,
+          discreteScore (forwardMarginal (maskedTokGenerator S m) d β T p₀ u) x z *
+            maskedRateMatrix m d β u z x :=
+      Finset.single_le_sum hterm_nn (Finset.mem_erase.mpr ⟨hxy.symm, Finset.mem_univ y⟩)
+    have hsum_bd := sum_discreteScore_mul_maskedRateMatrix_le_div_integral m d hu0 hu.2 hnn hint_β
+      hpos_int hp₀ x
+    have hdiv_bd : (d : ℝ) * β u / ∫ τ in (0 : ℝ)..u, β τ ≤ (d : ℝ) * β_max / (δ * β_min) :=
+      (div_le_div_of_nonneg_right (mul_le_mul_of_nonneg_left (hβ_bdd u hu_0T).2
+        (Nat.cast_nonneg d)) hpos_int.le).trans
+        (div_le_div_of_nonneg_left (mul_nonneg (Nat.cast_nonneg d) hβmax_nn) (mul_pos hδ hβmin)
+          hint_ge)
+    calc sTil u x y * maskedRateMatrix m d β u y x
+        ≤ (c_s * discreteScore (forwardMarginal (maskedTokGenerator S m) d β T p₀ u) x y) *
+            maskedRateMatrix m d β u y x :=
+          mul_le_mul_of_nonneg_right (hsTil_upper u hu x y hxy hQ) hQ_nn
+      _ = c_s * (discreteScore (forwardMarginal (maskedTokGenerator S m) d β T p₀ u) x y *
+            maskedRateMatrix m d β u y x) := by ring
+      _ ≤ M := mul_le_mul_of_nonneg_left (hle_sum.trans (hsum_bd.trans hdiv_bd)) hcs
+  · have hQ0 : maskedRateMatrix m d β u y x = 0 := le_antisymm (not_lt.mp hQ) hQ_nn
+    rw [hQ0, mul_zero]; exact hM_nn
+
+/-- `Corollary 3.4` (`main.tex:476-495`), Case 1 (masked rate): joint `< ε` IPM approximation
+guarantee and explicit expected uniformization step-complexity bound. -/
 theorem cor_stepComplexity_masked (m : S) (d : ℕ) {β : ℝ → ℝ}
     {δ T ε C_Psi β_min β_max c_δ c_T a_T R C c_s : ℝ}
     {N_B : ℕ} {t : Fin (N_B + 1) → ℝ}
@@ -259,8 +341,6 @@ theorem cor_stepComplexity_masked (m : S) (d : ℕ) {β : ℝ → ℝ}
     (hp₀ : ProbabilityTheory.IsProbDist p₀) {sTil : ℝ → (Fin d → S) → (Fin d → S) → ℝ}
     (hsTil_meas : ∀ x y, AEStronglyMeasurable (fun t ↦ sTil t x y) (volume.restrict (Icc δ T)))
     (hsTil_nn : ∀ t ∈ Icc δ T, ∀ x y, x ≠ y → 0 ≤ sTil t x y)
-    (hint_rev_Icc : ∀ x y, x ≠ y →
-      IntegrableOn (fun t ↦ approxRevGen (maskedRateMatrix m d β) sTil t x y) (Icc δ T))
     (hsTil_bdd : ∀ t ∈ Icc δ T, ∀ x y : Fin d → S, x ≠ y →
       0 < forwardMarginal (maskedTokGenerator S m) d β T p₀ t x * maskedRateMatrix m d β t y x →
       sTil t x y ∈ Icc (discreteScore (forwardMarginal (maskedTokGenerator S m) d β T p₀ t) x y / 2)
@@ -295,6 +375,10 @@ theorem cor_stepComplexity_masked (m : S) (d : ℕ) {β : ℝ → ℝ}
         C * c_s * ((R - 1) / Real.log R) * (d : ℝ) * (β_max / β_min) *
           (Real.log (c_T * a_T / c_δ) +
             2 * Real.log ((β_max / β_min) * ((d : ℝ) * C_Psi / ε))) := by
+  have hint_rev_Icc : ∀ x y, x ≠ y →
+      IntegrableOn (fun t ↦ approxRevGen (maskedRateMatrix m d β) sTil t x y) (Icc δ T) :=
+    integrableOn_approxRevGen_masked_of_upper m d hδ hδT hβmin hβ_bdd hint_β hp₀ hsTil_meas
+      hsTil_nn hcs hsTil_upper
   refine ⟨ipmDist_early_stopped_masked_lt_of_params m d hδ hδT hε hC_Psi hd hβmin hβ_bdd hint_β
     hp₀ hsTil_meas hsTil_nn hint_rev_Icc hsTil_bdd hPsi hδ_hi hT_lo hloss_lt, ?_⟩
   have hstep := expectedUniformizationSteps_masked_le m d hδ hδT ht0 htlast hmono hR hratio hβmin
@@ -349,7 +433,7 @@ theorem cor_stepComplexity_masked (m : S) (d : ℕ) {β : ℝ → ℝ}
     linarith
   exact hstep.trans (mul_le_mul_of_nonneg_left hlog_bound hpref_nn)
 
-/-- Single-constant asymptotic form of Corollary `cor:StepComplexity`, Case 1 (masked rate),
+/-- Single-constant asymptotic form of `Corollary 3.4` (`main.tex:476-495`), Case 1 (masked rate),
 absorbing the additive log constant when `e ≤ (β_max / β_min) * (d * C_Psi / ε)`. -/
 theorem cor_stepComplexity_masked_bigO (m : S) (d : ℕ) {β : ℝ → ℝ}
     {δ T ε C_Psi β_min β_max c_δ c_T a_T R C c_s : ℝ}
@@ -360,8 +444,6 @@ theorem cor_stepComplexity_masked_bigO (m : S) (d : ℕ) {β : ℝ → ℝ}
     (hp₀ : ProbabilityTheory.IsProbDist p₀) {sTil : ℝ → (Fin d → S) → (Fin d → S) → ℝ}
     (hsTil_meas : ∀ x y, AEStronglyMeasurable (fun t ↦ sTil t x y) (volume.restrict (Icc δ T)))
     (hsTil_nn : ∀ t ∈ Icc δ T, ∀ x y, x ≠ y → 0 ≤ sTil t x y)
-    (hint_rev_Icc : ∀ x y, x ≠ y →
-      IntegrableOn (fun t ↦ approxRevGen (maskedRateMatrix m d β) sTil t x y) (Icc δ T))
     (hsTil_bdd : ∀ t ∈ Icc δ T, ∀ x y : Fin d → S, x ≠ y →
       0 < forwardMarginal (maskedTokGenerator S m) d β T p₀ t x * maskedRateMatrix m d β t y x →
       sTil t x y ∈ Icc (discreteScore (forwardMarginal (maskedTokGenerator S m) d β T p₀ t) x y / 2)
@@ -398,7 +480,7 @@ theorem cor_stepComplexity_masked_bigO (m : S) (d : ℕ) {β : ℝ → ℝ}
           (C * c_s * ((R - 1) / Real.log R) * (d : ℝ) * (β_max / β_min) *
             Real.log ((β_max / β_min) * ((d : ℝ) * C_Psi / ε))) := by
   obtain ⟨hipm, hsteps⟩ := cor_stepComplexity_masked m d hδ hδT hε hC_Psi hd hβmin hβ_bdd hint_β
-    hp₀ hsTil_meas hsTil_nn hint_rev_Icc hsTil_bdd hPsi hδ_hi hT_lo hloss_lt hc_δ hc_T ha_T
+    hp₀ hsTil_meas hsTil_nn hsTil_bdd hPsi hδ_hi hT_lo hloss_lt hc_δ hc_T ha_T
     ha_T_prod hδ_lo hT_hi ht0 htlast hmono hR hratio hC hcs hsTil_upper
   refine ⟨hipm, ?_⟩
   have hL_ge1 : 1 ≤ Real.log ((β_max / β_min) * ((d : ℝ) * C_Psi / ε)) := by
@@ -426,7 +508,7 @@ theorem cor_stepComplexity_masked_bigO (m : S) (d : ℕ) {β : ℝ → ℝ}
 
 end MaskedStepComplexity
 
-/-! ### 3. Case 2 — Uniform rate (`cor:StepComplexity`) -/
+/-! ### 3. Case 2 — Uniform rate (Corollary 3.4) -/
 
 section UniformStepComplexity
 
@@ -503,8 +585,69 @@ theorem ipmDist_early_stopped_uniform_se_of_osc_lt_of_params (d : ℕ) {β : ℝ
     hsTil_meas hsTil_nn hint_rev_Icc hsTil_bdd hC.le hPsi).trans_lt
     (two_mul_C_Psi_three_terms_lt hδ hδT hε hC hd hβmin hβ_bdd hint_β hδ_hi hT_lo hloss_lt)
 
-/-- Corollary `cor:StepComplexity`, Case 2 (uniform rate): joint `< ε` IPM approximation guarantee
-and explicit expected uniformization step-complexity bound. -/
+private lemma integrableOn_approxRevGen_uniform_of_upper (d : ℕ) {β : ℝ → ℝ}
+    {δ T β_min β_max c_s c_score : ℝ} (hδ : 0 < δ) (hδT : δ ≤ T)
+    (hβmin : 0 < β_min) (hβ_bdd : ∀ u ∈ Icc 0 T, β_min ≤ β u ∧ β u ≤ β_max)
+    (hint_β : IntervalIntegrable β volume 0 T) {p₀ : (Fin d → S) → ℝ}
+    {sTil : ℝ → (Fin d → S) → (Fin d → S) → ℝ}
+    (hsTil_meas : ∀ x y, AEStronglyMeasurable (fun t ↦ sTil t x y) (volume.restrict (Icc δ T)))
+    (hsTil_nn : ∀ t ∈ Icc δ T, ∀ x y, x ≠ y → 0 ≤ sTil t x y)
+    (hcs : 0 ≤ c_s) (hcscore : 0 ≤ c_score)
+    (hsTil_upper : ∀ u ∈ Ioc δ T, ∀ x y : Fin d → S, x ≠ y →
+      0 < uniformRateMatrix S d β u y x →
+      sTil u x y ≤ c_s * discreteScore (forwardMarginal (uniformTokGenerator S) d β T p₀ u) x y)
+    (hscore : ∀ u ∈ Ioc δ T, ∀ x y : Fin d → S, x ≠ y → 0 < uniformRateMatrix S d β u y x →
+      discreteScore (forwardMarginal (uniformTokGenerator S) d β T p₀ u) x y ≤
+        c_score * max 1 u⁻¹) :
+    ∀ x y, x ≠ y →
+      IntegrableOn (fun t ↦ approxRevGen (uniformRateMatrix S d β) sTil t x y) (Icc δ T) := by
+  have hT : 0 ≤ T := hδ.le.trans hδT
+  have hnn : ∀ u ∈ Icc 0 T, 0 ≤ β u := fun u hu ↦ hβmin.le.trans (hβ_bdd u hu).1
+  have hβmax_nn : 0 ≤ β_max := hβmin.le.trans
+    ((hβ_bdd 0 ⟨le_rfl, hT⟩).1.trans (hβ_bdd 0 ⟨le_rfl, hT⟩).2)
+  have hint_β_Icc : IntegrableOn β (Icc δ T) :=
+    ((intervalIntegrable_iff_integrableOn_Icc_of_le hT).mp hint_β).mono_set
+      (Icc_subset_Icc_left hδ.le)
+  have hprod := isMarkovGenerator_productTokGenerator
+    (isMarkovGenerator_uniformTokGenerator (S := S)) d
+  intro x y hxy
+  rw [integrableOn_Icc_iff_integrableOn_Ioc]
+  have hmeas : AEStronglyMeasurable
+      (fun t ↦ approxRevGen (uniformRateMatrix S d β) sTil t x y) (volume.restrict (Ioc δ T)) :=
+    (((hsTil_meas x y).mono_measure (Measure.restrict_mono Ioc_subset_Icc_self le_rfl)).mul
+      ((hint_β_Icc.mono_set Ioc_subset_Icc_self).aestronglyMeasurable.mul_const
+        (productTokGenerator (uniformTokGenerator S) d y x))).congr
+      (Filter.Eventually.of_forall fun t ↦ by
+        dsimp only [Pi.mul_apply]
+        rw [approxRevGen_of_ne _ _ t hxy, uniformRateMatrix_apply])
+  let P_yx : ℝ := productTokGenerator (uniformTokGenerator S) d y x
+  have hP_nn : 0 ≤ P_yx := hprod.offDiag hxy.symm
+  let M : ℝ := c_s * (c_score * max 1 δ⁻¹) * (β_max * P_yx)
+  have hM_nn : 0 ≤ M := by positivity
+  refine ((integrableOn_const (C := M) (hs := measure_Ioc_lt_top.ne)).norm).mono' hmeas ?_
+  filter_upwards [ae_restrict_mem measurableSet_Ioc] with u hu
+  have hu_Icc : u ∈ Icc δ T := Ioc_subset_Icc_self hu
+  have hu0 : 0 ≤ u := hδ.le.trans hu.1.le
+  have hu_0T : u ∈ Icc 0 T := ⟨hu0, hu.2⟩
+  have hQ_nn : 0 ≤ uniformRateMatrix S d β u y x := by
+    rw [uniformRateMatrix_apply]; exact mul_nonneg (hnn u hu_0T) hP_nn
+  rw [approxRevGen_of_ne _ _ u hxy, Real.norm_of_nonneg
+    (mul_nonneg (hsTil_nn u hu_Icc x y hxy) hQ_nn), Real.norm_of_nonneg hM_nn]
+  by_cases hQ : 0 < uniformRateMatrix S d β u y x
+  · have hs_le : sTil u x y ≤ c_s * (c_score * max 1 δ⁻¹) := by
+      have h1 := hsTil_upper u hu x y hxy hQ
+      have h2 := hscore u hu x y hxy hQ
+      have hmax : max (1 : ℝ) u⁻¹ ≤ max 1 δ⁻¹ := max_le_max_left 1 (inv_anti₀ hδ hu.1.le)
+      exact h1.trans (mul_le_mul_of_nonneg_left
+        (h2.trans (mul_le_mul_of_nonneg_left hmax hcscore)) hcs)
+    have hQ_le : uniformRateMatrix S d β u y x ≤ β_max * P_yx := by
+      rw [uniformRateMatrix_apply]; exact mul_le_mul_of_nonneg_right (hβ_bdd u hu_0T).2 hP_nn
+    exact mul_le_mul hs_le hQ_le hQ_nn (by positivity)
+  · have hQ0 : uniformRateMatrix S d β u y x = 0 := le_antisymm (not_lt.mp hQ) hQ_nn
+    rw [hQ0, mul_zero]; exact hM_nn
+
+/-- `Corollary 3.4` (`main.tex:476-495`), Case 2 (uniform rate): joint `< ε` IPM approximation
+guarantee and explicit expected uniformization step-complexity bound. -/
 theorem cor_stepComplexity_uniform (d : ℕ) {β : ℝ → ℝ}
     {δ T ε C_Psi β_min β_max c_δ c_T a_T R C c_s c_score : ℝ}
     {N_B : ℕ} {t : Fin (N_B + 1) → ℝ}
@@ -514,8 +657,6 @@ theorem cor_stepComplexity_uniform (d : ℕ) {β : ℝ → ℝ}
     (hp₀ : ProbabilityTheory.IsProbDist p₀) {sTil : ℝ → (Fin d → S) → (Fin d → S) → ℝ}
     (hsTil_meas : ∀ x y, AEStronglyMeasurable (fun t ↦ sTil t x y) (volume.restrict (Icc δ T)))
     (hsTil_nn : ∀ t ∈ Icc δ T, ∀ x y, x ≠ y → 0 ≤ sTil t x y)
-    (hint_rev_Icc : ∀ x y, x ≠ y →
-      IntegrableOn (fun t ↦ approxRevGen (uniformRateMatrix S d β) sTil t x y) (Icc δ T))
     (hsTil_bdd : ∀ t ∈ Icc δ T, ∀ x y : Fin d → S, x ≠ y →
       0 < forwardMarginal (uniformTokGenerator S) d β T p₀ t x * uniformRateMatrix S d β t y x →
       sTil t x y ∈ Icc (discreteScore (forwardMarginal (uniformTokGenerator S) d β T p₀ t) x y / 2)
@@ -553,6 +694,10 @@ theorem cor_stepComplexity_uniform (d : ℕ) {β : ℝ → ℝ}
             ((1 + (R - 1) / Real.log R) * c_T / β_min) *
               Real.log (a_T * ((d : ℝ) * C_Psi / ε)) +
             ((R - 1) / Real.log R) * Real.log ((d : ℝ) * C_Psi / ε)) := by
+  have hint_rev_Icc : ∀ x y, x ≠ y →
+      IntegrableOn (fun t ↦ approxRevGen (uniformRateMatrix S d β) sTil t x y) (Icc δ T) :=
+    integrableOn_approxRevGen_uniform_of_upper d hδ hδT hβmin hβ_bdd hint_β hsTil_meas
+      hsTil_nn hcs hcscore hsTil_upper hscore
   refine ⟨ipmDist_early_stopped_uniform_se_lt_of_params d hδ hδT hε hC_Psi hd hβmin hβ_bdd hint_β
     hp₀ hsTil_meas hsTil_nn hint_rev_Icc hsTil_bdd hPsi hδ_hi hT_lo hloss_lt, ?_⟩
   have hstep := expectedUniformizationSteps_uniform_le d hδ hδT ht0 htlast hmono hR hratio
@@ -593,7 +738,7 @@ theorem cor_stepComplexity_uniform (d : ℕ) {β : ℝ → ℝ}
     linarith
   exact hstep.trans (mul_le_mul_of_nonneg_left hbracket hpref_nn)
 
-/-- Single-constant asymptotic form of Corollary `cor:StepComplexity`, Case 2 (uniform rate),
+/-- Single-constant asymptotic form of `Corollary 3.4` (`main.tex:476-495`), Case 2 (uniform rate),
 matching `O(β_max * d * (log β_max + (1 / β_min) * log (d * C_Psi / ε)))`. -/
 theorem cor_stepComplexity_uniform_bigO (d : ℕ) {β : ℝ → ℝ}
     {δ T ε C_Psi β_min β_max B_0 c_δ c_T a_T R C c_s c_score : ℝ}
@@ -604,8 +749,6 @@ theorem cor_stepComplexity_uniform_bigO (d : ℕ) {β : ℝ → ℝ}
     (hp₀ : ProbabilityTheory.IsProbDist p₀) {sTil : ℝ → (Fin d → S) → (Fin d → S) → ℝ}
     (hsTil_meas : ∀ x y, AEStronglyMeasurable (fun t ↦ sTil t x y) (volume.restrict (Icc δ T)))
     (hsTil_nn : ∀ t ∈ Icc δ T, ∀ x y, x ≠ y → 0 ≤ sTil t x y)
-    (hint_rev_Icc : ∀ x y, x ≠ y →
-      IntegrableOn (fun t ↦ approxRevGen (uniformRateMatrix S d β) sTil t x y) (Icc δ T))
     (hsTil_bdd : ∀ t ∈ Icc δ T, ∀ x y : Fin d → S, x ≠ y →
       0 < forwardMarginal (uniformTokGenerator S) d β T p₀ t x * uniformRateMatrix S d β t y x →
       sTil t x y ∈ Icc (discreteScore (forwardMarginal (uniformTokGenerator S) d β T p₀ t) x y / 2)
@@ -646,7 +789,7 @@ theorem cor_stepComplexity_uniform_bigO (d : ℕ) {β : ℝ → ℝ}
           β_max * (d : ℝ) *
           (Real.log β_max + (1 / β_min) * Real.log ((d : ℝ) * C_Psi / ε)) := by
   obtain ⟨hipm, hsteps⟩ := cor_stepComplexity_uniform d hδ hδT hε hC_Psi hd hβmin hβ_bdd hint_β
-    hp₀ hsTil_meas hsTil_nn hint_rev_Icc hsTil_bdd hPsi hδ_hi hT_lo hloss_lt hc_δ hδ_lo hT_hi
+    hp₀ hsTil_meas hsTil_nn hsTil_bdd hPsi hδ_hi hT_lo hloss_lt hc_δ hδ_lo hT_hi
     ht0 htlast hmono hR hratio hC hcs hcscore hsTil_upper hscore
   refine ⟨hipm, ?_⟩
   set K : ℝ := (R - 1) / Real.log R
@@ -847,7 +990,7 @@ private lemma forwardMarginal_masked_const_one_pos {S : Type*} [Fintype S] [Deci
       (fun x₀ _ ↦ mul_nonneg (hp₀.nonneg x₀) (Finset.prod_nonneg fun _ _ ↦ hentry_nn _ _))
       (Finset.mem_univ x))
 
-/-- Joint intended-domain non-vacuity of Corollary `cor:StepComplexity` (Case 1, masked rate) on
+/-- Joint intended-domain non-vacuity of Corollary 3.4 (Case 1, masked rate) on
 `Fin 2 → Fin 3` with `δ = 1 / 20`, `T = 12`, `β ≡ 1`, `C = 1`, `R = 2`, `C_Psi = 1`, `ε = 1`,
 geometric time grid, and non-exact score estimator `sTil = (1 + 1 / 100000) • s`. -/
 theorem joint_nonvacuity_cor_stepComplexity_masked :
@@ -909,10 +1052,6 @@ theorem joint_nonvacuity_cor_stepComplexity_masked :
     dsimp only [s]; rw [discreteScore_apply]; exact div_pos (hp_pos u hu y) (hp_pos u hu x)
   have hsTil_nn : ∀ u ∈ Icc δ T, ∀ x y : Fin 2 → Fin 3, x ≠ y → 0 ≤ sTil u x y :=
     fun u hu x y _ ↦ mul_nonneg (by norm_num [c_s]) (hs_pos u hu x y).le
-  have hint_rev_Icc : ∀ x y : Fin 2 → Fin 3, x ≠ y →
-      IntegrableOn (fun u ↦ approxRevGen Q sTil u x y) (Icc δ T) := fun x y hxy ↦ by
-    simp_rw [approxRevGen_of_ne Q sTil _ hxy]
-    exact ((hsTil_cont x y).mul (hQ_cont y x)).integrableOn_Icc
   have hsTil_bdd : ∀ u ∈ Icc δ T, ∀ x y : Fin 2 → Fin 3, x ≠ y → 0 < p u x * Q u y x →
       sTil u x y ∈ Icc (s u x y / 2) (3 * s u x y / 2) := fun u hu x y _ _ ↦ by
     have hsp := (hs_pos u hu x y).le; dsimp only [sTil, c_s]; exact ⟨by linarith, by linarith⟩
@@ -989,12 +1128,12 @@ theorem joint_nonvacuity_cor_stepComplexity_masked :
   refine ⟨N_B, t, hδ, hδT_lt, ht0, htlast, hmono, hratio, hp₀, hne_δ, fun Psi hPsi ↦ ?_⟩
   exact cor_stepComplexity_masked (0 : Fin 3) 2 hδ hδT (by norm_num [ε]) (by norm_num [C_Psi])
     (by norm_num) (by norm_num [β_min]) (fun _ _ ↦ by norm_num [β, β_min, β_max]) hint_β hp₀
-    hsTil_meas hsTil_nn hint_rev_Icc hsTil_bdd hPsi (by norm_num [δ, ε, C_Psi, β_max]) hT_lo
+    hsTil_meas hsTil_nn hsTil_bdd hPsi (by norm_num [δ, ε, C_Psi, β_max]) hT_lo
     hloss_lt (by norm_num [c_δ]) (by norm_num [c_T]) (by norm_num [a_T])
     (by norm_num [a_T, C_Psi, ε]) (by norm_num [c_δ, ε, C_Psi, β_max, δ]) hT_hi ht0 htlast hmono
     hR hratio (by norm_num [C]) (by norm_num [c_s]) (fun _ _ _ _ _ _ ↦ le_rfl)
 
-/-- Joint intended-domain non-vacuity of Corollary `cor:StepComplexity` (Case 2, uniform rate) on
+/-- Joint intended-domain non-vacuity of Corollary 3.4 (Case 2, uniform rate) on
 `Fin 2 → Fin 3` with non-stationary initial law `p₀`, `δ = 1 / 20`, `T = 12`, `β ≡ 1`, `C = 1`,
 `R = 2`, `C_Psi = 1`, `ε = 1`, `c_score = 2`, geometric time grid, and non-exact score estimator
 `sTil = (1 + 1 / 100000) • s`. -/
@@ -1111,10 +1250,6 @@ theorem joint_nonvacuity_cor_stepComplexity_uniform :
     dsimp only [s]; rw [discreteScore_apply]; exact div_pos (hp_pos u hu y) (hp_pos u hu x)
   have hsTil_nn : ∀ u ∈ Icc δ T, ∀ x y : Fin 2 → Fin 3, x ≠ y → 0 ≤ sTil u x y :=
     fun u hu x y _ ↦ mul_nonneg (by norm_num [c_s]) (hs_pos u hu x y).le
-  have hint_rev_Icc : ∀ x y : Fin 2 → Fin 3, x ≠ y →
-      IntegrableOn (fun u ↦ approxRevGen Q sTil u x y) (Icc δ T) := fun x y hxy ↦ by
-    simp_rw [approxRevGen_of_ne Q sTil _ hxy]
-    exact ((hsTil_cont x y).mul (hQ_cont y x)).integrableOn_Icc
   have hsTil_bdd : ∀ u ∈ Icc δ T, ∀ x y : Fin 2 → Fin 3, x ≠ y → 0 < p u x * Q u y x →
       sTil u x y ∈ Icc (s u x y / 2) (3 * s u x y / 2) := fun u hu x y _ _ ↦ by
     have hsp := (hs_pos u hu x y).le; dsimp only [sTil, c_s]; exact ⟨by linarith, by linarith⟩
@@ -1169,7 +1304,7 @@ theorem joint_nonvacuity_cor_stepComplexity_uniform :
   refine ⟨N_B, t, hδ, hδT_lt, ht0, htlast, hmono, hratio, hp₀, hp₀_ne, hne_δ, fun Psi hPsi ↦ ?_⟩
   exact cor_stepComplexity_uniform 2 hδ hδT (by norm_num [ε]) (by norm_num [C_Psi])
     (by norm_num) (by norm_num [β_min]) (fun _ _ ↦ by norm_num [β, β_min, β_max]) hint_β hp₀
-    hsTil_meas hsTil_nn hint_rev_Icc hsTil_bdd hPsi (by norm_num [δ, ε, C_Psi, β_max]) hT_lo
+    hsTil_meas hsTil_nn hsTil_bdd hPsi (by norm_num [δ, ε, C_Psi, β_max]) hT_lo
     hloss_lt (by norm_num [c_δ]) (by norm_num [c_δ, ε, C_Psi, β_max, δ]) hT_hi ht0 htlast hmono
     hR hratio (by norm_num [C]) (by norm_num [c_s]) (by norm_num [c_score])
     (fun _ _ _ _ _ _ ↦ le_rfl) hscore

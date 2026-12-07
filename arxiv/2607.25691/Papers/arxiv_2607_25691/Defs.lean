@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
 Adapted (AI-generated Lean 4 formalization) from: Yuerong Bian, Xu Xu,
 "Combinatorial Yamabe flow on infinitely triangulated hyperbolic surfaces",
-arXiv:2607.25691 (v1), https://arxiv.org/abs/2607.25691v1. Original paper copyright (c) 2026
+arXiv:2607.25691 (v2), https://arxiv.org/abs/2607.25691v2. Original paper copyright (c) 2026
 Yuerong Bian, Xu Xu, licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/),
 provided without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
 Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
@@ -18,7 +18,7 @@ public import PaperLib.Geometry.DiscreteConformal.VertexScaling
 
 Core definitions, single-triangle bridges, exhaustion subcomplexes, curvature bounds, and flow
 predicates for the hyperbolic combinatorial Yamabe flow and its continuous extension on locally
-finite infinitely triangulated surfaces without boundary (`arXiv:2607.25691v1`).
+finite infinitely triangulated surfaces without boundary (`arXiv:2607.25691v2`).
 
 ## Main declarations
 
@@ -50,7 +50,7 @@ finite infinitely triangulated surfaces without boundary (`arXiv:2607.25691v1`).
 ## Source correspondence
 
 Corresponds to Yuerong Bian and Xu Xu, *Combinatorial Yamabe flow on infinitely triangulated
-hyperbolic surfaces*, `arXiv:2607.25691v1`:
+hyperbolic surfaces*, `arXiv:2607.25691v2`:
 - Section 1.1: infinitely triangulated surfaces without boundary (`IsInfTriangulatedSurface`),
   vertex degree (`vertexDegree`), piecewise hyperbolic metrics (`IsPHMetric`), combinatorial
   curvature (`\label{Eq: K}`, `hyperCombCurvature`), Definition 1.1 (`\label{Def: HVS}`,

@@ -1,5 +1,7 @@
 # Efficient Hermitian and Skew-Hermitian Splitting Methods for Linear Systems in Micromagnetic Simulations
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of Yingxi Miao and Changjian Xie, *Efficient Hermitian and skew-Hermitian
 splitting methods for linear systems in micromagnetic simulations* (`arXiv:2608.24576v1`), proved
 strictly under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`).

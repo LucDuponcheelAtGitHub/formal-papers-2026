@@ -30,22 +30,21 @@ import Mathlib.Tactic.FinCases
 import TauCeti.Algebra.Module.Submodule.Essential
 
 /-!
-# Rings with Two Annihilator Ideals (`|Σ| = 2`), Errata 3–4, and Example 4.7
+# Rings with Two Annihilator Ideals (`|Σ| = 2`) and Example 4.1
 
 This module formalizes the concluding results of Section 4 of `arXiv:2606.15498v1`
 (*Inclusion graph of annihilators in a commutative ring* by Hana Safari, Farzad Shaveisi, and
 Reza Nikandish) under standard Lean axioms:
 
-* **Erratum 3 counterexample ($\mathbb{Q} \times \mathbb{Q}$)**: shows that without adding
-  `¬ IsReduced R` to condition `(3)` of `\label{complet chain2}` (`Theorem 4.6`),
-  $\mathbb{Q} \times \mathbb{Q}$ satisfies $|\Sigma| = 2$,
-  $\mathrm{ann}_R(Z(R)) = \mathrm{Nil}(R) = (0)$, and $|Z(R)| = \infty$, yet conditions `(1)`,
-  `(2)`, and `(4)` all fail.
-* **Repaired Theorem 4.6**: four-way `List.TFAE` with `¬ IsReduced R`
+* **Counterexample on $\mathbb{Q} \times \mathbb{Q}$**: shows that without adding
+  `¬ IsReduced R` to condition `(3)` of Theorem 4.5, $\mathbb{Q} \times \mathbb{Q}$ satisfies
+  $|\Sigma| = 2$, $\mathrm{ann}_R(Z(R)) = \mathrm{Nil}(R) = (0)$, and $|Z(R)| = \infty$, yet
+  conditions `(1)`, `(2)`, and `(4)` all fail.
+* **Repaired Theorem 4.5**: four-way `List.TFAE` with `¬ IsReduced R`
   restored in `(3)` (`tfae_of_enatCard_annihilatorIdealSet_eq_two`), together with the
   unconditional three-way equivalence `tfae_unconditional_of_enatCard_annihilatorIdealSet_eq_two`.
-* **Example 4.7 and Erratum 4 note**: $R = \mathbb{Z}_2[X, Y] / (XY, X^2)$ satisfies
-  $|\Sigma| = 2$ and all four conditions of Theorem 4.6, with complement of $AG(R)$ isomorphic to
+* **Example 4.1 and notation clarification**: $R = \mathbb{Z}_2[X, Y] / (XY, X^2)$ satisfies
+  $|\Sigma| = 2$ and all four conditions of Theorem 4.5, with complement of $AG(R)$ isomorphic to
   the disjoint union $\overline{K}_{|\mathrm{ann}_R(Z(R))^*|} \oplus_g
   K_{|Z(R) \setminus \mathrm{ann}_R(Z(R))|}$ (and not to the graph join).
 
@@ -56,33 +55,33 @@ Reza Nikandish) under standard Lean axioms:
   `Papers.arxiv_2606_15498.infinite_zeroDivisors_rat_prod`,
   `Papers.arxiv_2606_15498.not_isPrime_setAnn_zeroDivisors_rat_prod`,
   `Papers.arxiv_2606_15498.inclusionAnnGraph_rat_prod_ne_top`,
-  `Papers.arxiv_2606_15498.isReduced_rat_prod`: Erratum 3 counterexample on
-  $\mathbb{Q} \times \mathbb{Q}$.
+  `Papers.arxiv_2606_15498.isReduced_rat_prod`: counterexample to Theorem 4.5 `(3)` without
+  non-reducedness on $\mathbb{Q} \times \mathbb{Q}$.
 * `Papers.arxiv_2606_15498.tfae_of_enatCard_annihilatorIdealSet_eq_two`,
   `Papers.arxiv_2606_15498.tfae_unconditional_of_enatCard_annihilatorIdealSet_eq_two`:
-  Theorem 4.6.
+  Theorem 4.5.
 * `Papers.arxiv_2606_15498.ex47Ideal`, `Papers.arxiv_2606_15498.ex47Ring`,
   `Papers.arxiv_2606_15498.ex47X`, `Papers.arxiv_2606_15498.ex47Y`,
   `Papers.arxiv_2606_15498.enatCard_annihilatorIdealSet_ex47Ring`,
   `Papers.arxiv_2606_15498.isPrime_setAnn_zeroDivisors_ex47Ring`,
   `Papers.arxiv_2606_15498.inclusionAnnGraph_ex47Ring_eq_top`,
-  `Papers.arxiv_2606_15498.compl_annihilatorGraph_ex47Ring_iso`,
+  `Papers.arxiv_2606_15498.complAnnihilatorGraphEx47RingIso`,
   `Papers.arxiv_2606_15498.setAnn_zeroDivisors_ex47Ring_eq_nilradical`,
   `Papers.arxiv_2606_15498.infinite_zeroDivisors_ex47Ring`,
   `Papers.arxiv_2606_15498.annihilatorIdealSet_ex47Ring_eq_pointAssociatedPrimes`,
   `Papers.arxiv_2606_15498.not_nonempty_compl_annihilatorGraph_ex47Ring_iso_join`:
-  Example 4.7 and Erratum 4 join disproof.
+  Example 4.1 and disjoint-union vs. graph-join clarification.
 
 ## Source correspondence
 
 * `InclusionGraph-Annihilators.tex` (`arXiv:2606.15498v1`):
-  `\label{complet chain2}` (lines 489–511) and Section 4 final example (lines 516–528).
+  Theorem 4.5 (lines 489–511) and Example 4.1 (lines 516–528).
 
 ## Formalization Notes
 
-* In `\label{complet chain2}` part `(3)` (line 496), `¬ IsReduced R` was omitted from the
-  statement (though silently used on line 506); $\mathbb{Q} \times \mathbb{Q}$ refutes
-  `(3) → (1)/(2)/(4)` without `¬ IsReduced R`.
+* In Theorem 4.5 part `(3)` (line 496), `¬ IsReduced R` was omitted from the statement (though
+  used on line 506); $\mathbb{Q} \times \mathbb{Q}$ refutes `(3) → (1)/(2)/(4)` without
+  `¬ IsReduced R`.
 * On line 523, `+` in the complement decomposition of $AG(R)$ denotes the disjoint union `⊕g`,
   not the graph join (`SimpleGraph.join`).
 -/
@@ -91,7 +90,7 @@ public section
 
 namespace Papers.arxiv_2606_15498
 
-/-! ### 1. Erratum 3 Counterexample: `ℚ × ℚ` -/
+/-! ### 1. Counterexample to Theorem 4.5 `(3)` without Non-Reducedness: `ℚ × ℚ` -/
 
 section RatProdCounterexample
 
@@ -179,7 +178,7 @@ private lemma rat_prod_ann_ne :
 
 Source correspondence: counterexample to
 `InclusionGraph-Annihilators.tex` (`arXiv:2606.15498v1`),
-`\label{complet chain2}` part `(3)` (line 496). -/
+Theorem 4.5 part `(3)` (line 496). -/
 theorem annihilatorIdealSet_rat_prod_card :
     ENat.card (annihilatorIdealSet (ℚ × ℚ)) = 2 := by
   rw [annihilatorIdealSet_rat_prod_eq, ENat.card_coe_set_eq, Set.encard_pair rat_prod_ann_ne]
@@ -188,7 +187,7 @@ theorem annihilatorIdealSet_rat_prod_card :
 
 Source correspondence: counterexample to
 `InclusionGraph-Annihilators.tex` (`arXiv:2606.15498v1`),
-`\label{complet chain2}` part `(3)` (line 496). -/
+Theorem 4.5 part `(3)` (line 496). -/
 theorem setAnn_zeroDivisors_rat_prod_eq_nilradical :
     setAnn (ℚ × ℚ) (Ring.zeroDivisors (ℚ × ℚ)) = nilradical (ℚ × ℚ) := by
   have h1 : setAnn (ℚ × ℚ) (Ring.zeroDivisors (ℚ × ℚ)) = ⊥ := by
@@ -209,7 +208,7 @@ theorem setAnn_zeroDivisors_rat_prod_eq_nilradical :
 
 Source correspondence: counterexample to
 `InclusionGraph-Annihilators.tex` (`arXiv:2606.15498v1`),
-`\label{complet chain2}` part `(3)` (line 496). -/
+Theorem 4.5 part `(3)` (line 496). -/
 theorem infinite_zeroDivisors_rat_prod :
     Infinite (Ring.zeroDivisors (ℚ × ℚ)) := by
   refine Infinite.of_injective
@@ -218,11 +217,11 @@ theorem infinite_zeroDivisors_rat_prod :
   exact congrArg (fun z : Ring.zeroDivisors (ℚ × ℚ) ↦ z.1.1) h
 
 /-- On $\mathbb{Q} \times \mathbb{Q}$, $\mathrm{ann}_R(Z(R)) = (0)$ is not prime, refuting
-`(3) → (1)` of `\label{complet chain2}` without `¬ IsReduced R`.
+`(3) → (1)` of Theorem 4.5 without `¬ IsReduced R`.
 
 Source correspondence: counterexample to
 `InclusionGraph-Annihilators.tex` (`arXiv:2606.15498v1`),
-`\label{complet chain2}` (lines 489–499). -/
+Theorem 4.5 (lines 489–499). -/
 theorem not_isPrime_setAnn_zeroDivisors_rat_prod :
     ¬ (setAnn (ℚ × ℚ) (Ring.zeroDivisors (ℚ × ℚ))).IsPrime := by
   rw [setAnn_zeroDivisors_rat_prod_eq_nilradical, nilradical_eq_bot_iff.mpr inferInstance]
@@ -234,11 +233,11 @@ theorem not_isPrime_setAnn_zeroDivisors_rat_prod :
   · rw [Submodule.mem_bot] at h2; exact one_ne_zero (congrArg Prod.snd h2)
 
 /-- On $\mathbb{Q} \times \mathbb{Q}$, $\Gamma'(\mathbb{Q} \times \mathbb{Q}) \neq \top$, refuting
-`(3) → (2)` of `\label{complet chain2}` without `¬ IsReduced R`.
+`(3) → (2)` of Theorem 4.5 without `¬ IsReduced R`.
 
 Source correspondence: counterexample to
 `InclusionGraph-Annihilators.tex` (`arXiv:2606.15498v1`),
-`\label{complet chain2}` (lines 489–499). -/
+Theorem 4.5 (lines 489–499). -/
 theorem inclusionAnnGraph_rat_prod_ne_top :
     inclusionAnnGraph (ℚ × ℚ) ≠ ⊤ := by
   have h10 : ((1 : ℚ), (0 : ℚ)) ∈ Ring.nonZeroZeroDivisors (ℚ × ℚ) :=
@@ -262,17 +261,17 @@ theorem inclusionAnnGraph_rat_prod_ne_top :
     have hfst := congrArg Prod.fst hmem
     simp at hfst
 
-/-- $\mathbb{Q} \times \mathbb{Q}$ is reduced, refuting `(3) → (4)` of `\label{complet chain2}`
+/-- $\mathbb{Q} \times \mathbb{Q}$ is reduced, refuting `(3) → (4)` of Theorem 4.5
 without `¬ IsReduced R`.
 
 Source correspondence: counterexample to
 `InclusionGraph-Annihilators.tex` (`arXiv:2606.15498v1`),
-`\label{complet chain2}` (lines 489–499). -/
+Theorem 4.5 (lines 489–499). -/
 theorem isReduced_rat_prod : IsReduced (ℚ × ℚ) := inferInstance
 
 end RatProdCounterexample
 
-/-! ### 2. Repaired Theorem 4.6 (`|Σ| = 2`) -/
+/-! ### 2. Repaired Theorem 4.5 (`|Σ| = 2`) -/
 
 section TwoAnnihilatorIdeals
 
@@ -853,7 +852,7 @@ private lemma four_impl_one_of_card_two {R : Type*} [CommRing R]
   · rwa [hInf, inf_of_le_left h12]
   · rwa [hInf, inf_of_le_right h21]
 
-/-- **Theorem 4.6** (`\label{complet chain2}`, repaired): if $R$ is a commutative ring with
+/-- **Theorem 4.5** (repaired): if $R$ is a commutative ring with
 $|\Sigma| = 2$, the following four conditions are equivalent:
 (1) $\mathrm{ann}_R(Z(R))$ is a prime ideal of $R$;
 (2) $\Gamma'(R)$ is complete and $\overline{AG(R)}$ is isomorphic to
@@ -862,7 +861,7 @@ $|\Sigma| = 2$, the following four conditions are equivalent:
 (4) $R$ is non-reduced and $\Sigma = \mathrm{Ass}(R)$.
 
 Source correspondence: `InclusionGraph-Annihilators.tex`
-(`arXiv:2606.15498v1`), `\label{complet chain2}` (lines 489–511), with `¬ IsReduced R`
+(`arXiv:2606.15498v1`), Theorem 4.5 (lines 489–511), with `¬ IsReduced R`
 restored to part `(3)`. -/
 theorem tfae_of_enatCard_annihilatorIdealSet_eq_two {R : Type*} [CommRing R]
     (hcard : ENat.card (annihilatorIdealSet R) = 2) :
@@ -884,10 +883,10 @@ theorem tfae_of_enatCard_annihilatorIdealSet_eq_two {R : Type*} [CommRing R]
   tfae_finish
 
 /-- Unconditional three-way equivalence among parts `(1)`, `(2)`, and `(4)` of
-`\label{complet chain2}` when $|\Sigma| = 2$.
+Theorem 4.5 when $|\Sigma| = 2$.
 
 Source correspondence: `InclusionGraph-Annihilators.tex`
-(`arXiv:2606.15498v1`), `\label{complet chain2}` (lines 489–499). -/
+(`arXiv:2606.15498v1`), Theorem 4.5 (lines 489–499). -/
 theorem tfae_unconditional_of_enatCard_annihilatorIdealSet_eq_two {R : Type*} [CommRing R]
     (hcard : ENat.card (annihilatorIdealSet R) = 2) :
     List.TFAE

@@ -1,5 +1,7 @@
 # Formalization of *Pantograph Difference Equations: Stability, Multistability, and Chaos* (`arxiv-2610.21635`)
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Formalization in Lean 4 (`v4.36.0`, `module` system) of Prashant M. Gade and Sachin Bhalekar,
 *Pantograph Difference Equations: Stability, Multistability, and Chaos* (`arXiv:2610.21635`).
 
@@ -19,7 +21,7 @@ under the paper's standing assumptions.
 - **Authors**: Prashant M. Gade, Sachin Bhalekar
 - **Copyright**: Copyright © 2026 Prashant M. Gade and Sachin Bhalekar (retained under the Creative
   Commons license; no separate copyright notice is embedded in the TeX source).
-- **Source**: [arXiv:2610.21635](https://arxiv.org/abs/2610.21635) (`arXiv math.DS (2026)`,
+- **Source**: [arXiv:2610.21635v1](https://arxiv.org/abs/2610.21635) (`arXiv math.DS (2026)`,
   dated `2026-10-15`; staged TeX source
   `NewPantographRevised2.tex`).
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) —

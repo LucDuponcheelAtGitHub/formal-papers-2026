@@ -1,5 +1,7 @@
 # On Ramsey Numbers of Steiner Systems (`arXiv:2603.06799v1`)
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of *"On Ramsey numbers of Steiner systems"* by Ayush Basu, Daniel Dobak,
 Vojtěch Rödl, and Marcelo Sales (`arXiv:2603.06799v1`), verified under standard Lean axioms
 (`propext`, `Classical.choice`, `Quot.sound`).

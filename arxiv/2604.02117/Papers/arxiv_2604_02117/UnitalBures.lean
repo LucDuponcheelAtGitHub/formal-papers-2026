@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work): Adapted (AI-generated Lean 4 formalization) from:
 Konrad Aguilar, Karina Behera, Katrine von Bornemann Hjelmborg, Tron Omland, Gregory Wickham,
 Nicole Wu, Adam M. Yassine, "The Bures metric and the quantum metric on the density space of a
-C*-algebra: the non-unital case", arXiv:2604.02117 (v1), https://arxiv.org/abs/2604.02117.
+C*-algebra: the non-unital case", arXiv:2604.02117 (v2), https://arxiv.org/abs/2604.02117.
 Original paper copyright (c) 2026 the author(s), licensed under CC BY 4.0
 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
 (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -30,7 +30,7 @@ import TauCeti.Analysis.VonNeumannAlgebra.Bicommutant
 
 This module defines the trace $L^1$-norm, fidelity, and Bures distance on a (possibly non-unital)
 C*-algebra equipped with a positive continuous linear functional, and proves from scratch the
-unital C*-algebra foundations cited in `arXiv:2604.02117v1`:
+unital C*-algebra foundations cited in `arXiv:2604.02117v2`:
 
 * the trace $L^1$-norm properties (subadditivity, definiteness, adjoint invariance; Farenick–Rahaman
   2017, Proposition 2.1);
@@ -59,7 +59,7 @@ unital C*-algebra foundations cited in `arXiv:2604.02117v1`:
 
 ## Source correspondence
 
-* `main2.tex` (`arXiv:2604.02117v1`):
+* `main2.tex` (`arXiv:2604.02117v2`):
   * `\label{d:density-Bures}`: `fidelity`, `buresDist`.
   * `\label{p:l1-trace-topology}`: `l1Norm`.
   * Unital foundations invoked in `\label{s:non-u-bures}` and `\label{s:hb}`:

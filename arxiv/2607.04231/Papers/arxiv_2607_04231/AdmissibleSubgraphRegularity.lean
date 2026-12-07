@@ -41,16 +41,18 @@ identity in Lean with standard Lean axioms:
   `sSup_polyReg_isAdmissibleSubgraph_le_card`,
   `coe_sSup_polyReg_isAdmissibleSubgraph_eq`,
   `depth_quotientIdealObj_coverIdeal_minimalSymbolicPow_eq`,
-  `depth_quotientIdealObj_coverIdeal_minimalSymbolicPow` — Theorem 2.7 (`\label{thm:admissible}`,
-  Dung–Hang–Vu `[DHV, Lemma 2.11]`) of
-  `Depth_Powers_Cover_Tree.tex` (`arXiv:2607.04231v1`).
+  `depth_quotientIdealObj_coverIdeal_minimalSymbolicPow` — Theorem 2.7 (Dung–Hang–Vu
+  `[DHV, Lemma 2.11]`, `Depth_Powers_Cover_Tree.tex:266–278`, `arXiv:2607.04231v1`).
 
 ## Formalization Notes
 
-None.
+The standing assumption of `Depth_Powers_Cover_Tree.tex` (Section 2.2, line 192) that `G` has no
+isolated vertices is replaced by the strictly weaker sharp condition `G.edgeSet.Nonempty`, and the
+standing `1 ≤ t` assumption from Section 1 is made explicit in Theorem 2.7
+(`depth_quotientIdealObj_coverIdeal_minimalSymbolicPow_eq`).
 -/
 
-@[expose] public section
+public section
 
 open scoped BigOperators DirectSum
 
@@ -88,6 +90,21 @@ private lemma edgeIdeal_ne_top_of_graph {V k : Type u} [Field k] (H : SimpleGrap
   apply h1 0 (by simp)
   intro a ha
   simp at ha
+
+private lemma subsingleton_ofIdealObj_edgeIdeal_of_no_adj {V k : Type u} [Field k]
+    {H : SimpleGraph V} (hno : ∀ u w : V, ¬ H.Adj u w) :
+    Subsingleton (ofIdealObj V k (H.edgeIdeal k) (isHomogeneous_edgeIdeal k H)) := by
+  have hbot : H.edgeIdeal k = ⊥ := by
+    rw [SimpleGraph.edgeIdeal_def, Submodule.eq_bot_iff]
+    intro f hf
+    refine Submodule.span_induction ?_ rfl (fun _ _ _ _ ha hb ↦ by simp [ha, hb])
+      (fun _ _ _ ha ↦ by simp [ha]) hf
+    rintro _ ⟨u, w, huw, rfl⟩
+    exact absurd huw (hno u w)
+  rw [subsingleton_iff]
+  rintro ⟨x, hx⟩ ⟨y, hy⟩
+  rw [hbot, Submodule.mem_bot] at hx hy
+  exact Subtype.ext (hx.trans hy.symm)
 
 private lemma map_rename_edgeIdeal_of_iso {V₁ V₂ k : Type u} [Field k]
     {H₁ : SimpleGraph V₁} {H₂ : SimpleGraph V₂} (e : H₁ ≃g H₂) :
@@ -1264,38 +1281,20 @@ theorem polyReg_ofIdealObj_edgeIdeal_polarizedCoverGraph_eq_sSup
       refine csSup_le hS_ne ?_
       rintro _ ⟨H, ⟨a, rfl⟩, rfl⟩
       exact h_adm_le_K a
-  · have hK_bot : K.edgeIdeal k = ⊥ := by
-      rw [SimpleGraph.edgeIdeal_def, Submodule.eq_bot_iff]
-      intro f hf
-      refine Submodule.span_induction ?_ rfl (fun _ _ _ _ ha hb ↦ by simp [ha, hb])
-        (fun _ _ _ ha ↦ by simp [ha]) hf
-      rintro _ ⟨a, b, hab, rfl⟩
-      rw [polarizedCoverGraph_adj] at hab
-      exact absurd ⟨s(a.1, b.1), hab.1⟩ hG_E
-    have hsub_K : Subsingleton (ofIdealObj (V × Fin t) k (K.edgeIdeal k)
-        (isHomogeneous_edgeIdeal k K)) := by
-      rw [subsingleton_iff]
-      intro ⟨x, hx⟩ ⟨y, hy⟩
-      rw [hK_bot, Submodule.mem_bot] at hx hy
-      exact Subtype.ext (hx.trans hy.symm)
+  · have hsub_K : Subsingleton (ofIdealObj (V × Fin t) k (K.edgeIdeal k)
+        (isHomogeneous_edgeIdeal k K)) :=
+      subsingleton_ofIdealObj_edgeIdeal_of_no_adj fun a b hab ↦ by
+        rw [polarizedCoverGraph_adj] at hab
+        exact hG_E ⟨s(a.1, b.1), hab.1⟩
     rw [(TauCeti.polyReg_eq_bot_iff _).mpr hsub_K]
     have hS_ne : S_adm.Nonempty := ⟨_, ⟨admissibleGraph G t (fun _ ↦ t), ⟨fun _ ↦ t, rfl⟩, rfl⟩⟩
     refine le_antisymm bot_le (csSup_le hS_ne ?_)
     rintro _ ⟨H, ⟨a, rfl⟩, rfl⟩
-    have hH_bot : (admissibleGraph G t a).edgeIdeal k = ⊥ := by
-      rw [SimpleGraph.edgeIdeal_def, Submodule.eq_bot_iff]
-      intro f hf
-      refine Submodule.span_induction ?_ rfl (fun _ _ _ _ ha hb ↦ by simp [ha, hb])
-        (fun _ _ _ ha ↦ by simp [ha]) hf
-      rintro _ ⟨u, w, huw, rfl⟩
-      rw [admissibleGraph_adj] at huw
-      exact absurd ⟨s(u, w), huw.1⟩ hG_E
     have hsub_H : Subsingleton (ofIdealObj V k ((admissibleGraph G t a).edgeIdeal k)
-        (isHomogeneous_edgeIdeal k (admissibleGraph G t a))) := by
-      rw [subsingleton_iff]
-      intro ⟨x, hx⟩ ⟨y, hy⟩
-      rw [hH_bot, Submodule.mem_bot] at hx hy
-      exact Subtype.ext (hx.trans hy.symm)
+        (isHomogeneous_edgeIdeal k (admissibleGraph G t a))) :=
+      subsingleton_ofIdealObj_edgeIdeal_of_no_adj fun u w huw ↦ by
+        rw [admissibleGraph_adj] at huw
+        exact hG_E ⟨s(u, w), huw.1⟩
     rw [(TauCeti.polyReg_eq_bot_iff _).mpr hsub_H]
 
 /-- Projective dimension supremum over `t`-admissible subgraphs: for any finite simple graph
@@ -1432,32 +1431,38 @@ theorem sSup_polyReg_isAdmissibleSubgraph_le_card
     sSup { d : ℕ | ∃ H : SimpleGraph V, IsAdmissibleSubgraph G t H ∧
         polyReg (ofIdealObj V k (H.edgeIdeal k) (isHomogeneous_edgeIdeal k H)) =
           ((d : ℤ) : WithBot ℤ) } ≤ Fintype.card V := by
-  by_cases hE : G.edgeSet.Nonempty
-  · exact (depth_quotientIdealObj_coverIdeal_minimalSymbolicPow (k := k) G hE ht
-      (coe_sSup_polyReg_isAdmissibleSubgraph_eq (k := k) G hE ht).symm).1
-  · have hemp : { d : ℕ | ∃ H : SimpleGraph V, IsAdmissibleSubgraph G t H ∧
-        polyReg (ofIdealObj V k (H.edgeIdeal k) (isHomogeneous_edgeIdeal k H)) =
-          ((d : ℤ) : WithBot ℤ) } = ∅ := by
-      rw [Set.eq_empty_iff_forall_notMem]
-      rintro d ⟨H, ⟨a, rfl⟩, hd⟩
-      have hbot : (admissibleGraph G t a).edgeIdeal k = ⊥ := by
-        rw [SimpleGraph.edgeIdeal_def, Submodule.eq_bot_iff]
-        intro f hf
-        refine Submodule.span_induction ?_ rfl (fun _ _ _ _ ha hb ↦ by simp [ha, hb])
-          (fun _ _ _ ha ↦ by simp [ha]) hf
-        rintro _ ⟨u, w, huw, rfl⟩
+  classical
+  refine csSup_le' ?_
+  rintro d ⟨H, hH, hd⟩
+  have hE : G.edgeSet.Nonempty := by
+    by_contra hnot
+    obtain ⟨a, rfl⟩ := hH
+    have hsub : Subsingleton (ofIdealObj V k ((admissibleGraph G t a).edgeIdeal k)
+        (isHomogeneous_edgeIdeal k (admissibleGraph G t a))) :=
+      subsingleton_ofIdealObj_edgeIdeal_of_no_adj fun u w huw ↦ by
         rw [admissibleGraph_adj] at huw
-        exact absurd ⟨s(u, w), huw.1⟩ hE
-      have hsub : Subsingleton (ofIdealObj V k ((admissibleGraph G t a).edgeIdeal k)
-          (isHomogeneous_edgeIdeal k (admissibleGraph G t a))) := by
-        rw [subsingleton_iff]
-        intro ⟨x, hx⟩ ⟨y, hy⟩
-        rw [hbot, Submodule.mem_bot] at hx hy
-        exact Subtype.ext (hx.trans hy.symm)
-      rw [(TauCeti.polyReg_eq_bot_iff _).mpr hsub] at hd
-      exact WithBot.bot_ne_coe hd
-    rw [hemp, csSup_empty]
-    exact bot_le
+        exact hnot ⟨s(u, w), huw.1⟩
+    rw [(TauCeti.polyReg_eq_bot_iff _).mpr hsub] at hd
+    exact WithBot.bot_ne_coe hd
+  let _ : Fintype (SimpleGraph V) := Fintype.ofFinite (SimpleGraph V)
+  have hS_bdd : BddAbove { r : WithBot ℤ | ∃ H' : SimpleGraph V, IsAdmissibleSubgraph G t H' ∧
+      r = polyReg (ofIdealObj V k (H'.edgeIdeal k) (isHomogeneous_edgeIdeal k H')) } :=
+    ((Set.finite_range fun H' : SimpleGraph V ↦
+      polyReg (ofIdealObj V k (H'.edgeIdeal k) (isHomogeneous_edgeIdeal k H'))).subset
+      (by rintro _ ⟨H', _, rfl⟩; exact ⟨H', rfl⟩)).bddAbove
+  have hle_sSup : ((d : ℤ) : WithBot ℤ) ≤
+      sSup { r : WithBot ℤ | ∃ H' : SimpleGraph V, IsAdmissibleSubgraph G t H' ∧
+        r = polyReg (ofIdealObj V k (H'.edgeIdeal k) (isHomogeneous_edgeIdeal k H')) } := by
+    rw [← hd]
+    exact le_csSup hS_bdd ⟨H, hH, rfl⟩
+  rw [← coe_sSup_polyReg_isAdmissibleSubgraph_eq (k := k) G hE ht] at hle_sSup
+  have hd_le : d ≤ sSup { d : ℕ | ∃ H : SimpleGraph V, IsAdmissibleSubgraph G t H ∧
+      polyReg (ofIdealObj V k (H.edgeIdeal k) (isHomogeneous_edgeIdeal k H)) =
+        ((d : ℤ) : WithBot ℤ) } := by
+    have := WithBot.coe_le_coe.mp hle_sSup
+    omega
+  exact hd_le.trans (depth_quotientIdealObj_coverIdeal_minimalSymbolicPow (k := k) G hE ht
+    (coe_sSup_polyReg_isAdmissibleSubgraph_eq (k := k) G hE ht).symm).1
 
 /-- Unconditional admissible-subgraph depth formula: for any finite simple graph `G` with
 `G.edgeSet.Nonempty` and `t ≥ 1`, the depth of `S / J(G)^{(t)}` equals `|V|` minus the maximum
